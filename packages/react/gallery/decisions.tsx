@@ -97,6 +97,13 @@ function ChoosingChartPage() {
             '普通折线（会把后来的修订当成当时已知）',
           ],
           [
+            '每年同一段时间通常怎么走，今年走到哪了',
+            <C key="seasonal-chart" id="seasonal-chart">
+              SeasonalChart
+            </C>,
+            '几年连成一条长折线（看不出同期的规律）',
+          ],
+          [
             '历史被分成了哪几种市场状态',
             <Fragment key="cell">
               <C key="regime-strip" id="regime-strip">

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // src/quant: one screenshot per public component, from the gallery usage demos (minimal data).
 import { beforeAll, afterAll, describe, expect, test, vi } from 'vite-plus/test'
-import { page } from 'vite-plus/test/browser'
+import { page, userEvent } from 'vite-plus/test/browser'
 import { BrushChartUsage } from '../gallery/usage/BrushChartUsage.tsx'
 import { CalendarHeatmapUsage } from '../gallery/usage/CalendarHeatmapUsage.tsx'
 import { ConnectedScatterUsage } from '../gallery/usage/ConnectedScatterUsage.tsx'
@@ -15,6 +15,7 @@ import { MarketHeatmapUsage } from '../gallery/usage/MarketHeatmapUsage.tsx'
 import { ParamScatterUsage } from '../gallery/usage/ParamScatterUsage.tsx'
 import { QuantileLayersUsage } from '../gallery/usage/QuantileLayersUsage.tsx'
 import { RidgelineUsage } from '../gallery/usage/RidgelineUsage.tsx'
+import { SeasonalChartUsage } from '../gallery/usage/SeasonalChartUsage.tsx'
 import { SlopeChartUsage } from '../gallery/usage/SlopeChartUsage.tsx'
 import { VintageSeriesUsage } from '../gallery/usage/VintageSeriesUsage.tsx'
 import { mount } from './render.tsx'
@@ -33,6 +34,7 @@ const items: Record<string, React.ReactNode> = {
   'param-scatter': <ParamScatterUsage />,
   'quantile-layers': <QuantileLayersUsage />,
   ridgeline: <RidgelineUsage />,
+  'seasonal-chart': <SeasonalChartUsage />,
   'slope-chart': <SlopeChartUsage />,
   'vintage-series': <VintageSeriesUsage />,
 }
@@ -79,6 +81,24 @@ for (const theme of ['graphite', 'console'] as const) {
           await page.getByRole('button', { name: '换手' }).click()
           await new Promise((r) => setTimeout(r, 400))
           await expect(page.getByTestId('frame')).toMatchScreenshot(`${theme}-quant-${name}-turnover`)
+        }
+        // 季节性图再截一张键盘读数：聚焦图，← 落在今年最后一个点（11 月 20 日，第 324 格），PageUp 跳到 11 月 1 日（第 305 格）；再点图例关掉一年。
+        if (name === 'seasonal-chart') {
+          const plot = document.querySelector<HTMLElement>('[data-slot="seasonal-plot"]')!
+          plot.focus()
+          await userEvent.keyboard('{ArrowLeft}')
+          expect(plot.getAttribute('aria-valuenow')).toBe('324')
+          await userEvent.keyboard('{PageUp}')
+          expect(plot.getAttribute('aria-valuenow')).toBe('305')
+          await new Promise((r) => setTimeout(r, 250))
+          await expect(page.getByTestId('frame')).toMatchScreenshot(`${theme}-quant-${name}-readout`)
+          const lines = () => document.querySelectorAll('[data-slot="seasonal-line"]').length
+          const before = lines()
+          await page.getByRole('button', { name: /^2025/ }).click()
+          expect(lines()).toBe(before - 1)
+          expect(
+            document.querySelector('[data-slot="seasonal-key"][data-year="2025"]')!.getAttribute('aria-pressed'),
+          ).toBe('false')
         }
       })
     }

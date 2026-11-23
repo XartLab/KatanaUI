@@ -6469,6 +6469,88 @@ export const PAGES: readonly DocPage[] = [
     ],
   },
   {
+    id: 'seasonal-chart',
+    group: 'quant',
+    cardHeight: 400,
+    title: 'SeasonalChart 季节性图',
+    summary:
+      '照 TradingView 小组件 Seasonals（只取给用户看什么、怎么点，不嵌、不抄代码）：各年同期叠在一张图上，横轴是一年里的位置（366 格日历：同一个日期每年落在同一格，2 月 29 日是第 59 格，平年空着；月份字标在每月正中、月初画竖网格），纵轴是相对年初基准的涨跌幅（零线加深）。今年一条 2.5px 主墨色、压在最上面，末端一个点旁标今年至今；往年 1.25px、85% 不透明度，颜色从最近一年起取 series-1…7，第 8 年起折进 series-other 灰。顶上一排图例是按钮，一年一个（今年在前，往年从近到远，各带全年或至今的涨跌幅），点了开关那一年，关掉的年不画、不进读数、不参与纵轴范围。图上移动指针或按方向键读同一天每年的涨跌幅：十字线、每年一个点、LCD 读数；往年最后一个交易日之后沿用到年底，今年还没到的日子写「—」。坐标、网格、读数复用 chart-kit 与 useScrubber。演示数据是固定种子合成的虚构日收盘，页上与小标都写明。',
+    exports: ['SeasonalChart', 'splitByYear', 'seasonLines', 'changeAt', 'monthClose', 'calendarDay', 'slotDate'],
+    props: [
+      {
+        part: 'SeasonalChart',
+        note: '文字与数的写法全由 props 传，包里不带语言与数据源。图高 chartHeight（默认 240）；表格视图每月一行、每年一列，写月末涨跌幅。',
+        rows: [
+          {
+            name: 'years',
+            type: 'SeasonalYear[]',
+            desc: '{ key, label, points: { day, value }[], base? }，从旧到新给。day 是 366 格日历的格（calendarDay 算），value 是收盘价；件算相对 base 的涨跌幅，不给 base 用这一年第一个点。基准不是正数或没有点的年不画。',
+          },
+          {
+            name: 'labels',
+            type: 'SeasonalChartLabels',
+            desc: '图与图例的读屏名、12 个月名（横轴与表格行）、表格第一列的列头、空态。',
+          },
+          {
+            name: 'formatDay',
+            type: '(day) => string',
+            desc: '读数标题与读屏里一格写成什么；slotDate(day) 给几月几日。',
+          },
+          {
+            name: 'formatChange / formatAxis',
+            type: '(change) => string',
+            desc: '涨跌幅（百分数，1.5 是 1.5%）怎么写：读数、图例、末点、表格用 formatChange；纵轴刻度用 formatAxis，不给同 formatChange。',
+          },
+          { name: 'current', type: 'string', desc: '哪一年当今年（加粗、末点、键盘起点）；不给是最后一年。' },
+          {
+            name: 'hidden / defaultHidden / onHiddenChange',
+            type: 'string[]',
+            desc: '关掉的年份 key：受控、起始值、点图例后的回调（参数是新的整张列表）。',
+          },
+          { name: 'badge', type: 'string', desc: '右上小标，如「演示数据」。' },
+          {
+            name: 'actionLabels / tableLabel / source / onExport / onFullscreen',
+            type: 'ChartViewProps',
+            desc: '同其他图（没有 tableHead：列头是 labels.month 加各年的 label）。',
+          },
+        ],
+      },
+      {
+        part: 'splitByYear(samples, dateOf?)',
+        note: '{ time, value }[] 切成每年一条：key 与 label 是年份，base 是上一年最后一个收盘价（上一年在数据里时）。dateOf 定一个时刻是哪年几月几日，默认 UTC；行情时间戳是北京时间零点这类时一定要传，不然元旦会算进上一年。',
+        rows: [],
+      },
+      {
+        part: 'seasonLines / changeAt / monthClose / calendarDay / slotDate',
+        note: '件里用的纯函数，调用方想在别处出同样的数可以直接调：整理各年并算涨跌幅、某一格的涨跌幅（carry 为假时最后一个点之后是 null）、某月月末、月日与格互换。',
+        rows: [],
+      },
+    ],
+    states: [
+      '默认：今年加粗在最上面，末点旁标今年至今；往年细线，各一种颜色。',
+      '超过 7 个往年：第 8 年起的线是 series-other 灰，图例照样能单独开关。',
+      '关掉一年：图例按钮 45% 不透明度、色块变虚线，线不画，纵轴按剩下的年重新取范围（线 d 属性用 snappy 过场）；全关时纵轴按全部年份。',
+      '读数：十字线、每年一个点（今年的大一号）、LCD 读数今年在前；今年最后一个点之后的日子写「—」，往年最后一个交易日之后沿用到年底。',
+      '绘图区窄于 420px：横轴只留单数月的字（1、3、5…月）。',
+      '没有能画的年：写 labels.empty。',
+    ],
+    donts: [
+      '不要把演示数据当真实规律：季节性是历史统计，不是预测。',
+      '不要传已经算好的涨跌幅当 value：件按 base 自己算，传收盘价。',
+      '行情时间戳不是 UTC 零点时不要用 splitByYear 的默认 dateOf。',
+    ],
+    composition:
+      'SeasonalChart\n  图例（role=group，一年一个 button[aria-pressed]）· 小标 · 图右上三件\n  role=slider 的图\n    svg（横网格 · 月初竖网格 · 零线 · 各年折线）· 纵轴刻度 · EndMarker（今年末点）· 十字线 · 每年一个点 · LcdTooltip\n  横轴（月份）\n  ChartTable（表格视图）',
+    keys: [
+      ['← / →', '逐日走，十字线与读数跟着；没选中时第一下落在今年最后一个点'],
+      ['Shift + ← / →', '一次走三天'],
+      ['PageUp / PageDown', '上一个 / 下一个月初'],
+      ['Home / End', '1 月 1 日 / 12 月 31 日'],
+      ['Esc', '清掉十字线'],
+      ['Tab / Enter / 空格', '到图例按钮上，开关那一年'],
+    ],
+  },
+  {
     id: 'symbol-galaxy',
     group: 'blocks',
     cardHeight: 807,
