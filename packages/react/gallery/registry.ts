@@ -5682,6 +5682,64 @@ export const PAGES: readonly DocPage[] = [
     keys: [['Tab / Enter', '给了回调时到标题、标签上、触发']],
   },
   {
+    id: 'symbol-info',
+    group: 'quotes',
+    cardHeight: 190,
+    title: 'SymbolInfo 品种报价头',
+    summary:
+      '照 TradingView 小组件 Symbol Info（2026-11-23 读）：头一行徽标、名称、代码 · 交易所，右边市场状态（灯加字）；中间大号最新价加单位、带三角的涨跌额与涨跌幅；下面一排区间条（日内、52 周，由调用方给）。值是数，文字由 formatPrice 写；名称、状态与区间标题由调用方传。',
+    exports: ['SymbolInfo'],
+    propParts: [
+      {
+        part: 'SymbolInfo',
+        note: '方向由 change 的正负定（没有 change 看 changePct，也可传 tone）；market 是 { state: open | pre | post | closed, label }；ranges 是 { id, title, label?, low, high, value? }，value 不给用 last，区间两端也用 formatPrice 写。',
+      },
+    ],
+    states: [
+      '涨、跌：涨跌额与涨跌幅带三角与涨跌色；平：没有三角，用弱色。',
+      '价格变了：价格闪一次涨跌色（ReadoutFlash），区间条的三角按弹簧滑到新位置。',
+      '市场状态：开市灯铬绿、盘前盘后土黄、休市熄灭，旁边一定有字。',
+      '不给名称：名称位写代码，代码不重复；不给 last：价格写「—」，区间条不画三角。',
+      '窄：区间条每条最窄 160px，放不下折到下一行；名称过长省略号。',
+    ],
+    donts: [
+      '不要只靠灯色表达市场状态：label 必须写出状态。',
+      '不要传写好的价格字符串：传数与 formatPrice。',
+      '区间条不要另画一份：用 ranges，里面就是 RangeBar。',
+    ],
+    composition:
+      'SymbolInfo role=group\n  div（SymbolMark · 名称 / 代码 · 交易所 · Led + 状态字）\n  div（价 · 单位 · 三角 · 涨跌 · 涨跌幅）\n  div（RangeBar marker=triangle × n）',
+    keys: [],
+  },
+  {
+    id: 'company-profile',
+    group: 'quotes',
+    cardHeight: 260,
+    title: 'CompanyProfile 公司简介',
+    summary:
+      '照 TradingView 小组件 Company Profile（2026-11-23 读）：标题、几项事实（行业、细分行业等，灰色小标签在上、数值在下的网格）、简介正文；正文超过 lines 行（默认 4）折叠，末尾一个「展开 / 收起」按钮；没有事实也没有正文时画空态。事实、正文与按钮字都由调用方传。',
+    exports: ['CompanyProfile'],
+    propParts: [
+      {
+        part: 'CompanyProfile',
+        note: 'facts 是 { id?, label, value? }，没有值画「—」；labels 是 { more, less, empty }；展开可受控（expanded / onExpandedChange）或不受控（defaultExpanded）。',
+      },
+    ],
+    states: [
+      '折叠：正文裁到 lines 行，真的放不下才出「展开」按钮（量 scrollHeight 与 clientHeight，宽度变了再量）。',
+      '展开：正文全显示，按钮写「收起」，aria-expanded=true。',
+      '短正文：放得下，不出按钮。',
+      '没有事实也没有正文：空态，写 labels.empty。',
+    ],
+    donts: [
+      '不要在正文里放链接、按钮这类可点的东西：折叠时它们被裁掉但仍能 Tab 到。',
+      '不要把行业这类事实写进正文：放进 facts。',
+    ],
+    composition:
+      'CompanyProfile section\n  h3 标题\n  dl 网格\n    div（dt 标签 · dd 值）\n  div 正文（折叠时 line-clamp）\n  button 展开 / 收起',
+    keys: [['Tab / Enter / Space', '到「展开 / 收起」按钮上、切换']],
+  },
+  {
     id: 'watchlist',
     group: 'quotes',
     cardHeight: 380,

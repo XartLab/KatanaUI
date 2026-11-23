@@ -123,6 +123,49 @@ const quotes: GuidanceMap = {
     avoid: ['单个重点指标用 metric-card 或 lcd。', '随时间变化的数用 sparkline 类件。'],
     a11y: ['用 dl 结构，标签是 dt，数值是 dd，读屏能成对读。', '「›」装饰符号对读屏隐藏。', '没有值读到「—」。'],
   },
+  'symbol-info': {
+    aliases: ['Symbol info', 'Symbol header', 'Ticker header', 'Instrument header', 'Quote header'],
+    use: [
+      '品种页、详情面板的顶部：一眼看清是哪只、多少钱、涨跌多少、开没开市、价在区间里的哪儿。',
+      '头一行：徽标 40px、名称（title 档 15px）、代码 · 交易所（caption 档 11px 弱色）、右边市场状态。',
+      '价用 display 档（28px），单位小字弱色贴在价后；涨跌额与涨跌幅用 body 档（13px），带三角与涨跌色。',
+      '区间条用 ranges 传，里面是 RangeBar 的三角画法；value 不给就指最新价，两端的数与价格同一个 formatPrice。',
+      '区间条一排每条最窄 160px、列距 24px，放不下折到下一行。',
+      '市场状态：open 灯铬绿、pre / post 灯土黄、closed 灯熄灭；状态与时间写进 label（「盘后 · 16:00 收盘」）。',
+      '容器是 k-mat-card 材质，内边 12px 16px。',
+    ],
+    avoid: [
+      '一排几只品种的小卡用 quote-card 或 quote-strip。',
+      '行内一句话里的价用 price-tag。',
+      '要走势图用 mini-chart 或 sparkline，放在它下面。',
+    ],
+    a11y: [
+      '根是 role=group，读屏名取名称（没有名称取代码）。',
+      '市场状态的灯对读屏隐藏，状态读旁边那行字；不只靠颜色。',
+      '涨跌带三角与正负号，不只靠颜色；三角对读屏隐藏。',
+      '每条区间条是 role=meter，读屏名取 label，不给取 title。',
+      '价格闪色只是视觉，不播报。',
+    ],
+  },
+  'company-profile': {
+    aliases: ['Company profile', 'About company', 'Company overview', 'Business description'],
+    use: [
+      '品种页上公司的行业、细分行业、员工数这类事实与一段简介。',
+      '事实是网格：每格最窄 140px、行距 12px、列距 24px，标签 caption 档（11px）弱色在上、值 data 档（12px）在下。',
+      '正文超过 lines 行（默认 4）折叠，用 -webkit-line-clamp 裁切；真的放不下才出「展开」按钮，展开后同一个按钮写「收起」。',
+      '按钮字与空态字由 labels 传：{ more, less, empty }。',
+      '要记住展开状态（换品种也保持）就受控：expanded 加 onExpandedChange。',
+      '容器是 k-mat-card 材质，内边 12px 16px。',
+    ],
+    avoid: ['市值、市盈率这类数用 key-stats。', '公司新闻用 news-feed。'],
+    a11y: [
+      '标题是 h3，也是 section 的读屏名；不给标题就不挂读屏名。',
+      '事实用 dl，标签 dt、值 dd，读屏成对读；没有值读「—」。',
+      '折叠只是视觉裁切，全文一直在 DOM 里，读屏照读全文。',
+      '「展开 / 收起」是原生 button，带 aria-expanded 与指向正文的 aria-controls。',
+      '空态是 role=status。',
+    ],
+  },
   watchlist: {
     aliases: ['Symbol list', 'Quote list', 'Market watch', 'Portfolio table'],
     use: [

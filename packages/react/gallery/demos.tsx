@@ -100,6 +100,7 @@ import {
 } from './pages/quant.tsx'
 import { FlowSankeyDemo, VintageSeriesDemo } from './pages/flows.tsx'
 import { KeyStatsDemo, PeerCardsDemo, PerformanceStripDemo, RangeBarTvDemo, WatchlistDemo } from './pages/overview.tsx'
+import { CompanyProfileDemo, SymbolInfoDemo } from './pages/symbol-info.tsx'
 import { ParamScatterDemo, StrategyReportDemo } from './pages/strategy.tsx'
 import { PortfolioRunGridDemo, ReplayTransportDemo, RunModeBadgeDemo } from './pages/forward-replay.tsx'
 import { TransmissionChainDemo } from './pages/research.tsx'
@@ -364,6 +365,8 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
   'performance-strip': PerformanceStripDemo,
   'peer-cards': PeerCardsDemo,
   'key-stats': KeyStatsDemo,
+  'symbol-info': SymbolInfoDemo,
+  'company-profile': CompanyProfileDemo,
   watchlist: WatchlistDemo,
   'metric-card': MetricCardDemo,
   'distribution-bars': DistributionBarsDemo,

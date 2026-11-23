@@ -3,6 +3,7 @@
 import { beforeAll, afterAll, describe, expect, test, vi } from 'vite-plus/test'
 import { page } from 'vite-plus/test/browser'
 import { ChangeTextUsage } from '../gallery/usage/ChangeTextUsage.tsx'
+import { CompanyProfileUsage } from '../gallery/usage/CompanyProfileUsage.tsx'
 import { GaugeBarUsage } from '../gallery/usage/GaugeBarUsage.tsx'
 import { KeyStatsUsage } from '../gallery/usage/KeyStatsUsage.tsx'
 import { MetricCardUsage } from '../gallery/usage/MetricCardUsage.tsx'
@@ -19,6 +20,7 @@ import { RatingTextUsage } from '../gallery/usage/RatingTextUsage.tsx'
 import { RowActionsUsage } from '../gallery/usage/RowActionsUsage.tsx'
 import { SparkTileUsage } from '../gallery/usage/SparkTileUsage.tsx'
 import { SparklineUsage } from '../gallery/usage/SparklineUsage.tsx'
+import { SymbolInfoUsage } from '../gallery/usage/SymbolInfoUsage.tsx'
 import { SymbolMarkUsage } from '../gallery/usage/SymbolMarkUsage.tsx'
 import { TechnicalRatingUsage } from '../gallery/usage/TechnicalRatingUsage.tsx'
 import { TreemapUsage } from '../gallery/usage/TreemapUsage.tsx'
@@ -29,6 +31,7 @@ import { mount } from './render.tsx'
 
 const items: Record<string, React.ReactNode> = {
   'change-text': <ChangeTextUsage />,
+  'company-profile': <CompanyProfileUsage />,
   'gauge-bar': <GaugeBarUsage />,
   'key-stats': <KeyStatsUsage />,
   'metric-card': <MetricCardUsage />,
@@ -45,6 +48,7 @@ const items: Record<string, React.ReactNode> = {
   'row-actions': <RowActionsUsage />,
   'spark-tile': <SparkTileUsage />,
   sparkline: <SparklineUsage />,
+  'symbol-info': <SymbolInfoUsage />,
   'symbol-mark': <SymbolMarkUsage />,
   'technical-rating': <TechnicalRatingUsage />,
   treemap: <TreemapUsage />,
