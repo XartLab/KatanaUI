@@ -62,7 +62,7 @@ export function SeasonalChartDemo() {
     <>
       <p className="gal-note">
         演示数据：固定种子合成的虚构日收盘，不是任何真实品种。每年一条线，从这一年的年初基准（上一年最后一个收盘价）算涨跌幅；
-        今年那条加粗、末端标今年至今。点图例开关各年；在图上移动指针或按方向键读每一年同一天的涨跌幅。
+        今年那条加粗，图例里写各年全年（今年是至今）的涨跌幅。点图例开关各年；在图上移动指针或按方向键读每一年同一天的涨跌幅。
       </p>
       <Row name="最近六年（今年加粗）">
         <div className="gal-wide" data-gallery-seasonal="six" style={{ maxWidth: 880 }}>

@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MIT */
-/* SeasonalChart（#147）：各年同期叠画。今年 2.5px 主墨色压在最上面，往年 1.25px、85% 不透明度，颜色由件写进 --k-sc-color（series-1..7 / series-other）；
+/* SeasonalChart（#147）：各年同期叠画。今年 2.5px 主墨色压在最上面、末端一个点，往年 1.25px、85% 不透明度，颜色由件写进 --k-sc-color（series-1..7 / series-other）；
    图例是一排按钮，关掉的年份 45% 不透明度、色块变空心。只读 --k-* 与语义 token，没有橙与蓝的写死值。 */
 .k-sc {
   display: flex;
@@ -8,6 +8,7 @@
   margin: 0;
   min-width: 0;
   padding-inline: 8px;
+  container: seasonal / inline-size;
 }
 .k-sc-bar {
   display: flex;
@@ -29,6 +30,16 @@
   flex-wrap: wrap;
   gap: 2px 4px;
   min-width: 0;
+}
+/* 整张图窄于 520px：小标与图右上三件留在第一行，图例单独占下一整行，不被挤成一年一行。 */
+@container seasonal (width < 520px) {
+  .k-sc-bar {
+    flex-wrap: wrap;
+  }
+  .k-sc-legend {
+    order: 1;
+    flex-basis: 100%;
+  }
 }
 .k-sc-key {
   display: inline-flex;

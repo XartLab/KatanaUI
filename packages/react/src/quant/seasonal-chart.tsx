@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // 季节性图（#147，对照 TradingView 小组件 Seasonals：只取给用户看什么、怎么点，不嵌、不抄代码）：各年同期叠在一张图上，
 // 横轴是一年里的位置（366 格日历，月份标在每月正中，月初画竖网格），纵轴是相对年初基准的涨跌幅；今年一条加粗、用主墨色，压在最上面，
-// 末端一个点旁标今年至今的涨跌幅；往年用 series-1..7（从最近一年起分配，第 8 年起折进 series-other 灰），细线。
+// 末端一个点（今年至今的涨跌幅写在图例里，不在图上标字：窄图上字会出界、宽图上会压在线上）；往年用 series-1..7（从最近一年起分配，第 8 年起折进 series-other 灰），细线。
 // 顶上一排图例是按钮，一年一个，点了开关那一年（aria-pressed），关掉的年份不参与纵轴范围；读数用 SeriesExplorer 那套（useScrubber、十字线、LCD 读数）。
 // 键位：← → 一天，Shift 三天，PageUp / PageDown 上一个 / 下一个月初，Home / End 年头年尾，Esc 清除；没选中时第一下落在今年最后一个点。
 // 文字与数的写法全由 props 传，包里不带语言与数据源。
@@ -50,7 +50,7 @@ export type SeasonalChartProps = Omit<ChartViewProps, 'tableHead'> & {
   labels: SeasonalChartLabels
   /** How to write a calendar slot in the readout (slotDate gives the month and date). */
   formatDay: (day: number) => string
-  /** How to write a change in percent (1.5 is 1.5%) in the readout, legend, end label and table. */
+  /** How to write a change in percent (1.5 is 1.5%) in the readout, legend and table. */
   formatChange: (change: number) => string
   /** How to write the y-axis ticks; formatChange when omitted. */
   formatAxis?: (change: number) => string
@@ -257,12 +257,7 @@ export function SeasonalChart({
             </svg>
             <PlotYAxis plot={plot} format={formatAxis} />
             {active === null && !off.has(currentLine.key) && (
-              <EndMarker
-                x={plot.xAt(anchor)}
-                y={plot.yAt(lastPoint.change)}
-                side={anchor > SEASON_DAYS / 2 ? 'left' : 'right'}
-                value={formatChange(lastPoint.change)}
-              />
+              <EndMarker x={plot.xAt(anchor)} y={plot.yAt(lastPoint.change)} />
             )}
             {active !== null && (
               <>

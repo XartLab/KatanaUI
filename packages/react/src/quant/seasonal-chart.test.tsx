@@ -185,12 +185,15 @@ describe('SeasonalChart', () => {
     expect(html).toContain('data-year="2024" aria-pressed="false"')
     expect(html).not.toMatch(/aria-valuetext="[^"]*2024/)
   })
-  it('读屏：没选中时读今年最后一个点那一格，往年沿用、写每年的涨跌幅；末点旁标今年至今', () => {
+  it('读屏：没选中时读今年最后一个点那一格，往年沿用、写每年的涨跌幅；今年末端一个点，不在图上标字', () => {
     const html = renderToStaticMarkup(<SeasonalChart {...props} />)
     expect(html).toContain('aria-valuenow="300"')
     expect(html).toContain('aria-valuetext="第300格  2026 -6.0%  2025 +15.0%  2024 +10.0%  2023 +5.0%"')
     expect(html).toContain('data-slot="end-marker"')
-    expect(html).toMatch(/k-ck-end-value">-6\.0%</)
+    expect(html).not.toContain('k-ck-end-value')
+    expect(html).toMatch(
+      /data-year="2026" data-current="true"[^>]*><i aria-hidden="true"><\/i><span class="k-sc-key-name">2026<\/span><span class="k-sc-key-value">-6\.0%</,
+    )
   })
   it('current 指定今年：那一年加粗，读数在它的最后一个点；今年之后的日子不读', () => {
     const html = renderToStaticMarkup(<SeasonalChart {...props} current="2024" />)
