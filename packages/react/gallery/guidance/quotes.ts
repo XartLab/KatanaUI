@@ -72,6 +72,30 @@ const quotes: GuidanceMap = {
       '组头是原生按钮。',
     ],
   },
+  'cross-rates': {
+    aliases: ['Forex cross rates', 'Forex heatmap', 'Currency matrix', 'FX cross table'],
+    use: [
+      '一屏看几种货币两两之间的汇率：行是基准货币，列是计价货币，一格是 1 单位行货币值多少列货币（照 TradingView Forex Cross Rates）。',
+      '要一眼看谁强谁弱时切 heat（照 TradingView Forex Heatmap）：按涨跌幅七档上底色，格内只写涨跌幅。',
+      'heat 的分档跟 Treemap 同一条 colorStep：limit 默认 0.6（百分数），分界 ±0.1%、±0.3%、±0.5%，超过封顶；日内波动更大的货币篮子调大 limit。',
+      '汇率默认写五位有效数字（1.0845、151.23、0.0066164）；按品种定小数位时传 formatRate。',
+      '给 onSelect 让点格子或按 Enter / Space 打开这个货币对的图。',
+      '模式切换控件由调用方放（文档站用 ToggleGroup）；两种模式格高都是 36px，切换时表不跳。',
+    ],
+    avoid: [
+      '只有一两个货币对时用 quote-card 或 quote-table。',
+      '要看一篮子股票谁大谁涨用 treemap 或 market-heatmap。',
+      '不要让件去换算交叉汇率：A/B 与 B/A 都由调用方算好传进来，没给的格子写「—」。',
+    ],
+    a11y: [
+      '整张表是 role=grid（读屏名取 labels.grid），表头是 columnheader / rowheader，带 aria-rowcount、aria-colcount 与每格的 aria-colindex。',
+      '每格的读屏句子由 labels.cell(base, quote, rate, change) 写，格内的数字对读屏隐藏，不重复读。',
+      '键盘照 APG Grid：Tab 只停一格（roving tabindex），方向键走格并跳过对角线，Home / End 到行首行尾，Ctrl+Home / End 到第一格、最后一格；走到边上不拦方向键，页面照常滚。',
+      '移到的格子用 scrollIntoView（nearest）滚进视野；焦点环是 2px 的 focused 色，画在格内不被滚动容器裁掉。',
+      '涨跌不只靠颜色：涨跌幅一律带正负号；heat 格的字色按底色明暗选黑白（oklch 亮度 0.565 为界），七档 ≥ 4.5:1。',
+      '对角线格子是空的 gridcell，不拿焦点；heat 图例对读屏隐藏，涨跌靠格内读屏句子读出。',
+    ],
+  },
   'price-tag': {
     aliases: ['Inline price', 'Ticker chip', 'Quote chip', 'Price label'],
     use: [

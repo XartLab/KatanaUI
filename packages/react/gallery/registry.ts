@@ -5420,6 +5420,44 @@ export const PAGES: readonly DocPage[] = [
     ],
   },
   {
+    id: 'cross-rates',
+    group: 'quotes',
+    cardHeight: 420,
+    title: 'CrossRates 交叉汇率矩阵',
+    summary:
+      '照 TradingView 小组件 Forex Cross Rates 与 Forex Heatmap（#147，只学给用户看什么、怎么交互，不嵌不抄）：行是基准货币、列是计价货币，一格是 1 单位行货币值多少列货币。rate 模式写汇率（默认五位有效数字）与涨跌幅（涨跌色）；heat 模式按涨跌幅七档上底色、格内只写涨跌幅，七档与混色跟 Treemap 同一条 colorStep。悬停或键盘所在的格子把整行整列与两个表头一起提亮；对角线留空、不拿焦点。数与文字都由调用方给，件不换算、不取数。',
+    exports: ['CrossRates'],
+    propParts: [
+      {
+        part: 'CrossRates',
+        note: 'rates 是 { base, quote, rate, changePct } 的列表（changePct 已是百分数）；没给的货币对写「—」。mode 切 rate / heat，切换控件由调用方放。',
+      },
+    ],
+    states: [
+      'rate（默认）：格内上行汇率（13px 半粗、等宽数字），下行涨跌幅（11px，涨跌色带正负号）；格高 36px，行间 1px 极淡分隔线。',
+      'heat：格子按涨跌幅落在七档（limit 默认 0.6，分界 ±0.1%、±0.3%、±0.5%）上底色，格间 2px；格内只写涨跌幅，字色按底色明暗选黑白（oklch 亮度 0.565 为界，同 Treemap）；表下一排七块图例写各档中心值。',
+      '悬停或键盘所在的格子：整行整列提亮（rate 铺 selectable 的 hover 底、所在格 active 底；heat 不改底色，只描 1px 内框，所在格描主文字色），两个表头换主文字色加粗。',
+      '对角线（行列是同一种货币）：空格，不拿焦点，方向键跳过。',
+      '没给的货币对：写弱色「—」，仍能聚焦，读屏句子里汇率与涨跌幅都是「—」；heat 下是中性灰。',
+      '列多、容器窄：整张表横向滚，格子不窄于 72px。',
+      '没有货币：一行空态字（role=status）。',
+    ],
+    donts: [
+      '不要在件里换算交叉汇率或取数：rates 由调用方算好传进来。',
+      '不要把模式切换做进件里：调用方放 ToggleGroup 之类的控件。',
+      '不要用 className 把 heat 格的字色写死：底色最亮的几档会掉到 4.5:1 以下。',
+    ],
+    composition:
+      'CrossRates\n  div（横向滚动）\n    div role=grid\n      div role=row（表头：左上角 · 计价货币 × n）\n      div role=row × n（基准货币 · 格子 × n：汇率与涨跌幅 | 涨跌幅 | 空）\n  ol（heat 图例，七档）',
+    keys: [
+      ['Tab', '进出表格，只停一格（上次所在的格子）'],
+      ['← → ↑ ↓', '走一格，跳过对角线；走到边上不拦，页面照常滚'],
+      ['Home / End', '到本行第一格 / 最后一格'],
+      ['Ctrl+Home / Ctrl+End', '到第一格 / 最后一格'],
+      ['Enter / Space', '选中这一格（onSelect）'],
+    ],
+  },
+  {
     id: 'price-tag',
     group: 'quotes',
     cardHeight: 48,

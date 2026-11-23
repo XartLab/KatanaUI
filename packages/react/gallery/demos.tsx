@@ -272,6 +272,7 @@ import {
   SquircleDemo,
   SwitchboardCardDemo,
 } from './pages/smoothui-trading.tsx'
+import { CrossRatesDemo } from './pages/cross-rates.tsx'
 import { ScrubberDemo } from './pages/smoothui-scrub.tsx'
 import { SymbolSearchDemo } from './pages/symbol-search.tsx'
 
@@ -467,6 +468,7 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
   'mini-chart': MiniChartDemo,
   'gauge-bar': GaugeBarDemo,
   treemap: TreemapDemo,
+  'cross-rates': CrossRatesDemo,
   'price-tag': PriceTagDemo,
   'quote-card': QuoteCardDemo,
   'range-bar': () => (

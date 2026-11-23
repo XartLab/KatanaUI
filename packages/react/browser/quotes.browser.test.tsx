@@ -3,6 +3,8 @@
 import { beforeAll, afterAll, describe, expect, test, vi } from 'vite-plus/test'
 import { page } from 'vite-plus/test/browser'
 import { ChangeTextUsage } from '../gallery/usage/ChangeTextUsage.tsx'
+import { CrossRatesUsage } from '../gallery/usage/CrossRatesUsage.tsx'
+import { CROSS_CURRENCIES, CROSS_LABELS, CROSS_RATES } from '../gallery/pages/cross-rates.tsx'
 import { GaugeBarUsage } from '../gallery/usage/GaugeBarUsage.tsx'
 import { KeyStatsUsage } from '../gallery/usage/KeyStatsUsage.tsx'
 import { MetricCardUsage } from '../gallery/usage/MetricCardUsage.tsx'
@@ -25,10 +27,18 @@ import { TreemapUsage } from '../gallery/usage/TreemapUsage.tsx'
 import { WatchlistUsage } from '../gallery/usage/WatchlistUsage.tsx'
 import { SymbolMarkLogosDemo } from '../gallery/pages/readouts.tsx'
 import { CompareBar, QuoteStrip } from '../src/index'
+import { CrossRates } from '../src/quotes'
 import { mount } from './render.tsx'
 
 const items: Record<string, React.ReactNode> = {
   'change-text': <ChangeTextUsage />,
+  // 汇率模式（最小例子，3 × 3）加热力模式（八种货币，七档都有）。
+  'cross-rates': (
+    <>
+      <CrossRatesUsage />
+      <CrossRates currencies={CROSS_CURRENCIES} rates={CROSS_RATES} labels={CROSS_LABELS} mode="heat" />
+    </>
+  ),
   'gauge-bar': <GaugeBarUsage />,
   'key-stats': <KeyStatsUsage />,
   'metric-card': <MetricCardUsage />,
