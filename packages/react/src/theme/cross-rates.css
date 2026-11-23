@@ -1,0 +1,159 @@
+/* SPDX-License-Identifier: MIT */
+/* CrossRates 交叉汇率矩阵（#147）。版式取 TradingView 的 Forex Cross Rates / Forex Heatmap：首行写计价货币、首列写基准货币，格子等宽，数字无衬线加 tabular-nums。
+   颜色只读 --k-* 与涨跌语义色 --pnl-up / --pnl-down（根上 data-updown 互换时跟着换）。
+   heat 七档的混色与 Treemap 同一套（涨跌色与 sunken 底按 100% / 70% / 42% 混，中档灰 30%），格内字色用 relative color 按底色明暗选黑白（oklch 亮度 0.565 为界，同 Treemap）。
+   悬停或键盘所在的行与列：rate 模式铺 selectable 的 hover 底，heat 模式不改底色（底色就是读数），只描 1px 内框；两个表头换主文字色加粗。 */
+.k-xrate {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  color: var(--k-content-primary-foreground);
+  font: var(--text-data) var(--font-sans);
+}
+/* 列多、容器窄时整张表横向滚，格子不压到 72px 以下（放得下 5 位有效数字的汇率）。 */
+.k-xrate-scroll {
+  overflow-x: auto;
+  min-width: 0;
+}
+.k-xrate-grid {
+  display: grid;
+  grid-template-columns: minmax(48px, max-content) repeat(var(--xrate-cols), minmax(72px, 1fr));
+  gap: var(--xrate-gap, 0);
+  min-width: max-content;
+}
+.k-xrate[data-mode='heat'] .k-xrate-grid {
+  --xrate-gap: 2px;
+}
+.k-xrate-row {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+}
+.k-xrate-head,
+.k-xrate-corner {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 0;
+  padding: 0 8px;
+  color: var(--k-content-secondary-foreground);
+  font: 500 11px/14px var(--font-sans);
+  white-space: nowrap;
+}
+.k-xrate-row.is-head {
+  height: 24px;
+}
+.k-xrate-head.is-row {
+  justify-content: flex-start;
+  padding-left: 0;
+}
+.k-xrate-head[data-active] {
+  color: var(--k-content-primary-foreground);
+  font-weight: 600;
+}
+.k-xrate-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 1px;
+  height: 36px;
+  padding: 0 8px;
+  background: var(--xrate-bg, transparent);
+  color: var(--xrate-fg, var(--k-content-primary-foreground));
+  font-variant-numeric: tabular-nums;
+  outline: none;
+  transition: background-color var(--dur-flash) linear;
+}
+.k-xrate[data-mode='rate'] .k-xrate-cell {
+  border-bottom: 1px solid var(--k-separable-tertiary-borderColor);
+}
+.k-xrate[data-mode='rate'] .k-xrate-cell[data-band] {
+  --xrate-bg: var(--k-selectable-background-hover);
+}
+.k-xrate[data-mode='rate'] .k-xrate-cell[data-hot] {
+  --xrate-bg: var(--k-selectable-background-active);
+}
+.k-xrate[data-mode='heat'] .k-xrate-cell {
+  align-items: center;
+  border-radius: 2px;
+}
+.k-xrate[data-mode='heat'] .k-xrate-cell[data-band] {
+  box-shadow: inset 0 0 0 1px var(--k-separable-bold-borderColor);
+}
+.k-xrate[data-mode='heat'] .k-xrate-cell[data-hot] {
+  box-shadow: inset 0 0 0 1px var(--k-content-primary-foreground);
+}
+.k-xrate-cell[data-pickable] {
+  cursor: pointer;
+}
+.k-xrate-cell:focus-visible {
+  outline: var(--k-focused-outlineWidth) solid var(--k-focused-outlineColor);
+  outline-offset: calc(-1 * var(--k-focused-outlineWidth));
+}
+.k-xrate-rate {
+  font: 600 13px/16px var(--font-num);
+}
+.k-xrate-change {
+  font: var(--text-caption) var(--font-sans-small);
+  line-height: 14px;
+}
+.k-xrate[data-mode='heat'] .k-xrate-change {
+  font: 600 12px/16px var(--font-num);
+}
+.k-xrate-dash {
+  color: var(--k-content-tertiary-foreground);
+}
+
+/* heat 七档：data-step −3…+3，没有涨跌数是 na（中性灰）。格子与图例共用。 */
+.k-xrate [data-step='-3'] {
+  --xrate-bg: color-mix(in srgb, var(--pnl-down) 100%, var(--k-surface-sunken-background));
+}
+.k-xrate [data-step='-2'] {
+  --xrate-bg: color-mix(in srgb, var(--pnl-down) 70%, var(--k-surface-sunken-background));
+}
+.k-xrate [data-step='-1'] {
+  --xrate-bg: color-mix(in srgb, var(--pnl-down) 42%, var(--k-surface-sunken-background));
+}
+.k-xrate [data-step='0'],
+.k-xrate [data-step='na'] {
+  --xrate-bg: color-mix(in srgb, var(--k-content-secondary-foreground) 30%, var(--k-surface-sunken-background));
+}
+.k-xrate [data-step='1'] {
+  --xrate-bg: color-mix(in srgb, var(--pnl-up) 42%, var(--k-surface-sunken-background));
+}
+.k-xrate [data-step='2'] {
+  --xrate-bg: color-mix(in srgb, var(--pnl-up) 70%, var(--k-surface-sunken-background));
+}
+.k-xrate [data-step='3'] {
+  --xrate-bg: color-mix(in srgb, var(--pnl-up) 100%, var(--k-surface-sunken-background));
+}
+.k-xrate [data-step] {
+  --xrate-fg: oklch(from var(--xrate-bg) clamp(0, (0.565 - l) * 1000, 1) 0 0);
+}
+
+.k-xrate-legend {
+  display: flex;
+  align-self: flex-end;
+  width: min(100%, 420px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.k-xrate-legend li {
+  flex: 1 1 0;
+  height: 16px;
+  background: var(--xrate-bg);
+  color: var(--xrate-fg);
+  font: var(--text-caption) var(--font-sans-small);
+  font-variant-numeric: tabular-nums;
+  line-height: 16px;
+  text-align: center;
+}
+.k-xrate-empty {
+  margin: 0;
+  padding: var(--space-6) 0;
+  color: var(--k-content-secondary-foreground);
+  text-align: center;
+}
