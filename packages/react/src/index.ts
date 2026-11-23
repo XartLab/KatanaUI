@@ -473,6 +473,19 @@ export {
 export { RatingGauge, type RatingGaugeProps } from './quotes/rating-gauge.tsx'
 export { ratingAngle, ratingZone } from './quotes/rating-gauge-model.ts'
 export { quoteTone, type QuoteTone } from './quotes/quote-tone.ts'
+export {
+  SymbolInfo,
+  type MarketState,
+  type SymbolInfoMarket,
+  type SymbolInfoProps,
+  type SymbolInfoRange,
+} from './quotes/symbol-info.tsx'
+export {
+  CompanyProfile,
+  type CompanyProfileFact,
+  type CompanyProfileLabels,
+  type CompanyProfileProps,
+} from './quotes/company-profile.tsx'
 
 // 前向测试与回放的件（#121）。
 export {

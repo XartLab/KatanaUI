@@ -103,6 +103,19 @@ export {
 } from './peer-cards.tsx'
 export { KeyStats, type KeyStatItem, type KeyStatsProps } from './key-stats.tsx'
 export {
+  SymbolInfo,
+  type MarketState,
+  type SymbolInfoMarket,
+  type SymbolInfoProps,
+  type SymbolInfoRange,
+} from './symbol-info.tsx'
+export {
+  CompanyProfile,
+  type CompanyProfileFact,
+  type CompanyProfileLabels,
+  type CompanyProfileProps,
+} from './company-profile.tsx'
+export {
   Watchlist,
   type LegacyWatchlistRow,
   type WatchlistLabels,

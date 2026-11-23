@@ -1,0 +1,94 @@
+/* SPDX-License-Identifier: MIT */
+/* 品种报价头 SymbolInfo（#147）。容器用 k-mat-card 材质；颜色只读 characteristics（--k-content-*、--k-tone-*），涨跌三角复用 .k-price-tag-glyph；数字等宽（tabular-nums）。
+   版式：头一行（徽标 40 · 名称 title 档 / 代码 · 交易所 caption 档 · 市场状态靠右），价一行（价 display 档 28px，单位 caption 档），区间条一排（每条最窄 160px，放不下折行）。 */
+.k-symbol-info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-3) var(--space-4);
+  color: var(--k-content-primary-foreground);
+  font: var(--text-data) var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+.k-symbol-info-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  min-width: 0;
+}
+.k-symbol-info-id {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+.k-symbol-info-name {
+  overflow: hidden;
+  font: var(--text-title) var(--font-sans);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.k-symbol-info-meta {
+  display: flex;
+  gap: 6px;
+  color: var(--k-content-secondary-foreground);
+  font: var(--text-caption) var(--font-sans-small);
+}
+.k-symbol-info-meta > span + span::before {
+  margin-right: 6px;
+  content: '·';
+}
+.k-symbol-info-market {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  color: var(--k-content-secondary-foreground);
+  font: var(--text-caption) var(--font-sans-small);
+}
+.k-symbol-info-market > span[aria-hidden] {
+  display: inline-flex;
+}
+.k-symbol-info-quote {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+}
+.k-symbol-info-last {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-1);
+}
+.k-symbol-info-price {
+  font: var(--text-display) var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--text-display-tracking);
+}
+.k-symbol-info-unit {
+  color: var(--k-content-secondary-foreground);
+  font: var(--text-caption) var(--font-sans-small);
+}
+.k-symbol-info-change {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  font: var(--text-body) var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+.k-symbol-info[data-tone='up'] .k-symbol-info-change {
+  color: var(--k-tone-up-foreground);
+}
+.k-symbol-info[data-tone='down'] .k-symbol-info-change {
+  color: var(--k-tone-down-foreground);
+}
+.k-symbol-info[data-tone='flat'] .k-symbol-info-change {
+  color: var(--k-content-secondary-foreground);
+}
+.k-symbol-info-ranges {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: var(--space-3) var(--space-6);
+}

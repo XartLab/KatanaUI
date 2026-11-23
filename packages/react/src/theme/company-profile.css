@@ -1,0 +1,73 @@
+/* SPDX-License-Identifier: MIT */
+/* 公司简介卡 CompanyProfile（#147）。容器用 k-mat-card 材质；颜色只读 characteristics（--k-content-*）。
+   事实两列以上的网格（每格最窄 140px）：标签 caption 档弱色在上、数值 data 档在下；正文 body 档，折叠时 -webkit-line-clamp 按 --cprofile-lines 行（默认 4）裁切。 */
+.k-cprofile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-3) var(--space-4);
+  color: var(--k-content-primary-foreground);
+  font: var(--text-body) var(--font-sans);
+}
+.k-cprofile .k-cprofile-title {
+  margin: 0;
+  font: var(--text-title) var(--font-sans);
+}
+.k-cprofile-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: var(--space-3) var(--space-6);
+  margin: 0;
+}
+.k-cprofile-fact {
+  min-width: 0;
+}
+.k-cprofile-fact dt {
+  color: var(--k-content-secondary-foreground);
+  font: var(--text-caption) var(--font-sans-small);
+}
+.k-cprofile-fact dd {
+  margin: 2px 0 0;
+  overflow-wrap: anywhere;
+  font: var(--text-data) var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+.k-cprofile-about {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+}
+.k-cprofile-text {
+  color: var(--k-content-body-foreground);
+}
+.k-cprofile-text[data-clamped] {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--cprofile-lines, 4);
+}
+.k-cprofile-toggle {
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  background: transparent;
+  color: var(--k-content-secondary-foreground);
+  font: var(--text-data) var(--font-sans);
+  cursor: pointer;
+  transition: color var(--dur-snappy) var(--ease-snappy);
+}
+.k-cprofile-toggle:hover {
+  color: var(--k-content-primary-foreground);
+}
+.k-cprofile-toggle:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.k-cprofile-empty {
+  margin: 0;
+  padding: var(--space-6);
+  color: var(--k-content-secondary-foreground);
+  text-align: center;
+}

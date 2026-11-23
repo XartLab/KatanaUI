@@ -94,6 +94,8 @@
 @import './theme/performance-strip.css';
 @import './theme/peer-cards.css';
 @import './theme/key-stats.css';
+@import './theme/symbol-info.css';
+@import './theme/company-profile.css';
 @import './theme/watchlist.css';
 @import './theme/metric-card.css';
 @import './theme/distribution-bars.css';
