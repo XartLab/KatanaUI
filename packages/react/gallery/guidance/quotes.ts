@@ -51,6 +51,28 @@ const quotes: GuidanceMap = {
       '价格实时滚动时读屏拿到的是当前完整数字，转轮里的字不进文本。',
     ],
   },
+  'symbol-overview': {
+    aliases: ['Symbol overview widget', 'Multi-symbol chart', 'Compare chart', 'Overview chart'],
+    use: [
+      '看板上一张卡里切着看几只品种（指数、自选的几只），每只一个页签。',
+      '区间切换（1D、1M、3M、1Y、5Y、全部）交给调用方：onRangeChange 里换上那段的 values 与 times。',
+      '要比谁涨得多时开百分比模式：各品种按区间里的第一个有效值换成涨跌幅，起点都是 0%。',
+      '价格模式的线色跟所选区间的涨跌（头尾比），页签上的涨跌幅是调用方给的今天涨跌，两者可以不同色。',
+      '图高默认 200px，价格刻度在右侧 56px 的留白里，横轴刻度 5 个（头尾加中间均分）。',
+    ],
+    avoid: [
+      '只有一只品种、不切区间时用 mini-chart。',
+      '要 K 线、成交量、指标与缩放用完整的图表，不用这张卡。',
+      '超过 7 只品种叠在一起比时用 small-multiples：第 8 只起序列色都是「其他」。',
+    ],
+    a11y: [
+      '品种页签照 WAI-ARIA tabs：role=tablist 与 role=tab、aria-selected，只有选中的页签在 Tab 序里，方向键换品种、选中跟着焦点走；图是 role=tabpanel，名字取选中的页签。',
+      '选中的页签不只靠颜色：底下一道 2px 的线（画在伪元素的边上，强制配色模式下也在），选中前后不改字重与尺寸。',
+      '图是 role=slider，名字取 labels.chart；aria-valuetext 是当前格的读数（时刻，每只品种的代码与数），没悬停时是最新一格。',
+      '涨跌不只靠颜色：涨跌幅带正负号；百分比模式的读数每行写代码，不只靠色块认线。',
+      '区间是 ToggleGroup（aria-pressed），「%」是 Toggle（aria-pressed），读屏名都由调用方传。',
+    ],
+  },
   'gauge-bar': {
     aliases: ['Meter', 'Progress bar', 'Level indicator', 'Scale bar'],
     use: ['一个数在区间里的位置，带档位词（如估值分位）。', '需要附一句数是怎么来的。'],

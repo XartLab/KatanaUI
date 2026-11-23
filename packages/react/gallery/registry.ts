@@ -5353,6 +5353,47 @@ export const PAGES: readonly DocPage[] = [
     keys: [['Tab / Enter', '有 onSelect 时到卡上、触发']],
   },
   {
+    id: 'symbol-overview',
+    group: 'quotes',
+    cardHeight: 420,
+    title: 'SymbolOverview 多品种走势卡',
+    summary:
+      '照 TradingView 的 Symbol Overview 小组件（只取给用户看什么、怎么交互）：上面一排品种页签（代码、最新价、今天的涨跌幅），中间所选品种的走势（面积或折线，价格刻度在右），底下一排区间页签（1D、1M……由调用方给）与「%」开关。「%」开着时几只品种都换成相对区间起点的涨跌幅、叠在一张图上比。悬停或键盘逐格读数，读数框是 chart-kit 的 LCD 窗。数据与文字都由调用方传，换区间由调用方换上那段的 values。',
+    exports: ['SymbolOverview'],
+    propParts: [
+      {
+        part: 'SymbolOverview',
+        note: 'items 是 QuoteRow 加 values（所选区间的价格，与 times 一一对应，缺的写 null）；选中的品种、区间、百分比模式都可受控（value / range / percent）或不受控（default*）。',
+      },
+    ],
+    states: [
+      '价格模式（默认）：只画选中那只；线色跟所选区间的涨跌（最后一个有效值比第一个，涨 --pnl-up、跌 --pnl-down、持平中性灰），面积是贴线 22% 往下渐到 0 的同色渐变。',
+      '百分比模式（percent，或按「%」）：每只品种按自己在区间里的第一个有效值换成涨跌幅（起点 0%），叠在一张图上；线色按页签次序取 series-1..7，页签前多一道同色短线当图例；选中那只 2px、画在最上面，其余 1.5px；0% 处一道虚线。',
+      '悬停或键盘读数：一根竖线、每条线一个点、LCD 读数框（标题是 formatTime 写的时刻，每行一只品种）；读数框过了中线换到左边。',
+      '没悬停时每条线最后一个有效点有一个圆点。',
+      '没有数据（选中那只有效值不到两个；百分比模式下一只都画不了）：图的位置只留「—」，读屏读 labels.empty。',
+      '页签一排放不下：横向滚动不折行，滚动条藏起来，还有页签的那一端淡出 24px；选中的页签自己滚进可见区（只滚页签条，不带动页面）。',
+    ],
+    donts: [
+      '不要在包里写文字：区间名、读屏名、时间与数的写法都由调用方传。',
+      '不要指望它自己取数：换区间回调 onRangeChange，由调用方换上那段的 values 与 times。',
+      '各品种的 values 要按同一列 times 对齐：横轴按格摆（与 TradingView 图表一样，休市不留空），对不齐就比不了。',
+      '不要拿它放一只品种的小卡：一只、不切区间用 mini-chart。',
+      '品种多于 7 只时第 8 只起序列色都是「其他」灰，百分比模式就分不清了：多了用 small-multiples。',
+    ],
+    composition:
+      'SymbolOverview div[role=group].k-mat-card\n  div[role=tablist]（品种页签，横向滚动）\n    button[role=tab] × n（代码 · 最新价 · ChangeText；百分比模式加色块）\n  div[role=tabpanel]（aria-labelledby 选中的页签）\n    div[role=slider]（扫读：悬停 · 方向键）\n      svg（网格 · 0% 虚线 · 面积 · 线）\n      价格刻度（右）· 竖线 · 圆点 · LcdTooltip\n    横轴刻度（给了 formatTick）\n  div（ToggleGroup 区间 · Toggle「%」）',
+    keys: [
+      ['左 / 右方向键（品种页签上）', '换到前一只 / 后一只品种（首尾相接），选中跟着焦点走'],
+      ['Home / End（品种页签上）', '换到第一只 / 最后一只'],
+      ['Tab', '页签条 → 图 → 区间 → 「%」开关；页签条只占一个停靠点'],
+      ['左 / 右方向键（图上）', '逐格读数（没读时先落到最新一格）；Shift 加方向键一次三格'],
+      ['Home / End（图上）', '读第一格 / 最后一格'],
+      ['Esc（图上）', '收起读数'],
+      ['Enter / Space', '在区间页签、「%」开关上切换'],
+    ],
+  },
+  {
     id: 'gauge-bar',
     group: 'quotes',
     cardHeight: 300,

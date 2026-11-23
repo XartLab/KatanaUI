@@ -166,6 +166,7 @@ import {
   SparklineDemo,
   TreemapDemo,
 } from './pages/quotes.tsx'
+import { SymbolOverviewDemo } from './pages/symbol-overview.tsx'
 import {
   ConnectedScatterDemo,
   SymbolGalaxyDemo,
@@ -465,6 +466,7 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
   'series-explorer': SeriesExplorerDemo,
   sparkline: SparklineDemo,
   'mini-chart': MiniChartDemo,
+  'symbol-overview': SymbolOverviewDemo,
   'gauge-bar': GaugeBarDemo,
   treemap: TreemapDemo,
   'price-tag': PriceTagDemo,

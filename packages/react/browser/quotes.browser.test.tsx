@@ -20,6 +20,7 @@ import { RowActionsUsage } from '../gallery/usage/RowActionsUsage.tsx'
 import { SparkTileUsage } from '../gallery/usage/SparkTileUsage.tsx'
 import { SparklineUsage } from '../gallery/usage/SparklineUsage.tsx'
 import { SymbolMarkUsage } from '../gallery/usage/SymbolMarkUsage.tsx'
+import { SymbolOverviewUsage } from '../gallery/usage/SymbolOverviewUsage.tsx'
 import { TechnicalRatingUsage } from '../gallery/usage/TechnicalRatingUsage.tsx'
 import { TreemapUsage } from '../gallery/usage/TreemapUsage.tsx'
 import { WatchlistUsage } from '../gallery/usage/WatchlistUsage.tsx'
@@ -46,6 +47,7 @@ const items: Record<string, React.ReactNode> = {
   'spark-tile': <SparkTileUsage />,
   sparkline: <SparklineUsage />,
   'symbol-mark': <SymbolMarkUsage />,
+  'symbol-overview': <SymbolOverviewUsage />,
   'technical-rating': <TechnicalRatingUsage />,
   treemap: <TreemapUsage />,
   watchlist: <WatchlistUsage />,
