@@ -199,6 +199,21 @@ export {
   type VintageRow,
   type VintageStep,
 } from './vintage-series-model.ts'
+// 季节性图（#147，对照 TradingView 小组件 Seasonals，只取功能）：各年同期叠画，今年加粗，图例逐年开关。
+export { SeasonalChart, type SeasonalChartLabels, type SeasonalChartProps } from './seasonal-chart.tsx'
+export {
+  calendarDay,
+  changeAt,
+  monthClose,
+  seasonLines,
+  slotDate,
+  splitByYear,
+  type SeasonalPoint,
+  type SeasonalSample,
+  type SeasonalYear,
+  type SeasonDate,
+  type SeasonLine,
+} from './seasonal-chart-model.ts'
 // 对齐 TradingView 品种页（#53，主会话 2026-11-15 实测，只取布局与功能）：业绩条、同业卡、关键数据、自选列表。
 export {
   PerformanceStrip,

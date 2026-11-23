@@ -1,0 +1,149 @@
+/* SPDX-License-Identifier: MIT */
+/* SeasonalChart（#147）：各年同期叠画。今年 2.5px 主墨色压在最上面，往年 1.25px、85% 不透明度，颜色由件写进 --k-sc-color（series-1..7 / series-other）；
+   图例是一排按钮，关掉的年份 45% 不透明度、色块变空心。只读 --k-* 与语义 token，没有橙与蓝的写死值。 */
+.k-sc {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  min-width: 0;
+  padding-inline: 8px;
+}
+.k-sc-bar {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.k-sc-bar .k-ck-actions {
+  margin-left: auto;
+}
+.k-sc-badge {
+  flex: none;
+  padding: 0 6px;
+  border: var(--hairline);
+  color: var(--k-content-secondary-foreground);
+  font: var(--text-caption) var(--font-sans-small);
+}
+.k-sc-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 4px;
+  min-width: 0;
+}
+.k-sc-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--k-content-secondary-foreground);
+  font: var(--text-caption) var(--font-sans-small);
+  cursor: pointer;
+  transition:
+    opacity var(--dur-snappy) var(--ease-snappy),
+    background-color var(--dur-snappy) var(--ease-snappy);
+}
+.k-sc-key:hover {
+  background: var(--k-surface-raised-background);
+  color: var(--k-content-primary-foreground);
+}
+.k-sc-key:focus-visible {
+  outline: 1px solid var(--focus-ring);
+  outline-offset: 1px;
+}
+.k-sc-key > i {
+  display: inline-block;
+  width: 14px;
+  height: 0;
+  border-top: 2px solid var(--k-sc-color);
+}
+.k-sc-key[data-current='true'] > i {
+  border-top-width: 3px;
+}
+.k-sc-key[data-current='true'] .k-sc-key-name {
+  color: var(--k-content-primary-foreground);
+  font-weight: 600;
+}
+.k-sc-key-value {
+  color: var(--k-content-body-foreground);
+  font: var(--text-num-sm) var(--font-num-small);
+  font-variant-numeric: tabular-nums;
+}
+.k-sc-key[aria-pressed='false'] {
+  opacity: 0.45;
+}
+.k-sc-key[aria-pressed='false'] > i {
+  border-top-style: dashed;
+}
+.k-sc-body[hidden] {
+  display: none !important;
+}
+.k-sc-plot {
+  position: relative;
+  margin-left: var(--k-plot-gutter, 56px);
+  touch-action: pan-y;
+  outline-offset: 2px;
+}
+.k-sc-plot:focus-visible {
+  outline: 1px solid var(--focus-ring);
+}
+.k-sc-main {
+  position: relative;
+}
+.k-sc-main > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.k-sc-line {
+  fill: none;
+  stroke: var(--k-sc-color);
+  stroke-width: 1.25;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  opacity: 0.85;
+  vector-effect: non-scaling-stroke;
+  transition: d var(--dur-snappy) var(--ease-snappy);
+}
+.k-sc-line[data-current='true'] {
+  stroke-width: 2.5;
+  opacity: 1;
+}
+.k-sc-dot {
+  position: absolute;
+  box-sizing: border-box;
+  width: 7px;
+  height: 7px;
+  margin: -3.5px 0 0 -3.5px;
+  border: 1.5px solid var(--k-surface-base-background);
+  border-radius: 50%;
+  background: var(--k-sc-color);
+  pointer-events: none;
+}
+.k-sc-dot[data-current='true'] {
+  width: 9px;
+  height: 9px;
+  margin: -4.5px 0 0 -4.5px;
+}
+/* 月份字标在每月正中；绘图区窄于 420px 时只留单数月（1、3、5……），免得挤在一起。 */
+.k-sc-xaxis {
+  margin-left: var(--k-plot-gutter, 56px);
+  container-type: inline-size;
+  font: var(--text-num-sm) var(--font-num-small);
+}
+@container (width < 420px) {
+  .k-sc-xaxis > span[data-odd='true'] {
+    display: none;
+  }
+}
+.k-sc-empty {
+  margin: 0;
+  padding: 24px 0;
+  color: var(--k-content-secondary-foreground);
+  font: var(--text-body) var(--font-sans);
+  text-align: center;
+}
