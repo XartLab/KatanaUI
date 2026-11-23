@@ -30,6 +30,13 @@ export {
   type SparklineVariant,
 } from './sparkline.tsx'
 export { MiniChart, type MiniChartProps } from './mini-chart.tsx'
+export {
+  SymbolOverview,
+  type SymbolOverviewItem,
+  type SymbolOverviewLabels,
+  type SymbolOverviewProps,
+  type SymbolOverviewRange,
+} from './symbol-overview.tsx'
 export { GaugeBar, type GaugeBarClasses, type GaugeBarProps } from './gauge-bar.tsx'
 export { Treemap, type TreemapClasses, type TreemapProps } from './treemap.tsx'
 export {

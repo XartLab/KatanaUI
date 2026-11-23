@@ -1,0 +1,226 @@
+/* SPDX-License-Identifier: MIT */
+/* 多品种走势卡 SymbolOverview（#147，照 TradingView 的 Symbol Overview 小组件，只取做法）。容器用 k-mat-card；颜色只用 token：
+   价格模式的线与线下渐变跟区间涨跌（--pnl-up / --pnl-down，持平中性灰），百分比模式每条线按序列色（件里写进 --k-symov-color）；数字一律等宽。 */
+
+.k-symov {
+  --k-symov-gutter: 56px;
+  --k-symov-fade: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 0 12px 10px;
+  color: var(--k-content-primary-foreground);
+  font: var(--text-data) var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+
+/* —— 品种页签：一排放不下就横向滚，不折行；滚动条藏起来，有内容的那一端淡出 —— */
+@property --k-symov-fade-start {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@property --k-symov-fade-end {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+.k-symov-tabs {
+  display: flex;
+  margin: 0 -12px;
+  padding: 0 12px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--k-separable-tertiary-borderColor);
+  scrollbar-width: none;
+  scroll-padding-inline: var(--k-symov-fade);
+  mask:
+    linear-gradient(black, black) no-clip subtract,
+    linear-gradient(to right, black, transparent) 0 0 / var(--k-symov-fade-start) 100% no-repeat no-clip,
+    linear-gradient(to right, transparent, black) 100% 0 / var(--k-symov-fade-end) 100% no-repeat no-clip;
+  animation:
+    k-symov-fade-in linear both,
+    k-symov-fade-out linear both;
+  animation-timeline: scroll(self inline);
+  animation-range:
+    0 var(--k-symov-fade),
+    calc(100% - var(--k-symov-fade)) 100%;
+}
+.k-symov-tabs::-webkit-scrollbar {
+  display: none;
+}
+@keyframes k-symov-fade-in {
+  to {
+    --k-symov-fade-start: var(--k-symov-fade);
+  }
+}
+@keyframes k-symov-fade-out {
+  from {
+    --k-symov-fade-end: var(--k-symov-fade);
+  }
+}
+.k-symov-tab {
+  position: relative;
+  display: grid;
+  flex: none;
+  gap: 2px;
+  padding: 10px 12px 8px;
+  border: 0;
+  background: transparent;
+  color: var(--k-content-secondary-foreground);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--dur-snappy) var(--ease-snappy);
+}
+.k-symov-tab:hover {
+  background: var(--k-container-secondary-background);
+}
+.k-symov-tab:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+}
+/* 选中：底下一道 2px 的线（不只靠颜色；画在伪元素的边上，强制配色模式下也在），不改字重与尺寸。 */
+.k-symov-tab[aria-selected='true']::after {
+  content: '';
+  position: absolute;
+  inset: auto 8px -1px;
+  border-bottom: 2px solid var(--k-selectable-bold-background-selected);
+}
+.k-symov-code {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--k-content-body-foreground);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.k-symov-tab[aria-selected='true'] .k-symov-code {
+  color: var(--k-content-primary-foreground);
+}
+.k-symov-swatch {
+  width: 10px;
+  height: 2px;
+  border-radius: 1px;
+}
+.k-symov-quote {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font: var(--text-caption) var(--font-sans-small);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* —— 走势：右侧留出价格刻度的位置（照 TradingView 价格刻度在右） —— */
+.k-symov-chart {
+  --k-symov-color: var(--k-content-body-foreground);
+  min-width: 0;
+  padding-top: 4px;
+}
+.k-symov-chart[data-tone='up'] {
+  --k-symov-color: var(--pnl-up);
+}
+.k-symov-chart[data-tone='down'] {
+  --k-symov-color: var(--pnl-down);
+}
+.k-symov-plot {
+  position: relative;
+  margin-right: var(--k-symov-gutter);
+  outline-offset: 2px;
+  touch-action: pan-y;
+  cursor: crosshair;
+}
+.k-symov-plot:focus-visible {
+  outline: 1px solid var(--focus-ring);
+}
+.k-symov-plot > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.k-symov-line {
+  fill: none;
+  stroke: var(--k-symov-color);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+/* 百分比模式：没选中的线细一档，选中那只画在最上面、2px。 */
+.k-symov[data-percent] .k-symov-line[data-active='false'] {
+  stroke-width: 1.5;
+}
+.k-symov-area {
+  stroke: none;
+}
+/* 线下渐变：贴线处同色 22%，往下渐到 0（与 Sparkline 的面积同一个配方）。 */
+.k-symov-stop-a {
+  stop-color: var(--k-symov-color);
+  stop-opacity: 0.22;
+}
+.k-symov-stop-b {
+  stop-color: var(--k-symov-color);
+  stop-opacity: 0;
+}
+.k-symov-zero {
+  stroke: var(--k-separable-bold-borderColor);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+  vector-effect: non-scaling-stroke;
+}
+.k-symov-ytick {
+  position: absolute;
+  left: 100%;
+  padding-left: 8px;
+  translate: 0 round(nearest, -50%, 1px);
+  color: var(--chart-axis);
+  font: var(--text-num-sm) var(--font-num-small);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.k-symov-dot {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  box-sizing: border-box;
+  border: 2px solid var(--k-surface-base-background);
+  border-radius: 50%;
+  background: var(--k-symov-color);
+  pointer-events: none;
+}
+.k-symov-dot[data-active='false'] {
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  border-width: 1px;
+}
+.k-symov-xaxis {
+  margin-right: var(--k-symov-gutter);
+  margin-top: 4px;
+  font: var(--text-num-sm) var(--font-num-small);
+}
+.k-symov-empty {
+  display: grid;
+  place-items: center;
+  margin-right: var(--k-symov-gutter);
+  color: var(--k-content-secondary-foreground);
+}
+
+/* —— 底下一排：区间页签在左，「%」开关在右 —— */
+.k-symov-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.k-symov-ranges {
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.k-symov-percent {
+  margin-left: auto;
+}

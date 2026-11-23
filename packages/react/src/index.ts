@@ -437,6 +437,13 @@ export {
 } from './quotes/sparkline.tsx'
 export { MiniChart, type MiniChartProps } from './quotes/mini-chart.tsx'
 export {
+  SymbolOverview,
+  type SymbolOverviewItem,
+  type SymbolOverviewLabels,
+  type SymbolOverviewProps,
+  type SymbolOverviewRange,
+} from './quotes/symbol-overview.tsx'
+export {
   GaugeBar,
   type GaugeBarClasses,
   type GaugeBarProps,
