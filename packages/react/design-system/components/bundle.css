@@ -29313,7 +29313,13 @@ th.k-xrates-head[scope="row"] {
   font-variant-numeric: tabular-nums;
   flex-direction: column;
   flex: 1;
+  transition: border-color .12s ease-out, background-color .12s ease-out;
   display: flex;
+}
+
+.k-theme-card[data-selected] {
+  border-color: var(--k-container-bold-border);
+  background: var(--k-selectable-background-selected);
 }
 
 .k-theme-head {
@@ -29335,6 +29341,56 @@ th.k-xrates-head[scope="row"] {
   white-space: nowrap;
   margin: 0;
   overflow: hidden;
+}
+
+.k-theme-pick {
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  flex: 1;
+  padding: 0;
+  display: flex;
+}
+
+.k-theme-pick:hover .k-theme-name {
+  text-underline-offset: 3px;
+  text-decoration: underline;
+}
+
+.k-theme-pick:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.k-theme-amount {
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  color: var(--k-content-secondary-foreground);
+  font: var(--text-caption) var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  display: flex;
+}
+
+.k-theme-amount-track {
+  background: var(--k-container-track-background);
+  flex: 1;
+  min-width: 24px;
+  height: 2px;
+}
+
+.k-theme-amount-fill {
+  background: var(--k-content-secondary-foreground);
+  height: 100%;
+  transition: inline-size .18s ease-out;
+  display: block;
 }
 
 .k-theme-catalyst {
@@ -29377,6 +29433,19 @@ th.k-xrates-head[scope="row"] {
   grid-template-columns: 40px minmax(0, 1fr) auto;
   padding: 0;
   display: grid;
+}
+
+.k-theme-members[data-spark] .k-theme-row {
+  grid-template-columns: 40px minmax(0, 1fr) 44px auto;
+}
+
+.k-theme-spark {
+  width: 44px;
+  height: 16px;
+  color: var(--ink-300);
+  text-align: center;
+  line-height: 16px;
+  display: block;
 }
 
 button.k-theme-row {
@@ -34113,6 +34182,7 @@ button.k-pill-main {
   --heat: initial;
   --heat-cols: initial;
   --k-code-chip-h: initial;
+  --k-container-bold-border: initial;
   --k-content-min: initial;
   --k-cw-depth: initial;
   --k-deg: initial;
