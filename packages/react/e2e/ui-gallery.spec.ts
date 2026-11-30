@@ -1107,6 +1107,16 @@ for (const theme of THEMES) {
       await page.mouse.move(start.x, start.y, { steps: 4 })
       await page.clock.runFor(300)
       await expect(csv).toBeVisible()
+      // 二级还在入场（位移动画）时量框，终点偏几像素，前提那条判断就在 516 上下摇（#276 的 CI）。等有限的动画放完再量。
+      // page.clock 停着，requestAnimationFrame 不走，不能用 waitForFunction 轮询；动画的 finished 不受它管。
+      await page.evaluate(() =>
+        Promise.all(
+          document
+            .getAnimations()
+            .filter((a) => Number.isFinite(Number(a.effect?.getComputedTiming().endTime)))
+            .map((a) => a.finished.catch(() => undefined)),
+        ),
+      )
       const target = (await csv.boundingBox())!
       const row = (await below.boundingBox())!
       // 终点在二级末项的下半截：斜率够缓，直线才会先压过下面一行再进二级

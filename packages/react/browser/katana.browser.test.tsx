@@ -50,7 +50,7 @@ import {
 } from '../src/index'
 import { CopyToastStates } from '../gallery/pages/undo-copy.tsx'
 import { mount } from './render.tsx'
-import { settled, waitUntil, withFakeIntervals, withFrameClock, type FrameClock } from './settle.ts'
+import { settled, waitUntil, withFakeIntervals, withFakeTimeouts, withFrameClock, type FrameClock } from './settle.ts'
 
 const items: Record<string, React.ReactNode> = {
   'ai-status': <AiStatusUsage />,
@@ -169,8 +169,10 @@ const items: Record<string, React.ReactNode> = {
   ),
 }
 
-// loading：骨架 500ms 后才出、2s 转「仍在加载」，等 250ms 截到哪边看机器忙不忙（#190）；钉在 1000ms 截骨架。
-const settle: Record<string, number> = { 'page-preloader': 1500, 'measured-skeleton-loading': 900, loading: 1000 }
+// loading：骨架 500ms 后才出、2s 转「仍在加载」。真睡 1000ms 在忙的 CI 上会睡过 2s 截到「仍在加载」（#190、#276）：
+// 改用假 setTimeout 从挂载走到 1000ms（LOADING_AT），截骨架。
+const settle: Record<string, number> = { 'page-preloader': 1500, 'measured-skeleton-loading': 900 }
+const LOADING_AT = 1000
 
 // Freeze the clock (Date only, so timers still run): today/relative-time cells must not drift between days.
 const NOW = new Date('2026-11-17T09:00:00')
@@ -203,7 +205,7 @@ for (const theme of ['graphite', 'console'] as const) {
     for (const [name, node] of Object.entries(items)) {
       test(name, async () => {
         await page.viewport(960, 1800)
-        const render = async () => {
+        const render = async (wait = true) => {
           await mount(
             <div
               style={{
@@ -217,13 +219,20 @@ for (const theme of ['graphite', 'console'] as const) {
             </div>,
             theme,
           )
-          await new Promise((r) => setTimeout(r, settle[name] ?? 250)) // let measuring / enter transitions finish
+          if (wait) await new Promise((r) => setTimeout(r, settle[name] ?? 250)) // let measuring / enter transitions finish
         }
         const drive = framed[name]
         if (drive)
           await withFrameClock(async (clock) => {
             await render()
             await drive(clock)
+          })
+        else if (name === 'loading')
+          await withFakeTimeouts(NOW, async (advance) => {
+            await render(false)
+            // 闸门的定时器在 effect 里登记：等一帧让 effect 跑完再走时钟（requestAnimationFrame 没被假掉）。
+            await new Promise((r) => requestAnimationFrame(r))
+            advance(LOADING_AT)
           })
         else if (name === 'switchboard-card')
           await withFakeIntervals(NOW, async (advance) => {
