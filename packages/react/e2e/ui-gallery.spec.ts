@@ -1103,7 +1103,8 @@ for (const theme of THEMES) {
     test('子菜单安全三角：斜着朝二级走、路过下一行不换不闪；直着往下走就收', async ({ page }) => {
       const { trigger, below, csv, image } = await openSubMenu(page)
       const from = (await trigger.boundingBox())!
-      const start = { x: from.x + from.width - 60, y: from.y + from.height / 2 }
+      // 离触发器右缘 68px：入场放完后量，60px 时那条直线在「删除看板」高度上离行右缘只差不到 2px（#276 的 CI 两套主题都差 1–2px），往左挪留出余量，仍在 77px 保护带内。
+      const start = { x: from.x + from.width - 68, y: from.y + from.height / 2 }
       await page.mouse.move(start.x, start.y, { steps: 4 })
       await page.clock.runFor(300)
       await expect(csv).toBeVisible()
@@ -4382,8 +4383,10 @@ for (const theme of THEMES) {
       await items.nth(1).click()
       const xs = await slide
       await expect(page.locator('output[data-gallery-theme]')).toHaveText('graphite')
-      const target = xs.at(-1)!
-      expect(target).toBeGreaterThan(before + 100)
+      // 终点不取采样的最后一帧：机器忙时点击晚到，500ms 采样窗结束时弹簧还没停（#276 的 CI 末帧 439 / 531）。等环停到第二张再读。
+      const ringX = async () => (await page.locator(ring).boundingBox())!.x
+      await expect.poll(ringX).toBeGreaterThan(before + 100)
+      const target = await ringX()
       expect(
         xs.some((x) => x > before + 5 && x < target - 5),
         '环中途出现在两张之间',

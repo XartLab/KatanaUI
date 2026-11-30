@@ -37,6 +37,8 @@
   background: var(--k-selectable-background-selected);
   /* 选中底比 bg-200 亮，Console 上 ink-300 的次要字（序号、成交、时间、卡脚）对比度只剩 4.18，不够 4.5（axe）。卡内次要字升一档到 ink-200。 */
   --ink-300: var(--ink-200);
+  /* 语义 token 在 :root 上已算成 ink-300，局部改 --ink-300 管不到它（成交那一行读的是它），一起指过去。 */
+  --k-content-secondary-foreground: var(--ink-200);
 }
 .k-theme-head {
   display: flex;
