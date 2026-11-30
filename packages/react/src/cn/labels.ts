@@ -80,6 +80,12 @@ export type ThemeCardLabels = {
   /** 卡的读屏名，例「题材 PCB板」。 */
   card: (name: string) => string
   row: string
+  /** 成交额一行，例「成交 1408.33亿」；传进来的是写好的金额（取不到是「—」）。 */
+  amount: (text: string) => string
+  /** 卡头按钮的提示，例「只看 PCB板」。 */
+  pick: (name: string) => string
+  /** 成员分时迷你线的读屏名，例「示例甲 分时」。 */
+  memberSpark: (name: string) => string
 }
 
 export type TimelineLabels = {
@@ -332,6 +338,9 @@ export const cnLabelsZh: CnLabels = {
     unavailable: '暂无数据',
     card: (name) => `题材 ${name}`,
     row: '题材卡',
+    amount: (text) => `成交 ${text}`,
+    pick: (name) => `只看 ${name}`,
+    memberSpark: (name) => `${name} 分时`,
   },
   timeline: {
     region: '涨停时间线',

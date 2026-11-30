@@ -60355,6 +60355,25 @@
           "description": "Position number shown before the name (written 01, 02…); omit for none."
         },
         {
+          "name": "selected",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Whether this card is the picked one: outlined, and its head button reads as pressed."
+        },
+        {
+          "name": "onSelect",
+          "type": "(key: string) => void",
+          "required": false,
+          "description": "Called with the theme key when the card head is picked; with it the head (index and name) is a button."
+        },
+        {
+          "name": "amountShare",
+          "type": "number",
+          "required": false,
+          "description": "Length of the amount bar, 0 to 1: this card's amount over the largest in the row."
+        },
+        {
           "name": "onOpen",
           "type": "(key: string) => void",
           "required": false,
@@ -60422,6 +60441,12 @@
           "description": "Why the catalyst is unavailable (shown on hover)."
         },
         {
+          "name": "amount",
+          "type": "number | null",
+          "required": false,
+          "description": "Turnover value of the theme in CNY; draws an amount row with a bar when given, null writes a dash."
+        },
+        {
           "name": "members",
           "type": "readonly ThemeMember[]",
           "required": true,
@@ -60486,6 +60511,24 @@
           "type": "string",
           "required": true,
           "description": ""
+        },
+        {
+          "name": "amount",
+          "type": "(text: string) => string",
+          "required": true,
+          "description": "成交额一行，例「成交 1408.33亿」；传进来的是写好的金额（取不到是「—」）。"
+        },
+        {
+          "name": "pick",
+          "type": "(name: string) => string",
+          "required": true,
+          "description": "卡头按钮的提示，例「只看 PCB板」。"
+        },
+        {
+          "name": "memberSpark",
+          "type": "(name: string) => string",
+          "required": true,
+          "description": "成员分时迷你线的读屏名，例「示例甲 分时」。"
         }
       ]
     },
@@ -60504,6 +60547,24 @@
           "type": "number",
           "required": false,
           "description": "Position number shown before the name (written 01, 02…); omit for none."
+        },
+        {
+          "name": "selected",
+          "type": "boolean",
+          "required": false,
+          "description": "Whether this card is the picked one: outlined, and its head button reads as pressed."
+        },
+        {
+          "name": "onSelect",
+          "type": "(key: string) => void",
+          "required": false,
+          "description": "Called with the theme key when the card head is picked; with it the head (index and name) is a button."
+        },
+        {
+          "name": "amountShare",
+          "type": "number",
+          "required": false,
+          "description": "Length of the amount bar, 0 to 1: this card's amount over the largest in the row."
         },
         {
           "name": "onOpen",
@@ -60542,6 +60603,18 @@
           "description": "The themes in display order; the caller sorts (by limit-up count, time, boards or change)."
         },
         {
+          "name": "selectedKey",
+          "type": "string | null",
+          "required": false,
+          "description": "Key of the picked theme; that card is outlined."
+        },
+        {
+          "name": "onSelect",
+          "type": "(key: string) => void",
+          "required": false,
+          "description": "Called with the theme key when a card head is picked; with it every card head is a button."
+        },
+        {
           "name": "onOpen",
           "type": "(key: string) => void",
           "required": false,
@@ -60577,6 +60650,18 @@
           "type": "readonly ThemeCardData[]",
           "required": true,
           "description": "The themes in display order; the caller sorts (by limit-up count, time, boards or change)."
+        },
+        {
+          "name": "selectedKey",
+          "type": "string | null",
+          "required": false,
+          "description": "Key of the picked theme; that card is outlined."
+        },
+        {
+          "name": "onSelect",
+          "type": "(key: string) => void",
+          "required": false,
+          "description": "Called with the theme key when a card head is picked; with it every card head is a button."
         },
         {
           "name": "onOpen",
@@ -60836,6 +60921,12 @@
           "type": "number | StreakValue | null",
           "required": false,
           "description": ""
+        },
+        {
+          "name": "spark",
+          "type": "readonly number[] | null",
+          "required": false,
+          "description": "Intraday line of this member, oldest first; fewer than two points draws a dash."
         }
       ]
     },
@@ -67324,6 +67415,11 @@
         }
       ]
     },
+    "amountBarPercent": {
+      "kind": "function",
+      "source": "src/cn/theme-card.tsx",
+      "props": []
+    },
     "amountTone": {
       "kind": "function",
       "source": "src/cn/seat-model.ts",
@@ -71183,6 +71279,12 @@
           "type": "string",
           "required": false,
           "description": "Why the catalyst is unavailable (shown on hover)."
+        },
+        {
+          "name": "amount",
+          "type": "number | null",
+          "required": false,
+          "description": "Turnover value of the theme in CNY; draws an amount row with a bar when given, null writes a dash."
         },
         {
           "name": "members",

@@ -26,6 +26,16 @@
   font: var(--text-data) var(--font-sans);
   font-variant-numeric: tabular-nums;
 }
+/* 选中的卡（#277）：描边换成粗一档的容器边，底色用「可选件选中」那一档；过渡只动颜色，120ms。 */
+.k-theme-card {
+  transition:
+    border-color 120ms ease-out,
+    background-color 120ms ease-out;
+}
+.k-theme-card[data-selected] {
+  border-color: var(--k-container-bold-border);
+  background: var(--k-selectable-background-selected);
+}
 .k-theme-head {
   display: flex;
   align-items: center;
@@ -43,6 +53,52 @@
   font: var(--text-title) var(--font-sans);
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+/* 卡头按钮：序号与题材名连成一个可点的块，占满胶囊左边的空；样子不变，只多悬停与焦点。 */
+.k-theme-pick {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.k-theme-pick:hover .k-theme-name {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.k-theme-pick:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+/* 成交额一行：左边字，右边一根 2px 的条（轨道加填充），条长由件按占比写在 inline-size 上。 */
+.k-theme-amount {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  color: var(--k-content-secondary-foreground);
+  font: var(--text-caption) var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.k-theme-amount-track {
+  flex: 1;
+  min-width: 24px;
+  height: 2px;
+  background: var(--k-container-track-background);
+}
+.k-theme-amount-fill {
+  display: block;
+  height: 100%;
+  background: var(--k-content-secondary-foreground);
+  transition: inline-size 180ms ease-out;
 }
 .k-theme-catalyst {
   margin: 0;
@@ -80,6 +136,18 @@
   color: inherit;
   font: inherit;
   text-align: left;
+}
+/* 带分时的成员行：名称后面多一列 44px 的迷你线，高 16px，线色跟涨跌（最窄 220px 的卡里名称还剩四个字的宽，2026-11-30 在文档站量的）。 */
+.k-theme-members[data-spark] .k-theme-row {
+  grid-template-columns: 40px minmax(0, 1fr) 44px auto;
+}
+.k-theme-spark {
+  display: block;
+  width: 44px;
+  height: 16px;
+  color: var(--ink-300);
+  line-height: 16px;
+  text-align: center;
 }
 button.k-theme-row {
   cursor: pointer;

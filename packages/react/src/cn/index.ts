@@ -59,6 +59,7 @@ export {
   ThemeCard,
   ThemeCards,
   themeCardFigures,
+  amountBarPercent,
   type ThemeCardData,
   type ThemeCardProps,
   type ThemeCardsProps,
