@@ -18125,7 +18125,7 @@
       "props": [
         {
           "name": "points",
-          "type": "readonly EquityCurvePoint[]",
+          "type": "readonly EquityCurveInputPoint[]",
           "required": true,
           "description": ""
         },
@@ -18149,7 +18149,7 @@
         },
         {
           "name": "benchmark",
-          "type": "{ name: string; values: readonly number[] }",
+          "type": "{ name: string; values: readonly (number | null)[] }",
           "required": false,
           "description": "基准线：与 points 一一对应的数值；不给就不画。"
         },
@@ -18220,9 +18220,70 @@
           "description": "来源与口径行（读自哪里、几点的数）。"
         },
         {
+          "name": "gaps",
+          "type": "GapMode",
+          "required": false,
+          "description": "缺数据（`null`）怎么画：'break' 断开（默认）、'connect' 连过去、`{ maxGap: n }` 缺口不超过 n 个点才连。权益线、基准线与回撤面都按它。"
+        },
+        {
+          "name": "thresholds",
+          "type": "readonly ChartThresholdSpec[]",
+          "required": false,
+          "description": "阈值线与阈值带（图表契约「阈值」）：点阈值是虚线、悬停变实线、右端标 label；区间阈值是纹理带。在纵轴范围之外的只在上沿或下沿留记号，不撑大纵轴。"
+        },
+        {
+          "name": "linkGroup",
+          "type": "string | null",
+          "required": false,
+          "default": "null",
+          "description": "联动组（lib/link-group）：同组的图共用十字线时刻，指针在一张上走，另一张同一时刻画线；null 或不给是不联动。"
+        },
+        {
           "name": "className",
           "type": "string",
           "required": false,
+          "description": ""
+        }
+      ]
+    },
+    "EquityCurveInputPoint": {
+      "kind": "type",
+      "source": "src/quant/equity-curve.tsx",
+      "props": [
+        {
+          "name": "time",
+          "type": "number",
+          "required": true,
+          "description": "这一点的时刻（毫秒）：横轴按它摆。"
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": "提示窗第一行（序号与时刻）。"
+        },
+        {
+          "name": "equityText",
+          "type": "string",
+          "required": true,
+          "description": "已按币种位数格式化的文字；组件不格式化数值。"
+        },
+        {
+          "name": "drawdownText",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "equity",
+          "type": "number | null",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "drawdown",
+          "type": "number | null",
+          "required": true,
           "description": ""
         }
       ]
@@ -18311,7 +18372,7 @@
       "props": [
         {
           "name": "points",
-          "type": "readonly EquityCurvePoint[]",
+          "type": "readonly EquityCurveInputPoint[]",
           "required": true,
           "description": ""
         },
@@ -18335,7 +18396,7 @@
         },
         {
           "name": "benchmark",
-          "type": "{ name: string; values: readonly number[] }",
+          "type": "{ name: string; values: readonly (number | null)[] }",
           "required": false,
           "description": "基准线：与 points 一一对应的数值；不给就不画。"
         },
@@ -18404,6 +18465,24 @@
           "type": "string",
           "required": false,
           "description": "来源与口径行（读自哪里、几点的数）。"
+        },
+        {
+          "name": "gaps",
+          "type": "GapMode",
+          "required": false,
+          "description": "缺数据（`null`）怎么画：'break' 断开（默认）、'connect' 连过去、`{ maxGap: n }` 缺口不超过 n 个点才连。权益线、基准线与回撤面都按它。"
+        },
+        {
+          "name": "thresholds",
+          "type": "readonly ChartThresholdSpec[]",
+          "required": false,
+          "description": "阈值线与阈值带（图表契约「阈值」）：点阈值是虚线、悬停变实线、右端标 label；区间阈值是纹理带。在纵轴范围之外的只在上沿或下沿留记号，不撑大纵轴。"
+        },
+        {
+          "name": "linkGroup",
+          "type": "string | null",
+          "required": false,
+          "description": "联动组（lib/link-group）：同组的图共用十字线时刻，指针在一张上走，另一张同一时刻画线；null 或不给是不联动。"
         },
         {
           "name": "className",
@@ -27884,7 +27963,46 @@
           "name": "emptyText",
           "type": "string",
           "required": true,
-          "description": "Text in the plot when there is nothing to draw."
+          "description": "Title of the empty state, shown over the plot when there is nothing to draw."
+        },
+        {
+          "name": "emptyDescription",
+          "type": "string",
+          "required": false,
+          "description": "Second line of the empty state."
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Loading: the grid stays, no line is drawn; the marker shows only after 200ms, so data that arrives sooner never flashes it."
+        },
+        {
+          "name": "loadingText",
+          "type": "string",
+          "required": false,
+          "default": "''",
+          "description": "Text next to the loading marker; the marker alone when omitted."
+        },
+        {
+          "name": "error",
+          "type": "{ title: string; description?: string; detail?: string; retryLabel?: string; onRetry?: () => void }",
+          "required": false,
+          "description": "Error: title, description, optional raw error and a retry button (shown when both retryLabel and onRetry are given)."
+        },
+        {
+          "name": "legend",
+          "type": "ChartLegendLabels",
+          "required": false,
+          "description": "Opt in to the shared interactive legend (click hides a line, Alt plus click shows only one, more than seven fold into \"Other\", long names are cut in the middle)."
+        },
+        {
+          "name": "legendPosition",
+          "type": "ChartLegendPosition",
+          "required": false,
+          "default": "'auto'",
+          "description": "Where the shared legend goes: auto (default) puts it on the right when the chart is wide enough and below when narrow."
         },
         {
           "name": "footer",
@@ -27894,10 +28012,10 @@
         },
         {
           "name": "height",
-          "type": "number",
+          "type": "number | 'fill'",
           "required": false,
           "default": "DEFAULT_HEIGHT",
-          "description": "Plot height in pixels."
+          "description": "Plot height in pixels, or 'fill' to take the height of the container (give the container a definite height)."
         },
         {
           "name": "className",
@@ -27993,7 +28111,43 @@
           "name": "emptyText",
           "type": "string",
           "required": true,
-          "description": "Text in the plot when there is nothing to draw."
+          "description": "Title of the empty state, shown over the plot when there is nothing to draw."
+        },
+        {
+          "name": "emptyDescription",
+          "type": "string",
+          "required": false,
+          "description": "Second line of the empty state."
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Loading: the grid stays, no line is drawn; the marker shows only after 200ms, so data that arrives sooner never flashes it."
+        },
+        {
+          "name": "loadingText",
+          "type": "string",
+          "required": false,
+          "description": "Text next to the loading marker; the marker alone when omitted."
+        },
+        {
+          "name": "error",
+          "type": "{ title: string; description?: string; detail?: string; retryLabel?: string; onRetry?: () => void }",
+          "required": false,
+          "description": "Error: title, description, optional raw error and a retry button (shown when both retryLabel and onRetry are given)."
+        },
+        {
+          "name": "legend",
+          "type": "ChartLegendLabels",
+          "required": false,
+          "description": "Opt in to the shared interactive legend (click hides a line, Alt plus click shows only one, more than seven fold into \"Other\", long names are cut in the middle)."
+        },
+        {
+          "name": "legendPosition",
+          "type": "ChartLegendPosition",
+          "required": false,
+          "description": "Where the shared legend goes: auto (default) puts it on the right when the chart is wide enough and below when narrow."
         },
         {
           "name": "footer",
@@ -28003,9 +28157,9 @@
         },
         {
           "name": "height",
-          "type": "number",
+          "type": "number | 'fill'",
           "required": false,
-          "description": "Plot height in pixels."
+          "description": "Plot height in pixels, or 'fill' to take the height of the container (give the container a definite height)."
         },
         {
           "name": "className",
@@ -50397,10 +50551,17 @@
         },
         {
           "name": "height",
-          "type": "number",
+          "type": "number | 'fill'",
           "required": false,
           "default": "220",
-          "description": "Height of the plot in pixels, 220 by default."
+          "description": "Height of the plot in pixels, 220 by default; 'fill' takes the height of the container (give it a definite height)."
+        },
+        {
+          "name": "legendPosition",
+          "type": "ChartLegendPosition",
+          "required": false,
+          "default": "'auto'",
+          "description": "Where the legend goes: auto (default) puts it on the right when the chart is wide enough and below when narrow."
         },
         {
           "name": "digits",
@@ -50456,6 +50617,18 @@
           "type": "string",
           "required": true,
           "description": "Text in place of the chart when there is no year with at least two points."
+        },
+        {
+          "name": "other",
+          "type": "(count: number) => string",
+          "required": false,
+          "description": "Name of the folded legend entry for the years past the seventh, given how many there are (for example \"Other (3)\"); without it the legend does not fold."
+        },
+        {
+          "name": "hint",
+          "type": "string",
+          "required": false,
+          "description": "One line telling that Alt plus click shows only one year; read by screen readers on every year toggle."
         }
       ]
     },
@@ -50483,9 +50656,15 @@
         },
         {
           "name": "height",
-          "type": "number",
+          "type": "number | 'fill'",
           "required": false,
-          "description": "Height of the plot in pixels, 220 by default."
+          "description": "Height of the plot in pixels, 220 by default; 'fill' takes the height of the container (give it a definite height)."
+        },
+        {
+          "name": "legendPosition",
+          "type": "ChartLegendPosition",
+          "required": false,
+          "description": "Where the legend goes: auto (default) puts it on the right when the chart is wide enough and below when narrow."
         },
         {
           "name": "digits",
@@ -64149,6 +64328,13 @@
           "description": ""
         },
         {
+          "name": "linkGroup",
+          "type": "string | null",
+          "required": false,
+          "default": "null",
+          "description": "联动组（lib/link-group）：同组的图（如同一张时间轴上的 EquityCurve）共用十字线时刻，指针在一张上走，另一张同一时刻画线；null 或不给是不联动。"
+        },
+        {
           "name": "className",
           "type": "string",
           "required": false,
@@ -64297,6 +64483,12 @@
           "type": "UnderwaterChartLabels",
           "required": true,
           "description": ""
+        },
+        {
+          "name": "linkGroup",
+          "type": "string | null",
+          "required": false,
+          "description": "联动组（lib/link-group）：同组的图（如同一张时间轴上的 EquityCurve）共用十字线时刻，指针在一张上走，另一张同一时刻画线；null 或不给是不联动。"
         },
         {
           "name": "className",
