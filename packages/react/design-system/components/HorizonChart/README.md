@@ -12,6 +12,9 @@
 
 | 属性 | 类型 | 默认 | 说明 |
 | --- | --- | --- | --- |
+| `loading / error / emptyText` | `ChartStatusProps` | — | 三种状态（图表契约），没有行时留 120px 的框。 |
+| `tooltipMode` | `'nearest' \| 'shared'` | `'nearest'` | shared 一个窗列全部行。 |
+| `gaps / linkGroup / times` | `GapMode / string \| null / number[]` | — | 缺数据画法、联动组与每格时刻。 |
 | `rows` | `{ key, label, values }[]` | — | 每行一个品种：名字与从旧到新的值（带正负）。 |
 | `label` | `string` | — | 整张图的读屏名（必填）。 |
 | `formatValue` | `(value: number) => string` | — | 右边一列的值写成什么字，正负号由调用方定。 |
@@ -78,6 +81,8 @@ export function HorizonChartUsage() {
 
 ## States
 
+- 图表契约（#288）三种状态：loading 时网格照画、不画数据，超过 200ms 才出加载标记，根上 aria-busy；error 盖住一切，带说明、原始错误与重试钮；没数据时给了 emptyText 盖空态，不给照旧画空图。外框尺寸三种状态都不变。
+- 图表契约（#288）：tooltipMode="shared" 在指针那一行出一个窗列全部行，nearest（默认，同以前）只给那一行；values 里的 null 让那一段带断开、右边一列写「—」；联动的一方不出窗，每行画线、右边一列就是那一刻的读数。行名中间截断（保留末 8 个字）。不接图例与变矮三档（高度由行数定）。
 - 默认：每行正值的带在基线上方叠起、负值的带同一基线叠起（发散色），右边写最新值。
 - 扫读：每行同一根竖线，右边一列写那一格的值，读数行写时间；指针所在的那一行出 LCD 窗。
 - 表格视图：一行一个横轴位置、一列一行序列。

@@ -12,7 +12,11 @@ years 是 { year, points: { day, pct }[] }（day 是一年里的第几天，0 �
 
 | 属性 | 类型 | 默认 | 说明 |
 | --- | --- | --- | --- |
-| `years` * | `readonly SeasonalYear[]` | — | Years to overlay, each with its points by day of year (build them with seasonalSeries). |
+| `loading` | `boolean` | — | Loading: axes and grid stay, no data is drawn; the marker shows only after 200ms, so data that arrives sooner never flashes it. |
+| `error` | `ChartErrorInfo` | — | Error: wins over loading and empty. |
+| `loadingText` | `string` | — | Text next to the loading marker. |
+| `emptyDescription` | `string` | — | Second line of the empty state. |
+| `years` * | `readonly SeasonalInputYear[]` | — | Years to overlay, each with its points by day of year (build them with seasonalSeries); a point's pct may be null where data is missing. |
 | `highlight` | `number` | — | Year drawn bold; the latest year by default. |
 | `defaultHidden` | `readonly number[]` | `[]` | Years hidden at first render (uncontrolled); the legend toggles them. |
 | `height` | `number \| 'fill'` | `220` | Height of the plot in pixels, 220 by default; 'fill' takes the height of the container (give it a definite height). |
@@ -20,6 +24,8 @@ years 是 { year, points: { day, pct }[] }（day 是一年里的第几天，0 �
 | `digits` | `number` | `2` | Number of decimals of the percentages in the readout, 2 by default. |
 | `labels` * | `SeasonalChartLabels` | — | Texts for screen readers, month names and the empty state, written by the caller (required). |
 | `source` | `string` | — | Small line under the chart (source, how the change is measured), written by the caller. |
+| `tooltipMode` | `TooltipMode` | `'shared'` | Readout rows: shared (default) lists every year on that day; nearest lists only the year closest to the pointer. |
+| `gaps` | `GapMode` | — | How missing values (pct null) are drawn: 'break' (default), 'connect', or { maxGap: n } points. |
 | `className` | `string` | — | Extra class name on the root. |
 
 ### seasonalSeries(points, offsetMs)
@@ -53,6 +59,8 @@ export function SeasonalChartUsage() {
 
 ## States
 
+- 图表契约（#288）三种状态：loading 时网格照画、不画数据，超过 200ms 才出加载标记，根上 aria-busy；error 盖住一切，带说明、原始错误与重试钮；没数据时给了 emptyText 盖空态，不给照旧盖 labels.empty。外框尺寸三种状态都不变。
+- 图表契约（#288）：点的 pct 可为 null（按 gaps 画，单个点补 3px 圆点）；tooltipMode="nearest" 只列离指针最近的那一年。不接联动：横轴是一年里的第几天，不是时刻。
 - 默认：每年一条线，颜色按年份次序取 series-*，关掉一年不让其余换色；月初画淡虚线，跨过 0 画零线。
 - 关掉的年：开关淡显、色块变空心，线不画；最后一条线不让关。Alt 加点只看这一年，再 Alt 加点全部回来（键盘 Alt 加 Enter）。
 - height="fill"（外框定高）：< 160px 不画图例，< 50px 只画线（不画轴与网格）；规则见模式页「图表契约」。

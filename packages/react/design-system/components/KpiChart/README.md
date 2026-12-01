@@ -32,6 +32,10 @@
 | `error` | `{ title: string; description?: string; detail?: string; retryLabel?: string; onRetry?: () => void }` | — | Error: title, description, optional raw error and a retry button (shown when both retryLabel and onRetry are given). |
 | `legend` | `ChartLegendLabels` | — | Opt in to the shared interactive legend (click hides a line, Alt plus click shows only one, more than seven fold into "Other", long names are cut in the middle). |
 | `legendPosition` | `ChartLegendPosition` | `'auto'` | Where the shared legend goes: auto (default) puts it on the right when the chart is wide enough and below when narrow. |
+| `tooltipMode` | `TooltipMode` | `'shared'` | Tooltip rows: shared (default) lists every line at that point; nearest lists only the line closest to the pointer. |
+| `gaps` | `GapMode` | — | How missing values (null) are drawn: 'break' (default) leaves a gap, 'connect' joins across it, { maxGap: n } joins gaps of at most n points. |
+| `linkGroup` | `string \| null` | `null` | Link group (lib/link-group): charts in the same group share the crosshair time; the other charts draw the line and write the values at that time in their top-left readout, without a tooltip. |
+| `times` | `readonly number[]` | — | One time (ms) per point, ascending; needed for linkGroup. |
 | `footer` | `string` | — | Footer line, such as the source. |
 | `height` | `number \| 'fill'` | `DEFAULT_HEIGHT` | Plot height in pixels, or 'fill' to take the height of the container (give the container a definite height). |
 | `className` | `string` | — | Extra class name on the root. |
@@ -98,6 +102,10 @@ export function KpiChartUsage() {
 
 ## States
 
+- 图表契约（#288）三种状态：loading 时网格照画、不画数据，超过 200ms 才出加载标记，根上 aria-busy；error 盖住一切，带说明、原始错误与重试钮；没数据时给了 emptyText 盖空态，不给照旧盖 emptyText。外框尺寸三种状态都不变。
+- 提示框（#288）：tooltipMode="nearest" 只给离指针最近的那条（normalized 各按自己的纵轴比距离），shared（默认）给全部；缺数据按 gaps 画，被缺口隔开的单个点补圆点。
+- 纵轴单位（#288）：series.unit 第一种在左轴、第二种在右轴（右侧也留 56px，两根轴顶上各写单位），第三种起不画、开发时 console.warn 一次；都不写单位时不变。dataviz.md §1 写「不做双 Y 轴」，与契约表冲突，待用户定。
+- 联动（#288）：给 times（与点一一对应的毫秒）和 linkGroup；别的图在走时这张画线、圆点跟到那一刻，左上角写读数，不出浮窗。
 - 静止：标记点在 defaultIndex（不给是最后一点）。
 - 扫读：十字线加 LCD 提示窗；靠右半边时提示窗翻到左边。
 - shared：有网格与纵轴刻度；normalized：没有刻度，左侧留白收窄。

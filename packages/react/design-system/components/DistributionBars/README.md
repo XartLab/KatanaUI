@@ -12,12 +12,16 @@
 
 | 属性 | 类型 | 默认 | 说明 |
 | --- | --- | --- | --- |
+| `loading` | `boolean` | `false` | Loading: axes and grid stay, no data is drawn; the marker shows only after 200ms, so data that arrives sooner never flashes it. |
+| `error` | `ChartErrorInfo` | — | Error: wins over loading and empty. |
+| `loadingText` | `string` | — | Text next to the loading marker. |
+| `emptyDescription` | `string` | — | Second line of the empty state. |
 | `bins` * | `readonly DistributionBin[]` | — | The bins in display order (9 or 11 are typical); edges and names are the caller's. |
 | `label` * | `string` | — | Screen-reader name of the whole chart (a full sentence). |
 | `totals` | `DistributionTotals` | — | Names for the totals line (up / muted / down); the numbers are the counts summed by tone. |
 | `formatCount` | `(count: number) => string` | `defaultFormat` | How a count is written; thousands separators by default. |
 | `empty` | `ReactNode` | `'—'` | Text shown when there is no data; a dash by default. |
-| `height` | `number` | `96` | Height of the bar area in px, including the count row; 96 by default. |
+| `height` | `number \| 'fill'` | `96` | Height of the bar area in px, including the count row; 96 by default. |
 | `className` | `string` | — | Extra class names on the root. |
 
 ### distributionTotals
@@ -51,6 +55,7 @@ export function DistributionBarsUsage() {
 
 ## States
 
+- 图表契约（#289）：loading / error / 空（empty 是字符串时）盖在柱区上，档名照写、柱不画；状态层按柱区高度少写几样，96px 里出错也不压到轴；height="fill" 时分三档（< 160 不画汇总行，< 50 只画柱）。档名放不下截断，悬停出全名。
 - 有数据：每档一列，柱色跟档的色调（up / down / muted / accent），柱顶是家数。
 - 某档没有数（count 为 null）：不画柱，柱顶写「—」。
 - 汇总：给了 totals 才有，按 up / muted / down 的次序，没写名字的项不出现。
