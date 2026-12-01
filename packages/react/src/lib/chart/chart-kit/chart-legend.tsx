@@ -100,6 +100,7 @@ export function ChartLegend({
             data-key={entry.id}
             data-kind={entry.kind}
             data-state={state}
+            data-emphasis={entry.emphasis ? '' : undefined}
             // 折叠项的 title 永远给（里面有被折的名字）；普通项真被截断才给。
             title={entry.members ? full : undefined}
             onClick={(event) => (event.altKey ? solo(entry) : toggle(entry))}

@@ -165,6 +165,7 @@ export function SeasonalChart({
         key: String(entry.year),
         label: String(entry.year),
         color: colors[String(entry.year)]!,
+        emphasis: entry.year === bold,
       }))}
       hidden={hidden.map(String)}
       onHiddenChange={changeHidden}

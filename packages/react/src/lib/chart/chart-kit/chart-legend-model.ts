@@ -20,6 +20,8 @@ export type LegendItem = {
   label: string
   /** CSS 颜色（按完整列表分配的 series 色）。 */
   color: string
+  /** 图上被强调的那一条（如季节性图的当年，线也更粗）：图例里名字加粗，跟图对得上。 */
+  emphasis?: boolean
 }
 
 /** 图例里的一项：一条序列，或折在一起的「其他」。keys 是它管着的序列键。 */
@@ -30,6 +32,8 @@ export type LegendEntry = {
   label: string
   color: string
   keys: readonly string[]
+  /** 被强调的序列（见 LegendItem.emphasis）；折叠项没有。 */
+  emphasis?: boolean
   /** 折叠项里各序列的名字，给提示用；普通项没有。 */
   members?: readonly string[]
 }
@@ -53,6 +57,7 @@ export function foldLegend(
     label: item.label,
     color: item.color,
     keys: [item.key],
+    emphasis: item.emphasis,
   })
   if (items.length <= max || otherLabel === undefined) return items.map(single)
   const rest = items.slice(max)

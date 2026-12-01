@@ -84,6 +84,10 @@
 .k-clegend-tail {
   flex: none;
 }
+/* 图上被强调的那一条（线更粗）：名字加粗。 */
+.k-clegend-item[data-emphasis] {
+  font-weight: 600;
+}
 /* 操作提示只给读屏：视觉上隐藏。 */
 .k-clegend-hint {
   position: absolute;
