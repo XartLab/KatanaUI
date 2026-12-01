@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+import { AttributionBarsContract, SmallMultiplesContract, SeriesExplorerContract } from './chart-adopt-bl.tsx'
 import { BrushChartContract, EquityCurveContract, HorizonChartContract } from './chart-adopt-ts.tsx'
 import { useState } from 'react'
 import { useScrubber } from '../../src/index.ts'
@@ -218,6 +219,7 @@ export function AttributionBarsDemo() {
         09-18」点阵小标签。品种前是徽标：股票用字母圆标，BTC
         一行用自绘的示意图标演示有图的样子（示意图标，不是真实标志）。
       </p>
+      <AttributionBarsContract />
     </>
   )
 }
@@ -433,6 +435,7 @@ export function SmallMultiplesDemo() {
       <p className="gal-note">
         {DEMO_NOTE}线是 series-1，不按涨跌着色，标题行的数按头尾比上涨跌色；each 看形状，shared 看高低。
       </p>
+      <SmallMultiplesContract />
     </>
   )
 }
@@ -568,6 +571,7 @@ export function SeriesExplorerDemo() {
         {DEMO_NOTE}按月 24 个点（第 10 个月休市，画灰色竖带）；点瓦片展开图面板。第二个例子的第 19 个月有一笔没记的入金
         500，窗口包含它时对账亮琥珀灯并写差额。
       </p>
+      <SeriesExplorerContract />
     </>
   )
 }

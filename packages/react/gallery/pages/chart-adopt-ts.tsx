@@ -32,21 +32,21 @@ const T0 = Date.UTC(2026, 0, 5)
 const dayText = (index: number) => new Date(T0 + index * DAY).toISOString().slice(5, 10)
 const timesOf = (count: number) => Array.from({ length: count }, (_, i) => T0 + i * DAY)
 const ACTIONS = { group: '图的操作', table: '表格视图', exportCsv: '导出 CSV', fullscreen: '全屏' }
-const LEGEND = { group: '序列', other: (count: number) => `其他（${count}）`, hint: 'Alt 加点只看这一项' }
-const WIDE = { width: '100%', maxWidth: 560 } as const
+export const LEGEND = { group: '序列', other: (count: number) => `其他（${count}）`, hint: 'Alt 加点只看这一项' }
+export const WIDE = { width: '100%', maxWidth: 560 } as const
 /** 格子标题不受 Row 左栏的定宽限制。 */
-const CAP = { width: 'auto', minWidth: 0 } as const
+export const CAP = { width: 'auto', minWidth: 0 } as const
 
 /** 整段缺数据：从 from 起 length 个点写成 null。 */
-const holed = (values: readonly (number | null)[], from: number, length: number): (number | null)[] =>
+export const holed = (values: readonly (number | null)[], from: number, length: number): (number | null)[] =>
   values.map((value, i) => (i >= from && i < from + length ? null : value))
 
 // —— 共用的小件 ——
 
-type Phase = 'data' | 'loading' | 'empty' | 'error'
+export type Phase = 'data' | 'loading' | 'empty' | 'error'
 
 /** 三种状态的切换：同一张图切成加载、空、出错，外框不跳。 */
-function usePhase(): [Phase, ReactNode] {
+export function usePhase(): [Phase, ReactNode] {
   const [phase, setPhase] = useState<Phase>('data')
   const picker = (
     <ToggleGroup
@@ -64,7 +64,7 @@ function usePhase(): [Phase, ReactNode] {
   return [phase, picker]
 }
 
-const errorOf = (onRetry: () => void = () => {}): ChartErrorInfo => ({
+export const errorOf = (onRetry: () => void = () => {}): ChartErrorInfo => ({
   title: '加载失败',
   description: '行情服务没有回应',
   detail: 'GET /api/series 502 Bad Gateway',
@@ -73,7 +73,7 @@ const errorOf = (onRetry: () => void = () => {}): ChartErrorInfo => ({
 })
 
 /** 状态 props：按 phase 给 loading / error，空态由调用方把数据换成空。 */
-const statusOf = (phase: Phase) => ({
+export const statusOf = (phase: Phase) => ({
   loading: phase === 'loading',
   loadingText: '加载中',
   emptyText: '还没有数据',
@@ -90,7 +90,7 @@ function ModePicker({ mode, onChange }: { mode: TooltipMode; onChange: (mode: To
   )
 }
 
-function GapPicker({ gap, onChange }: { gap: string; onChange: (gap: string) => void }) {
+export function GapPicker({ gap, onChange }: { gap: string; onChange: (gap: string) => void }) {
   return (
     <ToggleGroup size="sm" aria-label="缺数据的画法" value={gap} onValueChange={(v) => v && onChange(v)}>
       <ToggleGroupItem value="break">break</ToggleGroupItem>
@@ -99,14 +99,14 @@ function GapPicker({ gap, onChange }: { gap: string; onChange: (gap: string) => 
     </ToggleGroup>
   )
 }
-const gapOf = (gap: string): GapMode => (gap === 'maxGap' ? { maxGap: 2 } : (gap as 'break' | 'connect'))
+export const gapOf = (gap: string): GapMode => (gap === 'maxGap' ? { maxGap: 2 } : (gap as 'break' | 'connect'))
 
-function Controls({ children }: { children: ReactNode }) {
+export function Controls({ children }: { children: ReactNode }) {
   return <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>{children}</div>
 }
 
 /** 变矮三档：同一张图放进 300 / 120 / 40 三个定高的外框（height='fill'）。 */
-function TierBoxes({ render }: { render: (height: number) => ReactNode }) {
+export function TierBoxes({ render }: { render: (height: number) => ReactNode }) {
   return (
     <div className="gal-stack" style={{ ...WIDE, gap: 12 }}>
       {[300, 120, 40].map((height) => (
@@ -132,7 +132,7 @@ function TierBoxes({ render }: { render: (height: number) => ReactNode }) {
 }
 
 /** 最坏情况：一组固定的格子，每格一张图，标题写这一格压的是什么。 */
-function WorstCases({ cases }: { cases: readonly { name: string; node: ReactNode }[] }) {
+export function WorstCases({ cases }: { cases: readonly { name: string; node: ReactNode }[] }) {
   return (
     <div className="gal-stack" style={{ ...WIDE, gap: 16 }} data-gallery-worst="">
       {cases.map((item) => (
@@ -147,7 +147,7 @@ function WorstCases({ cases }: { cases: readonly { name: string; node: ReactNode
   )
 }
 
-function Note({ children }: { children: ReactNode }) {
+export function Note({ children }: { children: ReactNode }) {
   return <p className="gal-note">{children}</p>
 }
 

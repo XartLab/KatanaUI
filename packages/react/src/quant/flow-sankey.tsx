@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MIT
 import { useId, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
 import { ChartActions } from '../lib/chart/chart-kit/chart-actions.tsx'
+import { ChartState } from '../lib/chart/chart-kit/chart-state.tsx'
+import { chartStatus, type ChartStatusProps } from '../lib/chart/chart-kit/chart-status.ts'
 import { ChartTable, type ChartViewProps } from '../lib/chart/chart-kit/chart-table.tsx'
 import { LcdTooltip, type LcdTooltipRow } from '../lib/chart/chart-kit/lcd-tooltip.tsx'
 import {
@@ -19,6 +21,10 @@ import { fontFor, measureText, truncateText } from '../lib/text-measure.ts'
 // 排布用 d3-sankey（BSD-3-Clause），见 flow-sankey-model.ts。颜色：链路与节点全是中性灰，不用橙与蓝；节点想着色由调用方给 color。
 // 交互：悬停节点或链路出 LCD 读数；点节点（或聚焦后 Enter / 空格）钉住它的上下游高亮，再点或 Esc 取消；
 // 键盘：Tab 进图落在一个节点，↑↓ 同一列里换，←→ 去连着的上一列 / 下一列，Home / End 到头尾。文字全由 props 传。
+// 图表契约接入（#291）：三种状态盖在图上（同高的框；没有可画的链路时给了 emptyText 才盖空态，不给照旧写 labels.empty；有环照旧写 labels.cycle）。
+// 提示框早就是 LcdTooltip（节点与链路各一种，只写悬停的那一个，不分两种模式）；两种链路的图例带「显示价格重估」开关，管的是一类链路而不是序列，
+// 不换成共用图例。没有时间轴：不接十字线联动、标注轨道；没有数值轴：不设阈值；链路值为 0 的本来就不画，没有缺数据画法；
+// 图按 viewBox 等比缩放，没有定高外框，变矮三档不适用。
 
 const W = 960
 const HEAD = 22
@@ -44,22 +50,23 @@ export type FlowSankeyLabels = {
   cycle: string
 }
 
-export type FlowSankeyProps = ChartViewProps & {
-  nodes: readonly FlowNode[]
-  links: readonly FlowLink[]
-  labels: FlowSankeyLabels
-  /** 每一列顶上的标题（来源、通道、用途、受益方……）；不给不画。 */
-  columnLabels?: readonly string[]
-  /** 金额写成什么（含单位）。 */
-  formatValue?: (value: number) => string
-  /** 占比（0.25）写成什么。 */
-  formatShare?: (ratio: number) => string
-  /** 图高（viewBox 单位，宽固定 960，整体随容器缩放）。 */
-  height?: number
-  className?: string
-  /** 页脚小字，例「演示数据」。 */
-  badge?: ReactNode
-}
+export type FlowSankeyProps = ChartViewProps &
+  ChartStatusProps & {
+    nodes: readonly FlowNode[]
+    links: readonly FlowLink[]
+    labels: FlowSankeyLabels
+    /** 每一列顶上的标题（来源、通道、用途、受益方……）；不给不画。 */
+    columnLabels?: readonly string[]
+    /** 金额写成什么（含单位）。 */
+    formatValue?: (value: number) => string
+    /** 占比（0.25）写成什么。 */
+    formatShare?: (ratio: number) => string
+    /** 图高（viewBox 单位，宽固定 960，整体随容器缩放）。 */
+    height?: number
+    className?: string
+    /** 页脚小字，例「演示数据」。 */
+    badge?: ReactNode
+  }
 
 const defaultShare = (ratio: number) => `${(ratio * 100).toFixed(1)}%`
 
@@ -80,6 +87,11 @@ export function FlowSankey({
   onExport,
   onFullscreen,
   onCopyImage,
+  loading,
+  loadingText,
+  emptyText,
+  emptyDescription,
+  error,
 }: FlowSankeyProps) {
   const pattern = useId().replace(/:/g, '')
   const stage = useRef<HTMLDivElement>(null)
@@ -99,6 +111,24 @@ export function FlowSankey({
     showRevaluation: showReval,
   })
 
+  const status = chartStatus(
+    { loading, loadingText, emptyText, emptyDescription, error },
+    // 有环不是「没数据」：照旧写 labels.cycle，不盖空态。
+    laid.ok || laid.reason === 'cycle',
+  )
+  if (status.covered && status.state !== null)
+    return (
+      <figure
+        className={`k-fsk${className ? ` ${className}` : ''}`}
+        data-slot="flow-sankey"
+        data-state={status.state}
+        aria-busy={loading || undefined}
+      >
+        <div className="k-fsk-frame" data-slot="flow-sankey-frame" style={{ aspectRatio: `${W} / ${height}` }}>
+          <ChartState state={status.state} tier="full" {...status.overlay} />
+        </div>
+      </figure>
+    )
   if (!laid.ok)
     return (
       <figure className={`k-fsk${className ? ` ${className}` : ''}`} data-slot="flow-sankey" data-empty="true">

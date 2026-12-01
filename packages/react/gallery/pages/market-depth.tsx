@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+import { DepthChartContract } from './chart-adopt-bl.tsx'
 // 盘口三件（订单簿、深度图、成交明细，#104）的文档站预览：数据全是编出来的演示数据（gallery/book-sim.ts 的模拟器，固定种子），不是行情，不连任何交易所。
 // 实时刷新可以用页上的「实时 / 暂停」开关停掉；自动化浏览器里默认暂停，用 window.__liveStep(n) 手动步进。
 import { useState } from 'react'
@@ -127,6 +128,7 @@ export function DepthChartDemo() {
           </PanelFrameBody>
         </PanelFrame>
       </div>
+      <DepthChartContract />
     </div>
   )
 }

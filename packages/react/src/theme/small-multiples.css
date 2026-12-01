@@ -84,3 +84,16 @@ button.k-sm-head:focus-visible {
   filter: var(--chart-line-glow, none);
   vector-effect: non-scaling-stroke;
 }
+/* 图表契约（#291）：加载、空、出错时整个阵列换成一个框（高 = 一张小图的高加标题行），盖层（chart-state）盖在上面；小图里的阈值数值字号同轴字。 */
+.k-sm-frame {
+  position: relative;
+  border: 1px solid var(--k-separable-tertiary-borderColor);
+  border-radius: var(--radius-md);
+  background: var(--k-container-secondary-background);
+}
+.k-sm-label {
+  min-width: 0;
+}
+.k-sm-value {
+  flex: none;
+}

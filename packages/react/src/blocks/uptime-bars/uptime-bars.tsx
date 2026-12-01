@@ -4,31 +4,37 @@
 // 实时刷新：新进来的格子高亮一阵（共用层 useEnterMarks，1200ms），按格子的 id 认新旧。
 // 功能参照 Arc Uptime status（uiarc.dev/llms.txt 目录，2026-11-14 读，页面只写了「逐日可用条」），实现原创；
 // 用在数据源 / 连接健康（对 DataSources、SystemHealth 的缺口）。文字全由 props 传。
+// 图表契约接入（#291）：加载与出错盖在条上（条高 28px，盖层是一行的矮档）；没有格时给了 emptyText 盖空态，不给照旧画空条。
+// 缺数据早就有（status 'none'：虚线底，不进可用率分母）。格没有时刻字段（label 是调用方写的整句），不接十字线联动与标注轨道；
+// 读数行就是这张图的提示（悬停或聚焦一格，条下一行写整句），不再叠浮窗；条是固定高，变矮三档不适用；没有数值轴，不设阈值。
 import { useRef, useState, type ReactNode } from 'react'
 import { cn } from '../../lib/cn.ts'
+import { ChartState } from '../../lib/chart/chart-kit/chart-state.tsx'
+import { chartStatus, type ChartStatusProps } from '../../lib/chart/chart-kit/chart-status.ts'
 import { useEnterMarks } from '../../lib/live.ts'
 import { ChartActions } from '../../lib/chart/chart-kit/chart-actions.tsx'
 import { ChartValue, type ChartValueText } from '../../lib/chart/chart-kit/chart-value.tsx'
 import { ChartTable, type ChartViewProps } from '../../lib/chart/chart-kit/chart-table.tsx'
 import { countStatuses, moveCell, type UptimeCell, type UptimeStatus } from './uptime-bars-model.ts'
 
-export type UptimeBarsProps = ChartViewProps & {
-  /** 从旧到新，一格一项。 */
-  cells: readonly UptimeCell[]
-  /** 这一条的读屏名（整句），如「行情源 A 近 30 天」。 */
-  label: string
-  /** 没有悬停也没有聚焦时读数行写什么（常是可用率）。 */
-  idle?: ReactNode
-  /** 四种状态各一个词（灯加词，状态永不单靠颜色，precision-instrument §2.2、§2.5）；给了就在条上面画一行「灯 词 格数」。 */
-  statusLabels?: Readonly<Record<UptimeStatus, string>>
-  /** 条上面一行右边的可用率读数（LCD 数字，口径由调用方写好，如「99.1 %」）。 */
-  availability?: ChartValueText
-  /** 条两端的时间（ISO 次序，precision-instrument §2.2），如 ['2026-10-16', '2026-11-14']。 */
-  range?: readonly [string, string]
-  /** 点一格（给了才可点，格子上 cursor 变手形）。 */
-  onSelect?: (cell: UptimeCell) => void
-  className?: string
-}
+export type UptimeBarsProps = ChartViewProps &
+  ChartStatusProps & {
+    /** 从旧到新，一格一项。 */
+    cells: readonly UptimeCell[]
+    /** 这一条的读屏名（整句），如「行情源 A 近 30 天」。 */
+    label: string
+    /** 没有悬停也没有聚焦时读数行写什么（常是可用率）。 */
+    idle?: ReactNode
+    /** 四种状态各一个词（灯加词，状态永不单靠颜色，precision-instrument §2.2、§2.5）；给了就在条上面画一行「灯 词 格数」。 */
+    statusLabels?: Readonly<Record<UptimeStatus, string>>
+    /** 条上面一行右边的可用率读数（LCD 数字，口径由调用方写好，如「99.1 %」）。 */
+    availability?: ChartValueText
+    /** 条两端的时间（ISO 次序，precision-instrument §2.2），如 ['2026-10-16', '2026-11-14']。 */
+    range?: readonly [string, string]
+    /** 点一格（给了才可点，格子上 cursor 变手形）。 */
+    onSelect?: (cell: UptimeCell) => void
+    className?: string
+  }
 
 export function UptimeBars({
   cells,
@@ -45,8 +51,15 @@ export function UptimeBars({
   range,
   idle,
   onSelect,
+  loading,
+  loadingText,
+  emptyText,
+  emptyDescription,
+  error,
   className,
 }: UptimeBarsProps) {
+  const status = chartStatus({ loading, loadingText, emptyText, emptyDescription, error }, cells.length > 0)
+  const ready = status.ready || status.bare
   const [hover, setHover] = useState<number | null>(null)
   const [focus, setFocus] = useState<number | null>(null)
   const [tab, setTab] = useState(cells.length - 1)
@@ -57,8 +70,18 @@ export function UptimeBars({
   const counts = countStatuses(cells)
   const entering = useEnterMarks(cells.map((cell) => cell.id))
   return (
-    <div className={`k-uptime${className ? ` ${className}` : ''}`} data-slot="uptime-bars">
-      {(statusLabels || availability !== undefined) && (
+    <div
+      className={`k-uptime${className ? ` ${className}` : ''}`}
+      data-slot="uptime-bars"
+      data-state={status.covered ? (status.state ?? undefined) : undefined}
+      aria-busy={loading || undefined}
+    >
+      {!ready && (
+        <div className="k-uptime-frame" data-slot="uptime-frame">
+          <ChartState state={status.state} tier="minimal" {...status.overlay} />
+        </div>
+      )}
+      {ready && (statusLabels || availability !== undefined) && (
         <div className="k-uptime-head">
           {statusLabels && (
             <ul className="k-uptime-legend" aria-hidden="true">
@@ -77,7 +100,7 @@ export function UptimeBars({
           )}
         </div>
       )}
-      <div className="k-dist-bar">
+      <div className="k-dist-bar" hidden={!ready}>
         <ChartActions
           labels={actionLabels}
           tableView={tableView}
@@ -99,7 +122,7 @@ export function UptimeBars({
         />
       )}
       <div
-        hidden={tableView}
+        hidden={tableView || !ready}
         className="k-uptime-bars"
         role="group"
         aria-label={label}
@@ -143,13 +166,13 @@ export function UptimeBars({
           />
         ))}
       </div>
-      {range && !tableView && (
+      {ready && range && !tableView && (
         <div className="k-uptime-range" aria-hidden="true">
           <span>{range[0]}</span>
           <span>{range[1]}</span>
         </div>
       )}
-      <output className="k-uptime-readout" hidden={tableView}>
+      <output className="k-uptime-readout" hidden={tableView || !ready}>
         {shown === null ? idle : cells[shown]?.label}
       </output>
       {source === undefined ? null : <p className="k-dist-source">{source}</p>}

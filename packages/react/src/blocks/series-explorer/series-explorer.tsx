@@ -8,9 +8,18 @@
 // 决定（Arc 的页面没写，照同类产品定）：默认展开第一个指标、默认区间是 ranges 里最后一个；拖刷选条改窗口后区间按钮不再亮，再点回到它；
 //   「对比上一期」画紧挨在窗口前面、一样长的那一段的同一序列，按下标对齐，灰色虚线（基准永远灰）；前面不够长就不画、开关禁用；
 //   KPI 变化 = (这期 − 上期) / |上期|，上期没有或为 0 写破折号。数值语法照 precision-instrument.md §2.2（等宽、右对齐、来源行）。
+// 图表契约接入（#291）：三种状态（没点时给了 emptyText 才盖空态，不给照旧写 labels.empty 一行字；加载与出错盖在图上，瓦片与页签不画）；
+// 扫读改走 use-chart-crosshair（linkGroup：同组的图共用十字线时刻，联动的一方在左上角写读数）；线的缺值按 gaps 画、孤点补圆点；
+// 指标可带 thresholds（参考线、目标区间）；图下可挂标注轨道。一次只看一个指标（页签切），不设图例与提示框模式；图是定高的（chartHeight），变矮三档不适用。
 import { useState, type CSSProperties, type KeyboardEvent } from 'react'
 import { cn } from '../../lib/cn.ts'
-import { useScrubber } from '../../lib/use-scrubber.ts'
+import { AnnotationTrack } from '../../lib/chart/chart-kit/annotation-track.tsx'
+import { ChartState } from '../../lib/chart/chart-kit/chart-state.tsx'
+import { chartStatus } from '../../lib/chart/chart-kit/chart-status.ts'
+import { ChartThresholdLabels, ChartThresholdMarks } from '../../lib/chart/chart-kit/chart-threshold.tsx'
+import { layoutThresholds } from '../../lib/chart/chart-kit/chart-threshold-model.ts'
+import { CrosshairReadout } from '../../lib/chart/chart-kit/crosshair-readout.tsx'
+import { useChartCrosshair } from '../../lib/chart/chart-kit/use-chart-crosshair.ts'
 import { Switch } from '../../primitives/switch.tsx'
 import { ToggleGroup, ToggleGroupItem } from '../../primitives/toggle-group.tsx'
 import { BrushStrip } from '../../quant/brush-chart.tsx'
@@ -18,7 +27,7 @@ import { clampWindow, type BrushWindow } from '../../lib/chart/brush-model.ts'
 import { EndMarker } from '../../lib/chart/chart-kit/end-marker.tsx'
 import { LcdTooltip } from '../../lib/chart/chart-kit/lcd-tooltip.tsx'
 import { PlotGrid, PlotYAxis } from '../../lib/chart/chart-kit/plot-axes.tsx'
-import { linePath, makePlot, pct, PLOT_W } from '../../lib/chart/series-geometry.ts'
+import { linePath, lonePath, makePlot, pct, PLOT_W } from '../../lib/chart/series-geometry.ts'
 import { MetricCard } from '../../quotes/metric-card.tsx'
 import { RegimeStrip } from '../regime-strip/regime-strip.tsx'
 import {
@@ -66,6 +75,14 @@ export function SeriesExplorer({
   onFullscreen,
   defaultMetric,
   chartHeight = 220,
+  gaps,
+  linkGroup = null,
+  annotations,
+  loading,
+  loadingText,
+  emptyText,
+  emptyDescription,
+  error,
   className,
 }: SeriesExplorerProps) {
   const [rangeKey, setRangeKey] = useState(defaultRange ?? ranges[ranges.length - 1]?.key ?? '')
@@ -91,8 +108,14 @@ export function SeriesExplorer({
     comparing && kpi
       ? points.slice(previous[0], previous[1]).map((point) => pointValue(point, kpi.series) ?? Number.NaN)
       : []
-  const scrub = useScrubber({ count: length, mode: 'band' })
-  const active = scrub.index
+  const status = chartStatus({ loading, loadingText, emptyText, emptyDescription, error }, count > 0)
+  const {
+    scrub,
+    time: crossTime,
+    linked,
+    linkedIndex,
+  } = useChartCrosshair({ group: linkGroup, times: shown.map((point) => point.at), mode: 'band' })
+  const active = status.ready ? scrub.index : null
   const plot = makePlot(
     length,
     chartExtent(points, window, def?.kind === 'bar' ? [def.key] : [], def?.kind === 'line' ? [def.key] : [], [
@@ -125,12 +148,48 @@ export function SeriesExplorer({
     kpis.findIndex((item) => item.key === metric),
   )
 
-  if (count === 0)
+  if (status.bare)
     return (
       <div className={cn('k-sx', className)} data-slot="series-explorer" data-empty="true">
         <p className="k-sx-empty">{labels.empty}</p>
       </div>
     )
+  // 加载、空、出错：只留一块同高的图框（网格照画），盖层在上面；瓦片、页签、刷选条要靠数据算，不画。
+  if (!status.ready)
+    return (
+      <div
+        className={cn('k-sx', className)}
+        data-slot="series-explorer"
+        data-empty={count === 0 ? 'true' : undefined}
+        data-state={status.state ?? undefined}
+        aria-busy={loading || undefined}
+      >
+        <div className="k-sx-chart k-sx-frame" style={{ height: chartHeight }} data-slot="series-frame">
+          <svg viewBox={`0 0 ${PLOT_W} ${chartHeight}`} preserveAspectRatio="none" aria-hidden="true">
+            {[0, 1, 2, 3].map((k) => (
+              <line
+                key={k}
+                className="k-ck-grid"
+                x1={0}
+                x2={PLOT_W}
+                y1={8 + ((chartHeight - 16) * k) / 3}
+                y2={8 + ((chartHeight - 16) * k) / 3}
+              />
+            ))}
+          </svg>
+          <ChartState state={status.state} tier="full" {...status.overlay} />
+        </div>
+      </div>
+    )
+  const lineValues = def?.kind === 'line' ? shown.map((point) => pointValue(point, def.key)) : []
+  const marks = kpi?.thresholds?.length ? layoutThresholds(kpi.thresholds, plot, chartHeight) : []
+  const lone = def?.kind === 'line' ? lonePath(lineValues, plot, gaps) : ''
+  const valueText = (at: number) => {
+    const value = kpi && shown[at] ? pointValue(shown[at]!, kpi.series) : null
+    return value === null ? '—' : formatValue(value)
+  }
+  // 柱是带：轨道的横轴比首末格各多半格（圆点落在柱的正中）。
+  const half = length > 1 ? (shown[length - 1]!.at - shown[0]!.at) / (length - 1) / 2 : 1
 
   // ← → Home End 在指标之间换（分段按钮本身不接方向键）。
   const tabKey = (event: KeyboardEvent<HTMLElement>) => {
@@ -267,6 +326,7 @@ export function SeriesExplorer({
                     ) : null,
                   )}
                   <PlotGrid plot={plot} />
+                  {marks.length > 0 && <ChartThresholdMarks items={marks} />}
                   {plot.domain[0] <= 0 && plot.domain[1] >= 0 && (
                     <line className="k-plot-zero" x1={0} x2={PLOT_W} y1={plot.yAt(0)} y2={plot.yAt(0)} />
                   )}
@@ -317,20 +377,22 @@ export function SeriesExplorer({
                       data-series={def.key}
                       style={{
                         stroke: color,
-                        ...pathStyle(
-                          linePath(
-                            shown.map((point) => pointValue(point, def.key) ?? Number.NaN),
-                            plot,
-                          ),
-                        ),
+                        ...pathStyle(linePath(lineValues, plot, gaps)),
                       }}
-                      d={linePath(
-                        shown.map((point) => pointValue(point, def.key) ?? Number.NaN),
-                        plot,
-                      )}
+                      d={linePath(lineValues, plot, gaps)}
+                    />
+                  )}
+                  {lone && (
+                    <path
+                      className="k-sx-line"
+                      data-slot="series-lone"
+                      style={{ stroke: color }}
+                      d={lone}
+                      strokeLinecap="round"
                     />
                   )}
                 </svg>
+                {marks.length > 0 && <ChartThresholdLabels items={marks} />}
                 <PlotYAxis plot={plot} format={formatValue} />
                 {kpi.limit !== undefined && plot.domain[0] <= 0 && plot.domain[1] >= 0 && (
                   <span
@@ -354,6 +416,20 @@ export function SeriesExplorer({
                     y={plot.yAt(markValue)}
                     value={active === null ? formatValue(lastValue) : undefined}
                   />
+                )}
+                {active === null && linked && crossTime !== null && linkedIndex !== null && (
+                  <>
+                    <span
+                      className="k-plot-cross"
+                      data-slot="series-cross"
+                      data-linked=""
+                      style={{ left: pct(plot.xAt(linkedIndex)) }}
+                    />
+                    <CrosshairReadout
+                      title={formatAt(shown[linkedIndex]!.at)}
+                      rows={[{ key: kpi.key, label: kpi.label, swatch: color, value: valueText(linkedIndex) }]}
+                    />
+                  </>
                 )}
                 {active !== null && activePoint !== null && (
                   <>
@@ -407,6 +483,13 @@ export function SeriesExplorer({
                   )
                 })}
               </div>
+              {annotations && (
+                <AnnotationTrack
+                  {...annotations}
+                  domain={[shown[0]!.at - half, shown[length - 1]!.at + half]}
+                  className="k-sx-ann"
+                />
+              )}
               {regimes && (
                 <div className="k-sx-regimes" data-slot="series-regimes">
                   <RegimeStrip {...regimes} scale={regimeScale(shown.map((point) => point.at))} />

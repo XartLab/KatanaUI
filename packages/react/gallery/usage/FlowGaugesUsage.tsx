@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 import { FlowGauges, type FlowGaugeData } from '../../src/blocks'
 
-const flowGauges: readonly FlowGaugeData[] = [
+export const flowGauges: readonly FlowGaugeData[] = [
   {
     kind: 'pressure',
     id: 'mp',

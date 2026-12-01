@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 import { FlowSankey, type FlowLink, type FlowNode } from '../../src/quant'
 
-const NODES: FlowNode[] = [
+export const NODES: FlowNode[] = [
   { id: 'cb', label: '央行', column: 0 },
   { id: 'credit', label: '银行信贷', column: 0 },
   { id: 'banks', label: '银行体系', column: 1 },
@@ -11,7 +11,7 @@ const NODES: FlowNode[] = [
   { id: 'households', label: '居民', column: 3 },
 ]
 
-const LINKS: FlowLink[] = [
+export const LINKS: FlowLink[] = [
   { source: 'cb', target: 'banks', value: 100 },
   { source: 'credit', target: 'banks', value: 200 },
   { source: 'banks', target: 'invest', value: 200 },
@@ -20,7 +20,7 @@ const LINKS: FlowLink[] = [
   { source: 'consume', target: 'households', value: 100 },
 ]
 
-const LABELS = {
+export const LABELS = {
   chart: '示例：资金从来源经通道、用途到受益方的流向',
   flow: '交易流量',
   revaluation: '价格重估',

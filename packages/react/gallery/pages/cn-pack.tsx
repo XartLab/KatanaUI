@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+import { SentimentCycleContract } from './chart-adopt-bl.tsx'
 // A 股面板的几件（#11，开盘啦对照）的文档站预览：数据都是编出来的演示数据（见 usage/ 里各自的说明），不是行情。
 // 涨跌色跟根上的 data-updown 走：A 股面板在根上设 data-updown="cn" 就是红涨绿跌，件里不写死。
 // 文档站默认是绿涨红跌；这一组是 A 股件，演示挂上时把根切到 cn、离开这一页还原（评审 #78：A 股用户看绿涨是反的）。
@@ -78,6 +79,7 @@ export function SentimentCycleDemo() {
       <Frame heading="情绪周期 · 空">
         <SentimentCycle days={[]} stages={SENTIMENT_STAGES} labels={SENTIMENT_LABELS} />
       </Frame>
+      <SentimentCycleContract />
     </div>
   )
 }

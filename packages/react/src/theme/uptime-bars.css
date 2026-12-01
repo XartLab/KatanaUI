@@ -103,3 +103,10 @@
   font: var(--text-caption) var(--font-sans-small);
   font-variant-numeric: tabular-nums;
 }
+/* 图表契约（#291）：加载、空、出错时条换成同高的一块框（28px，虚线边），盖层是一行的矮档。 */
+.k-uptime-frame {
+  position: relative;
+  height: 28px;
+  border: 1px dashed var(--k-separable-tertiary-borderColor);
+  border-radius: var(--radius-sm);
+}

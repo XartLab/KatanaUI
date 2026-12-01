@@ -4,42 +4,65 @@
 // 扫读用 useScrubber（受控，位置存在这里，所有张共用）；比例尺与路径用 quant 的 series-geometry。
 // 右上三件（dataviz §4，KatanaUI #165）：给了 actionLabels、tableLabel、tableXHead 才画；表格一行一个横轴位置、一列一张小图，同 QuantileLayers 的表。
 //   单独用时要给（表格视图是无障碍兜底）；不给是留给嵌在别的积木里的用法（SentimentCycle 底下那排指标），由外层管工具条。
+// 图表契约接入（#291）：同步十字线改走 use-chart-crosshair（阵列里各张仍共用一个选中格，手感同以前；给了 linkGroup 与 times 还能跟同组的别的图联动：
+// 别的图在走时每张画线、标题行的数值换成那一刻的，不出浮窗）；三种状态盖在整个阵列上；值可以是 null（按 gaps 画，孤点补圆点）；每张可带阈值。
+// 每张小图只有一条线，不设图例与提示框模式；小图是定高的，不设 fill，变矮三档不适用；小图太矮（默认 56px），不挂标注轨道。
 import { useState } from 'react'
 import { cn } from '../lib/cn.ts'
-import { useScrubber } from '../lib/use-scrubber.ts'
 import { quoteTone } from '../quotes/quote-tone.ts'
 import { ChartActions } from '../lib/chart/chart-kit/chart-actions.tsx'
+import { ChartState } from '../lib/chart/chart-kit/chart-state.tsx'
+import { chartStatus, type ChartStatusProps } from '../lib/chart/chart-kit/chart-status.ts'
 import { SeriesChartTable, type SeriesTableViewProps } from '../lib/chart/chart-kit/chart-table.tsx'
+import { ChartThresholdLabels, ChartThresholdMarks } from '../lib/chart/chart-kit/chart-threshold.tsx'
+import { layoutThresholds, type ChartThresholdSpec } from '../lib/chart/chart-kit/chart-threshold-model.ts'
 import { EndMarker } from '../lib/chart/chart-kit/end-marker.tsx'
 import { LcdTooltip } from '../lib/chart/chart-kit/lcd-tooltip.tsx'
-import { extent, linePath, makePlot, pct, PLOT_W } from '../lib/chart/series-geometry.ts'
+import { useChartCrosshair } from '../lib/chart/chart-kit/use-chart-crosshair.ts'
+import { extent, linePath, lonePath, makePlot, pct, PLOT_W, type GapMode } from '../lib/chart/series-geometry.ts'
+
+const finite = (value: number | null | undefined): value is number =>
+  typeof value === 'number' && Number.isFinite(value)
 
 export type SmallMultiple = {
   key: string
   label: string
-  values: readonly number[]
+  /** 从旧到新；null 是这一格没数（按 gaps 画，默认断开）。 */
+  values: readonly (number | null)[]
+  /** Threshold lines or bands of this cell (lib/severity colors). 这一张的阈值。 */
+  thresholds?: readonly ChartThresholdSpec[]
   /** Per-item value text, overriding formatValue (series with different units in one grid). 这一张自己的写法（同一阵列里单位不同，如只数与百分比），盖掉 formatValue。 */
   format?: (value: number) => string
 }
 
-export type SmallMultiplesProps = Partial<SeriesTableViewProps> & {
-  items: readonly SmallMultiple[]
-  /** 整个阵列的读屏名。 */
-  label: string
-  /** 一个值写成什么字（每张小图标题行右边）。 */
-  formatValue: (value: number) => string
-  /** 第几个点写成什么（读数行）；不给没有读数行。 */
-  formatX?: (index: number) => string
-  /** each：每张小图各用自己的上下范围（看形状）；shared：所有张同一把（可比）。 */
-  yScale?: 'each' | 'shared'
-  /** 每张小图的最小宽（px），一行放几张由容器宽决定。 */
-  minWidth?: number
-  /** 折线区的高（px）。 */
-  height?: number
-  /** 给了标题可点（带键盘焦点），点了拿到这一张的 key。 */
-  onSelect?: (key: string) => void
-  className?: string
-}
+export type SmallMultiplesProps = Partial<SeriesTableViewProps> &
+  ChartStatusProps & {
+    items: readonly SmallMultiple[]
+    /** 整个阵列的读屏名。 */
+    label: string
+    /** 一个值写成什么字（每张小图标题行右边）。 */
+    formatValue: (value: number) => string
+    /** 第几个点写成什么（读数行）；不给没有读数行。 */
+    formatX?: (index: number) => string
+    /** each：每张小图各用自己的上下范围（看形状）；shared：所有张同一把（可比）。 */
+    yScale?: 'each' | 'shared'
+    /** 每张小图的最小宽（px），一行放几张由容器宽决定。 */
+    minWidth?: number
+    /** 折线区的高（px）。 */
+    height?: number
+    /** 给了标题可点（带键盘焦点），点了拿到这一张的 key。 */
+    onSelect?: (key: string) => void
+    /** How missing values (null) are drawn: 'break' (default), 'connect' or { maxGap: n }. 缺值的画法。 */
+    gaps?: GapMode
+    /**
+     * Link group (lib/link-group): the grid shares the crosshair time with other charts of the group. Needs times. Without it the cells still share one crosshair.
+     * 联动组：要配 times；不给时阵列里各张照旧共用一个十字线。
+     */
+    linkGroup?: string | null
+    /** One time (ms) per point, ascending; needed for linkGroup. 每个点的毫秒时刻。 */
+    times?: readonly number[]
+    className?: string
+  }
 
 export function SmallMultiples({
   items,
@@ -50,6 +73,14 @@ export function SmallMultiples({
   minWidth = 160,
   height = 56,
   onSelect,
+  gaps,
+  linkGroup = null,
+  times,
+  loading,
+  loadingText,
+  emptyText,
+  emptyDescription,
+  error,
   actionLabels,
   tableLabel,
   tableXHead,
@@ -61,14 +92,34 @@ export function SmallMultiples({
   const count = items.reduce((n, item) => Math.max(n, item.values.length), 0)
   const [index, setIndex] = useState<number | null>(null)
   const [tableView, setTableView] = useState(false)
-  const scrub = useScrubber({ count, index, onIndexChange: setIndex })
-  const active = scrub.index
-  const sharedRange = extent(items.flatMap((item) => item.values))
+  const linkTimes = times !== undefined && times.length === count ? times : null
+  // 阵列里各张共用一个选中格（受控，存在这里）；给了 linkGroup 与 times 再写进联动组。
+  const { scrub, linked, linkedIndex } = useChartCrosshair({
+    group: linkTimes ? linkGroup : null,
+    times: linkTimes ?? Array.from({ length: count }, (_, i) => i),
+    index,
+    onIndexChange: setIndex,
+  })
+  const status = chartStatus(
+    { loading, loadingText, emptyText, emptyDescription, error },
+    items.some((item) => item.values.some(finite)),
+  )
+  const ready = status.ready || status.bare
+  const active = ready ? scrub.index : null
+  // 联动的一方：画线、标题行的数换成那一刻的，不出浮窗。
+  const shownAt = active ?? (ready && linked ? linkedIndex : null)
+  const sharedRange = extent(items.flatMap((item) => item.values.filter(finite)))
   const view = actionLabels && tableLabel !== undefined && tableXHead !== undefined
   const table = view && tableView
 
   return (
-    <figure className={cn('k-sm', className)} data-slot="small-multiples" aria-label={label}>
+    <figure
+      className={cn('k-sm', className)}
+      data-slot="small-multiples"
+      data-state={status.covered ? (status.state ?? undefined) : undefined}
+      aria-label={label}
+      aria-busy={loading || undefined}
+    >
       {view && (
         <div className="k-dist-bar">
           <ChartActions
@@ -89,38 +140,51 @@ export function SmallMultiples({
           columns={items.map((item) => ({
             key: item.key,
             label: item.label,
-            values: item.values,
+            values: item.values.map((value) => (finite(value) ? value : Number.NaN)),
             format: item.format ?? formatValue,
           }))}
         />
+      )}
+      {!ready && (
+        <div className="k-sm-frame" data-slot="small-multiples-frame" style={{ minHeight: height + 40 }}>
+          <ChartState state={status.covered ? status.state : null} tier="full" {...status.overlay} />
+        </div>
       )}
       <div
         className="k-sm-grid"
         role="group"
         aria-label={label}
-        hidden={table}
+        hidden={table || !ready}
         style={{ gridTemplateColumns: `repeat(auto-fill, minmax(${minWidth}px, 1fr))` }}
         {...scrub.keys}
       >
         {items.map((item) => {
-          const plot = makePlot(item.values.length, yScale === 'shared' ? sharedRange : extent(item.values), {
-            height,
-            padTop: 4,
-            padBottom: 4,
-            exact: true,
-          })
-          const first = item.values.find((value) => Number.isFinite(value))
+          const plot = makePlot(
+            item.values.length,
+            yScale === 'shared' ? sharedRange : extent(item.values.filter(finite)),
+            {
+              height,
+              padTop: 4,
+              padBottom: 4,
+              exact: true,
+            },
+          )
+          const first = item.values.find(finite)
           // js/copying-array-methods：findLast 从后往前找，等价于原来的「复制 + reverse + find」，且不复制。
-          const last = item.values.findLast((value) => Number.isFinite(value))
+          const last = item.values.findLast(finite)
           const tone = quoteTone(first === undefined || last === undefined ? null : last - first)
-          const at = active === null ? item.values.length - 1 : Math.min(active, item.values.length - 1)
+          const at = shownAt === null ? item.values.length - 1 : Math.min(shownAt, item.values.length - 1)
           const value = item.values[at]
           const write = item.format ?? formatValue
+          const marks = item.thresholds?.length ? layoutThresholds(item.thresholds, plot, height) : []
+          const lone = lonePath(item.values, plot, gaps)
           const title = (
             <>
-              <span className="k-sm-label">{item.label}</span>
+              <span className="k-sm-label" title={item.label}>
+                {item.label}
+              </span>
               <span className="k-sm-value" data-slot="small-multiple-value" data-tone={tone}>
-                {value === undefined || !Number.isFinite(value) ? '—' : write(value)}
+                {finite(value) ? write(value) : '—'}
               </span>
             </>
           )
@@ -135,10 +199,23 @@ export function SmallMultiples({
               )}
               <div className="k-sm-plot" style={{ height }} {...scrub.pointer}>
                 <svg viewBox={`0 0 ${PLOT_W} ${height}`} preserveAspectRatio="none" aria-hidden="true">
-                  <path className="k-sm-line" data-slot="small-multiple-line" d={linePath(item.values, plot)} />
+                  {marks.length > 0 && <ChartThresholdMarks items={marks} />}
+                  <path className="k-sm-line" data-slot="small-multiple-line" d={linePath(item.values, plot, gaps)} />
+                  {lone && (
+                    <path className="k-sm-line" data-slot="small-multiple-lone" d={lone} strokeLinecap="round" />
+                  )}
                 </svg>
-                {Number.isFinite(item.values[at]) && <EndMarker x={plot.xAt(at)} y={plot.yAt(item.values[at]!)} />}
-                {active !== null && active < item.values.length && Number.isFinite(item.values[active]) && (
+                {marks.length > 0 && <ChartThresholdLabels items={marks} />}
+                {finite(value) && <EndMarker x={plot.xAt(at)} y={plot.yAt(value)} />}
+                {active === null && shownAt !== null && shownAt < item.values.length && (
+                  <span
+                    className="k-plot-cross"
+                    data-slot="small-multiple-cross"
+                    data-linked=""
+                    style={{ left: pct(plot.xAt(shownAt)) }}
+                  />
+                )}
+                {active !== null && active < item.values.length && finite(item.values[active]) && (
                   <>
                     <span
                       className="k-plot-cross"
@@ -160,7 +237,7 @@ export function SmallMultiples({
       </div>
       {formatX && (
         <div className="k-plot-readout" data-slot="small-multiples-readout" aria-live="polite" hidden={table}>
-          {active !== null ? formatX(active) : null}
+          {shownAt !== null ? formatX(shownAt) : null}
         </div>
       )}
       {source === undefined ? null : <p className="k-dist-source">{source}</p>}

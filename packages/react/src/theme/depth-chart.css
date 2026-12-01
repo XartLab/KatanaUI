@@ -131,3 +131,19 @@
   color: var(--k-content-secondary-foreground);
   text-align: center;
 }
+/* 图表契约（#291）：height='fill' 时填满定高的外框，绘图区吃掉剩下的高度；最矮档（< 50px，data-parts=data-only）不画轴字，右侧也不留轴宽。
+   加载 / 空 / 出错的盖层（chart-state）盖在绘图区上，绘图区本来就是 position: relative。 */
+.k-depth[data-fill] {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  box-sizing: border-box;
+}
+.k-depth[data-fill] > .k-depth-plot {
+  flex: 1 1 0;
+  min-height: 0;
+}
+.k-depth[data-parts='data-only'] {
+  --depth-axis-w: 0px;
+  padding-block: 2px;
+}

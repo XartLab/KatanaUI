@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+import { FlowGaugesContract, RegimeStripContract } from './chart-adopt-bl.tsx'
 import { useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import {
   ConsensusBlock,
@@ -975,6 +976,7 @@ export function FlowGaugesDemo() {
           />
         </div>
       </Row>
+      <FlowGaugesContract />
     </>
   )
 }
@@ -1026,6 +1028,7 @@ export function RegimeStripDemo() {
           <RegimeBand segments={regimeSegments} states={regimeStates} label="只有带" />
         </div>
       </Row>
+      <RegimeStripContract />
     </>
   )
 }
