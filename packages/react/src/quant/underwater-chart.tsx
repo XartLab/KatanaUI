@@ -22,6 +22,7 @@ import { DotFill, useDotId } from '../lib/chart/chart-kit/dot-fill.tsx'
 import { LcdTooltip } from '../lib/chart/chart-kit/lcd-tooltip.tsx'
 import { PlotGrid, PlotYAxis } from '../lib/chart/chart-kit/plot-axes.tsx'
 import { useChartCrosshair } from '../lib/chart/chart-kit/use-chart-crosshair.ts'
+import { timeTickCount, useElementWidth } from '../lib/chart/chart-kit/use-element-width.ts'
 import {
   areaPath,
   linePath,
@@ -116,6 +117,7 @@ export function UnderwaterChart({
   const tier = fill ? measuredTier : 'full'
   const parts = chartTierParts(tier)
   const measured = useElementHeight(mainRef)
+  const plotWidth = useElementWidth(mainRef)
   const H = fill ? (measured > 0 ? measured : HEIGHT) : height
   const [table, setTable] = useState(false)
   const [hover, setHover] = useState<number | null>(null)
@@ -151,7 +153,7 @@ export function UnderwaterChart({
     recoveryIndex: cleanSegment.recoveryIndex === null ? null : clean[cleanSegment.recoveryIndex]!.at,
   }
   const deepest = Math.min(0, ...clean.map((p) => p.drawdown))
-  const nice = niceTicks(deepest, 0, chartTickCount(H))
+  const nice = niceTicks(deepest, 0, fill ? chartTickCount(H) : 4)
   const low = Math.min(nice.domain[0], deepest)
   const top = parts.axes ? PAD.top : 2
   const bottom = H - (parts.axes ? PAD.bottom : 2)
@@ -171,7 +173,7 @@ export function UnderwaterChart({
   const line = ready ? linePath(values, plot, gaps) : ''
   const lone = ready ? lonePath(values, plot, gaps) : ''
   const area = !ready || deepest === 0 ? '' : areaPath(values, plot, 0, gaps)
-  const ticks = (xTicks ?? ((a, b) => defaultTimeTicks(a, b, 5, formatTime)))(start, end)
+  const ticks = (xTicks ?? ((a, b) => defaultTimeTicks(a, b, timeTickCount(plotWidth), formatTime)))(start, end)
   const active = ready ? scrub.index : null
   const lastKnown = clean.at(-1)?.at ?? count - 1
   const marked = shown[active ?? lastKnown] ?? { time: start, drawdown: null }

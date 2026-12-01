@@ -204,3 +204,6 @@
 .k-vs-body[data-parts='data-only'] .k-vs-plots {
   margin-left: 0;
 }
+.k-vs-body[data-parts='data-only'] .k-vs-main {
+  background-image: none;
+}

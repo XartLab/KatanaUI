@@ -15,6 +15,8 @@ import { chartStatus, type ChartStatusProps } from '../lib/chart/chart-kit/chart
 import { ChartTable, type ChartViewProps } from '../lib/chart/chart-kit/chart-table.tsx'
 import { DotFill, useDotId } from '../lib/chart/chart-kit/dot-fill.tsx'
 import { seqColor } from '../lib/chart/chart-kit/series-colors.ts'
+import { fontFor } from '../lib/text-measure.ts'
+import { truncateMiddle } from './label-fit.ts'
 import { layerLevel } from './quantile-model.ts'
 import { gaussianKde, ridgelines, type RidgeGroup, type RidgeStats } from './ridgeline-model.ts'
 
@@ -22,6 +24,9 @@ const W = 640
 const LEFT = 104
 const RIGHT = 12
 const AXIS = 28
+
+/** 左侧组名放不下时中间截断（#288）；宽度按 viewBox 单位估（图按宽度等比缩放，窄屏时宁可多截）。 */
+const fitName = (label: string, room: number) => truncateMiddle(label, fontFor(400, 11, '--font-sans-small'), room)
 
 export type RidgelineProps = ChartViewProps &
   ChartStatusProps & {
@@ -194,7 +199,8 @@ export function Ridgeline({
                 <DotFill id={fillId} color={color} />
               </defs>
               <text className="k-ridge-name" x={LEFT - 8} y={base - 4} textAnchor="end">
-                {group.label}
+                {fitName(group.label, LEFT - 12)}
+                {fitName(group.label, LEFT - 12) !== group.label && <title>{group.label}</title>}
               </text>
               <line className="k-ridge-base" x1={LEFT} x2={W - RIGHT} y1={base} y2={base} />
               <path

@@ -322,7 +322,7 @@ export function BrushChart({
     height: H,
     padTop: pad,
     padBottom: pad,
-    tickCount: chartTickCount(H),
+    tickCount: fill ? chartTickCount(H) : 4,
   })
   const dotId = useDotId('brush-main')
   const active = ready ? scrub.index : null

@@ -82,6 +82,10 @@
 }
 .k-ql-tail {
   position: absolute;
+  display: inline-flex;
+  gap: 0.35em;
+  /* 尾标在右侧 104px 的留白里（.k-ql-plot 的右外边距），放不下就截名字（中间截断），数值不截（#288）。 */
+  max-width: 96px;
   transform: translate(8px, -50%);
   color: var(--k-content-body-foreground);
   font: var(--text-num-sm) var(--chart-font-axis, var(--font-num-small));
@@ -177,4 +181,19 @@
 }
 .k-ql-plot[data-parts='data-only'] {
   margin: 0;
+}
+
+.k-ql-tail-name {
+  display: inline-flex;
+  min-width: 0;
+  overflow: hidden;
+}
+.k-ql-tail-head {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.k-ql-tail-rest,
+.k-ql-tail-value {
+  flex: none;
 }

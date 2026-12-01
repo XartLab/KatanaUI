@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+import { SeasonalChartContract } from './chart-adopt-ts.tsx'
 import { useState } from 'react'
 import {
   CompanyProfile,
@@ -273,6 +274,7 @@ export function SeasonalChartDemo() {
         </div>
       </Row>
       <p className="gal-note">{SAMPLE}。点年份开关隐去 / 显出一年；悬停或聚焦图后按方向键出读数。</p>
+      <SeasonalChartContract />
     </>
   )
 }

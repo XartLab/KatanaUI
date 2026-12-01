@@ -171,3 +171,20 @@
   left: 100%;
   padding-left: 8px;
 }
+/* 两根轴顶上的单位字占一行（14px），不压到图例上。 */
+.k-kpi-body[data-axes='dual'] {
+  padding-top: 14px;
+}
+/* 填满外框且带共用图例时，图那一格里的 body 也要是纵向 flex，绘图区才吃得到余下的高度（#288 看图时发现：之前绘图区塌成 0）。 */
+.k-kpi[data-fill] .k-clegend-plot > .k-kpi-body {
+  display: flex;
+  flex-direction: column;
+}
+.k-kpi .k-clegend-layout[data-position='right'] .k-clegend-plot {
+  flex-basis: 0;
+}
+@container (min-width: 480px) {
+  .k-kpi .k-clegend-layout[data-position='auto'] .k-clegend-plot {
+    flex-basis: 0;
+  }
+}

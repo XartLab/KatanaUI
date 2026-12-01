@@ -131,7 +131,7 @@ export function VintageSeries({
 
   if (!status.ready) {
     // 加载、出错、没数据：外框与网格照画，状态盖在主图上。
-    const frame = makePlot(2, [0, 1], { height: H, tickCount: chartTickCount(H) })
+    const frame = makePlot(2, [0, 1], { height: H, tickCount: fill ? chartTickCount(H) : 4 })
     return (
       <figure
         ref={root}
@@ -164,7 +164,7 @@ export function VintageSeries({
   const stats = revisionStats(rows)
   const plot = makePlot(count, vintageExtent(rows), {
     height: H,
-    tickCount: chartTickCount(H),
+    tickCount: fill ? chartTickCount(H) : 4,
     ...(parts.axes ? {} : { padTop: 2, padBottom: 2 }),
   })
   const revisions = rows.map((row) => row.revision)
@@ -178,7 +178,8 @@ export function VintageSeries({
   const dots = count <= DOTS_UP_TO
   const xTicks = Math.min(X_TICKS, count)
   const activeRow = active === null ? null : rows[active]!
-  const barW = strip.step * 0.6
+  // 柱宽是一格的六成，最宽 60（viewBox 单位，约 6%）：只有一两期时不画成一整块（#288 最坏情况里看到）。
+  const barW = Math.min(strip.step * 0.6, 60)
 
   const tip = (): { title: string; rows: LcdTooltipRow[] } | null => {
     if (activeRow === null) return null

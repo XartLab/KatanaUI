@@ -12,6 +12,7 @@ import { useState } from 'react'
 import { cn } from '../lib/cn.ts'
 import { ChartState } from '../lib/chart/chart-kit/chart-state.tsx'
 import { chartStatus, type ChartStatusProps } from '../lib/chart/chart-kit/chart-status.ts'
+import { splitLabel } from '../lib/chart/chart-kit/chart-legend-model.ts'
 import { tooltipRows, type TooltipMode } from '../lib/chart/chart-kit/tooltip-rows.ts'
 import { useChartCrosshair } from '../lib/chart/chart-kit/use-chart-crosshair.ts'
 import { horizonBands, horizonMax, HORIZON_BANDS } from './horizon-model.ts'
@@ -53,6 +54,11 @@ export type HorizonChartProps = SeriesTableViewProps &
 
 const areaOf = (heights: readonly number[], height: number, missing: readonly boolean[], gaps?: GapMode): string => {
   if (!heights.some((h) => h > 0)) return ''
+  // 只有一个点：这一格占满整行宽（同带的意思），画一块平的，不画成三角（#288 最坏情况里看到）。
+  if (heights.length === 1) {
+    const y = (height - heights[0]! * height).toFixed(2)
+    return `M0,${y}L${PLOT_W},${y}L${PLOT_W},${height}L0,${height}Z`
+  }
   // 有缺数据的行走 areaPath（按 gaps 断开）；没有的照旧手写（输出与以前逐字相同）。
   if (missing.some(Boolean)) {
     const plot = makePlot(heights.length, [0, 1], { height, exact: true, padTop: 0, padBottom: 0 })
@@ -160,7 +166,7 @@ export function HorizonChart({
         aria-label={label}
         hidden={tableView && ready}
         data-empty={rows.length === 0 ? '' : undefined}
-        style={rows.length === 0 ? { minHeight: rowHeight * 3 } : undefined}
+        style={rows.length === 0 ? { minHeight: Math.max(120, rowHeight * 3) } : undefined}
         {...(ready ? scrub.keys : {})}
       >
         {rows.map((row) => {
@@ -171,7 +177,18 @@ export function HorizonChart({
           const value = ready ? row.values[at] : undefined
           return (
             <div key={row.key} className="k-hz-row" data-slot="horizon-row" data-row={row.key}>
-              <span className="k-hz-label">{row.label}</span>
+              <span className="k-hz-label" title={row.label}>
+                {(() => {
+                  // 中间截断（同共用图例）：名字常只在末尾不同（版本号、周期），保留末尾几个字。
+                  const { head, tail } = splitLabel(row.label)
+                  return (
+                    <>
+                      <span className="k-hz-label-head">{head}</span>
+                      {tail === '' ? null : <span className="k-hz-label-tail">{tail}</span>}
+                    </>
+                  )
+                })()}
+              </span>
               <div
                 className="k-hz-plot"
                 style={{ height: rowHeight }}

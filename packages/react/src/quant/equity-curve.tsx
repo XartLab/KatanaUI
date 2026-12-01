@@ -20,7 +20,7 @@ import { ChartState } from '../lib/chart/chart-kit/chart-state.tsx'
 import { chartStatus, type ChartStatusProps } from '../lib/chart/chart-kit/chart-status.ts'
 import { CrosshairReadout } from '../lib/chart/chart-kit/crosshair-readout.tsx'
 import { tooltipRows, type TooltipMode, type TooltipSeries } from '../lib/chart/chart-kit/tooltip-rows.ts'
-import { chartTierParts, useChartTier, useElementHeight } from '../lib/chart/chart-kit/use-chart-tier.ts'
+import { chartTickCount, chartTierParts, useChartTier, useElementHeight } from '../lib/chart/chart-kit/use-chart-tier.ts'
 import { cn } from '../lib/cn.ts'
 import { useLineExtend, type LinePoint } from '../lib/live-line.ts'
 import { useValueFlash } from '../lib/live.ts'
@@ -32,6 +32,7 @@ import { ChartThresholdLabels, ChartThresholdMarks } from '../lib/chart/chart-ki
 import { layoutThresholds, type ChartThresholdSpec } from '../lib/chart/chart-kit/chart-threshold-model.ts'
 import { DotFill, useDotId } from '../lib/chart/chart-kit/dot-fill.tsx'
 import { useChartCrosshair } from '../lib/chart/chart-kit/use-chart-crosshair.ts'
+import { timeTickCount, useElementWidth } from '../lib/chart/chart-kit/use-element-width.ts'
 import { EndMarker } from '../lib/chart/chart-kit/end-marker.tsx'
 import { LcdTooltip } from '../lib/chart/chart-kit/lcd-tooltip.tsx'
 import { PlotGrid, PlotYAxis } from '../lib/chart/chart-kit/plot-axes.tsx'
@@ -194,6 +195,7 @@ export function EquityCurve({
   const tier = fill ? measuredTier : 'full'
   const parts = chartTierParts(tier)
   const measured = useElementHeight(mainRef)
+  const plotWidth = useElementWidth(mainRef)
   const plotH = fill ? (measured > 0 ? measured : FALLBACK_FILL_H) : height
   const [hidden, setHidden] = useState<string[]>([])
   const [pointerY, setPointerY] = useState(0)
@@ -275,7 +277,8 @@ export function EquityCurve({
 
   // null 是缺数据：画线时按 gaps 处理；求纵轴范围、判断能不能用对数轴时只看有数的点。
   const showEquity = !hidden.includes('equity')
-  const showDd = !hidden.includes('drawdown') && parts.axes
+  // 矮档（外框 < 160px）不画下区回撤：56px 的下区会把上区挤到放不下一根轴。
+  const showDd = !hidden.includes('drawdown') && tier === 'full'
   const equities = shown.map((point) => (showEquity ? point.equity : null))
   const bench =
     benchmark === undefined || hidden.includes('bench') ? null : benchmark.values.slice(window[0], window[1])
@@ -291,6 +294,7 @@ export function EquityCurve({
     plotH,
     parts.axes ? PAD : { top: 2, bottom: 2 },
     xAt,
+    fill ? chartTickCount(plotH) : 4,
   )
   const deepest = Math.min(0, ...known(shown.map((point) => point.drawdown)))
   const deepestPoint = shown.find((point) => point.drawdown === deepest)!
@@ -323,7 +327,7 @@ export function EquityCurve({
   const benchCoords = (benchValues ?? []).map((value, index) => [plot.xAt(index), plot.yAt(value)] as const)
   const thresholdItems = thresholds && parts.axes ? layoutThresholds(thresholds, plot, plotH) : []
   const crossInRange = crossTime !== null && crossTime >= start && crossTime <= end
-  const ticks = (xTicks ?? ((a, b) => defaultTimeTicks(a, b, 5, formatTime)))(start, end)
+  const ticks = (xTicks ?? ((a, b) => defaultTimeTicks(a, b, timeTickCount(plotWidth), formatTime)))(start, end)
 
   // 悬停取横向最近的点（点不等距，不能按格数换算）；同一时刻的几笔取最后那笔。
   const move = (event: PointerEvent<HTMLElement>) => {

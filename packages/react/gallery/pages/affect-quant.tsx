@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+import { KpiChartContract } from './chart-adopt-ts.tsx'
 import { ChangeSummary, KpiChart, ParallelAttempts } from '../../src/quant'
 import { ChangeSummaryUsage } from '../usage/ChangeSummaryUsage.tsx'
 import { ExperimentCardUsage } from '../usage/ExperimentCardUsage.tsx'
@@ -101,6 +102,7 @@ export function KpiChartDemo() {
           <KpiChart title="权益" label="示例：空的 KPI 图" labels={[]} series={[]} emptyText="还没有回测结果" />
         </div>
       </Row>
+      <KpiChartContract />
     </>
   )
 }

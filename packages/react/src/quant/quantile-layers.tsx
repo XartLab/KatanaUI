@@ -10,6 +10,7 @@ import { useRef, useState, type PointerEvent, type ReactNode } from 'react'
 import { cn } from '../lib/cn.ts'
 import { ChartState } from '../lib/chart/chart-kit/chart-state.tsx'
 import { chartStatus, type ChartStatusProps } from '../lib/chart/chart-kit/chart-status.ts'
+import { splitLabel } from '../lib/chart/chart-kit/chart-legend-model.ts'
 import { CrosshairReadout } from '../lib/chart/chart-kit/crosshair-readout.tsx'
 import { tooltipRows, type TooltipMode, type TooltipSeries } from '../lib/chart/chart-kit/tooltip-rows.ts'
 import { useChartCrosshair } from '../lib/chart/chart-kit/use-chart-crosshair.ts'
@@ -153,7 +154,7 @@ export function QuantileLayers({
     height: H,
     padTop: pad,
     padBottom: pad,
-    tickCount: chartTickCount(H),
+    tickCount: fill ? chartTickCount(H) : 4,
   })
   const focus = hover ?? locked
   const pass = monotonic ?? isMonotonic(sorted)
@@ -177,6 +178,24 @@ export function QuantileLayers({
       missing: '—',
       yOf: (_line, value) => plot.yAt(value),
     })
+  // 线尾直接标「名字 数值」：最低层、最高层、多空差各一个；最高层的末点是强调色圆点（数值写在尾标里，不再另标一个）。
+  // 三个尾标按 y 从上到下排，相邻不到一行（TAIL_ROW）就往下推，末值相同时不叠字（#288 最坏情况「单个点」里看到）；名字中间截断，全名在 title。
+  const TAIL_ROW = 14
+  const tailLabels = (
+    ready && parts.axes
+      ? [
+          ...(sorted.length > 1 ? [sorted[0]!] : []),
+          ...(sorted.length > 0 ? [sorted[top]!] : []),
+          { rank: -1, label: longShortLabel, points: longShort },
+        ]
+      : []
+  )
+    .map((layer) => ({ rank: layer.rank, label: layer.label, end: lastFinite(layer.points) }))
+    .filter((tail) => Number.isFinite(tail.end))
+    .map((tail) => ({ ...tail, top: plot.yAt(tail.end) }))
+    .toSorted((a, b) => a.top - b.top)
+  for (let i = 1; i < tailLabels.length; i++)
+    tailLabels[i]!.top = Math.max(tailLabels[i]!.top, tailLabels[i - 1]!.top + TAIL_ROW)
   if (status.bare) return null
 
   return (
@@ -216,14 +235,16 @@ export function QuantileLayers({
               })}
             </div>
           )}
-          <ChartActions
-            labels={labels.actions}
-            tableView={tableView}
-            onTableView={setTableView}
-            onExport={onExport}
-            onFullscreen={onFullscreen}
-            onCopyImage={onCopyImage}
-          />
+          {ready && (
+            <ChartActions
+              labels={labels.actions}
+              tableView={tableView}
+              onTableView={setTableView}
+              onExport={onExport}
+              onFullscreen={onFullscreen}
+              onCopyImage={onCopyImage}
+            />
+          )}
         </div>
       )}
       {!drawn && <p className="k-ql-note">{labels.tooMany}</p>}
@@ -302,26 +323,22 @@ export function QuantileLayers({
           )}
           <ChartState state={status.covered ? status.state : null} tier={tier} {...status.overlay} />
           {/* 线尾直接标「名字 数值」：最低层、最高层、多空差各一个；最高层的末点是强调色圆点（数值写在尾标里，不再另标一个）。 */}
-          {(ready && parts.axes
-            ? [
-                ...(sorted.length > 1 ? [sorted[0]!] : []),
-                ...(sorted.length > 0 ? [sorted[top]!] : []),
-                { rank: -1, label: longShortLabel, points: longShort },
-              ]
-            : []
-          ).map((layer) => {
-            const end = lastFinite(layer.points)
-            if (!Number.isFinite(end)) return null
+          {tailLabels.map((tail) => {
+            const { head, tail: rest } = splitLabel(tail.label)
             return (
               <span
-                key={layer.rank}
+                key={tail.rank}
                 className="k-ql-tail"
                 data-slot="quantile-tail"
-                style={{ left: '100%', top: plot.yAt(end) }}
+                style={{ left: '100%', top: tail.top }}
+                title={tail.label}
               >
-                {layer.label}{' '}
+                <span className="k-ql-tail-name">
+                  <span className="k-ql-tail-head">{head}</span>
+                  {rest === '' ? null : <span className="k-ql-tail-rest">{rest}</span>}
+                </span>
                 <span className="k-ql-tail-value">
-                  <ChartValue text={formatValue(end)} />
+                  <ChartValue text={formatValue(tail.end)} />
                 </span>
               </span>
             )

@@ -10,7 +10,8 @@ import { ChartActions } from '../lib/chart/chart-kit/chart-actions.tsx'
 import { ChartState } from '../lib/chart/chart-kit/chart-state.tsx'
 import { chartStatus, type ChartStatusProps } from '../lib/chart/chart-kit/chart-status.ts'
 import { ChartTable, type ChartViewProps } from '../lib/chart/chart-kit/chart-table.tsx'
-import { fontFor, measureText, truncateText } from '../lib/text-measure.ts'
+import { fontFor, measureText } from '../lib/text-measure.ts'
+import { truncateMiddle } from './label-fit.ts'
 import { slopeLayout, type SlopeItem, type SlopeMode } from './slope-model.ts'
 
 const W = 560
@@ -104,8 +105,9 @@ export function SlopeChart({
     const font = fontFor(400, 11, '--font-sans-small')
     const space = measureText(' ', font)
     const room = (value: number) => LABEL - 10 - measureText(formatValue(value), font) - space
-    const before = truncateText(item.label, font, room(item.before))
-    const after = truncateText(item.label, font, room(item.after))
+    // 中间截断：名字常只在末尾不同（#288 最坏情况）。
+    const before = truncateMiddle(item.label, font, room(item.before))
+    const after = truncateMiddle(item.label, font, room(item.after))
     return (
       <>
         <line className="k-slope-line" x1={x0} y1={row.y0} x2={x1} y2={row.y1} />
