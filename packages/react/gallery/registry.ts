@@ -3092,6 +3092,14 @@ export const PAGES: readonly DocPage[] = [
         part: 'BrushChart',
         note: '图画在 viewBox 里（竖向就是像素），文字与十字线是叠在上面的 HTML，不用量尺寸。窗口是 [start, end)：含起点、不含终点，单位是点的下标。',
         rows: [
+          { name: 'loading / error / emptyText', type: 'ChartStatusProps', desc: '三种状态（图表契约）。' },
+          {
+            name: 'gaps',
+            type: "'break' | 'connect' | { maxGap }",
+            default: "'break'",
+            desc: 'values 里 null 的画法。',
+          },
+          { name: 'linkGroup / times', type: 'string | null / number[]', desc: '联动组与每点的毫秒时刻。' },
           { name: 'values', type: 'number[]', desc: '整段序列，从旧到新。主图画窗口里的，概览条画全部。' },
           { name: 'label', type: 'string', desc: '整张图的读屏名（必填，包里没有文案）。' },
           {
@@ -3127,6 +3135,8 @@ export const PAGES: readonly DocPage[] = [
       },
     ],
     states: [
+      '图表契约（#288）三种状态：loading 时网格照画、不画数据，超过 200ms 才出加载标记，根上 aria-busy；error 盖住一切，带说明、原始错误与重试钮；没数据时给了 emptyText 盖空态，不给照旧画空框。外框尺寸三种状态都不变。',
+      '图表契约（#288）：values 可含 null（主图与概览条同一 gaps 画法）；height="fill" 时按外框三档（矮档不画右上按钮与概览条）；给 times 与 linkGroup 就联动，时刻落在窗口外的那张不画线也不写读数。只有一条序列，不设提示框模式与图例。',
       '默认：窗口整段（或 defaultValue），概览条上窗口外变暗。',
       '拖动中：窗口换成抓取手形，主图同步变。',
       '扫读：主图上出现竖线与点，下面一行写时间与值。',
@@ -3239,6 +3249,33 @@ export const PAGES: readonly DocPage[] = [
         note: '包里不带语言：标题、图例、数值与时间的写法都由调用方传。外观读 CSS 变量，见 theme/chart-kit.css 开头。',
         rows: [
           {
+            name: 'loading / error / emptyText / emptyDescription',
+            type: 'ChartStatusProps',
+            desc: '三种状态（图表契约）；不给 emptyText 时没点照旧不画。',
+          },
+          {
+            name: 'legend / legendPosition',
+            type: 'ChartLegendLabels / auto | right | bottom',
+            desc: '给了就用共用图例（可隐去基准、回撤）。',
+          },
+          {
+            name: 'tooltipMode',
+            type: "'shared' | 'nearest'",
+            default: "'shared'",
+            desc: 'nearest 只写权益与基准里离指针近的那条。',
+          },
+          {
+            name: 'height',
+            type: "number | 'fill'",
+            default: '128',
+            desc: '上区高度；fill 填满定高的外框并按三档让位。',
+          },
+          {
+            name: 'annotations',
+            type: 'Omit<AnnotationTrackProps, "domain">',
+            desc: '事件轨道，放在回撤区与横轴之间；domain 按窗口自动给。',
+          },
+          {
             name: 'points',
             type: '{ time, equity, drawdown, title, equityText, drawdownText }[]',
             desc: '一点一笔；time 是毫秒时刻，横轴按它摆；文字已按币种位数格式化。',
@@ -3261,6 +3298,11 @@ export const PAGES: readonly DocPage[] = [
       },
     ],
     states: [
+      '图表契约（#288）三种状态：loading 时网格照画、不画数据，超过 200ms 才出加载标记，根上 aria-busy；error 盖住一切，带说明、原始错误与重试钮；没数据时给了 emptyText 盖空态，不给照旧什么都不画。外框尺寸三种状态都不变。',
+      '图表契约（#288）：legend 给了文字就把头上的静态图例换成共用图例，可隐去基准与回撤（下区跟着收起），至少留一项；tooltipMode="nearest" 只在权益线与基准线里挑离指针近的那条，shared（默认）写权益、基准、回撤。',
+      'height="fill" 时按外框高度三档：≥160 全画；50–160 不画图例、标注轨道、右上按钮、概览条与下区回撤；<50 只画权益线。纵轴刻度数随高度减少，横轴默认刻度按宽度每 130px 一个（2 到 5 个）。',
+      '标注轨道（annotations）放在回撤区与横轴之间，轨名在左侧 56px 留白里；事件带 category 时按分类色 series-{i+1}（同「图上事件标记」），同一时刻不止一类时圆外一圈 series-other 细环。',
+      '联动（linkGroup）：别的图在走时，这张在绘图区左上角写那一刻的权益、基准、回撤（一行，num-sm），不出浮窗。',
       '默认：全段，线性轴，末点标最终值。',
       '悬停或聚焦后 ←→：十字线与 LCD tooltip 写序号时刻、权益、基准、回撤。',
       '对数轴：权益与基准都大于 0 才能切；有 ≤ 0 的值时按钮禁用。',
@@ -3701,6 +3743,17 @@ export const PAGES: readonly DocPage[] = [
         part: 'HorizonChart',
         note: '每行一个 svg（viewBox，竖向是像素），右边一列写值：没选中写最新值，选中后写那一格。各行点数应当相同，短的行末尾当没有值。',
         rows: [
+          {
+            name: 'loading / error / emptyText',
+            type: 'ChartStatusProps',
+            desc: '三种状态（图表契约），没有行时留 120px 的框。',
+          },
+          { name: 'tooltipMode', type: "'nearest' | 'shared'", default: "'nearest'", desc: 'shared 一个窗列全部行。' },
+          {
+            name: 'gaps / linkGroup / times',
+            type: 'GapMode / string | null / number[]',
+            desc: '缺数据画法、联动组与每格时刻。',
+          },
           { name: 'rows', type: '{ key, label, values }[]', desc: '每行一个品种：名字与从旧到新的值（带正负）。' },
           { name: 'label', type: 'string', desc: '整张图的读屏名（必填）。' },
           {
@@ -3732,6 +3785,8 @@ export const PAGES: readonly DocPage[] = [
       },
     ],
     states: [
+      '图表契约（#288）三种状态：loading 时网格照画、不画数据，超过 200ms 才出加载标记，根上 aria-busy；error 盖住一切，带说明、原始错误与重试钮；没数据时给了 emptyText 盖空态，不给照旧画空图。外框尺寸三种状态都不变。',
+      '图表契约（#288）：tooltipMode="shared" 在指针那一行出一个窗列全部行，nearest（默认，同以前）只给那一行；values 里的 null 让那一段带断开、右边一列写「—」；联动的一方不出窗，每行画线、右边一列就是那一刻的读数。行名中间截断（保留末 8 个字）。不接图例与变矮三档（高度由行数定）。',
       '默认：每行正值的带在基线上方叠起、负值的带同一基线叠起（发散色），右边写最新值。',
       '扫读：每行同一根竖线，右边一列写那一格的值，读数行写时间；指针所在的那一行出 LCD 窗。',
       '表格视图：一行一个横轴位置、一列一行序列。',
@@ -7017,6 +7072,7 @@ export const PAGES: readonly DocPage[] = [
         part: 'Ridgeline',
         note: '文字全由 props 传：每一条的整句在 describe 里。图是一个 role=group，每条一个带整句名的 role=img。',
         rows: [
+          { name: 'loading / error / emptyText', type: 'ChartStatusProps', desc: '三种状态（图表契约）。' },
           {
             name: 'groups',
             type: 'RidgeGroup[]',
@@ -7053,6 +7109,8 @@ export const PAGES: readonly DocPage[] = [
       },
     ],
     states: [
+      '图表契约（#288）三种状态：loading 时网格照画、不画数据，超过 200ms 才出加载标记，根上 aria-busy；error 盖住一切，带说明、原始错误与重试钮；没数据时给了 emptyText 盖空态，不给照旧照旧画空图。外框尺寸三种状态都不变。',
+      '图表契约（#288）只接三种状态（没数据时留 160px 的框给盖层）；左侧组名放不下时中间截断、全名在 title。图例、提示框模式、变矮三档、缺数据、联动都不适用：直接写名、没有提示窗、按宽等比缩放、是分布不是时间序列。',
       '默认：每条是点阵纹理的面加顶线，中位数一根竖标；颜色按条的次序取 --k-heat-1 到 --k-heat-5（中性灰浓度）。',
       '给了 baseline：多一条贯穿的虚线；涨跌色不出现（也不跟 data-updown 变）。',
       '悬停或聚焦一条：其余变暗，读数行写这一条的整句。',
@@ -7083,6 +7141,17 @@ export const PAGES: readonly DocPage[] = [
         part: 'QuantileLayers',
         note: '文字全由 props 传。分层多于 10 不画线，只给表格（卡写改热力图，热力图待做）。',
         rows: [
+          { name: 'loading / error / emptyText', type: 'ChartStatusProps', desc: '三种状态（图表契约）。' },
+          {
+            name: 'tooltipMode / gaps',
+            type: "'shared' | 'nearest' / GapMode",
+            desc: '提示框模式（默认 shared）与缺数据画法。',
+          },
+          {
+            name: 'height / linkGroup / times',
+            type: "number | 'fill' / string | null / number[]",
+            desc: '绘图区高或填满外框；联动组与每格时刻。',
+          },
           {
             name: 'layers',
             type: 'QuantileLayer[]',
@@ -7108,6 +7177,8 @@ export const PAGES: readonly DocPage[] = [
       },
     ],
     states: [
+      '图表契约（#288）三种状态：loading 时网格照画、不画数据，超过 200ms 才出加载标记，根上 aria-busy；error 盖住一切，带说明、原始错误与重试钮；没数据时给了 emptyText 盖空态，不给照旧画空图。外框尺寸三种状态都不变。',
+      '图表契约（#288）：tooltipMode="nearest" 只给离指针最近的一层；points 与 longShort 可含 null；height="fill" 按外框三档（矮档不画层按钮、右上按钮、结论行）；联动的一方在左上角写各层读数。线尾三个标签按 y 排开不叠，名字中间截断。分层是序数，不用共用图例。',
       '默认：每层一条 2px 线，多空差点阵面垫底，0 线 line-200，最高层末点强调色并标值。',
       '悬停或聚焦一层按钮：其余层变 40%；点击锁定（再点解除）。',
       '指针在图上移动或 ←→ 键：竖线加 LCD 提示，列各层与多空差的值。',
@@ -7138,6 +7209,7 @@ export const PAGES: readonly DocPage[] = [
         part: 'SlopeChart',
         note: '文字全由 props 传：列头在 columns、每一项的整句在 describe 里。图是一个 role=group，每项一个带整句名的 role=img。',
         rows: [
+          { name: 'loading / error / emptyText', type: 'ChartStatusProps', desc: '三种状态（图表契约）。' },
           { name: 'items', type: 'SlopeItem[]', desc: '{ id, label, before, after }。' },
           { name: 'label', type: 'string', desc: '整张图的读屏名。' },
           { name: 'columns', type: '{ before: string; after: string }', desc: '两列的列头。' },
@@ -7165,6 +7237,8 @@ export const PAGES: readonly DocPage[] = [
       },
     ],
     states: [
+      '图表契约（#288）三种状态：loading 时网格照画、不画数据，超过 200ms 才出加载标记，根上 aria-busy；error 盖住一切，带说明、原始错误与重试钮；没数据时给了 emptyText 盖空态，不给照旧照旧画空图。外框尺寸三种状态都不变。',
+      '图表契约（#288）只接三种状态（没项时留 160px 的框）；两侧名字放不下时中间截断。图例、提示框模式、变矮三档、缺数据、联动都不适用。',
       '涨：value 模式 after 大于 before，rank 模式名次升；跌相反；相等用中性色。',
       '悬停或聚焦一条：其余变暗，这一条加粗并画在最上面，读数行写它的整句。',
       '点挨得很近时线重叠，但标签被推开，各自对着自己的端点；端点旁的数仍是真值。',
@@ -7324,6 +7398,14 @@ export const PAGES: readonly DocPage[] = [
         part: 'UnderwaterChart',
         note: '文字与数值写法全由 props 传。与 EquityCurve 对齐：两边传同一对 xDomain、同一个 formatTime（和 xTicks）。',
         rows: [
+          { name: 'loading / error / emptyText', type: 'ChartStatusProps', desc: '三种状态（图表契约）。' },
+          {
+            name: 'gaps',
+            type: "'break' | 'connect' | { maxGap }",
+            default: "'break'",
+            desc: 'drawdown 为 null 时怎么画。',
+          },
+          { name: 'height', type: "number | 'fill'", default: '120', desc: '绘图区高度；fill 按外框三档让位。' },
           { name: 'points', type: '{ time, drawdown }[]', desc: 'time 是毫秒时刻；drawdown 是小数，≤ 0，创新高时 0。' },
           { name: 'title / label', type: 'string', desc: '标题与整张图的读屏名。' },
           { name: 'xDomain', type: '[start, end]', desc: '横轴定义域（毫秒）；不给取 points 首末。落在外面的点不画。' },
@@ -7347,6 +7429,8 @@ export const PAGES: readonly DocPage[] = [
       },
     ],
     states: [
+      '图表契约（#288）三种状态：loading 时网格照画、不画数据，超过 200ms 才出加载标记，根上 aria-busy；error 盖住一切，带说明、原始错误与重试钮；没数据时给了 emptyText 盖空态，不给照旧什么都不画。外框尺寸三种状态都不变。',
+      '缺数据（#288）：drawdown 可为 null，按 gaps 画（break 断开、connect 连上、maxGap 限长）；最大回撤段只在有数的点里找。height="fill" 时按外框三档让位；联动的一方在左上角写那一刻的回撤。只有一条序列，不设提示框模式与图例。',
       '默认：点阵面加细线，最大回撤段淡底色，谷底标读数。',
       '悬停或聚焦后 ← →：十字线与 LCD tooltip 写时刻与回撤。',
       '到末点还没恢复：恢复一栏写「尚未恢复」，段底色改琥珀。',
@@ -7707,6 +7791,10 @@ export const PAGES: readonly DocPage[] = [
       { part: 'normalizeValues', note: '纯函数：一条线压到 0..1，平线放中间，缺的点是 NaN。' },
     ],
     states: [
+      '图表契约（#288）三种状态：loading 时网格照画、不画数据，超过 200ms 才出加载标记，根上 aria-busy；error 盖住一切，带说明、原始错误与重试钮；没数据时给了 emptyText 盖空态，不给照旧盖 emptyText。外框尺寸三种状态都不变。',
+      '提示框（#288）：tooltipMode="nearest" 只给离指针最近的那条（normalized 各按自己的纵轴比距离），shared（默认）给全部；缺数据按 gaps 画，被缺口隔开的单个点补圆点。',
+      '纵轴单位（#288）：series.unit 第一种在左轴、第二种在右轴（右侧也留 56px，两根轴顶上各写单位），第三种起不画、开发时 console.warn 一次；都不写单位时不变。dataviz.md §1 写「不做双 Y 轴」，与契约表冲突，待用户定。',
+      '联动（#288）：给 times（与点一一对应的毫秒）和 linkGroup；别的图在走时这张画线、圆点跟到那一刻，左上角写读数，不出浮窗。',
       '静止：标记点在 defaultIndex（不给是最后一点）。',
       '扫读：十字线加 LCD 提示窗；靠右半边时提示窗翻到左边。',
       'shared：有网格与纵轴刻度；normalized：没有刻度，左侧留白收窄。',
@@ -7900,6 +7988,8 @@ export const PAGES: readonly DocPage[] = [
       },
     ],
     states: [
+      '图表契约（#288）三种状态：loading 时网格照画、不画数据，超过 200ms 才出加载标记，根上 aria-busy；error 盖住一切，带说明、原始错误与重试钮；没数据时给了 emptyText 盖空态，不给照旧盖 labels.empty。外框尺寸三种状态都不变。',
+      '图表契约（#288）：点的 pct 可为 null（按 gaps 画，单个点补 3px 圆点）；tooltipMode="nearest" 只列离指针最近的那一年。不接联动：横轴是一年里的第几天，不是时刻。',
       '默认：每年一条线，颜色按年份次序取 series-*，关掉一年不让其余换色；月初画淡虚线，跨过 0 画零线。',
       '关掉的年：开关淡显、色块变空心，线不画；最后一条线不让关。Alt 加点只看这一年，再 Alt 加点全部回来（键盘 Alt 加 Enter）。',
       'height="fill"（外框定高）：< 160px 不画图例，< 50px 只画线（不画轴与网格）；规则见模式页「图表契约」。',
@@ -7933,6 +8023,9 @@ export const PAGES: readonly DocPage[] = [
         part: 'VintageSeries',
         note: '文字与格式全由 props 传，件不认识任何统计口径。主图高 chartHeight，下面修订小图固定 64px；统计期不超过 72 个时才画发布点，更多只留线与修订竖线。',
         rows: [
+          { name: 'loading / error', type: 'ChartStatusProps', desc: '三种状态（图表契约）；空态用 labels.empty。' },
+          { name: 'chartHeight', type: "number | 'fill'", default: '220', desc: '主图高；fill 按外框三档让位。' },
+          { name: 'linkGroup', type: 'string | null', desc: '联动组，按 period 对齐。' },
           {
             name: 'observations',
             type: 'VintageObservation[]',
@@ -7975,6 +8068,8 @@ export const PAGES: readonly DocPage[] = [
       },
     ],
     states: [
+      '图表契约（#288）三种状态：loading 时网格照画、不画数据，超过 200ms 才出加载标记，根上 aria-busy；error 盖住一切，带说明、原始错误与重试钮；没数据时给了 emptyText 盖空态，不给照旧盖 labels.empty（以前缩成一行字）。外框尺寸三种状态都不变。',
+      'chartHeight="fill"（#288）时按外框三档：50–160 不画切换钮、四个读数、修订小图与图例；<50 只画两条线。联动按统计期 period 的时刻对齐，联动的一方在左上角写当时已知值与最新修订值。不接提示框模式与图例（提示窗列的是历次发布、切换钮就是图例）。',
       '只发布过一次的期：只有一个点，没有修订竖线，修订小图里没有它的柱。',
       '给了 asOf：那一刻还没发布的期，「当时已知」线在那里断开，读数里写 labels.notYet。',
       '修订小图：最新高于首次是涨色柱、低于是跌色柱，零线以上以下对称不拉伸；没有任何修订时是一条零线。',

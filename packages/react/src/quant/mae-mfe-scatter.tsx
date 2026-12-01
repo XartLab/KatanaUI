@@ -15,12 +15,8 @@ import {
   type ChartLegendLabels,
   type ChartLegendPosition,
 } from '../lib/chart/chart-kit/chart-legend.tsx'
-import {
-  ChartState,
-  chartStateOf,
-  chartStateProps,
-  type ChartStatusProps,
-} from '../lib/chart/chart-kit/chart-state.tsx'
+import { ChartState } from '../lib/chart/chart-kit/chart-state.tsx'
+import { chartStatus, type ChartStatusProps } from '../lib/chart/chart-kit/chart-status.ts'
 import { ChartTable, type ChartViewProps } from '../lib/chart/chart-kit/chart-table.tsx'
 import { LcdTooltip } from '../lib/chart/chart-kit/lcd-tooltip.tsx'
 import { chartTierParts, useChartTier, useElementSize } from '../lib/chart/chart-kit/use-chart-tier.ts'
@@ -59,7 +55,7 @@ export type MaeMfeScatterLabels = {
 }
 
 export type MaeMfeScatterProps = ChartViewProps &
-  ChartStatusProps & {
+  Omit<ChartStatusProps, 'emptyText'> & {
     trades: readonly ExcursionTrade[]
     /** 整张图的读屏名。 */
     label: string
@@ -131,7 +127,7 @@ export function MaeMfeScatter({
 
   const all = excursionPoints(trades, axis, unit)
   const summary = summarizeExcursions(all)
-  const state = chartStateOf({ error, loading, empty: all.length === 0 })
+  const state = chartStatus({ error, loading }, !(all.length === 0)).state
   const ready = state === null
   // 图例隐去的一类不画、不进键盘次序与最近点；持平的单没有图例项，总画。汇总（笔数、平均偏移）按全部算。
   const points = ready ? all.filter((p) => !(legendLabels && hiddenKinds.includes(p.kind))) : []
@@ -312,7 +308,11 @@ export function MaeMfeScatter({
       {tip}
       <ChartState
         tier={tier}
-        {...chartStateProps(state, { error, loadingText, emptyText: labels.empty ?? '', emptyDescription })}
+        {...{
+          state,
+          ...chartStatus({ loading, error, loadingText, emptyText: labels.empty ?? '', emptyDescription }, false)
+            .overlay,
+        }}
       />
     </div>
   )

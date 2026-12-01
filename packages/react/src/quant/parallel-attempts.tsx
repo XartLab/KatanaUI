@@ -13,12 +13,8 @@ import { CheckIcon, XIcon } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { fillVar } from '../lib/fill.ts'
 import { cn } from '../lib/cn.ts'
-import {
-  ChartState,
-  chartStateOf,
-  chartStateProps,
-  type ChartStatusProps,
-} from '../lib/chart/chart-kit/chart-state.tsx'
+import { ChartState } from '../lib/chart/chart-kit/chart-state.tsx'
+import { chartStatus, type ChartStatusProps } from '../lib/chart/chart-kit/chart-status.ts'
 import { attemptFill, bestAttempt, countAttempts, type Attempt, type AttemptStatus } from './parallel-attempts-model.ts'
 
 /** Texts of ParallelAttempts (the package ships no text). */
@@ -37,7 +33,7 @@ export type ParallelAttemptsLabels = {
   empty: string
 }
 
-export type ParallelAttemptsProps = ChartStatusProps & {
+export type ParallelAttemptsProps = Omit<ChartStatusProps, 'emptyText'> & {
   /** Attempts in display order. */
   attempts: readonly Attempt[]
   /** Heading. */
@@ -82,7 +78,7 @@ export function ParallelAttempts({
   emptyDescription,
   className,
 }: ParallelAttemptsProps) {
-  const state = chartStateOf({ error, loading, empty: attempts.length === 0 })
+  const state = chartStatus({ error, loading }, !(attempts.length === 0)).state
   const [chosen, setChosen] = useState<string | null>(null)
   const best = bestAttempt(attempts, lowerIsBetter)
   // 用户没选过时跟着最优走（新的一组跑完分更好，选中就跟过去）；选过就以用户的为准。
@@ -103,7 +99,12 @@ export function ParallelAttempts({
       </header>
       {state !== null ? (
         <div className="k-pa-statebox" data-slot="parallel-state-box">
-          <ChartState {...chartStateProps(state, { error, loadingText, emptyText: labels.empty, emptyDescription })} />
+          <ChartState
+            {...{
+              state,
+              ...chartStatus({ loading, error, loadingText, emptyText: labels.empty, emptyDescription }, false).overlay,
+            }}
+          />
         </div>
       ) : (
         <div className="k-pa-list" role="radiogroup" aria-label={label}>

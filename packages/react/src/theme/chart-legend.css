@@ -141,15 +141,20 @@
   white-space: nowrap;
 }
 
-/* 右侧：窄的一列，占布局盒宽的 25%、不少于 180px。显式 right 在任何宽度都放右侧，auto 在够宽时放右侧。 */
+/* 右侧：窄的一列，按名字的宽、最多占布局盒宽的 25%（不少于 180px）。显式 right 在任何宽度都放右侧，auto 在够宽时放右侧。
+   图那一格从 0 起分宽度（flex-basis 0），图例那一格不收缩（flex none，宽由名字定、到上限截断）：以前两格都按内容宽分，
+   SVG 宽 100% 的图把图例挤成 40px 一条（#288 看图时发现，曾在 kpi-chart.css / equity-curve.css 各绕一次，#289 在这里根治）。 */
 .k-clegend-layout[data-position='right'] > .k-clegend-box {
   flex-direction: row;
   align-items: flex-start;
 }
+.k-clegend-layout[data-position='right'] > .k-clegend-box > .k-clegend-plot {
+  flex: 1 1 0;
+}
 .k-clegend-layout[data-position='right'] > .k-clegend-box > .k-clegend {
   flex-direction: column;
   flex-wrap: nowrap;
-  flex: 0 1 auto;
+  flex: none;
   max-width: max(25%, 180px);
 }
 @container (min-width: 560px) {
@@ -157,10 +162,13 @@
     flex-direction: row;
     align-items: flex-start;
   }
+  .k-clegend-layout[data-position='auto'] > .k-clegend-box > .k-clegend-plot {
+    flex: 1 1 0;
+  }
   .k-clegend-layout[data-position='auto'] > .k-clegend-box > .k-clegend {
     flex-direction: column;
     flex-wrap: nowrap;
-    flex: 0 1 auto;
+    flex: none;
     max-width: max(25%, 180px);
   }
 }

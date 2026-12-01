@@ -203,3 +203,47 @@ export function lonePath(values: readonly SeriesValue[], plot: Plot, gaps: GapMo
 
 /** 位置占整宽的百分比，给 HTML 叠层用。 */
 export const pct = (x: number) => share(x, PLOT_W)
+
+/**
+ * 纵轴单位（#288，图表契约「纵轴单位」）：一张图最多两种单位，第一种在左轴、第二种在右轴，第三种起不画（开发时 console.warn）。
+ * 单位按序列出现的次序认；没写单位的序列算同一种（''）。两种以上单位并看是双纵轴，dataviz.md §1 写了「不做双 Y 轴」，契约表（#281）定了最多两种，
+ * 冲突待用户定，所以只在调用方真给了第二种单位时才出右轴，老调用（都不写单位）一个像素都不变。
+ */
+export type UnitAxes = {
+  /** 左轴的单位（第一种）；没有序列是 null。 */
+  left: string | null
+  /** 右轴的单位（第二种）；只有一种是 null。 */
+  right: string | null
+  /** 每条画出来的序列落在哪一边。 */
+  side: ReadonlyMap<string, 'left' | 'right'>
+  /** 第三种单位起的序列键：不画。 */
+  dropped: readonly string[]
+}
+
+export function unitAxes(series: readonly { key: string; unit?: string }[]): UnitAxes {
+  const units: string[] = []
+  const side = new Map<string, 'left' | 'right'>()
+  const dropped: string[] = []
+  for (const line of series) {
+    const unit = line.unit ?? ''
+    if (!units.includes(unit)) units.push(unit)
+    const at = units.indexOf(unit)
+    if (at === 0) side.set(line.key, 'left')
+    else if (at === 1) side.set(line.key, 'right')
+    else dropped.push(line.key)
+  }
+  return { left: units[0] ?? null, right: units[1] ?? null, side, dropped }
+}
+
+const warnedUnits = new Set<string>()
+
+/** 开发时报一次警告：第三种单位起的序列没画。同一组被丢的键只报一次（每次渲染都报会刷屏）；生产构建里什么都不做。 */
+export function warnDroppedUnits(where: string, dropped: readonly string[]): void {
+  if (dropped.length === 0 || !(import.meta.env as { DEV?: boolean } | undefined)?.DEV) return
+  const id = `${where}\u0000${dropped.join(',')}`
+  if (warnedUnits.has(id)) return
+  warnedUnits.add(id)
+  console.warn(
+    `[${where}] 一张图最多两种纵轴单位（左、右各一）；这些序列的单位是第三种起，没有画：${dropped.join(', ')}`,
+  )
+}

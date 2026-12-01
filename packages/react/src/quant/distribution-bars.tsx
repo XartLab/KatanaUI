@@ -8,12 +8,8 @@
 import { useRef, type CSSProperties, type ReactNode } from 'react'
 import { fillVar } from '../lib/fill.ts'
 import { cn } from '../lib/cn.ts'
-import {
-  ChartState,
-  chartStateOf,
-  chartStateProps,
-  type ChartStatusProps,
-} from '../lib/chart/chart-kit/chart-state.tsx'
+import { ChartState } from '../lib/chart/chart-kit/chart-state.tsx'
+import { chartStatus, type ChartStatusProps } from '../lib/chart/chart-kit/chart-status.ts'
 import { chartTierParts, useChartTier, useElementHeight } from '../lib/chart/chart-kit/use-chart-tier.ts'
 import type { GaugeTone } from '../quotes/gauge-bar.tsx'
 
@@ -41,7 +37,7 @@ export type DistributionBin = {
 /** 汇总行里涨 / 平 / 跌各叫什么（由调用方写）；没写的那一项不出现。数是各档按色调（up / muted / down）加起来的家数。 */
 export type DistributionTotals = Partial<Record<'up' | 'muted' | 'down', ReactNode>>
 
-export type DistributionBarsProps = ChartStatusProps & {
+export type DistributionBarsProps = Omit<ChartStatusProps, 'emptyText'> & {
   /**
    * The bins in display order (9 or 11 are typical); edges and names are the caller's.
    * 各档，按显示次序（常见 9 或 11 档）；边界与档名由调用方定。
@@ -128,7 +124,7 @@ export function DistributionBars({
   const parts = chartTierParts(tier)
   const measured = useElementHeight(plotRef)
   const filled = bins.filter((bin) => bin.count !== null)
-  const state = chartStateOf({ error, loading, empty: filled.length === 0 })
+  const state = chartStatus({ error, loading }, !(filled.length === 0)).state
   // 老用法（没给 loading / error、空文字不是字符串）没有数据时照旧只写一行空文字。
   if (state === 'empty' && typeof empty !== 'string') {
     return (
@@ -187,12 +183,13 @@ export function DistributionBars({
           ))}
         <ChartState
           tier={tier}
-          {...chartStateProps(state, {
-            error,
-            loadingText,
-            emptyText: typeof empty === 'string' ? empty : '',
-            emptyDescription,
-          })}
+          {...{
+            state,
+            ...chartStatus(
+              { loading, error, loadingText, emptyText: typeof empty === 'string' ? empty : '', emptyDescription },
+              false,
+            ).overlay,
+          }}
         />
       </div>
       {parts.axes && bins.length > 0 && (

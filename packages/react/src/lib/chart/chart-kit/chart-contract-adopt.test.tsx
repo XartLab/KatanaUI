@@ -13,9 +13,8 @@ import {
   type LegendItem,
 } from './chart-legend-model.ts'
 import { ChartScaleLegend, STEP_LABELS_MIN_WIDTH } from './chart-scale-legend.tsx'
-import { chartStateOf, chartStateProps } from './chart-state.tsx'
 
-// 图表契约接入 2（XartLab/KatanaUI#289）补的底座：「其他」点开、长按的常数、色标图例、状态的小工具、定宽高比图的分档框。
+// 图表契约接入 2（XartLab/KatanaUI#289）补的底座：「其他」点开、长按的常数、色标图例、定宽高比图的分档框。
 
 const css = (name: string) => readFileSync(new URL(`../../../theme/${name}`, import.meta.url), 'utf8')
 const items = (count: number): LegendItem[] =>
@@ -141,32 +140,6 @@ describe('色标图例（ChartScaleLegend）', () => {
     expect(html.match(/data-slot="heatmap-segment"/g)).toHaveLength(2)
     expect(html).toContain('aria-pressed="true"')
     expect(html).toContain('aria-label="Hide ≥ 0"')
-  })
-})
-
-describe('状态的小工具', () => {
-  it('出错 > 加载 > 空 > 无', () => {
-    const error = { title: 'Failed' }
-    expect(chartStateOf({ error, loading: true, empty: true })).toBe('error')
-    expect(chartStateOf({ loading: true, empty: true })).toBe('loading')
-    expect(chartStateOf({ empty: true })).toBe('empty')
-    expect(chartStateOf({ empty: false })).toBeNull()
-  })
-
-  it('换成 ChartState 的 props：出错带原始错误与重试，空带说明', () => {
-    const onRetry = () => {}
-    expect(chartStateProps('error', { error: { title: 'F', detail: '502', onRetry }, emptyText: 'E' })).toMatchObject({
-      state: 'error',
-      title: 'F',
-      detail: '502',
-      onRetry,
-    })
-    expect(chartStateProps('empty', { emptyText: 'E', emptyDescription: 'D' })).toEqual({
-      state: 'empty',
-      title: 'E',
-      description: 'D',
-    })
-    expect(chartStateProps('loading', { emptyText: 'E', loadingText: 'L' })).toEqual({ state: 'loading', title: 'L' })
   })
 })
 

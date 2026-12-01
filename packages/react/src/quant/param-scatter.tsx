@@ -4,12 +4,8 @@ import { cn } from '../lib/cn.ts'
 import { ChartActions } from '../lib/chart/chart-kit/chart-actions.tsx'
 import { frameAxisTitles, frameTicks, tierFrame } from '../lib/chart/chart-kit/chart-frame.ts'
 import { ChartScaleLegend } from '../lib/chart/chart-kit/chart-scale-legend.tsx'
-import {
-  ChartState,
-  chartStateOf,
-  chartStateProps,
-  type ChartStatusProps,
-} from '../lib/chart/chart-kit/chart-state.tsx'
+import { ChartState } from '../lib/chart/chart-kit/chart-state.tsx'
+import { chartStatus, type ChartStatusProps } from '../lib/chart/chart-kit/chart-status.ts'
 import { ChartTable, type ChartViewProps } from '../lib/chart/chart-kit/chart-table.tsx'
 import { LcdTooltip } from '../lib/chart/chart-kit/lcd-tooltip.tsx'
 import { chartTierParts, useChartTier, useElementSize } from '../lib/chart/chart-kit/use-chart-tier.ts'
@@ -110,7 +106,7 @@ export function ParamScatter({
   const parts = chartTierParts(tier)
   const size = useElementSize(plotRef)
   const frame = tierFrame(FRAME, fill && size.width > 0 ? size : null, tier)
-  const state = chartStateOf({ error, loading, empty: points.length === 0 })
+  const state = chartStatus({ error, loading }, !(points.length === 0)).state
   const ready = state === null
   const drawn = ready ? points : []
   const [tableView, setTableView] = useState(false)
@@ -297,7 +293,10 @@ export function ParamScatter({
           })}
         </svg>
         {tip}
-        <ChartState tier={tier} {...chartStateProps(state, { error, loadingText, emptyText, emptyDescription })} />
+        <ChartState
+          tier={tier}
+          {...{ state, ...chartStatus({ loading, error, loadingText, emptyText, emptyDescription }, false).overlay }}
+        />
       </div>
       {range !== null && parts.legend && !tableView && (
         <ChartScaleLegend

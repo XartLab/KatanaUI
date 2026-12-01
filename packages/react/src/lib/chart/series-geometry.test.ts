@@ -2,8 +2,18 @@
 // 序列几何的缺数据画法（#283，图表契约「缺数据」）。硬约束：不带 null 的旧调用输出的路径字符串逐字不变，
 // 所以这里留一份改动前的实现（LEGACY_*，从 e247d16 原样抄来，不许改）当对拍的尺子，再用性质测试比一遍。
 import fc from 'fast-check'
-import { describe, expect, it } from 'vite-plus/test'
-import { areaPath, gapLimit, isolatedPoints, linePath, lonePath, makePlot, type Plot } from './series-geometry.ts'
+import { describe, expect, it, vi } from 'vite-plus/test'
+import {
+  areaPath,
+  gapLimit,
+  isolatedPoints,
+  linePath,
+  lonePath,
+  makePlot,
+  unitAxes,
+  warnDroppedUnits,
+  type Plot,
+} from './series-geometry.ts'
 
 const fix = (n: number) => n.toFixed(2)
 
@@ -233,5 +243,42 @@ describe('向后兼容：不带 null 的旧调用，输出逐字不变（对拍 
       ),
       { numRuns: 300 },
     )
+  })
+})
+
+describe('纵轴单位（#288）', () => {
+  it('第一种单位在左轴、第二种在右轴、第三种起不画；没写单位算同一种', () => {
+    const axes = unitAxes([
+      { key: 'eq', unit: '元' },
+      { key: 'dd', unit: '%' },
+      { key: 'bm', unit: '元' },
+      { key: 'sr' },
+      { key: 'x', unit: '%' },
+    ])
+    expect(axes.left).toBe('元')
+    expect(axes.right).toBe('%')
+    expect([...axes.side]).toEqual([
+      ['eq', 'left'],
+      ['dd', 'right'],
+      ['bm', 'left'],
+      ['x', 'right'],
+    ])
+    expect(axes.dropped).toEqual(['sr'])
+  })
+
+  it('都不写单位：只有左轴（老调用不变）；空列表两边都是 null', () => {
+    expect(unitAxes([{ key: 'a' }, { key: 'b' }])).toMatchObject({ left: '', right: null, dropped: [] })
+    expect(unitAxes([])).toMatchObject({ left: null, right: null, dropped: [] })
+  })
+
+  it('开发时对被丢的序列报一次警告，同一组只报一次', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    warnDroppedUnits('Test', [])
+    expect(warn).not.toHaveBeenCalled()
+    warnDroppedUnits('Test', ['sr'])
+    warnDroppedUnits('Test', ['sr'])
+    expect(warn).toHaveBeenCalledTimes(1)
+    expect(String(warn.mock.calls[0]![0])).toContain('sr')
+    warn.mockRestore()
   })
 })

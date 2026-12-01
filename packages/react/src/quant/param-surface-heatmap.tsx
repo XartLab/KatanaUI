@@ -10,12 +10,8 @@
 import { useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
 import { cn } from '../lib/cn.ts'
 import { ChartScaleLegend } from '../lib/chart/chart-kit/chart-scale-legend.tsx'
-import {
-  ChartState,
-  chartStateOf,
-  chartStateProps,
-  type ChartStatusProps,
-} from '../lib/chart/chart-kit/chart-state.tsx'
+import { ChartState } from '../lib/chart/chart-kit/chart-state.tsx'
+import { chartStatus, type ChartStatusProps } from '../lib/chart/chart-kit/chart-status.ts'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../primitives/select.tsx'
 import { ToggleGroup, ToggleGroupItem } from '../primitives/toggle-group.tsx'
 import {
@@ -85,7 +81,7 @@ export type ParamSurfaceLabels = {
   empty: string
 }
 
-export type ParamSurfaceHeatmapProps = ChartStatusProps & {
+export type ParamSurfaceHeatmapProps = Omit<ChartStatusProps, 'emptyText'> & {
   points: readonly SurfacePoint[]
   params: readonly SurfaceParam[]
   metrics: readonly SurfaceMetric[]
@@ -166,16 +162,20 @@ export function ParamSurfaceHeatmap({
     setStop({ xi: 0, yi: 0 })
   }
 
-  const state = chartStateOf({
-    error,
-    loading,
-    empty: !metric || points.length === 0 || grid.xs.length === 0 || grid.ys.length === 0,
-  })
+  const state = chartStatus(
+    { error, loading },
+    !(!metric || points.length === 0 || grid.xs.length === 0 || grid.ys.length === 0),
+  ).state
   if (state !== null || !metric)
     return (
       <figure className={cn('k-ps', className)} data-slot="param-surface-heatmap" aria-busy={loading || undefined}>
         <div className="k-ps-state" data-slot="param-surface-empty">
-          <ChartState {...chartStateProps(state, { error, loadingText, emptyText: labels.empty, emptyDescription })} />
+          <ChartState
+            {...{
+              state,
+              ...chartStatus({ loading, error, loadingText, emptyText: labels.empty, emptyDescription }, false).overlay,
+            }}
+          />
         </div>
       </figure>
     )

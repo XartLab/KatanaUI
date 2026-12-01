@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 import { MaeMfeContract, ParamSurfaceContract, PeriodReturnsContract, RobustnessContract } from './chart-adopt'
+import { UnderwaterChartContract } from './chart-adopt-ts.tsx'
 import { MaeMfeScatterUsage } from '../usage/MaeMfeScatterUsage.tsx'
 import { ParamSurfaceHeatmapUsage } from '../usage/ParamSurfaceHeatmapUsage.tsx'
 import { PeriodReturnsTableUsage } from '../usage/PeriodReturnsTableUsage.tsx'
@@ -38,6 +39,7 @@ export function UnderwaterChartDemo() {
       <Row name="与权益曲线共用时间轴（同一对 xDomain 与 formatTime，左侧留白一致）">
         <UnderwaterWithEquityUsage />
       </Row>
+      <UnderwaterChartContract />
     </>
   )
 }

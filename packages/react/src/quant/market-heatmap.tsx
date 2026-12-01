@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT
 import { useCallback, useId, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { cn } from '../lib/cn.ts'
-import { ChartState, chartStateOf, chartStateProps } from '../lib/chart/chart-kit/chart-state.tsx'
+import { ChartState } from '../lib/chart/chart-kit/chart-state.tsx'
+import { chartStatus } from '../lib/chart/chart-kit/chart-status.ts'
 import { chartTierParts, useChartTier } from '../lib/chart/chart-kit/use-chart-tier.ts'
 import { RowContextMenu } from '../quotes/row-actions.tsx'
 import { layoutTreemap, type TreemapBlock } from '../quotes/treemap-model.ts'
@@ -142,7 +143,7 @@ export function MarketHeatmap({
     return { count: all.length, up, down }
   }, [all, color])
 
-  const state = chartStateOf({ error, loading, empty: !size || !color || all.length === 0 })
+  const state = chartStatus({ error, loading }, !(!size || !color || all.length === 0)).state
   if (state !== null || !size || !color) {
     return (
       <figure
@@ -158,7 +159,10 @@ export function MarketHeatmap({
         <div className="k-mheat-plot" ref={plot}>
           <ChartState
             tier={tier}
-            {...chartStateProps(state, { error, loadingText, emptyText: labels.empty, emptyDescription })}
+            {...{
+              state,
+              ...chartStatus({ loading, error, loadingText, emptyText: labels.empty, emptyDescription }, false).overlay,
+            }}
           />
         </div>
       </figure>

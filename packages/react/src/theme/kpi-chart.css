@@ -131,3 +131,52 @@
 .k-kpi .k-kpi-body[data-parts='data-only'] {
   --k-plot-gutter: 0px;
 }
+/* 两种单位（#288，图表契约「纵轴单位」）：第二种单位的刻度在右侧留白里（左对齐、贴着绘图区），右侧留白与左侧同宽；
+   两根轴的顶上各写一个单位（次级墨色、轴字号），读的人知道哪根轴是哪种单位。线本身不分左右的样子，提示窗照常写真值。 */
+.k-kpi-body[data-axes='dual'] {
+  --k-plot-gutter-r: 56px;
+}
+.k-kpi-body[data-axes='dual'] .k-kpi-main,
+.k-kpi-body[data-axes='dual'] .k-kpi-xaxis {
+  margin-right: var(--k-plot-gutter-r);
+}
+.k-kpi-raxis {
+  position: absolute;
+  inset: 0 auto 0 100%;
+  pointer-events: none;
+}
+.k-kpi-rtick {
+  position: absolute;
+  left: 0;
+  padding-left: 8px;
+  translate: 0 round(nearest, -50%, 1px);
+  color: var(--chart-axis);
+  font: var(--text-num-sm) var(--chart-font-axis, var(--font-num-small));
+  white-space: nowrap;
+}
+.k-kpi-unit {
+  position: absolute;
+  bottom: 100%;
+  margin-bottom: 2px;
+  color: var(--k-content-secondary-foreground);
+  font: var(--text-num-sm) var(--font-sans-small);
+  pointer-events: none;
+  white-space: nowrap;
+}
+.k-kpi-unit[data-side='left'] {
+  right: 100%;
+  padding-right: 8px;
+}
+.k-kpi-unit[data-side='right'] {
+  left: 100%;
+  padding-left: 8px;
+}
+/* 两根轴顶上的单位字占一行（14px），不压到图例上。 */
+.k-kpi-body[data-axes='dual'] {
+  padding-top: 14px;
+}
+/* 填满外框且带共用图例时，图那一格里的 body 也要是纵向 flex，绘图区才吃得到余下的高度（#288 看图时发现：之前绘图区塌成 0）。 */
+.k-kpi[data-fill] .k-clegend-plot > .k-kpi-body {
+  display: flex;
+  flex-direction: column;
+}

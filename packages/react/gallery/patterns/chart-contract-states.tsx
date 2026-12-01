@@ -429,6 +429,10 @@ const pattern: Pattern = {
     },
     { page: 'market-heatmap', role: '色标图例的示例：七档、可点可预览、窄面板只留两端与中点的数' },
     { page: 'param-surface-heatmap', role: '连续色标的示例：跨 0 时 −上限 · 0 · +上限，单个格只写一个数' },
+    {
+      page: 'equity-curve',
+      role: '接入 1（#288）：三种状态、共用图例、提示框两种模式、变矮三档都接了，最坏情况示例在它的页',
+    },
   ],
   rules: [
     '三种状态都盖在绘图区上（absolute 铺满），不改图的外框尺寸，所以从有数据变成出错，页面不跳。',
@@ -445,6 +449,7 @@ const pattern: Pattern = {
     '名字过长中间截断（头收缩带省略号，保留末尾 8 个字形），因为序列名常只在末尾（版本号、周期）不同；真被截断时悬停与聚焦出全文（lib/truncation-title 的判断）。中间截断是 Dynatrace 图例的默认做法。',
     `位置 auto：图例容器 ≥ ${LEGEND_RIGHT_MIN_WIDTH}px 放右侧、窄了移到下方，也可指定 right 或 bottom；右侧最多占 25% 宽（Dynatrace 的默认占比）、不少于 ${LEGEND_RIGHT_MIN_PX}px。纯 CSS 容器查询，拖宽拖窄不抖。`,
     `${LEGEND_RIGHT_MIN_WIDTH} 与 ${LEGEND_RIGHT_MIN_PX} 是 #289 在本页「真实面板宽度」里按 240 / 360 / 480 / 680 / 1280 五种面板看过定的：右侧 ${LEGEND_RIGHT_MIN_PX}px 放得下色块、末尾 8 个字形与前面十来个字，只差末尾的名字分得开；绘图区要放下十二个月份字（约 336px），336 + ${LEGEND_RIGHT_MIN_PX} + 8 ≈ 524，取 ${LEGEND_RIGHT_MIN_WIDTH}。原来的 480 在长名字下只给绘图区留 292px，月份字挤在一起（跟以前的规则不同：480 → 560）。`,
+    '图例在右侧时，图那一格从 0 起分宽度、图例那一格不收缩（宽由名字定，到 max(25%, 180px) 为止截断）：以前两格都按内容宽分，宽 100% 的图把图例挤成 40px 一条（#288 发现，#289 在底座里根治，各图不再自己绕）。',
     '提示框两种模式，样子仍是 LcdTooltip：nearest 只给离指针最近的一条（距离相等取次序在前的），shared 给同一时刻的全部序列；行的次序等于序列画的次序（Dynatrace TimeseriesChart：single 与 shared，次序同图）。',
     '被图例隐去的序列不进提示框，也不参与 nearest 的比较；这一时刻没有值的序列在 shared 里写「–」，在 nearest 里不参与。',
     `变矮按外框高度分三档：≥ ${CHART_TIER_FULL_MIN}px 全画；${CHART_TIER_COMPACT_MIN}–${CHART_TIER_FULL_MIN}px 不画标注轨道、图例、右上角按钮，轴照画；< ${CHART_TIER_COMPACT_MIN}px 只画数据（不画轴与网格）。`,
@@ -460,6 +465,11 @@ const pattern: Pattern = {
     '色标两端的数要跟着色一致：参数曲面跨 0 时按 |值| 的上限对称着色，两端写 −上限 · 0 · +上限（以前写 min / max，对不上颜色）；越小越好的指标两端对调，色条始终左差右好。收益日历的换手视图用顺序灰（以前也画成发散色例，是错的）。',
     '最坏情况都要放得下：20 条序列、每条名字 40 个字时图例只剩 8 个按钮且不撑破容器；全空、单个点时状态盖在网格上，外框不变（组件截图里有）。',
     '列表与表格类的件（并行尝试、稳健性门、周期收益表、题材热度、日历）高度随行数走，不按外框分档；行的排布按件自己的宽度（容器查询），不看整页宽，放进 240px 的面板也不挤。',
+    '接入（#288，时间序列类十个件）：各图的状态 props 一样（loading、loadingText、emptyText、emptyDescription、error），谁盖着绘图区一样（出错 > 加载 > 没数据，lib/chart/chart-kit/chart-status）；没给 emptyText 的老调用没数据时照旧（不画或画空框），给了才盖空态。',
+    '没有定高外框的图（山脊图、斜率图按宽度等比缩放）加载、空、出错时留一块 160px 高的框给盖层居中，上下各一条网格色细线。',
+    '提示框模式的默认值不改老样子：本来列全部序列的图默认 shared（KpiChart、SeasonalChart、EquityCurve、QuantileLayers），地平线图本来只给指针那一行，默认 nearest；只有一条序列的图（水下回撤、刷选图）两种模式结果一样，不设。',
+    '变矮三档在接入时按各图补齐让位的东西：右上按钮之外，概览刷选条、下区回撤（EquityCurve）、切换钮与读数格（VintageSeries）、层按钮与结论行（QuantileLayers）都跟图例一起在 < 160px 让位；纵轴刻度数只在 height="fill" 时随高度减少，固定高度的老调用刻度数不变。',
+    '名字过长：SVG 里的名字（山脊图组名、斜率图两侧、分层图线尾）与地平线图行名也照图例做中间截断，保留末尾 8 个字、全名在 title；分层图线尾三个标签按 y 排开，末值相同时不叠字。',
   ],
   source: {
     label: 'Dynatrace Strato · TimeseriesChart（2026-12-02 读）',

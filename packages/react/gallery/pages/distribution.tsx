@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 import { ConnectedScatterContract } from './chart-adopt'
+import { QuantileLayersContract, RidgelineContract, SlopeChartContract } from './chart-adopt-ts.tsx'
 import { useMemo, useState } from 'react'
 import { SymbolGalaxy, type GalaxyNode } from '../../src/blocks/index.ts'
 import {
@@ -213,6 +214,7 @@ export function RidgelineDemo() {
           />
         </div>
       </Row>
+      <RidgelineContract />
     </>
   )
 }
@@ -273,6 +275,7 @@ export function SlopeChartDemo() {
           />
         </div>
       </Row>
+      <SlopeChartContract />
     </>
   )
 }
@@ -496,6 +499,7 @@ export function QuantileLayersDemo() {
       <Row name="第 3 层压低，单调未通过">
         <QuantileCase monotone={false} id="fail" />
       </Row>
+      <QuantileLayersContract />
     </>
   )
 }

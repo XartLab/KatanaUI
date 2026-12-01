@@ -16,12 +16,8 @@
 import { useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
 import { cn } from '../lib/cn.ts'
 import { ChartScaleLegend } from '../lib/chart/chart-kit/chart-scale-legend.tsx'
-import {
-  ChartState,
-  chartStateOf,
-  chartStateProps,
-  type ChartStatusProps,
-} from '../lib/chart/chart-kit/chart-state.tsx'
+import { ChartState } from '../lib/chart/chart-kit/chart-state.tsx'
+import { chartStatus, type ChartStatusProps } from '../lib/chart/chart-kit/chart-status.ts'
 import { pad } from '../lib/num.ts'
 import { calendarGrid, calendarKey, calendarTone, monthGrid, type CalendarTone } from './calendar-model.ts'
 import { ChartActions, type ChartActionsLabels } from '../lib/chart/chart-kit/chart-actions.tsx'
@@ -165,12 +161,10 @@ export function CalendarHeatmap({
   // 月内（年视图是区间内）|值| 的 80 分位：超过它的格才用 -200 档。
   const hot = divHotThreshold(range.map((day) => day.value).filter((v): v is number => v !== null))
   const turnoverMax = range.reduce((m, day) => Math.max(m, Math.abs(day.value ?? 0)), 0)
-  const state = chartStateOf({
-    error,
-    loading,
-    // 没给空文字就不画空状态（老用法：空的月份照旧是一张空月历）。
-    empty: emptyText !== undefined && !range.some((day) => day.value !== null || (day.events?.length ?? 0) > 0),
-  })
+  const state = chartStatus(
+    { error, loading },
+    !(emptyText !== undefined && !range.some((day) => day.value !== null || (day.events?.length ?? 0) > 0)),
+  ).state
   const ready = state === null || state === 'empty'
   const [active, setActive] = useState<string | null>(null)
   const [table, setTable] = useState(false)
@@ -432,7 +426,11 @@ export function CalendarHeatmap({
           {body}
           {state === null && shown !== null && tip(shown, mode === 'month' ? '50%' : '50%')}
           <ChartState
-            {...chartStateProps(state, { error, loadingText, emptyText: emptyText ?? '', emptyDescription })}
+            {...{
+              state,
+              ...chartStatus({ loading, error, loadingText, emptyText: emptyText ?? '', emptyDescription }, false)
+                .overlay,
+            }}
           />
         </div>
       )}

@@ -12,12 +12,8 @@
 import { useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
 import { cn } from '../lib/cn.ts'
 import { ChartScaleLegend } from '../lib/chart/chart-kit/chart-scale-legend.tsx'
-import {
-  ChartState,
-  chartStateOf,
-  chartStateProps,
-  type ChartStatusProps,
-} from '../lib/chart/chart-kit/chart-state.tsx'
+import { ChartState } from '../lib/chart/chart-kit/chart-state.tsx'
+import { chartStatus, type ChartStatusProps } from '../lib/chart/chart-kit/chart-status.ts'
 import { heatKey, heatLevel, heatMax, type ThemeHeatPos, type ThemeHeatRow } from './theme-heat-model.ts'
 
 export type { ThemeHeatCell, ThemeHeatPos, ThemeHeatRow } from './theme-heat-model.ts'
@@ -38,7 +34,7 @@ export type ThemeHeatMatrixLabels = {
   empty: string
 }
 
-export type ThemeHeatMatrixProps = ChartStatusProps & {
+export type ThemeHeatMatrixProps = Omit<ChartStatusProps, 'emptyText'> & {
   /** Column headers, oldest first, already formatted (「11-12」). 列头日期，从旧到新，调用方写好。 */
   dates: readonly string[]
   /** Theme rows in the caller's order. 题材行，按调用方的次序。 */
@@ -73,12 +69,17 @@ export function ThemeHeatMatrix({
   const cols = dates.length
   const at = cursor ?? selected ?? { row: 0, col: Math.max(0, cols - 1) }
 
-  const state = chartStateOf({ error, loading, empty: rows.length === 0 || cols === 0 })
+  const state = chartStatus({ error, loading }, !(rows.length === 0 || cols === 0)).state
   if (state !== null) {
     return (
       <div className={cn('k-theme-heat', className)} data-slot="theme-heat-matrix" aria-busy={loading || undefined}>
         <div className="k-theme-heat-state">
-          <ChartState {...chartStateProps(state, { error, loadingText, emptyText: labels.empty, emptyDescription })} />
+          <ChartState
+            {...{
+              state,
+              ...chartStatus({ loading, error, loadingText, emptyText: labels.empty, emptyDescription }, false).overlay,
+            }}
+          />
         </div>
       </div>
     )

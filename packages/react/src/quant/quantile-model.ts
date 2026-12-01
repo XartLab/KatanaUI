@@ -6,13 +6,13 @@ export type QuantileLayer = {
   /** 层号（1 起，越大因子值越高）。 */
   rank: number
   label: string
-  /** 累计收益序列，与横轴一一对应；非有限数是缺口。 */
-  points: readonly number[]
+  /** 累计收益序列，与横轴一一对应；null 与非有限数是缺口（按 gaps 画）。 */
+  points: readonly (number | null)[]
 }
 
 /** 一条序列最后一个有限的值；没有返回 NaN。 */
-export function lastFinite(values: readonly number[]): number {
-  for (let i = values.length - 1; i >= 0; i--) if (Number.isFinite(values[i])) return values[i]!
+export function lastFinite(values: readonly (number | null)[]): number {
+  for (let i = values.length - 1; i >= 0; i--) if (Number.isFinite(values[i])) return values[i] as number
   return Number.NaN
 }
 
@@ -34,12 +34,15 @@ export function layerLevel(index: number, count: number): number {
 }
 
 /** 纵轴要盖住的范围：所有层与多空差的最低最高，并包进 0（0 线要在图里）。 */
-export function quantileRange(layers: readonly QuantileLayer[], longShort: readonly number[]): [number, number] {
+export function quantileRange(
+  layers: readonly QuantileLayer[],
+  longShort: readonly (number | null)[],
+): [number, number] {
   let lo = 0
   let hi = 0
   for (const values of [...layers.map((layer) => layer.points), longShort])
     for (const value of values) {
-      if (!Number.isFinite(value)) continue
+      if (value === null || !Number.isFinite(value)) continue
       if (value < lo) lo = value
       if (value > hi) hi = value
     }

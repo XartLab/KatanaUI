@@ -19,50 +19,6 @@ export const CHART_LOADING_MIN_MS = PENDING_MIN_MS
 
 export type ChartStateKind = 'loading' | 'empty' | 'error'
 
-/** 出错时调用方给的字与重试（各图的 error prop 都是这个形状，同 KpiChart）。 */
-export type ChartError = {
-  title: string
-  description?: string
-  /** 原始错误（HTTP 状态、异常信息）。 */
-  detail?: string
-  retryLabel?: string
-  onRetry?: () => void
-}
-
-/**
- * 各图接三种状态时加的 props（只加不改：老调用不给就和以前一样）。空的标题沿用各图原有的空文字（emptyText、labels.empty），这里只加说明那一行。
- */
-export type ChartStatusProps = {
-  /**
-   * Loading: axes and grid stay, no data is drawn; the marker shows only after 200ms so fast data never flashes it. The root gets aria-busy at once.
-   * 加载：轴与网格照画、不画数据；超过 200ms 才出加载标记，根上立刻有 aria-busy。
-   */
-  loading?: boolean
-  /** Text next to the loading marker. 加载标记旁的字。 */
-  loadingText?: string
-  /** Error: title, description, raw error and retry; wins over loading and empty. 出错：盖住加载与空。 */
-  error?: ChartError
-  /** Second line of the empty state. 空状态的说明那一行。 */
-  emptyDescription?: string
-}
-
-/** 谁在盖着绘图区：出错 > 加载 > 没数据 > 无。 */
-export function chartStateOf(status: { error?: ChartError; loading?: boolean; empty: boolean }): ChartStateKind | null {
-  if (status.error) return 'error'
-  if (status.loading) return 'loading'
-  return status.empty ? 'empty' : null
-}
-
-/** 把一张图的状态与文字换成 ChartState 的 props（tier 由调用方补）。 */
-export function chartStateProps(
-  state: ChartStateKind | null,
-  texts: { error?: ChartError; loadingText?: string; emptyText: string; emptyDescription?: string },
-): ChartStateProps {
-  if (state === 'error' && texts.error) return { state, ...texts.error }
-  if (state === 'loading') return { state, title: texts.loadingText ?? '' }
-  return { state, title: texts.emptyText, description: texts.emptyDescription }
-}
-
 export type ChartStateProps = {
   /** 现在是哪种状态；不给（或 null）就什么也不画（数据正常时照样挂着它，不用条件渲染，加载标记的延迟才算得对）。 */
   state?: ChartStateKind | null

@@ -131,3 +131,19 @@ button.k-ann-item:focus-visible {
 .k-ann-more:focus-visible {
   outline: 1px solid var(--focus-ring);
 }
+/* 分类色（#288，同模式页「图上事件标记」）：事件带 category 时按分类上色，--k-ann-cat 由件写成 --series-{i+1} 或 --series-other；
+   胶囊的底是分类色混 18%、边混 55%，字用分类色。合并的圆点不止一类：外面一圈 1px 的 --series-other 细环（box-shadow，不占位）。 */
+.k-ann-item[data-category] {
+  --k-ann-fg: var(--k-ann-cat);
+  --k-ann-bg: color-mix(in srgb, var(--k-ann-cat) 18%, transparent);
+  --k-ann-border: color-mix(in srgb, var(--k-ann-cat) 55%, transparent);
+}
+.k-ann-dot[data-mixed] {
+  box-shadow:
+    0 0 0 1.5px var(--k-surface-base-background),
+    0 0 0 2.5px var(--series-other);
+}
+/* 文字永远用墨色、不用序列色（dataviz.md §3）：分类胶囊的字回到主墨色。 */
+.k-ann-capsule[data-category] {
+  color: var(--k-content-primary-foreground);
+}

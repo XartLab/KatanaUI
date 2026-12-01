@@ -16,12 +16,8 @@ import {
   type ChartLegendLabels,
   type ChartLegendPosition,
 } from '../lib/chart/chart-kit/chart-legend.tsx'
-import {
-  ChartState,
-  chartStateOf,
-  chartStateProps,
-  type ChartStatusProps,
-} from '../lib/chart/chart-kit/chart-state.tsx'
+import { ChartState } from '../lib/chart/chart-kit/chart-state.tsx'
+import { chartStatus, type ChartStatusProps } from '../lib/chart/chart-kit/chart-status.ts'
 import { ChartTable, type ChartViewProps } from '../lib/chart/chart-kit/chart-table.tsx'
 import { LcdTooltip } from '../lib/chart/chart-kit/lcd-tooltip.tsx'
 import { assignSeries, seqColor } from '../lib/chart/chart-kit/series-colors.ts'
@@ -101,7 +97,7 @@ export function ConnectedScatter({
   // 隐去的轨迹不画、不进键盘次序；颜色按完整列表分配，剩下的不换色。
   const shown = legendLabels ? series.filter((item) => !hidden.includes(item.id)) : series
   const hasData = shown.some((item) => item.points.length > 0)
-  const state = chartStateOf({ error, loading, empty: !hasData })
+  const state = chartStatus({ error, loading }, !!hasData).state
   const ready = state === null
   const drawn = ready ? shown : []
   const layout = scatterLayout(drawn, frame, {
@@ -258,7 +254,10 @@ export function ConnectedScatter({
           ]}
         />
       )}
-      <ChartState tier={tier} {...chartStateProps(state, { error, loadingText, emptyText, emptyDescription })} />
+      <ChartState
+        tier={tier}
+        {...{ state, ...chartStatus({ loading, error, loadingText, emptyText, emptyDescription }, false).overlay }}
+      />
     </div>
   )
 

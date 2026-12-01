@@ -7,12 +7,8 @@
 import { useState, type CSSProperties, type KeyboardEvent } from 'react'
 import { cn } from '../lib/cn.ts'
 import { ChartScaleLegend } from '../lib/chart/chart-kit/chart-scale-legend.tsx'
-import {
-  ChartState,
-  chartStateOf,
-  chartStateProps,
-  type ChartStatusProps,
-} from '../lib/chart/chart-kit/chart-state.tsx'
+import { ChartState } from '../lib/chart/chart-kit/chart-state.tsx'
+import { chartStatus, type ChartStatusProps } from '../lib/chart/chart-kit/chart-status.ts'
 import { ToggleGroup, ToggleGroupItem } from '../primitives/toggle-group.tsx'
 import {
   aggregateReturns,
@@ -43,7 +39,7 @@ export type PeriodReturnsLabels = {
   empty: string
 }
 
-export type PeriodReturnsTableProps = ChartStatusProps & {
+export type PeriodReturnsTableProps = Omit<ChartStatusProps, 'emptyText'> & {
   samples: readonly ReturnSample[]
   /** 表的读屏名。 */
   label: string
@@ -96,7 +92,7 @@ export function PeriodReturnsTable({
       : unit === 'quarter'
         ? labels.quarterNames
         : Array.from({ length: width }, (_, i) => labels.weekName(i + 1))
-  const state = chartStateOf({ error, loading, empty: rows.length === 0 })
+  const state = chartStatus({ error, loading }, !(rows.length === 0)).state
   // 格的最窄宽：按表里最长的那个数估（等宽数字一个字约 7.5px，左右内距 8px），至少 52px。数不截断，放不下就整表横向滚（#289 最坏情况：+350.00%）。
   const longest = rows.reduce(
     (most, row) => row.cells.reduce((m, cell) => (cell ? Math.max(m, formatPercent(cell.value).length) : m), most),
@@ -166,7 +162,12 @@ export function PeriodReturnsTable({
       </div>
       {state !== null ? (
         <div className="k-pr-state" data-slot="period-returns-empty">
-          <ChartState {...chartStateProps(state, { error, loadingText, emptyText: labels.empty, emptyDescription })} />
+          <ChartState
+            {...{
+              state,
+              ...chartStatus({ loading, error, loadingText, emptyText: labels.empty, emptyDescription }, false).overlay,
+            }}
+          />
         </div>
       ) : (
         <div

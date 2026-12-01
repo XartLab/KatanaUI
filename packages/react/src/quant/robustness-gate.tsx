@@ -7,12 +7,8 @@
 import { CheckIcon, MinusIcon, XIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { cn } from '../lib/cn.ts'
-import {
-  ChartState,
-  chartStateOf,
-  chartStateProps,
-  type ChartStatusProps,
-} from '../lib/chart/chart-kit/chart-state.tsx'
+import { ChartState } from '../lib/chart/chart-kit/chart-state.tsx'
+import { chartStatus, type ChartStatusProps } from '../lib/chart/chart-kit/chart-status.ts'
 import {
   evaluateCheck,
   gateBar,
@@ -47,7 +43,7 @@ export type RobustnessGateLabels = {
   empty: string
 }
 
-export type RobustnessGateProps = ChartStatusProps & {
+export type RobustnessGateProps = Omit<ChartStatusProps, 'emptyText'> & {
   checks: readonly RobustnessCheck[]
   /** 整组的读屏名。 */
   label: string
@@ -73,7 +69,7 @@ export function RobustnessGate({
   className,
 }: RobustnessGateProps) {
   const summary = summarizeGate(checks)
-  const state = chartStateOf({ error, loading, empty: checks.length === 0 })
+  const state = chartStatus({ error, loading }, !(checks.length === 0)).state
   // 加载、出错时还不知道过没过：不写结论与计数（空的门照旧写「没过」，未知不当通过）。
   const unknown = state === 'loading' || state === 'error'
   return (
@@ -100,7 +96,12 @@ export function RobustnessGate({
       </header>
       {state !== null ? (
         <div className="k-rg-statebox" data-slot="robustness-state-box">
-          <ChartState {...chartStateProps(state, { error, loadingText, emptyText: labels.empty, emptyDescription })} />
+          <ChartState
+            {...{
+              state,
+              ...chartStatus({ loading, error, loadingText, emptyText: labels.empty, emptyDescription }, false).overlay,
+            }}
+          />
         </div>
       ) : (
         <ul className="k-rg-list">
