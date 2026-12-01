@@ -1,0 +1,78 @@
+// SPDX-License-Identifier: MIT
+// 十字线与联动（#283，图表契约「十字线与联动」）：建在 lib/use-scrubber 与 lib/link-group 上。
+// 指针（或键盘）在这张图上走，就把那一格的时刻写进联动组的 crosshairTime；同组的别的图订阅它，在同一时刻画线；指针离开写 null。
+// 只订阅 crosshairTime 一个字段：品种、周期、区间变了这张图不重画。group 为 null 时不联动，行为同单用 useScrubber。
+// 手感照 SmallMultiples 与 K 线图：十字线不加过渡动效（高频刷新），跟着指针直接走；联动的一方只画线，不出提示窗。
+import { useEffect, useRef } from 'react'
+import { useLinkGroup, useLinkHub, type LinkField } from '../../link-group.tsx'
+import { useScrubber, type ScrubMode } from '../../use-scrubber.ts'
+
+const FIELDS: readonly LinkField[] = ['crosshairTime']
+
+export type UseChartCrosshairOptions = {
+  /** 联动组 id；null 是不联动。 */
+  group: string | null
+  /** 这张图每一格的时刻（毫秒），按下标对应、升序。 */
+  times: readonly number[]
+  mode?: ScrubMode
+  /** 受控的选中格（同 useScrubber；图自己有 hover 状态时传进来）。 */
+  index?: number | null
+  onIndexChange?: (index: number | null) => void
+}
+
+export type ChartCrosshair = {
+  /** 扫读器：图自己的指针 / 键盘；要改选中格一律调 scrub.set（它会同时写联动组）。 */
+  scrub: ReturnType<typeof useScrubber>
+  /** 该画十字线的时刻（毫秒）：自己选中格的时刻，没有就取联动组里别的图写的；都没有是 null。 */
+  time: number | null
+  /** 这条线是别的图带来的：只画线，不出提示窗与读数。 */
+  linked: boolean
+}
+
+export function useChartCrosshair({
+  group,
+  times,
+  mode,
+  index,
+  onIndexChange,
+}: UseChartCrosshairOptions): ChartCrosshair {
+  const [shared] = useLinkGroup(group, { fields: FIELDS })
+  const hub = useLinkHub()
+  // 这张图写过什么（只在 group 非 null 时有意义）：用来在选中格被清掉、换组、卸载时把线收掉，不在别的图上留残线。
+  const wrote = useRef<number | null>(null)
+  const publish = (next: number | null) => {
+    if (group === null) return
+    const time = next === null ? null : (times[next] ?? null)
+    wrote.current = time
+    hub.set(group, { crosshairTime: time })
+  }
+  const scrub = useScrubber({
+    count: times.length,
+    mode,
+    index,
+    onIndexChange: (next) => {
+      publish(next)
+      onIndexChange?.(next)
+    },
+  })
+  const own = scrub.index === null ? null : (times[scrub.index] ?? null)
+  // 格数变少、选中格越界时 useScrubber 当没选中但不会通知：这里补写 null。
+  useEffect(() => {
+    if (group !== null && own === null && wrote.current !== null) {
+      wrote.current = null
+      hub.set(group, { crosshairTime: null })
+    }
+  })
+  // 换组或卸载：收掉自己写的线（cleanup 里的 group 是旧的那个）。
+  useEffect(
+    () => () => {
+      if (group !== null && wrote.current !== null) {
+        wrote.current = null
+        hub.set(group, { crosshairTime: null })
+      }
+    },
+    [hub, group],
+  )
+  const linkedTime = group === null ? null : (shared.crosshairTime ?? null)
+  return { scrub, time: own ?? linkedTime, linked: own === null && linkedTime !== null }
+}

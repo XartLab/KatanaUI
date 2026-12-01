@@ -5,12 +5,12 @@
 // 数据由调用方给（drawdown 是小数，≤ 0）；包里不带语言，文字与数值格式都由调用方传。纯逻辑在 underwater-model.ts。
 import { useState, type PointerEvent } from 'react'
 import { cn } from '../lib/cn.ts'
-import { useScrubber } from '../lib/use-scrubber.ts'
 import { ChartActions } from '../lib/chart/chart-kit/chart-actions.tsx'
 import { ChartTable, type ChartViewProps } from '../lib/chart/chart-kit/chart-table.tsx'
 import { DotFill, useDotId } from '../lib/chart/chart-kit/dot-fill.tsx'
 import { LcdTooltip } from '../lib/chart/chart-kit/lcd-tooltip.tsx'
 import { PlotGrid, PlotYAxis } from '../lib/chart/chart-kit/plot-axes.tsx'
+import { useChartCrosshair } from '../lib/chart/chart-kit/use-chart-crosshair.ts'
 import { niceTicks, pct, PLOT_W, type Plot } from '../lib/chart/series-geometry.ts'
 import { defaultTimeTicks, timeX } from './equity-curve-model.ts'
 import { maxDrawdownSegment, type UnderwaterPoint } from './underwater-model.ts'
@@ -46,6 +46,8 @@ export type UnderwaterChartProps = ChartViewProps & {
   /** 时长的写法：参数是毫秒，如「12 天」。 */
   formatDuration: (ms: number) => string
   labels: UnderwaterChartLabels
+  /** 联动组（lib/link-group）：同组的图（如同一张时间轴上的 EquityCurve）共用十字线时刻，指针在一张上走，另一张同一时刻画线；null 或不给是不联动。 */
+  linkGroup?: string | null
   className?: string
 }
 
@@ -62,6 +64,7 @@ export function UnderwaterChart({
   formatPercent,
   formatDuration,
   labels,
+  linkGroup = null,
   actionLabels,
   tableLabel,
   tableHead,
@@ -79,7 +82,16 @@ export function UnderwaterChart({
   // 定义域比点窄时（和只画一段的权益曲线对齐）只画落在里面的点；最大回撤也只在这一段里找。
   const shown = xDomain === undefined ? points : points.filter((p) => p.time >= start && p.time <= end)
   const count = shown.length
-  const scrub = useScrubber({ count, index: hover, onIndexChange: setHover })
+  const {
+    scrub,
+    time: crossTime,
+    linked,
+  } = useChartCrosshair({
+    group: linkGroup,
+    times: shown.map((p) => p.time),
+    index: hover,
+    onIndexChange: setHover,
+  })
   if (count === 0) return null
 
   const segment = maxDrawdownSegment(shown)
@@ -113,7 +125,7 @@ export function UnderwaterChart({
     let nearest = 0
     for (let index = 1; index < count; index++)
       if (Math.abs(xAt(index) - at) <= Math.abs(xAt(nearest) - at)) nearest = index
-    setHover(nearest)
+    scrub.set(nearest)
   }
   const segLeft = segment ? xAt(segment.peakIndex) : 0
   const segRight = segment ? xAt(segment.endIndex) : 0
@@ -212,6 +224,14 @@ export function UnderwaterChart({
                 <i />
                 <b>{formatPercent(segment.depth)}</b>
               </span>
+            )}
+            {active === null && linked && crossTime !== null && crossTime >= start && crossTime <= end && (
+              <span
+                className="k-plot-cross"
+                data-slot="underwater-cross"
+                data-linked=""
+                style={{ left: pct(timeX(crossTime, start, end)) }}
+              />
             )}
             {active !== null && (
               <>

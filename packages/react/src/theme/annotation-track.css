@@ -1,0 +1,133 @@
+/* SPDX-License-Identifier: MIT */
+/* 标注轨道（#283，lib/chart/chart-kit/annotation-track.tsx）：绘图区下方的事件轨，一轨一行，行高 18px（同「图上事件标记」模式页的带高）。
+   不画底色；时刻是圆点（单个 8px，合并的 14px 里面写个数，字号 9px，同模式页「圆里写条数」），时段是胶囊。
+   颜色读 --k-status-*（lib/severity），中性取次级墨色；左侧留白 --k-plot-gutter 与 EquityCurve、UnderwaterChart 同值，轨与图的横轴对齐。 */
+.k-ann {
+  --k-ann-row: 18px;
+  display: grid;
+  min-width: 0;
+}
+.k-ann-lane {
+  display: flex;
+  align-items: center;
+  height: var(--k-ann-row);
+  min-width: 0;
+}
+.k-ann-name {
+  flex: none;
+  width: var(--k-plot-gutter, 56px);
+  padding-right: 8px;
+  overflow: hidden;
+  color: var(--k-content-secondary-foreground);
+  font: var(--text-num-sm) var(--font-sans-small);
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.k-ann-plot {
+  position: relative;
+  flex: 1;
+  height: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.k-ann-item {
+  --k-ann-fg: var(--k-content-secondary-foreground);
+  --k-ann-bg: var(--k-surface-raised-background);
+  --k-ann-border: var(--k-separable-secondary-borderColor);
+  position: absolute;
+  top: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+.k-ann-item[data-tone='ok'] {
+  --k-ann-fg: var(--k-status-ok-foreground);
+  --k-ann-bg: var(--k-status-ok-background);
+  --k-ann-border: var(--k-status-ok-borderColor);
+}
+.k-ann-item[data-tone='warn'] {
+  --k-ann-fg: var(--k-status-warn-foreground);
+  --k-ann-bg: var(--k-status-warn-background);
+  --k-ann-border: var(--k-status-warn-borderColor);
+}
+.k-ann-item[data-tone='danger'] {
+  --k-ann-fg: var(--k-status-danger-foreground);
+  --k-ann-bg: var(--k-status-danger-background);
+  --k-ann-border: var(--k-status-danger-borderColor);
+}
+/* 时刻：圆点，位置是圆心。 */
+.k-ann-dot {
+  width: 8px;
+  height: 8px;
+  translate: -50% -50%;
+  border-radius: var(--radius-pill);
+  background: var(--k-ann-fg);
+}
+.k-ann-dot[data-count] {
+  width: auto;
+  min-width: 14px;
+  height: 14px;
+  padding: 0 3px;
+  color: var(--k-surface-sunken-background);
+  font: 600 9px / 1 var(--font-num-small);
+  font-variant-numeric: tabular-nums;
+}
+/* 时段：胶囊，最短 14px（高度，窄到只剩一个圆，文字不显示），文字放不下就截。 */
+.k-ann-capsule {
+  height: 14px;
+  min-width: 14px;
+  translate: 0 -50%;
+  padding: 0 6px;
+  overflow: hidden;
+  border: 1px solid var(--k-ann-border);
+  border-radius: var(--radius-pill);
+  background: var(--k-ann-bg);
+  color: var(--k-ann-fg);
+  font: var(--text-num-sm) var(--font-sans-small);
+  justify-content: flex-start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* 胶囊里的文字单独裁：胶囊窄到只剩一个圆时（内容宽为 0）文字一个字也不露出来。 */
+.k-ann-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+button.k-ann-item {
+  cursor: pointer;
+}
+button.k-ann-item:focus-visible {
+  outline: 1px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+/* 折叠的轨：「+N」。 */
+.k-ann-more {
+  justify-self: start;
+  height: var(--k-ann-row);
+  margin-left: var(--k-plot-gutter, 56px);
+  padding: 0 6px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--k-content-secondary-foreground);
+  font: var(--text-num-sm) var(--font-num-small);
+  cursor: pointer;
+}
+.k-ann-more:hover,
+.k-ann-more[aria-expanded='true'] {
+  background: var(--k-surface-raised-background);
+  color: var(--k-content-primary-foreground);
+}
+.k-ann-more:focus-visible {
+  outline: 1px solid var(--focus-ring);
+}
