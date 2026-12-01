@@ -12,12 +12,16 @@ export type HorizonBandHeights = {
   negative: number[][]
 }
 
-export function horizonBands(values: readonly number[], max: number, bands = HORIZON_BANDS): HorizonBandHeights {
+export function horizonBands(
+  values: readonly (number | null)[],
+  max: number,
+  bands = HORIZON_BANDS,
+): HorizonBandHeights {
   const unit = max > 0 ? max / bands : 0
   const make = (sign: 1 | -1) =>
     Array.from({ length: bands }, (_, k) =>
       values.map((value) => {
-        if (!Number.isFinite(value) || unit === 0 || value * sign <= 0) return 0
+        if (value === null || !Number.isFinite(value) || unit === 0 || value * sign <= 0) return 0
         return Math.min(1, Math.max(0, (value * sign - k * unit) / unit))
       }),
     )
@@ -25,8 +29,9 @@ export function horizonBands(values: readonly number[], max: number, bands = HOR
 }
 
 /** 一批行共用的满刻度：所有行 |值| 的最大值。 */
-export function horizonMax(rows: readonly (readonly number[])[]): number {
+export function horizonMax(rows: readonly (readonly (number | null)[])[]): number {
   let max = 0
-  for (const row of rows) for (const value of row) if (Number.isFinite(value)) max = Math.max(max, Math.abs(value))
+  for (const row of rows)
+    for (const value of row) if (value !== null && Number.isFinite(value)) max = Math.max(max, Math.abs(value))
   return max
 }

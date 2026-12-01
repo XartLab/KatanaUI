@@ -97,3 +97,8 @@
   color: var(--k-content-secondary-foreground);
   font: var(--text-caption) var(--font-sans-small);
 }
+/* 被缺口隔开的单个点（#288）：零长度线段配圆头画成一个圆，线宽 1.25 时圆只有 1px 多，看不见；补成 3px 直径、不淡显。 */
+.k-seasonal-line.k-seasonal-lone {
+  stroke-width: 3;
+  opacity: 1;
+}

@@ -6,14 +6,18 @@
 // 图例是图表契约（XartLab/KatanaUI#281 模块 A）的共用图例（lib/chart/chart-kit/chart-legend）：一排年份开关（aria-pressed），点了隐去 / 显出那一年，Alt 加点只看这一年，至少留一年；
 // 年份多于 7 个时第 8 年起折进「其他」（给了 labels.other 才折，颜色也是 series-other）；位置 auto：够宽放右侧，窄了在下方。height='fill' 时外框变矮按 use-chart-tier 分三档：< 160px 不画图例，< 50px 只画数据（不画轴与网格）。
 // 悬停或键盘走（←→ 一天，Shift 三天，Home / End，Esc 清除，同 useScrubber）出 LCD 读数，列出这一天各年的涨跌幅。
+// 契约接入 1（#288）：三种状态（loading / error / 没有可画的年时盖 labels.empty，都盖在照画的网格上，外框不变）；提示框两种模式（tooltipMode，默认 shared）；
+// 缺数据（点的 pct 可为 null，按 gaps 画，单个点补圆点）。不接十字线联动：横轴是「一年里的第几天」，不是时刻，跟别的图对不上同一时刻。
 // 数据由调用方传（先用 seasonalSeries 按年切好），件不取数据；颜色按年份在完整列表里的次序取 series-*（assignSeries，筛掉的年不让剩下的换色）。
 import { useRef, useState, type PointerEvent } from 'react'
+import { ChartState } from '../lib/chart/chart-kit/chart-state.tsx'
+import { chartStatus, type ChartStatusProps } from '../lib/chart/chart-kit/chart-status.ts'
 import { cn } from '../lib/cn.ts'
 import { scrubIndexAt, scrubKey } from '../lib/use-scrubber.ts'
 import { formatPercentChange } from '../lib/chart/format/index.ts'
 import { ChartLegend, ChartLegendLayout, type ChartLegendPosition } from '../lib/chart/chart-kit/chart-legend.tsx'
 import { LcdTooltip } from '../lib/chart/chart-kit/lcd-tooltip.tsx'
-import { sharedRows } from '../lib/chart/chart-kit/tooltip-rows.ts'
+import { tooltipRows, type TooltipMode } from '../lib/chart/chart-kit/tooltip-rows.ts'
 import {
   chartTickCount,
   chartTierParts,
@@ -21,8 +25,8 @@ import {
   useElementHeight,
 } from '../lib/chart/chart-kit/use-chart-tier.ts'
 import { assignSeries } from '../lib/chart/chart-kit/series-colors.ts'
-import { extent, linePath, makePlot, pct, PLOT_W } from '../lib/chart/series-geometry.ts'
-import { MONTH_START_DAYS, nearestDay, seasonalDayText, YEAR_DAYS, type SeasonalYear } from './seasonal-model.ts'
+import { extent, linePath, lonePath, makePlot, pct, PLOT_W, type GapMode } from '../lib/chart/series-geometry.ts'
+import { MONTH_START_DAYS, nearestDay, seasonalDayText, YEAR_DAYS, type SeasonalInputYear } from './seasonal-model.ts'
 
 export type SeasonalChartLabels = {
   /** Accessible name of the chart (it is a slider over the days when focused). */
@@ -39,9 +43,9 @@ export type SeasonalChartLabels = {
   hint?: string
 }
 
-export type SeasonalChartProps = {
-  /** Years to overlay, each with its points by day of year (build them with seasonalSeries). */
-  years: readonly SeasonalYear[]
+export type SeasonalChartProps = Omit<ChartStatusProps, 'emptyText'> & {
+  /** Years to overlay, each with its points by day of year (build them with seasonalSeries); a point's pct may be null where data is missing. */
+  years: readonly SeasonalInputYear[]
   /** Year drawn bold; the latest year by default. */
   highlight?: number
   /** Years hidden at first render (uncontrolled); the legend toggles them. */
@@ -56,6 +60,10 @@ export type SeasonalChartProps = {
   labels: SeasonalChartLabels
   /** Small line under the chart (source, how the change is measured), written by the caller. */
   source?: string
+  /** Readout rows: shared (default) lists every year on that day; nearest lists only the year closest to the pointer. */
+  tooltipMode?: TooltipMode
+  /** How missing values (pct null) are drawn: 'break' (default), 'connect', or { maxGap: n } points. */
+  gaps?: GapMode
   /** Extra class name on the root. */
   className?: string
 }
@@ -75,10 +83,17 @@ export function SeasonalChart({
   digits = 2,
   labels,
   source,
+  tooltipMode = 'shared',
+  gaps,
+  loading,
+  loadingText,
+  emptyDescription,
+  error,
   className,
 }: SeasonalChartProps) {
   const [hidden, setHidden] = useState<readonly number[]>(defaultHidden)
   const [day, setDay] = useState<number | null>(null)
+  const [pointerY, setPointerY] = useState(0)
   const root = useRef<HTMLElement>(null)
   const plotRef = useRef<HTMLDivElement>(null)
   const fill = height === 'fill'
@@ -88,32 +103,23 @@ export function SeasonalChart({
   const parts = chartTierParts(tier)
   const measured = useElementHeight(plotRef)
   const plotHeight = fill ? (measured > 0 ? measured : FALLBACK_FILL_HEIGHT) : height
-  const usable = years.filter((entry) => entry.points.length >= 2)
+  const known = (entry: SeasonalInputYear) => entry.points.filter((point) => point.pct !== null).length
+  // 有数的点不足两个的年不画（同以前）；整年都是 null 的也不画。
+  const usable = years.filter((entry) => known(entry) >= 2)
   const colors = assignSeries(usable.map((entry) => String(entry.year)))
   const bold = highlight ?? usable.at(-1)?.year
   const shown = usable.filter((entry) => !hidden.includes(entry.year))
 
-  if (usable.length === 0) {
-    return (
-      <figure
-        ref={root}
-        className={cn('k-seasonal', className)}
-        data-slot="seasonal-chart"
-        data-tier={tier}
-        data-fill={fill ? '' : undefined}
-      >
-        <div className="k-seasonal-empty" style={fill ? undefined : { height }} data-slot="seasonal-empty">
-          {labels.empty}
-        </div>
-      </figure>
-    )
-  }
-
+  const status = chartStatus(
+    { loading, loadingText, emptyText: labels.empty, emptyDescription, error },
+    usable.length > 0,
+  )
+  const ready = status.ready
   const pad = parts.axes ? PAD : { top: PAD_DATA_ONLY, bottom: PAD_DATA_ONLY }
   const plot = makePlot(
     YEAR_DAYS,
     extent(
-      shown.flatMap((entry) => entry.points.map((point) => point.pct)),
+      ready ? shown.flatMap((entry) => entry.points.flatMap((point) => (point.pct === null ? [] : [point.pct]))) : [],
       true,
     ),
     {
@@ -125,20 +131,29 @@ export function SeasonalChart({
   )
   const xOfDay = (at: number) => (at / (YEAR_DAYS - 1)) * PLOT_W
   // linePath 按下标摆点：把每年的点铺成 366 格的数组（没有点的日子是 NaN）会让节假日把线断开；所以用只有这一年那些点的 xAt。
-  const pathOf = (entry: SeasonalYear) =>
+  const plotOf = (entry: SeasonalInputYear) => ({ ...plot, xAt: (index: number) => xOfDay(entry.points[index]!.day) })
+  const pathOf = (entry: SeasonalInputYear) =>
     linePath(
       entry.points.map((point) => point.pct),
-      { ...plot, xAt: (index) => xOfDay(entry.points[index]!.day) },
+      plotOf(entry),
+      gaps,
+    )
+  const loneOf = (entry: SeasonalInputYear) =>
+    lonePath(
+      entry.points.map((point) => point.pct),
+      plotOf(entry),
+      gaps,
     )
   // 这一天各年的点（没被隐去、这一年覆盖到这一天的）。
   const atDay =
-    day === null
+    day === null || !ready
       ? []
       : shown.flatMap((entry) => {
           const point = nearestDay(entry.points, day)
           return point ? [{ entry, point }] : []
         })
-  const rows = sharedRows(
+  const rows = tooltipRows(
+    tooltipMode,
     atDay.map(({ entry, point }) => ({
       key: String(entry.year),
       label: String(entry.year),
@@ -146,8 +161,10 @@ export function SeasonalChart({
       swatch: colors[String(entry.year)],
     })),
     0,
-    { format: (value) => formatPercentChange(value, digits) },
+    pointerY,
+    { format: (value) => formatPercentChange(value, digits), yOf: (_line, value) => plot.yAt(value) },
   )
+  const pctText = (value: number | null) => (value === null ? '–' : formatPercentChange(value, digits))
 
   // 至少留一年：最后一条线不让关（图例把新的 hidden 交上来，这里拒绝就不存）。
   const changeHidden = (next: readonly string[]) => {
@@ -155,24 +172,27 @@ export function SeasonalChart({
   }
   const move = (event: PointerEvent<HTMLElement>) => {
     const box = event.currentTarget.getBoundingClientRect()
+    if (!ready) return
+    if (tooltipMode === 'nearest') setPointerY(event.clientY - box.top)
     const next = scrubIndexAt(event.clientX - box.left, box.width, YEAR_DAYS)
     if (next !== null && next !== day) setDay(next)
   }
 
-  const legend = parts.legend ? (
-    <ChartLegend
-      items={usable.map((entry) => ({
-        key: String(entry.year),
-        label: String(entry.year),
-        color: colors[String(entry.year)]!,
-        emphasis: entry.year === bold,
-      }))}
-      hidden={hidden.map(String)}
-      onHiddenChange={changeHidden}
-      labels={{ group: labels.legend, other: labels.other, hint: labels.hint }}
-      swatch="square"
-    />
-  ) : null
+  const legend =
+    parts.legend && ready ? (
+      <ChartLegend
+        items={usable.map((entry) => ({
+          key: String(entry.year),
+          label: String(entry.year),
+          color: colors[String(entry.year)]!,
+          emphasis: entry.year === bold,
+        }))}
+        hidden={hidden.map(String)}
+        onHiddenChange={changeHidden}
+        labels={{ group: labels.legend, other: labels.other, hint: labels.hint }}
+        swatch="square"
+      />
+    ) : null
 
   return (
     <figure
@@ -181,6 +201,8 @@ export function SeasonalChart({
       data-slot="seasonal-chart"
       data-tier={tier}
       data-fill={fill ? '' : undefined}
+      data-state={status.state ?? undefined}
+      aria-busy={loading || undefined}
     >
       <ChartLegendLayout position={legendPosition} legend={legend} fill={fill}>
         <div className="k-seasonal-plotwrap" data-axes={parts.axes ? undefined : 'off'}>
@@ -188,8 +210,8 @@ export function SeasonalChart({
             ref={plotRef}
             className="k-seasonal-plot"
             style={fill ? undefined : { height }}
-            role="slider"
-            tabIndex={0}
+            role={ready ? 'slider' : undefined}
+            tabIndex={ready ? 0 : undefined}
             aria-label={labels.chart}
             aria-valuemin={0}
             aria-valuemax={YEAR_DAYS - 1}
@@ -197,13 +219,14 @@ export function SeasonalChart({
             aria-valuetext={
               day === null
                 ? undefined
-                : `${seasonalDayText(day, labels.months)}  ${atDay.map(({ entry, point }) => `${entry.year} ${formatPercentChange(point.pct, digits)}`).join('  ')}`
+                : `${seasonalDayText(day, labels.months)}  ${atDay.map(({ entry, point }) => `${entry.year} ${pctText(point.pct)}`).join('  ')}`
             }
             data-slot="seasonal-plot"
             onPointerMove={move}
             onPointerLeave={() => setDay(null)}
             onBlur={() => setDay(null)}
             onKeyDown={(event) => {
+              if (!ready) return
               if (event.altKey || event.ctrlKey || event.metaKey) return
               const next = scrubKey(day, YEAR_DAYS, event.key, event.shiftKey)
               if (next === undefined) return
@@ -227,35 +250,52 @@ export function SeasonalChart({
                       y2={plotHeight}
                     />
                   ))}
-                  <line className="k-plot-zero" x1={0} x2={PLOT_W} y1={plot.yAt(0)} y2={plot.yAt(0)} />
+                  {ready && <line className="k-plot-zero" x1={0} x2={PLOT_W} y1={plot.yAt(0)} y2={plot.yAt(0)} />}
                 </>
               )}
               {shown
-                .filter((entry) => entry.year !== bold)
+                .filter((entry) => ready && entry.year !== bold)
                 .map((entry) => (
-                  <path
-                    key={entry.year}
-                    className="k-seasonal-line"
-                    data-slot="seasonal-line"
-                    data-year={entry.year}
-                    d={pathOf(entry)}
-                    style={{ stroke: colors[String(entry.year)] }}
-                  />
+                  <g key={entry.year}>
+                    <path
+                      className="k-seasonal-line"
+                      data-slot="seasonal-line"
+                      data-year={entry.year}
+                      d={pathOf(entry)}
+                      style={{ stroke: colors[String(entry.year)] }}
+                    />
+                    {loneOf(entry) && (
+                      <path
+                        className="k-seasonal-line k-seasonal-lone"
+                        d={loneOf(entry)}
+                        style={{ stroke: colors[String(entry.year)] }}
+                      />
+                    )}
+                  </g>
                 ))}
               {shown
-                .filter((entry) => entry.year === bold)
+                .filter((entry) => ready && entry.year === bold)
                 .map((entry) => (
-                  <path
-                    key={entry.year}
-                    className="k-seasonal-line is-bold"
-                    data-slot="seasonal-line"
-                    data-year={entry.year}
-                    d={pathOf(entry)}
-                    style={{ stroke: colors[String(entry.year)] }}
-                  />
+                  <g key={entry.year}>
+                    <path
+                      className="k-seasonal-line is-bold"
+                      data-slot="seasonal-line"
+                      data-year={entry.year}
+                      d={pathOf(entry)}
+                      style={{ stroke: colors[String(entry.year)] }}
+                    />
+                    {loneOf(entry) && (
+                      <path
+                        className="k-seasonal-line is-bold k-seasonal-lone"
+                        d={loneOf(entry)}
+                        style={{ stroke: colors[String(entry.year)] }}
+                      />
+                    )}
+                  </g>
                 ))}
             </svg>
             {parts.axes &&
+              ready &&
               plot.ticks.map((tick) => (
                 <span
                   key={tick.value}
@@ -266,7 +306,8 @@ export function SeasonalChart({
                   {`${tick.value > 0 ? '+' : ''}${tick.value}%`}
                 </span>
               ))}
-            {day !== null && (
+            <ChartState state={status.covered ? status.state : null} tier={tier} {...status.overlay} />
+            {day !== null && ready && (
               <>
                 <span className="k-plot-cross" style={{ left: pct(xOfDay(day)) }} />
                 <LcdTooltip

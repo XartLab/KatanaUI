@@ -5,7 +5,27 @@
 // 末点 signal-orange 旁标最终值；线性 / 对数纵轴；底下一条概览刷选条，拖窗口只看一段；右上三件（表格视图、导出、全屏）。
 // 实时刷新：新点追加时权益线与基准线平滑延伸（共用层 lib/live-line.ts），末点滑到新位置并闪一圈光晕；窗口停在最新点时跟着最新点走（宽度不变），用户拖到别处就不动它。回撤面积没有做过场，直接换。
 // 横轴是时间（照 TradingView 策略测试器的权益曲线）：点按自己的时刻摆。包里不带语言，文字与数值格式都由调用方传。
+// 契约接入 1（#288）：三种状态（loading / error / 没点时给了 emptyText 才盖空态，否则照旧不画）；共用图例（legend，可隐去基准与回撤）；提示框两种模式（tooltipMode）；
+// height='fill' 时按外框高度三档让位（矮档不画图例、标注轨道、右上按钮与概览条，最矮只画权益线）；联动的一方在左上角写那一刻的读数；
+// 标注轨道（annotations）放在回撤区与横轴之间，轨名在左侧留白里。
 import { useRef, useState, type PointerEvent } from 'react'
+import { AnnotationTrack, type AnnotationTrackProps } from '../lib/chart/chart-kit/annotation-track.tsx'
+import {
+  ChartLegend,
+  ChartLegendLayout,
+  type ChartLegendLabels,
+  type ChartLegendPosition,
+} from '../lib/chart/chart-kit/chart-legend.tsx'
+import { ChartState } from '../lib/chart/chart-kit/chart-state.tsx'
+import { chartStatus, type ChartStatusProps } from '../lib/chart/chart-kit/chart-status.ts'
+import { CrosshairReadout } from '../lib/chart/chart-kit/crosshair-readout.tsx'
+import { tooltipRows, type TooltipMode, type TooltipSeries } from '../lib/chart/chart-kit/tooltip-rows.ts'
+import {
+  chartTickCount,
+  chartTierParts,
+  useChartTier,
+  useElementHeight,
+} from '../lib/chart/chart-kit/use-chart-tier.ts'
 import { cn } from '../lib/cn.ts'
 import { useLineExtend, type LinePoint } from '../lib/live-line.ts'
 import { useValueFlash } from '../lib/live.ts'
@@ -17,11 +37,21 @@ import { ChartThresholdLabels, ChartThresholdMarks } from '../lib/chart/chart-ki
 import { layoutThresholds, type ChartThresholdSpec } from '../lib/chart/chart-kit/chart-threshold-model.ts'
 import { DotFill, useDotId } from '../lib/chart/chart-kit/dot-fill.tsx'
 import { useChartCrosshair } from '../lib/chart/chart-kit/use-chart-crosshair.ts'
+import { timeTickCount, useElementWidth } from '../lib/chart/chart-kit/use-element-width.ts'
 import { EndMarker } from '../lib/chart/chart-kit/end-marker.tsx'
 import { LcdTooltip } from '../lib/chart/chart-kit/lcd-tooltip.tsx'
 import { PlotGrid, PlotYAxis } from '../lib/chart/chart-kit/plot-axes.tsx'
 import { canLog, defaultTimeTicks, drawdownY, equityPlot, timeX, type EquityScale } from './equity-curve-model.ts'
-import { areaPath, linePath, lonePath, pct, PLOT_W, type GapMode, type Plot } from '../lib/chart/series-geometry.ts'
+import {
+  areaPath,
+  linePath,
+  lonePath,
+  makePlot,
+  pct,
+  PLOT_W,
+  type GapMode,
+  type Plot,
+} from '../lib/chart/series-geometry.ts'
 
 export type EquityCurvePoint = {
   /** 这一点的时刻（毫秒）：横轴按它摆。 */
@@ -52,7 +82,10 @@ export type EquityCurveLabels = {
   actions: ChartActionsLabels
 }
 
-export type EquityCurveProps = {
+/** 标注轨道（图表契约「标注轨道」）：放在回撤区与横轴之间；domain 由图按窗口给，不用传。 */
+export type EquityCurveAnnotations = Omit<AnnotationTrackProps, 'domain' | 'className'>
+
+export type EquityCurveProps = ChartStatusProps & {
   points: readonly EquityCurveInputPoint[]
   /** 标题：一行只写名字，后面跟图例。 */
   title: string
@@ -86,10 +119,22 @@ export type EquityCurveProps = {
   thresholds?: readonly ChartThresholdSpec[]
   /** 联动组（lib/link-group）：同组的图共用十字线时刻，指针在一张上走，另一张同一时刻画线；null 或不给是不联动。 */
   linkGroup?: string | null
+  /** 共用图例（图表契约「图例」）：给了文字就把头上的静态图例换成开关（点一项隐去基准或回撤，Alt 加点只看这一项，至少留一项）。 */
+  legend?: ChartLegendLabels
+  /** 图例放哪：auto（默认）够宽放右侧、窄了在下方。 */
+  legendPosition?: ChartLegendPosition
+  /** 提示窗的行：shared（默认）权益、基准、回撤都写；nearest 只写权益线与基准线里离指针近的那条。 */
+  tooltipMode?: TooltipMode
+  /** 上区（权益）的高度（px），默认 128；'fill' 是填满外框（给外框定高），这时按外框高度三档让位。 */
+  height?: number | 'fill'
+  /** 事件轨道：放在回撤区与横轴之间（图表契约「标注轨道」）。矮档不画。 */
+  annotations?: EquityCurveAnnotations
   className?: string
 }
 
 const EQUITY_H = 128
+/** 填满外框、还没量到高度时先用的上区高度。 */
+const FALLBACK_FILL_H = 96
 const DRAWDOWN_H = 56
 const PAD = { top: 10, bottom: 6 }
 
@@ -136,8 +181,29 @@ export function EquityCurve({
   gaps,
   thresholds,
   linkGroup = null,
+  legend: legendLabels,
+  legendPosition = 'auto',
+  tooltipMode = 'shared',
+  height = EQUITY_H,
+  annotations,
+  loading,
+  loadingText,
+  emptyText,
+  emptyDescription,
+  error,
   className,
 }: EquityCurveProps) {
+  const root = useRef<HTMLElement>(null)
+  const mainRef = useRef<HTMLDivElement>(null)
+  const fill = height === 'fill'
+  const measuredTier = useChartTier(root)
+  const tier = fill ? measuredTier : 'full'
+  const parts = chartTierParts(tier)
+  const measured = useElementHeight(mainRef)
+  const plotWidth = useElementWidth(mainRef)
+  const plotH = fill ? (measured > 0 ? measured : FALLBACK_FILL_H) : height
+  const [hidden, setHidden] = useState<string[]>([])
+  const [pointerY, setPointerY] = useState(0)
   const total = points.length
   const [scale, setScale] = useState<EquityScale>('linear')
   const [windowState, setWindow] = useState<BrushWindow | null>(null)
@@ -159,24 +225,82 @@ export function EquityCurve({
     scrub,
     time: crossTime,
     linked,
+    linkedIndex,
   } = useChartCrosshair({
     group: linkGroup,
     times: shown.map((point) => point.time),
     index: hover,
     onIndexChange: setHover,
   })
-  if (total === 0 || count === 0) return null
+  const status = chartStatus(
+    { loading, loadingText, emptyText, emptyDescription, error },
+    shown.some((point) => point.equity !== null),
+  )
+  if (status.bare) return null
+  if (!status.ready) {
+    // 加载、出错、没数据：头与网格照画，不画线、回撤、概览条；盖层盖在上区，外框高度不变。
+    const frame = makePlot(2, [0, 1], { height: plotH, padTop: PAD.top, padBottom: PAD.bottom })
+    return (
+      <figure
+        ref={root}
+        className={cn('k-eq', className)}
+        data-slot="equity-curve"
+        data-state={status.state ?? undefined}
+        data-tier={tier}
+        data-fill={fill ? '' : undefined}
+        aria-busy={loading || undefined}
+      >
+        {tier !== 'minimal' && (
+          <div className="k-eq-head">
+            <h4 className="k-eq-title" title={hint}>
+              {title}
+            </h4>
+          </div>
+        )}
+        <div className="k-eq-body" data-parts={parts.axes ? undefined : 'data-only'}>
+          <div
+            ref={mainRef}
+            className="k-eq-main"
+            style={fill ? undefined : { height: plotH }}
+            data-slot="equity-main"
+            aria-label={label}
+          >
+            <svg viewBox={`0 0 ${PLOT_W} ${plotH}`} preserveAspectRatio="none" aria-hidden="true">
+              {parts.axes && <PlotGrid plot={frame} />}
+            </svg>
+            <ChartState state={status.state} tier={tier} {...status.overlay} />
+          </div>
+        </div>
+        {source && tier !== 'minimal' && (
+          <figcaption className="k-eq-source" data-slot="equity-source">
+            {source}
+          </figcaption>
+        )}
+      </figure>
+    )
+  }
 
   // null 是缺数据：画线时按 gaps 处理；求纵轴范围、判断能不能用对数轴时只看有数的点。
-  const equities = shown.map((point) => point.equity)
-  const bench = benchmark === undefined ? null : benchmark.values.slice(window[0], window[1])
+  const showEquity = !hidden.includes('equity')
+  // 矮档（外框 < 160px）不画下区回撤：56px 的下区会把上区挤到放不下一根轴。
+  const showDd = !hidden.includes('drawdown') && tier === 'full'
+  const equities = shown.map((point) => (showEquity ? point.equity : null))
+  const bench =
+    benchmark === undefined || hidden.includes('bench') ? null : benchmark.values.slice(window[0], window[1])
   const known = (values: readonly (number | null)[]) => values.filter((value): value is number => value !== null)
   const logOk = canLog([...known(equities), ...known(bench ?? [])])
   const mode: EquityScale = scale === 'log' && logOk ? 'log' : 'linear'
   const start = shown[0]!.time
   const end = shown[count - 1]!.time
   const xAt = (index: number) => timeX(shown[index]!.time, start, end)
-  const plot = equityPlot([...known(equities), ...known(bench ?? [])], mode, EQUITY_H, PAD, xAt)
+  const plot = equityPlot(
+    [...known(equities), ...known(bench ?? [])],
+    mode,
+    plotH,
+    parts.axes ? PAD : { top: 2, bottom: 2 },
+    xAt,
+    fill ? chartTickCount(plotH) : 4,
+  )
   const deepest = Math.min(0, ...known(shown.map((point) => point.drawdown)))
   const deepestPoint = shown.find((point) => point.drawdown === deepest)!
   const zeroY = 4
@@ -206,9 +330,9 @@ export function EquityCurve({
   const benchValues = bench?.map((value) => value ?? Number.NaN)
   const lineCoords = lineValues.map((value, index) => [plot.xAt(index), plot.yAt(value)] as const)
   const benchCoords = (benchValues ?? []).map((value, index) => [plot.xAt(index), plot.yAt(value)] as const)
-  const thresholdItems = thresholds ? layoutThresholds(thresholds, plot, EQUITY_H) : []
+  const thresholdItems = thresholds && parts.axes ? layoutThresholds(thresholds, plot, plotH) : []
   const crossInRange = crossTime !== null && crossTime >= start && crossTime <= end
-  const ticks = (xTicks ?? ((a, b) => defaultTimeTicks(a, b, 5, formatTime)))(start, end)
+  const ticks = (xTicks ?? ((a, b) => defaultTimeTicks(a, b, timeTickCount(plotWidth), formatTime)))(start, end)
 
   // 悬停取横向最近的点（点不等距，不能按格数换算）；同一时刻的几笔取最后那笔。
   const move = (event: PointerEvent<HTMLElement>) => {
@@ -218,8 +342,28 @@ export function EquityCurve({
     let nearest = 0
     for (let index = 1; index < count; index++)
       if (Math.abs(xAt(index) - at) <= Math.abs(xAt(nearest) - at)) nearest = index
+    if (tooltipMode === 'nearest') setPointerY(event.clientY - box.top)
     scrub.set(nearest)
   }
+  // 提示窗与联动读数的行：次序同图例（权益、基准、回撤）；回撤在下区，nearest 只在权益与基准两条线里比。
+  const lineSeries: TooltipSeries[] = [
+    ...(showEquity ? [{ key: 'equity', label: name, values: equities, format: () => '' } satisfies TooltipSeries] : []),
+    ...(bench ? [{ key: 'bench', label: benchmark!.name, values: bench, format: axis } satisfies TooltipSeries] : []),
+  ]
+  const rowsAt = (at: number, mode: TooltipMode) => {
+    const point = shown[at]!
+    const lines = tooltipRows(mode, lineSeries, at, pointerY, {
+      missing: '—',
+      yOf: (_line, value) => plot.yAt(value),
+    }).map((row) => (row.key === 'equity' ? { ...row, value: point.equityText } : row))
+    const dd = { key: 'dd', label: labels.drawdown, value: point.drawdownText }
+    return mode === 'shared' && !hidden.includes('drawdown') ? [...lines, dd] : lines.length > 0 ? lines : [dd]
+  }
+  const legendItems = [
+    { key: 'equity', label: name, color: 'var(--k-content-primary-foreground)' },
+    ...(benchmark ? [{ key: 'bench', label: benchmark.name, color: 'var(--chart-bench)' }] : []),
+    { key: 'drawdown', label: labels.drawdown, color: 'var(--k-heat-3)' },
+  ]
   const change = (next: BrushWindow) => {
     setWindow(next)
     scrub.set(null)
@@ -227,48 +371,65 @@ export function EquityCurve({
   }
 
   return (
-    <figure className={cn('k-eq', className)} data-slot="equity-curve" data-scale={mode}>
-      <div className="k-eq-head">
-        <h4 className="k-eq-title" title={hint}>
-          {title}
-        </h4>
-        <span className="k-eq-key" aria-hidden="true">
-          <i className="k-eq-key-line" />
-          {name}
-        </span>
-        {benchmark && (
-          <span className="k-eq-key" aria-hidden="true">
-            <i className="k-eq-key-bench" />
-            {benchmark.name}
-          </span>
-        )}
-        <span className="k-eq-key" aria-hidden="true">
-          <i className="k-eq-key-dd" />
-          {labels.drawdown}
-        </span>
-        <ToggleGroup
-          size="sm"
-          className="k-eq-scale"
-          aria-label={labels.scale.group}
-          value={mode}
-          onValueChange={(next) => setScale(next === 'log' ? 'log' : 'linear')}
-        >
-          <ToggleGroupItem value="linear">{labels.scale.linear}</ToggleGroupItem>
-          <ToggleGroupItem value="log" disabled={!logOk}>
-            {labels.scale.log}
-          </ToggleGroupItem>
-        </ToggleGroup>
-        <ChartActions
-          labels={labels.actions}
-          tableView={table}
-          onTableView={setTable}
-          onExport={onExport}
-          onFullscreen={onFullscreen}
-          onCopyImage={onCopyImage}
-        />
-      </div>
+    <figure
+      ref={root}
+      className={cn('k-eq', className)}
+      data-slot="equity-curve"
+      data-scale={mode}
+      data-tier={tier}
+      data-fill={fill ? '' : undefined}
+    >
+      {tier !== 'minimal' && (
+        <div className="k-eq-head">
+          <h4 className="k-eq-title" title={hint}>
+            {title}
+          </h4>
+          {!legendLabels && (
+            <>
+              <span className="k-eq-key" aria-hidden="true">
+                <i className="k-eq-key-line" />
+                {name}
+              </span>
+              {benchmark && (
+                <span className="k-eq-key" aria-hidden="true">
+                  <i className="k-eq-key-bench" />
+                  {benchmark.name}
+                </span>
+              )}
+              <span className="k-eq-key" aria-hidden="true">
+                <i className="k-eq-key-dd" />
+                {labels.drawdown}
+              </span>
+            </>
+          )}
+          {parts.actions && (
+            <>
+              <ToggleGroup
+                size="sm"
+                className="k-eq-scale"
+                aria-label={labels.scale.group}
+                value={mode}
+                onValueChange={(next) => setScale(next === 'log' ? 'log' : 'linear')}
+              >
+                <ToggleGroupItem value="linear">{labels.scale.linear}</ToggleGroupItem>
+                <ToggleGroupItem value="log" disabled={!logOk}>
+                  {labels.scale.log}
+                </ToggleGroupItem>
+              </ToggleGroup>
+              <ChartActions
+                labels={labels.actions}
+                tableView={table}
+                onTableView={setTable}
+                onExport={onExport}
+                onFullscreen={onFullscreen}
+                onCopyImage={onCopyImage}
+              />
+            </>
+          )}
+        </div>
+      )}
 
-      {table ? (
+      {table && parts.actions ? (
         <div className="k-eq-table" tabIndex={0} role="region" aria-label={label} data-slot="equity-table">
           <table>
             <thead>
@@ -292,146 +453,169 @@ export function EquityCurve({
           </table>
         </div>
       ) : (
-        <div className="k-eq-body">
-          <div
-            className="k-eq-main"
-            style={{ height: EQUITY_H }}
-            role="slider"
-            aria-label={label}
-            aria-valuemin={0}
-            aria-valuemax={lastIndex}
-            aria-valuenow={markedIndex}
-            aria-valuetext={`${marked.title}  ${marked.equityText}`}
-            data-slot="equity-main"
-            tabIndex={0}
-            onPointerMove={move}
-            onPointerLeave={scrub.pointer.onPointerLeave}
-            onKeyDown={scrub.keys.onKeyDown}
-            onBlur={scrub.keys.onBlur}
-          >
-            <svg viewBox={`0 0 ${PLOT_W} ${EQUITY_H}`} preserveAspectRatio="none" aria-hidden="true">
-              <PlotGrid plot={plot} />
-              <ChartThresholdMarks items={thresholdItems} />
-              {bench && (
+        <ChartLegendLayout
+          position={legendPosition}
+          fill={fill}
+          legend={
+            legendLabels && parts.legend ? (
+              <ChartLegend
+                items={legendItems}
+                hidden={hidden}
+                onHiddenChange={(next) => {
+                  // 至少留一项：全隐去就成了一张空图。
+                  if (next.length < legendItems.length) setHidden(next)
+                }}
+                labels={legendLabels}
+              />
+            ) : null
+          }
+        >
+          <div className="k-eq-body" data-parts={parts.axes ? undefined : 'data-only'}>
+            <div
+              ref={mainRef}
+              className="k-eq-main"
+              style={fill ? undefined : { height: plotH }}
+              role="slider"
+              aria-label={label}
+              aria-valuemin={0}
+              aria-valuemax={lastIndex}
+              aria-valuenow={markedIndex}
+              aria-valuetext={`${marked.title}  ${marked.equityText}`}
+              data-slot="equity-main"
+              tabIndex={0}
+              onPointerMove={move}
+              onPointerLeave={scrub.pointer.onPointerLeave}
+              onKeyDown={scrub.keys.onKeyDown}
+              onBlur={scrub.keys.onBlur}
+            >
+              <svg viewBox={`0 0 ${PLOT_W} ${plotH}`} preserveAspectRatio="none" aria-hidden="true">
+                {parts.axes && <PlotGrid plot={plot} />}
+                <ChartThresholdMarks items={thresholdItems} />
+                {bench && (
+                  <ExtendingLine
+                    className="k-eq-bench"
+                    slot="equity-bench"
+                    d={linePath(bench, plot, gaps)}
+                    values={benchValues!}
+                    coords={benchCoords}
+                  />
+                )}
+                {lonePath(equities, plot, gaps) && (
+                  <path
+                    className="k-eq-line"
+                    data-slot="equity-lone"
+                    d={lonePath(equities, plot, gaps)}
+                    strokeLinecap="round"
+                  />
+                )}
                 <ExtendingLine
-                  className="k-eq-bench"
-                  slot="equity-bench"
-                  d={linePath(bench, plot, gaps)}
-                  values={benchValues!}
-                  coords={benchCoords}
-                />
-              )}
-              {lonePath(equities, plot, gaps) && (
-                <path
                   className="k-eq-line"
-                  data-slot="equity-lone"
-                  d={lonePath(equities, plot, gaps)}
-                  strokeLinecap="round"
+                  slot="equity-line"
+                  d={linePath(equities, plot, gaps)}
+                  values={lineValues}
+                  coords={lineCoords}
+                />
+              </svg>
+              {parts.axes && <PlotYAxis plot={plot} format={axis} />}
+              <ChartThresholdLabels items={thresholdItems} />
+              {marked.equity !== null && (
+                <EndMarker
+                  x={plot.xAt(markedIndex)}
+                  y={plot.yAt(marked.equity)}
+                  side={markedIndex > count / 2 ? 'left' : 'right'}
+                  value={active === null ? marked.equityText : undefined}
+                  // 跟着最新点时末点随线滑到新位置（和线的延伸同一档时长）；悬停看历史时不滑，免得拖影。
+                  style={
+                    active === null
+                      ? {
+                          transition:
+                            'left var(--dur-reorder) var(--ease-snappy), top var(--dur-reorder) var(--ease-snappy)',
+                        }
+                      : undefined
+                  }
+                  flash={active === null ? endFlash : undefined}
                 />
               )}
-              <ExtendingLine
-                className="k-eq-line"
-                slot="equity-line"
-                d={linePath(equities, plot, gaps)}
-                values={lineValues}
-                coords={lineCoords}
-              />
-            </svg>
-            <PlotYAxis plot={plot} format={axis} />
-            <ChartThresholdLabels items={thresholdItems} />
-            {marked.equity !== null && (
-              <EndMarker
-                x={plot.xAt(markedIndex)}
-                y={plot.yAt(marked.equity)}
-                side={markedIndex > count / 2 ? 'left' : 'right'}
-                value={active === null ? marked.equityText : undefined}
-                // 跟着最新点时末点随线滑到新位置（和线的延伸同一档时长）；悬停看历史时不滑，免得拖影。
-                style={
-                  active === null
-                    ? {
-                        transition:
-                          'left var(--dur-reorder) var(--ease-snappy), top var(--dur-reorder) var(--ease-snappy)',
-                      }
-                    : undefined
-                }
-                flash={active === null ? endFlash : undefined}
-              />
-            )}
-            {active === null && linked && crossInRange && (
-              <span
-                className="k-plot-cross"
-                data-slot="equity-cross"
-                data-linked=""
-                style={{ left: pct(timeX(crossTime, start, end)) }}
-              />
-            )}
-            {active !== null && (
-              <>
-                <span className="k-plot-cross" data-slot="equity-cross" style={{ left: pct(xAt(active)) }} />
-                <LcdTooltip
-                  style={{ left: pct(xAt(active)), top: 0 }}
-                  side={active > count / 2 ? 'left' : 'right'}
-                  title={marked.title}
-                  rows={[
-                    { key: 'equity', label: name, value: marked.equityText },
-                    ...(bench
-                      ? [
-                          {
-                            key: 'bench',
-                            label: benchmark!.name,
-                            value: bench[active] === null ? '—' : axis(bench[active]!),
-                          },
-                        ]
-                      : []),
-                    { key: 'dd', label: labels.drawdown, value: marked.drawdownText },
-                  ]}
+              {active === null && linked && crossInRange && (
+                <span
+                  className="k-plot-cross"
+                  data-slot="equity-cross"
+                  data-linked=""
+                  style={{ left: pct(timeX(crossTime, start, end)) }}
                 />
-              </>
-            )}
-          </div>
-          <div className="k-eq-dd" style={{ height: DRAWDOWN_H }} data-slot="equity-drawdown" aria-hidden="true">
-            <svg viewBox={`0 0 ${PLOT_W} ${DRAWDOWN_H}`} preserveAspectRatio="none">
-              <defs>
-                <DotFill id={dotId} color="var(--k-heat-3)" />
-              </defs>
-              <line className="k-ck-grid" x1={0} x2={PLOT_W} y1={zeroY} y2={zeroY} />
-              {ddArea && (
-                <path className="k-eq-dd-area" data-slot="equity-dd-area" d={ddArea} fill={`url(#${dotId})`} />
               )}
-            </svg>
-            <span className="k-ck-ytick" style={{ top: zeroY }}>
-              0
-            </span>
-            {deepest !== 0 && (
-              <span className="k-ck-ytick" style={{ top: ddY(deepest) }}>
-                {deepestPoint.drawdownText}
-              </span>
+              {active === null && linked && linkedIndex !== null && parts.axes && (
+                <CrosshairReadout
+                  title={shown[linkedIndex]!.title}
+                  rows={rowsAt(linkedIndex, 'shared')}
+                  text={`${shown[linkedIndex]!.title}  ${shown[linkedIndex]!.equityText}`}
+                />
+              )}
+              {active !== null && (
+                <>
+                  <span className="k-plot-cross" data-slot="equity-cross" style={{ left: pct(xAt(active)) }} />
+                  <LcdTooltip
+                    style={{ left: pct(xAt(active)), top: 0 }}
+                    side={active > count / 2 ? 'left' : 'right'}
+                    title={marked.title}
+                    rows={rowsAt(active, tooltipMode)}
+                  />
+                </>
+              )}
+            </div>
+            {showDd && (
+              <div className="k-eq-dd" style={{ height: DRAWDOWN_H }} data-slot="equity-drawdown" aria-hidden="true">
+                <svg viewBox={`0 0 ${PLOT_W} ${DRAWDOWN_H}`} preserveAspectRatio="none">
+                  <defs>
+                    <DotFill id={dotId} color="var(--k-heat-3)" />
+                  </defs>
+                  <line className="k-ck-grid" x1={0} x2={PLOT_W} y1={zeroY} y2={zeroY} />
+                  {ddArea && (
+                    <path className="k-eq-dd-area" data-slot="equity-dd-area" d={ddArea} fill={`url(#${dotId})`} />
+                  )}
+                </svg>
+                <span className="k-ck-ytick" style={{ top: zeroY }}>
+                  0
+                </span>
+                {deepest !== 0 && (
+                  <span className="k-ck-ytick" style={{ top: ddY(deepest) }}>
+                    {deepestPoint.drawdownText}
+                  </span>
+                )}
+              </div>
+            )}
+            {annotations && parts.annotations && (
+              <AnnotationTrack {...annotations} domain={[start, end]} className="k-eq-ann" />
+            )}
+            {parts.axes && (
+              <div className="k-plot-xaxis k-eq-xaxis" aria-hidden="true">
+                {ticks.map((tick, index) => (
+                  <span
+                    key={tick.time}
+                    style={{ left: pct(timeX(tick.time, start, end)) }}
+                    data-align={index === 0 ? 'start' : index === ticks.length - 1 ? 'end' : 'mid'}
+                  >
+                    {tick.label}
+                  </span>
+                ))}
+              </div>
             )}
           </div>
-          <div className="k-plot-xaxis k-eq-xaxis" aria-hidden="true">
-            {ticks.map((tick, index) => (
-              <span
-                key={tick.time}
-                style={{ left: pct(timeX(tick.time, start, end)) }}
-                data-align={index === 0 ? 'start' : index === ticks.length - 1 ? 'end' : 'mid'}
-              >
-                {tick.label}
-              </span>
-            ))}
-          </div>
-        </div>
+        </ChartLegendLayout>
       )}
 
-      <BrushStrip
-        values={points.map((point) => point.equity ?? Number.NaN)}
-        value={window}
-        onValueChange={change}
-        formatX={(index) => points[index]!.title}
-        labels={labels.brush}
-        minSpan={2}
-        height={40}
-      />
-      {source && (
+      {parts.actions && (
+        <BrushStrip
+          values={points.map((point) => point.equity ?? Number.NaN)}
+          value={window}
+          onValueChange={change}
+          formatX={(index) => points[index]!.title}
+          labels={labels.brush}
+          minSpan={2}
+          height={40}
+        />
+      )}
+      {source && tier !== 'minimal' && (
         <figcaption className="k-eq-source" data-slot="equity-source">
           {source}
         </figcaption>

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+import { BrushChartContract, EquityCurveContract, HorizonChartContract } from './chart-adopt-ts.tsx'
 import { useState } from 'react'
 import { useScrubber } from '../../src/index.ts'
 import {
@@ -101,6 +102,7 @@ export function BrushChartDemo() {
         />
       </div>
       <p className="gal-note">{DEMO_NOTE}</p>
+      <BrushChartContract />
     </>
   )
 }
@@ -376,6 +378,7 @@ export function HorizonChartDemo() {
         三条带：颜色越深值越大，正负用发散色（涨跌色只给右边的数）；共用刻度时行与行可比，各自刻度只看形状。指针所在的那一行出
         LCD 窗。
       </p>
+      <HorizonChartContract />
     </>
   )
 }
@@ -622,6 +625,7 @@ export function EquityCurveDemo() {
         笔平仓，间隔不等，点按各自的时刻摆；基准是一条均匀上行的虚线。拖底下的概览条只看一段，对数轴按需切换。
       </p>
       <LiveEquityCurveDemo />
+      <EquityCurveContract />
     </>
   )
 }

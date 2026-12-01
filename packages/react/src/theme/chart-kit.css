@@ -256,3 +256,51 @@
   white-space: nowrap;
   text-overflow: ellipsis;
 }
+
+/* —— 联动读数（#288，lib/chart/chart-kit/crosshair-readout.tsx）——
+   同一联动组里别的图在走时，这张图在绘图区左上角写那一刻的数值（照 TradingView 多窗格：每格更新自己左上角的读数，不出浮窗）。
+   一行，字号同轴字（num-sm），数值等宽；底色是面板色混 85%，压在线上也读得出；不接指针、不加动效（高频刷新的面）。 */
+.k-xread {
+  position: absolute;
+  top: 2px;
+  left: 4px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 2px 10px;
+  max-width: calc(100% - 8px);
+  padding: 1px 6px;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--k-surface-base-background) 85%, transparent);
+  color: var(--k-content-secondary-foreground);
+  font: var(--text-num-sm) var(--chart-font-axis, var(--font-num-small));
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.k-xread-title {
+  flex: none;
+}
+.k-xread-row {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+}
+.k-xread-swatch {
+  flex: none;
+  width: 8px;
+  height: 2px;
+}
+.k-xread-value {
+  color: var(--k-content-primary-foreground);
+}
+
+/* —— 没有定高外框的图（山脊图、斜率图：按宽度等比缩放）在加载、空、出错时的框（#288）——
+   没有数据就量不出图的高，留一块 160px 高的框（同斜率图没有项时的最小高）给盖层居中；上下各一条网格色细线，看得出是图的位置。 */
+.k-chart-frame {
+  position: relative;
+  height: 160px;
+  border-block: 1px solid var(--chart-grid-color, var(--chart-grid));
+}
