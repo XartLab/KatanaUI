@@ -3,6 +3,9 @@
 import type { BrushLabels } from '../../quant/brush-chart.tsx'
 import type { RegimeStripProps } from '../regime-strip/regime-strip.tsx'
 import type { ChartActionsLabels } from '../../lib/chart/chart-kit/chart-actions.tsx'
+import type { AnnotationTrackProps } from '../../lib/chart/chart-kit/annotation-track.tsx'
+import type { ChartStatusProps } from '../../lib/chart/chart-kit/chart-status.ts'
+import type { GapMode } from '../../lib/chart/series-geometry.ts'
 import type { KpiDef, RangeDef, SeriesDef, SeriesPoint } from './series-explorer-model.ts'
 
 export type SeriesExplorerColumn = {
@@ -44,7 +47,7 @@ export type SeriesExplorerLabels = {
   reconcile?: { open: string; close: string; diff: string; ok: string; warn: string; unit?: string }
 }
 
-export type SeriesExplorerProps = {
+export type SeriesExplorerProps = ChartStatusProps & {
   points: readonly SeriesPoint[]
   series: readonly SeriesDef[]
   ranges: readonly RangeDef[]
@@ -85,5 +88,13 @@ export type SeriesExplorerProps = {
   defaultMetric?: string | null
   /** 图高（px）。 */
   chartHeight?: number
+  /** 线的缺值（points 里没有这个键）怎么画：'break'（默认）、'connect'、{ maxGap: n }；柱那一格空着。 */
+  gaps?: GapMode
+  /**
+   * 联动组（lib/link-group）：同组的图共用十字线时刻（points 的 at）；别的图在走时这张画线并在左上角写那一刻的值，不出浮窗。null 或不给是不联动。
+   */
+  linkGroup?: string | null
+  /** 图下的标注轨道（事件、公告）：放在横轴下、状态带上面，横向与柱对齐；domain 按窗口自动给。 */
+  annotations?: Omit<AnnotationTrackProps, 'domain'>
   className?: string
 }

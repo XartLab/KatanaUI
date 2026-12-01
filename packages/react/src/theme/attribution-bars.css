@@ -247,3 +247,8 @@
 .k-attr-note {
   margin-left: auto;
 }
+/* 图表契约（#291）：加载、空、出错时清单换成一块框（约五行高），盖层（chart-state）盖在上面。 */
+.k-attr-frame {
+  position: relative;
+  min-height: 160px;
+}

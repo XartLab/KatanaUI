@@ -8924,8 +8924,7 @@
         "@katana/switch",
         "@katana/text-measure",
         "@katana/toggle-group",
-        "@katana/toolbar",
-        "@katana/use-scrubber"
+        "@katana/toolbar"
       ],
       "files": [
         {
@@ -9399,6 +9398,8 @@
       "title": "Regime Strip",
       "description": "市场状态带：状态模型把历史分成几种状态，画成无缝色带叠在任何时间轴下，配图例；颜色是类别（series-1…7）不是好坏；RegimeBand 只画带。",
       "registryDependencies": [
+        "@katana/chart-kit",
+        "@katana/link-group",
         "@katana/severity"
       ],
       "files": [
@@ -9420,6 +9421,7 @@
       "title": "Flow Gauges",
       "description": "订单流四个仪表一行：Market Pressure、Price Change（零轴居中，−100…+100）、DOM Pressure（前 N 档买卖挂单柱）、Delta Divergence（多周期 LED 矩阵）；只收算好的数，窗口不足写 N/A。",
       "registryDependencies": [
+        "@katana/chart-kit",
         "@katana/fill"
       ],
       "files": [
@@ -9752,10 +9754,12 @@
       "title": "Funding Rate",
       "description": "账户四件之一（#104）：当前费率（带符号、正负着色，旁边写谁付谁）、预测费率、下次结算倒计时（HH:MM:SS，到点写 labels.due）、历史费率小柱状图（零线居中，按历史最大绝对值归一，悬停出时间与费率）。结算时间由调用方传，件里只算倒计时；now 可注入，不传就每秒读一次系统时钟。费率是百分数。",
       "registryDependencies": [
+        "@katana/chart-kit",
         "@katana/cn",
         "@katana/lcd",
         "@katana/num",
-        "@katana/quant-format"
+        "@katana/quant-format",
+        "@katana/series-geometry"
       ],
       "files": [
         {
@@ -9785,9 +9789,9 @@
         "@katana/num",
         "@katana/quant-format",
         "@katana/series-geometry",
+        "@katana/text-measure",
         "@katana/toggle-group",
-        "@katana/tooltip",
-        "@katana/use-scrubber"
+        "@katana/tooltip"
       ],
       "files": [
         {
@@ -9876,7 +9880,8 @@
         "@katana/num",
         "@katana/order-book",
         "@katana/scaled-decimal",
-        "@katana/series-geometry"
+        "@katana/series-geometry",
+        "@katana/text-measure"
       ],
       "files": [
         {
@@ -10054,9 +10059,15 @@
       "registryDependencies": [
         "@katana/chart-kit",
         "@katana/cn",
-        "@katana/series-geometry"
+        "@katana/series-geometry",
+        "@katana/severity"
       ],
       "files": [
+        {
+          "path": "src/blocks/trace-waterfall/axis-threshold.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/blocks/trace-waterfall/axis-threshold.tsx"
+        },
         {
           "path": "src/blocks/trace-waterfall/trace-model.ts",
           "type": "registry:component",
@@ -10493,8 +10504,7 @@
         "@katana/chart-kit",
         "@katana/cn",
         "@katana/quote-tone",
-        "@katana/series-geometry",
-        "@katana/use-scrubber"
+        "@katana/series-geometry"
       ],
       "files": [
         {

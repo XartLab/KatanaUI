@@ -38,7 +38,7 @@ const sxPoints = (deposit: number): SeriesPoint[] => {
   })
 }
 
-const SX_POINTS = sxPoints(0)
+export const SX_POINTS = sxPoints(0)
 
 const SX_POINTS_UNRECORDED = sxPoints(500)
 
@@ -46,7 +46,7 @@ const signed = (value: number) => `${value > 0 ? '+' : ''}${value.toLocaleString
 
 const monthText = (at: number) => new Date(at).toISOString().slice(0, 7)
 
-const SX_PROPS = {
+export const SX_PROPS = {
   series: [
     { key: 'realized', label: '已实现', kind: 'bar' },
     { key: 'fee', label: '费税', kind: 'bar', cost: true },

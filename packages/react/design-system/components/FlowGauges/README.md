@@ -12,6 +12,7 @@
 
 | 属性 | 类型 | 默认 | 说明 |
 | --- | --- | --- | --- |
+| `loading / error / emptyText / emptyDescription` | `ChartStatusProps` | — | 三种状态（图表契约，#291）；不给 emptyText 时没数据照旧。 |
 | `gauges` | `readonly FlowGaugeData[]` | — | 每格一个，kind 是 pressure \| priceChange \| dom \| divergence。 |
 | `label` | `string` | — | 整行的读屏名。 |
 | `labels` | `{ na?, estimate? }` | — | 没有数的位置写什么（默认 'N/A'）、估算标记的字（默认 'est.'）；旧名 naText / estimateText 留一个版本。 |
@@ -44,7 +45,7 @@
 // SPDX-License-Identifier: MIT
 import { FlowGauges, type FlowGaugeData } from '@katana-ui/react/blocks'
 
-const flowGauges: readonly FlowGaugeData[] = [
+export const flowGauges: readonly FlowGaugeData[] = [
   {
     kind: 'pressure',
     id: 'mp',
@@ -116,6 +117,7 @@ export function FlowGaugesUsage() {
 
 ## States
 
+- 图表契约（#291）三种状态：盖在整行四格上，每格只留标题、不画数；没有仪表时给了 emptyText 才盖。缺数据早就有（null 写 N/A，不填零）。四个当下读数没有时间轴与数值轴：不接联动、标注轨道、阈值、图例、提示框，一行固定高，变矮三档不适用。
 - 正常：压力条从中线往右（series-1）或往左（series-2），数字带符号。
 - 窗口不足：写 N/A，条不画，不填零。
 - 估算：数与条灰显，旁边写估算字。

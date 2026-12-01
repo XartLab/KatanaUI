@@ -61,6 +61,11 @@
 .k-th-label[data-edge] {
   background: var(--k-surface-sunken-background);
 }
+/* 点阈值的字压在柱或线上时也读得出（#291，资金费率小图里压在柱上读不清）：垫一层面板色混 85%，同联动读数。 */
+.k-th-label[data-kind='point']:not([data-edge]) {
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--k-surface-base-background) 85%, transparent);
+}
 /* 在可见范围之外：贴着上沿或下沿，带一个指向那一边的小三角；同一边多个往里排（--th-slot）。 */
 .k-th-label[data-edge] {
   display: inline-flex;
@@ -85,4 +90,41 @@
 .k-th-label[data-edge='below']::before {
   border-bottom: 0;
   border-top: 5px solid var(--th-color);
+}
+
+/* —— 竖线（#291，blocks/trace-waterfall/axis-threshold.tsx）：横向累计轴的瀑布（链路瀑布的超时线、花费瀑布的预算线）——
+   线穿过每一行的轨道（行与行之间连成一条），1px 虚线；指针在瀑布上时变实线（整张表的悬停，不是单行：线是一整条；规则写在各件自己的样式里）。数值字在列头下面一行，靠线的一侧。 */
+.k-th-vline {
+  position: absolute;
+  top: -8px;
+  bottom: -8px;
+  width: 0;
+  border-left: 1px dashed var(--th-color);
+  pointer-events: none;
+}
+.k-th-vrail {
+  position: relative;
+  height: 16px;
+}
+.k-th-vlabel {
+  position: absolute;
+  top: 0;
+  max-width: 60%;
+  overflow: hidden;
+  padding: 0 4px;
+  border-left: 1px solid var(--th-color);
+  color: var(--th-color);
+  font: var(--text-num-sm) var(--chart-font-num, var(--font-num-small));
+  line-height: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.k-th-vlabel[data-align='end'] {
+  translate: -100% 0;
+  border-left: 0;
+  border-right: 1px solid var(--th-color);
+}
+.k-th-vlabel[data-edge] {
+  border: 0;
 }

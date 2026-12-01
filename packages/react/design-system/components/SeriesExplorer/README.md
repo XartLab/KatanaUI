@@ -12,6 +12,11 @@
 
 | 属性 | 类型 | 默认 | 说明 |
 | --- | --- | --- | --- |
+| `loading / error / emptyText / emptyDescription` | `ChartStatusProps` | — | 三种状态（图表契约，#291）；不给 emptyText 时没数据照旧。 |
+| `gaps` | `'break' \| 'connect' \| { maxGap }` | `'break'` | 线的缺值（values 里没有这个键）怎么画。 |
+| `linkGroup` | `string \| null` | — | 联动组：同组的图共用十字线时刻（points 的 at）。 |
+| `annotations` | `Omit<AnnotationTrackProps, "domain">` | — | 横轴下的标注轨道，domain 按窗口自动给。 |
+| `kpis[].thresholds` | `ChartThresholdSpec[]` | — | 参考线、目标区间（不撑纵轴；limit 才撑）。 |
 | `points` | `{ at, values, closed? }[]` | — | 每个点一个时间戳与各序列的值（指标用到的、不画的值——权益、出入金——也放在这里）。closed 是休市：图上画灰色竖带，时间轴不压缩。 |
 | `series` | `{ key, label, kind: "bar" \| "line", color?, cost? }[]` | — | bar 柱；line 折线（2px，不填面，不用涨跌色）。颜色按在完整列表里的次序取 series-1..7，筛选不重新上色；cost 是成本类（费税），柱用 ink-100 不着色。 |
 | `kpis` | `{ key, label, series, reduce, format, lowerIsBetter?, limit? }[]` | — | 每个指标一张瓦片、一个页签。limit 是限额线：图上红虚线、瓦片上琥珀虚线；lowerIsBetter 用灰色迷你线。 |
@@ -66,7 +71,7 @@ const sxPoints = (deposit: number): SeriesPoint[] => {
   })
 }
 
-const SX_POINTS = sxPoints(0)
+export const SX_POINTS = sxPoints(0)
 
 const SX_POINTS_UNRECORDED = sxPoints(500)
 
@@ -74,7 +79,7 @@ const signed = (value: number) => `${value > 0 ? '+' : ''}${value.toLocaleString
 
 const monthText = (at: number) => new Date(at).toISOString().slice(0, 7)
 
-const SX_PROPS = {
+export const SX_PROPS = {
   series: [
     { key: 'realized', label: '已实现', kind: 'bar' },
     { key: 'fee', label: '费税', kind: 'bar', cost: true },
@@ -162,6 +167,9 @@ export function SeriesExplorerUsage() {
 
 ## States
 
+- 图表契约（#291）三种状态：加载、空（给了 emptyText）、出错时只留一块同高的图框，网格照画，瓦片、页签、刷选条要靠数据算，不画；不给 emptyText 时没点照旧写 labels.empty。
+- 缺数据：points 里某点的 values 没有这个键就是没数，线按 gaps 断开或连上、孤点补圆点，柱那一格空着。kpis[].thresholds 是参考线或目标区间（不撑纵轴），跟 limit（限额，纵轴包进来）是两回事。annotations 挂在横轴下、状态带上面，首末各外扩半格对齐柱心。
+- linkGroup：同组的图共用十字线时刻（points 的 at），联动的一方画线并在左上角写那一刻的值。横轴字按图宽每 130px 一个（2 到 5 个）。一次只看一个指标，不设图例与提示框模式；图定高（chartHeight），变矮三档不适用。
 - 默认：展开第一个指标，最后一个区间，对比关。
 - 点瓦片：展开那个指标的面板；再点同一张收起；Esc 先清扫读点、再收起。
 - 切指标或区间：线平滑变形（Chromium），页签高亮滑过去。

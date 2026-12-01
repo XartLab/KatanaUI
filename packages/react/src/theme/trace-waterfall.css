@@ -118,8 +118,13 @@
   width: 12px;
 }
 .k-tw-span-name {
-  flex: none;
+  /* 名字很长（不带空格的 URL）时截断，不伸进条那一列（#291 最坏情况）；全名在 title 与详情里。 */
+  flex: 0 1 auto;
+  min-width: 3em;
+  overflow: hidden;
   color: var(--k-content-primary-foreground);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .k-tw-detail {
   overflow: hidden;
@@ -216,5 +221,28 @@
   }
   .k-tw-detail {
     display: none;
+  }
+}
+/* 图表契约（#291）：超时线（axis-threshold.tsx 的竖线）那一行在列头下面；指针在表上时线变实线。加载、空、出错：树换成一块框，盖层盖在上面。 */
+.k-tw-throw {
+  height: 18px;
+  border-bottom: 0;
+}
+.k-tw-throw > .k-th-vrail {
+  align-self: stretch;
+  height: auto;
+}
+@media (hover: hover) and (pointer: fine) {
+  .k-tw-tree:hover .k-th-vline {
+    border-left-style: solid;
+  }
+}
+.k-tw-frame {
+  position: relative;
+  min-height: 96px;
+}
+@media (max-width: 560px) {
+  .k-tw-throw > .k-th-vrail {
+    grid-column: 1 / -1;
   }
 }

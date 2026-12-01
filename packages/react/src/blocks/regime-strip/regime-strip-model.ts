@@ -43,3 +43,22 @@ export function regimeSpans(
     return right > left ? { segment, left, width: right - left } : null
   })
 }
+
+/**
+ * 联动时刻在带上的位置（0 到 1）与它落在哪个状态里（#291）：位置用同一把 scale（不给就在段的最早与最晚之间线性排，同 regimeSpans）；
+ * 状态取左闭右开 [from, to) 包住它的那一段，落在段之间的空隙里 state 是 null；时刻在带外返回 null。纯函数。
+ */
+export function regimeAtTime(
+  segments: readonly RegimeSegment[],
+  time: number,
+  scale?: (time: number) => number,
+): { position: number; state: string | null } | null {
+  if (!Number.isFinite(time) || segments.length === 0) return null
+  const times = segments.flatMap((s) => [s.from, s.to])
+  const lo = Math.min(...times)
+  const hi = Math.max(...times)
+  const position = scale ? scale(time) : hi > lo ? (time - lo) / (hi - lo) : 0
+  if (!(position >= 0 && position <= 1)) return null
+  const hit = segments.find((segment) => segment.from <= time && time < segment.to)
+  return { position, state: hit?.state ?? null }
+}

@@ -154,3 +154,10 @@
   font: var(--text-body) var(--font-sans);
   text-align: center;
 }
+/* 图表契约（#291）：加载、空、出错时整张图换成同比例的一块框（viewBox 的宽高比，跟图一样随容器缩放），盖层（chart-state）盖在上面。 */
+.k-fsk-frame {
+  position: relative;
+  width: 100%;
+  border: 1px dashed var(--k-separable-tertiary-borderColor);
+  border-radius: var(--radius-md);
+}
