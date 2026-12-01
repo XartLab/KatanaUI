@@ -7637,7 +7637,7 @@ export const PAGES: readonly DocPage[] = [
     cardHeight: 380,
     title: 'KpiChart KPI 图',
     summary:
-      '大号当前值、较上期的变化（涨跌色），下面几条线并看（权益、回撤、夏普）：图例、首中末三处横轴字、提示窗跟着指针或方向键走，写这一点每条线的真值。两种纵轴：shared 同一单位共用一根轴（有刻度）；normalized 各自按最低到最高压到同一高度（单位不同的线并看，不画刻度）。扫读用 useScrubber，比例尺用 series-geometry，提示窗是 LcdTooltip，不另写一套（#1917 的分工）。线 2px 不填面、不用涨跌色。没有数据时写 emptyText。功能参照 affectUI 的 KPI Chart（affectui.com/components/kpi-chart，2026-11-23 读；Pro 件，页上没写许可证：只读说明、实现原创，不装它的 registry）；normalized 纵轴是我们加的。演示数据是固定种子合成的。',
+      '大号当前值、较上期的变化（涨跌色），下面几条线并看（权益、回撤、夏普）：图例、首中末三处横轴字、提示窗跟着指针或方向键走，写这一点每条线的真值。两种纵轴：shared 同一单位共用一根轴（有刻度）；normalized 各自按最低到最高压到同一高度（单位不同的线并看，不画刻度）。扫读用 useScrubber，比例尺用 series-geometry，提示窗是 LcdTooltip，不另写一套（#1917 的分工）。线 2px 不填面、不用涨跌色。没有数据时盖一块空态（emptyText）。图表契约（#282）：三种状态 loading / empty / error、外框变矮按档让位、提示窗的行来自 tooltip-rows。功能参照 affectUI 的 KPI Chart（affectui.com/components/kpi-chart，2026-11-23 读；Pro 件，页上没写许可证：只读说明、实现原创，不装它的 registry）；normalized 纵轴是我们加的。演示数据是固定种子合成的。',
     exports: ['KpiChart', 'axisIndexes', 'kpiRange', 'normalizeValues'],
     propParts: [
       {
@@ -7653,7 +7653,8 @@ export const PAGES: readonly DocPage[] = [
       '扫读：十字线加 LCD 提示窗；靠右半边时提示窗翻到左边。',
       'shared：有网格与纵轴刻度；normalized：没有刻度，左侧留白收窄。',
       '缺的点：线断开，提示窗写「–」。',
-      '没有数据：虚线框里写 emptyText，不画轴。',
+      '加载（loading）：网格照画、不画线，超过 200ms 才出加载标记，数据更早到就不闪；空与出错（error，带重试钮）盖在绘图区上，外框尺寸不变。没有数据：标题 emptyText 加一行 emptyDescription。',
+      'height="fill"（外框定高）：< 160px 不画图例，< 50px 只画线与数据（不画头、轴）；legend 给了就换成共用图例（点隐去、Alt 加点只看一项、超过七条折进「其他」）。',
     ],
     donts: [
       '不要超过六条线：拆成小多图（SmallMultiples）。',
@@ -7820,7 +7821,7 @@ export const PAGES: readonly DocPage[] = [
     cardHeight: 330,
     title: 'SeasonalChart 季节性图',
     summary:
-      '对 TradingView 的 Seasonal Chart 小组件（KatanaUI #147；它的页面写「把各年的价格表现叠在一起的多年季节性图」）：横轴 1 月 1 日到 12 月 31 日，纵轴是相对各年第一个价的涨跌幅，几年叠在一张图上看某段时间是不是年年涨或年年跌。最新的一年（或 highlight）2px，其余淡显；上面一排年份开关（aria-pressed）隐去 / 显出一年，至少留一年；悬停或键盘走出 LCD 读数，列出这一天各年的涨跌幅。数据先用 seasonalSeries 按年切好再传，件不取数据。',
+      '对 TradingView 的 Seasonal Chart 小组件（KatanaUI #147；它的页面写「把各年的价格表现叠在一起的多年季节性图」）：横轴 1 月 1 日到 12 月 31 日，纵轴是相对各年第一个价的涨跌幅，几年叠在一张图上看某段时间是不是年年涨或年年跌。最新的一年（或 highlight）2px，其余淡显；图例是图表契约的共用图例（lib/chart/chart-kit/chart-legend，#282）：一排年份开关（aria-pressed）隐去 / 显出一年，Alt 加点只看这一年，至少留一年，第八年起折进「其他」（给了 labels.other 才折），够宽放右侧、窄了在下方；height="fill" 时外框变矮按档让位；悬停或键盘走出 LCD 读数，列出这一天各年的涨跌幅。数据先用 seasonalSeries 按年切好再传，件不取数据。',
     exports: ['SeasonalChart', 'seasonalSeries'],
     propParts: [
       {
@@ -7835,7 +7836,8 @@ export const PAGES: readonly DocPage[] = [
     ],
     states: [
       '默认：每年一条线，颜色按年份次序取 series-*，关掉一年不让其余换色；月初画淡虚线，跨过 0 画零线。',
-      '关掉的年：开关淡显、色块变空心，线不画；最后一条线不让关。',
+      '关掉的年：开关淡显、色块变空心，线不画；最后一条线不让关。Alt 加点只看这一年，再 Alt 加点全部回来（键盘 Alt 加 Enter）。',
+      'height="fill"（外框定高）：< 160px 不画图例，< 50px 只画线（不画轴与网格）；规则见模式页「图表契约」。',
       '悬停或聚焦后按方向键：竖线 + 读数（「月 日」与每年的涨跌幅）；今年还没走到的日子不列今年。',
       '没有至少两个点的年：画 labels.empty。',
     ],
@@ -7844,7 +7846,7 @@ export const PAGES: readonly DocPage[] = [
       '年份多于七个时第八个起都是「其他」色：只留最近几年。',
     ],
     composition:
-      'SeasonalChart figure\n  div[role=group]（button[aria-pressed] × 年：色块 · 年份）\n  div[role=slider]（svg：网格 · 月初虚线 · 零线 · 线 × 年；纵轴刻度 · 十字线 · LcdTooltip）\n  div（月份刻度）\n  figcaption（来源）',
+      'SeasonalChart figure\n  ChartLegendLayout\n    div[role=slider]（svg：网格 · 月初虚线 · 零线 · 线 × 年；纵轴刻度 · 十字线 · LcdTooltip）\n    div（月份刻度）\n    ChartLegend div[role=group]（button[aria-pressed] × 年：色块 · 年份，名字中间截断）\n  figcaption（来源）',
     keys: [
       ['← / →（图上）', '前一天 / 后一天，出读数'],
       ['Shift + ← / →', '一次走三天'],

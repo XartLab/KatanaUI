@@ -70,10 +70,16 @@
   touch-action: pan-y;
   cursor: crosshair;
 }
+.k-kpi-main:not([role]) {
+  cursor: default;
+}
 .k-kpi-main:focus-visible {
   outline: 1px solid var(--focus-ring);
 }
 .k-kpi-main > svg {
+  /* 绝对定位铺满绘图区：填满外框（height='fill'）时绘图区的高度由 flex 定，svg 的高度不参与（否则会撑开外框）。 */
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
@@ -98,10 +104,30 @@
   margin-left: var(--k-plot-gutter, 56px);
   margin-top: 4px;
 }
-.k-kpi-empty {
-  display: grid;
-  place-items: center;
-  border: 1px dashed var(--k-container-borderColor);
-  color: var(--k-content-secondary-foreground);
-  font: var(--text-caption) var(--font-sans-small);
+/* 填满外框（height='fill'，图表契约 #281）：外框定高，绘图区吃掉头、图例、横轴、页脚以外的全部高度。 */
+.k-kpi[data-fill] {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.k-kpi[data-fill] > .k-kpi-body {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 0;
+}
+.k-kpi[data-fill] > .k-clegend-layout {
+  flex: 1 1 0;
+  min-height: 0;
+}
+.k-kpi[data-fill] .k-clegend-plot > .k-kpi-body {
+  height: 100%;
+}
+.k-kpi[data-fill] .k-kpi-main {
+  flex: 1 1 0;
+  min-height: 0;
+}
+/* 矮到只画数据（< 50px）：不留横轴留白，也不留左侧刻度字的位置。 */
+.k-kpi .k-kpi-body[data-parts='data-only'] {
+  --k-plot-gutter: 0px;
 }
