@@ -175,4 +175,19 @@ describe('useChartCrosshair', () => {
     expect(hub.get('A').crosshairTime).toBeNull()
     view.unmount()
   })
+
+  it('卸载时只收自己写的线：别的图已经写了新的时刻，就不清掉它的', () => {
+    const hub = createLinkHub()
+    const view = mount(hub, [
+      { group: 'A', times: TIMES },
+      { group: 'A', times: TIMES },
+    ])
+    act(() => view.cross(0).scrub.set(2))
+    act(() => view.cross(1).scrub.set(3))
+    expect(hub.get('A').crosshairTime).toBe(4000)
+    view.remove(0)
+    expect(hub.get('A').crosshairTime).toBe(4000)
+    view.unmount()
+    expect(hub.get('A').crosshairTime).toBeNull()
+  })
 })

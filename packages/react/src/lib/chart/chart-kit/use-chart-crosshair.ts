@@ -4,10 +4,17 @@
 // 只订阅 crosshairTime 一个字段：品种、周期、区间变了这张图不重画。group 为 null 时不联动，行为同单用 useScrubber。
 // 手感照 SmallMultiples 与 K 线图：十字线不加过渡动效（高频刷新），跟着指针直接走；联动的一方只画线，不出提示窗。
 import { useEffect, useRef } from 'react'
-import { useLinkGroup, useLinkHub, type LinkField } from '../../link-group.tsx'
+import { useLinkGroup, useLinkHub, type LinkField, type LinkHub } from '../../link-group.tsx'
 import { useScrubber, type ScrubMode } from '../../use-scrubber.ts'
 
 const FIELDS: readonly LinkField[] = ['crosshairTime']
+
+// 收线：只收自己写的那条。别的图已经把时刻改成它的了（指针从这张直接移到那张），就不动，免得把它的线清掉。
+function retract(hub: LinkHub, group: string, wrote: { current: number | null }) {
+  const mine = wrote.current
+  wrote.current = null
+  if (hub.get(group).crosshairTime === mine) hub.set(group, { crosshairTime: null })
+}
 
 export type UseChartCrosshairOptions = {
   /** 联动组 id；null 是不联动。 */
@@ -58,18 +65,12 @@ export function useChartCrosshair({
   const own = scrub.index === null ? null : (times[scrub.index] ?? null)
   // 格数变少、选中格越界时 useScrubber 当没选中但不会通知：这里补写 null。
   useEffect(() => {
-    if (group !== null && own === null && wrote.current !== null) {
-      wrote.current = null
-      hub.set(group, { crosshairTime: null })
-    }
+    if (group !== null && own === null && wrote.current !== null) retract(hub, group, wrote)
   })
   // 换组或卸载：收掉自己写的线（cleanup 里的 group 是旧的那个）。
   useEffect(
     () => () => {
-      if (group !== null && wrote.current !== null) {
-        wrote.current = null
-        hub.set(group, { crosshairTime: null })
-      }
+      if (group !== null && wrote.current !== null) retract(hub, group, wrote)
     },
     [hub, group],
   )
