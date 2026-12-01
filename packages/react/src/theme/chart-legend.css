@@ -10,7 +10,8 @@
 .k-clegend-box {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  /* 放右侧时跟绘图区隔 12px（加按钮自己的 6px 内距，色块离末点约 18px）；下方时隔 8px。 */
+  gap: 8px 12px;
   min-width: 0;
 }
 .k-clegend-plot {
@@ -18,12 +19,22 @@
   min-width: 0;
   min-height: 0;
 }
+/* 样子（#294 统一）：可开关的图例与标题行里的静态图例是同一种——不带边框，色块加名字；可开关的只多悬停底色、按下反馈与焦点环。
+   按钮左右留 6px 让悬停底色有边；放在图下方时整组往左收 6px，第一项的色块跟绘图区左缘（或静态图例）对齐。放右侧时不收（收了会贴到末点上）。 */
 .k-clegend {
   position: relative;
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: 0 4px;
   min-width: 0;
+}
+.k-clegend-layout[data-position='bottom'] .k-clegend {
+  margin-inline-start: calc(-1 * var(--k-clegend-pad-x, 6px));
+}
+@container (max-width: 559.98px) {
+  .k-clegend-layout[data-position='auto'] .k-clegend {
+    margin-inline-start: calc(-1 * var(--k-clegend-pad-x, 6px));
+  }
 }
 .k-clegend-item {
   display: inline-flex;
@@ -32,8 +43,8 @@
   min-width: 0;
   max-width: min(100%, 24ch);
   height: 24px;
-  padding: 0 8px;
-  border: 1px solid var(--k-separable-tertiary-borderColor);
+  padding: 0 var(--k-clegend-pad-x, 6px);
+  border: 0;
   border-radius: var(--radius-inner);
   background: transparent;
   color: var(--k-content-body-foreground);
@@ -51,8 +62,11 @@
 @media (hover: hover) and (pointer: fine) {
   .k-clegend-item:hover {
     background: var(--k-selectable-background-hover);
+    color: var(--k-content-primary-foreground);
   }
 }
+/* 不加按下缩放（#294 过 review-animations：图例一天点几十次，按下与松手同时长的缩放是对称的、也多余）：
+   点下去的反馈就是色块与字立刻变（显隐），悬停底色只是「这里能点」。 */
 .k-clegend-item:focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: 1px;

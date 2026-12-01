@@ -5,6 +5,7 @@
 /* —— 区间条 —— */
 .k-range {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   min-width: 0;
@@ -27,6 +28,8 @@
 .k-range-track {
   position: relative;
   flex: 1 1 auto;
+  /* 两端是长数（8 位小数的币价）时轨道不能被挤成 0（#294 在 240px 宽看到）：至少留 32px，数不截断；再窄就换行。 */
+  min-width: 32px;
   height: 4px;
   border-radius: var(--radius-sm);
   background: var(--alpha-white-7);

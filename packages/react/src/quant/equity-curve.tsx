@@ -38,7 +38,7 @@ import { layoutThresholds, type ChartThresholdSpec } from '../lib/chart/chart-ki
 import { DotFill, useDotId } from '../lib/chart/chart-kit/dot-fill.tsx'
 import { useChartCrosshair } from '../lib/chart/chart-kit/use-chart-crosshair.ts'
 import { timeTickCount, useElementWidth } from '../lib/chart/chart-kit/use-element-width.ts'
-import { EndMarker } from '../lib/chart/chart-kit/end-marker.tsx'
+import { EndMarker, endLabelLift } from '../lib/chart/chart-kit/end-marker.tsx'
 import { LcdTooltip } from '../lib/chart/chart-kit/lcd-tooltip.tsx'
 import { PlotGrid, PlotYAxis } from '../lib/chart/chart-kit/plot-axes.tsx'
 import { canLog, defaultTimeTicks, drawdownY, equityPlot, timeX, type EquityScale } from './equity-curve-model.ts'
@@ -524,6 +524,10 @@ export function EquityCurve({
                   y={plot.yAt(marked.equity)}
                   side={markedIndex > count / 2 ? 'left' : 'right'}
                   value={active === null ? marked.equityText : undefined}
+                  lift={endLabelLift(
+                    lineValues.slice(Math.max(0, markedIndex - 8), markedIndex + 1).map((value) => plot.yAt(value)),
+                    plotH,
+                  )}
                   // 跟着最新点时末点随线滑到新位置（和线的延伸同一档时长）；悬停看历史时不滑，免得拖影。
                   style={
                     active === null
@@ -549,6 +553,8 @@ export function EquityCurve({
                   title={shown[linkedIndex]!.title}
                   rows={rowsAt(linkedIndex, 'shared')}
                   text={`${shown[linkedIndex]!.title}  ${shown[linkedIndex]!.equityText}`}
+                  ticks={plot.ticks.map((tick) => tick.y)}
+                  plotHeight={plotH}
                 />
               )}
               {active !== null && (

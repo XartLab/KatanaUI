@@ -340,6 +340,8 @@ export function VintageSeries({
                       ? [{ key: 'latest', label: labels.latest, value: formatValue(rows[linkedIndex]!.latest.value) }]
                       : []),
                   ]}
+                  ticks={parts.axes ? plot.ticks.map((tick) => tick.y) : undefined}
+                  plotHeight={H}
                 />
               </>
             )}

@@ -16,6 +16,9 @@ import {
   type KeyboardEvent,
   type PointerEvent,
 } from 'react'
+import { ChartState } from '../lib/chart/chart-kit/chart-state.tsx'
+import { chartStatus, type ChartStatusProps } from '../lib/chart/chart-kit/chart-status.ts'
+import type { GapMode } from '../lib/chart/series-geometry.ts'
 import { useLineExtend, type LineFollower, type LinePoint } from '../lib/live-line.ts'
 import { useValueFlash } from '../lib/live.ts'
 import { fontFor, measureText } from '../lib/text-measure.ts'
@@ -26,6 +29,7 @@ import {
   autoTickMinutes,
   barRects,
   baselineClips,
+  bridgeGaps,
   firstValid,
   isSparkValue,
   labelPlacement,
@@ -128,7 +132,12 @@ export type SparkAxis = {
   formatTick?: (time: number) => string
 }
 
-export type SparklineProps = {
+export type SparklineProps = ChartStatusProps & {
+  /**
+   * How gaps (null) in values are drawn: break (default, the line stops), connect (bridged straight across), or { maxGap: n } (bridged only when at most n points are missing). The hover readout still shows no value at a gap.
+   * 缺数据的画法（图表契约）：break 断开（默认）、connect 连过去、{ maxGap: n } 缺不超过 n 个点才连；悬停读数在缺的点上仍没有值。
+   */
+  gaps?: GapMode
   /**
    * The values from oldest to newest; null or NaN breaks the line, and fewer than two valid values draws a dash.
    * 从旧到新；null、NaN 是断点（线与面积在那里断开），有效值少于两个画「—」。
@@ -306,7 +315,28 @@ export type SparklineProps = {
   rows?: number
 }
 
+/**
+ * 小图的状态框（#294）：加载、空（给了 emptyText）、出错时，不画线，在走势的位置留一块跟图一样高的框，盖一层 mini 的状态（ChartState size="mini"）：
+ * 加载只是一个 8px 的转圈，空与出错是一行小字。框高取 height（没给就是 36），所以表格行、卡片不会因为状态变了而跳。
+ */
+function SparkStatus({ props, status }: { props: SparklineProps; status: ReturnType<typeof chartStatus> }) {
+  return (
+    <span
+      className={`k-spark-frame${props.className ? ` ${props.className}` : ''}`}
+      style={{ height: props.height ?? H }}
+      data-slot="sparkline-state"
+      aria-label={status.state === 'loading' ? props.label : undefined}
+      aria-busy={props.loading || undefined}
+    >
+      <ChartState state={status.state} size="mini" {...status.overlay} />
+    </span>
+  )
+}
+
 export function Sparkline(props: SparklineProps) {
+  const status = chartStatus(props, sparkCount(props.values) >= 2)
+  // 出错、加载盖住数据；没数据又给了 emptyText 盖空态；没给 emptyText 的老调用照旧只留「—」。
+  if (status.covered) return <SparkStatus props={props} status={status} />
   if (sparkCount(props.values) < 2)
     return (
       <span
@@ -354,6 +384,7 @@ function SparkChart({
   volumes,
   volumeTone = 'neutral',
   curve = 'linear',
+  gaps = 'break',
   width,
   height,
   className,
@@ -428,7 +459,9 @@ function SparkChart({
     padRight: lastPad + (showLastLabel ? LABEL_GAP + lastLabelW : 0) + (rightAxis ? axisW + LABEL_GAP : 0),
   })
   const layout = timed ? { ...layout0, xs: timeXs(stamps, spans, layout0.left, layout0.right) } : layout0
-  const points = sparkLayoutPoints(values, layout, dpr, lw)
+  // 缺口按 gaps 补齐只给画线（break 原样，旧调用一个像素不变）；悬停、读数、末点仍按原数。
+  const drawValues = bridgeGaps(values, gaps)
+  const points = sparkLayoutPoints(drawValues, layout, dpr, lw)
   const floorY = volH ? layout.bottom + 3 : ph
   const baseY = baseline !== undefined && isSparkValue(baseline) ? snapLine(yAt(layout, baseline), 1, dpr) : null
   const runGroups = groups ?? undefined

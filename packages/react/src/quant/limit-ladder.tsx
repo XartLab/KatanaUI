@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: MIT
 import { useId, useRef, type KeyboardEvent } from 'react'
+import { ChartState } from '../lib/chart/chart-kit/chart-state.tsx'
+import { chartStatus, type ChartErrorInfo } from '../lib/chart/chart-kit/chart-status.ts'
 import { cn } from '../lib/cn.ts'
 import { useEnterMarks, useFlipList, useStatusFlash, useValueFlash } from '../lib/live.ts'
 import { RollingText } from '../katana/rolling-text.tsx'
@@ -76,6 +78,15 @@ export type LimitLadderProps = {
   locale?: string
   /** 行快捷操作（#23，一般传 symbolMenu(...)）：悬停或键盘落到这一行时右端浮出前几颗带图标的按钮，右键（菜单键、Shift+F10）出整份菜单；不传就没有。 */
   rowActions?: (item: LadderItem) => readonly RowAction[]
+  /**
+   * Loading: the list area shows a small loading marker after 200ms instead of rows (chart contract); the root gets aria-busy.
+   * 加载中：列表的位置换成 160px 高的框，200ms 后出加载标记（图表契约「三种状态」）。
+   */
+  loading?: boolean
+  /** Text next to the loading marker. 加载标记旁的字。 */
+  loadingText?: string
+  /** Error: wins over loading and empty; title, description, raw error and retry. 出错：盖住加载与空。 */
+  error?: ChartErrorInfo
   className?: string
 }
 
@@ -191,6 +202,9 @@ export function LimitLadder({
   rowActions,
   locale,
   className,
+  loading,
+  loadingText,
+  error,
 }: LimitLadderProps) {
   const uid = useId()
   const root = useRef<HTMLDivElement>(null)
@@ -230,6 +244,18 @@ export function LimitLadder({
   const candidates = sorted.reduce((sum, level) => sum + (level.promoted?.[1] ?? 0), 0)
   const advanced = sorted.reduce((sum, level) => sum + (level.promoted?.[0] ?? 0), 0)
   const ratePct = candidates > 0 ? Math.round((advanced / candidates) * 100) : null
+
+  // 三种状态（#294）：出错、加载时列表的位置换成一个 160px 的框盖状态层（同山脊图、斜率图没有定高时的框）；空照旧写 labels.empty。
+  const status = chartStatus({ loading, loadingText, error }, true)
+  if (status.covered) {
+    return (
+      <div className={cn('k-ladder', className)} data-slot="limit-ladder" aria-busy={loading || undefined}>
+        <div className="k-chart-frame">
+          <ChartState state={status.state} {...status.overlay} />
+        </div>
+      </div>
+    )
+  }
 
   if (sorted.length === 0) {
     return (

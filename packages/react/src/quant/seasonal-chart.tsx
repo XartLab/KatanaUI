@@ -18,12 +18,9 @@ import { formatPercentChange } from '../lib/chart/format/index.ts'
 import { ChartLegend, ChartLegendLayout, type ChartLegendPosition } from '../lib/chart/chart-kit/chart-legend.tsx'
 import { LcdTooltip } from '../lib/chart/chart-kit/lcd-tooltip.tsx'
 import { tooltipRows, type TooltipMode } from '../lib/chart/chart-kit/tooltip-rows.ts'
-import {
-  chartTickCount,
-  chartTierParts,
-  useChartTier,
-  useElementHeight,
-} from '../lib/chart/chart-kit/use-chart-tier.ts'
+import { chartTickCount, chartTierParts, useChartTier, useElementSize } from '../lib/chart/chart-kit/use-chart-tier.ts'
+import { labelStride } from '../lib/chart/chart-kit/use-element-width.ts'
+import { fontFor, measureText } from '../lib/text-measure.ts'
 import { assignSeries } from '../lib/chart/chart-kit/series-colors.ts'
 import { extent, linePath, lonePath, makePlot, pct, PLOT_W, type GapMode } from '../lib/chart/series-geometry.ts'
 import { MONTH_START_DAYS, nearestDay, seasonalDayText, YEAR_DAYS, type SeasonalInputYear } from './seasonal-model.ts'
@@ -101,8 +98,11 @@ export function SeasonalChart({
   const measuredTier = useChartTier(root)
   const tier = fill ? measuredTier : 'full'
   const parts = chartTierParts(tier)
-  const measured = useElementHeight(plotRef)
+  const { width: plotWidth, height: measured } = useElementSize(plotRef)
   const plotHeight = fill ? (measured > 0 ? measured : FALLBACK_FILL_HEIGHT) : height
+  // 月份字放不下就隔几个写一个（#294：240–360px 宽时十二个月份字叠在一起）。字宽按最长的那个月名量（num-sm，10px）。
+  const monthWidth = Math.max(...labels.months.map((month) => measureText(month, fontFor(400, 10, '--font-num-small'))))
+  const monthStride = labelStride(plotWidth, MONTH_START_DAYS.length, monthWidth)
   const known = (entry: SeasonalInputYear) => entry.points.filter((point) => point.pct !== null).length
   // 有数的点不足两个的年不画（同以前）；整年都是 null 的也不画。
   const usable = years.filter((entry) => known(entry) >= 2)
@@ -321,11 +321,13 @@ export function SeasonalChart({
           </div>
           {parts.axes && (
             <div className="k-plot-xaxis k-seasonal-xaxis" aria-hidden="true">
-              {MONTH_START_DAYS.map((start, index) => (
-                <span key={start} style={{ left: pct(xOfDay(start)) }} data-align={index === 0 ? 'start' : 'mid'}>
-                  {labels.months[index]}
-                </span>
-              ))}
+              {MONTH_START_DAYS.map((start, index) =>
+                index % monthStride === 0 ? (
+                  <span key={start} style={{ left: pct(xOfDay(start)) }} data-align={index === 0 ? 'start' : 'mid'}>
+                    {labels.months[index]}
+                  </span>
+                ) : null,
+              )}
             </div>
           )}
         </div>

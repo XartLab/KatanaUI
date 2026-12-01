@@ -45,7 +45,8 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  color: var(--k-content-secondary-foreground);
+  /* 静态图例与共用图例（ChartLegend）同一种字色（#294 统一）。 */
+  color: var(--k-content-body-foreground);
   font: var(--text-caption) var(--font-sans-small);
 }
 .k-kpi-legend li {

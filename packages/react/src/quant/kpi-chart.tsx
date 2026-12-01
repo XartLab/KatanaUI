@@ -355,6 +355,8 @@ export function KpiChart({
               title={header(linkedIndex)}
               rows={sharedRows(tipSeries, linkedIndex, { format })}
               text={summary(linkedIndex)}
+              ticks={parts.axes && scale === 'shared' ? plot.ticks.map((tick) => tick.y) : undefined}
+              plotHeight={plotHeight}
             />
           </>
         )}

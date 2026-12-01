@@ -57,6 +57,21 @@ export function spreadLabels(ys: readonly number[], gap: number, lo: number, hi:
 const rankOf = (ys: readonly number[], index: number) =>
   ys.filter((y, i) => y < ys[index]! || (y === ys[index] && i < index)).length
 
+/**
+ * value 模式的纵轴至少跨「最大绝对值 × SLOPE_MIN_SPAN」（#294：只有一项、或几项挤在一起时，10 → 10.7 的斜线撑满整个高度，看着像暴涨）。
+ * 0.25：10 → 10.7（+7%）画出来约占四分之一高；值本来就散开（跨度够）的图一个像素不变。
+ */
+export const SLOPE_MIN_SPAN = 0.25
+
+/** 纵轴的上下界：跨度不够 SLOPE_MIN_SPAN 时以中点为心对称撑开。全是 0 时照旧（lo === hi，画在中线）。纯函数。 */
+export function slopeDomain(lo: number, hi: number): [number, number] {
+  if (!Number.isFinite(lo) || !Number.isFinite(hi)) return [lo, hi]
+  const need = Math.max(Math.abs(lo), Math.abs(hi)) * SLOPE_MIN_SPAN
+  if (!(hi - lo < need)) return [lo, hi]
+  const mid = (lo + hi) / 2
+  return [mid - need / 2, mid + need / 2]
+}
+
 /** 排版：纵轴在 [top, bottom]（SVG 坐标，top < bottom）。value 模式按全体值的最小到最大线性铺开，值大的在上；rank 模式名次按等距铺开，第 1 名在上。 */
 export function slopeLayout(
   items: readonly SlopeItem[],
@@ -74,8 +89,7 @@ export function slopeLayout(
     y1 = ranks(after).map(at)
   } else {
     const all = [...before, ...after].filter((value) => Number.isFinite(value))
-    const lo = Math.min(...all)
-    const hi = Math.max(...all)
+    const [lo, hi] = slopeDomain(Math.min(...all), Math.max(...all))
     const at = (value: number) =>
       hi === lo ? (top + bottom) / 2 : bottom - ((value - lo) / (hi - lo)) * (bottom - top)
     y0 = before.map(at)

@@ -33,7 +33,7 @@ import {
 import { ChartActions } from '../lib/chart/chart-kit/chart-actions.tsx'
 import { ChartTable, type ChartViewProps } from '../lib/chart/chart-kit/chart-table.tsx'
 import { DotFill, useDotId } from '../lib/chart/chart-kit/dot-fill.tsx'
-import { EndMarker } from '../lib/chart/chart-kit/end-marker.tsx'
+import { EndMarker, endLabelLift } from '../lib/chart/chart-kit/end-marker.tsx'
 import { LcdTooltip } from '../lib/chart/chart-kit/lcd-tooltip.tsx'
 import { PlotGrid, PlotYAxis } from '../lib/chart/chart-kit/plot-axes.tsx'
 import {
@@ -409,6 +409,12 @@ export function BrushChart({
             x={plot.xAt(endIndex)}
             y={plot.yAt(endValue)}
             value={active === null && parts.axes ? formatValue(endValue) : undefined}
+            lift={endLabelLift(
+              slice
+                .slice(Math.max(0, endIndex - 8), endIndex + 1)
+                .map((value) => plot.yAt(Number(value ?? Number.NaN))),
+              H,
+            )}
           />
         )}
         {active === null && linked && linkedIndex !== null && parts.axes && (
@@ -422,6 +428,8 @@ export function BrushChart({
             <CrosshairReadout
               title={formatX(window[0] + linkedIndex)}
               rows={[{ key: 'v', label, value: valueText(at(linkedIndex)) }]}
+              ticks={plot.ticks.map((tick) => tick.y)}
+              plotHeight={H}
             />
           </>
         )}
