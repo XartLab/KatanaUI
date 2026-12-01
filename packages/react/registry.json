@@ -4906,6 +4906,7 @@
       "description": "报价类读数卡的共用壳（2026-11-18）：variant=\"card\" 照 uiarc 的 Metric explorer 的结构，variant=\"tile\" 是 KPI 瓦片（原 SparkTile）。卡：标题、大号当前值、较前日 / 周 / 月 / 年的变化（涨跌色）、迷你走势线（1 月 / 3 月 / 6 月 / 1 年分段）、可选阶段带（五档边界与文案由调用方给）、来源与更新时间一行；MetricCardGrid 把卡排成墙。组件只画不算，数据与文字都由调用方传，没有数据就是空态。",
       "registryDependencies": [
         "@katana/change-text",
+        "@katana/chart-kit",
         "@katana/cn",
         "@katana/fill",
         "@katana/metric-tile",
@@ -4929,6 +4930,7 @@
       "description": "MetricCard variant=\"tile\" 的瓦片本体（原 SparkTile 的画法）与它的几何 sparkTileShape。",
       "registryDependencies": [
         "@katana/change-text",
+        "@katana/chart-kit",
         "@katana/live",
         "@katana/live-line",
         "@katana/readout-value",
@@ -4949,6 +4951,7 @@
       "description": "照 TradingView 的 Mini Chart 小组件（2026-11-18 在浏览器里看的）：卡片上一行「品种图标 + 代码 + 角标」，一行「最新价 单位 + 涨跌幅」，下面是走势（Sparkline 的 area：线 2px 圆角、线下很淡的同色渐变、末端实心点加空心环）。给了毫秒时间戳与 domain，线只画到现在、右边留空；live 时价格滚动、涨跌幅闪色。没有基准线与坐标轴，默认不开悬停。",
       "registryDependencies": [
         "@katana/change-text",
+        "@katana/chart-kit",
         "@katana/cn",
         "@katana/quote-tone",
         "@katana/rolling-text",
@@ -5231,6 +5234,7 @@
       "title": "Spark Tile",
       "description": "KPI 瓦片：点阵小标签、LCD 数值、24px 迷你折线（可画阈值虚线）、一行变化说明；数据由调用方给，没有数据是空态，一行最多放 5 个。2026-11-18 起它就是 MetricCard variant=\"tile\"，SparkTile 留作兼容的旧名。",
       "registryDependencies": [
+        "@katana/chart-kit",
         "@katana/metric-card",
         "@katana/metric-tile"
       ],
@@ -5291,7 +5295,8 @@
       "description": "每组一条核密度曲线，上下叠着排，一眼比各组分布的位置、宽窄与形状（分位层、因子分组的收益分布）。带宽默认 Silverman 经验规则；给了基准线就画一条贯穿的虚线。分层是序数：线与点阵面取 seq 色阶（暗到亮），不用涨跌色。悬停或聚焦一条，其余变暗。功能参照 Arc Ridgeline，实现原创。",
       "registryDependencies": [
         "@katana/live-line",
-        "@katana/quote-tone"
+        "@katana/quote-tone",
+        "@katana/series-geometry"
       ],
       "files": [
         {
@@ -5326,9 +5331,11 @@
       "title": "Sparkline",
       "description": "一列数从旧到新，按容器的真实像素画（不拉伸、线宽 1.5px，高 80 以上 2px、圆角连接）。默认是线加线下渐变（贴线 22% 渐到 0），最新值处是实心点加常驻空心环；给毫秒时间戳与 domain 时横轴是整个交易时段、线只画到现在（对齐 TradingView Markets 页的日内图），可加右侧价格刻度、底部时间刻度与最新价价签；另有 line、baseline（基准上涨色下跌色）、bars、winloss（胜负格）四种画法。look 给两种可选画风（默认外观不变）：instrument 是把数据当科学档案来排版的仪器档案页（细线、一个信号色、点阵与角标、投影谱、极值与研究员批注、档案编号与来源行），ascii 是终端字形（块字符或盲文点阵、可换点阵字体）。可加基准虚线、最高最低点、右端最新值、成交量、断点、单调曲线；interactive 时悬停出一根竖线、吸附点与紧挨光标的三行读数（数值、日期、时间），键盘左右键走点。线色按最后值对基准（没基准按头尾），涨跌色跟涨跌配色走，没有数据只留「—」。",
       "registryDependencies": [
+        "@katana/chart-kit",
         "@katana/live",
         "@katana/live-line",
         "@katana/quote-tone",
+        "@katana/series-geometry",
         "@katana/sparkline-ascii",
         "@katana/sparkline-instrument",
         "@katana/sparkline-model",
@@ -5525,6 +5532,7 @@
       "title": "Treemap",
       "description": "一格一项，面积按大小，颜色按涨跌分七档（跟涨跌配色走），格子够大才写名字和数；点组头下钻，底部是色例。排布用 d3-hierarchy 的 squarify。从应用的分析视图提来。",
       "registryDependencies": [
+        "@katana/chart-kit",
         "@katana/live",
         "@katana/num",
         "@katana/treemap-model"
@@ -7499,6 +7507,7 @@
       "registryDependencies": [
         "@katana/cell-type",
         "@katana/change-text",
+        "@katana/chart-kit",
         "@katana/cn",
         "@katana/live",
         "@katana/rolling-text",
@@ -7975,6 +7984,7 @@
         "@katana/quant-format",
         "@katana/seasonal-model",
         "@katana/series-geometry",
+        "@katana/text-measure",
         "@katana/use-scrubber"
       ],
       "files": [
@@ -8136,6 +8146,7 @@
         "lucide-react@1.67.0"
       ],
       "registryDependencies": [
+        "@katana/chart-kit",
         "@katana/cn",
         "@katana/toggle-group",
         "@katana/walk-forward-model"
@@ -9881,7 +9892,9 @@
         "@katana/order-book",
         "@katana/scaled-decimal",
         "@katana/series-geometry",
-        "@katana/text-measure"
+        "@katana/severity",
+        "@katana/text-measure",
+        "@katana/trace-waterfall"
       ],
       "files": [
         {

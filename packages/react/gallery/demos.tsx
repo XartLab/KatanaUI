@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 import {
+  DepthMarkersContract,
   GaugeBarContract,
   LimitLadderContract,
   MiniChartContract,
@@ -473,7 +474,12 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
   'derivatives-board': DerivativesBoardDemo,
   'options-chain': OptionsChainDemo,
   'order-book': OrderBookDemo,
-  'depth-chart': DepthChartDemo,
+  'depth-chart': () => (
+    <>
+      <DepthChartDemo />
+      <DepthMarkersContract />
+    </>
+  ),
   'trade-tape': TradeTapeDemo,
   'market-heatmap': MarketHeatmapDemo,
   'rating-text': RatingTextDemo,

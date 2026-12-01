@@ -12,6 +12,11 @@
 
 | 属性 | 类型 | 默认 | 说明 |
 | --- | --- | --- | --- |
+| `loading` | `boolean` | — | Loading: axes and grid stay, no data is drawn; the marker shows only after 200ms, so data that arrives sooner never flashes it. |
+| `loadingText` | `string` | — | Text next to the loading marker. |
+| `emptyText` | `string` | — | Title of the empty state; without it an empty chart draws nothing, as before. |
+| `emptyDescription` | `string` | — | Second line of the empty state. |
+| `error` | `ChartErrorInfo` | — | Error: wins over loading and empty. |
 | `blocks` * | `readonly TreemapBlock<T>[]` | — | The result of layoutTreemap. |
 | `heads` | `boolean` | `false` | Draw group headers (clickable to drill down); pass false after drilling down. |
 | `describe` * | `(data: T) => { name: string; text: string; change: number \| null }` | — | What to write on a cell: the name, the text of the number, and the change used for color (null means none). |

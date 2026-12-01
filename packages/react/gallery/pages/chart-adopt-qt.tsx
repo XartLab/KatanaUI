@@ -4,6 +4,7 @@
 import { useState, type ReactNode } from 'react'
 import { ToggleGroup, ToggleGroupItem } from '../../src'
 import type { GapMode } from '../../src/lib/chart/series-geometry.ts'
+import { DepthChart, type DepthMarker } from '../../src/blocks'
 import { LimitLadder, WalkForwardMatrix } from '../../src/quant'
 import {
   GaugeBar,
@@ -18,6 +19,7 @@ import {
 import { PhaseRow, type PhaseStatus } from '../chart-contract-kit'
 import { DEMO_WALK_FORWARD, dateText, pct1, ratio0 } from '../research-data'
 import { WALK_FORWARD_LABELS } from '../usage/WalkForwardMatrixUsage'
+import { DEPTH_ASKS, DEPTH_BIDS, DEPTH_LABELS, MEME_ASKS, MEME_BIDS } from './chart-adopt-bl'
 import { Row } from './parts'
 import { LADDER_LABELS, LADDER_LEVELS } from './quant'
 
@@ -413,5 +415,70 @@ export function WalkForwardContract() {
         )}
       />
     </Row>
+  )
+}
+
+// ———————————————————————— DepthChart 价位竖线（#295 留下的一项）
+
+const MARKERS: DepthMarker[] = [
+  { price: 99.82, label: '买单', severity: 'neutral' },
+  { price: 100.12, label: '止盈', severity: 'ok' },
+  { price: 100.36, label: '强平价', severity: 'danger' },
+]
+const CLOSE_MARKERS: DepthMarker[] = [
+  { price: 100.2, label: '挂单', severity: 'neutral' },
+  { price: 100.21, label: '强平价', severity: 'danger' },
+  { price: 100.215, label: '止损', severity: 'warn' },
+]
+const OUTSIDE_MARKERS: DepthMarker[] = [
+  { price: 98.5, label: '强平价（多）', severity: 'danger' },
+  { price: 101.6, label: '强平价（空）', severity: 'danger' },
+  { price: 100.05, label: '挂单', severity: 'neutral' },
+]
+
+export function DepthMarkersContract() {
+  const depth = (markers: readonly DepthMarker[], extra: object = {}) => (
+    <DepthChart
+      bids={DEPTH_BIDS}
+      asks={DEPTH_ASKS}
+      priceDecimals={2}
+      sizeDecimals={3}
+      height={200}
+      labels={DEPTH_LABELS}
+      markers={markers}
+      {...extra}
+    />
+  )
+  return (
+    <>
+      <Row name="价位竖线">
+        <div style={{ width: '100%', maxWidth: 560 }}>{depth(MARKERS)}</div>
+      </Row>
+      <p className="gal-note">
+        演示数据。强平价、挂单价这类由调用方传（price、label、severity）：1px
+        虚线，悬停那条变实线；字在底边往上一行，不碰顶上的中间价字与右边的纵轴字；颜色走 severity。
+      </p>
+      <Row name="价位竖线：最坏情况">
+        <div style={cases}>
+          <Case name="三条线几乎重合（差 0.01）" width={360}>
+            {depth(CLOSE_MARKERS)}
+          </Case>
+          <Case name="两条在横轴范围外（rangePct 0.3）" width={360}>
+            {depth(OUTSIDE_MARKERS, { rangePct: 0.3 })}
+          </Case>
+          <Case name="8 位小数的币价" width={360}>
+            <DepthChart
+              bids={MEME_BIDS}
+              asks={MEME_ASKS}
+              priceDecimals={8}
+              sizeDecimals={0}
+              height={180}
+              labels={DEPTH_LABELS}
+              markers={[{ price: 0.00001231, label: '强平价', severity: 'danger' }]}
+            />
+          </Case>
+        </div>
+      </Row>
+    </>
   )
 }

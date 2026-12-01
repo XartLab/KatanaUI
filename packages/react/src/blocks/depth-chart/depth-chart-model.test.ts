@@ -1,6 +1,14 @@
 // SPDX-License-Identifier: MIT
 import { describe, expect, it } from 'vite-plus/test'
-import { buildDepth, depthAt, depthPrices, formatDepthOffset, stepAreaPath, stepLinePath } from './depth-chart-model.ts'
+import {
+  buildDepth,
+  depthAt,
+  depthPrices,
+  formatDepthOffset,
+  markerLabelRows,
+  stepAreaPath,
+  stepLinePath,
+} from './depth-chart-model.ts'
 
 const P = { priceDecimals: 2, sizeDecimals: 3 }
 const bids = [
@@ -90,5 +98,24 @@ describe('距中间价百分比', () => {
   it('中间价为 100.005 时，最优买价 100 的偏差显示为 0.00%', () => {
     const model = buildDepth([{ price: 100, size: 1 }], [{ price: 100.01, size: 1 }], P)
     expect(formatDepthOffset(depthAt(model, 100)!.offsetPct)).toBe('0.00%')
+  })
+})
+
+describe('价位竖线的字排行（#294）', () => {
+  it('不叠的都在最底一行；几乎重合的往上挪；超过三行叠在最上一行', () => {
+    const box = (x: number) => ({ x, width: 60, align: 'start' as const })
+    expect(markerLabelRows([box(10), box(200)], 400)).toEqual([0, 0])
+    expect(markerLabelRows([box(100), box(101), box(102), box(103)], 400)).toEqual([0, 1, 2, 2])
+  })
+  it('靠右的字在线的左边；贴边的夹进图里再比', () => {
+    expect(
+      markerLabelRows(
+        [
+          { x: 390, width: 60, align: 'start' },
+          { x: 400, width: 60, align: 'end' },
+        ],
+        400,
+      ),
+    ).toEqual([0, 1])
   })
 })

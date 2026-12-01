@@ -174,3 +174,27 @@ describe('读数类小件的缺数据', () => {
     expect(html).toContain('role="alert"')
   })
 })
+
+describe('深度图价位竖线', () => {
+  it('范围内画虚线与字，范围外不画线、在边上写带箭头的字', async () => {
+    const { DepthChart } = await import('../blocks/depth-chart/depth-chart.tsx')
+    const labels = { chart: 'c', bid: 'b', ask: 'a', mid: 'm', total: 't', offset: 'o', empty: 'e' }
+    const html = renderToStaticMarkup(
+      <DepthChart
+        bids={[{ price: 99, size: 1 }]}
+        asks={[{ price: 101, size: 1 }]}
+        priceDecimals={2}
+        sizeDecimals={0}
+        labels={labels}
+        markers={[
+          { price: 100.5, label: 'Liq', severity: 'danger' },
+          { price: 200, label: 'Far' },
+        ]}
+      />,
+    )
+    expect(html.match(/k-th-vline/g)).toHaveLength(1)
+    expect(html).toContain('Liq 100.50')
+    expect(html).toContain('data-edge="after"')
+    expect(html).toContain('Far 200.00 →')
+  })
+})
