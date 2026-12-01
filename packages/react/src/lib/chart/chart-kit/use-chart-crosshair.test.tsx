@@ -5,7 +5,7 @@ import { act, createElement, useEffect, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 import { LinkGroupProvider, createLinkHub, type LinkHub } from '../../link-group.tsx'
-import { useChartCrosshair, type ChartCrosshair } from './use-chart-crosshair.ts'
+import { nearestTimeIndex, useChartCrosshair, type ChartCrosshair } from './use-chart-crosshair.ts'
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
 type Probe = { group: string | null; times: readonly number[] }
@@ -189,5 +189,37 @@ describe('useChartCrosshair', () => {
     expect(hub.get('A').crosshairTime).toBe(4000)
     view.unmount()
     expect(hub.get('A').crosshairTime).toBeNull()
+  })
+
+  it('联动的一方拿到 linkedIndex：自己里离那一刻最近的格，用来写读数；自己在走时没有', () => {
+    const hub = createLinkHub()
+    const view = mount(hub, [
+      { group: 'A', times: TIMES },
+      { group: 'A', times: [1000, 2600, 4000] },
+    ])
+    act(() => view.cross(0).scrub.set(2))
+    expect(view.cross(0).linkedIndex).toBeNull()
+    expect(view.cross(1)).toMatchObject({ linked: true, linkedIndex: 1 })
+    act(() => view.cross(0).scrub.set(null))
+    expect(view.cross(1).linkedIndex).toBeNull()
+    view.unmount()
+  })
+})
+
+describe('nearestTimeIndex', () => {
+  it('取最近的一格，相等取前一格；首末之外、空、null 是 null', () => {
+    const times = [10, 20, 40]
+    expect(nearestTimeIndex(times, 10)).toBe(0)
+    expect(nearestTimeIndex(times, 14)).toBe(0)
+    expect(nearestTimeIndex(times, 15)).toBe(0)
+    expect(nearestTimeIndex(times, 16)).toBe(1)
+    expect(nearestTimeIndex(times, 31)).toBe(2)
+    expect(nearestTimeIndex(times, 40)).toBe(2)
+    expect(nearestTimeIndex(times, 9)).toBeNull()
+    expect(nearestTimeIndex(times, 41)).toBeNull()
+    expect(nearestTimeIndex([], 10)).toBeNull()
+    expect(nearestTimeIndex(times, null)).toBeNull()
+    expect(nearestTimeIndex(times, Number.NaN)).toBeNull()
+    expect(nearestTimeIndex([5], 5)).toBe(0)
   })
 })

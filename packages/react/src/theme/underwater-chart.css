@@ -111,3 +111,30 @@
   margin-left: var(--k-plot-gutter, 56px);
   margin-top: 4px;
 }
+/* 图表契约接入（#288）：填满外框（height='fill'）时绘图区吃掉头与横轴以外的高度；只画数据（< 50px）不留刻度字的位置；
+   没数据（加载、空、出错）时不接指针。 */
+.k-uw[data-fill] {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.k-uw[data-fill] > .k-uw-body {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 0;
+}
+.k-uw[data-fill] .k-uw-main {
+  flex: 1 1 0;
+  min-height: 0;
+}
+.k-uw[data-fill] .k-uw-main > svg {
+  position: absolute;
+  inset: 0;
+}
+.k-uw-body[data-parts='data-only'] {
+  --k-plot-gutter: 0px;
+}
+.k-uw-main:not([role]) {
+  cursor: default;
+}

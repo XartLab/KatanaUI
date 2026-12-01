@@ -176,3 +176,31 @@
   font: var(--text-body) var(--font-sans);
   text-align: center;
 }
+/* 图表契约接入（#288）：填满外框（chartHeight='fill'）时主图吃掉余下的高度；只画数据（< 50px）不留刻度字的位置；
+   没数据（加载、空、出错）时主图照画网格，状态盖在上面。 */
+.k-vs[data-fill] {
+  height: 100%;
+}
+.k-vs[data-fill] > .k-vs-body {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 0;
+}
+.k-vs[data-fill] .k-vs-plots {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 0;
+}
+.k-vs[data-fill] .k-vs-main {
+  flex: 1 1 0;
+  min-height: 0;
+}
+.k-vs[data-fill] .k-vs-main > svg {
+  position: absolute;
+  inset: 0;
+}
+.k-vs-body[data-parts='data-only'] .k-vs-plots {
+  margin-left: 0;
+}

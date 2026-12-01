@@ -4,9 +4,14 @@
 // 不用涨跌色，涨跌色也不上面积（dataviz §2、卡 QuantileLayers）；面的纹理与强调色都读 chart-kit 的变量。
 // 悬停或聚焦一条，其余变暗，读数行写这一条的整句；上下键在条间走。带宽默认 Silverman 经验规则（见 ridgeline-model.ts）。
 // 功能参照 Arc Ridgeline（uiarc.dev，2026-11-14 读，页面只写了这个名字），实现原创。文字全由 props 传。
+// 契约接入 1（#288）：三种状态（没有任何有数的组时给了 emptyText 才盖空态；盖在一块 160px 高的框上，框与有数据时的图同宽）。
+// 不接：图例（每条左侧直接写名字）、提示框模式（没有提示窗，读数行写整句）、变矮三档（图按宽度等比缩放，没有定高的外框）、
+// 缺数据画法（是分布不是时间序列：非有限数本来就不进核密度）、十字线联动（横轴是数值不是时刻）。
 import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { linearScale, niceTicks } from '../lib/chart/chart-scale.ts'
 import { ChartActions } from '../lib/chart/chart-kit/chart-actions.tsx'
+import { ChartState } from '../lib/chart/chart-kit/chart-state.tsx'
+import { chartStatus, type ChartStatusProps } from '../lib/chart/chart-kit/chart-status.ts'
 import { ChartTable, type ChartViewProps } from '../lib/chart/chart-kit/chart-table.tsx'
 import { DotFill, useDotId } from '../lib/chart/chart-kit/dot-fill.tsx'
 import { seqColor } from '../lib/chart/chart-kit/series-colors.ts'
@@ -18,28 +23,29 @@ const LEFT = 104
 const RIGHT = 12
 const AXIS = 28
 
-export type RidgelineProps = ChartViewProps & {
-  groups: readonly RidgeGroup[]
-  /** 整张图的读屏名。 */
-  label: string
-  /** 一条的整句（读屏名与读数行）：由调用方按界面语言写。 */
-  describe: (group: RidgeGroup, stats: RidgeStats) => string
-  /** 数值怎么写（横轴刻度）。 */
-  formatValue?: (value: number) => string
-  /** 参照线的位置（如 0）；给了就画一条贯穿的虚线。 */
-  baseline?: number
-  /** 横轴范围；不给取全体数据加两头各 3 个带宽。 */
-  domain?: readonly [number, number]
-  /** 核密度的带宽；不给每组用 Silverman 规则。 */
-  bandwidth?: number
-  /** 一行的高（viewBox 单位）。 */
-  rowHeight?: number
-  /** 最高的山峰是一行高的几倍：大于 1 山脊会叠进上一行（经典的 joyplot 形）。视觉取值，待定。 */
-  overlap?: number
-  /** 没有悬停也没有聚焦时读数行写什么。 */
-  idle?: ReactNode
-  className?: string
-}
+export type RidgelineProps = ChartViewProps &
+  ChartStatusProps & {
+    groups: readonly RidgeGroup[]
+    /** 整张图的读屏名。 */
+    label: string
+    /** 一条的整句（读屏名与读数行）：由调用方按界面语言写。 */
+    describe: (group: RidgeGroup, stats: RidgeStats) => string
+    /** 数值怎么写（横轴刻度）。 */
+    formatValue?: (value: number) => string
+    /** 参照线的位置（如 0）；给了就画一条贯穿的虚线。 */
+    baseline?: number
+    /** 横轴范围；不给取全体数据加两头各 3 个带宽。 */
+    domain?: readonly [number, number]
+    /** 核密度的带宽；不给每组用 Silverman 规则。 */
+    bandwidth?: number
+    /** 一行的高（viewBox 单位）。 */
+    rowHeight?: number
+    /** 最高的山峰是一行高的几倍：大于 1 山脊会叠进上一行（经典的 joyplot 形）。视觉取值，待定。 */
+    overlap?: number
+    /** 没有悬停也没有聚焦时读数行写什么。 */
+    idle?: ReactNode
+    className?: string
+  }
 
 export function Ridgeline({
   groups,
@@ -60,7 +66,16 @@ export function Ridgeline({
   onFullscreen,
   onCopyImage,
   source,
+  loading,
+  loadingText,
+  emptyText,
+  emptyDescription,
+  error,
 }: RidgelineProps) {
+  const status = chartStatus(
+    { loading, loadingText, emptyText, emptyDescription, error },
+    groups.some((group) => group.values.some((value) => Number.isFinite(value))),
+  )
   const [tableView, setTableView] = useState(false)
   const [hover, setHover] = useState<number | null>(null)
   const [focus, setFocus] = useState<number | null>(null)
@@ -91,6 +106,20 @@ export function Ridgeline({
     setTab(next)
     refs.current[next]?.focus()
   }
+
+  if (!status.ready && status.covered)
+    return (
+      <figure
+        className={`k-ridge${className ? ` ${className}` : ''}`}
+        data-slot="ridgeline"
+        data-state={status.state ?? undefined}
+        aria-busy={loading || undefined}
+      >
+        <div className="k-chart-frame" aria-label={label} role="group">
+          <ChartState state={status.state} {...status.overlay} />
+        </div>
+      </figure>
+    )
 
   return (
     <figure className={`k-ridge${className ? ` ${className}` : ''}`} data-slot="ridgeline">

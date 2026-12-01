@@ -5,9 +5,22 @@
 //   拖窗口中间平移、拖两端缩放、点窗口外的地方把窗口移到那里居中；三处都是 role="slider"，←→ 一点、Shift+←→ 三点、Home / End 到头尾。
 //   主图上指针或 ←→ 扫读，十字线与读数跟着走（useScrubber）。
 // 右上三件（dataviz §4：表格视图是无障碍兜底，必须有，KatanaUI #165）：表格写窗口里的那一段（一行一个点：横轴、值），概览条照旧在下面可拖。
-import { useState, type KeyboardEvent, type PointerEvent } from 'react'
+// 契约接入 1（#288）：三种状态（loading / error / 没有有数的点时给了 emptyText 盖空态）；缺数据（values 里的 null 按 gaps 画，主图与概览条同一画法）；
+// height='fill' 时按外框高度三档让位（矮档不画右上按钮与概览条，最矮只画线）；十字线联动（linkGroup + times，联动的一方在左上角写读数）。
+// 只有一条序列：提示框两种模式结果相同，不另设；没有图例。
+import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { cn } from '../lib/cn.ts'
-import { SCRUB_BIG_STEP, useScrubber } from '../lib/use-scrubber.ts'
+import { SCRUB_BIG_STEP } from '../lib/use-scrubber.ts'
+import { ChartState } from '../lib/chart/chart-kit/chart-state.tsx'
+import { chartStatus, type ChartStatusProps } from '../lib/chart/chart-kit/chart-status.ts'
+import { CrosshairReadout } from '../lib/chart/chart-kit/crosshair-readout.tsx'
+import { useChartCrosshair } from '../lib/chart/chart-kit/use-chart-crosshair.ts'
+import {
+  chartTickCount,
+  chartTierParts,
+  useChartTier,
+  useElementHeight,
+} from '../lib/chart/chart-kit/use-chart-tier.ts'
 import {
   BRUSH_MIN_SPAN,
   brushIndexAt,
@@ -23,7 +36,20 @@ import { DotFill, useDotId } from '../lib/chart/chart-kit/dot-fill.tsx'
 import { EndMarker } from '../lib/chart/chart-kit/end-marker.tsx'
 import { LcdTooltip } from '../lib/chart/chart-kit/lcd-tooltip.tsx'
 import { PlotGrid, PlotYAxis } from '../lib/chart/chart-kit/plot-axes.tsx'
-import { areaPath, extent, linePath, makePlot, pct, PLOT_W } from '../lib/chart/series-geometry.ts'
+import {
+  areaPath,
+  extent,
+  linePath,
+  lonePath,
+  makePlot,
+  pct,
+  PLOT_W,
+  type GapMode,
+  type SeriesValue,
+} from '../lib/chart/series-geometry.ts'
+
+const finiteOnly = (values: readonly SeriesValue[]): number[] =>
+  values.filter((value): value is number => value !== null && Number.isFinite(value))
 
 export type BrushLabels = {
   /** 窗口左端手柄的读屏名。 */
@@ -35,7 +61,8 @@ export type BrushLabels = {
 }
 
 export type BrushStripProps = {
-  values: readonly number[]
+  /** null 是缺数据（按 gaps 画）。 */
+  values: readonly SeriesValue[]
   /** 当前窗口 [起, 止)（受控）。 */
   value?: BrushWindow
   onValueChange?: (window: BrushWindow) => void
@@ -47,6 +74,8 @@ export type BrushStripProps = {
   labels: BrushLabels
   minSpan?: number
   height?: number
+  /** 缺数据怎么画（同主图）。 */
+  gaps?: GapMode
   className?: string
 }
 
@@ -63,6 +92,7 @@ export function BrushStrip({
   labels,
   minSpan = BRUSH_MIN_SPAN,
   height = 40,
+  gaps,
   className,
 }: BrushStripProps) {
   const count = values.length
@@ -70,7 +100,7 @@ export function BrushStrip({
   const window: BrushWindow = value ?? legacyWindow ?? [0, count]
   const onWindowChange = (next: BrushWindow) => (onValueChange ?? legacyChange)?.(next)
   const [drag, setDrag] = useState<Drag | null>(null)
-  const plot = makePlot(count, extent(values), { height, padTop: 4, padBottom: 4, exact: true })
+  const plot = makePlot(count, extent(finiteOnly(values)), { height, padTop: 4, padBottom: 4, exact: true })
   const dotId = useDotId('brush-strip')
   const [start, end] = window
 
@@ -130,8 +160,8 @@ export function BrushStrip({
         <defs>
           <DotFill id={dotId} color="color-mix(in srgb, var(--k-content-primary-foreground) 45%, transparent)" />
         </defs>
-        <path className="k-brush-strip-area" fill={`url(#${dotId})`} d={areaPath(values, plot, plot.domain[0])} />
-        <path className="k-brush-strip-line" d={linePath(values, plot)} />
+        <path className="k-brush-strip-area" fill={`url(#${dotId})`} d={areaPath(values, plot, plot.domain[0], gaps)} />
+        <path className="k-brush-strip-line" d={linePath(values, plot, gaps)} />
       </svg>
       <div className="k-brush-dim" style={{ left: 0, width: `${left}%` }} />
       <div className="k-brush-dim" style={{ left: `${left + width}%`, right: 0 }} />
@@ -190,32 +220,39 @@ export function BrushStrip({
   )
 }
 
-export type BrushChartProps = ChartViewProps & {
-  /** 整段序列，从旧到新；主图画窗口里的那段，概览条画全部。 */
-  values: readonly number[]
-  /** 整张图的读屏名。 */
-  label: string
-  /** 第几个点写成什么（时间轴刻度与读数都用它）；由调用方定格式。 */
-  formatX: (index: number) => string
-  formatValue: (value: number) => string
-  labels: BrushLabels
-  /** 受控窗口 [起, 止)；不给就自己管，起点是 defaultValue 或整段。 */
-  value?: BrushWindow
-  defaultValue?: BrushWindow
-  onValueChange?: (window: BrushWindow) => void
-  /** @deprecated 用 `value`（G5 统一受控值的名字）；下一个版本删。 */
-  window?: BrushWindow
-  /** @deprecated 用 `defaultValue`；下一个版本删。 */
-  defaultWindow?: BrushWindow
-  /** @deprecated 用 `onValueChange`；下一个版本删。 */
-  onWindowChange?: (window: BrushWindow) => void
-  minSpan?: number
-  /** 主图高（px）。 */
-  height?: number
-  /** 概览条高（px）。 */
-  brushHeight?: number
-  className?: string
-}
+export type BrushChartProps = ChartViewProps &
+  ChartStatusProps & {
+    /** 整段序列，从旧到新；主图画窗口里的那段，概览条画全部。null 是缺数据（按 gaps 画）。 */
+    values: readonly SeriesValue[]
+    /** 整张图的读屏名。 */
+    label: string
+    /** 第几个点写成什么（时间轴刻度与读数都用它）；由调用方定格式。 */
+    formatX: (index: number) => string
+    formatValue: (value: number) => string
+    labels: BrushLabels
+    /** 受控窗口 [起, 止)；不给就自己管，起点是 defaultValue 或整段。 */
+    value?: BrushWindow
+    defaultValue?: BrushWindow
+    onValueChange?: (window: BrushWindow) => void
+    /** @deprecated 用 `value`（G5 统一受控值的名字）；下一个版本删。 */
+    window?: BrushWindow
+    /** @deprecated 用 `defaultValue`；下一个版本删。 */
+    defaultWindow?: BrushWindow
+    /** @deprecated 用 `onValueChange`；下一个版本删。 */
+    onWindowChange?: (window: BrushWindow) => void
+    minSpan?: number
+    /** 主图高（px）；'fill' 填满外框（给外框定高），这时按外框高度三档让位。 */
+    height?: number | 'fill'
+    /** 概览条高（px）。 */
+    brushHeight?: number
+    /** 缺数据（null）怎么画：'break'（默认）、'connect'、`{ maxGap: n }`。 */
+    gaps?: GapMode
+    /** 联动组：同组的图共用十字线时刻。要 times。 */
+    linkGroup?: string | null
+    /** 每个点的时刻（毫秒，升序，与 values 一样长）；联动要它。 */
+    times?: readonly number[]
+    className?: string
+  }
 
 const X_TICKS = 4
 
@@ -234,6 +271,14 @@ export function BrushChart({
   minSpan = BRUSH_MIN_SPAN,
   height = 160,
   brushHeight = 40,
+  gaps,
+  linkGroup = null,
+  times,
+  loading,
+  loadingText,
+  emptyText,
+  emptyDescription,
+  error,
   actionLabels,
   tableLabel,
   tableHead,
@@ -253,29 +298,69 @@ export function BrushChart({
     if (controlled === undefined) setInner(clamped)
     ;(onValueChange ?? onWindowChange)?.(clamped)
   }
+  const root = useRef<HTMLElement>(null)
+  const mainRef = useRef<HTMLDivElement>(null)
+  const fill = height === 'fill'
+  const measuredTier = useChartTier(root)
+  const tier = fill ? measuredTier : 'full'
+  const parts = chartTierParts(tier)
+  const measured = useElementHeight(mainRef)
+  const H = fill ? (measured > 0 ? measured : 96) : height
   const slice = values.slice(window[0], window[1])
-  const scrub = useScrubber({ count: slice.length })
-  const plot = makePlot(slice.length, extent(slice), { height })
+  const sliceTimes = times !== undefined && times.length === count ? times.slice(window[0], window[1]) : null
+  const { scrub, linked, linkedIndex } = useChartCrosshair({
+    group: sliceTimes ? linkGroup : null,
+    times: sliceTimes ?? slice.map((_, i) => i),
+  })
+  const status = chartStatus(
+    { loading, loadingText, emptyText, emptyDescription, error },
+    finiteOnly(values).length > 0,
+  )
+  const ready = status.ready
+  const pad = parts.axes ? 8 : 2
+  const plot = makePlot(slice.length, ready ? extent(finiteOnly(slice)) : [0, 1], {
+    height: H,
+    padTop: pad,
+    padBottom: pad,
+    tickCount: chartTickCount(H),
+  })
   const dotId = useDotId('brush-main')
-  const active = scrub.index
-  const value = active === null ? null : slice[active]!
+  const active = ready ? scrub.index : null
+  const at = (index: number) => slice[index] ?? null
+  const value = active === null ? null : at(active)
   const lastTick = Math.max(0, slice.length - 1)
+  const lastKnown = slice.findLastIndex((v) => v !== null && Number.isFinite(v))
   const xTicks = Math.min(X_TICKS, slice.length)
   const [tableView, setTableView] = useState(false)
+  const valueText = (v: SeriesValue) => (v !== null && Number.isFinite(v) ? formatValue(v) : '—')
+  if (status.bare) return null
+  const endIndex = active ?? lastKnown
+  const endValue = endIndex >= 0 ? at(endIndex) : null
 
   return (
-    <figure className={cn('k-brush', className)} data-slot="brush-chart" aria-label={label}>
-      <div className="k-dist-bar">
-        <ChartActions
-          labels={actionLabels}
-          tableView={tableView}
-          onTableView={setTableView}
-          onExport={onExport}
-          onFullscreen={onFullscreen}
-          onCopyImage={onCopyImage}
-        />
-      </div>
-      {tableView && (
+    <figure
+      ref={root}
+      className={cn('k-brush', className)}
+      data-slot="brush-chart"
+      aria-label={label}
+      data-state={status.state ?? undefined}
+      data-tier={tier}
+      data-fill={fill ? '' : undefined}
+      aria-busy={loading || undefined}
+    >
+      {parts.actions && ready && (
+        <div className="k-dist-bar">
+          <ChartActions
+            labels={actionLabels}
+            tableView={tableView}
+            onTableView={setTableView}
+            onExport={onExport}
+            onFullscreen={onFullscreen}
+            onCopyImage={onCopyImage}
+          />
+        </div>
+      )}
+      {tableView && parts.actions && ready && (
         <ChartTable
           slot="brush-table"
           label={tableLabel}
@@ -283,74 +368,115 @@ export function BrushChart({
           numeric={[1]}
           rows={slice.map((v, i) => ({
             key: String(window[0] + i),
-            cells: [formatX(window[0] + i), Number.isFinite(v) ? formatValue(v) : '—'],
+            cells: [formatX(window[0] + i), valueText(v)],
           }))}
         />
       )}
       <div
+        ref={mainRef}
         className="k-brush-main"
-        hidden={tableView}
-        style={{ height }}
+        hidden={tableView && parts.actions && ready}
+        style={fill ? undefined : { height: H }}
         data-slot="brush-main"
-        {...scrub.props}
+        data-parts={parts.axes ? undefined : 'data-only'}
+        {...(ready ? scrub.props : {})}
         aria-label={label}
         role="group"
       >
-        <svg viewBox={`0 0 ${PLOT_W} ${height}`} preserveAspectRatio="none" aria-hidden="true">
+        <svg viewBox={`0 0 ${PLOT_W} ${H}`} preserveAspectRatio="none" aria-hidden="true">
           <defs>
             <DotFill id={dotId} color="var(--k-heat-3)" />
           </defs>
-          <PlotGrid plot={plot} />
-          <path className="k-brush-area" fill={`url(#${dotId})`} d={areaPath(slice, plot, plot.domain[0])} />
-          <path className="k-brush-line" data-slot="brush-line" d={linePath(slice, plot)} />
+          {parts.axes && <PlotGrid plot={plot} />}
+          {ready && (
+            <>
+              <path className="k-brush-area" fill={`url(#${dotId})`} d={areaPath(slice, plot, plot.domain[0], gaps)} />
+              <path className="k-brush-line" data-slot="brush-line" d={linePath(slice, plot, gaps)} />
+              {lonePath(slice, plot, gaps) && (
+                <path
+                  className="k-brush-line"
+                  data-slot="brush-lone"
+                  d={lonePath(slice, plot, gaps)}
+                  strokeLinecap="round"
+                />
+              )}
+            </>
+          )}
         </svg>
-        <PlotYAxis plot={plot} format={formatValue} />
-        {slice.length > 0 && (
+        {parts.axes && ready && <PlotYAxis plot={plot} format={formatValue} />}
+        {ready && endValue !== null && Number.isFinite(endValue) && (
           <EndMarker
-            x={plot.xAt(active ?? lastTick)}
-            y={plot.yAt(slice[active ?? lastTick]!)}
-            value={active === null ? formatValue(slice[lastTick]!) : undefined}
+            x={plot.xAt(endIndex)}
+            y={plot.yAt(endValue)}
+            value={active === null && parts.axes ? formatValue(endValue) : undefined}
           />
         )}
-        {active !== null && value !== null && (
+        {active === null && linked && linkedIndex !== null && parts.axes && (
+          <>
+            <span
+              className="k-plot-cross"
+              data-slot="brush-cross"
+              data-linked=""
+              style={{ left: pct(plot.xAt(linkedIndex)) }}
+            />
+            <CrosshairReadout
+              title={formatX(window[0] + linkedIndex)}
+              rows={[{ key: 'v', label, value: valueText(at(linkedIndex)) }]}
+            />
+          </>
+        )}
+        <ChartState state={status.covered ? status.state : null} tier={tier} {...status.overlay} />
+        {active !== null && (
           <>
             <span className="k-plot-cross" data-slot="brush-cross" style={{ left: pct(plot.xAt(active)) }} />
             <LcdTooltip
               style={{ left: pct(plot.xAt(active)), top: 0 }}
               side={active > lastTick / 2 ? 'left' : 'right'}
               title={formatX(window[0] + active)}
-              rows={[{ key: 'v', label, value: formatValue(value) }]}
+              rows={[{ key: 'v', label, value: valueText(value) }]}
             />
           </>
         )}
       </div>
-      <div className="k-plot-xaxis" aria-hidden="true" hidden={tableView}>
-        {Array.from({ length: xTicks }, (_, i) => {
-          const at = xTicks === 1 ? 0 : Math.round((i / (xTicks - 1)) * lastTick)
-          return (
-            <span
-              key={at}
-              style={{ left: pct(plot.xAt(at)) }}
-              data-align={i === 0 ? 'start' : i === xTicks - 1 ? 'end' : 'mid'}
-            >
-              {formatX(window[0] + at)}
-            </span>
-          )
-        })}
-      </div>
-      <div className="k-plot-readout" data-slot="brush-readout" aria-live="polite" hidden={tableView}>
-        {active !== null && value !== null ? `${formatX(window[0] + active)}  ${formatValue(value)}` : null}
-      </div>
-      <BrushStrip
-        values={values}
-        value={window}
-        onValueChange={change}
-        formatX={formatX}
-        labels={labels}
-        minSpan={minSpan}
-        height={brushHeight}
-      />
-      {source === undefined ? null : <p className="k-dist-source">{source}</p>}
+      {parts.axes && ready && (
+        <div className="k-plot-xaxis" aria-hidden="true" hidden={tableView && parts.actions}>
+          {Array.from({ length: xTicks }, (_, i) => {
+            const at = xTicks === 1 ? 0 : Math.round((i / (xTicks - 1)) * lastTick)
+            return (
+              <span
+                key={at}
+                style={{ left: pct(plot.xAt(at)) }}
+                data-align={i === 0 ? 'start' : i === xTicks - 1 ? 'end' : 'mid'}
+              >
+                {formatX(window[0] + at)}
+              </span>
+            )
+          })}
+        </div>
+      )}
+      {parts.axes && ready && (
+        <div
+          className="k-plot-readout"
+          data-slot="brush-readout"
+          aria-live="polite"
+          hidden={tableView && parts.actions}
+        >
+          {active !== null ? `${formatX(window[0] + active)}  ${valueText(value)}` : null}
+        </div>
+      )}
+      {parts.actions && ready && (
+        <BrushStrip
+          values={values}
+          value={window}
+          onValueChange={change}
+          formatX={formatX}
+          labels={labels}
+          minSpan={minSpan}
+          height={brushHeight}
+          gaps={gaps}
+        />
+      )}
+      {source === undefined || tier === 'minimal' ? null : <p className="k-dist-source">{source}</p>}
     </figure>
   )
 }

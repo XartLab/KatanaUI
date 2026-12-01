@@ -4,7 +4,14 @@ import { readFileSync } from 'node:fs'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vite-plus/test'
 import { AnnotationTrack } from './annotation-track.tsx'
-import { countText, layoutAnnotations, worstTone, type AnnotationEvent } from './annotation-track-model.ts'
+import {
+  categoryColor,
+  countText,
+  dominantCategory,
+  layoutAnnotations,
+  worstTone,
+  type AnnotationEvent,
+} from './annotation-track-model.ts'
 
 const DOMAIN = [0, 1000] as const
 const at = (key: string, time: number, track = 'a', extra: Partial<AnnotationEvent> = {}): AnnotationEvent => ({
@@ -140,6 +147,39 @@ describe('AnnotationTrack 的画法', () => {
     expect(renderToStaticMarkup(<AnnotationTrack {...base} events={events} onSelect={() => {}} />)).toContain(
       'k-ann-hit',
     )
+  })
+})
+
+describe('分类色（#288，同「图上事件标记」）', () => {
+  it('序号 i 取 --series-{i+1}，第 7 类起与负数、小数取 --series-other', () => {
+    expect(categoryColor(0)).toBe('var(--series-1)')
+    expect(categoryColor(6)).toBe('var(--series-7)')
+    expect(categoryColor(7)).toBe('var(--series-other)')
+    expect(categoryColor(-1)).toBe('var(--series-other)')
+    expect(categoryColor(1.5)).toBe('var(--series-other)')
+  })
+
+  it('合并取条数最多的那类，并列取序号小的；没有分类是 undefined', () => {
+    expect(dominantCategory([2, 1, 2, 1, 3])).toBe(1)
+    expect(dominantCategory([3, 3, 0])).toBe(3)
+    expect(dominantCategory([undefined, undefined])).toBeUndefined()
+  })
+
+  it('同一时刻不止一类的圆点 mixed（细环）；只有一类不 mixed；分类写进 data-category 与 --k-ann-cat', () => {
+    const events = [
+      at('a', 500, 't', { category: 0 }),
+      at('b', 500, 't', { category: 2 }),
+      at('c', 500, 't', { category: 2 }),
+      at('d', 700, 't', { category: 1 }),
+    ]
+    const [first, second] = layoutAnnotations(events, DOMAIN).shown[0]!.items
+    expect(first).toMatchObject({ type: 'dot', category: 2, mixed: true })
+    expect(second).toMatchObject({ type: 'dot', category: 1 })
+    expect(second).not.toHaveProperty('mixed')
+    const html = renderToStaticMarkup(<AnnotationTrack events={events} domain={DOMAIN} label="轨道" />)
+    expect(html).toContain('data-category="2"')
+    expect(html).toContain('data-mixed=""')
+    expect(html).toContain('--k-ann-cat:var(--series-3)')
   })
 })
 

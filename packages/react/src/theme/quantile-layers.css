@@ -161,3 +161,20 @@
   color: var(--k-content-secondary-foreground);
   font: var(--text-caption) var(--font-sans-small);
 }
+/* 图表契约接入（#288）：填满外框（height='fill'）时绘图区吃掉余下的高度；只画数据（< 50px）不留刻度字与线尾标的位置。 */
+.k-ql[data-fill] {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.k-ql[data-fill] > .k-ql-plot {
+  flex: 1 1 0;
+  min-height: 0;
+}
+.k-ql[data-fill] > .k-ql-plot > svg {
+  position: absolute;
+  inset: 0;
+}
+.k-ql-plot[data-parts='data-only'] {
+  margin: 0;
+}

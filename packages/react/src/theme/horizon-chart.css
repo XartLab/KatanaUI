@@ -69,3 +69,7 @@
 .k-hz-value[data-tone='down'] {
   color: var(--pnl-down);
 }
+/* 图表契约接入（#288）：状态盖在行区上（行区是定位父级）；没有行时留三行高的空框，盖层居中。 */
+.k-hz-rows {
+  position: relative;
+}

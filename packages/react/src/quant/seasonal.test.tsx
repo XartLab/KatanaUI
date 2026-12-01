@@ -84,11 +84,12 @@ describe('SeasonalChart', () => {
     expect(html).toMatch(/k-seasonal-line is-bold"[^>]*data-year="2024"/)
   })
 
-  it('没有至少两个点的年：画空态', () => {
+  it('没有至少两个点的年：空态盖在照画的网格上（图表契约，#288）', () => {
     const html = renderToStaticMarkup(
       <SeasonalChart years={[{ year: 2025, points: [{ day: 1, pct: 0 }] }]} labels={labels} />,
     )
-    expect(html).toContain('seasonal-empty')
+    expect(html).toContain('data-state="empty"')
     expect(html).toContain('No data')
+    expect(html).not.toContain('data-slot="seasonal-line"')
   })
 })

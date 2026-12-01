@@ -2,8 +2,13 @@
 // 斜率图：每项一条线连「前」「后」两列，看再平衡前后的权重、因子排名的变化。线与点是中性墨色、涨跌色只上变化后的数字（跟 data-updown 走），
 // 两侧写名字与数，标签互相不重叠；rank 模式不看数值、只看名次的升降。悬停或聚焦一条，其余变暗，读数行写整句；上下键在条间走，Enter 选中。
 // 功能参照 Arc Slope chart（uiarc.dev，2026-11-14 读，页面只写了这个名字），实现原创；用在 RebalanceDesk 的差额。文字全由 props 传。
+// 契约接入 1（#288）：三种状态（没有项时给了 emptyText 才盖空态；盖在一块 160px 高的框上，同没有项时图的最小高）。
+// 不接：图例（两侧直接写名字）、提示框模式（没有提示窗，读数行写整句）、变矮三档（图按宽度等比缩放，没有定高的外框）、
+// 缺数据（只有前后两个值，少一个就画不出斜线：调用方不传这一项）、十字线联动（没有时间轴）。
 import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { ChartActions } from '../lib/chart/chart-kit/chart-actions.tsx'
+import { ChartState } from '../lib/chart/chart-kit/chart-state.tsx'
+import { chartStatus, type ChartStatusProps } from '../lib/chart/chart-kit/chart-status.ts'
 import { ChartTable, type ChartViewProps } from '../lib/chart/chart-kit/chart-table.tsx'
 import { fontFor, measureText, truncateText } from '../lib/text-measure.ts'
 import { slopeLayout, type SlopeItem, type SlopeMode } from './slope-model.ts'
@@ -15,24 +20,25 @@ const LABEL = 150
 /** 标签行距（viewBox 单位）：一行字 11px 的行高 16，留 2 的空隙。 */
 const GAP = 18
 
-export type SlopeChartProps = ChartViewProps & {
-  items: readonly SlopeItem[]
-  /** 整张图的读屏名。 */
-  label: string
-  /** 两列的列头，如「调整前」「调整后」。 */
-  columns: { before: string; after: string }
-  /** 一条的整句（读屏名与读数行）。 */
-  describe: (item: SlopeItem, change: number) => string
-  /** value：纵轴是数值；rank：纵轴是名次（第 1 名在上），线的涨跌看名次升降。 */
-  mode?: SlopeMode
-  /** 数值怎么写（两侧标签）；rank 模式写名次，传「第 n 名」这类。 */
-  formatValue?: (value: number) => string
-  /** 图高（viewBox 单位）；默认按条数每条 GAP 高、至少 160。 */
-  height?: number
-  onSelect?: (item: SlopeItem) => void
-  idle?: ReactNode
-  className?: string
-}
+export type SlopeChartProps = ChartViewProps &
+  ChartStatusProps & {
+    items: readonly SlopeItem[]
+    /** 整张图的读屏名。 */
+    label: string
+    /** 两列的列头，如「调整前」「调整后」。 */
+    columns: { before: string; after: string }
+    /** 一条的整句（读屏名与读数行）。 */
+    describe: (item: SlopeItem, change: number) => string
+    /** value：纵轴是数值；rank：纵轴是名次（第 1 名在上），线的涨跌看名次升降。 */
+    mode?: SlopeMode
+    /** 数值怎么写（两侧标签）；rank 模式写名次，传「第 n 名」这类。 */
+    formatValue?: (value: number) => string
+    /** 图高（viewBox 单位）；默认按条数每条 GAP 高、至少 160。 */
+    height?: number
+    onSelect?: (item: SlopeItem) => void
+    idle?: ReactNode
+    className?: string
+  }
 
 export function SlopeChart({
   items,
@@ -52,7 +58,13 @@ export function SlopeChart({
   onFullscreen,
   onCopyImage,
   source,
+  loading,
+  loadingText,
+  emptyText,
+  emptyDescription,
+  error,
 }: SlopeChartProps) {
+  const status = chartStatus({ loading, loadingText, emptyText, emptyDescription, error }, items.length > 0)
   const [tableView, setTableView] = useState(false)
   const H = height ?? Math.max(160, TOP + items.length * GAP + PAD)
   const rows = slopeLayout(items, { mode, top: TOP, bottom: H - PAD, labelGap: GAP })
@@ -110,6 +122,20 @@ export function SlopeChart({
       </>
     )
   }
+
+  if (!status.ready && status.covered)
+    return (
+      <figure
+        className={`k-slope${className ? ` ${className}` : ''}`}
+        data-slot="slope-chart"
+        data-state={status.state ?? undefined}
+        aria-busy={loading || undefined}
+      >
+        <div className="k-chart-frame" aria-label={label} role="group">
+          <ChartState state={status.state} {...status.overlay} />
+        </div>
+      </figure>
+    )
 
   return (
     <figure className={`k-slope${className ? ` ${className}` : ''}`} data-slot="slope-chart">

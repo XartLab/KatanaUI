@@ -7,11 +7,14 @@
  * 不另写一套（#1917 定的分工）。图表契约（XartLab/KatanaUI#281 模块 A）：三种状态 loading / empty / error 盖在绘图区上（lib/chart/chart-kit/chart-state，外框尺寸不变），
  * height='fill' 时外框变矮按 use-chart-tier 分三档（< 160px 不画图例，< 50px 只画数据）；提示窗的行由 tooltip-rows 的 sharedRows 产出。功能参照 affectUI 的 KPI Chart（affectui.com/components/kpi-chart，2026-11-23 读，Pro 件，页上没写许可证：只读说明、实现原创）。
  * 跟它不同：加了 normalized 纵轴（它只适合同单位的线）；线 2px 不填面、不用涨跌色（dataviz.md）。没有数据时写 emptyText，不画样本。包里不带语言。
+ * 契约接入 1（#288）：提示框两种模式（tooltipMode，默认 shared 不变）；缺数据（values 里的 null 按 gaps 画，单个点补圆点）；十字线联动（linkGroup + times，
+ * 联动的一方在绘图区左上角写那一刻的读数、圆点跟着走，不出浮窗）；纵轴单位（series.unit：第一种左轴、第二种右轴、第三种起不画并在开发时警告，只在 shared 纵轴）。
  */
-import { useRef, useState } from 'react'
+import { useRef, useState, type PointerEvent } from 'react'
 import { cn } from '../lib/cn.ts'
-import { useScrubber } from '../lib/use-scrubber.ts'
 import { assignSeries } from '../lib/chart/chart-kit/series-colors.ts'
+import { CrosshairReadout } from '../lib/chart/chart-kit/crosshair-readout.tsx'
+import { useChartCrosshair } from '../lib/chart/chart-kit/use-chart-crosshair.ts'
 import {
   ChartLegend,
   ChartLegendLayout,
@@ -20,7 +23,7 @@ import {
 } from '../lib/chart/chart-kit/chart-legend.tsx'
 import { ChartState, type ChartStateKind } from '../lib/chart/chart-kit/chart-state.tsx'
 import { LcdTooltip } from '../lib/chart/chart-kit/lcd-tooltip.tsx'
-import { sharedRows } from '../lib/chart/chart-kit/tooltip-rows.ts'
+import { sharedRows, tooltipRows, type TooltipMode, type TooltipSeries } from '../lib/chart/chart-kit/tooltip-rows.ts'
 import {
   chartTickCount,
   chartTierParts,
@@ -28,13 +31,24 @@ import {
   useElementHeight,
 } from '../lib/chart/chart-kit/use-chart-tier.ts'
 import { PlotGrid, PlotYAxis } from '../lib/chart/chart-kit/plot-axes.tsx'
-import { linePath, makePlot, pct, PLOT_W } from '../lib/chart/series-geometry.ts'
+import {
+  linePath,
+  lonePath,
+  makePlot,
+  pct,
+  PLOT_W,
+  unitAxes,
+  warnDroppedUnits,
+  type GapMode,
+  type Plot,
+} from '../lib/chart/series-geometry.ts'
 import type { Tone } from '../lib/tone.ts'
 import {
   axisIndexes,
   hasKpiData,
   kpiCount,
   kpiRange,
+  normalizer,
   plotValues,
   type KpiScale,
   type KpiSeries,
@@ -87,6 +101,17 @@ export type KpiChartProps = {
   legend?: ChartLegendLabels
   /** Where the shared legend goes: auto (default) puts it on the right when the chart is wide enough and below when narrow. */
   legendPosition?: ChartLegendPosition
+  /** Tooltip rows: shared (default) lists every line at that point; nearest lists only the line closest to the pointer. */
+  tooltipMode?: TooltipMode
+  /** How missing values (null) are drawn: 'break' (default) leaves a gap, 'connect' joins across it, { maxGap: n } joins gaps of at most n points. */
+  gaps?: GapMode
+  /**
+   * Link group (lib/link-group): charts in the same group share the crosshair time; the other charts draw the line and write the values at that time
+   * in their top-left readout, without a tooltip. Needs times. null or omitted: not linked.
+   */
+  linkGroup?: string | null
+  /** One time (ms) per point, ascending; needed for linkGroup. */
+  times?: readonly number[]
   /** Footer line, such as the source. */
   footer?: string
   /** Plot height in pixels, or 'fill' to take the height of the container (give the container a definite height). */
@@ -124,6 +149,10 @@ export function KpiChart({
   error,
   legend: legendLabels,
   legendPosition = 'auto',
+  tooltipMode = 'shared',
+  gaps,
+  linkGroup = null,
+  times,
   footer,
   height = DEFAULT_HEIGHT,
   className,
@@ -139,26 +168,46 @@ export function KpiChart({
   // 填满外框时绘图区高度靠量；还没量到用默认值，第一帧不会是 0。
   const plotHeight = fill ? (measured > 0 ? measured : DEFAULT_HEIGHT) : height
   const [hidden, setHidden] = useState<string[]>([])
+  const [pointerY, setPointerY] = useState<number | null>(null)
+  // 纵轴单位只在 shared 纵轴上分左右（normalized 本来就是为不同单位准备的，不画刻度）。按完整列表认单位，隐去一条线不让轴换边。
+  const axes = unitAxes(scale === 'shared' ? series : [])
+  warnDroppedUnits('KpiChart', axes.dropped)
+  const usable = axes.dropped.length > 0 ? series.filter((line) => !axes.dropped.includes(line.key)) : series
+  const dual = axes.right !== null
   // 共用图例开着时，被隐去的线不画、不进提示窗，纵轴也只按看得见的线算；颜色仍按完整列表分配，所以其余线不换色。
-  const drawn = legendLabels ? series.filter((line) => !hidden.includes(line.key)) : series
+  const drawn = legendLabels ? usable.filter((line) => !hidden.includes(line.key)) : usable
   const count = kpiCount(series)
-  const scrub = useScrubber({ count, index, onIndexChange })
+  const linkTimes = times !== undefined && times.length === count ? times : null
+  const {
+    scrub,
+    time: crossTime,
+    linked,
+    linkedIndex,
+  } = useChartCrosshair({ group: linkTimes ? linkGroup : null, times: linkTimes ?? [], index, onIndexChange })
   const colors = assignSeries(series.map((line) => line.key))
   const hasData = hasKpiData(drawn)
   // 谁在盖着绘图区：出错 > 加载 > 没数据。加载与没数据时仍画网格，不画线、点与提示窗。
   const state: ChartStateKind | null = error ? 'error' : loading ? 'loading' : hasData ? null : 'empty'
   const ready = state === null
   const pad = parts.axes ? PAD : 2
-  const plot = makePlot(count, kpiRange(drawn, scale), {
-    height: plotHeight,
-    padTop: pad,
-    padBottom: pad,
-    tickCount: chartTickCount(plotHeight),
-    exact: scale === 'normalized',
-  })
+  const plotOf = (lines: readonly KpiSeries[]): Plot =>
+    makePlot(count, kpiRange(lines, scale), {
+      height: plotHeight,
+      padTop: pad,
+      padBottom: pad,
+      tickCount: chartTickCount(plotHeight),
+      exact: scale === 'normalized',
+    })
+  const leftLines = dual ? drawn.filter((line) => axes.side.get(line.key) === 'left') : drawn
+  const rightLines = dual ? drawn.filter((line) => axes.side.get(line.key) === 'right') : []
+  const plot = plotOf(leftLines)
+  const rightPlot = dual ? plotOf(rightLines) : null
+  const plotFor = (line: KpiSeries) => (rightPlot && axes.side.get(line.key) === 'right' ? rightPlot : plot)
   const active = scrub.index
   const marked =
-    active ?? (defaultIndex !== undefined && defaultIndex >= 0 && defaultIndex < count ? defaultIndex : count - 1)
+    active ??
+    linkedIndex ??
+    (defaultIndex !== undefined && defaultIndex >= 0 && defaultIndex < count ? defaultIndex : count - 1)
   const valueOf = (line: KpiSeries, at: number) => {
     const raw = line.values[at]
     return typeof raw === 'number' && Number.isFinite(raw) ? (line.format ?? format)(raw) : '–'
@@ -166,6 +215,23 @@ export function KpiChart({
   const header = (at: number) => tooltipLabels?.[at] ?? labels[at] ?? ''
   const summary = (at: number) =>
     `${header(at)}  ${drawn.map((line) => `${line.label} ${valueOf(line, at)}`).join('  ')}`
+
+  const tipSeries: TooltipSeries[] = drawn.map((line) => ({
+    key: line.key,
+    label: line.label,
+    values: line.values,
+    swatch: line.color ?? colors[line.key],
+    format: line.format,
+  }))
+  // nearest 比的是画布上的 y：每条线换到自己的纵轴（normalized 各按自己的最低到最高，双轴各按自己那边）再和指针比。
+  const norms = new Map(drawn.map((line) => [line.key, normalizer(line.values)]))
+  const yOf = (tip: TooltipSeries, value: number) => {
+    const line = drawn.find((candidate) => candidate.key === tip.key)!
+    return plotFor(line).yAt(scale === 'normalized' ? norms.get(line.key)!(value) : value)
+  }
+  const tipRows = (at: number) => tooltipRows(tooltipMode, tipSeries, at, pointerY ?? 0, { format, yOf })
+  const leftFormat = (dual ? leftLines[0]?.format : undefined) ?? format
+  const rightFormat = rightLines[0]?.format ?? format
 
   const stateProps =
     state === 'error'
@@ -175,7 +241,11 @@ export function KpiChart({
         : { title: emptyText, description: emptyDescription }
 
   const body = (
-    <div className="k-kpi-body" data-parts={parts.axes ? undefined : 'data-only'}>
+    <div
+      className="k-kpi-body"
+      data-parts={parts.axes ? undefined : 'data-only'}
+      data-axes={dual && parts.axes ? 'dual' : undefined}
+    >
       <div
         ref={mainRef}
         className="k-kpi-main"
@@ -191,36 +261,67 @@ export function KpiChart({
               'aria-valuenow': marked,
               'aria-valuetext': summary(marked),
               ...scrub.props,
+              onPointerMove: (event: PointerEvent<HTMLDivElement>) => {
+                if (tooltipMode === 'nearest')
+                  setPointerY(event.clientY - event.currentTarget.getBoundingClientRect().top)
+                scrub.pointer.onPointerMove(event)
+              },
             }
           : {})}
       >
         <svg viewBox={`0 0 ${PLOT_W} ${plotHeight}`} preserveAspectRatio="none" aria-hidden="true">
           {scale === 'shared' || !hasData ? parts.axes && <PlotGrid plot={plot} /> : null}
           {ready &&
-            drawn.map((line) => (
-              <path
-                key={line.key}
-                className="k-kpi-line"
-                data-slot="kpi-line"
-                data-key={line.key}
-                d={linePath(plotValues(line, scale), plot)}
-                style={{ stroke: line.color ?? colors[line.key] }}
-              />
-            ))}
+            drawn.map((line) => {
+              const values = plotValues(line, scale)
+              const lone = lonePath(values, plotFor(line), gaps)
+              return (
+                <g key={line.key} style={{ stroke: line.color ?? colors[line.key] }}>
+                  <path
+                    className="k-kpi-line"
+                    data-slot="kpi-line"
+                    data-key={line.key}
+                    data-side={dual ? axes.side.get(line.key) : undefined}
+                    d={linePath(values, plotFor(line), gaps)}
+                  />
+                  {lone && <path className="k-kpi-line" data-slot="kpi-lone" d={lone} strokeLinecap="round" />}
+                </g>
+              )
+            })}
         </svg>
-        {parts.axes && hasData && scale === 'shared' && <PlotYAxis plot={plot} format={format} />}
+        {parts.axes && hasData && scale === 'shared' && <PlotYAxis plot={plot} format={leftFormat} />}
+        {parts.axes && hasData && rightPlot && rightLines.length > 0 && (
+          <div className="k-kpi-raxis" aria-hidden="true">
+            {rightPlot.ticks.map((tick) => (
+              <span key={tick.value} className="k-kpi-rtick" data-slot="kpi-rtick" style={{ top: Math.round(tick.y) }}>
+                {rightFormat(tick.value)}
+              </span>
+            ))}
+          </div>
+        )}
+        {parts.axes && hasData && dual && (
+          <>
+            <span className="k-kpi-unit" data-side="left" data-slot="kpi-unit">
+              {axes.left}
+            </span>
+            <span className="k-kpi-unit" data-side="right" data-slot="kpi-unit">
+              {axes.right}
+            </span>
+          </>
+        )}
         {ready &&
           drawn.map((line) => {
             const y = plotValues(line, scale)[marked]
             if (y === undefined || !Number.isFinite(y)) return null
+            const at = plotFor(line)
             return (
               <i
                 key={line.key}
                 className="k-kpi-dot"
                 data-slot="kpi-dot"
                 style={{
-                  left: pct(plot.xAt(marked)),
-                  top: Math.round(plot.yAt(y)),
+                  left: pct(at.xAt(marked)),
+                  top: Math.round(at.yAt(y)),
                   background: line.color ?? colors[line.key],
                 }}
               />
@@ -233,17 +334,22 @@ export function KpiChart({
               style={{ left: pct(plot.xAt(active)), top: 0 }}
               side={active > count / 2 ? 'left' : 'right'}
               title={header(active)}
-              rows={sharedRows(
-                drawn.map((line) => ({
-                  key: line.key,
-                  label: line.label,
-                  values: line.values,
-                  swatch: line.color ?? colors[line.key],
-                  format: line.format,
-                })),
-                active,
-                { format },
-              )}
+              rows={tipRows(active)}
+            />
+          </>
+        )}
+        {ready && active === null && linked && crossTime !== null && linkedIndex !== null && (
+          <>
+            <span
+              className="k-plot-cross"
+              data-slot="kpi-cross"
+              data-linked=""
+              style={{ left: pct(plot.xAt(linkedIndex)) }}
+            />
+            <CrosshairReadout
+              title={header(linkedIndex)}
+              rows={sharedRows(tipSeries, linkedIndex, { format })}
+              text={summary(linkedIndex)}
             />
           </>
         )}
@@ -292,7 +398,7 @@ export function KpiChart({
       )}
       {parts.legend && !legendLabels && (
         <ul className="k-kpi-legend" aria-hidden="true">
-          {series.map((line) => (
+          {usable.map((line) => (
             <li key={line.key}>
               <i style={{ background: line.color ?? colors[line.key] }} />
               {line.label}
@@ -307,7 +413,7 @@ export function KpiChart({
           legend={
             parts.legend ? (
               <ChartLegend
-                items={series.map((line) => ({
+                items={usable.map((line) => ({
                   key: line.key,
                   label: line.label,
                   color: line.color ?? colors[line.key]!,
@@ -315,7 +421,7 @@ export function KpiChart({
                 hidden={hidden}
                 onHiddenChange={(next) => {
                   // 至少留一条线：全隐去就成了「没数据」。
-                  if (next.length < series.length) setHidden(next)
+                  if (next.length < usable.length) setHidden(next)
                 }}
                 labels={legendLabels}
               />
