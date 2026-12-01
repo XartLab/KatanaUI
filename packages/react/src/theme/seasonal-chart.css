@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: MIT */
 /* 季节性图 SeasonalChart（#147，KATANAview #1884：对 TradingView 的 Seasonal Chart 小组件）。线色取 series-*（assignSeries 按年分配，写在行内）；
-   网格、零线、十字线、读数、横轴复用 chart-kit.css；纵轴刻度在右边（同 SymbolOverview）。 */
+   网格、零线、十字线、读数、横轴复用 chart-kit.css；纵轴刻度在右边（同 SymbolOverview）。图例是共用件（chart-legend.css，图表契约 #281）。 */
 
 .k-seasonal {
   display: flex;
@@ -11,49 +11,6 @@
   color: var(--k-content-primary-foreground);
   font: var(--text-data) var(--font-sans);
   font-variant-numeric: tabular-nums;
-}
-.k-seasonal-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-}
-.k-seasonal-key {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 24px;
-  padding: 0 8px;
-  border: 1px solid var(--k-separable-tertiary-borderColor);
-  border-radius: var(--radius-inner);
-  background: transparent;
-  color: var(--k-content-body-foreground);
-  font: var(--text-caption) var(--font-sans-small);
-  cursor: pointer;
-  transition:
-    background-color var(--dur-snappy) var(--ease-snappy),
-    opacity var(--dur-snappy) var(--ease-snappy);
-}
-.k-seasonal-key:hover {
-  background: var(--k-selectable-background-hover);
-}
-.k-seasonal-key.is-bold {
-  font-weight: 600;
-}
-/* 关掉的年份：字降到次要色、色块只留一圈框；不用透明度（0.45 压到 2.7:1，axe #190）。 */
-.k-seasonal-key[aria-pressed='false'] {
-  color: var(--k-content-secondary-foreground);
-}
-.k-seasonal-key[aria-pressed='false'] > i {
-  box-shadow: inset 0 0 0 1px var(--k-content-tertiary-foreground);
-}
-.k-seasonal-key:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 1px;
-}
-.k-seasonal-key > i {
-  width: 8px;
-  height: 8px;
-  border-radius: var(--radius-sm);
 }
 .k-seasonal-plotwrap {
   display: flex;
@@ -72,10 +29,32 @@
   outline-offset: 2px;
 }
 .k-seasonal-plot > svg {
+  /* 绝对定位铺满绘图区：填满外框（height='fill'）时绘图区高度由 flex 定，svg 不参与撑高。 */
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
   overflow: visible;
+}
+/* 填满外框（height='fill'）：外框定高，图那一格吃掉图例与页脚以外的全部高度。 */
+.k-seasonal[data-fill] {
+  height: 100%;
+}
+.k-seasonal[data-fill] > .k-clegend-layout {
+  flex: 1 1 0;
+  min-height: 0;
+}
+.k-seasonal[data-fill] .k-seasonal-plotwrap {
+  height: 100%;
+}
+.k-seasonal[data-fill] .k-seasonal-plot {
+  flex: 1 1 0;
+  min-height: 0;
+}
+/* 矮到只画数据（< 50px）：没有纵轴刻度，右侧不留位置。 */
+.k-seasonal-plotwrap[data-axes='off'] {
+  margin-right: 0;
 }
 .k-seasonal-month {
   stroke: var(--chart-grid-color, var(--chart-grid));
@@ -104,6 +83,9 @@
   font: var(--text-num-sm) var(--chart-font-axis, var(--font-num-small));
   pointer-events: none;
   white-space: nowrap;
+}
+.k-seasonal[data-fill] > .k-seasonal-empty {
+  flex: 1 1 0;
 }
 .k-seasonal-empty {
   display: grid;

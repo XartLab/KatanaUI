@@ -69,7 +69,7 @@ describe('SeasonalChart', () => {
     const html = renderToStaticMarkup(<SeasonalChart years={years} labels={labels} />)
     expect(html.match(/data-slot="seasonal-line"/g)?.length).toBe(3)
     expect(html).toMatch(/k-seasonal-line is-bold"[^>]*data-year="2025"/)
-    expect(html.match(/data-slot="seasonal-key"/g)?.length).toBe(3)
+    expect(html.match(/data-slot="chart-legend-item"/g)?.length).toBe(3)
     expect(html.match(/aria-pressed="true"/g)?.length).toBe(3)
     for (const month of MONTHS) expect(html).toContain(`>${month}<`)
   })

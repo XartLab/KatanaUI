@@ -1,0 +1,130 @@
+/* SPDX-License-Identifier: MIT */
+/* 图的三种状态（lib/chart/chart-kit/chart-state.tsx，图表契约 XartLab/KatanaUI#281 模块 A）。盖在绘图区上：父元素要 position: relative，
+   这里 absolute inset 0，不占流内空间，所以不改外框尺寸。颜色只读 --k-* 与 --focus-ring。 */
+.k-cstate {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  padding: 4px;
+  overflow: hidden;
+  color: var(--k-content-secondary-foreground);
+  font: var(--text-caption) var(--font-sans-small);
+  /* 默认不接指针（加载标记不挡十字线）；空 / 出错的内容框自己接。 */
+  pointer-events: none;
+}
+.k-cstate-marker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 2px 8px;
+  border: 1px solid var(--k-separable-tertiary-borderColor);
+  border-radius: var(--radius-pill);
+  background: var(--k-surface-base-background);
+}
+.k-cstate-spin {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border: 1.5px solid var(--k-separable-bold-borderColor);
+  border-top-color: var(--k-content-primary-foreground);
+  border-radius: 50%;
+  /* 匀速转没有弹簧可用，时长取 token 里最接近一圈一秒多的 --dur-enter。 */
+  animation: k-cstate-spin var(--dur-enter) linear infinite;
+}
+@keyframes k-cstate-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.k-cstate-box {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  min-width: 0;
+  max-width: min(100%, 36ch);
+  padding: 8px 12px;
+  background: var(--k-surface-base-background);
+  text-align: center;
+  pointer-events: auto;
+}
+.k-cstate-head {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+}
+.k-cstate-title {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--k-content-primary-foreground);
+  font: var(--text-data) var(--font-sans);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.k-cstate-marker > .k-cstate-title {
+  color: var(--k-content-secondary-foreground);
+  font: var(--text-caption) var(--font-sans-small);
+}
+.k-cstate-icon {
+  flex: none;
+  color: var(--k-status-danger-foreground);
+}
+.k-cstate-desc {
+  margin: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.k-cstate-detail {
+  max-width: 100%;
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow-wrap: anywhere;
+  color: var(--k-content-tertiary-foreground);
+  font: var(--text-num-sm) var(--font-num-small);
+  user-select: text;
+}
+.k-cstate-retry {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 8px;
+  border: 1px solid var(--k-separable-tertiary-borderColor);
+  border-radius: var(--radius-inner);
+  background: transparent;
+  color: var(--k-content-body-foreground);
+  font: var(--text-caption) var(--font-sans-small);
+  cursor: pointer;
+  transition: background-color var(--dur-hover) var(--ease-hover);
+}
+.k-cstate-retry:hover {
+  background: var(--k-selectable-background-hover);
+}
+.k-cstate-retry:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+}
+/* 矮档：外框 < 50px 时只留一行，内容框不要内距。 */
+.k-cstate[data-tier='minimal'] {
+  padding: 0;
+}
+.k-cstate[data-tier='minimal'] .k-cstate-box {
+  padding: 0 8px;
+  max-width: 100%;
+}
+.k-cstate[data-tier='minimal'] .k-cstate-retry {
+  height: 20px;
+}
