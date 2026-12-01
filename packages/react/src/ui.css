@@ -72,6 +72,8 @@
 @import './theme/typesetting.css';
 @import './theme/side-nav.css';
 @import './theme/chart-kit.css';
+@import './theme/chart-state.css';
+@import './theme/chart-legend.css';
 @import './theme/brush-chart.css';
 @import './theme/attribution-bars.css';
 @import './theme/calendar-heatmap.css';

@@ -1,0 +1,136 @@
+/* SPDX-License-Identifier: MIT */
+/* 图例（lib/chart/chart-kit/chart-legend.tsx，图表契约 XartLab/KatanaUI#281 模块 A）。位置 auto 用容器查询：布局盒（.k-clegend-layout）自己是容器，
+   宽 ≥ 480px 放右侧，窄了在下方；480 与 chart-legend-model.ts 的 LEGEND_RIGHT_MIN_WIDTH 同值（单测对账）。右侧最多占 25%、不少于 180px（40 个字的名字在 120px 里只剩末尾几个字，分不出谁是谁；180 没有出处，待定）。颜色只读 --k-*。 */
+.k-clegend-layout {
+  min-width: 0;
+  container-type: inline-size;
+}
+/* 容器查询改不了容器自己，所以排布写在里面一层。 */
+.k-clegend-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.k-clegend-plot {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+}
+.k-clegend {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-width: 0;
+}
+.k-clegend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: min(100%, 24ch);
+  height: 24px;
+  padding: 0 8px;
+  border: 1px solid var(--k-separable-tertiary-borderColor);
+  border-radius: var(--radius-inner);
+  background: transparent;
+  color: var(--k-content-body-foreground);
+  font: var(--text-caption) var(--font-sans-small);
+  cursor: pointer;
+  transition:
+    background-color var(--dur-hover) var(--ease-hover),
+    color var(--dur-hover) var(--ease-hover);
+}
+.k-clegend-item:hover {
+  background: var(--k-selectable-background-hover);
+}
+.k-clegend-item:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+}
+/* 隐去的项：字降到次要色、色块只留一圈框；不用透明度（压低对比度，axe）。mixed 是外面直接改了 hidden 的中间态，色块画一半。 */
+.k-clegend-item[data-state='off'] {
+  color: var(--k-content-secondary-foreground);
+}
+.k-clegend-item[data-state='off'] > .k-clegend-swatch {
+  box-shadow: inset 0 0 0 1px var(--k-content-tertiary-foreground);
+}
+.k-clegend-item[data-state='mixed'] > .k-clegend-swatch {
+  opacity: 0.5;
+}
+.k-clegend-swatch {
+  flex: none;
+  width: 12px;
+  height: 2px;
+}
+.k-clegend[data-swatch='square'] .k-clegend-swatch {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-sm);
+}
+/* 名字中间截断：头收缩并带省略号，尾巴不收缩，所以名字只差末尾几个字时仍分得开。 */
+.k-clegend-name {
+  display: inline-flex;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.k-clegend-head {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.k-clegend-tail {
+  flex: none;
+}
+/* 图上被强调的那一条（线更粗）：名字加粗。 */
+.k-clegend-item[data-emphasis] {
+  font-weight: 600;
+}
+/* 操作提示只给读屏：视觉上隐藏。 */
+.k-clegend-hint {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* 右侧：窄的一列，占布局盒宽的 25%、不少于 180px。显式 right 在任何宽度都放右侧，auto 在够宽时放右侧。 */
+.k-clegend-layout[data-position='right'] > .k-clegend-box {
+  flex-direction: row;
+  align-items: flex-start;
+}
+.k-clegend-layout[data-position='right'] > .k-clegend-box > .k-clegend {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  flex: 0 1 auto;
+  max-width: max(25%, 180px);
+}
+@container (min-width: 480px) {
+  .k-clegend-layout[data-position='auto'] > .k-clegend-box {
+    flex-direction: row;
+    align-items: flex-start;
+  }
+  .k-clegend-layout[data-position='auto'] > .k-clegend-box > .k-clegend {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    flex: 0 1 auto;
+    max-width: max(25%, 180px);
+  }
+}
+
+/* 填满外框（图的 height='fill'）：布局盒、排布盒、图那一格都吃满高度，高度不由内容定。 */
+.k-clegend-layout[data-fill] {
+  height: 100%;
+}
+.k-clegend-layout[data-fill] > .k-clegend-box {
+  height: 100%;
+}
+.k-clegend-layout[data-fill] .k-clegend-plot {
+  flex: 1 1 0;
+  align-self: stretch;
+}
