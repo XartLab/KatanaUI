@@ -3,15 +3,27 @@
 // - 位置 auto / right / bottom（ChartLegendLayout）：auto 在容器够宽时放右侧，窄了移到下方；纯 CSS 容器查询，没有 JS 量宽，所以拖宽拖窄不抖。右侧最多占容器宽的 25%（Dynatrace 的默认图例占比，TimeseriesChart 页 2026-12-02 读）。
 // - 每项是带 aria-pressed 的按钮，Tab 可达，Enter / 空格操作；点一项显隐，Alt 加点（键盘上 Alt 加 Enter 同效）只看这一项，再 Alt 加点一次全部回来。
 // - 隐去后其余序列不重新上色：颜色由调用方按完整列表分配（series-colors.assignSeries），图例只收 color。
-// - 超过 7 条折进「其他」（chart-legend-model.foldLegend）；折叠项也是按钮，管着被折的全部序列，悬停给它们的名字。调用方没给「其他」的文字就不折。
+// - 超过 7 条折进「其他」（chart-legend-model.foldLegend）；调用方没给「其他」的文字就不折。「其他」是展开钮（aria-expanded）：点开后被折的每一条接在它后面，
+//   各自能显隐、Alt 加点、长按；再点「其他」收回（#289）。收回不改显隐：点开时隐去的仍隐去，色块照旧显示它们合起来的状态。展开与收回不加动效（一天点几十次的开关，照 emil-design-eng 的频率表）。
+// - 触屏上「只看这一项」：长按 500ms（LEGEND_LONG_PRESS_MS，Android / iOS 的默认长按时长），手指移动超过 10px 就作废；只认 touch 与 pen，鼠标仍是 Alt 加点。长按以后跟着来的那次 click 吞掉，不再切显隐。
 // - 名字过长中间截断，真被截断时悬停与聚焦出全文（用 lib/truncation-title 的 isTruncated 判断，不依赖应用装全局监听）；按钮的读屏名始终是全名。
 // 文字（组名、「其他」、操作提示）全由调用方传，包里不带语言。样式在 theme/chart-legend.css。
-import { useId, type ReactNode } from 'react'
+import {
+  useId,
+  useRef,
+  useState,
+  type MouseEvent as ReactMouseEvent,
+  type PointerEvent as ReactPointerEvent,
+  type ReactNode,
+} from 'react'
+import { ChevronDownIcon } from 'lucide-react'
 import { cn } from '../../cn.ts'
 import { isTruncated } from '../../truncation-title.ts'
 import {
   entryState,
-  foldLegend,
+  expandLegend,
+  LEGEND_LONG_PRESS_MS,
+  LEGEND_LONG_PRESS_SLOP,
   LEGEND_MAX_ITEMS,
   soloEntry,
   splitLabel,
@@ -29,7 +41,7 @@ export type ChartLegendLabels = {
   group: string
   /** 折叠项的名字，参数是被折的序列条数，如「其他（13）」；不给就不折叠。 */
   other?: (count: number) => string
-  /** 操作提示，如「Alt 加点只看这一项」；给了就挂在每个按钮的读屏描述上。 */
+  /** 操作提示，如「Alt 加点或长按只看这一项」；给了就挂在每个按钮的读屏描述上。 */
   hint?: string
 }
 
@@ -43,8 +55,10 @@ export type ChartLegendProps = {
   labels: ChartLegendLabels
   /** 最多几项有名字，超过的折进「其他」。默认 7。 */
   maxItems?: number
-  /** 色块的形状：line 是 12×2 的线段（折线图），square 是 8×8 的方块（面、柱）。默认 line。 */
-  swatch?: 'line' | 'square'
+  /** 色块的形状：line 是 12×2 的线段（折线图），square 是 8×8 的方块（面、柱），dot 是 8px 圆点（散点）。默认 line；单项可用 LegendItem.swatch 改。 */
+  swatch?: 'line' | 'square' | 'dot'
+  /** 「其他」一开始是否点开（不受控）。默认收着。 */
+  defaultExpanded?: boolean
   className?: string
 }
 
@@ -68,13 +82,17 @@ export function ChartLegend({
   labels,
   maxItems = LEGEND_MAX_ITEMS,
   swatch = 'line',
+  defaultExpanded = false,
   className,
 }: ChartLegendProps) {
   const hintId = useId()
+  const [expanded, setExpanded] = useState(defaultExpanded)
   const all = items.map((item) => item.key)
-  const entries = foldLegend(items, maxItems, labels.other)
+  const entries = expandLegend(items, maxItems, labels.other, expanded)
+  const shapeOf = new Map(items.map((item) => [item.key, item.swatch]))
   const toggle = (entry: LegendEntry) => onHiddenChange(toggleEntry(all, hidden, entry.keys))
   const solo = (entry: LegendEntry) => onHiddenChange(soloEntry(all, hidden, entry.keys))
+  const press = useLongPress(solo)
 
   return (
     <div
@@ -88,31 +106,43 @@ export function ChartLegend({
         const state = entryState(entry, hidden)
         const { head, tail } = splitLabel(entry.label)
         const full = entry.members ? `${entry.label}: ${entry.members.join(', ')}` : entry.label
+        const other = entry.kind === 'other'
+        const shape = entry.kind === 'series' ? shapeOf.get(entry.id) : undefined
         return (
           <button
             key={entry.id}
             type="button"
             className="k-clegend-item"
-            aria-pressed={state === 'on' ? true : state === 'off' ? false : 'mixed'}
+            // 「其他」是展开钮，不是开关：读屏报 expanded，不报 pressed；它的色块仍按被折序列合起来的显隐画。
+            aria-pressed={other ? undefined : state === 'on' ? true : state === 'off' ? false : 'mixed'}
+            aria-expanded={other ? expanded : undefined}
             aria-label={entry.label}
-            aria-describedby={labels.hint === undefined ? undefined : hintId}
+            aria-describedby={labels.hint === undefined || other ? undefined : hintId}
             data-slot="chart-legend-item"
             data-key={entry.id}
             data-kind={entry.kind}
             data-state={state}
+            data-folded={entry.folded ? '' : undefined}
+            data-swatch={shape}
             data-emphasis={entry.emphasis ? '' : undefined}
-            // 折叠项的 title 永远给（里面有被折的名字）；普通项真被截断才给。
-            title={entry.members ? full : undefined}
-            onClick={(event) => (event.altKey ? solo(entry) : toggle(entry))}
+            // 收着的折叠项给 title（里面有被折的名字）；普通项真被截断才给。
+            title={other && !expanded ? full : undefined}
+            onClick={(event) => {
+              if (press.swallow()) return
+              if (other) setExpanded((open) => !open)
+              else if (event.altKey) solo(entry)
+              else toggle(entry)
+            }}
             // Alt 加 Enter：Chromium 里 Alt 加 Enter 不会激活按钮（不发 click），所以自己接一次，等于 Alt 加点。
             onKeyDown={(event) => {
-              if (event.altKey && event.key === 'Enter') {
+              if (!other && event.altKey && event.key === 'Enter') {
                 event.preventDefault()
                 solo(entry)
               }
             }}
-            onPointerEnter={entry.members ? undefined : (event) => titleIfTruncated(event.currentTarget, full)}
-            onFocus={entry.members ? undefined : (event) => titleIfTruncated(event.currentTarget, full)}
+            {...(other ? {} : press.bind(entry))}
+            onPointerEnter={other ? undefined : (event) => titleIfTruncated(event.currentTarget, full)}
+            onFocus={other ? undefined : (event) => titleIfTruncated(event.currentTarget, full)}
           >
             <i
               className="k-clegend-swatch"
@@ -129,6 +159,7 @@ export function ChartLegend({
                 </span>
               )}
             </span>
+            {other ? <ChevronDownIcon className="k-clegend-chevron" size={12} aria-hidden="true" /> : null}
           </button>
         )
       })}
@@ -139,6 +170,54 @@ export function ChartLegend({
       )}
     </div>
   )
+}
+
+/**
+ * 长按（触屏、笔）：按住 LEGEND_LONG_PRESS_MS 不动就调 onLongPress；松手、取消或移动超过 LEGEND_LONG_PRESS_SLOP 作废。
+ * 长按触发后浏览器还会补一次 click，swallow() 吞掉它（只吞一次）。鼠标不走这里（pointerType === 'mouse'）。按住期间不画进度、不加动效。
+ */
+function useLongPress(onLongPress: (entry: LegendEntry) => void) {
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const start = useRef<{ x: number; y: number } | null>(null)
+  const fired = useRef(false)
+  const cancel = () => {
+    clearTimeout(timer.current)
+    timer.current = undefined
+    start.current = null
+  }
+  return {
+    swallow: () => {
+      if (!fired.current) return false
+      fired.current = false
+      return true
+    },
+    bind: (entry: LegendEntry) => ({
+      onPointerDown: (event: ReactPointerEvent<HTMLButtonElement>) => {
+        // 新的一次按下：上一次长按没等来 click（手指滑出按钮再抬起）的话，这里清掉，不吞错。
+        fired.current = false
+        if (event.pointerType === 'mouse') return
+        cancel()
+        start.current = { x: event.clientX, y: event.clientY }
+        timer.current = setTimeout(() => {
+          timer.current = undefined
+          start.current = null
+          fired.current = true
+          onLongPress(entry)
+        }, LEGEND_LONG_PRESS_MS)
+      },
+      onPointerMove: (event: ReactPointerEvent<HTMLButtonElement>) => {
+        const from = start.current
+        if (from && Math.hypot(event.clientX - from.x, event.clientY - from.y) > LEGEND_LONG_PRESS_SLOP) cancel()
+      },
+      onPointerUp: cancel,
+      onPointerCancel: cancel,
+      onPointerLeave: cancel,
+      // 触屏长按会弹系统菜单（Android 的 contextmenu、iOS 的预览）；图例按钮上不要它。
+      onContextMenu: (event: ReactMouseEvent<HTMLButtonElement>) => {
+        if (fired.current || timer.current !== undefined) event.preventDefault()
+      },
+    }),
+  }
 }
 
 export type ChartLegendLayoutProps = {

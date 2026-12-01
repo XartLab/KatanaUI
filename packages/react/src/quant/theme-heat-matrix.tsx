@@ -6,9 +6,18 @@
  * 题材的次序、只数、名次都由调用方给，件不排序、不算热度；日期文字、读屏句子也由调用方写。
  * 表格手感取 TradingView 的列表（无衬线 + tabular-nums、紧凑行、极淡分隔），格子取工作台的方格热力图；选中格画 1px 主色描边。
  * 键盘照 APG Grid：方向键走格、Home / End 到行首行尾、Enter / Space 选中，Tab 只停一个格子（roving tabindex）。
+ * 图表契约（#281，接入 2 #289）：三种状态（chart-state）盖在矩阵的位置上；色例是共用的色标图例（chart-scale-legend，五档顺序，写最少 · 一半 · 最多的只数，两端仍是调用方的「少 / 多」）。
+ * 格内已写只数与名次、读屏有整句，不另加提示框；是一张表，高度随行数走，不按外框分档。
  */
 import { useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
 import { cn } from '../lib/cn.ts'
+import { ChartScaleLegend } from '../lib/chart/chart-kit/chart-scale-legend.tsx'
+import {
+  ChartState,
+  chartStateOf,
+  chartStateProps,
+  type ChartStatusProps,
+} from '../lib/chart/chart-kit/chart-state.tsx'
 import { heatKey, heatLevel, heatMax, type ThemeHeatPos, type ThemeHeatRow } from './theme-heat-model.ts'
 
 export type { ThemeHeatCell, ThemeHeatPos, ThemeHeatRow } from './theme-heat-model.ts'
@@ -29,7 +38,7 @@ export type ThemeHeatMatrixLabels = {
   empty: string
 }
 
-export type ThemeHeatMatrixProps = {
+export type ThemeHeatMatrixProps = ChartStatusProps & {
   /** Column headers, oldest first, already formatted (「11-12」). 列头日期，从旧到新，调用方写好。 */
   dates: readonly string[]
   /** Theme rows in the caller's order. 题材行，按调用方的次序。 */
@@ -45,8 +54,18 @@ export type ThemeHeatMatrixProps = {
 }
 
 const LEVELS = [0, 1, 2, 3, 4] as const
-
-export function ThemeHeatMatrix({ dates, rows, labels, selected = null, onSelect, className }: ThemeHeatMatrixProps) {
+export function ThemeHeatMatrix({
+  dates,
+  rows,
+  labels,
+  selected = null,
+  onSelect,
+  loading = false,
+  loadingText,
+  error,
+  emptyDescription,
+  className,
+}: ThemeHeatMatrixProps) {
   const max = heatMax(rows)
   const root = useRef<HTMLDivElement>(null)
   // 键盘所在的格子：没有就落在选中格，再没有就第一行最新一天。
@@ -54,15 +73,17 @@ export function ThemeHeatMatrix({ dates, rows, labels, selected = null, onSelect
   const cols = dates.length
   const at = cursor ?? selected ?? { row: 0, col: Math.max(0, cols - 1) }
 
-  if (rows.length === 0 || cols === 0) {
+  const state = chartStateOf({ error, loading, empty: rows.length === 0 || cols === 0 })
+  if (state !== null) {
     return (
-      <div className={cn('k-theme-heat', className)} data-slot="theme-heat-matrix">
-        <p className="k-theme-heat-empty" role="status">
-          {labels.empty}
-        </p>
+      <div className={cn('k-theme-heat', className)} data-slot="theme-heat-matrix" aria-busy={loading || undefined}>
+        <div className="k-theme-heat-state">
+          <ChartState {...chartStateProps(state, { error, loadingText, emptyText: labels.empty, emptyDescription })} />
+        </div>
       </div>
     )
   }
+  const counts = rows.flatMap((row) => row.cells.flatMap((cell) => (cell && cell.count > 0 ? [cell.count] : [])))
 
   const focusCell = (pos: ThemeHeatPos) =>
     root.current?.querySelector<HTMLElement>(`[data-row-index="${pos.row}"][data-col-index="${pos.col}"]`)?.focus()
@@ -112,7 +133,7 @@ export function ThemeHeatMatrix({ dates, rows, labels, selected = null, onSelect
         </div>
         {rows.map((row, r) => (
           <div key={row.id} role="row" className="k-theme-heat-row" data-theme={row.id}>
-            <span role="rowheader" className="k-theme-heat-name">
+            <span role="rowheader" className="k-theme-heat-name" title={row.name}>
               {row.name}
             </span>
             {dates.map((date, c) => {
@@ -153,13 +174,15 @@ export function ThemeHeatMatrix({ dates, rows, labels, selected = null, onSelect
           </div>
         ))}
       </div>
-      <div className="k-theme-heat-legend" aria-hidden="true">
-        <span>{labels.legend.low}</span>
-        {LEVELS.map((level) => (
-          <i key={level} data-seq={level} />
-        ))}
-        <span>{labels.legend.high}</span>
-      </div>
+      {counts.length > 0 && (
+        <ChartScaleLegend
+          kind="sequential"
+          steps={LEVELS.map((level) => ({ key: String(level) }))}
+          ticks={{ min: String(Math.min(...counts)), mid: String(Math.round(max / 2)), max: String(max) }}
+          ends={{ low: labels.legend.low, high: labels.legend.high }}
+          width={120}
+        />
+      )}
     </div>
   )
 }

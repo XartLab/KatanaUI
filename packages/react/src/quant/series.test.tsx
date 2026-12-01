@@ -256,7 +256,8 @@ describe('日历热力图', () => {
     expect(html).toContain('<b>+2</b>')
     expect(html.match(/<i data-tone="normal">/g)).toHaveLength(3)
     expect(html).toContain('data-action="table"')
-    expect(html.match(/<i data-tone="(?:pos|neg|flat)/g)).toHaveLength(5)
+    // 色例是共用的色标图例（#289）：五档发散色块，按 data-step 认。
+    expect(html.match(/data-slot="chart-scale-swatch" data-step="(?:pos|neg|flat)/g)).toHaveLength(5)
   })
 
   it('渲染：年视图每天一格，周末休市不着色；事件视图格子不着色', () => {

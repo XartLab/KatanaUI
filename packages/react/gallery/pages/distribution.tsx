@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+import { ConnectedScatterContract } from './chart-adopt'
 import { useMemo, useState } from 'react'
 import { SymbolGalaxy, type GalaxyNode } from '../../src/blocks/index.ts'
 import {
@@ -338,6 +339,7 @@ export function ConnectedScatterDemo() {
           />
         </div>
       </Row>
+      <ConnectedScatterContract />
     </>
   )
 }

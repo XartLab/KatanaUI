@@ -10,8 +10,18 @@
 // ③ reveal：整张图进场时格子按顺序（年视图一列一列、月历一天一天）淡入，原件没有进场动效，这是照它的 tooltip 弹出同一手感补的，默认关。
 // 原件的 53 周 GitHub 版式、月份表头、5 档品牌色我们不要：我们的年视图是 svg、色是发散 / 序数色，且已有周标、休市、事件点。
 // 右上角三件：表格视图（总有）、导出与全屏（回调由调用方给）。文字（休、周标、月份、数值）都从 props 来。
+// 图表契约（#281，接入 2 #289）：三种状态（chart-state）盖在格子区上（加载与出错时月历照画空格，不画假数）；色例换成共用的色标图例（chart-scale-legend）：
+// 收益视图是五档发散色，写这段时间的最小值、0、最大值，两端仍是调用方的「跌 / 涨」；换手视图是五档顺序灰（--k-heat-1…5），写 0、一半、最大值（以前换手视图也画发散色例，是错的）；
+// 事件视图格子不着色，不画色例。提示框本来就是 LcdTooltip。格是 34px 定尺寸的日历（年视图按宽度缩放），高度由周数定，不按外框分档。
 import { useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
 import { cn } from '../lib/cn.ts'
+import { ChartScaleLegend } from '../lib/chart/chart-kit/chart-scale-legend.tsx'
+import {
+  ChartState,
+  chartStateOf,
+  chartStateProps,
+  type ChartStatusProps,
+} from '../lib/chart/chart-kit/chart-state.tsx'
 import { pad } from '../lib/num.ts'
 import { calendarGrid, calendarKey, calendarTone, monthGrid, type CalendarTone } from './calendar-model.ts'
 import { ChartActions, type ChartActionsLabels } from '../lib/chart/chart-kit/chart-actions.tsx'
@@ -46,9 +56,25 @@ const MAX_DOTS = 3
 /** 进场时相邻两列（年视图）与两天（月历）之间的间隔，毫秒：年视图 53 列约 0.5 秒播完，月历一个月约 0.4 秒。 */
 const REVEAL_COL_MS = 10
 const REVEAL_DAY_MS = 12
+/** 色例的五档：收益是发散色（跟格子的 data-tone 同一套 token），换手是顺序灰 --k-heat-1…5（跟 data-seq 同一套）。 */
+const DIV_STEPS = [
+  ['neg2', 'var(--div-neg-200)'],
+  ['neg1', 'var(--div-neg-100)'],
+  ['flat', 'var(--div-mid)'],
+  ['pos1', 'var(--div-pos-100)'],
+  ['pos2', 'var(--div-pos-200)'],
+] as const
+const SEQ_STEPS = [
+  'var(--k-heat-1)',
+  'var(--k-heat-2)',
+  'var(--k-heat-3)',
+  'var(--k-heat-4)',
+  'var(--k-heat-5)',
+] as const
+
 const revealStyle = (delay: number): CSSProperties => ({ '--k-reveal-delay': `${delay}ms` }) as CSSProperties
 
-export type CalendarHeatmapProps = {
+export type CalendarHeatmapProps = ChartStatusProps & {
   days: readonly CalendarDay[]
   /** month：月历（默认）；year：整年的格子。 */
   mode?: 'month' | 'year'
@@ -89,6 +115,8 @@ export type CalendarHeatmapProps = {
   onSelect?: (date: string) => void
   /** Fades the cells in one after another when the chart first appears (and when the month or range changes). Off by default. */
   reveal?: boolean
+  /** Title of the empty state (no day in the shown month or range has a value); without it no empty state is drawn, as before. 空状态的标题。 */
+  emptyText?: string
   className?: string
 }
 
@@ -117,6 +145,11 @@ export function CalendarHeatmap({
   onFullscreen,
   onSelect,
   reveal = false,
+  loading = false,
+  loadingText,
+  error,
+  emptyText,
+  emptyDescription,
   className,
 }: CalendarHeatmapProps) {
   const dates = days.map((day) => day.date).sort()
@@ -132,17 +165,26 @@ export function CalendarHeatmap({
   // 月内（年视图是区间内）|值| 的 80 分位：超过它的格才用 -200 档。
   const hot = divHotThreshold(range.map((day) => day.value).filter((v): v is number => v !== null))
   const turnoverMax = range.reduce((m, day) => Math.max(m, Math.abs(day.value ?? 0)), 0)
+  const state = chartStateOf({
+    error,
+    loading,
+    // 没给空文字就不画空状态（老用法：空的月份照旧是一张空月历）。
+    empty: emptyText !== undefined && !range.some((day) => day.value !== null || (day.events?.length ?? 0) > 0),
+  })
+  const ready = state === null || state === 'empty'
   const [active, setActive] = useState<string | null>(null)
   const [table, setTable] = useState(false)
   const shown = active !== null && inRange(active) ? active : null
   const futureOf = (date: string) => today !== undefined && date > today
 
   const toneOf = (day: CalendarDay | undefined): CalendarTone => {
+    if (!ready) return 'none'
     if (view === 'events' || !day || day.open === false || futureOf(day.date)) return 'none'
     return calendarTone(day.value, hot)
   }
   const seqOf = (day: CalendarDay | undefined): number | undefined => {
-    if (view !== 'turnover' || !day || day.value === null || !(turnoverMax > 0) || day.open === false) return undefined
+    if (!ready || view !== 'turnover' || !day || day.value === null || !(turnoverMax > 0) || day.open === false)
+      return undefined
     return Math.min(4, Math.floor((Math.abs(day.value) / turnoverMax) * 5))
   }
 
@@ -179,6 +221,25 @@ export function CalendarHeatmap({
       />
     )
   }
+
+  // 色例：收益视图五档发散（最小值 · 0 · 最大值），换手视图五档顺序灰（0 · 一半 · 最大值）。没有数就不画。
+  const values = range.map((day) => day.value).filter((v): v is number => v !== null && Number.isFinite(v))
+  const scale =
+    values.length === 0
+      ? null
+      : view === 'turnover'
+        ? {
+            steps: SEQ_STEPS.map((color, i) => ({ key: String(i), color })),
+            ticks: { min: formatValue(0), mid: formatValue(turnoverMax / 2), max: formatValue(turnoverMax) },
+          }
+        : {
+            steps: DIV_STEPS.map(([key, color]) => ({ key, color })),
+            ticks: {
+              min: formatValue(Math.min(0, ...values)),
+              mid: formatValue(0),
+              max: formatValue(Math.max(0, ...values)),
+            },
+          }
 
   const body = (() => {
     if (mode === 'year') {
@@ -325,6 +386,7 @@ export function CalendarHeatmap({
       data-mode={mode}
       data-view={view}
       data-reveal={reveal ? '' : undefined}
+      aria-busy={loading || undefined}
     >
       <div className="k-heat-top">
         {toolbar}
@@ -368,20 +430,23 @@ export function CalendarHeatmap({
       ) : (
         <div className="k-heat-stage">
           {body}
-          {shown !== null && tip(shown, mode === 'month' ? '50%' : '50%')}
+          {state === null && shown !== null && tip(shown, mode === 'month' ? '50%' : '50%')}
+          <ChartState
+            {...chartStateProps(state, { error, loadingText, emptyText: emptyText ?? '', emptyDescription })}
+          />
         </div>
       )}
       <div className="k-plot-readout" data-slot="calendar-readout" aria-live="polite">
         {shown !== null ? describe(shown, byDate.get(shown)?.value ?? null) : null}
       </div>
-      {legend && (
-        <div className="k-heat-legend" aria-hidden="true">
-          <span>{legend.down}</span>
-          {(['neg2', 'neg1', 'flat', 'pos1', 'pos2'] as const).map((tone) => (
-            <i key={tone} data-tone={tone} />
-          ))}
-          <span>{legend.up}</span>
-        </div>
+      {legend && view !== 'events' && state === null && scale !== null && (
+        <ChartScaleLegend
+          kind={view === 'turnover' ? 'sequential' : 'diverging'}
+          steps={scale.steps}
+          ticks={scale.ticks}
+          ends={view === 'turnover' ? undefined : { low: legend.down, high: legend.up }}
+          width={120}
+        />
       )}
     </figure>
   )

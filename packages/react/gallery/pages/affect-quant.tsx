@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+import { ParallelAttemptsContract } from './chart-adopt'
 import { ChangeSummary, KpiChart, ParallelAttempts } from '../../src/quant'
 import { ChangeSummaryUsage } from '../usage/ChangeSummaryUsage.tsx'
 import { ExperimentCardUsage } from '../usage/ExperimentCardUsage.tsx'
@@ -49,6 +50,7 @@ export function ParallelAttemptsDemo() {
           />
         </div>
       </Row>
+      <ParallelAttemptsContract />
     </>
   )
 }

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+import type { ChartStatusProps } from '../lib/chart/chart-kit/chart-state.tsx'
 // MarketHeatmap 的公开类型：格子数据、大小与着色指标、文案、属性。从 market-heatmap.tsx 拆出（G5），名字与形状不变。
 import type { RowAction } from '../quotes/row-actions.tsx'
 
@@ -105,7 +106,7 @@ export type HeatmapDisplayLabels = {
 export type HeatmapTitleMode = 'none' | 'code' | 'name'
 export type HeatmapValueMode = 'none' | 'price' | 'size' | 'change'
 
-export type MarketHeatmapProps = {
+export type MarketHeatmapProps = ChartStatusProps & {
   items: readonly HeatmapItem[]
   sizeBy: readonly HeatmapSizeBy[]
   colorBy: readonly HeatmapColorBy[]

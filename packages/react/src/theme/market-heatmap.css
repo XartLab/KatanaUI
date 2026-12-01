@@ -146,6 +146,16 @@
   min-height: 240px;
   overflow: hidden;
 }
+/* 变矮（use-chart-tier）：外框不到 160px 时汇总、工具条与图例已让位，格子区也不再要 240px 的底。 */
+.k-mheat[data-tier='compact'],
+.k-mheat[data-tier='minimal'] {
+  gap: 0;
+  padding-block: 2px;
+}
+.k-mheat:not([data-tier='full']) > .k-mheat-plot,
+.k-mheat:not([data-tier='full']) .k-mheat-plot {
+  min-height: 0;
+}
 .k-mheat-group {
   position: absolute;
   inset: 0;
@@ -371,44 +381,10 @@
 .k-mheat-card-rows dd.is-down {
   color: var(--pnl-down);
 }
-.k-mheat-legend {
-  display: flex;
-  gap: var(--mheat-gap);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.k-mheat-legend li {
-  flex: 1 1 0;
-  min-width: 0;
-}
-.k-mheat-segment {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  width: 100%;
-  padding: 0;
-  border: 0;
-  color: var(--k-content-secondary-foreground);
-  background: transparent;
-  font: 500 var(--text-caption-size)/14px var(--font-sans);
-  font-variant-numeric: tabular-nums;
-  cursor: pointer;
-}
-.k-mheat-segment:hover {
-  color: var(--k-content-primary-foreground);
-}
-.k-mheat-swatch {
-  display: block;
+/* 底部色标：共用的 chart-scale-legend（#289），七档逐档写数、可点可预览；样式在 theme/chart-legend.css。色块的色按 data-step 取 --mheat-bg（同格子）。 */
+.k-mheat .k-cscale-swatch {
   height: 10px;
-  border-radius: var(--radius-sm);
   background: var(--mheat-bg);
-}
-.k-mheat-swatch[data-off] {
-  opacity: 0.25;
-}
-.k-mheat-segment[aria-pressed='true'] span {
-  text-decoration: line-through;
 }
 .k-mheat-empty {
   margin: auto;

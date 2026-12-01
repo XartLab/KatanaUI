@@ -169,6 +169,8 @@ button.k-heat-cell {
 button.k-heat-cell {
   position: relative;
   height: 34px;
+  /* 格里的数比格宽时不压到隔壁格（#289 最坏情况：360px 宽里的 +1,234,567）；全数在读数行、提示框与读屏名里，调用方宜用缩写（1.23M）。 */
+  overflow: hidden;
   padding: 0;
   border: 0;
   background: var(--k-cell);
@@ -256,33 +258,6 @@ button.k-heat-cell[data-active='true'] {
   font: var(--text-num-sm) var(--font-sans-small);
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-.k-heat-legend {
-  display: flex;
-  align-items: center;
-  gap: 3px;
-  color: var(--k-content-secondary-foreground);
-}
-.k-heat-legend i {
-  width: 12px;
-  height: 12px;
-  border-radius: var(--radius-sm);
-  background: var(--k-cell, var(--k-surface-raised-background));
-}
-.k-heat-legend i[data-tone='pos1'] {
-  --k-cell: var(--div-pos-100);
-}
-.k-heat-legend i[data-tone='pos2'] {
-  --k-cell: var(--div-pos-200);
-}
-.k-heat-legend i[data-tone='neg1'] {
-  --k-cell: var(--div-neg-100);
-}
-.k-heat-legend i[data-tone='neg2'] {
-  --k-cell: var(--div-neg-200);
-}
-.k-heat-legend i[data-tone='flat'] {
-  --k-cell: var(--div-mid);
 }
 .k-heat-table {
   border-collapse: collapse;

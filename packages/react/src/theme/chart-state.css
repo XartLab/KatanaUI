@@ -15,6 +15,8 @@
   font: var(--text-caption) var(--font-sans-small);
   /* 默认不接指针（加载标记不挡十字线）；空 / 出错的内容框自己接。 */
   pointer-events: none;
+  /* 按自己（= 绘图区）的高度少写几样（#289）：图没按外框分档（固定高的柱区、表格的状态区）时也放得下，不叠到轴上。 */
+  container-type: size;
 }
 .k-cstate-marker {
   display: inline-flex;
@@ -127,4 +129,20 @@
 }
 .k-cstate[data-tier='minimal'] .k-cstate-retry {
   height: 20px;
+}
+
+/* 绘图区本身矮（#289 实看：96px 的分布柱区放不下出错的四行）：按状态层自己的高度让位，跟变矮三档同一个顺序——先让原始错误，再让说明，最后让内距。
+   128 = 标题 20 + 说明 16 + 原始错误一行 16 + 重试钮 24 + 三个间隔 12 + 上下内距 16，取到 8 的倍数加一行余量；72 = 标题 20 + 重试钮 24 + 间隔 4 + 内距 16 再加 8。 */
+@container (max-height: 127.98px) {
+  .k-cstate-detail {
+    display: none;
+  }
+}
+@container (max-height: 71.98px) {
+  .k-cstate-desc {
+    display: none;
+  }
+  .k-cstate-box {
+    padding-block: 2px;
+  }
 }

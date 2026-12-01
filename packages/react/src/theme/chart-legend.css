@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: MIT */
 /* 图例（lib/chart/chart-kit/chart-legend.tsx，图表契约 XartLab/KatanaUI#281 模块 A）。位置 auto 用容器查询：布局盒（.k-clegend-layout）自己是容器，
-   宽 ≥ 480px 放右侧，窄了在下方；480 与 chart-legend-model.ts 的 LEGEND_RIGHT_MIN_WIDTH 同值（单测对账）。右侧最多占 25%、不少于 180px（40 个字的名字在 120px 里只剩末尾几个字，分不出谁是谁；180 没有出处，待定）。颜色只读 --k-*。 */
+   宽 ≥ 560px 放右侧，窄了在下方；560 与 chart-legend-model.ts 的 LEGEND_RIGHT_MIN_WIDTH 同值（单测对账）。右侧最多占 25%、不少于 180px（LEGEND_RIGHT_MIN_PX；
+   两个数怎么定的见那两个常量的注释，#289 按真实面板宽度校过）。颜色只读 --k-*。 */
 .k-clegend-layout {
   min-width: 0;
   container-type: inline-size;
@@ -38,12 +39,19 @@
   color: var(--k-content-body-foreground);
   font: var(--text-caption) var(--font-sans-small);
   cursor: pointer;
+  /* 触屏长按是「只看这一项」：不要系统的选字与长按菜单，也不要双击缩放的等待。 */
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-touch-callout: none;
   transition:
     background-color var(--dur-hover) var(--ease-hover),
     color var(--dur-hover) var(--ease-hover);
 }
-.k-clegend-item:hover {
-  background: var(--k-selectable-background-hover);
+/* 触屏点一下会留一个假悬停：悬停底色只给有真指针的设备。 */
+@media (hover: hover) and (pointer: fine) {
+  .k-clegend-item:hover {
+    background: var(--k-selectable-background-hover);
+  }
 }
 .k-clegend-item:focus-visible {
   outline: 2px solid var(--focus-ring);
@@ -64,10 +72,44 @@
   width: 12px;
   height: 2px;
 }
-.k-clegend[data-swatch='square'] .k-clegend-swatch {
+.k-clegend[data-swatch='square'] .k-clegend-swatch,
+.k-clegend-item[data-swatch='square'] > .k-clegend-swatch {
   width: 8px;
   height: 8px;
   border-radius: var(--radius-sm);
+}
+/* 散点：8px 圆点（dataviz §3 标记点 ≥ 8px）。单项的 data-swatch 盖过整组的。 */
+.k-clegend[data-swatch='dot'] .k-clegend-swatch,
+.k-clegend-item[data-swatch='dot'] > .k-clegend-swatch {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.k-clegend-item[data-swatch='line'] > .k-clegend-swatch {
+  width: 12px;
+  height: 2px;
+  border-radius: 0;
+}
+/* 「其他」是展开钮：名字后一个小箭头，点开时朝上。不加转动的动效（一天点几十次的开关）。 */
+.k-clegend-chevron {
+  flex: none;
+  margin-left: -2px;
+  color: var(--k-content-secondary-foreground);
+}
+.k-clegend-item[aria-expanded='true'] > .k-clegend-chevron {
+  rotate: 180deg;
+}
+/* 点开后接在「其他」后面的被折序列：竖排（右侧）时缩进一格，看得出是「其他」里的；横排（下方）时照常换行。 */
+.k-clegend-item[data-folded] {
+  margin-left: 12px;
+}
+.k-clegend-layout[data-position='bottom'] .k-clegend-item[data-folded] {
+  margin-left: 0;
+}
+@container (max-width: 559.98px) {
+  .k-clegend-layout[data-position='auto'] .k-clegend-item[data-folded] {
+    margin-left: 0;
+  }
 }
 /* 名字中间截断：头收缩并带省略号，尾巴不收缩，所以名字只差末尾几个字时仍分得开。 */
 .k-clegend-name {
@@ -110,7 +152,7 @@
   flex: 0 1 auto;
   max-width: max(25%, 180px);
 }
-@container (min-width: 480px) {
+@container (min-width: 560px) {
   .k-clegend-layout[data-position='auto'] > .k-clegend-box {
     flex-direction: row;
     align-items: flex-start;
@@ -133,4 +175,155 @@
 .k-clegend-layout[data-fill] .k-clegend-plot {
   flex: 1 1 0;
   align-self: stretch;
+}
+/* 外框定高时「其他」点开会让图例变长：图例自己滚，不撑破外框；下方时最多占一半高，图至少留一半。 */
+.k-clegend-layout[data-fill] .k-clegend {
+  max-height: 50%;
+  overflow-y: auto;
+}
+.k-clegend-layout[data-fill][data-position='right'] .k-clegend {
+  max-height: 100%;
+}
+@container (min-width: 560px) {
+  .k-clegend-layout[data-fill][data-position='auto'] .k-clegend {
+    max-height: 100%;
+  }
+}
+
+/* 色标图例（lib/chart/chart-kit/chart-scale-legend.tsx，#289）：热力、矩阵、按值着色的散点共用的一根色条。写在图例的样式表里（同属「图例」一项，不另开文件）。
+   逐档写数时自己是容器（量自己的宽）：窄于 360px 时只留两端与中点；只在这时才设容器，别的用法宽度由内容定（容器的宽不能由内容撑，放进一行 flex 里会缩成 0）。
+   色条与刻度在同一个网格里，数长了色条跟着变宽，字不叠、不截断。 */
+.k-cscale[data-per-step] {
+  container-type: inline-size;
+}
+.k-cscale {
+  min-width: 0;
+  color: var(--k-content-secondary-foreground);
+  font: var(--text-caption) var(--font-sans-small);
+}
+.k-cscale-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 4px 8px;
+  min-width: 0;
+}
+/* 词与标题跟色条的中线对齐：色条 8px 高，字行 16px，往上提 4px。 */
+.k-cscale-title,
+.k-cscale-end,
+.k-cscale-missing {
+  flex: none;
+  line-height: 16px;
+  margin-top: -4px;
+}
+.k-cscale-title {
+  color: var(--k-content-body-foreground);
+}
+/* 色条加刻度：三列网格，两边的列等宽，所以中点的数正落在色条中间；宽度至少 --k-cscale-w，数更长时撑宽。 */
+.k-cscale-scale {
+  display: inline-grid;
+  grid-template-columns: 1fr auto 1fr;
+  row-gap: 2px;
+  width: max-content;
+  min-width: min(100%, var(--k-cscale-w, 200px));
+  max-width: 100%;
+}
+.k-cscale[data-width='fill'] .k-cscale-scale {
+  flex: 1 1 0;
+  width: auto;
+}
+.k-cscale-bar,
+.k-cscale-steps {
+  grid-column: 1 / -1;
+}
+.k-cscale-bar {
+  display: block;
+  height: 8px;
+  border-radius: var(--radius-sm);
+}
+.k-cscale-steps {
+  display: flex;
+  gap: 2px;
+}
+.k-cscale-step {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+button.k-cscale-step {
+  cursor: pointer;
+}
+button.k-cscale-step:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+}
+@media (hover: hover) and (pointer: fine) {
+  button.k-cscale-step:hover {
+    color: var(--k-content-primary-foreground);
+  }
+}
+.k-cscale-swatch {
+  display: block;
+  flex: none;
+  height: 8px;
+  border-radius: var(--radius-sm);
+}
+/* 隐去的档：色块淡到 25%（不抹掉底色：MarketHeatmap 按色块的真实底色算格内字色），数加删除线。 */
+.k-cscale-swatch[data-off] {
+  opacity: 0.25;
+}
+button.k-cscale-step[aria-pressed='true'] .k-cscale-steplabel {
+  text-decoration: line-through;
+}
+.k-cscale-ticks,
+.k-cscale-steplabel {
+  font: var(--text-num-sm) var(--font-num-small);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.k-cscale-ticks {
+  display: contents;
+}
+.k-cscale-ticks > [data-at='min'] {
+  justify-self: start;
+}
+.k-cscale-ticks > [data-at='mid'] {
+  justify-self: center;
+  padding: 0 6px;
+}
+.k-cscale-ticks > [data-at='max'] {
+  justify-self: end;
+}
+/* 逐档写数时不要那一行三处刻度（逐档的数里已经有两端与中点）。 */
+.k-cscale[data-per-step] .k-cscale-ticks {
+  display: none;
+}
+.k-cscale-steplabel {
+  text-align: center;
+}
+.k-cscale-steplabel[data-anchor='min'] {
+  text-align: start;
+}
+.k-cscale-steplabel[data-anchor='max'] {
+  text-align: end;
+}
+@container (max-width: 359.98px) {
+  .k-cscale-steplabel:not([data-anchor]) {
+    visibility: hidden;
+  }
+}
+.k-cscale-missing {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.k-cscale-missing > .k-cscale-swatch {
+  width: 8px;
 }

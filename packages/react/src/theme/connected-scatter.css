@@ -14,6 +14,31 @@
   height: auto;
   overflow: visible;
 }
+/* 绘图区：状态层（chart-state）与提示框（LcdTooltip）都盖在它上面。 */
+.k-scatter-plot {
+  position: relative;
+  min-width: 0;
+}
+/* 填满外框（height='fill'）：外框定高，绘图区吃掉剩下的高度，SVG 按像素画（viewBox 就是量到的宽高）。 */
+.k-scatter[data-fill] {
+  height: 100%;
+  min-height: 0;
+}
+.k-scatter[data-fill] > .k-scatter-plot,
+.k-scatter[data-fill] .k-clegend-plot > .k-scatter-plot {
+  flex: 1 1 0;
+  min-height: 0;
+  height: 100%;
+}
+.k-scatter[data-fill] > .k-clegend-layout {
+  flex: 1 1 0;
+  min-height: 0;
+}
+.k-scatter[data-fill] .k-scatter-svg {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+}
 .k-scatter-tick line {
   stroke: var(--chart-grid);
 }

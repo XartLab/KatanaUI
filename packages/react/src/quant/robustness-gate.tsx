@@ -2,9 +2,17 @@
 // 稳健性门（#120，设计卡 KATANAview 的 RobustnessGate）：一组判定条，每条一行——名字、实测值、阈值（带比较符号）、通过与否，行内一根小条画实测值，一道刻线是阈值。
 // 阈值、比较方向、数值写法全部由调用方传（件里没有任何写死的数字）；全部通过才算「过门」，有一条失败或没测出来就不过（未知不当通过放行）。
 // 状态用文字加图标，不只靠颜色。纯逻辑在 robustness-gate-model.ts。包里不带语言。
+// 图表契约（#281，接入 2 #289）：三种状态（chart-state）盖在判定列表的位置上；加载与出错时结论不写「没过」（不知道就不下结论），只写计数的位置留空。
+// 是一张判定表不是图：通过与否已是文字加图标，不用图例；口径说明在行的悬停提示里，不另加提示框；高度随行数走、不按外框分档。
 import { CheckIcon, MinusIcon, XIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { cn } from '../lib/cn.ts'
+import {
+  ChartState,
+  chartStateOf,
+  chartStateProps,
+  type ChartStatusProps,
+} from '../lib/chart/chart-kit/chart-state.tsx'
 import {
   evaluateCheck,
   gateBar,
@@ -39,7 +47,7 @@ export type RobustnessGateLabels = {
   empty: string
 }
 
-export type RobustnessGateProps = {
+export type RobustnessGateProps = ChartStatusProps & {
   checks: readonly RobustnessCheck[]
   /** 整组的读屏名。 */
   label: string
@@ -52,27 +60,48 @@ export type RobustnessGateProps = {
 
 const ICON: Record<GateState, typeof CheckIcon> = { pass: CheckIcon, fail: XIcon, unknown: MinusIcon }
 
-export function RobustnessGate({ checks, label, labels, title, source, className }: RobustnessGateProps) {
+export function RobustnessGate({
+  checks,
+  label,
+  labels,
+  title,
+  source,
+  loading = false,
+  loadingText,
+  error,
+  emptyDescription,
+  className,
+}: RobustnessGateProps) {
   const summary = summarizeGate(checks)
+  const state = chartStateOf({ error, loading, empty: checks.length === 0 })
+  // 加载、出错时还不知道过没过：不写结论与计数（空的门照旧写「没过」，未知不当通过）。
+  const unknown = state === 'loading' || state === 'error'
   return (
     <section
       className={cn('k-rg', className)}
       data-slot="robustness-gate"
       data-open={summary.open ? '' : undefined}
       aria-label={label}
+      aria-busy={loading || undefined}
     >
       <header className="k-rg-head">
         {title !== undefined && <h4 className="k-rg-title">{title}</h4>}
-        <span className="k-rg-verdict" data-slot="robustness-verdict" data-state={summary.open ? 'pass' : 'fail'}>
-          {summary.open ? <CheckIcon aria-hidden="true" /> : <XIcon aria-hidden="true" />}
-          {summary.open ? labels.open : labels.closed}
-        </span>
-        <span className="k-rg-count" data-slot="robustness-count">
-          {labels.summary(summary.passed, summary.total)}
-        </span>
+        {unknown ? null : (
+          <>
+            <span className="k-rg-verdict" data-slot="robustness-verdict" data-state={summary.open ? 'pass' : 'fail'}>
+              {summary.open ? <CheckIcon aria-hidden="true" /> : <XIcon aria-hidden="true" />}
+              {summary.open ? labels.open : labels.closed}
+            </span>
+            <span className="k-rg-count" data-slot="robustness-count">
+              {labels.summary(summary.passed, summary.total)}
+            </span>
+          </>
+        )}
       </header>
-      {checks.length === 0 ? (
-        <p className="k-rg-empty">{labels.empty}</p>
+      {state !== null ? (
+        <div className="k-rg-statebox" data-slot="robustness-state-box">
+          <ChartState {...chartStateProps(state, { error, loadingText, emptyText: labels.empty, emptyDescription })} />
+        </div>
       ) : (
         <ul className="k-rg-list">
           {checks.map((check) => {

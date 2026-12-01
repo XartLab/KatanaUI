@@ -10,10 +10,18 @@ export const LEGEND_MAX_ITEMS = 7
 export const LEGEND_TAIL_CHARS = 8
 
 /**
- * position=auto 时，图例容器至少这么宽（px）才放右侧，窄了移到下方。Dynatrace 页只写「宽度变窄时移到下方」，没给数（2026-12-02 读），480 是我们定的，待定：
- * 右侧占 25% 即 120px，够放一个色块加十来个字。样式表 theme/chart-legend.css 的容器查询写同一个数，单测对账。
+ * position=auto 时，图例容器至少这么宽（px）才放右侧，窄了移到下方。Dynatrace 页只写「宽度变窄时移到下方」，没给数（2026-12-02 读），这个数是我们定的。
+ * #289 在文档站「真实面板宽度」里按 240 / 360 / 480 / 680 / 1280 五种面板看过：右侧图例最窄 180px（LEGEND_RIGHT_MIN_PX），加 8px 间隔，
+ * 绘图区还要放下十二个月份字（每个约 28px，共约 336px）才不叠——336 + 180 + 8 ≈ 524，取到 8 的倍数 560。
+ * 原来的 480 在 40 个字的名字下只给绘图区留 292px，月份字挤在一起、定宽高比的散点字缩到一半不到。样式表 theme/chart-legend.css 的容器查询写同一个数，单测对账。
  */
-export const LEGEND_RIGHT_MIN_WIDTH = 480
+export const LEGEND_RIGHT_MIN_WIDTH = 560
+
+/**
+ * 图例放右侧时至少这么宽（px），最多占容器的 25%（Dynatrace 的默认占比）。#289 在五种面板宽度里看过：180px 放得下色块、末尾 8 个字形与前面十来个字，
+ * 「multi-factor-…300-v01m」这种只差末尾的名字分得开；再窄只剩末尾，分不出是哪一组策略。样式表 theme/chart-legend.css 写同一个数，单测对账。
+ */
+export const LEGEND_RIGHT_MIN_PX = 180
 
 export type LegendItem = {
   key: string
@@ -22,6 +30,8 @@ export type LegendItem = {
   color: string
   /** 图上被强调的那一条（如季节性图的当年，线也更粗）：图例里名字加粗，跟图对得上。 */
   emphasis?: boolean
+  /** 这一项色块的形状，覆盖 ChartLegend 的 swatch（如 MAE/MFE 散点赢是圆、亏是方）。 */
+  swatch?: 'line' | 'square' | 'dot'
 }
 
 /** 图例里的一项：一条序列，或折在一起的「其他」。keys 是它管着的序列键。 */
@@ -36,6 +46,8 @@ export type LegendEntry = {
   emphasis?: boolean
   /** 折叠项里各序列的名字，给提示用；普通项没有。 */
   members?: readonly string[]
+  /** 「其他」点开以后，原本折在里面的序列项（排在折叠项后面）。 */
+  folded?: boolean
 }
 
 /** 折叠项的色：series-other，与 assignSeries 给第 8 条起的颜色一致。 */
@@ -73,6 +85,40 @@ export function foldLegend(
     },
   ]
 }
+
+/**
+ * 「其他」点开时的项：前 max 条、折叠项本身（留在原位，再点收回），后面跟着被折的每一条，各是一个普通项（可单独显隐、Alt 加点或长按只看它）。
+ * 没点开或不需要折时等于 foldLegend。
+ */
+export function expandLegend(
+  items: readonly LegendItem[],
+  max: number = LEGEND_MAX_ITEMS,
+  otherLabel?: (count: number) => string,
+  expanded = false,
+): LegendEntry[] {
+  const entries = foldLegend(items, max, otherLabel)
+  if (!expanded || entries.at(-1)?.kind !== 'other') return entries
+  return [
+    ...entries,
+    ...items.slice(max).map((item): LegendEntry => ({
+      id: item.key,
+      kind: 'series',
+      label: item.label,
+      color: item.color,
+      keys: [item.key],
+      emphasis: item.emphasis,
+      folded: true,
+    })),
+  ]
+}
+
+/**
+ * 触屏上「只看这一项」：按住这么久（毫秒）算长按，等于键鼠的 Alt 加点。取 Android ViewConfiguration 的长按超时 500ms，
+ * 也是 iOS UILongPressGestureRecognizer 的 minimumPressDuration 默认 0.5s。只认触屏与笔（pointerType 不是 mouse），鼠标照旧用 Alt 加点。
+ */
+export const LEGEND_LONG_PRESS_MS = 500
+/** 按住期间手指移动超过这么多 px 就不算长按（当成滚动或拖动）。取 iOS UILongPressGestureRecognizer 的 allowableMovement 默认 10pt。 */
+export const LEGEND_LONG_PRESS_SLOP = 10
 
 /** 一项现在的状态：管着的序列全显示是 on，全隐去是 off，一半一半（外面直接改了 hidden）是 mixed。 */
 export function entryState(entry: Pick<LegendEntry, 'keys'>, hidden: readonly string[]): 'on' | 'off' | 'mixed' {
