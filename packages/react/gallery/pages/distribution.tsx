@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+import { UptimeBarsContract } from './chart-adopt-bl.tsx'
 import { ConnectedScatterContract } from './chart-adopt'
 import { QuantileLayersContract, RidgelineContract, SlopeChartContract } from './chart-adopt-ts.tsx'
 import { useMemo, useState } from 'react'
@@ -129,6 +130,7 @@ export function UptimeBarsDemo() {
         </div>
       </Row>
       <LiveUptimeDemo />
+      <UptimeBarsContract />
     </>
   )
 }

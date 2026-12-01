@@ -137,3 +137,7 @@
   font-size: var(--text-micro-size);
   line-height: 14px;
 }
+/* 图表契约（#291）：加载、空、出错的盖层（chart-state）盖在整行四格上；每格只留标题。 */
+.k-flow {
+  position: relative;
+}

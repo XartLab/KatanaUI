@@ -7,11 +7,17 @@
  * 功能参照 affectUI 的 Trace Waterfall（affectui.com/components/trace-waterfall，2026-11-23 读，Pro 件，页上没写许可证：只读说明、实现原创）。
  * 跟它不同：不写 token 与花费（数据请求没有），换成调用方写的 metric；详情是表下的内嵌区，不弹对话框；轴的最小范围默认不设（它默认 10 秒，数据请求多在 1 秒内）。
  * 键盘是 APG 树：一个 Tab 停点，↑↓、→ 展开或到子、← 收起或回父、Home / End，Esc 收起详情。纯逻辑在 trace-model.ts。包里不带语言。
+ * 图表契约接入（#291）：加载与出错盖在 span 树上（根还没回来时 root 可传 null，给了 emptyText 盖空态）；阈值是竖线（超时线、SLA，axis-threshold.tsx）。
+ * 横轴是请求开始后的毫秒数，不是时刻，不接十字线联动与标注轨道；行是 span 不是序列，不设图例与提示框模式（详情区就是逐行的读数）；
+ * 是一张随行数长高的表，不设 fill，变矮三档不适用；没有缺值（span 没结束是 running，画斜纹）。
  */
 import { ChevronRightIcon } from 'lucide-react'
 import { useId, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
 import { cn } from '../../lib/cn.ts'
+import { ChartState } from '../../lib/chart/chart-kit/chart-state.tsx'
+import { chartStatus, type ChartStatusProps } from '../../lib/chart/chart-kit/chart-status.ts'
 import { assignSeries } from '../../lib/chart/chart-kit/series-colors.ts'
+import { AxisThresholdLabels, AxisThresholdLines, axisThresholds, type AxisThreshold } from './axis-threshold.tsx'
 import {
   moveSpan,
   slowestSpan,
@@ -44,9 +50,9 @@ export type TraceWaterfallLabels = {
   details: string
 }
 
-export type TraceWaterfallProps = {
-  /** The request as a span tree. */
-  root: TraceSpan
+export type TraceWaterfallProps = ChartStatusProps & {
+  /** The request as a span tree; null while nothing has come back yet (pair it with loading, error or emptyText). 还没回来时可传 null。 */
+  root: TraceSpan | null
   /** Heading. */
   title: ReactNode
   /** Accessible name of the tree. */
@@ -73,14 +79,22 @@ export type TraceWaterfallProps = {
   onOpenChange?: (id: string | null) => void
   /** Texts. */
   labels: TraceWaterfallLabels
+  /**
+   * Vertical threshold lines on the time axis (a timeout, an SLA), in milliseconds; they do not stretch the axis, one past it is marked at the end.
+   * 时间轴上的竖线（超时、SLA，毫秒）；不撑大轴。
+   */
+  thresholds?: readonly AxisThreshold[]
   /** Extra class name on the root. */
   className?: string
 }
 
+/** root 为 null 时给树用的占位（不画，只让钩子照常跑）。 */
+const NO_ROOT: TraceSpan = { id: '', name: '', kind: '', start: 0, end: 0 }
+
 const percent = (value: number, range: number) => `${(Math.min(1, Math.max(0, value / range)) * 100).toFixed(3)}%`
 
 export function TraceWaterfall({
-  root,
+  root: rootProp,
   title,
   label,
   now,
@@ -94,8 +108,16 @@ export function TraceWaterfall({
   defaultOpenId = null,
   onOpenChange,
   labels,
+  thresholds,
+  loading,
+  loadingText,
+  emptyText,
+  emptyDescription,
+  error,
   className,
 }: TraceWaterfallProps) {
+  const root = rootProp ?? NO_ROOT
+  const status = chartStatus({ loading, loadingText, emptyText, emptyDescription, error }, rootProp !== null)
   const [innerCollapsed, setInnerCollapsed] = useState<readonly string[]>(defaultCollapsed)
   const [innerOpen, setInnerOpen] = useState<string | null>(defaultOpenId)
   const [focusId, setFocusId] = useState(root.id)
@@ -123,6 +145,7 @@ export function TraceWaterfall({
         ? span
         : (span.children ?? []).reduce<TraceSpan | null>((hit, c) => hit ?? find(c, id), null)
   const open = find(root, openId)
+  const marks = thresholds && status.ready ? axisThresholds(thresholds, 0, range) : []
 
   const toggle = (id: string) => {
     const next = collapsed.includes(id) ? collapsed.filter((item) => item !== id) : [...collapsed, id]
@@ -158,19 +181,29 @@ export function TraceWaterfall({
   }
 
   return (
-    <section className={cn('k-tw', className)} data-slot="trace-waterfall" data-status={runStatus}>
+    <section
+      className={cn('k-tw', className)}
+      data-slot="trace-waterfall"
+      data-status={status.ready ? runStatus : undefined}
+      data-state={status.state ?? undefined}
+      aria-busy={loading || undefined}
+    >
       <header className="k-tw-head">
         <h4 className="k-tw-title">{title}</h4>
-        <span className="k-tw-name">{root.name}</span>
-        <span className="k-tw-run" data-slot="trace-status" data-status={runStatus} aria-live="polite">
-          {labels.status[runStatus]} · {formatMs(spanEnd(root, now) - root.start)}
-        </span>
+        {status.ready && (
+          <>
+            <span className="k-tw-name">{root.name}</span>
+            <span className="k-tw-run" data-slot="trace-status" data-status={runStatus} aria-live="polite">
+              {labels.status[runStatus]} · {formatMs(spanEnd(root, now) - root.start)}
+            </span>
+          </>
+        )}
       </header>
       <div className="k-tw-grid">
         <div className="k-tw-cols" aria-hidden="true">
           <span>{labels.name}</span>
           <span className="k-tw-axis">
-            {ticks.map((tick, index) => (
+            {(status.ready ? ticks : []).map((tick, index) => (
               <i
                 key={tick}
                 style={{ left: percent(tick, range) }}
@@ -183,8 +216,23 @@ export function TraceWaterfall({
           <span>{labels.duration}</span>
           <span>{labels.metric}</span>
         </div>
-        <ul className="k-tw-tree" role="tree" aria-label={label}>
-          {rows.map((row) => {
+        {marks.some((item) => item.label !== undefined) && (
+          <div className="k-tw-cols k-tw-throw" aria-hidden="true" data-slot="trace-thresholds">
+            <span />
+            <span className="k-th-vrail">
+              <AxisThresholdLabels items={marks} />
+            </span>
+            <span />
+            <span />
+          </div>
+        )}
+        {!status.ready && (
+          <div className="k-tw-frame" data-slot="trace-frame">
+            <ChartState state={status.covered ? status.state : null} tier="full" {...status.overlay} />
+          </div>
+        )}
+        <ul className="k-tw-tree" role="tree" aria-label={label} hidden={!status.ready}>
+          {(status.ready ? rows : []).map((row) => {
             const span = row.span
             const status = span.status ?? 'done'
             const end = spanEnd(span, now)
@@ -238,7 +286,9 @@ export function TraceWaterfall({
                   ) : (
                     <i className="k-tw-fold-gap" aria-hidden="true" />
                   )}
-                  <span className="k-tw-span-name">{span.name}</span>
+                  <span className="k-tw-span-name" title={span.name}>
+                    {span.name}
+                  </span>
                   {span.detail !== undefined && <span className="k-tw-detail">{span.detail}</span>}
                   {span.id === slowest && <small className="k-tw-slow">{labels.slowest}</small>}
                 </span>
@@ -246,6 +296,7 @@ export function TraceWaterfall({
                   {ticks.map((tick) => (
                     <b key={tick} className="k-tw-gridline" style={{ left: percent(tick, range) }} />
                   ))}
+                  <AxisThresholdLines items={marks} />
                   {now !== undefined && runStatus === 'running' && (
                     <b className="k-tw-nowline" style={{ left: percent(now, range) }} />
                   )}

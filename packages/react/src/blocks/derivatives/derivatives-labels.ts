@@ -3,6 +3,7 @@
  * Texts of DerivativesBoard and DerivativesCard. The package carries no language: the caller passes the whole pack (required).
  * 交易数据看板的文案：包里不带语言，调用方整份传（必填）。简体中文那份在文档站演示里（gallery/usage/derivatives-labels-zh.ts），卡名与说明照 OKX 永续页「交易数据」的六张卡（2026-11-26 读）。
  */
+import type { ChartLegendLabels } from '../../lib/chart/chart-kit/chart-legend.tsx'
 import type { DerivativesKind } from './derivatives-model.ts'
 
 export type DerivativesLabels = {
@@ -38,4 +39,9 @@ export type DerivativesLabels = {
   plotAria: (title: string, latest: string) => string
   /** Said when a card has data but no value of the latest bucket can be read. */
   noLatest: string
+  /**
+   * Texts of the shared interactive legend (click hides a series, Alt plus click shows only one). Without it the legend is the static list, as before.
+   * 共用图例的字；不给就照旧是静态的一行。
+   */
+  legend?: ChartLegendLabels
 }

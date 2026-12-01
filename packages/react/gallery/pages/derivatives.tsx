@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+import { DerivativesContract } from './chart-adopt-bl.tsx'
 // 交易数据看板（#245 模块 1）的文档站预览。数据是编出来的演示数据（闭式公式），不是行情；件不取数，切周期只发回调，
 // 这里的回调把「哪张卡切到了哪个周期」写在旁边一行字里（e2e 读它），数据并不跟着周期变。
 import { useState } from 'react'
@@ -52,6 +53,7 @@ export function DerivativesBoardDemo() {
           chartHeight={140}
         />
       </div>
+      <DerivativesContract />
     </div>
   )
 }

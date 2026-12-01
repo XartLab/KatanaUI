@@ -12,13 +12,18 @@
 
 | 属性 | 类型 | 默认 | 说明 |
 | --- | --- | --- | --- |
+| `loading` | `boolean` | — | Loading: axes and grid stay, no data is drawn; the marker shows only after 200ms, so data that arrives sooner never flashes it. |
+| `loadingText` | `string` | — | Text next to the loading marker. |
+| `emptyText` | `string` | — | Title of the empty state; without it an empty chart draws nothing, as before. |
+| `emptyDescription` | `string` | — | Second line of the empty state. |
+| `error` | `ChartErrorInfo` | — | Error: wins over loading and empty. |
 | `bids` * | `readonly BookLevel[]` | — | Bid levels in any order; a level with size 0 is treated as gone. |
 | `asks` * | `readonly BookLevel[]` | — | Ask levels in any order. |
 | `priceDecimals` * | `number` | — | Decimal places of a price. |
 | `sizeDecimals` * | `number` | — | Decimal places of a size. |
 | `labels` * | `DepthChartLabels` | — | Texts. |
 | `rangePct` | `number \| null` | — | Limit the horizontal domain to this many percent either side of the mid price; all levels when omitted. |
-| `height` | `number` | `DEFAULT_HEIGHT` | Plot height in px; default 220. |
+| `height` | `number \| 'fill'` | `DEFAULT_HEIGHT` | Plot height in px (default 220), or 'fill' to take the height of the container (give it a definite height); then the chart drops parts by height: below 160px no mid price label, below 50px only the areas. |
 | `formatPrice` | `(price: number) => string` | — | How a price is written; defaults to fixed priceDecimals places. |
 | `formatSize` | `(size: number) => string` | — | How a size is written; defaults to fixed sizeDecimals places. |
 | `className` | `string` | — | Extra class name on the root. |
@@ -72,6 +77,9 @@ export function DepthChartUsage() {
 
 ## States
 
+- 图表契约（#291）三种状态：盖在绘图区上，网格照画、不画面积；不给 emptyText 时没档位照旧写 labels.empty 一行。height="fill" 时按外框三档：<160px 不写中间价字，<50px 只画面积（不画轴字、右侧不留轴宽）。
+- 纵轴字留白默认 56px，最长的刻度字放不下（量上亿）就按字宽加宽，不截字；横轴价格字按绘图区宽度每「最长价格字 + 16px」放一个（2 到 5 个），8 位小数的币价在窄图里不叠字；中间价离左右边不到 15% 就靠那一边对齐。
+- 不接：十字线联动与标注轨道（横轴是价格不是时刻）、提示框模式（同一价位只有一侧有量）、缺数据画法（量为 0 的档当没有）、图例（两侧靠中间价虚线、颜色与提示框里的「买盘 / 卖盘」）、阈值（纵轴是累计量；价位标记要竖线，待定）。
 - 默认：横轴是最远买价到最远卖价，纵轴取到刚好放下最大累计量的整齐刻度。
 - rangePct：横轴限制在中间价 ±x%，范围外的档不画，纵轴最大值按范围内的重算。
 - 悬停 / 方向键：十字线、曲线上的圆点与读数框（价格、累计量、距中间价）；读屏从 role=status 读同一句。

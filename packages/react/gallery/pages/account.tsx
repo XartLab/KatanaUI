@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+import { FundingRateContract } from './chart-adopt-bl.tsx'
 // 账户四件（#104）的文档站预览：持仓表、委托表、账户权益概览、资金费率、期权 T 型报价。数据都是编出来的演示数据，不是行情也不是真实账户；
 // 件不下单、不连交易所，这里的回调只改页上的状态并把结果写在旁边的一行字里（e2e 读它）。
 import { useState } from 'react'
@@ -188,6 +189,7 @@ export function FundingRateDemo() {
           />
         </div>
       </Frame>
+      <FundingRateContract />
     </div>
   )
 }

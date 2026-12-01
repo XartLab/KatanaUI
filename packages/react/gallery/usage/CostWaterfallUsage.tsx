@@ -3,7 +3,7 @@ import { CostWaterfall, type CostStep } from '../../src/blocks'
 import { formatCnAmount } from '../../src/cn'
 
 // 示例数据：一次「写周报」会话的每一步（花费是人民币元，token 与毫秒是手写的演示值）。取数子 Agent 的数不用预先加，件自己加。
-const STEPS: readonly CostStep[] = [
+export const STEPS: readonly CostStep[] = [
   {
     id: 'plan',
     name: '拆解任务',

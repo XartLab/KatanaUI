@@ -8,7 +8,12 @@
 // 这个包只收算好的数与区间，怎么算（窗口、逐笔方向、档位）不在这里：算法在应用的 Worker 里，包里不放。
 // 压力不是盈亏：零轴居中的条用 series-1（正）/ series-2（负），不用涨跌色；方向同时靠左右位置与带符号的数字，不只靠颜色。
 // 窗口不足就是 N/A，不填零（value 传 null、或矩阵那一行给 null）；无逐笔方向的估算值标「估算」，且灰显。不做声音、不做闪烁：这是读数，不是告警。
+// 图表契约接入（#291）：加载与出错盖在整行仪表上（每格只留标题，不画数，不画假数）；没有仪表时给了 emptyText 盖空态。
+// 缺数据早就有：value 为 null 或矩阵行为 null 写 N/A，不填零。四个仪表是当下的读数，没有时间轴：不接十字线联动、标注轨道；
+// 每格写了标题、不另画图例、不出提示框（数就写在格里）；一行固定高（84px），变矮三档不适用；量程 −100…+100 是零轴居中的条，不设阈值线。
 import type { ReactNode } from 'react'
+import { ChartState } from '../../lib/chart/chart-kit/chart-state.tsx'
+import { chartStatus, type ChartStatusProps } from '../../lib/chart/chart-kit/chart-status.ts'
 import { spanVar } from '../../lib/fill.ts'
 import { depthHeights, signedSpan } from './flow-gauges-model.ts'
 
@@ -68,7 +73,7 @@ export type FlowGaugesLabels = {
   estimate?: string
 }
 
-export type FlowGaugesProps = {
+export type FlowGaugesProps = ChartStatusProps & {
   gauges: readonly FlowGaugeData[]
   /** 整行的读屏名。 */
   label: string
@@ -148,10 +153,24 @@ export function FlowGauges({
   labels,
   naText = labels?.na ?? 'N/A',
   estimateText = labels?.estimate ?? 'est.',
+  loading,
+  loadingText,
+  emptyText,
+  emptyDescription,
+  error,
   className,
 }: FlowGaugesProps) {
+  const status = chartStatus({ loading, loadingText, emptyText, emptyDescription, error }, gauges.length > 0)
+  const ready = status.ready || status.bare
   return (
-    <div className={`k-flow${className ? ` ${className}` : ''}`} role="group" aria-label={label}>
+    <div
+      className={`k-flow${className ? ` ${className}` : ''}`}
+      role="group"
+      aria-label={label}
+      data-state={status.covered ? (status.state ?? undefined) : undefined}
+      aria-busy={loading || undefined}
+    >
+      {gauges.length === 0 && status.covered && <section className="k-flow-cell-box" aria-hidden="true" />}
       {gauges.map((gauge) => (
         <section
           className="k-flow-cell-box"
@@ -163,16 +182,17 @@ export function FlowGauges({
           aria-label={gauge.title}
         >
           <span className="k-flow-title">{gauge.title}</span>
-          {gauge.kind === 'dom' ? (
+          {!ready ? null : gauge.kind === 'dom' ? (
             <Dom gauge={gauge} naText={naText} />
           ) : gauge.kind === 'divergence' ? (
             <Divergence gauge={gauge} naText={naText} />
           ) : (
             <Signed gauge={gauge} naText={naText} estimateText={estimateText} />
           )}
-          {gauge.note ? <span className="k-flow-note">{gauge.note}</span> : null}
+          {ready && gauge.note ? <span className="k-flow-note">{gauge.note}</span> : null}
         </section>
       ))}
+      <ChartState state={status.covered ? status.state : null} tier="compact" {...status.overlay} />
     </div>
   )
 }
