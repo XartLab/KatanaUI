@@ -13,12 +13,21 @@ import { LcdTooltip } from '../../src/lib/chart/chart-kit/lcd-tooltip.tsx'
 import { assignSeries } from '../../src/lib/chart/chart-kit/series-colors.ts'
 import { tooltipRows, type TooltipMode, type TooltipSeries } from '../../src/lib/chart/chart-kit/tooltip-rows.ts'
 import {
+  CHART_TICKS_2_BELOW,
+  CHART_TICKS_3_BELOW,
   CHART_TIER_COMPACT_MIN,
   CHART_TIER_FULL_MIN,
+  CHART_TIER_HYSTERESIS,
   useChartTier,
 } from '../../src/lib/chart/chart-kit/use-chart-tier.ts'
+import { STEP_LABELS_MIN_WIDTH } from '../../src/lib/chart/chart-kit/chart-scale-legend.tsx'
 import { CHART_LOADING_DELAY_MS } from '../../src/lib/chart/chart-kit/chart-state.tsx'
-import { LEGEND_MAX_ITEMS } from '../../src/lib/chart/chart-kit/chart-legend-model.ts'
+import {
+  LEGEND_LONG_PRESS_MS,
+  LEGEND_MAX_ITEMS,
+  LEGEND_RIGHT_MIN_PX,
+  LEGEND_RIGHT_MIN_WIDTH,
+} from '../../src/lib/chart/chart-kit/chart-legend-model.ts'
 import { extent, linePath, makePlot, pct, PLOT_W } from '../../src/lib/chart/series-geometry.ts'
 import { KpiChart, SeasonalChart } from '../../src/quant'
 import { worstSeasonalYears, worstSeriesName, worstSeriesValues } from '../chart-worst-case'
@@ -36,7 +45,7 @@ const SEASONAL_LABELS = {
   months: MONTHS,
   empty: '没有数据',
   other: (count: number) => `其他（${count}）`,
-  hint: 'Alt 加点只看这一年',
+  hint: 'Alt 加点或长按只看这一年',
 }
 
 const Cap = ({ children }: { children: string }) => <span className="gal-cap">{children}</span>
@@ -113,7 +122,7 @@ function StatesDemo() {
   )
 }
 
-const LEGEND_LABELS = { group: '序列', other: (count: number) => `其他（${count}）`, hint: 'Alt 加点只看这一项' }
+const LEGEND_LABELS = { group: '序列', other: (count: number) => `其他（${count}）`, hint: 'Alt 加点或长按只看这一项' }
 
 /** 图例：年份开关（季节性图）、位置与容器宽度、最坏情况（20 条、每条 40 个字）。 */
 function LegendDemo() {
@@ -149,8 +158,9 @@ function LegendDemo() {
         </ToggleGroup>
       </div>
       <p className="gal-note">
-        演示数据：十年的季节性走势。点一年隐去或显出；Alt 加点只看这一年（再 Alt 加点全部回来）；别的年份的颜色不变；第
-        8 年起折进「其他」。
+        演示数据：十年的季节性走势。点一年隐去或显出；Alt
+        加点（触屏上长按）只看这一年（再来一次全部回来）；别的年份的颜色不变；第 8
+        年起折进「其他」，点「其他」展开逐年操作，再点收回。
       </p>
       <div style={{ width, maxWidth: '100%' }} data-testid="legend-seasonal">
         <SeasonalChart years={years} labels={SEASONAL_LABELS} legendPosition={position} height={180} />
@@ -320,6 +330,54 @@ function TierDemo() {
   )
 }
 
+/** 真实面板宽度：240 最小面板、360 侧栏、480、680 半屏、1280 整屏。#289 用它校图例切右侧的宽度与右侧最小宽。 */
+const PANEL_WIDTHS = [240, 360, 480, 680, 1280] as const
+/** 外框高度：刻度数的两个分界（90、140）落在哪。外框减去横轴一行（约 20px）就是绘图区。 */
+const PANEL_HEIGHTS = [100, 130, 160, 200] as const
+
+function PanelsDemo() {
+  const years = worstSeasonalYears(10)
+  return (
+    <div className="gal-stack" style={{ width: '100%' }}>
+      <p className="gal-note">
+        演示数据：十年的季节性走势，图例 auto，放进五种真实面板宽度里。图例在 {LEGEND_RIGHT_MIN_WIDTH}px
+        起放右侧，右侧至少 {LEGEND_RIGHT_MIN_PX}px 宽。
+      </p>
+      <div style={{ display: 'grid', gap: 12, width: '100%', overflowX: 'auto' }} data-testid="panel-widths">
+        {PANEL_WIDTHS.map((width) => (
+          <div key={width} className="gal-stack" style={{ gap: 4 }}>
+            <Cap>{`${width}px`}</Cap>
+            <div
+              style={{ width, flex: 'none', border: '1px solid var(--k-separable-tertiary-borderColor)' }}
+              data-panel-width={width}
+            >
+              <SeasonalChart years={years} labels={SEASONAL_LABELS} height={160} />
+            </div>
+          </div>
+        ))}
+      </div>
+      <p className="gal-note">外框高度与纵轴刻度数（360 宽、height=&quot;fill&quot;）：</p>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }} data-testid="panel-heights">
+        {PANEL_HEIGHTS.map((height) => (
+          <div key={height} className="gal-stack" style={{ gap: 4 }}>
+            <Cap>{`${height}px`}</Cap>
+            <div style={{ width: 360, height, border: '1px solid var(--k-separable-tertiary-borderColor)' }}>
+              <KpiChart
+                title="权益"
+                label={`示例：外框 ${height}px`}
+                labels={WEEKS}
+                series={KPI_SERIES}
+                emptyText="没有数据"
+                height="fill"
+              />
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
 function Demo() {
   return (
     <div className="gal-stack" style={{ width: '100%', gap: 28 }}>
@@ -330,6 +388,10 @@ function Demo() {
       <section className="gal-stack" style={{ width: '100%' }}>
         <h3>图例</h3>
         <LegendDemo />
+      </section>
+      <section className="gal-stack" style={{ width: '100%' }}>
+        <h3>真实面板宽度与高度</h3>
+        <PanelsDemo />
       </section>
       <section className="gal-stack" style={{ width: '100%' }}>
         <h3>提示框</h3>
@@ -347,20 +409,26 @@ const pattern: Pattern = {
   id: 'chart-contract-states',
   title: '图表契约：状态、图例、提示框、变矮',
   summary:
-    '每张图都该有的那一层：加载、空、出错三种状态，一个共用图例，两种提示框模式，变矮时让位的三档。底座在 lib/chart/chart-kit，样子照数据可视化规则；各图分批接上。',
+    '每张图都该有的那一层：加载、空、出错三种状态，一个共用图例与一个色标图例，两种提示框模式，变矮时让位的三档。底座在 lib/chart/chart-kit，样子照数据可视化规则；各图分批接上（接入 2 #289：散点、分布、热力、矩阵类）。',
   Demo,
   use: [
     '新做或改一张图：先过这一页，状态、图例、提示框、变矮都用底座里的共用件，不再各写一份',
     '图会被放进可拖拽的面板、表格单元格、小多图：它们的高度不固定，要靠变矮三档保证放得下',
   ],
   avoid: [
-    '图例要给分层这种序数（颜色是顺序色阶）：用色条，不用图例',
-    '热力图、矩阵这类没有「一条序列」的图：不画序列图例，提示框只用逐格的 LcdTooltip（本页的 nearest / shared 对序列图）',
+    '图例要给分层这种序数（颜色是顺序色阶）：用色标图例（ChartScaleLegend），不用序列图例',
+    '热力图、矩阵这类没有「一条序列」的图：不画序列图例，用色标图例；提示框只用逐格的读数（本页的 nearest / shared 对序列图）',
   ],
   parts: [
     { page: 'kpi-chart', role: '三种状态的示例：loading、empty、error 盖在绘图区上，外框尺寸不变' },
     { page: 'seasonal-chart', role: '共用图例与变矮三档的示例：height="fill" 时外框定高，图例、轴按档让位' },
     { page: 'lcd', role: '提示框的样子：仍是 LcdTooltip，本页只定行从哪来、次序怎么排' },
+    {
+      page: 'connected-scatter',
+      role: '散点接契约的示例：共用图例（「其他」点开）、逐点提示框、height="fill" 时按像素画的三档',
+    },
+    { page: 'market-heatmap', role: '色标图例的示例：七档、可点可预览、窄面板只留两端与中点的数' },
+    { page: 'param-surface-heatmap', role: '连续色标的示例：跨 0 时 −上限 · 0 · +上限，单个格只写一个数' },
     {
       page: 'equity-curve',
       role: '接入 1（#288）：三种状态、共用图例、提示框两种模式、变矮三档都接了，最坏情况示例在它的页',
@@ -379,18 +447,29 @@ const pattern: Pattern = {
     '出错：标题、说明、重试钮（要同时给 retryLabel 与 onRetry），可带原始错误（最多两行，悬停出全文，可选中复制）；出错盖住加载与空。',
     '图例是一个共用件（ChartLegend）：每项是带 aria-pressed 的按钮，Tab 可达，Enter 与空格切换；读屏名始终是全名。',
     '点一项显隐；Alt 加点（键盘上 Alt 加 Enter，Alt 加空格被系统窗口菜单占用所以不接）只看这一项，再 Alt 加点一次全部回来；序列要求至少留一条的图，在 onHiddenChange 里拒绝就行（季节性图至少留一年）。',
+    `触屏上「只看这一项」是长按：按住 ${LEGEND_LONG_PRESS_MS}ms 不动（Android 与 iOS 的默认长按时长），手指移动超过 10px 作废；只认 touch 与 pen，鼠标仍是 Alt 加点；长按后跟来的那次点击不再切显隐，也不弹系统的长按菜单。按住期间不画进度、不加动效。`,
     '隐藏后其余序列不重新上色：颜色由调用方按完整列表用 assignSeries 分配，图例只收 color（照 dataviz.md §2）。',
     `超过 ${LEGEND_MAX_ITEMS} 条折进「其他」：前 7 条各占一项，其余合成一个按钮（色用 series-other，名字由 labels.other 给，悬停列出被折的名字）；不给 labels.other 就不折。`,
+    '「其他」是展开钮（aria-expanded，名字后一个小箭头）：点开后被折的每一条接在它后面，各自能显隐、Alt 加点、长按，右侧竖排时缩进 12px；再点「其他」收回，收回不改显隐。展开收回不加动效（一天点几十次的开关）。外框定高时图例自己滚：放下方最多占一半高，放右侧最多占满高。',
     '名字过长中间截断（头收缩带省略号，保留末尾 8 个字形），因为序列名常只在末尾（版本号、周期）不同；真被截断时悬停与聚焦出全文（lib/truncation-title 的判断）。中间截断是 Dynatrace 图例的默认做法。',
-    '位置 auto：图例容器 ≥ 480px 放右侧、窄了移到下方，也可指定 right 或 bottom；右侧最多占 25% 宽（Dynatrace 的默认占比）、不少于 180px。480px 与 180px 没有出处，待定。纯 CSS 容器查询，拖宽拖窄不抖。',
+    `位置 auto：图例容器 ≥ ${LEGEND_RIGHT_MIN_WIDTH}px 放右侧、窄了移到下方，也可指定 right 或 bottom；右侧最多占 25% 宽（Dynatrace 的默认占比）、不少于 ${LEGEND_RIGHT_MIN_PX}px。纯 CSS 容器查询，拖宽拖窄不抖。`,
+    `${LEGEND_RIGHT_MIN_WIDTH} 与 ${LEGEND_RIGHT_MIN_PX} 是 #289 在本页「真实面板宽度」里按 240 / 360 / 480 / 680 / 1280 五种面板看过定的：右侧 ${LEGEND_RIGHT_MIN_PX}px 放得下色块、末尾 8 个字形与前面十来个字，只差末尾的名字分得开；绘图区要放下十二个月份字（约 336px），336 + ${LEGEND_RIGHT_MIN_PX} + 8 ≈ 524，取 ${LEGEND_RIGHT_MIN_WIDTH}。原来的 480 在长名字下只给绘图区留 292px，月份字挤在一起（跟以前的规则不同：480 → 560）。`,
+    '图例在右侧时，图那一格从 0 起分宽度、图例那一格不收缩（宽由名字定，到 max(25%, 180px) 为止截断）：以前两格都按内容宽分，宽 100% 的图把图例挤成 40px 一条（#288 发现，#289 在底座里根治，各图不再自己绕）。',
     '提示框两种模式，样子仍是 LcdTooltip：nearest 只给离指针最近的一条（距离相等取次序在前的），shared 给同一时刻的全部序列；行的次序等于序列画的次序（Dynatrace TimeseriesChart：single 与 shared，次序同图）。',
     '被图例隐去的序列不进提示框，也不参与 nearest 的比较；这一时刻没有值的序列在 shared 里写「–」，在 nearest 里不参与。',
     `变矮按外框高度分三档：≥ ${CHART_TIER_FULL_MIN}px 全画；${CHART_TIER_COMPACT_MIN}–${CHART_TIER_FULL_MIN}px 不画标注轨道、图例、右上角按钮，轴照画；< ${CHART_TIER_COMPACT_MIN}px 只画数据（不画轴与网格）。`,
     `两个数取自 Dynatrace TimeseriesChart / XYChart 页（2026-12-02 读）：≥ 160 画图区、轴与标注，≥ 50 隐去标注，< 50 只画图区。那一页没写图例与右上角按钮，「跟标注轨道一起让位」是我们定的。`,
     '三档只对外框定高、图填满它的用法生效（height="fill"）；给了固定的绘图区高度，外框是图自己撑出来的，一律全画。',
-    '量的是调用方定高的外框，不是绘图区（绘图区的高度随图例和轴出没而变，量它会自己改自己的档）；往矮走照阈值，往高走要多越过 4px，外框卡在阈值上也不来回翻。4px 没有出处，待定。',
-    '纵轴刻度数随绘图区高度减少：< 90px 画 2 个，< 140px 画 3 个，否则 4 个，免得矮图的刻度字叠在一起；90 与 140 没有出处，待定。',
+    `量的是调用方定高的外框，不是绘图区（绘图区的高度随图例和轴出没而变，量它会自己改自己的档）；往矮走照阈值，往高走要多越过 ${CHART_TIER_HYSTERESIS}px，外框卡在阈值上也不来回翻。${CHART_TIER_HYSTERESIS}px 盖住缩放 125% / 150% 下的亚像素取整与 1–2px 的边框出没，又小到拖外框时察觉不到；外框是调用方定的，滚动条出没不改它，不必按滚动条宽留（#289 在变矮示例里拖过 160 与 50 附近，没有来回翻）。`,
+    `纵轴刻度数随绘图区高度减少：< ${CHART_TICKS_2_BELOW}px 画 2 个，< ${CHART_TICKS_3_BELOW}px 画 3 个，否则 4 个。这是给 niceTicks 的目标数，它把步长取整到 1 / 2 / 5 时实际最多「目标 × 1.5 + 1」个；刻度字 16px 再隔 8px 才不糊，每个目标刻度要约 36px，所以 3 个要 108、4 个要 144，取整到 ${CHART_TICKS_2_BELOW} 与 ${CHART_TICKS_3_BELOW}（#289 在本页「外框高度」里看过：原来的 90 / 140 在 130px 外框里出了 5 个相距 14px 的刻度字；跟以前的规则不同）。`,
+    '定宽高比的 SVG 图（散点一族）：老用法固定 viewBox 按宽度等比缩放、不分档；height="fill" 时改成按量到的像素宽高画（字不再跟着缩放），compact 档不画两根轴的名字、上下边距收到 8 / 22px 只留刻度字，minimal 档四边留 4px 只画点；横轴刻度约每 90px 一个。',
+    '状态层按自己（绘图区）的高度少写几样，跟变矮三档同一个顺序：矮于 128px 不写原始错误，矮于 72px 再不写说明；这样固定高的柱区（96px 的分布柱）出错时重试钮也不压到轴上。',
+    '没数据时（加载、空、出错）不画图例、读数行与「跳到最优」这类只对数据有意义的东西；轴与网格照画，刻度字不写（没有数据就没有刻度值）。加载与出错时判定类的件（稳健性门）不写结论。',
+    `色标图例是一个共用件（ChartScaleLegend）：热力图、矩阵与按值着色的散点读颜色都用它。顺序色（大小，暗到亮）与发散色（正负，中点 0）两种；连续渐变一根或分档色块一排；两端与中点的数一定写，发散的中点就是 0，两端相同（单个格）只在中间写一次。数不截断：色条与刻度在同一个网格里，数长了色条跟着变宽。`,
+    `分档色标给了逐档的数（市场热力图的七档）时，色标自己宽 ≥ ${STEP_LABELS_MIN_WIDTH}px 逐档写，窄了只留两端与中点三个（240px 面板里七个「+2.5%」挤成一串）。分档可点（给了 onToggle）：每档是 aria-pressed 的按钮，点了隐去这一档的格子（色块淡到 25%、数加删除线），悬停或聚焦预览。`,
+    '色标两端的数要跟着色一致：参数曲面跨 0 时按 |值| 的上限对称着色，两端写 −上限 · 0 · +上限（以前写 min / max，对不上颜色）；越小越好的指标两端对调，色条始终左差右好。收益日历的换手视图用顺序灰（以前也画成发散色例，是错的）。',
     '最坏情况都要放得下：20 条序列、每条名字 40 个字时图例只剩 8 个按钮且不撑破容器；全空、单个点时状态盖在网格上，外框不变（组件截图里有）。',
+    '列表与表格类的件（并行尝试、稳健性门、周期收益表、题材热度、日历）高度随行数走，不按外框分档；行的排布按件自己的宽度（容器查询），不看整页宽，放进 240px 的面板也不挤。',
     '接入（#288，时间序列类十个件）：各图的状态 props 一样（loading、loadingText、emptyText、emptyDescription、error），谁盖着绘图区一样（出错 > 加载 > 没数据，lib/chart/chart-kit/chart-status）；没给 emptyText 的老调用没数据时照旧（不画或画空框），给了才盖空态。',
     '没有定高外框的图（山脊图、斜率图按宽度等比缩放）加载、空、出错时留一块 160px 高的框给盖层居中，上下各一条网格色细线。',
     '提示框模式的默认值不改老样子：本来列全部序列的图默认 shared（KpiChart、SeasonalChart、EquityCurve、QuantileLayers），地平线图本来只给指针那一行，默认 nearest；只有一条序列的图（水下回撤、刷选图）两种模式结果一样，不设。',
@@ -401,7 +480,6 @@ const pattern: Pattern = {
     '轴字留白按最长的刻度字加宽（#291，深度图、衍生品卡）：默认 56 / 48px，量上亿、8 位小数的币价放不下就加宽，不截字；横轴字按图宽放（深度图按最长价格字，盈亏探索每 130px 一个），2 到 5 个。',
     '柱很多时不留缝（#291）：衍生品卡超过 200 根、可用条超过 150 格时柱或格之间不留缝（上千根时每根不到一像素，留缝会出摩尔纹或撑出容器）。',
     '名字中间截断也用在小图阵列的标题（末尾留 4 个字）：同一阵列里的名字常只在末尾不同。链路瀑布的 span 名、归因清单的名字截断时悬停出全名。',
-    '待定（用户来定）：480px、180px、4px 三个数，以及刻度数随高度的 90 / 140 两个分界；Alt 加点之外是否要给触屏一个「只看这一项」的入口；折叠项的「其他」要不要点开展开。',
   ],
   source: {
     label: 'Dynatrace Strato · TimeseriesChart（2026-12-02 读）',

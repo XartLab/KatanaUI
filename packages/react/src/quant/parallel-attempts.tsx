@@ -6,11 +6,15 @@
  * 功能参照 affectUI 的 Parallel Attempts（affectui.com/components/parallel-attempts，2026-11-23 读，Pro 件，页上没写许可证：只读说明、实现原创）。
  * 跟它不同：不写花费（回测没有按次计费），分数方向可配（lowerIsBetter），颜色照 Graphite：运行中是中性墨色、跑完是 ok、失败是 danger，不用蓝。
  * 进度条只是装饰，信息都在旁边的字里。纯逻辑在 parallel-attempts-model.ts。包里不带语言。
+ * 图表契约（#281，接入 2 #289）：三种状态（chart-state）盖在列表的位置上，不画假行；是一张列表不是图：状态已有文字加图标，不用图例，没有提示框，
+ * 高度随行数走、不按外框分档。行的排布按件自己的宽度（容器查询）换成两行，不看整页宽，放进 240px 的面板也不挤。
  */
 import { CheckIcon, XIcon } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { fillVar } from '../lib/fill.ts'
 import { cn } from '../lib/cn.ts'
+import { ChartState } from '../lib/chart/chart-kit/chart-state.tsx'
+import { chartStatus, type ChartStatusProps } from '../lib/chart/chart-kit/chart-status.ts'
 import { attemptFill, bestAttempt, countAttempts, type Attempt, type AttemptStatus } from './parallel-attempts-model.ts'
 
 /** Texts of ParallelAttempts (the package ships no text). */
@@ -29,7 +33,7 @@ export type ParallelAttemptsLabels = {
   empty: string
 }
 
-export type ParallelAttemptsProps = {
+export type ParallelAttemptsProps = Omit<ChartStatusProps, 'emptyText'> & {
   /** Attempts in display order. */
   attempts: readonly Attempt[]
   /** Heading. */
@@ -68,8 +72,13 @@ export function ParallelAttempts({
   formatTook,
   labels,
   source,
+  loading = false,
+  loadingText,
+  error,
+  emptyDescription,
   className,
 }: ParallelAttemptsProps) {
+  const state = chartStatus({ error, loading }, !(attempts.length === 0)).state
   const [chosen, setChosen] = useState<string | null>(null)
   const best = bestAttempt(attempts, lowerIsBetter)
   // 用户没选过时跟着最优走（新的一组跑完分更好，选中就跟过去）；选过就以用户的为准。
@@ -80,7 +89,7 @@ export function ParallelAttempts({
   }
 
   return (
-    <section className={cn('k-pa', className)} data-slot="parallel-attempts">
+    <section className={cn('k-pa', className)} data-slot="parallel-attempts" aria-busy={loading || undefined}>
       <header className="k-pa-head">
         <h4 className="k-pa-title">{title}</h4>
         {task !== undefined && <span className="k-pa-task">{task}</span>}
@@ -88,8 +97,15 @@ export function ParallelAttempts({
           {labels.counts(countAttempts(attempts))}
         </span>
       </header>
-      {attempts.length === 0 ? (
-        <p className="k-pa-empty">{labels.empty}</p>
+      {state !== null ? (
+        <div className="k-pa-statebox" data-slot="parallel-state-box">
+          <ChartState
+            {...{
+              state,
+              ...chartStatus({ loading, error, loadingText, emptyText: labels.empty, emptyDescription }, false).overlay,
+            }}
+          />
+        </div>
       ) : (
         <div className="k-pa-list" role="radiogroup" aria-label={label}>
           {attempts.map((attempt) => {

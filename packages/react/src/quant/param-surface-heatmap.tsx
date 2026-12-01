@@ -4,8 +4,14 @@
 // 周围一落千丈的「孤峰」一眼能看出来（调用方给 spikeBelow 就加「孤峰」标记，阈值是策略判断，件里不写死）。
 // 参数多于两个时选两个当轴，其余固定在切片上（每个旁边一个下拉）。颜色：目标值跨 0 用涨跌发散色（零附近中性灰），否则用暗灰到亮灰的单色阶，越亮越好（goal 为 min 时反过来）。
 // 数据（每组参数的各项指标）由调用方给，件不算优化。键盘：Tab 进图，方向键走格，Enter / 空格钉住，Esc 取消。纯逻辑在 param-surface-model.ts。
+// 图表契约（#281，接入 2 #289）：三种状态（chart-state）盖在格子区的位置上；色条是共用的色标图例（chart-scale-legend）：
+// 跨 0 时发散，两端是 ∓上限、中点 0（着色按 |值| 的上限对称取，以前两端写 min / max 对不上颜色）；不跨 0 时顺序灰，写最差 · 中间 · 最好。goal 为 min 时两端对调，色条始终是左差右好。
+// 右侧读数区就是逐格的读数（全部参数与指标），不再加悬停提示框；没有类别，不用序列图例；格子按参数个数定尺寸，不按外框分档。
 import { useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
 import { cn } from '../lib/cn.ts'
+import { ChartScaleLegend } from '../lib/chart/chart-kit/chart-scale-legend.tsx'
+import { ChartState } from '../lib/chart/chart-kit/chart-state.tsx'
+import { chartStatus, type ChartStatusProps } from '../lib/chart/chart-kit/chart-status.ts'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../primitives/select.tsx'
 import { ToggleGroup, ToggleGroupItem } from '../primitives/toggle-group.tsx'
 import {
@@ -75,7 +81,7 @@ export type ParamSurfaceLabels = {
   empty: string
 }
 
-export type ParamSurfaceHeatmapProps = {
+export type ParamSurfaceHeatmapProps = Omit<ChartStatusProps, 'emptyText'> & {
   points: readonly SurfacePoint[]
   params: readonly SurfaceParam[]
   metrics: readonly SurfaceMetric[]
@@ -103,6 +109,8 @@ export type ParamSurfaceHeatmapProps = {
 
 /** 一个格子里写数字的列数上限：再多格子太窄，只留颜色，数在读数区。 */
 const TEXT_COLUMNS = 14
+/** 横轴最多写这么多个参数值：再多就隔列写（格子窄到 12px 时一个三位数就比格宽）。 */
+const X_TICKS = 12
 
 const spread = (value: number) => String(Number(value.toPrecision(3)))
 
@@ -122,6 +130,10 @@ export function ParamSurfaceHeatmap({
   formatRatio,
   labels,
   source,
+  loading = false,
+  loadingText,
+  error,
+  emptyDescription,
   className,
 }: ParamSurfaceHeatmapProps) {
   const [axesState, setAxes] = useState<[string, string]>([
@@ -150,12 +162,21 @@ export function ParamSurfaceHeatmap({
     setStop({ xi: 0, yi: 0 })
   }
 
-  if (!metric || points.length === 0 || grid.xs.length === 0 || grid.ys.length === 0)
+  const state = chartStatus(
+    { error, loading },
+    !(!metric || points.length === 0 || grid.xs.length === 0 || grid.ys.length === 0),
+  ).state
+  if (state !== null || !metric)
     return (
-      <figure className={cn('k-ps', className)} data-slot="param-surface-heatmap">
-        <p className="k-ps-empty" data-slot="param-surface-empty">
-          {labels.empty}
-        </p>
+      <figure className={cn('k-ps', className)} data-slot="param-surface-heatmap" aria-busy={loading || undefined}>
+        <div className="k-ps-state" data-slot="param-surface-empty">
+          <ChartState
+            {...{
+              state,
+              ...chartStatus({ loading, error, loadingText, emptyText: labels.empty, emptyDescription }, false).overlay,
+            }}
+          />
+        </div>
       </figure>
     )
 
@@ -172,6 +193,22 @@ export function ParamSurfaceHeatmap({
     const position = metric.goal === 'min' ? 1 - share : share
     return { background: sequentialColor(position), color: sequentialInk(position) }
   }
+  // 色条两端的数要跟着色一致：发散按 ±上限对称着色，顺序按 min..max；goal 为 min 时颜色反着来，两端对调（色条左差右好）。
+  const flipSign = metric.goal === 'min' ? -1 : 1
+  const scaleTicks =
+    range === null
+      ? { min: '', max: '' }
+      : crossesZero
+        ? {
+            min: metric.format(-limit * flipSign),
+            mid: metric.format(0),
+            max: metric.format(limit * flipSign),
+          }
+        : {
+            min: metric.format(metric.goal === 'min' ? range.max : range.min),
+            mid: metric.format((range.min + range.max) / 2),
+            max: metric.format(metric.goal === 'min' ? range.min : range.max),
+          }
   const current = pinned ?? hot ?? best
   const currentPoint = current === null ? null : (grid.cells[current.yi]?.[current.xi] ?? null)
   const bestStable = best === null ? null : surfaceNeighborhood(grid, best, metric.key, metric.goal, radius)
@@ -181,6 +218,8 @@ export function ParamSurfaceHeatmap({
     Math.abs(cell.xi - best.xi) <= radius &&
     Math.abs(cell.yi - best.yi) <= radius
   const showText = grid.xs.length <= TEXT_COLUMNS
+  // 列多时横轴字隔几列写一个，最多约 X_TICKS 个（#289 最坏情况：45 列时每列一个数字挤成一串）。
+  const xTickEvery = grid.xs.length > X_TICKS ? Math.ceil(grid.xs.length / X_TICKS) : 1
   const spiky = bestStable !== null && spikeBelow !== undefined && isSpike(bestStable, spikeBelow)
   const fmtSpread = metric.formatSpread ?? spread
   const bestPoint = best === null ? null : (grid.cells[best.yi]?.[best.xi] ?? null)
@@ -237,6 +276,7 @@ export function ParamSurfaceHeatmap({
   return (
     <figure
       className={cn('k-ps', className)}
+      aria-busy={loading || undefined}
       data-slot="param-surface-heatmap"
       data-ramp={crossesZero ? 'diverging' : 'sequential'}
     >
@@ -348,9 +388,9 @@ export function ParamSurfaceHeatmap({
               ))}
             <div className="k-ps-row k-ps-xrow" aria-hidden="true">
               <span className="k-ps-ytick" />
-              {grid.xs.map((x) => (
+              {grid.xs.map((x, xi) => (
                 <span key={x} className="k-ps-xtick">
-                  {fmtParam(axes[0], x)}
+                  {xi % xTickEvery === 0 ? fmtParam(axes[0], x) : null}
                 </span>
               ))}
             </div>
@@ -359,15 +399,14 @@ export function ParamSurfaceHeatmap({
             {xParam?.name}
           </p>
           {range !== null && (
-            <div className="k-ps-legend" data-slot="param-surface-legend">
-              <span>{metric.name}</span>
-              <span>{metric.format(range.min)}</span>
-              <i
-                style={{ backgroundImage: crossesZero ? DIVERGING_GRADIENT : SEQUENTIAL_GRADIENT }}
-                aria-hidden="true"
-              />
-              <span>{metric.format(range.max)}</span>
-            </div>
+            <ChartScaleLegend
+              kind={crossesZero ? 'diverging' : 'sequential'}
+              gradient={crossesZero ? DIVERGING_GRADIENT : SEQUENTIAL_GRADIENT}
+              title={metric.name}
+              ticks={scaleTicks}
+              width={160}
+              slots={{ root: 'param-surface-legend' }}
+            />
           )}
         </div>
 

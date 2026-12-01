@@ -12,6 +12,8 @@
 
 | 属性 | 类型 | 默认 | 说明 |
 | --- | --- | --- | --- |
+| `loading / error / emptyText / emptyDescription` | `ChartStatusProps` | — | 三种状态（图表契约，#291）；不给 emptyText 时没数据照旧。 |
+| `linkGroup` | `string \| null` | — | 只跟随：同组的图在走时画竖线、图例里那一刻的状态加粗。 |
 | `title` | `ReactNode` | — | 图例上方的标题行。 |
 | `current` | `string` | — | 当前所处状态的 id。 |
 | `labels` | `{ current?, estimate? }` | — | 「当前」的字（给了 current 就要给）、有估算段时图例末尾的字（默认 'est.'）；旧名 currentText / estimateText 留一个版本。 |
@@ -37,14 +39,14 @@
 import { useState } from 'react'
 import { RegimeBand, RegimeStrip, type RegimeSegment, type RegimeState } from '@katana-ui/react/blocks'
 
-const regimeStates: readonly RegimeState[] = [
+export const regimeStates: readonly RegimeState[] = [
   { id: 'trend', name: '趋势上', color: 1, detail: '47%' },
   { id: 'range', name: '震荡', color: 2, detail: '38%' },
   { id: 'vol', name: '高波下行', color: 4, detail: '11%' },
   { id: 'crisis', name: '危机', color: 7, detail: '4%' },
 ]
 
-const regimeSegments: readonly RegimeSegment[] = [
+export const regimeSegments: readonly RegimeSegment[] = [
   { from: 0, to: 12, state: 'trend' },
   { from: 12, to: 20, state: 'range' },
   { from: 20, to: 26, state: 'vol' },
@@ -88,6 +90,8 @@ export function RegimeStripUsage() {
 
 ## States
 
+- 图表契约（#291）：linkGroup 只跟随不发布（带上没有扫读）：同组的图在走时，带上画竖线，图例里那一刻所处的状态名加粗；时刻与段同单位（scale 一致）。三种状态盖在带上（14px，一行的矮档）。
+- 图例是状态的高亮开关（onSelect），不是隐去，不换成共用图例；带是类别色块，不设阈值、提示框模式与缺数据画法（没识别出的时段就是没有段，留底色）。
 - 平常：14px 无缝色带，图例里每个状态一个色块加名字。
 - 高亮：选中的状态保持，其余变淡。
 - 估算段（样本外最后一段常见）：带上叠斜纹，图例末尾写估算字。

@@ -12,6 +12,7 @@
 
 | 属性 | 类型 | 默认 | 说明 |
 | --- | --- | --- | --- |
+| `loading / error / emptyText` | `ChartStatusProps` | — | 三种状态（图表契约）。 |
 | `groups` | `RidgeGroup[]` | — | { id, label, values: number[] }，从上到下排；不是有限数的值丢掉。 |
 | `label` | `string` | — | 整张图的读屏名。 |
 | `describe` | `(group, stats) => string` | — | 一条的整句（读屏名与读数行）；stats 有 n、mean、median、min、max。 |
@@ -116,6 +117,8 @@ export function RidgelineUsage() {
 
 ## States
 
+- 图表契约（#288）三种状态：loading 时网格照画、不画数据，超过 200ms 才出加载标记，根上 aria-busy；error 盖住一切，带说明、原始错误与重试钮；没数据时给了 emptyText 盖空态，不给照旧照旧画空图。外框尺寸三种状态都不变。
+- 图表契约（#288）只接三种状态（没数据时留 160px 的框给盖层）；左侧组名放不下时中间截断、全名在 title。图例、提示框模式、变矮三档、缺数据、联动都不适用：直接写名、没有提示窗、按宽等比缩放、是分布不是时间序列。
 - 默认：每条是点阵纹理的面加顶线，中位数一根竖标；颜色按条的次序取 --k-heat-1 到 --k-heat-5（中性灰浓度）。
 - 给了 baseline：多一条贯穿的虚线；涨跌色不出现（也不跟 data-updown 变）。
 - 悬停或聚焦一条：其余变暗，读数行写这一条的整句。

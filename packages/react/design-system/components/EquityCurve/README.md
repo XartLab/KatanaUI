@@ -12,6 +12,11 @@
 
 | 属性 | 类型 | 默认 | 说明 |
 | --- | --- | --- | --- |
+| `loading / error / emptyText / emptyDescription` | `ChartStatusProps` | — | 三种状态（图表契约）；不给 emptyText 时没点照旧不画。 |
+| `legend / legendPosition` | `ChartLegendLabels / auto \| right \| bottom` | — | 给了就用共用图例（可隐去基准、回撤）。 |
+| `tooltipMode` | `'shared' \| 'nearest'` | `'shared'` | nearest 只写权益与基准里离指针近的那条。 |
+| `height` | `number \| 'fill'` | `128` | 上区高度；fill 填满定高的外框并按三档让位。 |
+| `annotations` | `Omit<AnnotationTrackProps, "domain">` | — | 事件轨道，放在回撤区与横轴之间；domain 按窗口自动给。 |
 | `points` | `{ time, equity, drawdown, title, equityText, drawdownText }[]` | — | 一点一笔；time 是毫秒时刻，横轴按它摆；文字已按币种位数格式化。 |
 | `benchmark` | `{ name, values }` | — | 与 points 一一对应的基准数值；不给就不画。 |
 | `axis / formatTime` | `(n) => string` | — | 纵轴刻度与基准读数、横轴默认刻度的写法。 |
@@ -95,6 +100,11 @@ export function EquityCurveUsage() {
 
 ## States
 
+- 图表契约（#288）三种状态：loading 时网格照画、不画数据，超过 200ms 才出加载标记，根上 aria-busy；error 盖住一切，带说明、原始错误与重试钮；没数据时给了 emptyText 盖空态，不给照旧什么都不画。外框尺寸三种状态都不变。
+- 图表契约（#288）：legend 给了文字就把头上的静态图例换成共用图例，可隐去基准与回撤（下区跟着收起），至少留一项；tooltipMode="nearest" 只在权益线与基准线里挑离指针近的那条，shared（默认）写权益、基准、回撤。
+- height="fill" 时按外框高度三档：≥160 全画；50–160 不画图例、标注轨道、右上按钮、概览条与下区回撤；<50 只画权益线。纵轴刻度数随高度减少，横轴默认刻度按宽度每 130px 一个（2 到 5 个）。
+- 标注轨道（annotations）放在回撤区与横轴之间，轨名在左侧 56px 留白里；事件带 category 时按分类色 series-{i+1}（同「图上事件标记」），同一时刻不止一类时圆外一圈 series-other 细环。
+- 联动（linkGroup）：别的图在走时，这张在绘图区左上角写那一刻的权益、基准、回撤（一行，num-sm），不出浮窗。
 - 默认：全段，线性轴，末点标最终值。
 - 悬停或聚焦后 ←→：十字线与 LCD tooltip 写序号时刻、权益、基准、回撤。
 - 对数轴：权益与基准都大于 0 才能切；有 ≤ 0 的值时按钮禁用。

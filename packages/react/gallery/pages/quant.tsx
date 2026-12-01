@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 import { FlowGaugesContract, RegimeStripContract } from './chart-adopt-bl.tsx'
+import { DistributionContract, MarketHeatmapContract } from './chart-adopt'
 import { useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import {
   ConsensusBlock,
@@ -438,20 +439,20 @@ function withSampleLogos(items: HeatmapItem[]): HeatmapItem[] {
   return items.map((item) => (picked.has(item) ? { ...item, logo: SAMPLE_MARK_SRC } : item))
 }
 
-const STOCKS = withSampleLogos(makeStocks())
+export const STOCKS = withSampleLogos(makeStocks())
 const COINS = makeCoins()
 
-const HEAT_SIZE: HeatmapSizeBy[] = [
+export const HEAT_SIZE: HeatmapSizeBy[] = [
   { key: 'cap', label: '市值' },
   { key: 'turnover', label: '成交额' },
   { key: 'equal', label: '等大', equal: true },
 ]
 // 涨跌幅固定一档 1%（±3%，TradingView 的做法）；周表现不给档宽，按这批值自动取。
-const HEAT_COLOR: HeatmapColorBy[] = [
+export const HEAT_COLOR: HeatmapColorBy[] = [
   { key: 'day', label: '涨跌幅', unit: '%', step: 1 },
   { key: 'week', label: '周表现', unit: '%' },
 ]
-const HEAT_LABELS: MarketHeatmapLabels = {
+export const HEAT_LABELS: MarketHeatmapLabels = {
   sizeBy: '大小',
   colorBy: '颜色',
   view: '视图',
@@ -560,6 +561,7 @@ export function MarketHeatmapDemo() {
         </div>
       </div>
       <ActionLog text={log} />
+      <MarketHeatmapContract />
     </div>
   )
 }
@@ -1798,7 +1800,7 @@ export function MetricCardDemo() {
 }
 
 // 分档分布柱（#109）：A 股涨跌幅 11 档，家数是示例数据，不是行情。档名、汇总的名字都在这里写（包里不带文案）。
-const DIST_BINS = [
+export const DIST_BINS = [
   { key: 'd0', label: '跌停', count: 38, tone: 'down' },
   { key: 'd1', label: '<-7%', count: 120, tone: 'down' },
   { key: 'd2', label: '-7~-5', count: 210, tone: 'down' },
@@ -1824,6 +1826,7 @@ export function DistributionBarsDemo() {
       <div className="gal-wide" data-testid="dist-empty" style={{ maxWidth: 560 }}>
         <DistributionBars bins={[]} label="示例空态" empty="暂无数据" />
       </div>
+      <DistributionContract />
     </>
   )
 }

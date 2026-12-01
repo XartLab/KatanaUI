@@ -59,7 +59,13 @@ export function arrowHead(
 export function scatterLayout(
   series: readonly ScatterSeries[],
   frame: ScatterFrame,
-  options: { xDomain?: readonly [number, number]; yDomain?: readonly [number, number]; arrowSize?: number } = {},
+  options: {
+    xDomain?: readonly [number, number]
+    yDomain?: readonly [number, number]
+    arrowSize?: number
+    /** 刻度大约几个（niceTicks 的目标数）；默认横 6 纵 5。图变矮、变窄时由调用方减少（use-chart-tier 的 chartTickCount）。 */
+    ticks?: { x?: number; y?: number }
+  } = {},
 ): ScatterLayout {
   const all = series.flatMap((item) => item.points)
   const xDomain =
@@ -78,8 +84,8 @@ export function scatterLayout(
   const sy = linearScale([yDomain[0], yDomain[1]], [frame.height - frame.bottom, frame.top])
   const size = options.arrowSize ?? 8
   return {
-    xTicks: niceTicks(xDomain[0], xDomain[1], 6).map((value) => ({ value, at: sx(value) })),
-    yTicks: niceTicks(yDomain[0], yDomain[1], 5).map((value) => ({ value, at: sy(value) })),
+    xTicks: niceTicks(xDomain[0], xDomain[1], options.ticks?.x ?? 6).map((value) => ({ value, at: sx(value) })),
+    yTicks: niceTicks(yDomain[0], yDomain[1], options.ticks?.y ?? 5).map((value) => ({ value, at: sy(value) })),
     series: series.map((item) => {
       const points = item.points.map((p) => ({ x: sx(p.x), y: sy(p.y) }))
       const last = points.at(-1)

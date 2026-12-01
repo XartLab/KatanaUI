@@ -180,11 +180,3 @@
   display: flex;
   flex-direction: column;
 }
-.k-kpi .k-clegend-layout[data-position='right'] .k-clegend-plot {
-  flex-basis: 0;
-}
-@container (min-width: 480px) {
-  .k-kpi .k-clegend-layout[data-position='auto'] .k-clegend-plot {
-    flex-basis: 0;
-  }
-}

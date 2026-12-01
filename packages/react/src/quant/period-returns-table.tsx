@@ -2,8 +2,13 @@
 // 周期收益表（#120，对照 MultiCharts 的 Strategy Performance Report 的 Period Analysis）：年 × 月的收益热力表，可切季、周，行尾是年度合计。
 // 色阶是涨跌发散色（涨端 --div-pos-200、跌端 --div-neg-200，零附近落在中性灰，不用彩虹）；每格仍写数字，颜色只是辅助，周视图格子太窄才只留颜色，数在读数区与 title 里。
 // 数据是细粒度的收益样本（日收益或逐笔），件按周期复利聚合（period-returns-model.ts），时区由调用方给。键盘：Tab 进表，方向键在格间走，Home / End 到行首尾。
-import { useState, type KeyboardEvent } from 'react'
+// 图表契约（#281，接入 2 #289）：三种状态（chart-state）盖在表的位置上；色条是共用的色标图例（chart-scale-legend，发散，−上限 · 0 · +上限）。
+// 读数区与格子的 title 就是逐格读数，不另加提示框；是一张表，高度随行数走，不按外框分档。
+import { useState, type CSSProperties, type KeyboardEvent } from 'react'
 import { cn } from '../lib/cn.ts'
+import { ChartScaleLegend } from '../lib/chart/chart-kit/chart-scale-legend.tsx'
+import { ChartState } from '../lib/chart/chart-kit/chart-state.tsx'
+import { chartStatus, type ChartStatusProps } from '../lib/chart/chart-kit/chart-status.ts'
 import { ToggleGroup, ToggleGroupItem } from '../primitives/toggle-group.tsx'
 import {
   aggregateReturns,
@@ -34,7 +39,7 @@ export type PeriodReturnsLabels = {
   empty: string
 }
 
-export type PeriodReturnsTableProps = {
+export type PeriodReturnsTableProps = Omit<ChartStatusProps, 'emptyText'> & {
   samples: readonly ReturnSample[]
   /** 表的读屏名。 */
   label: string
@@ -67,6 +72,10 @@ export function PeriodReturnsTable({
   scaleLimit,
   labels,
   source,
+  loading = false,
+  loadingText,
+  error,
+  emptyDescription,
   className,
 }: PeriodReturnsTableProps) {
   const [unitState, setUnit] = useState<PeriodUnit>('month')
@@ -83,6 +92,13 @@ export function PeriodReturnsTable({
       : unit === 'quarter'
         ? labels.quarterNames
         : Array.from({ length: width }, (_, i) => labels.weekName(i + 1))
+  const state = chartStatus({ error, loading }, !(rows.length === 0)).state
+  // 格的最窄宽：按表里最长的那个数估（等宽数字一个字约 7.5px，左右内距 8px），至少 52px。数不截断，放不下就整表横向滚（#289 最坏情况：+350.00%）。
+  const longest = rows.reduce(
+    (most, row) => row.cells.reduce((m, cell) => (cell ? Math.max(m, formatPercent(cell.value).length) : m), most),
+    0,
+  )
+  const cellMin = Math.max(52, Math.ceil(longest * 7.5 + 8))
   const cell = picked === null ? null : (rows[picked.row]?.cells[picked.column] ?? null)
 
   const move = (event: KeyboardEvent<HTMLTableElement>) => {
@@ -111,7 +127,12 @@ export function PeriodReturnsTable({
   }
 
   return (
-    <figure className={cn('k-pr', className)} data-slot="period-returns-table" data-unit={unit}>
+    <figure
+      className={cn('k-pr', className)}
+      data-slot="period-returns-table"
+      data-unit={unit}
+      aria-busy={loading || undefined}
+    >
       <div className="k-pr-head">
         <ToggleGroup
           size="sm"
@@ -128,20 +149,32 @@ export function PeriodReturnsTable({
           <ToggleGroupItem value="quarter">{labels.quarter}</ToggleGroupItem>
           <ToggleGroupItem value="week">{labels.week}</ToggleGroupItem>
         </ToggleGroup>
-        {limit > 0 && (
-          <span className="k-pr-scale" data-slot="period-returns-scale" aria-hidden="true">
-            <span>{formatPercent(-limit)}</span>
-            <i style={{ backgroundImage: DIVERGING_GRADIENT }} />
-            <span>{formatPercent(limit)}</span>
-          </span>
+        {limit > 0 && state === null && (
+          <ChartScaleLegend
+            kind="diverging"
+            gradient={DIVERGING_GRADIENT}
+            ticks={{ min: formatPercent(-limit), mid: formatPercent(0), max: formatPercent(limit) }}
+            width={140}
+            slots={{ root: 'period-returns-scale' }}
+            className="k-pr-scale"
+          />
         )}
       </div>
-      {rows.length === 0 ? (
-        <p className="k-pr-empty" data-slot="period-returns-empty">
-          {labels.empty}
-        </p>
+      {state !== null ? (
+        <div className="k-pr-state" data-slot="period-returns-empty">
+          <ChartState
+            {...{
+              state,
+              ...chartStatus({ loading, error, loadingText, emptyText: labels.empty, emptyDescription }, false).overlay,
+            }}
+          />
+        </div>
       ) : (
-        <div className="k-pr-scroll" data-compact={compact ? '' : undefined}>
+        <div
+          className="k-pr-scroll"
+          data-compact={compact ? '' : undefined}
+          style={{ '--k-pr-cols': width, '--k-pr-cell-min': `${cellMin}px` } as CSSProperties}
+        >
           <table className="k-pr-table" aria-label={label} onKeyDown={move}>
             <thead>
               <tr>

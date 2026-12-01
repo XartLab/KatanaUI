@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+import { ParamScatterContract } from './chart-adopt'
 import { StrategyReport, type ReportTrade, type StrategyReportLabels } from '../../src/blocks/index.ts'
 import { ParamScatter, type ParamPoint } from '../../src/quant/index.ts'
 import { Row } from './parts.tsx'
@@ -278,6 +279,7 @@ export function ParamScatterDemo() {
           />
         </div>
       </Row>
+      <ParamScatterContract />
     </>
   )
 }

@@ -12,6 +12,7 @@
 
 | 属性 | 类型 | 默认 | 说明 |
 | --- | --- | --- | --- |
+| `loading / loadingText / error / emptyDescription` | `ChartStatusProps` | — | 图表契约的三种状态（#289）：加载 200ms 后才出标记、出错带原始错误与重试；空的标题沿用原有的空文字。 |
 | `days` | `{ date, value, open?, events? }[]` | — | value 没有数据传 null（与 0 持平分开）；open 为 false 是休市日；events 是事件点（tone 为 holding / high 的画琥珀点）。 |
 | `mode / month` | `month \| year / YYYY-MM` | `month` | 月历显示哪个月（不给取最晚那天所在的月）；year 用 from / to。 |
 | `view` | `pnl \| turnover \| events` | `pnl` | 收益用发散色；换手用序数色 seq；事件视图格子不着色、列事件文字。 |
@@ -72,7 +73,7 @@ const CAL_EVENTS: Record<string, CalendarEvent[]> = {
   ],
 }
 
-const CAL_DAYS: CalendarDay[] = (() => {
+export const CAL_DAYS: CalendarDay[] = (() => {
   const next = seeded(7)
   const out: CalendarDay[] = []
   for (let ms = Date.UTC(2025, 10, 15); ms <= Date.UTC(2026, 10, 14); ms += 86_400_000) {
@@ -85,7 +86,7 @@ const CAL_DAYS: CalendarDay[] = (() => {
   return out
 })()
 
-const CAL_PROPS = {
+export const CAL_PROPS = {
   weekdayLabels: ['日', '一', '二', '三', '四', '五', '六'],
   monthLabels: Array.from({ length: 12 }, (_, i) => `${i + 1}月`),
   weekLabel: (week: number) => `W${week}`,
@@ -147,6 +148,7 @@ export function CalendarHeatmapUsage() {
 
 ## States
 
+- 图表契约（#289）：loading / error / 空（给了 emptyText 时）盖在格子区上，月历照画空格；色例换成共用色标图例：收益视图五档发散（最小 · 0 · 最大，两端是 legend 的字），换手视图五档顺序灰（0 · 一半 · 最大），事件视图不画。格里的数比格宽时不压隔壁格，调用方宜写缩写。
 - 默认：开市日按收益着色，休市日灰底写「休」，今天描边。
 - 格色：发散色浅档是大多数，深档只给超月内 80 分位的格；全饱和不出现。
 - 换手视图：序数色，格从暗到亮。

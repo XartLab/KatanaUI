@@ -239,7 +239,7 @@ const warnedUnits = new Set<string>()
 
 /** 开发时报一次警告：第三种单位起的序列没画。同一组被丢的键只报一次（每次渲染都报会刷屏）；生产构建里什么都不做。 */
 export function warnDroppedUnits(where: string, dropped: readonly string[]): void {
-  if (dropped.length === 0 || !(import.meta.env as { DEV?: boolean } | undefined)?.DEV) return
+  if (dropped.length === 0 || !(import.meta as { env?: { DEV?: boolean } }).env?.DEV) return
   const id = `${where}\u0000${dropped.join(',')}`
   if (warnedUnits.has(id)) return
   warnedUnits.add(id)

@@ -30,7 +30,8 @@ describe('KpiChart：纵轴单位', () => {
   const series = [
     { key: 'eq', label: 'Equity', values: [1, 2, 3], unit: 'USD' },
     { key: 'dd', label: 'Drawdown', values: [0, -0.1, -0.05], unit: '%' },
-    { key: 'sr', label: 'Sharpe', values: [1, 1.2, 1.1], unit: 'x' },
+    // 键要跟别的测试不重：warnDroppedUnits 按「件名 + 被丢的键」在模块级去重，单测不隔离，撞键就不再警告。
+    { key: 'sr-units-test', label: 'Sharpe', values: [1, 1.2, 1.1], unit: 'x' },
   ]
   it('第二种单位出右轴与单位字；第三种不画、开发时警告；不写单位时没有右轴', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
@@ -40,7 +41,7 @@ describe('KpiChart：纵轴单位', () => {
     expect(html).toContain('data-axes="dual"')
     expect(html).toContain('data-slot="kpi-rtick"')
     expect(html.match(/data-slot="kpi-line"/g)).toHaveLength(2)
-    expect(html).not.toContain('data-key="sr"')
+    expect(html).not.toContain('data-key="sr-units-test"')
     expect(warn).toHaveBeenCalledTimes(1)
     warn.mockRestore()
     const plain = renderToStaticMarkup(

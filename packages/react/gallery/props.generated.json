@@ -5503,6 +5503,36 @@
       "source": "src/blocks/attribution-bars/attribution-bars.tsx",
       "props": [
         {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Loading: axes and grid stay, no data is drawn; the marker shows only after 200ms, so data that arrives sooner never flashes it."
+        },
+        {
+          "name": "loadingText",
+          "type": "string",
+          "required": false,
+          "description": "Text next to the loading marker."
+        },
+        {
+          "name": "emptyText",
+          "type": "string",
+          "required": false,
+          "description": "Title of the empty state; without it an empty chart draws nothing, as before."
+        },
+        {
+          "name": "emptyDescription",
+          "type": "string",
+          "required": false,
+          "description": "Second line of the empty state."
+        },
+        {
+          "name": "error",
+          "type": "ChartErrorInfo",
+          "required": false,
+          "description": "Error: wins over loading and empty."
+        },
+        {
           "name": "items",
           "type": "readonly AttributionItem[]",
           "required": true,
@@ -5653,6 +5683,36 @@
       "kind": "type",
       "source": "src/blocks/attribution-bars/attribution-bars.tsx",
       "props": [
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Loading: axes and grid stay, no data is drawn; the marker shows only after 200ms, so data that arrives sooner never flashes it."
+        },
+        {
+          "name": "loadingText",
+          "type": "string",
+          "required": false,
+          "description": "Text next to the loading marker."
+        },
+        {
+          "name": "emptyText",
+          "type": "string",
+          "required": false,
+          "description": "Title of the empty state; without it an empty chart draws nothing, as before."
+        },
+        {
+          "name": "emptyDescription",
+          "type": "string",
+          "required": false,
+          "description": "Second line of the empty state."
+        },
+        {
+          "name": "error",
+          "type": "ChartErrorInfo",
+          "required": false,
+          "description": "Error: wins over loading and empty."
+        },
         {
           "name": "items",
           "type": "readonly AttributionItem[]",
@@ -7577,10 +7637,40 @@
           "description": "Copy-image handler (camera button; also give actionLabels.copyImage); receives this chart's figure for copyImage."
         },
         {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Loading: axes and grid stay, no data is drawn; the marker shows only after 200ms, so data that arrives sooner never flashes it."
+        },
+        {
+          "name": "loadingText",
+          "type": "string",
+          "required": false,
+          "description": "Text next to the loading marker."
+        },
+        {
+          "name": "emptyText",
+          "type": "string",
+          "required": false,
+          "description": "Title of the empty state; without it an empty chart draws nothing, as before."
+        },
+        {
+          "name": "emptyDescription",
+          "type": "string",
+          "required": false,
+          "description": "Second line of the empty state."
+        },
+        {
+          "name": "error",
+          "type": "ChartErrorInfo",
+          "required": false,
+          "description": "Error: wins over loading and empty."
+        },
+        {
           "name": "values",
-          "type": "readonly number[]",
+          "type": "readonly SeriesValue[]",
           "required": true,
-          "description": "整段序列，从旧到新；主图画窗口里的那段，概览条画全部。"
+          "description": "整段序列，从旧到新；主图画窗口里的那段，概览条画全部。null 是缺数据（按 gaps 画）。"
         },
         {
           "name": "label",
@@ -7651,10 +7741,10 @@
         },
         {
           "name": "height",
-          "type": "number",
+          "type": "number | 'fill'",
           "required": false,
           "default": "160",
-          "description": "主图高（px）。"
+          "description": "主图高（px）；'fill' 填满外框（给外框定高），这时按外框高度三档让位。"
         },
         {
           "name": "brushHeight",
@@ -7662,6 +7752,25 @@
           "required": false,
           "default": "40",
           "description": "概览条高（px）。"
+        },
+        {
+          "name": "gaps",
+          "type": "GapMode",
+          "required": false,
+          "description": "缺数据（null）怎么画：'break'（默认）、'connect'、`{ maxGap: n }`。"
+        },
+        {
+          "name": "linkGroup",
+          "type": "string | null",
+          "required": false,
+          "default": "null",
+          "description": "联动组：同组的图共用十字线时刻。要 times。"
+        },
+        {
+          "name": "times",
+          "type": "readonly number[]",
+          "required": false,
+          "description": "每个点的时刻（毫秒，升序，与 values 一样长）；联动要它。"
         },
         {
           "name": "className",
@@ -7718,10 +7827,40 @@
           "description": "Copy-image handler (camera button; also give actionLabels.copyImage); receives this chart's figure for copyImage."
         },
         {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Loading: axes and grid stay, no data is drawn; the marker shows only after 200ms, so data that arrives sooner never flashes it."
+        },
+        {
+          "name": "loadingText",
+          "type": "string",
+          "required": false,
+          "description": "Text next to the loading marker."
+        },
+        {
+          "name": "emptyText",
+          "type": "string",
+          "required": false,
+          "description": "Title of the empty state; without it an empty chart draws nothing, as before."
+        },
+        {
+          "name": "emptyDescription",
+          "type": "string",
+          "required": false,
+          "description": "Second line of the empty state."
+        },
+        {
+          "name": "error",
+          "type": "ChartErrorInfo",
+          "required": false,
+          "description": "Error: wins over loading and empty."
+        },
+        {
           "name": "values",
-          "type": "readonly number[]",
+          "type": "readonly SeriesValue[]",
           "required": true,
-          "description": "整段序列，从旧到新；主图画窗口里的那段，概览条画全部。"
+          "description": "整段序列，从旧到新；主图画窗口里的那段，概览条画全部。null 是缺数据（按 gaps 画）。"
         },
         {
           "name": "label",
@@ -7791,15 +7930,33 @@
         },
         {
           "name": "height",
-          "type": "number",
+          "type": "number | 'fill'",
           "required": false,
-          "description": "主图高（px）。"
+          "description": "主图高（px）；'fill' 填满外框（给外框定高），这时按外框高度三档让位。"
         },
         {
           "name": "brushHeight",
           "type": "number",
           "required": false,
           "description": "概览条高（px）。"
+        },
+        {
+          "name": "gaps",
+          "type": "GapMode",
+          "required": false,
+          "description": "缺数据（null）怎么画：'break'（默认）、'connect'、`{ maxGap: n }`。"
+        },
+        {
+          "name": "linkGroup",
+          "type": "string | null",
+          "required": false,
+          "description": "联动组：同组的图共用十字线时刻。要 times。"
+        },
+        {
+          "name": "times",
+          "type": "readonly number[]",
+          "required": false,
+          "description": "每个点的时刻（毫秒，升序，与 values 一样长）；联动要它。"
         },
         {
           "name": "className",
@@ -7839,9 +7996,9 @@
       "props": [
         {
           "name": "values",
-          "type": "readonly number[]",
+          "type": "readonly SeriesValue[]",
           "required": true,
-          "description": ""
+          "description": "null 是缺数据（按 gaps 画）。"
         },
         {
           "name": "value",
@@ -7894,6 +8051,12 @@
           "description": ""
         },
         {
+          "name": "gaps",
+          "type": "GapMode",
+          "required": false,
+          "description": "缺数据怎么画（同主图）。"
+        },
+        {
           "name": "className",
           "type": "string",
           "required": false,
@@ -7907,9 +8070,9 @@
       "props": [
         {
           "name": "values",
-          "type": "readonly number[]",
+          "type": "readonly SeriesValue[]",
           "required": true,
-          "description": ""
+          "description": "null 是缺数据（按 gaps 画）。"
         },
         {
           "name": "value",
@@ -7958,6 +8121,12 @@
           "type": "number",
           "required": false,
           "description": ""
+        },
+        {
+          "name": "gaps",
+          "type": "GapMode",
+          "required": false,
+          "description": "缺数据怎么画（同主图）。"
         },
         {
           "name": "className",
@@ -8206,6 +8375,37 @@
       "source": "src/quant/calendar-heatmap.tsx",
       "props": [
         {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Loading: axes and grid stay, no data is drawn; the marker shows only after 200ms, so data that arrives sooner never flashes it."
+        },
+        {
+          "name": "loadingText",
+          "type": "string",
+          "required": false,
+          "description": "Text next to the loading marker."
+        },
+        {
+          "name": "emptyText",
+          "type": "string",
+          "required": false,
+          "description": "Title of the empty state; without it an empty chart draws nothing, as before."
+        },
+        {
+          "name": "emptyDescription",
+          "type": "string",
+          "required": false,
+          "description": "Second line of the empty state."
+        },
+        {
+          "name": "error",
+          "type": "ChartErrorInfo",
+          "required": false,
+          "description": "Error: wins over loading and empty."
+        },
+        {
           "name": "days",
           "type": "readonly CalendarDay[]",
           "required": true,
@@ -8365,6 +8565,36 @@
       "kind": "type",
       "source": "src/quant/calendar-heatmap.tsx",
       "props": [
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Loading: axes and grid stay, no data is drawn; the marker shows only after 200ms, so data that arrives sooner never flashes it."
+        },
+        {
+          "name": "loadingText",
+          "type": "string",
+          "required": false,
+          "description": "Text next to the loading marker."
+        },
+        {
+          "name": "emptyText",
+          "type": "string",
+          "required": false,
+          "description": "Title of the empty state; without it an empty chart draws nothing, as before."
+        },
+        {
+          "name": "emptyDescription",
+          "type": "string",
+          "required": false,
+          "description": "Second line of the empty state."
+        },
+        {
+          "name": "error",
+          "type": "ChartErrorInfo",
+          "required": false,
+          "description": "Error: wins over loading and empty."
+        },
         {
           "name": "days",
           "type": "readonly CalendarDay[]",
@@ -11241,6 +11471,38 @@
           "description": "Copy-image handler (camera button; also give actionLabels.copyImage); receives this chart's figure for copyImage."
         },
         {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Loading: axes and grid stay, no data is drawn; the marker shows only after 200ms, so data that arrives sooner never flashes it."
+        },
+        {
+          "name": "loadingText",
+          "type": "string",
+          "required": false,
+          "description": "Text next to the loading marker."
+        },
+        {
+          "name": "emptyText",
+          "type": "string",
+          "required": false,
+          "default": "''",
+          "description": "Title of the empty state; without it an empty chart draws nothing, as before."
+        },
+        {
+          "name": "emptyDescription",
+          "type": "string",
+          "required": false,
+          "description": "Second line of the empty state."
+        },
+        {
+          "name": "error",
+          "type": "ChartErrorInfo",
+          "required": false,
+          "description": "Error: wins over loading and empty."
+        },
+        {
           "name": "series",
           "type": "readonly ScatterSeries[]",
           "required": true,
@@ -11289,6 +11551,32 @@
           "type": "ReactNode",
           "required": false,
           "description": "没有悬停也没有聚焦时读数行写什么。"
+        },
+        {
+          "name": "legend",
+          "type": "ChartLegendLabels",
+          "required": false,
+          "description": "Opt in to the shared interactive legend (click hides a path, Alt plus click or a long press shows only one, more than seven fold into an expandable \"Other\")."
+        },
+        {
+          "name": "legendPosition",
+          "type": "ChartLegendPosition",
+          "required": false,
+          "default": "'auto'",
+          "description": "Where the shared legend goes: auto (default) right when wide, below when narrow."
+        },
+        {
+          "name": "defaultHidden",
+          "type": "readonly string[]",
+          "required": false,
+          "default": "[]",
+          "description": "Paths hidden at first (uncontrolled)."
+        },
+        {
+          "name": "height",
+          "type": "'fill'",
+          "required": false,
+          "description": "'fill' takes the height of the container (give it a definite height) and drops parts as it gets short; default keeps the 16:9 frame."
         },
         {
           "name": "className",
@@ -11345,6 +11633,36 @@
           "description": "Copy-image handler (camera button; also give actionLabels.copyImage); receives this chart's figure for copyImage."
         },
         {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Loading: axes and grid stay, no data is drawn; the marker shows only after 200ms, so data that arrives sooner never flashes it."
+        },
+        {
+          "name": "loadingText",
+          "type": "string",
+          "required": false,
+          "description": "Text next to the loading marker."
+        },
+        {
+          "name": "emptyText",
+          "type": "string",
+          "required": false,
+          "description": "Title of the empty state; without it an empty chart draws nothing, as before."
+        },
+        {
+          "name": "emptyDescription",
+          "type": "string",
+          "required": false,
+          "description": "Second line of the empty state."
+        },
+        {
+          "name": "error",
+          "type": "ChartErrorInfo",
+          "required": false,
+          "description": "Error: wins over loading and empty."
+        },
+        {
           "name": "series",
           "type": "readonly ScatterSeries[]",
           "required": true,
@@ -11391,6 +11709,30 @@
           "type": "ReactNode",
           "required": false,
           "description": "没有悬停也没有聚焦时读数行写什么。"
+        },
+        {
+          "name": "legend",
+          "type": "ChartLegendLabels",
+          "required": false,
+          "description": "Opt in to the shared interactive legend (click hides a path, Alt plus click or a long press shows only one, more than seven fold into an expandable \"Other\")."
+        },
+        {
+          "name": "legendPosition",
+          "type": "ChartLegendPosition",
+          "required": false,
+          "description": "Where the shared legend goes: auto (default) right when wide, below when narrow."
+        },
+        {
+          "name": "defaultHidden",
+          "type": "readonly string[]",
+          "required": false,
+          "description": "Paths hidden at first (uncontrolled)."
+        },
+        {
+          "name": "height",
+          "type": "'fill'",
+          "required": false,
+          "description": "'fill' takes the height of the container (give it a definite height) and drops parts as it gets short; default keeps the 16:9 frame."
         },
         {
           "name": "className",
@@ -12071,6 +12413,36 @@
       "source": "src/blocks/cost-waterfall/cost-waterfall.tsx",
       "props": [
         {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Loading: axes and grid stay, no data is drawn; the marker shows only after 200ms, so data that arrives sooner never flashes it."
+        },
+        {
+          "name": "loadingText",
+          "type": "string",
+          "required": false,
+          "description": "Text next to the loading marker."
+        },
+        {
+          "name": "emptyText",
+          "type": "string",
+          "required": false,
+          "description": "Title of the empty state; without it an empty chart draws nothing, as before."
+        },
+        {
+          "name": "emptyDescription",
+          "type": "string",
+          "required": false,
+          "description": "Second line of the empty state."
+        },
+        {
+          "name": "error",
+          "type": "ChartErrorInfo",
+          "required": false,
+          "description": "Error: wins over loading and empty."
+        },
+        {
           "name": "steps",
           "type": "readonly CostStep[]",
           "required": true,
@@ -12188,6 +12560,12 @@
           "description": "Texts."
         },
         {
+          "name": "thresholds",
+          "type": "readonly CostThreshold[]",
+          "required": false,
+          "description": "Budget lines on the cumulative axis (vertical, lib/severity colors); one past the axis is marked at its end and does not stretch it."
+        },
+        {
           "name": "className",
           "type": "string",
           "required": false,
@@ -12289,6 +12667,36 @@
       "kind": "type",
       "source": "src/blocks/cost-waterfall/cost-waterfall.tsx",
       "props": [
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Loading: axes and grid stay, no data is drawn; the marker shows only after 200ms, so data that arrives sooner never flashes it."
+        },
+        {
+          "name": "loadingText",
+          "type": "string",
+          "required": false,
+          "description": "Text next to the loading marker."
+        },
+        {
+          "name": "emptyText",
+          "type": "string",
+          "required": false,
+          "description": "Title of the empty state; without it an empty chart draws nothing, as before."
+        },
+        {
+          "name": "emptyDescription",
+          "type": "string",
+          "required": false,
+          "description": "Second line of the empty state."
+        },
+        {
+          "name": "error",
+          "type": "ChartErrorInfo",
+          "required": false,
+          "description": "Error: wins over loading and empty."
+        },
         {
           "name": "steps",
           "type": "readonly CostStep[]",
@@ -12402,6 +12810,12 @@
           "type": "CostWaterfallLabels",
           "required": true,
           "description": "Texts."
+        },
+        {
+          "name": "thresholds",
+          "type": "readonly CostThreshold[]",
+          "required": false,
+          "description": "Budget lines on the cumulative axis (vertical, lib/severity colors); one past the axis is marked at its end and does not stretch it."
         },
         {
           "name": "className",
@@ -15544,6 +15958,36 @@
       "source": "src/blocks/depth-chart/depth-chart.tsx",
       "props": [
         {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Loading: axes and grid stay, no data is drawn; the marker shows only after 200ms, so data that arrives sooner never flashes it."
+        },
+        {
+          "name": "loadingText",
+          "type": "string",
+          "required": false,
+          "description": "Text next to the loading marker."
+        },
+        {
+          "name": "emptyText",
+          "type": "string",
+          "required": false,
+          "description": "Title of the empty state; without it an empty chart draws nothing, as before."
+        },
+        {
+          "name": "emptyDescription",
+          "type": "string",
+          "required": false,
+          "description": "Second line of the empty state."
+        },
+        {
+          "name": "error",
+          "type": "ChartErrorInfo",
+          "required": false,
+          "description": "Error: wins over loading and empty."
+        },
+        {
           "name": "bids",
           "type": "readonly BookLevel[]",
           "required": true,
@@ -15581,10 +16025,10 @@
         },
         {
           "name": "height",
-          "type": "number",
+          "type": "number | 'fill'",
           "required": false,
           "default": "DEFAULT_HEIGHT",
-          "description": "Plot height in px; default 220."
+          "description": "Plot height in px (default 220), or 'fill' to take the height of the container (give it a definite height); then the chart drops parts by height: below 160px no mid price label, below 50px only the areas."
         },
         {
           "name": "formatPrice",
@@ -15659,6 +16103,36 @@
       "source": "src/blocks/depth-chart/depth-chart.tsx",
       "props": [
         {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Loading: axes and grid stay, no data is drawn; the marker shows only after 200ms, so data that arrives sooner never flashes it."
+        },
+        {
+          "name": "loadingText",
+          "type": "string",
+          "required": false,
+          "description": "Text next to the loading marker."
+        },
+        {
+          "name": "emptyText",
+          "type": "string",
+          "required": false,
+          "description": "Title of the empty state; without it an empty chart draws nothing, as before."
+        },
+        {
+          "name": "emptyDescription",
+          "type": "string",
+          "required": false,
+          "description": "Second line of the empty state."
+        },
+        {
+          "name": "error",
+          "type": "ChartErrorInfo",
+          "required": false,
+          "description": "Error: wins over loading and empty."
+        },
+        {
           "name": "bids",
           "type": "readonly BookLevel[]",
           "required": true,
@@ -15696,9 +16170,9 @@
         },
         {
           "name": "height",
-          "type": "number",
+          "type": "number | 'fill'",
           "required": false,
-          "description": "Plot height in px; default 220."
+          "description": "Plot height in px (default 220), or 'fill' to take the height of the container (give it a definite height); then the chart drops parts by height: below 160px no mid price label, below 50px only the areas."
         },
         {
           "name": "formatPrice",
@@ -15737,6 +16211,18 @@
           "description": "Texts; required, the package carries no language."
         },
         {
+          "name": "loadingText",
+          "type": "string",
+          "required": false,
+          "description": "Text next to the loading marker."
+        },
+        {
+          "name": "emptyDescription",
+          "type": "string",
+          "required": false,
+          "description": "Second line of the empty state (the title is labels.empty)."
+        },
+        {
           "name": "onPeriodChange",
           "type": "(kind: DerivativesKind, period: string) => void",
           "required": false,
@@ -15765,6 +16251,42 @@
           "type": "number",
           "required": false,
           "description": "Height of the plot area in px; 168 by default."
+        },
+        {
+          "name": "annotations",
+          "type": "Omit<AnnotationTrackProps, 'domain'>",
+          "required": false,
+          "description": "Event track under the plot; the domain follows the buckets."
+        },
+        {
+          "name": "gaps",
+          "type": "GapMode",
+          "required": false,
+          "description": "How missing values (null) of the lines are drawn; bars just leave the slot empty."
+        },
+        {
+          "name": "loading",
+          "type": "boolean | Partial<Record<DerivativesKind, boolean>>",
+          "required": false,
+          "description": "Loading: true for every card, or by kind."
+        },
+        {
+          "name": "error",
+          "type": "Partial<Record<DerivativesKind, ChartErrorInfo>>",
+          "required": false,
+          "description": "Error of a card, by kind."
+        },
+        {
+          "name": "thresholds",
+          "type": "Partial<Record<DerivativesKind, readonly ChartThresholdSpec[]>>",
+          "required": false,
+          "description": "Thresholds of a card, by kind (e.g."
+        },
+        {
+          "name": "linkGroup",
+          "type": "string | null",
+          "required": false,
+          "description": "Base link group: cards showing the same period link to each other through `${linkGroup}:${period}`."
         },
         {
           "name": "data",
@@ -15824,6 +16346,18 @@
           "description": "Texts; required, the package carries no language."
         },
         {
+          "name": "loadingText",
+          "type": "string",
+          "required": false,
+          "description": "Text next to the loading marker."
+        },
+        {
+          "name": "emptyDescription",
+          "type": "string",
+          "required": false,
+          "description": "Second line of the empty state (the title is labels.empty)."
+        },
+        {
           "name": "onPeriodChange",
           "type": "(kind: DerivativesKind, period: string) => void",
           "required": false,
@@ -15852,6 +16386,42 @@
           "type": "number",
           "required": false,
           "description": "Height of the plot area in px; 168 by default."
+        },
+        {
+          "name": "annotations",
+          "type": "Omit<AnnotationTrackProps, 'domain'>",
+          "required": false,
+          "description": "Event track under the plot; the domain follows the buckets."
+        },
+        {
+          "name": "gaps",
+          "type": "GapMode",
+          "required": false,
+          "description": "How missing values (null) of the lines are drawn; bars just leave the slot empty."
+        },
+        {
+          "name": "loading",
+          "type": "boolean | Partial<Record<DerivativesKind, boolean>>",
+          "required": false,
+          "description": "Loading: true for every card, or by kind."
+        },
+        {
+          "name": "error",
+          "type": "Partial<Record<DerivativesKind, ChartErrorInfo>>",
+          "required": false,
+          "description": "Error of a card, by kind."
+        },
+        {
+          "name": "thresholds",
+          "type": "Partial<Record<DerivativesKind, readonly ChartThresholdSpec[]>>",
+          "required": false,
+          "description": "Thresholds of a card, by kind (e.g."
+        },
+        {
+          "name": "linkGroup",
+          "type": "string | null",
+          "required": false,
+          "description": "Base link group: cards showing the same period link to each other through `${linkGroup}:${period}`."
         },
         {
           "name": "data",
@@ -15950,6 +16520,54 @@
           "description": "Height of the plot area in px; 168 by default."
         },
         {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Loading: the grid stays, no data is drawn; the marker shows only after 200ms."
+        },
+        {
+          "name": "loadingText",
+          "type": "string",
+          "required": false,
+          "description": "Text next to the loading marker."
+        },
+        {
+          "name": "error",
+          "type": "ChartErrorInfo",
+          "required": false,
+          "description": "Error over the plot: title, description, raw error, retry."
+        },
+        {
+          "name": "emptyDescription",
+          "type": "string",
+          "required": false,
+          "description": "Second line of the empty state (the title is labels.empty)."
+        },
+        {
+          "name": "linkGroup",
+          "type": "string | null | ((period: string | null) => string | null)",
+          "required": false,
+          "description": "Link group (lib/link-group): cards and charts of one group share the crosshair time; the others draw the line and write the values in their top-left readout."
+        },
+        {
+          "name": "thresholds",
+          "type": "readonly ChartThresholdSpec[]",
+          "required": false,
+          "description": "Thresholds on the first panel (e.g."
+        },
+        {
+          "name": "annotations",
+          "type": "Omit<AnnotationTrackProps, 'domain'>",
+          "required": false,
+          "description": "Event track under the plot; the domain follows the buckets."
+        },
+        {
+          "name": "gaps",
+          "type": "GapMode",
+          "required": false,
+          "description": "How missing values (null) of the lines are drawn; bars just leave the slot empty."
+        },
+        {
           "name": "className",
           "type": "string",
           "required": false,
@@ -16026,6 +16644,54 @@
           "type": "number",
           "required": false,
           "description": "Height of the plot area in px; 168 by default."
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Loading: the grid stays, no data is drawn; the marker shows only after 200ms."
+        },
+        {
+          "name": "loadingText",
+          "type": "string",
+          "required": false,
+          "description": "Text next to the loading marker."
+        },
+        {
+          "name": "error",
+          "type": "ChartErrorInfo",
+          "required": false,
+          "description": "Error over the plot: title, description, raw error, retry."
+        },
+        {
+          "name": "emptyDescription",
+          "type": "string",
+          "required": false,
+          "description": "Second line of the empty state (the title is labels.empty)."
+        },
+        {
+          "name": "linkGroup",
+          "type": "string | null | ((period: string | null) => string | null)",
+          "required": false,
+          "description": "Link group (lib/link-group): cards and charts of one group share the crosshair time; the others draw the line and write the values in their top-left readout."
+        },
+        {
+          "name": "thresholds",
+          "type": "readonly ChartThresholdSpec[]",
+          "required": false,
+          "description": "Thresholds on the first panel (e.g."
+        },
+        {
+          "name": "annotations",
+          "type": "Omit<AnnotationTrackProps, 'domain'>",
+          "required": false,
+          "description": "Event track under the plot; the domain follows the buckets."
+        },
+        {
+          "name": "gaps",
+          "type": "GapMode",
+          "required": false,
+          "description": "How missing values (null) of the lines are drawn; bars just leave the slot empty."
         },
         {
           "name": "className",
@@ -16150,6 +16816,12 @@
           "type": "string",
           "required": true,
           "description": "Said when a card has data but no value of the latest bucket can be read."
+        },
+        {
+          "name": "legend",
+          "type": "ChartLegendLabels",
+          "required": false,
+          "description": "Texts of the shared interactive legend (click hides a series, Alt plus click shows only one)."
         }
       ]
     },
@@ -16246,6 +16918,31 @@
       "source": "src/quant/distribution-bars.tsx",
       "props": [
         {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Loading: axes and grid stay, no data is drawn; the marker shows only after 200ms, so data that arrives sooner never flashes it."
+        },
+        {
+          "name": "error",
+          "type": "ChartErrorInfo",
+          "required": false,
+          "description": "Error: wins over loading and empty."
+        },
+        {
+          "name": "loadingText",
+          "type": "string",
+          "required": false,
+          "description": "Text next to the loading marker."
+        },
+        {
+          "name": "emptyDescription",
+          "type": "string",
+          "required": false,
+          "description": "Second line of the empty state."
+        },
+        {
           "name": "bins",
           "type": "readonly DistributionBin[]",
           "required": true,
@@ -16279,7 +16976,7 @@
         },
         {
           "name": "height",
-          "type": "number",
+          "type": "number | 'fill'",
           "required": false,
           "default": "96",
           "description": "Height of the bar area in px, including the count row; 96 by default."
@@ -16296,6 +16993,30 @@
       "kind": "type",
       "source": "src/quant/distribution-bars.tsx",
       "props": [
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Loading: axes and grid stay, no data is drawn; the marker shows only after 200ms, so data that arrives sooner never flashes it."
+        },
+        {
+          "name": "error",
+          "type": "ChartErrorInfo",
+          "required": false,
+          "description": "Error: wins over loading and empty."
+        },
+        {
+          "name": "loadingText",
+          "type": "string",
+          "required": false,
+          "description": "Text next to the loading marker."
+        },
+        {
+          "name": "emptyDescription",
+          "type": "string",
+          "required": false,
+          "description": "Second line of the empty state."
+        },
         {
           "name": "bins",
           "type": "readonly DistributionBin[]",
@@ -16328,7 +17049,7 @@
         },
         {
           "name": "height",
-          "type": "number",
+          "type": "number | 'fill'",
           "required": false,
           "description": "Height of the bar area in px, including the count row; 96 by default."
         },
@@ -18124,6 +18845,36 @@
       "source": "src/quant/equity-curve.tsx",
       "props": [
         {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Loading: axes and grid stay, no data is drawn; the marker shows only after 200ms, so data that arrives sooner never flashes it."
+        },
+        {
+          "name": "loadingText",
+          "type": "string",
+          "required": false,
+          "description": "Text next to the loading marker."
+        },
+        {
+          "name": "emptyText",
+          "type": "string",
+          "required": false,
+          "description": "Title of the empty state; without it an empty chart draws nothing, as before."
+        },
+        {
+          "name": "emptyDescription",
+          "type": "string",
+          "required": false,
+          "description": "Second line of the empty state."
+        },
+        {
+          "name": "error",
+          "type": "ChartErrorInfo",
+          "required": false,
+          "description": "Error: wins over loading and empty."
+        },
+        {
           "name": "points",
           "type": "readonly EquityCurveInputPoint[]",
           "required": true,
@@ -18237,6 +18988,39 @@
           "required": false,
           "default": "null",
           "description": "联动组（lib/link-group）：同组的图共用十字线时刻，指针在一张上走，另一张同一时刻画线；null 或不给是不联动。"
+        },
+        {
+          "name": "legend",
+          "type": "ChartLegendLabels",
+          "required": false,
+          "description": "共用图例（图表契约「图例」）：给了文字就把头上的静态图例换成开关（点一项隐去基准或回撤，Alt 加点只看这一项，至少留一项）。"
+        },
+        {
+          "name": "legendPosition",
+          "type": "ChartLegendPosition",
+          "required": false,
+          "default": "'auto'",
+          "description": "图例放哪：auto（默认）够宽放右侧、窄了在下方。"
+        },
+        {
+          "name": "tooltipMode",
+          "type": "TooltipMode",
+          "required": false,
+          "default": "'shared'",
+          "description": "提示窗的行：shared（默认）权益、基准、回撤都写；nearest 只写权益线与基准线里离指针近的那条。"
+        },
+        {
+          "name": "height",
+          "type": "number | 'fill'",
+          "required": false,
+          "default": "EQUITY_H",
+          "description": "上区（权益）的高度（px），默认 128；'fill' 是填满外框（给外框定高），这时按外框高度三档让位。"
+        },
+        {
+          "name": "annotations",
+          "type": "EquityCurveAnnotations",
+          "required": false,
+          "description": "事件轨道：放在回撤区与横轴之间（图表契约「标注轨道」）。矮档不画。"
         },
         {
           "name": "className",
@@ -18371,6 +19155,36 @@
       "source": "src/quant/equity-curve.tsx",
       "props": [
         {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Loading: axes and grid stay, no data is drawn; the marker shows only after 200ms, so data that arrives sooner never flashes it."
+        },
+        {
+          "name": "loadingText",
+          "type": "string",
+          "required": false,
+          "description": "Text next to the loading marker."
+        },
+        {
+          "name": "emptyText",
+          "type": "string",
+          "required": false,
+          "description": "Title of the empty state; without it an empty chart draws nothing, as before."
+        },
+        {
+          "name": "emptyDescription",
+          "type": "string",
+          "required": false,
+          "description": "Second line of the empty state."
+        },
+        {
+          "name": "error",
+          "type": "ChartErrorInfo",
+          "required": false,
+          "description": "Error: wins over loading and empty."
+        },
+        {
           "name": "points",
           "type": "readonly EquityCurveInputPoint[]",
           "required": true,
@@ -18483,6 +19297,36 @@
           "type": "string | null",
           "required": false,
           "description": "联动组（lib/link-group）：同组的图共用十字线时刻，指针在一张上走，另一张同一时刻画线；null 或不给是不联动。"
+        },
+        {
+          "name": "legend",
+          "type": "ChartLegendLabels",
+          "required": false,
+          "description": "共用图例（图表契约「图例」）：给了文字就把头上的静态图例换成开关（点一项隐去基准或回撤，Alt 加点只看这一项，至少留一项）。"
+        },
+        {
+          "name": "legendPosition",
+          "type": "ChartLegendPosition",
+          "required": false,
+          "description": "图例放哪：auto（默认）够宽放右侧、窄了在下方。"
+        },
+        {
+          "name": "tooltipMode",
+          "type": "TooltipMode",
+          "required": false,
+          "description": "提示窗的行：shared（默认）权益、基准、回撤都写；nearest 只写权益线与基准线里离指针近的那条。"
+        },
+        {
+          "name": "height",
+          "type": "number | 'fill'",
+          "required": false,
+          "description": "上区（权益）的高度（px），默认 128；'fill' 是填满外框（给外框定高），这时按外框高度三档让位。"
+        },
+        {
+          "name": "annotations",
+          "type": "EquityCurveAnnotations",
+          "required": false,
+          "description": "事件轨道：放在回撤区与横轴之间（图表契约「标注轨道」）。矮档不画。"
         },
         {
           "name": "className",
@@ -22434,6 +23278,36 @@
       "source": "src/blocks/flow-gauges/flow-gauges.tsx",
       "props": [
         {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Loading: axes and grid stay, no data is drawn; the marker shows only after 200ms, so data that arrives sooner never flashes it."
+        },
+        {
+          "name": "loadingText",
+          "type": "string",
+          "required": false,
+          "description": "Text next to the loading marker."
+        },
+        {
+          "name": "emptyText",
+          "type": "string",
+          "required": false,
+          "description": "Title of the empty state; without it an empty chart draws nothing, as before."
+        },
+        {
+          "name": "emptyDescription",
+          "type": "string",
+          "required": false,
+          "description": "Second line of the empty state."
+        },
+        {
+          "name": "error",
+          "type": "ChartErrorInfo",
+          "required": false,
+          "description": "Error: wins over loading and empty."
+        },
+        {
           "name": "gauges",
           "type": "readonly FlowGaugeData[]",
           "required": true,
@@ -22495,6 +23369,36 @@
       "kind": "type",
       "source": "src/blocks/flow-gauges/flow-gauges.tsx",
       "props": [
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Loading: axes and grid stay, no data is drawn; the marker shows only after 200ms, so data that arrives sooner never flashes it."
+        },
+        {
+          "name": "loadingText",
+          "type": "string",
+          "required": false,
+          "description": "Text next to the loading marker."
+        },
+        {
+          "name": "emptyText",
+          "type": "string",
+          "required": false,
+          "description": "Title of the empty state; without it an empty chart draws nothing, as before."
+        },
+        {
+          "name": "emptyDescription",
+          "type": "string",
+          "required": false,
+          "description": "Second line of the empty state."
+        },
+        {
+          "name": "error",
+          "type": "ChartErrorInfo",
+          "required": false,
+          "description": "Error: wins over loading and empty."
+        },
         {
           "name": "gauges",
           "type": "readonly FlowGaugeData[]",
@@ -22978,6 +23882,36 @@
           "description": "Copy-image handler (camera button; also give actionLabels.copyImage); receives this chart's figure for copyImage."
         },
         {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Loading: axes and grid stay, no data is drawn; the marker shows only after 200ms, so data that arrives sooner never flashes it."
+        },
+        {
+          "name": "loadingText",
+          "type": "string",
+          "required": false,
+          "description": "Text next to the loading marker."
+        },
+        {
+          "name": "emptyText",
+          "type": "string",
+          "required": false,
+          "description": "Title of the empty state; without it an empty chart draws nothing, as before."
+        },
+        {
+          "name": "emptyDescription",
+          "type": "string",
+          "required": false,
+          "description": "Second line of the empty state."
+        },
+        {
+          "name": "error",
+          "type": "ChartErrorInfo",
+          "required": false,
+          "description": "Error: wins over loading and empty."
+        },
+        {
           "name": "nodes",
           "type": "readonly FlowNode[]",
           "required": true,
@@ -23165,6 +24099,36 @@
           "type": "(chart: HTMLElement) => void",
           "required": false,
           "description": "Copy-image handler (camera button; also give actionLabels.copyImage); receives this chart's figure for copyImage."
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Loading: axes and grid stay, no data is drawn; the marker shows only after 200ms, so data that arrives sooner never flashes it."
+        },
+        {
+          "name": "loadingText",
+          "type": "string",
+          "required": false,
+          "description": "Text next to the loading marker."
+        },
+        {
+          "name": "emptyText",
+          "type": "string",
+          "required": false,
+          "description": "Title of the empty state; without it an empty chart draws nothing, as before."
+        },
+        {
+          "name": "emptyDescription",
+          "type": "string",
+          "required": false,
+          "description": "Second line of the empty state."
+        },
+        {
+          "name": "error",
+          "type": "ChartErrorInfo",
+          "required": false,
+          "description": "Error: wins over loading and empty."
         },
         {
           "name": "nodes",
@@ -23693,6 +24657,36 @@
       "source": "src/blocks/funding-rate/funding-rate.tsx",
       "props": [
         {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Loading: axes and grid stay, no data is drawn; the marker shows only after 200ms, so data that arrives sooner never flashes it."
+        },
+        {
+          "name": "loadingText",
+          "type": "string",
+          "required": false,
+          "description": "Text next to the loading marker."
+        },
+        {
+          "name": "emptyText",
+          "type": "string",
+          "required": false,
+          "description": "Title of the empty state; without it an empty chart draws nothing, as before."
+        },
+        {
+          "name": "emptyDescription",
+          "type": "string",
+          "required": false,
+          "description": "Second line of the empty state."
+        },
+        {
+          "name": "error",
+          "type": "ChartErrorInfo",
+          "required": false,
+          "description": "Error: wins over loading and empty."
+        },
+        {
           "name": "rate",
           "type": "number",
           "required": true,
@@ -23718,9 +24712,41 @@
         },
         {
           "name": "history",
-          "type": "readonly FundingPoint[]",
+          "type": "readonly (FundingPoint | FundingHistoryPoint)[]",
           "required": false,
-          "description": "Past rates from old to new."
+          "description": "Past rates from old to new; a null (or NaN) rate keeps its slot empty."
+        },
+        {
+          "name": "historyHeight",
+          "type": "number",
+          "required": false,
+          "default": "HISTORY_H",
+          "description": "Height of the history plot in px; 56 by default."
+        },
+        {
+          "name": "formatTime",
+          "type": "(time: number) => string",
+          "required": false,
+          "description": "How a settlement time is written in the history tooltip; without it the tooltip title is `labels.bar`."
+        },
+        {
+          "name": "thresholds",
+          "type": "readonly ChartThresholdSpec[]",
+          "required": false,
+          "description": "Threshold lines or bands on the history (e.g."
+        },
+        {
+          "name": "linkGroup",
+          "type": "string | null",
+          "required": false,
+          "default": "null",
+          "description": "Link group (lib/link-group): the history shares the crosshair time with other charts of the group."
+        },
+        {
+          "name": "annotations",
+          "type": "Omit<AnnotationTrackProps, 'domain'>",
+          "required": false,
+          "description": "Event track under the history (exchange notices, cap changes); the domain follows the history."
         },
         {
           "name": "formatRate",
@@ -23794,6 +24820,12 @@
           "type": "(point: FundingPoint, rate: string) => string",
           "required": true,
           "description": "Title of one history bar (「11-22 00:00 +0.0100%」)."
+        },
+        {
+          "name": "rate",
+          "type": "string",
+          "required": false,
+          "description": "Row name of the rate in the history tooltip; defaults to `current`."
         }
       ]
     },
@@ -23820,6 +24852,36 @@
       "source": "src/blocks/funding-rate/funding-rate.tsx",
       "props": [
         {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Loading: axes and grid stay, no data is drawn; the marker shows only after 200ms, so data that arrives sooner never flashes it."
+        },
+        {
+          "name": "loadingText",
+          "type": "string",
+          "required": false,
+          "description": "Text next to the loading marker."
+        },
+        {
+          "name": "emptyText",
+          "type": "string",
+          "required": false,
+          "description": "Title of the empty state; without it an empty chart draws nothing, as before."
+        },
+        {
+          "name": "emptyDescription",
+          "type": "string",
+          "required": false,
+          "description": "Second line of the empty state."
+        },
+        {
+          "name": "error",
+          "type": "ChartErrorInfo",
+          "required": false,
+          "description": "Error: wins over loading and empty."
+        },
+        {
           "name": "rate",
           "type": "number",
           "required": true,
@@ -23845,9 +24907,39 @@
         },
         {
           "name": "history",
-          "type": "readonly FundingPoint[]",
+          "type": "readonly (FundingPoint | FundingHistoryPoint)[]",
           "required": false,
-          "description": "Past rates from old to new."
+          "description": "Past rates from old to new; a null (or NaN) rate keeps its slot empty."
+        },
+        {
+          "name": "historyHeight",
+          "type": "number",
+          "required": false,
+          "description": "Height of the history plot in px; 56 by default."
+        },
+        {
+          "name": "formatTime",
+          "type": "(time: number) => string",
+          "required": false,
+          "description": "How a settlement time is written in the history tooltip; without it the tooltip title is `labels.bar`."
+        },
+        {
+          "name": "thresholds",
+          "type": "readonly ChartThresholdSpec[]",
+          "required": false,
+          "description": "Threshold lines or bands on the history (e.g."
+        },
+        {
+          "name": "linkGroup",
+          "type": "string | null",
+          "required": false,
+          "description": "Link group (lib/link-group): the history shares the crosshair time with other charts of the group."
+        },
+        {
+          "name": "annotations",
+          "type": "Omit<AnnotationTrackProps, 'domain'>",
+          "required": false,
+          "description": "Event track under the history (exchange notices, cap changes); the domain follows the history."
         },
         {
           "name": "formatRate",
@@ -26036,6 +27128,36 @@
           "description": "表格视图第一列（横轴位置）的列头；其余列头是各序列的名字。"
         },
         {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Loading: axes and grid stay, no data is drawn; the marker shows only after 200ms, so data that arrives sooner never flashes it."
+        },
+        {
+          "name": "loadingText",
+          "type": "string",
+          "required": false,
+          "description": "Text next to the loading marker."
+        },
+        {
+          "name": "emptyText",
+          "type": "string",
+          "required": false,
+          "description": "Title of the empty state; without it an empty chart draws nothing, as before."
+        },
+        {
+          "name": "emptyDescription",
+          "type": "string",
+          "required": false,
+          "description": "Second line of the empty state."
+        },
+        {
+          "name": "error",
+          "type": "ChartErrorInfo",
+          "required": false,
+          "description": "Error: wins over loading and empty."
+        },
+        {
           "name": "rows",
           "type": "readonly HorizonRow[]",
           "required": true,
@@ -26085,6 +27207,32 @@
           "required": false,
           "default": "24",
           "description": "一行的高（px）。"
+        },
+        {
+          "name": "tooltipMode",
+          "type": "TooltipMode",
+          "required": false,
+          "default": "'nearest'",
+          "description": "提示窗：nearest（默认）只给指针所在的那一行；shared 给这一格的全部行。"
+        },
+        {
+          "name": "gaps",
+          "type": "GapMode",
+          "required": false,
+          "description": "缺数据（null）怎么画：'break'（默认）、'connect'、`{ maxGap: n }`。"
+        },
+        {
+          "name": "linkGroup",
+          "type": "string | null",
+          "required": false,
+          "default": "null",
+          "description": "联动组：同组的图共用十字线时刻。要 times。"
+        },
+        {
+          "name": "times",
+          "type": "readonly number[]",
+          "required": false,
+          "description": "每一格的时刻（毫秒，升序，长度等于最长的一行）；联动要它。"
         },
         {
           "name": "className",
@@ -26141,6 +27289,36 @@
           "description": "表格视图第一列（横轴位置）的列头；其余列头是各序列的名字。"
         },
         {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Loading: axes and grid stay, no data is drawn; the marker shows only after 200ms, so data that arrives sooner never flashes it."
+        },
+        {
+          "name": "loadingText",
+          "type": "string",
+          "required": false,
+          "description": "Text next to the loading marker."
+        },
+        {
+          "name": "emptyText",
+          "type": "string",
+          "required": false,
+          "description": "Title of the empty state; without it an empty chart draws nothing, as before."
+        },
+        {
+          "name": "emptyDescription",
+          "type": "string",
+          "required": false,
+          "description": "Second line of the empty state."
+        },
+        {
+          "name": "error",
+          "type": "ChartErrorInfo",
+          "required": false,
+          "description": "Error: wins over loading and empty."
+        },
+        {
           "name": "rows",
           "type": "readonly HorizonRow[]",
           "required": true,
@@ -26189,6 +27367,30 @@
           "description": "一行的高（px）。"
         },
         {
+          "name": "tooltipMode",
+          "type": "TooltipMode",
+          "required": false,
+          "description": "提示窗：nearest（默认）只给指针所在的那一行；shared 给这一格的全部行。"
+        },
+        {
+          "name": "gaps",
+          "type": "GapMode",
+          "required": false,
+          "description": "缺数据（null）怎么画：'break'（默认）、'connect'、`{ maxGap: n }`。"
+        },
+        {
+          "name": "linkGroup",
+          "type": "string | null",
+          "required": false,
+          "description": "联动组：同组的图共用十字线时刻。要 times。"
+        },
+        {
+          "name": "times",
+          "type": "readonly number[]",
+          "required": false,
+          "description": "每一格的时刻（毫秒，升序，长度等于最长的一行）；联动要它。"
+        },
+        {
           "name": "className",
           "type": "string",
           "required": false,
@@ -26214,7 +27416,7 @@
         },
         {
           "name": "values",
-          "type": "readonly number[]",
+          "type": "readonly (number | null)[]",
           "required": true,
           "description": ""
         }
@@ -28005,6 +29207,32 @@
           "description": "Where the shared legend goes: auto (default) puts it on the right when the chart is wide enough and below when narrow."
         },
         {
+          "name": "tooltipMode",
+          "type": "TooltipMode",
+          "required": false,
+          "default": "'shared'",
+          "description": "Tooltip rows: shared (default) lists every line at that point; nearest lists only the line closest to the pointer."
+        },
+        {
+          "name": "gaps",
+          "type": "GapMode",
+          "required": false,
+          "description": "How missing values (null) are drawn: 'break' (default) leaves a gap, 'connect' joins across it, { maxGap: n } joins gaps of at most n points."
+        },
+        {
+          "name": "linkGroup",
+          "type": "string | null",
+          "required": false,
+          "default": "null",
+          "description": "Link group (lib/link-group): charts in the same group share the crosshair time; the other charts draw the line and write the values at that time in their top-left readout, without a tooltip."
+        },
+        {
+          "name": "times",
+          "type": "readonly number[]",
+          "required": false,
+          "description": "One time (ms) per point, ascending; needed for linkGroup."
+        },
+        {
           "name": "footer",
           "type": "string",
           "required": false,
@@ -28150,6 +29378,30 @@
           "description": "Where the shared legend goes: auto (default) puts it on the right when the chart is wide enough and below when narrow."
         },
         {
+          "name": "tooltipMode",
+          "type": "TooltipMode",
+          "required": false,
+          "description": "Tooltip rows: shared (default) lists every line at that point; nearest lists only the line closest to the pointer."
+        },
+        {
+          "name": "gaps",
+          "type": "GapMode",
+          "required": false,
+          "description": "How missing values (null) are drawn: 'break' (default) leaves a gap, 'connect' joins across it, { maxGap: n } joins gaps of at most n points."
+        },
+        {
+          "name": "linkGroup",
+          "type": "string | null",
+          "required": false,
+          "description": "Link group (lib/link-group): charts in the same group share the crosshair time; the other charts draw the line and write the values at that time in their top-left readout, without a tooltip."
+        },
+        {
+          "name": "times",
+          "type": "readonly number[]",
+          "required": false,
+          "description": "One time (ms) per point, ascending; needed for linkGroup."
+        },
+        {
           "name": "footer",
           "type": "string",
           "required": false,
@@ -28214,6 +29466,12 @@
           "type": "number",
           "required": false,
           "description": "限额线（数值）：图上画 signal-red 虚线，迷你线画琥珀虚线，纵轴把它包进来。"
+        },
+        {
+          "name": "thresholds",
+          "type": "readonly ChartThresholdSpec[]",
+          "required": false,
+          "description": "图上的阈值（图表契约，#291）：点阈值虚线、区间阈值纹理带，颜色走 lib/severity；不撑大纵轴，超出的在上下沿留记号。跟 limit 不同：limit 是这个指标的限额（纵轴包进来）， thresholds 是参考线（预警线、目标区间）。"
         }
       ]
     },
@@ -28255,6 +29513,12 @@
           "type": "(value: number) => string",
           "required": false,
           "description": "How this line's values are written in the tooltip; defaults to the chart's format."
+        },
+        {
+          "name": "unit",
+          "type": "string",
+          "required": false,
+          "description": "Unit of the values (with scale 'shared'): the first unit goes on the left axis, the second on the right axis, lines of a third unit are not drawn and warned about in development."
         }
       ]
     },
@@ -30513,6 +31777,31 @@
           "description": "Copy-image handler (camera button; also give actionLabels.copyImage); receives this chart's figure for copyImage."
         },
         {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Loading: axes and grid stay, no data is drawn; the marker shows only after 200ms, so data that arrives sooner never flashes it."
+        },
+        {
+          "name": "error",
+          "type": "ChartErrorInfo",
+          "required": false,
+          "description": "Error: wins over loading and empty."
+        },
+        {
+          "name": "loadingText",
+          "type": "string",
+          "required": false,
+          "description": "Text next to the loading marker."
+        },
+        {
+          "name": "emptyDescription",
+          "type": "string",
+          "required": false,
+          "description": "Second line of the empty state."
+        },
+        {
           "name": "trades",
           "type": "readonly ExcursionTrade[]",
           "required": true,
@@ -30565,6 +31854,25 @@
           "type": "MaeMfeScatterLabels",
           "required": true,
           "description": ""
+        },
+        {
+          "name": "legend",
+          "type": "ChartLegendLabels",
+          "required": false,
+          "description": "Opt in to the shared legend for wins and losses (click hides one kind, Alt plus click or a long press shows only it)."
+        },
+        {
+          "name": "legendPosition",
+          "type": "ChartLegendPosition",
+          "required": false,
+          "default": "'auto'",
+          "description": "Where the shared legend goes."
+        },
+        {
+          "name": "height",
+          "type": "'fill'",
+          "required": false,
+          "description": "'fill' takes the height of the container and drops parts as it gets short."
         },
         {
           "name": "className",
@@ -30649,6 +31957,12 @@
           "type": "string",
           "required": true,
           "description": "没选点时读数区写什么。"
+        },
+        {
+          "name": "empty",
+          "type": "string",
+          "required": false,
+          "description": "Title of the empty state (no trades)."
         }
       ]
     },
@@ -30697,6 +32011,30 @@
           "type": "(chart: HTMLElement) => void",
           "required": false,
           "description": "Copy-image handler (camera button; also give actionLabels.copyImage); receives this chart's figure for copyImage."
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Loading: axes and grid stay, no data is drawn; the marker shows only after 200ms, so data that arrives sooner never flashes it."
+        },
+        {
+          "name": "error",
+          "type": "ChartErrorInfo",
+          "required": false,
+          "description": "Error: wins over loading and empty."
+        },
+        {
+          "name": "loadingText",
+          "type": "string",
+          "required": false,
+          "description": "Text next to the loading marker."
+        },
+        {
+          "name": "emptyDescription",
+          "type": "string",
+          "required": false,
+          "description": "Second line of the empty state."
         },
         {
           "name": "trades",
@@ -30751,6 +32089,24 @@
           "type": "MaeMfeScatterLabels",
           "required": true,
           "description": ""
+        },
+        {
+          "name": "legend",
+          "type": "ChartLegendLabels",
+          "required": false,
+          "description": "Opt in to the shared legend for wins and losses (click hides one kind, Alt plus click or a long press shows only it)."
+        },
+        {
+          "name": "legendPosition",
+          "type": "ChartLegendPosition",
+          "required": false,
+          "description": "Where the shared legend goes."
+        },
+        {
+          "name": "height",
+          "type": "'fill'",
+          "required": false,
+          "description": "'fill' takes the height of the container and drops parts as it gets short."
         },
         {
           "name": "className",
@@ -31309,6 +32665,31 @@
       "source": "src/quant/market-heatmap.tsx",
       "props": [
         {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Loading: axes and grid stay, no data is drawn; the marker shows only after 200ms, so data that arrives sooner never flashes it."
+        },
+        {
+          "name": "error",
+          "type": "ChartErrorInfo",
+          "required": false,
+          "description": "Error: wins over loading and empty."
+        },
+        {
+          "name": "loadingText",
+          "type": "string",
+          "required": false,
+          "description": "Text next to the loading marker."
+        },
+        {
+          "name": "emptyDescription",
+          "type": "string",
+          "required": false,
+          "description": "Second line of the empty state."
+        },
+        {
           "name": "items",
           "type": "readonly HeatmapItem[]",
           "required": true,
@@ -31553,6 +32934,30 @@
       "kind": "type",
       "source": "src/quant/market-heatmap-types.ts",
       "props": [
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Loading: axes and grid stay, no data is drawn; the marker shows only after 200ms, so data that arrives sooner never flashes it."
+        },
+        {
+          "name": "error",
+          "type": "ChartErrorInfo",
+          "required": false,
+          "description": "Error: wins over loading and empty."
+        },
+        {
+          "name": "loadingText",
+          "type": "string",
+          "required": false,
+          "description": "Text next to the loading marker."
+        },
+        {
+          "name": "emptyDescription",
+          "type": "string",
+          "required": false,
+          "description": "Second line of the empty state."
+        },
         {
           "name": "items",
           "type": "readonly HeatmapItem[]",
@@ -39025,6 +40430,31 @@
       "source": "src/quant/parallel-attempts.tsx",
       "props": [
         {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Loading: axes and grid stay, no data is drawn; the marker shows only after 200ms, so data that arrives sooner never flashes it."
+        },
+        {
+          "name": "error",
+          "type": "ChartErrorInfo",
+          "required": false,
+          "description": "Error: wins over loading and empty."
+        },
+        {
+          "name": "loadingText",
+          "type": "string",
+          "required": false,
+          "description": "Text next to the loading marker."
+        },
+        {
+          "name": "emptyDescription",
+          "type": "string",
+          "required": false,
+          "description": "Second line of the empty state."
+        },
+        {
           "name": "attempts",
           "type": "readonly Attempt[]",
           "required": true,
@@ -39146,6 +40576,30 @@
       "kind": "type",
       "source": "src/quant/parallel-attempts.tsx",
       "props": [
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Loading: axes and grid stay, no data is drawn; the marker shows only after 200ms, so data that arrives sooner never flashes it."
+        },
+        {
+          "name": "error",
+          "type": "ChartErrorInfo",
+          "required": false,
+          "description": "Error: wins over loading and empty."
+        },
+        {
+          "name": "loadingText",
+          "type": "string",
+          "required": false,
+          "description": "Text next to the loading marker."
+        },
+        {
+          "name": "emptyDescription",
+          "type": "string",
+          "required": false,
+          "description": "Second line of the empty state."
+        },
         {
           "name": "attempts",
           "type": "readonly Attempt[]",
@@ -39302,6 +40756,38 @@
           "description": "Copy-image handler (camera button; also give actionLabels.copyImage); receives this chart's figure for copyImage."
         },
         {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Loading: axes and grid stay, no data is drawn; the marker shows only after 200ms, so data that arrives sooner never flashes it."
+        },
+        {
+          "name": "loadingText",
+          "type": "string",
+          "required": false,
+          "description": "Text next to the loading marker."
+        },
+        {
+          "name": "emptyText",
+          "type": "string",
+          "required": false,
+          "default": "''",
+          "description": "Title of the empty state; without it an empty chart draws nothing, as before."
+        },
+        {
+          "name": "emptyDescription",
+          "type": "string",
+          "required": false,
+          "description": "Second line of the empty state."
+        },
+        {
+          "name": "error",
+          "type": "ChartErrorInfo",
+          "required": false,
+          "description": "Error: wins over loading and empty."
+        },
+        {
           "name": "points",
           "type": "readonly ParamPoint[]",
           "required": true,
@@ -39403,6 +40889,12 @@
           "description": "选中点的读数多加什么（该组参数的其他指标）。"
         },
         {
+          "name": "height",
+          "type": "'fill'",
+          "required": false,
+          "description": "'fill' takes the height of the container and drops parts as it gets short; default keeps the 16:9 frame."
+        },
+        {
           "name": "className",
           "type": "string",
           "required": false,
@@ -39455,6 +40947,36 @@
           "type": "(chart: HTMLElement) => void",
           "required": false,
           "description": "Copy-image handler (camera button; also give actionLabels.copyImage); receives this chart's figure for copyImage."
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Loading: axes and grid stay, no data is drawn; the marker shows only after 200ms, so data that arrives sooner never flashes it."
+        },
+        {
+          "name": "loadingText",
+          "type": "string",
+          "required": false,
+          "description": "Text next to the loading marker."
+        },
+        {
+          "name": "emptyText",
+          "type": "string",
+          "required": false,
+          "description": "Title of the empty state; without it an empty chart draws nothing, as before."
+        },
+        {
+          "name": "emptyDescription",
+          "type": "string",
+          "required": false,
+          "description": "Second line of the empty state."
+        },
+        {
+          "name": "error",
+          "type": "ChartErrorInfo",
+          "required": false,
+          "description": "Error: wins over loading and empty."
         },
         {
           "name": "points",
@@ -39553,6 +41075,12 @@
           "description": "选中点的读数多加什么（该组参数的其他指标）。"
         },
         {
+          "name": "height",
+          "type": "'fill'",
+          "required": false,
+          "description": "'fill' takes the height of the container and drops parts as it gets short; default keeps the 16:9 frame."
+        },
+        {
           "name": "className",
           "type": "string",
           "required": false,
@@ -39564,6 +41092,31 @@
       "kind": "component",
       "source": "src/quant/param-surface-heatmap.tsx",
       "props": [
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Loading: axes and grid stay, no data is drawn; the marker shows only after 200ms, so data that arrives sooner never flashes it."
+        },
+        {
+          "name": "error",
+          "type": "ChartErrorInfo",
+          "required": false,
+          "description": "Error: wins over loading and empty."
+        },
+        {
+          "name": "loadingText",
+          "type": "string",
+          "required": false,
+          "description": "Text next to the loading marker."
+        },
+        {
+          "name": "emptyDescription",
+          "type": "string",
+          "required": false,
+          "description": "Second line of the empty state."
+        },
         {
           "name": "points",
           "type": "readonly SurfacePoint[]",
@@ -39667,6 +41220,30 @@
       "kind": "type",
       "source": "src/quant/param-surface-heatmap.tsx",
       "props": [
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Loading: axes and grid stay, no data is drawn; the marker shows only after 200ms, so data that arrives sooner never flashes it."
+        },
+        {
+          "name": "error",
+          "type": "ChartErrorInfo",
+          "required": false,
+          "description": "Error: wins over loading and empty."
+        },
+        {
+          "name": "loadingText",
+          "type": "string",
+          "required": false,
+          "description": "Text next to the loading marker."
+        },
+        {
+          "name": "emptyDescription",
+          "type": "string",
+          "required": false,
+          "description": "Second line of the empty state."
+        },
         {
           "name": "points",
           "type": "readonly SurfacePoint[]",
@@ -40373,6 +41950,31 @@
       "source": "src/quant/period-returns-table.tsx",
       "props": [
         {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Loading: axes and grid stay, no data is drawn; the marker shows only after 200ms, so data that arrives sooner never flashes it."
+        },
+        {
+          "name": "error",
+          "type": "ChartErrorInfo",
+          "required": false,
+          "description": "Error: wins over loading and empty."
+        },
+        {
+          "name": "loadingText",
+          "type": "string",
+          "required": false,
+          "description": "Text next to the loading marker."
+        },
+        {
+          "name": "emptyDescription",
+          "type": "string",
+          "required": false,
+          "description": "Second line of the empty state."
+        },
+        {
           "name": "samples",
           "type": "readonly ReturnSample[]",
           "required": true,
@@ -40445,6 +42047,30 @@
       "kind": "type",
       "source": "src/quant/period-returns-table.tsx",
       "props": [
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Loading: axes and grid stay, no data is drawn; the marker shows only after 200ms, so data that arrives sooner never flashes it."
+        },
+        {
+          "name": "error",
+          "type": "ChartErrorInfo",
+          "required": false,
+          "description": "Error: wins over loading and empty."
+        },
+        {
+          "name": "loadingText",
+          "type": "string",
+          "required": false,
+          "description": "Text next to the loading marker."
+        },
+        {
+          "name": "emptyDescription",
+          "type": "string",
+          "required": false,
+          "description": "Second line of the empty state."
+        },
         {
           "name": "samples",
           "type": "readonly ReturnSample[]",
@@ -43385,9 +45011,9 @@
         },
         {
           "name": "points",
-          "type": "readonly number[]",
+          "type": "readonly (number | null)[]",
           "required": true,
-          "description": "累计收益序列，与横轴一一对应；非有限数是缺口。"
+          "description": "累计收益序列，与横轴一一对应；null 与非有限数是缺口（按 gaps 画）。"
         }
       ]
     },
@@ -43396,6 +45022,36 @@
       "source": "src/quant/quantile-layers.tsx",
       "props": [
         {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Loading: axes and grid stay, no data is drawn; the marker shows only after 200ms, so data that arrives sooner never flashes it."
+        },
+        {
+          "name": "loadingText",
+          "type": "string",
+          "required": false,
+          "description": "Text next to the loading marker."
+        },
+        {
+          "name": "emptyText",
+          "type": "string",
+          "required": false,
+          "description": "Title of the empty state; without it an empty chart draws nothing, as before."
+        },
+        {
+          "name": "emptyDescription",
+          "type": "string",
+          "required": false,
+          "description": "Second line of the empty state."
+        },
+        {
+          "name": "error",
+          "type": "ChartErrorInfo",
+          "required": false,
+          "description": "Error: wins over loading and empty."
+        },
+        {
           "name": "layers",
           "type": "readonly QuantileLayer[]",
           "required": true,
@@ -43403,9 +45059,9 @@
         },
         {
           "name": "longShort",
-          "type": "readonly number[]",
+          "type": "readonly (number | null)[]",
           "required": true,
-          "description": "多空差序列（最高层减最低层的累计收益）。"
+          "description": "多空差序列（最高层减最低层的累计收益）；null 是缺数据。"
         },
         {
           "name": "longShortLabel",
@@ -43457,10 +45113,36 @@
         },
         {
           "name": "height",
-          "type": "number",
+          "type": "number | 'fill'",
           "required": false,
           "default": "240",
-          "description": ""
+          "description": "绘图区高度（px），默认 240；'fill' 填满外框（给外框定高），这时按外框高度三档让位。"
+        },
+        {
+          "name": "tooltipMode",
+          "type": "TooltipMode",
+          "required": false,
+          "default": "'shared'",
+          "description": "提示窗：shared（默认）列各层与多空差；nearest 只给离指针最近的一条。"
+        },
+        {
+          "name": "gaps",
+          "type": "GapMode",
+          "required": false,
+          "description": "缺数据（null）怎么画：'break'（默认）、'connect'、`{ maxGap: n }`。"
+        },
+        {
+          "name": "linkGroup",
+          "type": "string | null",
+          "required": false,
+          "default": "null",
+          "description": "联动组：同组的图共用十字线时刻。要 times。"
+        },
+        {
+          "name": "times",
+          "type": "readonly number[]",
+          "required": false,
+          "description": "每一格的时刻（毫秒，升序，长度等于横轴格数）；联动要它。"
         },
         {
           "name": "onExport",
@@ -43553,6 +45235,36 @@
       "source": "src/quant/quantile-layers.tsx",
       "props": [
         {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Loading: axes and grid stay, no data is drawn; the marker shows only after 200ms, so data that arrives sooner never flashes it."
+        },
+        {
+          "name": "loadingText",
+          "type": "string",
+          "required": false,
+          "description": "Text next to the loading marker."
+        },
+        {
+          "name": "emptyText",
+          "type": "string",
+          "required": false,
+          "description": "Title of the empty state; without it an empty chart draws nothing, as before."
+        },
+        {
+          "name": "emptyDescription",
+          "type": "string",
+          "required": false,
+          "description": "Second line of the empty state."
+        },
+        {
+          "name": "error",
+          "type": "ChartErrorInfo",
+          "required": false,
+          "description": "Error: wins over loading and empty."
+        },
+        {
           "name": "layers",
           "type": "readonly QuantileLayer[]",
           "required": true,
@@ -43560,9 +45272,9 @@
         },
         {
           "name": "longShort",
-          "type": "readonly number[]",
+          "type": "readonly (number | null)[]",
           "required": true,
-          "description": "多空差序列（最高层减最低层的累计收益）。"
+          "description": "多空差序列（最高层减最低层的累计收益）；null 是缺数据。"
         },
         {
           "name": "longShortLabel",
@@ -43614,9 +45326,33 @@
         },
         {
           "name": "height",
-          "type": "number",
+          "type": "number | 'fill'",
           "required": false,
-          "description": ""
+          "description": "绘图区高度（px），默认 240；'fill' 填满外框（给外框定高），这时按外框高度三档让位。"
+        },
+        {
+          "name": "tooltipMode",
+          "type": "TooltipMode",
+          "required": false,
+          "description": "提示窗：shared（默认）列各层与多空差；nearest 只给离指针最近的一条。"
+        },
+        {
+          "name": "gaps",
+          "type": "GapMode",
+          "required": false,
+          "description": "缺数据（null）怎么画：'break'（默认）、'connect'、`{ maxGap: n }`。"
+        },
+        {
+          "name": "linkGroup",
+          "type": "string | null",
+          "required": false,
+          "description": "联动组：同组的图共用十字线时刻。要 times。"
+        },
+        {
+          "name": "times",
+          "type": "readonly number[]",
+          "required": false,
+          "description": "每一格的时刻（毫秒，升序，长度等于横轴格数）；联动要它。"
         },
         {
           "name": "onExport",
@@ -46217,6 +47953,12 @@
           "description": "每一段的悬停与读屏文字（区间、状态、持续多久……由调用方写）；不给就只写状态名。"
         },
         {
+          "name": "crossAt",
+          "type": "number | null",
+          "required": false,
+          "description": "十字线落在带上的位置（0 到 1）；null 或不给不画。RegimeStrip 按 linkGroup 自己算，单用带时由调用方给。"
+        },
+        {
           "name": "className",
           "type": "string",
           "required": false,
@@ -46263,6 +48005,12 @@
           "type": "(segment: RegimeSegment, state: RegimeState) => string",
           "required": false,
           "description": "每一段的悬停与读屏文字（区间、状态、持续多久……由调用方写）；不给就只写状态名。"
+        },
+        {
+          "name": "crossAt",
+          "type": "number | null",
+          "required": false,
+          "description": "十字线落在带上的位置（0 到 1）；null 或不给不画。RegimeStrip 按 linkGroup 自己算，单用带时由调用方给。"
         },
         {
           "name": "className",
@@ -46384,10 +48132,53 @@
           "description": "每一段的悬停与读屏文字（区间、状态、持续多久……由调用方写）；不给就只写状态名。"
         },
         {
+          "name": "crossAt",
+          "type": "number | null",
+          "required": false,
+          "description": "十字线落在带上的位置（0 到 1）；null 或不给不画。RegimeStrip 按 linkGroup 自己算，单用带时由调用方给。"
+        },
+        {
           "name": "className",
           "type": "string",
           "required": false,
           "description": ""
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Loading: axes and grid stay, no data is drawn; the marker shows only after 200ms, so data that arrives sooner never flashes it."
+        },
+        {
+          "name": "loadingText",
+          "type": "string",
+          "required": false,
+          "description": "Text next to the loading marker."
+        },
+        {
+          "name": "emptyText",
+          "type": "string",
+          "required": false,
+          "description": "Title of the empty state; without it an empty chart draws nothing, as before."
+        },
+        {
+          "name": "emptyDescription",
+          "type": "string",
+          "required": false,
+          "description": "Second line of the empty state."
+        },
+        {
+          "name": "error",
+          "type": "ChartErrorInfo",
+          "required": false,
+          "description": "Error: wins over loading and empty."
+        },
+        {
+          "name": "linkGroup",
+          "type": "string | null",
+          "required": false,
+          "default": "null",
+          "description": "Link group (lib/link-group): while another chart of the group moves its crosshair, the band draws the line at that time and the legend marks the state it falls in."
         },
         {
           "name": "current",
@@ -46494,10 +48285,52 @@
           "description": "每一段的悬停与读屏文字（区间、状态、持续多久……由调用方写）；不给就只写状态名。"
         },
         {
+          "name": "crossAt",
+          "type": "number | null",
+          "required": false,
+          "description": "十字线落在带上的位置（0 到 1）；null 或不给不画。RegimeStrip 按 linkGroup 自己算，单用带时由调用方给。"
+        },
+        {
           "name": "className",
           "type": "string",
           "required": false,
           "description": ""
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Loading: axes and grid stay, no data is drawn; the marker shows only after 200ms, so data that arrives sooner never flashes it."
+        },
+        {
+          "name": "loadingText",
+          "type": "string",
+          "required": false,
+          "description": "Text next to the loading marker."
+        },
+        {
+          "name": "emptyText",
+          "type": "string",
+          "required": false,
+          "description": "Title of the empty state; without it an empty chart draws nothing, as before."
+        },
+        {
+          "name": "emptyDescription",
+          "type": "string",
+          "required": false,
+          "description": "Second line of the empty state."
+        },
+        {
+          "name": "error",
+          "type": "ChartErrorInfo",
+          "required": false,
+          "description": "Error: wins over loading and empty."
+        },
+        {
+          "name": "linkGroup",
+          "type": "string | null",
+          "required": false,
+          "description": "Link group (lib/link-group): while another chart of the group moves its crosshair, the band draws the line at that time and the legend marks the state it falls in."
         },
         {
           "name": "current",
@@ -47766,6 +49599,36 @@
           "description": "Copy-image handler (camera button; also give actionLabels.copyImage); receives this chart's figure for copyImage."
         },
         {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Loading: axes and grid stay, no data is drawn; the marker shows only after 200ms, so data that arrives sooner never flashes it."
+        },
+        {
+          "name": "loadingText",
+          "type": "string",
+          "required": false,
+          "description": "Text next to the loading marker."
+        },
+        {
+          "name": "emptyText",
+          "type": "string",
+          "required": false,
+          "description": "Title of the empty state; without it an empty chart draws nothing, as before."
+        },
+        {
+          "name": "emptyDescription",
+          "type": "string",
+          "required": false,
+          "description": "Second line of the empty state."
+        },
+        {
+          "name": "error",
+          "type": "ChartErrorInfo",
+          "required": false,
+          "description": "Error: wins over loading and empty."
+        },
+        {
           "name": "groups",
           "type": "readonly RidgeGroup[]",
           "required": true,
@@ -47881,6 +49744,36 @@
           "type": "(chart: HTMLElement) => void",
           "required": false,
           "description": "Copy-image handler (camera button; also give actionLabels.copyImage); receives this chart's figure for copyImage."
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Loading: axes and grid stay, no data is drawn; the marker shows only after 200ms, so data that arrives sooner never flashes it."
+        },
+        {
+          "name": "loadingText",
+          "type": "string",
+          "required": false,
+          "description": "Text next to the loading marker."
+        },
+        {
+          "name": "emptyText",
+          "type": "string",
+          "required": false,
+          "description": "Title of the empty state; without it an empty chart draws nothing, as before."
+        },
+        {
+          "name": "emptyDescription",
+          "type": "string",
+          "required": false,
+          "description": "Second line of the empty state."
+        },
+        {
+          "name": "error",
+          "type": "ChartErrorInfo",
+          "required": false,
+          "description": "Error: wins over loading and empty."
         },
         {
           "name": "groups",
@@ -48003,6 +49896,31 @@
       "source": "src/quant/robustness-gate.tsx",
       "props": [
         {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Loading: axes and grid stay, no data is drawn; the marker shows only after 200ms, so data that arrives sooner never flashes it."
+        },
+        {
+          "name": "error",
+          "type": "ChartErrorInfo",
+          "required": false,
+          "description": "Error: wins over loading and empty."
+        },
+        {
+          "name": "loadingText",
+          "type": "string",
+          "required": false,
+          "description": "Text next to the loading marker."
+        },
+        {
+          "name": "emptyDescription",
+          "type": "string",
+          "required": false,
+          "description": "Second line of the empty state."
+        },
+        {
           "name": "checks",
           "type": "readonly RobustnessCheck[]",
           "required": true,
@@ -48110,6 +50028,30 @@
       "kind": "type",
       "source": "src/quant/robustness-gate.tsx",
       "props": [
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Loading: axes and grid stay, no data is drawn; the marker shows only after 200ms, so data that arrives sooner never flashes it."
+        },
+        {
+          "name": "error",
+          "type": "ChartErrorInfo",
+          "required": false,
+          "description": "Error: wins over loading and empty."
+        },
+        {
+          "name": "loadingText",
+          "type": "string",
+          "required": false,
+          "description": "Text next to the loading marker."
+        },
+        {
+          "name": "emptyDescription",
+          "type": "string",
+          "required": false,
+          "description": "Second line of the empty state."
+        },
         {
           "name": "checks",
           "type": "readonly RobustnessCheck[]",
@@ -50531,10 +52473,34 @@
       "source": "src/quant/seasonal-chart.tsx",
       "props": [
         {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Loading: axes and grid stay, no data is drawn; the marker shows only after 200ms, so data that arrives sooner never flashes it."
+        },
+        {
+          "name": "error",
+          "type": "ChartErrorInfo",
+          "required": false,
+          "description": "Error: wins over loading and empty."
+        },
+        {
+          "name": "loadingText",
+          "type": "string",
+          "required": false,
+          "description": "Text next to the loading marker."
+        },
+        {
+          "name": "emptyDescription",
+          "type": "string",
+          "required": false,
+          "description": "Second line of the empty state."
+        },
+        {
           "name": "years",
-          "type": "readonly SeasonalYear[]",
+          "type": "readonly SeasonalInputYear[]",
           "required": true,
-          "description": "Years to overlay, each with its points by day of year (build them with seasonalSeries)."
+          "description": "Years to overlay, each with its points by day of year (build them with seasonalSeries); a point's pct may be null where data is missing."
         },
         {
           "name": "highlight",
@@ -50581,6 +52547,19 @@
           "type": "string",
           "required": false,
           "description": "Small line under the chart (source, how the change is measured), written by the caller."
+        },
+        {
+          "name": "tooltipMode",
+          "type": "TooltipMode",
+          "required": false,
+          "default": "'shared'",
+          "description": "Readout rows: shared (default) lists every year on that day; nearest lists only the year closest to the pointer."
+        },
+        {
+          "name": "gaps",
+          "type": "GapMode",
+          "required": false,
+          "description": "How missing values (pct null) are drawn: 'break' (default), 'connect', or { maxGap: n } points."
         },
         {
           "name": "className",
@@ -50637,10 +52616,34 @@
       "source": "src/quant/seasonal-chart.tsx",
       "props": [
         {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Loading: axes and grid stay, no data is drawn; the marker shows only after 200ms, so data that arrives sooner never flashes it."
+        },
+        {
+          "name": "error",
+          "type": "ChartErrorInfo",
+          "required": false,
+          "description": "Error: wins over loading and empty."
+        },
+        {
+          "name": "loadingText",
+          "type": "string",
+          "required": false,
+          "description": "Text next to the loading marker."
+        },
+        {
+          "name": "emptyDescription",
+          "type": "string",
+          "required": false,
+          "description": "Second line of the empty state."
+        },
+        {
           "name": "years",
-          "type": "readonly SeasonalYear[]",
+          "type": "readonly SeasonalInputYear[]",
           "required": true,
-          "description": "Years to overlay, each with its points by day of year (build them with seasonalSeries)."
+          "description": "Years to overlay, each with its points by day of year (build them with seasonalSeries); a point's pct may be null where data is missing."
         },
         {
           "name": "highlight",
@@ -50683,6 +52686,18 @@
           "type": "string",
           "required": false,
           "description": "Small line under the chart (source, how the change is measured), written by the caller."
+        },
+        {
+          "name": "tooltipMode",
+          "type": "TooltipMode",
+          "required": false,
+          "description": "Readout rows: shared (default) lists every year on that day; nearest lists only the year closest to the pointer."
+        },
+        {
+          "name": "gaps",
+          "type": "GapMode",
+          "required": false,
+          "description": "How missing values (pct null) are drawn: 'break' (default), 'connect', or { maxGap: n } points."
         },
         {
           "name": "className",
@@ -50939,6 +52954,36 @@
       "source": "src/blocks/sentiment-cycle/sentiment-cycle.tsx",
       "props": [
         {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Loading: axes and grid stay, no data is drawn; the marker shows only after 200ms, so data that arrives sooner never flashes it."
+        },
+        {
+          "name": "loadingText",
+          "type": "string",
+          "required": false,
+          "description": "Text next to the loading marker."
+        },
+        {
+          "name": "emptyText",
+          "type": "string",
+          "required": false,
+          "description": "Title of the empty state; without it an empty chart draws nothing, as before."
+        },
+        {
+          "name": "emptyDescription",
+          "type": "string",
+          "required": false,
+          "description": "Second line of the empty state."
+        },
+        {
+          "name": "error",
+          "type": "ChartErrorInfo",
+          "required": false,
+          "description": "Error: wins over loading and empty."
+        },
+        {
           "name": "days",
           "type": "readonly SentimentDay[]",
           "required": true,
@@ -50982,6 +53027,25 @@
           "type": "(stage: SentimentStage | null) => void",
           "required": false,
           "description": "Legend items become toggles: pick a stage, null to clear."
+        },
+        {
+          "name": "thresholds",
+          "type": "readonly ChartThresholdSpec[]",
+          "required": false,
+          "description": "Threshold lines or bands on the trend (e.g."
+        },
+        {
+          "name": "linkGroup",
+          "type": "string | null",
+          "required": false,
+          "default": "null",
+          "description": "Link group (lib/link-group): trend, band and side metrics join it and follow other charts of the group."
+        },
+        {
+          "name": "times",
+          "type": "readonly number[]",
+          "required": false,
+          "description": "One time (ms) per day, ascending; needed for linkGroup."
         },
         {
           "name": "className",
@@ -51050,6 +53114,36 @@
       "source": "src/blocks/sentiment-cycle/sentiment-cycle.tsx",
       "props": [
         {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Loading: axes and grid stay, no data is drawn; the marker shows only after 200ms, so data that arrives sooner never flashes it."
+        },
+        {
+          "name": "loadingText",
+          "type": "string",
+          "required": false,
+          "description": "Text next to the loading marker."
+        },
+        {
+          "name": "emptyText",
+          "type": "string",
+          "required": false,
+          "description": "Title of the empty state; without it an empty chart draws nothing, as before."
+        },
+        {
+          "name": "emptyDescription",
+          "type": "string",
+          "required": false,
+          "description": "Second line of the empty state."
+        },
+        {
+          "name": "error",
+          "type": "ChartErrorInfo",
+          "required": false,
+          "description": "Error: wins over loading and empty."
+        },
+        {
           "name": "days",
           "type": "readonly SentimentDay[]",
           "required": true,
@@ -51090,6 +53184,24 @@
           "type": "(stage: SentimentStage | null) => void",
           "required": false,
           "description": "Legend items become toggles: pick a stage, null to clear."
+        },
+        {
+          "name": "thresholds",
+          "type": "readonly ChartThresholdSpec[]",
+          "required": false,
+          "description": "Threshold lines or bands on the trend (e.g."
+        },
+        {
+          "name": "linkGroup",
+          "type": "string | null",
+          "required": false,
+          "description": "Link group (lib/link-group): trend, band and side metrics join it and follow other charts of the group."
+        },
+        {
+          "name": "times",
+          "type": "readonly number[]",
+          "required": false,
+          "description": "One time (ms) per day, ascending; needed for linkGroup."
         },
         {
           "name": "className",
@@ -51404,6 +53516,36 @@
       "source": "src/blocks/series-explorer/series-explorer.tsx",
       "props": [
         {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Loading: axes and grid stay, no data is drawn; the marker shows only after 200ms, so data that arrives sooner never flashes it."
+        },
+        {
+          "name": "loadingText",
+          "type": "string",
+          "required": false,
+          "description": "Text next to the loading marker."
+        },
+        {
+          "name": "emptyText",
+          "type": "string",
+          "required": false,
+          "description": "Title of the empty state; without it an empty chart draws nothing, as before."
+        },
+        {
+          "name": "emptyDescription",
+          "type": "string",
+          "required": false,
+          "description": "Second line of the empty state."
+        },
+        {
+          "name": "error",
+          "type": "ChartErrorInfo",
+          "required": false,
+          "description": "Error: wins over loading and empty."
+        },
+        {
           "name": "points",
           "type": "readonly SeriesPoint[]",
           "required": true,
@@ -51511,6 +53653,25 @@
           "required": false,
           "default": "220",
           "description": "图高（px）。"
+        },
+        {
+          "name": "gaps",
+          "type": "GapMode",
+          "required": false,
+          "description": "线的缺值（points 里没有这个键）怎么画：'break'（默认）、'connect'、{ maxGap: n }；柱那一格空着。"
+        },
+        {
+          "name": "linkGroup",
+          "type": "string | null",
+          "required": false,
+          "default": "null",
+          "description": "联动组（lib/link-group）：同组的图共用十字线时刻（points 的 at）；别的图在走时这张画线并在左上角写那一刻的值，不出浮窗。null 或不给是不联动。"
+        },
+        {
+          "name": "annotations",
+          "type": "Omit<AnnotationTrackProps, 'domain'>",
+          "required": false,
+          "description": "图下的标注轨道（事件、公告）：放在横轴下、状态带上面，横向与柱对齐；domain 按窗口自动给。"
         },
         {
           "name": "className",
@@ -51645,6 +53806,36 @@
       "source": "src/blocks/series-explorer/series-explorer-types.ts",
       "props": [
         {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Loading: axes and grid stay, no data is drawn; the marker shows only after 200ms, so data that arrives sooner never flashes it."
+        },
+        {
+          "name": "loadingText",
+          "type": "string",
+          "required": false,
+          "description": "Text next to the loading marker."
+        },
+        {
+          "name": "emptyText",
+          "type": "string",
+          "required": false,
+          "description": "Title of the empty state; without it an empty chart draws nothing, as before."
+        },
+        {
+          "name": "emptyDescription",
+          "type": "string",
+          "required": false,
+          "description": "Second line of the empty state."
+        },
+        {
+          "name": "error",
+          "type": "ChartErrorInfo",
+          "required": false,
+          "description": "Error: wins over loading and empty."
+        },
+        {
           "name": "points",
           "type": "readonly SeriesPoint[]",
           "required": true,
@@ -51751,6 +53942,24 @@
           "type": "number",
           "required": false,
           "description": "图高（px）。"
+        },
+        {
+          "name": "gaps",
+          "type": "GapMode",
+          "required": false,
+          "description": "线的缺值（points 里没有这个键）怎么画：'break'（默认）、'connect'、{ maxGap: n }；柱那一格空着。"
+        },
+        {
+          "name": "linkGroup",
+          "type": "string | null",
+          "required": false,
+          "description": "联动组（lib/link-group）：同组的图共用十字线时刻（points 的 at）；别的图在走时这张画线并在左上角写那一刻的值，不出浮窗。null 或不给是不联动。"
+        },
+        {
+          "name": "annotations",
+          "type": "Omit<AnnotationTrackProps, 'domain'>",
+          "required": false,
+          "description": "图下的标注轨道（事件、公告）：放在横轴下、状态带上面，横向与柱对齐；domain 按窗口自动给。"
         },
         {
           "name": "className",
@@ -52953,6 +55162,36 @@
           "description": "Copy-image handler (camera button; also give actionLabels.copyImage); receives this chart's figure for copyImage."
         },
         {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Loading: axes and grid stay, no data is drawn; the marker shows only after 200ms, so data that arrives sooner never flashes it."
+        },
+        {
+          "name": "loadingText",
+          "type": "string",
+          "required": false,
+          "description": "Text next to the loading marker."
+        },
+        {
+          "name": "emptyText",
+          "type": "string",
+          "required": false,
+          "description": "Title of the empty state; without it an empty chart draws nothing, as before."
+        },
+        {
+          "name": "emptyDescription",
+          "type": "string",
+          "required": false,
+          "description": "Second line of the empty state."
+        },
+        {
+          "name": "error",
+          "type": "ChartErrorInfo",
+          "required": false,
+          "description": "Error: wins over loading and empty."
+        },
+        {
           "name": "items",
           "type": "readonly SlopeItem[]",
           "required": true,
@@ -53061,6 +55300,36 @@
           "type": "(chart: HTMLElement) => void",
           "required": false,
           "description": "Copy-image handler (camera button; also give actionLabels.copyImage); receives this chart's figure for copyImage."
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Loading: axes and grid stay, no data is drawn; the marker shows only after 200ms, so data that arrives sooner never flashes it."
+        },
+        {
+          "name": "loadingText",
+          "type": "string",
+          "required": false,
+          "description": "Text next to the loading marker."
+        },
+        {
+          "name": "emptyText",
+          "type": "string",
+          "required": false,
+          "description": "Title of the empty state; without it an empty chart draws nothing, as before."
+        },
+        {
+          "name": "emptyDescription",
+          "type": "string",
+          "required": false,
+          "description": "Second line of the empty state."
+        },
+        {
+          "name": "error",
+          "type": "ChartErrorInfo",
+          "required": false,
+          "description": "Error: wins over loading and empty."
         },
         {
           "name": "items",
@@ -53225,9 +55494,15 @@
         },
         {
           "name": "values",
-          "type": "readonly number[]",
+          "type": "readonly (number | null)[]",
           "required": true,
-          "description": ""
+          "description": "从旧到新；null 是这一格没数（按 gaps 画，默认断开）。"
+        },
+        {
+          "name": "thresholds",
+          "type": "readonly ChartThresholdSpec[]",
+          "required": false,
+          "description": "Threshold lines or bands of this cell (lib/severity colors)."
         },
         {
           "name": "format",
@@ -53284,6 +55559,36 @@
           "description": "表格视图第一列（横轴位置）的列头；其余列头是各序列的名字。"
         },
         {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Loading: axes and grid stay, no data is drawn; the marker shows only after 200ms, so data that arrives sooner never flashes it."
+        },
+        {
+          "name": "loadingText",
+          "type": "string",
+          "required": false,
+          "description": "Text next to the loading marker."
+        },
+        {
+          "name": "emptyText",
+          "type": "string",
+          "required": false,
+          "description": "Title of the empty state; without it an empty chart draws nothing, as before."
+        },
+        {
+          "name": "emptyDescription",
+          "type": "string",
+          "required": false,
+          "description": "Second line of the empty state."
+        },
+        {
+          "name": "error",
+          "type": "ChartErrorInfo",
+          "required": false,
+          "description": "Error: wins over loading and empty."
+        },
+        {
           "name": "items",
           "type": "readonly SmallMultiple[]",
           "required": true,
@@ -53333,6 +55638,25 @@
           "type": "(key: string) => void",
           "required": false,
           "description": "给了标题可点（带键盘焦点），点了拿到这一张的 key。"
+        },
+        {
+          "name": "gaps",
+          "type": "GapMode",
+          "required": false,
+          "description": "How missing values (null) are drawn: 'break' (default), 'connect' or { maxGap: n }."
+        },
+        {
+          "name": "linkGroup",
+          "type": "string | null",
+          "required": false,
+          "default": "null",
+          "description": "Link group (lib/link-group): the grid shares the crosshair time with other charts of the group."
+        },
+        {
+          "name": "times",
+          "type": "readonly number[]",
+          "required": false,
+          "description": "One time (ms) per point, ascending; needed for linkGroup."
         },
         {
           "name": "className",
@@ -53389,6 +55713,36 @@
           "description": "表格视图第一列（横轴位置）的列头；其余列头是各序列的名字。"
         },
         {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Loading: axes and grid stay, no data is drawn; the marker shows only after 200ms, so data that arrives sooner never flashes it."
+        },
+        {
+          "name": "loadingText",
+          "type": "string",
+          "required": false,
+          "description": "Text next to the loading marker."
+        },
+        {
+          "name": "emptyText",
+          "type": "string",
+          "required": false,
+          "description": "Title of the empty state; without it an empty chart draws nothing, as before."
+        },
+        {
+          "name": "emptyDescription",
+          "type": "string",
+          "required": false,
+          "description": "Second line of the empty state."
+        },
+        {
+          "name": "error",
+          "type": "ChartErrorInfo",
+          "required": false,
+          "description": "Error: wins over loading and empty."
+        },
+        {
           "name": "items",
           "type": "readonly SmallMultiple[]",
           "required": true,
@@ -53435,6 +55789,24 @@
           "type": "(key: string) => void",
           "required": false,
           "description": "给了标题可点（带键盘焦点），点了拿到这一张的 key。"
+        },
+        {
+          "name": "gaps",
+          "type": "GapMode",
+          "required": false,
+          "description": "How missing values (null) are drawn: 'break' (default), 'connect' or { maxGap: n }."
+        },
+        {
+          "name": "linkGroup",
+          "type": "string | null",
+          "required": false,
+          "description": "Link group (lib/link-group): the grid shares the crosshair time with other charts of the group."
+        },
+        {
+          "name": "times",
+          "type": "readonly number[]",
+          "required": false,
+          "description": "One time (ms) per point, ascending; needed for linkGroup."
         },
         {
           "name": "className",
@@ -60909,6 +63281,31 @@
       "source": "src/quant/theme-heat-matrix.tsx",
       "props": [
         {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Loading: axes and grid stay, no data is drawn; the marker shows only after 200ms, so data that arrives sooner never flashes it."
+        },
+        {
+          "name": "error",
+          "type": "ChartErrorInfo",
+          "required": false,
+          "description": "Error: wins over loading and empty."
+        },
+        {
+          "name": "loadingText",
+          "type": "string",
+          "required": false,
+          "description": "Text next to the loading marker."
+        },
+        {
+          "name": "emptyDescription",
+          "type": "string",
+          "required": false,
+          "description": "Second line of the empty state."
+        },
+        {
           "name": "dates",
           "type": "readonly string[]",
           "required": true,
@@ -60993,6 +63390,30 @@
       "kind": "type",
       "source": "src/quant/theme-heat-matrix.tsx",
       "props": [
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Loading: axes and grid stay, no data is drawn; the marker shows only after 200ms, so data that arrives sooner never flashes it."
+        },
+        {
+          "name": "error",
+          "type": "ChartErrorInfo",
+          "required": false,
+          "description": "Error: wins over loading and empty."
+        },
+        {
+          "name": "loadingText",
+          "type": "string",
+          "required": false,
+          "description": "Text next to the loading marker."
+        },
+        {
+          "name": "emptyDescription",
+          "type": "string",
+          "required": false,
+          "description": "Second line of the empty state."
+        },
         {
           "name": "dates",
           "type": "readonly string[]",
@@ -62709,10 +65130,40 @@
       "source": "src/blocks/trace-waterfall/trace-waterfall.tsx",
       "props": [
         {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Loading: axes and grid stay, no data is drawn; the marker shows only after 200ms, so data that arrives sooner never flashes it."
+        },
+        {
+          "name": "loadingText",
+          "type": "string",
+          "required": false,
+          "description": "Text next to the loading marker."
+        },
+        {
+          "name": "emptyText",
+          "type": "string",
+          "required": false,
+          "description": "Title of the empty state; without it an empty chart draws nothing, as before."
+        },
+        {
+          "name": "emptyDescription",
+          "type": "string",
+          "required": false,
+          "description": "Second line of the empty state."
+        },
+        {
+          "name": "error",
+          "type": "ChartErrorInfo",
+          "required": false,
+          "description": "Error: wins over loading and empty."
+        },
+        {
           "name": "root",
-          "type": "TraceSpan",
+          "type": "TraceSpan | null",
           "required": true,
-          "description": "The request as a span tree."
+          "description": "The request as a span tree; null while nothing has come back yet (pair it with loading, error or emptyText)."
         },
         {
           "name": "title",
@@ -62796,6 +65247,12 @@
           "description": "Texts."
         },
         {
+          "name": "thresholds",
+          "type": "readonly AxisThreshold[]",
+          "required": false,
+          "description": "Vertical threshold lines on the time axis (a timeout, an SLA), in milliseconds; they do not stretch the axis, one past it is marked at the end."
+        },
+        {
           "name": "className",
           "type": "string",
           "required": false,
@@ -62874,10 +65331,40 @@
       "source": "src/blocks/trace-waterfall/trace-waterfall.tsx",
       "props": [
         {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Loading: axes and grid stay, no data is drawn; the marker shows only after 200ms, so data that arrives sooner never flashes it."
+        },
+        {
+          "name": "loadingText",
+          "type": "string",
+          "required": false,
+          "description": "Text next to the loading marker."
+        },
+        {
+          "name": "emptyText",
+          "type": "string",
+          "required": false,
+          "description": "Title of the empty state; without it an empty chart draws nothing, as before."
+        },
+        {
+          "name": "emptyDescription",
+          "type": "string",
+          "required": false,
+          "description": "Second line of the empty state."
+        },
+        {
+          "name": "error",
+          "type": "ChartErrorInfo",
+          "required": false,
+          "description": "Error: wins over loading and empty."
+        },
+        {
           "name": "root",
-          "type": "TraceSpan",
+          "type": "TraceSpan | null",
           "required": true,
-          "description": "The request as a span tree."
+          "description": "The request as a span tree; null while nothing has come back yet (pair it with loading, error or emptyText)."
         },
         {
           "name": "title",
@@ -62956,6 +65443,12 @@
           "type": "TraceWaterfallLabels",
           "required": true,
           "description": "Texts."
+        },
+        {
+          "name": "thresholds",
+          "type": "readonly AxisThreshold[]",
+          "required": false,
+          "description": "Vertical threshold lines on the time axis (a timeout, an SLA), in milliseconds; they do not stretch the axis, one past it is marked at the end."
         },
         {
           "name": "className",
@@ -64274,8 +66767,38 @@
           "description": "Copy-image handler (camera button; also give actionLabels.copyImage); receives this chart's figure for copyImage."
         },
         {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Loading: axes and grid stay, no data is drawn; the marker shows only after 200ms, so data that arrives sooner never flashes it."
+        },
+        {
+          "name": "loadingText",
+          "type": "string",
+          "required": false,
+          "description": "Text next to the loading marker."
+        },
+        {
+          "name": "emptyText",
+          "type": "string",
+          "required": false,
+          "description": "Title of the empty state; without it an empty chart draws nothing, as before."
+        },
+        {
+          "name": "emptyDescription",
+          "type": "string",
+          "required": false,
+          "description": "Second line of the empty state."
+        },
+        {
+          "name": "error",
+          "type": "ChartErrorInfo",
+          "required": false,
+          "description": "Error: wins over loading and empty."
+        },
+        {
           "name": "points",
-          "type": "readonly UnderwaterPoint[]",
+          "type": "readonly UnderwaterInputPoint[]",
           "required": true,
           "description": ""
         },
@@ -64333,6 +66856,19 @@
           "required": false,
           "default": "null",
           "description": "联动组（lib/link-group）：同组的图（如同一张时间轴上的 EquityCurve）共用十字线时刻，指针在一张上走，另一张同一时刻画线；null 或不给是不联动。"
+        },
+        {
+          "name": "gaps",
+          "type": "GapMode",
+          "required": false,
+          "description": "缺数据（null）怎么画：'break'（默认）、'connect'、`{ maxGap: n }`。"
+        },
+        {
+          "name": "height",
+          "type": "number | 'fill'",
+          "required": false,
+          "default": "HEIGHT",
+          "description": "绘图区高度（px），默认 120；'fill' 填满外框（给外框定高），这时按外框高度三档让位。"
         },
         {
           "name": "className",
@@ -64431,8 +66967,38 @@
           "description": "Copy-image handler (camera button; also give actionLabels.copyImage); receives this chart's figure for copyImage."
         },
         {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Loading: axes and grid stay, no data is drawn; the marker shows only after 200ms, so data that arrives sooner never flashes it."
+        },
+        {
+          "name": "loadingText",
+          "type": "string",
+          "required": false,
+          "description": "Text next to the loading marker."
+        },
+        {
+          "name": "emptyText",
+          "type": "string",
+          "required": false,
+          "description": "Title of the empty state; without it an empty chart draws nothing, as before."
+        },
+        {
+          "name": "emptyDescription",
+          "type": "string",
+          "required": false,
+          "description": "Second line of the empty state."
+        },
+        {
+          "name": "error",
+          "type": "ChartErrorInfo",
+          "required": false,
+          "description": "Error: wins over loading and empty."
+        },
+        {
           "name": "points",
-          "type": "readonly UnderwaterPoint[]",
+          "type": "readonly UnderwaterInputPoint[]",
           "required": true,
           "description": ""
         },
@@ -64489,6 +67055,18 @@
           "type": "string | null",
           "required": false,
           "description": "联动组（lib/link-group）：同组的图（如同一张时间轴上的 EquityCurve）共用十字线时刻，指针在一张上走，另一张同一时刻画线；null 或不给是不联动。"
+        },
+        {
+          "name": "gaps",
+          "type": "GapMode",
+          "required": false,
+          "description": "缺数据（null）怎么画：'break'（默认）、'connect'、`{ maxGap: n }`。"
+        },
+        {
+          "name": "height",
+          "type": "number | 'fill'",
+          "required": false,
+          "description": "绘图区高度（px），默认 120；'fill' 填满外框（给外框定高），这时按外框高度三档让位。"
         },
         {
           "name": "className",
@@ -64785,6 +67363,36 @@
           "description": "Copy-image handler (camera button; also give actionLabels.copyImage); receives this chart's figure for copyImage."
         },
         {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Loading: axes and grid stay, no data is drawn; the marker shows only after 200ms, so data that arrives sooner never flashes it."
+        },
+        {
+          "name": "loadingText",
+          "type": "string",
+          "required": false,
+          "description": "Text next to the loading marker."
+        },
+        {
+          "name": "emptyText",
+          "type": "string",
+          "required": false,
+          "description": "Title of the empty state; without it an empty chart draws nothing, as before."
+        },
+        {
+          "name": "emptyDescription",
+          "type": "string",
+          "required": false,
+          "description": "Second line of the empty state."
+        },
+        {
+          "name": "error",
+          "type": "ChartErrorInfo",
+          "required": false,
+          "description": "Error: wins over loading and empty."
+        },
+        {
           "name": "cells",
           "type": "readonly UptimeCell[]",
           "required": true,
@@ -64879,6 +67487,36 @@
           "type": "(chart: HTMLElement) => void",
           "required": false,
           "description": "Copy-image handler (camera button; also give actionLabels.copyImage); receives this chart's figure for copyImage."
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Loading: axes and grid stay, no data is drawn; the marker shows only after 200ms, so data that arrives sooner never flashes it."
+        },
+        {
+          "name": "loadingText",
+          "type": "string",
+          "required": false,
+          "description": "Text next to the loading marker."
+        },
+        {
+          "name": "emptyText",
+          "type": "string",
+          "required": false,
+          "description": "Title of the empty state; without it an empty chart draws nothing, as before."
+        },
+        {
+          "name": "emptyDescription",
+          "type": "string",
+          "required": false,
+          "description": "Second line of the empty state."
+        },
+        {
+          "name": "error",
+          "type": "ChartErrorInfo",
+          "required": false,
+          "description": "Error: wins over loading and empty."
         },
         {
           "name": "cells",
@@ -65419,6 +68057,30 @@
           "description": "Copy-image handler (camera button; also give actionLabels.copyImage); receives this chart's figure for copyImage."
         },
         {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Loading: axes and grid stay, no data is drawn; the marker shows only after 200ms, so data that arrives sooner never flashes it."
+        },
+        {
+          "name": "error",
+          "type": "ChartErrorInfo",
+          "required": false,
+          "description": "Error: wins over loading and empty."
+        },
+        {
+          "name": "loadingText",
+          "type": "string",
+          "required": false,
+          "description": "Text next to the loading marker."
+        },
+        {
+          "name": "emptyDescription",
+          "type": "string",
+          "required": false,
+          "description": "Second line of the empty state."
+        },
+        {
           "name": "observations",
           "type": "readonly VintageObservation[]",
           "required": true,
@@ -65469,10 +68131,17 @@
         },
         {
           "name": "chartHeight",
-          "type": "number",
+          "type": "number | 'fill'",
           "required": false,
           "default": "220",
-          "description": "主图高（px）。"
+          "description": "主图高（px）；'fill' 填满外框（给外框定高），这时按外框高度三档让位。"
+        },
+        {
+          "name": "linkGroup",
+          "type": "string | null",
+          "required": false,
+          "default": "null",
+          "description": "联动组：同组的图共用十字线时刻（按 period 对齐）。"
         },
         {
           "name": "badge",
@@ -65601,6 +68270,30 @@
           "description": "Copy-image handler (camera button; also give actionLabels.copyImage); receives this chart's figure for copyImage."
         },
         {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Loading: axes and grid stay, no data is drawn; the marker shows only after 200ms, so data that arrives sooner never flashes it."
+        },
+        {
+          "name": "error",
+          "type": "ChartErrorInfo",
+          "required": false,
+          "description": "Error: wins over loading and empty."
+        },
+        {
+          "name": "loadingText",
+          "type": "string",
+          "required": false,
+          "description": "Text next to the loading marker."
+        },
+        {
+          "name": "emptyDescription",
+          "type": "string",
+          "required": false,
+          "description": "Second line of the empty state."
+        },
+        {
           "name": "observations",
           "type": "readonly VintageObservation[]",
           "required": true,
@@ -65650,9 +68343,15 @@
         },
         {
           "name": "chartHeight",
-          "type": "number",
+          "type": "number | 'fill'",
           "required": false,
-          "description": "主图高（px）。"
+          "description": "主图高（px）；'fill' 填满外框（给外框定高），这时按外框高度三档让位。"
+        },
+        {
+          "name": "linkGroup",
+          "type": "string | null",
+          "required": false,
+          "description": "联动组：同组的图共用十字线时刻（按 period 对齐）。"
         },
         {
           "name": "badge",
@@ -70668,6 +73367,12 @@
           "type": "number",
           "required": false,
           "description": ""
+        },
+        {
+          "name": "ticks",
+          "type": "{ x?: number; y?: number }",
+          "required": false,
+          "description": "刻度大约几个（niceTicks 的目标数）；默认横 6 纵 5。图变矮、变窄时由调用方减少（use-chart-tier 的 chartTickCount）。"
         }
       ]
     },

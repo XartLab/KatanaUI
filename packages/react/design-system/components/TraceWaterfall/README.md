@@ -12,7 +12,12 @@
 
 | 属性 | 类型 | 默认 | 说明 |
 | --- | --- | --- | --- |
-| `root` * | `TraceSpan` | — | The request as a span tree. |
+| `loading` | `boolean` | — | Loading: axes and grid stay, no data is drawn; the marker shows only after 200ms, so data that arrives sooner never flashes it. |
+| `loadingText` | `string` | — | Text next to the loading marker. |
+| `emptyText` | `string` | — | Title of the empty state; without it an empty chart draws nothing, as before. |
+| `emptyDescription` | `string` | — | Second line of the empty state. |
+| `error` | `ChartErrorInfo` | — | Error: wins over loading and empty. |
+| `root` * | `TraceSpan \| null` | — | The request as a span tree; null while nothing has come back yet (pair it with loading, error or emptyText). |
 | `title` * | `ReactNode` | — | Heading. |
 | `label` * | `string` | — | Accessible name of the tree. |
 | `now` | `number` | — | Clock in milliseconds from the start of the request; running spans grow to it. |
@@ -26,6 +31,7 @@
 | `defaultOpenId` | `string \| null` | `null` | Span id open first when uncontrolled. |
 | `onOpenChange` | `(id: string \| null) => void` | — | Called when the open span changes. |
 | `labels` * | `TraceWaterfallLabels` | — | Texts. |
+| `thresholds` | `readonly AxisThreshold[]` | — | Vertical threshold lines on the time axis (a timeout, an SLA), in milliseconds; they do not stretch the axis, one past it is marked at the end. |
 | `className` | `string` | — | Extra class name on the root. |
 
 ### moveSpan
@@ -128,7 +134,7 @@
 import { TraceWaterfall, type TraceSpan } from '@katana-ui/react/blocks'
 
 // 示例数据：一次「000001.SZ 日 K」取数的链路，时间是手写的演示值（毫秒，从请求开始算）。腾讯第一次超时，重试成功；东财没用上。
-const TRACE: TraceSpan = {
+export const TRACE: TraceSpan = {
   id: 'req',
   name: '000001.SZ 日 K',
   kind: 'request',
@@ -195,6 +201,8 @@ export function TraceWaterfallUsage() {
 
 ## States
 
+- 图表契约（#291）三种状态：root 可传 null（还没回来时），盖在 span 树上，头里不写名字与耗时、轴不写刻度。thresholds 是超时线 / SLA：竖的 1px 虚线穿过每一行，指针在表上时变实线，数值字在列头下面一行，超出轴的在轴端写「→」、不撑大轴。
+- span 名字很长（不带空格的 URL）时截断加省略号，不伸进条那一列，全名在 title 与详情里。不接联动与标注轨道（横轴是请求开始后的毫秒数）、图例、提示框模式、变矮三档。
 - 完成：条是种类色；头里写「完成 · 总耗时」（ok 色）。
 - 运行中：条带斜纹并长到 now，每行一道 now 竖线；头里 warn 色。
 - 失败：条与结果是 danger 色；根失败时头里 danger 色。

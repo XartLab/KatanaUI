@@ -4,6 +4,7 @@
    0 只与没有数据不着色（容器底色），没有数据的格不写字。字色按档换：0–2 档主文字色，3–4 档（浅灰底）换深色字，两个主题都过 4.5:1。
    表格手感取 TradingView 的列表：无衬线 + tabular-nums、28px 行、极淡分隔；选中格 1px 主色描边，键盘焦点 1px 分隔粗线。 */
 .k-theme-heat {
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
@@ -38,8 +39,9 @@
   color: var(--k-content-primary-foreground);
 }
 .k-theme-heat-name {
-  display: flex;
-  align-items: center;
+  /* 块而不是 flex：flex 里的文字节点不出省略号（#289 最坏情况：二十个字的题材名被硬切）。align-content 让块里的字竖直居中。 */
+  display: block;
+  align-content: center;
   overflow: hidden;
   min-width: 0;
   padding-right: 8px;
@@ -59,25 +61,28 @@
   cursor: pointer;
   outline: none;
 }
-.k-theme-heat-cell[data-seq='0'],
-.k-theme-heat i[data-seq='0'] {
-  --k-cell: color-mix(in srgb, var(--k-content-primary-foreground) 10%, transparent);
+/* 五档浓度写成变量，格子与色标图例（chart-scale-legend）读同一份。 */
+.k-theme-heat {
+  --theme-heat-0: color-mix(in srgb, var(--k-content-primary-foreground) 10%, transparent);
+  --theme-heat-1: color-mix(in srgb, var(--k-content-primary-foreground) 20%, transparent);
+  --theme-heat-2: color-mix(in srgb, var(--k-content-primary-foreground) 34%, transparent);
+  --theme-heat-3: color-mix(in srgb, var(--k-content-primary-foreground) 52%, transparent);
+  --theme-heat-4: color-mix(in srgb, var(--k-content-primary-foreground) 74%, transparent);
 }
-.k-theme-heat-cell[data-seq='1'],
-.k-theme-heat i[data-seq='1'] {
-  --k-cell: color-mix(in srgb, var(--k-content-primary-foreground) 20%, transparent);
+.k-theme-heat-cell[data-seq='0'] {
+  --k-cell: var(--theme-heat-0);
 }
-.k-theme-heat-cell[data-seq='2'],
-.k-theme-heat i[data-seq='2'] {
-  --k-cell: color-mix(in srgb, var(--k-content-primary-foreground) 34%, transparent);
+.k-theme-heat-cell[data-seq='1'] {
+  --k-cell: var(--theme-heat-1);
 }
-.k-theme-heat-cell[data-seq='3'],
-.k-theme-heat i[data-seq='3'] {
-  --k-cell: color-mix(in srgb, var(--k-content-primary-foreground) 52%, transparent);
+.k-theme-heat-cell[data-seq='2'] {
+  --k-cell: var(--theme-heat-2);
 }
-.k-theme-heat-cell[data-seq='4'],
-.k-theme-heat i[data-seq='4'] {
-  --k-cell: color-mix(in srgb, var(--k-content-primary-foreground) 74%, transparent);
+.k-theme-heat-cell[data-seq='3'] {
+  --k-cell: var(--theme-heat-3);
+}
+.k-theme-heat-cell[data-seq='4'] {
+  --k-cell: var(--theme-heat-4);
 }
 .k-theme-heat-cell:is([data-seq='3'], [data-seq='4']) {
   color: var(--k-selectable-bold-foreground-selected);
@@ -93,6 +98,12 @@
   font: 500 9px/11px var(--font-sans);
   font-variant-numeric: tabular-nums;
 }
+/* 窄面板（< 480px）里格子只有 30 来 px 宽，角上的名次压到只数上：不画名次，名次仍在格子的读屏名里（#289 最坏情况，360px 宽十天）。 */
+@container (max-width: 479.98px) {
+  .k-theme-heat-rank {
+    display: none;
+  }
+}
 .k-theme-heat-cell:hover {
   box-shadow: inset 0 0 0 1px var(--k-separable-bold-borderColor);
 }
@@ -103,22 +114,27 @@
   outline: 1px solid var(--k-separable-bold-borderColor);
   outline-offset: 1px;
 }
-.k-theme-heat-legend {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  align-self: flex-end;
-  color: var(--k-content-secondary-foreground);
-  font: 500 11px/14px var(--font-sans);
+/* 色标（共用的 chart-scale-legend）：色块按 data-step 读同一份 --theme-heat-*。 */
+.k-theme-heat .k-cscale-swatch[data-step='0'] {
+  background: var(--theme-heat-0);
 }
-.k-theme-heat-legend span {
-  padding: 0 4px;
+.k-theme-heat .k-cscale-swatch[data-step='1'] {
+  background: var(--theme-heat-1);
 }
-.k-theme-heat-legend i {
-  width: 14px;
-  height: 8px;
-  border-radius: var(--radius-sm);
-  background: var(--k-cell);
+.k-theme-heat .k-cscale-swatch[data-step='2'] {
+  background: var(--theme-heat-2);
+}
+.k-theme-heat .k-cscale-swatch[data-step='3'] {
+  background: var(--theme-heat-3);
+}
+.k-theme-heat .k-cscale-swatch[data-step='4'] {
+  background: var(--theme-heat-4);
+}
+/* 三种状态：没有格子可画时一块带边框的区，盖上状态。 */
+.k-theme-heat-state {
+  position: relative;
+  min-height: 120px;
+  border: var(--hairline);
 }
 .k-theme-heat-empty {
   margin: auto;

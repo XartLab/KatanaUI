@@ -1,6 +1,8 @@
 /* SPDX-License-Identifier: MIT */
 /* RobustnessGate（#120）：状态色只给文字与图标（状态 token），条本身是中性墨色；阈值是一道亮刻线。 */
 .k-rg {
+  /* 行的排布看件自己的宽度（容器查询），不看整页。 */
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -113,7 +115,12 @@
   color: var(--k-content-secondary-foreground);
   text-align: center;
 }
-@media (max-width: 560px) {
+.k-rg-statebox {
+  position: relative;
+  min-height: 96px;
+  border: var(--hairline);
+}
+@container (max-width: 560px) {
   .k-rg-row {
     grid-template-columns: 1fr auto;
   }

@@ -12,6 +12,10 @@
 
 | 属性 | 类型 | 默认 | 说明 |
 | --- | --- | --- | --- |
+| `loading` | `boolean` | `false` | Loading: axes and grid stay, no data is drawn; the marker shows only after 200ms, so data that arrives sooner never flashes it. |
+| `error` | `ChartErrorInfo` | — | Error: wins over loading and empty. |
+| `loadingText` | `string` | — | Text next to the loading marker. |
+| `emptyDescription` | `string` | — | Second line of the empty state. |
 | `dates` * | `readonly string[]` | — | Column headers, oldest first, already formatted (「11-12」). |
 | `rows` * | `readonly ThemeHeatRow[]` | — | Theme rows in the caller's order. |
 | `labels` * | `ThemeHeatMatrixLabels` | — | Texts. |
@@ -71,6 +75,7 @@ export function ThemeHeatMatrixUsage() {
 
 ## States
 
+- 图表契约（#289）：loading / error / 空（labels.empty）盖在矩阵的位置上；色例换成共用色标图例（五档顺序，最少 · 一半 · 最多的只数，两端仍是「少 / 多」）；题材名放不下出省略号、悬停出全名；件宽不到 480px 时不画角上的名次（读屏名里仍有）。
 - 字色按档换：0–2 档主文字色，3–4 档（浅灰底）换深色字（selectable-bold-foreground-selected），Graphite 与 Console 都过 4.5:1。
 - 悬停：格子内描 1px 分隔粗线；选中：内描 1px 主文字色；键盘焦点：外描 1px，偏移 1px。
 - 没有数据的格不写字，读屏读调用方写的「没有数据」句子。

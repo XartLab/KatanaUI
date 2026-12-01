@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 import { UptimeBarsContract } from './chart-adopt-bl.tsx'
+import { ConnectedScatterContract } from './chart-adopt'
 import { QuantileLayersContract, RidgelineContract, SlopeChartContract } from './chart-adopt-ts.tsx'
 import { useMemo, useState } from 'react'
 import { SymbolGalaxy, type GalaxyNode } from '../../src/blocks/index.ts'
@@ -343,6 +344,7 @@ export function ConnectedScatterDemo() {
           />
         </div>
       </Row>
+      <ConnectedScatterContract />
     </>
   )
 }
