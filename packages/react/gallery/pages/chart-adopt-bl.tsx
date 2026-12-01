@@ -74,7 +74,7 @@ const timesFrom = (start: number, count: number, step: number) =>
 
 // —— DepthChart ——
 
-const DEPTH_LABELS = {
+export const DEPTH_LABELS = {
   chart: '深度图',
   bid: '买盘',
   ask: '卖盘',
@@ -83,20 +83,20 @@ const DEPTH_LABELS = {
   offset: '距中间价',
   empty: '没有档位',
 }
-const DEPTH_BIDS = [99.99, 99.97, 99.93, 99.85, 99.7, 99.6].map((price, i) => ({
+export const DEPTH_BIDS = [99.99, 99.97, 99.93, 99.85, 99.7, 99.6].map((price, i) => ({
   price,
   size: [1.2, 2.8, 3.5, 6, 9, 4][i]!,
 }))
-const DEPTH_ASKS = [100.01, 100.04, 100.09, 100.18, 100.3, 100.42].map((price, i) => ({
+export const DEPTH_ASKS = [100.01, 100.04, 100.09, 100.18, 100.3, 100.42].map((price, i) => ({
   price,
   size: [0.9, 2.1, 3.8, 5.2, 8, 3][i]!,
 }))
 /** 8 位小数的币价（PEPE 这类）：价格 0.00000xxx，量上亿。 */
-const MEME_BIDS = Array.from({ length: 40 }, (_, i) => ({
+export const MEME_BIDS = Array.from({ length: 40 }, (_, i) => ({
   price: +(0.00001234 - i * 0.00000001).toFixed(8),
   size: Math.round(80_000_000 + 40_000_000 * Math.abs(Math.sin(i))),
 }))
-const MEME_ASKS = Array.from({ length: 40 }, (_, i) => ({
+export const MEME_ASKS = Array.from({ length: 40 }, (_, i) => ({
   price: +(0.00001236 + i * 0.00000001).toFixed(8),
   size: Math.round(70_000_000 + 50_000_000 * Math.abs(Math.cos(i))),
 }))

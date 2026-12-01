@@ -26,6 +26,7 @@
 | `height` | `number \| 'fill'` | `DEFAULT_HEIGHT` | Plot height in px (default 220), or 'fill' to take the height of the container (give it a definite height); then the chart drops parts by height: below 160px no mid price label, below 50px only the areas. |
 | `formatPrice` | `(price: number) => string` | — | How a price is written; defaults to fixed priceDecimals places. |
 | `formatSize` | `(size: number) => string` | — | How a size is written; defaults to fixed sizeDecimals places. |
+| `markers` | `readonly DepthMarker[]` | — | Price lines (liquidation price, resting orders): a dashed vertical line each, solid on hover; the label sits above the bottom edge, lines outside the horizontal range leave an arrow mark at that edge. |
 | `className` | `string` | — | Extra class name on the root. |
 
 ## Usage

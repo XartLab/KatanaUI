@@ -511,7 +511,7 @@ function equity(extra: Partial<Parameters<typeof EquityCurve>[0]> = {}) {
   )
 }
 
-function underwater(extra: Partial<Parameters<typeof UnderwaterChart>[0]> = {}) {
+export function underwater(extra: Partial<Parameters<typeof UnderwaterChart>[0]> = {}) {
   return (
     <UnderwaterChart
       points={DEMO_UNDERWATER}

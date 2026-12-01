@@ -119,6 +119,24 @@
   right: auto;
   left: 10px;
 }
+/* 数值抬到点的上方 / 下方（end-marker 的 lift，#294）：让开从左边进来的线。右缘对齐点的右缘（点在右边时字不出图）。 */
+.k-ck-end[data-lift] .k-ck-end-value {
+  right: -4px;
+  /* 下方常是面积或纹理（刷选图、回撤）：垫一层面板色（同联动读数），数在哪都读得清。 */
+  padding: 0 3px;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--k-surface-base-background) 85%, transparent);
+}
+.k-ck-end[data-lift][data-side='right'] .k-ck-end-value {
+  right: auto;
+  left: -4px;
+}
+.k-ck-end[data-lift='above'] .k-ck-end-value {
+  translate: 0 calc(-100% - 6px);
+}
+.k-ck-end[data-lift='below'] .k-ck-end-value {
+  translate: 0 6px;
+}
 
 /* 点阵纹理（HTML 条）：4px 实 2px 空，Meter 的填充用；颜色由 --k-dot 给 */
 .k-dotfill {
@@ -187,17 +205,22 @@
   position: relative;
   height: 14px;
   color: var(--chart-axis);
+  /* 轴字 num-sm（dataviz.md §3），跟纵轴刻度（.k-ck-ytick）同一档；以前不写字号，跟着外层继承成了 13px 的正文字（#294 看图发现）。 */
+  font: var(--text-num-sm) var(--chart-font-axis, var(--font-num-small));
+  font-variant-numeric: tabular-nums;
 }
 .k-plot-xaxis > span {
   position: absolute;
   white-space: nowrap;
   translate: round(nearest, -50%, 1px) 0;
 }
+/* 头尾两个刻度贴边对齐。以前写的是 transform，跟上面的 translate 是两个属性、会叠加：头一个仍往左挪半个字宽（伸出绘图区），
+   末一个挪了一个半字宽（压到前一个刻度字上）。#294 改成直接改 translate。 */
 .k-plot-xaxis > span[data-align='start'] {
-  transform: none;
+  translate: none;
 }
 .k-plot-xaxis > span[data-align='end'] {
-  transform: translateX(-100%);
+  translate: -100% 0;
 }
 .k-plot-readout {
   min-height: 16px;

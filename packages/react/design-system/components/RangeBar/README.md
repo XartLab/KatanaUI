@@ -12,15 +12,17 @@ low / high / value 是数，两端的字由 digits 或调用方的 lowLabel / hi
 
 | 属性 | 类型 | 默认 | 说明 |
 | --- | --- | --- | --- |
-| `low` * | `number` | — | Lowest value; no marker is drawn when high is not greater than low. |
-| `high` * | `number` | — | Highest value. |
-| `value` * | `number` | — | Current value; it sticks to the edge when outside the range. |
+| `low` * | `number \| null` | — | Lowest value; no marker is drawn when high is not greater than low. |
+| `high` * | `number \| null` | — | Highest value; null when missing. |
+| `value` * | `number \| null` | — | Current value; it sticks to the edge when outside the range; null (or NaN) when missing draws no marker. |
 | `format` | `(value: number) => string` | `plain.format` | How to write a number; at most two decimals when omitted. |
 | `label` * | `string` | — | Accessible name (role=meter), required, for example "Day range". |
 | `lowLabel` | `string` | — | Small caption above the low end, such as "Low"; nothing when omitted. |
 | `highLabel` | `string` | — | Small caption above the high end, such as "High". |
 | `marker` | `'bar' \| 'triangle'` | `'bar'` | Marker style: a bar (default) or a triangle below the track (the TradingView right-rail look). |
 | `title` | `string` | — | Visible title above the track ("Day's range"); nothing when omitted, the accessible name stays label. |
+| `loading` | `boolean` | `false` | Loading: no marker, both ends write a dash, and the meter is aria-busy (chart contract). |
+| `missing` | `string` | `'—'` | What to write for a number that is missing (null, NaN); default a dash. |
 | `className` | `string` | — | Extra class name on the root. |
 
 ### CompareBar

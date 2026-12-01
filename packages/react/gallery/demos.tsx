@@ -1,4 +1,16 @@
 // SPDX-License-Identifier: MIT
+import {
+  DepthMarkersContract,
+  GaugeBarContract,
+  LimitLadderContract,
+  MiniChartContract,
+  RangeBarContract,
+  RatingGaugeContract,
+  SparklineContract,
+  SparkTileContract,
+  TreemapContract,
+  WalkForwardContract,
+} from './pages/chart-adopt-qt'
 import type { ComponentType } from 'react'
 import { NewsReaderDemo, ScreenerDemo } from './pages/screener.tsx'
 import { CommandPaletteDemo, HotkeysDemo, ShortcutSheetDemo } from './pages/hotkeys.tsx'
@@ -444,7 +456,12 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
   'change-text': ChangeTextDemo,
   'pnl-text': PnlTextDemo,
   'event-calendar': EventCalendarDemo,
-  'limit-ladder': LimitLadderDemo,
+  'limit-ladder': () => (
+    <>
+      <LimitLadderDemo />
+      <LimitLadderContract />
+    </>
+  ),
   'theme-heat-matrix': ThemeHeatMatrixDemo,
   'sentiment-cycle': SentimentCycleDemo,
   'reason-group-list': ReasonGroupListDemo,
@@ -457,7 +474,12 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
   'derivatives-board': DerivativesBoardDemo,
   'options-chain': OptionsChainDemo,
   'order-book': OrderBookDemo,
-  'depth-chart': DepthChartDemo,
+  'depth-chart': () => (
+    <>
+      <DepthChartDemo />
+      <DepthMarkersContract />
+    </>
+  ),
   'trade-tape': TradeTapeDemo,
   'market-heatmap': MarketHeatmapDemo,
   'rating-text': RatingTextDemo,
@@ -493,7 +515,12 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
   'move-feed': MoveFeedDemo,
   'decimal-field': DecimalFieldDemo,
   'quant-format': QuantFormatDemo,
-  'spark-tile': SparkTileDemo,
+  'spark-tile': () => (
+    <>
+      <SparkTileDemo />
+      <SparkTileContract />
+    </>
+  ),
   meter: MeterDemo,
   'flow-gauges': FlowGaugesDemo,
   'regime-strip': RegimeStripDemo,
@@ -523,7 +550,12 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
   'underwater-chart': UnderwaterChartDemo,
   'period-returns-table': PeriodReturnsTableDemo,
   'param-surface-heatmap': ParamSurfaceHeatmapDemo,
-  'walk-forward-matrix': WalkForwardMatrixDemo,
+  'walk-forward-matrix': () => (
+    <>
+      <WalkForwardMatrixDemo />
+      <WalkForwardContract />
+    </>
+  ),
   'robustness-gate': RobustnessGateDemo,
   'experiment-card': ExperimentCardDemo,
   'parallel-attempts': ParallelAttemptsDemo,
@@ -617,19 +649,45 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
   'horizon-chart': HorizonChartDemo,
   'small-multiples': SmallMultiplesDemo,
   'series-explorer': SeriesExplorerDemo,
-  sparkline: SparklineDemo,
-  'mini-chart': MiniChartDemo,
-  'gauge-bar': GaugeBarDemo,
-  treemap: TreemapDemo,
+  sparkline: () => (
+    <>
+      <SparklineDemo />
+      <SparklineContract />
+    </>
+  ),
+  'mini-chart': () => (
+    <>
+      <MiniChartDemo />
+      <MiniChartContract />
+    </>
+  ),
+  'gauge-bar': () => (
+    <>
+      <GaugeBarDemo />
+      <GaugeBarContract />
+    </>
+  ),
+  treemap: () => (
+    <>
+      <TreemapDemo />
+      <TreemapContract />
+    </>
+  ),
   'price-tag': PriceTagDemo,
   'quote-card': QuoteCardDemo,
   'range-bar': () => (
     <>
       <RangeBarDemo />
       <RangeBarTvDemo />
+      <RangeBarContract />
     </>
   ),
-  'rating-gauge': RatingGaugeDemo,
+  'rating-gauge': () => (
+    <>
+      <RatingGaugeDemo />
+      <RatingGaugeContract />
+    </>
+  ),
   'quote-table': QuoteTableDemo,
   'row-actions': RowActionsDemo,
   'uptime-bars': UptimeBarsDemo,

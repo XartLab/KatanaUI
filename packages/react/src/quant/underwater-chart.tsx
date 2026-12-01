@@ -321,6 +321,8 @@ export function UnderwaterChart({
               <CrosshairReadout
                 title={formatTime(shown[linkedIndex]!.time)}
                 rows={[{ key: 'dd', label: labels.drawdown, value: ddText(shown[linkedIndex]!.drawdown) }]}
+                ticks={plot.ticks.map((tick) => tick.y)}
+                plotHeight={H}
               />
             )}
             {active !== null && (

@@ -6,6 +6,8 @@
 // - 出错：标题、说明、重试钮（给了 onRetry 才有），可带原始错误（detail，最多两行，悬停出全文，可选中复制）。
 // lib 层不能引 blocks 的 EmptyState，样式自己写在 theme/chart-state.css；文字（title、description、retryLabel）全由调用方传，包里不带语言。
 // 变矮（tier，use-chart-tier）：compact 档不写说明与原始错误；minimal 档（< 50px）只留一行标题，出错时标题旁留一个重试钮。
+// 小图（size="mini"，#294）：迷你折线、KPI 瓦片里 24–80px 高的走势，盖层按它的尺寸做——不画胶囊与内容框：加载只是一个 8px 的转圈（字只给读屏），
+// 空是一行弱色小字，出错是一个图标加一行小字，重试钮只有图标（读屏名是 retryLabel），说明与原始错误收进悬停提示（title）。
 // 读屏：空与加载是 role=status，出错是 role=alert。加载标记 200ms 后才出现，所以调用方在 loading 时就要给图的根设 aria-busy。
 import { CircleAlertIcon, RotateCwIcon } from 'lucide-react'
 import { cn } from '../../cn.ts'
@@ -33,6 +35,8 @@ export type ChartStateProps = {
   onRetry?: () => void
   /** 图现在的高度档（use-chart-tier）；矮了少写几样。默认 full。 */
   tier?: ChartTier
+  /** 盖层的尺寸：normal（默认）是图的盖层；mini 给 24–80px 高的小图（迷你折线、瓦片），只占一行、不画框（见文件头）。 */
+  size?: 'normal' | 'mini'
   className?: string
 }
 
@@ -44,6 +48,7 @@ export function ChartState({
   retryLabel,
   onRetry,
   tier = 'full',
+  size = 'normal',
   className,
 }: ChartStateProps) {
   const loading = useDelayedFlag(state === 'loading', CHART_LOADING_DELAY_MS, CHART_LOADING_MIN_MS)
@@ -52,6 +57,44 @@ export function ChartState({
   if (kind === null) return null
 
   const retry = kind === 'error' && onRetry !== undefined && retryLabel !== undefined
+  if (size === 'mini') {
+    const more = [description, detail].filter(Boolean).join('\n')
+    return (
+      <div
+        className={cn('k-cstate', className)}
+        role={kind === 'error' ? 'alert' : 'status'}
+        data-slot="chart-state"
+        data-state={kind}
+        data-size="mini"
+        title={more === '' ? undefined : `${title}\n${more}`}
+      >
+        {kind === 'loading' ? (
+          <span className="k-cstate-mini" data-slot="chart-state-marker">
+            <i className="k-cstate-spin" aria-hidden="true" />
+            <span className="sr-only">{title}</span>
+          </span>
+        ) : (
+          <span className="k-cstate-mini">
+            {kind === 'error' ? <CircleAlertIcon className="k-cstate-icon" size={12} aria-hidden="true" /> : null}
+            <span className="k-cstate-title">{title}</span>
+            {more === '' ? null : <span className="sr-only">{more}</span>}
+            {retry ? (
+              <button
+                type="button"
+                className="k-cstate-retry"
+                data-slot="chart-state-retry"
+                aria-label={retryLabel}
+                title={retryLabel}
+                onClick={onRetry}
+              >
+                <RotateCwIcon size={12} aria-hidden="true" />
+              </button>
+            ) : null}
+          </span>
+        )}
+      </div>
+    )
+  }
   return (
     <div
       className={cn('k-cstate', className)}

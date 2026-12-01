@@ -154,3 +154,56 @@
 .k-depth-midlabel[data-align='start'] {
   transform: none;
 }
+
+/* 价位竖线（markers，#294）：照瀑布的竖线阈值（chart-threshold.css「竖线」一节的 .k-th-vline）：1px 虚线穿过绘图区，悬停那条变实线。
+   接指针的是一条 9px 宽的透明条（线本身 1px 不好指）；字写在绘图区底边往上，行号由 depth-chart-model.markerLabelRows 排，
+   不碰顶上的中间价字（.k-depth-midlabel）与右边留白里的纵轴字。横轴范围外的不画线，在那一边的边缘写带箭头的字。 */
+.k-depth-marker {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 9px;
+  margin-left: -4.5px;
+  pointer-events: auto;
+}
+.k-depth-marker .k-th-vline {
+  top: 0;
+  bottom: 0;
+  left: 4px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .k-depth-marker:hover .k-th-vline {
+    border-left-style: solid;
+  }
+  .k-depth-marker:hover .k-depth-marker-label {
+    z-index: 1;
+    background: var(--k-surface-base-background);
+  }
+}
+.k-depth-marker[data-edge] {
+  width: 0;
+  margin-left: 0;
+}
+.k-depth-marker-label {
+  position: absolute;
+  left: 4px;
+  padding: 0 4px;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--k-surface-base-background) 85%, transparent);
+  color: var(--th-color);
+  font: var(--text-num-sm) var(--chart-font-num, var(--font-num-small));
+  font-variant-numeric: tabular-nums;
+  line-height: 16px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.k-depth-marker[data-align='end'] .k-depth-marker-label {
+  left: auto;
+  right: 4px;
+}
+.k-depth-marker[data-edge='before'] .k-depth-marker-label {
+  left: 0;
+}
+.k-depth-marker[data-edge='after'] .k-depth-marker-label {
+  right: 0;
+}

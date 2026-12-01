@@ -5,6 +5,7 @@
 // 走势就是 Sparkline（area、末端点），给了时间戳与 domain 时线只画到现在、右边留空；价格实时变时用 RollingText 滚、涨跌幅闪色。
 // 文字（读屏名、角标、单位）全由调用方传；颜色与字体走 token。
 import type { MouseEvent } from 'react'
+import type { ChartStatusProps } from '../lib/chart/chart-kit/chart-status.ts'
 import { cn } from '../lib/cn.ts'
 import { ChangeText } from './change-text.tsx'
 import { quoteTone } from './quote-tone.ts'
@@ -12,7 +13,12 @@ import { RollingText } from '../katana/rolling-text.tsx'
 import { Sparkline, type SparklineProps } from './sparkline.tsx'
 import { SymbolMark } from './symbol-mark.tsx'
 
-export type MiniChartProps = {
+export type MiniChartProps = ChartStatusProps & {
+  /**
+   * How gaps (null) in values are drawn, passed to Sparkline: break (default), connect, or { maxGap: n }.
+   * 缺数据的画法，原样交给 Sparkline。
+   */
+  gaps?: SparklineProps['gaps']
   /** Symbol code, shown beside the icon (and the letters of the icon when it has no image). */
   symbol: string
   /**
@@ -121,6 +127,12 @@ export function MiniChart({
   onSelect,
   labels,
   className,
+  gaps,
+  loading,
+  loadingText,
+  emptyText,
+  emptyDescription,
+  error,
 }: MiniChartProps) {
   const tone = quoteTone(change)
   const priceText = formatPrice ? formatPrice(price) : price.toFixed(digits)
@@ -153,6 +165,13 @@ export function MiniChart({
           format={(value) => (formatPrice ? formatPrice(value) : value.toFixed(digits))}
           height={chartHeight}
           className="k-mini-spark"
+          gaps={gaps}
+          loading={loading}
+          loadingText={loadingText}
+          emptyText={emptyText}
+          emptyDescription={emptyDescription}
+          // 整张卡是按钮时不能再套一个重试钮（按钮里不放可聚焦的子元素）：只写出错，重试交给点卡片。
+          error={error && onSelect ? { ...error, onRetry: undefined } : error}
         />
       </span>
     </>
@@ -163,7 +182,13 @@ export function MiniChart({
       {body}
     </button>
   ) : (
-    <div className={classes} data-slot="mini-chart" role="group" aria-label={labels.card}>
+    <div
+      className={classes}
+      data-slot="mini-chart"
+      role="group"
+      aria-label={labels.card}
+      aria-busy={loading || undefined}
+    >
       {body}
     </div>
   )

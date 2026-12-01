@@ -363,3 +363,11 @@
   z-index: 1;
   pointer-events: none;
 }
+
+/* 状态框（#294）：加载、空、出错时走势的位置留一块同高的框，盖 mini 的状态层（chart-state.css）；宽度跟走势一样吃满。 */
+.k-spark-frame {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-width: 24px;
+}

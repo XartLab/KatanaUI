@@ -496,7 +496,12 @@ export {
   type OrderBookMode,
   type OrderBookProps,
 } from './order-book/order-book.tsx'
-export { DepthChart, type DepthChartLabels, type DepthChartProps } from './depth-chart/depth-chart.tsx'
+export {
+  DepthChart,
+  type DepthChartLabels,
+  type DepthChartProps,
+  type DepthMarker,
+} from './depth-chart/depth-chart.tsx'
 export {
   TradeTape,
   type Trade,

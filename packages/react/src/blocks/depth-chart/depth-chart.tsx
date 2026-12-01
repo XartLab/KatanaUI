@@ -7,6 +7,9 @@
  * 图表契约接入（#291）：三种状态（没档位时给了 emptyText 才盖空态，不给照旧写 labels.empty 一行字）；height='fill' 时按外框三档让位（矮档不写中间价字，
  * 最矮只画面积）。横轴是价格不是时刻，不接十字线联动与标注轨道；同一价位只有一侧有量，提示框不分两种模式；档位里没有缺值（量为 0 的档当没有），不设缺数据画法；
  * 两侧靠中间价虚线与颜色、提示框里写明买卖，不另画图例。
+ * 价位竖线（markers，#295 留下的一项，#294 做）：强平价、挂单价这类，照瀑布的竖线阈值（trace-waterfall/axis-threshold.tsx）画——1px 虚线穿过绘图区，
+ * 悬停那条变实线；字写在绘图区底边往上一行，不碰顶上的中间价字与右边的纵轴字，两条线几乎重合时后一个挪到上一行（最多三行）；
+ * 横轴范围之外的不画线、在那一边的边缘留一个带箭头的记号。颜色走 lib/severity。
  */
 import { useId, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react'
 import { cn } from '../../lib/cn.ts'
@@ -21,10 +24,32 @@ import {
 } from '../../lib/chart/chart-kit/use-chart-tier.ts'
 import { useElementWidth } from '../../lib/chart/chart-kit/use-element-width.ts'
 import { niceTicks, PLOT_W } from '../../lib/chart/series-geometry.ts'
+import { statusColor, type Severity } from '../../lib/severity.ts'
+import { axisThresholds } from '../trace-waterfall/axis-threshold.tsx'
 import { formatDecimal, fromUnits, toUnits } from '../../lib/scaled-decimal.ts'
 import { fontFor, measureText } from '../../lib/text-measure.ts'
 import type { BookLevel } from '../order-book/order-book-model.ts'
-import { buildDepth, depthAt, depthPrices, formatDepthOffset, stepAreaPath, stepLinePath } from './depth-chart-model.ts'
+import {
+  buildDepth,
+  depthAt,
+  depthPrices,
+  formatDepthOffset,
+  markerLabelRows,
+  stepAreaPath,
+  stepLinePath,
+} from './depth-chart-model.ts'
+
+/** A price line on the depth chart (liquidation price, resting order). 深度图上的一条价位竖线（强平价、挂单价）。 */
+export type DepthMarker = {
+  /** The price. 价位。 */
+  price: number
+  /** What the line is (「强平价」「挂单」); the price is written after it with formatPrice. 线是什么，价格由图写在后面。 */
+  label: string
+  /** Color from lib/severity; default warn. 颜色，默认 warn。 */
+  severity?: Severity
+  /** Stable key when two lines share a price; defaults to label and price. 稳定的键。 */
+  key?: string
+}
 
 /** Texts of DepthChart (the package ships no text). */
 export type DepthChartLabels = {
@@ -66,6 +91,11 @@ export type DepthChartProps = ChartStatusProps & {
   formatPrice?: (price: number) => string
   /** How a size is written; defaults to fixed sizeDecimals places. 数量写法。 */
   formatSize?: (size: number) => string
+  /**
+   * Price lines (liquidation price, resting orders): a dashed vertical line each, solid on hover; the label sits above the bottom edge,
+   * lines outside the horizontal range leave an arrow mark at that edge. 价位竖线：虚线、悬停变实线；范围外的在边缘留记号。
+   */
+  markers?: readonly DepthMarker[]
   /** Extra class name on the root. */
   className?: string
 }
@@ -90,6 +120,7 @@ export function DepthChart({
   emptyText,
   emptyDescription,
   error,
+  markers,
   className,
 }: DepthChartProps) {
   const statusId = useId()
@@ -208,6 +239,28 @@ export function DepthChart({
   }
   const flip = reading !== null && (reading.price - lo) / span > 0.55
 
+  // 价位竖线：位置照瀑布的竖线阈值算（axisThresholds，轴外的贴边并带 edge）；字排行按量出的字宽（底边往上，重合的挪到上一行）。
+  const markerItems = axisThresholds(
+    (markers ?? []).map((marker) => ({
+      key: marker.key ?? `${marker.label}@${marker.price}`,
+      value: marker.price,
+      label: `${marker.label} ${fmtPrice(marker.price)}`,
+      tone: marker.severity,
+    })),
+    lo,
+    hi,
+  )
+  const markerFont = fontFor(400, 10, '--font-num-small')
+  const markerRows = markerLabelRows(
+    markerItems.map((item) => ({
+      x: item.at * plotWidth,
+      // 字两边各 4px 内距，加上贴边记号的箭头。
+      width: measureText(item.label ?? '', markerFont) + (item.edge ? 20 : 8),
+      align: item.edge === 'after' || (!item.edge && item.at > 0.6) ? 'end' : 'start',
+    })),
+    plotWidth,
+  )
+
   return (
     <div
       ref={root}
@@ -243,6 +296,34 @@ export function DepthChart({
           <path className="k-depth-line" data-side="ask" d={stepLinePath(model.asks, hi, x, y)} />
           <line className="k-depth-mid" x1={x(mid)} x2={x(mid)} y1={0} y2={height} />
         </svg>
+        {markerItems.map((item, i) => {
+          const style = {
+            left: `${(item.at * 100).toFixed(3)}%`,
+            '--th-color': statusColor(item.tone),
+          } as CSSProperties
+          return (
+            <span
+              key={item.key}
+              className="k-depth-marker"
+              data-slot="depth-marker"
+              data-key={item.key}
+              data-tone={item.tone}
+              data-edge={item.edge}
+              data-align={item.edge === 'after' || (!item.edge && item.at > 0.6) ? 'end' : 'start'}
+              style={style}
+              title={item.label}
+            >
+              {item.edge ? null : <b className="k-th-vline" aria-hidden="true" />}
+              {parts.axes && item.label !== undefined ? (
+                <span className="k-depth-marker-label" style={{ bottom: 2 + markerRows[i]! * 16 }} aria-hidden="true">
+                  {item.edge === 'before' ? '← ' : ''}
+                  {item.label}
+                  {item.edge === 'after' ? ' →' : ''}
+                </span>
+              ) : null}
+            </span>
+          )
+        })}
         {parts.axes &&
           yTicks.map((tick) => (
             <span key={tick} className="k-depth-ytick" style={{ top: y(tick) }}>
@@ -283,6 +364,13 @@ export function DepthChart({
           ))}
         </div>
       )}
+      {markerItems.length > 0 ? (
+        <ul className="sr-only" data-slot="depth-markers">
+          {markerItems.map((item) => (
+            <li key={item.key}>{item.label}</li>
+          ))}
+        </ul>
+      ) : null}
       <p id={statusId} className="k-depth-status" role="status" data-slot="depth-readout">
         {readingText}
       </p>

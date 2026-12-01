@@ -168,7 +168,7 @@ export function QuantFormatDemo() {
 }
 
 // 演示数据：名字、代码、数值都是虚构的，不是行情。
-const LADDER_LEVELS: readonly LadderLevel[] = [
+export const LADDER_LEVELS: readonly LadderLevel[] = [
   {
     board: 5,
     promoted: [1, 1],
@@ -277,7 +277,7 @@ const LADDER_LEVELS: readonly LadderLevel[] = [
   },
 ]
 
-const LADDER_LABELS: LimitLadderLabels = {
+export const LADDER_LABELS: LimitLadderLabels = {
   board: '板',
   promoted: (done, total) => `晋级 ${done}/${total}`,
   count: (n) => `${n} 只`,
@@ -507,7 +507,16 @@ export function MarketHeatmapDemo() {
   }, [tick])
   const coins = market === 'coins'
   return (
-    <div style={{ display: 'grid', gap: 12, width: '100%', maxWidth: wide ? undefined : 760 }}>
+    // 列宽 minmax(0, 1fr)：单列 auto 会被里面最宽的东西撑开（#294：480 宽时整个热力图被撑到 760、工具条右边被切），面板要跟着页面宽度走。
+    <div
+      style={{
+        display: 'grid',
+        gridTemplateColumns: 'minmax(0, 1fr)',
+        gap: 12,
+        width: '100%',
+        maxWidth: wide ? undefined : 760,
+      }}
+    >
       <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
         <ToggleGroup size="sm" aria-label="配色" value={scheme} onValueChange={(v) => setScheme(v as HeatmapScheme)}>
           <ToggleGroupItem value="classic">经典</ToggleGroupItem>

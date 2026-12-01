@@ -96,32 +96,62 @@
   color: var(--k-content-primary-foreground);
   font-family: var(--chart-font-num, var(--font-num));
 }
+/* 层按钮跟共用图例（chart-legend.css）同一种样子（#294）：不带边框，色块加名字，悬停出底色；锁定的那层是按下态（底色常驻、字转主色）。
+   名字最长 24 个字宽，过长中间截断。 */
 .k-ql-legend {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: 0 4px;
+  min-width: 0;
 }
 .k-ql-layer {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 22px;
-  padding: 0 8px;
-  border: var(--hairline);
-  border-radius: var(--radius-md);
+  min-width: 0;
+  max-width: min(100%, 24ch);
+  height: 24px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: var(--radius-inner);
   background: transparent;
   color: var(--k-content-body-foreground);
-  font: var(--text-num-sm) var(--chart-font-axis, var(--font-num-small));
+  font: var(--text-caption) var(--font-sans-small);
   cursor: pointer;
+  transition:
+    background-color var(--dur-hover) var(--ease-hover),
+    color var(--dur-hover) var(--ease-hover);
+}
+@media (hover: hover) and (pointer: fine) {
+  .k-ql-layer:hover {
+    background: var(--k-selectable-background-hover);
+    color: var(--k-content-primary-foreground);
+  }
 }
 .k-ql-layer[aria-pressed='true'] {
-  border-color: var(--chart-accent, var(--k-content-primary-foreground));
+  background: var(--k-selectable-background-selected);
   color: var(--k-content-primary-foreground);
 }
 .k-ql-layer:focus-visible {
-  outline: 1px solid var(--focus-ring);
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+}
+.k-ql-layer-name {
+  display: inline-flex;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.k-ql-layer-head {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.k-ql-layer-tail {
+  flex: none;
 }
 .k-ql-swatch {
+  flex: none;
   width: 12px;
   height: 2px;
 }

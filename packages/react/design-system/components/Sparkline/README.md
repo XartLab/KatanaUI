@@ -12,6 +12,12 @@
 
 | 属性 | 类型 | 默认 | 说明 |
 | --- | --- | --- | --- |
+| `loading` | `boolean` | — | Loading: axes and grid stay, no data is drawn; the marker shows only after 200ms, so data that arrives sooner never flashes it. |
+| `loadingText` | `string` | — | Text next to the loading marker. |
+| `emptyText` | `string` | — | Title of the empty state; without it an empty chart draws nothing, as before. |
+| `emptyDescription` | `string` | — | Second line of the empty state. |
+| `error` | `ChartErrorInfo` | — | Error: wins over loading and empty. |
+| `gaps` | `GapMode` | — | How gaps (null) in values are drawn: break (default, the line stops), connect (bridged straight across), or { maxGap: n } (bridged only when at most n points are missing). |
 | `values` * | `readonly SparkValue[]` | — | The values from oldest to newest; null or NaN breaks the line, and fewer than two valid values draws a dash. |
 | `label` * | `string` | — | Accessible name as a whole sentence, including how "no data" is said; written by the caller in the UI language (required). |
 | `tone` | `QuoteTone` | — | Color tone; follows the last value against the baseline, or the first-to-last change without one, when omitted. |

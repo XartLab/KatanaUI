@@ -215,12 +215,16 @@ export function QuantileLayers({
           {drawn && ready && (
             <div className="k-ql-legend" role="group" aria-label={labels.layers}>
               {sorted.map((layer, index) => {
+                // 名字过长中间截断（同共用图例，保留末尾 8 个字形），全名在 title 与读屏名里（#294：40 个字的名字一个按钮占一整行）。
+                const { head, tail } = splitLabel(layer.label)
                 return (
                   <button
                     key={layer.rank}
                     type="button"
                     className="k-ql-layer"
                     data-rank={layer.rank}
+                    aria-label={layer.label}
+                    title={tail === '' ? undefined : layer.label}
                     aria-pressed={locked === layer.rank}
                     onPointerEnter={() => setHover(layer.rank)}
                     onPointerLeave={() => setHover(null)}
@@ -229,7 +233,10 @@ export function QuantileLayers({
                     onClick={() => setLocked(locked === layer.rank ? null : layer.rank)}
                   >
                     <i className="k-ql-swatch" style={{ background: seqColor(layerLevel(index, sorted.length)) }} />
-                    {layer.label}
+                    <span className="k-ql-layer-name" aria-hidden="true">
+                      <span className="k-ql-layer-head">{head}</span>
+                      {tail === '' ? null : <span className="k-ql-layer-tail">{tail}</span>}
+                    </span>
                   </button>
                 )
               })}
@@ -319,7 +326,12 @@ export function QuantileLayers({
           </svg>
           {parts.axes && ready && <PlotYAxis plot={plot} format={formatValue} />}
           {at === null && linked && linkedIndex !== null && parts.axes && (
-            <CrosshairReadout title={formatX(linkedIndex)} rows={rowsAt(linkedIndex, 'shared')} />
+            <CrosshairReadout
+              title={formatX(linkedIndex)}
+              rows={rowsAt(linkedIndex, 'shared')}
+              ticks={plot.ticks.map((tick) => tick.y)}
+              plotHeight={H}
+            />
           )}
           <ChartState state={status.covered ? status.state : null} tier={tier} {...status.overlay} />
           {/* 线尾直接标「名字 数值」：最低层、最高层、多空差各一个；最高层的末点是强调色圆点（数值写在尾标里，不再另标一个）。 */}

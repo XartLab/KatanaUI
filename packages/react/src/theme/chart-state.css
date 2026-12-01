@@ -146,3 +146,38 @@
     padding-block: 2px;
   }
 }
+
+/* 小图（size="mini"，#294）：24–80px 高的迷你折线、瓦片。只占一行、不画胶囊与内容框，盖层不改小图的尺寸。
+   加载：只一个 8px 的转圈，靠左对齐（跟线的起点一边，不在格子正中闪一个点）；空：一行弱色小字；出错：图标、一行小字、只有图标的重试钮（20px 见方，点得到又不撑高 24px 的行）。 */
+.k-cstate[data-size='mini'] {
+  justify-items: start;
+  padding: 0;
+  container-type: normal;
+}
+.k-cstate-mini {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  max-width: 100%;
+  pointer-events: auto;
+}
+.k-cstate[data-size='mini'] .k-cstate-spin {
+  width: 8px;
+  height: 8px;
+  border-width: 1px;
+}
+.k-cstate[data-size='mini'] .k-cstate-title {
+  color: var(--k-content-secondary-foreground);
+  font: var(--text-caption) var(--font-sans-small);
+}
+.k-cstate[data-size='mini'][data-state='error'] .k-cstate-title {
+  color: var(--k-content-body-foreground);
+}
+.k-cstate[data-size='mini'] .k-cstate-retry {
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+}

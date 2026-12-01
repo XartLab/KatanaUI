@@ -16043,6 +16043,12 @@
           "description": "How a size is written; defaults to fixed sizeDecimals places."
         },
         {
+          "name": "markers",
+          "type": "readonly DepthMarker[]",
+          "required": false,
+          "description": "Price lines (liquidation price, resting orders): a dashed vertical line each, solid on hover; the label sits above the bottom edge, lines outside the horizontal range leave an arrow mark at that edge."
+        },
+        {
           "name": "className",
           "type": "string",
           "required": false,
@@ -16187,10 +16193,46 @@
           "description": "How a size is written; defaults to fixed sizeDecimals places."
         },
         {
+          "name": "markers",
+          "type": "readonly DepthMarker[]",
+          "required": false,
+          "description": "Price lines (liquidation price, resting orders): a dashed vertical line each, solid on hover; the label sits above the bottom edge, lines outside the horizontal range leave an arrow mark at that edge."
+        },
+        {
           "name": "className",
           "type": "string",
           "required": false,
           "description": "Extra class name on the root."
+        }
+      ]
+    },
+    "DepthMarker": {
+      "kind": "type",
+      "source": "src/blocks/depth-chart/depth-chart.tsx",
+      "props": [
+        {
+          "name": "price",
+          "type": "number",
+          "required": true,
+          "description": "The price."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "What the line is (「强平价」「挂单」); the price is written after it with formatPrice."
+        },
+        {
+          "name": "severity",
+          "type": "Severity",
+          "required": false,
+          "description": "Color from lib/severity; default warn."
+        },
+        {
+          "name": "key",
+          "type": "string",
+          "required": false,
+          "description": "Stable key when two lines share a price; defaults to label and price."
         }
       ]
     },
@@ -30236,6 +30278,24 @@
           "description": "行快捷操作（#23，一般传 symbolMenu(...)）：悬停或键盘落到这一行时右端浮出前几颗带图标的按钮，右键（菜单键、Shift+F10）出整份菜单；不传就没有。"
         },
         {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Loading: the list area shows a small loading marker after 200ms instead of rows (chart contract); the root gets aria-busy."
+        },
+        {
+          "name": "loadingText",
+          "type": "string",
+          "required": false,
+          "description": "Text next to the loading marker."
+        },
+        {
+          "name": "error",
+          "type": "ChartErrorInfo",
+          "required": false,
+          "description": "Error: wins over loading and empty; title, description, raw error and retry."
+        },
+        {
           "name": "className",
           "type": "string",
           "required": false,
@@ -30354,6 +30414,24 @@
           "type": "(item: LadderItem) => readonly RowAction[]",
           "required": false,
           "description": "行快捷操作（#23，一般传 symbolMenu(...)）：悬停或键盘落到这一行时右端浮出前几颗带图标的按钮，右键（菜单键、Shift+F10）出整份菜单；不传就没有。"
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Loading: the list area shows a small loading marker after 200ms instead of rows (chart contract); the root gets aria-busy."
+        },
+        {
+          "name": "loadingText",
+          "type": "string",
+          "required": false,
+          "description": "Text next to the loading marker."
+        },
+        {
+          "name": "error",
+          "type": "ChartErrorInfo",
+          "required": false,
+          "description": "Error: wins over loading and empty; title, description, raw error and retry."
         },
         {
           "name": "className",
@@ -33952,7 +34030,7 @@
         },
         {
           "name": "series",
-          "type": "readonly number[]",
+          "type": "readonly (number | null)[]",
           "required": false,
           "description": "Trend values, oldest to newest: the tile's line, or the card's line when there are no ranges."
         },
@@ -34052,6 +34130,36 @@
           "type": "() => void",
           "required": false,
           "description": "Tile: when given the whole tile is a button."
+        },
+        {
+          "name": "loading",
+          "type": "ChartStatusProps['loading']",
+          "required": false,
+          "description": "Tile: loading; the line's place shows a small spinner after 200ms (chart contract)."
+        },
+        {
+          "name": "loadingText",
+          "type": "ChartStatusProps['loadingText']",
+          "required": false,
+          "description": "Tile: text for screen readers while loading."
+        },
+        {
+          "name": "emptyText",
+          "type": "ChartStatusProps['emptyText']",
+          "required": false,
+          "description": "Tile: one line in the line's place when there is no data; without it a dash, as before."
+        },
+        {
+          "name": "emptyDescription",
+          "type": "ChartStatusProps['emptyDescription']",
+          "required": false,
+          "description": "Tile: second line of the empty state (shown on hover)."
+        },
+        {
+          "name": "error",
+          "type": "ChartStatusProps['error']",
+          "required": false,
+          "description": "Tile: error in the line's place (an icon, a short line, an icon-only retry)."
         },
         {
           "name": "className",
@@ -34236,7 +34344,7 @@
         },
         {
           "name": "series",
-          "type": "readonly number[]",
+          "type": "readonly (number | null)[]",
           "required": false,
           "description": "Trend values, oldest to newest: the tile's line, or the card's line when there are no ranges."
         },
@@ -34337,6 +34445,36 @@
           "description": "Tile: when given the whole tile is a button."
         },
         {
+          "name": "loading",
+          "type": "ChartStatusProps['loading']",
+          "required": false,
+          "description": "Tile: loading; the line's place shows a small spinner after 200ms (chart contract)."
+        },
+        {
+          "name": "loadingText",
+          "type": "ChartStatusProps['loadingText']",
+          "required": false,
+          "description": "Tile: text for screen readers while loading."
+        },
+        {
+          "name": "emptyText",
+          "type": "ChartStatusProps['emptyText']",
+          "required": false,
+          "description": "Tile: one line in the line's place when there is no data; without it a dash, as before."
+        },
+        {
+          "name": "emptyDescription",
+          "type": "ChartStatusProps['emptyDescription']",
+          "required": false,
+          "description": "Tile: second line of the empty state (shown on hover)."
+        },
+        {
+          "name": "error",
+          "type": "ChartStatusProps['error']",
+          "required": false,
+          "description": "Tile: error in the line's place (an icon, a short line, an icon-only retry)."
+        },
+        {
           "name": "className",
           "type": "string",
           "required": false,
@@ -34403,9 +34541,9 @@
         },
         {
           "name": "values",
-          "type": "readonly number[]",
+          "type": "readonly (number | null)[]",
           "required": true,
-          "description": "Values of this range, oldest to newest; fewer than two draws a dash."
+          "description": "Values of this range, oldest to newest; null is a gap; fewer than two values draws a dash."
         }
       ]
     },
@@ -34442,6 +34580,42 @@
       "kind": "component",
       "source": "src/quotes/mini-chart.tsx",
       "props": [
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Loading: axes and grid stay, no data is drawn; the marker shows only after 200ms, so data that arrives sooner never flashes it."
+        },
+        {
+          "name": "loadingText",
+          "type": "string",
+          "required": false,
+          "description": "Text next to the loading marker."
+        },
+        {
+          "name": "emptyText",
+          "type": "string",
+          "required": false,
+          "description": "Title of the empty state; without it an empty chart draws nothing, as before."
+        },
+        {
+          "name": "emptyDescription",
+          "type": "string",
+          "required": false,
+          "description": "Second line of the empty state."
+        },
+        {
+          "name": "error",
+          "type": "ChartErrorInfo",
+          "required": false,
+          "description": "Error: wins over loading and empty."
+        },
+        {
+          "name": "gaps",
+          "type": "SparklineProps['gaps']",
+          "required": false,
+          "description": "How gaps (null) in values are drawn, passed to Sparkline: break (default), connect, or { maxGap: n }."
+        },
         {
           "name": "symbol",
           "type": "string",
@@ -34584,6 +34758,42 @@
       "kind": "type",
       "source": "src/quotes/mini-chart.tsx",
       "props": [
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Loading: axes and grid stay, no data is drawn; the marker shows only after 200ms, so data that arrives sooner never flashes it."
+        },
+        {
+          "name": "loadingText",
+          "type": "string",
+          "required": false,
+          "description": "Text next to the loading marker."
+        },
+        {
+          "name": "emptyText",
+          "type": "string",
+          "required": false,
+          "description": "Title of the empty state; without it an empty chart draws nothing, as before."
+        },
+        {
+          "name": "emptyDescription",
+          "type": "string",
+          "required": false,
+          "description": "Second line of the empty state."
+        },
+        {
+          "name": "error",
+          "type": "ChartErrorInfo",
+          "required": false,
+          "description": "Error: wins over loading and empty."
+        },
+        {
+          "name": "gaps",
+          "type": "SparklineProps['gaps']",
+          "required": false,
+          "description": "How gaps (null) in values are drawn, passed to Sparkline: break (default), connect, or { maxGap: n }."
+        },
         {
           "name": "symbol",
           "type": "string",
@@ -46158,21 +46368,21 @@
       "props": [
         {
           "name": "low",
-          "type": "number",
+          "type": "number | null",
           "required": true,
           "description": "Lowest value; no marker is drawn when high is not greater than low."
         },
         {
           "name": "high",
-          "type": "number",
+          "type": "number | null",
           "required": true,
-          "description": "Highest value."
+          "description": "Highest value; null when missing."
         },
         {
           "name": "value",
-          "type": "number",
+          "type": "number | null",
           "required": true,
-          "description": "Current value; it sticks to the edge when outside the range."
+          "description": "Current value; it sticks to the edge when outside the range; null (or NaN) when missing draws no marker."
         },
         {
           "name": "format",
@@ -46213,6 +46423,20 @@
           "description": "Visible title above the track (\"Day's range\"); nothing when omitted, the accessible name stays label."
         },
         {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Loading: no marker, both ends write a dash, and the meter is aria-busy (chart contract)."
+        },
+        {
+          "name": "missing",
+          "type": "string",
+          "required": false,
+          "default": "'—'",
+          "description": "What to write for a number that is missing (null, NaN); default a dash."
+        },
+        {
           "name": "className",
           "type": "string",
           "required": false,
@@ -46226,21 +46450,21 @@
       "props": [
         {
           "name": "low",
-          "type": "number",
+          "type": "number | null",
           "required": true,
           "description": "Lowest value; no marker is drawn when high is not greater than low."
         },
         {
           "name": "high",
-          "type": "number",
+          "type": "number | null",
           "required": true,
-          "description": "Highest value."
+          "description": "Highest value; null when missing."
         },
         {
           "name": "value",
-          "type": "number",
+          "type": "number | null",
           "required": true,
-          "description": "Current value; it sticks to the edge when outside the range."
+          "description": "Current value; it sticks to the edge when outside the range; null (or NaN) when missing draws no marker."
         },
         {
           "name": "format",
@@ -46277,6 +46501,18 @@
           "type": "string",
           "required": false,
           "description": "Visible title above the track (\"Day's range\"); nothing when omitted, the accessible name stays label."
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Loading: no marker, both ends write a dash, and the meter is aria-busy (chart contract)."
+        },
+        {
+          "name": "missing",
+          "type": "string",
+          "required": false,
+          "description": "What to write for a number that is missing (null, NaN); default a dash."
         },
         {
           "name": "className",
@@ -47159,7 +47395,7 @@
       "props": [
         {
           "name": "score",
-          "type": "number",
+          "type": "number | null",
           "required": true,
           "description": "From -1 (strong sell) to +1 (strong buy), split into five equal zones; out of range is clamped and a non-finite number counts as 0."
         },
@@ -47180,6 +47416,20 @@
           "type": "ReactNode",
           "required": false,
           "description": "Extra content under the level word (the counts of sell, neutral and buy)."
+        },
+        {
+          "name": "emptyText",
+          "type": "string",
+          "required": false,
+          "default": "'—'",
+          "description": "Text where the level word goes when there is no score (null) or while loading; default a dash."
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Loading: drawn like no score, and aria-busy is set."
         },
         {
           "name": "className",
@@ -47195,7 +47445,7 @@
       "props": [
         {
           "name": "score",
-          "type": "number",
+          "type": "number | null",
           "required": true,
           "description": "From -1 (strong sell) to +1 (strong buy), split into five equal zones; out of range is clamped and a non-finite number counts as 0."
         },
@@ -47216,6 +47466,18 @@
           "type": "ReactNode",
           "required": false,
           "description": "Extra content under the level word (the counts of sell, neutral and buy)."
+        },
+        {
+          "name": "emptyText",
+          "type": "string",
+          "required": false,
+          "description": "Text where the level word goes when there is no score (null) or while loading; default a dash."
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Loading: drawn like no score, and aria-busy is set."
         },
         {
           "name": "className",
@@ -56089,6 +56351,36 @@
       "source": "src/quotes/spark-tile.tsx",
       "props": [
         {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Loading: axes and grid stay, no data is drawn; the marker shows only after 200ms, so data that arrives sooner never flashes it."
+        },
+        {
+          "name": "loadingText",
+          "type": "string",
+          "required": false,
+          "description": "Text next to the loading marker."
+        },
+        {
+          "name": "emptyText",
+          "type": "string",
+          "required": false,
+          "description": "Title of the empty state; without it an empty chart draws nothing, as before."
+        },
+        {
+          "name": "emptyDescription",
+          "type": "string",
+          "required": false,
+          "description": "Second line of the empty state."
+        },
+        {
+          "name": "error",
+          "type": "ChartErrorInfo",
+          "required": false,
+          "description": "Error: wins over loading and empty."
+        },
+        {
           "name": "label",
           "type": "string",
           "required": true,
@@ -56114,9 +56406,9 @@
         },
         {
           "name": "series",
-          "type": "readonly number[]",
+          "type": "readonly (number | null)[]",
           "required": true,
-          "description": "Values of the mini line, oldest to newest; fewer than two draws a dash."
+          "description": "Values of the mini line, oldest to newest; null is a gap (the line breaks there); fewer than two values draws a dash."
         },
         {
           "name": "sparkLabel",
@@ -56173,6 +56465,36 @@
       "source": "src/quotes/spark-tile.tsx",
       "props": [
         {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Loading: axes and grid stay, no data is drawn; the marker shows only after 200ms, so data that arrives sooner never flashes it."
+        },
+        {
+          "name": "loadingText",
+          "type": "string",
+          "required": false,
+          "description": "Text next to the loading marker."
+        },
+        {
+          "name": "emptyText",
+          "type": "string",
+          "required": false,
+          "description": "Title of the empty state; without it an empty chart draws nothing, as before."
+        },
+        {
+          "name": "emptyDescription",
+          "type": "string",
+          "required": false,
+          "description": "Second line of the empty state."
+        },
+        {
+          "name": "error",
+          "type": "ChartErrorInfo",
+          "required": false,
+          "description": "Error: wins over loading and empty."
+        },
+        {
           "name": "label",
           "type": "string",
           "required": true,
@@ -56198,9 +56520,9 @@
         },
         {
           "name": "series",
-          "type": "readonly number[]",
+          "type": "readonly (number | null)[]",
           "required": true,
-          "description": "Values of the mini line, oldest to newest; fewer than two draws a dash."
+          "description": "Values of the mini line, oldest to newest; null is a gap (the line breaks there); fewer than two values draws a dash."
         },
         {
           "name": "sparkLabel",
@@ -56261,6 +56583,42 @@
       "kind": "component",
       "source": "src/quotes/sparkline.tsx",
       "props": [
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Loading: axes and grid stay, no data is drawn; the marker shows only after 200ms, so data that arrives sooner never flashes it."
+        },
+        {
+          "name": "loadingText",
+          "type": "string",
+          "required": false,
+          "description": "Text next to the loading marker."
+        },
+        {
+          "name": "emptyText",
+          "type": "string",
+          "required": false,
+          "description": "Title of the empty state; without it an empty chart draws nothing, as before."
+        },
+        {
+          "name": "emptyDescription",
+          "type": "string",
+          "required": false,
+          "description": "Second line of the empty state."
+        },
+        {
+          "name": "error",
+          "type": "ChartErrorInfo",
+          "required": false,
+          "description": "Error: wins over loading and empty."
+        },
+        {
+          "name": "gaps",
+          "type": "GapMode",
+          "required": false,
+          "description": "How gaps (null) in values are drawn: break (default, the line stops), connect (bridged straight across), or { maxGap: n } (bridged only when at most n points are missing)."
+        },
         {
           "name": "values",
           "type": "readonly SparkValue[]",
@@ -56477,6 +56835,42 @@
       "kind": "type",
       "source": "src/quotes/sparkline.tsx",
       "props": [
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Loading: axes and grid stay, no data is drawn; the marker shows only after 200ms, so data that arrives sooner never flashes it."
+        },
+        {
+          "name": "loadingText",
+          "type": "string",
+          "required": false,
+          "description": "Text next to the loading marker."
+        },
+        {
+          "name": "emptyText",
+          "type": "string",
+          "required": false,
+          "description": "Title of the empty state; without it an empty chart draws nothing, as before."
+        },
+        {
+          "name": "emptyDescription",
+          "type": "string",
+          "required": false,
+          "description": "Second line of the empty state."
+        },
+        {
+          "name": "error",
+          "type": "ChartErrorInfo",
+          "required": false,
+          "description": "Error: wins over loading and empty."
+        },
+        {
+          "name": "gaps",
+          "type": "GapMode",
+          "required": false,
+          "description": "How gaps (null) in values are drawn: break (default, the line stops), connect (bridged straight across), or { maxGap: n } (bridged only when at most n points are missing)."
+        },
         {
           "name": "values",
           "type": "readonly SparkValue[]",
@@ -61131,9 +61525,9 @@
         },
         {
           "name": "series",
-          "type": "readonly number[]",
+          "type": "readonly (number | null)[]",
           "required": true,
-          "description": "Values of the mini line, oldest to newest; fewer than two draws a dash."
+          "description": "Values of the mini line, oldest to newest; null is a gap (the line breaks there); fewer than two values draws a dash."
         },
         {
           "name": "sparkLabel",
@@ -66336,6 +66730,36 @@
       "source": "src/quotes/treemap.tsx",
       "props": [
         {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Loading: axes and grid stay, no data is drawn; the marker shows only after 200ms, so data that arrives sooner never flashes it."
+        },
+        {
+          "name": "loadingText",
+          "type": "string",
+          "required": false,
+          "description": "Text next to the loading marker."
+        },
+        {
+          "name": "emptyText",
+          "type": "string",
+          "required": false,
+          "description": "Title of the empty state; without it an empty chart draws nothing, as before."
+        },
+        {
+          "name": "emptyDescription",
+          "type": "string",
+          "required": false,
+          "description": "Second line of the empty state."
+        },
+        {
+          "name": "error",
+          "type": "ChartErrorInfo",
+          "required": false,
+          "description": "Error: wins over loading and empty."
+        },
+        {
           "name": "blocks",
           "type": "readonly TreemapBlock<T>[]",
           "required": true,
@@ -66541,6 +66965,36 @@
       "kind": "type",
       "source": "src/quotes/treemap.tsx",
       "props": [
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Loading: axes and grid stay, no data is drawn; the marker shows only after 200ms, so data that arrives sooner never flashes it."
+        },
+        {
+          "name": "loadingText",
+          "type": "string",
+          "required": false,
+          "description": "Text next to the loading marker."
+        },
+        {
+          "name": "emptyText",
+          "type": "string",
+          "required": false,
+          "description": "Title of the empty state; without it an empty chart draws nothing, as before."
+        },
+        {
+          "name": "emptyDescription",
+          "type": "string",
+          "required": false,
+          "description": "Second line of the empty state."
+        },
+        {
+          "name": "error",
+          "type": "ChartErrorInfo",
+          "required": false,
+          "description": "Error: wins over loading and empty."
+        },
         {
           "name": "blocks",
           "type": "readonly TreemapBlock<T>[]",
@@ -68480,6 +68934,24 @@
           "description": ""
         },
         {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Loading: the table area shows a small loading marker after 200ms instead of rows (chart contract); the root gets aria-busy."
+        },
+        {
+          "name": "loadingText",
+          "type": "string",
+          "required": false,
+          "description": "Text next to the loading marker."
+        },
+        {
+          "name": "error",
+          "type": "ChartErrorInfo",
+          "required": false,
+          "description": "Error: wins over loading and empty; title, description, raw error and retry."
+        },
+        {
           "name": "className",
           "type": "string",
           "required": false,
@@ -68670,6 +69142,24 @@
           "type": "string",
           "required": false,
           "description": ""
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Loading: the table area shows a small loading marker after 200ms instead of rows (chart contract); the root gets aria-busy."
+        },
+        {
+          "name": "loadingText",
+          "type": "string",
+          "required": false,
+          "description": "Text next to the loading marker."
+        },
+        {
+          "name": "error",
+          "type": "ChartErrorInfo",
+          "required": false,
+          "description": "Error: wins over loading and empty; title, description, raw error and retry."
         },
         {
           "name": "className",

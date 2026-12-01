@@ -14,6 +14,8 @@ const quotes: GuidanceMap = {
       '新点追加时线与面积平滑延伸 240ms，末端点脉动一次；换一列数直接换。',
       'look 三种画风：default 用在行情面板（涨跌色、面积渐变）；instrument 用在研究与复盘这种要「看清分布」的场合（投影谱、极值与批注、档案编号与来源行）；ascii 用在终端感的状态栏、日志旁、加载等场合。',
       '日内走势（大图）给毫秒 times 与整个交易时段的 domain，线只画到现在；A 股再给 sessions 压缩午休；加 axis 与 lastTag 得到右侧价格刻度、底部时间刻度与最新价价签。',
+      '加载、空、出错时传 loading / emptyText / error（图表契约）：状态按小图的尺寸画，加载是 8px 的转圈，空与出错是一行小字，框跟图一样高。',
+      '停牌、缺报价的点写 null；默认断开，gaps="connect" 或 { maxGap: n } 连过去。',
     ],
     avoid: [
       '表格里一行一个时不要开 interactive，也别留末端点（行高 22px 这种）。',
@@ -30,6 +32,7 @@ const quotes: GuidanceMap = {
       '价格刻度、时间刻度与价签是普通文本，由调用方格式化；涨跌不只靠价签颜色，旁边配价格文字。',
       '最高最低、最新值的字是调用方格式化好的普通文本，不靠颜色区分高低。',
       'instrument 的眉头、来源行、刻度、极值与批注都是 svg 里的普通文本，由调用方写；ascii 的 pre 是 aria-hidden，读屏只读外层 role=img 的名字。',
+      '加载时框上有 aria-busy；出错是 role=alert，重试钮只有图标，读屏名是 error.retryLabel；说明与原始错误也给读屏。',
     ],
   },
   'mini-chart': {
@@ -39,6 +42,7 @@ const quotes: GuidanceMap = {
       '要显示「今天走了多久」时给 times 与 domain：线只画到现在，右边留空。',
       '数据实时变时传 live：价格滚动、涨跌幅闪色、走势平滑延伸。',
       '要仪器档案或终端字形的走势时传 look（instrument、ascii），默认外观不变。',
+      '加载、空、出错只盖走势那一块（loading / emptyText / error 原样交给 Sparkline）；代码、价格、涨跌幅照常。',
     ],
     avoid: [
       '表格行里用 sparkline，不要放整张卡。',
@@ -49,11 +53,16 @@ const quotes: GuidanceMap = {
       '整张卡 role=group（给了 onSelect 是按钮），读屏名取 labels.card；走势 svg 是 role=img，名取 labels.chart。',
       '涨跌不只靠颜色：涨跌幅前有三角，旁边有数字。',
       '价格实时滚动时读屏拿到的是当前完整数字，转轮里的字不进文本。',
+      '给了 onSelect 时出错不带重试钮：按钮里不放按钮，重试交给点卡片。',
     ],
   },
   'gauge-bar': {
     aliases: ['Meter', 'Progress bar', 'Level indicator', 'Scale bar'],
-    use: ['一个数在区间里的位置，带档位词（如估值分位）。', '需要附一句数是怎么来的。'],
+    use: [
+      '一个数在区间里的位置，带档位词（如估值分位）。',
+      '需要附一句数是怎么来的。',
+      'share 是 NaN 当取不到、不画填充；要写原因用 unavailable。',
+    ],
     avoid: ['表示任务进度用 progress。', '上下界都有的现价位置用 range-bar。', '多值用 meter 或 attribution-bars。'],
     a11y: ['轨道对读屏隐藏，名字、数、档位词与说明都是普通文本，按顺序读出。', '取不到数时写原因的文字会被读到。'],
   },
@@ -63,6 +72,8 @@ const quotes: GuidanceMap = {
       '看一个板块或持仓里谁大谁涨谁跌。',
       '需要从组下钻到组内成员。',
       '数据实时变时：颜色线性渐变，换位与改大小平滑过渡，涨跌方向翻了的格子闪一次；传 cellKey 让格子认得自己。',
+      '加载、空、出错传 loading / emptyText / error：盖在格子区上，色例照画。',
+      '悬停或聚焦一格出提示框（名字与数），小到不写字的格子也读得到。',
     ],
     avoid: ['带涨停、连板的热力格用 market-heatmap。', '项目很少时用 attribution-bars。'],
     a11y: [
@@ -186,7 +197,11 @@ const quotes: GuidanceMap = {
   },
   'range-bar': {
     aliases: ['Range slider', '52-week range', 'Min-max bar', 'Position bar'],
-    use: ['当日区间、52 周区间里现价的位置。', '用 CompareBar 对比两个区间。'],
+    use: [
+      '当日区间、52 周区间里现价的位置。',
+      '用 CompareBar 对比两个区间。',
+      '缺的数传 null（或 NaN）：那一端写「—」、不画标记；加载中传 loading。',
+    ],
     avoid: ['可拖动选区间用 slider 或 range-histogram-slider。', '没有上下界的量用 gauge-bar。'],
     a11y: [
       'RangeBar 是 role=meter，带最小、最大、当前值与可读的 aria-valuetext，名字取 label，必传。',
@@ -195,7 +210,11 @@ const quotes: GuidanceMap = {
   },
   'rating-gauge': {
     aliases: ['Gauge', 'Speedometer', 'Technical rating', 'Semi-circle gauge'],
-    use: ['技术面评级，从强烈卖出到强烈买入。', '一个分数落在五档里的哪一档。'],
+    use: [
+      '技术面评级，从强烈卖出到强烈买入。',
+      '一个分数落在五档里的哪一档。',
+      '没有评级传 score={null}：五段都淡显、不画指针，写 emptyText（默认「—」）；NaN 仍当中性（老行为）。',
+    ],
     avoid: ['只想显示评级文字用 technical-rating 或 rating-text。', '连续数值进度用 gauge-bar。'],
     a11y: ['role=img，读屏名为「label: 档位名」。', '弧与指针对读屏隐藏，档位词与统计数是普通文字。'],
   },
@@ -285,6 +304,7 @@ const quotes: GuidanceMap = {
       '盘中监控一排关键指标（延迟、敞口、成交率）。',
       '回测摘要里并排放几个核心数。',
       '数值变了闪涨跌色（有 rollValue 时滚轮加闪）；新点追加时线平滑延伸，末点闪一圈光晕。',
+      '加载、空、出错传 loading / emptyText / error：只盖 24px 的线，数值与变化照常；series 里的 null 让线断开。',
     ],
     avoid: ['超过 5 个指标改用表格。', '要读历史序列细节时用 metric-card 或 brush-chart。'],
     a11y: ['迷你线是 role="img" 加读屏名，没有数据时写 —。', '接近阈值要在说明里写字，不只靠边框变色。'],
