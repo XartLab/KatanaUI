@@ -32,6 +32,25 @@ KatanaUI 是设计系统的**源头仓库**（2026-11-14 用户定，#2）：tok
 
 **写界面代码前查现代写法（modern-web-guidance，Chrome / Edge / Firefox / MDN 维护）**：做对话框、浮层、动画进出场、滚动、表单、布局这类件之前，先 `npx -y modern-web-guidance@latest search "<要做的事>"`，再 `retrieve <guide-id>` 读对应指南，优先用平台原生能力（popover、dialog、View Transitions、field-sizing、toSorted 等），别照训练数据里的老套路写。交付前可跑 `npx -y modern-web-guidance@latest legacy-scan src` 看有没有新引入的旧写法。
 
+**界面技能（Emil Kowalski，MIT，`.claude/skills/`，出处见 `.claude/skills/THIRD-PARTY.md`；2026-12-02，#279）**：做新件或改件的交互、动效时，到了下面哪一步就先用 Read 读那个文件再动手。prototype、review-animations、learn-taste、pick-ui-library、ask-emil 在上游标了不自动触发，所以不能等它自己出现，必须照这张表主动读；派给 worker 的活，把要读的文件路径写进任务说明。
+
+| 什么时候 | 先读 |
+| --- | --- |
+| 新件的样子或交互方式没定（两种以上做法都说得通） | `.claude/skills/prototype/SKILL.md`：做几个真不同的版本给用户挑 |
+| 要加或改任何进出场、过渡、悬停 / 按下反馈 | `.claude/skills/animate/SKILL.md`（几个元素一起动再读 `choreograph`） |
+| 件做完、交付前（每个新件、每个改了数据展示的件都要做） | `.claude/skills/break-ui/SKILL.md`：拿最坏情况的真实数据压它 |
+| PR 里有动效代码，交付前 | `.claude/skills/review-animations/SKILL.md`，结论是 Block 就修到 Approve |
+| 用户在会话里纠正过样子或手感，收尾时 | `.claude/skills/learn-taste/SKILL.md` |
+| 拖拽、甩动、长按确认 | `.claude/skills/gestures/SKILL.md`、`apple-design` |
+| 动画卡顿、掉帧 | `.claude/skills/animation-performance/SKILL.md` |
+| 以上都不贴切的交互细节 | `.claude/skills/emil-design-eng/SKILL.md` |
+
+本仓库的取舍（跟技能原文冲突时照这里）：
+- prototype 的几个版本放在文档站里不进导航的临时页，挑完删掉；每个版本都只用我们的 token。
+- break-ui 的「最坏情况」数据不做成开发开关，做成该件文档页里的一个示例并配组件截图，让 pixelgate 一直守着。行情类的最坏情况要有：超长中文简称与带 `*ST` 前缀的名字、8 位以上小数的币价、负数与零、涨跌停、停牌缺值、空列表、一万行。
+- learn-taste 提炼的规则不写 DESIGN.md：能用检查表达的做成 lint / token 限制 / 测试，其余照「设计决定要写进文档站」写进对应的页；只对 agent 有用的写进本文件。
+- 数字、行情、表格这类高频刷新的面不加装饰动效（技能里也是这个结论）；弹簧与时长只用 `motion.tokens.json` 里的，不照抄技能里的数值。
+
 Vite+ 用足（2026-11-18）：根目录直接 `pnpm fast` / `pnpm vr` / `pnpm vr:fast`（转给 @katana-ui/react）。类型检查、单测、文档自检是 `vite.config.ts` 里 `run.tasks` 的带缓存任务（`vp run tsc` / `unit` / `docs-check`），输入没变秒命中。提交时 `.vite-hooks/pre-commit` 跑 `vp staged`，只对暂存文件 `vp check --fix`；新克隆后跑一次 `vp hooks enable`。语法直接写最新的：tsconfig target/lib 都是 ESNext，`Object.groupBy`、`Array.prototype.toSorted/findLast`、`using`、`Promise.withResolvers` 等随便用，不写兼容垫片。
 
 全量门禁在 CI 上并行跑（单测、组件截图、整页回归、e2e 切 4 片，runner 由仓库变量 KATANAUI_RUNNER 指到自建机）；本地全量是 `pnpm full`，约 20 分钟，只在必要时跑。整页回归不再截有组件截图的页（423 → 30 张）。
