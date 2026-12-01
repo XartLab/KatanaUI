@@ -12,6 +12,9 @@
 
 | 属性 | 类型 | 默认 | 说明 |
 | --- | --- | --- | --- |
+| `loading / error / emptyText` | `ChartStatusProps` | — | 三种状态（图表契约）。 |
+| `tooltipMode / gaps` | `'shared' \| 'nearest' / GapMode` | — | 提示框模式（默认 shared）与缺数据画法。 |
+| `height / linkGroup / times` | `number \| 'fill' / string \| null / number[]` | — | 绘图区高或填满外框；联动组与每格时刻。 |
 | `layers` | `QuantileLayer[]` | — | { rank, label, points }；points 是累计收益，非有限数是缺口。 |
 | `longShort` | `number[]` | — | 多空差序列（最高层减最低层）。 |
 | `longShortLabel` | `string` | — | 多空差的名字。 |
@@ -118,6 +121,8 @@ export function QuantileLayersUsage() {
 
 ## States
 
+- 图表契约（#288）三种状态：loading 时网格照画、不画数据，超过 200ms 才出加载标记，根上 aria-busy；error 盖住一切，带说明、原始错误与重试钮；没数据时给了 emptyText 盖空态，不给照旧画空图。外框尺寸三种状态都不变。
+- 图表契约（#288）：tooltipMode="nearest" 只给离指针最近的一层；points 与 longShort 可含 null；height="fill" 按外框三档（矮档不画层按钮、右上按钮、结论行）；联动的一方在左上角写各层读数。线尾三个标签按 y 排开不叠，名字中间截断。分层是序数，不用共用图例。
 - 默认：每层一条 2px 线，多空差点阵面垫底，0 线 line-200，最高层末点强调色并标值。
 - 悬停或聚焦一层按钮：其余层变 40%；点击锁定（再点解除）。
 - 指针在图上移动或 ←→ 键：竖线加 LCD 提示，列各层与多空差的值。

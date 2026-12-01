@@ -12,6 +12,10 @@
 
 | 属性 | 类型 | 默认 | 说明 |
 | --- | --- | --- | --- |
+| `legend / legendPosition / defaultHidden` | `ChartLegendLabels · auto \| right \| bottom · string[]` | — | 给了 legend 用共用图例（不给照旧一排静态名字）；位置 auto 时容器 ≥ 560px 放右侧。 |
+| `emptyText` | `string` | — | 空状态的标题（没有一条有点的轨迹）。 |
+| `height` | `'fill'` | — | 填满外框，按像素画、变矮分三档；不给照旧 16:9。 |
+| `loading / loadingText / error / emptyDescription` | `ChartStatusProps` | — | 图表契约的三种状态（#289）：加载 200ms 后才出标记、出错带原始错误与重试；空的标题沿用原有的空文字。 |
 | `series` | `ScatterSeries[]` | — | { id, label, points: { x, y, label }[] }；点按时间从早到晚排。 |
 | `label` | `string` | — | 整张图的读屏名。 |
 | `axes` | `{ x: string; y: string }` | — | 两根轴的名字。 |
@@ -110,6 +114,7 @@ export function ConnectedScatterUsage() {
 
 ## States
 
+- 图表契约（#289）：loading / error / 空（emptyText）盖在绘图区上，轴与网格照画、不写刻度字；给了 legend 用共用图例（点一条隐去、Alt 加点或长按只看它、第 8 条起折进可点开的「其他」，颜色不变）；悬停或聚焦一个点出 LcdTooltip；height="fill" 时按像素画、分三档（< 160 不画图例与右上角按钮、轴名，< 50 只画点与线）。
 - 起点空心圈、中间小点、终点大实心圈加箭头；中间的点取 --k-heat-1 到 --k-heat-5（按时间分档），终点用强调色加辉光。
 - 悬停或聚焦一个点：该点描白边，别的轨迹变暗，读数行写这个点的整句。
 - 单点的轨迹只画一个点，没有连线与箭头。
@@ -117,7 +122,7 @@ export function ConnectedScatterUsage() {
 ## Don't
 
 - 不要在没有时间顺序的数据上用它：连线表示先后。
-- 不要放太多条轨迹（超过七条色板就循环、颜色重复）：轨迹交叠时看不清。
+- 不要放太多条轨迹：第 8 条起都是 series-other 的灰（折进图例的「其他」），轨迹交叠时看不清。
 - 不要只靠颜色认哪条是哪条：图例与每个点的整句里都写了名字。
 
 ## Composition

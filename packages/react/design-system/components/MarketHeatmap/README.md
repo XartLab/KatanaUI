@@ -12,6 +12,7 @@
 
 | 属性 | 类型 | 默认 | 说明 |
 | --- | --- | --- | --- |
+| `loading / loadingText / error / emptyDescription` | `ChartStatusProps` | — | 图表契约的三种状态（#289）：加载 200ms 后才出标记、出错带原始错误与重试；空的标题沿用原有的空文字。 |
 | `items` | `HeatmapItem[]` | — | { symbol, name, group?, logo?, price?, size: Record<键, number>, value: Record<键, number \| null> }（旧名 code 留一个版本，@deprecated）。size 里不是正数的格子不画；value 是 null 画成灰（没有数）；没有 group 的品种归到 labels.other，所有品种都没有 group 就不分组、也不出视图切换。 |
 | `sizeBy` | `HeatmapSizeBy[]` | — | 大小指标：{ key, label, equal?, format? }。key 对 item.size 的键；equal 为真是等大，不读 size；format 不给用 formatVolume。 |
 | `colorBy` | `HeatmapColorBy[]` | — | 着色指标：{ key, label, unit?, digits?, format?, step? }。key 对 item.value 的键。step 是一档的宽（指标的单位），不给就按这批值的最大绝对值除以 3 再向上取到好数，载入与切指标时重算；写 1 就是 ±3%。 |
@@ -264,6 +265,7 @@ export function MarketHeatmapUsage() {
 
 ## States
 
+- 图表契约（#289）：loading / error / 空（labels.empty）盖在格子区上；底部色标是共用的色标图例（七档逐档写数，宽不到 360px 只留两端与中点，点一档隐去、悬停预览照旧）；外框 < 160 不画汇总、工具条与色标，< 50 再不画组头。悬停卡片不换成 LcdTooltip（逐格读数卡，带徽标与价格）。
 - 色阶七档（−3…+3）：档 0 是以零为中心的中性灰，边界在 (k ± 0.5) × 档宽；最外两档一头开口。
 - 格子够大才写字：宽 ≥ 40、高 ≥ 24 写代码，高 ≥ 40 再写一行读数；更小的靠悬停。字色按底色亮度现算黑白。
 - 图例点一档：这一档的格子隐藏（位置保留，不重排），色块变淡、边界值划线；再点恢复。切着色指标时全部恢复。

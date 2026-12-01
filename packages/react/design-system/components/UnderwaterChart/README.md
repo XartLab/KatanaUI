@@ -12,6 +12,9 @@
 
 | 属性 | 类型 | 默认 | 说明 |
 | --- | --- | --- | --- |
+| `loading / error / emptyText` | `ChartStatusProps` | — | 三种状态（图表契约）。 |
+| `gaps` | `'break' \| 'connect' \| { maxGap }` | `'break'` | drawdown 为 null 时怎么画。 |
+| `height` | `number \| 'fill'` | `120` | 绘图区高度；fill 按外框三档让位。 |
 | `points` | `{ time, drawdown }[]` | — | time 是毫秒时刻；drawdown 是小数，≤ 0，创新高时 0。 |
 | `title / label` | `string` | — | 标题与整张图的读屏名。 |
 | `xDomain` | `[start, end]` | — | 横轴定义域（毫秒）；不给取 points 首末。落在外面的点不画。 |
@@ -104,6 +107,8 @@ export function UnderwaterWithEquityUsage() {
 
 ## States
 
+- 图表契约（#288）三种状态：loading 时网格照画、不画数据，超过 200ms 才出加载标记，根上 aria-busy；error 盖住一切，带说明、原始错误与重试钮；没数据时给了 emptyText 盖空态，不给照旧什么都不画。外框尺寸三种状态都不变。
+- 缺数据（#288）：drawdown 可为 null，按 gaps 画（break 断开、connect 连上、maxGap 限长）；最大回撤段只在有数的点里找。height="fill" 时按外框三档让位；联动的一方在左上角写那一刻的回撤。只有一条序列，不设提示框模式与图例。
 - 默认：点阵面加细线，最大回撤段淡底色，谷底标读数。
 - 悬停或聚焦后 ← →：十字线与 LCD tooltip 写时刻与回撤。
 - 到末点还没恢复：恢复一栏写「尚未恢复」，段底色改琥珀。

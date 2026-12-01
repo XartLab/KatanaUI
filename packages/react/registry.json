@@ -1467,6 +1467,11 @@
           "target": "~/src/katana/ui/lib/chart/chart-kit/chart-actions.tsx"
         },
         {
+          "path": "src/lib/chart/chart-kit/chart-frame.ts",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/lib/chart/chart-kit/chart-frame.ts"
+        },
+        {
           "path": "src/lib/chart/chart-kit/chart-legend-model.ts",
           "type": "registry:component",
           "target": "~/src/katana/ui/lib/chart/chart-kit/chart-legend-model.ts"
@@ -1477,9 +1482,19 @@
           "target": "~/src/katana/ui/lib/chart/chart-kit/chart-legend.tsx"
         },
         {
+          "path": "src/lib/chart/chart-kit/chart-scale-legend.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/lib/chart/chart-kit/chart-scale-legend.tsx"
+        },
+        {
           "path": "src/lib/chart/chart-kit/chart-state.tsx",
           "type": "registry:component",
           "target": "~/src/katana/ui/lib/chart/chart-kit/chart-state.tsx"
+        },
+        {
+          "path": "src/lib/chart/chart-kit/chart-status.ts",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/lib/chart/chart-kit/chart-status.ts"
         },
         {
           "path": "src/lib/chart/chart-kit/chart-table.tsx",
@@ -1500,6 +1515,11 @@
           "path": "src/lib/chart/chart-kit/chart-value.tsx",
           "type": "registry:component",
           "target": "~/src/katana/ui/lib/chart/chart-kit/chart-value.tsx"
+        },
+        {
+          "path": "src/lib/chart/chart-kit/crosshair-readout.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/lib/chart/chart-kit/crosshair-readout.tsx"
         },
         {
           "path": "src/lib/chart/chart-kit/dot-fill.tsx",
@@ -1540,6 +1560,11 @@
           "path": "src/lib/chart/chart-kit/use-chart-tier.ts",
           "type": "registry:component",
           "target": "~/src/katana/ui/lib/chart/chart-kit/use-chart-tier.ts"
+        },
+        {
+          "path": "src/lib/chart/chart-kit/use-element-width.ts",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/lib/chart/chart-kit/use-element-width.ts"
         }
       ]
     },
@@ -7106,6 +7131,7 @@
       "description": "每个点是一个时刻的 (x, y)，按时间顺序连成轨迹，看一个对象在两个量之间怎么走（如策略的波动 vs 收益按月的路径、风格漂移）。时间方向不单靠颜色：起点空心圈、终点强调色实心圈加箭头、中间的点按时间取 seq 色阶（越晚越亮）。多条轨迹各取 series 色板的一个色。功能参照 Arc Connected scatter，实现原创。",
       "registryDependencies": [
         "@katana/chart-kit",
+        "@katana/cn",
         "@katana/scatter-model"
       ],
       "files": [
@@ -7145,6 +7171,7 @@
       "title": "Distribution Bars",
       "description": "把一批品种按涨跌幅分成 9 或 11 档（跌停…涨停），每档一根柱，柱顶标家数，底部一行汇总（涨 x / 平 y / 跌 z）。档的边界、档名与汇总的名字都由调用方传，件只按家数画柱、按色调汇总；没有数据显示空态，不画样本。",
       "registryDependencies": [
+        "@katana/chart-kit",
         "@katana/cn",
         "@katana/fill",
         "@katana/gauge-bar"
@@ -7388,8 +7415,7 @@
         "@katana/chart-kit",
         "@katana/cn",
         "@katana/horizon-model",
-        "@katana/series-geometry",
-        "@katana/use-scrubber"
+        "@katana/series-geometry"
       ],
       "files": [
         {
@@ -7438,14 +7464,30 @@
         "@katana/cn",
         "@katana/kpi-chart-model",
         "@katana/series-geometry",
-        "@katana/tone",
-        "@katana/use-scrubber"
+        "@katana/tone"
       ],
       "files": [
         {
           "path": "src/quant/kpi-chart.tsx",
           "type": "registry:component",
           "target": "~/src/katana/ui/quant/kpi-chart.tsx"
+        }
+      ]
+    },
+    {
+      "name": "label-fit",
+      "type": "registry:component",
+      "title": "Label Fit",
+      "description": "SVG 里名字放不下时的中间截断：量字宽，保留末尾几个字，前面截成省略号（山脊图、斜率图、分层图共用）。",
+      "registryDependencies": [
+        "@katana/chart-kit",
+        "@katana/text-measure"
+      ],
+      "files": [
+        {
+          "path": "src/quant/label-fit.ts",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/quant/label-fit.ts"
         }
       ]
     },
@@ -7575,6 +7617,7 @@
       "title": "Market Heatmap Legend",
       "description": "MarketHeatmap 的图例：七档色块与值边界，悬停预览、点一档隐藏。",
       "registryDependencies": [
+        "@katana/chart-kit",
         "@katana/market-heatmap-model",
         "@katana/market-heatmap-types"
       ],
@@ -7630,6 +7673,7 @@
       "title": "Market Heatmap Types",
       "description": "MarketHeatmap 的公开类型：格子数据、大小与着色指标、文案、属性。",
       "registryDependencies": [
+        "@katana/chart-kit",
         "@katana/row-actions"
       ],
       "files": [
@@ -7646,6 +7690,7 @@
       "title": "Market Heatmap",
       "description": "照 TradingView 的股票热力图：格子面积是所选的大小指标（市值、成交额或等大），颜色是所选指标落在七档色阶的哪一档，按行业分组或平铺。顶上一行汇总读数（只数、上涨、下跌），工具条用分段控件切大小、颜色、视图；点组名放大到只看这一组（面包屑返回，Esc 也行）；悬停出这只票的价格与各项读数；底部图例写出每一档的值边界，点一档就隐藏这一档的格子。A 股、港股、美股、加密共用，只换数据与分组；不认数据集，品种、指标、文字都由调用方传。排布与着色档用包里矩形树图的 layoutTreemap、colorStep。",
       "registryDependencies": [
+        "@katana/chart-kit",
         "@katana/cn",
         "@katana/market-heatmap-card",
         "@katana/market-heatmap-cell",
@@ -7688,6 +7733,7 @@
         "lucide-react@1.67.0"
       ],
       "registryDependencies": [
+        "@katana/chart-kit",
         "@katana/cn",
         "@katana/fill",
         "@katana/parallel-attempts-model"
@@ -7723,6 +7769,7 @@
       "description": "参数扫描的结果图：两个参数为横纵轴，一个点是一组参数，颜色是目标值（夏普、净利润……），点选看这组参数的读数，最优点加琥珀环并有「跳到最优」。颜色：目标值跨过 0 用涨跌发散阶（中灰为中点，负跌色、正涨色），否则用暗灰到亮灰的单色阶，都不用橙与蓝。没有结果的点（如约束不成立）画空心灰点。TradingView 没有这张图，照通用的参数扫描做法；数据是固定种子合成的演示数据。",
       "registryDependencies": [
         "@katana/chart-kit",
+        "@katana/cn",
         "@katana/param-scatter-model",
         "@katana/scatter-model"
       ],
@@ -7740,6 +7787,7 @@
       "title": "Param Surface Heatmap",
       "description": "优化结果的参数平面：两个参数为横纵轴、目标值（可切）为色，悬停或聚焦一格，右侧读数区列出这一格全部参数与全部指标；最优格加琥珀环，周围一圈用细框标出，并算最优格邻域的均值、方差与保留率（邻均值 ÷ 最优值）——孤峰过拟合一眼能看出来（调用方给 spikeBelow 就标「孤峰」）。参数多于两个时选两轴，其余固定为切片，每个一个下拉。ParamScatter 是自由散点（点没有网格邻接关系、没有切片与邻域），这里要的是格子邻接，所以新做一件；最优与色阶的做法与它一致（暗灰到亮灰、跨 0 用涨跌发散色）。",
       "registryDependencies": [
+        "@katana/chart-kit",
         "@katana/cn",
         "@katana/param-surface-model",
         "@katana/research-color",
@@ -7786,6 +7834,7 @@
       "title": "Period Returns Table",
       "description": "年 × 月的收益热力表，可切季与周，行尾是年度合计。调用方给细粒度的收益样本（日收益或逐笔），件按周期复利聚合（时区由调用方给，周按 ISO 周）。色阶是涨跌发散色，两端是发散色 token、零附近中性灰，没有彩虹色阶；涨跌色只给年度合计与读数的字。周视图格子窄，数字收进读数区与 title。日历热力图（CalendarHeatmap）是按日的月历格，没有年度合计也不聚合，所以这里新做一件，色用同一套发散 token。",
       "registryDependencies": [
+        "@katana/chart-kit",
         "@katana/cn",
         "@katana/period-returns-model",
         "@katana/research-color",
@@ -7808,8 +7857,7 @@
         "@katana/chart-kit",
         "@katana/cn",
         "@katana/quantile-model",
-        "@katana/series-geometry",
-        "@katana/use-scrubber"
+        "@katana/series-geometry"
       ],
       "files": [
         {
@@ -7869,8 +7917,10 @@
       "registryDependencies": [
         "@katana/chart-kit",
         "@katana/chart-scale",
+        "@katana/label-fit",
         "@katana/quantile-model",
-        "@katana/ridgeline-model"
+        "@katana/ridgeline-model",
+        "@katana/text-measure"
       ],
       "files": [
         {
@@ -7902,6 +7952,7 @@
         "lucide-react@1.67.0"
       ],
       "registryDependencies": [
+        "@katana/chart-kit",
         "@katana/cn",
         "@katana/robustness-gate-model"
       ],
@@ -7954,6 +8005,7 @@
       "description": "每项一条线连「前」「后」两列，看再平衡前后的权重、因子排名的变化。线与点是中性墨色，涨跌色只上变化后的那个数字（跟 data-updown 走），悬停与聚焦的线用强调色，两侧写名字与数，标签互相不重叠；rank 模式纵轴是名次，涨跌看名次升降。悬停或聚焦一条，其余变暗。功能参照 Arc Slope chart，实现原创。",
       "registryDependencies": [
         "@katana/chart-kit",
+        "@katana/label-fit",
         "@katana/slope-model",
         "@katana/text-measure"
       ],
@@ -7984,6 +8036,7 @@
       "title": "Theme Heat Matrix",
       "description": "开盘啦「题材库 / 板块强度」对照（#11）：行是题材、列是近 5 到 10 个交易日（最新一列的日期主文字色），格内大字写涨停只数、右上角 9px 写当日名次；底色是五档（分档与 CalendarHeatmap 换手视图同一条规则：档位 = ⌊只数 / 全表最大 × 5⌋，封顶 4），颜色是主文字色 10% / 20% / 34% / 52% / 74% 混透明的中性浓度，不用品牌橙（#50：橙只给焦点角括号；tokens 里的 seq-* 是橙系，没有不含橙的顺序档），0 只与没有数据不着色。表格手感照 TradingView 列表：28px 格高、2px 格距、tabular-nums。题材次序、只数、名次都由调用方给，件不排序、不算热度。",
       "registryDependencies": [
+        "@katana/chart-kit",
         "@katana/cn",
         "@katana/theme-heat-model"
       ],
@@ -8064,7 +8117,6 @@
         "@katana/cn",
         "@katana/series-geometry",
         "@katana/toggle-group",
-        "@katana/use-scrubber",
         "@katana/vintage-series-model"
       ],
       "files": [
