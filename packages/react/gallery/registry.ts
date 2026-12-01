@@ -1551,6 +1551,8 @@ export const PAGES: readonly DocPage[] = [
       },
     ],
     states: [
+      '图表契约（#291）：走势线可扫读（悬停或 ←→，提示框写日期、情绪分、阶段）；走势线、阶段带与下面那排小线图共用一个十字线（件内自带一个联动组），给了 linkGroup 与 times 就入那个组跟别的图联动，组外的图带来的时刻在走势区左上角写读数。',
+      'thresholds 叠在走势线上（如冰点 0–20、过热 80–100 的区间带），中线 50 照旧；情绪分为 NaN 的那天线断开、孤点补圆点。三种状态盖在整块上；不给 emptyText 时没有天照旧写 labels.empty。走势区固定高 64px，变矮三档不适用。',
       '默认：读数、仪表、走势、阶段带、分项五块都在；分项不传就不画那一排。',
       '昨日差：涨取 --k-tone-up、跌取 --k-tone-down（根上 data-updown="cn" 时红涨绿跌），取整后为 0 不着色；不够两天写「—」。',
       '分项小线图的线与值统一主文字色：涨停数、亏钱数这类不是涨跌，不按序列方向着色，线也不用 SmallMultiples 默认的 series-1 橙（#50：橙只给焦点角括号）。',
@@ -3163,6 +3165,11 @@ export const PAGES: readonly DocPage[] = [
         note: '数据只有 items；维度与区间切换由调用方做（换 items），组件只画分段并上报。文字全从 props 来。外观读 CSS 变量，见 theme/chart-kit.css 开头。',
         rows: [
           {
+            name: 'loading / error / emptyText / emptyDescription',
+            type: 'ChartStatusProps',
+            desc: '三种状态（图表契约，#291）；不给 emptyText 时没数据照旧。',
+          },
+          {
             name: 'items',
             type: '{ key, label, value, kind?, detail? }[]',
             desc: 'kind 为 fee 的是费用·税，永远单独一行放最底；closed 是名称后的点阵小标签（整行删除线）；detail 是 tooltip 里多写的几行。',
@@ -3208,6 +3215,7 @@ export const PAGES: readonly DocPage[] = [
       },
     ],
     states: [
+      '图表契约（#291）三种状态：盖在清单上（约五行高的框），加载与出错时汇总行不画、表格钮禁用；不给 emptyText 时没项照旧画空清单。行首名字被截断时悬停出全名。不接联动、标注轨道、缺数据、图例、提示框模式、变矮三档、阈值：按 |贡献| 排序的类别条，没有时间轴。',
       '默认：正组在上、负组在下，各按 |贡献| 降序；刻度 ±max 写在页脚。',
       '焦点：focusKey 对应的条转强调色纹理。',
       '悬停或聚焦一行：LCD tooltip 写数值、占比与明细。',
@@ -3449,6 +3457,11 @@ export const PAGES: readonly DocPage[] = [
         note: '口径（窗口、逐笔方向、档位怎么算）不在包里，由调用方（应用的 Worker）算好传入。一屏最多放一行（仪器预算）。不做声音、不做闪烁。',
         rows: [
           {
+            name: 'loading / error / emptyText / emptyDescription',
+            type: 'ChartStatusProps',
+            desc: '三种状态（图表契约，#291）；不给 emptyText 时没数据照旧。',
+          },
+          {
             name: 'gauges',
             type: 'readonly FlowGaugeData[]',
             desc: '每格一个，kind 是 pressure | priceChange | dom | divergence。',
@@ -3489,6 +3502,7 @@ export const PAGES: readonly DocPage[] = [
       },
     ],
     states: [
+      '图表契约（#291）三种状态：盖在整行四格上，每格只留标题、不画数；没有仪表时给了 emptyText 才盖。缺数据早就有（null 写 N/A，不填零）。四个当下读数没有时间轴与数值轴：不接联动、标注轨道、阈值、图例、提示框，一行固定高，变矮三档不适用。',
       '正常：压力条从中线往右（series-1）或往左（series-2），数字带符号。',
       '窗口不足：写 N/A，条不画，不填零。',
       '估算：数与条灰显，旁边写估算字。',
@@ -3516,6 +3530,12 @@ export const PAGES: readonly DocPage[] = [
         part: 'RegimeStrip',
         note: '带加图例；RegimeBand 的属性全部适用。分状态收益表不在本件里，由调用方用表格摆在下面。',
         rows: [
+          {
+            name: 'loading / error / emptyText / emptyDescription',
+            type: 'ChartStatusProps',
+            desc: '三种状态（图表契约，#291）；不给 emptyText 时没数据照旧。',
+          },
+          { name: 'linkGroup', type: 'string | null', desc: '只跟随：同组的图在走时画竖线、图例里那一刻的状态加粗。' },
           { name: 'title', type: 'ReactNode', desc: '图例上方的标题行。' },
           { name: 'current', type: 'string', desc: '当前所处状态的 id。' },
           {
@@ -3556,6 +3576,8 @@ export const PAGES: readonly DocPage[] = [
       },
     ],
     states: [
+      '图表契约（#291）：linkGroup 只跟随不发布（带上没有扫读）：同组的图在走时，带上画竖线，图例里那一刻所处的状态名加粗；时刻与段同单位（scale 一致）。三种状态盖在带上（14px，一行的矮档）。',
+      '图例是状态的高亮开关（onSelect），不是隐去，不换成共用图例；带是类别色块，不设阈值、提示框模式与缺数据画法（没识别出的时段就是没有段，留底色）。',
       '平常：14px 无缝色带，图例里每个状态一个色块加名字。',
       '高亮：选中的状态保持，其余变淡。',
       '估算段（样本外最后一段常见）：带上叠斜纹，图例末尾写估算字。',
@@ -3806,6 +3828,23 @@ export const PAGES: readonly DocPage[] = [
         part: 'SmallMultiples',
         note: '一行放几张由容器宽与 minWidth 定。各张点数应当相同，短的张在超出的格上不画竖线。',
         rows: [
+          {
+            name: 'loading / error / emptyText / emptyDescription',
+            type: 'ChartStatusProps',
+            desc: '三种状态（图表契约，#291）；不给 emptyText 时没数据照旧。',
+          },
+          {
+            name: 'linkGroup / times',
+            type: 'string | null / number[]',
+            desc: '联动组与每点的毫秒时刻；不给时阵列里各张照旧共用一个十字线。',
+          },
+          {
+            name: 'gaps',
+            type: "'break' | 'connect' | { maxGap }",
+            default: "'break'",
+            desc: 'values 里 null 的画法。',
+          },
+          { name: 'items[].thresholds', type: 'ChartThresholdSpec[]', desc: '这一张的阈值。' },
           { name: 'items', type: '{ key, label, values }[]', desc: '每张一个品种：名字与从旧到新的值。' },
           { name: 'label', type: 'string', desc: '整个阵列的读屏名（必填）。' },
           {
@@ -3836,6 +3875,9 @@ export const PAGES: readonly DocPage[] = [
       },
     ],
     states: [
+      '图表契约（#291）：同步十字线改走 use-chart-crosshair，阵列里各张仍共用一个选中格；指针下那一张出浮窗，别的张画线、标题行换成那一刻的数（以前每张都出浮窗，窄格里互相压住），键盘扫读时浮窗在第一张。',
+      'linkGroup 加 times：跟同组的别的图联动，别的图在走时每张画线、标题行写那一刻的数，不出浮窗。values 可含 null（按 gaps 画，孤点画成 4px 圆点）；全是同一个数的平线放在中间。items[].thresholds 每张自己的阈值。三种状态盖在整个阵列上（一张小图高加标题行的框）。',
+      '名字中间截断（末尾留 4 个字，全名在 title）：同一阵列里的名字常只在末尾不同。小图矮于 48px 不出浮窗（浮窗比图还高），标题行的数与读数行就是读数。每张一条线，不设图例与提示框模式；小图定高，不设 fill，不挂标注轨道。',
       '默认：每张画一条线（series-1，不按涨跌着色），标题的值按头尾比上涨跌色，标题写最新值。',
       '扫读：所有张同一格画竖线与点，标题的值换成那一格。',
       '某张没数据：线不画，值写「—」。',
@@ -3868,6 +3910,28 @@ export const PAGES: readonly DocPage[] = [
         part: 'SeriesExplorer',
         note: '序列、区间、指标、明细表的列都由调用方传，包里没有文案。点按时间从旧到新，at 是毫秒时间戳（UTC）；区间是最近 N 个日历月。',
         rows: [
+          {
+            name: 'loading / error / emptyText / emptyDescription',
+            type: 'ChartStatusProps',
+            desc: '三种状态（图表契约，#291）；不给 emptyText 时没数据照旧。',
+          },
+          {
+            name: 'gaps',
+            type: "'break' | 'connect' | { maxGap }",
+            default: "'break'",
+            desc: '线的缺值（values 里没有这个键）怎么画。',
+          },
+          { name: 'linkGroup', type: 'string | null', desc: '联动组：同组的图共用十字线时刻（points 的 at）。' },
+          {
+            name: 'annotations',
+            type: 'Omit<AnnotationTrackProps, "domain">',
+            desc: '横轴下的标注轨道，domain 按窗口自动给。',
+          },
+          {
+            name: 'kpis[].thresholds',
+            type: 'ChartThresholdSpec[]',
+            desc: '参考线、目标区间（不撑纵轴；limit 才撑）。',
+          },
           {
             name: 'points',
             type: '{ at, values, closed? }[]',
@@ -3918,6 +3982,9 @@ export const PAGES: readonly DocPage[] = [
       },
     ],
     states: [
+      '图表契约（#291）三种状态：加载、空（给了 emptyText）、出错时只留一块同高的图框，网格照画，瓦片、页签、刷选条要靠数据算，不画；不给 emptyText 时没点照旧写 labels.empty。',
+      '缺数据：points 里某点的 values 没有这个键就是没数，线按 gaps 断开或连上、孤点补圆点，柱那一格空着。kpis[].thresholds 是参考线或目标区间（不撑纵轴），跟 limit（限额，纵轴包进来）是两回事。annotations 挂在横轴下、状态带上面，首末各外扩半格对齐柱心。',
+      'linkGroup：同组的图共用十字线时刻（points 的 at），联动的一方画线并在左上角写那一刻的值。横轴字按图宽每 130px 一个（2 到 5 个）。一次只看一个指标，不设图例与提示框模式；图定高（chartHeight），变矮三档不适用。',
       '默认：展开第一个指标，最后一个区间，对比关。',
       '点瓦片：展开那个指标的面板；再点同一张收起；Esc 先清扫读点、再收起。',
       '切指标或区间：线平滑变形（Chromium），页签高亮滑过去。',
@@ -5700,6 +5767,8 @@ export const PAGES: readonly DocPage[] = [
       { part: 'visibleSpans', note: '纯函数：按折叠展开成可见行。' },
     ],
     states: [
+      '图表契约（#291）三种状态：root 可传 null（还没回来时），盖在 span 树上，头里不写名字与耗时、轴不写刻度。thresholds 是超时线 / SLA：竖的 1px 虚线穿过每一行，指针在表上时变实线，数值字在列头下面一行，超出轴的在轴端写「→」、不撑大轴。',
+      'span 名字很长（不带空格的 URL）时截断加省略号，不伸进条那一列，全名在 title 与详情里。不接联动与标注轨道（横轴是请求开始后的毫秒数）、图例、提示框模式、变矮三档。',
       '完成：条是种类色；头里写「完成 · 总耗时」（ok 色）。',
       '运行中：条带斜纹并长到 now，每行一道 now 竖线；头里 warn 色。',
       '失败：条与结果是 danger 色；根失败时头里 danger 色。',
@@ -5882,6 +5951,9 @@ export const PAGES: readonly DocPage[] = [
       { part: 'stepTotals', note: '纯函数：一步连同子步的花费、token 与时长。' },
     ],
     states: [
+      '图表契约（#291）三种状态：盖在步骤树上（一块约三行高的框），头里不写合计、不画「最贵一步」、轴不写刻度；不给 emptyText 时没步骤照旧画空表。',
+      'thresholds 是预算线：竖的 1px 虚线穿过每一行的轨道，指针在表上时变实线；数值字写在列头下面一行，靠线的一侧；按 mode 只画在花费或 token 那根轴上；超出轴的不撑大轴，在轴端写「→」。',
+      '不接：十字线联动与标注轨道（横轴是累计量）、图例（每行写种类字）、提示框模式（详情区是逐行读数）、变矮三档（表随行数长高，maxHeight 封顶滚动）。容器窄于 720px 时轴只留头尾两个刻度字。',
       '完成：条是种类色；子 Agent 的条淡一些（盖住它的子步）。',
       '进行中：条带斜纹；头里写进行中（warn 色）。',
       '失败：条 danger 色，详情里写错误。',
@@ -6960,6 +7032,11 @@ export const PAGES: readonly DocPage[] = [
         note: '文字全由 props 传：每一格的整句在 cell.label 里，包里没有文案。组是一个 role=group，每格一个带名字的 role=img。',
         rows: [
           {
+            name: 'loading / error / emptyText / emptyDescription',
+            type: 'ChartStatusProps',
+            desc: '三种状态（图表契约，#291）；不给 emptyText 时没数据照旧。',
+          },
+          {
             name: 'cells',
             type: 'UptimeCell[]',
             desc: '从旧到新；{ id, status: up | degraded | down | none, label }。',
@@ -6977,6 +7054,8 @@ export const PAGES: readonly DocPage[] = [
       },
     ],
     states: [
+      '图表契约（#291）三种状态：条换成同高（28px）的虚线框，盖层是一行的矮档；不给 emptyText 时没格照旧画空条。超过 150 格时格子之间不留缝、不设最窄宽（一千格按 2px 加 2px 缝要 4000px，会撑出容器）。',
+      '不接：联动与标注轨道（格没有时刻字段）、提示框（条下的读数行就是提示）、阈值（没有数值轴）、变矮三档（条固定高）。缺数据早就有（none：虚线底，不进可用率分母）。',
       'up 满格绿、degraded 六成高琥珀、down 满格红、none 一条细虚底；状态靠颜色与高度两路表达。',
       '悬停或聚焦一格：加描边，读数行换成那一格的整句；离开后回到 idle。',
       '只有一格在 Tab 序里（默认最新一格），左右键在格间走。',
@@ -7846,6 +7925,11 @@ export const PAGES: readonly DocPage[] = [
         note: '文字全由 props 传。图是 viewBox 960 宽的 svg，随容器缩放；每个节点是 role=button 的矩形，读屏名带流入与流出；图右上有表格视图、导出、全屏三件（表格视图总有，表里每条链路一行）。',
         rows: [
           {
+            name: 'loading / error / emptyText / emptyDescription',
+            type: 'ChartStatusProps',
+            desc: '三种状态（图表契约，#291）；不给 emptyText 时没数据照旧。',
+          },
+          {
             name: 'nodes',
             type: 'FlowNode[]',
             desc: '{ id, label, column?, color? }。column 全给才按它分列（从 0 起），否则由链路深度定；没有任何链路的节点不画。',
@@ -7882,6 +7966,7 @@ export const PAGES: readonly DocPage[] = [
       },
     ],
     states: [
+      '图表契约（#291）三种状态：整张图换成同宽高比（viewBox 的比例）的虚线框，盖层在上面；不给 emptyText 时没链路照旧写 labels.empty，有环照旧写 labels.cycle（不算空）。提示框早就是 LcdTooltip；两种链路的图例管的是一类链路，带「显示价格重估」开关，不换成共用图例；没有时间轴与数值轴，不接联动、标注轨道、阈值。',
       '没有选中：全部链路与节点正常亮度；悬停节点时它的上下游亮、其余压暗；悬停链路时只亮它与两端。',
       '钉住节点后离开也保持高亮，直到再点同一个节点、点空白或按 Esc。',
       '价格重估链路是斜纹，不进占比与总量；关掉开关后它整条不参与排布，图上只剩交易流量。',
@@ -8545,6 +8630,9 @@ export const PAGES: readonly DocPage[] = [
       { part: 'DepthChart', note: '档位与 OrderBook 同一个形状（{ price, size }），同一份数据可以喂两个件。' },
     ],
     states: [
+      '图表契约（#291）三种状态：盖在绘图区上，网格照画、不画面积；不给 emptyText 时没档位照旧写 labels.empty 一行。height="fill" 时按外框三档：<160px 不写中间价字，<50px 只画面积（不画轴字、右侧不留轴宽）。',
+      '纵轴字留白默认 56px，最长的刻度字放不下（量上亿）就按字宽加宽，不截字；横轴价格字按绘图区宽度每「最长价格字 + 16px」放一个（2 到 5 个），8 位小数的币价在窄图里不叠字；中间价离左右边不到 15% 就靠那一边对齐。',
+      '不接：十字线联动与标注轨道（横轴是价格不是时刻）、提示框模式（同一价位只有一侧有量）、缺数据画法（量为 0 的档当没有）、图例（两侧靠中间价虚线、颜色与提示框里的「买盘 / 卖盘」）、阈值（纵轴是累计量；价位标记要竖线，待定）。',
       '默认：横轴是最远买价到最远卖价，纵轴取到刚好放下最大累计量的整齐刻度。',
       'rangePct：横轴限制在中间价 ±x%，范围外的档不画，纵轴最大值按范围内的重算。',
       '悬停 / 方向键：十字线、曲线上的圆点与读数框（价格、累计量、距中间价）；读屏从 role=status 读同一句。',
@@ -12058,6 +12146,9 @@ export const PAGES: readonly DocPage[] = [
       { part: 'rateTone', note: '纯函数：费率方向。' },
     ],
     states: [
+      '图表契约（#291）：历史小图改画在 viewBox 里，柱宽占一格的 80%，宽随柱数（每格约 30px，至少按 8 格算），最多撑满卡片。三种状态只盖小图，上面三个读数照常；小图矮于 90px 时盖层只写一行标题与行内重试钮。',
+      'thresholds：零线常在；极值线、交易所上限画成点阈值（虚线，悬停变实线，右端写数值），可见范围外的在上下沿留带三角的记号、不撑大纵轴。默认 56px 高只放得下一个数值字，要标两条以上把 historyHeight 加到 90px 以上。',
+      '缺数据：history 里 rate 为 null（或 NaN）的那次结算留空格，不挤掉、不连。悬停或 ←→ 出 LcdTooltip（formatTime 给了写时间，否则用 labels.bar）；linkGroup：别的图在走时画线并在左上角写那一刻的费率。annotations 挂在小图下，横轴首末各外扩半格，圆点落在柱的正中。',
       '正费率涨色、负费率跌色、零不着色；旁边的文字写谁付谁。',
       '倒计时每秒走一格；传了 now 就不走；到点后写 00:00:00 与 labels.due。',
       '没有预测费率写「—」；没有历史不画小柱图。',
@@ -12121,6 +12212,11 @@ export const PAGES: readonly DocPage[] = [
       { part: 'DEFAULT_PERIODS', note: '每种卡默认给的周期 id；字由 labels.periods 给。' },
     ],
     states: [
+      '图表契约（#291）三种状态：loading、error 按卡给（看板上 loading 可以是 true 或按 kind 的表），盖在同高的绘图区上，网格照画、不画数据；空态的字仍是 labels.empty（emptyDescription 加一行说明）。',
+      '联动：看板默认自带一个组，组名是「组 + 周期」，只有同一周期的卡互相联动（切了周期的那张自动退出）；linkGroup 给 null 关掉，给字符串当看板的组（别的图按 `${linkGroup}:${周期}` 入组）。单卡的 linkGroup 可以是函数 (period) => 组名。联动的一方画线并在左上角写那一刻的全部读数，不出浮窗。',
+      '图例：labels.legend 给了文字就换成共用图例（方块色块），点一项隐去那条量、不进提示框与读数，纵轴不跟着重算（免得其余的量跳位），至少留一条；不给照旧是静态的一行。提示框只有 shared（多空比的多、空、比值缺一不可），不设 nearest。',
+      'thresholds 叠在第一块面板（基差卡是价格那块）；annotations 挂在横轴下（轨名在左侧留白里，跟左轴同宽）；gaps 只管线（柱缺一格就是空一格）。卡的绘图区固定高（chartHeight），不设 fill，变矮三档不适用。',
+      '左右轴字留白默认 48px，最长的刻度字（8 位小数的币价）放不下就按字宽加宽；超过 200 根柱时柱之间不留缝（每根不到一像素，留缝会出摩尔纹）。',
       '周期：每张卡自己一组按钮，选中项高亮；资金费率默认近 7 / 14 天，别的卡 5 分钟 / 1 小时 / 1 天（待核对 OKX 的实际档位，用 periods 改）。',
       '空态：没给 data、空序列、序列里全是缺失值，这张卡写 labels.empty，高度与有图时一样，别的卡不受影响。',
       '缺值：折线断开、柱不画，不当零；悬停窗里写「—」。',

@@ -147,3 +147,10 @@
   --depth-axis-w: 0px;
   padding-block: 2px;
 }
+/* 中间价贴着左右边（只有一侧有档）时靠那一边对齐，不出界、不压纵轴字。 */
+.k-depth-midlabel[data-align='end'] {
+  transform: translateX(-100%);
+}
+.k-depth-midlabel[data-align='start'] {
+  transform: none;
+}

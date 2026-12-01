@@ -118,8 +118,13 @@
   width: 12px;
 }
 .k-tw-span-name {
-  flex: none;
+  /* 名字很长（不带空格的 URL）时截断，不伸进条那一列（#291 最坏情况）；全名在 title 与详情里。 */
+  flex: 0 1 auto;
+  min-width: 3em;
+  overflow: hidden;
   color: var(--k-content-primary-foreground);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .k-tw-detail {
   overflow: hidden;

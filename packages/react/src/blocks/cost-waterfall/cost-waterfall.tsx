@@ -274,7 +274,7 @@ export function CostWaterfall({
         <div className="k-cw-cols" aria-hidden="true">
           <span>{labels.name}</span>
           <span className="k-cw-axis">
-            {ticks.map((tick, index) => (
+            {(ready ? ticks : []).map((tick, index) => (
               <i
                 key={tick}
                 style={{ left: at(tick) }}

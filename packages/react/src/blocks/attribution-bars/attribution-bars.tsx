@@ -268,7 +268,7 @@ export function AttributionBars({
                       <span className="k-attr-index" data-slot="attribution-index">
                         {row.kind === 'fee' ? '–' : pad(i + 1)}
                       </span>
-                      <span className="k-attr-label">
+                      <span className="k-attr-label" title={text(row)}>
                         {!row.icon && hasIcon && <span className="k-attr-mark-slot" aria-hidden="true" />}
                         {row.icon && (
                           <SymbolMark

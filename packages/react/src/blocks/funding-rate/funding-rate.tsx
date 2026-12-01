@@ -95,6 +95,8 @@ export type FundingRateProps = ChartStatusProps & {
 
 /** 历史小图的默认高（px），同以前。 */
 const HISTORY_H = 56
+/** 历史小图至少这么高（px）盖层才写说明行，矮了只留一行标题与行内重试钮。按标题 20 + 说明 16 + 钮 24 + 上下留白估的，待定。 */
+const OVERLAY_COMPACT_MIN = 90
 /** 柱宽占一格的比例：以前是 flex 里每格 2px 缝、最宽 28px，约等于八成。 */
 const BAR_SHARE = 0.8
 
@@ -269,7 +271,8 @@ export function FundingRate({
             )}
             <ChartState
               state={status.covered ? status.state : null}
-              tier={H < 50 ? 'minimal' : 'compact'}
+              // 标题、说明加重试钮要约 80px：小图（默认 56px）放不下，只留一行标题与行内重试钮。
+              tier={H < OVERLAY_COMPACT_MIN ? 'minimal' : 'compact'}
               {...status.overlay}
             />
           </div>

@@ -108,11 +108,11 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  margin-left: 48px;
+  margin-left: var(--k-deriv-gutter, 48px);
   touch-action: pan-y;
 }
 .k-deriv-plot[data-right] {
-  margin-right: 48px;
+  margin-right: var(--k-deriv-rgutter, 48px);
 }
 .k-deriv-plot:focus-visible {
   outline: 1px solid var(--k-focused-outlineColor);
@@ -167,13 +167,13 @@
 .k-deriv-xaxis {
   display: flex;
   justify-content: space-between;
-  margin-left: 48px;
+  margin-left: var(--k-deriv-gutter, 48px);
   color: var(--k-chart-axis-foreground);
   font: var(--text-num-sm) var(--font-num-small);
   white-space: nowrap;
 }
 .k-deriv-plot[data-right] + .k-deriv-xaxis {
-  margin-right: 48px;
+  margin-right: var(--k-deriv-rgutter, 48px);
 }
 .k-deriv-empty {
   margin: 0;
@@ -191,8 +191,8 @@
 }
 /* 标注轨道：轨名在左侧 48px 留白里，跟左轴同宽，圆点与柱对齐；有右轴的卡右边也留同宽。 */
 .k-deriv-ann {
-  --k-plot-gutter: 48px;
+  --k-plot-gutter: var(--k-deriv-gutter, 48px);
 }
 .k-deriv-plot[data-right] ~ .k-deriv-ann {
-  margin-right: 48px;
+  margin-right: var(--k-deriv-rgutter, 48px);
 }

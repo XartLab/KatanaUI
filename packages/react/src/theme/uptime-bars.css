@@ -110,3 +110,11 @@
   border: 1px dashed var(--k-separable-tertiary-borderColor);
   border-radius: var(--radius-sm);
 }
+/* 格子很多（> 150）时去掉缝与最窄宽：一千格按 2px 加 2px 缝要 4000px，会撑出容器（#291 最坏情况）。格子变成细线，颜色连成一片仍读得出断开与降级的位置。 */
+.k-uptime-bars[data-dense] {
+  gap: 0;
+}
+.k-uptime-bars[data-dense] > .k-uptime-cell {
+  min-width: 0;
+  border-radius: 0;
+}

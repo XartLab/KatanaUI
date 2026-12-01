@@ -257,11 +257,12 @@ export function FundingRateContract() {
             history={FUNDING_HISTORY}
             labels={FUNDING_LABELS}
             formatTime={fundingTime}
+            historyHeight={96}
             thresholds={FUNDING_EXTREMES}
             annotations={{ events: FUNDING_EVENTS, label: '交易所公告' }}
           />
           <Note>
-            零线常在；±0.01% 是极值线（warn），交易所上限 +0.375%
+            历史小图加高到 96px（默认 56px 只放得下一个数值字）。零线常在；±0.01% 是极值线（warn），交易所上限 +0.375%
             远在可见范围外，不撑大纵轴，在上沿留一个带数值的记号。轨道上第 16 格两件事合成一个圆点、写 2。
           </Note>
         </div>
@@ -511,7 +512,7 @@ const SX_THRESHOLDS = {
           ...kpi,
           thresholds: [
             { kind: 'range' as const, key: 'target', from: 2000, to: 3500, label: '目标区间', tone: 'ok' as const },
-            { kind: 'point' as const, key: 'warn', value: -800, label: '预警 −800', tone: 'warn' as const },
+            { kind: 'point' as const, key: 'warn', value: 1000, label: '保本 1,000', tone: 'warn' as const },
           ],
         }
       : kpi,
@@ -562,7 +563,7 @@ export function SeriesExplorerContract() {
           />
           <Note>
             净盈亏 2026-02 到 04 缺 3 个点（values 里没有 net
-            这个键）；目标区间是绿色斜线带，预警线是虚线（跟红色的月亏损限额是两回事：限额撑纵轴，阈值不撑）。轨道在横轴下、状态带上面，同一月两件事合成一个圆点。
+            这个键）；目标区间是绿色斜线带，保本线是虚线（跟红色的月亏损限额是两回事：限额撑纵轴，阈值不撑）。轨道在横轴下、状态带上面，同一月两件事合成一个圆点。
           </Note>
         </div>
       </Row>

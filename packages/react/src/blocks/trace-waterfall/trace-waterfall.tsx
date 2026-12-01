@@ -203,7 +203,7 @@ export function TraceWaterfall({
         <div className="k-tw-cols" aria-hidden="true">
           <span>{labels.name}</span>
           <span className="k-tw-axis">
-            {ticks.map((tick, index) => (
+            {(status.ready ? ticks : []).map((tick, index) => (
               <i
                 key={tick}
                 style={{ left: percent(tick, range) }}
@@ -286,7 +286,9 @@ export function TraceWaterfall({
                   ) : (
                     <i className="k-tw-fold-gap" aria-hidden="true" />
                   )}
-                  <span className="k-tw-span-name">{span.name}</span>
+                  <span className="k-tw-span-name" title={span.name}>
+                    {span.name}
+                  </span>
                   {span.detail !== undefined && <span className="k-tw-detail">{span.detail}</span>}
                   {span.id === slowest && <small className="k-tw-slow">{labels.slowest}</small>}
                 </span>

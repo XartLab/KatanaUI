@@ -11,6 +11,7 @@ import { useState } from 'react'
 import { cn } from '../lib/cn.ts'
 import { quoteTone } from '../quotes/quote-tone.ts'
 import { ChartActions } from '../lib/chart/chart-kit/chart-actions.tsx'
+import { splitLabel } from '../lib/chart/chart-kit/chart-legend-model.ts'
 import { ChartState } from '../lib/chart/chart-kit/chart-state.tsx'
 import { chartStatus, type ChartStatusProps } from '../lib/chart/chart-kit/chart-status.ts'
 import { SeriesChartTable, type SeriesTableViewProps } from '../lib/chart/chart-kit/chart-table.tsx'
@@ -20,6 +21,12 @@ import { EndMarker } from '../lib/chart/chart-kit/end-marker.tsx'
 import { LcdTooltip } from '../lib/chart/chart-kit/lcd-tooltip.tsx'
 import { useChartCrosshair } from '../lib/chart/chart-kit/use-chart-crosshair.ts'
 import { extent, linePath, lonePath, makePlot, pct, PLOT_W, type GapMode } from '../lib/chart/series-geometry.ts'
+
+/** 小图至少这么高（px）才出浮窗：两行的 LcdTooltip 约 40px。SentimentCycle 底下那排 32px 的小线图不出。待定。 */
+const TIP_MIN_HEIGHT = 48
+
+/** 名字中间截断时末尾留几个字（小图比图例窄，比图例的 8 个少一些）。待定。 */
+const NAME_TAIL = 4
 
 const finite = (value: number | null | undefined): value is number =>
   typeof value === 'number' && Number.isFinite(value)
@@ -92,6 +99,8 @@ export function SmallMultiples({
   const count = items.reduce((n, item) => Math.max(n, item.values.length), 0)
   const [index, setIndex] = useState<number | null>(null)
   const [tableView, setTableView] = useState(false)
+  // 指针在哪一张上：只有那一张出浮窗，别的张画线、标题行换成那一刻的数（#291：以前每张都出浮窗，窄格里互相压住、出界）。键盘扫读时没有这一张，浮窗在第一张。
+  const [under, setUnder] = useState<string | null>(null)
   const linkTimes = times !== undefined && times.length === count ? times : null
   // 阵列里各张共用一个选中格（受控，存在这里）；给了 linkGroup 与 times 再写进联动组。
   const { scrub, linked, linkedIndex } = useChartCrosshair({
@@ -158,17 +167,15 @@ export function SmallMultiples({
         style={{ gridTemplateColumns: `repeat(auto-fill, minmax(${minWidth}px, 1fr))` }}
         {...scrub.keys}
       >
-        {items.map((item) => {
-          const plot = makePlot(
-            item.values.length,
-            yScale === 'shared' ? sharedRange : extent(item.values.filter(finite)),
-            {
-              height,
-              padTop: 4,
-              padBottom: 4,
-              exact: true,
-            },
-          )
+        {items.map((item, index) => {
+          const range = yScale === 'shared' ? sharedRange : extent(item.values.filter(finite))
+          // 平线（全是同一个数，比如全 0）放在中间，不贴着底边。
+          const plot = makePlot(item.values.length, range[1] > range[0] ? range : [range[0] - 1, range[1] + 1], {
+            height,
+            padTop: 4,
+            padBottom: 4,
+            exact: true,
+          })
           const first = item.values.find(finite)
           // js/copying-array-methods：findLast 从后往前找，等价于原来的「复制 + reverse + find」，且不复制。
           const last = item.values.findLast(finite)
@@ -178,10 +185,16 @@ export function SmallMultiples({
           const write = item.format ?? formatValue
           const marks = item.thresholds?.length ? layoutThresholds(item.thresholds, plot, height) : []
           const lone = lonePath(item.values, plot, gaps)
+          // 小图矮于 TIP_MIN_HEIGHT 不出浮窗（浮窗比图还高，会压住邻格、出界）：标题行的数与下面的读数行就是读数。
+          const tipHere =
+            active !== null && height >= TIP_MIN_HEIGHT && (under === null ? index === 0 : under === item.key)
+          // 名字中间截断（同共用图例）：同一阵列里的名字常只在末尾不同（「…股份有限公司 A」「…B」），末尾截断会截成一样。
+          const name = splitLabel(item.label, NAME_TAIL)
           const title = (
             <>
               <span className="k-sm-label" title={item.label}>
-                {item.label}
+                <span className="k-sm-label-head">{name.head}</span>
+                {name.tail === '' ? null : <span className="k-sm-label-tail">{name.tail}</span>}
               </span>
               <span className="k-sm-value" data-slot="small-multiple-value" data-tone={tone}>
                 {finite(value) ? write(value) : '—'}
@@ -197,7 +210,16 @@ export function SmallMultiples({
               ) : (
                 <div className="k-sm-head">{title}</div>
               )}
-              <div className="k-sm-plot" style={{ height }} {...scrub.pointer}>
+              <div
+                className="k-sm-plot"
+                style={{ height }}
+                {...scrub.pointer}
+                onPointerEnter={() => setUnder(item.key)}
+                onPointerLeave={() => {
+                  setUnder(null)
+                  scrub.pointer.onPointerLeave()
+                }}
+              >
                 <svg viewBox={`0 0 ${PLOT_W} ${height}`} preserveAspectRatio="none" aria-hidden="true">
                   {marks.length > 0 && <ChartThresholdMarks items={marks} />}
                   <path className="k-sm-line" data-slot="small-multiple-line" d={linePath(item.values, plot, gaps)} />
@@ -207,7 +229,7 @@ export function SmallMultiples({
                 </svg>
                 {marks.length > 0 && <ChartThresholdLabels items={marks} />}
                 {finite(value) && <EndMarker x={plot.xAt(at)} y={plot.yAt(value)} />}
-                {active === null && shownAt !== null && shownAt < item.values.length && (
+                {shownAt !== null && !tipHere && shownAt < item.values.length && (
                   <span
                     className="k-plot-cross"
                     data-slot="small-multiple-cross"
@@ -215,7 +237,7 @@ export function SmallMultiples({
                     style={{ left: pct(plot.xAt(shownAt)) }}
                   />
                 )}
-                {active !== null && active < item.values.length && finite(item.values[active]) && (
+                {tipHere && active !== null && active < item.values.length && finite(item.values[active]) && (
                   <>
                     <span
                       className="k-plot-cross"

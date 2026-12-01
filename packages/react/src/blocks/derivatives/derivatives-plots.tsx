@@ -19,6 +19,7 @@ import { useChartCrosshair } from '../../lib/chart/chart-kit/use-chart-crosshair
 import { formatCompactNumber } from '../../lib/chart/format/index.ts'
 import { extent as extentOf } from '../../lib/num.ts'
 import { linePath, lonePath, makePlot, pct, PLOT_W, type GapMode, type Plot } from '../../lib/chart/series-geometry.ts'
+import { fontFor, measureText } from '../../lib/text-measure.ts'
 import { formatRate } from '../funding-rate/funding-model.ts'
 import type { DerivativesLabels } from './derivatives-labels.ts'
 import {
@@ -83,6 +84,17 @@ export type PlotSpec = {
 }
 
 const PAD = 6
+/** 超过这么多根柱就不留缝（一张卡约 400px 宽，200 根时每根 2px）。 */
+const DENSE_BARS = 200
+/** 左右轴字留白的默认宽（px），同 theme/derivatives.css 的 --k-deriv-gutter。 */
+const GUTTER = 48
+
+/** 轴字留白要多宽：默认 48px，最长的刻度字（8 位小数的币价）放不下就按它加宽，不截字。 */
+function gutterOf(labels: readonly string[]): number {
+  if (labels.length === 0) return GUTTER
+  const font = fontFor(400, 10, '--font-num-small')
+  return Math.max(GUTTER, Math.ceil(Math.max(...labels.map((label) => measureText(label, font)))) + 10)
+}
 
 /** Plot of a panel over `count` buckets with the given axis; ticks come from the axis (shared with the other side), not recomputed. */
 function plotOf(count: number, axis: AxisSpec, height: number): Plot {
@@ -94,7 +106,8 @@ type Bar = { index: number; value: number; tone: string }
 
 /** Bars from the zero line (or `base`) to the value; a bar is at least one unit tall so a tiny value stays visible. */
 function Bars({ plot, bars, base = 0 }: { plot: Plot; bars: readonly Bar[]; base?: number }) {
-  const width = plot.step * 0.64
+  // 柱很多（上千根）时每根不到一个像素，留缝会出摩尔纹：超过 DENSE_BARS 根就去掉缝，柱连成一片（#291 最坏情况）。
+  const width = plot.step * (plot.count > DENSE_BARS ? 1 : 0.64)
   const y0 = plot.yAt(base)
   return (
     <>
@@ -483,8 +496,18 @@ export function PlotArea({
   const show = (key: string) => !hidden.includes(key)
   const rows = (index: number) => spec.rows(index).filter((row) => show(row.key))
   const marks = thresholds && thresholds.length > 0 ? layoutThresholds(thresholds, first, spec.panels[0]!.height) : []
+  const left = gutterOf(plots.flatMap(({ panel, left: l }) => l.ticks.map((tick) => panel.leftFormat(tick.value))))
+  const right = gutterOf(
+    plots.flatMap(({ panel, right: r }) =>
+      r && panel.rightFormat ? r.ticks.map((tick) => panel.rightFormat!(tick.value)) : [],
+    ),
+  )
+  const gutters = {
+    ...(left > GUTTER ? { '--k-deriv-gutter': `${left}px` } : {}),
+    ...(right > GUTTER ? { '--k-deriv-rgutter': `${right}px` } : {}),
+  } as CSSProperties
   return (
-    <div className="k-deriv-chart" data-slot="derivatives-chart">
+    <div className="k-deriv-chart" data-slot="derivatives-chart" style={gutters}>
       <div
         className="k-deriv-plot"
         role="group"

@@ -92,7 +92,21 @@ button.k-sm-head:focus-visible {
   background: var(--k-container-secondary-background);
 }
 .k-sm-label {
+  display: inline-flex;
   min-width: 0;
+}
+/* 名字中间截断：头放不下给省略号，尾（末 4 个字）不收缩；全名在 title 里。 */
+.k-sm-label-head {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.k-sm-label-tail {
+  flex: none;
+}
+/* 被缺口隔开的单个点：画成 4px 的圆点，不然一个点只有 1.5px 看不见。 */
+.k-sm-line[data-slot='small-multiple-lone'] {
+  stroke-width: 4;
 }
 .k-sm-value {
   flex: none;

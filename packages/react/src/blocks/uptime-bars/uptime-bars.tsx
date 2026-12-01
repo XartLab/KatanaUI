@@ -17,6 +17,9 @@ import { ChartValue, type ChartValueText } from '../../lib/chart/chart-kit/chart
 import { ChartTable, type ChartViewProps } from '../../lib/chart/chart-kit/chart-table.tsx'
 import { countStatuses, moveCell, type UptimeCell, type UptimeStatus } from './uptime-bars-model.ts'
 
+/** 超过这么多格就不留缝、不设最窄宽（每格 2px 加 2px 缝，一千格要 4000px，会撑出容器）。一条约 600px 宽，150 格时每格约 2px。 */
+const DENSE_CELLS = 150
+
 export type UptimeBarsProps = ChartViewProps &
   ChartStatusProps & {
     /** 从旧到新，一格一项。 */
@@ -124,6 +127,7 @@ export function UptimeBars({
       <div
         hidden={tableView || !ready}
         className="k-uptime-bars"
+        data-dense={cells.length > DENSE_CELLS ? '' : undefined}
         role="group"
         aria-label={label}
         onMouseLeave={() => setHover(null)}

@@ -217,16 +217,21 @@
 .k-cw-io[data-part='error'] pre {
   color: var(--k-status-danger-foreground);
 }
+/* 容器查询改不了容器自己（.k-cw 是容器）：窄档的列宽写在里面的 .k-cw-grid 上（#291 看图时发现以前写在 .k-cw 上，窄档从没生效，表在 480px 宽时溢出）。 */
 @container (max-width: 720px) {
-  .k-cw {
+  .k-cw-grid {
     --k-cw-cols: minmax(150px, 1.2fr) minmax(120px, 2fr) 72px 56px;
+  }
+  /* 轴只剩约 150px：中间的刻度字会叠在一起（#291 最坏情况，有负的抵扣时刻度到六个），只留头尾两个，网格线照画。 */
+  .k-cw-axis i[data-align='mid'] {
+    display: none;
   }
   .k-cw [data-wide] {
     display: none;
   }
 }
 @container (max-width: 520px) {
-  .k-cw {
+  .k-cw-grid {
     --k-cw-cols: 1fr 72px 56px;
   }
   .k-cw-axis {

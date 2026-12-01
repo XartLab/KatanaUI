@@ -61,6 +61,11 @@
 .k-th-label[data-edge] {
   background: var(--k-surface-sunken-background);
 }
+/* 点阈值的字压在柱或线上时也读得出（#291，资金费率小图里压在柱上读不清）：垫一层面板色混 85%，同联动读数。 */
+.k-th-label[data-kind='point']:not([data-edge]) {
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--k-surface-base-background) 85%, transparent);
+}
 /* 在可见范围之外：贴着上沿或下沿，带一个指向那一边的小三角；同一边多个往里排（--th-slot）。 */
 .k-th-label[data-edge] {
   display: inline-flex;

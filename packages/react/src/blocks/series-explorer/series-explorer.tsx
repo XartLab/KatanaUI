@@ -11,7 +11,7 @@
 // 图表契约接入（#291）：三种状态（没点时给了 emptyText 才盖空态，不给照旧写 labels.empty 一行字；加载与出错盖在图上，瓦片与页签不画）；
 // 扫读改走 use-chart-crosshair（linkGroup：同组的图共用十字线时刻，联动的一方在左上角写读数）；线的缺值按 gaps 画、孤点补圆点；
 // 指标可带 thresholds（参考线、目标区间）；图下可挂标注轨道。一次只看一个指标（页签切），不设图例与提示框模式；图是定高的（chartHeight），变矮三档不适用。
-import { useState, type CSSProperties, type KeyboardEvent } from 'react'
+import { useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
 import { cn } from '../../lib/cn.ts'
 import { AnnotationTrack } from '../../lib/chart/chart-kit/annotation-track.tsx'
 import { ChartState } from '../../lib/chart/chart-kit/chart-state.tsx'
@@ -20,6 +20,7 @@ import { ChartThresholdLabels, ChartThresholdMarks } from '../../lib/chart/chart
 import { layoutThresholds } from '../../lib/chart/chart-kit/chart-threshold-model.ts'
 import { CrosshairReadout } from '../../lib/chart/chart-kit/crosshair-readout.tsx'
 import { useChartCrosshair } from '../../lib/chart/chart-kit/use-chart-crosshair.ts'
+import { timeTickCount, useElementWidth } from '../../lib/chart/chart-kit/use-element-width.ts'
 import { Switch } from '../../primitives/switch.tsx'
 import { ToggleGroup, ToggleGroupItem } from '../../primitives/toggle-group.tsx'
 import { BrushStrip } from '../../quant/brush-chart.tsx'
@@ -90,6 +91,8 @@ export function SeriesExplorer({
     defaultMetric === undefined ? (kpis[0]?.key ?? null) : defaultMetric,
   )
   const [compare, setCompare] = useState(false)
+  const chartRef = useRef<HTMLDivElement>(null)
+  const chartWidth = useElementWidth(chartRef)
   const [table, setTable] = useState(false)
   // 拖刷选条得到的窗口，记着是在哪个区间下拖的：换区间就作废（渲染时推导，不走 effect）。
   const [dragged, setDragged] = useState<{ range: string; window: BrushWindow } | null>(null)
@@ -126,7 +129,8 @@ export function SeriesExplorer({
   )
   const barWidth = plot.step * BAR_SHARE
   const overview = points.map((point) => (kpi ? (pointValue(point, kpi.series) ?? Number.NaN) : Number.NaN))
-  const xTicks = Math.min(X_TICKS, length)
+  // 横轴字按图宽放（每 130px 一个，2 到 5 个，同接入 1）：480px 宽时 5 个「2026-06」会叠在一起。
+  const xTicks = Math.min(X_TICKS, length, timeTickCount(chartWidth))
   const activePoint = active === null ? null : shown[active]!
   const lastValue = kpi && shown.length > 0 ? pointValue(shown[shown.length - 1]!, kpi.series) : null
   const markAt = active ?? length - 1
@@ -300,6 +304,7 @@ export function SeriesExplorer({
           ) : (
             <>
               <div
+                ref={chartRef}
                 className="k-sx-chart"
                 style={{ height: chartHeight }}
                 role="slider"
