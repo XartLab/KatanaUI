@@ -89,30 +89,116 @@ export function makePlot(count: number, range: Domain, options: PlotOptions): Pl
 
 const fix = (n: number) => n.toFixed(2)
 
-/** 折线路径：遇到非有限数断开（断成几段，不连过去）。 */
-export function linePath(values: readonly number[], plot: Plot): string {
+/**
+ * 缺数据的画法（#283，图表契约「缺数据」）：序列里的值可以是 `null`。
+ * `'break'` 断开（默认，不画假数据）；`'connect'` 连过去；`{ maxGap: n }` 连续缺的点数不超过 n 才连，更长的缺口断开。
+ * 开头与结尾的缺口不画。柱不受影响（柱缺一根就是少一根）。
+ */
+export type GapMode = 'break' | 'connect' | { readonly maxGap: number }
+
+/** 一个序列值：`null` 是缺数据。 */
+export type SeriesValue = number | null
+
+/** 缺口最长连多少个点：break 是 0，connect 不设限，maxGap 取整（负数与 NaN 当 0）。 */
+export function gapLimit(gaps: GapMode): number {
+  if (gaps === 'connect') return Infinity
+  if (gaps === 'break') return 0
+  return Number.isNaN(gaps.maxGap) ? 0 : Math.max(0, Math.floor(gaps.maxGap))
+}
+
+/**
+ * 折线路径。`null` 与非有限数是缺口，按 gaps 画（默认 'break'：断成几段，不连过去）；开头与结尾的缺口不画。
+ * 不带 null 的旧调用输出的字符串与改动前逐字相同（series.test 对拍旧实现）。
+ */
+export function linePath(values: readonly SeriesValue[], plot: Plot, gaps: GapMode = 'break'): string {
+  const limit = gapLimit(gaps)
   let d = ''
-  let pen = false
+  let missing = 0
   values.forEach((value, index) => {
-    if (!Number.isFinite(value)) {
-      pen = false
+    if (value === null || !Number.isFinite(value)) {
+      missing++
       return
     }
-    d += `${pen ? 'L' : 'M'}${fix(plot.xAt(index))},${fix(plot.yAt(value))}`
-    pen = true
+    d += `${d !== '' && missing <= limit ? 'L' : 'M'}${fix(plot.xAt(index))},${fix(plot.yAt(value))}`
+    missing = 0
   })
   return d
 }
 
-/** 折线下面到 baseline 的面积（baseline 是数值，通常 0 或区间下沿）。跳过非有限数，把剩下的点连成一块；要断开的序列别用它。 */
-export function areaPath(values: readonly number[], plot: Plot, baseline: number): string {
-  const clean = values.map((value, index) => [index, value] as const).filter(([, value]) => Number.isFinite(value))
-  if (clean.length < 2) return ''
+/**
+ * 折线下面到 baseline 的面积（baseline 是数值，通常 0 或区间下沿）。
+ * `null` 是缺口，按 gaps 画（默认 'break'：每段各自闭合成一块；connect 连成一块；maxGap 缺口不长于它才连）；开头与结尾的缺口不画；不足两个点的一段不画。
+ * 其余非有限数（NaN）沿用旧行为：跳过、剩下的点连成一块（不带 null 的旧调用输出不变）。
+ */
+export function areaPath(
+  values: readonly SeriesValue[],
+  plot: Plot,
+  baseline: number,
+  gaps: GapMode = 'break',
+): string {
+  const limit = gapLimit(gaps)
+  const segments: (readonly [number, number])[][] = []
+  let current: (readonly [number, number])[] = []
+  let missing = 0
+  values.forEach((value, index) => {
+    if (value === null) {
+      missing++
+      return
+    }
+    if (!Number.isFinite(value)) return
+    if (current.length > 0 && missing > limit) {
+      segments.push(current)
+      current = []
+    }
+    current.push([index, value] as const)
+    missing = 0
+  })
+  segments.push(current)
   const y0 = fix(plot.yAt(baseline))
-  const line = clean.map(([index, value], i) => `${i === 0 ? 'M' : 'L'}${fix(plot.xAt(index))},${fix(plot.yAt(value))}`)
-  const first = fix(plot.xAt(clean[0]![0]))
-  const last = fix(plot.xAt(clean[clean.length - 1]![0]))
-  return `${line.join('')}L${last},${y0}L${first},${y0}Z`
+  return segments
+    .filter((segment) => segment.length >= 2)
+    .map((segment) => {
+      const line = segment.map(
+        ([index, value], i) => `${i === 0 ? 'M' : 'L'}${fix(plot.xAt(index))},${fix(plot.yAt(value))}`,
+      )
+      const first = fix(plot.xAt(segment[0]![0]))
+      const last = fix(plot.xAt(segment[segment.length - 1]![0]))
+      return `${line.join('')}L${last},${y0}L${first},${y0}Z`
+    })
+    .join('')
+}
+
+/**
+ * 被缺口隔成单个点的有数点（前后都没有连着它的点）：折线路径对它只有一个 M，什么也画不出来，调用方用它补一个圆点，免得有数的点看不见。
+ * 画法与 linePath 一样：null 与非有限数是缺口，按 gaps 判断连不连；connect 时只有整条序列只剩一个有数点才会有。
+ */
+export function isolatedPoints(values: readonly SeriesValue[], gaps: GapMode = 'break'): number[] {
+  const limit = gapLimit(gaps)
+  const out: number[] = []
+  let run: number[] = []
+  let missing = 0
+  const flush = () => {
+    if (run.length === 1) out.push(run[0]!)
+    run = []
+  }
+  values.forEach((value, index) => {
+    if (value === null || !Number.isFinite(value)) {
+      missing++
+      return
+    }
+    if (run.length > 0 && missing > limit) flush()
+    run.push(index)
+    missing = 0
+  })
+  flush()
+  return out
+}
+
+/** 单个点的圆点：长度为 0 的一段路径（M x,y h0），配 stroke-linecap="round" 画成一个圆；与线同一个比例尺。 */
+export function lonePath(values: readonly SeriesValue[], plot: Plot, gaps: GapMode = 'break'): string {
+  return isolatedPoints(values, gaps)
+    .map((index) => `M${fix(plot.xAt(index))},${fix(plot.yAt(values[index] as number))}h0`)
+    .join('')
 }
 
 /** 位置占整宽的百分比，给 HTML 叠层用。 */

@@ -9,17 +9,19 @@ import { useRef, useState, type PointerEvent } from 'react'
 import { cn } from '../lib/cn.ts'
 import { useLineExtend, type LinePoint } from '../lib/live-line.ts'
 import { useValueFlash } from '../lib/live.ts'
-import { useScrubber } from '../lib/use-scrubber.ts'
 import { ToggleGroup, ToggleGroupItem } from '../primitives/toggle-group.tsx'
 import { BrushStrip, type BrushLabels } from './brush-chart.tsx'
 import { clampWindow, type BrushWindow } from '../lib/chart/brush-model.ts'
 import { ChartActions, type ChartActionsLabels } from '../lib/chart/chart-kit/chart-actions.tsx'
+import { ChartThresholdLabels, ChartThresholdMarks } from '../lib/chart/chart-kit/chart-threshold.tsx'
+import { layoutThresholds, type ChartThresholdSpec } from '../lib/chart/chart-kit/chart-threshold-model.ts'
 import { DotFill, useDotId } from '../lib/chart/chart-kit/dot-fill.tsx'
+import { useChartCrosshair } from '../lib/chart/chart-kit/use-chart-crosshair.ts'
 import { EndMarker } from '../lib/chart/chart-kit/end-marker.tsx'
 import { LcdTooltip } from '../lib/chart/chart-kit/lcd-tooltip.tsx'
 import { PlotGrid, PlotYAxis } from '../lib/chart/chart-kit/plot-axes.tsx'
 import { canLog, defaultTimeTicks, drawdownY, equityPlot, timeX, type EquityScale } from './equity-curve-model.ts'
-import { linePath, pct, PLOT_W } from '../lib/chart/series-geometry.ts'
+import { areaPath, linePath, lonePath, pct, PLOT_W, type GapMode, type Plot } from '../lib/chart/series-geometry.ts'
 
 export type EquityCurvePoint = {
   /** 这一点的时刻（毫秒）：横轴按它摆。 */
@@ -34,6 +36,12 @@ export type EquityCurvePoint = {
   drawdownText: string
 }
 
+/** 传给 `points` 的点：比 EquityCurvePoint 多允许缺数据。`equity` 为 `null` 是这一刻没数（按 `gaps` 画：默认断开，不画假数据）；`drawdown` 为 `null` 时镜像回撤面在这里断开。EquityCurvePoint 仍然可以直接传。 */
+export type EquityCurveInputPoint = Omit<EquityCurvePoint, 'equity' | 'drawdown'> & {
+  equity: number | null
+  drawdown: number | null
+}
+
 export type EquityCurveLabels = {
   /** 回撤的名字（图例、提示窗、表头）。 */
   drawdown: string
@@ -45,7 +53,7 @@ export type EquityCurveLabels = {
 }
 
 export type EquityCurveProps = {
-  points: readonly EquityCurvePoint[]
+  points: readonly EquityCurveInputPoint[]
   /** 标题：一行只写名字，后面跟图例。 */
   title: string
   /** 口径与读法，放在标题的悬停提示里，不占一行。 */
@@ -53,7 +61,7 @@ export type EquityCurveProps = {
   /** 上区那条线叫什么（图例与提示窗：权益 / 净盈亏）。 */
   name: string
   /** 基准线：与 points 一一对应的数值；不给就不画。 */
-  benchmark?: { name: string; values: readonly number[] }
+  benchmark?: { name: string; values: readonly (number | null)[] }
   /** 整张图的读屏名。 */
   label: string
   /** 纵轴刻度与基准读数的写法（按币种位数）。 */
@@ -72,6 +80,12 @@ export type EquityCurveProps = {
   onCopyImage?: (chart: HTMLElement) => void
   /** 来源与口径行（读自哪里、几点的数）。 */
   source?: string
+  /** 缺数据（`null`）怎么画：'break' 断开（默认）、'connect' 连过去、`{ maxGap: n }` 缺口不超过 n 个点才连。权益线、基准线与回撤面都按它。 */
+  gaps?: GapMode
+  /** 阈值线与阈值带（图表契约「阈值」）：点阈值是虚线、悬停变实线、右端标 label；区间阈值是纹理带。在纵轴范围之外的只在上沿或下沿留记号，不撑大纵轴。 */
+  thresholds?: readonly ChartThresholdSpec[]
+  /** 联动组（lib/link-group）：同组的图共用十字线时刻，指针在一张上走，另一张同一时刻画线；null 或不给是不联动。 */
+  linkGroup?: string | null
   className?: string
 }
 
@@ -119,6 +133,9 @@ export function EquityCurve({
   onFullscreen,
   onCopyImage,
   source,
+  gaps,
+  thresholds,
+  linkGroup = null,
   className,
 }: EquityCurveProps) {
   const total = points.length
@@ -138,28 +155,59 @@ export function EquityCurve({
   const window = clampWindow(windowState ?? [0, total], total, 2)
   const shown = points.slice(window[0], window[1])
   const count = shown.length
-  const scrub = useScrubber({ count, index: hover, onIndexChange: setHover })
+  const {
+    scrub,
+    time: crossTime,
+    linked,
+  } = useChartCrosshair({
+    group: linkGroup,
+    times: shown.map((point) => point.time),
+    index: hover,
+    onIndexChange: setHover,
+  })
   if (total === 0 || count === 0) return null
 
+  // null 是缺数据：画线时按 gaps 处理；求纵轴范围、判断能不能用对数轴时只看有数的点。
   const equities = shown.map((point) => point.equity)
   const bench = benchmark === undefined ? null : benchmark.values.slice(window[0], window[1])
-  const logOk = canLog([...equities, ...(bench ?? [])])
+  const known = (values: readonly (number | null)[]) => values.filter((value): value is number => value !== null)
+  const logOk = canLog([...known(equities), ...known(bench ?? [])])
   const mode: EquityScale = scale === 'log' && logOk ? 'log' : 'linear'
   const start = shown[0]!.time
   const end = shown[count - 1]!.time
   const xAt = (index: number) => timeX(shown[index]!.time, start, end)
-  const plot = equityPlot([...equities, ...(bench ?? [])], mode, EQUITY_H, PAD, xAt)
-  const deepest = Math.min(0, ...shown.map((point) => point.drawdown))
+  const plot = equityPlot([...known(equities), ...known(bench ?? [])], mode, EQUITY_H, PAD, xAt)
+  const deepest = Math.min(0, ...known(shown.map((point) => point.drawdown)))
   const deepestPoint = shown.find((point) => point.drawdown === deepest)!
   const zeroY = 4
   const ddY = (value: number) => drawdownY(value, deepest, DRAWDOWN_H - 6, zeroY)
-  const ddLine = shown.map((point, index) => `${index === 0 ? 'M' : 'L'}${xAt(index)},${ddY(point.drawdown)}`).join('')
-  const ddArea = deepest === 0 ? '' : `${ddLine}L${xAt(count - 1)},${zeroY}L${xAt(0)},${zeroY}Z`
+  // 没有 null 时仍是原来的那串路径（不过 toFixed），旧调用的截图一个像素都不变；有 null 才走 areaPath 按 gaps 分段。
+  const ddHasGap = shown.some((point) => point.drawdown === null)
+  const ddPlot: Plot = { count, domain: [deepest, 0], xAt, yAt: ddY, step: PLOT_W, ticks: [] }
+  const ddArea =
+    deepest === 0
+      ? ''
+      : ddHasGap
+        ? areaPath(
+            shown.map((point) => point.drawdown),
+            ddPlot,
+            0,
+            gaps,
+          )
+        : `${shown.map((point, index) => `${index === 0 ? 'M' : 'L'}${xAt(index)},${ddY(point.drawdown!)}`).join('')}L${xAt(count - 1)},${zeroY}L${xAt(0)},${zeroY}Z`
   const active = scrub.index
   const lastIndex = count - 1
-  const marked = shown[active ?? lastIndex]!
-  const lineCoords = equities.map((value, index) => [plot.xAt(index), plot.yAt(value)] as const)
-  const benchCoords = (bench ?? []).map((value, index) => [plot.xAt(index), plot.yAt(value)] as const)
+  // 末点：没悬停时是最后一个有数的点（最后几个是 null 就停在最后有数的那里），悬停在 null 上不画点。
+  const lastKnown = equities.findLastIndex((value) => value !== null)
+  const markedIndex = active ?? (lastKnown === -1 ? lastIndex : lastKnown)
+  const marked = shown[markedIndex]!
+  // 过场与对拍用的是数：null 换成 NaN（非有限的坐标让线直接换，不做延伸过场）。
+  const lineValues = equities.map((value) => value ?? Number.NaN)
+  const benchValues = bench?.map((value) => value ?? Number.NaN)
+  const lineCoords = lineValues.map((value, index) => [plot.xAt(index), plot.yAt(value)] as const)
+  const benchCoords = (benchValues ?? []).map((value, index) => [plot.xAt(index), plot.yAt(value)] as const)
+  const thresholdItems = thresholds ? layoutThresholds(thresholds, plot, EQUITY_H) : []
+  const crossInRange = crossTime !== null && crossTime >= start && crossTime <= end
   const ticks = (xTicks ?? ((a, b) => defaultTimeTicks(a, b, 5, formatTime)))(start, end)
 
   // 悬停取横向最近的点（点不等距，不能按格数换算）；同一时刻的几笔取最后那笔。
@@ -170,11 +218,11 @@ export function EquityCurve({
     let nearest = 0
     for (let index = 1; index < count; index++)
       if (Math.abs(xAt(index) - at) <= Math.abs(xAt(nearest) - at)) nearest = index
-    setHover(nearest)
+    scrub.set(nearest)
   }
   const change = (next: BrushWindow) => {
     setWindow(next)
-    setHover(null)
+    scrub.set(null)
     ;(onValueChange ?? onWindowChange)?.(next)
   }
 
@@ -236,7 +284,7 @@ export function EquityCurve({
                 <tr key={`${point.time}-${index}`}>
                   <th scope="row">{point.title}</th>
                   <td>{point.equityText}</td>
-                  {bench && <td>{axis(bench[index]!)}</td>}
+                  {bench && <td>{bench[index] === null ? '—' : axis(bench[index]!)}</td>}
                   <td>{point.drawdownText}</td>
                 </tr>
               ))}
@@ -252,7 +300,7 @@ export function EquityCurve({
             aria-label={label}
             aria-valuemin={0}
             aria-valuemax={lastIndex}
-            aria-valuenow={active ?? lastIndex}
+            aria-valuenow={markedIndex}
             aria-valuetext={`${marked.title}  ${marked.equityText}`}
             data-slot="equity-main"
             tabIndex={0}
@@ -263,40 +311,60 @@ export function EquityCurve({
           >
             <svg viewBox={`0 0 ${PLOT_W} ${EQUITY_H}`} preserveAspectRatio="none" aria-hidden="true">
               <PlotGrid plot={plot} />
+              <ChartThresholdMarks items={thresholdItems} />
               {bench && (
                 <ExtendingLine
                   className="k-eq-bench"
                   slot="equity-bench"
-                  d={linePath(bench, plot)}
-                  values={bench}
+                  d={linePath(bench, plot, gaps)}
+                  values={benchValues!}
                   coords={benchCoords}
+                />
+              )}
+              {lonePath(equities, plot, gaps) && (
+                <path
+                  className="k-eq-line"
+                  data-slot="equity-lone"
+                  d={lonePath(equities, plot, gaps)}
+                  strokeLinecap="round"
                 />
               )}
               <ExtendingLine
                 className="k-eq-line"
                 slot="equity-line"
-                d={linePath(equities, plot)}
-                values={equities}
+                d={linePath(equities, plot, gaps)}
+                values={lineValues}
                 coords={lineCoords}
               />
             </svg>
             <PlotYAxis plot={plot} format={axis} />
-            <EndMarker
-              x={plot.xAt(active ?? lastIndex)}
-              y={plot.yAt(marked.equity)}
-              side={(active ?? lastIndex) > count / 2 ? 'left' : 'right'}
-              value={active === null ? marked.equityText : undefined}
-              // 跟着最新点时末点随线滑到新位置（和线的延伸同一档时长）；悬停看历史时不滑，免得拖影。
-              style={
-                active === null
-                  ? {
-                      transition:
-                        'left var(--dur-reorder) var(--ease-snappy), top var(--dur-reorder) var(--ease-snappy)',
-                    }
-                  : undefined
-              }
-              flash={active === null ? endFlash : undefined}
-            />
+            <ChartThresholdLabels items={thresholdItems} />
+            {marked.equity !== null && (
+              <EndMarker
+                x={plot.xAt(markedIndex)}
+                y={plot.yAt(marked.equity)}
+                side={markedIndex > count / 2 ? 'left' : 'right'}
+                value={active === null ? marked.equityText : undefined}
+                // 跟着最新点时末点随线滑到新位置（和线的延伸同一档时长）；悬停看历史时不滑，免得拖影。
+                style={
+                  active === null
+                    ? {
+                        transition:
+                          'left var(--dur-reorder) var(--ease-snappy), top var(--dur-reorder) var(--ease-snappy)',
+                      }
+                    : undefined
+                }
+                flash={active === null ? endFlash : undefined}
+              />
+            )}
+            {active === null && linked && crossInRange && (
+              <span
+                className="k-plot-cross"
+                data-slot="equity-cross"
+                data-linked=""
+                style={{ left: pct(timeX(crossTime, start, end)) }}
+              />
+            )}
             {active !== null && (
               <>
                 <span className="k-plot-cross" data-slot="equity-cross" style={{ left: pct(xAt(active)) }} />
@@ -306,7 +374,15 @@ export function EquityCurve({
                   title={marked.title}
                   rows={[
                     { key: 'equity', label: name, value: marked.equityText },
-                    ...(bench ? [{ key: 'bench', label: benchmark!.name, value: axis(bench[active]!) }] : []),
+                    ...(bench
+                      ? [
+                          {
+                            key: 'bench',
+                            label: benchmark!.name,
+                            value: bench[active] === null ? '—' : axis(bench[active]!),
+                          },
+                        ]
+                      : []),
                     { key: 'dd', label: labels.drawdown, value: marked.drawdownText },
                   ]}
                 />
@@ -347,7 +423,7 @@ export function EquityCurve({
       )}
 
       <BrushStrip
-        values={points.map((point) => point.equity)}
+        values={points.map((point) => point.equity ?? Number.NaN)}
         value={window}
         onValueChange={change}
         formatX={(index) => points[index]!.title}

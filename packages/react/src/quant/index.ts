@@ -68,7 +68,13 @@ export * from '../lib/chart/format/index.ts'
 // 时间序列与盈亏的件（#1917）。功能参照 Arc（uiarc.dev，2026-11-14 读），只取功能，实现原创。
 export { BrushChart, BrushStrip, type BrushChartProps, type BrushLabels, type BrushStripProps } from './brush-chart.tsx'
 export type { BrushWindow } from '../lib/chart/brush-model.ts'
-export { EquityCurve, type EquityCurveLabels, type EquityCurvePoint, type EquityCurveProps } from './equity-curve.tsx'
+export {
+  EquityCurve,
+  type EquityCurveInputPoint,
+  type EquityCurveLabels,
+  type EquityCurvePoint,
+  type EquityCurveProps,
+} from './equity-curve.tsx'
 export {
   CalendarHeatmap,
   type CalendarDay,
