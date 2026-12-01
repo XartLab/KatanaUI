@@ -1,6 +1,8 @@
 /* SPDX-License-Identifier: MIT */
 /* ParallelAttempts（KATANAview #1908）：运行中的条是中性墨色，跑完是 ok、失败是 danger 且停在失败处；最优是 ok 色小标，选中是左边一道强调线。 */
 .k-pa {
+  /* 行的排布看件自己的宽度（容器查询），不看整页：放进 240px 的面板也换成两行。 */
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -99,6 +101,8 @@
 .k-pa-state {
   grid-area: state;
   display: inline-flex;
+  min-width: 0;
+  text-align: end;
   align-items: center;
   justify-content: flex-end;
   gap: 4px;
@@ -153,9 +157,16 @@
   color: var(--k-content-secondary-foreground);
   text-align: center;
 }
-@media (max-width: 560px) {
+/* 三种状态盖在列表的位置上：一块带边框的区，至少三行高。 */
+.k-pa-statebox {
+  position: relative;
+  min-height: 96px;
+  border: var(--hairline);
+}
+@container (max-width: 560px) {
+  /* 窄时名字至少留一半：运行中的长步骤字（「第 5 / 8 年 · 2019-03-15 → 2026-11-30」）最多占 45%、可以折行，不把名字挤成四行（#289 最坏情况）。 */
   .k-pa-row {
-    grid-template-columns: 1fr auto auto;
+    grid-template-columns: minmax(0, 1fr) fit-content(45%) auto;
     grid-template-areas: 'name state use' 'bar bar bar' 'note note note';
   }
   .k-pa-approach {

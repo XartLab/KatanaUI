@@ -13,6 +13,23 @@
   height: auto;
   overflow: visible;
 }
+.k-pscatter-plot {
+  position: relative;
+  min-width: 0;
+}
+.k-pscatter[data-fill] {
+  height: 100%;
+  min-height: 0;
+}
+.k-pscatter[data-fill] > .k-pscatter-plot {
+  flex: 1 1 0;
+  min-height: 0;
+}
+.k-pscatter[data-fill] .k-pscatter-svg {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+}
 .k-pscatter-dot {
   fill: var(--k-dot, var(--k-content-tertiary-foreground));
   cursor: pointer;
@@ -33,20 +50,6 @@
 .k-pscatter-dot[data-selected] {
   stroke: var(--k-content-primary-foreground);
   stroke-width: 2;
-}
-.k-pscatter-bar {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--k-content-secondary-foreground);
-  font: var(--text-caption) var(--font-sans-small);
-  font-variant-numeric: tabular-nums;
-}
-.k-pscatter-ramp {
-  display: inline-block;
-  width: 140px;
-  height: 8px;
-  border-radius: var(--radius-sm);
 }
 .k-pscatter-readout {
   display: flex;

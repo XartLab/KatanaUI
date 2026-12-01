@@ -1581,6 +1581,7 @@ export const PAGES: readonly DocPage[] = [
       },
     ],
     states: [
+      '图表契约（#289）：loading / error / 空（labels.empty）盖在矩阵的位置上；色例换成共用色标图例（五档顺序，最少 · 一半 · 最多的只数，两端仍是「少 / 多」）；题材名放不下出省略号、悬停出全名；件宽不到 480px 时不画角上的名次（读屏名里仍有）。',
       '字色按档换：0–2 档主文字色，3–4 档（浅灰底）换深色字（selectable-bold-foreground-selected），Graphite 与 Console 都过 4.5:1。',
       '悬停：格子内描 1px 分隔粗线；选中：内描 1px 主文字色；键盘焦点：外描 1px，偏移 1px。',
       '没有数据的格不写字，读屏读调用方写的「没有数据」句子。',
@@ -1703,6 +1704,11 @@ export const PAGES: readonly DocPage[] = [
         note: '放在 PanelFrame 里用，件自己撑满容器的高度（排布按真实像素算，随容器改变重排）。',
         rows: [
           {
+            name: 'loading / loadingText / error / emptyDescription',
+            type: 'ChartStatusProps',
+            desc: '图表契约的三种状态（#289）：加载 200ms 后才出标记、出错带原始错误与重试；空的标题沿用原有的空文字。',
+          },
+          {
             name: 'items',
             type: 'HeatmapItem[]',
             desc: '{ symbol, name, group?, logo?, price?, size: Record<键, number>, value: Record<键, number | null> }（旧名 code 留一个版本，@deprecated）。size 里不是正数的格子不画；value 是 null 画成灰（没有数）；没有 group 的品种归到 labels.other，所有品种都没有 group 就不分组、也不出视图切换。',
@@ -1756,6 +1762,7 @@ export const PAGES: readonly DocPage[] = [
       },
     ],
     states: [
+      '图表契约（#289）：loading / error / 空（labels.empty）盖在格子区上；底部色标是共用的色标图例（七档逐档写数，宽不到 360px 只留两端与中点，点一档隐去、悬停预览照旧）；外框 < 160 不画汇总、工具条与色标，< 50 再不画组头。悬停卡片不换成 LcdTooltip（逐格读数卡，带徽标与价格）。',
       '色阶七档（−3…+3）：档 0 是以零为中心的中性灰，边界在 (k ± 0.5) × 档宽；最外两档一头开口。',
       '格子够大才写字：宽 ≥ 40、高 ≥ 24 写代码，高 ≥ 40 再写一行读数；更小的靠悬停。字色按底色亮度现算黑白。',
       '图例点一档：这一档的格子隐藏（位置保留，不重排），色块变淡、边界值划线；再点恢复。切着色指标时全部恢复。',
@@ -1879,6 +1886,7 @@ export const PAGES: readonly DocPage[] = [
       { part: 'distributionBarHeight', note: '纯函数：柱高（px），按最大档归一并扣掉柱顶那一行。' },
     ],
     states: [
+      '图表契约（#289）：loading / error / 空（empty 是字符串时）盖在柱区上，档名照写、柱不画；状态层按柱区高度少写几样，96px 里出错也不压到轴；height="fill" 时分三档（< 160 不画汇总行，< 50 只画柱）。档名放不下截断，悬停出全名。',
       '有数据：每档一列，柱色跟档的色调（up / down / muted / accent），柱顶是家数。',
       '某档没有数（count 为 null）：不画柱，柱顶写「—」。',
       '汇总：给了 totals 才有，按 up / muted / down 的次序，没写名字的项不出现。',
@@ -3644,6 +3652,11 @@ export const PAGES: readonly DocPage[] = [
         note: '日期是不带时区的日历日 YYYY-MM-DD，用 @internationalized/date 的 CalendarDate 算（不碰本地时区）。样式在 theme/calendar-heatmap.css。年视图用的是整年的格子（一周一列），不是 12 个缩小月历（待定：第一版先做整年格子）。',
         rows: [
           {
+            name: 'loading / loadingText / error / emptyDescription',
+            type: 'ChartStatusProps',
+            desc: '图表契约的三种状态（#289）：加载 200ms 后才出标记、出错带原始错误与重试；空的标题沿用原有的空文字。',
+          },
+          {
             name: 'days',
             type: '{ date, value, open?, events? }[]',
             desc: 'value 没有数据传 null（与 0 持平分开）；open 为 false 是休市日；events 是事件点（tone 为 holding / high 的画琥珀点）。',
@@ -3693,6 +3706,7 @@ export const PAGES: readonly DocPage[] = [
       },
     ],
     states: [
+      '图表契约（#289）：loading / error / 空（给了 emptyText 时）盖在格子区上，月历照画空格；色例换成共用色标图例：收益视图五档发散（最小 · 0 · 最大，两端是 legend 的字），换手视图五档顺序灰（0 · 一半 · 最大），事件视图不画。格里的数比格宽时不压隔壁格，调用方宜写缩写。',
       '默认：开市日按收益着色，休市日灰底写「休」，今天描边。',
       '格色：发散色浅档是大多数，深档只给超月内 80 分位的格；全饱和不出现。',
       '换手视图：序数色，格从暗到亮。',
@@ -7256,6 +7270,18 @@ export const PAGES: readonly DocPage[] = [
         note: '文字全由 props 传：每个点的整句在 point.label 里，轴名在 axes。图是一个 role=group，每条轨迹一个 role=group，每个点一个带整句名的 role=img。',
         rows: [
           {
+            name: 'legend / legendPosition / defaultHidden',
+            type: 'ChartLegendLabels · auto | right | bottom · string[]',
+            desc: '给了 legend 用共用图例（不给照旧一排静态名字）；位置 auto 时容器 ≥ 560px 放右侧。',
+          },
+          { name: 'emptyText', type: 'string', desc: '空状态的标题（没有一条有点的轨迹）。' },
+          { name: 'height', type: "'fill'", desc: '填满外框，按像素画、变矮分三档；不给照旧 16:9。' },
+          {
+            name: 'loading / loadingText / error / emptyDescription',
+            type: 'ChartStatusProps',
+            desc: '图表契约的三种状态（#289）：加载 200ms 后才出标记、出错带原始错误与重试；空的标题沿用原有的空文字。',
+          },
+          {
             name: 'series',
             type: 'ScatterSeries[]',
             desc: '{ id, label, points: { x, y, label }[] }；点按时间从早到晚排。',
@@ -7274,13 +7300,14 @@ export const PAGES: readonly DocPage[] = [
       },
     ],
     states: [
+      '图表契约（#289）：loading / error / 空（emptyText）盖在绘图区上，轴与网格照画、不写刻度字；给了 legend 用共用图例（点一条隐去、Alt 加点或长按只看它、第 8 条起折进可点开的「其他」，颜色不变）；悬停或聚焦一个点出 LcdTooltip；height="fill" 时按像素画、分三档（< 160 不画图例与右上角按钮、轴名，< 50 只画点与线）。',
       '起点空心圈、中间小点、终点大实心圈加箭头；中间的点取 --k-heat-1 到 --k-heat-5（按时间分档），终点用强调色加辉光。',
       '悬停或聚焦一个点：该点描白边，别的轨迹变暗，读数行写这个点的整句。',
       '单点的轨迹只画一个点，没有连线与箭头。',
     ],
     donts: [
       '不要在没有时间顺序的数据上用它：连线表示先后。',
-      '不要放太多条轨迹（超过七条色板就循环、颜色重复）：轨迹交叠时看不清。',
+      '不要放太多条轨迹：第 8 条起都是 series-other 的灰（折进图例的「其他」），轨迹交叠时看不清。',
       '不要只靠颜色认哪条是哪条：图例与每个点的整句里都写了名字。',
     ],
     composition:
@@ -7305,6 +7332,17 @@ export const PAGES: readonly DocPage[] = [
         note: '文字与数值写法全由 props 传。横轴与单位都可受控（axis / unit + 回调），不给用内部状态。',
         rows: [
           {
+            name: 'legend / legendPosition',
+            type: 'ChartLegendLabels · auto | right | bottom',
+            desc: '给了就把赢 / 亏两类换成共用图例（可隐去、只看一类）；不给照旧在头里写色例。',
+          },
+          { name: 'height', type: "'fill'", desc: '填满外框，变矮分三档。' },
+          {
+            name: 'loading / loadingText / error / emptyDescription',
+            type: 'ChartStatusProps',
+            desc: '图表契约的三种状态（#289）：加载 200ms 后才出标记、出错带原始错误与重试；空的标题沿用原有的空文字。',
+          },
+          {
             name: 'trades',
             type: 'ExcursionTrade[]',
             desc: '{ id, pnl, pnlPct, mae, maePct, mfe, mfePct }：金额与百分比（小数）两套都要；mae ≤ 0、mfe ≥ 0，画图取绝对值。',
@@ -7327,6 +7365,7 @@ export const PAGES: readonly DocPage[] = [
       },
     ],
     states: [
+      '图表契约（#289）：loading / error / 空（labels.empty）盖在绘图区上；给了 legend 时赢 / 亏用共用图例（圆与方的色块，可隐去一类、Alt 加点或长按只看一类，汇总仍按全部算）；选中一笔出 LcdTooltip；height="fill" 时分三档（< 160 不画开关、图例与按钮，< 50 只画点）。',
       '默认：横轴 MAE，百分比；赢是圆、亏是方，持平是空心圆。',
       '悬停或聚焦后方向键：选中最近的点，白环加粗，读数区写这一笔的盈亏、MAE、MFE（金额与百分比）。',
       '切横轴或单位：选中清空，点与刻度重算。',
@@ -7424,6 +7463,11 @@ export const PAGES: readonly DocPage[] = [
         note: '文字与数值写法全由 props 传；周期可受控。',
         rows: [
           {
+            name: 'loading / loadingText / error / emptyDescription',
+            type: 'ChartStatusProps',
+            desc: '图表契约的三种状态（#289）：加载 200ms 后才出标记、出错带原始错误与重试；空的标题沿用原有的空文字。',
+          },
+          {
             name: 'samples',
             type: '{ time, value }[]',
             desc: 'time 毫秒时刻，value 小数收益；件把同一周期的样本复利。',
@@ -7450,6 +7494,7 @@ export const PAGES: readonly DocPage[] = [
       },
     ],
     states: [
+      '图表契约（#289）：loading / error / 空（labels.empty）盖在表的位置上；色条换成共用色标图例（−上限 · 0 · +上限）；月、季视图每格至少 52px，放不下整表横向滚，不让数叠在一起。',
       '默认：月视图，每格写收益，行尾加粗写全年合计。',
       '没有样本的周期是空格（不是 0%）；收益在零附近的格子中性灰。',
       '周视图：52 列放不下数字，格子只留颜色，表格自己横向滚动，数在读数区与 title。',
@@ -7481,6 +7526,11 @@ export const PAGES: readonly DocPage[] = [
         part: 'ParamSurfaceHeatmap',
         note: '数据（每组参数的各项指标）由调用方给，件不算优化。轴、目标值、切片都可受控。',
         rows: [
+          {
+            name: 'loading / loadingText / error / emptyDescription',
+            type: 'ChartStatusProps',
+            desc: '图表契约的三种状态（#289）：加载 200ms 后才出标记、出错带原始错误与重试；空的标题沿用原有的空文字。',
+          },
           {
             name: 'points',
             type: 'SurfacePoint[]',
@@ -7518,6 +7568,7 @@ export const PAGES: readonly DocPage[] = [
       },
     ],
     states: [
+      '图表契约（#289）：loading / error / 空（labels.empty）盖在格子区的位置上；色条换成共用色标图例，跨 0 时写 −上限 · 0 · +上限（跟着色一致），越小越好的指标两端对调；只有一格时只写一个数；列多于 12 时横轴隔列写。',
       '默认：前两个参数为轴，第一个指标为色；最优格琥珀环，它的邻格细琥珀框。',
       '悬停、聚焦或点一格（再点取消）：读数区列这格全部参数与指标；没选时读数区看最优格。',
       '右下「最优格的邻域」：邻格数、邻域均值、邻域方差、保留率；保留率低于 spikeBelow 标「孤峰」。',
@@ -7599,6 +7650,11 @@ export const PAGES: readonly DocPage[] = [
         note: '阈值与口径全由调用方给。',
         rows: [
           {
+            name: 'loading / loadingText / error / emptyDescription',
+            type: 'ChartStatusProps',
+            desc: '图表契约的三种状态（#289）：加载 200ms 后才出标记、出错带原始错误与重试；空的标题沿用原有的空文字。',
+          },
+          {
             name: 'checks',
             type: 'RobustnessCheck[]',
             desc: '{ id, name, value, threshold, op, format?, hint? }：op 是 gte / gt / lte / lt；value 为 null 是「未测出」。',
@@ -7613,6 +7669,7 @@ export const PAGES: readonly DocPage[] = [
       },
     ],
     states: [
+      '图表契约（#289）：loading / error / 空（labels.empty）盖在判定列表的位置上；加载与出错时不写结论与计数（不知道就不下结论）；行的排布按件自己的宽度（容器查询）。',
       '全部通过：头里「过门」加对勾。',
       '有失败：「未过门」加叉，失败的行写「未通过」。',
       '有未测出：那行写「未测出」，整组不过门。',
@@ -7676,6 +7733,7 @@ export const PAGES: readonly DocPage[] = [
       { part: 'countAttempts', note: '纯函数：各状态的个数。' },
     ],
     states: [
+      '图表契约（#289）：loading / error / 空（labels.empty）盖在列表的位置上，不画假行；行的排布按件自己的宽度（容器查询）换成两行，运行中的步骤字最多占 45%，不把名字挤成四行。',
       '排队：空条，写「排队」。',
       '运行中：中性墨色条到当前进度，右边写当前步。',
       '跑完：ok 色满条，写分数；最优的名字后标「最优」。',
@@ -7771,6 +7829,12 @@ export const PAGES: readonly DocPage[] = [
         part: 'ParamScatter',
         note: '文字全由 props 传。每个点是 role=button 的圆，读屏名是整句（两个参数、目标值，最优再加一句）；图右上有表格视图、导出、全屏三件（表格视图总有）。',
         rows: [
+          { name: 'emptyText / height', type: "string · 'fill'", desc: '空状态的标题；填满外框、变矮分三档。' },
+          {
+            name: 'loading / loadingText / error / emptyDescription',
+            type: 'ChartStatusProps',
+            desc: '图表契约的三种状态（#289）：加载 200ms 后才出标记、出错带原始错误与重试；空的标题沿用原有的空文字。',
+          },
           {
             name: 'points',
             type: 'ParamPoint[]',
@@ -7813,6 +7877,7 @@ export const PAGES: readonly DocPage[] = [
       },
     ],
     states: [
+      '图表契约（#289）：loading / error / 空（emptyText）盖在绘图区上；色条换成共用色标图例（两端与中点的数，发散时中点是 0）；悬停或聚焦一个点出 LcdTooltip；height="fill" 时分三档（< 160 不画色标、按钮与「跳到最优」，< 50 只画点）。',
       '点按目标值着色；最优点琥珀环，选中点白环加粗，悬停与聚焦描白边。',
       '点选后读数区写两个参数与目标值；选中的就是最优时再标「最优」。',
       '没有选点时读数区写 idle；没有有效的目标值时不画色条。',

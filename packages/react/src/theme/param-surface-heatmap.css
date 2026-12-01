@@ -107,20 +107,9 @@
   padding-left: 44px;
   text-align: center;
 }
-.k-ps-legend {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+/* 色标（共用的 chart-scale-legend）离格子区留一点。 */
+.k-ps-plot > .k-cscale {
   margin-top: 6px;
-  color: var(--k-content-secondary-foreground);
-  font: var(--text-caption) var(--font-sans-small);
-  font-variant-numeric: tabular-nums;
-}
-.k-ps-legend i {
-  display: inline-block;
-  width: 140px;
-  height: 8px;
-  border-radius: var(--radius-sm);
 }
 .k-ps-panel {
   display: flex;
@@ -179,9 +168,9 @@
   border-radius: var(--radius-pill);
   color: var(--k-status-warn-foreground);
 }
-.k-ps-empty {
-  margin: 0;
-  padding: var(--space-6);
-  color: var(--k-content-secondary-foreground);
-  text-align: center;
+/* 三种状态：没有格子可画时一块带边框的区，盖上状态。 */
+.k-ps-state {
+  position: relative;
+  min-height: 160px;
+  border: var(--hairline);
 }

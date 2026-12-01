@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+import { CalendarContract } from './chart-adopt'
 import { BrushChartContract, EquityCurveContract, HorizonChartContract } from './chart-adopt-ts.tsx'
 import { useState } from 'react'
 import { useScrubber } from '../../src/index.ts'
@@ -329,6 +330,7 @@ export function CalendarHeatmapDemo() {
         {DEMO_NOTE}场景照设计稿 Calendar 卡：格 34px，日期左上、数值右下、事件点左下（最多 3 个，更多写
         +n），休市日灰底写「休」，今天强调色描边； 收益色是发散色的浅档，只有超月内 80 分位的格用深档，涨跌色不上面积。
       </p>
+      <CalendarContract />
     </>
   )
 }

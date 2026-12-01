@@ -43,7 +43,7 @@ const CAL_EVENTS: Record<string, CalendarEvent[]> = {
   ],
 }
 
-const CAL_DAYS: CalendarDay[] = (() => {
+export const CAL_DAYS: CalendarDay[] = (() => {
   const next = seeded(7)
   const out: CalendarDay[] = []
   for (let ms = Date.UTC(2025, 10, 15); ms <= Date.UTC(2026, 10, 14); ms += 86_400_000) {
@@ -56,7 +56,7 @@ const CAL_DAYS: CalendarDay[] = (() => {
   return out
 })()
 
-const CAL_PROPS = {
+export const CAL_PROPS = {
   weekdayLabels: ['日', '一', '二', '三', '四', '五', '六'],
   monthLabels: Array.from({ length: 12 }, (_, i) => `${i + 1}月`),
   weekLabel: (week: number) => `W${week}`,

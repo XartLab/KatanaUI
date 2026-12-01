@@ -74,8 +74,8 @@ describe('变矮的三档（use-chart-tier）', () => {
 })
 
 describe('纵轴刻度数随高度', () => {
-  it('越矮刻度越少：<90 取 2，<140 取 3，否则 4', () => {
-    expect([40, 89, 90, 139, 140, 300].map(chartTickCount)).toEqual([2, 2, 3, 3, 4, 4])
+  it('越矮刻度越少：<110 取 2，<150 取 3，否则 4（#289 按真实面板高度校过）', () => {
+    expect([40, 109, 110, 149, 150, 300].map(chartTickCount)).toEqual([2, 2, 3, 3, 4, 4])
   })
 })
 
@@ -160,6 +160,7 @@ describe('图例的结构（ChartLegend）', () => {
     )
     expect(html.match(/<button/g)).toHaveLength(8)
     expect(html).toContain('aria-label="Other (13)"')
+    expect(html).toContain('aria-expanded="false"')
     expect(html).toContain(names(19))
     expect(html).toContain('data-kind="other"')
   })

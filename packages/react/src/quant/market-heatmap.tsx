@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: MIT
 import { useCallback, useId, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { cn } from '../lib/cn.ts'
+import { ChartState } from '../lib/chart/chart-kit/chart-state.tsx'
+import { chartStatus } from '../lib/chart/chart-kit/chart-status.ts'
+import { chartTierParts, useChartTier } from '../lib/chart/chart-kit/use-chart-tier.ts'
 import { RowContextMenu } from '../quotes/row-actions.tsx'
 import { layoutTreemap, type TreemapBlock } from '../quotes/treemap-model.ts'
 import { formatPrice } from '../lib/chart/format/index.ts'
@@ -31,6 +34,9 @@ export type {
 // 排布用包里矩形树图的 layoutTreemap（d3 squarify），着色档用它的 colorStep；格子里的徽标用 SymbolMark，工具条是分段控件，数量缩写用 formatVolume。
 // 样子（用户 2026-11-15 的校准）：底是 TradingView 的手感加 Arc 的卡片结构：顶上一行汇总读数，再是工具条，不加工业装饰；放在 PanelFrame 里用。
 // 文件拆分（G5）：类型 market-heatmap-types、工具条 -toolbar、一格 -cell、悬停卡片 -card、图例 -legend、副作用钩子 -hooks；这里留状态、排布与键盘。
+// 图表契约（#281，接入 2 #289）：三种状态（chart-state）盖在格子区上，不画假格子；底部色标是共用的色标图例（chart-scale-legend，七档、两端与中点的数，窄了只留这三个）；
+// 它本来就填满外框（flex 1），所以总按 use-chart-tier 分档：外框 < 160 不画汇总、工具条与图例，< 50 再不画组头，只剩格子。
+// 悬停卡片（HeatmapCard）不换成 LcdTooltip：它带徽标、价格、几项指标并跟着鼠标走（用户 2026-11-15 校准的 TradingView 手感），是逐格的读数卡，不是序列提示框。
 
 /** 组头的高（像素）。 */
 const HEAD_H = 22
@@ -54,6 +60,10 @@ export function MarketHeatmap({
   onDatasetChange,
   onOpenInScreener,
   onCopyImage,
+  loading = false,
+  loadingText,
+  error,
+  emptyDescription,
   className,
 }: MarketHeatmapProps) {
   // 旧名 code 映射到 symbol（@deprecated，留一个版本）。
@@ -63,6 +73,8 @@ export function MarketHeatmap({
   )
   const uid = useId()
   const figure = useRef<HTMLElement>(null)
+  const tier = useChartTier(figure)
+  const parts = chartTierParts(tier)
   const plot = useRef<HTMLDivElement>(null)
   const [sizeKey, setSizeKey] = useState(defaultSizeBy ?? sizeBy[0]?.key ?? '')
   const [colorKey, setColorKey] = useState(defaultColorBy ?? colorBy[0]?.key ?? '')
@@ -100,9 +112,9 @@ export function MarketHeatmap({
     return layoutTreemap(layoutItems, showGroups && drill === null, {
       width: box.width,
       height: box.height,
-      head: HEAD_H,
+      head: parts.axes ? HEAD_H : 0,
     })
-  }, [items, size, drill, showGroups, labels.other, box])
+  }, [items, size, drill, showGroups, labels.other, box, parts.axes])
 
   useInkContrast(figure, scheme)
 
@@ -131,11 +143,29 @@ export function MarketHeatmap({
     return { count: all.length, up, down }
   }, [all, color])
 
-  if (!size || !color || all.length === 0) {
+  const state = chartStatus({ error, loading }, !(!size || !color || all.length === 0)).state
+  if (state !== null || !size || !color) {
     return (
-      <div className={cn('k-mheat', className)} data-slot="market-heatmap" role="status">
-        <p className="k-mheat-empty">{labels.empty}</p>
-      </div>
+      <figure
+        ref={figure}
+        className={cn('k-mheat', className)}
+        data-slot="market-heatmap"
+        data-scheme={scheme}
+        data-tier={tier}
+        data-state={state ?? undefined}
+        aria-busy={loading || undefined}
+      >
+        {/* 格子区照样占位（高度同有数据时），状态盖在上面；plot 的 ref 留着，数据来了排布不用再量一次。 */}
+        <div className="k-mheat-plot" ref={plot}>
+          <ChartState
+            tier={tier}
+            {...{
+              state,
+              ...chartStatus({ loading, error, loadingText, emptyText: labels.empty, emptyDescription }, false).overlay,
+            }}
+          />
+        </div>
+      </figure>
     )
   }
 
@@ -183,75 +213,80 @@ export function MarketHeatmap({
       className={cn('k-mheat', className)}
       data-slot="market-heatmap"
       data-scheme={scheme}
+      data-tier={tier}
       onKeyDown={(event) => {
         if (event.key === 'Escape' && drill !== null) setDrill(null)
       }}
     >
-      <div className="k-mheat-summary">
-        <dl className="k-mheat-reads" data-slot="heatmap-summary">
-          {[
-            [labels.summary.count, summary.count, ''],
-            [labels.summary.up, summary.up, 'is-up'],
-            [labels.summary.down, summary.down, 'is-down'],
-          ].map(([name, value, tone]) => (
-            <div key={name} className="k-mheat-read">
-              <dt>{name}</dt>
-              <dd className={String(tone)}>{value}</dd>
-            </div>
-          ))}
-        </dl>
-        {showGroups && drill !== null ? (
-          <nav className="k-mheat-crumb" data-slot="heatmap-crumb" aria-label={labels.group}>
-            <button type="button" onClick={() => setDrill(null)}>
-              {labels.all}
-            </button>
-            <span aria-hidden="true">›</span>
-            <span aria-current="page">{drill}</span>
-          </nav>
-        ) : null}
-      </div>
-      <HeatmapToolbar
-        labels={labels}
-        sizeBy={sizeBy}
-        colorBy={colorBy}
-        size={size}
-        color={color}
-        onSizeKey={setSizeKey}
-        onColorKey={(next) => {
-          setColorKey(next)
-          setHiddenSteps(new Set())
-        }}
-        hasGroups={hasGroups}
-        grouped={grouped}
-        onGrouped={(next) => {
-          setGrouped(next)
-          setDrill(null)
-        }}
-        onFullscreen={() => {
-          const root = figure.current
-          if (!root) return
-          if (document.fullscreenElement === root) void document.exitFullscreen()
-          else void root.requestFullscreen?.()
-        }}
-        onCopyImage={
-          onCopyImage
-            ? () => {
-                if (figure.current) onCopyImage(figure.current)
-              }
-            : undefined
-        }
-        showLogo={showLogo}
-        setShowLogo={setShowLogo}
-        titleMode={titleMode}
-        setTitleMode={setTitleMode}
-        valueMode={valueMode}
-        setValueMode={setValueMode}
-        toolbar={toolbar}
-        datasets={datasets}
-        dataset={dataset}
-        onDatasetChange={onDatasetChange}
-        onOpenInScreener={onOpenInScreener}
-      />
+      {parts.legend && (
+        <div className="k-mheat-summary">
+          <dl className="k-mheat-reads" data-slot="heatmap-summary">
+            {[
+              [labels.summary.count, summary.count, ''],
+              [labels.summary.up, summary.up, 'is-up'],
+              [labels.summary.down, summary.down, 'is-down'],
+            ].map(([name, value, tone]) => (
+              <div key={name} className="k-mheat-read">
+                <dt>{name}</dt>
+                <dd className={String(tone)}>{value}</dd>
+              </div>
+            ))}
+          </dl>
+          {showGroups && drill !== null ? (
+            <nav className="k-mheat-crumb" data-slot="heatmap-crumb" aria-label={labels.group}>
+              <button type="button" onClick={() => setDrill(null)}>
+                {labels.all}
+              </button>
+              <span aria-hidden="true">›</span>
+              <span aria-current="page">{drill}</span>
+            </nav>
+          ) : null}
+        </div>
+      )}
+      {parts.actions && (
+        <HeatmapToolbar
+          labels={labels}
+          sizeBy={sizeBy}
+          colorBy={colorBy}
+          size={size}
+          color={color}
+          onSizeKey={setSizeKey}
+          onColorKey={(next) => {
+            setColorKey(next)
+            setHiddenSteps(new Set())
+          }}
+          hasGroups={hasGroups}
+          grouped={grouped}
+          onGrouped={(next) => {
+            setGrouped(next)
+            setDrill(null)
+          }}
+          onFullscreen={() => {
+            const root = figure.current
+            if (!root) return
+            if (document.fullscreenElement === root) void document.exitFullscreen()
+            else void root.requestFullscreen?.()
+          }}
+          onCopyImage={
+            onCopyImage
+              ? () => {
+                  if (figure.current) onCopyImage(figure.current)
+                }
+              : undefined
+          }
+          showLogo={showLogo}
+          setShowLogo={setShowLogo}
+          titleMode={titleMode}
+          setTitleMode={setTitleMode}
+          valueMode={valueMode}
+          setValueMode={setValueMode}
+          toolbar={toolbar}
+          datasets={datasets}
+          dataset={dataset}
+          onDatasetChange={onDatasetChange}
+          onOpenInScreener={onOpenInScreener}
+        />
+      )}
       <RowContextMenu
         actionsFor={
           cellActions
@@ -293,7 +328,7 @@ export function MarketHeatmap({
                 role="group"
                 aria-labelledby={block.name ? headingId : undefined}
               >
-                {showGroups && drill === null ? (
+                {showGroups && drill === null && parts.axes ? (
                   <button
                     type="button"
                     id={headingId}
@@ -391,21 +426,24 @@ export function MarketHeatmap({
           ) : null}
         </div>
       </RowContextMenu>
-      <HeatmapLegend
-        color={color}
-        unit={unit}
-        hiddenSteps={hiddenSteps}
-        labels={labels}
-        onPreview={setPreviewStep}
-        onToggle={(step) =>
-          setHiddenSteps((old) => {
-            const next = new Set(old)
-            if (next.has(step)) next.delete(step)
-            else next.add(step)
-            return next
-          })
-        }
-      />
+      {parts.legend && (
+        <HeatmapLegend
+          color={color}
+          scheme={scheme}
+          unit={unit}
+          hiddenSteps={hiddenSteps}
+          labels={labels}
+          onPreview={setPreviewStep}
+          onToggle={(step) =>
+            setHiddenSteps((old) => {
+              const next = new Set(old)
+              if (next.has(step)) next.delete(step)
+              else next.add(step)
+              return next
+            })
+          }
+        />
+      )}
     </figure>
   )
 }

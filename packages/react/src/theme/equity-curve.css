@@ -164,12 +164,3 @@
   flex-direction: column;
   min-height: 0;
 }
-/* 图例在右侧时图那一格从 0 起分宽度（不按内容宽），图例拿得到它的 25%（不少于 180px）；之前图的内容把图例挤成一条（#288 看图时发现）。 */
-.k-eq .k-clegend-layout[data-position='right'] .k-clegend-plot {
-  flex-basis: 0;
-}
-@container (min-width: 480px) {
-  .k-eq .k-clegend-layout[data-position='auto'] .k-clegend-plot {
-    flex-basis: 0;
-  }
-}

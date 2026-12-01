@@ -2,7 +2,7 @@
 import { ParallelAttempts, type Attempt } from '../../src/quant'
 
 // 示例数据：一次参数扫描的五组，分数是样本外夏普；数是手写的演示值。
-const ATTEMPTS: readonly Attempt[] = [
+export const ATTEMPTS: readonly Attempt[] = [
   { id: 'p1', name: '组 1', approach: 'fast=8 slow=30 stop=1.5', status: 'done', score: 1.12, took: 41_000 },
   {
     id: 'p2',
