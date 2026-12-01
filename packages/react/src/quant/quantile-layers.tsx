@@ -146,7 +146,8 @@ export function QuantileLayers({
     { loading, loadingText, emptyText, emptyDescription, error },
     [...sorted.map((layer) => layer.points), longShort].some((values) => values.some(finite)),
   )
-  const ready = status.ready
+  // 没数据又没给 emptyText（老调用）：照旧画一张空图，不盖状态、不返回 null。
+  const ready = status.ready || status.bare
   const fillId = useDotId('ql-fill')
   const drawn = sorted.length <= MAX_LINE_LAYERS
   const pad = parts.axes ? 12 : 2
@@ -196,7 +197,6 @@ export function QuantileLayers({
     .toSorted((a, b) => a.top - b.top)
   for (let i = 1; i < tailLabels.length; i++)
     tailLabels[i]!.top = Math.max(tailLabels[i]!.top, tailLabels[i - 1]!.top + TAIL_ROW)
-  if (status.bare) return null
 
   return (
     <figure

@@ -29,10 +29,21 @@ export type AnnotationEvent = {
 /** 分类色有几种（series-1..7），再多折进 series-other（同 series-colors 与图例）。 */
 export const CATEGORY_COLORS = 7
 
+/** 分类色，按序号（写全名，主题自检能认出是 token）。 */
+const CATEGORY_VARS = [
+  'var(--series-1)',
+  'var(--series-2)',
+  'var(--series-3)',
+  'var(--series-4)',
+  'var(--series-5)',
+  'var(--series-6)',
+  'var(--series-7)',
+] as const
+
 /** 分类序号对应的颜色。 */
 export const categoryColor = (category: number): string =>
   Number.isInteger(category) && category >= 0 && category < CATEGORY_COLORS
-    ? `var(--series-${category + 1})`
+    ? CATEGORY_VARS[category]!
     : 'var(--series-other)'
 
 /** 几个事件合起来取哪一类：条数最多的那类，并列取序号小的；都没有分类是 undefined。 */

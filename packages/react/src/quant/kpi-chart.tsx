@@ -183,7 +183,12 @@ export function KpiChart({
     time: crossTime,
     linked,
     linkedIndex,
-  } = useChartCrosshair({ group: linkTimes ? linkGroup : null, times: linkTimes ?? Array.from({ length: count }, (_, i) => i), index, onIndexChange })
+  } = useChartCrosshair({
+    group: linkTimes ? linkGroup : null,
+    times: linkTimes ?? Array.from({ length: count }, (_, i) => i),
+    index,
+    onIndexChange,
+  })
   const colors = assignSeries(series.map((line) => line.key))
   const hasData = hasKpiData(drawn)
   // 谁在盖着绘图区：出错 > 加载 > 没数据。加载与没数据时仍画网格，不画线、点与提示窗。

@@ -117,7 +117,8 @@ export function HorizonChart({
     { loading, loadingText, emptyText, emptyDescription, error },
     rows.some((row) => row.values.some((value) => value !== null && Number.isFinite(value))),
   )
-  const ready = status.ready
+  // 没数据又没给 emptyText（老调用）：照旧画一张空图，不盖状态、不返回 null。
+  const ready = status.ready || status.bare
   const shared = max ?? horizonMax(rows.map((row) => row.values))
   const active = ready ? scrub.index : null
   // 读数的格：自己在走取自己的，别的图在走取联动的那一格（只画线与右边一列，不出窗）。
@@ -125,7 +126,6 @@ export function HorizonChart({
   const crossX = shown === null ? 0 : makePlot(count, [0, 1], { height: 1, exact: true }).xAt(shown)
   const valueText = (value: number | null | undefined) =>
     value === undefined || value === null || !Number.isFinite(value) ? '—' : formatValue(value)
-  if (status.bare) return null
 
   return (
     <figure

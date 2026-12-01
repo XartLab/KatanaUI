@@ -34,7 +34,7 @@ import {
   type Plot,
 } from '../lib/chart/series-geometry.ts'
 import { defaultTimeTicks, timeX } from './equity-curve-model.ts'
-import { maxDrawdownSegment, type UnderwaterPoint } from './underwater-model.ts'
+import { maxDrawdownSegment } from './underwater-model.ts'
 
 export type UnderwaterChartLabels = {
   /** 回撤的名字（图例、提示窗）。 */

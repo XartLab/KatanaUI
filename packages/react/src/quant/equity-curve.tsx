@@ -20,7 +20,12 @@ import { ChartState } from '../lib/chart/chart-kit/chart-state.tsx'
 import { chartStatus, type ChartStatusProps } from '../lib/chart/chart-kit/chart-status.ts'
 import { CrosshairReadout } from '../lib/chart/chart-kit/crosshair-readout.tsx'
 import { tooltipRows, type TooltipMode, type TooltipSeries } from '../lib/chart/chart-kit/tooltip-rows.ts'
-import { chartTickCount, chartTierParts, useChartTier, useElementHeight } from '../lib/chart/chart-kit/use-chart-tier.ts'
+import {
+  chartTickCount,
+  chartTierParts,
+  useChartTier,
+  useElementHeight,
+} from '../lib/chart/chart-kit/use-chart-tier.ts'
 import { cn } from '../lib/cn.ts'
 import { useLineExtend, type LinePoint } from '../lib/live-line.ts'
 import { useValueFlash } from '../lib/live.ts'

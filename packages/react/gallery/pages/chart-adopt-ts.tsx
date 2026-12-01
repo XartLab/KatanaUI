@@ -111,10 +111,17 @@ function TierBoxes({ render }: { render: (height: number) => ReactNode }) {
     <div className="gal-stack" style={{ ...WIDE, gap: 12 }}>
       {[300, 120, 40].map((height) => (
         <div key={height} className="gal-stack" style={{ gap: 4, width: '100%' }}>
-          <span className="gal-cap" style={CAP}>外框 {height}px</span>
+          <span className="gal-cap" style={CAP}>
+            外框 {height}px
+          </span>
           <div
             data-gallery-tier={height}
-            style={{ width: '100%', height, overflow: 'hidden', border: '1px dashed var(--k-separable-tertiary-borderColor)' }}
+            style={{
+              width: '100%',
+              height,
+              overflow: 'hidden',
+              border: '1px dashed var(--k-separable-tertiary-borderColor)',
+            }}
           >
             {render(height)}
           </div>
@@ -130,7 +137,9 @@ function WorstCases({ cases }: { cases: readonly { name: string; node: ReactNode
     <div className="gal-stack" style={{ ...WIDE, gap: 16 }} data-gallery-worst="">
       {cases.map((item) => (
         <div key={item.name} className="gal-stack" style={{ gap: 4, width: '100%' }}>
-          <span className="gal-cap" style={CAP}>{item.name}</span>
+          <span className="gal-cap" style={CAP}>
+            {item.name}
+          </span>
           {item.node}
         </div>
       ))}
@@ -561,7 +570,11 @@ export function EquityCurveContract() {
       <Row name="变矮三档">
         <TierBoxes
           render={() =>
-            equity({ height: 'fill', legend: LEGEND, annotations: { events: EQ_EVENTS, tracks: EQ_TRACKS, label: '事件轨道' } })
+            equity({
+              height: 'fill',
+              legend: LEGEND,
+              annotations: { events: EQ_EVENTS, tracks: EQ_TRACKS, label: '事件轨道' },
+            })
           }
         />
       </Row>

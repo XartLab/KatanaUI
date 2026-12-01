@@ -316,7 +316,8 @@ export function BrushChart({
     { loading, loadingText, emptyText, emptyDescription, error },
     finiteOnly(values).length > 0,
   )
-  const ready = status.ready
+  // 没数据又没给 emptyText（老调用）：照旧画一张空图，不盖状态、不返回 null。
+  const ready = status.ready || status.bare
   const pad = parts.axes ? 8 : 2
   const plot = makePlot(slice.length, ready ? extent(finiteOnly(slice)) : [0, 1], {
     height: H,
@@ -333,7 +334,6 @@ export function BrushChart({
   const xTicks = Math.min(X_TICKS, slice.length)
   const [tableView, setTableView] = useState(false)
   const valueText = (v: SeriesValue) => (v !== null && Number.isFinite(v) ? formatValue(v) : '—')
-  if (status.bare) return null
   const endIndex = active ?? lastKnown
   const endValue = endIndex >= 0 ? at(endIndex) : null
 
