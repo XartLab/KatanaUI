@@ -372,8 +372,8 @@ importers:
         specifier: 4.10.2
         version: 4.10.2
       happo:
-        specifier: 7.2.3
-        version: 7.2.3(typescript@7.0.2)
+        specifier: 7.10.0
+        version: 7.10.0(typescript@7.0.2)
       pixelgate-cli:
         specifier: 0.2.0
         version: 0.2.0(patch_hash=8206728dfb938cb436f2161733df5e080c4b0db71c55232a0d8f08fcb4680e86)(@playwright/test@1.56.1)(@voidzero-dev/vite-plus-core@1.4.0(@types/node@22.20.5)(jiti@2.7.0)(typescript@7.0.2))(playwright-core@1.56.1)(playwright@1.56.1)(vitest@5.0.5)
@@ -2824,8 +2824,8 @@ packages:
   graceful-fs@4.2.12:
     resolution: {integrity: sha512-iuyGF2E4oafQfPsRrG2wtY2ILupMhvtdrhzrxB+0VcjsPpSPttpfYdjnGFGsTi5MaJFjI1jOKHPQ6UTbTj9TAw==}
 
-  happo@7.2.3:
-    resolution: {integrity: sha512-AfM0ykAoU0fLkMZyjF+KOzMmWbsc5kdcsiV/sfoU+RKVqgwJNvE+zEbgjdNESDrvasP3V3J0VrEJs7BQJ93LrA==}
+  happo@7.10.0:
+    resolution: {integrity: sha512-OF96xx+rlPclXnHHGQT5FhJHZZW9Tq0t/WOb6w7p8L2FFKCwwnMPSmf/sAohWF0xBcfm74K3WONKAhreie2lhg==}
     engines: {node: ^22.18.0 || >=24.0.0}
     hasBin: true
 
@@ -3157,8 +3157,8 @@ packages:
   minimist@1.2.8:
     resolution: {integrity: sha512-2yyAR8qBkN3YuheJanUpWC5U3bb5osDywNB8RzDVlDwDHbocAJveqqj1u8+SVD7jkWT4yvsHCpWqqWqAxb0zCA==}
 
-  modern-tar@0.8.6:
-    resolution: {integrity: sha512-LYSks0tNVqbtez/9OB0YFP6qLRSqkdAxJWOQpVaR67lNTbj2zNLyYpowkRMia5lXLCZKzxwoxkxH2MbbBR2aEg==}
+  modern-tar@0.8.7:
+    resolution: {integrity: sha512-q17gyzLiCw2wf/Rcl5c3EA5ynB2hOHb5+qMpbaILOQBaTiBx9bumfXC5sMk0wQrVoLtlBhW77dJTnLArlczsGg==}
     engines: {node: '>=18.0.0'}
 
   motion-dom@14.9.0:
@@ -6064,7 +6064,7 @@ snapshots:
 
   graceful-fs@4.2.12: {}
 
-  happo@7.2.3(typescript@7.0.2):
+  happo@7.10.0(typescript@7.0.2):
     dependencies:
       base64-stream: 1.0.0
       empathic: 2.1.0
@@ -6072,7 +6072,7 @@ snapshots:
       jose: 6.2.17
       limit-concur: 4.0.0
       mime-types: 3.0.2
-      modern-tar: 0.8.6
+      modern-tar: 0.8.7
       srcset: 5.0.3
       valibot: 1.5.0(typescript@7.0.2)
     transitivePeerDependencies:
@@ -6329,7 +6329,7 @@ snapshots:
 
   minimist@1.2.8: {}
 
-  modern-tar@0.8.6: {}
+  modern-tar@0.8.7: {}
 
   motion-dom@14.9.0:
     dependencies:
