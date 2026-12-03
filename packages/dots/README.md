@@ -1,0 +1,19 @@
+# @katana-ui/dots
+
+Dot-matrix animation engine for Katana UI: 25 patterns × 7 layouts × 8 dot shapes, with 14 presets named after workbench states (`connecting`, `syncing`, `thinking`, `streaming`, `live`, `progress`, `done`, `error`, `departures`…). The core is framework-free (`createDotField` drives a `<canvas>`); the React component lives in `@katana-ui/dots/react` and is also re-exported by `@katana-ui/react`.
+
+```tsx
+import { DotField } from '@katana-ui/dots/react'
+
+<DotField preset="connecting" label="Connecting to exchange" />
+<DotField preset="progress" value={0.62} label="Backfilling history" />
+```
+
+- One shared `requestAnimationFrame` for every field on the page; off-screen fields don't paint.
+- Dots snap to device pixels; colors come from tokens and follow the theme.
+- Presets serialize to JSON (`toPresetJson` / `fromPresetJson`); write your own pattern with `definePattern`.
+- Respects `prefers-reduced-motion`; `role=status`, or `role=progressbar` when `value` is given.
+
+Docs site with a playground: `pnpm --filter @katana-ui/dots dev:site`. Agent skill: `skills/dots/SKILL.md`.
+
+Inspired by [Dots Engine](https://dotsengine.dev) (public pages only; no code read or copied). MIT.

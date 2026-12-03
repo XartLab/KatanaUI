@@ -1,0 +1,907 @@
+// SPDX-License-Identifier: MIT
+// 文档：目录照 Dots Engine 的组织（开始 / 引擎 / 给 Agent / 参考），内容按本包写。每页一条一句，写数值和做法。
+import { useEffect, useState, type ReactNode } from 'react'
+import {
+  activeFieldCount,
+  definePattern,
+  DOT_FIELD_PRESET_NAMES,
+  DOT_FIELD_PRESETS,
+  DOT_LAYOUTS,
+  DOT_PATTERN_CATEGORY,
+  DOT_PATTERN_NAMES,
+  DOT_SHAPES,
+  DOT_TONE_COLOR,
+  toPresetJson,
+  type DotFieldPreset,
+  type DotLayout,
+  type DotPattern,
+  type DotPatternCategory,
+} from '../../src/index.ts'
+import { DotField } from '../../src/react.tsx'
+import { KIND_NAME, LAYOUT_SIZE } from '../examples.ts'
+import { Chips, Code, Demo, Fig, href } from '../ui.tsx'
+
+type DocPage = { slug: string; group: string; title: string; render: () => ReactNode }
+
+const INSTALL = `pnpm add "git+https://github.com/XartLab/KatanaUI.git#vX.Y.Z&path:packages/dots"`
+
+const FIRST = `import { DotField } from '@katana-ui/dots/react'
+
+export function ExchangeStatus() {
+  return <DotField preset="connecting" label="连接交易所" />
+}`
+
+const PRESET_NAME: Record<DotFieldPreset, string> = {
+  loading: '加载',
+  idle: '待命',
+  connecting: '连交易所',
+  syncing: '同步数据',
+  thinking: 'Agent 在想',
+  streaming: '行情在流',
+  typing: '在输入',
+  live: '实时心跳',
+  progress: '进度条',
+  'progress-ring': '进度环',
+  done: '完成',
+  error: '出错',
+  departures: '站牌',
+  life: '生命游戏',
+}
+
+function PatternCatalog() {
+  const [layout, setLayout] = useState<DotLayout>('circle')
+  const [kind, setKind] = useState<DotPatternCategory | 'all'>('all')
+  const kinds = ['all', ...new Set(Object.values(DOT_PATTERN_CATEGORY))] as (DotPatternCategory | 'all')[]
+  const [cols, rows] = LAYOUT_SIZE[layout]
+  return (
+    <>
+      <Chips items={DOT_LAYOUTS} value={layout} onChange={setLayout} label="布局" />
+      <div style={{ height: 8 }} />
+      <Chips items={kinds} value={kind} onChange={setKind} label="分类" names={{ all: '全部', ...KIND_NAME }} />
+      <Demo>
+        {DOT_PATTERN_NAMES.filter((p) => kind === 'all' || DOT_PATTERN_CATEGORY[p] === kind).map((pattern) => (
+          <a
+            key={pattern}
+            href={href('/playground', { example: `${pattern}-${layout}` })}
+            style={{ textDecoration: 'none' }}
+          >
+            <Fig caption={pattern}>
+              <DotField
+                pattern={pattern}
+                layout={layout}
+                cols={pattern === 'text' ? 23 : cols}
+                rows={pattern === 'text' ? 9 : rows}
+                text={pattern === 'text' ? 'OK' : undefined}
+                label={`图案 ${pattern}`}
+              />
+            </Fig>
+          </a>
+        ))}
+      </Demo>
+    </>
+  )
+}
+
+function LayoutMatrix() {
+  const [pattern, setPattern] = useState<DotPattern>('orbit')
+  return (
+    <>
+      <Chips
+        items={['orbit', 'snake', 'fill', 'ripple', 'plasma'] as DotPattern[]}
+        value={pattern}
+        onChange={setPattern}
+        label="图案"
+      />
+      <Demo>
+        {DOT_LAYOUTS.map((layout) => (
+          <Fig key={layout} caption={layout}>
+            <DotField
+              pattern={pattern}
+              layout={layout}
+              cols={LAYOUT_SIZE[layout][0]}
+              rows={LAYOUT_SIZE[layout][1]}
+              label={layout}
+            />
+          </Fig>
+        ))}
+      </Demo>
+      <Demo>
+        {DOT_SHAPES.map((shape) => (
+          <Fig key={shape} caption={shape}>
+            <DotField
+              pattern={pattern}
+              layout="circle"
+              shape={shape}
+              cols={9}
+              rows={9}
+              pitch={9}
+              size={6}
+              label={shape}
+            />
+          </Fig>
+        ))}
+      </Demo>
+    </>
+  )
+}
+
+function CrossfadeDemo() {
+  const [index, setIndex] = useState(0)
+  const steps: DotPattern[] = ['spinner', 'metaballs', 'radar', 'check']
+  return (
+    <Demo>
+      <DotField pattern={steps[index]} layout="circle" cols={11} rows={11} label={steps[index]} />
+      <button type="button" className="dz-btn" onClick={() => setIndex((i) => (i + 1) % steps.length)}>
+        换成 {steps[(index + 1) % steps.length]}
+      </button>
+    </Demo>
+  )
+}
+
+const STATES = ['connecting', 'syncing', 'done', 'error'] as const
+function StateMachineDemo() {
+  const [state, setState] = useState<(typeof STATES)[number]>('connecting')
+  return (
+    <Demo>
+      <DotField preset={state} layout="rounded" cols={11} rows={11} label={PRESET_NAME[state]} />
+      <Chips items={STATES} value={state} onChange={setState} label="状态" names={PRESET_NAME} />
+    </Demo>
+  )
+}
+
+const pulseRing = definePattern({
+  still: 0.4,
+  at: (cell, t) => {
+    const ring = Math.abs(cell.r - ((t * 0.8) % 1.3))
+    return ring < 0.12 ? 1 - ring / 0.12 : 0
+  },
+})
+const PULSE_RING_CODE = `import { definePattern } from '@katana-ui/dots'
+import { DotField } from '@katana-ui/dots/react'
+
+// 定义在组件外：每次渲染新建一个对象，会被当成换了图案。
+const pulseRing = definePattern({
+  still: 0.4, // 减少动态时停在第 0.4 秒
+  at: (cell, t) => {
+    const ring = Math.abs(cell.r - ((t * 0.8) % 1.3))
+    return ring < 0.12 ? 1 - ring / 0.12 : 0
+  },
+})
+
+export const Ring = () => <DotField pattern={pulseRing} layout="circle" cols={13} rows={13} label="扩散" />`
+
+function PerfDemo() {
+  const [count, setCount] = useState(24)
+  const [loops, setLoops] = useState(0)
+  useEffect(() => {
+    const id = setInterval(() => setLoops(activeFieldCount()), 500)
+    return () => clearInterval(id)
+  }, [])
+  return (
+    <>
+      <Chips
+        items={['12', '24', '60', '120'] as const}
+        value={String(count) as '24'}
+        onChange={(n) => setCount(Number(n))}
+        label="个数"
+      />
+      <p style={{ fontSize: 12.5 }}>挂在共用时钟上的点阵场：{loops} 个，requestAnimationFrame 循环：1 个。</p>
+      <Demo>
+        {Array.from({ length: count }, (_, i) => (
+          <DotField
+            key={i}
+            pattern={DOT_PATTERN_NAMES[i % (DOT_PATTERN_NAMES.length - 1)]}
+            layout="circle"
+            cols={7}
+            rows={7}
+            pitch={5}
+            size={3}
+            seed={i + 1}
+            label={`第 ${i + 1} 个`}
+          />
+        ))}
+      </Demo>
+    </>
+  )
+}
+
+const PROPS: readonly (readonly [string, string, string, string])[] = [
+  ['label', 'string', '—（必填）', '读屏名。'],
+  ['preset', 'DotFieldPreset', 'loading', '预设；显式属性盖掉预设里的同名项。'],
+  ['pattern', 'DotPattern | PatternDef', '预设的', '内置图案名，或 definePattern 写的图案。'],
+  ['layout', 'DotLayout', '预设的', 'square / rounded / circle / ring / capsule / bar / hex。'],
+  ['shape', 'DotShape', '预设的', 'square / round / diamond / plus / cross / ring / tick / dash。'],
+  ['cols / rows', 'number', '预设的', '列数、行数。'],
+  ['pitch', 'number', '6', '点距（CSS 像素）。'],
+  ['size', 'number', '4', '点边（CSS 像素）。'],
+  ['value', 'number', '—', '进度 0 到 1；给了就是 progressbar。'],
+  ['level', 'number', '—', '电平 0 到 1（equalizer、pulse）。'],
+  ['text', 'string', '—', 'text 图案的文字；5×7 字形，放不下就滚。'],
+  ['speed', 'number', '1', '速度倍率。'],
+  ['tone', 'DotTone', '预设的或 accent', 'neutral / accent / info / ok / warn / danger。'],
+  ['color', 'string', '—', '任意 CSS 颜色或 var(token)；盖过 tone。'],
+  ['palette', 'string[]', '—', '两个以上颜色，按亮度从低到高取。'],
+  ['ghost', 'number', '0.12', '不亮的点的不透明度；0 不画。'],
+  ['glow', 'number', '0', '亮点的辉光 0 到 1。'],
+  ['render', "'alpha' | 'size'", 'alpha', '亮度映射到不透明度还是点的大小。'],
+  ['seed', 'number', '1', '随机图案的种子。'],
+  ['paused', 'boolean', 'false', '停在当前一帧。'],
+]
+
+export const DOCS: readonly DocPage[] = [
+  {
+    slug: 'intro',
+    group: '开始',
+    title: '介绍',
+    render: () => (
+      <>
+        <p className="dz-lead">
+          选一个图案，它按格子画成一盘点：加载、连接、同步、进度、完成 / 出错、站牌文字、模拟，都是同一个引擎。
+        </p>
+        <h2>装了什么</h2>
+        <ul>
+          <li>
+            <code>@katana-ui/dots</code>：引擎（格子、图案、预设、JSON）、原生 canvas 控制器 <code>createDotField</code>
+            、共用帧时钟。不依赖框架。
+          </li>
+          <li>
+            <code>@katana-ui/dots/react</code>：<code>DotField</code> 组件。
+          </li>
+          <li>
+            <code>@katana-ui/react</code> 转出同样的 <code>DotField</code>，用组件库的项目不用另装。
+          </li>
+        </ul>
+        <h2>第一个</h2>
+        <Code file="exchange-status.tsx">{FIRST}</Code>
+        <Demo>
+          <DotField preset="connecting" label="连接交易所" />
+        </Demo>
+        <p>
+          下一步：<a href={href('/docs/installation')}>安装</a>、<a href={href('/docs/patterns')}>图案</a>、
+          <a href={href('/playground')}>Playground</a>。
+        </p>
+      </>
+    ),
+  },
+  {
+    slug: 'installation',
+    group: '开始',
+    title: '安装',
+    render: () => (
+      <>
+        <p className="dz-lead">还没发 npm；按 git 标签加子目录装（与 KatanaUI 其他包一样）。</p>
+        <Code>{INSTALL}</Code>
+        <ul>
+          <li>
+            React 是可选的同伴依赖：只用 <code>createDotField</code> 不需要 React。
+          </li>
+          <li>
+            颜色默认读 <code>@katana-ui/tokens</code> 的 token（<code>var(--accent)</code> 等）；没引 tokens 时传{' '}
+            <code>color</code>。
+          </li>
+          <li>
+            同仓库开发读源码：exports 里有 <code>katana-source</code> 条件，跟 logos 包同一套。
+          </li>
+        </ul>
+        <h2>不用 React</h2>
+        <Code file="vanilla.ts">{`import { createDotField } from '@katana-ui/dots'
+
+const canvas = document.querySelector('canvas')!
+canvas.style.color = 'var(--accent)' // 点的颜色取 canvas 的 color
+const field = createDotField(canvas, { pattern: 'radar', layout: 'ring', shape: 'square', cols: 11, rows: 11 })
+field.update({ pattern: 'check' }) // 交叉淡化过去
+field.destroy()`}</Code>
+      </>
+    ),
+  },
+  {
+    slug: 'engine',
+    group: '引擎',
+    title: '引擎',
+    render: () => (
+      <>
+        <p className="dz-lead">
+          三样东西自由组合：图案（什么时候哪格亮）、布局（格子排成什么形）、点形（每个点画成什么）。常用的组合收成预设。
+        </p>
+        <ul>
+          <li>布局先排出格子，每格带几套坐标：盒内 u / v、保持纵横比的 nx / ny、半径 r、角度 a、路径次序 k。</li>
+          <li>
+            图案是一个纯函数 <code>at(cell, t) → 0..1</code>；有状态的（生命游戏、文字）另有 <code>tick</code>。
+          </li>
+          <li>画法：点按设备像素取整，亮度映射到不透明度（默认）或大小；不亮的点留 12% 像熄灭的 LED。</li>
+          <li>全页共用一个 requestAnimationFrame；不在视口里的不推进也不画，回来接着走。</li>
+        </ul>
+        <Demo>
+          <Fig caption="pattern=orbit">
+            <DotField pattern="orbit" layout="circle" cols={11} rows={11} label="orbit" />
+          </Fig>
+          <Fig caption="layout=hex">
+            <DotField pattern="orbit" layout="hex" cols={11} rows={11} label="hex" />
+          </Fig>
+          <Fig caption="shape=round">
+            <DotField pattern="orbit" layout="hex" shape="round" cols={11} rows={11} label="round" />
+          </Fig>
+          <Fig caption="render=size">
+            <DotField pattern="orbit" layout="hex" shape="round" render="size" cols={11} rows={11} label="size" />
+          </Fig>
+        </Demo>
+      </>
+    ),
+  },
+  {
+    slug: 'patterns',
+    group: '引擎',
+    title: '内置图案',
+    render: () => (
+      <>
+        <p className="dz-lead">
+          25 个，按表达的事分组：加载、数据、进度、结果、特效、模拟、文字。点一个在 Playground 里打开。
+        </p>
+        <PatternCatalog />
+        <ul>
+          <li>fill 按路径次序 k 填：圆、环按角度（就是进度环），条、胶囊从左到右，其余按行来回。</li>
+          <li>fill、progress 不给 value 是循环；给了就停在那个进度。</li>
+          <li>check、cross 从生效那一刻画起，画完停住；cross 先左右抖约 0.4 秒。</li>
+          <li>text 用 5×7 字形，放得下居中不动，放不下每秒滚 8 格；行数至少 7。</li>
+          <li>life 是环面上的生命游戏，每 0.14 秒一代；死光、卡住或满 160 代就换一盘。</li>
+        </ul>
+      </>
+    ),
+  },
+  {
+    slug: 'layouts',
+    group: '引擎',
+    title: '布局与点形',
+    render: () => (
+      <>
+        <p className="dz-lead">7 种布局 × 8 种点形。默认 4px 方点、6px 点距，是 KatanaUI 的点阵签名。</p>
+        <LayoutMatrix />
+        <table>
+          <thead>
+            <tr>
+              <th>布局</th>
+              <th>形状</th>
+              <th>路径次序 k</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <code>square</code>
+              </td>
+              <td>全部格子</td>
+              <td>按行来回</td>
+            </tr>
+            <tr>
+              <td>
+                <code>rounded</code>
+              </td>
+              <td>角上切掉短边约 35%</td>
+              <td>按行来回</td>
+            </tr>
+            <tr>
+              <td>
+                <code>circle</code>
+              </td>
+              <td>半径 ≤ 1.08</td>
+              <td>角度（正上方起顺时针）</td>
+            </tr>
+            <tr>
+              <td>
+                <code>ring</code>
+              </td>
+              <td>0.56 ≤ 半径 ≤ 1.08</td>
+              <td>角度</td>
+            </tr>
+            <tr>
+              <td>
+                <code>capsule</code>
+              </td>
+              <td>两头半圆的跑道</td>
+              <td>从左到右</td>
+            </tr>
+            <tr>
+              <td>
+                <code>bar</code>
+              </td>
+              <td>全部格子（用在扁长的盘）</td>
+              <td>从左到右</td>
+            </tr>
+            <tr>
+              <td>
+                <code>hex</code>
+              </td>
+              <td>蜂窝排列，奇数行错半格，行距 √3/2</td>
+              <td>按行来回</td>
+            </tr>
+          </tbody>
+        </table>
+        <p>要大就加列行，不改点边与点距；文档站与 Playground 里调点距只为看清点形。</p>
+      </>
+    ),
+  },
+  {
+    slug: 'colors',
+    group: '引擎',
+    title: '颜色',
+    render: () => (
+      <>
+        <p className="dz-lead">
+          颜色取根元素的 color：给 tone（语义色）、color（任意颜色），或 palette（按亮度取色）。都跟主题走。
+        </p>
+        <Demo>
+          {(Object.keys(DOT_TONE_COLOR) as (keyof typeof DOT_TONE_COLOR)[]).map((tone) => (
+            <Fig key={tone} caption={`tone=${tone}`}>
+              <DotField pattern="ripple" layout="circle" cols={9} rows={9} tone={tone} label={tone} />
+            </Fig>
+          ))}
+        </Demo>
+        <Demo>
+          <Fig caption="palette 三色">
+            <DotField
+              pattern="plasma"
+              layout="hex"
+              cols={13}
+              rows={13}
+              palette={['var(--k-status-info-foreground)', 'var(--accent)', 'var(--k-status-warn-foreground)']}
+              label="palette"
+            />
+          </Fig>
+          <Fig caption="glow=0.8">
+            <DotField pattern="text" layout="bar" cols={23} rows={9} text="ON" tone="ok" glow={0.8} label="glow" />
+          </Fig>
+          <Fig caption="ghost=0">
+            <DotField pattern="snake" layout="rounded" cols={11} rows={11} ghost={0} label="ghost 0" />
+          </Fig>
+          <Fig caption="ghost=0.3">
+            <DotField pattern="snake" layout="rounded" cols={11} rows={11} ghost={0.3} label="ghost 0.3" />
+          </Fig>
+        </Demo>
+        <table>
+          <thead>
+            <tr>
+              <th>tone</th>
+              <th>token</th>
+            </tr>
+          </thead>
+          <tbody>
+            {Object.entries(DOT_TONE_COLOR).map(([tone, token]) => (
+              <tr key={tone}>
+                <td>
+                  <code>{tone}</code>
+                </td>
+                <td>
+                  <code>{token}</code>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <ul>
+          <li>
+            传 <code>var(--token)</code>，别写死颜色值：换主题才跟着换。颜色每 15 帧重读一次，切主题约 0.25 秒内跟上。
+          </li>
+          <li>状态不能只靠颜色：done 是勾、error 是叉，形状本身就读得出。</li>
+        </ul>
+      </>
+    ),
+  },
+  {
+    slug: 'motion',
+    group: '引擎',
+    title: '动效',
+    render: () => (
+      <>
+        <p className="dz-lead">时间从图案生效那一刻算起，乘上 speed。换图案时两层交叉淡化 0.35 秒，不跳。</p>
+        <CrossfadeDemo />
+        <ul>
+          <li>
+            <code>speed</code> 是倍率，改了从当前画面接着走，不重来。
+          </li>
+          <li>
+            <code>paused</code> 停在当前一帧；输入（value、text）变了仍会重画。
+          </li>
+          <li>
+            系统开了「减少动态效果」：每个图案停在最能读出意思的那一帧（图案的 <code>still</code>
+            ），不交叉淡化，进度照常跟 value 变。
+          </li>
+          <li>数字、行情、表格这类高频刷新的面不拿它当装饰：它只表达状态。</li>
+        </ul>
+      </>
+    ),
+  },
+  {
+    slug: 'states',
+    group: '引擎',
+    title: '加载态',
+    render: () => (
+      <>
+        <p className="dz-lead">把一个等待过程的各阶段映射到预设上，状态变了就换 preset，引擎负责过渡。</p>
+        <StateMachineDemo />
+        <Code file="exchange-connect.tsx">{`const PRESET = { connecting: 'connecting', syncing: 'syncing', ready: 'done', failed: 'error' } as const
+
+<DotField preset={PRESET[status]} layout="rounded" cols={11} rows={11} label={statusText} />`}</Code>
+        <ul>
+          <li>同一个盘（布局、列行不变）只换图案，过渡最顺；换布局会重排格子，直接切。</li>
+          <li>label 跟着状态改：读屏靠它知道变了。</li>
+          <li>有真实百分比才给 value；不给的 fill 是循环，不要假装有进度。</li>
+        </ul>
+      </>
+    ),
+  },
+  {
+    slug: 'scenes',
+    group: '引擎',
+    title: '自己写图案',
+    render: () => (
+      <>
+        <p className="dz-lead">
+          图案就是一个函数：给一格和时间，返回 0 到 1。用 definePattern 包一下，直接传给 pattern。
+        </p>
+        <Code file="ring.tsx">{PULSE_RING_CODE}</Code>
+        <Demo>
+          <DotField pattern={pulseRing} layout="circle" cols={13} rows={13} label="扩散" />
+          <DotField pattern={pulseRing} layout="hex" shape="round" cols={13} rows={13} tone="info" label="扩散" />
+        </Demo>
+        <ul>
+          <li>
+            能用的坐标见 <a href={href('/docs/scene-reference')}>图案参考</a>：u / v、nx / ny、r、a、k、ix / iy。
+          </li>
+          <li>
+            要随机就用 <code>hash01(ix, iy, input.seed)</code>：同种子同画面，截图稳定。
+          </li>
+          <li>
+            要状态（细胞、粒子）就写 <code>tick(t, input, lattice, run)</code>，状态放在 run 里，每个实例一份。
+          </li>
+          <li>自己写的图案存不进预设 JSON（JSON 只存名字）。</li>
+        </ul>
+      </>
+    ),
+  },
+  {
+    slug: 'presets',
+    group: '引擎',
+    title: '预设',
+    render: () => (
+      <>
+        <p className="dz-lead">14 个，按工作台里真会出现的状态起名，不按长相。显式属性盖掉预设里的同名项。</p>
+        <table>
+          <thead>
+            <tr>
+              <th>预设</th>
+              <th>样子</th>
+              <th>图案 · 布局 · 列行</th>
+              <th>语义色</th>
+            </tr>
+          </thead>
+          <tbody>
+            {DOT_FIELD_PRESET_NAMES.map((name) => {
+              const p = DOT_FIELD_PRESETS[name]
+              return (
+                <tr key={name}>
+                  <td>
+                    <code>{name}</code>
+                    <br />
+                    {PRESET_NAME[name]}
+                  </td>
+                  <td>
+                    <DotField
+                      preset={name}
+                      value={name.startsWith('progress') ? 0.62 : undefined}
+                      text={name === 'departures' ? 'SYNC 14:32' : undefined}
+                      label={PRESET_NAME[name]}
+                    />
+                  </td>
+                  <td>
+                    <code>{p.pattern}</code> · <code>{p.layout}</code> · {p.cols}×{p.rows}
+                  </td>
+                  <td>
+                    <code>{p.tone}</code>
+                  </td>
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
+        <h2>存成 JSON</h2>
+        <p>设定能写成 JSON 存起来（应用的配置、Playground 的导出），读回时逐项校验，名字不认识或数超范围就报错。</p>
+        <Code file="connecting.json">
+          {toPresetJson({
+            pattern: 'radar',
+            layout: 'ring',
+            shape: 'square',
+            cols: 11,
+            rows: 11,
+            tone: 'info',
+            glow: 0.3,
+          })}
+        </Code>
+        <Code>{`import { fromPresetJson } from '@katana-ui/dots'
+
+const preset = fromPresetJson(saved) // 不合规抛错，消息说哪一项
+<DotField {...preset} label="连接交易所" />`}</Code>
+      </>
+    ),
+  },
+  {
+    slug: 'performance',
+    group: '引擎',
+    title: '性能',
+    render: () => (
+      <>
+        <p className="dz-lead">一屏放多少个都只有一个动画循环；每帧的活是逐格算亮度加 fillRect。</p>
+        <PerfDemo />
+        <ul>
+          <li>不在视口里的不推进也不画（IntersectionObserver）；标签页切走时浏览器自己停 requestAnimationFrame。</li>
+          <li>颜色每 15 帧才读一次 getComputedStyle。</li>
+          <li>格子大小与列行成正比：64×9 的站牌是 576 格，一帧不到 0.2 毫秒。</li>
+          <li>一屏同时在动的建议不超过五六个：不是因为慢，是因为抢注意。</li>
+        </ul>
+      </>
+    ),
+  },
+  {
+    slug: 'troubleshooting',
+    group: '引擎',
+    title: '排错',
+    render: () => (
+      <>
+        <ul>
+          <li>
+            <strong>点是黑的或看不见</strong>：没引 tokens.css，var(--accent) 解析不出来。引{' '}
+            <code>@katana-ui/tokens/tokens.css</code>，或直接传 color。
+          </li>
+          <li>
+            <strong>图案一直从头开始</strong>：自己写的图案在组件里每次渲染新建了一个对象，被当成换图案。挪到组件外。
+          </li>
+          <li>
+            <strong>文字是空的</strong>：rows 小于 7，或字符不在字形表里（支持 A–Z、0–9 与{' '}
+            <code>{' -,:.!?*+%/$#()<>='}</code>）。
+          </li>
+          <li>
+            <strong>缩放页面后发糊</strong>：不会；缓冲跟 devicePixelRatio 重建。如果仍糊，检查外层有没有 transform:
+            scale。
+          </li>
+          <li>
+            <strong>截图不稳</strong>：随机图案给固定 seed；用假时钟走固定帧数（KatanaUI 的组件截图就是这样）。
+          </li>
+          <li>
+            <strong>不动</strong>：系统开了减少动态效果，或传了 paused，或不在视口里。
+          </li>
+        </ul>
+      </>
+    ),
+  },
+  {
+    slug: 'ai-agents',
+    group: '给 Agent',
+    title: '在 Agent 里用',
+    render: () => (
+      <>
+        <p className="dz-lead">把下面这段交给 Claude Code、Codex 等，它就知道怎么装、怎么挑预设。</p>
+        <Code>{`在项目里加上 @katana-ui/dots 的点阵动效：
+1. 装：${INSTALL}（用 @katana-ui/react 的项目已经有 DotField，跳过这步）
+2. 先读 node_modules/@katana-ui/dots/skills/dots/SKILL.md
+3. 按状态挑预设：连交易所 connecting、同步 syncing、Agent 在想 thinking、行情在流 streaming、实时 live、有百分比 progress + value、完成 done、出错 error
+4. label 必填；颜色用 tone 或 var(token)，不写死`}</Code>
+      </>
+    ),
+  },
+  {
+    slug: 'agent-skill',
+    group: '给 Agent',
+    title: 'Agent 技能',
+    render: () => (
+      <>
+        <p className="dz-lead">
+          技能跟着包走：<code>packages/dots/skills/dots/SKILL.md</code>，装了包就有。文档站也放了一份。
+        </p>
+        <p>
+          <a href="./.well-known/agent-skills/dots/SKILL.md">.well-known/agent-skills/dots/SKILL.md</a>
+        </p>
+        <ul>
+          <li>写了：什么时候用哪个预设、哪些地方别用、怎么自己写图案、怎么存 JSON、怎么截图稳定。</li>
+          <li>改了预设或图案，同一个 PR 里改技能。</li>
+        </ul>
+      </>
+    ),
+  },
+  {
+    slug: 'markdown',
+    group: '给 Agent',
+    title: 'llms.txt',
+    render: () => (
+      <>
+        <p className="dz-lead">
+          <a href="./llms.txt">llms.txt</a>{' '}
+          是给模型读的一页纸：包是什么、怎么装、预设和图案的名字、属性表、文档各页的链接。
+        </p>
+      </>
+    ),
+  },
+  {
+    slug: 'api',
+    group: '参考',
+    title: 'DotField 属性',
+    render: () => (
+      <>
+        <table>
+          <thead>
+            <tr>
+              <th>属性</th>
+              <th>类型</th>
+              <th>默认</th>
+              <th>说明</th>
+            </tr>
+          </thead>
+          <tbody>
+            {PROPS.map(([name, type, def, note]) => (
+              <tr key={name}>
+                <td>
+                  <code>{name}</code>
+                </td>
+                <td>
+                  <code>{type}</code>
+                </td>
+                <td>{def}</td>
+                <td>{note}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <h2>无障碍</h2>
+        <ul>
+          <li>没有 value：根是 role=status，读屏名取 label。</li>
+          <li>有 value：role=progressbar，aria-valuenow 0 到 100。</li>
+          <li>canvas 对读屏隐藏；状态变了要播报，把 label 跟着改。</li>
+        </ul>
+        <h2>createDotField(canvas, options)</h2>
+        <p>
+          options 与上表相同（没有 label、preset、tone、color；颜色取 canvas 的 color）。返回 <code>update(next)</code>
+          、<code>destroy()</code>、<code>lattice</code>、<code>time</code>。
+        </p>
+        <h2>其他导出</h2>
+        <p>
+          <code>buildLattice</code>、<code>sampleField</code>、<code>paintLattice</code>、<code>definePattern</code>、
+          <code>toPresetJson</code> / <code>fromPresetJson</code>、<code>textToGrid</code>、<code>hash01</code>、
+          <code>subscribeFrame</code>，以及名字表 <code>DOT_PATTERN_NAMES</code>、<code>DOT_LAYOUTS</code>、
+          <code>DOT_SHAPES</code>、<code>DOT_FIELD_PRESETS</code>。
+        </p>
+      </>
+    ),
+  },
+  {
+    slug: 'scene-reference',
+    group: '参考',
+    title: '图案参考',
+    render: () => (
+      <>
+        <h2>PatternDef</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>字段</th>
+              <th>说明</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <code>at(cell, t, input, lattice, run)</code>
+              </td>
+              <td>这一格在 t 秒（从生效起算、乘过速度）有多亮，0 到 1。</td>
+            </tr>
+            <tr>
+              <td>
+                <code>tick?(t, input, lattice, run)</code>
+              </td>
+              <td>每帧在逐格取值前调一次，有状态的图案在这里推进。</td>
+            </tr>
+            <tr>
+              <td>
+                <code>still</code>
+              </td>
+              <td>减少动态与截图停在第几秒。</td>
+            </tr>
+          </tbody>
+        </table>
+        <h2>DotCell</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>字段</th>
+              <th>说明</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <code>ix, iy</code>
+              </td>
+              <td>列号、行号。</td>
+            </tr>
+            <tr>
+              <td>
+                <code>x, y</code>
+              </td>
+              <td>中心位置（CSS 像素）。</td>
+            </tr>
+            <tr>
+              <td>
+                <code>u, v</code>
+              </td>
+              <td>盒内坐标：左上 (0, 0)，右下 (1, 1)。</td>
+            </tr>
+            <tr>
+              <td>
+                <code>nx, ny</code>
+              </td>
+              <td>保持纵横比：中心 0，短边的边缘 ±1。</td>
+            </tr>
+            <tr>
+              <td>
+                <code>r</code>
+              </td>
+              <td>到中心的距离（nx、ny 的单位）。</td>
+            </tr>
+            <tr>
+              <td>
+                <code>a</code>
+              </td>
+              <td>角度：正上方 0，顺时针到 1。</td>
+            </tr>
+            <tr>
+              <td>
+                <code>k</code>
+              </td>
+              <td>沿布局路径的次序，0 到 1。</td>
+            </tr>
+          </tbody>
+        </table>
+        <h2>FieldInput</h2>
+        <p>
+          <code>{'{ value?, level?, text?, seed }'}</code>：进度、电平、文字、种子，来自组件属性。
+        </p>
+      </>
+    ),
+  },
+]
+
+export function Docs({ slug }: { slug: string }) {
+  const index = Math.max(
+    0,
+    DOCS.findIndex((page) => page.slug === slug),
+  )
+  const page = DOCS[index]
+  const groups = [...new Set(DOCS.map((d) => d.group))]
+  useEffect(() => {
+    document.title = `${page.title} · Katana Dots`
+    window.scrollTo(0, 0)
+  }, [page])
+  const prev = DOCS[index - 1]
+  const next = DOCS[index + 1]
+  return (
+    <div className="dz-page dz-docs">
+      <nav className="dz-side" aria-label="文档目录">
+        {groups.map((group) => (
+          <div key={group}>
+            <h4>{group}</h4>
+            {DOCS.filter((d) => d.group === group).map((d) => (
+              <a key={d.slug} href={href(`/docs/${d.slug}`)} aria-current={d.slug === page.slug ? 'page' : undefined}>
+                {d.title}
+              </a>
+            ))}
+          </div>
+        ))}
+      </nav>
+      <article className="dz-article">
+        <h1>{page.title}</h1>
+        {page.render()}
+        <div className="dz-pager">
+          {prev ? <a href={href(`/docs/${prev.slug}`)}>← {prev.title}</a> : <span />}
+          {next ? <a href={href(`/docs/${next.slug}`)}>{next.title} →</a> : <span />}
+        </div>
+      </article>
+    </div>
+  )
+}

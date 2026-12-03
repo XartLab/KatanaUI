@@ -1,6 +1,6 @@
 # DotField
 
-一个引擎画所有点阵动效：25 个图案（加载、雷达、蛇形、均衡器、心电、进度、完成 / 出错、站牌文字、生命游戏……）× 7 种布局 × 8 种点形，常用搭配收成 14 个按工作台状态起名的预设（connecting、syncing、thinking、streaming、live、progress、done、error、departures……）。全页共用一个动画循环，不在视口里的不画；点按设备像素取整，方点边缘不糊。思路学自 Dots Engine（dotsengine.dev），实现原创。
+一个引擎画所有点阵动效：25 个图案（加载、雷达、蛇形、均衡器、心电、进度、完成 / 出错、站牌文字、生命游戏……）× 7 种布局 × 8 种点形，常用搭配收成 14 个按工作台状态起名的预设（connecting、syncing、thinking、streaming、live、progress、done、error、departures……）。全页共用一个动画循环，不在视口里的不画；点按设备像素取整，方点边缘不糊。引擎拆在 @katana-ui/dots 包里，有自己的文档站与 Playground（pnpm dev:dots）；这里转出，用法不变。思路学自 Dots Engine（dotsengine.dev），实现原创。
 
 ## Provide
 
@@ -9,29 +9,6 @@
 ### DotField
 
 画在 canvas 上；给了 value 是 role=progressbar（读百分比），否则 role=status 读 label。颜色取 tone 或 color，跟主题走。
-
-| 属性 | 类型 | 默认 | 说明 |
-| --- | --- | --- | --- |
-| `preset` | `DotFieldPreset` | — | A ready-made combination named after a workbench state (loading, connecting, syncing, thinking, streaming, live, progress, done, error, departures…); explicit props override it. |
-| `pattern` | `DotPattern` | — | What lights up over time. |
-| `layout` | `DotLayout` | — | How the cells are arranged. |
-| `shape` | `DotShape` | — | What each dot looks like; square is the system's dot-matrix signature. |
-| `cols` | `number` | — | Columns of the lattice. |
-| `rows` | `number` | — | Rows of the lattice. |
-| `pitch` | `number` | `DOT_PITCH` | Distance between dot centers in CSS px (default 6). |
-| `size` | `number` | `DOT_SIZE` | Dot edge in CSS px (default 4). |
-| `value` | `number` | — | Progress from 0 to 1 for fill / progress; when given the field is a progressbar. |
-| `level` | `number` | — | Input level from 0 to 1 for equalizer / pulse. |
-| `text` | `string` | — | Text for the text pattern (5×7 glyphs; scrolls when it does not fit). |
-| `speed` | `number` | — | Speed multiplier (default 1). |
-| `tone` | `DotTone` | — | Semantic color; ignored when color is given. |
-| `color` | `string` | — | Any CSS color or var(token). |
-| `ghost` | `number` | `0.12` | Opacity of unlit dots, 0 hides them (default 0.12). |
-| `render` | `'alpha' \| 'size'` | `'alpha'` | Map brightness to opacity (alpha) or to dot size (size). |
-| `seed` | `number` | `1` | Seed for the random patterns (rain, sparkle, life…). |
-| `paused` | `boolean` | `false` | Freeze the current frame. |
-| `label` * | `string` | — | Accessible name (required). |
-| `className` | `string` | — | Extra class name on the root. |
 
 ### DOT_FIELD_PRESETS
 
@@ -44,6 +21,10 @@
 ### buildLattice / sampleField
 
 纯函数：排格子、逐格取亮度；要在别的画布（白板、图表角标）上画同样的点阵时用。
+
+### createDotField / definePattern / toPresetJson / fromPresetJson
+
+引擎在 @katana-ui/dots（有自己的文档站与 Playground）：不依赖 React 的 canvas 控制器、自己写图案、预设存成 JSON 与读回。
 
 ## Usage
 

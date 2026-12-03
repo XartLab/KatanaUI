@@ -428,7 +428,11 @@ export { MatrixOrb, type MatrixOrbProps } from './katana/matrix-orb.tsx'
 export { DotField, type DotFieldProps } from './katana/dot-field.tsx'
 export {
   buildLattice,
+  createDotField,
+  definePattern,
+  fromPresetJson,
   sampleField,
+  toPresetJson,
   DOT_FIELD_PRESETS,
   DOT_FIELD_PRESET_NAMES,
   DOT_LAYOUTS,
@@ -444,7 +448,11 @@ export {
   type DotPattern,
   type DotShape,
   type DotTone,
+  type DotFieldController,
+  type DotFieldOptions,
+  type DotPreset,
   type FieldInput,
+  type PatternDef,
 } from './katana/dot-field-model.ts'
 export type { OrbState } from './katana/matrix-orb-model.ts'
 
