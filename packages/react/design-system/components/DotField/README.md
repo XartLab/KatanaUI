@@ -16,7 +16,7 @@
 
 ### DOT_PATTERN_NAMES / DOT_FIELD_PRESET_NAMES / DOT_LAYOUTS / DOT_SHAPES / DOT_TONE_COLOR
 
-常量：图案、预设、布局、点形的名字表，语义色到 token 的对照；做选择器、文档时用。
+常量：图案、预设、布局、点形的名字表，语义色到 token 的对照；做选择器、文档时用。DOT_LOOKS / DOT_LOOK_NAMES 是 15 种外观（look 属性）。
 
 ### buildLattice / sampleField
 
@@ -57,6 +57,7 @@ export function DotFieldUsage() {
 ## Don't
 
 - 数字、行情、表格里的读数不用它装饰：它只表达「在等、在连、在流、做完了、出错了」这类状态。
+- 工作台里不换 look（默认 signature，跟主题走、不带底板）；LED、VFD、辉光管、CRT 这些外观留给待机页、晨报、营销页与文档插图。
 - 有真实进度才给 value；没有就别假装（不给 value 的 fill 是循环）。
 - 一屏里同时在动的不超过五六个：多了抢注意。
 - 不要改点边与点距的默认值来「放大」：要大就加列行，4 / 6 是点阵签名。

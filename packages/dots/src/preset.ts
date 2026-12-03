@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 // 预设存成 JSON、从 JSON 读回（Playground 的导出与导入、应用里把动效当配置存）。读的时候逐项校验：名字不认识、数不在范围内都报错，不悄悄改。
+import { DOT_LOOK_NAMES, type DotLookName } from './looks.ts'
 import {
   DOT_LAYOUTS,
   DOT_PATTERN_NAMES,
@@ -14,6 +15,7 @@ import {
 /** 存下来的一份点阵设定；只放能写成 JSON 的东西（自己写的图案存不了，存名字）。 */
 export type DotPreset = {
   version: 1
+  look?: DotLookName
   pattern: DotPattern
   layout: DotLayout
   shape: DotShape
@@ -45,6 +47,7 @@ export function toPresetJson(preset: Omit<DotPreset, 'version'>): string {
 }
 
 const PRESET_KEYS = [
+  'look',
   'pattern',
   'layout',
   'shape',
@@ -101,6 +104,7 @@ export function fromPresetJson(json: string): DotPreset {
   if (render !== undefined && render !== 'alpha' && render !== 'size') throw new Error('render 只能是 alpha 或 size')
   const preset: DotPreset = {
     version: 1,
+    look: obj.look === undefined ? undefined : pick('look', DOT_LOOK_NAMES),
     pattern: pick('pattern', DOT_PATTERN_NAMES),
     layout: pick('layout', DOT_LAYOUTS, 'square'),
     shape: pick('shape', DOT_SHAPES, 'square'),

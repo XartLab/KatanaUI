@@ -11,6 +11,7 @@ import { DotField } from '@katana-ui/dots/react'
 
 - One shared `requestAnimationFrame` for every field on the page; off-screen fields don't paint.
 - Dots snap to device pixels; colors come from tokens and follow the theme.
+- 15 display looks in one prop (`look="vfd"`): LED red / amber / green, VFD, nixie, LCD, e-ink, CRT with scanlines, neon, scoreboard, blueprint, halftone, mosaic, braille — plus the default signature.
 - Feed real data: `bars` / `line` take a series, `matrix` a 2-D grid, `wall` a list of statuses (connections, bots); negatives switch to the down color.
 - Extras: pointer ripples (`interactive`), timelines (`useDotSequence`), image to dots (`imageToGrid` with Bayer / Floyd–Steinberg dithering).
 - Presets serialize to JSON (`toPresetJson` / `fromPresetJson`); write your own pattern with `definePattern`.

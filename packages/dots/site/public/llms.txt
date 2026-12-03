@@ -20,6 +20,10 @@ loading, idle, connecting, syncing, thinking, streaming, typing, live, progress,
 
 bars, line, matrix, wall（直接喂数据）, pulse, breathe, ripple, spinner, orbit, radar, scan, wave, spiral, helix, snake, bounce, typing, equalizer, rain, sparkle, plasma, metaballs, heartbeat, life, fill, progress, check, cross, text
 
+## 外观（look）
+
+signature（默认）, led-red, led-amber, led-green, vfd, nixie, lcd, e-ink, crt, neon, stadium, blueprint, halftone, mosaic, braille
+
 ## 布局与点形
 
 layout: square, rounded, circle, ring, capsule, bar, hex
@@ -27,7 +31,7 @@ shape: square, round, diamond, plus, cross, ring, tick, dash
 
 ## 属性
 
-label（必填）, preset, pattern（名字或 definePattern 写的）, layout, shape, cols, rows, pitch=6, size=4, value（0–1，给了是 progressbar）, level, text, data（bars/line 的序列，matrix 的二维格子）, range, items（wall 的 { status, flash }）, colors, interactive, speed=1, tone（neutral/accent/info/ok/warn/danger）, color, palette, ghost=0.12, glow=0, render（alpha/size）, seed=1, paused
+label（必填）, preset, look, pattern（名字或 definePattern 写的）, layout, shape, cols, rows, pitch=6, size=4, value（0–1，给了是 progressbar）, level, text, data（bars/line 的序列，matrix 的二维格子）, range, items（wall 的 { status, flash }）, colors, interactive, speed=1, tone（neutral/accent/info/ok/warn/danger）, color, palette, ghost=0.12, glow=0, render（alpha/size）, seed=1, paused
 
 ## 其他导出
 
@@ -41,6 +45,7 @@ createDotField, definePattern, buildLattice, sampleField, paintLattice, toPreset
 - #/docs/patterns 内置图案
 - #/docs/layouts 布局与点形
 - #/docs/colors 颜色
+- #/docs/looks 外观
 - #/docs/motion 动效
 - #/docs/states 加载态
 - #/docs/scenes 自己写图案

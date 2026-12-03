@@ -13506,6 +13506,16 @@
       "source": "../dots/src/model.ts",
       "props": []
     },
+    "DOT_LOOKS": {
+      "kind": "value",
+      "source": "../dots/src/looks.ts",
+      "props": []
+    },
+    "DOT_LOOK_NAMES": {
+      "kind": "value",
+      "source": "../dots/src/looks.ts",
+      "props": []
+    },
     "DOT_PATTERNS": {
       "kind": "value",
       "source": "../dots/src/model.ts",
@@ -17776,6 +17786,16 @@
     "DotLayout": {
       "kind": "type",
       "source": "../dots/src/model.ts",
+      "props": []
+    },
+    "DotLookName": {
+      "kind": "type",
+      "source": "../dots/src/looks.ts",
+      "props": []
+    },
+    "DotLookSpec": {
+      "kind": "type",
+      "source": "../dots/src/looks.ts",
       "props": []
     },
     "DotMatrix": {

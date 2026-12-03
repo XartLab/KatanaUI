@@ -7,6 +7,8 @@ import {
   DOT_FIELD_PRESET_NAMES,
   DOT_FIELD_PRESETS,
   DOT_LAYOUTS,
+  DOT_LOOK_NAMES,
+  DOT_LOOKS,
   DOT_PATTERN_CATEGORY,
   DOT_PATTERN_NAMES,
   DOT_SHAPES,
@@ -14,6 +16,7 @@ import {
   toPresetJson,
   type DotFieldPreset,
   type DotLayout,
+  type DotLookName,
   type DotPattern,
   type DotPatternCategory,
 } from '../../src/index.ts'
@@ -340,6 +343,34 @@ function ImageDemo() {
   )
 }
 
+const LOOK_SUBJECTS = ['text', 'heartbeat', 'metaballs', 'bars', 'wall'] as const
+function LookGallery() {
+  const [subject, setSubject] = useState<(typeof LOOK_SUBJECTS)[number]>('text')
+  const names = { text: '读数 88:88', heartbeat: '心跳', metaballs: 'Agent 在想', bars: '盈亏柱', wall: '状态墙' }
+  const size =
+    subject === 'text' ? ([29, 9] as const) : subject === 'metaballs' ? ([11, 11] as const) : ([24, 9] as const)
+  return (
+    <>
+      <Chips items={LOOK_SUBJECTS} value={subject} onChange={setSubject} label="内容" names={names} />
+      <Demo>
+        {DOT_LOOK_NAMES.map((look: DotLookName) => (
+          <Fig key={look} caption={`${look} · ${DOT_LOOKS[look].title}`}>
+            <DemoField
+              look={look}
+              pattern={subject}
+              layout={subject === 'metaballs' ? 'circle' : 'bar'}
+              cols={size[0]}
+              rows={size[1]}
+              text={subject === 'text' ? '88:88' : undefined}
+              label={`${DOT_LOOKS[look].title}：${names[subject]}`}
+            />
+          </Fig>
+        ))}
+      </Demo>
+    </>
+  )
+}
+
 const PROPS: readonly (readonly [string, string, string, string])[] = [
   ['label', 'string', '—（必填）', '读屏名。'],
   ['preset', 'DotFieldPreset', 'loading', '预设；显式属性盖掉预设里的同名项。'],
@@ -356,6 +387,12 @@ const PROPS: readonly (readonly [string, string, string, string])[] = [
   ['tone', 'DotTone', '预设的或 accent', 'neutral / accent / info / ok / warn / danger。'],
   ['color', 'string', '—', '任意 CSS 颜色或 var(token)；盖过 tone。'],
   ['palette', 'string[]', '—', '两个以上颜色，按亮度从低到高取。'],
+  [
+    'look',
+    'DotLookName',
+    '—（即 signature）',
+    '外观：signature / led-red / led-amber / led-green / vfd / nixie / lcd / e-ink / crt / neon / stadium / blueprint / halftone / mosaic / braille。',
+  ],
   ['ghost', 'number', '0.12', '不亮的点的不透明度；0 不画。'],
   ['glow', 'number', '0', '亮点的辉光 0 到 1。'],
   ['render', "'alpha' | 'size'", 'alpha', '亮度映射到不透明度还是点的大小。'],
@@ -622,6 +659,54 @@ field.destroy()`}</Code>
             传 <code>var(--token)</code>，别写死颜色值：换主题才跟着换。颜色每 15 帧重读一次，切主题约 0.25 秒内跟上。
           </li>
           <li>状态不能只靠颜色：done 是勾、error 是叉，形状本身就读得出。</li>
+        </ul>
+      </>
+    ),
+  },
+  {
+    slug: 'looks',
+    group: '引擎',
+    title: '外观',
+    render: () => (
+      <>
+        <p className="dz-lead">
+          外观把点形、点边占点距的比例、熄灭点、辉光、颜色、底板、扫描线、闪烁打包成一种显示器风格：一行
+          look=&quot;vfd&quot; 换掉。共 {DOT_LOOK_NAMES.length} 种。
+        </p>
+        <LookGallery />
+        <Code>{`<DotField look="nixie" pattern="text" layout="bar" cols={29} rows={9} text="14:32" label="时钟" />
+<DotField look="led-red" preset="error" tone="ok" label="…" /> // 显式属性盖掉外观：绿色的 LED`}</Code>
+        <table>
+          <thead>
+            <tr>
+              <th>look</th>
+              <th>名字</th>
+              <th>像什么、用在哪</th>
+            </tr>
+          </thead>
+          <tbody>
+            {DOT_LOOK_NAMES.map((look) => (
+              <tr key={look}>
+                <td>
+                  <code>{look}</code>
+                </td>
+                <td>{DOT_LOOKS[look].title}</td>
+                <td>{DOT_LOOKS[look].note}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <ul>
+          <li>
+            工作台里一律用 signature（不写 look
+            就是它）：跟主题走、不带底板，不抢数据的注意。其余外观给待机页、晨报、营销页、文档插图。
+          </li>
+          <li>
+            signature、halftone、mosaic、braille 不带颜色，跟 tone / color 走；其余是实物显示器的颜色，写成{' '}
+            <code>var(--k-dot-*, 兜底色)</code>，主题想调就定义这些变量。
+          </li>
+          <li>带底板的外观会给根元素加背景、内边距、圆角；排版时把内边距算进尺寸。</li>
+          <li>扫描线和闪烁在静帧（减少动态、截图）时不闪，只剩扫描线。</li>
         </ul>
       </>
     ),
