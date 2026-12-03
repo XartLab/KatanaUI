@@ -1,10 +1,13 @@
 // SPDX-License-Identifier: MIT
 // 不依赖框架的点阵场控制器：给一个 <canvas>，它自己管缓冲大小（跟 devicePixelRatio）、动画（挂在共用帧时钟上）、
-// 不在视口时停画、换图案的交叉淡化、prefers-reduced-motion 的静帧。React 的 DotField 只是它的一层壳；Vue、纯 JS 直接用它。
+// 不在视口时停画、换图案的换场（wave / implode / sweep / dissolve / flow）、进场与退场、prefers-reduced-motion 的静帧。React 的 DotField 只是它的一层壳；Vue、纯 JS 直接用它。
 import { subscribeFrame } from './clock.ts'
 import {
   buildLattice,
+  DARK_PATTERN,
   hash01,
+  morphOrder,
+  type DotMorph,
   DOT_PITCH,
   DOT_SIZE,
   patternColors,
@@ -20,8 +23,10 @@ import {
 } from './model.ts'
 import { paintLattice } from './paint.ts'
 
-/** 换图案时交叉淡化的时长（秒）。 */
-export const CROSSFADE_SECONDS = 0.35
+/** 换场的总时长（秒）：跟 Dots Engine 一样 0.56 秒。 */
+export const CROSSFADE_SECONDS = 0.56
+/** 每格自己变的时长（秒）；其余时间按次序错开。flow 时每格用满总时长。 */
+const CELL_SECONDS = 0.22
 /** 每隔几帧重读一次颜色：主题切换后最多约 0.25 秒跟上，又不必每帧 getComputedStyle。 */
 const COLOR_EVERY = 15
 
@@ -50,6 +55,14 @@ export type DotFieldOptions = {
   colors?: readonly string[]
   /** 指针悬停、按下时在点阵上起波纹。 */
   interactive?: boolean
+  /** 换场方式，默认 wave。 */
+  morph?: DotMorph
+  /** false 时所有点按换场方式退成全暗（退场动画）；默认 true。 */
+  active?: boolean
+  /** 第一次出现在视口时从全暗换场进来。 */
+  enter?: boolean
+  /** 亮点芯偏白 0 到 1：亮着的点中间再画一个偏白的小芯，像真的在发光。 */
+  core?: number
   /** 扫描线 0 到 1（CRT）。 */
   scanlines?: number
   /** 闪烁 0 到 1：每格亮度随机抖动（辉光管、霓虹）。 */
@@ -68,7 +81,7 @@ export type DotFieldOptions = {
 }
 
 export type DotFieldController = {
-  /** 改设定；只改变了的部分（换布局重排格子、换图案交叉淡化）。 */
+  /** 改设定；只改变了的部分（换布局重排格子、换图案按换场方式过渡）。 */
   update(next: Partial<DotFieldOptions>): void
   /** 当前的格子（文档站显示点数、尺寸用）。 */
   readonly lattice: DotLattice
@@ -100,7 +113,10 @@ export function createDotField(canvas: HTMLCanvasElement, initial: DotFieldOptio
   let ratio = readRatio()
   let reduced = readReduced()
   let clock = 0
-  let layers: Layer[] = [layer(opts.pattern, 0)]
+  const target = (o: DotFieldOptions): PatternSource => (o.active === false ? DARK_PATTERN : o.pattern)
+  let pendingEnter = Boolean(initial.enter) && !readReduced()
+  let layers: Layer[] = [layer(pendingEnter ? DARK_PATTERN : target(opts), 0)]
+  let order = morphOrder(lattice, opts.morph ?? 'wave', opts.seed ?? 1)
   let ink = ''
   let palette: string[] = []
   let colors: string[] = []
@@ -170,8 +186,18 @@ export function createDotField(canvas: HTMLCanvasElement, initial: DotFieldOptio
       return best
     }
     const top = layers[layers.length - 1]
-    const mix = layers.length > 1 && !frozen ? Math.min(1, (clock - top.start) / CROSSFADE_SECONDS) : 1
     const bottom = layers[0]
+    // 换场：每格按次序错开开始，自己用 CELL_SECONDS 变完（flow 时每格用满总时长）；平滑插值。
+    const elapsed = clock - top.start
+    const morphing = layers.length > 1 && !frozen && elapsed < CROSSFADE_SECONDS
+    const flow = (opts.morph ?? 'wave') === 'flow'
+    const cell = flow ? CROSSFADE_SECONDS : CELL_SECONDS
+    const spread = CROSSFADE_SECONDS - cell
+    const mixAt = (i: number) => {
+      if (!morphing) return 1
+      const k = Math.min(1, Math.max(0, (elapsed - order[i] * spread) / cell))
+      return k * k * (3 - 2 * k)
+    }
     paintLattice(
       ctx,
       lattice,
@@ -184,8 +210,10 @@ export function createDotField(canvas: HTMLCanvasElement, initial: DotFieldOptio
         size: opts.size ?? DOT_SIZE,
         glow: opts.glow ?? 0,
         scanlines: opts.scanlines,
+        core: opts.core,
       },
       (i) => {
+        const mix = mixAt(i)
         let v = layers.length > 1 ? bottom.values[i] * (1 - mix) + top.values[i] * mix : top.values[i]
         if (ripples.length > 0) v = Math.max(v, rippleAt(i))
         // 闪烁：每秒换 12 次的随机数压暗一点；静帧时不闪，截图稳定。
@@ -193,10 +221,10 @@ export function createDotField(canvas: HTMLCanvasElement, initial: DotFieldOptio
         return v
       },
       palette,
-      (i) => (mix < 0.5 ? bottom.hues[i] : top.hues[i]),
+      (i) => (mixAt(i) < 0.5 ? bottom.hues[i] : top.hues[i]),
       colors,
     )
-    if (mix >= 1 && layers.length > 1) layers = [top]
+    if (!morphing && layers.length > 1) layers = [top]
   }
 
   const frame = (now: number) => {
@@ -205,6 +233,10 @@ export function createDotField(canvas: HTMLCanvasElement, initial: DotFieldOptio
     // 不在视口里不推进也不画；回来时从停下的地方接着走，不跳。
     if (!visible) return
     clock += dt * (opts.speed ?? 1)
+    if (pendingEnter) {
+      pendingEnter = false
+      layers = [...layers.slice(-1), layer(target(opts), clock)]
+    }
     paint(false)
   }
 
@@ -251,6 +283,19 @@ export function createDotField(canvas: HTMLCanvasElement, initial: DotFieldOptio
   }
   canvas.addEventListener('pointermove', onMove)
   canvas.addEventListener('pointerdown', onDown)
+  // 主题切换：<html> 的 class / style / data-theme / data-color-scheme 一变、或系统深浅色一变，下一帧就重读颜色（不等每 15 帧那次）。
+  const onTheme = () => {
+    frames = 0
+    if (reduced || opts.paused) paint(reduced)
+  }
+  const themeObserver =
+    typeof MutationObserver === 'undefined' || typeof document === 'undefined' ? null : new MutationObserver(onTheme)
+  themeObserver?.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['class', 'style', 'data-theme', 'data-color-scheme'],
+  })
+  const scheme = globalThis.matchMedia?.('(prefers-color-scheme: dark)')
+  scheme?.addEventListener('change', onTheme)
   const query = globalThis.matchMedia?.(REDUCED)
   const onReduced = () => {
     reduced = readReduced()
@@ -267,18 +312,20 @@ export function createDotField(canvas: HTMLCanvasElement, initial: DotFieldOptio
     update(next) {
       const prev = opts
       opts = { ...opts, ...next }
-      if (
+      const relayout =
         prev.layout !== opts.layout ||
         prev.cols !== opts.cols ||
         prev.rows !== opts.rows ||
         (prev.pitch ?? DOT_PITCH) !== (opts.pitch ?? DOT_PITCH)
-      ) {
+      if (relayout) {
         lattice = make(opts)
         size()
       }
-      if (prev.pattern !== opts.pattern) {
-        const added = layer(opts.pattern, clock)
-        layers = reduced ? [added] : [...layers.slice(-1), added]
+      if (relayout || prev.morph !== opts.morph) order = morphOrder(lattice, opts.morph ?? 'wave', opts.seed ?? 1)
+      if (target(prev) !== target(opts)) {
+        const added = layer(target(opts), clock)
+        // 减少动态、morph="none"、换了格子（新旧格子对不上）时直接换。
+        layers = reduced || opts.morph === 'none' || relayout ? [added] : [...layers.slice(-1), added]
       }
       if (prev.palette !== opts.palette) frames = 0
       schedule()
@@ -298,6 +345,8 @@ export function createDotField(canvas: HTMLCanvasElement, initial: DotFieldOptio
       canvas.removeEventListener('pointermove', onMove)
       canvas.removeEventListener('pointerdown', onDown)
       query?.removeEventListener('change', onReduced)
+      scheme?.removeEventListener('change', onTheme)
+      themeObserver?.disconnect()
     },
   }
 }

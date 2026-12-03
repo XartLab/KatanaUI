@@ -45,7 +45,7 @@ const AGENT_LABEL: Record<string, string> = {
 
 function AgentStatus() {
   const step = AGENT_STEPS[useTick(2200) % AGENT_STEPS.length]
-  // 同一组列行，只换图案：交叉淡化看得出来。
+  // 同一组列行，只换图案：换场（默认 wave，从中间往外）看得出来。
   return <DotField preset={step} layout="circle" cols={11} rows={11} label={`Agent：${AGENT_LABEL[step]}`} />
 }
 
@@ -195,7 +195,7 @@ export function Home() {
             label="可交互"
           />
         </Card>
-        <Card title="Agent 状态" caption="preset 轮换 · 交叉淡化">
+        <Card title="Agent 状态" caption="preset 轮换 · morph=wave">
           <AgentStatus />
         </Card>
         <Card title="上传" caption="progress-ring · value">

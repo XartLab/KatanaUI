@@ -16,7 +16,7 @@
 
 ### DOT_PATTERN_NAMES / DOT_FIELD_PRESET_NAMES / DOT_LAYOUTS / DOT_SHAPES / DOT_TONE_COLOR
 
-常量：图案、预设、布局、点形的名字表，语义色到 token 的对照；做选择器、文档时用。DOT_LOOKS / DOT_LOOK_NAMES 是 15 种外观（look 属性）。
+常量：图案、预设、布局、点形的名字表，语义色到 token 的对照；做选择器、文档时用。DOT_LOOKS / DOT_LOOK_NAMES 是 15 种外观（look 属性），DOT_MORPHS 是 6 种换场方式（morph 属性）。
 
 ### buildLattice / sampleField
 
@@ -48,7 +48,7 @@ export function DotFieldUsage() {
 ## States
 
 - 默认 4px 方点、6px 点距（点阵签名）；不亮的点留 12% 不透明度，像熄灭的 LED（ghost=0 不画）。
-- 换图案时两层交叉淡化约 0.35 秒，不跳。
+- 换图案时按 morph 换场 0.56 秒：wave（默认，从中间往外）、implode、sweep、dissolve、flow、none；enter 进场、active=false 退成全暗。
 - prefers-reduced-motion：每个图案停在最能读出意思的一帧；进度、电平、文字照常跟着变。
 - paused：停在当前一帧。
 - 文字放得下就居中不动，放不下从右往左滚（每秒 8 格）。

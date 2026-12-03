@@ -847,3 +847,32 @@ export const DOT_FIELD_PRESETS = {
 
 export type DotFieldPreset = keyof typeof DOT_FIELD_PRESETS
 export const DOT_FIELD_PRESET_NAMES = Object.keys(DOT_FIELD_PRESETS) as DotFieldPreset[]
+
+/** 换场方式：换图案时每格按什么次序从旧画面变到新画面。 */
+export type DotMorph = 'wave' | 'implode' | 'sweep' | 'dissolve' | 'flow' | 'none'
+export const DOT_MORPHS: readonly DotMorph[] = ['wave', 'implode', 'sweep', 'dissolve', 'flow', 'none']
+
+/**
+ * 每格开始变的次序，0 先 1 后：wave 从中间往外、implode 从外往中间、sweep 从左到右、dissolve 随机、flow 与 none 全是 0。
+ * 次序学自 Dots Engine 文档的 look.morph（2026-12-04 读），公式为本仓库原创。
+ */
+export function morphOrder(lattice: DotLattice, mode: DotMorph, seed = 1): Float32Array {
+  const out = new Float32Array(lattice.cells.length)
+  const maxR = Math.max(1e-9, ...lattice.cells.map((c) => c.r))
+  lattice.cells.forEach((cell, i) => {
+    out[i] =
+      mode === 'wave'
+        ? cell.r / maxR
+        : mode === 'implode'
+          ? 1 - cell.r / maxR
+          : mode === 'sweep'
+            ? cell.u
+            : mode === 'dissolve'
+              ? hash01(cell.ix, cell.iy, seed + 7)
+              : 0
+  })
+  return out
+}
+
+/** 全暗：进场的起点、退场的终点。 */
+export const DARK_PATTERN: PatternDef = { still: 0, at: () => 0 }

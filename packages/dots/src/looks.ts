@@ -24,6 +24,8 @@ export type DotLookSpec = {
   scanlines?: number
   /** 闪烁 0 到 1：每格亮度随机抖动（辉光管、霓虹）。 */
   flicker?: number
+  /** 亮点芯偏白 0 到 1：发光的屏才有（LED、VFD、辉光管、CRT、霓虹、记分牌）。 */
+  core?: number
 }
 
 const plate = (background: string, extra: Partial<NonNullable<DotLookSpec['plate']>> = {}) => ({
@@ -51,6 +53,7 @@ export const DOT_LOOKS = {
     fill: 0.78,
     ghost: 0.14,
     glow: 0.7,
+    core: 0.6,
     color: 'var(--k-dot-led-red, #ff3b30)',
     plate: plate('var(--k-dot-plate-dark, #0b0b0b)'),
   },
@@ -61,6 +64,7 @@ export const DOT_LOOKS = {
     fill: 0.78,
     ghost: 0.14,
     glow: 0.7,
+    core: 0.6,
     color: 'var(--k-dot-led-amber, #ffb000)',
     plate: plate('var(--k-dot-plate-dark, #0b0b0b)'),
   },
@@ -71,6 +75,7 @@ export const DOT_LOOKS = {
     fill: 0.78,
     ghost: 0.14,
     glow: 0.7,
+    core: 0.6,
     color: 'var(--k-dot-led-green, #39ff6a)',
     plate: plate('var(--k-dot-plate-dark, #0b0b0b)'),
   },
@@ -81,6 +86,7 @@ export const DOT_LOOKS = {
     fill: 0.7,
     ghost: 0.07,
     glow: 0.9,
+    core: 0.5,
     color: 'var(--k-dot-vfd, #46f2d2)',
     plate: plate('var(--k-dot-plate-vfd, #031010)'),
   },
@@ -91,6 +97,7 @@ export const DOT_LOOKS = {
     fill: 0.84,
     ghost: 0.06,
     glow: 1,
+    core: 0.7,
     color: 'var(--k-dot-nixie, #ff7a1a)',
     flicker: 0.08,
     plate: plate('var(--k-dot-plate-nixie, #120804)'),
@@ -130,6 +137,7 @@ export const DOT_LOOKS = {
     fill: 0.92,
     ghost: 0.1,
     glow: 0.8,
+    core: 0.4,
     color: 'var(--k-dot-crt, #39ff88)',
     scanlines: 0.45,
     flicker: 0.03,
@@ -142,6 +150,7 @@ export const DOT_LOOKS = {
     fill: 0.7,
     ghost: 0.05,
     glow: 1,
+    core: 0.5,
     palette: ['var(--k-dot-neon-1, #7b2cff)', 'var(--k-dot-neon-2, #ff2bd6)', 'var(--k-dot-neon-3, #29e7ff)'],
     flicker: 0.04,
     plate: plate('var(--k-dot-plate-neon, #07040c)'),
@@ -153,6 +162,7 @@ export const DOT_LOOKS = {
     fill: 0.82,
     ghost: 0.1,
     glow: 0.8,
+    core: 0.7,
     color: 'var(--k-dot-bulb, #ffd84a)',
     plate: plate('var(--k-dot-plate-dark, #0b0b0b)', { border: '2px solid #2a2a2a', radius: 2, padding: 10 }),
   },

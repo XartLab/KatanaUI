@@ -31,7 +31,7 @@ import { DotField } from '@katana-ui/dots/react' // 或 '@katana-ui/react'
 <DotField preset="progress" value={0.62} label="回补历史数据" />
 ```
 
-状态机：同一个盘只换 preset（或 pattern），引擎自己交叉淡化；label 跟着状态改。
+状态机：同一个盘只换 preset（或 pattern），引擎按 `morph` 换场（wave 默认 / implode / sweep / dissolve / flow / none，0.56 秒）；label 跟着状态改。第一次出现可加 `enter`；不用了先 `active={false}` 退成全暗，约 0.56 秒后再卸载。
 
 ## 外观
 

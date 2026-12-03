@@ -5,6 +5,9 @@ export {
   definePattern,
   hash01,
   patternColors,
+  morphOrder,
+  DARK_PATTERN,
+  DOT_MORPHS,
   patternStill,
   resampleSeries,
   sampleField,
@@ -26,6 +29,7 @@ export {
   type DotPattern,
   type DotPatternCategory,
   type DotShape,
+  type DotMorph,
   type DotStatus,
   type DotStatusItem,
   type DotTone,
@@ -35,7 +39,7 @@ export {
   type PatternSource,
 } from './model.ts'
 export { createDotField, CROSSFADE_SECONDS, type DotFieldController, type DotFieldOptions } from './controller.ts'
-export { paintLattice, drawDot, type DotLook } from './paint.ts'
+export { paintLattice, drawDot, towardWhite, type DotLook } from './paint.ts'
 export { subscribeFrame, activeFieldCount, type FrameFn } from './clock.ts'
 export { fromPresetJson, toPresetJson, type DotPreset } from './preset.ts'
 export { textToGrid, FONT_COLUMNS, FONT_ROWS } from './font.ts'
