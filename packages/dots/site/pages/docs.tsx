@@ -6,6 +6,8 @@ import {
   definePattern,
   DOT_FIELD_PRESET_NAMES,
   DOT_FIELD_PRESETS,
+  DOT_AGENT_STATES,
+  DOT_AGENT_STATUSES,
   DOT_LAYOUTS,
   DOT_MORPHS,
   DOT_LOOK_NAMES,
@@ -16,13 +18,14 @@ import {
   DOT_TONE_COLOR,
   toPresetJson,
   type DotFieldPreset,
+  type DotAgentStatus,
   type DotLayout,
   type DotMorph,
   type DotLookName,
   type DotPattern,
   type DotPatternCategory,
 } from '../../src/index.ts'
-import { DotField, useDotSequence, type DotStep } from '../../src/react.tsx'
+import { DotAgent, DotField, useDotSequence, type DotAgentStep, type DotStep } from '../../src/react.tsx'
 import { DemoField } from '../demo-field.tsx'
 import { demoInput, useDemoStep } from '../demo-data.ts'
 import { KIND_NAME, LAYOUT_SIZE } from '../examples.ts'
@@ -397,6 +400,81 @@ function LookGallery() {
         ))}
       </Demo>
     </>
+  )
+}
+
+const AGENT_LABEL: Record<DotAgentStatus, string> = {
+  idle: '待命',
+  listening: '在听',
+  thinking: '在想',
+  planning: '在规划',
+  searching: '在搜索',
+  reading: '在读',
+  running: '在跑工具',
+  writing: '在写',
+  awaiting: '等你确认',
+  queued: '排队中',
+  retrying: '重试中',
+  done: '完成',
+  error: '出错了',
+  cancelled: '已取消',
+}
+
+/** 一次任务的演示：规划 → 搜索 → 读 → 想 → 跑回测 → 写 → 等确认 → 完成。 */
+const RUN: readonly { status: DotAgentStatus; detail: string; ms: number }[] = [
+  { status: 'planning', detail: '拆成 5 步', ms: 1800 },
+  { status: 'searching', detail: '资金费率历史 · OKX', ms: 1800 },
+  { status: 'reading', detail: 'funding_2024.parquet', ms: 1600 },
+  { status: 'thinking', detail: '比较三种入场条件', ms: 2400 },
+  { status: 'running', detail: '回测 crypto_tsmom · 2,190 根 K 线', ms: 2200 },
+  { status: 'writing', detail: '结论与参数', ms: 1800 },
+  { status: 'awaiting', detail: '要用这组参数开纸面交易吗？', ms: 2600 },
+  { status: 'done', detail: '已开纸面交易', ms: 2200 },
+]
+export function AgentRunDemo() {
+  const { index } = useDotSequence(RUN.map((r) => ({ duration: r.ms })))
+  const step = RUN[index]
+  const plan: DotAgentStep[] = [0, 1, 2, 3, 4].map((i) => {
+    const at = Math.min(4, Math.max(0, index - 1))
+    return index === 0 ? 'pending' : i < at || step.status === 'done' ? 'done' : i === at ? 'active' : 'pending'
+  })
+  return (
+    <DotAgent
+      variant="card"
+      status={step.status}
+      label={AGENT_LABEL[step.status]}
+      detail={step.detail}
+      elapsed={`${(RUN.slice(0, index).reduce((s, r) => s + r.ms, 0) / 1000).toFixed(1)}s`}
+      steps={plan}
+      style={{ width: 360 }}
+    />
+  )
+}
+
+export function AgentBoardDemo() {
+  const agents: readonly [string, DotAgentStatus, string][] = [
+    ['研究员', 'thinking', '假说 #12：资金费率反转'],
+    ['回测', 'running', 'sleeve B · 第 3/8 组'],
+    ['盯盘', 'listening', 'BTC / ETH / SOL'],
+    ['风控', 'awaiting', '仓位超限，要减仓吗？'],
+    ['数据', 'queued', '等 OKX 限流'],
+    ['执行', 'error', '下单被拒：余额不足'],
+  ]
+  return (
+    <div
+      style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 10, width: '100%' }}
+    >
+      {agents.map(([name, status, detail], i) => (
+        <DotAgent
+          key={name}
+          variant="card"
+          status={status}
+          label={`${name} · ${AGENT_LABEL[status]}`}
+          detail={detail}
+          seed={i + 1}
+        />
+      ))}
+    </div>
   )
 }
 
@@ -1014,6 +1092,81 @@ const preset = fromPresetJson(saved) // 不合规抛错，消息说哪一项
           <li>按钮里：等待用 scan 或 spinner，完成用 check，失败用 cross；字跟着状态换，aria-busy 跟着等待。</li>
           <li>状态色只给状态：等待用 neutral 或 info，完成 ok，告警 warn，失败 danger；不拿点阵当装饰色块。</li>
           <li>学自 Dots Engine 首页的展示墙；天气、骰子、抽奖、付款、密码强度这类消费场景没做。</li>
+        </ul>
+      </>
+    ),
+  },
+  {
+    slug: 'agent',
+    group: '玩法',
+    title: 'Agent 状态',
+    render: () => (
+      <>
+        <p className="dz-lead">
+          DotAgent 把 Agent 一次任务里会经历的 {DOT_AGENT_STATUSES.length} 种状态各给一个图案与语义色：传 status
+          就行，同一个盘按 morph 换场。图标、胶囊、卡片三种摆法；文字由你给。
+        </p>
+        <h2>一次任务</h2>
+        <Demo>
+          <AgentRunDemo />
+        </Demo>
+        <Code file="agent-run.tsx">{`import { DotAgent } from '@katana-ui/dots/react'
+
+<DotAgent variant="card" status={run.status} label={statusText} detail={run.detail}
+  elapsed={formatElapsed(run.startedAt)} steps={run.plan.map((s) => s.state)} />`}</Code>
+        <h2>{DOT_AGENT_STATUSES.length} 种状态</h2>
+        <Demo>
+          {DOT_AGENT_STATUSES.map((status) => (
+            <DotAgent key={status} status={status} label={AGENT_LABEL[status]} detail={status} />
+          ))}
+        </Demo>
+        <table>
+          <thead>
+            <tr>
+              <th>status</th>
+              <th>图案</th>
+              <th>颜色</th>
+              <th>什么时候用</th>
+            </tr>
+          </thead>
+          <tbody>
+            {DOT_AGENT_STATUSES.map((status) => {
+              const spec = DOT_AGENT_STATES[status]
+              return (
+                <tr key={status}>
+                  <td>
+                    <code>{status}</code>
+                  </td>
+                  <td>
+                    <DotAgent variant="icon" status={status} label={AGENT_LABEL[status]} /> <code>{spec.pattern}</code>
+                  </td>
+                  <td>
+                    <code>{spec.tone}</code>
+                  </td>
+                  <td>{spec.note}</td>
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
+        <h2>多个 Agent</h2>
+        <AgentBoardDemo />
+        <Code>{`agents.map((a, i) => <DotAgent key={a.id} variant="card" status={a.status} label={a.name} detail={a.detail} seed={i + 1} />)`}</Code>
+        <h2>规矩</h2>
+        <ul>
+          <li>
+            状态跟 Agent 真实在做的事走，不要为了好看停在 thinking：工具调用分开报 searching / reading /
+            running，输出时报 writing。
+          </li>
+          <li>
+            awaiting（等确认）和 error 是要人注意的两个：胶囊和卡片的描边换成状态色，文字也换色；其余状态描边不变。
+          </li>
+          <li>每个 Agent 给不同的 seed：thinking 的火花走法就不同，一排 Agent 一起在想时不会整齐划一。</li>
+          <li>steps 是计划里每一步（done / active / pending / failed），卡片底下一排点，正在做的那步是信息色。</li>
+          <li>
+            前六个状态跟 KatanaUI 的 MatrixOrb、AiPromptInput 同名（streaming 在这里叫
+            writing）；要表达语音电平与六态的大球用 MatrixOrb，要列表、卡片里的小状态用 DotAgent。
+          </li>
         </ul>
       </>
     ),

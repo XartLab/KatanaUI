@@ -33,6 +33,10 @@ shape: square, round, diamond, plus, cross, ring, tick, dash
 
 label（必填）, preset, look, height（按高度当图标用）, pattern（名字或 definePattern 写的）, layout, shape, cols, rows, pitch=6, size=4, value（0–1，给了是 progressbar）, level, text, data（bars/line 的序列，matrix 的二维格子）, range, items（wall 的 { status, flash }）, colors, interactive, speed=1, tone（neutral/accent/info/ok/warn/danger）, color, palette, ghost=0.12, glow=0, render（alpha/size）, seed=1, paused
 
+## Agent 状态
+
+<DotAgent status label detail? elapsed? steps? variant="icon|pill|card" />，status：idle, listening, thinking, planning, searching, reading, running, writing, awaiting, queued, retrying, done, error, cancelled
+
 ## 其他导出
 
 createDotField, definePattern, buildLattice, sampleField, paintLattice, toPresetJson, fromPresetJson, textToGrid, hash01, subscribeFrame, imageToGrid, ditherGrid, pixelsToGray, resampleSeries；React：useDotSequence
@@ -51,6 +55,7 @@ createDotField, definePattern, buildLattice, sampleField, paintLattice, toPreset
 - #/docs/scenes 自己写图案
 - #/docs/presets 预设与 JSON
 - #/docs/recipes 放进界面里（胶囊、按钮、列表行、读数）
+- #/docs/agent Agent 状态
 - #/docs/data 直接喂数据
 - #/docs/wall 状态墙
 - #/docs/interactive 指针交互

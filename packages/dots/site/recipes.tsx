@@ -3,7 +3,7 @@
 // 只挑量化工作台、Agent、数据工具用得上的：Agent 状态胶囊、按钮里的等待与完成、刷新、导入回补、交易所延迟、服务状态、交易所连接、
 // 延迟环、Agent 在输入、回补进度条。天气、骰子、抽奖、付款、密码强度、节拍器这类消费场景不做。数据都是编的。
 import { useEffect, useState, type ReactNode } from 'react'
-import { DotField, type DotFieldProps } from '../src/react.tsx'
+import { DotAgent, DotField, type DotFieldProps } from '../src/react.tsx'
 
 function useTick(ms: number) {
   const [tick, setTick] = useState(0)
@@ -34,28 +34,16 @@ const row: React.CSSProperties = {
 const muted: React.CSSProperties = { color: 'var(--k-content-tertiary-foreground)', fontSize: 12 }
 const mono: React.CSSProperties = { fontFamily: 'var(--font-mono, monospace)', fontSize: 12 }
 
-// —— Agent 状态胶囊：思考 → 写入 → 完成，同一个小盘换图案 ——
+// —— Agent 状态胶囊：在想 → 在跑工具 → 在写 → 完成，同一个小盘换图案 ——
 const AGENT = [
-  { pattern: 'metaballs', tone: 'accent', text: '在想怎么改', detail: '' },
-  { pattern: 'equalizer', tone: 'info', text: '写入', detail: '3 个文件' },
-  { pattern: 'check', tone: 'ok', text: '已修复', detail: '3 个文件' },
+  { status: 'thinking', label: '在想', detail: '怎么改' },
+  { status: 'running', label: '在跑', detail: 'pnpm test' },
+  { status: 'writing', label: '写入', detail: '3 个文件' },
+  { status: 'done', label: '已修复', detail: '3 个文件' },
 ] as const
 export function AgentPill() {
-  const step = AGENT[useTick(2200) % AGENT.length]
-  return (
-    <span style={{ ...row, borderRadius: 999, padding: '6px 14px 6px 10px', display: 'inline-flex' }}>
-      <Icon pattern={step.pattern} layout="square" cols={5} rows={5} tone={step.tone} label={step.text} />
-      <span>
-        {step.text}
-        {step.detail ? (
-          <span style={{ color: `var(--k-status-${step.tone === 'info' ? 'info' : 'ok'}-foreground)` }}>
-            {' '}
-            {step.detail}
-          </span>
-        ) : null}
-      </span>
-    </span>
-  )
+  const step = AGENT[useTick(1900) % AGENT.length]
+  return <DotAgent status={step.status} label={step.label} detail={step.detail} />
 }
 
 // —— 按钮里的等待与完成：点了先扫描，完成打勾，过一会儿回到原样 ——
@@ -388,10 +376,7 @@ export const RECIPES: readonly Recipe[] = [
     title: 'Agent 状态胶囊',
     caption: 'morph · 状态轮换',
     render: () => <AgentPill />,
-    code: `<span className="pill">
-  <DotField pattern={step.pattern} cols={7} rows={7} height={14} tone={step.tone} label={step.text} />
-  {step.text}
-</span>`,
+    code: `<DotAgent status={run.status} label={statusText} detail={run.detail} />`,
   },
   {
     id: 'pending-button',

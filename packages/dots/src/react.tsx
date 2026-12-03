@@ -2,6 +2,7 @@
 // React 的点阵场 DotField：createDotField 的一层壳。给了 value 是 progressbar（读屏读百分比），否则 role=status 读 label。
 // 思路学自 Dots Engine（dotsengine.dev，2026-12-04 读公开页面：一个引擎、JSON 预设、多种格子与点形），实现为本仓库原创，未读未抄其代码。
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { DOT_AGENT_STATES, type DotAgentStatus } from './agent.ts'
 import { createDotField, type DotFieldController } from './controller.ts'
 import { DOT_LOOKS, type DotLookName, type DotLookSpec } from './looks.ts'
 import {
@@ -250,4 +251,161 @@ export function useDotSequence(
   }, [index, count, duration, loop, playing])
   const safe = Math.min(index, Math.max(count - 1, 0))
   return { step: steps[safe] ?? { duration: 0 }, index: safe }
+}
+
+/** 计划里一步的状态。 */
+export type DotAgentStep = 'done' | 'active' | 'pending' | 'failed'
+
+export type DotAgentProps = {
+  /** What the agent is doing (14 states). Agent 在做什么（14 种）。 */
+  status: DotAgentStatus
+  /** Visible text and accessible name, e.g. "Thinking". 显示的文字，也是读屏名。 */
+  label: string
+  /** Second line or trailing detail, e.g. "3 files". 补充说明，比如「3 个文件」。 */
+  detail?: string
+  /** Elapsed time, already formatted by the caller. 已用时，调用方格式化好。 */
+  elapsed?: string
+  /** Steps of the plan, shown as a row of dots (card only). 计划里每一步的状态，卡片下面一排点。 */
+  steps?: readonly DotAgentStep[]
+  /** icon: the dots only; pill: dots + text in a capsule; card: a larger panel. 图标、胶囊、卡片三种摆法。 */
+  variant?: 'icon' | 'pill' | 'card'
+  /** Display style. 外观。 */
+  look?: DotLookName
+  /** Input level from 0 to 1 while listening. 聆听时的电平。 */
+  level?: number
+  /** Seed for the thinking pattern; give each agent its own. 思考图案的种子，每个 Agent 给不同的，火花的走法就不同。 */
+  seed?: number
+  className?: string
+  style?: CSSProperties
+}
+
+const STEP_STATUS = { done: 'ok', active: 'info', pending: 'idle', failed: 'danger' } as const
+
+/**
+ * Agent 状态：一个 status 换一种图案与语义色，同一个盘按 morph 换场。
+ * 图标（只有点）、胶囊（点 + 文字）、卡片（大一点的盘 + 文字 + 计划步骤）三种摆法。文字由调用方给。
+ */
+export function DotAgent({
+  status,
+  label,
+  detail,
+  elapsed,
+  steps,
+  variant = 'pill',
+  look,
+  level,
+  seed,
+  className,
+  style,
+}: DotAgentProps) {
+  const spec = DOT_AGENT_STATES[status]
+  const tone = `var(--k-status-${spec.tone === 'accent' ? 'info' : spec.tone === 'neutral' ? 'neutral' : spec.tone}-foreground)`
+  const icon = variant !== 'card'
+  const field = (
+    <DotField
+      pattern={spec.pattern}
+      layout={icon ? 'square' : 'circle'}
+      cols={icon ? 7 : 13}
+      rows={icon ? 7 : 13}
+      height={icon ? 16 : undefined}
+      size={icon ? 2 : undefined}
+      tone={spec.tone}
+      speed={spec.speed}
+      level={level}
+      seed={seed}
+      look={look}
+      ghost={0.18}
+      label={detail ? `${label}：${detail}` : label}
+    />
+  )
+  if (variant === 'icon')
+    return (
+      <span className={className} style={style}>
+        {field}
+      </span>
+    )
+  const muted: CSSProperties = { color: 'var(--k-content-tertiary-foreground, #888)' }
+  const mono: CSSProperties = { fontFamily: 'var(--font-mono, ui-monospace, monospace)', fontSize: '0.92em', ...muted }
+  if (variant === 'pill')
+    return (
+      <span
+        data-slot="dot-agent"
+        data-status={status}
+        className={className}
+        style={{
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: 8,
+          padding: '4px 12px 4px 8px',
+          borderRadius: 999,
+          fontSize: 13,
+          lineHeight: '20px',
+          background: 'var(--k-container-secondary-background, rgb(255 255 255 / 0.05))',
+          border: `1px solid ${spec.attention ? tone : 'var(--k-separable-secondary-border, rgb(255 255 255 / 0.08))'}`,
+          ...style,
+        }}
+      >
+        {field}
+        <span aria-hidden style={{ color: spec.attention ? tone : undefined }}>
+          {label}
+        </span>
+        {detail ? (
+          <span aria-hidden style={muted}>
+            {detail}
+          </span>
+        ) : null}
+        {elapsed ? (
+          <span aria-hidden style={mono}>
+            {elapsed}
+          </span>
+        ) : null}
+      </span>
+    )
+  return (
+    <div
+      data-slot="dot-agent"
+      data-status={status}
+      className={className}
+      style={{
+        display: 'grid',
+        gridTemplateColumns: 'auto 1fr',
+        alignItems: 'center',
+        gap: '6px 14px',
+        padding: 14,
+        borderRadius: 10,
+        background: 'var(--k-container-secondary-background, rgb(255 255 255 / 0.05))',
+        border: `1px solid ${spec.attention ? tone : 'var(--k-separable-secondary-border, rgb(255 255 255 / 0.08))'}`,
+        fontSize: 13,
+        ...style,
+      }}
+    >
+      <span style={{ gridRow: 'span 3' }}>{field}</span>
+      <span aria-hidden style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
+        <strong style={{ color: spec.attention ? tone : undefined }}>{label}</strong>
+        {elapsed ? <span style={mono}>{elapsed}</span> : null}
+      </span>
+      {detail ? (
+        <span aria-hidden style={muted}>
+          {detail}
+        </span>
+      ) : (
+        <span />
+      )}
+      {steps && steps.length > 0 ? (
+        <DotField
+          pattern="wall"
+          layout="bar"
+          cols={steps.length}
+          rows={1}
+          pitch={10}
+          size={6}
+          ghost={0.25}
+          items={steps.map((step) => ({ status: STEP_STATUS[step] }))}
+          label={`${steps.filter((s) => s === 'done').length} / ${steps.length}`}
+        />
+      ) : (
+        <span />
+      )}
+    </div>
+  )
 }

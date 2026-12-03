@@ -346,6 +346,20 @@ function matrixRange(input: FieldInput): readonly [number, number] {
   return range
 }
 
+const nodeCache = new Map<number, (readonly [number, number])[]>()
+/** 思考图案的节点：6 个，落在半径 0.75 以内，按种子定。 */
+function synapseNodes(seed: number) {
+  const hit = nodeCache.get(seed)
+  if (hit) return hit
+  const nodes = Array.from({ length: 6 }, (_, i) => {
+    const angle = hash01(i, 1, seed) * TAU
+    const radius = 0.25 + 0.5 * hash01(i, 2, seed)
+    return [Math.cos(angle) * radius, Math.sin(angle) * radius] as const
+  })
+  nodeCache.set(seed, nodes)
+  return nodes
+}
+
 const STATUS_HUE: Readonly<Record<DotStatus, number>> = { ok: 1, warn: 2, danger: 3, info: 4, idle: 5, off: 5 }
 
 /** 内置图案。名字照它表达的事，不照长相：组件与文档站按这些名字给。 */
@@ -676,6 +690,76 @@ export const DOT_PATTERNS = {
       return 0
     },
   },
+  // —— Agent 专用 ——
+  synapse: {
+    // 思考：几个节点之间有火花来回跳，路过的连线短暂亮一下。节点位置按种子定。
+    still: 0.9,
+    at: (cell, t, input) => {
+      const nodes = synapseNodes(input.seed)
+      let v = 0
+      for (const [x, y] of nodes) v = Math.max(v, 0.4 * gauss(Math.hypot(cell.nx - x, cell.ny - y), 0.13))
+      for (let k = 0; k < 3; k++) {
+        const phase = t / 0.62 + k * 0.37
+        const hop = Math.floor(phase)
+        const local = fract(phase)
+        const a = nodes[Math.floor(hash01(hop, k, input.seed) * nodes.length)]
+        let b = nodes[Math.floor(hash01(hop, k + 9, input.seed) * nodes.length)]
+        if (a === b) b = nodes[(nodes.indexOf(a) + 1) % nodes.length]
+        const e = local * local * (3 - 2 * local)
+        const px = a[0] + (b[0] - a[0]) * e
+        const py = a[1] + (b[1] - a[1]) * e
+        v = Math.max(v, gauss(Math.hypot(cell.nx - px, cell.ny - py), 0.17))
+        // 连线：跳的这一段淡淡地亮着，跳完消失。
+        const dx = b[0] - a[0]
+        const dy = b[1] - a[1]
+        const len2 = dx * dx + dy * dy || 1e-9
+        const s = clamp01(((cell.nx - a[0]) * dx + (cell.ny - a[1]) * dy) / len2)
+        const d = Math.hypot(cell.nx - (a[0] + dx * s), cell.ny - (a[1] + dy * s))
+        if (d < 0.09 && s <= e) v = Math.max(v, 0.22 * (1 - local))
+      }
+      return v
+    },
+  },
+  plan: {
+    // 规划：像在写清单，一行一行从左往右填，每行左边一个圆点；写满一轮重来。
+    still: 2.2,
+    at: (cell, t, input, lattice) => {
+      const lines = Math.max(1, Math.floor((lattice.rows + 1) / 3))
+      const line = Math.floor(cell.iy / 3)
+      if (cell.iy % 3 !== Math.min(1, lattice.rows - 1) % 3 || line >= lines) return 0
+      const slot = 0.8
+      const local = (t % (lines * slot + 0.8)) / slot - line
+      if (cell.ix === 0) return local > 0 ? 1 : 0.25
+      const width = 0.45 + 0.55 * hash01(line, 3, input.seed)
+      const p = clamp01(local) * width
+      return cell.u <= p ? 0.85 : 0
+    },
+  },
+  ask: {
+    // 等用户确认：中间一个问号，慢慢明暗。
+    still: 0.4,
+    tick: (_t, _input, _lattice, run) => {
+      if (run.glyphText !== '?') {
+        run.glyph = textToGrid('?')
+        run.glyphText = '?'
+      }
+    },
+    at: (cell, t, _input, lattice, run) => {
+      const glyph = run.glyph
+      if (!glyph) return 0
+      const gx = cell.ix - Math.floor((lattice.cols - glyph[0].length) / 2)
+      const gy = cell.iy - Math.floor((lattice.rows - glyph.length) / 2)
+      const on = gy >= 0 && gy < glyph.length && gx >= 0 && gx < glyph[0].length && glyph[gy][gx] === 1
+      return on ? 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(t * 3)) : 0
+    },
+  },
+  stop: {
+    // 已取消：中间一个实心方块，不动。
+    still: 0,
+    // 环形没有中间：整圈常亮一半。
+    at: (cell, _t, _input, lattice) =>
+      lattice.layout === 'ring' ? 0.55 : Math.abs(cell.nx) <= 0.42 && Math.abs(cell.ny) <= 0.42 ? 0.8 : 0,
+  },
   // —— 结果 ——
   check: {
     still: 1,
@@ -744,7 +828,15 @@ export function patternStill(pattern: PatternSource): number {
 }
 
 /** 图案分类：文档站与 Playground 按这个分组。 */
-export type DotPatternCategory = 'loaders' | 'data' | 'progress' | 'results' | 'effects' | 'simulations' | 'text'
+export type DotPatternCategory =
+  | 'loaders'
+  | 'data'
+  | 'progress'
+  | 'results'
+  | 'effects'
+  | 'simulations'
+  | 'text'
+  | 'agent'
 export const DOT_PATTERN_CATEGORY: Readonly<Record<DotPattern, DotPatternCategory>> = {
   pulse: 'loaders',
   breathe: 'loaders',
@@ -775,6 +867,10 @@ export const DOT_PATTERN_CATEGORY: Readonly<Record<DotPattern, DotPatternCategor
   check: 'results',
   cross: 'results',
   text: 'text',
+  synapse: 'agent',
+  plan: 'agent',
+  ask: 'agent',
+  stop: 'agent',
 }
 
 /** 推进有状态的图案，再逐格取亮度。返回与 lattice.cells 同序的数组（复用 out 免得每帧分配）。 */
