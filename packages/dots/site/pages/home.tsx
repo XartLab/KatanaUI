@@ -3,6 +3,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { DotField } from '../../src/react.tsx'
 import type { DotFieldPreset } from '../../src/index.ts'
+import { demoInput, useDemoStep } from '../demo-data.ts'
 import { href } from '../ui.tsx'
 
 /** 每 ms 毫秒加一，给演示脚本当节拍。 */
@@ -113,6 +114,21 @@ function Charging() {
   )
 }
 
+function LivePnl() {
+  const d = demoInput(useDemoStep())
+  return <DotField pattern="bars" layout="bar" cols={36} rows={13} data={d.pnl} label="每日盈亏" />
+}
+
+function LiveWall() {
+  const d = demoInput(useDemoStep())
+  return <DotField pattern="wall" cols={16} rows={8} pitch={9} size={6} items={d.items} label="bot 状态墙" />
+}
+
+function LiveCorr() {
+  const d = demoInput(useDemoStep())
+  return <DotField pattern="matrix" cols={16} rows={16} data={d.corr} range={[-1, 1]} label="相关性" />
+}
+
 export function Home() {
   return (
     <div className="dz-page">
@@ -131,7 +147,8 @@ export function Home() {
         />
         <h1>点阵动效引擎</h1>
         <p>
-          一个引擎画所有点阵动效：25 个图案 × 7 种布局 × 8 种点形，14 个按工作台状态起名的预设。预设能存成
+          一个引擎画所有点阵动效：29 个图案 × 7 种布局 × 8 种点形，14
+          个按工作台状态起名的预设，能直接喂数据（盈亏柱、走势、矩阵、状态墙）。预设能存成
           JSON，图案能自己写；核心不依赖框架，React 与原生 canvas 都能用。MIT。
         </p>
         <div className="dz-actions">
@@ -148,6 +165,27 @@ export function Home() {
       </section>
 
       <div className="dz-grid">
+        <Card title="每日盈亏" caption="bars · data · 涨跌两色" to={href('/docs/data')}>
+          <LivePnl />
+        </Card>
+        <Card title="Bot 状态墙" caption="wall · items · flash" to={href('/docs/wall')}>
+          <LiveWall />
+        </Card>
+        <Card title="相关性矩阵" caption="matrix · range [-1, 1]" to={href('/docs/data')}>
+          <LiveCorr />
+        </Card>
+        <Card title="摸一下" caption="interactive · 指针波纹" to={href('/docs/interactive')}>
+          <DotField
+            pattern="sparkle"
+            layout="square"
+            cols={36}
+            rows={18}
+            interactive
+            tone="info"
+            ghost={0.14}
+            label="可交互"
+          />
+        </Card>
         <Card title="Agent 状态" caption="preset 轮换 · 交叉淡化">
           <AgentStatus />
         </Card>

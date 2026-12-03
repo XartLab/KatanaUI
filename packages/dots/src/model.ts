@@ -38,6 +38,8 @@ export type DotCell = {
   a: number
   /** 沿布局路径的次序，0 到 1：圆与环按角度，条与胶囊从左到右，其余按行来回（蛇形）。 */
   k: number
+  /** 在留下的格子里按行从左到右数的序号（wall 按它对应 items）。 */
+  index: number
 }
 
 export type DotLattice = {
@@ -104,6 +106,7 @@ export function buildLattice(layout: DotLayout, cols: number, rows: number, pitc
         r,
         a,
         k: 0,
+        index: cells.length,
       })
     }
   }
@@ -159,11 +162,23 @@ export type FieldInput = {
   level?: number
   /** text 图案的文字。 */
   text?: string
+  /** bars、line 的序列（一维），或 matrix 的格子（二维，行优先）。 */
+  data?: readonly number[] | readonly (readonly number[])[]
+  /** data 的取值范围 [低, 高]；不给按数据自己的最小、最大（含 0）算。 */
+  range?: readonly [number, number]
+  /** wall 图案：每格一个状态（按行从左到右排）。 */
+  items?: readonly DotStatusItem[]
   seed: number
 }
 
+/** 状态墙的一格：一路连接、一个 bot、一个数据源。flash 每加一就闪一下（成交、重连这类事件）。 */
+export type DotStatusItem = { status: DotStatus; flash?: number }
+export type DotStatus = 'ok' | 'info' | 'warn' | 'danger' | 'idle' | 'off'
+
 /** 有状态的图案（生命游戏、文字）在这里放自己的东西；每个实例一份。 */
 export type PatternRuntime = {
+  flashSeen?: number[]
+  flashAt?: number[]
   grid?: Uint8Array
   prev?: Uint8Array
   generation?: number
@@ -180,6 +195,10 @@ export type PatternDef = {
   tick?: (t: number, input: FieldInput, lattice: DotLattice, run: PatternRuntime) => void
   /** 减少动态（prefers-reduced-motion）与截图时停在哪一刻：挑一个读得出这个图案的画面。 */
   still: number
+  /** 这一格用第几号颜色：0 是组件的主色（或 palette），1 起对应 colors。不写就全用主色。 */
+  hue?: (cell: DotCell, t: number, input: FieldInput, lattice: DotLattice, run: PatternRuntime) => number
+  /** hue 1 起对应的默认颜色（组件的 colors 属性可以盖掉）。 */
+  colors?: readonly string[]
 }
 
 const HOT_SPOTS = [
@@ -265,7 +284,71 @@ function stepLife(grid: Uint8Array, cols: number, rows: number): Uint8Array {
   return next
 }
 
-/** 25 个图案。名字照它表达的事，不照长相：组件与文档站按这些名字给。 */
+/** 把一维序列重采样成 n 个：长的按桶取平均，短的按最近的拉伸。 */
+export function resampleSeries(data: readonly number[], n: number): number[] {
+  const clean = data.map((x) => (Number.isFinite(x) ? x : 0))
+  if (clean.length === 0) return Array.from({ length: n }, () => 0)
+  return Array.from({ length: n }, (_, i) => {
+    if (clean.length <= n) return clean[Math.min(clean.length - 1, Math.floor((i * clean.length) / n))]
+    const from = Math.floor((i * clean.length) / n)
+    const to = Math.max(from + 1, Math.floor(((i + 1) * clean.length) / n))
+    let sum = 0
+    for (let j = from; j < to; j++) sum += clean[j]
+    return sum / (to - from)
+  })
+}
+
+type Scaled = { values: number[]; lo: number; hi: number; diverging: boolean }
+
+/** 序列的取值范围：给了 range 用它，否则数据的最小、最大（includeZero 时把 0 包进去）；跨过 0 就算「有正有负」。 */
+function scaleSeries(
+  input: FieldInput,
+  n: number,
+  run: PatternRuntime & { scaled?: Scaled; scaledKey?: unknown },
+  includeZero = true,
+): Scaled {
+  const key = input.data
+  if (run.scaled && run.scaledKey === key && run.scaled.values.length === n) return run.scaled
+  const flat = Array.isArray(input.data?.[0]) ? (input.data as number[][]).flat() : ((input.data ?? []) as number[])
+  const values = resampleSeries(flat, n)
+  // bars 要有零轴，把 0 包进去；line 只看数据自己的高低（价格贴在顶上读不出起伏）。
+  const min = Math.min(...values)
+  const max = Math.max(...values)
+  const lo = input.range?.[0] ?? (includeZero ? Math.min(0, min) : min)
+  const hi = input.range?.[1] ?? (includeZero ? Math.max(0, max) : max)
+  run.scaled = { values, lo, hi: hi === lo ? lo + 1 : hi, diverging: lo < 0 && hi > 0 }
+  run.scaledKey = key
+  return run.scaled
+}
+
+/** 值在格子里的行位置 v（0 顶 1 底）。 */
+const rowOf = (x: number, s: Scaled) => 1 - (x - s.lo) / (s.hi - s.lo)
+
+function matrixAt(input: FieldInput, cell: DotCell, lattice: DotLattice): number | undefined {
+  const grid = input.data
+  if (!grid || !Array.isArray(grid[0])) return undefined
+  const rows = grid as readonly (readonly number[])[]
+  const r = rows[Math.min(rows.length - 1, Math.floor((cell.iy * rows.length) / lattice.rows))]
+  const x = r?.[Math.min(r.length - 1, Math.floor((cell.ix * r.length) / lattice.cols))]
+  return Number.isFinite(x) ? x : undefined
+}
+
+const rangeCache = new WeakMap<object, readonly [number, number]>()
+function matrixRange(input: FieldInput): readonly [number, number] {
+  if (input.range) return input.range
+  const grid = input.data
+  if (!grid) return [0, 1]
+  const hit = rangeCache.get(grid)
+  if (hit) return hit
+  const flat = (grid as readonly (readonly number[])[]).flat().filter(Number.isFinite)
+  const range = [Math.min(...flat), Math.max(...flat)] as const
+  rangeCache.set(grid, range)
+  return range
+}
+
+const STATUS_HUE: Readonly<Record<DotStatus, number>> = { ok: 1, warn: 2, danger: 3, info: 4, idle: 5, off: 5 }
+
+/** 内置图案。名字照它表达的事，不照长相：组件与文档站按这些名字给。 */
 export const DOT_PATTERNS = {
   // —— 等待（不定长）——
   pulse: {
@@ -470,6 +553,108 @@ export const DOT_PATTERNS = {
       return run.grid?.[index] ? 1 : run.prev?.[index] ? 0.3 : 0
     },
   },
+  // —— 直接喂数据（data / range）——
+  bars: {
+    still: 0,
+    colors: ['var(--k-tone-up-foreground)', 'var(--k-tone-down-foreground)'],
+    at: (cell, _t, input, lattice, run) => {
+      const s = scaleSeries(input, lattice.cols, run)
+      const x = s.values[cell.ix]
+      const zero = rowOf(0, s)
+      const top = rowOf(x, s)
+      const half = 0.5 / Math.max(lattice.rows - 1, 1)
+      const lo = Math.min(zero, top) - half
+      const hi = Math.max(zero, top) + half
+      if (cell.v < lo || cell.v > hi) return s.diverging && Math.abs(cell.v - zero) <= half ? 0.22 : 0
+      // 柱顶最亮，柱身稍暗，读得出高度。
+      return Math.abs(cell.v - top) <= half ? 1 : 0.75
+    },
+    hue: (cell, _t, input, lattice, run) => {
+      const s = scaleSeries(input, lattice.cols, run)
+      return s.diverging ? (s.values[cell.ix] >= 0 ? 1 : 2) : 0
+    },
+  },
+  line: {
+    still: 0,
+    colors: ['var(--k-tone-up-foreground)', 'var(--k-tone-down-foreground)'],
+    at: (cell, _t, input, lattice, run) => {
+      const s = scaleSeries(input, lattice.cols, run, false)
+      const y = rowOf(s.values[cell.ix], s)
+      // 跟左右两列的中点连起来：陡的地方竖着连上，不断线。
+      const left = rowOf(s.values[Math.max(0, cell.ix - 1)], s)
+      const right = rowOf(s.values[Math.min(lattice.cols - 1, cell.ix + 1)], s)
+      const half = 0.5 / Math.max(lattice.rows - 1, 1)
+      const lo = Math.min(y, (y + left) / 2, (y + right) / 2) - half
+      const hi = Math.max(y, (y + left) / 2, (y + right) / 2) + half
+      if (cell.v >= lo && cell.v <= hi) return 1
+      // 线下（或零轴到线之间）铺一层淡的面。
+      const zero = s.diverging ? rowOf(0, s) : 1
+      return cell.v > Math.min(y, zero) && cell.v < Math.max(y, zero) ? 0.16 : 0
+    },
+    hue: (cell, _t, input, lattice, run) => {
+      const s = scaleSeries(input, lattice.cols, run, false)
+      return s.diverging ? (s.values[cell.ix] >= 0 ? 1 : 2) : 0
+    },
+  },
+  matrix: {
+    still: 0,
+    colors: ['var(--k-tone-up-foreground)', 'var(--k-tone-down-foreground)'],
+    at: (cell, _t, input, lattice) => {
+      const x = matrixAt(input, cell, lattice)
+      if (x === undefined) return 0
+      const [lo, hi] = matrixRange(input)
+      if (lo < 0) return Math.min(1, Math.abs(x) / Math.max(Math.abs(lo), Math.abs(hi), 1e-9))
+      return clamp01((x - lo) / (hi - lo || 1))
+    },
+    hue: (cell, _t, input, lattice) => {
+      const [lo] = matrixRange(input)
+      return lo < 0 ? ((matrixAt(input, cell, lattice) ?? 0) >= 0 ? 1 : 2) : 0
+    },
+  },
+  wall: {
+    still: 0.2,
+    colors: [
+      'var(--k-status-ok-foreground)',
+      'var(--k-status-warn-foreground)',
+      'var(--k-status-danger-foreground)',
+      'var(--k-status-info-foreground)',
+      'var(--k-content-tertiary-foreground)',
+    ],
+    tick: (t, input, _lattice, run) => {
+      const items = input.items ?? []
+      run.flashSeen ??= []
+      run.flashAt ??= []
+      for (let i = 0; i < items.length; i++) {
+        const flash = items[i].flash ?? 0
+        if (run.flashSeen[i] === undefined) run.flashSeen[i] = flash
+        else if (flash !== run.flashSeen[i]) {
+          run.flashSeen[i] = flash
+          run.flashAt[i] = t
+        }
+      }
+    },
+    at: (cell, t, input, lattice, run) => {
+      const index = cell.index
+      const item = input.items?.[index]
+      if (!item) return 0
+      const since = t - (run.flashAt?.[index] ?? -Infinity)
+      const flash = since >= 0 && since < 0.5 ? 1 - since / 0.5 : 0
+      const base =
+        item.status === 'danger'
+          ? fract(t * 2) < 0.5
+            ? 1
+            : 0.3
+          : item.status === 'warn'
+            ? 0.55 + 0.45 * Math.sin(t * 3) ** 2
+            : item.status === 'ok' || item.status === 'info'
+              ? 0.6
+              : item.status === 'idle'
+                ? 0.25
+                : 0
+      return Math.max(base, flash)
+    },
+    hue: (cell, _t, input) => STATUS_HUE[input.items?.[cell.index]?.status ?? 'off'],
+  },
   // —— 进度（给 value 就是确定的，不给就循环）——
   fill: {
     still: 0.6,
@@ -575,6 +760,10 @@ export const DOT_PATTERN_CATEGORY: Readonly<Record<DotPattern, DotPatternCategor
   bounce: 'loaders',
   typing: 'loaders',
   equalizer: 'data',
+  bars: 'data',
+  line: 'data',
+  matrix: 'data',
+  wall: 'data',
   rain: 'effects',
   sparkle: 'effects',
   plasma: 'effects',
@@ -596,11 +785,22 @@ export function sampleField(
   input: FieldInput,
   run: PatternRuntime,
   out = new Float32Array(lattice.cells.length),
+  hues?: Uint8Array,
 ): Float32Array {
   const def = resolvePattern(pattern)
   def.tick?.(t, input, lattice, run)
   for (let i = 0; i < lattice.cells.length; i++) out[i] = clamp01(def.at(lattice.cells[i], t, input, lattice, run) || 0)
+  if (hues) {
+    if (def.hue)
+      for (let i = 0; i < lattice.cells.length; i++) hues[i] = def.hue(lattice.cells[i], t, input, lattice, run) || 0
+    else hues.fill(0)
+  }
   return out
+}
+
+/** 图案自带的颜色（hue 1 起）。 */
+export function patternColors(pattern: PatternSource): readonly string[] {
+  return resolvePattern(pattern).colors ?? []
 }
 
 /** 状态色：neutral 是次要文字色，accent 是强调色，其余是状态色。 */

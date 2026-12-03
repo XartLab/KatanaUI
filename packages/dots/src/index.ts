@@ -4,7 +4,9 @@ export {
   buildLattice,
   definePattern,
   hash01,
+  patternColors,
   patternStill,
+  resampleSeries,
   sampleField,
   DOT_FIELD_PRESETS,
   DOT_FIELD_PRESET_NAMES,
@@ -24,6 +26,8 @@ export {
   type DotPattern,
   type DotPatternCategory,
   type DotShape,
+  type DotStatus,
+  type DotStatusItem,
   type DotTone,
   type FieldInput,
   type PatternDef,
@@ -35,3 +39,4 @@ export { paintLattice, drawDot, type DotLook } from './paint.ts'
 export { subscribeFrame, activeFieldCount, type FrameFn } from './clock.ts'
 export { fromPresetJson, toPresetJson, type DotPreset } from './preset.ts'
 export { textToGrid, FONT_COLUMNS, FONT_ROWS } from './font.ts'
+export { imageToGrid, pixelsToGray, ditherGrid, type ImageToGridOptions } from './image.ts'

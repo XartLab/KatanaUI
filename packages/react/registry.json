@@ -2938,7 +2938,7 @@
       "name": "dot-field-model",
       "type": "registry:lib",
       "title": "Dot Field Model",
-      "description": "一个引擎画所有点阵动效：25 个图案（加载、雷达、蛇形、均衡器、心电、进度、完成 / 出错、站牌文字、生命游戏……）× 7 种布局 × 8 种点形，常用搭配收成 14 个按工作台状态起名的预设（connecting、syncing、thinking、streaming、live、progress、done、error、departures……）。全页共用一个动画循环，不在视口里的不画；点按设备像素取整，方点边缘不糊。引擎拆在 @katana-ui/dots 包里，有自己的文档站与 Playground（pnpm dev:dots）；这里转出，用法不变。思路学自 Dots Engine（dotsengine.dev），实现原创。",
+      "description": "一个引擎画所有点阵动效：29 个图案（加载、雷达、蛇形、均衡器、心电、柱状 / 走势 / 矩阵 / 状态墙这类直接喂数据的、进度、完成 / 出错、站牌文字、生命游戏……）× 7 种布局 × 8 种点形，常用搭配收成 14 个按工作台状态起名的预设（connecting、syncing、thinking、streaming、live、progress、done、error、departures……）。全页共用一个动画循环，不在视口里的不画；点按设备像素取整，方点边缘不糊。引擎拆在 @katana-ui/dots 包里，有自己的文档站与 Playground（pnpm dev:dots）；这里转出，用法不变。思路学自 Dots Engine（dotsengine.dev），实现原创。",
       "dependencies": [
         "@katana-ui/dots@0.6.0"
       ],
@@ -2954,7 +2954,7 @@
       "name": "dot-field",
       "type": "registry:component",
       "title": "Dot Field",
-      "description": "一个引擎画所有点阵动效：25 个图案（加载、雷达、蛇形、均衡器、心电、进度、完成 / 出错、站牌文字、生命游戏……）× 7 种布局 × 8 种点形，常用搭配收成 14 个按工作台状态起名的预设（connecting、syncing、thinking、streaming、live、progress、done、error、departures……）。全页共用一个动画循环，不在视口里的不画；点按设备像素取整，方点边缘不糊。引擎拆在 @katana-ui/dots 包里，有自己的文档站与 Playground（pnpm dev:dots）；这里转出，用法不变。思路学自 Dots Engine（dotsengine.dev），实现原创。",
+      "description": "一个引擎画所有点阵动效：29 个图案（加载、雷达、蛇形、均衡器、心电、柱状 / 走势 / 矩阵 / 状态墙这类直接喂数据的、进度、完成 / 出错、站牌文字、生命游戏……）× 7 种布局 × 8 种点形，常用搭配收成 14 个按工作台状态起名的预设（connecting、syncing、thinking、streaming、live、progress、done、error、departures……）。全页共用一个动画循环，不在视口里的不画；点按设备像素取整，方点边缘不糊。引擎拆在 @katana-ui/dots 包里，有自己的文档站与 Playground（pnpm dev:dots）；这里转出，用法不变。思路学自 Dots Engine（dotsengine.dev），实现原创。",
       "dependencies": [
         "@katana-ui/dots@0.6.0"
       ],

@@ -15,7 +15,8 @@ export type DotLook = {
 }
 
 /**
- * 画一帧。ink 是单色；palette（两个以上解析好的颜色）给了就按亮度从低到高取色。
+ * 画一帧。ink 是单色；palette（两个以上解析好的颜色）给了就按亮度从低到高取色；
+ * hueAt 给了，返回 1 起的格子用 colors 里对应的颜色（涨跌、状态）。
  * valueAt(i) 返回第 i 格（与 lattice.cells 同序）的亮度 0 到 1。
  */
 export function paintLattice(
@@ -26,6 +27,8 @@ export function paintLattice(
   look: DotLook,
   valueAt: (index: number) => number,
   palette: readonly string[] = [],
+  hueAt?: (index: number) => number,
+  colors: readonly string[] = [],
 ): void {
   ctx.setTransform(1, 0, 0, 1, 0, 0)
   ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height)
@@ -34,18 +37,25 @@ export function paintLattice(
   const full = Math.max(1, Math.round(look.size * ratio))
   const ghost = Math.min(1, Math.max(0, look.ghost))
   const glow = Math.min(1, Math.max(0, look.glow)) * full * 1.6
-  const colorFor = (v: number) => (palette.length > 1 ? palette[Math.round(v * (palette.length - 1))] : ink)
+  // hue 1 起取 colors；0 是主色（给了 palette 就按亮度取）。
+  const colorFor = (v: number, hue: number) =>
+    hue > 0 && colors[hue - 1]
+      ? colors[hue - 1]
+      : palette.length > 1
+        ? palette[Math.round(v * (palette.length - 1))]
+        : ink
   for (let i = 0; i < lattice.cells.length; i++) {
     const cell = lattice.cells[i]
     const v = valueAt(i)
     const cx = cell.x * ratio
     const cy = cell.y * ratio
-    const lit = colorFor(v)
+    const hue = hueAt ? hueAt(i) : 0
+    const lit = colorFor(v, hue)
     if (look.render === 'size') {
       if (ghost > 0) {
         ctx.shadowBlur = 0
         ctx.globalAlpha = ghost
-        ctx.fillStyle = ctx.strokeStyle = palette.length > 1 ? palette[0] : ink
+        ctx.fillStyle = ctx.strokeStyle = hue > 0 ? lit : palette.length > 1 ? palette[0] : ink
         drawDot(ctx, look.shape, cx, cy, full)
       }
       const side = Math.round(full * v)

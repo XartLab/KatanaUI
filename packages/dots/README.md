@@ -1,6 +1,6 @@
 # @katana-ui/dots
 
-Dot-matrix animation engine for Katana UI: 25 patterns × 7 layouts × 8 dot shapes, with 14 presets named after workbench states (`connecting`, `syncing`, `thinking`, `streaming`, `live`, `progress`, `done`, `error`, `departures`…). The core is framework-free (`createDotField` drives a `<canvas>`); the React component lives in `@katana-ui/dots/react` and is also re-exported by `@katana-ui/react`.
+Dot-matrix animation engine for Katana UI: 29 patterns × 7 layouts × 8 dot shapes, with 14 presets named after workbench states (`connecting`, `syncing`, `thinking`, `streaming`, `live`, `progress`, `done`, `error`, `departures`…). The core is framework-free (`createDotField` drives a `<canvas>`); the React component lives in `@katana-ui/dots/react` and is also re-exported by `@katana-ui/react`.
 
 ```tsx
 import { DotField } from '@katana-ui/dots/react'
@@ -11,6 +11,8 @@ import { DotField } from '@katana-ui/dots/react'
 
 - One shared `requestAnimationFrame` for every field on the page; off-screen fields don't paint.
 - Dots snap to device pixels; colors come from tokens and follow the theme.
+- Feed real data: `bars` / `line` take a series, `matrix` a 2-D grid, `wall` a list of statuses (connections, bots); negatives switch to the down color.
+- Extras: pointer ripples (`interactive`), timelines (`useDotSequence`), image to dots (`imageToGrid` with Bayer / Floyd–Steinberg dithering).
 - Presets serialize to JSON (`toPresetJson` / `fromPresetJson`); write your own pattern with `definePattern`.
 - Respects `prefers-reduced-motion`; `role=status`, or `role=progressbar` when `value` is given.
 

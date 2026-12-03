@@ -6,8 +6,10 @@ import {
   buildLattice,
   DOT_PITCH,
   DOT_SIZE,
+  patternColors,
   patternStill,
   sampleField,
+  type DotStatusItem,
   type DotLattice,
   type DotLayout,
   type DotShape,
@@ -37,6 +39,16 @@ export type DotFieldOptions = {
   /** 电平 0 到 1。 */
   level?: number
   text?: string
+  /** bars、line 的序列，或 matrix 的二维格子。 */
+  data?: readonly number[] | readonly (readonly number[])[]
+  /** data 的取值范围。 */
+  range?: readonly [number, number]
+  /** wall 的状态。 */
+  items?: readonly DotStatusItem[]
+  /** 按 hue 取的颜色（hue 1 起）；不给用图案自带的（涨跌、状态色）。 */
+  colors?: readonly string[]
+  /** 指针悬停、按下时在点阵上起波纹。 */
+  interactive?: boolean
   /** 速度倍率，默认 1。 */
   speed?: number
   /** 两个以上颜色：按亮度从低到高取色（CSS 颜色或 var(token)）。不给就用 canvas 的 color。 */
@@ -60,7 +72,18 @@ export type DotFieldController = {
   destroy(): void
 }
 
-type Layer = { pattern: PatternSource; start: number; run: PatternRuntime; values: Float32Array<ArrayBuffer> }
+type Layer = {
+  pattern: PatternSource
+  start: number
+  run: PatternRuntime
+  values: Float32Array<ArrayBuffer>
+  hues: Uint8Array<ArrayBuffer>
+}
+
+/** 指针波纹：从 (x, y)（CSS 像素）起，半径按每秒 18 个点距扩开，0.9 秒消失。 */
+type Ripple = { x: number; y: number; start: number; strength: number }
+const RIPPLE_LIFE = 0.9
+const RIPPLE_SPEED = 18
 
 const REDUCED = '(prefers-reduced-motion: reduce)'
 const readRatio = () => Math.min(globalThis.devicePixelRatio || 1, 4)
@@ -75,6 +98,10 @@ export function createDotField(canvas: HTMLCanvasElement, initial: DotFieldOptio
   let layers: Layer[] = [layer(opts.pattern, 0)]
   let ink = ''
   let palette: string[] = []
+  let colors: string[] = []
+  let colorsFrom: readonly string[] | undefined
+  let ripples: Ripple[] = []
+  let lastMove = -Infinity
   let frames = 0
   let visible = true
   let last = performance.now()
@@ -97,16 +124,44 @@ export function createDotField(canvas: HTMLCanvasElement, initial: DotFieldOptio
   const resolveColors = () => {
     ink = getComputedStyle(canvas).color
     palette = opts.palette && opts.palette.length > 1 ? opts.palette.map(probe) : []
+    colorsFrom = opts.colors ?? patternColors(layers[layers.length - 1].pattern)
+    colors = colorsFrom.map(probe)
   }
 
   const paint = (frozen: boolean) => {
     if (!ctx) return
-    if (frames++ % COLOR_EVERY === 0) resolveColors()
-    const input: FieldInput = { value: opts.value, level: opts.level, text: opts.text, seed: opts.seed ?? 1 }
+    const wanted = opts.colors ?? patternColors(layers[layers.length - 1].pattern)
+    if (frames++ % COLOR_EVERY === 0 || wanted !== colorsFrom) resolveColors()
+    const input: FieldInput = {
+      value: opts.value,
+      level: opts.level,
+      text: opts.text,
+      data: opts.data,
+      range: opts.range,
+      items: opts.items,
+      seed: opts.seed ?? 1,
+    }
     for (const item of layers) {
-      if (item.values.length !== lattice.cells.length) item.values = new Float32Array(lattice.cells.length)
+      if (item.values.length !== lattice.cells.length) {
+        item.values = new Float32Array(lattice.cells.length)
+        item.hues = new Uint8Array(lattice.cells.length)
+      }
       const t = frozen ? patternStill(item.pattern) : clock - item.start
-      sampleField(item.pattern, lattice, t, input, item.run, item.values)
+      sampleField(item.pattern, lattice, t, input, item.run, item.values, item.hues)
+    }
+    ripples = ripples.filter((r) => clock - r.start < RIPPLE_LIFE)
+    const pitch = opts.pitch ?? DOT_PITCH
+    const rippleAt = (i: number) => {
+      let best = 0
+      const cell = lattice.cells[i]
+      for (const r of ripples) {
+        const age = clock - r.start
+        const radius = age * RIPPLE_SPEED * pitch
+        const d = Math.hypot(cell.x - r.x, cell.y - r.y)
+        const ring = Math.exp(-(((d - radius) / (pitch * 0.75)) ** 2)) * r.strength * (1 - age / RIPPLE_LIFE)
+        if (ring > best) best = ring
+      }
+      return best
     }
     const top = layers[layers.length - 1]
     const mix = layers.length > 1 && !frozen ? Math.min(1, (clock - top.start) / CROSSFADE_SECONDS) : 1
@@ -123,8 +178,13 @@ export function createDotField(canvas: HTMLCanvasElement, initial: DotFieldOptio
         size: opts.size ?? DOT_SIZE,
         glow: opts.glow ?? 0,
       },
-      layers.length > 1 ? (i) => bottom.values[i] * (1 - mix) + top.values[i] * mix : (i) => top.values[i],
+      (i) => {
+        const v = layers.length > 1 ? bottom.values[i] * (1 - mix) + top.values[i] * mix : top.values[i]
+        return ripples.length > 0 ? Math.max(v, rippleAt(i)) : v
+      },
       palette,
+      (i) => (mix < 0.5 ? bottom.hues[i] : top.hues[i]),
+      colors,
     )
     if (mix >= 1 && layers.length > 1) layers = [top]
   }
@@ -165,6 +225,22 @@ export function createDotField(canvas: HTMLCanvasElement, initial: DotFieldOptio
     paint(reduced || Boolean(opts.paused))
   }
   globalThis.addEventListener?.('resize', onResize)
+  // 指针波纹：移动时最多每 0.25 秒起一个弱的，按下起一个强的；减少动态时不起。
+  const local = (event: PointerEvent) => {
+    const rect = canvas.getBoundingClientRect()
+    return { x: event.clientX - rect.left, y: event.clientY - rect.top }
+  }
+  const onMove = (event: PointerEvent) => {
+    if (!opts.interactive || reduced || clock - lastMove < 0.25) return
+    lastMove = clock
+    ripples.push({ ...local(event), start: clock, strength: 0.45 })
+  }
+  const onDown = (event: PointerEvent) => {
+    if (!opts.interactive || reduced) return
+    ripples.push({ ...local(event), start: clock, strength: 1 })
+  }
+  canvas.addEventListener('pointermove', onMove)
+  canvas.addEventListener('pointerdown', onDown)
   const query = globalThis.matchMedia?.(REDUCED)
   const onReduced = () => {
     reduced = readReduced()
@@ -209,6 +285,8 @@ export function createDotField(canvas: HTMLCanvasElement, initial: DotFieldOptio
       unsubscribe = null
       observer?.disconnect()
       globalThis.removeEventListener?.('resize', onResize)
+      canvas.removeEventListener('pointermove', onMove)
+      canvas.removeEventListener('pointerdown', onDown)
       query?.removeEventListener('change', onReduced)
     },
   }
@@ -219,5 +297,5 @@ function make(opts: DotFieldOptions): DotLattice {
 }
 
 function layer(pattern: PatternSource, start: number): Layer {
-  return { pattern, start, run: {}, values: new Float32Array(0) }
+  return { pattern, start, run: {}, values: new Float32Array(0), hues: new Uint8Array(0) }
 }
