@@ -110,6 +110,26 @@ const readouts: GuidanceMap = {
     avoid: ['不是未读数而是状态时用 led。', '要列出提醒内容用 popover 或 sheet 接在它后面。'],
     a11y: ['本身是按钮，读屏名取 label，必传。', '带一个 role=status、aria-live=polite 的隐藏播报，未读数变了会读。'],
   },
+  'dot-field': {
+    aliases: ['Dot matrix loader', 'Dots engine', 'LED matrix', 'Activity indicator', 'Status animation'],
+    use: [
+      '连交易所、同步数据、Agent 在想、行情在流、实时心跳这类状态：先挑预设（preset），不够再改 pattern / layout / shape。',
+      '有真实百分比的回补、导入：preset="progress" 或 "progress-ring" 加 value。',
+      '站牌式的短讯（时钟、同步时间、一行代码与价）：preset="departures" 加 text。',
+      '要在白板、图表角标上画同样的点阵：用 buildLattice 与 sampleField 自己画。',
+    ],
+    avoid: [
+      '3×3 的极小转圈（按钮里）用 grid-loader。',
+      'Agent 的六态与语音电平用 matrix-orb。',
+      '等一整块数据用 skeleton 与 Loading。',
+      '要写具体进展用 ai-status。',
+    ],
+    a11y: [
+      '没有 value 时 role=status，读屏名取 label（必填）；有 value 时 role=progressbar，带 aria-valuenow（0 到 100）。',
+      'canvas 对读屏隐藏；状态变化要播报时把 label 跟着改。',
+      '尊重 prefers-reduced-motion：停在静帧，不靠运动传意（色相也跟语义色走）。',
+    ],
+  },
   'matrix-orb': {
     aliases: ['Voice orb', 'AI orb', 'Activity indicator', 'Agent status'],
     use: [
