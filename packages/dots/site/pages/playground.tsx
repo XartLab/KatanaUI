@@ -7,6 +7,7 @@ import {
   DOT_LAYOUTS,
   DOT_LOOK_NAMES,
   DOT_LOOKS,
+  DOT_MORPHS,
   DOT_PATTERN_CATEGORY,
   DOT_PATTERN_NAMES,
   DOT_PITCH,
@@ -17,6 +18,7 @@ import {
   toPresetJson,
   type DotLayout,
   type DotLookName,
+  type DotMorph,
   type DotPattern,
   type DotShape,
   type DotTone,
@@ -28,6 +30,7 @@ import { Chips, Code } from '../ui.tsx'
 
 type ColorMode = 'tone' | 'single' | 'palette' | 'look'
 type State = {
+  morph: DotMorph
   look: DotLookName | 'none'
   pattern: DotPattern
   layout: DotLayout
@@ -52,6 +55,7 @@ type State = {
 }
 
 const DEFAULT: State = {
+  morph: 'wave',
   look: 'none',
   pattern: 'metaballs',
   layout: 'circle',
@@ -115,6 +119,7 @@ function fromQuery(query: URLSearchParams): State {
   state.mode = pick('mode', ['tone', 'single', 'palette', 'look'] as const) ?? state.mode
   state.tone = pick('tone', Object.keys(DOT_TONE_COLOR) as DotTone[]) ?? state.tone
   state.render = pick('render', ['alpha', 'size'] as const) ?? state.render
+  state.morph = pick('morph', DOT_MORPHS) ?? state.morph
   for (const key of NUM_KEYS) {
     const v = Number(query.get(key))
     if (query.has(key) && Number.isFinite(v)) (state[key] as number) = v
@@ -166,6 +171,7 @@ function reactCode(s: State): string {
   if (s.pattern === 'text') props.push(`text=${JSON.stringify(s.text)}`)
   if (s.useValue) props.push(`value={${s.value}}`)
   if (s.interactive) props.push('interactive')
+  if (s.morph !== 'wave') props.push(`morph="${s.morph}"`)
   if (s.pattern === 'wall') props.push('items={items} // 每格 { status, flash? }')
   else if (isDataPattern(s.pattern)) props.push(`data={data} // ${s.pattern === 'matrix' ? '二维数组' : '数字序列'}`)
   props.push(`label="${s.pattern}"`)
@@ -320,6 +326,7 @@ export function Playground({ query }: { query: URLSearchParams }) {
             <div className="dz-stage" data-bg={bg}>
               <DemoField
                 interactive={state.interactive}
+                morph={state.morph}
                 pattern={state.pattern}
                 layout={state.layout}
                 shape={state.shape}
@@ -498,6 +505,7 @@ export function Playground({ query }: { query: URLSearchParams }) {
           </div>
           <div className="dz-group">
             <h3>动效</h3>
+            <Chips items={DOT_MORPHS} value={state.morph} onChange={(morph) => set({ morph })} label="换场方式" />
             <Range label="速度" value={state.speed} min={0} max={3} step={0.1} onChange={(speed) => set({ speed })} />
             <label className="dz-field">
               <span>指针波纹</span>

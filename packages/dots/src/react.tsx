@@ -11,6 +11,7 @@ import {
   DOT_TONE_COLOR,
   type DotFieldPreset,
   type DotLayout,
+  type DotMorph,
   type DotStatusItem,
   type DotShape,
   type DotTone,
@@ -74,6 +75,12 @@ export type DotFieldProps = {
   render?: 'alpha' | 'size'
   /** Seed for the random patterns (rain, sparkle, life…). 随机图案的种子，同种子同画面。 */
   seed?: number
+  /** How cells move to a new pattern: wave (default), implode, sweep, dissolve, flow or none. 换场方式。 */
+  morph?: DotMorph
+  /** false fades every dot to dark (an exit); keep it mounted ~0.56s before unmounting. false 时退成全暗，退场后再卸载。 */
+  active?: boolean
+  /** Morph in from dark the first time it is on screen. 第一次出现时从全暗进场。 */
+  enter?: boolean
   /** Freeze the current frame. 停在当前一帧。 */
   paused?: boolean
   /** Accessible name (required). 读屏名（必填）。 */
@@ -111,6 +118,9 @@ export function DotField({
   render,
   seed = 1,
   paused = false,
+  morph,
+  active,
+  enter,
   label,
   className,
   style,
@@ -140,6 +150,10 @@ export function DotField({
     render: render ?? skin?.render ?? 'alpha',
     scanlines: skin?.scanlines,
     flicker: skin?.flicker,
+    core: skin?.core,
+    morph,
+    active,
+    enter,
     seed,
     paused,
   }
@@ -206,7 +220,7 @@ export type DotStep = Omit<Partial<DotFieldProps>, 'label'> & { duration: number
 
 /**
  * 把几个状态排成时间线，按 duration 自动往下走（默认循环）。返回当前这一步与序号，展开给 DotField 就行；
- * 同一个盘只换图案，引擎会交叉淡化。
+ * 同一个盘只换图案，引擎按 morph 换场。
  */
 export function useDotSequence(
   steps: readonly DotStep[],

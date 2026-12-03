@@ -14,6 +14,28 @@ export type DotLook = {
   glow: number
   /** 扫描线 0 到 1：每三条设备像素压暗一条。 */
   scanlines?: number
+  /** 亮点芯偏白 0 到 1。 */
+  core?: number
+}
+
+const coreCache = new Map<string, string>()
+/** 把解析好的 rgb() 颜色往白偏 k（0 到 1）；认不出的格式原样返回。 */
+export function towardWhite(color: string, k: number): string {
+  const key = `${color}|${k}`
+  const hit = coreCache.get(key)
+  if (hit) return hit
+  const m = /rgba?\(([^)]+)\)/.exec(color)
+  let out = color
+  if (m) {
+    const [r, g, b] = m[1].split(/[\s,/]+/).map(Number)
+    if ([r, g, b].every(Number.isFinite)) {
+      const mix = (x: number) => Math.round(x + (255 - x) * k)
+      out = `rgb(${mix(r)} ${mix(g)} ${mix(b)})`
+    }
+  }
+  if (coreCache.size > 256) coreCache.clear()
+  coreCache.set(key, out)
+  return out
 }
 
 /**
@@ -39,6 +61,7 @@ export function paintLattice(
   const full = Math.max(1, Math.round(look.size * ratio))
   const ghost = Math.min(1, Math.max(0, look.ghost))
   const glow = Math.min(1, Math.max(0, look.glow)) * full * 1.6
+  const core = Math.min(1, Math.max(0, look.core ?? 0))
   // hue 1 起取 colors；0 是主色（给了 palette 就按亮度取）。
   const colorFor = (v: number, hue: number) =>
     hue > 0 && colors[hue - 1]
@@ -74,6 +97,13 @@ export function paintLattice(
       ctx.fillStyle = ctx.strokeStyle = lit
       setGlow(ctx, glow, v, lit)
       drawDot(ctx, look.shape, cx, cy, full)
+      // 亮点芯：亮过 0.55 的点中间再画一个约一半大、偏白的芯（不带辉光）。
+      if (core > 0 && v > 0.55 && full >= 3) {
+        ctx.shadowBlur = 0
+        ctx.globalAlpha = Math.min(1, (v - 0.55) / 0.45) * core
+        ctx.fillStyle = ctx.strokeStyle = towardWhite(lit, 0.65)
+        drawDot(ctx, look.shape, cx, cy, Math.max(1, Math.round(full * 0.5)))
+      }
     }
   }
   ctx.shadowBlur = 0

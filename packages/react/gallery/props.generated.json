@@ -13516,6 +13516,11 @@
       "source": "../dots/src/looks.ts",
       "props": []
     },
+    "DOT_MORPHS": {
+      "kind": "value",
+      "source": "../dots/src/model.ts",
+      "props": []
+    },
     "DOT_PATTERNS": {
       "kind": "value",
       "source": "../dots/src/model.ts",
@@ -17816,6 +17821,11 @@
           "description": "Fill color of the dots."
         }
       ]
+    },
+    "DotMorph": {
+      "kind": "type",
+      "source": "../dots/src/model.ts",
+      "props": []
     },
     "DotPattern": {
       "kind": "type",

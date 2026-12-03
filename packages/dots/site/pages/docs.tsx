@@ -7,6 +7,7 @@ import {
   DOT_FIELD_PRESET_NAMES,
   DOT_FIELD_PRESETS,
   DOT_LAYOUTS,
+  DOT_MORPHS,
   DOT_LOOK_NAMES,
   DOT_LOOKS,
   DOT_PATTERN_CATEGORY,
@@ -16,6 +17,7 @@ import {
   toPresetJson,
   type DotFieldPreset,
   type DotLayout,
+  type DotMorph,
   type DotLookName,
   type DotPattern,
   type DotPatternCategory,
@@ -131,16 +133,42 @@ function LayoutMatrix() {
   )
 }
 
-function CrossfadeDemo() {
+function MorphDemo() {
+  const [morph, setMorph] = useState<DotMorph>('wave')
   const [index, setIndex] = useState(0)
+  const [active, setActive] = useState(true)
   const steps: DotPattern[] = ['spinner', 'metaballs', 'radar', 'check']
   return (
-    <Demo>
-      <DotField pattern={steps[index]} layout="circle" cols={11} rows={11} label={steps[index]} />
-      <button type="button" className="dz-btn" onClick={() => setIndex((i) => (i + 1) % steps.length)}>
-        换成 {steps[(index + 1) % steps.length]}
-      </button>
-    </Demo>
+    <>
+      <Chips items={DOT_MORPHS} value={morph} onChange={setMorph} label="换场方式" />
+      <Demo>
+        <DotField
+          look="led-amber"
+          morph={morph}
+          active={active}
+          pattern={steps[index]}
+          layout="circle"
+          cols={13}
+          rows={13}
+          label={steps[index]}
+        />
+        <DotField
+          morph={morph}
+          active={active}
+          pattern={steps[index]}
+          layout="square"
+          cols={17}
+          rows={11}
+          label={steps[index]}
+        />
+        <button type="button" className="dz-btn" onClick={() => setIndex((i) => (i + 1) % steps.length)}>
+          换成 {steps[(index + 1) % steps.length]}
+        </button>
+        <button type="button" className="dz-btn" onClick={() => setActive((a) => !a)}>
+          {active ? '退场（active=false）' : '回来'}
+        </button>
+      </Demo>
+    </>
   )
 }
 
@@ -403,6 +431,9 @@ const PROPS: readonly (readonly [string, string, string, string])[] = [
   ['interactive', 'boolean', 'false', '指针悬停、按下时起波纹。'],
   ['seed', 'number', '1', '随机图案的种子。'],
   ['paused', 'boolean', 'false', '停在当前一帧。'],
+  ['morph', 'DotMorph', 'wave', '换场方式：wave / implode / sweep / dissolve / flow / none。'],
+  ['active', 'boolean', 'true', 'false 时退成全暗（退场）；0.56 秒后再卸载。'],
+  ['enter', 'boolean', 'false', '第一次出现时从全暗进场。'],
 ]
 
 export const DOCS: readonly DocPage[] = [
@@ -466,7 +497,7 @@ export const DOCS: readonly DocPage[] = [
 const canvas = document.querySelector('canvas')!
 canvas.style.color = 'var(--accent)' // 点的颜色取 canvas 的 color
 const field = createDotField(canvas, { pattern: 'radar', layout: 'ring', shape: 'square', cols: 11, rows: 11 })
-field.update({ pattern: 'check' }) // 交叉淡化过去
+field.update({ pattern: 'check' }) // 按 morph 换场过去（默认 wave）
 field.destroy()`}</Code>
       </>
     ),
@@ -717,8 +748,67 @@ field.destroy()`}</Code>
     title: '动效',
     render: () => (
       <>
-        <p className="dz-lead">时间从图案生效那一刻算起，乘上 speed。换图案时两层交叉淡化 0.35 秒，不跳。</p>
-        <CrossfadeDemo />
+        <p className="dz-lead">
+          时间从图案生效那一刻算起，乘上 speed。换图案、退场、进场都按 morph 换场，0.56 秒，不跳。
+        </p>
+        <MorphDemo />
+        <table>
+          <thead>
+            <tr>
+              <th>morph</th>
+              <th>次序</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <code>wave</code>（默认）
+              </td>
+              <td>从中间一圈圈往外</td>
+            </tr>
+            <tr>
+              <td>
+                <code>implode</code>
+              </td>
+              <td>从边上往中间收</td>
+            </tr>
+            <tr>
+              <td>
+                <code>sweep</code>
+              </td>
+              <td>从左扫到右</td>
+            </tr>
+            <tr>
+              <td>
+                <code>dissolve</code>
+              </td>
+              <td>随机（按 seed，截图稳定）</td>
+            </tr>
+            <tr>
+              <td>
+                <code>flow</code>
+              </td>
+              <td>所有点一起淡过去</td>
+            </tr>
+            <tr>
+              <td>
+                <code>none</code>
+              </td>
+              <td>直接换</td>
+            </tr>
+          </tbody>
+        </table>
+        <ul>
+          <li>
+            每格自己用 0.22 秒变完，按次序错开在 0.56 秒里（flow 时每格用满 0.56 秒）；插值是 smoothstep。数值学自 Dots
+            Engine 的 560ms。
+          </li>
+          <li>换布局或列行（格子对不上）、减少动态、停住时直接换。</li>
+          <li>
+            <code>enter</code>：第一次出现在视口时从全暗换场进来。<code>active={'{false}'}</code>：所有点退成全暗，等
+            0.56 秒再卸载。
+          </li>
+        </ul>
         <ul>
           <li>
             <code>speed</code> 是倍率，改了从当前画面接着走，不重来。
@@ -1046,7 +1136,7 @@ const preset = fromPresetJson(saved) // 不合规抛错，消息说哪一项
     render: () => (
       <>
         <p className="dz-lead">
-          useDotSequence 把几个状态排成时间线，按 duration 自动往下走；同一个盘只换图案，过渡自动交叉淡化。
+          useDotSequence 把几个状态排成时间线，按 duration 自动往下走；同一个盘只换图案，过渡按 morph 换场。
         </p>
         <SequenceDemo />
         <Code file="boot.tsx">{`import { DotField, useDotSequence } from '@katana-ui/dots/react'
