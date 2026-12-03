@@ -41,6 +41,11 @@ export type DotFieldProps = {
   rows?: number
   /** Distance between dot centers in CSS px (default 6). 点距，默认 6。 */
   pitch?: number
+  /**
+   * Fit the field to this height in CSS px (the pitch becomes height ÷ rows); for icons inside buttons, pills and rows.
+   * 按高度摆放：点距 = 高度 ÷ 行数，按钮、胶囊、列表行里当图标用。给了就不看 pitch。
+   */
+  height?: number
   /** Dot edge in CSS px (default 4). 点边，默认 4。 */
   size?: number
   /** Progress from 0 to 1 for fill / progress; when given the field is a progressbar. 进度 0 到 1；给了就是 progressbar。 */
@@ -99,7 +104,8 @@ export function DotField({
   cols,
   rows,
   look,
-  pitch = DOT_PITCH,
+  pitch: pitchProp = DOT_PITCH,
+  height,
   size,
   value,
   level,
@@ -127,6 +133,8 @@ export function DotField({
 }: DotFieldProps) {
   const base = DOT_FIELD_PRESETS[preset ?? 'loading']
   const skin: DotLookSpec | undefined = look ? DOT_LOOKS[look] : undefined
+  const rowCount = Math.max(1, Math.round(rows ?? base.rows))
+  const pitch = height ? height / rowCount : pitchProp
   const options = {
     pattern: pattern ?? base.pattern,
     layout: layout ?? base.layout,
@@ -134,7 +142,13 @@ export function DotField({
     cols: cols ?? base.cols,
     rows: rows ?? base.rows,
     pitch,
-    size: size ?? (skin ? Math.max(1, Math.round(pitch * skin.fill)) : DOT_SIZE),
+    size:
+      size ??
+      (skin
+        ? Math.max(1, Math.round(pitch * skin.fill))
+        : height
+          ? Math.max(1, Math.round((pitch * 2) / 3))
+          : DOT_SIZE),
     value,
     level,
     text,

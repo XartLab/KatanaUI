@@ -4,6 +4,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { DotField } from '../../src/react.tsx'
 import { DOT_LOOK_NAMES, DOT_LOOKS, type DotFieldPreset } from '../../src/index.ts'
 import { demoInput, useDemoStep } from '../demo-data.ts'
+import { RECIPES } from '../recipes.tsx'
 import { href } from '../ui.tsx'
 
 /** 每 ms 毫秒加一，给演示脚本当节拍。 */
@@ -16,22 +17,39 @@ function useTick(ms: number) {
   return tick
 }
 
-function Card({ title, caption, to, children }: { title: string; caption: string; to?: string; children: ReactNode }) {
+function Card({
+  title,
+  caption,
+  to,
+  tall,
+  children,
+}: {
+  title: string
+  caption: string
+  to?: string
+  tall?: boolean
+  children: ReactNode
+}) {
   const body = (
     <>
-      <div className="dz-card-stage">{children}</div>
+      <div className="dz-card-stage" style={tall ? { padding: 20 } : undefined}>
+        {children}
+      </div>
       <div className="dz-card-meta">
         <strong>{title}</strong>
         <small>{caption}</small>
       </div>
     </>
   )
+  const style = tall ? { gridTemplateRows: 'minmax(200px, auto) auto' } : undefined
   return to ? (
-    <a className="dz-card" href={to}>
+    <a className="dz-card" href={to} style={style}>
       {body}
     </a>
   ) : (
-    <div className="dz-card">{body}</div>
+    <div className="dz-card" style={style}>
+      {body}
+    </div>
   )
 }
 
@@ -141,7 +159,33 @@ function LiveCorr() {
 export function Home() {
   return (
     <div className="dz-page">
-      <section className="dz-hero">
+      <section className="dz-hero" style={{ position: 'relative', isolation: 'isolate' }}>
+        {/* 背景：一大片很淡的点阵慢慢起伏（学自 Dots Engine 首页的背景），往四周淡出，不抢标题。 */}
+        <div
+          aria-hidden
+          style={{
+            position: 'absolute',
+            inset: '-24px -20px auto',
+            zIndex: -1,
+            opacity: 0.55,
+            pointerEvents: 'none',
+            maskImage: 'radial-gradient(ellipse 60% 70% at 70% 40%, #000 30%, transparent 75%)',
+          }}
+        >
+          <DotField
+            pattern="plasma"
+            layout="square"
+            shape="round"
+            cols={112}
+            rows={30}
+            pitch={10}
+            size={3}
+            ghost={0.06}
+            speed={0.35}
+            tone="accent"
+            label="背景"
+          />
+        </div>
         <DotField
           pattern="text"
           layout="bar"
@@ -173,6 +217,25 @@ export function Home() {
         </div>
       </section>
 
+      <section className="dz-section" style={{ marginTop: 8 }}>
+        <h2>
+          放进界面里{' '}
+          <a href={href('/docs/recipes')} style={{ fontSize: 13, fontWeight: 400, marginLeft: 8 }}>
+            代码 →
+          </a>
+        </h2>
+        <div className="dz-grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(330px, 1fr))' }}>
+          {RECIPES.map((recipe) => (
+            <Card key={recipe.id} title={recipe.title} caption={recipe.caption} tall>
+              {recipe.render()}
+            </Card>
+          ))}
+        </div>
+      </section>
+
+      <h2 className="dz-section" style={{ fontSize: 18, marginBottom: 14 }}>
+        图案、数据与外观
+      </h2>
       <div className="dz-grid">
         <Card title="每日盈亏" caption="bars · data · 涨跌两色" to={href('/docs/data')}>
           <LivePnl />

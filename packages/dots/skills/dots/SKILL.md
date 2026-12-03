@@ -33,6 +33,11 @@ import { DotField } from '@katana-ui/dots/react' // 或 '@katana-ui/react'
 
 状态机：同一个盘只换 preset（或 pattern），引擎按 `morph` 换场（wave 默认 / implode / sweep / dissolve / flow / none，0.56 秒）；label 跟着状态改。第一次出现可加 `enter`；不用了先 `active={false}` 退成全暗，约 0.56 秒后再卸载。
 
+## 当图标放进界面
+
+最常见的用法：放进胶囊、按钮、列表行、读数里。给 `height`（14–18，跟正文行高一致），点距按高度算；小图标列行取 5 或 7，点边给点距的八成（`size`），不然只剩一层雾。
+按钮里等待用 scan / spinner，完成 check，失败 cross，字与 aria-busy 跟着状态换。文档站「放进界面里」有 10 个现成写法（Agent 状态胶囊、按钮等待、刷新、导入回补、交易所延迟、服务状态、交易所连接、延迟环、Agent 在输入、回补进度条）。
+
 ## 外观
 
 `look` 一行换显示器风格：signature（默认，工作台里一律用它）、led-red / led-amber / led-green、vfd、nixie、lcd、e-ink、crt、neon、stadium、blueprint、halftone、mosaic、braille。
