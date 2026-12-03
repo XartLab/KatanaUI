@@ -27,6 +27,7 @@ import { DemoField } from '../demo-field.tsx'
 import { demoInput, useDemoStep } from '../demo-data.ts'
 import { KIND_NAME, LAYOUT_SIZE } from '../examples.ts'
 import { imageToGrid, type ImageToGridOptions } from '../../src/index.ts'
+import { RECIPES } from '../recipes.tsx'
 import { Chips, Code, Demo, Fig, href } from '../ui.tsx'
 
 type DocPage = { slug: string; group: string; title: string; render: () => ReactNode }
@@ -407,6 +408,7 @@ const PROPS: readonly (readonly [string, string, string, string])[] = [
   ['shape', 'DotShape', '预设的', 'square / round / diamond / plus / cross / ring / tick / dash。'],
   ['cols / rows', 'number', '预设的', '列数、行数。'],
   ['pitch', 'number', '6', '点距（CSS 像素）。'],
+  ['height', 'number', '—', '按高度摆放：点距 = 高度 ÷ 行数；当图标用（按钮、胶囊、列表行）。给了就不看 pitch。'],
   ['size', 'number', '4', '点边（CSS 像素）。'],
   ['value', 'number', '—', '进度 0 到 1；给了就是 progressbar。'],
   ['level', 'number', '—', '电平 0 到 1（equalizer、pulse）。'],
@@ -983,6 +985,35 @@ const preset = fromPresetJson(saved) // 不合规抛错，消息说哪一项
           <li>
             <strong>不动</strong>：系统开了减少动态效果，或传了 paused，或不在视口里。
           </li>
+        </ul>
+      </>
+    ),
+  },
+  {
+    slug: 'recipes',
+    group: '玩法',
+    title: '放进界面里',
+    render: () => (
+      <>
+        <p className="dz-lead">
+          点阵最常见的用法不是单独摆着，而是当图标放进胶囊、按钮、列表行和读数里。下面 {RECIPES.length}{' '}
+          个是量化工作台、Agent、数据工具里会用到的；按 height 摆放，跟文字一起居中。
+        </p>
+        {RECIPES.map((recipe) => (
+          <section key={recipe.id}>
+            <h2>{recipe.title}</h2>
+            <Demo>{recipe.render()}</Demo>
+            <Code>{recipe.code}</Code>
+          </section>
+        ))}
+        <h2>规矩</h2>
+        <ul>
+          <li>
+            当图标用就给 height（14 左右，跟正文行高一致），点距按高度算；列行取奇数（5、7、9），中间那格落在正中。
+          </li>
+          <li>按钮里：等待用 scan 或 spinner，完成用 check，失败用 cross；字跟着状态换，aria-busy 跟着等待。</li>
+          <li>状态色只给状态：等待用 neutral 或 info，完成 ok，告警 warn，失败 danger；不拿点阵当装饰色块。</li>
+          <li>学自 Dots Engine 首页的展示墙；天气、骰子、抽奖、付款、密码强度这类消费场景没做。</li>
         </ul>
       </>
     ),
