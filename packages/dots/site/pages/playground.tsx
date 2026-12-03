@@ -18,7 +18,8 @@ import {
   type DotShape,
   type DotTone,
 } from '../../src/index.ts'
-import { DotField } from '../../src/react.tsx'
+import { DemoField } from '../demo-field.tsx'
+import { isDataPattern } from '../demo-data.ts'
 import { findExample, KIND_NAME, LAYOUT_SIZE } from '../examples.ts'
 import { Chips, Code } from '../ui.tsx'
 
@@ -43,6 +44,7 @@ type State = {
   text: string
   value: number
   useValue: boolean
+  interactive: boolean
 }
 
 const DEFAULT: State = {
@@ -65,6 +67,7 @@ const DEFAULT: State = {
   text: 'KATANA',
   value: 0.6,
   useValue: false,
+  interactive: false,
 }
 
 const NUM_KEYS = ['cols', 'rows', 'pitch', 'size', 'ghost', 'glow', 'speed', 'seed', 'value'] as const
@@ -99,6 +102,7 @@ function fromQuery(query: URLSearchParams): State {
   const palette = query.get('palette')?.split(',')
   if (palette?.length === 3) state.palette = palette as State['palette']
   state.text = query.get('text') ?? state.text
+  state.interactive = query.get('interactive') === '1'
   state.useValue = query.get('useValue') === '1' || (query.has('value') && query.get('useValue') !== '0')
   return state
 }
@@ -110,8 +114,8 @@ function toQuery(state: State): string {
     const def = DEFAULT[key as keyof State]
     if (key === 'palette') {
       if ((value as string[]).join(',') !== DEFAULT.palette.join(',')) q.set('palette', (value as string[]).join(','))
-    } else if (key === 'useValue') {
-      if (value) q.set('useValue', '1')
+    } else if (key === 'useValue' || key === 'interactive') {
+      if (value) q.set(key, '1')
     } else if (value !== def) q.set(key, String(value))
   }
   return q.toString()
@@ -137,6 +141,9 @@ function reactCode(s: State): string {
   if (s.seed !== 1) props.push(`seed={${s.seed}}`)
   if (s.pattern === 'text') props.push(`text=${JSON.stringify(s.text)}`)
   if (s.useValue) props.push(`value={${s.value}}`)
+  if (s.interactive) props.push('interactive')
+  if (s.pattern === 'wall') props.push('items={items} // 每格 { status, flash? }')
+  else if (isDataPattern(s.pattern)) props.push(`data={data} // ${s.pattern === 'matrix' ? '二维数组' : '数字序列'}`)
   props.push(`label="${s.pattern}"`)
   return `import { DotField } from '@katana-ui/dots/react'
 
@@ -284,7 +291,8 @@ export function Playground({ query }: { query: URLSearchParams }) {
               />
             </div>
             <div className="dz-stage" data-bg={bg}>
-              <DotField
+              <DemoField
+                interactive={state.interactive}
                 pattern={state.pattern}
                 layout={state.layout}
                 shape={state.shape}
@@ -443,6 +451,16 @@ export function Playground({ query }: { query: URLSearchParams }) {
           <div className="dz-group">
             <h3>动效</h3>
             <Range label="速度" value={state.speed} min={0} max={3} step={0.1} onChange={(speed) => set({ speed })} />
+            <label className="dz-field">
+              <span>指针波纹</span>
+              <input
+                type="checkbox"
+                checked={state.interactive}
+                onChange={(e) => set({ interactive: e.target.checked })}
+                style={{ justifySelf: 'start' }}
+              />
+              <output>{state.interactive ? '开' : '关'}</output>
+            </label>
             <Range label="种子" value={state.seed} min={1} max={99} step={1} onChange={(seed) => set({ seed })} />
             {progressLike ? (
               <>

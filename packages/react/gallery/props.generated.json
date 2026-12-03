@@ -5010,6 +5010,12 @@
           "description": "Extra classes for the wrapper."
         },
         {
+          "name": "colors",
+          "type": "readonly string[]",
+          "required": false,
+          "description": "Up to four colors (CSS colors or var(--token)); read when each transition starts."
+        },
+        {
           "name": "duration",
           "type": "number",
           "required": false,
@@ -5026,12 +5032,6 @@
           "type": "string | number",
           "required": true,
           "description": "When this value changes, the transition plays and `children` replaces the old content."
-        },
-        {
-          "name": "colors",
-          "type": "readonly string[]",
-          "required": false,
-          "description": "Up to four colors (CSS colors or var(--token)); read when each transition starts."
         }
       ]
     },
@@ -5052,6 +5052,12 @@
           "description": "Extra classes for the wrapper."
         },
         {
+          "name": "colors",
+          "type": "readonly string[]",
+          "required": false,
+          "description": "Up to four colors (CSS colors or var(--token)); read when each transition starts."
+        },
+        {
           "name": "duration",
           "type": "number",
           "required": false,
@@ -5068,12 +5074,6 @@
           "type": "string | number",
           "required": true,
           "description": "When this value changes, the transition plays and `children` replaces the old content."
-        },
-        {
-          "name": "colors",
-          "type": "readonly string[]",
-          "required": false,
-          "description": "Up to four colors (CSS colors or var(--token)); read when each transition starts."
         }
       ]
     },
@@ -9779,6 +9779,12 @@
           "description": "Extra classes for the wrapper."
         },
         {
+          "name": "colors",
+          "type": "readonly string[]",
+          "required": false,
+          "description": "Up to four colors (CSS colors or var(--token)); read when each transition starts."
+        },
+        {
           "name": "duration",
           "type": "number",
           "required": false,
@@ -9795,12 +9801,6 @@
           "type": "string | number",
           "required": true,
           "description": "When this value changes, the transition plays and `children` replaces the old content."
-        },
-        {
-          "name": "colors",
-          "type": "readonly string[]",
-          "required": false,
-          "description": "Up to four colors (CSS colors or var(--token)); read when each transition starts."
         }
       ]
     },
@@ -9821,6 +9821,12 @@
           "description": "Extra classes for the wrapper."
         },
         {
+          "name": "colors",
+          "type": "readonly string[]",
+          "required": false,
+          "description": "Up to four colors (CSS colors or var(--token)); read when each transition starts."
+        },
+        {
           "name": "duration",
           "type": "number",
           "required": false,
@@ -9837,12 +9843,6 @@
           "type": "string | number",
           "required": true,
           "description": "When this value changes, the transition plays and `children` replaces the old content."
-        },
-        {
-          "name": "colors",
-          "type": "readonly string[]",
-          "required": false,
-          "description": "Up to four colors (CSS colors or var(--token)); read when each transition starts."
         }
       ]
     },
@@ -17810,6 +17810,21 @@
     "DotShape": {
       "kind": "type",
       "source": "../dots/src/model.ts",
+      "props": []
+    },
+    "DotStatus": {
+      "kind": "type",
+      "source": "../dots/src/model.ts",
+      "props": []
+    },
+    "DotStatusItem": {
+      "kind": "type",
+      "source": "../dots/src/model.ts",
+      "props": []
+    },
+    "DotStep": {
+      "kind": "type",
+      "source": "../dots/src/react.tsx",
       "props": []
     },
     "DotTone": {
@@ -28309,6 +28324,11 @@
     "HypothesisStatus": {
       "kind": "type",
       "source": "src/blocks/hypothesis-ledger/hypothesis-ledger-model.ts",
+      "props": []
+    },
+    "ImageToGridOptions": {
+      "kind": "type",
+      "source": "../dots/src/image.ts",
       "props": []
     },
     "InfiniteSlider": {
@@ -52755,6 +52775,12 @@
           "description": "Extra classes for the wrapper."
         },
         {
+          "name": "colors",
+          "type": "readonly string[]",
+          "required": false,
+          "description": "Up to four colors (CSS colors or var(--token)); read when each transition starts."
+        },
+        {
           "name": "duration",
           "type": "number",
           "required": false,
@@ -52771,12 +52797,6 @@
           "type": "string | number",
           "required": true,
           "description": "When this value changes, the transition plays and `children` replaces the old content."
-        },
-        {
-          "name": "colors",
-          "type": "readonly string[]",
-          "required": false,
-          "description": "Up to four colors (CSS colors or var(--token)); read when each transition starts."
         },
         {
           "name": "variant",
@@ -52804,6 +52824,12 @@
           "description": "Extra classes for the wrapper."
         },
         {
+          "name": "colors",
+          "type": "readonly string[]",
+          "required": false,
+          "description": "Up to four colors (CSS colors or var(--token)); read when each transition starts."
+        },
+        {
           "name": "duration",
           "type": "number",
           "required": false,
@@ -52820,12 +52846,6 @@
           "type": "string | number",
           "required": true,
           "description": "When this value changes, the transition plays and `children` replaces the old content."
-        },
-        {
-          "name": "colors",
-          "type": "readonly string[]",
-          "required": false,
-          "description": "Up to four colors (CSS colors or var(--token)); read when each transition starts."
         },
         {
           "name": "variant",
@@ -54402,6 +54422,12 @@
           "description": "Extra classes for the wrapper."
         },
         {
+          "name": "colors",
+          "type": "readonly string[]",
+          "required": false,
+          "description": "Up to four colors (CSS colors or var(--token)); read when each transition starts."
+        },
+        {
           "name": "duration",
           "type": "number",
           "required": false,
@@ -54418,12 +54444,6 @@
           "type": "string | number",
           "required": true,
           "description": "When this value changes, the transition plays and `children` replaces the old content."
-        },
-        {
-          "name": "colors",
-          "type": "readonly string[]",
-          "required": false,
-          "description": "Up to four colors (CSS colors or var(--token)); read when each transition starts."
         },
         {
           "name": "variant",
@@ -54451,6 +54471,12 @@
           "description": "Extra classes for the wrapper."
         },
         {
+          "name": "colors",
+          "type": "readonly string[]",
+          "required": false,
+          "description": "Up to four colors (CSS colors or var(--token)); read when each transition starts."
+        },
+        {
           "name": "duration",
           "type": "number",
           "required": false,
@@ -54467,12 +54493,6 @@
           "type": "string | number",
           "required": true,
           "description": "When this value changes, the transition plays and `children` replaces the old content."
-        },
-        {
-          "name": "colors",
-          "type": "readonly string[]",
-          "required": false,
-          "description": "Up to four colors (CSS colors or var(--token)); read when each transition starts."
         },
         {
           "name": "variant",
@@ -72057,6 +72077,11 @@
       "source": "src/quant/distribution-bars.tsx",
       "props": []
     },
+    "ditherGrid": {
+      "kind": "function",
+      "source": "../dots/src/image.ts",
+      "props": []
+    },
     "docHeadings": {
       "kind": "function",
       "source": "src/ai/markdown.tsx",
@@ -72624,6 +72649,11 @@
     "hitNode": {
       "kind": "function",
       "source": "src/blocks/symbol-galaxy/galaxy-model.ts",
+      "props": []
+    },
+    "imageToGrid": {
+      "kind": "function",
+      "source": "../dots/src/image.ts",
       "props": []
     },
     "inputVariants": {
@@ -73537,6 +73567,11 @@
       "source": "src/cn/timeline-model.ts",
       "props": []
     },
+    "pixelsToGray": {
+      "kind": "function",
+      "source": "../dots/src/image.ts",
+      "props": []
+    },
     "plainPrice": {
       "kind": "function",
       "source": "src/quotes/quote-row.ts",
@@ -73817,6 +73852,11 @@
     "reorderColumn": {
       "kind": "function",
       "source": "src/blocks/data-grid/layout-model.ts",
+      "props": []
+    },
+    "resampleSeries": {
+      "kind": "function",
+      "source": "../dots/src/model.ts",
       "props": []
     },
     "resetTextMeasure": {
@@ -75261,6 +75301,11 @@
           "description": ""
         }
       ]
+    },
+    "useDotSequence": {
+      "kind": "function",
+      "source": "../dots/src/react.tsx",
+      "props": []
     },
     "useEmphasis": {
       "kind": "function",

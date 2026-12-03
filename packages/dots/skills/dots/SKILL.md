@@ -5,7 +5,7 @@ description: 用 @katana-ui/dots（或 @katana-ui/react 转出的 DotField）给
 
 # Katana Dots
 
-点阵动效引擎：25 个图案 × 7 种布局 × 8 种点形，14 个预设。文档站在本包 `site/`（`pnpm --filter @katana-ui/dots dev:site`）。
+点阵动效引擎：29 个图案 × 7 种布局 × 8 种点形，14 个预设。文档站在本包 `site/`（`pnpm --filter @katana-ui/dots dev:site`）。
 
 ## 先挑预设
 
@@ -32,6 +32,23 @@ import { DotField } from '@katana-ui/dots/react' // 或 '@katana-ui/react'
 ```
 
 状态机：同一个盘只换 preset（或 pattern），引擎自己交叉淡化；label 跟着状态改。
+
+## 直接喂数据
+
+| 要表达 | 写法 |
+| --- | --- |
+| 盈亏、涨跌这类有正有负的序列 | `pattern="bars" data={series}`（负数自动用跌色） |
+| 价格、净值走势 | `pattern="line" data={series}` |
+| 相关性、热力 | `pattern="matrix" data={grid} range={[-1, 1]}` |
+| 一组连接 / bot / 数据源的健康 | `pattern="wall" items={[{ status: 'ok' \| 'info' \| 'warn' \| 'danger' \| 'idle' \| 'off', flash }]}`，flash 每加一闪一下 |
+
+只用在角标、卡片、晨报这种「一眼看趋势」的地方；要读数的用图表。wall 的 label 写汇总（几路正常、几路出错）。
+
+## 其他玩法
+
+- `interactive`：指针波纹，给待机页、空状态。
+- `useDotSequence(steps)`：演示与引导的时间线；真实流程按真实状态换 preset。
+- `imageToGrid(img, cols, rows, { dither: 'floyd' })` → 喂给 `matrix`：logo、桌宠变点阵。
 
 ## 规矩
 

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // React 的点阵场 DotField：createDotField 的一层壳。给了 value 是 progressbar（读屏读百分比），否则 role=status 读 label。
 // 思路学自 Dots Engine（dotsengine.dev，2026-12-04 读公开页面：一个引擎、JSON 预设、多种格子与点形），实现为本仓库原创，未读未抄其代码。
-import { useEffect, useRef, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { createDotField, type DotFieldController } from './controller.ts'
 import {
   DOT_FIELD_PRESETS,
@@ -10,6 +10,7 @@ import {
   DOT_TONE_COLOR,
   type DotFieldPreset,
   type DotLayout,
+  type DotStatusItem,
   type DotShape,
   type DotTone,
   type PatternSource,
@@ -41,6 +42,16 @@ export type DotFieldProps = {
   level?: number
   /** Text for the text pattern (5×7 glyphs; scrolls when it does not fit). text 图案的文字，放不下就滚。 */
   text?: string
+  /** Series for bars / line, or a 2-D grid for matrix. bars、line 的序列，或 matrix 的二维格子。 */
+  data?: readonly number[] | readonly (readonly number[])[]
+  /** Value range [low, high] for data; defaults to the data's own (including 0). data 的取值范围。 */
+  range?: readonly [number, number]
+  /** One status per cell for the wall pattern. wall 图案每格的状态。 */
+  items?: readonly DotStatusItem[]
+  /** Colors picked by hue (up / down, statuses); defaults come from the pattern. 按 hue 取的颜色，默认用图案自带的。 */
+  colors?: readonly string[]
+  /** Ripples under the pointer on hover and press. 指针悬停、按下时起波纹。 */
+  interactive?: boolean
   /** Speed multiplier (default 1). 速度倍率。 */
   speed?: number
   /** Semantic color; ignored when color is given. 语义色，传了 color 就不用它。 */
@@ -79,6 +90,11 @@ export function DotField({
   value,
   level,
   text,
+  data,
+  range,
+  items,
+  colors,
+  interactive = false,
   speed,
   tone,
   color,
@@ -104,6 +120,11 @@ export function DotField({
     value,
     level,
     text,
+    data,
+    range,
+    items,
+    colors,
+    interactive,
     speed: speed ?? base.speed,
     palette,
     ghost,
@@ -158,4 +179,27 @@ export function DotField({
       <canvas ref={canvas} aria-hidden style={{ display: 'block', width }} />
     </span>
   )
+}
+
+/** 编排的一步：DotField 的属性（不含 label 也行）加这一步停多久（毫秒）。 */
+export type DotStep = Omit<Partial<DotFieldProps>, 'label'> & { duration: number; label?: string }
+
+/**
+ * 把几个状态排成时间线，按 duration 自动往下走（默认循环）。返回当前这一步与序号，展开给 DotField 就行；
+ * 同一个盘只换图案，引擎会交叉淡化。
+ */
+export function useDotSequence(
+  steps: readonly DotStep[],
+  { loop = true, playing = true }: { loop?: boolean; playing?: boolean } = {},
+): { step: DotStep; index: number } {
+  const [index, setIndex] = useState(0)
+  const count = steps.length
+  const duration = steps[Math.min(index, count - 1)]?.duration ?? 0
+  useEffect(() => {
+    if (!playing || count < 2 || (!loop && index >= count - 1)) return
+    const id = setTimeout(() => setIndex((i) => (i + 1) % count), Math.max(16, duration))
+    return () => clearTimeout(id)
+  }, [index, count, duration, loop, playing])
+  const safe = Math.min(index, Math.max(count - 1, 0))
+  return { step: steps[safe] ?? { duration: 0 }, index: safe }
 }

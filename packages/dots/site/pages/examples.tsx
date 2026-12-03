@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
-// 例子：25 个图案 × 7 种布局，按分类和布局筛；点一个在 Playground 里打开。
+// 例子：29 个图案 × 7 种布局，按分类和布局筛；点一个在 Playground 里打开。
 import { DOT_LAYOUTS, type DotLayout, type DotPatternCategory } from '../../src/index.ts'
-import { DotField } from '../../src/react.tsx'
+import { DemoField } from '../demo-field.tsx'
 import { EXAMPLES, KIND_NAME } from '../examples.ts'
 import { Chips, href } from '../ui.tsx'
 
@@ -49,7 +49,7 @@ export function Examples({ kind, layout }: { kind: Kind; layout: DotLayout | 'al
             style={{ gridTemplateRows: '130px auto' }}
           >
             <div className="dz-card-stage">
-              <DotField pattern={e.pattern} layout={e.layout} cols={e.cols} rows={e.rows} text={e.text} label={e.id} />
+              <DemoField pattern={e.pattern} layout={e.layout} cols={e.cols} rows={e.rows} text={e.text} label={e.id} />
             </div>
             <div className="dz-card-meta">
               <strong>{e.id}</strong>

@@ -49,7 +49,15 @@ describe('patterns', () => {
         const run: PatternRuntime = {}
         let lit = 0
         for (let t = 0; t <= 4; t += 0.25) {
-          const values = sampleField(pattern, lattice, t, { seed: 1, text: 'KATANA 01' }, run)
+          const data =
+            pattern === 'matrix'
+              ? [
+                  [-1, 0.5, 2],
+                  [3, -2, 1],
+                ]
+              : [1, 3, -2, 4, 2, -1, 5]
+          const items = [{ status: 'ok' as const }, { status: 'danger' as const }, { status: 'warn' as const }]
+          const values = sampleField(pattern, lattice, t, { seed: 1, text: 'KATANA 01', data, items }, run)
           for (const v of values) {
             expect(Number.isFinite(v), `${pattern}/${layout}`).toBe(true)
             expect(v).toBeGreaterThanOrEqual(0)

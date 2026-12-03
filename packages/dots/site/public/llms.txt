@@ -1,6 +1,6 @@
 # Katana Dots (@katana-ui/dots)
 
-> 点阵动效引擎：25 个图案 × 7 种布局 × 8 种点形，14 个按工作台状态起名的预设。核心不依赖框架（createDotField 控制 <canvas>），React 组件 DotField 在 @katana-ui/dots/react，@katana-ui/react 也转出 DotField。MIT。
+> 点阵动效引擎：29 个图案 × 7 种布局 × 8 种点形，14 个按工作台状态起名的预设。核心不依赖框架（createDotField 控制 <canvas>），React 组件 DotField 在 @katana-ui/dots/react，@katana-ui/react 也转出 DotField。MIT。
 
 ## 安装
 
@@ -18,7 +18,7 @@ loading, idle, connecting, syncing, thinking, streaming, typing, live, progress,
 
 ## 图案
 
-pulse, breathe, ripple, spinner, orbit, radar, scan, wave, spiral, helix, snake, bounce, typing, equalizer, rain, sparkle, plasma, metaballs, heartbeat, life, fill, progress, check, cross, text
+bars, line, matrix, wall（直接喂数据）, pulse, breathe, ripple, spinner, orbit, radar, scan, wave, spiral, helix, snake, bounce, typing, equalizer, rain, sparkle, plasma, metaballs, heartbeat, life, fill, progress, check, cross, text
 
 ## 布局与点形
 
@@ -27,11 +27,11 @@ shape: square, round, diamond, plus, cross, ring, tick, dash
 
 ## 属性
 
-label（必填）, preset, pattern（名字或 definePattern 写的）, layout, shape, cols, rows, pitch=6, size=4, value（0–1，给了是 progressbar）, level, text, speed=1, tone（neutral/accent/info/ok/warn/danger）, color, palette, ghost=0.12, glow=0, render（alpha/size）, seed=1, paused
+label（必填）, preset, pattern（名字或 definePattern 写的）, layout, shape, cols, rows, pitch=6, size=4, value（0–1，给了是 progressbar）, level, text, data（bars/line 的序列，matrix 的二维格子）, range, items（wall 的 { status, flash }）, colors, interactive, speed=1, tone（neutral/accent/info/ok/warn/danger）, color, palette, ghost=0.12, glow=0, render（alpha/size）, seed=1, paused
 
 ## 其他导出
 
-createDotField, definePattern, buildLattice, sampleField, paintLattice, toPresetJson, fromPresetJson, textToGrid, hash01, subscribeFrame
+createDotField, definePattern, buildLattice, sampleField, paintLattice, toPresetJson, fromPresetJson, textToGrid, hash01, subscribeFrame, imageToGrid, ditherGrid, pixelsToGray, resampleSeries；React：useDotSequence
 
 ## 文档
 
@@ -45,6 +45,11 @@ createDotField, definePattern, buildLattice, sampleField, paintLattice, toPreset
 - #/docs/states 加载态
 - #/docs/scenes 自己写图案
 - #/docs/presets 预设与 JSON
+- #/docs/data 直接喂数据
+- #/docs/wall 状态墙
+- #/docs/interactive 指针交互
+- #/docs/sequence 编排
+- #/docs/image 图片转点阵
 - #/docs/performance 性能
 - #/docs/troubleshooting 排错
 - #/docs/api 属性

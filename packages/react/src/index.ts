@@ -425,11 +425,15 @@ export { NotificationBell, type NotificationBellProps } from './katana/notificat
 export { StatusIcon, type StatusIconStatus, type StatusIconTone } from './katana/status-icon.tsx'
 export { AiStatus, type AiStatusProps, type AiStatusState, type AiStatusValue } from './katana/ai-status.tsx'
 export { MatrixOrb, type MatrixOrbProps } from './katana/matrix-orb.tsx'
-export { DotField, type DotFieldProps } from './katana/dot-field.tsx'
+export { DotField, useDotSequence, type DotFieldProps, type DotStep } from './katana/dot-field.tsx'
 export {
   buildLattice,
   createDotField,
   definePattern,
+  ditherGrid,
+  imageToGrid,
+  pixelsToGray,
+  resampleSeries,
   fromPresetJson,
   sampleField,
   toPresetJson,
@@ -447,6 +451,9 @@ export {
   type DotLayout,
   type DotPattern,
   type DotShape,
+  type DotStatus,
+  type DotStatusItem,
+  type ImageToGridOptions,
   type DotTone,
   type DotFieldController,
   type DotFieldOptions,

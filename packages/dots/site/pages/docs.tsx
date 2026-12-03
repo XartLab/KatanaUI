@@ -17,8 +17,11 @@ import {
   type DotPattern,
   type DotPatternCategory,
 } from '../../src/index.ts'
-import { DotField } from '../../src/react.tsx'
+import { DotField, useDotSequence, type DotStep } from '../../src/react.tsx'
+import { DemoField } from '../demo-field.tsx'
+import { demoInput, useDemoStep } from '../demo-data.ts'
 import { KIND_NAME, LAYOUT_SIZE } from '../examples.ts'
+import { imageToGrid, type ImageToGridOptions } from '../../src/index.ts'
 import { Chips, Code, Demo, Fig, href } from '../ui.tsx'
 
 type DocPage = { slug: string; group: string; title: string; render: () => ReactNode }
@@ -66,7 +69,7 @@ function PatternCatalog() {
             style={{ textDecoration: 'none' }}
           >
             <Fig caption={pattern}>
-              <DotField
+              <DemoField
                 pattern={pattern}
                 layout={layout}
                 cols={pattern === 'text' ? 23 : cols}
@@ -205,6 +208,138 @@ function PerfDemo() {
   )
 }
 
+function DataDemo() {
+  const d = demoInput(useDemoStep())
+  return (
+    <Demo>
+      <Fig caption="bars · 每日盈亏（有正有负）">
+        <DotField pattern="bars" layout="bar" cols={40} rows={13} data={d.pnl} label="每日盈亏" />
+      </Fig>
+      <Fig caption="line · 价格">
+        <DotField pattern="line" layout="bar" cols={40} rows={13} data={d.prices} tone="neutral" label="价格走势" />
+      </Fig>
+      <Fig caption="matrix · 相关性 [-1, 1]">
+        <DotField
+          pattern="matrix"
+          layout="square"
+          cols={16}
+          rows={16}
+          data={d.corr}
+          range={[-1, 1]}
+          label="相关性矩阵"
+        />
+      </Fig>
+    </Demo>
+  )
+}
+
+function WallDemo() {
+  const d = demoInput(useDemoStep())
+  return (
+    <Demo>
+      <Fig caption="128 路：正常 / 信息 / 告警 / 出错 / 空闲">
+        <DotField
+          pattern="wall"
+          layout="square"
+          cols={16}
+          rows={8}
+          pitch={10}
+          size={7}
+          items={d.items}
+          label="连接与 bot 状态墙"
+        />
+      </Fig>
+      <Fig caption="同一份数据，圆点 + 蜂窝">
+        <DotField
+          pattern="wall"
+          layout="hex"
+          shape="round"
+          cols={13}
+          rows={11}
+          pitch={10}
+          size={7}
+          items={d.items}
+          label="状态墙"
+        />
+      </Fig>
+    </Demo>
+  )
+}
+
+const SEQUENCE: readonly DotStep[] = [
+  { preset: 'connecting', duration: 1800, label: '连接交易所' },
+  { preset: 'syncing', duration: 2200, label: '同步历史' },
+  { preset: 'streaming', duration: 2000, label: '行情接入' },
+  { preset: 'done', duration: 1600, label: '就绪' },
+]
+function SequenceDemo() {
+  const { step, index } = useDotSequence(SEQUENCE)
+  return (
+    <Demo>
+      <DotField {...step} layout="rounded" cols={11} rows={11} label={step.label ?? ''} />
+      <span style={{ fontSize: 13 }}>
+        {index + 1} / {SEQUENCE.length} · {step.label}
+      </span>
+    </Demo>
+  )
+}
+
+/** 演示用的图：本站自己画的一个几何标记（不是任何品牌的标志）。 */
+const SAMPLE_SVG = `data:image/svg+xml;utf8,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><radialGradient id="g" cx="40%" cy="35%"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#222"/></radialGradient></defs><circle cx="32" cy="32" r="28" fill="url(#g)"/><path d="M20 18v28M20 32l16-14M24 30l14 16" stroke="#000" stroke-width="5" fill="none" stroke-linecap="square"/></svg>',
+)}`
+
+function ImageDemo() {
+  const [src, setSrc] = useState(SAMPLE_SVG)
+  const [grids, setGrids] = useState<Record<string, number[][]>>({})
+  useEffect(() => {
+    const img = new Image()
+    img.src = src
+    let alive = true
+    void img.decode().then(() => {
+      if (!alive) return
+      const modes: NonNullable<ImageToGridOptions['dither']>[] = ['none', 'threshold', 'bayer', 'floyd']
+      setGrids(Object.fromEntries(modes.map((mode) => [mode, imageToGrid(img, 32, 32, { dither: mode })])))
+    })
+    return () => {
+      alive = false
+    }
+  }, [src])
+  return (
+    <>
+      <Demo>
+        {Object.entries(grids).map(([mode, grid]) => (
+          <Fig key={mode} caption={`dither=${mode}`}>
+            <DotField
+              pattern="matrix"
+              layout="square"
+              cols={32}
+              rows={32}
+              pitch={5}
+              size={4}
+              data={grid}
+              range={[0, 1]}
+              label={mode}
+            />
+          </Fig>
+        ))}
+      </Demo>
+      <label className="dz-btn" style={{ width: 'fit-content' }}>
+        换成自己的图
+        <input
+          type="file"
+          accept="image/*"
+          hidden
+          onChange={(e) => {
+            const file = e.target.files?.[0]
+            if (file) setSrc(URL.createObjectURL(file))
+          }}
+        />
+      </label>
+    </>
+  )
+}
+
 const PROPS: readonly (readonly [string, string, string, string])[] = [
   ['label', 'string', '—（必填）', '读屏名。'],
   ['preset', 'DotFieldPreset', 'loading', '预设；显式属性盖掉预设里的同名项。'],
@@ -224,6 +359,11 @@ const PROPS: readonly (readonly [string, string, string, string])[] = [
   ['ghost', 'number', '0.12', '不亮的点的不透明度；0 不画。'],
   ['glow', 'number', '0', '亮点的辉光 0 到 1。'],
   ['render', "'alpha' | 'size'", 'alpha', '亮度映射到不透明度还是点的大小。'],
+  ['data', 'number[] | number[][]', '—', 'bars、line 的序列，matrix 的二维格子。'],
+  ['range', '[number, number]', '数据自己的', 'data 的取值范围；有负数就分涨跌两色。'],
+  ['items', 'DotStatusItem[]', '—', 'wall 每格的状态 { status, flash? }。'],
+  ['colors', 'string[]', '图案自带', '按 hue 取的颜色（涨跌、状态）。'],
+  ['interactive', 'boolean', 'false', '指针悬停、按下时起波纹。'],
   ['seed', 'number', '1', '随机图案的种子。'],
   ['paused', 'boolean', 'false', '停在当前一帧。'],
 ]
@@ -335,7 +475,7 @@ field.destroy()`}</Code>
     render: () => (
       <>
         <p className="dz-lead">
-          25 个，按表达的事分组：加载、数据、进度、结果、特效、模拟、文字。点一个在 Playground 里打开。
+          29 个，按表达的事分组：加载、数据、进度、结果、特效、模拟、文字。点一个在 Playground 里打开。
         </p>
         <PatternCatalog />
         <ul>
@@ -668,6 +808,201 @@ const preset = fromPresetJson(saved) // 不合规抛错，消息说哪一项
           <li>
             <strong>不动</strong>：系统开了减少动态效果，或传了 paused，或不在视口里。
           </li>
+        </ul>
+      </>
+    ),
+  },
+  {
+    slug: 'data',
+    group: '玩法',
+    title: '直接喂数据',
+    render: () => (
+      <>
+        <p className="dz-lead">
+          bars、line 接一串数，matrix 接一个二维格子。有负数就按正负分两种颜色（默认涨跌色），数据变了下一帧就变。
+        </p>
+        <DataDemo />
+        <Code file="pnl.tsx">{`<DotField pattern="bars" layout="bar" cols={40} rows={13} data={dailyPnl} label="每日盈亏" />
+<DotField pattern="line" layout="bar" cols={40} rows={13} data={closes} tone="neutral" label="价格" />
+<DotField pattern="matrix" cols={16} rows={16} data={correlation} range={[-1, 1]} label="相关性" />`}</Code>
+        <ul>
+          <li>
+            序列比列数长就按桶取平均，短就拉伸。没给 range 时：bars 按数据的最小、最大并把 0 包进去（要有零轴），line
+            只看数据自己的高低。
+          </li>
+          <li>
+            有正有负：零轴画一行淡点，正的用 colors[0]（默认 --k-tone-up-foreground），负的用
+            colors[1]（--k-tone-down-foreground）。全是正数就用组件的主色。
+          </li>
+          <li>line 相邻两列之间竖着连上，陡的地方不断线；线和零轴之间铺一层 16% 的淡面。</li>
+          <li>适合角标、卡片、晨报这种「一眼看趋势」的地方；要读数的图用图表，不用它。</li>
+        </ul>
+      </>
+    ),
+  },
+  {
+    slug: 'wall',
+    group: '玩法',
+    title: '状态墙',
+    render: () => (
+      <>
+        <p className="dz-lead">
+          一格一路：交易所连接、bot、数据源。正常常亮、告警慢呼吸、出错 2 Hz 闪、空闲暗；flash
+          加一就闪一下（成交、重连）。
+        </p>
+        <WallDemo />
+        <Code file="fleet.tsx">{`const items = bots.map((bot) => ({ status: bot.health, flash: bot.fills })) // fills 每成交一笔加一
+
+<DotField pattern="wall" cols={16} rows={8} pitch={10} size={7} items={items} label={\`\${bots.length} 个 bot\`} />`}</Code>
+        <table>
+          <thead>
+            <tr>
+              <th>status</th>
+              <th>亮法</th>
+              <th>颜色</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <code>ok</code>
+              </td>
+              <td>常亮 60%</td>
+              <td>
+                <code>--k-status-ok-foreground</code>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <code>info</code>
+              </td>
+              <td>常亮 60%</td>
+              <td>
+                <code>--k-status-info-foreground</code>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <code>warn</code>
+              </td>
+              <td>慢呼吸 55%–100%</td>
+              <td>
+                <code>--k-status-warn-foreground</code>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <code>danger</code>
+              </td>
+              <td>2 Hz 闪</td>
+              <td>
+                <code>--k-status-danger-foreground</code>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <code>idle</code>
+              </td>
+              <td>25%</td>
+              <td>
+                <code>--k-content-tertiary-foreground</code>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <code>off</code>
+              </td>
+              <td>只剩熄灭的点</td>
+              <td>—</td>
+            </tr>
+          </tbody>
+        </table>
+        <ul>
+          <li>items 按留下的格子从左到右、从上到下对应；圆、环、蜂窝这类布局也一样。</li>
+          <li>闪一下是 0.5 秒从满亮退回原来的亮度；同一格连着闪会重新开始。</li>
+          <li>读屏读不到每一格：label 里写汇总（几路正常、几路出错），细节放在旁边的列表里。</li>
+        </ul>
+      </>
+    ),
+  },
+  {
+    slug: 'interactive',
+    group: '玩法',
+    title: '指针交互',
+    render: () => (
+      <>
+        <p className="dz-lead">
+          interactive 打开后，指针划过起弱波纹，按下起强波纹；叠在任何图案上面。把指针移到下面这块上试试。
+        </p>
+        <Demo>
+          <DotField
+            pattern="sparkle"
+            layout="square"
+            cols={48}
+            rows={16}
+            interactive
+            ghost={0.14}
+            tone="info"
+            label="可交互的点阵"
+          />
+        </Demo>
+        <ul>
+          <li>波纹每秒扩 18 个点距，0.9 秒消失；划过时最多每 0.25 秒起一个。</li>
+          <li>减少动态时不起波纹。只是装饰：别拿它当按钮的唯一反馈。</li>
+          <li>适合待机页、登录页、空状态这种停留时间长、没有数据要读的地方。</li>
+        </ul>
+      </>
+    ),
+  },
+  {
+    slug: 'sequence',
+    group: '玩法',
+    title: '编排',
+    render: () => (
+      <>
+        <p className="dz-lead">
+          useDotSequence 把几个状态排成时间线，按 duration 自动往下走；同一个盘只换图案，过渡自动交叉淡化。
+        </p>
+        <SequenceDemo />
+        <Code file="boot.tsx">{`import { DotField, useDotSequence } from '@katana-ui/dots/react'
+
+const STEPS = [
+  { preset: 'connecting', duration: 1800, label: '连接交易所' },
+  { preset: 'syncing', duration: 2200, label: '同步历史' },
+  { preset: 'done', duration: 1600, label: '就绪' },
+] as const
+
+const { step } = useDotSequence(STEPS, { loop: false })
+<DotField {...step} layout="rounded" cols={11} rows={11} label={step.label} />`}</Code>
+        <ul>
+          <li>演示、待机页、引导用它；真实流程按真实状态换 preset，不要用定时器假装进度。</li>
+          <li>loop 默认开；playing=false 停在当前一步。</li>
+        </ul>
+      </>
+    ),
+  },
+  {
+    slug: 'image',
+    group: '玩法',
+    title: '图片转点阵',
+    render: () => (
+      <>
+        <p className="dz-lead">
+          imageToGrid 把图缩到列×行取亮度（或不透明度），可选抖动成 0/1，喂给 matrix。logo、头像、桌宠都能这样变成点阵。
+        </p>
+        <ImageDemo />
+        <Code file="logo.tsx">{`import { imageToGrid } from '@katana-ui/dots'
+
+await img.decode()
+const grid = imageToGrid(img, 32, 32, { dither: 'floyd', channel: 'alpha' }) // 透明底的 logo 用 alpha
+<DotField pattern="matrix" cols={32} rows={32} data={grid} range={[0, 1]} label="KATANA" />`}</Code>
+        <ul>
+          <li>
+            dither：none 保留灰度（亮度映射成点的透明度），threshold 按阈值二值，bayer 是 4×4
+            有序抖动（规则网点），floyd 是 Floyd–Steinberg 误差扩散（细节多）。
+          </li>
+          <li>白底黑字的图加 invert。跨域图片要服务器允许 CORS，否则读不到像素。</li>
+          <li>不依赖浏览器的部分也导出了：pixelsToGray、ditherGrid，在 Node 或 Worker 里预先算好存起来。</li>
         </ul>
       </>
     ),
