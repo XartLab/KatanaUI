@@ -8,7 +8,7 @@ import {
   DOT_PATTERN_NAMES,
   sampleField,
   type PatternRuntime,
-} from './dot-field-model.ts'
+} from './model.ts'
 
 describe('buildLattice', () => {
   test('square keeps every cell; masks keep a subset', () => {

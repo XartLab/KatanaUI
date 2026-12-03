@@ -1,0 +1,73 @@
+---
+name: katana-dots
+description: 用 @katana-ui/dots（或 @katana-ui/react 转出的 DotField）给界面加点阵动效：加载、连接交易所、同步、Agent 在想、行情在流、实时心跳、进度、完成 / 出错、站牌文字。要挑预设、写自定义图案、把动效存成 JSON、或给点阵截图时用。
+---
+
+# Katana Dots
+
+点阵动效引擎：25 个图案 × 7 种布局 × 8 种点形，14 个预设。文档站在本包 `site/`（`pnpm --filter @katana-ui/dots dev:site`）。
+
+## 先挑预设
+
+| 状态 | preset |
+| --- | --- |
+| 小的不定长等待 | `loading` |
+| 空闲、待命 | `idle` |
+| 连交易所、建连接 | `connecting` |
+| 同步、回补数据（没有百分比） | `syncing` |
+| Agent 在想 | `thinking` |
+| 行情 / 输出在流 | `streaming`（有电平传 `level`） |
+| 对方在输入 | `typing` |
+| 实时、健康心跳 | `live` |
+| 有真实百分比 | `progress` 或 `progress-ring`，加 `value`（0 到 1） |
+| 成功 | `done` |
+| 失败 | `error` |
+| 一行短讯、时钟 | `departures`，加 `text` |
+
+```tsx
+import { DotField } from '@katana-ui/dots/react' // 或 '@katana-ui/react'
+
+<DotField preset="connecting" label="连接交易所" />
+<DotField preset="progress" value={0.62} label="回补历史数据" />
+```
+
+状态机：同一个盘只换 preset（或 pattern），引擎自己交叉淡化；label 跟着状态改。
+
+## 规矩
+
+- `label` 必填。没有 value 时是 role=status，有 value 时是 progressbar。
+- 颜色用 `tone`（neutral / accent / info / ok / warn / danger）或 `color="var(--token)"`；不写死颜色值。
+- 不改默认的点边 4 与点距 6 来放大：要大就加 `cols` / `rows`。
+- 别放进数字、行情、表格里当装饰；一屏同时在动的不超过五六个。
+- 3×3 的按钮内转圈用 GridLoader；Agent 六态与语音用 MatrixOrb（都在 @katana-ui/react）。
+
+## 自己写图案
+
+```ts
+import { definePattern, hash01 } from '@katana-ui/dots'
+
+// 定义在组件外。at 返回 0 到 1；still 是减少动态时停的那一秒。
+const twinkle = definePattern({
+  still: 0.5,
+  at: (cell, t, input) => (hash01(cell.ix, cell.iy, input.seed) < 0.1 ? 0.5 + 0.5 * Math.sin(t * 6) : 0),
+})
+```
+
+格子的坐标：`u / v`（盒内 0 到 1）、`nx / ny`（中心 0、短边边缘 ±1）、`r`、`a`（正上方起顺时针 0 到 1）、`k`（沿布局路径 0 到 1）、`ix / iy`。要状态就写 `tick`，状态放在 `run` 里。
+
+## 存成 JSON
+
+`toPresetJson(config)` 写、`fromPresetJson(json)` 读（不合规抛错，消息说哪一项）。自己写的图案存不进去。
+
+## 不用 React
+
+```ts
+import { createDotField } from '@katana-ui/dots'
+const field = createDotField(canvas, { pattern: 'radar', layout: 'ring', shape: 'square', cols: 11, rows: 11 })
+field.update({ pattern: 'check' })
+field.destroy()
+```
+
+## 截图稳定
+
+随机图案给固定 `seed`；用假的 requestAnimationFrame / performance.now 走固定帧数再截（KatanaUI 的 `withFrameClock`）。prefers-reduced-motion 下每个图案停在固定的一帧。

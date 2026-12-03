@@ -1,0 +1,130 @@
+// SPDX-License-Identifier: MIT
+// 画一帧：每个点按设备像素取整，方点边缘落在整像素上，不糊。不碰 React，也不读 DOM（颜色由调用方先解析好）。
+import type { DotLattice, DotShape } from './model.ts'
+
+export type DotLook = {
+  shape: DotShape
+  /** 不亮的点的不透明度，0 就不画。 */
+  ghost: number
+  /** 亮度映射到不透明度还是点的大小。 */
+  render: 'alpha' | 'size'
+  /** 点边（CSS 像素）。 */
+  size: number
+  /** 辉光 0 到 1：亮过一半的点加一圈同色的模糊。 */
+  glow: number
+}
+
+/**
+ * 画一帧。ink 是单色；palette（两个以上解析好的颜色）给了就按亮度从低到高取色。
+ * valueAt(i) 返回第 i 格（与 lattice.cells 同序）的亮度 0 到 1。
+ */
+export function paintLattice(
+  ctx: CanvasRenderingContext2D,
+  lattice: DotLattice,
+  ratio: number,
+  ink: string,
+  look: DotLook,
+  valueAt: (index: number) => number,
+  palette: readonly string[] = [],
+): void {
+  ctx.setTransform(1, 0, 0, 1, 0, 0)
+  ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height)
+  ctx.fillStyle = ink
+  ctx.strokeStyle = ink
+  const full = Math.max(1, Math.round(look.size * ratio))
+  const ghost = Math.min(1, Math.max(0, look.ghost))
+  const glow = Math.min(1, Math.max(0, look.glow)) * full * 1.6
+  const colorFor = (v: number) => (palette.length > 1 ? palette[Math.round(v * (palette.length - 1))] : ink)
+  for (let i = 0; i < lattice.cells.length; i++) {
+    const cell = lattice.cells[i]
+    const v = valueAt(i)
+    const cx = cell.x * ratio
+    const cy = cell.y * ratio
+    const lit = colorFor(v)
+    if (look.render === 'size') {
+      if (ghost > 0) {
+        ctx.shadowBlur = 0
+        ctx.globalAlpha = ghost
+        ctx.fillStyle = ctx.strokeStyle = palette.length > 1 ? palette[0] : ink
+        drawDot(ctx, look.shape, cx, cy, full)
+      }
+      const side = Math.round(full * v)
+      // 不足一个设备像素的点不画：会变成一层雾。
+      if (side < 1) continue
+      ctx.globalAlpha = 1
+      ctx.fillStyle = ctx.strokeStyle = lit
+      setGlow(ctx, glow, v, lit)
+      drawDot(ctx, look.shape, cx, cy, side)
+    } else {
+      const alpha = ghost + (1 - ghost) * v
+      if (alpha < 0.02) continue
+      ctx.globalAlpha = alpha
+      ctx.fillStyle = ctx.strokeStyle = lit
+      setGlow(ctx, glow, v, lit)
+      drawDot(ctx, look.shape, cx, cy, full)
+    }
+  }
+  ctx.shadowBlur = 0
+  ctx.globalAlpha = 1
+}
+
+function setGlow(ctx: CanvasRenderingContext2D, glow: number, v: number, color: string) {
+  if (glow > 0 && v > 0.5) {
+    ctx.shadowBlur = glow * v
+    ctx.shadowColor = color
+  } else if (ctx.shadowBlur) ctx.shadowBlur = 0
+}
+
+export function drawDot(ctx: CanvasRenderingContext2D, shape: DotShape, cx: number, cy: number, side: number): void {
+  const x0 = Math.round(cx - side / 2)
+  const y0 = Math.round(cy - side / 2)
+  const thin = Math.max(1, Math.round(side / 3))
+  switch (shape) {
+    case 'square':
+      ctx.fillRect(x0, y0, side, side)
+      return
+    case 'round':
+      ctx.beginPath()
+      ctx.arc(x0 + side / 2, y0 + side / 2, side / 2, 0, Math.PI * 2)
+      ctx.fill()
+      return
+    case 'diamond':
+      ctx.beginPath()
+      ctx.moveTo(x0 + side / 2, y0)
+      ctx.lineTo(x0 + side, y0 + side / 2)
+      ctx.lineTo(x0 + side / 2, y0 + side)
+      ctx.lineTo(x0, y0 + side / 2)
+      ctx.closePath()
+      ctx.fill()
+      return
+    case 'plus': {
+      const offset = Math.round((side - thin) / 2)
+      ctx.fillRect(x0, y0 + offset, side, thin)
+      ctx.fillRect(x0 + offset, y0, thin, side)
+      return
+    }
+    case 'cross':
+      ctx.lineWidth = thin
+      ctx.beginPath()
+      ctx.moveTo(x0, y0)
+      ctx.lineTo(x0 + side, y0 + side)
+      ctx.moveTo(x0 + side, y0)
+      ctx.lineTo(x0, y0 + side)
+      ctx.stroke()
+      return
+    case 'ring': {
+      const line = Math.max(1, Math.round(side / 4))
+      ctx.fillRect(x0, y0, side, line)
+      ctx.fillRect(x0, y0 + side - line, side, line)
+      ctx.fillRect(x0, y0 + line, line, side - 2 * line)
+      ctx.fillRect(x0 + side - line, y0 + line, line, side - 2 * line)
+      return
+    }
+    case 'tick':
+      ctx.fillRect(x0 + Math.round((side - thin) / 2), y0, thin, side)
+      return
+    case 'dash':
+      ctx.fillRect(x0, y0 + Math.round((side - thin) / 2), side, thin)
+      return
+  }
+}

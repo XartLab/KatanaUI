@@ -2947,7 +2947,7 @@ export const PAGES: readonly DocPage[] = [
     cardHeight: 640,
     title: 'DotField 点阵场',
     summary:
-      '一个引擎画所有点阵动效：25 个图案（加载、雷达、蛇形、均衡器、心电、进度、完成 / 出错、站牌文字、生命游戏……）× 7 种布局 × 8 种点形，常用搭配收成 14 个按工作台状态起名的预设（connecting、syncing、thinking、streaming、live、progress、done、error、departures……）。全页共用一个动画循环，不在视口里的不画；点按设备像素取整，方点边缘不糊。思路学自 Dots Engine（dotsengine.dev），实现原创。',
+      '一个引擎画所有点阵动效：25 个图案（加载、雷达、蛇形、均衡器、心电、进度、完成 / 出错、站牌文字、生命游戏……）× 7 种布局 × 8 种点形，常用搭配收成 14 个按工作台状态起名的预设（connecting、syncing、thinking、streaming、live、progress、done、error、departures……）。全页共用一个动画循环，不在视口里的不画；点按设备像素取整，方点边缘不糊。引擎拆在 @katana-ui/dots 包里，有自己的文档站与 Playground（pnpm dev:dots）；这里转出，用法不变。思路学自 Dots Engine（dotsengine.dev），实现原创。',
     exports: [
       'DotField',
       'DOT_FIELD_PRESETS',
@@ -2959,6 +2959,10 @@ export const PAGES: readonly DocPage[] = [
       'DOT_SHAPES',
       'buildLattice',
       'sampleField',
+      'createDotField',
+      'definePattern',
+      'toPresetJson',
+      'fromPresetJson',
     ],
     propParts: [
       {
@@ -2976,6 +2980,10 @@ export const PAGES: readonly DocPage[] = [
       {
         part: 'buildLattice / sampleField',
         note: '纯函数：排格子、逐格取亮度；要在别的画布（白板、图表角标）上画同样的点阵时用。',
+      },
+      {
+        part: 'createDotField / definePattern / toPresetJson / fromPresetJson',
+        note: '引擎在 @katana-ui/dots（有自己的文档站与 Playground）：不依赖 React 的 canvas 控制器、自己写图案、预设存成 JSON 与读回。',
       },
     ],
     states: [

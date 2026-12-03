@@ -1,0 +1,52 @@
+# Katana Dots (@katana-ui/dots)
+
+> 点阵动效引擎：25 个图案 × 7 种布局 × 8 种点形，14 个按工作台状态起名的预设。核心不依赖框架（createDotField 控制 <canvas>），React 组件 DotField 在 @katana-ui/dots/react，@katana-ui/react 也转出 DotField。MIT。
+
+## 安装
+
+pnpm add "git+https://github.com/XartLab/KatanaUI.git#vX.Y.Z&path:packages/dots"
+
+## 用法
+
+import { DotField } from '@katana-ui/dots/react'
+<DotField preset="connecting" label="连接交易所" />
+<DotField preset="progress" value={0.62} label="回补历史数据" />
+
+## 预设
+
+loading, idle, connecting, syncing, thinking, streaming, typing, live, progress, progress-ring, done, error, departures, life
+
+## 图案
+
+pulse, breathe, ripple, spinner, orbit, radar, scan, wave, spiral, helix, snake, bounce, typing, equalizer, rain, sparkle, plasma, metaballs, heartbeat, life, fill, progress, check, cross, text
+
+## 布局与点形
+
+layout: square, rounded, circle, ring, capsule, bar, hex
+shape: square, round, diamond, plus, cross, ring, tick, dash
+
+## 属性
+
+label（必填）, preset, pattern（名字或 definePattern 写的）, layout, shape, cols, rows, pitch=6, size=4, value（0–1，给了是 progressbar）, level, text, speed=1, tone（neutral/accent/info/ok/warn/danger）, color, palette, ghost=0.12, glow=0, render（alpha/size）, seed=1, paused
+
+## 其他导出
+
+createDotField, definePattern, buildLattice, sampleField, paintLattice, toPresetJson, fromPresetJson, textToGrid, hash01, subscribeFrame
+
+## 文档
+
+- #/docs/intro 介绍
+- #/docs/installation 安装
+- #/docs/engine 引擎
+- #/docs/patterns 内置图案
+- #/docs/layouts 布局与点形
+- #/docs/colors 颜色
+- #/docs/motion 动效
+- #/docs/states 加载态
+- #/docs/scenes 自己写图案
+- #/docs/presets 预设与 JSON
+- #/docs/performance 性能
+- #/docs/troubleshooting 排错
+- #/docs/api 属性
+- #/docs/scene-reference 图案参考
+- .well-known/agent-skills/dots/SKILL.md Agent 技能
