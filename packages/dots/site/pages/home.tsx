@@ -2,7 +2,7 @@
 // 首页：标题、展示墙（每张卡是一个真在跑的场景）、常见问题。
 import { useEffect, useState, type ReactNode } from 'react'
 import { DotField } from '../../src/react.tsx'
-import type { DotFieldPreset } from '../../src/index.ts'
+import { DOT_LOOK_NAMES, DOT_LOOKS, type DotFieldPreset } from '../../src/index.ts'
 import { demoInput, useDemoStep } from '../demo-data.ts'
 import { href } from '../ui.tsx'
 
@@ -51,13 +51,14 @@ function AgentStatus() {
 
 function Upload() {
   const tick = useTick(60)
-  return <DotField preset="progress-ring" value={(tick % 120) / 100} label="上传" />
+  return <DotField look="vfd" preset="progress-ring" value={(tick % 120) / 100} label="上传" />
 }
 
 function ScanThenCheck() {
   const done = useTick(2600) % 2 === 1
   return (
     <DotField
+      look="crt"
       pattern={done ? 'check' : 'scan'}
       layout="rounded"
       cols={11}
@@ -77,9 +78,9 @@ function Voice() {
       layout="capsule"
       cols={19}
       rows={7}
-      shape="round"
+      look="led-green"
       level={level}
-      render="size"
+
       label="语音"
     />
   )
@@ -100,8 +101,8 @@ function Clock() {
       cols={48}
       rows={9}
       text={time}
-      tone="warn"
-      glow={0.6}
+      look="nixie"
+      pitch={5}
       label={`时钟 ${time}`}
     />
   )
@@ -110,7 +111,15 @@ function Clock() {
 function Charging() {
   const tick = useTick(90)
   return (
-    <DotField preset="progress" layout="capsule" cols={21} rows={7} value={(tick % 110) / 100} tone="ok" label="充电" />
+    <DotField
+      preset="progress"
+      layout="capsule"
+      cols={21}
+      rows={7}
+      value={(tick % 110) / 100}
+      look="lcd"
+      label="充电"
+    />
   )
 }
 
@@ -126,7 +135,7 @@ function LiveWall() {
 
 function LiveCorr() {
   const d = demoInput(useDemoStep())
-  return <DotField pattern="matrix" cols={16} rows={16} data={d.corr} range={[-1, 1]} label="相关性" />
+  return <DotField look="mosaic" pattern="matrix" cols={16} rows={16} data={d.corr} range={[-1, 1]} label="相关性" />
 }
 
 export function Home() {
@@ -147,7 +156,7 @@ export function Home() {
         />
         <h1>点阵动效引擎</h1>
         <p>
-          一个引擎画所有点阵动效：29 个图案 × 7 种布局 × 8 种点形，14
+          一个引擎画所有点阵动效：29 个图案 × 7 种布局 × 8 种点形 × 15 种外观，14
           个按工作台状态起名的预设，能直接喂数据（盈亏柱、走势、矩阵、状态墙）。预设能存成
           JSON，图案能自己写；核心不依赖框架，React 与原生 canvas 都能用。MIT。
         </p>
@@ -196,16 +205,17 @@ export function Home() {
           <ScanThenCheck />
         </Card>
         <Card title="Agent 在想" caption="metaballs" to={href('/playground', { example: 'metaballs-circle' })}>
-          <DotField preset="thinking" label="Agent 在想" />
+          <DotField look="neon" preset="thinking" label="Agent 在想" />
         </Card>
         <Card title="语音" caption="equalizer · level · size">
           <Voice />
         </Card>
         <Card title="状态页" caption="heartbeat" to={href('/playground', { example: 'heartbeat-bar' })}>
-          <DotField preset="live" label="实时心跳" />
+          <DotField look="crt" preset="live" label="实时心跳" />
         </Card>
         <Card title="站牌" caption="text · 放不下就滚">
           <DotField
+            look="led-amber"
             preset="departures"
             cols={40}
             text="SH600519 1688.00 +1.24%   BTC-USDT 97420.5 -0.31%"
@@ -213,13 +223,13 @@ export function Home() {
           />
         </Card>
         <Card title="连交易所" caption="radar · ring" to={href('/playground', { example: 'radar-ring' })}>
-          <DotField preset="connecting" label="连接交易所" />
+          <DotField look="blueprint" preset="connecting" label="连接交易所" />
         </Card>
         <Card title="生命游戏" caption="life · 卡住自动重来" to={href('/playground', { example: 'life-square' })}>
-          <DotField preset="life" cols={26} rows={14} label="生命游戏" />
+          <DotField look="e-ink" preset="life" cols={26} rows={14} label="生命游戏" />
         </Card>
         <Card title="在输入" caption="typing · capsule">
-          <DotField preset="typing" label="在输入" />
+          <DotField look="braille" preset="typing" label="在输入" />
         </Card>
         <Card title="点阵时钟" caption="text · glow">
           <Clock />
@@ -228,7 +238,7 @@ export function Home() {
           <Charging />
         </Card>
         <Card title="出错" caption="cross · 抖一下停住" to={href('/playground', { example: 'cross-square' })}>
-          <DotField preset="error" label="出错" />
+          <DotField look="led-red" preset="error" label="出错" />
         </Card>
         <Card title="等离子" caption="plasma · palette" to={href('/playground', { example: 'plasma-hex' })}>
           <DotField
@@ -241,6 +251,30 @@ export function Home() {
           />
         </Card>
       </div>
+
+      <section className="dz-section">
+        <h2>{DOT_LOOK_NAMES.length} 种外观</h2>
+        <div className="dz-grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(210px, 1fr))' }}>
+          {DOT_LOOK_NAMES.map((look) => (
+            <Card
+              key={look}
+              title={DOT_LOOKS[look].title}
+              caption={`look="${look}"`}
+              to={href('/playground', { look, pattern: 'text', layout: 'bar', cols: '29', rows: '9', text: '88:88' })}
+            >
+              <DotField
+                look={look}
+                pattern="text"
+                layout="bar"
+                cols={29}
+                rows={9}
+                text="88:88"
+                label={DOT_LOOKS[look].title}
+              />
+            </Card>
+          ))}
+        </div>
+      </section>
 
       <section className="dz-section">
         <h2>常见问题</h2>

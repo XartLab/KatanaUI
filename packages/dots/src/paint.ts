@@ -12,6 +12,8 @@ export type DotLook = {
   size: number
   /** 辉光 0 到 1：亮过一半的点加一圈同色的模糊。 */
   glow: number
+  /** 扫描线 0 到 1：每三条设备像素压暗一条。 */
+  scanlines?: number
 }
 
 /**
@@ -76,6 +78,15 @@ export function paintLattice(
   }
   ctx.shadowBlur = 0
   ctx.globalAlpha = 1
+  const scan = Math.min(1, Math.max(0, look.scanlines ?? 0))
+  if (scan > 0) {
+    // 擦掉一部分像素（destination-out），透明底上也成立，底板的颜色会透出来。
+    ctx.globalCompositeOperation = 'destination-out'
+    ctx.fillStyle = `rgb(0 0 0 / ${scan})`
+    const step = Math.max(2, Math.round(ratio * 1.5))
+    for (let y = 0; y < ctx.canvas.height; y += step * 2) ctx.fillRect(0, y, ctx.canvas.width, step)
+    ctx.globalCompositeOperation = 'source-over'
+  }
 }
 
 function setGlow(ctx: CanvasRenderingContext2D, glow: number, v: number, color: string) {

@@ -117,6 +117,7 @@ const readouts: GuidanceMap = {
       '有真实百分比的回补、导入：preset="progress" 或 "progress-ring" 加 value。',
       '站牌式的短讯（时钟、同步时间、一行代码与价）：preset="departures" 加 text。',
       '要在白板、图表角标上画同样的点阵：用 buildLattice 与 sampleField 自己画。',
+      '待机页、晨报、营销页要换显示器风格：look（led-amber、vfd、nixie、lcd、crt、neon 等 15 种）；工作台的数据面保持默认 signature。',
     ],
     avoid: [
       '3×3 的极小转圈（按钮里）用 grid-loader。',

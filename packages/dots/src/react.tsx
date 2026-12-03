@@ -3,6 +3,7 @@
 // 思路学自 Dots Engine（dotsengine.dev，2026-12-04 读公开页面：一个引擎、JSON 预设、多种格子与点形），实现为本仓库原创，未读未抄其代码。
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { createDotField, type DotFieldController } from './controller.ts'
+import { DOT_LOOKS, type DotLookName, type DotLookSpec } from './looks.ts'
 import {
   DOT_FIELD_PRESETS,
   DOT_PITCH,
@@ -22,6 +23,11 @@ export type DotFieldProps = {
    * 预设：按工作台里的状态起名；显式传的 pattern、layout 等盖掉预设里的同名项。
    */
   preset?: DotFieldPreset
+  /**
+   * A display style (signature, led-red, vfd, nixie, lcd, crt, neon…): dot shape, glow, plate and effects in one name; explicit props override it.
+   * 外观：一种显示器风格（点形、辉光、底板、扫描线、闪烁打包），显式属性盖掉同名项。
+   */
+  look?: DotLookName
   /** What lights up over time: a built-in name or a pattern made with definePattern. 图案：内置的名字，或 definePattern 写的（定义在组件外，别每次渲染新建）。 */
   pattern?: PatternSource
   /** How the cells are arranged. 格子排成什么形状。 */
@@ -85,8 +91,9 @@ export function DotField({
   shape,
   cols,
   rows,
+  look,
   pitch = DOT_PITCH,
-  size = DOT_SIZE,
+  size,
   value,
   level,
   text,
@@ -99,9 +106,9 @@ export function DotField({
   tone,
   color,
   palette,
-  ghost = 0.12,
-  glow = 0,
-  render = 'alpha',
+  ghost,
+  glow,
+  render,
   seed = 1,
   paused = false,
   label,
@@ -109,14 +116,15 @@ export function DotField({
   style,
 }: DotFieldProps) {
   const base = DOT_FIELD_PRESETS[preset ?? 'loading']
+  const skin: DotLookSpec | undefined = look ? DOT_LOOKS[look] : undefined
   const options = {
     pattern: pattern ?? base.pattern,
     layout: layout ?? base.layout,
-    shape: shape ?? base.shape,
+    shape: shape ?? skin?.shape ?? base.shape,
     cols: cols ?? base.cols,
     rows: rows ?? base.rows,
     pitch,
-    size,
+    size: size ?? (skin ? Math.max(1, Math.round(pitch * skin.fill)) : DOT_SIZE),
     value,
     level,
     text,
@@ -126,10 +134,12 @@ export function DotField({
     colors,
     interactive,
     speed: speed ?? base.speed,
-    palette,
-    ghost,
-    glow,
-    render,
+    palette: palette ?? skin?.palette,
+    ghost: ghost ?? skin?.ghost ?? 0.12,
+    glow: glow ?? skin?.glow ?? 0,
+    render: render ?? skin?.render ?? 'alpha',
+    scanlines: skin?.scanlines,
+    flicker: skin?.flicker,
     seed,
     paused,
   }
@@ -165,13 +175,23 @@ export function DotField({
       data-slot="dot-field"
       data-pattern={typeof options.pattern === 'string' ? options.pattern : 'custom'}
       data-layout={options.layout}
+      data-look={look}
       className={className}
       style={{
         display: 'inline-block',
         flex: 'none',
         verticalAlign: 'middle',
         lineHeight: 0,
-        color: color ?? DOT_TONE_COLOR[resolvedTone],
+        color: color ?? (tone || !skin?.color ? DOT_TONE_COLOR[resolvedTone] : skin.color),
+        ...(skin?.plate
+          ? {
+              background: skin.plate.background,
+              padding: skin.plate.padding,
+              borderRadius: skin.plate.radius,
+              border: skin.plate.border,
+              boxShadow: skin.plate.shadow,
+            }
+          : null),
         ...style,
       }}
     >

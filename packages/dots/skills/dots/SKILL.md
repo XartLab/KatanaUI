@@ -33,6 +33,12 @@ import { DotField } from '@katana-ui/dots/react' // 或 '@katana-ui/react'
 
 状态机：同一个盘只换 preset（或 pattern），引擎自己交叉淡化；label 跟着状态改。
 
+## 外观
+
+`look` 一行换显示器风格：signature（默认，工作台里一律用它）、led-red / led-amber / led-green、vfd、nixie、lcd、e-ink、crt、neon、stadium、blueprint、halftone、mosaic、braille。
+带底板的外观会给根元素加背景、内边距、圆角；显式属性盖掉外观（`look="led-red" tone="ok"` 是绿色 LED）。实物显示器的颜色写成 `var(--k-dot-*, 兜底色)`，主题可覆盖。
+待机页、晨报、营销页、文档插图才换外观；工作台的数据面不换。
+
 ## 直接喂数据
 
 | 要表达 | 写法 |

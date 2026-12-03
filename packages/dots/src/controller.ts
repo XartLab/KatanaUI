@@ -4,6 +4,7 @@
 import { subscribeFrame } from './clock.ts'
 import {
   buildLattice,
+  hash01,
   DOT_PITCH,
   DOT_SIZE,
   patternColors,
@@ -49,6 +50,10 @@ export type DotFieldOptions = {
   colors?: readonly string[]
   /** 指针悬停、按下时在点阵上起波纹。 */
   interactive?: boolean
+  /** 扫描线 0 到 1（CRT）。 */
+  scanlines?: number
+  /** 闪烁 0 到 1：每格亮度随机抖动（辉光管、霓虹）。 */
+  flicker?: number
   /** 速度倍率，默认 1。 */
   speed?: number
   /** 两个以上颜色：按亮度从低到高取色（CSS 颜色或 var(token)）。不给就用 canvas 的 color。 */
@@ -151,6 +156,7 @@ export function createDotField(canvas: HTMLCanvasElement, initial: DotFieldOptio
     }
     ripples = ripples.filter((r) => clock - r.start < RIPPLE_LIFE)
     const pitch = opts.pitch ?? DOT_PITCH
+    const flicker = Math.min(1, Math.max(0, opts.flicker ?? 0))
     const rippleAt = (i: number) => {
       let best = 0
       const cell = lattice.cells[i]
@@ -177,10 +183,14 @@ export function createDotField(canvas: HTMLCanvasElement, initial: DotFieldOptio
         render: opts.render ?? 'alpha',
         size: opts.size ?? DOT_SIZE,
         glow: opts.glow ?? 0,
+        scanlines: opts.scanlines,
       },
       (i) => {
-        const v = layers.length > 1 ? bottom.values[i] * (1 - mix) + top.values[i] * mix : top.values[i]
-        return ripples.length > 0 ? Math.max(v, rippleAt(i)) : v
+        let v = layers.length > 1 ? bottom.values[i] * (1 - mix) + top.values[i] * mix : top.values[i]
+        if (ripples.length > 0) v = Math.max(v, rippleAt(i))
+        // 闪烁：每秒换 12 次的随机数压暗一点；静帧时不闪，截图稳定。
+        if (flicker > 0 && !frozen) v *= 1 - flicker * hash01(i, Math.floor(clock * 12), opts.seed ?? 1)
+        return v
       },
       palette,
       (i) => (mix < 0.5 ? bottom.hues[i] : top.hues[i]),

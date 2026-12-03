@@ -5,6 +5,8 @@ import { useEffect, useRef, useState } from 'react'
 import {
   buildLattice,
   DOT_LAYOUTS,
+  DOT_LOOK_NAMES,
+  DOT_LOOKS,
   DOT_PATTERN_CATEGORY,
   DOT_PATTERN_NAMES,
   DOT_PITCH,
@@ -14,6 +16,7 @@ import {
   fromPresetJson,
   toPresetJson,
   type DotLayout,
+  type DotLookName,
   type DotPattern,
   type DotShape,
   type DotTone,
@@ -23,8 +26,9 @@ import { isDataPattern } from '../demo-data.ts'
 import { findExample, KIND_NAME, LAYOUT_SIZE } from '../examples.ts'
 import { Chips, Code } from '../ui.tsx'
 
-type ColorMode = 'tone' | 'single' | 'palette'
+type ColorMode = 'tone' | 'single' | 'palette' | 'look'
 type State = {
+  look: DotLookName | 'none'
   pattern: DotPattern
   layout: DotLayout
   shape: DotShape
@@ -48,6 +52,7 @@ type State = {
 }
 
 const DEFAULT: State = {
+  look: 'none',
   pattern: 'metaballs',
   layout: 'circle',
   shape: 'square',
@@ -72,6 +77,20 @@ const DEFAULT: State = {
 
 const NUM_KEYS = ['cols', 'rows', 'pitch', 'size', 'ghost', 'glow', 'speed', 'seed', 'value'] as const
 
+/** 选一个外观：把它的点形、点边、熄灭、辉光、亮度映射写进设定；带颜色的外观切到「外观色」。 */
+function lookState(look: DotLookName, pitch: number): Partial<State> {
+  const spec = DOT_LOOKS[look]
+  return {
+    look,
+    shape: spec.shape,
+    size: Math.max(1, Math.round(pitch * spec.fill)),
+    ghost: spec.ghost,
+    glow: spec.glow,
+    render: 'render' in spec ? spec.render : 'alpha',
+    mode: 'color' in spec || 'palette' in spec ? 'look' : 'tone',
+  }
+}
+
 /** 从链接读设定：先套 example，再套各项。认不出的项忽略。 */
 function fromQuery(query: URLSearchParams): State {
   const state: State = { ...DEFAULT, palette: [...DEFAULT.palette] }
@@ -91,7 +110,9 @@ function fromQuery(query: URLSearchParams): State {
   state.pattern = pick('pattern', DOT_PATTERN_NAMES) ?? state.pattern
   state.layout = pick('layout', DOT_LAYOUTS) ?? state.layout
   state.shape = pick('shape', DOT_SHAPES) ?? state.shape
-  state.mode = pick('mode', ['tone', 'single', 'palette'] as const) ?? state.mode
+  const look = pick('look', DOT_LOOK_NAMES)
+  if (look) Object.assign(state, lookState(look, state.pitch))
+  state.mode = pick('mode', ['tone', 'single', 'palette', 'look'] as const) ?? state.mode
   state.tone = pick('tone', Object.keys(DOT_TONE_COLOR) as DotTone[]) ?? state.tone
   state.render = pick('render', ['alpha', 'size'] as const) ?? state.render
   for (const key of NUM_KEYS) {
@@ -126,17 +147,20 @@ function componentName(pattern: string) {
 }
 
 function reactCode(s: State): string {
-  const props: string[] = [`pattern="${s.pattern}"`, `layout="${s.layout}"`]
-  if (s.shape !== 'square') props.push(`shape="${s.shape}"`)
+  const spec = s.look === 'none' ? undefined : DOT_LOOKS[s.look]
+  const props: string[] = []
+  if (spec) props.push(`look="${s.look}"`)
+  props.push(`pattern="${s.pattern}"`, `layout="${s.layout}"`)
+  if (s.shape !== (spec?.shape ?? 'square')) props.push(`shape="${s.shape}"`)
   props.push(`cols={${s.cols}}`, `rows={${s.rows}}`)
   if (s.pitch !== DOT_PITCH) props.push(`pitch={${s.pitch}}`)
-  if (s.size !== DOT_SIZE) props.push(`size={${s.size}}`)
-  if (s.mode === 'tone' && s.tone !== 'accent') props.push(`tone="${s.tone}"`)
+  if (s.size !== (spec ? Math.max(1, Math.round(s.pitch * spec.fill)) : DOT_SIZE)) props.push(`size={${s.size}}`)
+  if (s.mode === 'tone' && (s.tone !== 'accent' || (spec && 'color' in spec))) props.push(`tone="${s.tone}"`)
   if (s.mode === 'single') props.push(`color="${s.color}"`)
   if (s.mode === 'palette') props.push(`palette={${JSON.stringify(s.palette)}}`)
-  if (s.ghost !== 0.12) props.push(`ghost={${s.ghost}}`)
-  if (s.glow) props.push(`glow={${s.glow}}`)
-  if (s.render !== 'alpha') props.push(`render="${s.render}"`)
+  if (s.ghost !== (spec?.ghost ?? 0.12)) props.push(`ghost={${s.ghost}}`)
+  if (s.glow !== (spec?.glow ?? 0)) props.push(`glow={${s.glow}}`)
+  if (s.render !== ((spec && 'render' in spec ? spec.render : undefined) ?? 'alpha')) props.push(`render="${s.render}"`)
   if (s.speed !== 1) props.push(`speed={${s.speed}}`)
   if (s.seed !== 1) props.push(`seed={${s.seed}}`)
   if (s.pattern === 'text') props.push(`text=${JSON.stringify(s.text)}`)
@@ -158,6 +182,7 @@ ${props.map((p) => `      ${p}`).join('\n')}
 
 function presetJson(s: State): string {
   return toPresetJson({
+    look: s.look === 'none' ? undefined : s.look,
     pattern: s.pattern,
     layout: s.layout,
     shape: s.shape,
@@ -165,7 +190,7 @@ function presetJson(s: State): string {
     rows: s.rows,
     pitch: s.pitch !== DOT_PITCH ? s.pitch : undefined,
     size: s.size !== DOT_SIZE ? s.size : undefined,
-    tone: s.mode === 'tone' ? s.tone : undefined,
+    tone: s.mode === 'tone' && (s.tone !== 'accent' || s.look !== 'none') ? s.tone : undefined,
     color: s.mode === 'single' ? s.color : undefined,
     palette: s.mode === 'palette' ? s.palette : undefined,
     ghost: s.ghost !== 0.12 ? s.ghost : undefined,
@@ -228,7 +253,9 @@ export function Playground({ query }: { query: URLSearchParams }) {
   const lattice = buildLattice(state.layout, state.cols, state.rows, state.pitch)
   // 预览放大：按倍数加大点距与点边重画（不用 CSS 缩放，那样会糊）；代码里写的仍是原始点距。
   const scale =
-    zoom === 'auto' ? Math.max(1, Math.min(4, Math.floor(300 / Math.max(lattice.width, lattice.height)))) : Number(zoom)
+    zoom === 'auto'
+      ? Math.max(1, Math.min(4, Math.floor(Math.min(560 / lattice.width, 300 / lattice.height))))
+      : Number(zoom)
   const progressLike = state.pattern === 'fill' || state.pattern === 'progress'
 
   return (
@@ -300,7 +327,8 @@ export function Playground({ query }: { query: URLSearchParams }) {
                 rows={state.rows}
                 pitch={state.pitch * scale}
                 size={state.size * scale}
-                tone={state.tone}
+                look={state.look === 'none' ? undefined : state.look}
+                tone={state.mode === 'tone' ? state.tone : undefined}
                 color={state.mode === 'single' ? state.color : undefined}
                 palette={state.mode === 'palette' ? state.palette : undefined}
                 ghost={state.ghost}
@@ -347,6 +375,22 @@ export function Playground({ query }: { query: URLSearchParams }) {
         </div>
 
         <div className="dz-panel dz-controls">
+          <div className="dz-group">
+            <h3>外观 · {DOT_LOOK_NAMES.length}</h3>
+            <Chips
+              items={['none', ...DOT_LOOK_NAMES] as (DotLookName | 'none')[]}
+              value={state.look}
+              onChange={(look) =>
+                set(
+                  look === 'none'
+                    ? { look, shape: 'square', size: DOT_SIZE, ghost: 0.12, glow: 0, render: 'alpha', mode: 'tone' }
+                    : lookState(look, state.pitch),
+                )
+              }
+              label="外观"
+              names={{ none: '默认', ...Object.fromEntries(DOT_LOOK_NAMES.map((l) => [l, DOT_LOOKS[l].title])) }}
+            />
+          </div>
           <div className="dz-group">
             <h3>图案 · {DOT_PATTERN_NAMES.length}</h3>
             <Chips
@@ -409,11 +453,15 @@ export function Playground({ query }: { query: URLSearchParams }) {
           <div className="dz-group">
             <h3>颜色</h3>
             <Chips
-              items={['tone', 'single', 'palette'] as const}
+              items={
+                (state.look !== 'none' && ('color' in DOT_LOOKS[state.look] || 'palette' in DOT_LOOKS[state.look])
+                  ? ['look', 'tone', 'single', 'palette']
+                  : ['tone', 'single', 'palette']) as ColorMode[]
+              }
               value={state.mode}
               onChange={(mode) => set({ mode })}
               label="颜色方式"
-              names={{ tone: '语义色', single: '单色', palette: '调色板' }}
+              names={{ look: '外观色', tone: '语义色', single: '单色', palette: '调色板' }}
             />
             {state.mode === 'tone' ? (
               <Chips
