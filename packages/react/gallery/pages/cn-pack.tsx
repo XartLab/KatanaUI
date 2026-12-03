@@ -76,6 +76,22 @@ export function SentimentCycleDemo() {
           onStageSelect={(stage) => setActive(stage?.id ?? null)}
         />
       </Frame>
+      <p className="gal-note">放进定高的看板格子：传 fill，走势区吃掉剩下的高，阈值线标出分档。</p>
+      <Frame heading="情绪周期 · 撑满 360px 的格子">
+        <div style={{ height: 360 }}>
+          <SentimentCycle
+            fill
+            days={SENTIMENT_DAYS}
+            stages={SENTIMENT_STAGES}
+            metrics={SENTIMENT_METRICS}
+            labels={SENTIMENT_LABELS}
+            thresholds={[
+              { kind: 'point', key: 'cold', value: 25, label: '25' },
+              { kind: 'point', key: 'hot', value: 75, label: '75' },
+            ]}
+          />
+        </div>
+      </Frame>
       <p className="gal-note">没有数据：传空数组，画空态，不放样本。</p>
       <Frame heading="情绪周期 · 空">
         <SentimentCycle days={[]} stages={SENTIMENT_STAGES} labels={SENTIMENT_LABELS} />

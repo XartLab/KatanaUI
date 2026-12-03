@@ -10,7 +10,7 @@
  * 走势线可带阈值（如冰点 20、过热 80 的区间），中线 50 照旧；情绪分可以是 null（那天没算出来，线断开，大号读数写破折号）。
  * 一条走势线，不设图例（阶段带的图例另有）与提示框模式；走势区固定高（64px），变矮三档不适用；标注轨道交给上面的走势图以外的件（这里一天一格，事件写在阶段带的说明里）。
  */
-import { useId } from 'react'
+import { useId, useRef } from 'react'
 import { cn } from '../../lib/cn.ts'
 import { ChartState } from '../../lib/chart/chart-kit/chart-state.tsx'
 import { chartStatus, type ChartStatusProps } from '../../lib/chart/chart-kit/chart-status.ts'
@@ -20,6 +20,7 @@ import { CrosshairReadout } from '../../lib/chart/chart-kit/crosshair-readout.ts
 import { EndMarker } from '../../lib/chart/chart-kit/end-marker.tsx'
 import { LcdTooltip } from '../../lib/chart/chart-kit/lcd-tooltip.tsx'
 import { useChartCrosshair } from '../../lib/chart/chart-kit/use-chart-crosshair.ts'
+import { useElementSize } from '../../lib/chart/chart-kit/use-chart-tier.ts'
 import { linePath, lonePath, makePlot, pct, PLOT_W } from '../../lib/chart/series-geometry.ts'
 import { Meter } from '../meter/meter.tsx'
 import { RegimeStrip } from '../regime-strip/regime-strip.tsx'
@@ -78,11 +79,18 @@ export type SentimentCycleProps = ChartStatusProps & {
   linkGroup?: string | null
   /** One time (ms) per day, ascending; needed for linkGroup. 每天的毫秒时刻。 */
   times?: readonly number[]
+  /**
+   * Fill the parent's height: the trend takes the space left after the readout and the side metrics (never below 64px), the side metrics grow to 48px.
+   * The parent must give a height (a dashboard tile). 撑满父容器的高：走势区吃掉读数与小线图以外的高（不低于 64px），小线图高 48px；父容器要定高（看板格子）。
+   */
+  fill?: boolean
   /** Extra class name on the root. */
   className?: string
 }
 
 const TREND_H = 64
+/** fill 时小线图的高：32px 在大格子里只剩一条线，48 能看出起伏（SmallMultiples 默认 56，这里留给走势区多一点）。 */
+const METRIC_FILL_H = 48
 // 阶段色读状态语气（--k-status-*）：#11 第二批评审，类别色（紫蓝橙粉）偏艳、跟 Graphite 的油画颜料信号色不搭。字面量写 token，主题检查按字面量认。
 const STAGE_COLOR: Record<SentimentStage['tone'], string> = {
   neutral: 'var(--k-status-neutral-foreground)',
@@ -108,9 +116,14 @@ export function SentimentCycle({
   emptyText,
   emptyDescription,
   error,
+  fill = false,
   className,
 }: SentimentCycleProps) {
   const own = useId()
+  const plotRef = useRef<HTMLDivElement>(null)
+  // fill 时走势区的高由外框量（向下取整，免得半像素来回抖）；量到之前与不 fill 时都是 64。
+  const measured = useElementSize(plotRef).height
+  const trendH = fill && measured > TREND_H ? Math.floor(measured) : TREND_H
   const external = linkGroup !== null && times !== undefined && times.length === days.length
   const group = external ? linkGroup : `sentiment${own}`
   const dayTimes = external ? times : days.map((_, i) => i)
@@ -147,11 +160,11 @@ export function SentimentCycle({
   const deltaText = delta === null ? DASH : `${delta > 0 ? '+' : delta < 0 ? '−' : ''}${formatScore(Math.abs(delta))}`
   const scores = days.map((day) => (Number.isFinite(day.score) ? day.score : null))
   // band：第 i 天的点画在第 i 格的正中，跟下面阶段带的格子（[i, i+1]）对齐。
-  const plot = makePlot(days.length, [0, 100], { height: TREND_H, padTop: 6, padBottom: 6, band: true, exact: true })
+  const plot = makePlot(days.length, [0, 100], { height: trendH, padTop: 6, padBottom: 6, band: true, exact: true })
   const last = days.length - 1
   const active = scrub.index
   const shownAt = active ?? (linked ? linkedIndex : null)
-  const marks = thresholds?.length ? layoutThresholds(thresholds, plot, TREND_H) : []
+  const marks = thresholds?.length ? layoutThresholds(thresholds, plot, trendH) : []
   const lone = lonePath(scores, plot)
   const stageName = (at: number) => stages.find((item) => item.id === days[at]?.stage)?.name ?? DASH
   const scoreText = (at: number) => {
@@ -163,7 +176,12 @@ export function SentimentCycle({
     { key: 'stage', label: labels.band, value: stageName(at) },
   ]
   return (
-    <section className={cn('k-senti', className)} data-slot="sentiment-cycle" aria-label={labels.title}>
+    <section
+      className={cn('k-senti', className)}
+      data-slot="sentiment-cycle"
+      data-fill={fill || undefined}
+      aria-label={labels.title}
+    >
       <div className="k-senti-top">
         <div className="k-senti-read" role="status" data-slot="sentiment-read">
           <span className="k-senti-name">{labels.score}</span>
@@ -200,7 +218,8 @@ export function SentimentCycle({
         </div>
         <div
           className="k-senti-plot"
-          style={{ height: TREND_H }}
+          ref={plotRef}
+          style={fill ? undefined : { height: TREND_H }}
           role="slider"
           aria-label={labels.trend}
           aria-valuemin={0}
@@ -210,7 +229,7 @@ export function SentimentCycle({
           data-slot="sentiment-plot"
           {...scrub.props}
         >
-          <svg viewBox={`0 0 ${PLOT_W} ${TREND_H}`} preserveAspectRatio="none" aria-hidden="true">
+          <svg viewBox={`0 0 ${PLOT_W} ${trendH}`} preserveAspectRatio="none" aria-hidden="true">
             <line className="k-senti-mid" x1={0} x2={PLOT_W} y1={plot.yAt(50)} y2={plot.yAt(50)} />
             {marks.length > 0 && <ChartThresholdMarks items={marks} />}
             <path className="k-senti-line" data-slot="sentiment-line" d={linePath(scores, plot)} />
@@ -267,7 +286,7 @@ export function SentimentCycle({
           formatValue={(value) => String(value)}
           formatX={(index) => days[index]?.date ?? ''}
           minWidth={120}
-          height={32}
+          height={fill ? METRIC_FILL_H : 32}
           linkGroup={group}
           times={dayTimes}
         />
