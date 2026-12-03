@@ -5,6 +5,7 @@ import { DotField } from '../../src/react.tsx'
 import { DOT_LOOK_NAMES, DOT_LOOKS, type DotFieldPreset } from '../../src/index.ts'
 import { demoInput, useDemoStep } from '../demo-data.ts'
 import { RECIPES } from '../recipes.tsx'
+import { AgentRunDemo } from './docs.tsx'
 import { href } from '../ui.tsx'
 
 /** 每 ms 毫秒加一，给演示脚本当节拍。 */
@@ -218,6 +219,26 @@ export function Home() {
       </section>
 
       <section className="dz-section" style={{ marginTop: 8 }}>
+        <h2>
+          Agent 状态{' '}
+          <a href={href('/docs/agent')} style={{ fontSize: 13, fontWeight: 400, marginLeft: 8 }}>
+            14 种 →
+          </a>
+        </h2>
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'center',
+            padding: 24,
+            borderRadius: 6,
+            background: 'var(--k-surface-sunken-background)',
+          }}
+        >
+          <AgentRunDemo />
+        </div>
+      </section>
+
+      <section className="dz-section">
         <h2>
           放进界面里{' '}
           <a href={href('/docs/recipes')} style={{ fontSize: 13, fontWeight: 400, marginLeft: 8 }}>

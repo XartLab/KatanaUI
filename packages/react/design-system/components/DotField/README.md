@@ -10,6 +10,10 @@
 
 画在 canvas 上；给了 value 是 role=progressbar（读百分比），否则 role=status 读 label。颜色取 tone 或 color，跟主题走。
 
+### DotAgent
+
+Agent 状态：14 种（待命、在听、在想、规划、搜索、读、跑工具、写、等确认、排队、重试、完成、出错、取消），图标 / 胶囊 / 卡片三种摆法；等确认与出错描边换状态色。DOT_AGENT_STATES / DOT_AGENT_STATUSES 是状态到图案与语义色的对照。
+
 ### DOT_FIELD_PRESETS
 
 常量：14 个预设（图案、布局、点形、列行、语义色）；显式属性盖掉预设里的同名项。

@@ -33,3 +33,11 @@ test('towardWhite mixes rgb toward white and leaves unknown formats alone', () =
   expect(towardWhite('rgb(255 0 0)', 1)).toBe('rgb(255 255 255)')
   expect(towardWhite('color(display-p3 1 0 0)', 0.5)).toBe('color(display-p3 1 0 0)')
 })
+
+test('every agent status names a real pattern, and final states are done / error / cancelled', async () => {
+  const { DOT_AGENT_STATES, DOT_AGENT_STATUSES } = await import('./agent.ts')
+  const { DOT_PATTERN_NAMES } = await import('./model.ts')
+  expect(DOT_AGENT_STATUSES).toHaveLength(14)
+  for (const status of DOT_AGENT_STATUSES) expect(DOT_PATTERN_NAMES, status).toContain(DOT_AGENT_STATES[status].pattern)
+  expect(DOT_AGENT_STATUSES.filter((s) => DOT_AGENT_STATES[s].final)).toEqual(['done', 'error', 'cancelled'])
+})

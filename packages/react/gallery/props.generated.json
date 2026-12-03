@@ -13491,6 +13491,16 @@
       "source": "src/katana/dither-chart.tsx",
       "props": []
     },
+    "DOT_AGENT_STATES": {
+      "kind": "value",
+      "source": "../dots/src/agent.ts",
+      "props": []
+    },
+    "DOT_AGENT_STATUSES": {
+      "kind": "value",
+      "source": "../dots/src/agent.ts",
+      "props": []
+    },
     "DOT_FIELD_PRESETS": {
       "kind": "value",
       "source": "../dots/src/model.ts",
@@ -17747,6 +17757,31 @@
           "description": "Extra classes for the root element."
         }
       ]
+    },
+    "DotAgent": {
+      "kind": "component",
+      "source": "../dots/src/react.tsx",
+      "props": []
+    },
+    "DotAgentProps": {
+      "kind": "type",
+      "source": "../dots/src/react.tsx",
+      "props": []
+    },
+    "DotAgentSpec": {
+      "kind": "type",
+      "source": "../dots/src/agent.ts",
+      "props": []
+    },
+    "DotAgentStatus": {
+      "kind": "type",
+      "source": "../dots/src/agent.ts",
+      "props": []
+    },
+    "DotAgentStep": {
+      "kind": "type",
+      "source": "../dots/src/react.tsx",
+      "props": []
     },
     "DotCell": {
       "kind": "type",

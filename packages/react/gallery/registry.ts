@@ -2950,6 +2950,9 @@ export const PAGES: readonly DocPage[] = [
       '一个引擎画所有点阵动效：29 个图案（加载、雷达、蛇形、均衡器、心电、柱状 / 走势 / 矩阵 / 状态墙这类直接喂数据的、进度、完成 / 出错、站牌文字、生命游戏……）× 7 种布局 × 8 种点形，常用搭配收成 14 个按工作台状态起名的预设（connecting、syncing、thinking、streaming、live、progress、done、error、departures……）。全页共用一个动画循环，不在视口里的不画；点按设备像素取整，方点边缘不糊。引擎拆在 @katana-ui/dots 包里，有自己的文档站与 Playground（pnpm dev:dots）；这里转出，用法不变。思路学自 Dots Engine（dotsengine.dev），实现原创。',
     exports: [
       'DotField',
+      'DotAgent',
+      'DOT_AGENT_STATES',
+      'DOT_AGENT_STATUSES',
       'DOT_FIELD_PRESETS',
       'DOT_FIELD_PRESET_NAMES',
       'DOT_PATTERN_NAMES',
@@ -2976,6 +2979,10 @@ export const PAGES: readonly DocPage[] = [
       {
         part: 'DotField',
         note: '画在 canvas 上；给了 value 是 role=progressbar（读百分比），否则 role=status 读 label。颜色取 tone 或 color，跟主题走。',
+      },
+      {
+        part: 'DotAgent',
+        note: 'Agent 状态：14 种（待命、在听、在想、规划、搜索、读、跑工具、写、等确认、排队、重试、完成、出错、取消），图标 / 胶囊 / 卡片三种摆法；等确认与出错描边换状态色。DOT_AGENT_STATES / DOT_AGENT_STATUSES 是状态到图案与语义色的对照。',
       },
       {
         part: 'DOT_FIELD_PRESETS',
