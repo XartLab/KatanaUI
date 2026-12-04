@@ -37,6 +37,10 @@ label（必填）, preset, look, height（按高度当图标用）, pattern（�
 
 <DotAgent status label detail? elapsed? steps? variant="icon|pill|card" />，status：idle, listening, thinking, planning, searching, reading, running, writing, awaiting, queued, retrying, done, error, cancelled
 
+## 读数与身份
+
+DotNumber（value width tone look）, DotIdenticon（id size cells）, DotCountdown（until total caption warnAt）, DotField pattern="calendar"（cols 周 × 7 行，data 按天）
+
 ## 其他导出
 
 createDotField, definePattern, buildLattice, sampleField, paintLattice, toPresetJson, fromPresetJson, textToGrid, hash01, subscribeFrame, imageToGrid, ditherGrid, pixelsToGray, resampleSeries；React：useDotSequence
@@ -56,6 +60,7 @@ createDotField, definePattern, buildLattice, sampleField, paintLattice, toPreset
 - #/docs/presets 预设与 JSON
 - #/docs/recipes 放进界面里（胶囊、按钮、列表行、读数）
 - #/docs/agent Agent 状态
+- #/docs/readouts 读数与身份
 - #/docs/data 直接喂数据
 - #/docs/wall 状态墙
 - #/docs/interactive 指针交互

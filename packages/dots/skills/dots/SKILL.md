@@ -38,6 +38,13 @@ import { DotField } from '@katana-ui/dots/react' // 或 '@katana-ui/react'
 `<DotAgent status="thinking" label="在想" detail="…" />`：14 种状态（idle、listening、thinking、planning、searching、reading、running、writing、awaiting、queued、retrying、done、error、cancelled），`variant` 有 icon / pill（默认）/ card，卡片可带 `steps`（done / active / pending / failed）与 `elapsed`。
 状态跟 Agent 真实在做的事走：工具调用分开报 searching / reading / running，输出报 writing；awaiting 与 error 会把描边换成状态色。多个 Agent 各给不同 `seed`。
 
+## 读数与身份
+
+- `<DotNumber value={formatted} width={9} />`：跳动的读数，变了的位先解码再按涨跌色亮 0.6 秒；格式化由调用方做，width 定成最长字数。
+- `<DotIdenticon id={bot.id} size={20} />`：按 id 生成对称图形与颜色，给 bot / 策略 / 账户当头像。
+- `<DotField pattern="calendar" cols={52} rows={7} data={dailyPnl} />`：日历热力，一列一周。
+- `<DotCountdown until={ts} total={ms} caption="资金费" label="…" />`：倒计时环，最后一成告警色，到点打勾。
+
 ## 当图标放进界面
 
 最常见的用法：放进胶囊、按钮、列表行、读数里。给 `height`（14–18，跟正文行高一致），点距按高度算；小图标列行取 5 或 7，点边给点距的八成（`size`），不然只剩一层雾。

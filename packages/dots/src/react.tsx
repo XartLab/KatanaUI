@@ -10,6 +10,7 @@ import {
   DOT_PITCH,
   DOT_SIZE,
   DOT_TONE_COLOR,
+  stringHash,
   type DotFieldPreset,
   type DotLayout,
   type DotMorph,
@@ -407,5 +408,192 @@ export function DotAgent({
         <span />
       )}
     </div>
+  )
+}
+
+export type DotNumberProps = {
+  /** The reading, already formatted by the caller (e.g. "97,420.5" or "+2.31%"). 读数，调用方格式化好。 */
+  value: string
+  /** Width in characters so the lattice does not resize while the value changes; defaults to the value's length. 宽度（字数），值变长变短时格子不跟着变；默认按值的长度。 */
+  width?: number
+  /** Main color when not flashing. 不闪时的颜色。 */
+  tone?: DotTone
+  /** Display style. 外观。 */
+  look?: DotLookName
+  /** Distance between dot centers in CSS px. 点距。 */
+  pitch?: number
+  /** Accessible name; defaults to the value. 读屏名，默认就是读数。 */
+  label?: string
+  className?: string
+  style?: CSSProperties
+}
+
+/**
+ * 点阵数字：靠右对齐；值变了，只有变了的那几位先乱码一下（约 0.18 秒），再按涨跌色亮 0.6 秒，然后回到 tone。
+ * 涨跌按新旧两个值里的数比较（去掉逗号与符号）。
+ */
+export function DotNumber({
+  value,
+  width,
+  tone = 'neutral',
+  look,
+  pitch = 4,
+  label,
+  className,
+  style,
+}: DotNumberProps) {
+  const chars = Math.max(1, width ?? value.length)
+  return (
+    <DotField
+      pattern="ticker"
+      layout="bar"
+      cols={chars * 6 - 1}
+      rows={7}
+      pitch={pitch}
+      text={value}
+      // 没给 tone：有外观就用外观的颜色，没外观用次要文字色。
+      tone={tone ?? (look ? undefined : 'neutral')}
+      look={look}
+      ghost={look ? undefined : 0.06}
+      label={label ?? value}
+      className={className}
+      style={style}
+    />
+  )
+}
+
+/** 身份图标的候选颜色：按 id 哈希挑一个（都是 token）。 */
+const IDENTICON_TONES: readonly DotTone[] = ['accent', 'info', 'ok', 'warn']
+
+export type DotIdenticonProps = {
+  /** Any stable id (bot id, strategy name, account). 稳定的 id：bot、策略、账户。 */
+  id: string
+  /** Height in CSS px (default 20). 高度，默认 20。 */
+  size?: number
+  /** 5 (default) or 7 dots per side. 一边几个点：5 或 7。 */
+  cells?: 5 | 7
+  /** Fix the color instead of picking one from the id. 固定颜色，不按 id 挑。 */
+  tone?: DotTone
+  look?: DotLookName
+  /** Accessible name; defaults to the id. 读屏名，默认是 id。 */
+  label?: string
+  className?: string
+  style?: CSSProperties
+}
+
+/** 点阵身份图标：按 id 算出一个左右对称的小图形与颜色，同一个 id 永远同一个样子（跟 GitHub 默认头像一个思路）。 */
+export function DotIdenticon({ id, size = 20, cells = 5, tone, look, label, className, style }: DotIdenticonProps) {
+  const pick = IDENTICON_TONES[stringHash(id) % IDENTICON_TONES.length]
+  return (
+    <DotField
+      pattern="identicon"
+      layout="square"
+      cols={cells}
+      rows={cells}
+      height={size}
+      size={Math.max(1, Math.round((size / cells) * 0.78))}
+      text={id}
+      tone={tone ?? pick}
+      look={look}
+      ghost={0.1}
+      morph="none"
+      label={label ?? id}
+      className={className}
+      style={style}
+    />
+  )
+}
+
+export type DotCountdownProps = {
+  /** When the countdown ends, as epoch milliseconds. 结束时刻（毫秒时间戳）。 */
+  until: number
+  /** Total length in milliseconds, for the ring (e.g. 8 h for a funding interval). 总时长（毫秒），决定环转一圈多久。 */
+  total: number
+  /** Text under the time, e.g. "Funding". 时间下面一行字，比如「资金费结算」。 */
+  caption?: string
+  /** Turn warn-colored when less than this share is left (default 0.1). 剩下不到这个比例时变告警色，默认 0.1。 */
+  warnAt?: number
+  /** Dots per side of the ring (default 19). 环一边几个点，默认 19。 */
+  cells?: number
+  look?: DotLookName
+  /** Accessible name prefix. 读屏名前缀。 */
+  label: string
+  className?: string
+  style?: CSSProperties
+}
+
+const pad2 = (n: number) => String(n).padStart(2, '0')
+/** 剩余毫秒写成 h:mm:ss 或 mm:ss。 */
+export function formatTimeLeft(ms: number): string {
+  const s = Math.max(0, Math.ceil(ms / 1000))
+  const h = Math.floor(s / 3600)
+  const m = Math.floor((s % 3600) / 60)
+  return h > 0 ? `${h}:${pad2(m)}:${pad2(s % 60)}` : `${pad2(m)}:${pad2(s % 60)}`
+}
+
+/** 倒计时环：外圈按剩余比例亮着，中间是剩余时间；最后一成变告警色，到点打勾。资金费结算、K 线收线、开盘用。 */
+export function DotCountdown({
+  until,
+  total,
+  caption,
+  warnAt = 0.1,
+  cells = 19,
+  look,
+  label,
+  className,
+  style,
+}: DotCountdownProps) {
+  const [now, setNow] = useState(() => Date.now())
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), 250)
+    return () => clearInterval(id)
+  }, [])
+  const left = Math.max(0, until - now)
+  const share = total > 0 ? left / total : 0
+  const done = left <= 0
+  const text = formatTimeLeft(left)
+  return (
+    <span
+      data-slot="dot-countdown"
+      className={className}
+      style={{ position: 'relative', display: 'inline-grid', placeItems: 'center', ...style }}
+    >
+      <DotField
+        pattern={done ? 'check' : 'fill'}
+        layout={done ? 'circle' : 'ring'}
+        cols={cells}
+        rows={cells}
+        value={done ? undefined : share}
+        tone={done ? 'ok' : share < warnAt ? 'warn' : 'info'}
+        look={look}
+        label={`${label}：${done ? '已到' : `剩 ${text}`}`}
+      />
+      {done ? null : (
+        <span
+          aria-hidden
+          style={{
+            position: 'absolute',
+            display: 'grid',
+            justifyItems: 'center',
+            lineHeight: 1.15,
+            pointerEvents: 'none',
+          }}
+        >
+          <span
+            style={{
+              fontFamily: 'var(--font-mono, ui-monospace, monospace)',
+              fontVariantNumeric: 'tabular-nums',
+              fontSize: 16,
+              fontWeight: 600,
+            }}
+          >
+            {text}
+          </span>
+          {caption ? (
+            <span style={{ fontSize: 11, color: 'var(--k-content-tertiary-foreground, #888)' }}>{caption}</span>
+          ) : null}
+        </span>
+      )}
+    </span>
   )
 }

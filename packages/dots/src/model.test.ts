@@ -55,7 +55,9 @@ describe('patterns', () => {
                   [-1, 0.5, 2],
                   [3, -2, 1],
                 ]
-              : [1, 3, -2, 4, 2, -1, 5]
+              : pattern === 'calendar'
+                ? Array.from({ length: 112 }, (_, i) => ((i * 37) % 11) - 5)
+                : [1, 3, -2, 4, 2, -1, 5]
           const items = [{ status: 'ok' as const }, { status: 'danger' as const }, { status: 'warn' as const }]
           const values = sampleField(pattern, lattice, t, { seed: 1, text: 'KATANA 01', data, items }, run)
           for (const v of values) {

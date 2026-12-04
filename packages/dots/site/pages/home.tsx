@@ -5,7 +5,7 @@ import { DotField } from '../../src/react.tsx'
 import { DOT_LOOK_NAMES, DOT_LOOKS, type DotFieldPreset } from '../../src/index.ts'
 import { demoInput, useDemoStep } from '../demo-data.ts'
 import { RECIPES } from '../recipes.tsx'
-import { AgentRunDemo } from './docs.tsx'
+import { AgentRunDemo, CountdownDemo, IdenticonDemo, TickerDemo } from './docs.tsx'
 import { href } from '../ui.tsx'
 
 /** 每 ms 毫秒加一，给演示脚本当节拍。 */
@@ -236,6 +236,18 @@ export function Home() {
         >
           <AgentRunDemo />
         </div>
+      </section>
+
+      <section className="dz-section">
+        <h2>
+          读数与身份{' '}
+          <a href={href('/docs/readouts')} style={{ fontSize: 13, fontWeight: 400, marginLeft: 8 }}>
+            文档 →
+          </a>
+        </h2>
+        <TickerDemo />
+        <IdenticonDemo />
+        <CountdownDemo />
       </section>
 
       <section className="dz-section">

@@ -427,10 +427,17 @@ export { AiStatus, type AiStatusProps, type AiStatusState, type AiStatusValue } 
 export { MatrixOrb, type MatrixOrbProps } from './katana/matrix-orb.tsx'
 export {
   DotAgent,
+  DotCountdown,
   DotField,
+  DotIdenticon,
+  DotNumber,
+  formatTimeLeft,
   useDotSequence,
   type DotAgentProps,
   type DotAgentStep,
+  type DotCountdownProps,
+  type DotIdenticonProps,
+  type DotNumberProps,
   type DotFieldProps,
   type DotStep,
 } from './katana/dot-field.tsx'

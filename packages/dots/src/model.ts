@@ -177,6 +177,9 @@ export type DotStatus = 'ok' | 'info' | 'warn' | 'danger' | 'idle' | 'off'
 
 /** 有状态的图案（生命游戏、文字）在这里放自己的东西；每个实例一份。 */
 export type PatternRuntime = {
+  /** ticker：每个字最近一次变化的时刻与方向（1 涨、-1 跌、0 只是变了）。 */
+  charAt?: number[]
+  charDir?: number[]
   flashSeen?: number[]
   flashAt?: number[]
   grid?: Uint8Array
@@ -358,6 +361,39 @@ function synapseNodes(seed: number) {
   })
   nodeCache.set(seed, nodes)
   return nodes
+}
+
+/** 字符串里的数（去掉逗号、货币符号）；没有就是 0。 */
+function numeric(text: string): number {
+  const n = Number.parseFloat(text.replace(/[^0-9.+-]/g, ''))
+  return Number.isFinite(n) ? n : 0
+}
+
+/** 字符串哈希（FNV-1a，32 位）。 */
+export function stringHash(text: string): number {
+  let h = 0x811c9dc5
+  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 0x01000193)
+  return h >>> 0
+}
+
+function calendarAt(input: FieldInput, cell: DotCell): number | undefined {
+  const days = input.data as readonly number[] | undefined
+  if (!days || Array.isArray(days[0])) return undefined
+  const x = days[cell.ix * 7 + cell.iy]
+  return Number.isFinite(x) ? x : undefined
+}
+
+const calendarCache = new WeakMap<object, readonly [number, number]>()
+function calendarRange(input: FieldInput): readonly [number, number] {
+  if (input.range) return input.range
+  const days = input.data as readonly number[] | undefined
+  if (!days) return [0, 1]
+  const hit = calendarCache.get(days)
+  if (hit) return hit
+  const clean = days.filter(Number.isFinite)
+  const range = [Math.min(0, ...clean), Math.max(0, ...clean)] as const
+  calendarCache.set(days, range)
+  return range
 }
 
 const STATUS_HUE: Readonly<Record<DotStatus, number>> = { ok: 1, warn: 2, danger: 3, info: 4, idle: 5, off: 5 }
@@ -690,6 +726,80 @@ export const DOT_PATTERNS = {
       return 0
     },
   },
+  // —— 读数与身份 ——
+  ticker: {
+    // 跳动的读数：靠右对齐；某几位变了，那几位先乱码约 0.18 秒（解码），再按涨跌色亮 0.6 秒，然后回到主色。
+    still: 0,
+    colors: ['var(--k-tone-up-foreground)', 'var(--k-tone-down-foreground)'],
+    tick: (t, input, _lattice, run) => {
+      const text = input.text ?? ''
+      if (run.glyphText === text && run.glyph) return
+      const prev = run.glyphText
+      const dir = prev === undefined ? 0 : Math.sign(numeric(text) - numeric(prev))
+      // 靠右对齐比：第 i 位对上旧串里同样离右边多远的那一位；变了记下此刻与方向，没变就沿用旧的记录。
+      const shift = prev === undefined ? 0 : prev.length - text.length
+      const oldAt = run.charAt ?? []
+      const oldDir = run.charDir ?? []
+      run.charAt = Array.from(text, (ch, i) =>
+        prev === undefined ? -Infinity : prev[i + shift] === ch ? (oldAt[i + shift] ?? -Infinity) : t,
+      )
+      run.charDir = Array.from(text, (ch, i) =>
+        prev !== undefined && prev[i + shift] !== ch ? dir : (oldDir[i + shift] ?? 0),
+      )
+      run.glyph = textToGrid(text)
+      run.glyphText = text
+    },
+    at: (cell, t, input, lattice, run) => {
+      const glyph = run.glyph
+      if (!glyph) return 0
+      const width = glyph[0]?.length ?? 0
+      const gx = cell.ix - (lattice.cols - width)
+      const gy = cell.iy - Math.floor((lattice.rows - glyph.length) / 2)
+      if (gy < 0 || gy >= glyph.length || gx < 0 || gx >= width) return 0
+      const char = Math.floor(gx / 6)
+      const since = t - (run.charAt?.[char] ?? -Infinity)
+      // 解码：刚变的那位先放随机点。
+      if (since >= 0 && since < 0.18 && gx % 6 !== 5)
+        return hash01(cell.ix * 31 + Math.floor(since * 40), cell.iy, input.seed) < 0.45 ? 0.9 : 0
+      if (!glyph[gy][gx]) return 0
+      return since >= 0 && since < 0.6 ? 1 : 0.85
+    },
+    hue: (cell, t, _input, lattice, run) => {
+      const width = run.glyph?.[0]?.length ?? 0
+      const gx = cell.ix - (lattice.cols - width)
+      if (gx < 0) return 0
+      const char = Math.floor(gx / 6)
+      const since = t - (run.charAt?.[char] ?? -Infinity)
+      const dir = run.charDir?.[char] ?? 0
+      return since >= 0 && since < 0.6 && dir !== 0 ? (dir > 0 ? 1 : 2) : 0
+    },
+  },
+  identicon: {
+    // 身份图标：按 text（id）哈希出一个左右对称的图形，同一个 id 永远同一个样子。
+    still: 0,
+    at: (cell, _t, input, lattice) => {
+      const half = Math.ceil(lattice.cols / 2)
+      const col = cell.ix < half ? cell.ix : lattice.cols - 1 - cell.ix
+      return hash01(stringHash(input.text ?? ''), cell.iy * half + col, 7) < 0.5 ? 1 : 0
+    },
+  },
+  calendar: {
+    // 日历热力：一列一周、一行一天（cols 周 × 7 行），data 按天从旧到新；有正有负按涨跌两色，深浅按大小。
+    still: 0,
+    colors: ['var(--k-tone-up-foreground)', 'var(--k-tone-down-foreground)'],
+    at: (cell, _t, input) => {
+      const x = calendarAt(input, cell)
+      if (x === undefined) return 0
+      const [lo, hi] = calendarRange(input)
+      if (lo < 0) return 0.15 + 0.85 * Math.min(1, Math.abs(x) / Math.max(Math.abs(lo), Math.abs(hi), 1e-9))
+      return 0.15 + 0.85 * clamp01((x - lo) / (hi - lo || 1))
+    },
+    hue: (cell, _t, input) => {
+      const [lo] = calendarRange(input)
+      const x = calendarAt(input, cell)
+      return lo < 0 && x !== undefined ? (x >= 0 ? 1 : 2) : 0
+    },
+  },
   // —— Agent 专用 ——
   synapse: {
     // 思考：几个节点之间有火花来回跳，路过的连线短暂亮一下。节点位置按种子定。
@@ -867,6 +977,9 @@ export const DOT_PATTERN_CATEGORY: Readonly<Record<DotPattern, DotPatternCategor
   check: 'results',
   cross: 'results',
   text: 'text',
+  ticker: 'text',
+  identicon: 'text',
+  calendar: 'data',
   synapse: 'agent',
   plan: 'agent',
   ask: 'agent',

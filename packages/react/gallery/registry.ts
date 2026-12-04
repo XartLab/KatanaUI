@@ -2951,6 +2951,10 @@ export const PAGES: readonly DocPage[] = [
     exports: [
       'DotField',
       'DotAgent',
+      'DotNumber',
+      'DotIdenticon',
+      'DotCountdown',
+      'formatTimeLeft',
       'DOT_AGENT_STATES',
       'DOT_AGENT_STATUSES',
       'DOT_FIELD_PRESETS',
@@ -2983,6 +2987,10 @@ export const PAGES: readonly DocPage[] = [
       {
         part: 'DotAgent',
         note: 'Agent 状态：14 种（待命、在听、在想、规划、搜索、读、跑工具、写、等确认、排队、重试、完成、出错、取消），图标 / 胶囊 / 卡片三种摆法；等确认与出错描边换状态色。DOT_AGENT_STATES / DOT_AGENT_STATUSES 是状态到图案与语义色的对照。',
+      },
+      {
+        part: 'DotNumber / DotIdenticon / DotCountdown / formatTimeLeft',
+        note: '读数与身份：点阵数字（只有变了的位先解码再按涨跌色亮 0.6 秒）、按 id 生成的对称身份图标、倒计时环（最后一成告警色、到点打勾）；日历热力是 DotField 的 calendar 图案。',
       },
       {
         part: 'DOT_FIELD_PRESETS',

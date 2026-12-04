@@ -17788,6 +17788,16 @@
       "source": "../dots/src/model.ts",
       "props": []
     },
+    "DotCountdown": {
+      "kind": "component",
+      "source": "../dots/src/react.tsx",
+      "props": []
+    },
+    "DotCountdownProps": {
+      "kind": "type",
+      "source": "../dots/src/react.tsx",
+      "props": []
+    },
     "DotField": {
       "kind": "component",
       "source": "../dots/src/react.tsx",
@@ -17814,6 +17824,16 @@
       "props": []
     },
     "DotFieldProps": {
+      "kind": "type",
+      "source": "../dots/src/react.tsx",
+      "props": []
+    },
+    "DotIdenticon": {
+      "kind": "component",
+      "source": "../dots/src/react.tsx",
+      "props": []
+    },
+    "DotIdenticonProps": {
       "kind": "type",
       "source": "../dots/src/react.tsx",
       "props": []
@@ -17860,6 +17880,16 @@
     "DotMorph": {
       "kind": "type",
       "source": "../dots/src/model.ts",
+      "props": []
+    },
+    "DotNumber": {
+      "kind": "component",
+      "source": "../dots/src/react.tsx",
+      "props": []
+    },
+    "DotNumberProps": {
+      "kind": "type",
+      "source": "../dots/src/react.tsx",
       "props": []
     },
     "DotPattern": {
@@ -72612,6 +72642,11 @@
     "formatSymbolList": {
       "kind": "function",
       "source": "src/quotes/symbol-list.ts",
+      "props": []
+    },
+    "formatTimeLeft": {
+      "kind": "function",
+      "source": "../dots/src/react.tsx",
       "props": []
     },
     "formatVolume": {
