@@ -10,7 +10,7 @@
  * 走势线可带阈值（如冰点 20、过热 80 的区间），中线 50 照旧；情绪分可以是 null（那天没算出来，线断开，大号读数写破折号）。
  * 一条走势线，不设图例（阶段带的图例另有）与提示框模式；走势区固定高（64px），变矮三档不适用；标注轨道交给上面的走势图以外的件（这里一天一格，事件写在阶段带的说明里）。
  */
-import { useId, useRef } from 'react'
+import { useId, useMemo, useState } from 'react'
 import { cn } from '../../lib/cn.ts'
 import { ChartState } from '../../lib/chart/chart-kit/chart-state.tsx'
 import { chartStatus, type ChartStatusProps } from '../../lib/chart/chart-kit/chart-status.ts'
@@ -120,8 +120,11 @@ export function SentimentCycle({
   className,
 }: SentimentCycleProps) {
   const own = useId()
-  const plotRef = useRef<HTMLDivElement>(null)
   // fill 时走势区的高由外框量（向下取整，免得半像素来回抖）；量到之前与不 fill 时都是 64。
+  // 走势区的节点用回调 ref 存成状态：头一帧常是加载或空态（没有走势区），数到了才挂上；固定的 useRef 在挂上时不会让量高的 effect 重跑，
+  // 高就一直停在 64，阈值文字按 64 排、线却被拉到真高，文字跟线对不上（#310 截图里 70 / 55 / 45 / 30 叠成一团）。
+  const [plotNode, setPlotNode] = useState<HTMLDivElement | null>(null)
+  const plotRef = useMemo(() => ({ current: plotNode }), [plotNode])
   const measured = useElementSize(plotRef).height
   const trendH = fill && measured > TREND_H ? Math.floor(measured) : TREND_H
   const external = linkGroup !== null && times !== undefined && times.length === days.length
@@ -218,7 +221,7 @@ export function SentimentCycle({
         </div>
         <div
           className="k-senti-plot"
-          ref={plotRef}
+          ref={setPlotNode}
           style={fill ? undefined : { height: TREND_H }}
           role="slider"
           aria-label={labels.trend}
@@ -286,6 +289,7 @@ export function SentimentCycle({
           formatValue={(value) => String(value)}
           formatX={(index) => days[index]?.date ?? ''}
           minWidth={120}
+          fit={fill}
           height={fill ? METRIC_FILL_H : 32}
           linkGroup={group}
           times={dayTimes}
