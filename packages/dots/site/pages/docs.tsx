@@ -25,7 +25,16 @@ import {
   type DotPattern,
   type DotPatternCategory,
 } from '../../src/index.ts'
-import { DotAgent, DotField, useDotSequence, type DotAgentStep, type DotStep } from '../../src/react.tsx'
+import {
+  DotAgent,
+  DotCountdown,
+  DotField,
+  DotIdenticon,
+  DotNumber,
+  useDotSequence,
+  type DotAgentStep,
+  type DotStep,
+} from '../../src/react.tsx'
 import { DemoField } from '../demo-field.tsx'
 import { demoInput, useDemoStep } from '../demo-data.ts'
 import { KIND_NAME, LAYOUT_SIZE } from '../examples.ts'
@@ -475,6 +484,113 @@ export function AgentBoardDemo() {
         />
       ))}
     </div>
+  )
+}
+
+/** 演示用的价格：每 0.7 秒随机走一步（编的）。 */
+export function useDemoPrice(start = 97420.5, ms = 700) {
+  const step = useDemoStep(ms)
+  let p = start
+  for (let i = 0; i < step; i++) p += (((i * 7919) % 97) - 48) * 0.9
+  return p
+}
+const money = (n: number, digits = 1) =>
+  n.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits })
+
+export function TickerDemo() {
+  const btc = useDemoPrice()
+  const eth = useDemoPrice(3412.18, 1100)
+  const chg = ((btc - 97420.5) / 97420.5) * 100
+  return (
+    <Demo>
+      <Fig caption="BTC-USDT · 默认">
+        <DotNumber value={money(btc)} width={9} />
+      </Fig>
+      <Fig caption="涨跌幅 · signature">
+        <DotNumber value={`${chg >= 0 ? '+' : ''}${chg.toFixed(2)}%`} width={7} tone="accent" />
+      </Fig>
+      <Fig caption="ETH · led-amber">
+        <DotNumber value={money(eth, 2)} width={8} look="led-amber" pitch={5} />
+      </Fig>
+      <Fig caption="ETH · vfd">
+        <DotNumber value={money(eth, 2)} width={8} look="vfd" pitch={5} />
+      </Fig>
+    </Demo>
+  )
+}
+
+const BOTS = [
+  'crypto_tsmom',
+  'funding_arb',
+  'okx-grid-btc',
+  'a-share-scan',
+  'news-sentiment',
+  'risk-guard',
+  'exec-router',
+  'backfill-1m',
+]
+export function IdenticonDemo() {
+  return (
+    <Demo>
+      {BOTS.map((id) => (
+        <Fig key={id} caption={id}>
+          <DotIdenticon id={id} size={28} />
+        </Fig>
+      ))}
+      <Fig caption="7×7 · led-green">
+        <DotIdenticon id="crypto_tsmom" size={40} cells={7} look="led-green" />
+      </Fig>
+    </Demo>
+  )
+}
+
+/** 一年的日盈亏（编的）：364 天，有正有负。 */
+const YEAR = Array.from({ length: 364 }, (_, i) => Math.round(Math.sin(i / 9) * 120 + (((i * 7919) % 211) - 100)))
+export function CalendarDemo() {
+  return (
+    <Demo>
+      <Fig caption="52 周 × 7 天 · 每日盈亏">
+        <DotField
+          pattern="calendar"
+          layout="square"
+          cols={52}
+          rows={7}
+          pitch={9}
+          size={7}
+          data={YEAR}
+          label="一年的日盈亏"
+        />
+      </Fig>
+    </Demo>
+  )
+}
+
+/** 下一个 UTC 0 / 8 / 16 点（资金费结算）。 */
+const nextFunding = () => {
+  const now = Date.now()
+  const period = 8 * 3600_000
+  return Math.ceil(now / period) * period
+}
+const nextMinute = () => Math.ceil(Date.now() / 60_000) * 60_000
+export function CountdownDemo() {
+  const [funding] = useState(nextFunding)
+  const [minute, setMinute] = useState(nextMinute)
+  useEffect(() => {
+    const id = setInterval(() => setMinute(nextMinute()), 1000)
+    return () => clearInterval(id)
+  }, [])
+  return (
+    <Demo>
+      <Fig caption="资金费结算（8 小时一次）">
+        <DotCountdown until={funding} total={8 * 3600_000} caption="资金费" label="资金费结算" />
+      </Fig>
+      <Fig caption="1 分钟 K 线收线">
+        <DotCountdown until={minute} total={60_000} caption="收线" warnAt={0.2} label="1 分钟 K 线收线" />
+      </Fig>
+      <Fig caption="nixie">
+        <DotCountdown until={minute} total={60_000} caption="收线" look="nixie" label="收线" />
+      </Fig>
+    </Demo>
   )
 }
 
@@ -1167,6 +1283,55 @@ const preset = fromPresetJson(saved) // 不合规抛错，消息说哪一项
             前六个状态跟 KatanaUI 的 MatrixOrb、AiPromptInput 同名（streaming 在这里叫
             writing）；要表达语音电平与六态的大球用 MatrixOrb，要列表、卡片里的小状态用 DotAgent。
           </li>
+        </ul>
+      </>
+    ),
+  },
+  {
+    slug: 'readouts',
+    group: '玩法',
+    title: '读数与身份',
+    render: () => (
+      <>
+        <p className="dz-lead">
+          点阵补上「读数」和「身份」两类：会跳的数字、按 id 生成的身份图标、一年的日历热力、倒计时环。
+        </p>
+        <h2>点阵数字 DotNumber</h2>
+        <TickerDemo />
+        <Code>{`<DotNumber value={formatPrice(last)} width={9} />   // 只有变了的那几位先乱码一下，再按涨跌色亮 0.6 秒`}</Code>
+        <ul>
+          <li>靠右对齐；width 定成最长的字数，数字变长变短时格子不跳。</li>
+          <li>
+            涨跌按新旧两个值里的数比（去掉逗号与符号）；变了的那几位先乱码约 0.18 秒（解码），再按涨跌色亮 0.6 秒，回到
+            tone。
+          </li>
+          <li>格式化（千分位、小数位、正负号）由调用方做，组件只管画。</li>
+        </ul>
+        <h2>身份图标 DotIdenticon</h2>
+        <IdenticonDemo />
+        <Code>{`<DotIdenticon id={bot.id} size={20} />`}</Code>
+        <ul>
+          <li>
+            按 id 哈希出一个左右对称的图形，颜色在 accent / info / ok / warn 里按 id 挑；同一个 id 永远同一个样子。
+          </li>
+          <li>给 bot、策略、账户、数据源当头像：状态墙、日志、列表里一眼认出是谁。思路跟 GitHub 的默认头像一样。</li>
+        </ul>
+        <h2>日历热力 pattern=&quot;calendar&quot;</h2>
+        <CalendarDemo />
+        <Code>{`<DotField pattern="calendar" cols={52} rows={7} pitch={9} size={7} data={dailyPnl} label="一年的日盈亏" />`}</Code>
+        <ul>
+          <li>
+            一列一周、一行一天，data 按天从旧到新；有正有负按涨跌两色，深浅按大小，最浅也有
+            15%（有数据的天跟没数据的天分得开）。
+          </li>
+          <li>复盘、晨报里一眼看出连胜连亏、哪几周回撤。</li>
+        </ul>
+        <h2>倒计时环 DotCountdown</h2>
+        <CountdownDemo />
+        <Code>{`<DotCountdown until={nextFundingAt} total={8 * 3600_000} caption="资金费" label="资金费结算" />`}</Code>
+        <ul>
+          <li>外圈按剩余比例亮着，最后一成（warnAt）变告警色，到点打勾。</li>
+          <li>资金费结算、K 线收线、开盘 / 收盘、限流冷却都能用；时间写成 h:mm:ss 或 mm:ss，等宽数字不抖。</li>
         </ul>
       </>
     ),

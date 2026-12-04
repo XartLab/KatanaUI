@@ -10,6 +10,7 @@ export {
   DOT_MORPHS,
   patternStill,
   resampleSeries,
+  stringHash,
   sampleField,
   DOT_FIELD_PRESETS,
   DOT_FIELD_PRESET_NAMES,
