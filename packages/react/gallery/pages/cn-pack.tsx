@@ -60,6 +60,30 @@ const SENTIMENT_LABELS = {
   empty: '没有情绪数据',
 }
 
+function LateData() {
+  const [arrived, setArrived] = useState(false)
+  return (
+    <Frame heading="情绪周期 · 数据晚到">
+      <button type="button" onClick={() => setArrived((value) => !value)}>
+        {arrived ? '重新等' : '数据到了'}
+      </button>
+      <div style={{ height: 360 }}>
+        <SentimentCycle
+          fill
+          days={arrived ? SENTIMENT_DAYS : []}
+          stages={SENTIMENT_STAGES}
+          metrics={arrived ? SENTIMENT_METRICS : undefined}
+          labels={SENTIMENT_LABELS}
+          thresholds={[
+            { kind: 'point', key: 'cold', value: 25, label: '25' },
+            { kind: 'point', key: 'hot', value: 75, label: '75' },
+          ]}
+        />
+      </div>
+    </Frame>
+  )
+}
+
 export function SentimentCycleDemo() {
   useCnUpdown()
   const [active, setActive] = useState<string | null>(null)
@@ -92,6 +116,10 @@ export function SentimentCycleDemo() {
           />
         </div>
       </Frame>
+      <p className="gal-note">
+        数据晚到：先是空态，点按钮数据到了，走势区仍按格子的高量对（阈值线、末点跟曲线对得上）。
+      </p>
+      <LateData />
       <p className="gal-note">没有数据：传空数组，画空态，不放样本。</p>
       <Frame heading="情绪周期 · 空">
         <SentimentCycle days={[]} stages={SENTIMENT_STAGES} labels={SENTIMENT_LABELS} />
