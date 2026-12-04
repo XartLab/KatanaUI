@@ -119,3 +119,16 @@
   position: relative;
   min-height: 140px;
 }
+/* fill：撑满定高的父容器（看板格子）。走势区 flex 吃掉剩下的高，下限 64px（同不 fill 时）；SVG 的 viewBox 跟着量出来的高走，线宽、阈值文字不被拉伸。 */
+.k-senti[data-fill] {
+  height: 100%;
+  min-height: 0;
+}
+.k-senti[data-fill] .k-senti-trend {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.k-senti[data-fill] .k-senti-plot {
+  flex: 1 1 auto;
+  min-height: 64px;
+}
