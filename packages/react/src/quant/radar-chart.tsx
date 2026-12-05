@@ -34,8 +34,8 @@ const R = 96
 const LABEL_GAP = 12
 /** 轴名两行（名字 11px、读数 12px）的块高。 */
 const BLOCK = 28
-/** 中心插槽底下那块半透明的圆的半径：放得下两行字（28px 的分数加一行档位）。 */
-const CENTER_R = 34
+/** 中心插槽底下那块半透明（60%）的圆的半径：放得下两行字（28px 的分数加一行档位），又尽量少盖住低分的顶点与连线。 */
+const CENTER_R = 30
 
 export type RadarTone = 'accent' | 'up' | 'down' | 'flat' | 'warn'
 

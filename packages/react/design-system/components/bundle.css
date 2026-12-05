@@ -24338,7 +24338,7 @@ button.k-sm-head:focus-visible {
 
 .k-radar-center-disc {
   fill: var(--k-container-primary-background);
-  fill-opacity: .78;
+  fill-opacity: .6;
 }
 
 .k-radar-ring {

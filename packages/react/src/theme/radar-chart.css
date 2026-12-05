@@ -67,7 +67,7 @@
 }
 .k-radar-center-disc {
   fill: var(--k-container-primary-background);
-  fill-opacity: 0.78;
+  fill-opacity: 0.6;
 }
 .k-radar-ring {
   fill: none;
