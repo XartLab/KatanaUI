@@ -24393,6 +24393,12 @@ button.k-sm-head:focus-visible {
   stroke-linejoin: round;
 }
 
+.k-radar-compare-dot {
+  fill: none;
+  stroke: var(--k-content-secondary-foreground);
+  stroke-width: 1.25px;
+}
+
 .k-radar-dot {
   fill: var(--radar-tone);
   stroke: var(--k-container-primary-background);

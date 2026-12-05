@@ -331,6 +331,15 @@ export function RadarChart({
             {compareShape?.runs.map((run) =>
               compareShape.closed ? (
                 <polygon key="c" className="k-radar-compare" points={toPoints(run.points)} />
+              ) : run.points.length === 1 ? (
+                // 两侧都缺数的孤点：单点折线画不出东西，画一个空心小圈（对照是虚线不填色，圈也不填色）。
+                <circle
+                  key={`c${run.indexes[0]}`}
+                  className="k-radar-compare-dot"
+                  cx={run.points[0]!.x}
+                  cy={run.points[0]!.y}
+                  r={2.75}
+                />
               ) : (
                 <polyline key={`c${run.indexes[0]}`} className="k-radar-compare" points={toPoints(run.points)} />
               ),

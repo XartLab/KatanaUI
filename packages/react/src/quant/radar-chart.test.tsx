@@ -73,6 +73,17 @@ describe('RadarChart', () => {
     expect(html).toContain('data-slot="radar-legend"')
     expect(html).toContain('aria-label="轴0 62（昨日 55）"')
   })
+  it('对照序列两侧都缺数的孤点画成可见的小圈，缺数两侧仍断开（不连线）', () => {
+    const html = renderToStaticMarkup(
+      <RadarChart
+        label="情绪"
+        axes={axes([62, 50, 40, 30, 20, 10])}
+        compare={{ label: '昨日', values: { k0: null, k1: 50, k2: null, k3: 40, k4: null, k5: 60 } }}
+      />,
+    )
+    expect(html.match(/class="k-radar-compare-dot"/g)).toHaveLength(3)
+    expect(html).not.toContain('class="k-radar-compare"')
+  })
   it('轴少于 3 根只画条形读数', () => {
     const html = renderToStaticMarkup(<RadarChart label="情绪" axes={axes([62, 50])} />)
     expect(html).toContain('data-form="bars"')
