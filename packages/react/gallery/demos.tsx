@@ -221,6 +221,7 @@ import {
   SlopeChartDemo,
   UptimeBarsDemo,
 } from './pages/distribution.tsx'
+import { RadarChartDemo } from './pages/radar.tsx'
 import {
   CheckboxGroupDemo,
   InputGroupDemo,
@@ -695,6 +696,7 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
   ridgeline: RidgelineDemo,
   'quantile-layers': QuantileLayersDemo,
   'slope-chart': SlopeChartDemo,
+  'radar-chart': RadarChartDemo,
   'connected-scatter': ConnectedScatterDemo,
   'symbol-galaxy': SymbolGalaxyDemo,
   'status-bar': StatusBarDemo,

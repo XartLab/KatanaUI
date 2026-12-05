@@ -113,6 +113,7 @@
 @import './theme/range-histogram-slider.css';
 @import './theme/ridgeline.css';
 @import './theme/slope-chart.css';
+@import './theme/radar-chart.css';
 @import './theme/connected-scatter.css';
 @import './theme/symbol-galaxy.css';
 @import './theme/quantile-layers.css';

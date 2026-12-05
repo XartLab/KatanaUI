@@ -46326,6 +46326,399 @@
       "source": "src/patterns/rendering-settings.tsx",
       "props": []
     },
+    "RadarAxis": {
+      "kind": "type",
+      "source": "src/quant/radar-model.ts",
+      "props": [
+        {
+          "name": "key",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "value",
+          "type": "number | null",
+          "required": true,
+          "description": ""
+        }
+      ]
+    },
+    "RadarChart": {
+      "kind": "component",
+      "source": "src/quant/radar-chart.tsx",
+      "props": [
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Loading: axes and grid stay, no data is drawn; the marker shows only after 200ms, so data that arrives sooner never flashes it."
+        },
+        {
+          "name": "loadingText",
+          "type": "string",
+          "required": false,
+          "description": "Text next to the loading marker."
+        },
+        {
+          "name": "emptyText",
+          "type": "string",
+          "required": false,
+          "description": "Title of the empty state; without it an empty chart draws nothing, as before."
+        },
+        {
+          "name": "emptyDescription",
+          "type": "string",
+          "required": false,
+          "description": "Second line of the empty state."
+        },
+        {
+          "name": "error",
+          "type": "ChartErrorInfo",
+          "required": false,
+          "description": "Error: wins over loading and empty."
+        },
+        {
+          "name": "actionLabels",
+          "type": "ChartActionsLabels",
+          "required": false,
+          "description": "图右上三个按钮的名字。"
+        },
+        {
+          "name": "tableLabel",
+          "type": "string",
+          "required": false,
+          "description": "表格视图的读屏名。"
+        },
+        {
+          "name": "tableHead",
+          "type": "readonly string[]",
+          "required": false,
+          "description": "表头（第一项是行头那一列）。"
+        },
+        {
+          "name": "source",
+          "type": "ReactNode",
+          "required": false,
+          "description": "来源一行：每个数字能回答从哪来、什么时候（§2.2）。"
+        },
+        {
+          "name": "onExport",
+          "type": "() => void",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "onFullscreen",
+          "type": "() => void",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "onCopyImage",
+          "type": "(chart: HTMLElement) => void",
+          "required": false,
+          "description": "Copy-image handler (camera button; also give actionLabels.copyImage); receives this chart's figure for copyImage."
+        },
+        {
+          "name": "axes",
+          "type": "readonly RadarAxis[]",
+          "required": true,
+          "description": "轴，按顺序从正上方顺时针排；value 是 null 表示缺数。"
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "整张图的读屏名。"
+        },
+        {
+          "name": "max",
+          "type": "number",
+          "required": false,
+          "default": "100",
+          "description": "刻度的上限，默认 100。"
+        },
+        {
+          "name": "rings",
+          "type": "readonly number[]",
+          "required": false,
+          "description": "画几圈刻度环（值），默认 max 的 25%、50%、75%、100%。"
+        },
+        {
+          "name": "seriesLabel",
+          "type": "string",
+          "required": false,
+          "description": "主多边形叫什么（图例与读数行，如「今日」）；给了 compare 才显示图例。"
+        },
+        {
+          "name": "compare",
+          "type": "{ label: string; values: Readonly<Record<string, number | null | undefined>> }",
+          "required": false,
+          "description": "对照多边形：按轴的 key 取值，缺的轴不画点。"
+        },
+        {
+          "name": "formatValue",
+          "type": "(value: number) => string",
+          "required": false,
+          "default": "(value) => String(Math.round(value))",
+          "description": "读数怎么写，默认取整。"
+        },
+        {
+          "name": "missingText",
+          "type": "string",
+          "required": false,
+          "default": "'—'",
+          "description": "缺数的轴写什么，默认「—」。"
+        },
+        {
+          "name": "describe",
+          "type": "(axis: RadarAxis, compare: number | null) => string",
+          "required": false,
+          "description": "一根轴的整句（读屏名与读数行）；默认「轴名 读数」。"
+        },
+        {
+          "name": "center",
+          "type": "ReactNode",
+          "required": false,
+          "description": "中心插槽（如总分与档位）；窄格时放在条形读数上面。"
+        },
+        {
+          "name": "tone",
+          "type": "RadarTone",
+          "required": false,
+          "default": "'accent'",
+          "description": "多边形的颜色，默认 accent（图的强调色）。"
+        },
+        {
+          "name": "idle",
+          "type": "ReactNode",
+          "required": false,
+          "description": "没有悬停也没有聚焦时读数行写什么；不给不留读数行。"
+        },
+        {
+          "name": "note",
+          "type": "ReactNode",
+          "required": false,
+          "description": "图下的一句说明（如为什么没有叠对照）。"
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": ""
+        }
+      ]
+    },
+    "RadarChartProps": {
+      "kind": "type",
+      "source": "src/quant/radar-chart.tsx",
+      "props": [
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Loading: axes and grid stay, no data is drawn; the marker shows only after 200ms, so data that arrives sooner never flashes it."
+        },
+        {
+          "name": "loadingText",
+          "type": "string",
+          "required": false,
+          "description": "Text next to the loading marker."
+        },
+        {
+          "name": "emptyText",
+          "type": "string",
+          "required": false,
+          "description": "Title of the empty state; without it an empty chart draws nothing, as before."
+        },
+        {
+          "name": "emptyDescription",
+          "type": "string",
+          "required": false,
+          "description": "Second line of the empty state."
+        },
+        {
+          "name": "error",
+          "type": "ChartErrorInfo",
+          "required": false,
+          "description": "Error: wins over loading and empty."
+        },
+        {
+          "name": "actionLabels",
+          "type": "ChartActionsLabels",
+          "required": false,
+          "description": "图右上三个按钮的名字。"
+        },
+        {
+          "name": "tableLabel",
+          "type": "string",
+          "required": false,
+          "description": "表格视图的读屏名。"
+        },
+        {
+          "name": "tableHead",
+          "type": "readonly string[]",
+          "required": false,
+          "description": "表头（第一项是行头那一列）。"
+        },
+        {
+          "name": "source",
+          "type": "ReactNode",
+          "required": false,
+          "description": "来源一行：每个数字能回答从哪来、什么时候（§2.2）。"
+        },
+        {
+          "name": "onExport",
+          "type": "() => void",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "onFullscreen",
+          "type": "() => void",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "onCopyImage",
+          "type": "(chart: HTMLElement) => void",
+          "required": false,
+          "description": "Copy-image handler (camera button; also give actionLabels.copyImage); receives this chart's figure for copyImage."
+        },
+        {
+          "name": "axes",
+          "type": "readonly RadarAxis[]",
+          "required": true,
+          "description": "轴，按顺序从正上方顺时针排；value 是 null 表示缺数。"
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "整张图的读屏名。"
+        },
+        {
+          "name": "max",
+          "type": "number",
+          "required": false,
+          "description": "刻度的上限，默认 100。"
+        },
+        {
+          "name": "rings",
+          "type": "readonly number[]",
+          "required": false,
+          "description": "画几圈刻度环（值），默认 max 的 25%、50%、75%、100%。"
+        },
+        {
+          "name": "seriesLabel",
+          "type": "string",
+          "required": false,
+          "description": "主多边形叫什么（图例与读数行，如「今日」）；给了 compare 才显示图例。"
+        },
+        {
+          "name": "compare",
+          "type": "{ label: string; values: Readonly<Record<string, number | null | undefined>> }",
+          "required": false,
+          "description": "对照多边形：按轴的 key 取值，缺的轴不画点。"
+        },
+        {
+          "name": "formatValue",
+          "type": "(value: number) => string",
+          "required": false,
+          "description": "读数怎么写，默认取整。"
+        },
+        {
+          "name": "missingText",
+          "type": "string",
+          "required": false,
+          "description": "缺数的轴写什么，默认「—」。"
+        },
+        {
+          "name": "describe",
+          "type": "(axis: RadarAxis, compare: number | null) => string",
+          "required": false,
+          "description": "一根轴的整句（读屏名与读数行）；默认「轴名 读数」。"
+        },
+        {
+          "name": "center",
+          "type": "ReactNode",
+          "required": false,
+          "description": "中心插槽（如总分与档位）；窄格时放在条形读数上面。"
+        },
+        {
+          "name": "tone",
+          "type": "RadarTone",
+          "required": false,
+          "description": "多边形的颜色，默认 accent（图的强调色）。"
+        },
+        {
+          "name": "idle",
+          "type": "ReactNode",
+          "required": false,
+          "description": "没有悬停也没有聚焦时读数行写什么；不给不留读数行。"
+        },
+        {
+          "name": "note",
+          "type": "ReactNode",
+          "required": false,
+          "description": "图下的一句说明（如为什么没有叠对照）。"
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": ""
+        }
+      ]
+    },
+    "RadarPoint": {
+      "kind": "type",
+      "source": "src/quant/radar-model.ts",
+      "props": [
+        {
+          "name": "x",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "y",
+          "type": "number",
+          "required": true,
+          "description": ""
+        }
+      ]
+    },
+    "RadarShape": {
+      "kind": "type",
+      "source": "src/quant/radar-model.ts",
+      "props": [
+        {
+          "name": "closed",
+          "type": "boolean",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "runs",
+          "type": "{ indexes: number[]; points: RadarPoint[] }[]",
+          "required": true,
+          "description": ""
+        }
+      ]
+    },
+    "RadarTone": {
+      "kind": "type",
+      "source": "src/quant/radar-chart.tsx",
+      "props": []
+    },
     "RadioGroup": {
       "kind": "component",
       "source": "src/primitives/radio-group.tsx",
@@ -73516,6 +73909,36 @@
     "quoteTone": {
       "kind": "function",
       "source": "src/quotes/quote-tone.ts",
+      "props": []
+    },
+    "radarAngle": {
+      "kind": "function",
+      "source": "src/quant/radar-model.ts",
+      "props": []
+    },
+    "radarHasValue": {
+      "kind": "function",
+      "source": "src/quant/radar-model.ts",
+      "props": []
+    },
+    "radarLabelAnchor": {
+      "kind": "function",
+      "source": "src/quant/radar-model.ts",
+      "props": []
+    },
+    "radarPoint": {
+      "kind": "function",
+      "source": "src/quant/radar-model.ts",
+      "props": []
+    },
+    "radarRatio": {
+      "kind": "function",
+      "source": "src/quant/radar-model.ts",
+      "props": []
+    },
+    "radarShape": {
+      "kind": "function",
+      "source": "src/quant/radar-model.ts",
       "props": []
     },
     "rampColor": {

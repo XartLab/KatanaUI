@@ -95,6 +95,18 @@ export {
 } from './ridgeline-model.ts'
 export { SlopeChart, type SlopeChartProps } from './slope-chart.tsx'
 export { ranks, slopeLayout, spreadLabels, type SlopeItem, type SlopeMode, type SlopeRow } from './slope-model.ts'
+export { RadarChart, type RadarChartProps, type RadarTone } from './radar-chart.tsx'
+export {
+  radarHasValue,
+  radarLabelAnchor,
+  radarAngle,
+  radarPoint,
+  radarRatio,
+  radarShape,
+  type RadarAxis,
+  type RadarPoint,
+  type RadarShape,
+} from './radar-model.ts'
 export { ConnectedScatter, type ConnectedScatterProps } from './connected-scatter.tsx'
 export { scatterLayout, type ScatterPoint, type ScatterSeries } from '../lib/chart/scatter-model.ts'
 export {
