@@ -143,13 +143,13 @@ const TODAY: readonly Theme[] = [
   { id: 'consumer', name: '大消费', strength: 18.2, limitUps: 0, change: -0.85, series: HEAT.consumer, members: [] },
 ]
 
-/** 近 5 日：同一批题材按 5 日合计重排（名次变化跟 5 日前比）。 */
+/** 近 5 日：同一批题材按 5 日合计加今天两倍（示例口径）重排，名次变化跟 5 日前比。 */
 const FIVE_DAY: readonly Theme[] = TODAY.map((theme) => {
   const recent = (theme.series ?? []).slice(-5)
   const sum = recent.reduce((a, b) => a + (Number.isFinite(b) ? b : 0), 0)
   return {
     ...theme,
-    strength: sum,
+    strength: sum + 2 * (Number.isFinite(recent.at(-1)) ? recent.at(-1)! : 0),
     limitUps: sum,
     prevRank: theme.prevRank === undefined ? undefined : theme.prevRank + 1,
   }
