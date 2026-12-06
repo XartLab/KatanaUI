@@ -165,6 +165,11 @@ const RANK_LABELS: BoardStrengthRankLabels = {
   empty: '没有主线',
 }
 
+const FIVE_DAY_LABELS: BoardStrengthRankLabels = {
+  ...RANK_LABELS,
+  columns: { ...RANK_LABELS.columns, strength: '5 日强度', limitUps: '5 日涨停' },
+}
+
 type MemberRow = Member
 const MEMBER_COLUMNS: readonly GridColumn<MemberRow>[] = [
   { id: 'time', type: 'text', value: (r) => r.time },
@@ -256,7 +261,8 @@ function MainlineTile() {
             <TabsContent key={value} value={value}>
               <BoardStrengthRank
                 boards={themes}
-                labels={RANK_LABELS}
+                labels={range === 'today' ? RANK_LABELS : FIVE_DAY_LABELS}
+                formatStrength={range === 'today' ? undefined : (v) => String(v)}
                 trend="heat"
                 selected={open}
                 onSelect={(board: RankedBoard) => setOpen(board.id)}
@@ -397,7 +403,7 @@ const pattern: Pattern = {
   ],
   rules: [
     '结构：一格一个 PanelFrame，标题写「对象」、对象位写数据时点（「12-05 收盘」「14:21」）；格里的件传 framed={false}，不卡片套卡片。',
-    '排布：Sidebar 一宽一窄，窄栏 320px，宽的一侧不足五成就整体上下叠；格间距 space-3（12px）。',
+    '排布：Sidebar 一宽一窄，窄栏 320px，宽的一侧不足五成就整体上下叠；格间距 space-3（12px）。主线表窄于约 460px 时先收强度、再收热力条与涨停（DataGrid 列优先级，表头出「+N cols」），名次、主线、涨跌幅留到最后。',
     '读数三档字号：主角数 --text-display-dense 36px（一格只有一个，情绪分；用 EmphasisProvider hero 打开）、次要读数 --text-title 15px（大面、大肉、压力高度）、其余 --text-data 12px / --text-caption 11px。',
     '口径收起来：评分怎么算、指标定义放进标题栏右侧 ⓘ 的 Popover，格里只写数；需要提醒「未校准」这类限制时写进 Popover 第一句。',
     '颜色四种工作：涨跌只读 --pnl-up / --pnl-down（经 --k-tone-*，跟根上 data-updown 换红绿，页面不写死）；热度是大小，用中性 --k-heat-1..5 五档浓度，不用涨跌色、不用橙；状态胶囊（封板、炸板）用信号色并带字；名次变化带 ▲▼ 字，不只靠颜色。',

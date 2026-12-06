@@ -224,7 +224,7 @@ export function BoardStrengthRank({
   }))
   const layout: GridColumnLayout[] = [
     { id: 'rank', label: labels.columns.rank, width: renderDetail ? 76 : 64, visible: true },
-    { id: 'name', label: labels.columns.name, width: 120, visible: true },
+    { id: 'name', label: labels.columns.name, width: trend === 'heat' ? 104 : 120, visible: true },
     { id: 'strength', label: labels.columns.strength, width: 64, visible: true, align: 'end' },
     { id: 'trend', label: labels.columns.trend, width: trend === 'heat' ? 124 : 110, visible: true },
     { id: 'limitUps', label: labels.columns.limitUps, width: 56, visible: true, align: 'end' },
