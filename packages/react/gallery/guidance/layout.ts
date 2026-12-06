@@ -38,7 +38,11 @@ const layout: GuidanceMap = {
   },
   tabs: {
     aliases: ['Tab', 'Tab bar', 'Segmented control', 'Tabbed pane'],
-    use: ['同一块区域里切换几个并列的视图，一次只看一个。', '视图之间是平级关系，切换不换页、不丢上下文。'],
+    use: [
+      '同一块区域里切换几个并列的视图，一次只看一个。',
+      '视图之间是平级关系，切换不换页、不丢上下文。',
+      '选中项字重变粗，宽度不变：文字按粗体占位（lib/stable-weight），点哪项都不推开旁边的页签。出处 kubai 028。',
+    ],
     avoid: [
       '要在页面之间跳转，用 side-nav。',
       '要像文件一样开关、拖动排序的标签，用 workspace-tabs。',

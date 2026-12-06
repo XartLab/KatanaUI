@@ -9,6 +9,7 @@ import { part, legacyState } from '../lib/legacy-attrs.ts'
 import { rovingKeys } from '../lib/roving-keys.ts'
 import type { SlotOverride } from '../lib/slot-name.ts'
 import { focusRingInset } from '../lib/focus.ts'
+import { stableWeight } from '../lib/stable-weight.tsx'
 
 // 页签：外观照现有的小号分段（OpenMarket pill-container：2px 内边 · 圆角 8 · 4% 白底，选中块圆角 6），
 // 选中块是一块跟着当前页签滑的底（tabs-pill，位置量出来写在行内，弹簧走 --ease-snappy，见 theme/motion.css）。
@@ -140,6 +141,7 @@ function TabsList({
 function TabsTrigger({
   className,
   bare,
+  children,
   'data-slot': slot = 'tabs-trigger',
   ...props
 }: ComponentProps<typeof TabsTab> &
@@ -166,7 +168,10 @@ function TabsTrigger({
         className,
       )}
       {...props}
-    />
+    >
+      {/* 选中项字重变粗，字宽跟着变；按粗体占位，切换时不推开旁边的页签（kubai 028）。bare 的皮肤归调用方，原样放。 */}
+      {bare || typeof children === 'function' ? children : stableWeight(children)}
+    </TabsTab>
   )
 }
 

@@ -27,7 +27,7 @@ describe('MarketBrowser', () => {
     expect(html).toContain('type="search"')
     expect(html).toContain('aria-label="搜索币对"')
     expect(html).toContain('aria-label="市场分类"')
-    expect(html).toMatch(/role="tab"[^>]*aria-selected="true"[^>]*>自选</)
+    expect(html).toMatch(/role="tab"[^>]*aria-selected="true"[^>]*>(<[^>]+>)*自选</)
     expect(html).toContain('aria-label="市场"')
     expect(html).toContain('最新价')
     expect(html).toContain('24h 涨跌')
