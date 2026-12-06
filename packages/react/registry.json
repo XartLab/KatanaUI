@@ -359,6 +359,11 @@
           "target": "~/src/katana/ui/theme/form-motion.css"
         },
         {
+          "path": "src/theme/freshness-badge.css",
+          "type": "registry:file",
+          "target": "~/src/katana/ui/theme/freshness-badge.css"
+        },
+        {
           "path": "src/theme/funding-rate.css",
           "type": "registry:file",
           "target": "~/src/katana/ui/theme/funding-rate.css"
@@ -1298,6 +1303,19 @@
           "path": "src/lib/truncation-title.ts",
           "type": "registry:lib",
           "target": "~/src/katana/ui/lib/truncation-title.ts"
+        }
+      ]
+    },
+    {
+      "name": "use-now",
+      "type": "registry:lib",
+      "title": "Use Now",
+      "description": "格头、面板工具条上的一枚小灯加一段读数（「3 秒前」）：这一路数据还新不新鲜。五种状态，悬停或聚焦出详情（来源、刷新周期、最近成功、最近错误），点一下或 Enter / Space 请调用方重新取数。20 高、micro 字号等宽数字。搬自 KATANAview #2722。",
+      "files": [
+        {
+          "path": "src/lib/use-now.ts",
+          "type": "registry:lib",
+          "target": "~/src/katana/ui/lib/use-now.ts"
         }
       ]
     },
@@ -2338,6 +2356,27 @@
       ]
     },
     {
+      "name": "sequence-nav",
+      "type": "registry:ui",
+      "title": "Sequence Nav",
+      "description": "「列表名 ‹ 第 n / N 只 ›」：在一串有序的东西里前后切（品种详情按自选此刻的顺序切上一只 / 下一只）。到头停住、那一边的钮变灰，不循环。caption 字号，钮 24 见方。搬自 KATANAview #2722。",
+      "dependencies": [
+        "lucide-react@1.67.0"
+      ],
+      "registryDependencies": [
+        "@katana/button",
+        "@katana/cn",
+        "@katana/tooltip"
+      ],
+      "files": [
+        {
+          "path": "src/primitives/sequence-nav.tsx",
+          "type": "registry:ui",
+          "target": "~/src/katana/ui/primitives/sequence-nav.tsx"
+        }
+      ]
+    },
+    {
       "name": "sheet",
       "type": "registry:ui",
       "title": "Sheet",
@@ -3000,6 +3039,25 @@
           "path": "src/katana/flag-mark.tsx",
           "type": "registry:component",
           "target": "~/src/katana/ui/katana/flag-mark.tsx"
+        }
+      ]
+    },
+    {
+      "name": "freshness-badge",
+      "type": "registry:component",
+      "title": "Freshness Badge",
+      "description": "格头、面板工具条上的一枚小灯加一段读数（「3 秒前」）：这一路数据还新不新鲜。五种状态，悬停或聚焦出详情（来源、刷新周期、最近成功、最近错误），点一下或 Enter / Space 请调用方重新取数。20 高、micro 字号等宽数字。搬自 KATANAview #2722。",
+      "registryDependencies": [
+        "@katana/cn",
+        "@katana/led",
+        "@katana/severity",
+        "@katana/tooltip"
+      ],
+      "files": [
+        {
+          "path": "src/katana/freshness-badge.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/katana/freshness-badge.tsx"
         }
       ]
     },

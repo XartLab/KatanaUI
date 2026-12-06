@@ -86,6 +86,7 @@ import {
   NavigationMenuTrigger,
   OtpField,
   Pagination,
+  SequenceNav,
   Popover,
   PopoverContent,
   PopoverDescription,
@@ -507,6 +508,32 @@ for (const theme of ['graphite', 'console'] as const) {
           onPageChange={() => {}}
           labels={{ nav: 'Pagination', previous: 'Previous', next: 'Next', page: (n) => `Go to page ${n}` }}
         />,
+      ))
+    test('sequence-nav', () =>
+      shot(
+        'sequence-nav',
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: 300 }}>
+          {[
+            { name: 'Watchlist', position: 3, total: 48 },
+            { name: 'Watchlist', position: 1, total: 48 },
+            { name: 'A-shares · *ST risk warning and delisting board watch', position: 9999, total: 10000 },
+            { name: 'Empty', position: null, total: 0 },
+          ].map((row) => (
+            <SequenceNav
+              key={`${row.name}-${row.position}`}
+              name={row.name}
+              position={row.position}
+              total={row.total}
+              onChange={() => {}}
+              labels={{
+                nav: `Switch symbols in ${row.name}`,
+                previous: 'Previous',
+                next: 'Next',
+                count: (position, total) => (position === null ? `— / ${total}` : `${position} / ${total}`),
+              }}
+            />
+          ))}
+        </div>,
       ))
     test('popover', () =>
       shot(

@@ -3,6 +3,7 @@ import { describe, expect, test } from 'vite-plus/test'
 import { page } from 'vite-plus/test/browser'
 import { FlagMarkDemo } from '../gallery/pages/watchlist-order.tsx'
 import { Button } from '../src/primitives/button.tsx'
+import { FRESHNESS_STATES, FreshnessBadge } from '../src/katana/freshness-badge.tsx'
 import { Kbd } from '../src/katana/kbd.tsx'
 import { Led } from '../src/katana/led.tsx'
 import { Tag } from '../src/katana/tag.tsx'
@@ -44,6 +45,25 @@ for (const theme of ['graphite', 'console'] as const) {
         theme,
       )
       await expect(page.getByTestId('frame')).toMatchScreenshot(`${theme}-led`)
+    })
+    test('freshness-badge', async () => {
+      const reading = { live: '3s ago', delayed: '42s ago', stalled: '12 min ago' } as const
+      await mount(
+        <>
+          {FRESHNESS_STATES.map((state) => (
+            <FreshnessBadge
+              key={state}
+              state={state}
+              status={state}
+              reading={state in reading ? reading[state as keyof typeof reading] : undefined}
+              onReload={state === 'closed' ? undefined : () => {}}
+            />
+          ))}
+          <FreshnessBadge state="stalled" status="stalled" reading="1234 h ago" />
+        </>,
+        theme,
+      )
+      await expect(page.getByTestId('frame')).toMatchScreenshot(`${theme}-freshness-badge`)
     })
     test('button', async () => {
       await mount(
