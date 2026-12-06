@@ -98,6 +98,7 @@ const blocks: GuidanceMap = {
   'data-grid': {
     aliases: ['Table', 'Data table', 'Grid', 'Spreadsheet'],
     use: [
+      '滚动区留着滚动条的位置（scrollbar-gutter: stable）：筛选后行数变多变少，滚动条出现或消失不会把整列挤动 10px（实测）。不要加在 :root：弹层锁滚动时库会再补一次滚动条宽，叠加后页面偏移 10px。出处 kubai 028，#319。',
       '逐行的行情、持仓、委托，要排序、选中、复制导出。',
       '列要能调宽、隐藏、固定、存成视图。',
       '一行下面要挂一小段说明或表单（子行）。',
@@ -309,6 +310,7 @@ const blocks: GuidanceMap = {
   'news-feed': {
     aliases: ['Activity feed', 'Ticker', 'Newsfeed', 'Live stream'],
     use: [
+      '滚动区同样留滚动条位置（scrollbar-gutter: stable），新闻条数从几条到几百条，卡片宽度不跳。虚拟列表自己定位，不加 overflow-anchor。',
       '实时滚入的消息流，要筛选、暂停、搜索。',
       '用户滚离顶部时不被新消息打断。',
       '新消息到达：用户在顶部时直接插入并高亮 1.2 秒，滚离顶部（或已暂停）只在顶上计数「n 条新消息」，点了再合入、高亮并回到顶部；列表与卡片一样，虚拟列表插入时看着的那条不动。',

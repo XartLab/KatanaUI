@@ -30,6 +30,8 @@
   flex: 1;
   min-height: 0;
   overflow: auto;
+  /* 行数变化时滚动条出现/消失不挤内容；不加在 :root（与弹层锁滚动的补偿叠加，实测偏移 10px，#319） */
+  scrollbar-gutter: stable;
 }
 .k-grid.is-fit .k-grid-scroll {
   flex: none;
