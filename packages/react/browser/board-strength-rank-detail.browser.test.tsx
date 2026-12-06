@@ -27,8 +27,25 @@ const detail = () => document.querySelector<HTMLElement>('[data-slot="board-deta
 const frame = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
+/** 每帧记一次明细高度（页内 rAF，不受测试驱动的往返延迟影响），返回停止并取结果的函数；明细还没出现的帧不记。 */
+function recordHeights() {
+  const heights: number[] = []
+  let on = true
+  const tick = () => {
+    const node = detail()
+    if (node) heights.push(Math.round(node.getBoundingClientRect().height))
+    if (on) requestAnimationFrame(tick)
+  }
+  requestAnimationFrame(tick)
+  return async () => {
+    await wait(500)
+    on = false
+    return heights
+  }
+}
+
 describe('BoardStrengthRank 明细', () => {
-  test('键盘 Enter 展开：下一帧就是全高，▸ 不过渡；点按展开走弹簧（第一帧还没到全高）', async () => {
+  test('键盘 Enter 展开：没有中间帧，▸ 不过渡；点按展开走弹簧（能采到中间帧）', async () => {
     await mount(
       <div style={{ width: 640 }}>
         <BoardStrengthRank boards={BOARDS} labels={LABELS} renderDetail={() => <Detail />} />
@@ -37,19 +54,24 @@ describe('BoardStrengthRank 明细', () => {
     const body = document.querySelector<HTMLElement>('[role="treegrid"] .k-grid-body, [role="treegrid"]')!
     body.focus()
     await userEvent.keyboard('{ArrowDown}')
+    let stop = recordHeights()
     await userEvent.keyboard('{Enter}')
-    await frame()
+    let heights = await stop()
     expect(row('a').getAttribute('aria-expanded')).toBe('true')
-    expect(Math.round(detail()!.getBoundingClientRect().height)).toBeGreaterThanOrEqual(80)
+    // 键盘：没有 0 到全高之间的中间帧（挂上的那一帧可能是 0，下一帧就到位）。
+    expect(heights.at(-1)).toBeGreaterThanOrEqual(79)
+    expect(heights.filter((h) => h > 0 && h < 79)).toEqual([])
     const caret = row('a').querySelector<HTMLElement>('[data-slot="board-caret"]')!
     expect(getComputedStyle(caret).transitionDuration).toBe('0s')
-    // 收起，再用指针点开：这回要走弹簧。
+    // 收起，再用指针点开：这回要走弹簧，能采到 0 到全高之间的帧。
     await userEvent.keyboard('{Enter}')
     await wait(50)
     expect(detail()).toBeNull()
+    stop = recordHeights()
     await userEvent.click(row('a'))
-    await frame()
-    expect(Math.round(detail()!.getBoundingClientRect().height)).toBeLessThan(80)
+    heights = await stop()
+    expect(heights.some((h) => h > 0 && h < 79)).toBe(true)
+    expect(heights.at(-1)).toBeGreaterThanOrEqual(79)
     expect(getComputedStyle(caret).transitionDuration).not.toBe('0s')
   })
 
