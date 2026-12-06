@@ -49,9 +49,11 @@ function DropdownMenuContent({
 }: ComponentProps<typeof DropdownMenuPrimitive.Content>) {
   const cascade = useCascade(props)
   return (
-    <OverlayPortal portal={DropdownMenuPrimitive.Portal}>
-      <MenuKindContext value="dropdown">
-        <CascadeContext value={cascade.controller}>
+    // 两个上下文包在 Portal 外面：Radix 菜单的 Portal 用 Presence 包着它的直接子元素等退场动画（asChild 把 ref 挂到子元素上），
+    // 子元素要是上下文 Provider 就挂不上 ref，Presence 量不到动画、收起时当场卸载，退场动画从来没播过（连续性审查 2026-12-06 实测）。
+    <MenuKindContext value="dropdown">
+      <CascadeContext value={cascade.controller}>
+        <OverlayPortal portal={DropdownMenuPrimitive.Portal}>
           <DropdownMenuPrimitive.Content
             data-slot="dropdown-menu-content"
             sideOffset={sideOffset}
@@ -63,9 +65,9 @@ function DropdownMenuContent({
             {...cascade.contentProps}
             onCloseAutoFocus={keepMovedFocus(props.onCloseAutoFocus)}
           />
-        </CascadeContext>
-      </MenuKindContext>
-    </OverlayPortal>
+        </OverlayPortal>
+      </CascadeContext>
+    </MenuKindContext>
   )
 }
 
