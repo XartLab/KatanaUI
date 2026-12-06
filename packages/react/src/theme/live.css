@@ -4,7 +4,7 @@
    tokens 里没有 pnl 的「弱化档」，所以用 color-mix 把涨跌色按 --k-live-mix（默认 24%）的比例混进底色：底色默认是透明，
    底下本来有色的件（热力图的格子）把自己的底色放进 --k-live-base，混出来的才不会比格子本身更透。
    动画只写起点：终点就是元素本来的样子，所以不会因为我们的 to 帧把底色盖掉。淡出用线性（颜色与透明度不用弹簧）。
-   产品不跟系统的「减少动态效果」（AGENTS.md 的产品底线），所以这里不写 prefers-reduced-motion。 */
+   减少动态效果走显式开关 data-motion（motion-preference.css，默认 full 不跟系统；reduce / system 时弹簧时长退化为 120ms 线性），这里不直接写 prefers-reduced-motion；数值闪与新条目高亮在减少时 --dur-flash / --dur-enter 为 0s，等于直接赋值（dataviz.md §5「安静模式：退化为直接赋值」）。 */
 
 /* 数值闪：加 data-flash="up" | "down"，key 换掉让动画重放。 */
 .k-live-flash[data-flash] {

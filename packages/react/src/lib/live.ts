@@ -180,8 +180,12 @@ export function useFlipList(containerRef: RefObject<HTMLElement | null>, ids: re
     animations.current.clear()
     const now = new Map<string, Spot>()
     for (const row of rows) now.set(row.dataset.liveId!, spotOf(row, box, scroll))
-    if (reordered) {
-      const easing = getComputedStyle(container).getPropertyValue('--ease-snappy').trim() || 'ease-out'
+    // 时长读容器上的 --dur-reorder（不是常量）：减少动态效果（data-motion，theme/motion-preference.css）把它改成 0s，这时直接到位不播。
+    const style = getComputedStyle(container)
+    const reorderMs = parseFloat(style.getPropertyValue('--dur-reorder'))
+    const duration = Number.isFinite(reorderMs) ? reorderMs : LIVE_REORDER_MS
+    if (reordered && duration > 0) {
+      const easing = style.getPropertyValue('--ease-snappy').trim() || 'ease-out'
       for (const row of rows) {
         const id = row.dataset.liveId!
         const to = now.get(id)!
@@ -195,7 +199,7 @@ export function useFlipList(containerRef: RefObject<HTMLElement | null>, ids: re
         if (typeof row.animate !== 'function') continue
         const animation = row.animate(
           [{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'translate(0, 0)' }],
-          { duration: LIVE_REORDER_MS, easing },
+          { duration, easing },
         )
         animation.addEventListener('finish', () => animations.current.delete(id))
         animations.current.set(id, animation)

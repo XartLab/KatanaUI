@@ -1,0 +1,47 @@
+/* SPDX-License-Identifier: MIT */
+/* 减少动态效果的开关（用户 2026-12-06 定：支持跟随系统，但默认不减少）。写在任意祖先上，往下继承：
+     data-motion="full"（默认，不写也是它）：完整动效，不看系统设置；
+     data-motion="reduce"：减少；
+     data-motion="system"：跟系统的 prefers-reduced-motion。
+   以前「产品不跟系统的减少动态效果」（motion.css 头部）仍是默认行为：不写这个属性就和以前一样。
+   减少时怎么退化照 design/katana-console/project/motion.md §6 与 gamefeel.md §1 的 reduced-motion 条目：
+   所有弹簧退化为 120ms 线性（--dur-* / --ease-* 在这里改写，用到弹簧 token 的过渡与动画自动跟着变）；
+   位移与缩放乘 --k-motion（0 = 不动，只留透明度与颜色变化）；入场退场的透明度淡入淡出照旧（--k-motion-fade 给只靠位移的动画补一个淡入）；
+   数据刷新的闪烁、新条目高亮退化为直接赋值（dataviz.md §5「安静模式：退化为直接赋值」）。
+   JS 侧（motion/react 的弹簧、RollingText、FLIP 重排、跑马灯）读 MotionPreference 或根上的 data-motion，见 lib/motion-preference.tsx。 */
+:root {
+  --k-motion: 1;
+  --k-motion-fade: 1;
+}
+[data-motion='full'] {
+  --k-motion: 1;
+  --k-motion-fade: 1;
+}
+[data-motion='reduce'] {
+  --k-motion: 0;
+  --k-motion-fade: 0;
+  --dur-snappy: 120ms;
+  --dur-gentle: 120ms;
+  --dur-settle: 120ms;
+  --ease-snappy: linear;
+  --ease-gentle: linear;
+  --ease-settle: linear;
+  --dur-flash: 0s;
+  --dur-enter: 0s;
+  --dur-reorder: 0s;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-motion='system'] {
+    --k-motion: 0;
+    --k-motion-fade: 0;
+    --dur-snappy: 120ms;
+    --dur-gentle: 120ms;
+    --dur-settle: 120ms;
+    --ease-snappy: linear;
+    --ease-gentle: linear;
+    --ease-settle: linear;
+    --dur-flash: 0s;
+    --dur-enter: 0s;
+    --dur-reorder: 0s;
+  }
+}

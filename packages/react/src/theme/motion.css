@@ -2,47 +2,50 @@
 /* 基础件的动效（决策记录 0049）。曲线与时长是 token 里的弹簧：--ease-snappy / --dur-snappy（菜单、提示、开关、页签的底块）、
    --ease-gentle / --dur-gentle（对话框），由 @katana-ui/tokens 的 scripts/sync-tokens.mjs 按它的 motion.tokens.json 算成 CSS linear()，与 motion/react 用同一份参数。
    手感照 design/katana-console/project/motion.md：菜单从触发处轻升，对话框升起，页签的底块弹簧滑过去。
-   产品不跟系统的「减少动态效果」（AGENTS.md 的产品底线），所以这里不写 prefers-reduced-motion。
+   减少动态效果走显式开关 data-motion（motion-preference.css，用户 2026-12-06 定）：默认 full，不跟系统；设成 reduce 或 system 时，
+   这里的位移与缩放都乘 --k-motion（归零，只留淡入淡出），弹簧时长变成 120ms 线性（开关改写了 --dur-* / --ease-*）。这里不直接写 prefers-reduced-motion。
    用单独的 scale、translate 属性，不用 transform：对话框靠 translate 居中，写 transform 会互相挤。 */
 
 @keyframes kc-pop-in {
   from {
     opacity: 0;
-    scale: 0.97;
-    translate: 0 4px;
+    scale: calc(1 - 0.03 * var(--k-motion));
+    translate: 0 calc(4px * var(--k-motion));
   }
 }
 @keyframes kc-pop-out {
   to {
     opacity: 0;
-    scale: 0.97;
-    translate: 0 4px;
+    scale: calc(1 - 0.03 * var(--k-motion));
+    translate: 0 calc(4px * var(--k-motion));
   }
 }
 @keyframes kc-dialog-in {
   from {
     opacity: 0;
-    scale: 0.96;
-    translate: -50% calc(-50% + 8px);
+    scale: calc(1 - 0.04 * var(--k-motion));
+    translate: -50% calc(-50% + 8px * var(--k-motion));
   }
 }
 @keyframes kc-dialog-out {
   to {
     opacity: 0;
-    scale: 0.96;
-    translate: -50% calc(-50% + 8px);
+    scale: calc(1 - 0.04 * var(--k-motion));
+    translate: -50% calc(-50% + 8px * var(--k-motion));
   }
 }
 @keyframes kc-bare-in {
   from {
     opacity: 0;
-    transform: scale(var(--k-in-scale, 0.97)) translateY(var(--k-in-y, 4px));
+    transform: scale(calc(1 - (1 - var(--k-in-scale, 0.97)) * var(--k-motion)))
+      translateY(calc(var(--k-in-y, 4px) * var(--k-motion)));
   }
 }
 @keyframes kc-bare-out {
   to {
     opacity: 0;
-    transform: scale(var(--k-in-scale, 0.97)) translateY(var(--k-in-y, 4px));
+    transform: scale(calc(1 - (1 - var(--k-in-scale, 0.97)) * var(--k-motion)))
+      translateY(calc(var(--k-in-y, 4px) * var(--k-motion)));
   }
 }
 @keyframes kc-fade-in {
@@ -147,7 +150,7 @@
     background-color var(--dur-hover) var(--ease-hover);
 }
 [data-slot='switch']:active:not(:disabled) [data-slot='switch-thumb'] {
-  scale: 1.18 0.9;
+  scale: calc(1 + 0.18 * var(--k-motion)) calc(1 - 0.1 * var(--k-motion));
 }
 /* 页签的底块：一块跟着当前页签滑的底（位置由 tabs.tsx 量出来写在行内）。 */
 [data-slot='tabs-pill'] {
@@ -189,42 +192,50 @@
 /* 抽屉：从贴着的那一边滑进来（gentle 弹簧），退场 --dur-exit 的 --ease-exit 滑出；背板跟对话框一样淡入淡出。用 translate，不碰 inset。 */
 @keyframes kc-sheet-in-right {
   from {
-    translate: 100% 0;
+    translate: calc(100% * var(--k-motion)) 0;
+    opacity: var(--k-motion-fade);
   }
 }
 @keyframes kc-sheet-out-right {
   to {
-    translate: 100% 0;
+    translate: calc(100% * var(--k-motion)) 0;
+    opacity: var(--k-motion-fade);
   }
 }
 @keyframes kc-sheet-in-left {
   from {
-    translate: -100% 0;
+    translate: calc(-100% * var(--k-motion)) 0;
+    opacity: var(--k-motion-fade);
   }
 }
 @keyframes kc-sheet-out-left {
   to {
-    translate: -100% 0;
+    translate: calc(-100% * var(--k-motion)) 0;
+    opacity: var(--k-motion-fade);
   }
 }
 @keyframes kc-sheet-in-top {
   from {
-    translate: 0 -100%;
+    translate: 0 calc(-100% * var(--k-motion));
+    opacity: var(--k-motion-fade);
   }
 }
 @keyframes kc-sheet-out-top {
   to {
-    translate: 0 -100%;
+    translate: 0 calc(-100% * var(--k-motion));
+    opacity: var(--k-motion-fade);
   }
 }
 @keyframes kc-sheet-in-bottom {
   from {
-    translate: 0 100%;
+    translate: 0 calc(100% * var(--k-motion));
+    opacity: var(--k-motion-fade);
   }
 }
 @keyframes kc-sheet-out-bottom {
   to {
-    translate: 0 100%;
+    translate: 0 calc(100% * var(--k-motion));
+    opacity: var(--k-motion-fade);
   }
 }
 [data-slot='sheet-content'][data-state='open'][data-side='right'] {

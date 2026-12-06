@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: MIT */
 /* 改自 SmoothUI（https://github.com/educlopez/smoothui ，MIT，© 2024 Eduardo Calvo）的几件的动效：折叠单项、菜单栏、导航菜单。
-   曲线与时长用 token（--ease-snappy / --dur-snappy）；产品不跟系统的「减少动态效果」，所以不写 prefers-reduced-motion（见 motion.css 头部）。 */
+   曲线与时长用 token（--ease-snappy / --dur-snappy）；减少动态效果走显式开关 data-motion（motion-preference.css，默认 full 不跟系统；reduce / system 时弹簧时长退化为 120ms 线性），这里不直接写 prefers-reduced-motion。 */
 
 @keyframes kc-collapsible-down {
   from {

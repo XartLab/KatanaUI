@@ -221,6 +221,14 @@ export {
   type ValueFlash,
 } from './lib/live.ts'
 export {
+  MotionPreference,
+  isReduced,
+  reducedMotionOf,
+  useMotionReduced,
+  type MotionPreferenceProps,
+  type MotionPreferenceValue,
+} from './lib/motion-preference.tsx'
+export {
   ViewSwitcher,
   type ViewOption,
   type ViewSwitcherLabels,

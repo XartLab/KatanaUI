@@ -37,10 +37,9 @@
     opacity: 1;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .k-th-solid {
-    transition-duration: 0s;
-  }
+/* 减少动态效果（data-motion，motion-preference.css）时直接切换，不淡入。 */
+.k-th-solid {
+  transition-duration: calc(var(--dur-hover) * var(--k-motion));
 }
 
 /* 右端的数值 */

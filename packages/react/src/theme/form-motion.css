@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: MIT */
 /* 改自 SmoothUI 表单类件的手感（https://github.com/educlopez/smoothui ，MIT，© 2024 Eduardo Calvo）：勾选的描边、单选点的弹出、OTP 的格子、
-   按钮的三种悬停效果。曲线与时长全用 token（--dur-snappy / --ease-snappy）；产品不跟系统的「减少动态效果」，所以这里不写 prefers-reduced-motion（见 motion.css 头部）。 */
+   按钮的三种悬停效果。曲线与时长全用 token（--dur-snappy / --ease-snappy）；减少动态效果走显式开关 data-motion（motion-preference.css，默认 full 不跟系统；reduce / system 时弹簧时长退化为 120ms 线性），这里不直接写 prefers-reduced-motion。 */
 
 /* 勾选与单选点：从小弹到位，走 snappy 弹簧。 */
 @keyframes kc-mark-pop {

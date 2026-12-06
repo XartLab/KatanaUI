@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: MIT */
 /* 异动时间流（MoveFeed，#110）：一行 24px（时间 · 名称 · 类型胶囊 · 数值），列表超高滚动。类型胶囊 16px 高，跟 .k-cn-chip 同一套：
    涨 / 跌读 --pnl-up / --pnl-down（根上 data-updown 互换），量是中性强调（--ink-100 在浅底上），板读 --signal-amber；底色上限 12%。
-   新来的行淡入加一点下滑（只动 opacity 与 transform；prefers-reduced-motion 时不动）。不写色值。 */
+   新来的行淡入加一点下滑（只动 opacity 与 transform；减少动态效果开关打开时只淡入不滑）。不写色值。 */
 .k-move {
   display: flex;
   flex-direction: column;
@@ -169,14 +169,13 @@ button.k-move-row:focus-visible {
   margin: 0;
   color: var(--ink-300);
 }
-@media (prefers-reduced-motion: no-preference) {
-  .k-move-item[data-fresh] {
-    animation: k-move-in var(--dur-snappy) var(--ease-snappy);
-  }
+.k-move-item[data-fresh] {
+  animation: k-move-in var(--dur-snappy) var(--ease-snappy);
 }
+/* 减少动态效果（data-motion）时下滑乘 --k-motion 归零，只留淡入（时长随开关变 120ms）。 */
 @keyframes k-move-in {
   from {
     opacity: 0;
-    transform: translateY(-6px);
+    transform: translateY(calc(-6px * var(--k-motion)));
   }
 }
