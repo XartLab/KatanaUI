@@ -43,6 +43,7 @@ KatanaUI 是设计系统的**源头仓库**（2026-11-14 用户定，#2）：tok
 | 用户在会话里纠正过样子或手感，收尾时 | `.claude/skills/learn-taste/SKILL.md` |
 | 拖拽、甩动、长按确认 | `.claude/skills/gestures/SKILL.md`、`apple-design` |
 | 动画卡顿、掉帧 | `.claude/skills/animation-performance/SKILL.md` |
+| 状态切换时件抖动、挤开旁边的东西（选中变粗、位数变、滚动条出现） | `.claude/skills/diagnose-layout-shift/SKILL.md`：先量后改，改完用 `scripts/state-room.mjs` 再量 |
 | 以上都不贴切的交互细节 | `.claude/skills/emil-design-eng/SKILL.md` |
 
 本仓库的取舍（跟技能原文冲突时照这里）：
