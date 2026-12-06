@@ -382,13 +382,16 @@ describe('Accordion / Collapsible 的动画（高度过渡，连续性 2026-12-0
     const props = (el: Element | null) => el?.getAnimations().map((a) => (a as CSSTransition).transitionProperty) ?? []
     const [a, b] = document.querySelectorAll<HTMLElement>('[data-slot="accordion-trigger"]')
     await expect.poll(() => props(q('[data-slot="accordion-content"]'))).toEqual([])
-    await userEvent.click(b!)
-    expect(props(document.querySelectorAll('[data-slot="accordion-content"]')[1] ?? null)).toContain('height')
-    await userEvent.click(a!)
+    // 同步点、轮询等过渡登记上（CI 忙时 userEvent.click 的往返比过渡还长，回来时过渡已经放完，#333 CI）。
+    b!.click()
+    await expect
+      .poll(() => props(document.querySelectorAll('[data-slot="accordion-content"]')[1] ?? null))
+      .toContain('height')
+    a!.click()
     // 甲正在收起：data-ending-style 在、高度过渡在跑；面板还在页上。
-    const closing = document.querySelector('[data-slot="accordion-content"][data-ending-style]')
-    expect(closing).not.toBeNull()
-    expect(props(closing)).toContain('height')
+    await expect
+      .poll(() => props(document.querySelector('[data-slot="accordion-content"][data-ending-style]')))
+      .toContain('height')
     await expect.poll(() => document.querySelectorAll('[data-slot="accordion-content"]').length).toBe(1)
   })
 
@@ -399,9 +402,15 @@ describe('Accordion / Collapsible 的动画（高度过渡，连续性 2026-12-0
         <CollapsibleContent>内容</CollapsibleContent>
       </Collapsible>,
     )
-    await userEvent.click(q('[data-slot="collapsible-trigger"]'))
-    const closing = document.querySelector('[data-slot="collapsible-content"][data-ending-style]')
-    expect(closing?.getAnimations().map((a) => (a as CSSTransition).transitionProperty)).toContain('height')
+    q('[data-slot="collapsible-trigger"]').click()
+    await expect
+      .poll(() =>
+        document
+          .querySelector('[data-slot="collapsible-content"][data-ending-style]')
+          ?.getAnimations()
+          .map((a) => (a as CSSTransition).transitionProperty),
+      )
+      .toContain('height')
     await expect.poll(() => document.querySelector('[data-slot="collapsible-content"]')).toBeNull()
   })
 

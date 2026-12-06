@@ -1103,14 +1103,20 @@ for (const theme of THEMES) {
     test('子菜单安全三角：斜着朝二级走、路过下一行不换不闪；直着往下走就收', async ({ page }) => {
       const { trigger, below, csv, image } = await openSubMenu(page)
       const from = (await trigger.boundingBox())!
-      const start = { x: from.x + from.width - 60, y: from.y + from.height / 2 }
+      // 起点靠父项左边一点、终点压到二级末项的底边：二级入场动画放完的位置上，这条直线也确实压过下一行（#333 量过：原来 -60 / -6 只差 1–3px）。
+      const start = { x: from.x + from.width - 80, y: from.y + from.height / 2 }
       await page.mouse.move(start.x, start.y, { steps: 4 })
       await page.clock.runFor(300)
       await expect(csv).toBeVisible()
+      // 量二级的位置前先让入场动画放完：页面时钟是假的，入场停在哪一帧不一定（#333：入场位移改成朝向触发器后，停在起点那一帧的二级比终点高 4px，
+      // 下面这条直线的斜率跟着变，前提「直线压过下一行」时成时不成）。
+      await page.evaluate(() => {
+        for (const a of document.getAnimations()) a.finish()
+      })
       const target = (await csv.boundingBox())!
       const row = (await below.boundingBox())!
       // 终点在二级末项的下半截：斜率够缓，直线才会先压过下面一行再进二级
-      const end = { x: target.x + 8, y: target.y + target.height - 6 }
+      const end = { x: target.x + 8, y: target.y + target.height - 2 }
       // 前提：这条直线真的压过「删除看板」那一行（在那一行的高度上，x 还在菜单里），不然测不到「路过下一行」。
       const yMid = row.y + row.height / 2
       const xAtRow = start.x + ((end.x - start.x) * (yMid - start.y)) / (end.y - start.y)
@@ -9269,7 +9275,8 @@ test('SUI-B 并入已有件：页签内容淡入、对话框头身脚依次进�
   expect(await panel.evaluate((el) => getComputedStyle(el).animationName)).toBe('none')
   await section(page, 'tabs').getByRole('tab', { name: '成交额榜', exact: true }).click()
   await expect(panel).toContainText('成交额榜的内容')
-  await expect(panel).toHaveCSS('animation-name', 'kc-fade-in')
+  // 页签内容带方向滑入（kc-tab-in，往右的页签 --k-tab-x 是 8px；连续性 #332，原来是纯淡入 kc-fade-in）。
+  await expect(panel).toHaveCSS('animation-name', 'kc-tab-in')
   await open(page, THEMES[0], 'dialog')
   await section(page, 'dialog').getByRole('button').first().click()
   const head = page.locator('[data-slot="dialog-content"] > [data-slot="dialog-header"]').first()
