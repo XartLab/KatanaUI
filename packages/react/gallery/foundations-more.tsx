@@ -248,7 +248,7 @@ import { EquityCurve } from '@katana-ui/react/quant'`}
           [
             code('Collapsible / Accordion'),
             'UI SDK 的 Collapsible、Accordion',
-            'data-state：open / closed（Accordion 各部件另带 data-orientation=vertical）；展开收起是 keyframes（kc-accordion-down / up，高度读 --accordion-panel-height，--collapsible-panel-height 同），收起那段读 UI SDK 写在 DOM 上的 data-ending-style，放完才卸载；Accordion 的 ↑↓、Home / End 在标题间走并回绕，禁用的标题是原生 disabled、Tab 与方向键都跳过',
+            'data-state：open / closed（Accordion 各部件另带 data-orientation=vertical）；展开收起是高度过渡（transition，中途反向从当前高度掉头；高度读 --accordion-panel-height，--collapsible-panel-height 同），收起那段读 UI SDK 写在 DOM 上的 data-ending-style，收完才卸载；Accordion 的 ↑↓、Home / End 在标题间走并回绕，禁用的标题是原生 disabled、Tab 与方向键都跳过',
           ],
           [
             code('Tabs'),
@@ -581,6 +581,81 @@ function DurationPage() {
         </li>
       </ul>
       <Src href="https://vibedesign.tips/011-easing-curves/">kubai · Vibe Design Tips 011 Easing curves</Src>
+      <h2>连续性</h2>
+      <p>
+        状态变了，元素怎么从旧样子走到新样子（用户 2026-12-06
+        定）：不是交叉淡化，是让眼睛顺着原来的位置与方向跟过去，一眼就知道东西从哪来、去了哪。 跨件的协同在{' '}
+        {code('theme/continuity.css')}，各件自己的进出场在 {code('theme/motion.css')}。
+      </p>
+      <Table
+        head={['规则', '做法']}
+        rows={[
+          [
+            '从哪里来，回哪里去',
+            <>
+              菜单、弹层、下拉、提示、悬停卡从触发器那一侧长出来：缩放的中心是 Radix 给的 {code('transform-origin')}
+              ，4px 位移也朝向触发器（开在下方就从上面落下，开在左边就从右边移过来，按 {code('data-side')} 设{' '}
+              {code('--k-pop-x')} / {code('--k-pop-y')}
+              ）；退场沿原路收回。以前一律从下方升起，开在下方时缩放往下长、位移往上走，两股方向打架
+            </>,
+          ],
+          [
+            '触发器保持按住',
+            <>
+              弹层开着时，打开它的按钮停在按下那一档的底色上（{code('aria-haspopup')} + {code('aria-expanded=true')}
+              ，取各变体自己的 {code(':active')} 色），下拉框的边框提亮一档；弹层收回时有个落脚的地方
+            </>,
+          ],
+          [
+            '浮层升起，底层后退',
+            <>
+              对话框、确认框、抽屉开着时，应用标了 {code('data-overlay-stage')} 的主舞台缩到 0.985（gamefeel.md §1），走
+              gentle 弹簧；关上时跟浮层的退场同时用 {code('--dur-exit')} 回到 1。纯 CSS（{code(':has()')}），只认进了
+              Portal 的浮层。舞台跟着窗口滚的设 {code('--k-stage-origin')} 指到视口中心
+            </>,
+          ],
+          [
+            '兄弟让位，不跳',
+            '手风琴与折叠单项的高度在流里过渡，下面的内容跟着被推开、收起时跟着收回；页签的底块与线型底线是同一块（同一条）滑过去，不是旧的淡出新的淡入',
+          ],
+          [
+            '内容晚于容器',
+            '折叠展开时高度先长，里面的字晚 40ms 淡入并从上方 4px 落到位；收起时字先走、高度随后收。图标按钮展开成的菜单里，项晚 70ms 淡入，收起时 60ms 先走',
+          ],
+          [
+            '内容带方向',
+            <>
+              页签往右走，新内容从右边 8px 滑进来，往左反之（读 UI SDK 的 {code('data-activation-direction')}
+              ）；只播入场，旧面板当场让出位置
+            </>,
+          ],
+          [
+            '形状迁移（morph）',
+            <>
+              工具条上的单个图标按钮用 {code('<DropdownMenuContent morph>')}
+              ：菜单第一帧就是按钮的位置、大小和圆角，长成菜单、盖住按钮，收起时缩回按钮（圆角按两个方向的缩放比补偿；开场那一段菜单不接指针，免得松手误选第一项）
+            </>,
+          ],
+          [
+            '可打断',
+            '折叠用 transition，展开到一半再点会从当前高度掉头；页签底块、底线、舞台后退也是 transition。弹层与 morph 是 keyframes（Radix 的退场要等 animationend），中途反向从对端重放，时长短到看不出来',
+          ],
+          [
+            '键盘即时',
+            <>
+              Enter / Space / 方向键触发的折叠展开收起、页签内容切换不播（宿主挂 {code('data-instant')}
+              ，指针按下就摘掉；{code('lib/continuity.ts')}）：一天按几百次的操作不等动画。页签底块照滑，它是位置反馈
+            </>,
+          ],
+          [
+            '什么时候不动',
+            <>
+              行情、盘口、表格这类高频刷新的面不加；数据表的分节收起与子行展开、新闻流的分组收起暂时即时（虚拟列表按行定位，要过渡得经虚拟化器重排，另开票）。位移与缩放都乘{' '}
+              {code('--k-motion')}：减少动态效果时归零，只剩淡入淡出
+            </>,
+          ],
+        ]}
+      />
       <h2>数据刷新</h2>
       <p>
         数据会自己更新的地方（行情、新闻流、连板天梯、自选），变了的地方要让人看得出，但不能晃眼。五条规则，共用层在{' '}

@@ -51,7 +51,7 @@
 
 /* ── 图标按钮展开成菜单（morph，DropdownMenuContent 的 morph） ──
    菜单从触发按钮的那一块长出来：第一帧就是按钮的位置、大小和圆角（lib/trigger-morph.ts 量好写成变量），
-   面板放大到菜单的样子，里面的项晚一拍淡入；收起时反过来缩回按钮，项先走。按钮本身在菜单开着时让位（透明），
+   面板放大到菜单的样子（snappy 弹簧，跟别的菜单同一档，不用对话框的 gentle：菜单一天开很多次），里面的项晚一拍淡入；收起时反过来缩回按钮，项先走。按钮本身在菜单开着时让位（透明），
    菜单盖住它——看上去是按钮变成了菜单，而不是按钮上面又弹出一块。圆角按两个方向的缩放比各自补偿，起点的圆角跟按钮一样圆。 */
 @keyframes kc-morph-in {
   from {
@@ -86,8 +86,8 @@
 }
 [data-slot='dropdown-menu-content'][data-morph][data-state='open'] {
   animation:
-    kc-morph-in var(--dur-gentle) var(--ease-gentle) both,
-    kc-morph-guard var(--dur-gentle) step-end both;
+    kc-morph-in var(--dur-snappy) var(--ease-snappy) both,
+    kc-morph-guard var(--dur-snappy) step-end both;
 }
 [data-slot='dropdown-menu-content'][data-morph][data-state='closed'] {
   animation: kc-morph-out var(--dur-exit) var(--ease-exit) both;

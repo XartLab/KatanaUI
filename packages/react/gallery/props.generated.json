@@ -18039,7 +18039,15 @@
     "DropdownMenuContent": {
       "kind": "component",
       "source": "src/primitives/dropdown-menu.tsx",
-      "props": []
+      "props": [
+        {
+          "name": "morph",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Grow the menu out of its trigger button (covering it) and shrink it back on close, instead of popping up beside it."
+        }
+      ]
     },
     "DropdownMenuGroup": {
       "kind": "component",

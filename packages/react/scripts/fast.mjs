@@ -129,12 +129,18 @@ const runShots = (label, shotFiles, pattern, what) => {
   }
 }
 // 认不出的写法（test.each、多行声明、模板名……）、diff 取不到：这个截图测试文件整个跑（Graphite）。外层包 describe 也能匹配。
-if (bt.whole.size)
+// 文件里根本没有截图测试（只查行为的浏览器测试，如 ui-sdk-primitives、continuity）：不算截图，整个文件当行为测试跑一遍（几秒）。
+const hasShots = (f) => /graphite/.test(testTexts.get(f.replace(/^browser\//, '')) ?? '')
+const wholeShots = [...bt.whole].filter(hasShots)
+const behaviorOnly = [...bt.whole].filter((f) => !hasShots(f))
+if (behaviorOnly.length)
+  run(`浏览器行为测试（${behaviorOnly.join('、')}：没有截图，整个文件跑）`, 'pnpm', [...shotArgs, ...behaviorOnly])
+if (wholeShots.length)
   runShots(
-    `组件截图（${[...bt.whole].join('、')} 解析不确定：整个文件 · Graphite）`,
-    [...bt.whole],
+    `组件截图（${wholeShots.join('、')} 解析不确定：整个文件 · Graphite）`,
+    wholeShots,
     GRAPHITE_ALL,
-    `这些文件里没有 graphite 的测试：${[...bt.whole].join(', ')}`,
+    `这些文件里没有 graphite 的测试：${wholeShots.join(', ')}`,
   )
 // 改动只落在 skip / todo 的截图测试上：没有可截的，跳过这一步。
 for (const f of bt.skippedOnly) process.stdout.write(`\n（${f}：只改了跳过的截图测试，不截）\n`)
