@@ -4189,6 +4189,11 @@
   opacity: 0;
 }
 
+.after\:opacity-100:after {
+  content: var(--tw-content);
+  opacity: 1;
+}
+
 .after\:content-\[\'\'\]:after {
   --tw-content: "";
   content: var(--tw-content);
@@ -4729,11 +4734,6 @@
 
 :is(:where(.group\/tabs-list)[data-variant="line"] .group-data-\[variant\=line\]\/tabs-list\:data-\[state\=active\]\:text-\(color\:--k-content-primary-foreground\))[data-state="active"] {
   color: var(--k-content-primary-foreground);
-}
-
-:is(:where(.group\/tabs-list)[data-variant="line"] .group-data-\[variant\=line\]\/tabs-list\:data-\[state\=active\]\:after\:opacity-100)[data-state="active"]:after {
-  content: var(--tw-content);
-  opacity: 1;
 }
 
 .data-\[state\=checked\]\:translate-x-\[16px\][data-state="checked"] {
@@ -5721,7 +5721,7 @@
 }
 
 [data-slot="dropdown-menu-content"][data-morph][data-state="open"] {
-  animation: kc-morph-in var(--dur-gentle) var(--ease-gentle) both, kc-morph-guard var(--dur-gentle) step-end both;
+  animation: kc-morph-in var(--dur-snappy) var(--ease-snappy) both, kc-morph-guard var(--dur-snappy) step-end both;
 }
 
 [data-slot="dropdown-menu-content"][data-morph][data-state="closed"] {
