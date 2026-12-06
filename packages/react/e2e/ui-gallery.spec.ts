@@ -8981,8 +8981,8 @@ test('SUI-B Collapsible：点标题展开收起，内容高度从 0 长出来', 
   await expect(content).toBeHidden()
   await trigger.click()
   await expect(content).toBeVisible()
-  // 入场用的是 height 动画（kc-collapsible-down，keyframes；UI SDK 量出的 --collapsible-panel-height 当高度）。
-  expect(await content.evaluate((el) => getComputedStyle(el).animationName)).toBe('kc-collapsible-down')
+  // 入场是高度过渡（transition，中途反向能从当前高度掉头；UI SDK 量出的 --collapsible-panel-height 当高度）。
+  expect(await content.evaluate((el) => getComputedStyle(el).transitionProperty)).toContain('height')
   // 高度在动画里从 0 长出来，CI 忙时刚点完可能才长到一半：等它长够。
   await expect.poll(async () => (await content.boundingBox())?.height ?? 0).toBeGreaterThan(20)
 })
