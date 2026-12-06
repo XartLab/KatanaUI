@@ -48,7 +48,7 @@ const toggleItemVariants = cva(
     variants: {
       size: {
         md: 'h-6 rounded-[var(--radius-inner)] px-3 data-[state=on]:bg-(--seg-on-bg) data-[state=on]:font-bold data-[state=on]:text-(--seg-on-ink)',
-        sm: 'h-7 rounded-[var(--radius-control)] px-2 transition-[color,scale] duration-200 enabled:active:scale-[0.96] data-[state=on]:font-medium data-[state=on]:text-(--seg-on-ink)',
+        sm: 'k-press-flat h-7 rounded-[var(--radius-control)] px-2 data-[state=on]:font-medium data-[state=on]:text-(--seg-on-ink)',
       },
     },
     defaultVariants: { size: 'md' },

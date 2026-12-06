@@ -388,7 +388,7 @@ export const HolographicFoil = ({
 
       {showPermissionButton ? (
         <button
-          className="k-text-caption absolute right-2 bottom-2 cursor-pointer rounded-[var(--radius-control)] border border-line-strong bg-surface-3 px-3 py-1 text-ink outline-none transition-colors duration-150 ease-out hover:bg-surface-4 focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.97]"
+          className="k-text-caption absolute right-2 bottom-2 cursor-pointer rounded-[var(--radius-control)] border border-line-strong bg-surface-3 px-3 py-1 text-ink k-press-flat outline-none hover:bg-surface-4 focus-visible:ring-2 focus-visible:ring-ring"
           onClick={requestOrientation}
           type="button"
         >

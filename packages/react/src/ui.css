@@ -11,6 +11,7 @@
 /* Graphite 下浮层玻璃、圆角分档、菜单与对话框留白（#130）：排在材质、菜单、对话框之后。 */
 @import './theme/graphite.css';
 @import './theme/motion.css';
+@import './theme/motion-preference.css';
 @import './theme/led.css';
 @import './theme/lcd.css';
 @import './theme/kbd.css';
@@ -188,3 +189,5 @@
 @import './theme/link.css';
 /* 表格格内排版与整页表的数值（#92）：排在各件样式之后，报告类原生表同权重时以它为准。 */
 @import './theme/cell-type.css';
+/* 按下的共用规格（k-press / k-press-flat / k-press-host）排在最后：压过各件 css 里旧的 transition 写法。 */
+@import './theme/press.css';

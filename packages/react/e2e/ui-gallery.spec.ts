@@ -361,7 +361,9 @@ for (const theme of THEMES) {
       await settled(page)
       const pressed = await bg(button)
       expect(pressed).not.toBe(hover)
-      await expect(button).toHaveCSS('scale', '0.97')
+      // 按下 = 下沉 2px（theme/press.css，用户 2026-12-06 定），不再缩放。
+      await expect(button).toHaveCSS('translate', '0px 2px')
+      await expect(button).toHaveCSS('scale', /^(none|1)$/)
       await page.mouse.up()
       // 主按钮的底是主题的 ink-100，两个主题各一个色；
       const primary = section(page, 'button').getByRole('button', { name: 'primary', exact: true })
