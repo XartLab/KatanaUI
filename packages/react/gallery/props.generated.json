@@ -35559,6 +35559,48 @@
       "source": "src/katana/motion-loader.tsx",
       "props": []
     },
+    "MotionPreference": {
+      "kind": "component",
+      "source": "src/lib/motion-preference.tsx",
+      "props": [
+        {
+          "name": "value",
+          "type": "MotionPreferenceValue",
+          "required": false,
+          "default": "'full'",
+          "description": "full (default): full motion, ignoring the system setting; reduce: reduced motion; system: follow prefers-reduced-motion."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": false,
+          "description": "The content that follows this preference."
+        }
+      ]
+    },
+    "MotionPreferenceProps": {
+      "kind": "type",
+      "source": "src/lib/motion-preference.tsx",
+      "props": [
+        {
+          "name": "value",
+          "type": "MotionPreferenceValue",
+          "required": false,
+          "description": "full (default): full motion, ignoring the system setting; reduce: reduced motion; system: follow prefers-reduced-motion."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": false,
+          "description": "The content that follows this preference."
+        }
+      ]
+    },
+    "MotionPreferenceValue": {
+      "kind": "type",
+      "source": "src/lib/motion-preference.tsx",
+      "props": []
+    },
     "MoveFeed": {
       "kind": "component",
       "source": "src/cn/move-feed.tsx",
@@ -72580,6 +72622,11 @@
       "source": "src/quant/quantile-model.ts",
       "props": []
     },
+    "isReduced": {
+      "kind": "function",
+      "source": "src/lib/motion-preference.tsx",
+      "props": []
+    },
     "isRootCause": {
       "kind": "function",
       "source": "src/blocks/root-cause-tree/root-cause-model.ts",
@@ -73638,6 +73685,11 @@
     "recentCommands": {
       "kind": "function",
       "source": "src/patterns/command-palette.tsx",
+      "props": []
+    },
+    "reducedMotionOf": {
+      "kind": "function",
+      "source": "src/lib/motion-preference.tsx",
       "props": []
     },
     "relativeChange": {
@@ -75261,6 +75313,11 @@
     "useMenuParts": {
       "kind": "function",
       "source": "src/primitives/menu-any.tsx",
+      "props": []
+    },
+    "useMotionReduced": {
+      "kind": "function",
+      "source": "src/lib/motion-preference.tsx",
       "props": []
     },
     "usePersistedState": {

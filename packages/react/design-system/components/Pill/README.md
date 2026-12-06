@@ -49,7 +49,7 @@ export function PillUsage() {
 
 ## States
 
-- 默认：actionable 底与 7% 白边，悬停提亮，按下整颗缩到 0.96。
+- 默认：actionable 底与 7% 白边，悬停提亮，按下整颗下沉 2px（k-press-host）。
 - selected：aria-pressed，底换 --seg-on-bg、字 --seg-on-ink、700 粗（同 ChipGroup 选中的芯片）。
 - 可关：本体右内距收到 2px，后面一个 20 见方的 ×（点按区外扩到 24 见方），悬停换 subtle 底；焦点在本体上按 Backspace / Delete 也关。
 - sm：20 高、caption 字号，× 16 见方；md（默认）24 高。
