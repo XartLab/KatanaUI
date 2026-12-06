@@ -1072,6 +1072,11 @@ for (const theme of THEMES) {
       const trigger = page.locator('[data-slot="dropdown-menu-sub-trigger"]')
       // 菜单已开：时钟停住，之后只按测试给的毫秒数往前走。
       await page.clock.pauseAt(new Date(Date.now() + 10_000))
+      // 入场动画放完再量位置：假时钟下 kc-pop-in 停在半路，菜单还在往终点挪（#333：入场位移改成朝向触发器后，开在下方的菜单从上面 4px 落下来，
+      // 半路量到的「更多」比终点高几像素，box.y + 5 落到上一行，悬停打不中）。量的应该是静止的菜单。
+      await page.evaluate(() => {
+        for (const a of document.getAnimations()) a.finish()
+      })
       return {
         trigger,
         below: page.getByRole('menuitem', { name: '删除看板' }),
@@ -1108,8 +1113,7 @@ for (const theme of THEMES) {
       await page.mouse.move(start.x, start.y, { steps: 4 })
       await page.clock.runFor(300)
       await expect(csv).toBeVisible()
-      // 量二级的位置前先让入场动画放完：页面时钟是假的，入场停在哪一帧不一定（#333：入场位移改成朝向触发器后，停在起点那一帧的二级比终点高 4px，
-      // 下面这条直线的斜率跟着变，前提「直线压过下一行」时成时不成）。
+      // 二级也是刚开、入场停在半路：同样放完再量。
       await page.evaluate(() => {
         for (const a of document.getAnimations()) a.finish()
       })
