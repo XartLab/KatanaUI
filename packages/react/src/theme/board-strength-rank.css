@@ -69,6 +69,10 @@
 .k-bsr-detail > * {
   padding: 6px var(--space-3) 10px 28px;
 }
+/* 键盘触发的展开收起（data-instant）▸ 也直接到位，跟子行高度一致。 */
+.k-bsr[data-instant] .k-bsr-caret {
+  transition-duration: 0s;
+}
 @media (prefers-reduced-motion: reduce) {
   .k-bsr-caret {
     transition-duration: 0s;

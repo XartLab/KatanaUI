@@ -11,7 +11,7 @@
  * 展开与收起走 snappy 弹簧（高度 0 ↔ 内容高，DataGrid 子行随高度重排），收起先播完再拆子行，所以收起也是连续的。
  */
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
-import { useState, type ReactNode } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import { cn } from '../../lib/cn.ts'
 import { snappy } from '../../lib/motion.ts'
 import { formatPercentChange } from '../../lib/chart/format/index.ts'
@@ -183,16 +183,18 @@ export function BoardStrengthRank({
   // 展开的行；closing 是正在收起的行：子行还挂着，等高度弹回 0 再从 expanded 里拿掉（收起也连续）。
   const [open, setOpen] = useState<ReadonlySet<string>>(() => new Set())
   const [closing, setClosing] = useState<ReadonlySet<string>>(() => new Set())
-  // 键盘（→ / ←）触发的展开收起不播动画：键盘动作一天成百次，动画只会拖慢（Emil Kowalski「键盘动作不动」）；点按才走弹簧。
+  // 键盘（→ / ←、Enter 等）触发的展开收起不播动画：键盘动作一天成百次，动画只会拖慢（Emil Kowalski「键盘动作不动」）；点按才走弹簧。
+  // DataGrid 的 onOpen 不带事件，输入来源在外层按捕获阶段记下（只在事件里写 ref，渲染里不读）：最后一次是按键还是指针。
   const [instant, setInstant] = useState(false)
+  const byKey = useRef(false)
   const details = new Map(renderDetail ? ranked.map((board) => [board.id, renderDetail(board)] as const) : [])
   const hasDetail = (id: string) => {
     const node = details.get(id)
     return node !== undefined && node !== null && node !== false
   }
-  const toggle = (id: string, next: boolean, byKey = false) => {
+  const toggle = (id: string, next: boolean, fromKey: boolean) => {
     if (!hasDetail(id)) return
-    if (instant !== byKey) setInstant(byKey)
+    if (instant !== fromKey) setInstant(fromKey)
     if (next) {
       setOpen(new Set(open).add(id))
       if (closing.has(id)) setClosing(without(closing, id))
@@ -239,7 +241,17 @@ export function BoardStrengthRank({
       </div>
     )
   return (
-    <div className={cn('k-bsr', className)} data-slot="board-strength-rank">
+    <div
+      className={cn('k-bsr', className)}
+      data-slot="board-strength-rank"
+      data-instant={instant || undefined}
+      onKeyDownCapture={() => {
+        byKey.current = true
+      }}
+      onPointerDownCapture={() => {
+        byKey.current = false
+      }}
+    >
       <DataGrid
         classNames={{ root: 'k-bsr-grid' }}
         columns={COLUMNS}
@@ -251,7 +263,7 @@ export function BoardStrengthRank({
         rowProps={(line) => ({ 'data-board': line.id, 'data-rank': line.rank })}
         isOpened={(line) => line.id === selected}
         onOpen={(line) => {
-          toggle(line.id, !open.has(line.id))
+          toggle(line.id, !open.has(line.id), byKey.current)
           onSelect?.(line)
         }}
         {...(renderDetail && {
@@ -285,7 +297,9 @@ const without = (set: ReadonlySet<string>, id: string): ReadonlySet<string> => {
 
 /**
  * 明细子行的内容：高度 0 ↔ 内容高，snappy 弹簧（motion.tokens.json；展开是「状态指示」，一天几十次，所以用最快的那条、不过冲）。
- * DataGrid 的子行量自己的高度（ResizeObserver），下面的行跟着一帧帧挪；收起播完调 onClosed，再把子行拆掉。键盘触发与减少动态效果时高度直接到位。透明度只在前 60% 的高度里出来，免得字压在半开的缝里。
+ * DataGrid 的子行量自己的高度（ResizeObserver），下面的行跟着一帧帧挪；收起播完调 onClosed，再把子行拆掉。
+ * 收起半路子行被卸载（虚拟滚动移出、这一行离开排名）时 onExitComplete 也会来：framer-motion 14.9 的 PresenceChild 在退出中的子件注销时调它
+ * （dist/es/components/AnimatePresence/PresenceChild.mjs 第 50–53 行），closing 不会留残；browser/board-strength-rank-detail.browser.test.tsx 钉住这一点，升级 motion 时会先红。键盘触发与减少动态效果时高度直接到位。透明度只在前 60% 的高度里出来，免得字压在半开的缝里。
  */
 function DetailPanel({
   open,
