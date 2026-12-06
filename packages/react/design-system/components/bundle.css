@@ -5688,14 +5688,14 @@
 @keyframes kc-morph-in {
   from {
     transform: translate(var(--k-morph-x, 0px), var(--k-morph-y, 0px)) scale(var(--k-morph-sx, 1), var(--k-morph-sy, 1));
-    border-radius: var(--k-morph-rx, 8px) / var(--k-morph-ry, 8px);
+    border-radius: var(--k-morph-rx, var(--radius-control)) / var(--k-morph-ry, var(--radius-control));
   }
 }
 
 @keyframes kc-morph-out {
   to {
     transform: translate(var(--k-morph-x, 0px), var(--k-morph-y, 0px)) scale(var(--k-morph-sx, 1), var(--k-morph-sy, 1));
-    border-radius: var(--k-morph-rx, 8px) / var(--k-morph-ry, 8px);
+    border-radius: var(--k-morph-rx, var(--radius-control)) / var(--k-morph-ry, var(--radius-control));
     opacity: 0;
   }
 }

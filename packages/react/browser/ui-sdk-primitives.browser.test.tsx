@@ -365,7 +365,7 @@ describe('Collapsible / Accordion / Tabs', () => {
   })
 })
 
-describe('Accordion / Collapsible 的动画（高度过渡，连续性 2026-12-06 起是 transition，见 continuity.browser.test.tsx）', () => {
+describe('Accordion / Collapsible 的动画（高度过渡，连续性 2026-12-06 起是 transition）', () => {
   test('展开、收起都是高度过渡，收完才卸载；首次渲染就开着的不放', async () => {
     await mount(
       <Accordion type="single" collapsible defaultValue="a">
