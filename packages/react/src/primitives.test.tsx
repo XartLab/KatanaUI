@@ -127,7 +127,7 @@ describe('Tabs', () => {
     )
     expect(html).toContain('role="tablist"')
     expect(html.match(/role="tab"/g)?.length).toBe(2)
-    expect(html).toMatch(/aria-selected="true"[^>]*>甲|>甲<\/button>/)
+    expect(html).toMatch(/aria-selected="true"[^>]*>(<[^>]+>)*甲/)
     expect(html).toContain('甲的内容')
     expect(html).not.toContain('乙的内容')
   })
