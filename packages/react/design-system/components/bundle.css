@@ -15479,16 +15479,12 @@ button.k-quote-card.is-link:focus-visible {
 
 @media (hover: hover) and (pointer: fine) {
   .k-th-solid {
-    transition: opacity var(--dur-hover) var(--ease-hover);
+    transition: opacity calc(var(--dur-hover) * var(--k-motion)) var(--ease-hover);
   }
 
   .k-th:hover .k-th-solid {
     opacity: 1;
   }
-}
-
-.k-th-solid {
-  transition-duration: calc(var(--dur-hover) * var(--k-motion));
 }
 
 .k-th-label {
