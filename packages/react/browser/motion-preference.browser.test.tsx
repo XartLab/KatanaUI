@@ -9,6 +9,9 @@ import {
   ChipGroup,
   MotionPreference,
   Pill,
+  Dialog,
+  DialogContent,
+  DialogTitle,
   Popover,
   PopoverContent,
   PopoverTrigger,
@@ -285,6 +288,61 @@ describe('嵌套与浮层（#327 审查）', () => {
     expect(prop(pop, '--k-motion')).toBe('0')
     expect(prop(pop, '--dur-snappy')).toBe('120ms')
   })
+})
+
+const nextFrame = () => new Promise((resolve) => requestAnimationFrame(() => resolve(null)))
+
+/** Popover 打开后按 Esc：第一帧内容还在（data-state=closed，在播退场），退场播完才卸载。 */
+async function popoverExit(value: MotionPreferenceValue) {
+  await mount(
+    <MotionPreference value={value}>
+      <Popover defaultOpen>
+        <PopoverTrigger asChild>
+          <Button>Open</Button>
+        </PopoverTrigger>
+        <PopoverContent>Body</PopoverContent>
+      </Popover>
+    </MotionPreference>,
+  )
+  await new Promise((resolve) => setTimeout(resolve, 400))
+  const content = () => document.querySelector<HTMLElement>('[data-slot="popover-content"]')
+  expect(content()).not.toBeNull()
+  content()!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+  await nextFrame()
+  expect(content()).not.toBeNull()
+  expect(content()!.dataset.state).toBe('closed')
+  await new Promise((resolve) => setTimeout(resolve, 600))
+  expect(content()).toBeNull()
+}
+
+/** Dialog 同上，并核对内容拿到这一档的 --k-motion。 */
+async function dialogExit(value: MotionPreferenceValue) {
+  await mount(
+    <MotionPreference value={value}>
+      <Dialog defaultOpen>
+        <DialogContent aria-describedby={undefined}>
+          <DialogTitle>Title</DialogTitle>
+        </DialogContent>
+      </Dialog>
+    </MotionPreference>,
+  )
+  await new Promise((resolve) => setTimeout(resolve, 600))
+  const content = () => document.querySelector<HTMLElement>('[data-slot="dialog-content"]')
+  expect(content()).not.toBeNull()
+  expect(getComputedStyle(content()!).getPropertyValue('--k-motion').trim()).toBe(value === 'reduce' ? '0' : '1')
+  content()!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+  await nextFrame()
+  expect(content()).not.toBeNull()
+  expect(content()!.dataset.state).toBe('closed')
+  await new Promise((resolve) => setTimeout(resolve, 600))
+  expect(content()).toBeNull()
+}
+
+describe('浮层退场动画（#333 审查）', () => {
+  test('full：Popover 按 Esc 后第一帧内容还在、退场播完才卸载', () => popoverExit('full'))
+  test('full：Dialog 按 Esc 后第一帧内容还在、退场播完才卸载', () => dialogExit('full'))
+  test('reduce：Popover 按 Esc 后第一帧内容还在、退场播完才卸载', () => popoverExit('reduce'))
+  test('reduce：Dialog 按 Esc 后第一帧内容还在、退场播完才卸载', () => dialogExit('reduce'))
 })
 
 describe('graphite', () => {
