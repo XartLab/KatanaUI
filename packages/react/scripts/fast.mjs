@@ -109,6 +109,16 @@ const REPRESENTATIVE = [
 ]
 const hasTest = (text, n) => new RegExp(`['"\`]${n}['"\`]|^\\s*${n}\\s*:`, 'm').test(text)
 const testTexts = new Map(browserTests.map((f) => [f, readFileSync(join(pkgDir, 'browser', f), 'utf8')]))
+// 只查行为、没有截图的浏览器测试文件（ui-sdk-primitives、continuity）：改到它们时不当截图挑名字，整个文件当行为测试跑。
+const hasShots = (f) => /graphite/.test(testTexts.get(f.replace(/^browser\//, '')) ?? '')
+const behaviorFiles = [...new Set([...bt.files, ...bt.whole])].filter((f) => !hasShots(f))
+const shotNames = new Set(
+  [...bt.names].filter((n) =>
+    bt.files.some((f) => hasShots(f) && hasTest(testTexts.get(f.replace(/^browser\//, '')), n)),
+  ),
+)
+for (const n of bt.names) if (!shotNames.has(n)) bt.names.delete(n)
+for (const n of bt.precise) if (!shotNames.has(n)) bt.precise.delete(n)
 const wanted = new Set([...plan.names, ...bt.names])
 if (bt.shared) for (const n of REPRESENTATIVE) if ([...testTexts.values()].some((t) => hasTest(t, n))) wanted.add(n)
 // 组件截图一步：写一份 JSON 报告，一张都没跑到算失败（非 0 退出并点名），免得名字对不上时假通过。
@@ -130,11 +140,9 @@ const runShots = (label, shotFiles, pattern, what) => {
 }
 // 认不出的写法（test.each、多行声明、模板名……）、diff 取不到：这个截图测试文件整个跑（Graphite）。外层包 describe 也能匹配。
 // 文件里根本没有截图测试（只查行为的浏览器测试，如 ui-sdk-primitives、continuity）：不算截图，整个文件当行为测试跑一遍（几秒）。
-const hasShots = (f) => /graphite/.test(testTexts.get(f.replace(/^browser\//, '')) ?? '')
 const wholeShots = [...bt.whole].filter(hasShots)
-const behaviorOnly = [...bt.whole].filter((f) => !hasShots(f))
-if (behaviorOnly.length)
-  run(`浏览器行为测试（${behaviorOnly.join('、')}：没有截图，整个文件跑）`, 'pnpm', [...shotArgs, ...behaviorOnly])
+if (behaviorFiles.length)
+  run(`浏览器行为测试（${behaviorFiles.join('、')}：没有截图，整个文件跑）`, 'pnpm', [...shotArgs, ...behaviorFiles])
 if (wholeShots.length)
   runShots(
     `组件截图（${wholeShots.join('、')} 解析不确定：整个文件 · Graphite）`,
