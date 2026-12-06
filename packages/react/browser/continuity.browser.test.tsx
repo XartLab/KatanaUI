@@ -317,6 +317,31 @@ describe('页签：底线滑过去，内容带方向进来，方向键即时', (
     expect(mid).toBeLessThan(to.left - 1)
   })
 
+  test('页签换了 data-slot（SlotOverride）：底线照样画、照样跟着滑', async () => {
+    await mount(
+      <Tabs defaultValue="a">
+        <TabsList variant="line" aria-label="周期" data-slot="period-tabs">
+          <TabsTrigger value="a" data-slot="period-tab">
+            日线
+          </TabsTrigger>
+          <TabsTrigger value="b" data-slot="period-tab">
+            周线
+          </TabsTrigger>
+        </TabsList>
+        <TabsContent value="a">日线的内容</TabsContent>
+        <TabsContent value="b">周线的内容</TabsContent>
+      </Tabs>,
+    )
+    const [, b] = document.querySelectorAll<HTMLElement>('[role="tab"]')
+    expect(b!.dataset.slot).toBe('period-tab')
+    await expect.poll(() => document.querySelectorAll('[data-slot="tabs-line"]').length).toBe(1)
+    await userEvent.click(b!)
+    finishAll()
+    await expect
+      .poll(() => Math.abs(q('[data-slot="tabs-line"]').getBoundingClientRect().left - b!.getBoundingClientRect().left))
+      .toBeLessThan(1)
+  })
+
   test('往右的页签走，新内容从右边滑进来；往左从左边；方向键切换不播', async () => {
     await mount(<Line />)
     const [a, b] = document.querySelectorAll<HTMLElement>('[role="tab"]')

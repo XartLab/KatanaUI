@@ -94,13 +94,17 @@ function TabsList({
   }) {
   const list = useRef<HTMLDivElement>(null)
   const activation = use(ActivationContext)
-  // 当前页签的位置与大小：量出来给底块用。换页签时改的是页签上的 data-state（UI SDK 的 data-selected 旁边补回的原值，见 lib/legacy-attrs.ts），所以盯着这个属性；列表变宽变窄也重量。
+  // 当前页签的位置与大小：量出来给底块用。换页签时页签上的 aria-selected 跟着变，所以盯着这个属性；列表变宽变窄也重量。
   const [pill, setPill] = useState<Pill | null>(null)
   useLayoutEffect(() => {
     const element = list.current
     if (!element) return
     const place = () => {
-      const active = element.querySelector<HTMLElement>('[data-slot="tabs-trigger"][data-state="active"]')
+      // 认 role 与 aria-selected，不认 data-slot：调用方用 SlotOverride 换了页签的 data-slot 时底块 / 底线也得在（#333 审查）。
+      // 只认这一列自己的页签，不认嵌在内容里的另一组。
+      const active = [...element.querySelectorAll<HTMLElement>('[role="tab"][aria-selected="true"]')].find(
+        (tab) => tab.closest('[role="tablist"]') === element,
+      )
       setPill(
         active
           ? { left: active.offsetLeft, top: active.offsetTop, width: active.offsetWidth, height: active.offsetHeight }
@@ -109,7 +113,7 @@ function TabsList({
     }
     place()
     const states = new MutationObserver(place)
-    states.observe(element, { attributes: true, attributeFilter: ['data-state'], subtree: true })
+    states.observe(element, { attributes: true, attributeFilter: ['aria-selected'], subtree: true })
     const size = new ResizeObserver(place)
     size.observe(element)
     return () => {
