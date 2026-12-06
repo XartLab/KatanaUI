@@ -37,7 +37,7 @@
     opacity: 1;
   }
 }
-/* 减少动态效果（data-motion，motion-preference.css）时直接切换，不淡入。 */
+/* 减少动态效果（data-motion，tokens.css 的 data-motion 块）时直接切换，不淡入。 */
 .k-th-solid {
   transition-duration: calc(var(--dur-hover) * var(--k-motion));
 }

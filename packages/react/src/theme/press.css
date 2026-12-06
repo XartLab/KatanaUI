@@ -5,7 +5,7 @@
      k-press-flat  没有底的件（Button 的 ghost、页签、分段项、工具条按钮、可点的卡片与格子）：只下沉，不画高光；
      k-press-host  按下的是里面的一部分、要整块一起沉（Pill、SplitButton）：给整块加它，给真正被按的那个元素加 data-press-trigger。
    数都是 token：下沉 --press-sink（2px），按下那一刻 --press-dur / --press-ease（120ms 先快后缓，跟手），松开 --press-release-dur / --press-release-ease（snappy 弹簧），
-   高光 --shadow-press-highlight。下沉乘 --k-motion：减少动态效果时（data-motion，见 motion-preference.css）不位移，只留高光的变化。
+   高光 --shadow-press-highlight。下沉乘 --k-motion：减少动态效果时（data-motion，见 tokens.css 的 data-motion 块）不位移，只留高光的变化。
    禁用、进行中（aria-busy）不沉。只动 translate 与 box-shadow（translate 不占排版、不挤邻居；不碰 transform，免得跟件自己的 transform 打架）。
    不给：盈亏、价格、成交结果（gamefeel.md §2 硬规则：它们没有任何重量反馈）；下单确认按钮也没有（gamefeel.md §2 表最后一行，故意的）。 */
 .k-press,

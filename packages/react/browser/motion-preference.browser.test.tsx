@@ -9,6 +9,9 @@ import {
   ChipGroup,
   MotionPreference,
   Pill,
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
   SplitButton,
   Tabs,
   TabsList,
@@ -21,9 +24,17 @@ import {
 import { mount } from './render.tsx'
 import { settled } from './settle.ts'
 
-afterEach(() => {
+afterEach(async () => {
   delete document.documentElement.dataset.motion
+  await emulateReduce(null)
 })
+
+/** 用 CDP 模拟系统的「减少动态效果」设置；null 还原成浏览器自己的。 */
+const emulateReduce = (value: 'reduce' | 'no-preference' | null) =>
+  cdp().send('Emulation.setEmulatedMedia', {
+    features: value === null ? [] : [{ name: 'prefers-reduced-motion', value }],
+  })
+const prop = (el: Element, name: string) => getComputedStyle(el).getPropertyValue(name).trim()
 
 /** 真鼠标按下 / 松开（Chrome DevTools Protocol 的 Input.dispatchMouseEvent）：:active 只认真输入，合成的 pointer 事件不触发。 */
 const mouse = (type: 'mousePressed' | 'mouseReleased', x: number, y: number) =>
@@ -192,6 +203,87 @@ describe('减少动态效果的开关', () => {
     const btn = await at(undefined)
     expect(q('[data-testid="reduced"]').textContent).toBe('true')
     expect(await pressed(btn, () => sinkOf(btn))).toMatch(/^(none|0px|0px 0px)$/)
+  })
+})
+
+describe('嵌套与浮层（#327 审查）', () => {
+  test('reduce 里嵌 full：整组变量回到完整值（弹簧、闪烁、入场、重排、倍数、按下回弹）', async () => {
+    await mount(
+      <MotionPreference value="reduce">
+        <span data-testid="outer" />
+        <MotionPreference value="full">
+          <span data-testid="inner" />
+        </MotionPreference>
+      </MotionPreference>,
+    )
+    const outer = q('[data-testid="outer"]')
+    const inner = q('[data-testid="inner"]')
+    expect(prop(outer, '--dur-snappy')).toBe('120ms')
+    expect(prop(outer, '--press-release-dur')).toBe('120ms')
+    expect(prop(inner, '--dur-snappy')).toBe('333ms')
+    expect(prop(inner, '--ease-snappy').startsWith('linear(0,')).toBe(true)
+    expect(prop(inner, '--dur-gentle')).toBe('497ms')
+    expect(prop(inner, '--dur-flash')).toBe('600ms')
+    expect(prop(inner, '--dur-enter')).toBe('1200ms')
+    expect(prop(inner, '--dur-reorder')).toBe('240ms')
+    expect(prop(inner, '--k-motion')).toBe('1')
+    expect(prop(inner, '--press-release-dur')).toBe('333ms')
+  })
+
+  test('reduce 里嵌 system：系统没要求减少时回到完整值；系统切到减少时跟着减少', async () => {
+    await emulateReduce('no-preference')
+    await mount(
+      <MotionPreference value="reduce">
+        <MotionPreference value="system">
+          <span data-testid="inner" />
+        </MotionPreference>
+      </MotionPreference>,
+    )
+    const inner = q('[data-testid="inner"]')
+    expect(prop(inner, '--k-motion')).toBe('1')
+    expect(prop(inner, '--dur-snappy')).toBe('333ms')
+    await emulateReduce('reduce')
+    expect(prop(inner, '--k-motion')).toBe('0')
+    expect(prop(inner, '--dur-snappy')).toBe('120ms')
+  })
+
+  test('system 档跟着系统设置变：useMotionReduced 与按下下沉同时变', async () => {
+    function Readout() {
+      return <output data-testid="reduced">{String(useMotionReduced())}</output>
+    }
+    await emulateReduce('no-preference')
+    await mount(
+      <MotionPreference value="system">
+        <Readout />
+        <Button data-testid="btn">Default</Button>
+      </MotionPreference>,
+    )
+    const btn = q('[data-testid="btn"]')
+    expect(q('[data-testid="reduced"]').textContent).toBe('false')
+    expect(await pressed(btn, () => sinkOf(btn))).toBe('0px 2px')
+    await emulateReduce('reduce')
+    await new Promise((resolve) => setTimeout(resolve, 50))
+    expect(q('[data-testid="reduced"]').textContent).toBe('true')
+    await new Promise((resolve) => setTimeout(resolve, 400))
+    expect(await pressed(btn, () => sinkOf(btn))).toMatch(/^(none|0px|0px 0px)$/)
+  })
+
+  test('Portal 出去的浮层拿到同一档：reduce 里的 Popover 内容 --k-motion 为 0，弹簧 120ms', async () => {
+    await mount(
+      <MotionPreference value="reduce">
+        <Popover defaultOpen>
+          <PopoverTrigger asChild>
+            <Button>Open</Button>
+          </PopoverTrigger>
+          <PopoverContent data-testid="pop">Body</PopoverContent>
+        </Popover>
+      </MotionPreference>,
+    )
+    await new Promise((resolve) => setTimeout(resolve, 100))
+    const pop = document.querySelector<HTMLElement>('[data-slot="popover-content"]')!
+    expect(pop.closest('[data-testid="frame"]')).toBeNull()
+    expect(prop(pop, '--k-motion')).toBe('0')
+    expect(prop(pop, '--dur-snappy')).toBe('120ms')
   })
 })
 

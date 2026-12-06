@@ -180,7 +180,7 @@ export function useFlipList(containerRef: RefObject<HTMLElement | null>, ids: re
     animations.current.clear()
     const now = new Map<string, Spot>()
     for (const row of rows) now.set(row.dataset.liveId!, spotOf(row, box, scroll))
-    // 时长读容器上的 --dur-reorder（不是常量）：减少动态效果（data-motion，theme/motion-preference.css）把它改成 0s，这时直接到位不播。
+    // 时长读容器上的 --dur-reorder（不是常量）：减少动态效果（data-motion，tokens.css 的 data-motion 块）把它改成 0s，这时直接到位不播。
     const style = getComputedStyle(container)
     const reorderMs = parseFloat(style.getPropertyValue('--dur-reorder'))
     const duration = Number.isFinite(reorderMs) ? reorderMs : LIVE_REORDER_MS

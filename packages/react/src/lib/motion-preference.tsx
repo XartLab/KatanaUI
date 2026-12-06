@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 // 减少动态效果的开关（用户 2026-12-06 定：支持跟随系统，但默认不减少）。三档：full（默认，不看系统）、reduce（减少）、system（跟系统的 prefers-reduced-motion）。
-// CSS 侧在 theme/motion-preference.css：任意祖先上写 data-motion，往下继承，弹簧退化为 120ms 线性、位移乘 --k-motion 归零。
+// CSS 侧在 tokens.css 的 data-motion 块：任意祖先上写 data-motion，往下继承，弹簧退化为 120ms 线性、位移乘 --k-motion 归零。
 // JS 侧（motion/react 的弹簧、RollingText、跑马灯）用这里：<MotionPreference value> 同时写 data-motion、给 motion/react 配 MotionConfig.reducedMotion、
 // 给 useMotionReduced() 提供上下文；没有 Provider 时 useMotionReduced 读根元素（<html>）上的 data-motion，都没有就是 full。
 // 退化规则照 design/katana-console/project/motion.md §6 与 gamefeel.md §1：所有弹簧退化为 120ms 的透明度与位移，生命动效全关，功能一致。
@@ -34,6 +34,9 @@ const subscribeRoot = (notify: () => void) => {
   return () => observer.disconnect()
 }
 const rootNow = (): MotionPreferenceValue => asValue(globalThis.document?.documentElement.dataset.motion)
+
+/** 最近的 MotionPreference 的档；不在任何 MotionPreference 里是 null（OverlayPortal 用它把档带进 Portal）。 */
+export const useMotionPreferenceValue = (): MotionPreferenceValue | null => useContext(MotionPreferenceContext)
 
 /** 这一档在当前系统设置下算不算「减少」。纯函数。 */
 export const isReduced = (value: MotionPreferenceValue, systemReduce: boolean): boolean =>

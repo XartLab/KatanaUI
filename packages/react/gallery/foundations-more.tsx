@@ -655,9 +655,8 @@ function DurationPage() {
         ]}
       />
       <p>
-        减少时怎么退化，照 motion.md §6 与 gamefeel.md §1 的 reduced-motion 条目（
-        {code('src/theme/motion-preference.css')}
-        ）：
+        减少时怎么退化，照 motion.md §6 与 gamefeel.md §1 的 reduced-motion 条目（ @katana-ui/tokens 的{' '}
+        {code('tokens.css')} 里由 sync-tokens 生成的 data-motion 块）：
       </p>
       <ul className="gal-list">
         <li>
@@ -674,6 +673,13 @@ function DurationPage() {
         </li>
         <li>RollingText 不滚、直接换字；跑马灯静止、可横向滚动；实盘点不呼吸；异动流新行只淡入不滑。</li>
         <li>功能不变：每一样在减少时照样能用，只是没有位移。</li>
+        <li>
+          可以嵌套，最近的一层说了算：每一档都写全整组变量，reduce 里嵌 full、嵌 system（系统没要求减少）都回到完整值。
+        </li>
+        <li>
+          浮层跟着同一档：Popover、Dialog、菜单这些 Portal 到 body 的内容，OverlayPortal 会在 Portal 里再写一层同值的
+          data-motion。
+        </li>
       </ul>
       <h2>数据刷新</h2>
       <p>

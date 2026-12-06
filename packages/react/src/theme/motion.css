@@ -2,7 +2,7 @@
 /* 基础件的动效（决策记录 0049）。曲线与时长是 token 里的弹簧：--ease-snappy / --dur-snappy（菜单、提示、开关、页签的底块）、
    --ease-gentle / --dur-gentle（对话框），由 @katana-ui/tokens 的 scripts/sync-tokens.mjs 按它的 motion.tokens.json 算成 CSS linear()，与 motion/react 用同一份参数。
    手感照 design/katana-console/project/motion.md：菜单从触发处轻升，对话框升起，页签的底块弹簧滑过去。
-   减少动态效果走显式开关 data-motion（motion-preference.css，用户 2026-12-06 定）：默认 full，不跟系统；设成 reduce 或 system 时，
+   减少动态效果走显式开关 data-motion（tokens.css 的 data-motion 块，用户 2026-12-06 定）：默认 full，不跟系统；设成 reduce 或 system 时，
    这里的位移与缩放都乘 --k-motion（归零，只留淡入淡出），弹簧时长变成 120ms 线性（开关改写了 --dur-* / --ease-*）。这里不直接写 prefers-reduced-motion。
    用单独的 scale、translate 属性，不用 transform：对话框靠 translate 居中，写 transform 会互相挤。 */
 

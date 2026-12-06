@@ -208,6 +208,8 @@
   --dur-gentle: 497ms;
   --ease-settle: linear(0, 0.078, 0.22, 0.378, 0.513, 0.631, 0.724, 0.793, 0.847, 0.887, 0.917, 0.939, 0.956, 0.968, 0.976, 0.983, 0.987, 0.991, 0.993, 0.995, 0.996, 0.997, 0.998, 0.999, 0.999);
   --dur-settle: 783ms;
+  --k-motion: 1;
+  --k-motion-fade: 1;
   --k-color-white: #ffffff;
   --k-actionable-background: var(--alpha-white-3);
   --k-actionable-background-hover: var(--alpha-white-6);
@@ -591,6 +593,70 @@
   --glass-edge: var(--line-100);
   --glass-highlight: rgba(255,255,255,0.06);
   --glass-blur: none;
+}
+[data-motion='full'] {
+  --ease-snappy: linear(0, 0.054, 0.18, 0.311, 0.438, 0.567, 0.663, 0.742, 0.813, 0.861, 0.898, 0.929, 0.949, 0.964, 0.976, 0.983, 0.989, 0.993, 0.995, 0.997, 0.998, 0.999, 0.999, 1, 1);
+  --dur-snappy: 333ms;
+  --ease-gentle: linear(0, 0.047, 0.157, 0.279, 0.412, 0.525, 0.623, 0.713, 0.779, 0.837, 0.878, 0.912, 0.936, 0.954, 0.968, 0.978, 0.985, 0.99, 0.993, 0.996, 0.997, 0.999, 0.999, 1, 1);
+  --dur-gentle: 497ms;
+  --ease-settle: linear(0, 0.078, 0.22, 0.378, 0.513, 0.631, 0.724, 0.793, 0.847, 0.887, 0.917, 0.939, 0.956, 0.968, 0.976, 0.983, 0.987, 0.991, 0.993, 0.995, 0.996, 0.997, 0.998, 0.999, 0.999);
+  --dur-settle: 783ms;
+  --dur-flash: 600ms;
+  --dur-enter: 1200ms;
+  --dur-reorder: 240ms;
+  --k-motion: 1;
+  --k-motion-fade: 1;
+  --press-release-dur: var(--dur-snappy);
+  --press-release-ease: var(--ease-snappy);
+}
+[data-motion='reduce'] {
+  --ease-snappy: linear;
+  --dur-snappy: 120ms;
+  --ease-gentle: linear;
+  --dur-gentle: 120ms;
+  --ease-settle: linear;
+  --dur-settle: 120ms;
+  --dur-flash: 0s;
+  --dur-enter: 0s;
+  --dur-reorder: 0s;
+  --k-motion: 0;
+  --k-motion-fade: 0;
+  --press-release-dur: var(--dur-snappy);
+  --press-release-ease: var(--ease-snappy);
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-motion='system'] {
+    --ease-snappy: linear;
+    --dur-snappy: 120ms;
+    --ease-gentle: linear;
+    --dur-gentle: 120ms;
+    --ease-settle: linear;
+    --dur-settle: 120ms;
+    --dur-flash: 0s;
+    --dur-enter: 0s;
+    --dur-reorder: 0s;
+    --k-motion: 0;
+    --k-motion-fade: 0;
+    --press-release-dur: var(--dur-snappy);
+    --press-release-ease: var(--ease-snappy);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-motion='system'] {
+    --ease-snappy: linear(0, 0.054, 0.18, 0.311, 0.438, 0.567, 0.663, 0.742, 0.813, 0.861, 0.898, 0.929, 0.949, 0.964, 0.976, 0.983, 0.989, 0.993, 0.995, 0.997, 0.998, 0.999, 0.999, 1, 1);
+    --dur-snappy: 333ms;
+    --ease-gentle: linear(0, 0.047, 0.157, 0.279, 0.412, 0.525, 0.623, 0.713, 0.779, 0.837, 0.878, 0.912, 0.936, 0.954, 0.968, 0.978, 0.985, 0.99, 0.993, 0.996, 0.997, 0.999, 0.999, 1, 1);
+    --dur-gentle: 497ms;
+    --ease-settle: linear(0, 0.078, 0.22, 0.378, 0.513, 0.631, 0.724, 0.793, 0.847, 0.887, 0.917, 0.939, 0.956, 0.968, 0.976, 0.983, 0.987, 0.991, 0.993, 0.995, 0.996, 0.997, 0.998, 0.999, 0.999);
+    --dur-settle: 783ms;
+    --dur-flash: 600ms;
+    --dur-enter: 1200ms;
+    --dur-reorder: 240ms;
+    --k-motion: 1;
+    --k-motion-fade: 1;
+    --press-release-dur: var(--dur-snappy);
+    --press-release-ease: var(--ease-snappy);
+  }
 }
 :root[data-updown='cn'] {
   --pnl-up: var(--signal-red);

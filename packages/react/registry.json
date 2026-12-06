@@ -499,11 +499,6 @@
           "target": "~/src/katana/ui/theme/mini-chart.css"
         },
         {
-          "path": "src/theme/motion-preference.css",
-          "type": "registry:file",
-          "target": "~/src/katana/ui/theme/motion-preference.css"
-        },
-        {
           "path": "src/theme/motion-text.css",
           "type": "registry:file",
           "target": "~/src/katana/ui/theme/motion-text.css"
@@ -1193,6 +1188,9 @@
       "type": "registry:lib",
       "title": "Overlay",
       "description": "浮层内容的 Portal 包装：平时挂到 body，包在 InlineOverlays 里时原地渲染（静态预览用）。",
+      "registryDependencies": [
+        "@katana/motion-preference"
+      ],
       "files": [
         {
           "path": "src/lib/overlay.tsx",
