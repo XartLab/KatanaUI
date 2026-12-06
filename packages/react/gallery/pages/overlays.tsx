@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-import { Info } from 'lucide-react'
+import { Ellipsis, Info } from 'lucide-react'
 import { useState } from 'react'
 import {
   AlertDialog,
@@ -214,6 +214,21 @@ export function DropdownMenuDemo() {
             </DropdownMenuSubContent>
           </DropdownMenuSub>
           <DropdownMenuItem variant="danger">删除看板</DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+      {/* morph：图标按钮自己展开成菜单、盖住按钮，收起时缩回按钮（连续性）。 */}
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button variant="icon" size="icon" aria-label="更多操作">
+            <Ellipsis />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent morph align="start">
+          <DropdownMenuItem>复制品种代码</DropdownMenuItem>
+          <DropdownMenuItem>加入自选</DropdownMenuItem>
+          <DropdownMenuItem>在新面板打开</DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem variant="danger">从列表移除</DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
       <output data-gallery-calls>{JSON.stringify(calls)}</output>
