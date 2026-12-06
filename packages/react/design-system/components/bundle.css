@@ -25617,6 +25617,10 @@ button.k-sm-head:focus-visible {
   padding: 6px var(--space-3) 10px 28px;
 }
 
+.k-bsr[data-instant] .k-bsr-caret {
+  transition-duration: 0s;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .k-bsr-caret {
     transition-duration: 0s;
