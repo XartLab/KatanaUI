@@ -1520,7 +1520,9 @@ for (const theme of THEMES) {
       const hovered = await bg(icon)
       await page.mouse.down()
       await settled(page)
-      await expect(icon).toHaveCSS('scale', '1')
+      // 图标按钮照旧没有按下态（theme/press.css 不给 icon）：不缩放、不下沉。
+      await expect(icon).toHaveCSS('scale', /^(none|1)$/)
+      await expect(icon).toHaveCSS('translate', /^(none|0px)$/)
       expect(await bg(icon)).toBe(hovered)
       await page.mouse.up()
     })

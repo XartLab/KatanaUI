@@ -49,8 +49,19 @@ test('TickerTape：在滚、悬停停住、暂停钮切换、点品种联动；�
   await expect(area.locator('[data-gallery-ticker]')).toHaveAttribute('data-picked', 'BTCUSD')
 })
 
-test('TickerTape：系统减少动态效果时不动、只画一遍、没有暂停钮、可横向滚动', async ({ page }) => {
+// 减少动态效果走开关（用户 2026-12-06 定：默认 full 不跟系统）：系统要求减少但没开开关时照旧滚；根上写 data-motion="system" 才跟系统静止。
+test('TickerTape：系统要求减少但开关是默认 full 时照旧滚动', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
+  const area = await open(page, 'ticker-tape')
+  const tape = area.locator('[data-slot="ticker-tape"]').first()
+  await expect(tape).toHaveAttribute('data-mode', 'scroll')
+})
+
+test('TickerTape：开关为 system 且系统减少动态效果时不动、只画一遍、没有暂停钮、可横向滚动', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.addInitScript(() => {
+    document.addEventListener('DOMContentLoaded', () => document.documentElement.setAttribute('data-motion', 'system'))
+  })
   const area = await open(page, 'ticker-tape')
   const tape = area.locator('[data-slot="ticker-tape"]').first()
   await expect(tape).toHaveAttribute('data-mode', 'static')
