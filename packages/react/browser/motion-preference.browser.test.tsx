@@ -149,6 +149,27 @@ describe('按下：下沉 2px、顶边高光消失（默认 full）', () => {
   })
 })
 
+describe('按下规格不吃掉件自己的过渡（#327 e2e）', () => {
+  test('clip-corners 按钮仍过渡 --k-cut，并带上下沉与高光的回弹；分段项 sm 也有下沉的过渡', async () => {
+    await mount(
+      <div style={{ display: 'flex', gap: 8 }}>
+        <Button data-testid="clip" effect="clip-corners">
+          Clip
+        </Button>
+        <ToggleGroup aria-label="Seg" size="sm" value="x" onValueChange={() => {}}>
+          <ToggleGroupItem value="x">X</ToggleGroupItem>
+          <ToggleGroupItem value="y">Y</ToggleGroupItem>
+        </ToggleGroup>
+      </div>,
+    )
+    const clip = style(q('[data-testid="clip"]')).transitionProperty
+    expect(clip).toContain('--k-cut')
+    expect(clip).toContain('translate')
+    expect(clip).toContain('box-shadow')
+    expect(style(q('[data-slot="toggle-group-item"]')).transitionProperty).toContain('translate')
+  })
+})
+
 describe('减少动态效果的开关', () => {
   function Readout() {
     return <output data-testid="reduced">{String(useMotionReduced())}</output>

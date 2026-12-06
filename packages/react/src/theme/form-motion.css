@@ -139,12 +139,14 @@
     0 calc(100% - var(--k-cut)),
     0 var(--k-cut)
   );
+  /* 按下照 theme/press.css 的规格（下沉 2px、高光消失、snappy 回弹）：这里自己写了 transition，所以把那两项补进来，不再过渡 scale。 */
   transition:
     --k-cut var(--dur-snappy) var(--ease-snappy),
     color 150ms ease-out,
     background-color 150ms ease-out,
     border-color 150ms ease-out,
-    scale 150ms ease-out;
+    box-shadow var(--press-release-dur) var(--press-release-ease),
+    translate var(--press-release-dur) var(--press-release-ease);
   /* clip-path 会把外移的焦点环裁掉，环改画在里面。 */
   outline-offset: -2px;
 }

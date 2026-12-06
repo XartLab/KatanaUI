@@ -8,9 +8,9 @@
    高光 --shadow-press-highlight。下沉乘 --k-motion：减少动态效果时（data-motion，见 tokens.css 的 data-motion 块）不位移，只留高光的变化。
    禁用、进行中（aria-busy）不沉。只动 translate 与 box-shadow（translate 不占排版、不挤邻居；不碰 transform，免得跟件自己的 transform 打架）。
    不给：盈亏、价格、成交结果（gamefeel.md §2 硬规则：它们没有任何重量反馈）；下单确认按钮也没有（gamefeel.md §2 表最后一行，故意的）。 */
-.k-press,
-.k-press-flat,
-.k-press-host {
+/* 过渡写在 :where() 里（权重 0）：件自己写了 transition 的（ClipCorners 的 --k-cut 弹簧…）以件的为准，不被这里整条盖掉（#327 e2e：
+   上一版这里权重与件相同又排在最后，把 clip-corners 的 --k-cut 过渡吃掉，切口变大成了瞬变）。那样的件在自己的列表里补上 translate 与 box-shadow。 */
+:where(.k-press, .k-press-flat, .k-press-host) {
   transition:
     color var(--dur-hover) var(--ease-hover),
     background-color var(--dur-hover) var(--ease-hover),

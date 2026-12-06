@@ -34098,7 +34098,7 @@ button.k-consensus-hash:focus-visible {
 [data-effect="clip-corners"] {
   --k-cut: 4px;
   clip-path: polygon(var(--k-cut) 0, calc(100% - var(--k-cut)) 0, 100% var(--k-cut), 100% calc(100% - var(--k-cut)), calc(100% - var(--k-cut)) 100%, var(--k-cut) 100%, 0 calc(100% - var(--k-cut)), 0 var(--k-cut));
-  transition: --k-cut var(--dur-snappy) var(--ease-snappy), color .15s ease-out, background-color .15s ease-out, border-color .15s ease-out, scale .15s ease-out;
+  transition: --k-cut var(--dur-snappy) var(--ease-snappy), color .15s ease-out, background-color .15s ease-out, border-color .15s ease-out, box-shadow var(--press-release-dur) var(--press-release-ease), translate var(--press-release-dur) var(--press-release-ease);
   outline-offset: -2px;
   border-radius: 0;
 }
@@ -34944,7 +34944,7 @@ button.k-pill-main {
   padding-inline-start: var(--k-table-first-x);
 }
 
-.k-press, .k-press-flat, .k-press-host {
+:where(.k-press, .k-press-flat, .k-press-host) {
   transition: color var(--dur-hover) var(--ease-hover), background-color var(--dur-hover) var(--ease-hover), border-color var(--dur-hover) var(--ease-hover), box-shadow var(--press-release-dur) var(--press-release-ease), translate var(--press-release-dur) var(--press-release-ease);
 }
 
