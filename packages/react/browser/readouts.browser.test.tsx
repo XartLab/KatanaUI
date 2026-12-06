@@ -49,7 +49,7 @@ for (const theme of ['graphite', 'console'] as const) {
     test('freshness-badge', async () => {
       const reading = { live: '3s ago', delayed: '42s ago', stalled: '12 min ago' } as const
       await mount(
-        <>
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, width: 420 }}>
           {FRESHNESS_STATES.map((state) => (
             <FreshnessBadge
               key={state}
@@ -60,7 +60,13 @@ for (const theme of ['graphite', 'console'] as const) {
             />
           ))}
           <FreshnessBadge state="stalled" status="stalled" reading="1234 h ago" />
-        </>,
+          <span style={{ display: 'inline-flex', width: 52 }}>
+            <FreshnessBadge state="delayed" status="delayed" reading="59s ago" compactText="59s" />
+          </span>
+          <span style={{ display: 'inline-flex', width: 24 }}>
+            <FreshnessBadge state="delayed" status="delayed" reading="59s ago" compactText="59s" />
+          </span>
+        </div>,
         theme,
       )
       await expect(page.getByTestId('frame')).toMatchScreenshot(`${theme}-freshness-badge`)

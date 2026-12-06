@@ -26,9 +26,29 @@
     scale var(--dur-hover) var(--ease-hover);
 }
 .k-fresh-text {
+  position: relative;
+  display: inline-flex;
   min-width: 0;
   overflow: hidden;
-  text-overflow: ellipsis;
+}
+/* 读数放不下不打省略号：data-fit 由件量出来，compact 换成短文案（叠在同一处、靠左），light 只留灯，整段读数都看不见但仍占着排版好接着量。 */
+.k-fresh-full {
+  white-space: nowrap;
+}
+.k-fresh-compact {
+  position: absolute;
+  inset: 0 auto 0 0;
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  visibility: hidden;
+}
+.k-fresh-text[data-fit='compact'] .k-fresh-full,
+.k-fresh-text[data-fit='light'] .k-fresh-full {
+  visibility: hidden;
+}
+.k-fresh-text[data-fit='compact'] .k-fresh-compact {
+  visibility: visible;
 }
 .k-fresh:not([aria-disabled='true']):hover {
   background: var(--k-actionable-subtle-background-hover);

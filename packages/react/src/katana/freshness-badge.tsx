@@ -4,6 +4,7 @@
 // 收进来时改了：五种状态在件里定名（state），灯色由件按状态给；颜色改读 characteristics；文字全由调用方传，包里不带语言。
 // 只管画：哪一路数据、离上次成功多久算延迟或停更（阈值）、读数怎么写，都由调用方算好传进来；每秒走一格用 lib/use-now.ts 的 useNow，放在调用方的小件里。
 // 读数是高频刷新的面，不加装饰动效；只有可点时按下轻缩一下（--dur-hover）。皮肤在 ../theme/freshness-badge.css。
+import { useLayoutEffect, useRef, useState } from 'react'
 import type { SeverityExt } from '../lib/severity.ts'
 import { cn } from '../lib/cn.ts'
 import { EnsureTooltipProvider, Tooltip, TooltipContent, TooltipTrigger } from '../primitives/tooltip.tsx'
@@ -42,6 +43,11 @@ export type FreshnessBadgeProps = {
   onReload?: () => void
   /** Hint shown at the bottom of the card and read after the state, e.g. "Click to refetch"; only used with onReload. */
   reloadHint?: string
+  /**
+   * Short form of the reading for narrow places, e.g. "59s". When the full reading does not fit, the badge shows this instead;
+   * if this does not fit either (or is not given), only the light is left. The full reading stays in the accessible name and the card.
+   */
+  compactText?: string
   /** Accessible name of the badge; defaults to status, reading and reloadHint joined by ", ". */
   label?: string
   /** Extra classes for the root element. */
@@ -56,10 +62,13 @@ export function FreshnessBadge({
   details = [],
   onReload,
   reloadHint,
+  compactText,
   label,
   className,
 }: FreshnessBadgeProps) {
   const tone = TONE[state]
+  const text = reading ?? status
+  const [fitMode, fitBox, fitFull, fitCompact] = useTextFit(text, compactText)
   const hint = onReload ? reloadHint : undefined
   const name = label ?? [status, reading, hint].filter(Boolean).join(', ')
   return (
@@ -77,7 +86,18 @@ export function FreshnessBadge({
           >
             {/* 等待数据画空心灯（还什么都没收到），收盘数据画实心的灰点（皮肤里改）；两者都不用状态色，形状也不同。 */}
             <Led tone={tone} small hollow={state === 'waiting'} label={status} />
-            <span className="k-fresh-text">{reading ?? status}</span>
+            {/* 读数放不下时不截出半截词（「59 …」丢了单位读不懂）：换成调用方给的短文案，短文案也放不下就只留灯。
+                整段读数一直占着排版（可收缩），量它溢出没有；看不见时 visibility: hidden，短文案叠在同一处。 */}
+            <span className="k-fresh-text" ref={fitBox} data-fit={fitMode}>
+              <span className="k-fresh-full" ref={fitFull}>
+                {text}
+              </span>
+              {compactText ? (
+                <span className="k-fresh-compact" ref={fitCompact} aria-hidden="true">
+                  {compactText}
+                </span>
+              ) : null}
+            </span>
           </button>
         </TooltipTrigger>
         <TooltipContent className="k-fresh-card" side="bottom" align="start">
@@ -100,4 +120,30 @@ export function FreshnessBadge({
       </Tooltip>
     </EnsureTooltipProvider>
   )
+}
+
+type FitMode = 'full' | 'compact' | 'light'
+
+/** 读数放得下写全，放不下换短文案，再放不下只留灯。ResizeObserver 盯着读数那一格，格宽一变就重判；服务端渲染与首帧是 full。 */
+function useTextFit(text: string, compactText: string | undefined) {
+  const box = useRef<HTMLSpanElement>(null)
+  const full = useRef<HTMLSpanElement>(null)
+  const compact = useRef<HTMLSpanElement>(null)
+  const [mode, setMode] = useState<FitMode>('full')
+  useLayoutEffect(() => {
+    const el = box.current
+    if (!el || typeof ResizeObserver === 'undefined') return
+    const judge = () => {
+      const room = el.clientWidth
+      const need = full.current?.scrollWidth ?? 0
+      // 0.5px 的容差：亚像素取整不该把放得下判成放不下。
+      if (need <= room + 0.5) return setMode('full')
+      const short = compact.current?.scrollWidth
+      setMode(short !== undefined && short <= room + 0.5 ? 'compact' : 'light')
+    }
+    const observer = new ResizeObserver(judge)
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [text, compactText])
+  return [mode, box, full, compact] as const
 }

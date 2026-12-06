@@ -108,12 +108,19 @@ export function SequenceNav({ position, total, onChange, name, labels, className
         >
           <ChevronLeft />
         </Step>
-        <span
-          data-slot="sequence-nav-count"
-          aria-live="polite"
-          className="flex-none whitespace-nowrap text-(color:--k-content-primary-foreground) tabular-nums"
-        >
-          {labels.count(at, count)}
+        {/* 计数的宽度不随数字变（9 → 10 时「下一只」不往右跳，连点不落空）：看得见的计数与一份隐形的「最宽」计数叠在同一格里，
+            格宽取两者大的。最宽的那份写 labels.count(total, total)：等宽数字下，位置与总数同位数时字最宽。 */}
+        <span data-slot="sequence-nav-count-box" className="inline-grid flex-none justify-items-center tabular-nums">
+          <span
+            data-slot="sequence-nav-count"
+            aria-live="polite"
+            className="[grid-area:1/1] whitespace-nowrap text-(color:--k-content-primary-foreground)"
+          >
+            {labels.count(at, count)}
+          </span>
+          <span aria-hidden="true" className="invisible [grid-area:1/1] whitespace-nowrap">
+            {count > 0 ? labels.count(count, count) : labels.count(null, 0)}
+          </span>
         </span>
         <Step
           label={labels.next}

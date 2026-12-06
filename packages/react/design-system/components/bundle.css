@@ -3996,6 +3996,10 @@
   --toast-tone: var(--k-status-warn-foreground);
 }
 
+.\[grid-area\:1\/1\] {
+  grid-area: 1 / 1;
+}
+
 .ring-inset {
   --tw-ring-inset: inset;
 }
@@ -34894,9 +34898,31 @@ button.k-pill-main {
 }
 
 .k-fresh-text {
-  text-overflow: ellipsis;
   min-width: 0;
+  display: inline-flex;
+  position: relative;
   overflow: hidden;
+}
+
+.k-fresh-full {
+  white-space: nowrap;
+}
+
+.k-fresh-compact {
+  white-space: nowrap;
+  visibility: hidden;
+  align-items: center;
+  display: flex;
+  position: absolute;
+  inset: 0 auto 0 0;
+}
+
+.k-fresh-text[data-fit="compact"] .k-fresh-full, .k-fresh-text[data-fit="light"] .k-fresh-full {
+  visibility: hidden;
+}
+
+.k-fresh-text[data-fit="compact"] .k-fresh-compact {
+  visibility: visible;
 }
 
 .k-fresh:not([aria-disabled="true"]):hover {

@@ -516,6 +516,8 @@ for (const theme of ['graphite', 'console'] as const) {
           {[
             { name: 'Watchlist', position: 3, total: 48 },
             { name: 'Watchlist', position: 1, total: 48 },
+            { name: 'Watchlist', position: 9, total: 48 },
+            { name: 'Watchlist', position: 10, total: 48 },
             { name: 'A-shares · *ST risk warning and delisting board watch', position: 9999, total: 10000 },
             { name: 'Empty', position: null, total: 0 },
           ].map((row) => (

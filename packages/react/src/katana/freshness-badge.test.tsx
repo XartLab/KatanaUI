@@ -40,6 +40,18 @@ describe('FreshnessBadge', () => {
     expect(html).toContain('aria-label="Live, 1s ago"')
   })
 
+  it('短文案一直在 DOM 里（窄时由皮肤切换），对读屏隐藏；读数仍在读屏名里；首帧写全', () => {
+    const html = renderToStaticMarkup(
+      <FreshnessBadge state="delayed" status="Delayed" reading="59s ago" compactText="59s" />,
+    )
+    expect(html).toContain('data-fit="full"')
+    expect(html).toContain('<span class="k-fresh-compact" aria-hidden="true">59s</span>')
+    expect(html).toContain('aria-label="Delayed, 59s ago"')
+    expect(renderToStaticMarkup(<FreshnessBadge state="live" status="Live" reading="1s ago" />)).not.toContain(
+      'k-fresh-compact',
+    )
+  })
+
   it('label 覆盖默认读屏名', () => {
     const html = renderToStaticMarkup(
       <FreshnessBadge state="stalled" status="停更" reading="2 分钟前" label="停更：2 分钟前" />,
@@ -89,6 +101,13 @@ describe('SequenceNav', () => {
     }
     expect(render(7, 3)).toContain('— / 3')
     expect(render(1, 1)).toContain('1 / 1')
+  })
+
+  it('计数格里叠一份隐形的最宽计数（count(total, total)）占位：9 → 10 时按钮不动', () => {
+    const html = render(9, 48)
+    expect(html).toMatch(/aria-live="polite"[^>]*>9 \/ 48</)
+    expect(html).toMatch(/aria-hidden="true" class="invisible[^"]*">48 \/ 48</)
+    expect(render(null, 0)).toMatch(/aria-hidden="true" class="invisible[^"]*">— \/ 0</)
   })
 
   it('列表名放不下时省略，title 带全名；计数是 polite 的读数', () => {

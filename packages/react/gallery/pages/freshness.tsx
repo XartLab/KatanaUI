@@ -117,9 +117,19 @@ export function FreshnessWorstDemo() {
       <Cell name="没有详情、只读">
         <FreshnessBadge state="closed" status="收盘数据" />
       </Cell>
-      <Cell name="窄格里">
-        <span style={{ display: 'inline-flex', width: 52 }}>
-          <FreshnessBadge state="delayed" status="延迟" reading="59 秒前" />
+      <Cell name="窄格里：短文案">
+        <span style={{ display: 'inline-flex', width: 52 }} data-testid="fresh-narrow-compact">
+          <FreshnessBadge state="delayed" status="延迟" reading="59 秒前" compactText="59s" />
+        </span>
+      </Cell>
+      <Cell name="更窄：只留灯">
+        <span style={{ display: 'inline-flex', width: 24 }} data-testid="fresh-narrow-light">
+          <FreshnessBadge state="delayed" status="延迟" reading="59 秒前" compactText="59s" />
+        </span>
+      </Cell>
+      <Cell name="窄格里：没给短文案">
+        <span style={{ display: 'inline-flex', width: 52 }} data-testid="fresh-narrow-none">
+          <FreshnessBadge state="stalled" status="停更" reading="12 分钟前" />
         </span>
       </Cell>
     </Row>
@@ -156,6 +166,7 @@ function Sequence({ name, total, start }: { name: string; total: number; start: 
 
 const CASES: readonly { row: string; name: string; total: number; start: number | null; testId?: string }[] = [
   { row: '自选（48 只）', name: '自选', total: 48, start: 3, testId: 'sequence-main' },
+  { row: '9 → 10 钮不动', name: '自选', total: 48, start: 9, testId: 'sequence-digits' },
   { row: '第一只', name: '自选', total: 48, start: 1, testId: 'sequence-first' },
   { row: '最后一只', name: '自选', total: 48, start: 48, testId: 'sequence-last' },
   {

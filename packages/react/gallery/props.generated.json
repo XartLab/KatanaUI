@@ -24693,6 +24693,12 @@
           "description": "Hint shown at the bottom of the card and read after the state, e.g."
         },
         {
+          "name": "compactText",
+          "type": "string",
+          "required": false,
+          "description": "Short form of the reading for narrow places, e.g."
+        },
+        {
           "name": "label",
           "type": "string",
           "required": false,
@@ -24745,6 +24751,12 @@
           "type": "string",
           "required": false,
           "description": "Hint shown at the bottom of the card and read after the state, e.g."
+        },
+        {
+          "name": "compactText",
+          "type": "string",
+          "required": false,
+          "description": "Short form of the reading for narrow places, e.g."
         },
         {
           "name": "label",

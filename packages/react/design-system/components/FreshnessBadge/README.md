@@ -18,6 +18,7 @@
 | `details` | `readonly FreshnessDetail[]` | `[]` | Rows of the hover card: source, refresh period, last success, last error. |
 | `onReload` | `() => void` | — | Click, Enter or Space asks the caller to fetch again. |
 | `reloadHint` | `string` | — | Hint shown at the bottom of the card and read after the state, e.g. |
+| `compactText` | `string` | — | Short form of the reading for narrow places, e.g. |
 | `label` | `string` | — | Accessible name of the badge; defaults to status, reading and reloadHint joined by ", ". |
 | `className` | `string` | — | Extra classes for the root element. |
 
@@ -78,7 +79,7 @@ export function FreshnessBadgeUsage() {
 - 等待数据（waiting）：空心灯（还什么都没收到），字是次级墨色，写状态字。
 - 悬停或聚焦 500ms 出详情卡（提示框底座），第一行是状态字（实时、延迟、停更染状态色）加读数，下面几行「名 值」，有 onReload 时末行写 reloadHint。
 - 可点时悬停换 subtle 的底，按下轻缩到 0.96（--dur-hover）；只读时没有悬停底、指针是默认箭头。
-- 读数放不下时省略号截断，不换行；数字等宽，每秒走动时不跳宽。
+- 读数放不下时不截半截词：给了 compactText 就换成短文案（「59s」），短文案也放不下或没给就只留灯；全称仍在读屏名与详情卡里。数字等宽，每秒走动时不跳宽。
 
 ## Don't
 
