@@ -127,6 +127,7 @@ import { FlowSankeyDemo, VintageSeriesDemo } from './pages/flows.tsx'
 import { MarketBrowserDemo } from './pages/market-browser.tsx'
 import { StrategyLauncherDemo } from './pages/strategy-launcher.tsx'
 import { FloatingWindowDemo } from './pages/floating-window.tsx'
+import { HeatStripDemo } from './pages/heat-strip.tsx'
 import { KeyStatsDemo, PeerCardsDemo, PerformanceStripDemo, RangeBarTvDemo, WatchlistDemo } from './pages/overview.tsx'
 import {
   CompanyProfileDemo,
@@ -675,6 +676,7 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
   ),
   'price-tag': PriceTagDemo,
   'quote-card': QuoteCardDemo,
+  'heat-strip': HeatStripDemo,
   'range-bar': () => (
     <>
       <RangeBarDemo />

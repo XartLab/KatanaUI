@@ -56,3 +56,35 @@ describe('SentimentGauge', () => {
     expect(renderToStaticMarkup(<SentimentGauge score={30} />)).not.toContain('sentiment-compare')
   })
 })
+
+describe('SentimentGauge 往日刻度、小读数、hero 与 framed（A 股分析格子）', () => {
+  it('history 画成刻度：位置按分数，越早越淡（age），null 不画；整行读 historyLabel', () => {
+    const html = renderToStaticMarkup(
+      <SentimentGauge
+        score={62}
+        history={[
+          { label: 'a', score: 31 },
+          { label: 'b', score: null },
+          { label: 'c', score: 57 },
+        ]}
+        historyLabel="往日 31、57"
+      />,
+    )
+    expect(html).toContain('aria-label="往日 31、57"')
+    expect(html.match(/class="k-sentiment-tick"/g)).toHaveLength(2)
+    expect(html).toContain('data-age="2" style="left:31%"')
+    expect(html).toContain('data-age="0" style="left:57%"')
+  })
+  it('readouts 一排：名字、数、单位，tone 给涨跌', () => {
+    const html = renderToStaticMarkup(
+      <SentimentGauge score={50} readouts={[{ id: 'loss', label: '大面', value: 12, unit: '家', tone: 'down' }]} />,
+    )
+    expect(html).toContain('<dt>大面</dt><dd data-tone="down">12<small>家</small></dd>')
+  })
+  it('framed={false} 标出来；分量默认 standard', () => {
+    const html = renderToStaticMarkup(<SentimentGauge score={50} framed={false} />)
+    expect(html).toContain('data-framed="false"')
+    expect(html).toContain('data-emphasis="standard"')
+    expect(renderToStaticMarkup(<SentimentGauge score={50} />)).not.toContain('data-framed')
+  })
+})

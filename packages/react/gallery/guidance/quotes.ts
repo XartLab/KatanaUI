@@ -208,6 +208,24 @@ const quotes: GuidanceMap = {
       'CompareBar 是 role=group，名字也必传。',
     ],
   },
+  'heat-strip': {
+    aliases: ['Heat strip', 'Inline heatmap', 'Activity strip', '热度条', 'Contribution strip'],
+    use: [
+      '表格一格里看近 N 日的节奏：每天涨停只数、成交热度、上榜次数这类计数，一格一天，最右是今天。',
+      '几行要比时传同一个 max；计数跨度大（个位到上千）开 log。',
+      '有正负（每日涨跌、资金净流入）用 mode="diverging"，颜色跟 data-updown。',
+    ],
+    avoid: [
+      '连续的价格、净值走势用 sparkline。',
+      '题材 × 日期要看具体数字、要选格子用 theme-heat-matrix。',
+      '一年的日历用 calendar-heatmap。',
+    ],
+    a11y: [
+      'role=img，读屏名由调用方写成一句（「机器人 近 20 日涨停热度，今天 14 只」），必传；格子对读屏不单独念。',
+      '大小只靠浓度时读屏句里要写出关键数（今天、最大）；悬停提示是补充，不是唯一的出处。',
+      '0 档与缺的一期分得开：缺的是空心格，不只靠颜色深浅。',
+    ],
+  },
   'rating-gauge': {
     aliases: ['Gauge', 'Speedometer', 'Technical rating', 'Semi-circle gauge'],
     use: [

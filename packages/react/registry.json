@@ -374,6 +374,11 @@
           "target": "~/src/katana/ui/theme/graphite.css"
         },
         {
+          "path": "src/theme/heat-strip.css",
+          "type": "registry:file",
+          "target": "~/src/katana/ui/theme/heat-strip.css"
+        },
+        {
           "path": "src/theme/hold-to-confirm.css",
           "type": "registry:file",
           "target": "~/src/katana/ui/theme/hold-to-confirm.css"
@@ -4839,6 +4844,22 @@
       ]
     },
     {
+      "name": "heat-strip",
+      "type": "registry:component",
+      "title": "Heat Strip",
+      "description": "一行等宽小格，一格一天（或一期），格的深浅是这一天的量；放进表格的一格看「近 20 日热度」这类节奏。大小用中性前景色五档浓度（--k-heat-1..5，跟 CalendarHeatmap、ThemeHeatMatrix 同一套，不用橙），有正负时用发散色（跟 data-updown）；缺的一期画空心格，不当成 0；最后一格（今天）顶上一道 2px 标记。A 股分析格子模式页补的通用件。",
+      "registryDependencies": [
+        "@katana/cn"
+      ],
+      "files": [
+        {
+          "path": "src/quotes/heat-strip.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/quotes/heat-strip.tsx"
+        }
+      ]
+    },
+    {
       "name": "key-stats",
       "type": "registry:component",
       "title": "Key Stats",
@@ -8562,7 +8583,8 @@
       "registryDependencies": [
         "@katana/cn",
         "@katana/cn-labels",
-        "@katana/cn-value"
+        "@katana/cn-value",
+        "@katana/emphasis"
       ],
       "files": [
         {
@@ -9621,10 +9643,15 @@
       "type": "registry:component",
       "title": "Board Strength Rank",
       "description": "开盘啦「板块强度」对照（#11）：DataGrid 一行一个板块，按调用方给的强度从高到低（同分保持传入次序）：名次（粗体）与名次变化（▲n 升、▼n 降、新上榜，跟上一期名次比）、板块名、强度数值、行内强度线（Sparkline line 画法、96 × 20、不交互）、涨停只数、涨跌幅。强度口径不在件里。",
+      "dependencies": [
+        "motion@14.9.0"
+      ],
       "registryDependencies": [
         "@katana/change-text",
         "@katana/cn",
         "@katana/data-grid",
+        "@katana/heat-strip",
+        "@katana/motion",
         "@katana/quant-format",
         "@katana/sparkline"
       ],

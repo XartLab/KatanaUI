@@ -68,6 +68,7 @@ export {
   type CompareBarSide,
   type RangeBarProps,
 } from './range-bar.tsx'
+export { HEAT_LEVELS, HeatStrip, heatLevel, heatMax, type HeatStripProps } from './heat-strip.tsx'
 export { RatingGauge, type RatingGaugeProps } from './rating-gauge.tsx'
 export { ratingAngle, ratingZone } from './rating-gauge-model.ts'
 export { quoteTone, type QuoteTone } from './quote-tone.ts'
