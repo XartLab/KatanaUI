@@ -36,8 +36,32 @@
   font: var(--text-caption) var(--font-sans);
   white-space: nowrap;
 }
+.k-move-chip {
+  transition:
+    background-color var(--dur-hover) var(--ease-hover),
+    color var(--dur-hover) var(--ease-hover),
+    translate var(--dur-snappy) var(--ease-snappy),
+    scale var(--dur-snappy) var(--ease-snappy);
+}
 .k-move-chip:hover {
   background: var(--alpha-white-8);
+}
+/* 按下的重量（gamefeel.md §2「按钮按下：下沉 + 回弹」）：20px 高的胶囊下沉 1px、缩到 0.97，按下这一刻用 --dur-hover 跟手，松开走 snappy 弹回。 */
+.k-move-chip:active {
+  translate: 0 1px;
+  scale: 0.97;
+  transition-duration: var(--dur-hover);
+}
+@media (prefers-reduced-motion: reduce) {
+  .k-move-chip:active {
+    translate: none;
+    scale: none;
+  }
+}
+.k-move[data-framed='false'] {
+  padding: 0;
+  background: none;
+  border: 0;
 }
 .k-move-chip[aria-pressed='true'] {
   background: var(--seg-on-bg);

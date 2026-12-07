@@ -7125,7 +7125,7 @@
           "name": "series",
           "type": "readonly number[]",
           "required": false,
-          "description": "Strength history, oldest first, for the inline line."
+          "description": "Strength history, oldest first, for the inline line or heat strip; with trend=\"heat\" a NaN is a missing period."
         },
         {
           "name": "prevRank",
@@ -7190,6 +7190,25 @@
           "description": "The board currently open (accent stripe on its left)."
         },
         {
+          "name": "trend",
+          "type": "'line' | 'heat'",
+          "required": false,
+          "default": "'line'",
+          "description": "How the strength history is drawn: a line (default) or a heat strip, one cell per period (counts such as limit-ups per day)."
+        },
+        {
+          "name": "heatMax",
+          "type": "number",
+          "required": false,
+          "description": "Top of the heat scale shared by all rows (so rows compare); the largest value across rows when omitted."
+        },
+        {
+          "name": "renderDetail",
+          "type": "(board: RankedBoard) => ReactNode",
+          "required": false,
+          "description": "Expandable detail of a row (today's members, say); return null for a row without one."
+        },
+        {
           "name": "className",
           "type": "string",
           "required": false,
@@ -7230,6 +7249,12 @@
           "type": "string",
           "required": true,
           "description": "Text when there are no boards."
+        },
+        {
+          "name": "heatCell",
+          "type": "(value: number | null, back: number) => string",
+          "required": false,
+          "description": "Tooltip of one heat cell (trend=\"heat\"): value and how many periods back (0 is today)."
         }
       ]
     },
@@ -7272,6 +7297,24 @@
           "type": "string | null",
           "required": false,
           "description": "The board currently open (accent stripe on its left)."
+        },
+        {
+          "name": "trend",
+          "type": "'line' | 'heat'",
+          "required": false,
+          "description": "How the strength history is drawn: a line (default) or a heat strip, one cell per period (counts such as limit-ups per day)."
+        },
+        {
+          "name": "heatMax",
+          "type": "number",
+          "required": false,
+          "description": "Top of the heat scale shared by all rows (so rows compare); the largest value across rows when omitted."
+        },
+        {
+          "name": "renderDetail",
+          "type": "(board: RankedBoard) => ReactNode",
+          "required": false,
+          "description": "Expandable detail of a row (today's members, say); return null for a row without one."
         },
         {
           "name": "className",
@@ -27178,6 +27221,148 @@
       "source": "src/blocks/data-grid/columns.ts",
       "props": []
     },
+    "HEAT_LEVELS": {
+      "kind": "value",
+      "source": "src/quotes/heat-strip.tsx",
+      "props": []
+    },
+    "HeatStrip": {
+      "kind": "component",
+      "source": "src/quotes/heat-strip.tsx",
+      "props": [
+        {
+          "name": "values",
+          "type": "readonly (number | null)[]",
+          "required": true,
+          "description": "One value per period, oldest first; null is a missing period (drawn hollow, not as zero)."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Accessible sentence for the whole strip (role=img), written by the caller."
+        },
+        {
+          "name": "mode",
+          "type": "'sequential' | 'diverging'",
+          "required": false,
+          "default": "'sequential'",
+          "description": "'sequential' (default): magnitude, five neutral steps --k-heat-1..5."
+        },
+        {
+          "name": "max",
+          "type": "number",
+          "required": false,
+          "description": "Top of the scale; the largest |value| when omitted."
+        },
+        {
+          "name": "log",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Log scale for counts and volumes (sequential only)."
+        },
+        {
+          "name": "cellTitle",
+          "type": "(value: number | null, index: number) => string",
+          "required": false,
+          "description": "Native tooltip of a cell."
+        },
+        {
+          "name": "markLast",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Mark the last cell as today (default true)."
+        },
+        {
+          "name": "cellWidth",
+          "type": "number",
+          "required": false,
+          "default": "6",
+          "description": "Cell width in px (default 6)."
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "default": "14",
+          "description": "Strip height in px (default 14)."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class name on the root."
+        }
+      ]
+    },
+    "HeatStripProps": {
+      "kind": "type",
+      "source": "src/quotes/heat-strip.tsx",
+      "props": [
+        {
+          "name": "values",
+          "type": "readonly (number | null)[]",
+          "required": true,
+          "description": "One value per period, oldest first; null is a missing period (drawn hollow, not as zero)."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Accessible sentence for the whole strip (role=img), written by the caller."
+        },
+        {
+          "name": "mode",
+          "type": "'sequential' | 'diverging'",
+          "required": false,
+          "description": "'sequential' (default): magnitude, five neutral steps --k-heat-1..5."
+        },
+        {
+          "name": "max",
+          "type": "number",
+          "required": false,
+          "description": "Top of the scale; the largest |value| when omitted."
+        },
+        {
+          "name": "log",
+          "type": "boolean",
+          "required": false,
+          "description": "Log scale for counts and volumes (sequential only)."
+        },
+        {
+          "name": "cellTitle",
+          "type": "(value: number | null, index: number) => string",
+          "required": false,
+          "description": "Native tooltip of a cell."
+        },
+        {
+          "name": "markLast",
+          "type": "boolean",
+          "required": false,
+          "description": "Mark the last cell as today (default true)."
+        },
+        {
+          "name": "cellWidth",
+          "type": "number",
+          "required": false,
+          "description": "Cell width in px (default 6)."
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "description": "Strip height in px (default 14)."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class name on the root."
+        }
+      ]
+    },
     "HeatmapColorBy": {
       "kind": "type",
       "source": "src/quant/market-heatmap-types.ts",
@@ -36157,6 +36342,13 @@
           "description": "Height of the scrolling list in px; 320 by default."
         },
         {
+          "name": "framed",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Draw its own background and border (default true); false when it sits inside a panel."
+        },
+        {
           "name": "labels",
           "type": "MoveFeedLabels",
           "required": false,
@@ -36318,6 +36510,12 @@
           "type": "number",
           "required": false,
           "description": "Height of the scrolling list in px; 320 by default."
+        },
+        {
+          "name": "framed",
+          "type": "boolean",
+          "required": false,
+          "description": "Draw its own background and border (default true); false when it sits inside a panel."
         },
         {
           "name": "labels",
@@ -47896,7 +48094,7 @@
           "name": "series",
           "type": "readonly number[]",
           "required": false,
-          "description": "Strength history, oldest first, for the inline line."
+          "description": "Strength history, oldest first, for the inline line or heat strip; with trend=\"heat\" a NaN is a missing period."
         },
         {
           "name": "prevRank",
@@ -54435,6 +54633,31 @@
           "description": "Yesterday's figures for the comparison."
         },
         {
+          "name": "history",
+          "type": "readonly SentimentPastDay[]",
+          "required": false,
+          "description": "Past days, oldest first (today excluded), drawn as thin ticks above the band; older ticks are fainter."
+        },
+        {
+          "name": "historyLabel",
+          "type": "string",
+          "required": false,
+          "description": "Accessible sentence of the past ticks, written by the caller; give it together with history."
+        },
+        {
+          "name": "readouts",
+          "type": "readonly SentimentReadout[]",
+          "required": false,
+          "description": "A row of small readouts under the band (counts such as big losers, big winners, pressure height)."
+        },
+        {
+          "name": "framed",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Draw its own background and border (default true); false when it sits inside a panel."
+        },
+        {
           "name": "labels",
           "type": "SentimentLabels",
           "required": false,
@@ -54482,6 +54705,30 @@
           "type": "SentimentStats",
           "required": false,
           "description": "Yesterday's figures for the comparison."
+        },
+        {
+          "name": "history",
+          "type": "readonly SentimentPastDay[]",
+          "required": false,
+          "description": "Past days, oldest first (today excluded), drawn as thin ticks above the band; older ticks are fainter."
+        },
+        {
+          "name": "historyLabel",
+          "type": "string",
+          "required": false,
+          "description": "Accessible sentence of the past ticks, written by the caller; give it together with history."
+        },
+        {
+          "name": "readouts",
+          "type": "readonly SentimentReadout[]",
+          "required": false,
+          "description": "A row of small readouts under the band (counts such as big losers, big winners, pressure height)."
+        },
+        {
+          "name": "framed",
+          "type": "boolean",
+          "required": false,
+          "description": "Draw its own background and border (default true); false when it sits inside a panel."
         },
         {
           "name": "labels",
@@ -54578,6 +54825,60 @@
           "type": "(value: number) => string",
           "required": true,
           "description": "How a value of this metric is written (count, percent…)."
+        }
+      ]
+    },
+    "SentimentPastDay": {
+      "kind": "type",
+      "source": "src/cn/sentiment-gauge.tsx",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Date text shown on hover."
+        },
+        {
+          "name": "score",
+          "type": "number | null",
+          "required": true,
+          "description": "Score from 0 to 100; null draws no tick."
+        }
+      ]
+    },
+    "SentimentReadout": {
+      "kind": "type",
+      "source": "src/cn/sentiment-gauge.tsx",
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "description": "Stable id."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Name above the figure."
+        },
+        {
+          "name": "value",
+          "type": "ReactNode",
+          "required": true,
+          "description": "The figure, already written."
+        },
+        {
+          "name": "unit",
+          "type": "string",
+          "required": false,
+          "description": "Small unit after the figure."
+        },
+        {
+          "name": "tone",
+          "type": "'up' | 'down'",
+          "required": false,
+          "description": "Up or down colour (follows data-updown); primary text colour when omitted."
         }
       ]
     },
@@ -73387,6 +73688,16 @@
     "hasData": {
       "kind": "function",
       "source": "src/blocks/derivatives/derivatives-model.ts",
+      "props": []
+    },
+    "heatLevel": {
+      "kind": "function",
+      "source": "src/quotes/heat-strip.tsx",
+      "props": []
+    },
+    "heatMax": {
+      "kind": "function",
+      "source": "src/quotes/heat-strip.tsx",
       "props": []
     },
     "histogram": {

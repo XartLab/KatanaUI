@@ -1652,16 +1652,20 @@ export const PAGES: readonly DocPage[] = [
       '强度线颜色按头尾涨跌（Sparkline 默认），少于两个点写「—」。',
       '选中：selected 那一行左侧强调条（DataGrid 的 isOpened）。',
       'limit：只显示前 n 名。',
+      'trend="heat"：走势列换成行内热力条（HeatStrip，格宽 5px、12px 高），所有行共用一个刻度上限（heatMax，不给取所有行的最大），行与行可比；悬停一格写 labels.heatCell。',
+      'renderDetail：行首 ▸，点行或 → 展开当日成员这类明细，再点或 ← 收起；高度 0 ↔ 内容高走 snappy 弹簧，收起播完才拆子行，▸ 同一条弹簧转 90°；明细底色退一档。',
+      '窄时先收强度列，涨跌幅与走势最后收（列优先级）。',
     ],
     donts: [
       '不要在件里合成强度（权重表现 + 涨停数怎么加权由调用方定并写成可检验的规则）。',
       '行内强度线不要开交互，一行一根时扫读归表格。',
     ],
     composition:
-      'BoardStrengthRank\n  DataGrid（presorted）\n    行：名次 + 变化 | 板块 | 强度 | Sparkline | 涨停 | 涨跌幅',
+      'BoardStrengthRank\n  DataGrid（presorted；有 renderDetail 时是 treegrid）\n    行：▸ | 名次 + 变化 | 板块 | 强度 | Sparkline 或 HeatStrip | 涨停 | 涨跌幅\n    子行：明细（renderDetail）',
     keys: [
       ['↑ / ↓', '在行间移动（DataGrid）'],
-      ['Enter', '打开当前行（onSelect）'],
+      ['Enter', '打开当前行（onSelect；有明细时同时展开或收起）'],
+      ['→ / ←', '展开 / 收起明细（有 renderDetail 时）'],
     ],
   },
   {
@@ -6926,6 +6930,38 @@ export const PAGES: readonly DocPage[] = [
     keys: [],
   },
   {
+    id: 'heat-strip',
+    group: 'quotes',
+    cardHeight: 120,
+    title: 'HeatStrip 行内热力条',
+    summary:
+      '一行等宽小格，一格一天（或一期），格的深浅是这一天的量；放进表格的一格看「近 20 日热度」这类节奏。大小用中性前景色五档浓度（--k-heat-1..5，跟 CalendarHeatmap、ThemeHeatMatrix 同一套，不用橙），有正负时用发散色（跟 data-updown）；缺的一期画空心格，不当成 0；最后一格（今天）顶上一道 2px 标记。A 股分析格子模式页补的通用件。',
+    exports: ['HeatStrip', 'heatLevel', 'heatMax', 'HEAT_LEVELS'],
+    propParts: [
+      { part: 'HeatStrip', note: 'role=img，整条一个读屏名（label，必传）；每格可带原生悬停提示（cellTitle）。' },
+      {
+        part: 'heatLevel(value, max, mode, log)',
+        symbol: 'heatLevel',
+        note: '纯函数：顺序 0–5 档（≤ 0 是 0 档），发散 -3..3；不是有限数是 null（缺）。',
+      },
+      { part: 'heatMax(values, max)', symbol: 'heatMax', note: '纯函数：刻度上限，给了用给的，没给取 |值| 的最大。' },
+      { part: 'HEAT_LEVELS', note: '顺序档数：5。' },
+    ],
+    states: [
+      '顺序（默认）：0 档接近面板色，1–5 档主文字色 16% 到 84% 浓度；几行共用一个 max 才可比。',
+      '发散：正负各三档（div-*-100、-200、满色），跟根上 data-updown 换红绿；零是 0 档。',
+      '缺的一期（null、NaN）：空心格，1px 内描边。',
+      '今天：最后一格顶上 2px 主文字色标记（markLast={false} 关掉）。',
+      '数据是静的：值变了直接换色，不加过渡。',
+    ],
+    donts: [
+      '不要拿它画价格走势：连续的价格用 sparkline。',
+      '不要给它上橙色或涨跌色画大小：橙只给焦点，涨跌色不上面积。',
+    ],
+    composition: 'HeatStrip role=img\n  格 × N（data-level / data-missing / data-last）',
+    keys: [],
+  },
+  {
     id: 'rating-gauge',
     group: 'quotes',
     cardHeight: 190,
@@ -11624,6 +11660,8 @@ export const PAGES: readonly DocPage[] = [
     exports: ['SentimentGauge', 'sentimentLevel'],
     propParts: [
       { part: 'SentimentGauge', note: '渲染一个 section，不透传别的属性。' },
+      { part: 'SentimentPastDay', note: '往日一天：label（悬停写的日期）、score（0–100，null 不画）。' },
+      { part: 'SentimentReadout', note: '一个小读数：id、label、value（写好的数）、可选 unit 与 tone（up / down）。' },
       {
         part: 'SentimentStats',
         note: '今日或昨日的四项：limitUp、limitDown、sealRate（百分数）、broken；各自是数或 { value, reason }。',
@@ -11634,9 +11672,14 @@ export const PAGES: readonly DocPage[] = [
       '有评分：读数、档名、色带当前档全亮、标记落在分数位置。',
       '评分取不到：读数写「—」，不画标记、没有当前档，悬停写 reason，不写 0。',
       '给了 basis 才有口径说明；给了 today 或 yesterday 才有今昨对比，缺的格写「—」。',
+      '给了 history：色带上方一行往日刻度，一天一根 1px，越早越淡（昨天全亮，往前 80% / 60% / 45% / 30%）；悬停写日期与分数，整行读屏读 historyLabel。',
+      '给了 readouts：色带下面一排小读数（名字 caption、数 --text-title 15px、单位小字），tone 给涨跌色。',
+      'hero 分量（EmphasisProvider value="hero"）：大读数 --text-display-dense 36px，档名 --text-title；standard 照旧 28px。',
+      'framed={false}：不画自己的底色、描边与内距，放进 PanelFrame 时用。',
     ],
     donts: ['不要在包里算评分：口径与校准由调用方负责，basis 里写明。', '不要传色值：档的颜色是语义 token。'],
-    composition: 'SentimentGauge\n  读数 · 档名\n  五档色带（含标记）\n  口径说明\n  今昨对比表',
+    composition:
+      'SentimentGauge\n  读数 · 档名\n  往日刻度（history）\n  五档色带（含标记）\n  小读数（readouts）\n  口径说明\n  今昨对比表',
     keys: [],
   },
   {
@@ -11923,6 +11966,8 @@ export const PAGES: readonly DocPage[] = [
       '给了 onSelect 行是按钮；selectedId 那一行高亮并标 aria-pressed。',
       '给了 currentSymbol 顶栏多一个「只看当前品种」勾选：勾上只列这个品种的行，类型条数与总条数都按筛后的算；currentSymbol 换了，筛的对象跟着换。',
       '没有条目：写一行空态文字。',
+      '按下类型胶囊：下沉 1px、缩到 0.97，按下用 --dur-hover 跟手，松开走 snappy 弹回（gamefeel.md「按键下沉」）。',
+      'framed={false}：不画自己的底色、描边与内距，放进 PanelFrame 时用。',
     ],
     donts: [
       '不要拿它读新闻或公告：用 NewsFeed；公司事件用 EventTimeline。',

@@ -10,7 +10,7 @@ export type BoardStrength = {
   name: string
   /** Strength now, in the caller's own measure. 当前强度（口径由调用方定）。 */
   strength: number
-  /** Strength history, oldest first, for the inline line. 强度走势，从旧到新。 */
+  /** Strength history, oldest first, for the inline line or heat strip; with trend="heat" a NaN is a missing period. 强度走势，从旧到新；热力条里 NaN 是缺的一期（空心格）。 */
   series?: readonly number[]
   /** Rank in the previous period (1 is strongest); omit for a newcomer. 上一期名次，新上榜不给。 */
   prevRank?: number

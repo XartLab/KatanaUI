@@ -25,6 +25,7 @@
 | `selectedId` | `string \| null` | `null` | The id of the row currently linked elsewhere (highlighted). |
 | `limit` | `number` | `200` | The most rows drawn; 200 by default. |
 | `height` | `number` | `320` | Height of the scrolling list in px; 320 by default. |
+| `framed` | `boolean` | `true` | Draw its own background and border (default true); false when it sits inside a panel. |
 | `labels` | `MoveFeedLabels` | `cnLabelsZh.moveFeed` | Text pack; the Simplified Chinese default is used when omitted. |
 | `className` | `string` | — | Extra class names. |
 
@@ -148,6 +149,8 @@ export function MoveFeedUsage() {
 - 给了 onSelect 行是按钮；selectedId 那一行高亮并标 aria-pressed。
 - 给了 currentSymbol 顶栏多一个「只看当前品种」勾选：勾上只列这个品种的行，类型条数与总条数都按筛后的算；currentSymbol 换了，筛的对象跟着换。
 - 没有条目：写一行空态文字。
+- 按下类型胶囊：下沉 1px、缩到 0.97，按下用 --dur-hover 跟手，松开走 snappy 弹回（gamefeel.md「按键下沉」）。
+- framed={false}：不画自己的底色、描边与内距，放进 PanelFrame 时用。
 
 ## Don't
 
