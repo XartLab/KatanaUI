@@ -5,18 +5,22 @@
    产品不跟系统的「减少动态效果」（AGENTS.md 的产品底线），所以这里不写 prefers-reduced-motion。
    用单独的 scale、translate 属性，不用 transform：对话框靠 translate 居中，写 transform 会互相挤。 */
 
+/* 弹层的起点在触发器那一侧（连续性，2026-12-06）：位移朝向触发器，跟 transform-origin 的缩放同一个方向——
+   从触发处长出来、收回触发处。以前一律从下方 4px 升起，弹层开在触发器下方时缩放往下长、位移却往上走，两股方向打架。
+   --k-pop-x / --k-pop-y 按 data-side 设（见下面「弹层的方向」）；没有 data-side 的（下拉的 item-aligned 盖在触发器上）只缩放。
+   --k-motion 是 #327 的减少动态效果系数（未合入时取 1）。 */
 @keyframes kc-pop-in {
   from {
     opacity: 0;
-    scale: 0.97;
-    translate: 0 4px;
+    scale: calc(1 - 0.03 * var(--k-motion, 1));
+    translate: calc(var(--k-pop-x, 0px) * var(--k-motion, 1)) calc(var(--k-pop-y, 0px) * var(--k-motion, 1));
   }
 }
 @keyframes kc-pop-out {
   to {
     opacity: 0;
-    scale: 0.97;
-    translate: 0 4px;
+    scale: calc(1 - 0.03 * var(--k-motion, 1));
+    translate: calc(var(--k-pop-x, 0px) * var(--k-motion, 1)) calc(var(--k-pop-y, 0px) * var(--k-motion, 1));
   }
 }
 @keyframes kc-dialog-in {
@@ -55,22 +59,6 @@
     opacity: 0;
   }
 }
-@keyframes kc-accordion-down {
-  from {
-    height: 0;
-  }
-  to {
-    height: var(--accordion-panel-height);
-  }
-}
-@keyframes kc-accordion-up {
-  from {
-    height: var(--accordion-panel-height);
-  }
-  to {
-    height: 0;
-  }
-}
 
 /* 菜单、右键菜单、弹层、提示：从触发它的那一边长出来（Radix Popper 给了 --radix-popper-transform-origin）。入场走 snappy 弹簧，退场 --dur-exit 的 --ease-exit 淡出。 */
 [data-slot='dropdown-menu-content'],
@@ -82,6 +70,24 @@
 }
 [data-slot='tooltip-content'] {
   transform-origin: var(--radix-tooltip-content-transform-origin);
+}
+/* 弹层的方向：位移的起点贴着触发器（开在下方就从上面 4px 落下来，开在左边就从右边 4px 移过来），退场反向收回去。
+   data-side 是 Radix Popper 写的；两个轴都写，免得从带 data-side 的祖先（抽屉）继承到另一个轴。抽屉自己也带 data-side，它不读这两个变量。 */
+[data-side='bottom'] {
+  --k-pop-x: 0px;
+  --k-pop-y: -4px;
+}
+[data-side='top'] {
+  --k-pop-x: 0px;
+  --k-pop-y: 4px;
+}
+[data-side='right'] {
+  --k-pop-x: -4px;
+  --k-pop-y: 0px;
+}
+[data-side='left'] {
+  --k-pop-x: 4px;
+  --k-pop-y: 0px;
 }
 [data-slot='dropdown-menu-content'][data-state='open'],
 [data-slot='dropdown-menu-sub-content'][data-state='open'],
@@ -128,16 +134,45 @@
 [data-slot='alert-dialog-overlay'][data-state='closed'] {
   animation: kc-fade-out var(--dur-exit) var(--ease-exit) both;
 }
-/* 折叠：高度从 0 长到内容高度，收起时反过来（迁移前就是这样写的：keyframes，不是 transition；高度变量换成 UI SDK 的 --accordion-panel-height）。
-   首次渲染就开着的不播：UI SDK 在挂载那一帧把动画直接跳到终点。
-   选择器读 UI SDK 自己写在 DOM 上的 data-open / data-ending-style，不读 data-state：data-state 是 React 渲染后才改的，晚于 UI SDK 开始等动画的那一刻，
-   收起动画挂在 data-state="closed" 上它就看不到、面板当场卸载（实测）。 */
-[data-slot='accordion-content'][data-open] {
-  animation: kc-accordion-down var(--dur-snappy) var(--ease-snappy);
+/* 折叠（手风琴与折叠单项共用，连续性 2026-12-06）：高度在流里变，下面的兄弟跟着被推开、收起时跟着收回，不跳。
+   用 transition 而不是 keyframes：中途反向点一下，从当前高度掉头（keyframes 会从头重放，先跳到满高或 0）。写法照 UI SDK 文档
+   （Accordion / Collapsible 的 Animation 一节）：高度读它量出的 --accordion-panel-height / --collapsible-panel-height，
+   data-starting-style 是打开的第一帧、data-ending-style 一直挂到收完；首次渲染就开着的不播。
+   内容晚于容器：高度先长，里面的字晚 40ms 淡入并从上方 4px 落到位（像从标题行底下抽出来）；收起时字先走（不等），高度随后收。
+   键盘（Enter / Space）触发的展开与收起不播（data-instant，lib/continuity.ts）：一天按几百次的操作不等动画。 */
+:is([data-slot='accordion-content'], [data-slot='collapsible-content']) {
+  transition: height var(--dur-snappy) var(--ease-snappy);
 }
-[data-slot='accordion-content'][data-ending-style] {
-  /* forwards：放完停在 0 高，不回弹一帧再卸载（Radix 的 Presence 卸载前也这么钉住）。 */
-  animation: kc-accordion-up var(--dur-exit) var(--ease-exit) forwards;
+[data-slot='accordion-content'] {
+  height: var(--accordion-panel-height);
+}
+[data-slot='collapsible-content'] {
+  height: var(--collapsible-panel-height);
+}
+:is([data-slot='accordion-content'], [data-slot='collapsible-content']):is([data-starting-style], [data-ending-style]) {
+  height: 0;
+}
+:is([data-slot='accordion-content'], [data-slot='collapsible-content'])[data-ending-style] {
+  transition: height var(--dur-exit) var(--ease-exit);
+}
+:is([data-slot='accordion-content'], [data-slot='collapsible-content']) > * {
+  transition:
+    opacity var(--dur-hover) var(--ease-hover) 40ms,
+    translate var(--dur-snappy) var(--ease-snappy) 40ms;
+}
+:is([data-slot='accordion-content'], [data-slot='collapsible-content']):is([data-starting-style], [data-ending-style])
+  > * {
+  opacity: 0;
+  translate: 0 calc(-4px * var(--k-motion, 1));
+}
+:is([data-slot='accordion-content'], [data-slot='collapsible-content'])[data-ending-style] > * {
+  transition:
+    opacity var(--dur-exit) var(--ease-exit),
+    translate var(--dur-exit) var(--ease-exit);
+}
+[data-instant] > :is([data-slot='accordion-content'], [data-slot='collapsible-content']),
+[data-instant] > :is([data-slot='accordion-content'], [data-slot='collapsible-content']) > * {
+  transition: none;
 }
 /* 开关：圆钮滑过去走 snappy 弹簧（自带一点过冲）；按住时被压扁一点，像真的在推它。 */
 [data-slot='switch-thumb'] {
@@ -154,6 +189,12 @@
   transition:
     translate var(--dur-snappy) var(--ease-snappy),
     width var(--dur-snappy) var(--ease-snappy);
+}
+/* 线型页签的底线：同一条线滑过去，宽度用 scale 变（tabs.tsx）。 */
+[data-slot='tabs-line'] {
+  transition:
+    translate var(--dur-snappy) var(--ease-snappy),
+    scale var(--dur-snappy) var(--ease-snappy);
 }
 /* 滑块：松手后把手与填充走 settle 弹簧落到步进位置（slider.tsx 在松手后的一小段时间里挂 data-settling）；拖动中不带过渡，跟手。 */
 [data-slot='slider'][data-settling] [data-slot='slider-thumb'] {

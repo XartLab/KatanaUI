@@ -391,8 +391,17 @@ export function Docs({ theme, onTheme }: { theme: ThemeName; onTheme: (theme: Th
   }, [id])
   const currentNav = onCoverage || onRendering || onFoundation || pattern ? id : shown?.id
   const crumb = currentNav ? crumbOf(currentNav) : null
+  // 整个文档站是浮层的「舞台」（data-overlay-stage，theme/continuity.css）：对话框、抽屉开着时它往后退一点。
+  // 站点跟着窗口滚，缩放中心要落在视口中心而不是整页中间，滚动时把中心写进 --k-stage-origin。
+  const stage = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const place = () => stage.current?.style.setProperty('--k-stage-origin', `50% calc(${window.scrollY}px + 50vh)`)
+    place()
+    window.addEventListener('scroll', place, { passive: true })
+    return () => window.removeEventListener('scroll', place)
+  }, [])
   return (
-    <div className="gal-shell" data-gallery-theme={theme}>
+    <div className="gal-shell" data-gallery-theme={theme} data-overlay-stage ref={stage}>
       {navOpen && !narrow ? (
         <aside className="gal-side">
           <SideRail

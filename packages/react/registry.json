@@ -229,6 +229,11 @@
           "target": "~/src/katana/ui/theme/consensus-block.css"
         },
         {
+          "path": "src/theme/continuity.css",
+          "type": "registry:file",
+          "target": "~/src/katana/ui/theme/continuity.css"
+        },
+        {
           "path": "src/theme/cost-waterfall.css",
           "type": "registry:file",
           "target": "~/src/katana/ui/theme/cost-waterfall.css"
@@ -952,6 +957,19 @@
       ]
     },
     {
+      "name": "continuity",
+      "type": "registry:lib",
+      "title": "Continuity",
+      "description": "连续性的共用小件：键盘触发的展开、切换不播过渡（keyboardInstant 在宿主上挂 data-instant，指针按下摘掉），Accordion、Collapsible、Tabs 共用。",
+      "files": [
+        {
+          "path": "src/lib/continuity.ts",
+          "type": "registry:lib",
+          "target": "~/src/katana/ui/lib/continuity.ts"
+        }
+      ]
+    },
+    {
       "name": "copy-image",
       "type": "registry:lib",
       "title": "Copy Image",
@@ -1299,6 +1317,19 @@
       ]
     },
     {
+      "name": "trigger-morph",
+      "type": "registry:lib",
+      "title": "Trigger Morph",
+      "description": "DropdownMenuContent 的 morph：量触发按钮相对菜单的位移、缩放与圆角补偿写成变量，菜单从按钮本身长出来、收起缩回按钮（useTriggerMorph、morphVars）。",
+      "files": [
+        {
+          "path": "src/lib/trigger-morph.ts",
+          "type": "registry:lib",
+          "target": "~/src/katana/ui/lib/trigger-morph.ts"
+        }
+      ]
+    },
+    {
       "name": "truncation-title",
       "type": "registry:lib",
       "title": "Truncation Title",
@@ -1639,6 +1670,7 @@
       ],
       "registryDependencies": [
         "@katana/cn",
+        "@katana/continuity",
         "@katana/focus",
         "@katana/legacy-attrs",
         "@katana/roving-keys"
@@ -1859,6 +1891,7 @@
       ],
       "registryDependencies": [
         "@katana/cn",
+        "@katana/continuity",
         "@katana/focus",
         "@katana/legacy-attrs"
       ],
@@ -1949,7 +1982,8 @@
         "@katana/cn",
         "@katana/menu-kind",
         "@katana/menu-parts",
-        "@katana/overlay"
+        "@katana/overlay",
+        "@katana/trigger-morph"
       ],
       "files": [
         {
@@ -2458,6 +2492,7 @@
       ],
       "registryDependencies": [
         "@katana/cn",
+        "@katana/continuity",
         "@katana/focus",
         "@katana/legacy-attrs",
         "@katana/roving-keys",

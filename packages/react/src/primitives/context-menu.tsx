@@ -43,9 +43,11 @@ function ContextMenuPortal({ ...props }: ComponentProps<typeof ContextMenuPrimit
 function ContextMenuContent({ className, ...props }: ComponentProps<typeof ContextMenuPrimitive.Content>) {
   const cascade = useCascade(props)
   return (
-    <OverlayPortal portal={ContextMenuPrimitive.Portal}>
-      <MenuKindContext value="context">
-        <CascadeContext value={cascade.controller}>
+    // 两个上下文包在 Portal 外面：Radix 菜单的 Portal 用 Presence 包着它的直接子元素等退场动画（asChild 把 ref 挂到子元素上），
+    // 子元素要是上下文 Provider 就挂不上 ref，Presence 量不到动画、收起时当场卸载，退场动画从来没播过（连续性审查 2026-12-06 实测）。
+    <MenuKindContext value="context">
+      <CascadeContext value={cascade.controller}>
+        <OverlayPortal portal={ContextMenuPrimitive.Portal}>
           <ContextMenuPrimitive.Content
             data-slot="context-menu-content"
             className={cn(menuContainerClass, className)}
@@ -56,9 +58,9 @@ function ContextMenuContent({ className, ...props }: ComponentProps<typeof Conte
             {...cascade.contentProps}
             onCloseAutoFocus={keepMovedFocus(props.onCloseAutoFocus)}
           />
-        </CascadeContext>
-      </MenuKindContext>
-    </OverlayPortal>
+        </OverlayPortal>
+      </CascadeContext>
+    </MenuKindContext>
   )
 }
 

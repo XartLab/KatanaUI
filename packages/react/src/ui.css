@@ -11,6 +11,8 @@
 /* Graphite 下浮层玻璃、圆角分档、菜单与对话框留白（#130）：排在材质、菜单、对话框之后。 */
 @import './theme/graphite.css';
 @import './theme/motion.css';
+/* 连续性：跨件的协同（触发器按住、浮层升起底层后退、图标按钮展开成菜单），排在各件动效之后。 */
+@import './theme/continuity.css';
 @import './theme/led.css';
 @import './theme/lcd.css';
 @import './theme/kbd.css';

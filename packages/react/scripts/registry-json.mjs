@@ -20,6 +20,10 @@ const TARGET_ROOT = '~/src/katana/ui'
  * 有页的件，说明读页数据（gallery/registry.ts 的 PAGES.summary），这里不写第二份。
  */
 const INTERNAL = {
+  continuity:
+    '连续性的共用小件：键盘触发的展开、切换不播过渡（keyboardInstant 在宿主上挂 data-instant，指针按下摘掉），Accordion、Collapsible、Tabs 共用。',
+  'trigger-morph':
+    'DropdownMenuContent 的 morph：量触发按钮相对菜单的位移、缩放与圆角补偿写成变量，菜单从按钮本身长出来、收起缩回按钮（useTriggerMorph、morphVars）。',
   'label-fit': 'SVG 里名字放不下时的中间截断：量字宽，保留末尾几个字，前面截成省略号（山脊图、斜率图、分层图共用）。',
   'tag-input-model':
     'TagInput 的纯逻辑：草稿与粘贴的拆分（逗号、分号、换行、制表符）、判重（不分大小写）、校验与上限，以及键盘在标签之间怎么走。',

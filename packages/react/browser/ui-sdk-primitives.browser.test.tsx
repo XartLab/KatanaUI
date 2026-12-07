@@ -365,8 +365,8 @@ describe('Collapsible / Accordion / Tabs', () => {
   })
 })
 
-describe('Accordion / Collapsible 的动画（迁移前是 keyframes，不是 transition）', () => {
-  test('展开放 kc-accordion-down、收起放 kc-accordion-up，放完才卸载；首次渲染就开着的不放', async () => {
+describe('Accordion / Collapsible 的动画（高度过渡，连续性 2026-12-06 起是 transition）', () => {
+  test('展开、收起都是高度过渡，收完才卸载；首次渲染就开着的不放', async () => {
     await mount(
       <Accordion type="single" collapsible defaultValue="a">
         <AccordionItem value="a">
@@ -379,31 +379,38 @@ describe('Accordion / Collapsible 的动画（迁移前是 keyframes，不是 tr
         </AccordionItem>
       </Accordion>,
     )
-    const names = (el: Element | null) => el?.getAnimations().map((a) => (a as CSSAnimation).animationName) ?? []
+    const props = (el: Element | null) => el?.getAnimations().map((a) => (a as CSSTransition).transitionProperty) ?? []
     const [a, b] = document.querySelectorAll<HTMLElement>('[data-slot="accordion-trigger"]')
-    await expect.poll(() => names(q('[data-slot="accordion-content"]'))).toEqual([])
-    await userEvent.click(b!)
-    expect(
-      names(document.querySelectorAll('[data-slot="accordion-content"]')[1] ?? null).includes('kc-accordion-down'),
-    ).toBe(true)
-    await userEvent.click(a!)
-    // 甲正在收起：data-ending-style 在、kc-accordion-up 在放；面板还在页上。
-    const closing = document.querySelector('[data-slot="accordion-content"][data-ending-style]')
-    expect(closing).not.toBeNull()
-    expect(names(closing)).toContain('kc-accordion-up')
+    await expect.poll(() => props(q('[data-slot="accordion-content"]'))).toEqual([])
+    // 同步点、轮询等过渡登记上（CI 忙时 userEvent.click 的往返比过渡还长，回来时过渡已经放完，#333 CI）。
+    b!.click()
+    await expect
+      .poll(() => props(document.querySelectorAll('[data-slot="accordion-content"]')[1] ?? null))
+      .toContain('height')
+    a!.click()
+    // 甲正在收起：data-ending-style 在、高度过渡在跑；面板还在页上。
+    await expect
+      .poll(() => props(document.querySelector('[data-slot="accordion-content"][data-ending-style]')))
+      .toContain('height')
     await expect.poll(() => document.querySelectorAll('[data-slot="accordion-content"]').length).toBe(1)
   })
 
-  test('Collapsible 同样：收起放 kc-collapsible-up', async () => {
+  test('Collapsible 同样：收起是高度过渡，收完才卸载', async () => {
     await mount(
       <Collapsible defaultOpen>
         <CollapsibleTrigger>详情</CollapsibleTrigger>
         <CollapsibleContent>内容</CollapsibleContent>
       </Collapsible>,
     )
-    await userEvent.click(q('[data-slot="collapsible-trigger"]'))
-    const closing = document.querySelector('[data-slot="collapsible-content"][data-ending-style]')
-    expect(closing?.getAnimations().map((a) => (a as CSSAnimation).animationName)).toContain('kc-collapsible-up')
+    q('[data-slot="collapsible-trigger"]').click()
+    await expect
+      .poll(() =>
+        document
+          .querySelector('[data-slot="collapsible-content"][data-ending-style]')
+          ?.getAnimations()
+          .map((a) => (a as CSSTransition).transitionProperty),
+      )
+      .toContain('height')
     await expect.poll(() => document.querySelector('[data-slot="collapsible-content"]')).toBeNull()
   })
 
