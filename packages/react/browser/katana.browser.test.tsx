@@ -11,6 +11,7 @@ import { AnimatedTagsUsage } from '../gallery/usage/AnimatedTagsUsage.tsx'
 import { CodeBlockUsage } from '../gallery/usage/CodeBlockUsage.tsx'
 import { CountBadgeUsage } from '../gallery/usage/CountBadgeUsage.tsx'
 import { DitherChartUsage } from '../gallery/usage/DitherChartUsage.tsx'
+import { DotFieldUsage } from '../gallery/usage/DotFieldUsage.tsx'
 import { DotMatrixUsage } from '../gallery/usage/DotMatrixUsage.tsx'
 import { DynamicIslandUsage } from '../gallery/usage/DynamicIslandUsage.tsx'
 import { ExposureSliderUsage } from '../gallery/usage/ExposureSliderUsage.tsx'
@@ -96,6 +97,7 @@ const items: Record<string, React.ReactNode> = {
   loading: <LoadingUsage />,
   'mac-terminal': <MacTerminalUsage />,
   'matrix-orb': <MatrixOrbUsage />,
+  'dot-field': <DotFieldUsage />,
   'measured-skeleton': (
     <div style={{ width: 320 }}>
       <MeasuredSkeleton
@@ -192,6 +194,7 @@ const ready: Record<string, () => boolean> = {
 // matrix-orb 永远在动，走 60 帧（1 秒）；dither-chart 的 900ms 画入是有限的，等第一帧排上（IntersectionObserver 触发）后走到没有帧为止，即演示件的终态。
 const framed: Record<string, (clock: FrameClock) => Promise<void> | void> = {
   'matrix-orb': (clock) => clock.step(60),
+  'dot-field': (clock) => clock.step(60),
   'dither-chart': async (clock) => {
     await waitUntil(() => clock.pending() > 0, 'dither-chart first frame')
     clock.runToIdle()

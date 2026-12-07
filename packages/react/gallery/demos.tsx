@@ -182,6 +182,7 @@ import {
   PasswordInputDemo,
   StatusIconDemo,
 } from './pages/rare.tsx'
+import { DotFieldDemo } from './pages/dot-field.tsx'
 import {
   CodeBlockDemo,
   DurationPickerDemo,
@@ -596,6 +597,7 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
   'status-icon': StatusIconDemo,
   'ai-status': AiStatusDemo,
   'matrix-orb': MatrixOrbDemo,
+  'dot-field': DotFieldDemo,
   'arcade-pixel': ArcadePixelDemo,
   'shader-reveal': ShaderRevealDemo,
   'sdf-blob-transition': SdfBlobTransitionDemo,

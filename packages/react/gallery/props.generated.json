@@ -13491,14 +13491,49 @@
       "source": "src/katana/dither-chart.tsx",
       "props": []
     },
+    "DOT_FIELD_PRESETS": {
+      "kind": "value",
+      "source": "src/katana/dot-field-model.ts",
+      "props": []
+    },
+    "DOT_FIELD_PRESET_NAMES": {
+      "kind": "value",
+      "source": "src/katana/dot-field-model.ts",
+      "props": []
+    },
+    "DOT_LAYOUTS": {
+      "kind": "value",
+      "source": "src/katana/dot-field-model.ts",
+      "props": []
+    },
+    "DOT_PATTERNS": {
+      "kind": "value",
+      "source": "src/katana/dot-field-model.ts",
+      "props": []
+    },
+    "DOT_PATTERN_NAMES": {
+      "kind": "value",
+      "source": "src/katana/dot-field-model.ts",
+      "props": []
+    },
     "DOT_PITCH": {
       "kind": "value",
       "source": "src/katana/dot-matrix.tsx",
       "props": []
     },
+    "DOT_SHAPES": {
+      "kind": "value",
+      "source": "src/katana/dot-field-model.ts",
+      "props": []
+    },
     "DOT_SIZE": {
       "kind": "value",
       "source": "src/katana/dot-matrix.tsx",
+      "props": []
+    },
+    "DOT_TONE_COLOR": {
+      "kind": "value",
+      "source": "src/katana/dot-field-model.ts",
       "props": []
     },
     "DataGrid": {
@@ -17698,6 +17733,436 @@
         }
       ]
     },
+    "DotCell": {
+      "kind": "type",
+      "source": "src/katana/dot-field-model.ts",
+      "props": [
+        {
+          "name": "ix",
+          "type": "number",
+          "required": true,
+          "description": "列号、行号。"
+        },
+        {
+          "name": "iy",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "x",
+          "type": "number",
+          "required": true,
+          "description": "中心位置（CSS 像素，相对左上角）。"
+        },
+        {
+          "name": "y",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "u",
+          "type": "number",
+          "required": true,
+          "description": "盒内坐标：左上 (0, 0)，右下 (1, 1)。"
+        },
+        {
+          "name": "v",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "nx",
+          "type": "number",
+          "required": true,
+          "description": "保持纵横比的坐标：中心 0，短边的边缘 ±1。"
+        },
+        {
+          "name": "ny",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "r",
+          "type": "number",
+          "required": true,
+          "description": "到中心的距离（同 nx、ny 的单位）。"
+        },
+        {
+          "name": "a",
+          "type": "number",
+          "required": true,
+          "description": "角度：正上方 0，顺时针到 1。"
+        },
+        {
+          "name": "k",
+          "type": "number",
+          "required": true,
+          "description": "沿布局路径的次序，0 到 1：圆与环按角度，条与胶囊从左到右，其余按行来回（蛇形）。"
+        }
+      ]
+    },
+    "DotField": {
+      "kind": "component",
+      "source": "src/katana/dot-field.tsx",
+      "props": [
+        {
+          "name": "preset",
+          "type": "DotFieldPreset",
+          "required": false,
+          "description": "A ready-made combination named after a workbench state (loading, connecting, syncing, thinking, streaming, live, progress, done, error, departures…); explicit props override it."
+        },
+        {
+          "name": "pattern",
+          "type": "DotPattern",
+          "required": false,
+          "description": "What lights up over time."
+        },
+        {
+          "name": "layout",
+          "type": "DotLayout",
+          "required": false,
+          "description": "How the cells are arranged."
+        },
+        {
+          "name": "shape",
+          "type": "DotShape",
+          "required": false,
+          "description": "What each dot looks like; square is the system's dot-matrix signature."
+        },
+        {
+          "name": "cols",
+          "type": "number",
+          "required": false,
+          "description": "Columns of the lattice."
+        },
+        {
+          "name": "rows",
+          "type": "number",
+          "required": false,
+          "description": "Rows of the lattice."
+        },
+        {
+          "name": "pitch",
+          "type": "number",
+          "required": false,
+          "default": "DOT_PITCH",
+          "description": "Distance between dot centers in CSS px (default 6)."
+        },
+        {
+          "name": "size",
+          "type": "number",
+          "required": false,
+          "default": "DOT_SIZE",
+          "description": "Dot edge in CSS px (default 4)."
+        },
+        {
+          "name": "value",
+          "type": "number",
+          "required": false,
+          "description": "Progress from 0 to 1 for fill / progress; when given the field is a progressbar."
+        },
+        {
+          "name": "level",
+          "type": "number",
+          "required": false,
+          "description": "Input level from 0 to 1 for equalizer / pulse."
+        },
+        {
+          "name": "text",
+          "type": "string",
+          "required": false,
+          "description": "Text for the text pattern (5×7 glyphs; scrolls when it does not fit)."
+        },
+        {
+          "name": "speed",
+          "type": "number",
+          "required": false,
+          "description": "Speed multiplier (default 1)."
+        },
+        {
+          "name": "tone",
+          "type": "DotTone",
+          "required": false,
+          "description": "Semantic color; ignored when color is given."
+        },
+        {
+          "name": "color",
+          "type": "string",
+          "required": false,
+          "description": "Any CSS color or var(token)."
+        },
+        {
+          "name": "ghost",
+          "type": "number",
+          "required": false,
+          "default": "0.12",
+          "description": "Opacity of unlit dots, 0 hides them (default 0.12)."
+        },
+        {
+          "name": "render",
+          "type": "'alpha' | 'size'",
+          "required": false,
+          "default": "'alpha'",
+          "description": "Map brightness to opacity (alpha) or to dot size (size)."
+        },
+        {
+          "name": "seed",
+          "type": "number",
+          "required": false,
+          "default": "1",
+          "description": "Seed for the random patterns (rain, sparkle, life…)."
+        },
+        {
+          "name": "paused",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Freeze the current frame."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name (required)."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class name on the root."
+        }
+      ]
+    },
+    "DotFieldConfig": {
+      "kind": "type",
+      "source": "src/katana/dot-field-model.ts",
+      "props": [
+        {
+          "name": "pattern",
+          "type": "DotPattern",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "layout",
+          "type": "DotLayout",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "shape",
+          "type": "DotShape",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "cols",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "rows",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "tone",
+          "type": "DotTone",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "speed",
+          "type": "number",
+          "required": true,
+          "description": ""
+        }
+      ]
+    },
+    "DotFieldPreset": {
+      "kind": "type",
+      "source": "src/katana/dot-field-model.ts",
+      "props": []
+    },
+    "DotFieldProps": {
+      "kind": "type",
+      "source": "src/katana/dot-field.tsx",
+      "props": [
+        {
+          "name": "preset",
+          "type": "DotFieldPreset",
+          "required": false,
+          "description": "A ready-made combination named after a workbench state (loading, connecting, syncing, thinking, streaming, live, progress, done, error, departures…); explicit props override it."
+        },
+        {
+          "name": "pattern",
+          "type": "DotPattern",
+          "required": false,
+          "description": "What lights up over time."
+        },
+        {
+          "name": "layout",
+          "type": "DotLayout",
+          "required": false,
+          "description": "How the cells are arranged."
+        },
+        {
+          "name": "shape",
+          "type": "DotShape",
+          "required": false,
+          "description": "What each dot looks like; square is the system's dot-matrix signature."
+        },
+        {
+          "name": "cols",
+          "type": "number",
+          "required": false,
+          "description": "Columns of the lattice."
+        },
+        {
+          "name": "rows",
+          "type": "number",
+          "required": false,
+          "description": "Rows of the lattice."
+        },
+        {
+          "name": "pitch",
+          "type": "number",
+          "required": false,
+          "description": "Distance between dot centers in CSS px (default 6)."
+        },
+        {
+          "name": "size",
+          "type": "number",
+          "required": false,
+          "description": "Dot edge in CSS px (default 4)."
+        },
+        {
+          "name": "value",
+          "type": "number",
+          "required": false,
+          "description": "Progress from 0 to 1 for fill / progress; when given the field is a progressbar."
+        },
+        {
+          "name": "level",
+          "type": "number",
+          "required": false,
+          "description": "Input level from 0 to 1 for equalizer / pulse."
+        },
+        {
+          "name": "text",
+          "type": "string",
+          "required": false,
+          "description": "Text for the text pattern (5×7 glyphs; scrolls when it does not fit)."
+        },
+        {
+          "name": "speed",
+          "type": "number",
+          "required": false,
+          "description": "Speed multiplier (default 1)."
+        },
+        {
+          "name": "tone",
+          "type": "DotTone",
+          "required": false,
+          "description": "Semantic color; ignored when color is given."
+        },
+        {
+          "name": "color",
+          "type": "string",
+          "required": false,
+          "description": "Any CSS color or var(token)."
+        },
+        {
+          "name": "ghost",
+          "type": "number",
+          "required": false,
+          "description": "Opacity of unlit dots, 0 hides them (default 0.12)."
+        },
+        {
+          "name": "render",
+          "type": "'alpha' | 'size'",
+          "required": false,
+          "description": "Map brightness to opacity (alpha) or to dot size (size)."
+        },
+        {
+          "name": "seed",
+          "type": "number",
+          "required": false,
+          "description": "Seed for the random patterns (rain, sparkle, life…)."
+        },
+        {
+          "name": "paused",
+          "type": "boolean",
+          "required": false,
+          "description": "Freeze the current frame."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name (required)."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class name on the root."
+        }
+      ]
+    },
+    "DotLattice": {
+      "kind": "type",
+      "source": "src/katana/dot-field-model.ts",
+      "props": [
+        {
+          "name": "cells",
+          "type": "readonly DotCell[]",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "cols",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "rows",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "width",
+          "type": "number",
+          "required": true,
+          "description": "整片的大小（CSS 像素）。"
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "layout",
+          "type": "DotLayout",
+          "required": true,
+          "description": ""
+        }
+      ]
+    },
+    "DotLayout": {
+      "kind": "type",
+      "source": "src/katana/dot-field-model.ts",
+      "props": []
+    },
     "DotMatrix": {
       "kind": "component",
       "source": "src/katana/dot-matrix.tsx",
@@ -17716,6 +18181,21 @@
           "description": "Fill color of the dots."
         }
       ]
+    },
+    "DotPattern": {
+      "kind": "type",
+      "source": "src/katana/dot-field-model.ts",
+      "props": []
+    },
+    "DotShape": {
+      "kind": "type",
+      "source": "src/katana/dot-field-model.ts",
+      "props": []
+    },
+    "DotTone": {
+      "kind": "type",
+      "source": "src/katana/dot-field-model.ts",
+      "props": []
     },
     "DragonSeat": {
       "kind": "type",
@@ -21589,6 +22069,36 @@
       "kind": "component",
       "source": "src/primitives/field.tsx",
       "props": []
+    },
+    "FieldInput": {
+      "kind": "type",
+      "source": "src/katana/dot-field-model.ts",
+      "props": [
+        {
+          "name": "value",
+          "type": "number",
+          "required": false,
+          "description": "进度 0 到 1；fill、progress 用它，不给就是不定长的循环。"
+        },
+        {
+          "name": "level",
+          "type": "number",
+          "required": false,
+          "description": "电平 0 到 1；equalizer、pulse 跟它走。"
+        },
+        {
+          "name": "text",
+          "type": "string",
+          "required": false,
+          "description": "text 图案的文字。"
+        },
+        {
+          "name": "seed",
+          "type": "number",
+          "required": true,
+          "description": ""
+        }
+      ]
     },
     "FieldLabel": {
       "kind": "component",
@@ -71560,6 +72070,11 @@
         }
       ]
     },
+    "buildLattice": {
+      "kind": "function",
+      "source": "src/katana/dot-field-model.ts",
+      "props": []
+    },
     "buildPageRange": {
       "kind": "function",
       "source": "src/primitives/pagination.tsx",
@@ -74222,6 +74737,108 @@
       "kind": "function",
       "source": "src/ai/running-now.tsx",
       "props": []
+    },
+    "sampleField": {
+      "kind": "function",
+      "source": "src/katana/dot-field-model.ts",
+      "props": [
+        {
+          "name": "cells",
+          "type": "readonly DotCell[]",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "cols",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "rows",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "width",
+          "type": "number",
+          "required": true,
+          "description": "整片的大小（CSS 像素）。"
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "layout",
+          "type": "DotLayout",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "value",
+          "type": "number",
+          "required": false,
+          "description": "进度 0 到 1；fill、progress 用它，不给就是不定长的循环。"
+        },
+        {
+          "name": "level",
+          "type": "number",
+          "required": false,
+          "description": "电平 0 到 1；equalizer、pulse 跟它走。"
+        },
+        {
+          "name": "text",
+          "type": "string",
+          "required": false,
+          "description": "text 图案的文字。"
+        },
+        {
+          "name": "seed",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "grid",
+          "type": "Uint8Array",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "prev",
+          "type": "Uint8Array",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "generation",
+          "type": "number",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "lastStep",
+          "type": "number",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "glyph",
+          "type": "number[][]",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "glyphText",
+          "type": "string",
+          "required": false,
+          "description": ""
+        }
+      ]
     },
     "scatterLayout": {
       "kind": "function",
