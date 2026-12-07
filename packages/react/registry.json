@@ -619,6 +619,11 @@
           "target": "~/src/katana/ui/theme/quote-table.css"
         },
         {
+          "path": "src/theme/radar-chart.css",
+          "type": "registry:file",
+          "target": "~/src/katana/ui/theme/radar-chart.css"
+        },
+        {
           "path": "src/theme/range-bar.css",
           "type": "registry:file",
           "target": "~/src/katana/ui/theme/range-bar.css"
@@ -7886,6 +7891,39 @@
           "path": "src/quant/quantile-model.ts",
           "type": "registry:component",
           "target": "~/src/katana/ui/quant/quantile-model.ts"
+        }
+      ]
+    },
+    {
+      "name": "radar-chart",
+      "type": "registry:component",
+      "title": "Radar Chart",
+      "description": "N 根轴（至少 3 根）从正上方顺时针排，0 到 max 的多边形刻度环，一条读数多边形，可叠一条虚线对照多边形（昨日、N 日均值）。每根轴的名字下面直接写读数，不用悬停也读得出；悬停或方向键聚焦一根轴，轴线与顶点加亮、读数行写整句。中心插槽放调用方的内容（总分与档位）。缺数的轴画虚线、写「—」，多边形在它两边断开、不填色，不拿 0 充数。容器窄于 240px 或轴少于 3 根时改画条形读数。画法参照 tick-stock-panel 的 EmotionRadar（MIT），实现原创。",
+      "registryDependencies": [
+        "@katana/chart-kit",
+        "@katana/cn",
+        "@katana/label-fit",
+        "@katana/radar-model",
+        "@katana/text-measure"
+      ],
+      "files": [
+        {
+          "path": "src/quant/radar-chart.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/quant/radar-chart.tsx"
+        }
+      ]
+    },
+    {
+      "name": "radar-model",
+      "type": "registry:component",
+      "title": "Radar Model",
+      "description": "N 根轴（至少 3 根）从正上方顺时针排，0 到 max 的多边形刻度环，一条读数多边形，可叠一条虚线对照多边形（昨日、N 日均值）。每根轴的名字下面直接写读数，不用悬停也读得出；悬停或方向键聚焦一根轴，轴线与顶点加亮、读数行写整句。中心插槽放调用方的内容（总分与档位）。缺数的轴画虚线、写「—」，多边形在它两边断开、不填色，不拿 0 充数。容器窄于 240px 或轴少于 3 根时改画条形读数。画法参照 tick-stock-panel 的 EmotionRadar（MIT），实现原创。",
+      "files": [
+        {
+          "path": "src/quant/radar-model.ts",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/quant/radar-model.ts"
         }
       ]
     },
