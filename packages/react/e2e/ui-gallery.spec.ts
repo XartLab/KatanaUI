@@ -1074,6 +1074,11 @@ for (const theme of THEMES) {
       const trigger = page.locator('[data-slot="dropdown-menu-sub-trigger"]')
       // 菜单已开：时钟停住，之后只按测试给的毫秒数往前走。
       await page.clock.pauseAt(new Date(Date.now() + 10_000))
+      // 入场动画放完再量位置：假时钟下 kc-pop-in 停在半路，菜单还在往终点挪（#333：入场位移改成朝向触发器后，开在下方的菜单从上面 4px 落下来，
+      // 半路量到的「更多」比终点高几像素，box.y + 5 落到上一行，悬停打不中）。量的应该是静止的菜单。
+      await page.evaluate(() => {
+        for (const a of document.getAnimations()) a.finish()
+      })
       return {
         trigger,
         below: page.getByRole('menuitem', { name: '删除看板' }),
@@ -1105,12 +1110,13 @@ for (const theme of THEMES) {
     test('子菜单安全三角：斜着朝二级走、路过下一行不换不闪；直着往下走就收', async ({ page }) => {
       const { trigger, below, csv, image } = await openSubMenu(page)
       const from = (await trigger.boundingBox())!
-      // 离触发器右缘 68px：入场放完后量，60px 时那条直线在「删除看板」高度上离行右缘只差不到 2px（#276 的 CI 两套主题都差 1–2px），往左挪留出余量，仍在 77px 保护带内。
-      const start = { x: from.x + from.width - 68, y: from.y + from.height / 2 }
+      // 起点离触发器右缘 80px、终点压到二级末项的底边（见下 end）：入场放完后量，原来 -60 / -6 时那条直线在「删除看板」高度上
+      // 离行右缘只差 1–3px（main #276 的 CI 量过两套主题，挪到 -68；#333 的入场位移改朝向触发器后再挪到 -80、终点 -2），仍在 77px 保护带内。
+      const start = { x: from.x + from.width - 80, y: from.y + from.height / 2 }
       await page.mouse.move(start.x, start.y, { steps: 4 })
       await page.clock.runFor(300)
       await expect(csv).toBeVisible()
-      // 二级还在入场（位移动画）时量框，终点偏几像素，前提那条判断就在 516 上下摇（#276 的 CI）。等有限的动画放完再量。
+      // 二级还在入场（位移动画）时量框，终点偏几像素，前提那条判断就在行右缘上下摇（#276 的 CI）。等有限的动画放完再量。
       // page.clock 停着，requestAnimationFrame 不走，不能用 waitForFunction 轮询；动画的 finished 不受它管。
       await page.evaluate(() =>
         Promise.all(
@@ -1123,7 +1129,7 @@ for (const theme of THEMES) {
       const target = (await csv.boundingBox())!
       const row = (await below.boundingBox())!
       // 终点在二级末项的下半截：斜率够缓，直线才会先压过下面一行再进二级
-      const end = { x: target.x + 8, y: target.y + target.height - 6 }
+      const end = { x: target.x + 8, y: target.y + target.height - 2 }
       // 前提：这条直线真的压过「删除看板」那一行（在那一行的高度上，x 还在菜单里），不然测不到「路过下一行」。
       const yMid = row.y + row.height / 2
       const xAtRow = start.x + ((end.x - start.x) * (yMid - start.y)) / (end.y - start.y)
@@ -8999,8 +9005,8 @@ test('SUI-B Collapsible：点标题展开收起，内容高度从 0 长出来', 
   await expect(content).toBeHidden()
   await trigger.click()
   await expect(content).toBeVisible()
-  // 入场用的是 height 动画（kc-collapsible-down，keyframes；UI SDK 量出的 --collapsible-panel-height 当高度）。
-  expect(await content.evaluate((el) => getComputedStyle(el).animationName)).toBe('kc-collapsible-down')
+  // 入场是高度过渡（transition，中途反向能从当前高度掉头；UI SDK 量出的 --collapsible-panel-height 当高度）。
+  expect(await content.evaluate((el) => getComputedStyle(el).transitionProperty)).toContain('height')
   // 高度在动画里从 0 长出来，CI 忙时刚点完可能才长到一半：等它长够。
   await expect.poll(async () => (await content.boundingBox())?.height ?? 0).toBeGreaterThan(20)
 })
@@ -9287,7 +9293,8 @@ test('SUI-B 并入已有件：页签内容淡入、对话框头身脚依次进�
   expect(await panel.evaluate((el) => getComputedStyle(el).animationName)).toBe('none')
   await section(page, 'tabs').getByRole('tab', { name: '成交额榜', exact: true }).click()
   await expect(panel).toContainText('成交额榜的内容')
-  await expect(panel).toHaveCSS('animation-name', 'kc-fade-in')
+  // 页签内容带方向滑入（kc-tab-in，往右的页签 --k-tab-x 是 8px；连续性 #332，原来是纯淡入 kc-fade-in）。
+  await expect(panel).toHaveCSS('animation-name', 'kc-tab-in')
   await open(page, THEMES[0], 'dialog')
   await section(page, 'dialog').getByRole('button').first().click()
   const head = page.locator('[data-slot="dialog-content"] > [data-slot="dialog-header"]').first()

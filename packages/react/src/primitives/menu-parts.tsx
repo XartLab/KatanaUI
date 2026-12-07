@@ -174,15 +174,19 @@ export function mergeRefs<T>(...refs: (Ref<T> | undefined)[]) {
 }
 
 /** 父菜单容器（DropdownMenuContent、ContextMenuContent）用：建一个控制器，返回它与要并进 Content 的属性。 */
-export function useCascade(props: {
-  ref?: Ref<HTMLDivElement>
-  onPointerMoveCapture?: PointerEventHandler<HTMLDivElement>
-  onDragOverCapture?: DragEventHandler<HTMLDivElement>
-  onKeyDownCapture?: KeyboardEventHandler<HTMLDivElement>
-}) {
+export function useCascade(
+  props: {
+    ref?: Ref<HTMLDivElement>
+    onPointerMoveCapture?: PointerEventHandler<HTMLDivElement>
+    onDragOverCapture?: DragEventHandler<HTMLDivElement>
+    onKeyDownCapture?: KeyboardEventHandler<HTMLDivElement>
+  },
+  /** 另一个要挂到内容上的 ref（DropdownMenuContent 的 morph 量位置用），要稳定。 */
+  extraRef?: Ref<HTMLDivElement>,
+) {
   const [controller] = useState(() => new CascadeController())
   // 稳定的 ref 函数：每次渲染换一个会让 React 先卸后装，控制器的计时与保护就被清掉。
-  const ref = useMemo(() => mergeRefs(props.ref, controller.attach), [props.ref, controller])
+  const ref = useMemo(() => mergeRefs(props.ref, extraRef, controller.attach), [props.ref, extraRef, controller])
   return {
     controller,
     contentProps: {
