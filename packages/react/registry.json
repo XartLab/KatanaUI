@@ -379,6 +379,11 @@
           "target": "~/src/katana/ui/theme/graphite.css"
         },
         {
+          "path": "src/theme/heat-strip.css",
+          "type": "registry:file",
+          "target": "~/src/katana/ui/theme/heat-strip.css"
+        },
+        {
           "path": "src/theme/hold-to-confirm.css",
           "type": "registry:file",
           "target": "~/src/katana/ui/theme/hold-to-confirm.css"
@@ -622,6 +627,11 @@
           "path": "src/theme/quote-table.css",
           "type": "registry:file",
           "target": "~/src/katana/ui/theme/quote-table.css"
+        },
+        {
+          "path": "src/theme/radar-chart.css",
+          "type": "registry:file",
+          "target": "~/src/katana/ui/theme/radar-chart.css"
         },
         {
           "path": "src/theme/range-bar.css",
@@ -2970,6 +2980,41 @@
       ]
     },
     {
+      "name": "dot-field-model",
+      "type": "registry:lib",
+      "title": "Dot Field Model",
+      "description": "一个引擎画所有点阵动效：25 个图案（加载、雷达、蛇形、均衡器、心电、进度、完成 / 出错、站牌文字、生命游戏……）× 7 种布局 × 8 种点形，常用搭配收成 14 个按工作台状态起名的预设（connecting、syncing、thinking、streaming、live、progress、done、error、departures……）。全页共用一个动画循环，不在视口里的不画；点按设备像素取整，方点边缘不糊。思路学自 Dots Engine（dotsengine.dev），实现原创。",
+      "registryDependencies": [
+        "@katana/arcade-pixel-sprites",
+        "@katana/dot-matrix"
+      ],
+      "files": [
+        {
+          "path": "src/katana/dot-field-model.ts",
+          "type": "registry:lib",
+          "target": "~/src/katana/ui/katana/dot-field-model.ts"
+        }
+      ]
+    },
+    {
+      "name": "dot-field",
+      "type": "registry:component",
+      "title": "Dot Field",
+      "description": "一个引擎画所有点阵动效：25 个图案（加载、雷达、蛇形、均衡器、心电、进度、完成 / 出错、站牌文字、生命游戏……）× 7 种布局 × 8 种点形，常用搭配收成 14 个按工作台状态起名的预设（connecting、syncing、thinking、streaming、live、progress、done、error、departures……）。全页共用一个动画循环，不在视口里的不画；点按设备像素取整，方点边缘不糊。思路学自 Dots Engine（dotsengine.dev），实现原创。",
+      "registryDependencies": [
+        "@katana/cn",
+        "@katana/dot-field-model",
+        "@katana/dot-matrix"
+      ],
+      "files": [
+        {
+          "path": "src/katana/dot-field.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/katana/dot-field.tsx"
+        }
+      ]
+    },
+    {
       "name": "dot-matrix",
       "type": "registry:component",
       "title": "Dot Matrix",
@@ -4870,6 +4915,22 @@
           "path": "src/quotes/gauge-bar.tsx",
           "type": "registry:component",
           "target": "~/src/katana/ui/quotes/gauge-bar.tsx"
+        }
+      ]
+    },
+    {
+      "name": "heat-strip",
+      "type": "registry:component",
+      "title": "Heat Strip",
+      "description": "一行等宽小格，一格一天（或一期），格的深浅是这一天的量；放进表格的一格看「近 20 日热度」这类节奏。大小用中性前景色五档浓度（--k-heat-1..5，跟 CalendarHeatmap、ThemeHeatMatrix 同一套，不用橙），有正负时用发散色（跟 data-updown）；缺的一期画空心格，不当成 0；最后一格（今天）顶上一道 2px 标记。A 股分析格子模式页补的通用件。",
+      "registryDependencies": [
+        "@katana/cn"
+      ],
+      "files": [
+        {
+          "path": "src/quotes/heat-strip.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/quotes/heat-strip.tsx"
         }
       ]
     },
@@ -7925,6 +7986,39 @@
       ]
     },
     {
+      "name": "radar-chart",
+      "type": "registry:component",
+      "title": "Radar Chart",
+      "description": "N 根轴（至少 3 根）从正上方顺时针排，0 到 max 的多边形刻度环，一条读数多边形，可叠一条虚线对照多边形（昨日、N 日均值）。每根轴的名字下面直接写读数，不用悬停也读得出；悬停或方向键聚焦一根轴，轴线与顶点加亮、读数行写整句。中心插槽放调用方的内容（总分与档位）。缺数的轴画虚线、写「—」，多边形在它两边断开、不填色，不拿 0 充数。容器窄于 240px 或轴少于 3 根时改画条形读数。画法参照 tick-stock-panel 的 EmotionRadar（MIT），实现原创。",
+      "registryDependencies": [
+        "@katana/chart-kit",
+        "@katana/cn",
+        "@katana/label-fit",
+        "@katana/radar-model",
+        "@katana/text-measure"
+      ],
+      "files": [
+        {
+          "path": "src/quant/radar-chart.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/quant/radar-chart.tsx"
+        }
+      ]
+    },
+    {
+      "name": "radar-model",
+      "type": "registry:component",
+      "title": "Radar Model",
+      "description": "N 根轴（至少 3 根）从正上方顺时针排，0 到 max 的多边形刻度环，一条读数多边形，可叠一条虚线对照多边形（昨日、N 日均值）。每根轴的名字下面直接写读数，不用悬停也读得出；悬停或方向键聚焦一根轴，轴线与顶点加亮、读数行写整句。中心插槽放调用方的内容（总分与档位）。缺数的轴画虚线、写「—」，多边形在它两边断开、不填色，不拿 0 充数。容器窄于 240px 或轴少于 3 根时改画条形读数。画法参照 tick-stock-panel 的 EmotionRadar（MIT），实现原创。",
+      "files": [
+        {
+          "path": "src/quant/radar-model.ts",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/quant/radar-model.ts"
+        }
+      ]
+    },
+    {
       "name": "research-color",
       "type": "registry:component",
       "title": "Research Color",
@@ -8597,7 +8691,8 @@
       "registryDependencies": [
         "@katana/cn",
         "@katana/cn-labels",
-        "@katana/cn-value"
+        "@katana/cn-value",
+        "@katana/emphasis"
       ],
       "files": [
         {
@@ -9656,10 +9751,15 @@
       "type": "registry:component",
       "title": "Board Strength Rank",
       "description": "开盘啦「板块强度」对照（#11）：DataGrid 一行一个板块，按调用方给的强度从高到低（同分保持传入次序）：名次（粗体）与名次变化（▲n 升、▼n 降、新上榜，跟上一期名次比）、板块名、强度数值、行内强度线（Sparkline line 画法、96 × 20、不交互）、涨停只数、涨跌幅。强度口径不在件里。",
+      "dependencies": [
+        "motion@14.9.0"
+      ],
       "registryDependencies": [
         "@katana/change-text",
         "@katana/cn",
         "@katana/data-grid",
+        "@katana/heat-strip",
+        "@katana/motion",
         "@katana/quant-format",
         "@katana/sparkline"
       ],

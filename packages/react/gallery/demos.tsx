@@ -127,6 +127,7 @@ import { FlowSankeyDemo, VintageSeriesDemo } from './pages/flows.tsx'
 import { MarketBrowserDemo } from './pages/market-browser.tsx'
 import { StrategyLauncherDemo } from './pages/strategy-launcher.tsx'
 import { FloatingWindowDemo } from './pages/floating-window.tsx'
+import { HeatStripDemo } from './pages/heat-strip.tsx'
 import { KeyStatsDemo, PeerCardsDemo, PerformanceStripDemo, RangeBarTvDemo, WatchlistDemo } from './pages/overview.tsx'
 import {
   CompanyProfileDemo,
@@ -182,6 +183,7 @@ import {
   PasswordInputDemo,
   StatusIconDemo,
 } from './pages/rare.tsx'
+import { DotFieldDemo } from './pages/dot-field.tsx'
 import {
   CodeBlockDemo,
   DurationPickerDemo,
@@ -221,6 +223,7 @@ import {
   SlopeChartDemo,
   UptimeBarsDemo,
 } from './pages/distribution.tsx'
+import { RadarChartDemo } from './pages/radar.tsx'
 import {
   CheckboxGroupDemo,
   InputGroupDemo,
@@ -595,6 +598,7 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
   'status-icon': StatusIconDemo,
   'ai-status': AiStatusDemo,
   'matrix-orb': MatrixOrbDemo,
+  'dot-field': DotFieldDemo,
   'arcade-pixel': ArcadePixelDemo,
   'shader-reveal': ShaderRevealDemo,
   'sdf-blob-transition': SdfBlobTransitionDemo,
@@ -675,6 +679,7 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
   ),
   'price-tag': PriceTagDemo,
   'quote-card': QuoteCardDemo,
+  'heat-strip': HeatStripDemo,
   'range-bar': () => (
     <>
       <RangeBarDemo />
@@ -695,6 +700,7 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
   ridgeline: RidgelineDemo,
   'quantile-layers': QuantileLayersDemo,
   'slope-chart': SlopeChartDemo,
+  'radar-chart': RadarChartDemo,
   'connected-scatter': ConnectedScatterDemo,
   'symbol-galaxy': SymbolGalaxyDemo,
   'status-bar': StatusBarDemo,

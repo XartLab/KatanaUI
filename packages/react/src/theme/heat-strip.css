@@ -1,0 +1,62 @@
+/* SPDX-License-Identifier: MIT */
+/* 行内热力条（HeatStrip）：一行等宽小格，格间 1px 缝（dataviz.md §3「热力格：格间 1px 缝」）。顺序档读 --k-heat-1..5（主文字色五档浓度，
+   跟 CalendarHeatmap 换手视图、ThemeHeatMatrix 同一套；seq-* 是品牌橙，橙只给焦点，#50），0 档读 --chart-grid（接近面板色，dataviz.md「低值接近面板色」）；发散色读 --div-*-100 / -200 / 满色（跟 data-updown 换红绿）。
+   缺的一期只画 1px 内描边的空心格，不当成 0。今天（最后一格）顶上一道 2px 主文字色的标记，不改格子的颜色。不动：数据面不加动效。 */
+.k-hstrip {
+  display: inline-grid;
+  grid-auto-flow: column;
+  gap: 1px;
+  align-items: stretch;
+  vertical-align: middle;
+}
+.k-hstrip-cell {
+  position: relative;
+  display: block;
+  border-radius: var(--radius-0);
+  background: var(--chart-grid);
+}
+.k-hstrip-cell[data-missing] {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--chart-grid);
+}
+.k-hstrip-cell[data-level='1'] {
+  background: var(--k-heat-1);
+}
+.k-hstrip-cell[data-level='2'] {
+  background: var(--k-heat-2);
+}
+.k-hstrip-cell[data-level='3'] {
+  background: var(--k-heat-3);
+}
+.k-hstrip-cell[data-level='4'] {
+  background: var(--k-heat-4);
+}
+.k-hstrip-cell[data-level='5'] {
+  background: var(--k-heat-5);
+}
+.k-hstrip[data-mode='diverging'] .k-hstrip-cell[data-level='1'] {
+  background: var(--div-pos-100);
+}
+.k-hstrip[data-mode='diverging'] .k-hstrip-cell[data-level='2'] {
+  background: var(--div-pos-200);
+}
+.k-hstrip[data-mode='diverging'] .k-hstrip-cell[data-level='3'] {
+  background: var(--div-pos);
+}
+.k-hstrip[data-mode='diverging'] .k-hstrip-cell[data-level='-1'] {
+  background: var(--div-neg-100);
+}
+.k-hstrip[data-mode='diverging'] .k-hstrip-cell[data-level='-2'] {
+  background: var(--div-neg-200);
+}
+.k-hstrip[data-mode='diverging'] .k-hstrip-cell[data-level='-3'] {
+  background: var(--div-neg);
+}
+.k-hstrip-cell[data-last]::before {
+  position: absolute;
+  inset: -3px 0 auto;
+  height: 2px;
+  border-radius: var(--radius-0);
+  background: var(--k-content-primary-foreground);
+  content: '';
+}

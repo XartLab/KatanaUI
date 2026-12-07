@@ -19,6 +19,7 @@ import {
 
 // 异动时间流（#110，盘口异动的看盘流，样子是 Graphite 的）：一行一条，时间 · 名称 · 类型胶囊 · 数值；新的从顶上进（按时间从新到旧排，新来的那一行淡入一下）。
 // 类型胶囊按涨 / 跌 / 量 / 板着色（涨跌读 --pnl-up / --pnl-down 跟 data-updown，量是中性强调，板是警示色）；顶上一排类型多选筛（点一个只看它，再点取消，一个都没选是全部）。
+// 筛选胶囊有按下的重量（gamefeel.md §2）：按下 1px 下沉、略缩，松开按 snappy 弹回；framed={false} 放进面板时不套卡。
 // 点行触发 onSelect（联动个股页、K 线）；selectedId 标出当前联动的那一行。不带数据：条目由调用方给；文字走 labels，类型名也走 labels.types。
 
 export type MoveFeedProps = {
@@ -88,6 +89,11 @@ export type MoveFeedProps = {
    */
   height?: number
   /**
+   * Draw its own background and border (default true); false when it sits inside a panel.
+   * 画自己的底色与描边（默认画）；放进面板时传 false，不套卡。
+   */
+  framed?: boolean
+  /**
    * Text pack; the Simplified Chinese default is used when omitted.
    * 文案；不传用简体中文默认。
    */
@@ -110,6 +116,7 @@ export function MoveFeed({
   selectedId = null,
   limit = 200,
   height = 320,
+  framed = true,
   labels = cnLabelsZh.moveFeed,
   className,
 }: MoveFeedProps) {
@@ -141,7 +148,12 @@ export function MoveFeed({
   }
 
   return (
-    <section className={cn('k-move', className)} data-slot="move-feed" aria-label={labels.region}>
+    <section
+      className={cn('k-move', className)}
+      data-slot="move-feed"
+      data-framed={framed ? undefined : 'false'}
+      aria-label={labels.region}
+    >
       <header className="k-move-head">
         <div className="k-move-chips" role="group" aria-label={labels.filter} data-slot="move-filter">
           <button

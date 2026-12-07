@@ -40,3 +40,41 @@
   padding: var(--space-6);
   color: var(--k-content-secondary-foreground);
 }
+/* 行内热力条（trend="heat"）：格宽 6px、14px 高，左对齐在走势列里。 */
+.k-bsr-heat {
+  display: inline-grid;
+}
+/* 可展开明细（renderDetail）：行首 ▸，展开转 90°，snappy 弹簧（--dur-snappy / --ease-snappy，motion.tokens.json）；不动颜色。
+   明细内容：比行缩进一档（跟名次列对齐），上 6px 下 10px，底色退一档（--k-container-secondary-background，看得出是这一行的下一层）；高度动画在 motion/react 里，这里只管裁切。 */
+.k-bsr-caret {
+  display: inline-block;
+  width: 0;
+  height: 0;
+  border-block: 4px solid transparent;
+  border-inline-start: 5px solid var(--k-content-secondary-foreground);
+  align-self: center;
+  transition: rotate var(--dur-snappy) var(--ease-snappy);
+}
+.k-bsr-caret[data-none] {
+  visibility: hidden;
+}
+.k-bsr-caret[data-open] {
+  rotate: 90deg;
+  border-inline-start-color: var(--k-content-primary-foreground);
+}
+.k-bsr-detail {
+  overflow: hidden;
+  background: var(--k-container-secondary-background);
+}
+.k-bsr-detail > * {
+  padding: 6px var(--space-3) 10px 28px;
+}
+/* 键盘触发的展开收起（data-instant）▸ 也直接到位，跟子行高度一致。 */
+.k-bsr[data-instant] .k-bsr-caret {
+  transition-duration: 0s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .k-bsr-caret {
+    transition-duration: 0s;
+  }
+}

@@ -1108,15 +1108,22 @@ for (const theme of THEMES) {
     test('子菜单安全三角：斜着朝二级走、路过下一行不换不闪；直着往下走就收', async ({ page }) => {
       const { trigger, below, csv, image } = await openSubMenu(page)
       const from = (await trigger.boundingBox())!
-      // 起点靠父项左边一点、终点压到二级末项的底边：二级入场动画放完的位置上，这条直线也确实压过下一行（#333 量过：原来 -60 / -6 只差 1–3px）。
+      // 起点离触发器右缘 80px、终点压到二级末项的底边（见下 end）：入场放完后量，原来 -60 / -6 时那条直线在「删除看板」高度上
+      // 离行右缘只差 1–3px（main #276 的 CI 量过两套主题，挪到 -68；#333 的入场位移改朝向触发器后再挪到 -80、终点 -2），仍在 77px 保护带内。
       const start = { x: from.x + from.width - 80, y: from.y + from.height / 2 }
       await page.mouse.move(start.x, start.y, { steps: 4 })
       await page.clock.runFor(300)
       await expect(csv).toBeVisible()
-      // 二级也是刚开、入场停在半路：同样放完再量。
-      await page.evaluate(() => {
-        for (const a of document.getAnimations()) a.finish()
-      })
+      // 二级还在入场（位移动画）时量框，终点偏几像素，前提那条判断就在行右缘上下摇（#276 的 CI）。等有限的动画放完再量。
+      // page.clock 停着，requestAnimationFrame 不走，不能用 waitForFunction 轮询；动画的 finished 不受它管。
+      await page.evaluate(() =>
+        Promise.all(
+          document
+            .getAnimations()
+            .filter((a) => Number.isFinite(Number(a.effect?.getComputedTiming().endTime)))
+            .map((a) => a.finished.catch(() => undefined)),
+        ),
+      )
       const target = (await csv.boundingBox())!
       const row = (await below.boundingBox())!
       // 终点在二级末项的下半截：斜率够缓，直线才会先压过下面一行再进二级
@@ -1897,10 +1904,11 @@ for (const theme of THEMES) {
       await open(page, theme, 'badge')
       const area = section(page, 'badge')
       const star = area.getByRole('img', { name: '科创板：涨跌幅 20%' })
-      // .k-badge（ui.css 591-602）：micro 档 · 次要文字色 · 行高 1 · 指针 help；.k-badges 间距 space-1。
+      // 徽标是 Tag 的 sm 中性档（theme/badge.css）：micro 档 · 中性状态字 · 指针 help；.k-badges 间距 space-1。
+      // 中性状态字 --k-status-neutral-foreground 在 Console 不等于 ink-300（#215 为对比度单独取色）。
       await expect(star).toHaveText('科')
       await expect(star).toHaveAttribute('title', '科创板：涨跌幅 20%')
-      await expect(star).toHaveCSS('color', await token(page, '--ink-300'))
+      await expect(star).toHaveCSS('color', await token(page, '--k-status-neutral-foreground'))
       await expect(star).toHaveCSS('font-size', await resolved(page, 'font-size', 'var(--text-micro-size)'))
       await expect(star).toHaveCSS('cursor', 'help')
       await expect(area.locator('.k-badges').nth(1)).toHaveCSS(
@@ -4381,8 +4389,10 @@ for (const theme of THEMES) {
       await items.nth(1).click()
       const xs = await slide
       await expect(page.locator('output[data-gallery-theme]')).toHaveText('graphite')
-      const target = xs.at(-1)!
-      expect(target).toBeGreaterThan(before + 100)
+      // 终点不取采样的最后一帧：机器忙时点击晚到，500ms 采样窗结束时弹簧还没停（#276 的 CI 末帧 439 / 531）。等环停到第二张再读。
+      const ringX = async () => (await page.locator(ring).boundingBox())!.x
+      await expect.poll(ringX).toBeGreaterThan(before + 100)
+      const target = await ringX()
       expect(
         xs.some((x) => x > before + 5 && x < target - 5),
         '环中途出现在两张之间',

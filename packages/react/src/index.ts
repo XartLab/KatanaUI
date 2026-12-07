@@ -425,6 +425,27 @@ export { NotificationBell, type NotificationBellProps } from './katana/notificat
 export { StatusIcon, type StatusIconStatus, type StatusIconTone } from './katana/status-icon.tsx'
 export { AiStatus, type AiStatusProps, type AiStatusState, type AiStatusValue } from './katana/ai-status.tsx'
 export { MatrixOrb, type MatrixOrbProps } from './katana/matrix-orb.tsx'
+export { DotField, type DotFieldProps } from './katana/dot-field.tsx'
+export {
+  buildLattice,
+  sampleField,
+  DOT_FIELD_PRESETS,
+  DOT_FIELD_PRESET_NAMES,
+  DOT_LAYOUTS,
+  DOT_PATTERNS,
+  DOT_PATTERN_NAMES,
+  DOT_SHAPES,
+  DOT_TONE_COLOR,
+  type DotCell,
+  type DotFieldConfig,
+  type DotFieldPreset,
+  type DotLattice,
+  type DotLayout,
+  type DotPattern,
+  type DotShape,
+  type DotTone,
+  type FieldInput,
+} from './katana/dot-field-model.ts'
 export type { OrbState } from './katana/matrix-orb-model.ts'
 
 // 第二批（#1861）：里程表式数字滚动（升级 RollingText，见上）、分步进度条、主题选择、代码块、联网检索来源、任务清单、时长选择。
@@ -557,6 +578,7 @@ export {
   type CompareBarSide,
   type RangeBarProps,
 } from './quotes/range-bar.tsx'
+export { HEAT_LEVELS, HeatStrip, heatLevel, heatMax, type HeatStripProps } from './quotes/heat-strip.tsx'
 export { RatingGauge, type RatingGaugeProps } from './quotes/rating-gauge.tsx'
 export { ratingAngle, ratingZone } from './quotes/rating-gauge-model.ts'
 export { quoteTone, type QuoteTone } from './quotes/quote-tone.ts'
