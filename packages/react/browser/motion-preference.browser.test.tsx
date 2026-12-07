@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // 按下（theme/press.css：下沉 2px、顶边高光消失）与减少动态效果的开关（MotionPreference / data-motion 三档）在浏览器里的行为，外加一张按下态的组件截图。
 // 用户 2026-12-06 定的三条：按下 = 下沉 2px；默认不减少；开关设 reduce / system 才退化。
-import { afterEach, describe, expect, test } from 'vite-plus/test'
+import { afterEach, beforeEach, describe, expect, test } from 'vite-plus/test'
 import { cdp, page } from 'vite-plus/test/browser'
 import { useState } from 'react'
 import {
@@ -27,8 +27,12 @@ import {
 import { mount } from './render.tsx'
 import { settled } from './settle.ts'
 
-afterEach(async () => {
+// render.tsx 给截图环境在根上写了 data-motion="system"；这里测的是不写开关时的默认（full），每个用例先删掉，测完还原。
+beforeEach(() => {
   delete document.documentElement.dataset.motion
+})
+afterEach(async () => {
+  document.documentElement.dataset.motion = 'system'
   await emulateReduce(null)
 })
 
