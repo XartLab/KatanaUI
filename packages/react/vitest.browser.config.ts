@@ -13,6 +13,9 @@ export default defineConfig({
   // katanaShotFonts：browser/render.tsx 引的 shot/fonts.css 靠它变成真正的 @font-face（中文只用仓库自带的字体，#202）。
   plugins: [tailwindcss(), katanaShotFonts()],
   ...sourceConditions,
+  // 预构建要在开页前就知道全部依赖：budoux（中文断行）只在部分件里按需引入，冷缓存时跑到一半才被发现，
+  // Vite 重新预构建并整页重载，正在加载的那个测试文件 60s 内起不来（main 上 derivatives / cn-pack / gaps 轮流中招）。
+  optimizeDeps: { include: ['budoux'] },
   test: {
     include: ['browser/**/*.browser.test.tsx'],
     // Vitest 默认不处理 CSS（换成空）；截图要真样式。

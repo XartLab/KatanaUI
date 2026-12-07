@@ -31140,6 +31140,8 @@ th.k-xrates-head[scope="row"] {
 .k-theme-card[data-selected] {
   border-color: var(--k-container-bold-border);
   background: var(--k-selectable-background-selected);
+  --ink-300: var(--ink-200);
+  --k-content-secondary-foreground: var(--ink-200);
 }
 
 .k-theme-head {
