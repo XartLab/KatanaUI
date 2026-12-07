@@ -38,6 +38,7 @@
 | 地图 | 流程 | 覆盖 |
 | --- | --- | --- |
 | [按下与减少动态效果](motion-preference.md) | `drive motion-preference` | 按住下沉 2px 与高光消失、三档切换、system 跟系统设置、Portal 浮层拿到同一档 |
+| [A 股分析格子](ashare-analysis-tile.md) | `drive ashare-analysis-tile` | 主线展开 / 收起（弹簧）、页签重排、异动胶囊按下与筛选、涨跌配色切换 |
 | [DataGrid 数据表](data-grid.md) | `drive data-grid` | 点表头排序（升 / 降 / 取消）、窄容器按优先级收列与「+N cols」展开收起 |
 | [OrderTicket 下单面板](order-ticket.md) | `drive order-ticket` | 两栏算数、改杠杆、超可用报错、止盈止损模板、按风险算张数、开仓与平仓 |
 | [DerivativesBoard 交易数据看板与加密异动](derivatives-board.md) | 还没有流程（手走） | 六张卡的周期按钮、悬停与键盘扫读、信息提示、空态，MoveFeed 的「只看当前品种」与 5 分钟涨幅 / 跌幅 |

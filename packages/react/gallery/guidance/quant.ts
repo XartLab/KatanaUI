@@ -183,6 +183,23 @@ const quant: GuidanceMap = {
       '涨跌色只上变化后的数字，前后值都写在文字里。',
     ],
   },
+  'radar-chart': {
+    aliases: ['Radar chart', 'Spider chart', 'Web chart', 'Star plot', '情绪雷达'],
+    use: [
+      '几个同为 0–100 的子分一起看（情绪的六个维度、策略的多项评分），中心写总分。',
+      '跟昨日或 N 日均值比形状：对照多边形是虚线，不填色。',
+    ],
+    avoid: [
+      '轴多于 8 根改用条形或表格。',
+      '量纲不同的数先归一到同一个 0–max 再放。',
+      '高频刷新的面不加过渡动画：数变了直接重画。',
+    ],
+    a11y: [
+      '每根轴是一个带整句名的 role=img，方向键在轴间走，聚焦即读。',
+      '读数直接写在轴名下，不靠悬停；缺数写「—」，多边形断开，不靠颜色区分。',
+      '窄格的条形读数每行带同一句读屏文字；给了表格视图的标签就有表格视图。',
+    ],
+  },
   'connected-scatter': {
     aliases: ['Connected scatterplot', 'Trajectory plot', 'Path plot', 'Style drift chart'],
     use: ['看策略的波动与收益按月的路径。', '风格漂移、因子暴露随时间的移动。'],

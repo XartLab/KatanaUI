@@ -39,6 +39,12 @@
 .k-move-chip:hover {
   background: var(--alpha-white-8);
 }
+/* 按下（过渡、下沉 2px、snappy 回弹、减少动态效果时不沉）走共用的 theme/press.css：胶囊带 k-press-flat 类（#327 统一，取代原来的 1px + 缩 0.97）。 */
+.k-move[data-framed='false'] {
+  padding: 0;
+  background: none;
+  border: 0;
+}
 .k-move-chip[aria-pressed='true'] {
   background: var(--seg-on-bg);
   color: var(--seg-on-ink);

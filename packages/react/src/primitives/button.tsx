@@ -10,7 +10,7 @@ import { PENDING_DELAY_MS, PENDING_MIN_MS, useDelayedFlag, useSpinWholeTurns } f
 import { focusRing } from '../lib/focus.ts'
 
 // 按钮：照 OpenMarket action-btn / tsc-add（2026-10-05 实测，数值照抄，颜色落到 token）。30 高 · 圆角 control · 4% 白底 8% 白边 · 12px 500；
-// 主按钮实心浅色 + 深字 700；悬停提亮、按下再深一档并缩到 0.97（界面在听）。禁用不接指针事件之外的任何状态变化。
+// 主按钮实心浅色 + 深字 700；悬停提亮、按下再深一档并下沉 2px、顶边高光消失（theme/press.css，界面在听）。禁用不接指针事件之外的任何状态变化。
 // 颜色与尺寸只读 characteristics 与 density（--k-*，#1943，照 Salt 的分层）：不写 palette 名；高度与内距随 data-density 变，默认 medium 与改前一致。
 // 进行中（pending，#251 批 A，kubai Vibe Design Tips 017）：单个动作等 0.3 到 3s，在按钮原地说，字与宽度不变。pending 满 300ms 才出转圈、出了至少留 500ms（useDelayedFlag）；
 // 转圈是一个绝对定位的小环，不进文字的排版，所以按钮宽度前后一致：有字的画在左内边距里，图标按钮里换掉原图标、居中。进行中不能再按（aria-disabled 加吞掉点击，不用 disabled，键盘与读屏仍能到），aria-busy=true，不灰按钮、不盖整页。

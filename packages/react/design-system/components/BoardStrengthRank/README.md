@@ -18,6 +18,9 @@
 | `limit` | `number` | — | Show only the top n; all when omitted. |
 | `onSelect` | `(board: RankedBoard) => void` | — | Open a board (click or Enter). |
 | `selected` | `string \| null` | `null` | The board currently open (accent stripe on its left). |
+| `trend` | `'line' \| 'heat'` | `'line'` | How the strength history is drawn: a line (default) or a heat strip, one cell per period (counts such as limit-ups per day). |
+| `heatMax` | `number` | — | Top of the heat scale shared by all rows (so rows compare); the largest value across rows when omitted. |
+| `renderDetail` | `(board: RankedBoard) => ReactNode` | — | Expandable detail of a row (today's members, say); return null for a row without one. |
 | `className` | `string` | — | Extra class name on the root. |
 
 ## Usage
@@ -62,6 +65,9 @@ export function BoardStrengthRankUsage() {
 - 强度线颜色按头尾涨跌（Sparkline 默认），少于两个点写「—」。
 - 选中：selected 那一行左侧强调条（DataGrid 的 isOpened）。
 - limit：只显示前 n 名。
+- trend="heat"：走势列换成行内热力条（HeatStrip，格宽 5px、12px 高），所有行共用一个刻度上限（heatMax，不给取所有行的最大），行与行可比；悬停一格写 labels.heatCell。
+- renderDetail：行首 ▸，点行或 → 展开当日成员这类明细，再点或 ← 收起；高度 0 ↔ 内容高走 snappy 弹簧，收起播完才拆子行，▸ 同一条弹簧转 90°；明细底色退一档。
+- 窄时先收强度列，涨跌幅与走势最后收（列优先级）。
 
 ## Don't
 
@@ -72,11 +78,13 @@ export function BoardStrengthRankUsage() {
 
 ```
 BoardStrengthRank
-  DataGrid（presorted）
-    行：名次 + 变化 | 板块 | 强度 | Sparkline | 涨停 | 涨跌幅
+  DataGrid（presorted；有 renderDetail 时是 treegrid）
+    行：▸ | 名次 + 变化 | 板块 | 强度 | Sparkline 或 HeatStrip | 涨停 | 涨跌幅
+    子行：明细（renderDetail）
 ```
 
 ## Keyboard
 
 - `↑ / ↓`：在行间移动（DataGrid）
-- `Enter`：打开当前行（onSelect）
+- `Enter`：打开当前行（onSelect；有明细时同时展开或收起）
+- `→ / ←`：展开 / 收起明细（有 renderDetail 时）
