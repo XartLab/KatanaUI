@@ -77,8 +77,8 @@ describe('BoardStrengthRank 明细', () => {
       sawMiddle = heights.some((h) => h > 0 && h < 79)
       if (!sawMiddle) {
         await userEvent.click(row('a'))
-        await wait(400)
-        expect(detail()).toBeNull()
+        // 收起的弹簧在忙机上走得慢，等它真正卸掉再点下一轮。
+        await expect.poll(() => detail(), { timeout: 15_000 }).toBeNull()
       }
     }
     expect(sawMiddle).toBe(true)
