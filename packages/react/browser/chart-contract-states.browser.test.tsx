@@ -459,7 +459,8 @@ describe('behavior', () => {
       expect(legend.scrollWidth).toBeLessThanOrEqual(legend.clientWidth + 1)
       for (const button of buttons) {
         const rect = button.getBoundingClientRect()
-        expect(rect.left).toBeGreaterThanOrEqual(host.left - 1)
+        // 放在图下方时整组往左收 --k-clegend-pad-x（6px），第一项的色块才跟绘图区左缘对齐（chart-legend.css）：按钮的盒比容器多出这 6px 的悬停底色，色块不出界。
+        expect(rect.left).toBeGreaterThanOrEqual(host.left - 6 - 1)
         expect(rect.right).toBeLessThanOrEqual(host.right + 1)
       }
       const layout = q<HTMLElement>('[data-slot="chart-legend-layout"]')!
@@ -477,10 +478,13 @@ describe('behavior', () => {
     await userEvent.hover(first)
     expect(first.title).toBe(worstSeriesName(0))
     expect(first.getAttribute('aria-label')).toBe(worstSeriesName(0))
-    // 折叠项：悬停出被折的 13 个名字，点一下把它们全隐去。
+    // 折叠项是展开钮（aria-expanded，#294 改过）：悬停出被折的 13 个名字，点一下把它们接在后面展开。
     const other = q<HTMLElement>('[data-kind="other"]')!
     expect(other.title).toContain(worstSeriesName(19))
-    other.click()
-    expect(other.getAttribute('aria-pressed')).toBe('false')
+    expect(other.getAttribute('aria-expanded')).toBe('false')
+    await userEvent.click(other)
+    expect(other.getAttribute('aria-expanded')).toBe('true')
+    // 展开后：7 项加「其他」钮本身加被折的 13 项。
+    expect(all('[data-slot="chart-legend-item"]')).toHaveLength(21)
   })
 })
