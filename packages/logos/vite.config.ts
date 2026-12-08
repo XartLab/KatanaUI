@@ -3,7 +3,13 @@ import { defineConfig } from 'vite-plus'
 
 // 徽标包自己的 Vite+ 配置（单测、格式化、代码检查）。格式化与代码检查的规则跟 packages/react、packages/tokens 一致，改的时候几处一起改。
 export default defineConfig({
-  test: { environment: 'node', isolate: false, include: ['src/**/*.test.{ts,tsx}', 'scripts/**/*.test.ts'] },
+  test: {
+    environment: 'node',
+    isolate: false,
+    include: ['src/**/*.test.{ts,tsx}', 'scripts/**/*.test.ts'],
+    // 默认 5 秒：CI 自建机上几个 job 同时跑时，起子进程的用例（cli、sync）会超时（main 的 gate 轮流红）；本机一两秒内就完。
+    testTimeout: 30_000,
+  },
   fmt: {
     semi: false,
     singleQuote: true,
