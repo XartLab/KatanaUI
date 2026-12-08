@@ -8,7 +8,7 @@ export default defineConfig({
     isolate: false,
     include: ['src/**/*.test.{ts,tsx}', 'scripts/**/*.test.ts'],
     // 默认 5 秒：CI 自建机上几个 job 同时跑时，起子进程的用例（cli、sync）会超时（main 的 gate 轮流红）；本机一两秒内就完。
-    testTimeout: 30_000,
+    testTimeout: 120_000,
   },
   fmt: {
     semi: false,
