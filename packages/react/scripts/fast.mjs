@@ -25,12 +25,25 @@ const base = has('--base') ? args[args.indexOf('--base') + 1] : 'HEAD'
 const BUDGET_S = 60
 const startedAll = Date.now()
 const timings = []
-const run = (label, cmd, cmdArgs, extraEnv = {}) => {
+// Windows 上 `pnpm` 是 pnpm.cmd，spawnSync 不经 shell 找不到（ENOENT）。`pnpm fast` 启动时 pnpm 把自己的路径放进
+// npm_execpath（独立安装是 pnpm.exe，npm 装的是 .cjs），直接调它；没有时（直接 node scripts/fast.mjs）在 Windows 上经 shell 找。
+const resolveCmd = (cmd, cmdArgs) => {
+  if (cmd !== 'pnpm') return { cmd, cmdArgs, shell: false }
+  const self = process.env.npm_execpath
+  if (self && /pnpm/i.test(self))
+    return /\.[cm]?js$/.test(self)
+      ? { cmd: process.execPath, cmdArgs: [self, ...cmdArgs], shell: false }
+      : { cmd: self, cmdArgs, shell: false }
+  return { cmd, cmdArgs, shell: process.platform === 'win32' }
+}
+const run = (label, rawCmd, rawArgs, extraEnv = {}) => {
   const started = Date.now()
   process.stdout.write(`\n== ${label} ==\n`)
-  const result = spawnSync(cmd, cmdArgs, { cwd: pkgDir, stdio: 'inherit', env: { ...process.env, ...extraEnv } })
+  const { cmd, cmdArgs, shell } = resolveCmd(rawCmd, rawArgs)
+  const result = spawnSync(cmd, cmdArgs, { cwd: pkgDir, stdio: 'inherit', shell, env: { ...process.env, ...extraEnv } })
   const secs = ((Date.now() - started) / 1000).toFixed(1)
   if (result.status !== 0) {
+    if (result.error) process.stdout.write(`起不来：${result.error.message}\n`)
     process.stdout.write(`✗ ${label} 失败（${secs}s）\n`)
     process.exit(result.status ?? 1)
   }
@@ -41,7 +54,8 @@ const capture = (cmd, cmdArgs) => spawnSync(cmd, cmdArgs, { cwd: pkgDir, encodin
 
 // 改动文件：相对 base 的已跟踪改动 + 未跟踪的新文件，只留本包里的。
 const root = capture('git', ['rev-parse', '--show-toplevel']).trim()
-const prefix = pkgDir.slice(root.length + 1) + '/'
+// 包在仓库里的前缀问 git 要（总是正斜杠）：自己拿 pkgDir 去减 root，Windows 上一边反斜杠一边正斜杠，前缀永远对不上，什么都不查就报「没有改动」。
+const prefix = capture('git', ['rev-parse', '--show-prefix']).trim()
 const changed = [
   ...capture('git', ['diff', '--name-only', base]).split('\n'),
   ...capture('git', ['ls-files', '--others', '--exclude-standard'])
