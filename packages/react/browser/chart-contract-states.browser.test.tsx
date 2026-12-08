@@ -405,27 +405,27 @@ describe('behavior', () => {
     }
     await mount(<Harness />)
     await wait(100)
-    const seen: { height: number; tier: string; legend: boolean; yticks: number; xaxis: boolean; fits: boolean }[] = []
-    for (let height = 300; height >= 40; height -= 10) {
-      setHeight(height)
-      await wait(60)
+    // 量一次：外框不抖（图的外框始终等于容器，内容没有溢出容器）、各部分在不在。
+    const sample = (height: number) => {
       const box = q<HTMLElement>('[data-testid="box"]')!
       const figure = q<HTMLElement>('[data-slot="seasonal-chart"]')!
-      seen.push({
+      return {
         height,
         tier: figure.dataset.tier!,
         legend: q('[data-slot="chart-legend"]') !== null,
-        yticks: all('.k-seasonal-ytick').length,
+        yticks: all('.k-seasonal-ytick').length > 0,
         xaxis: q('.k-seasonal-xaxis') !== null,
-        // 外框不抖：图的外框始终等于容器，内容没有溢出容器。
         fits: Math.abs(figure.getBoundingClientRect().height - height) < 1 && box.scrollHeight <= box.clientHeight + 1,
-      })
+      }
     }
-    expect(seen.every((row) => row.fits)).toBe(true)
-    for (const row of seen) {
-      expect(row.legend).toBe(row.height >= 160)
-      expect(row.yticks > 0).toBe(row.height >= 50)
-      expect(row.xaxis).toBe(row.height >= 50)
+    const seen: ReturnType<typeof sample>[] = []
+    for (let height = 300; height >= 40; height -= 10) {
+      setHeight(height)
+      // 不睡固定的时间：容器改高后图经 ResizeObserver 才重算，CI 忙时 60ms 不够（main 的 shots 随机红）。轮询到这一高度该有的样子，等不到就失败。
+      await expect
+        .poll(() => sample(height), { timeout: 5000 })
+        .toMatchObject({ legend: height >= 160, yticks: height >= 50, xaxis: height >= 50, fits: true })
+      seen.push(sample(height))
     }
     // 档只往低走，一共变两次，没有来回翻。
     const tiers = seen.map((row) => row.tier).filter((tier, i, list) => tier !== list[i - 1])
@@ -434,7 +434,16 @@ describe('behavior', () => {
     const back: string[] = []
     for (let height = 40; height <= 300; height += 2) {
       setHeight(height)
-      await wait(40)
+      // 等外框量到这一高度、再过两帧让 ResizeObserver 的回调落到档上，不睡固定时间。
+      await expect
+        .poll(
+          () => Math.abs(q<HTMLElement>('[data-slot="seasonal-chart"]')!.getBoundingClientRect().height - height) < 1,
+          {
+            timeout: 5000,
+          },
+        )
+        .toBe(true)
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
       back.push(q<HTMLElement>('[data-slot="seasonal-chart"]')!.dataset.tier!)
     }
     expect(back.filter((tier, i, list) => tier !== list[i - 1])).toEqual(['minimal', 'compact', 'full'])
