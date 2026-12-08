@@ -77,7 +77,9 @@ export const componentPages = (
     .map((id) => ({
       // 主题进名字：pixelgate 的页清单对每个 target 都跑一遍，主题只能走各页的 URL 参数。
       name: `${theme}--${id}`,
-      url: `/?theme=${theme}#/${id}`,
+      // ?motion=reduce：整页回归一律在「减少动态效果」档截（根节点 data-motion="reduce"），JS 动效件（DotField、跑马灯、滚动数字、排名重排）停在静止态。
+      // #327 之前件跟系统的 prefers-reduced-motion，靠 pixelgate 模拟系统减少（reducedMotion 默认 'reduce'）停住；#327 起默认 full 不跟系统，改由开关显式给。
+      url: `/?theme=${theme}&motion=reduce#/${id}`,
       selector: `[data-gallery="${id}"]`,
       waitFor: `[data-gallery="${id}"]`,
     }))
@@ -85,7 +87,7 @@ export const componentPages = (
 /** 文档站外壳与基础页：整页，看侧栏、顶栏、正文版式。 */
 export const wholePage = (theme: ThemeId, id: string, name = id, fullPage = false): PageSnap => ({
   name: `${theme}--${name}`,
-  url: `/?theme=${theme}#/${id}`,
+  url: `/?theme=${theme}&motion=reduce#/${id}`,
   waitFor: '.gal-page-body',
   // 外壳默认只截一屏（1440x900）：长页的下半截由各自的预览截图管；要看全页的（字样表）传 fullPage。
   fullPage,

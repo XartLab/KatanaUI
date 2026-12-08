@@ -127,6 +127,7 @@ import { FlowSankeyDemo, VintageSeriesDemo } from './pages/flows.tsx'
 import { MarketBrowserDemo } from './pages/market-browser.tsx'
 import { StrategyLauncherDemo } from './pages/strategy-launcher.tsx'
 import { FloatingWindowDemo } from './pages/floating-window.tsx'
+import { MotionPreferenceDemo } from './pages/motion-preference.tsx'
 import { HeatStripDemo } from './pages/heat-strip.tsx'
 import { KeyStatsDemo, PeerCardsDemo, PerformanceStripDemo, RangeBarTvDemo, WatchlistDemo } from './pages/overview.tsx'
 import {
@@ -393,6 +394,7 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
   input: InputDemo,
   select: SelectDemo,
   'multi-select': MultiSelectDemo,
+  'motion-preference': MotionPreferenceDemo,
   'chip-group': ChipGroupDemo,
   checkbox: CheckboxDemo,
   switch: SwitchDemo,

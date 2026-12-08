@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: MIT */
 /* 改自 SmoothUI 表单类件的手感（https://github.com/educlopez/smoothui ，MIT，© 2024 Eduardo Calvo）：勾选的描边、单选点的弹出、OTP 的格子、
-   按钮的三种悬停效果。曲线与时长全用 token（--dur-snappy / --ease-snappy）；产品不跟系统的「减少动态效果」，所以这里不写 prefers-reduced-motion（见 motion.css 头部）。 */
+   按钮的三种悬停效果。曲线与时长全用 token（--dur-snappy / --ease-snappy）；减少动态效果走显式开关 data-motion（tokens.css 的 data-motion 块，默认 full 不跟系统；reduce / system 时弹簧时长退化为 120ms 线性），这里不直接写 prefers-reduced-motion。 */
 
 /* 勾选与单选点：从小弹到位，走 snappy 弹簧。 */
 @keyframes kc-mark-pop {
@@ -139,12 +139,14 @@
     0 calc(100% - var(--k-cut)),
     0 var(--k-cut)
   );
+  /* 按下照 theme/press.css 的规格（下沉 2px、高光消失、snappy 回弹）：这里自己写了 transition，所以把那两项补进来，不再过渡 scale。 */
   transition:
     --k-cut var(--dur-snappy) var(--ease-snappy),
     color 150ms ease-out,
     background-color 150ms ease-out,
     border-color 150ms ease-out,
-    scale 150ms ease-out;
+    box-shadow var(--press-release-dur) var(--press-release-ease),
+    translate var(--press-release-dur) var(--press-release-ease);
   /* clip-path 会把外移的焦点环裁掉，环改画在里面。 */
   outline-offset: -2px;
 }

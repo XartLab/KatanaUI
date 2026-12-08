@@ -178,7 +178,8 @@ function TabsTrigger({
       className={cn(
         !bare && [
           'k-text-data relative inline-flex h-7 cursor-pointer items-center justify-center gap-1.5 rounded-[var(--radius-control)] px-2 leading-none whitespace-nowrap text-(color:--k-content-body-foreground)',
-          'transition-[color,scale] duration-200 enabled:not-data-disabled:active:scale-[0.96] enabled:not-data-disabled:data-[state=inactive]:hover:text-(color:--k-content-primary-foreground)',
+          // 按下只下沉、不画高光（k-press-flat，theme/press.css，用户 2026-12-06 定，取代缩到 0.96）。
+          'k-press-flat enabled:not-data-disabled:data-[state=inactive]:hover:text-(color:--k-content-primary-foreground)',
           'data-[state=active]:font-medium data-[state=active]:text-(--seg-on-ink)',
           'group-data-[variant=line]/tabs-list:data-[state=active]:text-(color:--k-content-primary-foreground)',
           // UI SDK 的禁用页签是 aria-disabled + data-disabled，没有原生 disabled，所以 disabled: 之外再认 data-disabled。

@@ -521,7 +521,10 @@ function DurationPage() {
           的同名弹簧参数。
         </li>
         <li>颜色、透明度的小变化走下面的 {code('--ease-hover')}，不用弹簧，也不再用 linear。</li>
-        <li>不跟系统的「减少动态效果」：动效只有三类原因（状态变了、东西进出、跟手），本来就克制（产品底线）。</li>
+        <li>
+          默认不减少动态效果；要跟系统或强制减少，用下面「减少动态效果」一节的开关（用户 2026-12-06
+          定，取代以前的「不跟系统」）。
+        </li>
       </ul>
       <h2>曲线按角色选</h2>
       <p>
@@ -591,7 +594,10 @@ function DurationPage() {
       <h2>没改、待用户确认</h2>
       <ul className="gal-list">
         <li>入场弹簧不动（用户定）；不加回弹（overshoot）：三条弹簧都是近临界阻尼，精密仪器风不要回弹。</li>
-        <li>不做 prefers-reduced-motion（产品底线），所以 Tip 011 里「减少动态效果」那一节没有照做。</li>
+        <li>
+          prefers-reduced-motion 不直接写在各件里，统一走 {code('data-motion')} 开关（见下一节）；默认
+          full，所以不设开关时跟以前一样不减少。
+        </li>
         <li>
           LED 的 60ms 状态色过渡（{code('led.css')}）与数据刷新的闪烁保持
           linear：它们是状态灯与刷新提示，不是位移；少数几处直接写 {code('ease-out')} / {code('ease-in-out')}{' '}
@@ -603,6 +609,100 @@ function DurationPage() {
         </li>
       </ul>
       <Src href="https://vibedesign.tips/011-easing-curves/">kubai · Vibe Design Tips 011 Easing curves</Src>
+      <h2>按下</h2>
+      <p>
+        用户 2026-12-06 定：按下 = 下沉 2px，取代以前各件各自的「缩到 0.96 / 0.97 / 0.99」。依据：设计稿 gamefeel.md
+        §2「按钮按下：2px 下沉 + 顶部高光消失；松开 snappy 回弹」。一处实现在 {code('src/theme/press.css')}
+        ，所有可按件共用。
+      </p>
+      <Table
+        head={['项', '值', '做法']}
+        rows={[
+          [code('--press-sink'), '2px', '按住时往下移（translate，不占排版、不挤邻居）'],
+          [
+            code('--shadow-press-highlight'),
+            '同主题 plate 的顶边高光',
+            '有底的件静止时顶边 1px 高光，按住时消失（光源左上，gamefeel.md §4）',
+          ],
+          [
+            <>
+              {code('--press-dur')} / {code('--press-ease')}
+            </>,
+            '120ms，--ease-hover',
+            '按下那一刻跟手',
+          ],
+          [
+            <>
+              {code('--press-release-dur')} / {code('--press-release-ease')}
+            </>,
+            'snappy 弹簧',
+            '松开回弹',
+          ],
+        ]}
+      />
+      <Table
+        head={['类', '给谁']}
+        rows={[
+          [code('k-press'), '有底色或描边的：Button 的 default / primary / danger（含 Toggle）、ChipGroup 的芯片'],
+          [
+            code('k-press-flat'),
+            '没有底的：Button 的 ghost、页签、分段项（sm）、工具条按钮、可点的 Card；只沉，不画高光',
+          ],
+          [
+            code('k-press-host'),
+            '整块一起沉、按的是里面一部分：Pill（主体带 data-press-trigger）、SplitButton（主动作带，箭头那半不沉）',
+          ],
+        ]}
+      />
+      <ul className="gal-list">
+        <li>不沉：禁用、进行中（aria-busy）；Button 的 icon 与 link（以前就没有按下态，没改）。</li>
+        <li>QuoteCard 与市场热力图的格子有自己的颜色过渡，不套类，直接用同一组 token（下沉也乘 --k-motion）。</li>
+        <li>
+          不给重量反馈的：盈亏、价格、成交结果（gamefeel.md §2 硬规则），下单确认按钮（gamefeel.md §2
+          表最后一行，故意的）。
+        </li>
+      </ul>
+      <h2>减少动态效果</h2>
+      <p>
+        用户 2026-12-06 定：支持跟随系统，但默认不减少。在任意祖先上写 {code('data-motion')}（或用{' '}
+        {code('<MotionPreference value>')}，它同时配好 motion/react 并给 {code('useMotionReduced()')}{' '}
+        上下文），往下继承。
+      </p>
+      <Table
+        head={['值', '效果']}
+        rows={[
+          [code('full'), '默认（不写也是它）：完整动效，不看系统设置'],
+          [code('reduce'), '减少'],
+          [code('system'), '跟系统的 prefers-reduced-motion：系统要求减少才减少'],
+        ]}
+      />
+      <p>
+        减少时怎么退化，照 motion.md §6 与 gamefeel.md §1 的 reduced-motion 条目（ @katana-ui/tokens 的{' '}
+        {code('tokens.css')} 里由 sync-tokens 生成的 data-motion 块）：
+      </p>
+      <ul className="gal-list">
+        <li>
+          三条弹簧退化为 120ms 线性：开关改写 --dur-snappy / --dur-gentle / --dur-settle
+          与对应曲线，用到它们的过渡与动画自动跟着变。
+        </li>
+        <li>
+          位移与缩放乘 {code('--k-motion')}（减少时为
+          0）：菜单、弹层、对话框、抽屉只淡入淡出不升起、不滑；按下不沉，只有高光变化；开关钮按住不压扁。
+        </li>
+        <li>
+          数值闪、新条目高亮、重排位移退化为直接赋值（--dur-flash / --dur-enter / --dur-reorder 为 0，dataviz.md
+          §5「安静模式」）。
+        </li>
+        <li>RollingText 不滚、直接换字；跑马灯静止、可横向滚动；实盘点不呼吸；异动流新行只淡入不滑。</li>
+        <li>功能不变：每一样在减少时照样能用，只是没有位移。</li>
+        <li>
+          可以嵌套，最近的一层说了算：每一档都写全整组变量，reduce 里嵌 full、嵌 system（系统没要求减少）都回到完整值。
+        </li>
+        <li>
+          浮层跟着同一档：Popover、Dialog、菜单这些 Portal 到 body 的内容，OverlayPortal 会在 Portal 里再写一层同值的
+          data-motion。
+        </li>
+      </ul>
       <h2>连续性</h2>
       <p>
         状态变了，元素怎么从旧样子走到新样子（用户 2026-12-06
@@ -723,6 +823,11 @@ function DurationPage() {
           --k-live-base 交出自己的底色。
         </li>
         <li>动效只是辅助：变化本身要写在文字里，不靠闪色一个通道。</li>
+        <li>
+          价格与盈亏的跳动（2026-12-06 照规格核对）：只闪色、不给任何重量反馈（不下沉、不弹、不放声，gamefeel.md §2
+          硬规则）；闪烁 ≤ 1 次 / 秒，在 readability.md §23「≤ 2Hz」以内；减少动态效果时不闪、直接换值（dataviz.md
+          §5）。
+        </li>
         <li>用法与演示见「布局与导航」里的 live 页。</li>
       </ul>
     </>

@@ -63,7 +63,7 @@ export function CardUsage() {
 ## States
 
 - variant：secondary（默认）、primary（最亮）、tertiary、ghost（透明、无边，只用来排版）。
-- interactive：悬停换 actionable 的 hover 底、边提到 container-bold，按下缩到 0.99，键盘焦点画焦点环。
+- interactive：悬停换 actionable 的 hover 底、边提到 container-bold，按下下沉 2px（k-press-flat），键盘焦点画焦点环。
 - 标题 600 粗 primary 色，说明 caption、secondary 色。
 
 ## Don't

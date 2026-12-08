@@ -47,14 +47,12 @@
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 30%, transparent);
 }
 
-/* 实盘的点缓缓呼吸；减弱动效偏好下不动。 */
-@media (prefers-reduced-motion: no-preference) {
-  .k-run-mode[data-mode='live'] .k-run-mode-glyph {
-    animation: k-run-mode-pulse 2s ease-in-out infinite;
-  }
+/* 实盘的点缓缓呼吸；减少动态效果（data-motion，tokens.css 的 data-motion 块）时呼吸幅度乘 --k-motion 归零、点常亮。 */
+.k-run-mode[data-mode='live'] .k-run-mode-glyph {
+  animation: k-run-mode-pulse 2s ease-in-out infinite;
 }
 @keyframes k-run-mode-pulse {
   50% {
-    opacity: 0.45;
+    opacity: calc(1 - 0.55 * var(--k-motion));
   }
 }

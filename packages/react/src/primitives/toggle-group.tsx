@@ -39,7 +39,7 @@ const splitToneClass = {
 const toggleItemVariants = cva(
   [
     'k-text-data relative inline-flex cursor-pointer items-center border-0 bg-transparent leading-none whitespace-nowrap text-(color:--k-content-body-foreground)',
-    'transition-[color,background-color] duration-[120ms] enabled:hover:text-(color:--k-content-primary-foreground)',
+    'enabled:hover:text-(color:--k-content-primary-foreground)',
     'disabled:cursor-not-allowed disabled:opacity-[0.28]',
     'data-[state=on]:enabled:hover:text-(--seg-on-ink)',
     focusRingInset,
@@ -47,8 +47,9 @@ const toggleItemVariants = cva(
   {
     variants: {
       size: {
-        md: 'h-6 rounded-[var(--radius-inner)] px-3 data-[state=on]:bg-(--seg-on-bg) data-[state=on]:font-bold data-[state=on]:text-(--seg-on-ink)',
-        sm: 'h-7 rounded-[var(--radius-control)] px-2 transition-[color,scale] duration-200 enabled:active:scale-[0.96] data-[state=on]:font-medium data-[state=on]:text-(--seg-on-ink)',
+        md: 'h-6 rounded-[var(--radius-inner)] px-3 transition-[color,background-color] duration-[120ms] data-[state=on]:bg-(--seg-on-bg) data-[state=on]:font-bold data-[state=on]:text-(--seg-on-ink)',
+        // sm 的过渡与按下都在 theme/press.css 的 k-press-flat（颜色 120ms、下沉 snappy 回弹），这里不再写 transition-* 盖掉它。
+        sm: 'k-press-flat h-7 rounded-[var(--radius-control)] px-2 data-[state=on]:font-medium data-[state=on]:text-(--seg-on-ink)',
       },
     },
     defaultVariants: { size: 'md' },

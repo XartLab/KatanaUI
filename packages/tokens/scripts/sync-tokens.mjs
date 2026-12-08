@@ -107,10 +107,19 @@ for (const { name, weight, size, line, tracking } of tokens.type.scale.tokens) {
   if (tracking) lines.push(`  --text-${name}-tracking: ${tracking};`)
 }
 for (const [name, family] of Object.entries(tokens.type.families)) lines.push(`  --font-${name}: ${family.value};`)
+// 弹簧与数据刷新的时长：完整动效（full）的那一组值，:root 与「减少动态效果」开关的 full 档共用（下面 motionBlocks）。
+const fullMotion = []
 for (const name of ['snappy', 'gentle', 'settle']) {
   const { easing, ms } = springEasing(motion[name])
-  lines.push(`  --ease-${name}: ${easing};`, `  --dur-${name}: ${ms}ms;`)
+  fullMotion.push(`  --ease-${name}: ${easing};`, `  --dur-${name}: ${ms}ms;`)
 }
+for (const name of ['dur-flash', 'dur-enter', 'dur-reorder']) {
+  const token = tokens.motion.tokens.find((item) => item.name === name)
+  if (!token) throw new Error(`src/tokens.json：motion 组缺 ${name}`)
+  fullMotion.push(`  --${name}: ${cssValue(token.value)};`)
+}
+fullMotion.push('  --k-motion: 1;', '  --k-motion-fade: 1;')
+lines.push(...fullMotion.filter((line) => !/--(dur-flash|dur-enter|dur-reorder):/.test(line)))
 
 // Foundation 与 characteristics（#1943，照 Salt 的三层）：不分主题，都生成在 :root；characteristics 只引用 palette 与 foundation。
 for (const group of [tokens.foundation, tokens.characteristics]) {
@@ -142,6 +151,37 @@ for (const theme of THEMES) {
   if (themed[theme].reduced.length)
     blocks.push(`:root[data-theme='${theme}'][data-transparency='reduced'] {\n${themed[theme].reduced.join('\n')}\n}`)
 }
+// 减少动态效果的开关（用户 2026-12-06 定：支持跟随系统，但默认不减少）：data-motion="full|reduce|system" 写在任意祖先上，往下继承。
+// 每一档都写全一整组变量，所以最近的那一层真正盖住外层（reduce 里嵌 full、嵌 system 且系统没要求减少，都回到完整值）。
+// 减少的值依据 design/katana-console/project/motion.md §6「所有弹簧退化为 120ms linear 的 opacity/transform」与 dataviz.md §5「安静模式：退化为直接赋值」：
+// 弹簧 120ms 线性，数据刷新的闪烁、新条目高亮、重排 0s，--k-motion（位移与缩放的倍数）与 --k-motion-fade 为 0。
+const REDUCED_SPRING_MS = 120
+const reducedMotion = [
+  ...['snappy', 'gentle', 'settle'].flatMap((name) => [
+    `  --ease-${name}: linear;`,
+    `  --dur-${name}: ${REDUCED_SPRING_MS}ms;`,
+  ]),
+  ...['dur-flash', 'dur-enter', 'dur-reorder'].map((name) => `  --${name}: 0s;`),
+  '  --k-motion: 0;',
+  '  --k-motion-fade: 0;',
+]
+// 值里引用弹簧变量的 token（--press-release-* = var(--dur-snappy)…）在声明处就算死了，开关的每一档要重新声明一次，才会跟着这一档的弹簧走。
+const motionDependents = groups
+  .flatMap((group) => group.tokens)
+  .filter(
+    (token) =>
+      typeof token.value === 'string' &&
+      /var\(--(dur|ease)-(snappy|gentle|settle|flash|enter|reorder)\)/.test(token.value),
+  )
+  .map((token) => `  --${token.name}: ${cssValue(token.value)};`)
+fullMotion.push(...motionDependents)
+reducedMotion.push(...motionDependents)
+blocks.push(
+  `[data-motion='full'] {\n${fullMotion.join('\n')}\n}`,
+  `[data-motion='reduce'] {\n${reducedMotion.join('\n')}\n}`,
+  `@media (prefers-reduced-motion: reduce) {\n  [data-motion='system'] {\n${reducedMotion.map((l) => `  ${l}`).join('\n')}\n  }\n}`,
+  `@media (prefers-reduced-motion: no-preference) {\n  [data-motion='system'] {\n${fullMotion.map((l) => `  ${l}`).join('\n')}\n  }\n}`,
+)
 // 涨跌约定块放在主题块之后：选择器的权重相同，后写的赢。
 blocks.push(`:root[data-updown='cn'] {\n${updown[DEFAULT_THEME].join('\n')}\n}`)
 for (const theme of THEMES)
