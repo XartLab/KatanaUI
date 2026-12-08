@@ -29,6 +29,8 @@ export default defineConfig({
     browser: {
       enabled: true,
       headless: true,
+      // 浏览器会话默认 60s 内要连上；自建机被 e2e/gate 占满时 chromium 起不来（#337 的 shots：22 个文件一个都没跑，Failed to connect to the browser session）。
+      connectTimeout: 180_000,
       provider: playwright(),
       instances: [{ browser: 'chromium' }],
       viewport: { width: 480, height: 320 },
