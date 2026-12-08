@@ -5,7 +5,7 @@
 // 用法：pnpm fast [--base <ref>] [--no-e2e] [--no-vr] [--pages]（--pages：有组件截图也照跑整页 vr:fast）；任何一步失败就停，退出码非 0。
 import { spawnSync } from 'node:child_process'
 import { readFileSync, readdirSync } from 'node:fs'
-import { dirname, join, resolve } from 'node:path'
+import { basename, dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
   GRAPHITE_ALL,
@@ -25,22 +25,32 @@ const base = has('--base') ? args[args.indexOf('--base') + 1] : 'HEAD'
 const BUDGET_S = 60
 const startedAll = Date.now()
 const timings = []
-// Windows 上 `pnpm` 是 pnpm.cmd，spawnSync 不经 shell 找不到（ENOENT）。`pnpm fast` 启动时 pnpm 把自己的路径放进
-// npm_execpath（独立安装是 pnpm.exe，npm 装的是 .cjs），直接调它；没有时（直接 node scripts/fast.mjs）在 Windows 上经 shell 找。
-const resolveCmd = (cmd, cmdArgs) => {
-  if (cmd !== 'pnpm') return { cmd, cmdArgs, shell: false }
+// 怎么调 pnpm：Windows 上 `pnpm` 是 pnpm.cmd，spawnSync 不经 shell 找不到（ENOENT）；经 shell 也不行，-t / -g 的参数里有
+// `>`、`|`、`(`，cmd.exe 会当成重定向和管道。`pnpm fast` 启动时 pnpm 把自己的路径放进 npm_execpath（独立安装是 pnpm.exe，
+// npm 装的是 pnpm.cjs），直接调它，不经 shell。只认文件名：pnpm 管理的 Node 里 npm 的路径也带 pnpm 字样。
+// 拿不到时 Linux / macOS 照旧按 PATH 找 pnpm；Windows 上直接说清楚，不去猜。
+const pnpmSelf = (() => {
   const self = process.env.npm_execpath
-  if (self && /pnpm/i.test(self))
-    return /\.[cm]?js$/.test(self)
-      ? { cmd: process.execPath, cmdArgs: [self, ...cmdArgs], shell: false }
-      : { cmd: self, cmdArgs, shell: false }
-  return { cmd, cmdArgs, shell: process.platform === 'win32' }
-}
+  if (self && /^pnpm(\.[cm]?js|\.exe)?$/i.test(basename(self)))
+    return /\.[cm]?js$/i.test(self) ? [process.execPath, self] : [self]
+  if (process.platform !== 'win32') return ['pnpm']
+  return null
+})()
 const run = (label, rawCmd, rawArgs, extraEnv = {}) => {
   const started = Date.now()
   process.stdout.write(`\n== ${label} ==\n`)
-  const { cmd, cmdArgs, shell } = resolveCmd(rawCmd, rawArgs)
-  const result = spawnSync(cmd, cmdArgs, { cwd: pkgDir, stdio: 'inherit', shell, env: { ...process.env, ...extraEnv } })
+  if (rawCmd === 'pnpm' && !pnpmSelf) {
+    process.stdout.write(
+      'Windows 上请用 `pnpm fast` 启动：直接 node scripts/fast.mjs 时拿不到 pnpm 自己的路径（npm_execpath）。\n',
+    )
+    process.exit(2)
+  }
+  const [cmd, ...pre] = rawCmd === 'pnpm' ? pnpmSelf : [rawCmd]
+  const result = spawnSync(cmd, [...pre, ...rawArgs], {
+    cwd: pkgDir,
+    stdio: 'inherit',
+    env: { ...process.env, ...extraEnv },
+  })
   const secs = ((Date.now() - started) / 1000).toFixed(1)
   if (result.status !== 0) {
     if (result.error) process.stdout.write(`起不来：${result.error.message}\n`)
