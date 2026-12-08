@@ -277,7 +277,7 @@
   --k-heat-0: color-mix(in srgb, var(--ink-100) 6%, transparent);
   --k-heat-1: color-mix(in srgb, var(--ink-100) 16%, transparent);
   --k-heat-2: color-mix(in srgb, var(--ink-100) 30%, transparent);
-  --k-heat-3: color-mix(in srgb, var(--ink-100) 46%, transparent);
+  --k-heat-3: color-mix(in srgb, var(--ink-100) 50%, transparent);
   --k-heat-4: color-mix(in srgb, var(--ink-100) 64%, transparent);
   --k-heat-5: color-mix(in srgb, var(--ink-100) 84%, transparent);
   --k-heat-fg-low: var(--ink-100);
