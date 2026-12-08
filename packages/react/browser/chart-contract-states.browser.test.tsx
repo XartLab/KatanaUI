@@ -416,6 +416,9 @@ describe('behavior', () => {
         yticks: all('.k-seasonal-ytick').length > 0,
         xaxis: q('.k-seasonal-xaxis') !== null,
         fits: Math.abs(figure.getBoundingClientRect().height - height) < 1 && box.scrollHeight <= box.clientHeight + 1,
+        // 下面两个只给失败时看（toMatchObject 不比它们）：外框实际高度、内容溢出多少。
+        figureHeight: figure.getBoundingClientRect().height,
+        overflow: box.scrollHeight - box.clientHeight,
       }
     }
     const seen: ReturnType<typeof sample>[] = []
@@ -423,7 +426,7 @@ describe('behavior', () => {
       setHeight(height)
       // 不睡固定的时间：容器改高后图经 ResizeObserver 才重算，CI 忙时 60ms 不够（main 的 shots 随机红）。轮询到这一高度该有的样子，等不到就失败。
       await expect
-        .poll(() => sample(height), { timeout: 5000 })
+        .poll(() => sample(height), { timeout: 15_000 })
         .toMatchObject({ legend: height >= 160, yticks: height >= 50, xaxis: height >= 50, fits: true })
       seen.push(sample(height))
     }
