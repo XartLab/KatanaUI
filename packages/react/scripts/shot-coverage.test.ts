@@ -289,3 +289,68 @@ describe('真实的 13 个截图测试文件都解析得出来', () => {
       expect(parseTests(readFileSync(join(pkgDir, 'browser', f), 'utf8')).unparsed, f).toBe(false)
   })
 })
+
+// CI 只有 Linux：Windows 的路径与启动方式在这里按输入覆盖（#338、#345）。
+describe('fast 在两个平台上都要真查（#345）', () => {
+  it('改动文件：diff 是仓库根相对、未跟踪的是包内相对，都换成包内相对、去重、只留本包', () => {
+    expect(
+      cov.packageChanges({
+        diff: 'packages/react/src/a.tsx\npackages/tokens/x.json\npackages/react/src/b.ts\n',
+        untracked: 'src/new.tsx\nsrc/a.tsx\n',
+        prefix: 'packages/react/',
+      }),
+    ).toEqual(['src/a.tsx', 'src/b.ts', 'src/new.tsx'])
+    expect(cov.packageChanges({ diff: '', untracked: '', prefix: 'packages/react/' })).toEqual([])
+  })
+
+  it('git status -z：取路径，改名只取新名，原路径那一段跳过', () => {
+    const out =
+      ' M packages/react/src/a.tsx\0R  packages/react/src/new.ts\0packages/react/src/old.ts\0?? packages/react/src/x.ts\0'
+    expect(cov.porcelainPaths(out)).toEqual([
+      'packages/react/src/a.tsx',
+      'packages/react/src/new.ts',
+      'packages/react/src/x.ts',
+    ])
+    expect(cov.porcelainPaths('')).toEqual([])
+  })
+
+  it('自检：git status 里有、fast 没算进来就是检测坏了（#338 的前缀算错）', () => {
+    const status = ['packages/react/src/a.tsx', 'packages/tokens/x.json']
+    const prefix = 'packages/react/'
+    // #338：前缀写成 packages\react/，一个都没对上，changed 是空的。
+    expect(cov.missedChanges({ changed: [], status, prefix, base: 'HEAD' })).toEqual(['src/a.tsx'])
+    expect(cov.missedChanges({ changed: ['src/a.tsx'], status, prefix, base: 'HEAD' })).toEqual([])
+    // 换了 base：只查最弱的一条。
+    expect(cov.missedChanges({ changed: [], status, prefix, base: 'origin/main' })).toEqual(['src/a.tsx'])
+    expect(cov.missedChanges({ changed: ['src/b.ts'], status, prefix, base: 'origin/main' })).toEqual([])
+  })
+
+  it('调 pnpm：只认文件名是 pnpm 的 npm_execpath，不经 shell；Windows 上拿不到就不猜', () => {
+    const node = '/usr/bin/node'
+    expect(cov.pnpmCommand({ npm_execpath: String.raw`C:\pnpm\pnpm.exe` }, 'win32', node)).toEqual([
+      String.raw`C:\pnpm\pnpm.exe`,
+    ])
+    expect(cov.pnpmCommand({ npm_execpath: String.raw`C:\x\pnpm\bin\pnpm.cjs` }, 'win32', node)).toEqual([
+      node,
+      String.raw`C:\x\pnpm\bin\pnpm.cjs`,
+    ])
+    expect(cov.pnpmCommand({ npm_execpath: '/x/pnpm/bin/pnpm.cjs' }, 'linux', node)).toEqual([
+      node,
+      '/x/pnpm/bin/pnpm.cjs',
+    ])
+    const npm = String.raw`C:\Users\u\pnpm\nodejs\22\node_modules\npm\bin\npm-cli.js`
+    expect(cov.pnpmCommand({ npm_execpath: npm }, 'win32', node)).toBeNull()
+    expect(cov.pnpmCommand({ npm_execpath: String.raw`C:\pnpm\pnpm.cmd` }, 'win32', node)).toBeNull()
+    expect(cov.pnpmCommand({}, 'win32', node)).toBeNull()
+    expect(cov.pnpmCommand({}, 'linux', node)).toEqual(['pnpm'])
+  })
+})
+
+describe('截图本地也不写基线（#345）', () => {
+  it('整页与组件截图的配置都是 update: none（缺基线、对不上都失败）', async () => {
+    const { base } = await import('../pixelgate.shared.ts')
+    expect(base.update).toBe('none')
+    const { default: browserConfig } = await import('../vitest.browser.config.ts')
+    expect(browserConfig.test?.update).toBe('none')
+  })
+})

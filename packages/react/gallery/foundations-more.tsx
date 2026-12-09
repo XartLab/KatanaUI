@@ -415,6 +415,10 @@ import { EquityCurve } from '@katana-ui/react/quant'`}
             '整页回归只在 PR 上跑 pnpm vr --ci：不写基线，缺基线算失败；失败时 report 作为 artifact 上传，摘要写进 job summary',
           ],
           [
+            '本地也不写基线',
+            '本地跑 pnpm vr、vr:fast、组件截图与 CI 一样：缺基线、对不上都算失败，不自动写（#345：原来本地缺基线就直接写一张报通过，Windows 上比了 0 张也是 PASS）。新图确认后用 pnpm vr:approve 收，整批覆盖用 pnpm vr:update；本平台还没有基线时会整批红，Windows 的基线见 #339',
+          ],
+          [
             '基线在哪',
             '.pixelgate/baseline/（Linux 渲染，要提交）；在别的系统上字体光栅不同，要接受 CI 的图时用 pnpm vr:approve --from <下载的 artifact 目录>',
           ],

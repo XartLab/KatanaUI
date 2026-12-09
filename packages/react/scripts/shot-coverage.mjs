@@ -361,6 +361,57 @@ export const gitDiffOf = (pkgDir, base) => (file) => {
   return r.status === 0 ? r.stdout : null
 }
 
+/**
+ * 怎么调 pnpm（#338、#345）：Windows 上 `pnpm` 是 pnpm.cmd，不经 shell 起不来（ENOENT）；经 shell 也不行，-t / -g 的参数里有
+ * `>`、`|`、`(`，cmd.exe 会当成重定向和管道。`pnpm fast` 启动时 pnpm 把自己的路径放进 npm_execpath（独立安装是 pnpm.exe，
+ * npm 装的是 pnpm.cjs），直接调它。只认文件名（先把反斜杠换成斜杠再取，Linux 上的 basename 不认反斜杠）：
+ * pnpm 管理的 Node 里 npm 的路径也带 pnpm 字样。拿不到时 Linux / macOS 按 PATH 找 pnpm；Windows 上返回 null，由调用方说清楚。
+ */
+export const pnpmCommand = (env, platform, execPath) => {
+  const self = env.npm_execpath
+  const name = self ? self.replaceAll('\\', '/').split('/').pop() : ''
+  if (/^pnpm(?:\.[cm]?js|\.exe)?$/i.test(name)) return /\.[cm]?js$/i.test(name) ? [execPath, self] : [self]
+  return platform === 'win32' ? null : ['pnpm']
+}
+
+/**
+ * fast 的改动文件（包内相对路径）：`git diff --name-only <base>`（仓库根相对）加 `git ls-files --others --exclude-standard`
+ * （在包目录跑，包内相对），只留本包的。prefix 取 `git rev-parse --show-prefix`（总是正斜杠，#338）。
+ */
+export const packageChanges = ({ diff, untracked, prefix }) =>
+  [...diff.split('\n'), ...untracked.split('\n').map((f) => (f ? prefix + f : f))]
+    .filter((f) => f && f.startsWith(prefix))
+    .map((f) => f.slice(prefix.length))
+    .filter((f, i, all) => all.indexOf(f) === i)
+
+/**
+ * `git status --porcelain=v1 -z --untracked-files=all -- .`（在包目录跑）里的路径：仓库根相对，改名只取新名。
+ * -z 下每条是「XY 路径\0」，改名 / 复制后面还跟一个「原路径\0」。
+ */
+export const porcelainPaths = (out) => {
+  const parts = out.split('\0')
+  const paths = []
+  for (let i = 0; i < parts.length; i++) {
+    const entry = parts[i]
+    if (entry.length < 4) continue
+    paths.push(entry.slice(3))
+    if (/^[RC]/.test(entry)) i++
+  }
+  return paths
+}
+
+/**
+ * 自检（#345）：fast 自己算出的改动跟 git status 对不上就是检测坏了（#338 的前缀算错就是把有改动算成「没有改动，跳过」）。
+ * base 是 HEAD 时，git status 列出的每个包内文件都必须在改动里；换了 base 只查最弱的一条：git 说有改动、fast 却一个都没算出来。
+ * 返回漏掉的文件（包内相对）；空数组 = 对得上。
+ */
+export const missedChanges = ({ changed, status, prefix, base }) => {
+  const inPackage = status.filter((f) => f.startsWith(prefix)).map((f) => f.slice(prefix.length))
+  if (base !== 'HEAD') return changed.length === 0 ? inPackage : []
+  const seen = new Set(changed)
+  return inPackage.filter((f) => !seen.has(f))
+}
+
 /** -t 的模式：某个截图测试文件里所有 Graphite 的测试（外层再包 describe 也认得：「logo-provider > graphite > x」）。 */
 export const GRAPHITE_ALL = '(^| > )graphite > '
 /** vitest JSON 报告里一张都没跑到（名字对不上、全被跳过）算失败，不能假通过。 */

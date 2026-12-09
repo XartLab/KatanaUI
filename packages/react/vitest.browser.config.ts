@@ -18,6 +18,9 @@ export default defineConfig({
   optimizeDeps: { include: ['budoux'] },
   test: {
     include: ['browser/**/*.browser.test.tsx'],
+    // 本地也不写参考图（#345）：Vitest 默认本地等于 'new'，缺参考图就写一张、测试照过，Windows 上没有 chromium-win32 基线时每张都这样假绿。
+    // 跟 CI 一样缺图、对不上都失败；收新图显式加 -u，或用 pixelgate approve（见文档站「开发接入 → 视觉回归」）。
+    update: 'none',
     // Vitest 默认不处理 CSS（换成空）；截图要真样式。
     css: true,
     // 自建机上整套 13 个文件一起开页，WebGL 件（SwiftShader 软渲）把 CPU 占满，别的页「等元素稳定」超时（#219，main 的 run 45412157714 有 5 个超时）：

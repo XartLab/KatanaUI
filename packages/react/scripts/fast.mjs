@@ -4,13 +4,17 @@
 // 步骤：改动文件的格式与 lint → 类型检查（全量，约 9 秒）→ 受影响的单测（vitest --changed）→ 受影响页的 e2e（按页 id 在用例源码里挑）→ vr:fast。
 // 用法：pnpm fast [--base <ref>] [--no-e2e] [--no-vr] [--pages]（--pages：有组件截图也照跑整页 vr:fast）；任何一步失败就停，退出码非 0。
 import { spawnSync } from 'node:child_process'
-import { readFileSync, readdirSync } from 'node:fs'
-import { basename, dirname, join, resolve } from 'node:path'
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
+import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
   GRAPHITE_ALL,
   browserTestPlan,
   gitDiffOf,
+  missedChanges,
+  packageChanges,
+  pnpmCommand,
+  porcelainPaths,
   ranAnyShot,
   shotExternalChanged,
   shotPlan,
@@ -25,17 +29,8 @@ const base = has('--base') ? args[args.indexOf('--base') + 1] : 'HEAD'
 const BUDGET_S = 60
 const startedAll = Date.now()
 const timings = []
-// 怎么调 pnpm：Windows 上 `pnpm` 是 pnpm.cmd，spawnSync 不经 shell 找不到（ENOENT）；经 shell 也不行，-t / -g 的参数里有
-// `>`、`|`、`(`，cmd.exe 会当成重定向和管道。`pnpm fast` 启动时 pnpm 把自己的路径放进 npm_execpath（独立安装是 pnpm.exe，
-// npm 装的是 pnpm.cjs），直接调它，不经 shell。只认文件名：pnpm 管理的 Node 里 npm 的路径也带 pnpm 字样。
-// 拿不到时 Linux / macOS 照旧按 PATH 找 pnpm；Windows 上直接说清楚，不去猜。
-const pnpmSelf = (() => {
-  const self = process.env.npm_execpath
-  if (self && /^pnpm(\.[cm]?js|\.exe)?$/i.test(basename(self)))
-    return /\.[cm]?js$/i.test(self) ? [process.execPath, self] : [self]
-  if (process.platform !== 'win32') return ['pnpm']
-  return null
-})()
+// 怎么调 pnpm 见 shot-coverage.mjs 的 pnpmCommand：不经 shell，Windows 上只认 pnpm 自己传进来的路径。
+const pnpmSelf = pnpmCommand(process.env, process.platform, process.execPath)
 const run = (label, rawCmd, rawArgs, extraEnv = {}) => {
   const started = Date.now()
   process.stdout.write(`\n== ${label} ==\n`)
@@ -66,15 +61,24 @@ const capture = (cmd, cmdArgs) => spawnSync(cmd, cmdArgs, { cwd: pkgDir, encodin
 const root = capture('git', ['rev-parse', '--show-toplevel']).trim()
 // 包在仓库里的前缀问 git 要（总是正斜杠）：自己拿 pkgDir 去减 root，Windows 上一边反斜杠一边正斜杠，前缀永远对不上，什么都不查就报「没有改动」。
 const prefix = capture('git', ['rev-parse', '--show-prefix']).trim()
-const changed = [
-  ...capture('git', ['diff', '--name-only', base]).split('\n'),
-  ...capture('git', ['ls-files', '--others', '--exclude-standard'])
-    .split('\n')
-    .map((f) => prefix + f),
-]
-  .filter((f) => f.startsWith(prefix))
-  .map((f) => f.slice(prefix.length))
-  .filter((f, i, all) => f && all.indexOf(f) === i)
+const changed = packageChanges({
+  diff: capture('git', ['diff', '--name-only', base]),
+  untracked: capture('git', ['ls-files', '--others', '--exclude-standard']),
+  prefix,
+})
+// 自检：跟 git status 对一遍，对不上就是检测坏了，停下说清楚，不当「没有改动」放过（#345）。
+const missed = missedChanges({
+  changed,
+  status: porcelainPaths(capture('git', ['status', '--porcelain=v1', '-z', '--untracked-files=all', '--', '.'])),
+  prefix,
+  base,
+})
+if (missed.length) {
+  process.stdout.write(
+    `✗ 改动检测自检失败：git status 里有、快速模式没算进来的文件 ${missed.length} 个（${missed.slice(0, 5).join('、')}）。这是 fast.mjs 的 bug，先修它。\n`,
+  )
+  process.exit(1)
+}
 if (changed.length === 0) {
   process.stdout.write('没有改动，跳过。\n')
   process.exit(0)
@@ -147,7 +151,13 @@ const wanted = new Set([...plan.names, ...bt.names])
 if (bt.shared) for (const n of REPRESENTATIVE) if ([...testTexts.values()].some((t) => hasTest(t, n))) wanted.add(n)
 // 组件截图一步：写一份 JSON 报告，一张都没跑到算失败（非 0 退出并点名），免得名字对不上时假通过。
 const shotReport = join(pkgDir, 'node_modules', '.cache', 'fast-shots.json')
+// 截图本地也不写基线（#345）：本平台没有基线时这一步会整批红，先说清楚是缺基线，不是件坏了。
+const noBaseline = (dir) => {
+  if (!existsSync(join(pkgDir, dir)))
+    process.stdout.write(`\n（本平台没有基线 ${dir}：下面的截图会整批报缺参考图。两个平台的基线见 #339）\n`)
+}
 const runShots = (label, shotFiles, pattern, what) => {
+  noBaseline(`.pixelgate-unit/baseline/chromium-${process.platform}`)
   run(label, 'pnpm', [
     ...shotArgs,
     ...shotFiles,
@@ -277,8 +287,10 @@ if (!has('--no-e2e') && ids.length && !shared) {
 // 改动全落在有组件截图的件上：组件截图已经比过像素，整页 vr:fast（先构建整站，约 50 秒）留给合并前的全量。
 if (!has('--no-vr') && !has('--pages') && plan.covered)
   process.stdout.write('\n改动都在有组件截图的件上：跳过整页 vr:fast（--pages 强制跑；合并前全量 pnpm vr 会跑）。\n')
-else if (!has('--no-vr'))
+else if (!has('--no-vr')) {
+  noBaseline(`.pixelgate/baseline/desktop-${process.platform}`)
   run('视觉回归（vr:fast）', 'node', ['scripts/vr-fast.mjs', ...(has('--base') ? ['--base', base] : [])])
+}
 const total = (Date.now() - startedAll) / 1000
 if (total > BUDGET_S) {
   const [slowLabel, slowSecs] = timings.toSorted((a, b) => b[1] - a[1])[0] ?? ['?', 0]
