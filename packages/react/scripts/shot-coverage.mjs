@@ -226,7 +226,7 @@ export function parseTests(text) {
     const m = TEST_START.exec(line)
     if (m) {
       const mod = m[1].slice(1)
-      if (m[3].includes('${') || (mod && !['skip', 'todo', 'only', 'concurrent', 'sequential'].includes(mod)))
+      if (m[3].includes('${') || (mod && !['skip', 'todo', 'only', 'concurrent', 'sequential', 'fails'].includes(mod)))
         return void (unparsed = true)
       const openIdx = lineStarts[i] + line.indexOf('(', line.indexOf(m[0].trim()))
       const end = matchParen(text, openIdx)
