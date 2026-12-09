@@ -66,6 +66,11 @@
       "source": "./src/tokens-json.ts",
       "default": "./lib/tokens-json.js"
     },
+    "./scenarios": {
+      "types": "./lib/scenarios/index.d.ts",
+      "source": "./src/scenarios/index.ts",
+      "default": "./lib/scenarios/index.js"
+    },
     "./a2ui": {
       "types": "./lib/a2ui/index.d.ts",
       "source": "./src/a2ui/index.ts",
