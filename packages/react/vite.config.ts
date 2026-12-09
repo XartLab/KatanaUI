@@ -26,6 +26,8 @@ export default defineConfig({
     // 不隔离：同一 worker 里的测试文件共用模块缓存。测试多半经 src/index 引件，隔离时每个文件都重新加载整个库（导入占八成时间）；
     // 关掉后全量从约 43 秒降到约 12 秒，快速模式受影响的单测从约 20 秒降到约 5 秒（2026-11-18 实测）。测试之间不共享可变状态是前提。
     isolate: false,
+    // 默认 5 秒：CI 自建机上 gate、shots、e2e 同时跑时，起 git 子进程与生成 registry 的用例会超时（main 的 gate 轮流红：shot-coverage、registry-json；#337 的 CI 里 git 子进程一条就 20 多秒，registry-json 超过了 30 秒）；本机整份 5 秒内。
+    testTimeout: 120_000,
     include: [
       'src/**/*.test.{ts,tsx}',
       'gallery/**/*.test.{ts,tsx}',

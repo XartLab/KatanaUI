@@ -143,7 +143,8 @@ describe('DateTimeInput', () => {
     await userEvent.keyboard('{ArrowRight}{Enter}')
     await settle()
     expect(out()).toBe('2026-01-06|')
-    expect(document.querySelector('[role="grid"]')).toBeNull()
+    // 弹层的退出动画在忙机上要更久才卸掉，轮询等它。
+    await expect.poll(() => document.querySelector('[role="grid"]'), { timeout: 15_000 }).toBeNull()
     expect(active()).toBe(trigger)
   })
 })

@@ -73,7 +73,8 @@ test('SentimentCycle：读数、昨日差着涨跌色、阶段带用状态语气
 
 test('ThemeHeatMatrix：格子按只数分档着色，方向键走格，Enter 选中', async ({ page }) => {
   const area = await open(page, 'theme-heat-matrix')
-  const grid = area.getByRole('grid', { name: '题材热度矩阵（演示数据）' })
+  // 页上主示例后面接了「图表契约」几段（放在 .gal-row 里，同名的矩阵再渲染好几份），只取主示例的那一个。
+  const grid = area.getByRole('grid', { name: '题材热度矩阵（演示数据）' }).and(page.locator(':not(.gal-row *)'))
   await expect(grid.getByRole('row')).toHaveCount(7)
   // 最大只数那格在最高一档，空格（null）不着色也不写字。
   await expect(grid.locator('[data-seq="4"]').first()).toBeVisible()

@@ -96,9 +96,9 @@ export async function settled({ frames = 3, freezeInfinite = false, timeout = 80
   }
 }
 
-/** Polls until `check` is true (50ms apart, about 15s at most) and throws with the reason otherwise; for states a timer builds up (a typed-out line, a finished script). */
+/** Polls until `check` is true (50ms apart, about 40s at most) and throws with the reason otherwise; for states a timer builds up (a typed-out line, a finished script). */
 export async function waitUntil(check: () => boolean, reason: string) {
-  for (let round = 0; round < 300; round += 1) {
+  for (let round = 0; round < 800; round += 1) {
     if (check()) return
     await sleep(50)
   }

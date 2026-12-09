@@ -84,6 +84,11 @@ const show = async (page: Page, id: string) => {
   await page.locator(`[data-gallery="${id}"]`).waitFor()
 }
 const section = (page: Page, id: string) => page.locator(`[data-gallery="${id}"]`)
+/**
+ * 主示例里的件：有些页（连板天梯、市场热力图、深度图……）在主示例后面接了「图表契约」几段（三种状态、变矮三档、最坏情况），
+ * 它们都放在 .gal-row 里、同一个件会再渲染好几份。按 data-slot 直接找会撞上这些副本（strict mode violation），要找主示例的就用它排掉。
+ */
+const mainOf = (scope: Locator, selector: string) => scope.locator(`${selector}:not(.gal-row *)`)
 /** 热图工具条的下拉：点开名为 label 的下拉，选名为 option 的项。 */
 const heatPick = async (page: Page, map: Locator, label: string, option: string) => {
   await map.getByRole('combobox', { name: label }).click()
@@ -2853,7 +2858,7 @@ for (const theme of THEMES) {
       await open(page, theme, 'limit-ladder')
       const ladder = section(page, 'limit-ladder')
       const log = ladder.getByTestId('row-action-log')
-      const row = ladder.locator('[data-slot="ladder-row"]').first()
+      const row = mainOf(ladder, '[data-slot="ladder-row"]').first()
       const strip = row.locator('[data-slot="row-actions"]')
       const opacity = (locator: Locator) => locator.evaluate((el) => Number(getComputedStyle(el).opacity))
       await page.mouse.move(0, 0)
@@ -2867,7 +2872,7 @@ for (const theme of THEMES) {
       await expect(log).toContainText('Copy code · ')
       // 焦点在行上：按钮可见；菜单键开菜单。
       await page.mouse.move(0, 0)
-      const tabbable = ladder.locator('[data-slot="ladder-row"][tabindex="0"]')
+      const tabbable = mainOf(ladder, '[data-slot="ladder-row"][tabindex="0"]')
       await tabbable.focus()
       await page.keyboard.press('Shift+Tab')
       await page.keyboard.press('Tab')
@@ -2879,7 +2884,7 @@ for (const theme of THEMES) {
 
       await show(page, 'market-heatmap')
       const heat = section(page, 'market-heatmap')
-      const cell = heat.locator('[data-slot="heatmap-cell"]').first()
+      const cell = mainOf(heat, '[data-slot="heatmap-cell"]').first()
       const code = await cell.getAttribute('data-code')
       await cell.click({ button: 'right' })
       await expect(page.getByRole('menuitem')).toHaveCount(4)
@@ -2889,7 +2894,7 @@ for (const theme of THEMES) {
 
     test('量化：连板天梯——层按板位从高到低，晋级率，炸板行文字淡显，选中行左侧有强调条', async ({ page }) => {
       await open(page, theme, 'limit-ladder')
-      const ladder = section(page, 'limit-ladder').locator('[data-slot="limit-ladder"]')
+      const ladder = mainOf(section(page, 'limit-ladder'), '[data-slot="limit-ladder"]')
       await expect(ladder).toBeVisible()
       const boards = await ladder.locator('[data-slot="ladder-board"]').allTextContents()
       // 层号是粗体无衬线，不是点阵字。
@@ -2996,7 +3001,7 @@ for (const theme of THEMES) {
     }) => {
       await page.setViewportSize({ width: 1400, height: 900 })
       await open(page, theme, 'market-heatmap')
-      const map = section(page, 'market-heatmap').locator('[data-slot="market-heatmap"]')
+      const map = mainOf(section(page, 'market-heatmap'), '[data-slot="market-heatmap"]')
       await heatPick(page, map, '视图', '平铺')
       await map.evaluate((el) => Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished)))
       const cells = map.locator('[data-slot="heatmap-cell"]')
@@ -3039,7 +3044,7 @@ for (const theme of THEMES) {
       await page.setViewportSize({ width: 1400, height: 900 })
       await open(page, theme, 'market-heatmap')
       const demo = section(page, 'market-heatmap')
-      const map = demo.locator('[data-slot="market-heatmap"]')
+      const map = mainOf(demo, '[data-slot="market-heatmap"]')
       for (const name of ['数据集', '大小', '颜色', '视图'])
         await expect(map.getByRole('combobox', { name })).toBeVisible()
       await heatPick(page, map, '数据集', '不分组的加密')
@@ -3066,7 +3071,7 @@ for (const theme of THEMES) {
       page,
     }) => {
       await open(page, theme, 'market-heatmap')
-      const map = section(page, 'market-heatmap').locator('[data-slot="market-heatmap"]')
+      const map = mainOf(section(page, 'market-heatmap'), '[data-slot="market-heatmap"]')
       const cells = map.locator('[data-slot="heatmap-cell"]')
       await expect(cells).toHaveCount(60)
       await expect(map.locator('[data-slot="heatmap-group"]')).toHaveCount(8)
@@ -3197,7 +3202,7 @@ for (const theme of THEMES) {
 
     test('量化：市场热力图——悬停卡片跟着鼠标、在相邻格子间不消失，悬停组头与图例有预览', async ({ page }) => {
       await open(page, theme, 'market-heatmap')
-      const map = section(page, 'market-heatmap').locator('[data-slot="market-heatmap"]')
+      const map = mainOf(section(page, 'market-heatmap'), '[data-slot="market-heatmap"]')
       const cells = map.locator('[data-slot="heatmap-cell"]:visible')
       const card = map.locator('[data-slot="heatmap-card"]')
       const centre = async (code: string) => {
@@ -3236,7 +3241,7 @@ for (const theme of THEMES) {
     test('量化：市场热力图——切大小与颜色、平铺、单色、不分组的加密，键盘在组间与组内走', async ({ page }) => {
       await open(page, theme, 'market-heatmap')
       const demo = section(page, 'market-heatmap')
-      const map = demo.locator('[data-slot="market-heatmap"]')
+      const map = mainOf(demo, '[data-slot="market-heatmap"]')
       const cells = map.locator('[data-slot="heatmap-cell"]')
       // 汇总读数：只数 60，上涨加下跌不超过 60。
       const reads = map.locator('[data-slot="heatmap-summary"] dd')
@@ -5362,8 +5367,8 @@ test('目录：按类分组；直接打开 #/<件名>；点链接换页、后退
 })
 
 test('每一页写着属性表、组成，有键盘操作的写键盘', async ({ page }) => {
-  // 每页要切三个页签，页数过百，默认 30 秒不够。
-  test.setTimeout(180_000)
+  // 每页要切三个页签，页数 339 页：预算按页数给（每页 2 秒，沙箱忙时实测每页约 0.8 秒），写死 180 秒会随新页增加而超时（main 上 shard 2 两次都撞上）。
+  test.setTimeout(Math.max(180_000, PAGES.length * 2_000))
   for (const doc of PAGES) {
     await page.goto(`/#/${doc.id}`)
     // 页名是页上第一个 h1；演示里也可能有 h1（如 Markdown 页的「快速上手」）。
@@ -7356,7 +7361,7 @@ for (const theme of THEMES) {
     await open(page, theme, 'limit-ladder')
     const area = section(page, 'limit-ladder')
     await expect(area.getByRole('button', { name: '暂停' })).toHaveAttribute('aria-pressed', 'true')
-    await expect(area.locator('[data-slot="ladder-row"]')).toHaveCount(10)
+    await expect(mainOf(area, '[data-slot="ladder-row"]')).toHaveCount(10)
     const seen = await page.evaluate(async () => {
       const root = document.querySelector('[data-gallery="limit-ladder"] [data-slot="limit-ladder"]')!
       const rows = () => [...root.querySelectorAll<HTMLElement>('[data-slot="ladder-row"]')]

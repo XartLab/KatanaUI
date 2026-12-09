@@ -22,12 +22,15 @@ export default defineConfig({
     css: true,
     // 自建机上整套 13 个文件一起开页，WebGL 件（SwiftShader 软渲）把 CPU 占满，别的页「等元素稳定」超时（#219，main 的 run 45412157714 有 5 个超时）：
     // 同时最多 4 页；CI 上整条测试给 60s（#190：main 949e9867 的 dither-chart、strategy-report-panes 超 15s），本地 30s。
-    maxWorkers: Math.min(4, availableParallelism()),
+    // CI 上同机还有 e2e 四片（各 4 个 worker）与 gate 在跑，4 页并行时「等元素稳定」「motion 弹簧不走」随机超时（#337 的 CI：expandable-navbar、context-menu、word-build），CI 降到 2 页。
+    maxWorkers: Math.min(process.env.CI ? 2 : 4, availableParallelism()),
     testTimeout: process.env.CI ? 60_000 : 30_000,
     reporters: ['default', new PixelgateReporter({ outDir: '.pixelgate-unit' })],
     browser: {
       enabled: true,
       headless: true,
+      // 浏览器会话默认 60s 内要连上；自建机被 e2e/gate 占满时 chromium 起不来（#337 的 shots：22 个文件一个都没跑，Failed to connect to the browser session）。
+      connectTimeout: 180_000,
       provider: playwright(),
       instances: [{ browser: 'chromium' }],
       viewport: { width: 480, height: 320 },

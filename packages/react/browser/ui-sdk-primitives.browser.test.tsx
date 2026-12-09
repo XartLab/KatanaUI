@@ -382,17 +382,25 @@ describe('Accordion / Collapsible 的动画（高度过渡，连续性 2026-12-0
     const props = (el: Element | null) => el?.getAnimations().map((a) => (a as CSSTransition).transitionProperty) ?? []
     const [a, b] = document.querySelectorAll<HTMLElement>('[data-slot="accordion-trigger"]')
     await expect.poll(() => props(q('[data-slot="accordion-content"]'))).toEqual([])
-    // 同步点、轮询等过渡登记上（CI 忙时 userEvent.click 的往返比过渡还长，回来时过渡已经放完，#333 CI）。
-    b!.click()
-    await expect
-      .poll(() => props(document.querySelectorAll('[data-slot="accordion-content"]')[1] ?? null))
-      .toContain('height')
-    a!.click()
-    // 甲正在收起：data-ending-style 在、高度过渡在跑；面板还在页上。
-    await expect
-      .poll(() => props(document.querySelector('[data-slot="accordion-content"][data-ending-style]')))
-      .toContain('height')
-    await expect.poll(() => document.querySelectorAll('[data-slot="accordion-content"]').length).toBe(1)
+    // 过渡放完只要几十毫秒，CI 忙时轮询回来它已经没了（#333 CI 补过一次、shots 里还是随机红）：不轮询「还在跑的动画」，
+    // 改在 transitionrun 里记下每次起跑的高度过渡（事件不会丢），起跑那一刻面板是不是已带 data-ending-style 也一并记下。
+    const runs: { ending: boolean }[] = []
+    const onRun = (event: Event) => {
+      const target = event.target as HTMLElement
+      if ((event as TransitionEvent).propertyName === 'height' && target.dataset.slot === 'accordion-content')
+        runs.push({ ending: target.hasAttribute('data-ending-style') })
+    }
+    document.addEventListener('transitionrun', onRun)
+    try {
+      b!.click()
+      await expect.poll(() => runs.length).toBeGreaterThan(0)
+      a!.click()
+      // 甲正在收起：data-ending-style 在、高度过渡起跑过；面板还在页上。
+      await expect.poll(() => runs.some((run) => run.ending)).toBe(true)
+      await expect.poll(() => document.querySelectorAll('[data-slot="accordion-content"]').length).toBe(1)
+    } finally {
+      document.removeEventListener('transitionrun', onRun)
+    }
   })
 
   test('Collapsible 同样：收起是高度过渡，收完才卸载', async () => {
