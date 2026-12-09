@@ -10,10 +10,11 @@
  * renderDetail 给每行一个可展开的明细（当日成员这类）：点行或 → 展开、再点或 ← 收起，名次前一个 ▸ 转 90° 指示（放在名次格里，不另占一列：空表头读屏念不出东西）；
  * 展开与收起走 snappy 弹簧（高度 0 ↔ 内容高，DataGrid 子行随高度重排），收起先播完再拆子行，所以收起也是连续的。
  */
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import { AnimatePresence, motion } from 'motion/react'
 import { useRef, useState, type ReactNode } from 'react'
 import { cn } from '../../lib/cn.ts'
 import { snappy } from '../../lib/motion.ts'
+import { useMotionReduced } from '../../lib/motion-preference.tsx'
 import { formatPercentChange } from '../../lib/chart/format/index.ts'
 import { ChangeText } from '../../quotes/change-text.tsx'
 import { HeatStrip } from '../../quotes/heat-strip.tsx'
@@ -313,7 +314,7 @@ function DetailPanel({
   children: ReactNode
 }) {
   // 减少动态效果时只留透明度（更少、更轻，不是全关）；键盘触发的直接到位。
-  const reduce = useReducedMotion()
+  const reduce = useMotionReduced()
   const height = instant || reduce ? { duration: 0 } : snappy
   const opacity = instant ? { duration: 0 } : { ...snappy, restDelta: 0.001 }
   return (

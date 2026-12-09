@@ -15,15 +15,17 @@
 }
 button.k-quote-card.is-link {
   cursor: pointer;
+  /* 按下下沉照 theme/press.css 的规格（--press-sink 乘 --k-motion，松开 --press-release-*），卡片底色另有过渡，所以不套 k-press-flat 类。 */
   transition:
     background-color var(--dur-snappy) var(--ease-snappy),
-    transform var(--dur-snappy) var(--ease-snappy);
+    translate var(--press-release-dur) var(--press-release-ease);
 }
 button.k-quote-card.is-link:hover {
   background: var(--k-container-secondary-background);
 }
 button.k-quote-card.is-link:active {
-  transform: scale(0.98);
+  translate: 0 calc(var(--press-sink) * var(--k-motion));
+  transition-duration: var(--dur-snappy), var(--press-dur);
 }
 button.k-quote-card.is-link:focus-visible {
   outline: 2px solid var(--focus-ring);

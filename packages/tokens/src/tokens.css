@@ -145,6 +145,7 @@
   --shadow-tooltip: 0 2px 10px rgba(0,0,0,0.5);
   --shadow-dialog: 0 2px 4px rgba(0,0,0,0.5), 0 24px 70px rgba(0,0,0,0.45);
   --shadow-thumb: 0 1px 2px rgba(0,0,0,0.5);
+  --shadow-press-highlight: inset 0 1px 0 rgba(255,255,255,0.07);
   --hairline: 1px solid var(--line-100);
   --accent-edge: 1px solid var(--signal-orange-dim);
   --warn-edge: 1px solid var(--signal-orange-dim);
@@ -157,6 +158,11 @@
   --dur-exit: 120ms;
   --ease-hover: cubic-bezier(0, 0, 0.58, 1);
   --dur-hover: 120ms;
+  --press-sink: 2px;
+  --press-dur: var(--dur-hover);
+  --press-ease: var(--ease-hover);
+  --press-release-dur: var(--dur-snappy);
+  --press-release-ease: var(--ease-snappy);
   --text-display: calc(400 + var(--k-weight-adjust, 0)) round(nearest, calc(28px * var(--k-text-scale, 1)), 1px)/round(nearest, calc(32px * var(--k-text-scale, 1)), 1px);
   --text-display-size: round(nearest, calc(28px * var(--k-text-scale, 1)), 1px);
   --text-display-tracking: -0.01em;
@@ -202,6 +208,8 @@
   --dur-gentle: 497ms;
   --ease-settle: linear(0, 0.078, 0.22, 0.378, 0.513, 0.631, 0.724, 0.793, 0.847, 0.887, 0.917, 0.939, 0.956, 0.968, 0.976, 0.983, 0.987, 0.991, 0.993, 0.995, 0.996, 0.997, 0.998, 0.999, 0.999);
   --dur-settle: 783ms;
+  --k-motion: 1;
+  --k-motion-fade: 1;
   --k-color-white: #ffffff;
   --k-actionable-background: var(--alpha-white-3);
   --k-actionable-background-hover: var(--alpha-white-6);
@@ -396,6 +404,7 @@
   --hazard: repeating-linear-gradient(45deg, #ffc03a 0 6px, #0b0b09 6px 12px);
   --glass-blur: none;
   --glass-shadow: 0 16px 48px rgba(0,0,0,0.55), 0 2px 8px rgba(0,0,0,0.3);
+  --shadow-press-highlight: inset 0 1px 0 rgba(255,255,255,0.05);
   --hairline: 1px solid #2b2823;
   --accent-edge: 1px solid #5c2e12;
   --warn-edge: 1px solid #5c2e12;
@@ -486,6 +495,7 @@
   --shadow-tooltip: 0 2px 10px rgba(0,0,0,0.14);
   --shadow-dialog: 0 2px 4px rgba(0,0,0,0.12), 0 24px 70px rgba(0,0,0,0.14);
   --shadow-thumb: 0 1px 2px rgba(0,0,0,0.2);
+  --shadow-press-highlight: inset 0 1px 0 rgba(255,255,255,0.9);
   --hairline: 1px solid #d3cfc5;
   --accent-edge: 1px solid #f1c9b2;
   --warn-edge: 1px solid #e6c98a;
@@ -576,12 +586,77 @@
   --chart-grid: #1f1f1f;
   --plate: none;
   --lift: none;
+  --shadow-press-highlight: none;
 }
 :root[data-theme='crimson'][data-transparency='reduced'] {
   --glass-bg: var(--bg-400);
   --glass-edge: var(--line-100);
   --glass-highlight: rgba(255,255,255,0.06);
   --glass-blur: none;
+}
+[data-motion='full'] {
+  --ease-snappy: linear(0, 0.054, 0.18, 0.311, 0.438, 0.567, 0.663, 0.742, 0.813, 0.861, 0.898, 0.929, 0.949, 0.964, 0.976, 0.983, 0.989, 0.993, 0.995, 0.997, 0.998, 0.999, 0.999, 1, 1);
+  --dur-snappy: 333ms;
+  --ease-gentle: linear(0, 0.047, 0.157, 0.279, 0.412, 0.525, 0.623, 0.713, 0.779, 0.837, 0.878, 0.912, 0.936, 0.954, 0.968, 0.978, 0.985, 0.99, 0.993, 0.996, 0.997, 0.999, 0.999, 1, 1);
+  --dur-gentle: 497ms;
+  --ease-settle: linear(0, 0.078, 0.22, 0.378, 0.513, 0.631, 0.724, 0.793, 0.847, 0.887, 0.917, 0.939, 0.956, 0.968, 0.976, 0.983, 0.987, 0.991, 0.993, 0.995, 0.996, 0.997, 0.998, 0.999, 0.999);
+  --dur-settle: 783ms;
+  --dur-flash: 600ms;
+  --dur-enter: 1200ms;
+  --dur-reorder: 240ms;
+  --k-motion: 1;
+  --k-motion-fade: 1;
+  --press-release-dur: var(--dur-snappy);
+  --press-release-ease: var(--ease-snappy);
+}
+[data-motion='reduce'] {
+  --ease-snappy: linear;
+  --dur-snappy: 120ms;
+  --ease-gentle: linear;
+  --dur-gentle: 120ms;
+  --ease-settle: linear;
+  --dur-settle: 120ms;
+  --dur-flash: 0s;
+  --dur-enter: 0s;
+  --dur-reorder: 0s;
+  --k-motion: 0;
+  --k-motion-fade: 0;
+  --press-release-dur: var(--dur-snappy);
+  --press-release-ease: var(--ease-snappy);
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-motion='system'] {
+    --ease-snappy: linear;
+    --dur-snappy: 120ms;
+    --ease-gentle: linear;
+    --dur-gentle: 120ms;
+    --ease-settle: linear;
+    --dur-settle: 120ms;
+    --dur-flash: 0s;
+    --dur-enter: 0s;
+    --dur-reorder: 0s;
+    --k-motion: 0;
+    --k-motion-fade: 0;
+    --press-release-dur: var(--dur-snappy);
+    --press-release-ease: var(--ease-snappy);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-motion='system'] {
+    --ease-snappy: linear(0, 0.054, 0.18, 0.311, 0.438, 0.567, 0.663, 0.742, 0.813, 0.861, 0.898, 0.929, 0.949, 0.964, 0.976, 0.983, 0.989, 0.993, 0.995, 0.997, 0.998, 0.999, 0.999, 1, 1);
+    --dur-snappy: 333ms;
+    --ease-gentle: linear(0, 0.047, 0.157, 0.279, 0.412, 0.525, 0.623, 0.713, 0.779, 0.837, 0.878, 0.912, 0.936, 0.954, 0.968, 0.978, 0.985, 0.99, 0.993, 0.996, 0.997, 0.999, 0.999, 1, 1);
+    --dur-gentle: 497ms;
+    --ease-settle: linear(0, 0.078, 0.22, 0.378, 0.513, 0.631, 0.724, 0.793, 0.847, 0.887, 0.917, 0.939, 0.956, 0.968, 0.976, 0.983, 0.987, 0.991, 0.993, 0.995, 0.996, 0.997, 0.998, 0.999, 0.999);
+    --dur-settle: 783ms;
+    --dur-flash: 600ms;
+    --dur-enter: 1200ms;
+    --dur-reorder: 240ms;
+    --k-motion: 1;
+    --k-motion-fade: 1;
+    --press-release-dur: var(--dur-snappy);
+    --press-release-ease: var(--ease-snappy);
+  }
 }
 :root[data-updown='cn'] {
   --pnl-up: var(--signal-red);

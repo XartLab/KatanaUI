@@ -62,10 +62,7 @@
   line-height: 1;
   white-space: nowrap;
   cursor: pointer;
-  transition:
-    color var(--dur-hover) var(--ease-hover),
-    background-color var(--dur-hover) var(--ease-hover),
-    transform 0.14s cubic-bezier(0.23, 1, 0.32, 1);
+  /* 过渡与按下（只下沉，不画高光）在共用的 theme/press.css（工具按钮带 k-press-flat）。 */
 }
 .k-tool:hover:not(:disabled) {
   background: var(--k-actionable-subtle-background-hover);
@@ -74,9 +71,6 @@
 .k-tool[aria-expanded='true'] {
   background: var(--alpha-white-7);
   color: var(--k-content-primary-foreground);
-}
-.k-tool:active:not(:disabled) {
-  transform: scale(0.96);
 }
 .k-tool:disabled {
   opacity: 0.45;

@@ -211,7 +211,7 @@ export function StepPlayer({
         style={{ width: size, height: size }}
         className={cn(
           'relative grid flex-none cursor-pointer place-items-center rounded-full bg-surface-3 text-ink-2',
-          'border border-line transition-colors duration-[120ms] hover:bg-surface-4 hover:text-ink active:scale-[0.92]',
+          'k-press-flat border border-line hover:bg-surface-4 hover:text-ink',
           focusRing,
         )}
       >

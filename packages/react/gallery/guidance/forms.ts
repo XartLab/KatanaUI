@@ -140,6 +140,19 @@ const forms: GuidanceMap = {
       '状态同时由圆钮的位置与形状传达，不只靠颜色。',
     ],
   },
+  'motion-preference': {
+    aliases: ['Reduced motion', 'prefers-reduced-motion', 'Quiet mode', '减少动态效果', 'MotionConfig'],
+    use: [
+      '应用设置里给用户一个「动效：完整 / 减少 / 跟随系统」的选项，值直接传给 value。',
+      '没有设置项时不用包它：默认就是 full（用户 2026-12-06 定，默认不减少）。',
+      '件里要按开关分支的 JS 动效用 useMotionReduced()；CSS 读 --k-motion（0 或 1）。',
+    ],
+    avoid: ['不要在件里直接写 @media (prefers-reduced-motion)：那样默认就跟了系统，跟「默认 full」冲突。'],
+    a11y: [
+      '减少时功能一致，只去掉位移与缩放、缩短时长（motion.md §6）；淡入淡出与颜色变化保留，状态仍看得出。',
+      'system 档读系统设置的变化：用户在系统里改了，开着的页面马上跟着变。',
+    ],
+  },
   'morph-icon': {
     aliases: ['Animated icon', 'Icon morph', 'Hamburger to close', '变形图标'],
     use: ['菜单与关闭、播放与停止、列表与网格这类成对状态的按钮图标。', '侧栏收起展开的开关图标。'],

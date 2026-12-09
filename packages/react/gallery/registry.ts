@@ -85,7 +85,7 @@ export const PAGES: readonly DocPage[] = [
     cardHeight: 350,
     title: 'Button 按钮',
     summary:
-      '30 高的默认按钮，六种变体与三种尺寸；悬停提亮、按下缩到 0.97，禁用降到 45% 不透明度。颜色只读 actionable（bold = primary、subtle = icon、negative = danger）、content、separable、focused 这几类 characteristic，高度与内距读密度（data-density 的 size-base、size-row、spacing-*）；「主题 × 密度」那三行在 high、medium、low 下各摆一遍。',
+      '30 高的默认按钮，六种变体与三种尺寸；悬停提亮、按下下沉 2px 且顶边高光消失（松开 snappy 回弹，共用 theme/press.css），禁用降到 45% 不透明度。颜色只读 actionable（bold = primary、subtle = icon、negative = danger）、content、separable、focused 这几类 characteristic，高度与内距读密度（data-density 的 size-base、size-row、spacing-*）；「主题 × 密度」那三行在 high、medium、low 下各摆一遍。',
     exports: ['Button', 'buttonVariants'],
     propParts: [
       {
@@ -95,7 +95,7 @@ export const PAGES: readonly DocPage[] = [
       { part: 'buttonVariants', note: '返回类名的函数，给不是 button 的元素画成按钮（包着文件输入的 label 之类）。' },
     ],
     states: [
-      '默认：4% 白底 8% 白边，悬停提亮，按下缩到 0.97。',
+      '默认：4% 白底 8% 白边，悬停提亮，按下下沉 2px、顶边 1px 高光消失（--press-sink、--shadow-press-highlight），松开走 snappy 回弹；ghost 只沉不画高光，icon 与 link 不沉。',
       '尺寸：md（默认，30 高）、sm（26 高、圆角 8、字 11 粗 600）、icon（28 见方，只放图标）；旧名 size="default" 等于 md。',
       '禁用：45% 不透明度，不响应指针。',
       '进行中（pending）：满 300ms 才出一个小环（有字的按钮画在左内边距里，图标按钮里换掉原图标），出了至少留 500ms；字与宽度不变，不灰，aria-busy，再按无效但键盘与读屏仍能到；300ms 内结束的不出转圈。',
@@ -2735,7 +2735,7 @@ export const PAGES: readonly DocPage[] = [
     ],
     states: [
       '静止：两半拼成一个，中缝一条边（primary 是一条 18% 字色的细线）。',
-      '按主动作：整组缩到 0.97；箭头那半按下只变色。',
+      '按主动作：整组一起下沉 2px（k-press-host）；箭头那半按下只变色、不沉。',
       '菜单开着：箭头转 180°，那半停在按下底。',
       '没有菜单项：箭头那半灰掉，主按钮照常。',
       '禁用：两半都灰。',
@@ -6507,7 +6507,7 @@ export const PAGES: readonly DocPage[] = [
     ],
     states: [
       '默认：名字、价、涨跌；可带迷你图与底部一行。',
-      '可点：整张卡是按钮，悬停提亮、按下缩到 0.98、键盘焦点有环。',
+      '可点：整张卡是按钮，悬停提亮、按下下沉 2px（--press-sink）、键盘焦点有环。',
       '小号（QuoteStrip 里）：148 宽，放不下横向滚动。',
       '价格变了：闪一次涨跌色；迷你图新点追加时线平滑延伸。',
     ],
@@ -8473,7 +8473,7 @@ export const PAGES: readonly DocPage[] = [
     cardHeight: 66,
     title: 'Toggle 开关按钮',
     summary:
-      '单个按下即开的按钮（aria-pressed）：外形是 Button，开时换分段选中的底与字；按下缩到 0.97。改自 SmoothUI（MIT）。',
+      '单个按下即开的按钮（aria-pressed）：外形是 Button，开时换分段选中的底与字；按下跟 Button 一样下沉 2px、顶边高光消失。改自 SmoothUI（MIT）。',
     exports: ['Toggle'],
     propParts: [{ part: 'Toggle', note: '其余属性透传给 UI SDK Toggle。' }],
     states: [
@@ -8593,6 +8593,45 @@ export const PAGES: readonly DocPage[] = [
       '图标放在按钮里时，名字写在按钮上，图标不要再传 label。',
     ],
     composition: 'MorphIcon\n  svg\n    motion 线条 / 矩形 / 路径',
+    keys: [],
+  },
+  {
+    id: 'motion-preference',
+    group: 'motion',
+    cardHeight: 220,
+    title: 'MotionPreference 减少动态效果开关',
+    summary:
+      '减少动态效果的显式开关（用户 2026-12-06 定：支持跟随系统，但默认不减少）。三档：full（默认，不看系统）、reduce、system（跟 prefers-reduced-motion）。写 data-motion（CSS 读，往下继承），配好 motion/react 的 MotionConfig，并给 useMotionReduced() 上下文。减少时弹簧退化为 120ms 线性、位移与缩放归零只留淡入淡出、数据刷新直接赋值（motion.md §6、gamefeel.md §1）。',
+    exports: ['MotionPreference', 'useMotionReduced', 'isReduced', 'reducedMotionOf'],
+    propParts: [
+      { part: 'MotionPreference', note: '外面包一层 display: contents 的 div（data-motion），不占排版。' },
+      {
+        part: 'useMotionReduced()',
+        symbol: 'useMotionReduced',
+        note: '钩子：最近的 MotionPreference，没有就读根元素的 data-motion，都没有是 full（false）。',
+      },
+      {
+        part: 'isReduced(value, systemReduce)',
+        symbol: 'isReduced',
+        note: '纯函数：这一档在当前系统设置下算不算减少。',
+      },
+      {
+        part: 'reducedMotionOf(value)',
+        symbol: 'reducedMotionOf',
+        note: '纯函数：映射到 motion/react 的 reducedMotion（never / always / user）。',
+      },
+    ],
+    states: [
+      'full（默认）：完整动效；系统设了减少也不减少。',
+      'reduce：弹簧 120ms 线性，菜单、弹层、对话框、抽屉只淡入淡出；按下不沉、只有顶边高光变化；数值闪与新条目高亮不播；RollingText 直接换字；跑马灯静止。',
+      'system：系统要求减少时同 reduce，否则同 full。',
+    ],
+    donts: [
+      '不要在件里直接写 prefers-reduced-motion：读 --k-motion（CSS）或 useMotionReduced()（JS），默认才是 full。',
+      '不要把它当安静模式以外的开关用：只管动效，不改颜色、不藏信息。',
+    ],
+    composition:
+      'MotionPreference\n  div[data-motion] display: contents\n    MotionConfig reducedMotion\n      children',
     keys: [],
   },
   {
@@ -11966,7 +12005,7 @@ export const PAGES: readonly DocPage[] = [
       '给了 onSelect 行是按钮；selectedId 那一行高亮并标 aria-pressed。',
       '给了 currentSymbol 顶栏多一个「只看当前品种」勾选：勾上只列这个品种的行，类型条数与总条数都按筛后的算；currentSymbol 换了，筛的对象跟着换。',
       '没有条目：写一行空态文字。',
-      '按下类型胶囊：下沉 1px、缩到 0.97，按下用 --dur-hover 跟手，松开走 snappy 弹回（gamefeel.md「按键下沉」）。',
+      '按下类型胶囊：走共用的按下规格（k-press-flat）：下沉 2px，按下用 --press-dur 跟手，松开走 snappy 弹回（gamefeel.md §2）。',
       'framed={false}：不画自己的底色、描边与内距，放进 PanelFrame 时用。',
     ],
     donts: [
@@ -12536,7 +12575,7 @@ export const PAGES: readonly DocPage[] = [
       },
     ],
     states: [
-      '默认：actionable 底与 7% 白边，悬停提亮，按下整颗缩到 0.96。',
+      '默认：actionable 底与 7% 白边，悬停提亮，按下整颗下沉 2px（k-press-host）。',
       'selected：aria-pressed，底换 --seg-on-bg、字 --seg-on-ink、700 粗（同 ChipGroup 选中的芯片）。',
       '可关：本体右内距收到 2px，后面一个 20 见方的 ×（点按区外扩到 24 见方），悬停换 subtle 底；焦点在本体上按 Backspace / Delete 也关。',
       'sm：20 高、caption 字号，× 16 见方；md（默认）24 高。',
@@ -12721,7 +12760,7 @@ export const PAGES: readonly DocPage[] = [
     ],
     states: [
       'variant：secondary（默认）、primary（最亮）、tertiary、ghost（透明、无边，只用来排版）。',
-      'interactive：悬停换 actionable 的 hover 底、边提到 container-bold，按下缩到 0.99，键盘焦点画焦点环。',
+      'interactive：悬停换 actionable 的 hover 底、边提到 container-bold，按下下沉 2px（k-press-flat），键盘焦点画焦点环。',
       '标题 600 粗 primary 色，说明 caption、secondary 色。',
     ],
     donts: [

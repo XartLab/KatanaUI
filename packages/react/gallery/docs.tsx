@@ -12,6 +12,7 @@ import {
   TabsContent,
   TabsList,
   TabsTrigger,
+  type MotionPreferenceValue,
   type SideNavGroup,
 } from '../src/index'
 import tokensJson from '../src/tokens-json'
@@ -66,6 +67,15 @@ const swatchStyle = (theme: string) => ({
 export const themeFromUrl = (): ThemeName => {
   const asked = new URLSearchParams(location.search).get('theme')
   return THEMES.some((theme) => theme.id === asked) ? asked! : 'graphite'
+}
+
+/**
+ * ?motion=reduce|system|full 写到根节点的 data-motion（不写就是默认 full）。给截图环境用：pixelgate 的整页回归带 ?motion=reduce，
+ * 让 DotField、跑马灯、滚动数字这类 JS 动效件跟 #327 之前一样停在静止态（之前靠系统「减少动态效果」，#327 起默认不跟系统）。
+ */
+export const motionFromUrl = (): MotionPreferenceValue | undefined => {
+  const asked = new URLSearchParams(location.search).get('motion')
+  return asked === 'full' || asked === 'reduce' || asked === 'system' ? asked : undefined
 }
 
 const subscribe = (listener: () => void) => {

@@ -175,7 +175,7 @@ type PatternDef = {
   at: (cell: DotCell, t: number, input: FieldInput, lattice: DotLattice, run: PatternRuntime) => number
   /** 每帧在逐格取值前调一次（有状态的图案在这里推进）。 */
   tick?: (t: number, input: FieldInput, lattice: DotLattice, run: PatternRuntime) => void
-  /** 减少动态（prefers-reduced-motion）与截图时停在哪一刻：挑一个读得出这个图案的画面。 */
+  /** 减少动态效果（MotionPreference / data-motion）与截图时停在哪一刻：挑一个读得出这个图案的画面。 */
   still: number
 }
 

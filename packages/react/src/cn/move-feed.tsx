@@ -19,7 +19,7 @@ import {
 
 // 异动时间流（#110，盘口异动的看盘流，样子是 Graphite 的）：一行一条，时间 · 名称 · 类型胶囊 · 数值；新的从顶上进（按时间从新到旧排，新来的那一行淡入一下）。
 // 类型胶囊按涨 / 跌 / 量 / 板着色（涨跌读 --pnl-up / --pnl-down 跟 data-updown，量是中性强调，板是警示色）；顶上一排类型多选筛（点一个只看它，再点取消，一个都没选是全部）。
-// 筛选胶囊有按下的重量（gamefeel.md §2）：按下 1px 下沉、略缩，松开按 snappy 弹回；framed={false} 放进面板时不套卡。
+// 筛选胶囊有按下的重量（gamefeel.md §2）：走共用的按下规格（k-press-flat，下沉 2px、snappy 回弹）；framed={false} 放进面板时不套卡。
 // 点行触发 onSelect（联动个股页、K 线）；selectedId 标出当前联动的那一行。不带数据：条目由调用方给；文字走 labels，类型名也走 labels.types。
 
 export type MoveFeedProps = {
@@ -158,7 +158,7 @@ export function MoveFeed({
         <div className="k-move-chips" role="group" aria-label={labels.filter} data-slot="move-filter">
           <button
             type="button"
-            className="k-move-chip"
+            className="k-move-chip k-press-flat"
             aria-pressed={selected.length === 0}
             onClick={() => toggle(null)}
           >
@@ -168,7 +168,7 @@ export function MoveFeed({
             <button
               key={type}
               type="button"
-              className="k-move-chip"
+              className="k-move-chip k-press-flat"
               data-type={type}
               data-tone={moveTone(type, types)}
               aria-pressed={selected.includes(type)}

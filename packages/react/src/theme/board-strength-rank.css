@@ -73,8 +73,4 @@
 .k-bsr[data-instant] .k-bsr-caret {
   transition-duration: 0s;
 }
-@media (prefers-reduced-motion: reduce) {
-  .k-bsr-caret {
-    transition-duration: 0s;
-  }
-}
+/* 减少动态效果走 data-motion 开关（tokens.css）：弹簧时长随开关变 120ms，这里不再直接跟系统。 */

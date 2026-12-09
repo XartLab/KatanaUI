@@ -407,7 +407,7 @@ const pattern: Pattern = {
     '读数三档字号：主角数 --text-display-dense 36px（一格只有一个，情绪分；用 EmphasisProvider hero 打开）、次要读数 --text-title 15px（大面、大肉、压力高度）、其余 --text-data 12px / --text-caption 11px。',
     '口径收起来：评分怎么算、指标定义放进标题栏右侧 ⓘ 的 Popover，格里只写数；需要提醒「未校准」这类限制时写进 Popover 第一句。',
     '颜色四种工作：涨跌只读 --pnl-up / --pnl-down（经 --k-tone-*，跟根上 data-updown 换红绿，页面不写死）；热度是大小，用中性 --k-heat-1..5 五档浓度，不用涨跌色、不用橙；状态胶囊（封板、炸板）用信号色并带字；名次变化带 ▲▼ 字，不只靠颜色。',
-    '按下有重量：可按的胶囊按下 1px 下沉、缩到 0.97，按下用 --dur-hover（120ms）跟手，松开走 snappy 弹回；行悬停只换底色（--dur-hover），不位移。',
+    '按下有重量：可按件走共用的按下规格（theme/press.css）：按住下沉 2px（--press-sink），有底的件顶边高光消失，按下用 --press-dur（120ms）跟手，松开走 snappy 弹回；行悬停只换底色（--dur-hover），不位移。',
     '展开与切换走弹簧：展开行高度 0 ↔ 内容高用 snappy（motion.tokens.json：刚度 520、阻尼 38，不过冲），收起播完再拆；页签选中块用 --ease-snappy / --dur-snappy 滑动；▸ 转 90° 同一条弹簧。',
     '什么时候不动：数（情绪分、涨停数、涨跌幅）变了直接换，不滚动、不闪烁；热力条、往日刻度、色带标记是数据，不加动效；盈亏与价格没有任何重量反馈。',
     '焦点：键盘焦点用全局 --focus-ring 2px 外环；表格行用 DataGrid 的行内描边，→ 展开、← 收起、Enter 打开。',

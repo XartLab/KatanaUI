@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: MIT */
 /* 跑马灯 TickerTape（#77）。布局照 TradingView Ticker Tape 小组件（2026-11-18 实测，只取布局）：项之间 1px 竖分隔线；stacked 两行（徽标 18 + 代码 600 字重；价 + 币种小字 + 涨跌幅），右侧走势 64 × 28；
    inline 一行 32 高。悬停那一项底色提到 surface-raised；颜色只用涨跌语义色（ChangeText 的 data-updown）与中性灰，不用 TV 蓝。焦点环读 --k-focused-*。
-   动画只写在 prefers-reduced-motion: no-preference 里；时长由组件按「一遍的宽度 / speed」算好写进 --k-ticker-duration。 */
+   滚不滚由组件按减少动态效果的开关定（data-mode="scroll" 才有动画）；时长由组件按「一遍的宽度 / speed」算好写进 --k-ticker-duration。 */
 .k-ticker {
   position: relative;
   display: flex;
@@ -34,10 +34,8 @@
   display: flex;
   flex: none;
 }
-@media (prefers-reduced-motion: no-preference) {
-  .k-ticker[data-mode='scroll'] .k-ticker-track {
-    animation: k-ticker-scroll var(--k-ticker-duration, 30s) linear infinite;
-  }
+.k-ticker[data-mode='scroll'] .k-ticker-track {
+  animation: k-ticker-scroll var(--k-ticker-duration, 30s) linear infinite;
 }
 .k-ticker[data-paused] .k-ticker-track,
 .k-ticker-viewport:hover .k-ticker-track,

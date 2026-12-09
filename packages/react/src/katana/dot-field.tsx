@@ -5,9 +5,10 @@
 // 画法沿用 MatrixOrb 的做法：canvas、跟 devicePixelRatio 重建缓冲、颜色从元素的 color 读（跟主题走）。本件多做的：
 // ① 全页所有 DotField 共用一个 requestAnimationFrame（一屏几十个也只有一个循环），不在视口里的不画；
 // ② 点按设备像素取整画，方点边缘是整像素、不糊（用户 2026-11-17 提的字与屏幕像素对齐，同一个要求）；
-// ③ 换图案时两层按权重交叉淡化约 0.35 秒，不跳；④ prefers-reduced-motion 时只画该图案最能读出意思的一帧（DOT_PATTERNS 的 still），进度照常跟 value 变；
+// ③ 换图案时两层按权重交叉淡化约 0.35 秒，不跳；④ 减少动态效果时（MotionPreference / data-motion 为 reduce，或 system 且系统要求减少）只画该图案最能读出意思的一帧（DOT_PATTERNS 的 still），进度照常跟 value 变；
 // ⑤ 给了 value 就是 progressbar（读屏读百分比），否则 role=status 读 label。
 import { useEffect, useMemo, useRef, useSyncExternalStore } from 'react'
+import { useMotionReduced } from '../lib/motion-preference.tsx'
 import { cn } from '../lib/cn.ts'
 import { DOT_PITCH, DOT_SIZE } from './dot-matrix.tsx'
 import {
@@ -56,14 +57,6 @@ const subscribeResize = (onChange: () => void) => {
   return () => window.removeEventListener('resize', onChange)
 }
 const readRatio = () => Math.min(window.devicePixelRatio || 1, 4)
-
-const REDUCED = '(prefers-reduced-motion: reduce)'
-const subscribeReduced = (onChange: () => void) => {
-  const query = window.matchMedia?.(REDUCED)
-  query?.addEventListener('change', onChange)
-  return () => query?.removeEventListener('change', onChange)
-}
-const readReduced = () => window.matchMedia?.(REDUCED).matches ?? false
 
 export type DotFieldProps = {
   /**
@@ -150,7 +143,8 @@ export function DotField({
     [cfg.layout, cfg.cols, cfg.rows, pitch],
   )
   const ratio = useSyncExternalStore(subscribeResize, readRatio, () => 1)
-  const reduced = useSyncExternalStore(subscribeReduced, readReduced, () => false)
+  // 减少动态效果走统一开关（MotionPreference / data-motion，默认 full 不跟系统）；以前直接读 prefers-reduced-motion。
+  const reduced = useMotionReduced()
   const canvas = useRef<HTMLCanvasElement>(null)
   const input = useRef<FieldInput>({ seed })
   const live = useRef({ shape: cfg.shape, ghost, render, size, speed: cfg.speed })

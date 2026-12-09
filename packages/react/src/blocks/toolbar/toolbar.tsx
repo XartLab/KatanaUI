@@ -144,7 +144,7 @@ export function ToolButton({
   const button = (
     <button
       type="button"
-      className={cn('k-tool', pressed && 'is-on', className)}
+      className={cn('k-tool k-press-flat', pressed && 'is-on', className)}
       aria-label={label}
       aria-pressed={pressed}
       disabled={disabled}
