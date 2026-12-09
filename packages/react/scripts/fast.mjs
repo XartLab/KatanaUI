@@ -5,7 +5,7 @@
 // 用法：pnpm fast [--base <ref>] [--no-e2e] [--no-vr] [--pages]（--pages：有组件截图也照跑整页 vr:fast）；任何一步失败就停，退出码非 0。
 import { spawnSync } from 'node:child_process'
 import { readFileSync, readdirSync } from 'node:fs'
-import { dirname, join, resolve } from 'node:path'
+import { basename, dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
   GRAPHITE_ALL,
@@ -25,12 +25,35 @@ const base = has('--base') ? args[args.indexOf('--base') + 1] : 'HEAD'
 const BUDGET_S = 60
 const startedAll = Date.now()
 const timings = []
-const run = (label, cmd, cmdArgs, extraEnv = {}) => {
+// 怎么调 pnpm：Windows 上 `pnpm` 是 pnpm.cmd，spawnSync 不经 shell 找不到（ENOENT）；经 shell 也不行，-t / -g 的参数里有
+// `>`、`|`、`(`，cmd.exe 会当成重定向和管道。`pnpm fast` 启动时 pnpm 把自己的路径放进 npm_execpath（独立安装是 pnpm.exe，
+// npm 装的是 pnpm.cjs），直接调它，不经 shell。只认文件名：pnpm 管理的 Node 里 npm 的路径也带 pnpm 字样。
+// 拿不到时 Linux / macOS 照旧按 PATH 找 pnpm；Windows 上直接说清楚，不去猜。
+const pnpmSelf = (() => {
+  const self = process.env.npm_execpath
+  if (self && /^pnpm(\.[cm]?js|\.exe)?$/i.test(basename(self)))
+    return /\.[cm]?js$/i.test(self) ? [process.execPath, self] : [self]
+  if (process.platform !== 'win32') return ['pnpm']
+  return null
+})()
+const run = (label, rawCmd, rawArgs, extraEnv = {}) => {
   const started = Date.now()
   process.stdout.write(`\n== ${label} ==\n`)
-  const result = spawnSync(cmd, cmdArgs, { cwd: pkgDir, stdio: 'inherit', env: { ...process.env, ...extraEnv } })
+  if (rawCmd === 'pnpm' && !pnpmSelf) {
+    process.stdout.write(
+      'Windows 上请用 `pnpm fast` 启动：直接 node scripts/fast.mjs 时拿不到 pnpm 自己的路径（npm_execpath）。\n',
+    )
+    process.exit(2)
+  }
+  const [cmd, ...pre] = rawCmd === 'pnpm' ? pnpmSelf : [rawCmd]
+  const result = spawnSync(cmd, [...pre, ...rawArgs], {
+    cwd: pkgDir,
+    stdio: 'inherit',
+    env: { ...process.env, ...extraEnv },
+  })
   const secs = ((Date.now() - started) / 1000).toFixed(1)
   if (result.status !== 0) {
+    if (result.error) process.stdout.write(`起不来：${result.error.message}\n`)
     process.stdout.write(`✗ ${label} 失败（${secs}s）\n`)
     process.exit(result.status ?? 1)
   }
@@ -41,7 +64,8 @@ const capture = (cmd, cmdArgs) => spawnSync(cmd, cmdArgs, { cwd: pkgDir, encodin
 
 // 改动文件：相对 base 的已跟踪改动 + 未跟踪的新文件，只留本包里的。
 const root = capture('git', ['rev-parse', '--show-toplevel']).trim()
-const prefix = pkgDir.slice(root.length + 1) + '/'
+// 包在仓库里的前缀问 git 要（总是正斜杠）：自己拿 pkgDir 去减 root，Windows 上一边反斜杠一边正斜杠，前缀永远对不上，什么都不查就报「没有改动」。
+const prefix = capture('git', ['rev-parse', '--show-prefix']).trim()
 const changed = [
   ...capture('git', ['diff', '--name-only', base]).split('\n'),
   ...capture('git', ['ls-files', '--others', '--exclude-standard'])
