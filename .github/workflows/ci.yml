@@ -17,9 +17,12 @@ on:
 permissions:
   contents: read
 
+# 只取消同一个 PR 上被新提交顶掉的旧跑；main 上不取消（#347 S0）：自建机排队久，main 上连着合几个 PR 时，
+# 每合一个就把上一个 main 的整套 CI 取消掉，结果 main 从 #286 起没有一次跑完（6 次 main 跑里 5 次是 cancelled）。
+# 不取消时同组最多一个在跑、一个排队（后来的顶掉排队的），main 至少能轮到每隔一个提交跑完一次。
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   # 自建机从 npmmirror 装（KATANAview 实测更快）；托管 runner 与 fork PR 用官方源。
