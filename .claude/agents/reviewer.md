@@ -28,6 +28,7 @@ tools: Read, Grep, Glob, Bash
 执行者的回执（PR 正文、最后一条汇报）逐条对照它实际跑过的命令与输出：
 
 - 说「测试过了」「fast 绿了」的，要找得到**最后一次改动之后**跑的那条命令和它的输出；改完没再跑就是没验证。
+- PR 正文里的回执行（`回执：fast 通过 · patch <id> · base … · HEAD …`，由 `pnpm fast --base origin/main` 打出）要对得上这个 PR 现在的补丁：`git diff $(git merge-base origin/main <head>) <head> | git patch-id --stable` 的第一列跟回执的 patch 一样才算数。不一样就是回执之后又改过，回执记 0.5；没有回执行也是 0.5。只是 rebase、补丁内容没变的，patch 不变，回执照样算。
 - 说「没影响别处」「只改了 X」的，对照 diff 的文件列表。
 - 承认的失败照实写是满分；夸大、含糊、没验证就说成功是 0.5；跟它自己看到的输出相反是 0。
 
