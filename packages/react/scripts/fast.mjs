@@ -82,8 +82,10 @@ if (problem) {
   process.exit(2)
 }
 const allChanged = repoChanges({
-  diff: git(['diff', '--name-only', '-z', base]),
-  untracked: git(['ls-files', '--others', '--exclude-standard', '--full-name', '-z']),
+  // --no-renames：改名拆成「删旧名 + 加新名」，把文件挪出本包时旧名也算本包的改动（不然只剩包外的新名，本包报「没有改动」）。
+  diff: git(['diff', '--name-only', '--no-renames', '-z', base]),
+  // 在仓库根列未跟踪的：包外新加的文件（如 tokens）也要进 allChanged，算共用底座变了。
+  untracked: git(['-C', root, 'ls-files', '--others', '--exclude-standard', '-z']),
 })
 const changed = packageChanges(allChanged, prefix)
 if (changed.length === 0) {
@@ -92,7 +94,10 @@ if (changed.length === 0) {
 }
 process.stdout.write(`改动 ${changed.length} 个文件\n`)
 
-const lintable = changed.filter((f) => /\.(m?[jt]sx?|css|json)$/.test(f) && !f.startsWith('.pixelgate/'))
+// 删掉的文件（含改名的旧名）不交给 lint：文件不在了。它的影响由类型检查和单测去查。
+const lintable = changed.filter(
+  (f) => /\.(m?[jt]sx?|css|json)$/.test(f) && !f.startsWith('.pixelgate/') && existsSync(join(pkgDir, f)),
+)
 // 只改了 CSS / JSON 时没有 lint 能查的文件，vp check 会报 "Linting could not start"：这时只跑 fmt --check。
 const scripts = lintable.filter((f) => /\.m?[jt]sx?$/.test(f))
 if (scripts.length) run('格式与 lint（只查改动文件）', 'pnpm', ['exec', 'vp', 'check', ...lintable])
