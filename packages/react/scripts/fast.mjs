@@ -11,11 +11,11 @@ import {
   GRAPHITE_ALL,
   browserTestPlan,
   gitDiffOf,
-  missedChanges,
   packageChanges,
   pnpmCommand,
-  porcelainPaths,
+  prefixProblem,
   ranAnyShot,
+  repoChanges,
   shotExternalChanged,
   shotPlan,
 } from './shot-coverage.mjs'
@@ -24,6 +24,10 @@ const pkgDir = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const args = process.argv.slice(2)
 const has = (name) => args.includes(name)
 const base = has('--base') ? args[args.indexOf('--base') + 1] : 'HEAD'
+if (!base || base.startsWith('-')) {
+  process.stdout.write('--base 后面要跟一个提交或分支，例：pnpm fast --base origin/main\n')
+  process.exit(2)
+}
 
 // 预算：快速模式一分钟跑不完就是 bug（用户 2026-11-18）。超了照样报通过与否，但退出码非 0，并点名最慢的一步。
 const BUDGET_S = 60
@@ -31,7 +35,7 @@ const startedAll = Date.now()
 const timings = []
 // 怎么调 pnpm 见 shot-coverage.mjs 的 pnpmCommand：不经 shell，Windows 上只认 pnpm 自己传进来的路径。
 const pnpmSelf = pnpmCommand(process.env, process.platform, process.execPath)
-const run = (label, rawCmd, rawArgs, extraEnv = {}) => {
+const run = (label, rawCmd, rawArgs, extraEnv = {}, hint = '') => {
   const started = Date.now()
   process.stdout.write(`\n== ${label} ==\n`)
   if (rawCmd === 'pnpm' && !pnpmSelf) {
@@ -50,35 +54,38 @@ const run = (label, rawCmd, rawArgs, extraEnv = {}) => {
   if (result.status !== 0) {
     if (result.error) process.stdout.write(`起不来：${result.error.message}\n`)
     process.stdout.write(`✗ ${label} 失败（${secs}s）\n`)
+    if (hint) process.stdout.write(`${hint}\n`)
     process.exit(result.status ?? 1)
   }
   timings.push([label, Number(secs)])
   process.stdout.write(`✓ ${label}（${secs}s）\n`)
 }
-const capture = (cmd, cmdArgs) => spawnSync(cmd, cmdArgs, { cwd: pkgDir, encoding: 'utf8' }).stdout ?? ''
-
-// 改动文件：相对 base 的已跟踪改动 + 未跟踪的新文件，只留本包里的。
-const root = capture('git', ['rev-parse', '--show-toplevel']).trim()
-// 包在仓库里的前缀问 git 要（总是正斜杠）：自己拿 pkgDir 去减 root，Windows 上一边反斜杠一边正斜杠，前缀永远对不上，什么都不查就报「没有改动」。
-const prefix = capture('git', ['rev-parse', '--show-prefix']).trim()
-const changed = packageChanges({
-  diff: capture('git', ['diff', '--name-only', base]),
-  untracked: capture('git', ['ls-files', '--others', '--exclude-standard']),
-  prefix,
-})
-// 自检：跟 git status 对一遍，对不上就是检测坏了，停下说清楚，不当「没有改动」放过（#345）。
-const missed = missedChanges({
-  changed,
-  status: porcelainPaths(capture('git', ['status', '--porcelain=v1', '-z', '--untracked-files=all', '--', '.'])),
-  prefix,
-  base,
-})
-if (missed.length) {
-  process.stdout.write(
-    `✗ 改动检测自检失败：git status 里有、快速模式没算进来的文件 ${missed.length} 个（${missed.slice(0, 5).join('、')}）。这是 fast.mjs 的 bug，先修它。\n`,
-  )
-  process.exit(1)
+// 命令失败（base 拼错、不在 git 仓库里……）就停：失败时 stdout 是空的，不停就成了「没有改动，跳过」的假绿（#345）。
+const capture = (cmd, cmdArgs) => {
+  const r = spawnSync(cmd, cmdArgs, { cwd: pkgDir, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
+  if (r.status !== 0) {
+    const why = (r.error?.message ?? r.stderr ?? '').trim().split('\n')[0]
+    process.stdout.write(`✗ ${cmd} ${cmdArgs.join(' ')} 失败（退出码 ${r.status}）：${why}\n`)
+    process.exit(2)
+  }
+  return r.stdout
 }
+const git = (gitArgs) => capture('git', ['-c', 'core.quotepath=false', ...gitArgs])
+
+// 改动文件：相对 base 的已跟踪改动 + 未跟踪的新文件。allChanged 是整仓库的（仓库根相对），changed 只留本包（包内相对）。
+const root = git(['rev-parse', '--show-toplevel']).trim()
+// 包在仓库里的前缀问 git 要（总是正斜杠）：自己拿 pkgDir 去减 root，Windows 上一边反斜杠一边正斜杠，前缀永远对不上，什么都不查就报「没有改动」（#338）。
+const prefix = git(['rev-parse', '--show-prefix']).trim()
+const problem = prefixProblem({ root, prefix, pkgDir, platform: process.platform })
+if (problem) {
+  process.stdout.write(`✗ 改动检测自检失败：${problem}。这样认不出任何改动，先修 fast.mjs。\n`)
+  process.exit(2)
+}
+const allChanged = repoChanges({
+  diff: git(['diff', '--name-only', '-z', base]),
+  untracked: git(['ls-files', '--others', '--exclude-standard', '--full-name', '-z']),
+})
+const changed = packageChanges(allChanged, prefix)
 if (changed.length === 0) {
   process.stdout.write('没有改动，跳过。\n')
   process.exit(0)
@@ -98,12 +105,6 @@ run('受影响的单测', 'pnpm', ['exec', 'vp', 'test', 'run', '--changed', bas
 const plan = shotPlan(pkgDir, changed)
 // 改了截图测试本身：只跑改动落到的那几个 test（落在 test 之外就是那个文件的全部）；底座（render、open-frame、浏览器配置）改了才退回代表件。#201：原来一改就整套，约 6 分钟。
 // 本包之外会改像素的东西（tokens 包、pixelgate-cli / playwright 的版本）变了，也算共用底座。
-const allChanged = [
-  ...capture('git', ['diff', '--name-only', base]).split('\n'),
-  ...capture('git', ['ls-files', '--others', '--exclude-standard'])
-    .split('\n')
-    .map((f) => prefix + f),
-].filter(Boolean)
 const bt = browserTestPlan(pkgDir, changed, gitDiffOf(pkgDir, base), shotExternalChanged(root, base, allChanged))
 const browserTests = readdirSync(join(pkgDir, 'browser')).filter((f) => f.endsWith('.browser.test.tsx'))
 const shotArgs = ['exec', 'vp', 'test', 'run', '-c', 'vitest.browser.config.ts']
@@ -158,15 +159,21 @@ const noBaseline = (dir) => {
 }
 const runShots = (label, shotFiles, pattern, what) => {
   noBaseline(`.pixelgate-unit/baseline/chromium-${process.platform}`)
-  run(label, 'pnpm', [
-    ...shotArgs,
-    ...shotFiles,
-    '-t',
-    pattern,
-    '--reporter=default',
-    '--reporter=json',
-    `--outputFile.json=${shotReport}`,
-  ])
+  run(
+    label,
+    'pnpm',
+    [
+      ...shotArgs,
+      ...shotFiles,
+      '-t',
+      pattern,
+      '--reporter=default',
+      '--reporter=json',
+      `--outputFile.json=${shotReport}`,
+    ],
+    {},
+    '缺参考图或像素变了：确认是预期改动后 pnpm exec pixelgate approve --out-dir .pixelgate-unit 收为基线（本地不自动写，#345）',
+  )
   if (!ranAnyShot(JSON.parse(readFileSync(shotReport, 'utf8')))) {
     process.stdout.write(`✗ ${label}：一张都没跑到（${what}）\n`)
     process.exit(1)
@@ -289,7 +296,13 @@ if (!has('--no-vr') && !has('--pages') && plan.covered)
   process.stdout.write('\n改动都在有组件截图的件上：跳过整页 vr:fast（--pages 强制跑；合并前全量 pnpm vr 会跑）。\n')
 else if (!has('--no-vr')) {
   noBaseline(`.pixelgate/baseline/desktop-${process.platform}`)
-  run('视觉回归（vr:fast）', 'node', ['scripts/vr-fast.mjs', ...(has('--base') ? ['--base', base] : [])])
+  run(
+    '视觉回归（vr:fast）',
+    'node',
+    ['scripts/vr-fast.mjs', ...(has('--base') ? ['--base', base] : [])],
+    {},
+    '缺基线或像素变了：看 .pixelgate/report/index.html，确认是预期改动后 pnpm vr:approve 收为基线（本地不自动写，#345）',
+  )
 }
 const total = (Date.now() - startedAll) / 1000
 if (total > BUDGET_S) {

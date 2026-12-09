@@ -375,41 +375,29 @@ export const pnpmCommand = (env, platform, execPath) => {
 }
 
 /**
- * fast 的改动文件（包内相对路径）：`git diff --name-only <base>`（仓库根相对）加 `git ls-files --others --exclude-standard`
- * （在包目录跑，包内相对），只留本包的。prefix 取 `git rev-parse --show-prefix`（总是正斜杠，#338）。
+ * 整个仓库的改动（仓库根相对）：`git diff --name-only -z <base>` 加 `git ls-files --others --exclude-standard --full-name -z`。
+ * 都用 -z 按 NUL 切：不带 -z 时 git 给非 ASCII 路径加引号转八进制（core.quotepath），「src/中文.ts」就对不上了。
  */
-export const packageChanges = ({ diff, untracked, prefix }) =>
-  [...diff.split('\n'), ...untracked.split('\n').map((f) => (f ? prefix + f : f))]
-    .filter((f) => f && f.startsWith(prefix))
-    .map((f) => f.slice(prefix.length))
-    .filter((f, i, all) => all.indexOf(f) === i)
+export const repoChanges = ({ diff, untracked }) =>
+  [...diff.split('\0'), ...untracked.split('\0')].filter((f, i, all) => f && all.indexOf(f) === i)
+
+/** 本包的改动（包内相对）：从整仓库的改动里按 prefix 取。prefix 来自 `git rev-parse --show-prefix`（总是正斜杠，#338）。 */
+export const packageChanges = (all, prefix) =>
+  all.filter((f) => f.startsWith(prefix)).map((f) => f.slice(prefix.length))
 
 /**
- * `git status --porcelain=v1 -z --untracked-files=all -- .`（在包目录跑）里的路径：仓库根相对，改名只取新名。
- * -z 下每条是「XY 路径\0」，改名 / 复制后面还跟一个「原路径\0」。
+ * 自检（#345）：prefix 拼回仓库根必须正好是本包目录，否则就会像 #338 那样一个改动也认不出、报「没有改动，跳过」。
+ * 比较前统一成正斜杠；Windows 上盘符与目录大小写不敏感。返回问题描述，对得上返回 null。
  */
-export const porcelainPaths = (out) => {
-  const parts = out.split('\0')
-  const paths = []
-  for (let i = 0; i < parts.length; i++) {
-    const entry = parts[i]
-    if (entry.length < 4) continue
-    paths.push(entry.slice(3))
-    if (/^[RC]/.test(entry)) i++
+export const prefixProblem = ({ root, prefix, pkgDir, platform }) => {
+  const norm = (p) => {
+    const s = p.replaceAll('\\', '/').replace(/\/+$/, '')
+    return platform === 'win32' ? s.toLowerCase() : s
   }
-  return paths
-}
-
-/**
- * 自检（#345）：fast 自己算出的改动跟 git status 对不上就是检测坏了（#338 的前缀算错就是把有改动算成「没有改动，跳过」）。
- * base 是 HEAD 时，git status 列出的每个包内文件都必须在改动里；换了 base 只查最弱的一条：git 说有改动、fast 却一个都没算出来。
- * 返回漏掉的文件（包内相对）；空数组 = 对得上。
- */
-export const missedChanges = ({ changed, status, prefix, base }) => {
-  const inPackage = status.filter((f) => f.startsWith(prefix)).map((f) => f.slice(prefix.length))
-  if (base !== 'HEAD') return changed.length === 0 ? inPackage : []
-  const seen = new Set(changed)
-  return inPackage.filter((f) => !seen.has(f))
+  if (!prefix || !prefix.endsWith('/') || prefix.includes('\\'))
+    return `包前缀「${prefix}」不是 git 给的形式（应以 / 结尾、不含反斜杠）`
+  if (norm(`${root}/${prefix}`) !== norm(pkgDir)) return `仓库根 ${root} 加包前缀 ${prefix} 不等于包目录 ${pkgDir}`
+  return null
 }
 
 /** -t 的模式：某个截图测试文件里所有 Graphite 的测试（外层再包 describe 也认得：「logo-provider > graphite > x」）。 */

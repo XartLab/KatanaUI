@@ -292,37 +292,33 @@ describe('真实的 13 个截图测试文件都解析得出来', () => {
 
 // CI 只有 Linux：Windows 的路径与启动方式在这里按输入覆盖（#338、#345）。
 describe('fast 在两个平台上都要真查（#345）', () => {
-  it('改动文件：diff 是仓库根相对、未跟踪的是包内相对，都换成包内相对、去重、只留本包', () => {
-    expect(
-      cov.packageChanges({
-        diff: 'packages/react/src/a.tsx\npackages/tokens/x.json\npackages/react/src/b.ts\n',
-        untracked: 'src/new.tsx\nsrc/a.tsx\n',
-        prefix: 'packages/react/',
-      }),
-    ).toEqual(['src/a.tsx', 'src/b.ts', 'src/new.tsx'])
-    expect(cov.packageChanges({ diff: '', untracked: '', prefix: 'packages/react/' })).toEqual([])
-  })
-
-  it('git status -z：取路径，改名只取新名，原路径那一段跳过', () => {
-    const out =
-      ' M packages/react/src/a.tsx\0R  packages/react/src/new.ts\0packages/react/src/old.ts\0?? packages/react/src/x.ts\0'
-    expect(cov.porcelainPaths(out)).toEqual([
+  it('改动文件：-z 输出按 NUL 切、去重；非 ASCII 路径原样保留（不带 -z 时 git 会加引号转八进制）', () => {
+    const all = cov.repoChanges({
+      diff: 'packages/react/src/a.tsx\0packages/tokens/x.json\0packages/react/src/中文 名.ts\0',
+      untracked: 'packages/react/src/new.tsx\0packages/react/src/a.tsx\0',
+    })
+    expect(all).toEqual([
       'packages/react/src/a.tsx',
-      'packages/react/src/new.ts',
-      'packages/react/src/x.ts',
+      'packages/tokens/x.json',
+      'packages/react/src/中文 名.ts',
+      'packages/react/src/new.tsx',
     ])
-    expect(cov.porcelainPaths('')).toEqual([])
+    expect(cov.packageChanges(all, 'packages/react/')).toEqual(['src/a.tsx', 'src/中文 名.ts', 'src/new.tsx'])
+    expect(cov.repoChanges({ diff: '', untracked: '' })).toEqual([])
   })
 
-  it('自检：git status 里有、fast 没算进来就是检测坏了（#338 的前缀算错）', () => {
-    const status = ['packages/react/src/a.tsx', 'packages/tokens/x.json']
-    const prefix = 'packages/react/'
-    // #338：前缀写成 packages\react/，一个都没对上，changed 是空的。
-    expect(cov.missedChanges({ changed: [], status, prefix, base: 'HEAD' })).toEqual(['src/a.tsx'])
-    expect(cov.missedChanges({ changed: ['src/a.tsx'], status, prefix, base: 'HEAD' })).toEqual([])
-    // 换了 base：只查最弱的一条。
-    expect(cov.missedChanges({ changed: [], status, prefix, base: 'origin/main' })).toEqual(['src/a.tsx'])
-    expect(cov.missedChanges({ changed: ['src/b.ts'], status, prefix, base: 'origin/main' })).toEqual([])
+  it('自检：prefix 拼回仓库根必须正好是包目录（#338 在 Windows 上前缀对不上，什么都认不出）', () => {
+    const win = { root: 'E:/repo', pkgDir: String.raw`e:\repo\packages\react`, platform: 'win32' }
+    expect(cov.prefixProblem({ ...win, prefix: 'packages/react/' })).toBeNull()
+    // #338 那种自己拿 pkgDir 减 root 得来的前缀：带反斜杠。
+    expect(cov.prefixProblem({ ...win, prefix: String.raw`packages\react/` })).toMatch(/反斜杠/)
+    expect(cov.prefixProblem({ ...win, prefix: 'packages/tokens/' })).toMatch(/不等于包目录/)
+    // 在仓库根上跑（prefix 为空）：本包的改动一个也认不出。
+    expect(cov.prefixProblem({ ...win, prefix: '' })).not.toBeNull()
+    const linux = { root: '/home/ci/repo', pkgDir: '/home/ci/repo/packages/react', platform: 'linux' }
+    expect(cov.prefixProblem({ ...linux, prefix: 'packages/react/' })).toBeNull()
+    // Linux 大小写敏感。
+    expect(cov.prefixProblem({ ...linux, prefix: 'packages/React/' })).not.toBeNull()
   })
 
   it('调 pnpm：只认文件名是 pnpm 的 npm_execpath，不经 shell；Windows 上拿不到就不猜', () => {
