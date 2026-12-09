@@ -145,7 +145,10 @@ const hasTest = (text, n) => new RegExp(`['"\`]${n}['"\`]|^\\s*${n}\\s*:`, 'm').
 const testTexts = new Map(browserTests.map((f) => [f, readFileSync(join(pkgDir, 'browser', f), 'utf8')]))
 // 只查行为、没有截图的浏览器测试文件（ui-sdk-primitives、continuity）：改到它们时不当截图挑名字，整个文件当行为测试跑。
 const hasShots = (f) => /graphite/.test(testTexts.get(f.replace(/^browser\//, '')) ?? '')
-const behaviorFiles = [...new Set([...bt.files, ...bt.whole])].filter((f) => !hasShots(f))
+// 删掉或改名掉的测试文件（旧名）不跑：文件不在了，交给 vitest 只会报找不到测试。
+const behaviorFiles = [...new Set([...bt.files, ...bt.whole])].filter(
+  (f) => !hasShots(f) && existsSync(join(pkgDir, f)),
+)
 const shotNames = new Set(
   [...bt.names].filter((n) =>
     bt.files.some((f) => hasShots(f) && hasTest(testTexts.get(f.replace(/^browser\//, '')), n)),
