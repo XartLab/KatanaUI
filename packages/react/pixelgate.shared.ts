@@ -98,6 +98,9 @@ export const base = {
   vite: { mode: 'preview', configFile: 'pixelgate.vite.config.ts' },
   // 只放行文档站自己的地址：外部字体、图片一律拦掉，免得网络好坏改变图。
   allowedHostnames: [],
+  // 本地也不写基线（#345）：pixelgate 本地默认 'new'，缺基线的图直接写成新基线、报通过，Windows 上 10 张全是 added、比了 0 张也是 PASS。
+  // 跟 CI 一样缺基线就失败；要收新图用 pnpm vr:approve，要整批覆盖用 pnpm vr:update（-u 覆盖这里）。
+  update: 'none',
   // pixelmatch 逐像素比，threshold 0.1 是 pixelgate 默认；字体抗锯齿若抖动再评估 ssim（结论见文档站）。
   threshold: 0.1,
   stabilize: {

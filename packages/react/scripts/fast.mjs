@@ -4,14 +4,18 @@
 // 步骤：改动文件的格式与 lint → 类型检查（全量，约 9 秒）→ 受影响的单测（vitest --changed）→ 受影响页的 e2e（按页 id 在用例源码里挑）→ vr:fast。
 // 用法：pnpm fast [--base <ref>] [--no-e2e] [--no-vr] [--pages]（--pages：有组件截图也照跑整页 vr:fast）；任何一步失败就停，退出码非 0。
 import { spawnSync } from 'node:child_process'
-import { readFileSync, readdirSync } from 'node:fs'
-import { basename, dirname, join, resolve } from 'node:path'
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
+import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
   GRAPHITE_ALL,
   browserTestPlan,
   gitDiffOf,
+  packageChanges,
+  pnpmCommand,
+  prefixProblem,
   ranAnyShot,
+  repoChanges,
   shotExternalChanged,
   shotPlan,
 } from './shot-coverage.mjs'
@@ -20,23 +24,18 @@ const pkgDir = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const args = process.argv.slice(2)
 const has = (name) => args.includes(name)
 const base = has('--base') ? args[args.indexOf('--base') + 1] : 'HEAD'
+if (!base || base.startsWith('-')) {
+  process.stdout.write('--base 后面要跟一个提交或分支，例：pnpm fast --base origin/main\n')
+  process.exit(2)
+}
 
 // 预算：快速模式一分钟跑不完就是 bug（用户 2026-11-18）。超了照样报通过与否，但退出码非 0，并点名最慢的一步。
 const BUDGET_S = 60
 const startedAll = Date.now()
 const timings = []
-// 怎么调 pnpm：Windows 上 `pnpm` 是 pnpm.cmd，spawnSync 不经 shell 找不到（ENOENT）；经 shell 也不行，-t / -g 的参数里有
-// `>`、`|`、`(`，cmd.exe 会当成重定向和管道。`pnpm fast` 启动时 pnpm 把自己的路径放进 npm_execpath（独立安装是 pnpm.exe，
-// npm 装的是 pnpm.cjs），直接调它，不经 shell。只认文件名：pnpm 管理的 Node 里 npm 的路径也带 pnpm 字样。
-// 拿不到时 Linux / macOS 照旧按 PATH 找 pnpm；Windows 上直接说清楚，不去猜。
-const pnpmSelf = (() => {
-  const self = process.env.npm_execpath
-  if (self && /^pnpm(\.[cm]?js|\.exe)?$/i.test(basename(self)))
-    return /\.[cm]?js$/i.test(self) ? [process.execPath, self] : [self]
-  if (process.platform !== 'win32') return ['pnpm']
-  return null
-})()
-const run = (label, rawCmd, rawArgs, extraEnv = {}) => {
+// 怎么调 pnpm 见 shot-coverage.mjs 的 pnpmCommand：不经 shell，Windows 上只认 pnpm 自己传进来的路径。
+const pnpmSelf = pnpmCommand(process.env, process.platform, process.execPath)
+const run = (label, rawCmd, rawArgs, extraEnv = {}, hint = '') => {
   const started = Date.now()
   process.stdout.write(`\n== ${label} ==\n`)
   if (rawCmd === 'pnpm' && !pnpmSelf) {
@@ -55,33 +54,50 @@ const run = (label, rawCmd, rawArgs, extraEnv = {}) => {
   if (result.status !== 0) {
     if (result.error) process.stdout.write(`起不来：${result.error.message}\n`)
     process.stdout.write(`✗ ${label} 失败（${secs}s）\n`)
+    if (hint) process.stdout.write(`${hint}\n`)
     process.exit(result.status ?? 1)
   }
   timings.push([label, Number(secs)])
   process.stdout.write(`✓ ${label}（${secs}s）\n`)
 }
-const capture = (cmd, cmdArgs) => spawnSync(cmd, cmdArgs, { cwd: pkgDir, encoding: 'utf8' }).stdout ?? ''
+// 命令失败（base 拼错、不在 git 仓库里……）就停：失败时 stdout 是空的，不停就成了「没有改动，跳过」的假绿（#345）。
+const capture = (cmd, cmdArgs) => {
+  const r = spawnSync(cmd, cmdArgs, { cwd: pkgDir, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
+  if (r.status !== 0) {
+    const why = (r.error?.message ?? r.stderr ?? '').trim().split('\n')[0]
+    process.stdout.write(`✗ ${cmd} ${cmdArgs.join(' ')} 失败（退出码 ${r.status}）：${why}\n`)
+    process.exit(2)
+  }
+  return r.stdout
+}
+const git = (gitArgs) => capture('git', ['-c', 'core.quotepath=false', ...gitArgs])
 
-// 改动文件：相对 base 的已跟踪改动 + 未跟踪的新文件，只留本包里的。
-const root = capture('git', ['rev-parse', '--show-toplevel']).trim()
-// 包在仓库里的前缀问 git 要（总是正斜杠）：自己拿 pkgDir 去减 root，Windows 上一边反斜杠一边正斜杠，前缀永远对不上，什么都不查就报「没有改动」。
-const prefix = capture('git', ['rev-parse', '--show-prefix']).trim()
-const changed = [
-  ...capture('git', ['diff', '--name-only', base]).split('\n'),
-  ...capture('git', ['ls-files', '--others', '--exclude-standard'])
-    .split('\n')
-    .map((f) => prefix + f),
-]
-  .filter((f) => f.startsWith(prefix))
-  .map((f) => f.slice(prefix.length))
-  .filter((f, i, all) => f && all.indexOf(f) === i)
+// 改动文件：相对 base 的已跟踪改动 + 未跟踪的新文件。allChanged 是整仓库的（仓库根相对），changed 只留本包（包内相对）。
+const root = git(['rev-parse', '--show-toplevel']).trim()
+// 包在仓库里的前缀问 git 要（总是正斜杠）：自己拿 pkgDir 去减 root，Windows 上一边反斜杠一边正斜杠，前缀永远对不上，什么都不查就报「没有改动」（#338）。
+const prefix = git(['rev-parse', '--show-prefix']).trim()
+const problem = prefixProblem({ root, prefix, pkgDir, platform: process.platform })
+if (problem) {
+  process.stdout.write(`✗ 改动检测自检失败：${problem}。这样认不出任何改动，先修 fast.mjs。\n`)
+  process.exit(2)
+}
+const allChanged = repoChanges({
+  // --no-renames：改名拆成「删旧名 + 加新名」，把文件挪出本包时旧名也算本包的改动（不然只剩包外的新名，本包报「没有改动」）。
+  diff: git(['diff', '--name-only', '--no-renames', '-z', base]),
+  // 在仓库根列未跟踪的：包外新加的文件（如 tokens）也要进 allChanged，算共用底座变了。
+  untracked: git(['-C', root, 'ls-files', '--others', '--exclude-standard', '-z']),
+})
+const changed = packageChanges(allChanged, prefix)
 if (changed.length === 0) {
   process.stdout.write('没有改动，跳过。\n')
   process.exit(0)
 }
 process.stdout.write(`改动 ${changed.length} 个文件\n`)
 
-const lintable = changed.filter((f) => /\.(m?[jt]sx?|css|json)$/.test(f) && !f.startsWith('.pixelgate/'))
+// 删掉的文件（含改名的旧名）不交给 lint：文件不在了。它的影响由类型检查和单测去查。
+const lintable = changed.filter(
+  (f) => /\.(m?[jt]sx?|css|json)$/.test(f) && !f.startsWith('.pixelgate/') && existsSync(join(pkgDir, f)),
+)
 // 只改了 CSS / JSON 时没有 lint 能查的文件，vp check 会报 "Linting could not start"：这时只跑 fmt --check。
 const scripts = lintable.filter((f) => /\.m?[jt]sx?$/.test(f))
 if (scripts.length) run('格式与 lint（只查改动文件）', 'pnpm', ['exec', 'vp', 'check', ...lintable])
@@ -94,12 +110,6 @@ run('受影响的单测', 'pnpm', ['exec', 'vp', 'test', 'run', '--changed', bas
 const plan = shotPlan(pkgDir, changed)
 // 改了截图测试本身：只跑改动落到的那几个 test（落在 test 之外就是那个文件的全部）；底座（render、open-frame、浏览器配置）改了才退回代表件。#201：原来一改就整套，约 6 分钟。
 // 本包之外会改像素的东西（tokens 包、pixelgate-cli / playwright 的版本）变了，也算共用底座。
-const allChanged = [
-  ...capture('git', ['diff', '--name-only', base]).split('\n'),
-  ...capture('git', ['ls-files', '--others', '--exclude-standard'])
-    .split('\n')
-    .map((f) => prefix + f),
-].filter(Boolean)
 const bt = browserTestPlan(pkgDir, changed, gitDiffOf(pkgDir, base), shotExternalChanged(root, base, allChanged))
 const browserTests = readdirSync(join(pkgDir, 'browser')).filter((f) => f.endsWith('.browser.test.tsx'))
 const shotArgs = ['exec', 'vp', 'test', 'run', '-c', 'vitest.browser.config.ts']
@@ -135,7 +145,10 @@ const hasTest = (text, n) => new RegExp(`['"\`]${n}['"\`]|^\\s*${n}\\s*:`, 'm').
 const testTexts = new Map(browserTests.map((f) => [f, readFileSync(join(pkgDir, 'browser', f), 'utf8')]))
 // 只查行为、没有截图的浏览器测试文件（ui-sdk-primitives、continuity）：改到它们时不当截图挑名字，整个文件当行为测试跑。
 const hasShots = (f) => /graphite/.test(testTexts.get(f.replace(/^browser\//, '')) ?? '')
-const behaviorFiles = [...new Set([...bt.files, ...bt.whole])].filter((f) => !hasShots(f))
+// 删掉或改名掉的测试文件（旧名）不跑：文件不在了，交给 vitest 只会报找不到测试。
+const behaviorFiles = [...new Set([...bt.files, ...bt.whole])].filter(
+  (f) => !hasShots(f) && existsSync(join(pkgDir, f)),
+)
 const shotNames = new Set(
   [...bt.names].filter((n) =>
     bt.files.some((f) => hasShots(f) && hasTest(testTexts.get(f.replace(/^browser\//, '')), n)),
@@ -147,16 +160,28 @@ const wanted = new Set([...plan.names, ...bt.names])
 if (bt.shared) for (const n of REPRESENTATIVE) if ([...testTexts.values()].some((t) => hasTest(t, n))) wanted.add(n)
 // 组件截图一步：写一份 JSON 报告，一张都没跑到算失败（非 0 退出并点名），免得名字对不上时假通过。
 const shotReport = join(pkgDir, 'node_modules', '.cache', 'fast-shots.json')
+// 截图本地也不写基线（#345）：本平台没有基线时这一步会整批红，先说清楚是缺基线，不是件坏了。
+const noBaseline = (dir) => {
+  if (!existsSync(join(pkgDir, dir)))
+    process.stdout.write(`\n（本平台没有基线 ${dir}：下面的截图会整批报缺参考图。两个平台的基线见 #339）\n`)
+}
 const runShots = (label, shotFiles, pattern, what) => {
-  run(label, 'pnpm', [
-    ...shotArgs,
-    ...shotFiles,
-    '-t',
-    pattern,
-    '--reporter=default',
-    '--reporter=json',
-    `--outputFile.json=${shotReport}`,
-  ])
+  noBaseline(`.pixelgate-unit/baseline/chromium-${process.platform}`)
+  run(
+    label,
+    'pnpm',
+    [
+      ...shotArgs,
+      ...shotFiles,
+      '-t',
+      pattern,
+      '--reporter=default',
+      '--reporter=json',
+      `--outputFile.json=${shotReport}`,
+    ],
+    {},
+    '缺参考图或像素变了：确认是预期改动后 pnpm exec pixelgate approve --out-dir .pixelgate-unit 收为基线（本地不自动写，#345）',
+  )
   if (!ranAnyShot(JSON.parse(readFileSync(shotReport, 'utf8')))) {
     process.stdout.write(`✗ ${label}：一张都没跑到（${what}）\n`)
     process.exit(1)
@@ -277,8 +302,16 @@ if (!has('--no-e2e') && ids.length && !shared) {
 // 改动全落在有组件截图的件上：组件截图已经比过像素，整页 vr:fast（先构建整站，约 50 秒）留给合并前的全量。
 if (!has('--no-vr') && !has('--pages') && plan.covered)
   process.stdout.write('\n改动都在有组件截图的件上：跳过整页 vr:fast（--pages 强制跑；合并前全量 pnpm vr 会跑）。\n')
-else if (!has('--no-vr'))
-  run('视觉回归（vr:fast）', 'node', ['scripts/vr-fast.mjs', ...(has('--base') ? ['--base', base] : [])])
+else if (!has('--no-vr')) {
+  noBaseline(`.pixelgate/baseline/desktop-${process.platform}`)
+  run(
+    '视觉回归（vr:fast）',
+    'node',
+    ['scripts/vr-fast.mjs', ...(has('--base') ? ['--base', base] : [])],
+    {},
+    '缺基线或像素变了：看 .pixelgate/report/index.html，确认是预期改动后 pnpm vr:approve 收为基线（本地不自动写，#345）',
+  )
+}
 const total = (Date.now() - startedAll) / 1000
 if (total > BUDGET_S) {
   const [slowLabel, slowSecs] = timings.toSorted((a, b) => b[1] - a[1])[0] ?? ['?', 0]
