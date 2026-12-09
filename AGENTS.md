@@ -29,7 +29,7 @@ KatanaUI 是设计系统的**源头仓库**（2026-11-14 用户定，#2）：tok
 - `pnpm build:site`
 
 `pnpm test` 里还有两把尺（2026-12-10，#347 S4，对齐 Lightweight Charts 的体积 / 依赖徽章并多一份 API 报告）：
-- **公开 API 报告** `packages/react/api/<入口>.api.md`：每个入口导出了什么、签名是什么（函数只记参数类型与返回类型，有标注照标注写）。改了导出或签名，跑 `pnpm api:update` 把报告一起提交；签名变窄、删导出这类破坏性改动写进 PR 正文。快速模式改了 `src/` 就查这一项（约 8 秒）。
+- **公开 API 报告** `packages/react/api/<入口>.api.md`：每个入口导出了什么、签名是什么（函数只记参数类型与返回类型、不记形参名，有标注照标注写；没标注又很长的推断类型只记顶层属性名）。改了导出或签名，跑 `pnpm api:update` 把报告一起提交；签名变窄、删导出这类破坏性改动写进 PR 正文。快速模式改了 `src/` 就查这一项（约 6 秒）。
 - **体积与依赖预算** `packages/react/size-budget.json`：每个 JS 入口单独打包（依赖打进去、peer 不打）量 gzip，超预算或依赖数超上限就红。确实要长，`pnpm size:update`（当前 × 1.05 取整到 KB）并在 PR 写为什么长；依赖上限只手改。只在全量门禁里跑（约 9 秒），不进快速模式。
 
 **快速模式（2026-11-18 用户定：速度太慢，平时只跑 fast）**：改完在 `packages/react` 跑 `pnpm fast`（一般一分钟内）：只查改动文件的格式与 lint、类型检查、受影响的单测、受影响页的 e2e（dpr-1）、`vr:fast`；改了共用层（令牌、theme 样式、lib、primitives、被二十几页引用的件）它会跳过 e2e 并提示。全量（`pnpm test`、`pnpm test:e2e`、`pnpm vr`）只在一批改动合并前集中跑一次，红了再修。派给 worker 的活也照这个验，不要每件都跑全量、补全量截图。

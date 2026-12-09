@@ -3,7 +3,7 @@
 // package.json 每个 JS 入口单独打一份压缩后的 ES 包（依赖打进去、peer 依赖不打，跟消费方实际要下载的一致），量 gzip 字节数，跟 size-budget.json 比。
 //   node scripts/size.mjs            比预算，超了退出码 1
 //   node scripts/size.mjs --update   按当前体积重写预算（当前 × 1.05 向上取整到 KB），预期的增长用它收，随代码提交
-//   node scripts/size.mjs --only ./quant,./cn   只量这几个入口（快速模式用）
+//   node scripts/size.mjs --only ./quant,./cn   只量这几个入口（单测用它只量小入口）
 import { readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -12,7 +12,8 @@ import { build } from 'vite-plus'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
-const budgetPath = join(root, 'size-budget.json')
+// SIZE_BUDGET 只给测试用：指到一份压低的预算，看会不会红。
+const budgetPath = process.env.SIZE_BUDGET ?? join(root, 'size-budget.json')
 const args = process.argv.slice(2)
 const update = args.includes('--update')
 const onlyArg = args[args.indexOf('--only') + 1]
@@ -23,7 +24,7 @@ const peers = Object.keys(pkg.peerDependencies ?? {})
 const external = (id) => peers.some((p) => id === p || id.startsWith(`${p}/`))
 
 /** exports 里有 source 字段的就是 JS 入口；CSS、JSON 那几条不量。 */
-export const entries = () =>
+const entries = () =>
   Object.entries(pkg.exports)
     .filter(([, v]) => typeof v === 'object' && v.source)
     .map(([name, v]) => ({ name, source: join(root, v.source) }))

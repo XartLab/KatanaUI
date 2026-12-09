@@ -6,21 +6,21 @@
 const AUTO_SIZE: SizeFormat
 type CompactFormat = { locale?: string; digits?: number; }
 type CompactNumber = { number: string; suffix: string; }
-function compactNumber(value: number, props?: CompactFormat) => CompactNumber
-function compactParts(value: number, units?: QuantityUnits) => { number: string; suffix: string; }
-function decimalsOfTick(tick: number) => number
-function formatCompact(value: number, units?: QuantityUnits) => string
-function formatCompactNumber(value: number, format?: CompactFormat) => string
-function formatCount(value: number, abbreviate: boolean) => string
-function formatPercentChange(value: number, digits?: number) => string
-function formatPrice(value: number, props?: PriceFormat) => string
-function formatQuantity(value: number, units: QuantityUnits, props?: SizeFormat) => string
-function formatVolume(value: number) => string
 type PriceFallback = { maxFraction: number; } | { significant: number; }
 interface PriceFormat { precision?: number | null; tick?: number; fallback?: PriceFallback; }
 type QuantityUnits = 'base' | 'usd'
 type SizeFormat = { abbreviate: boolean; digits: number | null; }
-function stepDecimal(value: string, base: string | null, step: string, direction: 1 | -1, multiplier?: number) => string | null
 type Tone = 'up' | 'down' | 'flat'
-function toneOf(value: number | string | null | undefined, digits?: number) => Tone
+function compactNumber(number, ?: CompactFormat) => CompactNumber
+function compactParts(number, ?: QuantityUnits) => { number: string; suffix: string; }
+function decimalsOfTick(number) => number
+function formatCompact(number, ?: QuantityUnits) => string
+function formatCompactNumber(number, ?: CompactFormat) => string
+function formatCount(number, boolean) => string
+function formatPercentChange(number, ?: number) => string
+function formatPrice(number, ?: PriceFormat) => string
+function formatQuantity(number, QuantityUnits, ?: SizeFormat) => string
+function formatVolume(number) => string
+function stepDecimal(string, string | null, string, 1 | -1, ?: number) => string | null
+function toneOf(number | string | null | undefined, ?: number) => Tone
 ```

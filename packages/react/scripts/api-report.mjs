@@ -10,7 +10,8 @@ import { fileURLToPath } from 'node:url'
 import ts from 'typescript-classic'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
-const outDir = join(root, 'api')
+// API_REPORT_DIR 只给测试用：指到一份改坏的副本，看比对会不会红。
+const outDir = process.env.API_REPORT_DIR ?? join(root, 'api')
 const update = process.argv.includes('--update')
 const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
 const entries = Object.entries(pkg.exports)
@@ -47,11 +48,11 @@ function signatures(type, decl) {
       const params = sig.parameters.map((p) => {
         const pd = p.valueDeclaration
         const optional = pd && ts.isParameter(pd) && (pd.questionToken || pd.initializer) ? '?' : ''
-        const name = p.getName().startsWith('__') ? 'props' : p.getName()
+        // 只记类型不记形参名：改形参名、改解构写法都是实现细节，不该让报告变。
         const rest = pd && ts.isParameter(pd) && pd.dotDotDotToken ? '...' : ''
         // 写了类型标注就照标注记（短、且不随第三方类型的展开变），没写才用推断出的类型。
         const annotated = pd && ts.isParameter(pd) && pd.type ? flat(pd.type) : null
-        return `${rest}${name}${optional}: ${annotated ?? checker.typeToString(checker.getTypeOfSymbolAtLocation(p, decl), decl, flags)}`
+        return `${rest}${optional ? '?: ' : ''}${annotated ?? checker.typeToString(checker.getTypeOfSymbolAtLocation(p, decl), decl, flags)}`
       })
       const sd = sig.getDeclaration()
       const returns =
@@ -77,8 +78,19 @@ function line(symbol) {
   if (target.flags & ts.SymbolFlags.Function) return `function ${name}${signatures(type, decl).replace(/^\(/, '(')}`
   const kind = target.flags & ts.SymbolFlags.Class ? 'class' : target.flags & ts.SymbolFlags.Enum ? 'enum' : 'const'
   const callable = type.getCallSignatures().length > 0 && type.getProperties().length === 0
-  return `${kind} ${name}: ${callable ? signatures(type, decl) : checker.typeToString(type, decl, flags)}`
+  if (callable) return `${kind} ${name}: ${signatures(type, decl)}`
+  // 有类型标注照标注记；没标注、推断出来的结构又很长（zod schema、整份 token 数据）只记顶层属性名：
+  // 展开的结构会随依赖升级或数据改动整份变，把真正的 API 变化淹掉。
+  const annotation = ts.isVariableDeclaration(decl) && decl.type ? flat(decl.type) : null
+  if (annotation) return `${kind} ${name}: ${annotation}`
+  const text = checker.typeToString(type, decl, flags)
+  if (text.length <= LONG) return `${kind} ${name}: ${text}`
+  const keys = type.getProperties().map((p) => p.getName())
+  return `${kind} ${name}: { ${keys.join('; ')} }  // 推断类型太长，只记顶层属性`
 }
+
+/** 推断类型展开后超过这么长就只记顶层属性名。 */
+const LONG = 400
 
 /** 绝对路径换成包内路径，报告在不同机器上一样。 */
 const portable = (text) =>
@@ -93,7 +105,11 @@ for (const entry of entries) {
   const lines = exported
     .map(line)
     .map(portable)
-    .toSorted((a, b) => a.split(' ')[1].localeCompare(b.split(' ')[1]))
+    .toSorted((a, b) => {
+      // 按码位比，不用 localeCompare：不同机器的 ICU / locale 排序可能不一样，报告会本机绿、CI 红。
+      const [x, y] = [a.split(' ')[1], b.split(' ')[1]]
+      return x < y ? -1 : x > y ? 1 : 0
+    })
   reports.set(
     fileName(entry.name),
     `# @katana-ui/react${entry.name === '.' ? '' : entry.name.slice(1)} 公开 API\n\n由 scripts/api-report.mjs 生成，别手改。${lines.length} 个导出。\n\n\`\`\`ts\n${lines.join('\n')}\n\`\`\`\n`,
