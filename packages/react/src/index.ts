@@ -639,6 +639,8 @@ export {
   type ScrambleTextProps,
   type ScrambleTrigger,
 } from './motion/text/scramble-text.tsx'
+export { SegmentCounter, type SegmentCounterProps, type SegmentTransition } from './motion/text/segment-counter.tsx'
+export { GeometricTitle, type GeometricTitleProps, type GeometricTitleReveal } from './motion/text/geometric-title.tsx'
 export {
   TextMorph,
   morphTokens,
@@ -924,6 +926,7 @@ export {
   type ApertureBlurTransitionProps,
 } from './motion/transition/aperture-blur-transition.tsx'
 export { ChromaBlurTransition, type ChromaBlurTransitionProps } from './motion/transition/chroma-blur-transition.tsx'
+export { SlashWipe, type SlashWipeProps } from './motion/transition/slash-wipe.tsx'
 export { AuroraCurtain, type AuroraCurtainProps, type AuroraDirection } from './motion/background/aurora-curtain.tsx'
 export { GravityStars, type GravityStarsProps } from './motion/background/gravity-stars.tsx'
 export { LiquidMetal, type LiquidMetalProps, type LiquidMetalVariant } from './motion/background/liquid-metal.tsx'
@@ -933,6 +936,9 @@ export {
   type PixelFlowFieldProps,
   type PixelFlowFieldShape,
 } from './motion/background/pixel-flow-field.tsx'
+// 数学质感（#384，数学移植自 XartLab/design-pipeline 的模板库，MIT，NOTICE 第 18 条）。
+export { ContourField, type ContourFieldProps } from './motion/background/contour-field.tsx'
+export { ChartGround, type ChartGroundProps } from './motion/background/chart-ground.tsx'
 export { BorderBeam, type BorderBeamProps, type BorderBeamRadius } from './motion/effect/border-beam.tsx'
 export {
   CursorImageTrail,

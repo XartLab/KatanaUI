@@ -109,6 +109,63 @@ const motionFx: GuidanceMap = {
     avoid: ['不要同时让多张卡在跑。', '不要用它代替状态文字。'],
     a11y: ['SVG aria-hidden，不挡指针；光束不传达信息，信息要写在内容里。'],
   },
+  'contour-field': {
+    aliases: ['contour-field', 'Topographic background', 'Contour lines', 'Isolines'],
+    use: [
+      '标题卡、空状态、封面的底：13 条等级、特征尺寸 0.4 短边、域扭曲 0.35、采样 4px（texture.ef-contour-field 的默认）。',
+      '线宽 1px（原片 2px@1080 短边），方格格距 0.29 短边、1px；强调色只给一条等级（accentLevel）。',
+      '漂移默认每秒 1/40 个等级间距（CONTOUR_DRIFT_PER_SECOND）；speed 是倍数，0 不动。',
+      '换种子换地形；要固定画面就固定 seed，同种子同尺寸逐像素同一张。',
+    ],
+    avoid: ['线的疏密不表示任何数据。', '一屏不要放多个在跑的：每帧要重切 13 条等级。'],
+    a11y: ['画布 aria-hidden；减少动态效果时只画相位 0 的一帧；paused 定格；屏外与标签页隐藏时停。'],
+  },
+  'chart-ground': {
+    aliases: ['chart-ground', 'Perspective grid', 'Synthwave grid', 'Graph paper'],
+    use: [
+      '主格 0.29 短边（原片量出）、4 个次格；每个次格一根 2.5px 刻度，主格交点 4px 半长十字（原片 9px@1080）。',
+      '透视：tilt 是倾角，fov 是短边上的视角，焦距 f = 短边/2 ÷ tan(fov/2)，灭点在中心上方 f·cot(tilt)；fov 0 是正交，线保持平行。',
+      '地平线下 0.35 高度内由透明渐到不透明，远处的密线不出摩尔纹。',
+      '漂移默认每秒 1/20 个主格距（GROUND_DRIFT_PER_SECOND），按主格距回绕，循环无缝。',
+    ],
+    avoid: ['它没有刻度值，不当坐标轴用。', 'tilt 80 配大 fov 时地平线贴近中心，画面大半是密线。'],
+    a11y: ['画布 aria-hidden；减少动态效果停在平移 0；paused 定格；屏外停。'],
+  },
+  'segment-counter': {
+    aliases: ['segment-counter', 'Seven segment', 'Fourteen segment', 'LED digits', 'Split-flap counter'],
+    use: [
+      '计数、计时、短代号：七段画数字、- _ : .；十四段再加 A–Z 与 + / *。',
+      '七段字宽 0.63、段厚 0.2、前倾 tan 10° = 0.176、缝 0.025、字距 0.04（type.ef-segment-counter）；没亮的段透明度 0.08。',
+      '变值只切差异段：8→9 只灭 e 一段。cut 同一帧切完；sequential 第 i 个差异段晚 i × --stagger（30ms）。',
+      '百叶 slats 13 条、每条挡 0.35，是终末地计数器的样子；默认不加。',
+    ],
+    avoid: ['不做连续插值的滚动数字：要滚动用 RollingText。', '每秒变几次的值用 cut，不用 sequential。'],
+    a11y: [
+      '读屏读 sr-only 里的真实文字；live="polite" 时变值会播报，默认不播。',
+      '段是 aria-hidden 的 svg；颜色是 currentColor，跟字色走。',
+      '减少动态效果时 --stagger 为 0，sequential 也同一帧切完。',
+    ],
+  },
+  'geometric-title': {
+    aliases: ['geometric-title', 'Industrial lettering', 'Stencil title', 'Kinetic title'],
+    use: [
+      '封面、章节页的一到三个词：笔画 0.2 字高、字距 0、对角切角 0.1；stencil 0.06 出模板字断口。',
+      'reveal="stroke" 一笔一笔切入，"char" 一个字一个字；第 i 个单位晚 i × --stagger（30ms），40 笔约 1.2 秒。',
+      '字形引擎与 Lettering 同一个（design-pipeline 的 lettering.cjs 移植），字形只有拉丁大写、数字与常用符号。',
+    ],
+    avoid: ['汉字标题用正文字体：画不出的字符整串回退成普通文字。', '长串用 reveal="none"。'],
+    a11y: ['svg 是 role=img、aria-label=原文；减少动态效果时整串一帧出现。'],
+  },
+  'slash-wipe': {
+    aliases: ['slash-wipe', 'Diagonal wipe', 'Stripe transition', 'Slash transition'],
+    use: [
+      '整块内容换页：6 条 45° 斜带（x + y = c，正好是 // 的角度）错峰盖满，换内容，再朝同一方向让开。',
+      '每段时长 --dur-gentle（约 0.5 秒），曲线是 hover 的先快后缓（单调、不过冲）；相邻带起步错开单条时长的 0.35（SLASH_LAG）。',
+      '颜色默认 --accent；bands 1–24，direction right 从左上到右下，left 反过来。',
+    ],
+    avoid: ['小块、频繁切换的内容不用：一次要两段 --dur-gentle。'],
+    a11y: ['斜带 aria-hidden、不挡指针；减少动态效果或标签页隐藏时直接换内容。', '换内容后焦点不动，调用方按需移焦。'],
+  },
   'cursor-image-trail': {
     aliases: ['cursor-image-trail', 'Image trail', 'Mouse trail'],
     use: ['首页、作品集式的页面：指针经过留一串图。'],

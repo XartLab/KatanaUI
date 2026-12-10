@@ -38,6 +38,11 @@ import { CursorImageTrailUsage } from '../gallery/usage/CursorImageTrailUsage.ts
 import { SvgClipMaskUsage } from '../gallery/usage/SvgClipMaskUsage.tsx'
 import { ProgressiveBlurUsage } from '../gallery/usage/ProgressiveBlurUsage.tsx'
 import { MorphIconUsage } from '../gallery/usage/MorphIconUsage.tsx'
+import { ContourFieldUsage } from '../gallery/usage/ContourFieldUsage.tsx'
+import { ChartGroundUsage } from '../gallery/usage/ChartGroundUsage.tsx'
+import { SegmentCounterUsage } from '../gallery/usage/SegmentCounterUsage.tsx'
+import { GeometricTitleUsage } from '../gallery/usage/GeometricTitleUsage.tsx'
+import { SlashWipeUsage } from '../gallery/usage/SlashWipeUsage.tsx'
 import { AsciiRender, DitherImage, GooeyPopover, Orb, ScrollImageReveal, TextSwap, WordBuild } from '../src/index.ts'
 import { MessageCircle } from 'lucide-react'
 import { mount } from './render.tsx'
@@ -185,5 +190,11 @@ for (const theme of ['graphite', 'console'] as const) {
     test('svg-clip-mask', () => shot('svg-clip-mask', <SvgClipMaskUsage />))
     test('progressive-blur', () => shot('progressive-blur', <ProgressiveBlurUsage />))
     test('morph-icon', () => shot('morph-icon', <MorphIconUsage />))
+    // #384 数学质感：canvas 件 paused + 减少动态效果，画的是固定种子、相位 0 的一帧。
+    test('contour-field', () => shot('contour-field', <ContourFieldUsage />))
+    test('chart-ground', () => shot('chart-ground', <ChartGroundUsage />))
+    test('segment-counter', () => shot('segment-counter', <SegmentCounterUsage />))
+    test('geometric-title', () => shot('geometric-title', <GeometricTitleUsage />))
+    test('slash-wipe', () => shot('slash-wipe', <SlashWipeUsage />))
   })
 }

@@ -9,15 +9,19 @@ import {
   AuroraCurtain,
   BorderBeam,
   Button,
+  ChartGround,
   ChromaBlurTransition,
+  ContourField,
   CursorImageTrail,
   DitherImage,
   DrawingCursor,
   EmbossSurface,
+  GeometricTitle,
   GravityStars,
   HolographicFoil,
   LiquidMetal,
   MagneticField,
+  MotionPreference,
   Orb,
   ParallaxLayers,
   PixelBrushCanvas,
@@ -25,7 +29,9 @@ import {
   ProgressiveBlur,
   ScrollImageReveal,
   SdfBlobTransition,
+  SegmentCounter,
   ShaderReveal,
+  SlashWipe,
   SvgClipMask,
   SvgDrawOnScroll,
   ToggleGroup,
@@ -937,6 +943,191 @@ export function PixelBrushCanvasDemo() {
         pixelSize={16}
         onChange={(pixels) => setCount(pixels.filter(Boolean).length)}
       />
+    </div>
+  )
+}
+
+// —— 数学质感（#384）：程序化、可计算、可验证。演示只放几何与读数，不带具体业务场景。——
+export function ContourFieldDemo() {
+  const paused = useBackdropPaused()
+  const [seed, setSeed] = useState(7)
+  return (
+    <div className="gal-stack" data-gallery-motion="contour-field" style={{ width: '100%', maxWidth: 900 }}>
+      <Row>
+        <LiveToggle labels={LIVE_LABELS} />
+        <Button size="sm" onClick={() => setSeed((value) => value + 1)}>
+          换种子（{seed}）
+        </Button>
+        <span className="gal-note">同种子永远同一片地形；等级相位每 40 秒移一个间距。</span>
+      </Row>
+      <div style={SCENE_GRID}>
+        <Scene name="13 条等级 · 方格 · 第 6 条标强调色">
+          <ContourField accentLevel={6} className="gal-fx-fill" paused={paused} seed={seed}>
+            <Caption title="SURVEY 07" note="底只当底，字放在上面。" />
+          </ContourField>
+        </Scene>
+        <Scene name="levels=24 · scale=0.25 · 无方格">
+          <ContourField className="gal-fx-fill" grid={false} levels={24} paused={paused} scale={0.25} seed={seed} />
+        </Scene>
+        <Scene name="paused：定格">
+          <ContourField className="gal-fx-fill" paused seed={seed} />
+        </Scene>
+        <Scene name="减少动态效果：相位 0 的一帧">
+          <MotionPreference value="reduce">
+            <ContourField className="gal-fx-fill" seed={seed} />
+          </MotionPreference>
+        </Scene>
+      </div>
+    </div>
+  )
+}
+
+export function ChartGroundDemo() {
+  const paused = useBackdropPaused()
+  return (
+    <div className="gal-stack" data-gallery-motion="chart-ground" style={{ width: '100%', maxWidth: 900 }}>
+      <Row>
+        <LiveToggle labels={LIVE_LABELS} />
+        <span className="gal-note">
+          主格 0.29 短边、4 个次格；透视时焦距 f = 短边/2 ÷ tan(fov/2)，灭点在中心上方 f·cot(tilt)。
+        </span>
+      </Row>
+      <div style={SCENE_GRID}>
+        <Scene name="正视：tilt 0 · fov 0">
+          <ChartGround className="gal-fx-fill" paused={paused} />
+        </Scene>
+        <Scene name="透视：tilt 62 · fov 50">
+          <ChartGround className="gal-fx-fill" fov={50} paused={paused} tilt={62}>
+            <Caption title="GRID 04" note="地面沿纵深平移，按主格距回绕。" />
+          </ChartGround>
+        </Scene>
+        <Scene name="正交斜视：tilt 45 · fov 0（线保持平行）">
+          <ChartGround className="gal-fx-fill" paused={paused} tilt={45} />
+        </Scene>
+        <Scene name="减少动态效果：平移 0 的一帧">
+          <MotionPreference value="reduce">
+            <ChartGround className="gal-fx-fill" fov={70} tilt={55} />
+          </MotionPreference>
+        </Scene>
+      </div>
+    </div>
+  )
+}
+
+const COUNTER_START = 1289
+export function SegmentCounterDemo() {
+  const [value, setValue] = useState(COUNTER_START)
+  const [code, setCode] = useState(0)
+  const codes = ['K-03', 'ZONE 9', 'A/B 12']
+  return (
+    <div className="gal-stack" data-gallery-motion="segment-counter" style={{ width: '100%', maxWidth: 760 }}>
+      <Row>
+        <Button size="sm" onClick={() => setValue((current) => current + 7)}>
+          加 7
+        </Button>
+        <Button size="sm" onClick={() => setValue((current) => (current === 8 ? 9 : 8))}>
+          8 ↔ 9（只切一段）
+        </Button>
+        <Button size="sm" onClick={() => setCode((current) => (current + 1) % codes.length)}>
+          换代号
+        </Button>
+      </Row>
+      <Row name="七段 · cut（同一帧切完）">
+        <SegmentCounter height={44} value={value} />
+      </Row>
+      <Row name="七段 · sequential（每段晚 --stagger）· 百叶 13 条">
+        <SegmentCounter height={44} slats={13} transition="sequential" value={value} />
+      </Row>
+      <Row name="十四段 · sequential">
+        <SegmentCounter height={32} segments={14} transition="sequential" value={codes[code]!} />
+      </Row>
+      <Row name="减少动态效果：sequential 也同一帧切完">
+        <MotionPreference value="reduce">
+          <SegmentCounter height={32} transition="sequential" value={value} />
+        </MotionPreference>
+      </Row>
+      <Row name="最坏情况：负号、冒号小数点、画不出的字符留空、超长">
+        <SegmentCounter height={24} value="-0.000001" />
+        <SegmentCounter height={24} value="23:59:59" />
+        <SegmentCounter height={24} value="1A2" />
+        <SegmentCounter height={16} value="12345678901234567890" />
+      </Row>
+    </div>
+  )
+}
+
+export function GeometricTitleDemo() {
+  const [replay, setReplay] = useState(0)
+  return (
+    <div className="gal-stack" data-gallery-motion="geometric-title" style={{ width: '100%', maxWidth: 760 }}>
+      <Row>
+        <Button size="sm" onClick={() => setReplay((value) => value + 1)}>
+          {REPLAY}
+        </Button>
+        <span className="gal-note">每个笔画（或字）晚 --stagger（30ms）硬切出现。</span>
+      </Row>
+      <Row name="reveal=stroke（默认）">
+        <GeometricTitle height={40} replayKey={replay} text="NEW REGION" />
+      </Row>
+      <Row name="reveal=char · stencil 0.06 · slant 0.18">
+        <GeometricTitle
+          height={28}
+          replayKey={replay}
+          reveal="char"
+          slant={0.18}
+          stencil={0.06}
+          text="SECTOR 07 // ONLINE"
+        />
+      </Row>
+      <Row name="减少动态效果：一帧出现">
+        <MotionPreference value="reduce">
+          <GeometricTitle height={28} replayKey={replay} text="ARCHIVE 2026" />
+        </MotionPreference>
+      </Row>
+      <Row name="最坏情况：汉字回退成文字、很长的串">
+        <GeometricTitle height={20} text="区域 07" />
+        <GeometricTitle height={14} reveal="none" text="ABCDEFGHIJKLMNOPQRSTUVWXYZ 0123456789" />
+      </Row>
+    </div>
+  )
+}
+
+const CHAPTERS = ['CHAPTER 01', 'CHAPTER 02', 'CHAPTER 03']
+export function SlashWipeDemo() {
+  const [index, setIndex] = useState(0)
+  const next = () => setIndex((value) => (value + 1) % CHAPTERS.length)
+  const panel = (label: string) => (
+    <div style={{ height: 120, display: 'grid', placeItems: 'center' }}>
+      <strong className="k-text-title">{label}</strong>
+    </div>
+  )
+  return (
+    <div className="gal-stack" data-gallery-motion="slash-wipe" style={{ width: '100%', maxWidth: 900 }}>
+      <Row>
+        <Button size="sm" onClick={next}>
+          下一章
+        </Button>
+        <span className="gal-note">每段 --dur-gentle，相邻斜带错开 0.35；盖满时换内容。</span>
+      </Row>
+      <div style={SCENE_GRID}>
+        <Cell name="6 条 · 从左上到右下">
+          <SlashWipe className="gal-fx-w" transitionKey={index}>
+            {panel(CHAPTERS[index]!)}
+          </SlashWipe>
+        </Cell>
+        <Cell name="12 条 · 反向">
+          <SlashWipe bands={12} className="gal-fx-w" direction="left" transitionKey={index}>
+            {panel(CHAPTERS[index]!)}
+          </SlashWipe>
+        </Cell>
+        <Cell name="减少动态效果：直接换">
+          <MotionPreference value="reduce">
+            <SlashWipe className="gal-fx-w" transitionKey={index}>
+              {panel(CHAPTERS[index]!)}
+            </SlashWipe>
+          </MotionPreference>
+        </Cell>
+      </div>
     </div>
   )
 }
