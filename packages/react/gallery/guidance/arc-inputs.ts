@@ -18,7 +18,11 @@ const arcInputs: GuidanceMap = {
   },
   'tag-input': {
     aliases: ['Tag input', 'Tokenized input (Salt)', 'Chips input', '标签输入', '代码清单输入'],
-    use: ['自由输入的一组短词：品种代码清单、策略标签、检索关键词。', '要粘一串代码进来一次拆开的地方。'],
+    use: [
+      '自由输入的一组短词：品种代码清单、策略标签、检索关键词。',
+      '要粘一串代码进来一次拆开的地方。',
+      '鼠标点 × 删标签时后面的标签与输入框走 layout 补位（snappy 弹簧）；Backspace 删的直接到位。',
+    ],
     avoid: ['从固定一组里选用 MultiSelect、ChipGroup 或 AnimatedTags。', '只有一个值用 Input。'],
     a11y: [
       '输入框的读屏名取 label；被拒时 aria-invalid，并用 aria-describedby 指到框下的原因。',

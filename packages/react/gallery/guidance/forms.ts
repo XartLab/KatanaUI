@@ -14,6 +14,7 @@ const forms: GuidanceMap = {
       '按钮等一次请求（约 0.3 到 3 秒）用 pending：在按钮原地说，字与宽度不变；pending 满 300ms 才出转圈、出了至少留 500ms（useDelayedFlag，数值在 lib/delayed-flag.ts：PENDING_DELAY_MS、PENDING_MIN_MS），300ms 内结束的不出；不灰整页，不再叠别的加载指示。出处：kubai Vibe Design Tips 017。',
       '按钮自己的图标就是动作（刷新、同步）：加 spinIcon，按下立刻转那颗图标（不等 300ms、不另出转圈），至少转一整圈（640ms），停在整圈上。',
       '进行中的结果由调用方说：成功、失败用 toast 或行内状态（Button 不管），失败要用户处理的事留在原处并给重试。',
+      'dot-morph 的点宽高固定 8 × 8，悬停只动 scaleY 到 2（--dur-snappy），按钮宽度与字的位置不变。',
     ],
     avoid: ['不可撤销的动作（全平、全撤）改用 HoldToConfirm。', '只在两三个选项里切换，用 ToggleGroup。'],
     a11y: [
@@ -333,7 +334,11 @@ const forms: GuidanceMap = {
   },
   'hold-to-confirm': {
     aliases: ['Press and hold button', 'Hold to confirm', '长按确认', '按住确认'],
-    use: ['全平、全撤、停止策略这类不可撤的动作。', '误触代价高、又不想弹对话框的面板。'],
+    use: [
+      '全平、全撤、停止策略这类不可撤的动作。',
+      '误触代价高、又不想弹对话框的面板。',
+      '待命的字与 labels.confirmed 叠在同一格（grid-area: 1 / 1），宽度取较宽的那段，填满前后按钮不变宽、邻居不动。',
+    ],
     avoid: ['可撤销的动作用 Button。', '要先预览内容再确认用 Dialog。'],
     a11y: [
       '原生 button，读屏名取按钮文字。',
@@ -353,7 +358,11 @@ const forms: GuidanceMap = {
   },
   'delete-button': {
     aliases: ['Inline confirm', 'Confirm button', 'Two-step delete', '原地确认'],
-    use: ['删自选、删预警、删模板这类轻量但不可撤的操作。', '列表行内，弹对话框太重。'],
+    use: [
+      '删自选、删预警、删模板这类轻量但不可撤的操作。',
+      '列表行内，弹对话框太重。',
+      '展开是浮层：原位只占 30 × 30，确认 / 取消从右往左长到 86 宽、盖在左邻居上（不透明的浮层底），邻居不动。',
+    ],
     avoid: ['影响全局或资金的动作用 HoldToConfirm。', '确认前需要看详情用 Dialog。'],
     a11y: [
       '静止时是图标按钮，读屏名取 label，aria-expanded 表示是否已展开。',
@@ -389,6 +398,7 @@ const forms: GuidanceMap = {
       '倒计时从 lastRefreshed + interval 算，每秒一格；60 秒以内写 12s，以上写 1:05。',
       '在刷（refreshing）：图标转圈（1.2s 一圈），倒计时不显示，到点不重复调。',
       '标签页隐藏时停（不白拉数据），回到前台已过点就马上刷一次。',
+      '在刷时是 Button 的 spinIcon：按下立刻转刷新图标、至少一整圈、停在整圈，不另出转圈；倒计时常驻占位，在刷或关着时 visibility: hidden，「上次」那段不左右挪。',
     ],
     avoid: ['推送来的实时数据（WebSocket）不需要它：用 live 的连接状态。', '一次性的手动刷新只要一个钮，用 Button。'],
     a11y: [
@@ -490,7 +500,11 @@ const forms: GuidanceMap = {
   },
   'power-off-slide': {
     aliases: ['Slide to confirm', 'Swipe to confirm', 'Slide to unlock', 'Slider button'],
-    use: ['全部平仓、清仓、关闭策略这类不可轻易误触的操作。', '鼠标与触屏上想要有手感的确认。'],
+    use: [
+      '全部平仓、清仓、关闭策略这类不可轻易误触的操作。',
+      '鼠标与触屏上想要有手感的确认。',
+      '确认后滑轨不换掉：圆钮停在右头，忙碌字叠在它左边的空当里（淡入 --dur-hover），整件保持 224 × 56，下面的内容不动；回弹走 snappy 弹簧。',
+    ],
     avoid: ['长按确认的用 hold-to-confirm。', '可撤销的小事用 button。'],
     a11y: [
       '圆钮是 role=button，读屏名取 label；Enter 或空格直接确认（键盘与读屏走这条路）。',

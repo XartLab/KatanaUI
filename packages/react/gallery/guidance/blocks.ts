@@ -127,6 +127,7 @@ const blocks: GuidanceMap = {
       '代码芯片、全称与单位小字是共用的 .k-code-chip / .k-code-name / .k-num-unit（theme/cell-type.css，#92）：QuoteTable、Watchlist、LimitLadder、EventCalendar 用的是同一份，改样子只改那一处。',
       '报告类的原生表（SeriesExplorer 表格视图、HypothesisLedger 观察表、StrategyReport 指标表、图的表格视图）给 <table> 加 .k-table-comfortable，跟 comfortable 档同一套数（--k-table-*：行 40、表头 48、格内 12、首列左 20、正文 14px、表头 13px 次要色、行间 1px 横线）；字折行时行跟着长。',
       '整页表的数字用 sans 加 tabular-nums，不用 --font-num 的等宽字（TradingView 选股器同样做法，用户 2026-11-18 定）；报告类原生表随 #92 从 --font-num 换成 sans。',
+      '排序箭头常驻占位：没排序的列 visibility: hidden，切换排序时列名不左右挪。',
     ],
     avoid: [
       '几行静态数据，用 interactive=false 的只读表或 strategy-report 里的表。',
@@ -447,7 +448,11 @@ const blocks: GuidanceMap = {
   },
   'decision-queue': {
     aliases: ['Approval queue', 'Inbox', 'Task queue', 'Recommendation list'],
-    use: ['系统给出的建议要人逐条接受、拒绝或推后。', '接受不可撤，必须按住确认。'],
+    use: [
+      '系统给出的建议要人逐条接受、拒绝或推后。',
+      '接受不可撤，必须按住确认。',
+      '「详情」与已处理行的展开走 Collapsible 的测量高度（--dur-snappy，收 --dur-exit），可中途掉头，键盘触发直接到位；箭头转 90 度走 --dur-snappy。',
+    ],
     avoid: ['系统自己执行、不需要人决定的事，用 system-monitor 看结果。', '纯展示的历史事件，用 event-timeline。'],
     a11y: [
       '外层是 section，读屏名取自 labels.queue；列表是带名字的 ol。',

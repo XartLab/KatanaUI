@@ -30,7 +30,10 @@ const smoothuiB: GuidanceMap = {
   },
   collapsible: {
     aliases: ['Disclosure', 'Expander', 'Show more'],
-    use: ['单独一段次要内容默认收起（高级参数、说明）。'],
+    use: [
+      '单独一段次要内容默认收起（高级参数、说明）。',
+      '全库的展开收起只有这一套：自己画触发处的件用 Collapsible 的 as / slot 与 CollapsibleTrigger、CollapsibleContent 的 bare，拿同一套测量高度，不另写 motion 的 height: auto。',
+    ],
     avoid: ['几段并列、同时只看一两段，用 accordion。'],
     a11y: ['基于 UI SDK Collapsible：触发器是 button，带 aria-expanded 与 aria-controls；读屏名取自标题文字。'],
   },
@@ -54,7 +57,10 @@ const smoothuiB: GuidanceMap = {
   },
   'file-tree': {
     aliases: ['Explorer', 'Folder tree', 'Directory tree'],
-    use: ['策略目录、回测产物、数据集：有文件夹也有文件，需要图标与行尾徽标。'],
+    use: [
+      '策略目录、回测产物、数据集：有文件夹也有文件，需要图标与行尾徽标。',
+      '文件夹展开收起是 Collapsible 的测量高度（--dur-snappy，收 --dur-exit），可中途掉头；方向键、Enter、空格触发的整棵树直接到位。',
+    ],
     avoid: ['纯分类的层级（品种分类、数据集目录），用 tree-view。', '几千个节点：它没有虚拟化。'],
     a11y: [
       'role=tree，读屏名 label 必填；每行 role=treeitem，带 aria-level、aria-expanded（文件夹）、aria-selected。',
@@ -111,7 +117,10 @@ const smoothuiB: GuidanceMap = {
   },
   'floating-navbar': {
     aliases: ['Sticky nav', 'Pill nav', 'Section nav'],
-    use: ['长报告、长文档页内的章节跳转。'],
+    use: [
+      '长报告、长文档页内的章节跳转。',
+      '滚过 120px 后整条缩到 scale 0.95（--dur-snappy，transform，不过渡 padding）；让路走 --dur-exit，回来走 snappy 弹簧。',
+    ],
     avoid: ['整个应用的导航用 side-nav。'],
     a11y: [
       'nav 带读屏名 label；当前项带 aria-current="page"；隐藏时 pointer-events 关掉，但仍在 Tab 顺序里（滚回来即显示）。',

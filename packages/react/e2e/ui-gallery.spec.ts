@@ -4026,7 +4026,7 @@ for (const theme of THEMES) {
       await expect(area.getByRole('button', { name: '显示', exact: true })).toBeDisabled()
     })
 
-    test('原地确认：点一下只展开不执行，宽度弹簧撑开，焦点落在取消；Esc、点外面、Tab 走开都取消；点勾才执行', async ({
+    test('原地确认：点一下只展开不执行，浮层向左弹簧撑开、原位不变宽，焦点落在取消；Esc、点外面、Tab 走开都取消；点勾才执行', async ({
       page,
     }) => {
       await open(page, theme, 'delete-button')
@@ -4039,7 +4039,7 @@ for (const theme of THEMES) {
       expect((await root.boundingBox())?.width).toBe(30)
       const widths = sample(
         page,
-        { kind: 'width', selector: '[data-gallery="delete-button"] [data-slot="delete-button"]' },
+        { kind: 'width', selector: '[data-gallery="delete-button"] [data-slot="delete-button-bar"]' },
         700,
       )
       await trash.click()
@@ -4053,6 +4053,8 @@ for (const theme of THEMES) {
         spread.some((w) => w > 32 && w < 84),
         '宽度中途在过渡',
       ).toBe(true)
+      // 展开是浮层（#353）：原位还是 30 宽，邻居不动。
+      expect((await root.boundingBox())?.width).toBe(30)
       // 点原按钮只是展开：没有执行删除。
       await expect(count).toHaveText('删除 0 次 · 取消 0 次')
       // Esc：取消，焦点回到原按钮。
@@ -4060,7 +4062,9 @@ for (const theme of THEMES) {
       await expect(count).toHaveText('删除 0 次 · 取消 1 次')
       await expect(trash).toBeFocused()
       await expect(confirm).toHaveCount(0)
-      await expect.poll(async () => (await root.boundingBox())?.width).toBe(30)
+      await expect
+        .poll(async () => (await root.locator('[data-slot="delete-button-bar"]').boundingBox())?.width)
+        .toBe(30)
       // 点外面：取消。
       await trash.click()
       await expect(confirm).toBeVisible()
@@ -8678,8 +8682,12 @@ for (const theme of THEMES) {
       const dot = dotButton.locator('[data-slot="button-dot"]')
       expect(Math.round((await dot.boundingBox())!.width)).toBe(8)
       expect(Math.round((await dotButton.boundingBox())!.height)).toBe(30)
+      // 元素一直 8 × 16，可见部分由 clip-path 裁：静止只露中间 8 × 8 的圆点，悬停露出 6 × 16 的竖条（两头保持正圆，#367）。
+      expect(Math.round((await dot.boundingBox())!.height)).toBe(16)
+      await expect(dot).toHaveCSS('clip-path', /inset\(4px 0px round 4px\)/)
       await dotButton.hover()
-      await expect.poll(async () => Math.round((await dot.boundingBox())!.height), { timeout: 3000 }).toBe(16)
+      await expect(dot).toHaveCSS('clip-path', /inset\(0px 1px round 3px\)/, { timeout: 3000 })
+      expect(Math.round((await dot.boundingBox())!.width)).toBe(8)
       expect(Math.round((await dotButton.boundingBox())!.height)).toBe(30)
       // clip-corners
       const clip = area.locator('[data-gallery-clip]')
@@ -9906,7 +9914,9 @@ test('SmoothUI 交易批 PowerOffSlide：拖不到头弹回不触发，拖到头
   await drag(175)
   await expect(log).toContainText('已发出全部平仓指令')
   await expect(doc.getByRole('status')).toContainText('平仓中')
-  await expect(knob).toBeVisible({ timeout: 4000 })
+  // 忙碌的字叠在滑轨上（#353），圆钮一直在；等字退了（忙完）再试键盘。
+  await expect(knob).toBeVisible()
+  await expect(doc.getByRole('status')).toBeEmpty({ timeout: 4000 })
   await page.evaluate(() => document.querySelector('[data-testid="slide-log"]')!.remove())
   await knob.focus()
   await page.keyboard.press('Enter')
@@ -10203,6 +10213,8 @@ for (const theme of THEMES) {
     // 禁用项：展开加密后点永续，选中不变
     await label('加密').click()
     await page.keyboard.press('ArrowRight')
+    // 分支展开走测量高度（#353）：键盘触发的直接到位，但 data-starting-style 那一帧高度还是 0；等它落定再点（force 不等位置稳定）。
+    await expect(tree.locator('[data-slot="tree-group"]:is([data-starting-style], [data-ending-style])')).toHaveCount(0)
     await label('永续').click({ force: true })
     await expect(row('永续')).toHaveAttribute('aria-disabled', 'true')
     await expect(picked).toHaveText('crypto')

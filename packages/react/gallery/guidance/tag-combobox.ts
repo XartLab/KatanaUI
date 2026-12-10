@@ -15,6 +15,7 @@ const tagCombobox: GuidanceMap = {
     use: [
       '从上十项的固定候选里挑多个，并且要一眼看见选了谁：评审人、策略类型、品种清单。',
       '候选行带头像、图标或一句角色说明时（prefix、description）。',
+      '鼠标点 × 删标签时后面的标签与输入框走 layout 补位（snappy 弹簧）；Backspace 删的直接到位。',
     ],
     avoid: [
       '标签是用户自由打出来的字（代码清单、关键词）用 TagInput。',

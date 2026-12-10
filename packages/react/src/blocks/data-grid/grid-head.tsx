@@ -134,11 +134,10 @@ export function GridHead({
                 title={labels.sortTitle({ id: column.id, label: name })}
                 onClick={column.toggleSorting}
               >
-                {state && (
-                  <span className="k-grid-sort" aria-hidden="true">
-                    {state === 'desc' ? '▼' : '▲'}
-                  </span>
-                )}
+                {/* 排序箭头常驻占位（#353）：没排序时 visibility: hidden，切换排序时列名不左右挪。 */}
+                <span className="k-grid-sort" aria-hidden="true" data-off={state ? undefined : ''}>
+                  {state === 'desc' ? '▼' : '▲'}
+                </span>
                 <HeadName name={name} sub={sub} />
               </button>
             ) : (

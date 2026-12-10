@@ -1,14 +1,12 @@
 // SPDX-License-Identifier: MIT
 // 改自 SmoothUI ai-reasoning（https://github.com/educlopez/smoothui ，MIT，© 2024 Eduardo Calvo）
 // 可折叠的推理过程：摘要行只在模型真的在想的时候有流光（流光有意义，不是装饰）；结束后停下来、报一个耗时、自己收起来让位给回答。
-// 相对原件：英文文案（Thinking / Thought for / Reasoning）改成 labels 由调用方传；流光用我们的 .k-ai-shimmer；弹簧换成 snappy token；去掉 reduced-motion 分支。
+// 相对原件：英文文案（Thinking / Thought for / Reasoning）改成 labels 由调用方传；流光用我们的 .k-ai-shimmer；展开收起换成全库一套的 Collapsible 测量高度（#353，theme/motion.css：可中途掉头、键盘触发直接到位、箭头 --dur-snappy）；去掉 reduced-motion 分支。
 import { ChevronRight } from 'lucide-react'
-import { AnimatePresence, motion } from 'motion/react'
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { cn } from '../lib/cn.ts'
 import { focusRing } from '../lib/focus.ts'
-import { snappy } from '../lib/motion.ts'
-import { unit } from '../lib/spring.ts'
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '../primitives/collapsible.tsx'
 
 /** 刚结束就收起会像内容被抽走，所以停一拍再收（原件 600ms）。 */
 const AUTO_COLLAPSE_DELAY_MS = 600
@@ -49,7 +47,6 @@ export function AiReasoning({
   duration,
   className,
 }: AiReasoningProps) {
-  const panelId = useId()
   // 自动开合的状态；读者手动开合过（userOpen 不是 null）就以他为准，不再替他决定。
   const [autoOpen, setAutoOpen] = useState(defaultOpen ?? isStreaming)
   const [userOpen, setUserOpen] = useState<boolean | null>(null)
@@ -85,52 +82,34 @@ export function AiReasoning({
   const summary = isStreaming ? labels.thinking : seconds !== null ? labels.thought(seconds) : labels.reasoning
 
   return (
-    <div data-slot="ai-reasoning" data-streaming={isStreaming || undefined} className={cn('w-full', className)}>
-      <button
-        type="button"
-        data-slot="ai-reasoning-trigger"
-        aria-expanded={isOpen}
-        aria-controls={panelId}
-        onClick={() => setUserOpen(!isOpen)}
+    <Collapsible
+      open={isOpen}
+      onOpenChange={(open) => setUserOpen(open)}
+      slot="ai-reasoning"
+      data-streaming={isStreaming || undefined}
+      className={cn('w-full', className)}
+    >
+      <CollapsibleTrigger
+        bare
+        slot="ai-reasoning-trigger"
         className={cn(
           'k-text-data flex w-full cursor-pointer items-center gap-1.5 rounded-[var(--radius-control)] py-1 text-left text-ink-3',
           'transition-colors duration-(--dur-hover) ease-(--ease-hover) hover:text-ink',
           focusRing,
         )}
       >
-        <motion.span
-          aria-hidden="true"
-          className="flex size-4 items-center justify-center"
-          initial={false}
-          animate={{ rotate: isOpen ? 90 : 0 }}
-          transition={unit(snappy)}
-        >
+        <span aria-hidden="true" className="k-expand-chevron flex size-4 items-center justify-center">
           <ChevronRight size={14} />
-        </motion.span>
+        </span>
         {/* 流光就是「还在干活」的信号，所以只在流式中有；一个永远在闪的标签只是装饰。 */}
         <span data-slot="ai-reasoning-summary" className={cn(isStreaming && 'k-ai-shimmer')}>
           {summary}
         </span>
-      </button>
-      <AnimatePresence initial={false}>
-        {isOpen ? (
-          <motion.div
-            id={panelId}
-            key="trace"
-            data-slot="ai-reasoning-content"
-            className="overflow-hidden"
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={unit(snappy)}
-          >
-            {/* 左边那条线兼作缩进：推理读起来是旁白，不是回答的一部分。 */}
-            <div className="k-text-data mt-1 ml-[7px] border-l border-line pl-4 leading-relaxed text-ink-3">
-              {children}
-            </div>
-          </motion.div>
-        ) : null}
-      </AnimatePresence>
-    </div>
+      </CollapsibleTrigger>
+      <CollapsibleContent bare>
+        {/* 左边那条线兼作缩进：推理读起来是旁白，不是回答的一部分。 */}
+        <div className="k-text-data mt-1 ml-[7px] border-l border-line pl-4 leading-relaxed text-ink-3">{children}</div>
+      </CollapsibleContent>
+    </Collapsible>
   )
 }

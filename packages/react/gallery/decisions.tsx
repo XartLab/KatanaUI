@@ -584,7 +584,11 @@ function StateChangesPage() {
         <li>
           几何与时序（能算的）：browser/state-geometry.browser.test.tsx——忙碌前后宽高差
           0、转圈不出内边距、报错撑开时兄弟单帧位移不超过总位移的三分之一（snappy 撑开 22px 最快一帧约
-          3.4px；直接挂载是一帧走完）、预留一行时位移 0、提交按钮不挪、进出原地编辑后面的字不挪、展开半途掉头单调回落。
+          3.4px；直接挂载是一帧走完）、预留一行时位移
+          0、提交按钮不挪、进出原地编辑后面的字不挪、展开半途掉头单调回落；#353 加了 AwaySummary / AgentRecap /
+          RefreshControl / PowerOffSlide 忙碌前后宽高不变、HoldToConfirm
+          确认前后宽度不变、涨跌箭头切换宽度不变、排序切换列名 left 不变、DeleteButton 展开时右邻 left 不变、Toast
+          收起时剩下那条单帧位移 ≤ 12px。
         </li>
         <li>手感（算不了的）：在文档站上亲手点，慢放看节奏；两份结论分开写。</li>
       </ul>

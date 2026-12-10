@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: MIT
 // 改自 SmoothUI file-tree（https://github.com/educlopez/smoothui ，MIT，© 2024 Eduardo Calvo）
 import { ChevronRight, File, Folder, FolderOpen } from 'lucide-react'
-import { AnimatePresence, motion } from 'motion/react'
 import { useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { cn } from '../lib/cn.ts'
+import { keyboardInstant } from '../lib/continuity.ts'
 import { focusRingInset } from '../lib/focus.ts'
-import { snappy } from '../lib/motion.ts'
+import { Collapsible, CollapsibleContent } from '../primitives/collapsible.tsx'
 
 // 文件树：策略目录、回测产物、数据集这类有文件夹也有文件的层级（纯分类的树用 TreeView）。
-// 跟 TreeView 的分工：这里行首是文件夹 / 文件图标，行尾可挂徽标（改动状态、大小），文件夹展开时子级高度弹出来、箭头转 90 度（原件的 height + rotate 弹簧，弹簧换我们的 snappy），
+// 跟 TreeView 的分工：这里行首是文件夹 / 文件图标，行尾可挂徽标（改动状态、大小），文件夹展开时子级高度长出来、箭头转 90 度（#353 起收进全库一套：Collapsible 的测量高度与 .k-expand-chevron，theme/motion.css），
 // 可画纵向引导线。键盘按 WAI-ARIA tree：↑ ↓ 走、→ 展开 / 进入、← 收起 / 回父级、Home / End、Enter 与 Space 选中。文字全由调用方传。
 
 export type FileTreeItem = {
@@ -50,6 +50,9 @@ export type FileTreeProps = {
 type Flat = { item: FileTreeItem; level: number; parentId: string | null }
 
 const isOpenable = (item: FileTreeItem) => item.type === 'folder' && (item.children?.length ?? 0) > 0
+
+// 键盘（方向键、Enter、空格）开合直接到位：宿主是整棵树（← 在子项上收起父级），theme/motion.css 的 [data-instant-scope]。
+const instant = keyboardInstant('[data-instant-scope]')
 
 function flatten(
   nodes: readonly FileTreeItem[],
@@ -94,7 +97,8 @@ function Row(props: RowProps) {
       <File size={14} className={selected ? 'text-ink' : 'text-ink-3'} />
     ))
   return (
-    <div role="none">
+    // 一项是一个 Collapsible 的根：子级的展开收起走 theme/motion.css 的测量高度（#353），可中途掉头；键盘触发的直接到位（整棵树是宿主）。
+    <Collapsible open={isOpen} role="none">
       <div
         ref={(el) => register(node.id, el)}
         role="treeitem"
@@ -118,40 +122,30 @@ function Row(props: RowProps) {
       >
         <span className="flex size-4 shrink-0 items-center justify-center">
           {folder ? (
-            <motion.span animate={{ rotate: isOpen ? 90 : 0 }} transition={snappy} className="flex text-ink-3">
+            <span className="k-expand-chevron flex text-ink-3">
               <ChevronRight size={13} />
-            </motion.span>
+            </span>
           ) : null}
         </span>
         <span className="flex shrink-0 items-center">{icon}</span>
         <span className="min-w-0 flex-1 truncate">{node.name}</span>
         {node.badge ? <span className="k-text-micro shrink-0 text-ink-3 tabular-nums">{node.badge}</span> : null}
       </div>
-      <AnimatePresence initial={false}>
-        {isOpen ? (
-          <motion.div
-            key="children"
-            role="group"
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ ...snappy, restDelta: 0.001 }}
-            className="relative overflow-hidden"
-          >
-            {showLines ? (
-              <span
-                aria-hidden="true"
-                className="absolute top-0 bottom-0 w-px bg-line"
-                style={{ left: 4 + level * indent + 8 }}
-              />
-            ) : null}
-            {node.children!.map((child) => (
-              <Row key={child.id} {...props} node={child} level={level + 1} />
-            ))}
-          </motion.div>
-        ) : null}
-      </AnimatePresence>
-    </div>
+      {isOpenable(node) ? (
+        <CollapsibleContent bare role="group" className="relative">
+          {showLines ? (
+            <span
+              aria-hidden="true"
+              className="absolute top-0 bottom-0 w-px bg-line"
+              style={{ left: 4 + level * indent + 8 }}
+            />
+          ) : null}
+          {node.children!.map((child) => (
+            <Row key={child.id} {...props} node={child} level={level + 1} />
+          ))}
+        </CollapsibleContent>
+      ) : null}
+    </Collapsible>
   )
 }
 
@@ -239,7 +233,15 @@ export function FileTree({
   }
 
   return (
-    <div role="tree" aria-label={label} data-slot="file-tree" className={cn('flex flex-col gap-px', className)}>
+    <div
+      role="tree"
+      aria-label={label}
+      data-slot="file-tree"
+      data-instant-scope=""
+      onKeyDownCapture={instant.onKeyDown}
+      onPointerDownCapture={instant.onPointerDown}
+      className={cn('flex flex-col gap-px', className)}
+    >
       {items.map((node) => (
         <Row
           key={node.id}

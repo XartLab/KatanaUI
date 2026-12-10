@@ -137,13 +137,14 @@
 [data-slot='alert-dialog-overlay'][data-state='closed'] {
   animation: kc-fade-out var(--dur-exit) var(--ease-exit) both;
 }
-/* 折叠（手风琴与折叠单项共用，连续性 2026-12-06）：高度在流里变，下面的兄弟跟着被推开、收起时跟着收回，不跳。
+/* 折叠（手风琴、折叠单项、树的分支共用，连续性 2026-12-06；#353 起全库展开收起只有这一套）：高度在流里变，下面的兄弟跟着被推开、收起时跟着收回，不跳。
    用 transition 而不是 keyframes：中途反向点一下，从当前高度掉头（keyframes 会从头重放，先跳到满高或 0）。写法照 UI SDK 文档
-   （Accordion / Collapsible 的 Animation 一节）：高度读它量出的 --accordion-panel-height / --collapsible-panel-height，
+   （Accordion / Collapsible / Tree 的 Animation 一节）：高度读它量出的 --accordion-panel-height / --collapsible-panel-height / --tree-group-height，
    data-starting-style 是打开的第一帧、data-ending-style 一直挂到收完；首次渲染就开着的不播。
+   自己画触发处的件（DecisionQueue、AgentTree、AwaySummary、AiApproval、AiReasoning、AiToolCall、FileTree）用 Collapsible 的根与 bare 内容拿这一套，不另写 motion 的 height: auto。
    内容晚于容器：高度先长，里面的字晚 40ms 淡入并从上方 4px 落到位（像从标题行底下抽出来）；收起时字先走（不等），高度随后收。
-   键盘（Enter / Space）触发的展开与收起不播（data-instant，lib/continuity.ts）：一天按几百次的操作不等动画。 */
-:is([data-slot='accordion-content'], [data-slot='collapsible-content']) {
+   键盘（Enter / Space / 方向键）触发的展开与收起不播（data-instant，lib/continuity.ts）：一天按几百次的操作不等动画。 */
+:is([data-slot='accordion-content'], [data-slot='collapsible-content'], [data-slot='tree-group']) {
   transition: height var(--dur-snappy) var(--ease-snappy);
   /* 裁掉长高过程中溢出的内容，但给焦点环留 4px（全库最大是 2px 描边 + 2px 偏移）：overflow: hidden 会把贴边输入框的焦点环裁掉（#363 审查）。
      clip 不建滚动容器，里面的 sticky 与滚动不受影响。 */
@@ -156,29 +157,58 @@
 [data-slot='collapsible-content'] {
   height: var(--collapsible-panel-height);
 }
-:is([data-slot='accordion-content'], [data-slot='collapsible-content']):is([data-starting-style], [data-ending-style]) {
+[data-slot='tree-group'] {
+  height: var(--tree-group-height);
+  overflow: hidden;
+}
+:is([data-slot='accordion-content'], [data-slot='collapsible-content'], [data-slot='tree-group']):is(
+  [data-starting-style],
+  [data-ending-style]
+) {
   height: 0;
 }
-:is([data-slot='accordion-content'], [data-slot='collapsible-content'])[data-ending-style] {
+:is([data-slot='accordion-content'], [data-slot='collapsible-content'], [data-slot='tree-group'])[data-ending-style] {
   transition: height var(--dur-exit) var(--ease-exit);
 }
-:is([data-slot='accordion-content'], [data-slot='collapsible-content']) > * {
+:is([data-slot='accordion-content'], [data-slot='collapsible-content'], [data-slot='tree-group']) > * {
   transition:
     opacity var(--dur-hover) var(--ease-hover) 40ms,
     translate var(--dur-snappy) var(--ease-snappy) 40ms;
 }
-:is([data-slot='accordion-content'], [data-slot='collapsible-content']):is([data-starting-style], [data-ending-style])
+:is([data-slot='accordion-content'], [data-slot='collapsible-content'], [data-slot='tree-group']):is(
+    [data-starting-style],
+    [data-ending-style]
+  )
   > * {
   opacity: 0;
   translate: 0 calc(-4px * var(--k-motion, 1));
 }
-:is([data-slot='accordion-content'], [data-slot='collapsible-content'])[data-ending-style] > * {
+:is([data-slot='accordion-content'], [data-slot='collapsible-content'], [data-slot='tree-group'])[data-ending-style]
+  > * {
   transition:
     opacity var(--dur-exit) var(--ease-exit),
     translate var(--dur-exit) var(--ease-exit);
 }
 [data-instant] > :is([data-slot='accordion-content'], [data-slot='collapsible-content']),
-[data-instant] > :is([data-slot='accordion-content'], [data-slot='collapsible-content']) > * {
+[data-instant] > :is([data-slot='accordion-content'], [data-slot='collapsible-content']) > *,
+[data-instant] [data-slot='tree-group'],
+[data-instant] [data-slot='tree-group'] > * {
+  transition: none;
+}
+/* 展开的箭头（自己画触发处的件共用）：朝右的箭头展开时转 90 度，跟高度同一条 snappy 弹簧；键盘触发的同样直接到位。 */
+.k-expand-chevron {
+  transition: rotate var(--dur-snappy) var(--ease-snappy);
+}
+[aria-expanded='true'] > .k-expand-chevron,
+[aria-expanded='true'] > * > .k-expand-chevron {
+  rotate: 90deg;
+}
+[data-instant] .k-expand-chevron {
+  transition: none;
+}
+/* 整棵树一个宿主（FileTree、AgentTree）：方向键在子项上收起父级，宿主得是整棵树，不是那一项。 */
+[data-instant-scope][data-instant]
+  :is([data-slot='collapsible-content'], [data-slot='collapsible-content'] > *, .k-expand-chevron, .k-at-fold svg) {
   transition: none;
 }
 /* 开关：圆钮滑过去走 snappy 弹簧（自带一点过冲）；按住时被压扁一点，像真的在推它。 */
@@ -335,5 +365,18 @@
 [data-slot='toast'] {
   transition:
     translate var(--dur-snappy) var(--ease-snappy),
-    opacity var(--dur-hover) var(--ease-hover);
+    opacity var(--dur-hover) var(--ease-hover),
+    height var(--dur-snappy) var(--ease-snappy),
+    padding-block var(--dur-snappy) var(--ease-snappy),
+    border-block-width var(--dur-snappy) var(--ease-snappy),
+    margin-block-end var(--dur-snappy) var(--ease-snappy);
+}
+/* 收起时高度一起折叠（#353）：toast.tsx 在 closing 的第一帧写下当前高度与视口行距（--toast-gap），再挂 data-collapsing；
+   高、上下内边距与边、以及跟下一条之间的间距（负的下外边距吃掉 gap）一起收到 0，剩下的 toast 连续补位，摘节点时不再跳。 */
+[data-slot='toast'][data-collapsing] {
+  height: 0 !important;
+  margin-block-end: calc(-1 * var(--toast-gap, 0px));
+  padding-block: 0;
+  border-block-width: 0;
+  overflow: hidden;
 }
