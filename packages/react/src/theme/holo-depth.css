@@ -228,7 +228,8 @@
 .k-holo-hud[data-place='top-left'] {
   top: 18%;
   left: 5.7%;
-  width: clamp(168px, 19cqi, 360px);
+  /* 下限按「BOOK · 600519.XSHG」（6 位代码 + 4 位交易所）在 0.16em 字距下放得下算：约 18 个等宽字 × 8.4px + 内边距 28px ≈ 180px，留余量取 204px。更长的名字照旧省略号（#372 审查）。 */
+  width: clamp(204px, 22cqi, 380px);
 }
 .k-holo-hud[data-place='bottom-right'] {
   top: 59%;

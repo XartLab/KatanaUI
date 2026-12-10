@@ -11655,7 +11655,7 @@ button.k-sysmon-link-body:focus-visible {
 }
 
 .k-holo-hud[data-place="top-left"] {
-  width: clamp(168px, 19cqi, 360px);
+  width: clamp(204px, 22cqi, 380px);
   top: 18%;
   left: 5.7%;
 }
