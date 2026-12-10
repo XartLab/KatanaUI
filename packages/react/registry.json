@@ -94,6 +94,11 @@
           "target": "~/src/katana/ui/theme/board-strength-rank.css"
         },
         {
+          "path": "src/theme/breadth-strip.css",
+          "type": "registry:file",
+          "target": "~/src/katana/ui/theme/breadth-strip.css"
+        },
+        {
           "path": "src/theme/brush-chart.css",
           "type": "registry:file",
           "target": "~/src/katana/ui/theme/brush-chart.css"
@@ -394,6 +399,11 @@
           "target": "~/src/katana/ui/theme/horizon-chart.css"
         },
         {
+          "path": "src/theme/hud-readout.css",
+          "type": "registry:file",
+          "target": "~/src/katana/ui/theme/hud-readout.css"
+        },
+        {
           "path": "src/theme/hypothesis-ledger.css",
           "type": "registry:file",
           "target": "~/src/katana/ui/theme/hypothesis-ledger.css"
@@ -522,6 +532,11 @@
           "path": "src/theme/motion.css",
           "type": "registry:file",
           "target": "~/src/katana/ui/theme/motion.css"
+        },
+        {
+          "path": "src/theme/narrative-lede.css",
+          "type": "registry:file",
+          "target": "~/src/katana/ui/theme/narrative-lede.css"
         },
         {
           "path": "src/theme/net-buy-bar.css",
@@ -714,6 +729,11 @@
           "target": "~/src/katana/ui/theme/run-mode-badge.css"
         },
         {
+          "path": "src/theme/runner-board.css",
+          "type": "registry:file",
+          "target": "~/src/katana/ui/theme/runner-board.css"
+        },
+        {
           "path": "src/theme/running-now.css",
           "type": "registry:file",
           "target": "~/src/katana/ui/theme/running-now.css"
@@ -757,6 +777,11 @@
           "path": "src/theme/side-nav.css",
           "type": "registry:file",
           "target": "~/src/katana/ui/theme/side-nav.css"
+        },
+        {
+          "path": "src/theme/sidenotes.css",
+          "type": "registry:file",
+          "target": "~/src/katana/ui/theme/sidenotes.css"
         },
         {
           "path": "src/theme/slope-chart.css",
@@ -1091,6 +1116,19 @@
           "path": "src/lib/legacy-attrs.ts",
           "type": "registry:lib",
           "target": "~/src/katana/ui/lib/legacy-attrs.ts"
+        }
+      ]
+    },
+    {
+      "name": "lettering-engine",
+      "type": "registry:lib",
+      "title": "Lettering Engine",
+      "description": "Lettering 的字形引擎（#376，移植自 XartLab/design-pipeline 的 lettering.cjs，MIT）：字形骨架、成对字距、加粗与切角，setText 返回 SVG 路径与步进宽。",
+      "files": [
+        {
+          "path": "src/lib/lettering-engine.ts",
+          "type": "registry:lib",
+          "target": "~/src/katana/ui/lib/lettering-engine.ts"
         }
       ]
     },
@@ -3148,6 +3186,23 @@
       ]
     },
     {
+      "name": "hud-title",
+      "type": "registry:component",
+      "title": "Hud Title",
+      "description": "「终末地左线终端」的页头：右对齐三行——12px 页名带 `//` 前缀（Lettering 画）、28px 600 的标题用 [ ] 包、12px 的 meta 行放连接灯 / 时钟 / 模式 pill。标题是标签的 2.3 倍（语法要求 ≤ 约 3 倍）；页名、括号、meta 用 secondary 字色，标题 primary。",
+      "registryDependencies": [
+        "@katana/cn",
+        "@katana/lettering"
+      ],
+      "files": [
+        {
+          "path": "src/katana/hud-title.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/katana/hud-title.tsx"
+        }
+      ]
+    },
+    {
       "name": "infinite-slider",
       "type": "registry:component",
       "title": "Infinite Slider",
@@ -3246,6 +3301,22 @@
           "path": "src/katana/led.tsx",
           "type": "registry:component",
           "target": "~/src/katana/ui/katana/led.tsx"
+        }
+      ]
+    },
+    {
+      "name": "lettering",
+      "type": "registry:component",
+      "title": "Lettering",
+      "description": "短拉丁串（`//`、K-03、SIM、KATANA）画成内联 SVG：按笔画骨架算出带斜接与切角的填充轮廓，不用字体文件，填色 currentColor。字形引擎 lib/lettering-engine.ts 移植自 XartLab/design-pipeline 的 lettering.cjs（MIT），默认笔画 0.17、字宽 0.60、切角 0.10（只切左上与右下）、字距 +40/1000 em；单测与原版逐字对账。",
+      "registryDependencies": [
+        "@katana/lettering-engine"
+      ],
+      "files": [
+        {
+          "path": "src/katana/lettering.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/katana/lettering.tsx"
         }
       ]
     },
@@ -3633,6 +3704,38 @@
           "path": "src/katana/skeleton.tsx",
           "type": "registry:component",
           "target": "~/src/katana/ui/katana/skeleton.tsx"
+        }
+      ]
+    },
+    {
+      "name": "slogan",
+      "type": "registry:component",
+      "title": "Slogan",
+      "description": "页脚那条宽字距的小标语：12px 等宽（DM Mono）、大写、字距 0.6em、secondary 字色，一行放不下直接截掉。纯装饰：aria-hidden、data-deco，一屏只放一条。",
+      "registryDependencies": [
+        "@katana/cn"
+      ],
+      "files": [
+        {
+          "path": "src/katana/slogan.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/katana/slogan.tsx"
+        }
+      ]
+    },
+    {
+      "name": "source-line",
+      "type": "registry:component",
+      "title": "Source Line",
+      "description": "一行 12px 的来源与口径，字色 body（Graphite 下 ink-200 那一级）。数据过期不清空读数，而是在这一行前面加「● 过期 · 时:分:秒 · 源」：6px 灯用 status-warn 色，字不变色——异常永远带词。",
+      "registryDependencies": [
+        "@katana/cn"
+      ],
+      "files": [
+        {
+          "path": "src/katana/source-line.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/katana/source-line.tsx"
         }
       ]
     },
@@ -4576,7 +4679,7 @@
       "name": "side-nav",
       "type": "registry:component",
       "title": "Side Nav",
-      "description": "分组的侧栏导航：组名小号大写；没选中的字淡，悬停变亮，当前项最亮。每组左边一条 1px 虚线从组顶走到当前项、用 6px 弯钩拐进去，悬停另一项时以淡色画一条到悬停项，切换时 200ms 滑过去。顶上过滤框（Mod+K 聚焦：经 useHotkeys 登记在快捷键注册表里，只认这一个组合、Ctrl+Shift+K 不拦，页上别处登记了 Mod+K 就让给它；searchHotkey 改键或给 null 关掉；Enter 打开第一项，Esc 清空），底部淡出。照 rareui.com 组件站左栏（2026-11-17 实测），实现原创。件不管路由：链接给 href，当前项由调用方传。轨迹颜色走 --k-sidenav-trail，默认品牌橙。",
+      "description": "分组的侧栏导航：组名小号大写；没选中的字淡，悬停变亮，当前项最亮。每组左边一条 1px 虚线从组顶走到当前项、用 6px 弯钩拐进去，悬停另一项时以淡色画一条到悬停项，切换时 200ms 滑过去。顶上过滤框（Mod+K 聚焦：经 useHotkeys 登记在快捷键注册表里，只认这一个组合、Ctrl+Shift+K 不拦，页上别处登记了 Mod+K 就让给它；searchHotkey 改键或给 null 关掉；Enter 打开第一项，Esc 清空），底部淡出。照 rareui.com 组件站左栏（2026-11-17 实测），实现原创。件不管路由：链接给 href，当前项由调用方传。轨迹颜色走 --k-sidenav-trail，默认品牌橙。variant=\"rail\"（#376，「终末地左线终端」左导航）：没有轨迹；项可带代号 code（K-03，等宽 12px）；当前项是 --accent 实色块，从容器左缘 0 出血到项右缘、右端 45° 尖角（尖宽 = 半个项高 20px），字换压在强调色上的深色（Graphite 约 6.7:1）；非当前项无底。",
       "registryDependencies": [
         "@katana/hotkeys",
         "@katana/hotkeys-model"
@@ -7223,6 +7326,23 @@
       ]
     },
     {
+      "name": "breadth-strip",
+      "type": "registry:component",
+      "title": "Breadth Strip",
+      "description": "A 股 HUD 的一行市场宽度：涨 / 跌家数、涨停 / 跌停、停牌 · 成交额，可选涨平跌比例条；文字全由 labels。",
+      "registryDependencies": [
+        "@katana/cn",
+        "@katana/quant-format"
+      ],
+      "files": [
+        {
+          "path": "src/quant/breadth-strip.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/quant/breadth-strip.tsx"
+        }
+      ]
+    },
+    {
       "name": "brush-chart",
       "type": "registry:component",
       "title": "Brush Chart",
@@ -9233,6 +9353,84 @@
           "path": "src/blocks/symbol-galaxy/symbol-galaxy.tsx",
           "type": "registry:component",
           "target": "~/src/katana/ui/blocks/symbol-galaxy/symbol-galaxy.tsx"
+        }
+      ]
+    },
+    {
+      "name": "runner-board",
+      "type": "registry:component",
+      "title": "Runner Board",
+      "description": "日常 HUD（终末地左线终端语法）里一屏看清谁在跑：一行一个策略——编号、名、灯 + 固定词（运行 / 暂停 / 越限 / 待命）+ 原因、同一时间轴的迷你线、盈亏与百分比、行底容量条。强调色只表焦点，越限另有危险色标记。",
+      "registryDependencies": [
+        "@katana/cn",
+        "@katana/led",
+        "@katana/quant-format",
+        "@katana/series-geometry",
+        "@katana/severity",
+        "@katana/sidenotes"
+      ],
+      "files": [
+        {
+          "path": "src/blocks/runner-board/runner-board.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/blocks/runner-board/runner-board.tsx"
+        }
+      ]
+    },
+    {
+      "name": "hud-readout",
+      "type": "registry:component",
+      "title": "Hud Readout",
+      "description": "一组「标签 / 值 / 涨跌」读数：值比标签大两档以上（lg 28px 窄体），列宽按 reserve 预留、值变位数不挪列；值有 renderValue 槽换显示字体。",
+      "registryDependencies": [
+        "@katana/cn",
+        "@katana/live",
+        "@katana/quant-format",
+        "@katana/sidenotes",
+        "@katana/tone"
+      ],
+      "files": [
+        {
+          "path": "src/blocks/hud-readout/hud-readout.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/blocks/hud-readout/hud-readout.tsx"
+        }
+      ]
+    },
+    {
+      "name": "narrative-lede",
+      "type": "registry:component",
+      "title": "Narrative Lede",
+      "description": "研读复盘（Tufte 小多图纸面语法）开头那句话：调用方给片段（文字 / 数值 / 字高迷你线 / 上标注号），件负责衬线排版；颜色只上数字与异常。",
+      "registryDependencies": [
+        "@katana/cn",
+        "@katana/series-geometry",
+        "@katana/sidenotes",
+        "@katana/tone"
+      ],
+      "files": [
+        {
+          "path": "src/blocks/narrative-lede/narrative-lede.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/blocks/narrative-lede/narrative-lede.tsx"
+        }
+      ]
+    },
+    {
+      "name": "sidenotes",
+      "type": "registry:component",
+      "title": "Sidenotes",
+      "description": "正文旁边的一列编号短注：编号、时间、正文、级别灯（warn / danger 带词）；与 NarrativeLede、RunnerBoard、HudReadout 的上标用同一个 id 互链。",
+      "registryDependencies": [
+        "@katana/cn",
+        "@katana/led",
+        "@katana/severity"
+      ],
+      "files": [
+        {
+          "path": "src/blocks/sidenotes/sidenotes.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/blocks/sidenotes/sidenotes.tsx"
         }
       ]
     },

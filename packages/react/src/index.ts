@@ -990,3 +990,8 @@ export {
   type PixelBrushCanvasLabels,
   type PixelBrushCanvasProps,
 } from './motion/media/pixel-brush-canvas.tsx'
+// HUD 族 A（#376）：几何工业字、页头、来源行、标语。
+export { Lettering, type LetteringProps } from './katana/lettering.tsx'
+export { HudTitle, type HudTitleProps } from './katana/hud-title.tsx'
+export { SourceLine, type SourceLineLabels, type SourceLineProps, type SourceLineStale } from './katana/source-line.tsx'
+export { Slogan, type SloganProps } from './katana/slogan.tsx'

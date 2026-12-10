@@ -1,0 +1,174 @@
+/* SPDX-License-Identifier: MIT */
+/* RunnerBoard（#376）：策略运行板。颜色只用语义 token；强调色只给焦点条，危险色只给越限（标记、词、线、容量条）。行高由件里的 RUNNER_ROW_HEIGHT（56px）写在行上。 */
+
+.k-rb {
+  position: relative;
+  min-width: 0;
+  color: var(--k-content-body-foreground);
+  font: var(--text-data) var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  outline-offset: 2px;
+}
+.k-rb:focus-visible {
+  outline: 1px solid var(--focus-ring);
+}
+.k-rb-track {
+  position: relative;
+}
+.k-rb-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--k-rb-columns);
+  align-items: center;
+  gap: 12px;
+  padding-inline: 12px 0;
+  border-bottom: 1px solid var(--k-separable-secondary-borderColor);
+}
+.k-rb[role='listbox'] .k-rb-row {
+  cursor: pointer;
+}
+.k-rb[role='listbox'] .k-rb-row:hover {
+  background: var(--k-selectable-background-hover);
+}
+/* 焦点行：左边 2px 强调色条（inset 阴影，不占宽、不推内容）。 */
+.k-rb-row[data-focused] {
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+/* 越限行：焦点条右边 4px 处一道 2px 危险色竖条，上下各留 8px；焦点与越限同时在两条都看得见。 */
+.k-rb-breach {
+  position: absolute;
+  inset-block: 8px;
+  left: 4px;
+  width: 2px;
+  background: var(--k-status-danger-foreground);
+}
+.k-rb-code {
+  color: var(--k-content-secondary-foreground);
+  font: var(--text-data) var(--font-mono);
+  white-space: nowrap;
+}
+.k-rb-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.k-rb-name {
+  display: flex;
+  align-items: baseline;
+  min-width: 0;
+  color: var(--k-content-primary-foreground);
+  font: var(--text-title) var(--font-sans);
+}
+.k-rb-name-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.k-rb-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  white-space: nowrap;
+}
+.k-rb-led {
+  display: inline-flex;
+  flex: none;
+}
+.k-rb-word {
+  flex: none;
+  color: var(--k-content-body-foreground);
+}
+.k-rb-row[data-state='breach'] .k-rb-word,
+.k-rb-row[data-state='breach'] .k-rb-reason {
+  color: var(--k-status-danger-foreground);
+}
+.k-rb-reason {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--k-content-secondary-foreground);
+  text-overflow: ellipsis;
+}
+.k-rb-reason::before {
+  content: '·';
+  margin-inline-end: 6px;
+}
+.k-rb-spark {
+  display: flex;
+  align-items: center;
+  height: 24px;
+}
+.k-rb-spark > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.k-rb-line {
+  fill: none;
+  stroke: var(--k-content-secondary-foreground);
+  stroke-width: 1;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.k-rb-row[data-state='breach'] .k-rb-line {
+  stroke: var(--k-status-danger-foreground);
+}
+.k-rb-baseline {
+  stroke: var(--k-chart-axis-foreground);
+  stroke-width: 1;
+  stroke-dasharray: 2 3;
+  vector-effect: non-scaling-stroke;
+}
+.k-rb-noseries {
+  overflow: hidden;
+  color: var(--k-content-secondary-foreground);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.k-rb-nums {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  padding-inline-end: 4px;
+  white-space: nowrap;
+}
+/* 盈亏比标签（12px）大两档：15px 600。 */
+.k-rb-pnl {
+  font: var(--text-title) var(--font-num);
+}
+.k-rb-pct {
+  font: var(--text-data) var(--font-num);
+}
+.k-rb-pnl,
+.k-rb-pct {
+  color: var(--k-content-primary-foreground);
+}
+.k-rb-pnl[data-tone='up'],
+.k-rb-pct[data-tone='up'] {
+  color: var(--k-tone-up-foreground);
+}
+.k-rb-pnl[data-tone='down'],
+.k-rb-pct[data-tone='down'] {
+  color: var(--k-tone-down-foreground);
+}
+/* 行底容量条：2px，次要分隔色；越限时危险色。 */
+.k-rb-cap {
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  height: 2px;
+  background: var(--k-separable-bold-borderColor);
+}
+.k-rb-row[data-state='breach'] .k-rb-cap {
+  background: var(--k-status-danger-foreground);
+}
+.k-rb-empty {
+  margin: 0;
+  padding: 12px;
+  color: var(--k-content-secondary-foreground);
+}

@@ -1,0 +1,93 @@
+/* SPDX-License-Identifier: MIT */
+/* HudReadout（#376）：标签 12px 次要色；值 md 15px / lg 28px 窄体（--font-display，合并后换 Lettering），≤ 标签 3 倍；涨跌色只上涨跌列。
+   列宽预留：.k-hud-cell 是一格的网格，看不见的占位（.k-hud-sizer）与值叠在同一格，格宽取两者大者。 */
+
+.k-hud {
+  display: grid;
+  margin: 0;
+  color: var(--k-content-body-foreground);
+  font-variant-numeric: tabular-nums;
+}
+.k-hud[data-layout='rows'] {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  column-gap: 16px;
+}
+.k-hud[data-layout='rows'] .k-hud-item {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: baseline;
+  padding-block: 6px;
+  border-top: 1px solid var(--k-separable-secondary-borderColor);
+}
+.k-hud[data-layout='rows'] .k-hud-item:last-child {
+  border-bottom: 1px solid var(--k-separable-secondary-borderColor);
+}
+.k-hud[data-layout='columns'] {
+  grid-template-rows: auto auto auto;
+  column-gap: 32px;
+}
+.k-hud[data-layout='columns'] .k-hud-item {
+  display: grid;
+  grid-row: 1 / -1;
+  grid-template-rows: subgrid;
+  row-gap: 2px;
+}
+.k-hud-label {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--k-content-secondary-foreground);
+  font: var(--text-data) var(--font-sans);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.k-hud dd {
+  margin: 0;
+}
+.k-hud-cell {
+  display: inline-grid;
+  justify-items: end;
+}
+.k-hud[data-layout='columns'] .k-hud-cell {
+  justify-items: start;
+}
+.k-hud-sizer,
+.k-hud-text {
+  grid-area: 1 / 1;
+  white-space: nowrap;
+}
+.k-hud-sizer {
+  visibility: hidden;
+}
+.k-hud-value {
+  color: var(--k-content-primary-foreground);
+  font-family: var(--font-display);
+  font-weight: 500;
+}
+.k-hud[data-size='lg'] .k-hud-value {
+  font-size: var(--text-display-size);
+  line-height: 1.1;
+}
+.k-hud[data-size='md'] .k-hud-value {
+  font-size: var(--text-title-size);
+  line-height: 1.3;
+}
+.k-hud-value-text {
+  border-radius: var(--radius-sm);
+}
+/* 数值变了：方向底色闪一次，压到 240ms（≤300ms，不循环）；共用 .k-live-flash 的关键帧。 */
+.k-hud-value-text[data-flash] {
+  animation-duration: var(--dur-reorder);
+}
+.k-hud-delta {
+  font: var(--text-data) var(--font-num);
+}
+.k-hud-delta [data-tone='flat'] {
+  color: var(--k-content-secondary-foreground);
+}
+.k-hud-delta [data-tone='up'] {
+  color: var(--k-tone-up-foreground);
+}
+.k-hud-delta [data-tone='down'] {
+  color: var(--k-tone-down-foreground);
+}

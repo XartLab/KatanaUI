@@ -653,3 +653,23 @@ export {
   type CrewStatus,
   type CrewSteer,
 } from './agent-crew/crew-model.ts'
+// HUD 族 B（#376）：运行板、读数组、导语、旁注。
+export {
+  RUNNER_ROW_HEIGHT,
+  RUNNER_STATES,
+  RunnerBoard,
+  type RunnerBoardLabels,
+  type RunnerBoardProps,
+  type RunnerRow,
+  type RunnerState,
+} from './runner-board/runner-board.tsx'
+export { HudReadout, type HudReadoutItem, type HudReadoutProps } from './hud-readout/hud-readout.tsx'
+export { NarrativeLede, type LedeSegment, type NarrativeLedeProps } from './narrative-lede/narrative-lede.tsx'
+export {
+  SidenoteRef,
+  Sidenotes,
+  type Sidenote,
+  type SidenoteRefProps,
+  type SidenotesLabels,
+  type SidenotesProps,
+} from './sidenotes/sidenotes.tsx'

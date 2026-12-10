@@ -1,7 +1,5 @@
 // SPDX-License-Identifier: MIT
-import { HudTitle } from '../../src/katana/hud-title.tsx'
-import { Led } from '../../src/katana/led.tsx'
-import { Tag } from '../../src/katana/tag.tsx'
+import { HudTitle, Led, Tag } from '../../src/index'
 
 export function HudTitleUsage() {
   return (

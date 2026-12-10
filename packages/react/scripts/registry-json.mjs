@@ -20,6 +20,8 @@ const TARGET_ROOT = '~/src/katana/ui'
  * 有页的件，说明读页数据（gallery/registry.ts 的 PAGES.summary），这里不写第二份。
  */
 const INTERNAL = {
+  'lettering-engine':
+    'Lettering 的字形引擎（#376，移植自 XartLab/design-pipeline 的 lettering.cjs，MIT）：字形骨架、成对字距、加粗与切角，setText 返回 SVG 路径与步进宽。',
   continuity:
     '连续性的共用小件：键盘触发的展开、切换不播过渡（keyboardInstant 在宿主上挂 data-instant，指针按下摘掉），Accordion、Collapsible、Tabs 共用。',
   'trigger-morph':
@@ -307,6 +309,11 @@ function collectItems() {
     )
     // 面板壳、状态栏、工作区标签（#1901）：各一个子目录，文件合成一项（组件与它的纯函数一起装）。
     for (const dir of [
+      // #376 HUD 族 B：运行板、读数组、导语、旁注，各一个子目录。
+      'runner-board',
+      'hud-readout',
+      'narrative-lede',
+      'sidenotes',
       'panel-frame',
       'status-bar',
       'workspace-tabs',

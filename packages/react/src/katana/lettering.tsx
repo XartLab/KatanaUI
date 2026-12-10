@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: MIT
 // 几何工业字（#376，HUD 族「终末地左线终端」语法）：短拉丁串（`//`、K-03、SIM）画成内联 SVG，不用字体文件。
-// 字形引擎是 lib/lettering.ts（移植自 XartLab/design-pipeline 的 lettering.cjs，MIT，见 NOTICE）。
+// 字形引擎是 lib/lettering-engine.ts（移植自 XartLab/design-pipeline 的 lettering.cjs，MIT，见 NOTICE）。
 // - 整串是一个 role=img、aria-label=原文的 svg，填色 currentColor（跟着字色走，不读色阶）。
 // - 有画不出的字符（中文、emoji、小写以外的拉丁扩展……）整串回退成普通文字，并 console.warn 一次（同一组字符只警告一次）。
 // - decorative：纯装饰（如 HudTitle 的 `//`），对读屏隐藏。
 import type { ComponentProps } from 'react'
-import { formatCoord, missingGlyphs, setText, type ChamferMode } from '../lib/lettering.ts'
+import { formatCoord, missingGlyphs, setText, type ChamferMode } from '../lib/lettering-engine.ts'
 
 export type LetteringProps = Omit<ComponentProps<'svg'>, 'children' | 'width' | 'height' | 'fill' | 'stroke'> & {
   /** Text to draw; letters A–Z (lower case is drawn as upper case), digits and // [ ] - . : # % ! ? < > | _ , ; " & € and space. */

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-import { Lettering } from '../../src/katana/lettering.tsx'
+import { Lettering } from '../../src/index'
 
 export function LetteringUsage() {
   return (

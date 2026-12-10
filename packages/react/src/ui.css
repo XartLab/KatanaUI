@@ -194,3 +194,8 @@
 @import './theme/cell-type.css';
 /* 按下的共用规格（k-press / k-press-flat / k-press-host）排在最后：压过各件 css 里旧的 transition 写法。 */
 @import './theme/press.css';
+@import './theme/runner-board.css';
+@import './theme/hud-readout.css';
+@import './theme/breadth-strip.css';
+@import './theme/narrative-lede.css';
+@import './theme/sidenotes.css';

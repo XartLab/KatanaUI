@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-import { SourceLine } from '../../src/katana/source-line.tsx'
+import { SourceLine } from '../../src/index'
 
 export function SourceLineUsage() {
   return (

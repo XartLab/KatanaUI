@@ -1,0 +1,62 @@
+/* SPDX-License-Identifier: MIT */
+/* NarrativeLede（#376）：一句话导语。20px / 行高 1.75，衬线正文栈（data-serif，可关）；颜色只上数字与异常。
+   衬线栈先写在这里（--k-lede-serif），tokens 里还没有 --font-serif；末尾留 Noto Sans SC，截图环境里中文落到仓库自带字体（#202）。 */
+
+.k-lede {
+  --k-lede-serif: 'Noto Serif CJK SC', 'Source Han Serif SC', 'Noto Sans SC', serif;
+  max-width: 44em;
+  margin: 0;
+  color: var(--k-content-body-foreground);
+  font-family: var(--font-sans);
+  font-size: round(nearest, calc(20px * var(--k-text-scale, 1)), 1px);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.75;
+}
+.k-lede[data-serif] {
+  font-family: var(--k-lede-serif);
+}
+.k-lede-value {
+  color: var(--k-content-primary-foreground);
+  white-space: nowrap;
+}
+.k-lede-value[data-tone='up'] {
+  color: var(--k-tone-up-foreground);
+}
+.k-lede-value[data-tone='down'] {
+  color: var(--k-tone-down-foreground);
+}
+.k-lede-value[data-tone='danger'] {
+  color: var(--k-status-danger-foreground);
+}
+/* 字高的迷你线（Tufte word-sized graphic）：2.6em × 0.7em，基线上，次要色 1px；末点 2px 圆点。 */
+.k-lede-spark {
+  position: relative;
+  display: inline-block;
+  width: 2.6em;
+  height: 0.7em;
+  margin-inline: 0.2em;
+  color: var(--k-content-secondary-foreground);
+  vertical-align: baseline;
+}
+.k-lede-spark > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.k-lede-spark path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.k-lede-spark-end {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: var(--radius-pill);
+  background: var(--k-content-primary-foreground);
+  translate: -50% -50%;
+}

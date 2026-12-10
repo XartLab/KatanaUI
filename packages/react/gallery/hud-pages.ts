@@ -11,7 +11,7 @@ export const HUD_PAGES: readonly DocPage[] = [
     cardHeight: 220,
     title: 'Lettering 几何工业字',
     summary:
-      '短拉丁串（`//`、K-03、SIM、KATANA）画成内联 SVG：按笔画骨架算出带斜接与切角的填充轮廓，不用字体文件，填色 currentColor。字形引擎 lib/lettering.ts 移植自 XartLab/design-pipeline 的 lettering.cjs（MIT），默认笔画 0.17、字宽 0.60、切角 0.10（只切左上与右下）、字距 +40/1000 em；单测与原版逐字对账。',
+      '短拉丁串（`//`、K-03、SIM、KATANA）画成内联 SVG：按笔画骨架算出带斜接与切角的填充轮廓，不用字体文件，填色 currentColor。字形引擎 lib/lettering-engine.ts 移植自 XartLab/design-pipeline 的 lettering.cjs（MIT），默认笔画 0.17、字宽 0.60、切角 0.10（只切左上与右下）、字距 +40/1000 em；单测与原版逐字对账。',
     exports: ['Lettering'],
     propParts: [
       {

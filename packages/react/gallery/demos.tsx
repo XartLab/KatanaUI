@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: MIT
+import { HUD_DEMOS } from './pages/hud.tsx'
+import { HUD_B_DEMOS } from './pages/hud-b.tsx'
 import {
   DepthMarkersContract,
   GaugeBarContract,
@@ -773,6 +775,8 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
   link: LinkDemo,
   card: CardDemo,
   panel: PanelDemo,
+  ...HUD_DEMOS,
+  ...HUD_B_DEMOS,
 }
 
 /**

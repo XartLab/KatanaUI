@@ -353,3 +353,4 @@ export {
 } from '../quotes/company-profile.tsx'
 export { SeasonalChart, type SeasonalChartLabels, type SeasonalChartProps } from './seasonal-chart.tsx'
 export { seasonalSeries, type SeasonalPoint, type SeasonalYear } from './seasonal-model.ts'
+export { BreadthStrip, type BreadthStripLabels, type BreadthStripProps } from './breadth-strip.tsx'

@@ -2,7 +2,7 @@
 // Lettering：svg 的角色与读屏名、宽度等于纯函数算出的步进宽、画不出的字符回退成文字并只警告一次。
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vite-plus/test'
-import { setText } from '../lib/lettering.ts'
+import { setText } from '../lib/lettering-engine.ts'
 import { Lettering } from './lettering.tsx'
 
 describe('Lettering', () => {
@@ -37,13 +37,13 @@ describe('Lettering', () => {
 
   it('有画不出的字符：整串回退成文字，同一组字符只警告一次', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
-    const html = renderToStaticMarkup(<Lettering text="运行 K-03" height={12} />)
-    renderToStaticMarkup(<Lettering text="运行中心" height={12} />)
+    const html = renderToStaticMarkup(<Lettering text="鳯鸞 K-03" height={12} />)
+    renderToStaticMarkup(<Lettering text="鳯鸞麒麟" height={12} />)
     expect(html).toContain('data-fallback=""')
-    expect(html).toContain('运行 K-03')
+    expect(html).toContain('鳯鸞 K-03')
     expect(html).not.toContain('<svg')
-    expect(warn).toHaveBeenCalledTimes(2) // 「运行」与「运行中心」缺的字符不同，各一次
-    renderToStaticMarkup(<Lettering text="运行 K-04" height={12} />)
+    expect(warn).toHaveBeenCalledTimes(2) // 两组缺的字符不同，各一次（用别的测试不会碰到的字：单测不隔离，警告记录跨文件共用）
+    renderToStaticMarkup(<Lettering text="鳯鸞 K-04" height={12} />)
     expect(warn).toHaveBeenCalledTimes(2)
     warn.mockRestore()
   })

@@ -15,7 +15,7 @@ import {
   resolveParams,
   setText,
   type SetTextOptions,
-} from './lettering.ts'
+} from './lettering-engine.ts'
 
 type Fixture = {
   text: string

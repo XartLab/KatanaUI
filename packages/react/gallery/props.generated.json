@@ -7633,6 +7633,182 @@
         }
       ]
     },
+    "BreadthStrip": {
+      "kind": "component",
+      "source": "src/quant/breadth-strip.tsx",
+      "props": [
+        {
+          "name": "up",
+          "type": "number | null",
+          "required": true,
+          "description": "Number of rising stocks."
+        },
+        {
+          "name": "down",
+          "type": "number | null",
+          "required": true,
+          "description": "Number of falling stocks."
+        },
+        {
+          "name": "flat",
+          "type": "number | null",
+          "required": false,
+          "description": "Number of flat stocks (only in the ratio bar)."
+        },
+        {
+          "name": "limitUp",
+          "type": "number | null",
+          "required": true,
+          "description": "Limit-up count."
+        },
+        {
+          "name": "limitDown",
+          "type": "number | null",
+          "required": true,
+          "description": "Limit-down count."
+        },
+        {
+          "name": "halted",
+          "type": "number | null",
+          "required": true,
+          "description": "Halted count."
+        },
+        {
+          "name": "turnover",
+          "type": "number | null",
+          "required": true,
+          "description": "Turnover in yuan."
+        },
+        {
+          "name": "labels",
+          "type": "BreadthStripLabels",
+          "required": true,
+          "description": "Group headings and the accessible summary."
+        },
+        {
+          "name": "formatTurnover",
+          "type": "(value: number) => string",
+          "required": false,
+          "default": "turnoverText",
+          "description": "Turnover text; defaults to Chinese myriad units (wan / yi, wanyi from 1e12)."
+        },
+        {
+          "name": "bar",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Draw a 2px up / flat / down ratio bar under the numbers."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class on the root."
+        }
+      ]
+    },
+    "BreadthStripLabels": {
+      "kind": "type",
+      "source": "src/quant/breadth-strip.tsx",
+      "props": [
+        {
+          "name": "advanceDecline",
+          "type": "string",
+          "required": true,
+          "description": "Heading of the advance / decline group, e.g."
+        },
+        {
+          "name": "limits",
+          "type": "string",
+          "required": true,
+          "description": "Heading of the limit-up / limit-down group, e.g."
+        },
+        {
+          "name": "haltedTurnover",
+          "type": "string",
+          "required": true,
+          "description": "Heading of the halted / turnover group, e.g."
+        },
+        {
+          "name": "summary",
+          "type": "string",
+          "required": true,
+          "description": "Accessible sentence for the whole strip, built from the numbers (the visible slashes are not read well)."
+        }
+      ]
+    },
+    "BreadthStripProps": {
+      "kind": "type",
+      "source": "src/quant/breadth-strip.tsx",
+      "props": [
+        {
+          "name": "up",
+          "type": "number | null",
+          "required": true,
+          "description": "Number of rising stocks."
+        },
+        {
+          "name": "down",
+          "type": "number | null",
+          "required": true,
+          "description": "Number of falling stocks."
+        },
+        {
+          "name": "flat",
+          "type": "number | null",
+          "required": false,
+          "description": "Number of flat stocks (only in the ratio bar)."
+        },
+        {
+          "name": "limitUp",
+          "type": "number | null",
+          "required": true,
+          "description": "Limit-up count."
+        },
+        {
+          "name": "limitDown",
+          "type": "number | null",
+          "required": true,
+          "description": "Limit-down count."
+        },
+        {
+          "name": "halted",
+          "type": "number | null",
+          "required": true,
+          "description": "Halted count."
+        },
+        {
+          "name": "turnover",
+          "type": "number | null",
+          "required": true,
+          "description": "Turnover in yuan."
+        },
+        {
+          "name": "labels",
+          "type": "BreadthStripLabels",
+          "required": true,
+          "description": "Group headings and the accessible summary."
+        },
+        {
+          "name": "formatTurnover",
+          "type": "(value: number) => string",
+          "required": false,
+          "description": "Turnover text; defaults to Chinese myriad units (wan / yi, wanyi from 1e12)."
+        },
+        {
+          "name": "bar",
+          "type": "boolean",
+          "required": false,
+          "description": "Draw a 2px up / flat / down ratio bar under the numbers."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class on the root."
+        }
+      ]
+    },
     "BrushChart": {
       "kind": "component",
       "source": "src/quant/brush-chart.tsx",
@@ -28589,6 +28765,239 @@
         }
       ]
     },
+    "HudReadout": {
+      "kind": "component",
+      "source": "src/blocks/hud-readout/hud-readout.tsx",
+      "props": [
+        {
+          "name": "items",
+          "type": "readonly HudReadoutItem[]",
+          "required": true,
+          "description": "The readouts, in order."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name of the group (required)."
+        },
+        {
+          "name": "layout",
+          "type": "'rows' | 'columns'",
+          "required": false,
+          "default": "'rows'",
+          "description": "rows: label left, value and change right (one per line); columns: one readout per column."
+        },
+        {
+          "name": "size",
+          "type": "'md' | 'lg'",
+          "required": false,
+          "default": "'lg'",
+          "description": "md: value 15px; lg (default): value 28px condensed."
+        },
+        {
+          "name": "formatValue",
+          "type": "(value: number, item: HudReadoutItem) => string",
+          "required": false,
+          "default": "defaultValue",
+          "description": "Value text; defaults to a price with 2 decimals."
+        },
+        {
+          "name": "formatDelta",
+          "type": "(value: number, item: HudReadoutItem) => string",
+          "required": false,
+          "default": "defaultDelta",
+          "description": "Change text; defaults to formatPercentChange."
+        },
+        {
+          "name": "renderValue",
+          "type": "(text: string, item: HudReadoutItem) => ReactNode",
+          "required": false,
+          "description": "Draws the value text (for display lettering); receives the formatted text."
+        },
+        {
+          "name": "deltaReserve",
+          "type": "string",
+          "required": false,
+          "description": "Widest change text to reserve; defaults to formatDelta(-99.99)."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class on the root."
+        }
+      ]
+    },
+    "HudReadoutItem": {
+      "kind": "type",
+      "source": "src/blocks/hud-readout/hud-readout.tsx",
+      "props": [
+        {
+          "name": "key",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Label text."
+        },
+        {
+          "name": "value",
+          "type": "number | null",
+          "required": true,
+          "description": "The value; null or not finite writes a dash."
+        },
+        {
+          "name": "delta",
+          "type": "number | null",
+          "required": false,
+          "description": "Change, in percent by default (1.5 is 1.5%); omitted: no change column for this row."
+        },
+        {
+          "name": "reserve",
+          "type": "number | string",
+          "required": false,
+          "description": "Widest value this readout can show (a number, formatted like the value, or ready text); its width is reserved so the column never moves."
+        },
+        {
+          "name": "tone",
+          "type": "Tone",
+          "required": false,
+          "description": "Override the change color (defaults to the sign of delta)."
+        },
+        {
+          "name": "note",
+          "type": "{ id: string; mark: string }",
+          "required": false,
+          "description": "Superscript linking to a Sidenote."
+        }
+      ]
+    },
+    "HudReadoutProps": {
+      "kind": "type",
+      "source": "src/blocks/hud-readout/hud-readout.tsx",
+      "props": [
+        {
+          "name": "items",
+          "type": "readonly HudReadoutItem[]",
+          "required": true,
+          "description": "The readouts, in order."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name of the group (required)."
+        },
+        {
+          "name": "layout",
+          "type": "'rows' | 'columns'",
+          "required": false,
+          "description": "rows: label left, value and change right (one per line); columns: one readout per column."
+        },
+        {
+          "name": "size",
+          "type": "'md' | 'lg'",
+          "required": false,
+          "description": "md: value 15px; lg (default): value 28px condensed."
+        },
+        {
+          "name": "formatValue",
+          "type": "(value: number, item: HudReadoutItem) => string",
+          "required": false,
+          "description": "Value text; defaults to a price with 2 decimals."
+        },
+        {
+          "name": "formatDelta",
+          "type": "(value: number, item: HudReadoutItem) => string",
+          "required": false,
+          "description": "Change text; defaults to formatPercentChange."
+        },
+        {
+          "name": "renderValue",
+          "type": "(text: string, item: HudReadoutItem) => ReactNode",
+          "required": false,
+          "description": "Draws the value text (for display lettering); receives the formatted text."
+        },
+        {
+          "name": "deltaReserve",
+          "type": "string",
+          "required": false,
+          "description": "Widest change text to reserve; defaults to formatDelta(-99.99)."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class on the root."
+        }
+      ]
+    },
+    "HudTitle": {
+      "kind": "component",
+      "source": "src/katana/hud-title.tsx",
+      "props": [
+        {
+          "name": "page",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Page name in small type above the title, drawn after a `//` mark."
+        },
+        {
+          "name": "title",
+          "type": "ReactNode",
+          "required": true,
+          "description": "The title, shown between [ and ] (the brackets are hidden from screen readers)."
+        },
+        {
+          "name": "meta",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Right-aligned row under the title: connection light, clock, mode pill."
+        },
+        {
+          "name": "as",
+          "type": "'h1' | 'h2' | 'h3'",
+          "required": false,
+          "default": "'h1'",
+          "description": "Heading element of the title."
+        }
+      ]
+    },
+    "HudTitleProps": {
+      "kind": "type",
+      "source": "src/katana/hud-title.tsx",
+      "props": [
+        {
+          "name": "page",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Page name in small type above the title, drawn after a `//` mark."
+        },
+        {
+          "name": "title",
+          "type": "ReactNode",
+          "required": true,
+          "description": "The title, shown between [ and ] (the brackets are hidden from screen readers)."
+        },
+        {
+          "name": "meta",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Right-aligned row under the title: connection light, clock, mode pill."
+        },
+        {
+          "name": "as",
+          "type": "'h1' | 'h2' | 'h3'",
+          "required": false,
+          "description": "Heading element of the title."
+        }
+      ]
+    },
     "Hypothesis": {
       "kind": "type",
       "source": "src/blocks/hypothesis-ledger/hypothesis-ledger-model.ts",
@@ -30858,6 +31267,11 @@
       "source": "src/katana/led.tsx",
       "props": []
     },
+    "LedeSegment": {
+      "kind": "type",
+      "source": "src/blocks/narrative-lede/narrative-lede.tsx",
+      "props": []
+    },
     "LegacyPeerItem": {
       "kind": "type",
       "source": "src/quotes/peer-cards.tsx",
@@ -31023,6 +31437,151 @@
           "type": "string",
           "required": true,
           "description": "Deprecated: use symbol."
+        }
+      ]
+    },
+    "Lettering": {
+      "kind": "component",
+      "source": "src/katana/lettering.tsx",
+      "props": [
+        {
+          "name": "text",
+          "type": "string",
+          "required": true,
+          "description": "Text to draw; letters A–Z (lower case is drawn as upper case), digits and // [ ] - ."
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "default": "12",
+          "description": "Cap height in px; the SVG is this tall (a few glyphs such as , | Q reach slightly outside)."
+        },
+        {
+          "name": "stroke",
+          "type": "number",
+          "required": false,
+          "description": "Stroke width as a share of the cap height, 0.05–0.5."
+        },
+        {
+          "name": "glyphWidth",
+          "type": "number",
+          "required": false,
+          "description": "Base glyph width as a share of the cap height, 0.25–1.2 (0.45 is condensed); the engine calls it `width`."
+        },
+        {
+          "name": "chamfer",
+          "type": "number",
+          "required": false,
+          "description": "Corner cut on the centre line as a share of the cap height, 0–0.3; 0 is square."
+        },
+        {
+          "name": "chamferMode",
+          "type": "ChamferMode",
+          "required": false,
+          "description": "Which corners get the cut: all, diag (top-left and bottom-right only) or none."
+        },
+        {
+          "name": "stencil",
+          "type": "number",
+          "required": false,
+          "description": "Stencil gap as a share of the cap height, 0–0.2; 0 is off."
+        },
+        {
+          "name": "tracking",
+          "type": "number",
+          "required": false,
+          "description": "Extra advance in 1/1000 em (em = cap height), −200–1200."
+        },
+        {
+          "name": "slant",
+          "type": "number",
+          "required": false,
+          "description": "Horizontal shear, tan(angle), −0.4–0.4."
+        },
+        {
+          "name": "sidebearing",
+          "type": "number",
+          "required": false,
+          "description": "Side bearing as a share of the cap height, 0–0.3."
+        },
+        {
+          "name": "decorative",
+          "type": "boolean",
+          "required": false,
+          "description": "Decoration only: hidden from screen readers (no role, no label)."
+        }
+      ]
+    },
+    "LetteringProps": {
+      "kind": "type",
+      "source": "src/katana/lettering.tsx",
+      "props": [
+        {
+          "name": "text",
+          "type": "string",
+          "required": true,
+          "description": "Text to draw; letters A–Z (lower case is drawn as upper case), digits and // [ ] - ."
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "description": "Cap height in px; the SVG is this tall (a few glyphs such as , | Q reach slightly outside)."
+        },
+        {
+          "name": "stroke",
+          "type": "number",
+          "required": false,
+          "description": "Stroke width as a share of the cap height, 0.05–0.5."
+        },
+        {
+          "name": "glyphWidth",
+          "type": "number",
+          "required": false,
+          "description": "Base glyph width as a share of the cap height, 0.25–1.2 (0.45 is condensed); the engine calls it `width`."
+        },
+        {
+          "name": "chamfer",
+          "type": "number",
+          "required": false,
+          "description": "Corner cut on the centre line as a share of the cap height, 0–0.3; 0 is square."
+        },
+        {
+          "name": "chamferMode",
+          "type": "ChamferMode",
+          "required": false,
+          "description": "Which corners get the cut: all, diag (top-left and bottom-right only) or none."
+        },
+        {
+          "name": "stencil",
+          "type": "number",
+          "required": false,
+          "description": "Stencil gap as a share of the cap height, 0–0.2; 0 is off."
+        },
+        {
+          "name": "tracking",
+          "type": "number",
+          "required": false,
+          "description": "Extra advance in 1/1000 em (em = cap height), −200–1200."
+        },
+        {
+          "name": "slant",
+          "type": "number",
+          "required": false,
+          "description": "Horizontal shear, tan(angle), −0.4–0.4."
+        },
+        {
+          "name": "sidebearing",
+          "type": "number",
+          "required": false,
+          "description": "Side bearing as a share of the cap height, 0–0.3."
+        },
+        {
+          "name": "decorative",
+          "type": "boolean",
+          "required": false,
+          "description": "Decoration only: hidden from screen readers (no role, no label)."
         }
       ]
     },
@@ -36807,6 +37366,55 @@
           "type": "string",
           "required": false,
           "description": "Extra class name on the popup, for app styles and tests to find it."
+        }
+      ]
+    },
+    "NarrativeLede": {
+      "kind": "component",
+      "source": "src/blocks/narrative-lede/narrative-lede.tsx",
+      "props": [
+        {
+          "name": "segments",
+          "type": "readonly LedeSegment[]",
+          "required": true,
+          "description": "The sentence as segments: text, values, mini lines and note marks."
+        },
+        {
+          "name": "serif",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Use the serif text stack (\"Noto Serif CJK SC\", \"Source Han Serif SC\", serif); false uses the sans body stack."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class on the root."
+        }
+      ]
+    },
+    "NarrativeLedeProps": {
+      "kind": "type",
+      "source": "src/blocks/narrative-lede/narrative-lede.tsx",
+      "props": [
+        {
+          "name": "segments",
+          "type": "readonly LedeSegment[]",
+          "required": true,
+          "description": "The sentence as segments: text, values, mini lines and note marks."
+        },
+        {
+          "name": "serif",
+          "type": "boolean",
+          "required": false,
+          "description": "Use the serif text stack (\"Noto Serif CJK SC\", \"Source Han Serif SC\", serif); false uses the sans body stack."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class on the root."
         }
       ]
     },
@@ -47176,6 +47784,16 @@
       "source": "src/patterns/rendering-settings.tsx",
       "props": []
     },
+    "RUNNER_ROW_HEIGHT": {
+      "kind": "value",
+      "source": "src/blocks/runner-board/runner-board.tsx",
+      "props": []
+    },
+    "RUNNER_STATES": {
+      "kind": "value",
+      "source": "src/blocks/runner-board/runner-board.tsx",
+      "props": []
+    },
     "RadarAxis": {
       "kind": "type",
       "source": "src/quant/radar-model.ts",
@@ -52403,6 +53021,280 @@
       "source": "src/blocks/portfolio-run-grid/portfolio-run-model.ts",
       "props": []
     },
+    "RunnerBoard": {
+      "kind": "component",
+      "source": "src/blocks/runner-board/runner-board.tsx",
+      "props": [
+        {
+          "name": "rows",
+          "type": "readonly RunnerRow[]",
+          "required": true,
+          "description": "Rows, one per strategy."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name of the board (required)."
+        },
+        {
+          "name": "labels",
+          "type": "RunnerBoardLabels",
+          "required": true,
+          "description": "All texts: state words, empty and no-series text, capacity."
+        },
+        {
+          "name": "points",
+          "type": "number",
+          "required": false,
+          "description": "Number of points on the shared time axis (e.g."
+        },
+        {
+          "name": "baseline",
+          "type": "number",
+          "required": false,
+          "description": "Reference value drawn as a dashed line in every mini line (e.g."
+        },
+        {
+          "name": "formatPnl",
+          "type": "(value: number) => string",
+          "required": false,
+          "default": "signedPrice",
+          "description": "P&L text; defaults to a signed price with 2 decimals."
+        },
+        {
+          "name": "formatPct",
+          "type": "(value: number) => string",
+          "required": false,
+          "default": "formatPercentChange",
+          "description": "Percent text; defaults to formatPercentChange."
+        },
+        {
+          "name": "focusedId",
+          "type": "string | null",
+          "required": false,
+          "default": "null",
+          "description": "The focused row (2px accent bar on the left)."
+        },
+        {
+          "name": "onFocusChange",
+          "type": "(id: string) => void",
+          "required": false,
+          "description": "Given: the board is a listbox (arrow keys, Home / End, click) and reports the focused row."
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "description": "Viewport height in px: rows outside it are not rendered (virtual list, for thousands of rows)."
+        },
+        {
+          "name": "sparkWidth",
+          "type": "number",
+          "required": false,
+          "default": "96",
+          "description": "Width of the mini line in px."
+        },
+        {
+          "name": "numsWidth",
+          "type": "number",
+          "required": false,
+          "default": "128",
+          "description": "Width of the P&L column in px; fixed so every row's columns line up (default fits -9,999,999.99 at 15px)."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class on the root."
+        }
+      ]
+    },
+    "RunnerBoardLabels": {
+      "kind": "type",
+      "source": "src/blocks/runner-board/runner-board.tsx",
+      "props": [
+        {
+          "name": "states",
+          "type": "Readonly<Record<RunnerState, string>>",
+          "required": true,
+          "description": "One fixed word per state."
+        },
+        {
+          "name": "noSeries",
+          "type": "string",
+          "required": true,
+          "description": "Shown in the line slot of a row without a series."
+        },
+        {
+          "name": "empty",
+          "type": "string",
+          "required": true,
+          "description": "Shown when there are no rows."
+        },
+        {
+          "name": "capacity",
+          "type": "(percent: number) => string",
+          "required": true,
+          "description": "Accessible text of the capacity bar, given the percent."
+        }
+      ]
+    },
+    "RunnerBoardProps": {
+      "kind": "type",
+      "source": "src/blocks/runner-board/runner-board.tsx",
+      "props": [
+        {
+          "name": "rows",
+          "type": "readonly RunnerRow[]",
+          "required": true,
+          "description": "Rows, one per strategy."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name of the board (required)."
+        },
+        {
+          "name": "labels",
+          "type": "RunnerBoardLabels",
+          "required": true,
+          "description": "All texts: state words, empty and no-series text, capacity."
+        },
+        {
+          "name": "points",
+          "type": "number",
+          "required": false,
+          "description": "Number of points on the shared time axis (e.g."
+        },
+        {
+          "name": "baseline",
+          "type": "number",
+          "required": false,
+          "description": "Reference value drawn as a dashed line in every mini line (e.g."
+        },
+        {
+          "name": "formatPnl",
+          "type": "(value: number) => string",
+          "required": false,
+          "description": "P&L text; defaults to a signed price with 2 decimals."
+        },
+        {
+          "name": "formatPct",
+          "type": "(value: number) => string",
+          "required": false,
+          "description": "Percent text; defaults to formatPercentChange."
+        },
+        {
+          "name": "focusedId",
+          "type": "string | null",
+          "required": false,
+          "description": "The focused row (2px accent bar on the left)."
+        },
+        {
+          "name": "onFocusChange",
+          "type": "(id: string) => void",
+          "required": false,
+          "description": "Given: the board is a listbox (arrow keys, Home / End, click) and reports the focused row."
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "description": "Viewport height in px: rows outside it are not rendered (virtual list, for thousands of rows)."
+        },
+        {
+          "name": "sparkWidth",
+          "type": "number",
+          "required": false,
+          "description": "Width of the mini line in px."
+        },
+        {
+          "name": "numsWidth",
+          "type": "number",
+          "required": false,
+          "description": "Width of the P&L column in px; fixed so every row's columns line up (default fits -9,999,999.99 at 15px)."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class on the root."
+        }
+      ]
+    },
+    "RunnerRow": {
+      "kind": "type",
+      "source": "src/blocks/runner-board/runner-board.tsx",
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "description": "Stable key."
+        },
+        {
+          "name": "code",
+          "type": "string",
+          "required": true,
+          "description": "Short code in small monospace, such as S-01."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "Strategy name."
+        },
+        {
+          "name": "state",
+          "type": "RunnerState",
+          "required": true,
+          "description": "run, pause, breach or standby."
+        },
+        {
+          "name": "reason",
+          "type": "string",
+          "required": false,
+          "description": "Why, after the state word: the breach reason, or when a standby strategy starts."
+        },
+        {
+          "name": "series",
+          "type": "readonly (number | null)[] | null",
+          "required": false,
+          "description": "Values from the session start, oldest first, on the board's shared time axis; null breaks the line."
+        },
+        {
+          "name": "pnl",
+          "type": "number | null",
+          "required": false,
+          "description": "Profit or loss; null or omitted writes a dash."
+        },
+        {
+          "name": "pct",
+          "type": "number | null",
+          "required": false,
+          "description": "Change in percent (1.5 is 1.5%); null or omitted writes a dash."
+        },
+        {
+          "name": "capacity",
+          "type": "number | null",
+          "required": false,
+          "description": "Capacity used, 0–100; drawn as a 2px bar along the row bottom (danger color when breached)."
+        },
+        {
+          "name": "note",
+          "type": "{ id: string; mark: string }",
+          "required": false,
+          "description": "Superscript linking to a Sidenote."
+        }
+      ]
+    },
+    "RunnerState": {
+      "kind": "type",
+      "source": "src/blocks/runner-board/runner-board.tsx",
+      "props": []
+    },
     "RunningNow": {
       "kind": "component",
       "source": "src/ai/running-now.tsx",
@@ -56244,6 +57136,13 @@
           "description": "Shortcut that focuses the search box, registered with useHotkeys (Mod is ⌘ on Mac, Ctrl elsewhere); null for none."
         },
         {
+          "name": "variant",
+          "type": "'default' | 'rail'",
+          "required": false,
+          "default": "'default'",
+          "description": "default: links with a dashed trail to the current item; rail: no trail, the current item is a solid accent block bled to the left edge with a 45° tip on the right."
+        },
+        {
           "name": "aria-label",
           "type": "string",
           "required": false,
@@ -56320,6 +57219,12 @@
           "type": "string",
           "required": false,
           "description": ""
+        },
+        {
+          "name": "code",
+          "type": "string",
+          "required": false,
+          "description": "Short code shown before the label, for example K-03; also matched by the search box."
         }
       ]
     },
@@ -56392,6 +57297,12 @@
           "type": "string | null",
           "required": false,
           "description": "Shortcut that focuses the search box, registered with useHotkeys (Mod is ⌘ on Mac, Ctrl elsewhere); null for none."
+        },
+        {
+          "name": "variant",
+          "type": "'default' | 'rail'",
+          "required": false,
+          "description": "default: links with a dashed trail to the current item; rail: no trail, the current item is a solid accent block bled to the left edge with a 45° tip on the right."
         },
         {
           "name": "aria-label",
@@ -56475,6 +57386,180 @@
           "type": "LayoutTag",
           "required": false,
           "description": "Element to render."
+        }
+      ]
+    },
+    "Sidenote": {
+      "kind": "type",
+      "source": "src/blocks/sidenotes/sidenotes.tsx",
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "description": "Element id of the note, unique on the page; superscripts link to it with href and aria-describedby."
+        },
+        {
+          "name": "mark",
+          "type": "string",
+          "required": true,
+          "description": "The number or letter shown before the note and in the superscript, such as 1."
+        },
+        {
+          "name": "time",
+          "type": "string",
+          "required": false,
+          "description": "Time text, already formatted by the caller, such as 14:26:58."
+        },
+        {
+          "name": "text",
+          "type": "ReactNode",
+          "required": true,
+          "description": "The note itself."
+        },
+        {
+          "name": "level",
+          "type": "Severity",
+          "required": false,
+          "description": "Level: neutral (default, no light), ok, warn or danger; warn and danger always show their word from labels.levels."
+        }
+      ]
+    },
+    "SidenoteRef": {
+      "kind": "component",
+      "source": "src/blocks/sidenotes/sidenotes.tsx",
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "description": "The id of the Sidenote this points to."
+        },
+        {
+          "name": "mark",
+          "type": "string",
+          "required": true,
+          "description": "The number shown, same as the note's mark."
+        },
+        {
+          "name": "plain",
+          "type": "boolean",
+          "required": false,
+          "description": "Render a plain superscript without a link, for use inside an interactive row (the row carries aria-describedby instead)."
+        }
+      ]
+    },
+    "SidenoteRefProps": {
+      "kind": "type",
+      "source": "src/blocks/sidenotes/sidenotes.tsx",
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "description": "The id of the Sidenote this points to."
+        },
+        {
+          "name": "mark",
+          "type": "string",
+          "required": true,
+          "description": "The number shown, same as the note's mark."
+        },
+        {
+          "name": "plain",
+          "type": "boolean",
+          "required": false,
+          "description": "Render a plain superscript without a link, for use inside an interactive row (the row carries aria-describedby instead)."
+        }
+      ]
+    },
+    "Sidenotes": {
+      "kind": "component",
+      "source": "src/blocks/sidenotes/sidenotes.tsx",
+      "props": [
+        {
+          "name": "notes",
+          "type": "readonly Sidenote[]",
+          "required": true,
+          "description": "Notes from top to bottom."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name of the list (required)."
+        },
+        {
+          "name": "title",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Visible heading above the list, such as \"Sidenotes · last four\"."
+        },
+        {
+          "name": "labels",
+          "type": "SidenotesLabels",
+          "required": true,
+          "description": "Texts for levels and the empty state."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class on the root."
+        }
+      ]
+    },
+    "SidenotesLabels": {
+      "kind": "type",
+      "source": "src/blocks/sidenotes/sidenotes.tsx",
+      "props": [
+        {
+          "name": "levels",
+          "type": "Readonly<Record<Severity, string>>",
+          "required": true,
+          "description": "One word per level, shown beside the light for warn and danger and used as the light's accessible name."
+        },
+        {
+          "name": "empty",
+          "type": "string",
+          "required": true,
+          "description": "Text when there are no notes."
+        }
+      ]
+    },
+    "SidenotesProps": {
+      "kind": "type",
+      "source": "src/blocks/sidenotes/sidenotes.tsx",
+      "props": [
+        {
+          "name": "notes",
+          "type": "readonly Sidenote[]",
+          "required": true,
+          "description": "Notes from top to bottom."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name of the list (required)."
+        },
+        {
+          "name": "title",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Visible heading above the list, such as \"Sidenotes · last four\"."
+        },
+        {
+          "name": "labels",
+          "type": "SidenotesLabels",
+          "required": true,
+          "description": "Texts for levels and the empty state."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class on the root."
         }
       ]
     },
@@ -56720,6 +57805,30 @@
           "type": "readonly string[]",
           "required": false,
           "description": "Accessible name of each thumb (the name goes on the real slider element, not on the Root)."
+        }
+      ]
+    },
+    "Slogan": {
+      "kind": "component",
+      "source": "src/katana/slogan.tsx",
+      "props": [
+        {
+          "name": "children",
+          "type": "string",
+          "required": true,
+          "description": "The slogan; shown upper-case with 0.6em tracking."
+        }
+      ]
+    },
+    "SloganProps": {
+      "kind": "type",
+      "source": "src/katana/slogan.tsx",
+      "props": [
+        {
+          "name": "children",
+          "type": "string",
+          "required": true,
+          "description": "The slogan; shown upper-case with 0.6em tracking."
         }
       ]
     },
@@ -57228,6 +58337,19 @@
           "description": "each：每张小图各用自己的上下范围（看形状）；shared：所有张同一把（可比）。"
         },
         {
+          "name": "sharedY",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "One vertical axis and one time axis for all cells (Tufte small multiples): the same value sits at the same height in every cell, and a shorter series stops early instead of being stretched."
+        },
+        {
+          "name": "baseline",
+          "type": "number",
+          "required": false,
+          "description": "Reference value drawn as a dashed line in every cell (e.g."
+        },
+        {
           "name": "minWidth",
           "type": "number",
           "required": false,
@@ -57379,6 +58501,18 @@
           "type": "'each' | 'shared'",
           "required": false,
           "description": "each：每张小图各用自己的上下范围（看形状）；shared：所有张同一把（可比）。"
+        },
+        {
+          "name": "sharedY",
+          "type": "boolean",
+          "required": false,
+          "description": "One vertical axis and one time axis for all cells (Tufte small multiples): the same value sits at the same height in every cell, and a shorter series stops early instead of being stretched."
+        },
+        {
+          "name": "baseline",
+          "type": "number",
+          "required": false,
+          "description": "Reference value drawn as a dashed line in every cell (e.g."
         },
         {
           "name": "minWidth",
@@ -57608,6 +58742,84 @@
           "type": "boolean",
           "required": true,
           "description": ""
+        }
+      ]
+    },
+    "SourceLine": {
+      "kind": "component",
+      "source": "src/katana/source-line.tsx",
+      "props": [
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Source and basis of the numbers on the page, one short line."
+        },
+        {
+          "name": "stale",
+          "type": "SourceLineStale | null",
+          "required": false,
+          "description": "Data is stale: shows an amber light and \"stale · HH:MM:SS · source\" before the source line."
+        },
+        {
+          "name": "labels",
+          "type": "SourceLineLabels",
+          "required": false,
+          "description": "Texts; required with stale (the package ships no words)."
+        }
+      ]
+    },
+    "SourceLineLabels": {
+      "kind": "type",
+      "source": "src/katana/source-line.tsx",
+      "props": [
+        {
+          "name": "stale",
+          "type": "string",
+          "required": true,
+          "description": "Word for stale data, shown after the amber light (for example \"Stale\")."
+        }
+      ]
+    },
+    "SourceLineProps": {
+      "kind": "type",
+      "source": "src/katana/source-line.tsx",
+      "props": [
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Source and basis of the numbers on the page, one short line."
+        },
+        {
+          "name": "stale",
+          "type": "SourceLineStale | null",
+          "required": false,
+          "description": "Data is stale: shows an amber light and \"stale · HH:MM:SS · source\" before the source line."
+        },
+        {
+          "name": "labels",
+          "type": "SourceLineLabels",
+          "required": false,
+          "description": "Texts; required with stale (the package ships no words)."
+        }
+      ]
+    },
+    "SourceLineStale": {
+      "kind": "type",
+      "source": "src/katana/source-line.tsx",
+      "props": [
+        {
+          "name": "since",
+          "type": "Date | number | string",
+          "required": true,
+          "description": "When the data went stale: a Date or epoch ms is written as local HH:MM:SS; a string is shown as given."
+        },
+        {
+          "name": "source",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Which feed went stale (for example L2-B); left out when not given."
         }
       ]
     },

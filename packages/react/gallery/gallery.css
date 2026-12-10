@@ -1020,3 +1020,66 @@ body {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* 模式「运行中心」（#376，dir-1 终末地左线终端）：左导航 240、内容两栏；公共左线 = 导航文字左线。 */
+.gal-runcenter {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 0 32px;
+  padding: 32px 32px 32px 0;
+  background: var(--k-container-primary-background);
+  color: var(--k-content-primary-foreground);
+  min-height: 640px;
+}
+.gal-runcenter__brand {
+  padding: 0 0 32px 20px;
+}
+.gal-runcenter__main {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 32px;
+  min-width: 0;
+}
+.gal-runcenter__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: 40px;
+  align-items: start;
+}
+.gal-runcenter__market {
+  display: grid;
+  gap: 20px;
+}
+.gal-runcenter__foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+@media (width < 760px) {
+  .gal-runcenter,
+  .gal-runcenter__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* 模式「研读视图」（#376，dir-2 Tufte 小多图纸面）：主栏 + 旁注栏，旁注顶对齐。 */
+.gal-reading {
+  display: grid;
+  grid-template-columns: minmax(0, 860px) minmax(0, 330px);
+  gap: 48px;
+  padding: 40px;
+  background: var(--k-container-primary-background);
+  color: var(--k-content-primary-foreground);
+}
+.gal-reading__main {
+  display: grid;
+  gap: 32px;
+  align-content: start;
+}
+@media (width < 1100px) {
+  .gal-reading {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
