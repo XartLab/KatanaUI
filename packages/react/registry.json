@@ -399,6 +399,11 @@
           "target": "~/src/katana/ui/theme/horizon-chart.css"
         },
         {
+          "path": "src/theme/hud.css",
+          "type": "registry:file",
+          "target": "~/src/katana/ui/theme/hud.css"
+        },
+        {
           "path": "src/theme/hypothesis-ledger.css",
           "type": "registry:file",
           "target": "~/src/katana/ui/theme/hypothesis-ledger.css"
@@ -6882,7 +6887,10 @@
       "name": "holo-depth-model",
       "type": "registry:lib",
       "title": "Holo Depth Model",
-      "description": "HoloDepth 的纯几何（#371）：累计量、清洗与空态、相机 yaw / pitch 与透视投影、视差的上限与收回、整幅线框场景的路径。",
+      "description": "从 HoloDepth 抽出来的一套 HUD 件，用来拼展示用的全息界面：HudStage 是 2.5D 视差容器，里面的 HudLayer 按「深度 × 指针偏移 × 18px」反向平移（settle 弹簧，最近一层虚焦）；HudPanel 是切角卡片（顶边强调条、可选斜切与标题），HudReadout 是标签与数值的行（等宽数字）；HudCallout 从锚点拉引线到字，把读数钉在图上；HudRings 是底座同心环与刻度；HudScan 是扫描线与扫光叠层；HudBrackets 是四角取景框，换目标时从外侧 8px 收拢（snappy，gamefeel §8）。色调 cyan / amber，颜色只读 --k-holo-*；件里不放文字，全由调用方传。展示件：首页、大屏、营销页用，不进盯盘界面。",
+      "registryDependencies": [
+        "@katana/hud-model"
+      ],
       "files": [
         {
           "path": "src/motion/effect/holo-depth-model.ts",
@@ -6902,9 +6910,11 @@
       "registryDependencies": [
         "@katana/cn",
         "@katana/holo-depth-model",
-        "@katana/motion",
-        "@katana/motion-preference",
-        "@katana/spring"
+        "@katana/hud-callout",
+        "@katana/hud-panel",
+        "@katana/hud-rings",
+        "@katana/hud-scan",
+        "@katana/hud-stage"
       ],
       "files": [
         {
@@ -7260,6 +7270,129 @@
           "path": "src/motion/surface/tilt-card.tsx",
           "type": "registry:component",
           "target": "~/src/katana/ui/motion/surface/tilt-card.tsx"
+        }
+      ]
+    },
+    {
+      "name": "hud-brackets",
+      "type": "registry:component",
+      "title": "Hud Brackets",
+      "description": "从 HoloDepth 抽出来的一套 HUD 件，用来拼展示用的全息界面：HudStage 是 2.5D 视差容器，里面的 HudLayer 按「深度 × 指针偏移 × 18px」反向平移（settle 弹簧，最近一层虚焦）；HudPanel 是切角卡片（顶边强调条、可选斜切与标题），HudReadout 是标签与数值的行（等宽数字）；HudCallout 从锚点拉引线到字，把读数钉在图上；HudRings 是底座同心环与刻度；HudScan 是扫描线与扫光叠层；HudBrackets 是四角取景框，换目标时从外侧 8px 收拢（snappy，gamefeel §8）。色调 cyan / amber，颜色只读 --k-holo-*；件里不放文字，全由调用方传。展示件：首页、大屏、营销页用，不进盯盘界面。",
+      "registryDependencies": [
+        "@katana/cn",
+        "@katana/hud-stage"
+      ],
+      "files": [
+        {
+          "path": "src/motion/hud/hud-brackets.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/motion/hud/hud-brackets.tsx"
+        }
+      ]
+    },
+    {
+      "name": "hud-callout",
+      "type": "registry:component",
+      "title": "Hud Callout",
+      "description": "从 HoloDepth 抽出来的一套 HUD 件，用来拼展示用的全息界面：HudStage 是 2.5D 视差容器，里面的 HudLayer 按「深度 × 指针偏移 × 18px」反向平移（settle 弹簧，最近一层虚焦）；HudPanel 是切角卡片（顶边强调条、可选斜切与标题），HudReadout 是标签与数值的行（等宽数字）；HudCallout 从锚点拉引线到字，把读数钉在图上；HudRings 是底座同心环与刻度；HudScan 是扫描线与扫光叠层；HudBrackets 是四角取景框，换目标时从外侧 8px 收拢（snappy，gamefeel §8）。色调 cyan / amber，颜色只读 --k-holo-*；件里不放文字，全由调用方传。展示件：首页、大屏、营销页用，不进盯盘界面。",
+      "registryDependencies": [
+        "@katana/cn",
+        "@katana/hud-model",
+        "@katana/hud-stage"
+      ],
+      "files": [
+        {
+          "path": "src/motion/hud/hud-callout.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/motion/hud/hud-callout.tsx"
+        }
+      ]
+    },
+    {
+      "name": "hud-model",
+      "type": "registry:lib",
+      "title": "Hud Model",
+      "description": "从 HoloDepth 抽出来的一套 HUD 件，用来拼展示用的全息界面：HudStage 是 2.5D 视差容器，里面的 HudLayer 按「深度 × 指针偏移 × 18px」反向平移（settle 弹簧，最近一层虚焦）；HudPanel 是切角卡片（顶边强调条、可选斜切与标题），HudReadout 是标签与数值的行（等宽数字）；HudCallout 从锚点拉引线到字，把读数钉在图上；HudRings 是底座同心环与刻度；HudScan 是扫描线与扫光叠层；HudBrackets 是四角取景框，换目标时从外侧 8px 收拢（snappy，gamefeel §8）。色调 cyan / amber，颜色只读 --k-holo-*；件里不放文字，全由调用方传。展示件：首页、大屏、营销页用，不进盯盘界面。",
+      "files": [
+        {
+          "path": "src/motion/hud/hud-model.ts",
+          "type": "registry:lib",
+          "target": "~/src/katana/ui/motion/hud/hud-model.ts"
+        }
+      ]
+    },
+    {
+      "name": "hud-panel",
+      "type": "registry:component",
+      "title": "Hud Panel",
+      "description": "从 HoloDepth 抽出来的一套 HUD 件，用来拼展示用的全息界面：HudStage 是 2.5D 视差容器，里面的 HudLayer 按「深度 × 指针偏移 × 18px」反向平移（settle 弹簧，最近一层虚焦）；HudPanel 是切角卡片（顶边强调条、可选斜切与标题），HudReadout 是标签与数值的行（等宽数字）；HudCallout 从锚点拉引线到字，把读数钉在图上；HudRings 是底座同心环与刻度；HudScan 是扫描线与扫光叠层；HudBrackets 是四角取景框，换目标时从外侧 8px 收拢（snappy，gamefeel §8）。色调 cyan / amber，颜色只读 --k-holo-*；件里不放文字，全由调用方传。展示件：首页、大屏、营销页用，不进盯盘界面。",
+      "registryDependencies": [
+        "@katana/cn",
+        "@katana/hud-stage"
+      ],
+      "files": [
+        {
+          "path": "src/motion/hud/hud-panel.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/motion/hud/hud-panel.tsx"
+        }
+      ]
+    },
+    {
+      "name": "hud-rings",
+      "type": "registry:component",
+      "title": "Hud Rings",
+      "description": "从 HoloDepth 抽出来的一套 HUD 件，用来拼展示用的全息界面：HudStage 是 2.5D 视差容器，里面的 HudLayer 按「深度 × 指针偏移 × 18px」反向平移（settle 弹簧，最近一层虚焦）；HudPanel 是切角卡片（顶边强调条、可选斜切与标题），HudReadout 是标签与数值的行（等宽数字）；HudCallout 从锚点拉引线到字，把读数钉在图上；HudRings 是底座同心环与刻度；HudScan 是扫描线与扫光叠层；HudBrackets 是四角取景框，换目标时从外侧 8px 收拢（snappy，gamefeel §8）。色调 cyan / amber，颜色只读 --k-holo-*；件里不放文字，全由调用方传。展示件：首页、大屏、营销页用，不进盯盘界面。",
+      "registryDependencies": [
+        "@katana/cn",
+        "@katana/hud-model",
+        "@katana/hud-stage"
+      ],
+      "files": [
+        {
+          "path": "src/motion/hud/hud-rings.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/motion/hud/hud-rings.tsx"
+        }
+      ]
+    },
+    {
+      "name": "hud-scan",
+      "type": "registry:component",
+      "title": "Hud Scan",
+      "description": "从 HoloDepth 抽出来的一套 HUD 件，用来拼展示用的全息界面：HudStage 是 2.5D 视差容器，里面的 HudLayer 按「深度 × 指针偏移 × 18px」反向平移（settle 弹簧，最近一层虚焦）；HudPanel 是切角卡片（顶边强调条、可选斜切与标题），HudReadout 是标签与数值的行（等宽数字）；HudCallout 从锚点拉引线到字，把读数钉在图上；HudRings 是底座同心环与刻度；HudScan 是扫描线与扫光叠层；HudBrackets 是四角取景框，换目标时从外侧 8px 收拢（snappy，gamefeel §8）。色调 cyan / amber，颜色只读 --k-holo-*；件里不放文字，全由调用方传。展示件：首页、大屏、营销页用，不进盯盘界面。",
+      "registryDependencies": [
+        "@katana/cn",
+        "@katana/hud-stage"
+      ],
+      "files": [
+        {
+          "path": "src/motion/hud/hud-scan.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/motion/hud/hud-scan.tsx"
+        }
+      ]
+    },
+    {
+      "name": "hud-stage",
+      "type": "registry:component",
+      "title": "Hud Stage",
+      "description": "从 HoloDepth 抽出来的一套 HUD 件，用来拼展示用的全息界面：HudStage 是 2.5D 视差容器，里面的 HudLayer 按「深度 × 指针偏移 × 18px」反向平移（settle 弹簧，最近一层虚焦）；HudPanel 是切角卡片（顶边强调条、可选斜切与标题），HudReadout 是标签与数值的行（等宽数字）；HudCallout 从锚点拉引线到字，把读数钉在图上；HudRings 是底座同心环与刻度；HudScan 是扫描线与扫光叠层；HudBrackets 是四角取景框，换目标时从外侧 8px 收拢（snappy，gamefeel §8）。色调 cyan / amber，颜色只读 --k-holo-*；件里不放文字，全由调用方传。展示件：首页、大屏、营销页用，不进盯盘界面。",
+      "dependencies": [
+        "motion@14.9.0"
+      ],
+      "registryDependencies": [
+        "@katana/cn",
+        "@katana/hud-model",
+        "@katana/motion",
+        "@katana/motion-preference",
+        "@katana/spring"
+      ],
+      "files": [
+        {
+          "path": "src/motion/hud/hud-stage.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/motion/hud/hud-stage.tsx"
         }
       ]
     },

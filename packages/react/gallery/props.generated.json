@@ -27321,6 +27321,21 @@
       "source": "src/quotes/heat-strip.tsx",
       "props": []
     },
+    "HUD_CALLOUT": {
+      "kind": "value",
+      "source": "src/motion/hud/hud-model.ts",
+      "props": []
+    },
+    "HUD_RINGS": {
+      "kind": "value",
+      "source": "src/motion/hud/hud-model.ts",
+      "props": []
+    },
+    "HUD_SHIFT_PX": {
+      "kind": "value",
+      "source": "src/motion/hud/hud-model.ts",
+      "props": []
+    },
     "HeatStrip": {
       "kind": "component",
       "source": "src/quotes/heat-strip.tsx",
@@ -28891,6 +28906,805 @@
           "description": "Extra class name on the group."
         }
       ]
+    },
+    "HudBrackets": {
+      "kind": "component",
+      "source": "src/motion/hud/hud-brackets.tsx",
+      "props": [
+        {
+          "name": "lockKey",
+          "type": "string | number",
+          "required": false,
+          "description": "Change it when the framed target changes (e.g."
+        },
+        {
+          "name": "tone",
+          "type": "HudTone",
+          "required": false,
+          "description": "Colour scheme; defaults to the enclosing HudStage, else cyan."
+        }
+      ]
+    },
+    "HudBracketsProps": {
+      "kind": "type",
+      "source": "src/motion/hud/hud-brackets.tsx",
+      "props": [
+        {
+          "name": "lockKey",
+          "type": "string | number",
+          "required": false,
+          "description": "Change it when the framed target changes (e.g."
+        },
+        {
+          "name": "tone",
+          "type": "HudTone",
+          "required": false,
+          "description": "Colour scheme; defaults to the enclosing HudStage, else cyan."
+        }
+      ]
+    },
+    "HudCallout": {
+      "kind": "component",
+      "source": "src/motion/hud/hud-callout.tsx",
+      "props": [
+        {
+          "name": "scale",
+          "type": "number | string | undefined",
+          "required": false,
+          "default": "1",
+          "description": "Size of the ring and its gap."
+        },
+        {
+          "name": "x",
+          "type": "number",
+          "required": true,
+          "description": "Anchor x inside the parent: px, or a 0–1 fraction of the parent's width with `units=\"fraction\"`."
+        },
+        {
+          "name": "y",
+          "type": "number",
+          "required": true,
+          "description": "Anchor y inside the parent: px, or a 0–1 fraction of the parent's height with `units=\"fraction\"`."
+        },
+        {
+          "name": "units",
+          "type": "'px' | 'fraction'",
+          "required": false,
+          "default": "'px'",
+          "description": "How x and y are read: px (default) or fraction."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Text on the leader line; also the accessible name."
+        },
+        {
+          "name": "ring",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Draw the ring at the anchor (default true)."
+        },
+        {
+          "name": "spin",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Spinning dashed ring around the anchor (decorative loop, stops under reduced motion)."
+        },
+        {
+          "name": "variant",
+          "type": "'ink' | 'accent'",
+          "required": false,
+          "default": "'ink'",
+          "description": "ink (default): bright label; accent: the accent colour with the line at half opacity."
+        },
+        {
+          "name": "tone",
+          "type": "HudTone",
+          "required": false,
+          "description": "Colour scheme; defaults to the enclosing HudStage, else cyan."
+        }
+      ]
+    },
+    "HudCalloutGeometry": {
+      "kind": "type",
+      "source": "src/motion/hud/hud-model.ts",
+      "props": [
+        {
+          "name": "d",
+          "type": "string",
+          "required": true,
+          "description": "引线路径（锚点 → 斜线 → 横线）。"
+        },
+        {
+          "name": "text",
+          "type": "HudPoint & { anchor: 'start' | 'end' }",
+          "required": true,
+          "description": "字的落点与对齐：往左翻时右对齐。"
+        },
+        {
+          "name": "dir",
+          "type": "1 | -1",
+          "required": true,
+          "description": "往右（1）还是往左（-1）。"
+        }
+      ]
+    },
+    "HudCalloutMark": {
+      "kind": "component",
+      "source": "src/motion/hud/hud-callout.tsx",
+      "props": [
+        {
+          "name": "x",
+          "type": "number",
+          "required": true,
+          "description": "Anchor x, in the host svg's pixels."
+        },
+        {
+          "name": "y",
+          "type": "number",
+          "required": true,
+          "description": "Anchor y, in the host svg's pixels."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Text on the leader line."
+        },
+        {
+          "name": "width",
+          "type": "number",
+          "required": true,
+          "description": "Width of the host, to flip the leader left when the label would overflow."
+        },
+        {
+          "name": "ring",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Draw the ring at the anchor; the leader then starts outside it."
+        },
+        {
+          "name": "scale",
+          "type": "number",
+          "required": false,
+          "default": "1",
+          "description": "Size of the ring and its gap."
+        },
+        {
+          "name": "variant",
+          "type": "'ink' | 'accent'",
+          "required": false,
+          "default": "'ink'",
+          "description": "ink (default): bright label; accent: the accent colour, line at half opacity (for highlights such as a wall)."
+        },
+        {
+          "name": "part",
+          "type": "'all' | 'static' | 'spin'",
+          "required": false,
+          "default": "'all'",
+          "description": "Which part to draw."
+        },
+        {
+          "name": "legacy",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "HoloDepth's original layout (#371): every character counts 8px, a flipped leader still leaves from the right of the ring, and a flipped label is not kept inside the left edge."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class on the group."
+        }
+      ]
+    },
+    "HudCalloutMarkProps": {
+      "kind": "type",
+      "source": "src/motion/hud/hud-callout.tsx",
+      "props": [
+        {
+          "name": "x",
+          "type": "number",
+          "required": true,
+          "description": "Anchor x, in the host svg's pixels."
+        },
+        {
+          "name": "y",
+          "type": "number",
+          "required": true,
+          "description": "Anchor y, in the host svg's pixels."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Text on the leader line."
+        },
+        {
+          "name": "width",
+          "type": "number",
+          "required": true,
+          "description": "Width of the host, to flip the leader left when the label would overflow."
+        },
+        {
+          "name": "ring",
+          "type": "boolean",
+          "required": false,
+          "description": "Draw the ring at the anchor; the leader then starts outside it."
+        },
+        {
+          "name": "scale",
+          "type": "number",
+          "required": false,
+          "description": "Size of the ring and its gap."
+        },
+        {
+          "name": "variant",
+          "type": "'ink' | 'accent'",
+          "required": false,
+          "description": "ink (default): bright label; accent: the accent colour, line at half opacity (for highlights such as a wall)."
+        },
+        {
+          "name": "part",
+          "type": "'all' | 'static' | 'spin'",
+          "required": false,
+          "description": "Which part to draw."
+        },
+        {
+          "name": "legacy",
+          "type": "boolean",
+          "required": false,
+          "description": "HoloDepth's original layout (#371): every character counts 8px, a flipped leader still leaves from the right of the ring, and a flipped label is not kept inside the left edge."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class on the group."
+        }
+      ]
+    },
+    "HudCalloutProps": {
+      "kind": "type",
+      "source": "src/motion/hud/hud-callout.tsx",
+      "props": [
+        {
+          "name": "scale",
+          "type": "number | string | undefined",
+          "required": false,
+          "description": "Size of the ring and its gap."
+        },
+        {
+          "name": "x",
+          "type": "number",
+          "required": true,
+          "description": "Anchor x inside the parent: px, or a 0–1 fraction of the parent's width with `units=\"fraction\"`."
+        },
+        {
+          "name": "y",
+          "type": "number",
+          "required": true,
+          "description": "Anchor y inside the parent: px, or a 0–1 fraction of the parent's height with `units=\"fraction\"`."
+        },
+        {
+          "name": "units",
+          "type": "'px' | 'fraction'",
+          "required": false,
+          "description": "How x and y are read: px (default) or fraction."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Text on the leader line; also the accessible name."
+        },
+        {
+          "name": "ring",
+          "type": "boolean",
+          "required": false,
+          "description": "Draw the ring at the anchor (default true)."
+        },
+        {
+          "name": "spin",
+          "type": "boolean",
+          "required": false,
+          "description": "Spinning dashed ring around the anchor (decorative loop, stops under reduced motion)."
+        },
+        {
+          "name": "variant",
+          "type": "'ink' | 'accent'",
+          "required": false,
+          "description": "ink (default): bright label; accent: the accent colour with the line at half opacity."
+        },
+        {
+          "name": "tone",
+          "type": "HudTone",
+          "required": false,
+          "description": "Colour scheme; defaults to the enclosing HudStage, else cyan."
+        }
+      ]
+    },
+    "HudLayer": {
+      "kind": "component",
+      "source": "src/motion/hud/hud-stage.tsx",
+      "props": [
+        {
+          "name": "depth",
+          "type": "number",
+          "required": true,
+          "description": "0 (does not move) to 1 (nearest)."
+        },
+        {
+          "name": "defocus",
+          "type": "boolean",
+          "required": false,
+          "description": "Blur and fade the layer (the nearest one, by default when depth is 1)."
+        },
+        {
+          "name": "style",
+          "type": "CSSProperties",
+          "required": false,
+          "description": "Inline style; `transform` / `translate` are the layer's own (parallax)."
+        }
+      ]
+    },
+    "HudLayerProps": {
+      "kind": "type",
+      "source": "src/motion/hud/hud-stage.tsx",
+      "props": [
+        {
+          "name": "depth",
+          "type": "number",
+          "required": true,
+          "description": "0 (does not move) to 1 (nearest)."
+        },
+        {
+          "name": "defocus",
+          "type": "boolean",
+          "required": false,
+          "description": "Blur and fade the layer (the nearest one, by default when depth is 1)."
+        },
+        {
+          "name": "style",
+          "type": "CSSProperties",
+          "required": false,
+          "description": "Inline style; `transform` / `translate` are the layer's own (parallax)."
+        }
+      ]
+    },
+    "HudPanel": {
+      "kind": "component",
+      "source": "src/motion/hud/hud-panel.tsx",
+      "props": [
+        {
+          "name": "title",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Heading at the top; omit for a panel without one."
+        },
+        {
+          "name": "titleAs",
+          "type": "'h2' | 'h3' | 'h4' | 'p'",
+          "required": false,
+          "default": "'h3'",
+          "description": "Heading element for the title."
+        },
+        {
+          "name": "skew",
+          "type": "number",
+          "required": false,
+          "default": "0",
+          "description": "Vertical skew in degrees (e.g."
+        },
+        {
+          "name": "tone",
+          "type": "HudTone",
+          "required": false,
+          "description": "Colour scheme; defaults to the enclosing HudStage, else cyan."
+        }
+      ]
+    },
+    "HudPanelProps": {
+      "kind": "type",
+      "source": "src/motion/hud/hud-panel.tsx",
+      "props": [
+        {
+          "name": "title",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Heading at the top; omit for a panel without one."
+        },
+        {
+          "name": "titleAs",
+          "type": "'h2' | 'h3' | 'h4' | 'p'",
+          "required": false,
+          "description": "Heading element for the title."
+        },
+        {
+          "name": "skew",
+          "type": "number",
+          "required": false,
+          "description": "Vertical skew in degrees (e.g."
+        },
+        {
+          "name": "tone",
+          "type": "HudTone",
+          "required": false,
+          "description": "Colour scheme; defaults to the enclosing HudStage, else cyan."
+        }
+      ]
+    },
+    "HudPointer": {
+      "kind": "type",
+      "source": "src/motion/hud/hud-model.ts",
+      "props": [
+        {
+          "name": "x",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "y",
+          "type": "number",
+          "required": true,
+          "description": ""
+        }
+      ]
+    },
+    "HudReadout": {
+      "kind": "component",
+      "source": "src/motion/hud/hud-panel.tsx",
+      "props": [
+        {
+          "name": "rows",
+          "type": "readonly HudReadoutRow[]",
+          "required": true,
+          "description": "Label and value per row; values use tabular figures and are right-aligned."
+        },
+        {
+          "name": "tone",
+          "type": "HudTone",
+          "required": false,
+          "description": "Colour scheme; defaults to the enclosing HudStage, else cyan."
+        }
+      ]
+    },
+    "HudReadoutProps": {
+      "kind": "type",
+      "source": "src/motion/hud/hud-panel.tsx",
+      "props": [
+        {
+          "name": "rows",
+          "type": "readonly HudReadoutRow[]",
+          "required": true,
+          "description": "Label and value per row; values use tabular figures and are right-aligned."
+        },
+        {
+          "name": "tone",
+          "type": "HudTone",
+          "required": false,
+          "description": "Colour scheme; defaults to the enclosing HudStage, else cyan."
+        }
+      ]
+    },
+    "HudReadoutRow": {
+      "kind": "type",
+      "source": "src/motion/hud/hud-panel.tsx",
+      "props": []
+    },
+    "HudRings": {
+      "kind": "component",
+      "source": "src/motion/hud/hud-rings.tsx",
+      "props": [
+        {
+          "name": "tilt",
+          "type": "number",
+          "required": false,
+          "default": "0.35",
+          "description": "Vertical squash: 1 is a circle seen from above, 0.35 (default) a base seen at an angle."
+        },
+        {
+          "name": "spin",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Spin the outer dashed ring."
+        },
+        {
+          "name": "tone",
+          "type": "HudTone",
+          "required": false,
+          "description": "Colour scheme; defaults to the enclosing HudStage, else cyan."
+        }
+      ]
+    },
+    "HudRingsGeometry": {
+      "kind": "type",
+      "source": "src/motion/hud/hud-model.ts",
+      "props": [
+        {
+          "name": "rings",
+          "type": "readonly { d: string; opacity: number }[]",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "ticks",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "spin",
+          "type": "string",
+          "required": true,
+          "description": ""
+        }
+      ]
+    },
+    "HudRingsMark": {
+      "kind": "component",
+      "source": "src/motion/hud/hud-rings.tsx",
+      "props": [
+        {
+          "name": "geometry",
+          "type": "HudRingsGeometry",
+          "required": true,
+          "description": "Paths from `ringsGeometry`."
+        },
+        {
+          "name": "part",
+          "type": "'all' | 'static' | 'spin'",
+          "required": false,
+          "default": "'all'",
+          "description": "`all` (default); `static` leaves out the spinning ring, `spin` draws only it (own svg layer)."
+        }
+      ]
+    },
+    "HudRingsMarkProps": {
+      "kind": "type",
+      "source": "src/motion/hud/hud-rings.tsx",
+      "props": [
+        {
+          "name": "geometry",
+          "type": "HudRingsGeometry",
+          "required": true,
+          "description": "Paths from `ringsGeometry`."
+        },
+        {
+          "name": "part",
+          "type": "'all' | 'static' | 'spin'",
+          "required": false,
+          "description": "`all` (default); `static` leaves out the spinning ring, `spin` draws only it (own svg layer)."
+        }
+      ]
+    },
+    "HudRingsProps": {
+      "kind": "type",
+      "source": "src/motion/hud/hud-rings.tsx",
+      "props": [
+        {
+          "name": "tilt",
+          "type": "number",
+          "required": false,
+          "description": "Vertical squash: 1 is a circle seen from above, 0.35 (default) a base seen at an angle."
+        },
+        {
+          "name": "spin",
+          "type": "boolean",
+          "required": false,
+          "description": "Spin the outer dashed ring."
+        },
+        {
+          "name": "tone",
+          "type": "HudTone",
+          "required": false,
+          "description": "Colour scheme; defaults to the enclosing HudStage, else cyan."
+        }
+      ]
+    },
+    "HudRingsSpec": {
+      "kind": "type",
+      "source": "src/motion/hud/hud-model.ts",
+      "props": [
+        {
+          "name": "rings",
+          "type": "readonly { radius: number; opacity: number }[]",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "tickInner",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "tickOuter",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "tickMajor",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "tickStep",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "majorEvery",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "spin",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "stretch",
+          "type": "number",
+          "required": true,
+          "description": ""
+        }
+      ]
+    },
+    "HudScan": {
+      "kind": "component",
+      "source": "src/motion/hud/hud-scan.tsx",
+      "props": [
+        {
+          "name": "lines",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Static scan lines."
+        },
+        {
+          "name": "sweep",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "A band of light sweeping top to bottom."
+        },
+        {
+          "name": "flicker",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Flicker the whole overlay."
+        },
+        {
+          "name": "tone",
+          "type": "HudTone",
+          "required": false,
+          "description": "Colour scheme; defaults to the enclosing HudStage, else cyan."
+        }
+      ]
+    },
+    "HudScanProps": {
+      "kind": "type",
+      "source": "src/motion/hud/hud-scan.tsx",
+      "props": [
+        {
+          "name": "lines",
+          "type": "boolean",
+          "required": false,
+          "description": "Static scan lines."
+        },
+        {
+          "name": "sweep",
+          "type": "boolean",
+          "required": false,
+          "description": "A band of light sweeping top to bottom."
+        },
+        {
+          "name": "flicker",
+          "type": "boolean",
+          "required": false,
+          "description": "Flicker the whole overlay."
+        },
+        {
+          "name": "tone",
+          "type": "HudTone",
+          "required": false,
+          "description": "Colour scheme; defaults to the enclosing HudStage, else cyan."
+        }
+      ]
+    },
+    "HudStage": {
+      "kind": "component",
+      "source": "src/motion/hud/hud-stage.tsx",
+      "props": [
+        {
+          "name": "as",
+          "type": "'div' | 'section'",
+          "required": false,
+          "default": "'div'",
+          "description": "Root element."
+        },
+        {
+          "name": "tone",
+          "type": "HudTone",
+          "required": false,
+          "default": "'cyan'",
+          "description": "Colour scheme for every part inside."
+        },
+        {
+          "name": "shift",
+          "type": "number",
+          "required": false,
+          "default": "HUD_SHIFT_PX",
+          "description": "Shift of a depth-1 layer at the stage edge, in px."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": false,
+          "description": "The layers and overlays on the stage."
+        },
+        {
+          "name": "ref",
+          "type": "Ref<HTMLElement>",
+          "required": false,
+          "description": "Ref to the root element (for measuring the stage)."
+        }
+      ]
+    },
+    "HudStageProps": {
+      "kind": "type",
+      "source": "src/motion/hud/hud-stage.tsx",
+      "props": [
+        {
+          "name": "as",
+          "type": "'div' | 'section'",
+          "required": false,
+          "description": "Root element."
+        },
+        {
+          "name": "tone",
+          "type": "HudTone",
+          "required": false,
+          "description": "Colour scheme for every part inside."
+        },
+        {
+          "name": "shift",
+          "type": "number",
+          "required": false,
+          "description": "Shift of a depth-1 layer at the stage edge, in px."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": false,
+          "description": "The layers and overlays on the stage."
+        },
+        {
+          "name": "ref",
+          "type": "Ref<HTMLElement>",
+          "required": false,
+          "description": "Ref to the root element (for measuring the stage)."
+        }
+      ]
+    },
+    "HudTone": {
+      "kind": "type",
+      "source": "src/motion/hud/hud-stage.tsx",
+      "props": []
     },
     "Hypothesis": {
       "kind": "type",
@@ -72896,6 +73710,24 @@
       "source": "src/primitives/button.tsx",
       "props": []
     },
+    "calloutGeometry": {
+      "kind": "function",
+      "source": "src/motion/hud/hud-model.ts",
+      "props": [
+        {
+          "name": "x",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "y",
+          "type": "number",
+          "required": true,
+          "description": ""
+        }
+      ]
+    },
     "canAmend": {
       "kind": "function",
       "source": "src/blocks/orders-table/orders-model.ts",
@@ -74157,6 +74989,11 @@
     "hitNode": {
       "kind": "function",
       "source": "src/blocks/symbol-galaxy/galaxy-model.ts",
+      "props": []
+    },
+    "hudOffset": {
+      "kind": "function",
+      "source": "src/motion/hud/hud-model.ts",
       "props": []
     },
     "inputVariants": {
@@ -75437,6 +76274,60 @@
           "name": "points",
           "type": "number",
           "required": false,
+          "description": ""
+        }
+      ]
+    },
+    "ringsGeometry": {
+      "kind": "function",
+      "source": "src/motion/hud/hud-model.ts",
+      "props": [
+        {
+          "name": "rings",
+          "type": "readonly { radius: number; opacity: number }[]",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "tickInner",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "tickOuter",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "tickMajor",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "tickStep",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "majorEvery",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "spin",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "stretch",
+          "type": "number",
+          "required": true,
           "description": ""
         }
       ]
@@ -77039,6 +77930,11 @@
           "description": "Milliseconds after the pointer leaves the trigger and content before it closes."
         }
       ]
+    },
+    "useHudParallax": {
+      "kind": "function",
+      "source": "src/motion/hud/hud-stage.tsx",
+      "props": []
     },
     "useLinkGroup": {
       "kind": "function",
