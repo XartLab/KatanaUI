@@ -7,6 +7,8 @@
 //   快捷键经 useHotkeys 登记在注册表里（#87 第 2 条）：只认这一个组合（Ctrl+Shift+K 不拦），快捷键总览里列得出来；
 //   页上别的地方要用 Mod+K（命令面板）时，在更近的注册表或非 global 作用域里登记，就盖过它。
 // 件不管路由：items 给 href，当前项由调用方传 current。
+// variant="rail"（#376，「终末地左线终端」语法，design-pipeline arknights-endfield-ui-kit 的 NavRail）：没有轨迹；项可带代号 code（K-03），
+//   当前项是 --accent 实色块，从容器左缘 0 出血到项右缘、右端 45° 尖角，字换压在强调色上的深色；非当前项无底。键盘、aria-current 与默认样子不变。皮肤在 ../theme/side-nav.css。
 
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { useHotkeyRegistry, useHotkeys } from './hotkeys.tsx'
@@ -20,6 +22,8 @@ export type SideNavItem = {
   icon?: ReactNode
   keywords?: string
   title?: string
+  /** Short code shown before the label, for example K-03; also matched by the search box. When some items in a group have one, the others keep an empty slot of the same width so labels line up. */
+  code?: string
 }
 export type SideNavGroup = { id: string; title: string; icon?: ReactNode; items: readonly SideNavItem[] }
 
@@ -46,6 +50,8 @@ export type SideNavProps = {
   emptyLabel?: string
   /** Shortcut that focuses the search box, registered with useHotkeys (Mod is ⌘ on Mac, Ctrl elsewhere); null for none. Defaults to Mod+K. */
   searchHotkey?: string | null
+  /** default: links with a dashed trail to the current item; rail: no trail, the current item is a solid accent block bled to the left edge with a 45° tip on the right. Defaults to default. */
+  variant?: 'default' | 'rail'
   'aria-label'?: string
 }
 
@@ -71,7 +77,7 @@ function paint(mark: HTMLSpanElement | null, trail: Trail) {
   mark.style.setProperty('--k-trail-h', `${trail.height}px`)
 }
 
-function Group({ group, current }: { group: SideNavGroup; current?: string }) {
+function Group({ group, current, rail }: { group: SideNavGroup; current?: string; rail: boolean }) {
   const list = useRef<HTMLDivElement>(null)
   const active = useRef<HTMLSpanElement | null>(null)
   const hover = useRef<HTMLSpanElement | null>(null)
@@ -103,8 +109,12 @@ function Group({ group, current }: { group: SideNavGroup; current?: string }) {
         {group.title}
       </h2>
       <div ref={list} className="k-sidenav-items" onPointerLeave={() => point(null)}>
-        <TrailMark kind="hover" mark={(node) => void (hover.current = node)} />
-        <TrailMark kind="active" mark={(node) => void (active.current = node)} />
+        {rail ? null : (
+          <>
+            <TrailMark kind="hover" mark={(node) => void (hover.current = node)} />
+            <TrailMark kind="active" mark={(node) => void (active.current = node)} />
+          </>
+        )}
         <ul className="k-sidenav-list">
           {group.items.map((item) => (
             <li key={item.id}>
@@ -121,6 +131,11 @@ function Group({ group, current }: { group: SideNavGroup; current?: string }) {
                 {group.items.some((entry) => entry.icon) ? (
                   <span className="k-sidenav-icon" aria-hidden="true">
                     {item.icon}
+                  </span>
+                ) : null}
+                {group.items.some((entry) => entry.code) ? (
+                  <span className="k-sidenav-code" data-slot="side-nav-code" aria-hidden={item.code ? undefined : true}>
+                    {item.code}
                   </span>
                 ) : null}
                 <span className="k-sidenav-label">{item.label}</span>
@@ -145,6 +160,7 @@ export function SideNav({
   searchLabel = labels?.search,
   emptyLabel = labels?.empty,
   searchHotkey = 'Mod+K',
+  variant = 'default',
   ...rest
 }: SideNavProps) {
   const [query, setQuery] = useState('')
@@ -195,14 +211,22 @@ export function SideNav({
         .map((group) => ({
           ...group,
           items: group.items.filter((item) =>
-            [item.id, text(item.label), item.keywords ?? '', item.title ?? ''].join(' ').toLowerCase().includes(needle),
+            [item.id, text(item.label), item.code ?? '', item.keywords ?? '', item.title ?? '']
+              .join(' ')
+              .toLowerCase()
+              .includes(needle),
           ),
         }))
         .filter((group) => group.items.length > 0)
     : groups
 
   return (
-    <nav className="k-sidenav" data-slot="side-nav" aria-label={rest['aria-label']}>
+    <nav
+      className="k-sidenav"
+      data-slot="side-nav"
+      data-variant={variant === 'rail' ? 'rail' : undefined}
+      aria-label={rest['aria-label']}
+    >
       {header ? <div className="k-sidenav-head">{header}</div> : null}
       {searchLabel ? (
         <div className="k-sidenav-search">
@@ -228,7 +252,7 @@ export function SideNav({
       ) : null}
       <div ref={scroller} className="k-sidenav-scroll">
         {shown.map((group) => (
-          <Group key={group.id} group={group} current={current} />
+          <Group key={group.id} group={group} current={current} rail={variant === 'rail'} />
         ))}
         {shown.length === 0 ? <p className="k-sidenav-empty">{emptyLabel}</p> : null}
       </div>

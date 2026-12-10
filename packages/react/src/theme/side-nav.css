@@ -186,3 +186,52 @@
 .k-sidenav-foot {
   padding: 12px 4px 0;
 }
+
+/* variant="rail"（#376）：「终末地左线终端」的左导航，照 design-pipeline examples/arknights-endfield-ui-kit（MIT，同组织）GRAMMAR.md §1 与 bundle.css 的 NavRail：
+   当前项强调色实块向左出血到容器 x = 0，右端尖角；只有当前项上荧光色。数值换成我们的：项高 40、文字左线 20（与默认变体的链接左内距同），
+   尖角宽 = 半个项高（20px），斜边正好 45°；当前项的字用压在强调色上的深色（--k-accent-foreground，没定义时退到同是近黑的 selectable-bold 选中字色），
+   Graphite 下 #000 压 #d97757 约 6.7:1。没有轨迹；非当前项无底，悬停只提亮字。 */
+.k-sidenav[data-variant='rail'] {
+  --k-rail-edge: 20px;
+  --k-rail-item-h: 40px;
+  --k-rail-tip: calc(var(--k-rail-item-h) / 2);
+  --k-rail-on-accent: var(--k-accent-foreground, var(--k-selectable-bold-foreground-selected));
+}
+.k-sidenav[data-variant='rail'] .k-sidenav-scroll {
+  padding-right: 0;
+  padding-left: 0;
+}
+.k-sidenav[data-variant='rail'] .k-sidenav-title {
+  padding-left: var(--k-rail-edge);
+}
+.k-sidenav[data-variant='rail'] .k-sidenav-list {
+  gap: 4px;
+}
+.k-sidenav[data-variant='rail'] .k-sidenav-link {
+  gap: 12px;
+  height: var(--k-rail-item-h);
+  padding: 0 calc(var(--k-rail-tip) + 8px) 0 var(--k-rail-edge);
+  border-radius: 0;
+  transition:
+    color var(--dur-hover) var(--ease-hover),
+    background-color var(--dur-hover) var(--ease-hover);
+}
+.k-sidenav[data-variant='rail'] .k-sidenav-link[aria-current='page'] {
+  background: var(--accent);
+  color: var(--k-rail-on-accent);
+  font-weight: 600;
+  clip-path: polygon(0 0, calc(100% - var(--k-rail-tip)) 0, 100% 50%, calc(100% - var(--k-rail-tip)) 100%, 0 100%);
+}
+/* 焦点环默认是强调色，压在强调色块上看不见：当前项换成深色的环。 */
+.k-sidenav[data-variant='rail'] .k-sidenav-link[aria-current='page']:focus-visible {
+  outline-color: var(--k-rail-on-accent);
+}
+.k-sidenav-code {
+  flex: none;
+  min-width: 4ch;
+  color: var(--k-content-secondary-foreground);
+  font: var(--text-data) var(--font-lcd);
+}
+.k-sidenav-link[aria-current='page'] .k-sidenav-code {
+  color: inherit;
+}

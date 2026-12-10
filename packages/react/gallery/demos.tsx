@@ -22,6 +22,7 @@ import {
   ThemeHeatMatrixDemo,
 } from './pages/cn-pack.tsx'
 import { FlagMarkDemo } from './pages/watchlist-order.tsx'
+import { SideNavDemo } from './pages/hud.tsx'
 import { InlineEditDemo, SplitButtonDemo, TagInputDemo } from './pages/arc-inputs.tsx'
 import { RulerSliderDemo } from './pages/ruler-slider.tsx'
 import { DepthChartDemo, OrderBookDemo, TradeTapeDemo } from './pages/market-depth.tsx'
@@ -71,7 +72,6 @@ import { RenderingSettingsDemo } from './rendering.tsx'
 import { GridSummaryRowDemo, RefreshControlDemo, TickerTapeDemo } from './pages/ticker-refresh.tsx'
 import { CopyToastDemo, UseUndoStackDemo } from './pages/undo-copy.tsx'
 import { LinkGroupDemo } from './pages/link-group.tsx'
-import { SideNavUsage } from './usage/SideNavUsage.tsx'
 import { LiveUsage } from './usage/LiveUsage.tsx'
 import { TextMeasureUsage } from './usage/TextMeasureUsage.tsx'
 import { MeasuredSkeletonUsage } from './usage/MeasuredSkeletonUsage.tsx'
@@ -539,7 +539,7 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
   'news-feed': NewsFeedDemo,
   'filter-bar': ScreenerDemo,
   'rendering-settings': RenderingSettingsDemo,
-  'side-nav': SideNavUsage,
+  'side-nav': SideNavDemo,
   'text-measure': TextMeasureUsage,
   live: LiveUsage,
   'column-set-tabs': ScreenerDemo,
