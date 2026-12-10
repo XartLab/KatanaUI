@@ -1613,6 +1613,14 @@
   height: 1px;
 }
 
+.max-h-\(--radix-popper-available-height\) {
+  max-height: var(--radix-popper-available-height);
+}
+
+.max-h-\(--radix-select-content-available-height\) {
+  max-height: var(--radix-select-content-available-height);
+}
+
 .max-h-\[50dvh\] {
   max-height: 50dvh;
 }
@@ -1621,12 +1629,12 @@
   max-height: 76dvh;
 }
 
-.max-h-\[300px\] {
-  max-height: 300px;
+.max-h-\[calc\(100dvh-32px\)\] {
+  max-height: calc(100dvh - 32px);
 }
 
-.max-h-\[calc\(100dvh-24px\)\] {
-  max-height: calc(100dvh - 24px);
+.max-h-\[min\(300px\,calc\(var\(--radix-popper-available-height\,9999px\)-56px\)\)\] {
+  max-height: min(300px, calc(var(--radix-popper-available-height, 9999px) - 56px));
 }
 
 .max-h-\[min\(420px\,60dvh\)\] {
@@ -1635,14 +1643,6 @@
 
 .max-h-\[min\(var\(--radix-popover-content-available-height\)\,calc\(100dvh-16px\)\)\] {
   max-height: min(var(--radix-popover-content-available-height), calc(100dvh - 16px));
-}
-
-.max-h-\[min\(var\(--radix-popper-available-height\)\,calc\(100dvh-16px\)\)\] {
-  max-height: min(var(--radix-popper-available-height), calc(100dvh - 16px));
-}
-
-.max-h-\[min\(var\(--radix-select-content-available-height\)\,calc\(100dvh-16px\)\)\] {
-  max-height: min(var(--radix-select-content-available-height), calc(100dvh - 16px));
 }
 
 .min-h-0 {
@@ -1801,8 +1801,8 @@
   width: max(var(--radix-popover-trigger-width), 220px);
 }
 
-.w-\[min\(320px\,calc\(100vw-24px\)\)\] {
-  width: min(320px, 100vw - 24px);
+.w-\[min\(320px\,calc\(100vw-32px\)\)\] {
+  width: min(320px, 100vw - 32px);
 }
 
 .w-\[min\(340px\,calc\(100vw-32px\)\)\] {
@@ -1817,8 +1817,8 @@
   width: min(440px, 100vw - 24px);
 }
 
-.w-\[min\(560px\,calc\(100vw-24px\)\)\] {
-  width: min(560px, 100vw - 24px);
+.w-\[min\(560px\,calc\(100vw-32px\)\)\] {
+  width: min(560px, 100vw - 32px);
 }
 
 .w-\[min\(640px\,calc\(100vw-24px\)\)\] {
@@ -2992,6 +2992,10 @@
 
 .bg-\[repeating-linear-gradient\(90deg\,var\(--k-content-body-foreground\)_0_3px\,transparent_3px_5px\)\] {
   background-image: repeating-linear-gradient(90deg,var(--k-content-body-foreground) 0 3px,transparent 3px 5px);
+}
+
+.fill-\(--k-surface-sunken-background\) {
+  fill: var(--k-surface-sunken-background);
 }
 
 .fill-current {
@@ -5412,6 +5416,33 @@
 :root:is(:not([data-theme]), [data-theme="graphite"]) .k-dlg-foot {
   padding: var(--space-4) var(--space-6);
   border-top-color: var(--g-hairline-color);
+}
+
+.k-fade[data-overlay-fade~="top"], .k-fade[data-overlay-fade~="bottom"] {
+  --k-fade-size: 16px;
+  --k-fade-border: 1px;
+}
+
+.k-fade[data-overlay-fade="top"] {
+  -webkit-mask-image: linear-gradient(to bottom, black var(--k-fade-border), transparent var(--k-fade-border), black calc(var(--k-fade-border) + var(--k-fade-size)));
+  -webkit-mask-image: linear-gradient(to bottom, black var(--k-fade-border), transparent var(--k-fade-border), black calc(var(--k-fade-border) + var(--k-fade-size)));
+  mask-image: linear-gradient(to bottom, black var(--k-fade-border), transparent var(--k-fade-border), black calc(var(--k-fade-border) + var(--k-fade-size)));
+}
+
+.k-fade[data-overlay-fade="bottom"] {
+  -webkit-mask-image: linear-gradient(to top, black var(--k-fade-border), transparent var(--k-fade-border), black calc(var(--k-fade-border) + var(--k-fade-size)));
+  -webkit-mask-image: linear-gradient(to top, black var(--k-fade-border), transparent var(--k-fade-border), black calc(var(--k-fade-border) + var(--k-fade-size)));
+  mask-image: linear-gradient(to top, black var(--k-fade-border), transparent var(--k-fade-border), black calc(var(--k-fade-border) + var(--k-fade-size)));
+}
+
+.k-fade[data-overlay-fade="top bottom"] {
+  -webkit-mask-image: linear-gradient(to bottom, black var(--k-fade-border), transparent var(--k-fade-border), black calc(var(--k-fade-border) + var(--k-fade-size)), black calc(100% - var(--k-fade-border) - var(--k-fade-size)), transparent calc(100% - var(--k-fade-border)), black calc(100% - var(--k-fade-border)));
+  -webkit-mask-image: linear-gradient(to bottom, black var(--k-fade-border), transparent var(--k-fade-border), black calc(var(--k-fade-border) + var(--k-fade-size)), black calc(100% - var(--k-fade-border) - var(--k-fade-size)), transparent calc(100% - var(--k-fade-border)), black calc(100% - var(--k-fade-border)));
+  mask-image: linear-gradient(to bottom, black var(--k-fade-border), transparent var(--k-fade-border), black calc(var(--k-fade-border) + var(--k-fade-size)), black calc(100% - var(--k-fade-border) - var(--k-fade-size)), transparent calc(100% - var(--k-fade-border)), black calc(100% - var(--k-fade-border)));
+}
+
+:root .k-dlg.k-dlg:not(:has([data-overlay-fade~="top"])) :is([data-slot="dialog-header"], [data-slot="alert-dialog-header"]) {
+  border-bottom-color: var(--ds-c-2xn4aw);
 }
 
 @keyframes kc-pop-in {

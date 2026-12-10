@@ -442,7 +442,7 @@ export function SeriesExplorer({
                     <LcdTooltip
                       className="k-sx-tip"
                       style={{ left: pct(plot.xAt(active)), top: 0 }}
-                      side={active > length / 2 ? 'left' : 'right'}
+                      side="auto"
                       title={formatAt(activePoint.at)}
                       rows={[
                         {

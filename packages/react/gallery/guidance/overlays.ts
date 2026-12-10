@@ -13,6 +13,7 @@ const overlays: GuidanceMap = {
       '聚焦触发器也会出现，不等延迟。',
       '悬停停 500ms 才出；出了以后 400ms 内移到邻居立即出、原地换字；离开超过 400ms 再进，重新等 500ms。按下触发器就收。数值在 TooltipProvider（TOOLTIP_DELAY_MS、TOOLTIP_SKIP_MS），件里不另写。出处：kubai Vibe Design Tips 025。',
       '触屏没有悬停，别只放在这里；本库是桌面工作台，没有触屏方案。',
+      '离触发器 8px、离视窗四边与吸顶 / 吸底栏 ≥ 16px；放不下先翻到对面、再沿边平移。arrow 打开后平移时箭头仍对准触发器中心（浮层避让，照 vibedesign 026，见「设计决策 · 浮层避让」）。',
     ],
   },
   popover: {
@@ -27,6 +28,7 @@ const overlays: GuidanceMap = {
       'Radix Popover，内容是 role=dialog，打开后焦点进入，关闭还给触发器。',
       '用 PopoverTitle 给它名字。',
       '点外面或按 Esc 收起。',
+      '离触发器 8px、离视窗四边 ≥ 16px；放不下先翻转、再平移、再限高内部滚动，被截断的一边渐隐；触发器滚进吸顶栏下面时同步隐藏（浮层避让，见「设计决策 · 浮层避让」）。',
     ],
   },
   dialog: {
@@ -41,6 +43,7 @@ const overlays: GuidanceMap = {
       'Radix Dialog，role=dialog、aria-modal，名字取 DialogTitle，说明取 DialogDescription。',
       '焦点锁在里面，关闭后回到打开前的元素。',
       '右上角关闭钮的读屏名由 closeLabel 传。',
+      '上下左右各留 16px；标题栏与操作行固定，正文超长自己滚，滚进标题下面才出现标题底下的 1px 分隔线（浮层避让，照 vibedesign 026）。',
     ],
   },
   'alert-dialog': {
@@ -70,6 +73,7 @@ const overlays: GuidanceMap = {
     ],
     avoid: ['项很多要搜索用 command。', '选一个值填表单用 select。', '右键触发用 context-menu。'],
     a11y: [
+      '离触发器 8px、离视窗四边与吸顶 / 吸底栏 ≥ 16px；放不下先翻转、再平移、再限高内部滚动，截断的一边渐隐；非模态时（modal={false}）菜单外一滚页面菜单即刻收起（浮层避让，照 vibedesign 026）。二级菜单离父菜单仍是 2px（级联的两层接在一起）。',
       'Radix 菜单：role=menu，项是 menuitem、menuitemcheckbox、menuitemradio。',
       '打开后焦点进菜单，关闭回触发器。',
       '禁用项用 aria-disabled，仍留在读屏序列里。',
@@ -111,6 +115,7 @@ const overlays: GuidanceMap = {
     a11y: [
       'Radix HoverCard，只面向有指针的用户，读屏不会朗读卡里的内容，所以别把独有信息放这里。',
       '键盘聚焦触发器也会打开，Esc 收起。',
+      '离触发器 8px、离视窗四边 ≥ 16px，放不下先翻转、再平移、再限高内部滚动；触发器滚走卡片同步隐藏（浮层避让，见「设计决策 · 浮层避让」）。',
     ],
   },
   'command-palette': {

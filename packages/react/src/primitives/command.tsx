@@ -6,6 +6,7 @@ import { Command as CommandPrimitive, useCommandState } from 'cmdk'
 import { SearchIcon } from 'lucide-react'
 import type { ComponentProps } from 'react'
 import { cn } from '../lib/cn.ts'
+import { useOverflowFade } from '../lib/overlay-room.ts'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from './dialog.tsx'
 import { menuRowBaseClass } from './menu-parts.tsx'
 
@@ -82,7 +83,12 @@ function CommandList({ className, ...props }: ComponentProps<typeof CommandPrimi
   return (
     <CommandPrimitive.List
       data-slot="command-list"
-      className={cn('max-h-[300px] scroll-py-1 overflow-x-hidden overflow-y-auto p-1.5', className)}
+      ref={useOverflowFade<HTMLDivElement>()}
+      // 放在弹层里（Combobox）时不超过弹层的可用高度（--radix-popper-available-height 减去搜索框约 56px）；在 Dialog 里没有这个变量，取 300。
+      className={cn(
+        'k-fade max-h-[min(300px,calc(var(--radix-popper-available-height,9999px)-56px))] scroll-py-1 overflow-x-hidden overflow-y-auto p-1.5',
+        className,
+      )}
       {...props}
     />
   )

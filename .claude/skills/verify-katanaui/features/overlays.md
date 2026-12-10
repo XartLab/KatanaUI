@@ -17,6 +17,10 @@
 - `menu-exit` 下拉菜单按 Esc：菜单留在页上、`data-state="closed"`、`animationName` 是 `kc-pop-out`，放完才消失（以前当场消失，#332 修）。
 - `menu-morph` 下拉菜单页的「更多操作」图标钮：菜单第一帧是钮的大小、静止时左上角对齐钮（盖住它），钮挂 `data-morph-source`、透明；Esc 后 `kc-morph-out` 缩回，放完钮回来。
 - `stage-recede` 开抽屉 / 对话框：`[data-overlay-stage]`（文档站是 `.gal-shell`）的 `scale` 变成 `0.985`，关上回到 `none`。
+- `room-edges` 浮层避让（#382，vibedesign 026）：把视口压到 480×320，触发器贴四边与四角（文档站任一弹层页），打开 Popover、菜单、Select、Tooltip、HoverCard：浮层矩形离视窗四边 ≥ 16px，离触发器 8px（翻转后同样）。
+- `room-scroll` 浮层里内容超长（同一小视口）：浮层高 ≤ 视窗高减 32px、内部能滚；底下被截断时底边渐隐（`data-overlay-fade="bottom"`），滚到底换成顶边。
+- `room-dialog-line` 对话框正文滚进标题下面：标题栏底下才出现 1px 分隔线，滚回顶收掉；标题栏与操作行始终在视窗内。
+- `room-follow` 图表悬停气泡（如 `#/equity-curve`）：光标越过绘图区一半翻到左边，往回退不满 24px 不换回。
 - `tooltip-timing` 工具条上悬停停 500ms 才出提示；出了以后 400ms 内移到邻居立即换字；离开超过 400ms 再进又要等 500ms（#251）。
 
 ## How to get to it (user POV)

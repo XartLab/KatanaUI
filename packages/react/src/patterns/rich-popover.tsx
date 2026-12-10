@@ -4,6 +4,7 @@ import { ExternalLink } from 'lucide-react'
 import { Popover as PopoverPrimitive } from 'radix-ui'
 import type { ReactNode } from 'react'
 import { cn } from '../lib/cn.ts'
+import { OVERLAY_OFFSET, useOverlayRoom } from '../lib/overlay-room.ts'
 import { OverlayPortal } from '../lib/overlay.tsx'
 import { Button } from '../primitives/button.tsx'
 
@@ -54,6 +55,7 @@ export function RichPopover({
   align = 'center',
   className,
 }: RichPopoverProps) {
+  const { attach: roomRef, collisionPadding: roomPadding } = useOverlayRoom<HTMLDivElement>()
   return (
     <PopoverPrimitive.Root>
       <PopoverPrimitive.Trigger asChild>{trigger}</PopoverPrimitive.Trigger>
@@ -62,7 +64,11 @@ export function RichPopover({
           data-slot="rich-popover-content"
           side={side}
           align={align}
-          sideOffset={8}
+          sideOffset={OVERLAY_OFFSET}
+          collisionPadding={roomPadding}
+          hideWhenDetached
+          ref={roomRef}
+          // 带小尖角：尖角画在卡的外沿，卡不能 overflow 裁它，所以不限高（卡很小，放不下由 Radix 翻转与平移）。
           className={cn('k-mat-overlay k-text-body z-50 w-72 p-3 text-ink-2 outline-0', className)}
         >
           <div className="k-text-data flex items-center gap-2 text-ink">

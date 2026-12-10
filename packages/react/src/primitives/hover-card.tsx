@@ -4,6 +4,8 @@
 import { HoverCard as HoverCardPrimitive } from 'radix-ui'
 import type { ComponentProps } from 'react'
 import { cn } from '../lib/cn.ts'
+import { useOverlayRoom } from '../lib/overlay-room.ts'
+import { OVERLAY_OFFSET } from '../lib/overlay-room.ts'
 import { OverlayPortal } from '../lib/overlay.tsx'
 
 // 悬停卡：指针停在触发器上（或键盘焦点到了它）弹出的一小块补充信息，跟弹层同一块材质；入场跟弹层一样从触发处轻升（theme/motion.css）。
@@ -20,20 +22,25 @@ function HoverCardTrigger({ ...props }: ComponentProps<typeof HoverCardPrimitive
 function HoverCardContent({
   className,
   align = 'center',
-  sideOffset = 4,
+  sideOffset = OVERLAY_OFFSET,
+  ref,
   ...props
 }: ComponentProps<typeof HoverCardPrimitive.Content>) {
+  const { attach: roomRef, collisionPadding: roomPadding } = useOverlayRoom<HTMLDivElement>(ref)
   return (
     <OverlayPortal portal={HoverCardPrimitive.Portal}>
       <HoverCardPrimitive.Content
         data-slot="hover-card-content"
         align={align}
         sideOffset={sideOffset}
+        collisionPadding={roomPadding}
+        hideWhenDetached
         className={cn(
-          'k-mat-overlay k-text-body z-50 w-64 p-3 text-(color:--k-content-body-foreground) outline-0',
+          'k-mat-overlay k-fade k-text-body z-50 max-h-(--radix-popper-available-height) w-64 overflow-y-auto p-3 text-(color:--k-content-body-foreground) outline-0',
           className,
         )}
         {...props}
+        ref={roomRef}
       />
     </OverlayPortal>
   )

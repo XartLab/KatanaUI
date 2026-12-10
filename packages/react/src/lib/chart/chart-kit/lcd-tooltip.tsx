@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT
 // 图的 tooltip（dataviz.md §4）：一个 LCD 窗——bg-000 底、recess 凹陷、数值等宽（num）。叠在图上，位置由调用方定（left 百分比、top 像素）。
-import type { CSSProperties, ReactNode } from 'react'
+import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { cn } from '../../cn.ts'
+import { useFollowSide } from '../../overlay-room.ts'
 
 export type LcdTooltipRow = {
   key: string
@@ -17,13 +18,39 @@ export type LcdTooltipProps = {
   rows: readonly LcdTooltipRow[]
   style?: CSSProperties
   className?: string
-  /** 靠哪一边放：框在锚点右边（默认）还是左边（锚点靠右时用）。 */
-  side?: 'right' | 'left'
+  /**
+   * 靠哪一边放：框在锚点右边（默认，让出光标）还是左边（锚点靠右时用）。
+   * 'auto'：气泡自己跟着光标换边（#382，vibedesign 026）——锚点（style.left）越过绘图区宽度的 flipAt 处翻到左边，换回来要再多退 24px（回差，FOLLOW_HYSTERESIS），
+   * 不在换边线上来回抖；量的是它在绘图区（offsetParent）里的实际 px，不管图缩放到多宽。
+   */
+  side?: 'right' | 'left' | 'auto'
+  /** side="auto" 的换边线：绘图区宽度的几分之几（0 到 1，默认 0.5）。 */
+  flipAt?: number
 }
 
-export function LcdTooltip({ title, rows, style, className, side = 'right' }: LcdTooltipProps) {
+export function LcdTooltip({ title, rows, style, className, side = 'right', flipAt = 0.5 }: LcdTooltipProps) {
+  const ref = useRef<HTMLDivElement>(null)
+  // 锚点在绘图区里的 px 位置与绘图区宽；每次渲染后量一次，变了才更新（在绘制前改完，不闪）。
+  const [box, setBox] = useState<{ x: number; width: number } | null>(null)
+  const left = style?.left
+  useLayoutEffect(() => {
+    const el = ref.current
+    const parent = el?.offsetParent
+    if (side !== 'auto' || !el || !parent) return
+    const measure = () => {
+      const next = { x: el.offsetLeft, width: parent.clientWidth }
+      setBox((prev) => (prev && prev.x === next.x && prev.width === next.width ? prev : next))
+    }
+    measure()
+    // 图缩放时锚点的 px 位置随绘图区宽度变（left 是百分比）：盯着绘图区的尺寸。
+    const resize = new ResizeObserver(measure)
+    resize.observe(parent)
+    return () => resize.disconnect()
+  }, [side, left])
+  const followed = useFollowSide(side === 'auto' && box ? box.x : null, (box?.width ?? 0) * flipAt)
+  const placed = side === 'auto' ? followed : side
   return (
-    <div className={cn('k-ck-tip', className)} data-slot="lcd-tooltip" data-side={side} style={style}>
+    <div ref={ref} className={cn('k-ck-tip', className)} data-slot="lcd-tooltip" data-side={placed} style={style}>
       {title === undefined ? null : <div className="k-ck-tip-title">{title}</div>}
       {rows.map((row) => (
         <div key={row.key} className="k-ck-tip-row">

@@ -18624,7 +18624,15 @@
     "DropdownMenu": {
       "kind": "component",
       "source": "src/primitives/dropdown-menu.tsx",
-      "props": []
+      "props": [
+        {
+          "name": "closeOnScroll",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Closes the menu when the page or a container holding its trigger scrolls."
+        }
+      ]
     },
     "DropdownMenuCheckboxItem": {
       "kind": "component",
@@ -66786,7 +66794,15 @@
     "TooltipContent": {
       "kind": "component",
       "source": "src/primitives/tooltip.tsx",
-      "props": []
+      "props": [
+        {
+          "name": "arrow",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Draw a small arrow pointing at the trigger's center; it stays on the center when the tooltip is shifted to fit (#382)."
+        }
+      ]
     },
     "TooltipProvider": {
       "kind": "component",

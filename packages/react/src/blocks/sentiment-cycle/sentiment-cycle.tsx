@@ -223,7 +223,7 @@ export function SentimentCycle({
               <span className="k-plot-cross" data-slot="sentiment-cross" style={{ left: pct(plot.xAt(active)) }} />
               <LcdTooltip
                 style={{ left: pct(plot.xAt(active)), top: 0 }}
-                side={active > last / 2 ? 'left' : 'right'}
+                side="auto"
                 title={days[active]!.date}
                 rows={tipRows(active)}
               />

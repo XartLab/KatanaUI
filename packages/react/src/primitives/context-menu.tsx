@@ -5,6 +5,7 @@ import { ContextMenu as ContextMenuPrimitive } from 'radix-ui'
 import { useContext, type ComponentProps } from 'react'
 import { MenuKindContext } from './menu-kind.ts'
 import { cn } from '../lib/cn.ts'
+import { useOverlayRoom } from '../lib/overlay-room.ts'
 import { OverlayPortal } from '../lib/overlay.tsx'
 import {
   MenuCheckColumn,
@@ -41,7 +42,8 @@ function ContextMenuPortal({ ...props }: ComponentProps<typeof ContextMenuPrimit
 }
 
 function ContextMenuContent({ className, ...props }: ComponentProps<typeof ContextMenuPrimitive.Content>) {
-  const cascade = useCascade(props)
+  const { attach: roomRef, collisionPadding: roomPadding } = useOverlayRoom<HTMLDivElement>()
+  const cascade = useCascade(props, roomRef)
   return (
     // 两个上下文包在 Portal 外面：Radix 菜单的 Portal 用 Presence 包着它的直接子元素等退场动画（asChild 把 ref 挂到子元素上），
     // 子元素要是上下文 Provider 就挂不上 ref，Presence 量不到动画、收起时当场卸载，退场动画从来没播过（连续性审查 2026-12-06 实测）。
@@ -50,6 +52,7 @@ function ContextMenuContent({ className, ...props }: ComponentProps<typeof Conte
         <OverlayPortal portal={ContextMenuPrimitive.Portal}>
           <ContextMenuPrimitive.Content
             data-slot="context-menu-content"
+            collisionPadding={roomPadding}
             className={cn(menuContainerClass, className)}
             {...(props['aria-label'] ? { 'aria-labelledby': undefined } : {})}
             // role="presentation" 的容器（里面另有 role=menu 的列表，面板目录）不能带 aria-orientation（axe aria-allowed-attr）。
@@ -214,10 +217,12 @@ function ContextMenuSubContent({
   alignOffset = SUBMENU_ALIGN_OFFSET,
   onEscapeKeyDown,
   onFocusOutside,
+  ref,
   ...props
 }: ComponentProps<typeof ContextMenuPrimitive.SubContent>) {
   const sub = useContext(SubStateContext)
   const cascade = useContext(CascadeContext)
+  const { attach: roomRef, collisionPadding: roomPadding } = useOverlayRoom<HTMLDivElement>(ref)
   return (
     <OverlayPortal portal={ContextMenuPrimitive.Portal}>
       <ContextMenuPrimitive.SubContent
@@ -233,11 +238,13 @@ function ContextMenuSubContent({
         }}
         sideOffset={sideOffset}
         alignOffset={alignOffset}
+        collisionPadding={roomPadding}
         className={cn(menuContainerClass, className)}
         {...(props['aria-label'] ? { 'aria-labelledby': undefined } : {})}
         // role="presentation" 的容器（里面另有 role=menu 的列表，面板目录）不能带 aria-orientation（axe aria-allowed-attr）。
         {...(props.role === 'presentation' ? { 'aria-orientation': undefined } : {})}
         {...props}
+        ref={roomRef}
       />
     </OverlayPortal>
   )

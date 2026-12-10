@@ -208,7 +208,8 @@ export function Treemap<T>({
           <LcdTooltip
             className="k-treemap-tip"
             style={{ left: pct(tip.x, TREEMAP_W), top: pct(tip.y, TREEMAP_H) }}
-            side={tip.x > TREEMAP_W * 0.6 ? 'left' : 'right'}
+            side="auto"
+            flipAt={0.6}
             title={tip.name}
             rows={[{ key: 'value', label: '', value: tip.text }]}
           />

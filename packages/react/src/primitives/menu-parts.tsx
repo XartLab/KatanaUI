@@ -20,13 +20,14 @@ import {
 import { CascadeController } from './cascade-controller.ts'
 import { cn } from '../lib/cn.ts'
 import { focusRingInset } from '../lib/focus.ts'
+import { OVERLAY_OFFSET } from '../lib/overlay-room.ts'
 
 // 菜单的样子：照 OpenMarket tb-interval-dropdown / tb-panels（2026-10-05 实测）。容器圆角 overlay · 6px 内边 · 7% 白边 · 0 16 48 + 0 2 8 阴影；
 // 行 30 高 · 圆角 6 · 12.5px，悬停 4% 白，子菜单展开 7% 白；分组小标题 10px 大写字距；快捷键是 kbd 方块。动效是我们的：从触发处轻升（theme/motion.css）。
 // 类名里的 k-pop* 是钩子（浏览器测试与深色主题的样式按它找），本身没有规则；对齐列的规则在 theme/menu.css。
 //
 // 二级菜单的规矩是 #1832 定的，内建在这里，调用方不用再传：
-//   - 位置：开在父项右边（Radix 的 SubContent 固定 side=right、align=start），sideOffset 2 与顶层菜单一致；
+//   - 位置：开在父项右边（Radix 的 SubContent 固定 side=right、align=start），sideOffset 2：跟父菜单是接在一起的两层，不是「离触发器 8px」那一条（顶层菜单离触发器 8px，#382）；
 //     alignOffset -7 = 容器 6px 内边 + 1px 边，把二级菜单往上抬这么多，两个第一项才对齐。
 //   - 悬停（#250 改，照 kubai《999 个小技巧》002 级联菜单，https://vibedesign.tips/002-cascade-menu/ ，数值照 issue 抄录的原文，2026-11-26）：
 //     停在父项上 220ms 开（离开取消，触摸点一下立即开，拖着东西经过 420ms）；离开父项斜着移向子菜单走安全三角
@@ -39,13 +40,13 @@ import { focusRingInset } from '../lib/focus.ts'
 //   - 层数：最多两层（顶层 + 一个子菜单），不做三层（decisions.md 2026-11-13）。组件不拦着，调用方守这条。
 //   - 箭头：父项行尾 ChevronRight 13px，ink-300；全应用统一用它，不手写文字 ›。
 
-export const MENU_SIDE_OFFSET = 2
+export const MENU_SIDE_OFFSET = OVERLAY_OFFSET
 export const SUBMENU_SIDE_OFFSET = 2
 export const SUBMENU_ALIGN_OFFSET = -7
 
-/** 可用高度取 Radix Popper 给的 --radix-popper-available-height（菜单、弹层内容都继承得到）。 */
+/** 可用高度取 Radix Popper 给的 --radix-popper-available-height（菜单、弹层内容都继承得到；已扣 16px 边距与固定栏，lib/overlay-room.ts）；放不下内部滚动，截断边渐隐（k-fade，#382）。 */
 export const menuContainerClass =
-  'k-pop k-mat-overlay k-text-body z-50 max-h-[min(var(--radix-popper-available-height),calc(100dvh-16px))] min-w-[180px] overflow-x-hidden overflow-y-auto p-1.5 leading-none text-(color:--k-content-body-foreground) outline-0'
+  'k-pop k-fade k-mat-overlay k-text-body z-50 max-h-(--radix-popper-available-height) min-w-[180px] overflow-x-hidden overflow-y-auto p-1.5 leading-none text-(color:--k-content-body-foreground) outline-0'
 
 /**
  * Menu row skin without the disabled state; rows whose library writes data-disabled="false" on enabled rows (cmdk) add their own.

@@ -6,6 +6,7 @@ import { ChevronDown } from 'lucide-react'
 import { Select as SelectPrimitive } from 'radix-ui'
 import type { ComponentProps, ReactNode } from 'react'
 import { cn } from '../lib/cn.ts'
+import { OVERLAY_OFFSET, useOverflowFade, useOverlayRoom } from '../lib/overlay-room.ts'
 import { OverlayPortal } from '../lib/overlay.tsx'
 import { focusRing } from '../lib/focus.ts'
 
@@ -53,22 +54,30 @@ function SelectTrigger({ className, children, ...props }: ComponentProps<typeof 
   )
 }
 
-// 列表贴在触发器下面（popper 定位，sideOffset 2），不是 Radix 默认的「盖住当前项」：改前 Base UI 也是 alignItemWithTrigger=false。
-function SelectContent({ className, children, ...props }: ComponentProps<typeof SelectPrimitive.Content>) {
+// 列表贴在触发器下面（popper 定位，离触发器 8px，#382），不是 Radix 默认的「盖住当前项」：改前 Base UI 也是 alignItemWithTrigger=false。
+function SelectContent({ className, children, ref, ...props }: ComponentProps<typeof SelectPrimitive.Content>) {
+  const { attach: roomRef, collisionPadding: roomPadding } = useOverlayRoom<HTMLDivElement>(ref)
+  const fade = useOverflowFade<HTMLDivElement>()
   return (
     <OverlayPortal portal={SelectPrimitive.Portal}>
       <SelectPrimitive.Content
         data-slot="select-content"
         position="popper"
         align="start"
-        sideOffset={2}
+        sideOffset={OVERLAY_OFFSET}
+        collisionPadding={roomPadding}
+        hideWhenDetached
         className={cn(
-          'k-text-body z-50 box-border max-h-[min(var(--radix-select-content-available-height),calc(100dvh-16px))] min-w-[var(--radix-select-trigger-width)] overflow-y-auto rounded-[var(--radius-overlay)] border border-(color:--k-overlay-compact-borderColor) bg-(--k-surface-overlay-background) p-1 text-(color:--k-content-body-foreground) shadow-(--k-overlay-compact-shadow) outline-0',
+          'k-text-body z-50 box-border max-h-(--radix-select-content-available-height) min-w-[var(--radix-select-trigger-width)] overflow-y-auto rounded-[var(--radius-overlay)] border border-(color:--k-overlay-compact-borderColor) bg-(--k-surface-overlay-background) p-1 text-(color:--k-content-body-foreground) shadow-(--k-overlay-compact-shadow) outline-0',
           className,
         )}
         {...props}
+        ref={roomRef}
       >
-        <SelectPrimitive.Viewport>{children}</SelectPrimitive.Viewport>
+        {/* 滚动的是 Viewport（Radix 给它 overflow:auto），渐隐挂在它上面。 */}
+        <SelectPrimitive.Viewport ref={fade} className="k-fade">
+          {children}
+        </SelectPrimitive.Viewport>
       </SelectPrimitive.Content>
     </OverlayPortal>
   )

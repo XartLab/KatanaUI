@@ -439,7 +439,7 @@ export function BrushChart({
             <span className="k-plot-cross" data-slot="brush-cross" style={{ left: pct(plot.xAt(active)) }} />
             <LcdTooltip
               style={{ left: pct(plot.xAt(active)), top: 0 }}
-              side={active > lastTick / 2 ? 'left' : 'right'}
+              side="auto"
               title={formatX(window[0] + active)}
               rows={[{ key: 'v', label, value: valueText(value) }]}
             />

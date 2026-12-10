@@ -4,9 +4,10 @@
 import { Tooltip as TooltipPrimitive } from 'radix-ui'
 import { createContext, useContext, type ComponentProps, type ReactNode } from 'react'
 import { cn } from '../lib/cn.ts'
+import { OVERLAY_OFFSET, useOverlayRoom } from '../lib/overlay-room.ts'
 import { OverlayPortal } from '../lib/overlay.tsx'
 
-// 提示：照 OpenMarket q-tooltip。6px 8px 内边 · 圆角 6 · 最深底 + 细边 · 0 2 10 阴影；没有小箭头。
+// 提示：照 OpenMarket q-tooltip。6px 8px 内边 · 圆角 6 · 最深底 + 细边 · 0 2 10 阴影；默认没有小箭头（arrow 打开后箭头始终对准触发器中心）。离触发器 8px（#382）。
 // 内容里有快捷键键帽（.k-kbd）时压成浅色块：照 OpenMarket 提示里的 kbd。
 // 提示的外观类单独导出一份：应用里有不经过 React 的地方（图表的 Vega 悬停提示）要画同样的框。
 // 悬停时间在这里统一（#251 批 A，kubai Vibe Design Tips 025「悬停时间」）：停 500ms 才出，扫过一排按钮不弹；
@@ -60,19 +61,31 @@ function TooltipTrigger({ ...props }: ComponentProps<typeof TooltipPrimitive.Tri
 
 function TooltipContent({
   className,
-  sideOffset = 6,
+  sideOffset = OVERLAY_OFFSET,
   children,
+  arrow = false,
+  ref,
   ...props
-}: ComponentProps<typeof TooltipPrimitive.Content>) {
+}: ComponentProps<typeof TooltipPrimitive.Content> & {
+  /** Draw a small arrow pointing at the trigger's center; it stays on the center when the tooltip is shifted to fit (#382). 默认没有箭头（OpenMarket 的样子）。 */
+  arrow?: boolean
+}) {
+  const { attach: roomRef, collisionPadding: roomPadding } = useOverlayRoom<HTMLDivElement>(ref)
   return (
     <OverlayPortal portal={TooltipPrimitive.Portal}>
       <TooltipPrimitive.Content
         data-slot="tooltip-content"
         sideOffset={sideOffset}
+        collisionPadding={roomPadding}
+        hideWhenDetached
         className={cn(tooltipContentClass, 'pointer-events-none', className)}
         {...props}
+        ref={roomRef}
       >
         {children}
+        {arrow ? (
+          <TooltipPrimitive.Arrow data-slot="tooltip-arrow" className="fill-(--k-surface-sunken-background)" />
+        ) : null}
       </TooltipPrimitive.Content>
     </OverlayPortal>
   )
