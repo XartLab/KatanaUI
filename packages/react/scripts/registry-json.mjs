@@ -25,6 +25,10 @@ const INTERNAL = {
   'trigger-morph':
     'DropdownMenuContent 的 morph：量触发按钮相对菜单的位移、缩放与圆角补偿写成变量，菜单从按钮本身长出来、收起缩回按钮（useTriggerMorph、morphVars）。',
   'label-fit': 'SVG 里名字放不下时的中间截断：量字宽，保留末尾几个字，前面截成省略号（山脊图、斜率图、分层图共用）。',
+  'command-steps':
+    'CommandPalette 的步骤页：头部句子（命令名加已选标签）、筛选框、多选清单（role=checkbox，全选三态）或调用方的内容、脚栏（已选数、返回、主操作）。',
+  'command-steps-model':
+    'CommandPalette 多步命令的纯逻辑：按输入筛选选项、勾选与全选三态、头部标签折叠、步骤退一步时选择怎么清。',
   'tag-input-model':
     'TagInput 的纯逻辑：草稿与粘贴的拆分（逗号、分号、换行、制表符）、判重（不分大小写）、校验与上限，以及键盘在标签之间怎么走。',
   'tag-combobox-model':
