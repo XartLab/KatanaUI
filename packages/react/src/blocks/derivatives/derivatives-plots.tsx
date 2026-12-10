@@ -545,7 +545,7 @@ export function PlotArea({
             <span className="k-plot-cross" data-slot="derivatives-cross" style={{ left: pct(first.xAt(active)) }} />
             <LcdTooltip
               style={{ left: pct(first.xAt(active)), top: 0 }}
-              side={active > (spec.count - 1) / 2 ? 'left' : 'right'}
+              side="auto"
               title={stamp}
               rows={rows(active)}
             />

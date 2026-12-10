@@ -4,6 +4,7 @@ import { ExternalLink } from 'lucide-react'
 import { Popover as PopoverPrimitive } from 'radix-ui'
 import type { ReactNode } from 'react'
 import { cn } from '../lib/cn.ts'
+import { OVERLAY_OFFSET, useOverflowFade, useOverlayRoom } from '../lib/overlay-room.ts'
 import { OverlayPortal } from '../lib/overlay.tsx'
 import { Button } from '../primitives/button.tsx'
 
@@ -54,6 +55,8 @@ export function RichPopover({
   align = 'center',
   className,
 }: RichPopoverProps) {
+  const { attach: roomRef, collisionPadding: roomPadding } = useOverlayRoom<HTMLDivElement>()
+  const fade = useOverflowFade<HTMLDivElement>()
   return (
     <PopoverPrimitive.Root>
       <PopoverPrimitive.Trigger asChild>{trigger}</PopoverPrimitive.Trigger>
@@ -62,43 +65,52 @@ export function RichPopover({
           data-slot="rich-popover-content"
           side={side}
           align={align}
-          sideOffset={8}
-          className={cn('k-mat-overlay k-text-body z-50 w-72 p-3 text-ink-2 outline-0', className)}
+          sideOffset={OVERLAY_OFFSET}
+          collisionPadding={roomPadding}
+          hideWhenDetached
+          ref={roomRef}
+          // 带小尖角：尖角画在外层的外沿，外层不能 overflow（会裁掉尖角）；限高后滚动的是里面那层（p-3 也在里层）。
+          className={cn(
+            'k-mat-overlay k-text-body z-50 flex max-h-(--radix-popper-available-height) w-72 flex-col text-ink-2 outline-0',
+            className,
+          )}
         >
-          <div className="k-text-data flex items-center gap-2 text-ink">
-            {icon}
-            {href ? (
-              <a
-                href={href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-ink hover:underline"
-              >
-                <span>{title}</span>
-                <ExternalLink size={12} aria-label={hrefLabel} className="opacity-70" />
-              </a>
-            ) : (
-              <span>{title}</span>
-            )}
-          </div>
-          {description ? <div className="mt-2 text-ink-3">{description}</div> : null}
-          {meta || actionLabel ? (
-            <div className="mt-3 flex items-center justify-between gap-3">
-              {meta ? (
-                <span className="k-text-caption inline-flex items-center gap-1 rounded-[var(--radius-pill)] bg-alpha-white-6 px-2.5 py-0.5 text-ink-2 tabular-nums">
-                  {meta}
-                </span>
+          <div ref={fade} data-slot="rich-popover-body" className="k-fade min-h-0 flex-1 overflow-y-auto p-3">
+            <div className="k-text-data flex items-center gap-2 text-ink">
+              {icon}
+              {href ? (
+                <a
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 text-ink hover:underline"
+                >
+                  <span>{title}</span>
+                  <ExternalLink size={12} aria-label={hrefLabel} className="opacity-70" />
+                </a>
               ) : (
-                <span />
+                <span>{title}</span>
               )}
-              {actionLabel ? (
-                <Button size="sm" variant="primary" onClick={onAction}>
-                  {actionIcon}
-                  {actionLabel}
-                </Button>
-              ) : null}
             </div>
-          ) : null}
+            {description ? <div className="mt-2 text-ink-3">{description}</div> : null}
+            {meta || actionLabel ? (
+              <div className="mt-3 flex items-center justify-between gap-3">
+                {meta ? (
+                  <span className="k-text-caption inline-flex items-center gap-1 rounded-[var(--radius-pill)] bg-alpha-white-6 px-2.5 py-0.5 text-ink-2 tabular-nums">
+                    {meta}
+                  </span>
+                ) : (
+                  <span />
+                )}
+                {actionLabel ? (
+                  <Button size="sm" variant="primary" onClick={onAction}>
+                    {actionIcon}
+                    {actionLabel}
+                  </Button>
+                ) : null}
+              </div>
+            ) : null}
+          </div>
           <PopoverPrimitive.Arrow className="fill-surface-4" />
         </PopoverPrimitive.Content>
       </OverlayPortal>

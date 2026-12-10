@@ -364,7 +364,7 @@ export function QuantileLayers({
           {at !== null && (
             <LcdTooltip
               title={formatX(at)}
-              side={at > count * 0.6 ? 'left' : 'right'}
+              side="auto"
               style={{ left: pct(plot.xAt(at)), top: 8 }}
               rows={rowsAt(at, tooltipMode)}
             />

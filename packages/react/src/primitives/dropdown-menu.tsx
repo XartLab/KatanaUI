@@ -5,7 +5,9 @@ import { DropdownMenu as DropdownMenuPrimitive } from 'radix-ui'
 import { useContext, type ComponentProps } from 'react'
 import { MenuKindContext } from './menu-kind.ts'
 import { cn } from '../lib/cn.ts'
+import { useOverlayRoom } from '../lib/overlay-room.ts'
 import { OverlayPortal } from '../lib/overlay.tsx'
+import { AnchorContext, useAnchorRef, useDismissableOpen } from '../lib/scroll-dismiss.ts'
 import { useTriggerMorph } from '../lib/trigger-morph.ts'
 import {
   MENU_SIDE_OFFSET,
@@ -31,16 +33,31 @@ import {
 // 菜单名：调用方给了 aria-label 就用它。Radix 默认给内容挂 aria-labelledby 指向触发器，而 aria-labelledby 压过 aria-label，
 // 读屏器与 getByRole('menu', { name }) 读到的就成了触发器的名字（2026-11-13 实测），所以给了 aria-label 就把 aria-labelledby 去掉。
 
-function DropdownMenu({ ...props }: ComponentProps<typeof DropdownMenuPrimitive.Root>) {
-  return <DropdownMenuPrimitive.Root data-slot="dropdown-menu" {...props} />
+// 菜单外滚动页面（装着触发器的容器一滚），菜单即刻收起（#382，vibedesign 026）；模态菜单（默认）Radix 本来就锁了滚动，这条管 modal={false} 的。
+function DropdownMenu({
+  open: openProp,
+  defaultOpen = false,
+  onOpenChange,
+  closeOnScroll = true,
+  ...props
+}: ComponentProps<typeof DropdownMenuPrimitive.Root> & {
+  /** Closes the menu when the page or a container holding its trigger scrolls. */
+  closeOnScroll?: boolean
+}) {
+  const { open, setOpen, anchor } = useDismissableOpen(openProp, defaultOpen, onOpenChange, closeOnScroll)
+  return (
+    <AnchorContext value={anchor}>
+      <DropdownMenuPrimitive.Root data-slot="dropdown-menu" open={open} onOpenChange={setOpen} {...props} />
+    </AnchorContext>
+  )
 }
 
 function DropdownMenuPortal({ ...props }: ComponentProps<typeof DropdownMenuPrimitive.Portal>) {
   return <DropdownMenuPrimitive.Portal data-slot="dropdown-menu-portal" {...props} />
 }
 
-function DropdownMenuTrigger({ ...props }: ComponentProps<typeof DropdownMenuPrimitive.Trigger>) {
-  return <DropdownMenuPrimitive.Trigger data-slot="dropdown-menu-trigger" {...props} />
+function DropdownMenuTrigger({ ref, ...props }: ComponentProps<typeof DropdownMenuPrimitive.Trigger>) {
+  return <DropdownMenuPrimitive.Trigger ref={useAnchorRef(ref)} data-slot="dropdown-menu-trigger" {...props} />
 }
 
 /**
@@ -57,7 +74,8 @@ function DropdownMenuContent({
   morph?: boolean
 }) {
   const shape = useTriggerMorph(morph)
-  const cascade = useCascade(props, shape.ref)
+  const { attach: roomRef, collisionPadding: roomPadding } = useOverlayRoom<HTMLDivElement>(undefined, shape.ref)
+  const cascade = useCascade(props, roomRef)
   return (
     // 两个上下文包在 Portal 外面：Radix 菜单的 Portal 用 Presence 包着它的直接子元素等退场动画（asChild 把 ref 挂到子元素上），
     // 子元素要是上下文 Provider 就挂不上 ref，Presence 量不到动画、收起时当场卸载，退场动画从来没播过（连续性审查 2026-12-06 实测）。
@@ -68,6 +86,8 @@ function DropdownMenuContent({
             data-slot="dropdown-menu-content"
             data-morph={morph ? '' : undefined}
             sideOffset={shape.sideOffset ?? sideOffset}
+            collisionPadding={roomPadding}
+            hideWhenDetached
             className={cn(menuContainerClass, className)}
             {...(props['aria-label'] ? { 'aria-labelledby': undefined } : {})}
             // role="presentation" 的容器（里面另有 role=menu 的列表，面板目录）不能带 aria-orientation（axe aria-allowed-attr）。
@@ -237,10 +257,12 @@ function DropdownMenuSubContent({
   alignOffset = SUBMENU_ALIGN_OFFSET,
   onEscapeKeyDown,
   onFocusOutside,
+  ref,
   ...props
 }: ComponentProps<typeof DropdownMenuPrimitive.SubContent>) {
   const sub = useContext(SubStateContext)
   const cascade = useContext(CascadeContext)
+  const { attach: roomRef, collisionPadding: roomPadding } = useOverlayRoom<HTMLDivElement>(ref)
   return (
     <OverlayPortal portal={DropdownMenuPrimitive.Portal}>
       <DropdownMenuPrimitive.SubContent
@@ -256,11 +278,13 @@ function DropdownMenuSubContent({
         }}
         sideOffset={sideOffset}
         alignOffset={alignOffset}
+        collisionPadding={roomPadding}
         className={cn(menuContainerClass, className)}
         {...(props['aria-label'] ? { 'aria-labelledby': undefined } : {})}
         // role="presentation" 的容器（里面另有 role=menu 的列表，面板目录）不能带 aria-orientation（axe aria-allowed-attr）。
         {...(props.role === 'presentation' ? { 'aria-orientation': undefined } : {})}
         {...props}
+        ref={roomRef}
       />
     </OverlayPortal>
   )

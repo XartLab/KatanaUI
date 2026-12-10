@@ -69,6 +69,7 @@ export const FOUNDATION_PAGES = [
   { id: 'choosing-container', title: '读数、卡片还是表', section: 'decisions' },
   { id: 'choosing-overlay', title: '弹层怎么选', section: 'decisions' },
   { id: 'state-changes', title: '状态切换', section: 'decisions' },
+  { id: 'overlay-room', title: '浮层避让', section: 'decisions' },
 ] as const
 export type FoundationId = (typeof FOUNDATION_PAGES)[number]['id']
 export const FOUNDATION_SECTIONS = [

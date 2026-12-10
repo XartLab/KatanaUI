@@ -1,0 +1,43 @@
+/* 浮层避让（#382，vibedesign 026）：被截断的那一边渐隐，Dialog 的标题线只在正文滚到标题下才出。
+   属性由 lib/overlay-room.ts 的 useOverflowFade 写在滚动容器上：data-overlay-fade="top" / "bottom" / "top bottom"，只在内容真的溢出、没滚到那头时有。
+   渐隐带高 16px（= OVERLAY_EDGE）；容器自己的 1px 边留在渐隐之外，框不跟着淡。 */
+.k-fade[data-overlay-fade~='top'],
+.k-fade[data-overlay-fade~='bottom'] {
+  --k-fade-size: 16px;
+  --k-fade-border: 1px;
+}
+.k-fade[data-overlay-fade='top'] {
+  mask-image: linear-gradient(
+    to bottom,
+    black var(--k-fade-border),
+    transparent var(--k-fade-border),
+    black calc(var(--k-fade-border) + var(--k-fade-size))
+  );
+}
+.k-fade[data-overlay-fade='bottom'] {
+  mask-image: linear-gradient(
+    to top,
+    black var(--k-fade-border),
+    transparent var(--k-fade-border),
+    black calc(var(--k-fade-border) + var(--k-fade-size))
+  );
+}
+.k-fade[data-overlay-fade='top bottom'] {
+  mask-image: linear-gradient(
+    to bottom,
+    black var(--k-fade-border),
+    transparent var(--k-fade-border),
+    black calc(var(--k-fade-border) + var(--k-fade-size)),
+    black calc(100% - var(--k-fade-border) - var(--k-fade-size)),
+    transparent calc(100% - var(--k-fade-border)),
+    black calc(100% - var(--k-fade-border))
+  );
+}
+
+/* Dialog / AlertDialog：标题底下的 1px 线平时不画，正文滚进标题下面才出现（正文被滚走了一截 = 正文的 data-overlay-fade 带 top）；出现时的颜色还是各主题原来给的。
+   只管件自己的 DialogHeader / AlertDialogHeader；应用里手写的 .k-dlg-head 不动。写两遍 .k-dlg 抬高优先级，压过 graphite.css 里按主题写的 .k-dlg-head 底线色。 */
+:root
+  .k-dlg.k-dlg:not(:has([data-overlay-fade~='top']))
+  :is([data-slot='dialog-header'], [data-slot='alert-dialog-header']) {
+  border-bottom-color: transparent;
+}

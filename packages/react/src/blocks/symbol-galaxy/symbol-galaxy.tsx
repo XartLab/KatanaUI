@@ -345,7 +345,7 @@ export function SymbolGalaxy({
           <div className="k-galaxy-tip" aria-hidden="true">
             <LcdTooltip
               {...tooltip(shownNode)}
-              side={shownPlace.x > GALAXY_W * 0.6 ? 'left' : 'right'}
+              side="auto"
               style={{ left: `${(shownPlace.x / GALAXY_W) * 100}%`, top: `${(shownPlace.y / GALAXY_H) * 100}%` }}
             />
           </div>

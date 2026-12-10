@@ -6,11 +6,12 @@ import { Dialog as DialogPrimitive } from 'radix-ui'
 import type { ComponentProps } from 'react'
 import { cn } from '../lib/cn.ts'
 import { useOpenerFocus } from '../lib/opener-focus.ts'
+import { useOverflowFade } from '../lib/overlay-room.ts'
 import { OverlayPortal } from '../lib/overlay.tsx'
 import { Button } from './button.tsx'
 
-// 对话框：照 OpenMarket 高级设置。宽 560（窄屏留 12 边）· 圆角 14 · 9% 白边 · 0 2 4 + 0 24 70 阴影；
-// 标题栏 50 高、底下一道 6% 白线；正文 16 24 24；脚栏 12 16、顶上一道线。Esc 关、焦点锁在里面、关了回到触发处都是 Radix 做的。
+// 对话框：照 OpenMarket 高级设置。宽 560（窄屏四边留 16，#382 浮层避让）· 圆角 14 · 9% 白边 · 0 2 4 + 0 24 70 阴影；
+// 标题栏 50 高、底下的 6% 白线只在正文滚到标题下才出现（#382，vibedesign 026；theme/overlay-room.css）；正文 16 24 24；脚栏 12 16、顶上一道线。Esc 关、焦点锁在里面、关了回到触发处都是 Radix 做的。
 function Dialog({ ...props }: ComponentProps<typeof DialogPrimitive.Root>) {
   return <DialogPrimitive.Root data-slot="dialog" {...props} />
 }
@@ -70,7 +71,7 @@ function DialogContent({
           bare
             ? 'z-41 outline-0'
             : [
-                'k-dlg k-text-body fixed top-1/2 left-1/2 z-41 flex max-h-[calc(100dvh-24px)] w-[min(560px,calc(100vw-24px))] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden',
+                'k-dlg k-text-body fixed top-1/2 left-1/2 z-41 flex max-h-[calc(100dvh-32px)] w-[min(560px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden',
                 'rounded-[var(--radius-dialog)] border border-(color:--k-overlay-dialog-borderColor) bg-(--k-surface-raised-background) leading-[1.45] text-(color:--k-content-primary-foreground) outline-0',
                 'shadow-(--k-overlay-dialog-shadow)',
               ],
@@ -109,6 +110,7 @@ function DialogHeader({ className, ...props }: ComponentProps<'div'>) {
 function DialogBody({ className, ...props }: ComponentProps<'div'>) {
   return (
     <div
+      ref={useOverflowFade<HTMLDivElement>()}
       data-slot="dialog-body"
       className={cn('k-dlg-body flex min-h-0 flex-1 flex-col gap-2 overflow-auto px-6 pt-4 pb-6', className)}
       {...props}

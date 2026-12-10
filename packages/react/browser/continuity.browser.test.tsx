@@ -2,7 +2,7 @@
 // 连续性（2026-12-06）的行为检查，不截图：量的是过渡真的在动、起点在哪、兄弟怎么跟、能不能中途掉头、键盘是不是即时、减少动态效果时退成什么。
 // 量中间帧的做法：动作之后把相关动画暂停，currentTime 拨到时长的某个比例再读几何（跟 e2e 的 armMidFrame 一个思路）。
 import { describe, expect, test } from 'vite-plus/test'
-import { userEvent } from 'vite-plus/test/browser'
+import { page, userEvent } from 'vite-plus/test/browser'
 import {
   Accordion,
   AccordionContent,
@@ -154,6 +154,8 @@ const translateY = (el: Element) => Number(getComputedStyle(el).translate.split(
 
 describe('弹层：从触发处来、回触发处去；触发器保持按住；退场真的播', () => {
   test('开在下方：起点在上面（朝触发器），开在上方：起点在下面', async () => {
+    // 浮层避让（#382）后菜单离触发器 8px、离视窗 16px：默认 320 高的视口下方放不下 3 项菜单会翻到上面，这条量的是朝向，给足高度。
+    await page.viewport(480, 520)
     await mount(<Menu side="bottom" />)
     await userEvent.click(q('[aria-label="打开"]'))
     await expect.poll(() => q('[role="menu"]').getAnimations().length).toBeGreaterThan(0)

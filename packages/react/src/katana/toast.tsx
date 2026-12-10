@@ -2,6 +2,7 @@
 import { BellRing, XIcon } from 'lucide-react'
 import { useImperativeHandle, useLayoutEffect, useRef, type ComponentProps, type Ref } from 'react'
 import { cn } from '../lib/cn.ts'
+import { OVERLAY_EDGE, useOverlayInsets } from '../lib/overlay-room.ts'
 import type { Severity } from '../lib/severity.ts'
 import { Button } from '../primitives/button.tsx'
 
@@ -37,11 +38,16 @@ export const TOAST_EXIT_MS = 333
 function ToastViewport({
   className,
   position = 'bottom-right',
+  style,
   ...props
 }: ComponentProps<'div'> & {
   /** Which corner: at the bottom corners new toasts stack upward from the window edge, at the top corners downward. */
   position?: ToastPosition
 }) {
+  // 停在固定栏（带 data-overlay-inset 的吸顶 / 吸底栏）里面：离栏 16px（#382，vibedesign 026）；没有栏就是离窗口边 16px。
+  const insets = useOverlayInsets()
+  const top = position.startsWith('top')
+  const inset = top ? insets.top : insets.bottom
   return (
     <div
       role="region"
@@ -50,6 +56,7 @@ function ToastViewport({
       aria-relevant="additions"
       data-slot="toast-viewport"
       data-position={position}
+      style={inset > 0 ? { [top ? 'top' : 'bottom']: OVERLAY_EDGE + inset, ...style } : style}
       className={cn(
         'group/toasts k-toasts fixed z-60 flex w-[min(340px,calc(100vw-32px))] gap-2 outline-0',
         position.startsWith('top') ? 'top-4 flex-col' : 'bottom-4 flex-col-reverse',

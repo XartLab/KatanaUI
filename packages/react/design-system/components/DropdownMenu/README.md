@@ -10,6 +10,10 @@
 
 其余属性透传给 Radix DropdownMenu 的同名部件。
 
+| 属性 | 类型 | 默认 | 说明 |
+| --- | --- | --- | --- |
+| `closeOnScroll` | `boolean` | `true` | Closes the menu when the page or a container holding its trigger scrolls. |
+
 ### DropdownMenuItem
 
 其余属性透传给 Radix DropdownMenu.Item。

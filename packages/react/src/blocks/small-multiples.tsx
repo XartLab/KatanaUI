@@ -246,7 +246,7 @@ export function SmallMultiples({
                     />
                     <LcdTooltip
                       style={{ left: pct(plot.xAt(active)), top: 0 }}
-                      side={active > (item.values.length - 1) / 2 ? 'left' : 'right'}
+                      side="auto"
                       title={formatX?.(active)}
                       rows={[{ key: 'v', label: item.label, value: write(item.values[active]!) }]}
                     />

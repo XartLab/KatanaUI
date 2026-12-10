@@ -22,6 +22,10 @@
 
 其余属性透传给 Radix Tooltip.Content。
 
+| 属性 | 类型 | 默认 | 说明 |
+| --- | --- | --- | --- |
+| `arrow` | `boolean` | `false` | Draw a small arrow pointing at the trigger's center; it stays on the center when the tooltip is shifted to fit (#382). |
+
 ### tooltipContentClass
 
 提示的皮肤类名，应用里自己定位的提示（图表悬停）借它长一个样。
