@@ -65,6 +65,7 @@
 
 | 件 | 等哪个 PR | 合并后要补什么 |
 | --- | --- | --- |
+| HUD 族 A 半边（[hud.md](hud.md)） | XartLab/KatanaUI#376 | 四个新页登记后写 `flows/hud.mjs`，把 rail 切换与页头右对齐变成 `drive hud` |
 | 对照 Salt 补的七件 | XartLab/KatanaUI#104 的补件 PR | 写 `flows/salt-gaps.mjs`，把 [salt-gaps.md](salt-gaps.md) 里手走的几步变成 `drive salt-gaps` |
 
 ## 已走过的记录

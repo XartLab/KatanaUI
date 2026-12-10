@@ -154,3 +154,8 @@ This package is licensed under the MIT License (see LICENSE).
 17. tick-stock-panel（https://github.com/shy3130/tick-stock-panel ，MIT，Copyright (c) 2026 tick-stock-panel contributors；2026-12-05 读 `frontend/src/components/dashboard/widgets.tsx` 的 `EmotionRadar`）
    `src/quant/radar-chart.tsx`、`radar-model.ts` 的画法参照它（轴从正上方顺时针、多边形刻度环、中心写总分）；只取画法，没有搬代码；缺数断开、对照多边形、窄格降级、键盘读轴是我们加的。
    Only the drawing approach of tick-stock-panel's EmotionRadar (MIT) is followed; no code is copied.
+18. design-pipeline（https://github.com/XartLab/design-pipeline ，MIT，Copyright (c) 2026；同组织仓库，2026-12-10 读提交 039d5e9，#376）
+   `src/lib/lettering.ts` 是它的 `skill/tools/template-bank/lettering.cjs`（几何工业字引擎：字形骨架、成对字距、加粗与切角算法、参数与取值范围）逐行移植成 TypeScript，
+   输出与原版逐字一致（`src/lib/lettering.test.ts` 对账）；`src/katana/lettering.tsx`、`hud-title.tsx`、`source-line.tsx`、`slogan.tsx` 与 SideNav 的 rail 变体
+   的版式照它 `examples/arknights-endfield-ui-kit` 的 GRAMMAR.md 与 NavRail / PageTitle 的做法，样式按本包的 token 重写，没有搬它的 CSS。
+   The lettering engine is a line-by-line TypeScript port of design-pipeline's lettering.cjs (MIT, same organisation); the HUD layout follows its UI-kit grammar.

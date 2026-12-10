@@ -37,6 +37,10 @@ import { AgentRecapUsage } from '../gallery/usage/AgentRecapUsage.tsx'
 import { AwaySummaryUsage } from '../gallery/usage/AwaySummaryUsage.tsx'
 import { DataGridUsage } from '../gallery/usage/DataGridUsage.tsx'
 import { mount } from './render.tsx'
+import { HudTitle } from '../src/katana/hud-title.tsx'
+import { Lettering } from '../src/katana/lettering.tsx'
+import { setText } from '../src/lib/lettering.ts'
+import { SideNavRailDemo } from '../gallery/pages/hud.tsx'
 
 // render.tsx 在根上写 data-motion="system"；量的是默认的完整动效，每条先删、测完还原。
 beforeEach(() => {
@@ -635,5 +639,61 @@ describe('多选：表头原地换成选中栏，表体不下移', () => {
     expect(rect(head)).toEqual(before)
     expect(document.activeElement).toBe(q('[data-slot="data-grid-body"]'))
     expect(q('[role="status"]').textContent).toBe('')
+  })
+})
+
+describe('HUD 族（#376）：出血、右对齐、字宽都是算得出的', () => {
+  test('SideNav rail：当前项左缘 = 容器左缘，右缘 = 容器右缘（尖角在项内）', async () => {
+    await mount(<SideNavRailDemo />)
+    const host = q('[data-slot="side-nav"]')
+    const current = q('[data-slot="side-nav"] [aria-current="page"]')
+    expect(current.getBoundingClientRect().left).toBe(host.getBoundingClientRect().left)
+    expect(Math.abs(current.getBoundingClientRect().right - host.getBoundingClientRect().right)).toBeLessThanOrEqual(1)
+    // 换当前项：新当前项照样贴左缘，旧的没有底。
+    await userEvent.click(q('[data-nav-id="positions"]'))
+    const next = q('[data-slot="side-nav"] [aria-current="page"]')
+    expect(next.dataset.navId).toBe('positions')
+    expect(next.getBoundingClientRect().left).toBe(host.getBoundingClientRect().left)
+    // 底色走 --dur-hover 的过渡，等它落定。
+    await expect.poll(() => getComputedStyle(q('[data-nav-id="run"]')).backgroundColor).toBe('rgba(0, 0, 0, 0)')
+  })
+
+  test('HudTitle：] 的右缘 = 容器右缘（±1px），短标题与超长换行的标题都是', async () => {
+    for (const title of ['运行中心', '跨市场多因子统计套利组合实盘运行监控与风险敞口复核中心（含港股通与北交所）']) {
+      await mount(
+        <div data-testid="box" style={{ width: 360 }}>
+          <HudTitle page="自动化运行 · 一屏总览" title={title} meta={<span>SIM</span>} />
+        </div>,
+      )
+      const right = q('[data-testid="box"]').getBoundingClientRect().right
+      expect(Math.abs(q('[data-slot="hud-title-close"]').getBoundingClientRect().right - right)).toBeLessThanOrEqual(1)
+      expect(
+        Math.abs(q('[data-slot="hud-title-meta"] > span').getBoundingClientRect().right - right),
+      ).toBeLessThanOrEqual(1)
+      expect(Math.abs(q('[data-slot="hud-title-page"]').getBoundingClientRect().right - right)).toBeLessThanOrEqual(1)
+    }
+  })
+
+  test('Lettering：svg 的宽 = 纯函数 setText 算出的 width（±1px）', async () => {
+    const cases = [
+      ['K-03', 12, {}],
+      ['KATANA', 24, {}],
+      ['SIM', 16, { glyphWidth: 0.46, stroke: 0.15, chamfer: 0.12 }],
+      ['//', 9, {}],
+    ] as const
+    await mount(
+      <div style={{ display: 'flex', gap: 8 }}>
+        {cases.map(([text, height, props]) => (
+          <Lettering key={text} text={text} height={height} {...props} />
+        ))}
+      </div>,
+    )
+    const svgs = document.querySelectorAll<SVGSVGElement>('svg[data-slot="lettering"]')
+    cases.forEach(([text, height, props], index) => {
+      const p = props as { glyphWidth?: number; stroke?: number; chamfer?: number }
+      const expected = setText(text, height, { width: p.glyphWidth, stroke: p.stroke, chamfer: p.chamfer }).width
+      expect(Math.abs(svgs[index]!.getBoundingClientRect().width - expected), text).toBeLessThanOrEqual(1)
+      expect(svgs[index]!.getBoundingClientRect().height).toBe(height)
+    })
   })
 })
