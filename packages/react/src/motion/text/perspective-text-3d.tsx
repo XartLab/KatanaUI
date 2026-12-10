@@ -4,6 +4,7 @@
 import { motion, useScroll, useSpring, useTransform } from 'motion/react'
 import { Fragment, useEffect, useRef, useState, type RefObject } from 'react'
 import { cn } from '../../lib/cn.ts'
+import { settle } from '../../lib/motion.ts'
 
 export type PerspectiveTextDriver = 'scroll' | 'pointer' | 'static'
 export type PerspectiveTextSplit = 'lines' | 'words'
@@ -31,9 +32,8 @@ export type PerspectiveText3DProps = {
   text?: string
 }
 
-// 来源：SmoothUI 原件的默认值与弹簧。
+// 来源：SmoothUI 原件的默认值；弹簧走令牌 settle（滚动与指针跟随，#356）。
 const POINTER_RANGE = 2
-const SPRING = { bounce: 0.1, duration: 0.25, type: 'spring' as const }
 
 /** 切成要错开深度的段：按词，或按换行（没有换行就是整段一块）。 */
 export function splitDepthSegments(content: string, split: PerspectiveTextSplit): string[] {
@@ -79,8 +79,8 @@ export function PerspectiveText3D({
   }, [driver, rotateX, rotateY])
 
   const { scrollYProgress } = useScroll({ container, target: wrapper })
-  const scrollX = useSpring(useTransform(scrollYProgress, [0, 1], [rotateX, -rotateX]), SPRING)
-  const scrollY = useSpring(useTransform(scrollYProgress, [0, 1], [-rotateY, rotateY]), SPRING)
+  const scrollX = useSpring(useTransform(scrollYProgress, [0, 1], [rotateX, -rotateX]), settle)
+  const scrollY = useSpring(useTransform(scrollYProgress, [0, 1], [-rotateY, rotateY]), settle)
 
   const segments = splitDepthSegments(content, split)
   const mid = (segments.length - 1) / 2
@@ -103,7 +103,7 @@ export function PerspectiveText3D({
           transformStyle: 'preserve-3d',
           ...(driver === 'scroll' ? { rotateX: scrollX, rotateY: scrollY } : {}),
         }}
-        transition={SPRING}
+        transition={settle}
       >
         {segments.map((segment, index) => (
           <Fragment key={`${index}-${segment}`}>

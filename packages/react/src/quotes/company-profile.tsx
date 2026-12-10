@@ -107,7 +107,7 @@ export function CompanyProfile({
               {(clamped || expanded) && (
                 <button
                   type="button"
-                  className="k-profile-toggle"
+                  className="k-profile-toggle k-press-flat"
                   aria-expanded={expanded}
                   aria-controls={bodyId}
                   onClick={() => setExpanded(!expanded)}

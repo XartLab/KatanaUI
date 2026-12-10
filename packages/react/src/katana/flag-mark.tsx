@@ -89,7 +89,7 @@ export function FlagMark({ flag, onToggle, label, focusable = true, alwaysShown,
   return (
     <button
       type="button"
-      className={classes}
+      className={cn('k-press-flat', classes)}
       aria-label={label}
       aria-pressed={flag !== undefined}
       title={flag ? `${label}: ${flag.label}` : label}
@@ -243,7 +243,7 @@ export function FlagFilter({ flags, label, itemLabel, showEmpty, className }: Fl
           <button
             key={flag.id}
             type="button"
-            className="k-flag-filter-item"
+            className="k-flag-filter-item k-press-flat"
             aria-pressed={pressed}
             aria-label={itemLabel ? itemLabel(flag, count) : `${flag.label} (${count})`}
             title={itemLabel ? itemLabel(flag, count) : `${flag.label} (${count})`}

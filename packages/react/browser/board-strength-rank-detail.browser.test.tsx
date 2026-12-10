@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 // BoardStrengthRank 可展开明细的行为（不截图）：键盘触发的展开不播动画；收起半路行离开排名时不留下「收起中」的残留。
 // 用真键盘与真点击在浏览器里走（KatanaUI #318 审查的两条）。示例数据，不是行情。
+import { frameData, MotionGlobalConfig, processFrame } from 'motion/react'
 import { useState } from 'react'
 import { afterEach, describe, expect, test } from 'vite-plus/test'
 import { userEvent } from 'vite-plus/test/browser'
@@ -64,24 +65,26 @@ describe('BoardStrengthRank 明细', () => {
     const caret = row('a').querySelector<HTMLElement>('[data-slot="board-caret"]')!
     expect(getComputedStyle(caret).transitionDuration).toBe('0s')
     // 收起，再用指针点开：这回要走弹簧，能采到 0 到全高之间的帧。
-    // 弹簧只有几百毫秒，CI 忙时渲染帧稀、一帧就跨过整段，一次采不到中间帧不算错：最多点开收起五次，只要有一次采到就行（键盘那半仍是「一次都不许有」，不放宽）。
+    // 弹簧按真实时间走，CI 忙时两帧之间就跨过整段，靠采样会假红（main 上 4 次红 3 次）。
+    // 这一半改用 motion 的手动计时：时钟停住，测试按 16ms 一步推进，每步量一次高度，跟机器忙不忙无关。
     await userEvent.keyboard('{Enter}')
     await wait(50)
     expect(detail()).toBeNull()
-    let sawMiddle = false
-    for (let attempt = 0; attempt < 5 && !sawMiddle; attempt += 1) {
-      const stop = recordHeights()
+    MotionGlobalConfig.useManualTiming = true
+    try {
       await userEvent.click(row('a'))
-      const heights = await stop()
-      expect(heights.at(-1)).toBeGreaterThanOrEqual(79)
-      sawMiddle = heights.some((h) => h > 0 && h < 79)
-      if (!sawMiddle) {
-        await userEvent.click(row('a'))
-        // 收起的弹簧在忙机上走得慢，等它真正卸掉再点下一轮。
-        await expect.poll(() => detail(), { timeout: 15_000 }).toBeNull()
+      await expect.poll(() => detail()).not.toBeNull()
+      await frame()
+      const stepped: number[] = []
+      for (let step = 0; step < 120; step += 1) {
+        processFrame(frameData.timestamp + 16)
+        stepped.push(Math.round(detail()!.getBoundingClientRect().height))
       }
+      expect(stepped.at(-1)).toBeGreaterThanOrEqual(79)
+      expect(stepped.some((h) => h > 0 && h < 79)).toBe(true)
+    } finally {
+      MotionGlobalConfig.useManualTiming = false
     }
-    expect(sawMiddle).toBe(true)
     expect(getComputedStyle(caret).transitionDuration).not.toBe('0s')
   })
 

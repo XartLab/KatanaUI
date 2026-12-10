@@ -78,7 +78,7 @@ function MorphToggle({
         aria-hidden
         className={cn(
           'pointer-events-none relative rounded-full bg-(--k-selectable-track-background) shadow-[inset_0_0_0_1px_var(--k-selectable-track-borderColor)]',
-          'transition-[background-color,box-shadow] duration-150 group-enabled:group-hover:bg-(--k-selectable-track-background-hover)',
+          'transition-[background-color,box-shadow] duration-(--dur-hover) ease-(--ease-hover) group-enabled:group-hover:bg-(--k-selectable-track-background-hover)',
           'group-data-[state=checked]:bg-(--k-selectable-bold-background-selected) group-data-[state=checked]:shadow-none group-data-[state=checked]:group-enabled:group-hover:bg-(--k-selectable-bold-background-selectedHover)',
           dims.track,
         )}

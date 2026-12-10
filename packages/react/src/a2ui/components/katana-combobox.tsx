@@ -98,7 +98,7 @@ export const KatanaCombobox = createComponentImplementation(KatanaComboboxApi, (
             </ComboboxList>
           </ComboboxContent>
         </Combobox>
-        {errors.length > 0 ? <FieldError>{errors.join(' ')}</FieldError> : null}
+        <FieldError>{errors.join(' ')}</FieldError>
       </Field>
     </Cell>
   )

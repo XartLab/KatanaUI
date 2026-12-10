@@ -25,8 +25,11 @@ export type AgentRecapLabels = {
   review: string
   undo: string
   redo: string
-  /** Text on a button while its promise is pending. */
-  working: string
+  /**
+   * No longer shown: a busy button keeps its text and shows Button's pending spinner (#353). Kept so existing labels still type-check.
+   * @deprecated 忙碌改用 Button 的 pending（字不换），这条不再显示，留一个版本。
+   */
+  working?: string
   /** Tag after the main action, unless the event has its own; and after an undo. */
   acted: string
   undone: string
@@ -67,6 +70,7 @@ export type AgentRecapProps = {
 }
 
 type CardState = 'idle' | 'working' | 'acted' | 'undone'
+type Op = 'review' | 'primary' | 'undo' | 'redo'
 
 export function AgentRecap({
   events,
@@ -82,6 +86,8 @@ export function AgentRecap({
   className,
 }: AgentRecapProps) {
   const [states, setStates] = useState<Readonly<Record<string, CardState>>>({})
+  // 在跑的是哪个钮：只有它转圈（Button pending），同一张卡上的别的钮只挡住再按。
+  const [running, setRunning] = useState<Readonly<Record<string, Op>>>({})
   const [hot, setHot] = useState<string | null>(null)
   const [said, setSaid] = useState('')
   const root = useRef<HTMLElement>(null)
@@ -103,7 +109,7 @@ export function AgentRecap({
 
   const stateOf = (id: string): CardState => states[id] ?? 'idle'
   // 一次动作：查看、主动作、撤销、重做；Promise 失败退回原状。只在点击里调。
-  const act = async (event: RecapEvent, op: 'review' | 'primary' | 'undo' | 'redo') => {
+  const act = async (event: RecapEvent, op: Op) => {
     const before = stateOf(event.id)
     const verb =
       op === 'review'
@@ -118,6 +124,7 @@ export function AgentRecap({
     const next: CardState =
       op === 'review' ? before : op === 'undo' ? 'undone' : op === 'redo' && event.kind === 'done' ? 'idle' : 'acted'
     setStates((all) => ({ ...all, [event.id]: 'working' }))
+    setRunning((all) => ({ ...all, [event.id]: op }))
     try {
       if (op === 'review' || op === 'primary') await onAction?.(event, op)
       else if (op === 'undo') await onUndo?.(event)
@@ -134,17 +141,18 @@ export function AgentRecap({
     const state = stateOf(event.id)
     const working = state === 'working'
     const verb = event.kind === 'done' ? null : event.action === undefined ? labels.action[event.kind] : event.action
-    const button = (text: string, op: 'review' | 'primary' | 'undo' | 'redo', next = false) => (
+    // 忙碌用 Button 的 pending（#353）：字与宽度不变、不灰，满 300ms 才出转圈；同卡别的钮 aria-disabled 吞掉再按。
+    const button = (text: string, op: Op, next = false) => (
       <Button
         size="sm"
         variant={text === verb ? 'primary' : 'default'}
         aria-label={labels.named(text, event.title)}
-        aria-busy={working || undefined}
+        pending={working && running[event.id] === op}
         aria-disabled={working || undefined}
         data-next={next ? '' : undefined}
         onClick={() => !working && void act(event, op)}
       >
-        {working ? labels.working : text}
+        {text}
       </Button>
     )
     const tag =

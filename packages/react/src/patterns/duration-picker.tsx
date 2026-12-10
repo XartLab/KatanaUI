@@ -272,7 +272,7 @@ export function DurationPicker({
         onClick={editing ? confirm : start}
         className={cn(
           segment,
-          'w-8 flex-none cursor-pointer justify-center border-l-0 px-0 transition-colors duration-[120ms]',
+          'w-8 flex-none cursor-pointer justify-center border-l-0 px-0 transition-colors duration-(--dur-hover) ease-(--ease-hover)',
           editing && 'border-l',
           'not-disabled:hover:bg-surface-4 not-disabled:hover:text-ink disabled:cursor-not-allowed',
           focusRing,

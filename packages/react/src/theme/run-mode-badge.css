@@ -49,6 +49,7 @@
 
 /* 实盘的点缓缓呼吸；减少动态效果（data-motion，tokens.css 的 data-motion 块）时呼吸幅度乘 --k-motion 归零、点常亮。 */
 .k-run-mode[data-mode='live'] .k-run-mode-glyph {
+  /* motion-ok: 实盘点的呼吸，循环在跑；减少动态效果时由 --k-motion 归零，见上面 */
   animation: k-run-mode-pulse 2s ease-in-out infinite;
 }
 @keyframes k-run-mode-pulse {

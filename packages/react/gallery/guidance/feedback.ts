@@ -54,6 +54,7 @@ const feedback: GuidanceMap = {
       '操作完成这类会自己消失的反馈。',
       '多条提示排在窗口一角。',
       '能撤销的操作（删画线、删自选、撤单后恢复）先做、再弹一条带「撤销」的 toast（ToastAction）；撤销后把同一条改成「已恢复」，约 1.5 秒后收。动作 toast 至少停 5 秒，指针或焦点在上面时暂停（计时在应用的 toast-queue，包里不计时）；可加 ToastCountdown：16px 的空心环随剩余比例变短，不写秒数。出处：kubai Vibe Design Tips 016。',
+      '收起时高度、上下内边距与跟下一条的间距一起折到 0（--dur-snappy，跟 translate 同一条弹簧，TOAST_EXIT_MS 内播完），剩下的连续补位，摘节点时不跳。',
     ],
     avoid: [
       '要用户处理的事用 dialog 或 alert。',

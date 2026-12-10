@@ -61,7 +61,7 @@ function RadioGroupItem({ className, value, ...props }: ComponentProps<typeof Ra
       })}
       className={cn(
         'peer inline-flex size-[14px] shrink-0 cursor-pointer items-center justify-center rounded-full border border-(color:--k-separable-bold-borderColor) bg-(--k-surface-sunken-background) p-0',
-        'shadow-[var(--recess)] transition-colors duration-150',
+        'shadow-[var(--recess)] transition-colors duration-(--dur-hover) ease-(--ease-hover)',
         'data-[state=checked]:border-(color:--k-selectable-bold-background-selected) data-[state=checked]:bg-(--k-selectable-bold-background-selected)',
         // UI SDK 的禁用单选钮是 aria-disabled + data-disabled，没有原生 disabled。
         'disabled:cursor-not-allowed disabled:opacity-40 data-disabled:cursor-not-allowed data-disabled:opacity-40',

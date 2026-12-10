@@ -87,7 +87,7 @@ test('RefreshControl：到点自动刷新、立即刷新、切到不刷新没有
   await expect(demo).toHaveAttribute('data-count', '2')
 
   await demo.getByRole('button', { name: '不刷新' }).click()
-  await expect(demo.locator('[data-slot="refresh-countdown"]')).toHaveCount(0)
+  await expect(demo.locator('[data-slot="refresh-countdown"]')).toBeHidden()
   await page.clock.runFor(30_000)
   await expect(demo).toHaveAttribute('data-count', '2')
 })

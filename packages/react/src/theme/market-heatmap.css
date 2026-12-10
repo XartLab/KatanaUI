@@ -221,10 +221,10 @@
   font-variant-numeric: tabular-nums;
   text-align: center;
   cursor: pointer;
-  /* 时长待定，没实测：颜色 300ms（数据变了、换指标）；提亮、变暗、按下回弹用包里的弹簧 --dur-snappy / --ease-snappy。 */
+  /* 颜色与不透明度走 hover 令牌；提亮、变暗、按下回弹用包里的弹簧 --dur-snappy / --ease-snappy。 */
   transition:
-    background-color 300ms ease-out,
-    color 300ms ease-out,
+    background-color var(--dur-hover) var(--ease-hover),
+    color var(--dur-hover) var(--ease-hover),
     filter var(--dur-snappy) var(--ease-snappy),
     opacity var(--dur-snappy) var(--ease-snappy),
     transform var(--dur-snappy) var(--ease-snappy),
@@ -321,19 +321,19 @@
   /* 位置用弹簧跟过去；首次出现淡入 100ms、离开淡出 160ms（待定，没实测）；刚出现时（data-snap）位置不过渡。 */
   opacity: 0;
   transition:
-    opacity 160ms ease-out,
+    opacity var(--dur-exit) var(--ease-exit),
     left var(--dur-snappy) var(--ease-snappy),
     top var(--dur-snappy) var(--ease-snappy);
 }
 .k-mheat-card[data-open] {
   opacity: 1;
   transition:
-    opacity 100ms ease-out,
+    opacity var(--dur-hover) var(--ease-hover),
     left var(--dur-snappy) var(--ease-snappy),
     top var(--dur-snappy) var(--ease-snappy);
 }
 .k-mheat-card[data-snap] {
-  transition: opacity 100ms ease-out;
+  transition: opacity var(--dur-hover) var(--ease-hover);
 }
 .k-mheat-card-title {
   display: flex;

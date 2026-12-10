@@ -2372,8 +2372,8 @@
         {
           "name": "working",
           "type": "string",
-          "required": true,
-          "description": "Text on a button while its promise is pending."
+          "required": false,
+          "description": "No longer shown: a busy button keeps its text and shows Button's pending spinner (#353)."
         },
         {
           "name": "acted",
@@ -8041,8 +8041,8 @@
         {
           "name": "working",
           "type": "string",
-          "required": true,
-          "description": "Text on a button while its promise is pending."
+          "required": false,
+          "description": "No longer shown: a busy button keeps its text and shows Button's pending spinner (#353)."
         },
         {
           "name": "named",
@@ -11559,7 +11559,22 @@
     "Collapsible": {
       "kind": "component",
       "source": "src/primitives/collapsible.tsx",
-      "props": []
+      "props": [
+        {
+          "name": "as",
+          "type": "ElementType",
+          "required": false,
+          "default": "'div'",
+          "description": "Element the root renders (default div; li inside a tree)."
+        },
+        {
+          "name": "slot",
+          "type": "string",
+          "required": false,
+          "default": "'collapsible'",
+          "description": "data-slot of the root (default collapsible)."
+        }
+      ]
     },
     "CollapsibleContent": {
       "kind": "component",
@@ -11570,6 +11585,20 @@
           "type": "ReactNode",
           "required": false,
           "description": "The panel's content."
+        },
+        {
+          "name": "bare",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "No type style, padding or inner wrapper: className goes on the panel itself and children sit right inside it."
+        },
+        {
+          "name": "as",
+          "type": "ElementType",
+          "required": false,
+          "default": "'div'",
+          "description": "Element the panel renders (default div; ul for a tree group)."
         }
       ]
     },
@@ -11582,6 +11611,20 @@
           "type": "ReactNode",
           "required": false,
           "description": "The heading's content."
+        },
+        {
+          "name": "bare",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "No styles and no chevron of its own: the caller draws the trigger (keeps aria and keyboard-instant)."
+        },
+        {
+          "name": "slot",
+          "type": "string",
+          "required": false,
+          "default": "'collapsible-trigger'",
+          "description": "data-slot of a bare trigger (default collapsible-trigger); lets a component keep its own slot name."
         }
       ]
     },
@@ -15390,6 +15433,12 @@
           "description": "When false, clicking a row neither selects nor opens it and there is no hover tint; only keyboard movement and expanding remain (for tables of mostly buttons)."
         },
         {
+          "name": "selectionActions",
+          "type": "(selected: ReadonlySet<string>) => ReactNode",
+          "required": false,
+          "description": "Bulk actions for the selected rows (#355): when given and the user makes a deliberate multi-selection (2+ rows, or Ctrl/⌘-click, Shift-range, Ctrl+A; a plain click or ↑↓ is navigation and does not show it), a selection bar (\"N selected\", these actions, Clear) cross-fades in over the header, same height, without moving the body."
+        },
+        {
           "name": "interactive",
           "type": "boolean",
           "required": false,
@@ -15612,6 +15661,18 @@
           "type": "(selected: { size: number }) => string",
           "required": true,
           "description": "选了几行（多于一行时读出来）；给对象而不是数，宿主的复数写法好跟原来的文案对上。"
+        },
+        {
+          "name": "selectedCount",
+          "type": "(count: number) => string",
+          "required": false,
+          "description": "Visible count on the selection bar (#355, shown when the grid has selectionActions): \"3 selected\"."
+        },
+        {
+          "name": "clearSelection",
+          "type": "string",
+          "required": false,
+          "description": "选中栏上「清除」按钮的字（清空选择、收起选中栏）；可省，默认 Clear。"
         },
         {
           "name": "rowOrder",
@@ -15908,6 +15969,12 @@
           "description": "When false, clicking a row neither selects nor opens it and there is no hover tint; only keyboard movement and expanding remain (for tables of mostly buttons)."
         },
         {
+          "name": "selectionActions",
+          "type": "(selected: ReadonlySet<string>) => ReactNode",
+          "required": false,
+          "description": "Bulk actions for the selected rows (#355): when given and the user makes a deliberate multi-selection (2+ rows, or Ctrl/⌘-click, Shift-range, Ctrl+A; a plain click or ↑↓ is navigation and does not show it), a selection bar (\"N selected\", these actions, Clear) cross-fades in over the header, same height, without moving the body."
+        },
+        {
           "name": "interactive",
           "type": "boolean",
           "required": false,
@@ -16080,6 +16147,18 @@
           "type": "(selected: { size: number }) => string",
           "required": true,
           "description": "选了几行（多于一行时读出来）；给对象而不是数，宿主的复数写法好跟原来的文案对上。"
+        },
+        {
+          "name": "selectedCount",
+          "type": "(count: number) => string",
+          "required": false,
+          "description": "Visible count on the selection bar (#355, shown when the grid has selectionActions): \"3 selected\"."
+        },
+        {
+          "name": "clearSelection",
+          "type": "string",
+          "required": false,
+          "description": "选中栏上「清除」按钮的字（清空选择、收起选中栏）；可省，默认 Clear。"
         },
         {
           "name": "rowOrder",
@@ -23896,7 +23975,15 @@
     "FieldError": {
       "kind": "component",
       "source": "src/primitives/field.tsx",
-      "props": []
+      "props": [
+        {
+          "name": "reserve",
+          "type": "FieldErrorReserve",
+          "required": false,
+          "default": "'expand'",
+          "description": "How the error takes its room: 'expand' (default) opens from zero height and closes back; 'line' keeps one line reserved and only toggles visibility."
+        }
+      ]
     },
     "FieldGroup": {
       "kind": "component",
@@ -28119,7 +28206,7 @@
           "type": "number",
           "required": false,
           "default": "0.25",
-          "description": "Duration of the morph in seconds."
+          "description": "Base for the content fade-in and the close delay, in seconds."
         },
         {
           "name": "className",
@@ -28191,7 +28278,7 @@
           "name": "speed",
           "type": "number",
           "required": false,
-          "description": "Duration of the morph in seconds."
+          "description": "Base for the content fade-in and the close delay, in seconds."
         },
         {
           "name": "className",
@@ -38040,8 +38127,7 @@
           "name": "duration",
           "type": "number",
           "required": false,
-          "default": "DEFAULT_DURATION",
-          "description": "Seconds the shapes take to change."
+          "description": "Deprecated and ignored: the shapes now move on the snappy token (#356)."
         },
         {
           "name": "label",
@@ -42525,7 +42611,13 @@
           "name": "lockedReason",
           "type": "string",
           "required": false,
-          "description": "Why trading is locked, written under each submit button and read as its description; shown only while locked."
+          "description": "Why trading is locked, written under each submit button and read as its description; shown only while locked, its line kept reserved while unlocked."
+        },
+        {
+          "name": "submitting",
+          "type": "boolean | OrderSide",
+          "required": false,
+          "description": "An order is on its way: true for both columns, or the side being sent."
         },
         {
           "name": "labels",
@@ -48663,7 +48755,7 @@
           "name": "busyLabel",
           "type": "string",
           "required": true,
-          "description": "Shown instead of the track while busy, for example \"Closing positions…\"."
+          "description": "Shown on the track while busy (the track keeps its height), for example \"Closing positions…\"."
         },
         {
           "name": "icon",
@@ -48713,7 +48805,7 @@
           "name": "busyLabel",
           "type": "string",
           "required": true,
-          "description": "Shown instead of the track while busy, for example \"Closing positions…\"."
+          "description": "Shown on the track while busy (the track keeps its height), for example \"Closing positions…\"."
         },
         {
           "name": "icon",
@@ -51413,7 +51505,7 @@
           "name": "stagger",
           "type": "number",
           "required": false,
-          "default": "0.03",
+          "default": "STAGGER_S",
           "description": "Delay between one scrap's entrance or wobble and the next, in seconds."
         },
         {
@@ -65501,19 +65593,19 @@
           "name": "submit",
           "type": "string",
           "required": true,
-          "description": "Submit button text per state."
+          "description": "Submit button text; also kept while submitting, with a spinner beside it."
         },
         {
           "name": "submitting",
           "type": "string",
-          "required": true,
+          "required": false,
           "description": ""
         },
         {
           "name": "retry",
           "type": "string",
           "required": true,
-          "description": ""
+          "description": "Submit button text after an error."
         },
         {
           "name": "expires",
@@ -68941,8 +69033,7 @@
           "name": "duration",
           "type": "number",
           "required": false,
-          "default": "250",
-          "description": "Spring duration for each token, in milliseconds."
+          "description": "Deprecated and ignored: each token now springs on the snappy token (#356)."
         },
         {
           "name": "mode",
@@ -69002,7 +69093,7 @@
           "name": "duration",
           "type": "number",
           "required": false,
-          "description": "Spring duration for each token, in milliseconds."
+          "description": "Deprecated and ignored: each token now springs on the snappy token (#356)."
         },
         {
           "name": "mode",
@@ -71131,7 +71222,7 @@
           "type": "ToastPhase",
           "required": false,
           "default": "'open'",
-          "description": "entering is just inserted (draw one frame, then switch to open so the transition has a start); closing is leaving, and the caller removes the node after TOAST_EXIT_MS."
+          "description": "entering is just inserted (draw one frame, then switch to open so the transition has a start); closing is leaving (its height folds so the rest slide into place), and the caller removes the node after TOAST_EXIT_MS."
         }
       ]
     },

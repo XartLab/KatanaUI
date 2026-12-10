@@ -217,7 +217,7 @@ export function OptionsChain({
                         data-itm={itm ? 'true' : undefined}
                         style={{ gridColumn: column }}
                       >
-                        <button
+                        <button /* motion-ok: 期权报价格，gamefeel §2 价格不给按下感 */
                           type="button"
                           className="k-opt-quote"
                           data-slot="option-quote"

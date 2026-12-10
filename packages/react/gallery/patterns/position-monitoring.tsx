@@ -71,7 +71,7 @@ function CloseForm({
           <FieldDescription>
             按现在的标记价，这部分盈亏约 {money.format(position.unrealizedPnl * share)} USDT。
           </FieldDescription>
-          {quantity === null ? <FieldError>填大于 0、不超过 {position.quantity} 的数</FieldError> : null}
+          <FieldError>{quantity === null ? `填大于 0、不超过 ${position.quantity} 的数` : null}</FieldError>
         </Field>
       </DialogBody>
       <DialogFooter>

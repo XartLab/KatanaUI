@@ -43,7 +43,11 @@ const affectAgent: GuidanceMap = {
   },
   'agent-recap': {
     aliases: ['Agent Recap', 'While you were away', 'Overnight summary', '离开期间', '昨夜回顾'],
-    use: ['隔夜或离开几小时回来，要把要人拍板的、失败的、做完的分开看。', '动作要等服务端确认时让回调返回 Promise。'],
+    use: [
+      '隔夜或离开几小时回来，要把要人拍板的、失败的、做完的分开看。',
+      '动作要等服务端确认时让回调返回 Promise。',
+      '忙碌用 Button 的 pending：只有按下的那个钮转圈（满 300ms 出、留 500ms），字与宽度不变；同卡别的钮 aria-disabled 吞掉再按。',
+    ],
     avoid: ['对话里的小卡用 AwaySummary。', '盯正在跑的用 RunningNow。'],
     a11y: [
       '整块是以标题命名的 section；三列各有带总数的列头。',
@@ -53,7 +57,11 @@ const affectAgent: GuidanceMap = {
   },
   'away-summary': {
     aliases: ['Away Summary', 'Catch-up card', '离开摘要', '回来看看'],
-    use: ['回到对话或面板，Agent 在你不在时做了几件事，要一眼看完再折起来。', '要记「看过了」接 onDismiss。'],
+    use: [
+      '回到对话或面板，Agent 在你不在时做了几件事，要一眼看完再折起来。',
+      '要记「看过了」接 onDismiss。',
+      '忙碌用 Button 的 pending：字不换成「处理中」、宽度不变，满 300ms 出转圈、至少留 500ms；折起与展开是分隔条与卡片两块测量高度一收一长（--dur-snappy，收 --dur-exit），Esc / Enter 触发的直接到位。',
+    ],
     avoid: ['整夜的回顾与分布用 AgentRecap。', '高风险的批准用 AiApproval。'],
     a11y: [
       '整块是以标题命名的 section，清单是 ul，每行的状态写成字。',

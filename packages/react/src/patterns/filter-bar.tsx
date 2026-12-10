@@ -85,7 +85,7 @@ function FieldPill({
       <PopoverTrigger asChild>
         <button
           type="button"
-          className="k-fbar-pill"
+          className="k-fbar-pill k-press"
           data-slot="filter-pill"
           data-field={field.key}
           data-active={active ? '' : undefined}
@@ -123,6 +123,7 @@ function FieldPill({
             {presets.map((p) => (
               <li key={p.key}>
                 <button
+                  className="k-press-flat"
                   type="button"
                   data-preset={p.key}
                   onClick={() => {
@@ -295,7 +296,7 @@ export function FilterBar({
             <ul className="k-fbar-groups">
               {groups.map((g) => (
                 <li key={g.group}>
-                  <button type="button" data-group={g.group} onClick={() => setGroup(g.group)}>
+                  <button className="k-press-flat" type="button" data-group={g.group} onClick={() => setGroup(g.group)}>
                     <span>{g.group}</span>
                     <small>{g.fields.length}</small>
                   </button>
@@ -316,6 +317,7 @@ export function FilterBar({
                   .map((f) => (
                     <li key={f.key}>
                       <button
+                        className="k-press-flat"
                         type="button"
                         data-field-option={f.key}
                         aria-disabled={shown.includes(f.key) || undefined}

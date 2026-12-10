@@ -120,7 +120,7 @@ function AccordionTrigger({
         }}
         className={cn(
           'k-text-body flex min-h-9 flex-1 cursor-pointer items-center justify-between gap-4 rounded-[var(--radius-control)] py-2 text-left text-(color:--k-content-body-foreground)',
-          'transition-colors duration-150 enabled:hover:text-(color:--k-content-primary-foreground) disabled:cursor-not-allowed disabled:opacity-45',
+          'transition-colors duration-(--dur-hover) ease-(--ease-hover) enabled:hover:text-(color:--k-content-primary-foreground) disabled:cursor-not-allowed disabled:opacity-45',
           '[&[data-state=open]]:text-(color:--k-content-primary-foreground) [&[data-state=open]>svg]:rotate-180',
           focusRingInset,
           className,
@@ -145,7 +145,7 @@ function AccordionContent({
   return (
     <AccordionPanel
       render={part('div', { slot: 'accordion-content', state: legacyState.open, extra: vertical })}
-      className="k-text-body overflow-hidden"
+      className="k-text-body"
       {...props}
     >
       <div className={cn('pt-0 pb-3', className)}>{children}</div>

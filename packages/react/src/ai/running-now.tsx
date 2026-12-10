@@ -156,7 +156,7 @@ export function RunningNow({
         <PopoverTrigger asChild>
           <button
             type="button"
-            className="k-rn-pill"
+            className="k-rn-pill k-press"
             data-slot="running-trigger"
             data-needs={counts.needs > 0 ? '' : undefined}
             data-idle={tasks.length === 0 ? '' : undefined}
@@ -184,7 +184,7 @@ export function RunningNow({
                 <li key={task.id} className="k-rn-item" data-state={task.state}>
                   <button
                     type="button"
-                    className="k-rn-row"
+                    className="k-rn-row k-press-flat"
                     data-slot="running-row"
                     data-id={task.id}
                     aria-label={[task.title, labels.state[task.state], task.step, labels.steps(task.done, task.total)]

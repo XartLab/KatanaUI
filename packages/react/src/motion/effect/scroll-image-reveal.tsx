@@ -4,6 +4,8 @@ import { cn } from '../../lib/cn.ts'
 import { motion, useScroll, useSpring, useTransform } from 'motion/react'
 import { type RefObject, useRef } from 'react'
 import type { ScrollOffset } from '../shared.ts'
+import { settle } from '../../lib/motion.ts'
+import { unit } from '../../lib/spring.ts'
 
 const DEFAULT_PARALLAX_PX = 60
 const CIRCLE_MAX_RADIUS_PERCENT = 90
@@ -12,8 +14,8 @@ const SCALE_START = 1.12
 const FULL_SCALE = 1
 const FULL_OPACITY = 1
 const REVEAL_SPEED_MULTIPLIER = 2.5
-/** 弹簧参数照原件（SmoothUI scroll-image-reveal）。 */
-const SPRING_CONFIG = { damping: 32, mass: 0.4, stiffness: 260 } as const
+/** 滚动进度是 0 到 1 的量，弹簧用 unit(settle)（原件 damping 32 / mass 0.4 / stiffness 260，#356 收归令牌）。 */
+const SPRING_CONFIG = unit(settle)
 // The payoff has to land while the frame is still comfortably in view. Running
 // the full enter-to-exit range finishes the reveal as the element leaves, so
 // the moment it was built for happens off-screen.

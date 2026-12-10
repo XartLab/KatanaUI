@@ -89,7 +89,7 @@ function ScrollBar({ className, orientation = 'vertical', ...props }: ComponentP
     >
       <ScrollAreaThumb
         data-slot="scroll-area-thumb"
-        className="relative flex-1 rounded-[var(--radius-sm)] bg-(--k-content-primary-foreground)/18 transition-colors duration-100 hover:bg-(--k-content-primary-foreground)/32"
+        className="relative flex-1 rounded-[var(--radius-sm)] bg-(--k-content-primary-foreground)/18 transition-colors duration-(--dur-hover) ease-(--ease-hover) hover:bg-(--k-content-primary-foreground)/32"
       />
     </ScrollAreaScrollbar>
   )
