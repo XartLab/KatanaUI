@@ -99,6 +99,14 @@ export type {
 } from './news-feed/news-feed-model.ts'
 export type { NewsEndLabels, NewsEndState } from './news-feed/news-end.tsx'
 export {
+  DocReader,
+  type DocBlock,
+  type DocOutlineItem,
+  type DocReaderLabels,
+  type DocReaderProps,
+} from './doc-reader/doc-reader.tsx'
+export type { NewsFacet, NewsItem, NewsSymbol } from './news-feed/news-feed-model.ts'
+export {
   NewsReader,
   NewsSymbolChip,
   type NewsReaderLabels,
