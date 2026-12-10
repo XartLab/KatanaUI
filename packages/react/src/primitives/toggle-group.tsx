@@ -26,7 +26,7 @@ const toggleGroupVariants = cva('inline-flex gap-0.5', {
 // 没有滑块（选中是整格换色），所以不画 pill。
 const splitItemVariants = cva([
   'k-text-body relative inline-flex h-(--k-size-base) cursor-pointer items-center justify-center rounded-[var(--radius-control)] border px-3 font-semibold whitespace-nowrap',
-  'transition-[background-color,color] duration-[120ms] disabled:cursor-not-allowed disabled:opacity-[0.28]',
+  'transition-[background-color,color] duration-(--dur-hover) ease-(--ease-hover) disabled:cursor-not-allowed disabled:opacity-[0.28]',
   'border-line bg-transparent text-ink-3 data-[state=off]:enabled:hover:bg-(--k-actionable-background-hover) data-[state=off]:enabled:hover:text-ink',
   'data-[state=on]:border-transparent data-[state=on]:bg-(--seg-on-bg) data-[state=on]:text-(--seg-on-ink)',
   focusRing,
@@ -47,7 +47,7 @@ const toggleItemVariants = cva(
   {
     variants: {
       size: {
-        md: 'h-6 rounded-[var(--radius-inner)] px-3 transition-[color,background-color] duration-[120ms] data-[state=on]:bg-(--seg-on-bg) data-[state=on]:font-bold data-[state=on]:text-(--seg-on-ink)',
+        md: 'h-6 rounded-[var(--radius-inner)] px-3 transition-[color,background-color] duration-(--dur-hover) ease-(--ease-hover) data-[state=on]:bg-(--seg-on-bg) data-[state=on]:font-bold data-[state=on]:text-(--seg-on-ink)',
         // sm 的过渡与按下都在 theme/press.css 的 k-press-flat（颜色 120ms、下沉 snappy 回弹），这里不再写 transition-* 盖掉它。
         sm: 'k-press-flat h-7 rounded-[var(--radius-control)] px-2 data-[state=on]:font-medium data-[state=on]:text-(--seg-on-ink)',
       },

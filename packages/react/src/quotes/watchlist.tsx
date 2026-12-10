@@ -126,7 +126,13 @@ export function Watchlist({
               className={key === 'symbol' ? undefined : 'is-num'}
               aria-sort={active?.key === key ? (active.dir === 'asc' ? 'ascending' : 'descending') : undefined}
             >
-              <button type="button" data-slot="watch-sort" data-key={key} onClick={() => click(key)}>
+              <button
+                className="k-press-flat"
+                type="button"
+                data-slot="watch-sort"
+                data-key={key}
+                onClick={() => click(key)}
+              >
                 {labels.columns[key]}
                 <span className="k-watch-caret" aria-hidden="true">
                   {active?.key === key ? (active.dir === 'asc' ? '▲' : '▼') : ''}
@@ -153,7 +159,7 @@ export function Watchlist({
                 <span className="k-watch-sym">
                   <button
                     type="button"
-                    className="k-watch-flag"
+                    className="k-watch-flag k-press-flat"
                     data-slot="watch-flag"
                     aria-label={labels.flag(row)}
                     aria-pressed={!!row.flagged}

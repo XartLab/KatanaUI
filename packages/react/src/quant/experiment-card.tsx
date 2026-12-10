@@ -183,7 +183,7 @@ export function ExperimentCard({
                 type="button"
                 role="radio"
                 aria-checked={variant.id === winnerId}
-                className="k-xp-row"
+                className="k-press-flat k-xp-row"
                 data-slot="experiment-variant"
                 data-id={variant.id}
                 data-control={isBase ? '' : undefined}

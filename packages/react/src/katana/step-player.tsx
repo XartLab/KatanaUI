@@ -248,7 +248,7 @@ export function StepPlayer({
               transition={snappy}
               style={{ height: dot }}
               className={cn(
-                'relative flex-none rounded-full transition-colors duration-[200ms]',
+                'relative flex-none rounded-full transition-colors duration-(--dur-hover) ease-(--ease-hover)',
                 state === 'past' ? 'bg-ink-2' : 'bg-ink-4',
               )}
             >

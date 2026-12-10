@@ -70,7 +70,7 @@ export function GridSectionRow({
     >
       <button
         type="button"
-        className="k-grid-section-toggle"
+        className="k-grid-section-toggle k-press-flat"
         aria-expanded={!collapsed}
         aria-label={collapsed ? labels.expand : labels.collapse}
         tabIndex={-1}

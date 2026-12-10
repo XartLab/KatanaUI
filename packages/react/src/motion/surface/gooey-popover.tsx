@@ -4,6 +4,7 @@ import { animate, AnimatePresence, motion, useMotionValue } from 'motion/react'
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { cn } from '../../lib/cn.ts'
 import { focusRing } from '../../lib/focus.ts'
+import { exit, hover, snappy } from '../../lib/motion.ts'
 
 // 软糖弹出层：触发的圆钮点开，一块「液体」从圆钮里长出来变成内容面板，收起时又缩回圆钮里。
 // 液体感来自 SVG 的 goo 滤镜（高斯模糊 + 提高 alpha 对比度，把靠近的形状融在一起），滤镜层只画形状，文字与控件在不加滤镜的上层，所以字不糊。
@@ -35,7 +36,7 @@ export type GooeyPopoverProps = {
   contentWidth?: number
   /** Diameter of the trigger in px. */
   triggerSize?: number
-  /** Duration of the morph in seconds. */
+  /** Base for the content fade-in and the close delay, in seconds. The morph itself runs on the snappy / exit tokens (#356). */
   speed?: number
   /** Extra classes for the root element. */
   className?: string
@@ -89,7 +90,6 @@ export function GooeyPopover({
 
   useEffect(() => {
     if (!height) return
-    const ease = 'easeIn' as const
     const controls: { stop: () => void }[] = []
     if (open) {
       setShown(true)
@@ -102,12 +102,12 @@ export function GooeyPopover({
         [y, top],
         [r, CONTENT_RADIUS],
       ] as const)
-        controls.push(animate(value, to, { duration: speed, ease }))
-      controls.push(animate(inOpacity, 1, { duration: speed * 0.75, delay: speed * 0.575, ease: 'easeOut' }))
-      controls.push(animate(inY, 0, { duration: speed * 0.75, delay: speed * 0.575, ease: 'easeOut' }))
+        controls.push(animate(value, to, snappy))
+      controls.push(animate(inOpacity, 1, { ...hover, delay: speed * 0.575 }))
+      controls.push(animate(inY, 0, { ...snappy, delay: speed * 0.575 }))
     } else {
-      controls.push(animate(inOpacity, 0, { duration: speed * 0.4, ease }))
-      controls.push(animate(inY, 8, { duration: speed * 0.4, ease }))
+      controls.push(animate(inOpacity, 0, exit))
+      controls.push(animate(inY, 8, exit))
       for (const [value, to] of [
         [w, triggerSize],
         [h, triggerSize],
@@ -115,7 +115,7 @@ export function GooeyPopover({
         [y, 0],
         [r, triggerSize / 2],
       ] as const)
-        controls.push(animate(value, to, { duration: speed, delay: speed * 0.2, ease }))
+        controls.push(animate(value, to, { ...exit, delay: speed * 0.2 }))
       const timer = window.setTimeout(() => setShown(false), speed * 1000 * 1.2)
       controls.push({ stop: () => window.clearTimeout(timer) })
     }
@@ -170,6 +170,7 @@ export function GooeyPopover({
         aria-expanded={open}
         onClick={() => set(!open)}
         className={cn(
+          'k-press-flat',
           'relative z-10 flex cursor-pointer items-center justify-center rounded-full text-ink-2 hover:text-ink',
           focusRing,
         )}

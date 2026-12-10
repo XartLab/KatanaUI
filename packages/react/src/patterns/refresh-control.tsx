@@ -3,10 +3,12 @@
 // 受控：间隔（interval）、上次刷新时刻（lastRefreshed）、是否在刷（refreshing）都由调用方给；到点时调 onRefresh，调用方拉完数据再更新 lastRefreshed。
 // 计时（useAutoRefresh）：以 lastRefreshed + interval 为到点时刻，每秒走一次倒计时；正在刷时不计；标签页隐藏时停（不白拉数据），回来时过了点就马上刷一次（照 G12「隐藏标签页时暂停」）。
 // 文字（读屏名、「上次」「下次」）由调用方传；时刻默认写本地 HH:MM:SS，倒计时写 12s / 1:05。
+// 忙碌（#353）：立即刷新钮是 Button 的 spinIcon——按下立刻转那颗刷新图标，至少一整圈、停在整圈上，不另出转圈、不灰；
+// 倒计时常驻占位：在刷或关着时 visibility: hidden（写下一轮的起点），「上次」那段不因它出没而左右挪。
 import { RotateCwIcon } from 'lucide-react'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { cn } from '../lib/cn.ts'
-import { focusRing } from '../lib/focus.ts'
+import { Button } from '../primitives/button.tsx'
 import { ToggleGroup, ToggleGroupItem } from '../primitives/toggle-group.tsx'
 
 export type RefreshOption = {
@@ -151,19 +153,19 @@ export function RefreshControl({
           </ToggleGroupItem>
         ))}
       </ToggleGroup>
-      <button
-        type="button"
-        className={cn('k-refresh-now', focusRing)}
+      <Button
+        variant="icon"
+        size="icon"
+        className="k-refresh-now size-6 rounded-(--radius-md) [&_svg]:size-3.5"
         data-slot="refresh-now"
         aria-label={labels.refresh}
         title={labels.refresh}
-        aria-disabled={refreshing || undefined}
-        onClick={() => {
-          if (!refreshing) onRefresh()
-        }}
+        pending={refreshing}
+        spinIcon
+        onClick={onRefresh}
       >
-        <RotateCwIcon size={14} aria-hidden="true" />
-      </button>
+        <RotateCwIcon aria-hidden="true" />
+      </Button>
       <span className="k-refresh-meta" data-slot="refresh-meta">
         <span>
           {labels.last}{' '}
@@ -171,11 +173,13 @@ export function RefreshControl({
             {lastRefreshed === null ? (labels.never ?? '—') : formatTime(lastRefreshed)}
           </time>
         </span>
-        {remaining === null ? null : (
-          <span data-slot="refresh-countdown">
-            {labels.next} {formatRemaining(remaining)}
-          </span>
-        )}
+        <span
+          data-slot="refresh-countdown"
+          aria-hidden={remaining === null || undefined}
+          className={remaining === null ? 'invisible' : undefined}
+        >
+          {labels.next} {formatRemaining(remaining ?? Math.max(interval, 0))}
+        </span>
       </span>
     </div>
   )

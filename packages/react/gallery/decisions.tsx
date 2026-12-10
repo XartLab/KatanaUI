@@ -518,7 +518,7 @@ function StateChangesPage() {
               </C>{' '}
               的就地报错
             </Fragment>,
-            '两种之一：预留一行（min-height: 1lh，没错时 visibility: hidden），或 grid-template-rows 0fr → 1fr 撑开（--dur-snappy）。放在出错的控件下面、提交按钮下面；空间紧的就地浮出（绝对定位，不占排版）。',
+            '两种之一：预留一行（min-height: 1lh，没错时 visibility: hidden），或 grid-template-rows 0fr → 1fr 撑开（--dur-snappy，收起 --dur-exit）——FieldError 的 reserve="line" / "expand"（默认）。放在出错的控件下面、提交按钮下面；空间紧的就地浮出（绝对定位，不占排版）。',
             '{error && <p/>} 直接挂载把下面推开；错误放在提交按钮上方，把按钮从光标底下挪走；弹窗报错',
           ],
           [
@@ -553,11 +553,13 @@ function StateChangesPage() {
         </li>
         <li>涨跌箭头、排序箭头这类时有时无的记号常驻占位，没有时 visibility: hidden；数字全库已是等宽数字（tnum）。</li>
         <li>
-          表格多选：表头原地换成选中栏（「N 已选」+ 批量操作），与表头同高、叠放切换，表体不下移（
+          表格多选：表头原地换成选中栏（「N 已选」+ 批量操作 +
+          清除），与表头同高、绝对定位叠在表头上，表体不下移、列宽不变； 计数在左（等宽数字、至少留 6em），操作靠右，9
+          变 10 时按钮不动；栏与表头交叉淡入淡出（进 --dur-hover、退 --dur-exit，2px 位移乘 --k-motion）（
           <C key="data-grid" id="data-grid">
             DataGrid
-          </C>
-          ，#355）。
+          </C>{' '}
+          的 selectionActions，#355；模式「批量操作」）。
         </li>
         <li>列表删一项，剩下的平滑补位（layout 位移，--dur-reorder）；Toast 收起时高度一起折叠。</li>
       </ul>
@@ -583,7 +585,12 @@ function StateChangesPage() {
       <ul className="gal-list">
         <li>
           几何与时序（能算的）：browser/state-geometry.browser.test.tsx——忙碌前后宽高差
-          0、转圈不出内边距、报错出现时兄弟单帧位移 ≤ 2px、提交按钮不挪、展开半途掉头单调回落。
+          0、转圈不出内边距、报错撑开时兄弟单帧位移不超过总位移的三分之一（snappy 撑开 22px 最快一帧约
+          3.4px；直接挂载是一帧走完）、预留一行时位移
+          0、提交按钮不挪、进出原地编辑后面的字不挪、展开半途掉头单调回落；#353 加了 AwaySummary / AgentRecap /
+          RefreshControl / PowerOffSlide 忙碌前后宽高不变、HoldToConfirm
+          确认前后宽度不变、涨跌箭头切换宽度不变、排序切换列名 left 不变、DeleteButton 展开时右邻 left 不变、Toast
+          收起时剩下那条单帧位移 ≤ 12px。
         </li>
         <li>手感（算不了的）：在文档站上亲手点，慢放看节奏；两份结论分开写。</li>
       </ul>

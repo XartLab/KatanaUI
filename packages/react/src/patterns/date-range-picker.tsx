@@ -134,7 +134,7 @@ export function DateRangePicker({
               <button
                 key={preset}
                 type="button"
-                className="k-dr-preset"
+                className="k-dr-preset k-press-flat"
                 aria-pressed={active === preset}
                 onClick={() => {
                   const range = presetRange(preset, today, weekStart)

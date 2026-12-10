@@ -136,7 +136,7 @@ export function PanelFrameHeader({
       {collapsible && frame && (
         <button
           type="button"
-          className="k-panel-collapse"
+          className="k-panel-collapse k-press-flat"
           aria-expanded={!collapsed}
           aria-controls={frame.bodyId}
           aria-label={collapsed ? expandLabel : collapseLabel}

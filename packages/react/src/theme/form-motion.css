@@ -38,7 +38,7 @@
 
 /* 滑块：按住时把手放大一点（原件 whileTap 的 1.12）；松手后的 settle 过渡里一并带上 scale，放大不能一下弹回去。 */
 [data-slot='slider-thumb'] {
-  transition: scale 160ms var(--ease-snappy);
+  transition: scale var(--press-dur) var(--press-ease);
 }
 [data-slot='slider-thumb']:active,
 [data-slot='slider'][data-dragging] [data-slot='slider-thumb'] {
@@ -76,6 +76,7 @@
   animation: kc-otp-char var(--dur-snappy) var(--ease-snappy) both;
 }
 [data-slot='otp-caret'] {
+  /* motion-ok: 输入框的光标闪烁，steps(1, end) 是要的硬切，不是缓动 */
   animation: kc-otp-caret 1s steps(1, end) infinite;
 }
 
@@ -102,22 +103,64 @@
   animation: kc-shake var(--dur-shake) var(--ease-hover);
 }
 
+/* 报错就地出现（#352，文档站「设计决策 · 状态切换」的报错样板；FieldError 的 reserve，下单面板、兑换面板、文件上传共用）：
+   不在流里瞬间挂载，下面的东西不在一帧里被推开。
+   line：预留一行，没错时 visibility: hidden；出错时什么都不动。
+   expand：grid-template-rows 0fr → 1fr 撑开（展开 snappy 弹簧，收起 exit），里面一层 overflow: hidden 裁掉；收完才 visibility: hidden（读屏与 Tab 都跳过）。
+   父级是 flex / grid 带 gap 的，收起的错误仍占一条缝：设 --k-reveal-gap 等于那条缝，外面用负的 margin-top 抵掉、里面用 padding-top 补回，缝跟着高度一起长出来。 */
+.k-field-error[data-reserve='line'] {
+  min-height: 1lh;
+}
+.k-field-error[data-reserve='line']:not([data-open]) {
+  visibility: hidden;
+}
+.k-field-error[data-reserve='expand'] {
+  display: grid;
+  grid-template-rows: 0fr;
+  margin-top: calc(-1 * var(--k-reveal-gap, 0px));
+  visibility: hidden;
+  transition:
+    grid-template-rows var(--dur-exit) var(--ease-exit),
+    visibility 0s linear var(--dur-exit);
+}
+.k-field-error[data-reserve='expand'][data-open] {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition:
+    grid-template-rows var(--dur-snappy) var(--ease-snappy),
+    visibility 0s linear;
+}
+.k-field-error[data-reserve='expand'] > [data-slot='field-error-clip'] {
+  min-height: 0;
+  overflow: hidden;
+}
+.k-field-error[data-reserve='expand'] > [data-slot='field-error-clip'] > * {
+  padding-top: var(--k-reveal-gap, 0px);
+}
+/* Field 自己的缝：竖排 gap-1.5（6px），FieldContent 里 gap-1（4px）。 */
+[data-slot='field'][data-orientation='vertical'] > .k-field-error {
+  --k-reveal-gap: calc(var(--spacing) * 1.5);
+}
+[data-slot='field-content'] > .k-field-error {
+  --k-reveal-gap: var(--spacing);
+}
+
 /* 按钮效果（Button 的 effect 属性）。 */
-/* dot-morph：前面一颗点，悬停时拉成竖条。 */
+/* dot-morph：前面一颗点，悬停时拉成竖条（8 × 8 的圆点 → 6 × 16 的竖条）。
+   元素一直是 8 × 16、圆角拉满，用 clip-path 的 inset(… round) 裁出可见的那一截：两头始终是正圆，不像 scaleY 那样把圆头拉成椭圆；
+   只重绘、不重排，按钮宽度与字的位置悬停前后不变（#353，#367 审查）。 */
 [data-slot='button-dot'] {
   display: inline-block;
   width: 8px;
-  height: 8px;
+  height: 16px;
   border-radius: var(--radius-pill);
   background: var(--signal-orange);
-  transition:
-    width var(--dur-snappy) var(--ease-snappy),
-    height var(--dur-snappy) var(--ease-snappy);
+  clip-path: inset(4px 0 round 4px);
+  transition: clip-path var(--dur-snappy) var(--ease-snappy);
 }
 @media (hover: hover) and (pointer: fine) {
   [data-effect='dot-morph']:not(:disabled):hover [data-slot='button-dot'] {
-    width: 6px;
-    height: 16px;
+    clip-path: inset(0 1px round 3px);
   }
 }
 /* clip-corners：四个角切掉，悬停时切口变大。--k-cut 注册成长度才能被 transition 补间。 */
@@ -142,9 +185,9 @@
   /* 按下照 theme/press.css 的规格（下沉 2px、高光消失、snappy 回弹）：这里自己写了 transition，所以把那两项补进来，不再过渡 scale。 */
   transition:
     --k-cut var(--dur-snappy) var(--ease-snappy),
-    color 150ms ease-out,
-    background-color 150ms ease-out,
-    border-color 150ms ease-out,
+    color var(--dur-hover) var(--ease-hover),
+    background-color var(--dur-hover) var(--ease-hover),
+    border-color var(--dur-hover) var(--ease-hover),
     box-shadow var(--press-release-dur) var(--press-release-ease),
     translate var(--press-release-dur) var(--press-release-ease);
   /* clip-path 会把外移的焦点环裁掉，环改画在里面。 */

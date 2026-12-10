@@ -188,22 +188,65 @@ function FieldDescription({ className, id, ...props }: ComponentProps<'p'>) {
   )
 }
 
-/** 错误：Field 的 invalid 为真才渲染；children 是调用方写的话。 */
-function FieldError({ className, id, children, ...props }: ComponentProps<'div'>) {
+/** How an error takes its room: expand opens from zero height, line keeps one line reserved even without an error. */
+type FieldErrorReserve = 'expand' | 'line'
+
+/**
+ * 错误：Field 的 invalid 为真（在 Field 外面用时 children 非空）才算「有错」；children 是调用方写的话。
+ * 不在流里瞬间挂载（#352，文档站「设计决策 · 状态切换」的报错样板）：一直渲染，两种占地方式——
+ *   expand（默认）：grid-template-rows 0fr → 1fr 撑开，展开 --dur-snappy / --ease-snappy、收起 --dur-exit / --ease-exit（theme/form-motion.css）；
+ *     收起时留着上一条错误的字一起收，收完 visibility: hidden；父级的 gap 由 --k-reveal-gap 抵掉、挪进撑开的高度里，没错时不多占一条缝。
+ *   line：预留一行（min-height: 1lh），没错时 visibility: hidden，出错时下面一动不动。
+ * role=alert、id 与 aria-describedby 只在真有错时挂上；没错时整块 aria-hidden。
+ */
+function FieldError({
+  className,
+  id,
+  children,
+  reserve = 'expand',
+  ...props
+}: ComponentProps<'div'> & {
+  /**
+   * How the error takes its room: 'expand' (default) opens from zero height and closes back; 'line' keeps one line reserved and only toggles visibility.
+   * Neither pushes the layout in a single frame.
+   */
+  reserve?: FieldErrorReserve
+}) {
   const field = useContext(FieldContext)
   const register = field?.register
-  const shown = field ? field.invalid : true
-  useLayoutEffect(() => (shown ? register?.('error') : undefined), [register, shown])
-  if (!shown || !children) return null
+  const hasText = children !== null && children !== undefined && children !== false && children !== ''
+  const open = (field ? field.invalid : true) && hasText
+  // 收起时留着上一条的字，跟着高度一起收；没出过错就是空的。
+  const [kept, setKept] = useState(children)
+  if (open && kept !== children) setKept(children)
+  useLayoutEffect(() => (open ? register?.('error') : undefined), [register, open])
+  const text = open ? children : kept
+  const base = cn('k-field-error k-text-caption text-(color:--k-status-danger-foreground)', className)
+  const shared = {
+    'data-slot': 'field-error',
+    'data-reserve': reserve,
+    'data-open': open || undefined,
+    'aria-hidden': open ? undefined : true,
+  } as const
+  if (reserve === 'line')
+    return (
+      <div
+        {...shared}
+        role={open ? 'alert' : undefined}
+        id={open ? (id ?? field?.errorId) : undefined}
+        className={base}
+        {...props}
+      >
+        {text}
+      </div>
+    )
   return (
-    <div
-      role="alert"
-      data-slot="field-error"
-      id={id ?? field?.errorId}
-      className={cn('k-text-caption text-(color:--k-status-danger-foreground)', className)}
-      {...props}
-    >
-      {children}
+    <div {...shared} className={base} {...props}>
+      <div data-slot="field-error-clip">
+        <div role={open ? 'alert' : undefined} id={open ? (id ?? field?.errorId) : undefined}>
+          {text}
+        </div>
+      </div>
     </div>
   )
 }

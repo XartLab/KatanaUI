@@ -142,7 +142,7 @@
 .k-tagcb-toggle svg {
   width: 12px;
   height: 12px;
-  transition: transform 150ms var(--ease-snappy);
+  transition: transform var(--dur-snappy) var(--ease-snappy);
 }
 .k-tagcb[data-open] .k-tagcb-toggle svg {
   transform: rotate(180deg);

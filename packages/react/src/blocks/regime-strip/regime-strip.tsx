@@ -201,6 +201,7 @@ export function RegimeStrip({
             >
               {pick ? (
                 <button
+                  className="k-press-flat"
                   type="button"
                   aria-pressed={activeState === state.id}
                   onClick={() => pick(activeState === state.id ? null : state)}

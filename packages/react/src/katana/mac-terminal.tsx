@@ -202,7 +202,7 @@ export function MacTerminal({
       <button
         type="button"
         aria-label={name}
-        className={cn(LIGHT, 'cursor-pointer', focusRing)}
+        className={cn('k-press', LIGHT, 'cursor-pointer', focusRing)}
         style={{ background: color }}
         onClick={(event) => {
           event.stopPropagation()

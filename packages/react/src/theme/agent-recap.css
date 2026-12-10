@@ -147,23 +147,24 @@
   }
 }
 
+/* 外壳不画东西：分隔条与卡片各在一个收放的面板里（theme/motion.css 的测量高度，#353），卡片的底、边、内距在 .k-away-card 上，
+   折起时卡片高度收到 0、分隔条长出来，跟着高度一起走，不在一帧里换皮。 */
 .k-away {
   container-type: inline-size;
   display: flex;
   flex-direction: column;
-  gap: 6px;
   min-width: 0;
+  color: var(--k-content-body-foreground);
+  font: var(--text-data) var(--font-sans);
+}
+.k-away-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
   padding: 8px 10px;
   border: var(--hairline);
   border-radius: var(--radius-control);
   background: var(--k-container-secondary-background);
-  color: var(--k-content-body-foreground);
-  font: var(--text-data) var(--font-sans);
-}
-.k-away[data-collapsed] {
-  padding: 0;
-  border: 0;
-  background: none;
 }
 .k-away-divider {
   display: flex;
@@ -189,6 +190,8 @@
 }
 .k-away-divider:focus-visible {
   outline: 1px solid var(--focus-ring);
+  /* 分隔条在收放面板里（overflow: hidden），焦点环往里画，不被裁。 */
+  outline-offset: -1px;
 }
 .k-away-head {
   display: flex;

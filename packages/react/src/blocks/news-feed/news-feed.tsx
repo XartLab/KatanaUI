@@ -608,7 +608,7 @@ export function NewsFeed({
             {pending > 0 && (
               <button
                 type="button"
-                className="k-news-new"
+                className="k-news-new k-press"
                 data-testid="news-new"
                 onClick={() => {
                   release()

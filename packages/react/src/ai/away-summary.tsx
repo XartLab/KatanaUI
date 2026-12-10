@@ -3,14 +3,20 @@
  * Away summary: a short "while you were away" card for a chat thread or a panel, folding into a one-line divider once read.
  * 离开摘要（KATANAview #1908 第三批）：回到对话或面板时的一张小卡：头一行写离开了多久（或从几点起）与各类计数，下面一行一件：状态字（要你 / 失败 / 做完）、标题、小注、一个动作
  * （默认决定 / 重试 / 打开，可改字或不要）。要你的排最前、失败其次、做完最后；超过 limit 的收进「再看 n 件」。「知道了」把卡折成一行分隔条，点分隔条再展开。
- * 动作可以返回 Promise，等的时候按钮写「处理中」、仍可聚焦。行等高，状态变了不挤动别的行。
+ * 动作可以返回 Promise，等的时候按钮是 pending（字不换、宽度不变，满 300ms 出转圈），仍可聚焦。行等高，状态变了不挤动别的行。
  * 功能参照 affectUI 的 Away Summary（affectui.com/components/away-summary，2026-11-23 读，Pro 件，页上没写许可证：只读说明、实现原创，不装它的 registry）。
  * 跟它不同：件不走钟（now 由调用方给）；离开多久怎么写（时长或钟点）由调用方的 heading 决定。要看图与三列的整夜回顾用 AgentRecap。排序在 recap-model.ts。包里不带语言。
  */
 import { useEffect, useId, useRef, useState } from 'react'
 import { cn } from '../lib/cn.ts'
+import { keyboardInstant } from '../lib/continuity.ts'
 import { Button } from '../primitives/button.tsx'
+import { Collapsible, CollapsibleContent } from '../primitives/collapsible.tsx'
 import { recapCounts, recapOrder, type RecapEvent, type RecapKind } from './recap-model.ts'
+
+// 折起与展开（#353）：分隔条与整张卡各在一个 Collapsible 的测量高度里（theme/motion.css），一个收、一个长，下面的内容跟着高度走、不跳；
+// 键盘（Esc、Enter、空格）触发的直接到位。忙碌用 Button 的 pending：字与宽度不变、不灰，满 300ms 才出转圈。
+const instant = keyboardInstant('[data-instant-scope]')
 
 /** Texts of AwaySummary (the package ships no text). */
 export type AwaySummaryLabels = {
@@ -22,8 +28,11 @@ export type AwaySummaryLabels = {
   mark: Record<RecapKind, string>
   /** Default action per kind. */
   action: Record<RecapKind, string>
-  /** Text on a button while its promise is pending. */
-  working: string
+  /**
+   * No longer shown: a busy button keeps its text and shows Button's pending spinner (#353). Kept so existing labels still type-check.
+   * @deprecated 忙碌改用 Button 的 pending（字不换），这条不再显示，留一个版本。
+   */
+  working?: string
   /** Accessible name of an action button, from the verb and the item title. */
   named: (verb: string, title: string) => string
   /** Show more and show less. */
@@ -122,90 +131,98 @@ export function AwaySummary({
       data-collapsed={collapsed ? '' : undefined}
       aria-labelledby={collapsed ? undefined : headingId}
       aria-label={collapsed ? labels.divider(since, now) : undefined}
+      data-instant-scope=""
+      onKeyDownCapture={instant.onKeyDown}
+      onPointerDownCapture={instant.onPointerDown}
       onKeyDown={(event) => {
         if (event.key !== 'Escape' || collapsed) return
         event.preventDefault()
+        event.currentTarget.setAttribute('data-instant', '')
         fold()
       }}
     >
-      {collapsed ? (
-        <button
-          type="button"
-          className="k-away-divider"
-          data-slot="away-divider"
-          aria-expanded={false}
-          onClick={unfold}
-        >
-          <span>{labels.divider(since, now)}</span>
-        </button>
-      ) : (
-        <>
-          <header className="k-away-head">
-            <h4 id={headingId} className="k-away-title">
-              {labels.heading(since, now)}
-            </h4>
-            <span className="k-away-counts">{labels.counts(counts)}</span>
-          </header>
-          <ul className="k-away-list">
-            {shown.map((item) => {
-              const verb = item.action === undefined ? labels.action[item.kind] : item.action
-              const busy = working.includes(item.id)
-              return (
-                <li key={item.id} className="k-away-row" data-slot="away-row" data-kind={item.kind}>
-                  <span className="k-away-mark">{labels.mark[item.kind]}</span>
-                  <span className="k-away-text">
-                    <span className="k-away-row-title" title={item.title}>
-                      {item.title}
+      <Collapsible open={collapsed}>
+        <CollapsibleContent bare>
+          <button
+            type="button"
+            className="k-away-divider k-press-flat"
+            data-slot="away-divider"
+            aria-expanded={false}
+            onClick={unfold}
+          >
+            <span>{labels.divider(since, now)}</span>
+          </button>
+        </CollapsibleContent>
+      </Collapsible>
+      <Collapsible open={!collapsed}>
+        <CollapsibleContent bare>
+          <div className="k-away-card">
+            <header className="k-away-head">
+              <h4 id={headingId} className="k-away-title">
+                {labels.heading(since, now)}
+              </h4>
+              <span className="k-away-counts">{labels.counts(counts)}</span>
+            </header>
+            <ul className="k-away-list">
+              {shown.map((item) => {
+                const verb = item.action === undefined ? labels.action[item.kind] : item.action
+                const busy = working.includes(item.id)
+                return (
+                  <li key={item.id} className="k-away-row" data-slot="away-row" data-kind={item.kind}>
+                    <span className="k-away-mark">{labels.mark[item.kind]}</span>
+                    <span className="k-away-text">
+                      <span className="k-away-row-title" title={item.title}>
+                        {item.title}
+                      </span>
+                      {item.detail !== undefined && <span className="k-away-detail">{item.detail}</span>}
                     </span>
-                    {item.detail !== undefined && <span className="k-away-detail">{item.detail}</span>}
-                  </span>
-                  {verb !== null && onAction !== undefined && (
-                    <Button
-                      size="sm"
-                      variant={item.kind === 'needs' ? 'primary' : 'default'}
-                      data-slot="away-action"
-                      data-id={item.id}
-                      aria-label={labels.named(verb, item.title)}
-                      aria-busy={busy || undefined}
-                      aria-disabled={busy || undefined}
-                      onClick={() => void act(item)}
-                    >
-                      {busy ? labels.working : verb}
-                    </Button>
-                  )}
-                </li>
-              )
-            })}
-          </ul>
-          <footer className="k-away-foot">
-            {ordered.length > limit && (
+                    {verb !== null && onAction !== undefined && (
+                      <Button
+                        size="sm"
+                        variant={item.kind === 'needs' ? 'primary' : 'default'}
+                        data-slot="away-action"
+                        data-id={item.id}
+                        aria-label={labels.named(verb, item.title)}
+                        pending={busy}
+                        onClick={() => void act(item)}
+                      >
+                        {verb}
+                      </Button>
+                    )}
+                  </li>
+                )
+              })}
+            </ul>
+            <footer className="k-away-foot">
+              {ordered.length > limit && (
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  aria-expanded={all}
+                  onClick={() => {
+                    if (!all)
+                      focusNext.current = `[data-slot="away-row"]:nth-child(${limit + 1}) [data-slot="away-action"]`
+                    setAll(!all)
+                  }}
+                >
+                  {all ? labels.less : labels.more(ordered.length - limit)}
+                </Button>
+              )}
               <Button
                 size="sm"
-                variant="ghost"
-                aria-expanded={all}
+                aria-expanded
                 onClick={() => {
-                  if (!all)
-                    focusNext.current = `[data-slot="away-row"]:nth-child(${limit + 1}) [data-slot="away-action"]`
-                  setAll(!all)
+                  onDismiss?.()
+                  fold()
                 }}
+                data-slot="away-dismiss"
               >
-                {all ? labels.less : labels.more(ordered.length - limit)}
+                {labels.gotIt}
               </Button>
-            )}
-            <Button
-              size="sm"
-              aria-expanded
-              onClick={() => {
-                onDismiss?.()
-                fold()
-              }}
-              data-slot="away-dismiss"
-            >
-              {labels.gotIt}
-            </Button>
-          </footer>
-        </>
-      )}
+            </footer>
+          </div>
+        </CollapsibleContent>
+      </Collapsible>
     </section>
   )
 }

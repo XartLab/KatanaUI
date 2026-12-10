@@ -103,6 +103,7 @@
   }
 }
 [data-slot='mac-terminal-caret'] {
+  /* motion-ok: 终端光标闪烁，steps(1) 是硬切，要的就是不缓动 */
   animation: kc-terminal-caret 1s steps(1) infinite;
 }
 
@@ -196,12 +197,12 @@
 /* UI SDK 不卸载滚动条，显示与否是 data-visible；不可见时它不接指针。 */
 [data-slot='scroll-area-scrollbar'][data-visible] {
   opacity: 1;
-  transition: opacity 160ms var(--ease-hover);
+  transition: opacity var(--dur-hover) var(--ease-hover);
 }
 [data-slot='scroll-area-scrollbar'][data-orientation='vertical'] {
   transition:
     opacity var(--dur-exit) var(--ease-exit) 160ms,
-    width 160ms ease-in-out;
+    width var(--dur-hover) var(--ease-hover);
 }
 [data-slot='scroll-area-scrollbar'][data-orientation='vertical']:hover {
   width: 6px;
@@ -209,13 +210,13 @@
 [data-slot='scroll-area-scrollbar'][data-orientation='horizontal'] {
   transition:
     opacity var(--dur-exit) var(--ease-exit) 160ms,
-    height 160ms ease-in-out;
+    height var(--dur-hover) var(--ease-hover);
 }
 [data-slot='scroll-area-scrollbar'][data-visible][data-orientation] {
   transition:
-    opacity 160ms var(--ease-hover),
-    width 160ms ease-in-out,
-    height 160ms ease-in-out;
+    opacity var(--dur-hover) var(--ease-hover),
+    width var(--dur-hover) var(--ease-hover),
+    height var(--dur-hover) var(--ease-hover);
 }
 [data-slot='scroll-area-scrollbar'][data-orientation='horizontal']:hover {
   height: 6px;

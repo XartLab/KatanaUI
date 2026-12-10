@@ -166,7 +166,7 @@ export function AiPromptInput({
       data-state={state}
       transition={unit(snappy)}
       className={cn(
-        'relative w-full k-mat-block transition-colors duration-[120ms]',
+        'relative w-full k-mat-block transition-colors duration-(--dur-hover) ease-(--ease-hover)',
         focused && 'border-ink-4',
         disabled && 'opacity-60',
         className,

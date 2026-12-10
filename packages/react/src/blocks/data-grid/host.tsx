@@ -55,6 +55,13 @@ export type DataGridLabels = {
   resizeLabel: (column: { id: string; label: string }) => string
   /** 选了几行（多于一行时读出来）；给对象而不是数，宿主的复数写法好跟原来的文案对上。 */
   selectedRows: (selected: { size: number }) => string
+  /**
+   * Visible count on the selection bar (#355, shown when the grid has selectionActions): "3 selected". Optional: falls back to selectedRows, then English.
+   * 选中栏（#355，给了 selectionActions 才有）上看得见的「N 已选」；可省：省略时用 selectedRows，再没有就用英文默认。
+   */
+  selectedCount?: (count: number) => string
+  /** 选中栏上「清除」按钮的字（清空选择、收起选中栏）；可省，默认 Clear。 */
+  clearSelection?: string
   /** 挪行（#77 G7）：右键菜单的四项与读屏播报；可省，省略用英文默认。 */
   rowOrder?: {
     moveUp?: string
@@ -186,7 +193,17 @@ export function resolveLabels(host: DataGridHost | undefined) {
     columnMenu: { ...DEFAULT_LABELS.columnMenu, ...given?.columnMenu },
     rowOrder: { ...DEFAULT_LABELS.rowOrder, ...given?.rowOrder },
     sections: { ...DEFAULT_LABELS.sections, ...given?.sections },
+    selectedCount: selectedCountOf(given),
+    clearSelection: given?.clearSelection ?? 'Clear',
   }
+}
+
+/** 选中栏的计数文案：宿主给了 selectedCount 用它；只给了 selectedRows 就复用（同一句话，宿主的复数写法不变）；都没有用英文。 */
+function selectedCountOf(given: Partial<DataGridLabels> | undefined): (count: number) => string {
+  if (given?.selectedCount) return given.selectedCount
+  const rows = given?.selectedRows
+  if (rows) return (count) => rows({ size: count })
+  return (count) => `${count.toLocaleString('en-US')} selected`
 }
 
 /** DataGrid 里用的整份文案（标准菜单三项仍可能缺）。 */

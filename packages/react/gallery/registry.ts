@@ -2643,7 +2643,10 @@ export const PAGES: readonly DocPage[] = [
         part: 'Field',
         note: '其余属性透传给 div。控件调 useFieldControl() 拿 { id, aria-describedby, aria-invalid, disabled } 展开到自己身上。',
       },
-      { part: 'FieldError', note: 'Field 的 invalid 为真才渲染；children 是调用方写的话。' },
+      {
+        part: 'FieldError',
+        note: '一直写着，Field 的 invalid 为真且 children 非空才算有错；reserve：expand（默认，0fr → 1fr 撑开）或 line（预留一行）。',
+      },
       { part: 'Label', note: '其余属性透传给 UI SDK Label。不在 Field 里单独用也行。' },
       {
         part: 'FieldLabel / FieldDescription / FieldContent / FieldGroup / FieldSet / FieldLegend / FieldSeparator',
@@ -2652,7 +2655,7 @@ export const PAGES: readonly DocPage[] = [
     ],
     states: [
       '默认：标签、控件、说明。',
-      'invalid：标签变危险色、控件 aria-invalid、FieldError 显示并进 aria-describedby。',
+      'invalid：标签变危险色、控件 aria-invalid、FieldError 撑开（或在预留的那行显示）并进 aria-describedby。',
       'disabled：控件禁用，标签降到禁用样式。',
     ],
     donts: [
@@ -4425,6 +4428,7 @@ export const PAGES: readonly DocPage[] = [
     states: [
       '无行：显示 emptyText 或空白，表头仍在。',
       '有选中行：一整行底色，Esc 清掉。',
+      '有选中行且给了 selectionActions（#355）：表头原地换成选中栏「N 已选」（labels.selectedCount，默认复用 selectedRows）+ 批量操作 + 清除（labels.clearSelection），同高叠放，表体不动；清空后退回表头。',
       '键盘所在行：焦点环；排序列：表头带升降箭头。',
       '只读（interactive=false）：table 语义，表头不是按钮。',
       '子行：有子行的行带 aria-expanded（true 摊开、false 收起）；没有子行的行没有这个属性，按 → 没反应。',
@@ -4441,14 +4445,15 @@ export const PAGES: readonly DocPage[] = [
       '不要把整张子表塞进子行；子行放一两段说明或一个表单，更多的另开页面。',
     ],
     composition:
-      'DataGrid\n  ContextMenu（行与空白处的右键菜单）\n  表头行（列头按钮、拖动把手）\n  虚拟滚动的行（单元格：文字 | ToneText | 品种两段 | 调用方 render / cell）\n  子行（renderSubRow，展开的行后面）\n  foot',
+      'DataGrid\n  ContextMenu（行与空白处的右键菜单）\n  表头行（列头按钮、拖动把手）\n  选中栏（selectionActions：N 已选 · 批量操作 · 清除，叠在表头上）\n  虚拟滚动的行（单元格：文字 | ToneText | 品种两段 | 调用方 render / cell）\n  子行（renderSubRow，展开的行后面）\n  foot',
     keys: [
       ['↑ / ↓', '移一行；Home / End 到头尾'],
       ['Enter', '打开键盘所在的行（onOpen）'],
       ['→ / ←', '展开 / 收起键盘所在行的子行（renderSubRow）；在分节标题行上展开 / 收起这一节'],
       ['Enter（分节标题行）', '收起 / 展开这一节'],
       ['Shift / Ctrl 点击', '选一段 / 点选加减'],
-      ['Esc', '清掉选择（右键菜单开着时归菜单）'],
+      ['Esc', '清掉选择（右键菜单开着时归菜单）；在选中栏里按也一样，焦点回到表格'],
+      ['Ctrl / ⌘+A', '全选（宿主键位表占了这个键时归宿主）'],
       ['列头右键', '列头菜单：排序、固定、隐藏、左右移、重置列'],
       ['拖动列头', '重排列（放在目标列的位置）'],
       ['拖动行', '挪行（给了 onRowOrderChange、没按列排序时；选中的几行一起走；拖到一半 Esc 取消）'],

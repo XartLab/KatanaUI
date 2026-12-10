@@ -51,7 +51,7 @@ export function AnimatedTags({ tags, selected, defaultSelected = [], onChange, l
   }
   const rest = tags.filter((tag) => !chosen.includes(tag))
   const tagClass = cn(
-    'k-text-data flex cursor-pointer items-center gap-(--space-2) rounded-[var(--radius-control)] border px-(--space-2) py-(--space-1) text-ink transition-colors duration-[var(--dur-snappy)] hover:bg-alpha-white-6',
+    'k-text-data flex cursor-pointer items-center gap-(--space-2) rounded-[var(--radius-control)] border px-(--space-2) py-(--space-1) text-ink transition-colors duration-(--dur-hover) ease-(--ease-hover) hover:bg-alpha-white-6',
     focusRing,
   )
   return (

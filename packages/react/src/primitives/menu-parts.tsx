@@ -53,7 +53,7 @@ export const menuContainerClass =
  */
 export const menuRowBaseClass = cn(
   'k-pop-item relative flex h-[30px] cursor-pointer items-center justify-between gap-3 rounded-[var(--radius-inner)] px-2 whitespace-nowrap text-(color:--k-content-body-foreground) select-none',
-  'transition-[background-color,color] duration-100 data-[highlighted]:bg-(--k-selectable-subtle-background-hover) data-[highlighted]:text-(color:--k-content-primary-foreground)',
+  'transition-[background-color,color] duration-(--dur-hover) ease-(--ease-hover) data-[highlighted]:bg-(--k-selectable-subtle-background-hover) data-[highlighted]:text-(color:--k-content-primary-foreground)',
   '[&_svg]:shrink-0',
   focusRingInset,
 )

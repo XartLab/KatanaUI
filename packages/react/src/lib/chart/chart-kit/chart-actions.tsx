@@ -43,7 +43,7 @@ export function ChartActions({
     >
       <button
         type="button"
-        className="k-ck-action"
+        className="k-ck-action k-press-flat"
         data-action="table"
         aria-pressed={tableView}
         aria-label={labels.table}
@@ -55,7 +55,7 @@ export function ChartActions({
       {onExport === undefined ? null : (
         <button
           type="button"
-          className="k-ck-action"
+          className="k-ck-action k-press-flat"
           data-action="export"
           aria-label={labels.exportCsv}
           title={labels.exportCsv}
@@ -67,7 +67,7 @@ export function ChartActions({
       {onCopyImage === undefined || labels.copyImage === undefined ? null : (
         <button
           type="button"
-          className="k-ck-action"
+          className="k-ck-action k-press-flat"
           data-action="copy-image"
           aria-label={labels.copyImage}
           title={labels.copyImage}
@@ -83,7 +83,7 @@ export function ChartActions({
       {onFullscreen === undefined ? null : (
         <button
           type="button"
-          className="k-ck-action"
+          className="k-ck-action k-press-flat"
           data-action="fullscreen"
           aria-label={labels.fullscreen}
           title={labels.fullscreen}

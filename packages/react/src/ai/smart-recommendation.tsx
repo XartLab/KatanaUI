@@ -93,7 +93,13 @@ export function SmartRecommendation({
       data-accepted={accepted ? '' : undefined}
     >
       <h4 className="k-srec-title">
-        <button type="button" aria-expanded={open} aria-controls={bodyId} onClick={() => setOpen(!open)}>
+        <button
+          className="k-press-flat"
+          type="button"
+          aria-expanded={open}
+          aria-controls={bodyId}
+          onClick={() => setOpen(!open)}
+        >
           {open ? <ChevronDownIcon size={14} aria-hidden="true" /> : <ChevronRightIcon size={14} aria-hidden="true" />}
           {title}
         </button>
