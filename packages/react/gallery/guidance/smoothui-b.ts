@@ -28,6 +28,22 @@ const smoothuiB: GuidanceMap = {
     avoid: ['行情、新闻这类无限流，用加载更多或虚拟滚动。'],
     a11y: ['nav 的名字、上一页 / 下一页、每个页码的名字都由 labels 传；当前页带 aria-current="page"；到头的按钮禁用。'],
   },
+  'sequence-nav': {
+    aliases: ['Previous / next', 'Stepper nav', 'Record navigator', 'Pager', '上一只下一只'],
+    use: [
+      '在一串有序的东西里一个一个往前往后看：品种详情按自选此刻的顺序（排序、筛选之后）切上一只 / 下一只，复盘按交易日切。',
+      '放在面板头上一条细行：左边列表名（放不下省略），右边「‹ 第 n / N 只 ›」；文字全由 labels 给，计数怎么写由调用方定。',
+      '计数宽度按总数的位数预留，从 9 到 10 钮不跳；count 的写法里位置与总数要都用数字，件才量得准。',
+      '快捷键（KATANAview 用 [ 与 ]，方向键留给滚动）由调用方在自己那一格里接，提示文字写进 previousHint / nextHint。',
+    ],
+    avoid: ['要看见页码、跳到任意一页的，用 pagination。', '切并列视图用 tabs。'],
+    a11y: [
+      'nav 的读屏名由 labels.nav 给（「在「自选」里切换品种」）；两个钮的读屏名是 labels.previous / next。',
+      '到头的钮是 aria-disabled 不是 disabled：键盘连按到最后一只时焦点留在钮上，不掉到页面开头；按了不动。',
+      '计数是 aria-live="polite"：切过去以后读屏读一遍「第 4 / 48 只」。',
+      '钮 24 见方，满足 WCAG 2.5.8 的最小点按区。',
+    ],
+  },
   collapsible: {
     aliases: ['Disclosure', 'Expander', 'Show more'],
     use: ['单独一段次要内容默认收起（高级参数、说明）。'],

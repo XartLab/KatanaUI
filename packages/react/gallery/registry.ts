@@ -784,6 +784,55 @@ export const PAGES: readonly DocPage[] = [
     keys: [],
   },
   {
+    id: 'freshness-badge',
+    group: 'readouts',
+    cardHeight: 150,
+    title: 'FreshnessBadge 新鲜度徽标',
+    summary:
+      '格头、面板工具条上的一枚小灯加一段读数（「3 秒前」）：这一路数据还新不新鲜。五种状态，悬停或聚焦出详情（来源、刷新周期、最近成功、最近错误），点一下或 Enter / Space 请调用方重新取数。20 高、micro 字号等宽数字。搬自 KATANAview #2722。',
+    exports: ['FreshnessBadge', 'FRESHNESS_STATES', 'freshnessTone', 'useNow', 'NOW_TICK_MS'],
+    propParts: [
+      {
+        part: 'FreshnessBadge',
+        note: '只管画：状态、读数、详情都由调用方算好传进来，阈值（多久算延迟、停更）也是调用方定，件不内置秒数。不给 onReload 是只读的：仍可聚焦（能读详情），aria-disabled。',
+      },
+      { part: 'FRESHNESS_STATES', note: '五种状态的列表：live、delayed、stalled、closed、waiting。' },
+      {
+        part: 'freshnessTone',
+        note: '状态对灯的语气（SeverityExt）：live ok、delayed warn、stalled danger、closed 与 waiting off。',
+      },
+      {
+        part: 'useNow(intervalMs?, clock?)',
+        symbol: 'useNow',
+        note: '「现在」每 intervalMs（默认 1000）走一格，跳点对齐到整秒；只让调用它的件重画。标签页隐藏时停，回来马上走一格。clock 默认 Date.now，可以是每次渲染新建的函数。',
+      },
+      { part: 'NOW_TICK_MS', note: 'useNow 的默认间隔，1000 毫秒。' },
+    ],
+    states: [
+      '实时（live）：灯亮铬绿（--k-status-ok-foreground），字是次级墨色，不染色。',
+      '延迟（delayed）：灯与字都是土黄（--k-status-warn-foreground）。',
+      '停更（stalled）：灯与字都是玫瑰茜红（--k-status-danger-foreground）。',
+      '收盘数据（closed）：灯不亮状态色，画实心的三级墨色点（数据对、只是不再变），字是次级墨色；一般不写几秒前，写状态字。',
+      '等待数据（waiting）：空心灯（还什么都没收到），字是次级墨色，写状态字。',
+      '悬停或聚焦 500ms 出详情卡（提示框底座），第一行是状态字（实时、延迟、停更染状态色）加读数，下面几行「名 值」，有 onReload 时末行写 reloadHint。',
+      '可点时悬停换 subtle 的底，按下轻缩到 0.96（--dur-hover）；只读时没有悬停底、指针是默认箭头。',
+      '读数放不下时不截半截词：给了 compactText 就换成短文案（「59s」），短文案也放不下或没给就只留灯；全称仍在读屏名与详情卡里。数字等宽，每秒走动时不跳宽。',
+    ],
+    donts: [
+      '不要在件里写阈值：哪一路多久算延迟由调用方按数据源的刷新周期定，件只收状态。',
+      '不要给读数加动效（闪色、滚动数字）：每秒都在变，动起来只会晃眼。',
+      '不要把整格的状态放进 useNow 的那一层：把读数拆成一个小件，每秒只重画它。',
+      '不要只放灯：收盘与等待都不亮，靠字分。',
+    ],
+    composition:
+      'FreshnessBadge（button）\n  Led（小号）\n  读数或状态字（span）\n  详情卡（Tooltip）\n    状态 + 读数（b）\n    几行名值（dl）\n    提示（span，有 onReload 时）',
+    keys: [
+      ['Tab', '聚焦徽标，出详情卡'],
+      ['Enter / Space', '重新取数（有 onReload 时）'],
+      ['Esc', '收起详情卡'],
+    ],
+  },
+  {
     id: 'lcd',
     group: 'readouts',
     cardHeight: 270,
@@ -10045,6 +10094,40 @@ export const PAGES: readonly DocPage[] = [
     keys: [
       ['Tab', '在按钮间走'],
       ['Enter / Space', '翻到该页'],
+    ],
+  },
+  {
+    id: 'sequence-nav',
+    group: 'layout',
+    cardHeight: 200,
+    title: 'SequenceNav 序列导航',
+    summary:
+      '「列表名 ‹ 第 n / N 只 ›」：在一串有序的东西里前后切（品种详情按自选此刻的顺序切上一只 / 下一只）。到头停住、那一边的钮变灰，不循环。caption 字号，钮 24 见方。搬自 KATANAview #2722。',
+    exports: ['SequenceNav', 'sequenceAt'],
+    propParts: [
+      {
+        part: 'SequenceNav',
+        note: '件只管第几个（从 1 数）、一共几个，onChange 给新位置，调用方换成自己的东西。文字全在 labels：count(position, total) 写计数，position 为 null 表示当前这只不在序列里。快捷键（如 [ 与 ]）由调用方接，提示文字放 labels.previousHint / nextHint。',
+      },
+      { part: 'sequenceAt', note: '位置在 1..total 里就原样返回，否则（含空序列、小数）是 null。' },
+    ],
+    states: [
+      '中间：两个钮都能点，计数是主墨色、等宽数字。',
+      '第一只：上一只变灰（35% 不透明度、不响应指针），仍能聚焦，焦点不会掉；最后一只同理。',
+      '只有一只、空序列、位置越界：两个钮都变灰，计数写 labels.count(null, total)。',
+      '列表名放不下时省略号截断，悬停看全名（title）。',
+      '计数格按「位置与总数同位数」的最宽写法预留宽度（隐形叠一份 count(total, total)）：从 9 到 10、99 到 100，钮的位置不动，连点不落空。',
+    ],
+    donts: [
+      '不要首尾循环：到头停住，用户看得出已经到底。',
+      '要列页码、跳到任意页的用 Pagination。',
+      '不要给计数加动效：连按时它每下都变。',
+    ],
+    composition:
+      'SequenceNav（nav）\n  列表名（span，可选）\n  Button（上一只）\n  计数（span，aria-live=polite）\n  Button（下一只）',
+    keys: [
+      ['Tab', '走到上一只、下一只'],
+      ['Enter / Space', '切到上一只或下一只；到头的钮按了不动'],
     ],
   },
   {
