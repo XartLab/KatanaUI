@@ -26,6 +26,10 @@ import motionFxGuidance from '../gallery/guidance/motion-fx'
 import tagComboboxGuidance from '../gallery/guidance/tag-combobox'
 import motionTextGuidance from '../gallery/guidance/motion-text'
 import smoothuiBGuidance from '../gallery/guidance/smoothui-b'
+import agentDrawerGuidance from '../gallery/guidance/agent-drawer'
+import agentRunGuidance from '../gallery/guidance/agent-run'
+import omniboxGuidance from '../gallery/guidance/omnibox'
+import ruleBuilderGuidance from '../gallery/guidance/rule-builder'
 import { GROUPS, PAGES } from '../gallery/registry'
 
 // 指南按组分文件；gallery/guidance/index.ts 用 import.meta.glob 合并（Vite 才有），Playwright 的 Node 里没有，这里逐个引进来合并。
@@ -54,6 +58,10 @@ const GUIDANCE: Record<string, { use?: readonly string[]; avoid?: readonly strin
   motionTextGuidance,
   motionFxGuidance,
   tagComboboxGuidance,
+  agentDrawerGuidance,
+  agentRunGuidance,
+  omniboxGuidance,
+  ruleBuilderGuidance,
 )
 const guidanceOf = (id: string) => GUIDANCE[id] ?? {}
 
