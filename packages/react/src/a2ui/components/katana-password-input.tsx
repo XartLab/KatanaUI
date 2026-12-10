@@ -85,7 +85,7 @@ export const KatanaPasswordInput = createComponentImplementation(KatanaPasswordI
             props.setValue?.(text)
           }}
         />
-        {errors.length > 0 ? <FieldError>{errors.join(' ')}</FieldError> : null}
+        <FieldError>{errors.join(' ')}</FieldError>
       </Field>
     </Cell>
   )

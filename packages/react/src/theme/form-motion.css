@@ -103,6 +103,48 @@
   animation: kc-shake var(--dur-shake) var(--ease-hover);
 }
 
+/* 报错就地出现（#352，文档站「设计决策 · 状态切换」的报错样板；FieldError 的 reserve，下单面板、兑换面板、文件上传共用）：
+   不在流里瞬间挂载，下面的东西不在一帧里被推开。
+   line：预留一行，没错时 visibility: hidden；出错时什么都不动。
+   expand：grid-template-rows 0fr → 1fr 撑开（展开 snappy 弹簧，收起 exit），里面一层 overflow: hidden 裁掉；收完才 visibility: hidden（读屏与 Tab 都跳过）。
+   父级是 flex / grid 带 gap 的，收起的错误仍占一条缝：设 --k-reveal-gap 等于那条缝，外面用负的 margin-top 抵掉、里面用 padding-top 补回，缝跟着高度一起长出来。 */
+.k-field-error[data-reserve='line'] {
+  min-height: 1lh;
+}
+.k-field-error[data-reserve='line']:not([data-open]) {
+  visibility: hidden;
+}
+.k-field-error[data-reserve='expand'] {
+  display: grid;
+  grid-template-rows: 0fr;
+  margin-top: calc(-1 * var(--k-reveal-gap, 0px));
+  visibility: hidden;
+  transition:
+    grid-template-rows var(--dur-exit) var(--ease-exit),
+    visibility 0s linear var(--dur-exit);
+}
+.k-field-error[data-reserve='expand'][data-open] {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition:
+    grid-template-rows var(--dur-snappy) var(--ease-snappy),
+    visibility 0s linear;
+}
+.k-field-error[data-reserve='expand'] > [data-slot='field-error-clip'] {
+  min-height: 0;
+  overflow: hidden;
+}
+.k-field-error[data-reserve='expand'] > [data-slot='field-error-clip'] > * {
+  padding-top: var(--k-reveal-gap, 0px);
+}
+/* Field 自己的缝：竖排 gap-1.5（6px），FieldContent 里 gap-1（4px）。 */
+[data-slot='field'][data-orientation='vertical'] > .k-field-error {
+  --k-reveal-gap: calc(var(--spacing) * 1.5);
+}
+[data-slot='field-content'] > .k-field-error {
+  --k-reveal-gap: var(--spacing);
+}
+
 /* 按钮效果（Button 的 effect 属性）。 */
 /* dot-morph：前面一颗点，悬停时拉成竖条。 */
 [data-slot='button-dot'] {

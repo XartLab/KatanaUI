@@ -28,7 +28,8 @@
 | `defaultPrice` | `Partial<Record<OrderSide, string>>` | — | Uncontrolled: starting limit price text per column; defaults to the last price on the tick. |
 | `onPriceChange` | `(price: string, side: OrderSide) => void` | — | Called with the new text when a column's price box is typed in or its best-price button is pressed. |
 | `locked` | `boolean` | `false` | Trading is locked: both submit buttons are disabled, the panel still computes and keeps what was typed. |
-| `lockedReason` | `string` | — | Why trading is locked, written under each submit button and read as its description; shown only while locked. |
+| `lockedReason` | `string` | — | Why trading is locked, written under each submit button and read as its description; shown only while locked, its line kept reserved while unlocked. |
+| `submitting` | `boolean \| OrderSide` | — | An order is on its way: true for both columns, or the side being sent. |
 | `labels` * | `OrderTicketLabels` | — | All visible text and accessible names. |
 | `locale` | `string` | — | BCP 47 tag for number formatting, defaults to the browser language. |
 | `onSubmit` * | `(order: OrderDraft) => void` | — | Called with the order when a submit button is clicked. |

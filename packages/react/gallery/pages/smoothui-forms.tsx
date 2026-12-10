@@ -262,7 +262,6 @@ const SWAP_LABELS: SwapPanelLabels = {
   impact: '价格影响',
   slippage: '最大滑点',
   submit: '确认换汇',
-  submitting: '换汇中…',
   retry: '重试',
   expires: '报价有效期',
 }

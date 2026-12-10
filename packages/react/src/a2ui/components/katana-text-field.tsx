@@ -61,7 +61,7 @@ export const KatanaTextField = createComponentImplementation(KatanaTextFieldApi,
           }}
           onChange={(value) => props.setValue?.(value)}
         />
-        {errors.length > 0 ? <FieldError>{errors.join(' ')}</FieldError> : null}
+        <FieldError>{errors.join(' ')}</FieldError>
       </Field>
     </Cell>
   )

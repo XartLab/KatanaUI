@@ -145,7 +145,7 @@ function AccordionContent({
   return (
     <AccordionPanel
       render={part('div', { slot: 'accordion-content', state: legacyState.open, extra: vertical })}
-      className="k-text-body overflow-hidden"
+      className="k-text-body"
       {...props}
     >
       <div className={cn('pt-0 pb-3', className)}>{children}</div>

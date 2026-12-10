@@ -823,6 +823,7 @@
     monospace;
     --color-black: #000;
     --color-white: #fff;
+    --spacing: 4px;
     --container-sm: 24rem;
     --container-md: 28rem;
     --container-xl: 36rem;
@@ -1056,6 +1057,10 @@
 
 .left-2 {
   left: 8px;
+}
+
+.left-2\.5 {
+  left: 10px;
 }
 
 .left-4 {
@@ -1662,6 +1667,10 @@
 
 .min-h-56 {
   min-height: 224px;
+}
+
+.min-h-\[1lh\] {
+  min-height: 1lh;
 }
 
 .min-h-\[30px\] {
@@ -3205,6 +3214,10 @@
   padding-right: 48px;
 }
 
+.pb-0 {
+  padding-bottom: 0;
+}
+
 .pb-1 {
   padding-bottom: 4px;
 }
@@ -4043,6 +4056,14 @@
   user-select: none;
 }
 
+.\[--k-reveal-gap\:8px\] {
+  --k-reveal-gap: 8px;
+}
+
+.\[--k-reveal-gap\:12px\] {
+  --k-reveal-gap: 12px;
+}
+
 .\[--toast-tone\:var\(--accent\)\] {
   --toast-tone: var(--accent);
 }
@@ -4057,6 +4078,14 @@
 
 .\[--toast-tone\:var\(--k-status-warn-foreground\)\] {
   --toast-tone: var(--k-status-warn-foreground);
+}
+
+.\[grid-area\:label\] {
+  grid-area: label;
+}
+
+.\[grid-template-areas\:\'label\'\] {
+  grid-template-areas: "label";
 }
 
 .\[transition\:transform_var\(--dur-snappy\)_var\(--ease-snappy\)\,opacity_var\(--dur-hover\)_var\(--ease-hover\)\,background-color_var\(--dur-hover\)_var\(--ease-hover\)\,box-shadow_var\(--dur-hover\)_var\(--ease-hover\)\] {
@@ -5485,6 +5514,8 @@
 
 :is([data-slot="accordion-content"], [data-slot="collapsible-content"]) {
   transition: height var(--dur-snappy) var(--ease-snappy);
+  overflow-clip-margin: 4px;
+  overflow: clip;
 }
 
 [data-slot="accordion-content"] {
@@ -6505,6 +6536,7 @@
   min-width: 0;
   max-width: 100%;
   display: inline-flex;
+  position: relative;
 }
 
 .k-inedit-line {
@@ -6582,7 +6614,8 @@
 }
 
 .k-inedit-input {
-  width: 100%;
+  width: 0;
+  min-width: 100%;
   color: inherit;
   line-height: inherit;
   background: none;
@@ -6596,6 +6629,7 @@
 }
 
 .k-inedit-slot {
+  width: 42px;
   color: var(--k-content-secondary-foreground);
   flex: none;
   align-items: center;
@@ -6655,13 +6689,28 @@
 }
 
 .k-inedit-message {
+  z-index: 1;
+  border-radius: var(--radius-sm);
+  background: var(--k-status-danger-background);
+  width: max-content;
+  max-width: min(320px, 100vw);
   font: var(--text-caption) var(--font-sans-small);
   color: var(--k-status-danger-foreground);
-  flex-wrap: wrap;
+  transition: opacity var(--dur-hover) var(--ease-hover);
   align-items: baseline;
   gap: 6px;
   margin: 0;
+  padding: 1px 6px;
   display: flex;
+  position: absolute;
+  top: calc(100% + 2px);
+  left: -4px;
+}
+
+@starting-style {
+  .k-inedit-message {
+    opacity: 0;
+  }
 }
 
 .k-inedit-retry {
@@ -34681,6 +34730,45 @@ button.k-consensus-hash:focus-visible {
   animation: kc-shake var(--dur-shake) var(--ease-hover);
 }
 
+.k-field-error[data-reserve="line"] {
+  min-height: 1lh;
+}
+
+.k-field-error[data-reserve="line"]:not([data-open]) {
+  visibility: hidden;
+}
+
+.k-field-error[data-reserve="expand"] {
+  margin-top: calc(-1 * var(--k-reveal-gap, 0px));
+  visibility: hidden;
+  transition: grid-template-rows var(--dur-exit) var(--ease-exit), visibility 0s linear var(--dur-exit);
+  grid-template-rows: 0fr;
+  display: grid;
+}
+
+.k-field-error[data-reserve="expand"][data-open] {
+  visibility: visible;
+  transition: grid-template-rows var(--dur-snappy) var(--ease-snappy), visibility 0s linear;
+  grid-template-rows: 1fr;
+}
+
+.k-field-error[data-reserve="expand"] > [data-slot="field-error-clip"] {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.k-field-error[data-reserve="expand"] > [data-slot="field-error-clip"] > * {
+  padding-top: var(--k-reveal-gap, 0px);
+}
+
+[data-slot="field"][data-orientation="vertical"] > .k-field-error {
+  --k-reveal-gap: calc(var(--spacing) * 1.5);
+}
+
+[data-slot="field-content"] > .k-field-error {
+  --k-reveal-gap: var(--spacing);
+}
+
 [data-slot="button-dot"] {
   border-radius: var(--radius-pill);
   background: var(--signal-orange);
@@ -34942,6 +35030,7 @@ button.k-consensus-hash:focus-visible {
   align-items: center;
   gap: 6px;
   display: inline-flex;
+  position: relative;
 }
 
 .k-replay-field input {
@@ -34953,8 +35042,23 @@ button.k-consensus-hash:focus-visible {
 }
 
 .k-replay-bad {
+  z-index: 1;
+  border-radius: var(--radius-sm);
+  background: var(--k-status-danger-background);
   color: var(--k-status-danger-foreground);
-  font-size: var(--text-data-size);
+  font: var(--text-caption) var(--font-sans);
+  white-space: nowrap;
+  transition: opacity var(--dur-hover) var(--ease-hover);
+  padding: 1px 6px;
+  position: absolute;
+  top: calc(100% + 2px);
+  left: 0;
+}
+
+@starting-style {
+  .k-replay-bad {
+    opacity: 0;
+  }
 }
 
 .k-run-mode {

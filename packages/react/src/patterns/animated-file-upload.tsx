@@ -5,9 +5,10 @@ import { AnimatePresence, motion } from 'motion/react'
 import { useRef, useState, type ChangeEvent, type DragEvent, type KeyboardEvent } from 'react'
 import { cn } from '../lib/cn.ts'
 import { focusRing } from '../lib/focus.ts'
-import { snappy } from '../lib/motion.ts'
+import { exit, hover, snappy } from '../lib/motion.ts'
 import { unit } from '../lib/spring.ts'
 import { Button } from '../primitives/button.tsx'
+import { FieldError } from '../primitives/field.tsx'
 
 // 文件上传区：拖进来时区块放大一点、图标上浮，放下后文件行错落滑入，删除时向右滑出、剩下的行补位（原件的分镜）。
 // 用来导入回测数据、策略文件。整块是一个按钮（名字与说明由调用方传），隐藏的 input 不进读屏树；超限的文件过滤掉并提示。弹簧换成我们的 snappy。
@@ -164,7 +165,7 @@ export function AnimatedFileUpload({
             initial={{ opacity: 0, y: 4 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -4 }}
-            transition={{ duration: 0.15 }}
+            transition={hover}
             className="k-text-data m-0 text-ink"
           >
             {over ? labels.dragging : labels.idle}
@@ -176,20 +177,10 @@ export function AnimatedFileUpload({
           {maxSize ? formatBytes(maxSize) : null}
         </p>
       </motion.div>
-      <AnimatePresence>
-        {error ? (
-          <motion.p
-            role="alert"
-            initial={{ opacity: 0, y: 4 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -4 }}
-            transition={snappy}
-            className="k-text-caption m-0 text-danger"
-          >
-            {error}
-          </motion.p>
-        ) : null}
-      </AnimatePresence>
+      {/* 超限提示撑开（FieldError expand，#352）：0fr → 1fr 走 snappy，下面的文件列表跟着平滑下移，不在一帧里被推开；--k-reveal-gap 抵掉 gap-3。 */}
+      <FieldError data-slot="file-upload-error" className="[--k-reveal-gap:12px]">
+        {error}
+      </FieldError>
       {files.length ? (
         <ul aria-label={labels.list} className="m-0 flex list-none flex-col gap-1.5 p-0">
           <AnimatePresence initial={false}>
@@ -199,7 +190,7 @@ export function AnimatedFileUpload({
                 layout
                 initial={{ opacity: 0, scale: 0.95, x: -16 }}
                 animate={{ opacity: 1, scale: 1, x: 0 }}
-                exit={{ opacity: 0, scale: 0.95, x: 24, transition: { duration: 0.15 } }}
+                exit={{ opacity: 0, scale: 0.95, x: 24, transition: exit }}
                 transition={snappy}
                 className="flex items-center gap-3 rounded-[var(--radius-control)] border border-alpha-white-6 bg-surface-2 px-3 py-2"
               >

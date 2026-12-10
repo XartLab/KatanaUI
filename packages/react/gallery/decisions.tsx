@@ -518,7 +518,7 @@ function StateChangesPage() {
               </C>{' '}
               的就地报错
             </Fragment>,
-            '两种之一：预留一行（min-height: 1lh，没错时 visibility: hidden），或 grid-template-rows 0fr → 1fr 撑开（--dur-snappy）。放在出错的控件下面、提交按钮下面；空间紧的就地浮出（绝对定位，不占排版）。',
+            '两种之一：预留一行（min-height: 1lh，没错时 visibility: hidden），或 grid-template-rows 0fr → 1fr 撑开（--dur-snappy，收起 --dur-exit）——FieldError 的 reserve="line" / "expand"（默认）。放在出错的控件下面、提交按钮下面；空间紧的就地浮出（绝对定位，不占排版）。',
             '{error && <p/>} 直接挂载把下面推开；错误放在提交按钮上方，把按钮从光标底下挪走；弹窗报错',
           ],
           [
@@ -583,7 +583,8 @@ function StateChangesPage() {
       <ul className="gal-list">
         <li>
           几何与时序（能算的）：browser/state-geometry.browser.test.tsx——忙碌前后宽高差
-          0、转圈不出内边距、报错出现时兄弟单帧位移 ≤ 2px、提交按钮不挪、展开半途掉头单调回落。
+          0、转圈不出内边距、报错撑开时兄弟单帧位移不超过总位移的三分之一（snappy 撑开 22px 最快一帧约
+          3.4px；直接挂载是一帧走完）、预留一行时位移 0、提交按钮不挪、进出原地编辑后面的字不挪、展开半途掉头单调回落。
         </li>
         <li>手感（算不了的）：在文档站上亲手点，慢放看节奏；两份结论分开写。</li>
       </ul>

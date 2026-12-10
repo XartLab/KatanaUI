@@ -78,7 +78,10 @@ const smoothuiB: GuidanceMap = {
   },
   'animated-file-upload': {
     aliases: ['Dropzone', 'File picker', 'Import'],
-    use: ['导入回测数据、策略文件：拖入或点击选择，有大小与类型限制。'],
+    use: [
+      '导入回测数据、策略文件：拖入或点击选择，有大小与类型限制。',
+      '报错怎么出现（#352）：超限提示用 FieldError 的 expand 撑开（0fr → 1fr，--dur-snappy），下面的文件列表平滑下移，不在一帧里被推开 12px 缝加一行字。',
+    ],
     avoid: [
       '要显示上传进度或做真实上传，由调用方在 onFilesSelected 里做。',
       '只选一个文件且已有按钮的地方，用普通按钮加隐藏 input。',

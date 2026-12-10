@@ -58,7 +58,7 @@ export const KatanaNumberInput = createComponentImplementation(KatanaNumberInput
           disabled={props.disabled === true}
           width={160}
         />
-        {errors.length > 0 ? <FieldError>{errors.join(' ')}</FieldError> : null}
+        <FieldError>{errors.join(' ')}</FieldError>
       </Field>
     </Cell>
   )

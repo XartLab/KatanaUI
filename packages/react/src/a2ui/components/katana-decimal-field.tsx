@@ -67,7 +67,7 @@ export const KatanaDecimalField = createComponentImplementation(KatanaDecimalFie
           disabled={props.disabled === true}
           readOnly={props.readOnly === true}
         />
-        {errors.length > 0 ? <FieldError>{errors.join(' ')}</FieldError> : null}
+        <FieldError>{errors.join(' ')}</FieldError>
       </Field>
     </Cell>
   )

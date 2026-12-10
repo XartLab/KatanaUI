@@ -4,6 +4,7 @@
    编辑时的宽度：隐藏的镜像字与输入框叠在同一格里（inline-grid），镜像字多宽框就多宽，打字跟着长，不量尺寸。
    内距 0 4px、外距 0 -4px：框画出来了但字的位置跟没框时一样，跟周围的字对齐（照 Arc 的「同样的度量」，数值是我们定的，待定）。 */
 .k-inedit {
+  position: relative;
   display: inline-flex;
   flex-direction: column;
   gap: var(--space-hair);
@@ -75,8 +76,11 @@
   visibility: hidden;
   overflow: hidden;
 }
+/* 宽度只跟镜像字走：width 0 + min-width 100%，输入框自身的默认宽（size=20 约 150px）不参与网格列的尺寸，
+   不然一进编辑框就撑到 150px，后面的字被推开（#352 几何测试量出来的）。 */
 .k-inedit-input {
-  width: 100%;
+  width: 0;
+  min-width: 100%;
   padding: 0;
   background: transparent;
   border: 0;
@@ -87,9 +91,11 @@
 .k-inedit-input::placeholder {
   color: var(--k-content-secondary-foreground);
 }
+/* 图标位定宽（#352）：编辑时两颗 20px 按钮 + 2px 缝 = 42px；静止的铅笔、保存中的转圈、勾、叹号、禁用时的空位都占同样宽，进出编辑后面的字不挪。 */
 .k-inedit-slot {
   display: inline-flex;
   flex: none;
+  width: 42px;
   align-items: center;
   gap: 2px;
   color: var(--k-content-secondary-foreground);
@@ -138,14 +144,30 @@
 .k-inedit-failed {
   color: var(--k-status-danger-foreground);
 }
+/* 校验与失败的话就地浮出（#352，照 OrdersTable 的改价报错 .k-ord-amend-error）：绝对定位在字下方 2px，不占排版、不推下面的东西；
+   危险色的浅底小块，盖在下面的内容上；出现时 --dur-hover 淡入（@starting-style），消失直接走。 */
 .k-inedit-message {
+  position: absolute;
+  top: calc(100% + 2px);
+  left: -4px;
+  z-index: 1;
   display: flex;
-  flex-wrap: wrap;
   align-items: baseline;
   gap: 6px;
+  width: max-content;
+  max-width: min(320px, 100vw);
   margin: 0;
+  padding: 1px 6px;
+  border-radius: var(--radius-sm);
+  background: var(--k-status-danger-background);
   font: var(--text-caption) var(--font-sans-small);
   color: var(--k-status-danger-foreground);
+  transition: opacity var(--dur-hover) var(--ease-hover);
+}
+@starting-style {
+  .k-inedit-message {
+    opacity: 0;
+  }
 }
 .k-inedit-retry {
   padding: 0;

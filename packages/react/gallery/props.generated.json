@@ -22114,7 +22114,15 @@
     "FieldError": {
       "kind": "component",
       "source": "src/primitives/field.tsx",
-      "props": []
+      "props": [
+        {
+          "name": "reserve",
+          "type": "FieldErrorReserve",
+          "required": false,
+          "default": "'expand'",
+          "description": "How the error takes its room: 'expand' (default) opens from zero height and closes back; 'line' keeps one line reserved and only toggles visibility."
+        }
+      ]
     },
     "FieldGroup": {
       "kind": "component",
@@ -39585,7 +39593,13 @@
           "name": "lockedReason",
           "type": "string",
           "required": false,
-          "description": "Why trading is locked, written under each submit button and read as its description; shown only while locked."
+          "description": "Why trading is locked, written under each submit button and read as its description; shown only while locked, its line kept reserved while unlocked."
+        },
+        {
+          "name": "submitting",
+          "type": "boolean | OrderSide",
+          "required": false,
+          "description": "An order is on its way: true for both columns, or the side being sent."
         },
         {
           "name": "labels",
@@ -60665,19 +60679,19 @@
           "name": "submit",
           "type": "string",
           "required": true,
-          "description": "Submit button text per state."
+          "description": "Submit button text; also kept while submitting, with a spinner beside it."
         },
         {
           "name": "submitting",
           "type": "string",
-          "required": true,
+          "required": false,
           "description": ""
         },
         {
           "name": "retry",
           "type": "string",
           "required": true,
-          "description": ""
+          "description": "Submit button text after an error."
         },
         {
           "name": "expires",

@@ -145,6 +145,10 @@
    键盘（Enter / Space）触发的展开与收起不播（data-instant，lib/continuity.ts）：一天按几百次的操作不等动画。 */
 :is([data-slot='accordion-content'], [data-slot='collapsible-content']) {
   transition: height var(--dur-snappy) var(--ease-snappy);
+  /* 裁掉长高过程中溢出的内容，但给焦点环留 4px（全库最大是 2px 描边 + 2px 偏移）：overflow: hidden 会把贴边输入框的焦点环裁掉（#363 审查）。
+     clip 不建滚动容器，里面的 sticky 与滚动不受影响。 */
+  overflow: clip;
+  overflow-clip-margin: 4px;
 }
 [data-slot='accordion-content'] {
   height: var(--accordion-panel-height);
