@@ -3,7 +3,6 @@
 // 这里只量几何（getBoundingClientRect 与逐帧采样），不截图。
 // test.fails 的几条是已知违反、由子票修：修好后它会变红，把 test.fails 改回 test（不要删）。
 import { afterEach, beforeEach, describe, expect, test } from 'vite-plus/test'
-import { userEvent } from 'vite-plus/test/browser'
 import { useLayoutEffect, useState, type Dispatch, type ReactNode, type SetStateAction } from 'react'
 import {
   Button,
