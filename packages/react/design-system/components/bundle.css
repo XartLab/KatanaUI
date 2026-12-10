@@ -17,7 +17,7 @@
   --signal-orange: #d97757;
   --signal-orange-dim: #533429;
   --accent: var(--signal-orange);
-  --signal-amber: #d6a548;
+  --signal-amber: #eebd30;
   --signal-green: #5fae8c;
   --signal-red: #f2607c;
   --signal-blue: #5aa9ff;
@@ -37,7 +37,7 @@
   --series-2: #3c86d8;
   --series-3: #3fa652;
   --series-4: #9a6fe0;
-  --series-5: #b5841a;
+  --series-5: #daaa02;
   --series-6: #1fa3bb;
   --series-7: #d9527c;
   --series-other: var(--ink-400);
@@ -370,18 +370,18 @@
   --glass-blur: none;
 }
 :root[data-theme='console'] {
-  --bg-000: #0b0b09;
-  --bg-100: #141311;
-  --bg-200: #171511;
-  --bg-300: #1d1b18;
-  --bg-400: #26231e;
-  --line-100: #2b2823;
-  --line-200: #3a362f;
-  --ink-100: #ede6d6;
-  --ink-200: #b8b0a0;
-  --ink-300: #8f887a;
-  --ink-400: #4a453c;
-  --status-neutral: #9f9889;
+  --bg-000: #0b0b0b;
+  --bg-100: #131313;
+  --bg-200: #151515;
+  --bg-300: #1b1b1b;
+  --bg-400: #232323;
+  --line-100: #282828;
+  --line-200: #363636;
+  --ink-100: #e6e6e6;
+  --ink-200: #b1b1b1;
+  --ink-300: #898989;
+  --ink-400: #464646;
+  --status-neutral: #999999;
   --signal-orange: #ff6a1f;
   --signal-orange-dim: #5c2e12;
   --signal-amber: #ffc03a;
@@ -392,8 +392,8 @@
   --div-neg-100: #5a2b2b;
   --div-pos-100: #2a4a30;
   --div-pos-200: #3b8a48;
-  --va: #2a2521;
-  --chart-grid: #221f1b;
+  --va: #262626;
+  --chart-grid: #1f1f1f;
   --glass-bg: var(--bg-400);
   --glass-edge: var(--line-100);
   --glass-highlight: rgba(255,255,255,0);
@@ -541,7 +541,7 @@
   --ink-400: #6c7684;
   --status-neutral: #aab5c1;
   --signal-orange: #d4804f;
-  --signal-amber: #c99a3e;
+  --signal-amber: #ddb13a;
   --signal-green: #62b375;
   --signal-red: #f07c83;
   --signal-blue: #5b9be6;
