@@ -372,7 +372,11 @@ export function AgentDrawer({
                     return (
                       <li key={run.id} className="k-ad-run" data-slot="agent-drawer-run" data-id={run.id}>
                         {onOpenRun ? (
-                          <button type="button" className="k-ad-run-body is-link" onClick={() => onOpenRun(run.id)}>
+                          <button
+                            type="button"
+                            className="k-press-flat k-ad-run-body is-link"
+                            onClick={() => onOpenRun(run.id)}
+                          >
                             {body}
                           </button>
                         ) : (

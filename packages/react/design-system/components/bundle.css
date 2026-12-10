@@ -4039,6 +4039,11 @@
   transition-duration: var(--tw-duration, var(--dur-hover));
 }
 
+.duration-\(--dur-hover\) {
+  --tw-duration: var(--dur-hover);
+  transition-duration: var(--dur-hover);
+}
+
 .duration-\(--dur-snappy\) {
   --tw-duration: var(--dur-snappy);
   transition-duration: var(--dur-snappy);
@@ -4077,6 +4082,11 @@
 .duration-\[var\(--dur-snappy\)\] {
   --tw-duration: var(--dur-snappy);
   transition-duration: var(--dur-snappy);
+}
+
+.ease-\(--ease-hover\) {
+  --tw-ease: var(--ease-hover);
+  transition-timing-function: var(--ease-hover);
 }
 
 .ease-\(--ease-snappy\), .ease-\[var\(--ease-snappy\)\] {
@@ -25363,7 +25373,7 @@ button.k-sm-head:focus-visible {
 }
 
 .k-ad-spin {
-  animation: .9s linear infinite k-ad-spin;
+  animation: k-ad-spin var(--dur-spin) linear infinite;
 }
 
 @keyframes k-ad-spin {
@@ -35149,7 +35159,7 @@ span.k-flag-mark {
   cursor: pointer;
   width: 22px;
   height: 22px;
-  transition: background-color .12s var(--ease-snappy, ease-out);
+  transition: background-color var(--dur-hover) var(--ease-hover);
   background: none;
   border: 0;
   flex: 0 0 22px;

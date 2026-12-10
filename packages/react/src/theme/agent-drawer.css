@@ -128,7 +128,8 @@
 }
 /* 转圈：一圈 0.9 秒。产品不跟系统的「减少动态效果」（motion.css 头部），所以不写 prefers-reduced-motion。 */
 .k-ad-spin {
-  animation: k-ad-spin 0.9s linear infinite;
+  /* motion-ok: 在跑的转圈，匀速一直转 */
+  animation: k-ad-spin var(--dur-spin) linear infinite;
 }
 @keyframes k-ad-spin {
   to {

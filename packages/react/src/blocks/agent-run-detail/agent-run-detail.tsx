@@ -380,7 +380,12 @@ export function AgentRunDetail({
           <ul className="k-ard-next" data-slot="run-next">
             {next.map((item) => (
               <li key={item.id}>
-                <button type="button" className="k-ard-next-button" data-id={item.id} onClick={() => onNext?.(item.id)}>
+                <button
+                  type="button"
+                  className="k-press-flat k-ard-next-button"
+                  data-id={item.id}
+                  onClick={() => onNext?.(item.id)}
+                >
                   <span className="k-ard-next-main">
                     {item.icon !== undefined && <span aria-hidden="true">{item.icon}</span>}
                     {item.label}

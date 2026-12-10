@@ -217,7 +217,7 @@ export function ListValue({
           {nameOf(key)}
           <button
             type="button"
-            className="k-rb-chip-x"
+            className="k-press-flat k-rb-chip-x"
             aria-label={labels.removeValue(nameOf(key))}
             onClick={() => onValuesChange(values.filter((item) => item !== key))}
           >
@@ -229,7 +229,7 @@ export function ListValue({
         <PopoverTrigger asChild>
           <button
             type="button"
-            className="k-rb-chip-add"
+            className="k-press-flat k-rb-chip-add"
             data-slot="rule-chip-add"
             aria-label={labels.addValue}
             aria-haspopup="listbox"
@@ -315,7 +315,7 @@ export function ValueEditor({
         {operator.allowRef === true && numbers.length > 0 && (
           <button
             type="button"
-            className="k-rb-ref"
+            className="k-press-flat k-rb-ref"
             data-slot="rule-ref"
             aria-pressed={ref}
             aria-label={labels.refToggle}

@@ -440,7 +440,7 @@ export function RuleBuilder({
   const handleButton = (kind: 'node' | 'action', id: string, summary: string) => (
     <button
       type="button"
-      className="k-rb-handle"
+      className="k-press-flat k-rb-handle"
       data-part="handle"
       data-slot="rule-handle"
       aria-label={labels.handle(summary)}
@@ -784,7 +784,7 @@ export function RuleBuilder({
           {children.length > 1 && (
             <button
               type="button"
-              className="k-rb-mode"
+              className="k-press-flat k-rb-mode"
               data-slot="rule-mode"
               data-mode={group.mode}
               aria-label={labels.switchMode(labels.mode[group.mode], labels.mode[nextMode])}
@@ -867,13 +867,13 @@ export function RuleBuilder({
         </div>
         <span className="k-rb-tools">
           {issues.length === 0 ? (
-            <span className="k-rb-status" data-slot="rule-status" data-tone="ok">
+            <span className="k-press-flat k-rb-status" data-slot="rule-status" data-tone="ok">
               {status}
             </span>
           ) : (
             <button
               type="button"
-              className="k-rb-status"
+              className="k-press-flat k-rb-status"
               data-slot="rule-status"
               data-tone="warn"
               aria-label={labels.issueAction(issues.length)}

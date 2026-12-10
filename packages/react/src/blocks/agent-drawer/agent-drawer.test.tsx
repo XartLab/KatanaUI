@@ -100,7 +100,7 @@ describe('AgentDrawer', () => {
   })
   it('最近运行：给了 onOpenRun 是按钮，没给是纯文字；结果是图标加词', () => {
     const withClick = renderToStaticMarkup(<AgentDrawer {...base} onOpenRun={() => {}} />)
-    expect(withClick.match(/class="k-ad-run-body is-link"/g)).toHaveLength(2)
+    expect(withClick.match(/class="k-press-flat k-ad-run-body is-link"/g)).toHaveLength(2)
     expect(withClick).toContain('运行中')
     expect(withClick).toContain('失败')
     expect(withClick).toContain('8s')

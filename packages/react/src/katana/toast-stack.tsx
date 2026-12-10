@@ -23,7 +23,7 @@ import {
   type Ref,
 } from 'react'
 import { cn } from '../lib/cn.ts'
-import { snappy } from '../lib/motion.ts'
+import { exit, hover, snappy } from '../lib/motion.ts'
 import type { Severity } from '../lib/severity.ts'
 import { unit } from '../lib/spring.ts'
 import { Button } from '../primitives/button.tsx'
@@ -142,8 +142,6 @@ const DEFAULT_ICON: Record<Severity, ReactNode> = {
 const FALLBACK_HEIGHT = 60
 /** 新条从窗口边滑进来的距离。 */
 const ENTER_OFFSET = 24
-/** 退场时淡出的时长（秒）；滑走的那一条在这段时间里滑出去。 */
-const EXIT_SECONDS = 0.28
 
 const subscribeVisibility = (notify: () => void) => {
   document.addEventListener('visibilitychange', notify)
@@ -227,12 +225,12 @@ function ToastStackEntry({ item, index, slot, toward, reduced, labels, onHeight,
   // 实际画出来是不是看不见：看不见的层、正在退场的条都不让聚焦（inert 同时挡指针、焦点与读屏）。
   const drawnOpacity = still ? 0 : slot.opacity
   const transition = reduced
-    ? { default: { duration: 0 }, opacity: { duration: 0.12 } }
+    ? { default: { duration: 0 }, opacity: hover }
     : {
         y: snappy,
         height: snappy,
         scale: unit(snappy),
-        opacity: { duration: 0.18, ease: 'easeOut' as const },
+        opacity: hover,
       }
 
   return (
@@ -248,7 +246,7 @@ function ToastStackEntry({ item, index, slot, toward, reduced, labels, onHeight,
         opacity: drawnOpacity,
         height: slot.height,
       }}
-      exit={{ opacity: 0, scale: reduced ? 1 : 0.96, transition: { duration: reduced ? 0.12 : EXIT_SECONDS } }}
+      exit={{ opacity: 0, scale: reduced ? 1 : 0.96, transition: exit }}
       transition={transition}
       style={{ zIndex: index + 1, transformOrigin: toward < 0 ? 'bottom center' : 'top center' }}
       inert={!present || drawnOpacity === 0 ? true : undefined}

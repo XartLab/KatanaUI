@@ -112,7 +112,7 @@ export function AgentRunList({
               <li key={item.id}>
                 <button
                   type="button"
-                  className="k-arl-row"
+                  className="k-press-flat k-arl-row"
                   data-slot="run-row"
                   data-id={item.id}
                   data-status={item.status}
