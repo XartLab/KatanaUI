@@ -4,14 +4,17 @@ import { motion, useSpring } from 'motion/react'
 import { useState, type CSSProperties, type PointerEvent, type ReactNode } from 'react'
 import { cn } from '../../lib/cn.ts'
 import { useFinePointer } from '../../lib/fine-pointer.ts'
+import { settle } from '../../lib/motion.ts'
+import { unit } from '../../lib/spring.ts'
 
 // 玻璃卡：毛玻璃底（背景模糊 + 淡色）、内沿的一线高光、随指针移动的镜面高光与顶边扫光，悬停时轻轻抬起。适用：首页、营销页压在图或渐变上的卡片；
 // 压在纯色底上它就是一块灰，没有意义，也不进交易主界面。
 // 没搬的：原件边缘的折射环（SVG feDisplacementMap 做的玻璃弯折，只有 Chromium 支持 backdrop-filter 引用 SVG 滤镜，在别的引擎上会退成没有效果，还很吃填充率）；
 // 保留毛玻璃、边缘彩色色散的淡渐变、镜面高光与抬起，这几样跨引擎都一致。弹簧是原件的临界阻尼（光落在玻璃上应当安定，不摇晃）。
 
-/** 原件的弹簧与抬起量。 */
-const SPRING = { damping: 34, mass: 0.5, stiffness: 250 } as const
+/** 指针跟随的镜面高光用 settle（临界阻尼，#356 收归令牌）；抬起的缩放是 0 到 1 的小量，包 unit。 */
+const SPRING = settle
+const LIFT_SPRING = unit(settle)
 const LIFT = { scale: 1.006, y: -3 }
 const SPECULAR_SIZE = 260
 /** 原件的色散边：一侧偏青、一侧偏品红（玻璃弯折光时会把它分开）。 */
@@ -70,7 +73,7 @@ export function GlassCard({
     <motion.div
       data-slot="glass-card"
       animate={tracks && hover ? LIFT : { scale: 1, y: 0 }}
-      transition={SPRING}
+      transition={LIFT_SPRING}
       onPointerEnter={tracks ? () => setHover(true) : undefined}
       onPointerLeave={tracks ? () => setHover(false) : undefined}
       onPointerMove={tracks ? onMove : undefined}
@@ -87,7 +90,7 @@ export function GlassCard({
       {tracks ? (
         <motion.span
           aria-hidden="true"
-          className="pointer-events-none absolute top-0 left-0 transition-opacity duration-200"
+          className="pointer-events-none absolute top-0 left-0 transition-opacity duration-(--dur-hover) ease-(--ease-hover)"
           style={{
             x: sx,
             y: sy,

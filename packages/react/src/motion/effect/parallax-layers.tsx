@@ -3,21 +3,15 @@
 import { cn } from '../../lib/cn.ts'
 import { type MotionValue, motion, useMotionValue, useScroll, useSpring, useTransform } from 'motion/react'
 import { type ReactNode, type RefObject, useEffect, useRef, useState } from 'react'
+import { settle } from '../../lib/motion.ts'
+import { unit } from '../../lib/spring.ts'
 
 /** Motion scroll offset tuple, typed from `useScroll` itself. */
 export type ScrollOffset = NonNullable<Parameters<typeof useScroll>[0]>['offset']
 
-/** 弹簧参数照原件（SmoothUI parallax-layers）：滚动 damping 30 / mass 0.5 / stiffness 200，指针更轻更快。 */
-const SCROLL_SPRING_CONFIG = {
-  damping: 30,
-  mass: 0.5,
-  stiffness: 200,
-} as const
-const POINTER_SPRING_CONFIG = {
-  damping: 20,
-  mass: 0.3,
-  stiffness: 150,
-} as const
+/** 弹簧收归令牌（#356）：滚动进度是 0 到 1 的量，用 unit(settle)；指针是像素位移，用 settle。原件的两组参数（滚动 200/30/0.5，指针 150/20/0.3）不再保留。 */
+const SCROLL_SPRING_CONFIG = unit(settle)
+const POINTER_SPRING_CONFIG = settle
 const POINTER_PARALLAX_MAX_PX = 20
 const DEFAULT_RANGE_PX = 80
 // Concentrated on the stretch where the scene is actually on screen: over the

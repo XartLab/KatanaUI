@@ -15,7 +15,7 @@
 | `align` | `TextMorphAlign` | `'start'` | Justifies the token row when the wrapper is wider than the text. |
 | `as` | `TextMorphTag` | `'span'` | Element rendered for the wrapper. |
 | `className` | `string` | — | Extra class names for the root element. |
-| `duration` | `number` | `250` | Spring duration for each token, in milliseconds. |
+| `duration` | `number` | — | Deprecated and ignored: each token now springs on the snappy token (#356). |
 | `mode` | `TextMorphMode` | `'characters'` | Splits the diff on graphemes or whole words. |
 | `stagger` | `number` | `16` | Per-token stagger, in milliseconds; capped so long strings stay snappy. |
 | `text` * | `string` | — | The current string; changing it triggers the morph. |

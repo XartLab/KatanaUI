@@ -3985,6 +3985,11 @@
   transition-duration: var(--tw-duration, var(--dur-hover));
 }
 
+.duration-\(--dur-hover\) {
+  --tw-duration: var(--dur-hover);
+  transition-duration: var(--dur-hover);
+}
+
 .duration-\(--dur-snappy\) {
   --tw-duration: var(--dur-snappy);
   transition-duration: var(--dur-snappy);
@@ -4023,6 +4028,11 @@
 .duration-\[var\(--dur-snappy\)\] {
   --tw-duration: var(--dur-snappy);
   transition-duration: var(--dur-snappy);
+}
+
+.ease-\(--ease-hover\) {
+  --tw-ease: var(--ease-hover);
+  transition-timing-function: var(--ease-hover);
 }
 
 .ease-\(--ease-snappy\), .ease-\[var\(--ease-snappy\)\] {

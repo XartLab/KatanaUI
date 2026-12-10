@@ -25,6 +25,7 @@ const SPEC: TransitionSpec = {
   fragment: SHADER_REVEAL_FRAGMENT,
   ease: EASES.quart,
   fadeMs: 90,
+  // motion-ok: 整屏转场展示件，1080ms 是原件节奏（原件 easeOutQuart、1080ms），不走令牌
   duration: 1080,
 }
 

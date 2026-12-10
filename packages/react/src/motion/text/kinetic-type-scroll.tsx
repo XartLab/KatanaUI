@@ -5,6 +5,8 @@
 import { motion, useScroll, useSpring, useTransform, type MotionValue } from 'motion/react'
 import { useRef, type RefObject } from 'react'
 import { cn } from '../../lib/cn.ts'
+import { settle } from '../../lib/motion.ts'
+import { unit } from '../../lib/spring.ts'
 
 export type KineticTypeScrollAlign = 'start' | 'center' | 'end'
 type UseScrollOptions = NonNullable<Parameters<typeof useScroll>[0]>
@@ -53,7 +55,6 @@ const WAVE_MARGIN = 0.14
 /** 每个词的活动窗口是相邻两峰间距的多少倍；大于 1 窗口重叠，才是一道波而不是一排各自的脉冲。 */
 const WINDOW_OVERLAP = 1.2
 const MIN_WINDOW = 0.09
-const SPRING = { bounce: 0, duration: 0.32, type: 'spring' as const }
 /** motion 默认区间在元素比滚动容器矮时会塌到 0；这一段从词句进入视口下部开始，到它走到中间前后结束。 */
 const DEFAULT_OFFSET = ['start 0.9', 'end 0.45'] as ScrollOffsetTuple
 
@@ -89,11 +90,11 @@ function KineticWord({
   const half = Math.max(spacing * WINDOW_OVERLAP, MIN_WINDOW)
   const local = useTransform(progress, [center - half, center + half], [0, 1], { clamp: true })
   const intensity = useTransform(local, (value) => 1 - Math.abs(value * 2 - 1))
-  const scale = useSpring(useTransform(intensity, [0, 1], [...scaleRange]), SPRING)
-  const tracking = useSpring(useTransform(intensity, [0, 1], [...trackingRange]), SPRING)
-  const weight = useSpring(useTransform(intensity, [0, 1], [...(weightRange ?? [0, 0])]), SPRING)
-  const y = useSpring(useTransform(intensity, [0, 1], [...liftRange]), SPRING)
-  const opacity = useSpring(useTransform(intensity, [0, 1], [...dimRange]), SPRING)
+  const scale = useSpring(useTransform(intensity, [0, 1], [...scaleRange]), unit(settle))
+  const tracking = useSpring(useTransform(intensity, [0, 1], [...trackingRange]), settle)
+  const weight = useSpring(useTransform(intensity, [0, 1], [...(weightRange ?? [0, 0])]), settle)
+  const y = useSpring(useTransform(intensity, [0, 1], [...liftRange]), settle)
+  const opacity = useSpring(useTransform(intensity, [0, 1], [...dimRange]), unit(settle))
   const letterSpacing = useTransform(tracking, (value) => `${value}px`)
   const fontVariationSettings = useTransform(weight, (value) =>
     weightRange ? `"wght" ${Math.round(value)}` : 'normal',
