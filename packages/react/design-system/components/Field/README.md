@@ -19,7 +19,11 @@
 
 ### FieldError
 
-Field 的 invalid 为真才渲染；children 是调用方写的话。
+一直写着，Field 的 invalid 为真且 children 非空才算有错；reserve：expand（默认，0fr → 1fr 撑开）或 line（预留一行）。
+
+| 属性 | 类型 | 默认 | 说明 |
+| --- | --- | --- | --- |
+| `reserve` | `FieldErrorReserve` | `'expand'` | How the error takes its room: 'expand' (default) opens from zero height and closes back; 'line' keeps one line reserved and only toggles visibility. |
 
 ### Label
 
@@ -61,7 +65,7 @@ export function FieldUsage() {
 ## States
 
 - 默认：标签、控件、说明。
-- invalid：标签变危险色、控件 aria-invalid、FieldError 显示并进 aria-describedby。
+- invalid：标签变危险色、控件 aria-invalid、FieldError 撑开（或在预留的那行显示）并进 aria-describedby。
 - disabled：控件禁用，标签降到禁用样式。
 
 ## Don't

@@ -13,9 +13,10 @@ import {
   Field,
   FieldError,
   FieldLabel,
+  InlineEdit,
   Input,
 } from '../src/index.ts'
-import { OrderTicket } from '../src/blocks'
+import { OrderTicket, SwapPanel, type SwapStatus } from '../src/blocks'
 import { ORDER_TICKET_LABELS } from '../gallery/usage/OrderTicketUsage.tsx'
 import { mount } from './render.tsx'
 
@@ -98,8 +99,8 @@ describe('忙碌：Button pending 在原位说，字与宽度不变', () => {
 })
 
 describe('报错：出现时不推挤，绝不挪动提交按钮', () => {
-  // #352 修：FieldError 现在直接挂载，下一个兄弟元素在一帧内被推下约 22px。
-  test.fails('FieldError 出现：下一个兄弟元素要么不动，要么平滑撑开（单帧 ≤ 2px）', async () => {
+  // #352 修好：FieldError 默认 expand（0fr → 1fr 撑开），以前直接挂载，下一个兄弟元素在一帧内被推下约 22px。
+  test('FieldError 出现：下一个兄弟元素平滑撑开，不在一帧里跳（单帧 ≤ 总位移三分之一）', async () => {
     const c = controlled(false, (invalid) => (
       <div style={{ display: 'grid', gap: 8, width: 240 }}>
         <Field invalid={invalid}>
@@ -115,11 +116,35 @@ describe('报错：出现时不推挤，绝不挪动提交按钮', () => {
     const tops = [rect(next).top]
     c.set(true)
     tops.push(...(await sample(() => rect(next).top, 400)))
-    expect(maxStep(tops)).toBeLessThanOrEqual(2)
+    // 撑开走 snappy 弹簧（--dur-snappy 333ms）：22px 的错误最快的一帧约 3.4px，「单帧 ≤ 2px」对弹簧做不到；
+    // 量的是「没在一帧里跳」：最大一帧不超过总位移的三分之一（直接挂载是一帧走完 100%），且最后确实撑开了。
+    const total = tops.at(-1)! - tops[0]!
+    expect(total, '最后撑开了').toBeGreaterThan(0)
+    expect(maxStep(tops)).toBeLessThanOrEqual(Math.max(2, total / 3))
   })
 
-  // #352 修：order-ticket 的错误挂在提交按钮上方，出错时按钮在光标底下被推走。
-  test.fails('OrderTicket 出现 issue：提交按钮的 top / left 不变', async () => {
+  test('FieldError reserve=line 出现：下一个兄弟元素一动不动', async () => {
+    const c = controlled(false, (invalid) => (
+      <div style={{ display: 'grid', gap: 8, width: 240 }}>
+        <Field invalid={invalid}>
+          <FieldLabel>数量</FieldLabel>
+          <Input defaultValue="0" />
+          <FieldError reserve="line">低于最小下单量</FieldError>
+        </Field>
+        <div data-testid="next">下一项</div>
+      </div>
+    ))
+    await mount(c.node)
+    const next = q('[data-testid="next"]')
+    const tops = [rect(next).top]
+    c.set(true)
+    tops.push(...(await sample(() => rect(next).top, 300)))
+    expect(maxStep(tops)).toBe(0)
+    expect(q('[data-slot="field-error"]').getAttribute('role')).toBe('alert')
+  })
+
+  // #352 修好：错误移到提交按钮下方撑开；以前挂在按钮上方，出错时按钮在光标底下被推走。
+  test('OrderTicket 出现 issue：提交按钮的 top / left 不变', async () => {
     const c = controlled(250, (available) => (
       <div style={{ width: 320 }}>
         <OrderTicket
@@ -154,6 +179,80 @@ describe('报错：出现时不推挤，绝不挪动提交按钮', () => {
     expect(document.querySelector('[data-slot="ticket-issue"]')).not.toBeNull()
     const after = rect(submit)
     expect({ top: after.top, left: after.left }).toEqual({ top: before.top, left: before.left })
+  })
+})
+
+describe('原位切换：进出编辑、出错，旁边的东西不挪', () => {
+  test('InlineEdit 进入、退出编辑：后面兄弟元素的 left 不变', async () => {
+    await mount(
+      <div>
+        <InlineEdit
+          value="自选一组"
+          label="分组名"
+          onSave={() => undefined}
+          labels={{ editHint: '点按改名', save: '保存', cancel: '取消', failed: (v) => `没存上：${v}`, retry: '重试' }}
+        />
+        <span data-testid="after">之后的字</span>
+      </div>,
+    )
+    const after = q('[data-testid="after"]')
+    const before = rect(after).left
+    await userEvent.click(q('.k-inedit-display'))
+    await frame()
+    expect(document.querySelector('.k-inedit-input'), '进了编辑').not.toBeNull()
+    expect(rect(after).left, '编辑中').toBe(before)
+    await userEvent.keyboard('{Escape}')
+    await frame()
+    expect(document.querySelector('.k-inedit-input'), '退出了编辑').toBeNull()
+    expect(rect(after).left, '退出后').toBe(before)
+  })
+
+  test('SwapPanel 出错前后：主按钮的 top / left 不变', async () => {
+    const c = controlled<{ status: SwapStatus; error?: string }>({ status: 'ready' }, ({ status, error }) => (
+      <div style={{ width: 360 }}>
+        <SwapPanel
+          amount="1000"
+          onAmountChange={() => undefined}
+          from={{ symbol: 'CNH', balance: 25000 }}
+          to={{ symbol: 'USD' }}
+          quote={{ output: 138.2, rate: 0.1382 }}
+          status={status}
+          error={error}
+          labels={{
+            pay: '卖出',
+            receive: '买入',
+            balance: '余额',
+            max: '全部',
+            flip: '对调两边',
+            chooseAsset: '更换{side}币种，当前 {symbol}',
+            rate: '汇率',
+            fee: '手续费',
+            impact: '冲击',
+            slippage: '滑点',
+            submit: '确认换汇',
+            retry: '重新提交报价',
+            expires: '报价有效期',
+          }}
+          onFlip={() => undefined}
+          onSubmit={() => undefined}
+        />
+      </div>
+    ))
+    await mount(c.node)
+    const submit = q('[data-slot="swap-submit"]')
+    const before = rect(submit)
+    c.set({ status: 'submitting' })
+    await wait(400)
+    expect(rect(submit), '提交中：宽高与位置不变').toEqual(before)
+    c.set({ status: 'error', error: '报价已过期，请重新提交' })
+    await wait(500)
+    expect(q('[data-slot="swap-error"]').textContent).toContain('报价已过期')
+    const after = rect(submit)
+    expect({ top: after.top, left: after.left, width: after.width }).toEqual({
+      top: before.top,
+      left: before.left,
+      width: before.width,
+    })
   })
 })
 

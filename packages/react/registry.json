@@ -3823,6 +3823,7 @@
       "registryDependencies": [
         "@katana/button",
         "@katana/cn",
+        "@katana/field",
         "@katana/focus",
         "@katana/motion",
         "@katana/spring"
@@ -10623,6 +10624,10 @@
         "@katana/button",
         "@katana/checkbox",
         "@katana/cn",
+        "@katana/collapsible",
+        "@katana/continuity",
+        "@katana/delayed-flag",
+        "@katana/field",
         "@katana/focus",
         "@katana/order-ticket-parts",
         "@katana/select",
@@ -10702,6 +10707,7 @@
       "registryDependencies": [
         "@katana/button",
         "@katana/cn",
+        "@katana/field",
         "@katana/input",
         "@katana/motion",
         "@katana/spring"

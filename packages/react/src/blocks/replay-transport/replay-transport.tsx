@@ -295,6 +295,7 @@ export function ReplayTransport({
           <Button size="sm" data-action="jump" disabled={disabled || jumpText.trim() === ''} onClick={jump}>
             {labels.jump}
           </Button>
+          {/* 就地浮出（theme/replay-transport.css，#352）：不占排版，同一行后面的输入不被挤开。 */}
           {jumpBad && (
             <span className="k-replay-bad" role="alert">
               {labels.invalidTime}

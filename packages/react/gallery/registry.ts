@@ -2643,7 +2643,10 @@ export const PAGES: readonly DocPage[] = [
         part: 'Field',
         note: '其余属性透传给 div。控件调 useFieldControl() 拿 { id, aria-describedby, aria-invalid, disabled } 展开到自己身上。',
       },
-      { part: 'FieldError', note: 'Field 的 invalid 为真才渲染；children 是调用方写的话。' },
+      {
+        part: 'FieldError',
+        note: '一直写着，Field 的 invalid 为真且 children 非空才算有错；reserve：expand（默认，0fr → 1fr 撑开）或 line（预留一行）。',
+      },
       { part: 'Label', note: '其余属性透传给 UI SDK Label。不在 Field 里单独用也行。' },
       {
         part: 'FieldLabel / FieldDescription / FieldContent / FieldGroup / FieldSet / FieldLegend / FieldSeparator',
@@ -2652,7 +2655,7 @@ export const PAGES: readonly DocPage[] = [
     ],
     states: [
       '默认：标签、控件、说明。',
-      'invalid：标签变危险色、控件 aria-invalid、FieldError 显示并进 aria-describedby。',
+      'invalid：标签变危险色、控件 aria-invalid、FieldError 撑开（或在预留的那行显示）并进 aria-describedby。',
       'disabled：控件禁用，标签降到禁用样式。',
     ],
     donts: [
