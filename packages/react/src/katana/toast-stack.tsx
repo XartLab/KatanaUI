@@ -179,7 +179,8 @@ type EntryProps = {
   labels: ToastStackLabels
   /** height 为 null 是这一条卸载了，把量到的高度忘掉。 */
   onHeight: (id: string, height: number | null) => void
-  onAction: (id: string) => void
+  /** byPointer：这次是鼠标点的（click 的 detail > 0），不是 Enter / 空格。 */
+  onAction: (id: string, byPointer: boolean) => void
   onDismiss: (id: string) => void
 }
 
@@ -280,7 +281,9 @@ function ToastStackEntry({ item, index, slot, toward, reduced, labels, onHeight,
               {item.description === undefined ? null : <ToastDescription>{item.description}</ToastDescription>}
             </ToastText>
             {item.action ? (
-              <StackActionButton onClick={() => onAction(item.id)}>{item.action.label}</StackActionButton>
+              <StackActionButton onClick={(event) => onAction(item.id, event.detail > 0)}>
+                {item.action.label}
+              </StackActionButton>
             ) : null}
             <ToastClose label={labels.close} className="self-center" onClick={() => onDismiss(item.id)} />
           </ToastContent>
@@ -323,6 +326,9 @@ export function ToastStack({
   const counter = useRef(0)
   // 焦点是从哪儿进叠层的：叠层里最后一条被关掉时还给它。
   const returnTo = useRef<HTMLElement | null>(null)
+  // 鼠标点了动作钮、我们把焦点挪到关闭钮：这一次的 focus 不算键盘焦点。不靠那一刻的 :focus-visible——脚本挪的焦点
+  // 算不算 focus-visible 由浏览器按「上一次焦点怎么来的」猜，CI 上猜成了键盘，结果态停在展开、永远不收（#362）。
+  const pointerMove = useRef(false)
 
   // 有焦点的条要被摘掉（关闭、清空、被 max 裁掉）：焦点先挪到相邻的一条的关闭钮；没有相邻的就还给进叠层前的元素；都不行再失焦。
   // 摘掉的元素不一定发 blur，所以主动挪走，让 onBlur 放掉键盘焦点状态。
@@ -376,7 +382,7 @@ export function ToastStack({
   )
 
   const act = useCallback(
-    (id: string) => {
+    (id: string, byPointer = false) => {
       const item = current().find((entry) => entry.id === id)
       const action = item?.action
       if (!item || !action) return
@@ -388,8 +394,11 @@ export function ToastStack({
       }
       // 动作钮要消失了：焦点先落到同一条的关闭钮。
       const li = region.current?.querySelector(`[data-toast-id="${CSS.escape(id)}"]`)
-      if (li?.contains(document.activeElement))
+      if (li?.contains(document.activeElement)) {
+        pointerMove.current = byPointer
         li.querySelector<HTMLElement>('[data-slot="toast-close"]')?.focus({ preventScroll: true })
+        pointerMove.current = false
+      }
       commit(
         current().map((entry) =>
           entry.id === id
@@ -448,6 +457,16 @@ export function ToastStack({
       setTouchOpen(false)
     }
   }
+  // 悬停的兜底：指针在叠层上时叠层的条可能换形（撤销变结果态、补位），浏览器不一定补发 pointerleave；
+  // 悬停期间听一下文档的 pointermove，指针已经不在叠层里就收回，免得计时一直停着。
+  useEffect(() => {
+    if (!hover) return
+    const move = (event: PointerEvent) => {
+      if (!region.current?.contains(event.target as Node)) setHover(false)
+    }
+    document.addEventListener('pointermove', move, true)
+    return () => document.removeEventListener('pointermove', move, true)
+  }, [hover])
   useEffect(() => {
     if (!touchOpen) return
     const away = (event: PointerEvent) => {
@@ -554,9 +573,9 @@ export function ToastStack({
           returnTo.current = event.relatedTarget instanceof HTMLElement ? event.relatedTarget : null
         let visible = false
         try {
-          visible = event.target.matches(':focus-visible')
+          visible = !pointerMove.current && event.target.matches(':focus-visible')
         } catch {
-          visible = true
+          visible = !pointerMove.current
         }
         if (visible) setKeyboardFocus(true)
       }}
