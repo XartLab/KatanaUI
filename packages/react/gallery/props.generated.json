@@ -1701,8 +1701,8 @@
         {
           "name": "working",
           "type": "string",
-          "required": true,
-          "description": "Text on a button while its promise is pending."
+          "required": false,
+          "description": "No longer shown: a busy button keeps its text and shows Button's pending spinner (#353)."
         },
         {
           "name": "acted",
@@ -6812,8 +6812,8 @@
         {
           "name": "working",
           "type": "string",
-          "required": true,
-          "description": "Text on a button while its promise is pending."
+          "required": false,
+          "description": "No longer shown: a busy button keeps its text and shows Button's pending spinner (#353)."
         },
         {
           "name": "named",
@@ -10330,7 +10330,22 @@
     "Collapsible": {
       "kind": "component",
       "source": "src/primitives/collapsible.tsx",
-      "props": []
+      "props": [
+        {
+          "name": "as",
+          "type": "ElementType",
+          "required": false,
+          "default": "'div'",
+          "description": "Element the root renders (default div; li inside a tree)."
+        },
+        {
+          "name": "slot",
+          "type": "string",
+          "required": false,
+          "default": "'collapsible'",
+          "description": "data-slot of the root (default collapsible)."
+        }
+      ]
     },
     "CollapsibleContent": {
       "kind": "component",
@@ -10341,6 +10356,20 @@
           "type": "ReactNode",
           "required": false,
           "description": "The panel's content."
+        },
+        {
+          "name": "bare",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "No type style, padding or inner wrapper: className goes on the panel itself and children sit right inside it."
+        },
+        {
+          "name": "as",
+          "type": "ElementType",
+          "required": false,
+          "default": "'div'",
+          "description": "Element the panel renders (default div; ul for a tree group)."
         }
       ]
     },
@@ -10353,6 +10382,20 @@
           "type": "ReactNode",
           "required": false,
           "description": "The heading's content."
+        },
+        {
+          "name": "bare",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "No styles and no chevron of its own: the caller draws the trigger (keeps aria and keyboard-instant)."
+        },
+        {
+          "name": "slot",
+          "type": "string",
+          "required": false,
+          "default": "'collapsible-trigger'",
+          "description": "data-slot of a bare trigger (default collapsible-trigger); lets a component keep its own slot name."
         }
       ]
     },
@@ -45538,7 +45581,7 @@
           "name": "busyLabel",
           "type": "string",
           "required": true,
-          "description": "Shown instead of the track while busy, for example \"Closing positions…\"."
+          "description": "Shown on the track while busy (the track keeps its height), for example \"Closing positions…\"."
         },
         {
           "name": "icon",
@@ -45588,7 +45631,7 @@
           "name": "busyLabel",
           "type": "string",
           "required": true,
-          "description": "Shown instead of the track while busy, for example \"Closing positions…\"."
+          "description": "Shown on the track while busy (the track keeps its height), for example \"Closing positions…\"."
         },
         {
           "name": "icon",
@@ -66295,7 +66338,7 @@
           "type": "ToastPhase",
           "required": false,
           "default": "'open'",
-          "description": "entering is just inserted (draw one frame, then switch to open so the transition has a start); closing is leaving, and the caller removes the node after TOAST_EXIT_MS."
+          "description": "entering is just inserted (draw one frame, then switch to open so the transition has a start); closing is leaving (its height folds so the rest slide into place), and the caller removes the node after TOAST_EXIT_MS."
         }
       ]
     },

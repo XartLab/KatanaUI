@@ -103,21 +103,18 @@
 }
 
 /* 按钮效果（Button 的 effect 属性）。 */
-/* dot-morph：前面一颗点，悬停时拉成竖条。 */
+/* dot-morph：前面一颗点，悬停时拉成竖条。宽高固定 8 × 8、只动 scaleY（1 → 2，即 16 高，#353）：不动排版，按钮宽度与字的位置悬停前后不变。 */
 [data-slot='button-dot'] {
   display: inline-block;
   width: 8px;
   height: 8px;
   border-radius: var(--radius-pill);
   background: var(--signal-orange);
-  transition:
-    width var(--dur-snappy) var(--ease-snappy),
-    height var(--dur-snappy) var(--ease-snappy);
+  transition: scale var(--dur-snappy) var(--ease-snappy);
 }
 @media (hover: hover) and (pointer: fine) {
   [data-effect='dot-morph']:not(:disabled):hover [data-slot='button-dot'] {
-    width: 6px;
-    height: 16px;
+    scale: 1 2;
   }
 }
 /* clip-corners：四个角切掉，悬停时切口变大。--k-cut 注册成长度才能被 transition 补间。 */

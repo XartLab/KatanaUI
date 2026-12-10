@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: MIT
-// 原地确认的危险按钮：点一下不直接执行，按钮在原地向右展开出「确认」「取消」两个小钮，不弹对话框。用于删工作区、删自选列表、删画线、全部撤单。
+// 原地确认的危险按钮：点一下不直接执行，按钮在原地向左展开出「确认」「取消」两个小钮，不弹对话框。
+// 展开是浮层（#353，文档站「设计决策 · 状态切换」）：原位只占 30 × 30，展开的那条绝对定位、贴右边往左长，盖在左邻居上，邻居不动；
+// 展开、结果态时垫一层不透明的浮层底（--k-surface-overlay-background），盖住的东西不透出来。用于删工作区、删自选列表、删画线、全部撤单。
 // 交互学自 rare-ui 的 delete-button（2026-11-14 读），实现为本仓库原创，未复制其代码。
 // 学到的事实（只取行为）：① 展开时垃圾桶的盖子掀开，宽度用弹簧撑开；② Esc 取消并把焦点还给原按钮；③ 确认或取消后按钮上留一个结果状态
 // 再回到待命，确认留得比取消久（读出来的观察值：确认约 1.4s、取消约 0.6s，只是展示，没有业务含义）；④ 屏外读屏区播报结果。
@@ -168,13 +170,11 @@ export function DeleteButton({
 
   const idleIcon = phase === 'done' ? <Check key="done" /> : <Bin key="bin" open={armed} />
   return (
-    <motion.div
+    <div
       ref={root}
       data-slot="delete-button"
       data-phase={phase}
-      initial={false}
-      animate={{ width: armed ? ARMED_WIDTH : IDLE_WIDTH }}
-      transition={snappy}
+      className={cn('relative inline-block h-[30px] w-[30px] flex-none align-middle', className)}
       onKeyDown={(event) => {
         if (!armed) return
         if (event.key === 'Escape') {
@@ -185,81 +185,89 @@ export function DeleteButton({
         const leaving = event.shiftKey ? event.target === trigger.current : event.target === cancel.current
         if (event.key === 'Tab' && leaving) resolve('kept', false)
       }}
-      className={cn(
-        'box-border inline-flex h-[30px] flex-none items-center overflow-hidden rounded-[var(--radius-control)] border border-(--k-actionable-borderColor) bg-(--k-actionable-background)',
-        phase === 'done' && 'text-danger',
-        className,
-      )}
     >
-      <button
-        ref={trigger}
-        type="button"
-        aria-label={label}
-        aria-expanded={armed}
-        disabled={disabled}
-        onClick={() => (armed ? resolve('kept', false) : setPhase('armed'))}
-        className={cn(iconButton, phase === 'done' && 'text-danger')}
-      >
-        {idleIcon}
-      </button>
-      <AnimatePresence initial={false}>
-        {armed && (
-          <motion.span
-            key="panel"
-            className="flex flex-none items-center"
-            initial={{ opacity: 0, x: -6 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -6 }}
-            transition={unit(snappy)}
-          >
-            <button
-              type="button"
-              data-slot="delete-button-confirm"
-              aria-label={text.confirm}
-              onClick={() => resolve('done', true)}
-              className={cn(
-                iconButton,
-                'text-danger hover:bg-(--k-actionable-negative-background-active) hover:text-danger',
-              )}
-            >
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth={2.4}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M5 12.5 10 17.5 19 7" />
-              </svg>
-            </button>
-            <button
-              ref={cancel}
-              type="button"
-              data-slot="delete-button-cancel"
-              aria-label={text.cancel}
-              onClick={() => resolve('kept', true)}
-              className={iconButton}
-            >
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth={2.4}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M6 6 18 18M18 6 6 18" />
-              </svg>
-            </button>
-          </motion.span>
+      <motion.div
+        data-slot="delete-button-bar"
+        initial={false}
+        animate={{ width: armed ? ARMED_WIDTH : IDLE_WIDTH }}
+        transition={snappy}
+        className={cn(
+          'absolute top-0 right-0 z-10 box-border flex h-[30px] flex-row-reverse items-center overflow-hidden rounded-[var(--radius-control)] border border-(--k-actionable-borderColor) bg-(--k-actionable-background)',
+          phase !== 'idle' &&
+            'bg-[linear-gradient(var(--k-actionable-background),var(--k-actionable-background)),linear-gradient(var(--k-surface-overlay-background),var(--k-surface-overlay-background))]',
+          phase === 'done' && 'text-danger',
         )}
-      </AnimatePresence>
+      >
+        <button
+          ref={trigger}
+          type="button"
+          aria-label={label}
+          aria-expanded={armed}
+          disabled={disabled}
+          onClick={() => (armed ? resolve('kept', false) : setPhase('armed'))}
+          className={cn(iconButton, phase === 'done' && 'text-danger')}
+        >
+          {idleIcon}
+        </button>
+        <AnimatePresence initial={false}>
+          {armed && (
+            <motion.span
+              key="panel"
+              className="flex flex-none items-center"
+              initial={{ opacity: 0, x: 6 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: 6 }}
+              transition={unit(snappy)}
+            >
+              <button
+                type="button"
+                data-slot="delete-button-confirm"
+                aria-label={text.confirm}
+                onClick={() => resolve('done', true)}
+                className={cn(
+                  iconButton,
+                  'text-danger hover:bg-(--k-actionable-negative-background-active) hover:text-danger',
+                )}
+              >
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={2.4}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M5 12.5 10 17.5 19 7" />
+                </svg>
+              </button>
+              <button
+                ref={cancel}
+                type="button"
+                data-slot="delete-button-cancel"
+                aria-label={text.cancel}
+                onClick={() => resolve('kept', true)}
+                className={iconButton}
+              >
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={2.4}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M6 6 18 18M18 6 6 18" />
+                </svg>
+              </button>
+            </motion.span>
+          )}
+        </AnimatePresence>
+      </motion.div>
       <span role="status" aria-live="polite" className="sr-only">
         {phase === 'done' ? text.done : phase === 'kept' ? text.kept : ''}
       </span>
-    </motion.div>
+    </div>
   )
 }

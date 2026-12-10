@@ -4,17 +4,17 @@ import { motion, useMotionValueEvent, useScroll } from 'motion/react'
 import { useId, useState, type ReactNode, type RefObject } from 'react'
 import { cn } from '../lib/cn.ts'
 import { focusRing } from '../lib/focus.ts'
-import { snappy } from '../lib/motion.ts'
+import { exit, snappy } from '../lib/motion.ts'
 
-// 悬浮导航条：一条胶囊浮在内容上，当前项底下一块底块用 layoutId 滑到点中的项；往下滚时条整体淡出上移让路，往回滚立即出来，滚过 120px 后收紧内边距。
+// 悬浮导航条：一条胶囊浮在内容上，当前项底下一块底块用 layoutId 滑到点中的项；往下滚时条整体淡出上移让路，往回滚立即出来，滚过 120px 后整条缩到 0.95（#353：缩放走 transform 的 scale、--dur-snappy，不再过渡 padding、不动排版）。
+// 让路用 exit（--dur-exit / --ease-exit），回来用 snappy 弹簧（#353：只用令牌）。
 // 用在研究报告、长文档页的页内跳转；整个应用的导航用 SideNav。滚动容器由 containerRef 指定（不传就是窗口）。
 // 隐藏的缓动与阈值是原件的常量；底块弹簧换成 snappy。读屏名 label 必填。
 
-/** 原件：往下滚超过 24px 才开始隐藏，120px 后收紧，隐藏时位移 16px，缓动 easeInOutCubic。 */
+/** 原件：往下滚超过 24px 才开始隐藏，120px 后收紧，隐藏时位移 16px。 */
 const SCROLL_THRESHOLD = 24
 const SHRINK_DISTANCE = 120
 const HIDE_DISTANCE = 16
-const HIDE_TRANSITION = { duration: 0.25, ease: [0.645, 0.045, 0.355, 1] as [number, number, number, number] }
 
 export type FloatingNavbarItem = {
   id: string
@@ -88,12 +88,12 @@ export function FloatingNavbar({
       data-hidden={hidden ? '' : undefined}
       initial={false}
       animate={{ opacity: hidden ? 0 : 1, y: hidden ? hideOffset : 0 }}
-      transition={HIDE_TRANSITION}
+      transition={hidden ? exit : snappy}
       style={hidden ? { pointerEvents: 'none' } : undefined}
       className={cn(
-        'absolute inset-x-0 z-50 mx-auto flex w-fit items-center gap-1 rounded-[var(--radius-pill)] border border-alpha-white-8 bg-surface-3 shadow-[0_16px_48px_rgba(0,0,0,0.45)] backdrop-blur-md transition-[padding] duration-200',
-        position === 'top' ? 'top-4' : 'bottom-4',
-        shrunk ? 'px-1.5 py-1' : 'px-2 py-1.5',
+        'absolute inset-x-0 z-50 mx-auto flex w-fit items-center gap-1 rounded-[var(--radius-pill)] border border-alpha-white-8 bg-surface-3 shadow-[0_16px_48px_rgba(0,0,0,0.45)] backdrop-blur-md px-2 py-1.5 transition-[scale] duration-(--dur-snappy) ease-(--ease-snappy)',
+        position === 'top' ? 'top-4 origin-top' : 'bottom-4 origin-bottom',
+        shrunk && 'scale-95',
         className,
       )}
     >

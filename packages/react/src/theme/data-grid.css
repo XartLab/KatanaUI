@@ -441,6 +441,10 @@
   align-items: flex-start;
   padding-top: calc((var(--k-grid-head-h) - var(--k-grid-head-block)) / 2);
 }
+/* 排序箭头常驻占位（#353）：没排序的列也留着箭头的位置，切换排序时列名不左右挪。 */
+.k-grid-sort[data-off] {
+  visibility: hidden;
+}
 .k-grid-head.has-sub .k-grid-sort {
   line-height: var(--k-grid-head-line);
 }

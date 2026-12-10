@@ -35,13 +35,21 @@ const ai: GuidanceMap = {
   },
   'ai-reasoning': {
     aliases: ['Thinking', 'Chain of thought', 'Thought process', 'Reasoning trace'],
-    use: ['模型推理期间展开给人看，结束后自动收起。', '只想让人在需要时才看过程。'],
+    use: [
+      '模型推理期间展开给人看，结束后自动收起。',
+      '只想让人在需要时才看过程。',
+      '展开收起是 Collapsible 的测量高度（--dur-snappy，收 --dur-exit），可中途掉头，键盘触发直接到位；箭头转 90 度走 --dur-snappy。',
+    ],
     avoid: ['最终回答别放进来，用 ai-response。', '行内的一句状态用 ai-status。'],
     a11y: ['摘要是按钮，aria-expanded 表示开合，aria-controls 指向内容。', '流光只在思考中，结束停下；不靠颜色传意。'],
   },
   'ai-tool-call': {
     aliases: ['Function call', 'Tool use', 'Action step', 'Tool invocation'],
-    use: ['展示 AI 调了什么工具、传了什么参数、拿回什么。', '一次回答里有多次调用时每次一行。'],
+    use: [
+      '展示 AI 调了什么工具、传了什么参数、拿回什么。',
+      '一次回答里有多次调用时每次一行。',
+      '参数与结果的展开收起是 Collapsible 的测量高度（--dur-snappy，收 --dur-exit），可中途掉头，键盘触发直接到位；箭头转 90 度走 --dur-snappy。',
+    ],
     avoid: ['带来源的检索结果用 web-search。', '原始 JSON 太长时在 result 里放 json-viewer。'],
     a11y: ['状态读屏词在 labels.status，状态环本身 aria-hidden。', '没有参数与结果时整行不可展开，按钮禁用。'],
   },
@@ -53,7 +61,11 @@ const ai: GuidanceMap = {
   },
   'ai-approval': {
     aliases: ['Human in the loop', 'Confirm action', 'Permission prompt', 'Order approval'],
-    use: ['AI 建议下单、撤单、停策略时，先摆出标的、方向、数量与理由让人拍板。', '不可撤的选项给 hold，按住确认。'],
+    use: [
+      'AI 建议下单、撤单、停策略时，先摆出标的、方向、数量与理由让人拍板。',
+      '不可撤的选项给 hold，按住确认。',
+      '选中后选项那块收起、结果一行展开，两块都是测量高度（--dur-snappy），卡片跟着高度变、不整卡缩放；选项进场错峰 staggerDelay（30ms 一档，最多 6 档）。',
+    ],
     avoid: ['可撤的小动作不必审批，直接做并给撤销。', '只展示不需要决定的信息用 alert。'],
     a11y: [
       '选项区是 role=group，名字取问题；决定后 role=status 播报选中项。',

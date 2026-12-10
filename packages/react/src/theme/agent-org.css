@@ -300,6 +300,20 @@
     display: flex;
     padding: 16px 0 0;
   }
+  /* 展开收起（theme/motion.css 的测量高度）：高度到 0 时顶上 16px 的内边距也一起收，不然收完还剩一截再跳没。键盘触发的直接到位。 */
+  :is(.k-at, .k-crew) .k-org-tree > .k-org-item:not([data-instant]) > .k-org-group {
+    transition:
+      height var(--dur-snappy) var(--ease-snappy),
+      padding-top var(--dur-snappy) var(--ease-snappy);
+  }
+  :is(.k-at, .k-crew) .k-org-tree > .k-org-item:not([data-instant]) > .k-org-group[data-ending-style] {
+    transition:
+      height var(--dur-exit) var(--ease-exit),
+      padding-top var(--dur-exit) var(--ease-exit);
+  }
+  :is(.k-at, .k-crew) .k-org-tree > .k-org-item > .k-org-group:is([data-starting-style], [data-ending-style]) {
+    padding-top: 0;
+  }
   :is(.k-at, .k-crew) .k-org-tree > .k-org-item > .k-org-group::before {
     position: absolute;
     top: 0;

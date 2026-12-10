@@ -59,7 +59,7 @@ const LAYOUT_ALLOW: { file: string; property: string; reason: string }[] = [
     file: 'motion.css',
     property: 'height',
     reason:
-      '折叠（Accordion / Collapsible）展开收起：只有高度在流里变，下面的兄弟才会跟着被推开、收回（连续性 2026-12-06）；scale 推不动兄弟。用户点了才变，不高频；用 transition 是为了中途反向能从当前高度掉头',
+      '折叠（Accordion / Collapsible）展开收起：只有高度在流里变，下面的兄弟才会跟着被推开、收回（连续性 2026-12-06）；scale 推不动兄弟。用户点了才变，不高频；用 transition 是为了中途反向能从当前高度掉头。#353 起 TreeView 的分支与自己画触发处的件同走这一套；Toast 收起时高度一起折叠，剩下的才能连续补位',
   },
   {
     file: 'workspace-tabs.css',
@@ -75,11 +75,11 @@ const LAYOUT_ALLOW: { file: string; property: string; reason: string }[] = [
   },
   { file: 'sui-motion.css', property: 'height', reason: '同上；滚动条悬停加宽 / 加高一档（6px），1 帧级别的小变化' },
   {
-    file: 'form-motion.css',
-    property: 'width',
-    reason: 'Button dot-morph：悬停时圆点拉成竖条，高度读 Radix 量的内容高；只在悬停的按钮上、一个点',
+    file: 'agent-org.css',
+    property: 'height',
+    reason:
+      'AgentTree 宽排法的第一层子级：Collapsible 测量高度（同 motion.css 的折叠）要连着顶上 16px 内边距一起收，在这里重写了那条 transition（#353）',
   },
-  { file: 'form-motion.css', property: 'height', reason: '同上' },
   {
     file: 'treemap.css',
     property: 'left',
