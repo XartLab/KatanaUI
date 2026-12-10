@@ -5536,6 +5536,8 @@
 
 :is([data-slot="accordion-content"], [data-slot="collapsible-content"]) {
   transition: height var(--dur-snappy) var(--ease-snappy);
+  overflow-clip-margin: 4px;
+  overflow: clip;
 }
 
 [data-slot="accordion-content"] {

@@ -64,7 +64,7 @@ function CollapsibleContent({
   return (
     <CollapsiblePanel
       render={part('div', { slot: 'collapsible-content', state: legacyState.open })}
-      className="k-text-body overflow-hidden"
+      className="k-text-body"
       {...props}
     >
       <div className={cn('pt-0 pb-3', className)}>{children}</div>

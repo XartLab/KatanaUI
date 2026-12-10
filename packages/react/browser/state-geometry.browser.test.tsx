@@ -289,4 +289,18 @@ describe('展开：一套测量高度，可中途掉头', () => {
     expect(maxStep([...opening, ...closing]), '没有单帧跳变').toBeLessThanOrEqual(60)
     expect(closing.at(-1)).toBe(0)
   })
+
+  test('展开后不裁焦点环：面板 overflow 是 clip 且给 4px 余量（贴边输入框的 2px 描边 + 2px 偏移）', async () => {
+    await mount(
+      <Collapsible defaultOpen>
+        <CollapsibleTrigger>详情</CollapsibleTrigger>
+        <CollapsibleContent>
+          <Input defaultValue="1" />
+        </CollapsibleContent>
+      </Collapsible>,
+    )
+    const panel = getComputedStyle(q('[data-slot="collapsible-content"]'))
+    expect(panel.overflowY).toBe('clip')
+    expect(parseFloat(panel.getPropertyValue('overflow-clip-margin'))).toBeGreaterThanOrEqual(4)
+  })
 })
