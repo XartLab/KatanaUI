@@ -10028,6 +10028,7 @@ const MOTION_FX_IDS = [
   'emboss-surface',
   'holo-depth',
   'holographic-foil',
+  'hud-kit',
   'magnetic-field',
   'parallax-layers',
   'progressive-blur',

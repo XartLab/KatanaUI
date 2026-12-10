@@ -7,31 +7,22 @@
 // 相对原件：尺寸跟随容器（ResizeObserver），只在数据、相机或尺寸变化时重算路径；HUD 卡是 HTML（可读、可选中），视差只动 transform；
 // 颜色全走 --k-holo-* characteristics；装饰循环（扫描线、闪烁、底座旋转）的周期是 --dur-spin 的倍数，减少动态效果时由 --k-motion 停下；
 // 发光层用 <use> 复用同一份几何（原件把整套路径复制三遍）；字体用我们的 --font-mono（原件 Michroma / IBM Plex Mono，不随包带）。
+// #373：HUD 部件抽成了公开的 HUD 套件（../hud/）。这里用它们拼：根是 HudStage（指针 → settle 弹簧，相机跟 useHudParallax 转），
+// 四张卡是 HudLayer + HudPanel + HudReadout，LAST 与墙的引线是 HudCalloutMark，底座是 HudRingsMark，扫描线与扫光是 HudScan，闪烁是 .k-hud-flicker。外观不变。
 import { cn } from '../../lib/cn.ts'
-import { useMotionReduced } from '../../lib/motion-preference.tsx'
-import { settle } from '../../lib/motion.ts'
-import { unit } from '../../lib/spring.ts'
-import { motion, useMotionValue, useMotionValueEvent, useSpring, useTransform, type MotionValue } from 'motion/react'
-import {
-  type CSSProperties,
-  type PointerEvent as ReactPointerEvent,
-  useCallback,
-  useEffect,
-  useId,
-  memo,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react'
+import { useMotionValueEvent } from 'motion/react'
+import { memo, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { HudCalloutMark } from '../hud/hud-callout.tsx'
+import { HudPanel, HudReadout, type HudReadoutRow } from '../hud/hud-panel.tsx'
+import { HudRingsMark } from '../hud/hud-rings.tsx'
+import { HudScan } from '../hud/hud-scan.tsx'
+import { HudLayer, HudStage, useHudParallax } from '../hud/hud-stage.tsx'
 import {
   BASE_CAMERA,
   bookTotals,
   buildScene,
   HUD_DEPTHS,
-  hudOffset,
   parallaxCamera,
-  pointerIn,
   prepareBook,
   sizeOf,
   type HoloCamera,
@@ -102,8 +93,6 @@ export interface HoloDepthProps {
 
 /** 发光层按 1/3 分辨率画再放大：两层高斯模糊是最贵的一步，糊的东西降分辨率看不出来。 */
 const GLOW_DOWNSCALE = 3
-/** 引线字的估宽（每字像素）：12px 等宽字加 0.1em 字距约 8.4，取 8。 */
-const CALLOUT_CHAR_PX = 8
 
 const defaultPrice = (value: number) => (Number.isFinite(value) ? value.toFixed(2) : '—')
 const defaultSize = (value: number) => (Number.isFinite(value) ? String(Math.round(value)) : '—')
@@ -134,82 +123,34 @@ const STARS = (() => {
   })
 })()
 
-/** 一张 HUD 卡：外层吃视差的 transform，内层斜切。memo：相机每帧变时它不用重渲染（位移走 motion value）。 */
-const HudCard = memo(function HudCard({
+/** 一张 HUD 卡：HudLayer 吃视差的 transform，HudPanel 斜切与切角框，HudReadout 是读数。memo：相机每帧变时它不用重渲染（位移走 motion value）。 */
+const HoloCard = memo(function HoloCard({
   depth,
   place,
-  x,
-  y,
   skew,
   title,
   rows,
 }: {
   depth: keyof typeof HUD_DEPTHS
   place: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right'
-  x: MotionValue<number>
-  y: MotionValue<number>
   skew: number
   title: string
-  rows: readonly (readonly [string, string])[]
+  rows: readonly HudReadoutRow[]
 }) {
-  const depthValue = HUD_DEPTHS[depth]
-  const tx = useTransform(x, (v) => hudOffset(depthValue, { x: v, y: 0 }).x)
-  const ty = useTransform(y, (v) => hudOffset(depthValue, { x: 0, y: v }).y)
   return (
-    <motion.div
+    <HudLayer
       className="k-holo-hud"
       data-depth={depth}
       data-place={place}
       data-slot="holo-depth-hud"
-      style={{ x: tx, y: ty }}
+      depth={HUD_DEPTHS[depth]}
     >
-      <div className="k-holo-card" style={{ '--hd-skew': `${skew}deg` } as CSSProperties}>
-        <div className="k-holo-card-body">
-          <h3>{title}</h3>
-          <dl>
-            {rows.map(([k, v], i) => (
-              <div key={i} style={{ display: 'contents' }}>
-                <dt>{k}</dt>
-                <dd>{v}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-      </div>
-    </motion.div>
+      <HudPanel skew={skew} title={title}>
+        <HudReadout rows={rows} />
+      </HudPanel>
+    </HudLayer>
   )
 })
-
-/** 引线：从落点斜上 40px 再横拉 150px，字写在横线上；字会伸出右边就往左拉（字右对齐）。字宽按每字 8px 估（12px 等宽字加字距）。 */
-function Callout({
-  from,
-  text,
-  width,
-  className,
-  wall = false,
-}: {
-  from: { x: number; y: number }
-  text: string
-  width: number
-  className: string
-  wall?: boolean
-}) {
-  const left = from.x + 46 + text.length * CALLOUT_CHAR_PX > width
-  const dir = left ? -1 : 1
-  return (
-    <>
-      <path className={className} d={`M${from.x},${from.y} l${dir * 40},-40 h${dir * 150}`} strokeOpacity={1} />
-      <text
-        className={wall ? 'hd-call hd-call-wall' : 'hd-call'}
-        textAnchor={left ? 'end' : 'start'}
-        x={from.x + dir * 46}
-        y={from.y - 46}
-      >
-        {text}
-      </text>
-    </>
-  )
-}
 
 /** 太空底：星、行星边缘与条带、光环（holo-space.cjs，去掉了原件的小行星船与排线阴影）。 */
 function SpaceBackdrop({ viewport, scale, clipId }: { viewport: HoloViewport; scale: number; clipId: string }) {
@@ -259,10 +200,7 @@ function SpaceBackdrop({ viewport, scale, clipId }: { viewport: HoloViewport; sc
 function Hologram({ scene, curtainsId }: { scene: HoloScene; curtainsId: string }) {
   return (
     <>
-      {scene.rings.map((ring, i) => (
-        <path key={i} className="hd-stroke" d={ring.d} strokeOpacity={ring.opacity} strokeWidth={1.2} />
-      ))}
-      <path className="hd-stroke" d={scene.ticks} strokeOpacity={0.5} />
+      <HudRingsMark geometry={{ rings: scene.rings, ticks: scene.ticks, spin: scene.spinRing }} part="static" />
       <g id={curtainsId}>
         {scene.curtains.map((c, i) => (
           <path key={i} className="hd-stroke" d={c.d} strokeOpacity={c.opacity} strokeWidth={c.bold ? 1.6 : 0.9} />
@@ -278,20 +216,21 @@ function Hologram({ scene, curtainsId }: { scene: HoloScene; curtainsId: string 
   )
 }
 
-export const HoloDepth = ({
+/** 投影台下的一切（底、线框、粒子、扫描线、标题、HUD 卡）。在 HudStage 里面：相机跟 useHudParallax 的弹簧转。 */
+function HoloBody({
   snapshots,
   levels,
-  walls = NO_WALLS,
+  walls,
   feed,
   symbol,
   labels,
-  tone = 'cyan',
+  tone,
   backdrop,
-  formatPrice = defaultPrice,
-  formatSize = defaultSize,
-  className,
-}: HoloDepthProps) => {
-  const rootRef = useRef<HTMLElement>(null)
+  formatPrice,
+  formatSize,
+  viewport,
+}: Required<Pick<HoloDepthProps, 'walls' | 'tone' | 'formatPrice' | 'formatSize'>> &
+  Omit<HoloDepthProps, 'walls' | 'tone' | 'formatPrice' | 'formatSize' | 'className'> & { viewport: HoloViewport }) {
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '')
   const ids = {
     core: `hd-core-${uid}`,
@@ -302,30 +241,9 @@ export const HoloDepth = ({
     beam: `hd-beam-${uid}`,
     planet: `hd-planet-${uid}`,
   }
-  const reduced = useMotionReduced()
 
-  // 尺寸跟随容器：只在真正变了时 setState。
-  const [viewport, setViewport] = useState<HoloViewport>({ width: 0, height: 0 })
-  useLayoutEffect(() => {
-    const el = rootRef.current
-    if (!el) return
-    const measure = () => {
-      const width = Math.round(el.clientWidth)
-      const height = Math.round(el.clientHeight)
-      setViewport((prev) => (prev.width === width && prev.height === height ? prev : { width, height }))
-    }
-    measure()
-    if (typeof ResizeObserver === 'undefined') return
-    const observer = new ResizeObserver(measure)
-    observer.observe(el)
-    return () => observer.disconnect()
-  }, [])
-
-  // 指针（归一化到 ±0.5）→ settle 弹簧 → 相机与 HUD 位移。相机变了才重算路径，同一帧里的多次变化合成一次。
-  const pointerX = useMotionValue(0)
-  const pointerY = useMotionValue(0)
-  const springX = useSpring(pointerX, unit(settle))
-  const springY = useSpring(pointerY, unit(settle))
+  // 舞台的指针（settle 弹簧后）→ 相机。相机变了才重算路径，同一帧里的多次变化合成一次。
+  const { x: springX, y: springY } = useHudParallax()
   const [camera, setCamera] = useState<HoloCamera>(BASE_CAMERA)
   const frame = useRef(0)
   const syncCamera = useCallback(() => {
@@ -339,29 +257,6 @@ export const HoloDepth = ({
   useMotionValueEvent(springX, 'change', syncCamera)
   useMotionValueEvent(springY, 'change', syncCamera)
   useEffect(() => () => cancelAnimationFrame(frame.current), [])
-
-  // 减少动态效果：视差不跟，已经偏了的直接回正中（不走弹簧）。
-  useEffect(() => {
-    if (!reduced) return
-    pointerX.jump(0)
-    pointerY.jump(0)
-    springX.jump(0)
-    springY.jump(0)
-  }, [reduced, pointerX, pointerY, springX, springY])
-
-  const onPointerMove = useCallback(
-    (event: ReactPointerEvent<HTMLElement>) => {
-      if (event.pointerType === 'touch') return
-      const p = pointerIn(event.clientX, event.clientY, event.currentTarget.getBoundingClientRect())
-      pointerX.set(p.x)
-      pointerY.set(p.y)
-    },
-    [pointerX, pointerY],
-  )
-  const onPointerLeave = useCallback(() => {
-    pointerX.set(0)
-    pointerY.set(0)
-  }, [pointerX, pointerY])
 
   const book = useMemo(() => prepareBook(snapshots, levels), [snapshots, levels])
   const scene = useMemo(() => buildScene(book, walls, camera, viewport), [book, walls, camera, viewport])
@@ -394,6 +289,7 @@ export const HoloDepth = ({
     [labels, totals, book, firstWall, formatPrice, formatSize],
   )
   const space = (backdrop ?? (tone === 'amber' ? 'space' : 'lab')) === 'space'
+  const lastLabel = `${labels.last} ${totals.mid === null ? '—' : formatPrice(totals.mid)}`
 
   // 不随相机变的两层（太空底、粒子）单独记住：指针动时不重建这几百个节点。
   const backdropLayer = useMemo(
@@ -431,20 +327,11 @@ export const HoloDepth = ({
   )
 
   return (
-    <section
-      ref={rootRef}
-      aria-label={labels.title}
-      className={cn('k-holo', className)}
-      data-empty={book.empty ?? undefined}
-      data-slot="holo-depth"
-      data-tone={tone}
-      onPointerLeave={reduced ? undefined : onPointerLeave}
-      onPointerMove={reduced ? undefined : onPointerMove}
-    >
+    <>
       {/* 分层画（性能）：静的底与粒子、发光（低分辨率）、线框芯、在转的两个环各是一张 svg。
           指针一动只重画发光与芯；转圈只重画自己那一小张；高斯模糊在 1/GLOW_DOWNSCALE 的分辨率上算，糊的东西看不出差别。 */}
       {backdropLayer}
-      <div aria-hidden="true" className="k-holo-stage k-holo-flick">
+      <div aria-hidden="true" className="k-holo-stage k-hud-flicker">
         {scene ? (
           <svg
             className="k-holo-svg k-holo-glow"
@@ -488,39 +375,51 @@ export const HoloDepth = ({
             <use className="hd-ghost" href={`#${ids.curtains}`} opacity={0.35} transform="translate(-2,0)" />
             <use data-slot="holo-depth-core" href={`#${ids.core}`} />
             {scene.axisLabels.map((label, i) => (
-              <text key={i} textAnchor="end" x={label.x - 8} y={label.y + 4}>
+              <text key={i} className="hd-axis" textAnchor="end" x={label.x - 8} y={label.y + 4}>
                 {formatSize(label.value)}
               </text>
             ))}
-            <circle className="hd-ink" cx={scene.last.x} cy={scene.last.y} r={ring * 10} strokeWidth={1.6} />
-            <Callout
-              className="hd-stroke"
-              from={{ x: scene.last.x + ring * 24, y: scene.last.y }}
-              text={`${labels.last} ${totals.mid === null ? '—' : formatPrice(totals.mid)}`}
+            {/* legacy：引线照 #371 原来的排法（每字 8px 估宽、往左翻仍从环右侧出），#373 要求外观不变。 */}
+            <HudCalloutMark
+              label={lastLabel}
+              legacy
+              part="static"
+              scale={ring}
               width={viewport.width}
+              x={scene.last.x}
+              y={scene.last.y}
             />
             {scene.wallTip && wallLabel ? (
-              <Callout className="hd-wall-stem" from={scene.wallTip} text={wallLabel} wall width={viewport.width} />
+              <HudCalloutMark
+                label={wallLabel}
+                legacy
+                part="static"
+                ring={false}
+                variant="accent"
+                width={viewport.width}
+                x={scene.wallTip.x}
+                y={scene.wallTip.y}
+              />
             ) : null}
           </svg>
         ) : null}
         {scene ? (
           <svg className="k-holo-svg k-holo-anim" height={viewport.height} width={viewport.width}>
-            <path className="hd-stroke k-holo-spin-ring" d={scene.spinRing} strokeOpacity={0.45} strokeWidth={1.2} />
-            <circle
-              className="hd-stroke k-holo-spin"
-              cx={scene.last.x}
-              cy={scene.last.y}
-              r={ring * 24}
-              strokeDasharray="6 6"
+            <HudRingsMark geometry={{ rings: scene.rings, ticks: scene.ticks, spin: scene.spinRing }} part="spin" />
+            <HudCalloutMark
+              label={lastLabel}
+              part="spin"
+              scale={ring}
+              width={viewport.width}
+              x={scene.last.x}
+              y={scene.last.y}
             />
           </svg>
         ) : null}
       </div>
       {particleLayer}
 
-      <div aria-hidden="true" className="k-holo-scan" />
-      <div aria-hidden="true" className="k-holo-sweep" />
+      <HudScan />
 
       <div className="k-holo-title">
         <strong>{labels.title}</strong>
@@ -538,45 +437,81 @@ export const HoloDepth = ({
       ) : (
         <>
           {feed && feed.length > 0 ? (
-            <HudCard
-              depth="far"
-              place="top-right"
-              rows={feed}
-              skew={-6}
-              title={labels.feed ?? ''}
-              x={springX}
-              y={springY}
-            />
+            <HoloCard depth="far" place="top-right" rows={feed} skew={-6} title={labels.feed ?? ''} />
           ) : null}
-          <HudCard
+          <HoloCard
             depth="mid"
             place="top-left"
             rows={rows.book}
             skew={4}
             title={symbol ? `${labels.book} · ${symbol}` : labels.book}
-            x={springX}
-            y={springY}
           />
-          <HudCard
-            depth="mid"
-            place="bottom-right"
-            rows={rows.depth}
-            skew={-4}
-            title={labels.depth}
-            x={springX}
-            y={springY}
-          />
-          <HudCard
-            depth="near"
-            place="bottom-left"
-            rows={rows.tape}
-            skew={10}
-            title={labels.tape}
-            x={springX}
-            y={springY}
-          />
+          <HoloCard depth="mid" place="bottom-right" rows={rows.depth} skew={-4} title={labels.depth} />
+          <HoloCard depth="near" place="bottom-left" rows={rows.tape} skew={10} title={labels.tape} />
         </>
       )}
-    </section>
+    </>
+  )
+}
+
+export const HoloDepth = ({
+  snapshots,
+  levels,
+  walls = NO_WALLS,
+  feed,
+  symbol,
+  labels,
+  tone = 'cyan',
+  backdrop,
+  formatPrice = defaultPrice,
+  formatSize = defaultSize,
+  className,
+}: HoloDepthProps) => {
+  const rootRef = useRef<HTMLElement>(null)
+
+  // 尺寸跟随容器：只在真正变了时 setState。
+  const [viewport, setViewport] = useState<HoloViewport>({ width: 0, height: 0 })
+  useLayoutEffect(() => {
+    const el = rootRef.current
+    if (!el) return
+    const measure = () => {
+      const width = Math.round(el.clientWidth)
+      const height = Math.round(el.clientHeight)
+      setViewport((prev) => (prev.width === width && prev.height === height ? prev : { width, height }))
+    }
+    measure()
+    if (typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(measure)
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
+
+  // 空态与否只看数据，不随相机变（HoloBody 里同一份 prepareBook 也记住了）。
+  const empty = useMemo(() => prepareBook(snapshots, levels).empty, [snapshots, levels])
+
+  return (
+    <HudStage
+      ref={rootRef}
+      aria-label={labels.title}
+      as="section"
+      className={cn('k-holo', className)}
+      data-empty={empty ?? undefined}
+      data-slot="holo-depth"
+      tone={tone}
+    >
+      <HoloBody
+        backdrop={backdrop}
+        feed={feed}
+        formatPrice={formatPrice}
+        formatSize={formatSize}
+        labels={labels}
+        levels={levels}
+        snapshots={snapshots}
+        symbol={symbol}
+        tone={tone}
+        viewport={viewport}
+        walls={walls}
+      />
+    </HudStage>
   )
 }

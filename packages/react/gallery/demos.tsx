@@ -68,6 +68,7 @@ import {
   SvgClipMaskDemo,
   SvgDrawOnScrollDemo,
 } from './pages/motion-effects.tsx'
+import { HudKitDemo } from './pages/hud-kit.tsx'
 import { RenderingSettingsDemo } from './rendering.tsx'
 import { GridSummaryRowDemo, RefreshControlDemo, TickerTapeDemo } from './pages/ticker-refresh.tsx'
 import { CopyToastDemo, UseUndoStackDemo } from './pages/undo-copy.tsx'
@@ -618,6 +619,7 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
   'emboss-surface': EmbossSurfaceDemo,
   'holo-depth': HoloDepthDemo,
   'holographic-foil': HolographicFoilDemo,
+  'hud-kit': HudKitDemo,
   'magnetic-field': MagneticFieldDemo,
   'parallax-layers': ParallaxLayersDemo,
   'progressive-blur': ProgressiveBlurDemo,

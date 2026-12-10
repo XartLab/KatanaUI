@@ -5,6 +5,19 @@
 // 投影数学（绕 y 轴 yaw、绕 x 轴 pitch、Fo / (Z + DIST) 透视）、帘线 / 肋线 / 价格线 / 卖墙棱柱 / 底座环与刻度 / 浮空刻度轴的画法与常量取自原件；
 // 相对原件：原件是 1920×1080 的静态图，这里按容器尺寸缩放；时间轴、档位宽、量的高度都归一化（任意快照数、档位数、量级都落在同一个体积里）；
 // 新的快照在最前（原件 t=0 在最前、最亮）；地面网格收窄到相机前方（原件远端几条线落到相机背后）。
+// HUD 的视差（hudOffset、pointerIn）与底座环的几何（ringsGeometry）在 #373 抽进了 HUD 套件的 ../hud/hud-model.ts，这里转出、照旧可用。
+import {
+  HUD_SHIFT_PX,
+  hudOffset,
+  pointerIn,
+  polyline,
+  ringsGeometry,
+  unitAxis,
+  type HudPointer,
+  type HudRect,
+} from '../hud/hud-model.ts'
+
+export { HUD_SHIFT_PX, hudOffset, pointerIn }
 
 /** 一个时刻的盘口：mid 是中间价，bid / ask 是从近到远每一档的挂单量（不是累计）。 */
 export type HoloDepthSnapshot = {
@@ -25,7 +38,7 @@ export type HoloDepthWall = {
 export type HoloCamera = { yaw: number; pitch: number }
 export type HoloViewport = { width: number; height: number }
 /** 指针在件上的位置，归一化到 [-0.5, 0.5]（正中是 0）。 */
-export type HoloPointer = { x: number; y: number }
+export type HoloPointer = HudPointer
 
 /** 原件的画布与透视：1920×1080，焦距 1250，物体中心投在 (1020, 700)，相机距离 50。 */
 export const DESIGN = { width: 1920, height: 1080, focal: 1250, originX: 1020, originY: 700, distance: 50 } as const
@@ -46,10 +59,8 @@ export const MAX_LEVELS = 50
 /** 最多画几个时刻（新的在前，旧的丢掉）。 */
 export const MAX_SNAPSHOTS = 120
 
-/** HUD 三层的深度：远、中、近。位移 = 深度 × 指针偏移 × HUD_SHIFT_PX，方向与指针相反。 */
+/** HUD 三层的深度：远、中、近。位移 = 深度 × 指针偏移 × HUD_SHIFT_PX（hud-model.ts），方向与指针相反。 */
 export const HUD_DEPTHS = { far: 0.35, mid: 0.7, near: 1 } as const
-/** 最近一层（深度 1）在指针到边时最多平移多少像素。 */
-export const HUD_SHIFT_PX = 18
 
 const DESIGN_ORIGIN_X = DESIGN.originX / DESIGN.width
 const DESIGN_ORIGIN_Y = DESIGN.originY / DESIGN.height
@@ -57,9 +68,6 @@ const DESIGN_ORIGIN_Y = DESIGN.originY / DESIGN.height
 const MIN_DEPTH = 4
 
 const finite = (value: number) => Number.isFinite(value)
-const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value))
-/** 非有限数当 0，再夹进 [-1, 1]。 */
-const unitAxis = (value: number) => (finite(value) ? clamp(value, -1, 1) : 0)
 
 /** 挂单量的清洗：NaN、Infinity、负数都当 0（没有挂单）。 */
 export const sizeOf = (value: number | undefined): number =>
@@ -131,23 +139,7 @@ export function parallaxCamera(pointer: HoloPointer | null): HoloCamera {
   }
 }
 
-/** 某一层 HUD 的平移（像素）：深度 × 指针偏移 × HUD_SHIFT_PX，方向与指针相反；|位移| ≤ 深度 × HUD_SHIFT_PX。 */
-export function hudOffset(depth: number, pointer: HoloPointer | null): { x: number; y: number } {
-  if (!pointer) return { x: 0, y: 0 }
-  const d = finite(depth) ? clamp(depth, 0, 1) : 0
-  // + 0 把 -0 归成 0：指针在正中时位移就是 0。
-  return { x: -d * unitAxis(pointer.x * 2) * HUD_SHIFT_PX + 0, y: -d * unitAxis(pointer.y * 2) * HUD_SHIFT_PX + 0 }
-}
-
-/** 指针事件 → 归一化指针（夹进 [-0.5, 0.5]）。矩形没有面积时是正中。 */
-export function pointerIn(clientX: number, clientY: number, rect: DOMRectReadOnly | HoloRect): HoloPointer {
-  if (!(rect.width > 0 && rect.height > 0)) return { x: 0, y: 0 }
-  return {
-    x: clamp((clientX - rect.left) / rect.width - 0.5, -0.5, 0.5),
-    y: clamp((clientY - rect.top) / rect.height - 0.5, -0.5, 0.5),
-  }
-}
-export type HoloRect = { left: number; top: number; width: number; height: number }
+export type HoloRect = HudRect
 
 // ---- 场景 ----
 
@@ -188,8 +180,6 @@ export type HoloScene = {
 
 const r1 = (v: number) => Math.round(v * 10) / 10
 const pt = (p: HoloPoint) => `${r1(p.x)},${r1(p.y)}`
-const polyline = (points: readonly HoloPoint[]) => (points.length ? `M${points.map(pt).join('L')}` : '')
-const deg = (a: number) => (a * Math.PI) / 180
 
 /** 把清洗过的盘口按相机投影成一整幅线框。book.empty 不为 null 时返回 null。 */
 export function buildScene(
@@ -272,24 +262,10 @@ export function buildScene(
     }
   }
 
-  // 底座：地面（y = -0.2）上的椭圆环，环心在物体正下方；时间方向拉长 1.4 倍（原件）。
-  const ring = (radius: number, y = -0.2) =>
-    `${polyline(
-      Array.from({ length: 91 }, (_, j) => P(Math.cos(deg(j * 4)) * radius, y, Math.sin(deg(j * 4)) * radius * 1.4)),
-    )}`
-  const rings = [
-    { d: ring(13), opacity: 0.55 },
-    { d: ring(15.5), opacity: 0.3 },
-    { d: ring(18), opacity: 0.18 },
-  ]
-  let ticks = ''
-  for (let a = 0; a < 360; a += 6) {
-    const c = Math.cos(deg(a))
-    const s = Math.sin(deg(a))
-    const outer = a % 30 ? 16.2 : 17.2
-    ticks += polyline([P(c * 15.5, -0.2, s * 21.7), P(c * outer, -0.2, s * outer * 1.4)])
-  }
-  const spinRing = ring(16.8)
+  // 底座：地面（y = -0.2）上的同心环、刻度与转圈的虚线环，环心在物体正下方；时间方向拉长 1.4 倍（原件）。几何在 HUD 套件（HudRings 同一份）。
+  const base = ringsGeometry((x, z) => P(x, -0.2, z))
+  const { rings, ticks } = base
+  const spinRing = base.spin
 
   let axisTicks = ''
   const axisLabels: { x: number; y: number; value: number }[] = []

@@ -949,6 +949,43 @@ export {
   type HoloDepthTone,
   type HoloDepthWall,
 } from './motion/effect/holo-depth.tsx'
+// HUD 套件（#373）：从 HoloDepth 抽出来的公开件
+export {
+  HudLayer,
+  HudStage,
+  useHudParallax,
+  type HudLayerProps,
+  type HudStageProps,
+  type HudTone,
+} from './motion/hud/hud-stage.tsx'
+export {
+  HudPanel,
+  HudReadout,
+  type HudPanelProps,
+  type HudReadoutProps,
+  type HudReadoutRow,
+} from './motion/hud/hud-panel.tsx'
+export {
+  HudCallout,
+  HudCalloutMark,
+  type HudCalloutMarkProps,
+  type HudCalloutProps,
+} from './motion/hud/hud-callout.tsx'
+export { HudRings, HudRingsMark, type HudRingsMarkProps, type HudRingsProps } from './motion/hud/hud-rings.tsx'
+export { HudScan, type HudScanProps } from './motion/hud/hud-scan.tsx'
+export { HudBrackets, type HudBracketsProps } from './motion/hud/hud-brackets.tsx'
+export {
+  calloutGeometry,
+  HUD_CALLOUT,
+  HUD_RINGS,
+  HUD_SHIFT_PX,
+  hudOffset,
+  ringsGeometry,
+  type HudCalloutGeometry,
+  type HudPointer,
+  type HudRingsGeometry,
+  type HudRingsSpec,
+} from './motion/hud/hud-model.ts'
 export {
   HolographicFoil,
   type HolographicFoilPattern,

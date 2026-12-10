@@ -16,6 +16,9 @@ import {
   FieldLabel,
   InlineEdit,
   HoldToConfirm,
+  HudBrackets,
+  HudLayer,
+  HudStage,
   Input,
   PowerOffSlide,
   RefreshControl,
@@ -734,5 +737,96 @@ describe('视差：HoloDepth 的 HUD 卡按深度反向平移，件自身不动'
       expect(Math.abs(h.top - before[i]!.top), `${h.depth} 纵向归位`).toBeLessThan(0.5)
     })
     expect(price(), '相机回到原位，价格线与初始一致').toBe(pathBefore)
+  })
+})
+
+// HUD 套件（#373）：HudLayer 的视差只动 transform，位移 = 深度 × 指针偏移 × 18px、方向与指针相反；HudBrackets 收拢只动四个角的 translate，框自己不动。
+describe('HUD 套件：视差按深度、取景框不挪自己', () => {
+  const DEPTHS = [0.35, 0.7, 1] as const
+  const stage = () => q('[data-slot="hud-stage"]')
+  /** 每层相对舞台左上角的位置（指针移入时页面滚动不算位移）。 */
+  const layers = () => {
+    const at = stage().getBoundingClientRect()
+    return [...document.querySelectorAll<HTMLElement>('[data-slot="hud-layer"]')].map((el) => {
+      const r = el.getBoundingClientRect()
+      return { depth: Number(el.dataset.depth), left: r.left - at.left, top: r.top - at.top }
+    })
+  }
+  const mountStage = async () => {
+    await mount(
+      <HudStage style={{ position: 'relative', width: 600, height: 340 }}>
+        {DEPTHS.map((d, i) => (
+          <HudLayer
+            key={d}
+            data-depth={d}
+            defocus={false}
+            depth={d}
+            style={{ position: 'absolute', left: 40 + i * 180, top: 120, width: 120, height: 60 }}
+          />
+        ))}
+      </HudStage>,
+    )
+    await wait(100)
+  }
+  const moveTo = (fx: number, fy: number) => {
+    const box = stage().getBoundingClientRect()
+    return userEvent.hover(stage(), { position: { x: box.width * fx, y: box.height * fy } })
+  }
+
+  test('HudLayer 的位移按深度递增', async () => {
+    await mountStage()
+    const before = layers()
+    await moveTo(0.95, 0.95)
+    await wait(1500) // settle 弹簧 783ms，留余量
+    const shift = layers().map((l, i) => ({ depth: l.depth, dx: l.left - before[i]!.left, dy: l.top - before[i]!.top }))
+    for (const s of shift) {
+      expect(s.dx, `深度 ${s.depth} 往左（与指针相反）`).toBeLessThan(0)
+      expect(s.dy, `深度 ${s.depth} 往上（与指针相反）`).toBeLessThan(0)
+      expect(Math.abs(s.dx), `深度 ${s.depth} 不超过 深度 × 18px`).toBeLessThanOrEqual(s.depth * 18 + 0.5)
+    }
+    for (let i = 1; i < shift.length; i += 1) {
+      expect(Math.abs(shift[i]!.dx), '横向位移按深度递增').toBeGreaterThan(Math.abs(shift[i - 1]!.dx))
+      expect(Math.abs(shift[i]!.dy), '纵向位移按深度递增').toBeGreaterThan(Math.abs(shift[i - 1]!.dy))
+    }
+    // 与深度成比例：位移 ÷ 深度在三层之间差不到 1px。
+    const perDepth = shift.map((s) => s.dx / s.depth)
+    expect(Math.max(...perDepth) - Math.min(...perDepth)).toBeLessThan(1)
+    // 指针离开：收回原位。
+    await userEvent.hover(document.body, { position: { x: 0, y: 0 }, force: true })
+    await wait(1800)
+    layers().forEach((l, i) => {
+      expect(Math.abs(l.left - before[i]!.left), `深度 ${l.depth} 横向归位`).toBeLessThan(0.5)
+      expect(Math.abs(l.top - before[i]!.top), `深度 ${l.depth} 纵向归位`).toBeLessThan(0.5)
+    })
+  })
+
+  test('HudBrackets 收拢前后自身 rect 不变', async () => {
+    const c = controlled('600519.XSHG', (code) => (
+      <HudBrackets lockKey={code}>
+        <span style={{ font: '400 24px / 1 var(--font-mono)' }}>1712.40</span>
+      </HudBrackets>
+    ))
+    await mount(c.node)
+    const box = () => {
+      const r = rect(q('[data-slot="hud-brackets"]'))
+      const f = rect(q('[data-testid="frame"]'))
+      return { top: r.top - f.top, left: r.left - f.left, width: r.width, height: r.height }
+    }
+    const corner = () => rect(q('.k-hud-bracket[data-corner="tl"]'))
+    const before = box()
+    const cornerBefore = corner()
+    c.set('000001.XSHE')
+    const during: string[] = []
+    const cornerLeft: number[] = []
+    await sample(() => {
+      during.push(JSON.stringify(box()))
+      return cornerLeft.push(corner().left - cornerBefore.left)
+    }, 600)
+    expect(new Set(during).size, '收拢的每一帧框的 rect 都没变').toBe(1)
+    expect(box()).toEqual(before)
+    // 真的收拢过：左上角先在外侧（左边）最多 8px，最后回到原位。
+    expect(Math.min(...cornerLeft), '左上角从外侧进来').toBeLessThan(-1)
+    expect(Math.min(...cornerLeft)).toBeGreaterThanOrEqual(-8.5)
+    expect(Math.abs(corner().left - cornerBefore.left), '锁定后回到原位').toBeLessThan(0.5)
   })
 })

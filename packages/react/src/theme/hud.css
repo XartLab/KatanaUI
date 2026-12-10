@@ -1,0 +1,278 @@
+/* SPDX-License-Identifier: MIT */
+/* HUD 套件（#373，src/motion/hud/）：HudStage / HudLayer、HudPanel / HudReadout、HudCallout、HudRings、HudScan、HudBrackets。
+   从 HoloDepth（#371，holo-depth.css）抽出来，数值照旧，HoloDepth 现在用这里的类。
+   颜色只读 --k-holo-<tone>-* characteristics（展示件专用、不分主题），每个件的根上 data-tone 写 cyan / amber，往下由 --hud-* 继承；中间色用 color-mix 混出。
+   装饰循环（闪烁、扫光、转圈）的周期是 --dur-spin 的整数倍；减少动态效果走 data-motion（tokens.css）：幅度乘 --k-motion，归零时两端相同、画面静止。
+   取景框收拢走 --dur-snappy / --ease-snappy（gamefeel.md §8），位移乘 --k-motion。这里不直接写 prefers-reduced-motion。 */
+
+.k-hud[data-tone='cyan'] {
+  --hud-line: var(--k-holo-cyan-foreground);
+  --hud-ink: var(--k-holo-cyan-bold-foreground);
+  --hud-accent: var(--k-holo-cyan-accent-foreground);
+  --hud-deep: var(--k-holo-cyan-background);
+  --hud-void: var(--k-holo-cyan-sunken-background);
+}
+.k-hud[data-tone='amber'] {
+  --hud-line: var(--k-holo-amber-foreground);
+  --hud-ink: var(--k-holo-amber-bold-foreground);
+  --hud-accent: var(--k-holo-amber-accent-foreground);
+  --hud-deep: var(--k-holo-amber-background);
+  --hud-void: var(--k-holo-amber-sunken-background);
+}
+
+/* —— HudStage / HudLayer：舞台只是定位与容器查询的根，不画底；层只吃视差的 transform（motion 写）。 —— */
+.k-hud-stage {
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+}
+/* 最近一层虚焦：半透明加模糊，模糊随舞台宽度（cqi）在 2–5px 之间。 */
+.k-hud-layer[data-defocus] {
+  opacity: 0.55;
+  filter: blur(clamp(2px, 0.3cqi, 5px));
+}
+
+/* —— HudPanel：切角卡片（右上、左下切 14px），1px 描边是外层底色透出来的；顶边左侧 35% 一道 3px 强调条；可选斜切。 —— */
+.k-hud-panel {
+  --hud-cut: 14px;
+  padding: 1px;
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--hud-cut)) 0,
+    100% var(--hud-cut),
+    100% 100%,
+    var(--hud-cut) 100%,
+    0 calc(100% - var(--hud-cut))
+  );
+  background: color-mix(in srgb, var(--hud-line) 70%, transparent);
+  transform: skewY(var(--hud-skew, 0deg));
+}
+.k-hud-panel-body {
+  position: relative;
+  display: grid;
+  gap: 6px;
+  padding: 12px 14px 14px;
+  clip-path: inherit;
+  background: color-mix(in oklch, var(--hud-void) 82%, var(--hud-line) 6%);
+}
+.k-hud-panel-body::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 35%;
+  height: 3px;
+  background: var(--hud-line);
+}
+.k-hud-panel-title {
+  margin: 0 0 2px;
+  overflow: hidden;
+  color: var(--hud-line);
+  font: 400 11px / 1.4 var(--font-mono);
+  letter-spacing: 0.16em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* —— HudReadout：标签左、数值右（等宽数字、右对齐），放不下省略号。 —— */
+.k-hud-readout {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 4px 12px;
+  margin: 0;
+  font: 400 10px / 1.4 var(--font-mono);
+  letter-spacing: 0.1em;
+}
+.k-hud-readout dt {
+  color: var(--hud-line);
+  white-space: nowrap;
+}
+.k-hud-readout dd {
+  margin: 0;
+  overflow: hidden;
+  color: var(--hud-ink);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* —— HudCallout：锚点圆环、斜线加横线、字；单独用时是盖在父元素上的一张 svg，不挡指针。 —— */
+.k-hud-callout {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.k-hud-callout-ring {
+  fill: none;
+  stroke: var(--hud-ink);
+}
+.k-hud-callout-line {
+  fill: none;
+  stroke: var(--hud-line);
+}
+text.k-hud-callout-label {
+  fill: var(--hud-ink);
+  font: 500 12px var(--font-mono);
+  letter-spacing: 0.1em;
+}
+.k-hud-callout-mark[data-variant='accent'] .k-hud-callout-line {
+  stroke: var(--hud-accent);
+  stroke-opacity: 0.5;
+}
+.k-hud-callout-mark[data-variant='accent'] text.k-hud-callout-label {
+  fill: var(--hud-accent);
+}
+/* 锚点外一圈虚线，绕自己转。 */
+.k-hud-callout-spin {
+  fill: none;
+  stroke: var(--hud-line);
+  transform-box: fill-box;
+  transform-origin: center;
+  /* motion-ok: 锚点外圈旋转是装饰循环，匀速是要的；周期 6 × --dur-spin，减少动态效果时角度乘 --k-motion 归零 */
+  animation: k-hud-spin calc(var(--dur-spin) * 6) linear infinite;
+}
+@keyframes k-hud-spin {
+  to {
+    rotate: calc(360deg * var(--k-motion));
+  }
+}
+
+/* —— HudRings：底座同心环与刻度；外圈一道虚线环沿椭圆走，读起来是底座在转。 —— */
+.k-hud-rings {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.k-hud-ring {
+  fill: none;
+  stroke: var(--hud-line);
+}
+/* 单独用时 svg 按容器缩放：线宽不跟着缩，小尺寸下也看得见（HoloDepth 里是像素坐标、发光层另有缩放，不加这条）。 */
+.k-hud-rings .k-hud-ring {
+  vector-effect: non-scaling-stroke;
+}
+.k-hud-ring-spin {
+  stroke-dasharray: 2 6;
+  /* motion-ok: 底座旋转是装饰循环，匀速是要的；周期 8 × --dur-spin，减少动态效果时位移乘 --k-motion 归零 */
+  animation: k-hud-dash calc(var(--dur-spin) * 8) linear infinite;
+}
+@keyframes k-hud-dash {
+  to {
+    stroke-dashoffset: calc(-64px * var(--k-motion));
+  }
+}
+
+/* —— HudScan：扫描线（每 4px 一道 1.4px 的暗线）与一道从上往下扫的光；HTML 叠层，不挡指针。 —— */
+.k-hud-scan {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.k-hud-scan-lines {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--hud-void) 18%, transparent) 0 1.4px,
+    transparent 1.4px 4px
+  );
+}
+.k-hud-scan-sweep {
+  position: absolute;
+  inset: 0;
+  translate: 0 -10%;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--hud-line) 6%, transparent) 0 8%, transparent 8%);
+  /* motion-ok: 扫光是装饰循环，匀速是要的；周期 5 × --dur-spin，减少动态效果时位移乘 --k-motion 归零、停在上方看不见 */
+  animation: k-hud-sweep calc(var(--dur-spin) * 5) linear infinite;
+}
+@keyframes k-hud-sweep {
+  to {
+    translate: 0 calc(-10% + 110% * var(--k-motion));
+  }
+}
+
+/* 全息的闪烁：3 倍 --dur-spin 一轮、steps 硬切，48% 处暗 18%、73% 处暗 7%。HudScan flicker 与 HoloDepth 的线框层共用。 */
+.k-hud-flicker {
+  /* motion-ok: 全息投影的闪烁是装饰循环，steps(1) 硬切是要的；周期 3 × --dur-spin，减少动态效果时幅度乘 --k-motion 归零 */
+  animation: k-hud-flicker calc(var(--dur-spin) * 3) steps(1, end) infinite;
+}
+@keyframes k-hud-flicker {
+  48% {
+    opacity: calc(1 - 0.18 * var(--k-motion));
+  }
+  49% {
+    opacity: 1;
+  }
+  73% {
+    opacity: calc(1 - 0.07 * var(--k-motion));
+  }
+  74% {
+    opacity: 1;
+  }
+}
+
+/* —— HudBrackets：四角括号取景框（gamefeel.md §8）。括号在内容四角外侧，不占排版；切换目标时从外侧 8px 收拢到位，锁定后静止。 —— */
+.k-hud-brackets {
+  position: relative;
+  display: inline-block;
+  padding: 6px 10px;
+}
+.k-hud-brackets-frame {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.k-hud-bracket {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border: 0 solid var(--hud-ink);
+}
+.k-hud-bracket[data-corner='tl'] {
+  --hud-dx: -1;
+  --hud-dy: -1;
+  top: 0;
+  left: 0;
+  border-top-width: 1.5px;
+  border-left-width: 1.5px;
+}
+.k-hud-bracket[data-corner='tr'] {
+  --hud-dx: 1;
+  --hud-dy: -1;
+  top: 0;
+  right: 0;
+  border-top-width: 1.5px;
+  border-right-width: 1.5px;
+}
+.k-hud-bracket[data-corner='bl'] {
+  --hud-dx: -1;
+  --hud-dy: 1;
+  bottom: 0;
+  left: 0;
+  border-bottom-width: 1.5px;
+  border-left-width: 1.5px;
+}
+.k-hud-bracket[data-corner='br'] {
+  --hud-dx: 1;
+  --hud-dy: 1;
+  right: 0;
+  bottom: 0;
+  border-right-width: 1.5px;
+  border-bottom-width: 1.5px;
+}
+/* 换了目标（lockKey 变了）才收拢；第一次出现直接在位。 */
+.k-hud-brackets-frame[data-lock] .k-hud-bracket {
+  animation: k-hud-lock var(--dur-snappy) var(--ease-snappy) both;
+}
+@keyframes k-hud-lock {
+  from {
+    translate: calc(var(--hud-dx) * 8px * var(--k-motion)) calc(var(--hud-dy) * 8px * var(--k-motion));
+  }
+}

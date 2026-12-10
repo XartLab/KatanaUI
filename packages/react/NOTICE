@@ -158,4 +158,5 @@ This package is licensed under the MIT License (see LICENSE).
    `src/motion/effect/holo-depth.tsx`、`holo-depth-model.ts`、`src/theme/holo-depth.css` 改自 XartLab/design-pipeline examples/computed-sheets-kit/build/holo-depth.cjs
    （青色）与 holo-space.cjs（琥珀、太空底）：投影数学、帘线 / 肋线 / 价格线 / 卖墙棱柱 / 底座环与刻度的画法、发光与 HUD 卡的样子取自原件；
    原件是静态 SVG 生成器，这里改成随容器缩放、随数据重画、随指针视差的活组件。文档站演示数据的生成逻辑（gallery/holo-sim.ts）也照原件。
+   #373 把其中的 HUD 部件（卡、引线、底座环与刻度、扫描线与扫光、闪烁、视差）抽成 `src/motion/hud/`（HUD 套件）与 `src/theme/hud.css`，出处同上。
    Adapted from XartLab/design-pipeline (our own repository) examples/computed-sheets-kit/build/holo-depth.cjs and holo-space.cjs.

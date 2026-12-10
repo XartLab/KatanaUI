@@ -57,6 +57,8 @@ const INTERNAL = {
     'GravityLetters 的纯物理：掉落（重力、地面与墙的反弹、摩擦、静止判定）与回位（弹簧把每个字拉回原位）。',
   'holo-depth-model':
     'HoloDepth 的纯几何（#371）：累计量、清洗与空态、相机 yaw / pitch 与透视投影、视差的上限与收回、整幅线框场景的路径。',
+  'hud-model':
+    'HUD 套件的纯几何（#373）：视差的位移（深度 × 指针偏移 × 上限、方向相反、离开收回 0）、指针归一化、引线的路径与左右翻、底座同心环与刻度的路径。',
   split: '文字动效共用的切分：按字、词（Intl.Segmenter，中文按词）、行切成片段，保留空白。',
   'agent-avatar-model': 'AgentAvatar 的纯逻辑：名字取首字、按 id 稳定取色调、状态到光环的映射。',
   'ai-context-model': 'AiContextMeter 的纯逻辑：用量比例、80% 琥珀与 95% 红的分档、数字缩写。',
@@ -260,7 +262,7 @@ function collectItems() {
       .map((f) => `src/motion/transition/shader-reveal/${f}`),
   )
   // 件一个文件一项；同目录的纯函数模型（*-model.ts，如 effect/holo-depth-model.ts）也一个文件一项，type 是 lib。
-  for (const dir of ['transition', 'background', 'effect', 'media', 'icon', 'surface'])
+  for (const dir of ['transition', 'background', 'effect', 'media', 'icon', 'surface', 'hud'])
     for (const f of listDir(`src/motion/${dir}`).filter(
       (f) => isCode(f) && (f.endsWith('.tsx') || f.endsWith('-model.ts')),
     ))

@@ -30,6 +30,7 @@ import { PixelBrushCanvasUsage } from '../gallery/usage/PixelBrushCanvasUsage.ts
 import { DrawingCursorUsage } from '../gallery/usage/DrawingCursorUsage.tsx'
 import { HolographicFoilUsage } from '../gallery/usage/HolographicFoilUsage.tsx'
 import { HoloDepthUsage } from '../gallery/usage/HoloDepthUsage.tsx'
+import { HudKitUsage } from '../gallery/usage/HudKitUsage.tsx'
 import { EmbossSurfaceUsage } from '../gallery/usage/EmbossSurfaceUsage.tsx'
 import { MagneticFieldUsage } from '../gallery/usage/MagneticFieldUsage.tsx'
 import { BorderBeamUsage } from '../gallery/usage/BorderBeamUsage.tsx'
@@ -39,7 +40,22 @@ import { CursorImageTrailUsage } from '../gallery/usage/CursorImageTrailUsage.ts
 import { SvgClipMaskUsage } from '../gallery/usage/SvgClipMaskUsage.tsx'
 import { ProgressiveBlurUsage } from '../gallery/usage/ProgressiveBlurUsage.tsx'
 import { MorphIconUsage } from '../gallery/usage/MorphIconUsage.tsx'
-import { AsciiRender, DitherImage, GooeyPopover, Orb, ScrollImageReveal, TextSwap, WordBuild } from '../src/index.ts'
+import {
+  AsciiRender,
+  DitherImage,
+  GooeyPopover,
+  HudBrackets,
+  HudCallout,
+  HudPanel,
+  HudReadout,
+  HudRings,
+  HudScan,
+  HudStage,
+  Orb,
+  ScrollImageReveal,
+  TextSwap,
+  WordBuild,
+} from '../src/index.ts'
 import { MessageCircle } from 'lucide-react'
 import { mount } from './render.tsx'
 import { settled, waitUntil } from './settle.ts'
@@ -59,6 +75,14 @@ beforeAll(async () => {
 })
 
 const settle = () => new Promise((r) => setTimeout(r, 800))
+/** HUD 件的演示台面：深色底读色调变量，件本身不画底。 */
+const HUD_DECK = {
+  position: 'relative',
+  padding: 16,
+  background: 'var(--hud-void)',
+  color: 'var(--hud-ink)',
+  font: 'var(--text-caption) var(--font-mono)',
+} as const
 const TEXT_SWAP_HEADLINES = ['Fed holds rates steady', 'NVDA beats on data center demand']
 
 // 靠计时器一点点长出来的件：等到终态再截，不赌「800ms 够不够」（#219）。
@@ -167,6 +191,57 @@ for (const theme of ['graphite', 'console'] as const) {
     test('drawing-cursor', () => shot('drawing-cursor', <DrawingCursorUsage />))
     test('holographic-foil', () => shot('holographic-foil', <HolographicFoilUsage />))
     test('holo-depth', () => shot('holo-depth', <HoloDepthUsage />))
+    // HUD 套件（#373）：一个文件一张（测试名 = 文件名，快速模式按它认）；台面是演示用的深色底。
+    test('hud-stage', () => shot('hud-stage', <HudKitUsage />))
+    test('hud-panel', () =>
+      shot(
+        'hud-panel',
+        <HudStage style={HUD_DECK}>
+          <div style={{ width: 240 }}>
+            <HudPanel skew={4} title="BOOK · *ST 长江三峡能源装备制造股份有限公司">
+              <HudReadout
+                rows={[
+                  ['BID SIZE', '1,284,000,000,000'],
+                  ['MID', '—'],
+                  ['BTC/USDT', '0.00000841'],
+                ]}
+              />
+            </HudPanel>
+          </div>
+        </HudStage>,
+      ))
+    test('hud-callout', () =>
+      shot(
+        'hud-callout',
+        <HudStage style={{ ...HUD_DECK, height: 140 }}>
+          <HudCallout label="LAST 1712.40" x={60} y={110} />
+          <HudCallout label="ASK WALL · L6" ring={false} variant="accent" x={300} y={120} />
+        </HudStage>,
+      ))
+    test('hud-rings', () =>
+      shot(
+        'hud-rings',
+        <HudStage style={HUD_DECK} tone="amber">
+          <HudRings />
+        </HudStage>,
+      ))
+    test('hud-scan', () =>
+      shot(
+        'hud-scan',
+        <HudStage style={{ ...HUD_DECK, height: 120 }}>
+          <span>SCAN</span>
+          <HudScan />
+        </HudStage>,
+      ))
+    test('hud-brackets', () =>
+      shot(
+        'hud-brackets',
+        <HudStage style={HUD_DECK}>
+          <HudBrackets lockKey="600519.XSHG">
+            <span style={{ font: '400 24px / 1 var(--font-mono)' }}>1712.40</span>
+          </HudBrackets>
+        </HudStage>,
+      ))
     test('emboss-surface', () => shot('emboss-surface', <EmbossSurfaceUsage />))
     test('magnetic-field', () => shot('magnetic-field', <MagneticFieldUsage />))
     // skipped: beam keeps animating under reduced motion; no stable frame
