@@ -54461,6 +54461,13 @@
           "description": "One time (ms) per day, ascending; needed for linkGroup."
         },
         {
+          "name": "fill",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Fill the parent's height: the trend takes the space left after the readout and the side metrics (never below 64px), the side metrics grow to 48px."
+        },
+        {
           "name": "className",
           "type": "string",
           "required": false,
@@ -54615,6 +54622,12 @@
           "type": "readonly number[]",
           "required": false,
           "description": "One time (ms) per day, ascending; needed for linkGroup."
+        },
+        {
+          "name": "fill",
+          "type": "boolean",
+          "required": false,
+          "description": "Fill the parent's height: the trend takes the space left after the readout and the side metrics (never below 64px), the side metrics grow to 48px."
         },
         {
           "name": "className",
@@ -57175,6 +57188,13 @@
           "description": "One time (ms) per point, ascending; needed for linkGroup."
         },
         {
+          "name": "fit",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Stretch the cells to fill the row when there are fewer cells than fit (auto-fit); default keeps the empty tracks (auto-fill)."
+        },
+        {
           "name": "className",
           "type": "string",
           "required": false,
@@ -57323,6 +57343,12 @@
           "type": "readonly number[]",
           "required": false,
           "description": "One time (ms) per point, ascending; needed for linkGroup."
+        },
+        {
+          "name": "fit",
+          "type": "boolean",
+          "required": false,
+          "description": "Stretch the cells to fill the row when there are fewer cells than fit (auto-fit); default keeps the empty tracks (auto-fill)."
         },
         {
           "name": "className",

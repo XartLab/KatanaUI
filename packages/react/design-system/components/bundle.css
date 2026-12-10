@@ -25895,6 +25895,21 @@ button.k-sm-head:focus-visible {
   position: relative;
 }
 
+.k-senti[data-fill] {
+  height: 100%;
+  min-height: 0;
+}
+
+.k-senti[data-fill] .k-senti-trend {
+  flex: auto;
+  min-height: 0;
+}
+
+.k-senti[data-fill] .k-senti-plot {
+  flex: auto;
+  min-height: 64px;
+}
+
 .k-reason {
   gap: var(--space-2);
   min-width: 0;
