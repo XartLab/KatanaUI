@@ -323,3 +323,16 @@ if (total > BUDGET_S) {
 process.stdout.write(
   `\n快速模式通过（${total.toFixed(1)} 秒，预算 ${BUDGET_S} 秒）。合并前再跑一次全量：pnpm test && pnpm test:e2e && pnpm vr\n`,
 )
+
+// 回执行（#347）：写明这次 fast 验的是哪份补丁，贴进 PR 正文。审查者对 PR 的 diff 算 git patch-id --stable，对不上就是改完没再验。
+// 补丁身份不随 rebase 变（内容没变就是同一个），也不能拿旧补丁的验证去证明新补丁。做法借自 Mouriya-Emma/skills 的 gh-contract（只借思路，没拷代码）。
+const sh = (cmd, cmdArgs, input) =>
+  spawnSync(cmd, cmdArgs, { cwd: pkgDir, encoding: 'utf8', input, maxBuffer: 256 * 1024 * 1024 })
+if (base === 'HEAD') process.stdout.write('回执：要贴进 PR 的回执，提交后用 pnpm fast --base origin/main 跑。\n')
+else if (sh('git', ['status', '--porcelain']).stdout.trim())
+  process.stdout.write('回执：工作区还有没提交的改动，这次通过不能当回执（先提交再跑）。\n')
+else {
+  const head = sh('git', ['rev-parse', 'HEAD']).stdout.trim()
+  const patch = sh('git', ['patch-id', '--stable'], sh('git', ['diff', `${base}...HEAD`]).stdout).stdout.split(' ')[0]
+  process.stdout.write(`回执：fast 通过 · patch ${patch || '（空 diff）'} · base ${base} · HEAD ${head.slice(0, 12)}\n`)
+}
