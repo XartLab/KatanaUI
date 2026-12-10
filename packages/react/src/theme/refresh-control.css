@@ -28,7 +28,7 @@
   cursor: progress;
 }
 .k-refresh[data-refreshing] .k-refresh-now svg {
-  animation: k-refresh-spin 1.2s linear infinite;
+  animation: k-refresh-spin var(--dur-spin) linear infinite;
 }
 @keyframes k-refresh-spin {
   to {

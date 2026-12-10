@@ -686,7 +686,7 @@
   color: var(--k-content-primary-foreground);
 }
 .k-grid-section-toggle svg {
-  transition: rotate 160ms var(--ease-snappy);
+  transition: rotate var(--dur-snappy) var(--ease-snappy);
 }
 .k-grid-section-toggle[aria-expanded='true'] svg {
   rotate: 90deg;

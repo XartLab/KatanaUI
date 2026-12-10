@@ -145,7 +145,7 @@ export function AnimatedFileUpload({
         onDragOver={(event) => event.preventDefault()}
         onDrop={onDrop}
         className={cn(
-          'relative flex cursor-pointer flex-col items-center justify-center gap-1 rounded-[var(--radius-overlay)] border border-dashed px-6 py-8 transition-colors duration-150',
+          'relative flex cursor-pointer flex-col items-center justify-center gap-1 rounded-[var(--radius-overlay)] border border-dashed px-6 py-8 transition-colors duration-(--dur-hover) ease-(--ease-hover)',
           over ? 'border-(--accent) bg-alpha-white-3' : 'border-line-strong hover:border-ink-4 hover:bg-alpha-white-2',
           disabled && 'pointer-events-none opacity-45',
           focusRing,

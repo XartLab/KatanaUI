@@ -20,7 +20,7 @@ type Phase = 'idle' | 'armed' | 'done' | 'kept'
 
 const iconButton = cn(
   'grid size-7 flex-none cursor-pointer place-items-center rounded-[var(--radius-control)] text-ink-3',
-  'transition-colors duration-[120ms] hover:bg-(--k-actionable-background-hover) hover:text-ink disabled:cursor-not-allowed disabled:opacity-45',
+  'transition-colors duration-(--dur-hover) ease-(--ease-hover) hover:bg-(--k-actionable-background-hover) hover:text-ink disabled:cursor-not-allowed disabled:opacity-45',
   '[&_svg]:size-[15px]',
   focusRingInset,
 )

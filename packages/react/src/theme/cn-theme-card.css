@@ -29,8 +29,8 @@
 /* 选中的卡（#277）：描边换成粗一档的容器边，底色用「可选件选中」那一档；过渡只动颜色，120ms。 */
 .k-theme-card {
   transition:
-    border-color 120ms ease-out,
-    background-color 120ms ease-out;
+    border-color var(--dur-hover) var(--ease-hover),
+    background-color var(--dur-hover) var(--ease-hover);
 }
 .k-theme-card[data-selected] {
   border-color: var(--k-container-bold-border);

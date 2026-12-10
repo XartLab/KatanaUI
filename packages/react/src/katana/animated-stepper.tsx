@@ -166,7 +166,7 @@ export function AnimatedStepper({
               <div className={cn(horizontal ? 'ml-(--space-2)' : '')}>
                 <p
                   className={cn(
-                    'k-text-data m-0 transition-colors duration-[var(--dur-snappy)]',
+                    'k-text-data m-0 transition-colors duration-(--dur-hover) ease-(--ease-hover)',
                     isActive ? 'text-ink' : 'text-ink-3',
                   )}
                 >

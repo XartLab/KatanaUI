@@ -14,6 +14,7 @@
   background-clip: text;
   -webkit-background-clip: text;
   color: transparent;
+  /* motion-ok: 扫光是循环在跑的流式状态，线性不走弹簧 */
   animation: k-ai-shimmer 1.6s linear infinite;
 }
 @keyframes k-ai-shimmer {
@@ -29,6 +30,7 @@
 .k-ai-dot {
   transform-box: fill-box;
   transform-origin: center;
+  /* motion-ok: 小点循环呼吸，在跑 */
   animation: k-ai-dot 0.9s ease-in-out infinite;
 }
 @keyframes k-ai-dot {
@@ -45,6 +47,7 @@
 
 /* 检索：放大镜绕一个小圈。 */
 .k-ai-orbit {
+  /* motion-ok: 轨道绕行，循环在跑 */
   animation: k-ai-orbit 1.6s linear infinite;
 }
 @keyframes k-ai-orbit {
@@ -68,6 +71,7 @@
 /* 编写：几行线被写出来，写完停一下再擦掉重来。 */
 .k-ai-write {
   stroke-dasharray: 1;
+  /* motion-ok: 写入中的呼吸，循环在跑 */
   animation: k-ai-write 2s ease-in-out infinite;
 }
 @keyframes k-ai-write {
@@ -110,7 +114,7 @@
 .k-status-spin {
   transform-box: view-box;
   transform-origin: 50% 50%;
-  animation: k-status-spin 1s linear infinite;
+  animation: k-status-spin var(--dur-spin) linear infinite;
 }
 @keyframes k-status-spin {
   to {

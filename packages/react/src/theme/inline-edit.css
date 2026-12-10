@@ -130,7 +130,7 @@
 }
 /* 保存中的转圈：一秒一圈，复用状态图标的关键帧（ai-status.css 的 k-status-spin）；§2.4 只许加载转。 */
 .k-inedit-spin {
-  animation: k-status-spin 1s linear infinite;
+  animation: k-status-spin var(--dur-spin) linear infinite;
 }
 .k-inedit-saved {
   color: var(--k-status-ok-foreground);

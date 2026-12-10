@@ -181,7 +181,7 @@
 [data-slot='switch-thumb'] {
   transition:
     translate var(--dur-snappy) var(--ease-snappy),
-    scale 160ms var(--ease-snappy),
+    scale var(--press-dur) var(--press-ease),
     background-color var(--dur-hover) var(--ease-hover);
 }
 [data-slot='switch']:active:not(:disabled) [data-slot='switch-thumb'] {
@@ -203,7 +203,7 @@
 [data-slot='slider'][data-settling] [data-slot='slider-thumb'] {
   transition:
     translate var(--dur-settle) var(--ease-settle),
-    scale 160ms var(--ease-snappy);
+    scale var(--press-release-dur) var(--press-release-ease);
 }
 [data-slot='slider'][data-settling] [data-slot='slider-fill'] {
   transition: clip-path var(--dur-settle) var(--ease-settle);
@@ -324,7 +324,7 @@
 }
 [data-slot='progress-indicator'][data-state='indeterminate'] {
   width: 40%;
-  animation: kc-progress-slide var(--dur-settle) linear infinite;
+  animation: kc-progress-slide var(--dur-spin) linear infinite;
 }
 
 /* 弹出提示：进出是 translate 与不透明度的过渡（Toast 的 phase 换 data-starting-style / data-ending-style 触发）。 */

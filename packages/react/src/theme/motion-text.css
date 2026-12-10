@@ -7,6 +7,7 @@
   margin-inline-start: 0.1em;
   vertical-align: text-bottom;
   background: currentColor;
+  /* motion-ok: 文字光标闪烁，steps(1) 是硬切 */
   animation: k-tw-blink 1s steps(1) infinite;
 }
 @keyframes k-tw-blink {

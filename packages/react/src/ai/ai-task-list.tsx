@@ -40,7 +40,7 @@ function TaskBox({ status }: { status: AiTaskStatus }) {
           rx={3.5}
           strokeWidth={1.4}
           fill={failed ? statusColor('danger') : statusColor('ok')}
-          className="transition-[stroke,fill-opacity] duration-[var(--dur-snappy)] ease-[var(--ease-snappy)]"
+          className="transition-[stroke,fill-opacity] duration-(--dur-hover) ease-(--ease-hover)"
           style={{ fillOpacity: done ? 0.14 : 0, stroke: BOX_STROKE[status] }}
         />
         {/* 勾与叉是被画出来的：像是在打勾这个动作，而不是一个本来就在的状态。 */}

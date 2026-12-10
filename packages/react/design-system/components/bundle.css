@@ -3985,14 +3985,14 @@
   transition-duration: var(--tw-duration, var(--dur-hover));
 }
 
+.duration-\(--dur-hover\) {
+  --tw-duration: var(--dur-hover);
+  transition-duration: var(--dur-hover);
+}
+
 .duration-\(--dur-snappy\) {
   --tw-duration: var(--dur-snappy);
   transition-duration: var(--dur-snappy);
-}
-
-.duration-100 {
-  --tw-duration: .1s;
-  transition-duration: .1s;
 }
 
 .duration-150 {
@@ -4005,27 +4005,12 @@
   transition-duration: .2s;
 }
 
-.duration-\[80ms\] {
-  --tw-duration: 80ms;
-  transition-duration: 80ms;
+.ease-\(--ease-hover\) {
+  --tw-ease: var(--ease-hover);
+  transition-timing-function: var(--ease-hover);
 }
 
-.duration-\[120ms\] {
-  --tw-duration: .12s;
-  transition-duration: .12s;
-}
-
-.duration-\[200ms\] {
-  --tw-duration: .2s;
-  transition-duration: .2s;
-}
-
-.duration-\[var\(--dur-snappy\)\] {
-  --tw-duration: var(--dur-snappy);
-  transition-duration: var(--dur-snappy);
-}
-
-.ease-\(--ease-snappy\), .ease-\[var\(--ease-snappy\)\] {
+.ease-\(--ease-snappy\) {
   --tw-ease: var(--ease-snappy);
   transition-timing-function: var(--ease-snappy);
 }
@@ -5026,9 +5011,14 @@
   transition-duration: var(--tw-duration, var(--dur-hover));
 }
 
-.\[\&_\[data-slot\=select-icon\]\]\:duration-150 [data-slot="select-icon"] {
-  --tw-duration: .15s;
-  transition-duration: .15s;
+.\[\&_\[data-slot\=select-icon\]\]\:duration-\(--dur-snappy\) [data-slot="select-icon"] {
+  --tw-duration: var(--dur-snappy);
+  transition-duration: var(--dur-snappy);
+}
+
+.\[\&_\[data-slot\=select-icon\]\]\:ease-\(--ease-snappy\) [data-slot="select-icon"] {
+  --tw-ease: var(--ease-snappy);
+  transition-timing-function: var(--ease-snappy);
 }
 
 .data-\[state\=open\]\:\[\&_\[data-slot\=select-icon\]\]\:rotate-180[data-state="open"] [data-slot="select-icon"] {
@@ -5533,7 +5523,7 @@
 }
 
 [data-slot="switch-thumb"] {
-  transition: translate var(--dur-snappy) var(--ease-snappy), scale .16s var(--ease-snappy), background-color var(--dur-hover) var(--ease-hover);
+  transition: translate var(--dur-snappy) var(--ease-snappy), scale var(--press-dur) var(--press-ease), background-color var(--dur-hover) var(--ease-hover);
 }
 
 [data-slot="switch"]:active:not(:disabled) [data-slot="switch-thumb"] {
@@ -5549,7 +5539,7 @@
 }
 
 [data-slot="slider"][data-settling] [data-slot="slider-thumb"] {
-  transition: translate var(--dur-settle) var(--ease-settle), scale .16s var(--ease-snappy);
+  transition: translate var(--dur-settle) var(--ease-settle), scale var(--press-release-dur) var(--press-release-ease);
 }
 
 [data-slot="slider"][data-settling] [data-slot="slider-fill"] {
@@ -5692,7 +5682,7 @@
 
 [data-slot="progress-indicator"][data-state="indeterminate"] {
   width: 40%;
-  animation: kc-progress-slide var(--dur-settle) linear infinite;
+  animation: kc-progress-slide var(--dur-spin) linear infinite;
 }
 
 [data-slot="toast"] {
@@ -6405,7 +6395,7 @@
 .k-tagcb-toggle svg {
   width: 12px;
   height: 12px;
-  transition: transform .15s var(--ease-snappy);
+  transition: transform var(--dur-snappy) var(--ease-snappy);
 }
 
 .k-tagcb[data-open] .k-tagcb-toggle svg {
@@ -6655,7 +6645,7 @@
 }
 
 .k-inedit-spin {
-  animation: 1s linear infinite k-status-spin;
+  animation: k-status-spin var(--dur-spin) linear infinite;
 }
 
 .k-inedit-saved {
@@ -6834,7 +6824,7 @@
 }
 
 .k-shortcut-toggle svg {
-  transition: rotate .16s var(--ease-snappy);
+  transition: rotate var(--dur-snappy) var(--ease-snappy);
   flex: none;
 }
 
@@ -7129,7 +7119,7 @@
 }
 
 .k-tree-chevron svg {
-  transition: rotate .15s ease-out;
+  transition: rotate var(--dur-snappy) var(--ease-snappy);
 }
 
 .k-tree-row[data-expanded] .k-tree-chevron svg {
@@ -7247,7 +7237,7 @@
 }
 
 .k-json-chevron svg {
-  transition: rotate .15s ease-out;
+  transition: rotate var(--dur-snappy) var(--ease-snappy);
 }
 
 .k-json-row[data-expanded] .k-json-chevron svg {
@@ -8276,7 +8266,7 @@ button.k-news-title:hover, a.k-news-title:hover {
 }
 
 .k-news-end-spin {
-  animation: 1s linear infinite k-status-spin;
+  animation: k-status-spin var(--dur-spin) linear infinite;
 }
 
 .k-sr {
@@ -12717,7 +12707,7 @@ button.k-sysmon-link-body:focus-visible {
 }
 
 .k-grid-section-toggle svg {
-  transition: rotate .16s var(--ease-snappy);
+  transition: rotate var(--dur-snappy) var(--ease-snappy);
 }
 
 .k-grid-section-toggle[aria-expanded="true"] svg {
@@ -13438,7 +13428,7 @@ button.k-status-item:hover {
 .k-status-spin {
   transform-box: view-box;
   transform-origin: 50%;
-  animation: 1s linear infinite k-status-spin;
+  animation: k-status-spin var(--dur-spin) linear infinite;
 }
 
 @keyframes k-status-spin {
@@ -13477,7 +13467,7 @@ button.k-status-item:hover {
 
 .k-ai-draw {
   stroke-dasharray: 1 1;
-  animation: k-ai-draw var(--dur-snappy, .2s) var(--ease-snappy, ease-out) both;
+  animation: k-ai-draw var(--dur-snappy) var(--ease-snappy) both;
 }
 
 @keyframes k-ai-draw {
@@ -13509,11 +13499,11 @@ button.k-status-item:hover {
 }
 
 .k-ai-flash[data-flash="ok"] {
-  animation: .35s ease-out both k-ai-flash-ok;
+  animation: k-ai-flash-ok var(--dur-flash) linear both;
 }
 
 .k-ai-flash[data-flash="no"] {
-  animation: .35s ease-out both k-ai-flash-no;
+  animation: k-ai-flash-no var(--dur-flash) linear both;
 }
 
 @keyframes k-ai-flash-ok {
@@ -13537,7 +13527,7 @@ button.k-status-item:hover {
 }
 
 .k-ai-pop {
-  animation: k-ai-pop .25s var(--ease-snappy, ease-out);
+  animation: k-ai-pop var(--dur-snappy) var(--ease-snappy);
 }
 
 @keyframes k-ai-pop {
@@ -15982,7 +15972,7 @@ button.k-ann-item:focus-visible {
   border-top-color: var(--k-content-primary-foreground);
   width: 10px;
   height: 10px;
-  animation: k-cstate-spin var(--dur-enter) linear infinite;
+  animation: k-cstate-spin var(--dur-spin) linear infinite;
   border-radius: 50%;
   flex: none;
 }
@@ -24023,7 +24013,7 @@ button.k-sm-head:focus-visible {
 
 .k-crew-floor {
   pointer-events: none;
-  animation: k-crew-floor .9s var(--ease-snappy) both;
+  animation: k-crew-floor var(--dur-enter) linear both;
 }
 
 @keyframes k-crew-floor {
@@ -28923,7 +28913,7 @@ button.k-book-row:focus-visible {
   font-variant-numeric: tabular-nums;
   text-align: center;
   cursor: pointer;
-  transition: background-color .3s ease-out, color .3s ease-out, filter var(--dur-snappy) var(--ease-snappy), opacity var(--dur-snappy) var(--ease-snappy), transform var(--dur-snappy) var(--ease-snappy), translate var(--press-release-dur) var(--press-release-ease);
+  transition: background-color var(--dur-hover) var(--ease-hover), color var(--dur-hover) var(--ease-hover), filter var(--dur-snappy) var(--ease-snappy), opacity var(--dur-snappy) var(--ease-snappy), transform var(--dur-snappy) var(--ease-snappy), translate var(--press-release-dur) var(--press-release-ease);
   flex-direction: column;
   justify-content: center;
   align-items: center;
@@ -29031,17 +29021,17 @@ button.k-book-row:focus-visible {
   box-shadow: var(--lift);
   pointer-events: none;
   opacity: 0;
-  transition: opacity .16s ease-out, left var(--dur-snappy) var(--ease-snappy), top var(--dur-snappy) var(--ease-snappy);
+  transition: opacity var(--dur-exit) var(--ease-exit), left var(--dur-snappy) var(--ease-snappy), top var(--dur-snappy) var(--ease-snappy);
   position: absolute;
 }
 
 .k-mheat-card[data-open] {
   opacity: 1;
-  transition: opacity .1s ease-out, left var(--dur-snappy) var(--ease-snappy), top var(--dur-snappy) var(--ease-snappy);
+  transition: opacity var(--dur-hover) var(--ease-hover), left var(--dur-snappy) var(--ease-snappy), top var(--dur-snappy) var(--ease-snappy);
 }
 
 .k-mheat-card[data-snap] {
-  transition: opacity .1s ease-out;
+  transition: opacity var(--dur-hover) var(--ease-hover);
 }
 
 .k-mheat-card-title {
@@ -30269,7 +30259,7 @@ button.k-ticker-item {
 }
 
 .k-refresh[data-refreshing] .k-refresh-now svg {
-  animation: 1.2s linear infinite k-refresh-spin;
+  animation: k-refresh-spin var(--dur-spin) linear infinite;
 }
 
 @keyframes k-refresh-spin {
@@ -31386,9 +31376,9 @@ th.k-xrates-head[scope="row"] {
   color: var(--ink-100);
   font: var(--text-data) var(--font-sans);
   font-variant-numeric: tabular-nums;
+  transition: border-color var(--dur-hover) var(--ease-hover), background-color var(--dur-hover) var(--ease-hover);
   flex-direction: column;
   flex: 1;
-  transition: border-color .12s ease-out, background-color .12s ease-out;
   display: flex;
 }
 
@@ -33406,7 +33396,7 @@ button.k-move-row:focus-visible {
   background: linear-gradient(to right, transparent, var(--k-container-primary-background) 12px);
   opacity: 0;
   pointer-events: none;
-  transition: opacity .1s var(--ease-snappy, ease-out);
+  transition: opacity var(--dur-hover) var(--ease-hover);
   align-items: center;
   gap: 2px;
   padding-inline: 14px 6px;
@@ -33481,7 +33471,7 @@ span.k-flag-mark {
 
 .k-flag-mark.is-empty {
   opacity: 0;
-  transition: opacity .1s var(--ease-snappy, ease-out);
+  transition: opacity var(--dur-hover) var(--ease-hover);
 }
 
 .k-flag-mark.is-empty:hover {
@@ -34569,11 +34559,11 @@ button.k-consensus-hash:focus-visible {
 
 [data-slot="scroll-area-scrollbar"][data-visible] {
   opacity: 1;
-  transition: opacity .16s var(--ease-hover);
+  transition: opacity var(--dur-hover) var(--ease-hover);
 }
 
 [data-slot="scroll-area-scrollbar"][data-orientation="vertical"] {
-  transition: opacity var(--dur-exit) var(--ease-exit) .16s, width .16s ease-in-out;
+  transition: opacity var(--dur-exit) var(--ease-exit) .16s, width var(--dur-hover) var(--ease-hover);
 }
 
 [data-slot="scroll-area-scrollbar"][data-orientation="vertical"]:hover {
@@ -34581,11 +34571,11 @@ button.k-consensus-hash:focus-visible {
 }
 
 [data-slot="scroll-area-scrollbar"][data-orientation="horizontal"] {
-  transition: opacity var(--dur-exit) var(--ease-exit) .16s, height .16s ease-in-out;
+  transition: opacity var(--dur-exit) var(--ease-exit) .16s, height var(--dur-hover) var(--ease-hover);
 }
 
 [data-slot="scroll-area-scrollbar"][data-visible][data-orientation] {
-  transition: opacity .16s var(--ease-hover), width .16s ease-in-out, height .16s ease-in-out;
+  transition: opacity var(--dur-hover) var(--ease-hover), width var(--dur-hover) var(--ease-hover), height var(--dur-hover) var(--ease-hover);
 }
 
 [data-slot="scroll-area-scrollbar"][data-orientation="horizontal"]:hover {
@@ -34627,7 +34617,7 @@ button.k-consensus-hash:focus-visible {
 }
 
 [data-slot="slider-thumb"] {
-  transition: scale .16s var(--ease-snappy);
+  transition: scale var(--press-dur) var(--press-ease);
 }
 
 [data-slot="slider-thumb"]:active, [data-slot="slider"][data-dragging] [data-slot="slider-thumb"] {
@@ -34718,7 +34708,7 @@ button.k-consensus-hash:focus-visible {
 [data-effect="clip-corners"] {
   --k-cut: 4px;
   clip-path: polygon(var(--k-cut) 0, calc(100% - var(--k-cut)) 0, 100% var(--k-cut), 100% calc(100% - var(--k-cut)), calc(100% - var(--k-cut)) 100%, var(--k-cut) 100%, 0 calc(100% - var(--k-cut)), 0 var(--k-cut));
-  transition: --k-cut var(--dur-snappy) var(--ease-snappy), color .15s ease-out, background-color .15s ease-out, border-color .15s ease-out, box-shadow var(--press-release-dur) var(--press-release-ease), translate var(--press-release-dur) var(--press-release-ease);
+  transition: --k-cut var(--dur-snappy) var(--ease-snappy), color var(--dur-hover) var(--ease-hover), background-color var(--dur-hover) var(--ease-hover), border-color var(--dur-hover) var(--ease-hover), box-shadow var(--press-release-dur) var(--press-release-ease), translate var(--press-release-dur) var(--press-release-ease);
   outline-offset: -2px;
   border-radius: 0;
 }

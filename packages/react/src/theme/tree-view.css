@@ -54,7 +54,7 @@
   cursor: pointer;
 }
 .k-tree-chevron svg {
-  transition: rotate 0.15s ease-out;
+  transition: rotate var(--dur-snappy) var(--ease-snappy);
 }
 .k-tree-row[data-expanded] .k-tree-chevron svg {
   rotate: 90deg;

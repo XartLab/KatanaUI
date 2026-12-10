@@ -26,7 +26,7 @@ function Checkbox({
       render={part('button', { slot: 'checkbox', state: legacyState.checked })}
       className={cn(
         'peer inline-flex size-[14px] shrink-0 cursor-pointer items-center justify-center rounded-[var(--radius-sm)] border border-(color:--k-separable-bold-borderColor) bg-(--k-surface-sunken-background) p-0',
-        'shadow-[var(--recess)] transition-colors duration-150',
+        'shadow-[var(--recess)] transition-colors duration-(--dur-hover) ease-(--ease-hover)',
         'data-[state=checked]:border-(color:--k-selectable-bold-background-selected) data-[state=checked]:bg-(--k-selectable-bold-background-selected)',
         'disabled:cursor-not-allowed disabled:opacity-40',
         'aria-invalid:border-(color:--k-status-danger-foreground)',
