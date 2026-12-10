@@ -12489,6 +12489,87 @@
       "source": "src/primitives/context-menu.tsx",
       "props": []
     },
+    "ContinuousCorners": {
+      "kind": "component",
+      "source": "src/motion/surface/continuous-corners.tsx",
+      "props": [
+        {
+          "name": "radius",
+          "type": "number",
+          "required": false,
+          "description": "Corner radius in px; inside another ContinuousCorners it defaults to the parent's radius minus its padding (default 16 at top level)."
+        },
+        {
+          "name": "n",
+          "type": "number",
+          "required": false,
+          "default": "DEFAULT_EXPONENT",
+          "description": "Superellipse exponent n in |x|^n + |y|^n = 1: 2 is a plain rounded rectangle, 4 a squircle (default 2^1.25, close to iOS)."
+        },
+        {
+          "name": "padding",
+          "type": "number",
+          "required": false,
+          "default": "0",
+          "description": "Inner padding in px; nested ContinuousCorners use it to work out their own radius."
+        },
+        {
+          "name": "stroke",
+          "type": "number",
+          "required": false,
+          "default": "0",
+          "description": "Border width in px, drawn as a stroke along the same curve (default 0, no border)."
+        },
+        {
+          "name": "render",
+          "type": "ContinuousCornersRender",
+          "required": false,
+          "default": "'auto'",
+          "description": "'auto' uses native corner-shape where supported; 'path' always clips with a measured clip-path."
+        }
+      ]
+    },
+    "ContinuousCornersProps": {
+      "kind": "type",
+      "source": "src/motion/surface/continuous-corners.tsx",
+      "props": [
+        {
+          "name": "radius",
+          "type": "number",
+          "required": false,
+          "description": "Corner radius in px; inside another ContinuousCorners it defaults to the parent's radius minus its padding (default 16 at top level)."
+        },
+        {
+          "name": "n",
+          "type": "number",
+          "required": false,
+          "description": "Superellipse exponent n in |x|^n + |y|^n = 1: 2 is a plain rounded rectangle, 4 a squircle (default 2^1.25, close to iOS)."
+        },
+        {
+          "name": "padding",
+          "type": "number",
+          "required": false,
+          "description": "Inner padding in px; nested ContinuousCorners use it to work out their own radius."
+        },
+        {
+          "name": "stroke",
+          "type": "number",
+          "required": false,
+          "description": "Border width in px, drawn as a stroke along the same curve (default 0, no border)."
+        },
+        {
+          "name": "render",
+          "type": "ContinuousCornersRender",
+          "required": false,
+          "description": "'auto' uses native corner-shape where supported; 'path' always clips with a measured clip-path."
+        }
+      ]
+    },
+    "ContinuousCornersRender": {
+      "kind": "type",
+      "source": "src/motion/surface/continuous-corners.tsx",
+      "props": []
+    },
     "ContourField": {
       "kind": "component",
       "source": "src/motion/background/contour-field.tsx",
@@ -19171,6 +19252,218 @@
       "kind": "type",
       "source": "src/katana/dot-field-model.ts",
       "props": []
+    },
+    "DragRipple": {
+      "kind": "component",
+      "source": "src/motion/transition/drag-ripple.tsx",
+      "props": [
+        {
+          "name": "value",
+          "type": "readonly T[]",
+          "required": false,
+          "description": "The items in order (controlled)."
+        },
+        {
+          "name": "defaultValue",
+          "type": "readonly T[]",
+          "required": false,
+          "description": "Initial items when uncontrolled."
+        },
+        {
+          "name": "onValueChange",
+          "type": "(next: T[]) => void",
+          "required": false,
+          "description": "Called with the new order after a drop."
+        },
+        {
+          "name": "getKey",
+          "type": "(item: T) => string",
+          "required": true,
+          "description": "Stable key of an item."
+        },
+        {
+          "name": "renderItem",
+          "type": "(item: T, index: number) => ReactNode",
+          "required": true,
+          "description": "Draws one item."
+        },
+        {
+          "name": "getLabel",
+          "type": "(item: T) => string",
+          "required": false,
+          "description": "Name of an item read in announcements (default its key)."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name of the list."
+        },
+        {
+          "name": "orientation",
+          "type": "DragRippleOrientation",
+          "required": false,
+          "default": "'vertical'",
+          "description": "Lay items out in a column (default) or a row."
+        },
+        {
+          "name": "gap",
+          "type": "number",
+          "required": false,
+          "default": "DEFAULT_GAP",
+          "description": "Gap between items in px (default 8)."
+        },
+        {
+          "name": "amplitude",
+          "type": "number",
+          "required": false,
+          "default": "RIPPLE_CARD",
+          "description": "How far the item next to the drop line leans away, in px (default 8; about 10 suits icons)."
+        },
+        {
+          "name": "still",
+          "type": "{ from: number; to: number }",
+          "required": false,
+          "description": "Hold a picked-up frame (item from, drop slot to) instead of waiting for input: for docs and screenshots."
+        },
+        {
+          "name": "labels",
+          "type": "Partial<DragRippleLabels>",
+          "required": false,
+          "description": "Announcement and instruction texts."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class on the list."
+        }
+      ]
+    },
+    "DragRippleLabels": {
+      "kind": "type",
+      "source": "src/motion/transition/drag-ripple.tsx",
+      "props": [
+        {
+          "name": "instructions",
+          "type": "string",
+          "required": true,
+          "description": "How to reorder with the keyboard, read when an item gets focus."
+        },
+        {
+          "name": "lifted",
+          "type": "(item: string, position: number, total: number) => string",
+          "required": true,
+          "description": "Announced when an item is picked up."
+        },
+        {
+          "name": "moved",
+          "type": "(item: string, position: number, total: number) => string",
+          "required": true,
+          "description": "Announced while a picked-up item moves."
+        },
+        {
+          "name": "dropped",
+          "type": "(item: string, position: number, total: number) => string",
+          "required": true,
+          "description": "Announced when an item is dropped."
+        },
+        {
+          "name": "cancelled",
+          "type": "(item: string, position: number, total: number) => string",
+          "required": true,
+          "description": "Announced when a move is cancelled."
+        }
+      ]
+    },
+    "DragRippleOrientation": {
+      "kind": "type",
+      "source": "src/motion/transition/drag-ripple.tsx",
+      "props": []
+    },
+    "DragRippleProps": {
+      "kind": "type",
+      "source": "src/motion/transition/drag-ripple.tsx",
+      "props": [
+        {
+          "name": "value",
+          "type": "readonly T[]",
+          "required": false,
+          "description": "The items in order (controlled)."
+        },
+        {
+          "name": "defaultValue",
+          "type": "readonly T[]",
+          "required": false,
+          "description": "Initial items when uncontrolled."
+        },
+        {
+          "name": "onValueChange",
+          "type": "(next: T[]) => void",
+          "required": false,
+          "description": "Called with the new order after a drop."
+        },
+        {
+          "name": "getKey",
+          "type": "(item: T) => string",
+          "required": true,
+          "description": "Stable key of an item."
+        },
+        {
+          "name": "renderItem",
+          "type": "(item: T, index: number) => ReactNode",
+          "required": true,
+          "description": "Draws one item."
+        },
+        {
+          "name": "getLabel",
+          "type": "(item: T) => string",
+          "required": false,
+          "description": "Name of an item read in announcements (default its key)."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name of the list."
+        },
+        {
+          "name": "orientation",
+          "type": "DragRippleOrientation",
+          "required": false,
+          "description": "Lay items out in a column (default) or a row."
+        },
+        {
+          "name": "gap",
+          "type": "number",
+          "required": false,
+          "description": "Gap between items in px (default 8)."
+        },
+        {
+          "name": "amplitude",
+          "type": "number",
+          "required": false,
+          "description": "How far the item next to the drop line leans away, in px (default 8; about 10 suits icons)."
+        },
+        {
+          "name": "still",
+          "type": "{ from: number; to: number }",
+          "required": false,
+          "description": "Hold a picked-up frame (item from, drop slot to) instead of waiting for input: for docs and screenshots."
+        },
+        {
+          "name": "labels",
+          "type": "Partial<DragRippleLabels>",
+          "required": false,
+          "description": "Announcement and instruction texts."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class on the list."
+        }
+      ]
     },
     "DragonSeat": {
       "kind": "type",
@@ -30300,6 +30593,146 @@
       "source": "src/motion/surface/icon-motion-card.tsx",
       "props": []
     },
+    "ImageLoading": {
+      "kind": "component",
+      "source": "src/motion/effect/image-loading.tsx",
+      "props": [
+        {
+          "name": "src",
+          "type": "string",
+          "required": true,
+          "description": "The generated picture (same-origin or data: URL, so its pixels can be read)."
+        },
+        {
+          "name": "alt",
+          "type": "string",
+          "required": true,
+          "description": "Accessible description of the picture."
+        },
+        {
+          "name": "status",
+          "type": "'waiting' | 'done' | 'error'",
+          "required": true,
+          "description": "waiting: the dots breathe; done: develop the picture once decoded; error: stop the dots where they are."
+        },
+        {
+          "name": "pattern",
+          "type": "LoadingPattern",
+          "required": false,
+          "default": "'fbm'",
+          "description": "Which of the nine breathing patterns the dots follow (default fbm)."
+        },
+        {
+          "name": "settings",
+          "type": "Partial<PatternSettings>",
+          "required": false,
+          "description": "Overrides on the pattern's own defaults (pitch, dot size, noise scale, breathing, reveal time, zoom)."
+        },
+        {
+          "name": "period",
+          "type": "number",
+          "required": false,
+          "default": "DEFAULT_PERIOD",
+          "description": "Seconds after which the pattern repeats exactly, at 100% breathing (default 20)."
+        },
+        {
+          "name": "order",
+          "type": "RevealOrder",
+          "required": false,
+          "default": "'dark-first'",
+          "description": "Which dots swell first in the halftone: dark-first (default) or bright-first."
+        },
+        {
+          "name": "onRevealed",
+          "type": "() => void",
+          "required": false,
+          "description": "Called once the picture is fully in."
+        },
+        {
+          "name": "still",
+          "type": "ImageLoadingStill",
+          "required": false,
+          "description": "Draw one fixed frame instead of playing: for docs and screenshots."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class on the frame."
+        }
+      ]
+    },
+    "ImageLoadingProps": {
+      "kind": "type",
+      "source": "src/motion/effect/image-loading.tsx",
+      "props": [
+        {
+          "name": "src",
+          "type": "string",
+          "required": true,
+          "description": "The generated picture (same-origin or data: URL, so its pixels can be read)."
+        },
+        {
+          "name": "alt",
+          "type": "string",
+          "required": true,
+          "description": "Accessible description of the picture."
+        },
+        {
+          "name": "status",
+          "type": "'waiting' | 'done' | 'error'",
+          "required": true,
+          "description": "waiting: the dots breathe; done: develop the picture once decoded; error: stop the dots where they are."
+        },
+        {
+          "name": "pattern",
+          "type": "LoadingPattern",
+          "required": false,
+          "description": "Which of the nine breathing patterns the dots follow (default fbm)."
+        },
+        {
+          "name": "settings",
+          "type": "Partial<PatternSettings>",
+          "required": false,
+          "description": "Overrides on the pattern's own defaults (pitch, dot size, noise scale, breathing, reveal time, zoom)."
+        },
+        {
+          "name": "period",
+          "type": "number",
+          "required": false,
+          "description": "Seconds after which the pattern repeats exactly, at 100% breathing (default 20)."
+        },
+        {
+          "name": "order",
+          "type": "RevealOrder",
+          "required": false,
+          "description": "Which dots swell first in the halftone: dark-first (default) or bright-first."
+        },
+        {
+          "name": "onRevealed",
+          "type": "() => void",
+          "required": false,
+          "description": "Called once the picture is fully in."
+        },
+        {
+          "name": "still",
+          "type": "ImageLoadingStill",
+          "required": false,
+          "description": "Draw one fixed frame instead of playing: for docs and screenshots."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class on the frame."
+        }
+      ]
+    },
+    "ImageLoadingStill": {
+      "kind": "type",
+      "source": "src/motion/effect/image-loading.tsx",
+      "props": []
+    },
     "InfiniteSlider": {
       "kind": "component",
       "source": "src/katana/infinite-slider.tsx",
@@ -31693,6 +32126,11 @@
       "source": "src/lib/live.ts",
       "props": []
     },
+    "LOADING_PATTERNS": {
+      "kind": "value",
+      "source": "src/lib/image-loading-model.ts",
+      "props": []
+    },
     "LOADING_TIMEOUT_MS": {
       "kind": "value",
       "source": "src/katana/loading-gate.ts",
@@ -32922,6 +33360,138 @@
       "source": "src/blocks/system-monitor/system-monitor-model.ts",
       "props": []
     },
+    "LiquidGlass": {
+      "kind": "component",
+      "source": "src/motion/surface/liquid-glass.tsx",
+      "props": [
+        {
+          "name": "radius",
+          "type": "number",
+          "required": false,
+          "default": "DEFAULT_RADIUS",
+          "description": "Corner radius in px (default 24)."
+        },
+        {
+          "name": "n",
+          "type": "number",
+          "required": false,
+          "default": "DEFAULT_EXPONENT",
+          "description": "Superellipse exponent of the corners, shared by the CSS corner and the refraction map (default 2^1.25)."
+        },
+        {
+          "name": "padding",
+          "type": "number",
+          "required": false,
+          "default": "DEFAULT_PADDING",
+          "description": "Inner padding in px (default 16)."
+        },
+        {
+          "name": "bezel",
+          "type": "number",
+          "required": false,
+          "description": "Width of the refracting rim in px (default min(44, short side / 3.5), at least 4)."
+        },
+        {
+          "name": "refraction",
+          "type": "number",
+          "required": false,
+          "description": "Largest refraction shift in px, reached at the outer edge (default 0.75 × bezel)."
+        },
+        {
+          "name": "ior",
+          "type": "number",
+          "required": false,
+          "default": "DEFAULT_IOR",
+          "description": "Index of refraction of the glass (default 1.5)."
+        },
+        {
+          "name": "blur",
+          "type": "number",
+          "required": false,
+          "default": "DEFAULT_BLUR",
+          "description": "Backdrop blur in px under the lens (default 2; the plain-glass fallback adds 12)."
+        },
+        {
+          "name": "legibility",
+          "type": "number",
+          "required": false,
+          "default": "4.5",
+          "description": "Minimum text contrast the tint layer guarantees on any backdrop (default 4.5; 0 turns the tint off)."
+        },
+        {
+          "name": "lens",
+          "type": "LiquidGlassLens",
+          "required": false,
+          "default": "'auto'",
+          "description": "'auto' refracts where the browser can; 'off' always draws plain frosted glass."
+        }
+      ]
+    },
+    "LiquidGlassLens": {
+      "kind": "type",
+      "source": "src/motion/surface/liquid-glass.tsx",
+      "props": []
+    },
+    "LiquidGlassProps": {
+      "kind": "type",
+      "source": "src/motion/surface/liquid-glass.tsx",
+      "props": [
+        {
+          "name": "radius",
+          "type": "number",
+          "required": false,
+          "description": "Corner radius in px (default 24)."
+        },
+        {
+          "name": "n",
+          "type": "number",
+          "required": false,
+          "description": "Superellipse exponent of the corners, shared by the CSS corner and the refraction map (default 2^1.25)."
+        },
+        {
+          "name": "padding",
+          "type": "number",
+          "required": false,
+          "description": "Inner padding in px (default 16)."
+        },
+        {
+          "name": "bezel",
+          "type": "number",
+          "required": false,
+          "description": "Width of the refracting rim in px (default min(44, short side / 3.5), at least 4)."
+        },
+        {
+          "name": "refraction",
+          "type": "number",
+          "required": false,
+          "description": "Largest refraction shift in px, reached at the outer edge (default 0.75 × bezel)."
+        },
+        {
+          "name": "ior",
+          "type": "number",
+          "required": false,
+          "description": "Index of refraction of the glass (default 1.5)."
+        },
+        {
+          "name": "blur",
+          "type": "number",
+          "required": false,
+          "description": "Backdrop blur in px under the lens (default 2; the plain-glass fallback adds 12)."
+        },
+        {
+          "name": "legibility",
+          "type": "number",
+          "required": false,
+          "description": "Minimum text contrast the tint layer guarantees on any backdrop (default 4.5; 0 turns the tint off)."
+        },
+        {
+          "name": "lens",
+          "type": "LiquidGlassLens",
+          "required": false,
+          "description": "'auto' refracts where the browser can; 'off' always draws plain frosted glass."
+        }
+      ]
+    },
     "LiquidMetal": {
       "kind": "component",
       "source": "src/motion/background/liquid-metal.tsx",
@@ -33443,6 +34013,11 @@
           "description": ""
         }
       ]
+    },
+    "LoadingPattern": {
+      "kind": "type",
+      "source": "src/lib/image-loading-model.ts",
+      "props": []
     },
     "LoadingPhase": {
       "kind": "type",
@@ -41819,6 +42394,11 @@
       "source": "src/blocks/panel-tabs/panel-tabs.tsx",
       "props": []
     },
+    "PATTERN_SETTINGS": {
+      "kind": "value",
+      "source": "src/lib/image-loading-model.ts",
+      "props": []
+    },
     "PagePreloader": {
       "kind": "component",
       "source": "src/katana/page-preloader.tsx",
@@ -44027,6 +44607,48 @@
           "type": "'sm' | 'md' | 'default'",
           "required": false,
           "description": "Same as Input: md is 30px (the default), sm is 26px; 'default' is the deprecated name of md."
+        }
+      ]
+    },
+    "PatternSettings": {
+      "kind": "type",
+      "source": "src/lib/image-loading-model.ts",
+      "props": [
+        {
+          "name": "breathing",
+          "type": "number",
+          "required": true,
+          "description": "呼吸速度倍数（1 = 100%）。"
+        },
+        {
+          "name": "revealMs",
+          "type": "number",
+          "required": true,
+          "description": "显影时长（ms），组件按 --dur-enter 折算。"
+        },
+        {
+          "name": "pitch",
+          "type": "number",
+          "required": true,
+          "description": "点距 px。"
+        },
+        {
+          "name": "dotSize",
+          "type": "number",
+          "required": true,
+          "description": "点最大半径占点距的比例。"
+        },
+        {
+          "name": "scale",
+          "type": "number",
+          "required": true,
+          "description": "噪声尺度 px。"
+        },
+        {
+          "name": "zoom",
+          "type": "number",
+          "required": true,
+          "description": "出图时放大多少（0.1 = 10%）。"
         }
       ]
     },
