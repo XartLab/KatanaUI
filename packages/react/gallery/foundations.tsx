@@ -146,6 +146,19 @@ function ColorPage() {
         调色层（palette）：Console、Graphite、Paper
         三套主题各一份值。组件不直接读这一层，读「语义特征」；预览按页头当前的主题画。
       </p>
+      <h2>不用泥土色（2026-12-10，用户定）</h2>
+      <ul className="gal-list">
+        <li>
+          暖黄褐的灰（Console 原来的底与灰阶）、土黄这类发闷的暖黄不再用。Console 的 bg / line / ink / status-neutral /
+          chart-grid / va 改成同明度的纯灰（OKLab 明度不变、彩度归 0），品牌橙不动。
+        </li>
+        <li>
+          警示黄 signal-amber 从土黄 #d6a548（OKLCH 0.75 0.124 81）换成镉黄 #eebd30（0.82 0.155
+          88）：更亮、彩度更高、色相往纯黄挪； Graphite、Midnight、Crimson 同值，Dim 用 #ddb13a（0.78 0.14 88）。图表第
+          5 色 series-5 从 #b5841a 换成 #daaa02（0.76 0.155 88）。
+        </li>
+        <li>Paper 的 #9a6e00 是亮底上为对比度压暗的金色，这次没动；High contrast 与 Console 的黄本来就是亮黄。</li>
+      </ul>
       {[...groups].map(([key, rows]) => (
         <section key={key}>
           <h2>{key}</h2>
@@ -242,7 +255,7 @@ function DensityPage() {
 
 /** 中性 Tag 字色的对比度（bg-000 / 100 / 200 / 300 / 400；#205，算法：字色对「面」与「面 + 5% 底」取低）。 */
 const NEUTRAL_CONTRAST: readonly (readonly [string, string, string, string, string])[] = [
-  ['Console', '#8f887a', '5.09 / 4.69 / 4.59 / 4.27 / 3.84', '#9f9889', '6.25 / 5.76 / 5.63 / 5.24 / 4.72'],
+  ['Console', '#898989', '5.12 / 4.71 / 4.60 / 4.33 / 3.88', '#999999', '6.29 / 5.79 / 5.65 / 5.31 / 4.77'],
   ['Graphite', '#a0a0a0', '7.44 / 7.08 / 6.72 / 6.25 / 5.40', '#a0a0a0（不变）', '同左'],
   ['Paper', '#6a655a', '3.66 / 4.13 / 4.41 / 4.64 / 4.97', '#59544a', '4.75 / 5.36 / 5.72 / 6.02 / 6.45'],
   ['Midnight', '#94a0b3', '7.06 / 6.77 / 6.38 / 5.91 / 5.20', '#94a0b3（不变）', '同左'],
