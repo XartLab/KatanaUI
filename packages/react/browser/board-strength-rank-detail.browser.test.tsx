@@ -81,7 +81,11 @@ describe('BoardStrengthRank 明细', () => {
         stepped.push(Math.round(detail()!.getBoundingClientRect().height))
       }
       expect(stepped.at(-1)).toBeGreaterThanOrEqual(79)
-      expect(stepped.some((h) => h > 0 && h < 79)).toBe(true)
+      // 失败信息带上采到的高度序列：CI 整套并发时间歇采不到中间帧（#362），要看它停在 0 还是一步到全高。
+      expect(
+        stepped.some((h) => h > 0 && h < 79),
+        `heights ${JSON.stringify(stepped.slice(0, 16))}`,
+      ).toBe(true)
     } finally {
       MotionGlobalConfig.useManualTiming = false
     }

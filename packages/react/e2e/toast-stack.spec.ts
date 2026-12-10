@@ -141,8 +141,20 @@ test('ToastStack：点「撤销」，那一条原地变成功态，不新增条�
   await expect(item.getByRole('button', { name: '撤销' })).toHaveCount(0)
   // 点完以后焦点没有丢：落在同一条的关闭钮上。
   await expect(item.getByRole('button', { name: '关掉这条提示' })).toBeFocused()
-  // 结果态停 2.4 秒后自己收。
-  await expect(items(page)).toHaveCount(0, { timeout: 6000 })
+  // 结果态停 2.4 秒后自己收。没收时把会让计时暂停的几样状态写进失败信息（CI 上间歇不收，#362）。
+  const pauseState = () =>
+    page.evaluate(() => {
+      const region = document.querySelector('[data-slot="toast-stack-item"]')?.closest('section, [role="region"]')
+      const active = document.activeElement
+      return JSON.stringify({
+        expanded: region?.hasAttribute('data-expanded'),
+        hovered: region?.matches(':hover'),
+        focusVisible: active?.matches(':focus-visible'),
+        active: active?.getAttribute('aria-label') ?? active?.tagName,
+        visibility: document.visibilityState,
+      })
+    })
+  await expect(items(page), await pauseState()).toHaveCount(0, { timeout: 6000 })
 })
 
 test('ToastStack：Tab 进叠层就展开，能用键盘点到每条的钮', async ({ page }) => {
