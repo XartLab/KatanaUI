@@ -65,6 +65,7 @@ export const FOUNDATION_PAGES = [
   { id: 'characteristics', title: '语义特征', section: 'tokens' },
   { id: 'token-naming', title: 'Token 命名', section: 'tokens' },
   { id: 'theming', title: '主题接入', section: 'tokens' },
+  { id: 'first-principles', title: '第一性原理', section: 'decisions' },
   { id: 'choosing-chart', title: '选图', section: 'decisions' },
   { id: 'choosing-container', title: '读数、卡片还是表', section: 'decisions' },
   { id: 'choosing-overlay', title: '弹层怎么选', section: 'decisions' },
