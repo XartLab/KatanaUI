@@ -490,8 +490,110 @@ function ChoosingOverlayPage() {
   )
 }
 
+// 状态切换（#350，用户 2026-12-10 定：全库动画交互统一一套，别家只参考功能）。四个样板件，全库照它们做；
+// 几何不变量由 browser/state-geometry.browser.test.tsx 守，令牌由 scripts/motion-ratchet.mjs 的棘轮守。
+function StateChangesPage() {
+  return (
+    <>
+      <Lede>
+        状态在原位变化，布局不跳；反馈在动作发生的地方，不另起一处。别家产品只告诉我们要有什么状态，长什么样、怎么动一律照这一页。
+      </Lede>
+      <h2>四个样板</h2>
+      <Table
+        head={['状态', '照这个做', '做法与数值', '别这样']}
+        rows={[
+          [
+            '忙碌（提交、同步、保存）',
+            <C key="button" id="button">
+              Button 的 pending
+            </C>,
+            '字与宽度不变；满 300ms 才出转圈、出了至少留 500ms；转圈在左内边距里；不变灰，用 aria-busy 吞掉再按。图标本身就是动作（刷新）时用 spinIcon：转那颗图标，停在整圈。',
+            '把字换成「提交中…」（宽度跳）；disabled 变灰；自己另写一个转圈',
+          ],
+          [
+            '报错、校验、提示',
+            <Fragment key="cell">
+              <C key="orders-table" id="orders-table">
+                OrdersTable
+              </C>{' '}
+              的就地报错
+            </Fragment>,
+            '两种之一：预留一行（min-height: 1lh，没错时 visibility: hidden），或 grid-template-rows 0fr → 1fr 撑开（--dur-snappy）。放在出错的控件下面、提交按钮下面；空间紧的就地浮出（绝对定位，不占排版）。',
+            '{error && <p/>} 直接挂载把下面推开；错误放在提交按钮上方，把按钮从光标底下挪走；弹窗报错',
+          ],
+          [
+            '展开、收起',
+            <Fragment key="cell">
+              <C key="accordion" id="accordion">
+                Accordion
+              </C>{' '}
+              /{' '}
+              <C key="collapsible" id="collapsible">
+                Collapsible
+              </C>
+            </Fragment>,
+            '只有一套：量高度做过渡（theme/motion.css），可中途掉头；内容比容器晚 40ms 进；键盘触发直接到位（keyboardInstant）；箭头 rotate 走 --dur-snappy。',
+            '{open && …} 瞬间挂载；motion 的 height: auto 另起一套；箭头不转或瞬转',
+          ],
+          [
+            '按下',
+            <C key="button" id="button">
+              Button
+            </C>,
+            '可点的东西都有按下的第一帧：有底的加 k-press（下沉 2px、顶边高光消失），没底的加 k-press-flat，整块一起沉的加 k-press-host。只动 translate 与阴影，不占排版。',
+            '原生 <button> 什么都不加；按下缩放 0.97；价格、盈亏、下单确认加按下的重量感（gamefeel §2：它们故意没有）',
+          ],
+        ]}
+      />
+      <h2>多段文字、计数与选中</h2>
+      <ul className="gal-list">
+        <li>
+          同一个按钮的几段文字（按住确认的「按住」与「已确认」、提交与重试）用 grid 叠放：几段放进同一个
+          grid-area，不显示的那段 visibility: hidden，宽度取最宽的那段，切换时邻居不动。
+        </li>
+        <li>涨跌箭头、排序箭头这类时有时无的记号常驻占位，没有时 visibility: hidden；数字全库已是等宽数字（tnum）。</li>
+        <li>
+          表格多选：表头原地换成选中栏（「N 已选」+ 批量操作），与表头同高、叠放切换，表体不下移（
+          <C key="data-grid" id="data-grid">
+            DataGrid
+          </C>
+          ，#355）。
+        </li>
+        <li>列表删一项，剩下的平滑补位（layout 位移，--dur-reorder）；Toast 收起时高度一起折叠。</li>
+      </ul>
+      <h2>动效只用令牌</h2>
+      <ul className="gal-list">
+        <li>
+          每个角色一条曲线：入场与屏上位移走弹簧（--ease-snappy / gentle / settle）；退场
+          --ease-exit；悬停、按下、颜色与透明度 --ease-hover；linear 只给在「跑」的东西（转圈
+          --dur-spin、进度、数据刷新的闪烁）。不新加曲线。
+        </li>
+        <li>
+          JS（motion/react）从 lib/motion.ts
+          取：snappy、gentle、settle、exit、hover、staggerDelay(i)、SPIN_S、SHAKE_S；Tailwind 写 duration-(--dur-hover)
+          ease-(--ease-hover)，不写 duration-100 / duration-[120ms]。
+        </li>
+        <li>
+          棘轮：写死的时长与曲线、Tailwind 的 duration-* 类、motion/react 手写参数、没有 k-press 的原生
+          button，逐文件计数，只许比基线少（src/motion-baseline.json，单测 motion-ratchet.test.ts）。修掉的跑{' '}
+          <code>node scripts/motion-ratchet.mjs --lower</code> 收紧。确属例外的在那一行写 <code>motion-ok: 原因</code>。
+        </li>
+      </ul>
+      <h2>验收分两份报</h2>
+      <ul className="gal-list">
+        <li>
+          几何与时序（能算的）：browser/state-geometry.browser.test.tsx——忙碌前后宽高差
+          0、转圈不出内边距、报错出现时兄弟单帧位移 ≤ 2px、提交按钮不挪、展开半途掉头单调回落。
+        </li>
+        <li>手感（算不了的）：在文档站上亲手点，慢放看节奏；两份结论分开写。</li>
+      </ul>
+    </>
+  )
+}
+
 export const DECISION_PAGES = {
   'choosing-chart': { title: '选图', section: 'decisions', Body: ChoosingChartPage },
   'choosing-container': { title: '读数、卡片还是表', section: 'decisions', Body: ChoosingContainerPage },
   'choosing-overlay': { title: '弹层怎么选', section: 'decisions', Body: ChoosingOverlayPage },
+  'state-changes': { title: '状态切换', section: 'decisions', Body: StateChangesPage },
 } as const

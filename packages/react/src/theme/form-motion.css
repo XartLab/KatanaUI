@@ -99,7 +99,7 @@
   }
 }
 [data-slot='field'][data-shake] {
-  animation: kc-shake 360ms ease-out;
+  animation: kc-shake var(--dur-shake) var(--ease-hover);
 }
 
 /* 按钮效果（Button 的 effect 属性）。 */
