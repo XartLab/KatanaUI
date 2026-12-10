@@ -198,7 +198,7 @@ export function AgentQueue({
           if (node) items.current.set(job.id, node)
           else items.current.delete(job.id)
         }}
-        className="k-aq-job"
+        className="k-aq-job k-press"
         data-slot="queue-job"
         data-id={job.id}
         data-status={job.status}

@@ -97,6 +97,7 @@ export function NotificationBell({
       data-count={total}
       aria-label={label}
       className={cn(
+        'k-press-flat',
         'relative inline-grid size-7 flex-none cursor-pointer place-items-center rounded-[var(--radius-control)] border-0 bg-transparent p-0 text-ink-3',
         'transition-[color,background-color] duration-[120ms] hover:bg-(--k-actionable-subtle-background-hover) hover:text-ink [&_svg]:size-[15px]',
         focusRing,

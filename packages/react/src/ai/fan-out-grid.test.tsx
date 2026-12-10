@@ -62,7 +62,7 @@ describe('分发网格的渲染', () => {
       />,
     )
     expect(html.match(/data-slot="fan-cell"/g)).toHaveLength(5)
-    expect(html.match(/class="k-fan-count"/g)).toHaveLength(5)
+    expect(html.match(/class="k-fan-count k-press-flat"/g)).toHaveLength(5)
     expect(html).toContain('重试失败的 1 个')
     expect(html).toContain('完成 60%')
     expect(html).toContain('剩余 6 秒')

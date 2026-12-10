@@ -297,7 +297,7 @@ export function TagCombobox({
                   type="button"
                   tabIndex={-1}
                   disabled={disabled}
-                  className="k-tagcb-remove"
+                  className="k-tagcb-remove k-press-flat"
                   aria-label={labels.remove(tag.label)}
                   onMouseDown={(event) => event.preventDefault()}
                   onClick={() => removeTag(index)}
@@ -346,7 +346,7 @@ export function TagCombobox({
                 type="button"
                 tabIndex={-1}
                 disabled={disabled}
-                className="k-tagcb-toggle"
+                className="k-tagcb-toggle k-press-flat"
                 aria-label={labels.toggle}
                 onMouseDown={(event) => event.preventDefault()}
                 onClick={() => {

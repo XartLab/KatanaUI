@@ -83,6 +83,7 @@ export function AiContextMeter({
         onFocus={(event) => hasBreakdown && event.target.matches(':focus-visible') && setIsOpen(true)}
         onBlur={() => setIsOpen(false)}
         className={cn(
+          'k-press-flat',
           'k-text-caption flex items-center gap-1.5 rounded-[var(--radius-control)] px-1 py-0.5 text-ink-3 enabled:cursor-pointer',
           'transition-colors duration-[120ms] enabled:hover:text-ink',
           focusRing,

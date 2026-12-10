@@ -93,6 +93,7 @@ export function AiReasoning({
         aria-controls={panelId}
         onClick={() => setUserOpen(!isOpen)}
         className={cn(
+          'k-press-flat',
           'k-text-data flex w-full cursor-pointer items-center gap-1.5 rounded-[var(--radius-control)] py-1 text-left text-ink-3',
           'transition-colors duration-[120ms] hover:text-ink',
           focusRing,

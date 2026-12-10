@@ -141,7 +141,7 @@ export function NetBuyBar({
             <li key={item.code} className="k-netbuy-item" data-code={item.code} data-open={isOpen || undefined}>
               <button
                 type="button"
-                className="k-netbuy-row"
+                className="k-netbuy-row k-press-flat"
                 data-slot="netbuy-row"
                 aria-expanded={hasSeats ? isOpen : undefined}
                 aria-controls={hasSeats && isOpen ? detailId : undefined}

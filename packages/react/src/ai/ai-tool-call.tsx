@@ -141,6 +141,7 @@ export function AiToolCall({
         disabled={!hasDetail}
         onClick={() => setIsOpen((current) => !current)}
         className={cn(
+          'k-press-flat',
           'flex w-full items-center gap-2.5 px-3 py-2 text-left enabled:cursor-pointer',
           'transition-colors duration-[120ms] enabled:hover:bg-surface-2',
           focusRing,

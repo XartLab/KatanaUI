@@ -155,7 +155,7 @@ export function Treemap<T>({
               {heads && (
                 <button
                   type="button"
-                  className={join('k-treemap-head', classes.head)}
+                  className={join('k-treemap-head k-press-flat', classes.head)}
                   style={{
                     left: pct(block.x0, TREEMAP_W),
                     top: pct(block.y0, TREEMAP_H),

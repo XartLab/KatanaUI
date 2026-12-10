@@ -338,7 +338,7 @@ function TicketSide({
                 key={stop}
                 type="button"
                 tabIndex={-1}
-                className="cursor-pointer border-0 bg-transparent p-0 text-inherit hover:text-ink-2"
+                className="cursor-pointer border-0 bg-transparent p-0 text-inherit hover:text-ink-2 k-press-flat"
                 onClick={() => applyPercent(stop)}
               >
                 {stop}%
@@ -432,7 +432,7 @@ function TicketSide({
         </div>
       ) : null}
 
-      <button
+      <button /* motion-ok: 下单确认按钮，gamefeel §2 不给按下感（表最后一行，故意的） */
         type="button"
         data-slot="ticket-submit"
         data-locked={locked || undefined}

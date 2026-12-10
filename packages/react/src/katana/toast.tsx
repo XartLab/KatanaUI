@@ -246,6 +246,7 @@ function ToastClear({ className, ...props }: ComponentProps<'button'>) {
       type="button"
       data-slot="toast-clear"
       className={cn(
+        'k-press',
         'k-toasts-clear k-text-caption cursor-pointer self-end rounded-[var(--radius-overlay)] border border-alpha-white-6 bg-surface-4 px-3 py-1 text-ink-2 hover:text-ink group-data-[position$=left]/toasts:self-start',
         className,
       )}

@@ -278,7 +278,7 @@ export function InlineEdit({
           <button
             ref={display}
             type="button"
-            className="k-inedit-display"
+            className="k-inedit-display k-press-flat"
             disabled={disabled}
             aria-label={`${label}: ${shown || placeholder}`}
             aria-describedby={describedBy}
@@ -301,7 +301,7 @@ export function InlineEdit({
               {/* 按下不抢焦点：点保存或取消时输入框不先失焦，免得失焦先存一次。 */}
               <button
                 type="button"
-                className="k-inedit-action"
+                className="k-inedit-action k-press-flat"
                 aria-label={labels.save}
                 onPointerDown={(event) => event.preventDefault()}
                 onClick={() => submit('button')}
@@ -310,7 +310,7 @@ export function InlineEdit({
               </button>
               <button
                 type="button"
-                className="k-inedit-action"
+                className="k-inedit-action k-press-flat"
                 aria-label={labels.cancel}
                 onPointerDown={(event) => event.preventDefault()}
                 onClick={cancel}
@@ -333,7 +333,11 @@ export function InlineEdit({
         <p id={messageId} className="k-inedit-message" data-tone={message.tone}>
           {message.text}
           {message.tone === 'failed' && failed !== null ? (
-            <button type="button" className="k-inedit-retry" onClick={() => startEdit(failed.length, failed)}>
+            <button
+              type="button"
+              className="k-inedit-retry k-press-flat"
+              onClick={() => startEdit(failed.length, failed)}
+            >
               {labels.retry}
             </button>
           ) : null}

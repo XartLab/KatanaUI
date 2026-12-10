@@ -137,7 +137,7 @@ export function HoldToConfirm({
       <button
         ref={button}
         type="button"
-        className={cn('k-hold', className)}
+        className={cn('k-press', 'k-hold', className)}
         data-tone={tone === 'default' ? 'neutral' : tone}
         data-phase={phase}
         data-progress="0.000"

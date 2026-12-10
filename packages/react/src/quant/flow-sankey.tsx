@@ -257,7 +257,7 @@ export function FlowSankey({
         {hasReval && (
           <button
             type="button"
-            className="k-fsk-toggle"
+            className="k-fsk-toggle k-press"
             aria-pressed={showReval}
             onClick={() => setShowReval(!showReval)}
           >

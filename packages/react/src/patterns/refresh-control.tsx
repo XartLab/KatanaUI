@@ -153,7 +153,7 @@ export function RefreshControl({
       </ToggleGroup>
       <button
         type="button"
-        className={cn('k-refresh-now', focusRing)}
+        className={cn('k-press-flat', 'k-refresh-now', focusRing)}
         data-slot="refresh-now"
         aria-label={labels.refresh}
         title={labels.refresh}

@@ -217,7 +217,7 @@ export function WorkspaceTabs({
               title={item.name}
               draggable={onReorder ? true : undefined}
               data-over={over === item.id ? '' : undefined}
-              className="k-wtab"
+              className="k-wtab k-press-flat"
               onClick={() => onSelect(item.id)}
               onDoubleClick={onRename ? () => onRename(item.id) : undefined}
               onKeyDown={(event) => onKeyDown(event, index, item.id)}
@@ -262,7 +262,7 @@ export function WorkspaceTabs({
       {onCreate && (
         <button
           type="button"
-          className="k-wtabs-create"
+          className="k-wtabs-create k-press-flat"
           aria-label={createLabel}
           title={createLabel}
           onClick={onCreate}

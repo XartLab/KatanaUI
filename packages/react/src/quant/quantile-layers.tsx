@@ -221,7 +221,7 @@ export function QuantileLayers({
                   <button
                     key={layer.rank}
                     type="button"
-                    className="k-ql-layer"
+                    className="k-ql-layer k-press-flat"
                     data-rank={layer.rank}
                     aria-label={layer.label}
                     title={tail === '' ? undefined : layer.label}

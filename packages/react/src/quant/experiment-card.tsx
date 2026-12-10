@@ -178,7 +178,7 @@ export function ExperimentCard({
               variant.confidence === undefined ? null : labels.confidence(variant.confidence),
             ].filter((item) => item !== null)
             return (
-              <button
+              <button /* motion-ok: 整行可点的表格行（实验列表行），不下沉 */
                 key={variant.id}
                 type="button"
                 role="radio"

@@ -121,6 +121,7 @@ export function AnimatedList({
                     aria-label={item.label}
                     onClick={() => onItemClick(item.id)}
                     className={cn(
+                      'k-press-flat',
                       'block w-full cursor-pointer rounded-[var(--radius-control)] border-0 bg-transparent p-0 text-left text-ink hover:bg-alpha-white-4',
                       focusRing,
                     )}

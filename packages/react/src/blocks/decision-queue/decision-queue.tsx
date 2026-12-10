@@ -262,7 +262,7 @@ function OpenCard({
         <>
           <button
             type="button"
-            className="k-dq-more"
+            className="k-dq-more k-press-flat"
             aria-expanded={detailOpen}
             aria-controls={detailId}
             onClick={() => setDetailOpen(!detailOpen)}
@@ -302,7 +302,7 @@ function DoneRow({ item, status, now, labels, renderTarget }: { item: DecisionIt
     <div className="k-dq-done">
       <button
         type="button"
-        className="k-dq-row"
+        className="k-dq-row k-press-flat"
         aria-expanded={open}
         aria-controls={bodyId}
         onClick={() => setOpen(!open)}

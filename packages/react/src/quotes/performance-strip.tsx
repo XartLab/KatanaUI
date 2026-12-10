@@ -57,7 +57,7 @@ export function PerformanceStrip({
         const id = item.id ?? item.key ?? item.label
         const on = id === current
         return (
-          <button
+          <button /* motion-ok: 涨跌幅数字格（价格与盈亏类数字），gamefeel §2 不给按下感 */
             key={id}
             type="button"
             className="k-perf-cell"

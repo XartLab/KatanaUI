@@ -130,7 +130,7 @@ export function GridHead({
             {interactive && sortable ? (
               <button
                 type="button"
-                className={state ? 'is-sorted' : undefined}
+                className={cn('k-press-flat', state ? 'is-sorted' : undefined)}
                 title={labels.sortTitle({ id: column.id, label: name })}
                 onClick={column.toggleSorting}
               >

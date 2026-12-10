@@ -197,7 +197,7 @@ export function TagInput({
               type="button"
               tabIndex={-1}
               disabled={disabled}
-              className="k-tagin-remove"
+              className="k-tagin-remove k-press-flat"
               aria-label={labels.remove(tag)}
               onClick={() => remove(index)}
             >

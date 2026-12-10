@@ -135,7 +135,7 @@ function SourceCard({ source, onOpen }: { source: WebSource; onOpen?: (source: W
       type="button"
       data-slot="web-search-source"
       onClick={() => onOpen(source)}
-      className={cn(base, 'cursor-pointer hover:border-ink-4 hover:bg-surface-3', focusRing)}
+      className={cn('k-press', base, 'cursor-pointer hover:border-ink-4 hover:bg-surface-3', focusRing)}
     >
       {body}
     </button>
@@ -276,6 +276,7 @@ export function WebSearch({
         aria-expanded={isOpen}
         onClick={toggle}
         className={cn(
+          'k-press',
           'flex h-9 w-fit max-w-full cursor-pointer items-center gap-2 rounded-full border border-line bg-surface-3 pr-3 pl-1 text-left',
           'transition-colors duration-[120ms] hover:bg-surface-4',
           focusRing,
@@ -359,7 +360,7 @@ export function WebSearch({
                         type="button"
                         data-slot="web-search-more"
                         onClick={() => setExpanded(true)}
-                        className={cn(moreCard, focusRing)}
+                        className={cn('k-press', moreCard, focusRing)}
                       >
                         {labels.more(hidden)}
                       </button>,
@@ -373,7 +374,7 @@ export function WebSearch({
                         type="button"
                         data-slot="web-search-less"
                         onClick={() => setExpanded(false)}
-                        className={cn(moreCard, focusRing)}
+                        className={cn('k-press', moreCard, focusRing)}
                       >
                         {labels.less}
                       </button>,
@@ -417,6 +418,7 @@ export function WebSearchCitation({ source, index, className }: WebSearchCitatio
         data-slot="web-search-chip"
         aria-expanded={active}
         className={cn(
+          'k-press',
           'k-text-caption inline-flex h-5 cursor-default items-center gap-1 rounded-full border border-line bg-surface-3 pr-2 pl-0.5 text-ink-3',
           'transition-colors duration-[120ms] hover:bg-surface-4 hover:text-ink',
           active && 'bg-surface-4 text-ink',

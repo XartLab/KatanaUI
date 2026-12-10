@@ -161,6 +161,7 @@ export function ThemeSelector({
               onClick={() => select(theme.value)}
               onKeyDown={(event) => onKeyDown(event, index)}
               className={cn(
+                'k-press',
                 'group relative block aspect-[4/3] w-36 max-w-full cursor-pointer rounded-[var(--radius-overlay)]',
                 'border border-line bg-surface-2 transition-colors duration-[120ms] hover:border-ink-4',
                 focusRing,
