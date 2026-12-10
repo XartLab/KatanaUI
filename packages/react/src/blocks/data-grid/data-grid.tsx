@@ -39,6 +39,7 @@ import { barExtent, defaultAlign, exportTable, resolveCell, resolveHeat, sortCom
 import { HEAD_HEIGHTS, HEAD_SUB_EXTRA, ROW_HEIGHTS, type DataGridProps } from './data-grid-props.ts'
 import { CellBody, FLASH_TYPES, FlashCell, keepActionsInView } from './grid-cells.tsx'
 import { GridHead } from './grid-head.tsx'
+import { GridSelectionBar } from './grid-selection-bar.tsx'
 import { GridSummaryRow, summaryCells } from './grid-summary-row.tsx'
 import { ToneText } from '../../quotes/tone-text.tsx'
 import { DefaultMenu, gridMenuEntries, type GridMenuOn, type RowMoveTo } from './grid-menu.tsx'
@@ -135,6 +136,7 @@ export function DataGrid<Row extends object>({
   autoRowHeight,
   ruled = density === 'comfortable',
   selectable = true,
+  selectionActions,
   interactive = true,
   fit,
   stretch,
@@ -494,6 +496,7 @@ export function DataGrid<Row extends object>({
   const canAsk = askText !== undefined && host?.askAgent !== undefined
   const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
     if (!interactive || event.target !== event.currentTarget) return
+    setSelectedByKey(true)
     // 宿主没给键位表时，菜单键与 Shift+F10 也开右键菜单（这是系统通用的键，不属于宿主的键位表）。
     const action =
       host?.matchKey?.(event) ??
@@ -522,6 +525,19 @@ export function DataGrid<Row extends object>({
     ) {
       event.preventDefault()
       moveTarget(event.key === 'ArrowUp' ? 'up' : 'down')
+      return
+    }
+    // 全选（#355）：Ctrl / ⌘+A 选中全部行（WAI-ARIA grid 的多选键位）；宿主的键位表占了这个键时归宿主（上面已经处理）。
+    if (
+      selectable &&
+      (event.ctrlKey || event.metaKey) &&
+      !event.altKey &&
+      !event.shiftKey &&
+      event.key.toLowerCase() === 'a' &&
+      order.length > 0
+    ) {
+      event.preventDefault()
+      setSelection({ selected: new Set(order), anchor: order[0]!, cursor: cursor ?? order[0]! })
       return
     }
     // 其余的键是选行与导航：带 Alt、Ctrl、⌘ 的不是。
@@ -616,6 +632,7 @@ export function DataGrid<Row extends object>({
   const onRowClick = (event: MouseEvent, row: { id: string; original: Row }) => {
     if (swallowClick()) return
     if (!interactive || !selectable) return
+    setSelectedByKey(false)
     const range = event.shiftKey
     const toggle = event.ctrlKey || event.metaKey
     setSelection(clickSelection(order, selection, row.id, { range, toggle }))
@@ -643,6 +660,40 @@ export function DataGrid<Row extends object>({
       ...selection,
       selected: new Set([...selection.selected].filter((key) => present.has(key))),
     })
+
+  // 选中栏（#355）：给了 selectionActions、有表头、行能选时才有；至少选中 1 行时打开。
+  const selectionBar = selectionActions !== undefined && interactive && selectable && !noHeader
+  const selecting = selectionBar && selection.selected.size > 0
+  // 退场淡出时栏里还画最后一次非空的选择（不闪「0 已选」、批量操作不收到空集合）：由选择推导，在渲染时调整。
+  const [heldSelection, setHeldSelection] = useState<ReadonlySet<string>>(selection.selected)
+  if (selection.selected.size > 0 && heldSelection !== selection.selected) setHeldSelection(selection.selected)
+  const [scrollWidth, setScrollWidth] = useState(0)
+  useLayoutEffect(() => {
+    const node = scroller.current
+    if (!selectionBar || !node || typeof ResizeObserver === 'undefined') return
+    const read = () => setScrollWidth(node.clientWidth)
+    read()
+    const watch = new ResizeObserver(read)
+    watch.observe(node)
+    return () => watch.disconnect()
+  }, [selectionBar])
+  const selectionBox = useRef<HTMLDivElement>(null)
+  const clearSelection = () => setSelection({ ...selection, selected: new Set() })
+  // 键盘换的选择（↑↓、Ctrl+A、Esc、键盘按「清除」）选中栏直接到位，不做交叉淡入淡出（动效技能：键盘触发的不动；同 Collapsible 的 keyboardInstant）。
+  const [selectedByKey, setSelectedByKey] = useState(false)
+  // 栏收起时焦点若在栏里（点了「清除」、批量删除、栏里按 Esc），交回表格，不掉到 body 上。
+  useLayoutEffect(() => {
+    if (selecting) return
+    const bar = selectionBox.current
+    if (bar && bar.contains(document.activeElement)) scroller.current?.parentElement?.focus({ preventScroll: true })
+  }, [selecting])
+  const onSelectionKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key !== 'Escape') return
+    event.preventDefault()
+    event.stopPropagation()
+    setSelectedByKey(true)
+    clearSelection()
+  }
 
   const toggleBox = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {
@@ -1015,8 +1066,26 @@ export function DataGrid<Row extends object>({
         data-emphasis={emphasis}
         data-interactive={interactive}
         data-columns-hidden={collapsed ? hiddenColumns : undefined}
+        data-selecting={selecting || undefined}
+        data-instant={(selectionBar && selectedByKey) || undefined}
       >
         {withMenu ? <ContextMenuTrigger asChild>{body}</ContextMenuTrigger> : body}
+        {selectionBar && (
+          <GridSelectionBar
+            ref={selectionBox}
+            open={selecting}
+            countText={texts.selectedCount(heldSelection.size)}
+            actions={heldSelection.size > 0 ? selectionActions(heldSelection) : null}
+            clearLabel={texts.clearSelection}
+            height={headHeight}
+            width={scrollWidth}
+            onClear={(event) => {
+              setSelectedByKey(event.detail === 0) // detail 0：键盘按的（Enter / 空格）
+              clearSelection()
+            }}
+            onKeyDown={onSelectionKeyDown}
+          />
+        )}
         {toggling && (
           // 胶囊在表格外（grid 的子元素只能是行），贴在表头右端的可视区边上：展开后表头横向滚动，它也不跟着滚走。
           <div

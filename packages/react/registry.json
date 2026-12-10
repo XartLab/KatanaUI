@@ -8974,6 +8974,11 @@
           "target": "~/src/katana/ui/blocks/data-grid/grid-section-row.tsx"
         },
         {
+          "path": "src/blocks/data-grid/grid-selection-bar.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/blocks/data-grid/grid-selection-bar.tsx"
+        },
+        {
           "path": "src/blocks/data-grid/host.tsx",
           "type": "registry:component",
           "target": "~/src/katana/ui/blocks/data-grid/host.tsx"

@@ -57,6 +57,7 @@
 | `autoRowHeight` | `boolean` | — | Row height follows the content (multi-line cells, buttons in rows): the density height is a minimum and the measured height wins; cell text may wrap. |
 | `ruled` | `boolean` | `density === 'comfortable'` | Draw a thin rule between rows; on by default for density comfortable. |
 | `selectable` | `boolean` | `true` | When false, clicking a row neither selects nor opens it and there is no hover tint; only keyboard movement and expanding remain (for tables of mostly buttons). |
+| `selectionActions` | `(selected: ReadonlySet<string>) => ReactNode` | — | Bulk actions for the selected rows (#355): when given and at least one row is selected, a selection bar ("N selected", these actions, Clear) cross-fades in over the header, same height, without moving the body. |
 | `interactive` | `boolean` | `true` | Interactive (default true): rows can be clicked, selected and moved with the keyboard, with a context menu. |
 | `stretch` | `boolean` | — | Treat column widths as proportions: when the container is wider than the sum, the extra space is shared by width ratio; by default widths are fixed pixels. |
 | `fit` | `boolean` | — | Height follows the content (a small table in a dialog): no scrollbar up to maxHeight px. |
@@ -137,6 +138,7 @@
 // SPDX-License-Identifier: MIT
 import { useState } from 'react'
 import { DataGrid, type GridColumn, type GridColumnLayout, type SortSpec } from '@katana-ui/react/blocks'
+import { Button } from '@katana-ui/react'
 
 type Row = { id: string; symbol: string; pnl: number }
 
@@ -164,6 +166,12 @@ export function DataGridUsage() {
       label="Positions"
       sort={sort}
       onSortChange={setSort}
+      // 选中 1 行以上时表头原地换成「N selected」+ 批量操作 + Clear
+      selectionActions={(selected) => (
+        <Button variant="danger" size="sm" className="h-5 px-2" onClick={() => console.log([...selected])}>
+          Delete
+        </Button>
+      )}
     />
   )
 }
@@ -173,6 +181,7 @@ export function DataGridUsage() {
 
 - 无行：显示 emptyText 或空白，表头仍在。
 - 有选中行：一整行底色，Esc 清掉。
+- 有选中行且给了 selectionActions（#355）：表头原地换成选中栏「N 已选」（labels.selectedCount，默认复用 selectedRows）+ 批量操作 + 清除（labels.clearSelection），同高叠放，表体不动；清空后退回表头。
 - 键盘所在行：焦点环；排序列：表头带升降箭头。
 - 只读（interactive=false）：table 语义，表头不是按钮。
 - 子行：有子行的行带 aria-expanded（true 摊开、false 收起）；没有子行的行没有这个属性，按 → 没反应。
@@ -195,6 +204,7 @@ export function DataGridUsage() {
 DataGrid
   ContextMenu（行与空白处的右键菜单）
   表头行（列头按钮、拖动把手）
+  选中栏（selectionActions：N 已选 · 批量操作 · 清除，叠在表头上）
   虚拟滚动的行（单元格：文字 | ToneText | 品种两段 | 调用方 render / cell）
   子行（renderSubRow，展开的行后面）
   foot
@@ -207,7 +217,8 @@ DataGrid
 - `→ / ←`：展开 / 收起键盘所在行的子行（renderSubRow）；在分节标题行上展开 / 收起这一节
 - `Enter（分节标题行）`：收起 / 展开这一节
 - `Shift / Ctrl 点击`：选一段 / 点选加减
-- `Esc`：清掉选择（右键菜单开着时归菜单）
+- `Esc`：清掉选择（右键菜单开着时归菜单）；在选中栏里按也一样，焦点回到表格
+- `Ctrl / ⌘+A`：全选（宿主键位表占了这个键时归宿主）
 - `列头右键`：列头菜单：排序、固定、隐藏、左右移、重置列
 - `拖动列头`：重排列（放在目标列的位置）
 - `拖动行`：挪行（给了 onRowOrderChange、没按列排序时；选中的几行一起走；拖到一半 Esc 取消）

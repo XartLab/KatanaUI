@@ -12528,6 +12528,101 @@ button.k-sysmon-link-body:focus-visible {
   outline-offset: 1px;
 }
 
+.k-grid-selection {
+  z-index: 4;
+  box-sizing: border-box;
+  border-bottom: 1px solid var(--k-separable-tertiary-borderColor);
+  background: var(--k-surface-base-background);
+  opacity: 0;
+  visibility: hidden;
+  min-width: 0;
+  translate: 0 calc(-2px * var(--k-motion, 1));
+  transition: opacity var(--dur-exit) var(--ease-exit), translate var(--dur-exit) var(--ease-exit), visibility 0s linear var(--dur-exit);
+  align-items: center;
+  gap: 8px;
+  padding: 0 4px 0 8px;
+  display: flex;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+}
+
+.k-grid-selection[data-open="true"] {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity var(--dur-hover) var(--ease-hover), translate var(--dur-hover) var(--ease-hover), visibility 0s linear;
+  translate: 0;
+}
+
+.k-grid-head, .k-grid-cols-end {
+  transition: opacity var(--dur-hover) var(--ease-hover);
+}
+
+.k-grid[data-selecting] :is(.k-grid-head, .k-grid-cols-end) {
+  opacity: 0;
+  transition: opacity var(--dur-exit) var(--ease-exit);
+}
+
+.k-grid[data-selecting] :is(.k-grid-head, .k-grid-cols-end):focus-within {
+  z-index: 5;
+  opacity: 1;
+  transition: none;
+}
+
+.k-grid[data-instant] :is(.k-grid-selection, .k-grid-head, .k-grid-cols-end) {
+  transition: none;
+}
+
+.k-grid-selection-count {
+  min-width: min(6em, 40%);
+  color: var(--k-content-primary-foreground);
+  font: var(--text-data) var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 0 auto;
+  line-height: 1;
+  overflow: hidden;
+}
+
+.k-grid-selection-actions {
+  flex: 0 auto;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  margin-left: auto;
+  display: flex;
+  overflow: hidden;
+}
+
+.k-grid-selection-clear {
+  border-radius: var(--radius-control);
+  height: calc(100% - 6px);
+  max-height: 20px;
+  color: var(--k-actionable-subtle-foreground);
+  font: var(--text-data) var(--font-sans);
+  white-space: nowrap;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  flex: none;
+  align-items: center;
+  padding: 0 6px;
+  line-height: 1;
+  display: inline-flex;
+}
+
+.k-grid-selection-clear:hover {
+  background: var(--k-actionable-subtle-background-hover);
+  color: var(--k-actionable-subtle-foreground-hover);
+}
+
+.k-grid-selection-clear:focus-visible {
+  outline: var(--k-focused-outlineWidth) solid var(--k-focused-outlineColor);
+  outline-offset: -2px;
+}
+
 .k-grid[data-emphasis="hero"] .k-grid-cell {
   font-size: var(--text-body-size);
 }

@@ -302,6 +302,12 @@ export type DataGridProps<Row extends object> = {
    */
   selectable?: boolean
   /**
+   * Bulk actions for the selected rows (#355): when given and at least one row is selected, a selection bar ("N selected", these actions, Clear) cross-fades in over the header, same height, without moving the body. Receives the selected row ids (the same ids rowId returns). Needs a header and selectable rows.
+   * 选中行的批量操作（#355）：给了它、且至少选中 1 行时，表头原地换成选中栏（「N 已选」+ 这里返回的操作 + 清除），与表头同高、叠放交叉淡入，表体不下移、列宽不变。
+   * 参数是选中行的 id（就是 rowId 返回的字符串）；没有表头（hideHeader、compact 分量）或 selectable / interactive 为 false 时不出选中栏。
+   */
+  selectionActions?: (selected: ReadonlySet<string>) => ReactNode
+  /**
    * Interactive (default true): rows can be clicked, selected and moved with the keyboard, with a context menu. false is a read-only ARIA table.
    * 可交互（默认 true）：能点行、选行、键盘移动、右键菜单。false 是只读的展示表：语义是 ARIA table，行不响应点击。
    */

@@ -15,7 +15,7 @@ import {
   FieldLabel,
   Input,
 } from '../src/index.ts'
-import { OrderTicket } from '../src/blocks'
+import { DataGrid, OrderTicket, type GridColumn, type GridColumnLayout } from '../src/blocks'
 import { ORDER_TICKET_LABELS } from '../gallery/usage/OrderTicketUsage.tsx'
 import { mount } from './render.tsx'
 
@@ -189,5 +189,115 @@ describe('展开：一套测量高度，可中途掉头', () => {
     ).toBe(true)
     expect(maxStep([...opening, ...closing]), '没有单帧跳变').toBeLessThanOrEqual(60)
     expect(closing.at(-1)).toBe(0)
+  })
+})
+
+// 表格多选（#355）：表头原地换成选中栏，与表头同高、叠放切换，表体不下移、列宽不变。
+type PickRow = { id: string; name: string; qty: number }
+const PICK_ROWS: readonly PickRow[] = Array.from({ length: 12 }, (_, i) => ({
+  id: `r${i}`,
+  name: `Row ${i}`,
+  qty: i * 10,
+}))
+const PICK_COLUMNS: readonly GridColumn<PickRow>[] = [
+  { id: 'name', type: 'text', value: (row) => row.name },
+  { id: 'qty', type: 'quantity', value: (row) => row.qty },
+]
+const PICK_LAYOUT: readonly GridColumnLayout[] = [
+  { id: 'name', label: 'Name', width: 160, visible: true },
+  { id: 'qty', label: 'Qty', width: 100, visible: true },
+]
+function PickGrid() {
+  return (
+    <div style={{ display: 'flex', width: 420, height: 360 }}>
+      <DataGrid
+        columns={PICK_COLUMNS}
+        layout={PICK_LAYOUT}
+        rows={PICK_ROWS}
+        rowId={(row) => row.id}
+        label="Pick"
+        selectionActions={() => (
+          <button type="button" data-testid="bulk-delete">
+            Delete
+          </button>
+        )}
+      />
+    </div>
+  )
+}
+const row = (id: string) => q(`[data-row="${id}"]`)
+const bar = () => document.querySelector<HTMLElement>('[data-slot="grid-selection-bar"]')
+/** 栏打开且看得见（退场淡完前 data-open 已是 false）。 */
+const barShown = () => bar()?.dataset.open === 'true' && getComputedStyle(bar()!).visibility === 'visible'
+
+describe('多选：表头原地换成选中栏，表体不下移', () => {
+  test('选中 1 行前后：第一行与表体的 top 不变，选中栏与表头同高', async () => {
+    await mount(<PickGrid />)
+    const head = q('.k-grid-head')
+    const body = q('[role="rowgroup"]')
+    const before = { row: rect(row('r0')).top, body: rect(body).top, head: rect(head) }
+    expect(barShown()).toBe(false)
+    await userEvent.click(row('r0'))
+    await wait(300)
+    expect(barShown()).toBe(true)
+    expect(rect(row('r0')).top).toBe(before.row)
+    expect(rect(body).top).toBe(before.body)
+    const shown = rect(bar()!)
+    expect(shown.height).toBe(before.head.height)
+    expect(shown.top).toBe(before.head.top)
+    expect(rect(head)).toEqual(before.head)
+  })
+
+  test('计数从 9 到 10：批量操作按钮的 left 不变', async () => {
+    await mount(<PickGrid />)
+    await userEvent.click(row('r0'))
+    await userEvent.click(row('r8'), { modifiers: ['Shift'] })
+    await wait(300)
+    expect(q('[data-slot="grid-selection-count"]').textContent).toBe('9 selected')
+    const at9 = rect(q('[data-testid="bulk-delete"]'))
+    await userEvent.click(row('r9'), { modifiers: ['Shift'] })
+    await wait(300)
+    expect(q('[data-slot="grid-selection-count"]').textContent).toBe('10 selected')
+    const at10 = rect(q('[data-testid="bulk-delete"]'))
+    expect(at10.left).toBe(at9.left)
+    expect(at10.top).toBe(at9.top)
+  })
+
+  test('点选交叉淡入（有中间帧，表头淡到 0）；键盘选直接到位', async () => {
+    await mount(<PickGrid />)
+    const head = q('.k-grid-head')
+    const opacity = (el: Element) => Number(getComputedStyle(el).opacity)
+    await userEvent.click(row('r0'))
+    const fading = await sample(() => opacity(bar()!), 250)
+    expect(
+      fading.some((o) => o > 0 && o < 1),
+      '点选：栏有淡入的中间帧',
+    ).toBe(true)
+    expect(fading.at(-1)).toBe(1)
+    expect(opacity(head)).toBe(0)
+    await userEvent.keyboard('{Escape}') // 焦点在表上：键盘清空
+    await frame()
+    expect(opacity(bar()!), 'Esc：栏直接收起').toBe(0)
+    expect(opacity(head)).toBe(1)
+    await userEvent.keyboard('{ArrowDown}')
+    await frame()
+    expect(opacity(bar()!), '↓ 选中：栏直接到位').toBe(1)
+  })
+
+  test('按 Esc：选中栏消失，表头恢复原位，焦点回到表格', async () => {
+    await mount(<PickGrid />)
+    const head = q('.k-grid-head')
+    const before = rect(head)
+    await userEvent.click(row('r0'))
+    await wait(300)
+    expect(barShown()).toBe(true)
+    q('[data-testid="bulk-delete"]').focus()
+    await userEvent.keyboard('{Escape}')
+    await wait(400)
+    expect(barShown()).toBe(false)
+    expect(getComputedStyle(head).opacity).toBe('1')
+    expect(rect(head)).toEqual(before)
+    expect(document.activeElement).toBe(q('[data-slot="data-grid-body"]'))
+    expect(q('[role="status"]').textContent).toBe('')
   })
 })
