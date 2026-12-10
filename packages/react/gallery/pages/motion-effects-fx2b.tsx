@@ -410,7 +410,7 @@ export function ScrollCardsDemo() {
 const svgUri = (svg: string) => `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`
 /** 程序画的一张「生成图」：天空渐变、太阳、两层山。只当素材。 */
 export const DOT_REVEAL_PICTURE = svgUri(
-  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200"><defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b2033"/><stop offset=".6" stop-color="#c46a4a"/><stop offset="1" stop-color="#f2c47a"/></linearGradient></defs><rect width="320" height="200" fill="url(#s)"/><circle cx="214" cy="118" r="34" fill="#ffe6b0"/><path d="M0 150 L70 104 L130 140 L190 96 L260 146 L320 118 L320 200 L0 200Z" fill="#3a2c3a"/><path d="M0 178 L90 140 L170 172 L250 150 L320 170 L320 200 L0 200Z" fill="#17131c"/></svg>',
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200"><defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#151515"/><stop offset=".7" stop-color="#5a5a5a"/><stop offset="1" stop-color="#9a9a9a"/></linearGradient></defs><rect width="320" height="200" fill="url(#s)"/><circle cx="214" cy="118" r="34" fill="#f2f2f2"/><path d="M0 150 L70 104 L130 140 L190 96 L260 146 L320 118 L320 200 L0 200Z" fill="#2e2e2e"/><path d="M0 178 L90 140 L170 172 L250 150 L320 170 L320 200 L0 200Z" fill="#111111"/></svg>',
 )
 
 export function DotRevealDemo() {

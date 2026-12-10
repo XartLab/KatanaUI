@@ -39,7 +39,7 @@ export function ContinuousCornersDemo() {
           path()。边框是描边路径。
         </span>
       </Row>
-      <div style={GRID}>
+      <div style={{ ...GRID, gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))' }}>
         {EXPONENTS.map(({ n, name }) => (
           <Cell key={n} name={`${name} · R 40`}>
             <div style={FRAME}>
@@ -175,12 +175,16 @@ export function LiquidGlassDemo() {
           </Stripes>
         </Cell>
         <Cell name="n = 2 普通圆角 · n = 4 squircle">
-          <Contour>
+          <Stripes>
             <div style={{ display: 'flex', gap: 12 }}>
-              <LiquidGlass legibility={0} n={2} radius={32} style={{ width: 90, height: 90 }} />
-              <LiquidGlass legibility={0} n={4} radius={32} style={{ width: 90, height: 90 }} />
+              <LiquidGlass n={2} radius={32} style={{ width: 90, height: 90, display: 'grid', placeItems: 'center' }}>
+                n = 2
+              </LiquidGlass>
+              <LiquidGlass n={4} radius={32} style={{ width: 90, height: 90, display: 'grid', placeItems: 'center' }}>
+                n = 4
+              </LiquidGlass>
             </div>
-          </Contour>
+          </Stripes>
         </Cell>
         <Cell name="可读性保底：背后一半最亮、一半最暗">
           <div style={{ ...FRAME, ...SPLIT }}>

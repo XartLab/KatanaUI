@@ -12202,6 +12202,139 @@ button.k-sysmon-link-body:focus-visible {
   }
 }
 
+.k-drag-ripple {
+  gap: var(--k-in-dr-gap);
+  flex-direction: column;
+  display: flex;
+  position: relative;
+}
+
+.k-drag-ripple[data-orientation="horizontal"] {
+  flex-direction: row;
+  align-items: flex-start;
+}
+
+.k-drag-ripple-item {
+  cursor: grab;
+  -webkit-user-select: none;
+  user-select: none;
+  --k-in-dr-along: calc(var(--k-in-dr-shift, 0px) + var(--k-in-dr-ripple, 0px) * var(--k-motion, 1));
+  min-width: 0;
+  translate: 0 var(--k-in-dr-along);
+  transition: translate var(--dur-snappy) var(--ease-snappy) calc(var(--k-in-dr-step, 0) * var(--stagger)), scale var(--dur-snappy) var(--ease-snappy);
+  position: relative;
+}
+
+.k-drag-ripple[data-orientation="horizontal"] > .k-drag-ripple-item {
+  translate: var(--k-in-dr-along) 0;
+}
+
+.k-drag-ripple-item:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.k-drag-ripple[data-dragging], .k-drag-ripple[data-dragging] .k-drag-ripple-item {
+  cursor: grabbing;
+}
+
+.k-drag-ripple > .k-drag-ripple-item[data-lifted] {
+  z-index: 1;
+  translate: var(--k-in-dr-x) var(--k-in-dr-y);
+  scale: var(--k-in-dr-scale);
+  transition: scale var(--dur-snappy) var(--ease-snappy);
+}
+
+.k-drag-ripple > .k-drag-ripple-item[data-lifted="keyboard"] {
+  transition: translate var(--dur-snappy) var(--ease-snappy), scale var(--dur-snappy) var(--ease-snappy);
+}
+
+.k-drag-ripple[data-settling] > .k-drag-ripple-item {
+  transition: scale var(--dur-snappy) var(--ease-snappy);
+}
+
+.k-drag-ripple-line {
+  border-radius: var(--radius-pill);
+  background: var(--k-content-primary-foreground);
+  width: 100%;
+  height: 2px;
+  position: absolute;
+  top: -1px;
+  left: 0;
+}
+
+@supports (color: color-mix(in lab, red, red)) {
+  .k-drag-ripple-line {
+    background: var(--ds-c-114mkx1);
+  }
+}
+
+.k-drag-ripple-line {
+  pointer-events: none;
+  translate: 0 var(--k-in-dr-line, 0px);
+  transition: translate var(--dur-snappy) var(--ease-snappy), scale var(--dur-snappy) var(--ease-snappy);
+  scale: 0;
+}
+
+.k-drag-ripple[data-orientation="horizontal"] > .k-drag-ripple-line {
+  width: 2px;
+  height: 100%;
+  translate: var(--k-in-dr-line, 0px) 0;
+  top: 0;
+  left: -1px;
+}
+
+.k-drag-ripple-line[data-shown] {
+  scale: 1;
+}
+
+.k-image-loading {
+  border-radius: var(--radius-overlay);
+  background: var(--k-surface-sunken-background);
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  color: var(--k-content-primary-foreground);
+  position: relative;
+  overflow: hidden;
+}
+
+.k-image-loading-canvas {
+  animation: k-image-loading-in var(--dur-gentle) var(--ease-hover) both;
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.k-image-loading-image {
+  object-fit: cover;
+  opacity: 0;
+  transform-origin: 50%;
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+}
+
+.k-image-loading:is([data-revealed], [data-fast]) .k-image-loading-canvas {
+  visibility: hidden;
+}
+
+.k-image-loading[data-revealed] .k-image-loading-image {
+  opacity: 1;
+}
+
+.k-image-loading[data-fast] .k-image-loading-image {
+  transition: opacity var(--dur-gentle) var(--ease-hover);
+}
+
+@keyframes k-image-loading-in {
+  from {
+    opacity: 0;
+  }
+}
+
 .k-roll {
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
@@ -37353,6 +37486,7 @@ button.k-pill-main {
   --ds-c-tbezxz: color-mix(in oklab, var(--k-content-primary-foreground) 8%, transparent);
   --ds-c-h06n7t: color-mix(in oklab, var(--k-content-primary-foreground) 28%, transparent);
   --ds-c-yj0hg8: #000;
+  --ds-c-114mkx1: color-mix(in oklab, var(--k-content-primary-foreground) 15%, transparent);
   --ds-c-1nlfkqy: color-mix(in srgb, var(--accent) 22%, transparent);
   --ds-c-1kditco: color-mix(in srgb, var(--pnl-up) 22%, transparent);
   --ds-c-1onh62z: color-mix(in srgb, var(--pnl-down) 22%, transparent);
@@ -37477,6 +37611,14 @@ button.k-pill-main {
   --k-in-cc-k: initial;
   --k-in-cc-radius: initial;
   --k-in-cc-stroke: initial;
+  --k-in-dr-gap: initial;
+  --k-in-dr-line: initial;
+  --k-in-dr-ripple: initial;
+  --k-in-dr-scale: initial;
+  --k-in-dr-shift: initial;
+  --k-in-dr-step: initial;
+  --k-in-dr-x: initial;
+  --k-in-dr-y: initial;
   --k-in-dur: initial;
   --k-in-ease: initial;
   --k-in-glass-blur: initial;

@@ -384,6 +384,11 @@
           "target": "~/src/katana/ui/theme/fx3a.css"
         },
         {
+          "path": "src/theme/fx3b.css",
+          "type": "registry:file",
+          "target": "~/src/katana/ui/theme/fx3b.css"
+        },
+        {
           "path": "src/theme/gauge-bar.css",
           "type": "registry:file",
           "target": "~/src/katana/ui/theme/gauge-bar.css"
@@ -1144,6 +1149,19 @@
       ]
     },
     {
+      "name": "drag-ripple-model",
+      "type": "registry:lib",
+      "title": "Drag Ripple Model",
+      "description": "拖拽重排的数：原槽位收起、按原中线算落点、落点线位置、随距离衰减的涟漪位移（A × 0.7^n），以及只挪被拖项的重排，DragRipple 用。",
+      "files": [
+        {
+          "path": "src/lib/drag-ripple-model.ts",
+          "type": "registry:lib",
+          "target": "~/src/katana/ui/lib/drag-ripple-model.ts"
+        }
+      ]
+    },
+    {
       "name": "fill",
       "type": "registry:lib",
       "title": "Fill",
@@ -1234,6 +1252,22 @@
           "path": "src/lib/hover-open.ts",
           "type": "registry:lib",
           "target": "~/src/katana/ui/lib/hover-open.ts"
+        }
+      ]
+    },
+    {
+      "name": "image-loading-model",
+      "type": "registry:lib",
+      "title": "Image Loading Model",
+      "description": "标签加控件加说明加错误排成一组，并把它们的 ARIA 关联好：标签点一下聚焦控件，说明与错误进控件的 aria-describedby，出错时 aria-invalid、错误条 role=alert。可选 shakeOnInvalid：变成无效的那一刻整组抖一下（改自 SmoothUI form，MIT）。",
+      "registryDependencies": [
+        "@katana/dot-reveal-model"
+      ],
+      "files": [
+        {
+          "path": "src/lib/image-loading-model.ts",
+          "type": "registry:lib",
+          "target": "~/src/katana/ui/lib/image-loading-model.ts"
         }
       ]
     },
@@ -7074,6 +7108,24 @@
       ]
     },
     {
+      "name": "drag-ripple",
+      "type": "registry:component",
+      "title": "Drag Ripple",
+      "description": "可拖拽重排的一列（竖排）或一行（横排），做法照 vibedesign.tips 005。按住挪过 4px 起拖：被拖项跟手，竖排往旁边让 16px 并缩到 0.9，横排往上抬自身高度的 0.6；原槽位收起，后面的项前移「它到下一项」的距离。落点 = 剩下各项原来的中线有几条在被拖项中心之前；落点线 2px、文字色 15%，从中间长出来，换缝时滑过去，落回原处不画。线两侧的项涟漪让位：离线第 n 项位移 A × 0.7^n（A 默认 8px，图标用 10），线前的往前、线后的往后，晚 n 个 --stagger，--dur-snappy 弹簧。松手：只挪被拖项，其余用 FLIP 从看到的位置弹到新位置（--dur-reorder / --ease-snappy）；Esc 或放到框外（四周放宽一个交叉轴长度）取消，全部弹回。",
+      "registryDependencies": [
+        "@katana/cn",
+        "@katana/drag-ripple-model",
+        "@katana/live"
+      ],
+      "files": [
+        {
+          "path": "src/motion/transition/drag-ripple.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/motion/transition/drag-ripple.tsx"
+        }
+      ]
+    },
+    {
       "name": "sdf-blob-transition",
       "type": "registry:component",
       "title": "Sdf Blob Transition",
@@ -7360,6 +7412,28 @@
           "path": "src/motion/effect/holographic-foil.tsx",
           "type": "registry:component",
           "target": "~/src/katana/ui/motion/effect/holographic-foil.tsx"
+        }
+      ]
+    },
+    {
+      "name": "image-loading",
+      "type": "registry:component",
+      "title": "Image Loading",
+      "description": "生成图的等待与出图，做法照 vibedesign.tips 024。等待时一片方点阵（点距 20px，居中）按九种图案之一呼吸：涟漪 ripple、fBm 呼吸 fbm（默认）、双螺旋 helix、静电颗粒 grain、螺旋臂 spiral、域扭曲 warp、正弦等离子 plasma、光带 band、雪花 snow；每点的亮度 v ∈ [0, 1] 由图案算，点半径 0.55px → 15% 点距、不透明度 0.1 → 1，靠边乘 0.45 + 0.55 × smoothstep(8, 72, 离边距离)。噪声是 4 个八度的值噪声 fBm（尺度 180px），时间轴按 period（默认 20 秒）绕回，原作里的角频率、扫带周期、雪的下落都取整到 period 里整圈，所以图案每 period 秒（除以呼吸倍数）精确重复一次。图解码完（image.decode）才出图：半调显影，每点取格内平均色，半径前一半按暗度先后长到半个点距（相切），后一半一起长到半对角线（铺满）；原图后一半从约 6.5px 的模糊对焦淡上来，同时从 1 + zoom（默认 10%）缩回原大。显影时长 = --dur-enter × revealMs / 1200（默认 1400ms），进度走 --ease-settle。各图案自带 024 的默认值（点距、点大小、尺度、呼吸、显影时长、放大）。",
+      "registryDependencies": [
+        "@katana/cn",
+        "@katana/css-duration",
+        "@katana/dot-reveal",
+        "@katana/dot-reveal-model",
+        "@katana/image-loading-model",
+        "@katana/motion-preference",
+        "@katana/motion-shared"
+      ],
+      "files": [
+        {
+          "path": "src/motion/effect/image-loading.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/motion/effect/image-loading.tsx"
         }
       ]
     },

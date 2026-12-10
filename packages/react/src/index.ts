@@ -1030,3 +1030,17 @@ export {
   type PixelBrushCanvasLabels,
   type PixelBrushCanvasProps,
 } from './motion/media/pixel-brush-canvas.tsx'
+// 拓展 fx 第三批 B（#391）。
+export {
+  DragRipple,
+  type DragRippleProps,
+  type DragRippleLabels,
+  type DragRippleOrientation,
+} from './motion/transition/drag-ripple.tsx'
+export { ImageLoading, type ImageLoadingProps, type ImageLoadingStill } from './motion/effect/image-loading.tsx'
+export {
+  LOADING_PATTERNS,
+  PATTERN_SETTINGS,
+  type LoadingPattern,
+  type PatternSettings,
+} from './lib/image-loading-model.ts'
