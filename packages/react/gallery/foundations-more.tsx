@@ -309,6 +309,39 @@ import { EquityCurve } from '@katana-ui/react/quant'`}
           ['基础页表格', '三列顶对齐、行高 20px；长字体栈单行截断，全文在悬停提示'],
         ]}
       />
+      <h2>本地门禁与快速模式</h2>
+      <Table
+        head={['规则', '做法']}
+        rows={[
+          [
+            '快速模式查什么',
+            <>
+              {code('pnpm fast')}（在 packages/react 或仓库根）：只查改动文件的格式与
+              lint、类型检查、受影响的单测、受影响页的 e2e（dpr-1）、{code('vr:fast')}；改了共用层（令牌、theme
+              样式、lib、primitives、被二十几页引用的件）它会跳过 e2e 并提示
+            </>,
+          ],
+          [
+            '快速模式的预算',
+            '60 秒（2026-11-18）：超过一分钟就算 bug，它会以非 0 退出并点名最慢的一步——去修那一步，不要调大预算。现在的做法：单测不隔离（isolate: false）；e2e 只跑改动的件自己那页、最多 15 条',
+          ],
+          ['本地全量', <>{code('pnpm full')}，约 20 分钟，只在必要时跑</>],
+          [
+            'Vite+ 任务缓存',
+            <>
+              类型检查、单测、文档自检是 {code('vite.config.ts')} 里 {code('run.tasks')} 的带缓存任务（
+              {code('vp run tsc')} / {code('unit')} / {code('docs-check')}），输入没变秒命中
+            </>,
+          ],
+          [
+            '提交钩子',
+            <>
+              {code('.vite-hooks/pre-commit')} 跑 {code('vp staged')}，只对暂存文件 {code('vp check --fix')}
+              ；新克隆后跑一次 {code('vp hooks enable')}
+            </>,
+          ],
+        ]}
+      />
       <h2>视觉回归</h2>
       <p>
         用自研的 pixelgate（MIT，本地跑，没有云服务）做两层像素比对，都跟提交进仓库的基线逐像素比，有变化就退出码 1：
@@ -441,7 +474,8 @@ import { EquityCurve } from '@katana-ui/react/quant'`}
               »）也指住，前面的拉丁字体缺它们时才落到这份。组件截图在 {code('browser/render.tsx')} 里引{' '}
               {code('shot/fonts.css')}，整页回归由 {code('pixelgate.vite.config.ts')} 写进
               index.html；线上站点不带。以前没固定时，Chromium 按机器上装的 CJK 字体回退，页面没写 lang
-              时还会选日文字形，同一段中文换台机器就变
+              时还会选日文字形，同一段中文换台机器就变。指向写在 {code('shot/fonts-plugin.ts')}；新增会出中文的字体栈，
+              里面至少留这三个名字之一（{code('shot/fonts.test.ts')} 守着）
             </>,
           ],
           [
@@ -450,7 +484,7 @@ import { EquityCurve } from '@katana-ui/react/quant'`}
               基线用 runner 镜像里的 Chromium 141（Playwright 1.56.1 的
               chromium-1194）渲染。云会话沙箱默认只有更新的版本，先跑{' '}
               {code('out="$(bash .claude/skills/verify-katanaui/scripts/pw-setup.sh)" && eval "$out"')}
-              装上同一版的 headless shell（约 330 MB）
+              装上同一版的 headless shell（约 330 MB，export PLAYWRIGHT_BROWSERS_PATH），别再软链凑
             </>,
           ],
           [
