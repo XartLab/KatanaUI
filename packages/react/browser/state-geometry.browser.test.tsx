@@ -172,15 +172,24 @@ describe('展开：一套测量高度，可中途掉头', () => {
     const trigger = q('[data-slot="collapsible-trigger"]')
     const height = () =>
       document.querySelector('[data-slot="collapsible-content"]')?.getBoundingClientRect().height ?? 0
-    await userEvent.click(trigger) // 鼠标触发才有过渡（键盘直接到位）
-    const opening = await sample(height, 120)
+    // 两次点击都用页内的 click()：userEvent 的往返在沙箱里要上百毫秒，等它落地时 snappy 可能已经走完，测的就不是「半途掉头」了（#367 查出的偶发红）。
+    // 页内 click() 没有 pointerdown / keydown，不碰 data-instant，仍是鼠标那条有过渡的路。掉头点不按固定时刻，按量到的高度：走到 20%–80% 就掉头。
+    trigger.click()
+    const opening: number[] = []
+    const deadline = performance.now() + 1000
+    while (performance.now() < deadline) {
+      await frame()
+      const h = height()
+      opening.push(h)
+      if (h >= 40 && h <= 160) break
+    }
     const atTurn = opening.at(-1)!
-    expect(atTurn, '120ms 时应在半途').toBeGreaterThan(0)
-    expect(atTurn).toBeLessThan(200)
-    await userEvent.click(trigger)
+    expect(atTurn, '展开中途能停在 20%–80%').toBeGreaterThanOrEqual(40)
+    expect(atTurn).toBeLessThanOrEqual(160)
+    trigger.click()
     const closing = await sample(height, 500)
-    // 点击本身要几十毫秒（Playwright 往返），掉头前展开还在继续；所以不量「第一帧等于掉头时」，量三件事：
-    // 掉头后第一帧没冲到满高、也没塌成 0；此后单调回落；全程没有单帧跳变。
+    // 量三件事：掉头后第一帧接着当前高度（没冲到满高、也没塌成 0）；此后单调回落；全程没有单帧跳变。
+    expect(Math.abs(closing[0]! - atTurn), '掉头的第一帧接着当前高度').toBeLessThanOrEqual(40)
     expect(closing[0], '掉头后没冲到满高').toBeLessThan(200)
     expect(closing[0], '掉头后没直接塌成 0').toBeGreaterThan(0)
     expect(
