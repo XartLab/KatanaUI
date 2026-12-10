@@ -553,11 +553,13 @@ function StateChangesPage() {
         </li>
         <li>涨跌箭头、排序箭头这类时有时无的记号常驻占位，没有时 visibility: hidden；数字全库已是等宽数字（tnum）。</li>
         <li>
-          表格多选：表头原地换成选中栏（「N 已选」+ 批量操作），与表头同高、叠放切换，表体不下移（
+          表格多选：表头原地换成选中栏（「N 已选」+ 批量操作 +
+          清除），与表头同高、绝对定位叠在表头上，表体不下移、列宽不变； 计数在左（等宽数字、至少留 6em），操作靠右，9
+          变 10 时按钮不动；栏与表头交叉淡入淡出（进 --dur-hover、退 --dur-exit，2px 位移乘 --k-motion）（
           <C key="data-grid" id="data-grid">
             DataGrid
-          </C>
-          ，#355）。
+          </C>{' '}
+          的 selectionActions，#355；模式「批量操作」）。
         </li>
         <li>列表删一项，剩下的平滑补位（layout 位移，--dur-reorder）；Toast 收起时高度一起折叠。</li>
       </ul>

@@ -128,6 +128,10 @@ const blocks: GuidanceMap = {
       '报告类的原生表（SeriesExplorer 表格视图、HypothesisLedger 观察表、StrategyReport 指标表、图的表格视图）给 <table> 加 .k-table-comfortable，跟 comfortable 档同一套数（--k-table-*：行 40、表头 48、格内 12、首列左 20、正文 14px、表头 13px 次要色、行间 1px 横线）；字折行时行跟着长。',
       '整页表的数字用 sans 加 tabular-nums，不用 --font-num 的等宽字（TradingView 选股器同样做法，用户 2026-11-18 定）；报告类原生表随 #92 从 --font-num 换成 sans。',
       '排序箭头常驻占位：没排序的列 visibility: hidden，切换排序时列名不左右挪。',
+      '批量操作（#355）：给 selectionActions(selected) 返回按钮；有意多选时（选了 2 行以上，或 Ctrl / ⌘ 点、Shift 连选、Ctrl+A；普通点一行与 ↑↓ 是导航，不出栏）表头原地换成选中栏「N 已选」+ 批量操作 + 清除，与表头同高、绝对定位叠在表头上，表体不下移、列宽不变；没有表头、selectable 或 interactive 为 false 时不出栏。',
+      '选中栏的排布：计数在左（tabular-nums，至少留 6em 宽），批量操作与清除靠右；计数从 9 变 10 时按钮不动。批量操作用 Button size="sm" 加 h-5（20px），放得进 default 档 26px 的表头；删除类用 variant="danger"。',
+      '选中栏与表头交叉淡入淡出：进场 --dur-hover / --ease-hover，栏从上方 2px 落到位（乘 --k-motion），退场 --dur-exit / --ease-exit；只动 opacity 与 translate，表体不动。',
+      'Ctrl / ⌘+A 全选（表获得焦点时；宿主的键位表占了这个键就归宿主）。',
     ],
     avoid: [
       '几行静态数据，用 interactive=false 的只读表或 strategy-report 里的表。',
@@ -144,6 +148,8 @@ const blocks: GuidanceMap = {
       '分节标题行带 aria-expanded；键盘落在标题行上 → 展开、← 收起、Enter 切换（跟子行同一套 treegrid 键位）。三角钮不进 Tab 次序（表只占一个停靠点），读屏名是 labels.sections 的 collapse / expand（默认英文）。',
       '迷你图、区间条的读屏名取 format.label（「ALFA 30 日走势」）；横条只是装饰（aria-hidden），值读格子里的数字。',
       '评级不只靠颜色：图标（双箭头、单箭头、等号）与档名都带档位。',
+      '选中栏是带名字的 group（名字就是「N 已选」）；多于 1 行时隐藏的 role=status 照旧读 labels.selectedRows。选中栏收起时 inert，不进 Tab 次序；选中时表头只淡到 0、读屏照旧有列头，Tab 进表头时表头浮到选中栏上面显出来。',
+      '选中栏里按 Esc 清空选择；栏收起时焦点若在栏里（点了清除、批量删掉了选中的行），交回表格，不掉到 body。',
     ],
   },
   'empty-state': {

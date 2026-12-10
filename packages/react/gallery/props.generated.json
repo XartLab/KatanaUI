@@ -13904,6 +13904,12 @@
           "description": "When false, clicking a row neither selects nor opens it and there is no hover tint; only keyboard movement and expanding remain (for tables of mostly buttons)."
         },
         {
+          "name": "selectionActions",
+          "type": "(selected: ReadonlySet<string>) => ReactNode",
+          "required": false,
+          "description": "Bulk actions for the selected rows (#355): when given and the user makes a deliberate multi-selection (2+ rows, or Ctrl/⌘-click, Shift-range, Ctrl+A; a plain click or ↑↓ is navigation and does not show it), a selection bar (\"N selected\", these actions, Clear) cross-fades in over the header, same height, without moving the body."
+        },
+        {
           "name": "interactive",
           "type": "boolean",
           "required": false,
@@ -14126,6 +14132,18 @@
           "type": "(selected: { size: number }) => string",
           "required": true,
           "description": "选了几行（多于一行时读出来）；给对象而不是数，宿主的复数写法好跟原来的文案对上。"
+        },
+        {
+          "name": "selectedCount",
+          "type": "(count: number) => string",
+          "required": false,
+          "description": "Visible count on the selection bar (#355, shown when the grid has selectionActions): \"3 selected\"."
+        },
+        {
+          "name": "clearSelection",
+          "type": "string",
+          "required": false,
+          "description": "选中栏上「清除」按钮的字（清空选择、收起选中栏）；可省，默认 Clear。"
         },
         {
           "name": "rowOrder",
@@ -14422,6 +14440,12 @@
           "description": "When false, clicking a row neither selects nor opens it and there is no hover tint; only keyboard movement and expanding remain (for tables of mostly buttons)."
         },
         {
+          "name": "selectionActions",
+          "type": "(selected: ReadonlySet<string>) => ReactNode",
+          "required": false,
+          "description": "Bulk actions for the selected rows (#355): when given and the user makes a deliberate multi-selection (2+ rows, or Ctrl/⌘-click, Shift-range, Ctrl+A; a plain click or ↑↓ is navigation and does not show it), a selection bar (\"N selected\", these actions, Clear) cross-fades in over the header, same height, without moving the body."
+        },
+        {
           "name": "interactive",
           "type": "boolean",
           "required": false,
@@ -14594,6 +14618,18 @@
           "type": "(selected: { size: number }) => string",
           "required": true,
           "description": "选了几行（多于一行时读出来）；给对象而不是数，宿主的复数写法好跟原来的文案对上。"
+        },
+        {
+          "name": "selectedCount",
+          "type": "(count: number) => string",
+          "required": false,
+          "description": "Visible count on the selection bar (#355, shown when the grid has selectionActions): \"3 selected\"."
+        },
+        {
+          "name": "clearSelection",
+          "type": "string",
+          "required": false,
+          "description": "选中栏上「清除」按钮的字（清空选择、收起选中栏）；可省，默认 Clear。"
         },
         {
           "name": "rowOrder",
