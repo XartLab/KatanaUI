@@ -232,7 +232,7 @@ function ToastCountdown({
         strokeLinecap="round"
         strokeDasharray={COUNTDOWN_LENGTH}
         strokeDashoffset={countdownOffset(remaining)}
-        // linear：它是在「跑」的东西（kubai 011：linear 只给转圈、进度、倒计时）；时长略大于调用方更新的间隔，走起来不抖。
+        // motion-ok: 倒计时环在「跑」，linear 跟时间走（kubai 011：linear 只给转圈、进度、倒计时）；时长略大于调用方更新的间隔，走起来不抖。
         className="stroke-[color:var(--toast-tone,var(--accent))] transition-[stroke-dashoffset] duration-200 ease-linear"
       />
     </svg>

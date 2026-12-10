@@ -47,7 +47,7 @@ function StatusRing({ status }: { status: AiToolCallStatus }) {
           {/* 色与缺口用 CSS 过渡（motion 在 var() 颜色间插值不可靠）；运行时环缺一口（0.68 实 0.32 空），其余合拢。 */}
           <circle
             className={cn(
-              'transition-[stroke,stroke-dasharray] duration-[var(--dur-snappy)] ease-[var(--ease-snappy)]',
+              'transition-[stroke,stroke-dasharray] duration-(--dur-snappy) ease-(--ease-snappy)',
               status === 'pending' && 'k-ai-pending',
             )}
             cx={12}
@@ -142,7 +142,7 @@ export function AiToolCall({
         onClick={() => setIsOpen((current) => !current)}
         className={cn(
           'flex w-full items-center gap-2.5 px-3 py-2 text-left enabled:cursor-pointer',
-          'transition-colors duration-[120ms] enabled:hover:bg-surface-2',
+          'transition-colors duration-(--dur-hover) ease-(--ease-hover) enabled:hover:bg-surface-2',
           focusRing,
         )}
       >

@@ -91,7 +91,8 @@ export function FloatingNavbar({
       transition={HIDE_TRANSITION}
       style={hidden ? { pointerEvents: 'none' } : undefined}
       className={cn(
-        'absolute inset-x-0 z-50 mx-auto flex w-fit items-center gap-1 rounded-[var(--radius-pill)] border border-alpha-white-8 bg-surface-3 shadow-[0_16px_48px_rgba(0,0,0,0.45)] backdrop-blur-md transition-[padding] duration-200',
+        // motion-ok: 布局属性，待 #353 改 transform
+        'absolute inset-x-0 z-50 mx-auto flex w-fit items-center gap-1 rounded-[var(--radius-pill)] border border-alpha-white-8 bg-surface-3 shadow-[0_16px_48px_rgba(0,0,0,0.45)] backdrop-blur-md transition-[padding] duration-(--dur-snappy) ease-(--ease-snappy)',
         position === 'top' ? 'top-4' : 'bottom-4',
         shrunk ? 'px-1.5 py-1' : 'px-2 py-1.5',
         className,
@@ -102,7 +103,7 @@ export function FloatingNavbar({
         {items.map((item) => {
           const active = item.id === activeId
           const cls = cn(
-            'k-text-data relative z-10 inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--radius-pill)] px-3 py-1.5 whitespace-nowrap no-underline transition-colors duration-100',
+            'k-text-data relative z-10 inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--radius-pill)] px-3 py-1.5 whitespace-nowrap no-underline transition-colors duration-(--dur-hover) ease-(--ease-hover)',
             active ? 'text-ink' : 'text-ink-3 hover:text-ink',
             focusRing,
           )

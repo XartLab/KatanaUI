@@ -131,7 +131,7 @@ export function SwitchboardCard({
           <span
             key={index}
             data-state={state}
-            className="rounded-full transition-[opacity,transform,background-color,box-shadow] duration-200 ease-out"
+            className="rounded-full [transition:transform_var(--dur-snappy)_var(--ease-snappy),opacity_var(--dur-hover)_var(--ease-hover),background-color_var(--dur-hover)_var(--ease-hover),box-shadow_var(--dur-hover)_var(--ease-hover)]"
             style={{
               width: LIGHT[state],
               height: LIGHT[state],

@@ -105,7 +105,7 @@ function Row(props: RowProps) {
         data-slot="file-tree-row"
         className={cn(
           'k-text-body flex h-[26px] cursor-pointer items-center gap-1.5 rounded-[var(--radius-control)] pr-2 text-ink-2 select-none',
-          'transition-colors duration-100',
+          'transition-colors duration-(--dur-hover) ease-(--ease-hover)',
           selected ? 'bg-alpha-white-6 text-ink' : 'hover:bg-alpha-white-3',
           focusRingInset,
         )}

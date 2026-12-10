@@ -94,7 +94,7 @@ export function AiReasoning({
         onClick={() => setUserOpen(!isOpen)}
         className={cn(
           'k-text-data flex w-full cursor-pointer items-center gap-1.5 rounded-[var(--radius-control)] py-1 text-left text-ink-3',
-          'transition-colors duration-[120ms] hover:text-ink',
+          'transition-colors duration-(--dur-hover) ease-(--ease-hover) hover:text-ink',
           focusRing,
         )}
       >

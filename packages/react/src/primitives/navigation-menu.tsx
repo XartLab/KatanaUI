@@ -42,7 +42,7 @@ function NavigationMenuItem({ ...props }: ComponentProps<typeof NavigationMenuPr
 
 const triggerClass = cn(
   'k-text-data group inline-flex h-[30px] cursor-pointer items-center gap-1 rounded-[var(--radius-control)] px-2.5 text-(color:--k-content-body-foreground) select-none',
-  'transition-colors duration-100 hover:bg-(--k-selectable-background-hover) hover:text-(color:--k-content-primary-foreground) data-[state=open]:bg-(--k-selectable-background-active) data-[state=open]:text-(color:--k-content-primary-foreground)',
+  'transition-colors duration-(--dur-hover) ease-(--ease-hover) hover:bg-(--k-selectable-background-hover) hover:text-(color:--k-content-primary-foreground) data-[state=open]:bg-(--k-selectable-background-active) data-[state=open]:text-(color:--k-content-primary-foreground)',
   focusRingInset,
 )
 
@@ -60,7 +60,7 @@ function NavigationMenuTrigger({
       {children}
       <ChevronDown
         aria-hidden="true"
-        className="size-[13px] text-(color:--k-content-secondary-foreground) transition-transform duration-200 group-data-[state=open]:rotate-180"
+        className="size-[13px] text-(color:--k-content-secondary-foreground) transition-transform duration-(--dur-snappy) ease-(--ease-snappy) group-data-[state=open]:rotate-180"
       />
     </NavigationMenuPrimitive.Trigger>
   )
@@ -81,7 +81,7 @@ function NavigationMenuLink({ className, ...props }: ComponentProps<typeof Navig
     <NavigationMenuPrimitive.Link
       data-slot="navigation-menu-link"
       className={cn(
-        'k-text-body block cursor-pointer rounded-[var(--radius-inner)] p-2 text-(color:--k-content-body-foreground) no-underline select-none transition-colors duration-100 hover:bg-(--k-selectable-background-hover) hover:text-(color:--k-content-primary-foreground)',
+        'k-text-body block cursor-pointer rounded-[var(--radius-inner)] p-2 text-(color:--k-content-body-foreground) no-underline select-none transition-colors duration-(--dur-hover) ease-(--ease-hover) hover:bg-(--k-selectable-background-hover) hover:text-(color:--k-content-primary-foreground)',
         'data-[active]:bg-(--k-selectable-background-active) data-[active]:text-(color:--k-content-primary-foreground)',
         focusRingInset,
         className,

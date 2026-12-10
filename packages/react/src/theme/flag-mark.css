@@ -21,7 +21,7 @@ span.k-flag-mark {
 }
 .k-flag-mark.is-empty {
   opacity: 0;
-  transition: opacity 100ms var(--ease-snappy, ease-out);
+  transition: opacity var(--dur-hover) var(--ease-hover);
 }
 .k-flag-mark.is-empty:hover {
   color: var(--k-content-secondary-foreground);

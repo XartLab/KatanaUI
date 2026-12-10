@@ -110,7 +110,7 @@ export function AiArtifact({
                 tabIndex={pane === candidate ? 0 : -1}
                 onClick={() => setPane(candidate)}
                 className={cn(
-                  'k-text-caption relative cursor-pointer rounded-[var(--radius-inner)] px-2 py-1 transition-colors duration-[120ms]',
+                  'k-text-caption relative cursor-pointer rounded-[var(--radius-inner)] px-2 py-1 transition-colors duration-(--dur-hover) ease-(--ease-hover)',
                   pane === candidate ? 'text-ink' : 'text-ink-3 hover:text-ink',
                   focusRing,
                 )}

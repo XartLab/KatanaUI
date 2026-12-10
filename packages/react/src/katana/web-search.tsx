@@ -129,7 +129,8 @@ function SourceCard({ source, onOpen }: { source: WebSource; onOpen?: (source: W
       <span className="k-text-data mt-1.5 line-clamp-2 text-left text-ink">{source.title}</span>
     </>
   )
-  const base = 'flex h-[76px] w-full flex-col k-mat-inset p-2.5 text-left transition-colors duration-[120ms]'
+  const base =
+    'flex h-[76px] w-full flex-col k-mat-inset p-2.5 text-left transition-colors duration-(--dur-hover) ease-(--ease-hover)'
   return onOpen ? (
     <button
       type="button"
@@ -261,7 +262,7 @@ export function WebSearch({
     </motion.li>
   )
   const moreCard =
-    'k-text-caption flex h-[76px] w-full cursor-pointer items-center justify-center gap-1 rounded-[var(--radius-control)] border border-dashed border-line text-ink-3 transition-colors duration-[120ms] hover:border-ink-4 hover:text-ink'
+    'k-text-caption flex h-[76px] w-full cursor-pointer items-center justify-center gap-1 rounded-[var(--radius-control)] border border-dashed border-line text-ink-3 transition-colors duration-(--dur-hover) ease-(--ease-hover) hover:border-ink-4 hover:text-ink'
 
   return (
     <div
@@ -277,7 +278,7 @@ export function WebSearch({
         onClick={toggle}
         className={cn(
           'flex h-9 w-fit max-w-full cursor-pointer items-center gap-2 rounded-full border border-line bg-surface-3 pr-3 pl-1 text-left',
-          'transition-colors duration-[120ms] hover:bg-surface-4',
+          'transition-colors duration-(--dur-hover) ease-(--ease-hover) hover:bg-surface-4',
           focusRing,
         )}
       >
@@ -418,7 +419,7 @@ export function WebSearchCitation({ source, index, className }: WebSearchCitatio
         aria-expanded={active}
         className={cn(
           'k-text-caption inline-flex h-5 cursor-default items-center gap-1 rounded-full border border-line bg-surface-3 pr-2 pl-0.5 text-ink-3',
-          'transition-colors duration-[120ms] hover:bg-surface-4 hover:text-ink',
+          'transition-colors duration-(--dur-hover) ease-(--ease-hover) hover:bg-surface-4 hover:text-ink',
           active && 'bg-surface-4 text-ink',
           focusRing,
         )}
