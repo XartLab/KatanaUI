@@ -933,6 +933,17 @@ export {
   type PixelFlowFieldProps,
   type PixelFlowFieldShape,
 } from './motion/background/pixel-flow-field.tsx'
+export {
+  AgentMap,
+  type AgentCellPoint,
+  type AgentCells,
+  type AgentCellState,
+  type AgentMapActivity,
+  type AgentMapAgent,
+  type AgentMapCounter,
+  type AgentMapLabels,
+  type AgentMapProps,
+} from './motion/effect/agent-map.tsx'
 export { BorderBeam, type BorderBeamProps, type BorderBeamRadius } from './motion/effect/border-beam.tsx'
 export {
   CursorImageTrail,

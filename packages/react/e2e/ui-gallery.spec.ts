@@ -10022,6 +10022,7 @@ const MOTION_FX_IDS = [
   'liquid-metal',
   'orb',
   'pixel-flow-field',
+  'agent-map',
   'border-beam',
   'cursor-image-trail',
   'drawing-cursor',
@@ -10060,6 +10061,34 @@ for (const id of MOTION_FX_IDS) {
     expect(errors).toEqual([])
   })
 }
+
+test('AgentMap（agent-map）：Tab 在参与者之间走、回车选中、其余变暗；最近动态在 role=log 里，步进后新条目在最前', async ({
+  page,
+}) => {
+  await open(page, THEMES[0], 'agent-map')
+  const demo = section(page, 'agent-map').locator('[data-gallery-motion="agent-map"]')
+  const map = demo.getByRole('region', { name: 'Automation map' }).first()
+  const agents = map.locator('[data-slot="agent-map-agent"]')
+  await expect(agents).toHaveCount(8)
+  await agents.first().focus()
+  await expect(agents.first()).toHaveAttribute('data-active', '')
+  await expect(agents.nth(1)).toHaveAttribute('data-dim', '')
+  await page.keyboard.press('Enter')
+  await expect(agents.first()).toHaveAttribute('aria-pressed', 'true')
+  await expect(demo.getByTestId('agent-map-selected')).toHaveText('选中：grid-mm')
+  await page.keyboard.press('Tab')
+  await expect(agents.nth(1)).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(demo.getByTestId('agent-map-selected')).toHaveText('选中：trend-15m')
+  const log = map.getByRole('log', { name: 'Recent activity' })
+  await expect(log).toHaveAttribute('aria-live', 'polite')
+  const before = await log.locator('li').count()
+  const first = await log.locator('li').first().textContent()
+  await page.evaluate(() => window.__liveStep?.(4))
+  await expect.poll(() => log.locator('li').first().textContent()).not.toBe(first)
+  expect(await log.locator('li').count()).toBeGreaterThanOrEqual(before)
+  await expect.poll(() => log.locator('li').count()).toBeLessThanOrEqual(3)
+})
 
 test('SmoothUI 动效 过场：点切换后标记 data-transitioning 亮起并在播完后熄灭，内容换了', async ({ page }) => {
   for (const id of ['shader-reveal', 'sdf-blob-transition', 'aperture-blur-transition', 'chroma-blur-transition']) {

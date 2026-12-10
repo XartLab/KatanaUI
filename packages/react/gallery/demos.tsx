@@ -69,6 +69,7 @@ import {
   SvgDrawOnScrollDemo,
 } from './pages/motion-effects.tsx'
 import { HudKitDemo } from './pages/hud-kit.tsx'
+import { AgentMapDemo } from './pages/agent-map.tsx'
 import { RenderingSettingsDemo } from './rendering.tsx'
 import { GridSummaryRowDemo, RefreshControlDemo, TickerTapeDemo } from './pages/ticker-refresh.tsx'
 import { CopyToastDemo, UseUndoStackDemo } from './pages/undo-copy.tsx'
@@ -617,6 +618,7 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
   'cursor-image-trail': CursorImageTrailDemo,
   'drawing-cursor': DrawingCursorDemo,
   'emboss-surface': EmbossSurfaceDemo,
+  'agent-map': AgentMapDemo,
   'holo-depth': HoloDepthDemo,
   'holographic-foil': HolographicFoilDemo,
   'hud-kit': HudKitDemo,

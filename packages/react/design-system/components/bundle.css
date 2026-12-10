@@ -860,6 +860,7 @@
     --leading-relaxed: 1.625;
     --radius-sm: .25rem;
     --radius-md: .375rem;
+    --radius-lg: .5rem;
     --ease-in-out: cubic-bezier(.4, 0, .2, 1);
     --blur-md: 12px;
     --blur-lg: 16px;
@@ -1881,6 +1882,10 @@
   max-width: 224px;
 }
 
+.max-w-\[45\%\] {
+  max-width: 45%;
+}
+
 .max-w-\[100vw\] {
   max-width: 100vw;
 }
@@ -2459,6 +2464,14 @@
 
 .rounded-full {
   border-radius: 2147483647px;
+}
+
+.rounded-lg {
+  border-radius: var(--radius-lg);
+}
+
+.rounded-md {
+  border-radius: var(--radius-md);
 }
 
 .rounded-none {
@@ -3525,6 +3538,18 @@
   color: var(--k-content-body-foreground);
 }
 
+.text-\(--k-content-primary-foreground\) {
+  color: var(--k-content-primary-foreground);
+}
+
+.text-\(--k-content-secondary-foreground\) {
+  color: var(--k-content-secondary-foreground);
+}
+
+.text-\(--k-content-tertiary-foreground\) {
+  color: var(--k-content-tertiary-foreground);
+}
+
 .text-\(--pnl-down\) {
   color: var(--pnl-down);
 }
@@ -3974,6 +3999,12 @@
 
 .transition-\[color\] {
   transition-property: color;
+  transition-timing-function: var(--tw-ease, var(--ease-hover));
+  transition-duration: var(--tw-duration, var(--dur-hover));
+}
+
+.transition-\[opacity\,border-color\] {
+  transition-property: opacity, border-color;
   transition-timing-function: var(--tw-ease, var(--ease-hover));
   transition-duration: var(--tw-duration, var(--dur-hover));
 }
@@ -4669,6 +4700,14 @@
   opacity: .4;
 }
 
+.data-\[active\]\:z-20[data-active] {
+  z-index: 20;
+}
+
+.data-\[active\]\:border-\(--k-content-secondary-foreground\)[data-active] {
+  border-color: var(--k-content-secondary-foreground);
+}
+
 .data-\[active\]\:bg-\(--k-selectable-background-active\)[data-active] {
   background-color: var(--k-selectable-background-active);
 }
@@ -4684,6 +4723,10 @@
 
 .data-\[checked\]\:text-\(color\:--k-content-primary-foreground\)[data-checked] {
   color: var(--k-content-primary-foreground);
+}
+
+.data-\[dim\]\:opacity-35[data-dim] {
+  opacity: .35;
 }
 
 .data-\[disabled\]\:cursor-default[data-disabled] {
@@ -5181,6 +5224,11 @@
 
 .\[\&\>svg\]\:mt-0\.5 > svg {
   margin-top: 2px;
+}
+
+.\[\&\>svg\]\:size-3\.5 > svg {
+  width: 14px;
+  height: 14px;
 }
 
 .\[\&\>svg\]\:size-4 > svg {

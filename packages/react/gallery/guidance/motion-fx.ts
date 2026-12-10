@@ -127,6 +127,28 @@ const motionFx: GuidanceMap = {
     avoid: ['盘面上的控件用扁平的 token，不要浮雕。'],
     a11y: ['浮雕只是阴影，文字对比仍按文字色与底色算；石膏的 SVG 滤镜 aria-hidden。'],
   },
+  'agent-map': {
+    aliases: ['agent-map', 'AgentMap', 'Agent map', 'IconMCP card', '自动化地图', '运行地图', 'Automation monitor'],
+    use: [
+      '放运行中心、首页：24 小时自动化在跑时，一眼看出哪些 agent、策略在动，动了什么。',
+      '数据全由调用方传：cells（二维状态网格或 (x, y, state) 列表）、agents（坐标是网格单位）、counters（1 到 3 个）、activity（新的在前）、labels。',
+      'agents 的顺序就是优先级：挤的时候前面的先留名字，后面的折进「+N」；把正在出事、正在跑的排前面。',
+      '状态只有四种：idle 中性、running 铬绿（ok）、changed 土黄（warn）、error 玫瑰茜红（danger），颜色走 lib/severity，不另配色。',
+      '名字胶囊最宽 132px，超出省略号；完整名字在圆点按钮的读屏名里。',
+      '1 秒内的多次更新不播动效、直接到位：推数据的节奏放在 1 秒以上，才看得到参与者滑过去、动态落下来。',
+      '计数的值右对齐、至少留 7 个字宽；超过 7 位会变宽一次，量级稳定的场合可以先 formatValue 成缩写。',
+    ],
+    avoid: [
+      '不拿它当告警：要人处理的事走 Alert / Toast，这里只着色。',
+      '不放几百个参与者：大部分会折进「+N」；分区或改用表格。',
+    ],
+    a11y: [
+      '整件是带读屏名（labels.title）的 section；像素格与引线 aria-hidden，名字胶囊 aria-hidden（圆点按钮里有同一个名字）。',
+      '每个参与者是一个按钮，读「名字, 状态」，aria-pressed 表示选中；Tab 依次走，Enter / 空格选中。',
+      '最近动态在 role=log、aria-live=polite 里，新条目会被读出来，不打断当前朗读。',
+      '减少动态效果（data-motion=reduce）时不滑、不进场、计数不滚，直接换到新值。',
+    ],
+  },
   'holo-depth': {
     aliases: ['holo-depth', 'Holographic depth', 'HOLO · DEPTH', '全息盘口', 'Order book hologram', '2.5D parallax'],
     use: [

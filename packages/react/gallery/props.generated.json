@@ -425,6 +425,40 @@
         }
       ]
     },
+    "AgentCellPoint": {
+      "kind": "type",
+      "source": "src/motion/effect/agent-map-model.ts",
+      "props": [
+        {
+          "name": "x",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "y",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "state",
+          "type": "AgentCellState",
+          "required": true,
+          "description": ""
+        }
+      ]
+    },
+    "AgentCellState": {
+      "kind": "type",
+      "source": "src/motion/effect/agent-map-model.ts",
+      "props": []
+    },
+    "AgentCells": {
+      "kind": "type",
+      "source": "src/motion/effect/agent-map-model.ts",
+      "props": []
+    },
     "AgentCrew": {
       "kind": "component",
       "source": "src/blocks/agent-crew/agent-crew.tsx",
@@ -1150,6 +1184,330 @@
           "type": "AgentLanesLabels",
           "required": true,
           "description": "Texts."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class name on the root."
+        }
+      ]
+    },
+    "AgentMap": {
+      "kind": "component",
+      "source": "src/motion/effect/agent-map.tsx",
+      "props": [
+        {
+          "name": "cells",
+          "type": "AgentCells",
+          "required": true,
+          "description": "The pixel field: a row-major grid of states, or a list of `(x, y, state)` (unlisted cells are idle)."
+        },
+        {
+          "name": "cols",
+          "type": "number",
+          "required": false,
+          "description": "Columns; required for the list form unless the largest x + 1 is right."
+        },
+        {
+          "name": "rows",
+          "type": "number",
+          "required": false,
+          "description": "Rows."
+        },
+        {
+          "name": "agents",
+          "type": "readonly AgentMapAgent[]",
+          "required": true,
+          "description": "Participants, in priority order (earlier ones keep their label when space runs out)."
+        },
+        {
+          "name": "counters",
+          "type": "readonly AgentMapCounter[]",
+          "required": false,
+          "default": "[]",
+          "description": "One to three counters; extra ones are ignored."
+        },
+        {
+          "name": "activity",
+          "type": "readonly AgentMapActivity[]",
+          "required": false,
+          "default": "[]",
+          "description": "Recent activity, newest first."
+        },
+        {
+          "name": "maxActivity",
+          "type": "number",
+          "required": false,
+          "default": "3",
+          "description": "How many activity lines to show (default 3)."
+        },
+        {
+          "name": "pitch",
+          "type": "number",
+          "required": false,
+          "default": "DOT_PITCH",
+          "description": "Distance between cell centers in px (default 6, the dot-matrix pitch)."
+        },
+        {
+          "name": "formatValue",
+          "type": "(value: number) => string",
+          "required": false,
+          "default": "defaultFormat",
+          "description": "Formats counter values (default: en-US grouping)."
+        },
+        {
+          "name": "selected",
+          "type": "string | null",
+          "required": false,
+          "description": "Selected agent id (controlled)."
+        },
+        {
+          "name": "defaultSelected",
+          "type": "string | null",
+          "required": false,
+          "default": "null",
+          "description": "Initially selected agent id (uncontrolled)."
+        },
+        {
+          "name": "onSelectedChange",
+          "type": "(id: string | null) => void",
+          "required": false,
+          "description": "Called when the selection changes."
+        },
+        {
+          "name": "labels",
+          "type": "AgentMapLabels",
+          "required": true,
+          "description": "Every visible or spoken string."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class name on the root."
+        }
+      ]
+    },
+    "AgentMapActivity": {
+      "kind": "type",
+      "source": "src/motion/effect/agent-map.tsx",
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "who",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "verb",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "what",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "at",
+          "type": "string",
+          "required": true,
+          "description": ""
+        }
+      ]
+    },
+    "AgentMapAgent": {
+      "kind": "type",
+      "source": "src/motion/effect/agent-map.tsx",
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "x",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "y",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "state",
+          "type": "AgentCellState",
+          "required": true,
+          "description": ""
+        }
+      ]
+    },
+    "AgentMapCounter": {
+      "kind": "type",
+      "source": "src/motion/effect/agent-map.tsx",
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "icon",
+          "type": "ReactNode",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "value",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": ""
+        }
+      ]
+    },
+    "AgentMapLabels": {
+      "kind": "type",
+      "source": "src/motion/effect/agent-map.tsx",
+      "props": [
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name of the whole map."
+        },
+        {
+          "name": "activity",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name of the activity log."
+        },
+        {
+          "name": "states",
+          "type": "Record<AgentCellState, string>",
+          "required": true,
+          "description": "State names, read after an agent's name."
+        },
+        {
+          "name": "more",
+          "type": "(count: number) => string",
+          "required": true,
+          "description": "Text of the collapsed-labels badge, e.g."
+        },
+        {
+          "name": "empty",
+          "type": "string",
+          "required": true,
+          "description": "Shown in place of the map when there are no cells."
+        }
+      ]
+    },
+    "AgentMapProps": {
+      "kind": "type",
+      "source": "src/motion/effect/agent-map.tsx",
+      "props": [
+        {
+          "name": "cells",
+          "type": "AgentCells",
+          "required": true,
+          "description": "The pixel field: a row-major grid of states, or a list of `(x, y, state)` (unlisted cells are idle)."
+        },
+        {
+          "name": "cols",
+          "type": "number",
+          "required": false,
+          "description": "Columns; required for the list form unless the largest x + 1 is right."
+        },
+        {
+          "name": "rows",
+          "type": "number",
+          "required": false,
+          "description": "Rows."
+        },
+        {
+          "name": "agents",
+          "type": "readonly AgentMapAgent[]",
+          "required": true,
+          "description": "Participants, in priority order (earlier ones keep their label when space runs out)."
+        },
+        {
+          "name": "counters",
+          "type": "readonly AgentMapCounter[]",
+          "required": false,
+          "description": "One to three counters; extra ones are ignored."
+        },
+        {
+          "name": "activity",
+          "type": "readonly AgentMapActivity[]",
+          "required": false,
+          "description": "Recent activity, newest first."
+        },
+        {
+          "name": "maxActivity",
+          "type": "number",
+          "required": false,
+          "description": "How many activity lines to show (default 3)."
+        },
+        {
+          "name": "pitch",
+          "type": "number",
+          "required": false,
+          "description": "Distance between cell centers in px (default 6, the dot-matrix pitch)."
+        },
+        {
+          "name": "formatValue",
+          "type": "(value: number) => string",
+          "required": false,
+          "description": "Formats counter values (default: en-US grouping)."
+        },
+        {
+          "name": "selected",
+          "type": "string | null",
+          "required": false,
+          "description": "Selected agent id (controlled)."
+        },
+        {
+          "name": "defaultSelected",
+          "type": "string | null",
+          "required": false,
+          "description": "Initially selected agent id (uncontrolled)."
+        },
+        {
+          "name": "onSelectedChange",
+          "type": "(id: string | null) => void",
+          "required": false,
+          "description": "Called when the selection changes."
+        },
+        {
+          "name": "labels",
+          "type": "AgentMapLabels",
+          "required": true,
+          "description": "Every visible or spoken string."
         },
         {
           "name": "className",

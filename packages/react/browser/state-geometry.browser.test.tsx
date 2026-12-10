@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, test } from 'vite-plus/test'
 import { userEvent } from 'vite-plus/test/browser'
 import { useLayoutEffect, useState, type Dispatch, type ReactNode, type SetStateAction } from 'react'
 import {
+  AgentMap,
   Button,
   Collapsible,
   CollapsibleContent,
@@ -41,6 +42,8 @@ import { AwaySummaryUsage } from '../gallery/usage/AwaySummaryUsage.tsx'
 import { DataGridUsage } from '../gallery/usage/DataGridUsage.tsx'
 import { HoloDepthUsage } from '../gallery/usage/HoloDepthUsage.tsx'
 import { mount } from './render.tsx'
+import { AGENT_MAP_LABELS } from '../gallery/pages/agent-map.tsx'
+import type { AgentMapActivity, AgentMapAgent, AgentMapCounter } from '../src/index.ts'
 
 // render.tsx 在根上写 data-motion="system"；量的是默认的完整动效，每条先删、测完还原。
 beforeEach(() => {
@@ -828,5 +831,107 @@ describe('HUD 套件：视差按深度、取景框不挪自己', () => {
     expect(Math.min(...cornerLeft), '左上角从外侧进来').toBeLessThan(-1)
     expect(Math.min(...cornerLeft)).toBeGreaterThanOrEqual(-8.5)
     expect(Math.abs(corner().left - cornerBefore.left), '锁定后回到原位').toBeLessThan(0.5)
+  })
+})
+
+// AgentMap（#373）：计数变长不挤邻居；新动态进来时旧条目逐帧下移；参与者移动时标签逐帧滑过去（settle 弹簧，不瞬移）。
+describe('AgentMap：计数不挤邻居、动态补位连续、参与者滑动连续', () => {
+  const GRID = { cols: 30, rows: 12 }
+  const mapOf = (agents: AgentMapAgent[], counters: AgentMapCounter[], activity: AgentMapActivity[]) => (
+    <AgentMap
+      cells={[]}
+      cols={GRID.cols}
+      rows={GRID.rows}
+      agents={agents}
+      counters={counters}
+      activity={activity}
+      labels={AGENT_MAP_LABELS}
+    />
+  )
+  const AGENT: AgentMapAgent = { id: 'grid', name: 'grid-mm', x: 2, y: 5, state: 'running' }
+  const item = (id: string): AgentMapActivity => ({ id, who: 'grid-mm', verb: 'tuned', what: id, at: '02:15' })
+
+  test('计数从 999 变到 1,000：计数后面的兄弟元素（说明、下一个计数）left 不变', async () => {
+    const counters = (v: number): AgentMapCounter[] => [
+      { id: 'fixes', value: v, label: 'fixes' },
+      { id: 'additions', value: 2550, label: 'additions' },
+    ]
+    const c = controlled(999, (v) => mapOf([AGENT], counters(v), []))
+    await mount(c.node)
+    const label = () => document.querySelectorAll<HTMLElement>('[data-slot="agent-map-counter-label"]')[0]!
+    const next = () => document.querySelectorAll<HTMLElement>('[data-slot="agent-map-counter"]')[1]!
+    const before = { label: rect(label()).left, next: rect(next()).left }
+    c.set(1000)
+    const lefts = await sample(() => rect(label()).left, 500)
+    const nexts = await sample(() => rect(next()).left, 300)
+    expect(q('[data-slot="agent-map-counter-value"]').textContent).toBe('1,000')
+    expect(new Set(lefts), '说明的 left 每一帧都没变').toEqual(new Set([before.label]))
+    expect(new Set(nexts), '下一个计数的 left 每一帧都没变').toEqual(new Set([before.next]))
+  })
+
+  test('新动态进来：已有条目逐帧连续下移一行，不在一帧里跳到位', async () => {
+    const c = controlled([item('a1'), item('a0')], (activity) => mapOf([AGENT], [], activity))
+    await mount(c.node)
+    const list = q('[data-slot="agent-map-activity"] ul')
+    const top = () => {
+      const row = [...document.querySelectorAll<HTMLElement>('[data-slot="agent-map-activity-item"]')].find((el) =>
+        el.textContent?.includes('a1'),
+      )!
+      return rect(row).top - rect(list).top
+    }
+    const start = top()
+    c.set([item('a2'), item('a1'), item('a0')])
+    const tops = await sample(top, 900)
+    const end = tops.at(-1)!
+    const distance = end - start
+    expect(distance, '下移了一行').toBeGreaterThan(10)
+    const between = tops.filter((t) => t > start + 0.5 && t < end - 0.5)
+    expect(between.length, '中间至少经过 3 帧').toBeGreaterThanOrEqual(3)
+    expect(maxStep([start, ...tops]), '相邻两帧最大跳变不到一半路程').toBeLessThan(distance / 2)
+  })
+
+  test('参与者移动：名字标签逐帧连续移动到新位置（settle 弹簧）', async () => {
+    const c = controlled(2, (x) => mapOf([{ ...AGENT, x }], [], []))
+    await mount(c.node)
+    const field = q('[data-slot="agent-map-field"]')
+    const left = () => rect(q('[data-slot="agent-map-label"]')).left - rect(field).left
+    const dot = () => rect(q('[data-slot="agent-map-agent"]')).left - rect(field).left
+    const start = { label: left(), dot: dot() }
+    c.set(14)
+    const lefts = await sample(left, 1200)
+    const end = lefts.at(-1)!
+    // 12 格 × 6px = 72px。
+    expect(end - start.label).toBeCloseTo(72, 0)
+    expect(dot() - start.dot).toBeCloseTo(72, 0)
+    const between = lefts.filter((x) => x > start.label + 0.5 && x < end - 0.5)
+    expect(between.length, '中间至少经过 5 帧').toBeGreaterThanOrEqual(5)
+    expect(maxStep([start.label, ...lefts]), '相邻两帧最大跳变不到一半路程').toBeLessThan(36)
+  })
+
+  test('减少动态效果（data-motion=reduce）：参与者直接到位', async () => {
+    document.documentElement.dataset.motion = 'reduce'
+    const c = controlled(2, (x) => mapOf([{ ...AGENT, x }], [], []))
+    await mount(c.node)
+    const field = q('[data-slot="agent-map-field"]')
+    const left = () => rect(q('[data-slot="agent-map-label"]')).left - rect(field).left
+    const start = left()
+    c.set(14)
+    // 100ms：弹簧（settle 约 783ms）此时还在半路，直接到位的已经到了。
+    await wait(100)
+    expect(left() - start).toBeCloseTo(72, 0)
+  })
+
+  test('高频刷新（1 秒内第二次移动）：直接到位，不播弹簧', async () => {
+    const c = controlled(2, (x) => mapOf([{ ...AGENT, x }], [], []))
+    await mount(c.node)
+    const field = q('[data-slot="agent-map-field"]')
+    const left = () => rect(q('[data-slot="agent-map-label"]')).left - rect(field).left
+    const start = left()
+    c.set(8)
+    await wait(200)
+    c.set(14)
+    // 100ms：弹簧（settle 约 783ms）此时还在半路，直接到位的已经到了。
+    await wait(100)
+    expect(left() - start).toBeCloseTo(72, 0)
   })
 })

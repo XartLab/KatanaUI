@@ -6817,6 +6817,50 @@
       ]
     },
     {
+      "name": "agent-map-model",
+      "type": "registry:lib",
+      "title": "Agent Map Model",
+      "description": "AgentMap 的纯函数（#373）：像素场的整理与画法选择（超过 64 × 64 格用 canvas）、网格坐标换算、名字标签的避让布局与密度上限。",
+      "registryDependencies": [
+        "@katana/severity"
+      ],
+      "files": [
+        {
+          "path": "src/motion/effect/agent-map-model.ts",
+          "type": "registry:lib",
+          "target": "~/src/katana/ui/motion/effect/agent-map-model.ts"
+        }
+      ]
+    },
+    {
+      "name": "agent-map",
+      "type": "registry:component",
+      "title": "Agent Map",
+      "description": "KATANA 24 小时自动化监控的一块面：像素场按 空闲 / 在跑 / 新改动 / 出错 给每格上色（lib/severity 的 neutral / ok / warn / danger），上面散着带名字的参与者（agent、策略、worker），下面 1 到 3 个滚动计数和最近几条动态，一眼看出谁在动、动了什么。参与者换位置用 settle 弹簧滑过去，名字标签自动避让（不出界、互不压住，挤不下的收进「+N」）。放进运行中心、首页。功能照 Dash 的 IconMCP 动效卡，样子与动法是我们的。",
+      "dependencies": [
+        "motion@14.9.0"
+      ],
+      "registryDependencies": [
+        "@katana/agent-map-model",
+        "@katana/cn",
+        "@katana/dot-matrix",
+        "@katana/focus",
+        "@katana/live",
+        "@katana/motion",
+        "@katana/motion-preference",
+        "@katana/rolling-text",
+        "@katana/severity",
+        "@katana/text-measure"
+      ],
+      "files": [
+        {
+          "path": "src/motion/effect/agent-map.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/motion/effect/agent-map.tsx"
+        }
+      ]
+    },
+    {
       "name": "border-beam",
       "type": "registry:component",
       "title": "Border Beam",

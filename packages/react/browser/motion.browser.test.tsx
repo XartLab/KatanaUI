@@ -31,6 +31,7 @@ import { DrawingCursorUsage } from '../gallery/usage/DrawingCursorUsage.tsx'
 import { HolographicFoilUsage } from '../gallery/usage/HolographicFoilUsage.tsx'
 import { HoloDepthUsage } from '../gallery/usage/HoloDepthUsage.tsx'
 import { HudKitUsage } from '../gallery/usage/HudKitUsage.tsx'
+import { AgentMapUsage } from '../gallery/usage/AgentMapUsage.tsx'
 import { EmbossSurfaceUsage } from '../gallery/usage/EmbossSurfaceUsage.tsx'
 import { MagneticFieldUsage } from '../gallery/usage/MagneticFieldUsage.tsx'
 import { BorderBeamUsage } from '../gallery/usage/BorderBeamUsage.tsx'
@@ -242,6 +243,7 @@ for (const theme of ['graphite', 'console'] as const) {
           </HudBrackets>
         </HudStage>,
       ))
+    test('agent-map', () => shot('agent-map', <AgentMapUsage />))
     test('emboss-surface', () => shot('emboss-surface', <EmbossSurfaceUsage />))
     test('magnetic-field', () => shot('magnetic-field', <MagneticFieldUsage />))
     // skipped: beam keeps animating under reduced motion; no stable frame

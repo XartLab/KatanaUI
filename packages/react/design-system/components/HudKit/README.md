@@ -10,9 +10,23 @@
 
 其余属性透传给根元素（div 或 section）。tone 传给里面所有件（件自己给了 tone 的以自己的为准）。
 
+| 属性 | 类型 | 默认 | 说明 |
+| --- | --- | --- | --- |
+| `as` | `'div' \| 'section'` | `'div'` | Root element. |
+| `tone` | `HudTone` | `'cyan'` | Colour scheme for every part inside. |
+| `shift` | `number` | `HUD_SHIFT_PX` | Shift of a depth-1 layer at the stage edge, in px. |
+| `children` | `ReactNode` | — | The layers and overlays on the stage. |
+| `ref` | `Ref<HTMLElement>` | — | Ref to the root element (for measuring the stage). |
+
 ### HudLayer
 
 其余属性透传给 motion.div；平移归视差，style 里不要写 transform。
+
+| 属性 | 类型 | 默认 | 说明 |
+| --- | --- | --- | --- |
+| `depth` * | `number` | — | 0 (does not move) to 1 (nearest). |
+| `defocus` | `boolean` | — | Blur and fade the layer (the nearest one, by default when depth is 1). |
+| `style` | `CSSProperties` | — | Inline style; `transform` / `translate` are the layer's own (parallax). |
 
 ### useHudParallax
 
@@ -22,33 +36,93 @@
 
 其余属性透传给外层 div。
 
+| 属性 | 类型 | 默认 | 说明 |
+| --- | --- | --- | --- |
+| `title` | `ReactNode` | — | Heading at the top; omit for a panel without one. |
+| `titleAs` | `'h2' \| 'h3' \| 'h4' \| 'p'` | `'h3'` | Heading element for the title. |
+| `skew` | `number` | `0` | Vertical skew in degrees (e.g. |
+| `tone` | `HudTone` | — | Colour scheme; defaults to the enclosing HudStage, else cyan. |
+
 ### HudReadout
 
 其余属性透传给 dl。
+
+| 属性 | 类型 | 默认 | 说明 |
+| --- | --- | --- | --- |
+| `rows` * | `readonly HudReadoutRow[]` | — | Label and value per row; values use tabular figures and are right-aligned. |
+| `tone` | `HudTone` | — | Colour scheme; defaults to the enclosing HudStage, else cyan. |
 
 ### HudCallout
 
 其余属性透传给 svg；父元素要 position: relative。
 
+| 属性 | 类型 | 默认 | 说明 |
+| --- | --- | --- | --- |
+| `scale` | `number \| string \| undefined` | `1` | Size of the ring and its gap. |
+| `x` * | `number` | — | Anchor x inside the parent: px, or a 0–1 fraction of the parent's width with `units="fraction"`. |
+| `y` * | `number` | — | Anchor y inside the parent: px, or a 0–1 fraction of the parent's height with `units="fraction"`. |
+| `units` | `'px' \| 'fraction'` | `'px'` | How x and y are read: px (default) or fraction. |
+| `label` * | `string` | — | Text on the leader line; also the accessible name. |
+| `ring` | `boolean` | `true` | Draw the ring at the anchor (default true). |
+| `spin` | `boolean` | `false` | Spinning dashed ring around the anchor (decorative loop, stops under reduced motion). |
+| `variant` | `'ink' \| 'accent'` | `'ink'` | ink (default): bright label; accent: the accent colour with the line at half opacity. |
+| `tone` | `HudTone` | — | Colour scheme; defaults to the enclosing HudStage, else cyan. |
+
 ### HudCalloutMark
 
 svg 片段，放进你自己的 <svg>（图表、HoloDepth）。
+
+| 属性 | 类型 | 默认 | 说明 |
+| --- | --- | --- | --- |
+| `x` * | `number` | — | Anchor x, in the host svg's pixels. |
+| `y` * | `number` | — | Anchor y, in the host svg's pixels. |
+| `label` * | `string` | — | Text on the leader line. |
+| `width` * | `number` | — | Width of the host, to flip the leader left when the label would overflow. |
+| `ring` | `boolean` | `true` | Draw the ring at the anchor; the leader then starts outside it. |
+| `scale` | `number` | `1` | Size of the ring and its gap. |
+| `variant` | `'ink' \| 'accent'` | `'ink'` | ink (default): bright label; accent: the accent colour, line at half opacity (for highlights such as a wall). |
+| `part` | `'all' \| 'static' \| 'spin'` | `'all'` | Which part to draw. |
+| `legacy` | `boolean` | `false` | HoloDepth's original layout (#371): every character counts 8px, a flipped leader still leaves from the right of the ring, and a flipped label is not kept inside the left edge. |
+| `className` | `string` | — | Extra class on the group. |
 
 ### HudRings
 
 其余属性透传给 svg。
 
+| 属性 | 类型 | 默认 | 说明 |
+| --- | --- | --- | --- |
+| `tilt` | `number` | `0.35` | Vertical squash: 1 is a circle seen from above, 0.35 (default) a base seen at an angle. |
+| `spin` | `boolean` | `true` | Spin the outer dashed ring. |
+| `tone` | `HudTone` | — | Colour scheme; defaults to the enclosing HudStage, else cyan. |
+
 ### HudRingsMark
 
 svg 片段，接受 ringsGeometry 算好的几何（可以是你自己的投影）。
+
+| 属性 | 类型 | 默认 | 说明 |
+| --- | --- | --- | --- |
+| `geometry` * | `HudRingsGeometry` | — | Paths from `ringsGeometry`. |
+| `part` | `'all' \| 'static' \| 'spin'` | `'all'` | `all` (default); `static` leaves out the spinning ring, `spin` draws only it (own svg layer). |
 
 ### HudScan
 
 其余属性透传给叠层 div；父元素要 position: relative。
 
+| 属性 | 类型 | 默认 | 说明 |
+| --- | --- | --- | --- |
+| `lines` | `boolean` | `true` | Static scan lines. |
+| `sweep` | `boolean` | `true` | A band of light sweeping top to bottom. |
+| `flicker` | `boolean` | `false` | Flicker the whole overlay. |
+| `tone` | `HudTone` | — | Colour scheme; defaults to the enclosing HudStage, else cyan. |
+
 ### HudBrackets
 
 其余属性透传给外层 span。
+
+| 属性 | 类型 | 默认 | 说明 |
+| --- | --- | --- | --- |
+| `lockKey` | `string \| number` | — | Change it when the framed target changes (e.g. |
+| `tone` | `HudTone` | — | Colour scheme; defaults to the enclosing HudStage, else cyan. |
 
 ### 纯函数
 
