@@ -29,16 +29,16 @@ export type SegmentCounterProps = {
   className?: string
 }
 
-/** 七段：终末地计数器的量（字宽 0.63、段厚 0.2、倾斜 tan 10° = 0.176、缝 0.025、字距 0.04）。 */
-const SEVEN_SHAPE: SegmentShape = { width: 0.63, stem: 0.2, bar: 0.2, gap: 0.025, slant: 0.176, space: 0.04, dot: 0.2 }
+/** 七段：终末地计数器的字宽 0.63 与倾斜 tan 10°；段厚 0.2、字距 0.04 小字号下糊成一团（#384 审查），改为段厚 0.15、缝 0.04、字距 0.14。 */
+const SEVEN_SHAPE: SegmentShape = { width: 0.6, stem: 0.15, bar: 0.14, gap: 0.04, slant: 0.176, space: 0.14, dot: 0.15 }
 /** 十四段：段要给斜段让地方，比七段细、宽一点。 */
 const FOURTEEN_SHAPE: SegmentShape = {
   width: 0.7,
-  stem: 0.11,
-  bar: 0.1,
-  gap: 0.025,
+  stem: 0.1,
+  bar: 0.09,
+  gap: 0.035,
   slant: 0.176,
-  space: 0.08,
+  space: 0.14,
   dot: 0.14,
 }
 const DEFAULT_GHOST = 0.08

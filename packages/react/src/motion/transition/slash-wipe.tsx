@@ -24,6 +24,8 @@ export type SlashWipeProps = {
   onRest?: () => void
   /** Extra classes for the wrapper. */
   className?: string
+  /** Draw one fixed frame (phase and progress 0–1) instead of playing: for docs and screenshots. */
+  still?: { phase: SlashPhase; progress: number }
 }
 
 const DEFAULT_BANDS = 6
@@ -45,6 +47,7 @@ export function SlashWipe({
   color = 'var(--accent)',
   onRest,
   className,
+  still,
 }: SlashWipeProps) {
   const hostRef = useRef<HTMLDivElement>(null)
   const previousKey = useRef(transitionKey)
@@ -120,16 +123,17 @@ export function SlashWipe({
   }, [transitionKey, reduced])
 
   const { w, h } = size
+  const shown = still ?? frame
   const polygons =
-    frame && w > 0 && h > 0
-      ? slashBands(frame.progress, frame.phase, count, w, h, direction).map((band) => bandPolygon(band, h))
+    shown && w > 0 && h > 0
+      ? slashBands(shown.progress, shown.phase, count, w, h, direction).map((band) => bandPolygon(band, h))
       : []
 
   return (
     <div
       className={cn('relative isolate overflow-hidden', className)}
       data-slot="slash-wipe"
-      data-transitioning={frame ? frame.phase : undefined}
+      data-transitioning={shown ? shown.phase : undefined}
       ref={hostRef}
     >
       <div className="relative z-0">{rendered}</div>

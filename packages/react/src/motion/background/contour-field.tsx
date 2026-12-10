@@ -31,12 +31,12 @@ export interface ContourFieldProps {
 
 /** 等级相位漂移：每秒移动的等级间距（1 / 40，四十秒走过一个间距）。 */
 export const CONTOUR_DRIFT_PER_SECOND = 1 / 40
-const DEFAULT_LEVELS = 13
+const DEFAULT_LEVELS = 9
 const DEFAULT_SCALE = 0.4
 const DEFAULT_SEED = 1
 const WARP = 0.35
 const ROUGHNESS = 0.5
-const OCTAVES = 4
+const OCTAVES = 3
 /** 采样步长（CSS px）：原版 4px@1080 短边。 */
 const CELL_PX = 4
 /** 线宽（CSS px）：原片 2px@1080 短边，界面尺寸上取 1px。 */

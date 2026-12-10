@@ -43,6 +43,7 @@ import { ChartGroundUsage } from '../gallery/usage/ChartGroundUsage.tsx'
 import { SegmentCounterUsage } from '../gallery/usage/SegmentCounterUsage.tsx'
 import { GeometricTitleUsage } from '../gallery/usage/GeometricTitleUsage.tsx'
 import { SlashWipeUsage } from '../gallery/usage/SlashWipeUsage.tsx'
+import { SlashWipe } from '../src/index'
 import { AsciiRender, DitherImage, GooeyPopover, Orb, ScrollImageReveal, TextSwap, WordBuild } from '../src/index.ts'
 import { MessageCircle } from 'lucide-react'
 import { mount } from './render.tsx'
@@ -195,6 +196,15 @@ for (const theme of ['graphite', 'console'] as const) {
     test('chart-ground', () => shot('chart-ground', <ChartGroundUsage />))
     test('segment-counter', () => shot('segment-counter', <SegmentCounterUsage />))
     test('geometric-title', () => shot('geometric-title', <GeometricTitleUsage />))
-    test('slash-wipe', () => shot('slash-wipe', <SlashWipeUsage />))
+    test('slash-wipe', () =>
+      shot(
+        'slash-wipe',
+        <>
+          <SlashWipeUsage />
+          <SlashWipe still={{ phase: 'in', progress: 0.55 }} transitionKey="still">
+            <div style={{ padding: 16, height: 96 }}>Chapter 1</div>
+          </SlashWipe>
+        </>,
+      ))
   })
 }

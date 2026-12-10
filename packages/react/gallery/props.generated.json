@@ -57289,6 +57289,12 @@
           "type": "string",
           "required": false,
           "description": "Extra classes for the wrapper."
+        },
+        {
+          "name": "still",
+          "type": "{ phase: SlashPhase; progress: number }",
+          "required": false,
+          "description": "Draw one fixed frame (phase and progress 0–1) instead of playing: for docs and screenshots."
         }
       ]
     },
@@ -57337,6 +57343,12 @@
           "type": "string",
           "required": false,
           "description": "Extra classes for the wrapper."
+        },
+        {
+          "name": "still",
+          "type": "{ phase: SlashPhase; progress: number }",
+          "required": false,
+          "description": "Draw one fixed frame (phase and progress 0–1) instead of playing: for docs and screenshots."
         }
       ]
     },

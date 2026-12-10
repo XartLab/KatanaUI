@@ -17,6 +17,7 @@ transitionKey 一变，6 条 45°（// 的角度）斜带从左上到右下错�
 | `color` | `string` | `'var(--accent)'` | Band colour: any CSS colour or var(--token). |
 | `onRest` | `() => void` | — | Called once the new content is in place and the bands are gone. |
 | `className` | `string` | — | Extra classes for the wrapper. |
+| `still` | `{ phase: SlashPhase; progress: number }` | — | Draw one fixed frame (phase and progress 0–1) instead of playing: for docs and screenshots. |
 
 ## Usage
 

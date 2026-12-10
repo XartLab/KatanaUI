@@ -962,7 +962,7 @@ export function ContourFieldDemo() {
       </Row>
       <div style={SCENE_GRID}>
         <Scene name="13 条等级 · 方格 · 第 6 条标强调色">
-          <ContourField accentLevel={6} className="gal-fx-fill" paused={paused} seed={seed}>
+          <ContourField accentLevel={7} className="gal-fx-fill" paused={paused} seed={seed}>
             <Caption title="SURVEY 07" note="底只当底，字放在上面。" />
           </ContourField>
         </Scene>
@@ -1118,6 +1118,11 @@ export function SlashWipeDemo() {
         <Cell name="12 条 · 反向">
           <SlashWipe bands={12} className="gal-fx-w" direction="left" transitionKey={index}>
             {panel(CHAPTERS[index]!)}
+          </SlashWipe>
+        </Cell>
+        <Cell name="定格：盖到一半（still）">
+          <SlashWipe className="gal-fx-w" still={{ phase: 'in', progress: 0.55 }} transitionKey="still">
+            {panel(CHAPTERS[0]!)}
           </SlashWipe>
         </Cell>
         <Cell name="减少动态效果：直接换">
