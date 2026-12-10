@@ -145,6 +145,7 @@ export function AiToolCall({
         bare
         slot="ai-tool-call-trigger"
         className={cn(
+          'k-press-flat',
           'flex w-full items-center gap-2.5 px-3 py-2 text-left enabled:cursor-pointer',
           'transition-colors duration-(--dur-hover) ease-(--ease-hover) enabled:hover:bg-surface-2',
           focusRing,

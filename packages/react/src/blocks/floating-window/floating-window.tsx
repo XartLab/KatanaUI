@@ -281,7 +281,7 @@ function FloatLayer({
       }}
     >
       <header className="k-float-bar">
-        <button
+        <button /* motion-ok: 浮窗的拖拽手柄，拖拽手柄不给按下态 */
           type="button"
           data-slot="floating-handle"
           className={cn('k-float-handle', focusRingInset)}

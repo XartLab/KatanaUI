@@ -129,7 +129,7 @@ export function RowActions({
         <button
           key={item.key}
           type="button"
-          className="k-row-action"
+          className="k-row-action k-press-flat"
           data-action={item.key}
           aria-label={item.label}
           title={item.shortcut ? `${item.label} (${item.shortcut})` : item.label}

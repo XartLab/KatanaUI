@@ -94,6 +94,7 @@ export function MorphSurface({
           onClick={() => set(true)}
           tabIndex={open ? -1 : 0}
           className={cn(
+            'k-press-flat',
             'k-text-data flex h-11 shrink-0 cursor-pointer items-center gap-2 px-3 whitespace-nowrap text-ink-2 hover:text-ink',
             focusRing,
             open && 'pointer-events-none opacity-0',

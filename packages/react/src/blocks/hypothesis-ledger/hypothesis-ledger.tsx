@@ -218,7 +218,7 @@ function Row({
         : labels.date(h.deadline)
   return (
     <div className="k-hl-row-wrap" data-status={status}>
-      <button
+      <button /* motion-ok: 整行可点的表格行（假设台账行），不下沉 */
         type="button"
         className="k-hl-row"
         aria-expanded={open}

@@ -158,7 +158,7 @@ export function HeatmapToolbar({
       {labels.copyImage && onCopyImage ? (
         <button
           type="button"
-          className="k-mheat-fullscreen k-mheat-copy"
+          className="k-mheat-fullscreen k-mheat-copy k-press-flat"
           data-slot="heatmap-copy-image"
           data-copy-image="skip"
           aria-label={labels.copyImage}
@@ -172,7 +172,7 @@ export function HeatmapToolbar({
         <button
           type="button"
           data-copy-image="skip"
-          className="k-mheat-fullscreen"
+          className="k-mheat-fullscreen k-press-flat"
           data-slot="heatmap-fullscreen"
           aria-label={labels.fullscreen}
           title={labels.fullscreen}
@@ -217,7 +217,12 @@ export function HeatmapToolbar({
         </>
       ) : null}
       {onOpenInScreener && labels.openInScreener ? (
-        <button type="button" className="k-mheat-open" data-slot="heatmap-open-screener" onClick={onOpenInScreener}>
+        <button
+          type="button"
+          className="k-mheat-open k-press"
+          data-slot="heatmap-open-screener"
+          onClick={onOpenInScreener}
+        >
           {labels.openInScreener}
         </button>
       ) : null}

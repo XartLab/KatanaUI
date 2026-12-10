@@ -170,6 +170,7 @@ export function GooeyPopover({
         aria-expanded={open}
         onClick={() => set(!open)}
         className={cn(
+          'k-press-flat',
           'relative z-10 flex cursor-pointer items-center justify-center rounded-full text-ink-2 hover:text-ink',
           focusRing,
         )}

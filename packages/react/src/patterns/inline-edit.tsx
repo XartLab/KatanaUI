@@ -280,7 +280,7 @@ export function InlineEdit({
           <button
             ref={display}
             type="button"
-            className="k-inedit-display"
+            className="k-inedit-display k-press-flat"
             disabled={disabled}
             aria-label={`${label}: ${shown || placeholder}`}
             aria-describedby={describedBy}
@@ -335,7 +335,11 @@ export function InlineEdit({
         <p id={messageId} className="k-inedit-message" data-tone={message.tone}>
           {message.text}
           {message.tone === 'failed' && failed !== null ? (
-            <button type="button" className="k-inedit-retry" onClick={() => startEdit(failed.length, failed)}>
+            <button
+              type="button"
+              className="k-inedit-retry k-press-flat"
+              onClick={() => startEdit(failed.length, failed)}
+            >
               {labels.retry}
             </button>
           ) : null}

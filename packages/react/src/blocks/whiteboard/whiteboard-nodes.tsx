@@ -97,6 +97,7 @@ function Tools({ id, selected }: { id: string; selected: boolean }) {
   return (
     <NodeToolbar isVisible={selected} position={Position.Top} className="k-wb-node-tools">
       <button
+        className="k-press-flat"
         type="button"
         aria-label={board.labels.duplicate}
         title={board.labels.duplicate}
@@ -105,6 +106,7 @@ function Tools({ id, selected }: { id: string; selected: boolean }) {
         <Copy aria-hidden />
       </button>
       <button
+        className="k-press-flat"
         type="button"
         aria-label={board.labels.selectDownstream}
         title={board.labels.selectDownstream}
@@ -113,6 +115,7 @@ function Tools({ id, selected }: { id: string; selected: boolean }) {
         <GitBranch aria-hidden />
       </button>
       <button
+        className="k-press-flat"
         type="button"
         aria-label={board.labels.delete}
         title={board.labels.delete}

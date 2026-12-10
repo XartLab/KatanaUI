@@ -339,6 +339,7 @@ const ToolPalette = ({ brush, colorIndex, labels, onSelectBrush, onSelectColor, 
               aria-label={labels.color(index)}
               aria-pressed={isSelected}
               className={cn(
+                'k-press-flat',
                 'relative flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-full',
                 'shadow-[inset_0_0_0_1px_var(--line-200)] outline-none',
                 'focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface-0',
@@ -380,6 +381,7 @@ const ToolPalette = ({ brush, colorIndex, labels, onSelectBrush, onSelectColor, 
               aria-keyshortcuts={option.shortcut}
               aria-pressed={isActive}
               className={cn(
+                'k-press-flat',
                 'k-text-caption relative cursor-pointer rounded-[var(--radius-sm)] px-2.5 py-1.5 outline-none',
                 'transition-colors duration-(--dur-hover) ease-(--ease-hover)',
                 'focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-surface-0',

@@ -145,7 +145,7 @@ export function AwaySummary({
         <CollapsibleContent bare>
           <button
             type="button"
-            className="k-away-divider"
+            className="k-away-divider k-press-flat"
             data-slot="away-divider"
             aria-expanded={false}
             onClick={unfold}

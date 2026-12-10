@@ -96,7 +96,12 @@ function TickerEntry({
     </>
   )
   return onSelect ? (
-    <button type="button" className="k-ticker-item" data-slot="ticker-item" onClick={() => onSelect(item)}>
+    <button /* motion-ok: 行情跑马灯里的价格项，gamefeel §2 价格不给按下感 */
+      type="button"
+      className="k-ticker-item"
+      data-slot="ticker-item"
+      onClick={() => onSelect(item)}
+    >
       {body}
     </button>
   ) : (
@@ -176,7 +181,7 @@ export function TickerTape({
       {scrolling ? (
         <button
           type="button"
-          className="k-ticker-toggle"
+          className="k-ticker-toggle k-press"
           data-slot="ticker-toggle"
           aria-label={paused ? labels.resume : labels.pause}
           title={paused ? labels.resume : labels.pause}

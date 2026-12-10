@@ -35,7 +35,7 @@ export function NewsFacets({ facets, shown, onShownChange, picked, onPickedChang
             <PopoverTrigger asChild>
               <button
                 type="button"
-                className="k-news-facet"
+                className="k-news-facet k-press"
                 data-facet={key}
                 data-active={chosen.length > 0 ? '' : undefined}
               >
@@ -105,7 +105,7 @@ export function NewsFacets({ facets, shown, onShownChange, picked, onPickedChang
       {hidden.length > 0 ? (
         <Popover>
           <PopoverTrigger asChild>
-            <button type="button" className="k-news-facet k-news-facet-add" data-slot="news-facet-add">
+            <button type="button" className="k-news-facet k-news-facet-add k-press" data-slot="news-facet-add">
               <PlusIcon size={12} aria-hidden="true" />
               <span>{labels.add}</span>
             </button>
@@ -114,7 +114,12 @@ export function NewsFacets({ facets, shown, onShownChange, picked, onPickedChang
             <ul>
               {hidden.map((f) => (
                 <li key={f.key}>
-                  <button type="button" data-facet-option={f.key} onClick={() => onShownChange([...shown, f.key])}>
+                  <button
+                    className="k-press-flat"
+                    type="button"
+                    data-facet-option={f.key}
+                    onClick={() => onShownChange([...shown, f.key])}
+                  >
                     {f.label}
                   </button>
                 </li>

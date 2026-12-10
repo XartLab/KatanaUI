@@ -169,6 +169,7 @@ export function ExpandableNavbar({
                 onFocus={() => enter(item.id)}
                 onPointerEnter={() => enter(item.id)}
                 className={cn(
+                  'k-press-flat',
                   'k-text-data cursor-pointer rounded-[var(--radius-control)] px-3 py-1.5 transition-colors duration-(--dur-hover) ease-(--ease-hover)',
                   open ? 'bg-alpha-white-8 text-ink' : 'text-ink-3 hover:text-ink',
                   focusRing,

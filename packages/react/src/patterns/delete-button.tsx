@@ -205,7 +205,7 @@ export function DeleteButton({
           aria-expanded={armed}
           disabled={disabled}
           onClick={() => (armed ? resolve('kept', false) : setPhase('armed'))}
-          className={cn(iconButton, phase === 'done' && 'text-danger')}
+          className={cn('k-press-flat', iconButton, phase === 'done' && 'text-danger')}
         >
           {idleIcon}
         </button>
@@ -225,6 +225,7 @@ export function DeleteButton({
                 aria-label={text.confirm}
                 onClick={() => resolve('done', true)}
                 className={cn(
+                  'k-press-flat',
                   iconButton,
                   'text-danger hover:bg-(--k-actionable-negative-background-active) hover:text-danger',
                 )}
@@ -247,7 +248,7 @@ export function DeleteButton({
                 data-slot="delete-button-cancel"
                 aria-label={text.cancel}
                 onClick={() => resolve('kept', true)}
-                className={iconButton}
+                className={cn('k-press-flat', iconButton)}
               >
                 <svg
                   aria-hidden="true"

@@ -319,6 +319,7 @@ export function SymbolSearch({
               inputRef.current?.focus()
             }}
             className={cn(
+              'k-press-flat',
               'absolute top-1/2 right-2 inline-flex size-6 cursor-pointer border-0 bg-transparent p-0 -translate-y-1/2 items-center justify-center rounded-full text-(color:--k-content-secondary-foreground) hover:text-(color:--k-content-primary-foreground)',
               focusRing,
             )}

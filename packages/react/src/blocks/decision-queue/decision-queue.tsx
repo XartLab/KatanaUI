@@ -261,7 +261,7 @@ function OpenCard({
       {detail ? (
         // 展开收起走 Collapsible 的测量高度（theme/motion.css，#353）：可中途掉头，键盘触发直接到位。
         <Collapsible open={detailOpen} onOpenChange={setDetailOpen} className="k-dq-more-wrap">
-          <CollapsibleTrigger bare className="k-dq-more">
+          <CollapsibleTrigger bare className="k-dq-more k-press-flat">
             <ChevronRight size={12} aria-hidden className="k-expand-chevron" />
             {labels.details}
           </CollapsibleTrigger>
@@ -292,7 +292,7 @@ function DoneRow({ item, status, now, labels, renderTarget }: { item: DecisionIt
   const ago = labels.ago(Math.max(0, Math.floor((now - at) / 1000)))
   return (
     <Collapsible open={open} onOpenChange={setOpen} className="k-dq-done">
-      <CollapsibleTrigger bare className="k-dq-row">
+      <CollapsibleTrigger bare className="k-dq-row k-press-flat">
         <ChevronRight size={12} aria-hidden className="k-dq-chevron k-expand-chevron" />
         <Led tone={decisionSeverity(status)} small label={labels.status[status]} />
         <span className="k-dq-result">{labels.status[status]}</span>

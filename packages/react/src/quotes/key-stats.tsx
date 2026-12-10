@@ -60,7 +60,7 @@ export function KeyStats({
     <section className={cn('k-keystats', className)} data-slot="key-stats" aria-label={title}>
       <h3 className="k-keystats-title">
         {onTitle ? (
-          <button type="button" onClick={onTitle}>
+          <button className="k-press-flat" type="button" onClick={onTitle}>
             {title}
             <Chevron />
           </button>
@@ -73,7 +73,7 @@ export function KeyStats({
           <div key={idOf(item)} className="k-keystats-item" data-slot="key-stat" data-key={idOf(item)}>
             <dt>
               {onItem ? (
-                <button type="button" onClick={() => onItem(item)}>
+                <button className="k-press-flat" type="button" onClick={() => onItem(item)}>
                   {item.label}
                   <Chevron />
                 </button>

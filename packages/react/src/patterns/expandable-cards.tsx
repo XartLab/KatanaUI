@@ -94,7 +94,7 @@ export function ExpandableCards({
           >
             <div className="relative flex h-full flex-col justify-between p-4" style={{ width: collapsedWidth }}>
               <h3 className="k-text-title m-0 text-ink">
-                <button
+                <button /* motion-ok: 覆盖整张卡的透明覆盖按钮（after 伪元素撑满卡片），只包一层的 invisible 覆盖按钮 */
                   type="button"
                   aria-expanded={isOpen}
                   onClick={() => toggle(card.id)}

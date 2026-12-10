@@ -127,7 +127,7 @@ export function FloatingNavbar({
                 <button
                   type="button"
                   aria-current={active ? 'page' : undefined}
-                  className={cls}
+                  className={cn('k-press-flat', cls)}
                   onClick={() => select(item)}
                 >
                   {content}

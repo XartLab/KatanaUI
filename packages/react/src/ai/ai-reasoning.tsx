@@ -93,6 +93,7 @@ export function AiReasoning({
         bare
         slot="ai-reasoning-trigger"
         className={cn(
+          'k-press-flat',
           'k-text-data flex w-full cursor-pointer items-center gap-1.5 rounded-[var(--radius-control)] py-1 text-left text-ink-3',
           'transition-colors duration-(--dur-hover) ease-(--ease-hover) hover:text-ink',
           focusRing,

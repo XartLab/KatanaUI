@@ -165,7 +165,7 @@ export function SwitchboardCard({
       type="button"
       aria-label={title}
       onClick={onClick}
-      className={cn('block w-full cursor-pointer border-0 bg-transparent p-0', focusRing)}
+      className={cn('k-press-flat', 'block w-full cursor-pointer border-0 bg-transparent p-0', focusRing)}
     >
       {body}
     </button>
