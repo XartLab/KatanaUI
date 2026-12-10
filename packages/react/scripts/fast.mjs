@@ -105,6 +105,15 @@ else if (lintable.length)
   run('格式（只改了 CSS / JSON，没有可 lint 的文件）', 'pnpm', ['exec', 'vp', 'fmt', '--check', ...lintable])
 run('类型检查（Vite+ 任务缓存，没改就秒过）', 'pnpm', ['exec', 'vp', 'run', 'tsc'])
 run('受影响的单测', 'pnpm', ['exec', 'vp', 'test', 'run', '--changed', base, '--passWithNoTests'])
+// 公开 API 报告（#347 S4，约 8 秒）：改了 src/ 或 package.json 才查；体积预算要打包每个入口，只放在全量门禁（pnpm test）里。
+if (changed.some((f) => f.startsWith('src/') || f === 'package.json'))
+  run(
+    '公开 API 报告',
+    'node',
+    ['scripts/api-report.mjs'],
+    {},
+    '公开 API 变了：pnpm api:update 后把 api/ 一起提交，破坏性改动写进 PR 正文',
+  )
 // 组件级截图（Vitest 浏览器模式 + pixelgate，browser/*.browser.test.tsx）：直接在浏览器里渲染件，不构建整站。
 // 不用 vitest --changed：演示文件从 src/index 这类桶引件，桶一动所有截图都算「相关」。按件名挑：改动的件与（传递）引用它的件。
 const plan = shotPlan(pkgDir, changed)

@@ -784,6 +784,55 @@ export const PAGES: readonly DocPage[] = [
     keys: [],
   },
   {
+    id: 'freshness-badge',
+    group: 'readouts',
+    cardHeight: 150,
+    title: 'FreshnessBadge 新鲜度徽标',
+    summary:
+      '格头、面板工具条上的一枚小灯加一段读数（「3 秒前」）：这一路数据还新不新鲜。五种状态，悬停或聚焦出详情（来源、刷新周期、最近成功、最近错误），点一下或 Enter / Space 请调用方重新取数。20 高、micro 字号等宽数字。搬自 KATANAview #2722。',
+    exports: ['FreshnessBadge', 'FRESHNESS_STATES', 'freshnessTone', 'useNow', 'NOW_TICK_MS'],
+    propParts: [
+      {
+        part: 'FreshnessBadge',
+        note: '只管画：状态、读数、详情都由调用方算好传进来，阈值（多久算延迟、停更）也是调用方定，件不内置秒数。不给 onReload 是只读的：仍可聚焦（能读详情），aria-disabled。',
+      },
+      { part: 'FRESHNESS_STATES', note: '五种状态的列表：live、delayed、stalled、closed、waiting。' },
+      {
+        part: 'freshnessTone',
+        note: '状态对灯的语气（SeverityExt）：live ok、delayed warn、stalled danger、closed 与 waiting off。',
+      },
+      {
+        part: 'useNow(intervalMs?, clock?)',
+        symbol: 'useNow',
+        note: '「现在」每 intervalMs（默认 1000）走一格，跳点对齐到整秒；只让调用它的件重画。标签页隐藏时停，回来马上走一格。clock 默认 Date.now，可以是每次渲染新建的函数。',
+      },
+      { part: 'NOW_TICK_MS', note: 'useNow 的默认间隔，1000 毫秒。' },
+    ],
+    states: [
+      '实时（live）：灯亮铬绿（--k-status-ok-foreground），字是次级墨色，不染色。',
+      '延迟（delayed）：灯与字都是土黄（--k-status-warn-foreground）。',
+      '停更（stalled）：灯与字都是玫瑰茜红（--k-status-danger-foreground）。',
+      '收盘数据（closed）：灯不亮状态色，画实心的三级墨色点（数据对、只是不再变），字是次级墨色；一般不写几秒前，写状态字。',
+      '等待数据（waiting）：空心灯（还什么都没收到），字是次级墨色，写状态字。',
+      '悬停或聚焦 500ms 出详情卡（提示框底座），第一行是状态字（实时、延迟、停更染状态色）加读数，下面几行「名 值」，有 onReload 时末行写 reloadHint。',
+      '可点时悬停换 subtle 的底，按下轻缩到 0.96（--dur-hover）；只读时没有悬停底、指针是默认箭头。',
+      '读数放不下时不截半截词：给了 compactText 就换成短文案（「59s」），短文案也放不下或没给就只留灯；全称仍在读屏名与详情卡里。数字等宽，每秒走动时不跳宽。',
+    ],
+    donts: [
+      '不要在件里写阈值：哪一路多久算延迟由调用方按数据源的刷新周期定，件只收状态。',
+      '不要给读数加动效（闪色、滚动数字）：每秒都在变，动起来只会晃眼。',
+      '不要把整格的状态放进 useNow 的那一层：把读数拆成一个小件，每秒只重画它。',
+      '不要只放灯：收盘与等待都不亮，靠字分。',
+    ],
+    composition:
+      'FreshnessBadge（button）\n  Led（小号）\n  读数或状态字（span）\n  详情卡（Tooltip）\n    状态 + 读数（b）\n    几行名值（dl）\n    提示（span，有 onReload 时）',
+    keys: [
+      ['Tab', '聚焦徽标，出详情卡'],
+      ['Enter / Space', '重新取数（有 onReload 时）'],
+      ['Esc', '收起详情卡'],
+    ],
+  },
+  {
     id: 'lcd',
     group: 'readouts',
     cardHeight: 270,
@@ -1552,7 +1601,8 @@ export const PAGES: readonly DocPage[] = [
     ],
     states: [
       '图表契约（#291）：走势线可扫读（悬停或 ←→，提示框写日期、情绪分、阶段）；走势线、阶段带与下面那排小线图共用一个十字线（件内自带一个联动组），给了 linkGroup 与 times 就入那个组跟别的图联动，组外的图带来的时刻在走势区左上角写读数。',
-      'thresholds 叠在走势线上（如冰点 0–20、过热 80–100 的区间带），中线 50 照旧；情绪分为 NaN 的那天线断开、孤点补圆点。三种状态盖在整块上；不给 emptyText 时没有天照旧写 labels.empty。走势区固定高 64px，变矮三档不适用。',
+      'thresholds 叠在走势线上（如冰点 0–20、过热 80–100 的区间带），中线 50 照旧；情绪分为 NaN 的那天线断开、孤点补圆点。三种状态盖在整块上；不给 emptyText 时没有天照旧写 labels.empty。走势区默认固定高 64px，变矮三档不适用。',
+      'fill：放进定高的格子（看板、工作台面板）时传 fill，整块撑满父容器的高，走势区吃掉读数与小线图以外的高（不低于 64px，viewBox 跟着量出来的高走，线宽与阈值文字不拉伸），小线图从 32px 长到 48px；不传照旧是 64px 的小组件。',
       '默认：读数、仪表、走势、阶段带、分项五块都在；分项不传就不画那一排。',
       '昨日差：涨取 --k-tone-up、跌取 --k-tone-down（根上 data-updown="cn" 时红涨绿跌），取整后为 0 不着色；不够两天写「—」。',
       '分项小线图的线与值统一主文字色：涨停数、亏钱数这类不是涨跌，不按序列方向着色，线也不用 SmallMultiples 默认的 series-1 橙（#50：橙只给焦点角括号）。',
@@ -2204,6 +2254,44 @@ export const PAGES: readonly DocPage[] = [
     ],
   },
   {
+    id: 'toast-stack',
+    group: 'feedback',
+    cardHeight: 380,
+    title: 'ToastStack 叠放提示',
+    summary:
+      '可选的叠放层，套在 Toast 零件外面：多条时只露最新一条、后面的缩小上移变淡（最多 3 层），指针移进或 Tab 进去展开成列表，横向拖过约 40% 或甩出去就关，带动作钮的条点了原地变成结果态（如「已恢复」）。定时、暂停、最多条数由它管；条目表受控或不受控都行。旧的 Toast 零件不变。',
+    exports: ['ToastStack'],
+    propParts: [
+      {
+        part: 'ToastStack',
+        note: 'items / onItemsChange 受控，defaultItems 加 ref 的 push、dismiss、clear 不受控（受控时 ref 也能用，结果经 onItemsChange 交回）。条目表从旧到新，最后一条在最前面。labels（region、close）必填，包里不带文案。duration、resultDuration、max 管计时与条数；expanded、paused 供外部强制；inline 不固定在窗口一角（文档与截图）。',
+      },
+    ],
+    states: [
+      '收拢：只露最新一条，后面每层缩小 5%、上移 8px、变淡（不透明度 0.8、0.55），第四层起淡掉；后面的条压成最前面那条的高度，露的只是边。',
+      '展开：指针移进（触屏的 pointerenter 不算）或键盘 Tab 进来；触屏点一下叠层（不是点在钮上），点叠层外收回；条间距 8px，都是原大小；移出或焦点离开收回。条目清空时悬停与触屏展开状态一并复位。',
+      '计时：每条自己的停留时间（默认 5 秒），展开、指针在上面、键盘焦点在条里、页面不可见（切走标签页）时暂停，走开后接着剩下的，不从头。',
+      '焦点：关掉有焦点的一条，焦点去相邻一条的关闭钮；最后一条（或被 max 裁掉）就还给进叠层前的元素。看不见的层与退场中的条是 inert。',
+      '滑动关：横向拖，拖过条宽 40%，或松手速度 ≥ 500px/s 且已拖开 24px，往那边滑出并关；不够弹回。拖的时候越远越透明。',
+      '撤销就地变状态：action.result 给了，点钮后这一条原地换成结果（默认 ok 语气，停留 2.4 秒），不新增条目；没给 result，点了就关。',
+      '补位：关掉一条，其余走 snappy 弹簧（位置、高度、缩放）补上。',
+      '减弱动效（prefers-reduced-motion）：不缩放、不滑、不接手势；收拢只留最前面一条，别的淡出；展开瞬间摆好，只淡入淡出。',
+    ],
+    donts: [
+      '不要把要用户处理的事只放进带动作钮的提示里，它会自己消失；动作也要在界面别处有入口。',
+      '不要在包里写死文案：region、close、动作钮的字、结果态的字都由调用方传。',
+      '不要拿 ToastViewport 再包一层 ToastStack，它自己就渲染 ToastViewport。',
+      '不要把条目表一半交给调用方、一半放 ref：给了 items 就都由调用方管。',
+    ],
+    composition:
+      'ToastStack（渲染 ToastViewport）\n  li ×N\n    Toast\n      ToastContent\n        ToastIcon\n        ToastText\n          ToastTitle\n          ToastDescription\n        动作钮（有 action 时）\n        ToastClose',
+    keys: [
+      ['Tab', '进入叠层即展开；依次走到每条的动作钮与关闭钮'],
+      ['Enter / Space', '点动作钮（原地变结果态）或关闭钮'],
+      ['Esc', '关掉焦点所在的那一条，焦点移到相邻一条'],
+    ],
+  },
+  {
     id: 'copy-toast',
     group: 'feedback',
     cardHeight: 300,
@@ -2358,23 +2446,46 @@ export const PAGES: readonly DocPage[] = [
     cardHeight: 375,
     title: 'CommandPalette 命令面板（带最近）',
     summary:
-      'CommandDialog 加「最近」分组：选过的命令放最前（去重、最多 5 条），没输入时显示；记录可受控、存 localStorage 或只在页内存。照 TradingView 的 Ctrl/Cmd+K 快速搜索。',
+      'CommandDialog 加「最近」分组：选过的命令放最前（去重、最多 5 条），没输入时显示；记录可受控、存 localStorage 或只在页内存。照 TradingView 的 Ctrl/Cmd+K 快速搜索。行可带灰色说明与「2 步」这类徽标；命令声明 steps 后，选中它面板不关、进步骤页（头部句子、多选清单、脚栏），交互借 Jamie Merrill 的 Command menu。',
     exports: ['CommandPalette', 'pushRecent', 'recentCommands'],
     propParts: [
       {
         part: 'CommandPalette',
-        note: '命令 PaletteCommand：id、label、group、keywords、shortcut、icon、disabled、onSelect。',
+        note: '命令 PaletteCommand：id、label、group、keywords、shortcut、icon、description（灰色说明）、meta（徽标，带 steps 时默认 labels.steps(n)）、steps、runLabel、disabled、onSelect。onRun(commandId, selections) 在最后一步主操作后调用（selections 是 { 步 id: id 串 }），随后面板关闭。labels.steps 放徽标、已选数、换步时读屏念的「第几步，共几步」（stepOf）、返回 / 下一步 / 执行、全选的字，没传的退回英文。',
+      },
+      {
+        part: 'PaletteStep',
+        note: '一步：kind: "checklist"（options: id、label、description、keywords、disabled；selectAllLabel）或 kind: "custom"（render 与 tags 由调用方给）；共有 id、joiner（头部句子里接在标签前的字）、heading、placeholder、actionLabel、required（默认 true，没选主操作禁用）。',
       },
       { part: 'pushRecent / recentCommands', note: '最近列表的纯函数：放最前去重截断；id 换成还在的命令。' },
     ],
-    states: ['没输入：最近（有记录时）+ 各分组。', '有输入：按全部命令过滤，不显示最近。', '没有匹配：空态文字。'],
-    donts: ['不要把最近的命令再塞进别的分组：最近只在没输入时出。', '不要在包里写占位与标题文字。'],
+    states: [
+      '没输入：最近（有记录时）+ 各分组。',
+      '有输入：按全部命令过滤，不显示最近。',
+      '没有匹配：空态文字。',
+      '步骤页：头部句子「命令名 + 每步的 joiner 与已选标签」，每步最多 3 个标签、其余折成 +N；脚栏左「已选 N 项」，右「返回」「主操作」。',
+      '全选行三态：可见的可选项全勾 aria-checked=true、部分 mixed、全无 false；筛选时只动可见的行。',
+    ],
+    donts: [
+      '不要把最近的命令再塞进别的分组：最近只在没输入时出。',
+      '不要在包里写占位与标题文字。',
+      '不要拿 cmdk 的行（aria-selected 是高亮）当勾选行：步骤页的清单是多选 listbox，option 的 aria-selected 才是「已选」。',
+      '步骤别超过三步；超过就该是一个页面或表单。',
+    ],
     composition:
-      'CommandPalette\n  CommandDialog\n    CommandInput\n    CommandList\n      CommandEmpty\n      CommandGroup（最近）\n      CommandGroup × 分组\n        CommandItem（图标、名字、CommandShortcut）',
+      'CommandPalette\n  CommandDialog\n    CommandInput\n    CommandList\n      CommandEmpty\n      CommandGroup（最近）\n      CommandGroup × 分组\n        CommandItem（图标、名字、灰色说明、Tag 徽标、CommandShortcut）\n    CommandSteps（选了带 steps 的命令后换上）\n      头部句子（命令名、joiner、Tag）\n      筛选框\n      清单（多选 listbox：全选行、选项行 role=option）或调用方的内容\n      脚栏（已选 N 项、返回、主操作）',
     keys: [
       ['Mod+K', '（调用方用 useHotkeys 登记）打开'],
       ['↑ ↓ / Enter', '移动高亮 / 执行并记进最近'],
-      ['Esc', '关闭，焦点回原处'],
+      ['Esc', '关闭，焦点回原处（步骤页里也是直接关）'],
+      ['步骤页 ↑ ↓ / Home / End', '移动高亮（全选行在最前，首尾相接）'],
+      ['步骤页 Enter', '勾选或取消高亮的行'],
+      ['步骤页 Mod+Enter', '主操作（下一步或执行；没有选择时无效）'],
+      [
+        '步骤页 Tab / Enter',
+        'Tab 到「返回」「下一步」按 Enter 即点击；custom 步里的控件（输入框、多行框）自己管 Home / End / Enter',
+      ],
+      ['步骤页 Backspace（输入为空）', '退回上一步；第一步退回命令列表，选择清空'],
     ],
   },
   {
@@ -4561,8 +4672,16 @@ export const PAGES: readonly DocPage[] = [
     cardHeight: 260,
     title: 'useLinkGroup 联动组',
     summary:
-      '同一联动组的件共用品种、周期、十字线时刻、可见区间（#22 G8）：自选点一行，同组的图换品种；一张图上移动十字线，同组的图跟着画。照 TradingView 多图布局的同步（品种、周期、十字线、时间、日期区间）与自选联动。组 id 一般是面板头色点的 LinkGroup（A–D），null 不联动。纯 context，不带宿主、不存盘。',
-    exports: ['useLinkGroup', 'LinkGroupProvider', 'createLinkHub', 'useLinkHub', 'LINK_FIELDS'],
+      '同一联动组的件共用品种、周期、十字线时刻、可见区间（#22 G8）：自选点一行，同组的图换品种；一张图上移动十字线，同组的图跟着画。照 TradingView 多图布局的同步（品种、周期、十字线、时间、日期区间）与自选联动。组 id 一般是面板头色点的 LinkGroup（A–D），null 不联动。纯 context，不带宿主、不存盘。标题栏里放 LinkGroupPicker 选组（A–D 或不联动，#150）。',
+    exports: [
+      'useLinkGroup',
+      'LinkGroupProvider',
+      'createLinkHub',
+      'useLinkHub',
+      'LINK_FIELDS',
+      'LinkGroupPicker',
+      'joinLinkGroup',
+    ],
     propParts: [
       {
         part: 'useLinkGroup(group, { fields?, initial? })',
@@ -4572,20 +4691,37 @@ export const PAGES: readonly DocPage[] = [
         part: 'createLinkHub(initial?) / LinkGroupProvider / useLinkHub',
         note: '联动表：get、set（值没变的字段不算改，什么都没变不通知；range 按 from / to 比）、select（订阅的字段没变时返回同一个对象）、subscribe（回调拿到改了哪些字段）。没有 Provider 时整个应用一张默认表；测试、多窗口、要隔开两套联动时自己建一张包上。',
       },
+      {
+        part: 'LinkGroupPicker',
+        note: '标题栏里 22×22 的小按钮，中间是联动灯；点开是 A–D 四组加「不联动」的单选菜单，每组行尾写联动表里这组现在的品种。不存组，value / onValueChange 由调用方接（同 useLinkGroup 的 group）；carry 传 useLinkGroup 返回的状态，进组时交给组里还没设过的字段。文字经 labels 传，组没给名字时写字母。',
+      },
+      {
+        part: 'joinLinkGroup(hub, group, carry)',
+        note: '选组件进组时调的那一步，自己做选组界面时也用它：组里还没设过的品种、周期、可见区间取 carry（经 hub.set），设过的不动；十字线时刻不交。',
+      },
     ],
     states: [
       '联动：同组的件读写同一份状态，一边改另一边马上跟。',
       '不联动（group 为 null）：件自己记，跟谁都不同步；面板头的色点画熄灭的环。',
       '换组：读到新组的状态；新组没设过的字段用 initial。',
+      '选组件：在组里灯是组色（8px，带同色光晕）；不联动是一圈 3:1 的空环；菜单开着按钮底色深一档，当前那组打勾。',
+      '从选组件进组：进有品种的组改看组的；进空组时组取这件的品种与周期，件不跳回 initial；不联动时件回到自己记的状态。',
     ],
     donts: [
       '不要把十字线时刻存进存档：它只活在指针移动的这一会儿（离开图写 null）。',
       '不要让只关心品种的件订阅全部字段：十字线每帧都在变，会跟着重画。',
       '不要拿它传下单参数：联动只管看什么，不管交易（下单走执行网关）。',
+      '不要在同一个标题栏里既放 LinkGroupPicker 又给 PanelFrameHeader 传 linkGroup：两个灯会重复。',
+      '不要自己造组色：只有 link-a…d 四色；要第五组先问用户。',
     ],
     composition:
-      'LinkGroupProvider（可省）\n  件 × n（useLinkGroup(组, 字段)）\n联动表：组 → { symbol, interval, crosshairTime, range }',
-    keys: [],
+      'LinkGroupProvider（可省）\n  件 × n（useLinkGroup(组, 字段)）\n    标题栏：LinkGroupPicker（button · Led）\n      DropdownMenu（单选：A · B · C · D ｜ 不联动）\n联动表：组 → { symbol, interval, crosshairTime, range }',
+    keys: [
+      ['Enter / Space / ↓', '在选组件上：打开组菜单'],
+      ['↑ / ↓', '菜单里换项；Home / End 到头尾'],
+      ['Enter / Space', '选中这一组（或不联动），菜单收起，焦点回到按钮'],
+      ['Esc', '收起菜单，不换组'],
+    ],
   },
   {
     id: 'empty-state',
@@ -5071,6 +5207,96 @@ export const PAGES: readonly DocPage[] = [
     ],
   },
   {
+    id: 'omnibox',
+    group: 'overlays',
+    cardHeight: 150,
+    title: 'Omnibox 万能框',
+    summary:
+      '品种、命令、页面、插件、问 AI 的统一入口，IDE 式工作台的主入口：分类页签带计数；空查询列「最近」（可清除）与各类前几条，占位轮播示例查询；选中对象（品种、策略）不直接打开、变成输入框里的标签，结果换成对它的操作，空输入退格删标签回全局；输入像问句时结果收起、右侧提示换成「问 ↵」；高亮行行尾显示回车动作，⌘/Ctrl+↵ 新标签打开；高亮的对象行浮出预览卡；高亮底色在行间滑动。结果异步（AbortSignal）。交互借 Jamie Merrill 的搜索系列（2026-11-24 看的录屏帧），样子是我们的。',
+    exports: ['Omnibox', 'OmniboxDialog', 'detectIntent', 'createIntentDetector'],
+    propParts: [
+      {
+        part: 'Omnibox',
+        note: '面板本体，可以直接摆进页里。底座是 Command（cmdk），过滤关掉，行的先后照 onQuery 返回的；类别、作用域、最近都能受控。',
+      },
+      {
+        part: 'OmniboxDialog',
+        note: 'Dialog 的 bare 皮：顶部 12dvh、宽 min(640px, 100vw−24px)。选中命令、页面与提问后默认关上（keepOpen 留着），对象变成标签时不关；每次打开重新挂载面板。',
+      },
+      {
+        part: 'detectIntent(text, options?)',
+        symbol: 'detectIntent',
+        note: '默认的意图判定：问号结尾、疑问词开头、「吗 / 呢」收尾、超过 minLength（24）个字或 minWords（6）个词，返回 true。纯函数。',
+      },
+      {
+        part: 'createIntentDetector(options?)',
+        symbol: 'createIntentDetector',
+        note: '做一个带阈值的判定函数，传给 detectIntent 属性。',
+      },
+    ],
+    states: [
+      '空查询：先「最近」（有记录时，可清除），再每类前 perCategory（默认 4）条，多的给一行「显示全部 N」（点它切到那一类的页签）。',
+      '有查询：各类分组，命中段加粗提亮；页签上写每类条数；Tab 与空输入里的 ← → 切页签。',
+      '作用域：选中对象行后输入框里出标签（带 ×），页签收起，结果是调用方按对象类型给的动作；空输入退格或点 × 删标签。',
+      '问句：强意图（问号、疑问词）收起结果区（inert）、右侧写「问 ↵」，回车调 onAsk(文字, 作用域)；只是够长的弱意图要等搜索确实没有结果才收起（长品种名不误判）；问句模式仍在后台搜，有结果时出「改为搜索」（或按 ↓）；没有任何结果时回车也去问。没给 onAsk 或 labels.ask 就不判定。',
+      '回车与结果：结果没回来按的回车先记着，结果到了且作用域、查询、页签都没变才生效；换页签、方向键、改字都作废。× 上按 Enter / 空格是删标签。禁用行不亮。',
+      '高亮行：底色是一块在行间滑动的元素；行尾 meta 换成回车动作（运行 / 打开 / 查看选项），按住 ⌘/Ctrl 时变「新标签打开」。',
+      '预览：高亮的对象行停约 140ms 后，面板右侧（放不下换左侧，都放不下就不出）浮出调用方渲染的预览卡。',
+      '输入法组字中：回车、Esc、退格、意图切换、搜索都不触发，组字结束才认最终的字。',
+      '动效不跟系统的「减少动态效果」（产品底线，theme/motion.css 头部）：占位只转 1 轮、悬停暂停、输入后消失；高亮滑动与问句收起照常。',
+    ],
+    donts: [
+      '不要在包里写搜索逻辑、行情或文案：onQuery、预览、动作都由调用方给。',
+      '不要把必须读到的信息只放进预览卡：它不给读屏读，触屏也没有悬停。',
+      '不要拿它换掉 CommandPalette 的「最近的命令」或 SymbolSearch 的市场分段：只要命令用 CommandPalette，只找品种用 SymbolSearch。',
+      '不要在 onQuery 里再按页签过滤：页签在本地按 item.category 分、数条数，onQuery 返回各类的结果就行。',
+    ],
+    composition:
+      'OmniboxDialog（Dialog bare）\n  Omnibox（Command）\n    输入行：搜索图标 · 作用域标签（× 按钮）· cmdk 输入框（combobox）· 占位轮播 · 「问 ↵」\n    页签（tablist，每类带数量）\n    CommandList（listbox）\n      接近度高亮（useProximityHighlight）\n      CommandGroup「最近」（含清除选项）\n      CommandGroup × 类别（行 · 「显示全部 N」）\n    底栏键位提示\n  预览卡\n  role=status（结果个数、作用域变化）',
+    keys: [
+      ['↑ ↓', '在结果间移动高亮（首尾循环）'],
+      ['Enter', '命令与页面：回调 onSelect；对象：变成作用域标签；问句：回调 onAsk'],
+      ['⌘/Ctrl + Enter', '对高亮行直接回调 onSelect，info.newTab 为 true（新标签打开由调用方做）'],
+      ['Tab / Shift+Tab', '下一个 / 上一个页签（首尾相接）'],
+      ['← →', '输入框为空且没有标签时切页签；有字时是移光标'],
+      ['Backspace', '输入框为空时删掉作用域标签，回到全局'],
+      ['Esc', '关闭对话框，焦点回到打开前的地方；输入法组字中不关'],
+    ],
+  },
+  {
+    id: 'proximity-highlight',
+    group: 'layout',
+    cardHeight: 220,
+    title: 'useProximityHighlight 接近度悬停',
+    summary:
+      '一块高亮底色在列表或菜单的行间平滑滑动，而不是逐行亮灭；指针划过行间的缝与容器内边时底色不灭，快速划过不抖（取最近的行，带 2px 迟滞）。没有指针时跟当前行（键盘高亮）。位置写在元素 style 上，不走 React 状态。万能框用它，菜单与列表也能用。',
+    exports: ['useProximityHighlight', 'nearestRow'],
+    propParts: [
+      {
+        part: 'useProximityHighlight(containerRef, options)',
+        symbol: 'useProximityHighlight',
+        note: '返回 highlightRef：把它挂在容器里第一个子元素（className="k-proximity-highlight"、aria-hidden）上；容器要 position: relative，行要 position: relative 盖在它上面。',
+      },
+      {
+        part: 'nearestRow(rects, y, options?)',
+        symbol: 'nearestRow',
+        note: '指针 y 落在哪一行的纯函数：行里就是它，缝里取最近的，离得超过 reach 算没有；current 离上下沿不超过 hysteresis 时不换。',
+      },
+    ],
+    states: [
+      '指针在容器里：底色在最近的行上，换行时滑过去；第一次出现直接落在行上，不从别处滑来。',
+      '指针离开：回到当前行（activeSelector 给的，比如 cmdk 的 aria-selected 行），没有就收起。',
+      '指针在行间的缝里：底色回到当前行，不停在「最近的行」上，免得高亮的行与回车选中的行不是同一行；禁用的行不亮。',
+    ],
+    donts: [
+      '不要再给行写悬停底色：行自己的悬停与选中底色要改成透明，不然两层叠在一起。',
+      '不要把它放进 role=listbox 以外又没有 aria-hidden 的位置：底色元素是纯装饰，要带 aria-hidden（listbox 里再加 role="presentation"）。',
+    ],
+    composition:
+      'container（position: relative）\n  div.k-proximity-highlight（highlightRef，aria-hidden）\n  行 × N（position: relative）',
+    keys: [],
+  },
+  {
     id: 'toolbar',
     group: 'blocks',
     cardHeight: 150,
@@ -5321,6 +5547,51 @@ export const PAGES: readonly DocPage[] = [
     ],
     composition: 'NewsReader（article）\n  header：来源 + 操作\n  标题、元信息\n  品种胶囊\n  要点\n  正文',
     keys: [['Tab', '在操作与品种胶囊间移动']],
+  },
+  {
+    id: 'doc-reader',
+    group: 'blocks',
+    cardHeight: 520,
+    title: 'DocReader 文档阅读器',
+    summary:
+      '读长文（公告、年报、招股书，KATANAview #2395）：左边目录（标题块抽出来，点了滚到那一节），上边查找（命中数、上一个 / 下一个、命中字高亮），正文一块一块排，悬停或聚焦一段右侧出引用钮，点了把这一块交给宿主（宿主拼 kref: 给智能体）。activeId 给了就滚到那一块并标出来。件不取数、不解析 PDF：宿主把原文抽成块交进来。块用 content-visibility 省排版，不做虚拟滚动（查找与锚点要全部块在 DOM 里）。功能参照 PDF 阅读器的目录与查找。',
+    exports: ['DocReader'],
+    props: [
+      {
+        part: 'DocReader',
+        note: '文字全由 props 传。',
+        rows: [
+          { name: 'title / meta', type: 'string', desc: '标题与下一行元信息。' },
+          {
+            name: 'blocks',
+            type: 'DocBlock[]',
+            desc: "{ id, kind: 'heading' | 'paragraph', text, level }；id 稳定，宿主拿它拼引用。",
+          },
+          { name: 'activeId', type: 'string', desc: '滚到这一块并标出来（从引用点回来时用）。' },
+          { name: 'onCite', type: '(block) => void', desc: '引用钮；不给不画。' },
+          { name: 'hideOutline', type: 'boolean', default: 'false', desc: '窄格子里不画目录。' },
+          { name: 'height', type: 'number', default: '560', desc: '整块高度。' },
+          {
+            name: 'labels',
+            type: 'DocReaderLabels',
+            desc: '读屏名、目录、查找、命中计数、上一个 / 下一个、引用、空态。',
+          },
+        ],
+      },
+    ],
+    states: [
+      '默认：目录加正文。',
+      '查找：命中字高亮，当前命中块左侧竖线，计数「3 / 12」；没找到写一行字。',
+      '引用：悬停或聚焦一段右侧出钮。',
+      '没有块：空态。',
+    ],
+    donts: ['不要在件里解析 PDF 或取数。', '不要用虚拟滚动：查找与锚点要全部块在 DOM 里。'],
+    composition: 'DocReader\n  头（标题 · 元信息 · 查找条）\n  目录 | 正文（块 · 引用钮）\n  来源行',
+    keys: [
+      ['Enter / Shift+Enter', '在查找框里：下一个 / 上一个命中'],
+      ['Esc', '在查找框里：清空'],
+      ['Tab', '目录项、正文、引用钮'],
+    ],
   },
   {
     id: 'news-feed',
@@ -7779,6 +8050,164 @@ export const PAGES: readonly DocPage[] = [
     ],
   },
   {
+    id: 'statement-table',
+    group: 'quant',
+    cardHeight: 560,
+    title: 'StatementTable 财务报表表',
+    summary:
+      '三张报表的科目 × 期间表（KATANAview #2395）：科目成树，层级靠缩进与字重（小计加粗、合计上方一条细线），父科目能折叠；期间从早到晚做列，容器放不下时先收起最早的几期、最新一期最后收；工具条切原值 / 同比 / 环比，给了频率就再切季 / 年 / TTM（数据由调用方换，件不聚合）。更正过的格右上一个中性小点，悬停写第几版。表本身是 DataGrid：科目列粘左，复制与导出是原数。功能参照 TradingView 品种页 Financials 与 Koyfin FA。',
+    exports: ['StatementTable'],
+    props: [
+      {
+        part: 'StatementTable',
+        note: '件只认科目的 parent 与 kind，不认科目名；数与文字全由 props 传。',
+        rows: [
+          {
+            name: 'items',
+            type: 'StatementItem[]',
+            desc: '科目：id、label、parent（父科目 id）、kind（line / subtotal / total）。次序就是显示次序。',
+          },
+          { name: 'periods', type: '{ id, label }[]', desc: '期间，从早到晚；id 是 values 里的键。' },
+          {
+            name: 'values',
+            type: 'Record<科目, Record<期间, number | null | { value, revision, note }>>',
+            desc: 'revision > 1 的格画更正标记。缺的格写「—」。',
+          },
+          { name: 'periodsPerYear', type: 'number', default: '4', desc: '同比往前比几列：季报 4、年报 1。' },
+          {
+            name: 'formatValue',
+            type: '(value, item) => string',
+            default: 'compact',
+            desc: '原值的写法（亿、万由调用方定）。',
+          },
+          {
+            name: 'mode / onModeChange',
+            type: "'value' | 'yoy' | 'qoq'",
+            default: 'value',
+            desc: '口径；不给受控用内部状态。',
+          },
+          {
+            name: 'frequencies / frequency / onFrequencyChange',
+            type: '{ id, label }[]',
+            desc: '频率开关（季 / 年 / TTM）；给了才画，换数据由调用方做。',
+          },
+          { name: 'defaultCollapsed', type: 'string[]', desc: '一开始收起的科目 id。' },
+          { name: 'labels', type: 'StatementTableLabels', desc: '表名、列头、开关、折叠钮读屏名、更正提示、空态。' },
+        ],
+      },
+    ],
+    states: [
+      '默认：原值，全部展开。',
+      '同比 / 环比：格里写带符号的百分比，涨跌色只给变化率；分母为 0、缺数或前面没有可比期写「—」。',
+      '收起父科目：子科目不显示，导出的是看得见的行（跟 DataGrid 一致）。',
+      '更正过的格：右上 4px 中性小点，悬停写第几版与说明（更正是事实，不是错误，不用警示色）。',
+      '没有科目：空态一行字。',
+    ],
+    donts: [
+      '不要画格子线：块与块之间靠细线和留白。',
+      '不要用框表示层级：缩进与字重就够。',
+      '不要在件里算 TTM 或年报：频率开关只发回调，数据由调用方换。',
+      '不要把更正标成红色或警示色。',
+    ],
+    composition: 'StatementTable\n  工具条（原值/同比/环比 · 季/年/TTM）\n  DataGrid（科目列粘左 · 期间列）\n  来源行',
+    keys: [
+      ['Tab', '进表；折叠钮可聚焦'],
+      ['Enter / Space', '在折叠钮上：展开或收起'],
+      ['方向键', '在格间走（DataGrid）'],
+    ],
+  },
+  {
+    id: 'comps-table',
+    group: 'quant',
+    cardHeight: 480,
+    title: 'CompsTable 同业对比表',
+    summary:
+      '一行一家公司、一列一个指标的同业对比（KATANAview #2395）：本公司置顶、左侧一条竖线并写「本公司」，排序时不动；表尾中位数、均值两行（对全部行算原数）；每格按相对中位数好多少着强度底色，方向由指标的 better 定（PE 越低越好），没写方向的只写数不着色。指标分组用表上方的列集页签切换（估值 / 增长 / 盈利）。表本身是 DataGrid，页签是 ColumnSetTabs。功能参照 Koyfin Comps 与 Bloomberg RV。',
+    exports: ['CompsTable'],
+    props: [
+      {
+        part: 'CompsTable',
+        note: '数与文字全由 props 传；颜色只由 token 给。',
+        rows: [
+          { name: 'rows', type: 'CompsRow[]', desc: 'id、symbol、name、subject（本公司）、values（指标 id → 数）。' },
+          {
+            name: 'metrics',
+            type: 'CompsMetric[]',
+            desc: 'id、label、sub（口径小字）、group、better（higher / lower）、format、width。',
+          },
+          { name: 'groups', type: '{ id, label }[]', desc: '列集页签；第一组默认选中。不给就一次显示全部列。' },
+          {
+            name: 'labels',
+            type: 'CompsTableLabels',
+            desc: '表名、公司列头、页签读屏名、中位数、均值、本公司、空态。',
+          },
+        ],
+      },
+    ],
+    states: [
+      '默认：第一组列，原次序，本公司在最上。',
+      '按列排序：本公司仍在最上，其余按这一列，没数的排最后。',
+      '缺数的格写「—」，不进中位数与均值。',
+      '没写 better 的指标：只写数，不着色（字段语义推不出不自动给方向）。',
+    ],
+    donts: [
+      '不要给本公司行换底色：底色留给好坏强度。',
+      '不要猜指标的好坏方向。',
+      '不要用表尾的中位数去算底色以外的东西：底色是相对中位数，表尾写的是原数。',
+    ],
+    composition:
+      'CompsTable\n  列集页签（估值/增长/盈利）\n  DataGrid（公司列粘左 · 指标列 · 表尾中位数 / 均值）\n  来源行',
+    keys: [
+      ['Tab', '进页签、进表'],
+      ['方向键', '在页签间、格间走'],
+      ['Enter', '在列头上：排序'],
+    ],
+  },
+  {
+    id: 'valuation-band',
+    group: 'quant',
+    cardHeight: 420,
+    title: 'ValuationBand 估值带',
+    summary:
+      '价格线叠估值分位带（PE / PB Band，KATANAview #2395）：每条带 = 当期每股盈利 × 历史分位倍数（默认 10 / 25 / 50 / 75 / 90），最外两档之间一层很淡的面不盖住价格线；带线是中性灰浓度，越近中位越亮，价格线 2px 主墨色；右上读出当前分位与当前倍数。负倍数（亏损期）不进分布，那一段带线断开。坐标、十字线、LCD 读数与表格视图同 QuantileLayers。参照理杏仁、Wind 的 PE Band（只取画法）。',
+    exports: ['ValuationBand'],
+    props: [
+      {
+        part: 'ValuationBand',
+        note: '数与文字全由 props 传；颜色只用语义 token，不用涨跌色。',
+        rows: [
+          { name: 'prices', type: '(number | null)[]', desc: '价格序列。' },
+          { name: 'multiples', type: '(number | null)[]', desc: '与 prices 同长的估值倍数；负数与空不进分布。' },
+          {
+            name: 'quantiles',
+            type: 'number[]',
+            default: '[0.1, 0.25, 0.5, 0.75, 0.9]',
+            desc: '分位档（0..1，从低到高）。',
+          },
+          { name: 'formatPrice / formatMultiple / formatX', type: 'function', desc: '价格、倍数、横轴的写法。' },
+          { name: 'labels', type: 'ValuationBandLabels', desc: '读屏名、图右上三件、表头、带名、当前分位、空态。' },
+          { name: 'title / source', type: 'ReactNode', desc: '标题与来源行。' },
+        ],
+      },
+    ],
+    states: [
+      '默认：价格线、五条带、淡面，右上当前分位。',
+      '扫读：十字线与 LCD 读数列价格、倍数与各带的价位。',
+      '亏损期：带线断开，价格线照画。',
+      '没有可用倍数：空态一行字，不画图。',
+      '表格视图：同一份数写成表。',
+    ],
+    donts: ['不要用涨跌色画带：带只表示估值档位，不是涨跌。', '不要把负倍数算进分位。', '不要让面盖住价格线。'],
+    composition:
+      'ValuationBand\n  头（标题 · 当前分位读数 · 图右上三件）\n  图（淡面 · 带线 · 价格线 · 尾标）\n  表格视图 · 来源行',
+    keys: [
+      ['Tab', '进图'],
+      ['← →', '逐点扫读'],
+      ['Shift + ← →', '跳三点'],
+      ['Esc', '清除扫读点'],
+    ],
+  },
+  {
     id: 'param-surface-heatmap',
     group: 'quant',
     cardHeight: 900,
@@ -9983,6 +10412,100 @@ export const PAGES: readonly DocPage[] = [
     ],
   },
   {
+    id: 'agent-run-detail',
+    group: 'ai',
+    cardHeight: 700,
+    title: 'AgentRunDetail Agent 单次运行详情',
+    summary:
+      '一次 Agent 运行的详情页或抽屉：头（返回钮、运行名、右上一颗随状态变的动作钮）→ 大号百分比加分段刻度进度条加一行时间 → 阻塞时的问题卡 → 完成时的「接着跑」→ 可收起的「详情」键值对与「步骤」。状态五种：在跑、阻塞、完成、暂停、失败。时间（已用、约剩、阻塞多久、总用时、预估）都是毫秒、由调用方给，件不读钟；包里不带语言。交互与信息结构借自 Jamie Merrill 的 Agent workflow（in progress / blocked / complete）与 Agent drawer（x.com/jamiemerrill，2026-11-24 看截图）：只借信息结构与交互，样子是我们的 Graphite 风格，没有他的蓝橙绿原色，没抄任何素材。列表侧见 AgentRunList。演示数据是示例。',
+    exports: [
+      'AgentRunDetail',
+      'clampRunProgress',
+      'currentRunStep',
+      'runHeaderAction',
+      'runHeadingLevel',
+      'runPercent',
+      'runSegments',
+      'runStepTone',
+      'runSubHeadingLevel',
+      'runTimeLine',
+      'runTone',
+    ],
+    propParts: [
+      {
+        part: 'AgentRunDetail',
+        note: '状态、进度、各段时间、问题卡、建议动作、详情、步骤都由调用方给；返回、动作钮、确认、建议动作都是给了回调才出现或才起作用；折叠的分组用 defaultCollapsed。',
+      },
+      { part: 'runTone', note: '纯函数：状态的语气（在跑 accent、阻塞 warn、完成 ok、暂停 neutral、失败 danger）。' },
+      { part: 'runStepTone', note: '纯函数：步骤状态的语气（等待是 off）。' },
+      { part: 'runHeaderAction', note: '纯函数：右上动作钮是哪一个。' },
+      { part: 'runSegments', note: '纯函数：几根刻度亮、当前刻度是哪根。' },
+      { part: 'runTimeLine', note: '纯函数：这个状态的时间行写什么。' },
+      { part: 'runHeadingLevel', note: '纯函数：标题层级取 2 到 6，其余当 2。' },
+      { part: 'runSubHeadingLevel', note: '纯函数：下一级标题（分组标题、问题标题），到 6 为止。' },
+      { part: 'runPercent', note: '纯函数：进度写成整数百分数。' },
+      { part: 'clampRunProgress', note: '纯函数：进度夹在 0 到 1，坏值当 0。' },
+      { part: 'currentRunStep', note: '纯函数：第一个在跑或阻塞的步骤。' },
+    ],
+    states: [
+      '进度条：默认 40 根竖短刻度（ticks 可调，取整后夹在 1 到 120，不是有限数取 40），亮的是走过的整根（向下取整）、着状态色，暗的是同色 16%；刻度全部对读屏隐藏，条本身是 progressbar。',
+      '百分比同样向下取整、跟刻度一致：没跑完（在跑、阻塞）最多显示 99%，只有 done 才是 100%。',
+      '在跑：强调色刻度，第一根暗刻度是「当前刻度」，亮正文主色加一圈同色外框；时间行左写已用、右写约剩；右上「暂停」。',
+      '阻塞：warn 色刻度、没有当前刻度；时间行只写阻塞了多久；进度条下出一张 warn 语气的问题卡（标题、一句说明、一颗「确认」），阻塞的那步名字 warn 色；右上「取消」是 danger 样式（离问题卡的「确认」很近，要分得开）；要不要二次确认由调用方在 onAction 收到 cancel 时定，件不加。',
+      '完成：100%、刻度全亮 ok 色，写总用时；出「接着跑」，每个建议是一颗钮分两段（图标加名字 | 预估时长）；右上「再跑一次」。',
+      '暂停：中性灰刻度、不画当前刻度；右上「继续」。失败：danger 色刻度；右上「再跑一次」。',
+      '状态永不单靠颜色：百分比右边一盏灯加状态词（role=status）；步骤图标形状各不同（勾、转圈、空圈、警示、叉），右边写耗时或状态字。',
+      '分组标题（接着跑、详情、步骤）是按钮，箭头朝上是展开、朝下是收起；收起的内容用 hidden="until-found"，浏览器内查找命中会自动展开。',
+      '没有给 onBack、onAction、onConfirm 的钮就不画；没有 details、steps、next 的分组就不画。',
+      '标题层级：运行名是 headingLevel（2 到 6，默认 2），分组标题与问题标题低一级（到 6 为止）；按所在页面的大纲传，免得 axe 报标题跳级。',
+    ],
+    donts: [
+      '不要拿它看很多个运行的总览：用 AgentRunList（一行一个）、AgentFleet、AgentQueue。',
+      '不要拿它看一次编排的子 Agent 树：用 AgentTree。',
+      '不要把它的状态跟 AgentTree 的混着传：这件的 RunDetailStatus 是 running / blocked / done / paused / failed，AgentTree 的 AgentRunStatus 是 queued / running / waiting / done / failed / stopped；同样是「要你回答」，这边叫 blocked、那边叫 waiting（一一对应）；queued 在这边没有对应（不传，或当 paused）；stopped 对应 paused 还是 failed，待用户定，统一叫法另开票。RunDetailStep 也不是 AgentTree 的 AgentRunStep（多了 blocked，少了 tool），别拿错。',
+      '不要让件自己走钟：已用时、约剩、阻塞多久都由调用方按自己的节奏给。',
+      '不要把状态色换成别的：在跑强调色、阻塞 warn、完成 ok、失败 danger 是全库统一的语气。',
+    ],
+    composition:
+      'AgentRunDetail（article）\n  头（Button 返回 · 运行名 h3 · Button 动作）\n  进度（百分比 · 状态灯与词 · progressbar（40 根 i，aria-hidden）· 时间行）\n  问题卡（阻塞时：标题 h4 · 说明 · Button 确认）\n  接着跑（完成时：标题按钮 · ul · 每个建议一个 button）\n  详情（标题按钮 · dl）\n  步骤（标题按钮 · ol（图标 · 名字 · 耗时或状态字））',
+    keys: [
+      ['Tab', '依次到返回、动作钮、确认钮、各分组标题、建议动作'],
+      ['Enter / Space', '按下聚焦的钮；在分组标题上是收起或展开'],
+    ],
+  },
+  {
+    id: 'agent-run-list',
+    group: 'ai',
+    cardHeight: 520,
+    title: 'AgentRunList Agent 运行列表',
+    summary:
+      'AgentRunDetail 的列表侧：分组的运行清单，一行一个运行：左上名字、左下副标题、右上状态字（灯加词，着状态色）、右下相对时间、行尾箭头；点一行回调 id，选中的行 aria-current。相对时间的文字（「6 分钟前开始」「昨天」）由调用方写好传进来，件不读钟。现有的 RunningNow 是标题栏胶囊加弹层、AgentFleet 是带状态环与子树的主卡，都不是平列表，所以补这一件。信息结构借自 Jamie Merrill 的 Agent tracker（x.com/jamiemerrill，2026-11-24 看截图）。演示数据是示例。',
+    exports: ['AgentRunList'],
+    propParts: [
+      {
+        part: 'AgentRunList',
+        note: '分组与行都由调用方给；title 与 actions（如「新建」钮）可选；selectedId 受调用方管，onOpen 收到点的那一行的 id。',
+      },
+    ],
+    states: [
+      '行：名字与副标题在左，状态字与相对时间在右，行尾一个箭头；名字与副标题过长截断成省略号。',
+      '状态字着状态色（在跑强调色、阻塞 warn、完成 ok、失败 danger、暂停中性），前面一盏灯，不单靠颜色。',
+      '标题层级：列表标题是 headingLevel（2 到 6，默认 2），分组标题低一级；按所在页面的大纲传。',
+      '悬停：行底变浅；选中（selectedId）：选中底色加 aria-current；键盘焦点：焦点环。',
+    ],
+    donts: [
+      '不要拿它看一个运行的步骤与进度：用 AgentRunDetail。',
+      '不要拿它放标题栏里的小胶囊：用 RunningNow。',
+      '不要让件自己算相对时间：由调用方写好文字。',
+    ],
+    composition:
+      'AgentRunList（section）\n  头（标题 h3 · 动作槽）\n  分组 × N（group · 小标题 h4 · ul）\n    li > button 行（名字 · 状态灯与词 · 副标题 · 相对时间 · 箭头）',
+    keys: [
+      ['Tab', '一行一个停点'],
+      ['Enter / Space', '打开这一行的运行'],
+    ],
+  },
+  {
     id: 'avatar',
     group: 'readouts',
     cardHeight: 120,
@@ -10049,6 +10572,40 @@ export const PAGES: readonly DocPage[] = [
     keys: [
       ['Tab', '在按钮间走'],
       ['Enter / Space', '翻到该页'],
+    ],
+  },
+  {
+    id: 'sequence-nav',
+    group: 'layout',
+    cardHeight: 200,
+    title: 'SequenceNav 序列导航',
+    summary:
+      '「列表名 ‹ 第 n / N 只 ›」：在一串有序的东西里前后切（品种详情按自选此刻的顺序切上一只 / 下一只）。到头停住、那一边的钮变灰，不循环。caption 字号，钮 24 见方。搬自 KATANAview #2722。',
+    exports: ['SequenceNav', 'sequenceAt'],
+    propParts: [
+      {
+        part: 'SequenceNav',
+        note: '件只管第几个（从 1 数）、一共几个，onChange 给新位置，调用方换成自己的东西。文字全在 labels：count(position, total) 写计数，position 为 null 表示当前这只不在序列里。快捷键（如 [ 与 ]）由调用方接，提示文字放 labels.previousHint / nextHint。',
+      },
+      { part: 'sequenceAt', note: '位置在 1..total 里就原样返回，否则（含空序列、小数）是 null。' },
+    ],
+    states: [
+      '中间：两个钮都能点，计数是主墨色、等宽数字。',
+      '第一只：上一只变灰（35% 不透明度、不响应指针），仍能聚焦，焦点不会掉；最后一只同理。',
+      '只有一只、空序列、位置越界：两个钮都变灰，计数写 labels.count(null, total)。',
+      '列表名放不下时省略号截断，悬停看全名（title）。',
+      '计数格按「位置与总数同位数」的最宽写法预留宽度（隐形叠一份 count(total, total)）：从 9 到 10、99 到 100，钮的位置不动，连点不落空。',
+    ],
+    donts: [
+      '不要首尾循环：到头停住，用户看得出已经到底。',
+      '要列页码、跳到任意页的用 Pagination。',
+      '不要给计数加动效：连按时它每下都变。',
+    ],
+    composition:
+      'SequenceNav（nav）\n  列表名（span，可选）\n  Button（上一只）\n  计数（span，aria-live=polite）\n  Button（下一只）',
+    keys: [
+      ['Tab', '走到上一只、下一只'],
+      ['Enter / Space', '切到上一只或下一只；到头的钮按了不动'],
     ],
   },
   {
@@ -12796,6 +13353,134 @@ export const PAGES: readonly DocPage[] = [
     ],
     composition: 'Panel（div）',
     keys: [],
+  },
+  {
+    id: 'agent-drawer',
+    group: 'ai',
+    cardHeight: 700,
+    title: 'AgentDrawer Agent 档案抽屉',
+    summary:
+      '一个 Agent 本身的档案，侧抽屉（放进 Sheet）或停靠面板都能放：头是名字与一句说明；属性区是状态（在跑 / 暂停 / 停用，图标加词）、标签（多个）、触发（定时 / 事件 / 上传 / 手动，带图标，可附「交易日 08:30」这类细节）、负责人（头像加名字）、创建时间；下面三个页签「用量 / 配置 / 历史」，配置与历史的内容是调用方给的槽（没给的页签不出现）。用量页内置三块：顶上两张指标卡（节省时间、本月花费，数值与环比徽章由调用方写好）、活动热力格（最近 N 周每天跑了几次，带月份与星期标签）、最近运行列表（触发源或人、结果、时长、相对时间，点一行只回调运行 id，可接 AgentRunDetail）。底部 footer 槽放「通知我」「暂停」，件自己不做动作。Agent 列表不新建件：用 DataGrid 的 custom 列加 onOpen，点一行打开抽屉，演示见页上。「在跑」不用强调色（Graphite 下是橙，色弱下与失败红分不出，#211），用中性亮色加转圈图标与状态词。件不取时间，时间与时长由调用方格式化。信息结构与交互借自 Jamie Merrill 公开的 Agent 抽屉与 Agent tracker 截图（2026-11-24 读，只取结构与交互），样子是 KatanaUI 的，热力格是中性灰不是蓝；实现原创。演示数据是示例。',
+    exports: [
+      'AgentDrawer',
+      'AgentActivity',
+      'initialsOf',
+      'ACTIVITY_LEVELS',
+      'ACTIVITY_PAGE_WEEKS',
+      'activityGrid',
+      'activityLevel',
+      'activityCuts',
+      'activityLevelByCuts',
+      'activityMax',
+      'activityTotal',
+      'agentStatusTone',
+      'moveActivity',
+      'recentFrom',
+      'runResultTone',
+    ],
+    propParts: [
+      {
+        part: 'AgentDrawer',
+        note: '放进 Sheet 时 renderTitle、renderDescription 接 SheetTitle、SheetDescription，对话框才有名字。',
+      },
+      { part: 'AgentActivity', note: '单独用也行：给每日次数，格子与读数行自己排。' },
+      { part: 'activityLevel', note: '纯函数：固定上限的线性档位，0 次是 0 档，跑过的按占 max 的比例分 1 到 5 档。' },
+      { part: 'activityCuts', note: '纯函数：分位数档位的切点（跑过的日子的 20 / 40 / 60 / 80 分位，升序去重）。' },
+      { part: 'activityLevelByCuts', note: '纯函数：按切点分档，0 次是 0 档，跑过的是 1 加严格大于的切点个数。' },
+      { part: 'activityGrid', note: '纯函数：把每日次数排成一列一周、一行一个星期。' },
+      { part: 'activityMax', note: '纯函数：单日最大次数。' },
+      { part: 'activityTotal', note: '纯函数：总次数。' },
+      { part: 'ACTIVITY_LEVELS', note: '常量：非 0 的档数（5）。' },
+      { part: 'ACTIVITY_PAGE_WEEKS', note: '常量：PageUp / PageDown 一次跳几周（4）。' },
+      { part: 'agentStatusTone', note: '纯函数：状态的语气，在跑是 progress，暂停 warn，停用 neutral。' },
+      { part: 'runResultTone', note: '纯函数：运行结果的语气。' },
+      {
+        part: 'moveActivity',
+        note: '纯函数：方向键、PageUp / PageDown、Home / End 之后焦点去哪一格，没有格子返回 null。',
+      },
+      { part: 'recentFrom', note: '纯函数：到某天为止最近 N 周的起点日期。' },
+      { part: 'initialsOf', note: '纯函数：名字缩写（两个词取首字母，中文名取前两字）。' },
+    ],
+    states: [
+      '在跑：状态字与图标中性亮色（--k-content-primary-foreground），图标转圈；不用 accent（#211：橙与失败红在色弱下只差 ΔE 0.09）。',
+      '暂停：warn 色与底，图标是暂停。停用：neutral，图标是斜线圆。',
+      '运行结果：成功 ok、失败 danger、在跑中性亮色加转圈、已取消 neutral；图标与词一起写，不单靠颜色。',
+      '热力格：0 次是空格（--k-heat-0），跑过的分 5 档（--k-heat-1…5，越多越亮），中性灰不用蓝；悬停格有亮边，焦点有焦点环。',
+      '分档默认按跑过的日子的次数分位数（20 / 40 / 60 / 80 分位，同 CalendarHeatmap 的 80 分位做法）：一天重放跑了 300 次不会把其余日子压成同一档，每天都只跑 1 次也不会全是最亮；全是同一个次数时全落 1 档。给了 max（如每日计划上限）才是线性，几个 Agent 的格子才比得了。',
+      '热力格上方是月份（monthLabels，首月只剩一两列时不画），左边是星期（weekdayLabels，写周一三五，每一行都有读屏名）；格子最小 10px，周数多放不下时整张图横向滚动并停在最新一端。',
+      '没有运行：最近运行一栏写 noRuns 的虚线框。指标卡没给就不画。',
+      '窄于 280px：指标卡由两张并排改成一列。',
+    ],
+    donts: [
+      '不要拿它看一次运行的过程：用 AgentRunDetail。',
+      '不要拿它看几个并行的主 Agent：用 AgentFleet。',
+      '不要在件里读时钟或写文案：时间、时长、状态词都由调用方给。',
+      '不要新建 Agent 表格件：用 DataGrid 的 custom 列。',
+    ],
+    composition:
+      'AgentDrawer（section）\n  header（h2 名字 · 一句说明）\n  dl 属性区（状态 · 标签 · 触发 · 负责人 · 创建时间）\n  Tabs（line）\n    TabsContent 用量\n      ul 指标卡（Tag 环比）\n      AgentActivity（role=grid，一行一个星期）\n      ul 最近运行（button 行）\n    TabsContent 配置 / 历史（调用方的槽）\n  footer（调用方的动作）',
+    keys: [
+      ['Tab', '页签、热力格（一个停点）、最近运行各行、底部动作'],
+      ['← →', '页签间切换；在热力格里前一周 / 后一周（同一个星期几，残缺的首尾周取最近的一行）'],
+      ['↑ ↓', '在热力格里前一天 / 后一天（到头不动）'],
+      ['PageUp / PageDown', '热力格里前 4 周 / 后 4 周（夹在区间内）'],
+      ['Home / End', '热力格里这一行（星期几）的第一周 / 最后一周'],
+      ['Ctrl+Home / Ctrl+End', '热力格的第一天 / 最后一天'],
+      ['Enter / Space', '打开最近运行的这一行（回调运行 id）'],
+    ],
+  },
+  {
+    id: 'rule-builder',
+    group: 'blocks',
+    cardHeight: 760,
+    title: 'RuleBuilder 规则构建器',
+    summary:
+      '告警、风控、选股条件、自动化触发共用的「条件树 + 动作」编辑器。WHEN：每条条件是字段（分组下拉）、运算符（随字段类型变：数值有 > ≥ < 区间 上穿 下穿，枚举有 是 / 任一 / 都不是，文本有 包含）、值（数字带单位、区间、选项、多选成标签；数值运算符可用链接钮换成另一个字段，如「收盘价 上穿 MA20」）；条件可组成组，组内 And / Or 点连线上的小标签切，最多嵌套 3 层（schema.maxDepth 改）；调用方可给锁定的起始条件（锁图标，不能删、不能拖，只改值），含锁定条件的组整组也删不掉（删除钮灰着并说明原因）；换字段时口径（类型 / 单位 / 选项）不同的值清空重填。THEN：动作分「若为真 / 若为假」两段，动作是类型加若干参数（每个参数有自己的类型与校验，如下单草稿 = 方向 + 数量 + 价格类型），是否必填看 schema.requireActions（默认不必填，选股规则可以只有 WHEN）；「只出草稿」的动作（下单草稿）行上带草稿标，件本身不下任何单。拖把手换序只在自己那一组或那一段里（拖到别处松手不动），Alt+↑↓ 同样；撤销重做存整份快照。值校验：必填、数值范围、区间次序、选项存在、引用、空组、动作缺参数，错的行红框、原因写在行下并接 aria-describedby。顶行把整棵规则回读成一句话，模板由调用方给；有问题时顶行状态是按钮，点了全部标红并把焦点移到第一个出错的格子。受控 value 换成另一份规则时撤销栈与「改过的行」清零。整份规则是纯 JSON `{ when, ifTrue, ifFalse }`（受控 value / onValueChange；键不叫 then / else，带 then 方法的对象会被当成 thenable），纯函数 ruleToText、validateRule 与件共用同一套逻辑。字段、运算符、动作全由 schema 传，件里不带行情与语言。交互与信息结构借自 Jamie Merrill 的「规则构建器」「高级规则构建器」（x.com/Jamie_Merrill，2026-11-24 读两张图，只借交互，皮肤是 Graphite）。评估过 react-querybuilder（MIT）：借了它「组 = 组合方式 + 子节点」的模型形状，代码没引（核心带 redux，缺锁定、引用字段、动作段、组内换序）。演示数据是示例。',
+    exports: ['RuleBuilder', 'ruleToText', 'validateRule'],
+    propParts: [
+      {
+        part: 'RuleBuilder',
+        note: 'value 受控或 defaultValue 不受控，每次改动 onValueChange 回整份新规则；showIssues 默认只显示改过的行的问题，"all" 全显；headingLevel 设 WHEN / THEN 标题层级（默认 4）。',
+      },
+      { part: 'ruleToText', note: '纯函数：按调用方的模板把整棵规则回读成一句话；没填的值写 blank。' },
+      {
+        part: 'validateRule',
+        note: '纯函数：返回所有问题（id、code、part，动作参数的问题还带 key）；组件的红框读的就是它。',
+      },
+    ],
+    states: [
+      '锁定条件：锁图标代替把手，字段与运算符是文字，只有值能改，没有删除钮。',
+      '含锁定条件的组：删除钮 40% 不透明、aria-disabled，名字与 title 写原因，点与 Delete 都不动（Delete 播报原因）。',
+      '顶行状态：没问题是 ok 色文字「Ready」；有问题是 warn 色带下划线的按钮，点了全部显示并把焦点放到第一个出错的格子。',
+      '出错的行：红边，行下一行 danger 色字写原因；出错的格子（动作的某个参数也一样，按 key 单独标）aria-invalid 并 aria-describedby 指向那一行。',
+      '拖动中：被拖的行 50%，目标缝一条焦点色线；拖出所在的组 / 段，光标变 not-allowed，松手不动。',
+      '组只有一个成员时没有 And / Or 标签；成员多于一个才画竖线与标签。',
+      '没有动作定义（schema.actions 为空）时整个 THEN 不出现。',
+      '窄于 520px：连线槽从 44px 缩到 36px，行内的格子换行。',
+    ],
+    donts: [
+      '不要用它做一行平铺、全是「且」的过滤：用 FilterBar。',
+      '不要拿它编排有先后的流程（触发 → 动作 → 分支）：用 FlowBuilder。',
+      '不要指望它下单：「下单草稿」只是一种动作类型，真下单要调用方在确认后走 OrderTicket。',
+    ],
+    composition:
+      'RuleBuilder\n  头（回读一句话（有名字的 group） · 状态（有问题时是按钮） · Button 撤销 · Button 重做）\n  WHEN（role=group，标题 headingLevel）\n    组：（嵌套组头：把手 · 标题 · 删除）· 树（ul 行 li：把手 / 锁 · 字段 Select · 运算符 Select · 值 · 删除；行下写错误）· And / Or 按钮 · Button 加条件 · Button 加组\n    值：数字框（单位）/ 区间两个数字框 / 选项 Select / 标签 + 勾选列表 / 文字框 / 引用字段 Select 与链接钮\n  THEN（role=group，有动作定义才出现）\n    若为真 / 若为假：标签 · 动作行（把手 · 类型 Select · 各个参数（连接词 + Select / 数字框 / 文字框）· 草稿标 · 删除）· Button 加动作\n  键位说明（aria-describedby）· 播报',
+    keys: [
+      ['Tab', '依次走把手、字段、运算符、值、删除，再到每组的「加条件」「加组」'],
+      [
+        'Alt+↑ / Alt+↓',
+        '行内任一格上（含下拉触发器：只挪行，不开下拉）：在自己那一组（或那一段）里上挪 / 下挪；锁定条件前面挪不进去',
+      ],
+      [
+        'Delete / Backspace',
+        '在把手上：删这一行，焦点去它前面那一行（没有就到「加条件」）；锁定条件没有把手；含锁定条件的组不动并播报原因',
+      ],
+      ['Enter / Space', '在 And / Or 上：切组合方式；在下拉与「加」上：打开列表'],
+      ['↑ ↓', '在数字框里：按步长改值（Shift 十倍）；在下拉列表里：移动'],
+      ['Ctrl+Z / ⌘+Z', '撤销上一次改动（在文字框里让位给浏览器自己的撤销）'],
+      ['Ctrl+Shift+Z / ⌘+Shift+Z / Ctrl+Y', '重做'],
+      ['Esc', '拖动中：取消；下拉里：关'],
+    ],
   },
 ]
 

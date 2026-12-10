@@ -30,6 +30,10 @@ KatanaUI 是设计系统的**源头仓库**（2026-11-14 用户定，#2）：tok
 
 **并行派发**（2026-11-18，G1–G6 一轮用了约 7 小时的教训）：这台机器 2 核 7G，同时最多 2 个 worker；worker 只跑 `pnpm fast`，不跑全量 e2e / vr。并行批次里 worker 不提交生成物（registry.json、props.generated.json、design-system/**、a2ui v1.json、tokens.css），合并后统一重新生成；单独一张、不与别的 PR 并行改同一批生成物的 PR 照常提交（一致性检查要求）。按文件边界切批，共享的 tokens.json、ui.css、registry.ts、index.ts 由编排者在合并时一次改；批次间先约定好新 token 名。
 
+`pnpm test` 里还有两把尺（2026-12-10，#347 S4，对齐 Lightweight Charts 的体积 / 依赖徽章并多一份 API 报告）：
+- **公开 API 报告** `packages/react/api/<入口>.api.md`：每个入口导出了什么、签名是什么（函数只记参数类型与返回类型、不记形参名，有标注照标注写；没标注又很长的推断类型只记顶层属性名）。改了导出或签名，跑 `pnpm api:update` 把报告一起提交；签名变窄、删导出这类破坏性改动写进 PR 正文。快速模式改了 `src/` 就查这一项（约 6 秒）。
+- **体积与依赖预算** `packages/react/size-budget.json`：每个 JS 入口单独打包（依赖打进去、peer 不打）量 gzip，超预算或依赖数超上限就红。确实要长，`pnpm size:update`（当前 × 1.05 取整到 KB）并在 PR 写为什么长；依赖上限只手改。只在全量门禁里跑（约 9 秒），不进快速模式。
+
 ## 界面与动效
 
 **界面技能**（Emil Kowalski，MIT，`.claude/skills/`，出处见 `.claude/skills/THIRD-PARTY.md`；2026-12-02，#279）：做新件或改交互、动效时用。其中 prototype、review-animations、learn-taste、pick-ui-library、ask-emil 在上游标了不自动触发，要用就主动 Read 对应的 `SKILL.md`；派给 worker 的活，把要读的文件路径写进任务说明。本仓库的取舍（跟技能原文冲突时照这里）：

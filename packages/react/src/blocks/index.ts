@@ -99,6 +99,13 @@ export type {
 } from './news-feed/news-feed-model.ts'
 export type { NewsEndLabels, NewsEndState } from './news-feed/news-end.tsx'
 export {
+  DocReader,
+  type DocBlock,
+  type DocOutlineItem,
+  type DocReaderLabels,
+  type DocReaderProps,
+} from './doc-reader/doc-reader.tsx'
+export {
   NewsReader,
   NewsSymbolChip,
   type NewsReaderLabels,
@@ -653,3 +660,95 @@ export {
   type CrewStatus,
   type CrewSteer,
 } from './agent-crew/crew-model.ts'
+// Agent 单次运行详情与运行列表（KatanaUI #196）：借 Jamie Merrill 的 Agent workflow / tracker 的信息结构与交互。
+export {
+  AgentRunDetail,
+  type AgentRunDetailLabels,
+  type AgentRunDetailProps,
+  type RunDetailRow,
+  type RunNextAction,
+  type RunQuestion,
+} from './agent-run-detail/agent-run-detail.tsx'
+export {
+  AgentRunList,
+  type AgentRunListLabels,
+  type AgentRunListProps,
+  type RunListGroup,
+  type RunListItem,
+} from './agent-run-list/agent-run-list.tsx'
+export {
+  clampRunProgress,
+  currentRunStep,
+  runHeaderAction,
+  runHeadingLevel,
+  runPercent,
+  runTone,
+  runSegments,
+  runSubHeadingLevel,
+  runStepTone,
+  runTimeLine,
+  type RunHeadingLevel,
+  type RunDetailAction,
+  type RunDetailSection,
+  type RunDetailStatus,
+  type RunDetailStep,
+  type RunDetailStepStatus,
+  type RunSegments,
+  type RunTimeLine,
+} from './agent-run-detail/run-model.ts'
+export {
+  AgentDrawer,
+  initialsOf,
+  type AgentDrawerLabels,
+  type AgentDrawerProps,
+  type AgentDrawerTab,
+  type AgentMetric,
+  type AgentRecentRun,
+} from './agent-drawer/agent-drawer.tsx'
+export { AgentActivity, type AgentActivityProps } from './agent-drawer/agent-activity.tsx'
+export {
+  ACTIVITY_LEVELS,
+  ACTIVITY_PAGE_WEEKS,
+  activityCuts,
+  activityGrid,
+  activityLevel,
+  activityLevelByCuts,
+  activityMax,
+  activityTotal,
+  agentStatusTone,
+  moveActivity,
+  recentFrom,
+  runResultTone,
+  type ActivityCell,
+  type ActivityGridModel,
+  type AgentActivityDay,
+  type AgentRunResult,
+  type AgentStatus,
+  type AgentTone,
+  type AgentTrigger,
+} from './agent-drawer/agent-drawer-model.ts'
+// KatanaUI #223：规则构建器（WHEN 条件树 + THEN 两段动作，整份是可序列化 JSON）。
+export { RuleBuilder, type RuleBuilderLabels, type RuleBuilderProps } from './rule-builder/rule-builder.tsx'
+export {
+  ruleToText,
+  validateRule,
+  type Rule,
+  type RuleAction,
+  type RuleActionDef,
+  type RuleActionParam,
+  type RuleCondition,
+  type RuleField,
+  type RuleFieldType,
+  type RuleGroup,
+  type RuleInput,
+  type RuleIssue,
+  type RuleIssueCode,
+  type RuleIssuePart,
+  type RuleMode,
+  type RuleNode,
+  type RuleOperator,
+  type RuleOption,
+  type RuleSchema,
+  type RuleTextTemplates,
+  type RuleValue,
+} from './rule-builder/rule-model.ts'

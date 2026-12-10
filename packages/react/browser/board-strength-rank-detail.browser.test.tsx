@@ -6,6 +6,7 @@ import { useState } from 'react'
 import { afterEach, describe, expect, test } from 'vite-plus/test'
 import { userEvent } from 'vite-plus/test/browser'
 import { BoardStrengthRank, type BoardStrength, type BoardStrengthRankLabels } from '../src/blocks/index.ts'
+import { MotionPreference } from '../src/index.ts'
 import { mount } from './render.tsx'
 
 afterEach(() => document.body.replaceChildren())
@@ -47,10 +48,15 @@ function recordHeights() {
 
 describe('BoardStrengthRank 明细', () => {
   test('键盘 Enter 展开：没有中间帧，▸ 不过渡；点按展开走弹簧（能采到中间帧）', async () => {
+    // 钉成完整动效（full）：截图环境的根是 data-motion="system"，同一标签页里并行的 motion-preference 测试会用 CDP 把
+    // prefers-reduced-motion 模拟成 reduce（CDP 的媒体模拟按标签页生效，跨文件的 iframe 一起受影响），这一条就会读到「减少」、
+    // 高度直接到位，采不到中间帧（#362：CI 上采到的是 80、80、80…）。这条测的是完整动效下键盘与指针的差别，不该跟系统设置走。
     await mount(
-      <div style={{ width: 640 }}>
-        <BoardStrengthRank boards={BOARDS} labels={LABELS} renderDetail={() => <Detail />} />
-      </div>,
+      <MotionPreference value="full">
+        <div style={{ width: 640 }}>
+          <BoardStrengthRank boards={BOARDS} labels={LABELS} renderDetail={() => <Detail />} />
+        </div>
+      </MotionPreference>,
     )
     const body = document.querySelector<HTMLElement>('[role="treegrid"] .k-grid-body, [role="treegrid"]')!
     body.focus()
@@ -81,7 +87,11 @@ describe('BoardStrengthRank 明细', () => {
         stepped.push(Math.round(detail()!.getBoundingClientRect().height))
       }
       expect(stepped.at(-1)).toBeGreaterThanOrEqual(79)
-      expect(stepped.some((h) => h > 0 && h < 79)).toBe(true)
+      // 失败信息带上采到的高度序列：CI 整套并发时间歇采不到中间帧（#362），要看它停在 0 还是一步到全高。
+      expect(
+        stepped.some((h) => h > 0 && h < 79),
+        `heights ${JSON.stringify(stepped.slice(0, 16))}`,
+      ).toBe(true)
     } finally {
       MotionGlobalConfig.useManualTiming = false
     }

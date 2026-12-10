@@ -50,12 +50,23 @@
 | [Tabs 页签](tabs.md) | `drive tabs` | 点页签换内容、底块跟随、方向键切换、禁用页签；线型底线滑动、内容带方向、方向键即时 |
 | [基础件的键盘（UI SDK）](primitives-keyboard.md) | 还没有流程（手走） | Switch / MorphToggle 空格与回车都拨动、Accordion ↑↓ Home End 走标题并跳过禁用的、回车展开收起即时（不播过渡）、Collapsible 回车、Radio 与 ChipGroup 方向键、data-state 在 |
 | [TagCombobox 带标签的多选](tag-combobox.md) | `drive tag-combobox` | 点字段开、点两项成标签、打字过滤并加强命中字、空输入退格两次删标签、标签换行时弹层下移 |
+| [Tabs 页签](tabs.md) | `drive tabs` | 点页签换内容、底块跟随、方向键切换、禁用页签 |
+| [联动组与选组件](link-group.md) | `drive link-group` | 同组同步、选组菜单（打勾与每组品种）、进有品种的组、进空组带着品种走、不联动、键盘选组与 Esc、自选联动、十字线联动 |
+| [AgentRunDetail 运行详情与 AgentRunList](agent-run-detail.md) | `drive agent-run-detail`（列表手走） | 五种状态的刻度与动作钮、进度条语义、阻塞问题卡确认、完成后接着跑、详情与步骤键盘收起、运行列表点开 |
+| [AgentDrawer Agent 档案抽屉](agent-drawer.md) | `drive agent-drawer` | 三种状态、页签、热力格读数与方向键、最近运行点行回调 id、列表点开抽屉 |
+| [命令面板：行内说明与多步命令](command-palette.md) | `drive command-palette` | 行带说明与「2 步」徽标、进步骤页、勾选与全选三态、Backspace 退回、走完 onRun、焦点回触发钮 |
+| [RuleBuilder 规则构建器](rule-builder.md) | `drive rule-builder` | 条件树与回读、切 And / Or、同组换序（Alt+↑↓、拖动，跨组不落）、校验、动作与撤销 |
+| [Omnibox 万能框](omnibox.md) | `drive omnibox` | 页签与计数、AAPL 变标签与退格、问句收起与回车去问、行尾提示、预览卡、Ctrl+回车新标签 |
+| [ToastStack 叠放提示](toast-stack.md) | `drive toast-stack` | 连推三条收拢、悬停展开、点「撤销」原地变状态、Tab 进叠层展开；拖动、计时暂停、最多条数、减弱动效、受控由 `e2e/toast-stack.spec.ts` 走 |
 | [MarketBrowser 市场浏览器](market-browser.md) | `drive market-browser` | 点列头排序（升 / 降 / 取消）、搜索与无结果提示、星标进自选且不选品种、点行与 Enter 选品种 |
 | [StrategyLauncher 策略入口](strategy-launcher.md) | `drive strategy-launcher` | 点卡、Enter / 空格打开、键盘逐张走、关风险提示 |
 | [FloatingWindow 悬浮窗](floating-window.md) | `drive floating-window` | 开页内浮层、拖与方向键移动、Esc 关、状态不丢；真 PiP 路径手点验收 |
 | [ComponentCatalog menu 样式](component-catalog.md) | `drive component-catalog` | 分组折叠、点行添加、灰行点不动、悬停与聚焦出原因、推荐一组 |
 | [对照 Salt 补的七件](salt-gaps.md) | 还没有流程（手走） | Pill 改与删、SystemStatus 关闭、Calendar 选日与不可选日、ListBox 单选与多选、Link / Card / Panel 的样子 |
 | [NewsFeed 新闻流](news-feed.md) | 还没有流程（手走） | 标题后的标签与来源数（悬停另见）、外部筛选、滚到底加载（加载中 / 出错重试 / 到底了）、分组小标题、bare 侧栏、1 万条虚拟滚动 |
+| [SentimentCycle 情绪周期（fill 撑满格子）](sentiment-cycle.md) | 还没有流程（手走）；断言在 `e2e/cn-pack.spec.ts` | 传 fill 撑满定高父容器、走势区高与 viewBox 一致、数据晚到后高度与阈值文字正确、分项小线图铺满一行、不传 fill 照旧 |
+| [FreshnessBadge 新鲜度徽标与 SequenceNav 序列导航](freshness.md) | 还没有流程（手走） | 五种状态、悬停与聚焦出详情卡、点击与 Enter 重取、每秒走格；序列前后切、到头 aria-disabled 不循环、最坏情况 |
+| [投研三件：财务报表表、同业对比表、估值带](research-fundamentals.md) | 还没有流程（手走） | 折叠科目、原值 / 同比 / 环比、更正标记；指标组页签、本公司置顶；估值带扫读与表格视图 |
 
 ## 待补
 
@@ -73,3 +84,4 @@
 | --- | --- | --- | --- | --- |
 | 2026-11-23 | `c9634db` | 四条全走 | 全部 PASS | XartLab/KatanaUI#143 |
 | 2026-11-23 | `ca45f81` | 六条全走（含新增的订单簿、Markdown、滚动即关） | 全部 PASS | XartLab/KatanaUI#143 |
+| 2026-11-23 | `c3eb2c28` | `link-group`（Graphite，十一步；合并前的工作树另走过一次 Console） | PASS；把选组件进组时的 joinLinkGroup 注释掉，第 06 步 FAIL（迷你图进空的组 C 后不再是 DDD） | XartLab/KatanaUI#162 |

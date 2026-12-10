@@ -296,6 +296,15 @@ export { DotMatrix, DOT_PITCH, DOT_SIZE } from './katana/dot-matrix.tsx'
 export { ARCADE_SPRITES, ArcadePixel, type ArcadePixelAnimate, type ArcadePixelProps } from './katana/arcade-pixel.tsx'
 export { Lcd, type LcdTone } from './katana/lcd.tsx'
 export { Led, LINK_GROUPS, type LedState, type LinkGroup } from './katana/led.tsx'
+export {
+  FreshnessBadge,
+  FRESHNESS_STATES,
+  freshnessTone,
+  type FreshnessBadgeProps,
+  type FreshnessDetail,
+  type FreshnessState,
+} from './katana/freshness-badge.tsx'
+export { NOW_TICK_MS, useNow } from './lib/use-now.ts'
 // 状态语气（G0 定义在 lib/severity.ts，G3 起 Led、StatusIcon、Toast、Tag、Lcd 的 tone 用它）：只导出类型。
 export type { Severity, SeverityExt } from './lib/severity.ts'
 export { Tag, type TagProps, type TagSize } from './katana/tag.tsx'
@@ -321,6 +330,13 @@ export {
   type Flags,
   type UseFlagsOptions,
 } from './katana/flag-mark.tsx'
+// 联动组的选组件（#150，照 TradingView 符号联动）：标题栏里选 A–D 或不联动，进组走联动表（lib/link-group 的 useLinkHub）。
+export {
+  LinkGroupPicker,
+  joinLinkGroup,
+  type LinkGroupPickerLabels,
+  type LinkGroupPickerProps,
+} from './katana/link-group-picker.tsx'
 export {
   ShortcutRecorder,
   type ShortcutRecorderLabels,
@@ -358,6 +374,13 @@ export {
   type CommandPaletteProps,
   type PaletteCommand,
 } from './patterns/command-palette.tsx'
+export type {
+  CommandStepsLabels,
+  PaletteChecklistStep,
+  PaletteCustomStep,
+  PaletteStep,
+} from './patterns/command-steps.tsx'
+export type { PaletteOption, StepSelections } from './patterns/command-steps-model.ts'
 export { SymbolMark, symbolMarkLetters, type SymbolMarkProps } from './quotes/symbol-mark.tsx'
 // 跑马灯（#77 第 5 条）。
 export { TickerTape, type TickerItem, type TickerTapeLabels, type TickerTapeProps } from './quotes/ticker-tape.tsx'
@@ -389,6 +412,16 @@ export {
   type ToastPhase,
   type ToastPosition,
 } from './katana/toast.tsx'
+// 叠放的弹出提示（#195）：收拢、悬停展开、滑动关、撤销就地变状态；旧的 Toast 零件不变。
+export {
+  ToastStack,
+  type ToastStackAction,
+  type ToastStackHandle,
+  type ToastStackItem,
+  type ToastStackLabels,
+  type ToastStackProps,
+  type ToastStackResult,
+} from './katana/toast-stack.tsx'
 // 复制图 / 复制文字与结果提示（#77 第 4 条，#22 G11）。
 export {
   CopyToast,
@@ -803,6 +836,7 @@ export {
   navigationMenuTriggerClass,
 } from './primitives/navigation-menu.tsx'
 export { Pagination, buildPageRange, type PaginationLabels, type PaginationProps } from './primitives/pagination.tsx'
+export { SequenceNav, sequenceAt, type SequenceNavLabels, type SequenceNavProps } from './primitives/sequence-nav.tsx'
 export {
   AnimatedFileUpload,
   formatBytes,
@@ -990,3 +1024,28 @@ export {
   type PixelBrushCanvasLabels,
   type PixelBrushCanvasProps,
 } from './motion/media/pixel-brush-canvas.tsx'
+// 万能框（#224）：分类页签、作用域标签、意图检测、行尾提示、悬停预览；接近度高亮钩子可给菜单与列表复用。
+export {
+  Omnibox,
+  OmniboxDialog,
+  type OmniboxDialogProps,
+  type OmniboxLabels,
+  type OmniboxProps,
+  type OmniboxQuery,
+  type OmniboxSelectInfo,
+} from './patterns/omnibox/omnibox.tsx'
+export {
+  createIntentDetector,
+  detectIntent,
+  type IntentOptions,
+  type OmniboxCategory,
+  type OmniboxItem,
+  type OmniboxKind,
+} from './patterns/omnibox/omnibox-model.ts'
+export {
+  nearestRow,
+  useProximityHighlight,
+  type NearestRowOptions,
+  type ProximityHighlightOptions,
+  type ProximityRect,
+} from './lib/proximity-highlight.ts'

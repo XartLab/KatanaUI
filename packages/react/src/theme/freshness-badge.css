@@ -1,0 +1,131 @@
+/* SPDX-License-Identifier: MIT */
+/* 新鲜度徽标（katana/freshness-badge.tsx，#316；搬自 KATANAview #2722 的 .kc-fresh*，颜色改读 characteristics）。
+   20 高、跟格头的小按钮一样高；字用 micro 字号的等宽数字，读数每秒走动时不跳宽，放不下不换行。
+   实时只亮灯、字是次级墨色；延迟、停更把字也染成状态色（warn / danger 的 foreground），一眼看得出；收盘、等待不亮灯，只写字。
+   读数是高频刷新的面，不加装饰动效：只有可点时按下轻缩到 0.96（--dur-hover），悬停换 subtle 的底。 */
+.k-fresh {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  box-sizing: border-box;
+  max-width: 100%;
+  height: 20px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--k-content-secondary-foreground);
+  font: var(--text-micro) var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: pointer;
+  outline: 0;
+  transition:
+    background-color var(--dur-hover) var(--ease-hover),
+    scale var(--dur-hover) var(--ease-hover);
+}
+.k-fresh-text {
+  position: relative;
+  display: inline-flex;
+  min-width: 0;
+  overflow: hidden;
+}
+/* 读数放不下不打省略号：data-fit 由件量出来，compact 换成短文案（叠在同一处、靠左），light 只留灯，整段读数都看不见但仍占着排版好接着量。 */
+.k-fresh-full {
+  white-space: nowrap;
+}
+.k-fresh-compact {
+  position: absolute;
+  inset: 0 auto 0 0;
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  visibility: hidden;
+}
+.k-fresh-text[data-fit='compact'] .k-fresh-full,
+.k-fresh-text[data-fit='light'] .k-fresh-full {
+  visibility: hidden;
+}
+.k-fresh-text[data-fit='compact'] .k-fresh-compact {
+  visibility: visible;
+}
+.k-fresh:not([aria-disabled='true']):hover {
+  background: var(--k-actionable-subtle-background-hover);
+  color: var(--k-content-primary-foreground);
+}
+.k-fresh:not([aria-disabled='true']):active {
+  scale: 0.96;
+}
+.k-fresh[aria-disabled='true'] {
+  cursor: default;
+}
+.k-fresh:focus-visible {
+  outline: var(--k-focused-outlineWidth) solid var(--k-focused-outlineColor);
+  outline-offset: var(--k-focused-outlineOffset);
+}
+.k-fresh[data-freshness='delayed'],
+.k-fresh[data-freshness='delayed']:hover {
+  color: var(--k-status-warn-foreground);
+}
+.k-fresh[data-freshness='stalled'],
+.k-fresh[data-freshness='stalled']:hover {
+  color: var(--k-status-danger-foreground);
+}
+
+/* 收盘数据：熄灭的灯在 Console 主题里几乎看不见（凹陷的暗点贴着底色），这里换成实心的三级墨色点：数据是对的、只是不再变；
+   等待数据是空心环（还什么都没收到）。两者都不用状态色，形状也不同，不只靠颜色。 */
+.k-fresh[data-freshness='closed'] .k-led {
+  background: var(--k-content-tertiary-foreground);
+  box-shadow: none;
+}
+
+/* 悬停卡：提示框底座是一行横排（inline-flex、居中），这里要竖着排三块（状态、几行名值、提示），加上 data-slot 压过底座的工具类。 */
+[data-slot='tooltip-content'].k-fresh-card {
+  display: grid;
+  align-items: start;
+  justify-items: start;
+  gap: 4px;
+  max-width: 320px;
+}
+.k-fresh-card-status {
+  display: inline-flex;
+  gap: 8px;
+  color: var(--k-content-primary-foreground);
+  font-weight: 600;
+}
+.k-fresh-card-status[data-freshness='live'] {
+  color: var(--k-status-ok-foreground);
+}
+.k-fresh-card-status[data-freshness='delayed'] {
+  color: var(--k-status-warn-foreground);
+}
+.k-fresh-card-status[data-freshness='stalled'] {
+  color: var(--k-status-danger-foreground);
+}
+.k-fresh-card-reading {
+  color: var(--k-content-secondary-foreground);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+.k-fresh-card dl {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 2px 12px;
+  margin: 0;
+}
+.k-fresh-card dl > div {
+  display: contents;
+}
+.k-fresh-card dt {
+  color: var(--k-content-secondary-foreground);
+  white-space: nowrap;
+}
+.k-fresh-card dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.k-fresh-card-hint {
+  color: var(--k-content-secondary-foreground);
+}

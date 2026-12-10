@@ -26,6 +26,10 @@ import motionFxGuidance from '../gallery/guidance/motion-fx'
 import tagComboboxGuidance from '../gallery/guidance/tag-combobox'
 import motionTextGuidance from '../gallery/guidance/motion-text'
 import smoothuiBGuidance from '../gallery/guidance/smoothui-b'
+import agentDrawerGuidance from '../gallery/guidance/agent-drawer'
+import agentRunGuidance from '../gallery/guidance/agent-run'
+import omniboxGuidance from '../gallery/guidance/omnibox'
+import ruleBuilderGuidance from '../gallery/guidance/rule-builder'
 import { GROUPS, PAGES } from '../gallery/registry'
 
 // 指南按组分文件；gallery/guidance/index.ts 用 import.meta.glob 合并（Vite 才有），Playwright 的 Node 里没有，这里逐个引进来合并。
@@ -54,6 +58,10 @@ const GUIDANCE: Record<string, { use?: readonly string[]; avoid?: readonly strin
   motionTextGuidance,
   motionFxGuidance,
   tagComboboxGuidance,
+  agentDrawerGuidance,
+  agentRunGuidance,
+  omniboxGuidance,
+  ruleBuilderGuidance,
 )
 const guidanceOf = (id: string) => GUIDANCE[id] ?? {}
 
@@ -7453,6 +7461,16 @@ for (const theme of THEMES) {
           .map((row) => row.dataset.row)
           .join(',')
       const tick = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+      // FLIP 只播 --dur-reorder（240ms）：忙的 runner 上两帧之间就能跨过整段，事后 getAnimations() 已经空了（#362 的 CI 连红两次）。
+      // 在 animate() 上记一笔，起没起过位移动画跟机器快慢无关。
+      let flipped = false
+      const animate = Element.prototype.animate
+      Element.prototype.animate = function (this: Element, keyframes, options) {
+        const first = Array.isArray(keyframes) ? (keyframes[0] as Keyframe | undefined) : undefined
+        if (root.contains(this) && this.matches('[data-row]') && String(first?.transform).startsWith('translate'))
+          flipped = true
+        return animate.call(this, keyframes, options)
+      }
       const out = {
         cols: new Set<string>(),
         textFlash: false,
@@ -7475,11 +7493,13 @@ for (const theme of THEMES) {
           out.reordered = true
           const moved = [...root.querySelectorAll<HTMLElement>('[data-row]')].flatMap((row) => row.getAnimations())
           if (
+            flipped ||
             moved.some((a) => String((a.effect as KeyframeEffect).getKeyframes()[0]?.transform).startsWith('translate'))
           )
             out.animated = true
         }
       }
+      Element.prototype.animate = animate
       return { ...out, cols: [...out.cols] }
     })
     const flashed = new Set(seen.cols.map((entry) => entry.split(':')[0]))

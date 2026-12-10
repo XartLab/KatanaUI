@@ -25,6 +25,17 @@ const INTERNAL = {
   'trigger-morph':
     'DropdownMenuContent 的 morph：量触发按钮相对菜单的位移、缩放与圆角补偿写成变量，菜单从按钮本身长出来、收起缩回按钮（useTriggerMorph、morphVars）。',
   'label-fit': 'SVG 里名字放不下时的中间截断：量字宽，保留末尾几个字，前面截成省略号（山脊图、斜率图、分层图共用）。',
+  'command-steps':
+    'CommandPalette 的步骤页：头部句子（命令名加已选标签）、筛选框、多选清单（role=checkbox，全选三态）或调用方的内容、脚栏（已选数、返回、主操作）。',
+  'command-steps-model':
+    'CommandPalette 多步命令的纯逻辑：按输入筛选选项、勾选与全选三态、头部标签折叠、步骤退一步时选择怎么清。',
+  'doc-reader-model':
+    'DocReader 的纯逻辑：从块里抽目录、按关键词找命中块、把一段字切成命中与非命中的片段（不分大小写）。',
+  'statement-model':
+    'StatementTable 的纯逻辑：科目树按先序排可见行（收起的父科目不带子孙，缺父或成环的当顶层）、同比环比的变化率（分母取绝对值）。',
+  'comps-model': 'CompsTable 的纯逻辑：中位数、按 better 方向算相对中位数的好坏与着色量程、本公司置顶的排序。',
+  'valuation-band-model':
+    'ValuationBand 的纯逻辑：正倍数的历史分位（线性插值）、按分位倍数折回价格的带线、当前倍数的分位。',
   'tag-input-model':
     'TagInput 的纯逻辑：草稿与粘贴的拆分（逗号、分号、换行、制表符）、判重（不分大小写）、校验与上限，以及键盘在标签之间怎么走。',
   'tag-combobox-model':
@@ -133,6 +144,8 @@ const INTERNAL = {
   'roving-keys': '方向键、Home / End 在一组部件里走：跳过禁用项、两头回绕（UI SDK 的部件默认不跳过禁用项）。',
   'matrix-orb-model': 'MatrixOrb 的纯数学：某状态下圆盘上一点在某一时刻的亮度。',
   'step-player-model': 'StepPlayer 的纯逻辑：一步放完后是前进、循环还是结束。',
+  'toast-stack-model':
+    'ToastStack 的几何与手势判定（纯函数）：收拢与展开时每条的位置、缩放、不透明度，滑动关的距离与速度判定。',
   overlay: '浮层内容的 Portal 包装：平时挂到 body，包在 InlineOverlays 里时原地渲染（静态预览用）。',
   'hover-open': '悬停打开弹层、延迟关闭的钩子。',
   'menu-any': '同一份菜单内容既能下拉又能右键时，按种类挑对应的零件。',
@@ -239,6 +252,14 @@ function collectItems() {
   for (const f of listDir('src/patterns').filter(isCode)) {
     add(f.replace(/\.[^.]+$/, ''), f.endsWith('.tsx') ? 'registry:component' : 'registry:lib', [`src/patterns/${f}`])
   }
+  // #224 万能框：patterns/ 下的子目录，组件与它的纯函数合成一项一起装。
+  add(
+    'omnibox',
+    'registry:component',
+    listDir('src/patterns/omnibox')
+      .filter((f) => /\.tsx?$/.test(f) && !/\.test\./.test(f))
+      .map((f) => `src/patterns/omnibox/${f}`),
+  )
   // quotes/：行情套件（G4 从 katana、quant、patterns 收拢）：带 JSX 的是 component，纯函数（模型、涨跌三态）是 lib。
   for (const f of listDir('src/quotes').filter((f) => isCode(f) && f !== 'index.ts'))
     add(f.replace(/\.[^.]+$/, ''), f.endsWith('.tsx') ? 'registry:component' : 'registry:lib', [`src/quotes/${f}`])
@@ -311,6 +332,7 @@ function collectItems() {
       'status-bar',
       'workspace-tabs',
       'news-feed',
+      'doc-reader',
       'decision-queue',
       'hypothesis-ledger',
       'system-monitor',
@@ -363,6 +385,12 @@ function collectItems() {
       'agent-tree',
       'agent-fleet',
       'agent-crew',
+      // KatanaUI #196：Agent 单次运行详情与运行列表。
+      'agent-run-detail',
+      'agent-run-list',
+      'agent-drawer',
+      // KatanaUI #223：规则构建器（组件、行内格子、模型与文案类型合成一项）。
+      'rule-builder',
       // #245 模块 2：策略入口。
       'strategy-launcher',
       'floating-window',

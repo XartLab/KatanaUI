@@ -29,6 +29,7 @@
 @import './theme/json-viewer.css';
 @import './theme/event-timeline.css';
 @import './theme/news-feed.css';
+@import './theme/doc-reader.css';
 @import './theme/strategy-report.css';
 @import './theme/param-scatter.css';
 @import './theme/flow-sankey.css';
@@ -89,6 +90,9 @@
 @import './theme/underwater-chart.css';
 @import './theme/mae-mfe-scatter.css';
 @import './theme/period-returns-table.css';
+@import './theme/statement-table.css';
+@import './theme/comps-table.css';
+@import './theme/valuation-band.css';
 @import './theme/param-surface-heatmap.css';
 @import './theme/walk-forward-matrix.css';
 @import './theme/robustness-gate.css';
@@ -112,6 +116,8 @@
 @import './theme/flow-builder.css';
 @import './theme/agent-org.css';
 @import './theme/agent-crew.css';
+@import './theme/agent-run-detail.css';
+@import './theme/agent-drawer.css';
 @import './theme/uptime-bars.css';
 @import './theme/range-histogram-slider.css';
 @import './theme/ridgeline.css';
@@ -172,6 +178,7 @@
 @import './theme/cn-threshold-gap.css';
 @import './theme/row-actions.css';
 @import './theme/flag-mark.css';
+@import './theme/link-group-picker.css';
 @import './theme/spark-tile.css';
 @import './theme/meter.css';
 @import './theme/flow-gauges.css';
@@ -190,7 +197,13 @@
 @import './theme/calendar.css';
 @import './theme/system-status.css';
 @import './theme/link.css';
+/* #316 新鲜度徽标（搬自 KATANAview #2722）。 */
+@import './theme/freshness-badge.css';
 /* 表格格内排版与整页表的数值（#92）：排在各件样式之后，报告类原生表同权重时以它为准。 */
 @import './theme/cell-type.css';
+@import './theme/rule-builder.css';
+/* #224 万能框：面板、页签、作用域标签、接近度高亮、预览卡（加在最后，只追加）。 */
+@import './theme/proximity-highlight.css';
+@import './theme/omnibox.css';
 /* 按下的共用规格（k-press / k-press-flat / k-press-host）排在最后：压过各件 css 里旧的 transition 写法。 */
 @import './theme/press.css';

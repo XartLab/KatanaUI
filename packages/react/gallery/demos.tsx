@@ -148,6 +148,7 @@ import {
   UnderwaterChartDemo,
   WalkForwardMatrixDemo,
 } from './pages/research-report.tsx'
+import { CompsTableDemo, DocReaderDemo, StatementTableDemo, ValuationBandDemo } from './pages/fundamentals.tsx'
 import { WhiteboardDemo } from './pages/whiteboard.tsx'
 import {
   DataGridDemo,
@@ -164,6 +165,7 @@ import {
   WorkspaceTabsDemo,
 } from './pages/blocks.tsx'
 import { AlertDemo, ProgressDemo, ToastDemo } from './pages/feedback.tsx'
+import { ToastStackDemo } from './pages/toast-stack.tsx'
 import { ComboboxDemo, CommandDemo } from './pages/pickers.tsx'
 import { TagComboboxDemo } from './pages/tag-combobox.tsx'
 import { EventTimelineDemo, JsonViewerDemo } from './pages/arc-controls.tsx'
@@ -331,6 +333,8 @@ import {
 } from './pages/smoothui-trading.tsx'
 import { ScrubberDemo } from './pages/smoothui-scrub.tsx'
 import { SymbolSearchDemo } from './pages/symbol-search.tsx'
+import { OmniboxDemo } from './pages/omnibox.tsx'
+import { ProximityHighlightDemo } from './pages/proximity-highlight.tsx'
 import {
   ChangeSummaryDemo,
   ExperimentCardDemo,
@@ -352,6 +356,8 @@ import {
   SmartRecommendationDemo,
 } from './pages/affect-agent.tsx'
 import { AgentCrewDemo, AgentFleetDemo, AgentTreeDemo, FlowBuilderDemo } from './pages/affect-flow.tsx'
+import { AgentRunDetailDemo, AgentRunListDemo } from './pages/agent-run.tsx'
+import { AgentDrawerDemo } from './pages/agent-drawer.tsx'
 import { DerivativesBoardDemo } from './pages/derivatives.tsx'
 import {
   AccountEquityDemo,
@@ -378,6 +384,9 @@ import {
   PillDemo,
   SystemStatusDemo,
 } from './pages/salt-gaps.tsx'
+import { FreshnessBadgeDemo, SequenceNavDemo } from './pages/freshness.tsx'
+
+import { RuleBuilderDemo } from './pages/rule-builder.tsx'
 
 /** 每一页的实时预览，键是 registry.ts 里的页 id（registry.test.ts 核对两边一一对应）。 */
 export const DEMOS: Readonly<Record<string, ComponentType>> = {
@@ -442,6 +451,7 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
   loading: LoadingDemo,
   'measured-skeleton': MeasuredSkeletonUsage,
   toast: ToastDemo,
+  'toast-stack': ToastStackDemo,
   'ticker-tape': TickerTapeDemo,
   'refresh-control': RefreshControlDemo,
   'grid-summary-row': GridSummaryRowDemo,
@@ -537,6 +547,7 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
   'estimate-badge': EstimateBadgeDemo,
   'event-timeline': EventTimelineDemo,
   'news-feed': NewsFeedDemo,
+  'doc-reader': DocReaderDemo,
   'filter-bar': ScreenerDemo,
   'rendering-settings': RenderingSettingsDemo,
   'side-nav': SideNavUsage,
@@ -554,6 +565,9 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
   'mae-mfe-scatter': MaeMfeScatterDemo,
   'underwater-chart': UnderwaterChartDemo,
   'period-returns-table': PeriodReturnsTableDemo,
+  'statement-table': StatementTableDemo,
+  'comps-table': CompsTableDemo,
+  'valuation-band': ValuationBandDemo,
   'param-surface-heatmap': ParamSurfaceHeatmapDemo,
   'walk-forward-matrix': () => (
     <>
@@ -585,6 +599,8 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
   'agent-tree': AgentTreeDemo,
   'agent-fleet': AgentFleetDemo,
   'agent-crew': AgentCrewDemo,
+  'agent-run-detail': AgentRunDetailDemo,
+  'agent-run-list': AgentRunListDemo,
   'flow-sankey': FlowSankeyDemo,
   'vintage-series': VintageSeriesDemo,
   'system-monitor': SystemMonitorDemo,
@@ -709,6 +725,8 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
   splitter: SplitterDemo,
   'workspace-tabs': WorkspaceTabsDemo,
   'symbol-search': SymbolSearchDemo,
+  omnibox: OmniboxDemo,
+  'proximity-highlight': ProximityHighlightDemo,
   textarea: TextareaDemo,
   'radio-group': RadioGroupDemo,
   toggle: ToggleDemo,
@@ -768,11 +786,16 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
   // #104 对照 Salt 补的七件。
   pill: PillDemo,
   'system-status': SystemStatusDemo,
+  'freshness-badge': FreshnessBadgeDemo,
+  'sequence-nav': SequenceNavDemo,
   calendar: CalendarDemo,
   'list-box': ListBoxDemo,
   link: LinkDemo,
   card: CardDemo,
   panel: PanelDemo,
+  // KatanaUI #225：Agent 档案抽屉。
+  'agent-drawer': AgentDrawerDemo,
+  'rule-builder': RuleBuilderDemo,
 }
 
 /**

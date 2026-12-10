@@ -68,6 +68,11 @@ export type SmallMultiplesProps = Partial<SeriesTableViewProps> &
     linkGroup?: string | null
     /** One time (ms) per point, ascending; needed for linkGroup. 每个点的毫秒时刻。 */
     times?: readonly number[]
+    /**
+     * Stretch the cells to fill the row when there are fewer cells than fit (auto-fit); default keeps the empty tracks (auto-fill).
+     * 张数少于一行放得下的数时把各张拉宽铺满（auto-fit）；默认留空位（auto-fill），各张宽度跟别的行一致。
+     */
+    fit?: boolean
     className?: string
   }
 
@@ -83,6 +88,7 @@ export function SmallMultiples({
   gaps,
   linkGroup = null,
   times,
+  fit = false,
   loading,
   loadingText,
   emptyText,
@@ -164,7 +170,7 @@ export function SmallMultiples({
         role="group"
         aria-label={label}
         hidden={table || !ready}
-        style={{ gridTemplateColumns: `repeat(auto-fill, minmax(${minWidth}px, 1fr))` }}
+        style={{ gridTemplateColumns: `repeat(${fit ? 'auto-fit' : 'auto-fill'}, minmax(${minWidth}px, 1fr))` }}
         {...scrub.keys}
       >
         {items.map((item, index) => {
