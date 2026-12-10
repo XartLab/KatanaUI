@@ -33,7 +33,7 @@
     background-color var(--dur-hover) var(--ease-hover);
 }
 .k-theme-card[data-selected] {
-  border-color: var(--k-container-bold-border);
+  border-color: var(--k-container-bold-borderColor);
   background: var(--k-selectable-background-selected);
   /* 选中底比 bg-200 亮，Console 上 ink-300 的次要字（序号、成交、时间、卡脚）对比度只剩 4.18，不够 4.5（axe）。卡内次要字升一档到 ink-200。 */
   --ink-300: var(--ink-200);

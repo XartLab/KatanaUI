@@ -3931,12 +3931,6 @@
   transition-duration: var(--tw-duration, var(--dur-hover));
 }
 
-.transition-\[opacity\,transform\,background-color\,box-shadow\] {
-  transition-property: opacity, transform, background-color, box-shadow;
-  transition-timing-function: var(--tw-ease, var(--ease-hover));
-  transition-duration: var(--tw-duration, var(--dur-hover));
-}
-
 .transition-\[opacity\,translate\,scale\,color\,background-color\] {
   transition-property: opacity, translate, scale, color, background-color;
   transition-timing-function: var(--tw-ease, var(--ease-hover));
@@ -4063,6 +4057,10 @@
 
 .\[--toast-tone\:var\(--k-status-warn-foreground\)\] {
   --toast-tone: var(--k-status-warn-foreground);
+}
+
+.\[transition\:transform_var\(--dur-snappy\)_var\(--ease-snappy\)\,opacity_var\(--dur-hover\)_var\(--ease-hover\)\,background-color_var\(--dur-hover\)_var\(--ease-hover\)\,box-shadow_var\(--dur-hover\)_var\(--ease-hover\)\] {
+  transition: transform var(--dur-snappy) var(--ease-snappy),opacity var(--dur-hover) var(--ease-hover),background-color var(--dur-hover) var(--ease-hover),box-shadow var(--dur-hover) var(--ease-hover);
 }
 
 .ring-inset {
@@ -31383,7 +31381,7 @@ th.k-xrates-head[scope="row"] {
 }
 
 .k-theme-card[data-selected] {
-  border-color: var(--k-container-bold-border);
+  border-color: var(--k-container-bold-borderColor);
   background: var(--k-selectable-background-selected);
   --ink-300: var(--ink-200);
   --k-content-secondary-foreground: var(--ink-200);
@@ -36369,7 +36367,6 @@ button.k-pill-main {
   --k-ann-cat: initial;
   --k-clegend-pad-x: initial;
   --k-code-chip-h: initial;
-  --k-container-bold-border: initial;
   --k-content-min: initial;
   --k-cscale-w: initial;
   --k-cw-depth: initial;
