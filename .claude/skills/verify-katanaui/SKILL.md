@@ -67,6 +67,7 @@ $KUI drive orderbook       # features/orderbook.md
 $KUI drive markdown        # features/markdown.md
 $KUI drive tabs            # features/tabs.md
 $KUI drive agent-run-detail # features/agent-run-detail.md
+$KUI drive agent-drawer    # features/agent-drawer.md
 $KUI drive tabs --theme console   # 换主题走同一条
 $KUI drive tabs --headed          # 开着窗口看它走
 ```

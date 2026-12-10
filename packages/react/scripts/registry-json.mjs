@@ -366,6 +366,7 @@ function collectItems() {
       // KatanaUI #196：Agent 单次运行详情与运行列表。
       'agent-run-detail',
       'agent-run-list',
+      'agent-drawer',
       // #245 模块 2：策略入口。
       'strategy-launcher',
       'floating-window',

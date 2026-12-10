@@ -353,6 +353,7 @@ import {
 } from './pages/affect-agent.tsx'
 import { AgentCrewDemo, AgentFleetDemo, AgentTreeDemo, FlowBuilderDemo } from './pages/affect-flow.tsx'
 import { AgentRunDetailDemo, AgentRunListDemo } from './pages/agent-run.tsx'
+import { AgentDrawerDemo } from './pages/agent-drawer.tsx'
 import { DerivativesBoardDemo } from './pages/derivatives.tsx'
 import {
   AccountEquityDemo,
@@ -779,6 +780,8 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
   link: LinkDemo,
   card: CardDemo,
   panel: PanelDemo,
+  // KatanaUI #225：Agent 档案抽屉。
+  'agent-drawer': AgentDrawerDemo,
 }
 
 /**
