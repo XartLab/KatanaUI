@@ -46,6 +46,8 @@ const INTERNAL = {
     '盘口三件（订单簿、深度图、成交明细）共用的十进制整数运算：价格与数量按小数位乘成整数再加减比，不经浮点累加。',
   'research-color':
     '研究报告件共用的色阶：涨跌发散色（零附近中性灰）与顺序色，周期收益表与参数曲面热力图用，只引用 token。',
+  'order-ticket-fields':
+    'OrderTicket 的 OKX 版式小件：框上标签的填色输入框、框内价格步进、五个停靠点的比例滑杆、虚下划线的读数行。',
   'order-ticket-parts':
     'OrderTicket 与 PositionCalculator 共用的小件：买卖切换、带标签与单位的数字框、读数行、数字格式。',
   'arcade-pixel-sprites': 'ArcadePixel 的数据：5x7 点阵字形、现成精灵与把文字排成格子的纯函数。',

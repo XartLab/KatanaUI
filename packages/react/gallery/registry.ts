@@ -13422,6 +13422,9 @@ export const PAGES: readonly DocPage[] = [
       ['Home / End', '热力格里这一行（星期几）的第一周 / 最后一周'],
       ['Ctrl+Home / Ctrl+End', '热力格的第一天 / 最后一天'],
       ['Enter / Space', '打开最近运行的这一行（回调运行 id）'],
+    ],
+  },
+  {
     id: 'rule-builder',
     group: 'blocks',
     cardHeight: 760,
