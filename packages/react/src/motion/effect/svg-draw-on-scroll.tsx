@@ -12,9 +12,11 @@ import {
 } from 'motion/react'
 import { type ReactNode, type RefObject, useCallback, useEffect, useMemo, useRef } from 'react'
 import type { ScrollOffset } from '../shared.ts'
+import { settle } from '../../lib/motion.ts'
+import { unit } from '../../lib/spring.ts'
 
-/** 弹簧参数照原件（SmoothUI svg-draw-on-scroll）。 */
-const SPRING_CONFIG = { damping: 28, mass: 0.4, stiffness: 240 } as const
+/** 笔画长度（pathLength）是 0 到 1 的量，弹簧用 unit(settle)（原件 damping 28 / mass 0.4 / stiffness 240，#356 收归令牌）。 */
+const SPRING_CONFIG = unit(settle)
 // Finishes drawing while the artwork is still mid-viewport rather than on its
 // way out, so the completed stroke is something you actually get to look at.
 const DEFAULT_OFFSET: ScrollOffset = ['start 0.9', 'end 0.6']

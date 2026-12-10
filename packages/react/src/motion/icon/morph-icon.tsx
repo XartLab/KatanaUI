@@ -3,6 +3,8 @@
 // 八个字形的几何照搬原件；描边宽度、时长作为 props，字形里的「勾」颜色用我们的底色 token。
 import { motion } from 'motion/react'
 import { cn } from '../../lib/cn.ts'
+import { snappy } from '../../lib/motion.ts'
+import { unit } from '../../lib/spring.ts'
 
 export const MORPH_ICON_VARIANTS = ['sidebar', 'list', 'grid', 'compact', 'menu', 'search', 'play', 'check'] as const
 
@@ -10,11 +12,9 @@ export type MorphIconVariant = (typeof MORPH_ICON_VARIANTS)[number]
 
 const DEFAULT_SIZE = 16
 const DEFAULT_STROKE_WIDTH = 2
-const DEFAULT_DURATION = 0.3
-// 原件的移动曲线（ease-in-out quint 一类，0.645 0.045 0.355 1）：路径与形状补间用时长 + 贝塞尔，不是弹簧，弹簧会让线条过冲出框。
-const MOVEMENT_EASE: [number, number, number, number] = [0.645, 0.045, 0.355, 1]
-
-type Transition = { duration: number; ease?: [number, number, number, number] }
+// 形状与线条的移动统一用令牌 snappy（原件的 ease-in-out quint 0.645 0.045 0.355 1 已收归令牌，#356）。
+// snappy 的阻尼比约 0.93，几乎无过冲，线条不会冲出 24 × 24 的框。透明度与 pathLength 是 0 到 1 的量，包 unit。
+type Transition = typeof snappy
 
 const SidebarGlyph = ({ active, transition }: { active: boolean; transition: Transition }) => (
   <>
@@ -180,7 +180,6 @@ export function MorphIcon({
   size = DEFAULT_SIZE,
   strokeWidth = DEFAULT_STROKE_WIDTH,
   color = 'currentColor',
-  duration = DEFAULT_DURATION,
   label,
   className,
 }: {
@@ -194,14 +193,14 @@ export function MorphIcon({
   strokeWidth?: number
   /** Stroke color; any CSS color, defaults to the text color. */
   color?: string
-  /** Seconds the shapes take to change. */
+  /** Deprecated and ignored: the shapes now move on the snappy token (#356). Kept so existing callers still compile. */
   duration?: number
   /** Accessible name; leave it out when the icon is decoration. */
   label?: string
   /** Extra class name on the svg. */
   className?: string
 }) {
-  const transition: Transition = { duration, ease: MOVEMENT_EASE }
+  const transition: Transition = unit(snappy)
   return (
     <svg
       data-slot="morph-icon"

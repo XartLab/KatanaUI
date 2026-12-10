@@ -26280,7 +26280,7 @@
           "type": "number",
           "required": false,
           "default": "0.25",
-          "description": "Duration of the morph in seconds."
+          "description": "Base for the content fade-in and the close delay, in seconds."
         },
         {
           "name": "className",
@@ -26352,7 +26352,7 @@
           "name": "speed",
           "type": "number",
           "required": false,
-          "description": "Duration of the morph in seconds."
+          "description": "Base for the content fade-in and the close delay, in seconds."
         },
         {
           "name": "className",
@@ -36087,8 +36087,7 @@
           "name": "duration",
           "type": "number",
           "required": false,
-          "default": "DEFAULT_DURATION",
-          "description": "Seconds the shapes take to change."
+          "description": "Deprecated and ignored: the shapes now move on the snappy token (#356)."
         },
         {
           "name": "label",
@@ -48327,7 +48326,7 @@
           "name": "stagger",
           "type": "number",
           "required": false,
-          "default": "0.03",
+          "default": "STAGGER_S",
           "description": "Delay between one scrap's entrance or wobble and the next, in seconds."
         },
         {
@@ -64198,8 +64197,7 @@
           "name": "duration",
           "type": "number",
           "required": false,
-          "default": "250",
-          "description": "Spring duration for each token, in milliseconds."
+          "description": "Deprecated and ignored: each token now springs on the snappy token (#356)."
         },
         {
           "name": "mode",
@@ -64259,7 +64257,7 @@
           "name": "duration",
           "type": "number",
           "required": false,
-          "description": "Spring duration for each token, in milliseconds."
+          "description": "Deprecated and ignored: each token now springs on the snappy token (#356)."
         },
         {
           "name": "mode",

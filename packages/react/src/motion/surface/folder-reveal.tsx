@@ -4,11 +4,13 @@ import { motion } from 'motion/react'
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { cn } from '../../lib/cn.ts'
 import { focusRing } from '../../lib/focus.ts'
+import { snappy, staggerDelay } from '../../lib/motion.ts'
+import { unit } from '../../lib/spring.ts'
 
 // 文件夹展开：一个合着的文件夹，悬停（或点击）时前盖翻开，里面的几张卡扇形展开。适用：首页或营销页里「一组东西收在一起」的示意（一个策略的回测报告、因子库）；
 // 不进交易主界面：它是一个插画式的交互，不是数据容器。
 // 原件的五种写死 oklch 皮肤换成「色调」：neutral / accent / up / down / warn，每个色调只取一个 token 色，深浅用 color-mix 与底色混出来（跟主题走）。
-// 版式比例、扇形的角度与位移、前盖的翻转角、错开间隔与弹簧都是原件的常量。
+// 版式比例、扇形的角度与位移、前盖的翻转角是原件的常量；弹簧与错峰走令牌（snappy、unit、staggerDelay，#356）。
 
 /** 原件的版式常量：长宽比、前盖占高、纸卡占宽高与离底、扇出时抬起的比例。 */
 const ASPECT = 0.78
@@ -19,10 +21,7 @@ const CARD_BOTTOM_RATIO = 0.16
 const FAN_LIFT_RATIO = 0.36
 const CLOSED_SCALE = 0.97
 const FLAP_OPEN_ROTATE_X = -32
-const STAGGER_STEP = 0.035
-const CLOSE_STAGGER_STEP = 0.018
 const PERSPECTIVE = 1000
-const SPRING = { type: 'spring' as const, bounce: 0.1, duration: 0.25 }
 const BACK_PANEL_PATH =
   'M 0 14 Q 0 0 14 0 L 108 0 Q 118 0 124 8 L 137 25 Q 143 33 153 33 L 306 33 Q 320 33 320 47 L 320 236 Q 320 250 306 250 L 14 250 Q 0 250 0 236 Z'
 
@@ -127,7 +126,7 @@ export function FolderReveal({
         aria-hidden="true"
         initial={false}
         animate={{ opacity: open ? 0.55 : 0.28, scaleX: open ? 1.06 : 0.88 }}
-        transition={SPRING}
+        transition={unit(snappy)}
         className="absolute -bottom-4 left-1/2 h-6 w-[88%] -translate-x-1/2 rounded-[50%] bg-black blur-lg"
       />
       <svg aria-hidden="true" viewBox="0 0 320 250" className="absolute inset-0 h-full w-full" fill="none">
@@ -171,8 +170,8 @@ export function FolderReveal({
                   : { opacity: item.id === topId ? 1 : 0, rotate: 0, scale: CLOSED_SCALE, x: 0, y: 0 }
               }
               transition={{
-                ...SPRING,
-                delay: open ? index * STAGGER_STEP : (items.length - 1 - index) * CLOSE_STAGGER_STEP,
+                ...unit(snappy),
+                delay: open ? staggerDelay(index) : staggerDelay(items.length - 1 - index),
               }}
               className="absolute bottom-0 origin-bottom overflow-hidden rounded-[var(--radius-overlay)] border border-alpha-white-8 bg-surface-3 shadow-[0_8px_18px_-8px_color-mix(in_srgb,var(--bg-000)_50%,transparent)]"
               style={{ width: cardWidth, height: cardHeight, zIndex: index }}
@@ -188,7 +187,7 @@ export function FolderReveal({
         aria-label={label}
         initial={false}
         animate={{ rotateX: open ? FLAP_OPEN_ROTATE_X : 0 }}
-        transition={SPRING}
+        transition={snappy}
         onClick={() => trigger === 'click' && setOpen(!open)}
         onFocus={() => trigger === 'hover' && setOpen(true)}
         onBlur={() => trigger === 'hover' && setOpen(false)}

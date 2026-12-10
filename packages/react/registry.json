@@ -6390,7 +6390,9 @@
         "motion@14.9.0"
       ],
       "registryDependencies": [
-        "@katana/cn"
+        "@katana/cn",
+        "@katana/motion",
+        "@katana/spring"
       ],
       "files": [
         {
@@ -6409,7 +6411,8 @@
         "motion@14.9.0"
       ],
       "registryDependencies": [
-        "@katana/cn"
+        "@katana/cn",
+        "@katana/motion"
       ],
       "files": [
         {
@@ -6429,7 +6432,9 @@
       ],
       "registryDependencies": [
         "@katana/cn",
-        "@katana/split"
+        "@katana/motion",
+        "@katana/split",
+        "@katana/spring"
       ],
       "files": [
         {
@@ -6513,6 +6518,7 @@
       ],
       "registryDependencies": [
         "@katana/cn",
+        "@katana/motion",
         "@katana/split"
       ],
       "files": [
@@ -6552,7 +6558,8 @@
         "motion@14.9.0"
       ],
       "registryDependencies": [
-        "@katana/cn"
+        "@katana/cn",
+        "@katana/motion"
       ],
       "files": [
         {
@@ -6640,6 +6647,7 @@
       ],
       "registryDependencies": [
         "@katana/cn",
+        "@katana/motion",
         "@katana/motion-shared"
       ],
       "files": [
@@ -6874,7 +6882,9 @@
         "motion@14.9.0"
       ],
       "registryDependencies": [
-        "@katana/cn"
+        "@katana/cn",
+        "@katana/motion",
+        "@katana/spring"
       ],
       "files": [
         {
@@ -6913,7 +6923,9 @@
         "motion@14.9.0"
       ],
       "registryDependencies": [
-        "@katana/cn"
+        "@katana/cn",
+        "@katana/motion",
+        "@katana/spring"
       ],
       "files": [
         {
@@ -6949,7 +6961,9 @@
       ],
       "registryDependencies": [
         "@katana/cn",
-        "@katana/motion-shared"
+        "@katana/motion",
+        "@katana/motion-shared",
+        "@katana/spring"
       ],
       "files": [
         {
@@ -6969,6 +6983,7 @@
       ],
       "registryDependencies": [
         "@katana/cn",
+        "@katana/motion",
         "@katana/motion-shared"
       ],
       "files": [
@@ -6989,7 +7004,9 @@
       ],
       "registryDependencies": [
         "@katana/cn",
-        "@katana/motion-shared"
+        "@katana/motion",
+        "@katana/motion-shared",
+        "@katana/spring"
       ],
       "files": [
         {
@@ -7026,7 +7043,9 @@
       ],
       "registryDependencies": [
         "@katana/cn",
-        "@katana/motion-shared"
+        "@katana/motion",
+        "@katana/motion-shared",
+        "@katana/spring"
       ],
       "files": [
         {
@@ -7046,7 +7065,9 @@
       ],
       "registryDependencies": [
         "@katana/cn",
-        "@katana/motion-shared"
+        "@katana/motion",
+        "@katana/motion-shared",
+        "@katana/spring"
       ],
       "files": [
         {
@@ -7065,7 +7086,9 @@
         "motion@14.9.0"
       ],
       "registryDependencies": [
-        "@katana/cn"
+        "@katana/cn",
+        "@katana/motion",
+        "@katana/spring"
       ],
       "files": [
         {
@@ -7085,7 +7108,9 @@
       ],
       "registryDependencies": [
         "@katana/cn",
-        "@katana/focus"
+        "@katana/focus",
+        "@katana/motion",
+        "@katana/spring"
       ],
       "files": [
         {
@@ -7105,7 +7130,9 @@
       ],
       "registryDependencies": [
         "@katana/cn",
-        "@katana/fine-pointer"
+        "@katana/fine-pointer",
+        "@katana/motion",
+        "@katana/spring"
       ],
       "files": [
         {
@@ -7141,7 +7168,8 @@
       ],
       "registryDependencies": [
         "@katana/cn",
-        "@katana/focus"
+        "@katana/focus",
+        "@katana/motion"
       ],
       "files": [
         {
@@ -7161,7 +7189,8 @@
       ],
       "registryDependencies": [
         "@katana/cn",
-        "@katana/focus"
+        "@katana/focus",
+        "@katana/motion"
       ],
       "files": [
         {
@@ -7181,7 +7210,9 @@
       ],
       "registryDependencies": [
         "@katana/cn",
-        "@katana/fine-pointer"
+        "@katana/fine-pointer",
+        "@katana/motion",
+        "@katana/spring"
       ],
       "files": [
         {

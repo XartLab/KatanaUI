@@ -4,13 +4,13 @@ import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { cn } from '../../lib/cn.ts'
 import { focusRing } from '../../lib/focus.ts'
+import { exit, hover, snappy } from '../../lib/motion.ts'
 
 // 变形面：一颗小药丸（图标加一个词）点开后自己长成一张面板，宽、高、圆角一起弹簧过渡；点外面或按 Esc 收回。
 // 适用：首页或浮在页面一角的「问 AI」入口。交易主界面里要提问用命令面板或 AI 输入件，这个不放进去：面板盖在内容上、靠点外面收起，不适合盯盘时误触。
 // 原件把「问 AI」的文字、输入框、⌘Enter 提交、成功提示全部写死在里面；这里只管变形的外壳，药丸与面板里放什么由调用方传。
-// 弹簧参数是原件的常量（stiffness 550 · damping 45 · mass 0.7），收回时延迟 80ms 让内容先淡出。
+// 弹簧用令牌 snappy（原件 550 / 45 / 0.7 与之接近，#356 收归令牌），收回时延迟 80ms 让内容先淡出。
 
-const SPRING = { type: 'spring' as const, stiffness: 550, damping: 45, mass: 0.7 }
 /** 原件：收回时延迟 80ms；药丸高 44、药丸圆角 20、面板圆角 14。 */
 const CLOSE_DELAY_S = 0.08
 const DOCK_HEIGHT = 44
@@ -84,7 +84,7 @@ export function MorphSurface({
           height: open ? height : DOCK_HEIGHT,
           borderRadius: open ? PANEL_RADIUS : DOCK_RADIUS,
         }}
-        transition={{ ...SPRING, delay: open ? 0 : CLOSE_DELAY_S }}
+        transition={{ ...snappy, delay: open ? 0 : CLOSE_DELAY_S }}
         className="relative flex flex-col items-center overflow-hidden border border-alpha-white-8 bg-surface-3 shadow-[0_16px_48px_rgba(0,0,0,0.45)]"
       >
         <button
@@ -107,8 +107,8 @@ export function MorphSurface({
               key="panel"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
+              exit={{ opacity: 0, transition: exit }}
+              transition={hover}
               className="absolute bottom-0 left-0 flex flex-col"
               style={{ width, height }}
             >

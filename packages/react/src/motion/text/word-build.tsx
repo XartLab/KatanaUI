@@ -32,6 +32,7 @@ const SPEC = {
     rest: 0.43,
     layout: 0.43,
     enter: { filter: 'blur(3.5px)', opacity: 0, scale: 0.992, x: 88, y: 6 },
+    // motion-ok: 逐词退场的原件时长 0.26s，文字节奏（word-build 是字级编排，节奏即功能）
     exit: { filter: 'blur(2.5px)', opacity: 0, transition: { duration: 0.26, ease: EXIT_EASE }, y: -6 },
   },
   top: {
@@ -42,6 +43,7 @@ const SPEC = {
     rest: 0.5,
     layout: 0.5,
     enter: { filter: 'blur(2.4px)', opacity: 0, scale: 0.992, y: -28 },
+    // motion-ok: 逐词退场的原件时长 0.32s，文字节奏（word-build 是字级编排，节奏即功能）
     exit: { filter: 'blur(1.2px)', opacity: 0, transition: { duration: 0.32, ease: EXIT_EASE }, y: 10 },
   },
 } as const

@@ -5,6 +5,8 @@
 import { motion, type TargetAndTransition } from 'motion/react'
 import { useMemo } from 'react'
 import { cn } from '../../lib/cn.ts'
+import { snappy, STAGGER_S } from '../../lib/motion.ts'
+import { unit } from '../../lib/spring.ts'
 import { segmentGraphemes } from './split.ts'
 
 export type RansomNoteAnimate = 'none' | 'assemble' | 'jitter'
@@ -76,7 +78,7 @@ const JITTER_ROTATION_BASE = 1.5
 const JITTER_ROTATION_VARIANCE = 2.5
 const JITTER_DURATION_MIN = 0.6
 const JITTER_DURATION_VARIANCE = 0.6
-const SPRING = { bounce: 0.1, duration: 0.25, type: 'spring' as const }
+// motion-ok: 装饰抖动循环（每张纸片随机周期、mirror 往返），循环的节奏是这个件的样子，不是位移进场，不换弹簧令牌
 const JITTER_EASE = [0.645, 0.045, 0.355, 1] as const
 
 const between = (rand: () => number, min: number, max: number) => min + rand() * (max - min)
@@ -127,7 +129,7 @@ export function RansomNote({
   palette = DEFAULT_PALETTE,
   rotation = 8,
   seed = 1,
-  stagger = 0.03,
+  stagger = STAGGER_S,
   text,
 }: RansomNoteProps) {
   const scraps = useMemo(
@@ -150,7 +152,7 @@ export function RansomNote({
               x: scrap.entranceOffsetX,
               y: scrap.entranceOffsetY,
             }
-            transition = { ...SPRING, delay: index * stagger }
+            transition = { ...unit(snappy), delay: index * stagger }
           } else if (animate === 'jitter') {
             target = { rotate: [scrap.rotation - scrap.jitterRotation, scrap.rotation + scrap.jitterRotation] }
             transition = {
