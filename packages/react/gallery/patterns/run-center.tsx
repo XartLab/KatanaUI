@@ -86,7 +86,7 @@ function RunCenterDemo() {
           </section>
         </div>
         <footer className="gal-runcenter__foot">
-          <Slogan>KATANA · PRECISION INSTRUMENT · SIMULATED FEED</Slogan>
+          <Slogan>KATANA · RUN CENTER · SIM</Slogan>
           <SourceLine stale={{ since: '14:26:40', source: 'L2-B' }} labels={{ stale: '过期' }}>
             来源 / 模拟 L2 · 固定种子 20261210 · 演示数据
           </SourceLine>

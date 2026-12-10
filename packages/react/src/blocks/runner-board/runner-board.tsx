@@ -216,6 +216,7 @@ export function RunnerBoard({
       onScroll={virtual ? (event: UIEvent<HTMLDivElement>) => setScrollTop(event.currentTarget.scrollTop) : undefined}
       style={{
         ['--k-rb-columns' as string]: `48px minmax(0, 1fr) ${sparkWidth}px ${numsWidth}px`,
+        ['--k-rb-nums-width' as string]: `${numsWidth}px`,
         ...(virtual ? { height, overflowY: 'auto' } : null),
       }}
     >

@@ -4,6 +4,7 @@
 .k-rb {
   position: relative;
   min-width: 0;
+  container: k-rb / inline-size;
   color: var(--k-content-body-foreground);
   font: var(--text-data) var(--font-sans);
   font-variant-numeric: tabular-nums;
@@ -171,4 +172,14 @@
   margin: 0;
   padding: 12px;
   color: var(--k-content-secondary-foreground);
+}
+
+/* 窄（板宽 < 440px，侧栏或两栏布局里）：名字至少要读得出，先让掉迷你线，编号缩到 40px（#376 合并时在模式页里量出：360px 宽时名字只剩一个字）。 */
+@container k-rb (width < 440px) {
+  .k-rb-row {
+    grid-template-columns: 40px minmax(0, 1fr) var(--k-rb-nums-width, 128px);
+  }
+  .k-rb-spark {
+    display: none;
+  }
 }

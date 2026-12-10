@@ -1035,7 +1035,10 @@ body {
   padding: 0 0 32px 20px;
 }
 .gal-runcenter__main {
+  container: gal-run / inline-size;
+  margin-inline-end: 8px; /* 页头右括号悬挂在右对齐线外（HudTitle 的光学对齐），留出它的位置 */
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto 1fr auto;
   gap: 32px;
   min-width: 0;
@@ -1057,9 +1060,13 @@ body {
   gap: 24px;
   flex-wrap: wrap;
 }
-@media (width < 760px) {
-  .gal-runcenter,
+@container gal-run (width < 900px) {
   .gal-runcenter__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (width < 760px) {
+  .gal-runcenter {
     grid-template-columns: minmax(0, 1fr);
   }
 }
