@@ -1,0 +1,205 @@
+/* SPDX-License-Identifier: MIT */
+/* #387 拓展 fx 第二批（A）：DepthRing、FluidGradient、BookCard、TargetLock 的结构样式。动的量都在 JS（motion 值或离散帧），这里不写过渡。
+   颜色只读语义 token；暗部用 --k-surface-sunken-background 混透明，跟着主题走。 */
+
+/* —— DepthRing —— */
+.k-depth-ring {
+  position: relative;
+  outline: none;
+  user-select: none;
+}
+.k-depth-ring:focus-visible {
+  outline: 2px solid var(--k-focused-outline);
+  outline-offset: 4px;
+}
+.k-depth-ring-stage {
+  position: relative;
+  width: 100%;
+  touch-action: pan-y;
+  cursor: grab;
+}
+.k-depth-ring-stage:active {
+  cursor: grabbing;
+}
+.k-depth-ring-axis {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+.k-depth-ring-card {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  overflow: hidden;
+  border: 1px solid var(--k-container-border);
+  border-radius: var(--radius-control, 4px);
+  background: var(--k-surface-raised-background);
+  color: var(--k-content-primary-foreground);
+  will-change: transform, filter;
+}
+.k-depth-ring-content {
+  width: 100%;
+  height: 100%;
+}
+
+/* —— FluidGradient：低分辨率画布铺满，浏览器双线性放大 —— */
+.k-fluid-gradient-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  image-rendering: auto;
+  /* 采样格 6px：再糊一层把格子与高频细节抹平，放大 1.08 让糊开的边出框。 */
+  filter: blur(6px);
+  transform: scale(1.08);
+}
+
+/* —— BookCard —— */
+.k-book-card {
+  position: relative;
+  width: 220px;
+  height: 150px;
+  transform-style: preserve-3d;
+}
+.k-book-card-page,
+.k-book-card-cover,
+.k-book-card-front,
+.k-book-card-back {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-control, 4px);
+}
+.k-book-card-page {
+  overflow: hidden;
+  border: 1px solid var(--k-container-border);
+  background: var(--k-surface-base-background);
+  color: var(--k-content-body-foreground);
+}
+.k-book-card-cast {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--k-surface-sunken-background);
+}
+.k-book-card-spine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 18%;
+  pointer-events: none;
+  background: linear-gradient(to right, var(--k-surface-sunken-background), transparent);
+}
+.k-book-card[data-hinge='right'] .k-book-card-spine {
+  left: auto;
+  right: 0;
+  background: linear-gradient(to left, var(--k-surface-sunken-background), transparent);
+}
+.k-book-card[data-hinge='top'] .k-book-card-spine {
+  right: 0;
+  bottom: auto;
+  width: auto;
+  height: 22%;
+  background: linear-gradient(to bottom, var(--k-surface-sunken-background), transparent);
+}
+.k-book-card-cover {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  cursor: pointer;
+  transform-style: preserve-3d;
+  transform-origin: left center;
+}
+.k-book-card[data-hinge='right'] .k-book-card-cover {
+  transform-origin: right center;
+}
+.k-book-card[data-hinge='top'] .k-book-card-cover {
+  transform-origin: center top;
+}
+.k-book-card-cover:focus-visible {
+  outline: 2px solid var(--k-focused-outline);
+  outline-offset: 2px;
+}
+.k-book-card-front,
+.k-book-card-back {
+  display: block;
+  overflow: hidden;
+  border: 1px solid var(--k-container-bold-border);
+  backface-visibility: hidden;
+}
+.k-book-card-front {
+  background: var(--k-surface-raised-background);
+  color: var(--k-content-primary-foreground);
+}
+/* 封面靠书脊那一侧的一条书脊带，合上时也看得出是本书。 */
+.k-book-card-front::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 8px;
+  background: var(--k-container-tertiary-background);
+  border-right: 1px solid var(--k-container-bold-border);
+}
+.k-book-card[data-hinge='right'] .k-book-card-front::before {
+  left: auto;
+  right: 0;
+  border-right: 0;
+  border-left: 1px solid var(--k-container-bold-border);
+}
+.k-book-card[data-hinge='top'] .k-book-card-front::before {
+  right: 0;
+  bottom: auto;
+  width: auto;
+  height: 8px;
+  border-right: 0;
+  border-bottom: 1px solid var(--k-container-bold-border);
+}
+.k-book-card-back {
+  background: var(--k-container-secondary-background);
+  color: var(--k-content-secondary-foreground);
+  transform: rotateY(180deg);
+}
+.k-book-card[data-hinge='top'] .k-book-card-back {
+  transform: rotateX(180deg);
+}
+.k-book-card-shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--k-surface-sunken-background);
+}
+
+/* —— TargetLock —— */
+.k-target-lock {
+  position: relative;
+  display: inline-block;
+}
+.k-target-lock-overlay {
+  position: absolute;
+  z-index: 1;
+  overflow: visible;
+  pointer-events: none;
+}
+.k-target-lock-line {
+  fill: var(--k-content-primary-foreground);
+  opacity: 0.5;
+}
+.k-target-lock-tag {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  bottom: calc(100% + 6px);
+  padding: 0 4px;
+  background: var(--accent);
+  color: var(--k-surface-base-background);
+  font: 600 10px/16px var(--font-mono, ui-monospace, monospace);
+  letter-spacing: 0.08em;
+  pointer-events: none;
+  white-space: nowrap;
+}
