@@ -6638,9 +6638,19 @@ for (const theme of THEMES) {
     expect(Math.abs(twoLine.y + twoLine.height - (oneLine.y + oneLine.height))).toBeLessThan(1)
     const subBox = (await symbolHead.locator('.k-grid-head-sub').boundingBox())!
     expect(subBox.y).toBeGreaterThanOrEqual(twoLine.y + twoLine.height - 0.5)
-    await grid.getByRole('columnheader', { name: /价格/ }).getByRole('button').first().click()
-    const arrowBox = (await grid.getByRole('columnheader', { name: /价格/ }).locator('.k-grid-sort').boundingBox())!
-    const nameBox = (await grid.getByRole('columnheader', { name: /价格/ }).locator('.k-grid-head-name').boundingBox())!
+    await grid
+      .getByRole('columnheader', { name: /价格/ })
+      .getByRole('button')
+      .first()
+      .click()
+    const arrowBox = (await grid
+      .getByRole('columnheader', { name: /价格/ })
+      .locator('.k-grid-sort')
+      .boundingBox())!
+    const nameBox = (await grid
+      .getByRole('columnheader', { name: /价格/ })
+      .locator('.k-grid-head-name')
+      .boundingBox())!
     expect(arrowBox.x + arrowBox.width).toBeLessThanOrEqual(nameBox.x + 1)
     // 评级列：五种图标加文字，强力买入取涨色，强力卖出取跌色。
     await expect(rowsOf()).toHaveCount(16)

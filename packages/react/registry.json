@@ -11089,27 +11089,6 @@
       ]
     },
     {
-      "name": "order-ticket-fields",
-      "type": "registry:component",
-      "title": "Order Ticket Fields",
-      "description": "OrderTicket 的 OKX 版式小件：框上标签的填色输入框、框内价格步进、五个停靠点的比例滑杆、虚下划线的读数行。",
-      "dependencies": [
-        "lucide-react@1.67.0",
-        "radix-ui@1.8.1"
-      ],
-      "registryDependencies": [
-        "@katana/cn",
-        "@katana/focus"
-      ],
-      "files": [
-        {
-          "path": "src/blocks/order-ticket-fields.tsx",
-          "type": "registry:component",
-          "target": "~/src/katana/ui/blocks/order-ticket-fields.tsx"
-        }
-      ]
-    },
-    {
       "name": "order-ticket-parts",
       "type": "registry:component",
       "title": "Order Ticket Parts",
@@ -11138,14 +11117,13 @@
       ],
       "registryDependencies": [
         "@katana/button",
+        "@katana/checkbox",
         "@katana/cn",
         "@katana/focus",
-        "@katana/order-ticket-fields",
         "@katana/order-ticket-parts",
-        "@katana/popover",
         "@katana/select",
         "@katana/sizing-model",
-        "@katana/switch",
+        "@katana/slider",
         "@katana/tabs",
         "@katana/toggle-group"
       ],

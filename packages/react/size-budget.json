@@ -1,15 +1,15 @@
 {
   "maxDependencies": 21,
   "entries": {
-    ".": 684032,
+    ".": 699392,
     "./motion": 1024,
     "./quotes": 235520,
-    "./quant": 376832,
+    "./quant": 422912,
     "./quant/format": 13312,
     "./cn": 229376,
-    "./blocks": 613376,
+    "./blocks": 641024,
     "./tokens.json": 1024,
     "./scenarios": 6144,
-    "./a2ui": 598016
+    "./a2ui": 613376
   }
 }

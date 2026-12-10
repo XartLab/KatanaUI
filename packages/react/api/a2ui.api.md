@@ -1,6 +1,6 @@
 # @katana-ui/react/a2ui 公开 API
 
-由 scripts/api-report.mjs 生成，别手改。109 个导出。
+由 scripts/api-report.mjs 生成，别手改。123 个导出。
 
 ```ts
 const BASIC_LAYOUT_NAMES: readonly ["Row", "Column", "List", "Card", "Tabs", "Divider", "Text"]
@@ -29,6 +29,10 @@ const KatanaCombobox: import("@a2ui/react").ReactComponentImplementation<z.ZodTy
 const KatanaComboboxApi: { name; schema }  // 推断类型太长，只记顶层属性
 const KatanaCommand: import("@a2ui/react").ReactComponentImplementation<z.ZodTypeAny>
 const KatanaCommandApi: { name; schema }  // 推断类型太长，只记顶层属性
+const KatanaCompanyProfile: import("@a2ui/react").ReactComponentImplementation<z.ZodTypeAny>
+const KatanaCompanyProfileApi: { name; schema }  // 推断类型太长，只记顶层属性
+const KatanaCompsTable: import("@a2ui/react").ReactComponentImplementation<z.ZodTypeAny>
+const KatanaCompsTableApi: { name; schema }  // 推断类型太长，只记顶层属性
 const KatanaDateRangePicker: import("@a2ui/react").ReactComponentImplementation<z.ZodTypeAny>
 const KatanaDateRangePickerApi: { name; schema }  // 推断类型太长，只记顶层属性
 const KatanaDateTimeInput: import("@a2ui/react").ReactComponentImplementation<z.ZodTypeAny>
@@ -37,6 +41,8 @@ const KatanaDecimalField: import("@a2ui/react").ReactComponentImplementation<z.Z
 const KatanaDecimalFieldApi: { name; schema }  // 推断类型太长，只记顶层属性
 const KatanaDecisionQueue: import("@a2ui/react").ReactComponentImplementation<z.ZodTypeAny>
 const KatanaDecisionQueueApi: { name; schema }  // 推断类型太长，只记顶层属性
+const KatanaDocReader: import("@a2ui/react").ReactComponentImplementation<z.ZodTypeAny>
+const KatanaDocReaderApi: { name; schema }  // 推断类型太长，只记顶层属性
 const KatanaDurationPicker: import("@a2ui/react").ReactComponentImplementation<z.ZodTypeAny>
 const KatanaDurationPickerApi: { name; schema }  // 推断类型太长，只记顶层属性
 const KatanaEstimateBadge: import("@a2ui/react").ReactComponentImplementation<z.ZodTypeAny>
@@ -51,6 +57,8 @@ const KatanaJsonViewer: import("@a2ui/react").ReactComponentImplementation<z.Zod
 const KatanaJsonViewerApi: { name; schema }  // 推断类型太长，只记顶层属性
 const KatanaKeyStats: import("@a2ui/react").ReactComponentImplementation<z.ZodTypeAny>
 const KatanaKeyStatsApi: { name; schema }  // 推断类型太长，只记顶层属性
+const KatanaKpiChart: import("@a2ui/react").ReactComponentImplementation<z.ZodTypeAny>
+const KatanaKpiChartApi: { name; schema }  // 推断类型太长，只记顶层属性
 const KatanaLcd: import("@a2ui/react").ReactComponentImplementation<z.ZodTypeAny>
 const KatanaLcdApi: { name; schema }  // 推断类型太长，只记顶层属性
 const KatanaLed: import("@a2ui/react").ReactComponentImplementation<z.ZodTypeAny>
@@ -87,6 +95,8 @@ const KatanaRegimeStrip: import("@a2ui/react").ReactComponentImplementation<z.Zo
 const KatanaRegimeStripApi: { name; schema }  // 推断类型太长，只记顶层属性
 const KatanaRollingText: import("@a2ui/react").ReactComponentImplementation<z.ZodTypeAny>
 const KatanaRollingTextApi: { name; schema }  // 推断类型太长，只记顶层属性
+const KatanaSeasonalChart: import("@a2ui/react").ReactComponentImplementation<z.ZodTypeAny>
+const KatanaSeasonalChartApi: { name; schema }  // 推断类型太长，只记顶层属性
 const KatanaSelect: import("@a2ui/react").ReactComponentImplementation<z.ZodTypeAny>
 const KatanaSelectApi: { name; schema }  // 推断类型太长，只记顶层属性
 const KatanaSlider: import("@a2ui/react").ReactComponentImplementation<z.ZodTypeAny>
@@ -95,6 +105,8 @@ const KatanaSparkTile: import("@a2ui/react").ReactComponentImplementation<z.ZodT
 const KatanaSparkTileApi: { name; schema }  // 推断类型太长，只记顶层属性
 const KatanaSparkline: import("@a2ui/react").ReactComponentImplementation<z.ZodTypeAny>
 const KatanaSparklineApi: { name; schema }  // 推断类型太长，只记顶层属性
+const KatanaStatementTable: import("@a2ui/react").ReactComponentImplementation<z.ZodTypeAny>
+const KatanaStatementTableApi: { name; schema }  // 推断类型太长，只记顶层属性
 const KatanaStatusIcon: import("@a2ui/react").ReactComponentImplementation<z.ZodTypeAny>
 const KatanaStatusIconApi: { name; schema }  // 推断类型太长，只记顶层属性
 const KatanaSwitch: import("@a2ui/react").ReactComponentImplementation<z.ZodTypeAny>
@@ -109,6 +121,8 @@ const KatanaToastHostContext: import("react").Context<((toast: KatanaToastReques
 type KatanaToastRequest = { title: string; description?: string; tone?: Severity; }
 const KatanaToggleGroup: import("@a2ui/react").ReactComponentImplementation<z.ZodTypeAny>
 const KatanaToggleGroupApi: { name; schema }  // 推断类型太长，只记顶层属性
+const KatanaValuationBand: import("@a2ui/react").ReactComponentImplementation<z.ZodTypeAny>
+const KatanaValuationBandApi: { name; schema }  // 推断类型太长，只记顶层属性
 const KatanaWebSearch: import("@a2ui/react").ReactComponentImplementation<z.ZodTypeAny>
 const KatanaWebSearchApi: { name; schema }  // 推断类型太长，只记顶层属性
 const katanaCatalog: Catalog<ReactCatalogComponent, import("@a2ui/web_core").FunctionImplementation>

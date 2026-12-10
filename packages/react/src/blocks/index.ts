@@ -105,7 +105,6 @@ export {
   type DocReaderLabels,
   type DocReaderProps,
 } from './doc-reader/doc-reader.tsx'
-export type { NewsFacet, NewsItem, NewsSymbol } from './news-feed/news-feed-model.ts'
 export {
   NewsReader,
   NewsSymbolChip,

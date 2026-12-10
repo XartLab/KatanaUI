@@ -141,7 +141,7 @@
   line-height: 1.7;
 }
 .k-doc-hit {
-  border-radius: 2px;
+  border-radius: var(--radius-sm);
   background: var(--k-heat-3);
   color: var(--k-content-primary-foreground);
 }

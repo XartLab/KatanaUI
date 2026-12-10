@@ -1,6 +1,6 @@
 # @katana-ui/react/quant 公开 API
 
-由 scripts/api-report.mjs 生成，别手改。350 个导出。
+由 scripts/api-report.mjs 生成，别手改。368 个导出。
 
 ```ts
 const AUTO_SIZE: SizeFormat
@@ -29,6 +29,12 @@ function CompanyProfile(CompanyProfileProps) => import("react").JSX.Element
 type CompanyProfileFact = { id: string; label: string; value?: ReactNode; }
 type CompanyProfileLabels = { more: string; less: string; empty: string; }
 type CompanyProfileProps = { name: string; facts?: readonly CompanyProfileFact[]; description?: string; collapsedLines?: number; defaultExpanded?: boolean; source?: ReactNode; labels: CompanyProfileLabels; className?: string; }
+type CompsBetter = 'higher' | 'lower'
+type CompsMetric = { id: string; label: string; sub?: string; group?: string; better?: CompsBetter; format: (value: number) => string; width?: number; }
+type CompsRow = { id: string; symbol: string; name?: string; subject?: boolean; values: Readonly<Record<string, number | null | undefined>>; }
+function CompsTable(CompsTableProps) => import("react").JSX.Element
+type CompsTableLabels = { table: string; symbol: string; groups: string; median: string; mean: string; subject: string; empty: string; }
+type CompsTableProps = { rows: readonly CompsRow[]; metrics: readonly CompsMetric[]; groups?: readonly { id: string; label: string; }[]; labels: CompsTableLabels; source?: string; maxHeight?: number; className?: string; }
 function ConnectedScatter(ConnectedScatterProps) => import("react").JSX.Element
 type ConnectedScatterProps = ChartViewProps & ChartStatusProps & { series: readonly ScatterSeries[]; label: string; axes: { x: string; y: string; }; formatX?: (value: number) => string; formatY?: (value: number) => string; xDomain?: readonly [ number, number ]; yDomain?: readonly [ number, number ]; idle?: ReactNode; emptyText?: string; legend?: ChartLegendLabels; legendPosition?: ChartLegendPosition; defaultHidden?: readonly string[]; height?: 'fill'; className?: string; }
 function ConsensusBlock(ConsensusBlockProps) => import("react").JSX.Element
@@ -220,6 +226,15 @@ type SlopeRow = { id: string; y0: number; y1: number; label0: number; label1: nu
 function SparkTile(SparkTileProps) => import("react").JSX.Element
 type SparkTileProps = AriaAttributes & Partial<Record<`data-${string}`, string>> & ChartStatusProps & { label: string; value: string | null; unit?: string; rollValue?: number; series: readonly (number | null)[]; sparkLabel: string; trendTone?: 'series' | 'neutral'; threshold?: number; state?: SparkTileState; delta?: number; note?: ReactNode; onClick?: () => void; className?: string; }
 type SparkTileState = 'normal' | 'near' | 'over'
+type StatementItem = { id: string; label: string; parent?: string; kind?: StatementItemKind; }
+type StatementItemKind = 'line' | 'subtotal' | 'total'
+type StatementMode = 'value' | 'yoy' | 'qoq'
+type StatementPeriod = { id: string; label: string; }
+function StatementTable(StatementTableProps<F>) => import("react").JSX.Element
+type StatementTableLabels = { table: string; item: string; modeGroup: string; value: string; yoy: string; qoq: string; frequencyGroup?: string; collapse: (item: StatementItem) => string; expand: (item: StatementItem) => string; revised: (revision: number, note?: string) => string; empty: string; }
+type StatementTableProps<F extends string = string> = { items: readonly StatementItem[]; periods: readonly StatementPeriod[]; values: StatementValues; labels: StatementTableLabels; periodsPerYear?: number; formatValue?: (value: number, item: StatementItem) => string; mode?: StatementMode; onModeChange?: (mode: StatementMode) => void; frequencies?: readonly { id: F; label: string; }[]; frequency?: F; onFrequencyChange?: (frequency: F) => void; defaultCollapsed?: readonly string[]; source?: string; maxHeight?: number; className?: string; }
+type StatementValue = number | null | { value: number | null; revision?: number; note?: string; }
+type StatementValues = Readonly<Record<string, Readonly<Record<string, StatementValue>>>>
 type SurfaceGoal = 'max' | 'min'
 type SurfaceGrid = { xs: number[]; ys: number[]; cells: (SurfacePoint | null)[][]; }
 type SurfaceMetric = { key: string; name: string; format: (value: number) => string; goal: SurfaceGoal; formatSpread?: (value: number) => string; }
@@ -250,6 +265,9 @@ function UnderwaterChart(UnderwaterChartProps) => import("react").JSX.Element | 
 type UnderwaterChartLabels = { drawdown: string; maxDrawdown: string; fall: string; recovery: string; notRecovered: string; noDrawdown: string; }
 type UnderwaterChartProps = ChartViewProps & ChartStatusProps & { points: readonly UnderwaterInputPoint[]; title: string; label: string; xDomain?: readonly [ number, number ]; xTicks?: (start: number, end: number) => readonly { time: number; label: string; }[]; formatTime: (time: number) => string; formatPercent: (value: number) => string; formatDuration: (ms: number) => string; labels: UnderwaterChartLabels; linkGroup?: string | null; gaps?: GapMode; height?: number | 'fill'; className?: string; }
 type UnderwaterPoint = { time: number; drawdown: number; }
+function ValuationBand(ValuationBandProps) => import("react").JSX.Element
+type ValuationBandLabels = { chart: string; actions: ChartActionsLabels; table: string; x: string; price: string; multiple: string; band: (q: number, level: number | null) => string; percentile: (p: number) => string; empty: string; }
+type ValuationBandProps = { prices: readonly (number | null)[]; multiples: readonly (number | null)[]; quantiles?: readonly number[]; labels: ValuationBandLabels; formatPrice: (value: number) => ChartValueText; formatMultiple: (value: number) => string; formatX: (index: number) => string; title?: ReactNode; source?: ReactNode; height?: number; onExport?: () => void; onFullscreen?: () => void; onCopyImage?: (chart: HTMLElement) => void; className?: string; }
 type VintageMode = 'known' | 'latest' | 'both'
 type VintageObservation = { period: number; releases: readonly VintageRelease[]; }
 type VintageRelease = { at: number; value: number; note?: string; }

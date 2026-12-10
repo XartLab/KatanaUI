@@ -1,6 +1,6 @@
 # @katana-ui/react 公开 API
 
-由 scripts/api-report.mjs 生成，别手改。1032 个导出。
+由 scripts/api-report.mjs 生成，别手改。1079 个导出。
 
 ```ts
 const ARCADE_SPRITES: Record<string, number[][]>
@@ -180,10 +180,11 @@ function CommandInput(ComponentProps<typeof CommandPrimitive.Input>) => import("
 function CommandItem(ComponentProps<typeof CommandPrimitive.Item>) => import("react").JSX.Element
 function CommandList(ComponentProps<typeof CommandPrimitive.List>) => import("react").JSX.Element
 function CommandPalette(CommandPaletteProps) => import("react").JSX.Element
-type CommandPaletteLabels = { title: string; description: string; placeholder: string; empty: string; recent: string; ungrouped?: string; }
-type CommandPaletteProps = { open: boolean; onOpenChange: (open: boolean) => void; commands: readonly PaletteCommand[]; labels: CommandPaletteLabels; recent?: readonly string[]; onRecentChange?: (next: string[]) => void; recentKey?: string; recentLimit?: number; }
+type CommandPaletteLabels = { title: string; description: string; placeholder: string; empty: string; recent: string; ungrouped?: string; steps?: Partial<CommandStepsLabels>; }
+type CommandPaletteProps = { open: boolean; onOpenChange: (open: boolean) => void; commands: readonly PaletteCommand[]; labels: CommandPaletteLabels; recent?: readonly string[]; onRecentChange?: (next: string[]) => void; recentKey?: string; recentLimit?: number; onRun?: (commandId: string, selections: StepSelections) => void; }
 function CommandSeparator(ComponentProps<'div'> & { alwaysRender?: boolean; }) => import("react").JSX.Element | null
 function CommandShortcut(ComponentProps<'span'>) => import("react").JSX.Element
+type CommandStepsLabels = { steps: (count: number) => string; selected: (count: number) => string; stepOf: (step: number, total: number, heading?: string) => string; back: string; next: string; run: string; selectAll: string; }
 function CompactValue(CompactFormat & { value: number | null | undefined; unit?: string; className?: string; }) => import("react").JSX.Element | "—"
 function CompareBar(CompareBarProps) => import("react").JSX.Element
 type CompareBarProps = { a: CompareBarSide; b: CompareBarSide; label: string; className?: string; }
@@ -222,7 +223,7 @@ const DEFAULT_RENDERING: RenderingSettingsValue
 const DEFAULT_SNAP_POINTS: readonly number[]
 const DITHER_CHART_VARIANTS: readonly ["line", "bar", "stacked", "donut", "gauge", "funnel", "heatmap"]
 const DOT_FIELD_PRESETS: { loading; idle; connecting; syncing; thinking; streaming; typing; live; progress; progress-ring; done; error; departures; life }  // 推断类型太长，只记顶层属性
-const DOT_FIELD_PRESET_NAMES: ("loading" | "typing" | "life" | "progress" | "idle" | "connecting" | "syncing" | "thinking" | "streaming" | "live" | "progress-ring" | "done" | "error" | "departures")[]
+const DOT_FIELD_PRESET_NAMES: ("live" | "loading" | "typing" | "life" | "progress" | "idle" | "connecting" | "syncing" | "thinking" | "streaming" | "progress-ring" | "done" | "error" | "departures")[]
 const DOT_LAYOUTS: readonly DotLayout[]
 const DOT_PATTERNS: { pulse; breathe; ripple; spinner; orbit; radar; scan; wave; spiral; helix; snake; bounce; typing; equalizer; rain; sparkle; plasma; metaballs; heartbeat; life; fill; progress; check; cross; text }  // 推断类型太长，只记顶层属性
 const DOT_PATTERN_NAMES: ("text" | "spinner" | "pulse" | "breathe" | "ripple" | "orbit" | "radar" | "scan" | "wave" | "spiral" | "helix" | "snake" | "bounce" | "typing" | "equalizer" | "rain" | "sparkle" | "plasma" | "metaballs" | "heartbeat" | "life" | "fill" | "progress" | "check" | "cross")[]
@@ -320,6 +321,7 @@ type ExpandableNavbarProps = { items: readonly ExpandableNavbarItem[]; label: st
 function ExposureSlider(ExposureSliderProps) => import("react").JSX.Element
 type ExposureSliderProps = { label: string; min?: number; max?: number; step?: number; value?: number; defaultValue?: number; onValueChange?: (value: number) => void; format?: (value: number) => string; tone?: 'accent' | 'pnl'; showIndicator?: boolean; className?: string; }
 const FONT_CATALOG: readonly FontOption[]
+const FRESHNESS_STATES: readonly FreshnessState[]
 function FanOutGrid(FanOutGridProps) => import("react").JSX.Element
 type FanOutGridLabels = { status: Record<FanTaskStatus, string>; grid: string; progress: (finished: number, total: number) => string; live: (percent: number) => string; eta: (text: string | null) => string; cost: (text: string) => string; worker: string; took: string; attempts: string; result: string; error: string; filter: string; retry: (count: number) => string; hint: string; }
 type FanOutGridProps = { tasks: readonly FanTask[]; title: ReactNode; job?: string; workers?: number; onRetry?: (ids: readonly string[]) => void; onSelect?: (task: FanTask | null) => void; formatCost: (cost: number) => string; formatDuration: (ms: number) => string; labels: FanOutGridLabels; className?: string; }
@@ -369,6 +371,10 @@ type FontKind = 'system' | 'web' | 'local'
 type FontOption = { id: string; label: string; family: string; roles: readonly FontRole[]; kind: FontKind; pkg?: string; license?: string; note?: string; }
 type FontRole = 'ui' | 'cjk' | 'num' | 'mono'
 type FormatPrice = (value: number) => string
+function FreshnessBadge(FreshnessBadgeProps) => import("react").JSX.Element
+type FreshnessBadgeProps = { state: FreshnessState; status: string; reading?: string; details?: readonly FreshnessDetail[]; onReload?: () => void; reloadHint?: string; compactText?: string; label?: string; className?: string; }
+type FreshnessDetail = { label: string; value: string; }
+type FreshnessState = 'live' | 'delayed' | 'stalled' | 'closed' | 'waiting'
 const GLOBAL_SCOPE: "global"
 const GRID_LOADER_PATTERNS: { border; L; center; corners; cross; x-shape; diamond; T; line-h; line-v; diag-1; diag-2; stripes-h; stripes-v; full }  // 推断类型太长，只记顶层属性
 function GaugeBar(GaugeBarProps) => import("react").JSX.Element
@@ -425,6 +431,7 @@ function InputGroup(ComponentProps<'div'>) => import("react").JSX.Element
 function InputGroupAddon(ComponentProps<'div'> & { align?: 'start' | 'end'; }) => import("react").JSX.Element
 function InputGroupText(ComponentProps<'span'>) => import("react").JSX.Element
 type InputSize = 'sm' | 'md'
+type IntentOptions = { minLength?: number; minWords?: number; }
 function JsonViewer(JsonViewerProps) => import("react").JSX.Element
 type JsonViewerLabels = { search: string; matches: (count: number) => string; more: (count: number) => string; }
 type JsonViewerProps = { value: unknown; label: string; labels: JsonViewerLabels; defaultExpandDepth?: number; maxChildren?: number; className?: string; }
@@ -452,6 +459,9 @@ type LegacyQuoteRow = { id: string; name: string; symbol?: string; price: string
 function Link(LinkProps) => import("react").JSX.Element
 type LinkField = keyof LinkGroupState
 type LinkGroup = 'A' | 'B' | 'C' | 'D'
+function LinkGroupPicker(LinkGroupPickerProps) => import("react").JSX.Element
+type LinkGroupPickerLabels = { trigger: string; none: string; groups?: Partial<Record<LinkGroup, string>>; }
+type LinkGroupPickerProps = { value: LinkGroup | null; onValueChange: (group: LinkGroup | null) => void; carry?: LinkGroupState; labels: LinkGroupPickerLabels; className?: string; }
 function LinkGroupProvider({ hub: LinkHub; children?: ReactNode; }) => import("react").JSX.Element
 type LinkGroupState = { symbol?: string; interval?: string; crosshairTime?: number | null; range?: { from: number; to: number; } | null; }
 type LinkHub = { get: (group: string) => LinkGroupState; set: (group: string, patch: Partial<LinkGroupState>) => void; select: (group: string, fields: readonly LinkField[]) => LinkGroupState; subscribe: (group: string, listener: (changed: readonly LinkField[]) => void) => () => void; }
@@ -519,16 +529,28 @@ function MotionPreference(MotionPreferenceProps) => import("react").JSX.Element
 type MotionPreferenceProps = { value?: MotionPreferenceValue; children?: ReactNode; }
 type MotionPreferenceValue = 'full' | 'reduce' | 'system'
 function MultiSelect({ values: readonly string[]; options: readonly (readonly [ string, string ])[]; onValuesChange: (values: string[]) => void; empty: string; label?: string; separator: string; width?: number; triggerClassName?: string; contentClassName?: string; }) => import("react").JSX.Element
+const NOW_TICK_MS: 1000
 function NavigationMenu(ComponentProps<typeof NavigationMenuPrimitive.Root>) => import("react").JSX.Element
 function NavigationMenuContent(ComponentProps<typeof NavigationMenuPrimitive.Content>) => import("react").JSX.Element
 function NavigationMenuItem(ComponentProps<typeof NavigationMenuPrimitive.Item>) => import("react").JSX.Element
 function NavigationMenuLink(ComponentProps<typeof NavigationMenuPrimitive.Link>) => import("react").JSX.Element
 function NavigationMenuList(ComponentProps<typeof NavigationMenuPrimitive.List>) => import("react").JSX.Element
 function NavigationMenuTrigger(ComponentProps<typeof NavigationMenuPrimitive.Trigger>) => import("react").JSX.Element
+type NearestRowOptions = { current?: number | null; hysteresis?: number; reach?: number; }
 function NotificationBell(NotificationBellProps) => import("react").JSX.Element
 type NotificationBellProps = Omit<ComponentProps<'button'>, 'children' | 'aria-label'> & { count?: number; max?: number; variant?: 'count' | 'dot'; label: string; }
 function NumberInput(NumberInputProps) => import("react").JSX.Element
 type NumberInputProps = { value: number; onValueChange?: (value: number) => void; onValue?: (value: number) => void; unit?: string; min?: number; max?: number; step?: number; size?: 'sm' | 'md'; width?: number; label?: string; invalid?: boolean; disabled?: boolean; autoValue?: number; autoText?: string; expression?: boolean; caption?: string; }
+function Omnibox(OmniboxProps) => import("react").JSX.Element
+type OmniboxCategory = { id: string; label: string; }
+function OmniboxDialog(OmniboxDialogProps) => import("react").JSX.Element
+type OmniboxDialogProps = OmniboxProps & { open: boolean; onOpenChange: (open: boolean) => void; keepOpen?: boolean; }
+type OmniboxItem = { id: string; category?: string; label: string; description?: string; kind?: OmniboxKind; icon?: ReactNode; meta?: ReactNode; preview?: ReactNode; hint?: string; scope?: boolean; type?: string; disabled?: boolean; }
+type OmniboxKind = 'object' | 'command' | 'page'
+type OmniboxLabels = { title: string; placeholder?: string; scopedPlaceholder?: string; categories?: string; recent?: string; clearRecent?: string; empty?: string; loading?: string; error?: string; showAll?: (count: number, categoryLabel: string) => string; scopeHeading?: (scopeLabel: string) => string; removeScope?: (scopeLabel: string) => string; hintRun?: string; hintOpen?: string; hintViewOptions?: string; hintNewTab?: string; ask?: string; footer?: { navigate: string; select: string; newTab: string; close: string; }; searchInstead?: string; askInstead?: (text: string) => string; categorySet?: (categoryLabel: string, count: number) => string; resultCount?: (count: number) => string; scopeSet?: (scopeLabel: string) => string; scopeCleared?: string; }
+type OmniboxProps = { onQuery: OmniboxQuery; onSelect: (item: OmniboxItem, info: OmniboxSelectInfo) => void; onAsk?: (text: string, scope: OmniboxItem | null) => void; categories: readonly OmniboxCategory[]; category?: string; defaultCategory?: string; onCategoryChange?: (category: string) => void; scope?: OmniboxItem | null; defaultScope?: OmniboxItem | null; onScopeChange?: (scope: OmniboxItem | null) => void; recent?: readonly OmniboxItem[]; onRecentChange?: (recent: OmniboxItem[]) => void; recentLimit?: number; perCategory?: number; placeholders?: readonly string[]; placeholderInterval?: number; placeholderCycles?: number; detectIntent?: (text: string) => boolean | 'weak'; defaultQuery?: string; debounceMs?: number; labels: OmniboxLabels; className?: string; }
+type OmniboxQuery = (query: string, scope: OmniboxItem | null, signal: AbortSignal) => readonly OmniboxItem[] | Promise<readonly OmniboxItem[]>
+type OmniboxSelectInfo = { newTab: boolean; scope: OmniboxItem | null; }
 function Orb(OrbProps) => import("react").JSX.Element
 interface OrbProps { aberration?: number; balance?: number; blobScale?: number; chroma?: number; className?: string; colors?: string[]; contrast?: number; duration?: number; flow?: number; glow?: number; grain?: number; inner?: number; iridescence?: number; lightX?: number; lightY?: number; paused?: boolean; refraction?: number; rim?: number; shading?: number; shift?: number; size?: number | string; softness?: number; specular?: number; turbulence?: number; wobble?: number; }
 type OrbState = 'idle' | 'listening' | 'thinking' | 'streaming' | 'done' | 'error'
@@ -540,7 +562,11 @@ type PagePreloaderVariant = (typeof PAGE_PRELOADER_VARIANTS)[number]
 function Pagination(PaginationProps) => import("react").JSX.Element
 type PaginationLabels = { nav: string; previous: string; next: string; page: (page: number) => string; }
 type PaginationProps = { page: number; totalPages: number; onPageChange: (page: number) => void; siblings?: number; labels: PaginationLabels; className?: string; }
-type PaletteCommand = { id: string; label: string; group?: string; keywords?: readonly string[]; shortcut?: ReactNode; icon?: ReactNode; disabled?: boolean; onSelect: () => void; }
+type PaletteChecklistStep = PaletteStepBase & { kind: 'checklist'; options: readonly PaletteOption[]; selectAllLabel?: string; }
+type PaletteCommand = { id: string; label: string; group?: string; keywords?: readonly string[]; shortcut?: ReactNode; icon?: ReactNode; description?: string; meta?: ReactNode; steps?: readonly PaletteStep[]; runLabel?: string; disabled?: boolean; onSelect?: () => void; }
+type PaletteCustomStep = PaletteStepBase & { kind: 'custom'; tags?: (selected: readonly string[]) => string[]; render: (context: { selected: readonly string[]; onSelectedChange: (next: readonly string[]) => void; search: string; }) => ReactNode; }
+type PaletteOption = { id: string; label: string; description?: string; keywords?: readonly string[]; disabled?: boolean; }
+type PaletteStep = PaletteChecklistStep | PaletteCustomStep
 function Panel(PanelProps) => import("react").JSX.Element
 type PanelProps = ComponentProps<'div'> & { variant?: 'primary' | 'secondary' | 'tertiary'; }
 type ParallaxDirection = 'vertical' | 'horizontal' | 'both'
@@ -597,6 +623,8 @@ function Progress(Omit<ComponentProps<typeof ProgressRoot>, 'value'> & { tone?: 
 const ProgressiveBlur: (ProgressiveBlurProps) => import("react").JSX.Element
 type ProgressiveBlurDirection = 'top' | 'bottom' | 'left' | 'right' | 'radial'
 interface ProgressiveBlurProps { blur?: number; children?: ReactNode; className?: string; direction?: ProgressiveBlurDirection; fadeIn?: boolean; intensity?: number; layers?: number; }
+type ProximityHighlightOptions = { itemSelector: string; activeSelector?: string; enabled?: boolean; hysteresis?: number; reach?: number; }
+type ProximityRect = { top: number; bottom: number; }
 function QuoteCard(QuoteCardProps) => import("react").JSX.Element
 type QuoteCardLabels = { spark: string; }
 type QuoteCardProps = { name?: string; symbol?: string; last?: number; change?: number | string; changePct?: number; formatPrice?: FormatPrice; tone?: QuoteTone; price?: string; percent?: string; spark?: readonly number[]; labels?: QuoteCardLabels; sparkLabel?: string; footer?: ReactNode; size?: 'md' | 'sm'; onSelect?: () => void; className?: string; }
@@ -688,6 +716,9 @@ function SelectItem(ComponentProps<typeof SelectPrimitive.Item> & { leading?: Re
 function SelectTrigger(ComponentProps<typeof SelectPrimitive.Trigger>) => import("react").JSX.Element
 function SelectValue(ComponentProps<typeof SelectPrimitive.Value>) => import("react").JSX.Element
 function Separator(ComponentProps<typeof SeparatorRoot>) => import("react").JSX.Element
+function SequenceNav(SequenceNavProps) => import("react").JSX.Element
+type SequenceNavLabels = { nav: string; previous: string; next: string; count: (position: number | null, total: number) => string; previousHint?: string; nextHint?: string; }
+type SequenceNavProps = { position: number | null; total: number; onChange: (position: number) => void; name?: string; labels: SequenceNavLabels; className?: string; }
 type Severity = 'neutral' | 'ok' | 'warn' | 'danger'
 type SeverityExt = Severity | 'off' | 'accent'
 function ShaderReveal(ShaderRevealProps) => import("react").JSX.Element
@@ -748,6 +779,7 @@ type StepPlayerProps = { steps?: number | readonly StepPlayerStep[]; value?: num
 type StepPlayerSize = 'sm' | 'md'
 type StepPlayerStep = { duration?: number; label?: string; }
 type StepProjection = { step: PlanStep; state: StepState; start: number; end: number; overrun: number; }
+type StepSelections = Readonly<Record<string, readonly string[]>>
 type StepState = 'pending' | 'running' | 'late' | 'done' | 'overrun'
 type StorageLike = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
 function SvgClipMask(SvgClipMaskProps) => import("react").JSX.Element
@@ -833,6 +865,13 @@ function ToastDescription(ComponentProps<'p'>) => import("react").JSX.Element
 function ToastIcon(ComponentProps<'span'>) => import("react").JSX.Element
 type ToastPhase = 'entering' | 'open' | 'closing'
 type ToastPosition = 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right'
+function ToastStack(ToastStackProps) => import("react").JSX.Element
+type ToastStackAction = { label: string; onAction?: (item: ToastStackItem) => void; result?: ToastStackResult; }
+type ToastStackHandle = { push: (item: Omit<ToastStackItem, 'id'> & { id?: string; }) => string; dismiss: (id: string) => void; clear: () => void; }
+type ToastStackItem = { id: string; tone?: Severity; icon?: ReactNode; title: ReactNode; description?: ReactNode; duration?: number; action?: ToastStackAction; }
+type ToastStackLabels = { region: string; close: string; }
+type ToastStackProps = { items?: ToastStackItem[]; defaultItems?: ToastStackItem[]; onItemsChange?: (items: ToastStackItem[]) => void; labels: ToastStackLabels; position?: ToastPosition; max?: number; duration?: number; resultDuration?: number; expanded?: boolean; paused?: boolean; inline?: boolean; className?: string; ref?: Ref<ToastStackHandle>; }
+type ToastStackResult = { tone?: Severity; icon?: ReactNode; title: ReactNode; description?: ReactNode; duration?: number; }
 function ToastText(ComponentProps<'div'>) => import("react").JSX.Element
 function ToastTitle(ComponentProps<'p'>) => import("react").JSX.Element
 function ToastViewport(ComponentProps<'div'> & { position?: ToastPosition; }) => import("react").JSX.Element
@@ -911,8 +950,10 @@ function copyImage(Element, ?: CopyImageOptions) => Promise<CopyResult>
 function copyText(string) => Promise<CopyResult>
 function countFlags(FlagMap, readonly FlagDef[]) => Record<string, number>
 function createHotkeyRegistry(?: { platform?: HotkeyPlatform; target?: EventTarget; }) => HotkeyRegistry
+const createIntentDetector: (?: IntentOptions) => (text: string) => boolean | "weak"
 function createLinkHub(?: Readonly<Record<string, LinkGroupState>>) => LinkHub
 function createSeededRandom(number) => () => number
+const detectIntent: (string, ?: IntentOptions) => boolean
 function detectPlatform() => HotkeyPlatform
 function docHeadings(string) => MarkdownHeading[]
 function elementToPng(Element, ?: Pick<CopyImageOptions, 'background' | 'scale' | 'embedFonts'>) => Promise<Blob>
@@ -932,6 +973,7 @@ function formatBytes(number) => string
 const formatRefreshClock: (number) => string
 function formatRemaining(number) => string
 function formatSymbolList(readonly SymbolListEntry[]) => string
+const freshnessTone: (FreshnessState) => SeverityExt
 function handoffLinks(readonly LaneTask[], readonly LaneAgent[], number, number, number) => { id: string; from: number; to: number; x: number; }[]
 function heatLevel(number | null, number, ?: 'sequential' | 'diverging', ?: boolean) => number | null
 function heatMax(readonly (number | null)[], ?: number) => number
@@ -940,6 +982,7 @@ const inputVariants: (?: Props<T>) => string
 function installTruncationTitles(?: Document | ShadowRoot | undefined) => () => void
 function isEditableTarget(EventTarget | null) => boolean
 const isReduced: (MotionPreferenceValue, boolean) => boolean
+function joinLinkGroup(LinkHub, LinkGroup, LinkGroupState) => void
 function layoutTreemap(readonly TreemapItem<T>[], boolean, ?: TreemapLayoutOptions) => TreemapBlock<T>[]
 function litIndexes(readonly number[] | readonly (readonly number[])[], number, number) => number[]
 const markdownSlot: (number) => string
@@ -950,6 +993,7 @@ const menuRowClass: string
 const menuSeparatorClass: "k-pop-sep -mx-1.5 my-1 h-px bg-(--k-overlay-borderColor)"
 function morphTokens(string, TextMorphMode) => Token[]
 const navigationMenuTriggerClass: string
+function nearestRow(readonly ProximityRect[], number, ?: NearestRowOptions) => number | null
 function normalizeCombo(string, HotkeyPlatform) => string
 function parseSymbolList(string) => ParsedSymbolList
 function partLabelFor(HotkeyPlatform) => (part: string) => string
@@ -985,6 +1029,7 @@ function scrubSnap(number, number, number, number) => number
 function scrubValueAt(number, number, number, number, number) => number | null
 const selectItemClass: { toString; charAt; charCodeAt; concat; indexOf; lastIndexOf; localeCompare; match; replace; search; slice; split; substring; toLowerCase; toLocaleLowerCase; toUpperCase; toLocaleUpperCase; trim; length; substr; valueOf; codePointAt; includes; endsWith; normalize; repeat; startsWith; anchor; big; blink; bold; fixed; fontcolor; fontsize; italics; link; small; strike; sub; sup; padStart; padEnd; trimEnd; trimStart; trimLeft; trimRight; matchAll; replaceAll; at; isWellFormed; toWellFormed; __@iterator@31 }  // 推断类型太长，只记顶层属性
 const selectTriggerVariants: (?: Props<T>) => string
+function sequenceAt(number | null, number) => number | null
 function setFlagIn(FlagMap, string, string | null) => FlagMap
 const sheetVariants: (?: Props<T>) => string
 function snapSplitRatio(number, number, number, ?: readonly number[]) => number
@@ -1026,7 +1071,9 @@ function useLinkGroup(string | null, ?: { fields?: readonly LinkField[]; initial
 const useLinkHub: () => LinkHub
 function useMenuParts() => typeof dropdown | typeof context
 function useMotionReduced() => boolean
+function useNow(?: number, ?: () => number) => number
 function usePersistedState(string, T, PersistedStateOptions<T>) => readonly [ T, (next: T | ((previous: T) => T)) => void, () => void ]
+function useProximityHighlight(RefObject<C | null>, ProximityHighlightOptions) => { highlightRef: RefObject<HTMLDivElement | null>; }
 function useSavedViews(UseSavedViewsOptions) => { views: SavedView<T>[]; defaultView: SavedView<T> | undefined; defaultId: string | null; recent: SavedView<T>[]; saveAs: (name: string, value: T) => string; save: (id: string, value: T, name?: string) => void; remove: (id: string) => void; setDefault: (id: string | null) => void; use: (id: string) => T | undefined; exportJson: () => string; importJson: (text: string) => number | null; }
 function useScrubber(UseScrubberOptions) => { index: number | null; set: (next: number | null) => void; pointer: { onPointerMove: (event: PointerEvent<Element>) => void; onPointerLeave: () => void; }; keys: { tabIndex: number; onKeyDown: (event: KeyboardEvent<Element>) => void; onBlur: () => void; }; props: { tabIndex: number; onKeyDown: (event: KeyboardEvent<Element>) => void; onBlur: () => void; onPointerMove: (event: PointerEvent<Element>) => void; onPointerLeave: () => void; }; }
 function useStatusFlash(string | null | undefined) => { flash: boolean; key: number; }

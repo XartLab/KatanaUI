@@ -1,30 +1,53 @@
 # @katana-ui/react/blocks 公开 API
 
-由 scripts/api-report.mjs 生成，别手改。560 个导出。
+由 scripts/api-report.mjs 生成，别手改。646 个导出。
 
 ```ts
+const ACTIVITY_LEVELS: 5
+const ACTIVITY_PAGE_WEEKS: 4
 function AccountEquity(AccountEquityProps) => import("react").JSX.Element
 type AccountEquityLabels = { region: string; equity: string; available: string; usedMargin: string; unrealizedPnl: string; marginRatio: string; level: Record<MarginLevel, string>; threshold: (level: 'warn' | 'danger', value: number, direction: 'higher' | 'lower') => string; curve: string; }
 type AccountEquityProps = { equity: number; available: number; usedMargin: number; unrealizedPnl: number; marginRatio?: number | null; thresholds: MarginThresholds; scaleMax?: number; curve?: readonly number[]; currency?: string; formatAmount?: (value: number) => string; formatRatio?: (value: number) => string; labels: AccountEquityLabels; className?: string; }
+type ActivityCell = { date: string; count: number; level: number; col: number; row: number; }
+type ActivityGridModel = { cols: number; rows: readonly (readonly ActivityCell[])[]; cells: readonly ActivityCell[]; months: readonly { col: number; month: number; }[]; max: number; cuts: readonly number[]; }
+function AgentActivity(AgentActivityProps) => import("react").JSX.Element
+type AgentActivityDay = { date: string; count: number; }
+type AgentActivityProps = { days: readonly AgentActivityDay[]; from?: string; to?: string; weekStart?: 0 | 1; max?: number; monthLabels?: readonly string[]; weekdayLabels?: readonly string[]; label: string; describe: (cell: { date: string; count: number; }) => string; legend?: { less: string; more: string; }; idle?: ReactNode; className?: string; }
 type AgentBarLabels = { agents: (count: number) => string; running: (count: number) => string; waiting: (count: number) => string; failed: (count: number) => string; }
 function AgentCrew(AgentCrewProps) => import("react").JSX.Element
 type AgentCrewLabels = { status: Record<CrewStatus, string>; steer: Record<CrewSteer, string>; tree: string; counts: (counts: { total: number; working: number; waiting: number; }) => string; project: string; projectCounts: (project: CrewProject) => string; context: (percent: number) => string; hint: string; details: { task: string; model: string; time: string; cost: string; tokens: string; tools: string; last: string; }; close: string; message: string; send: string; handed: (from: string, to: string, label?: string) => string; steered: (name: string, action: string) => string; more: (count: number) => string; }
 type AgentCrewProps = { root: CrewAgent; handoffs?: readonly CrewHandoff[]; title: ReactNode; projects?: readonly CrewProject[]; project?: string; onProjectChange?: (id: string) => void; onSteer?: (agent: CrewAgent, action: CrewSteer, message?: string) => void; onSelect?: (agent: CrewAgent) => void; now?: number; formatCost: (cost: number) => string; formatDuration: (ms: number) => string; formatTokens: (tokens: number) => string; labels: AgentCrewLabels; className?: string; }
+function AgentDrawer(AgentDrawerProps) => import("react").JSX.Element
+type AgentDrawerLabels = { properties: { status: string; tags: string; trigger: string; owner: string; created: string; }; statuses: Record<AgentStatus, string>; triggers: Record<AgentTrigger, string>; results: Record<AgentRunResult, string>; tabs: { list: string; usage: string; configure: string; history: string; }; activity: string; activityGrid: string; legend: { less: string; more: string; }; recentRuns: string; noRuns: string; metrics: string; }
+type AgentDrawerProps = { name: ReactNode; description?: ReactNode; status: AgentStatus; tags?: readonly string[]; trigger: { kind: AgentTrigger; detail?: string; }; owner: { name: string; avatar?: string; initials?: string; }; created: ReactNode; metrics?: readonly AgentMetric[]; activity: Pick<AgentActivityProps, 'days' | 'from' | 'to' | 'weekStart' | 'max' | 'monthLabels' | 'weekdayLabels' | 'describe' | 'idle'>; runs: readonly AgentRecentRun[]; onOpenRun?: (id: string) => void; formatTime: (at: number) => string; formatDuration: (ms: number) => string; configure?: ReactNode; history?: ReactNode; tab?: AgentDrawerTab; defaultTab?: AgentDrawerTab; onTabChange?: (tab: AgentDrawerTab) => void; footer?: ReactNode; renderTitle?: (props: { className: string; children: ReactNode; }) => ReactNode; renderDescription?: (props: { className: string; children: ReactNode; }) => ReactNode; labels: AgentDrawerLabels; className?: string; }
+type AgentDrawerTab = 'usage' | 'configure' | 'history'
 function AgentFleet(AgentFleetProps) => import("react").JSX.Element
 type AgentFleetLabels = AgentRunLabels & { bar: AgentBarLabels; fleet: string; ring: (totals: AgentTotals) => string; subAgentsOf: (name: string) => string; noSubAgents: string; }
 type AgentFleetProps = { agents: readonly RunAgent[]; open?: string | null; defaultOpen?: string | null; onOpenChange?: (id: string | null) => void; onSelect?: (agent: RunAgent) => void; onResolve?: (agent: RunAgent, action: AgentResolution) => void; now?: number; title: ReactNode; formatCost: (cost: number) => string; formatDuration: (ms: number) => string; labels: AgentFleetLabels; className?: string; }
+type AgentMetric = { id: string; label: string; value: string; unit?: string; icon?: ReactNode; delta?: { text: string; tone: Severity; }; }
 function AgentQueue(AgentQueueProps) => import("react").JSX.Element
 type AgentQueueLabels = { status: Record<QueueJobStatus, string>; workers: string; idle: string; kind?: (kind: string) => string; high: string; place: (place: number) => string; attempt: (attempt: number, max: number | undefined) => string; limited: (left: string) => string; pause: string; resume: string; concurrency: string; fewer: string; more: string; depth: string; backpressure: string; depthSummary: (summary: { now: number; peak: number; average: number; }) => string; live: (limited: number, overBackpressure: boolean) => string; details: string; waited: string; ran: string; error: string; promote: string; cancel: string; moreItems: (count: number) => string; }
 type AgentQueueProps = { jobs: readonly QueueJob[]; workers: number; now: number; title: ReactNode; name?: string; backpressure?: number; window?: number; paused?: boolean; onPausedChange?: (paused: boolean) => void; onConcurrencyChange?: (workers: number) => void; minConcurrency?: number; maxConcurrency?: number; openId?: string | null; defaultOpenId?: string | null; onOpenChange?: (id: string | null) => void; onPromote?: (job: QueueJob) => void; onCancel?: (job: QueueJob) => void; finishedLimit?: number; formatDuration: (ms: number) => string; labels: AgentQueueLabels; className?: string; }
+type AgentRecentRun = { id: string; actor: string; trigger?: AgentTrigger; result: AgentRunResult; startedAt: number; durationMs?: number; }
 type AgentResolution = 'approve' | 'reject' | 'retry' | 'dismiss'
 type AgentRow = { agent: RunAgent; depth: number; parentId: string | null; hasChildren: boolean; expanded: boolean; }
+function AgentRunDetail(AgentRunDetailProps) => import("react").JSX.Element
+type AgentRunDetailLabels = { back: string; status: Record<RunDetailStatus, string>; actions: Record<RunDetailAction, string>; progress: string; progressValue: (percent: number, status: string) => string; elapsed: (time: string) => string; remaining: (time: string) => string; blocked: (time: string) => string; completed: (time: string) => string; confirm: string; next: string; details: string; steps: string; estimate: (time: string) => string; step: Record<RunDetailStepStatus, string>; }
+type AgentRunDetailProps = { name: ReactNode; status: RunDetailStatus; progress: number; elapsed?: number; remaining?: number; blockedFor?: number; took?: number; formatDuration: (ms: number) => string; ticks?: number; question?: RunQuestion; onConfirm?: () => void; next?: readonly RunNextAction[]; onNext?: (id: string) => void; details?: readonly RunDetailRow[]; steps?: readonly RunDetailStep[]; onBack?: () => void; onAction?: (action: RunDetailAction) => void; defaultCollapsed?: readonly RunDetailSection[]; onSectionToggle?: (section: RunDetailSection, open: boolean) => void; headingLevel?: RunHeadingLevel; labels: AgentRunDetailLabels; className?: string; }
 type AgentRunLabels = { status: Record<AgentRunStatus, string>; children: (count: number) => string; branch: string; approve: string; reject: string; retry: string; dismiss: string; answerOf: (name: string) => string; stepsOf: (name: string) => string; more: (count: number) => string; hint: string; }
+function AgentRunList(AgentRunListProps) => import("react").JSX.Element
+type AgentRunListLabels = { status: Record<RunDetailStatus, string>; }
+type AgentRunListProps = { title?: ReactNode; actions?: ReactNode; groups: readonly RunListGroup[]; selectedId?: string | null; onOpen?: (id: string) => void; headingLevel?: RunHeadingLevel; labels: AgentRunListLabels; className?: string; }
+type AgentRunResult = 'ok' | 'failed' | 'running' | 'cancelled'
 type AgentRunStatus = 'queued' | 'running' | 'waiting' | 'done' | 'failed' | 'stopped'
 type AgentRunStep = { title: string; status: AgentRunStatus; tool?: string; duration?: number; }
+type AgentStatus = 'running' | 'paused' | 'disabled'
+type AgentTone = Severity | 'progress'
 type AgentTotals = { agents: number; running: number; waiting: number; failed: number; done: number; cost: number | undefined; }
 function AgentTree(AgentTreeProps) => import("react").JSX.Element
 type AgentTreeLabels = AgentRunLabels & { bar: AgentBarLabels; tree: string; }
 type AgentTreeProps = { root: RunAgent; collapsed?: readonly string[]; defaultCollapsed?: readonly string[]; onCollapsedChange?: (collapsed: readonly string[]) => void; onSelect?: (agent: RunAgent) => void; onResolve?: (agent: RunAgent, action: AgentResolution) => void; now?: number; title: ReactNode; formatCost: (cost: number) => string; formatDuration: (ms: number) => string; labels: AgentTreeLabels; className?: string; }
+type AgentTrigger = 'schedule' | 'event' | 'upload' | 'manual'
 function AttributionBars(AttributionBarsProps) => import("react").JSX.Element
 type AttributionBarsLabels = { other: (folded: number) => string; share: string; }
 type AttributionBarsProps = ChartStatusProps & { items: readonly AttributionItem[]; title: string; meta?: (scale: number) => string; label: string; dimensions?: AttributionSwitch; ranges?: AttributionSwitch; formatValue: (value: number) => string; labels?: AttributionBarsLabels; otherLabel?: (folded: number) => string; formatShare: (share: number) => string; shareLabel?: string; readouts?: readonly { key: string; label: string; text: string; value?: number; }[]; focusKey?: string; onSelect?: (key: string) => void; heads: { index: string; item: string; value: string; share: string; shareTitle?: string; }; footer: { count: string; source?: string; note?: string; }; actionLabels: { group: string; table: string; exportCsv: string; fullscreen: string; }; onExport?: () => void; onFullscreen?: () => void; maxItems?: number; className?: string; }
@@ -112,6 +135,11 @@ type DerivativesCardProps = { [K in DerivativesKind]: DerivativesCardCommon & { 
 type DerivativesData = { openInterestVolume: readonly OpenInterestVolumePoint[]; fundingRate: readonly FundingRatePoint[]; takerVolume: readonly TakerVolumePoint[]; longShortRatio: readonly LongShortPoint[]; topTraderRatio: readonly LongShortPoint[]; basis: readonly BasisPoint[]; }
 type DerivativesKind = (typeof DERIVATIVES_KINDS)[number]
 type DerivativesLabels = { region: string; cards: Record<DerivativesKind, { title: string; info: string; }>; periods: Record<string, string>; periodGroup: (title: string) => string; infoButton: (title: string) => string; series: { openInterest: string; volume: string; rate: string; buy: string; sell: string; long: string; short: string; ratio: string; contract: string; index: string; basis: string; }; separator: string; empty: string; plotAria: (title: string, latest: string) => string; noLatest: string; legend?: ChartLegendLabels; }
+type DocBlock = { id: string; kind: 'heading' | 'paragraph'; text: string; level?: number; }
+type DocOutlineItem = { id: string; text: string; level: number; }
+function DocReader(DocReaderProps) => import("react").JSX.Element
+type DocReaderLabels = { reader: string; outline: string; search: string; matches: (current: number, total: number) => string; noMatch: string; previous: string; next: string; cite: string; empty: string; }
+type DocReaderProps = { title: string; meta?: string; blocks: readonly DocBlock[]; labels: DocReaderLabels; activeId?: string; onCite?: (block: DocBlock) => void; hideOutline?: boolean; source?: string; height?: number; className?: string; }
 type DragonSeat = { name: string; amount: number; institution?: boolean; }
 type DragonTigerItem = { code: string; name: string; net: number; buy?: number; sell?: number; change?: number; reason?: string; seats?: { buy: readonly DragonSeat[]; sell: readonly DragonSeat[]; }; logo?: string; }
 function EmptyState({ tag?: string; title: string; children?: ReactNode; actions?: ReactNode; classNames?: Partial<Record<EmptyStateSlot, string>>; }) => import("react").JSX.Element
@@ -330,11 +358,46 @@ type RootCauseTreeLabels = { status: Record<CauseStatus, string>; gate: Record<C
 type RootCauseTreeProps = { failure: CauseFailure; title: ReactNode; label: string; openId?: string | null; defaultOpenId?: string | null; onOpenChange?: (id: string | null) => void; onAction?: (cause: Cause, action: RootCauseAction) => void; formatTime?: (at: number) => string; labels: RootCauseTreeLabels; className?: string; }
 type RowMoveTo = 'up' | 'down' | 'top' | 'bottom'
 type RowOrder = { order: string[]; move: (ids: readonly string[], before: string | null) => void; moveBy: (ids: readonly string[], delta: -1 | 1) => void; reset: () => void; gridProps: { rowOrder: string[]; onRowOrderChange: (next: string[]) => void; }; }
+type Rule = { when: RuleGroup; ifTrue: readonly RuleAction[]; ifFalse: readonly RuleAction[]; }
+type RuleAction = { id: string; kind: string; params?: Readonly<Record<string, string | number>>; }
+type RuleActionDef = { kind: string; label: string; params?: readonly RuleActionParam[]; draft?: boolean; }
+type RuleActionParam = { key: string; label: string; input: 'option' | 'text' | 'number'; options?: readonly RuleOption[]; connector?: string; unit?: string; min?: number; max?: number; optional?: boolean; }
+function RuleBuilder(RuleBuilderProps) => import("react").JSX.Element
+type RuleBuilderLabels = { when: string; actions: string; ifTrue: string; ifFalse: string; readback: string; mode: Record<RuleMode, string>; switchMode: (current: string, next: string) => string; group: (conditions: number, mode: string) => string; rootGroup: (conditions: number, mode: string) => string; addCondition: string; addGroup: string; addAction: string; field: string; operator: string; value: string; min: string; max: string; action: string; rangeTo: string; refToggle: string; refField: string; refPlaceholder: string; valuePlaceholder: string; addValue: string; searchValue: string; noValue: string; removeValue: (label: string) => string; valueCleared: string; locked: string; draft: string; handle: (summary: string) => string; remove: (summary: string) => string; removeBlocked: (summary: string) => string; hint: string; undo: string; redo: string; issueCount: (count: number) => string; issueAction: (count: number) => string; valid: string; issue: (issue: RuleIssue) => string; added: (summary: string) => string; removed: (summary: string) => string; moved: (summary: string, position: number, total: number) => string; modeChanged: (mode: string) => string; undone: string; redone: string; dragCancelled: string; }
+type RuleBuilderProps = { schema: RuleSchema; value?: Rule; defaultValue?: Rule; onValueChange?: (rule: Rule) => void; templates: RuleTextTemplates; labels: RuleBuilderLabels; showIssues?: 'touched' | 'all'; headingLevel?: 2 | 3 | 4 | 5; className?: string; }
+type RuleCondition = { type: 'condition'; id: string; field: string; op: string; value: RuleValue; locked?: boolean; }
+type RuleField = { key: string; label: string; group?: string; type: RuleFieldType; unit?: string; min?: number; max?: number; step?: number; options?: readonly RuleOption[]; }
+type RuleFieldType = 'number' | 'enum' | 'text'
+type RuleGroup = { type: 'group'; id: string; mode: RuleMode; children: readonly RuleNode[]; }
+type RuleInput = 'number' | 'range' | 'option' | 'list' | 'text'
+type RuleIssue = { id: string; code: RuleIssueCode; part: RuleIssuePart; key?: string; min?: number; max?: number; }
+type RuleIssueCode = 'unknown-field' | 'unknown-operator' | 'required' | 'out-of-range' | 'range-order' | 'unknown-option' | 'ref-invalid' | 'ref-self' | 'empty-group' | 'too-deep' | 'unknown-action' | 'no-action'
+type RuleIssuePart = 'field' | 'op' | 'value' | 'min' | 'max' | 'param' | 'row'
+type RuleMode = 'and' | 'or'
+type RuleNode = RuleCondition | RuleGroup
+type RuleOperator = { value: string; label: string; input: RuleInput; allowRef?: boolean; }
+type RuleOption = { value: string; label: string; }
+type RuleSchema = { fields: readonly RuleField[]; operators: Readonly<Record<RuleFieldType, readonly RuleOperator[]>>; actions?: readonly RuleActionDef[]; requireActions?: boolean; maxDepth?: number; }
+type RuleTextTemplates = { when: (body: string) => string; and: string; or: string; group: (inner: string) => string; condition: (field: string, operator: string, value: string) => string; number: (value: number, unit: string | undefined) => string; range: (min: string, max: string) => string; list: (labels: readonly string[]) => string; blank: string; empty: string; ifTrue: (actions: string) => string; ifFalse: (actions: string) => string; action: (label: string, params: readonly RuleTextParam[]) => string; actionJoin: string; join: string; }
+type RuleValue = { kind: 'number'; value: number | null; } | { kind: 'range'; min: number | null; max: number | null; } | { kind: 'text'; value: string; } | { kind: 'list'; values: readonly string[]; } | { kind: 'ref'; field: string | null; }
 type RunAgent = { id: string; name: string; task: string; status: AgentRunStatus; model?: string; tools?: readonly string[]; ask?: string; error?: string; cost?: number; started?: number; ended?: number; steps?: readonly AgentRunStep[]; children?: readonly RunAgent[]; }
+type RunDetailAction = 'pause' | 'resume' | 'cancel' | 'rerun'
+type RunDetailRow = { id: string; label: string; icon?: ReactNode; value: ReactNode; }
+type RunDetailSection = 'next' | 'details' | 'steps'
+type RunDetailStatus = 'running' | 'blocked' | 'done' | 'paused' | 'failed'
+type RunDetailStep = { id: string; name: string; status: RunDetailStepStatus; duration?: number; }
+type RunDetailStepStatus = 'done' | 'running' | 'pending' | 'blocked' | 'failed'
+type RunHeadingLevel = 2 | 3 | 4 | 5 | 6
+type RunListGroup = { id: string; title: string; items: readonly RunListItem[]; }
+type RunListItem = { id: string; name: string; subtitle?: string; status: RunDetailStatus; when?: string; }
 type RunMode = 'paper' | 'replay' | 'forward' | 'live'
 function RunModeBadge(RunModeBadgeProps) => import("react").JSX.Element
 type RunModeBadgeProps = { mode: RunMode; labels: Readonly<Record<RunMode, string>>; detail?: string; className?: string; }
+type RunNextAction = { id: string; label: string; icon?: ReactNode; estimate?: number; }
+type RunQuestion = { title: ReactNode; description?: ReactNode; }
+type RunSegments = { filled: number; current: number; }
 type RunStatus = 'running' | 'paused' | 'noNewEntries' | 'disconnected'
+type RunTimeLine = { left: 'elapsed' | 'blocked' | 'completed'; remaining: boolean; }
 type ScheduleMove = { taskId: string; usage: number; from: Slot | null; to: Slot; }
 type SchedulePiece = { id: string; taskId: string; usage: number; slot: Slot | null; kind: PieceKind; }
 type SchedulePin = { id: string; taskId: string; usage: number; slot: Slot; }
@@ -345,7 +408,7 @@ type ScheduledRunsProps = { tasks: readonly ScheduledTask[]; days: readonly stri
 type ScheduledTask = { id: string; title: string; usage: number; owner?: string; detail?: string; at?: Slot; }
 function SentimentCycle(SentimentCycleProps) => import("react").JSX.Element
 type SentimentCycleLabels = { title: string; score: string; gauge: string; trend: string; band: string; metrics: string; current: string; empty: string; }
-type SentimentCycleProps = ChartStatusProps & { days: readonly SentimentDay[]; stages: readonly SentimentStage[]; metrics?: readonly SentimentMetric[]; labels: SentimentCycleLabels; formatScore?: (score: number) => string; activeStage?: string | null; onStageSelect?: (stage: SentimentStage | null) => void; thresholds?: readonly ChartThresholdSpec[]; linkGroup?: string | null; times?: readonly number[]; className?: string; }
+type SentimentCycleProps = ChartStatusProps & { days: readonly SentimentDay[]; stages: readonly SentimentStage[]; metrics?: readonly SentimentMetric[]; labels: SentimentCycleLabels; formatScore?: (score: number) => string; activeStage?: string | null; onStageSelect?: (stage: SentimentStage | null) => void; thresholds?: readonly ChartThresholdSpec[]; linkGroup?: string | null; times?: readonly number[]; fill?: boolean; className?: string; }
 type SentimentDay = { date: string; score: number; stage: string; }
 type SentimentMetric = { key: string; label: string; values: readonly number[]; format: (value: number) => string; }
 type SentimentStage = { id: string; name: string; tone: Severity; }
@@ -363,7 +426,7 @@ type SizingMode = 'cost' | 'quantity' | 'risk'
 type SizingResult = { contracts: number; baseQuantity: number; notional: number; margin: number; openFee: number; closeFee: number; cost: number; breakeven: number; liquidationPrice?: number; takeProfit?: ExitEstimate; stopLoss?: ExitEstimate; rewardRisk?: number; after?: HeldPosition; issue?: SizingIssue; }
 type SmallMultiple = { key: string; label: string; values: readonly (number | null)[]; thresholds?: readonly ChartThresholdSpec[]; format?: (value: number) => string; }
 function SmallMultiples(SmallMultiplesProps) => import("react").JSX.Element
-type SmallMultiplesProps = Partial<SeriesTableViewProps> & ChartStatusProps & { items: readonly SmallMultiple[]; label: string; formatValue: (value: number) => string; formatX?: (index: number) => string; yScale?: 'each' | 'shared'; minWidth?: number; height?: number; onSelect?: (key: string) => void; gaps?: GapMode; linkGroup?: string | null; times?: readonly number[]; className?: string; }
+type SmallMultiplesProps = Partial<SeriesTableViewProps> & ChartStatusProps & { items: readonly SmallMultiple[]; label: string; formatValue: (value: number) => string; formatX?: (index: number) => string; yScale?: 'each' | 'shared'; minWidth?: number; height?: number; onSelect?: (key: string) => void; gaps?: GapMode; linkGroup?: string | null; times?: readonly number[]; fit?: boolean; className?: string; }
 type SortSpec = { id: string; desc: boolean; }
 type SpanMove = { focus: string; } | { toggle: string; }
 type SpanRow = { span: TraceSpan; depth: number; parentId: string | null; hasChildren: boolean; expanded: boolean; }
@@ -451,7 +514,14 @@ function WorkspaceTabs(WorkspaceTabsProps) => import("react").JSX.Element
 type WorkspaceTabsLabels = { create?: string; more?: string; }
 type WorkspaceTabsProps = { workspaces: readonly WorkspaceTab[]; activeId: string; onSelect: (id: string) => void; onReorder?: (id: string, targetId: string) => void; onRename?: (id: string) => void; onCreate?: () => void; label: string; labels?: WorkspaceTabsLabels; createLabel?: string; moreLabel?: string; className?: string; }
 function activeColumnSet(Layout, readonly { id: string; columns: readonly string[]; }[]) => string | undefined
+function activityCuts(readonly number[]) => number[]
+function activityGrid(readonly AgentActivityDay[], ?: { from?: string; to?: string; weekStart?: 0 | 1; max?: number; }) => ActivityGridModel
+function activityLevel(number, number) => number
+function activityLevelByCuts(number, readonly number[]) => number
+const activityMax: (readonly AgentActivityDay[]) => number
+const activityTotal: (readonly AgentActivityDay[]) => number
 function agentElapsed(Pick<RunAgent, 'started' | 'ended'>, ?: number) => number | undefined
+const agentStatusTone: (AgentStatus) => AgentTone
 function agentTotals(readonly RunAgent[]) => AgentTotals
 function aggregateValues(SummaryAggregate<Row>, readonly number[], ?: readonly Row[]) => number | null
 function alignedAxes(Domain, Domain, ?: number, ?: boolean) => [ AxisSpec, AxisSpec ]
@@ -469,6 +539,7 @@ const canCancel: (Pick<Order, 'status'>) => boolean
 function canDrop(readonly SchedulePiece[], SchedulePiece, Slot, Pick<ScheduleInput, 'limit' | 'maxPerSession' | 'sessions' | 'now'>) => boolean
 const cancellable: (readonly Order[]) => Order[]
 function chainOutcome(readonly FallbackAttempt[]) => FallbackOutcome
+const clampRunProgress: (number) => number
 function clampStart(number, number, number, ?: number) => number
 function collapsedItems(readonly FitItem[], number, number, number) => string[]
 function computeReport(readonly ReportTrade[], ReportOptions) => ReportStats
@@ -480,6 +551,7 @@ function costRows(readonly CostStep[], ReadonlySet<string>, CostMode) => CostRow
 function countConsensus(readonly ConsensusParty[]) => { pass: number; warn: number; blocked: number; open: number; }
 function countdownTo(number, number) => Countdown
 function crewContextLevel(number) => 'ok' | 'warn' | 'danger'
+const currentRunStep: (readonly RunDetailStep[]) => RunDetailStep | undefined
 function depthSummary(readonly { waiting: number; }[]) => { now: number; peak: number; average: number; }
 function exitPnl(OrderSide, number, number, number, InstrumentSpec, FeeRates) => number
 function expandMoving(readonly string[], readonly string[], ?: IsSection) => string[]
@@ -497,6 +569,7 @@ function groupCatalog(readonly CatalogItem[], readonly CatalogCategory[], ?: { c
 function hasData(DerivativesKind, readonly object[] | null | undefined) => boolean
 function histogram(readonly number[], ?: number) => Histogram
 function hitNode(ReadonlyMap<string, GalaxyPlace>, number, number) => string | null
+function initialsOf(string) => string
 function insertStep(readonly FlowStep[], FlowSlot, FlowStep) => FlowStep[]
 function isFloatingWindowSupported() => boolean
 function isItm(OptionSide, number, number) => boolean
@@ -515,6 +588,7 @@ function longShortRatioOf(Pick<LongShortPoint, 'long' | 'short'>) => number | nu
 function marginLevel(number | null, MarginThresholds) => MarginLevel | null
 function marginRatioOf(number, number) => number | null
 function mergeVisibleOrder(readonly string[], readonly string[]) => string[]
+function moveActivity(readonly ActivityCell[], number, string, ?: boolean) => number | null
 function moveCause(readonly CauseRow[], string, string) => string | undefined
 function moveColumn(Layout, string, -1 | 1) => GridColumnLayout[]
 function moveRows(readonly string[], readonly string[], string | null, ?: IsSection) => string[]
@@ -532,11 +606,22 @@ function priciestStep(readonly CostStep[], CostMode) => { id: string; ancestors:
 function queueDepth(readonly QueueJob[], number, number, ?: number) => { time: number; waiting: number; }[]
 function queueOrder(readonly QueueJob[]) => QueueJob[]
 const rateTone: (number) => Tone
+const recentFrom: (string, number) => string
 function removeItems(WhiteboardDoc, ReadonlySet<string>, ReadonlySet<string>) => WhiteboardDoc
 function removeStep(readonly FlowStep[], string) => { steps: FlowStep[]; focus: string | null; } | null
 function reorderColumn(Layout, string, string) => GridColumnLayout[]
 function riskBands(MarginThresholds, number) => RiskBand[]
 function riskPosition(number | null, number) => number | null
+function ruleToText(Rule, RuleSchema, RuleTextTemplates) => string
+const runHeaderAction: (RunDetailStatus) => RunDetailAction
+const runHeadingLevel: (number | undefined) => RunHeadingLevel
+const runPercent: (number) => number
+const runResultTone: (AgentRunResult) => AgentTone
+function runSegments(number, number, RunDetailStatus) => RunSegments
+const runStepTone: (RunDetailStepStatus) => SeverityExt
+const runSubHeadingLevel: (number | undefined) => RunHeadingLevel
+const runTimeLine: (RunDetailStatus) => RunTimeLine
+const runTone: (RunDetailStatus) => SeverityExt
 function setColumnFixed(Layout, string, boolean) => GridColumnLayout[]
 function setColumnVisible(Layout, string, boolean) => GridColumnLayout[]
 function signedBars(readonly Maybe[]) => { index: number; value: number; tone: Tone; }[]
@@ -559,6 +644,7 @@ function uptimeShare(readonly UptimeCell[]) => number | null
 function useFloatingWindow(?: boolean) => { open: boolean; supported: boolean; show: () => void; hide: () => void; toggle: () => void; props: { open: boolean; onClose: () => void; }; }
 function useRovingToolbar(RefObject<HTMLElement | null>) => { onKeyDown: (event: KeyboardEvent) => void; }
 function useRowOrder(UseRowOrderOptions) => RowOrder
+function validateRule(Rule, RuleSchema) => RuleIssue[]
 function visibleAgents(readonly RunAgent[], ReadonlySet<string>) => AgentRow[]
 function visibleSpans(TraceSpan, ReadonlySet<string>) => SpanRow[]
 function wingFields(OptionSide, readonly OptionField[]) => OptionField[]
