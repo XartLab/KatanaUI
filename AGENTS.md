@@ -55,11 +55,6 @@ KatanaUI 是设计系统的**源头仓库**（2026-11-14 用户定，#2）：tok
 - learn-taste 提炼的规则不写 DESIGN.md：能用检查表达的做成 lint / token 限制 / 测试，其余照「设计决定要写进文档站」写进对应的页；只对 agent 有用的写进本文件。
 - 数字、行情、表格这类高频刷新的面不加装饰动效（技能里也是这个结论）；弹簧与时长只用 `motion.tokens.json` 里的，不照抄技能里的数值。
 
-**动效与交互统一（2026-12-10 用户定，#349）**：全库一套手感，别家产品只参考「要有什么功能」，样子与动法照文档站「设计决策 · 状态切换」的四个样板（忙碌用 Button `pending`、报错就地不挪提交按钮、展开只用一套测量高度、可点的都有 `k-press*`）。
-- 动效参数只用令牌：CSS 写 `var(--dur-*) var(--ease-*)`，Tailwind 写 `duration-(--dur-hover) ease-(--ease-hover)`，motion/react 从 `src/lib/motion.ts` 取（snappy / gentle / settle / exit / hover / staggerDelay / SPIN_S / SHAKE_S）。不新加曲线。
-- 棘轮 `src/motion-ratchet.test.ts`（规则在 `packages/react/scripts/motion-ratchet.mjs` 文件头）：违规逐文件计数，只许比 `src/motion-baseline.json` 少；修掉的跑 `node scripts/motion-ratchet.mjs --lower` 一起提交；例外在那一行写 `motion-ok: 原因`。基线不许手改调高。
-- 几何不变量 `browser/state-geometry.browser.test.tsx`：`test.fails` 是已知违反，修好的子票把它改成 `test`。验收照用户 2026-12-06 的偏好分两份报：几何 / 时序（这些测试）与视觉手感。
-
 Vite+ 用足（2026-11-18）：根目录直接 `pnpm fast` / `pnpm vr` / `pnpm vr:fast`（转给 @katana-ui/react）。类型检查、单测、文档自检是 `vite.config.ts` 里 `run.tasks` 的带缓存任务（`vp run tsc` / `unit` / `docs-check`），输入没变秒命中。提交时 `.vite-hooks/pre-commit` 跑 `vp staged`，只对暂存文件 `vp check --fix`；新克隆后跑一次 `vp hooks enable`。语法直接写最新的：tsconfig target/lib 都是 ESNext，`Object.groupBy`、`Array.prototype.toSorted/findLast`、`using`、`Promise.withResolvers` 等随便用，不写兼容垫片。
 
 全量门禁在 CI 上并行跑（单测、组件截图、整页回归、e2e 切 4 片，runner 由仓库变量 KATANAUI_RUNNER 指到自建机）；本地全量是 `pnpm full`，约 20 分钟，只在必要时跑。整页回归不再截有组件截图的页（423 → 30 张）。

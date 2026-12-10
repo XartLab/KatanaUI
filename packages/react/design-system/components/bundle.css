@@ -160,9 +160,6 @@
   --dur-exit: 120ms;
   --ease-hover: cubic-bezier(0, 0, 0.58, 1);
   --dur-hover: 120ms;
-  --dur-spin: 1000ms;
-  --stagger: 30ms;
-  --dur-shake: 360ms;
   --press-sink: 2px;
   --press-dur: var(--dur-hover);
   --press-ease: var(--ease-hover);
@@ -611,8 +608,6 @@
   --dur-reorder: 240ms;
   --k-motion: 1;
   --k-motion-fade: 1;
-  --stagger: 30ms;
-  --dur-shake: 360ms;
   --press-release-dur: var(--dur-snappy);
   --press-release-ease: var(--ease-snappy);
 }
@@ -628,8 +623,6 @@
   --dur-reorder: 0s;
   --k-motion: 0;
   --k-motion-fade: 0;
-  --stagger: 0s;
-  --dur-shake: 0s;
   --press-release-dur: var(--dur-snappy);
   --press-release-ease: var(--ease-snappy);
 }
@@ -646,8 +639,6 @@
     --dur-reorder: 0s;
     --k-motion: 0;
     --k-motion-fade: 0;
-    --stagger: 0s;
-    --dur-shake: 0s;
     --press-release-dur: var(--dur-snappy);
     --press-release-ease: var(--ease-snappy);
   }
@@ -665,8 +656,6 @@
     --dur-reorder: 240ms;
     --k-motion: 1;
     --k-motion-fade: 1;
-    --stagger: 30ms;
-    --dur-shake: 360ms;
     --press-release-dur: var(--dur-snappy);
     --press-release-ease: var(--ease-snappy);
   }
@@ -839,10 +828,13 @@
     --leading-relaxed: 1.625;
     --radius-sm: .25rem;
     --radius-md: .375rem;
+    --ease-out: cubic-bezier(0, 0, .2, 1);
     --ease-in-out: cubic-bezier(.4, 0, .2, 1);
     --blur-md: 12px;
     --blur-lg: 16px;
     --blur-2xl: 40px;
+    --default-transition-duration: .15s;
+    --default-transition-timing-function: cubic-bezier(.4, 0, .2, 1);
   }
 }
 
@@ -4078,50 +4070,50 @@
 
 .transition {
   transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, --tw-gradient-from, --tw-gradient-via, --tw-gradient-to, opacity, box-shadow, transform, translate, scale, rotate, filter, -webkit-backdrop-filter, backdrop-filter, display, content-visibility, overlay, pointer-events;
-  transition-timing-function: var(--tw-ease, var(--ease-hover));
-  transition-duration: var(--tw-duration, var(--dur-hover));
+  transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
+  transition-duration: var(--tw-duration, var(--default-transition-duration));
 }
 
 .transition-\[background-color\,box-shadow\] {
   transition-property: background-color, box-shadow;
-  transition-timing-function: var(--tw-ease, var(--ease-hover));
-  transition-duration: var(--tw-duration, var(--dur-hover));
+  transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
+  transition-duration: var(--tw-duration, var(--default-transition-duration));
 }
 
 .transition-\[background-color\,color\] {
   transition-property: background-color, color;
-  transition-timing-function: var(--tw-ease, var(--ease-hover));
-  transition-duration: var(--tw-duration, var(--dur-hover));
+  transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
+  transition-duration: var(--tw-duration, var(--default-transition-duration));
 }
 
 .transition-\[background-color\] {
   transition-property: background-color;
-  transition-timing-function: var(--tw-ease, var(--ease-hover));
-  transition-duration: var(--tw-duration, var(--dur-hover));
+  transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
+  transition-duration: var(--tw-duration, var(--default-transition-duration));
 }
 
 .transition-\[border-color\,background-color\] {
   transition-property: border-color, background-color;
-  transition-timing-function: var(--tw-ease, var(--ease-hover));
-  transition-duration: var(--tw-duration, var(--dur-hover));
+  transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
+  transition-duration: var(--tw-duration, var(--default-transition-duration));
 }
 
 .transition-\[border-color\] {
   transition-property: border-color;
-  transition-timing-function: var(--tw-ease, var(--ease-hover));
-  transition-duration: var(--tw-duration, var(--dur-hover));
+  transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
+  transition-duration: var(--tw-duration, var(--default-transition-duration));
 }
 
 .transition-\[color\,background-color\] {
   transition-property: color, background-color;
-  transition-timing-function: var(--tw-ease, var(--ease-hover));
-  transition-duration: var(--tw-duration, var(--dur-hover));
+  transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
+  transition-duration: var(--tw-duration, var(--default-transition-duration));
 }
 
 .transition-\[color\] {
   transition-property: color;
-  transition-timing-function: var(--tw-ease, var(--ease-hover));
-  transition-duration: var(--tw-duration, var(--dur-hover));
+  transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
+  transition-duration: var(--tw-duration, var(--default-transition-duration));
 }
 
 .transition-\[filter\,scale\] {
@@ -4132,62 +4124,62 @@
 
 .transition-\[opacity\,scale\] {
   transition-property: opacity, scale;
-  transition-timing-function: var(--tw-ease, var(--ease-hover));
-  transition-duration: var(--tw-duration, var(--dur-hover));
+  transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
+  transition-duration: var(--tw-duration, var(--default-transition-duration));
 }
 
 .transition-\[opacity\,transform\,background-color\,box-shadow\] {
   transition-property: opacity, transform, background-color, box-shadow;
-  transition-timing-function: var(--tw-ease, var(--ease-hover));
-  transition-duration: var(--tw-duration, var(--dur-hover));
+  transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
+  transition-duration: var(--tw-duration, var(--default-transition-duration));
 }
 
 .transition-\[opacity\,translate\,scale\,color\,background-color\] {
   transition-property: opacity, translate, scale, color, background-color;
-  transition-timing-function: var(--tw-ease, var(--ease-hover));
-  transition-duration: var(--tw-duration, var(--dur-hover));
+  transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
+  transition-duration: var(--tw-duration, var(--default-transition-duration));
 }
 
 .transition-\[padding\] {
   transition-property: padding;
-  transition-timing-function: var(--tw-ease, var(--ease-hover));
-  transition-duration: var(--tw-duration, var(--dur-hover));
+  transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
+  transition-duration: var(--tw-duration, var(--default-transition-duration));
 }
 
 .transition-\[stroke\,fill-opacity\] {
   transition-property: stroke, fill-opacity;
-  transition-timing-function: var(--tw-ease, var(--ease-hover));
-  transition-duration: var(--tw-duration, var(--dur-hover));
+  transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
+  transition-duration: var(--tw-duration, var(--default-transition-duration));
 }
 
 .transition-\[stroke\,stroke-dasharray\] {
   transition-property: stroke, stroke-dasharray;
-  transition-timing-function: var(--tw-ease, var(--ease-hover));
-  transition-duration: var(--tw-duration, var(--dur-hover));
+  transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
+  transition-duration: var(--tw-duration, var(--default-transition-duration));
 }
 
 .transition-\[stroke-dashoffset\] {
   transition-property: stroke-dashoffset;
-  transition-timing-function: var(--tw-ease, var(--ease-hover));
-  transition-duration: var(--tw-duration, var(--dur-hover));
+  transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
+  transition-duration: var(--tw-duration, var(--default-transition-duration));
 }
 
 .transition-colors {
   transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, --tw-gradient-from, --tw-gradient-via, --tw-gradient-to;
-  transition-timing-function: var(--tw-ease, var(--ease-hover));
-  transition-duration: var(--tw-duration, var(--dur-hover));
+  transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
+  transition-duration: var(--tw-duration, var(--default-transition-duration));
 }
 
 .transition-opacity {
   transition-property: opacity;
-  transition-timing-function: var(--tw-ease, var(--ease-hover));
-  transition-duration: var(--tw-duration, var(--dur-hover));
+  transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
+  transition-duration: var(--tw-duration, var(--default-transition-duration));
 }
 
 .transition-transform {
   transition-property: transform, translate, scale, rotate;
-  transition-timing-function: var(--tw-ease, var(--ease-hover));
-  transition-duration: var(--tw-duration, var(--dur-hover));
+  transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
+  transition-duration: var(--tw-duration, var(--default-transition-duration));
 }
 
 .duration-\(--dur-snappy\) {
@@ -4246,8 +4238,8 @@
 }
 
 .ease-out {
-  --tw-ease: var(--ease-hover);
-  transition-timing-function: var(--ease-hover);
+  --tw-ease: var(--ease-out);
+  transition-timing-function: var(--ease-out);
 }
 
 .will-change-transform {
@@ -5290,8 +5282,8 @@
 
 .\[\&_\[data-slot\=select-icon\]\]\:transition-transform [data-slot="select-icon"] {
   transition-property: transform, translate, scale, rotate;
-  transition-timing-function: var(--tw-ease, var(--ease-hover));
-  transition-duration: var(--tw-duration, var(--dur-hover));
+  transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
+  transition-duration: var(--tw-duration, var(--default-transition-duration));
 }
 
 .\[\&_\[data-slot\=select-icon\]\]\:duration-150 [data-slot="select-icon"] {
@@ -36509,7 +36501,7 @@ button.k-consensus-hash:focus-visible {
 }
 
 [data-slot="field"][data-shake] {
-  animation: kc-shake var(--dur-shake) var(--ease-hover);
+  animation: .36s ease-out kc-shake;
 }
 
 [data-slot="button-dot"] {

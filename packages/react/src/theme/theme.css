@@ -29,13 +29,6 @@
   /* Tailwind 的间距刻度默认是 0.25rem，而应用的根字号是 13px（tokens.css），px-2 会变成 6.5px、size-7 变成 22.75px。
      件里的数字都是按 4px 一格写的（shadcn 的原值，OpenMarket 实测的 px 值也一样），所以钉死成 4px。 */
   --spacing: 4px;
-  /* 过渡（#350）：Tailwind 的 transition-* 类默认 150ms cubic-bezier(.4,0,.2,1)，不是我们的曲线；指到悬停那一档。
-     ease-in / ease-out 两个类也改成我们的退场与悬停（同一条曲线，名字是 CSS 关键字的说法）；ease-in-out 不接：屏上位移走弹簧。
-     时长不要写 duration-100 / duration-[120ms]：写 duration-(--dur-hover) 这类令牌，motion-tokens.test.ts 的棘轮守着。 */
-  --default-transition-duration: var(--dur-hover);
-  --default-transition-timing-function: var(--ease-hover);
-  --ease-in: var(--ease-exit);
-  --ease-out: var(--ease-hover);
   --color-surface-0: var(--k-surface-sunken-background);
   --color-surface-1: var(--k-surface-base-background);
   --color-surface-2: var(--k-container-secondary-background);

@@ -566,22 +566,8 @@ function DurationPage() {
           ],
           [
             '在「跑」的东西',
-            <>linear，转一圈 {code('--dur-spin')} 1000ms</>,
-            '转圈、不确定进度条、LED 呼吸与闪烁、数据刷新的闪烁淡出（--dur-flash）；位移不用。转圈周期统一取 --dur-spin（#350，以前 1s / 1.2s / 1.6s 混用）；减少动态效果时照转，转圈是信息',
-          ],
-          [
-            '一个接一个进场（列表、标签、头像）',
-            <>
-              {code('--stagger')} 30ms；JS 用 {code('staggerDelay(i)')}
-            </>,
-            '第 n 项 delay = n × 30ms，最多错 6 项，之后同时进；减少动态效果时为 0（#350，以前 20 到 60ms 八种写法）',
-          ],
-          [
-            '拒绝、校验失败',
-            <>
-              {code('kc-shake')}，{code('--dur-shake')} 360ms，{code('--ease-hover')}
-            </>,
-            '输入非法、口令错、操作被拒：横向小幅抖一下。减少动态效果时为 0，只留颜色（#350，以前三套参数）',
+            'linear',
+            '转圈、不确定进度条、LED 呼吸与闪烁、数据刷新的闪烁淡出（--dur-flash）；位移不用',
           ],
         ]}
       />
@@ -617,14 +603,9 @@ function DurationPage() {
           full，所以不设开关时跟以前一样不减少。
         </li>
         <li>
-          LED 的 60ms 状态色过渡（{code('led.css')}）与数据刷新的闪烁保持 linear：它们是状态灯与刷新提示，不是位移。
-        </li>
-        <li>
-          全库只用令牌（用户 2026-12-10 定，#349）：以前「直接写 ease-out 等价于
-          token，没逐处换名」的做法作废。写死的时长与曲线、Tailwind 的 duration-* 类、motion/react
-          手写参数由棘轮逐文件计数、只许减少（{code('src/motion-ratchet.test.ts')}，规则见「设计决策 ·
-          状态切换」）。Tailwind 的默认过渡已指到 {code('--dur-hover')} / {code('--ease-hover')}，ease-in / ease-out
-          类指到退场与悬停。
+          LED 的 60ms 状态色过渡（{code('led.css')}）与数据刷新的闪烁保持
+          linear：它们是状态灯与刷新提示，不是位移；少数几处直接写 {code('ease-out')} / {code('ease-in-out')}{' '}
+          关键字的（热力图格、树图箭头、抖动）等价于 token，没有逐处换名。
         </li>
         <li>
           Tip 011 的 {code('--ease-in-out')}
