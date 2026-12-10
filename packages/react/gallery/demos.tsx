@@ -385,6 +385,7 @@ import {
 } from './pages/salt-gaps.tsx'
 import { FX2A_DEMOS } from './pages/motion-effects-fx2a.tsx'
 import { FX2B_DEMOS } from './pages/motion-effects-fx2b.tsx'
+import { FX3A_DEMOS } from './pages/motion-effects-fx3a.tsx'
 
 /** 每一页的实时预览，键是 registry.ts 里的页 id（registry.test.ts 核对两边一一对应）。 */
 export const DEMOS: Readonly<Record<string, ComponentType>> = {
@@ -626,6 +627,7 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
   'slash-wipe': SlashWipeDemo,
   ...FX2A_DEMOS,
   ...FX2B_DEMOS,
+  ...FX3A_DEMOS,
   'cursor-image-trail': CursorImageTrailDemo,
   'drawing-cursor': DrawingCursorDemo,
   'emboss-surface': EmbossSurfaceDemo,

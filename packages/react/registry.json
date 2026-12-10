@@ -379,6 +379,11 @@
           "target": "~/src/katana/ui/theme/fx2b.css"
         },
         {
+          "path": "src/theme/fx3a.css",
+          "type": "registry:file",
+          "target": "~/src/katana/ui/theme/fx3a.css"
+        },
+        {
           "path": "src/theme/gauge-bar.css",
           "type": "registry:file",
           "target": "~/src/katana/ui/theme/gauge-bar.css"
@@ -1032,6 +1037,19 @@
       ]
     },
     {
+      "name": "continuous-corners-model",
+      "type": "registry:lib",
+      "title": "Continuous Corners Model",
+      "description": "连续圆角的超椭圆轮廓（|x|^n + |y|^n = 1，n = 2 是圆角矩形）、描边路径、corner-shape 的 K = log2 n 与嵌套圆角 r = max(0, R − p)，ContinuousCorners 与 LiquidGlass 用。",
+      "files": [
+        {
+          "path": "src/lib/continuous-corners-model.ts",
+          "type": "registry:lib",
+          "target": "~/src/katana/ui/lib/continuous-corners-model.ts"
+        }
+      ]
+    },
+    {
       "name": "contour-math",
       "type": "registry:lib",
       "title": "Contour Math",
@@ -1255,6 +1273,22 @@
           "path": "src/lib/link-group.tsx",
           "type": "registry:lib",
           "target": "~/src/katana/ui/lib/link-group.tsx"
+        }
+      ]
+    },
+    {
+      "name": "liquid-glass-model",
+      "type": "registry:lib",
+      "title": "Liquid Glass Model",
+      "description": "液态玻璃的折射位移图（凸面高度场 → 法线 → 斯涅尔定律，最外沿等于设定的最大位移、往里单调减到 0）与着色层的最小不透明度（任意背景上文字对比度达标），LiquidGlass 用。",
+      "registryDependencies": [
+        "@katana/continuous-corners-model"
+      ],
+      "files": [
+        {
+          "path": "src/lib/liquid-glass-model.ts",
+          "type": "registry:lib",
+          "target": "~/src/katana/ui/lib/liquid-glass-model.ts"
         }
       ]
     },
@@ -7631,6 +7665,23 @@
       ]
     },
     {
+      "name": "continuous-corners",
+      "type": "registry:component",
+      "title": "Continuous Corners",
+      "description": "超椭圆角的面：每个角是 |x/R|^n + |y/R|^n = 1 的一段，n = 2 就是普通圆角，n = 4 是 squircle，默认 n = 2^1.25 ≈ 2.38（接近 iOS 的连续圆角，即 corner-shape: superellipse(1.25)）。Chrome / Edge 139+ 用原生 corner-shape: superellipse(log2 n)；其余浏览器量尺寸（ResizeObserver）后用 clip-path: path() 裁，每角 24 段折线。边框是沿同一条曲线的描边路径（往里缩半个线宽），不用 border。嵌套照 r = max(0, R − p)：内层不给 radius 时取外层圆角减外层内距，两层角心重合；R 大于短边一半时同 CSS 夹到一半。出处：vibedesign.tips 004 Continuous corners。",
+      "registryDependencies": [
+        "@katana/cn",
+        "@katana/continuous-corners-model"
+      ],
+      "files": [
+        {
+          "path": "src/motion/surface/continuous-corners.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/motion/surface/continuous-corners.tsx"
+        }
+      ]
+    },
+    {
       "name": "depth-ring",
       "type": "registry:component",
       "title": "Depth Ring",
@@ -7748,6 +7799,24 @@
           "path": "src/motion/surface/icon-motion-card.tsx",
           "type": "registry:component",
           "target": "~/src/katana/ui/motion/surface/icon-motion-card.tsx"
+        }
+      ]
+    },
+    {
+      "name": "liquid-glass",
+      "type": "registry:component",
+      "title": "Liquid Glass",
+      "description": "背后取色的玻璃面板：backdrop-filter 先 blur(2px) saturate(1.8)，最后接折射滤镜 url(#…)。折射只在一圈边上：边宽默认 min(44, 短边 / 3.5)，不小于 4；高度场 h(x) = (1 − (1 − x)^4)^(1/4)（x = 离边距离 / 边宽），法线角 α = atan(h′)，光从正上射入按斯涅尔定律 sin α = 1.5 · sin β 偏折 α − β；位移 = 最大位移 · tan(α − β) / tan(α₀ − β₀)，最外沿正好是最大位移（默认 0.75 × 边宽），往里单调减到平面处为 0，方向沿轮廓法线朝里。位移图按像素中心算成 PNG（红 = 横、绿 = 纵、128 不动），feImage + feDisplacementMap（scale = 255 × 最大位移 / 127）；角用同一个超椭圆，跟 corner-shape 对齐。文字下有一层 surface-overlay 着色，不透明度取「背后纯黑或纯白都达到 4.5:1」的最小值（WCAG 2 相对亮度，sRGB 按通道合成），在运行时从 token 算。高光边是 1px 渐变环，光从左上。只有 Chromium 画 backdrop-filter 里的 url()，其余浏览器、短边 < 32px 退成 blur(14px) saturate(1.6) 的普通模糊玻璃。出处：vibedesign.tips 010 Liquid glass。",
+      "registryDependencies": [
+        "@katana/cn",
+        "@katana/continuous-corners-model",
+        "@katana/liquid-glass-model"
+      ],
+      "files": [
+        {
+          "path": "src/motion/surface/liquid-glass.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/motion/surface/liquid-glass.tsx"
         }
       ]
     },

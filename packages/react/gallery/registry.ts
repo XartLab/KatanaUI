@@ -6,6 +6,7 @@
 
 import { FX2A_PAGES } from './fx2a-pages.ts'
 import { FX2B_PAGES } from './fx2b-pages.ts'
+import { FX3A_PAGES } from './fx3a-pages.ts'
 
 export type GroupId =
   | 'forms'
@@ -11143,6 +11144,7 @@ export const PAGES: readonly DocPage[] = [
   },
   ...FX2A_PAGES,
   ...FX2B_PAGES,
+  ...FX3A_PAGES,
   {
     id: 'aurora-curtain',
     group: 'motion',

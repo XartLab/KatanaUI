@@ -20,6 +20,10 @@ const TARGET_ROOT = '~/src/katana/ui'
  * 有页的件，说明读页数据（gallery/registry.ts 的 PAGES.summary），这里不写第二份。
  */
 const INTERNAL = {
+  'continuous-corners-model':
+    '连续圆角的超椭圆轮廓（|x|^n + |y|^n = 1，n = 2 是圆角矩形）、描边路径、corner-shape 的 K = log2 n 与嵌套圆角 r = max(0, R − p)，ContinuousCorners 与 LiquidGlass 用。',
+  'liquid-glass-model':
+    '液态玻璃的折射位移图（凸面高度场 → 法线 → 斯涅尔定律，最外沿等于设定的最大位移、往里单调减到 0）与着色层的最小不透明度（任意背景上文字对比度达标），LiquidGlass 用。',
   'pixel-grow-model':
     '像素生长的顺序：8 邻接广度优先的步数、同一步按角度、不连通块的接续，以及按步数升的五声音阶，PixelGrow 用。',
   'book-hinge': '书页铰链的姿态：翻开角、书脊折痕、投影与背面暗化，以及翻过 90° 后的居中平移量，BookCard 用。',

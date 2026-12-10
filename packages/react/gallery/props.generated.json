@@ -12489,6 +12489,87 @@
       "source": "src/primitives/context-menu.tsx",
       "props": []
     },
+    "ContinuousCorners": {
+      "kind": "component",
+      "source": "src/motion/surface/continuous-corners.tsx",
+      "props": [
+        {
+          "name": "radius",
+          "type": "number",
+          "required": false,
+          "description": "Corner radius in px; inside another ContinuousCorners it defaults to the parent's radius minus its padding (default 16 at top level)."
+        },
+        {
+          "name": "n",
+          "type": "number",
+          "required": false,
+          "default": "DEFAULT_EXPONENT",
+          "description": "Superellipse exponent n in |x|^n + |y|^n = 1: 2 is a plain rounded rectangle, 4 a squircle (default 2^1.25, close to iOS)."
+        },
+        {
+          "name": "padding",
+          "type": "number",
+          "required": false,
+          "default": "0",
+          "description": "Inner padding in px; nested ContinuousCorners use it to work out their own radius."
+        },
+        {
+          "name": "stroke",
+          "type": "number",
+          "required": false,
+          "default": "0",
+          "description": "Border width in px, drawn as a stroke along the same curve (default 0, no border)."
+        },
+        {
+          "name": "render",
+          "type": "ContinuousCornersRender",
+          "required": false,
+          "default": "'auto'",
+          "description": "'auto' uses native corner-shape where supported; 'path' always clips with a measured clip-path."
+        }
+      ]
+    },
+    "ContinuousCornersProps": {
+      "kind": "type",
+      "source": "src/motion/surface/continuous-corners.tsx",
+      "props": [
+        {
+          "name": "radius",
+          "type": "number",
+          "required": false,
+          "description": "Corner radius in px; inside another ContinuousCorners it defaults to the parent's radius minus its padding (default 16 at top level)."
+        },
+        {
+          "name": "n",
+          "type": "number",
+          "required": false,
+          "description": "Superellipse exponent n in |x|^n + |y|^n = 1: 2 is a plain rounded rectangle, 4 a squircle (default 2^1.25, close to iOS)."
+        },
+        {
+          "name": "padding",
+          "type": "number",
+          "required": false,
+          "description": "Inner padding in px; nested ContinuousCorners use it to work out their own radius."
+        },
+        {
+          "name": "stroke",
+          "type": "number",
+          "required": false,
+          "description": "Border width in px, drawn as a stroke along the same curve (default 0, no border)."
+        },
+        {
+          "name": "render",
+          "type": "ContinuousCornersRender",
+          "required": false,
+          "description": "'auto' uses native corner-shape where supported; 'path' always clips with a measured clip-path."
+        }
+      ]
+    },
+    "ContinuousCornersRender": {
+      "kind": "type",
+      "source": "src/motion/surface/continuous-corners.tsx",
+      "props": []
+    },
     "ContourField": {
       "kind": "component",
       "source": "src/motion/background/contour-field.tsx",
@@ -32921,6 +33002,138 @@
       "kind": "type",
       "source": "src/blocks/system-monitor/system-monitor-model.ts",
       "props": []
+    },
+    "LiquidGlass": {
+      "kind": "component",
+      "source": "src/motion/surface/liquid-glass.tsx",
+      "props": [
+        {
+          "name": "radius",
+          "type": "number",
+          "required": false,
+          "default": "DEFAULT_RADIUS",
+          "description": "Corner radius in px (default 24)."
+        },
+        {
+          "name": "n",
+          "type": "number",
+          "required": false,
+          "default": "DEFAULT_EXPONENT",
+          "description": "Superellipse exponent of the corners, shared by the CSS corner and the refraction map (default 2^1.25)."
+        },
+        {
+          "name": "padding",
+          "type": "number",
+          "required": false,
+          "default": "DEFAULT_PADDING",
+          "description": "Inner padding in px (default 16)."
+        },
+        {
+          "name": "bezel",
+          "type": "number",
+          "required": false,
+          "description": "Width of the refracting rim in px (default min(44, short side / 3.5), at least 4)."
+        },
+        {
+          "name": "refraction",
+          "type": "number",
+          "required": false,
+          "description": "Largest refraction shift in px, reached at the outer edge (default 0.75 × bezel)."
+        },
+        {
+          "name": "ior",
+          "type": "number",
+          "required": false,
+          "default": "DEFAULT_IOR",
+          "description": "Index of refraction of the glass (default 1.5)."
+        },
+        {
+          "name": "blur",
+          "type": "number",
+          "required": false,
+          "default": "DEFAULT_BLUR",
+          "description": "Backdrop blur in px under the lens (default 2; the plain-glass fallback adds 12)."
+        },
+        {
+          "name": "legibility",
+          "type": "number",
+          "required": false,
+          "default": "4.5",
+          "description": "Minimum text contrast the tint layer guarantees on any backdrop (default 4.5; 0 turns the tint off)."
+        },
+        {
+          "name": "lens",
+          "type": "LiquidGlassLens",
+          "required": false,
+          "default": "'auto'",
+          "description": "'auto' refracts where the browser can; 'off' always draws plain frosted glass."
+        }
+      ]
+    },
+    "LiquidGlassLens": {
+      "kind": "type",
+      "source": "src/motion/surface/liquid-glass.tsx",
+      "props": []
+    },
+    "LiquidGlassProps": {
+      "kind": "type",
+      "source": "src/motion/surface/liquid-glass.tsx",
+      "props": [
+        {
+          "name": "radius",
+          "type": "number",
+          "required": false,
+          "description": "Corner radius in px (default 24)."
+        },
+        {
+          "name": "n",
+          "type": "number",
+          "required": false,
+          "description": "Superellipse exponent of the corners, shared by the CSS corner and the refraction map (default 2^1.25)."
+        },
+        {
+          "name": "padding",
+          "type": "number",
+          "required": false,
+          "description": "Inner padding in px (default 16)."
+        },
+        {
+          "name": "bezel",
+          "type": "number",
+          "required": false,
+          "description": "Width of the refracting rim in px (default min(44, short side / 3.5), at least 4)."
+        },
+        {
+          "name": "refraction",
+          "type": "number",
+          "required": false,
+          "description": "Largest refraction shift in px, reached at the outer edge (default 0.75 × bezel)."
+        },
+        {
+          "name": "ior",
+          "type": "number",
+          "required": false,
+          "description": "Index of refraction of the glass (default 1.5)."
+        },
+        {
+          "name": "blur",
+          "type": "number",
+          "required": false,
+          "description": "Backdrop blur in px under the lens (default 2; the plain-glass fallback adds 12)."
+        },
+        {
+          "name": "legibility",
+          "type": "number",
+          "required": false,
+          "description": "Minimum text contrast the tint layer guarantees on any backdrop (default 4.5; 0 turns the tint off)."
+        },
+        {
+          "name": "lens",
+          "type": "LiquidGlassLens",
+          "required": false,
+          "description": "'auto' refracts where the browser can; 'off' always draws plain frosted glass."
+        }
+      ]
     },
     "LiquidMetal": {
       "kind": "component",

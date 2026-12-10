@@ -12086,6 +12086,122 @@ button.k-sysmon-link-body:focus-visible {
   }
 }
 
+.k-cc {
+  overflow-wrap: anywhere;
+  border-radius: var(--k-in-cc-radius);
+  background: var(--k-container-primary-background);
+  color: var(--k-content-primary-foreground);
+  position: relative;
+}
+
+@supports (corner-shape: superellipse(2)) {
+  .k-cc[data-mode="native"] {
+    corner-shape: superellipse(var(--k-in-cc-k));
+  }
+}
+
+.k-cc[data-mode="path"][data-measured] {
+  border-radius: 0;
+}
+
+.k-cc-stroke {
+  pointer-events: none;
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+
+.k-cc-stroke path {
+  fill: none;
+  stroke: var(--k-in-cc-stroke, var(--k-container-borderColor));
+}
+
+.k-lglass {
+  isolation: isolate;
+  border-radius: var(--k-in-glass-radius);
+  color: var(--k-content-primary-foreground);
+  -webkit-backdrop-filter: blur(calc(var(--k-in-glass-blur) + 12px)) saturate(1.6);
+  backdrop-filter: blur(calc(var(--k-in-glass-blur) + 12px)) saturate(1.6);
+  position: relative;
+}
+
+@supports (corner-shape: superellipse(2)) {
+  .k-lglass {
+    corner-shape: superellipse(var(--k-in-glass-k));
+  }
+}
+
+.k-lglass-defs {
+  width: 0;
+  height: 0;
+  position: absolute;
+  overflow: hidden;
+}
+
+.k-lglass-tint, .k-lglass-rim {
+  z-index: -1;
+  border-radius: inherit;
+  corner-shape: inherit;
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+}
+
+.k-lglass-tint {
+  background-color: var(--k-surface-overlay-background);
+  opacity: var(--k-in-glass-tint, .72);
+}
+
+.k-lglass-rim {
+  z-index: 0;
+  background: linear-gradient(135deg, var(--k-content-primary-foreground), var(--k-content-primary-foreground) 38%, var(--k-content-primary-foreground) 62%, var(--k-content-primary-foreground));
+  padding: 1px;
+}
+
+@supports (color: color-mix(in lab, red, red)) {
+  .k-lglass-rim {
+    background: linear-gradient(135deg, var(--ds-c-atvcw5), var(--ds-c-tbezxz) 38%, var(--ds-c-tbezxz) 62%, var(--ds-c-h06n7t));
+  }
+}
+
+.k-lglass-rim {
+  -webkit-mask-composite: xor, source-over;
+  -webkit-mask: linear-gradient(var(--ds-c-yj0hg8) 0 0) content-box, linear-gradient(var(--ds-c-yj0hg8) 0 0);
+  -webkit-mask-composite: xor, source-over;
+  mask: linear-gradient(var(--ds-c-yj0hg8) 0 0) content-box exclude, linear-gradient(var(--ds-c-yj0hg8) 0 0);
+}
+
+.k-lglass-body {
+  z-index: 1;
+  overflow-wrap: anywhere;
+  position: relative;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .k-lglass {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+
+  .k-lglass-tint {
+    opacity: 1;
+  }
+}
+
+@media (forced-colors: active) {
+  .k-lglass {
+    border: 1px solid canvastext;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+
+  .k-cc-stroke path {
+    stroke: canvastext;
+  }
+}
+
 .k-roll {
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
@@ -37233,8 +37349,11 @@ button.k-pill-main {
   --ds-c-a4fdj0: color-mix(in srgb, var(--k-live-tone) var(--k-live-mix, 24%), var(--k-live-base, transparent));
   --ds-c-12bgeve: color-mix(in srgb, var(--k-status-info-foreground) 14%, var(--k-live-base, transparent));
   --ds-c-13526if: color-mix(in srgb, var(--k-live-tone) 40%, var(--k-live-base, transparent));
-  --ds-c-1nlfkqy: color-mix(in srgb, var(--accent) 22%, transparent);
+  --ds-c-atvcw5: color-mix(in oklab, var(--k-content-primary-foreground) 60%, transparent);
+  --ds-c-tbezxz: color-mix(in oklab, var(--k-content-primary-foreground) 8%, transparent);
+  --ds-c-h06n7t: color-mix(in oklab, var(--k-content-primary-foreground) 28%, transparent);
   --ds-c-yj0hg8: #000;
+  --ds-c-1nlfkqy: color-mix(in srgb, var(--accent) 22%, transparent);
   --ds-c-1kditco: color-mix(in srgb, var(--pnl-up) 22%, transparent);
   --ds-c-1onh62z: color-mix(in srgb, var(--pnl-down) 22%, transparent);
   --ds-c-t6f6aj: color-mix(in srgb, var(--pnl-up) 16%, transparent);
@@ -37355,8 +37474,15 @@ button.k-pill-main {
   --k-grid-head-h: initial;
   --k-grid-hidden-right: initial;
   --k-grid-min: initial;
+  --k-in-cc-k: initial;
+  --k-in-cc-radius: initial;
+  --k-in-cc-stroke: initial;
   --k-in-dur: initial;
   --k-in-ease: initial;
+  --k-in-glass-blur: initial;
+  --k-in-glass-k: initial;
+  --k-in-glass-radius: initial;
+  --k-in-glass-tint: initial;
   --k-in-pixel-cell: initial;
   --k-in-pixel-i: initial;
   --k-in-pixel-pace: initial;

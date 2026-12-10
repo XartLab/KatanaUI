@@ -953,6 +953,12 @@ export type { ScrollCardsMode } from './lib/scroll-card-maps.ts'
 export { DotReveal, type DotRevealProps, type DotRevealStill } from './motion/effect/dot-reveal.tsx'
 export { PixelGrow, type PixelGrowProps } from './motion/effect/pixel-grow.tsx'
 export type { GrowFrom } from './lib/pixel-grow-model.ts'
+export {
+  ContinuousCorners,
+  type ContinuousCornersProps,
+  type ContinuousCornersRender,
+} from './motion/surface/continuous-corners.tsx'
+export { LiquidGlass, type LiquidGlassProps, type LiquidGlassLens } from './motion/surface/liquid-glass.tsx'
 export { DepthRing, type DepthRingProps, type DepthRingFacing } from './motion/surface/depth-ring.tsx'
 export { BookCard, type BookCardProps, type BookCardHinge } from './motion/surface/book-card.tsx'
 export { MessageBubble, type MessageBubbleProps, type MessageBubbleMaterial } from './motion/surface/message-bubble.tsx'
