@@ -111,3 +111,10 @@ button.k-sm-head:focus-visible {
 .k-sm-value {
   flex: none;
 }
+/* 基准虚线（#376，baseline）：如开盘净值 100；图表轴色，1px 虚线，不抢线的色。 */
+.k-sm-baseline {
+  stroke: var(--k-chart-axis-foreground);
+  stroke-width: 1;
+  stroke-dasharray: 2 3;
+  vector-effect: non-scaling-stroke;
+}

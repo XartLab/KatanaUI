@@ -18,6 +18,13 @@ import {
 import { OrderTicket } from '../src/blocks'
 import { ORDER_TICKET_LABELS } from '../gallery/usage/OrderTicketUsage.tsx'
 import { mount } from './render.tsx'
+// HUD 组件族 B（#376）：并行批次里 ui.css 还没引这两份，合并后可删。
+import '../src/theme/runner-board.css'
+import '../src/theme/hud-readout.css'
+import { RUNNER_ROW_HEIGHT, RUNNER_STATES, RunnerBoard } from '../src/blocks/runner-board/runner-board.tsx'
+import { HudReadout, type HudReadoutItem } from '../src/blocks/hud-readout/hud-readout.tsx'
+import { SmallMultiples } from '../src/blocks/small-multiples.tsx'
+import { RUNNER_LABELS } from '../gallery/pages/hud-b-data.ts'
 
 // render.tsx 在根上写 data-motion="system"；量的是默认的完整动效，每条先删、测完还原。
 beforeEach(() => {
@@ -189,5 +196,96 @@ describe('展开：一套测量高度，可中途掉头', () => {
     ).toBe(true)
     expect(maxStep([...opening, ...closing]), '没有单帧跳变').toBeLessThanOrEqual(60)
     expect(closing.at(-1)).toBe(0)
+  })
+})
+
+describe('HUD 组件族 B（#376）：读数原地变，行与列不挪', () => {
+  test('RunnerBoard 四态行高相等（等于 RUNNER_ROW_HEIGHT），越限原因再长也不换行', async () => {
+    await mount(
+      <div style={{ width: 560 }}>
+        <RunnerBoard
+          label="四态"
+          labels={RUNNER_LABELS}
+          rows={RUNNER_STATES.map((state, i) => ({
+            id: state,
+            code: `S-0${i + 1}`,
+            name: state === 'breach' ? '*ST 金科地产集团股份有限公司超长简称跨市场统计套利增强版' : '网格-δ',
+            state,
+            reason:
+              state === 'breach'
+                ? '单笔 1 280 万超限额 1 000 万 · 已暂停 · 拒单 3 · 等待主人确认'.repeat(2)
+                : undefined,
+            series: state === 'standby' ? [] : [100, 101, 99, 102],
+            pnl: state === 'standby' ? null : -1234567.89,
+            pct: state === 'standby' ? null : -12.35,
+            capacity: 50,
+          }))}
+        />
+      </div>,
+    )
+    const heights = [...document.querySelectorAll('[data-slot="runner-row"]')].map((el) => rect(el).height)
+    expect(heights).toHaveLength(4)
+    for (const h of heights) expect(h).toBe(RUNNER_ROW_HEIGHT)
+  })
+
+  test('HudReadout 值从 9.99 变 10 000.00：各列 left / width 不变', async () => {
+    const make = (value: number): HudReadoutItem[] => [
+      { key: 'a', label: '上证指数', value, delta: 0.42, reserve: 99999.99 },
+      { key: 'b', label: '深证成指', value: 10986.31, delta: -0.18, reserve: 99999.99 },
+    ]
+    for (const layout of ['rows', 'columns'] as const) {
+      const c = controlled(9.99, (value) => (
+        <div style={{ width: 420 }}>
+          <HudReadout items={make(value)} label="跳位数" layout={layout} />
+        </div>
+      ))
+      await mount(c.node)
+      const cells = () =>
+        [...document.querySelectorAll('.k-hud-label, .k-hud-value, .k-hud-delta')].map((el) => {
+          const { left, width } = rect(el)
+          return { left, width }
+        })
+      const before = cells()
+      c.set(10000)
+      await frame()
+      await frame()
+      expect(document.querySelector('.k-hud-value .k-hud-text')?.textContent).toBe('10,000.00')
+      expect(cells(), layout).toEqual(before)
+    }
+  })
+
+  test('SmallMultiples sharedY：各图同值同 y（基准线与末点）', async () => {
+    await mount(
+      <div style={{ width: 600 }}>
+        <SmallMultiples
+          label="同一纵轴"
+          formatValue={(v) => v.toFixed(2)}
+          sharedY
+          baseline={100}
+          minWidth={160}
+          items={[
+            { key: 'a', label: 'A', values: [100, 104, 102, 101] },
+            { key: 'b', label: 'B', values: [97, 99, 101] },
+            { key: 'c', label: 'C', values: [100, 96, 98, 101] },
+          ]}
+        />
+      </div>,
+    )
+    const plots = [...document.querySelectorAll('.k-sm-plot')]
+    expect(plots).toHaveLength(3)
+    // 基准线：同值 100 在三张里离各自折线区顶边一样远。
+    const baseY = plots.map((plot) => {
+      const line = plot.querySelector('[data-slot="small-multiple-baseline"]')!
+      return rect(line).top - rect(plot).top
+    })
+    for (const y of baseY) expect(y).toBeCloseTo(baseY[0]!, 1)
+    // 末点：三张的最新值都是 101，末点同高。
+    const endY = plots.map((plot) => {
+      const marker = plot.querySelector('.k-end-marker, [data-slot="end-marker"]')
+      if (!marker) throw new Error('没找到末点')
+      const r = rect(marker)
+      return r.top + r.height / 2 - rect(plot).top
+    })
+    for (const y of endY) expect(y).toBeCloseTo(endY[0]!, 1)
   })
 })

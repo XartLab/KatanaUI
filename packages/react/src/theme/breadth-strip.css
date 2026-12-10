@@ -1,0 +1,71 @@
+/* SPDX-License-Identifier: MIT */
+/* BreadthStrip（#376）：三组读数一行；标签 12px 次要色，数 20px 600（大两档）；涨跌色只上数，停牌数与成交额主前景色。 */
+
+.k-bs {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+}
+.k-bs-groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 32px;
+}
+.k-bs-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.k-bs-label {
+  color: var(--k-content-secondary-foreground);
+  font: var(--text-data) var(--font-sans);
+  white-space: nowrap;
+}
+.k-bs-nums {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  font-family: var(--font-num);
+  font-size: round(nearest, calc(20px * var(--k-text-scale, 1)), 1px);
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.k-bs-nums [data-tone='up'] {
+  color: var(--k-tone-up-foreground);
+}
+.k-bs-nums [data-tone='down'] {
+  color: var(--k-tone-down-foreground);
+}
+.k-bs-nums [data-tone='flat'] {
+  color: var(--k-content-secondary-foreground);
+}
+.k-bs-nums [data-tone='plain'] {
+  color: var(--k-content-primary-foreground);
+}
+.k-bs-sep {
+  color: var(--k-content-secondary-foreground);
+  font-weight: 400;
+}
+.k-bs-amount {
+  margin-inline-start: 4px;
+  color: var(--k-content-body-foreground);
+  font: var(--text-data) var(--font-num);
+}
+.k-bs-bar {
+  display: flex;
+  height: 2px;
+  background: var(--k-container-track-background);
+}
+.k-bs-bar > span[data-tone='up'] {
+  background: var(--k-tone-up-foreground);
+}
+.k-bs-bar > span[data-tone='flat'] {
+  background: var(--k-separable-bold-borderColor);
+}
+.k-bs-bar > span[data-tone='down'] {
+  background: var(--k-tone-down-foreground);
+}

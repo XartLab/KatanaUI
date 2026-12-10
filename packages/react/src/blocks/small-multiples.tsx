@@ -53,6 +53,16 @@ export type SmallMultiplesProps = Partial<SeriesTableViewProps> &
     formatX?: (index: number) => string
     /** each：每张小图各用自己的上下范围（看形状）；shared：所有张同一把（可比）。 */
     yScale?: 'each' | 'shared'
+    /**
+     * One vertical axis and one time axis for all cells (Tufte small multiples): the same value sits at the same height in every cell, and a shorter series stops early instead of being stretched. The range includes baseline. Overrides yScale.
+     * 同一纵轴（#376，Tufte 小多图）：所有张一把上下范围（含 baseline）、同一条时间轴（点数取最长的一张），同值同高、短的序列画到一半就停，不拉满。盖掉 yScale。
+     */
+    sharedY?: boolean
+    /**
+     * Reference value drawn as a dashed line in every cell (e.g. the opening NAV 100); included in the vertical range.
+     * 基准值：每张画一条虚线（如开盘净值 100），上下范围包含它。
+     */
+    baseline?: number
     /** 每张小图的最小宽（px），一行放几张由容器宽决定。 */
     minWidth?: number
     /** 折线区的高（px）。 */
@@ -77,6 +87,8 @@ export function SmallMultiples({
   formatValue,
   formatX,
   yScale = 'each',
+  sharedY = false,
+  baseline,
   minWidth = 160,
   height = 56,
   onSelect,
@@ -117,7 +129,8 @@ export function SmallMultiples({
   const active = ready ? scrub.index : null
   // 联动的一方：画线、标题行的数换成那一刻的，不出浮窗。
   const shownAt = active ?? (ready && linked ? linkedIndex : null)
-  const sharedRange = extent(items.flatMap((item) => item.values.filter(finite)))
+  const base = finite(baseline) ? [baseline] : []
+  const sharedRange = extent([...items.flatMap((item) => item.values.filter(finite)), ...base])
   const view = actionLabels && tableLabel !== undefined && tableXHead !== undefined
   const table = view && tableView
 
@@ -168,14 +181,18 @@ export function SmallMultiples({
         {...scrub.keys}
       >
         {items.map((item, index) => {
-          const range = yScale === 'shared' ? sharedRange : extent(item.values.filter(finite))
-          // 平线（全是同一个数，比如全 0）放在中间，不贴着底边。
-          const plot = makePlot(item.values.length, range[1] > range[0] ? range : [range[0] - 1, range[1] + 1], {
-            height,
-            padTop: 4,
-            padBottom: 4,
-            exact: true,
-          })
+          const range = sharedY || yScale === 'shared' ? sharedRange : extent([...item.values.filter(finite), ...base])
+          // 平线（全是同一个数，比如全 0）放在中间，不贴着底边。sharedY 时横轴也共用：点数取最长的一张。
+          const plot = makePlot(
+            sharedY ? count : item.values.length,
+            range[1] > range[0] ? range : [range[0] - 1, range[1] + 1],
+            {
+              height,
+              padTop: 4,
+              padBottom: 4,
+              exact: true,
+            },
+          )
           const first = item.values.find(finite)
           // js/copying-array-methods：findLast 从后往前找，等价于原来的「复制 + reverse + find」，且不复制。
           const last = item.values.findLast(finite)
@@ -222,6 +239,16 @@ export function SmallMultiples({
               >
                 <svg viewBox={`0 0 ${PLOT_W} ${height}`} preserveAspectRatio="none" aria-hidden="true">
                   {marks.length > 0 && <ChartThresholdMarks items={marks} />}
+                  {finite(baseline) && (
+                    <line
+                      className="k-sm-baseline"
+                      data-slot="small-multiple-baseline"
+                      x1={0}
+                      x2={PLOT_W}
+                      y1={plot.yAt(baseline)}
+                      y2={plot.yAt(baseline)}
+                    />
+                  )}
                   <path className="k-sm-line" data-slot="small-multiple-line" d={linePath(item.values, plot, gaps)} />
                   {lone && (
                     <path className="k-sm-line" data-slot="small-multiple-lone" d={lone} strokeLinecap="round" />

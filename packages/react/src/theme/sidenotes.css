@@ -1,0 +1,94 @@
+/* SPDX-License-Identifier: MIT */
+/* Sidenotes（#376）：编号旁注与上标注号。编号与时间次要色、正文 13px 正文色；warn / danger 带词，只 danger 的词上危险色（琥珀小字在 Paper 上不到 4.5:1）。 */
+
+.k-sn {
+  min-width: 0;
+  color: var(--k-content-body-foreground);
+  font: var(--text-body) var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+.k-sn-title {
+  margin: 0 0 12px;
+  padding-top: 8px;
+  border-top: 1px solid var(--k-separable-bold-borderColor);
+  color: var(--k-content-primary-foreground);
+  font: var(--text-data) var(--font-sans);
+  font-weight: 600;
+}
+.k-sn-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.k-sn-item {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  border-radius: var(--radius-md);
+  outline-offset: 4px;
+}
+/* 从上标跳过来：:target 或聚焦时一道 2px 焦点线。 */
+.k-sn-item:target,
+.k-sn-item:focus-visible {
+  outline: 2px solid var(--focus-ring);
+}
+.k-sn-item:focus:not(:focus-visible):not(:target) {
+  outline: none;
+}
+.k-sn-mark {
+  color: var(--k-content-secondary-foreground);
+  font: var(--text-data) var(--font-num);
+}
+.k-sn-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.k-sn-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--k-content-secondary-foreground);
+  font: var(--text-data) var(--font-num);
+}
+.k-sn-led {
+  display: inline-flex;
+}
+.k-sn-level {
+  color: var(--k-content-body-foreground);
+  font-family: var(--font-sans);
+}
+.k-sn-item[data-level='danger'] .k-sn-level {
+  color: var(--k-status-danger-foreground);
+}
+.k-sn-text {
+  overflow-wrap: anywhere;
+}
+.k-sn-empty {
+  margin: 0;
+  color: var(--k-content-secondary-foreground);
+}
+/* 上标注号：0.7em，次要色；是链接时下划线，悬停正文色。 */
+.k-sn-ref {
+  margin-inline-start: 1px;
+  color: var(--k-content-secondary-foreground);
+  font-family: var(--font-num);
+  font-size: 0.7em;
+  font-weight: 400;
+  line-height: 0;
+}
+.k-sn-ref > a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.k-sn-ref > a:hover {
+  color: var(--k-content-body-foreground);
+}
+.k-sn-ref > a:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+}

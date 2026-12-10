@@ -61,4 +61,33 @@ describe('SmallMultiples', () => {
     const html = render({ items: [{ key: 'x', label: 'X', values: [] }] })
     expect(html).toContain('>—<')
   })
+
+  it('sharedY（#376）：同值同高、短的序列不拉满', () => {
+    const html = renderToStaticMarkup(
+      <SmallMultiples
+        items={[
+          { key: 'a', label: 'A', values: [100, 104, 102] },
+          { key: 'b', label: 'B', values: [96, 102] },
+        ]}
+        label="示例"
+        formatValue={String}
+        sharedY
+      />,
+    )
+    const pts = (key: string) => {
+      const block = html.slice(html.indexOf(`data-key="${key}"`))
+      const d = /data-slot="small-multiple-line" d="([^"]*)"/.exec(block)![1]!
+      return [...d.matchAll(/([\d.]+),([\d.]+)/g)].map((m) => [Number(m[1]), Number(m[2])] as const)
+    }
+    // 102 在两张里同一高度
+    expect(pts('a')[2]![1]).toBeCloseTo(pts('b')[1]![1])
+    // b 只有两个点，在三点的共用横轴上停在一半
+    expect(pts('b')[1]![0]).toBeCloseTo(500)
+  })
+
+  it('baseline：每张一条虚线，纵轴含它；不给不画（默认不变）', () => {
+    const html = render({ baseline: 10 })
+    expect(html.match(/data-slot="small-multiple-baseline"/g)).toHaveLength(3)
+    expect(render()).not.toContain('small-multiple-baseline')
+  })
 })

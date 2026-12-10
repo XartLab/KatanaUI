@@ -15,7 +15,12 @@ const blocks: GuidanceMap = {
   },
   'small-multiples': {
     aliases: ['Trellis chart', 'Facet grid', 'Panel chart', 'Sparkline grid'],
-    use: ['同一类曲线放一排，扫一眼看谁不一样。', '用 shared 刻度时直接比各张的高低。'],
+    use: [
+      '同一类曲线放一排，扫一眼看谁不一样。',
+      '用 shared 刻度时直接比各张的高低。',
+      'sharedY（#376，Tufte 小多图）：所有张一把纵轴（含 baseline）、同一条时间轴（点数取最长的一张），同值同高，短的序列画到一半就停、不拉满；盖掉 yScale。',
+      'baseline：每张画一条 1px 虚线（轴色，2 3 虚实），如开盘净值 100；纵轴范围包含它。',
+    ],
     avoid: ['几十张以上，用 horizon-chart 或表格里的 sparkline。', '只有一条曲线，用 equity-curve。'],
     a11y: [
       '外层是 figure，格阵是 role=group，读屏名取自 label。',
