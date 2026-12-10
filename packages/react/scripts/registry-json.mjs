@@ -20,6 +20,10 @@ const TARGET_ROOT = '~/src/katana/ui'
  * 有页的件，说明读页数据（gallery/registry.ts 的 PAGES.summary），这里不写第二份。
  */
 const INTERNAL = {
+  'drag-ripple-model':
+    '拖拽重排的数：原槽位收起、按原中线算落点、落点线位置、随距离衰减的涟漪位移（A × 0.7^n），以及只挪被拖项的重排，DragRipple 用。',
+  'image-loading-model':
+    '生成图加载的九种点阵呼吸图案（亮度在 [0, 1]、按设定周期精确重复）与半调显影的网点半径（单调变大、完成时铺满），ImageLoading 用。',
   'pixel-grow-model':
     '像素生长的顺序：8 邻接广度优先的步数、同一步按角度、不连通块的接续，以及按步数升的五声音阶，PixelGrow 用。',
   'book-hinge': '书页铰链的姿态：翻开角、书脊折痕、投影与背面暗化，以及翻过 90° 后的居中平移量，BookCard 用。',

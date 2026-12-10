@@ -47,10 +47,10 @@ export const REVEAL_ENTERS = 1.5
 const FALLBACK_ENTER_S = 1.2
 const MS_PER_SECOND = 1000
 
-type Sample = { rgb: Uint8ClampedArray; lum: Float32Array }
+export type Sample = { rgb: Uint8ClampedArray; lum: Float32Array }
 
 /** 按 cover 把图缩到 cols × rows，读每格的颜色与亮度。读不了（跨域）返回 null。 */
-function sampleImage(img: HTMLImageElement, cols: number, rows: number): Sample | null {
+export function sampleImage(img: HTMLImageElement, cols: number, rows: number): Sample | null {
   const canvas = document.createElement('canvas')
   canvas.width = cols
   canvas.height = rows
