@@ -70,7 +70,11 @@ function TooltipContent({
   /** Draw a small arrow pointing at the trigger's center; it stays on the center when the tooltip is shifted to fit (#382). 默认没有箭头（OpenMarket 的样子）。 */
   arrow?: boolean
 }) {
-  const { attach: roomRef, collisionPadding: roomPadding } = useOverlayRoom<HTMLDivElement>(ref)
+  const {
+    attach: roomRef,
+    collisionPadding: roomPadding,
+    placement,
+  } = useOverlayRoom<HTMLDivElement>(ref, undefined, props.side ?? 'top')
   return (
     <OverlayPortal portal={TooltipPrimitive.Portal}>
       <TooltipPrimitive.Content
@@ -80,6 +84,9 @@ function TooltipContent({
         hideWhenDetached
         className={cn(tooltipContentClass, 'pointer-events-none', className)}
         {...props}
+        // 择优的结果压过默认；调用方明确给了 align 就用它的 align。
+        side={placement?.side ?? props.side}
+        align={props.align ?? placement?.align}
         ref={roomRef}
       >
         {children}

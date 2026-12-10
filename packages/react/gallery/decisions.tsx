@@ -652,15 +652,15 @@ function OverlayRoomPage() {
           ],
           [
             'Tooltip',
-            '默认放上面，放不下翻到对面，再不够就沿边平移；开 arrow 后平移时箭头仍对准触发器中心。',
+            '打开时量一次内容：按偏好的 side → 对面 → 两个侧轴的次序，选第一个放得下的 side（再选 center / start / end 里不用平移的 align），四边都放不下就选可见面积最大的；放得下但偏了的沿边平移。开 arrow 后平移时箭头仍对准触发器中心。',
             <C key="tooltip" id="tooltip">
               Tooltip
             </C>,
           ],
           [
             '跟随光标的图表气泡',
-            '默认在光标右边（让出光标）；光标越过换边线（默认绘图区一半）翻到左边；换回右边要多退 24px（FOLLOW_HYSTERESIS，回差），光标在换边线上来回不抖。图表里的气泡用 LcdTooltip 的 side="auto"，不要自己写 x > 一半 ? 左 : 右。',
-            'LcdTooltip（followSide 是纯函数）',
+            '默认在光标右边（让出光标）；光标右侧剩余不够放下气泡再加 16px 才翻到左边（换边线按气泡实际宽算，不是固定一半）；换回右边要多退 24px（FOLLOW_HYSTERESIS，回差），光标在换边线上来回不抖。图表里的气泡用 LcdTooltip 的 side="auto"，不要自己写 x > 一半 ? 左 : 右。',
+            'LcdTooltip（followLine、followSide 是纯函数）',
           ],
           [
             'Toast',
@@ -702,10 +702,6 @@ function OverlayRoomPage() {
         <li>
           Tooltip 默认仍没有箭头（OpenMarket 的样子）；「平移时箭头对准中心」只在开了 arrow
           时有意义。待用户定默认要不要画。
-        </li>
-        <li>
-          Tooltip 的「8 个方位按剩余空间择优」：Radix 只会在同轴的对面翻转，同轴两边都放不下时不会换到另一轴；现在是 4
-          个 side × 平移，没做跨轴择优。
         </li>
         <li>标题底下的线原来一直画着，现在平时不画、滚进去才出现，所有 Dialog 的截图会变；待用户看。</li>
         <li>侧边抽屉（Sheet）贴着窗口边，不属于锚定浮层，不套 16px 边距。</li>

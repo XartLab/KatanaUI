@@ -9,7 +9,11 @@ import {
   OVERLAY_OFFSET,
   availableRoom,
   collisionPaddingOf,
+  followLine,
   followSide,
+  pickPlacement,
+  placedBox,
+  type Side,
   insetsOf,
   insideRoom,
   overflowFade,
@@ -199,5 +203,184 @@ describe('followSide：跟随光标的气泡换边，带回差', () => {
   it('不是有限数时保持原样', () => {
     expect(followSide('left', Number.NaN, LINE)).toBe('left')
     expect(followSide('right', 10, Number.NaN)).toBe('right')
+  })
+})
+
+describe('followLine：换边线按气泡实际宽算', () => {
+  it('光标右侧剩余 < 气泡宽 + 16 才翻：线 = 绘图区宽 - 气泡宽 - 16', () => {
+    expect(followLine(800, 120)).toBe(664)
+    // 线上刚好放得下（右侧剩 136 = 120 + 16）不翻，再右一点翻
+    expect(followSide('right', 664, followLine(800, 120))).toBe('right')
+    expect(followSide('right', 665, followLine(800, 120))).toBe('left')
+  })
+
+  it('绘图区窄到左右都放不下：退回正中', () => {
+    expect(followLine(200, 150)).toBe(100)
+  })
+
+  it('任意尺寸：线在 [宽/2, 宽] 之内；气泡越宽线越靠左（不超过）；右侧放得下时光标在线上不翻', () => {
+    fc.assert(
+      fc.property(
+        fc.integer({ min: 100, max: 2000 }),
+        fc.integer({ min: 20, max: 600 }),
+        fc.integer({ min: 20, max: 600 }),
+        (width, a, b) => {
+          const [narrow, wide] = a <= b ? [a, b] : [b, a]
+          const line = followLine(width, narrow)
+          expect(line).toBeGreaterThanOrEqual(width / 2)
+          expect(line).toBeLessThanOrEqual(width)
+          expect(followLine(width, wide)).toBeLessThanOrEqual(line)
+          // 光标在线上或线左：气泡（光标右 + 气泡宽）没有出绘图区右沿，除非线被拉回了正中
+          if (width - narrow - 16 >= width / 2) expect(line + narrow + 16).toBeLessThanOrEqual(width)
+        },
+      ),
+      params,
+    )
+  })
+})
+
+describe('pickPlacement：Tooltip 的方位择优', () => {
+  const SIDES: Side[] = ['top', 'bottom', 'left', 'right']
+  const VP = fc.record({ width: fc.integer({ min: 240, max: 1600 }), height: fc.integer({ min: 160, max: 1000 }) })
+  const arbitrary = fc
+    .record({
+      vp: VP,
+      bar: fc.record({ top: fc.integer({ min: 0, max: 80 }), bottom: fc.integer({ min: 0, max: 80 }) }),
+      size: fc.record({ width: fc.integer({ min: 20, max: 420 }), height: fc.integer({ min: 14, max: 260 }) }),
+      tsize: fc.record({ width: fc.integer({ min: 12, max: 160 }), height: fc.integer({ min: 12, max: 60 }) }),
+      fx: fc.double({ min: 0, max: 1, noNaN: true }),
+      fy: fc.double({ min: 0, max: 1, noNaN: true }),
+      side: fc.constantFrom(...SIDES),
+    })
+    .map(({ vp, bar, size, tsize, fx, fy, side }) => {
+      const left = Math.round(fx * Math.max(0, vp.width - tsize.width))
+      const top = Math.round(fy * Math.max(0, vp.height - tsize.height))
+      return {
+        room: availableRoom(vp, collisionPaddingOf(bar)),
+        trigger: { top, left, right: left + tsize.width, bottom: top + tsize.height },
+        size,
+        side,
+      }
+    })
+
+  // 期望值不经被测函数：这一侧主轴上还剩多少、交叉轴上可用多宽，都在这里直接算。
+  const space = (
+    c: {
+      trigger: { top: number; left: number; right: number; bottom: number }
+      room: { top: number; left: number; right: number; bottom: number }
+    },
+    s: Side,
+  ) =>
+    ({
+      top: c.trigger.top - 8 - c.room.top,
+      bottom: c.room.bottom - c.trigger.bottom - 8,
+      left: c.trigger.left - 8 - c.room.left,
+      right: c.room.right - c.trigger.right - 8,
+    })[s]
+  const fitsSide = (c: Parameters<typeof space>[0] & { size: { width: number; height: number } }, s: Side) => {
+    const horizontal = s === 'left' || s === 'right'
+    const main = horizontal ? c.size.width : c.size.height
+    const crossRoom = horizontal ? c.room.bottom - c.room.top : c.room.right - c.room.left
+    const cross = horizontal ? c.size.height : c.size.width
+    const near = {
+      top: c.trigger.top - 8 <= c.room.bottom,
+      bottom: c.trigger.bottom + 8 >= c.room.top,
+      left: c.trigger.left - 8 <= c.room.right,
+      right: c.trigger.right + 8 >= c.room.left,
+    }[s]
+    return space(c, s) >= main && cross <= crossRoom && near
+  }
+  const visibleArea = (c: Parameters<typeof fitsSide>[0], s: Side) => {
+    const horizontal = s === 'left' || s === 'right'
+    const main = horizontal ? c.size.width : c.size.height
+    const cross = horizontal ? c.size.height : c.size.width
+    const crossRoom = horizontal ? c.room.bottom - c.room.top : c.room.right - c.room.left
+    return Math.min(main, Math.max(0, space(c, s))) * Math.min(cross, Math.max(0, crossRoom))
+  }
+  const OPPOSITE: Record<Side, Side> = { top: 'bottom', bottom: 'top', left: 'right', right: 'left' }
+
+  it('有放得下的 side：选中的一定放得下，平移推回范围后整个在可用范围内、离触发器 8px', () => {
+    fc.assert(
+      fc.property(arbitrary, (c) => {
+        const out = pickPlacement(c)
+        if (!SIDES.some((s) => fitsSide(c, s))) return
+        expect(out.fits).toBe(true)
+        expect(fitsSide(c, out.side)).toBe(true)
+        // 按选中的 side / align 放，交叉轴上被 Radix 平移推回范围（这里直接夹进去）以后，整个在范围内
+        const box = placedBox(c.trigger, c.size, out)
+        const horizontal = out.side === 'left' || out.side === 'right'
+        const pushIn = (lo: number, hi: number, roomLo: number, roomHi: number) =>
+          lo < roomLo ? roomLo - lo : hi > roomHi ? roomHi - hi : 0
+        const dx = horizontal ? 0 : pushIn(box.left, box.right, c.room.left, c.room.right)
+        const dy = horizontal ? pushIn(box.top, box.bottom, c.room.top, c.room.bottom) : 0
+        const shifted = { top: box.top + dy, bottom: box.bottom + dy, left: box.left + dx, right: box.right + dx }
+        expect(shifted.top).toBeGreaterThanOrEqual(c.room.top - 1e-6)
+        expect(shifted.bottom).toBeLessThanOrEqual(c.room.bottom + 1e-6)
+        expect(shifted.left).toBeGreaterThanOrEqual(c.room.left - 1e-6)
+        expect(shifted.right).toBeLessThanOrEqual(c.room.right + 1e-6)
+        const gap = {
+          top: c.trigger.top - box.bottom,
+          bottom: box.top - c.trigger.bottom,
+          left: c.trigger.left - box.right,
+          right: box.left - c.trigger.right,
+        }[out.side]
+        expect(gap).toBeCloseTo(8, 6)
+      }),
+      params,
+    )
+  })
+
+  it('偏好顺序：给定 side 放得下就用它；否则对面；再否则两个侧轴之一', () => {
+    fc.assert(
+      fc.property(arbitrary, (c) => {
+        const out = pickPlacement(c)
+        if (fitsSide(c, c.side)) expect(out.side).toBe(c.side)
+        else if (fitsSide(c, OPPOSITE[c.side])) expect(out.side).toBe(OPPOSITE[c.side])
+        else if (SIDES.some((s) => fitsSide(c, s))) expect(out.side).not.toBe(c.side)
+      }),
+      params,
+    )
+  })
+
+  it('align：能不平移放下就选 center → start → end 里第一个不用平移的，否则 center', () => {
+    fc.assert(
+      fc.property(arbitrary, (c) => {
+        const out = pickPlacement(c)
+        if (!out.fits) return
+        const inside = (align: 'start' | 'center' | 'end') => {
+          const b = placedBox(c.trigger, c.size, { side: out.side, align })
+          return b.top >= c.room.top && b.left >= c.room.left && b.right <= c.room.right && b.bottom <= c.room.bottom
+        }
+        const first = (['center', 'start', 'end'] as const).find(inside)
+        expect(out.align).toBe(first ?? 'center')
+      }),
+      params,
+    )
+  })
+
+  it('四个 side 都放不下：选可见面积最大的（面积相同按偏好顺序），fits 为 false', () => {
+    fc.assert(
+      fc.property(arbitrary, (c) => {
+        const out = pickPlacement(c)
+        if (SIDES.some((s) => fitsSide(c, s))) return
+        expect(out.fits).toBe(false)
+        for (const s of SIDES) expect(visibleArea(c, out.side)).toBeGreaterThanOrEqual(visibleArea(c, s) - 1e-6)
+      }),
+      params,
+    )
+  })
+
+  it('例：上下都放不下、右边放得下 → 换到右边；够放时用偏好的 side', () => {
+    const room = availableRoom({ width: 480, height: 320 }, collisionPaddingOf())
+    const trigger = { left: 20, right: 64, top: 146, bottom: 174 }
+    expect(pickPlacement({ trigger, size: { width: 120, height: 250 }, room, side: 'top' })).toMatchObject({
+      side: 'right',
+      fits: true,
+    })
+    expect(pickPlacement({ trigger, size: { width: 120, height: 40 }, room, side: 'top' })).toMatchObject({
+      side: 'top',
+      align: 'start',
+      fits: true,
+    })
   })
 })

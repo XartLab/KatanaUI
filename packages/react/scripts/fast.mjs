@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url'
 import {
   GRAPHITE_ALL,
   browserTestPlan,
+  coveredBehaviorTests,
   gitDiffOf,
   packageChanges,
   pnpmCommand,
@@ -146,7 +147,7 @@ const testTexts = new Map(browserTests.map((f) => [f, readFileSync(join(pkgDir, 
 // 只查行为、没有截图的浏览器测试文件（ui-sdk-primitives、continuity）：改到它们时不当截图挑名字，整个文件当行为测试跑。
 const hasShots = (f) => /graphite/.test(testTexts.get(f.replace(/^browser\//, '')) ?? '')
 // 删掉或改名掉的测试文件（旧名）不跑：文件不在了，交给 vitest 只会报找不到测试。
-const behaviorFiles = [...new Set([...bt.files, ...bt.whole])].filter(
+const behaviorFiles = [...new Set([...bt.files, ...bt.whole, ...coveredBehaviorTests(changed)])].filter(
   (f) => !hasShots(f) && existsSync(join(pkgDir, f)),
 )
 const shotNames = new Set(

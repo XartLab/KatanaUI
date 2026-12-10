@@ -126,12 +126,137 @@ export function followSide(prev: FollowSide, x: number, line: number, hysteresis
   return x < line - hysteresis ? 'right' : 'left'
 }
 
+/**
+ * 跟随光标的气泡的换边线（和光标同一个单位）：光标右侧剩余不够放下气泡（宽 bubbleWidth）加 gap（默认 16）时翻到左边，
+ * 即 x > 绘图区宽 - 气泡宽 - gap。绘图区窄到左右都放不下时退回正中（总得翻在某一处）。纯函数。
+ */
+export function followLine(plotWidth: number, bubbleWidth: number, gap = OVERLAY_EDGE): number {
+  return Math.max(plotWidth - bubbleWidth - gap, plotWidth / 2)
+}
+
 /** 气泡在光标哪一边（带回差的记忆）：x 为 null（光标不在图上）时忘掉，下次出现从右边起。 */
 export function useFollowSide(x: number | null, line: number, hysteresis = FOLLOW_HYSTERESIS): FollowSide {
   const [side, setSide] = useState<FollowSide>('right')
   const next: FollowSide = x === null ? 'right' : followSide(side, x, line, hysteresis)
   if (next !== side) setSide(next)
   return next
+}
+
+// ---------------------------------------------------------------- Tooltip 的 8 方位择优（纯函数）
+
+export type Side = 'top' | 'bottom' | 'left' | 'right'
+export type Align = 'start' | 'center' | 'end'
+export type Placement = { readonly side: Side; readonly align: Align }
+export type Box = { readonly top: number; readonly left: number; readonly right: number; readonly bottom: number }
+
+const OPPOSITE: Record<Side, Side> = { top: 'bottom', bottom: 'top', left: 'right', right: 'left' }
+const horizontal = (side: Side) => side === 'left' || side === 'right'
+
+/** 触发器在 side 一侧、离它 offset 的地方还剩多少主轴方向的地方（范围内，可以是负的）。 */
+function mainSpace(trigger: Box, room: Room, side: Side, offset: number): number {
+  switch (side) {
+    case 'top':
+      return trigger.top - offset - room.top
+    case 'bottom':
+      return room.bottom - (trigger.bottom + offset)
+    case 'left':
+      return trigger.left - offset - room.left
+    case 'right':
+      return room.right - (trigger.right + offset)
+  }
+}
+
+/** 浮层靠触发器的那条边（离触发器 offset）本身要在范围里：触发器整个落在范围外（被固定栏盖着）时，那一侧不算放得下。 */
+function nearEdgeInside(trigger: Box, room: Room, side: Side, offset: number): boolean {
+  switch (side) {
+    case 'top':
+      return trigger.top - offset <= room.bottom
+    case 'bottom':
+      return trigger.bottom + offset >= room.top
+    case 'left':
+      return trigger.left - offset <= room.right
+    case 'right':
+      return trigger.right + offset >= room.left
+  }
+}
+
+/** 按 side / align 放，不做平移时浮层的矩形（size 是浮层的宽高）。 */
+export function placedBox(
+  trigger: Box,
+  size: { width: number; height: number },
+  { side, align }: Placement,
+  offset = OVERLAY_OFFSET,
+): Box {
+  const { width, height } = size
+  if (horizontal(side)) {
+    const left = side === 'left' ? trigger.left - offset - width : trigger.right + offset
+    const top =
+      align === 'start'
+        ? trigger.top
+        : align === 'end'
+          ? trigger.bottom - height
+          : (trigger.top + trigger.bottom) / 2 - height / 2
+    return { top, left, right: left + width, bottom: top + height }
+  }
+  const top = side === 'top' ? trigger.top - offset - height : trigger.bottom + offset
+  const left =
+    align === 'start'
+      ? trigger.left
+      : align === 'end'
+        ? trigger.right - width
+        : (trigger.left + trigger.right) / 2 - width / 2
+  return { top, left, right: left + width, bottom: top + height }
+}
+
+const insideBox = (box: Box, room: Room) =>
+  box.top >= room.top && box.left >= room.left && box.right <= room.right && box.bottom <= room.bottom
+
+/**
+ * Tooltip 的方位择优（四个 side × 三个 align）：从偏好的 side 起，依次试对面、两个侧轴（空地多的先），取第一个放得下的 side——
+ * 放得下 = 主轴方向触发器那一侧够放（含 offset）、靠触发器的那条边在范围里，交叉轴方向浮层不比范围宽（交叉轴上放歪了由 Radix 平移推回范围里）；
+ * 这个 side 上 align 取第一个不用平移就整个在范围内的（center → start → end），都不行取 center（平移）。
+ * 四个 side 都放不下：取可见面积最大的那个 side（面积 = 主轴上放得下的那部分 × 交叉轴上放得下的那部分），面积相同按偏好顺序，align 取 center。
+ * room 是扣过 16px 边距与固定栏的可用范围（availableRoom）。纯函数。
+ */
+export function pickPlacement({
+  trigger,
+  size,
+  room,
+  side,
+  offset = OVERLAY_OFFSET,
+}: {
+  trigger: Box
+  size: { width: number; height: number }
+  room: Room
+  /** 偏好的 side（Tooltip 默认 top）。 */
+  side: Side
+  offset?: number
+}): Placement & { fits: boolean } {
+  const perpendicular = (horizontal(side) ? (['top', 'bottom'] as const) : (['left', 'right'] as const)).toSorted(
+    (a, b) => mainSpace(trigger, room, b, offset) - mainSpace(trigger, room, a, offset),
+  )
+  const order: Side[] = [side, OPPOSITE[side], ...perpendicular]
+  const mainSize = (s: Side) => (horizontal(s) ? size.width : size.height)
+  const crossRoom = (s: Side) => (horizontal(s) ? room.bottom - room.top : room.right - room.left)
+  const crossSize = (s: Side) => (horizontal(s) ? size.height : size.width)
+  for (const s of order) {
+    if (
+      mainSpace(trigger, room, s, offset) < mainSize(s) ||
+      crossSize(s) > crossRoom(s) ||
+      !nearEdgeInside(trigger, room, s, offset)
+    )
+      continue
+    const align = (['center', 'start', 'end'] as const).find((a) =>
+      insideBox(placedBox(trigger, size, { side: s, align: a }, offset), room),
+    )
+    return { side: s, align: align ?? 'center', fits: true }
+  }
+  const visible = (s: Side) =>
+    Math.min(mainSize(s), Math.max(0, mainSpace(trigger, room, s, offset))) *
+    Math.min(crossSize(s), Math.max(0, crossRoom(s)))
+  let best = order[0]!
+  for (const s of order) if (visible(s) > visible(best)) best = s
+  return { side: best, align: 'center', fits: false }
 }
 
 // ---------------------------------------------------------------- 量固定栏（DOM）
@@ -254,6 +379,18 @@ export function useOverflowFade<T extends HTMLElement>(): RefCallback<T> {
   }, [])
 }
 
+/** 按此刻的视窗、固定栏（触发器所在的那根不扣）与浮层的布局尺寸，给 el 择优（pickPlacement）。 */
+function pickFor(el: HTMLElement, trigger: Element, side: Side): Placement {
+  const viewport = { width: document.documentElement.clientWidth, height: document.documentElement.clientHeight }
+  const bars = readBars().filter((bar) => !bar.el.contains(trigger))
+  return pickPlacement({
+    trigger: trigger.getBoundingClientRect(),
+    size: { width: el.offsetWidth, height: el.offsetHeight },
+    room: availableRoom(viewport, collisionPaddingOf(insetsOf(bars, viewport.height))),
+    side,
+  })
+}
+
 // ---------------------------------------------------------------- 浮层内容一次接好
 
 function assign<T>(ref: Ref<T> | undefined, node: T | null) {
@@ -267,8 +404,14 @@ function assign<T>(ref: Ref<T> | undefined, node: T | null) {
  *   collisionPadding：四边 16px，上下再加固定栏；触发器在某根栏里就不扣那一根。
  * 调用方要换掉任一项就在 Content 的属性里后写（props 展开放在后面）。
  */
-export function useOverlayRoom<T extends HTMLElement>(forward?: Ref<T>, extra?: Ref<T>) {
+export function useOverlayRoom<T extends HTMLElement>(
+  forward?: Ref<T>,
+  extra?: Ref<T>,
+  /** 给了偏好的 side：打开时量一次浮层与触发器，按 pickPlacement 在 side × align 里选一个放得下的（Tooltip 用）；不给就不择优。 */
+  pick?: Side,
+) {
   const [trigger, setTrigger] = useState<Element | null>(null)
+  const [placement, setPlacement] = useState<Placement | null>(null)
   const fade = useOverflowFade<T>()
   const forwardRef = useRef(forward)
   const extraRef = useRef(extra)
@@ -277,18 +420,21 @@ export function useOverlayRoom<T extends HTMLElement>(forward?: Ref<T>, extra?: 
     extraRef.current = extra
   })
   const ref = useCallback(
-    (node: T | null) => {
-      setTrigger(node ? findOverlayTrigger(node) : null)
-      const own = [assign(forwardRef.current, node), assign(extraRef.current, node), fade(node)]
+    (el: T | null) => {
+      const found = el ? findOverlayTrigger(el) : null
+      setTrigger(found)
+      // 择优在浮层刚挂上、Radix 还没把它摆到位的这一刻量：尺寸取布局尺寸（不受入场动画缩放影响），在绘制前定下来，不闪。
+      setPlacement(el && found && pick !== undefined ? pickFor(el, found, pick) : null)
+      const own = [assign(forwardRef.current, el), assign(extraRef.current, el), fade(el)]
       return () => {
         for (const cleanup of own) if (typeof cleanup === 'function') cleanup()
         assign(forwardRef.current, null)
         assign(extraRef.current, null)
       }
     },
-    [fade],
+    [fade, pick],
   )
   const insets = useOverlayInsets(trigger)
   const collisionPadding = useMemo(() => collisionPaddingOf(insets), [insets])
-  return { attach: ref, collisionPadding }
+  return { attach: ref, collisionPadding, placement: placement ?? undefined }
 }

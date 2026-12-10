@@ -209,7 +209,6 @@ export function Treemap<T>({
             className="k-treemap-tip"
             style={{ left: pct(tip.x, TREEMAP_W), top: pct(tip.y, TREEMAP_H) }}
             side="auto"
-            flipAt={0.6}
             title={tip.name}
             rows={[{ key: 'value', label: '', value: tip.text }]}
           />

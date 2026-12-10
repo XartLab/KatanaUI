@@ -131,6 +131,30 @@ export function shotPlan(pkgDir, changed) {
   return { covered, names }
 }
 
+/**
+ * 改了这些源文件，就整个跑对应的行为类浏览器测试（没有截图，只量几何，不挑名字）：fast 平时只认「改了哪个浏览器测试文件」，
+ * 源文件与它的几何测试之间没有引用可追，这里写明白。浮层避让（#382）：共用的数在 lib/overlay-room.ts，接线的浮层件都在下面。
+ */
+export const BEHAVIOR_COVERS = [
+  {
+    test: 'browser/overlay-room.browser.test.tsx',
+    sources: [
+      /^src\/lib\/overlay-room\.ts$/,
+      /^src\/lib\/scroll-dismiss\.ts$/,
+      /^src\/theme\/overlay-room\.css$/,
+      /^src\/lib\/chart\/chart-kit\/lcd-tooltip\.tsx$/,
+      /^src\/katana\/toast\.tsx$/,
+      /^src\/patterns\/(?:combobox|rich-popover)\.tsx$/,
+      /^src\/primitives\/(?:popover|tooltip|dropdown-menu|context-menu|menubar|menu-parts|select|hover-card|dialog|alert-dialog|command)\.tsx$/,
+    ],
+  },
+]
+
+/** changed（包内相对路径）波及的行为类浏览器测试文件（包内相对路径，去重）。 */
+export const coveredBehaviorTests = (changed) => [
+  ...new Set(BEHAVIOR_COVERS.filter((c) => changed.some((f) => c.sources.some((re) => re.test(f)))).map((c) => c.test)),
+]
+
 /** 截图测试本身的文件：browser/ 下的测试与底座（render.tsx、open-frame.tsx），加 Vitest 浏览器模式的配置。 */
 const isBrowserShotFile = (file) => file.startsWith('browser/') || file === 'vitest.browser.config.ts'
 /** 单个截图测试文件（*.browser.test.tsx）；其余 browser/ 下的文件与 vitest.browser.config.ts 是几个文件共用的底座。 */

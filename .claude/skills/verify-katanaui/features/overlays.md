@@ -20,7 +20,7 @@
 - `room-edges` 浮层避让（#382，vibedesign 026）：把视口压到 480×320，触发器贴四边与四角（文档站任一弹层页），打开 Popover、菜单、Select、Tooltip、HoverCard：浮层矩形离视窗四边 ≥ 16px，离触发器 8px（翻转后同样）。
 - `room-scroll` 浮层里内容超长（同一小视口）：浮层高 ≤ 视窗高减 32px、内部能滚；底下被截断时底边渐隐（`data-overlay-fade="bottom"`），滚到底换成顶边。
 - `room-dialog-line` 对话框正文滚进标题下面：标题栏底下才出现 1px 分隔线，滚回顶收掉；标题栏与操作行始终在视窗内。
-- `room-follow` 图表悬停气泡（如 `#/equity-curve`）：光标越过绘图区一半翻到左边，往回退不满 24px 不换回。
+- `room-follow` 图表悬停气泡（如 `#/equity-curve`）：光标右侧剩余放不下气泡（宽 + 16px）才翻到左边，往回退不满 24px 不换回。
 - `tooltip-timing` 工具条上悬停停 500ms 才出提示；出了以后 400ms 内移到邻居立即换字；离开超过 400ms 再进又要等 500ms（#251）。
 
 ## How to get to it (user POV)
