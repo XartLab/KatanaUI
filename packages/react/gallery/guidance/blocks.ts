@@ -127,7 +127,7 @@ const blocks: GuidanceMap = {
       '代码芯片、全称与单位小字是共用的 .k-code-chip / .k-code-name / .k-num-unit（theme/cell-type.css，#92）：QuoteTable、Watchlist、LimitLadder、EventCalendar 用的是同一份，改样子只改那一处。',
       '报告类的原生表（SeriesExplorer 表格视图、HypothesisLedger 观察表、StrategyReport 指标表、图的表格视图）给 <table> 加 .k-table-comfortable，跟 comfortable 档同一套数（--k-table-*：行 40、表头 48、格内 12、首列左 20、正文 14px、表头 13px 次要色、行间 1px 横线）；字折行时行跟着长。',
       '整页表的数字用 sans 加 tabular-nums，不用 --font-num 的等宽字（TradingView 选股器同样做法，用户 2026-11-18 定）；报告类原生表随 #92 从 --font-num 换成 sans。',
-      '批量操作（#355）：给 selectionActions(selected) 返回按钮；选中 ≥1 行时表头原地换成选中栏「N 已选」+ 批量操作 + 清除，与表头同高、绝对定位叠在表头上，表体不下移、列宽不变；没有表头、selectable 或 interactive 为 false 时不出栏。',
+      '批量操作（#355）：给 selectionActions(selected) 返回按钮；有意多选时（选了 2 行以上，或 Ctrl / ⌘ 点、Shift 连选、Ctrl+A；普通点一行与 ↑↓ 是导航，不出栏）表头原地换成选中栏「N 已选」+ 批量操作 + 清除，与表头同高、绝对定位叠在表头上，表体不下移、列宽不变；没有表头、selectable 或 interactive 为 false 时不出栏。',
       '选中栏的排布：计数在左（tabular-nums，至少留 6em 宽），批量操作与清除靠右；计数从 9 变 10 时按钮不动。批量操作用 Button size="sm" 加 h-5（20px），放得进 default 档 26px 的表头；删除类用 variant="danger"。',
       '选中栏与表头交叉淡入淡出：进场 --dur-hover / --ease-hover，栏从上方 2px 落到位（乘 --k-motion），退场 --dur-exit / --ease-exit；只动 opacity 与 translate，表体不动。',
       'Ctrl / ⌘+A 全选（表获得焦点时；宿主的键位表占了这个键就归宿主）。',

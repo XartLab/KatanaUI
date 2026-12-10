@@ -57,7 +57,7 @@
 | `autoRowHeight` | `boolean` | — | Row height follows the content (multi-line cells, buttons in rows): the density height is a minimum and the measured height wins; cell text may wrap. |
 | `ruled` | `boolean` | `density === 'comfortable'` | Draw a thin rule between rows; on by default for density comfortable. |
 | `selectable` | `boolean` | `true` | When false, clicking a row neither selects nor opens it and there is no hover tint; only keyboard movement and expanding remain (for tables of mostly buttons). |
-| `selectionActions` | `(selected: ReadonlySet<string>) => ReactNode` | — | Bulk actions for the selected rows (#355): when given and at least one row is selected, a selection bar ("N selected", these actions, Clear) cross-fades in over the header, same height, without moving the body. |
+| `selectionActions` | `(selected: ReadonlySet<string>) => ReactNode` | — | Bulk actions for the selected rows (#355): when given and the user makes a deliberate multi-selection (2+ rows, or Ctrl/⌘-click, Shift-range, Ctrl+A; a plain click or ↑↓ is navigation and does not show it), a selection bar ("N selected", these actions, Clear) cross-fades in over the header, same height, without moving the body. |
 | `interactive` | `boolean` | `true` | Interactive (default true): rows can be clicked, selected and moved with the keyboard, with a context menu. |
 | `stretch` | `boolean` | — | Treat column widths as proportions: when the container is wider than the sum, the extra space is shared by width ratio; by default widths are fixed pixels. |
 | `fit` | `boolean` | — | Height follows the content (a small table in a dialog): no scrollbar up to maxHeight px. |

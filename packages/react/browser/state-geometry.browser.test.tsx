@@ -231,13 +231,24 @@ const bar = () => document.querySelector<HTMLElement>('[data-slot="grid-selectio
 const barShown = () => bar()?.dataset.open === 'true' && getComputedStyle(bar()!).visibility === 'visible'
 
 describe('多选：表头原地换成选中栏，表体不下移', () => {
+  test('普通点一行、↑↓ 移动是导航：不出选中栏，表头一直在', async () => {
+    await mount(<PickGrid />)
+    await userEvent.click(row('r0'))
+    await wait(300)
+    expect(barShown()).toBe(false)
+    await userEvent.keyboard('{ArrowDown}')
+    await wait(300)
+    expect(barShown()).toBe(false)
+    expect(getComputedStyle(q('.k-grid-head')).opacity).toBe('1')
+  })
+
   test('选中 1 行前后：第一行与表体的 top 不变，选中栏与表头同高', async () => {
     await mount(<PickGrid />)
     const head = q('.k-grid-head')
     const body = q('[role="rowgroup"]')
     const before = { row: rect(row('r0')).top, body: rect(body).top, head: rect(head) }
     expect(barShown()).toBe(false)
-    await userEvent.click(row('r0'))
+    await userEvent.click(row('r0'), { modifiers: ['Control'] })
     await wait(300)
     expect(barShown()).toBe(true)
     expect(rect(row('r0')).top).toBe(before.row)
@@ -267,7 +278,7 @@ describe('多选：表头原地换成选中栏，表体不下移', () => {
     await mount(<PickGrid />)
     const head = q('.k-grid-head')
     const opacity = (el: Element) => Number(getComputedStyle(el).opacity)
-    await userEvent.click(row('r0'))
+    await userEvent.click(row('r0'), { modifiers: ['Control'] })
     const fading = await sample(() => opacity(bar()!), 250)
     expect(
       fading.some((o) => o > 0 && o < 1),
@@ -279,16 +290,16 @@ describe('多选：表头原地换成选中栏，表体不下移', () => {
     await frame()
     expect(opacity(bar()!), 'Esc：栏直接收起').toBe(0)
     expect(opacity(head)).toBe(1)
-    await userEvent.keyboard('{ArrowDown}')
+    await userEvent.keyboard('{Control>}a{/Control}')
     await frame()
-    expect(opacity(bar()!), '↓ 选中：栏直接到位').toBe(1)
+    expect(opacity(bar()!), 'Ctrl+A 全选：栏直接到位').toBe(1)
   })
 
   test('按 Esc：选中栏消失，表头恢复原位，焦点回到表格', async () => {
     await mount(<PickGrid />)
     const head = q('.k-grid-head')
     const before = rect(head)
-    await userEvent.click(row('r0'))
+    await userEvent.click(row('r0'), { modifiers: ['Control'] })
     await wait(300)
     expect(barShown()).toBe(true)
     q('[data-testid="bulk-delete"]').focus()
