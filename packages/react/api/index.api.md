@@ -14,7 +14,7 @@ function AgentLanes(AgentLanesProps) => import("react").JSX.Element
 type AgentLanesLabels = { status: Record<LaneTaskStatus, string>; tag: Record<'needs' | 'busy' | 'idle', string>; attention: (count: number) => string; approve: string; reject: string; open: string; tools: string; handoff: (agent: string) => string; }
 type AgentLanesProps = { agents: readonly LaneAgent[]; tasks: readonly LaneTask[]; now: number; span?: number; onApprove?: (task: LaneTask) => void; onReject?: (task: LaneTask) => void; onOpen?: (task: LaneTask) => void; title: ReactNode; formatTime: (time: number) => string; labels: AgentLanesLabels; className?: string; }
 function AgentRecap(AgentRecapProps) => import("react").JSX.Element
-type AgentRecapLabels = { lanes: Record<RecapKind, string>; empty: Record<RecapKind, string>; tag: Record<RecapKind, string>; action: Record<'needs' | 'failed', string>; review: string; undo: string; redo: string; working: string; acted: string; undone: string; more: (count: number) => string; named: (verb: string, title: string) => string; announce: (verb: string, title: string) => string; }
+type AgentRecapLabels = { lanes: Record<RecapKind, string>; empty: Record<RecapKind, string>; tag: Record<RecapKind, string>; action: Record<'needs' | 'failed', string>; review: string; undo: string; redo: string; working?: string; acted: string; undone: string; more: (count: number) => string; named: (verb: string, title: string) => string; announce: (verb: string, title: string) => string; }
 type AgentRecapProps = { events: readonly RecapEvent[]; since: number; until: number; onAction?: (event: RecapEvent, action: RecapAction) => unknown; onUndo?: (event: RecapEvent) => unknown; onRedo?: (event: RecapEvent) => unknown; limit?: number; title: ReactNode; formatTime: (time: number) => string; labels: AgentRecapLabels; className?: string; }
 function AiApproval(AiApprovalProps) => import("react").JSX.Element
 type AiApprovalFact = { label: string; value: ReactNode; tone?: 'up' | 'down'; }
@@ -123,7 +123,7 @@ type AvatarProps = Omit<ComponentProps<typeof AvatarRoot>, 'children'> & { src?:
 type AvatarSize = 'sm' | 'md' | 'lg'
 type AvatarStatusValue = 'online' | 'away' | 'busy' | 'offline'
 function AwaySummary(AwaySummaryProps) => import("react").JSX.Element
-type AwaySummaryLabels = { heading: (since: number, now: number) => string; counts: (counts: Record<RecapKind, number>) => string; mark: Record<RecapKind, string>; action: Record<RecapKind, string>; working: string; named: (verb: string, title: string) => string; more: (count: number) => string; less: string; gotIt: string; divider: (since: number, now: number) => string; }
+type AwaySummaryLabels = { heading: (since: number, now: number) => string; counts: (counts: Record<RecapKind, number>) => string; mark: Record<RecapKind, string>; action: Record<RecapKind, string>; working?: string; named: (verb: string, title: string) => string; more: (count: number) => string; less: string; gotIt: string; divider: (since: number, now: number) => string; }
 type AwaySummaryProps = { since: number; now: number; items: readonly RecapEvent[]; onAction?: (item: RecapEvent) => unknown; onDismiss?: () => void; collapsed?: boolean; defaultCollapsed?: boolean; onCollapsedChange?: (collapsed: boolean) => void; limit?: number; labels: AwaySummaryLabels; className?: string; }
 function BadgeGroup({ items: readonly BadgeItem[]; }) => import("react").JSX.Element | null
 type BadgeItem = { id: string; label: string; text: string; tone?: Severity; }
@@ -161,9 +161,9 @@ type CodeBlockLabels = { copy: string; copied: string; }
 type CodeBlockProps = { code: string; language?: string; accent?: string; filename?: string; showHeader?: boolean; showLineNumbers?: boolean; showCopyButton?: boolean; highlightLines?: readonly number[]; labels?: CodeBlockLabels; copyLabel?: string; copiedLabel?: string; className?: string; }
 function CodeChip({ children: ReactNode; className?: string; }) => import("react").JSX.Element
 function CodeName({ children: ReactNode; className?: string; }) => import("react").JSX.Element
-function Collapsible(ComponentProps<typeof CollapsibleRoot>) => import("react").JSX.Element
-function CollapsibleContent(Omit<ComponentProps<typeof CollapsiblePanel>, 'children'> & { children?: ReactNode; }) => import("react").JSX.Element
-function CollapsibleTrigger(Omit<ComponentProps<typeof CollapsibleButton>, 'children'> & { children?: ReactNode; }) => import("react").JSX.Element
+function Collapsible(Omit<ComponentProps<typeof CollapsibleRoot>, 'slot'> & { as?: ElementType; slot?: string; }) => import("react").JSX.Element
+function CollapsibleContent(Omit<ComponentProps<typeof CollapsiblePanel>, 'children'> & { children?: ReactNode; bare?: boolean; as?: ElementType; }) => import("react").JSX.Element
+function CollapsibleTrigger(Omit<ComponentProps<typeof CollapsibleButton>, 'children' | 'slot'> & { children?: ReactNode; bare?: boolean; slot?: string; }) => import("react").JSX.Element
 function Combobox(ComponentProps<typeof Popover>) => import("react").JSX.Element
 function ComboboxContent(ComponentProps<typeof PopoverContent> & { label: string; commandProps?: ComponentProps<typeof Command>; }) => import("react").JSX.Element
 const ComboboxEmpty: (ComponentProps<typeof CommandPrimitive.Empty>) => import("react").JSX.Element
@@ -330,7 +330,7 @@ type FanTaskStatus = 'queued' | 'running' | 'retrying' | 'done' | 'failed'
 function Field(ComponentProps<'div'> & VariantProps<typeof fieldVariants> & { invalid?: boolean; disabled?: boolean; shakeOnInvalid?: boolean; }) => import("react").JSX.Element
 function FieldContent(ComponentProps<'div'>) => import("react").JSX.Element
 function FieldDescription(ComponentProps<'p'>) => import("react").JSX.Element
-function FieldError(ComponentProps<'div'>) => import("react").JSX.Element | null
+function FieldError(ComponentProps<'div'> & { reserve?: FieldErrorReserve; }) => import("react").JSX.Element
 function FieldGroup(ComponentProps<'div'>) => import("react").JSX.Element
 type FieldInput = { value?: number; level?: number; text?: string; seed: number; }
 function FieldLabel(ComponentProps<typeof Label>) => import("react").JSX.Element
