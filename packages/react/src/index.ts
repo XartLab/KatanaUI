@@ -939,6 +939,34 @@ export {
 // 数学质感（#384，数学移植自 XartLab/design-pipeline 的模板库，MIT，NOTICE 第 18 条）。
 export { ContourField, type ContourFieldProps } from './motion/background/contour-field.tsx'
 export { ChartGround, type ChartGroundProps } from './motion/background/chart-ground.tsx'
+// 拓展 fx 第二批（#387）。
+export {
+  FluidGradient,
+  FLUID_PRESETS,
+  type FluidGradientProps,
+  type FluidPreset,
+} from './motion/background/fluid-gradient.tsx'
+export { ShockwaveRing, type ShockwaveRingProps } from './motion/effect/shockwave-ring.tsx'
+export { TargetLock, type TargetLockProps } from './motion/effect/target-lock.tsx'
+export { ScrollCards, type ScrollCardsProps } from './motion/effect/scroll-cards.tsx'
+export type { ScrollCardsMode } from './lib/scroll-card-maps.ts'
+export { DotReveal, type DotRevealProps, type DotRevealStill } from './motion/effect/dot-reveal.tsx'
+export { PixelGrow, type PixelGrowProps } from './motion/effect/pixel-grow.tsx'
+export type { GrowFrom } from './lib/pixel-grow-model.ts'
+export { DepthRing, type DepthRingProps, type DepthRingFacing } from './motion/surface/depth-ring.tsx'
+export { BookCard, type BookCardProps, type BookCardHinge } from './motion/surface/book-card.tsx'
+export { MessageBubble, type MessageBubbleProps, type MessageBubbleMaterial } from './motion/surface/message-bubble.tsx'
+export type { BubbleSide, BubblePosition } from './lib/bubble-shape.ts'
+export { TactilePress, type TactilePressProps } from './motion/surface/tactile-press.tsx'
+export type { TactileVariant } from './lib/tactile-light.ts'
+export {
+  IconMotionCard,
+  type IconMotionCardProps,
+  type IconMotionCardVariant,
+  type IconMotionCardDraw,
+} from './motion/surface/icon-motion-card.tsx'
+export { CardExit, type CardExitProps } from './motion/transition/card-exit.tsx'
+export type { CardExitVariant } from './lib/card-exit-model.ts'
 export { BorderBeam, type BorderBeamProps, type BorderBeamRadius } from './motion/effect/border-beam.tsx'
 export {
   CursorImageTrail,

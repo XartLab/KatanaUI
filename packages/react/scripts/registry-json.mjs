@@ -20,6 +20,21 @@ const TARGET_ROOT = '~/src/katana/ui'
  * 有页的件，说明读页数据（gallery/registry.ts 的 PAGES.summary），这里不写第二份。
  */
 const INTERNAL = {
+  'pixel-grow-model':
+    '像素生长的顺序：8 邻接广度优先的步数、同一步按角度、不连通块的接续，以及按步数升的五声音阶，PixelGrow 用。',
+  'book-hinge': '书页铰链的姿态：翻开角、书脊折痕、投影与背面暗化，以及翻过 90° 后的居中平移量，BookCard 用。',
+  'bubble-shape': '消息气泡的圆角、尾巴几何与弹出原点（尾尖），MessageBubble 用。',
+  'card-exit-model': '卡片离场的四种方式与收高：离场后列表总高度守恒，CardExit 用。',
+  'css-duration': '把元素上的时长令牌（--dur-*、--stagger）读成秒，JS 驱动的动效跟着主题与减少动态效果走。',
+  'depth-ring-model': '环形卡片的等角分布、吸附到最近一张与随距离单调的模糊和变暗，DepthRing 用。',
+  'dot-reveal-model': '点阵等待的环形相位与显影阈值（随时间单调下降、最后全亮），DotReveal 用。',
+  'fluid-field': '带种子的两层域扭曲噪声场与分段 smoothstep 调色，FluidGradient 用。',
+  'scroll-card-maps':
+    '五种滚动映射（stack、fan、depth、carousel、parallax）：进度到 transform 的纯函数与 WAAPI 关键帧，ScrollCards 用。',
+  shockwave: '冲击波环的半径、厚度与能量守恒衰减，ShockwaveRing 用。',
+  'stroke-draw': '描边绘入：dasharray 等于路径长度、按段错峰，IconMotionCard 用。',
+  'tactile-light': '拟物按压的光向、投影与按下位移（位移等于阴影高度差），TactilePress 用。',
+  'target-lock-model': '四角括号收拢到目标框与扫描光柱的帧数，TargetLock 用。',
   'contour-math': '带种子的梯度噪声高度场与行进方块等高线（移植自 design-pipeline 的 contours.cjs），ContourField 用。',
   'ground-camera': '针孔相机投影、可见地面范围与方格线位置（移植自 design-pipeline 的 camera.cjs），ChartGround 用。',
   'segment-glyphs':
