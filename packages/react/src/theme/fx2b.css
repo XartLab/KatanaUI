@@ -342,3 +342,50 @@
   opacity: 1;
   scale: 1;
 }
+
+/* PixelGrow：第 i 格晚 i 个 --stagger × pace 从 0.6 弹到 1，不从 0 开始；定格与减少动态效果都直接到位。 */
+.k-pixel-grow {
+  display: inline-grid;
+  justify-content: start;
+  align-content: start;
+}
+.k-pixel-grow[data-grid] {
+  background-image:
+    linear-gradient(to right, var(--k-container-border) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--k-container-border) 1px, transparent 1px);
+  background-size: var(--k-in-pixel-cell) var(--k-in-pixel-cell);
+  outline: 1px solid var(--k-container-border);
+}
+.k-pixel-grow-cell {
+  display: grid;
+  place-items: center;
+  font-size: calc(var(--k-in-pixel-cell) * 0.4);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  color: var(--k-content-primary-foreground);
+  animation: k-pixel-pop var(--dur-snappy) var(--ease-snappy) both;
+  animation-delay: calc(var(--k-in-pixel-i) * var(--stagger) * var(--k-in-pixel-pace));
+}
+/* 编号：亮字加一圈底色描边，压在任何格色上都读得出。 */
+.k-pixel-grow-n {
+  text-shadow:
+    0 0 1px var(--k-surface-sunken-background),
+    0 0 2px var(--k-surface-sunken-background),
+    0 0 2px var(--k-surface-sunken-background);
+}
+.k-pixel-grow[data-still] .k-pixel-grow-cell {
+  animation: none;
+}
+@keyframes k-pixel-pop {
+  from {
+    scale: 0.6;
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+  to {
+    scale: 1;
+    opacity: 1;
+  }
+}

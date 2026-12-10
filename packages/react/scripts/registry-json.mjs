@@ -20,6 +20,8 @@ const TARGET_ROOT = '~/src/katana/ui'
  * 有页的件，说明读页数据（gallery/registry.ts 的 PAGES.summary），这里不写第二份。
  */
 const INTERNAL = {
+  'pixel-grow-model':
+    '像素生长的顺序：8 邻接广度优先的步数、同一步按角度、不连通块的接续，以及按步数升的五声音阶，PixelGrow 用。',
   'book-hinge': '书页铰链的姿态：翻开角、书脊折痕、投影与背面暗化，以及翻过 90° 后的居中平移量，BookCard 用。',
   'bubble-shape': '消息气泡的圆角、尾巴几何与弹出原点（尾尖），MessageBubble 用。',
   'card-exit-model': '卡片离场的四种方式与收高：离场后列表总高度守恒，CardExit 用。',

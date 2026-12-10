@@ -12040,6 +12040,52 @@ button.k-sysmon-link-body:focus-visible {
   scale: 1;
 }
 
+.k-pixel-grow {
+  place-content: start;
+  display: inline-grid;
+}
+
+.k-pixel-grow[data-grid] {
+  background-image: linear-gradient(to right, var(--k-container-border) 1px, transparent 1px), linear-gradient(to bottom, var(--k-container-border) 1px, transparent 1px);
+  background-size: var(--k-in-pixel-cell) var(--k-in-pixel-cell);
+  outline: 1px solid var(--k-container-border);
+}
+
+.k-pixel-grow-cell {
+  font-size: calc(var(--k-in-pixel-cell) * .4);
+  font-variant-numeric: tabular-nums;
+  color: var(--k-content-primary-foreground);
+  animation: k-pixel-pop var(--dur-snappy) var(--ease-snappy) both;
+  animation-delay: calc(var(--k-in-pixel-i) * var(--stagger) * var(--k-in-pixel-pace));
+  place-items: center;
+  line-height: 1;
+  display: grid;
+}
+
+.k-pixel-grow-n {
+  text-shadow: 0 0 1px var(--k-surface-sunken-background), 0 0 2px var(--k-surface-sunken-background), 0 0 2px var(--k-surface-sunken-background);
+}
+
+.k-pixel-grow[data-still] .k-pixel-grow-cell {
+  animation: none;
+}
+
+@keyframes k-pixel-pop {
+  from {
+    opacity: 0;
+    scale: .6;
+  }
+
+  50% {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
 .k-roll {
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
@@ -37311,6 +37357,9 @@ button.k-pill-main {
   --k-grid-min: initial;
   --k-in-dur: initial;
   --k-in-ease: initial;
+  --k-in-pixel-cell: initial;
+  --k-in-pixel-i: initial;
+  --k-in-pixel-pace: initial;
   --k-in-scale: initial;
   --k-in-tactile-down: initial;
   --k-in-tactile-dx: initial;

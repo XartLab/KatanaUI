@@ -18,6 +18,7 @@ import type { TactileVariant } from '../../src/lib/tactile-light.ts'
 import { LiveToggle } from '../LiveToggle.tsx'
 import { useLiveEnabled } from '../live-sim.ts'
 import { Cell, Row } from './parts.tsx'
+import { PixelGrowDemo } from './motion-pixel-grow.tsx'
 
 const LIVE_LABELS = { group: '自动播放', live: '实时', paused: '暂停' }
 const GRID: CSSProperties = {
@@ -555,4 +556,5 @@ export const FX2B_DEMOS = {
   'scroll-cards': ScrollCardsDemo,
   'dot-reveal': DotRevealDemo,
   'icon-motion-card': IconMotionCardDemo,
+  'pixel-grow': PixelGrowDemo,
 } as const

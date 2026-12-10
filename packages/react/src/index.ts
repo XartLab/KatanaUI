@@ -951,6 +951,8 @@ export { TargetLock, type TargetLockProps } from './motion/effect/target-lock.ts
 export { ScrollCards, type ScrollCardsProps } from './motion/effect/scroll-cards.tsx'
 export type { ScrollCardsMode } from './lib/scroll-card-maps.ts'
 export { DotReveal, type DotRevealProps, type DotRevealStill } from './motion/effect/dot-reveal.tsx'
+export { PixelGrow, type PixelGrowProps } from './motion/effect/pixel-grow.tsx'
+export type { GrowFrom } from './lib/pixel-grow-model.ts'
 export { DepthRing, type DepthRingProps, type DepthRingFacing } from './motion/surface/depth-ring.tsx'
 export { BookCard, type BookCardProps, type BookCardHinge } from './motion/surface/book-card.tsx'
 export { MessageBubble, type MessageBubbleProps, type MessageBubbleMaterial } from './motion/surface/message-bubble.tsx'

@@ -13,6 +13,9 @@ import { CardExit } from '../src/motion/transition/card-exit.tsx'
 import { ScrollCards } from '../src/motion/effect/scroll-cards.tsx'
 import { DotReveal } from '../src/motion/effect/dot-reveal.tsx'
 import { IconMotionCard } from '../src/motion/surface/icon-motion-card.tsx'
+import { PixelGrow } from '../src/motion/effect/pixel-grow.tsx'
+import { growthOrder, parseArt } from '../src/lib/pixel-grow-model.ts'
+import { DAISY, DAISY_PALETTE } from '../gallery/pages/motion-pixel-grow.tsx'
 import { tactileFrame } from '../src/lib/tactile-light.ts'
 import { TAIL_W } from '../src/lib/bubble-shape.ts'
 import { mount } from './render.tsx'
@@ -136,6 +139,14 @@ describe('fx2b 截图', () => {
             <IconMotionCard defaultSelected description="Groups" icon={<Layers />} label="Layers" variant="solid" />
           </div>,
         ))
+      test('pixel-grow', () =>
+        shot(
+          'pixel-grow',
+          <div style={{ display: 'flex', gap: 24, alignItems: 'start' }}>
+            <PixelGrow art={DAISY} label="daisy" palette={DAISY_PALETTE} />
+            <PixelGrow art={DAISY} cell={16} grid label="daisy half" palette={DAISY_PALETTE} showOrder still={0.4} />
+          </div>,
+        ))
     })
   }
 })
@@ -243,5 +254,50 @@ describe('fx2b 几何（真实浏览器）', () => {
     )
     await expect.poll(() => revealed, { timeout: 5000 }).toBe(true)
     expect(document.querySelector('[data-slot="dot-reveal"]')!.hasAttribute('data-revealed')).toBe(true)
+  })
+})
+
+describe('PixelGrow（真实浏览器）', () => {
+  beforeAll(async () => {
+    await emulate('no-preference')
+    delete document.documentElement.dataset.motion
+  })
+  afterAll(async () => {
+    document.documentElement.dataset.motion = 'system'
+    await emulate('reduce')
+  })
+
+  test('第 i 格的动画延迟 = i × --stagger × pace；DOM 里的格子就是算出来的顺序，坐标对得上', async () => {
+    await mount(<PixelGrow art={DAISY} label="daisy" pace={2} palette={DAISY_PALETTE} />)
+    const host = document.querySelector<HTMLElement>('[data-slot="pixel-grow"]')!
+    const stagger = Number.parseFloat(getComputedStyle(host).getPropertyValue('--stagger')) / 1000
+    expect(stagger).toBeGreaterThan(0)
+    const cells = [...host.querySelectorAll<HTMLElement>('.k-pixel-grow-cell')]
+    const order = growthOrder(parseArt(DAISY), 'bottom')
+    expect(cells.length).toBe(order.length)
+    const origin = host.getBoundingClientRect()
+    cells.forEach((el, i) => {
+      expect(Number.parseFloat(getComputedStyle(el).animationDelay)).toBeCloseTo(i * stagger * 2, 4)
+      const r = el.getBoundingClientRect()
+      expect(Math.round((r.left - origin.left + r.width / 2) / 12 - 0.5)).toBe(order[i]!.x)
+      expect(Math.round((r.top - origin.top + r.height / 2) / 12 - 0.5)).toBe(order[i]!.y)
+    })
+  })
+
+  test('长完调 onGrown，时间不早于最后一格出场', async () => {
+    const t0 = performance.now()
+    const done = Promise.withResolvers<number>()
+    await mount(
+      <PixelGrow
+        art={['aa', 'aa']}
+        label="four"
+        onGrown={() => done.resolve(performance.now())}
+        palette={{ a: 'red' }}
+      />,
+    )
+    const at = await done.promise
+    const host = document.querySelector<HTMLElement>('[data-slot="pixel-grow"]')!
+    const stagger = Number.parseFloat(getComputedStyle(host).getPropertyValue('--stagger'))
+    expect(at - t0).toBeGreaterThanOrEqual(3 * stagger - 5)
   })
 })

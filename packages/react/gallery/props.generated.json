@@ -28470,6 +28470,11 @@
       "source": "src/blocks/data-grid/columns.ts",
       "props": []
     },
+    "GrowFrom": {
+      "kind": "type",
+      "source": "src/lib/pixel-grow-model.ts",
+      "props": []
+    },
     "HEAT_LEVELS": {
       "kind": "value",
       "source": "src/quotes/heat-strip.tsx",
@@ -45617,6 +45622,168 @@
       "kind": "type",
       "source": "src/motion/background/pixel-flow-field.tsx",
       "props": []
+    },
+    "PixelGrow": {
+      "kind": "component",
+      "source": "src/motion/effect/pixel-grow.tsx",
+      "props": [
+        {
+          "name": "art",
+          "type": "readonly string[]",
+          "required": true,
+          "description": "The picture as rows of characters; '.' and space are empty, every other character is a colour key."
+        },
+        {
+          "name": "palette",
+          "type": "Readonly<Record<string, string>>",
+          "required": true,
+          "description": "Colour for each character: any CSS colour, preferably a token such as var(--accent)."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Accessible description of the picture."
+        },
+        {
+          "name": "from",
+          "type": "GrowFrom",
+          "required": false,
+          "default": "'bottom'",
+          "description": "Where growth starts: the cell nearest that edge, or the centre (default bottom)."
+        },
+        {
+          "name": "cell",
+          "type": "number",
+          "required": false,
+          "default": "DEFAULT_CELL",
+          "description": "Cell size in CSS px (default 12)."
+        },
+        {
+          "name": "pace",
+          "type": "number",
+          "required": false,
+          "default": "1",
+          "description": "Multiplier on the --stagger token between two cells (default 1)."
+        },
+        {
+          "name": "showOrder",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Print each cell's place in the order on it, blueprint style."
+        },
+        {
+          "name": "grid",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Draw the background grid."
+        },
+        {
+          "name": "sound",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Play a short note per cell, pitch rising with the step (default off)."
+        },
+        {
+          "name": "still",
+          "type": "number",
+          "required": false,
+          "description": "Show the first fraction (0–1) of cells, fixed: for docs and screenshots."
+        },
+        {
+          "name": "onGrown",
+          "type": "() => void",
+          "required": false,
+          "description": "Called once the last cell has appeared."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class on the frame."
+        }
+      ]
+    },
+    "PixelGrowProps": {
+      "kind": "type",
+      "source": "src/motion/effect/pixel-grow.tsx",
+      "props": [
+        {
+          "name": "art",
+          "type": "readonly string[]",
+          "required": true,
+          "description": "The picture as rows of characters; '.' and space are empty, every other character is a colour key."
+        },
+        {
+          "name": "palette",
+          "type": "Readonly<Record<string, string>>",
+          "required": true,
+          "description": "Colour for each character: any CSS colour, preferably a token such as var(--accent)."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Accessible description of the picture."
+        },
+        {
+          "name": "from",
+          "type": "GrowFrom",
+          "required": false,
+          "description": "Where growth starts: the cell nearest that edge, or the centre (default bottom)."
+        },
+        {
+          "name": "cell",
+          "type": "number",
+          "required": false,
+          "description": "Cell size in CSS px (default 12)."
+        },
+        {
+          "name": "pace",
+          "type": "number",
+          "required": false,
+          "description": "Multiplier on the --stagger token between two cells (default 1)."
+        },
+        {
+          "name": "showOrder",
+          "type": "boolean",
+          "required": false,
+          "description": "Print each cell's place in the order on it, blueprint style."
+        },
+        {
+          "name": "grid",
+          "type": "boolean",
+          "required": false,
+          "description": "Draw the background grid."
+        },
+        {
+          "name": "sound",
+          "type": "boolean",
+          "required": false,
+          "description": "Play a short note per cell, pitch rising with the step (default off)."
+        },
+        {
+          "name": "still",
+          "type": "number",
+          "required": false,
+          "description": "Show the first fraction (0–1) of cells, fixed: for docs and screenshots."
+        },
+        {
+          "name": "onGrown",
+          "type": "() => void",
+          "required": false,
+          "description": "Called once the last cell has appeared."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class on the frame."
+        }
+      ]
     },
     "PlanStatus": {
       "kind": "type",
