@@ -55,6 +55,8 @@ const INTERNAL = {
   'metric-tile': 'MetricCard variant="tile" 的瓦片本体（原 SparkTile 的画法）与它的几何 sparkTileShape。',
   'gravity-model':
     'GravityLetters 的纯物理：掉落（重力、地面与墙的反弹、摩擦、静止判定）与回位（弹簧把每个字拉回原位）。',
+  'agent-map-model':
+    'AgentMap 的纯函数（#373）：像素场的整理与画法选择（超过 64 × 64 格用 canvas）、网格坐标换算、名字标签的避让布局与密度上限。',
   'holo-depth-model':
     'HoloDepth 的纯几何（#371）：累计量、清洗与空态、相机 yaw / pitch 与透视投影、视差的上限与收回、整幅线框场景的路径。',
   split: '文字动效共用的切分：按字、词（Intl.Segmenter，中文按词）、行切成片段，保留空白。',

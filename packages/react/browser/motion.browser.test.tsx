@@ -30,6 +30,7 @@ import { PixelBrushCanvasUsage } from '../gallery/usage/PixelBrushCanvasUsage.ts
 import { DrawingCursorUsage } from '../gallery/usage/DrawingCursorUsage.tsx'
 import { HolographicFoilUsage } from '../gallery/usage/HolographicFoilUsage.tsx'
 import { HoloDepthUsage } from '../gallery/usage/HoloDepthUsage.tsx'
+import { AgentMapUsage } from '../gallery/usage/AgentMapUsage.tsx'
 import { EmbossSurfaceUsage } from '../gallery/usage/EmbossSurfaceUsage.tsx'
 import { MagneticFieldUsage } from '../gallery/usage/MagneticFieldUsage.tsx'
 import { BorderBeamUsage } from '../gallery/usage/BorderBeamUsage.tsx'
@@ -167,6 +168,7 @@ for (const theme of ['graphite', 'console'] as const) {
     test('drawing-cursor', () => shot('drawing-cursor', <DrawingCursorUsage />))
     test('holographic-foil', () => shot('holographic-foil', <HolographicFoilUsage />))
     test('holo-depth', () => shot('holo-depth', <HoloDepthUsage />))
+    test('agent-map', () => shot('agent-map', <AgentMapUsage />))
     test('emboss-surface', () => shot('emboss-surface', <EmbossSurfaceUsage />))
     test('magnetic-field', () => shot('magnetic-field', <MagneticFieldUsage />))
     // skipped: beam keeps animating under reduced motion; no stable frame

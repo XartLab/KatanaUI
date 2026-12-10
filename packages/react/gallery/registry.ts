@@ -11222,6 +11222,37 @@ export const PAGES: readonly DocPage[] = [
     keys: [],
   },
   {
+    id: 'agent-map',
+    group: 'motion',
+    cardHeight: 420,
+    title: 'AgentMap 动态地图',
+    summary:
+      'KATANA 24 小时自动化监控的一块面：像素场按 空闲 / 在跑 / 新改动 / 出错 给每格上色（lib/severity 的 neutral / ok / warn / danger），上面散着带名字的参与者（agent、策略、worker），下面 1 到 3 个滚动计数和最近几条动态，一眼看出谁在动、动了什么。参与者换位置用 settle 弹簧滑过去，名字标签自动避让（不出界、互不压住，挤不下的收进「+N」）。放进运行中心、首页。功能照 Dash 的 IconMCP 动效卡，样子与动法是我们的。',
+    exports: ['AgentMap'],
+    propParts: [{ part: 'AgentMap' }],
+    states: [
+      '像素场：方点 4px、点距 6px（点阵签名，同 DotMatrix）；空闲格不透明度 0.28，其余三态实色；格数 ≤ 4096（64 × 64）用 SVG（每种状态一条 path），超过用 canvas。',
+      '参与者：8px 圆点（状态色，外描一圈底色）加名字胶囊（高 18px，名字最宽 132px，超出省略号）；位置变化时圆点、胶囊、引线一起用 settle 弹簧滑过去。',
+      '标签避让：首选圆点右边；贴右边翻到左边；压住别人先上下错开 1 到 3 格（一格 21px）再换边，错开时画一条引线；全都压住就折叠，名字收进角上的「+N」。按 agents 的顺序放，前面的先占位。',
+      '悬停、聚焦或选中一个参与者：它的标签描边提亮、盖在最上面（折叠的也临时画出来），其余圆点与标签降到 35% 不透明度。',
+      '计数：RollingText 逐位滚动，tabular-nums；值的盒子右对齐、至少留 7 个字宽，999 → 1,000 时后面的说明不动。',
+      '最近动态：新的一条从上方 6px 处淡入落下、错峰 staggerDelay（30ms 一步，最多错 6 项）；超过 maxActivity 条的用 exit 令牌淡出，其余 layout 弹簧补位。',
+      '高频刷新（距上一次同类变化不到 1 秒）或减少动态效果（data-motion=reduce）：参与者直接到位、动态不进场不补位；RollingText 1 秒内也不重复滚。',
+      '空数据：没有格子时显示 labels.empty（role=status）；坐标不是有限数的参与者不画；计数不是有限数写「—」。',
+    ],
+    donts: [
+      '不要拿它代替告警：出错格与出错参与者只是着色，要人处理的事走 Alert / Toast。',
+      '不要塞几百个参与者：标签放不下会折进「+N」，读不出谁是谁；分区或换表格。',
+      '不要每帧推数据：1 秒内的多次更新不播动效，直接到位，推得再快也看不到滑动。',
+    ],
+    composition:
+      'AgentMap（section，读屏名 = labels.title）\n  div（像素场 + 参与者）\n    svg 或 canvas（像素格，aria-hidden）\n    svg（引线，aria-hidden）\n    button × 参与者（圆点，aria-pressed）\n    span × 标签（aria-hidden）\n    span（+N）\n  ul（计数）\n    li：图标 + RollingText + 说明\n  div（role=log，aria-live=polite）\n    ul（最近动态）',
+    keys: [
+      ['Tab / Shift+Tab', '在参与者之间移动（按 agents 的顺序），聚焦的那个提亮'],
+      ['Enter / 空格', '选中或取消选中聚焦的参与者'],
+    ],
+  },
+  {
     id: 'holo-depth',
     group: 'motion',
     cardHeight: 380,
