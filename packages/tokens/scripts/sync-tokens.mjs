@@ -120,6 +120,9 @@ for (const name of ['dur-flash', 'dur-enter', 'dur-reorder']) {
 }
 fullMotion.push('  --k-motion: 1;', '  --k-motion-fade: 1;')
 lines.push(...fullMotion.filter((line) => !/--(dur-flash|dur-enter|dur-reorder):/.test(line)))
+// motion 组里写了 reducedMotion 的 token（--stagger、--dur-shake…，#350）：:root 已由上面的分组循环写过，这里只进开关的两档。
+const switched = tokens.motion.tokens.filter((token) => token.reducedMotion !== undefined)
+fullMotion.push(...switched.map((token) => `  --${token.name}: ${cssValue(token.value)};`))
 
 // Foundation 与 characteristics（#1943，照 Salt 的三层）：不分主题，都生成在 :root；characteristics 只引用 palette 与 foundation。
 for (const group of [tokens.foundation, tokens.characteristics]) {
@@ -164,6 +167,7 @@ const reducedMotion = [
   ...['dur-flash', 'dur-enter', 'dur-reorder'].map((name) => `  --${name}: 0s;`),
   '  --k-motion: 0;',
   '  --k-motion-fade: 0;',
+  ...switched.map((token) => `  --${token.name}: ${cssValue(token.reducedMotion)};`),
 ]
 // 值里引用弹簧变量的 token（--press-release-* = var(--dur-snappy)…）在声明处就算死了，开关的每一档要重新声明一次，才会跟着这一档的弹簧走。
 const motionDependents = groups
