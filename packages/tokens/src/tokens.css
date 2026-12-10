@@ -158,6 +158,9 @@
   --dur-exit: 120ms;
   --ease-hover: cubic-bezier(0, 0, 0.58, 1);
   --dur-hover: 120ms;
+  --dur-spin: 1000ms;
+  --stagger: 30ms;
+  --dur-shake: 360ms;
   --press-sink: 2px;
   --press-dur: var(--dur-hover);
   --press-ease: var(--ease-hover);
@@ -606,6 +609,8 @@
   --dur-reorder: 240ms;
   --k-motion: 1;
   --k-motion-fade: 1;
+  --stagger: 30ms;
+  --dur-shake: 360ms;
   --press-release-dur: var(--dur-snappy);
   --press-release-ease: var(--ease-snappy);
 }
@@ -621,6 +626,8 @@
   --dur-reorder: 0s;
   --k-motion: 0;
   --k-motion-fade: 0;
+  --stagger: 0s;
+  --dur-shake: 0s;
   --press-release-dur: var(--dur-snappy);
   --press-release-ease: var(--ease-snappy);
 }
@@ -637,6 +644,8 @@
     --dur-reorder: 0s;
     --k-motion: 0;
     --k-motion-fade: 0;
+    --stagger: 0s;
+    --dur-shake: 0s;
     --press-release-dur: var(--dur-snappy);
     --press-release-ease: var(--ease-snappy);
   }
@@ -654,6 +663,8 @@
     --dur-reorder: 240ms;
     --k-motion: 1;
     --k-motion-fade: 1;
+    --stagger: 30ms;
+    --dur-shake: 360ms;
     --press-release-dur: var(--dur-snappy);
     --press-release-ease: var(--ease-snappy);
   }
