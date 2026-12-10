@@ -3963,8 +3963,8 @@
   transition-duration: var(--tw-duration, var(--dur-hover));
 }
 
-.transition-\[scale\] {
-  transition-property: scale;
+.transition-\[padding\] {
+  transition-property: padding;
   transition-timing-function: var(--tw-ease, var(--ease-hover));
   transition-duration: var(--tw-duration, var(--dur-hover));
 }
@@ -34760,15 +34760,16 @@ button.k-consensus-hash:focus-visible {
 [data-slot="button-dot"] {
   border-radius: var(--radius-pill);
   background: var(--signal-orange);
+  clip-path: inset(4px 0 round 4px);
   width: 8px;
-  height: 8px;
-  transition: scale var(--dur-snappy) var(--ease-snappy);
+  height: 16px;
+  transition: clip-path var(--dur-snappy) var(--ease-snappy);
   display: inline-block;
 }
 
 @media (hover: hover) and (pointer: fine) {
   [data-effect="dot-morph"]:not(:disabled):hover [data-slot="button-dot"] {
-    scale: 1 2;
+    clip-path: inset(0 1px round 3px);
   }
 }
 

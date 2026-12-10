@@ -6,7 +6,7 @@ import { cn } from '../lib/cn.ts'
 import { focusRing } from '../lib/focus.ts'
 import { exit, snappy } from '../lib/motion.ts'
 
-// 悬浮导航条：一条胶囊浮在内容上，当前项底下一块底块用 layoutId 滑到点中的项；往下滚时条整体淡出上移让路，往回滚立即出来，滚过 120px 后整条缩到 0.95（#353：缩放走 transform 的 scale、--dur-snappy，不再过渡 padding、不动排版）。
+// 悬浮导航条：一条胶囊浮在内容上，当前项底下一块底块用 layoutId 滑到点中的项；往下滚时条整体淡出上移让路，往回滚立即出来，滚过 120px 后收紧内边距（--dur-snappy 弹簧）。不用整条 scale 0.95：会连字一起缩、发虚（#367 审查）；这是单个浮条、滚过 120px 才变一次，过渡 padding 的那次重排可以接受。
 // 让路用 exit（--dur-exit / --ease-exit），回来用 snappy 弹簧（#353：只用令牌）。
 // 用在研究报告、长文档页的页内跳转；整个应用的导航用 SideNav。滚动容器由 containerRef 指定（不传就是窗口）。
 // 隐藏的缓动与阈值是原件的常量；底块弹簧换成 snappy。读屏名 label 必填。
@@ -91,9 +91,9 @@ export function FloatingNavbar({
       transition={hidden ? exit : snappy}
       style={hidden ? { pointerEvents: 'none' } : undefined}
       className={cn(
-        'absolute inset-x-0 z-50 mx-auto flex w-fit items-center gap-1 rounded-[var(--radius-pill)] border border-alpha-white-8 bg-surface-3 shadow-[0_16px_48px_rgba(0,0,0,0.45)] backdrop-blur-md px-2 py-1.5 transition-[scale] duration-(--dur-snappy) ease-(--ease-snappy)',
+        'absolute inset-x-0 z-50 mx-auto flex w-fit items-center gap-1 rounded-[var(--radius-pill)] border border-alpha-white-8 bg-surface-3 shadow-[0_16px_48px_rgba(0,0,0,0.45)] backdrop-blur-md transition-[padding] duration-(--dur-snappy) ease-(--ease-snappy)', // motion-ok: 单个浮条低频收紧，缩放会连字一起缩，宁可过渡 padding
         position === 'top' ? 'top-4 origin-top' : 'bottom-4 origin-bottom',
-        shrunk && 'scale-95',
+        shrunk ? 'px-1.5 py-1' : 'px-2 py-1.5',
         className,
       )}
     >

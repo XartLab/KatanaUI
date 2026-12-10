@@ -103,18 +103,21 @@
 }
 
 /* 按钮效果（Button 的 effect 属性）。 */
-/* dot-morph：前面一颗点，悬停时拉成竖条。宽高固定 8 × 8、只动 scaleY（1 → 2，即 16 高，#353）：不动排版，按钮宽度与字的位置悬停前后不变。 */
+/* dot-morph：前面一颗点，悬停时拉成竖条（8 × 8 的圆点 → 6 × 16 的竖条）。
+   元素一直是 8 × 16、圆角拉满，用 clip-path 的 inset(… round) 裁出可见的那一截：两头始终是正圆，不像 scaleY 那样把圆头拉成椭圆；
+   只重绘、不重排，按钮宽度与字的位置悬停前后不变（#353，#367 审查）。 */
 [data-slot='button-dot'] {
   display: inline-block;
   width: 8px;
-  height: 8px;
+  height: 16px;
   border-radius: var(--radius-pill);
   background: var(--signal-orange);
-  transition: scale var(--dur-snappy) var(--ease-snappy);
+  clip-path: inset(4px 0 round 4px);
+  transition: clip-path var(--dur-snappy) var(--ease-snappy);
 }
 @media (hover: hover) and (pointer: fine) {
   [data-effect='dot-morph']:not(:disabled):hover [data-slot='button-dot'] {
-    scale: 1 2;
+    clip-path: inset(0 1px round 3px);
   }
 }
 /* clip-corners：四个角切掉，悬停时切口变大。--k-cut 注册成长度才能被 transition 补间。 */

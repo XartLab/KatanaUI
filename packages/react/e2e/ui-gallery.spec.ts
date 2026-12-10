@@ -8682,8 +8682,12 @@ for (const theme of THEMES) {
       const dot = dotButton.locator('[data-slot="button-dot"]')
       expect(Math.round((await dot.boundingBox())!.width)).toBe(8)
       expect(Math.round((await dotButton.boundingBox())!.height)).toBe(30)
+      // 元素一直 8 × 16，可见部分由 clip-path 裁：静止只露中间 8 × 8 的圆点，悬停露出 6 × 16 的竖条（两头保持正圆，#367）。
+      expect(Math.round((await dot.boundingBox())!.height)).toBe(16)
+      await expect(dot).toHaveCSS('clip-path', /inset\(4px 0px round 4px\)/)
       await dotButton.hover()
-      await expect.poll(async () => Math.round((await dot.boundingBox())!.height), { timeout: 3000 }).toBe(16)
+      await expect(dot).toHaveCSS('clip-path', /inset\(0px 1px round 3px\)/, { timeout: 3000 })
+      expect(Math.round((await dot.boundingBox())!.width)).toBe(8)
       expect(Math.round((await dotButton.boundingBox())!.height)).toBe(30)
       // clip-corners
       const clip = area.locator('[data-gallery-clip]')
