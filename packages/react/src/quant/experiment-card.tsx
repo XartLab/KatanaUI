@@ -178,12 +178,12 @@ export function ExperimentCard({
               variant.confidence === undefined ? null : labels.confidence(variant.confidence),
             ].filter((item) => item !== null)
             return (
-              <button /* motion-ok: 整行可点的表格行（实验列表行），不下沉 */
+              <button
                 key={variant.id}
                 type="button"
                 role="radio"
                 aria-checked={variant.id === winnerId}
-                className="k-xp-row"
+                className="k-press-flat k-xp-row"
                 data-slot="experiment-variant"
                 data-id={variant.id}
                 data-control={isBase ? '' : undefined}

@@ -134,10 +134,11 @@ export function HoldToConfirm({
 
   return (
     <>
+      {/* motion-ok: 不可撤动作的确认，gamefeel §2 不给按下的重量感；长按本身有填充反馈 */}
       <button
         ref={button}
         type="button"
-        className={cn('k-press', 'k-hold', className)}
+        className={cn('k-hold', className)}
         data-tone={tone === 'default' ? 'neutral' : tone}
         data-phase={phase}
         data-progress="0.000"
