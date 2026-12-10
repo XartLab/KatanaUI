@@ -389,6 +389,11 @@
           "target": "~/src/katana/ui/theme/hold-to-confirm.css"
         },
         {
+          "path": "src/theme/holo-depth.css",
+          "type": "registry:file",
+          "target": "~/src/katana/ui/theme/holo-depth.css"
+        },
+        {
           "path": "src/theme/horizon-chart.css",
           "type": "registry:file",
           "target": "~/src/katana/ui/theme/horizon-chart.css"
@@ -6870,6 +6875,42 @@
           "path": "src/motion/effect/emboss-surface.tsx",
           "type": "registry:component",
           "target": "~/src/katana/ui/motion/effect/emboss-surface.tsx"
+        }
+      ]
+    },
+    {
+      "name": "holo-depth-model",
+      "type": "registry:lib",
+      "title": "Holo Depth Model",
+      "description": "HoloDepth 的纯几何（#371）：累计量、清洗与空态、相机 yaw / pitch 与透视投影、视差的上限与收回、整幅线框场景的路径。",
+      "files": [
+        {
+          "path": "src/motion/effect/holo-depth-model.ts",
+          "type": "registry:lib",
+          "target": "~/src/katana/ui/motion/effect/holo-depth-model.ts"
+        }
+      ]
+    },
+    {
+      "name": "holo-depth",
+      "type": "registry:component",
+      "title": "Holo Depth",
+      "description": "把一串 L2 快照（新的在后）排成 2.5D 全息线框盘口书：x 是档位、y 是累计量、z 是时间，投在一座投影台上，发光、扫描线、闪烁、底座虚线环在转；指针在台面上移动时相机绕物体小幅转（yaw ±0.14、pitch ±0.07 弧度，settle 弹簧），三层 HUD 卡按深度 0.35 / 0.7 / 1 反向平移最多 18px，最近一层虚焦。两套色调 cyan、amber，颜色只读 --k-holo-*。展示件：首页、大屏、营销页用，不进盯盘界面。改自 XartLab/design-pipeline 的 holo-depth.cjs / holo-space.cjs。",
+      "dependencies": [
+        "motion@14.9.0"
+      ],
+      "registryDependencies": [
+        "@katana/cn",
+        "@katana/holo-depth-model",
+        "@katana/motion",
+        "@katana/motion-preference",
+        "@katana/spring"
+      ],
+      "files": [
+        {
+          "path": "src/motion/effect/holo-depth.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/motion/effect/holo-depth.tsx"
         }
       ]
     },

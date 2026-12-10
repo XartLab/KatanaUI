@@ -15,6 +15,7 @@ import {
   DrawingCursor,
   EmbossSurface,
   GravityStars,
+  HoloDepth,
   HolographicFoil,
   LiquidMetal,
   MagneticField,
@@ -33,6 +34,7 @@ import {
   type DitherAlgorithm,
   type DrawingCursorHandle,
   type EmbossSurfaceVariant,
+  type HoloDepthLabels,
   type HolographicFoilPattern,
   type LiquidMetalVariant,
   type PixelBrushCanvasLabels,
@@ -40,6 +42,7 @@ import {
   type ShaderRevealVariant,
 } from '../../src/index.ts'
 import { LiveToggle } from '../LiveToggle.tsx'
+import { advanceHoloSim, HOLO_LEVELS, startHoloSim, worstHoloSnapshots } from '../holo-sim.ts'
 import { makeRng, useLiveEnabled, useLiveTicker } from '../live-sim.ts'
 import { Cell, Row } from './parts.tsx'
 
@@ -588,6 +591,109 @@ export function HolographicFoilDemo() {
           </strong>
         </div>
       </HolographicFoil>
+    </div>
+  )
+}
+
+// —— HoloDepth：模拟快照（固定种子 43，生成逻辑照原件 holo-depth.cjs），实时开关打开时每 1.2 秒追加一刻 ——
+export const HOLO_LABELS: HoloDepthLabels = {
+  title: 'HOLO · DEPTH',
+  simBadge: 'SIM',
+  note: 'SIMULATED BOOK · NOT MARKET DATA',
+  book: 'BOOK',
+  bidSize: 'BID SIZE',
+  askSize: 'ASK SIZE',
+  imbalance: 'IMBALANCE',
+  mid: 'MID',
+  depth: 'DEPTH',
+  levels: 'LEVELS',
+  snapshots: 'SNAPSHOTS',
+  wall: 'WALL',
+  feed: 'FEED',
+  tape: 'TAPE',
+  last: 'LAST',
+  empty: '没有可画的快照：至少要 2 个有效时刻、1 档。',
+}
+const HOLO_AMBER_LABELS: HoloDepthLabels = { ...HOLO_LABELS, title: 'DEPTH / 深度' }
+const HOLO_FEED = [
+  ['SOURCE', 'SIMULATED'],
+  ['SEED', '43'],
+  ['TICK', '1.2 S'],
+] as const
+const HOLO_WALLS = [{ side: 'ask', level: 6, label: 'ASK WALL · L6 × 3.0' }] as const
+const HOLO_WORST = worstHoloSnapshots()
+const HOLO_WORST_WALLS = [
+  { side: 'bid', level: 50, label: 'BID WALL · L50（最远一档）' },
+  { side: 'ask', level: 99, label: '越界的档位：不画' },
+] as const
+const formatCoin = (value: number) => value.toFixed(8)
+const formatHuge = (value: number) => (value >= 1e6 ? `${(value / 1e9).toFixed(2)}B` : value.toFixed(2))
+
+/** 示例标题在上、件在下（Row 把标题放左边，宽件会被挤窄）。 */
+function HoloCase({ name, children }: { name: string; children: ReactNode }) {
+  return (
+    <div className="gal-stack" style={{ gap: 6, width: '100%' }}>
+      <span className="gal-cap" style={{ width: 'auto' }}>
+        {name}
+      </span>
+      {children}
+    </div>
+  )
+}
+
+function HoloLive({ tone }: { tone: 'cyan' | 'amber' }) {
+  const { state } = useLiveTicker(
+    () => startHoloSim(),
+    (sim) => advanceHoloSim(sim),
+    { intervalMs: 1200 },
+  )
+  return (
+    <HoloDepth
+      labels={tone === 'amber' ? HOLO_AMBER_LABELS : HOLO_LABELS}
+      levels={HOLO_LEVELS}
+      snapshots={state.snapshots}
+      feed={HOLO_FEED}
+      symbol="600519.XSHG"
+      tone={tone}
+      walls={HOLO_WALLS}
+    />
+  )
+}
+
+export function HoloDepthDemo() {
+  return (
+    <div className="gal-stack" data-gallery-motion="holo-depth" style={{ width: '100%', maxWidth: 960, gap: 16 }}>
+      <Row>
+        <LiveToggle labels={LIVE_LABELS} />
+        <span className="gal-note">
+          指针在台面上移动：相机小幅绕物体转，三层 HUD
+          卡按深度反向平移，最近一层虚焦；移开回正中。展示件，不进盯盘界面。
+        </span>
+      </Row>
+      <HoloCase name="青色（tone=cyan，实验台底）">
+        <HoloLive tone="cyan" />
+      </HoloCase>
+      <HoloCase name="琥珀（tone=amber，太空底）">
+        <HoloLive tone="amber" />
+      </HoloCase>
+      <HoloCase name="最坏情况：8 位小数、50 档、单侧全 0、NaN 与负数、1e12 的量、一刻停牌、超长 *ST 名；下面一排是空、只有 1 个有效时刻、0 档三种空态">
+        <div data-gallery-worst="" style={{ display: 'grid', gap: 12, width: '100%' }}>
+          <HoloDepth
+            formatPrice={formatCoin}
+            formatSize={formatHuge}
+            labels={HOLO_LABELS}
+            levels={50}
+            snapshots={HOLO_WORST}
+            symbol="*ST 长江三峡能源装备制造股份有限公司（退市整理期）"
+            walls={HOLO_WORST_WALLS}
+          />
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12 }}>
+            <HoloDepth labels={HOLO_LABELS} levels={10} snapshots={[]} />
+            <HoloDepth labels={HOLO_LABELS} levels={10} snapshots={[{ mid: 1, bid: [1], ask: [1] }]} tone="amber" />
+            <HoloDepth labels={HOLO_LABELS} levels={0} snapshots={HOLO_WORST.slice(0, 3)} />
+          </div>
+        </div>
+      </HoloCase>
     </div>
   )
 }

@@ -55,6 +55,8 @@ const INTERNAL = {
   'metric-tile': 'MetricCard variant="tile" 的瓦片本体（原 SparkTile 的画法）与它的几何 sparkTileShape。',
   'gravity-model':
     'GravityLetters 的纯物理：掉落（重力、地面与墙的反弹、摩擦、静止判定）与回位（弹簧把每个字拉回原位）。',
+  'holo-depth-model':
+    'HoloDepth 的纯几何（#371）：累计量、清洗与空态、相机 yaw / pitch 与透视投影、视差的上限与收回、整幅线框场景的路径。',
   split: '文字动效共用的切分：按字、词（Intl.Segmenter，中文按词）、行切成片段，保留空白。',
   'agent-avatar-model': 'AgentAvatar 的纯逻辑：名字取首字、按 id 稳定取色调、状态到光环的映射。',
   'ai-context-model': 'AiContextMeter 的纯逻辑：用量比例、80% 琥珀与 95% 红的分档、数字缩写。',
@@ -257,9 +259,14 @@ function collectItems() {
       .filter(isCode)
       .map((f) => `src/motion/transition/shader-reveal/${f}`),
   )
+  // 件一个文件一项；同目录的纯函数模型（*-model.ts，如 effect/holo-depth-model.ts）也一个文件一项，type 是 lib。
   for (const dir of ['transition', 'background', 'effect', 'media', 'icon', 'surface'])
-    for (const f of listDir(`src/motion/${dir}`).filter((f) => isCode(f) && f.endsWith('.tsx')))
-      add(f.replace(/\.[^.]+$/, ''), 'registry:component', [`src/motion/${dir}/${f}`])
+    for (const f of listDir(`src/motion/${dir}`).filter(
+      (f) => isCode(f) && (f.endsWith('.tsx') || f.endsWith('-model.ts')),
+    ))
+      add(f.replace(/\.[^.]+$/, ''), f.endsWith('.tsx') ? 'registry:component' : 'registry:lib', [
+        `src/motion/${dir}/${f}`,
+      ])
   if (existsSync(join(pkgDir, 'src/quant'))) {
     byFile('src/quant', 'registry:component', (f) => isCode(f) && f !== 'index.ts')
   }

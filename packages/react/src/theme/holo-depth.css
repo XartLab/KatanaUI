@@ -1,0 +1,336 @@
+/* SPDX-License-Identifier: MIT */
+/* HoloDepth 全息盘口深度（#371，src/motion/effect/holo-depth.tsx）。
+   改自 XartLab/design-pipeline examples/computed-sheets-kit/build/holo-depth.cjs（青）与 holo-space.cjs（琥珀）的样式：
+   发光（两层高斯模糊叠加 screen，低分辨率画）、色差残影、扫描线、扫光、闪烁、转圈的虚线环、HUD 卡的切角框。
+   颜色只读 --k-holo-<tone>-* characteristics（tokens.json，展示件专用、不分主题：全息件自带深色台面），中间色用 color-mix 混出。
+   装饰循环的周期都是 --dur-spin 的整数倍；减少动态效果走显式开关 data-motion（tokens.css 的 data-motion 块）：
+   关键帧的幅度乘 --k-motion，归零时两端相同、画面静止。这里不直接写 prefers-reduced-motion。 */
+
+.k-holo {
+  --hd-line: var(--k-holo-cyan-foreground);
+  --hd-ink: var(--k-holo-cyan-bold-foreground);
+  --hd-wall: var(--k-holo-cyan-accent-foreground);
+  --hd-deep: var(--k-holo-cyan-background);
+  --hd-void: var(--k-holo-cyan-sunken-background);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  container-type: inline-size;
+  background: radial-gradient(
+    75% 75% at 55% 62%,
+    var(--hd-deep) 0%,
+    color-mix(in oklch, var(--hd-deep) 45%, var(--hd-void)) 50%,
+    var(--hd-void) 100%
+  );
+  color: var(--hd-line);
+  font: var(--text-caption) var(--font-mono);
+  user-select: none;
+}
+.k-holo[data-tone='amber'] {
+  --hd-line: var(--k-holo-amber-foreground);
+  --hd-ink: var(--k-holo-amber-bold-foreground);
+  --hd-wall: var(--k-holo-amber-accent-foreground);
+  --hd-deep: var(--k-holo-amber-background);
+  --hd-void: var(--k-holo-amber-sunken-background);
+}
+
+.k-holo-svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  overflow: visible;
+}
+/* 线框的三张 svg 叠在一个层里：整层闪烁（HTML 上的 opacity，合成器做），发光与芯用 screen 叠加。 */
+.k-holo-stage {
+  position: absolute;
+  inset: 0;
+}
+.k-holo-glow {
+  transform-origin: 0 0;
+  mix-blend-mode: screen;
+  will-change: transform;
+}
+.k-holo-core {
+  mix-blend-mode: screen;
+}
+/* 在转的两个环单独一张、单独一层：它每帧重画不牵动发光层。 */
+.k-holo-anim {
+  will-change: transform;
+}
+.k-holo-svg .hd-stroke {
+  fill: none;
+  stroke: var(--hd-line);
+}
+.k-holo-svg .hd-ink {
+  fill: none;
+  stroke: var(--hd-ink);
+}
+.k-holo-svg .hd-wall {
+  fill: var(--hd-wall);
+  fill-opacity: 0.18;
+  stroke: var(--hd-wall);
+  stroke-opacity: 0.8;
+}
+.k-holo-svg .hd-wall-stem {
+  fill: none;
+  stroke: var(--hd-wall);
+  stroke-opacity: 0.5;
+}
+.k-holo-svg .hd-fill {
+  fill: var(--hd-line);
+}
+.k-holo-svg .hd-dot {
+  fill: var(--hd-ink);
+}
+.k-holo-svg .hd-beam-from {
+  stop-color: var(--hd-line);
+  stop-opacity: 0.35;
+}
+.k-holo-svg .hd-beam-to {
+  stop-color: var(--hd-line);
+  stop-opacity: 0;
+}
+.k-holo-svg .hd-planet {
+  fill: var(--hd-deep);
+  stroke: var(--hd-line);
+}
+.k-holo-svg .hd-band {
+  fill: none;
+  stroke: color-mix(in oklch, var(--hd-line) 40%, var(--hd-void));
+}
+.k-holo-svg text {
+  fill: var(--hd-line);
+  font: 400 10px var(--font-mono);
+}
+.k-holo-svg text.hd-call {
+  fill: var(--hd-ink);
+  font: 500 12px var(--font-mono);
+  letter-spacing: 0.1em;
+}
+.k-holo-svg text.hd-call-wall {
+  fill: var(--hd-wall);
+}
+.k-holo-svg .hd-ghost {
+  /* 色差残影：原件的 hue-rotate(160deg)，青色转成偏红、琥珀转成偏青，错开 2px。 */
+  filter: hue-rotate(160deg);
+  mix-blend-mode: screen;
+}
+
+/* 全息体的闪烁：原件 3.2 秒一轮、steps 硬切。 */
+.k-holo-flick {
+  /* motion-ok: 全息投影的闪烁是装饰循环，steps(1) 硬切是要的；周期 3 × --dur-spin，减少动态效果时幅度乘 --k-motion 归零 */
+  animation: k-holo-flick calc(var(--dur-spin) * 3) steps(1, end) infinite;
+}
+@keyframes k-holo-flick {
+  48% {
+    opacity: calc(1 - 0.18 * var(--k-motion));
+  }
+  49% {
+    opacity: 1;
+  }
+  73% {
+    opacity: calc(1 - 0.07 * var(--k-motion));
+  }
+  74% {
+    opacity: 1;
+  }
+}
+
+/* 底座外圈一道虚线环，虚线沿椭圆走，读起来是底座在转。 */
+.k-holo-spin-ring {
+  stroke-dasharray: 2 6;
+  /* motion-ok: 底座旋转是装饰循环，匀速是要的；周期 8 × --dur-spin，减少动态效果时位移乘 --k-motion 归零 */
+  animation: k-holo-dash calc(var(--dur-spin) * 8) linear infinite;
+}
+@keyframes k-holo-dash {
+  to {
+    stroke-dashoffset: calc(-64px * var(--k-motion));
+  }
+}
+
+/* LAST 落点外的一圈虚线，绕自己转。 */
+.k-holo-spin {
+  transform-box: fill-box;
+  transform-origin: center;
+  /* motion-ok: 落点外圈旋转是装饰循环，匀速是要的；周期 6 × --dur-spin，减少动态效果时角度乘 --k-motion 归零 */
+  animation: k-holo-spin calc(var(--dur-spin) * 6) linear infinite;
+}
+@keyframes k-holo-spin {
+  to {
+    rotate: calc(360deg * var(--k-motion));
+  }
+}
+
+/* 扫描线与一道从上往下扫的光：HTML 叠层，不进 SVG 的发光层（发光层每帧重算模糊很贵）。 */
+.k-holo-scan {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--hd-void) 18%, transparent) 0 1.4px,
+    transparent 1.4px 4px
+  );
+}
+.k-holo-sweep {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  translate: 0 -10%;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--hd-line) 6%, transparent) 0 8%, transparent 8%);
+  /* motion-ok: 扫光是装饰循环，匀速是要的；周期 5 × --dur-spin，减少动态效果时位移乘 --k-motion 归零、停在上方看不见 */
+  animation: k-holo-sweep calc(var(--dur-spin) * 5) linear infinite;
+}
+@keyframes k-holo-sweep {
+  to {
+    translate: 0 calc(-10% + 110% * var(--k-motion));
+  }
+}
+
+/* 左上角的标题与 SIM 标记。 */
+.k-holo-title {
+  position: absolute;
+  top: 5.5%;
+  left: 3.1%;
+  display: grid;
+  gap: 6px;
+  pointer-events: none;
+}
+.k-holo-title strong {
+  color: var(--hd-ink);
+  font: 400 clamp(14px, 2.4cqi, 30px) / 1 var(--font-mono);
+  letter-spacing: 0.24em;
+}
+.k-holo-title span {
+  color: var(--hd-line);
+  font-size: clamp(9px, 0.9cqi, 12px);
+  letter-spacing: 0.14em;
+}
+.k-holo-title b {
+  color: var(--hd-wall);
+  font-weight: 400;
+}
+
+/* HUD 卡：外层只管视差平移（motion 写 transform），内层管倾斜与切角框，排版不动。 */
+.k-holo-hud {
+  position: absolute;
+  pointer-events: none;
+}
+/* 位置照原件（1920×1080 上的坐标换成百分比）；深度只管虚实：远的淡、近的虚焦。 */
+.k-holo-hud[data-place='top-right'] {
+  top: 13%;
+  right: 6%;
+  width: clamp(150px, 16cqi, 300px);
+}
+.k-holo-hud[data-place='top-left'] {
+  top: 18%;
+  left: 5.7%;
+  width: clamp(168px, 19cqi, 360px);
+}
+.k-holo-hud[data-place='bottom-right'] {
+  top: 59%;
+  right: 7%;
+  width: clamp(160px, 18cqi, 340px);
+}
+.k-holo-hud[data-place='bottom-left'] {
+  bottom: -6%;
+  left: -3%;
+  width: clamp(220px, 32cqi, 620px);
+}
+.k-holo-hud[data-depth='far'] {
+  opacity: 0.6;
+}
+.k-holo-hud[data-depth='near'] {
+  opacity: 0.55;
+  filter: blur(clamp(2px, 0.3cqi, 5px));
+}
+.k-holo-card {
+  --hd-cut: 14px;
+  padding: 1px;
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--hd-cut)) 0,
+    100% var(--hd-cut),
+    100% 100%,
+    var(--hd-cut) 100%,
+    0 calc(100% - var(--hd-cut))
+  );
+  background: color-mix(in srgb, var(--hd-line) 70%, transparent);
+  transform: skewY(var(--hd-skew, 0deg));
+}
+.k-holo-card-body {
+  position: relative;
+  display: grid;
+  gap: 6px;
+  padding: 12px 14px 14px;
+  clip-path: inherit;
+  background: color-mix(in oklch, var(--hd-void) 82%, var(--hd-line) 6%);
+}
+.k-holo-card-body::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 35%;
+  height: 3px;
+  background: var(--hd-line);
+}
+.k-holo-card h3 {
+  margin: 0 0 2px;
+  overflow: hidden;
+  color: var(--hd-line);
+  font: 400 11px / 1.4 var(--font-mono);
+  letter-spacing: 0.16em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.k-holo-card dl {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 4px 12px;
+  margin: 0;
+  font: 400 10px / 1.4 var(--font-mono);
+  letter-spacing: 0.1em;
+}
+.k-holo-card dt {
+  color: var(--hd-line);
+  white-space: nowrap;
+}
+.k-holo-card dd {
+  margin: 0;
+  overflow: hidden;
+  color: var(--hd-ink);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 空态：台面照画，正中一行说明。 */
+.k-holo-empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  color: var(--hd-line);
+  font: var(--text-caption) var(--font-mono);
+  letter-spacing: 0.12em;
+  text-align: center;
+}
+
+/* 窄容器：只留左上那张盘口读数卡，挪到标题下面（标题与说明在窄处占得更高）。 */
+@container (max-width: 560px) {
+  .k-holo-hud[data-place='top-left'] {
+    top: 30%;
+    left: 4%;
+  }
+  .k-holo-hud[data-depth='far'],
+  .k-holo-hud[data-depth='near'],
+  .k-holo-hud[data-place='bottom-right'] {
+    display: none;
+  }
+}

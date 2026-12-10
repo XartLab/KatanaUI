@@ -10026,6 +10026,7 @@ const MOTION_FX_IDS = [
   'cursor-image-trail',
   'drawing-cursor',
   'emboss-surface',
+  'holo-depth',
   'holographic-foil',
   'magnetic-field',
   'parallax-layers',

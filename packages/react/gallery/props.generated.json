@@ -16410,6 +16410,12 @@
           "description": "Texts; required, the package carries no language."
         },
         {
+          "name": "formatPrice",
+          "type": "DerivativesFormats['formatPrice']",
+          "required": false,
+          "description": "Prices and basis; defaults to thousands separators and at most two decimals."
+        },
+        {
           "name": "loadingText",
           "type": "string",
           "required": false,
@@ -16432,12 +16438,6 @@
           "type": "DerivativesFormats['formatAmount']",
           "required": false,
           "description": "Volumes and open interest; defaults to an English compact number."
-        },
-        {
-          "name": "formatPrice",
-          "type": "DerivativesFormats['formatPrice']",
-          "required": false,
-          "description": "Prices and basis; defaults to thousands separators and at most two decimals."
         },
         {
           "name": "formatTime",
@@ -16545,6 +16545,12 @@
           "description": "Texts; required, the package carries no language."
         },
         {
+          "name": "formatPrice",
+          "type": "DerivativesFormats['formatPrice']",
+          "required": false,
+          "description": "Prices and basis; defaults to thousands separators and at most two decimals."
+        },
+        {
           "name": "loadingText",
           "type": "string",
           "required": false,
@@ -16567,12 +16573,6 @@
           "type": "DerivativesFormats['formatAmount']",
           "required": false,
           "description": "Volumes and open interest; defaults to an English compact number."
-        },
-        {
-          "name": "formatPrice",
-          "type": "DerivativesFormats['formatPrice']",
-          "required": false,
-          "description": "Prices and basis; defaults to thousands separators and at most two decimals."
         },
         {
           "name": "formatTime",
@@ -27766,6 +27766,309 @@
           "type": "string",
           "required": false,
           "description": ""
+        }
+      ]
+    },
+    "HoloDepth": {
+      "kind": "component",
+      "source": "src/motion/effect/holo-depth.tsx",
+      "props": [
+        {
+          "name": "snapshots",
+          "type": "readonly HoloDepthSnapshot[]",
+          "required": true,
+          "description": "L2 snapshots, oldest first."
+        },
+        {
+          "name": "levels",
+          "type": "number",
+          "required": true,
+          "description": "Levels drawn on each side (capped at 50)."
+        },
+        {
+          "name": "walls",
+          "type": "readonly HoloDepthWall[]",
+          "required": false,
+          "default": "NO_WALLS",
+          "description": "Levels to highlight as translucent prisms; the first one with a label gets a callout."
+        },
+        {
+          "name": "feed",
+          "type": "readonly (readonly [string, string])[]",
+          "required": false,
+          "description": "Rows for the far card (e.g."
+        },
+        {
+          "name": "symbol",
+          "type": "string",
+          "required": false,
+          "description": "Instrument shown in the book card title."
+        },
+        {
+          "name": "labels",
+          "type": "HoloDepthLabels",
+          "required": true,
+          "description": "Every visible string (title, HUD readouts, empty state); required, the package carries no language."
+        },
+        {
+          "name": "tone",
+          "type": "HoloDepthTone",
+          "required": false,
+          "default": "'cyan'",
+          "description": "Colour scheme."
+        },
+        {
+          "name": "backdrop",
+          "type": "'lab' | 'space'",
+          "required": false,
+          "description": "Backdrop behind the projector: a lab floor, or deep space with a planet limb."
+        },
+        {
+          "name": "formatPrice",
+          "type": "(value: number) => string",
+          "required": false,
+          "default": "defaultPrice",
+          "description": "Price formatter for the HUD and the LAST callout."
+        },
+        {
+          "name": "formatSize",
+          "type": "(value: number) => string",
+          "required": false,
+          "default": "defaultSize",
+          "description": "Size formatter for the HUD."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra classes for the root."
+        }
+      ]
+    },
+    "HoloDepthLabels": {
+      "kind": "type",
+      "source": "src/motion/effect/holo-depth.tsx",
+      "props": [
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": "Title in the top-left corner, e.g."
+        },
+        {
+          "name": "simBadge",
+          "type": "string",
+          "required": false,
+          "description": "Badge before the note, e.g."
+        },
+        {
+          "name": "note",
+          "type": "string",
+          "required": false,
+          "description": "Note under the title, e.g."
+        },
+        {
+          "name": "book",
+          "type": "string",
+          "required": true,
+          "description": "Book card title."
+        },
+        {
+          "name": "bidSize",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "askSize",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "imbalance",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "mid",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "depth",
+          "type": "string",
+          "required": true,
+          "description": "Depth card title and rows."
+        },
+        {
+          "name": "levels",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "snapshots",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "wall",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "feed",
+          "type": "string",
+          "required": false,
+          "description": "Far card title, shown only with `feed` rows."
+        },
+        {
+          "name": "tape",
+          "type": "string",
+          "required": true,
+          "description": "Near (defocused) card: the most recent mids."
+        },
+        {
+          "name": "last",
+          "type": "string",
+          "required": true,
+          "description": "Callout before the latest mid, e.g."
+        },
+        {
+          "name": "empty",
+          "type": "string",
+          "required": true,
+          "description": "Shown instead of the hologram when there is nothing to draw."
+        }
+      ]
+    },
+    "HoloDepthProps": {
+      "kind": "type",
+      "source": "src/motion/effect/holo-depth.tsx",
+      "props": [
+        {
+          "name": "snapshots",
+          "type": "readonly HoloDepthSnapshot[]",
+          "required": true,
+          "description": "L2 snapshots, oldest first."
+        },
+        {
+          "name": "levels",
+          "type": "number",
+          "required": true,
+          "description": "Levels drawn on each side (capped at 50)."
+        },
+        {
+          "name": "walls",
+          "type": "readonly HoloDepthWall[]",
+          "required": false,
+          "description": "Levels to highlight as translucent prisms; the first one with a label gets a callout."
+        },
+        {
+          "name": "feed",
+          "type": "readonly (readonly [string, string])[]",
+          "required": false,
+          "description": "Rows for the far card (e.g."
+        },
+        {
+          "name": "symbol",
+          "type": "string",
+          "required": false,
+          "description": "Instrument shown in the book card title."
+        },
+        {
+          "name": "labels",
+          "type": "HoloDepthLabels",
+          "required": true,
+          "description": "Every visible string (title, HUD readouts, empty state); required, the package carries no language."
+        },
+        {
+          "name": "tone",
+          "type": "HoloDepthTone",
+          "required": false,
+          "description": "Colour scheme."
+        },
+        {
+          "name": "backdrop",
+          "type": "'lab' | 'space'",
+          "required": false,
+          "description": "Backdrop behind the projector: a lab floor, or deep space with a planet limb."
+        },
+        {
+          "name": "formatPrice",
+          "type": "(value: number) => string",
+          "required": false,
+          "description": "Price formatter for the HUD and the LAST callout."
+        },
+        {
+          "name": "formatSize",
+          "type": "(value: number) => string",
+          "required": false,
+          "description": "Size formatter for the HUD."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra classes for the root."
+        }
+      ]
+    },
+    "HoloDepthSnapshot": {
+      "kind": "type",
+      "source": "src/motion/effect/holo-depth-model.ts",
+      "props": [
+        {
+          "name": "mid",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "bid",
+          "type": "readonly number[]",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "ask",
+          "type": "readonly number[]",
+          "required": true,
+          "description": ""
+        }
+      ]
+    },
+    "HoloDepthTone": {
+      "kind": "type",
+      "source": "src/motion/effect/holo-depth.tsx",
+      "props": []
+    },
+    "HoloDepthWall": {
+      "kind": "type",
+      "source": "src/motion/effect/holo-depth-model.ts",
+      "props": [
+        {
+          "name": "side",
+          "type": "'bid' | 'ask'",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "level",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "description": "墙旁的引线文字，如 `ASK WALL · L6`；不给就只画墙不出字。"
         }
       ]
     },

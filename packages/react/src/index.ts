@@ -942,6 +942,14 @@ export {
 export { DrawingCursor, type DrawingCursorHandle, type DrawingCursorProps } from './motion/effect/drawing-cursor.tsx'
 export { EmbossSurface, type EmbossSurfaceProps, type EmbossSurfaceVariant } from './motion/effect/emboss-surface.tsx'
 export {
+  HoloDepth,
+  type HoloDepthLabels,
+  type HoloDepthProps,
+  type HoloDepthSnapshot,
+  type HoloDepthTone,
+  type HoloDepthWall,
+} from './motion/effect/holo-depth.tsx'
+export {
   HolographicFoil,
   type HolographicFoilPattern,
   type HolographicFoilProps,

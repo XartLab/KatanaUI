@@ -214,6 +214,16 @@
   --k-motion: 1;
   --k-motion-fade: 1;
   --k-color-white: #ffffff;
+  --k-color-holo-cyan: #7fe9ff;
+  --k-color-holo-cyan-ink: #e8fbff;
+  --k-color-holo-cyan-deep: #0b2433;
+  --k-color-holo-cyan-void: #020507;
+  --k-color-holo-cyan-wall: #ffb347;
+  --k-color-holo-amber: #ff7a2a;
+  --k-color-holo-amber-ink: #ffe9d2;
+  --k-color-holo-amber-deep: #2a1208;
+  --k-color-holo-amber-void: #050202;
+  --k-color-holo-amber-wall: #ffe2b8;
   --k-actionable-background: var(--alpha-white-3);
   --k-actionable-background-hover: var(--alpha-white-6);
   --k-actionable-background-active: var(--alpha-white-9);
@@ -333,6 +343,16 @@
   --k-editable-subtle-borderColor: var(--alpha-white-8);
   --k-status-neutral-bold-borderColor: var(--alpha-white-12);
   --k-status-neutral-bold-background: var(--ink-100);
+  --k-holo-cyan-foreground: var(--k-color-holo-cyan);
+  --k-holo-cyan-bold-foreground: var(--k-color-holo-cyan-ink);
+  --k-holo-cyan-accent-foreground: var(--k-color-holo-cyan-wall);
+  --k-holo-cyan-background: var(--k-color-holo-cyan-deep);
+  --k-holo-cyan-sunken-background: var(--k-color-holo-cyan-void);
+  --k-holo-amber-foreground: var(--k-color-holo-amber);
+  --k-holo-amber-bold-foreground: var(--k-color-holo-amber-ink);
+  --k-holo-amber-accent-foreground: var(--k-color-holo-amber-wall);
+  --k-holo-amber-background: var(--k-color-holo-amber-deep);
+  --k-holo-amber-sunken-background: var(--k-color-holo-amber-void);
 }
 :root, [data-density='medium'] {
   --k-size-base: 30px;

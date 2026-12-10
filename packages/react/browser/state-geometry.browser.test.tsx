@@ -36,6 +36,7 @@ import { ORDER_TICKET_LABELS } from '../gallery/usage/OrderTicketUsage.tsx'
 import { AgentRecapUsage } from '../gallery/usage/AgentRecapUsage.tsx'
 import { AwaySummaryUsage } from '../gallery/usage/AwaySummaryUsage.tsx'
 import { DataGridUsage } from '../gallery/usage/DataGridUsage.tsx'
+import { HoloDepthUsage } from '../gallery/usage/HoloDepthUsage.tsx'
 import { mount } from './render.tsx'
 
 // render.tsx 在根上写 data-motion="system"；量的是默认的完整动效，每条先删、测完还原。
@@ -635,5 +636,103 @@ describe('多选：表头原地换成选中栏，表体不下移', () => {
     expect(rect(head)).toEqual(before)
     expect(document.activeElement).toBe(q('[data-slot="data-grid-body"]'))
     expect(q('[role="status"]').textContent).toBe('')
+  })
+})
+
+// HoloDepth（#371）：2.5D 视差只动 transform。三层 HUD 卡（远 0.35、中 0.7、近 1）按「深度 × 指针偏移」反向平移，件自己不动，指针离开归位。
+describe('视差：HoloDepth 的 HUD 卡按深度反向平移，件自身不动', () => {
+  /** 每张 HUD 卡相对件左上角的 left / top（外层 motion.div，只吃视差的 translate）；相对件量，指针移入时页面滚动不算位移。 */
+  const huds = () => {
+    const at = root().getBoundingClientRect()
+    return [...document.querySelectorAll<HTMLElement>('[data-slot="holo-depth-hud"]')].map((el) => {
+      const r = rect(el)
+      return { depth: el.dataset.depth!, left: r.left - at.left, top: r.top - at.top, width: r.width, height: r.height }
+    })
+  }
+  const root = () => q('[data-slot="holo-depth"]')
+  const mountHolo = async () => {
+    await mount(
+      <div style={{ width: 640 }}>
+        <HoloDepthUsage />
+      </div>,
+    )
+    await wait(200)
+  }
+  const moveTo = (fx: number, fy: number) => {
+    const box = root().getBoundingClientRect()
+    return userEvent.hover(root(), { position: { x: box.width * fx, y: box.height * fy } })
+  }
+
+  test('指针移到右下：三层 HUD 卡的位移按深度递增、方向朝左上，与深度成比例', async () => {
+    await mountHolo()
+    const before = huds()
+    expect(before.map((h) => h.depth).toSorted()).toEqual(['far', 'mid', 'mid', 'near'])
+    await moveTo(0.95, 0.95)
+    await wait(1500) // settle 弹簧 783ms，留余量
+    const after = huds()
+    const shift = after.map((h, i) => ({ depth: h.depth, dx: h.left - before[i]!.left, dy: h.top - before[i]!.top }))
+    const by = (depth: string) => shift.find((s) => s.depth === depth)!
+    const [far, mid, near] = [by('far'), by('mid'), by('near')]
+    for (const s of [far, mid, near]) {
+      expect(s.dx, `${s.depth} 往左（与指针相反）`).toBeLessThan(0)
+      expect(s.dy, `${s.depth} 往上（与指针相反）`).toBeLessThan(0)
+    }
+    expect(Math.abs(far.dx)).toBeLessThan(Math.abs(mid.dx))
+    expect(Math.abs(mid.dx)).toBeLessThan(Math.abs(near.dx))
+    // 与深度成比例：位移 ÷ 深度在三层之间差不到 1px（指针在 0.95 处，近层位移约 16px）。
+    const perDepth = [far.dx / 0.35, mid.dx / 0.7, near.dx / 1]
+    expect(Math.max(...perDepth) - Math.min(...perDepth)).toBeLessThan(1)
+    // 上限：最近一层不超过 18px。
+    expect(Math.abs(near.dx)).toBeLessThanOrEqual(18.5)
+  })
+
+  test('指针移动前后：件自身的 rect 不变，线框按新相机重算', async () => {
+    await mountHolo()
+    // 相对外框量：指针移入时页面可能滚动，滚动不算件在动。
+    const own = () => {
+      const r = rect(root())
+      const f = rect(q('[data-testid="frame"]'))
+      return { top: r.top - f.top, left: r.left - f.left, width: r.width, height: r.height }
+    }
+    const box = own()
+    const price = () => document.querySelector('[data-slot="holo-depth"] svg defs path.hd-ink')!.getAttribute('d')
+    const pathBefore = price()
+    await moveTo(0.1, 0.2)
+    const during: string[] = []
+    await sample(() => during.push(JSON.stringify(own())), 600)
+    await wait(900)
+    expect(new Set(during).size, '移动过程中每一帧 rect 都没变').toBe(1)
+    expect(own()).toEqual(box)
+    expect(price(), '相机转了，价格线换了一条').not.toBe(pathBefore)
+  })
+
+  test('减少动态效果（data-motion=reduce）：指针移动时 HUD 卡与线框都不动', async () => {
+    document.documentElement.dataset.motion = 'reduce'
+    await mountHolo()
+    const before = huds()
+    const price = () => document.querySelector('[data-slot="holo-depth"] svg defs path.hd-ink')!.getAttribute('d')
+    const pathBefore = price()
+    await moveTo(0.95, 0.95)
+    await wait(900)
+    expect(huds()).toEqual(before)
+    expect(price()).toBe(pathBefore)
+  })
+
+  test('指针离开：HUD 卡与相机都回到正中', async () => {
+    await mountHolo()
+    const before = huds()
+    const price = () => document.querySelector('[data-slot="holo-depth"] svg defs path.hd-ink')!.getAttribute('d')
+    const pathBefore = price()
+    await moveTo(0.9, 0.1)
+    await wait(1200)
+    expect(huds()).not.toEqual(before)
+    await userEvent.hover(document.body, { position: { x: 0, y: 0 }, force: true })
+    await wait(1800)
+    const after = huds()
+    after.forEach((h, i) => {
+      expect(Math.abs(h.left - before[i]!.left), `${h.depth} 横向归位`).toBeLessThan(0.5)
+      expect(Math.abs(h.top - before[i]!.top), `${h.depth} 纵向归位`).toBeLessThan(0.5)
+    })
+    expect(price(), '相机回到原位，价格线与初始一致').toBe(pathBefore)
   })
 })

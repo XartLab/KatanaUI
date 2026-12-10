@@ -14,11 +14,11 @@
 | --- | --- | --- | --- |
 | `className` | `string` | — | Extra class name on the card. |
 | `labels` * | `DerivativesLabels` | — | Texts; required, the package carries no language. |
+| `formatPrice` | `DerivativesFormats['formatPrice']` | — | Prices and basis; defaults to thousands separators and at most two decimals. |
 | `loadingText` | `string` | — | Text next to the loading marker. |
 | `emptyDescription` | `string` | — | Second line of the empty state (the title is labels.empty). |
 | `onPeriodChange` | `(kind: DerivativesKind, period: string) => void` | — | Called with the card's kind and the period just picked. |
 | `formatAmount` | `DerivativesFormats['formatAmount']` | — | Volumes and open interest; defaults to an English compact number. |
-| `formatPrice` | `DerivativesFormats['formatPrice']` | — | Prices and basis; defaults to thousands separators and at most two decimals. |
 | `formatTime` | `DerivativesFormats['formatTime']` | — | A bucket time in milliseconds; defaults to UTC `MM-DD HH:mm`. |
 | `chartHeight` | `number` | — | Height of the plot area in px; 168 by default. |
 | `annotations` | `Omit<AnnotationTrackProps, 'domain'>` | — | Event track under the plot; the domain follows the buckets. |

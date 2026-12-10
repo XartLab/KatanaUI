@@ -154,3 +154,8 @@ This package is licensed under the MIT License (see LICENSE).
 17. tick-stock-panel（https://github.com/shy3130/tick-stock-panel ，MIT，Copyright (c) 2026 tick-stock-panel contributors；2026-12-05 读 `frontend/src/components/dashboard/widgets.tsx` 的 `EmotionRadar`）
    `src/quant/radar-chart.tsx`、`radar-model.ts` 的画法参照它（轴从正上方顺时针、多边形刻度环、中心写总分）；只取画法，没有搬代码；缺数断开、对照多边形、窄格降级、键盘读轴是我们加的。
    Only the drawing approach of tick-stock-panel's EmotionRadar (MIT) is followed; no code is copied.
+18. design-pipeline（https://github.com/XartLab/design-pipeline ，我们自己的仓库，XartLab；2026-12-10 读，#371）
+   `src/motion/effect/holo-depth.tsx`、`holo-depth-model.ts`、`src/theme/holo-depth.css` 改自 XartLab/design-pipeline examples/computed-sheets-kit/build/holo-depth.cjs
+   （青色）与 holo-space.cjs（琥珀、太空底）：投影数学、帘线 / 肋线 / 价格线 / 卖墙棱柱 / 底座环与刻度的画法、发光与 HUD 卡的样子取自原件；
+   原件是静态 SVG 生成器，这里改成随容器缩放、随数据重画、随指针视差的活组件。文档站演示数据的生成逻辑（gallery/holo-sim.ts）也照原件。
+   Adapted from XartLab/design-pipeline (our own repository) examples/computed-sheets-kit/build/holo-depth.cjs and holo-space.cjs.

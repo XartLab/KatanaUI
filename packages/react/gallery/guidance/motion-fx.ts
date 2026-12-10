@@ -127,6 +127,26 @@ const motionFx: GuidanceMap = {
     avoid: ['盘面上的控件用扁平的 token，不要浮雕。'],
     a11y: ['浮雕只是阴影，文字对比仍按文字色与底色算；石膏的 SVG 滤镜 aria-hidden。'],
   },
+  'holo-depth': {
+    aliases: ['holo-depth', 'Holographic depth', 'HOLO · DEPTH', '全息盘口', 'Order book hologram', '2.5D parallax'],
+    use: [
+      '展示件：首页头图、大屏、营销页、发布会的「我们看得见盘口」。适合给人看氛围，不适合读数。',
+      'snapshots 新的在后，每个快照给 mid 与每档的量（不是累计）；levels 每侧画几档（最多 50），快照最多画最近 120 个。',
+      '青色（cyan）配实验台底，琥珀（amber）默认配太空底；backdrop 可单独换。',
+      '模拟数据写 simBadge 与 note（SIM · SIMULATED BOOK · NOT MARKET DATA），真实数据不写。',
+      '视差：相机 yaw ±0.14、pitch ±0.07 弧度；HUD 三层深度 0.35 / 0.7 / 1，位移 = 深度 × 指针偏移 × 18px，方向与指针相反；都走 settle 弹簧。',
+      '装饰循环的周期都是 --dur-spin 的倍数：闪烁 3 倍、扫光 5 倍、落点外圈 6 倍、底座虚线环 8 倍。',
+    ],
+    avoid: [
+      '不放进盯盘界面：要精确读盘口用 OrderBook、DepthChart。',
+      '一页不要放好几个同时在动的：发光层是全尺寸高斯模糊，指针一动就重算。',
+    ],
+    a11y: [
+      '整件是一个带读屏名（labels.title）的 section；线框 SVG aria-hidden，HUD 读数是真文字（dl），读屏照读。',
+      '没有键盘操作，键盘用户看到的就是正中的静止视角；减少动态效果时视差与装饰循环都停。',
+      '空态说明是 role=status，数据从空到有、从有到空都会读出来。',
+    ],
+  },
   'holographic-foil': {
     aliases: ['holographic-foil', 'Holo card', 'Foil card', 'Shiny card'],
     use: ['年度最佳策略、里程碑这类奖牌卡。', '四种箔：prism、aurora、gold、oil；颜色全由 token 混出，跟主题走。'],
