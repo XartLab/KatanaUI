@@ -9559,6 +9559,120 @@
       "source": "src/quant/experiment-model.ts",
       "props": []
     },
+    "ChartGround": {
+      "kind": "component",
+      "source": "src/motion/background/chart-ground.tsx",
+      "props": [
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Foreground content, painted above the ground."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra classes for the positioned wrapper."
+        },
+        {
+          "name": "fov",
+          "type": "number",
+          "required": false,
+          "default": "0",
+          "description": "Lens angle over the short side in degrees, 0–110; 0 is an orthographic view."
+        },
+        {
+          "name": "paused",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Freezes the drift on the current frame."
+        },
+        {
+          "name": "pitch",
+          "type": "number",
+          "required": false,
+          "default": "DEFAULT_PITCH",
+          "description": "Major grid pitch as a share of the short side, 0.08–1."
+        },
+        {
+          "name": "speed",
+          "type": "number",
+          "required": false,
+          "default": "1",
+          "description": "Drift speed multiplier; 1 moves the ground one major pitch every 20 seconds."
+        },
+        {
+          "name": "subdivisions",
+          "type": "number",
+          "required": false,
+          "default": "DEFAULT_SUBDIVISIONS",
+          "description": "Minor cells per major cell, 1–10."
+        },
+        {
+          "name": "tilt",
+          "type": "number",
+          "required": false,
+          "default": "0",
+          "description": "How far the ground leans back in degrees, 0–80; 0 looks straight down."
+        }
+      ]
+    },
+    "ChartGroundProps": {
+      "kind": "type",
+      "source": "src/motion/background/chart-ground.tsx",
+      "props": [
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Foreground content, painted above the ground."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra classes for the positioned wrapper."
+        },
+        {
+          "name": "fov",
+          "type": "number",
+          "required": false,
+          "description": "Lens angle over the short side in degrees, 0–110; 0 is an orthographic view."
+        },
+        {
+          "name": "paused",
+          "type": "boolean",
+          "required": false,
+          "description": "Freezes the drift on the current frame."
+        },
+        {
+          "name": "pitch",
+          "type": "number",
+          "required": false,
+          "description": "Major grid pitch as a share of the short side, 0.08–1."
+        },
+        {
+          "name": "speed",
+          "type": "number",
+          "required": false,
+          "description": "Drift speed multiplier; 1 moves the ground one major pitch every 20 seconds."
+        },
+        {
+          "name": "subdivisions",
+          "type": "number",
+          "required": false,
+          "description": "Minor cells per major cell, 1–10."
+        },
+        {
+          "name": "tilt",
+          "type": "number",
+          "required": false,
+          "description": "How far the ground leans back in degrees, 0–80; 0 looks straight down."
+        }
+      ]
+    },
     "Checkbox": {
       "kind": "component",
       "source": "src/primitives/checkbox.tsx",
@@ -12082,6 +12196,132 @@
       "kind": "component",
       "source": "src/primitives/context-menu.tsx",
       "props": []
+    },
+    "ContourField": {
+      "kind": "component",
+      "source": "src/motion/background/contour-field.tsx",
+      "props": [
+        {
+          "name": "accentLevel",
+          "type": "number",
+          "required": false,
+          "description": "Index of the one level drawn in the accent colour (0 = lowest); leave out for none."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Foreground content, painted above the field."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra classes for the positioned wrapper."
+        },
+        {
+          "name": "grid",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Draw the thin square grid above the lines (pitch 0.29 of the short side)."
+        },
+        {
+          "name": "levels",
+          "type": "number",
+          "required": false,
+          "default": "DEFAULT_LEVELS",
+          "description": "Number of contour levels across the field's range, 2–60."
+        },
+        {
+          "name": "paused",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Freezes the drift on the current frame."
+        },
+        {
+          "name": "scale",
+          "type": "number",
+          "required": false,
+          "default": "DEFAULT_SCALE",
+          "description": "Feature size as a share of the short side, 0.1–2; smaller is busier."
+        },
+        {
+          "name": "seed",
+          "type": "number",
+          "required": false,
+          "default": "DEFAULT_SEED",
+          "description": "Terrain seed: the same seed always draws the same land."
+        },
+        {
+          "name": "speed",
+          "type": "number",
+          "required": false,
+          "default": "1",
+          "description": "Drift speed multiplier; 1 moves the levels by one level spacing every 40 seconds."
+        }
+      ]
+    },
+    "ContourFieldProps": {
+      "kind": "type",
+      "source": "src/motion/background/contour-field.tsx",
+      "props": [
+        {
+          "name": "accentLevel",
+          "type": "number",
+          "required": false,
+          "description": "Index of the one level drawn in the accent colour (0 = lowest); leave out for none."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Foreground content, painted above the field."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra classes for the positioned wrapper."
+        },
+        {
+          "name": "grid",
+          "type": "boolean",
+          "required": false,
+          "description": "Draw the thin square grid above the lines (pitch 0.29 of the short side)."
+        },
+        {
+          "name": "levels",
+          "type": "number",
+          "required": false,
+          "description": "Number of contour levels across the field's range, 2–60."
+        },
+        {
+          "name": "paused",
+          "type": "boolean",
+          "required": false,
+          "description": "Freezes the drift on the current frame."
+        },
+        {
+          "name": "scale",
+          "type": "number",
+          "required": false,
+          "description": "Feature size as a share of the short side, 0.1–2; smaller is busier."
+        },
+        {
+          "name": "seed",
+          "type": "number",
+          "required": false,
+          "description": "Terrain seed: the same seed always draws the same land."
+        },
+        {
+          "name": "speed",
+          "type": "number",
+          "required": false,
+          "description": "Drift speed multiplier; 1 moves the levels by one level spacing every 40 seconds."
+        }
+      ]
     },
     "CopyFailReason": {
       "kind": "type",
@@ -26035,6 +26275,171 @@
     "GaugeTone": {
       "kind": "type",
       "source": "src/quotes/gauge-bar.tsx",
+      "props": []
+    },
+    "GeometricTitle": {
+      "kind": "component",
+      "source": "src/motion/text/geometric-title.tsx",
+      "props": [
+        {
+          "name": "text",
+          "type": "string",
+          "required": true,
+          "description": "Title text: A–Z (lower case drawn as upper case), digits, space and the lettering punctuation."
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "default": "32",
+          "description": "Cap height in px."
+        },
+        {
+          "name": "reveal",
+          "type": "GeometricTitleReveal",
+          "required": false,
+          "default": "'stroke'",
+          "description": "stroke cuts in one stroke at a time, char one glyph at a time, none shows it at once."
+        },
+        {
+          "name": "replayKey",
+          "type": "string | number",
+          "required": false,
+          "description": "Change this to play the entrance again (the text changing also replays it)."
+        },
+        {
+          "name": "stroke",
+          "type": "number",
+          "required": false,
+          "default": "TITLE_STROKE",
+          "description": "Stroke width as a share of the cap height, 0.05–0.5."
+        },
+        {
+          "name": "glyphWidth",
+          "type": "number",
+          "required": false,
+          "description": "Base glyph width as a share of the cap height, 0.25–1.2."
+        },
+        {
+          "name": "chamfer",
+          "type": "number",
+          "required": false,
+          "description": "Corner cut as a share of the cap height, 0–0.3."
+        },
+        {
+          "name": "chamferMode",
+          "type": "ChamferMode",
+          "required": false,
+          "description": "Which corners get the cut."
+        },
+        {
+          "name": "stencil",
+          "type": "number",
+          "required": false,
+          "description": "Stencil gap as a share of the cap height, 0–0.2; 0 is off."
+        },
+        {
+          "name": "tracking",
+          "type": "number",
+          "required": false,
+          "default": "TITLE_TRACKING",
+          "description": "Extra advance in 1/1000 em, −200–1200."
+        },
+        {
+          "name": "slant",
+          "type": "number",
+          "required": false,
+          "description": "Horizontal shear, tan(angle), −0.4–0.4."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class names; the letters are painted in currentColor."
+        }
+      ]
+    },
+    "GeometricTitleProps": {
+      "kind": "type",
+      "source": "src/motion/text/geometric-title.tsx",
+      "props": [
+        {
+          "name": "text",
+          "type": "string",
+          "required": true,
+          "description": "Title text: A–Z (lower case drawn as upper case), digits, space and the lettering punctuation."
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "description": "Cap height in px."
+        },
+        {
+          "name": "reveal",
+          "type": "GeometricTitleReveal",
+          "required": false,
+          "description": "stroke cuts in one stroke at a time, char one glyph at a time, none shows it at once."
+        },
+        {
+          "name": "replayKey",
+          "type": "string | number",
+          "required": false,
+          "description": "Change this to play the entrance again (the text changing also replays it)."
+        },
+        {
+          "name": "stroke",
+          "type": "number",
+          "required": false,
+          "description": "Stroke width as a share of the cap height, 0.05–0.5."
+        },
+        {
+          "name": "glyphWidth",
+          "type": "number",
+          "required": false,
+          "description": "Base glyph width as a share of the cap height, 0.25–1.2."
+        },
+        {
+          "name": "chamfer",
+          "type": "number",
+          "required": false,
+          "description": "Corner cut as a share of the cap height, 0–0.3."
+        },
+        {
+          "name": "chamferMode",
+          "type": "ChamferMode",
+          "required": false,
+          "description": "Which corners get the cut."
+        },
+        {
+          "name": "stencil",
+          "type": "number",
+          "required": false,
+          "description": "Stencil gap as a share of the cap height, 0–0.2; 0 is off."
+        },
+        {
+          "name": "tracking",
+          "type": "number",
+          "required": false,
+          "description": "Extra advance in 1/1000 em, −200–1200."
+        },
+        {
+          "name": "slant",
+          "type": "number",
+          "required": false,
+          "description": "Horizontal shear, tan(angle), −0.4–0.4."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class names; the letters are painted in currentColor."
+        }
+      ]
+    },
+    "GeometricTitleReveal": {
+      "kind": "type",
+      "source": "src/motion/text/geometric-title.tsx",
       "props": []
     },
     "GlassCard": {
@@ -54417,6 +54822,137 @@
         }
       ]
     },
+    "SegmentCounter": {
+      "kind": "component",
+      "source": "src/motion/text/segment-counter.tsx",
+      "props": [
+        {
+          "name": "value",
+          "type": "string | number",
+          "required": true,
+          "description": "The value shown; numbers are drawn with String(value)."
+        },
+        {
+          "name": "segments",
+          "type": "SegmentMode",
+          "required": false,
+          "default": "7",
+          "description": "7 draws digits, minus, underscore, colon and point; 14 adds A–Z and + / *."
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "default": "32",
+          "description": "Digit height in px."
+        },
+        {
+          "name": "transition",
+          "type": "SegmentTransition",
+          "required": false,
+          "default": "'cut'",
+          "description": "cut switches every changed segment in one frame; sequential switches them one after another, one --stagger apart."
+        },
+        {
+          "name": "ghost",
+          "type": "number",
+          "required": false,
+          "default": "DEFAULT_GHOST",
+          "description": "Opacity of the unlit segments, 0–1; 0 hides them."
+        },
+        {
+          "name": "slats",
+          "type": "number",
+          "required": false,
+          "default": "0",
+          "description": "Horizontal louvre slats across the digit height; 0 is none."
+        },
+        {
+          "name": "shape",
+          "type": "Partial<SegmentShape>",
+          "required": false,
+          "description": "Glyph shape overrides (shares of the digit height); slant is tan of the lean."
+        },
+        {
+          "name": "live",
+          "type": "'off' | 'polite' | 'assertive'",
+          "required": false,
+          "default": "'off'",
+          "description": "Announce changes to screen readers: polite or assertive; off (default) keeps quiet."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class names for the root."
+        }
+      ]
+    },
+    "SegmentCounterProps": {
+      "kind": "type",
+      "source": "src/motion/text/segment-counter.tsx",
+      "props": [
+        {
+          "name": "value",
+          "type": "string | number",
+          "required": true,
+          "description": "The value shown; numbers are drawn with String(value)."
+        },
+        {
+          "name": "segments",
+          "type": "SegmentMode",
+          "required": false,
+          "description": "7 draws digits, minus, underscore, colon and point; 14 adds A–Z and + / *."
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "description": "Digit height in px."
+        },
+        {
+          "name": "transition",
+          "type": "SegmentTransition",
+          "required": false,
+          "description": "cut switches every changed segment in one frame; sequential switches them one after another, one --stagger apart."
+        },
+        {
+          "name": "ghost",
+          "type": "number",
+          "required": false,
+          "description": "Opacity of the unlit segments, 0–1; 0 hides them."
+        },
+        {
+          "name": "slats",
+          "type": "number",
+          "required": false,
+          "description": "Horizontal louvre slats across the digit height; 0 is none."
+        },
+        {
+          "name": "shape",
+          "type": "Partial<SegmentShape>",
+          "required": false,
+          "description": "Glyph shape overrides (shares of the digit height); slant is tan of the lean."
+        },
+        {
+          "name": "live",
+          "type": "'off' | 'polite' | 'assertive'",
+          "required": false,
+          "description": "Announce changes to screen readers: polite or assertive; off (default) keeps quiet."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class names for the root."
+        }
+      ]
+    },
+    "SegmentTransition": {
+      "kind": "type",
+      "source": "src/motion/text/segment-counter.tsx",
+      "props": []
+    },
     "Select": {
       "kind": "component",
       "source": "src/primitives/select.tsx",
@@ -56702,6 +57238,117 @@
           "required": false,
           "default": "false",
           "description": "Fill the panel body with one table row height per line."
+        }
+      ]
+    },
+    "SlashWipe": {
+      "kind": "component",
+      "source": "src/motion/transition/slash-wipe.tsx",
+      "props": [
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true,
+          "description": "Content after the transition; swapped when the bands fully cover the box."
+        },
+        {
+          "name": "transitionKey",
+          "type": "string | number",
+          "required": true,
+          "description": "When this value changes, the wipe plays and children replaces the old content."
+        },
+        {
+          "name": "bands",
+          "type": "number",
+          "required": false,
+          "default": "DEFAULT_BANDS",
+          "description": "Number of 45° bands, 1–24."
+        },
+        {
+          "name": "direction",
+          "type": "SlashDirection",
+          "required": false,
+          "default": "'right'",
+          "description": "right sweeps from the top-left corner to the bottom-right; left the other way."
+        },
+        {
+          "name": "color",
+          "type": "string",
+          "required": false,
+          "default": "'var(--accent)'",
+          "description": "Band colour: any CSS colour or var(--token)."
+        },
+        {
+          "name": "onRest",
+          "type": "() => void",
+          "required": false,
+          "description": "Called once the new content is in place and the bands are gone."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra classes for the wrapper."
+        },
+        {
+          "name": "still",
+          "type": "{ phase: SlashPhase; progress: number }",
+          "required": false,
+          "description": "Draw one fixed frame (phase and progress 0–1) instead of playing: for docs and screenshots."
+        }
+      ]
+    },
+    "SlashWipeProps": {
+      "kind": "type",
+      "source": "src/motion/transition/slash-wipe.tsx",
+      "props": [
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true,
+          "description": "Content after the transition; swapped when the bands fully cover the box."
+        },
+        {
+          "name": "transitionKey",
+          "type": "string | number",
+          "required": true,
+          "description": "When this value changes, the wipe plays and children replaces the old content."
+        },
+        {
+          "name": "bands",
+          "type": "number",
+          "required": false,
+          "description": "Number of 45° bands, 1–24."
+        },
+        {
+          "name": "direction",
+          "type": "SlashDirection",
+          "required": false,
+          "description": "right sweeps from the top-left corner to the bottom-right; left the other way."
+        },
+        {
+          "name": "color",
+          "type": "string",
+          "required": false,
+          "description": "Band colour: any CSS colour or var(--token)."
+        },
+        {
+          "name": "onRest",
+          "type": "() => void",
+          "required": false,
+          "description": "Called once the new content is in place and the bands are gone."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra classes for the wrapper."
+        },
+        {
+          "name": "still",
+          "type": "{ phase: SlashPhase; progress: number }",
+          "required": false,
+          "description": "Draw one fixed frame (phase and progress 0–1) instead of playing: for docs and screenshots."
         }
       ]
     },

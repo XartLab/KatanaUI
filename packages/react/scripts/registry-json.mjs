@@ -20,6 +20,15 @@ const TARGET_ROOT = '~/src/katana/ui'
  * 有页的件，说明读页数据（gallery/registry.ts 的 PAGES.summary），这里不写第二份。
  */
 const INTERNAL = {
+  'contour-math': '带种子的梯度噪声高度场与行进方块等高线（移植自 design-pipeline 的 contours.cjs），ContourField 用。',
+  'ground-camera': '针孔相机投影、可见地面范围与方格线位置（移植自 design-pipeline 的 camera.cjs），ChartGround 用。',
+  'segment-glyphs':
+    '七段与十四段的段表、段几何与变值差异段（七段移植自 design-pipeline 的 segments.cjs），SegmentCounter 用。',
+  'slash-bands': '45° 斜带转场的几何：错峰进度、带多边形与覆盖面积的闭式解，SlashWipe 用。',
+  'lettering-engine':
+    '几何工业字引擎（移植自 design-pipeline 的 lettering.cjs）：笔画骨架加粗、切角、字距，Lettering 与 GeometricTitle 用。',
+  lettering:
+    '几何工业字的 SVG 件（画不出的字符回退成文字），GeometricTitle 用来回退；它的文档页随 HUD 一组（#376）合并。',
   continuity:
     '连续性的共用小件：键盘触发的展开、切换不播过渡（keyboardInstant 在宿主上挂 data-instant，指针按下摘掉），Accordion、Collapsible、Tabs 共用。',
   'trigger-morph':

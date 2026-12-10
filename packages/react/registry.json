@@ -489,6 +489,11 @@
           "target": "~/src/katana/ui/theme/materials.css"
         },
         {
+          "path": "src/theme/math-fx.css",
+          "type": "registry:file",
+          "target": "~/src/katana/ui/theme/math-fx.css"
+        },
+        {
           "path": "src/theme/menu.css",
           "type": "registry:file",
           "target": "~/src/katana/ui/theme/menu.css"
@@ -975,6 +980,19 @@
       ]
     },
     {
+      "name": "contour-math",
+      "type": "registry:lib",
+      "title": "Contour Math",
+      "description": "带种子的梯度噪声高度场与行进方块等高线（移植自 design-pipeline 的 contours.cjs），ContourField 用。",
+      "files": [
+        {
+          "path": "src/lib/contour-math.ts",
+          "type": "registry:lib",
+          "target": "~/src/katana/ui/lib/contour-math.ts"
+        }
+      ]
+    },
+    {
       "name": "copy-image",
       "type": "registry:lib",
       "title": "Copy Image",
@@ -1056,6 +1074,19 @@
       ]
     },
     {
+      "name": "ground-camera",
+      "type": "registry:lib",
+      "title": "Ground Camera",
+      "description": "针孔相机投影、可见地面范围与方格线位置（移植自 design-pipeline 的 camera.cjs），ChartGround 用。",
+      "files": [
+        {
+          "path": "src/lib/ground-camera.ts",
+          "type": "registry:lib",
+          "target": "~/src/katana/ui/lib/ground-camera.ts"
+        }
+      ]
+    },
+    {
       "name": "hover-intent",
       "type": "registry:lib",
       "title": "Hover Intent",
@@ -1091,6 +1122,19 @@
           "path": "src/lib/legacy-attrs.ts",
           "type": "registry:lib",
           "target": "~/src/katana/ui/lib/legacy-attrs.ts"
+        }
+      ]
+    },
+    {
+      "name": "lettering-engine",
+      "type": "registry:lib",
+      "title": "Lettering Engine",
+      "description": "几何工业字引擎（移植自 design-pipeline 的 lettering.cjs）：笔画骨架加粗、切角、字距，Lettering 与 GeometricTitle 用。",
+      "files": [
+        {
+          "path": "src/lib/lettering-engine.ts",
+          "type": "registry:lib",
+          "target": "~/src/katana/ui/lib/lettering-engine.ts"
         }
       ]
     },
@@ -1270,6 +1314,19 @@
       ]
     },
     {
+      "name": "segment-glyphs",
+      "type": "registry:lib",
+      "title": "Segment Glyphs",
+      "description": "七段与十四段的段表、段几何与变值差异段（七段移植自 design-pipeline 的 segments.cjs），SegmentCounter 用。",
+      "files": [
+        {
+          "path": "src/lib/segment-glyphs.ts",
+          "type": "registry:lib",
+          "target": "~/src/katana/ui/lib/segment-glyphs.ts"
+        }
+      ]
+    },
+    {
       "name": "severity",
       "type": "registry:lib",
       "title": "Severity",
@@ -1279,6 +1336,19 @@
           "path": "src/lib/severity.ts",
           "type": "registry:lib",
           "target": "~/src/katana/ui/lib/severity.ts"
+        }
+      ]
+    },
+    {
+      "name": "slash-bands",
+      "type": "registry:lib",
+      "title": "Slash Bands",
+      "description": "45° 斜带转场的几何：错峰进度、带多边形与覆盖面积的闭式解，SlashWipe 用。",
+      "files": [
+        {
+          "path": "src/lib/slash-bands.ts",
+          "type": "registry:lib",
+          "target": "~/src/katana/ui/lib/slash-bands.ts"
         }
       ]
     },
@@ -3246,6 +3316,22 @@
           "path": "src/katana/led.tsx",
           "type": "registry:component",
           "target": "~/src/katana/ui/katana/led.tsx"
+        }
+      ]
+    },
+    {
+      "name": "lettering",
+      "type": "registry:component",
+      "title": "Lettering",
+      "description": "几何工业字的 SVG 件（画不出的字符回退成文字），GeometricTitle 用来回退；它的文档页随 HUD 一组（#376）合并。",
+      "registryDependencies": [
+        "@katana/lettering-engine"
+      ],
+      "files": [
+        {
+          "path": "src/katana/lettering.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/katana/lettering.tsx"
         }
       ]
     },
@@ -6351,6 +6437,25 @@
       ]
     },
     {
+      "name": "geometric-title",
+      "type": "registry:component",
+      "title": "Geometric Title",
+      "description": "几何工业字标题：字形由笔画骨架加粗、斜接、切角算出（Lettering 引擎），不用字体文件；按笔画（stroke）或逐字（char）硬切进场，第 i 个单位晚 i × --stagger（30ms）出现。默认笔画 0.2 字高、字距 0、对角切角 0.1。适用封面、章节页的短标题，一到三个词。",
+      "registryDependencies": [
+        "@katana/cn",
+        "@katana/lettering",
+        "@katana/lettering-engine",
+        "@katana/motion-preference"
+      ],
+      "files": [
+        {
+          "path": "src/motion/text/geometric-title.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/motion/text/geometric-title.tsx"
+        }
+      ]
+    },
+    {
       "name": "gravity-letters",
       "type": "registry:component",
       "title": "Gravity Letters",
@@ -6476,6 +6581,24 @@
           "path": "src/motion/text/scroll-reveal-paragraph.tsx",
           "type": "registry:component",
           "target": "~/src/katana/ui/motion/text/scroll-reveal-paragraph.tsx"
+        }
+      ]
+    },
+    {
+      "name": "segment-counter",
+      "type": "registry:component",
+      "title": "Segment Counter",
+      "description": "七段或十四段数码，不用字体：每段是一个多边形，前倾 tan 10°（0.176），没亮的段留 0.08 的淡影，可加横向百叶。值变了只切换亮灭不同的段：cut 同一帧切完，sequential 按 --stagger（30ms）一段一段切；不做连续插值。十四段多了 A–Z 与 + / *。",
+      "registryDependencies": [
+        "@katana/cn",
+        "@katana/motion-preference",
+        "@katana/segment-glyphs"
+      ],
+      "files": [
+        {
+          "path": "src/motion/text/segment-counter.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/motion/text/segment-counter.tsx"
         }
       ]
     },
@@ -6722,6 +6845,28 @@
       ]
     },
     {
+      "name": "slash-wipe",
+      "type": "registry:component",
+      "title": "Slash Wipe",
+      "description": "transitionKey 一变，6 条 45°（// 的角度）斜带从左上到右下错峰盖满，盖满那一刻换内容，再朝同一方向让开；条数与方向可调。每段时长读 --dur-gentle（约 0.5 秒），曲线是 hover 的先快后缓；覆盖面积随进度单调。不用 WebGL，SVG 多边形画。",
+      "dependencies": [
+        "motion@14.9.0"
+      ],
+      "registryDependencies": [
+        "@katana/cn",
+        "@katana/motion",
+        "@katana/motion-preference",
+        "@katana/slash-bands"
+      ],
+      "files": [
+        {
+          "path": "src/motion/transition/slash-wipe.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/motion/transition/slash-wipe.tsx"
+        }
+      ]
+    },
+    {
       "name": "aurora-curtain",
       "type": "registry:component",
       "title": "Aurora Curtain",
@@ -6735,6 +6880,45 @@
           "path": "src/motion/background/aurora-curtain.tsx",
           "type": "registry:component",
           "target": "~/src/katana/ui/motion/background/aurora-curtain.tsx"
+        }
+      ]
+    },
+    {
+      "name": "chart-ground",
+      "type": "registry:component",
+      "title": "Chart Ground",
+      "description": "一块带刻度的网格地面：主格（短边的 0.29）分 4 个次格，主格线上每个次格一根刻度，主格交点有十字标；可选针孔相机透视（倾角 tilt、视角 fov，焦距 f = 短边/2 ÷ tan(fov/2)），远处的平行线汇到灭点，地平线下渐隐。地面沿纵深缓慢平移、按主格距回绕。适用封面、空状态、加载页的底。",
+      "registryDependencies": [
+        "@katana/cn",
+        "@katana/ground-camera",
+        "@katana/motion-preference",
+        "@katana/motion-shared"
+      ],
+      "files": [
+        {
+          "path": "src/motion/background/chart-ground.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/motion/background/chart-ground.tsx"
+        }
+      ]
+    },
+    {
+      "name": "contour-field",
+      "type": "registry:component",
+      "title": "Contour Field",
+      "description": "固定种子的地形高度场（四个八度的梯度噪声加域扭曲），用行进方块切出 13 条等高线，等级相位缓慢漂移，线像呼吸一样收放；可叠细方格，可把一条等级标成强调色。同种子永远同一片地形；canvas 画，屏外与标签页隐藏时停。适用标题卡、空状态、封面的底；只当底，不承载数据。",
+      "registryDependencies": [
+        "@katana/cn",
+        "@katana/contour-math",
+        "@katana/ground-camera",
+        "@katana/motion-preference",
+        "@katana/motion-shared"
+      ],
+      "files": [
+        {
+          "path": "src/motion/background/contour-field.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/motion/background/contour-field.tsx"
         }
       ]
     },
