@@ -18,6 +18,7 @@ import {
 export type ScrollCardsProps = {
   /** The cards, in order. */
   children: ReactNode
+  /** How scroll progress maps to the cards: stack, fan, depth, carousel or parallax. */
   mode?: ScrollCardsMode
   /** Height of the scrolling box (px). */
   height?: number
@@ -27,6 +28,7 @@ export type ScrollCardsProps = {
   label: string
   /** Pin the scroll progress (0–1) instead of following the scroll: for docs and screenshots. */
   still?: number
+  /** Extra class on the scroll container. */
   className?: string
 }
 

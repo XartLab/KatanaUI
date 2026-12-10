@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-import { ScrollCards } from '../../src/motion/effect/scroll-cards.tsx'
+import { ScrollCards } from '../../src/index'
 
 const PHOTOS = ['Mist', 'Coast', 'Ridge', 'Old town']
 

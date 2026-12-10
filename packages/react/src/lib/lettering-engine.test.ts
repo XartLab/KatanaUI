@@ -1,10 +1,9 @@
 // SPDX-License-Identifier: MIT
 // lettering-engine.ts 与原版 XartLab/design-pipeline skill/tools/template-bank/lettering.cjs（039d5e9）逐字对账。
 // FIXTURES 是 2026-12-10 用原版 setText(text, 0, 0, height, options) 跑出的 <path d> 与宽度，原样抄下（CI 上没有原版文件）。
-// 本机有原版（同组织仓库在 ../../../../../xartlab/design-pipeline，或环境变量 LETTERING_CJS 指过去）时，另把全部字形 × 四种参数扫一遍。
+// 环境变量 LETTERING_CJS 指向本机的原版 lettering.cjs 时，另把全部字形 × 四种参数扫一遍。
 import { existsSync } from 'node:fs'
 import { createRequire } from 'node:module'
-import { resolve } from 'node:path'
 import { describe, expect, it } from 'vite-plus/test'
 import {
   DEFAULTS,
@@ -181,10 +180,8 @@ describe('lettering：与原版逐字一致', () => {
       expect(out.visibleWidth).toBe(fx.visibleWidth)
     })
 
-  const original =
-    process.env.LETTERING_CJS ??
-    resolve(import.meta.dirname, '../../../../../xartlab/design-pipeline/skill/tools/template-bank/lettering.cjs')
-  it.skipIf(!existsSync(original))('本机有原版：全部字形 × 四种参数 × 三种对齐逐字一致', () => {
+  const original = process.env.LETTERING_CJS ?? ''
+  it.skipIf(!original || !existsSync(original))('本机有原版：全部字形 × 四种参数 × 三种对齐逐字一致', () => {
     const L = createRequire(import.meta.url)(original)
     const variants: SetTextOptions[] = [
       {},

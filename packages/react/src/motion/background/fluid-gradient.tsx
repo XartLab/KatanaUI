@@ -10,12 +10,10 @@ import { resolveCssColors, useOnScreen, type Rgb } from '../shared.ts'
 
 export type FluidToken = `--${string}`
 
-/** 调色预设：都是语义 token，跟着主题走。 */
+/** 调色预设：只用表面色和一个强调色；涨跌、告警这些状态色有含义，不拿来当装饰。 */
 export const FLUID_PRESETS = {
-  ember: ['--k-surface-sunken-background', '--accent', '--k-status-warn-foreground'],
-  tide: ['--k-surface-sunken-background', '--k-status-ok-foreground', '--k-status-info-foreground'],
-  dusk: ['--k-surface-sunken-background', '--k-status-danger-foreground', '--accent', '--k-status-info-foreground'],
   graphite: ['--k-surface-sunken-background', '--k-surface-raised-background', '--k-content-tertiary-foreground'],
+  ember: ['--k-surface-sunken-background', '--k-surface-raised-background', '--accent'],
 } as const satisfies Record<string, readonly FluidToken[]>
 
 export type FluidPreset = keyof typeof FLUID_PRESETS
@@ -57,12 +55,12 @@ const FALLBACK: Rgb[] = [
 ]
 
 const paletteOf = (palette: FluidGradientProps['palette']): readonly FluidToken[] => {
-  const list = typeof palette === 'string' ? FLUID_PRESETS[palette] : (palette ?? FLUID_PRESETS.ember)
+  const list = typeof palette === 'string' ? FLUID_PRESETS[palette] : (palette ?? FLUID_PRESETS.graphite)
   return list.length >= 2 ? list.slice(0, 4) : FLUID_PRESETS.ember
 }
 
 export function FluidGradient({
-  palette = 'ember',
+  palette = 'graphite',
   seed = 1,
   warp = 1.6,
   scale = 0.9,

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-import { MessageBubble } from '../../src/motion/surface/message-bubble.tsx'
+import { MessageBubble } from '../../src/index'
 
 export function MessageBubbleUsage() {
   return (

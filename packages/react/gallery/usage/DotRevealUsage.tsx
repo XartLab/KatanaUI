@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: MIT
 import { useState } from 'react'
-import { Button } from '../../src/index'
-import { DotReveal } from '../../src/motion/effect/dot-reveal.tsx'
+import { Button, DotReveal } from '../../src/index'
 
 const PICTURE =
   'data:image/svg+xml;utf8,' +

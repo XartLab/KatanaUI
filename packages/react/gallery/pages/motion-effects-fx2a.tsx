@@ -220,10 +220,10 @@ export function DepthRingDemo() {
 
 // —— FluidGradient ——
 const FLUID_SCENES: { name: string; palette: FluidPreset; warp: number; scale: number; speed: number }[] = [
-  { name: 'ember · warp 1.6 · scale 0.9（默认）', palette: 'ember', warp: 1.6, scale: 0.9, speed: 1 },
-  { name: 'tide · warp 3 · scale 0.8 · 慢', palette: 'tide', warp: 3, scale: 0.8, speed: 0.6 },
-  { name: 'dusk · 四色 · warp 2.2 · scale 1.8', palette: 'dusk', warp: 2.2, scale: 1.8, speed: 1.4 },
-  { name: 'graphite · 只用灰 · warp 0.8', palette: 'graphite', warp: 0.8, scale: 1, speed: 1 },
+  { name: 'graphite · warp 1.6 · scale 0.9（默认）', palette: 'graphite', warp: 1.6, scale: 0.9, speed: 1 },
+  { name: 'ember · 一点强调色 · warp 1.6', palette: 'ember', warp: 1.6, scale: 0.9, speed: 1 },
+  { name: 'graphite · warp 3 · scale 0.8 · 慢', palette: 'graphite', warp: 3, scale: 0.8, speed: 0.6 },
+  { name: 'graphite · warp 0.8 · scale 1.8 · 快', palette: 'graphite', warp: 0.8, scale: 1.8, speed: 1.4 },
 ]
 export function FluidGradientDemo() {
   const [live] = useLiveEnabled()
@@ -257,20 +257,20 @@ export function FluidGradientDemo() {
             </FluidGradient>
           </Scene>
         ))}
-        <Scene name="自选 token：--accent → --k-status-danger-foreground">
+        <Scene name="自选 token：--k-surface-sunken-background → --accent">
           <FluidGradient
             className="gal-fx-fill"
-            palette={['--accent', '--k-status-danger-foreground']}
+            palette={['--k-surface-sunken-background', '--accent']}
             paused={!live}
             seed={seed}
           />
         </Scene>
         <Scene name="定格：t = 2（still）">
-          <FluidGradient className="gal-fx-fill" palette="dusk" seed={seed} still={{ time: 2 }} />
+          <FluidGradient className="gal-fx-fill" palette="ember" seed={seed} still={{ time: 2 }} />
         </Scene>
         <Scene name="减少动态效果：t = 0 的一帧">
           <MotionPreference value="reduce">
-            <FluidGradient className="gal-fx-fill" palette="tide" seed={seed} />
+            <FluidGradient className="gal-fx-fill" palette="graphite" seed={seed} />
           </MotionPreference>
         </Scene>
         <Scene name="最坏情况：warp 0（退化成普通噪声）、很窄" height={40}>
@@ -300,6 +300,15 @@ function Inside({ children }: { children: ReactNode }) {
   )
 }
 
+/** 一本书摊开后是两张宽（或两张高），整本居中，所以每格四周各留半张，翻开不压到邻居。 */
+function BookSlot({ name, children }: { name: string; children: ReactNode }) {
+  return (
+    <div style={{ display: 'grid', justifyItems: 'center', padding: '84px 0 12px', overflow: 'hidden' }}>
+      <Cell name={name}>{children}</Cell>
+    </div>
+  )
+}
+
 export function BookCardDemo() {
   const auto = usePulse(2200)
   return (
@@ -311,13 +320,13 @@ export function BookCardDemo() {
           θ)/2，封面投在内页的影 ∝ (1 + cos θ)/2，弹簧 gentle。
         </span>
       </Row>
-      <div style={{ display: 'flex', flexWrap: 'wrap', columnGap: 170, rowGap: 160, padding: '150px 24px 24px 130px' }}>
-        <Cell name="左铰链 · 翻到 160°（默认）">
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(460px, 1fr))', gap: 16 }}>
+        <BookSlot name="左铰链 · 翻到 160°（默认）">
           <BookCard cover={<Cover note="VOL. 01" title="Field notes" />} label="翻开 Field notes">
             <Inside>里页：内容槽放什么都行，翻开前不可聚焦。</Inside>
           </BookCard>
-        </Cell>
-        <Cell name="半开 100° · 封面背面有字 · 只按开">
+        </BookSlot>
+        <BookSlot name="半开 100° · 封面背面有字 · 只按开">
           <BookCard
             back={<Inside>封面背面</Inside>}
             cover={<Cover note="VOL. 02" title="Sketchbook" />}
@@ -327,8 +336,8 @@ export function BookCardDemo() {
           >
             <Inside>翻到 100° 时看得到封面背面一角。</Inside>
           </BookCard>
-        </Cell>
-        <Cell name="上铰链（便签本）· 实时时自动开合">
+        </BookSlot>
+        <BookSlot name="上铰链（便签本）· 实时时自动开合">
           <BookCard
             cover={<Cover note="MEMO" title="Top hinge" />}
             hinge="top"
@@ -338,8 +347,8 @@ export function BookCardDemo() {
           >
             <Inside>上铰链绕 x 轴转。</Inside>
           </BookCard>
-        </Cell>
-        <Cell name="右铰链 · 定格 70°（still）">
+        </BookSlot>
+        <BookSlot name="右铰链 · 定格 70°（still）">
           <BookCard
             cover={<Cover note="VOL. 03" title="Right hinge" />}
             hinge="right"
@@ -348,15 +357,15 @@ export function BookCardDemo() {
           >
             <Inside>书脊在右。</Inside>
           </BookCard>
-        </Cell>
-        <Cell name="减少动态效果：直接到位">
+        </BookSlot>
+        <BookSlot name="减少动态效果：直接到位">
           <MotionPreference value="reduce">
             <BookCard cover={<Cover note="VOL. 04" title="Reduced" />} label="翻开 Reduced" trigger="press">
               <Inside>没有翻页过程。</Inside>
             </BookCard>
           </MotionPreference>
-        </Cell>
-        <Cell name="最坏情况：超长封面标题">
+        </BookSlot>
+        <BookSlot name="最坏情况：超长封面标题">
           <BookCard
             cover={<Cover note="VOL. 99" title="一本名字非常非常长长到两行都放不下的书" />}
             label="翻开长标题"
@@ -364,7 +373,7 @@ export function BookCardDemo() {
           >
             <Inside>内页</Inside>
           </BookCard>
-        </Cell>
+        </BookSlot>
       </div>
     </div>
   )

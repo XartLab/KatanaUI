@@ -32,7 +32,7 @@
   top: 50%;
   overflow: hidden;
   border: 1px solid var(--k-container-border);
-  border-radius: var(--radius-control, 4px);
+  border-radius: var(--radius-control);
   background: var(--k-surface-raised-background);
   color: var(--k-content-primary-foreground);
   will-change: transform, filter;
@@ -68,7 +68,7 @@
 .k-book-card-back {
   position: absolute;
   inset: 0;
-  border-radius: var(--radius-control, 4px);
+  border-radius: var(--radius-control);
 }
 .k-book-card-page {
   overflow: hidden;

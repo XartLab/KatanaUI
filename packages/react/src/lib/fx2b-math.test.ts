@@ -240,6 +240,14 @@ describe('ScrollCards 五种映射', () => {
     frames('parallax', 0.5).forEach((f) => expect(f.y).toBeCloseTo(0, 9))
     const top = frames('parallax', 0)
     expect(top[2]!.y / top[0]!.y).toBeCloseTo(1 + 2 * PARALLAX_STEP, 9)
+    // parallax 的横向错开不超出舞台：最左卡左边 ≥ 0，最右卡右边 ≤ 舞台宽。
+    for (const width of [180, 266, 400, 1200]) {
+      const size = { width, height: 300, card: Math.min(180, width) }
+      const row = Array.from({ length: N }, (_, i) => scrollCardFrame('parallax', 0.5, i, N, size))
+      const half = (size.width - size.card) / 2
+      expect(row[0]!.x).toBeGreaterThanOrEqual(-half - 1e-9)
+      expect(row[N - 1]!.x).toBeLessThanOrEqual(half + 1e-9)
+    }
     // depth：开头远处的越远越糊，结尾越过镜头的都淡没了。
     const far = frames('depth', 0)
     for (let i = 1; i < N; i += 1) expect(far[i]!.blur).toBeGreaterThan(far[i - 1]!.blur)

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// 景深环形卡片：N 张子卡绕 y 轴等角分布（lib/depth-ring.ts），拖拽、滚轮、方向键转动，松手吸附到最近一张；
+// 景深环形卡片：N 张子卡绕 y 轴等角分布（lib/depth-ring-model.ts），拖拽、滚轮、方向键转动，松手吸附到最近一张；
 // 景深模糊与暗度 ∝ 离前景平面的距离。转位是以「张」为单位的连续量，吸附走 snappy 弹簧，减少动态效果时直接到位。
 import { animate, motion, useMotionValue, useMotionValueEvent, useTransform, type MotionValue } from 'motion/react'
 import {
@@ -22,7 +22,7 @@ import {
   ringRadius,
   snapPosition,
   wrapIndex,
-} from '../../lib/depth-ring.ts'
+} from '../../lib/depth-ring-model.ts'
 import { snappy } from '../../lib/motion.ts'
 import { useMotionReduced } from '../../lib/motion-preference.tsx'
 

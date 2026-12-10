@@ -20,6 +20,7 @@ import { useMotionReduced } from '../../lib/motion-preference.tsx'
 export type MessageBubbleMaterial = 'solid' | 'glass' | 'outline'
 
 export type MessageBubbleProps = Omit<HTMLAttributes<HTMLDivElement>, 'children'> & {
+  /** The message content: text, links, emoji or any inline node. */
   children: ReactNode
   /** start: the other party (tail bottom-left); end: you (tail bottom-right). */
   side?: BubbleSide

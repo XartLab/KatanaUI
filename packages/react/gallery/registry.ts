@@ -4,6 +4,9 @@
 // 属性表不手写（#1902）：页上只记「哪几个部件、各一句说明」（propParts），每个部件的自有属性由 pnpm docs:props 从 TS 类型与 JSDoc 生成到 props.generated.json；
 // 继承来的 DOM / Radix 属性不逐条列，note 里写透传给谁。每页的「用法」是 usage/<页 id>.tsx：真实可运行的最小例子，页上渲染它也展示它的源码（Vite ?raw）。
 
+import { FX2A_PAGES } from './fx2a-pages.ts'
+import { FX2B_PAGES } from './fx2b-pages.ts'
+
 export type GroupId =
   | 'forms'
   | 'overlays'
@@ -11045,7 +11048,7 @@ export const PAGES: readonly DocPage[] = [
     cardHeight: 240,
     title: 'ContourField 等高线场',
     summary:
-      '固定种子的地形高度场（四个八度的梯度噪声加域扭曲），用行进方块切出 13 条等高线，等级相位缓慢漂移，线像呼吸一样收放；可叠细方格，可把一条等级标成强调色。同种子永远同一片地形；canvas 画，屏外与标签页隐藏时停。适用标题卡、空状态、封面的底；只当底，不承载数据。',
+      '固定种子的地形高度场（三个八度的梯度噪声加域扭曲），用行进方块切出 9 条等高线，等级相位缓慢漂移，线像呼吸一样收放；可叠细方格，可把一条等级标成强调色。同种子永远同一片地形；canvas 画，屏外与标签页隐藏时停。适用标题卡、空状态、封面的底；只当底，不承载数据。',
     exports: ['ContourField'],
     propParts: [{ part: 'ContourField' }],
     states: [
@@ -11138,6 +11141,8 @@ export const PAGES: readonly DocPage[] = [
     composition: 'SlashWipe\n  div（内容层）\n  svg（aria-hidden，斜带，播放时才有）',
     keys: [],
   },
+  ...FX2A_PAGES,
+  ...FX2B_PAGES,
   {
     id: 'aurora-curtain',
     group: 'motion',

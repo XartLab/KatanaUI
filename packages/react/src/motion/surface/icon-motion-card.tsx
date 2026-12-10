@@ -18,15 +18,19 @@ export type IconMotionCardProps = {
   label: ReactNode
   /** One line under the title. */
   description?: ReactNode
+  /** Card surface: outline, solid or ghost. */
   variant?: IconMotionCardVariant
   /** When to draw the icon in. */
   draw?: IconMotionCardDraw
   /** Controlled selected state. */
   selected?: boolean
+  /** Initial selection when uncontrolled. */
   defaultSelected?: boolean
+  /** Called with the new selection when the card is clicked. */
   onSelectedChange?: (selected: boolean) => void
   /** Hold the draw-in at a fixed progress (0–1): for docs and screenshots. */
   still?: number
+  /** Extra class on the card. */
   className?: string
 }
 

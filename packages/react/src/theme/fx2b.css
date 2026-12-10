@@ -81,24 +81,24 @@
 
 /* —— TactilePress —— */
 .k-tactile {
-  --k-tactile-shade: var(--k-surface-sunken-background);
+  --k-in-tactile-shade: var(--k-surface-sunken-background);
   /* 键帽侧壁：分隔线色，在深浅主题里都比底与键面分得开。 */
-  --k-tactile-side: var(--k-container-borderColor);
-  --k-tactile-light: color-mix(in oklab, var(--k-content-primary-foreground) 18%, transparent);
+  --k-in-tactile-side: var(--k-container-borderColor);
+  --k-in-tactile-light: color-mix(in oklab, var(--k-content-primary-foreground) 18%, transparent);
   display: inline-flex;
-  border-radius: var(--k-tactile-radius, var(--radius-control));
-  box-shadow: var(--k-tactile-rest);
+  border-radius: var(--k-in-tactile-radius, var(--radius-control));
+  box-shadow: var(--k-in-tactile-rest);
   transition:
     translate var(--press-release-dur) var(--press-release-ease),
     box-shadow var(--press-release-dur) var(--press-release-ease);
 }
 .k-tactile[data-variant='soft'] {
-  --k-tactile-light: var(--k-surface-overlay-background);
+  --k-in-tactile-light: var(--k-surface-overlay-background);
   background: var(--k-surface-base-background);
 }
 .k-tactile[data-pressed] {
-  translate: calc(var(--k-tactile-dx) * var(--k-motion, 1)) calc(var(--k-tactile-dy) * var(--k-motion, 1));
-  box-shadow: var(--k-tactile-down);
+  translate: calc(var(--k-in-tactile-dx) * var(--k-motion, 1)) calc(var(--k-in-tactile-dy) * var(--k-motion, 1));
+  box-shadow: var(--k-in-tactile-down);
   transition-duration: var(--press-dur);
   transition-timing-function: var(--press-ease);
 }

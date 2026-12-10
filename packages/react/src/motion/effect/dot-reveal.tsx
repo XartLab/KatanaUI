@@ -5,7 +5,7 @@
 // 原图淡入走 --dur-gentle。减少动态效果时等待只画一帧、完成直接出图。
 import { useEffect, useRef, useState } from 'react'
 import { cn } from '../../lib/cn.ts'
-import { readCssSeconds } from '../../lib/css-time.ts'
+import { cssSeconds } from '../../lib/css-duration.ts'
 import {
   luminance,
   revealAmount,
@@ -35,6 +35,7 @@ export type DotRevealProps = {
   onRevealed?: () => void
   /** Draw one fixed frame instead of playing: for docs and screenshots. */
   still?: DotRevealStill
+  /** Extra class on the frame. */
   className?: string
 }
 
@@ -197,7 +198,7 @@ export function DotReveal({
       return
     }
     const revealing = status === 'done' && sample !== null
-    const seconds = readCssSeconds(el, '--dur-enter', FALLBACK_ENTER_S) * REVEAL_ENTERS
+    const seconds = cssSeconds(el, '--dur-enter', FALLBACK_ENTER_S) * REVEAL_ENTERS
     let raf = 0
     let start = -1
     const tick = (now: number) => {

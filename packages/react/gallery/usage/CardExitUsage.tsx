@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: MIT
 import { useState } from 'react'
-import { Button } from '../../src/index'
-import { CardExit } from '../../src/motion/transition/card-exit.tsx'
+import { Button, CardExit } from '../../src/index'
 
 const ITEMS = ['Design review', 'Build finished', 'New comment']
 

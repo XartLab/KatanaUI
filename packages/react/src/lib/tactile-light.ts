@@ -75,7 +75,11 @@ export function tactileFrame(variant: TactileVariant, lightDeg = DEFAULT_LIGHT_D
   }
 }
 
-const COLOR = { shade: 'var(--k-tactile-shade)', side: 'var(--k-tactile-side)', light: 'var(--k-tactile-light)' }
+const COLOR = {
+  shade: 'var(--k-in-tactile-shade)',
+  side: 'var(--k-in-tactile-side)',
+  light: 'var(--k-in-tactile-light)',
+}
 
 /** box-shadow 的值；颜色只引用件自己的三个变量（fx2b.css 里由语义 token 调出）。 */
 export const shadowCss = (list: readonly ShadowLayer[]) =>

@@ -1,7 +1,5 @@
 // SPDX-License-Identifier: MIT
 // #387 拓展 fx 第二批（A）的组件截图：在 prefers-reduced-motion: reduce 下截，动的件用 still 帧或静止态。
-// 合并前 fx2a.css 还没进 ui.css，这里临时自己引；合并接线后删掉这一行。
-import '../src/theme/fx2a.css'
 import { beforeAll, describe, expect, test } from 'vite-plus/test'
 import { cdp, page } from 'vite-plus/test/browser'
 import { BookCardUsage } from '../gallery/usage/BookCardUsage.tsx'

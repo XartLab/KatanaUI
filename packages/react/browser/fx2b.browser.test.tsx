@@ -1,7 +1,5 @@
 // SPDX-License-Identifier: MIT
 // #387 第二批 fx（B）：组件截图（测试名 = 文件名，减少动态效果下截，动的件给 still 定格帧）与浏览器里的几何不变量。
-// 合并前 fx2b.css 还没进 ui.css，这里临时引入；接线后删掉这一行。
-import '../src/theme/fx2b.css'
 import { Layers, PenTool } from 'lucide-react'
 import { afterAll, beforeAll, describe, expect, test } from 'vite-plus/test'
 import { cdp, page, userEvent } from 'vite-plus/test/browser'

@@ -17,6 +17,7 @@ export type TactilePressProps = {
   pressed?: boolean
   /** Corner radius of the shell; defaults to the control radius. */
   radius?: string
+  /** Extra class on the outer wrapper. */
   className?: string
 }
 
@@ -39,11 +40,11 @@ export function TactilePress({
   }
   const release = () => setDown(false)
   const style = {
-    '--k-tactile-rest': shadowCss(frame.restLayers),
-    '--k-tactile-down': shadowCss(frame.pressedLayers),
-    '--k-tactile-dx': `${frame.press.x}px`,
-    '--k-tactile-dy': `${frame.press.y}px`,
-    ...(radius ? { '--k-tactile-radius': radius } : null),
+    '--k-in-tactile-rest': shadowCss(frame.restLayers),
+    '--k-in-tactile-down': shadowCss(frame.pressedLayers),
+    '--k-in-tactile-dx': `${frame.press.x}px`,
+    '--k-in-tactile-dy': `${frame.press.y}px`,
+    ...(radius ? { '--k-in-tactile-radius': radius } : null),
   } as CSSProperties
 
   return (

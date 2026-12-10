@@ -34,7 +34,7 @@ export const CAROUSEL_GAP = 16
 export const PARALLAX_STEP = 0.4
 export const PARALLAX_RANGE = 0.25
 /** 视差各层横向错开（占卡宽），不随滚动变。 */
-export const PARALLAX_X = 0.42
+export const PARALLAX_X = 0.42 // 层间横向错开，按卡宽算；放不下时收到刚好铺满舞台宽
 /** 每张卡占多少滚动距离（舞台高的倍数）。 */
 export const SCROLL_PER_CARD = 0.6
 
@@ -81,7 +81,9 @@ export function scrollCardFrame(
     case 'parallax':
       return {
         ...BASE,
-        x: (i - (n - 1) / 2) * PARALLAX_X * size.card,
+        x:
+          (i - (n - 1) / 2) *
+          Math.min(PARALLAX_X * size.card, n > 1 ? Math.max(0, size.width - size.card) / (n - 1) : 0),
         y: (0.5 - P) * PARALLAX_RANGE * size.height * (1 + i * PARALLAX_STEP),
       }
   }

@@ -23,13 +23,14 @@ import {
   type ShatterDot,
 } from '../../lib/card-exit-model.ts'
 import { cn } from '../../lib/cn.ts'
-import { readCssSeconds } from '../../lib/css-time.ts'
+import { cssSeconds } from '../../lib/css-duration.ts'
 import { exit } from '../../lib/motion.ts'
 import { useMotionReduced } from '../../lib/motion-preference.tsx'
 
 export type CardExitProps = {
   /** Keyed cards; remove one from the array to play its exit. */
   children: ReactNode
+  /** How a removed card leaves: shrink, slide, collapse or shatter into dots. */
   variant?: CardExitVariant
   /** Vertical gap between cards (px). */
   gap?: number
@@ -37,6 +38,7 @@ export type CardExitProps = {
   onExited?: (key: string) => void
   /** Hold one card at a fixed exit progress (0–1) instead of playing: for docs and screenshots. */
   still?: { itemKey: string; progress: number }
+  /** Extra class on the list. */
   className?: string
 }
 
@@ -48,9 +50,9 @@ const DEFAULT_GAP = 8
 
 /** 从开始离场到摘掉节点的秒数：卡面离场（折叠没有这一段）+ 收高；碎裂还要等碎点飞完。 */
 function exitSeconds(el: Element, variant: CardExitVariant): number {
-  const out = readCssSeconds(el, '--dur-exit', exit.duration)
+  const out = cssSeconds(el, '--dur-exit', exit.duration)
   if (variant === 'collapse') return out
-  if (variant === 'shatter') return out + Math.max(out, readCssSeconds(el, '--dur-gentle', exit.duration))
+  if (variant === 'shatter') return out + Math.max(out, cssSeconds(el, '--dur-gentle', exit.duration))
   return 2 * out
 }
 

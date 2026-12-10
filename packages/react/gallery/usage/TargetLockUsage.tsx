@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-import { TargetLock } from '../../src/motion/effect/target-lock.tsx'
+import { TargetLock } from '../../src/index'
 
 export function TargetLockUsage() {
   return (

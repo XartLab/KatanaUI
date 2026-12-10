@@ -1,7 +1,15 @@
 // SPDX-License-Identifier: MIT
 // DepthRing：等角分布、质心在轴上、吸附到最近一张、最短路线、模糊与暗度随 |Δz| 单调、正前方清晰。
 import { describe, expect, it } from 'vite-plus/test'
-import { cardPose, depthBlur, depthDim, nearestIndex, positionFor, ringRadius, snapPosition } from './depth-ring.ts'
+import {
+  cardPose,
+  depthBlur,
+  depthDim,
+  nearestIndex,
+  positionFor,
+  ringRadius,
+  snapPosition,
+} from './depth-ring-model.ts'
 
 const TAU = Math.PI * 2
 

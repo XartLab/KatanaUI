@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 import { Layers, PenTool } from 'lucide-react'
 import { useState } from 'react'
-import { IconMotionCard } from '../../src/motion/surface/icon-motion-card.tsx'
+import { IconMotionCard } from '../../src/index'
 
 export function IconMotionCardUsage() {
   const [picked, setPicked] = useState('Layers')

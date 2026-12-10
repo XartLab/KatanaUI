@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: MIT
-import { Button } from '../../src/index'
-import { TactilePress } from '../../src/motion/surface/tactile-press.tsx'
+import { Button, TactilePress } from '../../src/index'
 
 export function TactilePressUsage() {
   return (

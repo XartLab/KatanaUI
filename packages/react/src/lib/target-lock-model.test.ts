@@ -11,7 +11,7 @@ import {
   lockPhase,
   LOCK_FRAME_MS,
   LOCK_PIXEL,
-} from './target-lock.ts'
+} from './target-lock-model.ts'
 
 describe('target-lock', () => {
   for (const [steps, start] of [

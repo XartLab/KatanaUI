@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-import { DepthRing } from '../../src/motion/surface/depth-ring.tsx'
+import { DepthRing } from '../../src/index'
 
 const CARDS = ['North', 'East', 'South', 'West', 'Zenith', 'Nadir']
 

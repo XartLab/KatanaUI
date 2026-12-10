@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 // 锁定框：包住任意元素，四角括号从外一格一格收拢贴合 → 像素化光柱从底升到顶 → 锁定，之后偶发像素块与细线划过。
-// 灵感：designeer.xyz 上 spoony 的作品。全是离散帧（lib/target-lock.ts，每帧 LOCK_FRAME_MS），不做连续插值；减少动态效果时直接画锁定帧、没有干扰。
+// 灵感：designeer.xyz 上 spoony 的作品。全是离散帧（lib/target-lock-model.ts，每帧 LOCK_FRAME_MS），不做连续插值；减少动态效果时直接画锁定帧、没有干扰。
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { cn } from '../../lib/cn.ts'
 import { useMotionReduced } from '../../lib/motion-preference.tsx'
@@ -17,7 +17,7 @@ import {
   LOCK_FRAME_MS,
   LOCK_PIXEL,
   LOCK_START_GAP,
-} from '../../lib/target-lock.ts'
+} from '../../lib/target-lock-model.ts'
 
 export type TargetLockProps = {
   /** The element to lock on. */

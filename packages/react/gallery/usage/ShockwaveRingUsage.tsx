@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: MIT
 import { useState } from 'react'
-import { Button } from '../../src/index'
-import { ShockwaveRing } from '../../src/motion/effect/shockwave-ring.tsx'
+import { Button, ShockwaveRing } from '../../src/index'
 
 export function ShockwaveRingUsage() {
   const [pulse, setPulse] = useState(0)

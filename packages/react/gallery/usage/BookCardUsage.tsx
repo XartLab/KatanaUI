@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-import { BookCard } from '../../src/motion/surface/book-card.tsx'
+import { BookCard } from '../../src/index'
 
 export function BookCardUsage() {
   return (
