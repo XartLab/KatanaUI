@@ -60,24 +60,33 @@ async function measure(node: () => ReactNode) {
   return judge(before, after, CYCLES)
 }
 
+// 对照：每个只漏一种东西、量很小，三种判据各自要能单独红（只看堆的话，大漏把节点、监听器两条判据的失灵盖住了）。
 const hoard: unknown[] = []
-function LeakyControl() {
-  useEffect(() => {
-    const el = document.createElement('div')
-    el.append(...Array.from({ length: 20 }, () => document.createElement('span')))
-    const onResize = () => el.textContent
-    window.addEventListener('resize', onResize)
-    hoard.push(el, new Array(20_000).fill(Math.random()))
-  }, [])
-  return <div>leak</div>
+function LeakHeap() {
+  useEffect(() => void hoard.push(new Array(2_000).fill(Math.random())), [])
+  return <div>heap</div>
+}
+function LeakNode() {
+  useEffect(() => void hoard.push(document.createElement('span')), [])
+  return <div>node</div>
+}
+function LeakListener() {
+  useEffect(() => window.addEventListener('resize', () => undefined), [])
+  return <div>listener</div>
 }
 
 describe('内存泄漏', () => {
-  test('对照：故意泄漏的件必须判成泄漏', async () => {
-    const verdict = await measure(() => <LeakyControl />)
-    console.info(`[memleak] control ${verdict.report}`)
-    expect(verdict.leaked, verdict.report).toBe(true)
-  })
+  const controls: [string, () => ReactNode, 'heap' | 'nodes' | 'listeners'][] = [
+    ['对照：只漏堆（每次约 16KB）', () => <LeakHeap />, 'heap'],
+    ['对照：只漏一个 DOM 节点', () => <LeakNode />, 'nodes'],
+    ['对照：只漏一个监听器', () => <LeakListener />, 'listeners'],
+  ]
+  for (const [name, node, dimension] of controls)
+    test(name, async () => {
+      const verdict = await measure(node)
+      console.info(`[memleak] ${name} ${verdict.report}`)
+      expect(verdict.by[dimension], verdict.report).toBe(true)
+    })
 
   const cases: [string, () => ReactNode][] = [
     ['data-grid', () => <DataGridUsage />],

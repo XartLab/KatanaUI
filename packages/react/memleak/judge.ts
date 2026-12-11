@@ -8,9 +8,12 @@ export type Sample = { heap: number; nodes: number; listeners: number }
  * 4096 比正常件高 3 倍以上、比对照低 40 倍。
  */
 export const HEAP_PER_CYCLE = 4096
-/** 每次挂卸平均多留下的 DOM 节点、事件监听器超过这个数算泄漏（React 的事件委托与 Radix 的单例会留下固定几个，不随次数涨）。 */
-export const NODES_PER_CYCLE = 1
-export const LISTENERS_PER_CYCLE = 0.5
+/**
+ * 稳态下每次挂卸平均多留下的 DOM 节点、事件监听器超过这个数算泄漏。看的是第二段的增量，一次性留下的（React 的事件委托、Radix 的单例）
+ * 在第一段就位、不进斜率，所以正常件实测都是 0；120 次里多留 12 个才到 0.1，漏一个节点或一个监听器的件每次就是 1。
+ */
+export const NODES_PER_CYCLE = 0.1
+export const LISTENERS_PER_CYCLE = 0.05
 
 export function judge(before: Sample, after: Sample, cycles: number) {
   const per = {
@@ -18,7 +21,12 @@ export function judge(before: Sample, after: Sample, cycles: number) {
     nodes: (after.nodes - before.nodes) / cycles,
     listeners: (after.listeners - before.listeners) / cycles,
   }
-  const leaked = per.heap > HEAP_PER_CYCLE || per.nodes > NODES_PER_CYCLE || per.listeners > LISTENERS_PER_CYCLE
+  const by = {
+    heap: per.heap > HEAP_PER_CYCLE,
+    nodes: per.nodes > NODES_PER_CYCLE,
+    listeners: per.listeners > LISTENERS_PER_CYCLE,
+  }
+  const leaked = by.heap || by.nodes || by.listeners
   const report = `每次挂卸平均留下：堆 ${Math.round(per.heap)} B（上限 ${HEAP_PER_CYCLE}）、DOM 节点 ${per.nodes.toFixed(2)}（上限 ${NODES_PER_CYCLE}）、监听器 ${per.listeners.toFixed(2)}（上限 ${LISTENERS_PER_CYCLE}）`
-  return { leaked, per, report }
+  return { leaked, by, per, report }
 }

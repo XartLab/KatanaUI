@@ -84,7 +84,7 @@
   "scripts": {
     "dev": "pnpm --filter @katana-ui/tokens run tokens:sync && vp dev",
     "build:site": "node scripts/build-site.mjs",
-    "test": "vp run docs-check && vp run unit && node scripts/api-report.mjs --check && pnpm type-tests && node scripts/size.mjs && node scripts/check-skills.mjs",
+    "test": "vp run docs-check && vp run unit && node scripts/package-gates.mjs",
     "api": "node scripts/api-report.mjs",
     "type-tests": "tsc -p type-tests/tsconfig.json",
     "size": "node scripts/size.mjs",

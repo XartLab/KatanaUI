@@ -19,7 +19,7 @@ export default defineConfig({
       enabled: true,
       headless: true,
       connectTimeout: 180_000,
-      provider: playwright({ launchOptions: { args: ['--js-flags=--expose-gc'] } }),
+      provider: playwright(),
       instances: [{ browser: 'chromium' }],
       viewport: { width: 800, height: 600 },
     },

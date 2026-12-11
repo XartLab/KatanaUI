@@ -1,24 +1,20 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: MIT
-// 公开接口快照（#398，照 lightweight-charts 的 dts-changes 任务）：每个 JS 出口把类型声明打成一个文件，提交在 api/。
-// 接口一变，PR 的 diff 里就看得到；--check 时跟提交的快照不一致就红，并点出删掉的行（多半是破坏性改动）。
+// 公开接口快照（#398，照 lightweight-charts 的 dts-changes 任务）：每个 JS 出口把类型声明打包，提交在 api/（共用的声明在 api/_shared/）。
+// --check 只比类型的形状：注释改了、声明在共用块之间搬了家都不算接口变了（只提示顺手刷新）；形状或某个出口给出的名字变了才红。
 // 用法：node scripts/api-report.mjs（重新生成）/ --check（只比对）
-import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync, mkdirSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { build } from 'vite-plus/pack'
+import { compareSnapshots, entryFileName, sourceEntries } from './package-gates-lib.mjs'
 
 const pkgDir = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const apiDir = join(pkgDir, 'api')
 const pkg = JSON.parse(readFileSync(join(pkgDir, 'package.json'), 'utf8'))
 const check = process.argv.includes('--check')
-
-const entries = Object.fromEntries(
-  Object.entries(pkg.exports)
-    .filter(([, t]) => typeof t === 'object' && t.source?.endsWith('.ts'))
-    .map(([name, t]) => [name === '.' ? 'index' : name.slice(2).replaceAll('/', '-'), t.source]),
-)
+const entries = Object.fromEntries(sourceEntries(pkg).map(([name, source]) => [entryFileName(name), source]))
 
 const outDir = mkdtempSync(join(tmpdir(), 'katana-api-'))
 const warn = console.warn
@@ -43,16 +39,19 @@ console.warn = warn
 const header =
   '// 自动生成（scripts/api-report.mjs）：公开接口快照，不手改。接口变了跑 pnpm api 更新，并在 CHANGELOG 写给用户看的说明。\n'
 const strip = (text) => text.replace(/\/\/# sourceMappingURL=.*$/gm, '').trimEnd() + '\n'
-const fresh = Object.fromEntries(
-  readdirSync(outDir, { recursive: true, encoding: 'utf8' })
-    .filter((f) => f.endsWith('.d.ts'))
-    .map((f) => [f, header + strip(readFileSync(join(outDir, f), 'utf8'))]),
-)
+const read = (dir, prefix = '') =>
+  existsSync(dir)
+    ? Object.fromEntries(
+        readdirSync(dir, { recursive: true, encoding: 'utf8' })
+          .filter((f) => f.endsWith('.d.ts'))
+          .map((f) => [f, prefix + strip(readFileSync(join(dir, f), 'utf8'))]),
+      )
+    : {}
+const fresh = read(outDir, header)
 rmSync(outDir, { recursive: true, force: true })
 
 if (!check) {
   rmSync(apiDir, { recursive: true, force: true })
-  mkdirSync(apiDir, { recursive: true })
   for (const [f, text] of Object.entries(fresh)) {
     mkdirSync(dirname(join(apiDir, f)), { recursive: true })
     writeFileSync(join(apiDir, f), text)
@@ -61,47 +60,28 @@ if (!check) {
   process.exit(0)
 }
 
-/** a 里有、b 里没有的行（按次数算：同一行在 a 里多出来的那几次也算）。 */
-function minus(a, b) {
-  const left = new Map()
-  for (const l of b.split('\n')) left.set(l, (left.get(l) ?? 0) + 1)
-  return a.split('\n').filter((l) => {
-    const n = left.get(l) ?? 0
-    if (n > 0) {
-      left.set(l, n - 1)
-      return false
-    }
-    return l.trim() !== ''
-  })
+const committed = read(apiDir)
+const result = compareSnapshots(
+  committed,
+  fresh,
+  Object.keys(entries).map((e) => `${e}.d.ts`),
+)
+if (result.same) {
+  process.stdout.write(`公开接口快照一致（${Object.keys(committed).length} 个文件）\n`)
+  process.exit(0)
 }
-
-const committed = existsSync(apiDir)
-  ? readdirSync(apiDir, { recursive: true, encoding: 'utf8' }).filter((f) => f.endsWith('.d.ts'))
-  : []
-let failed = false
-for (const f of new Set([...committed, ...Object.keys(fresh)])) {
-  const before = committed.includes(f) ? readFileSync(join(apiDir, f), 'utf8') : null
-  const after = fresh[f] ?? null
-  if (before === after) continue
-  failed = true
-  if (before === null) {
-    process.stdout.write(`✗ api/${f}：新文件（新出口或新的共用声明块）\n`)
-    continue
-  }
-  if (after === null) {
-    process.stdout.write(`✗ api/${f}：没了——出口删掉是破坏性改动\n`)
-    continue
-  }
-  const removed = minus(before, after)
-  const added = minus(after, before)
-  process.stdout.write(`✗ api/${f}：+${added.length} / -${removed.length} 行\n`)
-  for (const l of removed.slice(0, 8)) process.stdout.write(`    - ${l.trim().slice(0, 140)}\n`)
-  if (removed.length > 8) process.stdout.write(`    …还有 ${removed.length - 8} 行删掉的\n`)
+if (result.shapeSame) {
+  process.stdout.write('接口的形状没变（只是注释或共用块里的位置变了）：顺手跑 pnpm api 刷新快照。\n')
+  process.exit(0)
 }
-if (failed) {
-  process.stdout.write(
-    '公开接口变了：跑 pnpm api 更新快照随改动提交；删掉或改了的行多半是破坏性改动，在 CHANGELOG 的 Changed 里写「Breaking：改了什么、怎么改」。\n',
-  )
-  process.exit(1)
+for (const { file, gone, added } of result.exports) {
+  if (gone.length) process.stdout.write(`✗ ${file} 不再给出：${gone.join(', ')}（破坏性改动）\n`)
+  if (added.length) process.stdout.write(`✗ ${file} 新给出：${added.join(', ')}\n`)
 }
-process.stdout.write(`公开接口快照一致（${committed.length} 个文件）\n`)
+process.stdout.write(`✗ 类型形状：+${result.added.length} / -${result.removed.length} 行\n`)
+for (const l of result.removed.slice(0, 8)) process.stdout.write(`    - ${l.slice(0, 140)}\n`)
+if (result.removed.length > 8) process.stdout.write(`    …还有 ${result.removed.length - 8} 行删掉或改了的\n`)
+process.stdout.write(
+  '公开接口变了：跑 pnpm api 更新快照随改动提交；删掉或改了的多半是破坏性改动，在 CHANGELOG 的 Changed 里写「Breaking：改了什么、怎么改」。\n',
+)
+process.exit(1)

@@ -104,10 +104,10 @@ if (scripts.length) run('格式与 lint（只查改动文件）', 'pnpm', ['exec
 else if (lintable.length)
   run('格式（只改了 CSS / JSON，没有可 lint 的文件）', 'pnpm', ['exec', 'vp', 'fmt', '--check', ...lintable])
 run('类型检查（Vite+ 任务缓存，没改就秒过）', 'pnpm', ['exec', 'vp', 'run', 'tsc'])
-// 发包这一面（#398）：改到公开源码或这几道检查自己的文件时，公开接口快照、使用方类型测试、体积三个并行跑（约 7 秒）。
+// 发包这一面（#398）：改到公开源码、发包配置或这几道检查自己的文件时，公开接口快照、使用方类型测试、体积、随包技能四项并行跑（约 10 秒）。
 if (
   changed.some((f) =>
-    /^(src\/(?!.*\.test\.tsx?$)|api\/|type-tests\/|skills\/|llms\.txt$|package\.json$|size-budget\.json$|scripts\/(api-report|size|package-gates|check-skills)\.mjs$)/.test(
+    /^(src\/(?!.*\.test\.tsx?$)|api\/|type-tests\/|skills\/|llms\.txt$|package\.json$|tsconfig(\.build)?\.json$|vite\.config\.ts$|size-budget\.json$|scripts\/(api-report|size|package-gates|package-gates-lib|check-skills)\.mjs$)/.test(
       f,
     ),
   )

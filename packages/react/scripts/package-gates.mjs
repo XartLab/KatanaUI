@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: MIT
 // 发包这一面的快检（#398）：公开接口快照、使用方类型测试（含随包技能里的示例）、体积棘轮、随包技能。并行跑，任一失败退出码非 0。
-// fast.mjs 在改到 src/、package.json、api/、type-tests/、size-budget.json 时调它；pnpm test 里逐个跑。
+// fast.mjs 在改到 src、api、type-tests、skills、llms.txt、package.json、tsconfig、vite.config.ts、size-budget.json 或这几个脚本时调它；pnpm test 也调它。
 import { spawn } from 'node:child_process'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
