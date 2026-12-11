@@ -269,7 +269,7 @@ export function MarketPulse({
           {rest.length > 0 && (
             <Popover>
               <PopoverTrigger asChild>
-                <button type="button" className="k-pulse-more" data-slot="pulse-more">
+                <button type="button" className="k-pulse-more k-press" data-slot="pulse-more">
                   +{rest.length}
                 </button>
               </PopoverTrigger>

@@ -7,7 +7,7 @@ import '../src/ui.css'
 import '../src/a2ui/a2ui.css'
 import './web-fonts'
 import { installTruncationTitles } from '../src/index'
-import { applyTheme, Docs, themeFromUrl, type ThemeName } from './docs'
+import { applyTheme, Docs, motionFromUrl, themeFromUrl, type ThemeName } from './docs'
 import { restoreRendering } from './rendering'
 restoreRendering()
 // 真被截断的文字悬停出全文（#250）。
@@ -19,6 +19,9 @@ installTruncationTitles()
 const root = document.getElementById('root')
 if (!root) throw new Error('展示页缺少 #root')
 document.documentElement.dataset.theme = themeFromUrl()
+// ?motion= 同理在渲染前写好（截图环境用 ?motion=reduce，见 motionFromUrl）。
+const motion = motionFromUrl()
+if (motion) document.documentElement.dataset.motion = motion
 
 function App() {
   const [theme, setTheme] = useState<ThemeName>(themeFromUrl)

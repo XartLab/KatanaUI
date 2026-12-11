@@ -84,6 +84,11 @@ const show = async (page: Page, id: string) => {
   await page.locator(`[data-gallery="${id}"]`).waitFor()
 }
 const section = (page: Page, id: string) => page.locator(`[data-gallery="${id}"]`)
+/**
+ * 主示例里的件：有些页（连板天梯、市场热力图、深度图……）在主示例后面接了「图表契约」几段（三种状态、变矮三档、最坏情况），
+ * 它们都放在 .gal-row 里、同一个件会再渲染好几份。按 data-slot 直接找会撞上这些副本（strict mode violation），要找主示例的就用它排掉。
+ */
+const mainOf = (scope: Locator, selector: string) => scope.locator(`${selector}:not(.gal-row *)`)
 /** 热图工具条的下拉：点开名为 label 的下拉，选名为 option 的项。 */
 const heatPick = async (page: Page, map: Locator, label: string, option: string) => {
   await map.getByRole('combobox', { name: label }).click()
@@ -361,7 +366,9 @@ for (const theme of THEMES) {
       await settled(page)
       const pressed = await bg(button)
       expect(pressed).not.toBe(hover)
-      await expect(button).toHaveCSS('scale', '0.97')
+      // 按下 = 下沉 2px（theme/press.css，用户 2026-12-06 定），不再缩放。
+      await expect(button).toHaveCSS('translate', '0px 2px')
+      await expect(button).toHaveCSS('scale', /^(none|1)$/)
       await page.mouse.up()
       // 主按钮的底是主题的 ink-100，两个主题各一个色；
       const primary = section(page, 'button').getByRole('button', { name: 'primary', exact: true })
@@ -606,7 +613,8 @@ for (const theme of THEMES) {
       expect(pop['font-size']).toBe('13px')
       expect(pop['line-height']).toBe('13px')
 
-      // 行：.k-pop-item（ui.css:487）。高 30（:492）· padding 0 8（:493）· 圆角 6（:494）· 间距 12（:491，来自 :474 的变量）· 不换行（:497）· 指针手形（:496）· 过渡 background-color、color 0.1s（:499-501）。
+      // 行：.k-pop-item（ui.css:487）。高 30（:492）· padding 0 8（:493）· 圆角 6（:494）· 间距 12（:491，来自 :474 的变量）· 不换行（:497）· 指针手形（:496）· 过渡 background-color、color（:499-501）。
+      // 过渡时长：旧皮肤 0.1s，2026-12-10 用户定全库动效统一（#349，键盘高亮改读 --dur-hover，#351），现在是 --dur-hover = 120ms。
       const row = menu.getByRole('menuitem', { name: '编辑布局' })
       const item = await css(row, [
         'height',
@@ -635,7 +643,7 @@ for (const theme of THEMES) {
         'space-between',
       ])
       expect(item['transition-property']).toBe('background-color, color')
-      expect(item['transition-duration']).toBe('0.1s')
+      expect(item['transition-duration']).toBe('0.12s')
       expect(item.color).toBe(await token(page, '--ink-200'))
 
       // 悬停：[data-highlighted]（:503）4% 白底、字色 --ink-100（:504-505）。
@@ -1072,6 +1080,11 @@ for (const theme of THEMES) {
       const trigger = page.locator('[data-slot="dropdown-menu-sub-trigger"]')
       // 菜单已开：时钟停住，之后只按测试给的毫秒数往前走。
       await page.clock.pauseAt(new Date(Date.now() + 10_000))
+      // 入场动画放完再量位置：假时钟下 kc-pop-in 停在半路，菜单还在往终点挪（#333：入场位移改成朝向触发器后，开在下方的菜单从上面 4px 落下来，
+      // 半路量到的「更多」比终点高几像素，box.y + 5 落到上一行，悬停打不中）。量的应该是静止的菜单。
+      await page.evaluate(() => {
+        for (const a of document.getAnimations()) a.finish()
+      })
       return {
         trigger,
         below: page.getByRole('menuitem', { name: '删除看板' }),
@@ -1103,14 +1116,26 @@ for (const theme of THEMES) {
     test('子菜单安全三角：斜着朝二级走、路过下一行不换不闪；直着往下走就收', async ({ page }) => {
       const { trigger, below, csv, image } = await openSubMenu(page)
       const from = (await trigger.boundingBox())!
-      const start = { x: from.x + from.width - 60, y: from.y + from.height / 2 }
+      // 起点离触发器右缘 80px、终点压到二级末项的底边（见下 end）：入场放完后量，原来 -60 / -6 时那条直线在「删除看板」高度上
+      // 离行右缘只差 1–3px（main #276 的 CI 量过两套主题，挪到 -68；#333 的入场位移改朝向触发器后再挪到 -80、终点 -2），仍在 77px 保护带内。
+      const start = { x: from.x + from.width - 80, y: from.y + from.height / 2 }
       await page.mouse.move(start.x, start.y, { steps: 4 })
       await page.clock.runFor(300)
       await expect(csv).toBeVisible()
+      // 二级还在入场（位移动画）时量框，终点偏几像素，前提那条判断就在行右缘上下摇（#276 的 CI）。等有限的动画放完再量。
+      // page.clock 停着，requestAnimationFrame 不走，不能用 waitForFunction 轮询；动画的 finished 不受它管。
+      await page.evaluate(() =>
+        Promise.all(
+          document
+            .getAnimations()
+            .filter((a) => Number.isFinite(Number(a.effect?.getComputedTiming().endTime)))
+            .map((a) => a.finished.catch(() => undefined)),
+        ),
+      )
       const target = (await csv.boundingBox())!
       const row = (await below.boundingBox())!
       // 终点在二级末项的下半截：斜率够缓，直线才会先压过下面一行再进二级
-      const end = { x: target.x + 8, y: target.y + target.height - 6 }
+      const end = { x: target.x + 8, y: target.y + target.height - 2 }
       // 前提：这条直线真的压过「删除看板」那一行（在那一行的高度上，x 还在菜单里），不然测不到「路过下一行」。
       const yMid = row.y + row.height / 2
       const xAtRow = start.x + ((end.x - start.x) * (yMid - start.y)) / (end.y - start.y)
@@ -1518,7 +1543,9 @@ for (const theme of THEMES) {
       const hovered = await bg(icon)
       await page.mouse.down()
       await settled(page)
-      await expect(icon).toHaveCSS('scale', '1')
+      // 图标按钮照旧没有按下态（theme/press.css 不给 icon）：不缩放、不下沉。
+      await expect(icon).toHaveCSS('scale', /^(none|1)$/)
+      await expect(icon).toHaveCSS('translate', /^(none|0px)$/)
       expect(await bg(icon)).toBe(hovered)
       await page.mouse.up()
     })
@@ -1887,10 +1914,11 @@ for (const theme of THEMES) {
       await open(page, theme, 'badge')
       const area = section(page, 'badge')
       const star = area.getByRole('img', { name: '科创板：涨跌幅 20%' })
-      // .k-badge（ui.css 591-602）：micro 档 · 次要文字色 · 行高 1 · 指针 help；.k-badges 间距 space-1。
+      // 徽标是 Tag 的 sm 中性档（theme/badge.css）：micro 档 · 中性状态字 · 指针 help；.k-badges 间距 space-1。
+      // 中性状态字 --k-status-neutral-foreground 在 Console 不等于 ink-300（#215 为对比度单独取色）。
       await expect(star).toHaveText('科')
       await expect(star).toHaveAttribute('title', '科创板：涨跌幅 20%')
-      await expect(star).toHaveCSS('color', await token(page, '--ink-300'))
+      await expect(star).toHaveCSS('color', await token(page, '--k-status-neutral-foreground'))
       await expect(star).toHaveCSS('font-size', await resolved(page, 'font-size', 'var(--text-micro-size)'))
       await expect(star).toHaveCSS('cursor', 'help')
       await expect(area.locator('.k-badges').nth(1)).toHaveCSS(
@@ -2831,7 +2859,7 @@ for (const theme of THEMES) {
       await open(page, theme, 'limit-ladder')
       const ladder = section(page, 'limit-ladder')
       const log = ladder.getByTestId('row-action-log')
-      const row = ladder.locator('[data-slot="ladder-row"]').first()
+      const row = mainOf(ladder, '[data-slot="ladder-row"]').first()
       const strip = row.locator('[data-slot="row-actions"]')
       const opacity = (locator: Locator) => locator.evaluate((el) => Number(getComputedStyle(el).opacity))
       await page.mouse.move(0, 0)
@@ -2845,7 +2873,7 @@ for (const theme of THEMES) {
       await expect(log).toContainText('Copy code · ')
       // 焦点在行上：按钮可见；菜单键开菜单。
       await page.mouse.move(0, 0)
-      const tabbable = ladder.locator('[data-slot="ladder-row"][tabindex="0"]')
+      const tabbable = mainOf(ladder, '[data-slot="ladder-row"][tabindex="0"]')
       await tabbable.focus()
       await page.keyboard.press('Shift+Tab')
       await page.keyboard.press('Tab')
@@ -2857,7 +2885,7 @@ for (const theme of THEMES) {
 
       await show(page, 'market-heatmap')
       const heat = section(page, 'market-heatmap')
-      const cell = heat.locator('[data-slot="heatmap-cell"]').first()
+      const cell = mainOf(heat, '[data-slot="heatmap-cell"]').first()
       const code = await cell.getAttribute('data-code')
       await cell.click({ button: 'right' })
       await expect(page.getByRole('menuitem')).toHaveCount(4)
@@ -2867,7 +2895,7 @@ for (const theme of THEMES) {
 
     test('量化：连板天梯——层按板位从高到低，晋级率，炸板行文字淡显，选中行左侧有强调条', async ({ page }) => {
       await open(page, theme, 'limit-ladder')
-      const ladder = section(page, 'limit-ladder').locator('[data-slot="limit-ladder"]')
+      const ladder = mainOf(section(page, 'limit-ladder'), '[data-slot="limit-ladder"]')
       await expect(ladder).toBeVisible()
       const boards = await ladder.locator('[data-slot="ladder-board"]').allTextContents()
       // 层号是粗体无衬线，不是点阵字。
@@ -2974,7 +3002,7 @@ for (const theme of THEMES) {
     }) => {
       await page.setViewportSize({ width: 1400, height: 900 })
       await open(page, theme, 'market-heatmap')
-      const map = section(page, 'market-heatmap').locator('[data-slot="market-heatmap"]')
+      const map = mainOf(section(page, 'market-heatmap'), '[data-slot="market-heatmap"]')
       await heatPick(page, map, '视图', '平铺')
       await map.evaluate((el) => Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished)))
       const cells = map.locator('[data-slot="heatmap-cell"]')
@@ -3017,7 +3045,7 @@ for (const theme of THEMES) {
       await page.setViewportSize({ width: 1400, height: 900 })
       await open(page, theme, 'market-heatmap')
       const demo = section(page, 'market-heatmap')
-      const map = demo.locator('[data-slot="market-heatmap"]')
+      const map = mainOf(demo, '[data-slot="market-heatmap"]')
       for (const name of ['数据集', '大小', '颜色', '视图'])
         await expect(map.getByRole('combobox', { name })).toBeVisible()
       await heatPick(page, map, '数据集', '不分组的加密')
@@ -3044,7 +3072,7 @@ for (const theme of THEMES) {
       page,
     }) => {
       await open(page, theme, 'market-heatmap')
-      const map = section(page, 'market-heatmap').locator('[data-slot="market-heatmap"]')
+      const map = mainOf(section(page, 'market-heatmap'), '[data-slot="market-heatmap"]')
       const cells = map.locator('[data-slot="heatmap-cell"]')
       await expect(cells).toHaveCount(60)
       await expect(map.locator('[data-slot="heatmap-group"]')).toHaveCount(8)
@@ -3175,7 +3203,7 @@ for (const theme of THEMES) {
 
     test('量化：市场热力图——悬停卡片跟着鼠标、在相邻格子间不消失，悬停组头与图例有预览', async ({ page }) => {
       await open(page, theme, 'market-heatmap')
-      const map = section(page, 'market-heatmap').locator('[data-slot="market-heatmap"]')
+      const map = mainOf(section(page, 'market-heatmap'), '[data-slot="market-heatmap"]')
       const cells = map.locator('[data-slot="heatmap-cell"]:visible')
       const card = map.locator('[data-slot="heatmap-card"]')
       const centre = async (code: string) => {
@@ -3214,7 +3242,7 @@ for (const theme of THEMES) {
     test('量化：市场热力图——切大小与颜色、平铺、单色、不分组的加密，键盘在组间与组内走', async ({ page }) => {
       await open(page, theme, 'market-heatmap')
       const demo = section(page, 'market-heatmap')
-      const map = demo.locator('[data-slot="market-heatmap"]')
+      const map = mainOf(demo, '[data-slot="market-heatmap"]')
       const cells = map.locator('[data-slot="heatmap-cell"]')
       // 汇总读数：只数 60，上涨加下跌不超过 60。
       const reads = map.locator('[data-slot="heatmap-summary"] dd')
@@ -3999,7 +4027,7 @@ for (const theme of THEMES) {
       await expect(area.getByRole('button', { name: '显示', exact: true })).toBeDisabled()
     })
 
-    test('原地确认：点一下只展开不执行，宽度弹簧撑开，焦点落在取消；Esc、点外面、Tab 走开都取消；点勾才执行', async ({
+    test('原地确认：点一下只展开不执行，浮层向左弹簧撑开、原位不变宽，焦点落在取消；Esc、点外面、Tab 走开都取消；点勾才执行', async ({
       page,
     }) => {
       await open(page, theme, 'delete-button')
@@ -4012,7 +4040,7 @@ for (const theme of THEMES) {
       expect((await root.boundingBox())?.width).toBe(30)
       const widths = sample(
         page,
-        { kind: 'width', selector: '[data-gallery="delete-button"] [data-slot="delete-button"]' },
+        { kind: 'width', selector: '[data-gallery="delete-button"] [data-slot="delete-button-bar"]' },
         700,
       )
       await trash.click()
@@ -4026,6 +4054,8 @@ for (const theme of THEMES) {
         spread.some((w) => w > 32 && w < 84),
         '宽度中途在过渡',
       ).toBe(true)
+      // 展开是浮层（#353）：原位还是 30 宽，邻居不动。
+      expect((await root.boundingBox())?.width).toBe(30)
       // 点原按钮只是展开：没有执行删除。
       await expect(count).toHaveText('删除 0 次 · 取消 0 次')
       // Esc：取消，焦点回到原按钮。
@@ -4033,7 +4063,9 @@ for (const theme of THEMES) {
       await expect(count).toHaveText('删除 0 次 · 取消 1 次')
       await expect(trash).toBeFocused()
       await expect(confirm).toHaveCount(0)
-      await expect.poll(async () => (await root.boundingBox())?.width).toBe(30)
+      await expect
+        .poll(async () => (await root.locator('[data-slot="delete-button-bar"]').boundingBox())?.width)
+        .toBe(30)
       // 点外面：取消。
       await trash.click()
       await expect(confirm).toBeVisible()
@@ -4371,8 +4403,10 @@ for (const theme of THEMES) {
       await items.nth(1).click()
       const xs = await slide
       await expect(page.locator('output[data-gallery-theme]')).toHaveText('graphite')
-      const target = xs.at(-1)!
-      expect(target).toBeGreaterThan(before + 100)
+      // 终点不取采样的最后一帧：机器忙时点击晚到，500ms 采样窗结束时弹簧还没停（#276 的 CI 末帧 439 / 531）。等环停到第二张再读。
+      const ringX = async () => (await page.locator(ring).boundingBox())!.x
+      await expect.poll(ringX).toBeGreaterThan(before + 100)
+      const target = await ringX()
       expect(
         xs.some((x) => x > before + 5 && x < target - 5),
         '环中途出现在两张之间',
@@ -5338,8 +5372,8 @@ test('目录：按类分组；直接打开 #/<件名>；点链接换页、后退
 })
 
 test('每一页写着属性表、组成，有键盘操作的写键盘', async ({ page }) => {
-  // 每页要切三个页签，页数过百，默认 30 秒不够。
-  test.setTimeout(180_000)
+  // 每页要切三个页签，页数 339 页：预算按页数给（每页 2 秒，沙箱忙时实测每页约 0.8 秒），写死 180 秒会随新页增加而超时（main 上 shard 2 两次都撞上）。
+  test.setTimeout(Math.max(180_000, PAGES.length * 2_000))
   for (const doc of PAGES) {
     await page.goto(`/#/${doc.id}`)
     // 页名是页上第一个 h1；演示里也可能有 h1（如 Markdown 页的「快速上手」）。
@@ -6545,11 +6579,7 @@ for (const theme of THEMES) {
     const doc = section(page, 'filter-bar')
     const bar = doc.locator('[data-slot="filter-bar"]')
     const grid = doc.getByTestId('screener-grid')
-    const codes = () =>
-      grid
-        .locator('[data-col="symbol"]')
-        .allTextContents()
-        .then((all) => all.filter((t) => !t.startsWith('代码')))
+    const codes = () => grid.locator('[role="gridcell"][data-col="symbol"]').allTextContents()
     expect(await codes()).toHaveLength(16)
     // 预设：价格「高于 100」，副标题「高价股」在浮层里；选了以后胶囊带条件文字，表只剩价格大于 100 的 7 只（16 只演示股票）。
     await bar.locator('[data-slot="filter-pill"][data-field="price"]').click()
@@ -6609,19 +6639,9 @@ for (const theme of THEMES) {
     expect(Math.abs(twoLine.y + twoLine.height - (oneLine.y + oneLine.height))).toBeLessThan(1)
     const subBox = (await symbolHead.locator('.k-grid-head-sub').boundingBox())!
     expect(subBox.y).toBeGreaterThanOrEqual(twoLine.y + twoLine.height - 0.5)
-    await grid
-      .getByRole('columnheader', { name: /价格/ })
-      .getByRole('button')
-      .first()
-      .click()
-    const arrowBox = (await grid
-      .getByRole('columnheader', { name: /价格/ })
-      .locator('.k-grid-sort')
-      .boundingBox())!
-    const nameBox = (await grid
-      .getByRole('columnheader', { name: /价格/ })
-      .locator('.k-grid-head-name')
-      .boundingBox())!
+    await grid.getByRole('columnheader', { name: /价格/ }).getByRole('button').first().click()
+    const arrowBox = (await grid.getByRole('columnheader', { name: /价格/ }).locator('.k-grid-sort').boundingBox())!
+    const nameBox = (await grid.getByRole('columnheader', { name: /价格/ }).locator('.k-grid-head-name').boundingBox())!
     expect(arrowBox.x + arrowBox.width).toBeLessThanOrEqual(nameBox.x + 1)
     // 评级列：五种图标加文字，强力买入取涨色，强力卖出取跌色。
     await expect(rowsOf()).toHaveCount(16)
@@ -7243,6 +7263,17 @@ for (const theme of THEMES) {
           .map((row) => row.dataset.liveId)
           .join(',')
       const frame = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+      // FLIP 是 useFlipList 在换位那一刻对行调的 row.animate（240ms）：机器忙时两帧过去它已播完，事后查 getAnimations() 会漏。
+      // 所以记 animate 的调用，不记它还在不在播。
+      const flips: string[] = []
+      const animate = Element.prototype.animate
+      Element.prototype.animate = function (this: Element, ...args: Parameters<Element['animate']>) {
+        const [keyframes] = args
+        const first = Array.isArray(keyframes) ? (keyframes[0] as Keyframe | undefined) : undefined
+        if (this.matches('[data-live-id]') && String(first?.transform).startsWith('translate'))
+          flips.push(this.getAttribute('data-live-id')!)
+        return animate.apply(this, args)
+      }
       const out = {
         flash: '',
         flashName: '',
@@ -7255,6 +7286,7 @@ for (const theme of THEMES) {
       }
       for (let i = 0; i < 80 && !(out.flash && out.enter && out.alert && out.animated); i += 1) {
         const before = order()
+        flips.length = 0
         window.__liveStep!()
         await frame()
         const flashing = root.querySelector<HTMLElement>('[data-slot="live-price"][data-flash]')
@@ -7274,13 +7306,10 @@ for (const theme of THEMES) {
         }
         if (order() !== before) {
           out.reordered = true
-          const moved = rows().flatMap((row) => row.getAnimations())
-          if (
-            moved.some((a) => String((a.effect as KeyframeEffect).getKeyframes()[0]?.transform).startsWith('translate'))
-          )
-            out.animated = true
+          if (flips.length > 0) out.animated = true
         }
       }
+      Element.prototype.animate = animate
       return out
     })
     expect(seen.flash, '价格变了有 data-flash').toMatch(/^(up|down)$/)
@@ -7332,7 +7361,7 @@ for (const theme of THEMES) {
     await open(page, theme, 'limit-ladder')
     const area = section(page, 'limit-ladder')
     await expect(area.getByRole('button', { name: '暂停' })).toHaveAttribute('aria-pressed', 'true')
-    await expect(area.locator('[data-slot="ladder-row"]')).toHaveCount(10)
+    await expect(mainOf(area, '[data-slot="ladder-row"]')).toHaveCount(10)
     const seen = await page.evaluate(async () => {
       const root = document.querySelector('[data-gallery="limit-ladder"] [data-slot="limit-ladder"]')!
       const rows = () => [...root.querySelectorAll<HTMLElement>('[data-slot="ladder-row"]')]
@@ -7420,6 +7449,17 @@ for (const theme of THEMES) {
           .map((row) => row.dataset.row)
           .join(',')
       const tick = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+      // FLIP 是 useFlipList 在换位那一刻对行调的 row.animate（240ms）：机器忙时两帧过去它已播完，事后查 getAnimations() 会漏。
+      // 所以记 animate 的调用，不记它还在不在播。
+      const flips: string[] = []
+      const animate = Element.prototype.animate
+      Element.prototype.animate = function (this: Element, ...args: Parameters<Element['animate']>) {
+        const [keyframes] = args
+        const first = Array.isArray(keyframes) ? (keyframes[0] as Keyframe | undefined) : undefined
+        if (this.matches('[data-live-id]') && String(first?.transform).startsWith('translate'))
+          flips.push(this.getAttribute('data-live-id')!)
+        return animate.apply(this, args)
+      }
       const out = {
         cols: new Set<string>(),
         textFlash: false,
@@ -7430,6 +7470,7 @@ for (const theme of THEMES) {
       }
       for (let i = 0; i < 80 && !(out.reordered && out.animated && out.enter); i += 1) {
         const before = order()
+        flips.length = 0
         window.__liveStep!()
         await tick()
         for (const cell of root.querySelectorAll<HTMLElement>('[data-col][data-flash]')) {
@@ -7440,13 +7481,10 @@ for (const theme of THEMES) {
         if (root.querySelector('[data-row].k-live-enter')) out.enter = true
         if (order() !== before) {
           out.reordered = true
-          const moved = [...root.querySelectorAll<HTMLElement>('[data-row]')].flatMap((row) => row.getAnimations())
-          if (
-            moved.some((a) => String((a.effect as KeyframeEffect).getKeyframes()[0]?.transform).startsWith('translate'))
-          )
-            out.animated = true
+          if (flips.length > 0) out.animated = true
         }
       }
+      Element.prototype.animate = animate
       return { ...out, cols: [...out.cols] }
     })
     const flashed = new Set(seen.cols.map((entry) => entry.split(':')[0]))
@@ -8649,8 +8687,12 @@ for (const theme of THEMES) {
       const dot = dotButton.locator('[data-slot="button-dot"]')
       expect(Math.round((await dot.boundingBox())!.width)).toBe(8)
       expect(Math.round((await dotButton.boundingBox())!.height)).toBe(30)
+      // 元素一直 8 × 16，可见部分由 clip-path 裁：静止只露中间 8 × 8 的圆点，悬停露出 6 × 16 的竖条（两头保持正圆，#367）。
+      expect(Math.round((await dot.boundingBox())!.height)).toBe(16)
+      await expect(dot).toHaveCSS('clip-path', /inset\(4px 0px round 4px\)/)
       await dotButton.hover()
-      await expect.poll(async () => Math.round((await dot.boundingBox())!.height), { timeout: 3000 }).toBe(16)
+      await expect(dot).toHaveCSS('clip-path', /inset\(0px 1px round 3px\)/, { timeout: 3000 })
+      expect(Math.round((await dot.boundingBox())!.width)).toBe(8)
       expect(Math.round((await dotButton.boundingBox())!.height)).toBe(30)
       // clip-corners
       const clip = area.locator('[data-gallery-clip]')
@@ -8981,8 +9023,8 @@ test('SUI-B Collapsible：点标题展开收起，内容高度从 0 长出来', 
   await expect(content).toBeHidden()
   await trigger.click()
   await expect(content).toBeVisible()
-  // 入场用的是 height 动画（kc-collapsible-down，keyframes；UI SDK 量出的 --collapsible-panel-height 当高度）。
-  expect(await content.evaluate((el) => getComputedStyle(el).animationName)).toBe('kc-collapsible-down')
+  // 入场是高度过渡（transition，中途反向能从当前高度掉头；UI SDK 量出的 --collapsible-panel-height 当高度）。
+  expect(await content.evaluate((el) => getComputedStyle(el).transitionProperty)).toContain('height')
   // 高度在动画里从 0 长出来，CI 忙时刚点完可能才长到一半：等它长够。
   await expect.poll(async () => (await content.boundingBox())?.height ?? 0).toBeGreaterThan(20)
 })
@@ -9269,7 +9311,8 @@ test('SUI-B 并入已有件：页签内容淡入、对话框头身脚依次进�
   expect(await panel.evaluate((el) => getComputedStyle(el).animationName)).toBe('none')
   await section(page, 'tabs').getByRole('tab', { name: '成交额榜', exact: true }).click()
   await expect(panel).toContainText('成交额榜的内容')
-  await expect(panel).toHaveCSS('animation-name', 'kc-fade-in')
+  // 页签内容带方向滑入（kc-tab-in，往右的页签 --k-tab-x 是 8px；连续性 #332，原来是纯淡入 kc-fade-in）。
+  await expect(panel).toHaveCSS('animation-name', 'kc-tab-in')
   await open(page, THEMES[0], 'dialog')
   await section(page, 'dialog').getByRole('button').first().click()
   const head = page.locator('[data-slot="dialog-content"] > [data-slot="dialog-header"]').first()
@@ -9292,7 +9335,9 @@ test('AI 审批：单击不批，按住填满才批；批后选中项铺满、�
   expect(box.width).toBeGreaterThan(80)
   await hold.click()
   await expect(last).toHaveText('未决定')
-  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+  // 点完页面被滚过（Playwright 的 click 先滚进视野），点之前量的坐标作废：按钮位置重新量。
+  const held = (await hold.boundingBox())!
+  await page.mouse.move(held.x + held.width / 2, held.y + held.height / 2)
   await page.mouse.down()
   await expect
     .poll(async () => Number(await hold.getAttribute('data-progress')), { timeout: 3000 })
@@ -9343,8 +9388,10 @@ test('AI 工具调用：状态环随状态变（运行缺一口并转、成功�
   const trigger = call.locator('[data-slot="ai-tool-call-trigger"]')
   await expect(trigger).toHaveAttribute('aria-expanded', 'false')
   await trigger.click()
-  await expect(call.locator('[data-slot="ai-tool-call-detail"]')).toContainText('参数')
-  await expect(call.locator('[data-slot="ai-tool-call-detail"]')).toContainText('结果')
+  // 展开区是全库一套的 Collapsible 内容（#353），data-slot 是 collapsible-content，不再有 ai-tool-call-detail。
+  const detail = call.locator('[data-slot="collapsible-content"]')
+  await expect(detail).toContainText('参数')
+  await expect(detail).toContainText('结果')
   await section(page, 'ai-tool-call').getByRole('button', { name: '下一个状态' }).click()
   await expect(call.locator('[data-slot="ai-tool-call-ring"] path')).toHaveCount(2)
 })
@@ -9356,15 +9403,17 @@ test('AI 推理：流式中有流光并展开，结束后自己收起并报耗�
   await expect(box).toHaveAttribute('data-streaming', 'true')
   await expect(summary).toHaveText('思考中')
   await expect(summary).toHaveClass(/k-ai-shimmer/)
-  await expect(box.locator('[data-slot="ai-reasoning-content"]')).toBeVisible()
+  // 展开区是全库一套的 Collapsible 内容（#353），data-slot 是 collapsible-content，不再有 ai-reasoning-content。
+  const content = box.locator('[data-slot="collapsible-content"]')
+  await expect(content).toBeVisible()
   await aiStep(page, 4)
   await expect(summary).toHaveText(/思考了 \d+\.\d 秒/)
   await expect(summary).not.toHaveClass(/k-ai-shimmer/)
-  await expect(box.locator('[data-slot="ai-reasoning-content"]')).toHaveCount(0, { timeout: 3000 })
+  await expect(content).toHaveCount(0, { timeout: 3000 })
   await box.locator('[data-slot="ai-reasoning-trigger"]').click()
-  await expect(box.locator('[data-slot="ai-reasoning-content"]')).toBeVisible()
+  await expect(content).toBeVisible()
   await page.waitForTimeout(900)
-  await expect(box.locator('[data-slot="ai-reasoning-content"]')).toBeVisible()
+  await expect(content).toBeVisible()
 })
 
 test('AI 流式回答：词到了才进场，[n] 变成行内引用，悬停弹出来源；光标在流式中才有', async ({ page }) => {
@@ -9876,7 +9925,9 @@ test('SmoothUI 交易批 PowerOffSlide：拖不到头弹回不触发，拖到头
   await drag(175)
   await expect(log).toContainText('已发出全部平仓指令')
   await expect(doc.getByRole('status')).toContainText('平仓中')
-  await expect(knob).toBeVisible({ timeout: 4000 })
+  // 忙碌的字叠在滑轨上（#353），圆钮一直在；等字退了（忙完）再试键盘。
+  await expect(knob).toBeVisible()
+  await expect(doc.getByRole('status')).toBeEmpty({ timeout: 4000 })
   await page.evaluate(() => document.querySelector('[data-testid="slide-log"]')!.remove())
   await knob.focus()
   await page.keyboard.press('Enter')
@@ -10173,6 +10224,8 @@ for (const theme of THEMES) {
     // 禁用项：展开加密后点永续，选中不变
     await label('加密').click()
     await page.keyboard.press('ArrowRight')
+    // 分支展开走测量高度（#353）：键盘触发的直接到位，但 data-starting-style 那一帧高度还是 0；等它落定再点（force 不等位置稳定）。
+    await expect(tree.locator('[data-slot="tree-group"]:is([data-starting-style], [data-ending-style])')).toHaveCount(0)
     await label('永续').click({ force: true })
     await expect(row('永续')).toHaveAttribute('aria-disabled', 'true')
     await expect(picked).toHaveText('crypto')

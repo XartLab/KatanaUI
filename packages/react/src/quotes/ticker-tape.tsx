@@ -6,10 +6,11 @@
 //   时长按「一遍的宽度 / speed」算（ResizeObserver 量），写进 --k-ticker-duration；只动 translate，留在合成线程上。
 //   停：指针在条上、焦点在条里（:hover、:focus-within）、暂停钮按下（data-paused）。暂停钮必有（WCAG 2.2.2：自动动、超过 5 秒、跟别的内容并排就要能停），
 //   文字在「暂停 / 继续」间换，不加 aria-pressed（modern-web-guidance motion）。
-//   prefers-reduced-motion: reduce 或 mode="static"：不动、只画一遍，条可以横向滚动（键盘也能滚：滚动区可聚焦）；CSS 里动画也只写在 no-preference 里（同一份指南）。
+//   减少动态效果（MotionPreference / data-motion 为 reduce，或 system 且系统要求减少）或 mode="static"：不动、只画一遍，条可以横向滚动（键盘也能滚：滚动区可聚焦）。
 // 价：FlashPrice 只闪变了的尾数；涨跌幅：ChangeText（data-updown 跟红涨绿跌）；徽标：SymbolMark sm（18px）。
 import { PauseIcon, PlayIcon } from 'lucide-react'
-import { useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react'
+import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
+import { useMotionReduced } from '../lib/motion-preference.tsx'
 import { cn } from '../lib/cn.ts'
 import { ChangeText } from './change-text.tsx'
 import { FlashPrice } from './flash-price.tsx'
@@ -95,7 +96,12 @@ function TickerEntry({
     </>
   )
   return onSelect ? (
-    <button type="button" className="k-ticker-item" data-slot="ticker-item" onClick={() => onSelect(item)}>
+    <button /* motion-ok: 行情跑马灯里的价格项，gamefeel §2 价格不给按下感 */
+      type="button"
+      className="k-ticker-item"
+      data-slot="ticker-item"
+      onClick={() => onSelect(item)}
+    >
       {body}
     </button>
   ) : (
@@ -105,14 +111,8 @@ function TickerEntry({
   )
 }
 
-// 系统「减少动态效果」：跑马灯是持续自动的动画，跟这一项（派发 #77 时明确要求）。与 theme/motion.css 头部「产品不跟减少动态效果」的底线不同：那条管的是进出场过渡，这里写进 guidance 待用户定。
-const REDUCE = '(prefers-reduced-motion: reduce)'
-const subscribeReduce = (notify: () => void) => {
-  const query = globalThis.matchMedia?.(REDUCE)
-  query?.addEventListener('change', notify)
-  return () => query?.removeEventListener('change', notify)
-}
-const reduceNow = () => globalThis.matchMedia?.(REDUCE).matches ?? false
+// 减少动态效果：走统一的开关（lib/motion-preference.tsx，用户 2026-12-06 定：默认 full，不跟系统；调用方设 system 或 reduce 才静止）。
+// 以前这里直接跟系统的 prefers-reduced-motion（#77），现在改成跟开关，跟其余动效一致。
 
 /** 行情跑马灯：一排品种横向无缝循环，悬停与聚焦时停，暂停钮必有，减少动态时静止可横向滚动。 */
 export function TickerTape({
@@ -143,7 +143,7 @@ export function TickerTape({
     observer.observe(node)
     return () => observer.disconnect()
   }, [])
-  const reduced = useSyncExternalStore(subscribeReduce, reduceNow, () => false)
+  const reduced = useMotionReduced()
   const scrolling = mode === 'scroll' && !reduced && items.length > 0
   const style = { '--k-ticker-duration': `${Math.max(1, width / Math.max(1, speed))}s` } as CSSProperties
   const entries = (copy: boolean) => (
@@ -181,7 +181,7 @@ export function TickerTape({
       {scrolling ? (
         <button
           type="button"
-          className="k-ticker-toggle"
+          className="k-ticker-toggle k-press"
           data-slot="ticker-toggle"
           aria-label={paused ? labels.resume : labels.pause}
           title={paused ? labels.resume : labels.pause}

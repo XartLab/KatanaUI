@@ -8,6 +8,7 @@ import { cn } from '../lib/cn.ts'
 import { snappy } from '../lib/motion.ts'
 import { unit } from '../lib/spring.ts'
 import { Button } from '../primitives/button.tsx'
+import { FieldError } from '../primitives/field.tsx'
 import { inputVariants } from '../primitives/input.tsx'
 
 /** 一边的资产（币种、品种）：symbol 是代码，name 给读屏与提示，balance 是可用余额。 */
@@ -48,9 +49,11 @@ export type SwapPanelLabels = {
   fee: string
   impact: string
   slippage: string
-  /** Submit button text per state. */
+  /** Submit button text; also kept while submitting, with a spinner beside it. */
   submit: string
-  submitting: string
+  /** @deprecated No longer shown: while submitting the button keeps its text and shows a spinner (Button pending). */
+  submitting?: string
+  /** Submit button text after an error. */
   retry: string
   /** Accessible name of the countdown ring. */
   expires: string
@@ -160,7 +163,9 @@ function AssetChip({
 
 /**
  * 兑换面板：付出一栏（输入、余额、Max）、收到一栏（报价算出的数额）、中间翻转钮、报价明细与提交钮。
- * 状态由调用方管：amount、quote、status 都受控；quoting 时收到栏扫光，submitting 时提交钮转为禁用。
+ * 状态由调用方管：amount、quote、status 都受控；quoting 时收到栏扫光、提交钮禁用（还没有报价可交）；
+ * submitting 时提交钮走 Button 的 pending（字与宽度不变、满 300ms 出转圈、不变灰、吞掉再按，#352）。
+ * 提交与重试两段字叠在同一个 grid-area，不显示的那段 visibility: hidden，换字时按钮宽度不变；错误在按钮下方撑开，不把按钮推离光标。
  * 数字格式用 locale（默认浏览器语言）；文案全部走 labels。
  */
 export function SwapPanel({
@@ -213,8 +218,10 @@ export function SwapPanel({
   const receiveId = useId()
   const decimal = new Intl.NumberFormat(locale, { maximumFractionDigits: 6 })
   const percent = new Intl.NumberFormat(locale, { maximumFractionDigits: 2, style: 'percent' })
-  const busy = status === 'quoting' || status === 'submitting'
-  const submitText = status === 'submitting' ? labels.submitting : status === 'error' ? labels.retry : labels.submit
+  // 重试的字从出错一直留到重新提交结束（submitting 里也不换回去），免得字在转圈时跳。
+  const [retrying, setRetrying] = useState(false)
+  if (status === 'error' && !retrying) setRetrying(true)
+  else if (status !== 'error' && status !== 'submitting' && retrying) setRetrying(false)
 
   return (
     <div
@@ -334,15 +341,23 @@ export function SwapPanel({
         </div>
       ) : null}
 
-      {error ? (
-        <p role="alert" className="k-text-caption m-0 px-1 text-danger">
-          {error}
-        </p>
-      ) : null}
-
-      <Button variant="primary" className="w-full" disabled={busy} onClick={onSubmit}>
-        {submitText}
+      <Button
+        variant="primary"
+        className="w-full"
+        data-slot="swap-submit"
+        disabled={status === 'quoting'}
+        pending={status === 'submitting'}
+        onClick={onSubmit}
+      >
+        <span className="grid [grid-template-areas:'label']">
+          <span className={cn('[grid-area:label]', retrying && 'invisible')}>{labels.submit}</span>
+          <span className={cn('[grid-area:label]', !retrying && 'invisible')}>{labels.retry}</span>
+        </span>
       </Button>
+      {/* 错误在按钮下方撑开（FieldError expand）；--k-reveal-gap 抵掉面板的 gap-3（12px）。 */}
+      <FieldError data-slot="swap-error" className="px-1 [--k-reveal-gap:12px]">
+        {error}
+      </FieldError>
     </div>
   )
 }

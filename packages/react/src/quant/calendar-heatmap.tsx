@@ -319,7 +319,7 @@ export function CalendarHeatmap({
               const future = futureOf(date)
               const dayNum = Number(date.slice(8))
               return (
-                <button
+                <button /* motion-ok: 日历热力格是数据格（涨跌与次数），数据面不加装饰动效 */
                   key={date}
                   type="button"
                   role="gridcell"

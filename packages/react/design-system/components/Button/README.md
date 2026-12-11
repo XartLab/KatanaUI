@@ -1,6 +1,6 @@
 # Button
 
-30 高的默认按钮，六种变体与三种尺寸；悬停提亮、按下缩到 0.97，禁用降到 45% 不透明度。颜色只读 actionable（bold = primary、subtle = icon、negative = danger）、content、separable、focused 这几类 characteristic，高度与内距读密度（data-density 的 size-base、size-row、spacing-*）；「主题 × 密度」那三行在 high、medium、low 下各摆一遍。
+30 高的默认按钮，六种变体与三种尺寸；悬停提亮、按下下沉 2px 且顶边高光消失（松开 snappy 回弹，共用 theme/press.css），禁用降到 45% 不透明度。颜色只读 actionable（bold = primary、subtle = icon、negative = danger）、content、separable、focused 这几类 characteristic，高度与内距读密度（data-density 的 size-base、size-row、spacing-*）；「主题 × 密度」那三行在 high、medium、low 下各摆一遍。
 
 ## Provide
 
@@ -43,7 +43,7 @@ export function ButtonUsage() {
 
 ## States
 
-- 默认：4% 白底 8% 白边，悬停提亮，按下缩到 0.97。
+- 默认：4% 白底 8% 白边，悬停提亮，按下下沉 2px、顶边 1px 高光消失（--press-sink、--shadow-press-highlight），松开走 snappy 回弹；ghost 只沉不画高光，icon 与 link 不沉。
 - 尺寸：md（默认，30 高）、sm（26 高、圆角 8、字 11 粗 600）、icon（28 见方，只放图标）；旧名 size="default" 等于 md。
 - 禁用：45% 不透明度，不响应指针。
 - 进行中（pending）：满 300ms 才出一个小环（有字的按钮画在左内边距里，图标按钮里换掉原图标），出了至少留 500ms；字与宽度不变，不灰，aria-busy，再按无效但键盘与读屏仍能到；300ms 内结束的不出转圈。

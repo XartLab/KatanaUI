@@ -1,0 +1,97 @@
+// SPDX-License-Identifier: MIT
+// 发包检查共用的纯函数（#398）：出口表、接口快照的比对、体积预算。脚本只管读写与打印，判定都在这里，好写单测。
+
+/** package.json 的 exports 里有 TS 源码的出口：[出口路径, 源码路径]。 */
+export const sourceEntries = (pkg) =>
+  Object.entries(pkg.exports)
+    .filter(([, t]) => typeof t === 'object' && t.source?.endsWith('.ts'))
+    .map(([name, t]) => [name, t.source])
+
+/** 出口路径变文件名：'.' → fallback，'./quant/format' → 'quant-format'。 */
+export const entryFileName = (name, root = 'index') => (name === '.' ? root : name.slice(2).replaceAll('/', '-'))
+
+/**
+ * 去掉注释、import 行、`export { … }` 列表与空行：只剩声明本身。注释、共用块的路径与各块的导出列表变了不算接口变了；
+ * 对外给出哪些名字由 exportedNames 按出口单独比。
+ */
+export function shapeLines(text) {
+  return text
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .split('\n')
+    .map((l) => l.replace(/^\s*\/\/.*$/, '').trim())
+    .filter((l) => l !== '' && !l.startsWith('import ') && !l.startsWith('export {'))
+}
+
+/** a 里有、b 里没有的行，按次数算（同一行在 a 里多出来的那几次也算）。 */
+export function minus(a, b) {
+  const left = new Map()
+  for (const l of b) left.set(l, (left.get(l) ?? 0) + 1)
+  return a.filter((l) => {
+    const n = left.get(l) ?? 0
+    if (n > 0) {
+      left.set(l, n - 1)
+      return false
+    }
+    return true
+  })
+}
+
+/** 一个出口文件对外给出的名字（export { A, type B, c as D } 里取 B、D 这种对外名）。 */
+export function exportedNames(text) {
+  const names = new Set()
+  for (const [, list] of text.matchAll(/export\s*\{([^}]*)\}/g))
+    for (const part of list.split(',')) {
+      const name = part
+        .trim()
+        .replace(/^type\s+/, '')
+        .split(/\s+as\s+/)
+        .at(-1)
+        ?.trim()
+      if (name) names.add(name)
+    }
+  for (const [, name] of text.matchAll(
+    /export\s+(?:declare\s+)?(?:const|function|class|type|interface|enum)\s+([\w$]+)/g,
+  ))
+    names.add(name)
+  return names
+}
+
+/**
+ * 比对两份快照（{ 文件名: 内容 }）。entries 是出口文件名（不含 _shared/）。
+ * 返回 { same: 文本完全一样, shapeSame: 形状没变, removed, added, exports: [{ file, gone, added }] }。
+ * 形状按全部文件合起来比：声明在共用块之间搬家时两边抵消，不算变。
+ */
+export function compareSnapshots(before, after, entries) {
+  const all = (snap) => Object.values(snap).flatMap(shapeLines)
+  const removed = minus(all(before), all(after))
+  const added = minus(all(after), all(before))
+  const exports = []
+  for (const file of entries) {
+    const a = exportedNames(before[file] ?? '')
+    const b = exportedNames(after[file] ?? '')
+    const gone = [...a].filter((n) => !b.has(n))
+    const extra = [...b].filter((n) => !a.has(n))
+    if (gone.length || extra.length) exports.push({ file, gone, added: extra })
+  }
+  const keys = new Set([...Object.keys(before), ...Object.keys(after)])
+  const same = [...keys].every((k) => before[k] === after[k])
+  return {
+    same,
+    shapeSame: removed.length === 0 && added.length === 0 && exports.length === 0,
+    removed,
+    added,
+    exports,
+  }
+}
+
+/** 体积预算：量出来的数加 2% 余量，再向上取到 256 字节。余量跟大小成比例，不会出现只差几个字节的预算。 */
+export const BUDGET_MARGIN = 0.02
+export const BUDGET_STEP = 256
+export const budgetFor = (size) => Math.ceil((size * (1 + BUDGET_MARGIN)) / BUDGET_STEP) * BUDGET_STEP
+
+/** 量出来的体积对预算的判定：over 超了、missing 没预算、lowerable 变小到可以收紧（新预算比旧的小）。 */
+export function judgeSize(size, limit) {
+  if (limit === undefined) return 'missing'
+  if (size > limit) return 'over'
+  return budgetFor(size) < limit ? 'lowerable' : 'ok'
+}

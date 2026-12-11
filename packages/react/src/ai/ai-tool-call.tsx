@@ -5,11 +5,12 @@
 // 相对原件：状态读屏词与「参数 / 结果」小标题改成 labels；颜色走 lib/severity.ts 的状态色（成功 ok、失败 danger）；转与呼吸用 CSS 循环；弹簧取 snappy token；去掉 reduced-motion 分支。
 import { ChevronRight } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
-import { useId, useState, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { cn } from '../lib/cn.ts'
 import { focusRing } from '../lib/focus.ts'
 import { snappy } from '../lib/motion.ts'
 import { statusColor } from '../lib/severity.ts'
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '../primitives/collapsible.tsx'
 import { unit } from '../lib/spring.ts'
 
 export type AiToolCallStatus = 'pending' | 'running' | 'success' | 'error'
@@ -47,7 +48,7 @@ function StatusRing({ status }: { status: AiToolCallStatus }) {
           {/* 色与缺口用 CSS 过渡（motion 在 var() 颜色间插值不可靠）；运行时环缺一口（0.68 实 0.32 空），其余合拢。 */}
           <circle
             className={cn(
-              'transition-[stroke,stroke-dasharray] duration-[var(--dur-snappy)] ease-[var(--ease-snappy)]',
+              'transition-[stroke,stroke-dasharray] duration-(--dur-snappy) ease-(--ease-snappy)',
               status === 'pending' && 'k-ai-pending',
             )}
             cx={12}
@@ -127,22 +128,26 @@ export function AiToolCall({
   defaultOpen = false,
   className,
 }: AiToolCallProps) {
-  const panelId = useId()
   const [isOpen, setIsOpen] = useState(defaultOpen)
   const hasDetail = Boolean(args || result)
   const heading = 'k-text-micro m-0 mb-1 text-ink-3 uppercase'
   return (
-    <div data-slot="ai-tool-call" data-status={status} className={cn('w-full overflow-hidden k-mat-block', className)}>
-      <button
-        type="button"
-        data-slot="ai-tool-call-trigger"
-        aria-expanded={hasDetail ? isOpen : undefined}
-        aria-controls={hasDetail ? panelId : undefined}
-        disabled={!hasDetail}
-        onClick={() => setIsOpen((current) => !current)}
+    // 展开收起是全库一套的 Collapsible 测量高度（#353，theme/motion.css）：可中途掉头、键盘触发直接到位、箭头 --dur-snappy。
+    <Collapsible
+      open={isOpen && hasDetail}
+      onOpenChange={setIsOpen}
+      disabled={!hasDetail}
+      slot="ai-tool-call"
+      data-status={status}
+      className={cn('w-full overflow-hidden k-mat-block', className)}
+    >
+      <CollapsibleTrigger
+        bare
+        slot="ai-tool-call-trigger"
         className={cn(
+          'k-press-flat',
           'flex w-full items-center gap-2.5 px-3 py-2 text-left enabled:cursor-pointer',
-          'transition-colors duration-[120ms] enabled:hover:bg-surface-2',
+          'transition-colors duration-(--dur-hover) ease-(--ease-hover) enabled:hover:bg-surface-2',
           focusRing,
         )}
       >
@@ -156,46 +161,32 @@ export function AiToolCall({
         {summary ? <span className="k-text-caption shrink-0 text-ink-3 tabular-nums">{summary}</span> : null}
         <span className="sr-only">{labels.status[status]}</span>
         {hasDetail ? (
-          <motion.span
+          <span
             aria-hidden="true"
-            className="flex size-4 shrink-0 items-center justify-center text-ink-3"
-            initial={false}
-            animate={{ rotate: isOpen ? 90 : 0 }}
-            transition={unit(snappy)}
+            className="k-expand-chevron flex size-4 shrink-0 items-center justify-center text-ink-3"
           >
             <ChevronRight size={14} />
-          </motion.span>
+          </span>
         ) : null}
-      </button>
-      <AnimatePresence initial={false}>
-        {isOpen && hasDetail ? (
-          <motion.div
-            id={panelId}
-            key="detail"
-            data-slot="ai-tool-call-detail"
-            className="overflow-hidden"
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={unit(snappy)}
-          >
-            <div className="k-text-caption space-y-2 border-t border-line px-3 py-2.5">
-              {args ? (
-                <div>
-                  <p className={heading}>{labels.args}</p>
-                  <div className="overflow-x-auto font-mono text-ink">{args}</div>
-                </div>
-              ) : null}
-              {result ? (
-                <div>
-                  <p className={heading}>{labels.result}</p>
-                  <div className="overflow-x-auto text-ink">{result}</div>
-                </div>
-              ) : null}
-            </div>
-          </motion.div>
-        ) : null}
-      </AnimatePresence>
-    </div>
+      </CollapsibleTrigger>
+      {hasDetail ? (
+        <CollapsibleContent bare>
+          <div className="k-text-caption space-y-2 border-t border-line px-3 py-2.5">
+            {args ? (
+              <div>
+                <p className={heading}>{labels.args}</p>
+                <div className="overflow-x-auto font-mono text-ink">{args}</div>
+              </div>
+            ) : null}
+            {result ? (
+              <div>
+                <p className={heading}>{labels.result}</p>
+                <div className="overflow-x-auto text-ink">{result}</div>
+              </div>
+            ) : null}
+          </div>
+        </CollapsibleContent>
+      ) : null}
+    </Collapsible>
   )
 }

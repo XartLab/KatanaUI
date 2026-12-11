@@ -53,7 +53,7 @@ export const menuContainerClass =
  */
 export const menuRowBaseClass = cn(
   'k-pop-item relative flex h-[30px] cursor-pointer items-center justify-between gap-3 rounded-[var(--radius-inner)] px-2 whitespace-nowrap text-(color:--k-content-body-foreground) select-none',
-  'transition-[background-color,color] duration-100 data-[highlighted]:bg-(--k-selectable-subtle-background-hover) data-[highlighted]:text-(color:--k-content-primary-foreground)',
+  'transition-[background-color,color] duration-(--dur-hover) ease-(--ease-hover) data-[highlighted]:bg-(--k-selectable-subtle-background-hover) data-[highlighted]:text-(color:--k-content-primary-foreground)',
   '[&_svg]:shrink-0',
   focusRingInset,
 )
@@ -174,15 +174,19 @@ export function mergeRefs<T>(...refs: (Ref<T> | undefined)[]) {
 }
 
 /** 父菜单容器（DropdownMenuContent、ContextMenuContent）用：建一个控制器，返回它与要并进 Content 的属性。 */
-export function useCascade(props: {
-  ref?: Ref<HTMLDivElement>
-  onPointerMoveCapture?: PointerEventHandler<HTMLDivElement>
-  onDragOverCapture?: DragEventHandler<HTMLDivElement>
-  onKeyDownCapture?: KeyboardEventHandler<HTMLDivElement>
-}) {
+export function useCascade(
+  props: {
+    ref?: Ref<HTMLDivElement>
+    onPointerMoveCapture?: PointerEventHandler<HTMLDivElement>
+    onDragOverCapture?: DragEventHandler<HTMLDivElement>
+    onKeyDownCapture?: KeyboardEventHandler<HTMLDivElement>
+  },
+  /** 另一个要挂到内容上的 ref（DropdownMenuContent 的 morph 量位置用），要稳定。 */
+  extraRef?: Ref<HTMLDivElement>,
+) {
   const [controller] = useState(() => new CascadeController())
   // 稳定的 ref 函数：每次渲染换一个会让 React 先卸后装，控制器的计时与保护就被清掉。
-  const ref = useMemo(() => mergeRefs(props.ref, controller.attach), [props.ref, controller])
+  const ref = useMemo(() => mergeRefs(props.ref, extraRef, controller.attach), [props.ref, extraRef, controller])
   return {
     controller,
     contentProps: {

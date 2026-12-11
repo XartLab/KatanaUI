@@ -157,7 +157,7 @@ export function AiMessage({
                 onClick={action.onClick}
                 style={{ transitionDelay: `${index * ACTION_STAGGER_MS}ms` }}
                 className={cn(
-                  'size-7 opacity-0 transition-[opacity,translate,scale,color,background-color] duration-200 ease-[var(--ease-snappy)]',
+                  'size-7 opacity-0 transition-[opacity,translate,scale,color,background-color] duration-(--dur-snappy) ease-(--ease-snappy)',
                   isUser ? 'translate-x-1.5' : '-translate-x-1.5',
                   'scale-90 group-focus-within/msg:translate-x-0 group-focus-within/msg:scale-100 group-focus-within/msg:opacity-100',
                   'group-hover/msg:translate-x-0 group-hover/msg:scale-100 group-hover/msg:opacity-100',

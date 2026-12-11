@@ -72,8 +72,9 @@ function TaskRow({
       data-state={done ? 'checked' : 'unchecked'}
       onClick={() => onToggle(!done)}
       className={cn(
+        'k-press',
         'flex w-full cursor-pointer items-start gap-2.5 k-mat-inset px-3 py-2 text-left',
-        'transition-colors duration-[120ms] hover:bg-surface-3 active:bg-surface-3',
+        'transition-colors duration-(--dur-hover) ease-(--ease-hover) hover:bg-surface-3 active:bg-surface-3',
         focusRing,
       )}
     >
@@ -81,7 +82,10 @@ function TaskRow({
       <span className="k-text-body min-w-0 flex-1 leading-5">
         <motion.span
           data-slot="task-list-label"
-          className={cn('transition-colors duration-[200ms]', done ? 'text-ink-3' : 'text-ink')}
+          className={cn(
+            'transition-colors duration-(--dur-hover) ease-(--ease-hover)',
+            done ? 'text-ink-3' : 'text-ink',
+          )}
           style={{
             backgroundImage: 'linear-gradient(currentColor, currentColor)',
             backgroundRepeat: 'no-repeat',

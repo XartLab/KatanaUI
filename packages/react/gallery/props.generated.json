@@ -1701,8 +1701,8 @@
         {
           "name": "working",
           "type": "string",
-          "required": true,
-          "description": "Text on a button while its promise is pending."
+          "required": false,
+          "description": "No longer shown: a busy button keeps its text and shows Button's pending spinner (#353)."
         },
         {
           "name": "acted",
@@ -6812,8 +6812,8 @@
         {
           "name": "working",
           "type": "string",
-          "required": true,
-          "description": "Text on a button while its promise is pending."
+          "required": false,
+          "description": "No longer shown: a busy button keeps its text and shows Button's pending spinner (#353)."
         },
         {
           "name": "named",
@@ -7125,7 +7125,7 @@
           "name": "series",
           "type": "readonly number[]",
           "required": false,
-          "description": "Strength history, oldest first, for the inline line."
+          "description": "Strength history, oldest first, for the inline line or heat strip; with trend=\"heat\" a NaN is a missing period."
         },
         {
           "name": "prevRank",
@@ -7190,6 +7190,25 @@
           "description": "The board currently open (accent stripe on its left)."
         },
         {
+          "name": "trend",
+          "type": "'line' | 'heat'",
+          "required": false,
+          "default": "'line'",
+          "description": "How the strength history is drawn: a line (default) or a heat strip, one cell per period (counts such as limit-ups per day)."
+        },
+        {
+          "name": "heatMax",
+          "type": "number",
+          "required": false,
+          "description": "Top of the heat scale shared by all rows (so rows compare); the largest value across rows when omitted."
+        },
+        {
+          "name": "renderDetail",
+          "type": "(board: RankedBoard) => ReactNode",
+          "required": false,
+          "description": "Expandable detail of a row (today's members, say); return null for a row without one."
+        },
+        {
           "name": "className",
           "type": "string",
           "required": false,
@@ -7230,6 +7249,12 @@
           "type": "string",
           "required": true,
           "description": "Text when there are no boards."
+        },
+        {
+          "name": "heatCell",
+          "type": "(value: number | null, back: number) => string",
+          "required": false,
+          "description": "Tooltip of one heat cell (trend=\"heat\"): value and how many periods back (0 is today)."
         }
       ]
     },
@@ -7272,6 +7297,24 @@
           "type": "string | null",
           "required": false,
           "description": "The board currently open (accent stripe on its left)."
+        },
+        {
+          "name": "trend",
+          "type": "'line' | 'heat'",
+          "required": false,
+          "description": "How the strength history is drawn: a line (default) or a heat strip, one cell per period (counts such as limit-ups per day)."
+        },
+        {
+          "name": "heatMax",
+          "type": "number",
+          "required": false,
+          "description": "Top of the heat scale shared by all rows (so rows compare); the largest value across rows when omitted."
+        },
+        {
+          "name": "renderDetail",
+          "type": "(board: RankedBoard) => ReactNode",
+          "required": false,
+          "description": "Expandable detail of a row (today's members, say); return null for a row without one."
         },
         {
           "name": "className",
@@ -10287,7 +10330,22 @@
     "Collapsible": {
       "kind": "component",
       "source": "src/primitives/collapsible.tsx",
-      "props": []
+      "props": [
+        {
+          "name": "as",
+          "type": "ElementType",
+          "required": false,
+          "default": "'div'",
+          "description": "Element the root renders (default div; li inside a tree)."
+        },
+        {
+          "name": "slot",
+          "type": "string",
+          "required": false,
+          "default": "'collapsible'",
+          "description": "data-slot of the root (default collapsible)."
+        }
+      ]
     },
     "CollapsibleContent": {
       "kind": "component",
@@ -10298,6 +10356,20 @@
           "type": "ReactNode",
           "required": false,
           "description": "The panel's content."
+        },
+        {
+          "name": "bare",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "No type style, padding or inner wrapper: className goes on the panel itself and children sit right inside it."
+        },
+        {
+          "name": "as",
+          "type": "ElementType",
+          "required": false,
+          "default": "'div'",
+          "description": "Element the panel renders (default div; ul for a tree group)."
         }
       ]
     },
@@ -10310,6 +10382,20 @@
           "type": "ReactNode",
           "required": false,
           "description": "The heading's content."
+        },
+        {
+          "name": "bare",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "No styles and no chevron of its own: the caller draws the trigger (keeps aria and keyboard-instant)."
+        },
+        {
+          "name": "slot",
+          "type": "string",
+          "required": false,
+          "default": "'collapsible-trigger'",
+          "description": "data-slot of a bare trigger (default collapsible-trigger); lets a component keep its own slot name."
         }
       ]
     },
@@ -13491,14 +13577,49 @@
       "source": "src/katana/dither-chart.tsx",
       "props": []
     },
+    "DOT_FIELD_PRESETS": {
+      "kind": "value",
+      "source": "src/katana/dot-field-model.ts",
+      "props": []
+    },
+    "DOT_FIELD_PRESET_NAMES": {
+      "kind": "value",
+      "source": "src/katana/dot-field-model.ts",
+      "props": []
+    },
+    "DOT_LAYOUTS": {
+      "kind": "value",
+      "source": "src/katana/dot-field-model.ts",
+      "props": []
+    },
+    "DOT_PATTERNS": {
+      "kind": "value",
+      "source": "src/katana/dot-field-model.ts",
+      "props": []
+    },
+    "DOT_PATTERN_NAMES": {
+      "kind": "value",
+      "source": "src/katana/dot-field-model.ts",
+      "props": []
+    },
     "DOT_PITCH": {
       "kind": "value",
       "source": "src/katana/dot-matrix.tsx",
       "props": []
     },
+    "DOT_SHAPES": {
+      "kind": "value",
+      "source": "src/katana/dot-field-model.ts",
+      "props": []
+    },
     "DOT_SIZE": {
       "kind": "value",
       "source": "src/katana/dot-matrix.tsx",
+      "props": []
+    },
+    "DOT_TONE_COLOR": {
+      "kind": "value",
+      "source": "src/katana/dot-field-model.ts",
       "props": []
     },
     "DataGrid": {
@@ -13783,6 +13904,12 @@
           "description": "When false, clicking a row neither selects nor opens it and there is no hover tint; only keyboard movement and expanding remain (for tables of mostly buttons)."
         },
         {
+          "name": "selectionActions",
+          "type": "(selected: ReadonlySet<string>) => ReactNode",
+          "required": false,
+          "description": "Bulk actions for the selected rows (#355): when given and the user makes a deliberate multi-selection (2+ rows, or Ctrl/⌘-click, Shift-range, Ctrl+A; a plain click or ↑↓ is navigation and does not show it), a selection bar (\"N selected\", these actions, Clear) cross-fades in over the header, same height, without moving the body."
+        },
+        {
           "name": "interactive",
           "type": "boolean",
           "required": false,
@@ -14005,6 +14132,18 @@
           "type": "(selected: { size: number }) => string",
           "required": true,
           "description": "选了几行（多于一行时读出来）；给对象而不是数，宿主的复数写法好跟原来的文案对上。"
+        },
+        {
+          "name": "selectedCount",
+          "type": "(count: number) => string",
+          "required": false,
+          "description": "Visible count on the selection bar (#355, shown when the grid has selectionActions): \"3 selected\"."
+        },
+        {
+          "name": "clearSelection",
+          "type": "string",
+          "required": false,
+          "description": "选中栏上「清除」按钮的字（清空选择、收起选中栏）；可省，默认 Clear。"
         },
         {
           "name": "rowOrder",
@@ -14301,6 +14440,12 @@
           "description": "When false, clicking a row neither selects nor opens it and there is no hover tint; only keyboard movement and expanding remain (for tables of mostly buttons)."
         },
         {
+          "name": "selectionActions",
+          "type": "(selected: ReadonlySet<string>) => ReactNode",
+          "required": false,
+          "description": "Bulk actions for the selected rows (#355): when given and the user makes a deliberate multi-selection (2+ rows, or Ctrl/⌘-click, Shift-range, Ctrl+A; a plain click or ↑↓ is navigation and does not show it), a selection bar (\"N selected\", these actions, Clear) cross-fades in over the header, same height, without moving the body."
+        },
+        {
           "name": "interactive",
           "type": "boolean",
           "required": false,
@@ -14473,6 +14618,18 @@
           "type": "(selected: { size: number }) => string",
           "required": true,
           "description": "选了几行（多于一行时读出来）；给对象而不是数，宿主的复数写法好跟原来的文案对上。"
+        },
+        {
+          "name": "selectedCount",
+          "type": "(count: number) => string",
+          "required": false,
+          "description": "Visible count on the selection bar (#355, shown when the grid has selectionActions): \"3 selected\"."
+        },
+        {
+          "name": "clearSelection",
+          "type": "string",
+          "required": false,
+          "description": "选中栏上「清除」按钮的字（清空选择、收起选中栏）；可省，默认 Clear。"
         },
         {
           "name": "rowOrder",
@@ -17698,6 +17855,436 @@
         }
       ]
     },
+    "DotCell": {
+      "kind": "type",
+      "source": "src/katana/dot-field-model.ts",
+      "props": [
+        {
+          "name": "ix",
+          "type": "number",
+          "required": true,
+          "description": "列号、行号。"
+        },
+        {
+          "name": "iy",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "x",
+          "type": "number",
+          "required": true,
+          "description": "中心位置（CSS 像素，相对左上角）。"
+        },
+        {
+          "name": "y",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "u",
+          "type": "number",
+          "required": true,
+          "description": "盒内坐标：左上 (0, 0)，右下 (1, 1)。"
+        },
+        {
+          "name": "v",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "nx",
+          "type": "number",
+          "required": true,
+          "description": "保持纵横比的坐标：中心 0，短边的边缘 ±1。"
+        },
+        {
+          "name": "ny",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "r",
+          "type": "number",
+          "required": true,
+          "description": "到中心的距离（同 nx、ny 的单位）。"
+        },
+        {
+          "name": "a",
+          "type": "number",
+          "required": true,
+          "description": "角度：正上方 0，顺时针到 1。"
+        },
+        {
+          "name": "k",
+          "type": "number",
+          "required": true,
+          "description": "沿布局路径的次序，0 到 1：圆与环按角度，条与胶囊从左到右，其余按行来回（蛇形）。"
+        }
+      ]
+    },
+    "DotField": {
+      "kind": "component",
+      "source": "src/katana/dot-field.tsx",
+      "props": [
+        {
+          "name": "preset",
+          "type": "DotFieldPreset",
+          "required": false,
+          "description": "A ready-made combination named after a workbench state (loading, connecting, syncing, thinking, streaming, live, progress, done, error, departures…); explicit props override it."
+        },
+        {
+          "name": "pattern",
+          "type": "DotPattern",
+          "required": false,
+          "description": "What lights up over time."
+        },
+        {
+          "name": "layout",
+          "type": "DotLayout",
+          "required": false,
+          "description": "How the cells are arranged."
+        },
+        {
+          "name": "shape",
+          "type": "DotShape",
+          "required": false,
+          "description": "What each dot looks like; square is the system's dot-matrix signature."
+        },
+        {
+          "name": "cols",
+          "type": "number",
+          "required": false,
+          "description": "Columns of the lattice."
+        },
+        {
+          "name": "rows",
+          "type": "number",
+          "required": false,
+          "description": "Rows of the lattice."
+        },
+        {
+          "name": "pitch",
+          "type": "number",
+          "required": false,
+          "default": "DOT_PITCH",
+          "description": "Distance between dot centers in CSS px (default 6)."
+        },
+        {
+          "name": "size",
+          "type": "number",
+          "required": false,
+          "default": "DOT_SIZE",
+          "description": "Dot edge in CSS px (default 4)."
+        },
+        {
+          "name": "value",
+          "type": "number",
+          "required": false,
+          "description": "Progress from 0 to 1 for fill / progress; when given the field is a progressbar."
+        },
+        {
+          "name": "level",
+          "type": "number",
+          "required": false,
+          "description": "Input level from 0 to 1 for equalizer / pulse."
+        },
+        {
+          "name": "text",
+          "type": "string",
+          "required": false,
+          "description": "Text for the text pattern (5×7 glyphs; scrolls when it does not fit)."
+        },
+        {
+          "name": "speed",
+          "type": "number",
+          "required": false,
+          "description": "Speed multiplier (default 1)."
+        },
+        {
+          "name": "tone",
+          "type": "DotTone",
+          "required": false,
+          "description": "Semantic color; ignored when color is given."
+        },
+        {
+          "name": "color",
+          "type": "string",
+          "required": false,
+          "description": "Any CSS color or var(token)."
+        },
+        {
+          "name": "ghost",
+          "type": "number",
+          "required": false,
+          "default": "0.12",
+          "description": "Opacity of unlit dots, 0 hides them (default 0.12)."
+        },
+        {
+          "name": "render",
+          "type": "'alpha' | 'size'",
+          "required": false,
+          "default": "'alpha'",
+          "description": "Map brightness to opacity (alpha) or to dot size (size)."
+        },
+        {
+          "name": "seed",
+          "type": "number",
+          "required": false,
+          "default": "1",
+          "description": "Seed for the random patterns (rain, sparkle, life…)."
+        },
+        {
+          "name": "paused",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Freeze the current frame."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name (required)."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class name on the root."
+        }
+      ]
+    },
+    "DotFieldConfig": {
+      "kind": "type",
+      "source": "src/katana/dot-field-model.ts",
+      "props": [
+        {
+          "name": "pattern",
+          "type": "DotPattern",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "layout",
+          "type": "DotLayout",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "shape",
+          "type": "DotShape",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "cols",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "rows",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "tone",
+          "type": "DotTone",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "speed",
+          "type": "number",
+          "required": true,
+          "description": ""
+        }
+      ]
+    },
+    "DotFieldPreset": {
+      "kind": "type",
+      "source": "src/katana/dot-field-model.ts",
+      "props": []
+    },
+    "DotFieldProps": {
+      "kind": "type",
+      "source": "src/katana/dot-field.tsx",
+      "props": [
+        {
+          "name": "preset",
+          "type": "DotFieldPreset",
+          "required": false,
+          "description": "A ready-made combination named after a workbench state (loading, connecting, syncing, thinking, streaming, live, progress, done, error, departures…); explicit props override it."
+        },
+        {
+          "name": "pattern",
+          "type": "DotPattern",
+          "required": false,
+          "description": "What lights up over time."
+        },
+        {
+          "name": "layout",
+          "type": "DotLayout",
+          "required": false,
+          "description": "How the cells are arranged."
+        },
+        {
+          "name": "shape",
+          "type": "DotShape",
+          "required": false,
+          "description": "What each dot looks like; square is the system's dot-matrix signature."
+        },
+        {
+          "name": "cols",
+          "type": "number",
+          "required": false,
+          "description": "Columns of the lattice."
+        },
+        {
+          "name": "rows",
+          "type": "number",
+          "required": false,
+          "description": "Rows of the lattice."
+        },
+        {
+          "name": "pitch",
+          "type": "number",
+          "required": false,
+          "description": "Distance between dot centers in CSS px (default 6)."
+        },
+        {
+          "name": "size",
+          "type": "number",
+          "required": false,
+          "description": "Dot edge in CSS px (default 4)."
+        },
+        {
+          "name": "value",
+          "type": "number",
+          "required": false,
+          "description": "Progress from 0 to 1 for fill / progress; when given the field is a progressbar."
+        },
+        {
+          "name": "level",
+          "type": "number",
+          "required": false,
+          "description": "Input level from 0 to 1 for equalizer / pulse."
+        },
+        {
+          "name": "text",
+          "type": "string",
+          "required": false,
+          "description": "Text for the text pattern (5×7 glyphs; scrolls when it does not fit)."
+        },
+        {
+          "name": "speed",
+          "type": "number",
+          "required": false,
+          "description": "Speed multiplier (default 1)."
+        },
+        {
+          "name": "tone",
+          "type": "DotTone",
+          "required": false,
+          "description": "Semantic color; ignored when color is given."
+        },
+        {
+          "name": "color",
+          "type": "string",
+          "required": false,
+          "description": "Any CSS color or var(token)."
+        },
+        {
+          "name": "ghost",
+          "type": "number",
+          "required": false,
+          "description": "Opacity of unlit dots, 0 hides them (default 0.12)."
+        },
+        {
+          "name": "render",
+          "type": "'alpha' | 'size'",
+          "required": false,
+          "description": "Map brightness to opacity (alpha) or to dot size (size)."
+        },
+        {
+          "name": "seed",
+          "type": "number",
+          "required": false,
+          "description": "Seed for the random patterns (rain, sparkle, life…)."
+        },
+        {
+          "name": "paused",
+          "type": "boolean",
+          "required": false,
+          "description": "Freeze the current frame."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name (required)."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class name on the root."
+        }
+      ]
+    },
+    "DotLattice": {
+      "kind": "type",
+      "source": "src/katana/dot-field-model.ts",
+      "props": [
+        {
+          "name": "cells",
+          "type": "readonly DotCell[]",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "cols",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "rows",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "width",
+          "type": "number",
+          "required": true,
+          "description": "整片的大小（CSS 像素）。"
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "layout",
+          "type": "DotLayout",
+          "required": true,
+          "description": ""
+        }
+      ]
+    },
+    "DotLayout": {
+      "kind": "type",
+      "source": "src/katana/dot-field-model.ts",
+      "props": []
+    },
     "DotMatrix": {
       "kind": "component",
       "source": "src/katana/dot-matrix.tsx",
@@ -17716,6 +18303,21 @@
           "description": "Fill color of the dots."
         }
       ]
+    },
+    "DotPattern": {
+      "kind": "type",
+      "source": "src/katana/dot-field-model.ts",
+      "props": []
+    },
+    "DotShape": {
+      "kind": "type",
+      "source": "src/katana/dot-field-model.ts",
+      "props": []
+    },
+    "DotTone": {
+      "kind": "type",
+      "source": "src/katana/dot-field-model.ts",
+      "props": []
     },
     "DragonSeat": {
       "kind": "type",
@@ -18039,7 +18641,15 @@
     "DropdownMenuContent": {
       "kind": "component",
       "source": "src/primitives/dropdown-menu.tsx",
-      "props": []
+      "props": [
+        {
+          "name": "morph",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Grow the menu out of its trigger button (covering it) and shrink it back on close, instead of popping up beside it."
+        }
+      ]
     },
     "DropdownMenuGroup": {
       "kind": "component",
@@ -21588,12 +22198,50 @@
     "FieldError": {
       "kind": "component",
       "source": "src/primitives/field.tsx",
-      "props": []
+      "props": [
+        {
+          "name": "reserve",
+          "type": "FieldErrorReserve",
+          "required": false,
+          "default": "'expand'",
+          "description": "How the error takes its room: 'expand' (default) opens from zero height and closes back; 'line' keeps one line reserved and only toggles visibility."
+        }
+      ]
     },
     "FieldGroup": {
       "kind": "component",
       "source": "src/primitives/field.tsx",
       "props": []
+    },
+    "FieldInput": {
+      "kind": "type",
+      "source": "src/katana/dot-field-model.ts",
+      "props": [
+        {
+          "name": "value",
+          "type": "number",
+          "required": false,
+          "description": "进度 0 到 1；fill、progress 用它，不给就是不定长的循环。"
+        },
+        {
+          "name": "level",
+          "type": "number",
+          "required": false,
+          "description": "电平 0 到 1；equalizer、pulse 跟它走。"
+        },
+        {
+          "name": "text",
+          "type": "string",
+          "required": false,
+          "description": "text 图案的文字。"
+        },
+        {
+          "name": "seed",
+          "type": "number",
+          "required": true,
+          "description": ""
+        }
+      ]
     },
     "FieldLabel": {
       "kind": "component",
@@ -25781,7 +26429,7 @@
           "type": "number",
           "required": false,
           "default": "0.25",
-          "description": "Duration of the morph in seconds."
+          "description": "Base for the content fade-in and the close delay, in seconds."
         },
         {
           "name": "className",
@@ -25853,7 +26501,7 @@
           "name": "speed",
           "type": "number",
           "required": false,
-          "description": "Duration of the morph in seconds."
+          "description": "Base for the content fade-in and the close delay, in seconds."
         },
         {
           "name": "className",
@@ -26816,6 +27464,148 @@
       "kind": "type",
       "source": "src/blocks/data-grid/columns.ts",
       "props": []
+    },
+    "HEAT_LEVELS": {
+      "kind": "value",
+      "source": "src/quotes/heat-strip.tsx",
+      "props": []
+    },
+    "HeatStrip": {
+      "kind": "component",
+      "source": "src/quotes/heat-strip.tsx",
+      "props": [
+        {
+          "name": "values",
+          "type": "readonly (number | null)[]",
+          "required": true,
+          "description": "One value per period, oldest first; null is a missing period (drawn hollow, not as zero)."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Accessible sentence for the whole strip (role=img), written by the caller."
+        },
+        {
+          "name": "mode",
+          "type": "'sequential' | 'diverging'",
+          "required": false,
+          "default": "'sequential'",
+          "description": "'sequential' (default): magnitude, five neutral steps --k-heat-1..5."
+        },
+        {
+          "name": "max",
+          "type": "number",
+          "required": false,
+          "description": "Top of the scale; the largest |value| when omitted."
+        },
+        {
+          "name": "log",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Log scale for counts and volumes (sequential only)."
+        },
+        {
+          "name": "cellTitle",
+          "type": "(value: number | null, index: number) => string",
+          "required": false,
+          "description": "Native tooltip of a cell."
+        },
+        {
+          "name": "markLast",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Mark the last cell as today (default true)."
+        },
+        {
+          "name": "cellWidth",
+          "type": "number",
+          "required": false,
+          "default": "6",
+          "description": "Cell width in px (default 6)."
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "default": "14",
+          "description": "Strip height in px (default 14)."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class name on the root."
+        }
+      ]
+    },
+    "HeatStripProps": {
+      "kind": "type",
+      "source": "src/quotes/heat-strip.tsx",
+      "props": [
+        {
+          "name": "values",
+          "type": "readonly (number | null)[]",
+          "required": true,
+          "description": "One value per period, oldest first; null is a missing period (drawn hollow, not as zero)."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Accessible sentence for the whole strip (role=img), written by the caller."
+        },
+        {
+          "name": "mode",
+          "type": "'sequential' | 'diverging'",
+          "required": false,
+          "description": "'sequential' (default): magnitude, five neutral steps --k-heat-1..5."
+        },
+        {
+          "name": "max",
+          "type": "number",
+          "required": false,
+          "description": "Top of the scale; the largest |value| when omitted."
+        },
+        {
+          "name": "log",
+          "type": "boolean",
+          "required": false,
+          "description": "Log scale for counts and volumes (sequential only)."
+        },
+        {
+          "name": "cellTitle",
+          "type": "(value: number | null, index: number) => string",
+          "required": false,
+          "description": "Native tooltip of a cell."
+        },
+        {
+          "name": "markLast",
+          "type": "boolean",
+          "required": false,
+          "description": "Mark the last cell as today (default true)."
+        },
+        {
+          "name": "cellWidth",
+          "type": "number",
+          "required": false,
+          "description": "Cell width in px (default 6)."
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "description": "Strip height in px (default 14)."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class name on the root."
+        }
+      ]
     },
     "HeatmapColorBy": {
       "kind": "type",
@@ -35446,8 +36236,7 @@
           "name": "duration",
           "type": "number",
           "required": false,
-          "default": "DEFAULT_DURATION",
-          "description": "Seconds the shapes take to change."
+          "description": "Deprecated and ignored: the shapes now move on the snappy token (#356)."
         },
         {
           "name": "label",
@@ -35708,6 +36497,48 @@
       "source": "src/katana/motion-loader.tsx",
       "props": []
     },
+    "MotionPreference": {
+      "kind": "component",
+      "source": "src/lib/motion-preference.tsx",
+      "props": [
+        {
+          "name": "value",
+          "type": "MotionPreferenceValue",
+          "required": false,
+          "default": "'full'",
+          "description": "full (default): full motion, ignoring the system setting; reduce: reduced motion; system: follow prefers-reduced-motion."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": false,
+          "description": "The content that follows this preference."
+        }
+      ]
+    },
+    "MotionPreferenceProps": {
+      "kind": "type",
+      "source": "src/lib/motion-preference.tsx",
+      "props": [
+        {
+          "name": "value",
+          "type": "MotionPreferenceValue",
+          "required": false,
+          "description": "full (default): full motion, ignoring the system setting; reduce: reduced motion; system: follow prefers-reduced-motion."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": false,
+          "description": "The content that follows this preference."
+        }
+      ]
+    },
+    "MotionPreferenceValue": {
+      "kind": "type",
+      "source": "src/lib/motion-preference.tsx",
+      "props": []
+    },
     "MoveFeed": {
       "kind": "component",
       "source": "src/cn/move-feed.tsx",
@@ -35794,6 +36625,13 @@
           "required": false,
           "default": "320",
           "description": "Height of the scrolling list in px; 320 by default."
+        },
+        {
+          "name": "framed",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Draw its own background and border (default true); false when it sits inside a panel."
         },
         {
           "name": "labels",
@@ -35957,6 +36795,12 @@
           "type": "number",
           "required": false,
           "description": "Height of the scrolling list in px; 320 by default."
+        },
+        {
+          "name": "framed",
+          "type": "boolean",
+          "required": false,
+          "description": "Draw its own background and border (default true); false when it sits inside a panel."
         },
         {
           "name": "labels",
@@ -38981,7 +39825,13 @@
           "name": "lockedReason",
           "type": "string",
           "required": false,
-          "description": "Why trading is locked, written under each submit button and read as its description; shown only while locked."
+          "description": "Why trading is locked, written under each submit button and read as its description; shown only while locked, its line kept reserved while unlocked."
+        },
+        {
+          "name": "submitting",
+          "type": "boolean | OrderSide",
+          "required": false,
+          "description": "An order is on its way: true for both columns, or the side being sent."
         },
         {
           "name": "labels",
@@ -44934,7 +45784,7 @@
           "name": "busyLabel",
           "type": "string",
           "required": true,
-          "description": "Shown instead of the track while busy, for example \"Closing positions…\"."
+          "description": "Shown on the track while busy (the track keeps its height), for example \"Closing positions…\"."
         },
         {
           "name": "icon",
@@ -44984,7 +45834,7 @@
           "name": "busyLabel",
           "type": "string",
           "required": true,
-          "description": "Shown instead of the track while busy, for example \"Closing positions…\"."
+          "description": "Shown on the track while busy (the track keeps its height), for example \"Closing positions…\"."
         },
         {
           "name": "icon",
@@ -46480,6 +47330,399 @@
       "source": "src/patterns/rendering-settings.tsx",
       "props": []
     },
+    "RadarAxis": {
+      "kind": "type",
+      "source": "src/quant/radar-model.ts",
+      "props": [
+        {
+          "name": "key",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "value",
+          "type": "number | null",
+          "required": true,
+          "description": ""
+        }
+      ]
+    },
+    "RadarChart": {
+      "kind": "component",
+      "source": "src/quant/radar-chart.tsx",
+      "props": [
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Loading: axes and grid stay, no data is drawn; the marker shows only after 200ms, so data that arrives sooner never flashes it."
+        },
+        {
+          "name": "loadingText",
+          "type": "string",
+          "required": false,
+          "description": "Text next to the loading marker."
+        },
+        {
+          "name": "emptyText",
+          "type": "string",
+          "required": false,
+          "description": "Title of the empty state; without it an empty chart draws nothing, as before."
+        },
+        {
+          "name": "emptyDescription",
+          "type": "string",
+          "required": false,
+          "description": "Second line of the empty state."
+        },
+        {
+          "name": "error",
+          "type": "ChartErrorInfo",
+          "required": false,
+          "description": "Error: wins over loading and empty."
+        },
+        {
+          "name": "actionLabels",
+          "type": "ChartActionsLabels",
+          "required": false,
+          "description": "图右上三个按钮的名字。"
+        },
+        {
+          "name": "tableLabel",
+          "type": "string",
+          "required": false,
+          "description": "表格视图的读屏名。"
+        },
+        {
+          "name": "tableHead",
+          "type": "readonly string[]",
+          "required": false,
+          "description": "表头（第一项是行头那一列）。"
+        },
+        {
+          "name": "source",
+          "type": "ReactNode",
+          "required": false,
+          "description": "来源一行：每个数字能回答从哪来、什么时候（§2.2）。"
+        },
+        {
+          "name": "onExport",
+          "type": "() => void",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "onFullscreen",
+          "type": "() => void",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "onCopyImage",
+          "type": "(chart: HTMLElement) => void",
+          "required": false,
+          "description": "Copy-image handler (camera button; also give actionLabels.copyImage); receives this chart's figure for copyImage."
+        },
+        {
+          "name": "axes",
+          "type": "readonly RadarAxis[]",
+          "required": true,
+          "description": "轴，按顺序从正上方顺时针排；value 是 null 表示缺数。"
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "整张图的读屏名。"
+        },
+        {
+          "name": "max",
+          "type": "number",
+          "required": false,
+          "default": "100",
+          "description": "刻度的上限，默认 100。"
+        },
+        {
+          "name": "rings",
+          "type": "readonly number[]",
+          "required": false,
+          "description": "画几圈刻度环（值），默认 max 的 25%、50%、75%、100%。"
+        },
+        {
+          "name": "seriesLabel",
+          "type": "string",
+          "required": false,
+          "description": "主多边形叫什么（图例与读数行，如「今日」）；给了 compare 才显示图例。"
+        },
+        {
+          "name": "compare",
+          "type": "{ label: string; values: Readonly<Record<string, number | null | undefined>> }",
+          "required": false,
+          "description": "对照多边形：按轴的 key 取值，缺的轴不画点。"
+        },
+        {
+          "name": "formatValue",
+          "type": "(value: number) => string",
+          "required": false,
+          "default": "(value) => String(Math.round(value))",
+          "description": "读数怎么写，默认取整。"
+        },
+        {
+          "name": "missingText",
+          "type": "string",
+          "required": false,
+          "default": "'—'",
+          "description": "缺数的轴写什么，默认「—」。"
+        },
+        {
+          "name": "describe",
+          "type": "(axis: RadarAxis, compare: number | null) => string",
+          "required": false,
+          "description": "一根轴的整句（读屏名与读数行）；默认「轴名 读数」。"
+        },
+        {
+          "name": "center",
+          "type": "ReactNode",
+          "required": false,
+          "description": "中心插槽（如总分与档位）；窄格时放在条形读数上面。"
+        },
+        {
+          "name": "tone",
+          "type": "RadarTone",
+          "required": false,
+          "default": "'accent'",
+          "description": "多边形的颜色，默认 accent（图的强调色）。"
+        },
+        {
+          "name": "idle",
+          "type": "ReactNode",
+          "required": false,
+          "description": "没有悬停也没有聚焦时读数行写什么；不给不留读数行。"
+        },
+        {
+          "name": "note",
+          "type": "ReactNode",
+          "required": false,
+          "description": "图下的一句说明（如为什么没有叠对照）。"
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": ""
+        }
+      ]
+    },
+    "RadarChartProps": {
+      "kind": "type",
+      "source": "src/quant/radar-chart.tsx",
+      "props": [
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Loading: axes and grid stay, no data is drawn; the marker shows only after 200ms, so data that arrives sooner never flashes it."
+        },
+        {
+          "name": "loadingText",
+          "type": "string",
+          "required": false,
+          "description": "Text next to the loading marker."
+        },
+        {
+          "name": "emptyText",
+          "type": "string",
+          "required": false,
+          "description": "Title of the empty state; without it an empty chart draws nothing, as before."
+        },
+        {
+          "name": "emptyDescription",
+          "type": "string",
+          "required": false,
+          "description": "Second line of the empty state."
+        },
+        {
+          "name": "error",
+          "type": "ChartErrorInfo",
+          "required": false,
+          "description": "Error: wins over loading and empty."
+        },
+        {
+          "name": "actionLabels",
+          "type": "ChartActionsLabels",
+          "required": false,
+          "description": "图右上三个按钮的名字。"
+        },
+        {
+          "name": "tableLabel",
+          "type": "string",
+          "required": false,
+          "description": "表格视图的读屏名。"
+        },
+        {
+          "name": "tableHead",
+          "type": "readonly string[]",
+          "required": false,
+          "description": "表头（第一项是行头那一列）。"
+        },
+        {
+          "name": "source",
+          "type": "ReactNode",
+          "required": false,
+          "description": "来源一行：每个数字能回答从哪来、什么时候（§2.2）。"
+        },
+        {
+          "name": "onExport",
+          "type": "() => void",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "onFullscreen",
+          "type": "() => void",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "onCopyImage",
+          "type": "(chart: HTMLElement) => void",
+          "required": false,
+          "description": "Copy-image handler (camera button; also give actionLabels.copyImage); receives this chart's figure for copyImage."
+        },
+        {
+          "name": "axes",
+          "type": "readonly RadarAxis[]",
+          "required": true,
+          "description": "轴，按顺序从正上方顺时针排；value 是 null 表示缺数。"
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "整张图的读屏名。"
+        },
+        {
+          "name": "max",
+          "type": "number",
+          "required": false,
+          "description": "刻度的上限，默认 100。"
+        },
+        {
+          "name": "rings",
+          "type": "readonly number[]",
+          "required": false,
+          "description": "画几圈刻度环（值），默认 max 的 25%、50%、75%、100%。"
+        },
+        {
+          "name": "seriesLabel",
+          "type": "string",
+          "required": false,
+          "description": "主多边形叫什么（图例与读数行，如「今日」）；给了 compare 才显示图例。"
+        },
+        {
+          "name": "compare",
+          "type": "{ label: string; values: Readonly<Record<string, number | null | undefined>> }",
+          "required": false,
+          "description": "对照多边形：按轴的 key 取值，缺的轴不画点。"
+        },
+        {
+          "name": "formatValue",
+          "type": "(value: number) => string",
+          "required": false,
+          "description": "读数怎么写，默认取整。"
+        },
+        {
+          "name": "missingText",
+          "type": "string",
+          "required": false,
+          "description": "缺数的轴写什么，默认「—」。"
+        },
+        {
+          "name": "describe",
+          "type": "(axis: RadarAxis, compare: number | null) => string",
+          "required": false,
+          "description": "一根轴的整句（读屏名与读数行）；默认「轴名 读数」。"
+        },
+        {
+          "name": "center",
+          "type": "ReactNode",
+          "required": false,
+          "description": "中心插槽（如总分与档位）；窄格时放在条形读数上面。"
+        },
+        {
+          "name": "tone",
+          "type": "RadarTone",
+          "required": false,
+          "description": "多边形的颜色，默认 accent（图的强调色）。"
+        },
+        {
+          "name": "idle",
+          "type": "ReactNode",
+          "required": false,
+          "description": "没有悬停也没有聚焦时读数行写什么；不给不留读数行。"
+        },
+        {
+          "name": "note",
+          "type": "ReactNode",
+          "required": false,
+          "description": "图下的一句说明（如为什么没有叠对照）。"
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": ""
+        }
+      ]
+    },
+    "RadarPoint": {
+      "kind": "type",
+      "source": "src/quant/radar-model.ts",
+      "props": [
+        {
+          "name": "x",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "y",
+          "type": "number",
+          "required": true,
+          "description": ""
+        }
+      ]
+    },
+    "RadarShape": {
+      "kind": "type",
+      "source": "src/quant/radar-model.ts",
+      "props": [
+        {
+          "name": "closed",
+          "type": "boolean",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "runs",
+          "type": "{ indexes: number[]; points: RadarPoint[] }[]",
+          "required": true,
+          "description": ""
+        }
+      ]
+    },
+    "RadarTone": {
+      "kind": "type",
+      "source": "src/quant/radar-chart.tsx",
+      "props": []
+    },
     "RadioGroup": {
       "kind": "component",
       "source": "src/primitives/radio-group.tsx",
@@ -47147,7 +48390,7 @@
           "name": "series",
           "type": "readonly number[]",
           "required": false,
-          "description": "Strength history, oldest first, for the inline line."
+          "description": "Strength history, oldest first, for the inline line or heat strip; with trend=\"heat\" a NaN is a missing period."
         },
         {
           "name": "prevRank",
@@ -47237,7 +48480,7 @@
           "name": "stagger",
           "type": "number",
           "required": false,
-          "default": "0.03",
+          "default": "STAGGER_S",
           "description": "Delay between one scrap's entrance or wobble and the next, in seconds."
         },
         {
@@ -53686,6 +54929,31 @@
           "description": "Yesterday's figures for the comparison."
         },
         {
+          "name": "history",
+          "type": "readonly SentimentPastDay[]",
+          "required": false,
+          "description": "Past days, oldest first (today excluded), drawn as thin ticks above the band; older ticks are fainter."
+        },
+        {
+          "name": "historyLabel",
+          "type": "string",
+          "required": false,
+          "description": "Accessible sentence of the past ticks, written by the caller; give it together with history."
+        },
+        {
+          "name": "readouts",
+          "type": "readonly SentimentReadout[]",
+          "required": false,
+          "description": "A row of small readouts under the band (counts such as big losers, big winners, pressure height)."
+        },
+        {
+          "name": "framed",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Draw its own background and border (default true); false when it sits inside a panel."
+        },
+        {
           "name": "labels",
           "type": "SentimentLabels",
           "required": false,
@@ -53733,6 +55001,30 @@
           "type": "SentimentStats",
           "required": false,
           "description": "Yesterday's figures for the comparison."
+        },
+        {
+          "name": "history",
+          "type": "readonly SentimentPastDay[]",
+          "required": false,
+          "description": "Past days, oldest first (today excluded), drawn as thin ticks above the band; older ticks are fainter."
+        },
+        {
+          "name": "historyLabel",
+          "type": "string",
+          "required": false,
+          "description": "Accessible sentence of the past ticks, written by the caller; give it together with history."
+        },
+        {
+          "name": "readouts",
+          "type": "readonly SentimentReadout[]",
+          "required": false,
+          "description": "A row of small readouts under the band (counts such as big losers, big winners, pressure height)."
+        },
+        {
+          "name": "framed",
+          "type": "boolean",
+          "required": false,
+          "description": "Draw its own background and border (default true); false when it sits inside a panel."
         },
         {
           "name": "labels",
@@ -53829,6 +55121,60 @@
           "type": "(value: number) => string",
           "required": true,
           "description": "How a value of this metric is written (count, percent…)."
+        }
+      ]
+    },
+    "SentimentPastDay": {
+      "kind": "type",
+      "source": "src/cn/sentiment-gauge.tsx",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Date text shown on hover."
+        },
+        {
+          "name": "score",
+          "type": "number | null",
+          "required": true,
+          "description": "Score from 0 to 100; null draws no tick."
+        }
+      ]
+    },
+    "SentimentReadout": {
+      "kind": "type",
+      "source": "src/cn/sentiment-gauge.tsx",
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "description": "Stable id."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Name above the figure."
+        },
+        {
+          "name": "value",
+          "type": "ReactNode",
+          "required": true,
+          "description": "The figure, already written."
+        },
+        {
+          "name": "unit",
+          "type": "string",
+          "required": false,
+          "description": "Small unit after the figure."
+        },
+        {
+          "name": "tone",
+          "type": "'up' | 'down'",
+          "required": false,
+          "description": "Up or down colour (follows data-updown); primary text colour when omitted."
         }
       ]
     },
@@ -59691,19 +61037,19 @@
           "name": "submit",
           "type": "string",
           "required": true,
-          "description": "Submit button text per state."
+          "description": "Submit button text; also kept while submitting, with a spinner beside it."
         },
         {
           "name": "submitting",
           "type": "string",
-          "required": true,
+          "required": false,
           "description": ""
         },
         {
           "name": "retry",
           "type": "string",
           "required": true,
-          "description": ""
+          "description": "Submit button text after an error."
         },
         {
           "name": "expires",
@@ -63131,8 +64477,7 @@
           "name": "duration",
           "type": "number",
           "required": false,
-          "default": "250",
-          "description": "Spring duration for each token, in milliseconds."
+          "description": "Deprecated and ignored: each token now springs on the snappy token (#356)."
         },
         {
           "name": "mode",
@@ -63192,7 +64537,7 @@
           "name": "duration",
           "type": "number",
           "required": false,
-          "description": "Spring duration for each token, in milliseconds."
+          "description": "Deprecated and ignored: each token now springs on the snappy token (#356)."
         },
         {
           "name": "mode",
@@ -65321,7 +66666,7 @@
           "type": "ToastPhase",
           "required": false,
           "default": "'open'",
-          "description": "entering is just inserted (draw one frame, then switch to open so the transition has a start); closing is leaving, and the caller removes the node after TOAST_EXIT_MS."
+          "description": "entering is just inserted (draw one frame, then switch to open so the transition has a start); closing is leaving (its height folds so the rest slide into place), and the caller removes the node after TOAST_EXIT_MS."
         }
       ]
     },
@@ -71447,6 +72792,11 @@
         }
       ]
     },
+    "buildLattice": {
+      "kind": "function",
+      "source": "src/katana/dot-field-model.ts",
+      "props": []
+    },
     "buildPageRange": {
       "kind": "function",
       "source": "src/primitives/pagination.tsx",
@@ -72766,6 +74116,16 @@
       "source": "src/blocks/derivatives/derivatives-model.ts",
       "props": []
     },
+    "heatLevel": {
+      "kind": "function",
+      "source": "src/quotes/heat-strip.tsx",
+      "props": []
+    },
+    "heatMax": {
+      "kind": "function",
+      "source": "src/quotes/heat-strip.tsx",
+      "props": []
+    },
     "histogram": {
       "kind": "function",
       "source": "src/blocks/strategy-report/strategy-report-model.ts",
@@ -72863,6 +74223,11 @@
     "isMonotonic": {
       "kind": "function",
       "source": "src/quant/quantile-model.ts",
+      "props": []
+    },
+    "isReduced": {
+      "kind": "function",
+      "source": "src/lib/motion-preference.tsx",
       "props": []
     },
     "isRootCause": {
@@ -73803,6 +75168,36 @@
       "source": "src/quotes/quote-tone.ts",
       "props": []
     },
+    "radarAngle": {
+      "kind": "function",
+      "source": "src/quant/radar-model.ts",
+      "props": []
+    },
+    "radarHasValue": {
+      "kind": "function",
+      "source": "src/quant/radar-model.ts",
+      "props": []
+    },
+    "radarLabelAnchor": {
+      "kind": "function",
+      "source": "src/quant/radar-model.ts",
+      "props": []
+    },
+    "radarPoint": {
+      "kind": "function",
+      "source": "src/quant/radar-model.ts",
+      "props": []
+    },
+    "radarRatio": {
+      "kind": "function",
+      "source": "src/quant/radar-model.ts",
+      "props": []
+    },
+    "radarShape": {
+      "kind": "function",
+      "source": "src/quant/radar-model.ts",
+      "props": []
+    },
     "rampColor": {
       "kind": "function",
       "source": "src/quant/param-scatter-model.ts",
@@ -73923,6 +75318,11 @@
     "recentCommands": {
       "kind": "function",
       "source": "src/patterns/command-palette.tsx",
+      "props": []
+    },
+    "reducedMotionOf": {
+      "kind": "function",
+      "source": "src/lib/motion-preference.tsx",
       "props": []
     },
     "relativeChange": {
@@ -74084,6 +75484,108 @@
       "kind": "function",
       "source": "src/ai/running-now.tsx",
       "props": []
+    },
+    "sampleField": {
+      "kind": "function",
+      "source": "src/katana/dot-field-model.ts",
+      "props": [
+        {
+          "name": "cells",
+          "type": "readonly DotCell[]",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "cols",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "rows",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "width",
+          "type": "number",
+          "required": true,
+          "description": "整片的大小（CSS 像素）。"
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "layout",
+          "type": "DotLayout",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "value",
+          "type": "number",
+          "required": false,
+          "description": "进度 0 到 1；fill、progress 用它，不给就是不定长的循环。"
+        },
+        {
+          "name": "level",
+          "type": "number",
+          "required": false,
+          "description": "电平 0 到 1；equalizer、pulse 跟它走。"
+        },
+        {
+          "name": "text",
+          "type": "string",
+          "required": false,
+          "description": "text 图案的文字。"
+        },
+        {
+          "name": "seed",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "grid",
+          "type": "Uint8Array",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "prev",
+          "type": "Uint8Array",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "generation",
+          "type": "number",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "lastStep",
+          "type": "number",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "glyph",
+          "type": "number[][]",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "glyphText",
+          "type": "string",
+          "required": false,
+          "description": ""
+        }
+      ]
     },
     "scatterLayout": {
       "kind": "function",
@@ -75551,6 +77053,11 @@
     "useMenuParts": {
       "kind": "function",
       "source": "src/primitives/menu-any.tsx",
+      "props": []
+    },
+    "useMotionReduced": {
+      "kind": "function",
+      "source": "src/lib/motion-preference.tsx",
       "props": []
     },
     "useNow": {

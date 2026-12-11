@@ -207,15 +207,24 @@ button.k-heat-cell {
 .k-heat-cell[data-tone='pos2'] .k-heat-date,
 .k-heat-cell[data-tone='pos2'] .k-heat-num,
 .k-heat-cell[data-tone='neg2'] .k-heat-date,
-.k-heat-cell[data-tone='neg2'] .k-heat-num {
+.k-heat-cell[data-tone='neg2'] .k-heat-num,
+.k-heat-cell[data-tone='pos2'] .k-heat-dots b,
+.k-heat-cell[data-tone='neg2'] .k-heat-dots b {
   color: var(--k-on);
 }
-/* 换手视图的序数格：浅两档（heat-1、2）用浅字，深三档（heat-3…5）用深字（--k-heat-fg-low / --k-heat-fg-high）。 */
-.k-heat-cell[data-seq] :is(.k-heat-date, .k-heat-num) {
-  color: var(--k-heat-fg-low);
+/* 换手视图的序数格：浅两档（heat-1、2）用浅字，深三档（heat-3…5）用深字（--k-heat-fg-low / --k-heat-fg-high）。
+   事件点与点旁的数（.k-heat-dots）也在格里，同样跟格色走：原来用次要字色，压在 heat-4 上只有 1.25:1。 */
+.k-heat-cell[data-seq] {
+  --k-seq-on: var(--k-heat-fg-low);
 }
-.k-heat-cell:is([data-seq='2'], [data-seq='3'], [data-seq='4']) :is(.k-heat-date, .k-heat-num) {
-  color: var(--k-heat-fg-high);
+.k-heat-cell:is([data-seq='2'], [data-seq='3'], [data-seq='4']) {
+  --k-seq-on: var(--k-heat-fg-high);
+}
+.k-heat-cell[data-seq] :is(.k-heat-date, .k-heat-num, .k-heat-dots b) {
+  color: var(--k-seq-on);
+}
+.k-heat-cell[data-seq] .k-heat-dots i:not([data-tone='holding'], [data-tone='high']) {
+  background: var(--k-seq-on);
 }
 .k-heat-cell[data-closed='true'] .k-heat-num {
   color: var(--k-content-secondary-foreground);
@@ -245,7 +254,8 @@ button.k-heat-cell[data-active='true'] {
   background: var(--k-status-warn-foreground);
 }
 .k-heat-dots b {
-  color: var(--k-content-secondary-foreground);
+  /* 点旁的数压在格色上，跟日期同色：次要字色压在涨跌色格上只有 2.8:1（axe color-contrast）。 */
+  color: var(--k-content-body-foreground);
   font: var(--text-num-sm) var(--chart-font-axis, var(--font-num-small));
 }
 .k-heat-evtext {

@@ -77,7 +77,7 @@ describe('ToggleGroup fullWidth / split', () => {
 })
 
 describe('Tabs line', () => {
-  it('line 的页签列表没有药丸底块，只有边线；当前项挂下划线类', () => {
+  it('line 的页签列表没有药丸底块，只有边线；底线不再画在每个页签上（是一条量出来跟着滑的 tabs-line，浏览器里才有，见 browser/continuity）', () => {
     const html = renderToStaticMarkup(
       <Tabs value="a">
         <TabsList variant="line" aria-label="t">
@@ -89,6 +89,6 @@ describe('Tabs line', () => {
     expect(html).toContain('data-variant="line"')
     expect(html).toContain('border-b')
     expect(html).not.toContain('tabs-pill')
-    expect(html).toContain('group-data-[variant=line]/tabs-list:data-[state=active]:after:opacity-100')
+    expect(html).not.toContain('after:opacity-100')
   })
 })

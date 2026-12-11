@@ -44,7 +44,6 @@ const LABELS = {
   impact: 'Impact',
   slippage: 'Max slippage',
   submit: 'Review conversion',
-  submitting: 'Converting…',
   retry: 'Try again',
   expires: 'Quote expires',
 }

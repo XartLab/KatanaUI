@@ -1,32 +1,8 @@
 /* SPDX-License-Identifier: MIT */
 /* 改自 SmoothUI（https://github.com/educlopez/smoothui ，MIT，© 2024 Eduardo Calvo）的几件的动效：折叠单项、菜单栏、导航菜单。
-   曲线与时长用 token（--ease-snappy / --dur-snappy）；产品不跟系统的「减少动态效果」，所以不写 prefers-reduced-motion（见 motion.css 头部）。 */
+   曲线与时长用 token（--ease-snappy / --dur-snappy）；减少动态效果走显式开关 data-motion（tokens.css 的 data-motion 块，默认 full 不跟系统；reduce / system 时弹簧时长退化为 120ms 线性），这里不直接写 prefers-reduced-motion。 */
 
-@keyframes kc-collapsible-down {
-  from {
-    height: 0;
-  }
-  to {
-    height: var(--collapsible-panel-height);
-  }
-}
-@keyframes kc-collapsible-up {
-  from {
-    height: var(--collapsible-panel-height);
-  }
-  to {
-    height: 0;
-  }
-}
-/* 折叠单项：高度从 0 长出来、收起时收回去（迁移前的写法：keyframes；高度变量换成 UI SDK 的 --collapsible-panel-height）。 */
-/* 选择器读 UI SDK 写在 DOM 上的 data-open / data-ending-style（理由见 motion.css 的折叠一段：data-state 晚一拍，收起动画挂上去会被当场卸载）。 */
-[data-slot='collapsible-content'][data-open] {
-  animation: kc-collapsible-down var(--dur-snappy) var(--ease-snappy);
-}
-[data-slot='collapsible-content'][data-ending-style] {
-  /* forwards：放完停在 0 高，不回弹一帧再卸载（Radix 的 Presence 卸载前也这么钉住）。 */
-  animation: kc-collapsible-up var(--dur-exit) var(--ease-exit) forwards;
-}
+/* 折叠单项的高度过渡与手风琴共用一份，在 motion.css 的「折叠」一段。 */
 
 /* 菜单栏的面板：与下拉菜单同一条入场（kc-pop-in / kc-pop-out 在 motion.css）。 */
 [data-slot='menubar-content'] {
@@ -64,6 +40,8 @@
   }
 }
 [data-slot='navigation-menu-viewport'] {
+  /* 视口开在触发条下方，起点贴着触发条（kc-pop-in 的方向变量，见 motion.css「弹层的方向」）。 */
+  --k-pop-y: -4px;
   transition:
     width var(--dur-snappy) var(--ease-snappy),
     height var(--dur-snappy) var(--ease-snappy);
@@ -125,6 +103,7 @@
   }
 }
 [data-slot='mac-terminal-caret'] {
+  /* motion-ok: 终端光标闪烁，steps(1) 是硬切，要的就是不缓动 */
   animation: kc-terminal-caret 1s steps(1) infinite;
 }
 
@@ -162,13 +141,31 @@
 }
 
 /* ── 并入已有件的动效（对齐 SmoothUI，不改任何 API）──
-   页签内容：切换时淡入（SmoothUI tabs 的 animated 面板：opacity 0 到 1）。
+   页签内容：切换时淡入并带方向滑入（SmoothUI tabs 的 animated 面板的淡入，加上方向）。
    首次渲染不播（UI SDK 的 data-activation-direction 初始是 none；原来的 Radix 首屏写 0s 时长）；放完不留填充：
    带 both 填充的动画放完仍占着 opacity，面板文字成了灰度抗锯齿，而 CI 的组件截图基线是 LCD 抗锯齿。
    CI 实测：首屏 150ms 加 both、首屏 0s 加 both 两种写法，组件截图都有 tabs、策略报告、行情表等变化；去掉填充后组件截图只剩 main 原有的 tag-combobox，
    整页回归的变化页从 100 降到 11（run 46059053158 对 run 46053212771）。 */
 [data-slot='tabs-content'][data-state='active']:not([data-activation-direction='none']) {
-  animation: kc-fade-in 150ms var(--ease-hover);
+  animation: kc-tab-in var(--dur-snappy) var(--ease-snappy);
+}
+/* 带方向（连续性 2026-12-06）：UI SDK 的 data-activation-direction 说这次是往左还是往右的页签走；新内容从那一边 8px 滑进来，
+   跟底块滑动的方向一致，眼睛顺着同一个方向读。只播入场：旧面板当场卸载、不占位，下面的内容不会因为两块叠着而跳。
+   方向键切换不播（data-instant，lib/continuity.ts）。 */
+@keyframes kc-tab-in {
+  from {
+    opacity: 0;
+    translate: calc(var(--k-tab-x, 0px) * var(--k-motion, 1)) 0;
+  }
+}
+[data-slot='tabs-content'][data-activation-direction='right'] {
+  --k-tab-x: 8px;
+}
+[data-slot='tabs-content'][data-activation-direction='left'] {
+  --k-tab-x: -8px;
+}
+[data-instant] [data-slot='tabs-content'][data-state='active']:not([data-activation-direction='none']) {
+  animation: none;
 }
 
 /* 对话框：头、身、脚依次从下面轻升进来（SmoothUI dialog 的 stagger：4px / 8px、错开一拍）。
@@ -200,12 +197,12 @@
 /* UI SDK 不卸载滚动条，显示与否是 data-visible；不可见时它不接指针。 */
 [data-slot='scroll-area-scrollbar'][data-visible] {
   opacity: 1;
-  transition: opacity 160ms var(--ease-hover);
+  transition: opacity var(--dur-hover) var(--ease-hover);
 }
 [data-slot='scroll-area-scrollbar'][data-orientation='vertical'] {
   transition:
     opacity var(--dur-exit) var(--ease-exit) 160ms,
-    width 160ms ease-in-out;
+    width var(--dur-hover) var(--ease-hover);
 }
 [data-slot='scroll-area-scrollbar'][data-orientation='vertical']:hover {
   width: 6px;
@@ -213,13 +210,13 @@
 [data-slot='scroll-area-scrollbar'][data-orientation='horizontal'] {
   transition:
     opacity var(--dur-exit) var(--ease-exit) 160ms,
-    height 160ms ease-in-out;
+    height var(--dur-hover) var(--ease-hover);
 }
 [data-slot='scroll-area-scrollbar'][data-visible][data-orientation] {
   transition:
-    opacity 160ms var(--ease-hover),
-    width 160ms ease-in-out,
-    height 160ms ease-in-out;
+    opacity var(--dur-hover) var(--ease-hover),
+    width var(--dur-hover) var(--ease-hover),
+    height var(--dur-hover) var(--ease-hover);
 }
 [data-slot='scroll-area-scrollbar'][data-orientation='horizontal']:hover {
   height: 6px;

@@ -12,6 +12,7 @@ import {
   TabsContent,
   TabsList,
   TabsTrigger,
+  type MotionPreferenceValue,
   type SideNavGroup,
 } from '../src/index'
 import tokensJson from '../src/tokens-json'
@@ -66,6 +67,15 @@ const swatchStyle = (theme: string) => ({
 export const themeFromUrl = (): ThemeName => {
   const asked = new URLSearchParams(location.search).get('theme')
   return THEMES.some((theme) => theme.id === asked) ? asked! : 'graphite'
+}
+
+/**
+ * ?motion=reduce|system|full 写到根节点的 data-motion（不写就是默认 full）。给截图环境用：pixelgate 的整页回归带 ?motion=reduce，
+ * 让 DotField、跑马灯、滚动数字这类 JS 动效件跟 #327 之前一样停在静止态（之前靠系统「减少动态效果」，#327 起默认不跟系统）。
+ */
+export const motionFromUrl = (): MotionPreferenceValue | undefined => {
+  const asked = new URLSearchParams(location.search).get('motion')
+  return asked === 'full' || asked === 'reduce' || asked === 'system' ? asked : undefined
 }
 
 const subscribe = (listener: () => void) => {
@@ -391,8 +401,17 @@ export function Docs({ theme, onTheme }: { theme: ThemeName; onTheme: (theme: Th
   }, [id])
   const currentNav = onCoverage || onRendering || onFoundation || pattern ? id : shown?.id
   const crumb = currentNav ? crumbOf(currentNav) : null
+  // 整个文档站是浮层的「舞台」（data-overlay-stage，theme/continuity.css）：对话框、抽屉开着时它往后退一点。
+  // 站点跟着窗口滚，缩放中心要落在视口中心而不是整页中间，滚动时把中心写进 --k-stage-origin。
+  const stage = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const place = () => stage.current?.style.setProperty('--k-stage-origin', `50% calc(${window.scrollY}px + 50vh)`)
+    place()
+    window.addEventListener('scroll', place, { passive: true })
+    return () => window.removeEventListener('scroll', place)
+  }, [])
   return (
-    <div className="gal-shell" data-gallery-theme={theme}>
+    <div className="gal-shell" data-gallery-theme={theme} data-overlay-stage ref={stage}>
       {navOpen && !narrow ? (
         <aside className="gal-side">
           <SideRail

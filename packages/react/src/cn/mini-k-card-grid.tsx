@@ -134,7 +134,7 @@ export function MiniKCardGrid({
             {onSelect ? (
               <button
                 type="button"
-                className="k-mink-card"
+                className="k-mink-card k-press"
                 data-slot="mini-k-card"
                 data-code={item.code}
                 data-tone={tone}

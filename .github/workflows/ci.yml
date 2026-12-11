@@ -17,9 +17,12 @@ on:
 permissions:
   contents: read
 
+# 只取消同一个 PR 上被新提交顶掉的旧跑；main 上不取消（#347 S0）：自建机排队久，main 上连着合几个 PR 时，
+# 每合一个就把上一个 main 的整套 CI 取消掉，结果 main 从 #286 起没有一次跑完（6 次 main 跑里 5 次是 cancelled）。
+# 不取消时同组最多一个在跑、一个排队（后来的顶掉排队的），main 至少能轮到每隔一个提交跑完一次。
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   # 自建机从 npmmirror 装（KATANAview 实测更快）；托管 runner 与 fork PR 用官方源。
@@ -69,6 +72,25 @@ jobs:
             !packages/react/.pixelgate-unit/baseline/
           include-hidden-files: true
           if-no-files-found: ignore
+      - if: always()
+        run: chmod -R a+rwX "$GITHUB_WORKSPACE"
+
+  # 内存泄漏（#398，照 lightweight-charts 的 memleaks）：件反复挂卸后堆、DOM 节点、监听器不涨；带一条故意泄漏的对照，必须判成泄漏。约 30 秒。
+  memleak:
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-latest' || fromJSON(vars.KATANAUI_RUNNER || '"ubuntu-latest"') }}
+    container:
+      image: mcr.microsoft.com/playwright:v1.56.1-noble
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          dest: ${{ runner.temp }}/setup-pnpm-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.job }}-${{ strategy.job-index || 0 }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm memleak --reporter=verbose --silent=false
+        working-directory: packages/react
       - if: always()
         run: chmod -R a+rwX "$GITHUB_WORKSPACE"
 

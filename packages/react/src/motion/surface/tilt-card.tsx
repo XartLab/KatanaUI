@@ -4,6 +4,8 @@ import { motion, useMotionTemplate, useSpring, useTransform } from 'motion/react
 import { useEffect, useRef, type PointerEvent, type ReactNode } from 'react'
 import { cn } from '../../lib/cn.ts'
 import { useFinePointer } from '../../lib/fine-pointer.ts'
+import { settle } from '../../lib/motion.ts'
+import { unit } from '../../lib/spring.ts'
 
 // 倾斜卡：指针在卡上移动时卡跟着转（最大 maxTilt 度），一道高光跟着指针走，可选让带 data-tilt-depth（0 到 1）的子元素按深度错位出视差。
 // 适用：首页、营销页、功能介绍的卡片。不进交易主界面：行情与下单区的东西要稳，不该随指针晃。
@@ -11,8 +13,7 @@ import { useFinePointer } from '../../lib/fine-pointer.ts'
 
 /** 原件的默认：最大倾斜 12 度、透视 900px、悬停放大 1.03、高光不透明度 0.25。 */
 const DEFAULTS = { maxTilt: 12, perspective: 900, scale: 1.03, glareOpacity: 0.25 }
-/** 原件的弹簧（bounce 0.1 · 0.25s），键盘聚焦时的倾斜比例，视差位移的最大 px。 */
-const SPRING = { bounce: 0.1, duration: 0.25 }
+/** 指针跟随用 settle（缩放与高光强度这类 0 到 1 的量包 unit），键盘聚焦时的倾斜比例，视差位移的最大 px。 */
 const FOCUS_TILT_RATIO = 0.35
 const PARALLAX_PX = 24
 
@@ -47,12 +48,12 @@ export function TiltCard({
 }: TiltCardProps) {
   const fine = useFinePointer()
   const host = useRef<HTMLDivElement>(null)
-  const rotateX = useSpring(0, SPRING)
-  const rotateY = useSpring(0, SPRING)
-  const scaleValue = useSpring(1, SPRING)
-  const glareX = useSpring(50, SPRING)
-  const glareY = useSpring(50, SPRING)
-  const glareStrength = useSpring(0, SPRING)
+  const rotateX = useSpring(0, settle)
+  const rotateY = useSpring(0, settle)
+  const scaleValue = useSpring(1, unit(settle))
+  const glareX = useSpring(50, settle)
+  const glareY = useSpring(50, settle)
+  const glareStrength = useSpring(0, unit(settle))
   // 光晕强度是 motion 值（0–1），先换成百分比再拼进 color-mix，颜色走 token。
   const glarePct = useTransform(glareStrength, (v) => v * 100)
   const glareBackground = useMotionTemplate`radial-gradient(circle at ${glareX}% ${glareY}%, color-mix(in srgb, var(--ink-100) ${glarePct}%, transparent), transparent 60%)`

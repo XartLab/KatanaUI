@@ -107,7 +107,9 @@ describe('BrushChart', () => {
 
   it('右上有表格视图开关（键盘可达的按钮），默认关着；导出与全屏没给回调就不画', () => {
     const actions = html.slice(html.indexOf('data-slot="chart-actions"'), html.indexOf('data-slot="brush-main"'))
-    expect(actions).toContain('<button type="button" class="k-ck-action" data-action="table" aria-pressed="false"')
+    expect(actions).toContain(
+      '<button type="button" class="k-ck-action k-press-flat" data-action="table" aria-pressed="false"',
+    )
     expect(actions).not.toContain('data-action="export"')
     expect(html).not.toContain('data-slot="brush-table"')
   })

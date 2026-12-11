@@ -1,0 +1,64 @@
+// 自动生成（scripts/api-report.mjs）：公开接口快照，不手改。接口变了跑 pnpm api 更新，并在 CHANGELOG 写给用户看的说明。
+import { ReactNode } from "react";
+import { ChartStatusProps } from "./chart-status.js";
+import { GaugeTone } from "./gauge-bar.js";
+export type DistributionTone = GaugeTone;
+export type DistributionBin = {
+  key: string;
+  /**
+   * The bin name under the bar (e.g. "-3%"), written by the caller.
+   * 档名（柱下面的字，如「-3%」「涨停」），由调用方写。
+   */
+  label: ReactNode;
+  /**
+   * The count in this bin; null means no number (no bar, a dash above).
+   * 这一档的家数；null 是没有数（不画柱，柱顶写「—」）。
+   */
+  count: number | null;
+  /**
+   * Semantic tone of the bar; the totals line groups by it.
+   * 柱的色调；汇总按它分组。
+   */
+  tone: DistributionTone;
+};
+/** 汇总行里涨 / 平 / 跌各叫什么（由调用方写）；没写的那一项不出现。数是各档按色调（up / muted / down）加起来的家数。 */
+export type DistributionTotals = Partial<Record<'up' | 'muted' | 'down', ReactNode>>;
+export type DistributionBarsProps = Omit<ChartStatusProps, 'emptyText'> & {
+  /**
+   * The bins in display order (9 or 11 are typical); edges and names are the caller's.
+   * 各档，按显示次序（常见 9 或 11 档）；边界与档名由调用方定。
+   */
+  bins: readonly DistributionBin[];
+  /**
+   * Screen-reader name of the whole chart (a full sentence).
+   * 整张图的读屏名（整句）。
+   */
+  label: string;
+  /**
+   * Names for the totals line (up / muted / down); the numbers are the counts summed by tone. A missing name leaves that item out.
+   * 汇总行里涨 / 平 / 跌各叫什么，数是按色调加起来的家数；没写的那一项不出现。
+   */
+  totals?: DistributionTotals;
+  /**
+   * How a count is written; thousands separators by default.
+   * 家数写成什么；默认千分位。
+   */
+  formatCount?: (count: number) => string;
+  /**
+   * Text shown when there is no data; a dash by default.
+   * 没有数据时写的字；默认「—」。
+   */
+  empty?: ReactNode;
+  /**
+   * Height of the bar area in px, including the count row; 96 by default. 'fill' takes the height of the container (give it a definite height) and drops parts as it gets short.
+   * 柱区的高（px，含柱顶的家数那一行）；默认 96。'fill' 填满外框，变矮按档让位。
+   */
+  height?: number | 'fill';
+  /** Extra class names on the root. */
+  className?: string;
+};
+/** 各色调的家数之和（没有数的档不算）。纯函数。 */
+export declare function distributionTotals(bins: readonly DistributionBin[]): Record<'up' | 'muted' | 'down', number>;
+/** 柱高（px）：家数占最大档的比例乘以柱区高度（扣掉柱顶那一行）；有家数的至少 1px，没有的 0。纯函数。 */
+export declare function distributionBarHeight(count: number | null, max: number, height: number): number;
+export declare function DistributionBars({ bins, label, totals, formatCount, empty, height, loading, loadingText, error, emptyDescription, className }: DistributionBarsProps): import("react").JSX.Element;

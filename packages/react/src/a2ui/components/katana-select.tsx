@@ -72,7 +72,7 @@ export const KatanaSelect = createComponentImplementation(KatanaSelectApi, ({ pr
             ))}
           </SelectContent>
         </Select>
-        {errors.length > 0 ? <FieldError>{errors.join(' ')}</FieldError> : null}
+        <FieldError>{errors.join(' ')}</FieldError>
       </Field>
     </Cell>
   )

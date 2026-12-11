@@ -10,15 +10,6 @@
 
 件只管第几个（从 1 数）、一共几个，onChange 给新位置，调用方换成自己的东西。文字全在 labels：count(position, total) 写计数，position 为 null 表示当前这只不在序列里。快捷键（如 [ 与 ]）由调用方接，提示文字放 labels.previousHint / nextHint。
 
-| 属性 | 类型 | 默认 | 说明 |
-| --- | --- | --- | --- |
-| `position` * | `number \| null` | — | Current position, counting from 1; null (or anything outside 1..total) means the current item is not in the sequence. |
-| `total` * | `number` | — | How many items the sequence has. |
-| `onChange` * | `(position: number) => void` | — | Called with the position the user moved to (always within 1..total). |
-| `name` | `string` | — | Name of the sequence shown on the left (the list name); truncated with a tooltip when it does not fit. |
-| `labels` * | `SequenceNavLabels` | — | All visible and spoken text (required). |
-| `className` | `string` | — | Extra classes for the root element. |
-
 ### sequenceAt
 
 位置在 1..total 里就原样返回，否则（含空序列、小数）是 null。

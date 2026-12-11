@@ -5,11 +5,21 @@
  */
 import '@katana-ui/tokens/tokens.css'
 import '../src/fonts.css'
+// 中文只用仓库自带的字体，不看机器上装了什么（#202）；说明在这份 css 的开头。
+import '../shot/fonts.css'
 import '../src/ui.css'
 import type { ReactNode } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { userEvent } from 'vite-plus/test/browser'
 import { flushSync } from 'react-dom'
+
+// 与文档站 index.html 的 <html lang="zh-CN"> 一致：字体里的 locl 会按语言换几个标点的字形（· — … 引号），截图页与文档站要同一套（#202）。
+document.documentElement.lang = 'zh-CN'
+
+// 组件截图跟系统的「减少动态效果」走（data-motion="system"）：要静止态的测试照旧用 CDP 模拟 prefers-reduced-motion: reduce（motion.browser.test），
+// 没模拟的照常动。#327 之前件自己跟系统，截图就是这个约定；#327 起默认 full 不跟系统，这里显式写回来，现有截图不变。
+// motion-preference.browser.test 测默认 full 的用例自己先删掉它。
+document.documentElement.dataset.motion = 'system'
 
 let root: Root | undefined
 

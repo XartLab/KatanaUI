@@ -1,0 +1,104 @@
+/* SPDX-License-Identifier: MIT */
+/* 连续性（用户 2026-12-06：状态变化时元素怎么过渡——不是生硬的交叉淡化，是感受的迁移，靠注意力的惯性完成切换）。
+   这份放跨件的协同：一个件动了，页面上别的东西怎么跟着反应。规则写在文档站「基础 · 时长与动效 · 连续性」。
+   各件自己的进出场仍在 motion.css / sui-motion.css。位移与缩放乘 --k-motion（减少动态效果的系数，tokens.css 的 data-motion 块，:root 默认 1）。 */
+
+/* ── 触发器在弹层开着时保持「按住」 ──
+   菜单、弹层、下拉打开以后，触发它的按钮停在按下那一档的底色上，直到弹层收起：眼睛从弹层回到触发器时，知道是谁打开的它，
+   弹层收回去也有个落脚的地方（照 iOS / macOS 菜单按钮的激活态）。aria-haspopup 加 aria-expanded=true 是 Radix 在弹层开着时写在触发器上的。
+   颜色取各变体自己的按下档（button.tsx 的 :active 那一档），不另造颜色。按钮当 asChild 触发器时 data-slot 被 Radix 换成 *-trigger，
+   所以认 Button 自己写的 data-variant + data-size，不认 data-slot。 */
+[data-variant][data-size][aria-haspopup][aria-expanded='true']:not(:disabled) {
+  background-color: var(--k-actionable-background-active);
+}
+[data-variant='primary'][data-size][aria-haspopup][aria-expanded='true']:not(:disabled) {
+  background-color: var(--k-actionable-bold-background-active);
+}
+[data-variant='icon'][data-size][aria-haspopup][aria-expanded='true']:not(:disabled) {
+  background-color: var(--k-actionable-subtle-background-active);
+  color: var(--k-actionable-subtle-foreground-hover);
+}
+[data-variant='link'][data-size][aria-haspopup][aria-expanded='true']:not(:disabled) {
+  background-color: transparent;
+}
+/* 下拉的触发框：开着时边框提亮一档（输入框聚焦的那一档），像一个被拿起来的框。 */
+[data-slot='select-trigger'][data-state='open'] {
+  border-color: var(--k-editable-borderColor-active);
+}
+
+/* ── 浮层升起、底层后退 ──
+   照 gamefeel.md §1「打开检查器 / 确认框：浮层升起，底层后退（scale 0.985）」：对话框、确认框、抽屉开着时，
+   应用标了 data-overlay-stage 的主舞台往后退一点，纵深出来，浮层像是从舞台前面升起来，而不是贴在上面。
+   只认进了 Portal 的浮层（不在舞台里的）：文档站与设计系统预览里原地摆出的「打开的样子」不让整页后退。
+   退回走退场那一条（--dur-exit / --ease-exit），跟浮层的退场同时开始、同时结束。:has() 不需要任何 JS，开关、打断都跟着状态走。
+   不加暗化：背板已经压暗了 45%。舞台里 position: fixed 的东西会以舞台为参照（scale 建立了包含块），后退期间跟着一起缩。
+   舞台跟着窗口滚动的（文档站）设 --k-stage-origin 指到视口中心，免得缩放的中心落在整页中间、视口里的内容往下滑。 */
+[data-overlay-stage] {
+  transform-origin: var(--k-stage-origin, 50% 50%);
+  transition: scale var(--dur-exit) var(--ease-exit);
+}
+:root:has(
+    :is(
+        [data-slot='dialog-content'],
+        [data-slot='alert-dialog-content'],
+        [data-slot='sheet-content']
+      )[data-state='open']:not([data-overlay-stage] *)
+  )
+  [data-overlay-stage] {
+  scale: calc(1 - 0.015 * var(--k-motion, 1));
+  transition: scale var(--dur-gentle) var(--ease-gentle);
+}
+
+/* ── 图标按钮展开成菜单（morph，DropdownMenuContent 的 morph） ──
+   菜单从触发按钮的那一块长出来：第一帧就是按钮的位置、大小和圆角（lib/trigger-morph.ts 量好写成变量），
+   面板放大到菜单的样子（snappy 弹簧，跟别的菜单同一档，不用对话框的 gentle：菜单一天开很多次），里面的项晚一拍淡入；收起时反过来缩回按钮，项先走。按钮本身在菜单开着时让位（透明），
+   菜单盖住它——看上去是按钮变成了菜单，而不是按钮上面又弹出一块。圆角按两个方向的缩放比各自补偿，起点的圆角跟按钮一样圆。 */
+@keyframes kc-morph-in {
+  from {
+    transform: translate(var(--k-morph-x, 0px), var(--k-morph-y, 0px)) scale(var(--k-morph-sx, 1), var(--k-morph-sy, 1));
+    border-radius: var(--k-morph-rx, var(--radius-control)) / var(--k-morph-ry, var(--radius-control));
+  }
+}
+@keyframes kc-morph-out {
+  to {
+    transform: translate(var(--k-morph-x, 0px), var(--k-morph-y, 0px)) scale(var(--k-morph-sx, 1), var(--k-morph-sy, 1));
+    border-radius: var(--k-morph-rx, var(--radius-control)) / var(--k-morph-ry, var(--radius-control));
+    opacity: 0;
+  }
+}
+/* 开场这一段菜单不接指针：菜单盖在按钮上，按下按钮的那一下松手时指针正落在第一项上，Radix 会把这次松手当成选中那一项（按住拖到项上松手选中）。 */
+@keyframes kc-morph-guard {
+  0%,
+  99% {
+    pointer-events: none;
+  }
+  100% {
+    pointer-events: auto;
+  }
+}
+@keyframes kc-morph-items-out {
+  to {
+    opacity: 0;
+  }
+}
+[data-slot='dropdown-menu-content'][data-morph] {
+  transform-origin: 0 0;
+}
+[data-slot='dropdown-menu-content'][data-morph][data-state='open'] {
+  animation:
+    kc-morph-in var(--dur-snappy) var(--ease-snappy) both,
+    kc-morph-guard var(--dur-snappy) step-end both;
+}
+[data-slot='dropdown-menu-content'][data-morph][data-state='closed'] {
+  animation: kc-morph-out var(--dur-exit) var(--ease-exit) both;
+}
+[data-slot='dropdown-menu-content'][data-morph][data-state='open'] > * {
+  animation: kc-fade-in var(--dur-hover) var(--ease-hover) 70ms both;
+}
+[data-slot='dropdown-menu-content'][data-morph][data-state='closed'] > * {
+  animation: kc-morph-items-out 60ms var(--ease-exit) both;
+}
+/* 按钮让位：菜单开着、以及收回去的那 120ms 里都透明（属性由 trigger-morph.ts 在菜单卸载时才摘），菜单缩回原位的那一刻按钮正好出现。 */
+[data-morph-source] {
+  opacity: 0;
+}

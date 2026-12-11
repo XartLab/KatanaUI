@@ -113,7 +113,12 @@ export function NodeDetail({
         <ul className="k-tc-links">
           {items.map((e) => (
             <li key={e.id}>
-              <button type="button" className="k-tc-link" data-status={e.status} onClick={() => onSelectEdge(e.id)}>
+              <button
+                type="button"
+                className="k-tc-link k-press"
+                data-status={e.status}
+                onClick={() => onSelectEdge(e.id)}
+              >
                 <StatusBadge status={e.status} labels={labels} />
                 <span>{nodeLabel(other(e))}</span>
               </button>

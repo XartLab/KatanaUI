@@ -19,7 +19,7 @@
 | `sideOffset` | `number` | `24` | Gap between trigger and panel in px. |
 | `contentWidth` | `number` | `240` | Panel width in px. |
 | `triggerSize` | `number` | `44` | Diameter of the trigger in px. |
-| `speed` | `number` | `0.25` | Duration of the morph in seconds. |
+| `speed` | `number` | `0.25` | Base for the content fade-in and the close delay, in seconds. |
 | `className` | `string` | — | Extra classes for the root element. |
 
 ## Usage

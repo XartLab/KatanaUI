@@ -68,13 +68,14 @@ export function Pill({
       data-selected={selected || undefined}
       data-dismissible={onDismiss ? true : undefined}
       data-disabled={disabled || undefined}
-      className={cn('k-pill', className)}
+      className={cn('k-pill k-press-host', className)}
     >
       {pressable ? (
         <button
           type="button"
           data-slot="pill-body"
           className="k-pill-main"
+          data-press-trigger=""
           aria-pressed={selected}
           disabled={disabled}
           onKeyDown={keyDown}

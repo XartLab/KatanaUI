@@ -91,7 +91,7 @@ export function StrategyLauncher({
               type="button"
               data-slot="launcher-entry"
               data-id={entry.id}
-              className={cn('k-launcher-entry', focusRingInset)}
+              className={cn('k-press', 'k-launcher-entry', focusRingInset)}
               onClick={() => onOpen(entry.id)}
             >
               {entry.icon ? (

@@ -121,7 +121,12 @@ function BookRowView({
   return (
     <div role="listitem" className="k-book-item">
       {onSelect ? (
-        <button type="button" className="k-book-row" {...common} onClick={() => onSelect(row.price, side)}>
+        <button /* motion-ok: 盘口档位（价格与量整行），gamefeel §2 价格不给按下感 */
+          type="button"
+          className="k-book-row"
+          {...common}
+          onClick={() => onSelect(row.price, side)}
+        >
           {cells}
         </button>
       ) : (

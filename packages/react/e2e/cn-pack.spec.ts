@@ -73,7 +73,8 @@ test('SentimentCycle：读数、昨日差着涨跌色、阶段带用状态语气
 
 test('ThemeHeatMatrix：格子按只数分档着色，方向键走格，Enter 选中', async ({ page }) => {
   const area = await open(page, 'theme-heat-matrix')
-  const grid = area.getByRole('grid', { name: '题材热度矩阵（演示数据）' })
+  // 页上主示例后面接了「图表契约」几段（放在 .gal-row 里，同名的矩阵再渲染好几份），只取主示例的那一个。
+  const grid = area.getByRole('grid', { name: '题材热度矩阵（演示数据）' }).and(page.locator(':not(.gal-row *)'))
   await expect(grid.getByRole('row')).toHaveCount(7)
   // 最大只数那格在最高一档，空格（null）不着色也不写字。
   await expect(grid.locator('[data-seq="4"]').first()).toBeVisible()
@@ -102,10 +103,7 @@ test('ReasonGroupList：组头写家数与最高板，点组头收起，芯片�
   await robot.click()
   await expect(list.locator('[data-kind="group"][data-group="robot"]')).toHaveAttribute('aria-expanded', 'false')
   await expect(list.locator('[data-kind="stock"][data-group="robot"]')).toHaveCount(0)
-  await list
-    .getByRole('group', { name: '按原因筛选' })
-    .getByRole('button', { name: /算力/ })
-    .click()
+  await list.getByRole('group', { name: '按原因筛选' }).getByRole('button', { name: /算力/ }).click()
   await expect(list.locator('[data-kind="group"]')).toHaveCount(1)
   await list.locator('[data-code="000201"]').click()
   await expect(page.getByTestId('reason-picked')).toHaveText('打开：000201 示例光模块')

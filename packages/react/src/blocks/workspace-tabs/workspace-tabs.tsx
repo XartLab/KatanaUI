@@ -142,6 +142,7 @@ export function WorkspaceTabs({
     })
   }
   useLayoutEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect -- Oxlint 1.97 新增的规则，既有写法照旧放行（#406），逐处整改另开票
     place()
     // 条自己或任何一个标签的宽度变了（字体加载完、改名、条被拉宽）都要重新量，橙线才不偏
     const node = list.current
@@ -217,7 +218,7 @@ export function WorkspaceTabs({
               title={item.name}
               draggable={onReorder ? true : undefined}
               data-over={over === item.id ? '' : undefined}
-              className="k-wtab"
+              className="k-wtab k-press-flat"
               onClick={() => onSelect(item.id)}
               onDoubleClick={onRename ? () => onRename(item.id) : undefined}
               onKeyDown={(event) => onKeyDown(event, index, item.id)}
@@ -262,7 +263,7 @@ export function WorkspaceTabs({
       {onCreate && (
         <button
           type="button"
-          className="k-wtabs-create"
+          className="k-wtabs-create k-press-flat"
           aria-label={createLabel}
           title={createLabel}
           onClick={onCreate}

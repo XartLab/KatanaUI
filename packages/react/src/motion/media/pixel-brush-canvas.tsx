@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MIT
 // 改自 SmoothUI pixel-brush-canvas（https://github.com/educlopez/smoothui ，MIT，© 2024 Eduardo Calvo）。像素画板：在小网格上用铅笔、橡皮、填充、直线、矩形画像素画，带撤销、键盘操作（方向键移动、空格落笔）与自带的色板和工具条。相对原件：所有文案（读屏名、工具名、播报）改成必填的 labels 属性；默认色板与网格线走 token（画布不认 var()，挂载时解成 RGB）；去掉 useReducedMotion。
 import { cn } from '../../lib/cn.ts'
+import { snappy } from '../../lib/motion.ts'
+import { unit } from '../../lib/spring.ts'
 import { motion } from 'motion/react'
 import {
   type KeyboardEvent as ReactKeyboardEvent,
@@ -126,8 +128,8 @@ const DEFAULT_PALETTE: string[] = [
 const toCanvasColors = (colors: string[], host: HTMLElement): string[] =>
   resolveCssColors(colors, host, [FALLBACK_SWATCH]).map(([r, g, b]) => `rgb(${r}, ${g}, ${b})`)
 
-/** 色板选中圈与工具条滑块的弹簧，照原件（SmoothUI pixel-brush-canvas）：bounce 0.1、0.25 秒。 */
-const BRUSH_SPRING = { bounce: 0.1, duration: 0.25, type: 'spring' } as const
+/** 色板选中圈（透明度与缩放 0 到 1）用 unit(snappy)；工具条滑块是位移，用 snappy。原件弹簧 bounce 0.1、0.25 秒已收归令牌（#356）。 */
+const HALO_SPRING = unit(snappy)
 
 const BRUSH_OPTIONS: BrushOption[] = [
   { shortcut: 'B', value: 'pencil' },
@@ -337,6 +339,7 @@ const ToolPalette = ({ brush, colorIndex, labels, onSelectBrush, onSelectColor, 
               aria-label={labels.color(index)}
               aria-pressed={isSelected}
               className={cn(
+                'k-press-flat',
                 'relative flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-full',
                 'shadow-[inset_0_0_0_1px_var(--line-200)] outline-none',
                 'focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface-0',
@@ -357,7 +360,7 @@ const ToolPalette = ({ brush, colorIndex, labels, onSelectBrush, onSelectColor, 
                   aria-hidden="true"
                   className="absolute inset-0 rounded-full ring-2 ring-ink ring-offset-2 ring-offset-surface-0"
                   initial={{ opacity: 0, scale: 0.6 }}
-                  transition={BRUSH_SPRING}
+                  transition={HALO_SPRING}
                 />
               )}
             </button>
@@ -378,8 +381,9 @@ const ToolPalette = ({ brush, colorIndex, labels, onSelectBrush, onSelectColor, 
               aria-keyshortcuts={option.shortcut}
               aria-pressed={isActive}
               className={cn(
+                'k-press-flat',
                 'k-text-caption relative cursor-pointer rounded-[var(--radius-sm)] px-2.5 py-1.5 outline-none',
-                'transition-colors duration-150 ease-out',
+                'transition-colors duration-(--dur-hover) ease-(--ease-hover)',
                 'focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-surface-0',
                 isActive ? 'text-ink' : 'text-ink-3 hover:text-ink',
               )}
@@ -392,7 +396,7 @@ const ToolPalette = ({ brush, colorIndex, labels, onSelectBrush, onSelectColor, 
                   aria-hidden="true"
                   className="absolute inset-0 rounded-[var(--radius-sm)] bg-surface-4 shadow-[0_0_0_1px_var(--line-200)]"
                   layoutId={brushIndicatorId}
-                  transition={BRUSH_SPRING}
+                  transition={snappy}
                 />
               )}
               <span className="relative">{labels.brushes[option.value]}</span>

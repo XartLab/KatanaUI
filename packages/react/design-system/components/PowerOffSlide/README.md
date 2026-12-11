@@ -14,7 +14,7 @@ label、busyLabel 与 icon 必填；onConfirm 只在拖到头或键盘确认时�
 | --- | --- | --- | --- |
 | `label` * | `string` | — | Text on the track, for example "Slide to close all". |
 | `onConfirm` * | `() => void` | — | Called once the knob reaches the end (or Enter is pressed on it). |
-| `busyLabel` * | `string` | — | Shown instead of the track while busy, for example "Closing positions…". |
+| `busyLabel` * | `string` | — | Shown on the track while busy (the track keeps its height), for example "Closing positions…". |
 | `icon` * | `ReactNode` | — | Icon on the knob. |
 | `duration` | `number` | `2000` | How long the busy text stays before the knob returns, in milliseconds. |
 | `disabled` | `boolean` | `false` | Stop the knob from being dragged or confirmed. |

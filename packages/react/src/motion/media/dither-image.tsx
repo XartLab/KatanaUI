@@ -4,6 +4,8 @@ import { cn } from '../../lib/cn.ts'
 import { motion } from 'motion/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { MAX_DPR, clamp } from '../shared.ts'
+import { snappy } from '../../lib/motion.ts'
+import { unit } from '../../lib/spring.ts'
 
 export type DitherAlgorithm = 'bayer' | 'atkinson' | 'floyd-steinberg' | 'threshold'
 
@@ -47,9 +49,7 @@ const BAYER_DIVISOR = BAYER_SIZE * BAYER_SIZE
 const LUMA_R = 0.2126
 const LUMA_G = 0.7152
 const LUMA_B = 0.0722
-/** 擦出的时长与缓动照原件（SmoothUI dither-image）。 */
-const REVEAL_DURATION_S = 0.6
-const REVEAL_EASE: [number, number, number, number] = [0.23, 1, 0.32, 1]
+/** 擦出用令牌 unit(snappy)：clip 是屏上位移，透明度是 0 到 1（SmoothUI dither-image 原件时长 0.6s 已收归令牌，#356）。 */
 const REVEAL_MARGIN = '0px 0px -10% 0px'
 const HIDDEN_CLIP = 'inset(0% 0% 100% 0%)'
 const VISIBLE_CLIP = 'inset(0% 0% 0% 0%)'
@@ -348,7 +348,7 @@ export const DitherImage = ({
         initial={false}
         ref={canvasRef}
         style={{ imageRendering: 'pixelated' }}
-        transition={{ duration: REVEAL_DURATION_S, ease: REVEAL_EASE }}
+        transition={unit(snappy)}
       />
     </div>
   )

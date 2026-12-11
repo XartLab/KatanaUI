@@ -42,13 +42,24 @@ test.describe('Treemap 字色对比度（已知 a11y 条目已修）', () => {
         if (updown === 'cn') await page.evaluate(() => (document.documentElement.dataset.updown = 'cn'))
         const map = page.locator('[data-gallery-treemap]')
         await expect(map.locator('.k-treemap-legend li')).toHaveCount(7)
-        // 颜色有 --dur-flash 的过渡：等它落定再量。
-        await page.waitForTimeout(400)
-        const all = [
+        // 颜色有 --dur-flash 的过渡，忙的 runner 上固定等 400ms 不一定落定（main 的 run 48234182334 在 console · cn 量到 3.64）：
+        // 轮询到全部 ≥ 4.5 为止，超时才算红；落定后的值才是该守的。
+        const measure = async () => [
           ...(await contrasts(page, '[data-gallery-treemap] .k-treemap-legend li')),
           ...(await contrasts(page, '[data-gallery-treemap] .k-treemap-cell')),
         ]
-        for (const { text, ratio } of all) expect(ratio, `${theme} ${updown}「${text}」`).toBeGreaterThanOrEqual(4.5)
+        await expect
+          .poll(
+            async () =>
+              (await measure())
+                .filter(({ ratio }) => ratio < 4.5)
+                .map(({ text, ratio }) => `${text} ${ratio.toFixed(2)}`),
+            {
+              message: `${theme} ${updown} 有字对不到 4.5:1`,
+              timeout: 5_000,
+            },
+          )
+          .toEqual([])
       })
     }
   }
