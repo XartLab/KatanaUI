@@ -145,6 +145,12 @@ export const MORE_MESSAGES = [
           label: 'Symbol',
           value: { '@path': '/form/symbol' },
           placeholder: 'e.g. 600001',
+          '@checks': [
+            {
+              condition: { '@call': 'required', args: { value: { '@path': '/form/symbol' } } },
+              message: 'Symbol is required',
+            },
+          ],
         },
         {
           id: 'venue',

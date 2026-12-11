@@ -152,6 +152,7 @@ const pattern: Pattern = {
     '组件名一律 `Katana` 前缀，与基础目录的 Button 等不撞名；每个属性的英文说明写在 schema 里，智能体靠它理解。',
     '文字全由智能体传，并按用户语言写；读屏名与状态词有英文兜底，可用 `labels` 覆盖。',
     '值要随数据变就用 `{"@path": "/x"}` 绑定；表单件把用户输入写回同一个路径。成列的数据（建议、假说、来源、走势）既可直接写数组，也可绑数据模型里的数组。',
+    '检查（表单校验）写在 `@checks`：数组，每项 `{condition, message}`，不过时件显示 message 并拿到 isValid=false。带 `@` 的键是协议自己的字段（v1.0 草案，同批还有 `@accessibility`、`@catalogId`、`@metadata`）；旧名 `checks` 在 @a2ui 0.17 里还能读，同时写两个会被拒，新写的一律用 `@checks`。',
     '动作：Action 的 `context` 由智能体写；同一个件里分多条的（建议队列）用 `metadata.extensions.katanaDecision.id` 告诉宿主是哪一条。',
     '安全：没有任何属性能放 HTML、脚本或原始外链；来源链接只收 https，点了发 `onOpenSource`，由宿主决定开不开；基础目录的 `openUrl` 函数没并入。',
     '安全：交易类动作只能是 Action。组件本身不下单；宿主收到后必须自己再让用户确认。',
