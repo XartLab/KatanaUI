@@ -1,4 +1,5 @@
 // 自动生成（scripts/api-report.mjs）：公开接口快照，不手改。接口变了跑 pnpm api 更新，并在 CHANGELOG 写给用户看的说明。
+import { Bezier, EaseFn, EngineToken, MOTION_TOKENS, MotionTokenName, SpringParams, bezierCss, cubicBezierEase, springCurve, staggerMs, toAnime, toCss, toGsap } from "./_shared/tokens.js";
 /** 一帧的毫秒数：按帧步进、轨迹测试的默认步长（60Hz 取整）。 */
 export declare const FRAME_MS = 16;
 type FrameSource = {
@@ -33,52 +34,6 @@ export declare const freezeMotion: () => void;
 export declare const stepMotion: (ms?: number) => void;
 /** 继续：回到跟 requestAnimationFrame。 */
 export declare const resumeMotion: () => void;
-type EaseFn = (progress: number) => number;
-type SpringParams = {
-  stiffness: number;
-  damping: number;
-  mass: number;
-};
-type SpringCurve = {
-  ease: EaseFn;
-  seconds: number;
-  ms: number;
-};
-/** 弹簧从 0 到 1 的位移曲线，时长到它停下为止；ease(1) 记为 1（停下时离 1 不到千分之一）。纯函数。 */
-export declare function springCurve({ stiffness, damping, mass }: SpringParams): SpringCurve;
-type Bezier = readonly [number, number, number, number];
-/** CSS cubic-bezier(x1, y1, x2, y2) 的进度函数：先按 x 解出曲线参数（牛顿法，端点切线竖直时二分），再取 y。纯函数。 */
-export declare function cubicBezierEase([x1, y1, x2, y2]: Bezier): EaseFn;
-/** cubic-bezier 的 CSS 写法，与 tokens.json 里的写法同格式。 */
-export declare const bezierCss: ([x1, y1, x2, y2]: Bezier) => string;
-type MotionTokenName = 'snappy' | 'gentle' | 'settle' | 'exit' | 'hover';
-type EngineToken = {
-  ease: EaseFn;
-  ms: number;
-  s: number;
-  /** 缓动的 CSS 写法：弹簧是指向 tokens.css 里 linear() 的变量引用，补间是 cubic-bezier(...)。 */
-  css: string;
-  /** 时长的 CSS 写法。 */
-  cssDuration: string;
-};
-export declare const MOTION_TOKENS: Readonly<Record<MotionTokenName, EngineToken>>;
-/** anime.js 5 的写法：{ duration（毫秒）, ease（函数） }。 */
-export declare const toAnime: (name: MotionTokenName) => {
-  duration: number;
-  ease: EaseFn;
-};
-/** GSAP 的写法：{ duration（秒）, ease（函数） }。 */
-export declare const toGsap: (name: MotionTokenName) => {
-  duration: number;
-  ease: EaseFn;
-};
-/** CSS 的写法：transition 的时长与缓动。 */
-export declare const toCss: (name: MotionTokenName) => {
-  duration: string;
-  easing: string;
-};
-/** 第 i 项的错峰延迟（毫秒），anime 用；规则同 lib/motion.ts 的 staggerDelay。 */
-export declare const staggerMs: (index: number, reduce?: boolean) => number;
 type EngineName = 'anime' | 'gsap' | 'motion' | 'lottie' | 'css';
 export declare class OwnershipError extends Error {
   name: string;
@@ -125,4 +80,4 @@ export declare function compareTrajectory(samples: readonly FrameSample[], expec
   frameMs?: number;
   tolerance?: Partial<typeof TOLERANCE>;
 }): Mismatch[];
-export type { Bezier, ClockMode, EaseFn, EngineName, EngineToken, Expected, FrameSample, FrameSource, FrameValues, Mismatch, MotionClock, MotionTokenName, SpringParams, TickListener };
+export { type Bezier, type ClockMode, type EaseFn, type EngineName, type EngineToken, type Expected, type FrameSample, type FrameSource, type FrameValues, MOTION_TOKENS, type Mismatch, type MotionClock, type MotionTokenName, type SpringParams, type TickListener, bezierCss, cubicBezierEase, springCurve, staggerMs, toAnime, toCss, toGsap };

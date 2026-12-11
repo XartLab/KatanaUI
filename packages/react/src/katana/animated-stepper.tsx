@@ -8,10 +8,11 @@ import { AnimatePresence, motion } from 'motion/react'
 import { useCallback, useId, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { cn } from '../lib/cn.ts'
 import { focusRing } from '../lib/focus.ts'
+import { snappy } from '../lib/motion.ts'
 
-// 弹簧参数来自 SmoothUI animated-stepper：bounce 0.1、0.25 秒；打钩那一下 0.3 秒。
-const SPRING = { type: 'spring' as const, bounce: 0.1, duration: 0.25 }
-const SPRING_CHECK = { type: 'spring' as const, bounce: 0.1, duration: 0.3 }
+// 原件是 bounce 0.1、0.25 秒的弹簧，打钩 0.3 秒；都收归 snappy 令牌曲线（#415）。
+const SPRING = snappy
+const SPRING_CHECK = snappy
 // 内容滑入的位移（像素）。
 const SLIDE = 20
 

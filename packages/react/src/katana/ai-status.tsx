@@ -11,7 +11,6 @@ import { cn } from '../lib/cn.ts'
 import { pad } from '../lib/num.ts'
 import { fontFor, measureText } from '../lib/text-measure.ts'
 import { snappy } from '../lib/motion.ts'
-import { unit } from '../lib/spring.ts'
 
 /** What the agent is doing: the first three are in progress, done and error are final. */
 export type AiStatusValue = 'thinking' | 'searching' | 'writing' | 'done' | 'error'
@@ -81,7 +80,7 @@ function Glyph({ status }: { status: AiStatusValue }) {
             strokeWidth={2.6}
             initial={{ pathLength: 0 }}
             animate={{ pathLength: 1 }}
-            transition={unit(snappy)}
+            transition={snappy}
           />
         </svg>
       )
@@ -189,7 +188,7 @@ export function AiStatus({ status: given, state: legacy, label, detail, elapsed,
             initial={{ scale: 0.5, opacity: 0, rotate: -30 }}
             animate={{ scale: 1, opacity: 1, rotate: 0 }}
             exit={{ scale: 0.5, opacity: 0, rotate: 30 }}
-            transition={unit(snappy)}
+            transition={snappy}
             style={{
               color:
                 state === 'error'
@@ -214,7 +213,7 @@ export function AiStatus({ status: given, state: legacy, label, detail, elapsed,
                 initial={{ y: 7, opacity: 0 }}
                 animate={{ y: 0, opacity: 1 }}
                 exit={{ y: -7, opacity: 0 }}
-                transition={unit(snappy)}
+                transition={snappy}
               >
                 {label}
               </motion.span>

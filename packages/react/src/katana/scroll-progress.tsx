@@ -3,13 +3,14 @@
 // 滚动进度：读长文（研报、新闻正文、策略报告）时，指示读到哪了。条 / 环 / 数字 / 分段四种；值经弹簧平滑，不跟着滚轮的颗粒抖。
 // 与 Progress 的分工：Progress 是「任务做了多少」的受控进度条，ScrollProgress 自己读滚动位置（窗口，或 container 指定的滚动容器），不需要传值。
 // 与原件的差别：读屏名必填；原件的「read」字样与默认颜色换成调用方给的 valueText 与 token（--accent）；条的亮头用 color-mix 从主色算。
-import { motion, useMotionValueEvent, useScroll, useSpring, useTransform, type MotionValue } from 'motion/react'
+import { motion, useMotionValueEvent, useScroll, useFollowValue, useTransform, type MotionValue } from 'motion/react'
 import { useState, type RefObject } from 'react'
 import { cn } from '../lib/cn.ts'
+import { carry } from '../lib/motion.ts'
 
-// 弹簧参数来自 SmoothUI scroll-progress：整体 damping 30、mass 0.4、stiffness 220；分段各自 0.25 秒 bounce 0.1。
-const SPRING = { damping: 30, mass: 0.4, stiffness: 220 }
-const SEGMENT_SPRING = { bounce: 0.1, duration: 0.25 }
+// 跟滚动走：接速度的 snappy 令牌曲线（原件整体是 damping 30、mass 0.4、stiffness 220 的弹簧，分段 0.25 秒 bounce 0.1，#415）。
+const SPRING = carry('snappy')
+const SEGMENT_SPRING = carry('snappy')
 const SEGMENT_WIDTH_PX = 18
 // 环中间的数字字号占环直径的比例。
 const RING_LABEL_RATIO = 0.28
@@ -61,7 +62,7 @@ function Segment({
 }) {
   // 每个胶囊负责 1/segments 的区间，所以是一个接一个填满，不是一起慢慢涨。
   const fill = useTransform(value, (progress) => clamp01(progress * segments - index))
-  const spring = useSpring(fill, SEGMENT_SPRING)
+  const spring = useFollowValue(fill, SEGMENT_SPRING)
   return (
     <span
       className="relative block shrink-0 overflow-hidden rounded-full bg-surface-4"
@@ -89,7 +90,7 @@ export function ScrollProgress({
   className,
 }: ScrollProgressProps) {
   const { scrollYProgress } = useScroll({ container })
-  const spring = useSpring(scrollYProgress, SPRING)
+  const spring = useFollowValue(scrollYProgress, SPRING)
   const value = smooth ? spring : scrollYProgress
   const [percent, setPercent] = useState(0)
   useMotionValueEvent(value, 'change', (latest) => setPercent(Math.round(clamp01(latest) * 100)))

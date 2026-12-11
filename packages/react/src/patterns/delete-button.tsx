@@ -11,7 +11,6 @@ import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { cn } from '../lib/cn.ts'
 import { focusRingInset } from '../lib/focus.ts'
 import { snappy } from '../lib/motion.ts'
-import { unit } from '../lib/spring.ts'
 
 /** 容器宽：一个钮 28 加 1px 边框的两侧；展开后多两个钮。高 30 与 Button 默认一致。 */
 const IDLE_WIDTH = 30
@@ -70,7 +69,7 @@ function Check() {
         d="M5 12.5 10 17.5 19 7"
         initial={{ pathLength: 0 }}
         animate={{ pathLength: 1 }}
-        transition={unit(snappy)}
+        transition={snappy}
       />
     </svg>
   )
@@ -217,7 +216,7 @@ export function DeleteButton({
               initial={{ opacity: 0, x: 6 }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: 6 }}
-              transition={unit(snappy)}
+              transition={snappy}
             >
               <button
                 type="button"

@@ -10537,7 +10537,7 @@ export const PAGES: readonly DocPage[] = [
       },
     ],
     states: [
-      '内容换了：胶囊弹簧变到新内容的大小（bounce 默认 0.4），内容模糊淡入。',
+      '内容换了：胶囊按 snappy 令牌曲线变到新内容的大小，内容模糊淡入。',
       '同一 view 内内容变了：只改内容，不触发过渡。',
     ],
     donts: [

@@ -1,17 +1,16 @@
 // SPDX-License-Identifier: MIT
 // 改自 SmoothUI parallax-layers（https://github.com/educlopez/smoothui ，MIT，© 2024 Eduardo Calvo）。视差层：多层内容随滚动（可选再随指针）按各自深度错位移动，可给层加模糊与透明度。相对原件：去掉 useReducedMotion，默认导出改具名导出。
 import { cn } from '../../lib/cn.ts'
-import { type MotionValue, motion, useMotionValue, useScroll, useSpring, useTransform } from 'motion/react'
+import { type MotionValue, motion, useMotionValue, useScroll, useFollowValue, useTransform } from 'motion/react'
 import { type ReactNode, type RefObject, useEffect, useRef, useState } from 'react'
-import { settle } from '../../lib/motion.ts'
-import { unit } from '../../lib/spring.ts'
+import { carry } from '../../lib/motion.ts'
 
 /** Motion scroll offset tuple, typed from `useScroll` itself. */
 export type ScrollOffset = NonNullable<Parameters<typeof useScroll>[0]>['offset']
 
-/** 弹簧收归令牌（#356）：滚动进度是 0 到 1 的量，用 unit(settle)；指针是像素位移，用 settle。原件的两组参数（滚动 200/30/0.5，指针 150/20/0.3）不再保留。 */
-const SCROLL_SPRING_CONFIG = unit(settle)
-const POINTER_SPRING_CONFIG = settle
+/** 滚动与指针的平滑走接速度的 settle 令牌曲线（#356、#415）。原件的两组弹簧参数（滚动 200/30/0.5，指针 150/20/0.3）不再保留。 */
+const SCROLL_SPRING_CONFIG = carry('settle')
+const POINTER_SPRING_CONFIG = carry('settle')
 const POINTER_PARALLAX_MAX_PX = 20
 const DEFAULT_RANGE_PX = 80
 // Concentrated on the stretch where the scene is actually on screen: over the
@@ -126,12 +125,12 @@ export function ParallaxLayers({
     offset: DEFAULT_OFFSET,
     target: ref,
   })
-  const springProgress = useSpring(scrollYProgress, SCROLL_SPRING_CONFIG)
+  const springProgress = useFollowValue(scrollYProgress, SCROLL_SPRING_CONFIG)
 
   const pointerXRaw = useMotionValue(0)
   const pointerYRaw = useMotionValue(0)
-  const pointerX = useSpring(pointerXRaw, POINTER_SPRING_CONFIG)
-  const pointerY = useSpring(pointerYRaw, POINTER_SPRING_CONFIG)
+  const pointerX = useFollowValue(pointerXRaw, POINTER_SPRING_CONFIG)
+  const pointerY = useFollowValue(pointerYRaw, POINTER_SPRING_CONFIG)
 
   useEffect(() => {
     const node = ref.current

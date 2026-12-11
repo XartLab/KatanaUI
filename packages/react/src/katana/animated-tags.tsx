@@ -2,15 +2,16 @@
 // 改自 SmoothUI animated-tags（https://github.com/educlopez/smoothui ，MIT，© 2024 Eduardo Calvo）
 // 标签挑选：上面是「已选」，下面是「可选」，点一个标签它就飞到另一边（布局动画 + 模糊淡出淡入）。选自选分组、策略标签、板块关注。
 // 与 ChipGroup 的分工：ChipGroup 是一排原地开关的筛选芯片（选中不换位置）；AnimatedTags 是把选中的拎出来单独放一处，适合要看清「我选了哪几个」。
-// 与原件的差别：原件写死的「Selected Tags」「Remove x」「Add x」都改成 labels；已选区空着时显示 emptyLabel；弹簧同原件（bounce 0、0.25 秒）。
+// 与原件的差别：原件写死的「Selected Tags」「Remove x」「Add x」都改成 labels；已选区空着时显示 emptyLabel；动效走 snappy 令牌曲线。
 import { Plus, X } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import { useState } from 'react'
 import { cn } from '../lib/cn.ts'
 import { focusRing } from '../lib/focus.ts'
+import { snappy } from '../lib/motion.ts'
 
-// 弹簧参数来自 SmoothUI animated-tags：bounce 0、0.25 秒；进出的位移 20 像素、模糊 4 像素。
-const SPRING = { type: 'spring' as const, bounce: 0, duration: 0.25 }
+// 原件是 bounce 0、0.25 秒的弹簧，收归 snappy 令牌曲线（#415）；进出的位移 20 像素、模糊 4 像素。
+const SPRING = snappy
 const SLIDE = 20
 const BLUR = 'blur(4px)'
 

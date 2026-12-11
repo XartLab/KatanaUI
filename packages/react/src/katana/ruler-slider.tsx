@@ -8,16 +8,17 @@
 // 它的甩动惯性、拉过头回弹、触控板横滑、滚动数字读数没有取，手感跟 ExposureSlider 一致。
 // 交互照 TradingView 下单面板的数量滑块：刻度从左端亮到当前值、点带数字的档位就到那一档（只取功能，没读到它的帮助页，待核对）。
 // 与 ExposureSlider 的差别：大刻度只标「大刻度步长的整数倍」（1× 起的杠杆读 5×、10×…，不读 1×、6×…）；值在 min 时数字用中性色、环不画弧。
-import { motion, useMotionValue, useSpring, useTransform, type MotionValue } from 'motion/react'
+import { motion, useMotionValue, useFollowValue, useTransform, type MotionValue } from 'motion/react'
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { cn } from '../lib/cn.ts'
 import { focusRing } from '../lib/focus.ts'
+import { carry } from '../lib/motion.ts'
 
 // 一格的宽（像素）与刻度高：3px 的刻度加 10px 的缝，来自 SmoothUI exposure-slider，与 ExposureSlider 同。
 const NOTCH_WIDTH = 13
 const NOTCH_HEIGHT = 40
-// 刻度尺的弹簧参数来自 SmoothUI exposure-slider（damping 30、mass 0.5、stiffness 300），与 ExposureSlider 同。
-const SPRING = { damping: 30, mass: 0.5, stiffness: 300 }
+// 刻度尺跟手：接速度的 snappy 令牌曲线（原件是 damping 30、mass 0.5、stiffness 300 的弹簧，#415），与 ExposureSlider 同。
+const SPRING = carry('snappy')
 // 按下后挪不到 4px 算点按：来自 Arc ruler-slider 的 TAP_SLOP。
 const TAP_SLOP = 4
 
@@ -141,7 +142,7 @@ export function RulerSlider({
   )
   const index = indexOf(current)
   const target = useMotionValue(-(index * NOTCH_WIDTH + NOTCH_WIDTH / 2))
-  const position = useSpring(target, SPRING)
+  const position = useFollowValue(target, SPRING)
   // 值从外面变了（受控），刻度尺跟过去；拖动时 commit 已经把目标放好了，这里再放一次是同一个值。
   useEffect(() => {
     target.set(-(index * NOTCH_WIDTH + NOTCH_WIDTH / 2))

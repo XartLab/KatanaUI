@@ -8,6 +8,7 @@ import { useEffect, useRef, type ComponentProps, type Ref } from 'react'
 import { cn } from '../lib/cn.ts'
 import { PENDING_DELAY_MS, PENDING_MIN_MS, useDelayedFlag, useSpinWholeTurns } from '../lib/delayed-flag.ts'
 import { focusRing } from '../lib/focus.ts'
+import { carry } from '../lib/motion.ts'
 
 // 按钮：照 OpenMarket action-btn / tsc-add（2026-10-05 实测，数值照抄，颜色落到 token）。30 高 · 圆角 control · 4% 白底 8% 白边 · 12px 500；
 // 主按钮实心浅色 + 深字 700；悬停提亮、按下再深一档并下沉 2px、顶边高光消失（theme/press.css，界面在听）。禁用不接指针事件之外的任何状态变化。
@@ -85,9 +86,9 @@ type ButtonSize = 'sm' | 'md' | 'icon'
 const buttonSizeOf = (size: ButtonSize | 'default' | null | undefined): ButtonSize =>
   size == null || size === 'default' ? 'md' : size
 
-// 磁吸：指针靠近按钮时按钮朝指针偏一点，离开后弹回。弹簧参数取自 SmoothUI magnetic-button（bounce 0.1 · duration 0.4）；
-// 只在有精确指针的设备上生效（hover: hover 且 pointer: fine）。没开 magnetic 的按钮不挂任何监听，也不建任何弹簧。
-const MAGNET_SPRING = { type: 'spring', bounce: 0.1, duration: 0.4 } as const
+// 磁吸：指针靠近按钮时按钮朝指针偏一点，离开后弹回（行为取自 SmoothUI magnetic-button）。跟指针的值每次指针一动就重定目标，
+// 用接速度的 gentle 令牌曲线（#415），换目标时速度连续。只在有精确指针的设备上生效（hover: hover 且 pointer: fine）；没开 magnetic 的按钮不挂任何监听。
+const MAGNET_SPRING = carry('gentle')
 
 function useMagnet(ref: { current: HTMLElement | null }, enabled: boolean, strength: number, radius: number) {
   useEffect(() => {
@@ -99,7 +100,7 @@ function useMagnet(ref: { current: HTMLElement | null }, enabled: boolean, stren
       const dx = event.clientX - (box.left + box.width / 2)
       const dy = event.clientY - (box.top + box.height / 2)
       const distance = Math.hypot(dx, dy)
-      // 离中心越近吸得越多，出了半径就回到 0；已经在原位又在半径外就不再重启弹簧。
+      // 离中心越近吸得越多，出了半径就回到 0；已经在原位又在半径外就不再重启动画。
       const pull = distance < radius ? (1 - distance / radius) * strength : 0
       if (pull === 0 && resting) return
       resting = pull === 0

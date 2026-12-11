@@ -14,13 +14,14 @@ import {
 } from 'react'
 import { cn } from '../lib/cn.ts'
 import { focusRing } from '../lib/focus.ts'
+import { snappy } from '../lib/motion.ts'
 
 // 可展开导航条：一排入口，悬停或点击一个，条的下沿长出一块面板（高度用弹簧撑开）；在入口间移动时面板按方向横向交叉淡入，高度跟着内容变。
 // 跟 NavigationMenu 的分工：NavigationMenu 是 Radix 的，面板浮在条外；这个面板长在条里面，把条撑高，适合「研究、策略、工具」这种带大块说明的顶栏。
 // 面板高度用一份隐藏镜像先量好（不等交叉淡入走完），弹簧、滑动距离、缓动是原件的常量。Esc 收起、点外面收起、焦点移出收起，指针离开延迟 closeDelay 收起。
 
-/** 原件：高度弹簧 bounce 0.08 · 0.3s，面板横移 16px，交叉淡入 0.2s 缓动 easeInOutCubic。 */
-const HEIGHT_SPRING = { type: 'spring' as const, bounce: 0.08, duration: 0.3 }
+/** 高度走 snappy 令牌曲线（原件是 bounce 0.08 · 0.3s 的弹簧，#415）；面板横移 16px、交叉淡入 0.2s easeInOutCubic 是原件的。 */
+const HEIGHT_SPRING = snappy
 const SLIDE = 16
 const PANEL_TRANSITION = { duration: 0.2, ease: [0.645, 0.045, 0.355, 1] as [number, number, number, number] }
 

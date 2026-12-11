@@ -8,11 +8,12 @@ import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { cn } from '../lib/cn.ts'
 import { focusRing } from '../lib/focus.ts'
+import { gentle, snappy } from '../lib/motion.ts'
 
-// 弹簧参数来自 SmoothUI pinned-list：新行进出 0.25 秒；钉住时那一行「发射」到钉区用 0.4 秒；图钉自己 0.2 秒，都是 bounce 0.1。
-const ENTER_SPRING = { type: 'spring' as const, bounce: 0.1, duration: 0.25 }
-const LAUNCH_SPRING = { type: 'spring' as const, bounce: 0.1, duration: 0.4 }
-const PIN_SPRING = { type: 'spring' as const, bounce: 0.1, duration: 0.2 }
+// 原件是 bounce 0.1 的弹簧（新行 0.25 秒、发射到钉区 0.4 秒、图钉 0.2 秒），收归令牌曲线（#415）：发射用 gentle，其余 snappy。
+const ENTER_SPRING = snappy
+const LAUNCH_SPRING = gentle
+const PIN_SPRING = snappy
 const EXIT_TRANSITION = { duration: 0.15, ease: [0.23, 1, 0.32, 1] as [number, number, number, number] }
 // 补位的行依次落定，不是一整块动：每行晚 0.025 秒，最多 0.1 秒。
 const STAGGER_STEP = 0.025

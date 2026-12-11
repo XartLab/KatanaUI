@@ -9,7 +9,6 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNo
 import { Button } from '../primitives/button.tsx'
 import { cn } from '../lib/cn.ts'
 import { snappy } from '../lib/motion.ts'
-import { unit } from '../lib/spring.ts'
 
 /**
  * 离底部多近还算「在底部」。取 0 会在小数滚动高度上失灵，取大了读者在往上读几行时还被拽下来。
@@ -94,7 +93,7 @@ export function AiConversation({ children, label, jumpLabel, contentKey, classNa
             initial={{ opacity: 0, scale: 0.96, y: 8 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 8 }}
-            transition={unit(snappy)}
+            transition={snappy}
           >
             <Button
               type="button"

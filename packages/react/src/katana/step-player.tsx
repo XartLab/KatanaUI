@@ -16,7 +16,6 @@ import { useEffect, useEffectEvent, useMemo, useState } from 'react'
 import { cn } from '../lib/cn.ts'
 import { focusRing } from '../lib/focus.ts'
 import { snappy } from '../lib/motion.ts'
-import { unit } from '../lib/spring.ts'
 import { arrive, clampStep, stepDuration } from './step-player-model.ts'
 
 export type StepPlayerStep = {
@@ -223,7 +222,7 @@ export function StepPlayer({
             initial={{ scale: 0.5, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0.5, opacity: 0 }}
-            transition={unit(snappy)}
+            transition={snappy}
           >
             <TransportIcon icon={icon} />
           </motion.span>

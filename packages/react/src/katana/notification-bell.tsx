@@ -3,14 +3,13 @@
 // 交互学自 rare-ui 的 notification-bell（2026-11-14 读），实现为本仓库原创，未复制其代码。
 // 学到的事实（只取行为）：① 铃从顶端悬挂，转轴在上不在中心；② 只有数变多才摆，变少、不变不摆，摆的力度跟增量走（封顶）；
 // ③ 角标 0 时不画，有数时弹出，超过上限显示「99+」；④ 数字位变化时按增减方向滚；⑤ 铃的名字带未读数，数变了读屏要播报。
-// 我们的取舍：包里的三条弹簧都是近临界阻尼（不过冲），所以「摆」做成给 settle 弹簧一个初速度：一个来回，不连续震荡。
+// 我们的取舍：令牌曲线不过冲，所以「摆」做成接速度的 settle 令牌曲线（carry）从 0 到 0、带一个初速度：一个来回，不连续震荡。
 import { AnimatePresence, animate, motion, useMotionValue } from 'motion/react'
 import { useEffect, useRef, useState, type ComponentProps, type CSSProperties } from 'react'
 import { cn } from '../lib/cn.ts'
 import { focusRing } from '../lib/focus.ts'
 import { useValueFlash } from '../lib/live.ts'
-import { settle, snappy } from '../lib/motion.ts'
-import { unit } from '../lib/spring.ts'
+import { carry, snappy } from '../lib/motion.ts'
 
 /** 角标上的字：0 不画；超过上限写「<上限>+」。数不是有限的整数时当 0。 */
 export function badgeText(count: number, max: number): string {
@@ -19,7 +18,7 @@ export function badgeText(count: number, max: number): string {
   return total > max ? `${max}+` : String(total)
 }
 
-/** 摆动的初速度（度 / 秒）：增量越大越猛，封顶。settle 弹簧下，初速度 v 的最大摆幅约为 v 的 3%（700 → 约 20 度）。 */
+/** 摆动的初速度（度 / 秒）：增量越大越猛，封顶。接速度的 settle 令牌曲线下，最大摆幅约为 v 的 2.6%（700 → 约 18 度）。 */
 export function swingImpulse(delta: number): number {
   return 420 + 70 * Math.min(Math.max(delta, 1), 5)
 }
@@ -87,7 +86,7 @@ export function NotificationBell({
     const moving = swing.getVelocity()
     const direction = Math.abs(moving) > 1 ? Math.sign(moving) : side.current
     side.current = -direction
-    const run = animate(swing, 0, { ...settle, velocity: direction * swingImpulse(delta) })
+    const run = animate(swing, 0, { ...carry('settle'), velocity: direction * swingImpulse(delta) })
     return () => run.stop()
   }, [total, swing])
   return (
@@ -124,7 +123,7 @@ export function NotificationBell({
             initial={{ scale: 0, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0, opacity: 0 }}
-            transition={unit(snappy)}
+            transition={snappy}
             className={cn(
               'pointer-events-none absolute top-0 right-0 grid place-items-center rounded-full bg-(--accent) text-surface-0',
               variant === 'dot'
@@ -161,7 +160,7 @@ function BadgeText({ text, total }: { text: string; total: number }) {
           initial={{ y: direction * 9, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: direction * -9, opacity: 0 }}
-          transition={unit(snappy)}
+          transition={snappy}
         >
           {text}
         </motion.span>

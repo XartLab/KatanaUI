@@ -1,13 +1,15 @@
 // SPDX-License-Identifier: MIT
 // 改自 SmoothUI perspective-text-3d（https://github.com/educlopez/smoothui ，MIT，© 2024 Eduardo Calvo）
 // 文字摆在一个 3D 平面上，行或词沿 Z 轴错开深度，整个平面随滚动进度、指针位置倾斜，或固定一个角度。
-import { motion, useScroll, useSpring, useTransform } from 'motion/react'
+import { motion, useScroll, useFollowValue, useTransform } from 'motion/react'
 import { Fragment, useEffect, useRef, useState, type RefObject } from 'react'
 import { cn } from '../../lib/cn.ts'
-import { settle } from '../../lib/motion.ts'
+import { carry, settle } from '../../lib/motion.ts'
 
 export type PerspectiveTextDriver = 'scroll' | 'pointer' | 'static'
 export type PerspectiveTextSplit = 'lines' | 'words'
+
+const FOLLOW = carry('settle')
 
 export type PerspectiveText3DProps = {
   /** The text, as an alternative to `text`. */
@@ -32,7 +34,7 @@ export type PerspectiveText3DProps = {
   text?: string
 }
 
-// 来源：SmoothUI 原件的默认值；弹簧走令牌 settle（滚动与指针跟随，#356）。
+// 来源：SmoothUI 原件的默认值；滚动与指针跟随走接速度的 settle 令牌曲线（#356、#415）。
 const POINTER_RANGE = 2
 
 /** 切成要错开深度的段：按词，或按换行（没有换行就是整段一块）。 */
@@ -79,8 +81,8 @@ export function PerspectiveText3D({
   }, [driver, rotateX, rotateY])
 
   const { scrollYProgress } = useScroll({ container, target: wrapper })
-  const scrollX = useSpring(useTransform(scrollYProgress, [0, 1], [rotateX, -rotateX]), settle)
-  const scrollY = useSpring(useTransform(scrollYProgress, [0, 1], [-rotateY, rotateY]), settle)
+  const scrollX = useFollowValue(useTransform(scrollYProgress, [0, 1], [rotateX, -rotateX]), FOLLOW)
+  const scrollY = useFollowValue(useTransform(scrollYProgress, [0, 1], [-rotateY, rotateY]), FOLLOW)
 
   const segments = splitDepthSegments(content, split)
   const mid = (segments.length - 1) / 2

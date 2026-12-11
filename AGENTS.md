@@ -43,6 +43,7 @@ KatanaUI 是设计系统的**源头仓库**（2026-11-14 用户定，#2）：tok
 
 **动效与交互统一**（2026-12-10 用户定，#349）：全库一套手感，别家产品只参考「要有什么功能」，样子与动法照文档站「设计决策 · 状态切换」的四个样板（忙碌用 Button `pending`、报错就地不挪提交按钮、展开只用一套测量高度、可点的都有 `k-press*`）。
 - 动效参数只用令牌：CSS 写 `var(--dur-*) var(--ease-*)`，Tailwind 写 `duration-(--dur-hover) ease-(--ease-hover)`，motion/react 从 `src/lib/motion.ts` 取（snappy / gentle / settle / exit / hover / staggerDelay / SPIN_S / SHAKE_S）。不新加曲线。
+- 全部走令牌曲线，不用物理弹簧（用户 2026-12-12 定，#415）：motion 里不写 `type: 'spring'`、不用 `useSpring`，snappy / gentle / settle 是弹簧参数解析出的同一条 ease + 时长，四家引擎同轨、可定格可步进可审核。跟手、跟滚动与拖拽松手要接速度的用 `carry(名)`（`useFollowValue(源, carry('settle'))`、松手传 `velocity`）。棘轮 spring 一类守着，基线 0。
 - 棘轮 `src/motion-ratchet.test.ts`（规则在 `packages/react/scripts/motion-ratchet.mjs` 文件头）：违规逐文件计数，只许比 `src/motion-baseline.json` 少；修掉的跑 `node scripts/motion-ratchet.mjs --lower` 一起提交；例外在那一行写 `motion-ok: 原因`。基线不手改调高。
 - 几何不变量 `browser/state-geometry.browser.test.tsx`：`test.fails` 是已知违反，修好的子票把它改成 `test`。验收分两份报：几何 / 时序（这些测试）与视觉手感（用户 2026-12-06）。
 

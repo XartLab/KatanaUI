@@ -7,6 +7,7 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { cn } from '../lib/cn.ts'
+import { snappy } from '../lib/motion.ts'
 
 export const PAGE_PRELOADER_VARIANTS = ['curtain', 'stairs', 'pixel', 'words'] as const
 export type PagePreloaderVariant = (typeof PAGE_PRELOADER_VARIANTS)[number]
@@ -22,7 +23,7 @@ const WORDS_EXIT_S = 0.45
 const WORD_STEP_MS = 480
 const EASE_MOVE: Bezier = [0.645, 0.045, 0.355, 1]
 const EASE_ENTER: Bezier = [0.23, 1, 0.32, 1]
-const WORD_SPRING = { type: 'spring' as const, bounce: 0.1, duration: 0.25 }
+const WORD_SPRING = snappy
 const PIXEL_SEED = 733
 const MS_PER_S = 1000
 

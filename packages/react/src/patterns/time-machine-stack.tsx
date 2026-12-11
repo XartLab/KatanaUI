@@ -13,6 +13,7 @@ import {
 } from 'react'
 import { cn } from '../lib/cn.ts'
 import { focusRing } from '../lib/focus.ts'
+import { snappy } from '../lib/motion.ts'
 
 // 时间机器叠层：一摞面板按深度（缩小、上移、往后推）排开，只有最前一张可读；滚轮、拖动、方向键往后翻，前一张飞过观众、后一张补上。
 // 用来回看策略版本史：最前是当前版本，往后是更早的。深度只靠缩放、位移、z 轴与阴影，不靠透明度（半透明的面板不遮挡后面的，叠层就成了一堆幽灵，原件的话），
@@ -24,8 +25,8 @@ const DEFAULTS = { depth: 50, offsetY: 36, scaleStep: 0.05, visibleCount: 4, per
 const WHEEL_THRESHOLD = 12
 const WHEEL_COOLDOWN_MS = 220
 const DRAG_THRESHOLD = 48
-/** 原件的弹簧（bounce 0.1 · 0.25s）与进出场的缓出曲线。 */
-const SPRING = { type: 'spring' as const, bounce: 0.1, duration: 0.25 }
+/** 位移走 snappy 令牌曲线（原件是 bounce 0.1 · 0.25s 的弹簧，#415）；进出场的缓出曲线是原件的。 */
+const SPRING = snappy
 const EXIT = { duration: 0.25, ease: [0.23, 1, 0.32, 1] as const }
 
 export type TimeMachineStackItem = {

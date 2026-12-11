@@ -2,7 +2,6 @@
 // 改自 SmoothUI pixel-brush-canvas（https://github.com/educlopez/smoothui ，MIT，© 2024 Eduardo Calvo）。像素画板：在小网格上用铅笔、橡皮、填充、直线、矩形画像素画，带撤销、键盘操作（方向键移动、空格落笔）与自带的色板和工具条。相对原件：所有文案（读屏名、工具名、播报）改成必填的 labels 属性；默认色板与网格线走 token（画布不认 var()，挂载时解成 RGB）；去掉 useReducedMotion。
 import { cn } from '../../lib/cn.ts'
 import { snappy } from '../../lib/motion.ts'
-import { unit } from '../../lib/spring.ts'
 import { motion } from 'motion/react'
 import {
   type KeyboardEvent as ReactKeyboardEvent,
@@ -128,8 +127,8 @@ const DEFAULT_PALETTE: string[] = [
 const toCanvasColors = (colors: string[], host: HTMLElement): string[] =>
   resolveCssColors(colors, host, [FALLBACK_SWATCH]).map(([r, g, b]) => `rgb(${r}, ${g}, ${b})`)
 
-/** 色板选中圈（透明度与缩放 0 到 1）用 unit(snappy)；工具条滑块是位移，用 snappy。原件弹簧 bounce 0.1、0.25 秒已收归令牌（#356）。 */
-const HALO_SPRING = unit(snappy)
+/** 色板选中圈（透明度与缩放 0 到 1）用 snappy；工具条滑块是位移，用 snappy。原件弹簧 bounce 0.1、0.25 秒已收归令牌（#356）。 */
+const HALO_SPRING = snappy
 
 const BRUSH_OPTIONS: BrushOption[] = [
   { shortcut: 'B', value: 'pencil' },

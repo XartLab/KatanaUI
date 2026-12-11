@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: MIT
 // 改自 SmoothUI holographic-foil（https://github.com/educlopez/smoothui ，MIT，© 2024 Eduardo Calvo）。全息箔卡片：条纹箔层随指针或设备倾斜漂移、色相偏转，上面掠过一道柔光，卡片带轻微 3D 倾斜；只在有精确指针的设备上跟指针。相对原件：箔的颜色全由 token 混出（见 tone），去掉 useReducedMotion，「开启倾斜」按钮的文字改成 orientationLabel 属性（不给就不出按钮）。
 import { cn } from '../../lib/cn.ts'
-import { settle } from '../../lib/motion.ts'
-import { unit } from '../../lib/spring.ts'
-import { motion, useMotionTemplate, useMotionValue, useSpring, useTransform } from 'motion/react'
+import { carry } from '../../lib/motion.ts'
+import { motion, useMotionTemplate, useMotionValue, useFollowValue, useTransform } from 'motion/react'
 import {
   type CSSProperties,
   type ReactNode,
@@ -76,8 +75,8 @@ const ORIENTATION_RANGE_DEG = 32
 const AXIS_MIN = -0.5
 const AXIS_MAX = 0.5
 const MIN_SHEEN_SPEED = 0.05
-// 指针与设备倾斜的归一化值只在 ±0.5 之间，弹簧阈值必须收到 0.001（unit），否则会直接跳到位。
-const SPRING_CONFIG = unit(settle)
+// 指针与设备倾斜跟随：接速度的 settle 令牌曲线（#415）。
+const SPRING_CONFIG = carry('settle')
 const LINEAR_EASE: [number, number, number, number] = [0.25, 0.25, 0.75, 0.75]
 
 const FOIL_MIN_OPACITY = 0.05
@@ -186,8 +185,8 @@ export const HolographicFoil = ({
 
   const pointerX = useMotionValue(0)
   const pointerY = useMotionValue(0)
-  const springX = useSpring(pointerX, SPRING_CONFIG)
-  const springY = useSpring(pointerY, SPRING_CONFIG)
+  const springX = useFollowValue(pointerX, SPRING_CONFIG)
+  const springY = useFollowValue(pointerY, SPRING_CONFIG)
 
   const rotateX = useTransform(springY, [AXIS_MIN, AXIS_MAX], [MAX_TILT_DEG, -MAX_TILT_DEG])
   const rotateY = useTransform(springX, [AXIS_MIN, AXIS_MAX], [-MAX_TILT_DEG, MAX_TILT_DEG])

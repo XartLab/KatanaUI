@@ -10,7 +10,6 @@ import { Button } from '../primitives/button.tsx'
 import { cn } from '../lib/cn.ts'
 import { focusRing } from '../lib/focus.ts'
 import { snappy } from '../lib/motion.ts'
-import { unit } from '../lib/spring.ts'
 
 /** 切换时内容横向挪的距离（原件 TRAVEL_PX）。 */
 const TRAVEL_PX = 24
@@ -121,7 +120,7 @@ export function AiArtifact({
                   <motion.span
                     layoutId={`${id}-indicator`}
                     className="absolute inset-0 rounded-[var(--radius-inner)] bg-surface-1 shadow-sm"
-                    transition={unit(snappy)}
+                    transition={snappy}
                   />
                 ) : null}
                 <span className="relative">{candidate === 'preview' ? labels.preview : labels.code}</span>
@@ -155,7 +154,7 @@ export function AiArtifact({
             initial={{ opacity: 0, x: direction * TRAVEL_PX }}
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: -direction * TRAVEL_PX }}
-            transition={unit(snappy)}
+            transition={snappy}
           >
             {pane === 'preview' ? (
               <div className="p-3">{preview}</div>

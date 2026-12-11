@@ -10,7 +10,6 @@ import { useState } from 'react'
 import { cn } from '../lib/cn.ts'
 import { focusRing } from '../lib/focus.ts'
 import { snappy } from '../lib/motion.ts'
-import { unit } from '../lib/spring.ts'
 import { orderTasks, type Task } from './task-list-model.ts'
 
 export type { Task } from './task-list-model.ts'
@@ -34,7 +33,7 @@ function Mark({ done }: { done: boolean }) {
         style={{ transformBox: 'view-box', transformOrigin: '12px 12px' }}
         initial={false}
         animate={{ scale: done ? 1 : 0 }}
-        transition={unit(snappy)}
+        transition={snappy}
       />
       <motion.path
         d="M7.6 12.6 10.6 15.4 16.4 9"
@@ -45,7 +44,7 @@ function Mark({ done }: { done: boolean }) {
         strokeLinejoin="round"
         initial={false}
         animate={{ pathLength: done ? 1 : 0, opacity: done ? 1 : 0 }}
-        transition={unit(snappy)}
+        transition={snappy}
       />
     </svg>
   )

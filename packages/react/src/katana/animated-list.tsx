@@ -8,9 +8,10 @@ import { AnimatePresence, motion } from 'motion/react'
 import { useState, type ReactNode } from 'react'
 import { cn } from '../lib/cn.ts'
 import { focusRing } from '../lib/focus.ts'
+import { snappy } from '../lib/motion.ts'
 
-// 弹簧参数来自 SmoothUI animated-list：bounce 0.1、0.25 秒。
-const ENTER_SPRING = { type: 'spring' as const, bounce: 0.1, duration: 0.25 }
+// 原件是 bounce 0.1、0.25 秒的弹簧；收归 snappy 令牌曲线（#415）。
+const ENTER_SPRING = snappy
 // 间隔进场的延迟步长与上限（一次来好几条时依次落下，不是同时砸下来）。
 const STAGGER_STEP = 0.05
 const MAX_STAGGER = 0.3
