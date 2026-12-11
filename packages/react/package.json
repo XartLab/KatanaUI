@@ -76,7 +76,12 @@
       "source": "./src/a2ui/index.ts",
       "default": "./lib/a2ui/index.js"
     },
-    "./a2ui.css": "./src/a2ui/a2ui.css"
+    "./a2ui.css": "./src/a2ui/a2ui.css",
+    "./labs": {
+      "types": "./lib/labs/index.d.ts",
+      "source": "./src/labs/index.ts",
+      "default": "./lib/labs/index.js"
+    }
   },
   "scripts": {
     "dev": "pnpm --filter @katana-ui/tokens run tokens:sync && vp dev",
