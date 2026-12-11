@@ -39,6 +39,11 @@
       "source": "./src/lib/motion.ts",
       "default": "./lib/lib/motion.js"
     },
+    "./motion-driver": {
+      "types": "./lib/lib/motion-driver/index.d.ts",
+      "source": "./src/lib/motion-driver/index.ts",
+      "default": "./lib/lib/motion-driver/index.js"
+    },
     "./quotes": {
       "types": "./lib/quotes/index.d.ts",
       "source": "./src/quotes/index.ts",

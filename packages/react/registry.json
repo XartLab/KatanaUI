@@ -1675,6 +1675,11 @@
           "target": "~/src/katana/ui/lib/motion-driver/gsap.ts"
         },
         {
+          "path": "src/lib/motion-driver/index.ts",
+          "type": "registry:lib",
+          "target": "~/src/katana/ui/lib/motion-driver/index.ts"
+        },
+        {
           "path": "src/lib/motion-driver/lottie.ts",
           "type": "registry:lib",
           "target": "~/src/katana/ui/lib/motion-driver/lottie.ts"

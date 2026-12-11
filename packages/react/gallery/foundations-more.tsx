@@ -697,6 +697,13 @@ function DurationPage() {
       <MotionDriverDemo />
       <ul className="gal-list">
         <li>
+          公开出口 {code('@katana-ui/react/motion-driver')}（用户 2026-12-12 定）：只放不绑引擎的部分——
+          {code('freezeMotion')} / {code('stepMotion')} / {code('resumeMotion')}
+          、时钟、令牌导出、轨迹比对与容差、属性归属、
+          {code('reducedAt')}；使用方在自己的测试里定格整个动效系统。各引擎的包装留在库内部（anime / GSAP 的类型文件在
+          skipLibCheck: false 下不干净）。
+        </li>
+        <li>
           时钟：全库一个（{code('motionClock()')}），raf 模式跟 requestAnimationFrame，manual 模式只在{' '}
           {code('step(ms)')} / {code('seek(t)')} 时往前走，一帧按 {code('FRAME_MS')} 16ms；时间只往前，往回 seek
           抛错；测试里用 {code('installClock')} 换掉。

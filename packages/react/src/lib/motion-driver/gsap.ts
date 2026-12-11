@@ -73,13 +73,16 @@ const SPECIAL = new Set([
   'callbackScope',
 ])
 
-export type GsapVars = gsap.TweenVars & {
+type TweenVars = NonNullable<Parameters<typeof gsap.to>[1]>
+type Tween = ReturnType<typeof gsap.to>
+
+export type GsapVars = TweenVars & {
   /** 只收函数：令牌经 toGsap(名) 给，不写 GSAP 自带的缓动名。 */
   ease?: EaseFn
 }
 
 /** 认领一组元素上 vars 写到的属性，返回释放函数。 */
-export function claimGsap(targets: readonly Element[], vars: gsap.TweenVars) {
+export function claimGsap(targets: readonly Element[], vars: TweenVars) {
   const properties = Object.keys(vars).filter((key) => !SPECIAL.has(key) && !key.startsWith('on'))
   const releases = targets.map((target) => claim(target, properties, 'gsap'))
   return () => {
@@ -103,7 +106,7 @@ export function gsapTo(targets: readonly Element[], vars: GsapVars) {
   const userComplete = vars.onComplete
   const tween = g.to([...targets], {
     ...vars,
-    onComplete(this: gsap.core.Tween, ...args: unknown[]) {
+    onComplete(this: Tween, ...args: unknown[]) {
       if (!vars.scrollTrigger && this.repeat() !== -1) release()
       ;(userComplete as ((...a: unknown[]) => void) | undefined)?.apply(this, args)
     },
