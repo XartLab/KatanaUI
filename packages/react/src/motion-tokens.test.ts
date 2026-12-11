@@ -51,6 +51,12 @@ const LAYOUT =
 /** 确实要变尺寸、转成 transform 会走样的过渡。每条写原因；加之前先想能不能用 scale / translate / clip-path。 */
 const LAYOUT_ALLOW: { file: string; property: string; reason: string }[] = [
   {
+    file: 'fx2b.css',
+    property: 'height',
+    reason:
+      'CardExit 补位：卡面先离场，再把槽位高度收到 0，下面的卡才会连续顶上来（离场后总高度守恒，fx2b-math 有测）；同折叠的理由，scale 推不动兄弟；只在删除时发生，不高频',
+  },
+  {
     file: 'motion.css',
     property: 'width',
     reason: 'tabs-pill：底块的宽随页签文字变，圆角 scale 会走样；位置已走 translate，只有宽留着，页签条很短、不高频',

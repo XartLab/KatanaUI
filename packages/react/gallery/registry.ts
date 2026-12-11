@@ -4,6 +4,11 @@
 // 属性表不手写（#1902）：页上只记「哪几个部件、各一句说明」（propParts），每个部件的自有属性由 pnpm docs:props 从 TS 类型与 JSDoc 生成到 props.generated.json；
 // 继承来的 DOM / Radix 属性不逐条列，note 里写透传给谁。每页的「用法」是 usage/<页 id>.tsx：真实可运行的最小例子，页上渲染它也展示它的源码（Vite ?raw）。
 
+import { FX2A_PAGES } from './fx2a-pages.ts'
+import { FX2B_PAGES } from './fx2b-pages.ts'
+import { FX3A_PAGES } from './fx3a-pages.ts'
+import { FX3B_PAGES } from './fx3b-pages.ts'
+
 export type GroupId =
   | 'forms'
   | 'overlays'
@@ -11038,6 +11043,110 @@ export const PAGES: readonly DocPage[] = [
     composition: 'ChromaBlurTransition\n  div（内容层）\n  canvas（aria-hidden，WebGL）',
     keys: [],
   },
+  // —— 数学质感（#384）：程序化、可计算、可验证；数学移植自 XartLab/design-pipeline 的模板库（MIT）——
+  {
+    id: 'contour-field',
+    group: 'motion',
+    cardHeight: 240,
+    title: 'ContourField 等高线场',
+    summary:
+      '固定种子的地形高度场（三个八度的梯度噪声加域扭曲），用行进方块切出 9 条等高线，等级相位缓慢漂移，线像呼吸一样收放；可叠细方格，可把一条等级标成强调色。同种子永远同一片地形；canvas 画，屏外与标签页隐藏时停。适用标题卡、空状态、封面的底；只当底，不承载数据。',
+    exports: ['ContourField'],
+    propParts: [{ part: 'ContourField' }],
+    states: [
+      '运行：等级相位每秒移动 1/40 个等级间距（speed 1），周期 1，循环没有接缝。',
+      '暂停（paused）或屏外：停在当前相位。',
+      '减少动态效果：画相位 0 的一帧，不动。',
+      '尺寸或 DPR 变化：画布按 DPR（封顶 2）重设像素，高度场按新短边重新采样。',
+    ],
+    donts: ['不要在它上面直接放小字而不加底：线密处对比不够。', '不要拿线的疏密表示数据：地形是种子生成的装饰。'],
+    composition: 'ContourField\n  canvas（aria-hidden）\n  div（children）',
+    keys: [],
+  },
+  {
+    id: 'chart-ground',
+    group: 'motion',
+    cardHeight: 240,
+    title: 'ChartGround 图表地面',
+    summary:
+      '一块带刻度的网格地面：主格（短边的 0.29）分 4 个次格，主格线上每个次格一根刻度，主格交点有十字标；可选针孔相机透视（倾角 tilt、视角 fov，焦距 f = 短边/2 ÷ tan(fov/2)），远处的平行线汇到灭点，地平线下渐隐。地面沿纵深缓慢平移、按主格距回绕。适用封面、空状态、加载页的底。',
+    exports: ['ChartGround'],
+    propParts: [{ part: 'ChartGround' }],
+    states: [
+      '正视（tilt 0、fov 0）：平面方格。',
+      '透视：灭点在中心上方 f·cot(tilt) 处；fov 0 而 tilt 大于 0 是正交斜视，线保持平行。',
+      '运行：每秒平移 1/20 个主格距（speed 1）；暂停、屏外、减少动态效果时停（减少动态效果停在平移 0）。',
+    ],
+    donts: ['不要把格子当坐标轴读数：它没有刻度值。', '不要倾角拉到 80° 又配大视角：地平线贴近中心，远处全是密线。'],
+    composition: 'ChartGround\n  canvas（aria-hidden）\n  div（children）',
+    keys: [],
+  },
+  {
+    id: 'segment-counter',
+    group: 'motion',
+    cardHeight: 220,
+    title: 'SegmentCounter 段码计数',
+    summary:
+      '七段或十四段数码，不用字体：每段是一个多边形，前倾 tan 10°（0.176），没亮的段留 0.08 的淡影，可加横向百叶。值变了只切换亮灭不同的段：cut 同一帧切完，sequential 按 --stagger（30ms）一段一段切；不做连续插值。十四段多了 A–Z 与 + / *。',
+    exports: ['SegmentCounter'],
+    propParts: [{ part: 'SegmentCounter', note: '读屏读真实文字（sr-only，live 可设 polite）；svg 是 aria-hidden。' }],
+    states: [
+      '静止：亮段不透明，暗段透明度 ghost。',
+      '变值（cut）：差异段同一帧切换，其余段不动。',
+      '变值（sequential）：第 i 个差异段晚 i × 30ms 切换；减少动态效果时 --stagger 为 0，同一帧切完。',
+      '画不出的字符：那一格全暗。',
+    ],
+    donts: [
+      '不要用它显示长句：十四段的字母只适合短代号。',
+      '每秒变好几次的值不要用 sequential：一轮还没切完下一轮就来了。',
+    ],
+    composition: 'SegmentCounter\n  span.sr-only（aria-live 可选）\n  svg（aria-hidden）\n    path.k-seg × 段数',
+    keys: [],
+  },
+  {
+    id: 'geometric-title',
+    group: 'motion',
+    cardHeight: 200,
+    title: 'GeometricTitle 几何标题',
+    summary:
+      '几何工业字标题：字形由笔画骨架加粗、斜接、切角算出（Lettering 引擎），不用字体文件；按笔画（stroke）或逐字（char）硬切进场，第 i 个单位晚 i × --stagger（30ms）出现。默认笔画 0.2 字高、字距 0、对角切角 0.1。适用封面、章节页的短标题，一到三个词。',
+    exports: ['GeometricTitle'],
+    propParts: [{ part: 'GeometricTitle' }],
+    states: [
+      '进场：挂上、text 或 replayKey 变了时播一遍；reveal="none" 直接出现。',
+      '减少动态效果：整串一帧出现。',
+      '有画不出的字符（汉字、emoji）：整串回退成普通文字并警告一次。',
+    ],
+    donts: ['不要用来排正文或汉字标题：字形只有拉丁大写、数字与常用符号。', '不要逐笔进场很长的串：40 笔就是 1.2 秒。'],
+    composition: 'GeometricTitle\n  svg（role=img，aria-label=原文）\n    g × 字\n      path × 笔画',
+    keys: [],
+  },
+  {
+    id: 'slash-wipe',
+    group: 'motion',
+    cardHeight: 220,
+    title: 'SlashWipe 斜切转场',
+    summary:
+      'transitionKey 一变，6 条 45°（// 的角度）斜带从左上到右下错峰盖满，盖满那一刻换内容，再朝同一方向让开；条数与方向可调。每段时长读 --dur-gentle（约 0.5 秒），曲线是 hover 的先快后缓；覆盖面积随进度单调。不用 WebGL，SVG 多边形画。',
+    exports: ['SlashWipe'],
+    propParts: [{ part: 'SlashWipe' }],
+    states: [
+      '静止：不画斜带。',
+      '盖入（data-transitioning=in）：相邻两条带起步错开单条时长的 0.35。',
+      '让开（data-transitioning=out）：新内容已换上。',
+      '减少动态效果或标签页隐藏：直接换内容。',
+    ],
+    donts: [
+      '不要用在频繁切换的小块内容上：一次要两段 --dur-gentle。',
+      '斜带颜色不要用正文色：盖满时整块变成一种色，用强调色或面板色。',
+    ],
+    composition: 'SlashWipe\n  div（内容层）\n  svg（aria-hidden，斜带，播放时才有）',
+    keys: [],
+  },
+  ...FX2A_PAGES,
+  ...FX2B_PAGES,
+  ...FX3A_PAGES,
+  ...FX3B_PAGES,
   {
     id: 'aurora-curtain',
     group: 'motion',

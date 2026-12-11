@@ -1,0 +1,391 @@
+/* SPDX-License-Identifier: MIT */
+/* #387 第二批 fx（B）：消息气泡、拟物按压、卡片离场、滚动卡片、点阵出图、图标动效卡。
+   时长与曲线只用令牌；颜色只读 --k-* 与 --accent / --line-*；位移乘 --k-motion（减少动态效果时归零）。 */
+
+/* —— MessageBubble —— */
+.k-bubble {
+  position: relative;
+  display: inline-block;
+  max-width: min(100%, 36ch);
+  padding: 7px 12px;
+  color: var(--k-content-primary-foreground);
+  --k-bubble-bg: var(--k-container-primary-background);
+  --k-bubble-line: var(--line-200);
+}
+.k-bubble[data-side='end'] {
+  --k-bubble-bg: var(--k-actionable-bold-background);
+  --k-bubble-line: var(--accent);
+  color: var(--k-actionable-bold-foreground);
+}
+.k-bubble[data-material='glass'] {
+  --k-bubble-bg: color-mix(in oklab, var(--k-surface-overlay-background) 55%, transparent);
+  --k-bubble-line: color-mix(in oklab, var(--k-content-primary-foreground) 16%, transparent);
+  color: var(--k-content-primary-foreground);
+}
+.k-bubble[data-material='glass'][data-side='end'] {
+  --k-bubble-bg: color-mix(in oklab, var(--accent) 26%, transparent);
+  --k-bubble-line: color-mix(in oklab, var(--accent) 45%, transparent);
+}
+.k-bubble[data-material='outline'] {
+  --k-bubble-bg: transparent;
+  color: var(--k-content-primary-foreground);
+}
+.k-bubble-fill {
+  position: absolute;
+  inset: 0 -7px;
+  background: var(--k-bubble-bg);
+}
+.k-bubble-fill:not([data-measured]) {
+  inset: 0;
+  border-radius: var(--k-bubble-radius);
+}
+.k-bubble[data-material='glass'] .k-bubble-fill {
+  backdrop-filter: blur(14px) saturate(1.4);
+}
+.k-bubble-line {
+  position: absolute;
+  inset: 0 -7px;
+  width: calc(100% + 14px);
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.k-bubble-line path {
+  fill: none;
+  stroke: var(--k-bubble-line);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.k-bubble-body {
+  position: relative;
+  overflow-wrap: anywhere;
+}
+/* 从尾尖弹出：transform-origin 在尾尖（组件内联写），弹簧 snappy；组内第 i 条晚 i 个 --stagger。 */
+.k-bubble[data-appear] {
+  animation: k-bubble-pop var(--dur-snappy) var(--ease-snappy) both;
+  animation-delay: calc(var(--k-bubble-step, 0) * var(--stagger));
+}
+@keyframes k-bubble-pop {
+  from {
+    scale: var(--k-bubble-from);
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+  to {
+    scale: 1;
+    opacity: 1;
+  }
+}
+
+/* —— TactilePress —— */
+.k-tactile {
+  --k-in-tactile-shade: var(--k-surface-sunken-background);
+  /* 键帽侧壁：分隔线色，在深浅主题里都比底与键面分得开。 */
+  --k-in-tactile-side: var(--k-container-borderColor);
+  --k-in-tactile-light: color-mix(in oklab, var(--k-content-primary-foreground) 18%, transparent);
+  display: inline-flex;
+  border-radius: var(--k-in-tactile-radius, var(--radius-control));
+  box-shadow: var(--k-in-tactile-rest);
+  transition:
+    translate var(--press-release-dur) var(--press-release-ease),
+    box-shadow var(--press-release-dur) var(--press-release-ease);
+}
+.k-tactile[data-variant='soft'] {
+  --k-in-tactile-light: var(--k-surface-overlay-background);
+  background: var(--k-surface-base-background);
+}
+.k-tactile[data-pressed] {
+  translate: calc(var(--k-in-tactile-dx) * var(--k-motion, 1)) calc(var(--k-in-tactile-dy) * var(--k-motion, 1));
+  box-shadow: var(--k-in-tactile-down);
+  transition-duration: var(--press-dur);
+  transition-timing-function: var(--press-ease);
+}
+/* 壳子已经负责下沉：里面的 k-press 不再自己沉。 */
+.k-tactile :is(.k-press, .k-press-flat):active {
+  translate: none;
+}
+.k-tactile > * {
+  border-radius: inherit;
+}
+
+/* —— CardExit —— */
+.k-card-exit {
+  display: flex;
+  flex-direction: column;
+  gap: var(--k-exit-gap);
+}
+.k-card-exit-slot {
+  position: relative;
+}
+.k-card-exit-body {
+  transform-origin: 50% 50%;
+}
+.k-card-exit-slot[data-exiting] > .k-card-exit-body {
+  transform: var(--k-exit-to);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform var(--dur-exit) var(--ease-exit),
+    opacity var(--dur-exit) var(--ease-exit);
+}
+.k-card-exit[data-variant='collapse'] .k-card-exit-slot:is([data-exiting], [data-still]) {
+  overflow: clip;
+}
+.k-card-exit[data-variant='shatter'] .k-card-exit-slot[data-exiting] > .k-card-exit-body {
+  transition: none;
+}
+/* 补位：高度与下方间距一起收到 0（同 Collapsible 收起：--dur-exit / --ease-exit）；卡面先走完，折叠没有这一段。 */
+.k-card-exit-slot[data-collapsing] {
+  height: 0 !important;
+  margin-block-end: calc(-1 * var(--k-exit-gap));
+  transition:
+    height var(--dur-exit) var(--ease-exit) var(--dur-exit),
+    margin-block-end var(--dur-exit) var(--ease-exit) var(--dur-exit);
+}
+.k-card-exit[data-variant='collapse'] .k-card-exit-slot[data-collapsing] {
+  transition-delay: 0s;
+}
+.k-card-exit-dots {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.k-card-exit-dots > span {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  margin: -2px 0 0 -2px;
+  background: var(--k-content-secondary-foreground);
+}
+.k-card-exit-slot[data-exiting] .k-card-exit-dots > span {
+  animation: k-shatter var(--dur-gentle) var(--ease-exit) both;
+  animation-delay: calc(var(--step) * var(--dur-exit));
+}
+@keyframes k-shatter {
+  to {
+    translate: calc(var(--dx) * var(--k-motion, 1)) calc(var(--dy) * var(--k-motion, 1));
+    opacity: 0;
+  }
+}
+
+/* —— ScrollCards —— */
+.k-scroll-cards {
+  position: relative;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--k-container-borderColor);
+  background: var(--k-surface-sunken-background);
+  scrollbar-width: thin;
+}
+.k-scroll-cards:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.k-scroll-cards-stage {
+  position: sticky;
+  top: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  perspective: 900px;
+}
+.k-scroll-card {
+  grid-area: 1 / 1;
+  width: var(--k-sc-card);
+  will-change: transform;
+}
+.k-scroll-cards[data-mode='fan'] .k-scroll-card {
+  transform-origin: 50% 110%;
+}
+.k-scroll-cards[data-static] .k-scroll-cards-stage {
+  position: static;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 0;
+  overflow: visible;
+}
+
+/* —— DotReveal —— */
+.k-dot-reveal {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: var(--k-surface-sunken-background);
+  color: var(--k-content-secondary-foreground);
+}
+.k-dot-reveal-canvas {
+  display: block;
+}
+.k-dot-reveal-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity var(--dur-gentle) var(--ease-hover);
+}
+.k-dot-reveal[data-revealed] .k-dot-reveal-image {
+  opacity: 1;
+}
+
+/* —— IconMotionCard —— */
+.k-icon-card {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto auto;
+  justify-items: start;
+  gap: 12px;
+  min-width: 160px;
+  max-width: 240px;
+  padding: 16px;
+  border: 1px solid var(--k-container-borderColor);
+  border-radius: var(--radius-overlay);
+  background: var(--k-container-secondary-background);
+  color: var(--k-content-primary-foreground);
+  text-align: start;
+  cursor: pointer;
+  transition:
+    border-color var(--dur-hover) var(--ease-hover),
+    background-color var(--dur-hover) var(--ease-hover),
+    translate var(--press-release-dur) var(--press-release-ease);
+}
+.k-icon-card[data-variant='solid'] {
+  border-color: transparent;
+  background: var(--k-container-primary-background);
+}
+.k-icon-card[data-variant='ghost'] {
+  border-color: transparent;
+  background: transparent;
+}
+.k-icon-card:hover {
+  border-color: var(--line-200);
+  background: var(--k-selectable-background-hover);
+}
+.k-icon-card[data-selected] {
+  border-color: var(--accent);
+  background: var(--k-selectable-background-selected);
+}
+.k-icon-card:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.k-icon-card-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-control);
+  background: var(--k-container-tertiary-background);
+  color: var(--k-content-primary-foreground);
+  transition: color var(--dur-hover) var(--ease-hover);
+}
+.k-icon-card[data-selected] .k-icon-card-icon {
+  color: var(--accent);
+}
+.k-icon-card-icon svg {
+  width: 24px;
+  height: 24px;
+}
+.k-icon-card-icon[data-draw] :is(path, line, polyline, polygon, circle, rect, ellipse) {
+  stroke-dasharray: var(--k-len);
+}
+.k-icon-card-icon[data-draw='reset'] :is(path, line, polyline, polygon, circle, rect, ellipse) {
+  stroke-dashoffset: var(--k-len);
+  transition: none;
+}
+.k-icon-card-icon[data-draw='run'] :is(path, line, polyline, polygon, circle, rect, ellipse) {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset var(--dur-gentle) var(--ease-hover);
+  transition-delay: calc(var(--k-draw-i, 0) * var(--k-draw-lag) * var(--dur-gentle));
+}
+.k-icon-card-text {
+  display: grid;
+  gap: 2px;
+}
+.k-icon-card-label {
+  font-weight: 600;
+}
+.k-icon-card-desc {
+  color: var(--k-content-secondary-foreground);
+  font-size: 12px;
+}
+.k-icon-card-check {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 16px;
+  height: 16px;
+  padding: 2px;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  opacity: 0;
+  scale: 0.6;
+  transition:
+    opacity var(--dur-hover) var(--ease-hover),
+    scale var(--dur-snappy) var(--ease-snappy);
+}
+.k-icon-card-check path {
+  fill: none;
+  stroke: var(--k-actionable-bold-foreground);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.k-icon-card[data-selected] .k-icon-card-check {
+  opacity: 1;
+  scale: 1;
+}
+
+/* PixelGrow：第 i 格晚 i 个 --stagger × pace 从 0.6 弹到 1，不从 0 开始；定格与减少动态效果都直接到位。 */
+.k-pixel-grow {
+  display: inline-grid;
+  justify-content: start;
+  align-content: start;
+}
+.k-pixel-grow[data-grid] {
+  background-image:
+    linear-gradient(to right, var(--k-container-border) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--k-container-border) 1px, transparent 1px);
+  background-size: var(--k-in-pixel-cell) var(--k-in-pixel-cell);
+  outline: 1px solid var(--k-container-border);
+}
+.k-pixel-grow-cell {
+  display: grid;
+  place-items: center;
+  font-size: calc(var(--k-in-pixel-cell) * 0.4);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  color: var(--k-content-primary-foreground);
+  animation: k-pixel-pop var(--dur-snappy) var(--ease-snappy) both;
+  animation-delay: calc(var(--k-in-pixel-i) * var(--stagger) * var(--k-in-pixel-pace));
+}
+/* 编号：亮字加一圈底色描边，压在任何格色上都读得出。 */
+.k-pixel-grow-n {
+  text-shadow:
+    0 0 1px var(--k-surface-sunken-background),
+    0 0 2px var(--k-surface-sunken-background),
+    0 0 2px var(--k-surface-sunken-background);
+}
+.k-pixel-grow[data-still] .k-pixel-grow-cell {
+  animation: none;
+}
+@keyframes k-pixel-pop {
+  from {
+    scale: 0.6;
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+  to {
+    scale: 1;
+    opacity: 1;
+  }
+}

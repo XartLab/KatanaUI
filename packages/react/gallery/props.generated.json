@@ -7324,6 +7324,197 @@
         }
       ]
     },
+    "BookCard": {
+      "kind": "component",
+      "source": "src/motion/surface/book-card.tsx",
+      "props": [
+        {
+          "name": "cover",
+          "type": "ReactNode",
+          "required": true,
+          "description": "Front of the cover."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true,
+          "description": "Inside page: shown when the cover opens."
+        },
+        {
+          "name": "back",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Inside of the cover, seen once it turns past 90°."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name of the cover button."
+        },
+        {
+          "name": "hinge",
+          "type": "BookCardHinge",
+          "required": false,
+          "default": "'left'",
+          "description": "Which edge the spine is on."
+        },
+        {
+          "name": "openAngle",
+          "type": "number",
+          "required": false,
+          "default": "BOOK_MAX_ANGLE",
+          "description": "How far the cover opens, degrees (0–180)."
+        },
+        {
+          "name": "trigger",
+          "type": "'hover' | 'press'",
+          "required": false,
+          "default": "'hover'",
+          "description": "hover opens on pointer hover (fine pointers only) as well as on press; press opens on press only."
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "required": false,
+          "description": "Controlled open state."
+        },
+        {
+          "name": "defaultOpen",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Open state on first render."
+        },
+        {
+          "name": "onOpenChange",
+          "type": "(open: boolean) => void",
+          "required": false,
+          "description": "Called when a press or hover asks to open or close."
+        },
+        {
+          "name": "center",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Shift the whole card while it opens so the spread book stays centred on its original box."
+        },
+        {
+          "name": "perspective",
+          "type": "number",
+          "required": false,
+          "default": "1000",
+          "description": "CSS perspective, px."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra classes for the root (set the size here)."
+        },
+        {
+          "name": "still",
+          "type": "{ angle: number }",
+          "required": false,
+          "description": "Freeze the cover at this angle, degrees: for docs and screenshots."
+        }
+      ]
+    },
+    "BookCardHinge": {
+      "kind": "type",
+      "source": "src/motion/surface/book-card.tsx",
+      "props": []
+    },
+    "BookCardProps": {
+      "kind": "type",
+      "source": "src/motion/surface/book-card.tsx",
+      "props": [
+        {
+          "name": "cover",
+          "type": "ReactNode",
+          "required": true,
+          "description": "Front of the cover."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true,
+          "description": "Inside page: shown when the cover opens."
+        },
+        {
+          "name": "back",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Inside of the cover, seen once it turns past 90°."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name of the cover button."
+        },
+        {
+          "name": "hinge",
+          "type": "BookCardHinge",
+          "required": false,
+          "description": "Which edge the spine is on."
+        },
+        {
+          "name": "openAngle",
+          "type": "number",
+          "required": false,
+          "description": "How far the cover opens, degrees (0–180)."
+        },
+        {
+          "name": "trigger",
+          "type": "'hover' | 'press'",
+          "required": false,
+          "description": "hover opens on pointer hover (fine pointers only) as well as on press; press opens on press only."
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "required": false,
+          "description": "Controlled open state."
+        },
+        {
+          "name": "defaultOpen",
+          "type": "boolean",
+          "required": false,
+          "description": "Open state on first render."
+        },
+        {
+          "name": "onOpenChange",
+          "type": "(open: boolean) => void",
+          "required": false,
+          "description": "Called when a press or hover asks to open or close."
+        },
+        {
+          "name": "center",
+          "type": "boolean",
+          "required": false,
+          "description": "Shift the whole card while it opens so the spread book stays centred on its original box."
+        },
+        {
+          "name": "perspective",
+          "type": "number",
+          "required": false,
+          "description": "CSS perspective, px."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra classes for the root (set the size here)."
+        },
+        {
+          "name": "still",
+          "type": "{ angle: number }",
+          "required": false,
+          "description": "Freeze the cover at this angle, degrees: for docs and screenshots."
+        }
+      ]
+    },
     "BookLevel": {
       "kind": "type",
       "source": "src/blocks/order-book/order-book-model.ts",
@@ -8184,6 +8375,16 @@
       "source": "src/lib/chart/brush-model.ts",
       "props": []
     },
+    "BubblePosition": {
+      "kind": "type",
+      "source": "src/lib/bubble-shape.ts",
+      "props": []
+    },
+    "BubbleSide": {
+      "kind": "type",
+      "source": "src/lib/bubble-shape.ts",
+      "props": []
+    },
     "Button": {
       "kind": "component",
       "source": "src/primitives/button.tsx",
@@ -9027,6 +9228,97 @@
       "source": "src/primitives/card.tsx",
       "props": []
     },
+    "CardExit": {
+      "kind": "component",
+      "source": "src/motion/transition/card-exit.tsx",
+      "props": [
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true,
+          "description": "Keyed cards; remove one from the array to play its exit."
+        },
+        {
+          "name": "variant",
+          "type": "CardExitVariant",
+          "required": false,
+          "default": "'shrink'",
+          "description": "How a removed card leaves: shrink, slide, collapse or shatter into dots."
+        },
+        {
+          "name": "gap",
+          "type": "number",
+          "required": false,
+          "default": "DEFAULT_GAP",
+          "description": "Vertical gap between cards (px)."
+        },
+        {
+          "name": "onExited",
+          "type": "(key: string) => void",
+          "required": false,
+          "description": "Called after a removed card has left and its neighbours closed the gap."
+        },
+        {
+          "name": "still",
+          "type": "{ itemKey: string; progress: number }",
+          "required": false,
+          "description": "Hold one card at a fixed exit progress (0–1) instead of playing: for docs and screenshots."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class on the list."
+        }
+      ]
+    },
+    "CardExitProps": {
+      "kind": "type",
+      "source": "src/motion/transition/card-exit.tsx",
+      "props": [
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true,
+          "description": "Keyed cards; remove one from the array to play its exit."
+        },
+        {
+          "name": "variant",
+          "type": "CardExitVariant",
+          "required": false,
+          "description": "How a removed card leaves: shrink, slide, collapse or shatter into dots."
+        },
+        {
+          "name": "gap",
+          "type": "number",
+          "required": false,
+          "description": "Vertical gap between cards (px)."
+        },
+        {
+          "name": "onExited",
+          "type": "(key: string) => void",
+          "required": false,
+          "description": "Called after a removed card has left and its neighbours closed the gap."
+        },
+        {
+          "name": "still",
+          "type": "{ itemKey: string; progress: number }",
+          "required": false,
+          "description": "Hold one card at a fixed exit progress (0–1) instead of playing: for docs and screenshots."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class on the list."
+        }
+      ]
+    },
+    "CardExitVariant": {
+      "kind": "type",
+      "source": "src/lib/card-exit-model.ts",
+      "props": []
+    },
     "CardFooter": {
       "kind": "component",
       "source": "src/primitives/card.tsx",
@@ -9558,6 +9850,120 @@
       "kind": "type",
       "source": "src/quant/experiment-model.ts",
       "props": []
+    },
+    "ChartGround": {
+      "kind": "component",
+      "source": "src/motion/background/chart-ground.tsx",
+      "props": [
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Foreground content, painted above the ground."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra classes for the positioned wrapper."
+        },
+        {
+          "name": "fov",
+          "type": "number",
+          "required": false,
+          "default": "0",
+          "description": "Lens angle over the short side in degrees, 0–110; 0 is an orthographic view."
+        },
+        {
+          "name": "paused",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Freezes the drift on the current frame."
+        },
+        {
+          "name": "pitch",
+          "type": "number",
+          "required": false,
+          "default": "DEFAULT_PITCH",
+          "description": "Major grid pitch as a share of the short side, 0.08–1."
+        },
+        {
+          "name": "speed",
+          "type": "number",
+          "required": false,
+          "default": "1",
+          "description": "Drift speed multiplier; 1 moves the ground one major pitch every 20 seconds."
+        },
+        {
+          "name": "subdivisions",
+          "type": "number",
+          "required": false,
+          "default": "DEFAULT_SUBDIVISIONS",
+          "description": "Minor cells per major cell, 1–10."
+        },
+        {
+          "name": "tilt",
+          "type": "number",
+          "required": false,
+          "default": "0",
+          "description": "How far the ground leans back in degrees, 0–80; 0 looks straight down."
+        }
+      ]
+    },
+    "ChartGroundProps": {
+      "kind": "type",
+      "source": "src/motion/background/chart-ground.tsx",
+      "props": [
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Foreground content, painted above the ground."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra classes for the positioned wrapper."
+        },
+        {
+          "name": "fov",
+          "type": "number",
+          "required": false,
+          "description": "Lens angle over the short side in degrees, 0–110; 0 is an orthographic view."
+        },
+        {
+          "name": "paused",
+          "type": "boolean",
+          "required": false,
+          "description": "Freezes the drift on the current frame."
+        },
+        {
+          "name": "pitch",
+          "type": "number",
+          "required": false,
+          "description": "Major grid pitch as a share of the short side, 0.08–1."
+        },
+        {
+          "name": "speed",
+          "type": "number",
+          "required": false,
+          "description": "Drift speed multiplier; 1 moves the ground one major pitch every 20 seconds."
+        },
+        {
+          "name": "subdivisions",
+          "type": "number",
+          "required": false,
+          "description": "Minor cells per major cell, 1–10."
+        },
+        {
+          "name": "tilt",
+          "type": "number",
+          "required": false,
+          "description": "How far the ground leans back in degrees, 0–80; 0 looks straight down."
+        }
+      ]
     },
     "Checkbox": {
       "kind": "component",
@@ -12082,6 +12488,213 @@
       "kind": "component",
       "source": "src/primitives/context-menu.tsx",
       "props": []
+    },
+    "ContinuousCorners": {
+      "kind": "component",
+      "source": "src/motion/surface/continuous-corners.tsx",
+      "props": [
+        {
+          "name": "radius",
+          "type": "number",
+          "required": false,
+          "description": "Corner radius in px; inside another ContinuousCorners it defaults to the parent's radius minus its padding (default 16 at top level)."
+        },
+        {
+          "name": "n",
+          "type": "number",
+          "required": false,
+          "default": "DEFAULT_EXPONENT",
+          "description": "Superellipse exponent n in |x|^n + |y|^n = 1: 2 is a plain rounded rectangle, 4 a squircle (default 2^1.25, close to iOS)."
+        },
+        {
+          "name": "padding",
+          "type": "number",
+          "required": false,
+          "default": "0",
+          "description": "Inner padding in px; nested ContinuousCorners use it to work out their own radius."
+        },
+        {
+          "name": "stroke",
+          "type": "number",
+          "required": false,
+          "default": "0",
+          "description": "Border width in px, drawn as a stroke along the same curve (default 0, no border)."
+        },
+        {
+          "name": "render",
+          "type": "ContinuousCornersRender",
+          "required": false,
+          "default": "'auto'",
+          "description": "'auto' uses native corner-shape where supported; 'path' always clips with a measured clip-path."
+        }
+      ]
+    },
+    "ContinuousCornersProps": {
+      "kind": "type",
+      "source": "src/motion/surface/continuous-corners.tsx",
+      "props": [
+        {
+          "name": "radius",
+          "type": "number",
+          "required": false,
+          "description": "Corner radius in px; inside another ContinuousCorners it defaults to the parent's radius minus its padding (default 16 at top level)."
+        },
+        {
+          "name": "n",
+          "type": "number",
+          "required": false,
+          "description": "Superellipse exponent n in |x|^n + |y|^n = 1: 2 is a plain rounded rectangle, 4 a squircle (default 2^1.25, close to iOS)."
+        },
+        {
+          "name": "padding",
+          "type": "number",
+          "required": false,
+          "description": "Inner padding in px; nested ContinuousCorners use it to work out their own radius."
+        },
+        {
+          "name": "stroke",
+          "type": "number",
+          "required": false,
+          "description": "Border width in px, drawn as a stroke along the same curve (default 0, no border)."
+        },
+        {
+          "name": "render",
+          "type": "ContinuousCornersRender",
+          "required": false,
+          "description": "'auto' uses native corner-shape where supported; 'path' always clips with a measured clip-path."
+        }
+      ]
+    },
+    "ContinuousCornersRender": {
+      "kind": "type",
+      "source": "src/motion/surface/continuous-corners.tsx",
+      "props": []
+    },
+    "ContourField": {
+      "kind": "component",
+      "source": "src/motion/background/contour-field.tsx",
+      "props": [
+        {
+          "name": "accentLevel",
+          "type": "number",
+          "required": false,
+          "description": "Index of the one level drawn in the accent colour (0 = lowest); leave out for none."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Foreground content, painted above the field."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra classes for the positioned wrapper."
+        },
+        {
+          "name": "grid",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Draw the thin square grid above the lines (pitch 0.29 of the short side)."
+        },
+        {
+          "name": "levels",
+          "type": "number",
+          "required": false,
+          "default": "DEFAULT_LEVELS",
+          "description": "Number of contour levels across the field's range, 2–60."
+        },
+        {
+          "name": "paused",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Freezes the drift on the current frame."
+        },
+        {
+          "name": "scale",
+          "type": "number",
+          "required": false,
+          "default": "DEFAULT_SCALE",
+          "description": "Feature size as a share of the short side, 0.1–2; smaller is busier."
+        },
+        {
+          "name": "seed",
+          "type": "number",
+          "required": false,
+          "default": "DEFAULT_SEED",
+          "description": "Terrain seed: the same seed always draws the same land."
+        },
+        {
+          "name": "speed",
+          "type": "number",
+          "required": false,
+          "default": "1",
+          "description": "Drift speed multiplier; 1 moves the levels by one level spacing every 40 seconds."
+        }
+      ]
+    },
+    "ContourFieldProps": {
+      "kind": "type",
+      "source": "src/motion/background/contour-field.tsx",
+      "props": [
+        {
+          "name": "accentLevel",
+          "type": "number",
+          "required": false,
+          "description": "Index of the one level drawn in the accent colour (0 = lowest); leave out for none."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Foreground content, painted above the field."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra classes for the positioned wrapper."
+        },
+        {
+          "name": "grid",
+          "type": "boolean",
+          "required": false,
+          "description": "Draw the thin square grid above the lines (pitch 0.29 of the short side)."
+        },
+        {
+          "name": "levels",
+          "type": "number",
+          "required": false,
+          "description": "Number of contour levels across the field's range, 2–60."
+        },
+        {
+          "name": "paused",
+          "type": "boolean",
+          "required": false,
+          "description": "Freezes the drift on the current frame."
+        },
+        {
+          "name": "scale",
+          "type": "number",
+          "required": false,
+          "description": "Feature size as a share of the short side, 0.1–2; smaller is busier."
+        },
+        {
+          "name": "seed",
+          "type": "number",
+          "required": false,
+          "description": "Terrain seed: the same seed always draws the same land."
+        },
+        {
+          "name": "speed",
+          "type": "number",
+          "required": false,
+          "description": "Drift speed multiplier; 1 moves the levels by one level spacing every 40 seconds."
+        }
+      ]
     },
     "CopyFailReason": {
       "kind": "type",
@@ -16393,6 +17006,212 @@
         }
       ]
     },
+    "DepthRing": {
+      "kind": "component",
+      "source": "src/motion/surface/depth-ring.tsx",
+      "props": [
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true,
+          "description": "One child per card."
+        },
+        {
+          "name": "aria-label",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name of the carousel."
+        },
+        {
+          "name": "cardWidth",
+          "type": "number",
+          "required": false,
+          "default": "DEFAULT_CARD.width",
+          "description": "Card width in px; the ring radius follows from it."
+        },
+        {
+          "name": "cardHeight",
+          "type": "number",
+          "required": false,
+          "default": "DEFAULT_CARD.height",
+          "description": "Card height in px."
+        },
+        {
+          "name": "gap",
+          "type": "number",
+          "required": false,
+          "default": "DEFAULT_CARD.gap",
+          "description": "Gap between neighbouring card centres beyond one card width, px."
+        },
+        {
+          "name": "facing",
+          "type": "DepthRingFacing",
+          "required": false,
+          "default": "'ring'",
+          "description": "ring: cards turn with the ring; camera: cards always face the viewer."
+        },
+        {
+          "name": "maxBlur",
+          "type": "number",
+          "required": false,
+          "default": "DEPTH_RING_MAX_BLUR",
+          "description": "Blur of the card straight behind, px; scales linearly with depth."
+        },
+        {
+          "name": "maxDim",
+          "type": "number",
+          "required": false,
+          "default": "DEPTH_RING_MAX_DIM",
+          "description": "Darkening of the card straight behind, 0–1; scales linearly with depth."
+        },
+        {
+          "name": "tilt",
+          "type": "number",
+          "required": false,
+          "default": "0",
+          "description": "Tilt the ring towards the viewer, degrees."
+        },
+        {
+          "name": "perspective",
+          "type": "number",
+          "required": false,
+          "default": "900",
+          "description": "CSS perspective, px."
+        },
+        {
+          "name": "index",
+          "type": "number",
+          "required": false,
+          "description": "Controlled front card."
+        },
+        {
+          "name": "defaultIndex",
+          "type": "number",
+          "required": false,
+          "default": "0",
+          "description": "Front card on first render."
+        },
+        {
+          "name": "onIndexChange",
+          "type": "(index: number) => void",
+          "required": false,
+          "description": "Called after the ring snaps to a new front card."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra classes for the root."
+        },
+        {
+          "name": "still",
+          "type": "{ position: number }",
+          "required": false,
+          "description": "Freeze the ring at a fractional position (in cards): for docs and screenshots."
+        }
+      ]
+    },
+    "DepthRingFacing": {
+      "kind": "type",
+      "source": "src/motion/surface/depth-ring.tsx",
+      "props": []
+    },
+    "DepthRingProps": {
+      "kind": "type",
+      "source": "src/motion/surface/depth-ring.tsx",
+      "props": [
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true,
+          "description": "One child per card."
+        },
+        {
+          "name": "aria-label",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name of the carousel."
+        },
+        {
+          "name": "cardWidth",
+          "type": "number",
+          "required": false,
+          "description": "Card width in px; the ring radius follows from it."
+        },
+        {
+          "name": "cardHeight",
+          "type": "number",
+          "required": false,
+          "description": "Card height in px."
+        },
+        {
+          "name": "gap",
+          "type": "number",
+          "required": false,
+          "description": "Gap between neighbouring card centres beyond one card width, px."
+        },
+        {
+          "name": "facing",
+          "type": "DepthRingFacing",
+          "required": false,
+          "description": "ring: cards turn with the ring; camera: cards always face the viewer."
+        },
+        {
+          "name": "maxBlur",
+          "type": "number",
+          "required": false,
+          "description": "Blur of the card straight behind, px; scales linearly with depth."
+        },
+        {
+          "name": "maxDim",
+          "type": "number",
+          "required": false,
+          "description": "Darkening of the card straight behind, 0–1; scales linearly with depth."
+        },
+        {
+          "name": "tilt",
+          "type": "number",
+          "required": false,
+          "description": "Tilt the ring towards the viewer, degrees."
+        },
+        {
+          "name": "perspective",
+          "type": "number",
+          "required": false,
+          "description": "CSS perspective, px."
+        },
+        {
+          "name": "index",
+          "type": "number",
+          "required": false,
+          "description": "Controlled front card."
+        },
+        {
+          "name": "defaultIndex",
+          "type": "number",
+          "required": false,
+          "description": "Front card on first render."
+        },
+        {
+          "name": "onIndexChange",
+          "type": "(index: number) => void",
+          "required": false,
+          "description": "Called after the ring snaps to a new front card."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra classes for the root."
+        },
+        {
+          "name": "still",
+          "type": "{ position: number }",
+          "required": false,
+          "description": "Freeze the ring at a fractional position (in cards): for docs and screenshots."
+        }
+      ]
+    },
     "DerivativesBoard": {
       "kind": "component",
       "source": "src/blocks/derivatives/derivatives-board.tsx",
@@ -18309,6 +19128,121 @@
       "source": "src/katana/dot-field-model.ts",
       "props": []
     },
+    "DotReveal": {
+      "kind": "component",
+      "source": "src/motion/effect/dot-reveal.tsx",
+      "props": [
+        {
+          "name": "src",
+          "type": "string",
+          "required": true,
+          "description": "The finished picture (same-origin or data: URL, so its pixels can be read)."
+        },
+        {
+          "name": "alt",
+          "type": "string",
+          "required": true,
+          "description": "Accessible description of the picture."
+        },
+        {
+          "name": "status",
+          "type": "'waiting' | 'done'",
+          "required": true,
+          "description": "waiting: the dot field breathes; done: develop the picture dot by dot."
+        },
+        {
+          "name": "order",
+          "type": "RevealOrder",
+          "required": false,
+          "default": "'dark-first'",
+          "description": "dark-first (default): shadows develop first and highlights last; bright-first: the other way."
+        },
+        {
+          "name": "pitch",
+          "type": "number",
+          "required": false,
+          "default": "DEFAULT_PITCH",
+          "description": "Dot pitch in CSS px (default 8)."
+        },
+        {
+          "name": "onRevealed",
+          "type": "() => void",
+          "required": false,
+          "description": "Called once the picture is fully developed."
+        },
+        {
+          "name": "still",
+          "type": "DotRevealStill",
+          "required": false,
+          "description": "Draw one fixed frame instead of playing: for docs and screenshots."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class on the frame."
+        }
+      ]
+    },
+    "DotRevealProps": {
+      "kind": "type",
+      "source": "src/motion/effect/dot-reveal.tsx",
+      "props": [
+        {
+          "name": "src",
+          "type": "string",
+          "required": true,
+          "description": "The finished picture (same-origin or data: URL, so its pixels can be read)."
+        },
+        {
+          "name": "alt",
+          "type": "string",
+          "required": true,
+          "description": "Accessible description of the picture."
+        },
+        {
+          "name": "status",
+          "type": "'waiting' | 'done'",
+          "required": true,
+          "description": "waiting: the dot field breathes; done: develop the picture dot by dot."
+        },
+        {
+          "name": "order",
+          "type": "RevealOrder",
+          "required": false,
+          "description": "dark-first (default): shadows develop first and highlights last; bright-first: the other way."
+        },
+        {
+          "name": "pitch",
+          "type": "number",
+          "required": false,
+          "description": "Dot pitch in CSS px (default 8)."
+        },
+        {
+          "name": "onRevealed",
+          "type": "() => void",
+          "required": false,
+          "description": "Called once the picture is fully developed."
+        },
+        {
+          "name": "still",
+          "type": "DotRevealStill",
+          "required": false,
+          "description": "Draw one fixed frame instead of playing: for docs and screenshots."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class on the frame."
+        }
+      ]
+    },
+    "DotRevealStill": {
+      "kind": "type",
+      "source": "src/motion/effect/dot-reveal.tsx",
+      "props": []
+    },
     "DotShape": {
       "kind": "type",
       "source": "src/katana/dot-field-model.ts",
@@ -18318,6 +19252,218 @@
       "kind": "type",
       "source": "src/katana/dot-field-model.ts",
       "props": []
+    },
+    "DragRipple": {
+      "kind": "component",
+      "source": "src/motion/transition/drag-ripple.tsx",
+      "props": [
+        {
+          "name": "value",
+          "type": "readonly T[]",
+          "required": false,
+          "description": "The items in order (controlled)."
+        },
+        {
+          "name": "defaultValue",
+          "type": "readonly T[]",
+          "required": false,
+          "description": "Initial items when uncontrolled."
+        },
+        {
+          "name": "onValueChange",
+          "type": "(next: T[]) => void",
+          "required": false,
+          "description": "Called with the new order after a drop."
+        },
+        {
+          "name": "getKey",
+          "type": "(item: T) => string",
+          "required": true,
+          "description": "Stable key of an item."
+        },
+        {
+          "name": "renderItem",
+          "type": "(item: T, index: number) => ReactNode",
+          "required": true,
+          "description": "Draws one item."
+        },
+        {
+          "name": "getLabel",
+          "type": "(item: T) => string",
+          "required": false,
+          "description": "Name of an item read in announcements (default its key)."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name of the list."
+        },
+        {
+          "name": "orientation",
+          "type": "DragRippleOrientation",
+          "required": false,
+          "default": "'vertical'",
+          "description": "Lay items out in a column (default) or a row."
+        },
+        {
+          "name": "gap",
+          "type": "number",
+          "required": false,
+          "default": "DEFAULT_GAP",
+          "description": "Gap between items in px (default 8)."
+        },
+        {
+          "name": "amplitude",
+          "type": "number",
+          "required": false,
+          "default": "RIPPLE_CARD",
+          "description": "How far the item next to the drop line leans away, in px (default 8; about 10 suits icons)."
+        },
+        {
+          "name": "still",
+          "type": "{ from: number; to: number }",
+          "required": false,
+          "description": "Hold a picked-up frame (item from, drop slot to) instead of waiting for input: for docs and screenshots."
+        },
+        {
+          "name": "labels",
+          "type": "Partial<DragRippleLabels>",
+          "required": false,
+          "description": "Announcement and instruction texts."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class on the list."
+        }
+      ]
+    },
+    "DragRippleLabels": {
+      "kind": "type",
+      "source": "src/motion/transition/drag-ripple.tsx",
+      "props": [
+        {
+          "name": "instructions",
+          "type": "string",
+          "required": true,
+          "description": "How to reorder with the keyboard, read when an item gets focus."
+        },
+        {
+          "name": "lifted",
+          "type": "(item: string, position: number, total: number) => string",
+          "required": true,
+          "description": "Announced when an item is picked up."
+        },
+        {
+          "name": "moved",
+          "type": "(item: string, position: number, total: number) => string",
+          "required": true,
+          "description": "Announced while a picked-up item moves."
+        },
+        {
+          "name": "dropped",
+          "type": "(item: string, position: number, total: number) => string",
+          "required": true,
+          "description": "Announced when an item is dropped."
+        },
+        {
+          "name": "cancelled",
+          "type": "(item: string, position: number, total: number) => string",
+          "required": true,
+          "description": "Announced when a move is cancelled."
+        }
+      ]
+    },
+    "DragRippleOrientation": {
+      "kind": "type",
+      "source": "src/motion/transition/drag-ripple.tsx",
+      "props": []
+    },
+    "DragRippleProps": {
+      "kind": "type",
+      "source": "src/motion/transition/drag-ripple.tsx",
+      "props": [
+        {
+          "name": "value",
+          "type": "readonly T[]",
+          "required": false,
+          "description": "The items in order (controlled)."
+        },
+        {
+          "name": "defaultValue",
+          "type": "readonly T[]",
+          "required": false,
+          "description": "Initial items when uncontrolled."
+        },
+        {
+          "name": "onValueChange",
+          "type": "(next: T[]) => void",
+          "required": false,
+          "description": "Called with the new order after a drop."
+        },
+        {
+          "name": "getKey",
+          "type": "(item: T) => string",
+          "required": true,
+          "description": "Stable key of an item."
+        },
+        {
+          "name": "renderItem",
+          "type": "(item: T, index: number) => ReactNode",
+          "required": true,
+          "description": "Draws one item."
+        },
+        {
+          "name": "getLabel",
+          "type": "(item: T) => string",
+          "required": false,
+          "description": "Name of an item read in announcements (default its key)."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name of the list."
+        },
+        {
+          "name": "orientation",
+          "type": "DragRippleOrientation",
+          "required": false,
+          "description": "Lay items out in a column (default) or a row."
+        },
+        {
+          "name": "gap",
+          "type": "number",
+          "required": false,
+          "description": "Gap between items in px (default 8)."
+        },
+        {
+          "name": "amplitude",
+          "type": "number",
+          "required": false,
+          "description": "How far the item next to the drop line leans away, in px (default 8; about 10 suits icons)."
+        },
+        {
+          "name": "still",
+          "type": "{ from: number; to: number }",
+          "required": false,
+          "description": "Hold a picked-up frame (item from, drop slot to) instead of waiting for input: for docs and screenshots."
+        },
+        {
+          "name": "labels",
+          "type": "Partial<DragRippleLabels>",
+          "required": false,
+          "description": "Announcement and instruction texts."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class on the list."
+        }
+      ]
     },
     "DragonSeat": {
       "kind": "type",
@@ -21577,6 +22723,11 @@
     "FLOW_START": {
       "kind": "value",
       "source": "src/cn/flow-race-model.ts",
+      "props": []
+    },
+    "FLUID_PRESETS": {
+      "kind": "value",
+      "source": "src/motion/background/fluid-gradient.tsx",
       "props": []
     },
     "FONT_CATALOG": {
@@ -25059,6 +26210,137 @@
         }
       ]
     },
+    "FluidGradient": {
+      "kind": "component",
+      "source": "src/motion/background/fluid-gradient.tsx",
+      "props": [
+        {
+          "name": "palette",
+          "type": "FluidPreset | readonly FluidToken[]",
+          "required": false,
+          "default": "'graphite'",
+          "description": "A preset name, or 2–4 semantic colour tokens (custom property names) from low to high."
+        },
+        {
+          "name": "seed",
+          "type": "number",
+          "required": false,
+          "default": "1",
+          "description": "Field seed: the same seed and time always draw the same frame."
+        },
+        {
+          "name": "warp",
+          "type": "number",
+          "required": false,
+          "default": "1.6",
+          "description": "Warp strength, 0–4; 0 is plain noise, higher curls more."
+        },
+        {
+          "name": "scale",
+          "type": "number",
+          "required": false,
+          "default": "0.9",
+          "description": "Noise periods across the short side, 0.3–4; higher is busier."
+        },
+        {
+          "name": "speed",
+          "type": "number",
+          "required": false,
+          "default": "1",
+          "description": "Flow speed multiplier."
+        },
+        {
+          "name": "paused",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Freezes the flow on the current frame."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Foreground content, painted above the field."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra classes for the positioned wrapper."
+        },
+        {
+          "name": "still",
+          "type": "{ time: number }",
+          "required": false,
+          "description": "Draw the frame at this field time instead of flowing: for docs and screenshots."
+        }
+      ]
+    },
+    "FluidGradientProps": {
+      "kind": "type",
+      "source": "src/motion/background/fluid-gradient.tsx",
+      "props": [
+        {
+          "name": "palette",
+          "type": "FluidPreset | readonly FluidToken[]",
+          "required": false,
+          "description": "A preset name, or 2–4 semantic colour tokens (custom property names) from low to high."
+        },
+        {
+          "name": "seed",
+          "type": "number",
+          "required": false,
+          "description": "Field seed: the same seed and time always draw the same frame."
+        },
+        {
+          "name": "warp",
+          "type": "number",
+          "required": false,
+          "description": "Warp strength, 0–4; 0 is plain noise, higher curls more."
+        },
+        {
+          "name": "scale",
+          "type": "number",
+          "required": false,
+          "description": "Noise periods across the short side, 0.3–4; higher is busier."
+        },
+        {
+          "name": "speed",
+          "type": "number",
+          "required": false,
+          "description": "Flow speed multiplier."
+        },
+        {
+          "name": "paused",
+          "type": "boolean",
+          "required": false,
+          "description": "Freezes the flow on the current frame."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Foreground content, painted above the field."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra classes for the positioned wrapper."
+        },
+        {
+          "name": "still",
+          "type": "{ time: number }",
+          "required": false,
+          "description": "Draw the frame at this field time instead of flowing: for docs and screenshots."
+        }
+      ]
+    },
+    "FluidPreset": {
+      "kind": "type",
+      "source": "src/motion/background/fluid-gradient.tsx",
+      "props": []
+    },
     "FolderReveal": {
       "kind": "component",
       "source": "src/motion/surface/folder-reveal.tsx",
@@ -26034,6 +27316,171 @@
     "GaugeTone": {
       "kind": "type",
       "source": "src/quotes/gauge-bar.tsx",
+      "props": []
+    },
+    "GeometricTitle": {
+      "kind": "component",
+      "source": "src/motion/text/geometric-title.tsx",
+      "props": [
+        {
+          "name": "text",
+          "type": "string",
+          "required": true,
+          "description": "Title text: A–Z (lower case drawn as upper case), digits, space and the lettering punctuation."
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "default": "32",
+          "description": "Cap height in px."
+        },
+        {
+          "name": "reveal",
+          "type": "GeometricTitleReveal",
+          "required": false,
+          "default": "'stroke'",
+          "description": "stroke cuts in one stroke at a time, char one glyph at a time, none shows it at once."
+        },
+        {
+          "name": "replayKey",
+          "type": "string | number",
+          "required": false,
+          "description": "Change this to play the entrance again (the text changing also replays it)."
+        },
+        {
+          "name": "stroke",
+          "type": "number",
+          "required": false,
+          "default": "TITLE_STROKE",
+          "description": "Stroke width as a share of the cap height, 0.05–0.5."
+        },
+        {
+          "name": "glyphWidth",
+          "type": "number",
+          "required": false,
+          "description": "Base glyph width as a share of the cap height, 0.25–1.2."
+        },
+        {
+          "name": "chamfer",
+          "type": "number",
+          "required": false,
+          "description": "Corner cut as a share of the cap height, 0–0.3."
+        },
+        {
+          "name": "chamferMode",
+          "type": "ChamferMode",
+          "required": false,
+          "description": "Which corners get the cut."
+        },
+        {
+          "name": "stencil",
+          "type": "number",
+          "required": false,
+          "description": "Stencil gap as a share of the cap height, 0–0.2; 0 is off."
+        },
+        {
+          "name": "tracking",
+          "type": "number",
+          "required": false,
+          "default": "TITLE_TRACKING",
+          "description": "Extra advance in 1/1000 em, −200–1200."
+        },
+        {
+          "name": "slant",
+          "type": "number",
+          "required": false,
+          "description": "Horizontal shear, tan(angle), −0.4–0.4."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class names; the letters are painted in currentColor."
+        }
+      ]
+    },
+    "GeometricTitleProps": {
+      "kind": "type",
+      "source": "src/motion/text/geometric-title.tsx",
+      "props": [
+        {
+          "name": "text",
+          "type": "string",
+          "required": true,
+          "description": "Title text: A–Z (lower case drawn as upper case), digits, space and the lettering punctuation."
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "description": "Cap height in px."
+        },
+        {
+          "name": "reveal",
+          "type": "GeometricTitleReveal",
+          "required": false,
+          "description": "stroke cuts in one stroke at a time, char one glyph at a time, none shows it at once."
+        },
+        {
+          "name": "replayKey",
+          "type": "string | number",
+          "required": false,
+          "description": "Change this to play the entrance again (the text changing also replays it)."
+        },
+        {
+          "name": "stroke",
+          "type": "number",
+          "required": false,
+          "description": "Stroke width as a share of the cap height, 0.05–0.5."
+        },
+        {
+          "name": "glyphWidth",
+          "type": "number",
+          "required": false,
+          "description": "Base glyph width as a share of the cap height, 0.25–1.2."
+        },
+        {
+          "name": "chamfer",
+          "type": "number",
+          "required": false,
+          "description": "Corner cut as a share of the cap height, 0–0.3."
+        },
+        {
+          "name": "chamferMode",
+          "type": "ChamferMode",
+          "required": false,
+          "description": "Which corners get the cut."
+        },
+        {
+          "name": "stencil",
+          "type": "number",
+          "required": false,
+          "description": "Stencil gap as a share of the cap height, 0–0.2; 0 is off."
+        },
+        {
+          "name": "tracking",
+          "type": "number",
+          "required": false,
+          "description": "Extra advance in 1/1000 em, −200–1200."
+        },
+        {
+          "name": "slant",
+          "type": "number",
+          "required": false,
+          "description": "Horizontal shear, tan(angle), −0.4–0.4."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class names; the letters are painted in currentColor."
+        }
+      ]
+    },
+    "GeometricTitleReveal": {
+      "kind": "type",
+      "source": "src/motion/text/geometric-title.tsx",
       "props": []
     },
     "GlassCard": {
@@ -27313,6 +28760,11 @@
     "GridTone": {
       "kind": "type",
       "source": "src/blocks/data-grid/columns.ts",
+      "props": []
+    },
+    "GrowFrom": {
+      "kind": "type",
+      "source": "src/lib/pixel-grow-model.ts",
       "props": []
     },
     "HEAT_LEVELS": {
@@ -28995,6 +30447,291 @@
       "source": "src/blocks/hypothesis-ledger/hypothesis-ledger-model.ts",
       "props": []
     },
+    "IconMotionCard": {
+      "kind": "component",
+      "source": "src/motion/surface/icon-motion-card.tsx",
+      "props": [
+        {
+          "name": "icon",
+          "type": "ReactNode",
+          "required": true,
+          "description": "A stroked SVG icon (e.g."
+        },
+        {
+          "name": "label",
+          "type": "ReactNode",
+          "required": true,
+          "description": "Card title."
+        },
+        {
+          "name": "description",
+          "type": "ReactNode",
+          "required": false,
+          "description": "One line under the title."
+        },
+        {
+          "name": "variant",
+          "type": "IconMotionCardVariant",
+          "required": false,
+          "default": "'outline'",
+          "description": "Card surface: outline, solid or ghost."
+        },
+        {
+          "name": "draw",
+          "type": "IconMotionCardDraw",
+          "required": false,
+          "default": "'both'",
+          "description": "When to draw the icon in."
+        },
+        {
+          "name": "selected",
+          "type": "boolean",
+          "required": false,
+          "description": "Controlled selected state."
+        },
+        {
+          "name": "defaultSelected",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Initial selection when uncontrolled."
+        },
+        {
+          "name": "onSelectedChange",
+          "type": "(selected: boolean) => void",
+          "required": false,
+          "description": "Called with the new selection when the card is clicked."
+        },
+        {
+          "name": "still",
+          "type": "number",
+          "required": false,
+          "description": "Hold the draw-in at a fixed progress (0–1): for docs and screenshots."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class on the card."
+        }
+      ]
+    },
+    "IconMotionCardDraw": {
+      "kind": "type",
+      "source": "src/motion/surface/icon-motion-card.tsx",
+      "props": []
+    },
+    "IconMotionCardProps": {
+      "kind": "type",
+      "source": "src/motion/surface/icon-motion-card.tsx",
+      "props": [
+        {
+          "name": "icon",
+          "type": "ReactNode",
+          "required": true,
+          "description": "A stroked SVG icon (e.g."
+        },
+        {
+          "name": "label",
+          "type": "ReactNode",
+          "required": true,
+          "description": "Card title."
+        },
+        {
+          "name": "description",
+          "type": "ReactNode",
+          "required": false,
+          "description": "One line under the title."
+        },
+        {
+          "name": "variant",
+          "type": "IconMotionCardVariant",
+          "required": false,
+          "description": "Card surface: outline, solid or ghost."
+        },
+        {
+          "name": "draw",
+          "type": "IconMotionCardDraw",
+          "required": false,
+          "description": "When to draw the icon in."
+        },
+        {
+          "name": "selected",
+          "type": "boolean",
+          "required": false,
+          "description": "Controlled selected state."
+        },
+        {
+          "name": "defaultSelected",
+          "type": "boolean",
+          "required": false,
+          "description": "Initial selection when uncontrolled."
+        },
+        {
+          "name": "onSelectedChange",
+          "type": "(selected: boolean) => void",
+          "required": false,
+          "description": "Called with the new selection when the card is clicked."
+        },
+        {
+          "name": "still",
+          "type": "number",
+          "required": false,
+          "description": "Hold the draw-in at a fixed progress (0–1): for docs and screenshots."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class on the card."
+        }
+      ]
+    },
+    "IconMotionCardVariant": {
+      "kind": "type",
+      "source": "src/motion/surface/icon-motion-card.tsx",
+      "props": []
+    },
+    "ImageLoading": {
+      "kind": "component",
+      "source": "src/motion/effect/image-loading.tsx",
+      "props": [
+        {
+          "name": "src",
+          "type": "string",
+          "required": true,
+          "description": "The generated picture (same-origin or data: URL, so its pixels can be read)."
+        },
+        {
+          "name": "alt",
+          "type": "string",
+          "required": true,
+          "description": "Accessible description of the picture."
+        },
+        {
+          "name": "status",
+          "type": "'waiting' | 'done' | 'error'",
+          "required": true,
+          "description": "waiting: the dots breathe; done: develop the picture once decoded; error: stop the dots where they are."
+        },
+        {
+          "name": "pattern",
+          "type": "LoadingPattern",
+          "required": false,
+          "default": "'fbm'",
+          "description": "Which of the nine breathing patterns the dots follow (default fbm)."
+        },
+        {
+          "name": "settings",
+          "type": "Partial<PatternSettings>",
+          "required": false,
+          "description": "Overrides on the pattern's own defaults (pitch, dot size, noise scale, breathing, reveal time, zoom)."
+        },
+        {
+          "name": "period",
+          "type": "number",
+          "required": false,
+          "default": "DEFAULT_PERIOD",
+          "description": "Seconds after which the pattern repeats exactly, at 100% breathing (default 20)."
+        },
+        {
+          "name": "order",
+          "type": "RevealOrder",
+          "required": false,
+          "default": "'dark-first'",
+          "description": "Which dots swell first in the halftone: dark-first (default) or bright-first."
+        },
+        {
+          "name": "onRevealed",
+          "type": "() => void",
+          "required": false,
+          "description": "Called once the picture is fully in."
+        },
+        {
+          "name": "still",
+          "type": "ImageLoadingStill",
+          "required": false,
+          "description": "Draw one fixed frame instead of playing: for docs and screenshots."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class on the frame."
+        }
+      ]
+    },
+    "ImageLoadingProps": {
+      "kind": "type",
+      "source": "src/motion/effect/image-loading.tsx",
+      "props": [
+        {
+          "name": "src",
+          "type": "string",
+          "required": true,
+          "description": "The generated picture (same-origin or data: URL, so its pixels can be read)."
+        },
+        {
+          "name": "alt",
+          "type": "string",
+          "required": true,
+          "description": "Accessible description of the picture."
+        },
+        {
+          "name": "status",
+          "type": "'waiting' | 'done' | 'error'",
+          "required": true,
+          "description": "waiting: the dots breathe; done: develop the picture once decoded; error: stop the dots where they are."
+        },
+        {
+          "name": "pattern",
+          "type": "LoadingPattern",
+          "required": false,
+          "description": "Which of the nine breathing patterns the dots follow (default fbm)."
+        },
+        {
+          "name": "settings",
+          "type": "Partial<PatternSettings>",
+          "required": false,
+          "description": "Overrides on the pattern's own defaults (pitch, dot size, noise scale, breathing, reveal time, zoom)."
+        },
+        {
+          "name": "period",
+          "type": "number",
+          "required": false,
+          "description": "Seconds after which the pattern repeats exactly, at 100% breathing (default 20)."
+        },
+        {
+          "name": "order",
+          "type": "RevealOrder",
+          "required": false,
+          "description": "Which dots swell first in the halftone: dark-first (default) or bright-first."
+        },
+        {
+          "name": "onRevealed",
+          "type": "() => void",
+          "required": false,
+          "description": "Called once the picture is fully in."
+        },
+        {
+          "name": "still",
+          "type": "ImageLoadingStill",
+          "required": false,
+          "description": "Draw one fixed frame instead of playing: for docs and screenshots."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class on the frame."
+        }
+      ]
+    },
+    "ImageLoadingStill": {
+      "kind": "type",
+      "source": "src/motion/effect/image-loading.tsx",
+      "props": []
+    },
     "InfiniteSlider": {
       "kind": "component",
       "source": "src/katana/infinite-slider.tsx",
@@ -30388,6 +32125,11 @@
       "source": "src/lib/live.ts",
       "props": []
     },
+    "LOADING_PATTERNS": {
+      "kind": "value",
+      "source": "src/lib/image-loading-model.ts",
+      "props": []
+    },
     "LOADING_TIMEOUT_MS": {
       "kind": "value",
       "source": "src/katana/loading-gate.ts",
@@ -31617,6 +33359,138 @@
       "source": "src/blocks/system-monitor/system-monitor-model.ts",
       "props": []
     },
+    "LiquidGlass": {
+      "kind": "component",
+      "source": "src/motion/surface/liquid-glass.tsx",
+      "props": [
+        {
+          "name": "radius",
+          "type": "number",
+          "required": false,
+          "default": "DEFAULT_RADIUS",
+          "description": "Corner radius in px (default 24)."
+        },
+        {
+          "name": "n",
+          "type": "number",
+          "required": false,
+          "default": "DEFAULT_EXPONENT",
+          "description": "Superellipse exponent of the corners, shared by the CSS corner and the refraction map (default 2^1.25)."
+        },
+        {
+          "name": "padding",
+          "type": "number",
+          "required": false,
+          "default": "DEFAULT_PADDING",
+          "description": "Inner padding in px (default 16)."
+        },
+        {
+          "name": "bezel",
+          "type": "number",
+          "required": false,
+          "description": "Width of the refracting rim in px (default min(44, short side / 3.5), at least 4)."
+        },
+        {
+          "name": "refraction",
+          "type": "number",
+          "required": false,
+          "description": "Largest refraction shift in px, reached at the outer edge (default 0.75 × bezel)."
+        },
+        {
+          "name": "ior",
+          "type": "number",
+          "required": false,
+          "default": "DEFAULT_IOR",
+          "description": "Index of refraction of the glass (default 1.5)."
+        },
+        {
+          "name": "blur",
+          "type": "number",
+          "required": false,
+          "default": "DEFAULT_BLUR",
+          "description": "Backdrop blur in px under the lens (default 2; the plain-glass fallback adds 12)."
+        },
+        {
+          "name": "legibility",
+          "type": "number",
+          "required": false,
+          "default": "4.5",
+          "description": "Minimum text contrast the tint layer guarantees on any backdrop (default 4.5; 0 turns the tint off)."
+        },
+        {
+          "name": "lens",
+          "type": "LiquidGlassLens",
+          "required": false,
+          "default": "'auto'",
+          "description": "'auto' refracts where the browser can; 'off' always draws plain frosted glass."
+        }
+      ]
+    },
+    "LiquidGlassLens": {
+      "kind": "type",
+      "source": "src/motion/surface/liquid-glass.tsx",
+      "props": []
+    },
+    "LiquidGlassProps": {
+      "kind": "type",
+      "source": "src/motion/surface/liquid-glass.tsx",
+      "props": [
+        {
+          "name": "radius",
+          "type": "number",
+          "required": false,
+          "description": "Corner radius in px (default 24)."
+        },
+        {
+          "name": "n",
+          "type": "number",
+          "required": false,
+          "description": "Superellipse exponent of the corners, shared by the CSS corner and the refraction map (default 2^1.25)."
+        },
+        {
+          "name": "padding",
+          "type": "number",
+          "required": false,
+          "description": "Inner padding in px (default 16)."
+        },
+        {
+          "name": "bezel",
+          "type": "number",
+          "required": false,
+          "description": "Width of the refracting rim in px (default min(44, short side / 3.5), at least 4)."
+        },
+        {
+          "name": "refraction",
+          "type": "number",
+          "required": false,
+          "description": "Largest refraction shift in px, reached at the outer edge (default 0.75 × bezel)."
+        },
+        {
+          "name": "ior",
+          "type": "number",
+          "required": false,
+          "description": "Index of refraction of the glass (default 1.5)."
+        },
+        {
+          "name": "blur",
+          "type": "number",
+          "required": false,
+          "description": "Backdrop blur in px under the lens (default 2; the plain-glass fallback adds 12)."
+        },
+        {
+          "name": "legibility",
+          "type": "number",
+          "required": false,
+          "description": "Minimum text contrast the tint layer guarantees on any backdrop (default 4.5; 0 turns the tint off)."
+        },
+        {
+          "name": "lens",
+          "type": "LiquidGlassLens",
+          "required": false,
+          "description": "'auto' refracts where the browser can; 'off' always draws plain frosted glass."
+        }
+      ]
+    },
     "LiquidMetal": {
       "kind": "component",
       "source": "src/motion/background/liquid-metal.tsx",
@@ -32138,6 +34012,11 @@
           "description": ""
         }
       ]
+    },
+    "LoadingPattern": {
+      "kind": "type",
+      "source": "src/lib/image-loading-model.ts",
+      "props": []
     },
     "LoadingPhase": {
       "kind": "type",
@@ -34593,6 +36472,125 @@
       "kind": "component",
       "source": "src/primitives/menubar.tsx",
       "props": []
+    },
+    "MessageBubble": {
+      "kind": "component",
+      "source": "src/motion/surface/message-bubble.tsx",
+      "props": [
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true,
+          "description": "The message content: text, links, emoji or any inline node."
+        },
+        {
+          "name": "side",
+          "type": "BubbleSide",
+          "required": false,
+          "default": "'start'",
+          "description": "start: the other party (tail bottom-left); end: you (tail bottom-right)."
+        },
+        {
+          "name": "material",
+          "type": "MessageBubbleMaterial",
+          "required": false,
+          "default": "'solid'",
+          "description": "solid fill, frosted glass, or a hairline outline."
+        },
+        {
+          "name": "position",
+          "type": "BubblePosition",
+          "required": false,
+          "default": "'single'",
+          "description": "Place inside a run of consecutive messages; joined corners shrink and only the last one has a tail."
+        },
+        {
+          "name": "tail",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Draw the tail on single / last bubbles (default true)."
+        },
+        {
+          "name": "appear",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Pop in from the tail tip on mount (default true)."
+        },
+        {
+          "name": "index",
+          "type": "number",
+          "required": false,
+          "default": "0",
+          "description": "Stagger step inside a group: the pop starts index × --stagger later."
+        },
+        {
+          "name": "still",
+          "type": "number",
+          "required": false,
+          "description": "Draw one fixed frame of the pop (0–1) instead of playing: for docs and screenshots."
+        }
+      ]
+    },
+    "MessageBubbleMaterial": {
+      "kind": "type",
+      "source": "src/motion/surface/message-bubble.tsx",
+      "props": []
+    },
+    "MessageBubbleProps": {
+      "kind": "type",
+      "source": "src/motion/surface/message-bubble.tsx",
+      "props": [
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true,
+          "description": "The message content: text, links, emoji or any inline node."
+        },
+        {
+          "name": "side",
+          "type": "BubbleSide",
+          "required": false,
+          "description": "start: the other party (tail bottom-left); end: you (tail bottom-right)."
+        },
+        {
+          "name": "material",
+          "type": "MessageBubbleMaterial",
+          "required": false,
+          "description": "solid fill, frosted glass, or a hairline outline."
+        },
+        {
+          "name": "position",
+          "type": "BubblePosition",
+          "required": false,
+          "description": "Place inside a run of consecutive messages; joined corners shrink and only the last one has a tail."
+        },
+        {
+          "name": "tail",
+          "type": "boolean",
+          "required": false,
+          "description": "Draw the tail on single / last bubbles (default true)."
+        },
+        {
+          "name": "appear",
+          "type": "boolean",
+          "required": false,
+          "description": "Pop in from the tail tip on mount (default true)."
+        },
+        {
+          "name": "index",
+          "type": "number",
+          "required": false,
+          "description": "Stagger step inside a group: the pop starts index × --stagger later."
+        },
+        {
+          "name": "still",
+          "type": "number",
+          "required": false,
+          "description": "Draw one fixed frame of the pop (0–1) instead of playing: for docs and screenshots."
+        }
+      ]
     },
     "Meter": {
       "kind": "component",
@@ -40395,6 +42393,11 @@
       "source": "src/blocks/panel-tabs/panel-tabs.tsx",
       "props": []
     },
+    "PATTERN_SETTINGS": {
+      "kind": "value",
+      "source": "src/lib/image-loading-model.ts",
+      "props": []
+    },
     "PagePreloader": {
       "kind": "component",
       "source": "src/katana/page-preloader.tsx",
@@ -42606,6 +44609,48 @@
         }
       ]
     },
+    "PatternSettings": {
+      "kind": "type",
+      "source": "src/lib/image-loading-model.ts",
+      "props": [
+        {
+          "name": "breathing",
+          "type": "number",
+          "required": true,
+          "description": "呼吸速度倍数（1 = 100%）。"
+        },
+        {
+          "name": "revealMs",
+          "type": "number",
+          "required": true,
+          "description": "显影时长（ms），组件按 --dur-enter 折算。"
+        },
+        {
+          "name": "pitch",
+          "type": "number",
+          "required": true,
+          "description": "点距 px。"
+        },
+        {
+          "name": "dotSize",
+          "type": "number",
+          "required": true,
+          "description": "点最大半径占点距的比例。"
+        },
+        {
+          "name": "scale",
+          "type": "number",
+          "required": true,
+          "description": "噪声尺度 px。"
+        },
+        {
+          "name": "zoom",
+          "type": "number",
+          "required": true,
+          "description": "出图时放大多少（0.1 = 10%）。"
+        }
+      ]
+    },
     "PeerCards": {
       "kind": "component",
       "source": "src/quotes/peer-cards.tsx",
@@ -44198,6 +46243,168 @@
       "kind": "type",
       "source": "src/motion/background/pixel-flow-field.tsx",
       "props": []
+    },
+    "PixelGrow": {
+      "kind": "component",
+      "source": "src/motion/effect/pixel-grow.tsx",
+      "props": [
+        {
+          "name": "art",
+          "type": "readonly string[]",
+          "required": true,
+          "description": "The picture as rows of characters; '.' and space are empty, every other character is a colour key."
+        },
+        {
+          "name": "palette",
+          "type": "Readonly<Record<string, string>>",
+          "required": true,
+          "description": "Colour for each character: any CSS colour, preferably a token such as var(--accent)."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Accessible description of the picture."
+        },
+        {
+          "name": "from",
+          "type": "GrowFrom",
+          "required": false,
+          "default": "'bottom'",
+          "description": "Where growth starts: the cell nearest that edge, or the centre (default bottom)."
+        },
+        {
+          "name": "cell",
+          "type": "number",
+          "required": false,
+          "default": "DEFAULT_CELL",
+          "description": "Cell size in CSS px (default 12)."
+        },
+        {
+          "name": "pace",
+          "type": "number",
+          "required": false,
+          "default": "1",
+          "description": "Multiplier on the --stagger token between two cells (default 1)."
+        },
+        {
+          "name": "showOrder",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Print each cell's place in the order on it, blueprint style."
+        },
+        {
+          "name": "grid",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Draw the background grid."
+        },
+        {
+          "name": "sound",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Play a short note per cell, pitch rising with the step (default off)."
+        },
+        {
+          "name": "still",
+          "type": "number",
+          "required": false,
+          "description": "Show the first fraction (0–1) of cells, fixed: for docs and screenshots."
+        },
+        {
+          "name": "onGrown",
+          "type": "() => void",
+          "required": false,
+          "description": "Called once the last cell has appeared."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class on the frame."
+        }
+      ]
+    },
+    "PixelGrowProps": {
+      "kind": "type",
+      "source": "src/motion/effect/pixel-grow.tsx",
+      "props": [
+        {
+          "name": "art",
+          "type": "readonly string[]",
+          "required": true,
+          "description": "The picture as rows of characters; '.' and space are empty, every other character is a colour key."
+        },
+        {
+          "name": "palette",
+          "type": "Readonly<Record<string, string>>",
+          "required": true,
+          "description": "Colour for each character: any CSS colour, preferably a token such as var(--accent)."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Accessible description of the picture."
+        },
+        {
+          "name": "from",
+          "type": "GrowFrom",
+          "required": false,
+          "description": "Where growth starts: the cell nearest that edge, or the centre (default bottom)."
+        },
+        {
+          "name": "cell",
+          "type": "number",
+          "required": false,
+          "description": "Cell size in CSS px (default 12)."
+        },
+        {
+          "name": "pace",
+          "type": "number",
+          "required": false,
+          "description": "Multiplier on the --stagger token between two cells (default 1)."
+        },
+        {
+          "name": "showOrder",
+          "type": "boolean",
+          "required": false,
+          "description": "Print each cell's place in the order on it, blueprint style."
+        },
+        {
+          "name": "grid",
+          "type": "boolean",
+          "required": false,
+          "description": "Draw the background grid."
+        },
+        {
+          "name": "sound",
+          "type": "boolean",
+          "required": false,
+          "description": "Play a short note per cell, pitch rising with the step (default off)."
+        },
+        {
+          "name": "still",
+          "type": "number",
+          "required": false,
+          "description": "Show the first fraction (0–1) of cells, fixed: for docs and screenshots."
+        },
+        {
+          "name": "onGrown",
+          "type": "() => void",
+          "required": false,
+          "description": "Called once the last cell has appeared."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class on the frame."
+        }
+      ]
     },
     "PlanStatus": {
       "kind": "type",
@@ -53318,6 +55525,110 @@
       "source": "src/primitives/scroll-area.tsx",
       "props": []
     },
+    "ScrollCards": {
+      "kind": "component",
+      "source": "src/motion/effect/scroll-cards.tsx",
+      "props": [
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true,
+          "description": "The cards, in order."
+        },
+        {
+          "name": "mode",
+          "type": "ScrollCardsMode",
+          "required": false,
+          "default": "'stack'",
+          "description": "How scroll progress maps to the cards: stack, fan, depth, carousel or parallax."
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "default": "DEFAULT_HEIGHT",
+          "description": "Height of the scrolling box (px)."
+        },
+        {
+          "name": "cardWidth",
+          "type": "number",
+          "required": false,
+          "default": "DEFAULT_CARD",
+          "description": "Card width (px)."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name of the scroll region (it is focusable so arrow keys scroll it)."
+        },
+        {
+          "name": "still",
+          "type": "number",
+          "required": false,
+          "description": "Pin the scroll progress (0–1) instead of following the scroll: for docs and screenshots."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class on the scroll container."
+        }
+      ]
+    },
+    "ScrollCardsMode": {
+      "kind": "type",
+      "source": "src/lib/scroll-card-maps.ts",
+      "props": []
+    },
+    "ScrollCardsProps": {
+      "kind": "type",
+      "source": "src/motion/effect/scroll-cards.tsx",
+      "props": [
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true,
+          "description": "The cards, in order."
+        },
+        {
+          "name": "mode",
+          "type": "ScrollCardsMode",
+          "required": false,
+          "description": "How scroll progress maps to the cards: stack, fan, depth, carousel or parallax."
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "description": "Height of the scrolling box (px)."
+        },
+        {
+          "name": "cardWidth",
+          "type": "number",
+          "required": false,
+          "description": "Card width (px)."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name of the scroll region (it is focusable so arrow keys scroll it)."
+        },
+        {
+          "name": "still",
+          "type": "number",
+          "required": false,
+          "description": "Pin the scroll progress (0–1) instead of following the scroll: for docs and screenshots."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class on the scroll container."
+        }
+      ]
+    },
     "ScrollImageReveal": {
       "kind": "component",
       "source": "src/motion/effect/scroll-image-reveal.tsx",
@@ -54415,6 +56726,137 @@
           "description": "Extra class names."
         }
       ]
+    },
+    "SegmentCounter": {
+      "kind": "component",
+      "source": "src/motion/text/segment-counter.tsx",
+      "props": [
+        {
+          "name": "value",
+          "type": "string | number",
+          "required": true,
+          "description": "The value shown; numbers are drawn with String(value)."
+        },
+        {
+          "name": "segments",
+          "type": "SegmentMode",
+          "required": false,
+          "default": "7",
+          "description": "7 draws digits, minus, underscore, colon and point; 14 adds A–Z and + / *."
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "default": "32",
+          "description": "Digit height in px."
+        },
+        {
+          "name": "transition",
+          "type": "SegmentTransition",
+          "required": false,
+          "default": "'cut'",
+          "description": "cut switches every changed segment in one frame; sequential switches them one after another, one --stagger apart."
+        },
+        {
+          "name": "ghost",
+          "type": "number",
+          "required": false,
+          "default": "DEFAULT_GHOST",
+          "description": "Opacity of the unlit segments, 0–1; 0 hides them."
+        },
+        {
+          "name": "slats",
+          "type": "number",
+          "required": false,
+          "default": "0",
+          "description": "Horizontal louvre slats across the digit height; 0 is none."
+        },
+        {
+          "name": "shape",
+          "type": "Partial<SegmentShape>",
+          "required": false,
+          "description": "Glyph shape overrides (shares of the digit height); slant is tan of the lean."
+        },
+        {
+          "name": "live",
+          "type": "'off' | 'polite' | 'assertive'",
+          "required": false,
+          "default": "'off'",
+          "description": "Announce changes to screen readers: polite or assertive; off (default) keeps quiet."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class names for the root."
+        }
+      ]
+    },
+    "SegmentCounterProps": {
+      "kind": "type",
+      "source": "src/motion/text/segment-counter.tsx",
+      "props": [
+        {
+          "name": "value",
+          "type": "string | number",
+          "required": true,
+          "description": "The value shown; numbers are drawn with String(value)."
+        },
+        {
+          "name": "segments",
+          "type": "SegmentMode",
+          "required": false,
+          "description": "7 draws digits, minus, underscore, colon and point; 14 adds A–Z and + / *."
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "description": "Digit height in px."
+        },
+        {
+          "name": "transition",
+          "type": "SegmentTransition",
+          "required": false,
+          "description": "cut switches every changed segment in one frame; sequential switches them one after another, one --stagger apart."
+        },
+        {
+          "name": "ghost",
+          "type": "number",
+          "required": false,
+          "description": "Opacity of the unlit segments, 0–1; 0 hides them."
+        },
+        {
+          "name": "slats",
+          "type": "number",
+          "required": false,
+          "description": "Horizontal louvre slats across the digit height; 0 is none."
+        },
+        {
+          "name": "shape",
+          "type": "Partial<SegmentShape>",
+          "required": false,
+          "description": "Glyph shape overrides (shares of the digit height); slant is tan of the lean."
+        },
+        {
+          "name": "live",
+          "type": "'off' | 'polite' | 'assertive'",
+          "required": false,
+          "description": "Announce changes to screen readers: polite or assertive; off (default) keeps quiet."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class names for the root."
+        }
+      ]
+    },
+    "SegmentTransition": {
+      "kind": "type",
+      "source": "src/motion/text/segment-counter.tsx",
+      "props": []
     },
     "Select": {
       "kind": "component",
@@ -55879,6 +58321,168 @@
         }
       ]
     },
+    "ShockwaveRing": {
+      "kind": "component",
+      "source": "src/motion/effect/shockwave-ring.tsx",
+      "props": [
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Content the waves play over."
+        },
+        {
+          "name": "rings",
+          "type": "number",
+          "required": false,
+          "default": "1",
+          "description": "Rings per wave, 1–4; later rings start later and carry less energy."
+        },
+        {
+          "name": "thickness",
+          "type": "number",
+          "required": false,
+          "default": "DEFAULT_THICKNESS",
+          "description": "Starting thickness in px (the ring is born as a dot of this radius)."
+        },
+        {
+          "name": "maxRadius",
+          "type": "number",
+          "required": false,
+          "description": "Final radius in px; defaults to the distance from the origin to the farthest corner."
+        },
+        {
+          "name": "color",
+          "type": "string",
+          "required": false,
+          "default": "'var(--accent)'",
+          "description": "Ring colour: any CSS colour or var(--token)."
+        },
+        {
+          "name": "refract",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Distort the content under the wave (SVG displacement map)."
+        },
+        {
+          "name": "clickable",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Fire a wave from a pointer press on the area."
+        },
+        {
+          "name": "trigger",
+          "type": "string | number",
+          "required": false,
+          "description": "When this value changes, a wave fires from origin."
+        },
+        {
+          "name": "origin",
+          "type": "[number, number]",
+          "required": false,
+          "default": "CENTER",
+          "description": "Where trigger waves start, as fractions of the box (0–1)."
+        },
+        {
+          "name": "onWave",
+          "type": "() => void",
+          "required": false,
+          "description": "Called when a wave starts."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra classes for the wrapper."
+        },
+        {
+          "name": "still",
+          "type": "{ progress: number; origin?: [number, number] }",
+          "required": false,
+          "description": "Draw one fixed frame (overall progress 0–1) instead of playing: for docs and screenshots."
+        }
+      ]
+    },
+    "ShockwaveRingProps": {
+      "kind": "type",
+      "source": "src/motion/effect/shockwave-ring.tsx",
+      "props": [
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Content the waves play over."
+        },
+        {
+          "name": "rings",
+          "type": "number",
+          "required": false,
+          "description": "Rings per wave, 1–4; later rings start later and carry less energy."
+        },
+        {
+          "name": "thickness",
+          "type": "number",
+          "required": false,
+          "description": "Starting thickness in px (the ring is born as a dot of this radius)."
+        },
+        {
+          "name": "maxRadius",
+          "type": "number",
+          "required": false,
+          "description": "Final radius in px; defaults to the distance from the origin to the farthest corner."
+        },
+        {
+          "name": "color",
+          "type": "string",
+          "required": false,
+          "description": "Ring colour: any CSS colour or var(--token)."
+        },
+        {
+          "name": "refract",
+          "type": "boolean",
+          "required": false,
+          "description": "Distort the content under the wave (SVG displacement map)."
+        },
+        {
+          "name": "clickable",
+          "type": "boolean",
+          "required": false,
+          "description": "Fire a wave from a pointer press on the area."
+        },
+        {
+          "name": "trigger",
+          "type": "string | number",
+          "required": false,
+          "description": "When this value changes, a wave fires from origin."
+        },
+        {
+          "name": "origin",
+          "type": "[number, number]",
+          "required": false,
+          "description": "Where trigger waves start, as fractions of the box (0–1)."
+        },
+        {
+          "name": "onWave",
+          "type": "() => void",
+          "required": false,
+          "description": "Called when a wave starts."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra classes for the wrapper."
+        },
+        {
+          "name": "still",
+          "type": "{ progress: number; origin?: [number, number] }",
+          "required": false,
+          "description": "Draw one fixed frame (overall progress 0–1) instead of playing: for docs and screenshots."
+        }
+      ]
+    },
     "ShortcutRecorder": {
       "kind": "component",
       "source": "src/patterns/shortcut-recorder.tsx",
@@ -56701,6 +59305,117 @@
           "required": false,
           "default": "false",
           "description": "Fill the panel body with one table row height per line."
+        }
+      ]
+    },
+    "SlashWipe": {
+      "kind": "component",
+      "source": "src/motion/transition/slash-wipe.tsx",
+      "props": [
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true,
+          "description": "Content after the transition; swapped when the bands fully cover the box."
+        },
+        {
+          "name": "transitionKey",
+          "type": "string | number",
+          "required": true,
+          "description": "When this value changes, the wipe plays and children replaces the old content."
+        },
+        {
+          "name": "bands",
+          "type": "number",
+          "required": false,
+          "default": "DEFAULT_BANDS",
+          "description": "Number of 45° bands, 1–24."
+        },
+        {
+          "name": "direction",
+          "type": "SlashDirection",
+          "required": false,
+          "default": "'right'",
+          "description": "right sweeps from the top-left corner to the bottom-right; left the other way."
+        },
+        {
+          "name": "color",
+          "type": "string",
+          "required": false,
+          "default": "'var(--accent)'",
+          "description": "Band colour: any CSS colour or var(--token)."
+        },
+        {
+          "name": "onRest",
+          "type": "() => void",
+          "required": false,
+          "description": "Called once the new content is in place and the bands are gone."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra classes for the wrapper."
+        },
+        {
+          "name": "still",
+          "type": "{ phase: SlashPhase; progress: number }",
+          "required": false,
+          "description": "Draw one fixed frame (phase and progress 0–1) instead of playing: for docs and screenshots."
+        }
+      ]
+    },
+    "SlashWipeProps": {
+      "kind": "type",
+      "source": "src/motion/transition/slash-wipe.tsx",
+      "props": [
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true,
+          "description": "Content after the transition; swapped when the bands fully cover the box."
+        },
+        {
+          "name": "transitionKey",
+          "type": "string | number",
+          "required": true,
+          "description": "When this value changes, the wipe plays and children replaces the old content."
+        },
+        {
+          "name": "bands",
+          "type": "number",
+          "required": false,
+          "description": "Number of 45° bands, 1–24."
+        },
+        {
+          "name": "direction",
+          "type": "SlashDirection",
+          "required": false,
+          "description": "right sweeps from the top-left corner to the bottom-right; left the other way."
+        },
+        {
+          "name": "color",
+          "type": "string",
+          "required": false,
+          "description": "Band colour: any CSS colour or var(--token)."
+        },
+        {
+          "name": "onRest",
+          "type": "() => void",
+          "required": false,
+          "description": "Called once the new content is in place and the bands are gone."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra classes for the wrapper."
+        },
+        {
+          "name": "still",
+          "type": "{ phase: SlashPhase; progress: number }",
+          "required": false,
+          "description": "Draw one fixed frame (phase and progress 0–1) instead of playing: for docs and screenshots."
         }
       ]
     },
@@ -63190,6 +65905,97 @@
         }
       ]
     },
+    "TactilePress": {
+      "kind": "component",
+      "source": "src/motion/surface/tactile-press.tsx",
+      "props": [
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true,
+          "description": "The clickable element(s) inside, e.g."
+        },
+        {
+          "name": "variant",
+          "type": "TactileVariant",
+          "required": false,
+          "default": "'raised'",
+          "description": "raised: soft drop shadow; keycap: a hard extruded side; soft: neumorphic, pressing turns it into an inset."
+        },
+        {
+          "name": "light",
+          "type": "number",
+          "required": false,
+          "default": "DEFAULT_LIGHT_DEG",
+          "description": "Where the light comes from, degrees clockwise from straight up (default 330, top-left)."
+        },
+        {
+          "name": "pressed",
+          "type": "boolean",
+          "required": false,
+          "description": "Show the pressed state without pressing: for docs and screenshots."
+        },
+        {
+          "name": "radius",
+          "type": "string",
+          "required": false,
+          "description": "Corner radius of the shell; defaults to the control radius."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class on the outer wrapper."
+        }
+      ]
+    },
+    "TactilePressProps": {
+      "kind": "type",
+      "source": "src/motion/surface/tactile-press.tsx",
+      "props": [
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true,
+          "description": "The clickable element(s) inside, e.g."
+        },
+        {
+          "name": "variant",
+          "type": "TactileVariant",
+          "required": false,
+          "description": "raised: soft drop shadow; keycap: a hard extruded side; soft: neumorphic, pressing turns it into an inset."
+        },
+        {
+          "name": "light",
+          "type": "number",
+          "required": false,
+          "description": "Where the light comes from, degrees clockwise from straight up (default 330, top-left)."
+        },
+        {
+          "name": "pressed",
+          "type": "boolean",
+          "required": false,
+          "description": "Show the pressed state without pressing: for docs and screenshots."
+        },
+        {
+          "name": "radius",
+          "type": "string",
+          "required": false,
+          "description": "Corner radius of the shell; defaults to the control radius."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class on the outer wrapper."
+        }
+      ]
+    },
+    "TactileVariant": {
+      "kind": "type",
+      "source": "src/lib/tactile-light.ts",
+      "props": []
+    },
     "Tag": {
       "kind": "component",
       "source": "src/katana/tag.tsx",
@@ -63745,6 +66551,193 @@
           "type": "Maybe",
           "required": true,
           "description": "Taker sell volume."
+        }
+      ]
+    },
+    "TargetLock": {
+      "kind": "component",
+      "source": "src/motion/effect/target-lock.tsx",
+      "props": [
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true,
+          "description": "The element to lock on."
+        },
+        {
+          "name": "active",
+          "type": "boolean",
+          "required": false,
+          "description": "Controlled: lock while true."
+        },
+        {
+          "name": "replayKey",
+          "type": "string | number",
+          "required": false,
+          "description": "Changing this replays the lock while active."
+        },
+        {
+          "name": "bracketSteps",
+          "type": "number",
+          "required": false,
+          "default": "LOCK_BRACKET_STEPS",
+          "description": "Frames the brackets take to close in."
+        },
+        {
+          "name": "beamSteps",
+          "type": "number",
+          "required": false,
+          "default": "LOCK_BEAM_STEPS",
+          "description": "Frames the scan beam takes to rise."
+        },
+        {
+          "name": "startGap",
+          "type": "number",
+          "required": false,
+          "default": "LOCK_START_GAP",
+          "description": "Bracket distance from the box at frame 0, px."
+        },
+        {
+          "name": "pixel",
+          "type": "number",
+          "required": false,
+          "default": "LOCK_PIXEL",
+          "description": "Pixel grid, px: bracket positions, beam rows and glitch blocks snap to it."
+        },
+        {
+          "name": "glitch",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Occasional pixel blocks and hairlines once locked."
+        },
+        {
+          "name": "seed",
+          "type": "number",
+          "required": false,
+          "default": "1",
+          "description": "Seed for the beam edge and the glitches."
+        },
+        {
+          "name": "color",
+          "type": "string",
+          "required": false,
+          "default": "'var(--accent)'",
+          "description": "Bracket and beam colour: any CSS colour or var(--token)."
+        },
+        {
+          "name": "tag",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Small tag shown above the top-left bracket once locked."
+        },
+        {
+          "name": "onLock",
+          "type": "() => void",
+          "required": false,
+          "description": "Called once the lock completes."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra classes for the wrapper."
+        },
+        {
+          "name": "still",
+          "type": "{ frame: number }",
+          "required": false,
+          "description": "Draw this frame instead of playing: for docs and screenshots."
+        }
+      ]
+    },
+    "TargetLockProps": {
+      "kind": "type",
+      "source": "src/motion/effect/target-lock.tsx",
+      "props": [
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true,
+          "description": "The element to lock on."
+        },
+        {
+          "name": "active",
+          "type": "boolean",
+          "required": false,
+          "description": "Controlled: lock while true."
+        },
+        {
+          "name": "replayKey",
+          "type": "string | number",
+          "required": false,
+          "description": "Changing this replays the lock while active."
+        },
+        {
+          "name": "bracketSteps",
+          "type": "number",
+          "required": false,
+          "description": "Frames the brackets take to close in."
+        },
+        {
+          "name": "beamSteps",
+          "type": "number",
+          "required": false,
+          "description": "Frames the scan beam takes to rise."
+        },
+        {
+          "name": "startGap",
+          "type": "number",
+          "required": false,
+          "description": "Bracket distance from the box at frame 0, px."
+        },
+        {
+          "name": "pixel",
+          "type": "number",
+          "required": false,
+          "description": "Pixel grid, px: bracket positions, beam rows and glitch blocks snap to it."
+        },
+        {
+          "name": "glitch",
+          "type": "boolean",
+          "required": false,
+          "description": "Occasional pixel blocks and hairlines once locked."
+        },
+        {
+          "name": "seed",
+          "type": "number",
+          "required": false,
+          "description": "Seed for the beam edge and the glitches."
+        },
+        {
+          "name": "color",
+          "type": "string",
+          "required": false,
+          "description": "Bracket and beam colour: any CSS colour or var(--token)."
+        },
+        {
+          "name": "tag",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Small tag shown above the top-left bracket once locked."
+        },
+        {
+          "name": "onLock",
+          "type": "() => void",
+          "required": false,
+          "description": "Called once the lock completes."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra classes for the wrapper."
+        },
+        {
+          "name": "still",
+          "type": "{ frame: number }",
+          "required": false,
+          "description": "Draw this frame instead of playing: for docs and screenshots."
         }
       ]
     },

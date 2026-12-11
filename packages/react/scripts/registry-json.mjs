@@ -24,6 +24,38 @@ const INTERNAL = {
     '动效驱动层（#409）：全库一个可注入的时钟（raf / manual，step / seek），anime.js 5、GSAP、dotLottie、motion 都由它推；动效令牌导出成各引擎的缓动与时长；同一属性只归一家引擎的运行时检查；减少动态效果统一落终态；轨迹测试工具。',
   'lottie-animation':
     'LottieAnimation（实验出口 labs）：设计师交付的 Lottie / dotLottie 矢量动画，由动效驱动层的时钟推，减少动态效果时停在最后一帧；运行时选型待定（#405）。',
+  'continuous-corners-model':
+    '连续圆角的超椭圆轮廓（|x|^n + |y|^n = 1，n = 2 是圆角矩形）、描边路径、corner-shape 的 K = log2 n 与嵌套圆角 r = max(0, R − p)，ContinuousCorners 与 LiquidGlass 用。',
+  'liquid-glass-model':
+    '液态玻璃的折射位移图（凸面高度场 → 法线 → 斯涅尔定律，最外沿等于设定的最大位移、往里单调减到 0）与着色层的最小不透明度（任意背景上文字对比度达标），LiquidGlass 用。',
+  'drag-ripple-model':
+    '拖拽重排的数：原槽位收起、按原中线算落点、落点线位置、随距离衰减的涟漪位移（A × 0.7^n），以及只挪被拖项的重排，DragRipple 用。',
+  'image-loading-model':
+    '生成图加载的九种点阵呼吸图案（亮度在 [0, 1]、按设定周期精确重复）与半调显影的网点半径（单调变大、完成时铺满），ImageLoading 用。',
+  'pixel-grow-model':
+    '像素生长的顺序：8 邻接广度优先的步数、同一步按角度、不连通块的接续，以及按步数升的五声音阶，PixelGrow 用。',
+  'book-hinge': '书页铰链的姿态：翻开角、书脊折痕、投影与背面暗化，以及翻过 90° 后的居中平移量，BookCard 用。',
+  'bubble-shape': '消息气泡的圆角、尾巴几何与弹出原点（尾尖），MessageBubble 用。',
+  'card-exit-model': '卡片离场的四种方式与收高：离场后列表总高度守恒，CardExit 用。',
+  'css-duration': '把元素上的时长令牌（--dur-*、--stagger）读成秒，JS 驱动的动效跟着主题与减少动态效果走。',
+  'depth-ring-model': '环形卡片的等角分布、吸附到最近一张与随距离单调的模糊和变暗，DepthRing 用。',
+  'dot-reveal-model': '点阵等待的环形相位与显影阈值（随时间单调下降、最后全亮），DotReveal 用。',
+  'fluid-field': '带种子的两层域扭曲噪声场与分段 smoothstep 调色，FluidGradient 用。',
+  'scroll-card-maps':
+    '五种滚动映射（stack、fan、depth、carousel、parallax）：进度到 transform 的纯函数与 WAAPI 关键帧，ScrollCards 用。',
+  shockwave: '冲击波环的半径、厚度与能量守恒衰减，ShockwaveRing 用。',
+  'stroke-draw': '描边绘入：dasharray 等于路径长度、按段错峰，IconMotionCard 用。',
+  'tactile-light': '拟物按压的光向、投影与按下位移（位移等于阴影高度差），TactilePress 用。',
+  'target-lock-model': '四角括号收拢到目标框与扫描光柱的帧数，TargetLock 用。',
+  'contour-math': '带种子的梯度噪声高度场与行进方块等高线（移植自 design-pipeline 的 contours.cjs），ContourField 用。',
+  'ground-camera': '针孔相机投影、可见地面范围与方格线位置（移植自 design-pipeline 的 camera.cjs），ChartGround 用。',
+  'segment-glyphs':
+    '七段与十四段的段表、段几何与变值差异段（七段移植自 design-pipeline 的 segments.cjs），SegmentCounter 用。',
+  'slash-bands': '45° 斜带转场的几何：错峰进度、带多边形与覆盖面积的闭式解，SlashWipe 用。',
+  'lettering-engine':
+    '几何工业字引擎（移植自 design-pipeline 的 lettering.cjs）：笔画骨架加粗、切角、字距，Lettering 与 GeometricTitle 用。',
+  lettering:
+    '几何工业字的 SVG 件（画不出的字符回退成文字），GeometricTitle 用来回退；它的文档页随 HUD 一组（#376）合并。',
   continuity:
     '连续性的共用小件：键盘触发的展开、切换不播过渡（keyboardInstant 在宿主上挂 data-instant，指针按下摘掉），Accordion、Collapsible、Tabs 共用。',
   'trigger-morph':
