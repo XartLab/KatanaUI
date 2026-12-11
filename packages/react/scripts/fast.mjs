@@ -130,7 +130,12 @@ process.stdout.write(`改动 ${changed.length} 个文件\n`)
 
 // 删掉的文件（含改名的旧名）不交给 lint：文件不在了。它的影响由类型检查和单测去查。
 const lintable = changed.filter(
-  (f) => /\.(m?[jt]sx?|css|json)$/.test(f) && !f.startsWith('.pixelgate/') && existsSync(join(pkgDir, f)),
+  (f) =>
+    /\.(m?[jt]sx?|css|json)$/.test(f) &&
+    !f.startsWith('.pixelgate/') &&
+    // 生成物（接口快照、体积预算，vite.config 的 fmt / lint 忽略了它们）：只改了它们时 vp check 拿不到文件会直接报错。
+    !/^(api\/|size-budget\.json$)/.test(f) &&
+    existsSync(join(pkgDir, f)),
 )
 // 只改了 CSS / JSON 时没有 lint 能查的文件，vp check 会报 "Linting could not start"：这时只跑 fmt --check。
 const scripts = lintable.filter((f) => /\.m?[jt]sx?$/.test(f))
