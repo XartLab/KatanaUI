@@ -1,7 +1,7 @@
 // 自动生成（scripts/api-report.mjs）：公开接口快照，不手改。接口变了跑 pnpm api 更新，并在 CHANGELOG 写给用户看的说明。
-import "./rating-text.js";
-import { ChartStatusProps } from "./chart-status.js";
 import { AriaAttributes, ReactNode } from "react";
+import { ChartStatusProps } from "./chart-status.js";
+import "./rating-text.js";
 /** normal 平常；near 接近阈值（边框转暗橙，说明转琥珀）；over 越过阈值（同 near，另有一次脉冲在 CSS 里：状态一变就播一遍）。 */
 export type SparkTileState = 'normal' | 'near' | 'over';
 export type SparkTileProps = AriaAttributes & Partial<Record<`data-${string}`, string>> & ChartStatusProps & {

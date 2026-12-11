@@ -110,6 +110,7 @@ export function FloatingWindow({
     const element = document.createElement('div')
     element.dataset.slot = 'floating-host'
     element.style.display = 'contents'
+    // oxlint-disable-next-line react/set-state-in-effect -- Oxlint 1.97 新增的规则，既有写法照旧放行（#406），逐处整改另开票
     setHost(element)
   }, [])
 

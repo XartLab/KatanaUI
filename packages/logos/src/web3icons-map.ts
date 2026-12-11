@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: MIT
-// 生成物：node scripts/sync-web3icons.mjs 从 @web3icons/core@4.0.60（MIT）的目录生成，不手改。
+// 生成物：node scripts/sync-web3icons.mjs 从 @web3icons/core@4.0.62（MIT）的目录生成，不手改。
 // 币种 1790 个、交易所 30 个（branded 画法）。每个值是一次动态 import，打包器把它拆成单独的小块，用到才载入。
 type SvgModule = () => Promise<{ default: string }>
 
-export const WEB3ICONS_VERSION = '4.0.60'
+export const WEB3ICONS_VERSION = '4.0.62'
 
 /** 币种代码（大写）→ SVG 模块。 */
 export const TOKENS: Readonly<Record<string, SvgModule>> = {

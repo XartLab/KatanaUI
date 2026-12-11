@@ -25,6 +25,7 @@ export function Grid() {
     { id: 'chg', label: t('change'), width: 80, visible: true },
   ])
   const [state, set] = useLinkGroup('A', { fields: ['symbol'] })
+  // oxlint-disable-next-line typescript/no-meaningless-void-operator -- 读一下触发重排或标记已用，void 是有意写的
   void state
   set({ symbol: 'ETHUSDT' })
   return (

@@ -1,29 +1,29 @@
 // 自动生成（scripts/api-report.mjs）：公开接口快照，不手改。接口变了跑 pnpm api 更新，并在 CHANGELOG 写给用户看的说明。
+import { CnFunction } from "cn";
+import { CSSProperties, ComponentProps, ElementType, HTMLAttributes, KeyboardEvent as KeyboardEvent$1, PointerEvent as PointerEvent$1, ReactElement, ReactNode, Ref, RefObject } from "react";
+import { Accordion as Accordion$1, AccordionItem as AccordionItem$1, AccordionPanel, AccordionTrigger as AccordionTrigger$1 } from "@ui-sdk/react/accordion";
 import { Severity } from "./rating-text.js";
+import { AlertDialog as AlertDialog$1, ContextMenu as ContextMenu$1, Dialog as Dialog$1, DropdownMenu as DropdownMenu$1, HoverCard as HoverCard$1, Menubar as Menubar$1, NavigationMenu as NavigationMenu$1, Popover as Popover$1, Select as Select$1, Slider as Slider$1, ToggleGroup as ToggleGroup$1, Tooltip as Tooltip$1 } from "radix-ui";
+import { VariantProps } from "class-variance-authority";
+import { Checkbox as Checkbox$1 } from "@ui-sdk/react/checkbox";
+import { Command as Command$1 } from "cmdk";
+import { Label as Label$1 } from "@ui-sdk/react/label";
+import { Progress as Progress$1 } from "@ui-sdk/react/progress";
+import { ScrollArea as ScrollArea$1, ScrollAreaScrollbar } from "@ui-sdk/react/scroll-area";
+import { Separator as Separator$1 } from "@ui-sdk/react/separator";
+import { Switch as Switch$1 } from "@ui-sdk/react/switch";
+import { Tabs as Tabs$1, TabsList as TabsList$1, TabsPanel, TabsTab } from "@ui-sdk/react/tabs";
 import "./uptime-bars.js";
 import "./rating-gauge-model.js";
+import "./watchlist.js";
 import { Tone } from "./index2.js";
 import { StorageLike } from "./use-persisted-state.js";
 import "./gauge-bar.js";
-import { CnFunction } from "cn";
-import { CSSProperties, ComponentProps, ElementType, HTMLAttributes, KeyboardEvent as KeyboardEvent$1, PointerEvent, ReactElement, ReactNode, Ref, RefObject } from "react";
-import { Accordion, AccordionItem, AccordionPanel, AccordionTrigger } from "@ui-sdk/react/accordion";
-import { AlertDialog, ContextMenu, Dialog, DropdownMenu, HoverCard, Menubar, NavigationMenu, Popover, Select, Slider, ToggleGroup, Tooltip } from "radix-ui";
-import { VariantProps } from "class-variance-authority";
-import { Checkbox } from "@ui-sdk/react/checkbox";
-import { Command } from "cmdk";
-import { Label } from "@ui-sdk/react/label";
-import { Progress } from "@ui-sdk/react/progress";
-import { ScrollArea, ScrollAreaScrollbar } from "@ui-sdk/react/scroll-area";
-import { Separator } from "@ui-sdk/react/separator";
-import { Switch } from "@ui-sdk/react/switch";
-import { Tabs, TabsList, TabsPanel, TabsTab } from "@ui-sdk/react/tabs";
-import "@internationalized/date";
 import { useScroll } from "motion/react";
-import { Radio, RadioGroup } from "@ui-sdk/react/radio";
-import { Toggle } from "@ui-sdk/react/toggle";
-import { Avatar } from "@ui-sdk/react/avatar";
-import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "@ui-sdk/react/collapsible";
+import { Radio, RadioGroup as RadioGroup$1 } from "@ui-sdk/react/radio";
+import { Toggle as Toggle$1 } from "@ui-sdk/react/toggle";
+import { Avatar as Avatar$1 } from "@ui-sdk/react/avatar";
+import { Collapsible as Collapsible$1, CollapsiblePanel, CollapsibleTrigger as CollapsibleTrigger$1 } from "@ui-sdk/react/collapsible";
 /** 拼类名，后写的 Tailwind 类盖住前面冲突的（调用方传 className 能改样式）。 */
 export declare const cn: CnFunction;
 /**
@@ -55,8 +55,8 @@ export declare function useHoverOpen({ openDelay, closeDelay }: {
    */
   onCloseAutoFocus: (event: Event) => void;
   hover: {
-    onPointerEnter: (event: PointerEvent) => void;
-    onPointerLeave: (event: PointerEvent) => void;
+    onPointerEnter: (event: PointerEvent$1) => void;
+    onPointerLeave: (event: PointerEvent$1) => void;
   };
 };
 /** 渲染静态预览用：里面的浮层内容（Tooltip、Popover、Dialog、菜单、Select 的内容）原地渲染，不进 Portal。 */
@@ -197,7 +197,7 @@ export type SwitcherProps = HTMLAttributes<HTMLElement> & {
   as?: LayoutTag;
 };
 export declare function Switcher({ threshold, gap, as: Tag, className, style, ...rest }: SwitcherProps): import("react").JSX.Element;
-type AccordionBase = Omit<ComponentProps<typeof Accordion>, 'value' | 'defaultValue' | 'onValueChange' | 'multiple' | 'collapsible'>;
+type AccordionBase = Omit<ComponentProps<typeof Accordion$1>, 'value' | 'defaultValue' | 'onValueChange' | 'multiple' | 'collapsible'>;
 type AccordionProps = AccordionBase & ({
   /** One item open at a time. */
   type: 'single';
@@ -220,9 +220,9 @@ type AccordionProps = AccordionBase & ({
   onValueChange?: (value: string[]) => void;
   collapsible?: never;
 });
-declare function Accordion$1({ type, value, defaultValue, onValueChange, collapsible, ...props }: AccordionProps): import("react").JSX.Element;
-declare function AccordionItem$1({ className, ...props }: ComponentProps<typeof AccordionItem>): import("react").JSX.Element;
-declare function AccordionTrigger$1({ className, children, onKeyDown, onPointerDown, ...props }: Omit<ComponentProps<typeof AccordionTrigger>, 'children'> & {
+declare function Accordion({ type, value, defaultValue, onValueChange, collapsible, ...props }: AccordionProps): import("react").JSX.Element;
+declare function AccordionItem({ className, ...props }: ComponentProps<typeof AccordionItem$1>): import("react").JSX.Element;
+declare function AccordionTrigger({ className, children, onKeyDown, onPointerDown, ...props }: Omit<ComponentProps<typeof AccordionTrigger$1>, 'children'> & {
   /** The heading's content. */
   children?: ReactNode;
 }): import("react").JSX.Element;
@@ -277,16 +277,16 @@ declare function Button({ className, variant, size: sizeProp, asChild, type, eff
    */
   spinIcon?: boolean;
 }): import("react").JSX.Element;
-declare function AlertDialog$1({ ...props }: ComponentProps<typeof AlertDialog.Root>): import("react").JSX.Element;
-declare function AlertDialogTrigger({ ...props }: ComponentProps<typeof AlertDialog.Trigger>): import("react").JSX.Element;
-declare function AlertDialogPortal({ ...props }: ComponentProps<typeof AlertDialog.Portal>): import("react").JSX.Element;
-declare function AlertDialogOverlay({ className, ...props }: ComponentProps<typeof AlertDialog.Overlay>): import("react").JSX.Element;
+declare function AlertDialog({ ...props }: ComponentProps<typeof AlertDialog$1.Root>): import("react").JSX.Element;
+declare function AlertDialogTrigger({ ...props }: ComponentProps<typeof AlertDialog$1.Trigger>): import("react").JSX.Element;
+declare function AlertDialogPortal({ ...props }: ComponentProps<typeof AlertDialog$1.Portal>): import("react").JSX.Element;
+declare function AlertDialogOverlay({ className, ...props }: ComponentProps<typeof AlertDialog$1.Overlay>): import("react").JSX.Element;
 /**
  * 确认对话框本体。size：default 与 Dialog 同宽（560，OpenMarket 高级设置实测）；sm 是 320，取 shadcn alert-dialog 的 sm 尺寸（max-w-xs），
  * 给一句话就说得清的确认（删一行、撤一张单）。窄屏两档都留 12 边。
  * 关闭后焦点：有触发器回触发器；由代码打开的回到打开前拿着焦点的元素（lib/opener-focus.ts）。
  */
-declare function AlertDialogContent({ className, overlayClassName, size, ...props }: ComponentProps<typeof AlertDialog.Content> & {
+declare function AlertDialogContent({ className, overlayClassName, size, ...props }: ComponentProps<typeof AlertDialog$1.Content> & {
   /** Width: default is 560px like Dialog, sm is 320px for a one-line confirmation. */
   size?: 'default' | 'sm';
   /** Extra class name on the backdrop. */
@@ -295,8 +295,8 @@ declare function AlertDialogContent({ className, overlayClassName, size, ...prop
 declare function AlertDialogHeader({ className, ...props }: ComponentProps<'div'>): import("react").JSX.Element;
 declare function AlertDialogBody({ className, ...props }: ComponentProps<'div'>): import("react").JSX.Element;
 declare function AlertDialogFooter({ className, ...props }: ComponentProps<'div'>): import("react").JSX.Element;
-declare function AlertDialogTitle({ className, ...props }: ComponentProps<typeof AlertDialog.Title>): import("react").JSX.Element;
-declare function AlertDialogDescription({ className, ...props }: ComponentProps<typeof AlertDialog.Description>): import("react").JSX.Element;
+declare function AlertDialogTitle({ className, ...props }: ComponentProps<typeof AlertDialog$1.Title>): import("react").JSX.Element;
+declare function AlertDialogDescription({ className, ...props }: ComponentProps<typeof AlertDialog$1.Description>): import("react").JSX.Element;
 /** 确认钮：画成我们的 Button。variant 默认 primary；删除、平仓、撤单这类不可撤回的用 danger。 */
 declare function AlertDialogAction({ variant, ...props }: Omit<ComponentProps<typeof Button>, 'variant'> & {
   /** Button style: primary by default, danger for an action that cannot be undone. */
@@ -320,25 +320,25 @@ declare function CardDescription({ className, ...props }: ComponentProps<'div'>)
 declare function CardAction({ className, ...props }: ComponentProps<'div'>): import("react").JSX.Element;
 declare function CardContent({ className, ...props }: ComponentProps<'div'>): import("react").JSX.Element;
 declare function CardFooter({ className, ...props }: ComponentProps<'div'>): import("react").JSX.Element;
-declare function Checkbox$1({ className, indicator, ...props }: ComponentProps<typeof Checkbox> & {
+declare function Checkbox({ className, indicator, ...props }: ComponentProps<typeof Checkbox$1> & {
   /**
    * Mark inside the box: the default 6px square, or a tick (and dash when indeterminate) that draws itself with a stroke.
    * 框里的符号：默认 6px 方块；check 是一笔写出来的勾（半选是横杠），改自 SmoothUI checkbox。
    */
   indicator?: 'square' | 'check';
 }): import("react").JSX.Element;
-declare function Dialog$1({ ...props }: ComponentProps<typeof Dialog.Root>): import("react").JSX.Element;
-declare function DialogTrigger({ ...props }: ComponentProps<typeof Dialog.Trigger>): import("react").JSX.Element;
-declare function DialogPortal({ ...props }: ComponentProps<typeof Dialog.Portal>): import("react").JSX.Element;
-declare function DialogClose({ ...props }: ComponentProps<typeof Dialog.Close>): import("react").JSX.Element;
-declare function DialogOverlay({ className, ...props }: ComponentProps<typeof Dialog.Overlay>): import("react").JSX.Element;
+declare function Dialog({ ...props }: ComponentProps<typeof Dialog$1.Root>): import("react").JSX.Element;
+declare function DialogTrigger({ ...props }: ComponentProps<typeof Dialog$1.Trigger>): import("react").JSX.Element;
+declare function DialogPortal({ ...props }: ComponentProps<typeof Dialog$1.Portal>): import("react").JSX.Element;
+declare function DialogClose({ ...props }: ComponentProps<typeof Dialog$1.Close>): import("react").JSX.Element;
+declare function DialogOverlay({ className, ...props }: ComponentProps<typeof Dialog$1.Overlay>): import("react").JSX.Element;
 /**
  * 对话框本体。带了 closeLabel 就在标题栏右上角画一个关闭钮（读屏器读这个名字）；包里不放文案，名字由调用方传。
  * bare：不带皮肤也不带位置（居中、宽度、背景、边、阴影都不给），只有层级与入场的挂钩（data-bare，入场动效由调用方的样式用 --k-in-* 变量配，见 theme/motion.css）；
  * 命令搜索、指标库、品种搜索这类自带整套外观的浮层用它。overlayClassName 改背板的样子。
  * 关闭后焦点去哪：要自己指定就传 onCloseAutoFocus（Radix 的写法：event.preventDefault() 后自己 focus）；不传是回到触发器，没有触发器时回到打开前拿着焦点的元素。
  */
-declare function DialogContent({ className, overlayClassName, children, closeLabel, bare, ...props }: ComponentProps<typeof Dialog.Content> & {
+declare function DialogContent({ className, overlayClassName, children, closeLabel, bare, ...props }: ComponentProps<typeof Dialog$1.Content> & {
   /** When given, draws a close button at the top right of the title bar and uses this as its accessible name. */
   closeLabel?: string;
   /** Skip the skin and the position; the caller's class names style the content. */
@@ -350,16 +350,16 @@ declare function DialogHeader({ className, ...props }: ComponentProps<'div'>): i
 declare function DialogBody({ className, ...props }: ComponentProps<'div'>): import("react").JSX.Element;
 declare function DialogFooter({ className, ...props }: ComponentProps<'div'>): import("react").JSX.Element;
 /** bare：不带标题的皮肤（只要 Radix 的 aria 关系），字样由调用方的类名给——自带整套外观的浮层、设置窗左栏的窗名用。 */
-declare function DialogTitle({ className, bare, ...props }: ComponentProps<typeof Dialog.Title> & {
+declare function DialogTitle({ className, bare, ...props }: ComponentProps<typeof Dialog$1.Title> & {
   /** Skip the title style. */
   bare?: boolean;
 }): import("react").JSX.Element;
-declare function DialogDescription({ className, bare, ...props }: ComponentProps<typeof Dialog.Description> & {
+declare function DialogDescription({ className, bare, ...props }: ComponentProps<typeof Dialog$1.Description> & {
   bare?: boolean;
 }): import("react").JSX.Element;
-declare function Command$1({ className, ...props }: ComponentProps<typeof Command>): import("react").JSX.Element;
+declare function Command({ className, ...props }: ComponentProps<typeof Command$1>): import("react").JSX.Element;
 /** 命令面板对话框：title 与 description 读屏用（不显示），所以必填；内容放 CommandInput、CommandList。 */
-declare function CommandDialog({ title, description, children, className, commandProps, ...props }: ComponentProps<typeof Dialog$1> & {
+declare function CommandDialog({ title, description, children, className, commandProps, ...props }: ComponentProps<typeof Dialog> & {
   /** Title for screen readers (not shown, required). */
   title: string;
   /** Description for screen readers (not shown, required). */
@@ -367,17 +367,17 @@ declare function CommandDialog({ title, description, children, className, comman
   /** Extra class name on the dialog content. */
   className?: string;
   /** Props passed to the Command inside. */
-  commandProps?: ComponentProps<typeof Command>;
+  commandProps?: ComponentProps<typeof Command$1>;
 }): import("react").JSX.Element;
-declare function CommandInput({ className, ...props }: ComponentProps<typeof Command.Input>): import("react").JSX.Element;
-declare function CommandList({ className, ...props }: ComponentProps<typeof Command.List>): import("react").JSX.Element;
-declare function CommandEmpty({ className, ...props }: ComponentProps<typeof Command.Empty>): import("react").JSX.Element;
-declare function CommandGroup({ className, ...props }: ComponentProps<typeof Command.Group>): import("react").JSX.Element;
+declare function CommandInput({ className, ...props }: ComponentProps<typeof Command$1.Input>): import("react").JSX.Element;
+declare function CommandList({ className, ...props }: ComponentProps<typeof Command$1.List>): import("react").JSX.Element;
+declare function CommandEmpty({ className, ...props }: ComponentProps<typeof Command$1.Empty>): import("react").JSX.Element;
+declare function CommandGroup({ className, ...props }: ComponentProps<typeof Command$1.Group>): import("react").JSX.Element;
 declare function CommandSeparator({ className, alwaysRender, ...props }: ComponentProps<'div'> & {
   /** Keep the line while a search is typed (cmdk hides separators during a search by default). */
   alwaysRender?: boolean;
 }): import("react").JSX.Element | null;
-declare function CommandItem({ className, ...props }: ComponentProps<typeof Command.Item>): import("react").JSX.Element;
+declare function CommandItem({ className, ...props }: ComponentProps<typeof Command$1.Item>): import("react").JSX.Element;
 declare function CommandShortcut({ className, ...props }: ComponentProps<'span'>): import("react").JSX.Element;
 /** 可用高度取 Radix Popper 给的 --radix-popper-available-height（菜单、弹层内容都继承得到）。 */
 export declare const menuContainerClass = "k-pop k-mat-overlay k-text-body z-50 max-h-[min(var(--radix-popper-available-height),calc(100dvh-16px))] min-w-[180px] overflow-x-hidden overflow-y-auto p-1.5 leading-none text-(color:--k-content-body-foreground) outline-0";
@@ -393,66 +393,66 @@ export declare function MenuItemHint({ className, ...props }: ComponentProps<'sp
 export declare function MenuCheckColumn({ children }: {
   children: ReactNode;
 }): import("react").JSX.Element;
-declare function ContextMenu$1({ ...props }: ComponentProps<typeof ContextMenu.Root>): import("react").JSX.Element;
-declare function ContextMenuTrigger({ ...props }: ComponentProps<typeof ContextMenu.Trigger>): import("react").JSX.Element;
-declare function ContextMenuPortal({ ...props }: ComponentProps<typeof ContextMenu.Portal>): import("react").JSX.Element;
-declare function ContextMenuContent({ className, ...props }: ComponentProps<typeof ContextMenu.Content>): import("react").JSX.Element;
-declare function ContextMenuGroup({ ...props }: ComponentProps<typeof ContextMenu.Group>): import("react").JSX.Element;
-declare function ContextMenuItem({ className, variant, bare, ...props }: ComponentProps<typeof ContextMenu.Item> & {
+declare function ContextMenu({ ...props }: ComponentProps<typeof ContextMenu$1.Root>): import("react").JSX.Element;
+declare function ContextMenuTrigger({ ...props }: ComponentProps<typeof ContextMenu$1.Trigger>): import("react").JSX.Element;
+declare function ContextMenuPortal({ ...props }: ComponentProps<typeof ContextMenu$1.Portal>): import("react").JSX.Element;
+declare function ContextMenuContent({ className, ...props }: ComponentProps<typeof ContextMenu$1.Content>): import("react").JSX.Element;
+declare function ContextMenuGroup({ ...props }: ComponentProps<typeof ContextMenu$1.Group>): import("react").JSX.Element;
+declare function ContextMenuItem({ className, variant, bare, ...props }: ComponentProps<typeof ContextMenu$1.Item> & {
   /** Style of the row: danger uses the danger text color. */
   variant?: 'default' | 'danger';
   /** Skip the row skin. */
   bare?: boolean;
 }): import("react").JSX.Element;
-declare function ContextMenuCheckboxItem({ className, children, bare, ...props }: ComponentProps<typeof ContextMenu.CheckboxItem> & {
+declare function ContextMenuCheckboxItem({ className, children, bare, ...props }: ComponentProps<typeof ContextMenu$1.CheckboxItem> & {
   bare?: boolean;
 }): import("react").JSX.Element;
-declare function ContextMenuRadioGroup({ ...props }: ComponentProps<typeof ContextMenu.RadioGroup>): import("react").JSX.Element;
-declare function ContextMenuRadioItem({ className, children, ...props }: ComponentProps<typeof ContextMenu.RadioItem>): import("react").JSX.Element;
-declare function ContextMenuLabel({ className, ...props }: ComponentProps<typeof ContextMenu.Label>): import("react").JSX.Element;
-declare function ContextMenuSeparator({ className, ...props }: ComponentProps<typeof ContextMenu.Separator>): import("react").JSX.Element;
+declare function ContextMenuRadioGroup({ ...props }: ComponentProps<typeof ContextMenu$1.RadioGroup>): import("react").JSX.Element;
+declare function ContextMenuRadioItem({ className, children, ...props }: ComponentProps<typeof ContextMenu$1.RadioItem>): import("react").JSX.Element;
+declare function ContextMenuLabel({ className, ...props }: ComponentProps<typeof ContextMenu$1.Label>): import("react").JSX.Element;
+declare function ContextMenuSeparator({ className, ...props }: ComponentProps<typeof ContextMenu$1.Separator>): import("react").JSX.Element;
 declare function ContextMenuShortcut({ ...props }: ComponentProps<'kbd'>): import("react").JSX.Element;
-declare function ContextMenuSub({ open, defaultOpen, onOpenChange, ...props }: ComponentProps<typeof ContextMenu.Sub>): import("react").JSX.Element;
-declare function ContextMenuSubTrigger({ className, children, ...props }: ComponentProps<typeof ContextMenu.SubTrigger>): import("react").JSX.Element;
-declare function ContextMenuSubContent({ className, sideOffset, alignOffset, onEscapeKeyDown, onFocusOutside, ...props }: ComponentProps<typeof ContextMenu.SubContent>): import("react").JSX.Element;
-declare function DropdownMenu$1({ ...props }: ComponentProps<typeof DropdownMenu.Root>): import("react").JSX.Element;
-declare function DropdownMenuPortal({ ...props }: ComponentProps<typeof DropdownMenu.Portal>): import("react").JSX.Element;
-declare function DropdownMenuTrigger({ ...props }: ComponentProps<typeof DropdownMenu.Trigger>): import("react").JSX.Element;
+declare function ContextMenuSub({ open, defaultOpen, onOpenChange, ...props }: ComponentProps<typeof ContextMenu$1.Sub>): import("react").JSX.Element;
+declare function ContextMenuSubTrigger({ className, children, ...props }: ComponentProps<typeof ContextMenu$1.SubTrigger>): import("react").JSX.Element;
+declare function ContextMenuSubContent({ className, sideOffset, alignOffset, onEscapeKeyDown, onFocusOutside, ...props }: ComponentProps<typeof ContextMenu$1.SubContent>): import("react").JSX.Element;
+declare function DropdownMenu({ ...props }: ComponentProps<typeof DropdownMenu$1.Root>): import("react").JSX.Element;
+declare function DropdownMenuPortal({ ...props }: ComponentProps<typeof DropdownMenu$1.Portal>): import("react").JSX.Element;
+declare function DropdownMenuTrigger({ ...props }: ComponentProps<typeof DropdownMenu$1.Trigger>): import("react").JSX.Element;
 /**
  * morph：菜单从触发按钮本身长出来、盖住按钮，收起时缩回按钮（图标按钮展开成菜单，theme/continuity.css、lib/trigger-morph.ts）。
  * 给工具条上的单个图标按钮用；带文字的按钮、表格里一排的按钮照常从下面弹出。
  */
-declare function DropdownMenuContent({ className, sideOffset, morph, ...props }: ComponentProps<typeof DropdownMenu.Content> & {
+declare function DropdownMenuContent({ className, sideOffset, morph, ...props }: ComponentProps<typeof DropdownMenu$1.Content> & {
   /** Grow the menu out of its trigger button (covering it) and shrink it back on close, instead of popping up beside it. */
   morph?: boolean;
 }): import("react").JSX.Element;
-declare function DropdownMenuGroup({ ...props }: ComponentProps<typeof DropdownMenu.Group>): import("react").JSX.Element;
+declare function DropdownMenuGroup({ ...props }: ComponentProps<typeof DropdownMenu$1.Group>): import("react").JSX.Element;
 /** bare：不带菜单行的皮肤，样子全由调用方的类名给（右边的图钉列、布局缩略图这类不是文字行的项）。 */
-declare function DropdownMenuItem({ className, variant, bare, ...props }: ComponentProps<typeof DropdownMenu.Item> & {
+declare function DropdownMenuItem({ className, variant, bare, ...props }: ComponentProps<typeof DropdownMenu$1.Item> & {
   /** Style of the row: danger uses the danger text color. */
   variant?: 'default' | 'danger';
   /** Skip the row skin. */
   bare?: boolean;
 }): import("react").JSX.Element;
 /** 勾选项：默认带勾选列（勾是 ✓，未勾时留空占着宽度）；bare 不带皮肤也不带勾选列（图钉、星标这类用图标表示开关的项）。 */
-declare function DropdownMenuCheckboxItem({ className, children, bare, ...props }: ComponentProps<typeof DropdownMenu.CheckboxItem> & {
+declare function DropdownMenuCheckboxItem({ className, children, bare, ...props }: ComponentProps<typeof DropdownMenu$1.CheckboxItem> & {
   /** Skip the row skin. */
   bare?: boolean;
 }): import("react").JSX.Element;
-declare function DropdownMenuRadioGroup({ ...props }: ComponentProps<typeof DropdownMenu.RadioGroup>): import("react").JSX.Element;
-declare function DropdownMenuRadioItem({ className, children, ...props }: ComponentProps<typeof DropdownMenu.RadioItem>): import("react").JSX.Element;
-declare function DropdownMenuLabel({ className, ...props }: ComponentProps<typeof DropdownMenu.Label>): import("react").JSX.Element;
-declare function DropdownMenuSeparator({ className, ...props }: ComponentProps<typeof DropdownMenu.Separator>): import("react").JSX.Element;
+declare function DropdownMenuRadioGroup({ ...props }: ComponentProps<typeof DropdownMenu$1.RadioGroup>): import("react").JSX.Element;
+declare function DropdownMenuRadioItem({ className, children, ...props }: ComponentProps<typeof DropdownMenu$1.RadioItem>): import("react").JSX.Element;
+declare function DropdownMenuLabel({ className, ...props }: ComponentProps<typeof DropdownMenu$1.Label>): import("react").JSX.Element;
+declare function DropdownMenuSeparator({ className, ...props }: ComponentProps<typeof DropdownMenu$1.Separator>): import("react").JSX.Element;
 declare function DropdownMenuShortcut({ ...props }: ComponentProps<'kbd'>): import("react").JSX.Element;
-declare function DropdownMenuSub({ open, defaultOpen, onOpenChange, ...props }: ComponentProps<typeof DropdownMenu.Sub>): import("react").JSX.Element;
-declare function DropdownMenuSubTrigger({ className, children, ...props }: ComponentProps<typeof DropdownMenu.SubTrigger>): import("react").JSX.Element;
-declare function DropdownMenuSubContent({ className, sideOffset, alignOffset, onEscapeKeyDown, onFocusOutside, ...props }: ComponentProps<typeof DropdownMenu.SubContent>): import("react").JSX.Element;
+declare function DropdownMenuSub({ open, defaultOpen, onOpenChange, ...props }: ComponentProps<typeof DropdownMenu$1.Sub>): import("react").JSX.Element;
+declare function DropdownMenuSubTrigger({ className, children, ...props }: ComponentProps<typeof DropdownMenu$1.SubTrigger>): import("react").JSX.Element;
+declare function DropdownMenuSubContent({ className, sideOffset, alignOffset, onEscapeKeyDown, onFocusOutside, ...props }: ComponentProps<typeof DropdownMenu$1.SubContent>): import("react").JSX.Element;
 /** 调用方能改 slot 名（Radix 时代 `{...props}` 在后，写 data-slot 就能盖掉默认名；UI SDK 的件把自己的名字写在最后，所以换成 render 写回）。 */
 type SlotOverride = {
   /** Replaces the default data-slot name, which styles and selectors key on. */
   'data-slot'?: string;
 };
-declare function Label$1({ className, 'data-slot': slot, ...props }: ComponentProps<typeof Label> & SlotOverride): import("react").JSX.Element;
+declare function Label({ className, 'data-slot': slot, ...props }: ComponentProps<typeof Label$1> & SlotOverride): import("react").JSX.Element;
 declare const fieldVariants: (props?: ({
   orientation?: "horizontal" | "vertical" | null | undefined;
 } & import("class-variance-authority/types").ClassProp) | undefined) => string;
@@ -474,7 +474,7 @@ declare function FieldLegend({ className, ...props }: ComponentProps<'legend'>):
 declare function FieldGroup({ className, ...props }: ComponentProps<'div'>): import("react").JSX.Element;
 /** 标签 + 说明的一栏（horizontal 的 Field 里放在左边）。 */
 declare function FieldContent({ className, ...props }: ComponentProps<'div'>): import("react").JSX.Element;
-declare function FieldLabel({ className, ...props }: ComponentProps<typeof Label$1>): import("react").JSX.Element;
+declare function FieldLabel({ className, ...props }: ComponentProps<typeof Label>): import("react").JSX.Element;
 declare function FieldDescription({ className, id, ...props }: ComponentProps<'p'>): import("react").JSX.Element;
 /** How an error takes its room: expand opens from zero height, line keeps one line reserved even without an error. */
 type FieldErrorReserve = 'expand' | 'line';
@@ -495,9 +495,9 @@ declare function FieldError({ className, id, children, reserve, ...props }: Comp
 }): import("react").JSX.Element;
 /** 字段之间的分隔线；有 children 时线中间写一小段字（「或」之类，调用方给）。 */
 declare function FieldSeparator({ children, className, ...props }: ComponentProps<'div'>): import("react").JSX.Element;
-declare function HoverCard$1({ ...props }: ComponentProps<typeof HoverCard.Root>): import("react").JSX.Element;
-declare function HoverCardTrigger({ ...props }: ComponentProps<typeof HoverCard.Trigger>): import("react").JSX.Element;
-declare function HoverCardContent({ className, align, sideOffset, ...props }: ComponentProps<typeof HoverCard.Content>): import("react").JSX.Element;
+declare function HoverCard({ ...props }: ComponentProps<typeof HoverCard$1.Root>): import("react").JSX.Element;
+declare function HoverCardTrigger({ ...props }: ComponentProps<typeof HoverCard$1.Trigger>): import("react").JSX.Element;
+declare function HoverCardContent({ className, align, sideOffset, ...props }: ComponentProps<typeof HoverCard$1.Content>): import("react").JSX.Element;
 declare const dropdown: {
   readonly Item: typeof DropdownMenuItem;
   readonly CheckboxItem: typeof DropdownMenuCheckboxItem;
@@ -520,22 +520,22 @@ declare const context: {
 };
 /** 当前菜单（下拉或右键）对应的一套项零件：数据驱动的菜单渲染（MenuEntries、面板目录）在两种菜单里共用同一份代码。 */
 export declare function useMenuParts(): typeof dropdown | typeof context;
-declare function Popover$1({ open: openProp, defaultOpen, onOpenChange, closeOnScroll, ...props }: ComponentProps<typeof Popover.Root> & {
+declare function Popover({ open: openProp, defaultOpen, onOpenChange, closeOnScroll, ...props }: ComponentProps<typeof Popover$1.Root> & {
   /** Closes the popover when the page or a container holding its trigger scrolls, so it never floats away open. */
   closeOnScroll?: boolean;
 }): import("react").JSX.Element;
-declare function PopoverTrigger({ ref, ...props }: ComponentProps<typeof Popover.Trigger>): import("react").JSX.Element;
-declare function PopoverClose({ ...props }: ComponentProps<typeof Popover.Close>): import("react").JSX.Element;
+declare function PopoverTrigger({ ref, ...props }: ComponentProps<typeof Popover$1.Trigger>): import("react").JSX.Element;
+declare function PopoverClose({ ...props }: ComponentProps<typeof Popover$1.Close>): import("react").JSX.Element;
 declare const skin: {
   readonly panel: 'k-mat-overlay k-text-body z-50 w-72 p-3 text-(color:--k-content-body-foreground) outline-0';
   readonly menu: "k-pop k-mat-overlay k-text-body z-50 max-h-[min(var(--radix-popper-available-height),calc(100dvh-16px))] min-w-[180px] overflow-x-hidden overflow-y-auto p-1.5 leading-none text-(color:--k-content-body-foreground) outline-0";
   readonly bare: 'z-50 outline-0';
 };
-declare function PopoverContent({ className, align, sideOffset, variant, ...props }: ComponentProps<typeof Popover.Content> & {
+declare function PopoverContent({ className, align, sideOffset, variant, ...props }: ComponentProps<typeof Popover$1.Content> & {
   /** Skin of the popup. */
   variant?: keyof typeof skin;
 }): import("react").JSX.Element;
-declare function PopoverAnchor({ ref, ...props }: ComponentProps<typeof Popover.Anchor>): import("react").JSX.Element;
+declare function PopoverAnchor({ ref, ...props }: ComponentProps<typeof Popover$1.Anchor>): import("react").JSX.Element;
 declare function PopoverHeader({ className, ...props }: ComponentProps<'div'>): import("react").JSX.Element;
 declare function PopoverTitle({ className, ...props }: ComponentProps<'div'>): import("react").JSX.Element;
 declare function PopoverDescription({ className, ...props }: ComponentProps<'p'>): import("react").JSX.Element;
@@ -568,7 +568,7 @@ declare function Input({ className, size: sizeProp, floatingLabel, caption, unit
   /** Extra class name on the outer box when caption or unit is given (the box height, for example); `className` always goes to the input. */
   wrapperClassName?: string;
 }): import("react").JSX.Element;
-declare function Progress$1({ className, value, max, tone, ...props }: Omit<ComponentProps<typeof Progress>, 'value'> & {
+declare function Progress({ className, value, max, tone, ...props }: Omit<ComponentProps<typeof Progress$1>, 'value'> & {
   /**
    * Fill color: neutral (default), ok, warn or danger. Only changes the fill; do not rely on color alone for status, write text beside it.
    * `'default'` is the deprecated name of neutral.
@@ -580,46 +580,46 @@ declare function Progress$1({ className, value, max, tone, ...props }: Omit<Comp
    */
   value?: number | null;
 }): import("react").JSX.Element;
-declare function ScrollArea$1({ className, children, viewportClassName, type, ...props }: ComponentProps<typeof ScrollArea> & {
+declare function ScrollArea({ className, children, viewportClassName, type, ...props }: ComponentProps<typeof ScrollArea$1> & {
   /** Extra class name on the scrolling viewport inside. */
   viewportClassName?: string;
 }): import("react").JSX.Element;
 declare function ScrollBar({ className, orientation, ...props }: ComponentProps<typeof ScrollAreaScrollbar>): import("react").JSX.Element;
-declare function Separator$1({ className, orientation, decorative, ...props }: ComponentProps<typeof Separator>): import("react").JSX.Element;
+declare function Separator({ className, orientation, decorative, ...props }: ComponentProps<typeof Separator$1>): import("react").JSX.Element;
 declare const sheetVariants: (props?: ({
   side?: "bottom" | "left" | "right" | "top" | null | undefined;
 } & import("class-variance-authority/types").ClassProp) | undefined) => string;
-declare function Sheet({ ...props }: ComponentProps<typeof Dialog.Root>): import("react").JSX.Element;
-declare function SheetTrigger({ ...props }: ComponentProps<typeof Dialog.Trigger>): import("react").JSX.Element;
-declare function SheetClose({ ...props }: ComponentProps<typeof Dialog.Close>): import("react").JSX.Element;
-declare function SheetPortal({ ...props }: ComponentProps<typeof Dialog.Portal>): import("react").JSX.Element;
-declare function SheetOverlay({ className, ...props }: ComponentProps<typeof Dialog.Overlay>): import("react").JSX.Element;
+declare function Sheet({ ...props }: ComponentProps<typeof Dialog$1.Root>): import("react").JSX.Element;
+declare function SheetTrigger({ ...props }: ComponentProps<typeof Dialog$1.Trigger>): import("react").JSX.Element;
+declare function SheetClose({ ...props }: ComponentProps<typeof Dialog$1.Close>): import("react").JSX.Element;
+declare function SheetPortal({ ...props }: ComponentProps<typeof Dialog$1.Portal>): import("react").JSX.Element;
+declare function SheetOverlay({ className, ...props }: ComponentProps<typeof Dialog$1.Overlay>): import("react").JSX.Element;
 /** closeLabel：给了就在右上角画关闭钮（读屏读这个名字）；包里不放文案。 */
-declare function SheetContent({ className, children, side, closeLabel, ...props }: ComponentProps<typeof Dialog.Content> & VariantProps<typeof sheetVariants> & {
+declare function SheetContent({ className, children, side, closeLabel, ...props }: ComponentProps<typeof Dialog$1.Content> & VariantProps<typeof sheetVariants> & {
   /** When given, draws a close button at the top right and uses this as its accessible name. */
   closeLabel?: string;
 }): import("react").JSX.Element;
 declare function SheetHeader({ className, ...props }: ComponentProps<'div'>): import("react").JSX.Element;
 declare function SheetBody({ className, ...props }: ComponentProps<'div'>): import("react").JSX.Element;
 declare function SheetFooter({ className, ...props }: ComponentProps<'div'>): import("react").JSX.Element;
-declare function SheetTitle({ className, ...props }: ComponentProps<typeof Dialog.Title>): import("react").JSX.Element;
-declare function SheetDescription({ className, ...props }: ComponentProps<typeof Dialog.Description>): import("react").JSX.Element;
+declare function SheetTitle({ className, ...props }: ComponentProps<typeof Dialog$1.Title>): import("react").JSX.Element;
+declare function SheetDescription({ className, ...props }: ComponentProps<typeof Dialog$1.Description>): import("react").JSX.Element;
 declare const selectTriggerVariants: (props?: import("class-variance-authority/types").ClassProp | undefined) => string;
 /** 触发器上的小箭头：单选与多选共用，开时翻转（触发器 data-state=open）。 */
 declare function SelectArrow(): import("react").JSX.Element;
 declare const selectItemClass = "k-text-caption relative flex cursor-pointer items-center gap-1.5 rounded-[var(--radius-inner)] px-2 py-1.5 leading-[1.4] whitespace-nowrap text-(color:--k-content-secondary-foreground) outline-0 transition-[background-color] duration-(--dur-hover) ease-(--ease-hover) select-none data-[disabled]:cursor-not-allowed data-[disabled]:opacity-40 data-[highlighted]:data-[state=unchecked]:bg-(--k-selectable-background-hover) data-[state=checked]:bg-(--k-selectable-background-selected) data-[state=checked]:font-semibold data-[state=checked]:text-(color:--k-content-primary-foreground)";
-declare function Select$1(props: ComponentProps<typeof Select.Root>): import("react").JSX.Element;
-declare function SelectValue(props: ComponentProps<typeof Select.Value>): import("react").JSX.Element;
-declare function SelectTrigger({ className, children, ...props }: ComponentProps<typeof Select.Trigger>): import("react").JSX.Element;
-declare function SelectContent({ className, children, ...props }: ComponentProps<typeof Select.Content>): import("react").JSX.Element;
-declare function SelectItem({ className, leading, children, ...props }: ComponentProps<typeof Select.Item> & {
+declare function Select(props: ComponentProps<typeof Select$1.Root>): import("react").JSX.Element;
+declare function SelectValue(props: ComponentProps<typeof Select$1.Value>): import("react").JSX.Element;
+declare function SelectTrigger({ className, children, ...props }: ComponentProps<typeof Select$1.Trigger>): import("react").JSX.Element;
+declare function SelectContent({ className, children, ...props }: ComponentProps<typeof Select$1.Content>): import("react").JSX.Element;
+declare function SelectItem({ className, leading, children, ...props }: ComponentProps<typeof Select$1.Item> & {
   /**
    * Content before the label (a color swatch, say); it is not shown in the trigger value.
    * 文字前面的东西（色带之类）；不进触发器上的值。
    */
   leading?: ReactNode;
 }): import("react").JSX.Element;
-declare function Slider$1({ className, value, min, max, step, thumbLabels, disabled, onPointerDown, onPointerMove, onPointerUp, onPointerCancel, ...props }: Omit<ComponentProps<typeof Slider.Root>, 'value' | 'defaultValue' | 'orientation'> & {
+declare function Slider({ className, value, min, max, step, thumbLabels, disabled, onPointerDown, onPointerMove, onPointerUp, onPointerCancel, ...props }: Omit<ComponentProps<typeof Slider$1.Root>, 'value' | 'defaultValue' | 'orientation'> & {
   /**
    * One value per thumb; two values make a range.
    * 受控：每个把手一个值。
@@ -631,8 +631,8 @@ declare function Slider$1({ className, value, min, max, step, thumbLabels, disab
    */
   thumbLabels?: readonly string[];
 }): import("react").JSX.Element;
-declare function Switch$1({ className, onKeyDown, ...props }: ComponentProps<typeof Switch>): import("react").JSX.Element;
-declare function Tabs$1({ className, bare, activationMode, onValueChange, onKeyDownCapture, onPointerDownCapture, 'data-slot': slot, ...props }: Omit<ComponentProps<typeof Tabs>, 'activation' | 'value' | 'defaultValue' | 'onValueChange'> & {
+declare function Switch({ className, onKeyDown, ...props }: ComponentProps<typeof Switch$1>): import("react").JSX.Element;
+declare function Tabs({ className, bare, activationMode, onValueChange, onKeyDownCapture, onPointerDownCapture, 'data-slot': slot, ...props }: Omit<ComponentProps<typeof Tabs$1>, 'activation' | 'value' | 'defaultValue' | 'onValueChange'> & {
   /** Skip the skin. */
   bare?: boolean;
   /** The selected tab's value (controlled). */
@@ -647,7 +647,7 @@ declare function Tabs$1({ className, bare, activationMode, onValueChange, onKeyD
 declare const tabsListVariants: (props?: ({
   variant?: "bare" | "default" | "line" | null | undefined;
 } & import("class-variance-authority/types").ClassProp) | undefined) => string;
-declare function TabsList$1({ className, variant, children, 'data-slot': slot, onKeyDown, ...props }: Omit<ComponentProps<typeof TabsList>, 'children'> & VariantProps<typeof tabsListVariants> & SlotOverride & {
+declare function TabsList({ className, variant, children, 'data-slot': slot, onKeyDown, ...props }: Omit<ComponentProps<typeof TabsList$1>, 'children'> & VariantProps<typeof tabsListVariants> & SlotOverride & {
   /** The tab triggers. */
   children?: ReactNode;
 }): import("react").JSX.Element;
@@ -670,7 +670,7 @@ declare const toggleItemVariants: (props?: ({
  * 体检 §4：原来叫 variant（default | sm），其实是尺寸，改名 size（sm | md）；variant 留一个版本作兼容。
  */
 type ToggleGroupSize = 'sm' | 'md';
-declare function ToggleGroup$1({ className, size: sizeProp, variant, fullWidth, split, value, onValueChange, pillClassName, textClassName, children, ...props }: Omit<ComponentProps<typeof ToggleGroup.Root>, 'type' | 'value' | 'defaultValue' | 'onValueChange'> & {
+declare function ToggleGroup({ className, size: sizeProp, variant, fullWidth, split, value, onValueChange, pillClassName, textClassName, children, ...props }: Omit<ComponentProps<typeof ToggleGroup$1.Root>, 'type' | 'value' | 'defaultValue' | 'onValueChange'> & {
   /** Size: md (default) is the bordered settings style, sm is the 26px toolbar style. */
   size?: ToggleGroupSize;
   /**
@@ -703,7 +703,7 @@ declare function ToggleGroup$1({ className, size: sizeProp, variant, fullWidth, 
   /** Called with the newly selected value. */
   onValueChange: (value: string) => void;
 }): import("react").JSX.Element;
-declare function ToggleGroupItem({ className, children, value, tone, ...props }: Omit<ComponentProps<typeof ToggleGroup.Item>, 'value'> & {
+declare function ToggleGroupItem({ className, children, value, tone, ...props }: Omit<ComponentProps<typeof ToggleGroup$1.Item>, 'value'> & {
   /** The value of this item. */
   value: string;
   /**
@@ -713,10 +713,10 @@ declare function ToggleGroupItem({ className, children, value, tone, ...props }:
   tone?: 'up' | 'down';
 }): import("react").JSX.Element;
 declare const tooltipContentClass: string;
-declare function TooltipProvider({ delayDuration, skipDelayDuration, ...props }: ComponentProps<typeof Tooltip.Provider>): import("react").JSX.Element;
-declare function Tooltip$1({ ...props }: ComponentProps<typeof Tooltip.Root>): import("react").JSX.Element;
-declare function TooltipTrigger({ ...props }: ComponentProps<typeof Tooltip.Trigger>): import("react").JSX.Element;
-declare function TooltipContent({ className, sideOffset, children, ...props }: ComponentProps<typeof Tooltip.Content>): import("react").JSX.Element;
+declare function TooltipProvider({ delayDuration, skipDelayDuration, ...props }: ComponentProps<typeof Tooltip$1.Provider>): import("react").JSX.Element;
+declare function Tooltip({ ...props }: ComponentProps<typeof Tooltip$1.Root>): import("react").JSX.Element;
+declare function TooltipTrigger({ ...props }: ComponentProps<typeof Tooltip$1.Trigger>): import("react").JSX.Element;
+declare function TooltipContent({ className, sideOffset, children, ...props }: ComponentProps<typeof Tooltip$1.Content>): import("react").JSX.Element;
 export declare function MultiSelect({ values, options, onValuesChange, empty, label, separator, width, triggerClassName, contentClassName }: {
   /** Ids of the selected options. */
   values: readonly string[];
@@ -1241,7 +1241,7 @@ export type CalendarProps = {
 };
 /** A standalone month calendar (one day), on the UI SDK Calendar, in the DateTimeInput calendar skin. */
 export declare function Calendar({ value, defaultValue, onValueChange, min, max, unavailable, defaultFocusedValue, weekStart, locale, label, labels, disabled, className }: CalendarProps): import("react").JSX.Element;
-declare function Combobox({ ...props }: ComponentProps<typeof Popover$1>): import("react").JSX.Element;
+declare function Combobox({ ...props }: ComponentProps<typeof Popover>): import("react").JSX.Element;
 declare function ComboboxTrigger({ className, children, ...props }: ComponentProps<typeof PopoverTrigger>): import("react").JSX.Element;
 /** 弹层：宽跟触发器一样（最窄 220），里面是 Command，children 放 ComboboxInput、ComboboxList 与别的（例如底下的按钮）。 */
 declare function ComboboxContent({ className, children, label, commandProps, ...props }: ComponentProps<typeof PopoverContent> & {
@@ -1251,7 +1251,7 @@ declare function ComboboxContent({ className, children, label, commandProps, ...
    */
   label: string;
   /** Props passed to the Command inside (for example shouldFilter: false to rank on your own). */
-  commandProps?: ComponentProps<typeof Command$1>;
+  commandProps?: ComponentProps<typeof Command>;
 }): import("react").JSX.Element;
 declare const ComboboxInput: typeof CommandInput;
 declare const ComboboxList: typeof CommandList;
@@ -1353,7 +1353,7 @@ export type TagProps = ComponentProps<'span'> & {
   outlined?: boolean;
 };
 /** A small inline label: the text says what it is; color only repeats the tone. */
-declare function Tag$1({ tone, size, outlined, className, ...props }: TagProps): import("react").JSX.Element;
+export declare function Tag({ tone, size, outlined, className, ...props }: TagProps): import("react").JSX.Element;
 /** Size of a pill: md is 24px tall (default), sm 20px. */
 export type PillSize = 'sm' | 'md';
 export type PillProps = Omit<ComponentProps<'button'>, 'children'> & {
@@ -2143,7 +2143,7 @@ export declare function elementToPng(node: Element, options?: Pick<CopyImageOpti
  */
 export declare function copyImage(node: Element, options?: CopyImageOptions): Promise<CopyResult>;
 /** 写一段文字进剪贴板（复制代码、复制直链）。不抛错。 */
-declare function copyText$1(text: string): Promise<CopyResult>;
+export declare function copyText(text: string): Promise<CopyResult>;
 export type CopyToastLabels = {
   /** 视口的读屏名。 */
   region: string;
@@ -3512,7 +3512,7 @@ export declare function useScrubber({ count, mode, index: controlled, onIndexCha
   index: number | null;
   set: (next: number | null) => void;
   pointer: {
-    onPointerMove: (event: PointerEvent<Element>) => void;
+    onPointerMove: (event: PointerEvent$1<Element>) => void;
     onPointerLeave: () => void;
   };
   keys: {
@@ -3521,7 +3521,7 @@ export declare function useScrubber({ count, mode, index: controlled, onIndexCha
     onBlur: () => void;
   };
   props: {
-    onPointerMove: (event: PointerEvent<Element>) => void;
+    onPointerMove: (event: PointerEvent$1<Element>) => void;
     onPointerLeave: () => void;
     tabIndex: number;
     onKeyDown: (event: KeyboardEvent$1<Element>) => void;
@@ -4173,7 +4173,7 @@ declare function Textarea({ className, size: sizeProp, rows, ...props }: Omit<Co
   size?: InputSize | 'default';
 }): import("react").JSX.Element;
 /** 单选组：竖排（默认）或横排；方向键在选项间移动并选中（UI SDK 的 roving focus）。 */
-declare function RadioGroup$1({ className, orientation, onValueChange, ...props }: Omit<ComponentProps<typeof RadioGroup>, 'onValueChange' | 'value' | 'defaultValue'> & {
+declare function RadioGroup({ className, orientation, onValueChange, ...props }: Omit<ComponentProps<typeof RadioGroup$1>, 'onValueChange' | 'value' | 'defaultValue'> & {
   /** Selected value (controlled). */
   value?: string;
   /** Selected value at first (uncontrolled). */
@@ -4188,7 +4188,7 @@ declare function RadioGroupItem({ className, value, ...props }: ComponentProps<t
  * 单个开关按钮：按下是「开」（aria-pressed），再按是「关」；工具条里的「显示均线」「跟随最新」这类。
  * 外形是 Button，开的时候用分段选中的底与字（--seg-on-bg / --seg-on-ink），对容器底 ≥ 3:1。
  */
-declare function Toggle$1({ className, size: sizeProp, ...props }: ComponentProps<typeof Toggle> & {
+declare function Toggle({ className, size: sizeProp, ...props }: ComponentProps<typeof Toggle$1> & {
   /** Height: md (default) is 30px, sm is 26px, icon is a 28px square; `'default'` is the deprecated name of md. */
   size?: ButtonSize | 'default';
 }): import("react").JSX.Element;
@@ -4221,7 +4221,7 @@ declare function CheckboxGroupItem({ value, parent, disabled, children, classNam
   /** Extra class name on the row. */
   className?: string;
   /** Mark inside the box, see Checkbox. */
-  indicator?: ComponentProps<typeof Checkbox$1>['indicator'];
+  indicator?: ComponentProps<typeof Checkbox>['indicator'];
 }): import("react").JSX.Element;
 declare function InputGroup({ className, ...props }: ComponentProps<'div'>): import("react").JSX.Element;
 /** 前后附件：放图标、单位或按钮；align 决定它在输入框前（start）还是后（end）。 */
@@ -4288,7 +4288,7 @@ declare const SIZES: {
  * 开关的动效版：variant=morph 圆钮滑动时方块变圆，icon 在圆钮里放两个图标（开、关各一个）转着换。
  * 要一个普通开关用 Switch；这个件是给「有仪式感」的单个开关（主题、静音、实盘模式）。读屏名必须传 aria-label。
  */
-declare function MorphToggle({ className, variant, size, icons, checked: checkedProp, defaultChecked, onCheckedChange, onKeyDown, ...props }: Omit<ComponentProps<typeof Switch>, 'children' | 'onCheckedChange'> & {
+declare function MorphToggle({ className, variant, size, icons, checked: checkedProp, defaultChecked, onCheckedChange, onKeyDown, ...props }: Omit<ComponentProps<typeof Switch$1>, 'children' | 'onCheckedChange'> & {
   /** Called with the new state when the user flips it. */
   onCheckedChange?: (checked: boolean) => void;
   /** Thumb motion: morph changes the thumb shape while it slides, icon swaps the icons inside it, plain only slides. */
@@ -5311,7 +5311,7 @@ export type AgentAvatarProps = {
 export declare function AgentAvatar({ seed, label, size, animated, className }: AgentAvatarProps): import("react").JSX.Element;
 export type AvatarSize = 'sm' | 'md' | 'lg';
 export type AvatarStatusValue = 'online' | 'away' | 'busy' | 'offline';
-export type AvatarProps = Omit<ComponentProps<typeof Avatar>, 'children'> & {
+export type AvatarProps = Omit<ComponentProps<typeof Avatar$1>, 'children'> & {
   /** Image URL; leave it out to show only the fallback. */
   src?: string;
   /** Alt text of the image and the accessible name (required). */
@@ -5325,7 +5325,7 @@ export type AvatarProps = Omit<ComponentProps<typeof Avatar>, 'children'> & {
   /** Spoken name of the presence dot (required when status is set). */
   statusLabel?: string;
 };
-declare function Avatar$1({ src, alt, fallback, size, status, statusLabel, className, ...props }: AvatarProps): import("react").JSX.Element;
+export declare function Avatar({ src, alt, fallback, size, status, statusLabel, className, ...props }: AvatarProps): import("react").JSX.Element;
 export type AvatarGroupProps = {
   /** The avatars. */
   children: ReactNode;
@@ -5360,13 +5360,13 @@ export type BreadcrumbProps = {
   className?: string;
 };
 export declare function Breadcrumb({ items, label, separator, className }: BreadcrumbProps): import("react").JSX.Element;
-declare function Collapsible$1({ as, slot, ...props }: Omit<ComponentProps<typeof Collapsible>, 'slot'> & {
+declare function Collapsible({ as, slot, ...props }: Omit<ComponentProps<typeof Collapsible$1>, 'slot'> & {
   /** Element the root renders (default div; li inside a tree). */
   as?: ElementType;
   /** data-slot of the root (default collapsible). */
   slot?: string;
 }): import("react").JSX.Element;
-declare function CollapsibleTrigger$1({ className, children, onKeyDown, onPointerDown, bare, slot, ...props }: Omit<ComponentProps<typeof CollapsibleTrigger>, 'children' | 'slot'> & {
+declare function CollapsibleTrigger({ className, children, onKeyDown, onPointerDown, bare, slot, ...props }: Omit<ComponentProps<typeof CollapsibleTrigger$1>, 'children' | 'slot'> & {
   /** The heading's content. */
   children?: ReactNode;
   /** No styles and no chevron of its own: the caller draws the trigger (keeps aria and keyboard-instant). 不带样子与箭头，调用方自己画。 */
@@ -5385,19 +5385,19 @@ declare function CollapsibleContent({ className, children, bare, as, ...props }:
   /** Element the panel renders (default div; ul for a tree group). */
   as?: ElementType;
 }): import("react").JSX.Element;
-declare function Menubar$1({ className, ...props }: ComponentProps<typeof Menubar.Root>): import("react").JSX.Element;
-declare function MenubarMenu({ ...props }: ComponentProps<typeof Menubar.Menu>): import("react").JSX.Element;
-declare function MenubarTrigger({ className, ...props }: ComponentProps<typeof Menubar.Trigger>): import("react").JSX.Element;
-declare function MenubarContent({ className, sideOffset, align, ...props }: ComponentProps<typeof Menubar.Content>): import("react").JSX.Element;
-declare function MenubarItem({ className, ...props }: ComponentProps<typeof Menubar.Item>): import("react").JSX.Element;
-declare function MenubarSeparator({ className, ...props }: ComponentProps<typeof Menubar.Separator>): import("react").JSX.Element;
-declare function NavigationMenu$1({ className, children, ...props }: ComponentProps<typeof NavigationMenu.Root>): import("react").JSX.Element;
-declare function NavigationMenuList({ className, ...props }: ComponentProps<typeof NavigationMenu.List>): import("react").JSX.Element;
-declare function NavigationMenuItem({ ...props }: ComponentProps<typeof NavigationMenu.Item>): import("react").JSX.Element;
+declare function Menubar({ className, ...props }: ComponentProps<typeof Menubar$1.Root>): import("react").JSX.Element;
+declare function MenubarMenu({ ...props }: ComponentProps<typeof Menubar$1.Menu>): import("react").JSX.Element;
+declare function MenubarTrigger({ className, ...props }: ComponentProps<typeof Menubar$1.Trigger>): import("react").JSX.Element;
+declare function MenubarContent({ className, sideOffset, align, ...props }: ComponentProps<typeof Menubar$1.Content>): import("react").JSX.Element;
+declare function MenubarItem({ className, ...props }: ComponentProps<typeof Menubar$1.Item>): import("react").JSX.Element;
+declare function MenubarSeparator({ className, ...props }: ComponentProps<typeof Menubar$1.Separator>): import("react").JSX.Element;
+declare function NavigationMenu({ className, children, ...props }: ComponentProps<typeof NavigationMenu$1.Root>): import("react").JSX.Element;
+declare function NavigationMenuList({ className, ...props }: ComponentProps<typeof NavigationMenu$1.List>): import("react").JSX.Element;
+declare function NavigationMenuItem({ ...props }: ComponentProps<typeof NavigationMenu$1.Item>): import("react").JSX.Element;
 declare const triggerClass: string;
-declare function NavigationMenuTrigger({ className, children, ...props }: ComponentProps<typeof NavigationMenu.Trigger>): import("react").JSX.Element;
-declare function NavigationMenuContent({ className, ...props }: ComponentProps<typeof NavigationMenu.Content>): import("react").JSX.Element;
-declare function NavigationMenuLink({ className, ...props }: ComponentProps<typeof NavigationMenu.Link>): import("react").JSX.Element;
+declare function NavigationMenuTrigger({ className, children, ...props }: ComponentProps<typeof NavigationMenu$1.Trigger>): import("react").JSX.Element;
+declare function NavigationMenuContent({ className, ...props }: ComponentProps<typeof NavigationMenu$1.Content>): import("react").JSX.Element;
+declare function NavigationMenuLink({ className, ...props }: ComponentProps<typeof NavigationMenu$1.Link>): import("react").JSX.Element;
 declare const ELLIPSIS: 'ellipsis';
 type PageItem = number | typeof ELLIPSIS;
 /** 页码列表：总页数不多就全列；否则首尾页常驻，当前页两侧各留 siblings 页，隔开的地方放省略号。导出给单测与自定义渲染。 */
@@ -7018,4 +7018,4 @@ export interface PixelBrushCanvasProps {
   width?: number;
 }
 export declare const PixelBrushCanvas: ({ brush, className, color, grid, height, initial, labels, onBrushChange, onChange, onColorChange, palette, pixelSize, ref, showTools, width }: PixelBrushCanvasProps) => import("react").JSX.Element;
-export { Accordion$1 as Accordion, AccordionContent, AccordionItem$1 as AccordionItem, AccordionTrigger$1 as AccordionTrigger, Alert, AlertDescription, AlertDialog$1 as AlertDialog, AlertDialogAction, AlertDialogBody, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogOverlay, AlertDialogPortal, AlertDialogTitle, AlertDialogTrigger, AlertTitle, Avatar$1 as Avatar, Button, type ButtonSize, Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, Checkbox$1 as Checkbox, CheckboxGroup, CheckboxGroupItem, Collapsible$1 as Collapsible, CollapsibleContent, CollapsibleTrigger$1 as CollapsibleTrigger, Combobox, ComboboxContent, ComboboxEmpty, ComboboxGroup, ComboboxInput, ComboboxItem, ComboboxList, ComboboxTrigger, Command$1 as Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator, CommandShortcut, ContextMenu$1 as ContextMenu, ContextMenuCheckboxItem, ContextMenuContent, ContextMenuGroup, ContextMenuItem, ContextMenuLabel, ContextMenuPortal, ContextMenuRadioGroup, ContextMenuRadioItem, ContextMenuSeparator, ContextMenuShortcut, ContextMenuSub, ContextMenuSubContent, ContextMenuSubTrigger, ContextMenuTrigger, Dialog$1 as Dialog, DialogBody, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, DropdownMenu$1 as DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuPortal, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, Field, FieldContent, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldLegend, FieldSeparator, FieldSet, HoverCard$1 as HoverCard, HoverCardContent, HoverCardTrigger, Input, InputGroup, InputGroupAddon, InputGroupText, type InputSize, Label$1 as Label, Menubar$1 as Menubar, MenubarContent, MenubarItem, MenubarMenu, MenubarSeparator, MenubarTrigger, MorphToggle, NavigationMenu$1 as NavigationMenu, NavigationMenuContent, NavigationMenuItem, NavigationMenuLink, NavigationMenuList, NavigationMenuTrigger, OtpField, Popover$1 as Popover, PopoverAnchor, PopoverClose, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle, PopoverTrigger, Progress$1 as Progress, RadioGroup$1 as RadioGroup, RadioGroupItem, ScrollArea$1 as ScrollArea, ScrollBar, Select$1 as Select, SelectArrow, SelectContent, SelectItem, SelectTrigger, SelectValue, Separator$1 as Separator, Sheet, SheetBody, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetOverlay, SheetPortal, SheetTitle, SheetTrigger, Slider$1 as Slider, Switch$1 as Switch, Tabs$1 as Tabs, TabsContent, TabsList$1 as TabsList, TabsTrigger, Tag$1 as Tag, Textarea, Toast, ToastAction, ToastClear, ToastClose, ToastContent, ToastCountdown, ToastDescription, ToastIcon, ToastText, ToastTitle, ToastViewport, Toggle$1 as Toggle, ToggleGroup$1 as ToggleGroup, ToggleGroupItem, type ToggleGroupSize, Tooltip$1 as Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, alertVariants, buttonVariants, cardVariants, copyText$1 as copyText, inputVariants, selectItemClass, selectTriggerVariants, sheetVariants, tabsListVariants, toggleGroupVariants, toggleItemVariants, tooltipContentClass, triggerClass, useFieldControl };
+export { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Alert, AlertDescription, AlertDialog, AlertDialogAction, AlertDialogBody, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogOverlay, AlertDialogPortal, AlertDialogTitle, AlertDialogTrigger, AlertTitle, Button, type ButtonSize, Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, Checkbox, CheckboxGroup, CheckboxGroupItem, Collapsible, CollapsibleContent, CollapsibleTrigger, Combobox, ComboboxContent, ComboboxEmpty, ComboboxGroup, ComboboxInput, ComboboxItem, ComboboxList, ComboboxTrigger, Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator, CommandShortcut, ContextMenu, ContextMenuCheckboxItem, ContextMenuContent, ContextMenuGroup, ContextMenuItem, ContextMenuLabel, ContextMenuPortal, ContextMenuRadioGroup, ContextMenuRadioItem, ContextMenuSeparator, ContextMenuShortcut, ContextMenuSub, ContextMenuSubContent, ContextMenuSubTrigger, ContextMenuTrigger, Dialog, DialogBody, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuPortal, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, Field, FieldContent, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldLegend, FieldSeparator, FieldSet, HoverCard, HoverCardContent, HoverCardTrigger, Input, InputGroup, InputGroupAddon, InputGroupText, type InputSize, Label, Menubar, MenubarContent, MenubarItem, MenubarMenu, MenubarSeparator, MenubarTrigger, MorphToggle, NavigationMenu, NavigationMenuContent, NavigationMenuItem, NavigationMenuLink, NavigationMenuList, NavigationMenuTrigger, OtpField, Popover, PopoverAnchor, PopoverClose, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle, PopoverTrigger, Progress, RadioGroup, RadioGroupItem, ScrollArea, ScrollBar, Select, SelectArrow, SelectContent, SelectItem, SelectTrigger, SelectValue, Separator, Sheet, SheetBody, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetOverlay, SheetPortal, SheetTitle, SheetTrigger, Slider, Switch, Tabs, TabsContent, TabsList, TabsTrigger, Textarea, Toast, ToastAction, ToastClear, ToastClose, ToastContent, ToastCountdown, ToastDescription, ToastIcon, ToastText, ToastTitle, ToastViewport, Toggle, ToggleGroup, ToggleGroupItem, type ToggleGroupSize, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, alertVariants, buttonVariants, cardVariants, inputVariants, selectItemClass, selectTriggerVariants, sheetVariants, tabsListVariants, toggleGroupVariants, toggleItemVariants, tooltipContentClass, triggerClass, useFieldControl };

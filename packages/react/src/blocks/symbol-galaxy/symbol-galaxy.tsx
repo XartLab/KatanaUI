@@ -86,6 +86,7 @@ export function SymbolGalaxy({
   const [fontEpoch, setFontEpoch] = useState(0)
   useEffect(() => onTextMeasureReset(() => setFontEpoch((n) => n + 1)), [])
   const layout = useMemo(() => {
+    // oxlint-disable-next-line typescript/no-meaningless-void-operator -- 读一下触发重排或标记已用，void 是有意写的
     void fontEpoch // 只用来触发重排
     return layoutGalaxy(nodes, mode, { ...FRAME, headroom: Math.ceil(FRAME.headroom / scale), scale })
   }, [nodes, mode, scale, fontEpoch])
