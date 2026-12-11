@@ -1209,6 +1209,10 @@
   margin-block: 4px;
 }
 
+.my-auto {
+  margin-block: auto;
+}
+
 .-mt-1 {
   margin-top: -4px;
 }

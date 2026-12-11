@@ -1103,7 +1103,7 @@ export function DataGrid<Row extends object>({
           >
             <button
               type="button"
-              className="k-grid-cols-toggle k-press"
+              className="k-grid-cols-toggle k-press-flat"
               data-slot="grid-cols-toggle"
               aria-expanded={columnsOpen}
               onClick={() => setColumnsOpen(!columnsOpen)}

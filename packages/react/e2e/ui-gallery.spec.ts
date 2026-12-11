@@ -613,7 +613,8 @@ for (const theme of THEMES) {
       expect(pop['font-size']).toBe('13px')
       expect(pop['line-height']).toBe('13px')
 
-      // 行：.k-pop-item（ui.css:487）。高 30（:492）· padding 0 8（:493）· 圆角 6（:494）· 间距 12（:491，来自 :474 的变量）· 不换行（:497）· 指针手形（:496）· 过渡 background-color、color 0.1s（:499-501）。
+      // 行：.k-pop-item（ui.css:487）。高 30（:492）· padding 0 8（:493）· 圆角 6（:494）· 间距 12（:491，来自 :474 的变量）· 不换行（:497）· 指针手形（:496）· 过渡 background-color、color（:499-501）。
+      // 过渡时长：旧皮肤 0.1s，2026-12-10 用户定全库动效统一（#349，键盘高亮改读 --dur-hover，#351），现在是 --dur-hover = 120ms。
       const row = menu.getByRole('menuitem', { name: '编辑布局' })
       const item = await css(row, [
         'height',
@@ -642,7 +643,7 @@ for (const theme of THEMES) {
         'space-between',
       ])
       expect(item['transition-property']).toBe('background-color, color')
-      expect(item['transition-duration']).toBe('0.1s')
+      expect(item['transition-duration']).toBe('0.12s')
       expect(item.color).toBe(await token(page, '--ink-200'))
 
       // 悬停：[data-highlighted]（:503）4% 白底、字色 --ink-100（:504-505）。
@@ -6578,11 +6579,7 @@ for (const theme of THEMES) {
     const doc = section(page, 'filter-bar')
     const bar = doc.locator('[data-slot="filter-bar"]')
     const grid = doc.getByTestId('screener-grid')
-    const codes = () =>
-      grid
-        .locator('[data-col="symbol"]')
-        .allTextContents()
-        .then((all) => all.filter((t) => !t.startsWith('代码')))
+    const codes = () => grid.locator('[role="gridcell"][data-col="symbol"]').allTextContents()
     expect(await codes()).toHaveLength(16)
     // 预设：价格「高于 100」，副标题「高价股」在浮层里；选了以后胶囊带条件文字，表只剩价格大于 100 的 7 只（16 只演示股票）。
     await bar.locator('[data-slot="filter-pill"][data-field="price"]').click()
@@ -7276,6 +7273,17 @@ for (const theme of THEMES) {
           .map((row) => row.dataset.liveId)
           .join(',')
       const frame = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+      // FLIP 是 useFlipList 在换位那一刻对行调的 row.animate（240ms）：机器忙时两帧过去它已播完，事后查 getAnimations() 会漏。
+      // 所以记 animate 的调用，不记它还在不在播。
+      const flips: string[] = []
+      const animate = Element.prototype.animate
+      Element.prototype.animate = function (this: Element, ...args: Parameters<Element['animate']>) {
+        const [keyframes] = args
+        const first = Array.isArray(keyframes) ? (keyframes[0] as Keyframe | undefined) : undefined
+        if (this.matches('[data-live-id]') && String(first?.transform).startsWith('translate'))
+          flips.push(this.getAttribute('data-live-id')!)
+        return animate.apply(this, args)
+      }
       const out = {
         flash: '',
         flashName: '',
@@ -7288,6 +7296,7 @@ for (const theme of THEMES) {
       }
       for (let i = 0; i < 80 && !(out.flash && out.enter && out.alert && out.animated); i += 1) {
         const before = order()
+        flips.length = 0
         window.__liveStep!()
         await frame()
         const flashing = root.querySelector<HTMLElement>('[data-slot="live-price"][data-flash]')
@@ -7307,13 +7316,10 @@ for (const theme of THEMES) {
         }
         if (order() !== before) {
           out.reordered = true
-          const moved = rows().flatMap((row) => row.getAnimations())
-          if (
-            moved.some((a) => String((a.effect as KeyframeEffect).getKeyframes()[0]?.transform).startsWith('translate'))
-          )
-            out.animated = true
+          if (flips.length > 0) out.animated = true
         }
       }
+      Element.prototype.animate = animate
       return out
     })
     expect(seen.flash, '价格变了有 data-flash').toMatch(/^(up|down)$/)
@@ -7453,6 +7459,17 @@ for (const theme of THEMES) {
           .map((row) => row.dataset.row)
           .join(',')
       const tick = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+      // FLIP 是 useFlipList 在换位那一刻对行调的 row.animate（240ms）：机器忙时两帧过去它已播完，事后查 getAnimations() 会漏。
+      // 所以记 animate 的调用，不记它还在不在播。
+      const flips: string[] = []
+      const animate = Element.prototype.animate
+      Element.prototype.animate = function (this: Element, ...args: Parameters<Element['animate']>) {
+        const [keyframes] = args
+        const first = Array.isArray(keyframes) ? (keyframes[0] as Keyframe | undefined) : undefined
+        if (this.matches('[data-live-id]') && String(first?.transform).startsWith('translate'))
+          flips.push(this.getAttribute('data-live-id')!)
+        return animate.apply(this, args)
+      }
       const out = {
         cols: new Set<string>(),
         textFlash: false,
@@ -7463,6 +7480,7 @@ for (const theme of THEMES) {
       }
       for (let i = 0; i < 80 && !(out.reordered && out.animated && out.enter); i += 1) {
         const before = order()
+        flips.length = 0
         window.__liveStep!()
         await tick()
         for (const cell of root.querySelectorAll<HTMLElement>('[data-col][data-flash]')) {
@@ -7473,13 +7491,10 @@ for (const theme of THEMES) {
         if (root.querySelector('[data-row].k-live-enter')) out.enter = true
         if (order() !== before) {
           out.reordered = true
-          const moved = [...root.querySelectorAll<HTMLElement>('[data-row]')].flatMap((row) => row.getAnimations())
-          if (
-            moved.some((a) => String((a.effect as KeyframeEffect).getKeyframes()[0]?.transform).startsWith('translate'))
-          )
-            out.animated = true
+          if (flips.length > 0) out.animated = true
         }
       }
+      Element.prototype.animate = animate
       return { ...out, cols: [...out.cols] }
     })
     const flashed = new Set(seen.cols.map((entry) => entry.split(':')[0]))
@@ -9330,7 +9345,9 @@ test('AI 审批：单击不批，按住填满才批；批后选中项铺满、�
   expect(box.width).toBeGreaterThan(80)
   await hold.click()
   await expect(last).toHaveText('未决定')
-  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+  // 点完页面被滚过（Playwright 的 click 先滚进视野），点之前量的坐标作废：按钮位置重新量。
+  const held = (await hold.boundingBox())!
+  await page.mouse.move(held.x + held.width / 2, held.y + held.height / 2)
   await page.mouse.down()
   await expect
     .poll(async () => Number(await hold.getAttribute('data-progress')), { timeout: 3000 })
@@ -9381,8 +9398,10 @@ test('AI 工具调用：状态环随状态变（运行缺一口并转、成功�
   const trigger = call.locator('[data-slot="ai-tool-call-trigger"]')
   await expect(trigger).toHaveAttribute('aria-expanded', 'false')
   await trigger.click()
-  await expect(call.locator('[data-slot="ai-tool-call-detail"]')).toContainText('参数')
-  await expect(call.locator('[data-slot="ai-tool-call-detail"]')).toContainText('结果')
+  // 展开区是全库一套的 Collapsible 内容（#353），data-slot 是 collapsible-content，不再有 ai-tool-call-detail。
+  const detail = call.locator('[data-slot="collapsible-content"]')
+  await expect(detail).toContainText('参数')
+  await expect(detail).toContainText('结果')
   await section(page, 'ai-tool-call').getByRole('button', { name: '下一个状态' }).click()
   await expect(call.locator('[data-slot="ai-tool-call-ring"] path')).toHaveCount(2)
 })
@@ -9394,15 +9413,17 @@ test('AI 推理：流式中有流光并展开，结束后自己收起并报耗�
   await expect(box).toHaveAttribute('data-streaming', 'true')
   await expect(summary).toHaveText('思考中')
   await expect(summary).toHaveClass(/k-ai-shimmer/)
-  await expect(box.locator('[data-slot="ai-reasoning-content"]')).toBeVisible()
+  // 展开区是全库一套的 Collapsible 内容（#353），data-slot 是 collapsible-content，不再有 ai-reasoning-content。
+  const content = box.locator('[data-slot="collapsible-content"]')
+  await expect(content).toBeVisible()
   await aiStep(page, 4)
   await expect(summary).toHaveText(/思考了 \d+\.\d 秒/)
   await expect(summary).not.toHaveClass(/k-ai-shimmer/)
-  await expect(box.locator('[data-slot="ai-reasoning-content"]')).toHaveCount(0, { timeout: 3000 })
+  await expect(content).toHaveCount(0, { timeout: 3000 })
   await box.locator('[data-slot="ai-reasoning-trigger"]').click()
-  await expect(box.locator('[data-slot="ai-reasoning-content"]')).toBeVisible()
+  await expect(content).toBeVisible()
   await page.waitForTimeout(900)
-  await expect(box.locator('[data-slot="ai-reasoning-content"]')).toBeVisible()
+  await expect(content).toBeVisible()
 })
 
 test('AI 流式回答：词到了才进场，[n] 变成行内引用，悬停弹出来源；光标在流式中才有', async ({ page }) => {
