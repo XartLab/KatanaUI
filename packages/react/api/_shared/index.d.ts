@@ -1,8 +1,9 @@
 // 自动生成（scripts/api-report.mjs）：公开接口快照，不手改。接口变了跑 pnpm api 更新，并在 CHANGELOG 写给用户看的说明。
 import { Severity } from "./rating-text.js";
-import { StorageLike } from "./uptime-bars.js";
+import "./uptime-bars.js";
 import "./rating-gauge-model.js";
 import { Tone } from "./index2.js";
+import { StorageLike } from "./use-persisted-state.js";
 import "./gauge-bar.js";
 import { CnFunction } from "cn";
 import { CSSProperties, ComponentProps, ElementType, HTMLAttributes, KeyboardEvent as KeyboardEvent$1, PointerEvent, ReactElement, ReactNode, Ref, RefObject } from "react";

@@ -64,19 +64,6 @@ export declare function Led({ tone, state, group, hollow, bare, small, label }: 
   /** Accessible name (required). */
   label: string;
 }): import("react").JSX.Element;
-export type StorageLike = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
-export type PersistedStateOptions<T> = {
-  /** 存档版本；改了就丢掉旧存档。 */
-  version: number;
-  /** 存储；省略用 localStorage（拿不到时只在内存里）。 */
-  storage?: StorageLike;
-  /** 读出来的值形状不对就返回 false，当没存过。 */
-  validate?: (value: unknown) => value is T;
-};
-/** 读存档；没有、坏了、版本不符、形状不对都是 undefined。 */
-export declare function readPersisted<T>(key: string, { version, storage, validate }: PersistedStateOptions<T>): T | undefined;
-/** 像 useState，但值存进存储；第三项是回到初始值并清掉存档。 */
-export declare function usePersistedState<T>(key: string, initial: T, options: PersistedStateOptions<T>): readonly [T, (next: T | ((previous: T) => T)) => void, () => void];
 export type ColumnType = 'text' | 'number' | 'price' | 'quantity' | 'pnl' | 'change' | 'side' | 'time' | 'symbol' | 'bar' | 'pill' | 'progress' | 'streak' | 'limitStatus' | 'percent' | 'compact' | 'rating' | 'spark' | 'range' | 'date' | 'board' | 'cnAmount' | 'auctionStep' | 'custom';
 /** 字的颜色：涨 / 跌（跟 data-updown，红涨绿跌时互换）、次要灰。 */
 export type GridTone = 'up' | 'down' | 'muted';

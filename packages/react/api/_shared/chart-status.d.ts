@@ -1,5 +1,5 @@
 // 自动生成（scripts/api-report.mjs）：公开接口快照，不手改。接口变了跑 pnpm api 更新，并在 CHANGELOG 写给用户看的说明。
-import { RefObject } from "react";
+import "./use-chart-tier.js";
 /** 出错时盖在绘图区上的内容：标题、说明、原始错误、重试钮（retryLabel 与 onRetry 都给才有）。 */
 export type ChartErrorInfo = {
   title: string;
