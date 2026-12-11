@@ -1,6 +1,6 @@
 // 自动生成（scripts/api-report.mjs）：公开接口快照，不手改。接口变了跑 pnpm api 更新，并在 CHANGELOG 写给用户看的说明。
-import { StorageLike } from "./_shared/use-persisted-state.js";
 import { ChartTierParts } from "./_shared/use-chart-tier.js";
+import { StorageLike } from "./_shared/use-persisted-state.js";
 /** 量的种类：水平（净值、价格）、变化（涨跌、盈亏）、比率（占比、胜率）、计数（家数、笔数）。 */
 type MeasureKind = 'level' | 'change' | 'ratio' | 'count';
 /** 越高越好、越低越好，还是没有好坏（价格本身）。 */

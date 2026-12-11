@@ -1,9 +1,9 @@
 // 自动生成（scripts/api-report.mjs）：公开接口快照，不手改。接口变了跑 pnpm api 更新，并在 CHANGELOG 写给用户看的说明。
-import "./_shared/index.js";
-import { Severity } from "./_shared/rating-text.js";
 import { Catalog, ComponentApi } from "@a2ui/web_core";
 import { ReactCatalogComponent } from "@a2ui/react";
 import { z } from "zod";
+import "./_shared/index.js";
+import { Severity } from "./_shared/rating-text.js";
 /** 目录的 id：智能体在 createSurface 里写它，文档站把目录 JSON 发布在这个地址。 */
 export declare const KATANA_CATALOG_ID = "https://xartlab.github.io/KatanaUI/a2ui/katana/v1.json";
 /**
