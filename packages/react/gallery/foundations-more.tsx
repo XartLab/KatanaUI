@@ -768,8 +768,25 @@ function DurationPage() {
         </li>
         <li>
           哪些能审：「动效驱动层」演示（anime、GSAP、motion 三个点同一令牌同一位移，逐帧重合（±0.5px）；dotLottie
-          方块）、RansomNote 页准；ScrollRevealParagraph 跟滚动走，时间轴不动它；没接驱动层的件面板上写明「控不住」，CSS
+          方块）、RansomNote 页、接了驱动层的拓展 fx 页准（各页面板写明能控到哪）；ScrollRevealParagraph、ScrollCards
+          跟滚动走，时间轴不动它；没接驱动层的件面板上写明「控不住」，CSS
           动画不跟。视觉手感用它看，数值验收仍是轨迹测试。
+        </li>
+        <li>
+          动效描述（#417，#405 第 3 类，先不公开，在 {code('src/lib/motion-driver/description.ts')}
+          ）：编排类效果写成数据——轨道 = 语义目标（件里的 {code('data-slot')} / {code('data-role')}）× 属性 ×
+          关键帧（from → to），曲线只许令牌名（
+          {code('instant')} 是硬切），延迟与错峰写成 {code('--stagger')} 的倍数或本轨时长的比例，触发写成 mount / state
+          / scroll；{code('playDescription')} 把它解释成 anime 或 GSAP 调用，{code('sampleTrack')}
+          按同一份数据算出任一时刻的值，轨迹测试就拿它当模型（别的语言照算即可对账）。样板：PixelGrow、GeometricTitle、MessageBubble（anime），IconMotionCard（GSAP）。
+        </li>
+        <li>
+          拓展 fx
+          的接法（#417）：按帧画的（ContourField、ChartGround、FluidGradient、ShockwaveRing、TargetLock、DotReveal、ImageLoading）订时钟的
+          tick（{code('subscribeFrames')} / {code('useMotionFrames')}），不再自开 requestAnimationFrame，raf
+          模式下一帧最多算 100ms；motion 的（SlashWipe、DepthRing、BookCard）用 {code('lib/motion.ts')}{' '}
+          的令牌；编排类用动效描述；其余（SegmentCounter、CardExit、TactilePress、DragRipple 的涟漪让位）留在
+          CSS，时长曲线只用令牌，审核面板写明时间轴不跟。
         </li>
         <li>
           容差（轨迹测试 {code('compareTrajectory')}）：位置与宽高 ±0.5px，时间 ±1 帧（16ms），透明度 ±0.01，旋转

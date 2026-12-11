@@ -9,6 +9,7 @@
 
 ### Added
 
+- **拓展动效 21 件。** 背景：等高线场 `ContourField`、图表地面 `ChartGround`、流体渐变 `FluidGradient`；文字：段码计数 `SegmentCounter`、几何标题 `GeometricTitle`；转场：斜切 `SlashWipe`、卡片离场 `CardExit`、拖拽重排 `DragRipple`；效果：冲击波环 `ShockwaveRing`、锁定框 `TargetLock`、滚动卡片 `ScrollCards`、点阵出图 `DotReveal`、像素生长 `PixelGrow`、生成图加载 `ImageLoading`；表面：景深环 `DepthRing`、书页卡 `BookCard`、消息气泡 `MessageBubble`、拟物按压 `TactilePress`、图标动效卡 `IconMotionCard`、连续圆角 `ContinuousCorners`、液态玻璃 `LiquidGlass`。会动的都跟动效驱动层的时钟走（`freezeMotion()` 能定格、`stepMotion()` 能一帧帧走），减少动态效果时直接到终态；纯 CSS 过渡的几件（段码逐段、卡片离场、按压、拖拽让位）不跟定格。
 - **动效驱动层出口 `@katana-ui/react/motion-driver`。** 组件库里的 anime.js、GSAP、dotLottie、motion 都由同一个时钟推：在自己的测试里 `freezeMotion()` 定格整个动效系统、`stepMotion(16)` 一帧一帧走、`resumeMotion()` 继续；另有动效令牌导出（`toAnime` / `toGsap` / `toCss`）、轨迹比对 `traceTrajectory` / `compareTrajectory` 与容差常量。
 - **雷达图 `RadarChart`。** N 条轴、可叠一个对照多边形；某条轴缺数时在那里断开；容器窄于 240px 或轴少于 3 根时改成一排条形读数。
 - **点阵场 `DotField`。** 一个引擎画所有点阵动效，带预设与图案。

@@ -47,6 +47,11 @@ import {
   AsciiRenderDemo,
   AuroraCurtainDemo,
   BorderBeamDemo,
+  ChartGroundDemo,
+  ContourFieldDemo,
+  GeometricTitleDemo,
+  SegmentCounterDemo,
+  SlashWipeDemo,
   ChromaBlurTransitionDemo,
   CursorImageTrailDemo,
   DitherImageDemo,
@@ -378,6 +383,10 @@ import {
   PillDemo,
   SystemStatusDemo,
 } from './pages/salt-gaps.tsx'
+import { FX2A_DEMOS } from './pages/motion-effects-fx2a.tsx'
+import { FX2B_DEMOS } from './pages/motion-effects-fx2b.tsx'
+import { FX3A_DEMOS } from './pages/motion-effects-fx3a.tsx'
+import { FX3B_DEMOS } from './pages/motion-effects-fx3b.tsx'
 
 /** 每一页的实时预览，键是 registry.ts 里的页 id（registry.test.ts 核对两边一一对应）。 */
 export const DEMOS: Readonly<Record<string, ComponentType>> = {
@@ -612,6 +621,15 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
   orb: OrbDemo,
   'pixel-flow-field': PixelFlowFieldDemo,
   'border-beam': BorderBeamDemo,
+  'contour-field': ContourFieldDemo,
+  'chart-ground': ChartGroundDemo,
+  'segment-counter': SegmentCounterDemo,
+  'geometric-title': GeometricTitleDemo,
+  'slash-wipe': SlashWipeDemo,
+  ...FX2A_DEMOS,
+  ...FX2B_DEMOS,
+  ...FX3A_DEMOS,
+  ...FX3B_DEMOS,
   'cursor-image-trail': CursorImageTrailDemo,
   'drawing-cursor': DrawingCursorDemo,
   'emboss-surface': EmbossSurfaceDemo,

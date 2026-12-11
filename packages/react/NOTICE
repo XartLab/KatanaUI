@@ -154,3 +154,12 @@ This package is licensed under the MIT License (see LICENSE).
 17. tick-stock-panel（https://github.com/shy3130/tick-stock-panel ，MIT，Copyright (c) 2026 tick-stock-panel contributors；2026-12-05 读 `frontend/src/components/dashboard/widgets.tsx` 的 `EmotionRadar`）
    `src/quant/radar-chart.tsx`、`radar-model.ts` 的画法参照它（轴从正上方顺时针、多边形刻度环、中心写总分）；只取画法，没有搬代码；缺数断开、对照多边形、窄格降级、键盘读轴是我们加的。
    Only the drawing approach of tick-stock-panel's EmotionRadar (MIT) is followed; no code is copied.
+18. design-pipeline（https://github.com/XartLab/design-pipeline ，MIT，Copyright (c) 2026；同组织仓库，2026-12-10 读提交 039d5e9，#376；分支 feat/455-endfield-ui-kit 读提交 d65bff7，#384）
+   `src/lib/lettering-engine.ts` 是它的 `skill/tools/template-bank/lettering.cjs`（几何工业字引擎：字形骨架、成对字距、加粗与切角算法、参数与取值范围）逐行移植成 TypeScript，
+   输出与原版逐字一致（`src/lib/lettering-engine.test.ts` 对账）；`src/katana/lettering.tsx` 的版式照它 `examples/arknights-endfield-ui-kit` 的做法，样式按本包的 token 重写，没有搬它的 CSS。
+   #384 的几件数学纹理照同一个模板库移植成 TypeScript 纯函数，与原版同参数同输出（单测里的快照常量）：
+   `src/lib/contour-math.ts`（`parts/contours.cjs`：带种子的梯度噪声高度场、行进方块等高线、RDP 化简）、
+   `src/lib/ground-camera.ts`（`camera.cjs` 的针孔相机投影与视线，`parts/terrain.cjs` 的可见地面范围，`parts/grid.cjs` 的方格线位置）、
+   `src/lib/segment-glyphs.ts`（`segments.cjs` 的七段字形表与段的几何；十四段表是我们加的）；线宽、格距、密度、没亮段透明度等数取自 `templates/texture.ef-contour-field`、
+   `texture.ef-chart-ground`、`type.ef-segment-counter`、`type.ef-geometric-title` 的 spec.md 与 manifest.json。
+   The lettering engine and the contour, camera, grid and seven-segment maths are TypeScript ports of design-pipeline's template bank (MIT, same organisation), checked output-for-output against the originals.

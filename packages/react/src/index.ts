@@ -639,6 +639,8 @@ export {
   type ScrambleTextProps,
   type ScrambleTrigger,
 } from './motion/text/scramble-text.tsx'
+export { SegmentCounter, type SegmentCounterProps, type SegmentTransition } from './motion/text/segment-counter.tsx'
+export { GeometricTitle, type GeometricTitleProps, type GeometricTitleReveal } from './motion/text/geometric-title.tsx'
 export {
   TextMorph,
   morphTokens,
@@ -924,6 +926,7 @@ export {
   type ApertureBlurTransitionProps,
 } from './motion/transition/aperture-blur-transition.tsx'
 export { ChromaBlurTransition, type ChromaBlurTransitionProps } from './motion/transition/chroma-blur-transition.tsx'
+export { SlashWipe, type SlashWipeProps } from './motion/transition/slash-wipe.tsx'
 export { AuroraCurtain, type AuroraCurtainProps, type AuroraDirection } from './motion/background/aurora-curtain.tsx'
 export { GravityStars, type GravityStarsProps } from './motion/background/gravity-stars.tsx'
 export { LiquidMetal, type LiquidMetalProps, type LiquidMetalVariant } from './motion/background/liquid-metal.tsx'
@@ -933,6 +936,43 @@ export {
   type PixelFlowFieldProps,
   type PixelFlowFieldShape,
 } from './motion/background/pixel-flow-field.tsx'
+// 数学质感（#384，数学移植自 XartLab/design-pipeline 的模板库，MIT，NOTICE 第 18 条）。
+export { ContourField, type ContourFieldProps } from './motion/background/contour-field.tsx'
+export { ChartGround, type ChartGroundProps } from './motion/background/chart-ground.tsx'
+// 拓展 fx 第二批（#387）。
+export {
+  FluidGradient,
+  FLUID_PRESETS,
+  type FluidGradientProps,
+  type FluidPreset,
+} from './motion/background/fluid-gradient.tsx'
+export { ShockwaveRing, type ShockwaveRingProps } from './motion/effect/shockwave-ring.tsx'
+export { TargetLock, type TargetLockProps } from './motion/effect/target-lock.tsx'
+export { ScrollCards, type ScrollCardsProps } from './motion/effect/scroll-cards.tsx'
+export type { ScrollCardsMode } from './lib/scroll-card-maps.ts'
+export { DotReveal, type DotRevealProps, type DotRevealStill } from './motion/effect/dot-reveal.tsx'
+export { PixelGrow, type PixelGrowProps } from './motion/effect/pixel-grow.tsx'
+export type { GrowFrom } from './lib/pixel-grow-model.ts'
+export {
+  ContinuousCorners,
+  type ContinuousCornersProps,
+  type ContinuousCornersRender,
+} from './motion/surface/continuous-corners.tsx'
+export { LiquidGlass, type LiquidGlassProps, type LiquidGlassLens } from './motion/surface/liquid-glass.tsx'
+export { DepthRing, type DepthRingProps, type DepthRingFacing } from './motion/surface/depth-ring.tsx'
+export { BookCard, type BookCardProps, type BookCardHinge } from './motion/surface/book-card.tsx'
+export { MessageBubble, type MessageBubbleProps, type MessageBubbleMaterial } from './motion/surface/message-bubble.tsx'
+export type { BubbleSide, BubblePosition } from './lib/bubble-shape.ts'
+export { TactilePress, type TactilePressProps } from './motion/surface/tactile-press.tsx'
+export type { TactileVariant } from './lib/tactile-light.ts'
+export {
+  IconMotionCard,
+  type IconMotionCardProps,
+  type IconMotionCardVariant,
+  type IconMotionCardDraw,
+} from './motion/surface/icon-motion-card.tsx'
+export { CardExit, type CardExitProps } from './motion/transition/card-exit.tsx'
+export type { CardExitVariant } from './lib/card-exit-model.ts'
 export { BorderBeam, type BorderBeamProps, type BorderBeamRadius } from './motion/effect/border-beam.tsx'
 export {
   CursorImageTrail,
@@ -990,3 +1030,17 @@ export {
   type PixelBrushCanvasLabels,
   type PixelBrushCanvasProps,
 } from './motion/media/pixel-brush-canvas.tsx'
+// 拓展 fx 第三批 B（#391）。
+export {
+  DragRipple,
+  type DragRippleProps,
+  type DragRippleLabels,
+  type DragRippleOrientation,
+} from './motion/transition/drag-ripple.tsx'
+export { ImageLoading, type ImageLoadingProps, type ImageLoadingStill } from './motion/effect/image-loading.tsx'
+export {
+  LOADING_PATTERNS,
+  PATTERN_SETTINGS,
+  type LoadingPattern,
+  type PatternSettings,
+} from './lib/image-loading-model.ts'

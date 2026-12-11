@@ -1,0 +1,15 @@
+/* SPDX-License-Identifier: MIT */
+/* #384 数学质感 fx 的 CSS 部分：SegmentCounter 的逐段切换（GeometricTitle 的切入改由动效描述经驱动层放，#417）。
+   硬切（0s），节奏只有错峰 var(--stagger)：减少动态效果时 --stagger 为 0s，所有段同一帧切完。 */
+
+/* 段码：亮段不透明，暗段是 --k-seg-ghost（没亮的段留一层淡影）。sequential 时第 i 个变化的段晚 i 个 --stagger 切换。 */
+.k-seg {
+  opacity: var(--k-seg-ghost, 0.08);
+}
+.k-seg[data-lit] {
+  opacity: 1;
+}
+.k-seg[data-step] {
+  transition: opacity 0s linear;
+  transition-delay: calc(var(--k-seg-step, 0) * var(--stagger));
+}
