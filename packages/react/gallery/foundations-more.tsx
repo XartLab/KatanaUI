@@ -248,7 +248,7 @@ import { EquityCurve } from '@katana-ui/react/quant'`}
           [
             code('Collapsible / Accordion'),
             'UI SDK 的 Collapsible、Accordion',
-            'data-state：open / closed（Accordion 各部件另带 data-orientation=vertical）；展开收起是 keyframes（kc-accordion-down / up，高度读 --accordion-panel-height，--collapsible-panel-height 同），收起那段读 UI SDK 写在 DOM 上的 data-ending-style，放完才卸载；Accordion 的 ↑↓、Home / End 在标题间走并回绕，禁用的标题是原生 disabled、Tab 与方向键都跳过',
+            'data-state：open / closed（Accordion 各部件另带 data-orientation=vertical）；展开收起是高度过渡（transition，中途反向从当前高度掉头；高度读 --accordion-panel-height，--collapsible-panel-height 同），收起那段读 UI SDK 写在 DOM 上的 data-ending-style，收完才卸载；Accordion 的 ↑↓、Home / End 在标题间走并回绕，禁用的标题是原生 disabled、Tab 与方向键都跳过',
           ],
           [
             code('Tabs'),
@@ -307,6 +307,61 @@ import { EquityCurve } from '@katana-ui/react/quant'`}
           ],
           ['顶栏', '一直吸顶，不做滚出后变毛玻璃浮条（kubai 008 的这一条不取：顶栏有主题切换与面包屑，常驻有用）'],
           ['基础页表格', '三列顶对齐、行高 20px；长字体栈单行截断，全文在悬停提示'],
+        ]}
+      />
+      <h2>本地门禁与快速模式</h2>
+      <Table
+        head={['规则', '做法']}
+        rows={[
+          [
+            '快速模式查什么',
+            <>
+              {code('pnpm fast')}（在 packages/react 或仓库根）：只查改动文件的格式与
+              lint、类型检查、受影响的单测、受影响页的 e2e（dpr-1）、{code('vr:fast')}；改了共用层（令牌、theme
+              样式、lib、primitives、被二十几页引用的件）它只截代表件，跳过 e2e 与整页 {code('vr:fast')}
+              （#401），合并前跑全量补上
+            </>,
+          ],
+          [
+            '快速模式的预算',
+            "60 秒（2026-11-18）：超过一分钟就算 bug，它会以非 0 退出并点名最慢的一步——去修那一步，不要调大预算。现在的做法（#401，从 100 秒以上降到约 46 秒）：类型检查、发包检查、受影响的单测、组件截图四步并行；共用层改动只截 19 个代表件，都在五个截图文件里（每多开一个文件多一次开页，开页占截图那步八成时间）；挑文件只认测试的声明（test('名字' 或件表里的一行），不认别处同名的字符串；单测不隔离（isolate: false）；e2e 只跑改动的件自己那页、最多 15 条",
+          ],
+          [
+            '发包检查（#398）',
+            <>
+              改到 src、api、type-tests、skills、{code('llms.txt')}、package.json、tsconfig、{code('vite.config.ts')}、
+              {code('size-budget.json')} 或这几个脚本时 {code('pnpm fast')} 并行跑四项（约 10 秒）：公开接口快照（
+              {code('api/')}，照 lightweight-charts 的 dts-changes）、使用方类型测试（
+              {code('type-tests/')}，只引快照、{code('@ts-expect-error')}{' '}
+              写错误用法，连随包技能里的示例一起编译）、包体积棘轮（
+              {code('size-budget.json')}，按出口量 brotli，预算是量出来的数加 2%，超了红，变小跑{' '}
+              {code('pnpm size --lower')}）、随包技能检查（出口、路径、CSS
+              变量、主题与密度取值）。接口快照只比类型的形状：注释改了、声明在共用块之间搬家不红
+            </>,
+          ],
+          [
+            '内存泄漏（#398）',
+            <>
+              {code('pnpm memleak')}（约 30 秒，慢档：{code('pnpm full')} 与 CI 跑）：件挂上卸下两段各 120
+              次，只看第二段每次平均留下的堆（上限 4096 B）、DOM
+              节点（0.1）、监听器（0.05）；三条对照各只漏一种（堆、一个节点、一个监听器），各自必须判成泄漏
+            </>,
+          ],
+          ['本地全量', <>{code('pnpm full')}，约 20 分钟，只在必要时跑</>],
+          [
+            'Vite+ 任务缓存',
+            <>
+              类型检查、单测、文档自检是 {code('vite.config.ts')} 里 {code('run.tasks')} 的带缓存任务（
+              {code('vp run tsc')} / {code('unit')} / {code('docs-check')}），输入没变秒命中
+            </>,
+          ],
+          [
+            '提交钩子',
+            <>
+              {code('.vite-hooks/pre-commit')} 跑 {code('vp staged')}，只对暂存文件 {code('vp check --fix')}
+              ；新克隆后跑一次 {code('vp hooks enable')}
+            </>,
+          ],
         ]}
       />
       <h2>视觉回归</h2>
@@ -415,6 +470,10 @@ import { EquityCurve } from '@katana-ui/react/quant'`}
             '整页回归只在 PR 上跑 pnpm vr --ci：不写基线，缺基线算失败；失败时 report 作为 artifact 上传，摘要写进 job summary',
           ],
           [
+            '本地也不写基线',
+            '本地跑 pnpm vr、vr:fast、组件截图与 CI 一样：缺基线、对不上都算失败，不自动写（#345：原来本地缺基线就直接写一张报通过，Windows 上比了 0 张也是 PASS）。新图确认后用 pnpm vr:approve 收，整批覆盖用 pnpm vr:update；本平台还没有基线时会整批红，Windows 的基线见 #339',
+          ],
+          [
             '基线在哪',
             '.pixelgate/baseline/（Linux 渲染，要提交）；在别的系统上字体光栅不同，要接受 CI 的图时用 pnpm vr:approve --from <下载的 artifact 目录>',
           ],
@@ -425,6 +484,29 @@ import { EquityCurve } from '@katana-ui/react/quant'`}
               与字形不同，同样的代码也会红（primitives 七张浮层图在沙箱红、在 runner 过，#218）。CI
               上组件截图红了，artifact pixelgate-unit 里有 runner 的实际截图，核对是预期改动后用{' '}
               {code('pnpm exec pixelgate approve --out-dir .pixelgate-unit --from <下载的目录>')} 收
+            </>,
+          ],
+          [
+            '字体固定（#202）',
+            <>
+              截图里的中文只用仓库自带的 Noto Sans SC（开发依赖 @fontsource-variable/noto-sans-sc，OFL
+              1.1）：字体栈里的中文回退名 PingFang SC、Microsoft YaHei UI、Noto Sans SC 都用 @font-face
+              指到它，网页字体优先于机器上的同名字体，所以沙箱、自建机、别人的 Linux
+              中文字形一样；中文行文常用的西文标点（· — … “ ” § «
+              »）也指住，前面的拉丁字体缺它们时才落到这份。组件截图在 {code('browser/render.tsx')} 里引{' '}
+              {code('shot/fonts.css')}，整页回归由 {code('pixelgate.vite.config.ts')} 写进
+              index.html；线上站点不带。以前没固定时，Chromium 按机器上装的 CJK 字体回退，页面没写 lang
+              时还会选日文字形，同一段中文换台机器就变。指向写在 {code('shot/fonts-plugin.ts')}；新增会出中文的字体栈，
+              里面至少留这三个名字之一（{code('shot/fonts.test.ts')} 守着）
+            </>,
+          ],
+          [
+            '浏览器版本',
+            <>
+              基线用 runner 镜像里的 Chromium 141（Playwright 1.56.1 的
+              chromium-1194）渲染。云会话沙箱默认只有更新的版本，先跑{' '}
+              {code('out="$(bash .claude/skills/verify-katanaui/scripts/pw-setup.sh)" && eval "$out"')}
+              装上同一版的 headless shell（约 330 MB，export PLAYWRIGHT_BROWSERS_PATH），别再软链凑
             </>,
           ],
           [
@@ -499,7 +581,10 @@ function DurationPage() {
           的同名弹簧参数。
         </li>
         <li>颜色、透明度的小变化走下面的 {code('--ease-hover')}，不用弹簧，也不再用 linear。</li>
-        <li>不跟系统的「减少动态效果」：动效只有三类原因（状态变了、东西进出、跟手），本来就克制（产品底线）。</li>
+        <li>
+          默认不减少动态效果；要跟系统或强制减少，用下面「减少动态效果」一节的开关（用户 2026-12-06
+          定，取代以前的「不跟系统」）。
+        </li>
       </ul>
       <h2>曲线按角色选</h2>
       <p>
@@ -537,8 +622,22 @@ function DurationPage() {
           ],
           [
             '在「跑」的东西',
-            'linear',
-            '转圈、不确定进度条、LED 呼吸与闪烁、数据刷新的闪烁淡出（--dur-flash）；位移不用',
+            <>linear，转一圈 {code('--dur-spin')} 1000ms</>,
+            '转圈、不确定进度条、LED 呼吸与闪烁、数据刷新的闪烁淡出（--dur-flash）；位移不用。转圈周期统一取 --dur-spin（#350，以前 1s / 1.2s / 1.6s 混用）；减少动态效果时照转，转圈是信息',
+          ],
+          [
+            '一个接一个进场（列表、标签、头像）',
+            <>
+              {code('--stagger')} 30ms；JS 用 {code('staggerDelay(i)')}
+            </>,
+            '第 n 项 delay = n × 30ms，最多错 6 项，之后同时进；减少动态效果时为 0（#350，以前 20 到 60ms 八种写法）',
+          ],
+          [
+            '拒绝、校验失败',
+            <>
+              {code('kc-shake')}，{code('--dur-shake')} 360ms，{code('--ease-hover')}
+            </>,
+            '输入非法、口令错、操作被拒：横向小幅抖一下。减少动态效果时为 0，只留颜色（#350，以前三套参数）',
           ],
         ]}
       />
@@ -569,11 +668,19 @@ function DurationPage() {
       <h2>没改、待用户确认</h2>
       <ul className="gal-list">
         <li>入场弹簧不动（用户定）；不加回弹（overshoot）：三条弹簧都是近临界阻尼，精密仪器风不要回弹。</li>
-        <li>不做 prefers-reduced-motion（产品底线），所以 Tip 011 里「减少动态效果」那一节没有照做。</li>
         <li>
-          LED 的 60ms 状态色过渡（{code('led.css')}）与数据刷新的闪烁保持
-          linear：它们是状态灯与刷新提示，不是位移；少数几处直接写 {code('ease-out')} / {code('ease-in-out')}{' '}
-          关键字的（热力图格、树图箭头、抖动）等价于 token，没有逐处换名。
+          prefers-reduced-motion 不直接写在各件里，统一走 {code('data-motion')} 开关（见下一节）；默认
+          full，所以不设开关时跟以前一样不减少。
+        </li>
+        <li>
+          LED 的 60ms 状态色过渡（{code('led.css')}）与数据刷新的闪烁保持 linear：它们是状态灯与刷新提示，不是位移。
+        </li>
+        <li>
+          全库只用令牌（用户 2026-12-10 定，#349）：以前「直接写 ease-out 等价于
+          token，没逐处换名」的做法作废。写死的时长与曲线、Tailwind 的 duration-* 类、motion/react
+          手写参数由棘轮逐文件计数、只许减少（{code('src/motion-ratchet.test.ts')}，规则见「设计决策 ·
+          状态切换」）。Tailwind 的默认过渡已指到 {code('--dur-hover')} / {code('--ease-hover')}，ease-in / ease-out
+          类指到退场与悬停。
         </li>
         <li>
           Tip 011 的 {code('--ease-in-out')}
@@ -581,6 +688,175 @@ function DurationPage() {
         </li>
       </ul>
       <Src href="https://vibedesign.tips/011-easing-curves/">kubai · Vibe Design Tips 011 Easing curves</Src>
+      <h2>按下</h2>
+      <p>
+        用户 2026-12-06 定：按下 = 下沉 2px，取代以前各件各自的「缩到 0.96 / 0.97 / 0.99」。依据：设计稿 gamefeel.md
+        §2「按钮按下：2px 下沉 + 顶部高光消失；松开 snappy 回弹」。一处实现在 {code('src/theme/press.css')}
+        ，所有可按件共用。
+      </p>
+      <Table
+        head={['项', '值', '做法']}
+        rows={[
+          [code('--press-sink'), '2px', '按住时往下移（translate，不占排版、不挤邻居）'],
+          [
+            code('--shadow-press-highlight'),
+            '同主题 plate 的顶边高光',
+            '有底的件静止时顶边 1px 高光，按住时消失（光源左上，gamefeel.md §4）',
+          ],
+          [
+            <>
+              {code('--press-dur')} / {code('--press-ease')}
+            </>,
+            '120ms，--ease-hover',
+            '按下那一刻跟手',
+          ],
+          [
+            <>
+              {code('--press-release-dur')} / {code('--press-release-ease')}
+            </>,
+            'snappy 弹簧',
+            '松开回弹',
+          ],
+        ]}
+      />
+      <Table
+        head={['类', '给谁']}
+        rows={[
+          [code('k-press'), '有底色或描边的：Button 的 default / primary / danger（含 Toggle）、ChipGroup 的芯片'],
+          [
+            code('k-press-flat'),
+            '没有底的：Button 的 ghost、页签、分段项（sm）、工具条按钮、可点的 Card；只沉，不画高光',
+          ],
+          [
+            code('k-press-host'),
+            '整块一起沉、按的是里面一部分：Pill（主体带 data-press-trigger）、SplitButton（主动作带，箭头那半不沉）',
+          ],
+        ]}
+      />
+      <ul className="gal-list">
+        <li>不沉：禁用、进行中（aria-busy）；Button 的 icon 与 link（以前就没有按下态，没改）。</li>
+        <li>QuoteCard 与市场热力图的格子有自己的颜色过渡，不套类，直接用同一组 token（下沉也乘 --k-motion）。</li>
+        <li>
+          不给重量反馈的：盈亏、价格、成交结果（gamefeel.md §2 硬规则），下单确认按钮（gamefeel.md §2
+          表最后一行，故意的）。
+        </li>
+      </ul>
+      <h2>减少动态效果</h2>
+      <p>
+        用户 2026-12-06 定：支持跟随系统，但默认不减少。在任意祖先上写 {code('data-motion')}（或用{' '}
+        {code('<MotionPreference value>')}，它同时配好 motion/react 并给 {code('useMotionReduced()')}{' '}
+        上下文），往下继承。
+      </p>
+      <Table
+        head={['值', '效果']}
+        rows={[
+          [code('full'), '默认（不写也是它）：完整动效，不看系统设置'],
+          [code('reduce'), '减少'],
+          [code('system'), '跟系统的 prefers-reduced-motion：系统要求减少才减少'],
+        ]}
+      />
+      <p>
+        减少时怎么退化，照 motion.md §6 与 gamefeel.md §1 的 reduced-motion 条目（ @katana-ui/tokens 的{' '}
+        {code('tokens.css')} 里由 sync-tokens 生成的 data-motion 块）：
+      </p>
+      <ul className="gal-list">
+        <li>
+          三条弹簧退化为 120ms 线性：开关改写 --dur-snappy / --dur-gentle / --dur-settle
+          与对应曲线，用到它们的过渡与动画自动跟着变。
+        </li>
+        <li>
+          位移与缩放乘 {code('--k-motion')}（减少时为
+          0）：菜单、弹层、对话框、抽屉只淡入淡出不升起、不滑；按下不沉，只有高光变化；开关钮按住不压扁。
+        </li>
+        <li>
+          数值闪、新条目高亮、重排位移退化为直接赋值（--dur-flash / --dur-enter / --dur-reorder 为 0，dataviz.md
+          §5「安静模式」）。
+        </li>
+        <li>RollingText 不滚、直接换字；跑马灯静止、可横向滚动；实盘点不呼吸；异动流新行只淡入不滑。</li>
+        <li>功能不变：每一样在减少时照样能用，只是没有位移。</li>
+        <li>
+          可以嵌套，最近的一层说了算：每一档都写全整组变量，reduce 里嵌 full、嵌 system（系统没要求减少）都回到完整值。
+        </li>
+        <li>
+          浮层跟着同一档：Popover、Dialog、菜单这些 Portal 到 body 的内容，OverlayPortal 会在 Portal 里再写一层同值的
+          data-motion。
+        </li>
+      </ul>
+      <h2>连续性</h2>
+      <p>
+        状态变了，元素怎么从旧样子走到新样子（用户 2026-12-06
+        定）：不是交叉淡化，是让眼睛顺着原来的位置与方向跟过去，一眼就知道东西从哪来、去了哪。 跨件的协同在{' '}
+        {code('theme/continuity.css')}，各件自己的进出场在 {code('theme/motion.css')}。
+      </p>
+      <Table
+        head={['规则', '做法']}
+        rows={[
+          [
+            '从哪里来，回哪里去',
+            <>
+              菜单、弹层、下拉、提示、悬停卡从触发器那一侧长出来：缩放的中心是 Radix 给的 {code('transform-origin')}
+              ，4px 位移也朝向触发器（开在下方就从上面落下，开在左边就从右边移过来，按 {code('data-side')} 设{' '}
+              {code('--k-pop-x')} / {code('--k-pop-y')}
+              ）；退场沿原路收回。以前一律从下方升起，开在下方时缩放往下长、位移往上走，两股方向打架
+            </>,
+          ],
+          [
+            '触发器保持按住',
+            <>
+              弹层开着时，打开它的按钮停在按下那一档的底色上（{code('aria-haspopup')} + {code('aria-expanded=true')}
+              ，取各变体自己的 {code(':active')} 色），下拉框的边框提亮一档；弹层收回时有个落脚的地方
+            </>,
+          ],
+          [
+            '浮层升起，底层后退',
+            <>
+              对话框、确认框、抽屉开着时，应用标了 {code('data-overlay-stage')} 的主舞台缩到 0.985（gamefeel.md §1），走
+              gentle 弹簧；关上时跟浮层的退场同时用 {code('--dur-exit')} 回到 1。纯 CSS（{code(':has()')}），只认进了
+              Portal 的浮层。舞台跟着窗口滚的设 {code('--k-stage-origin')} 指到视口中心
+            </>,
+          ],
+          [
+            '兄弟让位，不跳',
+            '手风琴与折叠单项的高度在流里过渡，下面的内容跟着被推开、收起时跟着收回；页签的底块与线型底线是同一块（同一条）滑过去，不是旧的淡出新的淡入',
+          ],
+          [
+            '内容晚于容器',
+            '折叠展开时高度先长，里面的字晚 40ms 淡入并从上方 4px 落到位；收起时字先走、高度随后收。图标按钮展开成的菜单里，项晚 70ms 淡入，收起时 60ms 先走',
+          ],
+          [
+            '内容带方向',
+            <>
+              页签往右走，新内容从右边 8px 滑进来，往左反之（读 UI SDK 的 {code('data-activation-direction')}
+              ）；只播入场，旧面板当场让出位置
+            </>,
+          ],
+          [
+            '形状迁移（morph）',
+            <>
+              工具条上的单个图标按钮用 {code('<DropdownMenuContent morph>')}
+              ：菜单第一帧就是按钮的位置、大小和圆角，长成菜单、盖住按钮，收起时缩回按钮（圆角按两个方向的缩放比补偿；开场那一段菜单不接指针，免得松手误选第一项）
+            </>,
+          ],
+          [
+            '可打断',
+            '折叠用 transition，展开到一半再点会从当前高度掉头；页签底块、底线、舞台后退也是 transition。弹层与 morph 是 keyframes（Radix 的退场要等 animationend），中途反向从对端重放，时长短到看不出来',
+          ],
+          [
+            '键盘即时',
+            <>
+              Enter / Space / 方向键触发的折叠展开收起、页签内容切换不播（宿主挂 {code('data-instant')}
+              ，指针按下就摘掉；{code('lib/continuity.ts')}）：一天按几百次的操作不等动画。页签底块照滑，它是位置反馈
+            </>,
+          ],
+          [
+            '什么时候不动',
+            <>
+              行情、盘口、表格这类高频刷新的面不加；数据表的分节收起与子行展开、新闻流的分组收起暂时即时（虚拟列表按行定位，要过渡得经虚拟化器重排，另开票）。位移与缩放都乘{' '}
+              {code('--k-motion')}：减少动态效果时归零，只剩淡入淡出
+            </>,
+          ],
+        ]}
+      />
       <h2>数据刷新</h2>
       <p>
         数据会自己更新的地方（行情、新闻流、连板天梯、自选），变了的地方要让人看得出，但不能晃眼。五条规则，共用层在{' '}
@@ -626,6 +902,11 @@ function DurationPage() {
           --k-live-base 交出自己的底色。
         </li>
         <li>动效只是辅助：变化本身要写在文字里，不靠闪色一个通道。</li>
+        <li>
+          价格与盈亏的跳动（2026-12-06 照规格核对）：只闪色、不给任何重量反馈（不下沉、不弹、不放声，gamefeel.md §2
+          硬规则）；闪烁 ≤ 1 次 / 秒，在 readability.md §23「≤ 2Hz」以内；减少动态效果时不闪、直接换值（dataviz.md
+          §5）。
+        </li>
         <li>用法与演示见「布局与导航」里的 live 页。</li>
       </ul>
     </>
@@ -941,14 +1222,15 @@ function DataVizPage() {
           有大小、没有正负的数据（热力格、直方柱、分层次序、成交量、密度、点阵面）一律用
           --k-heat-1…5，越大越亮；--k-heat-0 是空档（没数据或零值的格）。
         </li>
-        <li>数值：主文字色混透明 6 / 16 / 30 / 46 / 64 / 84%（heat-0…5），换主题跟着主文字色走，不另写色值。</li>
+        <li>数值：主文字色混透明 6 / 16 / 30 / 50 / 64 / 84%（heat-0…5），换主题跟着主文字色走，不另写色值。</li>
         <li>
-          Graphite 压在 bg-100 上约 #161616 / #2f2f2f / #515151 / #797979 / #a6a6a6 / #d7d7d7；Console 约 #21201d /
-          #373531 / #55524c / #78746c / #9f9a8f / #cac4b6。
+          Graphite 压在 bg-100 上约 #161616 / #2f2f2f / #515151 / #838383 / #a6a6a6 / #d7d7d7；Console 约 #21201d /
+          #373531 / #55524c / #807c74 / #9f9a8f / #cac4b6。
         </li>
         <li>
           格上的字：heat-0…2 用 --k-heat-fg-low（主文字色，Graphite 在 heat-2 上 7.9:1），heat-3…5 用
-          --k-heat-fg-high（最底层底色，Graphite 在 heat-3 上 4.8:1、Console 4.2:1）。
+          --k-heat-fg-high（最底层底色，Graphite 在 heat-3 上 5.5:1、Console 4.8:1；heat-3 原为 46%，Console 上只有
+          4.2:1 过不了 AA，提到 50%）。
         </li>
         <li>
           品牌橙只给焦点角括号（#50）：顺序色阶 seq-100…600 是橙系，不再给数据用，token

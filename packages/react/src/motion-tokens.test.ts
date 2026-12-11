@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vite-plus/test'
 
 // 动效的三条规矩（kubai Vibe Design Tips 011，#251 批 B；写在文档站「基础 · 时长与动效」）：
 // 1. 每一段 transition 都写曲线：不落到 CSS 默认的 ease。悬停、按下取 var(--dur-hover) var(--ease-hover)。
-// 2. 退场动画（关键帧名 kc-*-out，与折叠收起 kc-accordion-up、kc-collapsible-up）用 var(--dur-exit) var(--ease-exit)，不用 linear：linear 只给在「跑」的东西（转圈、进度、呼吸）。
+// 2. 退场动画（关键帧名 kc-*-out）用 var(--dur-exit) var(--ease-exit)，不用 linear：linear 只给在「跑」的东西（转圈、进度、呼吸）。
 // 3. 不对 width / height / top / left（含 right、bottom、inset）做过渡：每帧重排。条长写 --fill 用 scale 画，位置用 translate；
 //    确实要变尺寸的在 LAYOUT_ALLOW 里写原因，用不上的豁免也会红。
 const THEME = fileURLToPath(new URL('./theme/', import.meta.url))
@@ -56,6 +56,12 @@ const LAYOUT_ALLOW: { file: string; property: string; reason: string }[] = [
     reason: 'tabs-pill：底块的宽随页签文字变，圆角 scale 会走样；位置已走 translate，只有宽留着，页签条很短、不高频',
   },
   {
+    file: 'motion.css',
+    property: 'height',
+    reason:
+      '折叠（Accordion / Collapsible）展开收起：只有高度在流里变，下面的兄弟才会跟着被推开、收回（连续性 2026-12-06）；scale 推不动兄弟。用户点了才变，不高频；用 transition 是为了中途反向能从当前高度掉头。#353 起 TreeView 的分支与自己画触发处的件同走这一套；Toast 收起时高度一起折叠，剩下的才能连续补位',
+  },
+  {
     file: 'workspace-tabs.css',
     property: 'left',
     reason: '工作台标签的滑块：位置与宽度由量到的页签位置写在行内，随布局变；低频',
@@ -69,11 +75,11 @@ const LAYOUT_ALLOW: { file: string; property: string; reason: string }[] = [
   },
   { file: 'sui-motion.css', property: 'height', reason: '同上；滚动条悬停加宽 / 加高一档（6px），1 帧级别的小变化' },
   {
-    file: 'form-motion.css',
-    property: 'width',
-    reason: 'Button dot-morph：悬停时圆点拉成竖条，高度读 Radix 量的内容高；只在悬停的按钮上、一个点',
+    file: 'agent-org.css',
+    property: 'height',
+    reason:
+      'AgentTree 宽排法的第一层子级：Collapsible 测量高度（同 motion.css 的折叠）要连着顶上 16px 内边距一起收，在这里重写了那条 transition（#353）',
   },
-  { file: 'form-motion.css', property: 'height', reason: '同上' },
   {
     file: 'treemap.css',
     property: 'left',
@@ -119,7 +125,8 @@ describe('动效只读 token', () => {
 
   it('每一段 transition 都写了曲线', () => {
     const bad = transitionSegments()
-      .filter((s) => !hasCurve(s.text))
+      // transition: none 是关掉过渡（键盘即时的 [data-instant]），不是漏写曲线。
+      .filter((s) => s.text !== 'none' && !hasCurve(s.text))
       .map((s) => `${s.file}:${s.line}  ${s.text}`)
     expect(bad).toEqual([])
   })
@@ -129,11 +136,7 @@ describe('动效只读 token', () => {
       read(file)
         .split('\n')
         .map((line, i) => ({ line, no: i + 1 }))
-        .filter(
-          ({ line }) =>
-            /animation:\s*(?:kc-[a-z-]*-out|kc-(?:accordion|collapsible)-up)\b/.test(line) &&
-            !line.includes('var(--ease-exit)'),
-        )
+        .filter(({ line }) => /animation:\s*kc-[a-z-]*-out\b/.test(line) && !line.includes('var(--ease-exit)'))
         .map(({ line, no }) => `${file}:${no}  ${line.trim()}`),
     )
     expect(bad).toEqual([])

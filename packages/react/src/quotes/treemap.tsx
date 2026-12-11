@@ -88,7 +88,8 @@ function Cell({ step, sign, className, style, name, text, big, nameClass, valueC
     <div
       className={`${className} is-step${step === null ? 'na' : step}${onItem ? ' is-link' : ''}`}
       style={style}
-      role={onItem ? 'button' : undefined}
+      // 不可点的格子也带读屏名（小格子不写字，名字与数只在这里），div 没有角色不许带 aria-label（axe aria-prohibited-attr），所以不可点的用 img。
+      role={onItem ? 'button' : 'img'}
       tabIndex={onItem ? 0 : undefined}
       aria-label={`${name} ${text}`}
       onClick={onItem}
@@ -154,7 +155,7 @@ export function Treemap<T>({
               {heads && (
                 <button
                   type="button"
-                  className={join('k-treemap-head', classes.head)}
+                  className={join('k-treemap-head k-press-flat', classes.head)}
                   style={{
                     left: pct(block.x0, TREEMAP_W),
                     top: pct(block.y0, TREEMAP_H),

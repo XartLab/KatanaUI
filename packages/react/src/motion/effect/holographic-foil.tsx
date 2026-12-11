@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MIT
 // 改自 SmoothUI holographic-foil（https://github.com/educlopez/smoothui ，MIT，© 2024 Eduardo Calvo）。全息箔卡片：条纹箔层随指针或设备倾斜漂移、色相偏转，上面掠过一道柔光，卡片带轻微 3D 倾斜；只在有精确指针的设备上跟指针。相对原件：箔的颜色全由 token 混出（见 tone），去掉 useReducedMotion，「开启倾斜」按钮的文字改成 orientationLabel 属性（不给就不出按钮）。
 import { cn } from '../../lib/cn.ts'
+import { settle } from '../../lib/motion.ts'
+import { unit } from '../../lib/spring.ts'
 import { motion, useMotionTemplate, useMotionValue, useSpring, useTransform } from 'motion/react'
 import {
   type CSSProperties,
@@ -74,7 +76,8 @@ const ORIENTATION_RANGE_DEG = 32
 const AXIS_MIN = -0.5
 const AXIS_MAX = 0.5
 const MIN_SHEEN_SPEED = 0.05
-const SPRING_CONFIG = { damping: 28, mass: 0.6, stiffness: 240 } as const
+// 指针与设备倾斜的归一化值只在 ±0.5 之间，弹簧阈值必须收到 0.001（unit），否则会直接跳到位。
+const SPRING_CONFIG = unit(settle)
 const LINEAR_EASE: [number, number, number, number] = [0.25, 0.25, 0.75, 0.75]
 
 const FOIL_MIN_OPACITY = 0.05
@@ -388,7 +391,7 @@ export const HolographicFoil = ({
 
       {showPermissionButton ? (
         <button
-          className="k-text-caption absolute right-2 bottom-2 cursor-pointer rounded-[var(--radius-control)] border border-line-strong bg-surface-3 px-3 py-1 text-ink outline-none transition-colors duration-150 ease-out hover:bg-surface-4 focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.97]"
+          className="k-text-caption absolute right-2 bottom-2 cursor-pointer rounded-[var(--radius-control)] border border-line-strong bg-surface-3 px-3 py-1 text-ink k-press-flat outline-none hover:bg-surface-4 focus-visible:ring-2 focus-visible:ring-ring"
           onClick={requestOrientation}
           type="button"
         >

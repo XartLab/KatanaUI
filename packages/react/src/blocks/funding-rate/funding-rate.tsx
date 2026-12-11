@@ -218,7 +218,8 @@ export function FundingRate({
                   'aria-valuetext': `${tipTitle(active ?? count - 1) ?? ''} ${rateText(slots[active ?? count - 1]!.rate)}`,
                   ...scrub.props,
                 }
-              : { role: 'img' })}
+              : // 出错时叠层里有「重试」钮：role=img 的子孙不许有可聚焦元素（axe nested-interactive），所以没数据的几种状态都用 group。
+                { role: 'group' })}
           >
             <svg viewBox={`0 0 ${PLOT_W} ${H}`} preserveAspectRatio="none" aria-hidden="true">
               <line className="k-fund-zero" x1={0} x2={PLOT_W} y1={plot.yAt(0)} y2={plot.yAt(0)} />

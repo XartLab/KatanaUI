@@ -14,11 +14,15 @@ import { cn } from '../lib/cn.ts'
 import { legacyState, part } from '../lib/legacy-attrs.ts'
 import { rovingKeys } from '../lib/roving-keys.ts'
 import { focusRingInset } from '../lib/focus.ts'
+import { chain, keyboardInstant } from '../lib/continuity.ts'
+
+// 键盘展开即时：Enter / Space 触发的展开收起不播高度过渡（theme/motion.css 的 [data-instant]）。
+const instant = keyboardInstant('[data-slot="accordion-item"]')
 
 // Radix 的各部件都带 data-orientation（手风琴只做竖排，恒为 vertical）。
 const vertical = () => ({ 'data-orientation': 'vertical' })
 
-// 折叠：每项底下一道细线，标题行 36 高，箭头在展开时翻过来；内容的高度从 0 长到内容高度（过渡写在 theme/motion.css，高度变量来自 UI SDK 的 --accordion-panel-height）。
+// 折叠：每项底下一道细线，标题行 36 高，箭头在展开时翻过来；内容的高度从 0 长到内容高度、下面的项被推开，字晚一拍淡入，中途反向从当前高度掉头（过渡写在 theme/motion.css「折叠」，高度变量来自 UI SDK 的 --accordion-panel-height）；箭头与高度同一条 snappy 弹簧。
 // 对外仍是 Radix 的写法：type="single" 的 value 是字符串、type="multiple" 的是字符串数组，single 要能收起自己得写 collapsible；这里换成 UI SDK 的数组值与 multiple。
 type AccordionBase = Omit<
   ComponentProps<typeof AccordionRoot>,
@@ -83,6 +87,7 @@ function AccordionTrigger({
   className,
   children,
   onKeyDown,
+  onPointerDown,
   ...props
 }: Omit<ComponentProps<typeof AccordionButton>, 'children'> & {
   /** The heading's content. */
@@ -97,9 +102,11 @@ function AccordionTrigger({
           nativeDisabled: true,
           extra: vertical,
         })}
+        onPointerDown={chain(onPointerDown, instant.onPointerDown)}
         onKeyDown={(event) => {
           onKeyDown?.(event)
           if (event.defaultPrevented) return
+          instant.onKeyDown(event)
           // 手风琴的标题之间：↑↓ 走、Home / End 到头尾、两头回绕、跳过禁用的（Radix 的做法，UI SDK 没有）。
           const root = event.currentTarget.closest<HTMLElement>('[data-slot="accordion"]')
           rovingKeys(root, event, {
@@ -113,7 +120,7 @@ function AccordionTrigger({
         }}
         className={cn(
           'k-text-body flex min-h-9 flex-1 cursor-pointer items-center justify-between gap-4 rounded-[var(--radius-control)] py-2 text-left text-(color:--k-content-body-foreground)',
-          'transition-colors duration-150 enabled:hover:text-(color:--k-content-primary-foreground) disabled:cursor-not-allowed disabled:opacity-45',
+          'transition-colors duration-(--dur-hover) ease-(--ease-hover) enabled:hover:text-(color:--k-content-primary-foreground) disabled:cursor-not-allowed disabled:opacity-45',
           '[&[data-state=open]]:text-(color:--k-content-primary-foreground) [&[data-state=open]>svg]:rotate-180',
           focusRingInset,
           className,
@@ -121,7 +128,7 @@ function AccordionTrigger({
         {...props}
       >
         {children}
-        <ChevronDownIcon className="pointer-events-none size-[13px] shrink-0 text-(color:--k-content-secondary-foreground) transition-transform duration-200" />
+        <ChevronDownIcon className="pointer-events-none size-[13px] shrink-0 text-(color:--k-content-secondary-foreground) transition-transform duration-(--dur-snappy) ease-(--ease-snappy)" />
       </AccordionButton>
     </AccordionHeader>
   )
@@ -138,7 +145,7 @@ function AccordionContent({
   return (
     <AccordionPanel
       render={part('div', { slot: 'accordion-content', state: legacyState.open, extra: vertical })}
-      className="k-text-body overflow-hidden"
+      className="k-text-body"
       {...props}
     >
       <div className={cn('pt-0 pb-3', className)}>{children}</div>

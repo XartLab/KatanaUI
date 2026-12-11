@@ -86,7 +86,14 @@ export {
   type TimelineOrder,
   type TimelineStation,
 } from './timeline-model.ts'
-export { SentimentGauge, sentimentLevel, type SentimentGaugeProps, type SentimentStats } from './sentiment-gauge.tsx'
+export {
+  SentimentGauge,
+  sentimentLevel,
+  type SentimentGaugeProps,
+  type SentimentPastDay,
+  type SentimentReadout,
+  type SentimentStats,
+} from './sentiment-gauge.tsx'
 export {
   AUCTION_CANCEL_CUTOFF,
   AUCTION_FROM,

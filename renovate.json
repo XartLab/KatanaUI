@@ -1,6 +1,38 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": [
-    "config:recommended"
+  "description": [
+    "照 KATANAview 的 renovate.json 限流（2026-12-08）：原先用默认配置，没有时间窗、没有并发上限，依赖 PR 一来几个，每个都在自建 runner 上跑一整套 shots/e2e/visual，跟正经 PR 抢机器（2026-12-06～07 单次 CI 最长约 9 小时）。漏洞修复不受时间窗限制。"
+  ],
+  "extends": ["config:recommended", ":dependencyDashboard"],
+  "timezone": "Asia/Shanghai",
+  "schedule": ["* 0-8 * * 1"],
+  "osvVulnerabilityAlerts": true,
+  "prConcurrentLimit": 3,
+  "prHourlyLimit": 2,
+  "automerge": false,
+  "lockFileMaintenance": {
+    "enabled": true,
+    "schedule": ["* 0-8 * * 1"]
+  },
+  "packageRules": [
+    {
+      "description": "patch 按生态分组，一组一个 PR",
+      "matchUpdateTypes": ["patch", "digest", "pin"],
+      "groupName": "{{manager}} non-major",
+      "groupSlug": "{{manager}}-non-major"
+    },
+    {
+      "description": "minor 只在 >=1.0 时进组；0.x 的 minor 按 semver 是破坏性的，单独开 PR",
+      "matchUpdateTypes": ["minor"],
+      "matchCurrentVersion": "!/^v?0\\./",
+      "groupName": "{{manager}} non-major",
+      "groupSlug": "{{manager}}-non-major"
+    },
+    {
+      "description": "Playwright 的 npm 包与截图环境要的浏览器版本一起升，同一个 PR（KATANAview 2026-12-08：只升 npm 包，浏览器缺失，测试全部启动失败）",
+      "matchPackageNames": ["@playwright/test", "playwright", "playwright-core", "mcr.microsoft.com/playwright"],
+      "groupName": "playwright",
+      "groupSlug": "playwright"
+    }
   ]
 }

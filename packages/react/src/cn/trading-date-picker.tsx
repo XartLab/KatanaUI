@@ -71,7 +71,7 @@ export function TradingDatePicker({
     <span className={cn('k-tdp', className)} data-slot="trading-date-picker" data-closed={closed || undefined}>
       <button
         type="button"
-        className="k-tdp-step"
+        className="k-tdp-step k-press-flat"
         data-slot="trading-date-prev"
         aria-label={labels.previousDay}
         disabled={previous === null}
@@ -114,7 +114,7 @@ export function TradingDatePicker({
       </Popover>
       <button
         type="button"
-        className="k-tdp-step"
+        className="k-tdp-step k-press-flat"
         data-slot="trading-date-next"
         aria-label={labels.nextDay}
         disabled={next === null}

@@ -151,3 +151,6 @@ This package is licensed under the MIT License (see LICENSE).
    现在用到的件：checkbox、switch、radio、toggle（含 toggle-group）、progress、separator、label、avatar、collapsible、accordion、tabs、scroll-area（`src/primitives/` 与 `chip-group.tsx`，#263 第二步），以及 calendar、date-input、time-input、listbox、tree（`src/patterns/date-parts.tsx`、`calendar.tsx`、`date-time-input.tsx`、`date-range-picker.tsx`、`list-box.tsx`、`tree-view.tsx`，`src/cn/trading-date-picker.tsx`，`src/katana/json-viewer.tsx`）。
    只调用它的公开出口，没有拷它的源码。测试用它的 `@ui-sdk/core/testing`（`checkPattern`）。Apache-2.0 是宽松许可证，与本包的 MIT 兼容。
    UI SDK is the behaviour layer (keyboard, focus, selection, ARIA) under the date, list, tree and several form and disclosure components (checkbox, switch, radio, toggle, tabs, accordion, collapsible, scroll area and others); it is a runtime dependency installed from npm (pinned to 0.1.0-beta.17) and is not redistributed in this package.
+17. tick-stock-panel（https://github.com/shy3130/tick-stock-panel ，MIT，Copyright (c) 2026 tick-stock-panel contributors；2026-12-05 读 `frontend/src/components/dashboard/widgets.tsx` 的 `EmotionRadar`）
+   `src/quant/radar-chart.tsx`、`radar-model.ts` 的画法参照它（轴从正上方顺时针、多边形刻度环、中心写总分）；只取画法，没有搬代码；缺数断开、对照多边形、窄格降级、键盘读轴是我们加的。
+   Only the drawing approach of tick-stock-panel's EmotionRadar (MIT) is followed; no code is copied.

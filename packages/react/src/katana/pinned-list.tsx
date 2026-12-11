@@ -118,7 +118,7 @@ function Row({
         }}
         onKeyDown={(event) => onKey(event, rowIndex)}
         className={cn(
-          'group relative flex items-center gap-(--space-3) rounded-[var(--radius-control)] border p-(--space-3) transition-colors duration-[var(--dur-snappy)]',
+          'group relative flex items-center gap-(--space-3) rounded-[var(--radius-control)] border p-(--space-3) transition-colors duration-(--dur-hover) ease-(--ease-hover)',
           focusRing,
           pinned ? 'border-line-strong bg-surface-3' : 'border-line bg-transparent',
           disabled ? 'cursor-not-allowed opacity-60' : 'cursor-pointer hover:border-line-strong',
@@ -153,7 +153,7 @@ function Row({
         <span
           aria-hidden="true"
           className={cn(
-            'flex size-8 shrink-0 items-center justify-center rounded-full transition-colors duration-[var(--dur-snappy)]',
+            'flex size-8 shrink-0 items-center justify-center rounded-full transition-colors duration-(--dur-hover) ease-(--ease-hover)',
             pinned ? 'text-(--accent)' : 'text-ink-3 group-hover:bg-alpha-white-4 group-hover:text-ink',
           )}
         >

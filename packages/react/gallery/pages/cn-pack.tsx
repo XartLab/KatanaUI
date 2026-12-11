@@ -228,11 +228,49 @@ export function BoardStrengthRankDemo() {
       <p className="gal-note" data-testid="board-picked">
         打开：{selected ? `${selected.rank} ${selected.name}` : '没有'}
       </p>
+      <p className="gal-note">
+        行内热力条（trend="heat"，近 12 期一格一期、所有行共用刻度）与可展开明细（renderDetail）：点行或 → 展开，再点或
+        ← 收起，高度走 snappy 弹簧。
+      </p>
+      <div style={{ width: '100%', maxWidth: 640 }} data-testid="board-heat">
+        <BoardStrengthRankHeat />
+      </div>
       <p className="gal-note">只看前三（limit=3）：</p>
       <div style={{ width: '100%', maxWidth: 560 }} data-testid="board-top3">
         <BoardStrengthRankLimit />
       </div>
     </div>
+  )
+}
+
+function BoardStrengthRankHeat() {
+  return (
+    <BoardStrengthRank
+      boards={BOARDS}
+      trend="heat"
+      renderDetail={(board) =>
+        board.limitUps ? (
+          <p className="gal-note">
+            {board.name} 当日 {board.limitUps} 只涨停（示例：明细由调用方画，这里只写一句）。
+          </p>
+        ) : null
+      }
+      labels={{
+        list: '板块强度排名（演示数据，热力条）',
+        columns: {
+          rank: '名次',
+          name: '板块',
+          strength: '强度',
+          trend: '近 12 期',
+          limitUps: '涨停',
+          change: '涨跌幅',
+        },
+        move: { up: (n) => `▲${n}`, down: (n) => `▼${n}`, same: '—', new: '新' },
+        trend: (board) => `${board.name} 近 12 期强度热度`,
+        heatCell: (value, back) => `${back === 0 ? '本期' : `${back} 期前`} · ${value ?? '无数据'}`,
+        empty: '没有板块数据',
+      }}
+    />
   )
 }
 

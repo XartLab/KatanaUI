@@ -10,7 +10,7 @@ import { PENDING_DELAY_MS, PENDING_MIN_MS, useDelayedFlag, useSpinWholeTurns } f
 import { focusRing } from '../lib/focus.ts'
 
 // 按钮：照 OpenMarket action-btn / tsc-add（2026-10-05 实测，数值照抄，颜色落到 token）。30 高 · 圆角 control · 4% 白底 8% 白边 · 12px 500；
-// 主按钮实心浅色 + 深字 700；悬停提亮、按下再深一档并缩到 0.97（界面在听）。禁用不接指针事件之外的任何状态变化。
+// 主按钮实心浅色 + 深字 700；悬停提亮、按下再深一档并下沉 2px、顶边高光消失（theme/press.css，界面在听）。禁用不接指针事件之外的任何状态变化。
 // 颜色与尺寸只读 characteristics 与 density（--k-*，#1943，照 Salt 的分层）：不写 palette 名；高度与内距随 data-density 变，默认 medium 与改前一致。
 // 进行中（pending，#251 批 A，kubai Vibe Design Tips 017）：单个动作等 0.3 到 3s，在按钮原地说，字与宽度不变。pending 满 300ms 才出转圈、出了至少留 500ms（useDelayedFlag）；
 // 转圈是一个绝对定位的小环，不进文字的排版，所以按钮宽度前后一致：有字的画在左内边距里，图标按钮里换掉原图标、居中。进行中不能再按（aria-disabled 加吞掉点击，不用 disabled，键盘与读屏仍能到），aria-busy=true，不灰按钮、不盖整页。
@@ -20,11 +20,10 @@ const buttonVariants = cva(
   [
     'relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-(--k-spacing-100) whitespace-nowrap select-none',
     'k-text-data leading-none rounded-[var(--radius-control)] border border-(color:--k-actionable-borderColor) bg-(--k-actionable-background) text-(color:--k-actionable-foreground)',
-    'transition-[color,background-color,border-color,scale] duration-150 ease-out',
-    'not-disabled:hover:bg-(--k-actionable-background-hover) not-disabled:hover:text-(color:--k-actionable-foreground-hover) not-disabled:active:scale-[0.97] not-disabled:active:bg-(--k-actionable-background-active)',
+    'not-disabled:hover:bg-(--k-actionable-background-hover) not-disabled:hover:text-(color:--k-actionable-foreground-hover) not-disabled:active:bg-(--k-actionable-background-active)',
     'disabled:cursor-not-allowed disabled:opacity-45',
-    // 进行中：不灰、不再有按下缩放；转自己图标时（spinIcon）图标按我们的周期转（SPIN_TURN_MS，640ms）。
-    'aria-busy:cursor-progress aria-busy:active:scale-100! data-[spinning=true]:[&_svg]:animate-[spin_640ms_linear_infinite]',
+    // 进行中：不灰、不下沉（theme/press.css 跳过 aria-busy）；转自己图标时（spinIcon）图标按我们的周期转（SPIN_TURN_MS，640ms）。
+    'aria-busy:cursor-progress data-[spinning=true]:[&_svg]:animate-[spin_640ms_linear_infinite]',
     '[&_svg]:pointer-events-none [&_svg]:size-[13px] [&_svg]:shrink-0',
     focusRing,
   ],
@@ -34,15 +33,16 @@ const buttonVariants = cva(
        * Visual style: primary is the solid light button, danger uses the danger text color, icon is a borderless 28px icon button.
        */
       variant: {
-        default: '',
+        // 按下（theme/press.css，用户 2026-12-06 定）：有底的三种 k-press（下沉 2px + 顶边高光消失），ghost 只下沉，icon 与 link 不沉（照旧没有按下态）。
+        default: 'k-press',
         primary:
-          'border-transparent bg-(--k-actionable-bold-background) font-bold text-(color:--k-actionable-bold-foreground) not-disabled:hover:bg-(--k-actionable-bold-background-hover) not-disabled:hover:text-(color:--k-actionable-bold-foreground-hover) not-disabled:active:bg-(--k-actionable-bold-background-active)',
+          'k-press border-transparent bg-(--k-actionable-bold-background) font-bold text-(color:--k-actionable-bold-foreground) not-disabled:hover:bg-(--k-actionable-bold-background-hover) not-disabled:hover:text-(color:--k-actionable-bold-foreground-hover) not-disabled:active:bg-(--k-actionable-bold-background-active)',
         danger:
-          'border-(color:--k-actionable-negative-borderColor) bg-(--k-actionable-negative-background) text-(color:--k-actionable-negative-foreground) not-disabled:hover:bg-(--k-actionable-negative-background-hover) not-disabled:hover:text-(color:--k-actionable-negative-foreground) not-disabled:active:bg-(--k-actionable-negative-background-active)',
-        ghost: 'border-transparent bg-transparent not-disabled:hover:bg-(--k-actionable-background-hover)',
+          'k-press border-(color:--k-actionable-negative-borderColor) bg-(--k-actionable-negative-background) text-(color:--k-actionable-negative-foreground) not-disabled:hover:bg-(--k-actionable-negative-background-hover) not-disabled:hover:text-(color:--k-actionable-negative-foreground) not-disabled:active:bg-(--k-actionable-negative-background-active)',
+        ghost: 'k-press-flat border-transparent bg-transparent not-disabled:hover:bg-(--k-actionable-background-hover)',
         // 图标按钮（原 .k-icon-btn，照 OpenMarket asd-panel-close）：28 × 28 · 透明 · 无边 · 悬停 5% 白，按下不缩放、不再深一档（改前没有按下态，2026-11-13 独立审）；焦点环画在里面（贴边的小按钮，外移会被容器裁掉）。
-        icon: 'size-(--k-size-row) border-0 bg-transparent p-0 text-(color:--k-actionable-subtle-foreground) transition-[color,background-color] duration-[120ms] not-disabled:hover:bg-(--k-actionable-subtle-background-hover) not-disabled:hover:text-(color:--k-actionable-subtle-foreground-hover) not-disabled:active:scale-100 not-disabled:active:bg-(--k-actionable-subtle-background-active) disabled:opacity-35 focus-visible:-outline-offset-2 [&_svg]:size-[15px]',
-        link: 'border-transparent bg-transparent font-normal text-(color:--k-content-secondary-foreground) underline decoration-(color:--k-separable-primary-borderColor) underline-offset-[3px] not-disabled:hover:bg-transparent not-disabled:hover:text-(color:--k-content-primary-foreground) not-disabled:active:bg-transparent',
+        icon: 'size-(--k-size-row) border-0 bg-transparent p-0 text-(color:--k-actionable-subtle-foreground) transition-[color,background-color] duration-(--dur-hover) ease-(--ease-hover) not-disabled:hover:bg-(--k-actionable-subtle-background-hover) not-disabled:hover:text-(color:--k-actionable-subtle-foreground-hover) not-disabled:active:bg-(--k-actionable-subtle-background-active) disabled:opacity-35 focus-visible:-outline-offset-2 [&_svg]:size-[15px]',
+        link: 'border-transparent bg-transparent font-normal transition-[color] duration-(--dur-hover) ease-(--ease-hover) text-(color:--k-content-secondary-foreground) underline decoration-(color:--k-separable-primary-borderColor) underline-offset-[3px] not-disabled:hover:bg-transparent not-disabled:hover:text-(color:--k-content-primary-foreground) not-disabled:active:bg-transparent',
       },
       /** Height: md is 30px, sm is 26px with an 8px radius, icon is a 28px square (any variant, icon-only content). */
       size: {

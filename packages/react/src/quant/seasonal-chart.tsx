@@ -210,14 +210,15 @@ export function SeasonalChart({
             ref={plotRef}
             className="k-seasonal-plot"
             style={fill ? undefined : { height }}
+            // 空 / 出错 / 加载时这块只是个容器：没有角色就不能带 aria-label 与 aria-value*（axe aria-prohibited-attr、aria-allowed-attr），状态由 ChartState 说。
             role={ready ? 'slider' : undefined}
             tabIndex={ready ? 0 : undefined}
-            aria-label={labels.chart}
-            aria-valuemin={0}
-            aria-valuemax={YEAR_DAYS - 1}
-            aria-valuenow={day ?? 0}
+            aria-label={ready ? labels.chart : undefined}
+            aria-valuemin={ready ? 0 : undefined}
+            aria-valuemax={ready ? YEAR_DAYS - 1 : undefined}
+            aria-valuenow={ready ? (day ?? 0) : undefined}
             aria-valuetext={
-              day === null
+              !ready || day === null
                 ? undefined
                 : `${seasonalDayText(day, labels.months)}  ${atDay.map(({ entry, point }) => `${entry.year} ${pctText(point.pct)}`).join('  ')}`
             }

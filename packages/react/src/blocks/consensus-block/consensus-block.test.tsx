@@ -41,7 +41,7 @@ describe('ConsensusBlock', () => {
       <ConsensusBlock label="c" parties={parties} verdict="ok" verdictText="ok" hash="7f3a" onHashClick={() => {}} />,
     )
     expect(html).not.toContain('limit 60')
-    expect(html).toContain('<button type="button" class="k-consensus-hash">7f3a')
+    expect(html).toContain('<button type="button" class="k-consensus-hash k-press-flat">7f3a')
   })
 
   it('subject 画在最上面；旧名 intent 与各方的 key 留一个版本照样生效', () => {

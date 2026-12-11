@@ -208,6 +208,24 @@ const quotes: GuidanceMap = {
       'CompareBar 是 role=group，名字也必传。',
     ],
   },
+  'heat-strip': {
+    aliases: ['Heat strip', 'Inline heatmap', 'Activity strip', '热度条', 'Contribution strip'],
+    use: [
+      '表格一格里看近 N 日的节奏：每天涨停只数、成交热度、上榜次数这类计数，一格一天，最右是今天。',
+      '几行要比时传同一个 max；计数跨度大（个位到上千）开 log。',
+      '有正负（每日涨跌、资金净流入）用 mode="diverging"，颜色跟 data-updown。',
+    ],
+    avoid: [
+      '连续的价格、净值走势用 sparkline。',
+      '题材 × 日期要看具体数字、要选格子用 theme-heat-matrix。',
+      '一年的日历用 calendar-heatmap。',
+    ],
+    a11y: [
+      'role=img，读屏名由调用方写成一句（「机器人 近 20 日涨停热度，今天 14 只」），必传；格子对读屏不单独念。',
+      '大小只靠浓度时读屏句里要写出关键数（今天、最大）；悬停提示是补充，不是唯一的出处。',
+      '0 档与缺的一期分得开：缺的是空心格，不只靠颜色深浅。',
+    ],
+  },
   'rating-gauge': {
     aliases: ['Gauge', 'Speedometer', 'Technical rating', 'Semi-circle gauge'],
     use: [
@@ -251,6 +269,7 @@ const quotes: GuidanceMap = {
       '行情表、自选列表里的涨跌幅列。',
       '盘中看板的指标旁标日内变化。',
       '实时更新的数传 flash：变大闪涨色、变小闪跌色；默认不闪，静态表格排序翻页不该闪。',
+      '开了箭头时平也占着 ▲ 的位置（visibility: hidden），涨、平、跌之间切换宽度不变。',
     ],
     avoid: ['带币种的盈亏金额用 pnl-text。', '要画走势而不只是一个数时用 spark-tile。'],
     a11y: ['符号 + / - 写在字里，不只靠红绿区分。', '零不着色也不带号，读屏照读数字。'],
@@ -261,6 +280,7 @@ const quotes: GuidanceMap = {
       '持仓、订单表里的浮动与已实现盈亏。',
       '账户摘要里的当日盈亏。',
       '实时更新的盈亏传 flash，按 value 的增减闪涨跌色；默认不闪。',
+      '开了箭头时平也占着 ▲ 的位置（visibility: hidden），涨、平、跌之间切换宽度不变。',
     ],
     avoid: ['百分比涨跌幅用 change-text。', '格式化（币种、位数、符号）由调用方做，不要指望它格式化。'],
     a11y: ['符号由调用方写进字里，不只靠颜色。', '颜色跟 data-updown，红涨绿跌互换时文字不变。'],

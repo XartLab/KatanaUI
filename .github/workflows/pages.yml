@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: MIT
 # 文档站与 shadcn 注册表发布到 GitHub Pages（KATANAview #1881 起的做法；本仓库 2026-11-14 起是源头，#2）。
 # 前提：仓库的 Settings → Pages → Source 选 GitHub Actions；私有仓库的 Pages 要付费套餐（用户 2026-10-26 定不付费），仓库公开后才会发出去。
+# 没启用 Pages 时（现在就是）：构建、测试、类型检查照跑，configure-pages 探到「Get Pages site failed」就跳过上传与发布，整条工作流不红（#394）；
+# 用户在设置里启用以后，下一次 push 到 main 自动开始发布，这里不用改。configure-pages 是探针：它失败只可能是 Pages 没开或没权限，构建、测试的失败仍然让 job 红。
 # 站点地址 https://xartlab.github.io/KatanaUI/，注册表 https://xartlab.github.io/KatanaUI/r/{name}.json。
 # Pages 三个动作的版本 2026-11-14 查过：configure-pages v5、upload-pages-artifact v5、deploy-pages v4。
 name: Pages
@@ -23,6 +25,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      pages: ${{ steps.configure.outcome == 'success' }}
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -37,13 +41,19 @@ jobs:
       - run: pnpm build:site
         env:
           SITE_BASE: /KatanaUI/
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v5
+      - id: configure
+        continue-on-error: true
+        uses: actions/configure-pages@v5
+      - if: steps.configure.outcome != 'success'
+        run: echo "::notice title=Pages 没启用，跳过发布::仓库 Settings → Pages → Source 选 GitHub Actions 以后，下一次 push 到 main 会自动发布（#394）。"
+      - if: steps.configure.outcome == 'success'
+        uses: actions/upload-pages-artifact@v5
         with:
           path: packages/react/dist
 
   deploy:
     needs: build
+    if: needs.build.outputs.pages == 'true'
     runs-on: ubuntu-latest
     environment:
       name: github-pages

@@ -179,7 +179,7 @@ describe('chart-threshold.css（判据 5 的静态一半）', () => {
     )
     expect(css).toContain('var(--dur-hover)')
     expect(css).toContain('var(--ease-hover)')
-    expect(css).toMatch(/prefers-reduced-motion/)
+    expect(css).toContain('var(--k-motion)')
   })
   it('只读 --k-* 与语义 token，不直接读色阶', () => {
     expect(css).not.toMatch(/var\(--(bg|ink|signal|alpha-white)-/)

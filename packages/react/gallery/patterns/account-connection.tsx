@@ -276,18 +276,18 @@ function Demo() {
                   <Field invalid={Boolean(errors.apiKey)}>
                     <FieldLabel>API Key</FieldLabel>
                     <FieldInput value={form.apiKey} onChange={(event) => edit('apiKey', event.target.value)} />
-                    {errors.apiKey ? <FieldError>{errors.apiKey}</FieldError> : null}
+                    <FieldError>{errors.apiKey}</FieldError>
                   </Field>
                   <Field invalid={Boolean(errors.secretKey)}>
                     <FieldLabel>Secret</FieldLabel>
                     <FieldSecret value={form.secretKey} onChange={(event) => edit('secretKey', event.target.value)} />
-                    {errors.secretKey ? <FieldError>{errors.secretKey}</FieldError> : null}
+                    <FieldError>{errors.secretKey}</FieldError>
                   </Field>
                   <Field invalid={Boolean(errors.passphrase)}>
                     <FieldLabel>Passphrase</FieldLabel>
                     <FieldSecret value={form.passphrase} onChange={(event) => edit('passphrase', event.target.value)} />
                     <FieldDescription>建 API 时自己设的，交易所不显示，要手填。</FieldDescription>
-                    {errors.passphrase ? <FieldError>{errors.passphrase}</FieldError> : null}
+                    <FieldError>{errors.passphrase}</FieldError>
                   </Field>
                   <ToggleGroup
                     size="sm"

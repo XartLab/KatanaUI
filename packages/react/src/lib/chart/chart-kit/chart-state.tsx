@@ -81,7 +81,7 @@ export function ChartState({
             {retry ? (
               <button
                 type="button"
-                className="k-cstate-retry"
+                className="k-cstate-retry k-press"
                 data-slot="chart-state-retry"
                 aria-label={retryLabel}
                 title={retryLabel}
@@ -116,7 +116,7 @@ export function ChartState({
               {title}
             </span>
             {retry && tier === 'minimal' ? (
-              <button type="button" className="k-cstate-retry" data-slot="chart-state-retry" onClick={onRetry}>
+              <button type="button" className="k-cstate-retry k-press" data-slot="chart-state-retry" onClick={onRetry}>
                 <RotateCwIcon size={12} aria-hidden="true" />
                 <span>{retryLabel}</span>
               </button>
@@ -129,7 +129,7 @@ export function ChartState({
             </code>
           )}
           {retry && tier !== 'minimal' ? (
-            <button type="button" className="k-cstate-retry" data-slot="chart-state-retry" onClick={onRetry}>
+            <button type="button" className="k-cstate-retry k-press" data-slot="chart-state-retry" onClick={onRetry}>
               <RotateCwIcon size={12} aria-hidden="true" />
               <span>{retryLabel}</span>
             </button>

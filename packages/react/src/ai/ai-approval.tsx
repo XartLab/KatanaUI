@@ -3,18 +3,21 @@
 // Agent 动手之前摆出来的一张卡：要人拍板的问题、事实表（标的、方向、数量、理由）、几个选项。
 // 选中不是勾一个单选钮：选中的那一项展开铺满卡片，其余的收没了——决定要看起来跟它一样不可撤，把被否的选项灰着留在那里等于邀请人再看一眼已经发生的事。
 // 我们加的：选项可以要求「按住确认」（hold）。AI 建议下单这种高风险动作，不能一次点击就批；hold 的选项画成我们的 HoldToConfirm，按住填满才算批。
-// 相对原件：问题、事实标签、按钮字全由调用方传；选项按钮用我们的 Button；颜色走 token；弹簧取 snappy；去掉 reduced-motion 分支。
+// 相对原件：问题、事实标签、按钮字全由调用方传；选项按钮用我们的 Button；颜色走 token；弹簧取 snappy、错峰取 staggerDelay；去掉 reduced-motion 分支。
 import { Check } from 'lucide-react'
-import { AnimatePresence, motion } from 'motion/react'
+import { motion } from 'motion/react'
 import { useState, type ReactNode } from 'react'
 import { HoldToConfirm } from '../patterns/hold-to-confirm.tsx'
 import { Button } from '../primitives/button.tsx'
+import { Collapsible, CollapsibleContent } from '../primitives/collapsible.tsx'
 import { cn } from '../lib/cn.ts'
-import { snappy } from '../lib/motion.ts'
+import { keyboardInstant } from '../lib/continuity.ts'
+import { snappy, staggerDelay } from '../lib/motion.ts'
 import { unit } from '../lib/spring.ts'
 
-/** 选项逐个错开 30ms 进场（原件 CHOICE_STAGGER）。 */
-const CHOICE_STAGGER = 0.03
+// 选中以后：选项那块收起、结果那一行展开，两块都是全库一套的 Collapsible 测量高度（#353，theme/motion.css），卡片跟着高度在流里变，
+// 不再用 motion 的 layout 整卡缩放。键盘（Enter / 空格）选的直接到位。
+const instant = keyboardInstant('[data-instant-scope]')
 
 export type AiApprovalFact = {
   label: string
@@ -62,14 +65,8 @@ export function AiApproval({ question, options, facts, children, onDecide, resol
     onDecide?.(option)
   }
   return (
-    <motion.div
-      layout
-      data-slot="ai-approval"
-      data-resolved={chosen?.id}
-      transition={unit(snappy)}
-      className={cn('w-full k-mat-block p-3.5', className)}
-    >
-      <motion.div layout="position" transition={unit(snappy)}>
+    <div data-slot="ai-approval" data-resolved={chosen?.id} className={cn('w-full k-mat-block p-3.5', className)}>
+      <div>
         <p className="k-text-data m-0 font-semibold text-ink" data-slot="ai-approval-question">
           {question}
         </p>
@@ -95,41 +92,44 @@ export function AiApproval({ question, options, facts, children, onDecide, resol
           </dl>
         ) : null}
         {children ? <div className="k-text-caption mt-2 leading-relaxed text-ink-3">{children}</div> : null}
-      </motion.div>
-      <div className="mt-3" role="group" aria-label={question}>
-        <AnimatePresence initial={false} mode="popLayout">
-          {chosen ? (
-            <motion.div
-              key="resolved"
-              role="status"
-              data-slot="ai-approval-resolved"
-              initial={{ opacity: 0, scale: 0.97 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={unit(snappy)}
-              className={cn(
-                'k-text-data flex items-center gap-2 rounded-[var(--radius-control)] px-3 py-2',
-                chosen.destructive
-                  ? 'bg-[color-mix(in_srgb,var(--k-status-danger-foreground)_12%,transparent)] text-(color:--k-status-danger-foreground)'
-                  : 'bg-surface-4 text-ink',
-              )}
-            >
-              <Check aria-hidden="true" size={14} />
-              <span className="font-semibold">{chosen.label}</span>
-              {chosen.detail ? <span className="k-text-caption ml-auto opacity-70">{chosen.detail}</span> : null}
-            </motion.div>
-          ) : (
-            <motion.div
-              key="options"
-              className="flex flex-col gap-1.5"
-              exit={{ opacity: 0, scale: 0.98 }}
-              transition={unit(snappy)}
-            >
+      </div>
+      <div
+        className="mt-3"
+        role="group"
+        aria-label={question}
+        data-instant-scope=""
+        onKeyDownCapture={instant.onKeyDown}
+        onPointerDownCapture={instant.onPointerDown}
+      >
+        <Collapsible open={chosen !== null}>
+          <CollapsibleContent bare>
+            {chosen ? (
+              <div
+                role="status"
+                data-slot="ai-approval-resolved"
+                className={cn(
+                  'k-text-data flex items-center gap-2 rounded-[var(--radius-control)] px-3 py-2',
+                  chosen.destructive
+                    ? 'bg-[color-mix(in_srgb,var(--k-status-danger-foreground)_12%,transparent)] text-(color:--k-status-danger-foreground)'
+                    : 'bg-surface-4 text-ink',
+                )}
+              >
+                <Check aria-hidden="true" size={14} />
+                <span className="font-semibold">{chosen.label}</span>
+                {chosen.detail ? <span className="k-text-caption ml-auto opacity-70">{chosen.detail}</span> : null}
+              </div>
+            ) : null}
+          </CollapsibleContent>
+        </Collapsible>
+        <Collapsible open={chosen === null}>
+          <CollapsibleContent bare>
+            <div className="flex flex-col gap-1.5">
               {options.map((option, index) => (
                 <motion.div
                   key={option.id}
                   initial={{ opacity: 0, y: 4 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ ...unit(snappy), delay: index * CHOICE_STAGGER }}
+                  transition={{ ...unit(snappy), delay: staggerDelay(index) }}
                   className="flex flex-col gap-1"
                 >
                   {option.hold ? (
@@ -155,10 +155,10 @@ export function AiApproval({ question, options, facts, children, onDecide, resol
                   {option.detail ? <span className="k-text-caption px-1 text-ink-3">{option.detail}</span> : null}
                 </motion.div>
               ))}
-            </motion.div>
-          )}
-        </AnimatePresence>
+            </div>
+          </CollapsibleContent>
+        </Collapsible>
       </div>
-    </motion.div>
+    </div>
   )
 }

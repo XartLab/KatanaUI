@@ -161,8 +161,9 @@ export function ThemeSelector({
               onClick={() => select(theme.value)}
               onKeyDown={(event) => onKeyDown(event, index)}
               className={cn(
+                'k-press',
                 'group relative block aspect-[4/3] w-36 max-w-full cursor-pointer rounded-[var(--radius-overlay)]',
-                'border border-line bg-surface-2 transition-colors duration-[120ms] hover:border-ink-4',
+                'border border-line bg-surface-2 transition-colors duration-(--dur-hover) ease-(--ease-hover) hover:border-ink-4',
                 focusRing,
               )}
             >
@@ -182,7 +183,10 @@ export function ThemeSelector({
               <span
                 aria-hidden="true"
                 data-slot="theme-selector-label"
-                className={cn('k-text-caption transition-colors duration-[120ms]', active ? 'text-ink' : 'text-ink-3')}
+                className={cn(
+                  'k-text-caption transition-colors duration-(--dur-hover) ease-(--ease-hover)',
+                  active ? 'text-ink' : 'text-ink-3',
+                )}
               >
                 {theme.label}
               </span>

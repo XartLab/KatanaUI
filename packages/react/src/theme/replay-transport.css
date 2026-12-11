@@ -26,6 +26,7 @@
   white-space: nowrap;
 }
 .k-replay-field {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -36,7 +37,23 @@
 .k-replay-field input.k-replay-ticks {
   width: 80px;
 }
+/* 非法跳转的提示就地浮出（#352，照 OrdersTable 的改价报错）：绝对定位在输入框下方 2px，不占排版，
+   同一行后面的「跳过 N 跳」不被挤开、换行；危险色浅底小块，出现时 --dur-hover 淡入。 */
 .k-replay-bad {
+  position: absolute;
+  top: calc(100% + 2px);
+  left: 0;
+  z-index: 1;
+  padding: 1px 6px;
+  border-radius: var(--radius-sm);
+  background: var(--k-status-danger-background);
   color: var(--k-status-danger-foreground);
-  font-size: var(--text-data-size);
+  font: var(--text-caption) var(--font-sans);
+  white-space: nowrap;
+  transition: opacity var(--dur-hover) var(--ease-hover);
+}
+@starting-style {
+  .k-replay-bad {
+    opacity: 0;
+  }
 }

@@ -287,6 +287,7 @@ export function PanelTabs({
                     setOver(null)
                   }}
                   className={cn(
+                    'k-press-flat',
                     'relative flex h-full cursor-pointer items-center gap-1.5 border-0 bg-transparent p-0 text-[12px] leading-none font-medium whitespace-nowrap',
                     'after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-(--k-content-primary-foreground) after:opacity-0 aria-selected:after:opacity-100',
                     selected ? 'text-ink' : 'text-ink-3 hover:text-ink-2',
@@ -322,7 +323,7 @@ export function PanelTabs({
                     data-slot="panel-tab-close"
                     aria-label={(labels?.close ?? '').replace('{name}', tab.name)}
                     onClick={() => onClose?.(tab.id)}
-                    className="absolute top-0.5 -right-2.5 grid size-3.5 cursor-pointer place-items-center rounded-full border-0 bg-surface-4 p-0 text-ink-2 opacity-0 group-focus-within/tab:opacity-100 group-hover/tab:opacity-100 hover:text-ink [&_svg]:size-2.5"
+                    className="absolute top-0.5 -right-2.5 grid size-3.5 cursor-pointer place-items-center rounded-full border-0 bg-surface-4 p-0 text-ink-2 opacity-0 group-focus-within/tab:opacity-100 group-hover/tab:opacity-100 hover:text-ink [&_svg]:size-2.5 k-press"
                   >
                     <X aria-hidden="true" />
                   </button>
@@ -348,7 +349,7 @@ export function PanelTabs({
         {onAdd ? (
           <button
             type="button"
-            className={iconButton}
+            className={cn('k-press-flat', iconButton)}
             aria-label={labels?.add}
             data-slot="panel-tabs-add"
             onClick={() => onAdd(activeTab?.kind)}

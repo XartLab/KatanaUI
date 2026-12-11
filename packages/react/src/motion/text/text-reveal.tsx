@@ -50,12 +50,14 @@ type RevealParams = {
  * 数值全部来自 SmoothUI 原件（时长毫秒、位移像素、模糊像素），我们没有调。
  */
 export const TEXT_REVEAL_PRESETS = {
+  // motion-ok: 预设库的原件时长（SmoothUI 原件，毫秒），节奏就是预设本身，不换令牌
   'blur-out-up': { by: 'word', from: 'bottom', distance: 10, blur: 6, stagger: 28, duration: 560 },
   'bottom-up-letters': {
     by: 'char',
     from: 'bottom',
     distance: 46,
     stagger: 88,
+    // motion-ok: 预设库的原件时长，节奏就是预设本身
     duration: 400,
     ease: TEXT_REVEAL_EASES.steep,
   },
@@ -64,6 +66,7 @@ export const TEXT_REVEAL_PRESETS = {
     from: 'top',
     distance: 46,
     stagger: 88,
+    // motion-ok: 预设库的原件时长，节奏就是预设本身
     duration: 400,
     ease: TEXT_REVEAL_EASES.steep,
   },
@@ -72,15 +75,18 @@ export const TEXT_REVEAL_PRESETS = {
     from: 'bottom',
     distance: 32,
     stagger: 24,
+    // motion-ok: 预设库的原件时长，节奏就是预设本身
     duration: 700,
     ease: TEXT_REVEAL_EASES.tv,
   },
+  // motion-ok: 预设库的原件时长，节奏就是预设本身
   'soft-blur-in': { by: 'char', from: 'bottom', distance: 16, blur: 12, stagger: 25, duration: 900 },
   'per-word-crossfade': {
     by: 'word',
     from: 'bottom',
     distance: 8,
     stagger: 70,
+    // motion-ok: 预设库的原件时长，节奏就是预设本身
     duration: 700,
     ease: TEXT_REVEAL_EASES.calm,
   },
@@ -91,6 +97,7 @@ export const TEXT_REVEAL_PRESETS = {
     blur: 3,
     scale: 0.92,
     stagger: 70,
+    // motion-ok: 预设库的原件时长，节奏就是预设本身
     duration: 700,
   },
   'spring-scale-in': {
@@ -98,6 +105,7 @@ export const TEXT_REVEAL_PRESETS = {
     from: 'none',
     scale: 0.7,
     stagger: 95,
+    // motion-ok: 预设库的原件时长，节奏就是预设本身
     duration: 360,
     ease: TEXT_REVEAL_EASES.overshoot,
   },
@@ -108,6 +116,7 @@ export const TEXT_REVEAL_PRESETS = {
     blur: 3,
     order: 'center',
     stagger: 22,
+    // motion-ok: 预设库的原件时长，节奏就是预设本身
     duration: 620,
   },
   'stagger-from-edges': {
@@ -117,14 +126,22 @@ export const TEXT_REVEAL_PRESETS = {
     blur: 3,
     order: 'edges',
     stagger: 22,
+    // motion-ok: 预设库的原件时长，节奏就是预设本身
     duration: 620,
   },
+  // motion-ok: 预设库的原件时长，节奏就是预设本身
   'reveal-text': { by: 'all', from: 'bottom', distance: 24, duration: 250 },
+  // motion-ok: 预设库的原件时长，节奏就是预设本身
   'micro-scale-fade': { by: 'all', from: 'none', scale: 0.96, duration: 600, ease: TEXT_REVEAL_EASES.soft },
+  // motion-ok: 预设库的原件时长，节奏就是预设本身
   'scale-down-fade': { by: 'all', from: 'bottom', distance: 8, scale: 1.04, duration: 520 },
+  // motion-ok: 预设库的原件时长，节奏就是预设本身
   'focus-blur-resolve': { by: 'all', from: 'bottom', distance: 14, blur: 14, scale: 1.01, duration: 760 },
+  // motion-ok: 预设库的原件时长，节奏就是预设本身
   'shimmer-sweep': { by: 'all', from: 'left', distance: 22, blur: 8, duration: 850 },
+  // motion-ok: 预设库的原件时长，节奏就是预设本身
   'line-by-line-slide': { by: 'line', from: 'left', distance: 48, stagger: 120, duration: 900 },
+  // motion-ok: 预设库的原件时长，节奏就是预设本身
   'mask-reveal-up': { by: 'line', from: 'bottom', distance: 30, blur: 6, mask: true, stagger: 90, duration: 760 },
 } as const satisfies Record<string, Partial<RevealParams>>
 
@@ -139,6 +156,7 @@ const BASE: RevealParams = {
   order: 'forward',
   mask: false,
   stagger: 40,
+  // motion-ok: 默认参数取原件时长 560ms，节奏就是预设本身
   duration: 560,
   ease: TEXT_REVEAL_EASES.out,
 }
@@ -241,6 +259,7 @@ export function TextReveal(props: TextRevealProps) {
     const transition = {
       delay: delay / MS + (staggerStep(index, count, params.order) * params.stagger) / MS,
       duration: params.duration / MS,
+      // motion-ok: 预设自带的原件曲线逐个取用，节奏就是预设本身
       ease: [...params.ease] as [number, number, number, number],
     }
     const moving = (
@@ -314,6 +333,7 @@ export function TextReveal(props: TextRevealProps) {
           transition={{
             delay: delay / MS,
             duration: params.duration / MS,
+            // motion-ok: 预设自带的原件曲线逐个取用，节奏就是预设本身
             ease: [...params.ease] as [number, number, number, number],
           }}
         >

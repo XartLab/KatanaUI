@@ -127,6 +127,11 @@ const blocks: GuidanceMap = {
       '代码芯片、全称与单位小字是共用的 .k-code-chip / .k-code-name / .k-num-unit（theme/cell-type.css，#92）：QuoteTable、Watchlist、LimitLadder、EventCalendar 用的是同一份，改样子只改那一处。',
       '报告类的原生表（SeriesExplorer 表格视图、HypothesisLedger 观察表、StrategyReport 指标表、图的表格视图）给 <table> 加 .k-table-comfortable，跟 comfortable 档同一套数（--k-table-*：行 40、表头 48、格内 12、首列左 20、正文 14px、表头 13px 次要色、行间 1px 横线）；字折行时行跟着长。',
       '整页表的数字用 sans 加 tabular-nums，不用 --font-num 的等宽字（TradingView 选股器同样做法，用户 2026-11-18 定）；报告类原生表随 #92 从 --font-num 换成 sans。',
+      '排序箭头常驻占位：没排序的列 visibility: hidden，切换排序时列名不左右挪。',
+      '批量操作（#355）：给 selectionActions(selected) 返回按钮；有意多选时（选了 2 行以上，或 Ctrl / ⌘ 点、Shift 连选、Ctrl+A；普通点一行与 ↑↓ 是导航，不出栏）表头原地换成选中栏「N 已选」+ 批量操作 + 清除，与表头同高、绝对定位叠在表头上，表体不下移、列宽不变；没有表头、selectable 或 interactive 为 false 时不出栏。',
+      '选中栏的排布：计数在左（tabular-nums，至少留 6em 宽），批量操作与清除靠右；计数从 9 变 10 时按钮不动。批量操作用 Button size="sm" 加 h-5（20px），放得进 default 档 26px 的表头；删除类用 variant="danger"。',
+      '选中栏与表头交叉淡入淡出：进场 --dur-hover / --ease-hover，栏从上方 2px 落到位（乘 --k-motion），退场 --dur-exit / --ease-exit；只动 opacity 与 translate，表体不动。',
+      'Ctrl / ⌘+A 全选（表获得焦点时；宿主的键位表占了这个键就归宿主）。',
     ],
     avoid: [
       '几行静态数据，用 interactive=false 的只读表或 strategy-report 里的表。',
@@ -143,6 +148,8 @@ const blocks: GuidanceMap = {
       '分节标题行带 aria-expanded；键盘落在标题行上 → 展开、← 收起、Enter 切换（跟子行同一套 treegrid 键位）。三角钮不进 Tab 次序（表只占一个停靠点），读屏名是 labels.sections 的 collapse / expand（默认英文）。',
       '迷你图、区间条的读屏名取 format.label（「ALFA 30 日走势」）；横条只是装饰（aria-hidden），值读格子里的数字。',
       '评级不只靠颜色：图标（双箭头、单箭头、等号）与档名都带档位。',
+      '选中栏是带名字的 group（名字就是「N 已选」）；多于 1 行时隐藏的 role=status 照旧读 labels.selectedRows。选中栏收起时 inert，不进 Tab 次序；选中时表头只淡到 0、读屏照旧有列头，Tab 进表头时表头浮到选中栏上面显出来。',
+      '选中栏里按 Esc 清空选择；栏收起时焦点若在栏里（点了清除、批量删掉了选中的行），交回表格，不掉到 body。',
     ],
   },
   'empty-state': {
@@ -403,7 +410,11 @@ const blocks: GuidanceMap = {
   },
   'replay-transport': {
     aliases: ['Data replay', 'Playback controls', 'Replay bar', 'Time machine'],
-    use: ['历史回放时控制播放、倍速与跳转，一条控制多个同步的图。', '把用户的回放意图发给引擎，当前时刻由引擎回传。'],
+    use: [
+      '历史回放时控制播放、倍速与跳转，一条控制多个同步的图。',
+      '把用户的回放意图发给引擎，当前时刻由引擎回传。',
+      '报错怎么出现（#352）：时刻读不出的提示浮在「跳到时刻」框下方 2px（绝对定位、危险色浅底，--dur-hover 淡入），同一行后面的「跳过 tick」不被挤开、不换行。',
+    ],
     avoid: ['只想拖一个数值，用 scrubber。', '要在件里推进时间：时钟只在调用方。'],
     a11y: [
       '外层是 role=group，读屏名取自 labels.group。',
@@ -443,7 +454,11 @@ const blocks: GuidanceMap = {
   },
   'decision-queue': {
     aliases: ['Approval queue', 'Inbox', 'Task queue', 'Recommendation list'],
-    use: ['系统给出的建议要人逐条接受、拒绝或推后。', '接受不可撤，必须按住确认。'],
+    use: [
+      '系统给出的建议要人逐条接受、拒绝或推后。',
+      '接受不可撤，必须按住确认。',
+      '「详情」与已处理行的展开走 Collapsible 的测量高度（--dur-snappy，收 --dur-exit），可中途掉头，键盘触发直接到位；箭头转 90 度走 --dur-snappy。',
+    ],
     avoid: ['系统自己执行、不需要人决定的事，用 system-monitor 看结果。', '纯展示的历史事件，用 event-timeline。'],
     a11y: [
       '外层是 section，读屏名取自 labels.queue；列表是带名字的 ol。',
@@ -491,12 +506,17 @@ const blocks: GuidanceMap = {
   },
   'swap-panel': {
     aliases: ['Swap', 'Currency converter', 'Convert widget', '兑换面板', '换汇'],
-    use: ['外汇、币对的兑换：付出一栏、收到一栏、报价与有效期。', '报价要实时刷新、有时效的单对转换。'],
+    use: [
+      '外汇、币对的兑换：付出一栏、收到一栏、报价与有效期。',
+      '报价要实时刷新、有时效的单对转换。',
+      '提交中走 Button 的 pending（#352）：字不换成「提交中…」、宽度不变、满 300ms 出转圈、不变灰；「提交」与「重试」两段字叠在同一个 grid-area，不显示的 visibility: hidden，宽度取较宽的一段。',
+      '报错怎么出现：错误在提交钮下方用 FieldError 的 expand 撑开（--dur-snappy），钮不会在光标底下被推走（几何测试量钮的 top / left 前后相等）。',
+    ],
     avoid: ['一次比较多个币对用 QuoteTable。', '下单价格与数量的普通委托用普通表单。'],
     a11y: [
       '收到的数额 aria-live=polite，报价变了会读；倒计时圆环是 role=img，名字取 labels.expires。',
       '资产钮与翻转钮的读屏名取 labels（含 {side}、{symbol} 模板），文案全由调用方传。',
-      '错误条 role=alert；quoting 时提交钮禁用，读屏读作「不可用」。',
+      '错误条 role=alert；quoting 时提交钮禁用，读屏读作「不可用」；submitting 时 aria-busy 加 aria-disabled，仍可聚焦，再按无效。',
     ],
   },
   'order-ticket': {
@@ -515,7 +535,9 @@ const blocks: GuidanceMap = {
       '出场模板（ATAS 的 Exit Strategy）存的是离入场价的百分比，选了按当前方向与价格填进两个框。',
       '现货、A 股不传 maxLeverage：没有杠杆与强平价，就是按金额买。',
       '订单簿点价回填（#176）：OrderBook 的 onPriceSelect 里把两栏的 price 都写成这档价（按 tick 的小数位写字），面板不直接下单，仍要点下单钮；点档的交互照 TradingView 的 DOM（帮助中心「Depth of market (DOM)」，2026-11-23 读），版式仍不参照它。点档是否切回限价页签待核对，现在不切：停在市价页签时价格换了也看不见。',
-      '交易锁开着就传 locked 与 lockedReason（#176）：钮当场灰掉、钮下写原因，不等点了下单被网关挡下再报；网关仍判锁，是唯一权威。',
+      '交易锁开着就传 locked 与 lockedReason（#176）：钮当场灰掉、钮下写原因，不等点了下单被网关挡下再报；网关仍判锁，是唯一权威。给了 lockedReason 时原因那一行常驻（没锁时空着），锁上解锁下面的读数不跳。',
+      '报错怎么出现（#352）：余额不够、止损在盈利一侧这类问题写在下单钮下方，用 FieldError 的 expand 撑开（0fr → 1fr，--dur-snappy），钮不会在光标底下被推走；止盈止损勾上时用 Collapsible 的测量高度展开，键盘勾选直接到位。',
+      '下单在路上传 submitting（true 或那一边）：钮上满 300ms 出转圈、出了至少留 500ms，字与宽度不变、不变灰、再按无效；下单钮按下没有重量感（gamefeel §2，故意的）。',
     ],
     avoid: [
       '不参照 TradingView 的下单面板（用户 2026-11-19 定：它不算保证金与手续费，容易下错）。',

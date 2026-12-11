@@ -102,7 +102,7 @@ export function EventCalendar({
           )
           .filter(([, n]) => n > 0),
       ),
-    // oxlint-disable-next-line react/exhaustive-deps -- sources 与 categories 由四个 props 拼出，依赖写成那四个
+    // oxlint-disable-next-line react/exhaustive-deps, react/use-memo -- sources 与 categories 由四个 props 拼出，依赖写成那四个
     [week.join(), events, earnings, dividends, ipos, highOnly, econCategory, regions, timeZone],
   )
 
@@ -115,6 +115,7 @@ export function EventCalendar({
 
   const visible = useMemo(
     () => filterEvents(items, { range: { start: day, end: day }, highOnly, category: econCategory, regions, timeZone }),
+    // oxlint-disable-next-line react/preserve-manual-memoization -- Oxlint 1.97 新增的规则，既有写法照旧放行（#406），逐处整改另开票
     [items, day, highOnly, econCategory, regions, timeZone],
   )
   const groups = useMemo(() => {
@@ -230,7 +231,7 @@ export function EventCalendar({
                     {link.label}
                   </a>
                 ) : (
-                  <button key={link.key} type="button" className="k-ecal-link" onClick={link.onSelect}>
+                  <button key={link.key} type="button" className="k-ecal-link k-press" onClick={link.onSelect}>
                     {link.label}
                   </button>
                 ),
@@ -290,7 +291,7 @@ export function EventCalendar({
           <button
             key={d}
             type="button"
-            className="k-ecal-daycard"
+            className="k-ecal-daycard k-press"
             data-day={d}
             data-today={d === today || undefined}
             aria-pressed={d === day}
@@ -318,7 +319,7 @@ export function EventCalendar({
                 type="button"
                 role="tab"
                 aria-selected={key === active}
-                className="k-ecal-pill"
+                className="k-ecal-pill k-press"
                 onClick={() => {
                   setCategory(key)
                   setOpenId(null)
@@ -335,7 +336,7 @@ export function EventCalendar({
           <>
             <button
               type="button"
-              className="k-ecal-high"
+              className="k-ecal-high k-press-flat"
               data-slot="ecal-importance"
               aria-pressed={highOnly}
               aria-label={labels.highOnly}
@@ -401,7 +402,7 @@ export function EventCalendar({
                             key={col.label}
                             type="button"
                             role="columnheader"
-                            className="k-ecal-sort is-num"
+                            className="k-ecal-sort is-num k-press-flat"
                             style={{ gridColumn: lead + i + 1 }}
                             data-sort={col.sort}
                             aria-sort={

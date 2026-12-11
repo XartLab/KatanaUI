@@ -100,8 +100,11 @@ for (const theme of ['graphite', 'console'] as const) {
     test('ai-suggestions', () => shot('ai-suggestions', <AiSuggestionsUsage />))
     test('ai-task-list', () => shot('ai-task-list', <AiTaskListUsage />))
     test('ai-tool-call', () =>
-      shot('ai-tool-call', <AiToolCallUsage />, () =>
-        document.querySelector<HTMLElement>('[aria-expanded="false"]')?.click(),
-      ))
+      shot('ai-tool-call', <AiToolCallUsage />, () => {
+        const trigger = document.querySelector<HTMLElement>('[aria-expanded="false"]')
+        trigger?.click()
+        // UI SDK 的折叠触发钮点了会自己聚焦，脚本聚焦算「键盘焦点」，画出被根节点裁成一条线的焦点环；真人鼠标点的不画（focus-visible），截图照鼠标点的样子。
+        trigger?.blur()
+      }))
   })
 }

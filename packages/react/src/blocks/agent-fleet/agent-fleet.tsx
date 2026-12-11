@@ -138,7 +138,7 @@ export function AgentFleet({
                   mains.current[index] = node
                 }}
                 type="button"
-                className="k-fleet-main"
+                className="k-fleet-main k-press"
                 data-slot="fleet-main"
                 data-id={agent.id}
                 data-status={agent.status}

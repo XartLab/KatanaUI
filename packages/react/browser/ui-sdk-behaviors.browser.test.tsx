@@ -143,7 +143,8 @@ describe('DateTimeInput', () => {
     await userEvent.keyboard('{ArrowRight}{Enter}')
     await settle()
     expect(out()).toBe('2026-01-06|')
-    expect(document.querySelector('[role="grid"]')).toBeNull()
+    // 弹层的退出动画在忙机上要更久才卸掉，轮询等它。
+    await expect.poll(() => document.querySelector('[role="grid"]'), { timeout: 15_000 }).toBeNull()
     expect(active()).toBe(trigger)
   })
 })
@@ -424,7 +425,8 @@ describe('JsonViewer', () => {
     expect(document.body.textContent).toContain('FILL-0231')
     expect(frameQuery('[role="status"]').textContent).toBe('1 matches')
     await userEvent.clear(frameQuery('input[type="search"]'))
-    expect(document.body.textContent).not.toContain('FILL-0231')
+    // 收起走测量高度的退场过渡（#353，--dur-exit），分支播完才卸载：等到没了，不是清空那一刻就断言。
+    await expect.poll(() => document.body.textContent, { timeout: 3000 }).not.toContain('FILL-0231')
   })
 
   test('方向键右在已展开的节点上不动（不进第一个子项）', async () => {

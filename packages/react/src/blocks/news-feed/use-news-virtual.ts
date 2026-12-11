@@ -80,6 +80,7 @@ export function useNewsVirtual({ scroller, virtual, visible, entries, shown, sel
       ? entries.findIndex((entry) => entry.kind === 'item' && entry.item.id === selectedId)
       : -1
   // 返回的函数不能被 React Compiler 记忆化，只在 NewsFeed 里用。
+  // oxlint-disable-next-line react/incompatible-library -- Oxlint 1.97 新增的规则，既有写法照旧放行（#406），逐处整改另开票
   const virtualizer = useVirtualizer({
     count: virtual ? entries.length : 0,
     getScrollElement: () => scroller.current,

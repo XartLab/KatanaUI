@@ -490,8 +490,296 @@ function ChoosingOverlayPage() {
   )
 }
 
+// 状态切换（#350，用户 2026-12-10 定：全库动画交互统一一套，别家只参考功能）。四个样板件，全库照它们做；
+// 几何不变量由 browser/state-geometry.browser.test.tsx 守，令牌由 scripts/motion-ratchet.mjs 的棘轮守。
+function StateChangesPage() {
+  return (
+    <>
+      <Lede>
+        状态在原位变化，布局不跳；反馈在动作发生的地方，不另起一处。别家产品只告诉我们要有什么状态，长什么样、怎么动一律照这一页。
+      </Lede>
+      <h2>四个样板</h2>
+      <Table
+        head={['状态', '照这个做', '做法与数值', '别这样']}
+        rows={[
+          [
+            '忙碌（提交、同步、保存）',
+            <C key="button" id="button">
+              Button 的 pending
+            </C>,
+            '字与宽度不变；满 300ms 才出转圈、出了至少留 500ms；转圈在左内边距里；不变灰，用 aria-busy 吞掉再按。图标本身就是动作（刷新）时用 spinIcon：转那颗图标，停在整圈。',
+            '把字换成「提交中…」（宽度跳）；disabled 变灰；自己另写一个转圈',
+          ],
+          [
+            '报错、校验、提示',
+            <Fragment key="cell">
+              <C key="orders-table" id="orders-table">
+                OrdersTable
+              </C>{' '}
+              的就地报错
+            </Fragment>,
+            '两种之一：预留一行（min-height: 1lh，没错时 visibility: hidden），或 grid-template-rows 0fr → 1fr 撑开（--dur-snappy，收起 --dur-exit）——FieldError 的 reserve="line" / "expand"（默认）。放在出错的控件下面、提交按钮下面；空间紧的就地浮出（绝对定位，不占排版）。',
+            '{error && <p/>} 直接挂载把下面推开；错误放在提交按钮上方，把按钮从光标底下挪走；弹窗报错',
+          ],
+          [
+            '展开、收起',
+            <Fragment key="cell">
+              <C key="accordion" id="accordion">
+                Accordion
+              </C>{' '}
+              /{' '}
+              <C key="collapsible" id="collapsible">
+                Collapsible
+              </C>
+            </Fragment>,
+            '只有一套：量高度做过渡（theme/motion.css），可中途掉头；内容比容器晚 40ms 进；键盘触发直接到位（keyboardInstant）；箭头 rotate 走 --dur-snappy。',
+            '{open && …} 瞬间挂载；motion 的 height: auto 另起一套；箭头不转或瞬转',
+          ],
+          [
+            '按下',
+            <C key="button" id="button">
+              Button
+            </C>,
+            '可点的东西都有按下的第一帧：有底的加 k-press（下沉 2px、顶边高光消失），没底的加 k-press-flat，整块一起沉的加 k-press-host。只动 translate 与阴影，不占排版。',
+            '原生 <button> 什么都不加；按下缩放 0.97；价格、盈亏、下单确认加按下的重量感（gamefeel §2：它们故意没有）',
+          ],
+        ]}
+      />
+      <h2>多段文字、计数与选中</h2>
+      <ul className="gal-list">
+        <li>
+          同一个按钮的几段文字（按住确认的「按住」与「已确认」、提交与重试）用 grid 叠放：几段放进同一个
+          grid-area，不显示的那段 visibility: hidden，宽度取最宽的那段，切换时邻居不动。
+        </li>
+        <li>涨跌箭头、排序箭头这类时有时无的记号常驻占位，没有时 visibility: hidden；数字全库已是等宽数字（tnum）。</li>
+        <li>
+          表格多选：表头原地换成选中栏（「N 已选」+ 批量操作 +
+          清除），与表头同高、绝对定位叠在表头上，表体不下移、列宽不变； 计数在左（等宽数字、至少留 6em），操作靠右，9
+          变 10 时按钮不动；栏与表头交叉淡入淡出（进 --dur-hover、退 --dur-exit，2px 位移乘 --k-motion）（
+          <C key="data-grid" id="data-grid">
+            DataGrid
+          </C>{' '}
+          的 selectionActions，#355；模式「批量操作」）。
+        </li>
+        <li>列表删一项，剩下的平滑补位（layout 位移，--dur-reorder）；Toast 收起时高度一起折叠。</li>
+      </ul>
+      <h2>动效只用令牌</h2>
+      <ul className="gal-list">
+        <li>
+          每个角色一条曲线：入场与屏上位移走弹簧（--ease-snappy / gentle / settle）；退场
+          --ease-exit；悬停、按下、颜色与透明度 --ease-hover；linear 只给在「跑」的东西（转圈
+          --dur-spin、进度、数据刷新的闪烁）。不新加曲线。
+        </li>
+        <li>
+          JS（motion/react）从 lib/motion.ts
+          取：snappy、gentle、settle、exit、hover、staggerDelay(i)、SPIN_S、SHAKE_S；Tailwind 写 duration-(--dur-hover)
+          ease-(--ease-hover)，不写 duration-100 / duration-[120ms]。
+        </li>
+        <li>
+          棘轮：写死的时长与曲线、Tailwind 的 duration-* 类、motion/react 手写参数、没有 k-press 的原生
+          button，逐文件计数，只许比基线少（src/motion-baseline.json，单测 motion-ratchet.test.ts）。修掉的跑{' '}
+          <code>node scripts/motion-ratchet.mjs --lower</code> 收紧。确属例外的在那一行写 <code>motion-ok: 原因</code>。
+        </li>
+      </ul>
+      <h2>验收分两份报</h2>
+      <ul className="gal-list">
+        <li>
+          几何与时序（能算的）：browser/state-geometry.browser.test.tsx——忙碌前后宽高差
+          0、转圈不出内边距、报错撑开时兄弟单帧位移不超过总位移的三分之一（snappy 撑开 22px 最快一帧约
+          3.4px；直接挂载是一帧走完）、预留一行时位移
+          0、提交按钮不挪、进出原地编辑后面的字不挪、展开半途掉头单调回落；#353 加了 AwaySummary / AgentRecap /
+          RefreshControl / PowerOffSlide 忙碌前后宽高不变、HoldToConfirm
+          确认前后宽度不变、涨跌箭头切换宽度不变、排序切换列名 left 不变、DeleteButton 展开时右邻 left 不变、Toast
+          收起时剩下那条单帧位移 ≤ 12px。
+        </li>
+        <li>手感（算不了的）：在文档站上亲手点，慢放看节奏；两份结论分开写。</li>
+      </ul>
+    </>
+  )
+}
+
+// 「第一性原理」（2026-12-10，#377；用户：产品要从物理、心理、人机交互去想，落在对未来探索的好奇心上）：
+// 另外几页管「选哪个」，这页管为什么。全文是所有产品共用的，在 XartLab/design-pipeline 的 docs/taste-and-experience.md。
+function FirstPrinciplesPage() {
+  return (
+    <>
+      <Lede>
+        这一节另外几页管「选哪个」，这一页管为什么。规则没覆盖的情况，按这页的理由判断；两者冲突时，先照理由做，再回来改规则。全文是所有产品共用的，在
+        design-pipeline 的 <code>docs/taste-and-experience.md</code>，写法仿照 Anthropic 给 Claude
+        写的宪章：首要读者是造这个库的模型。
+      </Lede>
+      <h2>这是一次实验</h2>
+      <p>
+        本库是这套原则的试验场：这页上的都是实验中的规则，用检查和对照实验去量，证实的留下并收回
+        design-pipeline，证伪的删掉。
+      </p>
+      <Table
+        head={['假设', '量法']}
+        rows={[
+          [
+            'H1 原则放进模型的上下文，产出更好',
+            '同一任务带和不带各跑几次，能算的与视觉分开比（design-pipeline #462）。第一轮（Haiku，3 场景 × 2 组 × 4 次）：待定，盲评 8 胜 4 负未显著，能算的两组都近满分',
+          ],
+          ['H2 控制感与可逆性把焦虑的起点往后推', '看用户在可撤销的地方是不是真的多试了；指标待定'],
+          ['H3 能算的规则做成检查，能挡住体验回归', '故意改坏要变红，快速门禁仍在 60 秒内（#378）'],
+        ]}
+      />
+      <h2>一句话</h2>
+      <p>
+        用户控制不了的不确定性，由系统吸收；用户能探索的，切小、可撤销地交给他。前一半降低预期性焦虑，后一半让人生出好奇心。
+      </p>
+      <h2>冲突时的先后</h2>
+      <p>整体权衡：排在前面的通常压过后面的，但不是机械的一票否决。这个顺序是 2026-12-10 新定的，用户可以否决。</p>
+      <Table
+        head={['先后', '管什么', '例子']}
+        rows={[
+          ['不伤人', '钱、订单、数值、状态都正确、真实', '订单簿合并档位用形式化验证守着（formal-tick-merge）'],
+          ['可预测', '不跳、不骗、动有因', '价格闪烁不能让数字宽度跳：全库等宽数字（tnum）'],
+          ['注意力', '只把该看的放到中心', '高频刷新的面（数字、行情、表格）不加装饰动效'],
+          ['效率', '少步、目标近、反馈快', '漂亮的过渡不能让下单慢 300ms'],
+          ['愉悦与好奇', '手感好，探索有乐趣', '按下有第一帧（k-press），但排在前四条之后'],
+        ]}
+      />
+      <h2>四个透镜落到本库</h2>
+      <Table
+        head={['透镜', '依据', '本库的做法', '怎么查']}
+        rows={[
+          [
+            '物理：可预测',
+            '弹簧可中途打断、接住手势速度（Apple，WWDC 2018 Designing Fluid Interfaces）',
+            '入场与屏上位移只走 motion.tokens.json 的三条弹簧；拟行为不拟外观（按下下沉 2px，不做木纹）',
+            'motion 棘轮',
+          ],
+          [
+            '物理：物体恒存',
+            '东西从哪来回哪去，眼睛能跟住',
+            '状态在原位变，布局不跳；列表删一项剩下的平滑补位',
+            'state-geometry：兄弟单帧位移 ≤ 2px',
+          ],
+          [
+            '物理：动有因',
+            '每次动都答得出谁让它动的：手、数据、状态',
+            'linear 只给在「跑」的东西（转圈、进度、数据刷新闪烁）；没有原因的循环动画不做',
+            '审查',
+          ],
+          [
+            '心理：前注意加工',
+            '颜色、运动不用找就跳出来（Treisman & Gelade 1980）',
+            '这条通道只给值得打断的东西：涨跌、告警、实盘标记（StatusBar 的实盘项琥珀框、不可收起）；涨跌保留惯用的红绿色相，色觉异常靠明度差与 ▲▼ 区分，不改成蓝橙（第一轮实验里改了的被评审判为不合惯例）',
+            '语义色色差检查（#378）',
+          ],
+          [
+            '心理：变化盲视',
+            '视野边缘的变化多半看不见（Rensink 等 1997）',
+            '关键变化不能只在边缘静默更新：要么进中心，要么留下可回看的痕迹',
+            '审查',
+          ],
+          [
+            '心理：工作记忆约 4 块',
+            'Cowan 2001',
+            '同屏需要对照着记的信息不超过 4 组；超了换表或 SmallMultiples',
+            '审查清单（#378）',
+          ],
+          [
+            '心理：未完成的事占着心智',
+            '为未完成的目标定好计划，能减少它对别的事的干扰（Masicampo & Baumeister 2011）',
+            <Fragment key="cell">
+              后台在跑什么、哪些要人：
+              <C key="running-now" id="running-now">
+                RunningNow
+              </C>
+              接住并如实显示，不让用户惦记
+            </Fragment>,
+            '功能地图',
+          ],
+          [
+            '人机交互：响应时间三档',
+            '0.1s 瞬时、1s 思路不断、10s 注意力走了（Miller 1968；Card 等 1991；Nielsen 1993）',
+            <Fragment key="cell">
+              按下第一帧就有反馈；忙碌满 300ms 才出转圈（
+              <C key="button" id="button">
+                Button pending
+              </C>
+              ）；可能超过 10s 的转后台
+            </Fragment>,
+            '延迟预算检查（#378）',
+          ],
+          [
+            '人机交互：Fitts',
+            'MT = a + b·log₂(D/W + 1)：目标越小越远越难点',
+            '可点目标至少 24×24 CSS px，或四周留够间距（WCAG 2.2 SC 2.5.8）；常用动作放在手边',
+            '目标尺寸检查（#378）',
+          ],
+          [
+            '人机交互：Hick–Hyman',
+            '选项越多决策越慢，按对数增长',
+            '菜单、工具栏同一层超过上限就分组；上限待定',
+            '选项数报表（#378）',
+          ],
+          [
+            '人机交互：KLM',
+            '按键级估时（Card、Moran & Newell 1983）',
+            <Fragment key="cell">
+              <C key="order-ticket" id="order-ticket">
+                OrderTicket
+              </C>{' '}
+              下单、切换品种、打开命令面板的估时不许回归变慢
+            </Fragment>,
+            'KLM 基线（#378）',
+          ],
+          [
+            '好奇心：抽象阶梯',
+            '看一次运行 → 扫一个参数 → 扫整个空间（Bret Victor 2011）',
+            '研究与回测的件让参数能拖、结果马上变，不要「改参数 → 点运行 → 等」',
+            '审查',
+          ],
+        ]}
+      />
+      <h2>焦虑与好奇</h2>
+      <ul className="gal-list">
+        <li>
+          好奇来自「知道的」和「想知道的」之间的缺口（Loewenstein 1994）；新奇与兴趣是倒 U（Berlyne
+          1960）。我们的工作假设：同一个缺口，用户补得上就是好奇，补不上就是焦虑；控制感与可逆性把焦虑的起点往后推。这条待验证。
+        </li>
+        <li>
+          可逆的操作（移除、关闭、清空、改设置）不弹确认：立刻生效，就地出现「撤销」，至少留 5
+          秒；列表空了才给「恢复默认」不算撤销。不可逆的（下单、撤单、实盘开关）才拦。
+        </li>
+        <li>先预览后提交：下单前把张数、保证金、手续费、强平价都算出来摆在钮下（OrderTicket 已这样做）。</li>
+        <li>一次只开一个问题：渐进式披露，展开只用一套测量高度（见「状态切换」）。</li>
+      </ul>
+      <h2>交易面去偏差</h2>
+      <ul className="gal-list">
+        <li>
+          人有损失厌恶（Kahneman & Tversky 1979）、赚了早卖亏了死扛（Shefrin & Statman
+          1985）、越频繁交易净收益越差（Barber & Odean 2000）。核心决策由系统和 AI 做，设计补偿这些短板，不利用它们。
+        </li>
+        <li>价格、盈亏、下单确认不加按下的重量感和庆祝效果；不做连胜动画、排行榜、彩带。</li>
+        <li>盯盘时盈亏不做屏幕上最大的数；计划与执行的偏离比当下盈亏更显眼（待落到具体件）。</li>
+      </ul>
+      <h2>规则没覆盖时，问这几句</h2>
+      <ul className="gal-list">
+        <li>哪些不确定性是用户控制不了的？系统接住了吗？显示得诚实吗？</li>
+        <li>能撤销吗？能就别问；不能就停下来让人确认。</li>
+        <li>它该在中心还是边缘？值得打断吗？</li>
+        <li>每次动都有原因吗？</li>
+        <li>它在帮用户克服偏差，还是在利用偏差？</li>
+        <li>规则在这里明显违背它的理由时，照理由做，并在 PR 里写明。</li>
+      </ul>
+      <h2>待用户定</h2>
+      <ul className="gal-list">
+        <li>上面五条先后的顺序（新定）。</li>
+        <li>Hick 的同层选项上限；语义色色差下限先取现状，只许变大（#378）。</li>
+        <li>同屏对照组数 ≤ 4 是写进审查清单，还是做成检查。</li>
+      </ul>
+    </>
+  )
+}
+
 export const DECISION_PAGES = {
+  'first-principles': { title: '第一性原理', section: 'decisions', Body: FirstPrinciplesPage },
   'choosing-chart': { title: '选图', section: 'decisions', Body: ChoosingChartPage },
   'choosing-container': { title: '读数、卡片还是表', section: 'decisions', Body: ChoosingContainerPage },
   'choosing-overlay': { title: '弹层怎么选', section: 'decisions', Body: ChoosingOverlayPage },
+  'state-changes': { title: '状态切换', section: 'decisions', Body: StateChangesPage },
 } as const

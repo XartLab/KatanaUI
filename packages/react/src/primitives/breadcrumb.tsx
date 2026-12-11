@@ -61,7 +61,7 @@ export function Breadcrumb({ items, label, separator, className }: BreadcrumbPro
                 <a
                   href={item.href}
                   className={cn(
-                    'rounded-[var(--radius-sm)] text-(color:--k-content-secondary-foreground) no-underline transition-colors duration-150 hover:text-(color:--k-content-primary-foreground)',
+                    'rounded-[var(--radius-sm)] text-(color:--k-content-secondary-foreground) no-underline transition-colors duration-(--dur-hover) ease-(--ease-hover) hover:text-(color:--k-content-primary-foreground)',
                     focusRing,
                   )}
                 >

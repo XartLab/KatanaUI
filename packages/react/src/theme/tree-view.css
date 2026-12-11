@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: MIT */
 /* TreeView：照设计稿 DataGrid 卡（2026-11-14 读）：行高 --row-base，等宽字（中英混排对得齐），数量是 tabular-nums；
    悬停 --bg-400，选中 --bg-000 + 左 2px --ink-100（选中不改字重，免得换行宽）；缩进按层级 16px 一档（--tree-level 由 UI SDK 写在行上，从 1 起）；
-   展开的箭头转 90 度（0.15s，同菜单）。UI SDK 在行（TreeItemLabel）上写 data-selected / data-expanded / data-level，在项上写 data-disabled；悬停与键盘焦点用 :hover / :focus-visible。 */
+   展开的箭头转 90 度（--dur-snappy，跟分支的高度同一条弹簧；分支高度的过渡在 theme/motion.css，键盘触发的直接到位）。UI SDK 在行（TreeItemLabel）上写 data-selected / data-expanded / data-level，在项上写 data-disabled；悬停与键盘焦点用 :hover / :focus-visible。 */
 .k-tree {
   display: flex;
   flex-direction: column;
@@ -54,7 +54,10 @@
   cursor: pointer;
 }
 .k-tree-chevron svg {
-  transition: rotate 0.15s ease-out;
+  transition: rotate var(--dur-snappy) var(--ease-snappy);
+}
+[data-instant] .k-tree-chevron svg {
+  transition: none;
 }
 .k-tree-row[data-expanded] .k-tree-chevron svg {
   rotate: 90deg;

@@ -210,7 +210,7 @@ export function SmallMultiples({
           return (
             <div key={item.key} className="k-sm-cell" data-slot="small-multiple" data-key={item.key} data-tone={tone}>
               {onSelect ? (
-                <button type="button" className="k-sm-head" onClick={() => onSelect(item.key)}>
+                <button type="button" className="k-sm-head k-press-flat" onClick={() => onSelect(item.key)}>
                   {title}
                 </button>
               ) : (

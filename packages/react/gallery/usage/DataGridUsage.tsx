@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 import { useState } from 'react'
 import { DataGrid, type GridColumn, type GridColumnLayout, type SortSpec } from '../../src/blocks'
+import { Button } from '../../src/index'
 
 type Row = { id: string; symbol: string; pnl: number }
 
@@ -28,6 +29,12 @@ export function DataGridUsage() {
       label="Positions"
       sort={sort}
       onSortChange={setSort}
+      // 选中 1 行以上时表头原地换成「N selected」+ 批量操作 + Clear
+      selectionActions={(selected) => (
+        <Button variant="danger" size="sm" className="h-5 px-2" onClick={() => console.log([...selected])}>
+          Delete
+        </Button>
+      )}
     />
   )
 }

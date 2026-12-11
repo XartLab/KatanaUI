@@ -166,12 +166,18 @@
 .k-dq-more:hover {
   color: var(--k-content-primary-foreground);
 }
-.k-dq-more[aria-expanded='true'] svg,
-.k-dq-row[aria-expanded='true'] .k-dq-chevron {
-  transform: rotate(90deg);
+/* 箭头展开时转 90 度：theme/motion.css 的 .k-expand-chevron（rotate，--dur-snappy）。 */
+.k-dq-more-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
 }
+.k-dq-more-wrap > [data-slot='collapsible-content'] {
+  align-self: stretch;
+}
+/* 详情在收放的面板里：卡片的 8px 间距进不了面板，补在里层（8 + 原来的 4）。 */
 .k-dq-detail {
-  padding-top: 4px;
+  padding-top: 12px;
 }
 .k-dq-buttons {
   display: flex;
