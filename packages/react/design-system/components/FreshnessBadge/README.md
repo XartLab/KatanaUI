@@ -10,6 +10,18 @@
 
 只管画：状态、读数、详情都由调用方算好传进来，阈值（多久算延迟、停更）也是调用方定，件不内置秒数。不给 onReload 是只读的：仍可聚焦（能读详情），aria-disabled。
 
+| 属性 | 类型 | 默认 | 说明 |
+| --- | --- | --- | --- |
+| `state` * | `FreshnessState` | — | Freshness state; the caller decides the thresholds (how old counts as delayed or stalled). |
+| `status` * | `string` | — | Text of the state (Live, Delayed, Stalled, Closed, Waiting for data); also the light's accessible name. |
+| `reading` | `string` | — | The reading on the badge, e.g. |
+| `details` | `readonly FreshnessDetail[]` | `[]` | Rows of the hover card: source, refresh period, last success, last error. |
+| `onReload` | `() => void` | — | Click, Enter or Space asks the caller to fetch again. |
+| `reloadHint` | `string` | — | Hint shown at the bottom of the card and read after the state, e.g. |
+| `compactText` | `string` | — | Short form of the reading for narrow places, e.g. |
+| `label` | `string` | — | Accessible name of the badge; defaults to status, reading and reloadHint joined by ", ". |
+| `className` | `string` | — | Extra classes for the root element. |
+
 ### FRESHNESS_STATES
 
 五种状态的列表：live、delayed、stalled、closed、waiting。
