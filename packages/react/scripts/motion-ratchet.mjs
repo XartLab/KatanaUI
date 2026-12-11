@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: MIT
 // 动效统一的棘轮（#350，用户 2026-12-10 定：全库动画交互统一成一套，别家只参考功能）。
-// 扫 src 下的源码，数四类「绕过令牌 / 没接统一手感」的写法，逐文件计数，跟 motion-baseline.json 比：只许少、不许多。
+// 扫 src 下的源码（spring 一类连 gallery 一起扫），数几类「绕过令牌 / 没接统一手感」的写法，逐文件计数，跟 motion-baseline.json 比：只许少、不许多。
 //   css    样式里 transition / animation 写死的时长或曲线（不经 var(--dur-*|--ease-*|--press-*|--stagger|--k-*)）
 //   class  TSX 类名里的 duration-100 / duration-[120ms] / delay-* / ease-[…] / ease-in-out
 //   js     motion/react 与 WAAPI 手写的 duration / delay / stiffness / damping / bounce / ease:[…]（只许从 lib/motion.ts 取）
 //   press  原生 <button> 所在文件里没有任何 k-press*（按下没有第一帧反馈）
 //   engine 绕过动效驱动层（#409）：直接 import anime.js / GSAP / dotLottie，碰 motion 的帧循环（MotionGlobalConfig、processFrame、frameData），
 //          或写引擎自带的缓动名（GSAP 的 'power2.out'、anime 的 'outQuad' 这类）。只能经 src/lib/motion-driver/ 的适配文件与令牌导出；那个目录不扫。
+//   spring motion 的物理弹簧（#415，用户 2026-12-12 定：全部走令牌曲线）：type: 'spring'、useSpring / springValue / attachSpring、
+//          从 motion 引 spring 生成器、读令牌的 .stiffness / .damping / .mass。跟手、跟滚动的值用 useFollowValue(源, carry(名))。基线 0。
 // 合理的例外（在「跑」的转圈、刻意的装饰节奏、指针跟随）在那一行或上一行写 `motion-ok: 原因`，原因不能空；不计数。
 // 用法：node scripts/motion-ratchet.mjs          → 打印当前计数与基线的差
 //       node scripts/motion-ratchet.mjs --lower  → 把基线降到当前值（只降不升；新文件不进基线，必须为 0）
@@ -16,8 +18,10 @@ import { fileURLToPath } from 'node:url'
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url))
 const SRC = join(ROOT, 'src')
+/** 文档站：只数 spring 一类（演示也不许用物理弹簧）。 */
+const GALLERY = join(ROOT, 'gallery')
 export const BASELINE_PATH = join(ROOT, 'src/motion-baseline.json')
-export const KINDS = ['css', 'class', 'js', 'press', 'engine']
+export const KINDS = ['css', 'class', 'js', 'press', 'engine', 'spring']
 
 /** 参数的源头，本身就写数字，不扫。 */
 const SOURCES = new Set(['src/lib/motion.ts', 'src/lib/spring.ts', 'src/lib/live.ts'])
@@ -95,6 +99,16 @@ export const ENGINE = [
 /** 一段源码里绕过驱动层的处数（单测用来证明检查器自己能红）。 */
 export const countEngine = (text) => countLines(text, ENGINE)
 
+export const SPRING = [
+  /\btype:\s*['"]spring['"]/g,
+  /\b(?:useSpring|springValue|attachSpring)\b/g,
+  /\bimport\s*\{[^}]*\bspring\b[^}]*\}\s*from\s*['"](?:motion|motion\/react|motion-dom|framer-motion)['"]/g,
+  /\b(?:snappy|gentle|settle)\.(?:stiffness|damping|mass)\b/g,
+]
+
+/** 一段源码里 motion 物理弹簧的处数。 */
+export const countSpring = (text) => countLines(text, SPRING)
+
 function countPress(text) {
   if (/\bk-press/.test(text)) return 0
   const lines = text.split('\n')
@@ -120,8 +134,13 @@ export function scan() {
       add('class', countLines(text, [CLASS]))
       add('js', countLines(text, JS))
       add('engine', countLines(text, ENGINE))
+      add('spring', countLines(text, SPRING))
       if (path.endsWith('.tsx')) add('press', countPress(text))
     }
+  }
+  for (const path of walk(GALLERY)) {
+    const n = countLines(readFileSync(path, 'utf8'), SPRING)
+    if (n > 0) counts.spring[relative(ROOT, path).replaceAll('\\', '/')] = n
   }
   return counts
 }

@@ -8,7 +8,6 @@ import { AnimatePresence, motion } from 'motion/react'
 import { cn } from '../lib/cn.ts'
 import { snappy } from '../lib/motion.ts'
 import type { Severity } from '../lib/severity.ts'
-import { unit } from '../lib/spring.ts'
 
 // G3：语气改成 tone（lib/severity.ts 的 Severity 四档，加说明 info 与进行中 pending），颜色只读 --k-status-*；
 // 旧的 status（success/error/warning/info/pending）留一个版本作兼容，映射到 ok/danger/warn/info/pending。neutral 画说明的字形、用中性色。
@@ -52,7 +51,7 @@ const GLYPH: Record<StatusIconTone, Glyph> = {
   pending: 'pending',
 }
 
-const draw = { initial: { pathLength: 0 }, animate: { pathLength: 1 }, transition: unit(snappy) }
+const draw = { initial: { pathLength: 0 }, animate: { pathLength: 1 }, transition: snappy }
 
 function Glyph({ glyph }: { glyph: Glyph }) {
   switch (glyph) {
@@ -137,7 +136,7 @@ export function StatusIcon({
           initial={{ scale: 0.5, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           exit={{ scale: 0.5, opacity: 0 }}
-          transition={unit(snappy)}
+          transition={snappy}
         >
           <Glyph glyph={glyph} />
         </motion.svg>

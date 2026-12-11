@@ -5893,12 +5893,12 @@ export type DynamicIslandProps = {
   children: ReactNode;
   /** Accessible name of the island; its content is announced politely when the view changes. */
   label: string;
-  /** Spring bounce of the morph, 0 to 1. */
+  /** Deprecated and ignored: the morph runs on the snappy token curve (#415). Kept so existing callers still compile. */
   bounce?: number;
   /** Extra class name on the outer row. */
   className?: string;
 };
-export declare function DynamicIsland({ view, children, label, bounce, className }: DynamicIslandProps): import("react").JSX.Element;
+export declare function DynamicIsland({ view, children, label, className }: DynamicIslandProps): import("react").JSX.Element;
 export type PinnedListItem = {
   id: string;
   /** Main text of the row. */

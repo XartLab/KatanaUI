@@ -1,14 +1,15 @@
 // SPDX-License-Identifier: MIT
 // 点阵状态球：一盘方点排成圆，亮度随状态起伏，用来表达 Agent 在做什么（空闲、聆听、思考）。方点、6px 点距、4px 点边照点阵签名件 DotMatrix。
 // 交互学自 rare-ui 的 matrix-orb（2026-11-14 读），实现为本仓库原创，未复制其代码。
-// 学到的事实（只取行为）：① 换状态时三种状态的权重插值过去，中途被打断也从当前画面接着变，不跳；② 整个球的缩放跟弹簧走，聆听最大；
+// 学到的事实（只取行为）：① 换状态时三种状态的权重插值过去，中途被打断也从当前画面接着变，不跳；② 整个球的缩放平滑过去，聆听最大；
 // ③ 聆听态的亮度跟音量走，没有音量输入就用模拟包络；④ 缩放页面会改 devicePixelRatio，画布缓冲要跟着重建，不然被放大发糊；
 // ⑤ 小到不足半个设备像素的点不画（会变成一层雾）；⑥ 状态用文字另外读出。我们用方点不用圆点，颜色从 token 取（跟主题走）。
 // streaming / done / error 三态并入自 SmoothUI siri-orb 与 ai-core 的六态约定（https://github.com/educlopez/smoothui ，MIT，© 2024 Eduardo Calvo），用点阵自己的方式表达。
-// 循环由 requestAnimationFrame 驱动，状态变了只改目标不重启；缩放用 settle 弹簧的刚度与阻尼自己积分（画布上没有 motion 的值可用）。
+// 循环由 requestAnimationFrame 驱动，状态变了只改目标不重启；缩放用接速度的 settle 令牌曲线自己算（画布上没有 motion 的值可用，#415）。
 import { useEffect, useRef, useSyncExternalStore } from 'react'
 import { cn } from '../lib/cn.ts'
-import { settle } from '../lib/motion.ts'
+import { carryCurve } from '../lib/motion-driver/curves.ts'
+import { MOTION_TOKENS } from '../lib/motion-driver/tokens.ts'
 import { DOT_PITCH, DOT_SIZE } from './dot-matrix.tsx'
 import { ORB_SCALE, ORB_STATES, orbIntensity, simulatedLevel, type OrbState } from './matrix-orb-model.ts'
 
@@ -97,6 +98,10 @@ export function MatrixOrb({ status, state: legacy, level, cells = 16, label, col
     let amplitude = 0
     let scale = ORB_SCALE[stateRef.current]
     let velocity = 0
+    // 缩放走接速度的 settle 令牌曲线：目标一变，从当前缩放与速度起一段新曲线。
+    let toward = stateRef.current
+    let segment = carryCurve(MOTION_TOKENS.settle.ease, MOTION_TOKENS.settle.s, scale, scale)
+    let since = 0
     let last = performance.now()
     let raf = 0
     const frame = (now: number) => {
@@ -110,9 +115,16 @@ export function MatrixOrb({ status, state: legacy, level, cells = 16, label, col
       amplitude += (target - amplitude) * (1 - Math.pow(1 - (target > amplitude ? ATTACK : RELEASE), dt * 60))
       const step = 1 - Math.pow(1 - BLEND, dt * 60)
       for (const s of ORB_STATES) weights[s] += ((s === current ? 1 : 0) - weights[s]) * step
-      // settle 弹簧：质量 1，刚度与阻尼取自 motion.tokens.json；这里用半隐式欧拉积分。
-      velocity += (-settle.stiffness * (scale - ORB_SCALE[current]) - settle.damping * velocity) * dt
-      scale += velocity * dt
+      if (current !== toward) {
+        toward = current
+        const { ease, s, carryK } = MOTION_TOKENS.settle
+        segment = carryCurve(ease, s, scale, ORB_SCALE[current], velocity, carryK)
+        since = 0
+      }
+      since += dt
+      const next = segment(since)
+      velocity = dt > 0 ? (next - scale) / dt : 0
+      scale = next
       ctx.clearRect(0, 0, side, side)
       // 颜色每帧从元素上读：主题切换（data-theme）后下一帧就是新颜色。
       ctx.fillStyle = getComputedStyle(el).color

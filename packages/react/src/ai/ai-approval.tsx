@@ -13,7 +13,6 @@ import { Collapsible, CollapsibleContent } from '../primitives/collapsible.tsx'
 import { cn } from '../lib/cn.ts'
 import { keyboardInstant } from '../lib/continuity.ts'
 import { snappy, staggerDelay } from '../lib/motion.ts'
-import { unit } from '../lib/spring.ts'
 
 // 选中以后：选项那块收起、结果那一行展开，两块都是全库一套的 Collapsible 测量高度（#353，theme/motion.css），卡片跟着高度在流里变，
 // 不再用 motion 的 layout 整卡缩放。键盘（Enter / 空格）选的直接到位。
@@ -129,7 +128,7 @@ export function AiApproval({ question, options, facts, children, onDecide, resol
                   key={option.id}
                   initial={{ opacity: 0, y: 4 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ ...unit(snappy), delay: staggerDelay(index) }}
+                  transition={{ ...snappy, delay: staggerDelay(index) }}
                   className="flex flex-col gap-1"
                 >
                   {option.hold ? (

@@ -21,6 +21,7 @@
 
 ### Changed
 
+- **动效全部走令牌曲线，motion 不再用物理弹簧（#415）。** `snappy` / `gentle` / `settle` 现在是 `{ type: 'tween', duration, ease }`：同一组弹簧参数解析出的曲线与时长（333 / 497 / 783ms），与 CSS 的 `--ease-*` / `--dur-*`、anime、GSAP 同一条，所以 `freezeMotion()` 定格后继续不再跳。手感变化：从静止起几乎一样；被打断时（悬停移开、展开到一半又收起）从当前位置按新目标重新起算，不再带着原来的速度冲一下，掉头更干脆。跟指针、跟滚动的件（磁吸按钮、倾斜卡片、视差、滚动进度、刻度尺等）与滑动关机的松手仍接速度，用新导出的 `carry(名)`。`DynamicIsland` 的 `bounce` 不再生效。_（Breaking：`snappy` / `gentle` / `settle` 不再带 `stiffness` / `damping` / `mass` / `restDelta`，要参数的直接读 `@katana-ui/tokens/motion.tokens.json`；拿它们配 `useSpring` 的改成 `useFollowValue(源, carry('settle'))`——不要配普通的 `settle`，motion 的跟随会把秒当毫秒、等于不平滑。）_
 - **弹层、折叠、页签的进出场有了方向感。** 弹层从触发它的地方出来、关上时回到那里；浮层升起时底层略往后退；折叠推开下面的内容，中途可以打断；页签切换按方向滑动。
 - **按下统一成下沉 2px。** 有底色的按钮下沉并去掉顶边高光，ghost 只下沉，图标按钮与链接不沉。
 - **`RansomNote` 与 `ScrollRevealParagraph` 换了动画引擎，样子与接口不变。** 前者改用 anime.js（飞入走 snappy 令牌的弹簧曲线），后者改用 GSAP ScrollTrigger；依赖里多了 `animejs`、`gsap`、`@lottiefiles/dotlottie-web`，升级后要重新 `pnpm install`。

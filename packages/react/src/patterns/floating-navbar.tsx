@@ -136,7 +136,7 @@ export function FloatingNavbar({
               {active ? (
                 <motion.span
                   layoutId={pill}
-                  transition={{ ...snappy, restDelta: 0.001 }}
+                  transition={snappy}
                   className="absolute inset-0 rounded-[var(--radius-pill)] bg-alpha-white-8"
                 />
               ) : null}

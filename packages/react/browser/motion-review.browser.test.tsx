@@ -5,10 +5,17 @@ import { afterEach, describe, expect, test } from 'vite-plus/test'
 import { userEvent } from 'vite-plus/test/browser'
 import { MotionDriverDemo, TRACK_PX } from '../gallery/motion-driver-demo.tsx'
 import { openReview, REVIEW_S, type OpenedReview } from '../gallery/MotionReview.tsx'
-import { FRAME_MS } from '../src/lib/motion-driver/clock.ts'
+import { FRAME_MS, motionClock } from '../src/lib/motion-driver/clock.ts'
+import { connectAllEngines } from '../src/lib/motion-driver/control.ts'
 import { lottieFrameAt } from '../src/lib/motion-driver/lottie.ts'
 import { MOTION_TOKENS } from '../src/lib/motion-driver/tokens.ts'
-import { compareTrajectory, readFrame, type FrameValues } from '../src/lib/motion-driver/trajectory.ts'
+import {
+  compareTrajectory,
+  readFrame,
+  traceTrajectory,
+  type FrameSample,
+  type FrameValues,
+} from '../src/lib/motion-driver/trajectory.ts'
 import { ransomScraps } from '../src/motion/text/ransom-note.tsx'
 import { mount } from './render.tsx'
 
@@ -74,7 +81,7 @@ function checkAt(frame: HTMLElement, t: number) {
   })
   const settle = MOTION_TOKENS.settle
   const track = (at: number) => ({ x: TRACK_PX * settle.ease(clamp01(at / settle.ms)) })
-  for (const name of ['anime', 'GSAP']) {
+  for (const name of ['anime', 'GSAP', 'motion']) {
     const dot = frame.querySelector<HTMLElement>(`[data-track-dot="${name}"]`)!
     for (const m of compareTrajectory([{ t, ...readFrame(dot) }], track)) bad.push(`${name} 点：${JSON.stringify(m)}`)
   }
@@ -84,6 +91,47 @@ function checkAt(frame: HTMLElement, t: number) {
     bad.push(`dotLottie：${JSON.stringify(m)}`)
   return bad
 }
+
+describe('四家同轨（#415）：motion 也走令牌曲线后，演示里三个点全程重合', () => {
+  test('anime、GSAP、motion 三个点逐帧等于 settle 令牌模型（±0.5px、±1 帧），且每一帧两两相差不超过 0.5px', async () => {
+    const clock = connectAllEngines()
+    clock.manual()
+    try {
+      const frame = await mount(<MotionDriverDemo />, 'graphite')
+      const names = ['anime', 'GSAP', 'motion'] as const
+      const dots = names.map((n) => frame.querySelector<HTMLElement>(`[data-track-dot="${n}"]`)!)
+      const traces = names.map(() => [] as FrameSample[])
+      const settle = MOTION_TOKENS.settle
+      traceTrajectory(
+        clock,
+        () => {
+          const at = traces[0]!.length * FRAME_MS
+          dots.forEach((dot, i) => traces[i]!.push({ t: at, ...readFrame(dot) }))
+          return readFrame(dots[0]!)
+        },
+        settle.ms + 3 * FRAME_MS,
+      )
+      const model = (t: number) => ({ x: TRACK_PX * settle.ease(clamp01(t / settle.ms)) })
+      names.forEach((name, i) => {
+        const bad = compareTrajectory(traces[i]!, model)
+        expect(bad, `${name}：${JSON.stringify(bad.slice(0, 3))}`).toEqual([])
+        expect(traces[i]!.at(-1)!.x).toBe(TRACK_PX)
+      })
+      const apart = traces[0]!.flatMap((sample, k) => {
+        const xs = traces.map((tr) => tr[k]!.x)
+        const spread = Math.max(...xs) - Math.min(...xs)
+        return spread > 0.5 ? [`t=${sample.t}：${xs.map((x) => x.toFixed(2)).join(' / ')}`] : []
+      })
+      expect(apart, '三个点同一帧相差超过 0.5px').toEqual([])
+      expect(
+        traces[0]!.some((s) => s.x > 1 && s.x < TRACK_PX - 1),
+        '途中确实在动',
+      ).toBe(true)
+    } finally {
+      motionClock().auto()
+    }
+  })
+})
 
 describe('审核时间轴：GSDevTools 的时间条驱动统一时钟', () => {
   test('点到某一刻：anime、GSAP、dotLottie 的画面等于模型在那一刻的值；往回点时重建再前进，照样对得上', async () => {
@@ -109,9 +157,6 @@ describe('审核时间轴：GSDevTools 的时间条驱动统一时钟', () => {
     expect(earlier).toBeGreaterThan(0)
     expect(frame.querySelector('[data-slot="ransom-note"]')).not.toBe(before)
     expect(checkAt(frame, earlier)).toEqual([])
-    const motionDot = readFrame(frame.querySelector<HTMLElement>('[data-track-dot="motion"]')!).x
-    const animeDot = readFrame(frame.querySelector<HTMLElement>('[data-track-dot="anime"]')!).x
-    expect(Math.abs(motionDot - animeDot), 'motion 的物理弹簧与 anime 的令牌曲线同一时刻应在同一处').toBeLessThan(1)
   })
 
   test('倍率选 0.5×：播放时一真实帧（16ms）时钟走 8ms；1× 时走 16ms', async () => {

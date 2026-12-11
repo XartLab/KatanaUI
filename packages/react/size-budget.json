@@ -1,13 +1,13 @@
 {
   "a2ui": 459008,
   "blocks": 198144,
-  "cn": 51200,
+  "cn": 52992,
   "labs": 5632,
-  "motion": 512,
-  "motion-driver": 5888,
+  "motion": 2048,
+  "motion-driver": 6144,
   "quant": 128000,
   "quant-format": 2560,
-  "quotes": 57600,
+  "quotes": 59648,
   "root": 245760,
   "scenarios": 4864,
   "tokens.json": 256

@@ -316,7 +316,7 @@ function DetailPanel({
   // 减少动态效果时只留透明度（更少、更轻，不是全关）；键盘触发的直接到位。
   const reduce = useMotionReduced()
   const height = instant || reduce ? { duration: 0 } : snappy
-  const opacity = instant ? { duration: 0 } : { ...snappy, restDelta: 0.001 }
+  const opacity = instant ? { duration: 0 } : snappy
   return (
     <AnimatePresence initial={true} onExitComplete={onClosed}>
       {open && (

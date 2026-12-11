@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 import { describe, expect, it } from 'vite-plus/test'
 // @ts-expect-error 纯 JS 脚本，没有类型声明
-import { compare, countEngine, readBaseline, scan } from '../scripts/motion-ratchet.mjs'
+import { compare, countEngine, countSpring, readBaseline, scan } from '../scripts/motion-ratchet.mjs'
 
 // 动效统一的棘轮（#350）：写死的时长与曲线、Tailwind 的 duration-* 类、motion/react 手写参数、没有按下反馈的原生 button，
 // 逐文件计数，只许比 motion-baseline.json 少。规则与豁免写法见 scripts/motion-ratchet.mjs 文件头，文档站「设计决策 · 状态切换」。
@@ -51,5 +51,38 @@ describe('engine 一类（#409）：绕过动效驱动层的写法能被数出�
       'const frameDataLike = 1',
     ]
     for (const line of ok) expect(countEngine(line), line).toBe(0)
+  })
+})
+
+describe('spring 一类（#415）：motion 的物理弹簧能被数出来', () => {
+  it('type: spring、useSpring、从 motion 引 spring、读令牌的刚度阻尼，各算一处', () => {
+    const bad = [
+      "const S = { type: 'spring' as const, bounce: 0.1, duration: 0.25 }",
+      'transition={{ type: "spring", stiffness: 300 }}',
+      'const x = useSpring(source, settle)',
+      'const v = springValue(0)',
+      "import { animate, spring } from 'motion'",
+      "import { spring } from 'motion/react'",
+      'velocity += -settle.stiffness * x - settle.damping * velocity',
+    ]
+    for (const line of bad) expect(countSpring(line), line).toBeGreaterThan(0)
+  })
+
+  it('令牌曲线与接速度的跟随不算', () => {
+    const ok = [
+      'transition={snappy}',
+      "const y = useFollowValue(source, carry('settle'))",
+      "animate(el, { x: 0 }, carry('gentle'))",
+      'const springs = tokens.snappy',
+      "// motion-ok: 不是弹簧\nconst s = { type: 'spring' }",
+    ]
+    for (const line of ok) expect(countSpring(line), line).toBe(0)
+  })
+
+  it('旧写法放回去时整库扫描会多出来：故意在 gallery 里写一个 useSpring', () => {
+    const base = readBaseline()
+    const counts = scan() as Record<string, Record<string, number>>
+    counts.spring!['gallery/fake.tsx'] = countSpring('const x = useSpring(v, settle)')
+    expect((compare(counts, base) as { over: Row[] }).over.map((o) => o.file)).toContain('gallery/fake.tsx')
   })
 })

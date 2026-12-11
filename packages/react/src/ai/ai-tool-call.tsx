@@ -11,7 +11,6 @@ import { focusRing } from '../lib/focus.ts'
 import { snappy } from '../lib/motion.ts'
 import { statusColor } from '../lib/severity.ts'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '../primitives/collapsible.tsx'
-import { unit } from '../lib/spring.ts'
 
 export type AiToolCallStatus = 'pending' | 'running' | 'success' | 'error'
 
@@ -74,7 +73,7 @@ function StatusRing({ status }: { status: AiToolCallStatus }) {
               initial={{ pathLength: 0 }}
               animate={{ pathLength: 1, opacity: 1 }}
               exit={{ opacity: 0, transition: { duration: 0.1 } }}
-              transition={unit(snappy)}
+              transition={snappy}
             />
           ) : null}
           {status === 'error'
@@ -89,7 +88,7 @@ function StatusRing({ status }: { status: AiToolCallStatus }) {
                   initial={{ pathLength: 0 }}
                   animate={{ pathLength: 1, opacity: 1 }}
                   exit={{ opacity: 0, transition: { duration: 0.1 } }}
-                  transition={{ ...unit(snappy), delay: index * 0.06 }}
+                  transition={{ ...snappy, delay: index * 0.06 }}
                 />
               ))
             : null}

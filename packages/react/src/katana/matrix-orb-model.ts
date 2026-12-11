@@ -9,7 +9,7 @@ export type OrbState = 'idle' | 'listening' | 'thinking' | 'streaming' | 'done' 
 
 export const ORB_STATES: readonly OrbState[] = ['idle', 'listening', 'thinking', 'streaming', 'done', 'error']
 
-/** 整个球的缩放目标：待命收一点，聆听撑满，思考介于两者；完成从待命弹到 1（弹簧自然过冲一下），出错收得最小。 */
+/** 整个球的缩放目标：待命收一点，聆听撑满，思考介于两者；完成从待命弹到 1，出错收得最小。 */
 export const ORB_SCALE: Readonly<Record<OrbState, number>> = {
   idle: 0.9,
   listening: 1,

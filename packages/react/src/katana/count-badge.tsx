@@ -7,7 +7,6 @@ import { AnimatePresence, motion } from 'motion/react'
 import { useState, type ReactNode } from 'react'
 import { cn } from '../lib/cn.ts'
 import { snappy } from '../lib/motion.ts'
-import { unit } from '../lib/spring.ts'
 import { badgeText } from './notification-bell.tsx'
 
 export type CountBadgeStatus = 'online' | 'offline' | 'busy' | 'away'
@@ -45,7 +44,7 @@ function Count({ text, total }: { text: string; total: number }) {
           initial={{ y: direction * ROLL, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: direction * -ROLL, opacity: 0 }}
-          transition={unit(snappy)}
+          transition={snappy}
         >
           {text}
         </motion.span>
@@ -112,7 +111,7 @@ export function CountBadge({
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.95, transition: { duration: 0.15 } }}
-            transition={unit(snappy)}
+            transition={snappy}
             className={cn(
               'k-text-micro absolute flex items-center justify-center rounded-full text-surface-0 tabular-nums',
               POSITION[position],

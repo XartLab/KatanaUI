@@ -6,10 +6,9 @@
 import { motion } from 'motion/react'
 import type { ReactNode } from 'react'
 import { cn } from '../lib/cn.ts'
+import { snappy } from '../lib/motion.ts'
 
-// 弹簧参数来自 SmoothUI dynamic-island：时长 0.25 秒，bounce 按切换前后的内容而异（0.3 到 0.5），这里改成一个可传的 bounce，默认取原件最常用的 0.4。
-const DEFAULT_BOUNCE = 0.4
-const ISLAND_DURATION = 0.25
+// 原件是 0.25 秒、bounce 0.3 到 0.5 的弹簧；收归 snappy 令牌曲线（#415），bounce 参数保留但不再生效。
 // 新内容比岛先晚 0.05 秒才显现（原件的 delay），等岛的大小先动起来。
 const CONTENT_DELAY = 0.05
 // 胶囊的圆角（像素）：原件固定 32，内容高了也不变成圆形。
@@ -22,14 +21,14 @@ export type DynamicIslandProps = {
   children: ReactNode
   /** Accessible name of the island; its content is announced politely when the view changes. */
   label: string
-  /** Spring bounce of the morph, 0 to 1. */
+  /** Deprecated and ignored: the morph runs on the snappy token curve (#415). Kept so existing callers still compile. */
   bounce?: number
   /** Extra class name on the outer row. */
   className?: string
 }
 
-export function DynamicIsland({ view, children, label, bounce = DEFAULT_BOUNCE, className }: DynamicIslandProps) {
-  const spring = { type: 'spring' as const, bounce, duration: ISLAND_DURATION }
+export function DynamicIsland({ view, children, label, className }: DynamicIslandProps) {
+  const spring = snappy
   return (
     <div className={cn('flex w-full justify-center', className)} data-slot="dynamic-island">
       <motion.div

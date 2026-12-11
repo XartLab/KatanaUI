@@ -2,7 +2,7 @@
 // 随包技能 skills/using-katana-ui/SKILL.md 里的示例，原样编译一遍：技能教的写法在接口变了之后还对不对（#398，照 Vela 的「typecheck their examples」）。
 import { useState } from 'react'
 import { EmphasisProvider, MotionPreference, useLinkGroup, type QuoteRow } from '@katana-ui/react'
-import { snappy, gentle, settle, exit } from '@katana-ui/react/motion'
+import { carry, snappy, gentle, settle, exit, hover } from '@katana-ui/react/motion'
 import { EquityCurve, MarketHeatmap, RadarChart, formatPrice } from '@katana-ui/react/quant'
 import { formatPrice as pureFormat } from '@katana-ui/react/quant/format'
 import { DataGrid, DerivativesBoard, NewsFeed, OrderBook, Whiteboard, type GridColumn } from '@katana-ui/react/blocks'
@@ -49,6 +49,8 @@ export const used = [
   gentle,
   settle,
   exit,
+  hover,
+  carry('settle'),
   EquityCurve,
   MarketHeatmap,
   RadarChart,

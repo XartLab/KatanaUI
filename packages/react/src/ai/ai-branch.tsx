@@ -10,7 +10,6 @@ import { Children, createContext, useContext, useEffect, useState, type HTMLAttr
 import { Button } from '../primitives/button.tsx'
 import { cn } from '../lib/cn.ts'
 import { snappy } from '../lib/motion.ts'
-import { unit } from '../lib/spring.ts'
 
 type BranchContext = {
   current: number
@@ -69,7 +68,7 @@ export function AiBranchMessages({ children }: AiBranchMessagesProps) {
       className="grid gap-2"
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={unit(snappy)}
+      transition={snappy}
     >
       {branches[shown]}
     </motion.div>
