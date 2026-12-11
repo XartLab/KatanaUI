@@ -1,6 +1,6 @@
 # IconMotionCard
 
-一张可选的工具卡，图标由调用方给（任意描边 SVG）。挂上时、悬停或聚焦时图标描边绘入：每条几何的 stroke-dasharray = getTotalLength()，dashoffset 从长度降到 0，--dur-gentle，第 i 条晚 0.25 段。点一下切换选中（aria-pressed）：描边换 --accent、底换 selectable-selected、右上角出勾（--dur-hover 淡入、snappy 放大）。outline、solid、ghost 三种底；draw 选 mount / hover / both / none。按下走 k-press-flat。
+一张可选的工具卡，图标由调用方给（任意描边 SVG）。挂上时、悬停或聚焦时图标描边绘入：每条几何的 stroke-dasharray = getTotalLength()，dashoffset 从长度降到 0，gentle 令牌曲线，第 i 条晚 0.25 段；写成动效描述经驱动层（GSAP）放，可定格、可审核。点一下切换选中（aria-pressed）：描边换 --accent、底换 selectable-selected、右上角出勾（--dur-hover 淡入、snappy 放大）。outline、solid、ghost 三种底；draw 选 mount / hover / both / none。按下走 k-press-flat。
 
 ## Provide
 

@@ -9,7 +9,7 @@ export const FX2B_PAGES: readonly DocPage[] = [
     cardHeight: 220,
     title: 'MessageBubble 消息气泡',
     summary:
-      '对话气泡：圆角矩形加一条两段三次贝塞尔的尾巴，合成一条外轮廓，实色、玻璃（背景模糊 14px）、描边三种材质共用它。出现时从尾尖弹出——transform-origin 就在尾尖（盒外 7px、贴底），从 0.4 倍放大到原大，弹簧 --dur-snappy；同一组里第 i 条晚 i 个 --stagger。连续消息（first / middle / last）尾巴一侧挨着的圆角从 16 收到 4，只有最后一条带尾巴。',
+      '对话气泡：圆角矩形加一条两段三次贝塞尔的尾巴，合成一条外轮廓，实色、玻璃（背景模糊 14px）、描边三种材质共用它。出现时从尾尖弹出——transform-origin 就在尾尖（盒外 7px、贴底），从 0.4 倍放大到原大（snappy 令牌曲线），不透明度先到（hover）；同一组里第 i 条晚 i 个 --stagger，写成动效描述经驱动层放，可定格、可审核。连续消息（first / middle / last）尾巴一侧挨着的圆角从 16 收到 4，只有最后一条带尾巴。',
     exports: ['MessageBubble'],
     propParts: [
       {
@@ -126,7 +126,7 @@ export const FX2B_PAGES: readonly DocPage[] = [
     cardHeight: 220,
     title: 'IconMotionCard 图标动效卡',
     summary:
-      '一张可选的工具卡，图标由调用方给（任意描边 SVG）。挂上时、悬停或聚焦时图标描边绘入：每条几何的 stroke-dasharray = getTotalLength()，dashoffset 从长度降到 0，--dur-gentle，第 i 条晚 0.25 段。点一下切换选中（aria-pressed）：描边换 --accent、底换 selectable-selected、右上角出勾（--dur-hover 淡入、snappy 放大）。outline、solid、ghost 三种底；draw 选 mount / hover / both / none。按下走 k-press-flat。',
+      '一张可选的工具卡，图标由调用方给（任意描边 SVG）。挂上时、悬停或聚焦时图标描边绘入：每条几何的 stroke-dasharray = getTotalLength()，dashoffset 从长度降到 0，gentle 令牌曲线，第 i 条晚 0.25 段；写成动效描述经驱动层（GSAP）放，可定格、可审核。点一下切换选中（aria-pressed）：描边换 --accent、底换 selectable-selected、右上角出勾（--dur-hover 淡入、snappy 放大）。outline、solid、ghost 三种底；draw 选 mount / hover / both / none。按下走 k-press-flat。',
     exports: ['IconMotionCard'],
     propParts: [
       { part: 'IconMotionCard', note: '根是 button（type=button）；selected 受控，或 defaultSelected 不受控。' },

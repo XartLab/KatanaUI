@@ -131,10 +131,45 @@ export function reviewNote(pageId: string): { reviewable: boolean; text: string 
       reviewable: true,
       text: 'ScrollRevealParagraph 经驱动层（GSAP ScrollTrigger），但亮度跟滚动位置走：时间轴不动它，滚预览框看。',
     }
+  const fx = FX_REVIEW[pageId]
+  if (fx) return fx
   return {
     reviewable: false,
     text: '此件未接驱动层：时间轴只管经驱动层的动画，这一页看到的动效不保证跟它对得上（CSS 动画不跟）。',
   }
+}
+
+const TICK = '按帧画、订统一时钟：拖动、慢放、回拖都准。'
+const DESCRIBED = (engine: string) => `动效描述经驱动层（${engine}）解释执行：拖动、慢放、回拖都准。`
+const MOTION = 'motion 走令牌曲线、跟统一时钟：拖动、慢放、回拖都准（要先触发一次）。'
+const CSS_ONLY = 'CSS 过渡（时长曲线只用令牌）：时间轴不跟，这一页的动效以浏览器自己的时钟为准。'
+
+/** 拓展 fx（#417）各页在时间轴下能控到什么。 */
+const FX_REVIEW: Record<string, { reviewable: boolean; text: string }> = {
+  'contour-field': { reviewable: true, text: `ContourField ${TICK}` },
+  'chart-ground': { reviewable: true, text: `ChartGround ${TICK}` },
+  'fluid-gradient': { reviewable: true, text: `FluidGradient ${TICK}` },
+  'shockwave-ring': { reviewable: true, text: `ShockwaveRing ${TICK}` },
+  'target-lock': { reviewable: true, text: `TargetLock ${TICK}` },
+  'dot-reveal': { reviewable: true, text: `DotReveal ${TICK}` },
+  'image-loading': { reviewable: true, text: `ImageLoading ${TICK}「到得快就直接淡入」那一下是 CSS，不跟。` },
+  'pixel-grow': { reviewable: true, text: `PixelGrow ${DESCRIBED('anime')}每格的声音按墙上时间排，不跟。` },
+  'geometric-title': { reviewable: true, text: `GeometricTitle ${DESCRIBED('anime')}` },
+  'icon-motion-card': {
+    reviewable: true,
+    text: `IconMotionCard 的描边绘入${DESCRIBED('GSAP')}悬停与选中的颜色过渡是 CSS，不跟。`,
+  },
+  'message-bubble': { reviewable: true, text: `MessageBubble ${DESCRIBED('anime')}` },
+  'slash-wipe': { reviewable: true, text: `SlashWipe ${MOTION}` },
+  'depth-ring': { reviewable: true, text: `DepthRing ${MOTION}` },
+  'book-card': { reviewable: true, text: `BookCard ${MOTION}` },
+  'scroll-cards': { reviewable: true, text: 'ScrollCards 跟滚动位置走（滚动时间线）：时间轴不动它，滚预览框看。' },
+  'segment-counter': { reviewable: false, text: `SegmentCounter 逐段切换是${CSS_ONLY}` },
+  'card-exit': { reviewable: false, text: `CardExit 离场与收高是${CSS_ONLY}` },
+  'tactile-press': { reviewable: false, text: `TactilePress 按下是${CSS_ONLY}` },
+  'drag-ripple': { reviewable: false, text: `DragRipple 涟漪让位与落位是${CSS_ONLY}` },
+  'continuous-corners': { reviewable: false, text: 'ContinuousCorners 是静态面，没有按时间走的动效。' },
+  'liquid-glass': { reviewable: false, text: 'LiquidGlass 是静态面，没有按时间走的动效。' },
 }
 
 export function ReviewToggle() {

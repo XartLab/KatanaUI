@@ -1,6 +1,6 @@
 # DepthRing
 
-N 张子卡绕 y 轴等角分布（第 i 张在 2π(i − pos)/N），环半径让相邻卡中心弦长等于卡宽 + gap；拖拽、滚轮、方向键转动，松手吸附到最近一张（snappy 弹簧）。景深 depth = (R − z)/2R：模糊 ∝ depth（正后方 6px），暗度 ∝ depth（正后方 0.6）。facing="ring" 卡随环转，"camera" 卡总朝向观者。灵感：vibedesign.tips 景深环形卡片。
+N 张子卡绕 y 轴等角分布（第 i 张在 2π(i − pos)/N），环半径让相邻卡中心弦长等于卡宽 + gap；拖拽、滚轮、方向键转动，松手吸附到最近一张（snappy 令牌曲线）。景深 depth = (R − z)/2R：模糊 ∝ depth（正后方 6px），暗度 ∝ depth（正后方 0.6）。facing="ring" 卡随环转，"camera" 卡总朝向观者。灵感：vibedesign.tips 景深环形卡片。
 
 ## Provide
 

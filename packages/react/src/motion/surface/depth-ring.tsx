@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: MIT
 // 景深环形卡片：N 张子卡绕 y 轴等角分布（lib/depth-ring-model.ts），拖拽、滚轮、方向键转动，松手吸附到最近一张；
-// 景深模糊与暗度 ∝ 离前景平面的距离。转位是以「张」为单位的连续量，吸附走 snappy 弹簧，减少动态效果时直接到位。
+// 景深模糊与暗度 ∝ 离前景平面的距离。转位是以「张」为单位的连续量，吸附走 snappy 令牌曲线（motion，跟统一时钟），减少动态效果时直接到位。
 import { animate, motion, useMotionValue, useMotionValueEvent, useTransform, type MotionValue } from 'motion/react'
 import {
   Children,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type CSSProperties,
@@ -24,6 +25,7 @@ import {
   wrapIndex,
 } from '../../lib/depth-ring-model.ts'
 import { snappy } from '../../lib/motion.ts'
+import { connectMotion } from '../../lib/motion-driver/motion-engine.ts'
 import { useMotionReduced } from '../../lib/motion-preference.tsx'
 
 export type DepthRingFacing = 'ring' | 'camera'
@@ -154,7 +156,9 @@ export function DepthRing({
   const stageRef = useRef<HTMLDivElement>(null)
   const drag = useRef<{ x: number; pos: number; moved: boolean } | null>(null)
   const latest = useRef(onIndexChange)
-  latest.current = onIndexChange
+  useLayoutEffect(() => {
+    latest.current = onIndexChange
+  })
   const settled = useRef(nearestIndex(start, count))
   const pitch = cardWidth + gap
 
@@ -173,6 +177,7 @@ export function DepthRing({
       done()
       return
     }
+    connectMotion()
     // oxlint-disable-next-line typescript/no-floating-promises -- 动画句柄不需要等待
     animate(pos, target, snappy).then(done)
   }

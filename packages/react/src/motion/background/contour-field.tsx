@@ -6,6 +6,7 @@ import { cn } from '../../lib/cn.ts'
 import { contourLevels, heightField, sampleGrid, type ContourPoint, type HeightGrid } from '../../lib/contour-math.ts'
 import { gridLines } from '../../lib/ground-camera.ts'
 import { useMotionReduced } from '../../lib/motion-preference.tsx'
+import { useMotionFrames } from '../../lib/use-motion-frames.ts'
 import { MAX_DPR, resolveCssColors, useOnScreen, type Rgb } from '../shared.ts'
 
 export interface ContourFieldProps {
@@ -202,20 +203,11 @@ export const ContourField = ({
     drawRef.current()
   }, [accentLevel, grid, levels, reduced])
 
-  useEffect(() => {
-    if (!running) return
-    let frame = 0
-    let last = performance.now()
-    const tick = (now: number) => {
-      phaseRef.current += ((now - last) / MS_PER_SECOND) * CONTOUR_DRIFT_PER_SECOND * speed
-      phaseRef.current -= Math.floor(phaseRef.current)
-      last = now
-      drawRef.current()
-      frame = requestAnimationFrame(tick)
-    }
-    frame = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(frame)
-  }, [running, speed])
+  useMotionFrames(running, (_, dt) => {
+    phaseRef.current += (dt / MS_PER_SECOND) * CONTOUR_DRIFT_PER_SECOND * speed
+    phaseRef.current -= Math.floor(phaseRef.current)
+    drawRef.current()
+  })
 
   return (
     <div className={cn('relative isolate overflow-hidden', className)} data-slot="contour-field" ref={hostRef}>

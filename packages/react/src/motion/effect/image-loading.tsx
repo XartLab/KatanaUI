@@ -25,6 +25,9 @@ import {
   type LoadingPattern,
   type PatternSettings,
 } from '../../lib/image-loading-model.ts'
+import { motionClock } from '../../lib/motion-driver/clock.ts'
+import { subscribeFrames } from '../../lib/motion-driver/ticker.ts'
+import { MOTION_TOKENS } from '../../lib/motion-driver/tokens.ts'
 import { useMotionReduced } from '../../lib/motion-preference.tsx'
 import { MAX_DPR, useOnScreen } from '../shared.ts'
 import { sampleImage, type Sample } from './dot-reveal.tsx'
@@ -182,7 +185,7 @@ export function ImageLoading({
     }
   }
   useEffect(() => {
-    if (status === 'waiting' || waitedAt.current === 0) waitedAt.current = performance.now()
+    if (status === 'waiting' || waitedAt.current === 0) waitedAt.current = motionClock().now()
   }, [status, src])
 
   const ready = decoded !== null && decoded.src === src && !decoded.failed
@@ -190,7 +193,7 @@ export function ImageLoading({
   const arriving = status === 'done' && ready
   // 到的那一刻离开始等不到 FAST_SKIP_MS：不放点阵，直接淡入（减少动态效果也走这条）。
   useEffect(() => {
-    if (arriving && !still && (reduced || performance.now() - waitedAt.current < FAST_SKIP_MS)) setFast(true)
+    if (arriving && !still && (reduced || motionClock().now() - waitedAt.current < FAST_SKIP_MS)) setFast(true)
   }, [arriving, still, reduced])
   const quick = arriving && !still && (reduced || fast)
   const shown = !still && arriving && (revealed || quick)
@@ -242,30 +245,26 @@ export function ImageLoading({
       draw({ t: reduced ? 0 : clock.current.t, R: 0 })
       return clear
     }
-    let raf = 0
-    let last = -1
-    let anim: Animation | undefined
-    if (arriving && sample) {
-      const ms = cssSeconds(frame, '--dur-enter', FALLBACK_ENTER_S) * MS_PER_SECOND * (s.revealMs / REFERENCE_ENTER_MS)
-      const easing = getComputedStyle(frame).getPropertyValue('--ease-settle').trim() || 'linear'
-      anim = frame.animate([{}, {}], { duration: ms, easing, fill: 'forwards' })
-    }
-    const tick = (now: number) => {
-      if (last >= 0 && !anim) clock.current.t += ((now - last) / MS_PER_SECOND) * s.breathing
-      last = now
-      const p = anim ? Math.min(1, Math.max(0, Number(anim.effect?.getComputedTiming().progress ?? 1))) : 0
-      const finished = anim?.playState === 'finished'
-      draw({ t: clock.current.t, R: finished ? 1 : p })
-      if (finished) {
+    // 呼吸与显影都按时钟走：显影进度 = settle 令牌曲线（时长按 --dur-enter 缩放），不再借 WAAPI 取进度。
+    const revealing = arriving && sample
+    const ms = revealing
+      ? cssSeconds(frame, '--dur-enter', FALLBACK_ENTER_S) * MS_PER_SECOND * (s.revealMs / REFERENCE_ENTER_MS)
+      : 0
+    const ease = MOTION_TOKENS.settle.ease
+    let off = () => {}
+    const tick = (elapsed: number, dt: number) => {
+      if (!revealing) clock.current.t += (dt / MS_PER_SECOND) * s.breathing
+      const p = revealing ? (ms > 0 ? Math.min(1, elapsed / ms) : 1) : 0
+      draw({ t: clock.current.t, R: revealing ? ease(p) : 0 })
+      if (revealing && p >= 1) {
+        off()
         setRevealed(true)
-        return
       }
-      raf = requestAnimationFrame(tick)
     }
-    raf = requestAnimationFrame(tick)
+    tick(0, 0)
+    off = subscribeFrames(tick)
     return () => {
-      cancelAnimationFrame(raf)
-      anim?.cancel()
+      off()
       clear()
     }
     // s 每次渲染是新对象：按它的几个数比。

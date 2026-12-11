@@ -7,6 +7,7 @@ import { hingePose, spreadShift, BOOK_MAX_ANGLE } from '../../lib/book-hinge.ts'
 import { cn } from '../../lib/cn.ts'
 import { useFinePointer } from '../../lib/fine-pointer.ts'
 import { gentle } from '../../lib/motion.ts'
+import { connectMotion } from '../../lib/motion-driver/motion-engine.ts'
 import { useMotionReduced } from '../../lib/motion-preference.tsx'
 
 export type BookCardHinge = 'left' | 'right' | 'top'
@@ -85,6 +86,7 @@ export function BookCard({
       angle.set(target)
       return
     }
+    connectMotion()
     const controls = animate(angle, target, gentle)
     return () => controls.stop()
   }, [target, reduced, frozen, angle])

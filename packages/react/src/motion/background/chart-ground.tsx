@@ -5,6 +5,7 @@ import { type ReactNode, useEffect, useRef } from 'react'
 import { cn } from '../../lib/cn.ts'
 import { groundBounds, projector, type Projector, type Vec3 } from '../../lib/ground-camera.ts'
 import { useMotionReduced } from '../../lib/motion-preference.tsx'
+import { useMotionFrames } from '../../lib/use-motion-frames.ts'
 import { MAX_DPR, resolveCssColors, useOnScreen, type Rgb } from '../shared.ts'
 
 export interface ChartGroundProps {
@@ -176,20 +177,11 @@ export const ChartGround = ({
     }
   }, [reduced])
 
-  useEffect(() => {
-    if (!running) return
-    let frame = 0
-    let last = performance.now()
-    const tick = (now: number) => {
-      panRef.current += ((now - last) / MS_PER_SECOND) * GROUND_DRIFT_PER_SECOND * speed
-      panRef.current -= Math.floor(panRef.current)
-      last = now
-      drawRef.current()
-      frame = requestAnimationFrame(tick)
-    }
-    frame = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(frame)
-  }, [running, speed])
+  useMotionFrames(running, (_, dt) => {
+    panRef.current += (dt / MS_PER_SECOND) * GROUND_DRIFT_PER_SECOND * speed
+    panRef.current -= Math.floor(panRef.current)
+    drawRef.current()
+  })
 
   return (
     <div className={cn('relative isolate overflow-hidden', className)} data-slot="chart-ground" ref={hostRef}>

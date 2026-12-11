@@ -14,6 +14,7 @@ import {
   waitLevel,
   type RevealOrder,
 } from '../../lib/dot-reveal-model.ts'
+import { subscribeFrames } from '../../lib/motion-driver/ticker.ts'
 import { useMotionReduced } from '../../lib/motion-preference.tsx'
 import { buildLattice, type DotLattice } from '../../katana/dot-field-model.ts'
 import { MAX_DPR, useOnScreen } from '../shared.ts'
@@ -199,21 +200,20 @@ export function DotReveal({
     }
     const revealing = status === 'done' && sample !== null
     const seconds = cssSeconds(el, '--dur-enter', FALLBACK_ENTER_S) * REVEAL_ENTERS
-    let raf = 0
-    let start = -1
-    const tick = (now: number) => {
-      if (start < 0) start = now
-      const t = (now - start) / MS_PER_SECOND
+    // 时间从时钟来：定格不动、单步按步长走、审核时间轴拖得动。
+    let off = () => {}
+    const tick = (elapsed: number) => {
+      const t = elapsed / MS_PER_SECOND
       const progress = revealing ? Math.min(1, t / seconds) : 0
       draw(t, progress)
       if (progress >= 1) {
+        off()
         setRevealed(true)
-        return
       }
-      raf = requestAnimationFrame(tick)
     }
-    raf = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(raf)
+    tick(0)
+    off = subscribeFrames(tick)
+    return () => off()
   }, [box.w, cols, rows, pitch, sample, status, still, reduced, onScreen, isRevealed, order])
 
   const showImage = !still && status === 'done' && isRevealed

@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: MIT
-// ShockwaveRing 的数学：半径 r(t) 走令牌曲线（lib/motion 的 hover，先快后缓），厚度与强度按能量守恒随半径衰减。
+// ShockwaveRing 的数学：半径 r(t) 走令牌曲线（hover，先快后缓），厚度与强度按能量守恒随半径衰减。
 // 圆环（中线半径 r、宽 w，r ≥ w/2）的面积恰为 2πrw；取 w = w0·(r0/r)^β、I = (r0/r)^(1−β)，则 面积×强度 = 2π·r0·w0 恒定。
 // 起点 r0 = w0/2：环从一个半径 w0 的实心点长出来，能量 E = π·w0²。末尾 SHOCK_TAIL 段整体淡出（能量耗散），守恒只在这之前成立。
-import { hover } from './motion.ts'
+import { cubicBezierEase } from './motion-driver/curves.ts'
+import { MOTION_TOKENS } from './motion-driver/tokens.ts'
 
 /** 厚度指数 β：w ∝ r^−β，强度 ∝ r^−(1−β)。0.5 让厚度与强度按同样的速度衰减。 */
 export const SHOCK_THICKNESS_EXPONENT = 0.5
@@ -13,43 +14,11 @@ export const SHOCK_RING_LAG = 0.22
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v))
 
-/** CSS cubic-bezier(x1, y1, x2, y2) 的 y(x)：牛顿迭代，失败退二分。 */
-export function cubicBezier(x1: number, y1: number, x2: number, y2: number): (x: number) => number {
-  const cx = 3 * x1
-  const bx = 3 * (x2 - x1) - cx
-  const ax = 1 - cx - bx
-  const cy = 3 * y1
-  const by = 3 * (y2 - y1) - cy
-  const ay = 1 - cy - by
-  const sx = (t: number) => ((ax * t + bx) * t + cx) * t
-  const sy = (t: number) => ((ay * t + by) * t + cy) * t
-  const dx = (t: number) => (3 * ax * t + 2 * bx) * t + cx
-  return (x) => {
-    if (x <= 0) return 0
-    if (x >= 1) return 1
-    let t = x
-    for (let i = 0; i < 8; i += 1) {
-      const err = sx(t) - x
-      if (Math.abs(err) < 1e-7) return sy(t)
-      const d = dx(t)
-      if (Math.abs(d) < 1e-6) break
-      t -= err / d
-    }
-    let lo = 0
-    let hi = 1
-    t = x
-    for (let i = 0; i < 40; i += 1) {
-      if (sx(t) < x) lo = t
-      else hi = t
-      t = (lo + hi) / 2
-    }
-    return sy(t)
-  }
-}
+/** CSS cubic-bezier(x1, y1, x2, y2) 的 y(x)：驱动层的同一实现。 */
+export const cubicBezier = (x1: number, y1: number, x2: number, y2: number) => cubicBezierEase([x1, y1, x2, y2])
 
-const [E1, E2, E3, E4] = hover.ease
-/** 半径的令牌曲线：hover（cubic-bezier(0, 0, 0.58, 1)）。 */
-export const ringEase = cubicBezier(E1, E2, E3, E4)
+/** 半径的令牌曲线：hover（cubic-bezier(0, 0, 0.58, 1)），与 anime / GSAP / motion 同一个函数。 */
+export const ringEase = MOTION_TOKENS.hover.ease
 
 /** 单环进度 t（0–1）时的中线半径：r0 → maxRadius。 */
 export const ringRadius = (t: number, maxRadius: number, r0: number) => r0 + (maxRadius - r0) * ringEase(clamp01(t))

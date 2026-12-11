@@ -117,9 +117,7 @@ export function MessageBubbleDemo() {
         <Button size="sm" onClick={() => setRound((n) => n + 1)}>
           重播
         </Button>
-        <span className="gal-note">
-          从尾尖弹出（transform-origin 在尾尖），弹簧 --dur-snappy，组内每条晚 --stagger。
-        </span>
+        <span className="gal-note">从尾尖弹出（transform-origin 在尾尖），snappy 令牌曲线，组内每条晚 --stagger。</span>
       </Row>
       <div style={GRID}>
         <Cell name="实色 solid">

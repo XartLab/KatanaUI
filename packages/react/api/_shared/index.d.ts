@@ -19,6 +19,7 @@ import "./watchlist.js";
 import { Tone } from "./index2.js";
 import { StorageLike } from "./use-persisted-state.js";
 import "./gauge-bar.js";
+import "./tokens.js";
 import { useScroll } from "motion/react";
 import { Radio, RadioGroup as RadioGroup$1 } from "@ui-sdk/react/radio";
 import { Toggle as Toggle$1 } from "@ui-sdk/react/toggle";
@@ -3970,6 +3971,74 @@ export type ScrambleTextProps = {
 export declare function scrambleFrame(original: string, progress: number, settle: ScrambleSettle, glyphs?: string): string;
 /** Text that scrambles into place: on hover for a link or label, or on every change for a price, code or ticker. */
 export declare function ScrambleText({ children, className, duration, glyphs, settle, speed, trigger }: ScrambleTextProps): import("react").JSX.Element;
+type SegmentMode = 7 | 14;
+type SegmentShape = {
+  /** Digit width / H. */
+  width: number;
+  /** Vertical segment thickness / H. */
+  stem: number;
+  /** Horizontal segment thickness / H. */
+  bar: number;
+  /** Gap between neighbouring segments / H. */
+  gap: number;
+  /** tan of the lean, positive leans right. */
+  slant: number;
+  /** Ink gap between glyphs / H. */
+  space: number;
+  /** Side of a colon or point dot / H. */
+  dot: number;
+};
+export type SegmentTransition = 'cut' | 'sequential';
+export type SegmentCounterProps = {
+  /** The value shown; numbers are drawn with String(value). Characters without a glyph stay blank. */
+  value: string | number;
+  /** 7 draws digits, minus, underscore, colon and point; 14 adds A–Z and + / *. */
+  segments?: SegmentMode;
+  /** Digit height in px. */
+  height?: number;
+  /** cut switches every changed segment in one frame; sequential switches them one after another, one --stagger apart. */
+  transition?: SegmentTransition;
+  /** Opacity of the unlit segments, 0–1; 0 hides them. */
+  ghost?: number;
+  /** Horizontal louvre slats across the digit height; 0 is none. */
+  slats?: number;
+  /** Glyph shape overrides (shares of the digit height); slant is tan of the lean. */
+  shape?: Partial<SegmentShape>;
+  /** Announce changes to screen readers: polite or assertive; off (default) keeps quiet. */
+  live?: 'off' | 'polite' | 'assertive';
+  /** Extra class names for the root. The segments are painted in currentColor. */
+  className?: string;
+};
+export declare function SegmentCounter({ value, segments, height, transition, ghost, slats, shape, live, className }: SegmentCounterProps): import("react").JSX.Element;
+type ChamferMode = 'all' | 'diag' | 'none';
+export type GeometricTitleReveal = 'stroke' | 'char' | 'none';
+export type GeometricTitleProps = {
+  /** Title text: A–Z (lower case drawn as upper case), digits, space and the lettering punctuation. */
+  text: string;
+  /** Cap height in px. */
+  height?: number;
+  /** stroke cuts in one stroke at a time, char one glyph at a time, none shows it at once. */
+  reveal?: GeometricTitleReveal;
+  /** Change this to play the entrance again (the text changing also replays it). */
+  replayKey?: string | number;
+  /** Stroke width as a share of the cap height, 0.05–0.5. */
+  stroke?: number;
+  /** Base glyph width as a share of the cap height, 0.25–1.2. */
+  glyphWidth?: number;
+  /** Corner cut as a share of the cap height, 0–0.3. */
+  chamfer?: number;
+  /** Which corners get the cut. */
+  chamferMode?: ChamferMode;
+  /** Stencil gap as a share of the cap height, 0–0.2; 0 is off. */
+  stencil?: number;
+  /** Extra advance in 1/1000 em, −200–1200. */
+  tracking?: number;
+  /** Horizontal shear, tan(angle), −0.4–0.4. */
+  slant?: number;
+  /** Extra class names; the letters are painted in currentColor. */
+  className?: string;
+};
+export declare function GeometricTitle({ text, height, reveal, replayKey, stroke, glyphWidth, chamfer, chamferMode, stencil, tracking, slant, className }: GeometricTitleProps): import("react").JSX.Element | null;
 export type TextMorphMode = 'characters' | 'words';
 export type TextMorphAlign = 'start' | 'center' | 'end';
 export type TextMorphTag = 'span' | 'div' | 'p' | 'h1' | 'h2' | 'h3' | 'h4';
@@ -6396,6 +6465,30 @@ export type ApertureBlurTransitionProps = Omit<ShaderTransitionStageProps, 'spec
 export declare function ApertureBlurTransition(props: ApertureBlurTransitionProps): import("react").JSX.Element;
 export type ChromaBlurTransitionProps = Omit<ShaderTransitionStageProps, 'spec' | 'variantIndex'>;
 export declare function ChromaBlurTransition(props: ChromaBlurTransitionProps): import("react").JSX.Element;
+type SlashDirection = 'right' | 'left';
+type SlashPhase = 'in' | 'out';
+export type SlashWipeProps = {
+  /** Content after the transition; swapped when the bands fully cover the box. */
+  children: ReactNode;
+  /** When this value changes, the wipe plays and children replaces the old content. */
+  transitionKey: string | number;
+  /** Number of 45° bands, 1–24. */
+  bands?: number;
+  /** right sweeps from the top-left corner to the bottom-right; left the other way. */
+  direction?: SlashDirection;
+  /** Band colour: any CSS colour or var(--token). */
+  color?: string;
+  /** Called once the new content is in place and the bands are gone. */
+  onRest?: () => void;
+  /** Extra classes for the wrapper. */
+  className?: string;
+  /** Draw one fixed frame (phase and progress 0–1) instead of playing: for docs and screenshots. */
+  still?: {
+    phase: SlashPhase;
+    progress: number;
+  };
+};
+export declare function SlashWipe({ children, transitionKey, bands, direction, color, onRest, className, still }: SlashWipeProps): import("react").JSX.Element;
 export type AuroraDirection = 'up' | 'down';
 export interface AuroraCurtainProps {
   /** Number of aurora ribbons rendered behind the content. Clamped to 1-8. */
@@ -6610,6 +6703,400 @@ export interface PixelFlowFieldProps {
   weight?: number;
 }
 export declare const PixelFlowField: ({ cellSize, children, className, colors, gap, paused, pointerRadius, pointerStrength, scatter, shape, speed, src, text, weight }: PixelFlowFieldProps) => import("react").JSX.Element;
+export interface ContourFieldProps {
+  /** Index of the one level drawn in the accent colour (0 = lowest); leave out for none. */
+  accentLevel?: number;
+  /** Foreground content, painted above the field. */
+  children?: ReactNode;
+  /** Extra classes for the positioned wrapper. */
+  className?: string;
+  /** Draw the thin square grid above the lines (pitch 0.29 of the short side). */
+  grid?: boolean;
+  /** Number of contour levels across the field's range, 2–60. */
+  levels?: number;
+  /** Freezes the drift on the current frame. */
+  paused?: boolean;
+  /** Feature size as a share of the short side, 0.1–2; smaller is busier. */
+  scale?: number;
+  /** Terrain seed: the same seed always draws the same land. */
+  seed?: number;
+  /** Drift speed multiplier; 1 moves the levels by one level spacing every 40 seconds. */
+  speed?: number;
+}
+export declare const ContourField: ({ accentLevel, children, className, grid, levels, paused, scale, seed, speed }: ContourFieldProps) => import("react").JSX.Element;
+export interface ChartGroundProps {
+  /** Foreground content, painted above the ground. */
+  children?: ReactNode;
+  /** Extra classes for the positioned wrapper. */
+  className?: string;
+  /** Lens angle over the short side in degrees, 0–110; 0 is an orthographic view. */
+  fov?: number;
+  /** Freezes the drift on the current frame. */
+  paused?: boolean;
+  /** Major grid pitch as a share of the short side, 0.08–1. */
+  pitch?: number;
+  /** Drift speed multiplier; 1 moves the ground one major pitch every 20 seconds. */
+  speed?: number;
+  /** Minor cells per major cell, 1–10. */
+  subdivisions?: number;
+  /** How far the ground leans back in degrees, 0–80; 0 looks straight down. */
+  tilt?: number;
+}
+export declare const ChartGround: ({ children, className, fov, paused, pitch, speed, subdivisions, tilt }: ChartGroundProps) => import("react").JSX.Element;
+type FluidToken = `--${string}`;
+/** 调色预设：只用表面色和一个强调色；涨跌、告警这些状态色有含义，不拿来当装饰。 */
+export declare const FLUID_PRESETS: {
+  readonly graphite: readonly ["--k-surface-sunken-background", "--k-surface-raised-background", "--k-content-tertiary-foreground"];
+  readonly ember: readonly ["--k-surface-sunken-background", "--k-surface-raised-background", "--accent"];
+};
+export type FluidPreset = keyof typeof FLUID_PRESETS;
+export type FluidGradientProps = {
+  /** A preset name, or 2–4 semantic colour tokens (custom property names) from low to high. */
+  palette?: FluidPreset | readonly FluidToken[];
+  /** Field seed: the same seed and time always draw the same frame. */
+  seed?: number;
+  /** Warp strength, 0–4; 0 is plain noise, higher curls more. */
+  warp?: number;
+  /** Noise periods across the short side, 0.3–4; higher is busier. */
+  scale?: number;
+  /** Flow speed multiplier. */
+  speed?: number;
+  /** Freezes the flow on the current frame. */
+  paused?: boolean;
+  /** Foreground content, painted above the field. */
+  children?: ReactNode;
+  /** Extra classes for the positioned wrapper. */
+  className?: string;
+  /** Draw the frame at this field time instead of flowing: for docs and screenshots. */
+  still?: {
+    time: number;
+  };
+};
+export declare function FluidGradient({ palette, seed, warp, scale, speed, paused, children, className, still }: FluidGradientProps): import("react").JSX.Element;
+export type ShockwaveRingProps = {
+  /** Content the waves play over. */
+  children?: ReactNode;
+  /** Rings per wave, 1–4; later rings start later and carry less energy. */
+  rings?: number;
+  /** Starting thickness in px (the ring is born as a dot of this radius). */
+  thickness?: number;
+  /** Final radius in px; defaults to the distance from the origin to the farthest corner. */
+  maxRadius?: number;
+  /** Ring colour: any CSS colour or var(--token). */
+  color?: string;
+  /** Distort the content under the wave (SVG displacement map). */
+  refract?: boolean;
+  /** Fire a wave from a pointer press on the area. */
+  clickable?: boolean;
+  /** When this value changes, a wave fires from origin. */
+  trigger?: string | number;
+  /** Where trigger waves start, as fractions of the box (0–1). */
+  origin?: [number, number];
+  /** Called when a wave starts. */
+  onWave?: () => void;
+  /** Extra classes for the wrapper. */
+  className?: string;
+  /** Draw one fixed frame (overall progress 0–1) instead of playing: for docs and screenshots. */
+  still?: {
+    progress: number;
+    origin?: [number, number];
+  };
+};
+export declare function ShockwaveRing({ children, rings, thickness, maxRadius, color, refract, clickable, trigger, origin, onWave, className, still }: ShockwaveRingProps): import("react").JSX.Element;
+export type TargetLockProps = {
+  /** The element to lock on. */
+  children: ReactNode;
+  /** Controlled: lock while true. Leave out to lock on hover and keyboard focus inside. */
+  active?: boolean;
+  /** Changing this replays the lock while active. */
+  replayKey?: string | number;
+  /** Frames the brackets take to close in. */
+  bracketSteps?: number;
+  /** Frames the scan beam takes to rise. */
+  beamSteps?: number;
+  /** Bracket distance from the box at frame 0, px. */
+  startGap?: number;
+  /** Pixel grid, px: bracket positions, beam rows and glitch blocks snap to it. */
+  pixel?: number;
+  /** Occasional pixel blocks and hairlines once locked. */
+  glitch?: boolean;
+  /** Seed for the beam edge and the glitches. */
+  seed?: number;
+  /** Bracket and beam colour: any CSS colour or var(--token). */
+  color?: string;
+  /** Small tag shown above the top-left bracket once locked. */
+  tag?: ReactNode;
+  /** Called once the lock completes. */
+  onLock?: () => void;
+  /** Extra classes for the wrapper. */
+  className?: string;
+  /** Draw this frame instead of playing: for docs and screenshots. */
+  still?: {
+    frame: number;
+  };
+};
+export declare function TargetLock({ children, active, replayKey, bracketSteps, beamSteps, startGap, pixel, glitch, seed, color, tag, onLock, className, still }: TargetLockProps): import("react").JSX.Element;
+export type ScrollCardsMode = 'stack' | 'fan' | 'depth' | 'carousel' | 'parallax';
+export type ScrollCardsProps = {
+  /** The cards, in order. */
+  children: ReactNode;
+  /** How scroll progress maps to the cards: stack, fan, depth, carousel or parallax. */
+  mode?: ScrollCardsMode;
+  /** Height of the scrolling box (px). */
+  height?: number;
+  /** Card width (px). */
+  cardWidth?: number;
+  /** Accessible name of the scroll region (it is focusable so arrow keys scroll it). */
+  label: string;
+  /** Pin the scroll progress (0–1) instead of following the scroll: for docs and screenshots. */
+  still?: number;
+  /** Extra class on the scroll container. */
+  className?: string;
+};
+export declare function ScrollCards({ children, mode, height, cardWidth, label, still, className }: ScrollCardsProps): import("react").JSX.Element;
+type RevealOrder = 'dark-first' | 'bright-first';
+export type DotRevealStill = {
+  phase: 'wait';
+  time: number;
+} | {
+  phase: 'reveal';
+  progress: number;
+};
+export type DotRevealProps = {
+  /** The finished picture (same-origin or data: URL, so its pixels can be read). */
+  src: string;
+  /** Accessible description of the picture. */
+  alt: string;
+  /** waiting: the dot field breathes; done: develop the picture dot by dot. */
+  status: 'waiting' | 'done';
+  /** dark-first (default): shadows develop first and highlights last; bright-first: the other way. */
+  order?: RevealOrder;
+  /** Dot pitch in CSS px (default 8). */
+  pitch?: number;
+  /** Called once the picture is fully developed. */
+  onRevealed?: () => void;
+  /** Draw one fixed frame instead of playing: for docs and screenshots. */
+  still?: DotRevealStill;
+  /** Extra class on the frame. */
+  className?: string;
+};
+export declare function DotReveal({ src, alt, status, order, pitch, onRevealed, still, className }: DotRevealProps): import("react").JSX.Element;
+export type GrowFrom = 'bottom' | 'top' | 'left' | 'right' | 'center';
+export type PixelGrowProps = {
+  /** The picture as rows of characters; '.' and space are empty, every other character is a colour key. */
+  art: readonly string[];
+  /** Colour for each character: any CSS colour, preferably a token such as var(--accent). */
+  palette: Readonly<Record<string, string>>;
+  /** Accessible description of the picture. */
+  label: string;
+  /** Where growth starts: the cell nearest that edge, or the centre (default bottom). */
+  from?: GrowFrom;
+  /** Cell size in CSS px (default 12). */
+  cell?: number;
+  /** Multiplier on the --stagger token between two cells (default 1). */
+  pace?: number;
+  /** Print each cell's place in the order on it, blueprint style. */
+  showOrder?: boolean;
+  /** Draw the background grid. */
+  grid?: boolean;
+  /** Play a short note per cell, pitch rising with the step (default off). */
+  sound?: boolean;
+  /** Show the first fraction (0–1) of cells, fixed: for docs and screenshots. */
+  still?: number;
+  /** Called once the last cell has appeared. */
+  onGrown?: () => void;
+  /** Extra class on the frame. */
+  className?: string;
+};
+export declare function PixelGrow({ art, palette, label, from, cell, pace, showOrder, grid, sound, still, onGrown, className }: PixelGrowProps): import("react").JSX.Element;
+export type ContinuousCornersRender = 'auto' | 'path';
+export type ContinuousCornersProps = HTMLAttributes<HTMLDivElement> & {
+  /** Corner radius in px; inside another ContinuousCorners it defaults to the parent's radius minus its padding (default 16 at top level). */
+  radius?: number;
+  /** Superellipse exponent n in |x|^n + |y|^n = 1: 2 is a plain rounded rectangle, 4 a squircle (default 2^1.25, close to iOS). */
+  n?: number;
+  /** Inner padding in px; nested ContinuousCorners use it to work out their own radius. */
+  padding?: number;
+  /** Border width in px, drawn as a stroke along the same curve (default 0, no border). */
+  stroke?: number;
+  /** 'auto' uses native corner-shape where supported; 'path' always clips with a measured clip-path. */
+  render?: ContinuousCornersRender;
+};
+export declare function ContinuousCorners({ radius, n, padding, stroke, render, className, style, children, ...rest }: ContinuousCornersProps): import("react").JSX.Element;
+export type LiquidGlassLens = 'auto' | 'off';
+export type LiquidGlassProps = HTMLAttributes<HTMLDivElement> & {
+  /** Corner radius in px (default 24). */
+  radius?: number;
+  /** Superellipse exponent of the corners, shared by the CSS corner and the refraction map (default 2^1.25). */
+  n?: number;
+  /** Inner padding in px (default 16). */
+  padding?: number;
+  /** Width of the refracting rim in px (default min(44, short side / 3.5), at least 4). */
+  bezel?: number;
+  /** Largest refraction shift in px, reached at the outer edge (default 0.75 × bezel). */
+  refraction?: number;
+  /** Index of refraction of the glass (default 1.5). */
+  ior?: number;
+  /** Backdrop blur in px under the lens (default 2; the plain-glass fallback adds 12). */
+  blur?: number;
+  /** Minimum text contrast the tint layer guarantees on any backdrop (default 4.5; 0 turns the tint off). */
+  legibility?: number;
+  /** 'auto' refracts where the browser can; 'off' always draws plain frosted glass. */
+  lens?: LiquidGlassLens;
+};
+export declare function LiquidGlass({ radius, n, padding, bezel, refraction, ior, blur, legibility, lens, className, style, children, ...rest }: LiquidGlassProps): import("react").JSX.Element;
+export type DepthRingFacing = 'ring' | 'camera';
+export type DepthRingProps = {
+  /** One child per card. */
+  children: ReactNode;
+  /** Accessible name of the carousel. */
+  'aria-label': string;
+  /** Card width in px; the ring radius follows from it. */
+  cardWidth?: number;
+  /** Card height in px. */
+  cardHeight?: number;
+  /** Gap between neighbouring card centres beyond one card width, px. */
+  gap?: number;
+  /** ring: cards turn with the ring; camera: cards always face the viewer. */
+  facing?: DepthRingFacing;
+  /** Blur of the card straight behind, px; scales linearly with depth. */
+  maxBlur?: number;
+  /** Darkening of the card straight behind, 0–1; scales linearly with depth. */
+  maxDim?: number;
+  /** Tilt the ring towards the viewer, degrees. */
+  tilt?: number;
+  /** CSS perspective, px. */
+  perspective?: number;
+  /** Controlled front card. */
+  index?: number;
+  /** Front card on first render. */
+  defaultIndex?: number;
+  /** Called after the ring snaps to a new front card. */
+  onIndexChange?: (index: number) => void;
+  /** Extra classes for the root. */
+  className?: string;
+  /** Freeze the ring at a fractional position (in cards): for docs and screenshots. */
+  still?: {
+    position: number;
+  };
+};
+export declare function DepthRing({ children, 'aria-label': ariaLabel, cardWidth, cardHeight, gap, facing, maxBlur, maxDim, tilt, perspective, index, defaultIndex, onIndexChange, className, still }: DepthRingProps): import("react").JSX.Element;
+export type BookCardHinge = 'left' | 'right' | 'top';
+export type BookCardProps = {
+  /** Front of the cover. */
+  cover: ReactNode;
+  /** Inside page: shown when the cover opens. */
+  children: ReactNode;
+  /** Inside of the cover, seen once it turns past 90°. */
+  back?: ReactNode;
+  /** Accessible name of the cover button. */
+  label: string;
+  /** Which edge the spine is on. */
+  hinge?: BookCardHinge;
+  /** How far the cover opens, degrees (0–180). */
+  openAngle?: number;
+  /** hover opens on pointer hover (fine pointers only) as well as on press; press opens on press only. */
+  trigger?: 'hover' | 'press';
+  /** Controlled open state. */
+  open?: boolean;
+  /** Open state on first render. */
+  defaultOpen?: boolean;
+  /** Called when a press or hover asks to open or close. */
+  onOpenChange?: (open: boolean) => void;
+  /** Shift the whole card while it opens so the spread book stays centred on its original box. */
+  center?: boolean;
+  /** CSS perspective, px. */
+  perspective?: number;
+  /** Extra classes for the root (set the size here). */
+  className?: string;
+  /** Freeze the cover at this angle, degrees: for docs and screenshots. */
+  still?: {
+    angle: number;
+  };
+};
+export declare function BookCard({ cover, children, back, label, hinge, openAngle, trigger, open, defaultOpen, onOpenChange, center, perspective, className, still }: BookCardProps): import("react").JSX.Element;
+export type BubbleSide = 'start' | 'end';
+export type BubblePosition = 'single' | 'first' | 'middle' | 'last';
+export type MessageBubbleMaterial = 'solid' | 'glass' | 'outline';
+export type MessageBubbleProps = Omit<HTMLAttributes<HTMLDivElement>, 'children'> & {
+  /** The message content: text, links, emoji or any inline node. */
+  children: ReactNode;
+  /** start: the other party (tail bottom-left); end: you (tail bottom-right). */
+  side?: BubbleSide;
+  /** solid fill, frosted glass, or a hairline outline. */
+  material?: MessageBubbleMaterial;
+  /** Place inside a run of consecutive messages; joined corners shrink and only the last one has a tail. */
+  position?: BubblePosition;
+  /** Draw the tail on single / last bubbles (default true). */
+  tail?: boolean;
+  /** Pop in from the tail tip on mount (default true). Remount (change key) to replay. */
+  appear?: boolean;
+  /** Stagger step inside a group: the pop starts index × --stagger later. */
+  index?: number;
+  /** Draw one fixed frame of the pop (0–1) instead of playing: for docs and screenshots. */
+  still?: number;
+};
+export declare function MessageBubble({ children, side, material, position, tail, appear, index, still, className, style, ...rest }: MessageBubbleProps): import("react").JSX.Element;
+export type TactileVariant = 'raised' | 'keycap' | 'soft';
+export type TactilePressProps = {
+  /** The clickable element(s) inside, e.g. a Button. */
+  children: ReactNode;
+  /** raised: soft drop shadow; keycap: a hard extruded side; soft: neumorphic, pressing turns it into an inset. */
+  variant?: TactileVariant;
+  /** Where the light comes from, degrees clockwise from straight up (default 330, top-left). */
+  light?: number;
+  /** Show the pressed state without pressing: for docs and screenshots. */
+  pressed?: boolean;
+  /** Corner radius of the shell; defaults to the control radius. */
+  radius?: string;
+  /** Extra class on the outer wrapper. */
+  className?: string;
+};
+export declare function TactilePress({ children, variant, light, pressed, radius, className }: TactilePressProps): import("react").JSX.Element;
+export type IconMotionCardVariant = 'outline' | 'solid' | 'ghost';
+export type IconMotionCardDraw = 'mount' | 'hover' | 'both' | 'none';
+export type IconMotionCardProps = {
+  /** A stroked SVG icon (e.g. a lucide icon). Its paths, lines, circles… are drawn in. */
+  icon: ReactNode;
+  /** Card title. */
+  label: ReactNode;
+  /** One line under the title. */
+  description?: ReactNode;
+  /** Card surface: outline, solid or ghost. */
+  variant?: IconMotionCardVariant;
+  /** When to draw the icon in. */
+  draw?: IconMotionCardDraw;
+  /** Controlled selected state. */
+  selected?: boolean;
+  /** Initial selection when uncontrolled. */
+  defaultSelected?: boolean;
+  /** Called with the new selection when the card is clicked. */
+  onSelectedChange?: (selected: boolean) => void;
+  /** Hold the draw-in at a fixed progress (0–1): for docs and screenshots. */
+  still?: number;
+  /** Extra class on the card. */
+  className?: string;
+};
+export declare function IconMotionCard({ icon, label, description, variant, draw, selected, defaultSelected, onSelectedChange, still, className }: IconMotionCardProps): import("react").JSX.Element;
+export type CardExitVariant = 'shrink' | 'slide' | 'collapse' | 'shatter';
+export type CardExitProps = {
+  /** Keyed cards; remove one from the array to play its exit. */
+  children: ReactNode;
+  /** How a removed card leaves: shrink, slide, collapse or shatter into dots. */
+  variant?: CardExitVariant;
+  /** Vertical gap between cards (px). */
+  gap?: number;
+  /** Called after a removed card has left and its neighbours closed the gap. */
+  onExited?: (key: string) => void;
+  /** Hold one card at a fixed exit progress (0–1) instead of playing: for docs and screenshots. */
+  still?: {
+    itemKey: string;
+    progress: number;
+  };
+  /** Extra class on the list. */
+  className?: string;
+};
+export declare function CardExit({ children, variant, gap, onExited, still, className }: CardExitProps): import("react").JSX.Element;
 /** Corner geometry: a pixel radius, or an Apple-style continuous squircle. */
 export type BorderBeamRadius = number | 'squircle';
 export interface BorderBeamProps {
@@ -7018,4 +7505,97 @@ export interface PixelBrushCanvasProps {
   width?: number;
 }
 export declare const PixelBrushCanvas: ({ brush, className, color, grid, height, initial, labels, onBrushChange, onChange, onColorChange, palette, pixelSize, ref, showTools, width }: PixelBrushCanvasProps) => import("react").JSX.Element;
+export type DragRippleOrientation = 'vertical' | 'horizontal';
+export type DragRippleLabels = {
+  /** How to reorder with the keyboard, read when an item gets focus. */
+  instructions: string;
+  /** Announced when an item is picked up. */
+  lifted: (item: string, position: number, total: number) => string;
+  /** Announced while a picked-up item moves. */
+  moved: (item: string, position: number, total: number) => string;
+  /** Announced when an item is dropped. */
+  dropped: (item: string, position: number, total: number) => string;
+  /** Announced when a move is cancelled. */
+  cancelled: (item: string, position: number, total: number) => string;
+};
+export type DragRippleProps<T> = {
+  /** The items in order (controlled). */
+  value?: readonly T[];
+  /** Initial items when uncontrolled. */
+  defaultValue?: readonly T[];
+  /** Called with the new order after a drop. */
+  onValueChange?: (next: T[]) => void;
+  /** Stable key of an item. */
+  getKey: (item: T) => string;
+  /** Draws one item. */
+  renderItem: (item: T, index: number) => ReactNode;
+  /** Name of an item read in announcements (default its key). */
+  getLabel?: (item: T) => string;
+  /** Accessible name of the list. */
+  label: string;
+  /** Lay items out in a column (default) or a row. */
+  orientation?: DragRippleOrientation;
+  /** Gap between items in px (default 8). */
+  gap?: number;
+  /** How far the item next to the drop line leans away, in px (default 8; about 10 suits icons). */
+  amplitude?: number;
+  /** Hold a picked-up frame (item from, drop slot to) instead of waiting for input: for docs and screenshots. */
+  still?: {
+    from: number;
+    to: number;
+  };
+  /** Announcement and instruction texts. */
+  labels?: Partial<DragRippleLabels>;
+  /** Extra class on the list. */
+  className?: string;
+};
+export declare function DragRipple<T>({ value, defaultValue, onValueChange, getKey, renderItem, getLabel, label, orientation, gap, amplitude, still, labels, className }: DragRippleProps<T>): import("react").JSX.Element;
+export declare const LOADING_PATTERNS: readonly ['ripple', 'fbm', 'helix', 'grain', 'spiral', 'warp', 'plasma', 'band', 'snow'];
+export type LoadingPattern = (typeof LOADING_PATTERNS)[number];
+/** 一种图案的可调数（024 第 9 节的默认值加各图案的覆盖）。 */
+export type PatternSettings = {
+  /** 呼吸速度倍数（1 = 100%）。 */
+  breathing: number;
+  /** 显影时长（ms），组件按 --dur-enter 折算。 */
+  revealMs: number;
+  /** 点距 px。 */
+  pitch: number;
+  /** 点最大半径占点距的比例。 */
+  dotSize: number;
+  /** 噪声尺度 px。 */
+  scale: number;
+  /** 出图时放大多少（0.1 = 10%）。 */
+  zoom: number;
+};
+export declare const PATTERN_SETTINGS: Readonly<Record<LoadingPattern, PatternSettings>>;
+export type ImageLoadingStill = {
+  phase: 'wait';
+  time: number;
+} | {
+  phase: 'reveal';
+  progress: number;
+};
+export type ImageLoadingProps = {
+  /** The generated picture (same-origin or data: URL, so its pixels can be read). */
+  src: string;
+  /** Accessible description of the picture. */
+  alt: string;
+  /** waiting: the dots breathe; done: develop the picture once decoded; error: stop the dots where they are. */
+  status: 'waiting' | 'done' | 'error';
+  /** Which of the nine breathing patterns the dots follow (default fbm). */
+  pattern?: LoadingPattern;
+  /** Overrides on the pattern's own defaults (pitch, dot size, noise scale, breathing, reveal time, zoom). */
+  settings?: Partial<PatternSettings>;
+  /** Seconds after which the pattern repeats exactly, at 100% breathing (default 20). */
+  period?: number;
+  /** Which dots swell first in the halftone: dark-first (default) or bright-first. */
+  order?: RevealOrder;
+  /** Called once the picture is fully in. */
+  onRevealed?: () => void;
+  /** Draw one fixed frame instead of playing: for docs and screenshots. */
+  still?: ImageLoadingStill;
+  /** Extra class on the frame. */
+  className?: string;
+};
+export declare function ImageLoading({ src, alt, status, pattern, settings, period, order, onRevealed, still, className }: ImageLoadingProps): import("react").JSX.Element;
 export { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Alert, AlertDescription, AlertDialog, AlertDialogAction, AlertDialogBody, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogOverlay, AlertDialogPortal, AlertDialogTitle, AlertDialogTrigger, AlertTitle, Button, type ButtonSize, Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, Checkbox, CheckboxGroup, CheckboxGroupItem, Collapsible, CollapsibleContent, CollapsibleTrigger, Combobox, ComboboxContent, ComboboxEmpty, ComboboxGroup, ComboboxInput, ComboboxItem, ComboboxList, ComboboxTrigger, Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator, CommandShortcut, ContextMenu, ContextMenuCheckboxItem, ContextMenuContent, ContextMenuGroup, ContextMenuItem, ContextMenuLabel, ContextMenuPortal, ContextMenuRadioGroup, ContextMenuRadioItem, ContextMenuSeparator, ContextMenuShortcut, ContextMenuSub, ContextMenuSubContent, ContextMenuSubTrigger, ContextMenuTrigger, Dialog, DialogBody, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuPortal, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, Field, FieldContent, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldLegend, FieldSeparator, FieldSet, HoverCard, HoverCardContent, HoverCardTrigger, Input, InputGroup, InputGroupAddon, InputGroupText, type InputSize, Label, Menubar, MenubarContent, MenubarItem, MenubarMenu, MenubarSeparator, MenubarTrigger, MorphToggle, NavigationMenu, NavigationMenuContent, NavigationMenuItem, NavigationMenuLink, NavigationMenuList, NavigationMenuTrigger, OtpField, Popover, PopoverAnchor, PopoverClose, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle, PopoverTrigger, Progress, RadioGroup, RadioGroupItem, ScrollArea, ScrollBar, Select, SelectArrow, SelectContent, SelectItem, SelectTrigger, SelectValue, Separator, Sheet, SheetBody, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetOverlay, SheetPortal, SheetTitle, SheetTrigger, Slider, Switch, Tabs, TabsContent, TabsList, TabsTrigger, Textarea, Toast, ToastAction, ToastClear, ToastClose, ToastContent, ToastCountdown, ToastDescription, ToastIcon, ToastText, ToastTitle, ToastViewport, Toggle, ToggleGroup, ToggleGroupItem, type ToggleGroupSize, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, alertVariants, buttonVariants, cardVariants, inputVariants, selectItemClass, selectTriggerVariants, sheetVariants, tabsListVariants, toggleGroupVariants, toggleItemVariants, tooltipContentClass, triggerClass, useFieldControl };

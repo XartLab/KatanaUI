@@ -31,7 +31,7 @@ export const FX2A_PAGES: readonly DocPage[] = [
     cardHeight: 260,
     title: 'DepthRing 景深环形卡片',
     summary:
-      'N 张子卡绕 y 轴等角分布（第 i 张在 2π(i − pos)/N），环半径让相邻卡中心弦长等于卡宽 + gap；拖拽、滚轮、方向键转动，松手吸附到最近一张（snappy 弹簧）。景深 depth = (R − z)/2R：模糊 ∝ depth（正后方 6px），暗度 ∝ depth（正后方 0.6）。facing="ring" 卡随环转，"camera" 卡总朝向观者。灵感：vibedesign.tips 景深环形卡片。',
+      'N 张子卡绕 y 轴等角分布（第 i 张在 2π(i − pos)/N），环半径让相邻卡中心弦长等于卡宽 + gap；拖拽、滚轮、方向键转动，松手吸附到最近一张（snappy 令牌曲线）。景深 depth = (R − z)/2R：模糊 ∝ depth（正后方 6px），暗度 ∝ depth（正后方 0.6）。facing="ring" 卡随环转，"camera" 卡总朝向观者。灵感：vibedesign.tips 景深环形卡片。',
     exports: ['DepthRing'],
     propParts: [
       {
@@ -79,7 +79,7 @@ export const FX2A_PAGES: readonly DocPage[] = [
     cardHeight: 240,
     title: 'BookCard 书页卡',
     summary:
-      '像书一样翻开的卡：封面绕书脊（左 / 右 / 上）转 θ，露出内页内容槽。θ 走 gentle 弹簧；书脊折痕 ∝ (1 − cos θ)/2（最深 0.55）单调变深，封面投在内页的影 ∝ (1 + cos θ)/2（最深 0.5）单调变浅，封面明暗按 1 − |cos θ|；过 90° 看到封面背面。悬停（精细指针）翻开，点按或回车切换；翻过 90° 后整本平移 −cos θ/2 个宽度，摊开的书仍居中（center 关掉）。灵感：vibedesign.tips 书一样翻开的卡片。',
+      '像书一样翻开的卡：封面绕书脊（左 / 右 / 上）转 θ，露出内页内容槽。θ 走 gentle 令牌曲线；书脊折痕 ∝ (1 − cos θ)/2（最深 0.55）单调变深，封面投在内页的影 ∝ (1 + cos θ)/2（最深 0.5）单调变浅，封面明暗按 1 − |cos θ|；过 90° 看到封面背面。悬停（精细指针）翻开，点按或回车切换；翻过 90° 后整本平移 −cos θ/2 个宽度，摊开的书仍居中（center 关掉）。灵感：vibedesign.tips 书一样翻开的卡片。',
     exports: ['BookCard'],
     propParts: [{ part: 'BookCard', note: '封面是 button（aria-expanded）；合上时内页 inert。' }],
     states: [

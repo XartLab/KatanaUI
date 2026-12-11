@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: MIT
 // 像素生长（#387，灵感 Soumik 的 pixel daisy）：一张字符画按算出来的顺序一格一格长出来。
-// 顺序在 lib/pixel-grow-model.ts（8 邻接广度优先，同一步按角度）；第 i 格晚 i 个 --stagger × pace 出场，弹出走 --dur-snappy。
-// 减少动态效果时令牌为 0，全部直接出现；可选每格一声（WebAudio，五声音阶随步数升），默认关。
-import { useEffect, useEffectEvent, useMemo, useRef, type CSSProperties } from 'react'
+// 顺序在 lib/pixel-grow-model.ts（8 邻接广度优先，同一步按角度）；出场写成动效描述（pixelGrowMotion），经驱动层（anime）解释执行：
+// 跟统一时钟，减少动态效果时全部直接出现。可选每格一声（WebAudio，五声音阶随步数升，按墙上时间排，不跟定格），默认关。
+import { useEffectEvent, useLayoutEffect, useMemo, useRef, type CSSProperties } from 'react'
 import { cn } from '../../lib/cn.ts'
-import { cssSeconds } from '../../lib/css-duration.ts'
+import type { MotionDescription } from '../../lib/motion-driver/description.ts'
+import { playDescription } from '../../lib/motion-driver/play.ts'
+import { STAGGER_S } from '../../lib/motion-driver/tokens.ts'
 import { useMotionReduced } from '../../lib/motion-preference.tsx'
 import { growthOrder, parseArt, stepPitch, type GrowFrom } from '../../lib/pixel-grow-model.ts'
 
@@ -36,7 +38,31 @@ export type PixelGrowProps = {
 }
 
 const DEFAULT_CELL = 12
-const FALLBACK_STAGGER_S = 0.03
+
+/** 生长的动效描述：第 i 格晚 i × pace 个 --stagger（不封顶），从 0.6 长到 1（snappy），不透明度先到（hover）。 */
+export const pixelGrowMotion = (pace = 1): MotionDescription => ({
+  version: 1,
+  name: 'pixel-grow',
+  trigger: { kind: 'state', key: 'art' },
+  tracks: [
+    {
+      target: 'pixel-grow-cell',
+      property: 'scale',
+      from: 0.6,
+      to: 1,
+      curve: 'snappy',
+      stagger: { each: pace, max: null },
+    },
+    {
+      target: 'pixel-grow-cell',
+      property: 'opacity',
+      from: 0,
+      to: 1,
+      curve: 'hover',
+      stagger: { each: pace, max: null },
+    },
+  ],
+})
 const NOTE_S = 0.06
 const NOTE_GAIN = 0.04
 
@@ -61,14 +87,15 @@ export function PixelGrow({
   const shown = still === undefined ? order.length : Math.round(Math.min(1, Math.max(0, still)) * order.length)
   const grown = useEffectEvent(() => onGrown?.())
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const host = hostRef.current
     if (!host || still !== undefined) return
-    const step = cssSeconds(host, '--stagger', FALLBACK_STAGGER_S) * pace
-    const total = (order.length - 1) * step + cssSeconds(host, '--dur-snappy', 0)
-    const timer = setTimeout(() => grown(), Math.max(0, total) * 1000)
+    const played = playDescription(host, pixelGrowMotion(pace))
+    let live = true
+    void played.finished.then(() => live && grown())
+    const step = reduced ? 0 : STAGGER_S * pace
     let audio: AudioContext | undefined
-    if (sound && !reduced && step > 0 && typeof AudioContext !== 'undefined') {
+    if (sound && step > 0 && typeof AudioContext !== 'undefined') {
       audio = new AudioContext()
       const t0 = audio.currentTime + 0.02
       order.forEach((c, i) => {
@@ -85,7 +112,8 @@ export function PixelGrow({
       })
     }
     return () => {
-      clearTimeout(timer)
+      live = false
+      played.stop()
       void audio?.close()
     }
   }, [order, pace, sound, reduced, still])
@@ -102,7 +130,6 @@ export function PixelGrow({
       style={
         {
           '--k-in-pixel-cell': `${cell}px`,
-          '--k-in-pixel-pace': pace,
           gridTemplateColumns: `repeat(${parsed.cols}, ${cell}px)`,
           gridTemplateRows: `repeat(${parsed.rows}, ${cell}px)`,
         } as CSSProperties
@@ -112,13 +139,13 @@ export function PixelGrow({
         <span
           aria-hidden="true"
           className="k-pixel-grow-cell"
+          data-role="pixel-grow-cell"
           key={`${c.x}:${c.y}`}
           style={
             {
               gridColumn: c.x + 1,
               gridRow: c.y + 1,
               background: palette[c.ch] ?? 'currentColor',
-              '--k-in-pixel-i': i,
             } as CSSProperties
           }
         >

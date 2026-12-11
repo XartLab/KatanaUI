@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // 几何工业字标题：字形由 lib/lettering-engine.ts（移植自 XartLab/design-pipeline 的 lettering.cjs，MIT，NOTICE 第 18 条）按笔画骨架算出，
-// 按笔画或逐字硬切进场，节奏是 var(--stagger)；减少动态效果时整串一帧出现。画不出的字符整串交给 Lettering 回退成文字。
-import type { CSSProperties } from 'react'
+// 按笔画或逐字硬切进场，节奏是 --stagger：写成动效描述（GEOMETRIC_TITLE_MOTION）经驱动层（anime）解释执行；减少动态效果时整串一帧出现。画不出的字符整串交给 Lettering 回退成文字。
+import { useLayoutEffect, useRef } from 'react'
 import { Lettering } from '../../katana/lettering.tsx'
 import { cn } from '../../lib/cn.ts'
 import {
@@ -14,6 +14,8 @@ import {
   type LetteringParams,
   type LetteringPath,
 } from '../../lib/lettering-engine.ts'
+import type { MotionDescription } from '../../lib/motion-driver/description.ts'
+import { playDescription } from '../../lib/motion-driver/play.ts'
 import { useMotionReduced } from '../../lib/motion-preference.tsx'
 
 export type GeometricTitleReveal = 'stroke' | 'char' | 'none'
@@ -71,6 +73,23 @@ export function titleGlyphs(
   return { glyphs, width: chars.length ? cx - (P.tracking / 1000) * height : 0 }
 }
 
+/** 逐笔 / 逐字硬切的动效描述：第 i 个单位晚 i 个 --stagger（不封顶）从不可见切到可见。 */
+export const GEOMETRIC_TITLE_MOTION: MotionDescription = {
+  version: 1,
+  name: 'geometric-title',
+  trigger: { kind: 'state', key: 'text|replayKey' },
+  tracks: [
+    {
+      target: 'geometric-title-unit',
+      property: 'opacity',
+      from: 0,
+      to: 1,
+      curve: 'instant',
+      stagger: { each: 1, max: null },
+    },
+  ],
+}
+
 export function GeometricTitle({
   text,
   height = 32,
@@ -86,6 +105,13 @@ export function GeometricTitle({
   className,
 }: GeometricTitleProps) {
   const reduced = useMotionReduced()
+  const svgRef = useRef<SVGSVGElement>(null)
+  const animate = reveal !== 'none' && !reduced
+  useLayoutEffect(() => {
+    const svg = svgRef.current
+    if (!svg || !animate) return
+    return playDescription(svg, GEOMETRIC_TITLE_MOTION).stop
+  }, [animate, text, replayKey, reveal])
   if (!text) return null
   const params = { stroke, width: glyphWidth, chamfer, chamfer_mode: chamferMode, stencil, tracking, slant }
   if (missingGlyphs(text).length)
@@ -100,12 +126,8 @@ export function GeometricTitle({
       />
     )
   const { glyphs, width } = titleGlyphs(text, height, params)
-  const animate = reveal !== 'none' && !reduced
   const w = Number(formatCoord(width))
-  let strokeIndex = 0
-  let charIndex = 0
-  const unit = (index: number) =>
-    animate ? { className: 'k-cut-in', style: { '--k-cut-step': index } as CSSProperties } : {}
+  const unit = animate ? { 'data-role': 'geometric-title-unit' } : {}
 
   return (
     <svg
@@ -117,22 +139,21 @@ export function GeometricTitle({
       height={height}
       key={`${text}|${replayKey ?? ''}`}
       overflow="visible"
+      ref={svgRef}
       role="img"
       style={{ flex: 'none' }}
       viewBox={`0 0 ${w} ${height}`}
       width={w}
     >
-      {glyphs.map((glyph, g) => {
-        if (!glyph.paths.length) return null
-        const own = reveal === 'char' ? unit(charIndex++) : {}
-        return (
-          <g data-char={glyph.char} key={g} {...own}>
+      {glyphs.map((glyph, g) =>
+        glyph.paths.length ? (
+          <g data-char={glyph.char} key={g} {...(reveal === 'char' ? unit : {})}>
             {glyph.paths.map((path, p) => (
-              <path d={path.d} fillRule={path.rule} key={p} {...(reveal === 'stroke' ? unit(strokeIndex++) : {})} />
+              <path d={path.d} fillRule={path.rule} key={p} {...(reveal === 'stroke' ? unit : {})} />
             ))}
           </g>
-        )
-      })}
+        ) : null,
+      )}
     </svg>
   )
 }

@@ -6,6 +6,7 @@ import { animate } from 'motion/react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { cn } from '../../lib/cn.ts'
 import { hover } from '../../lib/motion.ts'
+import { connectMotion } from '../../lib/motion-driver/motion-engine.ts'
 import { useMotionReduced } from '../../lib/motion-preference.tsx'
 import { bandPolygon, slashBands, type SlashDirection, type SlashPhase } from '../../lib/slash-bands.ts'
 
@@ -90,6 +91,7 @@ export function SlashWipe({
       return
     }
     activeRef.current = true
+    connectMotion()
     const seconds = phaseSeconds(host)
     let stopped = false
     let controls = animate(0, 1, {

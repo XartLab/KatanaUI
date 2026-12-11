@@ -2,10 +2,12 @@
 // 流体渐变：种子噪声两层域扭曲（lib/fluid-field.ts），颜色只取 2–4 个语义 token 做分段插值。
 // canvas2d 画低分辨率（每 FLUID_CELL_PX 一个采样），再由浏览器双线性放大——渐变本来就软，省下 WebGL 也不需要回退。
 // 屏外、标签页隐藏、paused 时停；减少动态效果画 t = 0（或 still.time）的一帧。
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
 import { cn } from '../../lib/cn.ts'
 import { fluidFrame, type FluidOptions } from '../../lib/fluid-field.ts'
+import { motionClock } from '../../lib/motion-driver/clock.ts'
 import { useMotionReduced } from '../../lib/motion-preference.tsx'
+import { useMotionFrames } from '../../lib/use-motion-frames.ts'
 import { resolveCssColors, useOnScreen, type Rgb } from '../shared.ts'
 
 export type FluidToken = `--${string}`
@@ -84,7 +86,9 @@ export function FluidGradient({
     frequency: Math.min(4, Math.max(0.3, scale)),
   }
   const optionsRef = useRef(options)
-  optionsRef.current = options
+  useLayoutEffect(() => {
+    optionsRef.current = options
+  })
   const running = onScreen && !paused && !reduced && !still && speed > 0
 
   useEffect(() => {
@@ -132,23 +136,15 @@ export function FluidGradient({
     drawRef.current()
   }, [stillTime, reduced, seed, options.warp, options.frequency])
 
-  useEffect(() => {
-    if (!running) return
-    let frame = 0
-    let last = performance.now()
-    let drawn = 0
-    const tick = (now: number) => {
-      timeRef.current += ((now - last) / MS_PER_SECOND) * FLUID_DRIFT_PER_SECOND * speed
-      last = now
-      if (now - drawn >= MS_PER_SECOND / FLUID_MAX_FPS) {
-        drawn = now
-        drawRef.current()
-      }
-      frame = requestAnimationFrame(tick)
+  // 平时最多 FLUID_MAX_FPS 帧一画；定格单步时每步都画，看到的就是模型这一刻。
+  const drawnRef = useRef(Number.NEGATIVE_INFINITY)
+  useMotionFrames(running, (elapsed, dt) => {
+    timeRef.current += (dt / MS_PER_SECOND) * FLUID_DRIFT_PER_SECOND * speed
+    if (motionClock().mode() === 'manual' || Math.abs(elapsed - drawnRef.current) >= MS_PER_SECOND / FLUID_MAX_FPS) {
+      drawnRef.current = elapsed
+      drawRef.current()
     }
-    frame = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(frame)
-  }, [running, speed])
+  })
 
   return (
     <div className={cn('relative isolate overflow-hidden', className)} data-slot="fluid-gradient" ref={hostRef}>

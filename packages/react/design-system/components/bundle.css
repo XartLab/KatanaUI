@@ -11394,21 +11394,6 @@ button.k-sysmon-link-body:focus-visible {
   transition-delay: calc(var(--k-seg-step, 0) * var(--stagger));
 }
 
-.k-cut-in {
-  animation: both k-cut-in;
-  animation-delay: calc(var(--k-cut-step, 0) * var(--stagger));
-}
-
-@keyframes k-cut-in {
-  from {
-    opacity: 0;
-  }
-
-  to {
-    opacity: 1;
-  }
-}
-
 .k-depth-ring {
   -webkit-user-select: none;
   user-select: none;
@@ -11731,27 +11716,6 @@ button.k-sysmon-link-body:focus-visible {
   position: relative;
 }
 
-.k-bubble[data-appear] {
-  animation: k-bubble-pop var(--dur-snappy) var(--ease-snappy) both;
-  animation-delay: calc(var(--k-bubble-step, 0) * var(--stagger));
-}
-
-@keyframes k-bubble-pop {
-  from {
-    scale: var(--k-bubble-from);
-    opacity: 0;
-  }
-
-  50% {
-    opacity: 1;
-  }
-
-  to {
-    opacity: 1;
-    scale: 1;
-  }
-}
-
 .k-tactile {
   --k-in-tactile-shade: var(--k-surface-sunken-background);
   --k-in-tactile-side: var(--k-container-borderColor);
@@ -11994,15 +11958,8 @@ button.k-sysmon-link-body:focus-visible {
   stroke-dasharray: var(--k-len);
 }
 
-.k-icon-card-icon[data-draw="reset"] :is(path, line, polyline, polygon, circle, rect, ellipse) {
-  stroke-dashoffset: var(--k-len);
-  transition: none;
-}
-
 .k-icon-card-icon[data-draw="run"] :is(path, line, polyline, polygon, circle, rect, ellipse) {
-  stroke-dashoffset: 0;
-  transition: stroke-dashoffset var(--dur-gentle) var(--ease-hover);
-  transition-delay: calc(var(--k-draw-i, 0) * var(--k-draw-lag) * var(--dur-gentle));
+  stroke-dashoffset: calc(var(--k-len) * (1 - var(--k-draw, 1)));
 }
 
 .k-icon-card-text {
@@ -12061,8 +12018,6 @@ button.k-sysmon-link-body:focus-visible {
   font-size: calc(var(--k-in-pixel-cell) * .4);
   font-variant-numeric: tabular-nums;
   color: var(--k-content-primary-foreground);
-  animation: k-pixel-pop var(--dur-snappy) var(--ease-snappy) both;
-  animation-delay: calc(var(--k-in-pixel-i) * var(--stagger) * var(--k-in-pixel-pace));
   place-items: center;
   line-height: 1;
   display: grid;
@@ -12070,26 +12025,6 @@ button.k-sysmon-link-body:focus-visible {
 
 .k-pixel-grow-n {
   text-shadow: 0 0 1px var(--k-surface-sunken-background), 0 0 2px var(--k-surface-sunken-background), 0 0 2px var(--k-surface-sunken-background);
-}
-
-.k-pixel-grow[data-still] .k-pixel-grow-cell {
-  animation: none;
-}
-
-@keyframes k-pixel-pop {
-  from {
-    opacity: 0;
-    scale: .6;
-  }
-
-  50% {
-    opacity: 1;
-  }
-
-  to {
-    opacity: 1;
-    scale: 1;
-  }
 }
 
 .k-cc {
@@ -37585,16 +37520,13 @@ button.k-pill-main {
   --heat: initial;
   --heat-cols: initial;
   --k-ann-cat: initial;
-  --k-bubble-from: initial;
   --k-bubble-radius: initial;
-  --k-bubble-step: initial;
   --k-clegend-pad-x: initial;
   --k-code-chip-h: initial;
   --k-container-bold-border: initial;
   --k-container-border: initial;
   --k-content-min: initial;
   --k-cscale-w: initial;
-  --k-cut-step: initial;
   --k-cw-depth: initial;
   --k-deg: initial;
   --k-deriv-gutter: initial;
@@ -37602,8 +37534,7 @@ button.k-pill-main {
   --k-deriv-min: initial;
   --k-deriv-rgutter: initial;
   --k-dist-h: initial;
-  --k-draw-i: initial;
-  --k-draw-lag: initial;
+  --k-draw: initial;
   --k-end-y: initial;
   --k-exit-gap: initial;
   --k-exit-to: initial;
@@ -37632,8 +37563,6 @@ button.k-pill-main {
   --k-in-glass-radius: initial;
   --k-in-glass-tint: initial;
   --k-in-pixel-cell: initial;
-  --k-in-pixel-i: initial;
-  --k-in-pixel-pace: initial;
   --k-in-scale: initial;
   --k-in-tactile-down: initial;
   --k-in-tactile-dx: initial;

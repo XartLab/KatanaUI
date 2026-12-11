@@ -6,7 +6,8 @@ import { setText } from '../../lib/lettering-engine.ts'
 import { MotionPreference } from '../../lib/motion-preference.tsx'
 import { GeometricTitle, titleGlyphs } from './geometric-title.tsx'
 
-const steps = (html: string) => [...html.matchAll(/--k-cut-step:(\d+)/g)].map((m) => Number(m[1]))
+// 步号 = 单位在文档里的顺序（动效描述按序错峰，#417）。
+const steps = (html: string) => [...html.matchAll(/data-role="geometric-title-unit"/g)].map((_, i) => i)
 
 describe('GeometricTitle', () => {
   it('titleGlyphs 摊平后与 setText 的 path、宽度逐字一致', () => {
@@ -35,13 +36,13 @@ describe('GeometricTitle', () => {
   })
 
   it('reveal=none 与减少动态效果：没有进场', () => {
-    expect(renderToStaticMarkup(<GeometricTitle reveal="none" text="NEW" />)).not.toContain('k-cut-in')
+    expect(renderToStaticMarkup(<GeometricTitle reveal="none" text="NEW" />)).not.toContain('geometric-title-unit')
     const reduced = renderToStaticMarkup(
       <MotionPreference value="reduce">
         <GeometricTitle text="NEW" />
       </MotionPreference>,
     )
-    expect(reduced).not.toContain('k-cut-in')
+    expect(reduced).not.toContain('geometric-title-unit')
     expect(reduced).toContain('data-reveal="none"')
   })
 
@@ -49,7 +50,7 @@ describe('GeometricTitle', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
     const html = renderToStaticMarkup(<GeometricTitle text="区域 07" />)
     expect(html).toContain('data-fallback=""')
-    expect(html).not.toContain('k-cut-in')
+    expect(html).not.toContain('geometric-title-unit')
     warn.mockRestore()
   })
 })

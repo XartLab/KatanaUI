@@ -317,7 +317,7 @@ export function BookCardDemo() {
         <LiveToggle labels={LIVE_LABELS} />
         <span className="gal-note">
           悬停翻开（精细指针），点按或回车切换；翻过 90° 后整本平移，摊开的书仍居中。书脊折痕 ∝ (1 − cos
-          θ)/2，封面投在内页的影 ∝ (1 + cos θ)/2，弹簧 gentle。
+          θ)/2，封面投在内页的影 ∝ (1 + cos θ)/2，gentle 令牌曲线。
         </span>
       </Row>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(460px, 1fr))', gap: 16 }}>

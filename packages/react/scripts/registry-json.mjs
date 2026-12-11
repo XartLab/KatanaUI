@@ -24,6 +24,8 @@ const INTERNAL = {
     '动效驱动层（#409）：全库一个可注入的时钟（raf / manual，step / seek），anime.js 5、GSAP、dotLottie、motion 都由它推；动效令牌导出成各引擎的缓动与时长；同一属性只归一家引擎的运行时检查；减少动态效果统一落终态；轨迹测试工具。',
   'lottie-animation':
     'LottieAnimation（实验出口 labs）：设计师交付的 Lottie / dotLottie 矢量动画，由动效驱动层的时钟推，减少动态效果时停在最后一帧；运行时选型待定（#405）。',
+  'use-motion-frames':
+    '订统一时钟的每一帧（elapsed、dt、now）：按帧画的 fx（等高线、流体、冲击波、锁定框）不再自开 requestAnimationFrame，定格、单步、审核时间轴与减少动态效果都生效（#417）。',
   'continuous-corners-model':
     '连续圆角的超椭圆轮廓（|x|^n + |y|^n = 1，n = 2 是圆角矩形）、描边路径、corner-shape 的 K = log2 n 与嵌套圆角 r = max(0, R − p)，ContinuousCorners 与 LiquidGlass 用。',
   'liquid-glass-model':

@@ -60,25 +60,6 @@
   position: relative;
   overflow-wrap: anywhere;
 }
-/* 从尾尖弹出：transform-origin 在尾尖（组件内联写），弹簧 snappy；组内第 i 条晚 i 个 --stagger。 */
-.k-bubble[data-appear] {
-  animation: k-bubble-pop var(--dur-snappy) var(--ease-snappy) both;
-  animation-delay: calc(var(--k-bubble-step, 0) * var(--stagger));
-}
-@keyframes k-bubble-pop {
-  from {
-    scale: var(--k-bubble-from);
-    opacity: 0;
-  }
-  50% {
-    opacity: 1;
-  }
-  to {
-    scale: 1;
-    opacity: 1;
-  }
-}
-
 /* —— TactilePress —— */
 .k-tactile {
   --k-in-tactile-shade: var(--k-surface-sunken-background);
@@ -296,14 +277,9 @@
 .k-icon-card-icon[data-draw] :is(path, line, polyline, polygon, circle, rect, ellipse) {
   stroke-dasharray: var(--k-len);
 }
-.k-icon-card-icon[data-draw='reset'] :is(path, line, polyline, polygon, circle, rect, ellipse) {
-  stroke-dashoffset: var(--k-len);
-  transition: none;
-}
+/* 绘入进度 --k-draw 由动效描述经驱动层推（icon-motion-card.tsx 的 ICON_DRAW_MOTION）。 */
 .k-icon-card-icon[data-draw='run'] :is(path, line, polyline, polygon, circle, rect, ellipse) {
-  stroke-dashoffset: 0;
-  transition: stroke-dashoffset var(--dur-gentle) var(--ease-hover);
-  transition-delay: calc(var(--k-draw-i, 0) * var(--k-draw-lag) * var(--dur-gentle));
+  stroke-dashoffset: calc(var(--k-len) * (1 - var(--k-draw, 1)));
 }
 .k-icon-card-text {
   display: grid;
@@ -343,7 +319,7 @@
   scale: 1;
 }
 
-/* PixelGrow：第 i 格晚 i 个 --stagger × pace 从 0.6 弹到 1，不从 0 开始；定格与减少动态效果都直接到位。 */
+/* PixelGrow：出场由动效描述经驱动层放（pixel-grow.tsx 的 pixelGrowMotion），这里只管格子的样子。 */
 .k-pixel-grow {
   display: inline-grid;
   justify-content: start;
@@ -363,8 +339,6 @@
   font-variant-numeric: tabular-nums;
   line-height: 1;
   color: var(--k-content-primary-foreground);
-  animation: k-pixel-pop var(--dur-snappy) var(--ease-snappy) both;
-  animation-delay: calc(var(--k-in-pixel-i) * var(--stagger) * var(--k-in-pixel-pace));
 }
 /* 编号：亮字加一圈底色描边，压在任何格色上都读得出。 */
 .k-pixel-grow-n {
@@ -372,20 +346,4 @@
     0 0 1px var(--k-surface-sunken-background),
     0 0 2px var(--k-surface-sunken-background),
     0 0 2px var(--k-surface-sunken-background);
-}
-.k-pixel-grow[data-still] .k-pixel-grow-cell {
-  animation: none;
-}
-@keyframes k-pixel-pop {
-  from {
-    scale: 0.6;
-    opacity: 0;
-  }
-  50% {
-    opacity: 1;
-  }
-  to {
-    scale: 1;
-    opacity: 1;
-  }
 }

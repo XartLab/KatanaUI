@@ -1546,7 +1546,7 @@
       "title": "Shockwave",
       "description": "冲击波环的半径、厚度与能量守恒衰减，ShockwaveRing 用。",
       "registryDependencies": [
-        "@katana/motion"
+        "@katana/motion-driver"
       ],
       "files": [
         {
@@ -1676,6 +1676,22 @@
           "path": "src/lib/truncation-title.ts",
           "type": "registry:lib",
           "target": "~/src/katana/ui/lib/truncation-title.ts"
+        }
+      ]
+    },
+    {
+      "name": "use-motion-frames",
+      "type": "registry:lib",
+      "title": "Use Motion Frames",
+      "description": "订统一时钟的每一帧（elapsed、dt、now）：按帧画的 fx（等高线、流体、冲击波、锁定框）不再自开 requestAnimationFrame，定格、单步、审核时间轴与减少动态效果都生效（#417）。",
+      "registryDependencies": [
+        "@katana/motion-driver"
+      ],
+      "files": [
+        {
+          "path": "src/lib/use-motion-frames.ts",
+          "type": "registry:lib",
+          "target": "~/src/katana/ui/lib/use-motion-frames.ts"
         }
       ]
     },
@@ -1983,6 +1999,11 @@
           "target": "~/src/katana/ui/lib/motion-driver/curves.ts"
         },
         {
+          "path": "src/lib/motion-driver/description.ts",
+          "type": "registry:lib",
+          "target": "~/src/katana/ui/lib/motion-driver/description.ts"
+        },
+        {
           "path": "src/lib/motion-driver/gsap.ts",
           "type": "registry:lib",
           "target": "~/src/katana/ui/lib/motion-driver/gsap.ts"
@@ -2008,6 +2029,11 @@
           "target": "~/src/katana/ui/lib/motion-driver/ownership.ts"
         },
         {
+          "path": "src/lib/motion-driver/play.ts",
+          "type": "registry:lib",
+          "target": "~/src/katana/ui/lib/motion-driver/play.ts"
+        },
+        {
           "path": "src/lib/motion-driver/reduced.ts",
           "type": "registry:lib",
           "target": "~/src/katana/ui/lib/motion-driver/reduced.ts"
@@ -2016,6 +2042,11 @@
           "path": "src/lib/motion-driver/scroll-offset.ts",
           "type": "registry:lib",
           "target": "~/src/katana/ui/lib/motion-driver/scroll-offset.ts"
+        },
+        {
+          "path": "src/lib/motion-driver/ticker.ts",
+          "type": "registry:lib",
+          "target": "~/src/katana/ui/lib/motion-driver/ticker.ts"
         },
         {
           "path": "src/lib/motion-driver/tokens.ts",
@@ -6762,6 +6793,7 @@
         "@katana/cn",
         "@katana/lettering",
         "@katana/lettering-engine",
+        "@katana/motion-driver",
         "@katana/motion-preference"
       ],
       "files": [
@@ -7166,7 +7198,7 @@
       "name": "drag-ripple",
       "type": "registry:component",
       "title": "Drag Ripple",
-      "description": "可拖拽重排的一列（竖排）或一行（横排），做法照 vibedesign.tips 005。按住挪过 4px 起拖：被拖项跟手，竖排往旁边让 16px 并缩到 0.9，横排往上抬自身高度的 0.6；原槽位收起，后面的项前移「它到下一项」的距离。落点 = 剩下各项原来的中线有几条在被拖项中心之前；落点线 2px、文字色 15%，从中间长出来，换缝时滑过去，落回原处不画。线两侧的项涟漪让位：离线第 n 项位移 A × 0.7^n（A 默认 8px，图标用 10），线前的往前、线后的往后，晚 n 个 --stagger，--dur-snappy 弹簧。松手：只挪被拖项，其余用 FLIP 从看到的位置弹到新位置（--dur-reorder / --ease-snappy）；Esc 或放到框外（四周放宽一个交叉轴长度）取消，全部弹回。",
+      "description": "可拖拽重排的一列（竖排）或一行（横排），做法照 vibedesign.tips 005。按住挪过 4px 起拖：被拖项跟手，竖排往旁边让 16px 并缩到 0.9，横排往上抬自身高度的 0.6；原槽位收起，后面的项前移「它到下一项」的距离。落点 = 剩下各项原来的中线有几条在被拖项中心之前；落点线 2px、文字色 15%，从中间长出来，换缝时滑过去，落回原处不画。线两侧的项涟漪让位：离线第 n 项位移 A × 0.7^n（A 默认 8px，图标用 10），线前的往前、线后的往后，晚 n 个 --stagger，--dur-snappy / --ease-snappy（令牌）。松手：只挪被拖项，其余用 FLIP 从看到的位置弹到新位置（--dur-reorder / --ease-snappy）；Esc 或放到框外（四周放宽一个交叉轴长度）取消，全部弹回。",
       "registryDependencies": [
         "@katana/cn",
         "@katana/drag-ripple-model",
@@ -7207,6 +7239,7 @@
       "registryDependencies": [
         "@katana/cn",
         "@katana/motion",
+        "@katana/motion-driver",
         "@katana/motion-preference",
         "@katana/slash-bands"
       ],
@@ -7244,7 +7277,8 @@
         "@katana/cn",
         "@katana/ground-camera",
         "@katana/motion-preference",
-        "@katana/motion-shared"
+        "@katana/motion-shared",
+        "@katana/use-motion-frames"
       ],
       "files": [
         {
@@ -7264,7 +7298,8 @@
         "@katana/contour-math",
         "@katana/ground-camera",
         "@katana/motion-preference",
-        "@katana/motion-shared"
+        "@katana/motion-shared",
+        "@katana/use-motion-frames"
       ],
       "files": [
         {
@@ -7282,8 +7317,10 @@
       "registryDependencies": [
         "@katana/cn",
         "@katana/fluid-field",
+        "@katana/motion-driver",
         "@katana/motion-preference",
-        "@katana/motion-shared"
+        "@katana/motion-shared",
+        "@katana/use-motion-frames"
       ],
       "files": [
         {
@@ -7405,6 +7442,7 @@
         "@katana/css-duration",
         "@katana/dot-field-model",
         "@katana/dot-reveal-model",
+        "@katana/motion-driver",
         "@katana/motion-preference",
         "@katana/motion-shared"
       ],
@@ -7480,6 +7518,7 @@
         "@katana/dot-reveal",
         "@katana/dot-reveal-model",
         "@katana/image-loading-model",
+        "@katana/motion-driver",
         "@katana/motion-preference",
         "@katana/motion-shared"
       ],
@@ -7538,7 +7577,7 @@
       "description": "一张字符画按算出来的顺序一格一格长出来：有色格当成 8 邻接的图，从种子格（from 指的那一边最靠外的格，默认底边）做广度优先，步数 = 到种子的最短格数，同一步从正上方顺时针排；不连通的块接着从离已长出部分最近的格长，步数接着数。第 i 格晚 i 个 --stagger × pace，从 0.6 倍弹到原大（--dur-snappy）。可选每格一声，五声音阶随步数升，默认关。灵感：Soumik 的 pixel daisy（designeer.xyz），原作手排编号，这里算出来。",
       "registryDependencies": [
         "@katana/cn",
-        "@katana/css-duration",
+        "@katana/motion-driver",
         "@katana/motion-preference",
         "@katana/pixel-grow-model"
       ],
@@ -7613,8 +7652,10 @@
       "registryDependencies": [
         "@katana/cn",
         "@katana/css-duration",
+        "@katana/motion-driver",
         "@katana/motion-preference",
-        "@katana/shockwave"
+        "@katana/shockwave",
+        "@katana/use-motion-frames"
       ],
       "files": [
         {
@@ -7674,7 +7715,8 @@
       "registryDependencies": [
         "@katana/cn",
         "@katana/motion-preference",
-        "@katana/target-lock-model"
+        "@katana/target-lock-model",
+        "@katana/use-motion-frames"
       ],
       "files": [
         {
@@ -7784,7 +7826,7 @@
       "name": "book-card",
       "type": "registry:component",
       "title": "Book Card",
-      "description": "像书一样翻开的卡：封面绕书脊（左 / 右 / 上）转 θ，露出内页内容槽。θ 走 gentle 弹簧；书脊折痕 ∝ (1 − cos θ)/2（最深 0.55）单调变深，封面投在内页的影 ∝ (1 + cos θ)/2（最深 0.5）单调变浅，封面明暗按 1 − |cos θ|；过 90° 看到封面背面。悬停（精细指针）翻开，点按或回车切换；翻过 90° 后整本平移 −cos θ/2 个宽度，摊开的书仍居中（center 关掉）。灵感：vibedesign.tips 书一样翻开的卡片。",
+      "description": "像书一样翻开的卡：封面绕书脊（左 / 右 / 上）转 θ，露出内页内容槽。θ 走 gentle 令牌曲线；书脊折痕 ∝ (1 − cos θ)/2（最深 0.55）单调变深，封面投在内页的影 ∝ (1 + cos θ)/2（最深 0.5）单调变浅，封面明暗按 1 − |cos θ|；过 90° 看到封面背面。悬停（精细指针）翻开，点按或回车切换；翻过 90° 后整本平移 −cos θ/2 个宽度，摊开的书仍居中（center 关掉）。灵感：vibedesign.tips 书一样翻开的卡片。",
       "dependencies": [
         "motion@15.0.2"
       ],
@@ -7793,6 +7835,7 @@
         "@katana/cn",
         "@katana/fine-pointer",
         "@katana/motion",
+        "@katana/motion-driver",
         "@katana/motion-preference"
       ],
       "files": [
@@ -7824,7 +7867,7 @@
       "name": "depth-ring",
       "type": "registry:component",
       "title": "Depth Ring",
-      "description": "N 张子卡绕 y 轴等角分布（第 i 张在 2π(i − pos)/N），环半径让相邻卡中心弦长等于卡宽 + gap；拖拽、滚轮、方向键转动，松手吸附到最近一张（snappy 弹簧）。景深 depth = (R − z)/2R：模糊 ∝ depth（正后方 6px），暗度 ∝ depth（正后方 0.6）。facing=\"ring\" 卡随环转，\"camera\" 卡总朝向观者。灵感：vibedesign.tips 景深环形卡片。",
+      "description": "N 张子卡绕 y 轴等角分布（第 i 张在 2π(i − pos)/N），环半径让相邻卡中心弦长等于卡宽 + gap；拖拽、滚轮、方向键转动，松手吸附到最近一张（snappy 令牌曲线）。景深 depth = (R − z)/2R：模糊 ∝ depth（正后方 6px），暗度 ∝ depth（正后方 0.6）。facing=\"ring\" 卡随环转，\"camera\" 卡总朝向观者。灵感：vibedesign.tips 景深环形卡片。",
       "dependencies": [
         "motion@15.0.2"
       ],
@@ -7832,6 +7875,7 @@
         "@katana/cn",
         "@katana/depth-ring-model",
         "@katana/motion",
+        "@katana/motion-driver",
         "@katana/motion-preference"
       ],
       "files": [
@@ -7925,9 +7969,10 @@
       "name": "icon-motion-card",
       "type": "registry:component",
       "title": "Icon Motion Card",
-      "description": "一张可选的工具卡，图标由调用方给（任意描边 SVG）。挂上时、悬停或聚焦时图标描边绘入：每条几何的 stroke-dasharray = getTotalLength()，dashoffset 从长度降到 0，--dur-gentle，第 i 条晚 0.25 段。点一下切换选中（aria-pressed）：描边换 --accent、底换 selectable-selected、右上角出勾（--dur-hover 淡入、snappy 放大）。outline、solid、ghost 三种底；draw 选 mount / hover / both / none。按下走 k-press-flat。",
+      "description": "一张可选的工具卡，图标由调用方给（任意描边 SVG）。挂上时、悬停或聚焦时图标描边绘入：每条几何的 stroke-dasharray = getTotalLength()，dashoffset 从长度降到 0，gentle 令牌曲线，第 i 条晚 0.25 段；写成动效描述经驱动层（GSAP）放，可定格、可审核。点一下切换选中（aria-pressed）：描边换 --accent、底换 selectable-selected、右上角出勾（--dur-hover 淡入、snappy 放大）。outline、solid、ghost 三种底；draw 选 mount / hover / both / none。按下走 k-press-flat。",
       "registryDependencies": [
         "@katana/cn",
+        "@katana/motion-driver",
         "@katana/motion-preference",
         "@katana/stroke-draw"
       ],
@@ -7961,10 +8006,11 @@
       "name": "message-bubble",
       "type": "registry:component",
       "title": "Message Bubble",
-      "description": "对话气泡：圆角矩形加一条两段三次贝塞尔的尾巴，合成一条外轮廓，实色、玻璃（背景模糊 14px）、描边三种材质共用它。出现时从尾尖弹出——transform-origin 就在尾尖（盒外 7px、贴底），从 0.4 倍放大到原大，弹簧 --dur-snappy；同一组里第 i 条晚 i 个 --stagger。连续消息（first / middle / last）尾巴一侧挨着的圆角从 16 收到 4，只有最后一条带尾巴。",
+      "description": "对话气泡：圆角矩形加一条两段三次贝塞尔的尾巴，合成一条外轮廓，实色、玻璃（背景模糊 14px）、描边三种材质共用它。出现时从尾尖弹出——transform-origin 就在尾尖（盒外 7px、贴底），从 0.4 倍放大到原大（snappy 令牌曲线），不透明度先到（hover）；同一组里第 i 条晚 i 个 --stagger，写成动效描述经驱动层放，可定格、可审核。连续消息（first / middle / last）尾巴一侧挨着的圆角从 16 收到 4，只有最后一条带尾巴。",
       "registryDependencies": [
         "@katana/bubble-shape",
         "@katana/cn",
+        "@katana/motion-driver",
         "@katana/motion-preference"
       ],
       "files": [

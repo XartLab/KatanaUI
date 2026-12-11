@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: MIT
 // 冲击波环：点击处（或 trigger 变化时的 origin）放出一道或几道圆环。半径走令牌曲线，厚度与强度按能量守恒随半径衰减（lib/shockwave.ts）。
 // 单环时长读 --dur-settle；可选折射：环经过时内容按 feDisplacementMap 扭一下，关掉不影响环本身。减少动态效果时不放环。
-import { useEffect, useId, useRef, useState, type PointerEvent, type ReactNode } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react'
 import { cn } from '../../lib/cn.ts'
 import { cssSeconds } from '../../lib/css-duration.ts'
+import { motionClock } from '../../lib/motion-driver/clock.ts'
 import { useMotionReduced } from '../../lib/motion-preference.tsx'
+import { useMotionFrames } from '../../lib/use-motion-frames.ts'
 import { shockFrame, shockSpan } from '../../lib/shockwave.ts'
 
 export type ShockwaveRingProps = {
@@ -34,7 +36,7 @@ export type ShockwaveRingProps = {
   still?: { progress: number; origin?: [number, number] }
 }
 
-type Wave = { id: number; x: number; y: number; start: number }
+type Wave = { id: number; x: number; y: number; start: number; total: number }
 
 const DEFAULT_THICKNESS = 16
 /** 折射位移的最大像素：乘以当前最强一环的强度。 */
@@ -71,7 +73,9 @@ export function ShockwaveRing({
   const nextId = useRef(0)
   const previousTrigger = useRef(trigger)
   const latest = useRef({ onWave, origin })
-  latest.current = { onWave, origin }
+  useLayoutEffect(() => {
+    latest.current = { onWave, origin }
+  })
   const count = Math.round(Math.min(4, Math.max(1, rings)))
 
   useEffect(() => {
@@ -84,12 +88,16 @@ export function ShockwaveRing({
     return () => observer.disconnect()
   }, [])
 
+  const waveSeconds = () =>
+    hostRef.current ? cssSeconds(hostRef.current, '--dur-settle', SETTLE_FALLBACK_S) : SETTLE_FALLBACK_S
+
   const fire = (x: number, y: number) => {
     latest.current.onWave?.()
     if (reduced || document.visibilityState !== 'visible') return
-    const start = performance.now()
+    const start = motionClock().now()
     setNow(start)
-    setWaves((list) => [...list, { id: (nextId.current += 1), x, y, start }])
+    const total = waveSeconds() * shockSpan(count) * MS_PER_SECOND
+    setWaves((list) => [...list, { id: (nextId.current += 1), x, y, start, total }])
   }
 
   useEffect(() => {
@@ -102,29 +110,13 @@ export function ShockwaveRing({
     // oxlint-disable-next-line react/exhaustive-deps -- 只在 trigger 变时放
   }, [trigger])
 
-  const waveSeconds = () =>
-    hostRef.current ? cssSeconds(hostRef.current, '--dur-settle', SETTLE_FALLBACK_S) : SETTLE_FALLBACK_S
-
-  useEffect(() => {
-    if (!waves.length) return
-    const total = waveSeconds() * shockSpan(count) * MS_PER_SECOND
-    let frame = 0
-    const tick = (time: number) => {
-      setNow(time)
-      setWaves((list) => {
-        const alive = list.filter((wave) => time - wave.start < total)
-        return alive.length === list.length ? list : alive
-      })
-      frame = requestAnimationFrame(tick)
-    }
-    frame = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(frame)
-    // oxlint-disable-next-line react/exhaustive-deps -- 有没有波决定循环开关
-  }, [waves.length > 0, count])
-
-  useEffect(() => {
-    if (reduced) setWaves([])
-  }, [reduced])
+  useMotionFrames(waves.length > 0 && !reduced, (_, __, time) => {
+    setNow(time)
+    setWaves((list) => {
+      const alive = list.filter((wave) => time - wave.start < wave.total)
+      return alive.length === list.length ? list : alive
+    })
+  })
 
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
     if (!clickable) return
@@ -137,10 +129,9 @@ export function ShockwaveRing({
   if (still) {
     const [fx, fy] = still.origin ?? origin
     frames.push({ key: 'still', x: fx * w, y: fy * h, progress: still.progress })
-  } else if (waves.length) {
-    const total = waveSeconds() * shockSpan(count) * MS_PER_SECOND
+  } else if (!reduced) {
     for (const wave of waves)
-      frames.push({ key: String(wave.id), x: wave.x, y: wave.y, progress: (now - wave.start) / total })
+      frames.push({ key: String(wave.id), x: wave.x, y: wave.y, progress: (now - wave.start) / wave.total })
   }
   const circles = frames.flatMap(({ key, x, y, progress }) =>
     shockFrame(progress, {

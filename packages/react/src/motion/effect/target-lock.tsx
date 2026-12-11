@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: MIT
 // 锁定框：包住任意元素，四角括号从外一格一格收拢贴合 → 像素化光柱从底升到顶 → 锁定，之后偶发像素块与细线划过。
 // 灵感：designeer.xyz 上 spoony 的作品。全是离散帧（lib/target-lock-model.ts，每帧 LOCK_FRAME_MS），不做连续插值；减少动态效果时直接画锁定帧、没有干扰。
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { cn } from '../../lib/cn.ts'
 import { useMotionReduced } from '../../lib/motion-preference.tsx'
+import { useMotionFrames } from '../../lib/use-motion-frames.ts'
 import {
   beamEdge,
   beamRows,
@@ -77,8 +78,9 @@ export function TargetLock({
   const [size, setSize] = useState({ w: 0, h: 0 })
   const [frame, setFrame] = useState(-1)
   const latest = useRef(onLock)
-  // oxlint-disable-next-line react/refs -- ref 只读不触发渲染
-  latest.current = onLock
+  useLayoutEffect(() => {
+    latest.current = onLock
+  })
   const on = active ?? hovered
   const lastFrame = lockFrames(bracketSteps, beamSteps) - 1
   const frozen = still !== undefined
@@ -93,34 +95,32 @@ export function TargetLock({
     return () => observer.disconnect()
   }, [])
 
+  const playing = !frozen && on && !reduced
+  // 每一轮（开始播放、换 replayKey）从第 0 帧起；锁定回调每轮只调一次。
+  const runKey = playing ? `on|${String(replayKey)}` : 'off'
+  const [run, setRun] = useState({ key: runKey, id: 0 })
+  if (run.key !== runKey) {
+    setRun({ key: runKey, id: run.id + 1 })
+    setFrame(playing ? 0 : -1)
+  }
+  const lockedRef = useRef(-1)
   useEffect(() => {
-    if (frozen || !on) return
-    if (reduced) {
-      latest.current?.()
-      return
-    }
-    const start = performance.now()
-    let raf = 0
-    let current = -1
-    let locked = false
-    const tick = (now: number) => {
-      const next = frameAt(now - start, LOCK_FRAME_MS)
-      if (next !== current) {
-        current = next
-        setFrame(next)
-        if (!locked && next >= lastFrame) {
-          locked = true
-          latest.current?.()
-        }
+    if (frozen || !on || !reduced) return
+    latest.current?.()
+  }, [on, replayKey, reduced, frozen])
+  // 帧号按时钟走过的时间算（lockFrames 的 12fps 网格）；锁定后 glitch 关着就不再要帧。
+  useMotionFrames(
+    playing && (glitch || frame < lastFrame),
+    (elapsed) => {
+      const next = frameAt(elapsed, LOCK_FRAME_MS)
+      setFrame((current) => (current === next ? current : next))
+      if (lockedRef.current !== run.id && next >= lastFrame) {
+        lockedRef.current = run.id
+        latest.current?.()
       }
-      if (glitch || next < lastFrame) raf = requestAnimationFrame(tick)
-    }
-    raf = requestAnimationFrame(tick)
-    return () => {
-      cancelAnimationFrame(raf)
-      setFrame(-1)
-    }
-  }, [on, replayKey, reduced, frozen, glitch, lastFrame])
+    },
+    run.id,
+  )
 
   const shown = still ? still.frame : !on ? -1 : reduced ? lastFrame : frame
   const { w, h } = size
