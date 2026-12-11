@@ -49,6 +49,9 @@ export default defineConfig({
       'dist/**',
       'lib/**',
       'r/**',
+      // 公开接口快照与体积预算由 scripts/api-report.mjs、size.mjs 生成（#398），格式归生成器管。
+      'api/**',
+      'size-budget.json',
       // A2UI 的 JSON Schema 是原样拷贝（Apache-2.0，不许改动格式）；目录 JSON 由 pnpm a2ui:catalog 生成，格式归生成器管。
       'src/a2ui/__fixtures__/**',
       'public/**',
@@ -58,7 +61,7 @@ export default defineConfig({
   lint: {
     plugins: ['eslint', 'typescript', 'unicorn', 'oxc', 'react'],
     options: { typeAware: true, denyWarnings: true, reportUnusedDisableDirectives: 'deny' },
-    ignorePatterns: ['dist/**', 'lib/**', 'r/**'],
+    ignorePatterns: ['dist/**', 'lib/**', 'r/**', 'api/**'],
     rules: {
       'typescript/unbound-method': 'off',
       'unicorn/no-new-array': 'off',

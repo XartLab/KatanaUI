@@ -23,6 +23,8 @@
     "e2e",
     "bombadil",
     "browser",
+    "memleak",
+    "vitest.memleak.config.ts",
     "shot",
     "vitest.browser.config.ts",
     "vite.config.ts",

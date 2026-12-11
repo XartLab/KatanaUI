@@ -1,0 +1,19 @@
+{
+  "compilerOptions": {
+    "target": "ESNext",
+    "lib": ["ESNext", "DOM"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": false,
+    "types": [],
+    "paths": {
+      "@katana-ui/react": ["../api/index.d.ts"],
+      "@katana-ui/react/quant/format": ["../api/quant-format.d.ts"],
+      "@katana-ui/react/*": ["../api/*.d.ts"]
+    }
+  },
+  "include": ["*.ts", "*.tsx"]
+}
