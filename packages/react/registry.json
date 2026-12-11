@@ -2429,7 +2429,7 @@
       "title": "Sequence Nav",
       "description": "「列表名 ‹ 第 n / N 只 ›」：在一串有序的东西里前后切（品种详情按自选此刻的顺序切上一只 / 下一只）。到头停住、那一边的钮变灰，不循环。caption 字号，钮 24 见方。搬自 KATANAview #2722。",
       "dependencies": [
-        "lucide-react@1.67.0"
+        "lucide-react@1.90.0"
       ],
       "registryDependencies": [
         "@katana/button",
