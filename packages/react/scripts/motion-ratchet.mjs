@@ -5,6 +5,8 @@
 //   class  TSX 类名里的 duration-100 / duration-[120ms] / delay-* / ease-[…] / ease-in-out
 //   js     motion/react 与 WAAPI 手写的 duration / delay / stiffness / damping / bounce / ease:[…]（只许从 lib/motion.ts 取）
 //   press  原生 <button> 所在文件里没有任何 k-press*（按下没有第一帧反馈）
+//   engine 绕过动效驱动层（#409）：直接 import anime.js / GSAP / dotLottie，碰 motion 的帧循环（MotionGlobalConfig、processFrame、frameData），
+//          或写引擎自带的缓动名（GSAP 的 'power2.out'、anime 的 'outQuad' 这类）。只能经 src/lib/motion-driver/ 的适配文件与令牌导出；那个目录不扫。
 // 合理的例外（在「跑」的转圈、刻意的装饰节奏、指针跟随）在那一行或上一行写 `motion-ok: 原因`，原因不能空；不计数。
 // 用法：node scripts/motion-ratchet.mjs          → 打印当前计数与基线的差
 //       node scripts/motion-ratchet.mjs --lower  → 把基线降到当前值（只降不升；新文件不进基线，必须为 0）
@@ -15,10 +17,12 @@ import { fileURLToPath } from 'node:url'
 const ROOT = fileURLToPath(new URL('../', import.meta.url))
 const SRC = join(ROOT, 'src')
 export const BASELINE_PATH = join(ROOT, 'src/motion-baseline.json')
-export const KINDS = ['css', 'class', 'js', 'press']
+export const KINDS = ['css', 'class', 'js', 'press', 'engine']
 
 /** 参数的源头，本身就写数字，不扫。 */
 const SOURCES = new Set(['src/lib/motion.ts', 'src/lib/spring.ts', 'src/lib/live.ts'])
+/** 动效驱动层：引擎的接法都在这里，本身就要引引擎、碰帧循环。 */
+const DRIVER_DIR = 'src/lib/motion-driver/'
 
 function walk(dir, out = []) {
   for (const name of readdirSync(dir)) {
@@ -80,6 +84,17 @@ function countLines(text, patterns) {
   return n
 }
 
+export const ENGINE = [
+  /\bfrom\s+['"](?:animejs|gsap|@lottiefiles\/dotlottie-web)(?:\/[^'"]*)?['"]/g,
+  /\bimport\(\s*['"](?:animejs|gsap|@lottiefiles\/dotlottie-web)(?:\/[^'"]*)?['"]/g,
+  /\b(?:MotionGlobalConfig|processFrame|useManualTiming|frameData)\b/g,
+  /\bease:\s*['"](?:none|power[0-4]|back|bounce|circ|elastic|expo|sine|steps|quad|cubic|quart|quint|strong)(?:\.\w+)?(?:\([^'"]*\))?['"]/g,
+  /\bease:\s*['"](?:in|out|inOut|outIn)(?:Quad|Cubic|Quart|Quint|Sine|Expo|Circ|Back|Elastic|Bounce)?(?:\([^'"]*\))?['"]/g,
+]
+
+/** 一段源码里绕过驱动层的处数（单测用来证明检查器自己能红）。 */
+export const countEngine = (text) => countLines(text, ENGINE)
+
 function countPress(text) {
   if (/\bk-press/.test(text)) return 0
   const lines = text.split('\n')
@@ -95,7 +110,7 @@ export function scan() {
   const counts = Object.fromEntries(KINDS.map((k) => [k, {}]))
   for (const path of walk(SRC)) {
     const file = relative(ROOT, path).replaceAll('\\', '/')
-    if (SOURCES.has(file)) continue
+    if (SOURCES.has(file) || file.startsWith(DRIVER_DIR)) continue
     const text = readFileSync(path, 'utf8')
     const add = (kind, n) => {
       if (n > 0) counts[kind][file] = n
@@ -104,6 +119,7 @@ export function scan() {
     else {
       add('class', countLines(text, [CLASS]))
       add('js', countLines(text, JS))
+      add('engine', countLines(text, ENGINE))
       if (path.endsWith('.tsx')) add('press', countPress(text))
     }
   }

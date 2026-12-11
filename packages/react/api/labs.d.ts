@@ -142,4 +142,18 @@ type AdaptiveExplain = {
   samples: number;
 };
 export declare function useAdaptiveExplain({ semantics, values, parts, enabled, storage }: AdaptiveExplainOptions): AdaptiveExplain;
-export type { AdaptiveExplain, AdaptiveExplainOptions, Better, ChartSemantics, Density, ExplainLevel, Explanation, Fact, Headline, MeasureKind, Preference, Sentiment, Signal };
+type LottieAnimationProps = {
+  /** The Lottie JSON (object or string) or dotLottie bytes to play. */
+  data: Record<string, unknown> | string | ArrayBuffer;
+  /** Accessible name of the animation; without it the canvas is hidden from assistive technology. */
+  label?: string;
+  /** Whether to start over when it reaches the end; otherwise it rests on the last frame. */
+  loop?: boolean;
+  /** Extra class names for the canvas; give it a size, the animation fits inside. */
+  className?: string;
+};
+/** Plays a designer-made vector animation on a canvas, driven by the shared motion clock. */
+export declare function LottieAnimation({ data, label, loop, className }: LottieAnimationProps): import("react").JSX.Element;
+/** 设 dotLottie 播放器 wasm 的地址；要在第一个播放器建好之前调。 */
+export declare const setLottieWasmUrl: (url: string) => void;
+export type { AdaptiveExplain, AdaptiveExplainOptions, Better, ChartSemantics, Density, ExplainLevel, Explanation, Fact, Headline, LottieAnimationProps, MeasureKind, Preference, Sentiment, Signal };

@@ -9,6 +9,7 @@ import tokens from '../src/tokens-json'
 import { HEAD_HEIGHTS, HEAD_SUB_EXTRA, ROW_HEIGHTS, type GridDensity } from '../src/blocks/data-grid/data-grid-props'
 import { CodeBlock, SymbolMark } from '../src/index'
 import { GROUP_ICONS, KatanaMark } from './nav-icons'
+import { MotionDriverDemo } from './motion-driver-demo'
 
 type Token = { name: string; value: string | Record<string, string>; usage?: string }
 const T = tokens as unknown as {
@@ -688,6 +689,59 @@ function DurationPage() {
         </li>
       </ul>
       <Src href="https://vibedesign.tips/011-easing-curves/">kubai · Vibe Design Tips 011 Easing curves</Src>
+      <h2>动效驱动层</h2>
+      <p>
+        anime.js 5、GSAP、dotLottie、motion 四家引擎由同一个时钟推、读同一套令牌（#409，代码在{' '}
+        {code('src/lib/motion-driver/')}）。定格、按帧步进、轨迹测试、减少动态效果一次对所有引擎生效。
+      </p>
+      <MotionDriverDemo />
+      <ul className="gal-list">
+        <li>
+          时钟：全库一个（{code('motionClock()')}），raf 模式跟 requestAnimationFrame，manual 模式只在{' '}
+          {code('step(ms)')} / {code('seek(t)')} 时往前走，一帧按 {code('FRAME_MS')} 16ms；时间只往前，往回 seek
+          抛错；测试里用 {code('installClock')} 换掉。
+        </li>
+        <li>
+          anime 的接法：manual 时 {code('engine.pause()')} 冻住所有计时器，经驱动层建的动画每帧{' '}
+          {code('seek(时钟时间 − 起点)')}（不经驱动层的 anime 动画只停住、不跟步进）；不用 {code('engine.update(t)')}
+          ，它的计时器起点取墙上时间，时钟跑得比墙上快时晚建的动画会跳到中间。
+        </li>
+        <li>
+          GSAP 的接法：manual 时从 ticker 摘掉 {code('gsap.updateRoot')}，由时钟推根时间线；回 raf
+          时挪根时间线的起点接上，不跳。滚动驱动的值跟滚动（输入），按时间的补间跟时钟。
+        </li>
+        <li>
+          dotLottie 的接法：播放器从不自己 play()，每帧按素材帧率算出帧号 {code('setFrame')}；帧号钳在 0 到 总帧数−1。
+        </li>
+        <li>
+          motion 的接法：manual 时 {code('MotionGlobalConfig.useManualTiming')} 打开、每帧 {code('processFrame')}；raf
+          时照常跑自己的帧循环、WAAPI 加速照旧。
+        </li>
+        <li>
+          令牌导出：{code('toAnime(名)')} 给毫秒与缓动函数，{code('toGsap(名)')} 给秒与缓动函数，{code('toCss(名)')} 给{' '}
+          {code('var(--dur-*)')} 与缓动；弹簧给的是与 {code('--ease-*')} 的 linear() 同一组积分（时长逐毫秒等于{' '}
+          {code('--dur-*')}），补间是同一条 cubic-bezier；不新加曲线。
+        </li>
+        <li>
+          引擎分工：CSS / WAAPI 管简单状态；motion/react 管 React 件的进出场与布局；anime 管 DOM / SVG /
+          文字的编排与错峰（样板 RansomNote）；GSAP 管长篇滚动编排（样板 ScrollRevealParagraph）；dotLottie
+          管设计师交付的矢量资产（样板 LottieAnimation，实验出口，运行时选型见 #405）。
+        </li>
+        <li>
+          归属规则：同一元素的同一属性同一时间只归一家引擎（transform 的分量都算 transform）；开发构建里第二家来认领抛{' '}
+          {code('OwnershipError')}，写明元素、属性与占着的引擎。件里不直接 import 引擎、不碰 motion
+          的帧循环、不写引擎自带的缓动名（
+          {code("'power2.out'")}、{code("'outQuad'")}），动效棘轮的 engine 一类守着，基线为 0。
+        </li>
+        <li>
+          减少动态效果：驱动层读最近的 {code('data-motion')}（与 MotionPreference 同一套），减少时 anime 与 GSAP
+          直接落到终态、无限循环的不建、dotLottie 停在最后一帧、滚动编排不建触发直接全亮。
+        </li>
+        <li>
+          容差（轨迹测试 {code('compareTrajectory')}）：位置与宽高 ±0.5px，时间 ±1 帧（16ms），透明度 ±0.01，旋转
+          ±0.5°；某帧实测值只要等于模型在前后一帧内某一刻的值就算对上。
+        </li>
+      </ul>
       <h2>按下</h2>
       <p>
         用户 2026-12-06 定：按下 = 下沉 2px，取代以前各件各自的「缩到 0.96 / 0.97 / 0.99」。依据：设计稿 gamefeel.md
