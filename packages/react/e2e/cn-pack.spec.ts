@@ -103,10 +103,7 @@ test('ReasonGroupList：组头写家数与最高板，点组头收起，芯片�
   await robot.click()
   await expect(list.locator('[data-kind="group"][data-group="robot"]')).toHaveAttribute('aria-expanded', 'false')
   await expect(list.locator('[data-kind="stock"][data-group="robot"]')).toHaveCount(0)
-  await list
-    .getByRole('group', { name: '按原因筛选' })
-    .getByRole('button', { name: /算力/ })
-    .click()
+  await list.getByRole('group', { name: '按原因筛选' }).getByRole('button', { name: /算力/ }).click()
   await expect(list.locator('[data-kind="group"]')).toHaveCount(1)
   await list.locator('[data-code="000201"]').click()
   await expect(page.getByTestId('reason-picked')).toHaveText('打开：000201 示例光模块')

@@ -142,6 +142,7 @@ export function WorkspaceTabs({
     })
   }
   useLayoutEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect -- Oxlint 1.97 新增的规则，既有写法照旧放行（#406），逐处整改另开票
     place()
     // 条自己或任何一个标签的宽度变了（字体加载完、改名、条被拉宽）都要重新量，橙线才不偏
     const node = list.current

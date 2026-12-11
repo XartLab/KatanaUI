@@ -102,7 +102,7 @@ export function EventCalendar({
           )
           .filter(([, n]) => n > 0),
       ),
-    // oxlint-disable-next-line react/exhaustive-deps -- sources 与 categories 由四个 props 拼出，依赖写成那四个
+    // oxlint-disable-next-line react/exhaustive-deps, react/use-memo -- sources 与 categories 由四个 props 拼出，依赖写成那四个
     [week.join(), events, earnings, dividends, ipos, highOnly, econCategory, regions, timeZone],
   )
 
@@ -115,6 +115,7 @@ export function EventCalendar({
 
   const visible = useMemo(
     () => filterEvents(items, { range: { start: day, end: day }, highOnly, category: econCategory, regions, timeZone }),
+    // oxlint-disable-next-line react/preserve-manual-memoization -- Oxlint 1.97 新增的规则，既有写法照旧放行（#406），逐处整改另开票
     [items, day, highOnly, econCategory, regions, timeZone],
   )
   const groups = useMemo(() => {

@@ -372,6 +372,7 @@ export function DataGrid<Row extends object>({
 
   // initialRect：没量到滚动区之前（第一帧、服务端渲染）按 20 行高估，量到以后以真实高度为准。
   // 返回的函数不能被 React Compiler 记忆化，只在这个组件里用，不传给别的记忆化组件。
+  // oxlint-disable-next-line react/incompatible-library -- Oxlint 1.97 新增的规则，既有写法照旧放行（#406），逐处整改另开票
   const virtualizer = useVirtualizer({
     count: items.length,
     getScrollElement: () => scroller.current,

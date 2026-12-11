@@ -266,6 +266,7 @@ for (const theme of ['graphite', 'console'] as const) {
       await userEvent.hover(document.body, { position: { x: 0, y: 0 }, force: true })
       await sleep(250)
       expect(getComputedStyle(solid).opacity).toBe('0')
+      // oxlint-disable-next-line typescript/no-meaningless-void-operator -- 读一下触发重排或标记已用，void 是有意写的
       void box
     })
 

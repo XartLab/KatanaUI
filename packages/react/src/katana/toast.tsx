@@ -81,6 +81,7 @@ function useCollapseOnClose(phase: ToastPhase, forward: Ref<HTMLDivElement> | un
     const gap = el.parentElement ? parseFloat(getComputedStyle(el.parentElement).rowGap) || 0 : 0
     el.style.height = `${el.getBoundingClientRect().height}px`
     el.style.setProperty('--toast-gap', `${gap}px`)
+    // oxlint-disable-next-line typescript/no-meaningless-void-operator -- 读一下触发重排或标记已用，void 是有意写的
     void el.offsetHeight
     el.setAttribute('data-collapsing', '')
   }, [phase])

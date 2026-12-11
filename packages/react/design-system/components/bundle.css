@@ -10090,6 +10090,8 @@ button.k-sysmon-link-body:focus-visible {
 
   .react-flow__attribution {
     background: var(--xy-attribution-background-color, var(--xy-attribution-background-color-default));
+    -webkit-user-select: none;
+    user-select: none;
     margin: 0;
     padding: 2px 3px;
     font-size: 10px;

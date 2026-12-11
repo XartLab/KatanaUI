@@ -338,7 +338,7 @@ export function NewsFeed({
   const visible = useMemo(() => {
     const matched = external ? shownItems : filterNews(shownItems, filter)
     return groupBy ? matched : sortNews(matched)
-    // oxlint-disable-next-line react/exhaustive-deps -- filter 是几个值拼出来的对象，依赖写成各个值；groupBy 只用有没有（有就保持调用方的顺序）
+    // oxlint-disable-next-line react/exhaustive-deps, react/use-memo -- filter 是几个值拼出来的对象，依赖写成各个值；groupBy 只用有没有（有就保持调用方的顺序）
   }, [shownItems, external, !groupBy, channel, picked, pickedCategories, query, facetPicked])
   // groupBy 常常是内联函数，每次渲染都重建这份行（便宜，条目的行高另有缓存，见 use-news-virtual.ts）；换了分组方式也照样跟着变。
   const entries = useMemo(() => buildEntries(visible, groupBy), [visible, groupBy])

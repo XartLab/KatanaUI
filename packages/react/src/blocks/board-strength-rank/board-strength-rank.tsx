@@ -299,7 +299,7 @@ const without = (set: ReadonlySet<string>, id: string): ReadonlySet<string> => {
 /**
  * 明细子行的内容：高度 0 ↔ 内容高，snappy 弹簧（motion.tokens.json；展开是「状态指示」，一天几十次，所以用最快的那条、不过冲）。
  * DataGrid 的子行量自己的高度（ResizeObserver），下面的行跟着一帧帧挪；收起播完调 onClosed，再把子行拆掉。
- * 收起半路子行被卸载（虚拟滚动移出、这一行离开排名）时 onExitComplete 也会来：framer-motion 14.9 的 PresenceChild 在退出中的子件注销时调它
+ * 收起半路子行被卸载（虚拟滚动移出、这一行离开排名）时 onExitComplete 也会来：framer-motion 14.9 与 15.0 的 PresenceChild 在退出中的子件注销时调它
  * （dist/es/components/AnimatePresence/PresenceChild.mjs 第 50–53 行），closing 不会留残；browser/board-strength-rank-detail.browser.test.tsx 钉住这一点，升级 motion 时会先红。键盘触发与减少动态效果时高度直接到位。透明度只在前 60% 的高度里出来，免得字压在半开的缝里。
  */
 function DetailPanel({

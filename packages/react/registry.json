@@ -951,7 +951,7 @@
       "title": "Cn",
       "description": "shadcn-ui/cn 引擎（替 clsx 加 tailwind-merge），认得 k-text-* 字号档。",
       "dependencies": [
-        "cn@0.5.1"
+        "cn@0.5.2"
       ],
       "files": [
         {
@@ -1159,7 +1159,7 @@
       "title": "Motion Preference",
       "description": "减少动态效果的显式开关（用户 2026-12-06 定：支持跟随系统，但默认不减少）。三档：full（默认，不看系统）、reduce、system（跟 prefers-reduced-motion）。写 data-motion（CSS 读，往下继承），配好 motion/react 的 MotionConfig，并给 useMotionReduced() 上下文。减少时弹簧退化为 120ms 线性、位移与缩放归零只留淡入淡出、数据刷新直接赋值（motion.md §6、gamefeel.md §1）。",
       "dependencies": [
-        "motion@14.9.0"
+        "motion@15.0.2"
       ],
       "files": [
         {
@@ -1502,8 +1502,8 @@
       "title": "Chart Kit",
       "description": "图表共用底座：配色分配（series / seq / div）、点阵纹理、LCD tooltip、末点、轴与网格、图右上三件（表格视图、导出、全屏）。",
       "dependencies": [
-        "@tanstack/react-virtual@3.14.25",
-        "lucide-react@1.67.0"
+        "@tanstack/react-virtual@3.14.34",
+        "lucide-react@1.90.0"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -1688,9 +1688,9 @@
       "title": "Accordion",
       "description": "一组可展开收起的标题与内容；展开时高度从 0 长出来。",
       "dependencies": [
-        "@ui-sdk/core@0.1.0-beta.17",
-        "@ui-sdk/react@0.1.0-beta.17",
-        "lucide-react@1.67.0"
+        "@ui-sdk/core@0.1.0-beta.25",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "lucide-react@1.90.0"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -1713,7 +1713,7 @@
       "title": "Alert Dialog",
       "description": "要用户明确选一个才关的对话框：平仓、撤单、删除这类不能撤回的事。点背板不关，打开时焦点落在「取消」，Esc 关掉（不点任何钮）；样子同 Dialog，Console 下边粗一档。",
       "dependencies": [
-        "radix-ui@1.8.1"
+        "radix-ui@1.8.4"
       ],
       "registryDependencies": [
         "@katana/button",
@@ -1755,8 +1755,8 @@
       "title": "Avatar",
       "description": "圆形头像：图片没到或失败时显示缩写，右下角可挂在线状态点，AvatarGroup 叠放并把多出的折成 +N；三档尺寸 24 / 32 / 40。",
       "dependencies": [
-        "@ui-sdk/core@0.1.0-beta.17",
-        "@ui-sdk/react@0.1.0-beta.17"
+        "@ui-sdk/core@0.1.0-beta.25",
+        "@ui-sdk/react@0.1.0-beta.25"
       ],
       "registryDependencies": [
         "@katana/cn"
@@ -1775,8 +1775,8 @@
       "title": "Breadcrumb",
       "description": "路径导航：一节一节从左侧轻滑进来（错开 40ms），最后一节是当前页、不是链接；分隔符可换。",
       "dependencies": [
-        "lucide-react@1.67.0",
-        "motion@14.9.0"
+        "lucide-react@1.90.0",
+        "motion@15.0.2"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -1798,8 +1798,8 @@
       "description": "30 高的默认按钮，六种变体与三种尺寸；悬停提亮、按下下沉 2px 且顶边高光消失（松开 snappy 回弹，共用 theme/press.css），禁用降到 45% 不透明度。颜色只读 actionable（bold = primary、subtle = icon、negative = danger）、content、separable、focused 这几类 characteristic，高度与内距读密度（data-density 的 size-base、size-row、spacing-*）；「主题 × 密度」那三行在 high、medium、low 下各摆一遍。",
       "dependencies": [
         "class-variance-authority@0.7.1",
-        "motion@14.9.0",
-        "radix-ui@1.8.1"
+        "motion@15.0.2",
+        "radix-ui@1.8.4"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -1821,7 +1821,7 @@
       "description": "通用卡片容器：圆角 --radius-control、1px container-subtle 边、内距 12；头部（标题、说明、右上角动作）、内容、底部几个部件。四档底：secondary（默认）、primary、tertiary、ghost（无底无边）。interactive 配 asChild 让整张卡就是一个链接或按钮。部件划分取自 shadcn/ui（MIT），变体照 Salt Card（Apache-2.0）。",
       "dependencies": [
         "class-variance-authority@0.7.1",
-        "radix-ui@1.8.1"
+        "radix-ui@1.8.4"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -1887,8 +1887,8 @@
       "title": "Checkbox",
       "description": "14px 凹陷方框；选中后中心一块 6px 方块，框换亮中性底，符号弹进来。半选画 2px 横杠。可选 indicator=\"check\"：一笔写出来的勾（改自 SmoothUI，MIT）。",
       "dependencies": [
-        "@ui-sdk/core@0.1.0-beta.17",
-        "@ui-sdk/react@0.1.0-beta.17"
+        "@ui-sdk/core@0.1.0-beta.25",
+        "@ui-sdk/react@0.1.0-beta.25"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -1909,9 +1909,9 @@
       "title": "Collapsible",
       "description": "一个标题行加一块可收起的内容；内容高度从 0 长出来，箭头翻过来。成组、同时只开一项的用 Accordion。",
       "dependencies": [
-        "@ui-sdk/core@0.1.0-beta.17",
-        "@ui-sdk/react@0.1.0-beta.17",
-        "lucide-react@1.67.0"
+        "@ui-sdk/core@0.1.0-beta.25",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "lucide-react@1.90.0"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -1934,7 +1934,7 @@
       "description": "一个输入框加一串过滤出来的行：焦点一直在输入框里，↑↓ 移动高亮，回车选中。底座是 cmdk（过滤、键盘、分组）；自己排名的传 shouldFilter={false}。",
       "dependencies": [
         "cmdk@1.1.1",
-        "lucide-react@1.67.0"
+        "lucide-react@1.90.0"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -1955,7 +1955,7 @@
       "title": "Context Menu",
       "description": "在区域上右键打开，行与皮肤同下拉菜单；Esc 只关最里面一层。",
       "dependencies": [
-        "radix-ui@1.8.1"
+        "radix-ui@1.8.4"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -1977,8 +1977,8 @@
       "title": "Dialog",
       "description": "模态对话框，560 宽，从下方升起。由代码打开（没有触发器）的对话框，关闭后焦点回到打开前的元素。",
       "dependencies": [
-        "lucide-react@1.67.0",
-        "radix-ui@1.8.1"
+        "lucide-react@1.90.0",
+        "radix-ui@1.8.4"
       ],
       "registryDependencies": [
         "@katana/button",
@@ -2000,7 +2000,7 @@
       "title": "Dropdown Menu",
       "description": "点触发器打开的菜单：普通项、勾选项、单选项、分组标题、分隔线、快捷键提示，二级菜单最多一层。",
       "dependencies": [
-        "radix-ui@1.8.1"
+        "radix-ui@1.8.4"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -2044,7 +2044,7 @@
       "title": "Hover Card",
       "description": "指针停在触发器上（或键盘焦点到了它）弹出的一小块补充信息，跟弹层同一块材质；延迟用 Radix 默认（700ms 开、300ms 关）。卡里不放必须操作的东西。",
       "dependencies": [
-        "radix-ui@1.8.1"
+        "radix-ui@1.8.4"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -2100,8 +2100,8 @@
       "title": "Label",
       "description": "标签加控件加说明加错误排成一组，并把它们的 ARIA 关联好：标签点一下聚焦控件，说明与错误进控件的 aria-describedby，出错时 aria-invalid、错误条 role=alert。可选 shakeOnInvalid：变成无效的那一刻整组抖一下（改自 SmoothUI form，MIT）。",
       "dependencies": [
-        "@ui-sdk/core@0.1.0-beta.17",
-        "@ui-sdk/react@0.1.0-beta.17"
+        "@ui-sdk/core@0.1.0-beta.25",
+        "@ui-sdk/react@0.1.0-beta.25"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -2152,7 +2152,7 @@
       "title": "Menu Parts",
       "description": "点触发器打开的菜单：普通项、勾选项、单选项、分组标题、分隔线、快捷键提示，二级菜单最多一层。",
       "dependencies": [
-        "lucide-react@1.67.0"
+        "lucide-react@1.90.0"
       ],
       "registryDependencies": [
         "@katana/cascade-controller",
@@ -2173,7 +2173,7 @@
       "title": "Menubar",
       "description": "一排顶层菜单（文件、视图、运行）：方向键在它们之间走，一个开着时划到别的自动换开；面板用下拉菜单同一套皮肤与入场。",
       "dependencies": [
-        "radix-ui@1.8.1"
+        "radix-ui@1.8.4"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -2195,9 +2195,9 @@
       "title": "Morph Toggle",
       "description": "带仪式感的单个开关：圆钮滑动时形状跟着变（方块变圆），或钮里两个图标转着换。底座是 UI SDK Switch，尺寸与颜色同 Switch。改自 SmoothUI（MIT）。",
       "dependencies": [
-        "@ui-sdk/core@0.1.0-beta.17",
-        "@ui-sdk/react@0.1.0-beta.17",
-        "motion@14.9.0"
+        "@ui-sdk/core@0.1.0-beta.25",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "motion@15.0.2"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -2220,8 +2220,8 @@
       "title": "Navigation Menu",
       "description": "顶栏上一排带下拉面板的入口：面板共用一个视口，在入口之间划动时按方向滑入滑出，宽高平滑过渡。",
       "dependencies": [
-        "lucide-react@1.67.0",
-        "radix-ui@1.8.1"
+        "lucide-react@1.90.0",
+        "radix-ui@1.8.4"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -2257,8 +2257,8 @@
       "title": "Pagination",
       "description": "分页器：当前页的底块在页码之间用弹簧滑过去，页码错开 30ms 进场，页数多时首尾常驻、当前页两侧留 siblings 页、其余折成省略号。",
       "dependencies": [
-        "lucide-react@1.67.0",
-        "motion@14.9.0"
+        "lucide-react@1.90.0",
+        "motion@15.0.2"
       ],
       "registryDependencies": [
         "@katana/button",
@@ -2279,7 +2279,7 @@
       "title": "Popover",
       "description": "点触发器打开的一块浮层，跟菜单同一块材质；三种皮肤：panel（带内边的面板）、menu（菜单容器）、bare（只给定位）。",
       "dependencies": [
-        "radix-ui@1.8.1"
+        "radix-ui@1.8.4"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -2301,8 +2301,8 @@
       "title": "Progress",
       "description": "4 高的细条，填充走 snappy 弹簧滑到新位置；不知道进度（不给 value）是一块来回滑的不确定条。",
       "dependencies": [
-        "@ui-sdk/core@0.1.0-beta.17",
-        "@ui-sdk/react@0.1.0-beta.17",
+        "@ui-sdk/core@0.1.0-beta.25",
+        "@ui-sdk/react@0.1.0-beta.25",
         "class-variance-authority@0.7.1"
       ],
       "registryDependencies": [
@@ -2325,8 +2325,8 @@
       "title": "Radio Group",
       "description": "一组互斥的单选钮：14px 凹陷圆框，选中后框换亮中性，中心一颗深色点从小弹到位。方向键在选项间移动并选中。改自 SmoothUI（MIT）。",
       "dependencies": [
-        "@ui-sdk/core@0.1.0-beta.17",
-        "@ui-sdk/react@0.1.0-beta.17"
+        "@ui-sdk/core@0.1.0-beta.25",
+        "@ui-sdk/react@0.1.0-beta.25"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -2347,8 +2347,8 @@
       "title": "Scroll Area",
       "description": "UI SDK ScrollArea 的自绘滚动条，4px 宽，平时不出现，指针到了这一块才出一条淡线（18% 墨色，指到滚动条上 32%）。调用方要给它一个确定的高。",
       "dependencies": [
-        "@ui-sdk/core@0.1.0-beta.17",
-        "@ui-sdk/react@0.1.0-beta.17"
+        "@ui-sdk/core@0.1.0-beta.25",
+        "@ui-sdk/react@0.1.0-beta.25"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -2369,8 +2369,8 @@
       "description": "单选下拉：触发器 30 高，列表贴在触发器下面（不盖住当前项），当前项加粗。",
       "dependencies": [
         "class-variance-authority@0.7.1",
-        "lucide-react@1.67.0",
-        "radix-ui@1.8.1"
+        "lucide-react@1.90.0",
+        "radix-ui@1.8.4"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -2391,8 +2391,8 @@
       "title": "Separator",
       "description": "1px 的线，取 line 色（跟菜单里的分隔线一条白线）；默认只是装饰，读屏不报。",
       "dependencies": [
-        "@ui-sdk/core@0.1.0-beta.17",
-        "@ui-sdk/react@0.1.0-beta.17"
+        "@ui-sdk/core@0.1.0-beta.25",
+        "@ui-sdk/react@0.1.0-beta.25"
       ],
       "registryDependencies": [
         "@katana/cn"
@@ -2412,8 +2412,8 @@
       "description": "贴着窗口一边滑出来的面板，行为同对话框（Radix Dialog）：Esc 关、焦点锁在里面、点背板关、关了焦点回打开前拿着它的元素。左右宽 360，上下最高半屏。",
       "dependencies": [
         "class-variance-authority@0.7.1",
-        "lucide-react@1.67.0",
-        "radix-ui@1.8.1"
+        "lucide-react@1.90.0",
+        "radix-ui@1.8.4"
       ],
       "registryDependencies": [
         "@katana/button",
@@ -2435,7 +2435,7 @@
       "title": "Slider",
       "description": "凹槽轨 + 点阵填充 + 圆把手；拖动跟手，松手 settle 弹簧吸附到步进，按住时把手放大到 1.12（改自 SmoothUI，MIT）；一个值或一段范围。",
       "dependencies": [
-        "radix-ui@1.8.1"
+        "radix-ui@1.8.4"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -2488,8 +2488,8 @@
       "title": "Switch",
       "description": "34 × 18 的轨道画在 40 × 28 的布局盒里；开时轨道换强调色，圆钮挪过去。",
       "dependencies": [
-        "@ui-sdk/core@0.1.0-beta.17",
-        "@ui-sdk/react@0.1.0-beta.17"
+        "@ui-sdk/core@0.1.0-beta.25",
+        "@ui-sdk/react@0.1.0-beta.25"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -2510,8 +2510,8 @@
       "title": "Tabs",
       "description": "页签的选中块是一块跟着滑的底（弹簧）；default 是药丸底，line 是下划线。",
       "dependencies": [
-        "@ui-sdk/core@0.1.0-beta.17",
-        "@ui-sdk/react@0.1.0-beta.17",
+        "@ui-sdk/core@0.1.0-beta.25",
+        "@ui-sdk/react@0.1.0-beta.25",
         "class-variance-authority@0.7.1"
       ],
       "registryDependencies": [
@@ -2554,8 +2554,8 @@
       "description": "一组互斥的按钮，选中块是一块跟着滑的底（弹簧）。default 是设置页样式，sm 是工具条样式。",
       "dependencies": [
         "class-variance-authority@0.7.1",
-        "motion@14.9.0",
-        "radix-ui@1.8.1"
+        "motion@15.0.2",
+        "radix-ui@1.8.4"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -2576,8 +2576,8 @@
       "title": "Toggle",
       "description": "单个按下即开的按钮（aria-pressed）：外形是 Button，开时换分段选中的底与字；按下跟 Button 一样下沉 2px、顶边高光消失。改自 SmoothUI（MIT）。",
       "dependencies": [
-        "@ui-sdk/core@0.1.0-beta.17",
-        "@ui-sdk/react@0.1.0-beta.17"
+        "@ui-sdk/core@0.1.0-beta.25",
+        "@ui-sdk/react@0.1.0-beta.25"
       ],
       "registryDependencies": [
         "@katana/button",
@@ -2598,7 +2598,7 @@
       "title": "Tooltip",
       "description": "悬停或聚焦时出现的短说明，从触发处轻升；悬停停 500ms 才出，出了以后 400ms 内移到邻居立即出。",
       "dependencies": [
-        "radix-ui@1.8.1"
+        "radix-ui@1.8.4"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -2746,7 +2746,7 @@
       "title": "Ai Status",
       "description": "一行：随状态变的小图标加状态文字（进行中带流光），可带细节与耗时。换状态时图标缩放着换、文字上下滑着换、整行宽度弹簧伸缩。学自 rare-ui。",
       "dependencies": [
-        "motion@14.9.0"
+        "motion@15.0.2"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -2769,7 +2769,7 @@
       "title": "Animated Avatar Group",
       "description": "重叠的 SymbolMark 堆：ETF 前几大持仓、板块成分、相关品种一行放得下；悬停时拉开、略放大，超出的折成「+n」。外圈用底色描边把相邻两枚隔开。只有有鼠标的设备才展开。与 Avatar / AvatarGroup 的分工：那是人的头像，这是品种徽标。",
       "dependencies": [
-        "motion@14.9.0"
+        "motion@15.0.2"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -2789,7 +2789,7 @@
       "title": "Animated List",
       "description": "新闻快讯、成交回报这类往上顶的信息流：新条目从上方弹性插入并带蓝线高亮，旧条目被挤着下移，超出 maxVisible 的从底部淡出。鼠标停在列表上时新条目先攒着、不往下挤，移开后一次进来，攒了几条可提示。递减（越旧越淡）默认关，信息流要让每一条都读得清。",
       "dependencies": [
-        "motion@14.9.0"
+        "motion@15.0.2"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -2809,7 +2809,7 @@
       "title": "Animated Stepper",
       "description": "步骤条：下单向导（选品种、填参数、确认）这类多步流程。当前步的圆点外扩一圈光环，完成的步打钩（笔画画出来），步与步之间的线随进度填满，下方内容按前进或后退方向滑入。横排与竖排两种。与 StepPlayer 的分工：StepPlayer 是回放控制，这个是用户自己填的流程进度。",
       "dependencies": [
-        "motion@14.9.0"
+        "motion@15.0.2"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -2829,8 +2829,8 @@
       "title": "Animated Tags",
       "description": "上面是「已选」，下面是「可选」，点一个标签它就飞到另一边（布局动画加模糊淡出淡入）。拿来选关注板块、策略标签、自选分组。与 ChipGroup 的分工：ChipGroup 是原地开关的筛选芯片，选中不换位置；AnimatedTags 把选中的拎出来单独放，适合要看清「我选了哪几个」。",
       "dependencies": [
-        "lucide-react@1.67.0",
-        "motion@14.9.0"
+        "lucide-react@1.90.0",
+        "motion@15.0.2"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -2876,7 +2876,7 @@
       "title": "Arcade Pixel",
       "description": "街机式像素屏：5x7 点阵字体或自带精灵画在 canvas 上，可选打字、擦除、闪烁、跑马灯四种进场，再叠扫描线、CRT 暗角与荧光。取自 SmoothUI（MIT）。",
       "dependencies": [
-        "motion@14.9.0"
+        "motion@15.0.2"
       ],
       "registryDependencies": [
         "@katana/arcade-pixel-paint",
@@ -2914,7 +2914,7 @@
       "title": "Code Block",
       "description": "带文件名头、行号、一键复制的代码块；配色由一个强调色混出来（关键字取强调色，字符串、数字、函数是它与正文色的不同比例，注释灰），两个主题自动跟着换。词法切分是自己写的，不加依赖。学自 rare-ui。",
       "dependencies": [
-        "motion@14.9.0"
+        "motion@15.0.2"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -2950,7 +2950,7 @@
       "title": "Copy Toast",
       "description": "图右上的相机钮把整张图拍成 PNG 写进剪贴板（ClipboardItem），剪贴板不支持或被拒就退回下载文件；结果（已复制 / 已改为下载 / 失败与原因）用一条 Toast 说。copyImage、copyText 不抛错，返回 CopyResult；提示的计时由 useCopyFeedback 管。",
       "dependencies": [
-        "lucide-react@1.67.0"
+        "lucide-react@1.90.0"
       ],
       "registryDependencies": [
         "@katana/copy-image",
@@ -2971,7 +2971,7 @@
       "title": "Count Badge",
       "description": "贴在任何元素角上的角标：点、数字、状态点三种；数字变了按增减方向上下滚，0 时淡出，超过上限写「99+」；可选向外扩散的一圈。与 NotificationBell 的分工：铃是「铃 + 未读数」一个整件，CountBadge 是通用的、贴在头像、标签页、图标按钮上的那一颗。",
       "dependencies": [
-        "motion@14.9.0"
+        "motion@15.0.2"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -3058,7 +3058,7 @@
       "title": "Dynamic Island",
       "description": "一个胶囊，内容换了它就弹着变成新内容的大小；旧内容模糊淡出、新内容从略小处模糊淡入。拿来放成交回报、炸板提醒、连接状态这类「一眼看到、过会儿退回」的通知。内容与切换时机都由调用方定，件只管那一下弹性变形。",
       "dependencies": [
-        "motion@14.9.0"
+        "motion@15.0.2"
       ],
       "registryDependencies": [
         "@katana/cn"
@@ -3077,7 +3077,7 @@
       "title": "Exposure Slider",
       "description": "刻度尺式的双向调节：中间一根定位线，左右拖动刻度尺，对准的刻度亮起，上方的环形读数左半圆表示负、右半圆表示正。拿来调净敞口、仓位偏移、杠杆这类中点是 0 的量；松手吸附到刻度。tone=pnl 时正负按涨跌色着色。",
       "dependencies": [
-        "motion@14.9.0"
+        "motion@15.0.2"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -3114,7 +3114,7 @@
       "title": "Grid Loader",
       "description": "3×3 像素点阵的转圈：几何小方块按图案亮起、呼吸（pulse）、依次点亮（stagger）或整图案轮换（sequence），带一点辉光。与 Loading 的分工：Loading 是「等数据时先出骨架」的整块门，GridLoader 是小的、不定长等待指示（按钮里、面板角上、AI 在想）。图案有 15 个常用的，也可传自己的 3×3 矩阵。",
       "dependencies": [
-        "motion@14.9.0"
+        "motion@15.0.2"
       ],
       "registryDependencies": [
         "@katana/cn"
@@ -3133,7 +3133,7 @@
       "title": "Hover Expand",
       "description": "并排的一组面板，鼠标移到哪块哪块撑开（flex-grow 弹簧 4 比 1），其余收窄、标题竖排；键盘聚焦与方向键同样展开。拿来放板块概览、策略卡、情景对比这类「同时只看一块细节」的并列项。触屏没有悬停，点击展开。",
       "dependencies": [
-        "motion@14.9.0"
+        "motion@15.0.2"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -3153,7 +3153,7 @@
       "title": "Infinite Slider",
       "description": "无限滚动条，行情跑马灯（Ticker tape）的底座：内容复制一份首尾相接，匀速平移，没有接缝。速度按像素每秒，悬停可减速或停住，暂停与恢复都是平滑的变速，不跳。内容放 RollingText 价格与涨跌色，价格变了数字滚、整串闪一下。",
       "dependencies": [
-        "motion@14.9.0"
+        "motion@15.0.2"
       ],
       "registryDependencies": [
         "@katana/cn"
@@ -3185,9 +3185,9 @@
       "title": "Json Viewer",
       "description": "只读的 JSON 树：对象与数组可折叠，叶子按类型上色，上面一个查找框，命中的键名与值高亮、祖先自动展开。原始消息、Agent 调用结果、连接调试用它。功能参照 Arc，实现原创。",
       "dependencies": [
-        "@ui-sdk/core@0.1.0-beta.17",
-        "@ui-sdk/react@0.1.0-beta.17",
-        "lucide-react@1.67.0"
+        "@ui-sdk/core@0.1.0-beta.25",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "lucide-react@1.90.0"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -3255,8 +3255,8 @@
       "title": "Link",
       "description": "行内文字链接：下划线一直在（颜色 separable-primary、偏移 3px），悬停字提亮、下划线换成字色；external 时新窗口打开、末尾一个 12px 外链图标并让读屏另读 externalLabel。数值与 Button 的 link 变体一样。照 Salt Link（Apache-2.0，只取结构）。",
       "dependencies": [
-        "lucide-react@1.67.0",
-        "radix-ui@1.8.1"
+        "lucide-react@1.90.0",
+        "radix-ui@1.8.4"
       ],
       "registryDependencies": [
         "@katana/cn"
@@ -3415,7 +3415,7 @@
       "title": "Motion Loader",
       "description": "一组连续运动的小加载指示：轨道、彗星、雷达、波形条、点环、呼吸光、方块蛇、变形环；都从 size 一个数缩放，颜色跟文字色。波形条与行情的条形很搭，点环适合行内。与 GridLoader 的分工：GridLoader 是像素点阵，MotionLoader 是连续运动的圆形。",
       "dependencies": [
-        "motion@14.9.0"
+        "motion@15.0.2"
       ],
       "registryDependencies": [
         "@katana/cn"
@@ -3434,7 +3434,7 @@
       "title": "Notification Bell",
       "description": "带未读数的铃：数变多时铃从顶端摆一下，角标弹出，数字按增减方向滚；0 时角标收起。学自 rare-ui。",
       "dependencies": [
-        "motion@14.9.0"
+        "motion@15.0.2"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -3457,7 +3457,7 @@
       "title": "Page Preloader",
       "description": "面板或整页的进场遮罩：先盖住内容停一会儿，数据就绪后用幕布、阶梯、像素、文字四种方式之一揭开。用在切换工作区、冷启动首屏。默认只盖住父级，整页遮罩要显式 fullScreen。与 Loading 的分工：Loading 管等数据时的骨架与超时，PagePreloader 只管「揭开」这一下，两者可叠着用。",
       "dependencies": [
-        "motion@14.9.0"
+        "motion@15.0.2"
       ],
       "registryDependencies": [
         "@katana/cn"
@@ -3492,7 +3492,7 @@
       "title": "Pill",
       "description": "单个可点、可关的小胶囊：本体是一个按钮（主动作，如点开改条件），给了 onDismiss 末尾多一个 × 钮只做「去掉」；24 高（sm 20）、圆角 pill、actionable 的底与边，与 ChipGroup 的芯片同一套数值。selected 时是开关，选中画法同分段切换。照 Salt Pill（Apache-2.0，只取结构）。",
       "dependencies": [
-        "lucide-react@1.67.0"
+        "lucide-react@1.90.0"
       ],
       "registryDependencies": [
         "@katana/cn"
@@ -3511,8 +3511,8 @@
       "title": "Pinned List",
       "description": "可置顶的列表（自选股、常用面板）：点一行把它钉到最上面，钉住的行落下时轻压一下，下面的行依次补位；左侧长出强调条，图钉转 45 度。置顶数有上限，满了其余行变灰不可点。键盘：方向键走、Home / End 到头尾、Enter / 空格 / P 切换。",
       "dependencies": [
-        "lucide-react@1.67.0",
-        "motion@14.9.0"
+        "lucide-react@1.90.0",
+        "motion@15.0.2"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -3532,7 +3532,7 @@
       "title": "Power Off Slide",
       "description": "把圆钮从左拖到头才算数，拖不到头松手就弹回。拿来做「全部平仓」「清仓」「关闭策略」这类不可轻易误触的操作。轨上的字有一道光扫过，圆钮拖远了字渐渐淡掉；确认后轨换成「执行中」文字，到点圆钮回位。键盘与读屏另有路：圆钮聚焦后按 Enter 或空格直接确认。",
       "dependencies": [
-        "motion@14.9.0"
+        "motion@15.0.2"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -3570,7 +3570,7 @@
       "title": "Ruler Slider",
       "description": "只有一侧的量用的刻度尺：中间一根定位线，左右拖动刻度尺，从 min 到当前值的刻度都亮，上方的环从 12 点顺时针画到当前值占全程的比例。拿来调仓位比例、杠杆、数量占可用的百分比；手感照 ExposureSlider，点一下刻度就滑到那一格（交互照 TradingView 下单面板的数量滑块）。",
       "dependencies": [
-        "motion@14.9.0"
+        "motion@15.0.2"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -3590,7 +3590,7 @@
       "title": "Scroll Progress",
       "description": "读长文（研报、新闻正文、策略报告）时指示读到哪了：条、环、数字、分段四种；值经弹簧平滑，不跟着滚轮的颗粒抖。自己读滚动位置（窗口，或 container 指定的滚动容器），不用传值。与 Progress 的分工：Progress 是受控的任务进度，这个读滚动。",
       "dependencies": [
-        "motion@14.9.0"
+        "motion@15.0.2"
       ],
       "registryDependencies": [
         "@katana/cn"
@@ -3659,7 +3659,7 @@
       "title": "Status Icon",
       "description": "提示条里的成功、失败、警告、说明、进行中：换状态时旧的缩小退出、新的弹入，对勾与叉一笔一笔画出来。学自 rare-ui 的 toast。",
       "dependencies": [
-        "motion@14.9.0"
+        "motion@15.0.2"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -3697,7 +3697,7 @@
       "title": "Step Player",
       "description": "左边一个播放 / 暂停 / 重放钮，右边一排圆点：当前一步撑成长条、里面的填充随时间走，走完去下一步。可循环，可点圆点跳步。学自 rare-ui。",
       "dependencies": [
-        "motion@14.9.0"
+        "motion@15.0.2"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -3737,7 +3737,7 @@
       "title": "System Status",
       "description": "贴在应用顶上、占满宽的系统消息：维护、断线重连、数据延迟、新功能。最低 36 高，语气色 10% 叠在实底上、底下 1px 语气色的边；图标、可选的粗体标题、一两行字、末尾动作、可选的关闭钮。照 Salt SystemStatus（Apache-2.0，只取结构）。",
       "dependencies": [
-        "lucide-react@1.67.0"
+        "lucide-react@1.90.0"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -3774,7 +3774,7 @@
       "title": "Toast",
       "description": "固定在窗口一角的弹出提示：只管样子与读屏语义（live region），条目表、定时、暂停由调用方管（应用里 AlertToasts 配 toast-queue.ts）。进出走 translate 与不透明度的过渡。视口 polite 礼貌播报，warn / danger 单条 role=alert；能撤销的操作配 ToastAction 与可选的 ToastCountdown。",
       "dependencies": [
-        "lucide-react@1.67.0"
+        "lucide-react@1.90.0"
       ],
       "registryDependencies": [
         "@katana/button",
@@ -3795,7 +3795,7 @@
       "title": "Web Search",
       "description": "联网检索的来源：一枚药丸（带进度环的地球、状态文字、叠起来的来源小标）点开是一排来源卡片；WebSearchCitation 是回答正文里的行内引用，悬停或键盘聚焦弹出预览。不存也不开 URL，来源小标是站名首字母。学自 rare-ui。",
       "dependencies": [
-        "motion@14.9.0"
+        "motion@15.0.2"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -3818,8 +3818,8 @@
       "title": "Animated File Upload",
       "description": "拖文件进来时区块放大、图标上浮，放下后文件行错落滑入，删除时向右滑出、剩下的补位；整块是一个按钮，超限的文件过滤掉并提示。导入回测数据、策略文件用。",
       "dependencies": [
-        "lucide-react@1.67.0",
-        "motion@14.9.0"
+        "lucide-react@1.90.0",
+        "motion@15.0.2"
       ],
       "registryDependencies": [
         "@katana/button",
@@ -3861,9 +3861,9 @@
       "title": "Chip Group",
       "description": "分面筛选用的一排可开关小标签：多选或单选，可带命中数与清除钮。筛选器、自选分组的快速过滤用它。功能参照 Arc，实现原创。",
       "dependencies": [
-        "@ui-sdk/core@0.1.0-beta.17",
-        "@ui-sdk/react@0.1.0-beta.17",
-        "lucide-react@1.67.0"
+        "@ui-sdk/core@0.1.0-beta.25",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "lucide-react@1.90.0"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -3920,9 +3920,9 @@
       "title": "Date Parts",
       "description": "Calendar、DateTimeInput、DateRangePicker、TradingDatePicker 共用的月历头与格、分段输入的段（UI SDK 上的薄封装）。",
       "dependencies": [
-        "@ui-sdk/core@0.1.0-beta.17",
-        "@ui-sdk/react@0.1.0-beta.17",
-        "lucide-react@1.67.0"
+        "@ui-sdk/core@0.1.0-beta.25",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "lucide-react@1.90.0"
       ],
       "registryDependencies": [
         "@katana/cn"
@@ -3957,9 +3957,9 @@
       "title": "Date Range Picker",
       "description": "起点—终点两个可逐段打字的日期框，右边的日历按钮打开双月日历，左边一列预设：今天、本周、本月、年初至今，不在预设里的显示「自定义」。回放、台账、报告的区间用它。功能参照 Arc，实现原创。",
       "dependencies": [
-        "@ui-sdk/core@0.1.0-beta.17",
-        "@ui-sdk/react@0.1.0-beta.17",
-        "lucide-react@1.67.0"
+        "@ui-sdk/core@0.1.0-beta.25",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "lucide-react@1.90.0"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -3981,9 +3981,9 @@
       "title": "Date Time Input",
       "description": "可以逐段打字的「年-月-日」与「时:分」，日期框右边的日历按钮打开日历；不随浏览器语言变格式。",
       "dependencies": [
-        "@ui-sdk/core@0.1.0-beta.17",
-        "@ui-sdk/react@0.1.0-beta.17",
-        "lucide-react@1.67.0"
+        "@ui-sdk/core@0.1.0-beta.25",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "lucide-react@1.90.0"
       ],
       "registryDependencies": [
         "@katana/date-parts",
@@ -4003,7 +4003,7 @@
       "title": "Delete Button",
       "description": "危险操作不弹对话框：点一下按钮在原地展开出「确认」「取消」，垃圾桶的盖子掀开。Esc、点外面、Tab 走开都是取消。学自 rare-ui。",
       "dependencies": [
-        "motion@14.9.0"
+        "motion@15.0.2"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -4025,7 +4025,7 @@
       "title": "Dock",
       "description": "一排工具图标，指针靠近时按距离放大（升余弦衰减，邻居跟着长）；悬停或聚焦出标签；选中时往上弹跳；active 的在底下画一个点。",
       "dependencies": [
-        "motion@14.9.0"
+        "motion@15.0.2"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -4058,7 +4058,7 @@
       "title": "Duration Picker",
       "description": "平时是连成一整条的药丸「2 时 30 分」加笔钮；点笔钮三段用弹簧分开、内侧圆角长出来，数字变成可输入的框，笔变对勾；点对勾确认。输入超上限夹住并抖一下。学自 rare-ui。",
       "dependencies": [
-        "motion@14.9.0"
+        "motion@15.0.2"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -4081,7 +4081,7 @@
       "title": "Expandable Cards",
       "description": "横排卡片，点一张它横向撑开、露出右边的详情，其余保持窄卡，再点收回。并排比较几个版本或方案（策略 v1 到 v4）。",
       "dependencies": [
-        "motion@14.9.0"
+        "motion@15.0.2"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -4101,7 +4101,7 @@
       "title": "Expandable Navbar",
       "description": "一排入口，悬停或点击一个，条的下沿长出一块面板把条撑高；在入口间移动时面板按方向横向交叉淡入，高度跟着内容变。",
       "dependencies": [
-        "motion@14.9.0"
+        "motion@15.0.2"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -4121,7 +4121,7 @@
       "title": "File Tree",
       "description": "策略目录、回测产物这类有文件夹也有文件的层级：行首是文件夹 / 文件图标、行尾可挂徽标；文件夹展开时子级高度弹出来、箭头转 90 度，可画纵向引导线。纯分类的树用 TreeView。",
       "dependencies": [
-        "lucide-react@1.67.0"
+        "lucide-react@1.90.0"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -4156,7 +4156,7 @@
       "title": "Filter Bar",
       "description": "选股器的顶部过滤行：一行可换行的胶囊，每个胶囊是一个字段；点开浮层有标题与垃圾桶（把这个过滤从条上拿掉）、搜索框、预设条件列表（主文字加灰色副标题）、底部「手动设置」（运算符加值）。最后是「+」（按分组列出所有字段，进组再选）与「⋯」（重置全部条件）。照 TradingView 选股器（主会话 2026-11-15 登录态实测），实现原创。字段、运算符、预设与文字都由调用方定义；条件受控，件不过滤数据，调用方用 applyFilters 或自己的方式过滤。",
       "dependencies": [
-        "lucide-react@1.67.0"
+        "lucide-react@1.90.0"
       ],
       "registryDependencies": [
         "@katana/button",
@@ -4179,7 +4179,7 @@
       "title": "Floating Navbar",
       "description": "一条胶囊浮在内容上，当前项的底块用弹簧滑到点中的项；往下滚时条淡出上移让路，往回滚立即出现，滚过 120px 后收紧。研究报告、长文档的页内跳转用。",
       "dependencies": [
-        "motion@14.9.0"
+        "motion@15.0.2"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -4276,7 +4276,7 @@
       "title": "Inline Edit",
       "description": "读得多、改得少的短字段（自选分组名、布局名、策略名、预警名）原地改：点一下字变成同样大小的输入框，光标落在点的那个字上（键盘激活是全选）；Enter 保存、Esc 放弃、点到外面也保存。保存是乐观的：字先换成新值，onSave 的 Promise 落定后打一个勾；reject 就退回上次存下的值，框下说为什么并给「重试」。字体字号都继承外面，as 让标题仍是标题。改自 Arc inline-edit（MIT），只做单行。",
       "dependencies": [
-        "lucide-react@1.67.0"
+        "lucide-react@1.90.0"
       ],
       "registryDependencies": [
         "@katana/cn"
@@ -4295,9 +4295,9 @@
       "title": "List Box",
       "description": "常驻页面的选项列表（listbox 角色）：单选或多选、可分组、每项可带图标、第二行说明与右端数值，选中的项右端出对勾。项高 28、圆角 --radius-inner，bordered 时外面一圈 container 的边与底；maxHeight 之后自己滚。行为底座是 UI SDK 的 Listbox。",
       "dependencies": [
-        "@ui-sdk/core@0.1.0-beta.17",
-        "@ui-sdk/react@0.1.0-beta.17",
-        "lucide-react@1.67.0"
+        "@ui-sdk/core@0.1.0-beta.25",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "lucide-react@1.90.0"
       ],
       "registryDependencies": [
         "@katana/cn"
@@ -4399,7 +4399,7 @@
       "title": "Password Input",
       "description": "带眼睛按钮的输入框：默认遮住，点一下显示或遮住；上下眼睑用弹簧开合，输入框不丢焦点与选区。学自 rare-ui（不要强度条）。",
       "dependencies": [
-        "motion@14.9.0"
+        "motion@15.0.2"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -4456,7 +4456,7 @@
       "title": "Refresh Control",
       "description": "自动刷新的间隔分段（TradingView 筛选器是 10 秒 / 1 分钟 / 不刷新）+ 立即刷新钮 + 上次刷新时刻 + 下次倒计时。受控：间隔、上次时刻、在不在刷都由调用方给，到点调 onRefresh；标签页隐藏时停，回来过了点马上刷。",
       "dependencies": [
-        "lucide-react@1.67.0"
+        "lucide-react@1.90.0"
       ],
       "registryDependencies": [
         "@katana/button",
@@ -4498,8 +4498,8 @@
       "title": "Rich Popover",
       "description": "点触发器弹出的一张小卡：标题（可带外链）、一段说明、一枚元信息小标和一个主动作，带小尖角；入场是模糊加缩放一起收敛。品种悬停预览用 HoverCard，需要带动作、要点开的用它。",
       "dependencies": [
-        "lucide-react@1.67.0",
-        "radix-ui@1.8.1"
+        "lucide-react@1.90.0",
+        "radix-ui@1.8.4"
       ],
       "registryDependencies": [
         "@katana/button",
@@ -4533,7 +4533,7 @@
       "title": "Shortcut Recorder",
       "description": "热键设置用的录键框：点一下进入录键态，按下组合键就记下来；冲突由调用方传的占用表判断，冲突时不写入并说占着的是谁。功能参照 Arc，实现原创。",
       "dependencies": [
-        "lucide-react@1.67.0"
+        "lucide-react@1.90.0"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -4554,7 +4554,7 @@
       "title": "Shortcut Sheet",
       "description": "按作用域分组列出注册表里现在的快捷键，可搜索，冲突标出来，可接 ShortcutRecorder 改键。照 TradingView 的 Keyboard shortcuts 面板（Ctrl/Cmd+/）：分节默认收起，点节名展开；搜索时命中的节自动展开。件只是内容，放进 Dialog 或侧栏由调用方定。",
       "dependencies": [
-        "lucide-react@1.67.0"
+        "lucide-react@1.90.0"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -4595,7 +4595,7 @@
       "title": "Split Button",
       "description": "一个按钮两个动作：左半执行主动作，右半的箭头开一份同类动作的菜单。下单「买入 · 限价」加菜单（市价、条件单），持仓「平仓」加菜单（平一半、反手），顶栏「保存」加菜单（另存为、重命名）。菜单里选了谁、主按钮就换成谁（TradingView 画图工具条的分组按钮那样）由调用方在 onSelect 里改 children 与 onClick。按主动作时整组一起缩，箭头开着时转 180°。改自 Arc split-button（MIT）。",
       "dependencies": [
-        "lucide-react@1.67.0"
+        "lucide-react@1.90.0"
       ],
       "registryDependencies": [
         "@katana/button",
@@ -4629,8 +4629,8 @@
       "title": "Tag Combobox",
       "description": "字段本身是输入框：已选项以小标签排在框里（可换行、可带头像或图标、每个有 ×），光标跟在最后一个标签后面，打字就过滤，命中的字加强。列表每行主文字加可选第二行说明与前缀节点，已选行尾画勾；选或取消后列表不收、输入清空。输入框空着时退格第一次选中最后一个标签、第二次删掉；← → 在标签间移。弹层锚在整个字段上，标签多到换行字段长高时弹层跟着下移。交互参照 Jamie Merrill 的 Multi select combobox，只借交互，样子是我们的。",
       "dependencies": [
-        "lucide-react@1.67.0",
-        "motion@14.9.0"
+        "lucide-react@1.90.0",
+        "motion@15.0.2"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -4665,8 +4665,8 @@
       "title": "Tag Input",
       "description": "在一个输入框里打字成标签：品种代码清单、策略标签、日志检索的关键词。Enter 或逗号收下，重复的（不分大小写）不收、已有的那个跳一下；光标在框头时退格先选中最后一个、再按才删；粘贴「600519, 000001」这类一串一次拆开。normalize 先整理（如转大写），validate 不过的不收、框下写原因，max 封顶。与 AnimatedTags 的分工：那个是在给定的一组里挑，这个是自由输入。改自 Arc tag-input（MIT）。",
       "dependencies": [
-        "lucide-react@1.67.0",
-        "motion@14.9.0"
+        "lucide-react@1.90.0",
+        "motion@15.0.2"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -4700,7 +4700,7 @@
       "title": "Task List",
       "description": "点一行打勾：圆圈填上强调色、对勾一笔画出来、文字被一道线划掉，划完这一行沉到底部，其余行弹簧补位；再点取消，回到原位。学自 rare-ui。",
       "dependencies": [
-        "motion@14.9.0"
+        "motion@15.0.2"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -4736,7 +4736,7 @@
       "title": "Theme Selector",
       "description": "每个主题一张缩略预览（迷你控制台），选中的那张加一圈环，环在选项之间用弹簧滑过去。缩略颜色由调用方传，所以能同时预览别的主题。学自 rare-ui。",
       "dependencies": [
-        "motion@14.9.0"
+        "motion@15.0.2"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -4758,7 +4758,7 @@
       "title": "Time Machine Stack",
       "description": "一摞面板按深度排开，只有最前一张可读；滚轮、拖动、方向键往后翻，前一张飞过观众、后一张补上。回看策略版本史：最前是当前版本，往后是更早的。",
       "dependencies": [
-        "motion@14.9.0"
+        "motion@15.0.2"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -4778,9 +4778,9 @@
       "title": "Tree View",
       "description": "可展开收起的层级列表：数据集目录、品种分类树用它。方向键走、→ 展开、← 收起，单选或多选，展开与选中都可受控。功能参照 Arc，实现原创。",
       "dependencies": [
-        "@ui-sdk/core@0.1.0-beta.17",
-        "@ui-sdk/react@0.1.0-beta.17",
-        "lucide-react@1.67.0"
+        "@ui-sdk/core@0.1.0-beta.25",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "lucide-react@1.90.0"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -4818,7 +4818,7 @@
       "title": "View Switcher",
       "description": "选股器的顶部过滤行：一行可换行的胶囊，每个胶囊是一个字段；点开浮层有标题与垃圾桶（把这个过滤从条上拿掉）、搜索框、预设条件列表（主文字加灰色副标题）、底部「手动设置」（运算符加值）。最后是「+」（按分组列出所有字段，进组再选）与「⋯」（重置全部条件）。照 TradingView 选股器（主会话 2026-11-15 登录态实测），实现原创。字段、运算符、预设与文字都由调用方定义；条件受控，件不过滤数据，调用方用 applyFilters 或自己的方式过滤。",
       "dependencies": [
-        "lucide-react@1.67.0"
+        "lucide-react@1.90.0"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -5004,7 +5004,7 @@
       "description": "找品种的入口（照 OKX 永续页的「市场」组件，2026-11-26 实测）：一个搜索框、一排分类页签（自选 / 全部 / 主流币……由调用方给，每类带自己的行）、下面是当前分类的列表：星标、徽标、代码与全称、最新价、24h 涨跌。点价格或涨跌的列头排序（升、降、回原顺序）；点行回调 onSelect；点星标回调 onToggleFavorite，不触发 onSelect。搜索在当前分类里按代码、名称与别名找。表的版式、价格尾数闪色、列头排序都沿用 Watchlist，不另写一份；数据与文字全由调用方传，包里没有数据源。",
       "dependencies": [
         "@katana-ui/logos@0.6.0",
-        "lucide-react@1.67.0"
+        "lucide-react@1.90.0"
       ],
       "registryDependencies": [
         "@katana/cell-type",
@@ -5304,7 +5304,7 @@
       "title": "Rating Text",
       "description": "分析师评级、技术评级结论的单元格写法：图标加文字，强力买入双上箭头、买入单上箭头、中性等号、卖出单下箭头、强力卖出双下箭头；买入档取涨色、卖出档取跌色（跟 data-updown），中性不着色。照 TradingView 选股器「分析师评级」列（主会话 2026-11-15 登录态实测），实现原创。放进 DataGrid 的 custom 列里用（见 FilterBar 页的选股器）。",
       "dependencies": [
-        "lucide-react@1.67.0"
+        "lucide-react@1.90.0"
       ],
       "registryDependencies": [
         "@katana/cn"
@@ -5341,7 +5341,7 @@
       "title": "Row Actions",
       "description": "所有带品种的行（DataGrid、连板天梯、报价表）与格子（市场热力图）共用的一套：悬停或键盘落到一行时，行右端浮出前几颗无边框图标按钮，浮在行上、不挤列宽；右键（菜单键、Shift+F10）出同一份菜单。件不认识「图表」「自选」，只认 { key, label, icon?, shortcut?, onSelect }，文案与动作都由调用方传；symbolMenu 把标准四项（开图、加自选、新建告警、复制代码，固定次序）拼成这样的数组，调用方的项接在后面。DataGrid、LimitLadder、MarketHeatmap 各有一个可选 prop 接它，不传就没有，旧用法不变。功能参照 TradingView 品种搜索结果行的悬停操作，自选行的细节待核对。样子照连板天梯：按钮无边框、悬停灰底，不加橙色。",
       "dependencies": [
-        "lucide-react@1.67.0"
+        "lucide-react@1.90.0"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -5601,7 +5601,7 @@
       "title": "Ticker Tape",
       "description": "一排品种（徽标 + 代码 + 最新价 + 涨跌幅，可带走势）横向无缝循环滚动：同一排画两遍、CSS 动画平移 -50%，速度按每秒像素算（默认 40）。悬停、聚焦或按右端暂停钮停住；点一项联动。系统「减少动态效果」或 mode=\"static\" 时不动、可横向滚动。布局照 TradingView Ticker Tape 小组件。",
       "dependencies": [
-        "lucide-react@1.67.0"
+        "lucide-react@1.90.0"
       ],
       "registryDependencies": [
         "@katana/change-text",
@@ -5785,8 +5785,8 @@
       "title": "Ai Approval",
       "description": "Agent 动手之前摆出来的一张卡：问题、事实表（标的、方向、数量、理由）、几个选项。选中不是勾单选钮：选中的一项展开铺满，其余收没。高风险动作（真的下单）的选项带 hold，画成 HoldToConfirm，按住填满才批。改自 SmoothUI，hold 是我们加的。",
       "dependencies": [
-        "lucide-react@1.67.0",
-        "motion@14.9.0"
+        "lucide-react@1.90.0",
+        "motion@15.0.2"
       ],
       "registryDependencies": [
         "@katana/button",
@@ -5811,8 +5811,8 @@
       "title": "Ai Artifact",
       "description": "模型产出的东西的框：标题、预览 / 代码两个视图、复制。两个视图沿同一条水平轴走，预览永远在代码左边，所以切换有方向；选中指示块是一个共享元素在页签间滑。改自 SmoothUI。",
       "dependencies": [
-        "lucide-react@1.67.0",
-        "motion@14.9.0"
+        "lucide-react@1.90.0",
+        "motion@15.0.2"
       ],
       "registryDependencies": [
         "@katana/button",
@@ -5835,8 +5835,8 @@
       "title": "Ai Branch",
       "description": "同一个问题重答出的几个版本，用上一个 / 下一个翻，到头绕回；换分支时新的从下面淡入上来；只有一个版本时翻页条不画。复合件。改自 SmoothUI。",
       "dependencies": [
-        "lucide-react@1.67.0",
-        "motion@14.9.0"
+        "lucide-react@1.90.0",
+        "motion@15.0.2"
       ],
       "registryDependencies": [
         "@katana/button",
@@ -5858,7 +5858,7 @@
       "title": "Ai Context Meter",
       "description": "上下文窗口用掉了多少：一个小环加「已用/总量」；越过 80% 变琥珀、越过 95% 变红，几何不变只换色相。悬停、聚焦或点按弹出分项（什么在占窗口）。改自 SmoothUI。",
       "dependencies": [
-        "motion@14.9.0"
+        "motion@15.0.2"
       ],
       "registryDependencies": [
         "@katana/ai-context-model",
@@ -5895,8 +5895,8 @@
       "title": "Ai Conversation",
       "description": "对话的滚动容器：只在读者本来就贴着底部时才跟着往下，往上翻读东西时不拽人；不再跟时冒出「回到最新」药丸。页上是一整段交易助手的演示：问「600519 今天为什么跌」→ 推理 → 调工具 → 带来源的回答 → 一条减仓建议进审批。改自 SmoothUI。",
       "dependencies": [
-        "lucide-react@1.67.0",
-        "motion@14.9.0"
+        "lucide-react@1.90.0",
+        "motion@15.0.2"
       ],
       "registryDependencies": [
         "@katana/button",
@@ -5948,7 +5948,7 @@
       "title": "Ai Diff",
       "description": "一份等人点头的修改：新增行从左往右擦进来，上下文行不动；接受闪一下绿，拒绝闪一下红并把各行收到零高让出版面。交易里用来展示 AI 改了哪些策略参数。改自 SmoothUI。",
       "dependencies": [
-        "motion@14.9.0"
+        "motion@15.0.2"
       ],
       "registryDependencies": [
         "@katana/ai-diff-model",
@@ -5971,7 +5971,7 @@
       "title": "Ai Message",
       "description": "一条消息：气泡加不碍事的动作（复制、重试、赞踩）。动作从气泡自己的边上滑出来，悬停与键盘聚焦都显出，始终挂着只是淡掉，所以行高不跳。助手自带卡片的回合关掉气泡。改自 SmoothUI。",
       "dependencies": [
-        "lucide-react@1.67.0"
+        "lucide-react@1.90.0"
       ],
       "registryDependencies": [
         "@katana/button",
@@ -5991,8 +5991,8 @@
       "title": "Ai Prompt Input",
       "description": "多行自动长高（到 8 行封顶再滚）、回车发送、Shift+回车换行；流式中发送钮变停止；附件一排小标；字数到上限的 80% 才显示计数。中文输入法选词时的回车不发送。改自 SmoothUI。",
       "dependencies": [
-        "lucide-react@1.67.0",
-        "motion@14.9.0"
+        "lucide-react@1.90.0",
+        "motion@15.0.2"
       ],
       "registryDependencies": [
         "@katana/ai-core",
@@ -6029,7 +6029,7 @@
       "title": "Ai Reasoning",
       "description": "可折叠的推理过程：摘要行只在模型真在想的时候有流光；结束后停一拍自动收起并报耗时。手动开合过就不再替你决定。改自 SmoothUI。",
       "dependencies": [
-        "lucide-react@1.67.0"
+        "lucide-react@1.90.0"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -6063,7 +6063,7 @@
       "title": "Ai Response",
       "description": "流式的助手文字：词到了才进场（淡入、去模糊、上移 2px），不是定时器逐字打；正文里的 [n] 换成行内引用小标，直接用 WebSearchCitation。切词用 Intl.Segmenter，中文也一词一词进。改自 SmoothUI。",
       "dependencies": [
-        "motion@14.9.0"
+        "motion@15.0.2"
       ],
       "registryDependencies": [
         "@katana/ai-response-model",
@@ -6086,7 +6086,7 @@
       "title": "Ai Suggestions",
       "description": "提示词建议的药丸：对话的空态与回答后的追问一行。从中间向两边错开进场，因为这些是同等分量的备选，不是从左到右的优先级。改自 SmoothUI。",
       "dependencies": [
-        "motion@14.9.0"
+        "motion@15.0.2"
       ],
       "registryDependencies": [
         "@katana/button",
@@ -6108,7 +6108,7 @@
       "title": "Ai Task List",
       "description": "Agent 要走完的一份计划，只读：每一步是 排队 / 进行中 / 完成 / 失败，可带一层子步骤与小注。表头计数从任务派生；完成的行安静下来，进行中的行有流光下划线。与 TaskList（人来勾的清单）是两回事。改自 SmoothUI。",
       "dependencies": [
-        "motion@14.9.0"
+        "motion@15.0.2"
       ],
       "registryDependencies": [
         "@katana/ai-task-model",
@@ -6144,8 +6144,8 @@
       "title": "Ai Tool Call",
       "description": "一次工具调用，默认一行：名字、右侧小注、状态环。环是一个会变脸的东西：排队呼吸、运行缺一口并转、成功画对勾、失败画叉。参数与结果展开才看。改自 SmoothUI。",
       "dependencies": [
-        "lucide-react@1.67.0",
-        "motion@14.9.0"
+        "lucide-react@1.90.0",
+        "motion@15.0.2"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -6314,7 +6314,7 @@
       "title": "Running Now",
       "description": "标题栏或状态栏上的一颗胶囊，写「3 个在跑 · 2 个要你」（有要你的前面的点是 warn 色）；点开是任务清单，每行写进度环、标题、当前步与「第几 / 共几步」，一个图标钮：在跑的暂停、暂停的继续、要你的打开；点行本身也打开。行的次序不跟着状态变、行固定 52px；底下可选「打开任务」。很窄时胶囊只写数字（读屏名仍是全文）。弹层是我们的 Popover。功能参照 affectUI 的 Running Now（affectui.com/components/running-now，2026-11-23 读；Pro 件，页上没写许可证：只读说明、实现原创，不装它的 registry）。演示数据是示例。",
       "dependencies": [
-        "lucide-react@1.67.0"
+        "lucide-react@1.90.0"
       ],
       "registryDependencies": [
         "@katana/button",
@@ -6335,7 +6335,7 @@
       "title": "Smart Recommendation",
       "description": "Agent 给一个建议（options 的第一项是推荐）：写理由、来源与置信度（0–3 格，旁边写成字，不只靠格子）；「其他选项」是一个单选菜单，换了就显示那一项；「采用」把人选的回调出去，之后换成「已采用」与「撤销」。标题本身是开合钮（aria-expanded），默认展开。模型输出只是带来源的建议，人接受才生效，件不替人采用。菜单是我们的 DropdownMenu。功能参照 affectUI 的 Smart Recommendation（affectui.com/components/smart-recommendation，2026-11-23 读；页上标 MIT，这里也只学功能，代码原创）。演示数据是示例。",
       "dependencies": [
-        "lucide-react@1.67.0"
+        "lucide-react@1.90.0"
       ],
       "registryDependencies": [
         "@katana/button",
@@ -6387,7 +6387,7 @@
       "title": "Kinetic Type Scroll",
       "description": "随滚动，一道「波」从第一个词走到最后一个词：波峰上的词放大、拉开字距、上浮、变亮，过了就回落；字体是可变字体时还能随之变粗（给 weightRange）。标题与分段大字用。",
       "dependencies": [
-        "motion@14.9.0"
+        "motion@15.0.2"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -6408,7 +6408,7 @@
       "title": "Perspective Text 3d",
       "description": "文字摆在一个 3D 平面上，词或行沿 Z 轴错开深度；整个平面随滚动进度、指针位置倾斜（driver），或固定一个角度。大标题的装饰。",
       "dependencies": [
-        "motion@14.9.0"
+        "motion@15.0.2"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -6428,7 +6428,7 @@
       "title": "Ransom Note",
       "description": "文字像从报纸上剪下的纸片：每个字有自己的字体、底色、倾斜与大小，由种子决定（同种子同文字同排布）；可以飞进来拼好，或一直轻轻抖。纯装饰，与交易数据无关，给空状态和品牌页用；纸色与字体都取我们的 token。",
       "dependencies": [
-        "motion@14.9.0"
+        "motion@15.0.2"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -6466,7 +6466,7 @@
       "title": "Scroll Reveal Paragraph",
       "description": "一段话随滚动一个词一个词地亮起来：每个词叠两层，底层是暗字，上层按滚动进度的一小段从 0 渐到 1。适合长篇研报摘要、说明页的导读。在某个滚动容器里滚时传 container。",
       "dependencies": [
-        "motion@14.9.0"
+        "motion@15.0.2"
       ],
       "registryDependencies": [
         "@katana/cn"
@@ -6485,7 +6485,7 @@
       "title": "Shine Text",
       "description": "一道高光循环扫过文字：背景渐变裁进字形，再平移。AI 在分析、数据在加载这类「进行中」的文字用它；底色默认次要文字色，高光默认主文字色，都可传 token。",
       "dependencies": [
-        "motion@14.9.0"
+        "motion@15.0.2"
       ],
       "files": [
         {
@@ -6514,7 +6514,7 @@
       "title": "Text Morph",
       "description": "把一串字变成另一串：按字（或词）对比，两边都有的沿用同一个 key、用布局动画滑到新位置，没了的缩着出去，新来的弹着进来。价格 106,977.4 变 107,011.0 时没变的位置不动；订单状态词整个换。",
       "dependencies": [
-        "motion@14.9.0"
+        "motion@15.0.2"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -6535,7 +6535,7 @@
       "title": "Text Reveal",
       "description": "文字一块一块进场：整段、按行、按词或按字，从上下左右某一侧来，可带一点模糊与缩放，按顺序、从中间向外或从两头向中间错峰。SmoothUI 的 17 个文字进场原件（blur-out-up、bottom-up-letters、per-word-crossfade、soft-blur-in、stagger-from-center、mask-reveal-up 等）是同一个机制的不同参数，这里合成一个件：preset 取原件的参数，再改任一项就是自己的变体。新闻标题进场、结论句出现都用它。",
       "dependencies": [
-        "motion@14.9.0"
+        "motion@15.0.2"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -6555,7 +6555,7 @@
       "title": "Text Swap",
       "description": "一句话换成下一句：旧的出、新的进。fade-through（Material 淡入淡出）、axis-x（向左滑出、从右滑入）、axis-z（缩放与景深）、word-cut（逐词硬切的阶梯）、slide-right（整句从左滑入、词依次显现）五种换法，对应 SmoothUI 的 fade-through、shared-axis-x/y/z、short-slide-right。自己轮播，或给 index 由外面控制（切换视图时让标签跟着换）。",
       "dependencies": [
-        "motion@14.9.0"
+        "motion@15.0.2"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -6592,7 +6592,7 @@
       "title": "Wave Text",
       "description": "每个字依次上下起伏，一道波在文字里循环走，表示「正在实时」。起伏高度、一个周期的时长、字与字的间隔都可调。",
       "dependencies": [
-        "motion@14.9.0"
+        "motion@15.0.2"
       ],
       "registryDependencies": [
         "@katana/split"
@@ -6611,7 +6611,7 @@
       "title": "Word Build",
       "description": "一句话一个词一个词地搭起来，停一会儿，整句退场，再搭下一句。from=\"right\" 是新词从右边进来、把一行推到居中（SmoothUI kinetic-center-build）；from=\"top\" 是新词从上方落下、叠成一列（short-slide-down）。适合一句话的市场摘要、AI 的一行结论。",
       "dependencies": [
-        "motion@14.9.0"
+        "motion@15.0.2"
       ],
       "registryDependencies": [
         "@katana/cn"
@@ -6643,7 +6643,7 @@
       "title": "Shader Reveal",
       "description": "视图切换时，一层 WebGL 着色器的光带扫过，遮住的那一刻换内容，播完淡去；八种变体（noise、zoom、circle、wipe、luma、planetary、stripes、push）共用一个件。适用持仓、订单、成交这类整块视图的切换；表格里的行刷新不要用。颜色取主题 token，WebGL 不可用或标签页隐藏时退回普通淡入淡出。",
       "dependencies": [
-        "motion@14.9.0"
+        "motion@15.0.2"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -6879,7 +6879,7 @@
       "title": "Holographic Foil",
       "description": "一张带全息箔的卡：条纹箔层随指针（或设备倾斜）漂移、色相偏转，上面掠过一道柔光，整张卡轻微 3D 倾斜；四种箔（prism、aurora、gold、oil），颜色全由 token 混出。适合年度最佳策略、里程碑这类奖牌卡；不进盯盘界面。",
       "dependencies": [
-        "motion@14.9.0"
+        "motion@15.0.2"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -6900,7 +6900,7 @@
       "title": "Magnetic Field",
       "description": "指针靠近时，区域里的元素按弹簧被吸、被推或绕着转，离得越近越强；传 items 时件自己把每个元素放进弹簧容器，也可以给子元素加 data-magnetic。只在有精细指针的设备上启用。适合首页的板块标签云；不进有点击目标的操作区（会让人点不准）。",
       "dependencies": [
-        "motion@14.9.0"
+        "motion@15.0.2"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -6920,7 +6920,7 @@
       "title": "Parallax Layers",
       "description": "多层内容随滚动（可选再随指针）按各自的深度错位移动，每层可加模糊与透明度；container 指向滚动容器时跟它滚。适合首页头图、章节引子；数据、表格不放进去。深度 0 不动，1 动得最多。",
       "dependencies": [
-        "motion@14.9.0"
+        "motion@15.0.2"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -6957,7 +6957,7 @@
       "title": "Scroll Image Reveal",
       "description": "图片随滚动进度揭开：擦除、帘子、圆形、百叶、缩放五种遮罩，里面的图再做反向视差；once 时揭开后不再合上。适合首页、策略介绍页配图；盘中界面里的图表不用它。必须写 alt。",
       "dependencies": [
-        "motion@14.9.0"
+        "motion@15.0.2"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -6979,7 +6979,7 @@
       "title": "Svg Clip Mask",
       "description": "内容按一条 objectBoundingBox 路径（内置 blob、拱、菱形、波浪，或自定义）裁成异形；可循环变形、随滚动换形、悬停换形。变形的路径要有相同的命令结构。适合头像、封面图的异形裁切；数据图表不裁。",
       "dependencies": [
-        "motion@14.9.0"
+        "motion@15.0.2"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -7000,7 +7000,7 @@
       "title": "Svg Draw On Scroll",
       "description": "SVG 路径的笔画长度跟滚动进度走，多条路径依次画；marker 挂在笔尖，位置由路径本身的几何算出。适合策略复盘页的权益曲线入场、引导页的路线图；曲线要读数时用 EquityCurve。",
       "dependencies": [
-        "motion@14.9.0"
+        "motion@15.0.2"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -7039,7 +7039,7 @@
       "title": "Dither Image",
       "description": "把图片按 Bayer、Atkinson、Floyd-Steinberg 或阈值算法量化成 2 到 8 档，画成像素块；档位色默认取主题的墨色与底色，也可传色阶。progressive 时滚进视口再自上而下擦出。适合首页、文档的像素风配图；图要允许跨域读取。",
       "dependencies": [
-        "motion@14.9.0"
+        "motion@15.0.2"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -7061,7 +7061,7 @@
       "title": "Pixel Brush Canvas",
       "description": "在小网格上画像素画：铅笔、橡皮、填充、直线、矩形，撤销最多 50 步，自带色板与工具条（showTools）。键盘可用：方向键移动，空格落笔，B、E、G 切笔，Ctrl 或 Cmd 加 Z 撤销。所有文案走必填的 labels。适合给头像、策略图标做像素风小图；不是通用绘图工具。",
       "dependencies": [
-        "motion@14.9.0"
+        "motion@15.0.2"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -7083,7 +7083,7 @@
       "title": "Morph Icon",
       "description": "图标的线条与形状在两个状态间补间：侧栏收展、列表与网格、菜单与叉、搜索放大、播放与停止、勾选方块。改自 SmoothUI（MIT）。",
       "dependencies": [
-        "motion@14.9.0"
+        "motion@15.0.2"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -7104,7 +7104,7 @@
       "title": "Folder Reveal",
       "description": "一个合着的文件夹，悬停（或点击）时前盖翻开、里面几张卡扇形展开。装饰件：适用首页、营销页里「一组东西收在一起」的示意；不进交易主界面。",
       "dependencies": [
-        "motion@14.9.0"
+        "motion@15.0.2"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -7126,7 +7126,7 @@
       "title": "Glass Card",
       "description": "毛玻璃底、内沿高光、随指针的镜面高光，悬停轻轻抬起。装饰件：适用压在图片或渐变上的首页、营销页卡片；压在纯色底上没有意义，不进交易主界面。没有搬原件的 SVG 折射环。",
       "dependencies": [
-        "motion@14.9.0"
+        "motion@15.0.2"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -7164,7 +7164,7 @@
       "title": "Gooey Popover",
       "description": "圆钮点开，一块「液体」从圆钮里长出来变成内容面板，收起时缩回去；SVG goo 滤镜只画形状，文字在滤镜上层不糊。装饰件：适用首页、营销页的小彩蛋式入口；交易主界面的弹层用 Popover。",
       "dependencies": [
-        "motion@14.9.0"
+        "motion@15.0.2"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -7185,7 +7185,7 @@
       "title": "Morph Surface",
       "description": "一颗小药丸点开后自己长成一张面板，宽、高、圆角一起弹簧过渡；点外面或按 Esc 收回。装饰件：适用首页浮在页面一角的「问 AI」入口；交易主界面提问走命令面板或 AI 输入件。",
       "dependencies": [
-        "motion@14.9.0"
+        "motion@15.0.2"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -7206,7 +7206,7 @@
       "title": "Tilt Card",
       "description": "指针在卡上移动时，卡跟着转（最多 12 度），一道高光跟着走，可选让带 data-tilt-depth 的子元素按深度错位出视差。装饰件：适用首页、营销页的功能卡；行情与下单区要稳，不进交易主界面。",
       "dependencies": [
-        "motion@14.9.0"
+        "motion@15.0.2"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -7283,7 +7283,7 @@
       "title": "Change Summary",
       "description": "周报、日报、看板顶上的「这段时间变了什么」：灰底托盘，头一行图标、标题、区间；每个指标一行写名字与变化的文字（调用方写好，如「1.12 → 1.38」）和方向箭头。好坏与涨跌分开：回撤变大是 bad，箭头照样朝上，颜色走状态色（ok / danger），不用涨跌色。用 dl，读屏把变化和指标名一起读，箭头是装饰。功能参照 affectUI 的 Change Summary（affectui.com/components/change-summary，2026-11-23 读；页上标 MIT，这里也只学功能，代码原创）。演示数据是示例。",
       "dependencies": [
-        "lucide-react@1.67.0"
+        "lucide-react@1.90.0"
       ],
       "registryDependencies": [
         "@katana/cn"
@@ -7320,7 +7320,7 @@
       "title": "Decimal Field",
       "description": "价格、数量的输入框：值是十进制字符串（不经浮点），按品种的最小变动价位或最小下单量走一格；右边可选 − / + 两个图标按钮，↑ / ↓ 走一格、Shift 十格。",
       "dependencies": [
-        "lucide-react@1.67.0"
+        "lucide-react@1.90.0"
       ],
       "registryDependencies": [
         "@katana/button",
@@ -7402,7 +7402,7 @@
       "title": "Event Calendar Cells",
       "description": "EventCalendar 的表格部分：四个类别的列集、一行的单元格、重要程度格条、经济事件的详情行。",
       "dependencies": [
-        "lucide-react@1.67.0"
+        "lucide-react@1.90.0"
       ],
       "registryDependencies": [
         "@katana/cell-type",
@@ -7485,7 +7485,7 @@
       "description": "照 TradingView 日历的布局（主会话 2026-11-15 登录态实测）：导航行（今天、选日期、按周翻页、范围文字、时区读数），周条（周一到周日七张日卡，列出当天各类别条数，点卡选日），类别药丸（经济 / 财报 / 分红 / IPO，给了哪类数据才有哪个），重要性单开关（只看高重要）、经济类别下拉（12 类，单选）、国家选择框（模态：搜索、全球与前 20 预设、按地区分组两列复选、取消 / 应用）。经济表：日期分隔行粘顶、数字列名写在它右侧；同一时间同一国家的事件合并；实际值加粗不上涨跌色；点开一行看说明、来源、历史值小图、下次发布（比 TradingView 多的部分）。财报表：时段图标 + 时间、徽标、代码、公司名，预期 / 实际 EPS 与营收，EPS 意外与营收意外（只有这两列上涨跌色），市值，币种小字，行下可选「财报材料 / 电话会」。分红、IPO 各有自己的列。数据、现在、时区、文字都由调用方传。",
       "dependencies": [
         "@internationalized/date@3.12.4",
-        "lucide-react@1.67.0"
+        "lucide-react@1.90.0"
       ],
       "registryDependencies": [
         "@katana/button",
@@ -7511,7 +7511,7 @@
       "title": "Experiment Card",
       "description": "两到五组参数或两个策略的回测对比：头一行标题、状态、小注；指标切换（只有一个指标不画）；每组一行写徽标字母、名字（基准、领先各一个小标）、当前指标的值、值条、相对基准的变化（好坏色加箭头，越小越好的指标变小才是好）、样本数与置信度。点一行或 Space 选为胜者，再点撤回；选了胜者底栏出动作按钮。卡一直展开，不做悬停才展开。指标方向与数值写法由调用方给。功能参照 affectUI 的 Experiment Card（affectui.com/components/experiment-card，2026-11-23 读；Pro 件，页上没写许可证：只读说明、实现原创，不装它的 registry）。演示数据是示例。",
       "dependencies": [
-        "lucide-react@1.67.0"
+        "lucide-react@1.90.0"
       ],
       "registryDependencies": [
         "@katana/button",
@@ -7824,7 +7824,7 @@
       "title": "Market Heatmap Toolbar",
       "description": "MarketHeatmap 的工具条：数据集、大小、颜色、分组（下拉或分段），全屏，显示开关，「在选股器打开」。",
       "dependencies": [
-        "lucide-react@1.67.0"
+        "lucide-react@1.90.0"
       ],
       "registryDependencies": [
         "@katana/market-heatmap-types",
@@ -7903,7 +7903,7 @@
       "title": "Parallel Attempts",
       "description": "一次参数扫描的几组同时跑：每组一行写名字、参数说明、进度条、状态（运行中写当前步，跑完写分数、小注与耗时，失败写原因），跑完且分最好的标「最优」。每个跑完的行有一个「用这组」单选，默认选中最优，点别的就改选。分数方向可配（lowerIsBetter），不写花费。进度条只是装饰，信息都在字里。功能参照 affectUI 的 Parallel Attempts（affectui.com/components/parallel-attempts，2026-11-23 读；Pro 件，页上没写许可证：只读说明、实现原创，不装它的 registry）。演示数据是示例。",
       "dependencies": [
-        "lucide-react@1.67.0"
+        "lucide-react@1.90.0"
       ],
       "registryDependencies": [
         "@katana/chart-kit",
@@ -8155,7 +8155,7 @@
       "title": "Robustness Gate",
       "description": "一组判定条：每条一行写名字、实测值、比较符号与阈值、一根小条（条长是实测值、一道刻线是阈值）与通过状态；全部通过才过门，有一条失败或没测出来就不过（未知不当通过放行）。阈值、比较方向（≥ ≤ > <）与数值写法全由调用方传，件里没有任何写死的数字。状态用文字加图标，不只靠颜色。新做；设计卡在 KATANAview 的 RobustnessGate。",
       "dependencies": [
-        "lucide-react@1.67.0"
+        "lucide-react@1.90.0"
       ],
       "registryDependencies": [
         "@katana/chart-kit",
@@ -8340,7 +8340,7 @@
       "title": "Walk Forward Matrix",
       "description": "步进（Walk-Forward）优化的窗口表：每个窗口一行——样本内与样本外区间、这个窗口里选中的参数、样本外收益、通过与否，行首一条共用时间轴的小条（灰是样本内、亮而高是样本外），锚定模式样本内条都从同一处起，滚动模式整条后移。底部汇总通过窗口、样本外盈利占比、样本内与样本外年化与步进效率（样本外年化 ÷ 样本内年化；年化取各窗口的平均，不把重叠的样本内区间复利）。锚定与滚动各一套窗口由调用方给，件里切换；「通过」的判据是调用方的策略。新做。",
       "dependencies": [
-        "lucide-react@1.67.0"
+        "lucide-react@1.90.0"
       ],
       "registryDependencies": [
         "@katana/chart-kit",
@@ -8895,7 +8895,7 @@
       "title": "Cn Trading Date Picker",
       "description": "只能选交易日的日期选择：日期按钮点开日历（沿用 DateTimeInput 的日历皮肤，行为底座是 UI SDK 的 Calendar），休市的日子灰着点不了；两侧的按钮直接跳到上一个 / 下一个交易日（跳过周末与长假）。交易日历由调用方传，可以是一组 YYYY-MM-DD（数组或 Set），也可以是判定函数；包里不带日历数据，也不读时钟。min / max 圈出能选的范围，前后按钮到边界禁用。",
       "dependencies": [
-        "lucide-react@1.67.0"
+        "lucide-react@1.90.0"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -8932,8 +8932,8 @@
       "description": "拼面板用的数据表：TanStack Table 管排序、列宽、顺序、显隐，虚拟滚动只画看得见的行；列声明一个类型（价格、数量、盈亏、涨跌幅、方向、时间、品种……），格式化、对齐、着色、排序由类型给。列的状态受控（调用方存）；应用的能力经 DataGridHost 注入。",
       "dependencies": [
         "@tanstack/react-table@9.3.1",
-        "@tanstack/react-virtual@3.14.25",
-        "lucide-react@1.67.0"
+        "@tanstack/react-virtual@3.14.34",
+        "lucide-react@1.90.0"
       ],
       "registryDependencies": [
         "@katana/button",
@@ -9124,7 +9124,7 @@
       "title": "Series Explorer",
       "description": "盈亏探索积木：一排 KPI 瓦片（SparkTile），点一张展开成下面的图面板；面板顶上是指标页签、区间切换、对比上一期、右上三件，图是该指标的序列（柱或线），下面是刷选条；顶行可以对账（期初到期末、差额、灯加词），页脚来源行。交互参照 Arc 的 Metric explorer，样子与内容照设计稿 IntradayPnL、PnLLedger、EquityCurve 三张卡。",
       "dependencies": [
-        "lucide-react@1.67.0"
+        "lucide-react@1.90.0"
       ],
       "registryDependencies": [
         "@katana/brush-chart",
@@ -9184,7 +9184,7 @@
       "title": "Attribution Bars",
       "description": "今天（或选中区间）的钱从哪来：工作台顶行（宽体标题、维度与区间分段、表格 / 导出），点阵元信息与列头，每行编号加零轴条形（正在右、负在左，条是点阵纹理不用红绿，只有数字用涨跌色），已平仓的行整行删除线并在名称后挂点阵小标签，元信息行下面一行汇总（合计大号左带 2px 强调竖条，正负贡献小一号）；按 |贡献| 正负分组降序，超过 7 项折「其他 ×n」，费用·税永远在最底。对设计稿的 PnLAttribution 卡（卡明写不用瀑布图），语言同 SeriesExplorer。",
       "dependencies": [
-        "lucide-react@1.67.0"
+        "lucide-react@1.90.0"
       ],
       "registryDependencies": [
         "@katana/chart-kit",
@@ -9242,7 +9242,7 @@
       "title": "Panel Frame",
       "description": "所有工作台面板共用的外框：标题栏（联动色点、标题、当前对象、工具条、右侧动作）、内容区、可折叠、焦点四角括号。面板自己不画边框与阴影。",
       "dependencies": [
-        "lucide-react@1.67.0"
+        "lucide-react@1.90.0"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -9264,7 +9264,7 @@
       "title": "Status Bar",
       "description": "顶栏、底栏的分段模型：左 / 中 / 右三段，每段一组项（点阵键名、值、状态灯、可点）；项由数据声明，宽度不够时按优先级收进「…」。实盘项有琥珀框、不可收起。",
       "dependencies": [
-        "lucide-react@1.67.0"
+        "lucide-react@1.90.0"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -9294,7 +9294,7 @@
       "title": "Workspace Tabs",
       "description": "顶层工作区标签条：当前标签凹陷、底部橙线用弹簧滑过去，右侧快捷键提示，最右「+」新建；放不下的标签收进末尾的「…」下拉（当前标签始终可见），拖动或 Alt+方向键排序，双击或 F2 改名。宿主给数据与回调。",
       "dependencies": [
-        "lucide-react@1.67.0"
+        "lucide-react@1.90.0"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -9320,8 +9320,8 @@
       "title": "News Feed",
       "description": "快讯与要闻的流：列表（时间、来源、标题、相关品种胶囊、重要标记）与卡片网格（来源 + 时间、标题、两行摘要、胶囊）两种排法；顶上频道分段、来源多选、关键词搜索、暂停。新到的不打断阅读：在顶部且没暂停时淡入插入，否则出「n 条新消息」，点了才插入。功能参照 TradingView News Flow 帮助页（只读到：新闻集中在一处、可设多种过滤）与 uiarc.dev 的卡片结构（待核对），实现原创。演示数据是虚构的。",
       "dependencies": [
-        "@tanstack/react-virtual@3.14.25",
-        "lucide-react@1.67.0"
+        "@tanstack/react-virtual@3.14.34",
+        "lucide-react@1.90.0"
       ],
       "registryDependencies": [
         "@katana/button",
@@ -9385,7 +9385,7 @@
       "title": "Decision Queue",
       "description": "产品底线「Agent 输出只是带来源的建议，人接受后才生效」的界面：每张卡写建议动作、对象、理由摘要、置信与依据、来源链接、生成时间、过期倒计时，按钮 接受 / 拒绝 / 稍后，回调由调用方给。接受用按住确认（HoldToConfirm），单击不触发。队列按 待处理 / 已接受 / 已拒绝 / 已过期 筛选；已处理的收成一行（结果、谁、何时），点开看全文。件不改状态：回调后由调用方把条目状态改了再传回来。卡片照 uiarc（待核对）、一行记录照 TradingView 告警列表的读法，实现原创。演示数据是虚构的。",
       "dependencies": [
-        "lucide-react@1.67.0"
+        "lucide-react@1.90.0"
       ],
       "registryDependencies": [
         "@katana/button",
@@ -9417,7 +9417,7 @@
       "title": "Hypothesis Ledger",
       "description": "研究「地缘与国内利益结构 → 货币与信用流向 → 购买力与利润再分配 → 资产定价」这类框架用的面板。每条假说一行、可展开：命题、所属传导层（国家战略 / 信用供给 / 财政分配 / 跨境流动 / 产业承接 / 利润归属 / 资产配置 / 避险）、状态（待验证 / 有支持 / 被否定 / 过期）、提前写好的失败条件与检验期限（到期倒计时，过了期限的待验证项自动标过期）、证据列表（学者观点 / 政策原文 / 数据 / 财报，各带发布时间、来源链接、支持或反对）、关联品种或资产。顶上按层与状态筛选；同一面板可切「观察表」：传导层 × 核心证据 × 最容易混淆的地方。学者观点、已发生的政策与资金变化、我们的假说分开放，不混排。件不改状态，由调用方写回。字段按用户 2026-11-15 给的框架，对设计稿 HypothesisLedger 卡的功能（假设账、证据与反例）重写；样子照 TradingView 告警列表的读法，实现原创。演示数据是虚构的。",
       "dependencies": [
-        "lucide-react@1.67.0"
+        "lucide-react@1.90.0"
       ],
       "registryDependencies": [
         "@katana/chip-group",
@@ -9447,7 +9447,7 @@
       "title": "System Monitor",
       "description": "一眼看出交易系统是否正常：顶上连接状态条（每个连接 / 交易所 API / 行情源 / 引擎一盏灯 + 名称 + 状态字 + 延迟 + 最后心跳，异常的排前面）；延迟与错误率小图（SparkTile）；策略实例表（名称、账户、品种、状态、持仓、今日盈亏、额度占用条、最后一笔，行尾启停按钮由调用方回调）；事件流（按严重程度着色，可按类别与严重程度筛）。急停放面板头，按住确认。没有数据的块写「未连接」。功能参照 NinjaTrader 8 Control Center 的 Strategies 页签（2026-11-15 读到列与启停操作）与 Hummingbot 状态文档（2026-11-15 读到连接状态与错误信息；策略状态字段该页没写，待核对），实现原创。演示数据是虚构的。",
       "dependencies": [
-        "lucide-react@1.67.0"
+        "lucide-react@1.90.0"
       ],
       "registryDependencies": [
         "@katana/button",
@@ -9525,8 +9525,8 @@
       "title": "Transmission Chain",
       "description": "研究「谁创造资金 → 谁先取得购买力 → 经过什么通道 → 用于什么 → 谁获得收入与利润 → 哪类资产拥有收益权」这类传导框架的有向图：节点是传导环节，边是传导关系，每条边有验证状态（未检验 / 有证据支持 / 证据反对 / 部分成立）与证据计数，边上的标签写状态图标与「支 n 反 n」。点边，右侧出这条判断的失败条件与证据列表（每条证据有立场，并标来源类别：学者观点 / 政策与资金变化 / 数据 / 财报）；点节点，列出它的上下游边，不挨着的边淡出。支持沿链回到上游的反馈边（如资产价格经抵押品与再融资回到信用）。布局用 dagre（MIT，一层一层排，环由它先反转再还原），滚轮缩放、拖动平移、一键适应。状态色：支持 = 涨色、反对 = 跌色、部分 = 琥珀点划线、未检验 = 灰虚线，状态另有图标与状态字，不只靠颜色；橙色不画数据，不用蓝。画法参照 TradingView 的缩放与平移手感；证据行与数据类型同 HypothesisLedger（HypothesisEvidence，样式用它的 k-hl-ev）。演示数据（状态与证据条数）是编的，页上与证据行都写明。",
       "dependencies": [
-        "@dagrejs/dagre@3.1.3",
-        "lucide-react@1.67.0"
+        "@dagrejs/dagre@3.1.5",
+        "lucide-react@1.90.0"
       ],
       "registryDependencies": [
         "@katana/button",
@@ -9681,7 +9681,7 @@
       "title": "Symbol Search",
       "description": "品种搜索：输入框、市场分段、结果列表；空查询先列最近搜索。焦点在图表这类容器里直接打字（useTypeToSearch）就弹出 SymbolSearchDialog，框里带着打的字。每行 SymbolMark 徽标 + 代码 + 名称与类型标签 + 右侧交易所，命中段加粗提亮。↑↓ 走行、回车选中、Esc 关。数据与搜索都由调用方传（onQuery 可异步，换词时上一次 abort），组件不带行情。功能参照 TradingView 图表的品种搜索（2026-11-18 实测），实现原创。",
       "dependencies": [
-        "lucide-react@1.67.0"
+        "lucide-react@1.90.0"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -9712,7 +9712,7 @@
       "title": "Panel Tabs",
       "description": "一个面板格子里叠几个组件，各一个页签（照 OKX 交易页每个面板顶上的页签栏，2026-11-19 实测）：文字页签、当前页签底下一道线；悬停或聚焦页签出「×」移除；末尾「+」打开添加组件；放不下的收进「…」下拉且当前页签始终可见；栏右端是这个面板自己的动作（设置、浮窗）。拖动或 Alt+方向键排序，拖出去的页签带 PANEL_TAB_MIME，跨面板的落点由宿主接。智能的部分：每个页签声明自己的 kind 与 tools，栏上只显示当前页签的工具（K 线是品种、周期、指标、画线；表是筛选、列、导出），切页签工具跟着换；一行放不下时工具落到第二行，页签不被挤掉；「+」把当前页签的 kind 带给宿主，目录按它推荐；页签可带状态点与当前对象。与 PanelFrame（一个面板一个固定标题）并存，两种做法都支持。宿主给数据与回调。",
       "dependencies": [
-        "lucide-react@1.67.0"
+        "lucide-react@1.90.0"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -9735,7 +9735,7 @@
       "title": "Component Catalog",
       "description": "PanelTabs 的「+」打开的目录（照 OKX 的「添加组件」抽屉，2026-11-19 实测）：标题与「重置布局」、一句说明、搜索框、类别页签，下面按类别分组的卡片，每张一个缩略图加名字；已在工作区里的打勾，当前品种用不了的置灰并写明原因；卡片可拖（带 CATALOG_ITEM_MIME）。variant=\"menu\"（2026-11-26，OKX 页签栏「+」垂下来的清单）是紧凑样式：没有标题、搜索与类别页签，每类一个可折叠标题，每行名字加右边的「+」，已添加的与不可用的置灰、悬停或聚焦时用提示说明原因（已添加写 labels.inUse，不可用写条目自带的 unavailable）。我们加的：搜索（名字与别名）、最前面一组「推荐」：宿主按当前品种与市场包标 recommended，或组件自己声明 pairsWith（适合放在哪种组件旁边），传入 context（当前页签的 kind）后自动推荐，已在用的不再推荐。点卡片回调 onToggle（加或移除）。没给缩略图时按 kind 画一张示意。只是目录本身，放进 Sheet 还是侧栏由宿主定。",
       "dependencies": [
-        "lucide-react@1.67.0"
+        "lucide-react@1.90.0"
       ],
       "registryDependencies": [
         "@katana/button",
@@ -9796,7 +9796,7 @@
       "title": "Reason Group List",
       "description": "复盘啦「涨停原因」对照（#11）：顶上一排原因芯片（ChipGroup，多选，不选是全部，芯片写家数）；下面是 DataGrid（treegrid）：组头行（展开箭头、粗体原因、次要灰的家数与「最高 N 板」，底色 selectable 组底色），展开后是组内个股（徽标 + 代码 + 名称、连板、涨跌幅、首封、封单、成交额、其他原因 Tag）。分组与次序照调用方给的，件不归类、不排序。",
       "dependencies": [
-        "lucide-react@1.67.0"
+        "lucide-react@1.90.0"
       ],
       "registryDependencies": [
         "@katana/change-text",
@@ -9826,7 +9826,7 @@
       "title": "Board Strength Rank",
       "description": "开盘啦「板块强度」对照（#11）：DataGrid 一行一个板块，按调用方给的强度从高到低（同分保持传入次序）：名次（粗体）与名次变化（▲n 升、▼n 降、新上榜，跟上一期名次比）、板块名、强度数值、行内强度线（Sparkline line 画法、96 × 20、不交互）、涨停只数、涨跌幅。强度口径不在件里。",
       "dependencies": [
-        "motion@14.9.0"
+        "motion@15.0.2"
       ],
       "registryDependencies": [
         "@katana/change-text",
@@ -9884,7 +9884,7 @@
       "title": "Positions Table",
       "description": "账户四件之一（#104，#103 持仓监控的表）：一行一个持仓，列出品种、方向（多 / 空，文字）、数量、开仓均价、标记价、强平价、强平距离（% 加进度条）、未实现盈亏（金额与 %）、保证金与杠杆；行内「平仓」「止盈止损」只发回调；表尾合计。强平距离近于调用方给的阈值（liquidationWarnPct）时整格换警示色并带图标，再近一半是危险档。同页的 PositionsOrdersTabs 把持仓表与委托表摆进同一个页签外壳。件不认识交易所，不下单。",
       "dependencies": [
-        "lucide-react@1.67.0"
+        "lucide-react@1.90.0"
       ],
       "registryDependencies": [
         "@katana/button",
@@ -9920,7 +9920,7 @@
       "title": "Orders Table",
       "description": "账户四件之一（#104）：一行一张在途委托：品种、方向（买 / 卖，文字）、类型（限价 / 市价 / 条件）、价格、数量、已成交（数量加进度条）、状态、时间；行内「撤单」；价格旁铅笔进入行内改价：回车提交 onAmend(order, price)，Esc 或失焦取消；表上方「全部撤单」发 onCancelAll(还能撤的单)。市价单与撤单中的单不能改价。件不下单，只发回调。",
       "dependencies": [
-        "lucide-react@1.67.0"
+        "lucide-react@1.90.0"
       ],
       "registryDependencies": [
         "@katana/button",
@@ -10001,7 +10001,7 @@
       "title": "Derivatives",
       "description": "永续合约的「交易数据」（OKX 永续页，XartLab/KatanaUI#245）：六张卡的网格，每张自己的标题、信息提示与周期按钮。持仓量及成交量（成交量柱在左轴、持仓量线在右轴，两轴共用一套网格）、资金费率（柱按正负着色，零线居中，周期近 7 / 14 天）、主动买卖量（买入在零线上、卖出镜像在零线下）、多空账户比与精英多空趋向（多空 100% 堆叠柱，加多空比折线在右轴）、合约基差（上面合约价与指数价两条线，下面基差柱）。数据按卡由调用方给（时间戳加数值的序列），缺哪张就显示那张的空态，不画假数；没有数的点留缺口，不当零画。周期可受控（period）也可不受控（defaultPeriod），切换只发 onPeriodChange(kind, period)，换数据是调用方的事。悬停或 ← → 扫读出悬停窗。卡可以单独用：DerivativesCard 一个 kind 一张。文字走 labels（必填，包里不带语言；演示用的简体中文那份在 gallery/usage/derivatives-labels-zh.ts）。",
       "dependencies": [
-        "lucide-react@1.67.0"
+        "lucide-react@1.90.0"
       ],
       "registryDependencies": [
         "@katana/chart-kit",
@@ -10149,9 +10149,9 @@
       "title": "Whiteboard",
       "description": "研究面板的传导链与 KATANAview #319「白板推演」共用的一块画布（#51）：节点有便签、分组框、指标 / 序列（标题 + 当前值 + 小折线，用 Sparkline）、卡片（插槽，调用方画）、假说（状态与证据计数）；边有普通、带验证状态（与 TransmissionChain 同一套线型 + 图标 + 色）、反馈边（点线 + 回环图标）。拖拽、从连接点拖出连线、框选、Delete 删除、撤销重做、复制粘贴、拖动时对齐吸附（左 / 中 / 右、上 / 中 / 下差 6px 以内贴上并画辅助线）、自动布局（dagre，TB / LR，只排顶层节点，反馈边不参与定层）、适应窗口、小地图开关、右键菜单、键盘可达。选中一个节点，沿边能到的下游节点与边加亮、其余淡到 35%；getDownstream(edges, id) 给同一份名单，「改一个指标只重算下游」由调用方按名单算。受控：nodes / edges 进、onChange 回整份新文档，纯 JSON，存哪由调用方管。底座 @xyflow/react（React Flow 13，MIT），布局 @dagrejs/dagre 3.1.3（MIT）；不用 tldraw（许可证不是开源许可，生产要密钥）。自动布局、自定义节点与边、右键菜单、节点工具条照 React Flow 官网的免费示例（MIT）；它的撤销重做、复制粘贴、辅助线是 Pro 示例（xyflow Pro License），没用，这几项是自己写的。页上的数值、折线与证据条数是演示数据。",
       "dependencies": [
-        "@dagrejs/dagre@3.1.3",
-        "@xyflow/react@13.0.2",
-        "lucide-react@1.67.0"
+        "@dagrejs/dagre@3.1.5",
+        "@xyflow/react@13.1.0",
+        "lucide-react@1.90.0"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -10277,7 +10277,7 @@
       "title": "Trace Waterfall",
       "description": "一次数据请求的链路：哪个源慢、哪次重试、解析花了多久。左边是可折叠的 span 树，中间是时间轴上的条（按种类取 series 色，失败 danger，运行中斜纹并长到 now），右边是耗时与调用方写的一个小数（行数、字节、HTTP 状态）；跑完的叶子里最慢的标「最慢」。Enter 打开这一步的详情（种类、状态、开始、耗时、说明、错误），是表下的内嵌区，不弹对话框。不写 token 与花费。功能参照 affectUI 的 Trace Waterfall（affectui.com/components/trace-waterfall，2026-11-23 读；Pro 件，页上没写许可证：只读说明、实现原创，不装它的 registry）。演示数据是示例。",
       "dependencies": [
-        "lucide-react@1.67.0"
+        "lucide-react@1.90.0"
       ],
       "registryDependencies": [
         "@katana/chart-kit",
@@ -10332,7 +10332,7 @@
       "title": "Rate Limit Planner",
       "description": "一个数据源一天里的抓取任务（仓库回补、新闻轮询……）摆在时间轴上，叠起来的负载曲线跟它的限额比：头一行状态（在限额内 / 接近上限 / 超过限额）与峰值时刻；负载面积上一道限额实线、一道预警虚线（限额 × buffer），超过限额的部分涂 danger。每个任务一行，条可以拖（15 分对齐），聚焦后方向键挪 15 分、Shift 或 PageUp / PageDown 挪一小时、Home / End 到最早 / 最晚、Delete 删掉；已开始的任务（早于 now）不能挪。「错开」按负载大小一个个重摆压低峰值；每次挪动底栏播报结果。负载是矩形（匀速打请求），不是爬升再衰减；没有设置对话框与加任务。功能参照 affectUI 的 Rate Limit Planner（affectui.com/components/rate-limit-planner，2026-11-23 读；Pro 件，页上没写许可证：只读说明、实现原创，不装它的 registry），键位也照它。演示数据是示例，不是任何数据源的真实限额。",
       "dependencies": [
-        "lucide-react@1.67.0"
+        "lucide-react@1.90.0"
       ],
       "registryDependencies": [
         "@katana/button",
@@ -10380,7 +10380,7 @@
       "title": "Agent Queue",
       "description": "抓取 / 回补任务的队列：四列从左到右是排队（高优先在前）、工位（并发槽，每槽一个在跑的任务，进度条，被限流时 warn 色倒计时）、完成、失败；头上四个数（排队超过 backpressure 变 warn 色），给了回调才有暂停 / 继续与并发步进（− N +）。下面是最近 window 毫秒的积压深度图（从任务记录推出来）与一道背压虚线，旁边写成字的摘要（现在、峰值、平均）。点一个任务或 Enter 钉住详情（排了多久、跑了多久、第几次、错误），里面有「提到最前」「取消」。件不走钟：now 由调用方给。功能参照 affectUI 的 Agent Queue（affectui.com/components/agent-queue，2026-11-23 读；Pro 件，页上没写许可证：只读说明、实现原创，不装它的 registry）；没有任务在区之间滑动的动画，详情是内嵌区。演示数据是示例。",
       "dependencies": [
-        "lucide-react@1.67.0"
+        "lucide-react@1.90.0"
       ],
       "registryDependencies": [
         "@katana/button",
@@ -10407,7 +10407,7 @@
       "title": "Cost Waterfall",
       "description": "一次 Agent 会话的钱和 token 花在哪：每一步（模型调用、工具调用、子 Agent）按调用次序一行，条从前面各步的累计处起、长度是这一步的花费或 token，最后一行的条尾就是合计；负的花费是抵扣，条往回走。子 Agent 可折叠，它的数是自己的加子步的（不用预先加）。头一行写会话状态与合计；花费 / token 切换；「最贵一步」一键跳过去（展开上级、打开详情、聚焦）。每行写名字、种类、模型、量、时长、输入输出 token；Enter 打开详情（提示与回答，或工具的输入与输出，错误）。不复用 AttributionBars：它按大小排序、折「其他」、零轴对称（组件卡明写不用瀑布），这里要守调用次序与累计基线；复用的是 TraceWaterfall 的树键盘 moveSpan、series 色与 niceTicks。功能参照 affectUI 的 Cost Waterfall（affectui.com/components/cost-waterfall，2026-11-23 读；Pro 件，页上没写许可证：只读说明、实现原创，不装它的 registry）。演示数据是示例。",
       "dependencies": [
-        "lucide-react@1.67.0"
+        "lucide-react@1.90.0"
       ],
       "registryDependencies": [
         "@katana/button",
@@ -10436,7 +10436,7 @@
       "title": "Flow Builder",
       "description": "一条自动化（收盘后拉数据 → 条件 → 发提醒 / 交给 Agent）自上而下摆在一块定高、两向滚动、拖空白处平移的画布上，打开时居中。第一步总是触发；每条线上一个「+」，点开是调用方给的模板菜单（流程为空时是「加触发」与触发模板）；条件步分出几条有名字的路并排画、最后汇回主线。步骤可在自己那一列里上下挪（Alt+↑↓）、删（Backspace；删条件步时第一条路的步骤留在原处）、撤销（Ctrl/⌘+Z）；选中一步回调 onSelect，检查器由调用方开。给了 onRun 且至少两步时出「测试运行」，跑的时候换成「停止」；每步的状态与开始、结束时间由调用方的 run 给，在跑的步写它的 note，整条路都跳过的变淡。件不取时间：耗时量到调用方给的 now。底座没用 Whiteboard：这里是有结构的流程（一个触发、分出的路汇回），结构由数据保证，键盘按读的次序走；自由连线的图用 Whiteboard。功能参照 affectUI 的 Flow Builder（affectui.com/components/flow-builder，2026-11-23 读；Pro 件，页上没写许可证：只读说明、实现原创，不装它的 registry）。演示数据是示例。",
       "dependencies": [
-        "lucide-react@1.67.0"
+        "lucide-react@1.90.0"
       ],
       "registryDependencies": [
         "@katana/button",
@@ -10462,7 +10462,7 @@
       "title": "Agent Tree",
       "description": "一次多 Agent 运行里，编排 Agent 派生子 Agent、子 Agent 再派生，画成一棵卡片树：每张卡写名字、模型、状态、任务（前面一排工具小方块，多于 4 个摆 3 个加 +N）、花费（有子的写整个分支的花费）与耗时；排队与停下的卡和通向它的线变淡。头一行合计几个 Agent、在跑、要你、失败与总花费（读屏会播）。宽于 560px 时第一层子 Agent 在根下面并排，再往下挂在各自的父下面；窄了每层往里缩。要你、失败与带步骤的卡 Enter 或点开小窗：步骤清单、问题或失败原因、「批准 / 拒绝」「重试 / 不管了」（给了 onResolve）。件不取时间（在跑的耗时量到调用方给的 now）；回答只回调人的决定，状态由调用方的数据改。树的键盘复用 TraceWaterfall 的 moveSpan。功能参照 affectUI 的 Agent Tree（affectui.com/components/agent-tree，2026-11-23 读；Pro 件，页上没写许可证：只读说明、实现原创，不装它的 registry）。演示数据是示例。",
       "dependencies": [
-        "lucide-react@1.67.0"
+        "lucide-react@1.90.0"
       ],
       "registryDependencies": [
         "@katana/button",
@@ -10535,7 +10535,7 @@
       "title": "Strategy Launcher",
       "description": "一列策略与工具的入口卡（照 OKX 永续页的「工具」组件，2026-11-26 实测）：顶上一条可关的风险提示（文字由调用方给，点关闭钮收起并回调），下面每张卡是图标、名字、可选的「新」角标、标签串（默认用「 / 」连成一行，tagStyle=\"chips\" 画成小标签）、右箭头。点卡回调 onOpen(id)。件只列入口，入口指向什么（下单策略、运行中心、信号）由宿主定，包里不带任何策略。",
       "dependencies": [
-        "lucide-react@1.67.0"
+        "lucide-react@1.90.0"
       ],
       "registryDependencies": [
         "@katana/alert",
@@ -10558,7 +10558,7 @@
       "title": "Floating Window",
       "description": "把任意子树放进一个置顶的小窗（照 OKX 下单面板的「在悬浮窗中交易」，2026-11-26 实测）：浏览器有 Document Picture-in-Picture（Chrome / Edge 116+）时开真窗口，开窗时复制当前文档的样式表、根元素的 data-theme 与正文底色字色；没有时退成页内可拖的浮层（popover 顶层，标题栏拖动或方向键移动，关闭钮与 Esc 关）。受控：open 与 onClose，配 useFloatingWindow。子树始终渲染进同一个 host 元素、换窗只搬这个元素，所以输入的半截字、滚动位置、组件状态都不丢；关窗回到原处。",
       "dependencies": [
-        "lucide-react@1.67.0"
+        "lucide-react@1.90.0"
       ],
       "registryDependencies": [
         "@katana/button",
@@ -10589,7 +10589,7 @@
       "title": "News Reader",
       "description": "NewsFeed 点开一条后的阅读窗：来源与操作（复制链接、举报、关闭）、标题、元信息、品种胶囊带涨跌、「要点」列表（闪电图标）、正文。照 TradingView 新闻流的阅读窗（主会话 2026-11-15 实测）。件不取数：标题、元信息、要点、正文都由调用方传；正文里的品种胶囊用 NewsSymbolChip 内联。",
       "dependencies": [
-        "lucide-react@1.67.0"
+        "lucide-react@1.90.0"
       ],
       "registryDependencies": [
         "@katana/button",
@@ -10666,7 +10666,7 @@
       "title": "Order Ticket",
       "description": "版式照 OKX 的下单面板：顶上开仓 / 平仓（双向持仓时），一条保证金模式与杠杆，文字页签的限价 / 市价；下面买、卖两栏并排，每栏自己的价格（带「最优价」）、仓位框、0–100% 滑杆、可用与可开、勾选后原地展开的止盈止损、整宽的下单钮（买用涨色、卖用跌色），钮下列出张数、保证金、订单价值、开平手续费、总占用、预估强平价、保本价、止盈止损盈亏与盈亏比；底部费率与计算器。面板窄于 560px 时改成买 / 卖切换、一次一栏。仓位框可按成本 / 数量 / 风险三种填法：按成本时名义价值 = 成本 ÷（1/杠杆 + 开仓费率 + 平仓费率），数量向下取整，改杠杆成本不变。面板只算和显示，账户、费率、规格由调用方传，下单是 onSubmit。OKX 与 ATAS 的页面 2026-11-19 读，实现原创。",
       "dependencies": [
-        "lucide-react@1.67.0"
+        "lucide-react@1.90.0"
       ],
       "registryDependencies": [
         "@katana/button",
@@ -10749,8 +10749,8 @@
       "title": "Swap Panel",
       "description": "付出一栏（输入、余额、Max）、收到一栏（报价算出的数额，换了会往上滚；报价中扫光）、中间翻转钮、报价明细（汇率、费用、影响、滑点，有效期画成倒计时圆环）与提交钮。文案全走 labels。改自 SmoothUI（MIT）。",
       "dependencies": [
-        "lucide-react@1.67.0",
-        "motion@14.9.0"
+        "lucide-react@1.90.0",
+        "motion@15.0.2"
       ],
       "registryDependencies": [
         "@katana/button",
