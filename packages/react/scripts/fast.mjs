@@ -104,6 +104,21 @@ if (scripts.length) run('格式与 lint（只查改动文件）', 'pnpm', ['exec
 else if (lintable.length)
   run('格式（只改了 CSS / JSON，没有可 lint 的文件）', 'pnpm', ['exec', 'vp', 'fmt', '--check', ...lintable])
 run('类型检查（Vite+ 任务缓存，没改就秒过）', 'pnpm', ['exec', 'vp', 'run', 'tsc'])
+// 发包这一面（#398）：改到公开源码、发包配置或这几道检查自己的文件时，公开接口快照、使用方类型测试、体积、随包技能四项并行跑（约 10 秒）。
+if (
+  changed.some((f) =>
+    /^(src\/(?!.*\.test\.tsx?$)|api\/|type-tests\/|skills\/|llms\.txt$|package\.json$|tsconfig(\.build)?\.json$|vite\.config\.ts$|size-budget\.json$|scripts\/(api-report|size|package-gates|package-gates-lib|check-skills)\.mjs$)/.test(
+      f,
+    ),
+  )
+)
+  run(
+    '发包检查（公开接口 · 使用方类型 · 体积 · 随包技能）',
+    process.execPath,
+    ['scripts/package-gates.mjs'],
+    {},
+    '接口变了跑 pnpm api 更新快照并写 CHANGELOG；体积变小跑 node scripts/size.mjs --lower；超预算先查是不是误把大依赖打进来了。',
+  )
 run('受影响的单测', 'pnpm', ['exec', 'vp', 'test', 'run', '--changed', base, '--passWithNoTests'])
 // 组件级截图（Vitest 浏览器模式 + pixelgate，browser/*.browser.test.tsx）：直接在浏览器里渲染件，不构建整站。
 // 不用 vitest --changed：演示文件从 src/index 这类桶引件，桶一动所有截图都算「相关」。按件名挑：改动的件与（传递）引用它的件。

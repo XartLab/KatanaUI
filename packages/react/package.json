@@ -12,6 +12,9 @@
   "files": [
     "src",
     "lib",
+    "api",
+    "skills",
+    "llms.txt",
     "LICENSE",
     "NOTICE",
     "README.md"
@@ -86,7 +89,11 @@
   "scripts": {
     "dev": "pnpm --filter @katana-ui/tokens run tokens:sync && vp dev",
     "build:site": "node scripts/build-site.mjs",
-    "test": "vp run docs-check && vp run unit",
+    "test": "vp run docs-check && vp run unit && node scripts/package-gates.mjs",
+    "api": "node scripts/api-report.mjs",
+    "type-tests": "tsc -p type-tests/tsconfig.json",
+    "size": "node scripts/size.mjs",
+    "memleak": "vp test run -c vitest.memleak.config.ts",
     "explore": "node scripts/explore.mjs",
     "typecheck": "vp run tsc",
     "check": "vp check",
@@ -105,7 +112,7 @@
     "prepare": "pnpm run build",
     "a2ui:catalog": "node scripts/a2ui-catalog.mjs",
     "fast": "node scripts/fast.mjs",
-    "full": "pnpm test && vp test run -c vitest.browser.config.ts && pnpm vr && playwright test --workers=2"
+    "full": "pnpm test && vp test run -c vitest.browser.config.ts && pnpm memleak && pnpm vr && playwright test --workers=2"
   },
   "dependencies": {
     "@chenglou/pretext": "1.0.0",

@@ -325,6 +325,27 @@ import { EquityCurve } from '@katana-ui/react/quant'`}
             '快速模式的预算',
             '60 秒（2026-11-18）：超过一分钟就算 bug，它会以非 0 退出并点名最慢的一步——去修那一步，不要调大预算。现在的做法：单测不隔离（isolate: false）；e2e 只跑改动的件自己那页、最多 15 条',
           ],
+          [
+            '发包检查（#398）',
+            <>
+              改到 src、api、type-tests、skills、{code('llms.txt')}、package.json、tsconfig、{code('vite.config.ts')}、
+              {code('size-budget.json')} 或这几个脚本时 {code('pnpm fast')} 并行跑四项（约 10 秒）：公开接口快照（
+              {code('api/')}，照 lightweight-charts 的 dts-changes）、使用方类型测试（
+              {code('type-tests/')}，只引快照、{code('@ts-expect-error')}{' '}
+              写错误用法，连随包技能里的示例一起编译）、包体积棘轮（
+              {code('size-budget.json')}，按出口量 brotli，预算是量出来的数加 2%，超了红，变小跑{' '}
+              {code('pnpm size --lower')}）、随包技能检查（出口、路径、CSS
+              变量、主题与密度取值）。接口快照只比类型的形状：注释改了、声明在共用块之间搬家不红
+            </>,
+          ],
+          [
+            '内存泄漏（#398）',
+            <>
+              {code('pnpm memleak')}（约 30 秒，慢档：{code('pnpm full')} 与 CI 跑）：件挂上卸下两段各 120
+              次，只看第二段每次平均留下的堆（上限 4096 B）、DOM
+              节点（0.1）、监听器（0.05）；三条对照各只漏一种（堆、一个节点、一个监听器），各自必须判成泄漏
+            </>,
+          ],
           ['本地全量', <>{code('pnpm full')}，约 20 分钟，只在必要时跑</>],
           [
             'Vite+ 任务缓存',

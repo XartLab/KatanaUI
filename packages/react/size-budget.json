@@ -1,0 +1,12 @@
+{
+  "a2ui": 459008,
+  "blocks": 198144,
+  "cn": 51200,
+  "motion": 512,
+  "quant": 128000,
+  "quant-format": 2560,
+  "quotes": 57600,
+  "root": 240896,
+  "scenarios": 4864,
+  "tokens.json": 256
+}

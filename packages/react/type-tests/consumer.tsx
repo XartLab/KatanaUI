@@ -1,0 +1,36 @@
+// SPDX-License-Identifier: MIT
+// 使用方类型测试（#398，照 lightweight-charts 的 type-tests）：站在 KATANAview 的位置，只引 api/ 里的公开接口快照。
+// 只编译不执行；@ts-expect-error 那几行是错误用法，哪天不报错了（接口变松）这里就红。
+import { Button, useLinkGroup, type QuoteRow } from '@katana-ui/react'
+import { snappy } from '@katana-ui/react/motion'
+import { formatPrice } from '@katana-ui/react/quant/format'
+import { Watchlist } from '@katana-ui/react/quotes'
+import { DataGrid, type GridColumn } from '@katana-ui/react/blocks'
+
+const row: QuoteRow = { id: 'btc', symbol: 'BTCUSDT', last: 97000.5, change: 120, changePct: 0.12 }
+// @ts-expect-error 行情行少了 changePct
+const broken: QuoteRow = { id: 'eth', symbol: 'ETHUSDT', last: 3500, change: -2 }
+
+export const price: string = formatPrice(row.last, { tick: 0.01 })
+// @ts-expect-error 价格要的是数，不是字符串
+formatPrice('97000', { tick: 0.01 })
+
+const columns: GridColumn<QuoteRow>[] = [
+  { id: 'symbol', type: 'symbol', value: (r) => r.symbol },
+  { id: 'last', type: 'price', value: (r) => r.last },
+]
+// @ts-expect-error 没有 'money' 这种列类型
+const badColumn: GridColumn<QuoteRow> = { id: 'x', type: 'money' }
+
+export const spring = snappy
+export function useDemo() {
+  return useLinkGroup('chart')
+}
+export const ui = (
+  <>
+    <Button size="sm">ok</Button>
+    {/* @ts-expect-error Button 没有 outline 变体 */}
+    <Button variant="outline">x</Button>
+  </>
+)
+void [broken, badColumn, columns, Watchlist, DataGrid]

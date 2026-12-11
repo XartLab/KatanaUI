@@ -24,6 +24,8 @@ KatanaUI 是设计系统的**源头仓库**（2026-11-14 用户定，#2）：tok
 
 - **平时只跑快速模式**（2026-11-18 用户定：速度太慢）：改完跑 `pnpm fast`（根目录或 `packages/react`）。预算 60 秒，超过就算 bug：修最慢的那一步，不调大预算。
 - **全量**在一批改动合并前集中跑一次，CI（`.github/workflows/ci.yml`）也跑同样几项：`pnpm test`（`vp check` 有一条提示就不过、token 生成物与源头一致、设计系统产物与代码一致、单测）、`pnpm typecheck`、`pnpm build:site`；视觉回归全量 `pnpm vr`，e2e 全量 `pnpm test:e2e`。
+- **发包检查**（2026-12-11，#398，照 lightweight-charts 与 Vela）：公开接口快照 `api/`、使用方类型测试 `type-tests/`、包体积预算 `size-budget.json`、随包技能 `skills/` 与 `llms.txt`，fast 改到相关文件时并行跑。接口变了跑 `pnpm api` 更新快照随改动提交，删掉或改了的行多半是破坏性改动；体积超预算先查是不是误把大依赖打进来；新出口要自己在预算里加一项。随包技能是教 KATANAview 那边的 agent 用公开接口的，改了它讲到的接口就同一个 PR 改它，示例在 `type-tests/skill-examples.tsx` 里编译。
+- **内存泄漏** `pnpm memleak`（慢档，全量与 CI 跑）：面板类的新件（会被反复开关的）加进 `memleak/leaks.memleak.test.tsx`。
 - 快速模式查什么、预算怎么守、Vite+ 任务缓存与提交钩子、截图测试的范围与字体、浏览器版本：见文档站「开发接入」页（`packages/react/gallery/foundations-more.tsx` 的 `DevelopingPage`，「本地门禁与快速模式」「视觉回归」两节）。
 - **视觉回归（pixelgate，自研）**：改了视觉相关的件，汇报里附 `pnpm vr:fast` 的 changed 列表与 report 路径（`.pixelgate/report/index.html`），改了令牌 / theme 样式 / lib / primitives 这类共用层再跑一次全量 `pnpm vr`；预期的变化用 `pnpm vr:approve` 收为新基线并随代码提交。新组件要配组件截图，测试名等于文件名（lcd.tsx → 'lcd'），否则快速模式认不出、只能退回整页。云会话沙箱先跑 `out="$(bash .claude/skills/verify-katanaui/scripts/pw-setup.sh)" && eval "$out"` 装 chromium-1194。
 - 语法直接写最新的：tsconfig target/lib 都是 ESNext，`Object.groupBy`、`toSorted/findLast`、`using`、`Promise.withResolvers` 等直接用，不写兼容垫片。做对话框、浮层、进出场、滚动、表单、布局这类件时，可用 `npx -y modern-web-guidance@latest search "<要做的事>"` / `retrieve <guide-id>` 查平台原生写法（popover、dialog、View Transitions、field-sizing 等），交付前可跑 `npx -y modern-web-guidance@latest legacy-scan src`。
@@ -50,6 +52,8 @@ KatanaUI 是设计系统的**源头仓库**（2026-11-14 用户定，#2）：tok
 
 词的意思见 [GLOSSARY.md](GLOSSARY.md)：回执、审查、验收、功能地图、判据。做法照 pstack（Lauren Tan）的 `create-verification-skill` 与 `create-formal-verification-skill`。
 
+- **正向证明**（2026-12-11，#398，取自 Vela）：绿的门禁证明不了新能力。每个新能力要有一条「能力不在就会红」的检查；修 bug 先写一条在修之前会红的测试。新加的检查器自己要能红：判定写成纯函数配单测（`scripts/package-gates.test.ts`），要量的东西各有一条只漏那一样的对照（内存泄漏的三条对照）。
+- **探用户真看到的，不探元素在不在**（同上）：浏览器里的检查断言计算后的结果——主题里解析出的颜色、非空的包围盒、可见性、真点出来的数变化；`data-state=open` 但透明、节点在但跑出了主题变量的范围，这种都要能抓到。
 - **回执不算数**：执行者（人或 agent）交回的 PASS / ISSUES 只是自述，不能代替审查或验收。
 - **审查与验收分开**：审查是另一个会话读 diff 找缺陷，管代码好不好；验收是另一个会话照功能地图亲手驱动、按票里的判据逐条给证据（过 / 不过 / 没法验），管功能到没到。
 - **审查用 `.claude/agents/reviewer.md`（2026-12-10，#347）**：只读、只提问题，按放的位置与做法、范围、测试质量、简洁四项打分，再核对回执。审查跟 CI 并行跑，不拦合并（「门禁绿就合 + 抽查」不变），「需修改」的问题开修复 PR。审查用 Sonnet 或 Opus，不用 Haiku。出处：MergeReady-Bench（arXiv:2612.02506）测出测试通过的改动里一半多达不到合并标准，固定模型只加一个独立审查者，可合并率从 23% 到 49%。
@@ -62,6 +66,8 @@ KatanaUI 是设计系统的**源头仓库**（2026-11-14 用户定，#2）：tok
 
 还没有 npm（仓库私有，见 #2「发布与消费」）。发版就是在 main 上打标签 `vX.Y.Z`，同时改 `packages/*/package.json` 的 version；
 消费方写 `git+https://github.com/XartLab/KatanaUI.git#vX.Y.Z&path:packages/react`。破坏性改动在 PR 正文写清怎么改。
+
+**更新日志**（2026-12-11，#398，照 Vela）：用户看得到的改动在同一个 PR 里写进根目录 `CHANGELOG.md` 的 `[Unreleased]`；发过的版本那一段不再改，发版时把 `[Unreleased]` 改成版本号。写给用组件库的人看：能多做什么、哪里变了、要不要改调用，破坏性改动写「Breaking：改了什么、怎么改」；内部重构、测试、CI 不写。
 
 **按批发版**（2026-11-21 用户定，《人月神话》：团队之间的接口按版本走）：一批改动（用户点头的几件，或一天里给 KATANAview 用的组件 PR）合完打一个标签，不为每个 PR 打。KATANAview 只升到标签、一批升一次（它的 AGENTS.md「组件库已搬出」）；它被这边某个修复卡住时可以先升到提交号，下一批打标签时换回。改了 `dependencies` 的批次在发版说明里写明，KATANAview 那边要正常 `pnpm install` 重算锁文件。
 
