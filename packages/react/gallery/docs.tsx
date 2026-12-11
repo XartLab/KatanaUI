@@ -25,6 +25,7 @@ import { NavDrawer } from './NavDrawer'
 import { PageNav } from './PageNav'
 import { SideRail } from './SideRail'
 import { DemoCopyToast } from './pages/demo-copy'
+import { MotionReviewPanel, ReviewRegion, ReviewToggle, useReviewEnabled } from './MotionReview'
 import { CoveragePage } from './coverage'
 import { RENDERING_ID, RenderingPage } from './rendering'
 import { FOUNDATION_PAGES, FOUNDATION_SECTIONS, FoundationPage, isFoundation } from './foundations'
@@ -217,7 +218,11 @@ function DocBody({ page }: { page: DocPage }) {
         </div>
         <TabsContent value="examples">
           <section className="gal-preview" data-gallery={page.id} aria-label="预览">
-            {Demo ? <Demo /> : null}
+            {Demo ? (
+              <ReviewRegion>
+                <Demo />
+              </ReviewRegion>
+            ) : null}
           </section>
           <UsageSection page={page} />
         </TabsContent>
@@ -392,6 +397,7 @@ export function Docs({ theme, onTheme }: { theme: ThemeName; onTheme: (theme: Th
   const onFoundation = isFoundation(id)
   const pattern = patternById(id)
   const [navOpen, setNavOpen] = useState(true)
+  const reviewing = useReviewEnabled()
   const narrow = useNarrow()
   const [section, setSection] = useState('')
   const body = useRef<HTMLDivElement>(null)
@@ -461,6 +467,7 @@ export function Docs({ theme, onTheme }: { theme: ThemeName; onTheme: (theme: Th
             </nav>
             <span className="gal-bar-tag">演示数据</span>
           </div>
+          <ReviewToggle />
           <Select value={theme} onValueChange={(next) => onTheme(next)}>
             <SelectTrigger aria-label="主题" className="gal-theme-select">
               <SelectValue />
@@ -499,6 +506,7 @@ export function Docs({ theme, onTheme }: { theme: ThemeName; onTheme: (theme: Th
       </div>
       {narrow ? <NavDrawer groups={navGroups} current={currentNav} section={section || crumb?.name} /> : null}
       <DemoCopyToast />
+      {reviewing ? <MotionReviewPanel key={id} pageId={id} /> : null}
     </div>
   )
 }

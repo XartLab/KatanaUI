@@ -15,7 +15,7 @@ export default defineConfig({
   ...sourceConditions,
   // 预构建要在开页前就知道全部依赖：budoux（中文断行）只在部分件里按需引入，冷缓存时跑到一半才被发现，
   // Vite 重新预构建并整页重载，正在加载的那个测试文件 60s 内起不来（main 上 derivatives / cn-pack / gaps 轮流中招）。
-  // 动效驱动层的三家引擎（#409）同理：只有用到动效的测试文件才引，冷缓存时半路发现会整页重载。
+  // 动效驱动层的三家引擎（#409）与审核时间轴的 GSDevTools（#413）同理：只有用到动效的测试文件才引，冷缓存时半路发现会整页重载。
   optimizeDeps: {
     include: [
       'budoux',
@@ -24,6 +24,7 @@ export default defineConfig({
       'gsap/gsap-core',
       'gsap/CSSPlugin',
       'gsap/ScrollTrigger',
+      'gsap/GSDevTools',
       '@lottiefiles/dotlottie-web',
     ],
   },
