@@ -3,12 +3,7 @@ import { readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import Ajv2020 from 'ajv/dist/2020.js'
-import { describe, expect, it, vi } from 'vite-plus/test'
-
-// @a2ui/react 在模块顶层继承 HTMLElement，单测在 Node 环境，先垫一个空类再载入目录（只为载入，不渲染）。
-vi.hoisted(() => {
-  globalThis.HTMLElement ??= class {} as typeof HTMLElement
-})
+import { describe, expect, it } from 'vite-plus/test'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const read = (path: string) => JSON.parse(readFileSync(join(here, path), 'utf8')) as Record<string, unknown>

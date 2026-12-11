@@ -11,9 +11,8 @@ import { createServer, defaultClientConditions, defaultServerConditions } from '
 const pkgDir = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 export const CATALOG_PATH = join(pkgDir, 'public', 'a2ui', 'katana', 'v1.json')
 
-/** 在 vite 的 SSR 里载入 TSX 的目录；@a2ui/react 在顶层继承 HTMLElement，Node 里没有，先垫一个空类（只为载入，不渲染）。 */
+/** 在 vite 的 SSR 里载入 TSX 的目录（只为算 JSON，不渲染）。 */
 export async function buildCatalogJson() {
-  globalThis.HTMLElement ??= class {}
   const server = await createServer({
     root: pkgDir,
     configFile: false,
