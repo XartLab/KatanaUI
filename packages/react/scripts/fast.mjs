@@ -3,7 +3,7 @@
 // 快速模式（用户 2026-11-18：「速度太慢，得要 fast 模式」）：平时改完只查改动波及的那一圈，全量留到合并前（pnpm test、pnpm test:e2e、pnpm vr）。
 // 步骤：改动文件的格式与 lint → 类型检查（全量，约 9 秒）→ 受影响的单测（vitest --changed）→ 受影响页的 e2e（按页 id 在用例源码里挑）→ vr:fast。
 // 用法：pnpm fast [--base <ref>] [--no-e2e] [--no-vr] [--pages]（--pages：有组件截图也照跑整页 vr:fast）；任何一步失败就停，退出码非 0。
-import { spawnSync } from 'node:child_process'
+import { spawn, spawnSync } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -60,6 +60,40 @@ const run = (label, rawCmd, rawArgs, extraEnv = {}, hint = '') => {
   timings.push([label, Number(secs)])
   process.stdout.write(`✓ ${label}（${secs}s）\n`)
 }
+// 互不依赖的几步并行跑（#401）：输出先攒着，跑完按原来的顺序打印；有一步失败就打出它的输出与提示并停。
+// 计时：每步记自己的秒数，另记一行「并行组」的墙钟时间，超预算时点名的还是最慢的那一步。
+const runGroup = async (steps) => {
+  const started = Date.now()
+  const results = await Promise.all(
+    steps.map(
+      ({ label, cmd: rawCmd, args: rawArgs, hint = '' }) =>
+        new Promise((done) => {
+          const t0 = Date.now()
+          const [cmd, ...pre] = rawCmd === 'pnpm' ? pnpmSelf : [rawCmd]
+          const child = spawn(cmd, [...pre, ...rawArgs], { cwd: pkgDir, env: { ...process.env, FORCE_COLOR: '0' } })
+          let out = ''
+          child.stdout.on('data', (d) => (out += d))
+          child.stderr.on('data', (d) => (out += d))
+          child.on('error', (e) => (out += `起不来：${e.message}\n`))
+          child.on('close', (code) =>
+            done({ label, code, out, hint, secs: Number(((Date.now() - t0) / 1000).toFixed(1)) }),
+          )
+        }),
+    ),
+  )
+  for (const { label, code, out, hint, secs } of results) {
+    process.stdout.write(`\n== ${label} ==\n`)
+    if (code !== 0) {
+      process.stdout.write(out)
+      process.stdout.write(`✗ ${label} 失败（${secs}s）\n`)
+      if (hint) process.stdout.write(`${hint}\n`)
+      process.exit(code ?? 1)
+    }
+    timings.push([label, secs])
+    process.stdout.write(`✓ ${label}（${secs}s）\n`)
+  }
+  process.stdout.write(`（以上 ${steps.length} 步并行，共 ${((Date.now() - started) / 1000).toFixed(1)}s）\n`)
+}
 // 命令失败（base 拼错、不在 git 仓库里……）就停：失败时 stdout 是空的，不停就成了「没有改动，跳过」的假绿（#345）。
 const capture = (cmd, cmdArgs) => {
   const r = spawnSync(cmd, cmdArgs, { cwd: pkgDir, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
@@ -103,23 +137,27 @@ const scripts = lintable.filter((f) => /\.m?[jt]sx?$/.test(f))
 if (scripts.length) run('格式与 lint（只查改动文件）', 'pnpm', ['exec', 'vp', 'check', ...lintable])
 else if (lintable.length)
   run('格式（只改了 CSS / JSON，没有可 lint 的文件）', 'pnpm', ['exec', 'vp', 'fmt', '--check', ...lintable])
-run('类型检查（Vite+ 任务缓存，没改就秒过）', 'pnpm', ['exec', 'vp', 'run', 'tsc'])
-// 发包这一面（#398）：改到公开源码、发包配置或这几道检查自己的文件时，公开接口快照、使用方类型测试、体积、随包技能四项并行跑（约 10 秒）。
-if (
-  changed.some((f) =>
-    /^(src\/(?!.*\.test\.tsx?$)|api\/|type-tests\/|skills\/|llms\.txt$|package\.json$|tsconfig(\.build)?\.json$|vite\.config\.ts$|size-budget\.json$|scripts\/(api-report|size|package-gates|package-gates-lib|check-skills)\.mjs$)/.test(
-      f,
-    ),
-  )
+// 类型检查、发包检查、受影响的单测与组件截图互不依赖，并行跑（#401：原来依次跑约 80 秒）；先在这里列步骤，截图挑完件后一起起。
+// 发包这一面（#398）：改到公开源码、发包配置或这几道检查自己的文件时才跑，四项在 package-gates.mjs 里再并行（约 10 秒）。
+const packageGates = changed.some((f) =>
+  /^(src\/(?!.*\.test\.tsx?$)|api\/|type-tests\/|skills\/|llms\.txt$|package\.json$|tsconfig(\.build)?\.json$|vite\.config\.ts$|size-budget\.json$|scripts\/(api-report|size|package-gates|package-gates-lib|check-skills)\.mjs$)/.test(
+    f,
+  ),
 )
-  run(
-    '发包检查（公开接口 · 使用方类型 · 体积 · 随包技能）',
-    process.execPath,
-    ['scripts/package-gates.mjs'],
-    {},
-    '接口变了跑 pnpm api 更新快照并写 CHANGELOG；体积变小跑 node scripts/size.mjs --lower；超预算先查是不是误把大依赖打进来了。',
-  )
-run('受影响的单测', 'pnpm', ['exec', 'vp', 'test', 'run', '--changed', base, '--passWithNoTests'])
+const checkSteps = [
+  { label: '类型检查（Vite+ 任务缓存，没改就秒过）', cmd: 'pnpm', args: ['exec', 'vp', 'run', 'tsc'] },
+  ...(packageGates
+    ? [
+        {
+          label: '发包检查（公开接口 · 使用方类型 · 体积 · 随包技能）',
+          cmd: process.execPath,
+          args: ['scripts/package-gates.mjs'],
+          hint: '接口变了跑 pnpm api 更新快照并写 CHANGELOG；体积变小跑 node scripts/size.mjs --lower；超预算先查是不是误把大依赖打进来了。',
+        },
+      ]
+    : []),
+  { label: '受影响的单测', cmd: 'pnpm', args: ['exec', 'vp', 'test', 'run', '--changed', base, '--passWithNoTests'] },
+]
 // 组件级截图（Vitest 浏览器模式 + pixelgate，browser/*.browser.test.tsx）：直接在浏览器里渲染件，不构建整站。
 // 不用 vitest --changed：演示文件从 src/index 这类桶引件，桶一动所有截图都算「相关」。按件名挑：改动的件与（传递）引用它的件。
 const plan = shotPlan(pkgDir, changed)
@@ -128,20 +166,16 @@ const plan = shotPlan(pkgDir, changed)
 const bt = browserTestPlan(pkgDir, changed, gitDiffOf(pkgDir, base), shotExternalChanged(root, base, allChanged))
 const browserTests = readdirSync(join(pkgDir, 'browser')).filter((f) => f.endsWith('.browser.test.tsx'))
 const shotArgs = ['exec', 'vp', 'test', 'run', '-c', 'vitest.browser.config.ts']
+// 代表件（改了共用层时截它们）：只从五个截图文件里挑（原语、读数、积木、行情、量化图），每多开一个文件就多一次开页（#401：开页占这一步八成时间）。
 const REPRESENTATIVE = [
   'button',
   'input',
   'select',
   'dialog',
   'tabs',
-  'toggle-group',
   'tag',
   'kbd',
   'led',
-  'lcd',
-  'toast',
-  'chip-group',
-  'date-range-picker',
   'data-grid',
   'news-feed',
   'status-bar',
@@ -150,13 +184,16 @@ const REPRESENTATIVE = [
   'metric-card',
   'quote-table',
   'watchlist',
-  'market-heatmap',
-  'event-calendar',
-  'equity-curve',
   'treemap',
-  'ai-approval',
+  'equity-curve',
+  'market-heatmap',
 ]
-const hasTest = (text, n) => new RegExp(`['"\`]${n}['"\`]|^\\s*${n}\\s*:`, 'm').test(text)
+// 只认测试的声明：test('名字' / it('名字'，或件表里的一行 '名字': <…>。别处出现的同名字符串（role 'button'）不算，不然会多开不相干的文件（#401）。
+const hasTest = (text, n) =>
+  new RegExp(
+    `\\b(?:test|it)(?:\\.\\w+)?\\(\\s*['"\`]${n}['"\`]|^\\s*['"]?${n}['"]?\\s*:\\s*(?:<|\\(|async\\b|\\{)`,
+    'm',
+  ).test(text)
 const testTexts = new Map(browserTests.map((f) => [f, readFileSync(join(pkgDir, 'browser', f), 'utf8')]))
 // 只查行为、没有截图的浏览器测试文件（ui-sdk-primitives、continuity）：改到它们时不当截图挑名字，整个文件当行为测试跑。
 const hasShots = (f) => /graphite/.test(testTexts.get(f.replace(/^browser\//, '')) ?? '')
@@ -180,27 +217,34 @@ const noBaseline = (dir) => {
   if (!existsSync(join(pkgDir, dir)))
     process.stdout.write(`\n（本平台没有基线 ${dir}：下面的截图会整批报缺参考图。两个平台的基线见 #339）\n`)
 }
-const runShots = (label, shotFiles, pattern, what) => {
+// 截图测试（主截图那一步）不当场跑：挑好件后跟类型检查、单测并成一组（#401）。跑完再查是不是一张都没截到。
+const shotChecks = []
+const runShots = (label, shotFiles, pattern, what, defer = false) => {
   noBaseline(`.pixelgate-unit/baseline/chromium-${process.platform}`)
-  run(
-    label,
-    'pnpm',
-    [
-      ...shotArgs,
-      ...shotFiles,
-      '-t',
-      pattern,
-      '--reporter=default',
-      '--reporter=json',
-      `--outputFile.json=${shotReport}`,
-    ],
-    {},
-    '缺参考图或像素变了：确认是预期改动后 pnpm exec pixelgate approve --out-dir .pixelgate-unit 收为基线（本地不自动写，#345）',
-  )
-  if (!ranAnyShot(JSON.parse(readFileSync(shotReport, 'utf8')))) {
-    process.stdout.write(`✗ ${label}：一张都没跑到（${what}）\n`)
-    process.exit(1)
+  const args = [
+    ...shotArgs,
+    ...shotFiles,
+    '-t',
+    pattern,
+    '--reporter=default',
+    '--reporter=json',
+    `--outputFile.json=${shotReport}`,
+  ]
+  const hint =
+    '缺参考图或像素变了：确认是预期改动后 pnpm exec pixelgate approve --out-dir .pixelgate-unit 收为基线（本地不自动写，#345）'
+  const after = () => {
+    if (!ranAnyShot(JSON.parse(readFileSync(shotReport, 'utf8')))) {
+      process.stdout.write(`✗ ${label}：一张都没跑到（${what}）\n`)
+      process.exit(1)
+    }
   }
+  if (defer) {
+    checkSteps.push({ label, cmd: 'pnpm', args, hint })
+    shotChecks.push(after)
+    return
+  }
+  run(label, 'pnpm', args, {}, hint)
+  after()
 }
 // 认不出的写法（test.each、多行声明、模板名……）、diff 取不到：这个截图测试文件整个跑（Graphite）。外层包 describe 也能匹配。
 // 文件里根本没有截图测试（只查行为的浏览器测试，如 ui-sdk-primitives、continuity）：不算截图，整个文件当行为测试跑一遍（几秒）。
@@ -217,14 +261,14 @@ if (wholeShots.length)
 // 改动只落在 skip / todo 的截图测试上：没有可截的，跳过这一步。
 for (const f of bt.skippedOnly) process.stdout.write(`\n（${f}：只改了跳过的截图测试，不截）\n`)
 if (wanted.size) {
-  // 预算：一张约 0.6–1.2 秒，最多截 MAX_SHOTS 个件。波及更多（改了 lib、原语这类底层）就截代表件（与波及的取交集，不够再从波及的里补），
+  // 预算：一张约 0.6–1.2 秒，最多截 MAX_SHOTS 个件。波及更多（改了 lib、原语这类底层）就只截代表件（与波及的取交集，不再从波及的里补满：#401），
   // 其余留给合并前的整套。改动正好落到的 test 排最前，不会被代表件挤掉。
   const MAX_SHOTS = 30
   const all = [...wanted]
   const names =
     all.length <= MAX_SHOTS
       ? all
-      : [...new Set([...bt.precise, ...REPRESENTATIVE.filter((n) => wanted.has(n)), ...all])].slice(0, MAX_SHOTS)
+      : [...new Set([...bt.precise, ...REPRESENTATIVE.filter((n) => wanted.has(n))])].slice(0, MAX_SHOTS)
   if (names.length < all.length)
     process.stdout.write(
       `\n（波及 ${all.length} 个件，快速模式截其中 ${names.length} 个代表件；合并前整套截图会全截）\n`,
@@ -247,8 +291,11 @@ if (wanted.size) {
     files.map((f) => `browser/${f}`),
     `(${themes}) > (${names.join('|')})$`,
     `测试名对不上：${names.join(', ')}`,
+    true,
   )
 }
+await runGroup(checkSteps)
+for (const check of shotChecks) check()
 
 // 受影响的页：复用 vr-fast 的映射（--dry 只打印页名，不截图）。
 const dry = capture('node', ['scripts/vr-fast.mjs', '--dry', ...(has('--base') ? ['--base', base] : [])])
@@ -317,6 +364,10 @@ if (!has('--no-e2e') && ids.length && !shared) {
 // 改动全落在有组件截图的件上：组件截图已经比过像素，整页 vr:fast（先构建整站，约 50 秒）留给合并前的全量。
 if (!has('--no-vr') && !has('--pages') && plan.covered)
   process.stdout.write('\n改动都在有组件截图的件上：跳过整页 vr:fast（--pages 强制跑；合并前全量 pnpm vr 会跑）。\n')
+else if (!has('--no-vr') && !has('--pages') && shared)
+  process.stdout.write(
+    '\n共用层改动：快速模式已截代表件，整页回归跳过（#401）。合并前照 AGENTS.md 跑一次全量 pnpm vr（--pages 强制跑 vr:fast）。\n',
+  )
 else if (!has('--no-vr')) {
   noBaseline(`.pixelgate/baseline/desktop-${process.platform}`)
   run(
