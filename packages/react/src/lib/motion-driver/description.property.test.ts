@@ -65,8 +65,11 @@ describe('动效描述（#417）：采样与令牌曲线一致、错峰时刻正
           expect(trackDelayMs(t, i, n)).toBeCloseTo(start, 9)
           const d = durationOf(t)
           if (start > 0) expect(sampleTrack(t, i, n, start - 1)).toBe(t.from)
-          const want = d === 0 ? t.to : t.from + (t.to - t.from) * MOTION_TOKENS[t.curve as MotionTokenName].ease(u)
-          expect(sampleTrack(t, i, n, start + (d === 0 ? 0 : u * d))).toBeCloseTo(want, 9)
+          // 时刻先算出来，进度按这个时刻回推（浮点下 start + u·d − start 不一定等于 u·d）。
+          const at = start + (d === 0 ? 0 : u * d)
+          const p = d === 0 ? 1 : Math.min(1, Math.max(0, (at - start) / d))
+          const want = d === 0 ? t.to : t.from + (t.to - t.from) * MOTION_TOKENS[t.curve as MotionTokenName].ease(p)
+          expect(sampleTrack(t, i, n, at)).toBeCloseTo(want, 9)
           expect(sampleTrack(t, i, n, start + d + 1)).toBeCloseTo(t.to, 9)
         },
       ),
@@ -139,7 +142,12 @@ describe('动效描述（#417）：采样与令牌曲线一致、错峰时刻正
         fc.array(track, { minLength: 1, maxLength: 4 }),
         fc.array(fc.integer({ min: 1, max: 12 }), { minLength: 4, maxLength: 4 }),
         (tracks, counts) => {
-          const desc: MotionDescription = { version: 1, name: 't', trigger: { kind: 'mount' }, tracks }
+          const desc: MotionDescription = {
+            version: 1,
+            name: 't',
+            trigger: { kind: 'mount' },
+            tracks,
+          }
           const want = Math.max(...tracks.map((t, i) => handDelay(t, counts[i]! - 1, counts[i]!) + durationOf(t)))
           expect(descriptionDurationMs(desc, counts)).toBeCloseTo(want, 9)
         },

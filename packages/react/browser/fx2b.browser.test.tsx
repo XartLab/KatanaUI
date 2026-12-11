@@ -13,7 +13,8 @@ import { CardExit } from '../src/motion/transition/card-exit.tsx'
 import { ScrollCards } from '../src/motion/effect/scroll-cards.tsx'
 import { DotReveal } from '../src/motion/effect/dot-reveal.tsx'
 import { IconMotionCard } from '../src/motion/surface/icon-motion-card.tsx'
-import { PixelGrow } from '../src/motion/effect/pixel-grow.tsx'
+import { PixelGrow, pixelGrowMotion } from '../src/motion/effect/pixel-grow.tsx'
+import { trackDelayMs } from '../src/lib/motion-driver/description.ts'
 import { growthOrder, parseArt } from '../src/lib/pixel-grow-model.ts'
 import { DAISY, DAISY_PALETTE } from '../gallery/pages/motion-pixel-grow.tsx'
 import { tactileFrame } from '../src/lib/tactile-light.ts'
@@ -267,7 +268,7 @@ describe('PixelGrow（真实浏览器）', () => {
     await emulate('reduce')
   })
 
-  test('第 i 格的动画延迟 = i × --stagger × pace；DOM 里的格子就是算出来的顺序，坐标对得上', async () => {
+  test('第 i 格的起步延迟 = i × --stagger × pace（动效描述）；DOM 里的格子就是算出来的顺序，坐标对得上', async () => {
     await mount(<PixelGrow art={DAISY} label="daisy" pace={2} palette={DAISY_PALETTE} />)
     const host = document.querySelector<HTMLElement>('[data-slot="pixel-grow"]')!
     const stagger = Number.parseFloat(getComputedStyle(host).getPropertyValue('--stagger')) / 1000
@@ -277,7 +278,9 @@ describe('PixelGrow（真实浏览器）', () => {
     expect(cells.length).toBe(order.length)
     const origin = host.getBoundingClientRect()
     cells.forEach((el, i) => {
-      expect(Number.parseFloat(getComputedStyle(el).animationDelay)).toBeCloseTo(i * stagger * 2, 4)
+      for (const track of pixelGrowMotion(2).tracks)
+        expect(trackDelayMs(track, i, cells.length) / 1000).toBeCloseTo(i * stagger * 2, 4)
+      expect(el.dataset.role).toBe('pixel-grow-cell')
       const r = el.getBoundingClientRect()
       expect(Math.round((r.left - origin.left + r.width / 2) / 12 - 0.5)).toBe(order[i]!.x)
       expect(Math.round((r.top - origin.top + r.height / 2) / 12 - 0.5)).toBe(order[i]!.y)
