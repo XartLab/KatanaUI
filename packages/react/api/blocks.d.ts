@@ -1526,9 +1526,14 @@ type SmallMultiplesProps = Partial<SeriesTableViewProps> & ChartStatusProps & {
   linkGroup?: string | null;
   /** One time (ms) per point, ascending; needed for linkGroup. 每个点的毫秒时刻。 */
   times?: readonly number[];
+  /**
+   * Stretch the cells to fill the row when there are fewer cells than fit (auto-fit); default keeps the empty tracks (auto-fill).
+   * 张数少于一行放得下的数时把各张拉宽铺满（auto-fit）；默认留空位（auto-fill），各张宽度跟别的行一致。
+   */
+  fit?: boolean;
   className?: string;
 };
-export declare function SmallMultiples({ items, label, formatValue, formatX, yScale, minWidth, height, onSelect, gaps, linkGroup, times, loading, loadingText, emptyText, emptyDescription, error, actionLabels, tableLabel, tableXHead, source, onExport, onFullscreen, className }: SmallMultiplesProps): import("react").JSX.Element;
+export declare function SmallMultiples({ items, label, formatValue, formatX, yScale, minWidth, height, onSelect, gaps, linkGroup, times, fit, loading, loadingText, emptyText, emptyDescription, error, actionLabels, tableLabel, tableXHead, source, onExport, onFullscreen, className }: SmallMultiplesProps): import("react").JSX.Element;
 type SeriesPoint = {
   /** 毫秒时间戳（UTC）。 */
   at: number;
@@ -3189,10 +3194,15 @@ type SentimentCycleProps = ChartStatusProps & {
   linkGroup?: string | null;
   /** One time (ms) per day, ascending; needed for linkGroup. 每天的毫秒时刻。 */
   times?: readonly number[];
+  /**
+   * Fill the parent's height: the trend takes the space left after the readout and the side metrics (never below 64px), the side metrics grow to 48px.
+   * The parent must give a height (a dashboard tile). 撑满父容器的高：走势区吃掉读数与小线图以外的高（不低于 64px），小线图高 48px；父容器要定高（看板格子）。
+   */
+  fill?: boolean;
   /** Extra class name on the root. */
   className?: string;
 };
-export declare function SentimentCycle({ days, stages, metrics, labels, formatScore, activeStage, onStageSelect, thresholds, linkGroup, times, loading, loadingText, emptyText, emptyDescription, error, className }: SentimentCycleProps): import("react").JSX.Element;
+export declare function SentimentCycle({ days, stages, metrics, labels, formatScore, activeStage, onStageSelect, thresholds, linkGroup, times, loading, loadingText, emptyText, emptyDescription, error, fill, className }: SentimentCycleProps): import("react").JSX.Element;
 /**
  * Data types and the flattening of ReasonGroupList.
  * 涨停原因分组（#11）的数据形状与纯函数：分组摊成表格行（组头一行、展开时跟着组内个股），按原因筛选，组头的家数与最高板。
