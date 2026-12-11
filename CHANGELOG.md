@@ -9,10 +9,13 @@
 
 ### Added
 
+- **动效驱动层出口 `@katana-ui/react/motion-driver`。** 组件库里的 anime.js、GSAP、dotLottie、motion 都由同一个时钟推：在自己的测试里 `freezeMotion()` 定格整个动效系统、`stepMotion(16)` 一帧一帧走、`resumeMotion()` 继续；另有动效令牌导出（`toAnime` / `toGsap` / `toCss`）、轨迹比对 `traceTrajectory` / `compareTrajectory` 与容差常量。
 - **雷达图 `RadarChart`。** N 条轴、可叠一个对照多边形；某条轴缺数时在那里断开；容器窄于 240px 或轴少于 3 根时改成一排条形读数。
 - **点阵场 `DotField`。** 一个引擎画所有点阵动效，带预设与图案。
 - **行情场景库 `@katana-ui/react/scenarios`。** 带种子、结果确定的编造行情：A 股封涨停、跌停打开、停牌复牌、跳空、集合竞价、带 ST 的长名字，加密的极小价格、无成交、放量等。`scenario(id, { seed })` 取一份，拿去压自己的面板。
 - **减少动态效果的开关 `MotionPreference`。** 三档：`full`（默认，不看系统）、`reduce`、`system`（跟系统设置）。减少时弹簧退成 120ms 的淡入与位移，功能不变。
+
+- **实验出口 `@katana-ui/react/labs`：矢量动画 `LottieAnimation`。** 播设计师交付的 Lottie / dotLottie 动画，跟库里别的动效同一个时钟（可一起定格、按帧走）；减少动态效果时停在最后一帧。wasm 默认从 CDN 取，用 `setLottieWasmUrl` 指到自己打包的那份。运行时选型未定，接口会改。
 
 - **实验出口 `@katana-ui/react/labs`：图表自适应解释。** `useAdaptiveExplain` 按用户的反馈调整解释到哪一层（只有图、标注、一句结论、口径）和标注多密；默认关着，学到的只存在用户本地，不回传。接口会改，不承诺兼容。
 
@@ -20,4 +23,5 @@
 
 - **弹层、折叠、页签的进出场有了方向感。** 弹层从触发它的地方出来、关上时回到那里；浮层升起时底层略往后退；折叠推开下面的内容，中途可以打断；页签切换按方向滑动。
 - **按下统一成下沉 2px。** 有底色的按钮下沉并去掉顶边高光，ghost 只下沉，图标按钮与链接不沉。
+- **`RansomNote` 与 `ScrollRevealParagraph` 换了动画引擎，样子与接口不变。** 前者改用 anime.js（飞入走 snappy 令牌的弹簧曲线），后者改用 GSAP ScrollTrigger；依赖里多了 `animejs`、`gsap`、`@lottiefiles/dotlottie-web`，升级后要重新 `pnpm install`。
 - **配色去掉泥土黄。** Console 主题的灰阶改成中性灰，警示色从土黄换成镉黄 `#eebd30`。自己写死过旧色值的覆盖样式要改成读 token。

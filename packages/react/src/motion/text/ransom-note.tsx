@@ -2,11 +2,13 @@
 // 改自 SmoothUI ransom-note（https://github.com/educlopez/smoothui ，MIT，© 2024 Eduardo Calvo）
 // 每个字像从报纸上剪下来的纸片：自己的字体、底色、倾斜与大小，由种子决定（同种子同文字同排布）；可以飞进来拼好，或一直轻轻抖。
 // 纯装饰，与交易工作台关系不大，留着给空状态、品牌页用。我们把原件写死的纸色、字体、描边换成了 token（纸色用面板的几档底色，字体用 --font-*）。
-import { motion, type TargetAndTransition } from 'motion/react'
-import { useMemo } from 'react'
+// 动效经驱动层用 anime.js 5（#409 样板）：飞入是 snappy 令牌的弹簧曲线 + 错峰，抖动是 anime 的往返循环；时钟、减少动态效果、属性归属都由驱动层管。
+import { useLayoutEffect, useMemo, useRef, type CSSProperties } from 'react'
 import { cn } from '../../lib/cn.ts'
-import { snappy, STAGGER_S } from '../../lib/motion.ts'
-import { unit } from '../../lib/spring.ts'
+import { STAGGER_S } from '../../lib/motion.ts'
+import { animeAnimate } from '../../lib/motion-driver/anime.ts'
+import { cubicBezierEase } from '../../lib/motion-driver/curves.ts'
+import { toAnime } from '../../lib/motion-driver/tokens.ts'
 import { segmentGraphemes } from './split.ts'
 
 export type RansomNoteAnimate = 'none' | 'assemble' | 'jitter'
@@ -79,7 +81,7 @@ const JITTER_ROTATION_VARIANCE = 2.5
 const JITTER_DURATION_MIN = 0.6
 const JITTER_DURATION_VARIANCE = 0.6
 // motion-ok: 装饰抖动循环（每张纸片随机周期、mirror 往返），循环的节奏是这个件的样子，不是位移进场，不换弹簧令牌
-const JITTER_EASE = [0.645, 0.045, 0.355, 1] as const
+const JITTER_EASE = cubicBezierEase([0.645, 0.045, 0.355, 1])
 
 const between = (rand: () => number, min: number, max: number) => min + rand() * (max - min)
 
@@ -136,56 +138,69 @@ export function RansomNote({
     () => ransomScraps(text, seed, intensity, rotation, fonts, palette),
     [text, seed, intensity, rotation, fonts, palette],
   )
+  const refs = useRef<(HTMLSpanElement | null)[]>([])
+  useLayoutEffect(() => {
+    const elements = refs.current.slice(0, scraps.length).filter((el): el is HTMLSpanElement => el !== null)
+    if (animate === 'none' || elements.length === 0) return
+    const at = (i = 0) => scraps[i]!
+    const driven =
+      animate === 'assemble'
+        ? animeAnimate(elements, {
+            translateX: 0,
+            translateY: 0,
+            rotate: (_?: unknown, i?: number) => at(i).rotation,
+            opacity: 1,
+            ...toAnime('snappy'),
+            delay: (_?: unknown, i = 0) => i * stagger * 1000,
+          })
+        : animeAnimate(elements, {
+            rotate: (_?: unknown, i?: number) => [
+              at(i).rotation - at(i).jitterRotation,
+              at(i).rotation + at(i).jitterRotation,
+            ],
+            duration: (_?: unknown, i?: number) => at(i).jitterDuration * 1000,
+            delay: (_?: unknown, i = 0) => i * stagger * 1000,
+            ease: JITTER_EASE,
+            loop: true,
+            alternate: true,
+          })
+    return driven.stop
+  }, [animate, scraps, stagger])
   return (
     <div className={cn('relative inline-block', className)} data-animate={animate} data-slot="ransom-note">
       <span className="sr-only">{text}</span>
       <div aria-hidden="true" className="flex flex-wrap items-baseline leading-none">
-        {scraps.map((scrap, index) => {
-          const rest: TargetAndTransition = { opacity: 1, rotate: scrap.rotation, x: 0, y: 0 }
-          let initial: TargetAndTransition = rest
-          let target: TargetAndTransition = rest
-          let transition: object = { duration: 0 }
-          if (animate === 'assemble') {
-            initial = {
-              opacity: 0,
-              rotate: scrap.rotation + scrap.entranceRotation,
-              x: scrap.entranceOffsetX,
-              y: scrap.entranceOffsetY,
-            }
-            transition = { ...unit(snappy), delay: index * stagger }
-          } else if (animate === 'jitter') {
-            target = { rotate: [scrap.rotation - scrap.jitterRotation, scrap.rotation + scrap.jitterRotation] }
-            transition = {
-              delay: index * stagger,
-              duration: scrap.jitterDuration,
-              ease: JITTER_EASE,
-              repeat: Number.POSITIVE_INFINITY,
-              repeatType: 'mirror',
-            }
-          }
-          return (
-            <motion.span
-              animate={target}
-              className={cn('inline-block whitespace-pre select-none', !scrap.isWhitespace && 'px-1 py-0.5')}
-              initial={initial}
-              key={index}
-              style={{
-                backgroundColor: scrap.backgroundColor,
-                borderRadius: scrap.isWhitespace ? undefined : 'var(--radius-sm)',
-                boxShadow: scrap.isWhitespace ? undefined : '0 0 0 1px var(--line-100)',
-                color: scrap.isWhitespace ? undefined : 'var(--ink-100)',
-                fontFamily: scrap.fontFamily,
-                fontSize: `${scrap.fontScale}em`,
-                skewX: scrap.skew,
-                transformOrigin: '50% 50%',
-              }}
-              transition={transition}
-            >
-              {scrap.char}
-            </motion.span>
-          )
-        })}
+        {scraps.map((scrap, index) => (
+          <span
+            className={cn('inline-block whitespace-pre select-none', !scrap.isWhitespace && 'px-1 py-0.5')}
+            key={index}
+            ref={(el) => {
+              refs.current[index] = el
+            }}
+            style={scrapStyle(scrap, animate === 'assemble')}
+          >
+            {scrap.char}
+          </span>
+        ))}
       </div>
     </div>
   )
+}
+
+/** 纸片的样子与起始姿态：飞入时从偏移处、透明开始，其余停在静止的倾斜上。transform 按 anime 读得懂的分量写，它从这里接着动。 */
+function scrapStyle(scrap: Scrap, entering: boolean): CSSProperties {
+  const pose = entering
+    ? `translateX(${scrap.entranceOffsetX}px) translateY(${scrap.entranceOffsetY}px) rotate(${scrap.rotation + scrap.entranceRotation}deg)`
+    : `rotate(${scrap.rotation}deg)`
+  return {
+    backgroundColor: scrap.backgroundColor,
+    borderRadius: scrap.isWhitespace ? undefined : 'var(--radius-sm)',
+    boxShadow: scrap.isWhitespace ? undefined : '0 0 0 1px var(--line-100)',
+    color: scrap.isWhitespace ? undefined : 'var(--ink-100)',
+    fontFamily: scrap.fontFamily,
+    fontSize: `${scrap.fontScale}em`,
+    opacity: entering ? 0 : 1,
+    transform: `${pose} skewX(${scrap.skew}deg)`,
+    transformOrigin: '50% 50%',
+  }
 }

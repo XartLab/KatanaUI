@@ -1634,6 +1634,89 @@
       ]
     },
     {
+      "name": "motion-driver",
+      "type": "registry:lib",
+      "title": "Motion Driver",
+      "description": "动效驱动层（#409）：全库一个可注入的时钟（raf / manual，step / seek），anime.js 5、GSAP、dotLottie、motion 都由它推；动效令牌导出成各引擎的缓动与时长；同一属性只归一家引擎的运行时检查；减少动态效果统一落终态；轨迹测试工具。",
+      "dependencies": [
+        "@lottiefiles/dotlottie-web@0.83.2",
+        "animejs@5.0.1",
+        "gsap@3.15.1",
+        "motion@15.0.2"
+      ],
+      "registryDependencies": [
+        "@katana/motion",
+        "@katana/motion-preference"
+      ],
+      "files": [
+        {
+          "path": "src/lib/motion-driver/anime.ts",
+          "type": "registry:lib",
+          "target": "~/src/katana/ui/lib/motion-driver/anime.ts"
+        },
+        {
+          "path": "src/lib/motion-driver/clock.ts",
+          "type": "registry:lib",
+          "target": "~/src/katana/ui/lib/motion-driver/clock.ts"
+        },
+        {
+          "path": "src/lib/motion-driver/control.ts",
+          "type": "registry:lib",
+          "target": "~/src/katana/ui/lib/motion-driver/control.ts"
+        },
+        {
+          "path": "src/lib/motion-driver/curves.ts",
+          "type": "registry:lib",
+          "target": "~/src/katana/ui/lib/motion-driver/curves.ts"
+        },
+        {
+          "path": "src/lib/motion-driver/gsap.ts",
+          "type": "registry:lib",
+          "target": "~/src/katana/ui/lib/motion-driver/gsap.ts"
+        },
+        {
+          "path": "src/lib/motion-driver/index.ts",
+          "type": "registry:lib",
+          "target": "~/src/katana/ui/lib/motion-driver/index.ts"
+        },
+        {
+          "path": "src/lib/motion-driver/lottie.ts",
+          "type": "registry:lib",
+          "target": "~/src/katana/ui/lib/motion-driver/lottie.ts"
+        },
+        {
+          "path": "src/lib/motion-driver/motion-engine.ts",
+          "type": "registry:lib",
+          "target": "~/src/katana/ui/lib/motion-driver/motion-engine.ts"
+        },
+        {
+          "path": "src/lib/motion-driver/ownership.ts",
+          "type": "registry:lib",
+          "target": "~/src/katana/ui/lib/motion-driver/ownership.ts"
+        },
+        {
+          "path": "src/lib/motion-driver/reduced.ts",
+          "type": "registry:lib",
+          "target": "~/src/katana/ui/lib/motion-driver/reduced.ts"
+        },
+        {
+          "path": "src/lib/motion-driver/scroll-offset.ts",
+          "type": "registry:lib",
+          "target": "~/src/katana/ui/lib/motion-driver/scroll-offset.ts"
+        },
+        {
+          "path": "src/lib/motion-driver/tokens.ts",
+          "type": "registry:lib",
+          "target": "~/src/katana/ui/lib/motion-driver/tokens.ts"
+        },
+        {
+          "path": "src/lib/motion-driver/trajectory.ts",
+          "type": "registry:lib",
+          "target": "~/src/katana/ui/lib/motion-driver/trajectory.ts"
+        }
+      ]
+    },
+    {
       "name": "quant-format",
       "type": "registry:lib",
       "title": "Quant Format",
@@ -6427,14 +6510,11 @@
       "type": "registry:component",
       "title": "Ransom Note",
       "description": "文字像从报纸上剪下的纸片：每个字有自己的字体、底色、倾斜与大小，由种子决定（同种子同文字同排布）；可以飞进来拼好，或一直轻轻抖。纯装饰，与交易数据无关，给空状态和品牌页用；纸色与字体都取我们的 token。",
-      "dependencies": [
-        "motion@15.0.2"
-      ],
       "registryDependencies": [
         "@katana/cn",
         "@katana/motion",
-        "@katana/split",
-        "@katana/spring"
+        "@katana/motion-driver",
+        "@katana/split"
       ],
       "files": [
         {
@@ -6469,7 +6549,8 @@
         "motion@15.0.2"
       ],
       "registryDependencies": [
-        "@katana/cn"
+        "@katana/cn",
+        "@katana/motion-driver"
       ],
       "files": [
         {
@@ -7052,6 +7133,23 @@
           "path": "src/motion/media/dither-image.tsx",
           "type": "registry:component",
           "target": "~/src/katana/ui/motion/media/dither-image.tsx"
+        }
+      ]
+    },
+    {
+      "name": "lottie-animation",
+      "type": "registry:component",
+      "title": "Lottie Animation",
+      "description": "LottieAnimation（实验出口 labs）：设计师交付的 Lottie / dotLottie 矢量动画，由动效驱动层的时钟推，减少动态效果时停在最后一帧；运行时选型待定（#405）。",
+      "registryDependencies": [
+        "@katana/cn",
+        "@katana/motion-driver"
+      ],
+      "files": [
+        {
+          "path": "src/motion/media/lottie-animation.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/motion/media/lottie-animation.tsx"
         }
       ]
     },

@@ -20,6 +20,10 @@ const TARGET_ROOT = '~/src/katana/ui'
  * 有页的件，说明读页数据（gallery/registry.ts 的 PAGES.summary），这里不写第二份。
  */
 const INTERNAL = {
+  'motion-driver':
+    '动效驱动层（#409）：全库一个可注入的时钟（raf / manual，step / seek），anime.js 5、GSAP、dotLottie、motion 都由它推；动效令牌导出成各引擎的缓动与时长；同一属性只归一家引擎的运行时检查；减少动态效果统一落终态；轨迹测试工具。',
+  'lottie-animation':
+    'LottieAnimation（实验出口 labs）：设计师交付的 Lottie / dotLottie 矢量动画，由动效驱动层的时钟推，减少动态效果时停在最后一帧；运行时选型待定（#405）。',
   continuity:
     '连续性的共用小件：键盘触发的展开、切换不播过渡（keyboardInstant 在宿主上挂 data-instant，指针按下摘掉），Accordion、Collapsible、Tabs 共用。',
   'trigger-morph':
@@ -218,6 +222,14 @@ function collectItems() {
     listDir('src/lib/chart/chart-kit')
       .filter((f) => /\.tsx?$/.test(f) && !/\.test\./.test(f))
       .map((f) => `src/lib/chart/chart-kit/${f}`),
+  )
+  // lib/motion-driver/：动效驱动层（#409），时钟、令牌导出、各引擎的适配、归属与轨迹工具合成一项。
+  add(
+    'motion-driver',
+    'registry:lib',
+    listDir('src/lib/motion-driver')
+      .filter((f) => /\.tsx?$/.test(f) && !/\.test\./.test(f))
+      .map((f) => `src/lib/motion-driver/${f}`),
   )
   add(
     'quant-format',
