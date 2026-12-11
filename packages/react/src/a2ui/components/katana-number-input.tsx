@@ -30,7 +30,7 @@ export const KatanaNumberInputApi = {
       autoText: CommonSchemas.DynamicString.describe('Text shown in place of the sentinel value autoValue.').optional(),
       size: z.enum(['default', 'sm']).default('default').describe('Box height: 30px or 26px.').optional(),
       disabled: CommonSchemas.DynamicBoolean.describe('When true the box cannot be changed.').optional(),
-      checks: CommonSchemas.Checkable.shape.checks,
+      '@checks': CommonSchemas.Checkable.shape['@checks'],
       weight: weightSchema,
     })
     .strict(),

@@ -5,7 +5,7 @@
   "title": "KatanaUI A2UI catalog",
   "description": "KatanaUI components for trading and quant workbenches, plus the layout components of the basic catalog.",
   "catalogId": "https://xartlab.github.io/KatanaUI/a2ui/katana/v1.json",
-  "instructions": "KatanaUI catalog for trading and quant workbenches. Lay out with Row, Column, List, Card and Tabs; show data with the Katana components.\n\n1. Every visible text is yours to write, in the language of the user. Components carry no wording of their own: every label, state word and screen-reader name is a required property.\n2. Components that show numbers (KatanaPnlText, KatanaChangeText, KatanaMetricCard) never calculate or format: send the final text and the raw number.\n3. Bind values that change to the data model with {\"@path\": \"/x\"}; form components write the user input back to the same path.\n4. Buttons and decision cards only dispatch Actions. Never encode an order, a transfer or any trade as anything but an Action: the host receives it and asks the user to confirm.\n5. Links are never opened by a component. Source links are https only and are handed to the host through `onOpenSource`.\n6. A component that has `weight` may only set it when it is a direct child of a Row or Column.",
+  "instructions": "KatanaUI catalog for trading and quant workbenches. Lay out with Row, Column, List, Card and Tabs; show data with the Katana components.\n\n1. Every visible text is yours to write, in the language of the user. Components carry no wording of their own: every label, state word and screen-reader name is a required property.\n2. Components that show numbers (KatanaPnlText, KatanaChangeText, KatanaMetricCard) never calculate or format: send the final text and the raw number.\n3. Bind values that change to the data model with {\"@path\": \"/x\"}; form components write the user input back to the same path.\n4. Buttons and decision cards only dispatch Actions. Never encode an order, a transfer or any trade as anything but an Action: the host receives it and asks the user to confirm.\n5. Links are never opened by a component. Source links are https only and are handed to the host through `onOpenSource`.\n6. A component that has `weight` may only set it when it is a direct child of a Row or Column.\n7. Validation rules go in `@checks` (an array of {condition, message}) on the form components that have it. Keys that start with `@` are protocol fields; the old name `checks` is deprecated.",
   "components": {
     "Row": {
       "type": "object",
@@ -355,7 +355,7 @@
           ],
           "description": "Dispatched when the user presses the button. Orders and other trades must only be requested through here. The host receives the action and decides what to do; the component itself does nothing else."
         },
-        "checks": {
+        "@checks": {
           "type": "array",
           "items": {
             "$ref": "common_types.json#/$defs/CheckRule",
@@ -373,8 +373,7 @@
         "component",
         "label",
         "action"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaTextField": {
       "type": "object",
@@ -452,7 +451,7 @@
           ],
           "description": "When true the field cannot be edited."
         },
-        "checks": {
+        "@checks": {
           "type": "array",
           "items": {
             "$ref": "common_types.json#/$defs/CheckRule",
@@ -469,8 +468,7 @@
       "required": [
         "component",
         "label"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaSelect": {
       "type": "object",
@@ -562,7 +560,7 @@
           ],
           "description": "When true the select cannot be changed."
         },
-        "checks": {
+        "@checks": {
           "type": "array",
           "items": {
             "$ref": "common_types.json#/$defs/CheckRule",
@@ -580,8 +578,7 @@
         "component",
         "label",
         "options"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaSwitch": {
       "type": "object",
@@ -634,7 +631,7 @@
           ],
           "description": "When true the switch cannot be toggled."
         },
-        "checks": {
+        "@checks": {
           "type": "array",
           "items": {
             "$ref": "common_types.json#/$defs/CheckRule",
@@ -652,8 +649,7 @@
         "component",
         "label",
         "value"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaSlider": {
       "type": "object",
@@ -721,7 +717,7 @@
           ],
           "description": "When true the slider cannot be moved."
         },
-        "checks": {
+        "@checks": {
           "type": "array",
           "items": {
             "$ref": "common_types.json#/$defs/CheckRule",
@@ -740,8 +736,7 @@
         "label",
         "max",
         "value"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaDateTimeInput": {
       "type": "object",
@@ -840,7 +835,7 @@
           "additionalProperties": false,
           "description": "The accessible names, all required: the component carries no wording of its own. Write them in the language of the user."
         },
-        "checks": {
+        "@checks": {
           "type": "array",
           "items": {
             "$ref": "common_types.json#/$defs/CheckRule",
@@ -859,8 +854,7 @@
         "label",
         "value",
         "labels"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaPnlText": {
       "type": "object",
@@ -922,8 +916,7 @@
         "component",
         "text",
         "value"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaMetricCard": {
       "type": "object",
@@ -1080,8 +1073,7 @@
         "component",
         "label",
         "value"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaChangeText": {
       "type": "object",
@@ -1125,8 +1117,7 @@
       "required": [
         "component",
         "value"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaSparkline": {
       "type": "object",
@@ -1269,8 +1260,7 @@
         "component",
         "values",
         "label"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaDecisionQueue": {
       "type": "object",
@@ -1797,8 +1787,7 @@
         "component",
         "items",
         "labels"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaHypothesisLedger": {
       "type": "object",
@@ -2230,8 +2219,7 @@
         "component",
         "items",
         "labels"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaAiStatus": {
       "type": "object",
@@ -2312,8 +2300,7 @@
         "component",
         "status",
         "label"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaWebSearch": {
       "type": "object",
@@ -2471,8 +2458,7 @@
         "sources",
         "label",
         "labels"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaDataGrid": {
       "type": "object",
@@ -2890,8 +2876,7 @@
         "label",
         "columns",
         "rows"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaNewsFeed": {
       "type": "object",
@@ -3228,8 +3213,7 @@
         "channels",
         "sources",
         "labels"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaNewsReader": {
       "type": "object",
@@ -3592,8 +3576,7 @@
         "meta",
         "body",
         "labels"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaEventTimeline": {
       "type": "object",
@@ -3956,8 +3939,7 @@
         "session",
         "label",
         "labels"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaStatusBar": {
       "type": "object",
@@ -4260,8 +4242,7 @@
         "component",
         "label",
         "labels"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaSystemMonitor": {
       "type": "object",
@@ -5032,8 +5013,7 @@
         "events",
         "eventKinds",
         "labels"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaEmptyState": {
       "type": "object",
@@ -5127,8 +5107,7 @@
       "required": [
         "component",
         "title"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaTaskList": {
       "type": "object",
@@ -5270,8 +5249,7 @@
         "tasks",
         "label",
         "labels"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaStepPlayer": {
       "type": "object",
@@ -5476,8 +5454,7 @@
         "replayLabel",
         "groupLabel",
         "stepLabel"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaConsensusBlock": {
       "type": "object",
@@ -5729,8 +5706,7 @@
         "verdict",
         "verdictText",
         "stateLabels"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaLimitLadder": {
       "type": "object",
@@ -6085,8 +6061,7 @@
         "component",
         "levels",
         "labels"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaTechnicalRating": {
       "type": "object",
@@ -6447,8 +6422,7 @@
         "component",
         "groups",
         "labels"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaWatchlist": {
       "type": "object",
@@ -6680,8 +6654,7 @@
         "component",
         "rows",
         "labels"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaQuoteTable": {
       "type": "object",
@@ -6945,8 +6918,7 @@
         "component",
         "groups",
         "labels"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaAccordion": {
       "type": "object",
@@ -7012,8 +6984,7 @@
       "required": [
         "component",
         "items"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaPanelFrame": {
       "type": "object",
@@ -7218,8 +7189,7 @@
       "required": [
         "component",
         "heading"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaSplitter": {
       "type": "object",
@@ -7300,8 +7270,7 @@
         "second",
         "label",
         "valueLabel"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaAlert": {
       "type": "object",
@@ -7359,8 +7328,7 @@
       "required": [
         "component",
         "title"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaEquityCurve": {
       "type": "object",
@@ -7871,8 +7839,7 @@
         "name",
         "label",
         "labels"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaSeriesExplorer": {
       "type": "object",
@@ -8491,8 +8458,7 @@
         "kpis",
         "columns",
         "labels"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaSmallMultiples": {
       "type": "object",
@@ -8823,8 +8789,7 @@
         "actionLabels",
         "tableLabel",
         "tableXHead"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaAttributionBars": {
       "type": "object",
@@ -9312,8 +9277,7 @@
         "heads",
         "footer",
         "actionLabels"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaCalendarHeatmap": {
       "type": "object",
@@ -9802,8 +9766,7 @@
         "label",
         "actionLabels",
         "tableHeads"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaHorizonChart": {
       "type": "object",
@@ -10089,8 +10052,7 @@
         "actionLabels",
         "tableLabel",
         "tableXHead"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaBrushChart": {
       "type": "object",
@@ -10494,8 +10456,7 @@
         "actionLabels",
         "tableLabel",
         "tableHead"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaTreemap": {
       "type": "object",
@@ -10705,8 +10666,7 @@
         "items",
         "label",
         "legend"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaMarketHeatmap": {
       "type": "object",
@@ -11287,8 +11247,7 @@
         "sizeBy",
         "colorBy",
         "labels"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaFlowSankey": {
       "type": "object",
@@ -11703,8 +11662,7 @@
         "actionLabels",
         "tableLabel",
         "tableHead"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaParamScatter": {
       "type": "object",
@@ -12179,8 +12137,7 @@
         "actionLabels",
         "tableLabel",
         "tableHead"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaSlopeChart": {
       "type": "object",
@@ -12574,8 +12531,7 @@
         "actionLabels",
         "tableLabel",
         "tableHead"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaRidgeline": {
       "type": "object",
@@ -12872,8 +12828,7 @@
         "actionLabels",
         "tableLabel",
         "tableHead"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaQuantileLayers": {
       "type": "object",
@@ -13234,8 +13189,7 @@
         "xLabels",
         "stats",
         "labels"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaConnectedScatter": {
       "type": "object",
@@ -13598,8 +13552,7 @@
         "actionLabels",
         "tableLabel",
         "tableHead"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaVintageSeries": {
       "type": "object",
@@ -14035,8 +13988,7 @@
         "actionLabels",
         "tableLabel",
         "tableHead"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaUptimeBars": {
       "type": "object",
@@ -14371,8 +14323,7 @@
         "actionLabels",
         "tableLabel",
         "tableHead"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaTransmissionChain": {
       "type": "object",
@@ -14873,8 +14824,7 @@
         "nodes",
         "edges",
         "labels"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaCheckbox": {
       "type": "object",
@@ -14927,7 +14877,7 @@
           ],
           "description": "When true the checkbox cannot be toggled."
         },
-        "checks": {
+        "@checks": {
           "type": "array",
           "items": {
             "$ref": "common_types.json#/$defs/CheckRule",
@@ -14945,8 +14895,7 @@
         "component",
         "label",
         "value"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaToggleGroup": {
       "type": "object",
@@ -15028,8 +14977,7 @@
         "label",
         "options",
         "value"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaMultiSelect": {
       "type": "object",
@@ -15126,8 +15074,7 @@
         "values",
         "empty",
         "separator"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaChipGroup": {
       "type": "object",
@@ -15232,8 +15179,7 @@
         "label",
         "items",
         "value"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaNumberInput": {
       "type": "object",
@@ -15343,7 +15289,7 @@
           ],
           "description": "When true the box cannot be changed."
         },
-        "checks": {
+        "@checks": {
           "type": "array",
           "items": {
             "$ref": "common_types.json#/$defs/CheckRule",
@@ -15361,8 +15307,7 @@
         "component",
         "label",
         "value"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaDecimalField": {
       "type": "object",
@@ -15497,7 +15442,7 @@
           ],
           "description": "When true the text can be selected and copied but not changed."
         },
-        "checks": {
+        "@checks": {
           "type": "array",
           "items": {
             "$ref": "common_types.json#/$defs/CheckRule",
@@ -15516,8 +15461,7 @@
         "label",
         "value",
         "step"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaDateRangePicker": {
       "type": "object",
@@ -15682,7 +15626,7 @@
           "additionalProperties": false,
           "description": "All the texts, all required: the component carries no wording of its own. Write them in the language of the user."
         },
-        "checks": {
+        "@checks": {
           "type": "array",
           "items": {
             "$ref": "common_types.json#/$defs/CheckRule",
@@ -15703,8 +15647,7 @@
         "end",
         "today",
         "labels"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaDurationPicker": {
       "type": "object",
@@ -15835,8 +15778,7 @@
         "hours",
         "minutes",
         "labels"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaCombobox": {
       "type": "object",
@@ -15965,7 +15907,7 @@
           ],
           "description": "When true the combobox cannot be opened."
         },
-        "checks": {
+        "@checks": {
           "type": "array",
           "items": {
             "$ref": "common_types.json#/$defs/CheckRule",
@@ -15987,8 +15929,7 @@
         "placeholder",
         "searchPlaceholder",
         "emptyText"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaPasswordInput": {
       "type": "object",
@@ -16070,7 +16011,7 @@
           ],
           "description": "When true the box cannot be edited."
         },
-        "checks": {
+        "@checks": {
           "type": "array",
           "items": {
             "$ref": "common_types.json#/$defs/CheckRule",
@@ -16089,8 +16030,7 @@
         "label",
         "value",
         "labels"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaToast": {
       "type": "object",
@@ -16218,8 +16158,7 @@
         "component",
         "title",
         "closeLabel"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaCodeBlock": {
       "type": "object",
@@ -16311,8 +16250,7 @@
         "component",
         "code",
         "labels"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaJsonViewer": {
       "type": "object",
@@ -16416,8 +16354,7 @@
         "value",
         "label",
         "labels"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaSymbolMark": {
       "type": "object",
@@ -16482,8 +16419,7 @@
       "required": [
         "component",
         "symbol"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaCommand": {
       "type": "object",
@@ -16653,8 +16589,7 @@
         "placeholder",
         "emptyText",
         "onSelect"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaBadgeGroup": {
       "type": "object",
@@ -16708,8 +16643,7 @@
       "required": [
         "component",
         "items"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaLed": {
       "type": "object",
@@ -16783,8 +16717,7 @@
         "component",
         "tone",
         "label"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaLcd": {
       "type": "object",
@@ -16876,8 +16809,7 @@
         "component",
         "label",
         "value"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaRollingText": {
       "type": "object",
@@ -16930,8 +16862,7 @@
         "component",
         "text",
         "value"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaStatusIcon": {
       "type": "object",
@@ -16983,8 +16914,7 @@
         "component",
         "tone",
         "label"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaProgress": {
       "type": "object",
@@ -17054,8 +16984,7 @@
       "required": [
         "component",
         "label"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaMeter": {
       "type": "object",
@@ -17181,8 +17110,7 @@
         "component",
         "label",
         "value"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaRatingText": {
       "type": "object",
@@ -17233,8 +17161,7 @@
         "component",
         "level",
         "text"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaEstimateBadge": {
       "type": "object",
@@ -17281,8 +17208,7 @@
       "required": [
         "component",
         "label"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaPriceTag": {
       "type": "object",
@@ -17366,8 +17292,7 @@
       "required": [
         "component",
         "last"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaQuoteCard": {
       "type": "object",
@@ -17558,8 +17483,7 @@
         "component",
         "name",
         "last"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaGaugeBar": {
       "type": "object",
@@ -17667,8 +17591,7 @@
         "component",
         "label",
         "value"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaRatingGauge": {
       "type": "object",
@@ -17742,8 +17665,7 @@
         "score",
         "zones",
         "label"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaRangeBar": {
       "type": "object",
@@ -17882,8 +17804,7 @@
         "high",
         "value",
         "label"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaSparkTile": {
       "type": "object",
@@ -18100,8 +18021,7 @@
         "value",
         "series",
         "labels"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaKeyStats": {
       "type": "object",
@@ -18293,8 +18213,7 @@
         "component",
         "title",
         "items"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaPerformanceStrip": {
       "type": "object",
@@ -18442,8 +18361,7 @@
         "component",
         "items",
         "label"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaPeerCards": {
       "type": "object",
@@ -18717,8 +18635,7 @@
         "component",
         "items",
         "labels"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaFlowGauges": {
       "type": "object",
@@ -19013,8 +18930,7 @@
         "gauges",
         "label",
         "labels"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaRegimeStrip": {
       "type": "object",
@@ -19248,8 +19164,7 @@
         "segments",
         "label",
         "labels"
-      ],
-      "unevaluatedProperties": false
+      ]
     }
   },
   "functions": {
@@ -19295,7 +19210,7 @@
             },
             "pattern": {
               "type": "string",
-              "description": "The regex pattern to match against."
+              "description": "The regular expression to search for in the value. Uses the A2UI regex dialect: a portable subset of ECMAScript pattern syntax in Unicode mode with no flags. Matching is case-sensitive, '.' excludes line terminators, and '^' and '$' match only at the ends of the value. Backreferences, lookbehind, named groups and '\\p{...}' are not allowed. Patterns longer than 256 code points or that could backtrack catastrophically are rejected."
             }
           },
           "required": [

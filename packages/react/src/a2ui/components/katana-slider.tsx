@@ -24,7 +24,7 @@ export const KatanaSliderApi = {
         'The current value. Bind it to the data model with {"@path": "/form/x"} so the user choice is written back.',
       ),
       disabled: CommonSchemas.DynamicBoolean.describe('When true the slider cannot be moved.').optional(),
-      checks: CommonSchemas.Checkable.shape.checks,
+      '@checks': CommonSchemas.Checkable.shape['@checks'],
       weight: weightSchema,
     })
     .strict(),

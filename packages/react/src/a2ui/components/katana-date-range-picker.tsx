@@ -50,7 +50,7 @@ export const KatanaDateRangePickerApi = {
         .describe(
           'All the texts, all required: the component carries no wording of its own. Write them in the language of the user.',
         ),
-      checks: CommonSchemas.Checkable.shape.checks,
+      '@checks': CommonSchemas.Checkable.shape['@checks'],
       weight: weightSchema,
     })
     .strict(),
