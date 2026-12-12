@@ -2866,10 +2866,13 @@ type OrderTicketAccount = {
   maintenanceMarginRate?: number;
   position?: HeldPosition;
 };
+/** 最新价与买一 / 卖一；maxBuy / minSell 是交易所的限价（最高买价、最低卖价），给了就在钮下显示。 */
 type OrderTicketMarket = {
   last: number;
   bid?: number;
   ask?: number;
+  maxBuy?: number;
+  minSell?: number;
 };
 /** 出场模板（ATAS 的 Exit Strategy）：止盈、止损各是离入场价的百分比（0.02 是 2%），选了就按这一栏的方向填进两个框。 */
 type ExitTemplate = {
@@ -2878,6 +2881,13 @@ type ExitTemplate = {
   takeProfit?: number;
   stopLoss?: number;
 };
+/**
+ * 止盈止损框里填的是什么：触发价，或离入场价的涨跌幅（%）、收益率（%，按杠杆）、盈亏额（计价币，含两边手续费）。
+ * 后三种对多、空各算出一个触发价，所以一份输入对两个方向都成立。口径照交易所的「高级」止盈止损（CoinEx 帮助中心「合约止盈止损」，2026-11-27 读；OKX 同类入口要登录，待核对）。
+ */
+type ExitUnit = 'price' | 'change' | 'roe' | 'pnl';
+/** 触发价看哪一个：最新成交价、标记价格、指数价格（OKX 下单接口的 tpTriggerPxType / slTriggerPxType）。 */
+type TriggerPriceType = 'last' | 'mark' | 'index';
 type OrderDraft = {
   side: OrderSide$1;
   type: OrderType$1;
@@ -2890,6 +2900,8 @@ type OrderDraft = {
   reduceOnly: boolean;
   takeProfit?: number;
   stopLoss?: number;
+  /** Which price triggers the take-profit and stop-loss; undefined when the venue offers no choice. */
+  triggerPrice?: TriggerPriceType;
   sizing: SizingResult;
 };
 /** 面板里所有可见文字与读屏名。 */
@@ -2921,6 +2933,15 @@ type OrderTicketLabels = {
   noTemplate: string;
   takeProfit: string;
   stopLoss: string;
+  /** Units the TP / SL boxes can be typed in (price is always on); leave out to keep price only. */
+  exitUnits?: Partial<Record<ExitUnit, string>>;
+  /** Accessible name of the unit switch. */
+  exitUnit?: string;
+  /** Label of the trigger price selector and its options; leave out to hide it. */
+  triggerPrice?: string;
+  triggerPrices?: Record<TriggerPriceType, string>;
+  /** Short names of the two sides in the TP / SL readout (long, short). */
+  exitSides?: Record<OrderSide$1, string>;
   custody: Record<StopCustody, string>;
   size: string;
   notional: string;
@@ -2940,17 +2961,32 @@ type OrderTicketLabels = {
   submitClose: Record<OrderSide$1, string>;
   feeRate: string;
   calculator: string;
+  /** Placeholder prefix of the contracts box, followed by the contract value and base currency (「单张委托价值 0.01 BTC」). */
+  contractValue?: string;
+  /** Labels of the exchange price limits under the buttons; both are needed (with `market.maxBuy` / `minSell`) for the line to show. */
+  maxBuyPrice?: string;
+  minSellPrice?: string;
+  /** The position builder entry in the footer; shown with `onOpenPositionBuilder`. */
+  positionBuilder?: string;
+  /** Accessible name of the plus next to the available balance; shown with `onTransfer`. */
+  transfer?: string;
+  /** Accessible name of the help icon at the right end of the order type tabs; shown with `onOpenHelp`. */
+  help?: string;
+  /** Accessible names of the price stepper arrows; the stepper shows when both are given. */
+  stepUp?: string;
+  stepDown?: string;
 };
 /**
- * Order ticket laid out like an exchange panel: open / close, margin mode and leverage, limit or market, then a buy column and a
- * sell column, each with its own price, size (read as cost, contracts or risk), take-profit / stop-loss, submit button and figures.
+ * Order ticket laid out like the OKX perpetual order panel (measured 2026-11-27): open / close, margin mode and leverage cells, limit / market tabs,
+ * one shared form (price with BBO, size read as cost, contracts or risk, percent slider, take-profit / stop-loss), a buy and a sell button side by side,
+ * and the figures under them in two columns. Colours are KatanaUI tokens.
  */
-export declare function OrderTicket({ instrument, account, market, maxLeverage, defaultLeverage, marginModes, hedged, defaultSide, defaultSizingMode, defaultAmount, defaultExits, includeCloseFee, exitTemplates, stopCustody, price, defaultPrice, onPriceChange, locked, lockedReason, submitting, labels, locale, onSubmit, onLeverageChange, onMarginModeChange, onOpenCalculator, className }: {
+export declare function OrderTicket({ instrument, account, market, maxLeverage, defaultLeverage, marginModes, hedged, defaultSide, defaultSizingMode, defaultAmount, defaultExits, includeCloseFee, exitTemplates, triggerPriceTypes, stopCustody, price, defaultPrice, onPriceChange, locked, lockedReason, submitting, labels, locale, onSubmit, onLeverageChange, onMarginModeChange, onOpenCalculator, onOpenPositionBuilder, onTransfer, onOpenHelp, className }: {
   /** Contract spec and display names. */
   instrument: OrderTicketInstrument;
   /** Balance, fee rates, maintenance margin rate and any held position. */
   account: OrderTicketAccount;
-  /** Last price and best bid / ask. */
+  /** Last price, best bid / ask and the price limits. */
   market: OrderTicketMarket;
   /** Highest leverage allowed; leave out for spot and unlevered venues, which hides the leverage controls. */
   maxLeverage?: number;
@@ -2960,13 +2996,13 @@ export declare function OrderTicket({ instrument, account, market, maxLeverage, 
   marginModes?: readonly MarginMode[];
   /** Long / short (hedge) position mode: shows the Open / Close switch; Close orders are reduce-only. */
   hedged?: boolean;
-  /** The column shown first when the panel is too narrow for two. */
+  /** The side the exit templates fill for (templates are percent distances, and take-profit sits above the entry only for a long). */
   defaultSide?: OrderSide$1;
   /** How the size box is read at first: cost (default), quantity or risk. */
   defaultSizingMode?: SizingMode;
-  /** Starting text of both size boxes. */
+  /** Starting text of the size box. */
   defaultAmount?: string;
-  /** Starting take-profit and stop-loss prices per side; giving either opens that column's exits section. */
+  /** Starting take-profit and stop-loss prices; giving either opens the exits section (the buy entry wins when both sides are given). */
   defaultExits?: Partial<Record<OrderSide$1, {
     takeProfit?: string;
     stopLoss?: string;
@@ -2977,18 +3013,23 @@ export declare function OrderTicket({ instrument, account, market, maxLeverage, 
   exitTemplates?: readonly ExitTemplate[];
   /** Where stops live: held by the venue, or triggered locally. */
   stopCustody?: StopCustody;
-  /** Limit price text per column (controlled), such as a level clicked in an order book; a column left out keeps its own. */
+  /** Trigger prices the venue accepts for TP / SL, first is the default; leave out to hide the selector. */
+  triggerPriceTypes?: readonly TriggerPriceType[];
+  /**
+   * Limit price text (controlled), such as a level clicked in an order book. The ticket has one price box now: `buy` wins, then `sell`.
+   * 受控价格：现在只有一个价格框，取 buy，没有就取 sell。
+   */
   price?: Partial<Record<OrderSide$1, string>>;
-  /** Uncontrolled: starting limit price text per column; defaults to the last price on the tick. */
+  /** Uncontrolled: starting limit price text; defaults to the last price on the tick. */
   defaultPrice?: Partial<Record<OrderSide$1, string>>;
-  /** Called with the new text when a column's price box is typed in or its best-price button is pressed. */
+  /** Called with the new text when the price box is typed in, stepped or the best-price button is pressed (once per side, so callers that kept two prices stay in step). */
   onPriceChange?: (price: string, side: OrderSide$1) => void;
   /** Trading is locked: both submit buttons are disabled, the panel still computes and keeps what was typed. */
   locked?: boolean;
-  /** Why trading is locked, written under each submit button and read as its description; shown only while locked, its line kept reserved while unlocked. */
+  /** Why trading is locked, written under the buttons and read as their description; shown only while locked, its line kept reserved while unlocked. */
   lockedReason?: string;
   /**
-   * An order is on its way: true for both columns, or the side being sent. After 300ms a spinner shows in the submit button (kept at least 500ms);
+   * An order is on its way: true for both buttons, or the side being sent. After 300ms a spinner shows in that submit button (kept at least 500ms);
    * the label and width stay, the button is not greyed out, and another press is swallowed (aria-busy, aria-disabled).
    */
   submitting?: boolean | OrderSide$1;
@@ -3004,6 +3045,12 @@ export declare function OrderTicket({ instrument, account, market, maxLeverage, 
   onMarginModeChange?: (mode: MarginMode) => void;
   /** Called when the calculator button is clicked; leave out to hide the button. */
   onOpenCalculator?: () => void;
+  /** Called when the position builder button is clicked; leave out (or leave `labels.positionBuilder` out) to hide it. */
+  onOpenPositionBuilder?: () => void;
+  /** Called when the plus next to the available balance is clicked (deposit / transfer); leave out to hide it. */
+  onTransfer?: () => void;
+  /** Called when the help icon next to the order type tabs is clicked (explain limit and market orders); leave out (or leave `labels.help` out) to hide it. */
+  onOpenHelp?: () => void;
   /** Extra class name on the panel. */
   className?: string;
 }): import("react").JSX.Element;

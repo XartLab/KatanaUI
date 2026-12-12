@@ -117,7 +117,7 @@ export function LinkGroupPicker({ value, onValueChange, carry, labels, className
       <DropdownMenuTrigger asChild>
         <button
           type="button"
-          className={cn('k-link-picker', className)}
+          className={cn('k-link-picker k-press-flat', className)}
           data-slot="link-group-picker"
           data-group={value ?? NONE}
           aria-label={name}

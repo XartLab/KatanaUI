@@ -214,7 +214,7 @@ export function SymbolNote({ value, onValueChange, labels, title, maxLength, cla
       <button
         ref={triggerRef}
         type="button"
-        className="k-snote-trigger"
+        className="k-snote-trigger k-press-flat"
         data-slot="symbol-note-trigger"
         aria-label={hasNote ? labels.note : (labels.add ?? labels.note)}
         aria-haspopup="dialog"

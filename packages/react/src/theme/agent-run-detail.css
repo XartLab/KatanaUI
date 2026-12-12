@@ -230,7 +230,9 @@
   color: var(--k-actionable-foreground);
   font: var(--text-data) var(--font-sans);
   cursor: pointer;
-  transition: background-color var(--dur-snappy) var(--ease-snappy);
+  transition:
+    background-color var(--dur-snappy) var(--ease-snappy),
+    translate var(--press-release-dur) var(--press-release-ease);
 }
 .k-ard-next-button:hover {
   background: var(--k-actionable-background-hover);

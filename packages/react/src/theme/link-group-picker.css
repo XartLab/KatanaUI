@@ -13,7 +13,9 @@
   border-radius: var(--radius-inner);
   background: transparent;
   cursor: pointer;
-  transition: background-color 120ms var(--ease-snappy, ease-out);
+  transition:
+    background-color var(--dur-hover) var(--ease-hover),
+    translate var(--press-release-dur) var(--press-release-ease);
 }
 .k-link-picker:hover {
   background: var(--k-actionable-subtle-background-hover);

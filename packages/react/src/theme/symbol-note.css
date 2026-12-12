@@ -14,7 +14,7 @@
   height: 18px;
   padding: 0;
   border: 0;
-  border-radius: 4px;
+  border-radius: var(--radius-md);
   background: transparent;
   color: var(--k-content-secondary-foreground);
   cursor: pointer;
@@ -23,7 +23,8 @@
   transition:
     color var(--dur-snappy) var(--ease-snappy),
     background-color var(--dur-snappy) var(--ease-snappy),
-    opacity var(--dur-snappy) var(--ease-snappy);
+    opacity var(--dur-snappy) var(--ease-snappy),
+    translate var(--press-release-dur) var(--press-release-ease);
 }
 .k-snote-trigger svg {
   width: 13px;

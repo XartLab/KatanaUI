@@ -45254,6 +45254,12 @@
           "description": ""
         },
         {
+          "name": "triggerPrice",
+          "type": "TriggerPriceType",
+          "required": false,
+          "description": "Which price triggers the take-profit and stop-loss; undefined when the venue offers no choice."
+        },
+        {
           "name": "sizing",
           "type": "SizingResult",
           "required": true,
@@ -45291,7 +45297,7 @@
           "name": "market",
           "type": "OrderTicketMarket",
           "required": true,
-          "description": "Last price and best bid / ask."
+          "description": "Last price, best bid / ask and the price limits."
         },
         {
           "name": "maxLeverage",
@@ -45324,7 +45330,7 @@
           "type": "OrderSide",
           "required": false,
           "default": "'buy'",
-          "description": "The column shown first when the panel is too narrow for two."
+          "description": "The side the exit templates fill for (templates are percent distances, and take-profit sits above the entry only for a long)."
         },
         {
           "name": "defaultSizingMode",
@@ -45338,13 +45344,13 @@
           "type": "string",
           "required": false,
           "default": "''",
-          "description": "Starting text of both size boxes."
+          "description": "Starting text of the size box."
         },
         {
           "name": "defaultExits",
           "type": "Partial<Record<OrderSide, { takeProfit?: string; stopLoss?: string }>>",
           "required": false,
-          "description": "Starting take-profit and stop-loss prices per side; giving either opens that column's exits section."
+          "description": "Starting take-profit and stop-loss prices; giving either opens the exits section (the buy entry wins when both sides are given)."
         },
         {
           "name": "includeCloseFee",
@@ -45367,22 +45373,28 @@
           "description": "Where stops live: held by the venue, or triggered locally."
         },
         {
+          "name": "triggerPriceTypes",
+          "type": "readonly TriggerPriceType[]",
+          "required": false,
+          "description": "Trigger prices the venue accepts for TP / SL, first is the default; leave out to hide the selector."
+        },
+        {
           "name": "price",
           "type": "Partial<Record<OrderSide, string>>",
           "required": false,
-          "description": "Limit price text per column (controlled), such as a level clicked in an order book; a column left out keeps its own."
+          "description": "Limit price text (controlled), such as a level clicked in an order book."
         },
         {
           "name": "defaultPrice",
           "type": "Partial<Record<OrderSide, string>>",
           "required": false,
-          "description": "Uncontrolled: starting limit price text per column; defaults to the last price on the tick."
+          "description": "Uncontrolled: starting limit price text; defaults to the last price on the tick."
         },
         {
           "name": "onPriceChange",
           "type": "(price: string, side: OrderSide) => void",
           "required": false,
-          "description": "Called with the new text when a column's price box is typed in or its best-price button is pressed."
+          "description": "Called with the new text when the price box is typed in, stepped or the best-price button is pressed (once per side, so callers that kept two prices stay in step)."
         },
         {
           "name": "locked",
@@ -45395,13 +45407,13 @@
           "name": "lockedReason",
           "type": "string",
           "required": false,
-          "description": "Why trading is locked, written under each submit button and read as its description; shown only while locked, its line kept reserved while unlocked."
+          "description": "Why trading is locked, written under the buttons and read as their description; shown only while locked, its line kept reserved while unlocked."
         },
         {
           "name": "submitting",
           "type": "boolean | OrderSide",
           "required": false,
-          "description": "An order is on its way: true for both columns, or the side being sent."
+          "description": "An order is on its way: true for both buttons, or the side being sent."
         },
         {
           "name": "labels",
@@ -45438,6 +45450,24 @@
           "type": "() => void",
           "required": false,
           "description": "Called when the calculator button is clicked; leave out to hide the button."
+        },
+        {
+          "name": "onOpenPositionBuilder",
+          "type": "() => void",
+          "required": false,
+          "description": "Called when the position builder button is clicked; leave out (or leave `labels.positionBuilder` out) to hide it."
+        },
+        {
+          "name": "onTransfer",
+          "type": "() => void",
+          "required": false,
+          "description": "Called when the plus next to the available balance is clicked (deposit / transfer); leave out to hide it."
+        },
+        {
+          "name": "onOpenHelp",
+          "type": "() => void",
+          "required": false,
+          "description": "Called when the help icon next to the order type tabs is clicked (explain limit and market orders); leave out (or leave `labels.help` out) to hide it."
         },
         {
           "name": "className",
@@ -45674,6 +45704,36 @@
           "description": ""
         },
         {
+          "name": "exitUnits",
+          "type": "Partial<Record<ExitUnit, string>>",
+          "required": false,
+          "description": "Units the TP / SL boxes can be typed in (price is always on); leave out to keep price only."
+        },
+        {
+          "name": "exitUnit",
+          "type": "string",
+          "required": false,
+          "description": "Accessible name of the unit switch."
+        },
+        {
+          "name": "triggerPrice",
+          "type": "string",
+          "required": false,
+          "description": "Label of the trigger price selector and its options; leave out to hide it."
+        },
+        {
+          "name": "triggerPrices",
+          "type": "Record<TriggerPriceType, string>",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "exitSides",
+          "type": "Record<OrderSide, string>",
+          "required": false,
+          "description": "Short names of the two sides in the TP / SL readout (long, short)."
+        },
+        {
           "name": "custody",
           "type": "Record<StopCustody, string>",
           "required": true,
@@ -45768,6 +45828,54 @@
           "type": "string",
           "required": true,
           "description": ""
+        },
+        {
+          "name": "contractValue",
+          "type": "string",
+          "required": false,
+          "description": "Placeholder prefix of the contracts box, followed by the contract value and base currency (「单张委托价值 0.01 BTC」)."
+        },
+        {
+          "name": "maxBuyPrice",
+          "type": "string",
+          "required": false,
+          "description": "Labels of the exchange price limits under the buttons; both are needed (with `market.maxBuy` / `minSell`) for the line to show."
+        },
+        {
+          "name": "minSellPrice",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "positionBuilder",
+          "type": "string",
+          "required": false,
+          "description": "The position builder entry in the footer; shown with `onOpenPositionBuilder`."
+        },
+        {
+          "name": "transfer",
+          "type": "string",
+          "required": false,
+          "description": "Accessible name of the plus next to the available balance; shown with `onTransfer`."
+        },
+        {
+          "name": "help",
+          "type": "string",
+          "required": false,
+          "description": "Accessible name of the help icon at the right end of the order type tabs; shown with `onOpenHelp`."
+        },
+        {
+          "name": "stepUp",
+          "type": "string",
+          "required": false,
+          "description": "Accessible names of the price stepper arrows; the stepper shows when both are given."
+        },
+        {
+          "name": "stepDown",
+          "type": "string",
+          "required": false,
+          "description": ""
         }
       ]
     },
@@ -45789,6 +45897,18 @@
         },
         {
           "name": "ask",
+          "type": "number",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "maxBuy",
+          "type": "number",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "minSell",
           "type": "number",
           "required": false,
           "description": ""

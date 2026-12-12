@@ -112,7 +112,7 @@ function Box({ state }: { state: CheckState }) {
       aria-hidden="true"
       data-slot="command-step-box"
       data-state={name}
-      className="inline-flex size-[14px] shrink-0 items-center justify-center rounded-[var(--radius-sm)] border border-(color:--k-separable-bold-borderColor) bg-(--k-surface-sunken-background) shadow-[var(--recess)] transition-colors duration-150 data-[state=checked]:border-(color:--k-selectable-bold-background-selected) data-[state=checked]:bg-(--k-selectable-bold-background-selected) data-[state=indeterminate]:border-(color:--k-selectable-bold-background-selected) data-[state=indeterminate]:bg-(--k-selectable-bold-background-selected)"
+      className="inline-flex size-[14px] shrink-0 items-center justify-center rounded-[var(--radius-sm)] border border-(color:--k-separable-bold-borderColor) bg-(--k-surface-sunken-background) shadow-[var(--recess)] transition-colors duration-(--dur-hover) ease-(--ease-hover) data-[state=checked]:border-(color:--k-selectable-bold-background-selected) data-[state=checked]:bg-(--k-selectable-bold-background-selected) data-[state=indeterminate]:border-(color:--k-selectable-bold-background-selected) data-[state=indeterminate]:bg-(--k-selectable-bold-background-selected)"
     >
       {name !== 'unchecked' && (
         <span

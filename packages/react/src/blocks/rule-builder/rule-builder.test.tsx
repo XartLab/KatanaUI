@@ -258,7 +258,7 @@ describe('RuleBuilder 的结构', () => {
     // 没有问题时状态只是文字，不是按钮。
     const fine = html({ ...RULE, when: { ...RULE.when, children: RULE.when.children.slice(0, 2) } })
     expect(fine).toContain('可保存')
-    expect(fine).not.toContain('class="k-rb-status" data-slot="rule-status" data-tone="warn"')
+    expect(fine).not.toContain('class="k-rb-status k-press-flat" data-slot="rule-status" data-tone="warn"')
   })
 
   it('空组在回读里留占位，不悄悄消失', () => {
