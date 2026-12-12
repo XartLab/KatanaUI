@@ -378,6 +378,7 @@ import {
   PillDemo,
   SystemStatusDemo,
 } from './pages/salt-gaps.tsx'
+import { FreshnessBadgeDemo, SequenceNavDemo } from './pages/freshness.tsx'
 
 /** 每一页的实时预览，键是 registry.ts 里的页 id（registry.test.ts 核对两边一一对应）。 */
 export const DEMOS: Readonly<Record<string, ComponentType>> = {
@@ -768,6 +769,8 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
   // #104 对照 Salt 补的七件。
   pill: PillDemo,
   'system-status': SystemStatusDemo,
+  'freshness-badge': FreshnessBadgeDemo,
+  'sequence-nav': SequenceNavDemo,
   calendar: CalendarDemo,
   'list-box': ListBoxDemo,
   link: LinkDemo,

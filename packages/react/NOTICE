@@ -154,3 +154,8 @@ This package is licensed under the MIT License (see LICENSE).
 17. tick-stock-panel（https://github.com/shy3130/tick-stock-panel ，MIT，Copyright (c) 2026 tick-stock-panel contributors；2026-12-05 读 `frontend/src/components/dashboard/widgets.tsx` 的 `EmotionRadar`）
    `src/quant/radar-chart.tsx`、`radar-model.ts` 的画法参照它（轴从正上方顺时针、多边形刻度环、中心写总分）；只取画法，没有搬代码；缺数断开、对照多边形、窄格降级、键盘读轴是我们加的。
    Only the drawing approach of tick-stock-panel's EmotionRadar (MIT) is followed; no code is copied.
+18. tick-stock-panel（TSP，MIT；提交 51f0929 的 frontend/src/components/NavPager.tsx 与 frontend/src/lib/useListNav.ts，2026-12-06 读，经 KATANAview #2722）
+   `src/primitives/sequence-nav.tsx`（#316）照它的样子把前后两个钮夹着「n / N」计数放在一起；没有搬它的代码。跟它不同：到头停住不循环，快捷键交给调用方。
+   FreshnessBadge、SequenceNav、useNow 的实现搬自 KATANAview #2722（`src/ui/FreshnessBadge.tsx`、`src/ui/use-now.ts`、`src/panels/symbol-details/SequenceNav.tsx`），
+   作者是同一个项目，按 KatanaUI #316 以 MIT 收进本包，收进来时改写成不认应用的通用件（文字由调用方传、颜色读 characteristics）。
+   SequenceNav follows the layout of TSP's NavPager (MIT; layout only, no code copied). FreshnessBadge, SequenceNav and useNow come from KATANAview #2722 by the same authors, relicensed to MIT for this package (#316).
