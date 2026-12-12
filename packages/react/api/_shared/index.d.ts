@@ -1943,6 +1943,72 @@ export type UndoHotkeysOptions = {
 export declare function undoHotkeyBindings(stack: Pick<UndoStack<unknown>, 'undo' | 'redo'>, { labels, scope, enabled, id }: UndoHotkeysOptions, platform: HotkeyPlatform): HotkeyBinding[];
 /** 在注册表里登记一个撤销栈的撤销 / 重做；平台取注册表的。 */
 export declare function useUndoHotkeys(stack: Pick<UndoStack<unknown>, 'undo' | 'redo'>, options: UndoHotkeysOptions): void;
+/**
+ * Pure helpers for the multi-step flow of the command palette: selections, the select-all tri-state, filtering, header tags.
+ * 命令面板多步命令的纯函数（#194）：勾选、全选三态、按输入筛选当前步的选项、头部句子里的小标签。
+ * 一步的选择就是一串 id（string[]）；整个流程的选择是 { 步 id: id 串 }，onRun 收到的就是它。
+ * 交互参照 Jamie Merrill 的 Command menu（2026-11-24 看）：只借「命令里还有几步」「步骤页的头部句子与全选」，实现原创。
+ */
+/** One option of a checklist step. */
+export type PaletteOption = {
+  id: string;
+  label: string;
+  /** Gray text after the label (plain text is also searched). */
+  description?: string;
+  /** Extra words the filter also matches. */
+  keywords?: readonly string[];
+  disabled?: boolean;
+};
+/** Selections of a whole flow: step id → chosen ids. */
+export type StepSelections = Readonly<Record<string, readonly string[]>>;
+type PaletteStepBase = {
+  /** Key of this step in the selections passed to onRun. */
+  id: string;
+  /** Word before this step's tags in the header sentence (for example "in", "for"); written by the caller. */
+  joiner?: string;
+  /** Heading above the list of this step. */
+  heading?: string;
+  /** Placeholder of the filter box on this step; defaults to the palette's. */
+  placeholder?: string;
+  /** Text of the primary button on this step; defaults to "Next" (or the run text on the last step). */
+  actionLabel?: string;
+  /** Whether the primary button needs at least one selection. Default true. */
+  required?: boolean;
+};
+/** The built-in step: a checklist with a select-all row. */
+export type PaletteChecklistStep = PaletteStepBase & {
+  kind: 'checklist';
+  options: readonly PaletteOption[];
+  /** Text of the select-all row; defaults to the palette's labels. */
+  selectAllLabel?: string;
+};
+/** A step whose page the caller draws; its value is a list of ids like any other step. */
+export type PaletteCustomStep = PaletteStepBase & {
+  kind: 'custom';
+  /** Header tags for the chosen ids; defaults to the ids themselves. */
+  tags?: (selected: readonly string[]) => string[];
+  render: (context: {
+    selected: readonly string[];
+    onSelectedChange: (next: readonly string[]) => void;
+    /** What is typed in the filter box. */
+    search: string;
+  }) => ReactNode;
+};
+export type PaletteStep = PaletteChecklistStep | PaletteCustomStep;
+/** Texts of the step pages, written by the caller (English fallbacks when not given). */
+export type CommandStepsLabels = {
+  /** Badge on a command row: "2 steps". */
+  steps: (count: number) => string;
+  /** Left of the footer: "2 selected". */
+  selected: (count: number) => string;
+  /** Read out when the step changes: "Step 2 of 3: Select fields". */
+  stepOf: (step: number, total: number, heading?: string) => string;
+  back: string;
+  next: string;
+  /** Primary button on the last step. */
+  run: string;
+  selectAll: string;
+};
 /** 面板里的一条命令。 */
 export type PaletteCommand = {
   /** 稳定的 id（「最近」记它）。 */
@@ -1955,8 +2021,17 @@ export type PaletteCommand = {
   /** 行尾的快捷键提示（写好的字或 Kbd）。 */
   shortcut?: ReactNode;
   icon?: ReactNode;
+  /** Gray text after the label (plain text is also searched). */
+  description?: string;
+  /** Small badge after the label, for example "2 steps"; commands with steps get labels.steps(count) when this is not given. */
+  meta?: ReactNode;
+  /** Steps to walk through before running: selecting the command opens the first step instead of closing the palette. */
+  steps?: readonly PaletteStep[];
+  /** Text of the primary button on the last step; defaults to labels.steps.run. */
+  runLabel?: string;
   disabled?: boolean;
-  onSelect: () => void;
+  /** Called when the command is selected; not used for commands with steps (see onRun on the palette). */
+  onSelect?: () => void;
 };
 export type CommandPaletteLabels = {
   /** Dialog title for screen readers (not shown). */
@@ -1971,6 +2046,8 @@ export type CommandPaletteLabels = {
   recent: string;
   /** Heading of commands without a group; defaults to none. */
   ungrouped?: string;
+  /** Texts of the step pages (badge, count, buttons); English fallbacks for any left out. */
+  steps?: Partial<CommandStepsLabels>;
 };
 export type CommandPaletteProps = {
   /** Whether the palette is open (controlled). */
@@ -1989,12 +2066,14 @@ export type CommandPaletteProps = {
   recentKey?: string;
   /** How many recent commands to keep and show. Default 5. */
   recentLimit?: number;
+  /** Called when the primary button of the last step is pressed, with the command id and the chosen ids per step id; the palette closes after it. */
+  onRun?: (commandId: string, selections: StepSelections) => void;
 };
 /** 选了一条以后的最近列表：放到最前、去重、截到 limit（纯函数）。 */
 export declare function pushRecent(recent: readonly string[], id: string, limit?: number): string[];
 /** 最近的 id 换成还在的命令（删掉的命令不显示）。 */
 export declare const recentCommands: (recent: readonly string[], commands: readonly PaletteCommand[], limit?: number) => PaletteCommand[];
-export declare function CommandPalette({ open, onOpenChange, commands, labels, recent: controlled, onRecentChange, recentKey, recentLimit }: CommandPaletteProps): import("react").JSX.Element;
+export declare function CommandPalette({ open, onOpenChange, commands, labels, recent: controlled, onRecentChange, recentKey, recentLimit, onRun }: CommandPaletteProps): import("react").JSX.Element;
 export type BadgeItem = {
   id: string;
   /** 上标上的字（单字）。 */

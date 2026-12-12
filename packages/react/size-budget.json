@@ -1,5 +1,5 @@
 {
-  "a2ui": 497152,
+  "a2ui": 499200,
   "blocks": 201728,
   "cn": 53760,
   "labs": 5632,
@@ -8,7 +8,7 @@
   "quant": 130560,
   "quant-format": 2560,
   "quotes": 59392,
-  "root": 276480,
+  "root": 278528,
   "scenarios": 4864,
   "tokens.json": 256
 }
