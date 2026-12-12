@@ -46,12 +46,16 @@ function springEasing({ stiffness, damping, mass }) {
 /** 默认主题：它的值在 :root，没写 data-theme 的地方就是它。 */
 const DEFAULT_THEME = 'graphite'
 /** 已实装、要出样式块的非默认主题。 */
-const THEMES = ['console']
+// 其余主题读 tokens.json 的 color.themes（2026-11-17 起：Console、Paper、Midnight、Dim、High contrast）。
+const THEMES = tokens.color.themes.map((theme) => theme.id).filter((id) => id !== DEFAULT_THEME)
 
 /**
  * 「红涨绿跌」（#456、决策记录 0019）：data-updown="cn" 时互换的 token 对。每个主题各出一块（-100/-200 档是写死的色值，两个主题不一样），
  * 内容是把一对的值对调；引用型的（pnl-up → signal-green）对调后仍是引用，Graphite 的绿红跟着 Graphite 走。
  * 表示错误、危险的 signal-red 不在里面。
+ * 涨跌约定能在任意子树上切（A 股看板与加密货币面板并排，KATANAview #2164）：块的选择器认 [data-updown='cn'] / [data-updown='intl'] 这个元素本身，
+ * 而不只认根。自定义属性里的 var() 在声明它的元素上就算成定值再往下继承，所以光换 --pnl-up 不够：引用了这四对 token 的派生 token
+ * （--k-tone-up-foreground、--div-pos 这类，递归找）要在同一个块里重声明，才会按子树元素自己的 --pnl-up 重新算。
  */
 const UPDOWN_SWAPS = [
   ['pnl-up', 'pnl-down'],
@@ -60,7 +64,7 @@ const UPDOWN_SWAPS = [
   ['div-neg-200', 'div-pos-200'],
 ]
 
-const groups = [tokens.color, tokens.spacing, tokens.radius, tokens.shadow, tokens.border]
+const groups = [tokens.color, tokens.spacing, tokens.radius, tokens.shadow, tokens.border, tokens.motion]
 const lines = []
 const defaultReducedLines = []
 const themed = Object.fromEntries(THEMES.map((theme) => [theme, { values: [], reduced: [] }]))
@@ -86,25 +90,66 @@ const colorValue = (name, theme) => {
   if (!token) throw new Error(`src/tokens.json：UPDOWN_SWAPS 里的 ${name} 不存在`)
   return cssValue(token.value[theme])
 }
-const updown = Object.fromEntries([DEFAULT_THEME, ...THEMES].map((theme) => [theme, []]))
-for (const theme of Object.keys(updown)) {
+// 派生 token：值里引用了换色 token（或别的派生 token）的，递归找到不动点。分主题的值各主题都看一遍。
+const swapped = new Set(UPDOWN_SWAPS.flat())
+const everyToken = [...groups, tokens.foundation, tokens.characteristics].flatMap((group) => group.tokens)
+const derived = new Set()
+for (let grew = true; grew; ) {
+  grew = false
+  for (const token of everyToken) {
+    if (swapped.has(token.name) || derived.has(token.name)) continue
+    const values = token.value && typeof token.value === 'object' ? Object.values(token.value) : [token.value]
+    const refs = values.flatMap((value) => [...String(value).matchAll(/\{([^}]+)\}/g)].map((match) => match[1]))
+    if (!refs.some((name) => swapped.has(name) || derived.has(name))) continue
+    derived.add(token.name)
+    grew = true
+  }
+}
+const tokenValue = (token, theme) => cssValue(token.value && typeof token.value === 'object' ? token.value[theme] : token.value)
+const derivedLines = (theme) =>
+  everyToken.filter((token) => derived.has(token.name)).map((token) => `  --${token.name}: ${tokenValue(token, theme)};`)
+// cn：互换；intl：不互换（原样），用来在 cn 的根下面切回来。两种都带上派生 token。
+const updown = { cn: {}, intl: {} }
+for (const theme of [DEFAULT_THEME, ...THEMES]) {
+  updown.cn[theme] = []
+  updown.intl[theme] = []
   for (const [a, b] of UPDOWN_SWAPS) {
     const [va, vb] = [colorValue(a, theme), colorValue(b, theme)]
     if (va === vb) continue
-    updown[theme].push(`  --${a}: ${vb};`, `  --${b}: ${va};`)
+    updown.cn[theme].push(`  --${a}: ${vb};`, `  --${b}: ${va};`)
+    updown.intl[theme].push(`  --${a}: ${va};`, `  --${b}: ${vb};`)
   }
+  updown.cn[theme].push(...derivedLines(theme))
+  updown.intl[theme].push(...derivedLines(theme))
 }
 // 文字样式表：--text-<档> 是 font 简写的前三项（字重 字号/行高），组件写 font: var(--text-档) var(--font-角色)；
 // --text-<档>-size 给只要字号的地方（继承字重与行高的小件、画布取字号）；有字距的档另出 --text-<档>-tracking。
 for (const { name, weight, size, line, tracking } of tokens.type.scale.tokens) {
-  lines.push(`  --text-${name}: ${weight} ${size}/${line};`, `  --text-${name}-size: ${size};`)
+  // 字重加 --k-weight-adjust（渲染设置的字重补偿，默认 0）；字号与行高乘 --k-text-scale（默认 1）后取整到整像素，缩放后文字仍落在像素格上。
+  const px = (v) => `round(nearest, calc(${v} * var(--k-text-scale, 1)), 1px)`
+  lines.push(
+    `  --text-${name}: calc(${weight} + var(--k-weight-adjust, 0)) ${px(size)}/${px(line)};`,
+    `  --text-${name}-size: ${px(size)};`,
+  )
   if (tracking) lines.push(`  --text-${name}-tracking: ${tracking};`)
 }
 for (const [name, family] of Object.entries(tokens.type.families)) lines.push(`  --font-${name}: ${family.value};`)
+// 弹簧与数据刷新的时长：完整动效（full）的那一组值，:root 与「减少动态效果」开关的 full 档共用（下面 motionBlocks）。
+const fullMotion = []
 for (const name of ['snappy', 'gentle', 'settle']) {
   const { easing, ms } = springEasing(motion[name])
-  lines.push(`  --ease-${name}: ${easing};`, `  --dur-${name}: ${ms}ms;`)
+  fullMotion.push(`  --ease-${name}: ${easing};`, `  --dur-${name}: ${ms}ms;`)
 }
+for (const name of ['dur-flash', 'dur-enter', 'dur-reorder']) {
+  const token = tokens.motion.tokens.find((item) => item.name === name)
+  if (!token) throw new Error(`src/tokens.json：motion 组缺 ${name}`)
+  fullMotion.push(`  --${name}: ${cssValue(token.value)};`)
+}
+fullMotion.push('  --k-motion: 1;', '  --k-motion-fade: 1;')
+lines.push(...fullMotion.filter((line) => !/--(dur-flash|dur-enter|dur-reorder):/.test(line)))
+// motion 组里写了 reducedMotion 的 token（--stagger、--dur-shake…，#350）：:root 已由上面的分组循环写过，这里只进开关的两档。
+const switched = tokens.motion.tokens.filter((token) => token.reducedMotion !== undefined)
+fullMotion.push(...switched.map((token) => `  --${token.name}: ${cssValue(token.value)};`))
 
 // Foundation 与 characteristics（#1943，照 Salt 的三层）：不分主题，都生成在 :root；characteristics 只引用 palette 与 foundation。
 for (const group of [tokens.foundation, tokens.characteristics]) {
@@ -136,10 +181,46 @@ for (const theme of THEMES) {
   if (themed[theme].reduced.length)
     blocks.push(`:root[data-theme='${theme}'][data-transparency='reduced'] {\n${themed[theme].reduced.join('\n')}\n}`)
 }
+// 减少动态效果的开关（用户 2026-12-06 定：支持跟随系统，但默认不减少）：data-motion="full|reduce|system" 写在任意祖先上，往下继承。
+// 每一档都写全一整组变量，所以最近的那一层真正盖住外层（reduce 里嵌 full、嵌 system 且系统没要求减少，都回到完整值）。
+// 减少的值依据 design/katana-console/project/motion.md §6「所有弹簧退化为 120ms linear 的 opacity/transform」与 dataviz.md §5「安静模式：退化为直接赋值」：
+// 弹簧 120ms 线性，数据刷新的闪烁、新条目高亮、重排 0s，--k-motion（位移与缩放的倍数）与 --k-motion-fade 为 0。
+const REDUCED_SPRING_MS = 120
+const reducedMotion = [
+  ...['snappy', 'gentle', 'settle'].flatMap((name) => [
+    `  --ease-${name}: linear;`,
+    `  --dur-${name}: ${REDUCED_SPRING_MS}ms;`,
+  ]),
+  ...['dur-flash', 'dur-enter', 'dur-reorder'].map((name) => `  --${name}: 0s;`),
+  '  --k-motion: 0;',
+  '  --k-motion-fade: 0;',
+  ...switched.map((token) => `  --${token.name}: ${cssValue(token.reducedMotion)};`),
+]
+// 值里引用弹簧变量的 token（--press-release-* = var(--dur-snappy)…）在声明处就算死了，开关的每一档要重新声明一次，才会跟着这一档的弹簧走。
+const motionDependents = groups
+  .flatMap((group) => group.tokens)
+  .filter(
+    (token) =>
+      typeof token.value === 'string' &&
+      /var\(--(dur|ease)-(snappy|gentle|settle|flash|enter|reorder)\)/.test(token.value),
+  )
+  .map((token) => `  --${token.name}: ${cssValue(token.value)};`)
+fullMotion.push(...motionDependents)
+reducedMotion.push(...motionDependents)
+blocks.push(
+  `[data-motion='full'] {\n${fullMotion.join('\n')}\n}`,
+  `[data-motion='reduce'] {\n${reducedMotion.join('\n')}\n}`,
+  `@media (prefers-reduced-motion: reduce) {\n  [data-motion='system'] {\n${reducedMotion.map((l) => `  ${l}`).join('\n')}\n  }\n}`,
+  `@media (prefers-reduced-motion: no-preference) {\n  [data-motion='system'] {\n${fullMotion.map((l) => `  ${l}`).join('\n')}\n  }\n}`,
+)
 // 涨跌约定块放在主题块之后：选择器的权重相同，后写的赢。
-blocks.push(`:root[data-updown='cn'] {\n${updown[DEFAULT_THEME].join('\n')}\n}`)
-for (const theme of THEMES)
-  blocks.push(`:root[data-theme='${theme}'][data-updown='cn'] {\n${updown[theme].join('\n')}\n}`)
+// 选择器权重要与主题块相同或更高（0,2,0 起）：根上的 [data-updown] 与 :root[data-theme] 同权重，靠写在后面赢；子树上的元素是直接声明，本来就压过继承。
+// intl 在根上不用写（根默认就是不互换的），只在根下面的元素上写。
+for (const theme of [DEFAULT_THEME, ...THEMES]) {
+  const scope = theme === DEFAULT_THEME ? ':root' : `:root[data-theme='${theme}']`
+  blocks.push(`${scope}[data-updown='cn'],\n${scope} [data-updown='cn'] {\n${updown.cn[theme].join('\n')}\n}`)
+  blocks.push(`${scope} [data-updown='intl'] {\n${updown.intl[theme].join('\n')}\n}`)
+}
 const generated = `/* Generated from src/tokens.json + src/motion.tokens.json by scripts/sync-tokens.mjs. Do not edit. */\n${blocks.join('\n')}\n`
 let current = ''
 try {

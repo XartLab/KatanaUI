@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: MIT
 // SeriesExplorer 的纯逻辑：区间怎么取、KPI 怎么算、相对上一期的变化、堆叠柱怎么叠、图的纵向范围。
 // 约定：点按时间从旧到新，at 是毫秒时间戳；区间是 [start, end) 的点下标（含起不含终）。
+// 缺数据（#291）：values 里没有这个键（或不是有限数）就是这一点没数，线按 gaps 断开或连上，柱那一格空着。
+
+import type { ChartThresholdSpec } from '../../lib/chart/chart-kit/chart-threshold-model.ts'
 
 export type SeriesPoint = {
   /** 毫秒时间戳（UTC）。 */
@@ -41,6 +44,11 @@ export type KpiDef = {
   lowerIsBetter?: boolean
   /** 限额线（数值）：图上画 signal-red 虚线，迷你线画琥珀虚线，纵轴把它包进来。 */
   limit?: number
+  /**
+   * 图上的阈值（图表契约，#291）：点阈值虚线、区间阈值纹理带，颜色走 lib/severity；不撑大纵轴，超出的在上下沿留记号。跟 limit 不同：limit 是这个指标的限额（纵轴包进来），
+   * thresholds 是参考线（预警线、目标区间）。
+   */
+  thresholds?: readonly ChartThresholdSpec[]
 }
 
 export type Window = readonly [start: number, end: number]
@@ -162,4 +170,24 @@ export function reconcileWindow(
   const net = reduceWindow(points, window, keys.net, 'sum') ?? 0
   const cashflow = keys.cashflow === undefined ? 0 : (reduceWindow(points, window, keys.cashflow, 'sum') ?? 0)
   return { open, close, net, cashflow, diff: close - open - net - cashflow }
+}
+
+/**
+ * 状态带与时间轴对齐用的比例尺：时间 t 落在窗口里「第几格的左缘」（0 到 1）。
+ * 状态段是左闭右开 [from, to)：from 取第一个 at ≥ from 的格子左缘，to 取最后一个 at < to 的格子右缘，所以相邻的段严丝合缝、不重叠，
+ * 并且跟图里一格一点（band）的横轴同一份刻度。at 要从小到大排。纯函数。
+ */
+export function regimeScale(ats: readonly number[]): (time: number) => number {
+  const count = ats.length
+  return (time) => {
+    if (count === 0) return 0
+    let before = 0
+    while (before < count && ats[before]! < time) before += 1
+    return before / count
+  }
+}
+
+/** 时间 at 落在哪一段（[from, to)）里：返回那一段的状态 id，不在任何段里是 null。纯函数。 */
+export function regimeAt(segments: readonly { from: number; to: number; state: string }[], at: number): string | null {
+  return segments.find((segment) => at >= segment.from && at < segment.to)?.state ?? null
 }

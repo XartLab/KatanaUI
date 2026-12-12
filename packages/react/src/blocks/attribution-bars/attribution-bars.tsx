@@ -5,12 +5,18 @@
 // 数值（无衬线 tabular 右对齐，只有数值用涨跌色）、占比；已平仓的行整行删除线降墨色，名称后一个点阵小标签写平仓日；元信息行下面一行汇总：合计大号（左 2px 强调色竖条），正负贡献小一号跟在右边。
 // 排序按 |贡献| 降序、正负分组，超过 7 项折「其他 ×n」，费用·税永远在最底、不着色。点阵字只给装饰性的标签（pixel.md：整数字号、不加字距）。
 // 不用瀑布图（卡明写：阅读要跟踪累计基线，认知负荷高）。文字都从 props 来。切维度时按位置对应行，条长用 transition 过渡。
+// 图表契约接入（#291）：三种状态盖在清单上（没项时给了 emptyText 才盖空态，不给照旧画空清单；加载与出错时汇总行、表格钮也不画）。
+// 是按 |贡献| 排序的类别条，没有时间轴：不接十字线联动、标注轨道、缺数据画法；一行一项、名字就写在行首，不另画图例；
+// 提示框是每行一个 LcdTooltip（只有这一项），不分两种模式；清单随项数长高（最多 7 项加「其他」），变矮三档不适用；零轴对称、不设阈值。
 import { DownloadIcon, ExpandIcon, TableIcon } from 'lucide-react'
 import { useState, type KeyboardEvent } from 'react'
 import { cn } from '../../lib/cn.ts'
+import { ChartState } from '../../lib/chart/chart-kit/chart-state.tsx'
+import { chartStatus, type ChartStatusProps } from '../../lib/chart/chart-kit/chart-status.ts'
+import { pad } from '../../lib/num.ts'
 import { ToggleGroup, ToggleGroupItem } from '../../primitives/toggle-group.tsx'
-import { SymbolMark } from '../../katana/symbol-mark.tsx'
-import { LcdTooltip } from '../../quant/chart-kit/lcd-tooltip.tsx'
+import { SymbolMark } from '../../quotes/symbol-mark.tsx'
+import { LcdTooltip } from '../../lib/chart/chart-kit/lcd-tooltip.tsx'
 import { Toolbar, ToolbarGroup, ToolButton } from '../toolbar/toolbar.tsx'
 import {
   ATTRIBUTION_MAX_ITEMS,
@@ -23,7 +29,25 @@ import {
 
 export type AttributionChoice = { key: string; label: string }
 
-export type AttributionBarsProps = {
+/** 一组分段切换（维度、区间）：读屏名、选项、当前值与回调。 */
+export type AttributionSwitch = {
+  label: string
+  options: readonly AttributionChoice[]
+  value: string
+  onValueChange?: (key: string) => void
+  /** @deprecated 用 `onValueChange`（G5 统一回调名）；下一个版本删。 */
+  onChange?: (key: string) => void
+}
+
+/** 件里的文字（G5：散落的 otherLabel / shareLabel 收进来）。 */
+export type AttributionBarsLabels = {
+  /** 「其他 ×n」写成什么。 */
+  other: (folded: number) => string
+  /** tooltip 里占比那一行的标签。 */
+  share: string
+}
+
+export type AttributionBarsProps = ChartStatusProps & {
   items: readonly AttributionItem[]
   /** 标题（英文部分宽体大写）。 */
   title: string
@@ -32,17 +56,19 @@ export type AttributionBarsProps = {
   /** 整张图的读屏名。 */
   label: string
   /** 维度切换（品种 / 账户 / 策略 / 资产类别）；换维度由调用方换 items。 */
-  dimensions?: { label: string; options: readonly AttributionChoice[]; value: string; onChange: (key: string) => void }
+  dimensions?: AttributionSwitch
   /** 区间切换。 */
-  ranges?: { label: string; options: readonly AttributionChoice[]; value: string; onChange: (key: string) => void }
+  ranges?: AttributionSwitch
   /** 一个贡献写成什么字（行尾数字与 tooltip）；正负号由调用方定。 */
   formatValue: (value: number) => string
-  /** 「其他 ×n」写成什么。 */
-  otherLabel: (folded: number) => string
+  /** 「其他 ×n」与 tooltip 里占比那一行的字。 */
+  labels?: AttributionBarsLabels
+  /** @deprecated 用 `labels.other`；下一个版本删。 */
+  otherLabel?: (folded: number) => string
   /** 占比写成什么字。 */
   formatShare: (share: number) => string
-  /** tooltip 里占比那一行的标签。 */
-  shareLabel: string
+  /** @deprecated 用 `labels.share`；下一个版本删。 */
+  shareLabel?: string
   /** 汇总行：第一个是合计（大号，左 2px 强调色竖条），其余（正贡献、负贡献）小一号跟在右边；value 决定数字的涨跌色。 */
   readouts?: readonly { key: string; label: string; text: string; value?: number }[]
   /** 当前联动的品种：它的条转强调色纹理。 */
@@ -61,8 +87,6 @@ export type AttributionBarsProps = {
   className?: string
 }
 
-const pad = (n: number) => String(n).padStart(2, '0')
-
 export function AttributionBars({
   items,
   title,
@@ -71,6 +95,7 @@ export function AttributionBars({
   dimensions,
   ranges,
   formatValue,
+  labels,
   otherLabel,
   formatShare,
   shareLabel,
@@ -83,8 +108,15 @@ export function AttributionBars({
   onExport,
   onFullscreen,
   maxItems = ATTRIBUTION_MAX_ITEMS,
+  loading,
+  loadingText,
+  emptyText,
+  emptyDescription,
+  error,
   className,
 }: AttributionBarsProps) {
+  const status = chartStatus({ loading, loadingText, emptyText, emptyDescription, error }, items.length > 0)
+  const ready = status.ready || status.bare
   const rows = attributionRows(items, maxItems)
   const scale = attributionScale(rows)
   // 表里有一行带徽标，别的行（其他、费用）也留出同宽的位置，代码列的左边缘才对得齐。
@@ -92,15 +124,23 @@ export function AttributionBars({
   const sum = rows.reduce((s, row) => s + Math.abs(row.value), 0)
   const [active, setActive] = useState<string | null>(null)
   const [table, setTable] = useState(false)
-  const text = (row: AttributionRow) => (row.kind === 'other' ? otherLabel(row.folded) : row.label)
+  // 旧名 otherLabel / shareLabel 映射到 labels（@deprecated，留一个版本）；包里不带文案，都没给就是空字。
+  const otherText = labels?.other ?? otherLabel ?? (() => '')
+  const shareText = labels?.share ?? shareLabel ?? ''
+  const text = (row: AttributionRow) => (row.kind === 'other' ? otherText(row.folded) : row.label)
   const share = (row: AttributionRow) => (sum > 0 ? Math.abs(row.value) / sum : 0)
   const tone = (value: number) => (value > 0 ? 'up' : value < 0 ? 'down' : 'flat')
   const key = (row: AttributionRow) => (event: KeyboardEvent<HTMLElement>) => {
     if (event.key === 'Enter' && onSelect && row.kind === 'item') onSelect(row.key)
     if (event.key === 'Escape' && active !== null) setActive(null)
   }
-  const segment = (spec: NonNullable<AttributionBarsProps['ranges']>) => (
-    <ToggleGroup variant="sm" aria-label={spec.label} value={spec.value} onValueChange={spec.onChange}>
+  const segment = (spec: AttributionSwitch) => (
+    <ToggleGroup
+      size="sm"
+      aria-label={spec.label}
+      value={spec.value}
+      onValueChange={(key) => (spec.onValueChange ?? spec.onChange)?.(key)}
+    >
       {spec.options.map((option) => (
         <ToggleGroupItem key={option.key} value={option.key}>
           {option.label}
@@ -110,7 +150,13 @@ export function AttributionBars({
   )
 
   return (
-    <figure className={cn('k-attr', className)} data-slot="attribution-bars" aria-label={label}>
+    <figure
+      className={cn('k-attr', className)}
+      data-slot="attribution-bars"
+      data-state={status.covered ? (status.state ?? undefined) : undefined}
+      aria-label={label}
+      aria-busy={loading || undefined}
+    >
       <div className="k-attr-head">
         <Toolbar label={actionLabels.group}>
           <ToolbarGroup side="left">
@@ -121,7 +167,7 @@ export function AttributionBars({
           <ToolbarGroup side="right">
             {dimensions && segment(dimensions)}
             {ranges && segment(ranges)}
-            <ToolButton label={actionLabels.table} pressed={table} onClick={() => setTable(!table)}>
+            <ToolButton label={actionLabels.table} pressed={table} disabled={!ready} onClick={() => setTable(!table)}>
               <TableIcon size={16} aria-hidden="true" />
             </ToolButton>
             {onExport === undefined ? null : (
@@ -142,7 +188,7 @@ export function AttributionBars({
           {meta(scale)}
         </p>
       )}
-      {readouts && readouts.length > 0 && (
+      {ready && readouts && readouts.length > 0 && (
         <div className="k-attr-summary" data-slot="attribution-readouts">
           {readouts.map((readout, n) => (
             <div
@@ -164,7 +210,11 @@ export function AttributionBars({
       )}
       <div className="k-attr-body">
         <div className="k-attr-main">
-          {table ? (
+          {!ready ? (
+            <div className="k-attr-frame" data-slot="attribution-frame">
+              <ChartState state={status.state} tier="full" {...status.overlay} />
+            </div>
+          ) : table ? (
             <table className="k-attr-table" data-slot="attribution-table">
               <thead>
                 <tr>
@@ -218,11 +268,11 @@ export function AttributionBars({
                       <span className="k-attr-index" data-slot="attribution-index">
                         {row.kind === 'fee' ? '–' : pad(i + 1)}
                       </span>
-                      <span className="k-attr-label">
+                      <span className="k-attr-label" title={text(row)}>
                         {!row.icon && hasIcon && <span className="k-attr-mark-slot" aria-hidden="true" />}
                         {row.icon && (
                           <SymbolMark
-                            code={row.label.split(/\s+/)[0] ?? row.label}
+                            symbol={row.label.split(/\s+/)[0] ?? row.label}
                             name={row.label.split(/\s+/).slice(1).join(' ') || undefined}
                             src={row.icon.src}
                           />
@@ -252,7 +302,7 @@ export function AttributionBars({
                           title={text(row)}
                           rows={[
                             { key: 'v', label: label, value: formatValue(row.value) },
-                            { key: 's', label: shareLabel, value: formatShare(share(row)) },
+                            { key: 's', label: shareText, value: formatShare(share(row)) },
                             ...row.detail.map((d, n) => ({ key: `d${n}`, label: d.label, value: d.value })),
                           ]}
                         />

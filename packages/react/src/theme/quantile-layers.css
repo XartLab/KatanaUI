@@ -1,0 +1,229 @@
+/* SPDX-License-Identifier: MIT */
+/* QuantileLayers（#1918）：因子分层，线色 seq 序数色阶，多空差是点阵面。颜色只用语义 token。 */
+
+/* 因子分层（QuantileLayers）：线色 seq 序数色阶，多空差是点阵面；涨跌色不出现。 */
+.k-ql {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  min-width: 0;
+}
+.k-ql-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.k-ql-title {
+  margin-right: auto;
+  color: var(--k-content-primary-foreground);
+  font: var(--text-data) var(--font-sans);
+  font-weight: 600;
+}
+.k-ql-xaxis {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: 0;
+  display: flex;
+  justify-content: space-between;
+  padding-top: 4px;
+  color: var(--chart-axis);
+  font: var(--text-num-sm) var(--chart-font-axis, var(--font-num-small));
+}
+.k-ql-note {
+  margin: 0;
+  color: var(--k-content-secondary-foreground);
+  font: var(--text-caption) var(--font-sans-small);
+}
+.k-ql-plot {
+  position: relative;
+  margin: 0 104px 24px 60px;
+  outline: none;
+}
+.k-ql-plot:focus-visible {
+  outline: 1px solid var(--focus-ring);
+}
+.k-ql-plot > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.k-ql-fill {
+  fill-opacity: 0.4;
+}
+.k-ql-zero {
+  stroke: var(--k-separable-bold-borderColor);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.k-ql-ls {
+  fill: none;
+  stroke: var(--k-content-primary-foreground);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.k-ql-line {
+  fill: none;
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+  transition: opacity var(--dur-snappy) var(--ease-snappy);
+}
+.k-ql-line[data-dim='true'] {
+  opacity: 0.4;
+}
+.k-ql-cursor {
+  stroke: var(--k-content-secondary-foreground);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.k-ql-tail {
+  position: absolute;
+  display: inline-flex;
+  gap: 0.35em;
+  /* 尾标在右侧 104px 的留白里（.k-ql-plot 的右外边距），放不下就截名字（中间截断），数值不截（#288）。 */
+  max-width: 96px;
+  transform: translate(8px, -50%);
+  color: var(--k-content-body-foreground);
+  font: var(--text-num-sm) var(--chart-font-axis, var(--font-num-small));
+  pointer-events: none;
+  white-space: nowrap;
+}
+.k-ql-tail-value {
+  color: var(--k-content-primary-foreground);
+  font-family: var(--chart-font-num, var(--font-num));
+}
+/* 层按钮跟共用图例（chart-legend.css）同一种样子（#294）：不带边框，色块加名字，悬停出底色；锁定的那层是按下态（底色常驻、字转主色）。
+   名字最长 24 个字宽，过长中间截断。 */
+.k-ql-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 4px;
+  min-width: 0;
+}
+.k-ql-layer {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: min(100%, 24ch);
+  height: 24px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: var(--radius-inner);
+  background: transparent;
+  color: var(--k-content-body-foreground);
+  font: var(--text-caption) var(--font-sans-small);
+  cursor: pointer;
+  transition:
+    background-color var(--dur-hover) var(--ease-hover),
+    color var(--dur-hover) var(--ease-hover);
+}
+@media (hover: hover) and (pointer: fine) {
+  .k-ql-layer:hover {
+    background: var(--k-selectable-background-hover);
+    color: var(--k-content-primary-foreground);
+  }
+}
+.k-ql-layer[aria-pressed='true'] {
+  background: var(--k-selectable-background-selected);
+  color: var(--k-content-primary-foreground);
+}
+.k-ql-layer:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+}
+.k-ql-layer-name {
+  display: inline-flex;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.k-ql-layer-head {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.k-ql-layer-tail {
+  flex: none;
+}
+.k-ql-swatch {
+  flex: none;
+  width: 12px;
+  height: 2px;
+}
+.k-ql-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+  margin: 0;
+  padding-top: 6px;
+  border-top: var(--hairline);
+  color: var(--k-content-body-foreground);
+  font: var(--text-caption) var(--font-sans-small);
+}
+.k-ql-verdict {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--k-content-primary-foreground);
+}
+/* 状态灯：灯加词，不单靠颜色（precision-instrument §2.2、§2.5）；通过用 ok 绿，不通过用 amber。 */
+.k-ql-lamp {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--k-status-warn-foreground);
+}
+.k-ql-verdict[data-ok='true'] .k-ql-lamp {
+  background: var(--k-status-ok-foreground);
+}
+.k-ql-stat-label {
+  color: var(--k-content-secondary-foreground);
+}
+.k-ql-stat-value {
+  color: var(--k-content-primary-foreground);
+  font: var(--text-num-sm) var(--chart-font-num, var(--font-num-small));
+  font-variant-numeric: tabular-nums;
+}
+.k-ql-source {
+  margin: 0;
+  color: var(--k-content-secondary-foreground);
+  font: var(--text-caption) var(--font-sans-small);
+}
+/* 图表契约接入（#288）：填满外框（height='fill'）时绘图区吃掉余下的高度；只画数据（< 50px）不留刻度字与线尾标的位置。 */
+.k-ql[data-fill] {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.k-ql[data-fill] > .k-ql-plot {
+  flex: 1 1 0;
+  min-height: 0;
+}
+.k-ql[data-fill] > .k-ql-plot > svg {
+  position: absolute;
+  inset: 0;
+}
+.k-ql-plot[data-parts='data-only'] {
+  margin: 0;
+}
+
+.k-ql-tail-name {
+  display: inline-flex;
+  min-width: 0;
+  overflow: hidden;
+}
+.k-ql-tail-head {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.k-ql-tail-rest,
+.k-ql-tail-value {
+  flex: none;
+}

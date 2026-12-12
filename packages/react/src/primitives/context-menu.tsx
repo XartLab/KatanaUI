@@ -5,6 +5,7 @@ import { ContextMenu as ContextMenuPrimitive } from 'radix-ui'
 import { useContext, type ComponentProps } from 'react'
 import { MenuKindContext } from './menu-kind.ts'
 import { cn } from '../lib/cn.ts'
+import { useOverlayRoom } from '../lib/overlay-room.ts'
 import { OverlayPortal } from '../lib/overlay.tsx'
 import {
   MenuCheckColumn,
@@ -13,6 +14,8 @@ import {
   SUBMENU_SIDE_OFFSET,
   SubmenuArrow,
   SubStateContext,
+  CascadeContext,
+  useCascade,
   closeSubOnEscape,
   useSubState,
   keepMovedFocus,
@@ -39,20 +42,28 @@ function ContextMenuPortal({ ...props }: ComponentProps<typeof ContextMenuPrimit
 }
 
 function ContextMenuContent({ className, ...props }: ComponentProps<typeof ContextMenuPrimitive.Content>) {
+  const { attach: roomRef, collisionPadding: roomPadding } = useOverlayRoom<HTMLDivElement>()
+  const cascade = useCascade(props, roomRef)
   return (
-    <OverlayPortal portal={ContextMenuPrimitive.Portal}>
-      <MenuKindContext value="context">
-        <ContextMenuPrimitive.Content
-          data-slot="context-menu-content"
-          className={cn(menuContainerClass, className)}
-          {...(props['aria-label'] ? { 'aria-labelledby': undefined } : {})}
-          // role="presentation" 的容器（里面另有 role=menu 的列表，面板目录）不能带 aria-orientation（axe aria-allowed-attr）。
-          {...(props.role === 'presentation' ? { 'aria-orientation': undefined } : {})}
-          {...props}
-          onCloseAutoFocus={keepMovedFocus(props.onCloseAutoFocus)}
-        />
-      </MenuKindContext>
-    </OverlayPortal>
+    // 两个上下文包在 Portal 外面：Radix 菜单的 Portal 用 Presence 包着它的直接子元素等退场动画（asChild 把 ref 挂到子元素上），
+    // 子元素要是上下文 Provider 就挂不上 ref，Presence 量不到动画、收起时当场卸载，退场动画从来没播过（连续性审查 2026-12-06 实测）。
+    <MenuKindContext value="context">
+      <CascadeContext value={cascade.controller}>
+        <OverlayPortal portal={ContextMenuPrimitive.Portal}>
+          <ContextMenuPrimitive.Content
+            data-slot="context-menu-content"
+            collisionPadding={roomPadding}
+            className={cn(menuContainerClass, className)}
+            {...(props['aria-label'] ? { 'aria-labelledby': undefined } : {})}
+            // role="presentation" 的容器（里面另有 role=menu 的列表，面板目录）不能带 aria-orientation（axe aria-allowed-attr）。
+            {...(props.role === 'presentation' ? { 'aria-orientation': undefined } : {})}
+            {...props}
+            {...cascade.contentProps}
+            onCloseAutoFocus={keepMovedFocus(props.onCloseAutoFocus)}
+          />
+        </OverlayPortal>
+      </CascadeContext>
+    </MenuKindContext>
   )
 }
 
@@ -75,7 +86,11 @@ function ContextMenuItem({
     <ContextMenuPrimitive.Item
       data-slot="context-menu-item"
       data-variant={variant}
-      className={cn(!bare && menuRowClass, !bare && 'data-[variant=danger]:text-danger', className)}
+      className={cn(
+        !bare && menuRowClass,
+        !bare && 'data-[variant=danger]:text-(color:--k-status-danger-foreground)',
+        className,
+      )}
       {...props}
     />
   )
@@ -182,7 +197,11 @@ function ContextMenuSubTrigger({
   return (
     <ContextMenuPrimitive.SubTrigger
       data-slot="context-menu-sub-trigger"
-      className={cn(menuRowClass, 'data-[state=open]:bg-alpha-white-6 data-[state=open]:text-ink', className)}
+      className={cn(
+        menuRowClass,
+        'data-[state=open]:bg-(--k-selectable-background-active) data-[state=open]:text-(color:--k-content-primary-foreground)',
+        className,
+      )}
       {...props}
       ref={sub?.setTrigger}
     >
@@ -197,9 +216,13 @@ function ContextMenuSubContent({
   sideOffset = SUBMENU_SIDE_OFFSET,
   alignOffset = SUBMENU_ALIGN_OFFSET,
   onEscapeKeyDown,
+  onFocusOutside,
+  ref,
   ...props
 }: ComponentProps<typeof ContextMenuPrimitive.SubContent>) {
   const sub = useContext(SubStateContext)
+  const cascade = useContext(CascadeContext)
+  const { attach: roomRef, collisionPadding: roomPadding } = useOverlayRoom<HTMLDivElement>(ref)
   return (
     <OverlayPortal portal={ContextMenuPrimitive.Portal}>
       <ContextMenuPrimitive.SubContent
@@ -208,13 +231,20 @@ function ContextMenuSubContent({
           onEscapeKeyDown?.(event)
           if (!event.defaultPrevented) closeSubOnEscape(sub, event)
         }}
+        // 指针驱动的「焦点移到父菜单容器」不立刻收子菜单，由控制器按安全区与 360ms 延时定（menu-parts.tsx 头注释）。
+        onFocusOutside={(event) => {
+          onFocusOutside?.(event)
+          if (!event.defaultPrevented) cascade?.holdFocusOutside(event)
+        }}
         sideOffset={sideOffset}
         alignOffset={alignOffset}
+        collisionPadding={roomPadding}
         className={cn(menuContainerClass, className)}
         {...(props['aria-label'] ? { 'aria-labelledby': undefined } : {})}
         // role="presentation" 的容器（里面另有 role=menu 的列表，面板目录）不能带 aria-orientation（axe aria-allowed-attr）。
         {...(props.role === 'presentation' ? { 'aria-orientation': undefined } : {})}
         {...props}
+        ref={roomRef}
       />
     </OverlayPortal>
   )

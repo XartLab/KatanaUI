@@ -5,15 +5,16 @@
 // 点不多时每个点一个 SVG 圆；多时（>= canvasFrom）改画 canvas，团的圈与标签、悬停与选中的标记仍是 SVG（所以键盘与读屏两种画法一样）。
 // 文字全由 props 传，包里没有文案。
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
-import { ChartActions } from '../../quant/chart-kit/chart-actions.tsx'
-import { ChartTable, type ChartViewProps } from '../../quant/chart-kit/chart-table.tsx'
-import { divHotThreshold } from '../../quant/chart-kit/series-colors.ts'
-import { LcdTooltip, type LcdTooltipRow } from '../../quant/chart-kit/lcd-tooltip.tsx'
+import { ChartActions } from '../../lib/chart/chart-kit/chart-actions.tsx'
+import { ChartTable, type ChartViewProps } from '../../lib/chart/chart-kit/chart-table.tsx'
+import { divHotThreshold } from '../../lib/chart/chart-kit/series-colors.ts'
+import { LcdTooltip, type LcdTooltipRow } from '../../lib/chart/chart-kit/lcd-tooltip.tsx'
 import { ToggleGroup, ToggleGroupItem } from '../../primitives/toggle-group.tsx'
+import { onTextMeasureReset } from '../../lib/text-measure.ts'
 import { galaxyStep, hitNode, layoutGalaxy, stepNode, type GalaxyNode, type GalaxyPlace } from './galaxy-model.ts'
 
-export const GALAXY_W = 800
-export const GALAXY_H = 520
+const GALAXY_W = 800
+const GALAXY_H = 520
 const FRAME = { width: GALAXY_W, height: GALAXY_H, pad: 8, headroom: 20 }
 /** 迁移动画的时长（毫秒）：与 --dur-snappy 同为 333ms；canvas 里没法用 CSS 过渡，自己插值。 */
 const MOVE_MS = 333
@@ -73,6 +74,7 @@ export function SymbolGalaxy({
   tableHead,
   onExport,
   onFullscreen,
+  onCopyImage,
   source,
 }: SymbolGalaxyProps) {
   const [tableView, setTableView] = useState(false)
@@ -80,10 +82,14 @@ export function SymbolGalaxy({
   const mode = groupBy ?? inner
   const hotAt = useMemo(() => divHotThreshold(nodes.map((node) => node.change ?? Number.NaN)), [nodes])
   const [scale, setScale] = useState(1)
-  const layout = useMemo(
-    () => layoutGalaxy(nodes, mode, { ...FRAME, headroom: Math.ceil(FRAME.headroom / scale), scale }),
-    [nodes, mode, scale],
-  )
+  // 团名宽度是量出来的：网页字体加载完、换字体后测量缓存会清，布局要跟着重排，否则还是用加载前的回退字宽。
+  const [fontEpoch, setFontEpoch] = useState(0)
+  useEffect(() => onTextMeasureReset(() => setFontEpoch((n) => n + 1)), [])
+  const layout = useMemo(() => {
+    // oxlint-disable-next-line typescript/no-meaningless-void-operator -- 读一下触发重排或标记已用，void 是有意写的
+    void fontEpoch // 只用来触发重排
+    return layoutGalaxy(nodes, mode, { ...FRAME, headroom: Math.ceil(FRAME.headroom / scale), scale })
+  }, [nodes, mode, scale, fontEpoch])
   useEffect(() => {
     const el = svg.current
     if (!el) return
@@ -147,10 +153,14 @@ export function SymbolGalaxy({
     setActiveIn((prev) => ({ ...prev, [group]: next }))
   }
 
-  // 主题或涨跌配色一换，canvas 要重画：色例的色块是从 token 算出来的，监听根元素的属性。
+  // 主题或涨跌配色一换，canvas 要重画：色例的色块是从 token 算出来的。涨跌配色能在任意子树上切，所以连根下面的 data-updown 变化也听（subtree）。
   useEffect(() => {
     const observer = new MutationObserver(() => setTheme((n) => n + 1))
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-updown'] })
+    observer.observe(document.documentElement, {
+      attributes: true,
+      subtree: true,
+      attributeFilter: ['data-theme', 'data-updown'],
+    })
     return () => observer.disconnect()
   }, [])
 
@@ -228,7 +238,7 @@ export function SymbolGalaxy({
     >
       <div className="k-galaxy-bar">
         <ToggleGroup
-          variant="sm"
+          size="sm"
           aria-label={groupingLabel}
           value={mode}
           onValueChange={(next) => {
@@ -248,6 +258,7 @@ export function SymbolGalaxy({
           onTableView={setTableView}
           onExport={onExport}
           onFullscreen={onFullscreen}
+          onCopyImage={onCopyImage}
         />
       </div>
       {tableView && (
@@ -339,7 +350,7 @@ export function SymbolGalaxy({
           <div className="k-galaxy-tip" aria-hidden="true">
             <LcdTooltip
               {...tooltip(shownNode)}
-              side={shownPlace.x > GALAXY_W * 0.6 ? 'left' : 'right'}
+              side="auto"
               style={{ left: `${(shownPlace.x / GALAXY_W) * 100}%`, top: `${(shownPlace.y / GALAXY_H) * 100}%` }}
             />
           </div>

@@ -8,15 +8,15 @@
 
 ### TreeView
 
-底座是 react-aria-components 的 Tree（角色 treegrid）：焦点、键盘、选中、展开都是它的。树数据用 items 传，一层层 children。
+底座是 UI SDK 的 Tree（角色 tree，行是嵌套的 treeitem）：焦点、键盘、选中、展开都是它的。树数据用 items 传，一层层 children。
 
 | 属性 | 类型 | 默认 | 说明 |
 | --- | --- | --- | --- |
 | `items` | `{ id: string; label: string; icon?: ReactNode; count?: number; disabled?: boolean; children?: TreeNode[] }[]` | — | 树。id 在整棵树里唯一；有 children 才能展开；count 写在字后。 |
 | `label` | `string` | — | 整棵树的读屏名。 |
 | `selectionMode` | `'none' \| 'single' \| 'multiple'` | `'single'` | none 只展开收起，点行不选。 |
-| `selectedKeys / defaultSelectedKeys` | `string[]` | — | 选中的 id，受控 / 非受控。 |
-| `onSelectionChange` | `(keys: string[]) => void` | — | 选中变了。 |
+| `value / defaultValue` | `string[]` | — | 选中的 id，受控 / 非受控（旧名 selectedKeys / defaultSelectedKeys 留一个版本）。 |
+| `onValueChange` | `(value: string[]) => void` | — | 选中变了（旧名 onSelectionChange）。 |
 | `expandedKeys / defaultExpandedKeys` | `string[]` | — | 展开的 id，受控 / 非受控。 |
 | `onExpandedChange` | `(keys: string[]) => void` | — | 展开变了。 |
 | `onAction` | `(id: string) => void` | — | 激活一行（Enter 或双击）：打开这个数据集之类。给了它，点行是「选中这一行」（多选按 Ctrl / Shift 加减），方向键走到哪选到哪；不给，点行是切换选中，方向键只移焦点。 |
@@ -69,8 +69,8 @@ export function TreeViewUsage() {
           label="品种分类"
           items={TREE_ITEMS}
           defaultExpandedKeys={['cn', 'cn-main']}
-          selectedKeys={selected}
-          onSelectionChange={setSelected}
+          value={selected}
+          onValueChange={setSelected}
           onAction={setOpened}
         />
       </div>
@@ -97,9 +97,9 @@ export function TreeViewUsage() {
 
 ```
 TreeView
-  Tree（react-aria）
-    TreeItem × n（递归）
-      行：箭头按钮、图标、字、数量
+  Tree（UI SDK）
+    TreeItem × n（递归，子项放进 TreeGroup）
+      行（TreeItemLabel）：箭头、图标、字、数量
 ```
 
 ## Keyboard

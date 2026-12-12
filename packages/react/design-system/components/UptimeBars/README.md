@@ -12,6 +12,7 @@
 
 | 属性 | 类型 | 默认 | 说明 |
 | --- | --- | --- | --- |
+| `loading / error / emptyText / emptyDescription` | `ChartStatusProps` | — | 三种状态（图表契约，#291）；不给 emptyText 时没数据照旧。 |
 | `cells` | `UptimeCell[]` | — | 从旧到新；{ id, status: up \| degraded \| down \| none, label }。 |
 | `label` | `string` | — | 这一条的读屏名（整句）。 |
 | `idle` | `ReactNode` | — | 没有悬停也没有聚焦时读数行写什么，常是可用率。 |
@@ -106,6 +107,8 @@ export function UptimeBarsUsage() {
 
 ## States
 
+- 图表契约（#291）三种状态：条换成同高（28px）的虚线框，盖层是一行的矮档；不给 emptyText 时没格照旧画空条。超过 150 格时格子之间不留缝、不设最窄宽（一千格按 2px 加 2px 缝要 4000px，会撑出容器）。
+- 不接：联动与标注轨道（格没有时刻字段）、提示框（条下的读数行就是提示）、阈值（没有数值轴）、变矮三档（条固定高）。缺数据早就有（none：虚线底，不进可用率分母）。
 - up 满格绿、degraded 六成高琥珀、down 满格红、none 一条细虚底；状态靠颜色与高度两路表达。
 - 悬停或聚焦一格：加描边，读数行换成那一格的整句；离开后回到 idle。
 - 只有一格在 Tab 序里（默认最新一格），左右键在格间走。

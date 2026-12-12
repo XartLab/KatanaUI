@@ -1,0 +1,183 @@
+/* SPDX-License-Identifier: MIT */
+/* 图的三种状态（lib/chart/chart-kit/chart-state.tsx，图表契约 XartLab/KatanaUI#281 模块 A）。盖在绘图区上：父元素要 position: relative，
+   这里 absolute inset 0，不占流内空间，所以不改外框尺寸。颜色只读 --k-* 与 --focus-ring。 */
+.k-cstate {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  padding: 4px;
+  overflow: hidden;
+  color: var(--k-content-secondary-foreground);
+  font: var(--text-caption) var(--font-sans-small);
+  /* 默认不接指针（加载标记不挡十字线）；空 / 出错的内容框自己接。 */
+  pointer-events: none;
+  /* 按自己（= 绘图区）的高度少写几样（#289）：图没按外框分档（固定高的柱区、表格的状态区）时也放得下，不叠到轴上。 */
+  container-type: size;
+}
+.k-cstate-marker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 2px 8px;
+  border: 1px solid var(--k-separable-tertiary-borderColor);
+  border-radius: var(--radius-pill);
+  background: var(--k-surface-base-background);
+}
+.k-cstate-spin {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border: 1.5px solid var(--k-separable-bold-borderColor);
+  border-top-color: var(--k-content-primary-foreground);
+  border-radius: 50%;
+  /* 匀速转没有弹簧可用，时长取 --dur-spin（一圈一秒）。 */
+  animation: k-cstate-spin var(--dur-spin) linear infinite;
+}
+@keyframes k-cstate-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.k-cstate-box {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  min-width: 0;
+  max-width: min(100%, 36ch);
+  padding: 8px 12px;
+  background: var(--k-surface-base-background);
+  text-align: center;
+  pointer-events: auto;
+}
+.k-cstate-head {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+}
+.k-cstate-title {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--k-content-primary-foreground);
+  font: var(--text-data) var(--font-sans);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.k-cstate-marker > .k-cstate-title {
+  color: var(--k-content-secondary-foreground);
+  font: var(--text-caption) var(--font-sans-small);
+}
+.k-cstate-icon {
+  flex: none;
+  color: var(--k-status-danger-foreground);
+}
+.k-cstate-desc {
+  margin: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.k-cstate-detail {
+  max-width: 100%;
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow-wrap: anywhere;
+  color: var(--k-content-tertiary-foreground);
+  font: var(--text-num-sm) var(--font-num-small);
+  user-select: text;
+}
+.k-cstate-retry {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 8px;
+  border: 1px solid var(--k-separable-tertiary-borderColor);
+  border-radius: var(--radius-inner);
+  background: transparent;
+  color: var(--k-content-body-foreground);
+  font: var(--text-caption) var(--font-sans-small);
+  cursor: pointer;
+  transition: background-color var(--dur-hover) var(--ease-hover);
+}
+.k-cstate-retry:hover {
+  background: var(--k-selectable-background-hover);
+}
+.k-cstate-retry:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+}
+/* 矮档：外框 < 50px 时只留一行，内容框不要内距。 */
+.k-cstate[data-tier='minimal'] {
+  padding: 0;
+}
+.k-cstate[data-tier='minimal'] .k-cstate-box {
+  padding: 0 8px;
+  max-width: 100%;
+}
+.k-cstate[data-tier='minimal'] .k-cstate-retry {
+  height: 20px;
+}
+
+/* 绘图区本身矮（#289 实看：96px 的分布柱区放不下出错的四行）：按状态层自己的高度让位，跟变矮三档同一个顺序——先让原始错误，再让说明，最后让内距。
+   128 = 标题 20 + 说明 16 + 原始错误一行 16 + 重试钮 24 + 三个间隔 12 + 上下内距 16，取到 8 的倍数加一行余量；72 = 标题 20 + 重试钮 24 + 间隔 4 + 内距 16 再加 8。 */
+@container (max-height: 127.98px) {
+  .k-cstate-detail {
+    display: none;
+  }
+}
+@container (max-height: 71.98px) {
+  .k-cstate-desc {
+    display: none;
+  }
+  .k-cstate-box {
+    padding-block: 2px;
+  }
+}
+
+/* 小图（size="mini"，#294）：24–80px 高的迷你折线、瓦片。只占一行、不画胶囊与内容框，盖层不改小图的尺寸。
+   加载：只一个 8px 的转圈，靠左对齐（跟线的起点一边，不在格子正中闪一个点）；空：一行弱色小字；出错：图标、一行小字、只有图标的重试钮（20px 见方，点得到又不撑高 24px 的行）。 */
+.k-cstate[data-size='mini'] {
+  justify-items: start;
+  padding: 0;
+  container-type: normal;
+}
+.k-cstate-mini {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  max-width: 100%;
+  pointer-events: auto;
+}
+.k-cstate[data-size='mini'] .k-cstate-spin {
+  width: 8px;
+  height: 8px;
+  border-width: 1px;
+}
+.k-cstate[data-size='mini'] .k-cstate-title {
+  color: var(--k-content-secondary-foreground);
+  font: var(--text-caption) var(--font-sans-small);
+}
+.k-cstate[data-size='mini'][data-state='error'] .k-cstate-title {
+  color: var(--k-content-body-foreground);
+}
+.k-cstate[data-size='mini'] .k-cstate-retry {
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+}

@@ -7,13 +7,14 @@
 // ⑥ 行内引用悬停停 300ms 才开、离开 150ms 才收，键盘聚焦立即开，鼠标点击不因聚焦而开（点击本来就要去链接）。
 // 我们的不同：不存也不开任何 URL（决策记录 0011），来源只有站名、标题、摘要；来源小标是站名首字母的方块，不去取网站图标（不发网络请求）；
 // 给了 onOpen 卡片才可点。文字全由调用方传。
+// G3：「还有 N 条」「收起」两句收进 labels（more / less，体检 §4），旧的 moreLabel / lessLabel 留一个版本作兼容；来源小标的字号不再按边长内联算，
+//   一律 micro 档（10px）；进度环读 --accent、底环读 --k-separable-bold-borderColor（改前直接读 signal-orange / line-200）。
 import { AnimatePresence, motion } from 'motion/react'
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { cn } from '../lib/cn.ts'
 import { focusRing } from '../lib/focus.ts'
 import { useHoverIntent } from '../lib/hover-intent.ts'
 import { snappy } from '../lib/motion.ts'
-import { unit } from '../lib/spring.ts'
 
 export type WebSource = {
   id: string
@@ -24,6 +25,14 @@ export type WebSource = {
 }
 
 export type WebSearchStatus = 'searching' | 'done'
+
+/** Texts of the overflow cards (the package ships no text). */
+export type WebSearchLabels = {
+  /** The card that stands for the hidden sources, for example "3 more". */
+  more: (count: number) => string
+  /** The card that folds them back. */
+  less: string
+}
 
 /** 来源小标上的字：站名第一个字符，大写；空的写「·」。 */
 export function siteInitial(site: string): string {
@@ -46,8 +55,8 @@ function SiteTile({ site, size = 16 }: { site: string; size?: number }) {
     <span
       aria-hidden="true"
       data-slot="web-search-tile"
-      className="k-text-micro grid flex-none place-items-center rounded-[4px] border border-line bg-surface-4 text-ink-2"
-      style={{ width: size, height: size, fontSize: Math.round(size * 0.6) }}
+      className="k-text-micro grid flex-none place-items-center rounded-[var(--radius-md)] border border-line bg-surface-4 tracking-normal text-ink-2"
+      style={{ width: size, height: size }}
     >
       {siteInitial(site)}
     </span>
@@ -58,19 +67,19 @@ function Globe({ searching, ring }: { searching: boolean; ring: number }) {
   return (
     <span className="relative grid size-7 flex-none place-items-center text-ink-3" data-slot="web-search-globe">
       <svg aria-hidden="true" viewBox="0 0 28 28" className="absolute inset-0 size-7 -rotate-90" fill="none">
-        <circle cx={14} cy={14} r={12.5} stroke="var(--line-200)" strokeWidth={1.5} />
+        <circle cx={14} cy={14} r={12.5} stroke="var(--k-separable-bold-borderColor)" strokeWidth={1.5} />
         <motion.circle
           data-slot="web-search-ring"
           cx={14}
           cy={14}
           r={12.5}
-          stroke="var(--signal-orange)"
+          stroke="var(--accent)"
           strokeWidth={1.5}
           strokeLinecap="round"
           initial={false}
           animate={{ pathLength: ring, opacity: searching ? 1 : 0 }}
           // 满了再淡出：淡出晚一拍，让人看见环合上。
-          transition={{ pathLength: unit(snappy), opacity: { ...unit(snappy), delay: searching ? 0 : 0.35 } }}
+          transition={{ pathLength: snappy, opacity: { ...snappy, delay: searching ? 0 : 0.35 } }}
         />
       </svg>
       <svg
@@ -102,7 +111,7 @@ function Chevron({ open }: { open: boolean }) {
       strokeLinejoin="round"
       initial={false}
       animate={{ rotate: open ? 180 : 0 }}
-      transition={unit(snappy)}
+      transition={snappy}
     >
       <path d="m6 9 6 6 6-6" />
     </motion.svg>
@@ -120,13 +129,13 @@ function SourceCard({ source, onOpen }: { source: WebSource; onOpen?: (source: W
     </>
   )
   const base =
-    'flex h-[76px] w-full flex-col rounded-[var(--radius-control)] border border-line bg-surface-2 p-2.5 text-left transition-colors duration-[120ms]'
+    'flex h-[76px] w-full flex-col k-mat-inset p-2.5 text-left transition-colors duration-(--dur-hover) ease-(--ease-hover)'
   return onOpen ? (
     <button
       type="button"
       data-slot="web-search-source"
       onClick={() => onOpen(source)}
-      className={cn(base, 'cursor-pointer hover:border-ink-4 hover:bg-surface-3', focusRing)}
+      className={cn('k-press', base, 'cursor-pointer hover:border-ink-4 hover:bg-surface-3', focusRing)}
     >
       {body}
     </button>
@@ -142,7 +151,7 @@ function SkeletonCard() {
     <div
       aria-hidden="true"
       data-slot="web-search-skeleton"
-      className="flex h-[76px] w-full flex-col gap-2 rounded-[var(--radius-control)] border border-line bg-surface-1 p-2.5"
+      className="flex h-[76px] w-full flex-col gap-2 k-mat-card p-2.5"
     >
       <span className="h-3 w-1/2 rounded-full bg-surface-4" />
       <span className="h-3 w-5/6 rounded-full bg-surface-3" />
@@ -166,12 +175,20 @@ export type WebSearchProps = {
    */
   progress?: number
   /**
-   * Text of the "N more" card (required).
+   * Texts of the "N more" and "collapse" cards (required unless the deprecated moreLabel / lessLabel are given).
    * 「还有 N 条」卡片的文字与「收起」卡片的文字。
    */
-  moreLabel: (count: number) => string
-  /** Text of the "collapse" card (required). */
-  lessLabel: string
+  labels?: WebSearchLabels
+  /**
+   * Old name kept for one release.
+   * @deprecated Use labels.more.
+   */
+  moreLabel?: (count: number) => string
+  /**
+   * Old name kept for one release.
+   * @deprecated Use labels.less.
+   */
+  lessLabel?: string
   /** Whether the source area is expanded. */
   open?: boolean
   /** Initial expanded state when uncontrolled. */
@@ -192,6 +209,7 @@ export function WebSearch({
   status = 'done',
   label,
   progress,
+  labels: given,
   moreLabel,
   lessLabel,
   open,
@@ -200,6 +218,7 @@ export function WebSearch({
   onOpen,
   className,
 }: WebSearchProps) {
+  const labels: WebSearchLabels = given ?? { more: moreLabel ?? String, less: lessLabel ?? '' }
   const [innerOpen, setInnerOpen] = useState(defaultOpen)
   const [expanded, setExpanded] = useState(false)
   const [spread, setSpread] = useState(false)
@@ -236,13 +255,13 @@ export function WebSearch({
       initial={{ opacity: 0, y: 6, scale: 0.96 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.12 } }}
-      transition={{ ...unit(snappy), delay: Math.min(index, COLUMNS) * 0.04 }}
+      transition={{ ...snappy, delay: Math.min(index, COLUMNS) * 0.04 }}
     >
       {child}
     </motion.li>
   )
   const moreCard =
-    'k-text-caption flex h-[76px] w-full cursor-pointer items-center justify-center gap-1 rounded-[var(--radius-control)] border border-dashed border-line text-ink-3 transition-colors duration-[120ms] hover:border-ink-4 hover:text-ink'
+    'k-text-caption flex h-[76px] w-full cursor-pointer items-center justify-center gap-1 rounded-[var(--radius-control)] border border-dashed border-line text-ink-3 transition-colors duration-(--dur-hover) ease-(--ease-hover) hover:border-ink-4 hover:text-ink'
 
   return (
     <div
@@ -257,8 +276,9 @@ export function WebSearch({
         aria-expanded={isOpen}
         onClick={toggle}
         className={cn(
+          'k-press',
           'flex h-9 w-fit max-w-full cursor-pointer items-center gap-2 rounded-full border border-line bg-surface-3 pr-3 pl-1 text-left',
-          'transition-colors duration-[120ms] hover:bg-surface-4',
+          'transition-colors duration-(--dur-hover) ease-(--ease-hover) hover:bg-surface-4',
           focusRing,
         )}
       >
@@ -279,7 +299,7 @@ export function WebSearch({
                 initial={{ y: 7, opacity: 0 }}
                 animate={{ y: 0, opacity: 1 }}
                 exit={{ y: -7, opacity: 0 }}
-                transition={unit(snappy)}
+                transition={snappy}
               >
                 {label}
               </motion.span>
@@ -300,7 +320,7 @@ export function WebSearch({
                 initial={{ scale: 0.5, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1, marginLeft: index === 0 ? 0 : spread ? 3 : -5 }}
                 exit={{ scale: 0.5, opacity: 0 }}
-                transition={unit(snappy)}
+                transition={snappy}
                 className="flex"
                 style={{ zIndex: STACK_MAX - index }}
               >
@@ -320,7 +340,7 @@ export function WebSearch({
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
-            transition={unit(snappy)}
+            transition={snappy}
           >
             <ol
               data-slot="web-search-sources"
@@ -340,9 +360,9 @@ export function WebSearch({
                         type="button"
                         data-slot="web-search-more"
                         onClick={() => setExpanded(true)}
-                        className={cn(moreCard, focusRing)}
+                        className={cn('k-press', moreCard, focusRing)}
                       >
-                        {moreLabel(hidden)}
+                        {labels.more(hidden)}
                       </button>,
                     )
                   : null}
@@ -354,9 +374,9 @@ export function WebSearch({
                         type="button"
                         data-slot="web-search-less"
                         onClick={() => setExpanded(false)}
-                        className={cn(moreCard, focusRing)}
+                        className={cn('k-press', moreCard, focusRing)}
                       >
-                        {lessLabel}
+                        {labels.less}
                       </button>,
                     )
                   : null}
@@ -398,8 +418,9 @@ export function WebSearchCitation({ source, index, className }: WebSearchCitatio
         data-slot="web-search-chip"
         aria-expanded={active}
         className={cn(
+          'k-press',
           'k-text-caption inline-flex h-5 cursor-default items-center gap-1 rounded-full border border-line bg-surface-3 pr-2 pl-0.5 text-ink-3',
-          'transition-colors duration-[120ms] hover:bg-surface-4 hover:text-ink',
+          'transition-colors duration-(--dur-hover) ease-(--ease-hover) hover:bg-surface-4 hover:text-ink',
           active && 'bg-surface-4 text-ink',
           focusRing,
         )}
@@ -419,9 +440,9 @@ export function WebSearchCitation({ source, index, className }: WebSearchCitatio
             initial={{ opacity: 0, y: 4, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 4, scale: 0.98 }}
-            transition={unit(snappy)}
+            transition={snappy}
           >
-            <span className="block rounded-[var(--radius-overlay)] border border-alpha-white-6 bg-surface-4 p-3 text-left shadow-[0_16px_48px_rgba(0,0,0,0.55),0_2px_8px_rgba(0,0,0,0.3)]">
+            <span className="k-mat-overlay block p-3 text-left">
               <span className="flex items-center gap-1.5">
                 <SiteTile site={source.site} size={18} />
                 <span className="k-text-caption truncate text-ink-3">{source.site}</span>

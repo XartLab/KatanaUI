@@ -86,6 +86,7 @@ const NEWS_ITEMS: NewsItem[] = [
 ]
 
 const NEWS_LABELS: NewsFeedLabels = {
+  itemActions: '新闻操作',
   all: '全部',
   feed: '新闻流',
   channels: '频道',
@@ -135,8 +136,7 @@ export function NewsFeedUsage() {
                 sources={NEWS_SOURCES}
                 now={NEWS_NOW}
                 labels={NEWS_LABELS}
-                onSymbolPick={(s) => setPicked(s.code)}
-                itemActionsLabel="新闻操作"
+                onSymbolSelect={(s) => setPicked(s.code)}
                 itemActions={(item) =>
                   item.symbols?.length
                     ? symbolMenu({
@@ -149,6 +149,32 @@ export function NewsFeedUsage() {
             </div>
           </PanelFrameBody>
         </PanelFrame>
+      </div>
+      <div style={{ height: 300 }} data-testid="news-tagged">
+        <NewsFeed
+          // 方向（利好 / 利空 / 中性 / 未标）只用中性色：涨跌色或信息蓝读起来都像价格判断（见下方「怎么用」）。
+          // groupBy 不替调用方排序，组键隔开又回来就再出一个小标题，所以演示先按频道排好（组内仍是时间新的在前）。
+          items={NEWS_ITEMS.slice(0, 4)
+            .map((item, index) => ({
+              ...item,
+              tags: [{ label: index % 2 ? '政策' : '公告' }, { label: ['利好', '中性', '利空', '未标'][index]! }],
+              sourcesCount: index === 0 ? 3 : undefined,
+              alsoFrom: index === 0 ? ['演示快讯', '演示财经'] : undefined,
+            }))
+            .toSorted((a, b) => (a.channel === b.channel ? b.time - a.time : a.channel === 'flash' ? -1 : 1))}
+          channels={[]}
+          sources={NEWS_SOURCES}
+          now={NEWS_NOW}
+          labels={{
+            ...NEWS_LABELS,
+            sourceCount: (n) => `${n} 源`,
+            alsoFrom: (names) => `另见：${names.join('、')}`,
+            end: { endReached: '没有更多了' },
+          }}
+          chrome="bare"
+          groupBy={(item) => ({ key: item.channel, label: item.channel === 'flash' ? '快讯' : '要闻' })}
+          endState="end"
+        />
       </div>
       <div style={{ height: 420 }} data-testid="news-cards">
         <NewsFeed

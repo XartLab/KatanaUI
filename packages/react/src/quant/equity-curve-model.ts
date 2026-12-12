@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 // 权益曲线的纯逻辑：时间轴 x、线性 / 对数纵轴、镜像回撤的纵轴、默认横轴刻度。
-import { extent, niceTicks, PLOT_W, type Plot } from './series-geometry.ts'
+import { extent, niceTicks, PLOT_W, type Plot } from '../lib/chart/series-geometry.ts'
 
 export type EquityScale = 'linear' | 'log'
 
@@ -22,6 +22,8 @@ export function equityPlot(
   height: number,
   pad: { top: number; bottom: number },
   xAt: (index: number) => number,
+  /** 线性轴的刻度数（矮图少画几个，免得刻度字叠在一起，见 use-chart-tier 的 chartTickCount）；默认 4 同以前。 */
+  tickCount = 4,
 ): Plot {
   const [lo, hi] = extent(values)
   const top = pad.top
@@ -51,8 +53,9 @@ export function equityPlot(
       ticks: ticks.map((value) => ({ value, y: yAt(value) })),
     }
   }
-  // 一条平线（还没有盈亏）：niceTicks 上下各留 1。
-  const flat = niceTicks(lo, hi, 4)
+  // 一条平线（还没有盈亏、或只有一个点）：上下各留 1% 的值（至少 1）。只留 1 时十万级的权益刻度步长是 0.5，按整数写出来是一串重复的字（#288 最坏情况里看到）。
+  const room = hi === lo ? Math.max(1, Math.abs(lo) * 0.01) : 0
+  const flat = niceTicks(lo - room, hi + room, tickCount)
   const [dl, dh] = flat.domain
   const span = dh - dl || 1
   const yAt = (value: number) => bottom - ((value - dl) / span) * (bottom - top)

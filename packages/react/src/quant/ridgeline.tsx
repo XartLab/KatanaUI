@@ -1,15 +1,22 @@
 // SPDX-License-Identifier: MIT
 // 山脊图：每组一条核密度曲线，上下叠着排，一眼比各组分布的位置、宽窄与形状（分位层、因子分组的收益分布）。
-// 每条画密度曲线与中位数的竖标；给了 baseline（如 0）就画一条贯穿的虚线。分层是序数：线与点阵面的颜色取 seq-200..600（暗到亮，按条的次序），
+// 每条画密度曲线与中位数的竖标；给了 baseline（如 0）就画一条贯穿的虚线。分层是序数：线与点阵面的颜色取 --k-heat-1..5（中性灰浓度，暗到亮，按条的次序），
 // 不用涨跌色，涨跌色也不上面积（dataviz §2、卡 QuantileLayers）；面的纹理与强调色都读 chart-kit 的变量。
 // 悬停或聚焦一条，其余变暗，读数行写这一条的整句；上下键在条间走。带宽默认 Silverman 经验规则（见 ridgeline-model.ts）。
 // 功能参照 Arc Ridgeline（uiarc.dev，2026-11-14 读，页面只写了这个名字），实现原创。文字全由 props 传。
+// 契约接入 1（#288）：三种状态（没有任何有数的组时给了 emptyText 才盖空态；盖在一块 160px 高的框上，框与有数据时的图同宽）。
+// 不接：图例（每条左侧直接写名字）、提示框模式（没有提示窗，读数行写整句）、变矮三档（图按宽度等比缩放，没有定高的外框）、
+// 缺数据画法（是分布不是时间序列：非有限数本来就不进核密度）、十字线联动（横轴是数值不是时刻）。
 import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
-import { linearScale, niceTicks } from './chart-scale.ts'
-import { ChartActions } from './chart-kit/chart-actions.tsx'
-import { ChartTable, type ChartViewProps } from './chart-kit/chart-table.tsx'
-import { DotFill, useDotId } from './chart-kit/dot-fill.tsx'
-import { seqColor } from './chart-kit/series-colors.ts'
+import { linearScale, niceTicks } from '../lib/chart/chart-scale.ts'
+import { ChartActions } from '../lib/chart/chart-kit/chart-actions.tsx'
+import { ChartState } from '../lib/chart/chart-kit/chart-state.tsx'
+import { chartStatus, type ChartStatusProps } from '../lib/chart/chart-kit/chart-status.ts'
+import { ChartTable, type ChartViewProps } from '../lib/chart/chart-kit/chart-table.tsx'
+import { DotFill, useDotId } from '../lib/chart/chart-kit/dot-fill.tsx'
+import { seqColor } from '../lib/chart/chart-kit/series-colors.ts'
+import { fontFor } from '../lib/text-measure.ts'
+import { truncateMiddle } from './label-fit.ts'
 import { layerLevel } from './quantile-model.ts'
 import { gaussianKde, ridgelines, type RidgeGroup, type RidgeStats } from './ridgeline-model.ts'
 
@@ -18,28 +25,32 @@ const LEFT = 104
 const RIGHT = 12
 const AXIS = 28
 
-export type RidgelineProps = ChartViewProps & {
-  groups: readonly RidgeGroup[]
-  /** 整张图的读屏名。 */
-  label: string
-  /** 一条的整句（读屏名与读数行）：由调用方按界面语言写。 */
-  describe: (group: RidgeGroup, stats: RidgeStats) => string
-  /** 数值怎么写（横轴刻度）。 */
-  formatValue?: (value: number) => string
-  /** 参照线的位置（如 0）；给了就画一条贯穿的虚线。 */
-  baseline?: number
-  /** 横轴范围；不给取全体数据加两头各 3 个带宽。 */
-  domain?: readonly [number, number]
-  /** 核密度的带宽；不给每组用 Silverman 规则。 */
-  bandwidth?: number
-  /** 一行的高（viewBox 单位）。 */
-  rowHeight?: number
-  /** 最高的山峰是一行高的几倍：大于 1 山脊会叠进上一行（经典的 joyplot 形）。视觉取值，待定。 */
-  overlap?: number
-  /** 没有悬停也没有聚焦时读数行写什么。 */
-  idle?: ReactNode
-  className?: string
-}
+/** 左侧组名放不下时中间截断（#288）；宽度按 viewBox 单位估（图按宽度等比缩放，窄屏时宁可多截）。 */
+const fitName = (label: string, room: number) => truncateMiddle(label, fontFor(400, 11, '--font-sans-small'), room)
+
+export type RidgelineProps = ChartViewProps &
+  ChartStatusProps & {
+    groups: readonly RidgeGroup[]
+    /** 整张图的读屏名。 */
+    label: string
+    /** 一条的整句（读屏名与读数行）：由调用方按界面语言写。 */
+    describe: (group: RidgeGroup, stats: RidgeStats) => string
+    /** 数值怎么写（横轴刻度）。 */
+    formatValue?: (value: number) => string
+    /** 参照线的位置（如 0）；给了就画一条贯穿的虚线。 */
+    baseline?: number
+    /** 横轴范围；不给取全体数据加两头各 3 个带宽。 */
+    domain?: readonly [number, number]
+    /** 核密度的带宽；不给每组用 Silverman 规则。 */
+    bandwidth?: number
+    /** 一行的高（viewBox 单位）。 */
+    rowHeight?: number
+    /** 最高的山峰是一行高的几倍：大于 1 山脊会叠进上一行（经典的 joyplot 形）。视觉取值，待定。 */
+    overlap?: number
+    /** 没有悬停也没有聚焦时读数行写什么。 */
+    idle?: ReactNode
+    className?: string
+  }
 
 export function Ridgeline({
   groups,
@@ -58,8 +69,18 @@ export function Ridgeline({
   tableHead,
   onExport,
   onFullscreen,
+  onCopyImage,
   source,
+  loading,
+  loadingText,
+  emptyText,
+  emptyDescription,
+  error,
 }: RidgelineProps) {
+  const status = chartStatus(
+    { loading, loadingText, emptyText, emptyDescription, error },
+    groups.some((group) => group.values.some((value) => Number.isFinite(value))),
+  )
   const [tableView, setTableView] = useState(false)
   const [hover, setHover] = useState<number | null>(null)
   const [focus, setFocus] = useState<number | null>(null)
@@ -91,6 +112,20 @@ export function Ridgeline({
     refs.current[next]?.focus()
   }
 
+  if (!status.ready && status.covered)
+    return (
+      <figure
+        className={`k-ridge${className ? ` ${className}` : ''}`}
+        data-slot="ridgeline"
+        data-state={status.state ?? undefined}
+        aria-busy={loading || undefined}
+      >
+        <div className="k-chart-frame" aria-label={label} role="group">
+          <ChartState state={status.state} {...status.overlay} />
+        </div>
+      </figure>
+    )
+
   return (
     <figure className={`k-ridge${className ? ` ${className}` : ''}`} data-slot="ridgeline">
       <div className="k-dist-bar">
@@ -100,6 +135,7 @@ export function Ridgeline({
           onTableView={setTableView}
           onExport={onExport}
           onFullscreen={onFullscreen}
+          onCopyImage={onCopyImage}
         />
       </div>
       {tableView && (
@@ -163,7 +199,8 @@ export function Ridgeline({
                 <DotFill id={fillId} color={color} />
               </defs>
               <text className="k-ridge-name" x={LEFT - 8} y={base - 4} textAnchor="end">
-                {group.label}
+                {fitName(group.label, LEFT - 12)}
+                {fitName(group.label, LEFT - 12) !== group.label && <title>{group.label}</title>}
               </text>
               <line className="k-ridge-base" x1={LEFT} x2={W - RIGHT} y1={base} y2={base} />
               <path

@@ -1,11 +1,11 @@
 /* SPDX-License-Identifier: MIT */
-/* 图表共用底座（#1931，quant/chart-kit）：LCD tooltip、末点、轴与网格、点阵纹理（HTML 条）、图右上三件、SparkTile。
+/* 图表共用底座（#1931，lib/chart/chart-kit）：LCD tooltip、末点、轴与网格、点阵纹理（HTML 条）、图右上三件、SparkTile。
    颜色只用 token；涨跌色（--pnl-up / --pnl-down）只给文字，不给面（dataviz.md §2、readability.md §14）。 */
 
 /* 视觉开关（样子全由变量决定，件里不写死；默认是现在的样子，照 dataviz.md。将来的方言——示波器屏、工业文档感——只覆盖这些变量，
    或在祖先上写 data-dialect 再覆盖）。每个都带默认值，不用在 :root 里定义：
-   --chart-accent       强调色（末点、当前点、焦点）。默认 var(--ink-100)
-   --chart-accent-dim   强调色的暗档（接近阈值的边框）。默认 var(--ink-300)
+   --chart-accent       强调色（末点、当前点、焦点）。默认 var(--k-content-primary-foreground)
+   --chart-accent-dim   强调色的暗档（接近阈值的边框）。默认 var(--k-content-secondary-foreground)
    --chart-end-glow     末点的辉光（box-shadow）。默认 none
    --chart-end-radius   末点形状：50% 是圆，0 是方块。默认 50%
    --chart-end-size     末点边长。默认 8px
@@ -15,8 +15,8 @@
    --chart-line-glow    数据线的辉光（filter）。默认 none
    --chart-grid-dash    网格线的虚线（stroke-dasharray）。默认 none；「分度」网格可以在这里加刻度齿
    --chart-grid-color   网格线颜色。默认 var(--chart-grid)
-   --chart-font-num     数字字体（tooltip、数值、瓦片；LCD 或宽体）。默认 var(--font-lcd)
-   --chart-font-axis    轴与标注的数字字体。默认 var(--font-mono) */
+   --chart-font-num     数字字体（tooltip、数值、瓦片；LCD 或宽体）。默认 var(--font-sans)
+   --chart-font-axis    轴与标注的数字字体。默认 var(--font-sans) */
 
 /* 轴与网格 */
 .k-ck-grid {
@@ -29,9 +29,9 @@
   position: absolute;
   right: 100%;
   padding-right: 8px;
-  transform: translateY(-50%);
+  translate: 0 round(nearest, -50%, 1px);
   color: var(--chart-axis);
-  font: var(--text-num-sm) var(--chart-font-axis, var(--font-mono));
+  font: var(--text-num-sm) var(--chart-font-axis, var(--font-num-small));
   pointer-events: none;
   white-space: nowrap;
 }
@@ -47,7 +47,7 @@
   border: var(--hairline);
   box-shadow: var(--recess);
   color: var(--lcd-fg);
-  font-family: var(--chart-font-num, var(--font-lcd));
+  font-family: var(--chart-font-num, var(--font-num));
   font-variant-numeric: tabular-nums;
   pointer-events: none;
   white-space: nowrap;
@@ -57,14 +57,14 @@
 }
 .k-ck-tip-title {
   margin-bottom: 2px;
-  color: var(--ink-300);
-  font: var(--text-num-sm) var(--chart-font-axis, var(--font-mono));
+  color: var(--k-content-secondary-foreground);
+  font: var(--text-num-sm) var(--chart-font-axis, var(--font-num-small));
 }
 .k-ck-tip-row {
   display: flex;
   align-items: center;
   gap: 8px;
-  font: var(--text-caption) var(--chart-font-num, var(--font-lcd));
+  font: var(--text-caption) var(--chart-font-num, var(--font-num-small));
 }
 .k-ck-tip-swatch {
   width: 8px;
@@ -72,11 +72,12 @@
 }
 .k-ck-tip-label {
   flex: 1;
-  color: var(--ink-300);
+  color: var(--k-content-secondary-foreground);
 }
 .k-ck-tip-value {
-  color: var(--ink-100);
+  color: var(--k-content-primary-foreground);
   letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
 }
 
 /* 末点 */
@@ -86,33 +87,66 @@
   align-items: center;
   pointer-events: none;
 }
+.k-ck-end-halo {
+  /* 实时刷新的光晕：以点为圆心的一圈，平时不画，新点来了由共用层 .k-live-flash 闪一次涨跌色。 */
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 22px;
+  height: 22px;
+  translate: -50% -50%;
+  border-radius: var(--radius-pill);
+  pointer-events: none;
+}
 .k-ck-end-dot {
   width: var(--chart-end-size, 8px);
   height: var(--chart-end-size, 8px);
   margin: calc(var(--chart-end-size, 8px) / -2) 0 0 calc(var(--chart-end-size, 8px) / -2);
   border-radius: var(--chart-end-radius, 50%);
-  background: var(--chart-accent, var(--ink-100));
+  background: var(--chart-accent, var(--k-content-primary-foreground));
   box-shadow: var(--chart-end-glow, none);
 }
 .k-ck-end-value {
   position: absolute;
   top: 0;
   right: 10px;
-  transform: translateY(-50%);
-  color: var(--ink-100);
-  font: var(--text-num-sm) var(--chart-font-num, var(--font-lcd));
+  translate: 0 round(nearest, -50%, 1px);
+  color: var(--k-content-primary-foreground);
+  font: var(--text-num-sm) var(--chart-font-num, var(--font-num-small));
   white-space: nowrap;
 }
 .k-ck-end[data-side='right'] .k-ck-end-value {
   right: auto;
   left: 10px;
 }
+/* 数值抬到点的上方 / 下方（end-marker 的 lift，#294）：让开从左边进来的线。右缘对齐点的右缘（点在右边时字不出图）。 */
+.k-ck-end[data-lift] .k-ck-end-value {
+  right: -4px;
+  /* 下方常是面积或纹理（刷选图、回撤）：垫一层面板色（同联动读数），数在哪都读得清。 */
+  padding: 0 3px;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--k-surface-base-background) 85%, transparent);
+}
+.k-ck-end[data-lift][data-side='right'] .k-ck-end-value {
+  right: auto;
+  left: -4px;
+}
+.k-ck-end[data-lift='above'] .k-ck-end-value {
+  translate: 0 calc(-100% - 6px);
+}
+.k-ck-end[data-lift='below'] .k-ck-end-value {
+  translate: 0 6px;
+}
 
 /* 点阵纹理（HTML 条）：4px 实 2px 空，Meter 的填充用；颜色由 --k-dot 给 */
 .k-dotfill {
   background: var(
     --chart-fill-image,
-    repeating-linear-gradient(90deg, var(--k-dot, var(--chart-accent, var(--ink-100))) 0 4px, transparent 4px 6px)
+    repeating-linear-gradient(
+      90deg,
+      var(--k-dot, var(--chart-accent, var(--k-content-primary-foreground))) 0 4px,
+      transparent 4px 6px
+    )
   );
   opacity: 0.6;
 }
@@ -129,15 +163,15 @@
   height: 24px;
   padding: 0;
   border: 0;
-  border-radius: 4px;
+  border-radius: var(--radius-md);
   background: transparent;
-  color: var(--ink-300);
+  color: var(--k-content-secondary-foreground);
   cursor: pointer;
 }
 .k-ck-action:hover,
 .k-ck-action[aria-pressed='true'] {
-  background: var(--bg-300);
-  color: var(--ink-100);
+  background: var(--k-surface-raised-background);
+  color: var(--k-content-primary-foreground);
 }
 .k-ck-action:focus-visible {
   outline: 1px solid var(--focus-ring);
@@ -154,6 +188,142 @@
 
 /* 数值后的单位：小一档、次一级墨色（precision-instrument §2.2）。 */
 .k-ck-unit {
-  color: var(--ink-300);
+  color: var(--k-content-secondary-foreground);
   font-size: 0.85em;
+}
+
+/* —— 序列图共用（原 series.css，G5 拆分时收到这里）：十字线、横轴、读数、零线 —— */
+.k-plot-cross {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--chart-crosshair);
+  pointer-events: none;
+}
+.k-plot-xaxis {
+  position: relative;
+  height: 14px;
+  color: var(--chart-axis);
+  /* 轴字 num-sm（dataviz.md §3），跟纵轴刻度（.k-ck-ytick）同一档；以前不写字号，跟着外层继承成了 13px 的正文字（#294 看图发现）。 */
+  font: var(--text-num-sm) var(--chart-font-axis, var(--font-num-small));
+  font-variant-numeric: tabular-nums;
+}
+.k-plot-xaxis > span {
+  position: absolute;
+  white-space: nowrap;
+  translate: round(nearest, -50%, 1px) 0;
+}
+/* 头尾两个刻度贴边对齐。以前写的是 transform，跟上面的 translate 是两个属性、会叠加：头一个仍往左挪半个字宽（伸出绘图区），
+   末一个挪了一个半字宽（压到前一个刻度字上）。#294 改成直接改 translate。 */
+.k-plot-xaxis > span[data-align='start'] {
+  translate: none;
+}
+.k-plot-xaxis > span[data-align='end'] {
+  translate: -100% 0;
+}
+.k-plot-readout {
+  min-height: 16px;
+  color: var(--k-content-primary-foreground);
+  font: var(--text-data) var(--font-num);
+}
+/* 零线（SeriesExplorer 等共用） */
+.k-plot-zero {
+  stroke: var(--k-separable-bold-borderColor);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+/* —— 分布类图共用（原 distribution.css）：图右上三件那一行、表格视图、来源行 —— */
+/* 图右上三件所在的一行（表格视图 / 导出 / 全屏）。 */
+.k-dist-bar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.k-ck-table th:not(:first-child),
+.k-ck-table td {
+  text-align: left;
+  white-space: normal;
+}
+/* 数字列连表头一起靠右（#92 前表头被上一条的 th:not(:first-child) 压成靠左）。 */
+.k-ck-table :is(th, td)[data-num='true'] {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.k-dist-source {
+  margin: 0;
+  color: var(--k-content-secondary-foreground);
+  font: var(--text-caption) var(--font-sans-small);
+}
+/* 表格视图打开时，图与读数用 hidden 收起：作者样式里的 display 会盖过 hidden，这里压回去。 */
+.k-ridge [hidden],
+.k-hz [hidden],
+.k-sm [hidden],
+.k-brush [hidden],
+.k-scatter [hidden],
+.k-slope [hidden],
+.k-uptime [hidden],
+.k-galaxy [hidden] {
+  display: none !important;
+}
+/* 虚拟滚动：行高固定，单元格不换行（行高要等于 chart-table.tsx 的 ROW_H，comfortable 的 40）。 */
+.k-ck-table[data-virtual='true'] tbody tr {
+  height: 40px;
+}
+.k-ck-table[data-virtual='true'] th,
+.k-ck-table[data-virtual='true'] td {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* —— 联动读数（#288，lib/chart/chart-kit/crosshair-readout.tsx）——
+   同一联动组里别的图在走时，这张图在绘图区左上角写那一刻的数值（照 TradingView 多窗格：每格更新自己左上角的读数，不出浮窗）。
+   一行，字号同轴字（num-sm），数值等宽；底色是面板色混 85%，压在线上也读得出；不接指针、不加动效（高频刷新的面）。 */
+.k-xread {
+  position: absolute;
+  top: 2px;
+  left: 4px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 2px 10px;
+  max-width: calc(100% - 8px);
+  padding: 1px 6px;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--k-surface-base-background) 85%, transparent);
+  color: var(--k-content-secondary-foreground);
+  font: var(--text-num-sm) var(--chart-font-axis, var(--font-num-small));
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.k-xread-title {
+  flex: none;
+}
+.k-xread-row {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+}
+.k-xread-swatch {
+  flex: none;
+  width: 8px;
+  height: 2px;
+}
+.k-xread-value {
+  color: var(--k-content-primary-foreground);
+}
+
+/* —— 没有定高外框的图（山脊图、斜率图：按宽度等比缩放）在加载、空、出错时的框（#288）——
+   没有数据就量不出图的高，留一块 160px 高的框（同斜率图没有项时的最小高）给盖层居中；上下各一条网格色细线，看得出是图的位置。 */
+.k-chart-frame {
+  position: relative;
+  height: 160px;
+  border-block: 1px solid var(--chart-grid-color, var(--chart-grid));
 }

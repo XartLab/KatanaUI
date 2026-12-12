@@ -1,0 +1,76 @@
+/* SPDX-License-Identifier: MIT */
+/* BoardStrengthRank 板块强度排名（#11）。表格是 DataGrid 的皮肤；这里只加名次格（名次粗体 + 变化小字）与行内强度线的尺寸。
+   名次变化：升取 --k-tone-up-foreground、降取 --k-tone-down-foreground（跟 data-updown 换红绿），持平与新上榜次要灰；文字带 ▲ / ▼，不只靠颜色。 */
+.k-bsr {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: var(--space-3) 0;
+  color: var(--k-content-primary-foreground);
+  font: var(--text-data) var(--font-sans);
+}
+.k-bsr-rank {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.k-bsr-no {
+  min-width: 1.5em;
+  font-weight: 700;
+  text-align: right;
+}
+.k-bsr-move {
+  color: var(--k-content-secondary-foreground);
+  font: 500 11px/14px var(--font-sans);
+}
+.k-bsr-move[data-tone='up'] {
+  color: var(--k-tone-up-foreground);
+}
+.k-bsr-move[data-tone='down'] {
+  color: var(--k-tone-down-foreground);
+}
+.k-bsr-spark {
+  display: block;
+  width: 96px;
+  height: 20px;
+}
+.k-bsr-empty {
+  margin: auto;
+  padding: var(--space-6);
+  color: var(--k-content-secondary-foreground);
+}
+/* 行内热力条（trend="heat"）：格宽 6px、14px 高，左对齐在走势列里。 */
+.k-bsr-heat {
+  display: inline-grid;
+}
+/* 可展开明细（renderDetail）：行首 ▸，展开转 90°，snappy 弹簧（--dur-snappy / --ease-snappy，motion.tokens.json）；不动颜色。
+   明细内容：比行缩进一档（跟名次列对齐），上 6px 下 10px，底色退一档（--k-container-secondary-background，看得出是这一行的下一层）；高度动画在 motion/react 里，这里只管裁切。 */
+.k-bsr-caret {
+  display: inline-block;
+  width: 0;
+  height: 0;
+  border-block: 4px solid transparent;
+  border-inline-start: 5px solid var(--k-content-secondary-foreground);
+  align-self: center;
+  transition: rotate var(--dur-snappy) var(--ease-snappy);
+}
+.k-bsr-caret[data-none] {
+  visibility: hidden;
+}
+.k-bsr-caret[data-open] {
+  rotate: 90deg;
+  border-inline-start-color: var(--k-content-primary-foreground);
+}
+.k-bsr-detail {
+  overflow: hidden;
+  background: var(--k-container-secondary-background);
+}
+.k-bsr-detail > * {
+  padding: 6px var(--space-3) 10px 28px;
+}
+/* 键盘触发的展开收起（data-instant）▸ 也直接到位，跟子行高度一致。 */
+.k-bsr[data-instant] .k-bsr-caret {
+  transition-duration: 0s;
+}
+/* 减少动态效果走 data-motion 开关（tokens.css）：弹簧时长随开关变 120ms，这里不再直接跟系统。 */

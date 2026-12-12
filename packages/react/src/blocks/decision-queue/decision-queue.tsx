@@ -1,14 +1,18 @@
 // SPDX-License-Identifier: MIT
 import { ChevronRight, ExternalLink } from 'lucide-react'
-import { useId, useState, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { cn } from '../../lib/cn.ts'
-import { HoldToConfirm } from '../../katana/hold-to-confirm.tsx'
-import { Led, type LedState } from '../../katana/led.tsx'
+import { HoldToConfirm } from '../../patterns/hold-to-confirm.tsx'
+import { Led } from '../../katana/led.tsx'
+import { MeasuredSkeleton } from '../../katana/measured-skeleton.tsx'
+import { Skeleton } from '../../katana/skeleton.tsx'
 import { Button } from '../../primitives/button.tsx'
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '../../primitives/collapsible.tsx'
 import { ToggleGroup, ToggleGroupItem } from '../../primitives/toggle-group.tsx'
 import {
   DECISION_FILTERS,
   countByFilter,
+  decisionSeverity,
   effectiveStatus,
   secondsLeft,
   visibleDecisions,
@@ -54,10 +58,16 @@ export type DecisionQueueLabels = {
   ago: (seconds: number) => string
   absolute: (time: number) => string
   empty: Record<DecisionFilter, ReactNode>
+  /** 加载中读屏读的话；不给就读 queue。 */
+  loading?: string
 }
 
 export type DecisionQueueProps = {
   items: readonly DecisionItem[]
+  /** 在加载：给了（含 false）队列的列表区就走量出来的骨架，false 时骨架退场、真卡片淡入；不传和以前一样。 */
+  loading?: boolean
+  /** 加载时拿来量骨架的示例建议（理由长度、有没有来源与详情跟真的差不多；2 到 3 张卡够用）；不给画几行条。 */
+  sample?: readonly DecisionItem[]
   /** 当前时间（毫秒）：倒计时、过期都按它算，调用方每秒更新；件不在渲染里取时间。 */
   now: number
   labels: DecisionQueueLabels
@@ -75,16 +85,10 @@ export type DecisionQueueProps = {
   className?: string
 }
 
-const LED: Record<DecisionStatus, LedState> = {
-  pending: 'on',
-  snoozed: 'warn',
-  accepted: 'ok',
-  rejected: 'danger',
-  expired: 'off',
-}
-
 export function DecisionQueue({
   items,
+  loading,
+  sample,
   now,
   labels,
   onAccept,
@@ -101,10 +105,39 @@ export function DecisionQueue({
   const counts = countByFilter(items, now)
   const rows = visibleDecisions(items, filter, now)
   const shared = { now, labels, renderDetail, renderTarget }
+  const loadingLabel = labels.loading ?? labels.queue
+  // 一列卡片；加载时用示例建议排同样的版，量出来的骨架就和真卡对得上。
+  const list = (shown: readonly DecisionItem[]) =>
+    shown.length === 0 ? (
+      <div className="k-dq-empty">{labels.empty[filter]}</div>
+    ) : (
+      <ol className="k-dq-list" aria-label={labels.queue}>
+        {shown.map((item) => {
+          const status = effectiveStatus(item, now)
+          return (
+            <li key={item.id} className="k-dq-item" data-status={status} data-decision-id={item.id}>
+              {status === 'pending' || status === 'snoozed' ? (
+                <OpenCard
+                  item={item}
+                  status={status}
+                  holdMs={holdMs}
+                  onAccept={onAccept}
+                  onReject={onReject}
+                  onSnooze={onSnooze}
+                  {...shared}
+                />
+              ) : (
+                <DoneRow item={item} status={status} {...shared} />
+              )}
+            </li>
+          )
+        })}
+      </ol>
+    )
   return (
     <section className={cn('k-dq', className)} aria-label={labels.queue}>
       <ToggleGroup
-        variant="sm"
+        size="sm"
         aria-label={labels.filters}
         value={filter}
         onValueChange={(next) => {
@@ -123,31 +156,14 @@ export function DecisionQueue({
         ))}
       </ToggleGroup>
       <div className="k-dq-scroll">
-        {rows.length === 0 ? (
-          <div className="k-dq-empty">{labels.empty[filter]}</div>
+        {loading === undefined ? (
+          list(rows)
+        ) : loading && sample === undefined ? (
+          <Skeleton label={loadingLabel} lines={8} rows />
         ) : (
-          <ol className="k-dq-list" aria-label={labels.queue}>
-            {rows.map((item) => {
-              const status = effectiveStatus(item, now)
-              return (
-                <li key={item.id} className="k-dq-item" data-status={status} data-decision-id={item.id}>
-                  {status === 'pending' || status === 'snoozed' ? (
-                    <OpenCard
-                      item={item}
-                      status={status}
-                      holdMs={holdMs}
-                      onAccept={onAccept}
-                      onReject={onReject}
-                      onSnooze={onSnooze}
-                      {...shared}
-                    />
-                  ) : (
-                    <DoneRow item={item} status={status} {...shared} />
-                  )}
-                </li>
-              )
-            })}
-          </ol>
+          <MeasuredSkeleton loading={loading} label={loadingLabel}>
+            {list(loading ? (sample ?? []) : rows)}
+          </MeasuredSkeleton>
         )}
       </div>
     </section>
@@ -219,14 +235,13 @@ function OpenCard({
 }: { item: DecisionItem; status: DecisionStatus } & Shared &
   Pick<DecisionQueueProps, 'holdMs' | 'onAccept' | 'onReject' | 'onSnooze'>) {
   const [detailOpen, setDetailOpen] = useState(false)
-  const detailId = useId()
   const left = secondsLeft(item, now)
   const detail = renderDetail?.(item)
   const age = Math.max(0, Math.floor((now - item.createdAt) / 1000))
   return (
     <article className="k-dq-card" aria-label={`${item.action} ${item.target}`}>
       <div className="k-dq-meta">
-        <Led state={LED[status]} small label={labels.status[status]} />
+        <Led tone={decisionSeverity(status)} small label={labels.status[status]} />
         {status === 'snoozed' && <span className="k-dq-snoozed">{labels.snoozed}</span>}
         <time
           className="k-dq-time"
@@ -244,29 +259,21 @@ function OpenCard({
       <Headline item={item} labels={labels} renderTarget={renderTarget} />
       <Body item={item} labels={labels} />
       {detail ? (
-        <>
-          <button
-            type="button"
-            className="k-dq-more"
-            aria-expanded={detailOpen}
-            aria-controls={detailId}
-            onClick={() => setDetailOpen(!detailOpen)}
-          >
-            <ChevronRight size={12} aria-hidden />
+        // 展开收起走 Collapsible 的测量高度（theme/motion.css，#353）：可中途掉头，键盘触发直接到位。
+        <Collapsible open={detailOpen} onOpenChange={setDetailOpen} className="k-dq-more-wrap">
+          <CollapsibleTrigger bare className="k-dq-more k-press-flat">
+            <ChevronRight size={12} aria-hidden className="k-expand-chevron" />
             {labels.details}
-          </button>
-          {detailOpen && (
-            <div id={detailId} className="k-dq-detail">
-              {detail}
-            </div>
-          )}
-        </>
+          </CollapsibleTrigger>
+          <CollapsibleContent bare>
+            <div className="k-dq-detail">{detail}</div>
+          </CollapsibleContent>
+        </Collapsible>
       ) : null}
       <div className="k-dq-buttons">
         <HoldToConfirm
-          tone="default"
-          hint={labels.acceptHint}
-          confirmedLabel={labels.accepted}
+          tone="neutral"
+          labels={{ hint: labels.acceptHint, confirmed: labels.accepted }}
           holdMs={holdMs}
           onConfirm={() => onAccept?.(item)}
         >
@@ -281,20 +288,13 @@ function OpenCard({
 
 function DoneRow({ item, status, now, labels, renderTarget }: { item: DecisionItem; status: DecisionStatus } & Shared) {
   const [open, setOpen] = useState(false)
-  const bodyId = useId()
   const at = item.resolvedAt ?? item.expiresAt ?? item.createdAt
   const ago = labels.ago(Math.max(0, Math.floor((now - at) / 1000)))
   return (
-    <div className="k-dq-done">
-      <button
-        type="button"
-        className="k-dq-row"
-        aria-expanded={open}
-        aria-controls={bodyId}
-        onClick={() => setOpen(!open)}
-      >
-        <ChevronRight size={12} aria-hidden className="k-dq-chevron" />
-        <Led state={LED[status]} small label={labels.status[status]} />
+    <Collapsible open={open} onOpenChange={setOpen} className="k-dq-done">
+      <CollapsibleTrigger bare className="k-dq-row k-press-flat">
+        <ChevronRight size={12} aria-hidden className="k-dq-chevron k-expand-chevron" />
+        <Led tone={decisionSeverity(status)} small label={labels.status[status]} />
         <span className="k-dq-result">{labels.status[status]}</span>
         <span className="k-dq-action">{item.action}</span>
         {renderTarget?.(item)}
@@ -302,12 +302,12 @@ function DoneRow({ item, status, now, labels, renderTarget }: { item: DecisionIt
         <span className="k-dq-who" title={labels.absolute(at)}>
           {status === 'expired' || !item.resolvedBy ? ago : labels.resolvedBy(item.resolvedBy, ago)}
         </span>
-      </button>
-      {open && (
-        <div id={bodyId} className="k-dq-done-body">
+      </CollapsibleTrigger>
+      <CollapsibleContent bare>
+        <div className="k-dq-done-body">
           <Body item={item} labels={labels} />
         </div>
-      )}
-    </div>
+      </CollapsibleContent>
+    </Collapsible>
   )
 }
