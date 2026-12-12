@@ -6427,4 +6427,265 @@ type RuleBuilderProps = {
   className?: string;
 };
 export declare function RuleBuilder({ schema, value, defaultValue, onValueChange, templates, labels, showIssues, headingLevel, className }: RuleBuilderProps): import("react").JSX.Element;
-export { type AccountEquityLabels, type AccountEquityProps, type AgentBarLabels, type AgentCrewLabels, type AgentCrewProps, type AgentFleetLabels, type AgentFleetProps, type AgentQueueLabels, type AgentQueueProps, type AgentResolution, type AgentRow, type AgentRunDetailLabels, type AgentRunDetailProps, type AgentRunLabels, type AgentRunListLabels, type AgentRunListProps, type AgentRunStatus, type AgentRunStep, type AgentTotals, type AgentTreeLabels, type AgentTreeProps, type AttributionBarsLabels, type AttributionBarsProps, type AttributionChoice, type AttributionItem, type AttributionSwitch, type AxisSpec, type BasisPoint, type BoardStrength, type BoardStrengthRankLabels, type BoardStrengthRankProps, type BookLevel, type BookRow, type BookSide, type CatalogCategory, type CatalogGroup, type CatalogItem, type CatalogKind, type Cause, type CauseEvidence, type CauseFailure, type CauseGate, type CauseRow, type CauseStatus, type ChainDirection, type ChainEdge, type ChainNode, type ChainSelection, type ChainStatus, type ColumnFormat, type ColumnPickerLabels, type ColumnPickerProps, type ColumnSet, type ColumnSetTabsProps, type ColumnType, type ComponentCatalogLabels, type CompsBetter, type CompsMetric, type CompsRow, type CompsTableLabels, type CompsTableProps, ConsensusBlock, type ConsensusBlockProps, type ConsensusParty, type ConsensusState, type ConsensusVerdict, type CostMode, type CostRow, type CostStep, type CostStepKind, type CostStepStatus, type CostTotals, type CostWaterfallLabels, type CostWaterfallProps, type CrewAgent, type CrewHandoff, type CrewProject, type CrewStatus, type CrewSteer, type DataGridHost, type DataGridLabels, type DataGridProps, type DataGridTexts, type DecisionFilter, type DecisionItem, type DecisionQueueLabels, type DecisionQueueProps, type DecisionSource, type DecisionStatus, type DepthChartLabels, type DepthChartProps, type DepthMarker, type DerivativesBoardProps, type DerivativesCardCommon, type DerivativesCardProps, type DerivativesData, type DerivativesKind, type DerivativesLabels, type DocBlock, type DocOutlineItem, type DocReaderLabels, type DocReaderProps, type DragonSeat, type DragonTigerItem, type EmptyStateSlot, type EventKind, type EventSeverity, type EventTimelineLabels, type EventTimelineProps, type EvidenceKind, type ExitEstimate, type ExitTemplate, type FallbackAttempt, type FallbackChainLabels, type FallbackChainProps, type FallbackOutcome, type FallbackStatus, type FeeRates, type FitItem, type FloatingWindowLabels, type FloatingWindowMode, type FloatingWindowProps, type FlowBuilderLabels, type FlowBuilderProps, type FlowCellState, type FlowDivergenceGauge, type FlowDomGauge, type FlowGaugeData, FlowGauges, type FlowGaugesLabels, type FlowGaugesProps, type FlowPath, type FlowRun, type FlowSignedGauge, type FlowSlot, type FlowStep, type FlowStepKind, type FlowStepStatus, type FlowTemplate, type FundingBar, type FundingPoint, type FundingRateLabels, type FundingRatePoint, type FundingRateProps, type GalaxyGroup, type GalaxyGrouping, type GalaxyLayout, type GalaxyNode, type GalaxyPlace, type GridAction, type GridColumn, type GridColumnLayout, type GridDensity, type GridHeat, type GridMenuEntry, type GridPillTone, type GridRowProps, type GridSide, type GridSlot, type GridSummary, type GridSummaryRowProps, type GridTone, type Group, type GroupInfo, type GroupOptions, type GroupedItem, type GroupedTableProps, type HeldPosition, type Histogram, type Hypothesis, type HypothesisAsset, type HypothesisEvidence, type HypothesisLayer, type HypothesisLedgerLabels, type HypothesisLedgerProps, type HypothesisStatus, type InstrumentSpec, type IsSection, type KpiDef, type LinkState, type LiquidationRisk, type LongShortPoint, type MarginLevel, type MarginMode, type MarginThresholds, Meter, type MeterDisplay, type MeterProps, type MeterTone, type MetricKey, type MonitorEvent, type MonitorLink, type MonitorStrategy, type NetBuyBarLabels, type NetBuyBarProps, type NewsEndLabels, type NewsEndState, type NewsFacet, type NewsFeedLabels, type NewsFeedProps, type NewsFilter, type NewsGroup, type NewsItem, type NewsReaderLabels, type NewsReaderProps, type NewsReaderSymbol, type NewsSymbol, type NewsTag, type NewsTagTone, type OpenInterestVolumePoint, type OrderSide as OpenOrderSide, type OrderType as OpenOrderType, type OptionExpiry, type OptionField, type OptionQuote, type OptionRow, type OptionSide, type OptionsChainLabels, type OptionsChainProps, type Order, type OrderAction, type OrderBookLabels, type OrderBookMode, type OrderBookProps, type OrderDraft, type OrderSide$1 as OrderSide, type OrderStatus, type OrderTicketAccount, type OrderTicketInstrument, type OrderTicketLabels, type OrderTicketMarket, type OrderType$1 as OrderType, type OrdersTableLabels, type OrdersTableProps, type PanelFrameBodyLabels, type PanelFrameBodyProps, type PanelFrameHeaderLabels, type PanelFrameHeaderProps, type PanelFrameProps, type PanelFrameSlot, type PanelFrameState, type PanelTab, type PanelTabsLabels, type PanelTabsProps, type PieceKind, type PillValue, type PlanStatus, type PlannedRun, type PortfolioRunFormat, PortfolioRunGrid, type PortfolioRunGridProps, type PortfolioRunLabels, type PortfolioRunRow, type PortfolioRunSummary, type Position, type PositionCalculatorLabels, type PositionCalculatorProps, type PositionSide, type PositionTotals, type PositionsOrdersTab, type PositionsOrdersTabsLabels, type PositionsOrdersTabsProps, type PositionsTableLabels, type PositionsTableProps, type ProgressValue, type QueueJob, type QueueJobStatus, type RangeDef, type RangeValue, type RankedBoard, type RateLimitPlannerLabels, type RateLimitPlannerProps, type ReasonGroup, type ReasonGroupListLabels, type ReasonGroupListProps, type ReasonStock, RegimeBand, type RegimeBandProps, type RegimeColor, type RegimeSegment, type RegimeState, RegimeStrip, type RegimeStripLabels, type RegimeStripProps, ReplayTransport, type ReplayTransportLabels, type ReplayTransportProps, type ReportOptions, type ReportSide, type ReportStats, type ReportTrade, type RootCauseAction, type RootCauseTreeLabels, type RootCauseTreeProps, type RowMoveTo, type RowOrder, type Rule, type RuleAction, type RuleActionDef, type RuleActionParam, type RuleBuilderLabels, type RuleBuilderProps, type RuleCondition, type RuleField, type RuleFieldType, type RuleGroup, type RuleInput, type RuleIssue, type RuleIssueCode, type RuleIssuePart, type RuleMode, type RuleNode, type RuleOperator, type RuleOption, type RuleSchema, type RuleTextTemplates, type RuleValue, type RunAgent, type RunDetailAction, type RunDetailRow, type RunDetailSection, type RunDetailStatus, type RunDetailStep, type RunDetailStepStatus, type RunHeadingLevel, type RunListGroup, type RunListItem, type RunMode, RunModeBadge, type RunModeBadgeProps, type RunNextAction, type RunQuestion, type RunSegments, type RunStatus, type RunTimeLine, type ScheduleMove, type SchedulePiece, type SchedulePin, type Slot as ScheduleSlot, type ScheduledRunsLabels, type ScheduledRunsProps, type ScheduledTask, type SentimentCycleLabels, type SentimentCycleProps, type SentimentDay, type SentimentMetric, type SentimentStage, type SeriesDef, type SeriesExplorerColumn, type SeriesExplorerLabels, type SeriesExplorerProps, type SeriesPoint, type SessionMinutes, type SideFilter, type SizingInput, type SizingIssue, type SizingMode, type SizingResult, type SmallMultiple, type SmallMultiplesProps, type SortSpec, type SpanMove, type SpanRow, type SpanStatus, type StatementItem, type StatementItemKind, type StatementMode, type StatementPeriod, type StatementTableLabels, type StatementTableProps, type StatementValue, type StatementValues, type StatusBarLabels, type StatusBarProps, type StatusItem, type StopCustody, type StrategyAction, type StrategyEntry, type StrategyLauncherLabels, type StrategyLauncherProps, type StrategyReportFormat, type StrategyReportLabels, type StrategyReportProperty, type StrategyReportPropertyGroup, type StrategyReportProps, type StrategyReportTab, type StrategyStatus, type SummaryAggregate, type SummaryColumn, type SwapAsset, type SwapPanelLabels, type SwapQuote, type SwapStatus, type SymbolGalaxyProps, type SymbolPart, type SymbolSearchDialogProps, type SymbolSearchItem, type SymbolSearchLabels, type SymbolSearchProps, type SymbolSearchQuery, type SymbolSearchSegment, type SymbolValue, type SystemMonitorLabels, type SystemMonitorMetric, type SystemMonitorProps, type TakerVolumePoint, type TimelineEvent, type TraceSpan, type TraceWaterfallLabels, type TraceWaterfallProps, type Trade, type TradeSide, type TradeTapeLabels, type TradeTapeProps, type TransmissionChainLabels, type TransmissionChainProps, UptimeBars, type UptimeBarsProps, type UptimeCell, type UptimeStatus, type UseRowOrderOptions, type WatchRow, type WhiteboardCardNode, type WhiteboardDirection, type WhiteboardDoc, type WhiteboardEdge, type WhiteboardGroupNode, type WhiteboardHypothesisNode, type WhiteboardLabels, type WhiteboardMetricNode, type WhiteboardNode, type WhiteboardNodeType, type WhiteboardNoteNode, type WhiteboardProps, type WorkspaceTab, type WorkspaceTabsLabels, type WorkspaceTabsProps, countConsensus, uptimeShare };
+/** Whether an agent is running, paused or disabled. */
+type AgentStatus = 'running' | 'paused' | 'disabled';
+/** How an agent starts: on a schedule, on an event, on an upload, or by hand. */
+type AgentTrigger = 'schedule' | 'event' | 'upload' | 'manual';
+/** How one run ended (or that it is still going). */
+type AgentRunResult = 'ok' | 'failed' | 'running' | 'cancelled';
+/**
+ * 语气：Severity 四档加「进行中」。进行中用中性亮色（--k-content-primary-foreground），不用 accent：
+ * Graphite 下 accent 是橙，跟失败红在色弱下几乎分不出（#211）；「在动」靠转圈图标与状态词表达。
+ */
+type AgentTone = Severity | 'progress';
+/** 状态 → 语气：在跑是进行中，暂停是 warn（有人停了它，要留意），停用是 neutral（不再期待它动）。 */
+export declare const agentStatusTone: (status: AgentStatus) => AgentTone;
+/** 运行结果 → 语气：成功 ok、失败 danger、在跑进行中、取消 neutral。 */
+export declare const runResultTone: (result: AgentRunResult) => AgentTone;
+/** One day of activity: the date (YYYY-MM-DD) and how many times the agent ran. */
+type AgentActivityDay = {
+  date: string;
+  count: number;
+};
+/** 热力格最高一档的编号；0 档（没跑）另算，不在 5 档里。 */
+export declare const ACTIVITY_LEVELS = 5;
+/**
+ * 固定上限的线性档位：0 是没跑，跑过的按次数占 max 的比例分 1 到 5 档（向上取整：只要跑过至少是 1 档，达到 max 是 5 档）。
+ * 给固定的 max（如每日计划上限）时用它，几个 Agent 的格子才互相比得了；不给 max 时 activityGrid 改用分位数（activityCuts）。
+ * 负数、非有限数当 0；max 不是正数时跑过的算 1 档。
+ */
+export declare function activityLevel(count: number, max: number): number;
+/**
+ * 分位数档位的切点：只看跑过的日子（0 次不进分布），取 20 / 40 / 60 / 80 分位（线性插值，同 quant/calendar-model 用的 80 分位那把尺子），升序去重。
+ * 一天一个离群值（重放跑了 300 次）不会把其余日子压成同一档；全是同一个次数时没有切点，全部落 1 档（每天都只跑 1 次不会比每天 12 次的更「热」）。
+ */
+export declare function activityCuts(counts: readonly number[]): number[];
+/** 按切点分档：0 次是 0 档，跑过的是 1 加上「严格大于的切点个数」（最多 5 档）。 */
+export declare function activityLevelByCuts(count: number, cuts: readonly number[]): number;
+/** 这批数据里单日最大的次数（没有数据是 0）。 */
+export declare const activityMax: (days: readonly AgentActivityDay[]) => number;
+/** 总次数（负数与非有限数不计）。 */
+export declare const activityTotal: (days: readonly AgentActivityDay[]) => number;
+type ActivityCell = {
+  date: string;
+  count: number;
+  level: number;
+  /** 在第几周（列）、星期几（行），都从 0 起。 */
+  col: number;
+  row: number;
+};
+type ActivityGridModel = {
+  /** 几周（列）。 */
+  cols: number;
+  /** 先按行（星期）再按列（周）排好，跟 role=grid 的读序一致。 */
+  rows: readonly (readonly ActivityCell[])[];
+  /** 按日期从旧到新。 */
+  cells: readonly ActivityCell[];
+  /** 每个月第一天所在的列（含区间起点那一列），月份从 0 起（一月是 0）。 */
+  months: readonly {
+    col: number;
+    month: number;
+  }[];
+  /** 区间里单日最大的次数（固定上限时是那个上限）。 */
+  max: number;
+  /** 分位数模式的切点；给了固定 max 走线性档位时是空数组。 */
+  cuts: readonly number[];
+};
+/**
+ * 把每日次数排成「一列一周、一行一个星期」的格子。区间取 from 到 to（含），不给就取 days 里最早与最晚的一天；
+ * days 里没有的日子算没跑（0 次），区间外的数据不画。重复的日期次数相加。
+ * 档位：默认按区间里「跑过的日子」的次数分位数分（activityCuts）；给了 max 就是固定上限的线性档位（activityLevel）。
+ */
+export declare function activityGrid(days: readonly AgentActivityDay[], options?: {
+  /** First day (YYYY-MM-DD); defaults to the earliest day in days. */
+  from?: string;
+  /** Last day (YYYY-MM-DD); defaults to the latest day in days. */
+  to?: string;
+  /** Which weekday a column starts on (0 Sunday, 1 Monday). Defaults to 1. */
+  weekStart?: 0 | 1;
+  /** Count that fills the top shade; defaults to the largest day in range. */
+  max?: number;
+}): ActivityGridModel;
+/** 末日往前数 weeks 周（整 7 × weeks 天）的起点，给「最近 N 周」用：返回 to 往前 weeks×7−1 天的日期。 */
+export declare const recentFrom: (to: string, weeks: number) => string;
+/** 周跳的步长：PageUp / PageDown 跳 4 周。 */
+export declare const ACTIVITY_PAGE_WEEKS = 4;
+/**
+ * 格间键盘（返回新格在 cells 里的下标；这个方向没有格子或不是该处理的键返回 null，调用方此时不 preventDefault，让页面照常滚）：
+ * ← → 前后一周，目标那一周（首列、末列是残列）没有同一个星期几的格子就取那一列里离得最近的一行；
+ * ↑ ↓ 前一天后一天，到列头列尾不动（接到上一周会让人迷路）；
+ * PageUp / PageDown 前后 4 周（同一规则取最近的行），不够 4 周就夹到第一周或最后一周；
+ * Home / End 当前行（星期几）的第一周与最后一周，Ctrl+Home / Ctrl+End 整张图的第一天与最后一天。
+ */
+export declare function moveActivity(cells: readonly ActivityCell[], index: number, key: string, ctrl?: boolean): number | null;
+type AgentActivityProps = {
+  /** Runs per day; days that are missing count as no runs. */
+  days: readonly AgentActivityDay[];
+  /** First day shown (YYYY-MM-DD); defaults to the earliest day in days. */
+  from?: string;
+  /** Last day shown (YYYY-MM-DD); defaults to the latest day in days. */
+  to?: string;
+  /** Which weekday a column starts on (0 Sunday, 1 Monday). Defaults to 1. */
+  weekStart?: 0 | 1;
+  /**
+   * Count that fills the top shade. Without it the five shades follow the quantiles of the days that ran (an outlier day does not flatten the rest);
+   * with it the shades are linear against this count, so several agents can be compared.
+   */
+  max?: number;
+  /** Twelve month names, January first; written above the first column of each month. Without it no month row is drawn. */
+  monthLabels?: readonly string[];
+  /** Seven weekday names indexed like JavaScript (0 is Sunday); written for Monday, Wednesday and Friday, and used as each row's accessible name. */
+  weekdayLabels?: readonly string[];
+  /** Accessible name of the grid. */
+  label: string;
+  /** The whole sentence for one day, read by screen readers and written in the readout line ("11-03 ran 12 times"). */
+  describe: (cell: {
+    date: string;
+    count: number;
+  }) => string;
+  /** Legend ends; without it no legend is drawn. */
+  legend?: {
+    less: string;
+    more: string;
+  };
+  /** What the readout line says when no cell is hovered or focused (a total, say). */
+  idle?: ReactNode;
+  /** Extra class name on the root. */
+  className?: string;
+};
+export declare function AgentActivity({ days, from, to, weekStart, max, monthLabels, weekdayLabels, label, describe, legend, idle, className }: AgentActivityProps): import("react").JSX.Element;
+/** The drawer's tabs. */
+type AgentDrawerTab = 'usage' | 'configure' | 'history';
+/** One metric card on the usage page: label, value, a change badge. */
+type AgentMetric = {
+  id: string;
+  label: string;
+  /** Value as text, formatted by the caller ("155"). */
+  value: string;
+  /** Small text after the value ("hours"). */
+  unit?: string;
+  /** Icon before the label; decorative. */
+  icon?: ReactNode;
+  /** Change versus the last period, written by the caller ("+8%"), with the tone it should wear (more time saved is ok, more cost is warn). */
+  delta?: {
+    text: string;
+    tone: Severity;
+  };
+};
+/** One row of the recent runs list. */
+type AgentRecentRun = {
+  id: string;
+  /** Who or what started it: a person's name, or the source ("price breakout"). */
+  actor: string;
+  /** How it started; shows the trigger's icon before the name. */
+  trigger?: AgentTrigger;
+  result: AgentRunResult;
+  /** Start time in milliseconds; written by formatTime. */
+  startedAt: number;
+  /** How long it took in milliseconds; a run still going has none. */
+  durationMs?: number;
+};
+/** Texts of AgentDrawer. */
+type AgentDrawerLabels = {
+  /** Names of the properties. */
+  properties: {
+    status: string;
+    tags: string;
+    trigger: string;
+    owner: string;
+    created: string;
+  };
+  /** The three statuses as words. */
+  statuses: Record<AgentStatus, string>;
+  /** The four triggers as words. */
+  triggers: Record<AgentTrigger, string>;
+  /** The four run results as words. */
+  results: Record<AgentRunResult, string>;
+  /** Tab names and the accessible name of the tab list. */
+  tabs: {
+    list: string;
+    usage: string;
+    configure: string;
+    history: string;
+  };
+  /** Heading above the activity grid. */
+  activity: string;
+  /** Accessible name of the activity grid. */
+  activityGrid: string;
+  /** Ends of the activity legend. */
+  legend: {
+    less: string;
+    more: string;
+  };
+  /** Heading above the recent runs. */
+  recentRuns: string;
+  /** Line when there are no runs. */
+  noRuns: string;
+  /** Accessible name of the metric cards. */
+  metrics: string;
+};
+type AgentDrawerProps = {
+  /** Agent name. */
+  name: ReactNode;
+  /** One line about it. */
+  description?: ReactNode;
+  /** Whether the agent is running, paused or disabled. */
+  status: AgentStatus;
+  /** Tags, as text. */
+  tags?: readonly string[];
+  /** How it starts; detail is the schedule or the rule ("weekdays 08:30"). */
+  trigger: {
+    kind: AgentTrigger;
+    detail?: string;
+  };
+  /** Who is responsible. Without avatar the initials show. */
+  owner: {
+    name: string;
+    avatar?: string;
+    initials?: string;
+  };
+  /** Creation date, formatted by the caller. */
+  created: ReactNode;
+  /** Metric cards at the top of the usage page. */
+  metrics?: readonly AgentMetric[];
+  /** Activity grid data and sentence writer; see AgentActivity. */
+  activity: Pick<AgentActivityProps, 'days' | 'from' | 'to' | 'weekStart' | 'max' | 'monthLabels' | 'weekdayLabels' | 'describe' | 'idle'>;
+  /** Recent runs, newest first. */
+  runs: readonly AgentRecentRun[];
+  /** Called with the run id when a row is clicked or gets Enter; without it the rows are plain text. */
+  onOpenRun?: (id: string) => void;
+  /** How a run's start is written ("6m ago"); the component does not read the clock. */
+  formatTime: (at: number) => string;
+  /** How a duration in milliseconds is written. */
+  formatDuration: (ms: number) => string;
+  /** Content of the Configure tab; without it there is no such tab. */
+  configure?: ReactNode;
+  /** Content of the History tab; without it there is no such tab. */
+  history?: ReactNode;
+  /** Current tab (controlled). A tab without content falls back to usage. */
+  tab?: AgentDrawerTab;
+  /** Tab at first (uncontrolled); defaults to usage. A tab without content falls back to usage. */
+  defaultTab?: AgentDrawerTab;
+  /** Called when the tab changes. */
+  onTabChange?: (tab: AgentDrawerTab) => void;
+  /** Actions pinned at the bottom (notify me, pause agent); the component runs none of them. */
+  footer?: ReactNode;
+  /** Writes the title element; inside a Sheet pass `(props) => <SheetTitle {...props} />` so the dialog is named by it. Defaults to an h2. */
+  renderTitle?: (props: {
+    className: string;
+    children: ReactNode;
+  }) => ReactNode;
+  /** Writes the description element; inside a Sheet pass `(props) => <SheetDescription {...props} />`. Defaults to a p. */
+  renderDescription?: (props: {
+    className: string;
+    children: ReactNode;
+  }) => ReactNode;
+  /** Texts. */
+  labels: AgentDrawerLabels;
+  /** Extra class name on the root. */
+  className?: string;
+};
+/** 名字缩写：多个词取前两个词的首字母，单个词（含中文名）取前两个字。 */
+export declare function initialsOf(name: string): string;
+export declare function AgentDrawer({ name, description, status, tags, trigger, owner, created, metrics, activity, runs, onOpenRun, formatTime, formatDuration, configure, history, tab, defaultTab, onTabChange, footer, renderTitle, renderDescription, labels, className }: AgentDrawerProps): import("react").JSX.Element;
+export { type AccountEquityLabels, type AccountEquityProps, type ActivityCell, type ActivityGridModel, type AgentActivityDay, type AgentActivityProps, type AgentBarLabels, type AgentCrewLabels, type AgentCrewProps, type AgentDrawerLabels, type AgentDrawerProps, type AgentDrawerTab, type AgentFleetLabels, type AgentFleetProps, type AgentMetric, type AgentQueueLabels, type AgentQueueProps, type AgentRecentRun, type AgentResolution, type AgentRow, type AgentRunDetailLabels, type AgentRunDetailProps, type AgentRunLabels, type AgentRunListLabels, type AgentRunListProps, type AgentRunResult, type AgentRunStatus, type AgentRunStep, type AgentStatus, type AgentTone, type AgentTotals, type AgentTreeLabels, type AgentTreeProps, type AgentTrigger, type AttributionBarsLabels, type AttributionBarsProps, type AttributionChoice, type AttributionItem, type AttributionSwitch, type AxisSpec, type BasisPoint, type BoardStrength, type BoardStrengthRankLabels, type BoardStrengthRankProps, type BookLevel, type BookRow, type BookSide, type CatalogCategory, type CatalogGroup, type CatalogItem, type CatalogKind, type Cause, type CauseEvidence, type CauseFailure, type CauseGate, type CauseRow, type CauseStatus, type ChainDirection, type ChainEdge, type ChainNode, type ChainSelection, type ChainStatus, type ColumnFormat, type ColumnPickerLabels, type ColumnPickerProps, type ColumnSet, type ColumnSetTabsProps, type ColumnType, type ComponentCatalogLabels, type CompsBetter, type CompsMetric, type CompsRow, type CompsTableLabels, type CompsTableProps, ConsensusBlock, type ConsensusBlockProps, type ConsensusParty, type ConsensusState, type ConsensusVerdict, type CostMode, type CostRow, type CostStep, type CostStepKind, type CostStepStatus, type CostTotals, type CostWaterfallLabels, type CostWaterfallProps, type CrewAgent, type CrewHandoff, type CrewProject, type CrewStatus, type CrewSteer, type DataGridHost, type DataGridLabels, type DataGridProps, type DataGridTexts, type DecisionFilter, type DecisionItem, type DecisionQueueLabels, type DecisionQueueProps, type DecisionSource, type DecisionStatus, type DepthChartLabels, type DepthChartProps, type DepthMarker, type DerivativesBoardProps, type DerivativesCardCommon, type DerivativesCardProps, type DerivativesData, type DerivativesKind, type DerivativesLabels, type DocBlock, type DocOutlineItem, type DocReaderLabels, type DocReaderProps, type DragonSeat, type DragonTigerItem, type EmptyStateSlot, type EventKind, type EventSeverity, type EventTimelineLabels, type EventTimelineProps, type EvidenceKind, type ExitEstimate, type ExitTemplate, type FallbackAttempt, type FallbackChainLabels, type FallbackChainProps, type FallbackOutcome, type FallbackStatus, type FeeRates, type FitItem, type FloatingWindowLabels, type FloatingWindowMode, type FloatingWindowProps, type FlowBuilderLabels, type FlowBuilderProps, type FlowCellState, type FlowDivergenceGauge, type FlowDomGauge, type FlowGaugeData, FlowGauges, type FlowGaugesLabels, type FlowGaugesProps, type FlowPath, type FlowRun, type FlowSignedGauge, type FlowSlot, type FlowStep, type FlowStepKind, type FlowStepStatus, type FlowTemplate, type FundingBar, type FundingPoint, type FundingRateLabels, type FundingRatePoint, type FundingRateProps, type GalaxyGroup, type GalaxyGrouping, type GalaxyLayout, type GalaxyNode, type GalaxyPlace, type GridAction, type GridColumn, type GridColumnLayout, type GridDensity, type GridHeat, type GridMenuEntry, type GridPillTone, type GridRowProps, type GridSide, type GridSlot, type GridSummary, type GridSummaryRowProps, type GridTone, type Group, type GroupInfo, type GroupOptions, type GroupedItem, type GroupedTableProps, type HeldPosition, type Histogram, type Hypothesis, type HypothesisAsset, type HypothesisEvidence, type HypothesisLayer, type HypothesisLedgerLabels, type HypothesisLedgerProps, type HypothesisStatus, type InstrumentSpec, type IsSection, type KpiDef, type LinkState, type LiquidationRisk, type LongShortPoint, type MarginLevel, type MarginMode, type MarginThresholds, Meter, type MeterDisplay, type MeterProps, type MeterTone, type MetricKey, type MonitorEvent, type MonitorLink, type MonitorStrategy, type NetBuyBarLabels, type NetBuyBarProps, type NewsEndLabels, type NewsEndState, type NewsFacet, type NewsFeedLabels, type NewsFeedProps, type NewsFilter, type NewsGroup, type NewsItem, type NewsReaderLabels, type NewsReaderProps, type NewsReaderSymbol, type NewsSymbol, type NewsTag, type NewsTagTone, type OpenInterestVolumePoint, type OrderSide as OpenOrderSide, type OrderType as OpenOrderType, type OptionExpiry, type OptionField, type OptionQuote, type OptionRow, type OptionSide, type OptionsChainLabels, type OptionsChainProps, type Order, type OrderAction, type OrderBookLabels, type OrderBookMode, type OrderBookProps, type OrderDraft, type OrderSide$1 as OrderSide, type OrderStatus, type OrderTicketAccount, type OrderTicketInstrument, type OrderTicketLabels, type OrderTicketMarket, type OrderType$1 as OrderType, type OrdersTableLabels, type OrdersTableProps, type PanelFrameBodyLabels, type PanelFrameBodyProps, type PanelFrameHeaderLabels, type PanelFrameHeaderProps, type PanelFrameProps, type PanelFrameSlot, type PanelFrameState, type PanelTab, type PanelTabsLabels, type PanelTabsProps, type PieceKind, type PillValue, type PlanStatus, type PlannedRun, type PortfolioRunFormat, PortfolioRunGrid, type PortfolioRunGridProps, type PortfolioRunLabels, type PortfolioRunRow, type PortfolioRunSummary, type Position, type PositionCalculatorLabels, type PositionCalculatorProps, type PositionSide, type PositionTotals, type PositionsOrdersTab, type PositionsOrdersTabsLabels, type PositionsOrdersTabsProps, type PositionsTableLabels, type PositionsTableProps, type ProgressValue, type QueueJob, type QueueJobStatus, type RangeDef, type RangeValue, type RankedBoard, type RateLimitPlannerLabels, type RateLimitPlannerProps, type ReasonGroup, type ReasonGroupListLabels, type ReasonGroupListProps, type ReasonStock, RegimeBand, type RegimeBandProps, type RegimeColor, type RegimeSegment, type RegimeState, RegimeStrip, type RegimeStripLabels, type RegimeStripProps, ReplayTransport, type ReplayTransportLabels, type ReplayTransportProps, type ReportOptions, type ReportSide, type ReportStats, type ReportTrade, type RootCauseAction, type RootCauseTreeLabels, type RootCauseTreeProps, type RowMoveTo, type RowOrder, type Rule, type RuleAction, type RuleActionDef, type RuleActionParam, type RuleBuilderLabels, type RuleBuilderProps, type RuleCondition, type RuleField, type RuleFieldType, type RuleGroup, type RuleInput, type RuleIssue, type RuleIssueCode, type RuleIssuePart, type RuleMode, type RuleNode, type RuleOperator, type RuleOption, type RuleSchema, type RuleTextTemplates, type RuleValue, type RunAgent, type RunDetailAction, type RunDetailRow, type RunDetailSection, type RunDetailStatus, type RunDetailStep, type RunDetailStepStatus, type RunHeadingLevel, type RunListGroup, type RunListItem, type RunMode, RunModeBadge, type RunModeBadgeProps, type RunNextAction, type RunQuestion, type RunSegments, type RunStatus, type RunTimeLine, type ScheduleMove, type SchedulePiece, type SchedulePin, type Slot as ScheduleSlot, type ScheduledRunsLabels, type ScheduledRunsProps, type ScheduledTask, type SentimentCycleLabels, type SentimentCycleProps, type SentimentDay, type SentimentMetric, type SentimentStage, type SeriesDef, type SeriesExplorerColumn, type SeriesExplorerLabels, type SeriesExplorerProps, type SeriesPoint, type SessionMinutes, type SideFilter, type SizingInput, type SizingIssue, type SizingMode, type SizingResult, type SmallMultiple, type SmallMultiplesProps, type SortSpec, type SpanMove, type SpanRow, type SpanStatus, type StatementItem, type StatementItemKind, type StatementMode, type StatementPeriod, type StatementTableLabels, type StatementTableProps, type StatementValue, type StatementValues, type StatusBarLabels, type StatusBarProps, type StatusItem, type StopCustody, type StrategyAction, type StrategyEntry, type StrategyLauncherLabels, type StrategyLauncherProps, type StrategyReportFormat, type StrategyReportLabels, type StrategyReportProperty, type StrategyReportPropertyGroup, type StrategyReportProps, type StrategyReportTab, type StrategyStatus, type SummaryAggregate, type SummaryColumn, type SwapAsset, type SwapPanelLabels, type SwapQuote, type SwapStatus, type SymbolGalaxyProps, type SymbolPart, type SymbolSearchDialogProps, type SymbolSearchItem, type SymbolSearchLabels, type SymbolSearchProps, type SymbolSearchQuery, type SymbolSearchSegment, type SymbolValue, type SystemMonitorLabels, type SystemMonitorMetric, type SystemMonitorProps, type TakerVolumePoint, type TimelineEvent, type TraceSpan, type TraceWaterfallLabels, type TraceWaterfallProps, type Trade, type TradeSide, type TradeTapeLabels, type TradeTapeProps, type TransmissionChainLabels, type TransmissionChainProps, UptimeBars, type UptimeBarsProps, type UptimeCell, type UptimeStatus, type UseRowOrderOptions, type WatchRow, type WhiteboardCardNode, type WhiteboardDirection, type WhiteboardDoc, type WhiteboardEdge, type WhiteboardGroupNode, type WhiteboardHypothesisNode, type WhiteboardLabels, type WhiteboardMetricNode, type WhiteboardNode, type WhiteboardNodeType, type WhiteboardNoteNode, type WhiteboardProps, type WorkspaceTab, type WorkspaceTabsLabels, type WorkspaceTabsProps, countConsensus, uptimeShare };
