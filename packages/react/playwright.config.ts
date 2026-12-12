@@ -17,7 +17,9 @@ export default defineConfig({
   reporter: process.env.CI ? [['list'], ['github']] : [['list']],
   // 并行数写死，不随机器核数变。原来照 KATANAview 写 8；#190 换到自建机（WSL，16 核 8 GB）后 8 个并行把按时间点量动画的断言
   // 挤到重跑一次都过不了（2026-11-24 run 45316916034：一片 4 分钟、6 条重跑后仍红），降到 4。
-  workers: process.env.CI ? 4 : undefined,
+  // 2026-12-08：再降到 2。#337 的 CI 里 e2e 四片 × 4 个 worker 加 shots 同机跑，一片 30 分钟、64 条超时或重跑（click 30 秒超时、闪色断言错过窗口），
+  // 两次的失败每回不同，且都不是断言本身错；降到 2 个 worker 后单片更稳（见 PR #337 的说明）。
+  workers: process.env.CI ? 2 : undefined,
   // CI 上失败的用例重跑一次（#190，2026-11-24）：自建机忙时，按时间点量动画、闪色、过场的断言每轮随机红几条，
   // 两次跑红的用例完全不同。重跑后才过的记成 flaky，报告里看得到；本机不重跑。
   retries: process.env.CI ? 1 : 0,

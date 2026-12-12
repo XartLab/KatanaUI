@@ -11,6 +11,7 @@ const SPEC: TransitionSpec = {
   ease: EASES.cubic,
   midpoint: 0.48,
   fadeMs: 70,
+  // motion-ok: 整屏转场展示件，760ms 是原件节奏（原件 easeOutCubic、760ms），不走令牌
   duration: 760,
 }
 

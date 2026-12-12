@@ -12,6 +12,11 @@
 
 | 属性 | 类型 | 默认 | 说明 |
 | --- | --- | --- | --- |
+| `loading` | `boolean` | — | Loading: axes and grid stay, no data is drawn; the marker shows only after 200ms, so data that arrives sooner never flashes it. |
+| `loadingText` | `string` | — | Text next to the loading marker. |
+| `emptyText` | `string` | — | Title of the empty state; without it an empty chart draws nothing, as before. |
+| `emptyDescription` | `string` | — | Second line of the empty state. |
+| `error` | `ChartErrorInfo` | — | Error: wins over loading and empty. |
 | `days` * | `readonly SentimentDay[]` | — | Days oldest first; the last one is today. |
 | `stages` * | `readonly SentimentStage[]` | — | Stages in legend order. |
 | `metrics` | `readonly SentimentMetric[]` | `[]` | Side metrics, one value per day. |
@@ -19,6 +24,10 @@
 | `formatScore` | `(score: number) => string` | `(score) => String(Math.round(score))` | How a score is written; defaults to a whole number. |
 | `activeStage` | `string \| null` | `null` | Highlight a stage on the band (others dim). |
 | `onStageSelect` | `(stage: SentimentStage \| null) => void` | — | Legend items become toggles: pick a stage, null to clear. |
+| `thresholds` | `readonly ChartThresholdSpec[]` | — | Threshold lines or bands on the trend (e.g. |
+| `linkGroup` | `string \| null` | `null` | Link group (lib/link-group): trend, band and side metrics join it and follow other charts of the group. |
+| `times` | `readonly number[]` | — | One time (ms) per day, ascending; needed for linkGroup. |
+| `fill` | `boolean` | `false` | Fill the parent's height: the trend takes the space left after the readout and the side metrics (never below 64px), the side metrics grow to 48px. |
 | `className` | `string` | — | Extra class name on the root. |
 
 ## Usage
@@ -82,6 +91,9 @@ export function SentimentCycleUsage() {
 
 ## States
 
+- 图表契约（#291）：走势线可扫读（悬停或 ←→，提示框写日期、情绪分、阶段）；走势线、阶段带与下面那排小线图共用一个十字线（件内自带一个联动组），给了 linkGroup 与 times 就入那个组跟别的图联动，组外的图带来的时刻在走势区左上角写读数。
+- thresholds 叠在走势线上（如冰点 0–20、过热 80–100 的区间带），中线 50 照旧；情绪分为 NaN 的那天线断开、孤点补圆点。三种状态盖在整块上；不给 emptyText 时没有天照旧写 labels.empty。走势区默认固定高 64px，变矮三档不适用。
+- fill：放进定高的格子（看板、工作台面板）时传 fill，整块撑满父容器的高，走势区吃掉读数与小线图以外的高（不低于 64px，viewBox 跟着量出来的高走，线宽与阈值文字不拉伸），小线图从 32px 长到 48px；不传照旧是 64px 的小组件。
 - 默认：读数、仪表、走势、阶段带、分项五块都在；分项不传就不画那一排。
 - 昨日差：涨取 --k-tone-up、跌取 --k-tone-down（根上 data-updown="cn" 时红涨绿跌），取整后为 0 不着色；不够两天写「—」。
 - 分项小线图的线与值统一主文字色：涨停数、亏钱数这类不是涨跌，不按序列方向着色，线也不用 SmallMultiples 默认的 series-1 橙（#50：橙只给焦点角括号）。

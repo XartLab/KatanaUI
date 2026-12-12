@@ -1,0 +1,126 @@
+/* SPDX-License-Identifier: MIT */
+/* 图上的阈值（#283，lib/chart/chart-kit/chart-threshold.tsx）：颜色是 lib/severity 经 --th-color 给的状态色。
+   点阈值：1px 虚线，悬停变实线（实线叠在虚线上，淡入 --dur-hover；虚线不能直接过渡成实线）；右端标数值。
+   区间阈值：纹理带（点阵或斜线，读 chart-kit.css 的 --chart-fill-dot / --chart-fill-hatch）加上下沿各一条细边，不用实色面。
+   十字线与悬停读数是高频刷新的面，这里不加过渡；只有「虚线变实线」这一处，且只在能悬停的设备上。 */
+.k-th-dash,
+.k-th-solid,
+.k-th-hit,
+.k-th-edge {
+  vector-effect: non-scaling-stroke;
+}
+.k-th-dash {
+  stroke: var(--th-color);
+  stroke-width: 1;
+  stroke-dasharray: 4 3;
+}
+.k-th-solid {
+  stroke: var(--th-color);
+  stroke-width: 1;
+  opacity: 0;
+}
+/* 命中区：细线不好点，给 12px 宽的透明描边接住指针。 */
+.k-th-hit {
+  stroke: transparent;
+  stroke-width: 12;
+  pointer-events: stroke;
+}
+.k-th-edge {
+  stroke: color-mix(in srgb, var(--th-color) 60%, transparent);
+  stroke-width: 1;
+}
+@media (hover: hover) and (pointer: fine) {
+  /* 减少动态效果（data-motion，tokens.css 的 data-motion 块）时时长乘 --k-motion 归零，直接切换、不淡入。只过渡 opacity。 */
+  .k-th-solid {
+    transition: opacity calc(var(--dur-hover) * var(--k-motion)) var(--ease-hover);
+  }
+  .k-th:hover .k-th-solid {
+    opacity: 1;
+  }
+}
+
+/* 右端的数值 */
+.k-th-label {
+  position: absolute;
+  right: 0;
+  max-width: 50%;
+  overflow: hidden;
+  padding: 0 4px;
+  color: var(--th-color);
+  font: var(--text-num-sm) var(--chart-font-num, var(--font-num-small));
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+}
+/* 位置（top）由 layoutThresholds 排好：避开别的数值文字与边缘记号。区间的文字与边缘记号会压在纹理上，垫一块底色才读得出。 */
+.k-th-label[data-kind='range'],
+.k-th-label[data-edge] {
+  background: var(--k-surface-sunken-background);
+}
+/* 点阈值的字压在柱或线上时也读得出（#291，资金费率小图里压在柱上读不清）：垫一层面板色混 85%，同联动读数。 */
+.k-th-label[data-kind='point']:not([data-edge]) {
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--k-surface-base-background) 85%, transparent);
+}
+/* 在可见范围之外：贴着上沿或下沿，带一个指向那一边的小三角；同一边多个往里排（--th-slot）。 */
+.k-th-label[data-edge] {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.k-th-label[data-edge]::before {
+  content: '';
+  flex: none;
+  border: 3px solid transparent;
+}
+.k-th-label[data-edge='above'] {
+  top: calc(var(--th-slot, 0) * 14px);
+}
+.k-th-label[data-edge='above']::before {
+  border-top: 0;
+  border-bottom: 5px solid var(--th-color);
+}
+.k-th-label[data-edge='below'] {
+  bottom: calc(var(--th-slot, 0) * 14px);
+}
+.k-th-label[data-edge='below']::before {
+  border-bottom: 0;
+  border-top: 5px solid var(--th-color);
+}
+
+/* —— 竖线（#291，blocks/trace-waterfall/axis-threshold.tsx）：横向累计轴的瀑布（链路瀑布的超时线、花费瀑布的预算线）——
+   线穿过每一行的轨道（行与行之间连成一条），1px 虚线；指针在瀑布上时变实线（整张表的悬停，不是单行：线是一整条；规则写在各件自己的样式里）。数值字在列头下面一行，靠线的一侧。 */
+.k-th-vline {
+  position: absolute;
+  top: -8px;
+  bottom: -8px;
+  width: 0;
+  border-left: 1px dashed var(--th-color);
+  pointer-events: none;
+}
+.k-th-vrail {
+  position: relative;
+  height: 16px;
+}
+.k-th-vlabel {
+  position: absolute;
+  top: 0;
+  max-width: 60%;
+  overflow: hidden;
+  padding: 0 4px;
+  border-left: 1px solid var(--th-color);
+  color: var(--th-color);
+  font: var(--text-num-sm) var(--chart-font-num, var(--font-num-small));
+  line-height: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.k-th-vlabel[data-align='end'] {
+  translate: -100% 0;
+  border-left: 0;
+  border-right: 1px solid var(--th-color);
+}
+.k-th-vlabel[data-edge] {
+  border: 0;
+}

@@ -69,7 +69,7 @@ describe('SeasonalChart', () => {
     const html = renderToStaticMarkup(<SeasonalChart years={years} labels={labels} />)
     expect(html.match(/data-slot="seasonal-line"/g)?.length).toBe(3)
     expect(html).toMatch(/k-seasonal-line is-bold"[^>]*data-year="2025"/)
-    expect(html.match(/data-slot="seasonal-key"/g)?.length).toBe(3)
+    expect(html.match(/data-slot="chart-legend-item"/g)?.length).toBe(3)
     expect(html.match(/aria-pressed="true"/g)?.length).toBe(3)
     for (const month of MONTHS) expect(html).toContain(`>${month}<`)
   })
@@ -84,11 +84,12 @@ describe('SeasonalChart', () => {
     expect(html).toMatch(/k-seasonal-line is-bold"[^>]*data-year="2024"/)
   })
 
-  it('没有至少两个点的年：画空态', () => {
+  it('没有至少两个点的年：空态盖在照画的网格上（图表契约，#288）', () => {
     const html = renderToStaticMarkup(
       <SeasonalChart years={[{ year: 2025, points: [{ day: 1, pct: 0 }] }]} labels={labels} />,
     )
-    expect(html).toContain('seasonal-empty')
+    expect(html).toContain('data-state="empty"')
     expect(html).toContain('No data')
+    expect(html).not.toContain('data-slot="seasonal-line"')
   })
 })

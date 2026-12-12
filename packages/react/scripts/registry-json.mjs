@@ -20,8 +20,64 @@ const TARGET_ROOT = '~/src/katana/ui'
  * 有页的件，说明读页数据（gallery/registry.ts 的 PAGES.summary），这里不写第二份。
  */
 const INTERNAL = {
+  'motion-driver':
+    '动效驱动层（#409）：全库一个可注入的时钟（raf / manual，step / seek），anime.js 5、GSAP、dotLottie、motion 都由它推；动效令牌导出成各引擎的缓动与时长；同一属性只归一家引擎的运行时检查；减少动态效果统一落终态；轨迹测试工具。',
+  'lottie-animation':
+    'LottieAnimation（实验出口 labs）：设计师交付的 Lottie / dotLottie 矢量动画，由动效驱动层的时钟推，减少动态效果时停在最后一帧；运行时选型待定（#405）。',
+  'use-motion-frames':
+    '订统一时钟的每一帧（elapsed、dt、now）：按帧画的 fx（等高线、流体、冲击波、锁定框）不再自开 requestAnimationFrame，定格、单步、审核时间轴与减少动态效果都生效（#417）。',
+  'continuous-corners-model':
+    '连续圆角的超椭圆轮廓（|x|^n + |y|^n = 1，n = 2 是圆角矩形）、描边路径、corner-shape 的 K = log2 n 与嵌套圆角 r = max(0, R − p)，ContinuousCorners 与 LiquidGlass 用。',
+  'liquid-glass-model':
+    '液态玻璃的折射位移图（凸面高度场 → 法线 → 斯涅尔定律，最外沿等于设定的最大位移、往里单调减到 0）与着色层的最小不透明度（任意背景上文字对比度达标），LiquidGlass 用。',
+  'drag-ripple-model':
+    '拖拽重排的数：原槽位收起、按原中线算落点、落点线位置、随距离衰减的涟漪位移（A × 0.7^n），以及只挪被拖项的重排，DragRipple 用。',
+  'image-loading-model':
+    '生成图加载的九种点阵呼吸图案（亮度在 [0, 1]、按设定周期精确重复）与半调显影的网点半径（单调变大、完成时铺满），ImageLoading 用。',
+  'pixel-grow-model':
+    '像素生长的顺序：8 邻接广度优先的步数、同一步按角度、不连通块的接续，以及按步数升的五声音阶，PixelGrow 用。',
+  'book-hinge': '书页铰链的姿态：翻开角、书脊折痕、投影与背面暗化，以及翻过 90° 后的居中平移量，BookCard 用。',
+  'bubble-shape': '消息气泡的圆角、尾巴几何与弹出原点（尾尖），MessageBubble 用。',
+  'card-exit-model': '卡片离场的四种方式与收高：离场后列表总高度守恒，CardExit 用。',
+  'css-duration': '把元素上的时长令牌（--dur-*、--stagger）读成秒，JS 驱动的动效跟着主题与减少动态效果走。',
+  'depth-ring-model': '环形卡片的等角分布、吸附到最近一张与随距离单调的模糊和变暗，DepthRing 用。',
+  'dot-reveal-model': '点阵等待的环形相位与显影阈值（随时间单调下降、最后全亮），DotReveal 用。',
+  'fluid-field': '带种子的两层域扭曲噪声场与分段 smoothstep 调色，FluidGradient 用。',
+  'scroll-card-maps':
+    '五种滚动映射（stack、fan、depth、carousel、parallax）：进度到 transform 的纯函数与 WAAPI 关键帧，ScrollCards 用。',
+  shockwave: '冲击波环的半径、厚度与能量守恒衰减，ShockwaveRing 用。',
+  'stroke-draw': '描边绘入：dasharray 等于路径长度、按段错峰，IconMotionCard 用。',
+  'tactile-light': '拟物按压的光向、投影与按下位移（位移等于阴影高度差），TactilePress 用。',
+  'target-lock-model': '四角括号收拢到目标框与扫描光柱的帧数，TargetLock 用。',
+  'contour-math': '带种子的梯度噪声高度场与行进方块等高线（移植自 design-pipeline 的 contours.cjs），ContourField 用。',
+  'ground-camera': '针孔相机投影、可见地面范围与方格线位置（移植自 design-pipeline 的 camera.cjs），ChartGround 用。',
+  'segment-glyphs':
+    '七段与十四段的段表、段几何与变值差异段（七段移植自 design-pipeline 的 segments.cjs），SegmentCounter 用。',
+  'slash-bands': '45° 斜带转场的几何：错峰进度、带多边形与覆盖面积的闭式解，SlashWipe 用。',
+  'lettering-engine':
+    '几何工业字引擎（移植自 design-pipeline 的 lettering.cjs）：笔画骨架加粗、切角、字距，Lettering 与 GeometricTitle 用。',
+  lettering:
+    '几何工业字的 SVG 件（画不出的字符回退成文字），GeometricTitle 用来回退；它的文档页随 HUD 一组（#376）合并。',
+  continuity:
+    '连续性的共用小件：键盘触发的展开、切换不播过渡（keyboardInstant 在宿主上挂 data-instant，指针按下摘掉），Accordion、Collapsible、Tabs 共用。',
+  'trigger-morph':
+    'DropdownMenuContent 的 morph：量触发按钮相对菜单的位移、缩放与圆角补偿写成变量，菜单从按钮本身长出来、收起缩回按钮（useTriggerMorph、morphVars）。',
+  'label-fit': 'SVG 里名字放不下时的中间截断：量字宽，保留末尾几个字，前面截成省略号（山脊图、斜率图、分层图共用）。',
+  'doc-reader-model':
+    'DocReader 的纯逻辑：从块里抽目录、按关键词找命中块、把一段字切成命中与非命中的片段（不分大小写）。',
+  'statement-model':
+    'StatementTable 的纯逻辑：科目树按先序排可见行（收起的父科目不带子孙，缺父或成环的当顶层）、同比环比的变化率（分母取绝对值）。',
+  'comps-model': 'CompsTable 的纯逻辑：中位数、按 better 方向算相对中位数的好坏与着色量程、本公司置顶的排序。',
+  'valuation-band-model':
+    'ValuationBand 的纯逻辑：正倍数的历史分位（线性插值）、按分位倍数折回价格的带线、当前倍数的分位。',
+  'command-steps':
+    'CommandPalette 的步骤页：头部句子（命令名加已选标签）、筛选框、多选清单（role=checkbox，全选三态）或调用方的内容、脚栏（已选数、返回、主操作）。',
+  'command-steps-model':
+    'CommandPalette 多步命令的纯逻辑：按输入筛选选项、勾选与全选三态、头部标签折叠、步骤退一步时选择怎么清。',
   'tag-input-model':
     'TagInput 的纯逻辑：草稿与粘贴的拆分（逗号、分号、换行、制表符）、判重（不分大小写）、校验与上限，以及键盘在标签之间怎么走。',
+  'tag-combobox-model':
+    'TagCombobox 的纯逻辑：过滤与命中位置（大小写、重音不分，几个词都要命中）、高亮项怎么走、键盘在标签、输入框与列表之间怎么走。',
   'delayed-flag':
     '「晚出、出了就留够」的旗子：等了 delay 才出、出了至少留 min（Button 的 pending 与 Loading 的骨架共用），以及图标停在整圈上的 useSpinWholeTurns。',
   'scaled-decimal':
@@ -118,6 +174,12 @@ const INTERNAL = {
   'scroll-dismiss': '非模态浮层的滚动即关：页面或装着锚点的容器把锚点滚走了就关（Popover 用）。',
   'hover-intent': '悬停意图：停一会儿才开、离开等一会儿再收、键盘聚焦立即开的钩子。',
   'code-highlight': 'CodeBlock 用的小型词法切分：注释、字符串、数字、关键字、函数、标点（纯函数，不加依赖）。',
+  'date-parts':
+    'Calendar、DateTimeInput、DateRangePicker、TradingDatePicker 共用的月历头与格、分段输入的段（UI SDK 上的薄封装）。',
+  'slot-name': '把 UI SDK 部件自带的 data-slot 写回我们原来的名字（样式与调用方的选择器认它）。',
+  'legacy-attrs':
+    '把迁移前（Radix 时代）的 data-slot、data-state 与几个属性写回 UI SDK 部件（样式、测试与调用方的选择器认它们）。',
+  'roving-keys': '方向键、Home / End 在一组部件里走：跳过禁用项、两头回绕（UI SDK 的部件默认不跳过禁用项）。',
   'matrix-orb-model': 'MatrixOrb 的纯数学：某状态下圆盘上一点在某一时刻的亮度。',
   'step-player-model': 'StepPlayer 的纯逻辑：一步放完后是前进、循环还是结束。',
   overlay: '浮层内容的 Portal 包装：平时挂到 body，包在 InlineOverlays 里时原地渲染（静态预览用）。',
@@ -126,7 +188,6 @@ const INTERNAL = {
   'menu-kind': '告诉菜单零件自己在哪一种菜单里的上下文。',
   'menu-parts': '菜单共用的容器、行、分隔线与勾选列样式。',
   'tone-text': 'ChangeText 与 PnlText 共用的底：方向到颜色与箭头。',
-  'date-time-model': 'DateTimeInput 的解析与格式化（纯函数）。',
   'number-field-model': 'NumberInput 的解析与取整（纯函数）。',
   'sparkline-model':
     'Sparkline 的几何（纯函数）：断点分段、刻度、设备像素对齐、单调曲线、基准切分、最高最低、标签放左放右、悬停取点。',
@@ -140,7 +201,8 @@ const INTERNAL = {
   'task-list-model': 'TaskList 的任务形状与次序：没完成的保持原位，划完的按沉下去的先后排到底部（纯函数）。',
   'theme-selector-model': 'ThemeSelector 的键盘规则：方向键与 Home / End 移到哪一张，到头循环（纯函数）。',
   'loading-gate': 'Loading 的计时与行数量取（纯函数）。',
-  'opener-focus': '对话框与抽屉共用：关闭后把焦点还给打开前拿着它的元素。',
+  'radix-compat':
+    '浮层的 Radix 写法兼容层：asChild、onOpenAutoFocus / onCloseAutoFocus、onEscapeKeyDown 等翻成 UI SDK 的 render、initialFocus / finalFocus、onOpenChange。',
   label: 'Radix Label，Field 用它做标签（文档站在 field 页）。',
   'chart-scale':
     '分布与关系类的图（Ridgeline、SlopeChart、ConnectedScatter）共用的纯函数：线性比例尺、好看的刻度、分位数。',
@@ -148,7 +210,16 @@ const INTERNAL = {
   space: '排版原语共用：间距刻度名（对应 tokens 的 space-*）、它们的 CSS 值，与原语可以渲染成的元素。',
 }
 
-const read = (rel) => readFileSync(join(pkgDir, rel), 'utf8')
+// 每个源文件只读一次：buildRegistry 里「页 × 出口 × item × 文件」的嵌套查找原来每次都重读，一次生成约 7 秒（#199）。
+const fileCache = new Map()
+const read = (rel) => {
+  let text = fileCache.get(rel)
+  if (text === undefined) {
+    text = readFileSync(join(pkgDir, rel), 'utf8')
+    fileCache.set(rel, text)
+  }
+  return text
+}
 const listDir = (rel) => (existsSync(join(pkgDir, rel)) ? readdirSync(join(pkgDir, rel)).sort(compare) : [])
 function compare(a, b) {
   return a < b ? -1 : a > b ? 1 : 0
@@ -197,6 +268,14 @@ function collectItems() {
     listDir('src/lib/chart/chart-kit')
       .filter((f) => /\.tsx?$/.test(f) && !/\.test\./.test(f))
       .map((f) => `src/lib/chart/chart-kit/${f}`),
+  )
+  // lib/motion-driver/：动效驱动层（#409），时钟、令牌导出、各引擎的适配、归属与轨迹工具合成一项。
+  add(
+    'motion-driver',
+    'registry:lib',
+    listDir('src/lib/motion-driver')
+      .filter((f) => /\.tsx?$/.test(f) && !/\.test\./.test(f))
+      .map((f) => `src/lib/motion-driver/${f}`),
   )
   add(
     'quant-format',
@@ -290,6 +369,7 @@ function collectItems() {
       'status-bar',
       'workspace-tabs',
       'news-feed',
+      'doc-reader',
       'decision-queue',
       'hypothesis-ledger',
       'system-monitor',
@@ -342,6 +422,9 @@ function collectItems() {
       'agent-tree',
       'agent-fleet',
       'agent-crew',
+      // KatanaUI #196：Agent 单次运行详情与运行列表。
+      'agent-run-detail',
+      'agent-run-list',
       // KatanaUI #223：规则构建器（组件、行内格子、模型与文案类型合成一项）。
       'rule-builder',
       // #245 模块 2：策略入口。
@@ -368,15 +451,32 @@ async function loadPages() {
   return PAGES
 }
 
-/** 某个源文件里声明了（或转出了）这个名字吗。 */
-const declares = (source, name) =>
-  new RegExp(`export\\s+(?:default\\s+)?(?:async\\s+)?(?:function|const|class|type|interface|let)\\s+${name}\\b`).test(
-    source,
-  ) || new RegExp(`export\\s*(?:type\\s*)?\\{[^}]*\\b${name}\\b[^}]*\\}`).test(source)
+/**
+ * 某个源文件声明了（或转出了）哪些名字：`export function/const/class/type/interface/let X`，与 `export { A, B as C }` 里出现的每个词。
+ * 每个文件只扫一次（#199：原来对「页 × 出口 × item × 文件」每一组都重新拼正则、重扫全文，一次生成约 7 秒）。
+ */
+const DECLARED_NAME =
+  /export\s+(?:default\s+)?(?:async\s+)?(?:function|const|class|type|interface|let)\s+([A-Za-z_$][\w$]*)/g
+const EXPORT_LIST = /export\s*(?:type\s*)?\{([^}]*)\}/g
+const declaredCache = new Map()
+const declaredNames = (file) => {
+  let names = declaredCache.get(file)
+  if (!names) {
+    const source = read(file)
+    names = new Set([...source.matchAll(DECLARED_NAME)].map((m) => m[1]))
+    for (const list of source.matchAll(EXPORT_LIST))
+      for (const w of list[1].match(/[A-Za-z_$][\w$]*/g) ?? []) names.add(w)
+    declaredCache.set(file, names)
+  }
+  return names
+}
 
 const IMPORT = /(?:from|import)\s+['"]([^'"]+)['"]/g
 
 export async function buildRegistry() {
+  // 缓存只管这一次生成（一次里每个文件读一次、扫一次）；进程常驻时（vitest watch、isolate: false）下一次要重新读源码。
+  fileCache.clear()
+  declaredCache.clear()
   const items = collectItems()
   const pages = await loadPages()
   const owner = new Map() // 文件 → item 名
@@ -390,7 +490,7 @@ export async function buildRegistry() {
   for (const page of pages) {
     for (const name of page.exports) {
       const hit = items.find((item) =>
-        item.files.some((f) => /\.tsx?$/.test(f) && !f.endsWith('/index.ts') && declares(read(f), name)),
+        item.files.some((f) => /\.tsx?$/.test(f) && !f.endsWith('/index.ts') && declaredNames(f).has(name)),
       )
       if (!hit) throw new Error(`registry：文档页 ${page.id} 的出口 ${name} 在源码里找不到声明`)
       if (!pageOf.has(hit.name)) pageOf.set(hit.name, page)
@@ -418,6 +518,8 @@ export async function buildRegistry() {
             pkg.dependencies[bare] ?? (bare.startsWith('@katana-ui/') ? pkg.peerDependencies[bare] : undefined)
           if (!version) throw new Error(`registry：${file} 引入 ${bare}，但 package.json 的 dependencies 里没有`)
           npm.add(`${bare}@${version}`)
+          // @ui-sdk/react 把 @ui-sdk/core 当 peer 依赖：别的项目装件时两个要一起装（它的安装说明也这么写）。
+          if (bare === '@ui-sdk/react') npm.add(`@ui-sdk/core@${pkg.dependencies['@ui-sdk/core']}`)
           // 类型包（DefinitelyTyped：@scope/name → @types/scope__name）在 devDependencies 里就跟着写进 item，
           // 否则别的项目装完件 tsc 找不到类型（#1890 treemap 的 d3-hierarchy）。
           const typesName = `@types/${bare.startsWith('@') ? bare.slice(1).replace('/', '__') : bare}`
