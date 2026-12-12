@@ -8,3 +8,9 @@
 没收的：animate-expo、write-swift、mobile-native、ask-sonner（用不上：没有 Expo / Swift / 手机端，也没用 Sonner）。ask-emil 里提到这几个时略过。
 
 更新：克隆上游，把上表各目录整个覆盖，改这里的提交号。
+
+## 参考但自己重写的
+
+| 技能 | 参考 | 说明 |
+| --- | --- | --- |
+| diagnose-layout-shift | kubai「999 Design Tips」第 028 条（https://vibedesign.tips/zh/ ） | 只取「先诊断、再改、再验证」的做法，文字与工具是自己写的，没有收进上游原文 |

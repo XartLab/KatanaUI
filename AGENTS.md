@@ -42,6 +42,8 @@ KatanaUI 是设计系统的**源头仓库**（2026-11-14 用户定，#2）：tok
 - learn-taste 提炼的规则不写 DESIGN.md：能用检查表达的做成 lint / token 限制 / 测试，其余照「设计决定写进文档站」写进对应的页；只对 agent 有用的写进本文件。
 - 数字、行情、表格这类高频刷新的面不加装饰动效；弹簧与时长只用 `motion.tokens.json` 里的，不照抄技能里的数值。
 
+**布局偏移**（kubai 028，#319）：状态切换时件抖动、挤开旁边的东西（选中变粗、位数变、滚动条出现），先读 `.claude/skills/diagnose-layout-shift/SKILL.md`：先量后改，改完用 `packages/react/scripts/state-room.mjs` 再量；占位的算术在 `src/lib/room.ts`。
+
 **动效与交互统一**（2026-12-10 用户定，#349）：全库一套手感，别家产品只参考「要有什么功能」，样子与动法照文档站「设计决策 · 状态切换」的四个样板（忙碌用 Button `pending`、报错就地不挪提交按钮、展开只用一套测量高度、可点的都有 `k-press*`）。
 - 动效参数只用令牌：CSS 写 `var(--dur-*) var(--ease-*)`，Tailwind 写 `duration-(--dur-hover) ease-(--ease-hover)`，motion/react 从 `src/lib/motion.ts` 取（snappy / gentle / settle / exit / hover / staggerDelay / SPIN_S / SHAKE_S）。不新加曲线。
 - 全部走令牌曲线，不用物理弹簧（用户 2026-12-12 定，#415）：motion 里不写 `type: 'spring'`、不用 `useSpring`，snappy / gentle / settle 是弹簧参数解析出的同一条 ease + 时长，四家引擎同轨、可定格可步进可审核。跟手、跟滚动与拖拽松手要接速度的用 `carry(名)`（`useFollowValue(源, carry('settle'))`、松手传 `velocity`）。棘轮 spring 一类守着，基线 0。
