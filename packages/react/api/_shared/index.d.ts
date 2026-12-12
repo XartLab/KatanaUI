@@ -8012,4 +8012,206 @@ export type ImageLoadingProps = {
   className?: string;
 };
 export declare function ImageLoading({ src, alt, status, pattern, settings, period, order, onRevealed, still, className }: ImageLoadingProps): import("react").JSX.Element;
+/** 行的种类：决定回车做什么。object 回车变成输入框里的作用域标签，command 直接运行，page 直接打开。 */
+export type OmniboxKind = 'object' | 'command' | 'page';
+export type OmniboxItem = {
+  /** Stable id (recent list and highlight key on it). */
+  id: string;
+  /** Category id (a tab); items of scope actions need none. */
+  category?: string;
+  /** Main text of the row. */
+  label: string;
+  /** Second, quieter text on the same row (exchange, path, type). */
+  description?: string;
+  /** What Enter does: `object` becomes a scope tag, `command` runs, `page` opens. Defaults to `command`. */
+  kind?: OmniboxKind;
+  /** Leading icon or mark. */
+  icon?: ReactNode;
+  /** Quiet text at the end of the row; replaced by the Enter hint while the row is highlighted. */
+  meta?: ReactNode;
+  /** Preview card shown beside the panel while the row is highlighted (render the node yourself; screen readers do not read it). */
+  preview?: ReactNode;
+  /** Overrides the Enter hint text of the row. */
+  hint?: string;
+  /** For `object` rows: set to false to act directly instead of becoming a scope tag. */
+  scope?: boolean;
+  /** Caller's own type tag (`symbol`, `strategy`) for choosing which actions a scope offers. */
+  type?: string;
+  disabled?: boolean;
+};
+export type OmniboxCategory = {
+  id: string;
+  label: string;
+};
+export type IntentOptions = {
+  /** Text at least this long (characters) reads as a question. Defaults to 24. */
+  minLength?: number;
+  /** Text with at least this many space-separated words reads as a question. Defaults to 6. */
+  minWords?: number;
+};
+/** 像问句吗（强弱都算）。纯函数。 */
+export declare const detectIntent: (text: string, options?: IntentOptions) => boolean;
+/** 做一个带阈值的判定函数，返回 true（强）、'weak'（弱，搜索没有结果才算问句）或 false。传给组件的 detectIntent 属性。 */
+export declare const createIntentDetector: (options?: IntentOptions) => (text: string) => boolean | 'weak';
+/** Text shown by the omnibox; the package ships no language. Optional ones are simply not drawn when missing. */
+export type OmniboxLabels = {
+  /** Accessible name of the omnibox (and the dialog title, read by screen readers only). */
+  title: string;
+  /** Input placeholder; also what shows after the example carousel has run. */
+  placeholder?: string;
+  /** Input placeholder while a scope tag is set. */
+  scopedPlaceholder?: string;
+  /** Accessible name of the category tabs. */
+  categories?: string;
+  /** Heading of the recent group. */
+  recent?: string;
+  /** Button at the end of the recent heading that clears the list; drawn only when this is given. */
+  clearRecent?: string;
+  /** Shown when nothing matches. */
+  empty?: string;
+  /** Shown while onQuery is pending and no older rows can stay. */
+  loading?: string;
+  /** Shown when onQuery threw or rejected. */
+  error?: string;
+  /** Text of the "show all" row at the end of a category in the all tab. */
+  showAll?: (count: number, categoryLabel: string) => string;
+  /** Heading above the scope's actions (for example `name => \`${name}: actions\``). */
+  scopeHeading?: (scopeLabel: string) => string;
+  /** Accessible name of the button that removes the scope tag. */
+  removeScope?: (scopeLabel: string) => string;
+  /** Enter hint at the end of the highlighted command row. */
+  hintRun?: string;
+  /** Enter hint at the end of the highlighted page row. */
+  hintOpen?: string;
+  /** Enter hint at the end of the highlighted object row (Enter makes it a scope tag). */
+  hintViewOptions?: string;
+  /** Enter hint while Ctrl or Command is held (the row opens in a new tab). */
+  hintNewTab?: string;
+  /** Text next to the Enter key on the right of the input when the text reads as a question. Without it questions are not detected. */
+  ask?: string;
+  /** Footer key hints; the footer is drawn only when this is given. */
+  footer?: {
+    navigate: string;
+    select: string;
+    newTab: string;
+    close: string;
+  };
+  /** Text of the button (next to the "ask" hint) that turns a question back into a search when it also found results; ↓ does the same. Drawn only when given. */
+  searchInstead?: string;
+  /** Line under the empty text that says Enter will ask the typed text (when `onAsk` is given and nothing matched). */
+  askInstead?: (text: string) => string;
+  /** Announcement when the category changes (tabs are switched with the keyboard from the input, so the focus never moves). */
+  categorySet?: (categoryLabel: string, count: number) => string;
+  /** Announcement for screen readers after results settle (the count is the rows drawn). */
+  resultCount?: (count: number) => string;
+  /** Announcement when a scope tag is set. */
+  scopeSet?: (scopeLabel: string) => string;
+  /** Announcement when the scope tag is removed. */
+  scopeCleared?: string;
+};
+export type OmniboxQuery = (query: string, scope: OmniboxItem | null, signal: AbortSignal) => readonly OmniboxItem[] | Promise<readonly OmniboxItem[]>;
+export type OmniboxSelectInfo = {
+  /** True when chosen with Ctrl or Command held (open in a new tab; the caller does it). */
+  newTab: boolean;
+  /** The scope tag that was set when the row was chosen (an action of that object), or null. */
+  scope: OmniboxItem | null;
+};
+export type OmniboxProps = {
+  /** Search: return the matching items of every category (or, with a scope, that object's actions); may be async. The previous call's signal aborts when the query changes. */
+  onQuery: OmniboxQuery;
+  /** Called when a command or page is chosen (Enter or click), or any row with Ctrl or Command held. */
+  onSelect: (item: OmniboxItem, info: OmniboxSelectInfo) => void;
+  /** Called with the text and the scope when the text reads as a question and Enter is pressed. Without it questions are not detected. */
+  onAsk?: (text: string, scope: OmniboxItem | null) => void;
+  /** Categories in order; the first is the "all" tab. Items match them by `category`. */
+  categories: readonly OmniboxCategory[];
+  /** Controlled category id. */
+  category?: string;
+  /** Initial category id when uncontrolled. Defaults to the first one. */
+  defaultCategory?: string;
+  /** Called when the category changes. */
+  onCategoryChange?: (category: string) => void;
+  /** Controlled scope (the object turned into a tag), or null for none. */
+  scope?: OmniboxItem | null;
+  /** Initial scope when uncontrolled. */
+  defaultScope?: OmniboxItem | null;
+  /** Called when a scope tag is set or removed. */
+  onScopeChange?: (scope: OmniboxItem | null) => void;
+  /** Controlled recent items, newest first. */
+  recent?: readonly OmniboxItem[];
+  /** Called with the new recent list after a choice or after clearing. Uncontrolled keeps them in memory only. */
+  onRecentChange?: (recent: OmniboxItem[]) => void;
+  /** Most recent items kept. Defaults to 5. */
+  recentLimit?: number;
+  /** Rows per category in the all tab before the "show all" row. Defaults to 4. */
+  perCategory?: number;
+  /** Example queries that rotate as the placeholder while the box is empty. They stop on hover and after `placeholderCycles` rounds. */
+  placeholders?: readonly string[];
+  /** Milliseconds each example stays. Defaults to 2800. */
+  placeholderInterval?: number;
+  /** How many rounds through the examples before it settles on `labels.placeholder`. Defaults to 1. */
+  placeholderCycles?: number;
+  /** Decides whether the text reads as a question: true always asks, `'weak'` asks only when the search found nothing (long product names reach the length threshold), false never. Defaults to a function built on `intentStrength` (question mark, question word, long text). */
+  detectIntent?: (text: string) => boolean | 'weak';
+  /** Initial text in the input. */
+  defaultQuery?: string;
+  /** Delay before onQuery runs after typing, in ms. Defaults to 80. */
+  debounceMs?: number;
+  /** Text. */
+  labels: OmniboxLabels;
+  /** Extra class name on the root. */
+  className?: string;
+};
+/** 万能框面板：可以直接摆进页里，也可以经 OmniboxDialog 弹出。 */
+export declare function Omnibox({ onQuery, onSelect, onAsk, categories, category: categoryProp, defaultCategory, onCategoryChange, scope: scopeProp, defaultScope, onScopeChange, recent: recentProp, onRecentChange, recentLimit, perCategory, placeholders, placeholderInterval, placeholderCycles, detectIntent, defaultQuery, debounceMs, labels, className }: OmniboxProps): import("react").JSX.Element;
+export type OmniboxDialogProps = OmniboxProps & {
+  /** Whether the dialog is open. */
+  open: boolean;
+  /** Called to open or close (Esc, click outside, after a choice or a question). */
+  onOpenChange: (open: boolean) => void;
+  /** Keep the dialog open after a choice. Defaults to false. */
+  keepOpen?: boolean;
+};
+/**
+ * 弹出的万能框：Dialog 的 bare 皮，顶部 12dvh、宽 min(640px, 100vw−24px)。选中命令、页面与提问后默认关上（keepOpen 留着）；对象变成标签时不关。
+ * 每次打开重新挂载面板（作用域、查询、页签都从头来）。组字中按 Esc 不关（那是输入法在取消组字）。
+ */
+export declare function OmniboxDialog({ open, onOpenChange, keepOpen, onSelect, onAsk, ...props }: OmniboxDialogProps): import("react").JSX.Element;
+export type ProximityRect = {
+  top: number;
+  bottom: number;
+};
+export type NearestRowOptions = {
+  /** Index of the row picked last time; kept while the pointer stays within `hysteresis` of its edges. */
+  current?: number | null;
+  /** Pixels past the current row's edges in which it is kept. Defaults to 2. */
+  hysteresis?: number;
+  /** Farthest distance in pixels from a row at which it is still picked. Defaults to 12. */
+  reach?: number;
+};
+/**
+ * 指针 y 落在哪一行（纯函数，单测用）：y 在行里就是它；在行间缝里或容器内边里取最近的一行，离得超过 reach 算没有。
+ * current 是上一次选中的行：y 离它的上下沿不超过 hysteresis 时继续选它，在相邻两行的交界处来回抖动时不换。
+ */
+export declare function nearestRow(rects: readonly ProximityRect[], y: number, { current, hysteresis, reach }?: NearestRowOptions): number | null;
+export type ProximityHighlightOptions = {
+  /** CSS selector of the rows inside the container (for example `[cmdk-item]`). */
+  itemSelector: string;
+  /** CSS selector of the current row when the pointer is away (keyboard highlight), for example `[cmdk-item][aria-selected="true"]`. */
+  activeSelector?: string;
+  /** Turn the highlight off (rows keep their own background). Defaults to true. */
+  enabled?: boolean;
+  /** Pixels past a row's edge in which the pointer still counts as on it, so the highlight does not flip back and forth at the seam. Defaults to 2. */
+  hysteresis?: number;
+  /** Farthest distance in pixels from a row at which the pointer still picks it (the gap and padding around rows). Defaults to 12; ignored (0) when `activeSelector` is set, so the pointer row is always the row under the pointer. */
+  reach?: number;
+};
+/**
+ * Slides one highlight element between rows following the pointer (nearest row, with hysteresis) or the active row.
+ * Put the element returned as `highlightRef` inside the container (first child, `aria-hidden`), and make the container `position: relative`.
+ * It writes `translate` and `height` straight to the element, and `data-visible` / `data-instant` for the stylesheet.
+ */
+export declare function useProximityHighlight<C extends HTMLElement = HTMLElement>(containerRef: RefObject<C | null>, { itemSelector, activeSelector, enabled, hysteresis, reach }: ProximityHighlightOptions): {
+  highlightRef: RefObject<HTMLDivElement | null>;
+};
 export { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Alert, AlertDescription, AlertDialog, AlertDialogAction, AlertDialogBody, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogOverlay, AlertDialogPortal, AlertDialogTitle, AlertDialogTrigger, AlertTitle, Button, type ButtonSize, Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, Checkbox, CheckboxGroup, CheckboxGroupItem, Collapsible, CollapsibleContent, CollapsibleTrigger, Combobox, ComboboxContent, ComboboxEmpty, ComboboxGroup, ComboboxInput, ComboboxItem, ComboboxList, ComboboxTrigger, Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator, CommandShortcut, ContextMenu, ContextMenuCheckboxItem, ContextMenuContent, ContextMenuGroup, ContextMenuItem, ContextMenuLabel, ContextMenuPortal, ContextMenuRadioGroup, ContextMenuRadioItem, ContextMenuSeparator, ContextMenuShortcut, ContextMenuSub, ContextMenuSubContent, ContextMenuSubTrigger, ContextMenuTrigger, Dialog, DialogBody, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuPortal, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, Field, FieldContent, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldLegend, FieldSeparator, FieldSet, HoverCard, HoverCardContent, HoverCardTrigger, Input, InputGroup, InputGroupAddon, InputGroupText, type InputSize, Label, Menubar, MenubarContent, MenubarItem, MenubarMenu, MenubarSeparator, MenubarTrigger, MorphToggle, NavigationMenu, NavigationMenuContent, NavigationMenuItem, NavigationMenuLink, NavigationMenuList, NavigationMenuTrigger, OtpField, Popover, PopoverAnchor, PopoverClose, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle, PopoverTrigger, Progress, RadioGroup, RadioGroupItem, ScrollArea, ScrollBar, Select, SelectArrow, SelectContent, SelectItem, SelectTrigger, SelectValue, Separator, Sheet, SheetBody, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetOverlay, SheetPortal, SheetTitle, SheetTrigger, Slider, Switch, Tabs, TabsContent, TabsList, TabsTrigger, Textarea, Toast, ToastAction, ToastClear, ToastClose, ToastContent, ToastCountdown, ToastDescription, ToastIcon, ToastText, ToastTitle, ToastViewport, Toggle, ToggleGroup, ToggleGroupItem, type ToggleGroupSize, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, alertVariants, buttonVariants, cardVariants, inputVariants, selectItemClass, selectTriggerVariants, sheetVariants, tabsListVariants, toggleGroupVariants, toggleItemVariants, tooltipContentClass, triggerClass, useFieldControl };
