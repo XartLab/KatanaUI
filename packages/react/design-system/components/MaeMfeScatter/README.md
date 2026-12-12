@@ -12,6 +12,9 @@
 
 | 属性 | 类型 | 默认 | 说明 |
 | --- | --- | --- | --- |
+| `legend / legendPosition` | `ChartLegendLabels · auto \| right \| bottom` | — | 给了就把赢 / 亏两类换成共用图例（可隐去、只看一类）；不给照旧在头里写色例。 |
+| `height` | `'fill'` | — | 填满外框，变矮分三档。 |
+| `loading / loadingText / error / emptyDescription` | `ChartStatusProps` | — | 图表契约的三种状态（#289）：加载 200ms 后才出标记、出错带原始错误与重试；空的标题沿用原有的空文字。 |
 | `trades` | `ExcursionTrade[]` | — | { id, pnl, pnlPct, mae, maePct, mfe, mfePct }：金额与百分比（小数）两套都要；mae ≤ 0、mfe ≥ 0，画图取绝对值。 |
 | `label` | `string` | — | 整张图的读屏名。 |
 | `axis / onAxisChange` | `'mae' \| 'mfe'` | `mae` | 横轴看哪个。 |
@@ -61,6 +64,7 @@ export function MaeMfeScatterUsage() {
 
 ## States
 
+- 图表契约（#289）：loading / error / 空（labels.empty）盖在绘图区上；给了 legend 时赢 / 亏用共用图例（圆与方的色块，可隐去一类、Alt 加点或长按只看一类，汇总仍按全部算）；选中一笔出 LcdTooltip；height="fill" 时分三档（< 160 不画开关、图例与按钮，< 50 只画点）。
 - 默认：横轴 MAE，百分比；赢是圆、亏是方，持平是空心圆。
 - 悬停或聚焦后方向键：选中最近的点，白环加粗，读数区写这一笔的盈亏、MAE、MFE（金额与百分比）。
 - 切横轴或单位：选中清空，点与刻度重算。

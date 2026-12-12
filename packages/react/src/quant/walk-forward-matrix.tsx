@@ -5,6 +5,8 @@
 // 件只汇总调用方给的每窗口结果，不切窗口也不优化；「通过」的判据是调用方的策略。两种模式的窗口集都由调用方给，件里切换。包里不带语言。纯逻辑在 walk-forward-model.ts。
 import { CheckIcon, XIcon } from 'lucide-react'
 import { useState } from 'react'
+import { ChartState } from '../lib/chart/chart-kit/chart-state.tsx'
+import { chartStatus, type ChartErrorInfo } from '../lib/chart/chart-kit/chart-status.ts'
 import { cn } from '../lib/cn.ts'
 import { ToggleGroup, ToggleGroupItem } from '../primitives/toggle-group.tsx'
 import {
@@ -59,6 +61,15 @@ export type WalkForwardMatrixProps = {
   formatRatio: (value: number) => string
   labels: WalkForwardMatrixLabels
   source?: string
+  /**
+   * Loading: the table area shows a small loading marker after 200ms instead of rows (chart contract); the root gets aria-busy.
+   * 加载中：表格的位置换成 160px 高的框，200ms 后出加载标记（图表契约「三种状态」）。
+   */
+  loading?: boolean
+  /** Text next to the loading marker. 加载标记旁的字。 */
+  loadingText?: string
+  /** Error: wins over loading and empty; title, description, raw error and retry. 出错：盖住加载与空。 */
+  error?: ChartErrorInfo
   className?: string
 }
 
@@ -75,6 +86,9 @@ export function WalkForwardMatrix({
   labels,
   source,
   className,
+  loading,
+  loadingText,
+  error,
 }: WalkForwardMatrixProps) {
   const available = (['anchored', 'rolling'] as const).filter((key) => modes[key] !== undefined)
   const [modeState, setMode] = useState<WalkForwardMode>(available[0] ?? 'rolling')
@@ -83,10 +97,16 @@ export function WalkForwardMatrix({
   const summary = summarizeWindows(windows)
   const span = windowSpan(windows)
   const names = paramNames(windows)
+  const status = chartStatus({ loading, loadingText, error }, true)
   const columns = 7
 
   return (
-    <figure className={cn('k-wf', className)} data-slot="walk-forward-matrix" data-mode={mode}>
+    <figure
+      className={cn('k-wf', className)}
+      data-slot="walk-forward-matrix"
+      data-mode={mode}
+      aria-busy={loading || undefined}
+    >
       <div className="k-wf-head">
         {available.length > 1 && (
           <ToggleGroup
@@ -112,7 +132,12 @@ export function WalkForwardMatrix({
           {labels.outSample}
         </span>
       </div>
-      {windows.length === 0 || span === null ? (
+      {status.covered ? (
+        // 三种状态（#294）：出错、加载时表格的位置换成 160px 的框盖状态层；空照旧写 labels.empty。
+        <div className="k-chart-frame">
+          <ChartState state={status.state} {...status.overlay} />
+        </div>
+      ) : windows.length === 0 || span === null ? (
         <p className="k-wf-empty" data-slot="walk-forward-empty">
           {labels.empty}
         </p>
@@ -159,7 +184,7 @@ export function WalkForwardMatrix({
                       ))}
                     </td>
                     <td data-num="" data-tone={toneOf(w.outReturn)} data-slot="walk-forward-out">
-                      {formatPercent(w.outReturn)}
+                      {Number.isFinite(w.outReturn) ? formatPercent(w.outReturn) : labels.noValue}
                     </td>
                     <td className="k-wf-result" data-state={w.passed ? 'pass' : 'fail'} data-slot="walk-forward-result">
                       {w.passed ? <CheckIcon aria-hidden="true" /> : <XIcon aria-hidden="true" />}

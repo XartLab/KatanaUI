@@ -107,7 +107,9 @@ describe('BrushChart', () => {
 
   it('右上有表格视图开关（键盘可达的按钮），默认关着；导出与全屏没给回调就不画', () => {
     const actions = html.slice(html.indexOf('data-slot="chart-actions"'), html.indexOf('data-slot="brush-main"'))
-    expect(actions).toContain('<button type="button" class="k-ck-action" data-action="table" aria-pressed="false"')
+    expect(actions).toContain(
+      '<button type="button" class="k-ck-action k-press-flat" data-action="table" aria-pressed="false"',
+    )
     expect(actions).not.toContain('data-action="export"')
     expect(html).not.toContain('data-slot="brush-table"')
   })
@@ -256,7 +258,8 @@ describe('日历热力图', () => {
     expect(html).toContain('<b>+2</b>')
     expect(html.match(/<i data-tone="normal">/g)).toHaveLength(3)
     expect(html).toContain('data-action="table"')
-    expect(html.match(/<i data-tone="(?:pos|neg|flat)/g)).toHaveLength(5)
+    // 色例是共用的色标图例（#289）：五档发散色块，按 data-step 认。
+    expect(html.match(/data-slot="chart-scale-swatch" data-step="(?:pos|neg|flat)/g)).toHaveLength(5)
   })
 
   it('渲染：年视图每天一格，周末休市不着色；事件视图格子不着色', () => {

@@ -20,7 +20,8 @@ test('ChipGroup：点芯片开关、单选再点取消、清除钮清空', async
   await expect(out).toHaveText('cn,crypto')
   await multi.getByRole('button', { name: /港股/ }).click()
   await expect(multi.getByRole('button', { name: /港股/ })).toHaveAttribute('aria-pressed', 'true')
-  await expect(out).toHaveText('cn,crypto,hk')
+  // 值按芯片的排列顺序给（UI SDK 的 ToggleGroup）；原来的 Radix 按点击先后追加，是 cn,crypto,hk。
+  await expect(out).toHaveText('cn,hk,crypto')
   await expect(multi.getByRole('button', { name: /期货/ })).toBeDisabled()
   await multi.getByRole('button', { name: '清除筛选' }).click()
   await expect(out).toHaveText('无')
@@ -74,11 +75,11 @@ test('DateRangePicker：预设一键选区间、高亮当前预设，打字凑�
   await presets.getByRole('button', { name: '本月' }).click()
   await expect(out).toHaveText('2026-11-01 ~ 2026-11-14')
   await expect(presets).toHaveCount(0)
-  // 起点打成晚于终点（日打 20：先是合法的 02，再成 20）：20 不上报，框标红。
+  // 起点打成晚于终点（日打 20）：20 不上报（值停在上一个合法区间），框标红。UI SDK 的日段凑够两位才上报，中间的 02 不会冒出来。
   const start = area.getByRole('group', { name: '起点' }).first()
   await start.getByRole('spinbutton').last().click()
   await page.keyboard.type('20')
-  await expect(out).toHaveText('2026-11-02 ~ 2026-11-14')
+  await expect(out).toHaveText('2026-11-01 ~ 2026-11-14')
   await expect(area.locator('.k-dt-input[data-invalid]').first()).toBeVisible()
 })
 

@@ -193,6 +193,7 @@ export function SparkAscii({
   const [active, setActive] = useState<number | null>(null)
   const at = interactive && active !== null && isSparkValue(values[active]) ? active : null
   const hoverRef = useRef(onHover)
+  // oxlint-disable-next-line react/refs -- Oxlint 1.97 新增的规则，既有写法照旧放行（#406），逐处整改另开票
   hoverRef.current = onHover
   const reported = useRef<number | null>(null)
   useEffect(() => {

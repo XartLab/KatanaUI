@@ -12,6 +12,7 @@ import {
   TabsContent,
   TabsList,
   TabsTrigger,
+  type MotionPreferenceValue,
   type SideNavGroup,
 } from '../src/index'
 import tokensJson from '../src/tokens-json'
@@ -24,6 +25,7 @@ import { NavDrawer } from './NavDrawer'
 import { PageNav } from './PageNav'
 import { SideRail } from './SideRail'
 import { DemoCopyToast } from './pages/demo-copy'
+import { MotionReviewPanel, ReviewRegion, ReviewToggle, useReviewEnabled } from './MotionReview'
 import { CoveragePage } from './coverage'
 import { RENDERING_ID, RenderingPage } from './rendering'
 import { FOUNDATION_PAGES, FOUNDATION_SECTIONS, FoundationPage, isFoundation } from './foundations'
@@ -66,6 +68,15 @@ const swatchStyle = (theme: string) => ({
 export const themeFromUrl = (): ThemeName => {
   const asked = new URLSearchParams(location.search).get('theme')
   return THEMES.some((theme) => theme.id === asked) ? asked! : 'graphite'
+}
+
+/**
+ * ?motion=reduce|system|full 写到根节点的 data-motion（不写就是默认 full）。给截图环境用：pixelgate 的整页回归带 ?motion=reduce，
+ * 让 DotField、跑马灯、滚动数字这类 JS 动效件跟 #327 之前一样停在静止态（之前靠系统「减少动态效果」，#327 起默认不跟系统）。
+ */
+export const motionFromUrl = (): MotionPreferenceValue | undefined => {
+  const asked = new URLSearchParams(location.search).get('motion')
+  return asked === 'full' || asked === 'reduce' || asked === 'system' ? asked : undefined
 }
 
 const subscribe = (listener: () => void) => {
@@ -207,7 +218,11 @@ function DocBody({ page }: { page: DocPage }) {
         </div>
         <TabsContent value="examples">
           <section className="gal-preview" data-gallery={page.id} aria-label="预览">
-            {Demo ? <Demo /> : null}
+            {Demo ? (
+              <ReviewRegion>
+                <Demo />
+              </ReviewRegion>
+            ) : null}
           </section>
           <UsageSection page={page} />
         </TabsContent>
@@ -382,6 +397,7 @@ export function Docs({ theme, onTheme }: { theme: ThemeName; onTheme: (theme: Th
   const onFoundation = isFoundation(id)
   const pattern = patternById(id)
   const [navOpen, setNavOpen] = useState(true)
+  const reviewing = useReviewEnabled()
   const narrow = useNarrow()
   const [section, setSection] = useState('')
   const body = useRef<HTMLDivElement>(null)
@@ -391,8 +407,17 @@ export function Docs({ theme, onTheme }: { theme: ThemeName; onTheme: (theme: Th
   }, [id])
   const currentNav = onCoverage || onRendering || onFoundation || pattern ? id : shown?.id
   const crumb = currentNav ? crumbOf(currentNav) : null
+  // 整个文档站是浮层的「舞台」（data-overlay-stage，theme/continuity.css）：对话框、抽屉开着时它往后退一点。
+  // 站点跟着窗口滚，缩放中心要落在视口中心而不是整页中间，滚动时把中心写进 --k-stage-origin。
+  const stage = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const place = () => stage.current?.style.setProperty('--k-stage-origin', `50% calc(${window.scrollY}px + 50vh)`)
+    place()
+    window.addEventListener('scroll', place, { passive: true })
+    return () => window.removeEventListener('scroll', place)
+  }, [])
   return (
-    <div className="gal-shell" data-gallery-theme={theme}>
+    <div className="gal-shell" data-gallery-theme={theme} data-overlay-stage ref={stage}>
       {navOpen && !narrow ? (
         <aside className="gal-side">
           <SideRail
@@ -442,6 +467,7 @@ export function Docs({ theme, onTheme }: { theme: ThemeName; onTheme: (theme: Th
             </nav>
             <span className="gal-bar-tag">演示数据</span>
           </div>
+          <ReviewToggle />
           <Select value={theme} onValueChange={(next) => onTheme(next)}>
             <SelectTrigger aria-label="主题" className="gal-theme-select">
               <SelectValue />
@@ -480,6 +506,7 @@ export function Docs({ theme, onTheme }: { theme: ThemeName; onTheme: (theme: Th
       </div>
       {narrow ? <NavDrawer groups={navGroups} current={currentNav} section={section || crumb?.name} /> : null}
       <DemoCopyToast />
+      {reviewing ? <MotionReviewPanel key={id} pageId={id} /> : null}
     </div>
   )
 }

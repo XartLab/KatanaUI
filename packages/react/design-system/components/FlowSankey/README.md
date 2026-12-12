@@ -12,6 +12,7 @@
 
 | 属性 | 类型 | 默认 | 说明 |
 | --- | --- | --- | --- |
+| `loading / error / emptyText / emptyDescription` | `ChartStatusProps` | — | 三种状态（图表契约，#291）；不给 emptyText 时没数据照旧。 |
 | `nodes` | `FlowNode[]` | — | { id, label, column?, color? }。column 全给才按它分列（从 0 起），否则由链路深度定；没有任何链路的节点不画。 |
 | `links` | `FlowLink[]` | — | { id?, source, target, value, kind?: flow \| revaluation, note? }。value 不是正数或指向不存在节点的链路丢掉。kind 默认 flow。 |
 | `labels` | `FlowSankeyLabels` | — | 全部文字：读屏名、两种链路的名字、读数行名、开关、空态与有环的提示。 |
@@ -31,7 +32,7 @@
 // SPDX-License-Identifier: MIT
 import { FlowSankey, type FlowLink, type FlowNode } from '@katana-ui/react/quant'
 
-const NODES: FlowNode[] = [
+export const NODES: FlowNode[] = [
   { id: 'cb', label: '央行', column: 0 },
   { id: 'credit', label: '银行信贷', column: 0 },
   { id: 'banks', label: '银行体系', column: 1 },
@@ -41,7 +42,7 @@ const NODES: FlowNode[] = [
   { id: 'households', label: '居民', column: 3 },
 ]
 
-const LINKS: FlowLink[] = [
+export const LINKS: FlowLink[] = [
   { source: 'cb', target: 'banks', value: 100 },
   { source: 'credit', target: 'banks', value: 200 },
   { source: 'banks', target: 'invest', value: 200 },
@@ -50,7 +51,7 @@ const LINKS: FlowLink[] = [
   { source: 'consume', target: 'households', value: 100 },
 ]
 
-const LABELS = {
+export const LABELS = {
   chart: '示例：资金从来源经通道、用途到受益方的流向',
   flow: '交易流量',
   revaluation: '价格重估',
@@ -88,6 +89,7 @@ export function FlowSankeyUsage() {
 
 ## States
 
+- 图表契约（#291）三种状态：整张图换成同宽高比（viewBox 的比例）的虚线框，盖层在上面；不给 emptyText 时没链路照旧写 labels.empty，有环照旧写 labels.cycle（不算空）。提示框早就是 LcdTooltip；两种链路的图例管的是一类链路，带「显示价格重估」开关，不换成共用图例；没有时间轴与数值轴，不接联动、标注轨道、阈值。
 - 没有选中：全部链路与节点正常亮度；悬停节点时它的上下游亮、其余压暗；悬停链路时只亮它与两端。
 - 钉住节点后离开也保持高亮，直到再点同一个节点、点空白或按 Esc。
 - 价格重估链路是斜纹，不进占比与总量；关掉开关后它整条不参与排布，图上只剩交易流量。

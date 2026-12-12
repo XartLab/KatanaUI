@@ -14,11 +14,19 @@
 | --- | --- | --- | --- |
 | `className` | `string` | — | Extra class name on the card. |
 | `labels` * | `DerivativesLabels` | — | Texts; required, the package carries no language. |
+| `loadingText` | `string` | — | Text next to the loading marker. |
+| `emptyDescription` | `string` | — | Second line of the empty state (the title is labels.empty). |
 | `onPeriodChange` | `(kind: DerivativesKind, period: string) => void` | — | Called with the card's kind and the period just picked. |
 | `formatAmount` | `DerivativesFormats['formatAmount']` | — | Volumes and open interest; defaults to an English compact number. |
 | `formatPrice` | `DerivativesFormats['formatPrice']` | — | Prices and basis; defaults to thousands separators and at most two decimals. |
 | `formatTime` | `DerivativesFormats['formatTime']` | — | A bucket time in milliseconds; defaults to UTC `MM-DD HH:mm`. |
 | `chartHeight` | `number` | — | Height of the plot area in px; 168 by default. |
+| `annotations` | `Omit<AnnotationTrackProps, 'domain'>` | — | Event track under the plot; the domain follows the buckets. |
+| `gaps` | `GapMode` | — | How missing values (null) of the lines are drawn; bars just leave the slot empty. |
+| `loading` | `boolean \| Partial<Record<DerivativesKind, boolean>>` | — | Loading: true for every card, or by kind. |
+| `error` | `Partial<Record<DerivativesKind, ChartErrorInfo>>` | — | Error of a card, by kind. |
+| `thresholds` | `Partial<Record<DerivativesKind, readonly ChartThresholdSpec[]>>` | — | Thresholds of a card, by kind (e.g. |
+| `linkGroup` | `string \| null` | — | Base link group: cards showing the same period link to each other through `${linkGroup}:${period}`. |
 | `data` | `{ [K in DerivativesKind]?: DerivativesData[K] \| null }` | `{}` | The series of each card; a card with no entry (or an empty one) shows its own empty state. |
 | `kinds` | `readonly DerivativesKind[]` | `DERIVATIVES_KINDS` | Which cards to draw and in what order; all six by default. |
 | `periods` | `Partial<Record<DerivativesKind, readonly string[]>>` | — | Period ids each card offers, by kind; the defaults of the card where a kind is missing. |
@@ -41,6 +49,14 @@ kind 决定画法，data 的形状跟着 kind 走（见下面各点的类型）�
 | `formatPrice` | `DerivativesFormats['formatPrice']` | — | Prices and basis; defaults to thousands separators and at most two decimals. |
 | `formatTime` | `DerivativesFormats['formatTime']` | — | A bucket time in milliseconds; defaults to UTC `MM-DD HH:mm`. |
 | `chartHeight` | `number` | — | Height of the plot area in px; 168 by default. |
+| `loading` | `boolean` | — | Loading: the grid stays, no data is drawn; the marker shows only after 200ms. |
+| `loadingText` | `string` | — | Text next to the loading marker. |
+| `error` | `ChartErrorInfo` | — | Error over the plot: title, description, raw error, retry. |
+| `emptyDescription` | `string` | — | Second line of the empty state (the title is labels.empty). |
+| `linkGroup` | `string \| null \| ((period: string \| null) => string \| null)` | — | Link group (lib/link-group): cards and charts of one group share the crosshair time; the others draw the line and write the values in their top-left readout. |
+| `thresholds` | `readonly ChartThresholdSpec[]` | — | Thresholds on the first panel (e.g. |
+| `annotations` | `Omit<AnnotationTrackProps, 'domain'>` | — | Event track under the plot; the domain follows the buckets. |
+| `gaps` | `GapMode` | — | How missing values (null) of the lines are drawn; bars just leave the slot empty. |
 | `className` | `string` | — | Extra class name on the card. |
 | `kind` * | `K` | — | Which card to draw; it decides the shape of `data`. |
 | `data` | `DerivativesData[K] \| null` | — | The series of this card, old to new; missing, empty or all-missing shows the empty state. |
@@ -61,6 +77,7 @@ kind 决定画法，data 的形状跟着 kind 走（见下面各点的类型）�
 | `empty` * | `string` | — | Text of a card with no data. |
 | `plotAria` * | `(title: string, latest: string) => string` | — | Accessible name of a plot: card title plus the latest values, e.g. |
 | `noLatest` * | `string` | — | Said when a card has data but no value of the latest bucket can be read. |
+| `legend` | `ChartLegendLabels` | — | Texts of the shared interactive legend (click hides a series, Alt plus click shows only one). |
 
 ### OpenInterestVolumePoint
 
@@ -201,6 +218,11 @@ export function DerivativesBoardUsage() {
 
 ## States
 
+- 图表契约（#291）三种状态：loading、error 按卡给（看板上 loading 可以是 true 或按 kind 的表），盖在同高的绘图区上，网格照画、不画数据；空态的字仍是 labels.empty（emptyDescription 加一行说明）。
+- 联动：看板默认自带一个组，组名是「组 + 周期」，只有同一周期的卡互相联动（切了周期的那张自动退出）；linkGroup 给 null 关掉，给字符串当看板的组（别的图按 `${linkGroup}:${周期}` 入组）。单卡的 linkGroup 可以是函数 (period) => 组名。联动的一方画线并在左上角写那一刻的全部读数，不出浮窗。
+- 图例：labels.legend 给了文字就换成共用图例（方块色块），点一项隐去那条量、不进提示框与读数，纵轴不跟着重算（免得其余的量跳位），至少留一条；不给照旧是静态的一行。提示框只有 shared（多空比的多、空、比值缺一不可），不设 nearest。
+- thresholds 叠在第一块面板（基差卡是价格那块）；annotations 挂在横轴下（轨名在左侧留白里，跟左轴同宽）；gaps 只管线（柱缺一格就是空一格）。卡的绘图区固定高（chartHeight），不设 fill，变矮三档不适用。
+- 左右轴字留白默认 48px，最长的刻度字（8 位小数的币价）放不下就按字宽加宽；超过 200 根柱时柱之间不留缝（每根不到一像素，留缝会出摩尔纹）。
 - 周期：每张卡自己一组按钮，选中项高亮；资金费率默认近 7 / 14 天，别的卡 5 分钟 / 1 小时 / 1 天（待核对 OKX 的实际档位，用 periods 改）。
 - 空态：没给 data、空序列、序列里全是缺失值，这张卡写 labels.empty，高度与有图时一样，别的卡不受影响。
 - 缺值：折线断开、柱不画，不当零；悬停窗里写「—」。

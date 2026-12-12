@@ -2,14 +2,14 @@
 import { useState } from 'react'
 import { RegimeBand, RegimeStrip, type RegimeSegment, type RegimeState } from '../../src/blocks'
 
-const regimeStates: readonly RegimeState[] = [
+export const regimeStates: readonly RegimeState[] = [
   { id: 'trend', name: '趋势上', color: 1, detail: '47%' },
   { id: 'range', name: '震荡', color: 2, detail: '38%' },
   { id: 'vol', name: '高波下行', color: 4, detail: '11%' },
   { id: 'crisis', name: '危机', color: 7, detail: '4%' },
 ]
 
-const regimeSegments: readonly RegimeSegment[] = [
+export const regimeSegments: readonly RegimeSegment[] = [
   { from: 0, to: 12, state: 'trend' },
   { from: 12, to: 20, state: 'range' },
   { from: 20, to: 26, state: 'vol' },

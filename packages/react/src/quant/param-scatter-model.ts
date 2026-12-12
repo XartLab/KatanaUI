@@ -74,7 +74,11 @@ export type ParamLayout = {
 export function paramLayout(
   points: readonly ParamPoint[],
   frame: ScatterFrame,
-  options: { xDomain?: readonly [number, number]; yDomain?: readonly [number, number] } = {},
+  options: {
+    xDomain?: readonly [number, number]
+    yDomain?: readonly [number, number]
+    ticks?: { x?: number; y?: number }
+  } = {},
 ): ParamLayout {
   const out = scatterLayout(
     [{ id: 'p', label: '', points: points.map((p) => ({ x: p.x, y: p.y, label: p.id })) }],

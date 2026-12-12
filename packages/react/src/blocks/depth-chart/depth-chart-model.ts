@@ -140,3 +140,34 @@ export function depthAt(model: DepthModel, price: number): DepthReading | null {
 export function depthPrices(model: DepthModel): number[] {
   return [...model.bids.map((r) => r.price).toReversed(), ...model.asks.map((r) => r.price)]
 }
+
+/** 价位竖线的字排在第几行：一行 16px，最多这么多行，再挤就叠在最上一行（不再往上占图）。 */
+export const MARKER_LABEL_ROWS = 3
+
+/** 一条价位竖线的字在绘图区里占的横向区间（px）。 */
+export type MarkerLabelBox = {
+  /** 竖线（或边缘记号）的横坐标，px。 */
+  x: number
+  /** 字宽，px。 */
+  width: number
+  /** start：字在线的右边；end：字在线的左边（线靠右时）。 */
+  align: 'start' | 'end'
+}
+
+/**
+ * 价位竖线的字排行（#295 留下的一项）：字写在绘图区底边往上一行（中间价字在顶上、纵轴字在右边留白里，都不碰），
+ * 两条线几乎重合、字会叠在一起时，后来的那个挪到上一行；最多 MARKER_LABEL_ROWS 行。按输入次序排，返回每个的行号（0 是最底下一行）。
+ * 字的区间夹在 [0, plotWidth] 里（贴边时不出图），相邻至少隔 gap。纯函数。
+ */
+export function markerLabelRows(boxes: readonly MarkerLabelBox[], plotWidth: number, gap = 4): number[] {
+  const taken: [number, number][][] = Array.from({ length: MARKER_LABEL_ROWS }, () => [])
+  return boxes.map((box) => {
+    const raw = box.align === 'end' ? box.x - box.width : box.x
+    const from = Math.max(0, Math.min(raw, plotWidth - box.width))
+    const to = from + box.width
+    let row = taken.findIndex((spans) => spans.every(([a, b]) => to + gap <= a || from >= b + gap))
+    if (row === -1) row = MARKER_LABEL_ROWS - 1
+    taken[row]!.push([from, to])
+    return row
+  })
+}
