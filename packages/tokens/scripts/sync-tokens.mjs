@@ -94,7 +94,7 @@ const colorValue = (name, theme) => {
 const swapped = new Set(UPDOWN_SWAPS.flat())
 const everyToken = [...groups, tokens.foundation, tokens.characteristics].flatMap((group) => group.tokens)
 const derived = new Set()
-for (let grew = true; grew; ) {
+for (let grew = true; grew;) {
   grew = false
   for (const token of everyToken) {
     if (swapped.has(token.name) || derived.has(token.name)) continue
@@ -105,9 +105,12 @@ for (let grew = true; grew; ) {
     grew = true
   }
 }
-const tokenValue = (token, theme) => cssValue(token.value && typeof token.value === 'object' ? token.value[theme] : token.value)
+const tokenValue = (token, theme) =>
+  cssValue(token.value && typeof token.value === 'object' ? token.value[theme] : token.value)
 const derivedLines = (theme) =>
-  everyToken.filter((token) => derived.has(token.name)).map((token) => `  --${token.name}: ${tokenValue(token, theme)};`)
+  everyToken
+    .filter((token) => derived.has(token.name))
+    .map((token) => `  --${token.name}: ${tokenValue(token, theme)};`)
 // cn：互换；intl：不互换（原样），用来在 cn 的根下面切回来。两种都带上派生 token。
 const updown = { cn: {}, intl: {} }
 for (const theme of [DEFAULT_THEME, ...THEMES]) {
