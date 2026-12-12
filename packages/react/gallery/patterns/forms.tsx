@@ -46,7 +46,7 @@ function Demo() {
         <FieldLabel>策略名称</FieldLabel>
         <NameInput value={name} onChange={setName} />
         <FieldDescription>最多 40 字。</FieldDescription>
-        {nameError ? <FieldError>{nameError}</FieldError> : null}
+        <FieldError>{nameError}</FieldError>
       </Field>
       <DecimalField label="限价" value={price} onValueChange={setPrice} step="0.5" unit="USDT" />
       <DateTimeInput

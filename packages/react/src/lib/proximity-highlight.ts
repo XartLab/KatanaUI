@@ -98,7 +98,7 @@ export function useProximityHighlight<C extends HTMLElement = HTMLElement>(
         highlight.style.height = `${rect.height}px`
         highlight.style.width = `${rect.width}px`
         highlight.dataset.visible = 'true'
-        void highlight.offsetHeight
+        void highlight.getBoundingClientRect() // 强制回流：先以 instant 落位再开过渡
         delete highlight.dataset.instant
         shown = true
         return

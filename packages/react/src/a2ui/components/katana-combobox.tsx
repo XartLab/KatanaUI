@@ -52,7 +52,7 @@ export const KatanaComboboxApi = {
       searchPlaceholder: CommonSchemas.DynamicString.describe('Hint text in the search box.'),
       emptyText: CommonSchemas.DynamicString.describe('Text shown when the search matches no option.'),
       disabled: CommonSchemas.DynamicBoolean.describe('When true the combobox cannot be opened.').optional(),
-      checks: CommonSchemas.Checkable.shape.checks,
+      '@checks': CommonSchemas.Checkable.shape['@checks'],
       weight: weightSchema,
     })
     .strict(),
@@ -98,7 +98,7 @@ export const KatanaCombobox = createComponentImplementation(KatanaComboboxApi, (
             </ComboboxList>
           </ComboboxContent>
         </Combobox>
-        {errors.length > 0 ? <FieldError>{errors.join(' ')}</FieldError> : null}
+        <FieldError>{errors.join(' ')}</FieldError>
       </Field>
     </Cell>
   )

@@ -60,6 +60,23 @@ export function fundingBars(history: readonly { time: number; rate: number }[]):
   }))
 }
 
+/** One history slot: a missing rate (null, NaN) keeps its slot and is drawn as a gap. 历史的一格：缺值（null、NaN）留着位置画成空格，不挤掉。 */
+export type FundingSlot = { time: number; rate: number | null; tone: Tone | null }
+
+/** 历史的格（#291 缺数据）：每个输入点一格，非有限数的费率是 null；peak 是有值格里绝对值最大的（全空或全 0 为 0）。纯函数。 */
+export function fundingSlots(history: readonly { time: number; rate: number | null }[]): {
+  slots: FundingSlot[]
+  peak: number
+} {
+  let peak = 0
+  const slots = history.map((point) => {
+    const rate = typeof point.rate === 'number' && Number.isFinite(point.rate) ? point.rate : null
+    if (rate !== null) peak = Math.max(peak, Math.abs(rate))
+    return { time: point.time, rate, tone: rate === null ? null : rateTone(rate) }
+  })
+  return { slots, peak }
+}
+
 /** A rate in percent with a sign and fixed decimals: `+0.0100%`. */
 export function formatRate(rate: number, digits = 4): string {
   const at = Number(rate.toFixed(digits))

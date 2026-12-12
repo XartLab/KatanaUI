@@ -28,6 +28,7 @@ describe('RefreshControl', () => {
     expect(html).toContain('10 秒')
     expect(html).toContain('aria-label="立即刷新"')
     expect(html).toContain('09:02:03')
-    expect(html).not.toContain('refresh-countdown')
+    // 倒计时常驻占位（#353）：关着时在，但看不见、读屏不读。
+    expect(html).toMatch(/data-slot="refresh-countdown" aria-hidden="true" class="invisible"/)
   })
 })

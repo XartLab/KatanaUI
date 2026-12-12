@@ -231,7 +231,7 @@ export function ScheduledRuns({
             if (node) cards.current.set(piece.id, node)
             else cards.current.delete(piece.id)
           }}
-          className="k-sched-card"
+          className="k-sched-card k-press"
           data-slot="schedule-card"
           data-id={piece.id}
           data-kind={piece.kind}

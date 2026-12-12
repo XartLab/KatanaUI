@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT
 import { BellRing, XIcon } from 'lucide-react'
-import type { ComponentProps } from 'react'
+import { useImperativeHandle, useLayoutEffect, useRef, type ComponentProps, type Ref } from 'react'
 import { cn } from '../lib/cn.ts'
+import { OVERLAY_EDGE, useOverlayInsets } from '../lib/overlay-room.ts'
 import type { Severity } from '../lib/severity.ts'
 import { Button } from '../primitives/button.tsx'
 
@@ -13,6 +14,7 @@ import { Button } from '../primitives/button.tsx'
 //     皮肤跟弹出菜单同一层（surface-4、7% 白边、同一组阴影），左边一道 2px 强调色条；过渡走 snappy 弹簧（theme/motion.css 的 token）。
 //   ToastIcon、ToastTitle、ToastDescription、ToastClose（label 读屏名由调用方传）、ToastClear（「全部关掉」，文字由调用方传）、
 //   ToastAction（一个文字钮，如「撤销」，文字由调用方传）、ToastCountdown（可选的剩余时间环，剩余比例由调用方传，包里不计时）。
+// 要收拢叠放、悬停展开、滑动关、撤销就地变状态，用外面的 ToastStack（toast-stack.tsx，#195）：它套这些零件，计时与最多条数自己管；不用它时这里的用法一点没变。
 // 出处：样子是原来应用里 shell.css 的 .kc-toast（2026-11-14 搬进包），数值没改。
 // G3：加 tone（lib/severity.ts 的 Severity）：neutral 是原来的样子（色条取主文字色、图标取 --accent），ok / warn / danger 色条与图标都取 --k-status-*-foreground，
 //   跟 Alert、Progress 同一套语气；说明文字从 ink-3 提到 ink-2（console 主题下 ink-3 压在 surface-4 上只有 4.45:1，a11y 已知违规里那条）。
@@ -37,11 +39,16 @@ export const TOAST_EXIT_MS = 333
 function ToastViewport({
   className,
   position = 'bottom-right',
+  style,
   ...props
 }: ComponentProps<'div'> & {
   /** Which corner: at the bottom corners new toasts stack upward from the window edge, at the top corners downward. */
   position?: ToastPosition
 }) {
+  // 停在固定栏（带 data-overlay-inset 的吸顶 / 吸底栏）里面：离栏 16px（#382，vibedesign 026）；没有栏就是离窗口边 16px。
+  const insets = useOverlayInsets()
+  const top = position.startsWith('top')
+  const inset = top ? insets.top : insets.bottom
   return (
     <div
       role="region"
@@ -50,6 +57,7 @@ function ToastViewport({
       aria-relevant="additions"
       data-slot="toast-viewport"
       data-position={position}
+      style={inset > 0 ? { [top ? 'top' : 'bottom']: OVERLAY_EDGE + inset, ...style } : style}
       className={cn(
         'group/toasts k-toasts fixed z-60 flex w-[min(340px,calc(100vw-32px))] gap-2 outline-0',
         position.startsWith('top') ? 'top-4 flex-col' : 'bottom-4 flex-col-reverse',
@@ -61,19 +69,49 @@ function ToastViewport({
   )
 }
 
+// 收起时高度一起折叠（#353，列表补位）：closing 的第一帧量出当前高度写成行内 height，再挂 data-collapsing，
+// CSS（theme/motion.css）把高度、上下内边距与边、跟下一条之间的间距一起过渡到 0（--dur-snappy 的弹簧，跟 translate 同一条），
+// 剩下的 toast 跟着连续补位；过渡在 TOAST_EXIT_MS 内播完，调用方再摘节点时已经不占地方，不会一帧跳过去。
+function useCollapseOnClose(phase: ToastPhase, forward: Ref<HTMLDivElement> | undefined) {
+  const ref = useRef<HTMLDivElement | null>(null)
+  // 调用方传的 ref 拿到同一个节点。
+  useImperativeHandle(forward, () => ref.current as HTMLDivElement, [])
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!el) return
+    if (phase !== 'closing') {
+      el.style.removeProperty('height')
+      el.style.removeProperty('--toast-gap')
+      el.removeAttribute('data-collapsing')
+      return
+    }
+    // 量当前的高与视口的行距，先把起点写死，强制一次排版，再挂终点：过渡才有从哪到哪。
+    const gap = el.parentElement ? parseFloat(getComputedStyle(el.parentElement).rowGap) || 0 : 0
+    el.style.height = `${el.getBoundingClientRect().height}px`
+    el.style.setProperty('--toast-gap', `${gap}px`)
+    // oxlint-disable-next-line typescript/no-meaningless-void-operator -- 读一下触发重排或标记已用，void 是有意写的
+    void el.offsetHeight
+    el.setAttribute('data-collapsing', '')
+  }, [phase])
+  return ref
+}
+
 function Toast({
   className,
   phase = 'open',
   tone = 'neutral',
+  ref,
   ...props
 }: ComponentProps<'div'> & {
   /** Tone of the color bar and the icon: neutral (default), ok, warn or danger. Say it in the title too, not only in color. */
   tone?: Severity
-  /** entering is just inserted (draw one frame, then switch to open so the transition has a start); closing is leaving, and the caller removes the node after TOAST_EXIT_MS. */
+  /** entering is just inserted (draw one frame, then switch to open so the transition has a start); closing is leaving (its height folds so the rest slide into place), and the caller removes the node after TOAST_EXIT_MS. */
   phase?: ToastPhase
 }) {
+  const setRef = useCollapseOnClose(phase, ref)
   return (
     <div
+      ref={setRef}
       data-slot="toast"
       data-phase={phase}
       data-tone={tone}
@@ -232,7 +270,7 @@ function ToastCountdown({
         strokeLinecap="round"
         strokeDasharray={COUNTDOWN_LENGTH}
         strokeDashoffset={countdownOffset(remaining)}
-        // linear：它是在「跑」的东西（kubai 011：linear 只给转圈、进度、倒计时）；时长略大于调用方更新的间隔，走起来不抖。
+        // motion-ok: 倒计时环在「跑」，linear 跟时间走（kubai 011：linear 只给转圈、进度、倒计时）；时长略大于调用方更新的间隔，走起来不抖。
         className="stroke-[color:var(--toast-tone,var(--accent))] transition-[stroke-dashoffset] duration-200 ease-linear"
       />
     </svg>
@@ -246,6 +284,7 @@ function ToastClear({ className, ...props }: ComponentProps<'button'>) {
       type="button"
       data-slot="toast-clear"
       className={cn(
+        'k-press',
         'k-toasts-clear k-text-caption cursor-pointer self-end rounded-[var(--radius-overlay)] border border-alpha-white-6 bg-surface-4 px-3 py-1 text-ink-2 hover:text-ink group-data-[position$=left]/toasts:self-start',
         className,
       )}
