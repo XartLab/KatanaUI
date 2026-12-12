@@ -42,3 +42,7 @@
   - _（Breaking：@a2ui 0.17 带进来的、智能体看得到的变化。）_ 检查里的 `regex` 只收 A2UI 的可移植子集（不能用 lookbehind、反向引用、命名组、`\p{...}`，模式最长 256 个码点，嵌套或重叠的无界量词被拒，被检值超过 4096 个码点算不通过）；`length`、`numeric` 至少给一个上下限；函数调用多写未声明的参数被拒；`DynamicBoolean` 属性（如 `disabled`、勾选框与开关的 `value`）按规范转成布尔：只有 `true` 或字符串 `"true"`（不分大小写）、非零数才是真，`null`、缺值、别的字符串都是假；`agentOnly` 的函数不能绑进组件。
   - 目录 JSON 里每个组件不再带 `unevaluatedProperties: false`（上游 0.16 起照已发布的 v1.0 目录这样写），按目录 JSON Schema 校验的一方不会再因多余字段报错；组件自己的 zod schema 仍是严格的，多写字段在渲染时照旧被拒。
   - 宿主要留意：智能体在组件上写的 `@accessibility`，`live`、`hidden` 现在落在 `<a2ui-react-*>` 宿主元素上（`hidden` 同时设 `inert`），`label`、`description` 落在宿主的 `role="group"` 上（Katana 件暂时没有把它转给里面的输入框，输入框的名字仍取自件自己的 `label`）；基础目录并进来的 Row、Column、List、Card、Tabs、Divider、Text 不再把读屏名写在 `<a2ui-basic-*>` 宿主的 `aria-label` 上，改写到里面的语义元素（Row、Column 的宿主带 `role="group"`），按宿主 `aria-label` 取节点的测试要改成按角色与名字取；`MessageProcessor.dispose()` 现在会把所有 surface 一起销毁，要读 surface 的状态须在它之前读。
+### Fixed
+
+- **Omnibox 关上后马上再打开，不再带着上次打的字与作用域标签。** 每次打开都是新的一轮。
+

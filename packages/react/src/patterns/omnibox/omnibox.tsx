@@ -838,6 +838,13 @@ export function OmniboxDialog({ open, onOpenChange, keepOpen = false, onSelect, 
   const descriptionId = useId()
   // 最近的记录放在对话框这一层：每次打开面板都重新挂载，放在面板里关一次就丢了。
   const [recentState, setRecentState] = useState<OmniboxItem[]>([])
+  // 每次打开都是新的一轮：关上的退场还没放完就再打开时，对话框内容不会卸载，用 key 换一轮，上次打的字与标签不带过来。
+  const [session, setSession] = useState(0)
+  const [wasOpen, setWasOpen] = useState(open)
+  if (open !== wasOpen) {
+    setWasOpen(open)
+    if (open) setSession((n) => n + 1)
+  }
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
@@ -863,6 +870,7 @@ export function OmniboxDialog({ open, onOpenChange, keepOpen = false, onSelect, 
           {props.labels.placeholder ?? props.labels.title}
         </DialogDescription>
         <Omnibox
+          key={session}
           {...props}
           recent={props.recent ?? recentState}
           onRecentChange={(next) => {
