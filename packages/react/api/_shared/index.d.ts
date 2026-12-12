@@ -20,7 +20,7 @@ import { Tabs as Tabs$1, TabsList as TabsList$1, TabsPanel, TabsTab } from "@ui-
 import { Toggle as Toggle$1, ToggleGroup as ToggleGroup$1 } from "@ui-sdk/react/toggle";
 import { Tooltip as Tooltip$1, TooltipContent as TooltipContent$1, TooltipTrigger as TooltipTrigger$1 } from "@ui-sdk/react/tooltip";
 import { LinkGroup } from "./uptime-bars.js";
-import "./rating-gauge-model.js";
+import "./symbol-note.js";
 import "./watchlist.js";
 import { Tone } from "./index2.js";
 import { StorageLike } from "./use-persisted-state.js";

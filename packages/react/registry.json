@@ -709,6 +709,11 @@
           "target": "~/src/katana/ui/theme/rating-gauge.css"
         },
         {
+          "path": "src/theme/rating-panel.css",
+          "type": "registry:file",
+          "target": "~/src/katana/ui/theme/rating-panel.css"
+        },
+        {
           "path": "src/theme/reason-group-list.css",
           "type": "registry:file",
           "target": "~/src/katana/ui/theme/reason-group-list.css"
@@ -882,6 +887,11 @@
           "path": "src/theme/symbol-mark.css",
           "type": "registry:file",
           "target": "~/src/katana/ui/theme/symbol-mark.css"
+        },
+        {
+          "path": "src/theme/symbol-note.css",
+          "type": "registry:file",
+          "target": "~/src/katana/ui/theme/symbol-note.css"
         },
         {
           "path": "src/theme/symbol-overview.css",
@@ -5911,6 +5921,26 @@
       ]
     },
     {
+      "name": "rating-panel",
+      "type": "registry:component",
+      "title": "Rating Panel",
+      "description": "摆动指标、汇总、均线三个评级仪表并排（每个就是一个 RatingGauge，分界与指针照 rating-gauge-model），汇总居中放大；上方是调用方给的周期切换（如 1m、5m、15m、1h、4h、1D、1W、1M），每个仪表下写卖出 / 中性 / 买入的个数；悬停或 Tab 到一个仪表，名字那一行换成读数（带正负号两位小数的分数与档位词）。版式照 TradingView 品种页 Technicals 顶部的三个仪表，只取布局与交互；颜色走 Graphite 涨跌色与中性灰，不用 TradingView 蓝。只画不算：分数、个数、档位名都由调用方传。要明细表与枢轴点用 TechnicalRating。",
+      "registryDependencies": [
+        "@katana/cn",
+        "@katana/num",
+        "@katana/rating-gauge",
+        "@katana/rating-gauge-model",
+        "@katana/toggle-group"
+      ],
+      "files": [
+        {
+          "path": "src/quotes/rating-panel.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/quotes/rating-panel.tsx"
+        }
+      ]
+    },
+    {
       "name": "rating-text",
       "type": "registry:component",
       "title": "Rating Text",
@@ -6144,6 +6174,27 @@
           "path": "src/quotes/symbol-mark.tsx",
           "type": "registry:component",
           "target": "~/src/katana/ui/quotes/symbol-mark.tsx"
+        }
+      ]
+    },
+    {
+      "name": "symbol-note",
+      "type": "registry:component",
+      "title": "Symbol Note",
+      "description": "挂在品种行或报价头上的便签：有备注时显示一个 18px 的便签图标，悬停 200ms 或 Tab 到图标先看全文，点一下钉住，钉住后点「编辑」改；没有备注而能编辑时是加号图标，点开直接进编辑。编辑是受控的：件只管草稿，点「保存」或 Ctrl / ⌘ + Enter 时把去掉首尾空白的文字交给 onValueChange，存哪由调用方定，存空字符串就是删掉。浮层是平台原生 popover（顶层，不被表格的滚动与 overflow 裁掉），外观是 k-mat-overlay 材质，位置用 CSS 锚点定位。功能参照 TradingView 自选与品种页的备注，只取交互。",
+      "dependencies": [
+        "lucide-react@1.90.0"
+      ],
+      "registryDependencies": [
+        "@katana/button",
+        "@katana/cn",
+        "@katana/textarea"
+      ],
+      "files": [
+        {
+          "path": "src/quotes/symbol-note.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/quotes/symbol-note.tsx"
         }
       ]
     },
