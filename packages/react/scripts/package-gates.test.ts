@@ -5,9 +5,11 @@ import { HEAP_PER_CYCLE, judge } from '../memleak/judge.ts'
 import {
   budgetFor,
   compareSnapshots,
+  ensureBuilt,
   entryFileName,
   exportedNames,
   judgeSize,
+  logosTypesPath,
   minus,
   shapeLines,
   sourceEntries,
@@ -103,5 +105,29 @@ describe('内存泄漏判定', () => {
   it('没涨、或只涨在上限以内：不算泄漏', () => {
     expect(judge(base, base, 120).leaked).toBe(false)
     expect(judge(base, { ...base, heap: base.heap + 1000 * 120, nodes: base.nodes + 5 }, 120).leaked).toBe(false)
+  })
+})
+
+describe('使用方类型测试前的兄弟包产物（#420）', () => {
+  it('类型入口取自 logos 的 types 出口，经安装好的依赖目录（不写出包路径）', () => {
+    const pkg = {
+      exports: { '.': { 'katana-source': './src/index.ts', types: './lib/index.d.ts', default: './lib/index.js' } },
+    }
+    expect(logosTypesPath(pkg)).toBe('node_modules/@katana-ui/logos/lib/index.d.ts')
+  })
+  it('产物缺了先构建，构建成功才往下跑', () => {
+    const calls: string[] = []
+    const code = ensureBuilt({ exists: () => false, build: () => (calls.push('build'), 0) })
+    expect(calls).toEqual(['build'])
+    expect(code).toBe(0)
+  })
+  it('产物在就不构建', () => {
+    let built = false
+    expect(ensureBuilt({ exists: () => true, build: () => ((built = true), 0) })).toBe(0)
+    expect(built).toBe(false)
+  })
+  it('构建失败或拿不到退出码：非 0，调用方中止', () => {
+    expect(ensureBuilt({ exists: () => false, build: () => 2 })).toBe(2)
+    expect(ensureBuilt({ exists: () => false, build: () => null })).toBe(1)
   })
 })

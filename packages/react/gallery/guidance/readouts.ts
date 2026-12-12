@@ -14,6 +14,30 @@ const readouts: GuidanceMap = {
     avoid: ['要读出具体状态词时用 StatusIcon 或文字，不要只放灯。', '表示未读数用 notification-bell 的角标。'],
     a11y: ['role=img，读屏名取 label；只有灯没有文字时 label 必传。', '颜色不单独传意，旁边写状态文字。'],
   },
+  'freshness-badge': {
+    aliases: ['Data freshness', 'Last updated', 'Staleness indicator', 'Feed status', '数据新鲜度', '更新于'],
+    use: [
+      '格头、面板工具条上标一路数据还新不新鲜：一盏 6px 的灯加「3 秒前」，悬停看来源、刷新周期、最近成功、最近错误。',
+      '五种状态的颜色：实时灯铬绿、字不染；延迟灯与字都是土黄（status warn）；停更灯与字都是玫瑰茜红（status danger）；收盘数据实心的灰点（content tertiary）、次级墨色字；等待数据空心灯、次级墨色字。',
+      '阈值由调用方定，件不内置秒数：一般按数据源的刷新周期算（如两个周期内实时、十个周期内延迟、再久停更），收盘后不论多久都给 closed。',
+      '读数每秒走一格用 useNow：把徽标单独拆成一个小件在里面调用它，每秒只重画这一枚，不牵动整格；几路数据时画最不新鲜的一路，详情里写共几路。',
+      '能重取的来源给 onReload 与 reloadHint（「点一下重新取数」），点一下或 Enter 走调用方的重取；不能重取的不给，徽标只读。',
+      '收盘数据与还没取到时不给 reading，徽标写状态字；什么时候取到的写进详情。',
+      '放在窄处（表格格头、窄工具条）时传 compactText（「59s」「12m」这类数字加单位缩写）：读数放不下时换成它，再放不下只留灯；不要让它截成「59 …」。宽度够的地方不用传。',
+    ],
+    avoid: [
+      '整个数据源断开、重连要告诉全站的，用 system-status。',
+      '只表示在线 / 离线、没有「多久以前」的，用 led 加文字。',
+      '要用户设刷新间隔、看下次倒计时的，用 refresh-control。',
+    ],
+    a11y: [
+      '是一个原生 button：Tab 能到，Enter / Space 触发 onReload；只读时 aria-disabled 但仍在 Tab 次序里，详情卡照样能读。',
+      '读屏名默认是「状态, 读数, 提示」用逗号连起来；要按语言写成一句的传 label（「延迟：12 秒前，点一下重新取数」）。',
+      '详情卡是 Radix 提示框：聚焦或悬停 500ms 出，Esc 收起，经 aria-describedby 读出；里面只放可以错过的补充，状态与读数已在读屏名里。',
+      '五种状态都有字，不只靠颜色；收盘与等待灯的形状也不同（实心灰点与空心环）。',
+      '读数不进 aria-live：每秒变一次，读屏会读个不停。',
+    ],
+  },
   lcd: {
     aliases: ['Stat', 'Metric', 'Readout', 'Display value'],
     use: [

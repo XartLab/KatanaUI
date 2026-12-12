@@ -67,8 +67,38 @@ test('SentimentCycle：读数、昨日差着涨跌色、阶段带用状态语气
   const all = await gauge.locator('.k-regime-band i').count()
   expect(dim).toBeGreaterThan(0)
   expect(dim).toBeLessThan(all)
-  // 空态：传空数组只画一行字。
-  await expect(area.locator('[data-slot="sentiment-cycle"]').nth(1).getByRole('status')).toHaveText('没有情绪数据')
+  // 空态：传空数组只画一行字。按示例框的名字找（#310 在它前面加了 fill 的示例，按位置数会数到那一个）。
+  await expect(area.getByLabel('情绪周期 · 空').getByRole('status')).toHaveText('没有情绪数据')
+})
+
+test('SentimentCycle fill：数据晚到时走势区的高量对，曲线与阈值文字按格子的高排', async ({ page }) => {
+  const area = await open(page, 'sentiment-cycle')
+  const frame = area.getByLabel('情绪周期 · 数据晚到')
+  await expect(frame.getByRole('status')).toHaveText('没有情绪数据')
+  await frame.getByRole('button', { name: '数据到了' }).click()
+  const plot = frame.locator('.k-senti-plot')
+  await expect(plot).toBeVisible()
+  // 走势 SVG 的 viewBox 高 = 走势区实际高（取整），而不是停在 64。
+  await expect
+    .poll(async () => {
+      const box = await plot.boundingBox()
+      const view = await plot.locator('svg').first().getAttribute('viewBox')
+      return box && view ? Number(view.split(' ')[3]) === Math.floor(box.height) && box.height > 64 : false
+    })
+    .toBe(true)
+  // 两条阈值（25、75，量程 0–100，上下各留 6px）的文字相隔 (走势区高 − 12) / 2：按量对的高排；停在 64 只会隔 26。
+  const gap = await plot.evaluate((node) => {
+    const tops = [...node.querySelectorAll('[data-slot="chart-threshold-label"]')].map(
+      (n) => n.getBoundingClientRect().top,
+    )
+    return {
+      count: tops.length,
+      gap: Math.max(...tops) - Math.min(...tops),
+      height: node.getBoundingClientRect().height,
+    }
+  })
+  expect(gap.count).toBe(2)
+  expect(Math.abs(gap.gap - (Math.floor(gap.height) - 12) / 2)).toBeLessThan(3)
 })
 
 test('ThemeHeatMatrix：格子按只数分档着色，方向键走格，Enter 选中', async ({ page }) => {

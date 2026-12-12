@@ -22735,6 +22735,11 @@
       "source": "src/patterns/font-catalog.ts",
       "props": []
     },
+    "FRESHNESS_STATES": {
+      "kind": "value",
+      "source": "src/katana/freshness-badge.tsx",
+      "props": []
+    },
     "FallbackAttempt": {
       "kind": "type",
       "source": "src/blocks/fallback-chain/fallback-model.ts",
@@ -26573,6 +26578,150 @@
     "FormatPrice": {
       "kind": "type",
       "source": "src/quotes/quote-row.ts",
+      "props": []
+    },
+    "FreshnessBadge": {
+      "kind": "component",
+      "source": "src/katana/freshness-badge.tsx",
+      "props": [
+        {
+          "name": "state",
+          "type": "FreshnessState",
+          "required": true,
+          "description": "Freshness state; the caller decides the thresholds (how old counts as delayed or stalled)."
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "required": true,
+          "description": "Text of the state (Live, Delayed, Stalled, Closed, Waiting for data); also the light's accessible name."
+        },
+        {
+          "name": "reading",
+          "type": "string",
+          "required": false,
+          "description": "The reading on the badge, e.g."
+        },
+        {
+          "name": "details",
+          "type": "readonly FreshnessDetail[]",
+          "required": false,
+          "default": "[]",
+          "description": "Rows of the hover card: source, refresh period, last success, last error."
+        },
+        {
+          "name": "onReload",
+          "type": "() => void",
+          "required": false,
+          "description": "Click, Enter or Space asks the caller to fetch again."
+        },
+        {
+          "name": "reloadHint",
+          "type": "string",
+          "required": false,
+          "description": "Hint shown at the bottom of the card and read after the state, e.g."
+        },
+        {
+          "name": "compactText",
+          "type": "string",
+          "required": false,
+          "description": "Short form of the reading for narrow places, e.g."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "description": "Accessible name of the badge; defaults to status, reading and reloadHint joined by \", \"."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra classes for the root element."
+        }
+      ]
+    },
+    "FreshnessBadgeProps": {
+      "kind": "type",
+      "source": "src/katana/freshness-badge.tsx",
+      "props": [
+        {
+          "name": "state",
+          "type": "FreshnessState",
+          "required": true,
+          "description": "Freshness state; the caller decides the thresholds (how old counts as delayed or stalled)."
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "required": true,
+          "description": "Text of the state (Live, Delayed, Stalled, Closed, Waiting for data); also the light's accessible name."
+        },
+        {
+          "name": "reading",
+          "type": "string",
+          "required": false,
+          "description": "The reading on the badge, e.g."
+        },
+        {
+          "name": "details",
+          "type": "readonly FreshnessDetail[]",
+          "required": false,
+          "description": "Rows of the hover card: source, refresh period, last success, last error."
+        },
+        {
+          "name": "onReload",
+          "type": "() => void",
+          "required": false,
+          "description": "Click, Enter or Space asks the caller to fetch again."
+        },
+        {
+          "name": "reloadHint",
+          "type": "string",
+          "required": false,
+          "description": "Hint shown at the bottom of the card and read after the state, e.g."
+        },
+        {
+          "name": "compactText",
+          "type": "string",
+          "required": false,
+          "description": "Short form of the reading for narrow places, e.g."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "description": "Accessible name of the badge; defaults to status, reading and reloadHint joined by \", \"."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra classes for the root element."
+        }
+      ]
+    },
+    "FreshnessDetail": {
+      "kind": "type",
+      "source": "src/katana/freshness-badge.tsx",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "description": ""
+        }
+      ]
+    },
+    "FreshnessState": {
+      "kind": "type",
+      "source": "src/katana/freshness-badge.tsx",
       "props": []
     },
     "FundingBar": {
@@ -38806,6 +38955,11 @@
           "description": "Extra class name on the popup, for app styles and tests to find it."
         }
       ]
+    },
+    "NOW_TICK_MS": {
+      "kind": "value",
+      "source": "src/lib/use-now.ts",
+      "props": []
     },
     "NavigationMenu": {
       "kind": "component",
@@ -56994,6 +57148,13 @@
           "description": "One time (ms) per day, ascending; needed for linkGroup."
         },
         {
+          "name": "fill",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Fill the parent's height: the trend takes the space left after the readout and the side metrics (never below 64px), the side metrics grow to 48px."
+        },
+        {
           "name": "className",
           "type": "string",
           "required": false,
@@ -57148,6 +57309,12 @@
           "type": "readonly number[]",
           "required": false,
           "description": "One time (ms) per day, ascending; needed for linkGroup."
+        },
+        {
+          "name": "fill",
+          "type": "boolean",
+          "required": false,
+          "description": "Fill the parent's height: the trend takes the space left after the readout and the side metrics (never below 64px), the side metrics grow to 48px."
         },
         {
           "name": "className",
@@ -57523,6 +57690,132 @@
       "kind": "component",
       "source": "src/primitives/separator.tsx",
       "props": []
+    },
+    "SequenceNav": {
+      "kind": "component",
+      "source": "src/primitives/sequence-nav.tsx",
+      "props": [
+        {
+          "name": "position",
+          "type": "number | null",
+          "required": true,
+          "description": "Current position, counting from 1; null (or anything outside 1..total) means the current item is not in the sequence."
+        },
+        {
+          "name": "total",
+          "type": "number",
+          "required": true,
+          "description": "How many items the sequence has."
+        },
+        {
+          "name": "onChange",
+          "type": "(position: number) => void",
+          "required": true,
+          "description": "Called with the position the user moved to (always within 1..total)."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": false,
+          "description": "Name of the sequence shown on the left (the list name); truncated with a tooltip when it does not fit."
+        },
+        {
+          "name": "labels",
+          "type": "SequenceNavLabels",
+          "required": true,
+          "description": "All visible and spoken text (required)."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra classes for the root element."
+        }
+      ]
+    },
+    "SequenceNavLabels": {
+      "kind": "type",
+      "source": "src/primitives/sequence-nav.tsx",
+      "props": [
+        {
+          "name": "nav",
+          "type": "string",
+          "required": true,
+          "description": "What screen readers call the navigation, e.g."
+        },
+        {
+          "name": "previous",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name of the previous button."
+        },
+        {
+          "name": "next",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name of the next button."
+        },
+        {
+          "name": "count",
+          "type": "(position: number | null, total: number) => string",
+          "required": true,
+          "description": "The visible count; position is null when the current item is not in the sequence (or the sequence is empty)."
+        },
+        {
+          "name": "previousHint",
+          "type": "string",
+          "required": false,
+          "description": "Tooltip of the previous button, e.g."
+        },
+        {
+          "name": "nextHint",
+          "type": "string",
+          "required": false,
+          "description": "Tooltip of the next button; defaults to `next`."
+        }
+      ]
+    },
+    "SequenceNavProps": {
+      "kind": "type",
+      "source": "src/primitives/sequence-nav.tsx",
+      "props": [
+        {
+          "name": "position",
+          "type": "number | null",
+          "required": true,
+          "description": "Current position, counting from 1; null (or anything outside 1..total) means the current item is not in the sequence."
+        },
+        {
+          "name": "total",
+          "type": "number",
+          "required": true,
+          "description": "How many items the sequence has."
+        },
+        {
+          "name": "onChange",
+          "type": "(position: number) => void",
+          "required": true,
+          "description": "Called with the position the user moved to (always within 1..total)."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": false,
+          "description": "Name of the sequence shown on the left (the list name); truncated with a tooltip when it does not fit."
+        },
+        {
+          "name": "labels",
+          "type": "SequenceNavLabels",
+          "required": true,
+          "description": "All visible and spoken text (required)."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra classes for the root element."
+        }
+      ]
     },
     "SeriesDef": {
       "kind": "type",
@@ -59981,6 +60274,13 @@
           "description": "One time (ms) per point, ascending; needed for linkGroup."
         },
         {
+          "name": "fit",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Stretch the cells to fill the row when there are fewer cells than fit (auto-fit); default keeps the empty tracks (auto-fill)."
+        },
+        {
           "name": "className",
           "type": "string",
           "required": false,
@@ -60129,6 +60429,12 @@
           "type": "readonly number[]",
           "required": false,
           "description": "One time (ms) per point, ascending; needed for linkGroup."
+        },
+        {
+          "name": "fit",
+          "type": "boolean",
+          "required": false,
+          "description": "Stretch the cells to fill the row when there are fewer cells than fit (auto-fit); default keeps the empty tracks (auto-fill)."
         },
         {
           "name": "className",
@@ -76751,6 +77057,11 @@
       "source": "src/cn/move-feed-model.ts",
       "props": []
     },
+    "freshnessTone": {
+      "kind": "function",
+      "source": "src/katana/freshness-badge.tsx",
+      "props": []
+    },
     "fundingBars": {
       "kind": "function",
       "source": "src/blocks/funding-rate/funding-model.ts",
@@ -78460,6 +78771,11 @@
       "source": "src/cn/sentiment-gauge.tsx",
       "props": []
     },
+    "sequenceAt": {
+      "kind": "function",
+      "source": "src/primitives/sequence-nav.tsx",
+      "props": []
+    },
     "setColumnFixed": {
       "kind": "function",
       "source": "src/blocks/data-grid/layout-model.ts",
@@ -79760,6 +80076,11 @@
     "useMotionReduced": {
       "kind": "function",
       "source": "src/lib/motion-preference.tsx",
+      "props": []
+    },
+    "useNow": {
+      "kind": "function",
+      "source": "src/lib/use-now.ts",
       "props": []
     },
     "usePersistedState": {

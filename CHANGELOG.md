@@ -9,11 +9,14 @@
 
 ### Added
 
+- **`SentimentCycle` 加 `fill`，`SmallMultiples` 加 `fit`。** `fill` 让情绪周期在定高的看板格子里撑满高度：走势区吃掉读数与小线图以外的高，小线图跟着长到 48px；`fit` 让张数少于一行能放下的数时把各张拉宽铺满，默认仍留空位、各行同宽。
+
 - **拓展动效 21 件。** 背景：等高线场 `ContourField`、图表地面 `ChartGround`、流体渐变 `FluidGradient`；文字：段码计数 `SegmentCounter`、几何标题 `GeometricTitle`；转场：斜切 `SlashWipe`、卡片离场 `CardExit`、拖拽重排 `DragRipple`；效果：冲击波环 `ShockwaveRing`、锁定框 `TargetLock`、滚动卡片 `ScrollCards`、点阵出图 `DotReveal`、像素生长 `PixelGrow`、生成图加载 `ImageLoading`；表面：景深环 `DepthRing`、书页卡 `BookCard`、消息气泡 `MessageBubble`、拟物按压 `TactilePress`、图标动效卡 `IconMotionCard`、连续圆角 `ContinuousCorners`、液态玻璃 `LiquidGlass`。会动的都跟动效驱动层的时钟走（`freezeMotion()` 能定格、`stepMotion()` 能一帧帧走），减少动态效果时直接到终态；纯 CSS 过渡的几件（段码逐段、卡片离场、按压、拖拽让位）不跟定格。
 - **动效驱动层出口 `@katana-ui/react/motion-driver`。** 组件库里的 anime.js、GSAP、dotLottie、motion 都由同一个时钟推：在自己的测试里 `freezeMotion()` 定格整个动效系统、`stepMotion(16)` 一帧一帧走、`resumeMotion()` 继续；另有动效令牌导出（`toAnime` / `toGsap` / `toCss`）、轨迹比对 `traceTrajectory` / `compareTrajectory` 与容差常量。
 - **雷达图 `RadarChart`。** N 条轴、可叠一个对照多边形；某条轴缺数时在那里断开；容器窄于 240px 或轴少于 3 根时改成一排条形读数。
 - **点阵场 `DotField`。** 一个引擎画所有点阵动效，带预设与图案。
 - **行情场景库 `@katana-ui/react/scenarios`。** 带种子、结果确定的编造行情：A 股封涨停、跌停打开、停牌复牌、跳空、集合竞价、带 ST 的长名字，加密的极小价格、无成交、放量等。`scenario(id, { seed })` 取一份，拿去压自己的面板。
+- **新鲜度徽标 `FreshnessBadge`、序列导航 `SequenceNav` 与 `useNow`。** `FreshnessBadge` 用一盏灯加「n 秒前」说数据新不新，窄处可传短文案、再窄只留灯，详情卡写来源与读取时刻；`SequenceNav` 是「上一只 · n / N · 下一只」，到头停住不循环，计数变宽时按钮不挪位；`useNow` 给这类读数一个共用的秒级时钟。
 - **减少动态效果的开关 `MotionPreference`。** 三档：`full`（默认，不看系统）、`reduce`、`system`（跟系统设置）。减少时弹簧退成 120ms 的淡入与位移，功能不变。
 
 - **实验出口 `@katana-ui/react/labs`：矢量动画 `LottieAnimation`。** 播设计师交付的 Lottie / dotLottie 动画，跟库里别的动效同一个时钟（可一起定格、按帧走）；减少动态效果时停在最后一帧。wasm 默认从 CDN 取，用 `setLottieWasmUrl` 指到自己打包的那份。运行时选型未定，接口会改。
