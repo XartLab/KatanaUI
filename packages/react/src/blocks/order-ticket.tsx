@@ -14,11 +14,18 @@
 // 点档时是否顺带切回限价页签，TradingView 页面没写，待核对；这里不切。
 // 锁住态（#176）：locked 时两个下单钮都灰掉，lockedReason 写在钮下（警示色加锁形图标），两个钮经 aria-describedby 读到它；面板照样算数。
 // 面板只算和显示：账户、费率、合约规格由调用方传，下单是 onSubmit 回调；文字全走 labels。
+// 状态在原位变（#352，文档站「设计决策 · 状态切换」）：报错在下单钮下方撑开（FieldError expand），钮不会被推离光标；
+// 止盈止损用 Collapsible 的测量高度展开（键盘拨开关直接到位）；锁住原因给了就常驻一行（没锁时空着）；submitting 时钮上出转圈（满 300ms 才出、至少留 500ms），
+// 字与宽度不变、不变灰、吞掉再按。下单钮故意没有按下的重量感（gamefeel §2 表最后一行），所以不加 k-press。
 import { Calculator, ChevronDown, CircleHelp, CirclePlus, Layers, Lock } from 'lucide-react'
 import { Fragment, useId, useState } from 'react'
 import { cn } from '../lib/cn.ts'
+import { keyboardInstant } from '../lib/continuity.ts'
+import { useDelayedFlag } from '../lib/delayed-flag.ts'
 import { focusRing } from '../lib/focus.ts'
 import { Button } from '../primitives/button.tsx'
+import { Collapsible, CollapsibleContent } from '../primitives/collapsible.tsx'
+import { FieldError } from '../primitives/field.tsx'
 import { Popover, PopoverContent, PopoverTrigger } from '../primitives/popover.tsx'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../primitives/select.tsx'
 import { Switch } from '../primitives/switch.tsx'
@@ -272,6 +279,9 @@ function figuresFor(
   }
 }
 
+/** 止盈止损用键盘（空格）拨开关时直接到位，指针拨才播展开（lib/continuity.ts）。 */
+const exitsInstant = keyboardInstant('[data-slot="collapsible"]')
+
 /**
  * Order ticket laid out like the OKX perpetual order panel (measured 2026-11-27): open / close, margin mode and leverage cells, limit / market tabs,
  * one shared form (price with BBO, size read as cost, contracts or risk, percent slider, take-profit / stop-loss), a buy and a sell button side by side,
@@ -298,6 +308,7 @@ export function OrderTicket({
   onPriceChange,
   locked = false,
   lockedReason,
+  submitting,
   labels,
   locale,
   onSubmit,
@@ -350,8 +361,13 @@ export function OrderTicket({
   onPriceChange?: (price: string, side: OrderSide) => void
   /** Trading is locked: both submit buttons are disabled, the panel still computes and keeps what was typed. */
   locked?: boolean
-  /** Why trading is locked, written under the buttons and read as their description; shown only while locked. */
+  /** Why trading is locked, written under the buttons and read as their description; shown only while locked, its line kept reserved while unlocked. */
   lockedReason?: string
+  /**
+   * An order is on its way: true for both buttons, or the side being sent. After 300ms a spinner shows in that submit button (kept at least 500ms);
+   * the label and width stay, the button is not greyed out, and another press is swallowed (aria-busy, aria-disabled).
+   */
+  submitting?: boolean | OrderSide
   /** All visible text and accessible names. */
   labels: OrderTicketLabels
   /** BCP 47 tag for number formatting, defaults to the browser language. */
@@ -494,6 +510,13 @@ export function OrderTicket({
 
   const amountUnit = sizingMode === 'quantity' ? instrument.sizeUnit : quote
   const lockedId = `${ids}-locked`
+  // 进行中：照 Button 的 pending（lib/delayed-flag.ts：满 300ms 才出转圈，出了至少留 500ms）。两个钮各算各的。
+  const pendingBuy = submitting === true || submitting === 'buy'
+  const pendingSell = submitting === true || submitting === 'sell'
+  const spinBuy = useDelayedFlag(pendingBuy)
+  const spinSell = useDelayedFlag(pendingSell)
+  const busyOf = (side: OrderSide) => (side === 'buy' ? pendingBuy || spinBuy : pendingSell || spinSell)
+  const spinOf = (side: OrderSide) => (side === 'buy' ? spinBuy : spinSell)
   const exitsId = `${ids}-exits`
   // 问题行：止盈止损共用一份，止损在盈利一侧只会对一个方向成立（空头的止损本来就在上面），所以这类单向的问题不写成一直亮着的红字，
   // 只让对应方向的钮灰掉、钮上挂 title 说明；其余问题（数量太小、超可用、按风险缺止损）两个方向一样，写一行。
@@ -581,7 +604,7 @@ export function OrderTicket({
                 data-slot="ticket-leverage-cell"
                 aria-label={`${labels.leverage} ${leverage}×`}
                 className={cn(
-                  'k-text-body flex h-full min-w-0 cursor-pointer items-center justify-center gap-1.5 border-0 bg-(--ticket-cell) px-2 font-normal text-ink tabular-nums',
+                  'k-press-flat k-text-body flex h-full min-w-0 cursor-pointer items-center justify-center gap-1.5 border-0 bg-(--ticket-cell) px-2 font-normal text-ink tabular-nums',
                   focusRing,
                 )}
               >
@@ -641,7 +664,7 @@ export function OrderTicket({
               aria-label={labels.help}
               onClick={onOpenHelp}
               className={cn(
-                'absolute top-1/2 right-0 flex size-4 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent p-0 text-ink-3 hover:text-ink',
+                'k-press-flat absolute inset-y-0 right-0 my-auto flex size-4 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent p-0 text-ink-3 hover:text-ink',
                 focusRing,
               )}
             >
@@ -741,7 +764,7 @@ export function OrderTicket({
                     aria-label={labels.transfer}
                     onClick={onTransfer}
                     className={cn(
-                      'flex size-4 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent p-0 text-ink hover:text-ink-2',
+                      'k-press-flat flex size-4 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent p-0 text-ink hover:text-ink-2',
                       focusRing,
                     )}
                   >
@@ -768,7 +791,11 @@ export function OrderTicket({
       {closing ? null : (
         // 止盈止损（用户 2026-11-27：方的勾选框丑、排版要重新设计）：标题行右边是拨动开关；展开后
         // 止盈与止损各一个框（标签在框内左边，填法下拉在框内右边，各自选，不占框外的行），框下一行按方向写换出来的触发价，最底下触发价类型与托管方式。
-        <div className="mt-[14px] flex flex-col gap-[10px] border-t border-(color:--k-separable-bold-borderColor) pt-[10px]">
+        // 根上不写 gap：收起时面板卸载，展开时面板里的 pt 跟着高度一起长出来，不先跳出一条缝（#352）。
+        <Collapsible
+          open={exitsShown}
+          className="mt-[14px] flex flex-col border-t border-(color:--k-separable-bold-borderColor) pt-[10px]"
+        >
           <div className="flex h-7 items-center justify-between gap-2">
             <label htmlFor={exitsSwitchId} className="k-text-data cursor-pointer font-semibold text-ink">
               {labels.exits}
@@ -798,142 +825,137 @@ export function OrderTicket({
                 checked={exitsShown}
                 disabled={mode === 'risk'}
                 onCheckedChange={(checked) => setExitsOpen(checked === true)}
+                onKeyDown={exitsInstant.onKeyDown}
+                onPointerDown={exitsInstant.onPointerDown}
               />
             </div>
           </div>
-          {exitsShown ? (
-            <div id={exitsId} className="flex flex-col gap-[10px]">
-              {(['tp', 'sl'] as const).map((kind) => {
-                const id = kind === 'tp' ? takeProfitId : stopLossId
-                const text = kind === 'tp' ? takeProfitText : stopLossText
-                // 框下只写换出来的触发价（按价格填时不写，框里就是）；预计盈亏在下面的明细里有，这里不重复（同屏同一个数只出现一次）。
-                const estimates = sides.map((side) => ({ side, price: exitPriceOf(kind, side) }))
-                const unit = unitOf(kind)
-                const shown = unit !== 'price' && text !== '' && estimates.some((item) => item.price > 0)
-                const unitLabel = (value: ExitUnit) =>
-                  value === 'price' ? (labels.exitUnits?.price ?? quote) : (labels.exitUnits?.[value] ?? value)
-                return (
-                  <div key={kind} className="flex flex-col gap-[4px]">
-                    <BoxInput
-                      id={id}
-                      label={kind === 'tp' ? labels.takeProfit : labels.stopLoss}
-                      slot={kind === 'tp' ? 'ticket-take-profit' : 'ticket-stop-loss'}
-                      prefix={kind === 'tp' ? labels.takeProfit : labels.stopLoss}
-                      suffix={
-                        unitOptions.length > 1 ? (
-                          <Select
-                            value={unit}
-                            onValueChange={(value) => {
-                              setExitUnits((current) => ({ ...current, [kind]: value as ExitUnit }))
-                              if (kind === 'tp') setTakeProfitText('')
-                              else setStopLossText('')
-                            }}
+          <CollapsibleContent id={exitsId} className="flex flex-col gap-[10px] pt-[10px] pb-0">
+            {(['tp', 'sl'] as const).map((kind) => {
+              const id = kind === 'tp' ? takeProfitId : stopLossId
+              const text = kind === 'tp' ? takeProfitText : stopLossText
+              // 框下只写换出来的触发价（按价格填时不写，框里就是）；预计盈亏在下面的明细里有，这里不重复（同屏同一个数只出现一次）。
+              const estimates = sides.map((side) => ({ side, price: exitPriceOf(kind, side) }))
+              const unit = unitOf(kind)
+              const shown = unit !== 'price' && text !== '' && estimates.some((item) => item.price > 0)
+              const unitLabel = (value: ExitUnit) =>
+                value === 'price' ? (labels.exitUnits?.price ?? quote) : (labels.exitUnits?.[value] ?? value)
+              return (
+                <div key={kind} className="flex flex-col gap-[4px]">
+                  <BoxInput
+                    id={id}
+                    label={kind === 'tp' ? labels.takeProfit : labels.stopLoss}
+                    slot={kind === 'tp' ? 'ticket-take-profit' : 'ticket-stop-loss'}
+                    prefix={kind === 'tp' ? labels.takeProfit : labels.stopLoss}
+                    suffix={
+                      unitOptions.length > 1 ? (
+                        <Select
+                          value={unit}
+                          onValueChange={(value) => {
+                            setExitUnits((current) => ({ ...current, [kind]: value as ExitUnit }))
+                            if (kind === 'tp') setTakeProfitText('')
+                            else setStopLossText('')
+                          }}
+                        >
+                          <SelectTrigger
+                            aria-label={`${kind === 'tp' ? labels.takeProfit : labels.stopLoss} · ${labels.exitUnit ?? labels.exits}`}
+                            data-slot={`ticket-${kind}-unit`}
+                            className="k-text-data h-6 w-auto min-w-0 gap-1 rounded-none border-0 bg-transparent px-0 font-normal text-ink-2"
                           >
-                            <SelectTrigger
-                              aria-label={`${kind === 'tp' ? labels.takeProfit : labels.stopLoss} · ${labels.exitUnit ?? labels.exits}`}
-                              data-slot={`ticket-${kind}-unit`}
-                              className="k-text-data h-6 w-auto min-w-0 gap-1 rounded-none border-0 bg-transparent px-0 font-normal text-ink-2"
-                            >
-                              <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent align="end">
-                              {unitOptions.map((value) => (
-                                <SelectItem key={value} value={value}>
-                                  {unitLabel(value)}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                        ) : (
-                          quote
-                        )
-                      }
-                      invalid={
-                        kind === 'sl' &&
-                        sides.every((side) => {
-                          const issue = figures[side].issue
-                          return issue === 'no-stop' || issue === 'stop-wrong-side'
-                        })
-                      }
-                      value={text}
-                      onValueChange={kind === 'tp' ? setTakeProfitText : setStopLossText}
-                    />
-                    {shown ? (
-                      <div
-                        data-slot={`ticket-${kind}-readout`}
-                        className="k-text-caption grid grid-cols-2 gap-2 tabular-nums text-ink-3"
-                      >
-                        {estimates.map(({ side, price: exitPrice }) => (
-                          <span key={side} className={cn('truncate', side === 'sell' && 'text-right')}>
-                            {labels.exitSides?.[side] ?? labels[side]} {exitPrice > 0 ? format.price(exitPrice) : dash}
-                          </span>
-                        ))}
-                      </div>
-                    ) : null}
-                  </div>
-                )
-              })}
-              <div className="flex h-5 items-center justify-between gap-2">
-                {triggerPriceTypes?.length && labels.triggerPrice && labels.triggerPrices && triggerPrice ? (
-                  <Select value={triggerPrice} onValueChange={(value) => setTriggerPrice(value as TriggerPriceType)}>
-                    <SelectTrigger
-                      aria-label={labels.triggerPrice}
-                      data-slot="ticket-trigger-price"
-                      className="k-text-data h-5 w-auto min-w-0 gap-1 rounded-none border-0 bg-transparent px-0 font-normal text-ink-3"
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent align="end">
+                            {unitOptions.map((value) => (
+                              <SelectItem key={value} value={value}>
+                                {unitLabel(value)}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      ) : (
+                        quote
+                      )
+                    }
+                    invalid={
+                      kind === 'sl' &&
+                      sides.every((side) => {
+                        const issue = figures[side].issue
+                        return issue === 'no-stop' || issue === 'stop-wrong-side'
+                      })
+                    }
+                    value={text}
+                    onValueChange={kind === 'tp' ? setTakeProfitText : setStopLossText}
+                  />
+                  {shown ? (
+                    <div
+                      data-slot={`ticket-${kind}-readout`}
+                      className="k-text-caption grid grid-cols-2 gap-2 tabular-nums text-ink-3"
                     >
-                      <span>{labels.triggerPrice}</span>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent align="start">
-                      {triggerPriceTypes.map((value) => (
-                        <SelectItem key={value} value={value}>
-                          {labels.triggerPrices?.[value]}
-                        </SelectItem>
+                      {estimates.map(({ side, price: exitPrice }) => (
+                        <span key={side} className={cn('truncate', side === 'sell' && 'text-right')}>
+                          {labels.exitSides?.[side] ?? labels[side]} {exitPrice > 0 ? format.price(exitPrice) : dash}
+                        </span>
                       ))}
-                    </SelectContent>
-                  </Select>
-                ) : (
-                  <span />
+                    </div>
+                  ) : null}
+                </div>
+              )
+            })}
+            <div className="flex h-5 items-center justify-between gap-2">
+              {triggerPriceTypes?.length && labels.triggerPrice && labels.triggerPrices && triggerPrice ? (
+                <Select value={triggerPrice} onValueChange={(value) => setTriggerPrice(value as TriggerPriceType)}>
+                  <SelectTrigger
+                    aria-label={labels.triggerPrice}
+                    data-slot="ticket-trigger-price"
+                    className="k-text-data h-5 w-auto min-w-0 gap-1 rounded-none border-0 bg-transparent px-0 font-normal text-ink-3"
+                  >
+                    <span>{labels.triggerPrice}</span>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent align="start">
+                    {triggerPriceTypes.map((value) => (
+                      <SelectItem key={value} value={value}>
+                        {labels.triggerPrices?.[value]}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              ) : (
+                <span />
+              )}
+              <span
+                data-slot="ticket-custody"
+                data-custody={stopCustody}
+                className={cn(
+                  'k-text-data',
+                  stopCustody === 'venue' ? 'text-ink-3' : 'text-(color:--k-status-warn-foreground)',
                 )}
-                <span
-                  data-slot="ticket-custody"
-                  data-custody={stopCustody}
-                  className={cn(
-                    'k-text-data',
-                    stopCustody === 'venue' ? 'text-ink-3' : 'text-(color:--k-status-warn-foreground)',
-                  )}
-                >
-                  {labels.custody[stopCustody]}
-                </span>
-              </div>
+              >
+                {labels.custody[stopCustody]}
+              </span>
             </div>
-          ) : null}
-        </div>
+          </CollapsibleContent>
+        </Collapsible>
       )}
-
-      {issueRows.length ? (
-        <div role="alert" data-slot="ticket-issue" className="k-text-caption mt-[8px] flex flex-col text-danger">
-          {issueRows.map(({ side, issue }) => (
-            <span key={side}>
-              {sameIssue ? '' : `${labels[side]}: `}
-              {labels.issues[issue!]}
-            </span>
-          ))}
-        </div>
-      ) : null}
 
       <div role="group" aria-label={labels.side} className="mt-[19px] grid grid-cols-2 gap-2">
         {sides.map((side) => (
+          // motion-ok: 下单钮故意没有按下的重量感（gamefeel §2 表最后一行），不加 k-press。
           <button
             key={side}
             type="button"
             data-slot="ticket-submit"
             data-side={side}
             data-locked={locked || undefined}
+            data-pending={busyOf(side) || undefined}
             disabled={Boolean(figures[side].issue) || locked}
             title={figures[side].issue ? labels.issues[figures[side].issue] : undefined}
+            aria-busy={busyOf(side) || undefined}
+            aria-disabled={busyOf(side) || undefined}
             aria-describedby={locked && lockedReason ? lockedId : undefined}
             onClick={() => {
+              // 进行中吞掉再按（不灰、仍可聚焦，跟 Button 的 pending 一样）。
+              if (busyOf(side)) return
               // 还没填数量：不下单，把光标带到数量框（OKX 在这里弹提示；我们的框已经在上面，指过去就够）。
               if (!figures[side].canSubmit) {
                 document.getElementById(amountId)?.focus()
@@ -955,25 +977,54 @@ export function OrderTicket({
               })
             }}
             className={cn(
-              'h-10 min-w-0 cursor-pointer truncate rounded-full text-[14px] border-0 px-2 font-semibold text-(color:--k-surface-sunken-background)',
-              'transition-[filter,scale] duration-150 disabled:cursor-not-allowed disabled:opacity-45 not-disabled:hover:brightness-110 not-disabled:active:scale-[0.97]',
+              'relative h-10 min-w-0 cursor-pointer truncate rounded-full text-[14px] border-0 px-6 font-semibold text-(color:--k-surface-sunken-background)',
+              'disabled:cursor-not-allowed disabled:opacity-45 not-disabled:hover:brightness-110 aria-busy:cursor-progress',
               side === 'buy' ? 'bg-(--pnl-up)' : 'bg-(--pnl-down)',
               focusRing,
             )}
           >
+            {spinOf(side) ? (
+              // 转圈画在左内边距里（px-6 的 24px 里放 10px），不进文字排版；一圈 900ms 跟 Button 的转圈一样。
+              <span
+                aria-hidden="true"
+                data-slot="ticket-submit-spinner"
+                className="pointer-events-none absolute top-1/2 left-2.5 size-2.5 -translate-y-1/2 animate-[spin_900ms_linear_infinite] rounded-full border-[1.5px] border-current/30 border-t-current"
+              />
+            ) : null}
             {closing ? labels.submitClose[side] : labels.submit[side]}
           </button>
         ))}
       </div>
+      {/* 报错在下单钮下方撑开（#352）：钮不会在光标底下被推走；收起时上一条字跟着高度一起收。 */}
+      <FieldError data-slot={issueRows.length ? 'ticket-issue' : undefined}>
+        {issueRows.length ? (
+          // 钮与报错之间的 6px 写在里面，跟着高度一起长出来；没错时一点不占。
+          <span className="flex flex-col pt-[6px]">
+            {issueRows.map(({ side, issue }) => (
+              <span key={side}>
+                {sameIssue ? '' : `${labels[side]}: `}
+                {labels.issues[issue!]}
+              </span>
+            ))}
+          </span>
+        ) : null}
+      </FieldError>
+      {/* 锁住原因给了就常驻一行（没锁时空着、visibility: hidden），锁上、解锁时下面的读数不跳。 */}
       {locked && lockedReason ? (
         <p
           id={lockedId}
           data-slot="ticket-locked"
-          className="k-text-caption m-0 mt-[6px] flex items-center gap-1 text-(color:--k-status-warn-foreground)"
+          className="k-text-caption m-0 mt-[6px] flex min-h-[1lh] items-center gap-1 text-(color:--k-status-warn-foreground)"
         >
           <Lock aria-hidden="true" className="size-3 shrink-0" />
           {lockedReason}
         </p>
+      ) : lockedReason ? (
+        <p
+          aria-hidden="true"
+          data-slot="ticket-locked-reserve"
+          className="k-text-caption invisible m-0 mt-[6px] min-h-[1lh]"
+        />
       ) : null}
 
       <dl data-slot="ticket-summary" aria-live="polite" className="m-0 mt-[3px] flex flex-col">
@@ -1031,7 +1082,7 @@ export function OrderTicket({
             type="button"
             onClick={onOpenCalculator}
             className={cn(
-              'flex cursor-pointer items-center gap-1 border-0 bg-transparent p-0 text-ink hover:text-ink-2 whitespace-nowrap',
+              'k-press-flat flex cursor-pointer items-center gap-1 border-0 bg-transparent p-0 text-ink hover:text-ink-2 whitespace-nowrap',
               focusRing,
             )}
           >
@@ -1044,7 +1095,7 @@ export function OrderTicket({
             type="button"
             onClick={onOpenPositionBuilder}
             className={cn(
-              'flex cursor-pointer items-center gap-1 border-0 bg-transparent p-0 text-ink hover:text-ink-2 whitespace-nowrap',
+              'k-press-flat flex cursor-pointer items-center gap-1 border-0 bg-transparent p-0 text-ink hover:text-ink-2 whitespace-nowrap',
               focusRing,
             )}
           >

@@ -14,6 +14,7 @@ const forms: GuidanceMap = {
       '按钮等一次请求（约 0.3 到 3 秒）用 pending：在按钮原地说，字与宽度不变；pending 满 300ms 才出转圈、出了至少留 500ms（useDelayedFlag，数值在 lib/delayed-flag.ts：PENDING_DELAY_MS、PENDING_MIN_MS），300ms 内结束的不出；不灰整页，不再叠别的加载指示。出处：kubai Vibe Design Tips 017。',
       '按钮自己的图标就是动作（刷新、同步）：加 spinIcon，按下立刻转那颗图标（不等 300ms、不另出转圈），至少转一整圈（640ms），停在整圈上。',
       '进行中的结果由调用方说：成功、失败用 toast 或行内状态（Button 不管），失败要用户处理的事留在原处并给重试。',
+      'dot-morph 的点宽高固定 8 × 8，悬停只动 scaleY 到 2（--dur-snappy），按钮宽度与字的位置不变。',
     ],
     avoid: ['不可撤销的动作（全平、全撤）改用 HoldToConfirm。', '只在两三个选项里切换，用 ToggleGroup。'],
     a11y: [
@@ -46,6 +47,7 @@ const forms: GuidanceMap = {
       '读屏名来自触发器上的 aria-label 或关联的 Label。',
       '当前项在列表里加粗并带勾，不只靠颜色。',
       '禁用的触发器与单项读作「不可用」。',
+      '列表离触发器 8px、离视窗四边 ≥ 16px，放不下先翻转、再平移，超长时限高内部滚动、截断的一边渐隐（浮层避让，见「设计决策 · 浮层避让」）。',
     ],
   },
   'multi-select': {
@@ -67,7 +69,7 @@ const forms: GuidanceMap = {
     use: ['设置页里独立的开关式选项，如「启用声音提醒」。', '多条记录里批量勾选。', '同意条款这类需要显式确认的项。'],
     avoid: ['立即生效的开关用 Switch。', '互斥的几项用 ToggleGroup。'],
     a11y: [
-      'Radix Checkbox：role=checkbox，状态在 aria-checked，读屏读「已选中 / 未选中」。',
+      'UI SDK Checkbox：role=checkbox，状态在 aria-checked，读屏读「已选中 / 未选中」。',
       '读屏名来自旁边关联的 Label，没有文字时必须传 aria-label。',
       '选中画的是一块方块（或描边的勾），状态同时由 aria-checked 传达，不只靠颜色；半选是 aria-checked=mixed。',
       'aria-invalid 时边框变危险色。',
@@ -87,7 +89,7 @@ const forms: GuidanceMap = {
     use: ['委托类型、买卖方向这类三五个互斥选项，要一眼看全。', '选项带说明文字时，逐行排开。'],
     avoid: ['选项超过五个换 Select。', '工具条里两三个切换用 ToggleGroup。', '独立的开与关用 Switch 或 Checkbox。'],
     a11y: [
-      'Radix RadioGroup：组 role=radiogroup，每项 role=radio，状态在 aria-checked。',
+      'UI SDK Radio：组 role=radiogroup，每项 role=radio，状态在 aria-checked。',
       '组的读屏名用 aria-label；每项的名字来自旁边的 Label，没有文字时传 aria-label。',
       '方向键移动并选中，Tab 只停在选中项上；选中同时有点的形状变化，不只靠颜色。',
     ],
@@ -136,8 +138,21 @@ const forms: GuidanceMap = {
     use: ['实盘 / 模拟、主题、静音这类有仪式感的单个开关。', '开关状态要靠图标一眼认出（icon 变体）。'],
     avoid: ['设置页成排的开关用 Switch。', '一次性动作不要用开关。'],
     a11y: [
-      'Radix Switch：role=switch，状态在 aria-checked，读屏名取 aria-label（必传）。',
+      'UI SDK Switch：role=switch，状态在 aria-checked，读屏名取 aria-label（必传）。',
       '状态同时由圆钮的位置与形状传达，不只靠颜色。',
+    ],
+  },
+  'motion-preference': {
+    aliases: ['Reduced motion', 'prefers-reduced-motion', 'Quiet mode', '减少动态效果', 'MotionConfig'],
+    use: [
+      '应用设置里给用户一个「动效：完整 / 减少 / 跟随系统」的选项，值直接传给 value。',
+      '没有设置项时不用包它：默认就是 full（用户 2026-12-06 定，默认不减少）。',
+      '件里要按开关分支的 JS 动效用 useMotionReduced()；CSS 读 --k-motion（0 或 1）。',
+    ],
+    avoid: ['不要在件里直接写 @media (prefers-reduced-motion)：那样默认就跟了系统，跟「默认 full」冲突。'],
+    a11y: [
+      '减少时功能一致，只去掉位移与缩放、缩短时长（motion.md §6）；淡入淡出与颜色变化保留，状态仍看得出。',
+      'system 档读系统设置的变化：用户在系统里改了，开着的页面马上跟着变。',
     ],
   },
   'morph-icon': {
@@ -155,7 +170,7 @@ const forms: GuidanceMap = {
     ],
     avoid: ['要点提交才生效的选项用 Checkbox。', '一次性动作用 Button 或 HoldToConfirm。'],
     a11y: [
-      'Radix Switch：role=switch，状态在 aria-checked，读屏读「开 / 关」。',
+      'UI SDK Switch：role=switch，状态在 aria-checked，读屏读「开 / 关」；空格与回车都能拨动（迁移前的 Radix 开关是原生按钮，回车就是点击，保持不变）。',
       '读屏名来自关联的 Label 或 aria-label。',
       '开关状态靠圆钮位置与轨道颜色两个通道一起传达。',
     ],
@@ -178,6 +193,7 @@ const forms: GuidanceMap = {
     avoid: ['选项多于五个用 Select。', '切换页面内容用 Tabs。'],
     a11y: [
       '整组 role=group，每个按钮是 aria-pressed 的开关，读屏读「已按下 / 未按下」。',
+      '键盘：Tab 只停在组里一个按钮上，方向键在按钮间走（UI SDK ToggleGroup，照 WAI-ARIA 的 toolbar 模式；以前每个按钮都是 Tab 停靠点，用户 2026-11-27 接受这个变化，#263），空格选中。',
       '整组的名字要传 aria-label；仅图标的按钮各自传 aria-label。',
       '禁用项读作「不可用」，仍可被读屏浏览到。',
     ],
@@ -266,7 +282,7 @@ const forms: GuidanceMap = {
     use: ['回放起点、报告日期、订单有效期。', '需要精确到分钟，又想直接打字的场合。'],
     avoid: ['选起止两个日期用 DateRangePicker。', '只要时长（如 2 小时 30 分）用 DurationPicker。'],
     a11y: [
-      '基于 react-aria 的 DateField：每一段是独立的可聚焦段，读屏读出段名与值。',
+      '基于 UI SDK 的 DateInput：每一段是独立的可聚焦段，读屏读出段名与值。',
       '日期、时间、日历按钮、日历各有读屏名，由 labels 传入，文案不写死在件里。',
       '日期不合法时按 aria 校验标红，错误随控件读出。',
     ],
@@ -276,9 +292,9 @@ const forms: GuidanceMap = {
     use: ['回放、台账、绩效报告选起止日期。', '常用区间（本周、本月、年初至今）要一键选。'],
     avoid: ['选单个日期用 DateTimeInput。', '要选未来区间（事件日历）时预设不适用。'],
     a11y: [
-      '起点、终点各是一个 react-aria 的分段日期框，读屏名分别取 labels.start、labels.end。',
+      '起点、终点各是一个 UI SDK 的分段日期框，读屏名分别取 labels.start、labels.end。',
       '预设列是 role=group，每项 aria-pressed；「自定义」带 aria-current。',
-      '日历是 react-aria 的 RangeCalendar，翻月按钮有读屏名。',
+      '日历是 UI SDK 的 Calendar（range 模式），翻月按钮有读屏名。',
       '终点早于起点时按 aria 校验标红。',
     ],
   },
@@ -301,18 +317,30 @@ const forms: GuidanceMap = {
   },
   field: {
     aliases: ['Form field', 'FormField (Salt)', 'FormControl (MUI)', '表单项'],
-    use: ['把标签、控件、说明、错误排成一组并接好 ARIA。', '一组相关的字段用 FieldSet 加 FieldLegend 包起来。'],
-    avoid: ['单独一个控件且标签已写在旁边时不必包。', '全局提示用 Alert，不用 FieldError。'],
+    use: [
+      '把标签、控件、说明、错误排成一组并接好 ARIA。',
+      '一组相关的字段用 FieldSet 加 FieldLegend 包起来。',
+      '报错怎么出现（#352）：FieldError 一直写着（children 为空就是没错），默认 reserve="expand"——grid-template-rows 0fr → 1fr 撑开，展开 --dur-snappy（333ms 弹簧）、收起 --dur-exit（120ms），22px 的一行最快一帧约 3.4px；表单行挤、不想让下面动时用 reserve="line"：预留一行（min-height: 1lh），没错时 visibility: hidden，出错下面 0px 位移。',
+    ],
+    avoid: [
+      '单独一个控件且标签已写在旁边时不必包。',
+      '全局提示用 Alert，不用 FieldError。',
+      '不写 {error && <FieldError/>}：条件挂载会在一帧里把下面推开 22px，也放不了收起动画。',
+    ],
     a11y: [
       '点标签聚焦控件；控件用 useFieldControl 拿 id，与标签对上。',
       '说明与错误只在渲染后才写进控件的 aria-describedby，不会指向不存在的 id。',
-      'invalid 时控件 aria-invalid，FieldError 是 role=alert，出现时读屏马上读。',
+      'invalid 时控件 aria-invalid，FieldError 里那段字才挂 role=alert 与 id，出现时读屏马上读；没错时整块 aria-hidden，收完 visibility: hidden。',
       'FieldSet / FieldGroup 是 role=group，组名取 FieldLegend。',
     ],
   },
   'hold-to-confirm': {
     aliases: ['Press and hold button', 'Hold to confirm', '长按确认', '按住确认'],
-    use: ['全平、全撤、停止策略这类不可撤的动作。', '误触代价高、又不想弹对话框的面板。'],
+    use: [
+      '全平、全撤、停止策略这类不可撤的动作。',
+      '误触代价高、又不想弹对话框的面板。',
+      '待命的字与 labels.confirmed 叠在同一格（grid-area: 1 / 1），宽度取较宽的那段，填满前后按钮不变宽、邻居不动。',
+    ],
     avoid: ['可撤销的动作用 Button。', '要先预览内容再确认用 Dialog。'],
     a11y: [
       '原生 button，读屏名取按钮文字。',
@@ -332,7 +360,11 @@ const forms: GuidanceMap = {
   },
   'delete-button': {
     aliases: ['Inline confirm', 'Confirm button', 'Two-step delete', '原地确认'],
-    use: ['删自选、删预警、删模板这类轻量但不可撤的操作。', '列表行内，弹对话框太重。'],
+    use: [
+      '删自选、删预警、删模板这类轻量但不可撤的操作。',
+      '列表行内，弹对话框太重。',
+      '展开是浮层：原位只占 30 × 30，确认 / 取消从右往左长到 86 宽、盖在左邻居上（不透明的浮层底），邻居不动。',
+    ],
     avoid: ['影响全局或资金的动作用 HoldToConfirm。', '确认前需要看详情用 Dialog。'],
     a11y: [
       '静止时是图标按钮，读屏名取 label，aria-expanded 表示是否已展开。',
@@ -368,6 +400,7 @@ const forms: GuidanceMap = {
       '倒计时从 lastRefreshed + interval 算，每秒一格；60 秒以内写 12s，以上写 1:05。',
       '在刷（refreshing）：图标转圈（1.2s 一圈），倒计时不显示，到点不重复调。',
       '标签页隐藏时停（不白拉数据），回到前台已过点就马上刷一次。',
+      '在刷时是 Button 的 spinIcon：按下立刻转刷新图标、至少一整圈、停在整圈，不另出转圈；倒计时常驻占位，在刷或关着时 visibility: hidden，「上次」那段不左右挪。',
     ],
     avoid: ['推送来的实时数据（WebSocket）不需要它：用 live 的连接状态。', '一次性的手动刷新只要一个钮，用 Button。'],
     a11y: [
@@ -412,6 +445,7 @@ const forms: GuidanceMap = {
       'error 状态设 aria-invalid；warning 只换边色，读屏不报无效。',
       '− / + 按钮的读屏名由调用方传 labels（decrease、increase）。',
       '只读、禁用时方向键与按钮都不改值。',
+      '输入法组字时（isComposing 或 keyCode 229）↑ ↓ 不改价，这些键也不传给调用方的 onKeyDown，调用方接 Enter 下单不会被选字误触。',
     ],
   },
   'range-histogram-slider': {
@@ -468,7 +502,11 @@ const forms: GuidanceMap = {
   },
   'power-off-slide': {
     aliases: ['Slide to confirm', 'Swipe to confirm', 'Slide to unlock', 'Slider button'],
-    use: ['全部平仓、清仓、关闭策略这类不可轻易误触的操作。', '鼠标与触屏上想要有手感的确认。'],
+    use: [
+      '全部平仓、清仓、关闭策略这类不可轻易误触的操作。',
+      '鼠标与触屏上想要有手感的确认。',
+      '确认后滑轨不换掉：圆钮停在右头，忙碌字叠在它左边的空当里（淡入 --dur-hover），整件保持 224 × 56，下面的内容不动；回弹走 snappy 弹簧。',
+    ],
     avoid: ['长按确认的用 hold-to-confirm。', '可撤销的小事用 button。'],
     a11y: [
       '圆钮是 role=button，读屏名取 label；Enter 或空格直接确认（键盘与读屏走这条路）。',

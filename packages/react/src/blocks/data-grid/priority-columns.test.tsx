@@ -95,7 +95,7 @@ describe('DataGrid 的列优先级', () => {
     const html = render({ containerWidth: FOUR })
     expect(heads(html)).toEqual(['c0', 'c1', 'c2', 'c3'])
     expect(cells(html)).toEqual(['c0', 'c1', 'c2', 'c3'])
-    expect(html).toContain('class="k-grid-cols-toggle"')
+    expect(html).toContain('class="k-grid-cols-toggle k-press-flat"')
     expect(html).toContain('+4 cols')
     expect(html).toContain('aria-expanded="false"')
     expect(html).toContain('data-columns-hidden="4"')

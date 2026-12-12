@@ -83,18 +83,21 @@ test('ToggleGroup split + tone：选中项整格填涨跌色，换项后颜色�
   await expect(group).toHaveCSS('border-top-width', '0px')
 })
 
-test('Tabs line：文字页签没有药丸底块，当前项下划线随点击换到另一项', async ({ page }) => {
+test('Tabs line：文字页签没有药丸底块，只有一条底线，随点击滑到另一项', async ({ page }) => {
   const area = await open(page, 'tabs')
   const tabs = area.locator('[data-gallery-line]')
   await expect(tabs.locator('[data-slot="tabs-pill"]')).toHaveCount(0)
-  const underline = (name: string) =>
-    tabs.getByRole('tab', { name }).evaluate((el) => getComputedStyle(el, '::after').opacity)
-  expect(await underline('日线')).toBe('1')
-  expect(await underline('周线')).toBe('0')
+  // 底线是一条量出来跟着滑的 tabs-line（连续性 #332），不再每个页签各画一道 ::after。
+  const line = tabs.locator('[data-slot="tabs-line"]')
+  await expect(line).toHaveCount(1)
+  const under = (name: string) =>
+    Promise.all([line.boundingBox(), tabs.getByRole('tab', { name }).boundingBox()]).then(([l, t]) =>
+      Math.abs(l!.x - t!.x),
+    )
+  await expect.poll(() => under('日线')).toBeLessThan(1)
   await tabs.getByRole('tab', { name: '周线' }).click()
   await expect(tabs.getByRole('tab', { name: '周线' })).toHaveAttribute('data-state', 'active')
-  await expect.poll(() => underline('周线')).toBe('1')
-  expect(await underline('日线')).toBe('0')
+  await expect.poll(() => under('周线')).toBeLessThan(1)
   await expect(tabs.getByText('周线的内容')).toBeVisible()
 })
 

@@ -12,6 +12,7 @@
 
 | 属性 | 类型 | 默认 | 说明 |
 | --- | --- | --- | --- |
+| `loading / loadingText / error / emptyDescription` | `ChartStatusProps` | — | 图表契约的三种状态（#289）：加载 200ms 后才出标记、出错带原始错误与重试；空的标题沿用原有的空文字。 |
 | `checks` | `RobustnessCheck[]` | — | { id, name, value, threshold, op, format?, hint? }：op 是 gte / gt / lte / lt；value 为 null 是「未测出」。 |
 | `label / title` | `string / ReactNode` | — | 整组读屏名与标题。 |
 | `labels` | `RobustnessGateLabels` | — | 三列小标题、通过 / 未通过 / 未测出、过门 / 未过门、汇总写法（函数）、空态。 |
@@ -96,6 +97,7 @@ export function RobustnessGateUsage() {
 
 ## States
 
+- 图表契约（#289）：loading / error / 空（labels.empty）盖在判定列表的位置上；加载与出错时不写结论与计数（不知道就不下结论）；行的排布按件自己的宽度（容器查询）。
 - 全部通过：头里「过门」加对勾。
 - 有失败：「未过门」加叉，失败的行写「未通过」。
 - 有未测出：那行写「未测出」，整组不过门。

@@ -142,7 +142,7 @@
 .k-tagcb-toggle svg {
   width: 12px;
   height: 12px;
-  transition: transform 150ms var(--ease-snappy);
+  transition: transform var(--dur-snappy) var(--ease-snappy);
 }
 .k-tagcb[data-open] .k-tagcb-toggle svg {
   transform: rotate(180deg);
@@ -152,7 +152,7 @@
 .k-tagcb-list {
   position: relative;
   box-sizing: border-box;
-  max-height: min(280px, var(--radix-popover-content-available-height, 280px));
+  max-height: min(280px, var(--available-height, 280px));
   padding: 6px;
   overflow-x: hidden;
   overflow-y: auto;

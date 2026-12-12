@@ -1,4 +1,7 @@
 // SPDX-License-Identifier: MIT
+import { AttributionBarsContract, SmallMultiplesContract, SeriesExplorerContract } from './chart-adopt-bl.tsx'
+import { CalendarContract } from './chart-adopt'
+import { BrushChartContract, EquityCurveContract, HorizonChartContract } from './chart-adopt-ts.tsx'
 import { useState } from 'react'
 import { useScrubber } from '../../src/index.ts'
 import {
@@ -101,6 +104,7 @@ export function BrushChartDemo() {
         />
       </div>
       <p className="gal-note">{DEMO_NOTE}</p>
+      <BrushChartContract />
     </>
   )
 }
@@ -216,6 +220,7 @@ export function AttributionBarsDemo() {
         09-18」点阵小标签。品种前是徽标：股票用字母圆标，BTC
         一行用自绘的示意图标演示有图的样子（示意图标，不是真实标志）。
       </p>
+      <AttributionBarsContract />
     </>
   )
 }
@@ -327,6 +332,7 @@ export function CalendarHeatmapDemo() {
         {DEMO_NOTE}场景照设计稿 Calendar 卡：格 34px，日期左上、数值右下、事件点左下（最多 3 个，更多写
         +n），休市日灰底写「休」，今天强调色描边； 收益色是发散色的浅档，只有超月内 80 分位的格用深档，涨跌色不上面积。
       </p>
+      <CalendarContract />
     </>
   )
 }
@@ -376,6 +382,7 @@ export function HorizonChartDemo() {
         三条带：颜色越深值越大，正负用发散色（涨跌色只给右边的数）；共用刻度时行与行可比，各自刻度只看形状。指针所在的那一行出
         LCD 窗。
       </p>
+      <HorizonChartContract />
     </>
   )
 }
@@ -430,6 +437,7 @@ export function SmallMultiplesDemo() {
       <p className="gal-note">
         {DEMO_NOTE}线是 series-1，不按涨跌着色，标题行的数按头尾比上涨跌色；each 看形状，shared 看高低。
       </p>
+      <SmallMultiplesContract />
     </>
   )
 }
@@ -565,6 +573,7 @@ export function SeriesExplorerDemo() {
         {DEMO_NOTE}按月 24 个点（第 10 个月休市，画灰色竖带）；点瓦片展开图面板。第二个例子的第 19 个月有一笔没记的入金
         500，窗口包含它时对账亮琥珀灯并写差额。
       </p>
+      <SeriesExplorerContract />
     </>
   )
 }
@@ -622,6 +631,7 @@ export function EquityCurveDemo() {
         笔平仓，间隔不等，点按各自的时刻摆；基准是一条均匀上行的虚线。拖底下的概览条只看一段，对数轴按需切换。
       </p>
       <LiveEquityCurveDemo />
+      <EquityCurveContract />
     </>
   )
 }

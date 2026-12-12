@@ -81,3 +81,9 @@
 .k-rcal .k-cal-cell[data-selection-start][data-selection-end] {
   border-radius: var(--radius-control);
 }
+/* 选区间还没点终点时，从起点到鼠标或焦点所在日的预览，画得同区间中间的日子。 */
+.k-rcal .k-cal-cell[data-preview]:not([data-selection-start], [data-selection-end]) {
+  background: var(--k-selectable-bold-background);
+  color: var(--k-content-primary-foreground);
+  border-radius: 0;
+}

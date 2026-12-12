@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+import { TraceWaterfallContract } from './chart-adopt-bl.tsx'
 import { FallbackChain, RateLimitPlanner } from '../../src/blocks'
 import { FallbackChainUsage } from '../usage/FallbackChainUsage.tsx'
 import { PlanVsActualUsage } from '../usage/PlanVsActualUsage.tsx'
@@ -28,6 +29,7 @@ export function TraceWaterfallDemo() {
       <Row name="一次重试后成功">
         <TraceWaterfallUsage />
       </Row>
+      <TraceWaterfallContract />
     </>
   )
 }

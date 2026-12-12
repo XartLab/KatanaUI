@@ -83,3 +83,14 @@
 .k-regime-current::before {
   content: '◂ ';
 }
+/* 图表契约（#291）：带外包一层定位盒，加载、空、出错的盖层（chart-state 矮档）盖在带上；联动时带上画十字线，图例里那一刻所处的状态加重。 */
+.k-regime-bandbox {
+  position: relative;
+}
+.k-regime-cross {
+  z-index: 1;
+}
+.k-regime-legend li[data-at] .k-regime-name {
+  color: var(--k-content-primary-foreground);
+  font-weight: 600;
+}

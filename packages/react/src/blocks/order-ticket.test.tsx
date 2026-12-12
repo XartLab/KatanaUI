@@ -166,6 +166,8 @@ describe('OrderTicket 锁住态', () => {
     }
     expect(html).not.toContain('data-slot="ticket-locked"')
     expect(html).not.toContain('Trading lock is on')
+    // 给了原因就常驻一行空着（#352）：锁上、解锁时下面的读数不跳。
+    expect(html).toContain('data-slot="ticket-locked-reserve"')
   })
 
   it('锁住：两个下单钮都灰掉，钮下写一行原因，两个钮经 aria-describedby 读到它；面板照样算数', () => {
@@ -218,5 +220,35 @@ describe('resolveExitPrice', () => {
   it('没张数时盈亏额换不出；价格原样', () => {
     expect(resolveExitPrice({ ...base, contracts: 0, kind: 'tp', side: 'buy', value: 100, unit: 'pnl' })).toBeNaN()
     expect(resolveExitPrice({ ...base, kind: 'tp', side: 'buy', value: 61234.5, unit: 'price' })).toBe(61234.5)
+  })
+})
+
+describe('OrderTicket 状态原位切换（#352）', () => {
+  it('submitting 写那一边：只那个钮 aria-busy，字不变、不灰；另一个钮照常', () => {
+    const html = render({ submitting: 'sell' })
+    const [buy, sell] = tags(html, 'button', 'ticket-submit')
+    expect(attr(sell!, 'aria-busy')).toBe('true')
+    expect(attr(sell!, 'aria-disabled')).toBe('true')
+    expect(sell).not.toMatch(/\sdisabled=""/)
+    expect(attr(buy!, 'aria-busy')).toBeUndefined()
+    expect(html).toContain('Open short')
+  })
+
+  it('submitting 为 true：两个钮都忙', () => {
+    const html = render({ submitting: true })
+    for (const tag of tags(html, 'button', 'ticket-submit')) expect(attr(tag, 'aria-busy')).toBe('true')
+  })
+
+  it('报错写在下单钮下方的 FieldError 里（钮不被推走）；止盈止损包在 Collapsible 里', () => {
+    const html = render({ account: { available: 0.01, fees: { open: 0.0005, close: 0.0005 } } })
+    const submit = html.indexOf('data-slot="ticket-submit"')
+    const issue = html.indexOf('data-slot="ticket-issue"')
+    expect(submit).toBeGreaterThan(-1)
+    expect(issue).toBeGreaterThan(submit)
+    expect(html).toMatch(
+      /<div data-slot="ticket-issue"[^>]*data-reserve="expand"[^>]*data-open="true"[^>]*class="k-field-error/,
+    )
+    expect(html).toContain('role="alert"')
+    expect(html).toContain('data-slot="collapsible"')
   })
 })

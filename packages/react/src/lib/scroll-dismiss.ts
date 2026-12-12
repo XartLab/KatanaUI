@@ -5,7 +5,7 @@
 // 只认「装着锚点的」滚动：浮层自己里面的列表滚、页面上别的不相干的面板滚，都不关。
 // 还要锚点真的被挪动了才关：scroll 事件晚一帧才派发，打开前那一下滚动（点之前 scrollIntoView、平滑滚动的尾巴）
 // 的事件会落在打开之后；拿打开时锚点的位置当基准，没挪就不算。
-import { useEffect, useEffectEvent, useRef, type Ref } from 'react'
+import { createContext, useContext, useEffect, useEffectEvent, useRef, useState, type Ref, type RefObject } from 'react'
 
 /** 锚点挪动多少像素才算被滚走（亚像素的取整抖动不算）。 */
 const MOVED_PX = 1
@@ -37,4 +37,35 @@ export function useScrollDismiss<T extends Element>(open: boolean, close: () => 
 export function assignRef<T>(ref: Ref<T> | undefined, node: T | null): void | (() => void) {
   if (typeof ref === 'function') return ref(node)
   if (ref) ref.current = node
+}
+
+/** 锚点（触发钮或锚点元素）登记在这里，滚动即关看的是装着它的滚动容器。Popover、DropdownMenu、Menubar 共用（#382：菜单外滚动页面，菜单即刻收起）。 */
+export const AnchorContext = createContext<RefObject<Element | null> | null>(null)
+
+/** 把锚点节点同时交给调用方的 ref 与滚动即关的 ref。 */
+export function useAnchorRef<T extends Element>(ref: Ref<T> | undefined) {
+  const anchor = useContext(AnchorContext)
+  return (node: T | null) => {
+    if (anchor) assignRef(anchor, node)
+    return assignRef(ref, node)
+  }
+}
+
+/**
+ * 受控 / 非受控都支持的开合状态，加上滚动即关：给 Radix 的 Root 用（Popover、DropdownMenu）。返回要传给 Root 的 open / onOpenChange，与要放进 AnchorContext 的 anchor。
+ */
+export function useDismissableOpen(
+  openProp: boolean | undefined,
+  defaultOpen: boolean,
+  onOpenChange: ((open: boolean) => void) | undefined,
+  closeOnScroll: boolean,
+) {
+  const [uncontrolled, setUncontrolled] = useState(defaultOpen)
+  const open = openProp ?? uncontrolled
+  const setOpen = (next: boolean) => {
+    if (openProp === undefined) setUncontrolled(next)
+    onOpenChange?.(next)
+  }
+  const anchor = useScrollDismiss<Element>(open, () => setOpen(false), closeOnScroll)
+  return { open, setOpen, anchor }
 }

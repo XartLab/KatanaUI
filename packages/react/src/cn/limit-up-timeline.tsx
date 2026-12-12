@@ -168,14 +168,19 @@ export function LimitUpTimeline({
         </ul>
         {chips.length > 0 && (
           <div className="k-cntl-chips" role="group" aria-label={labels.themeFilter} data-slot="timeline-chips">
-            <button type="button" className="k-cntl-chip" aria-pressed={theme === null} onClick={() => pickTheme(null)}>
+            <button
+              type="button"
+              className="k-cntl-chip k-press"
+              aria-pressed={theme === null}
+              onClick={() => pickTheme(null)}
+            >
               {labels.allThemes}
             </button>
             {chips.map((chip) => (
               <button
                 key={chip.name}
                 type="button"
-                className="k-cntl-chip"
+                className="k-cntl-chip k-press"
                 aria-pressed={theme === chip.name}
                 onClick={() => pickTheme(chip.name)}
               >
@@ -262,7 +267,7 @@ export function LimitUpTimeline({
                           return (
                             <li key={item.code} data-slot="timeline-card" data-code={item.code}>
                               {onSelect ? (
-                                <button type="button" className="k-cntl-card" onClick={() => onSelect(item)}>
+                                <button type="button" className="k-cntl-card k-press" onClick={() => onSelect(item)}>
                                   {body}
                                 </button>
                               ) : (

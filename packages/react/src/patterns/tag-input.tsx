@@ -4,13 +4,19 @@
 // 行为照原件：Enter 或逗号收下草稿，重复的（不分大小写）不收并让已有的那个跳一下；光标在框头时 Backspace 先选中最后一个标签、再按一次才删，← → 在标签间移，
 // Esc 取消选中；点标签是选中它（焦点留在输入框）；离开输入框时把草稿收下。纯逻辑在 tag-input-model.ts（单测）。
 // 相对原件：去掉标签进出与外框高度的弹簧、选中环的滑动（Precision Instrument §2.4：只留直接反馈，重复时的跳一下留着）；
+// 删掉一个标签时后面的标签与输入框平滑补位（#353，照 TaskList：motion 的 layout="position"，snappy 弹簧），不一帧跳过去；
 // 外观换成我们输入框的皮（--k-editable-*，theme/tag-input.css）；读屏播报的话全由 labels 给；
 // 加了粘贴一串（逗号、分号、换行、制表符分开）一次收成几个、normalize（如代码转大写）、validate（不过的不收、框下写原因）、max 封顶、sm 尺寸。
 // 与 AnimatedTags 的分工：AnimatedTags 是在给定的一组里挑；TagInput 是自由输入，标签由用户打出来。
 import { X } from 'lucide-react'
 import { useId, useRef, useState, type ClipboardEvent, type KeyboardEvent, type MouseEvent } from 'react'
+import { motion } from 'motion/react'
 import { cn } from '../lib/cn.ts'
+import { snappy } from '../lib/motion.ts'
 import { commitTags, hasSeparator, tagKeyAction, type TagCommitOptions } from './tag-input-model.ts'
+
+/** 键盘删标签时补位直接到位。 */
+const INSTANT = { duration: 0 }
 
 /** Texts of TagInput (the package ships no text). */
 export type TagInputLabels = {
@@ -79,6 +85,9 @@ export function TagInput({
   const [internal, setInternal] = useState<readonly string[]>(defaultValue)
   const [draft, setDraft] = useState('')
   const [pickedTag, setPickedTag] = useState<string | null>(null)
+  // 补位的过渡：键盘（Backspace）删的直接到位，鼠标点 × 删的走 snappy 弹簧（键盘操作不等动画，#353）。
+  const [keyed, setKeyed] = useState(false)
+  const fill = keyed ? INSTANT : snappy
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState('')
   const inputRef = useRef<HTMLInputElement>(null)
@@ -178,12 +187,16 @@ export function TagInput({
       <div
         ref={boxRef}
         className="k-tagin-box"
+        onKeyDownCapture={() => setKeyed(true)}
+        onPointerDownCapture={() => setKeyed(false)}
         onClick={(event) => {
           if (event.target === event.currentTarget) inputRef.current?.focus()
         }}
       >
         {tags.map((tag, index) => (
-          <span
+          <motion.span
+            layout="position"
+            transition={fill}
             key={tag}
             className="k-tagin-tag"
             data-tag={tag}
@@ -197,15 +210,17 @@ export function TagInput({
               type="button"
               tabIndex={-1}
               disabled={disabled}
-              className="k-tagin-remove"
+              className="k-tagin-remove k-press-flat"
               aria-label={labels.remove(tag)}
               onClick={() => remove(index)}
             >
               <X aria-hidden="true" />
             </button>
-          </span>
+          </motion.span>
         ))}
-        <input
+        <motion.input
+          layout="position"
+          transition={fill}
           ref={inputRef}
           id={inputId}
           className="k-tagin-input"

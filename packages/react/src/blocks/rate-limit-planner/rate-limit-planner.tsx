@@ -261,7 +261,7 @@ export function RateLimitPlanner({
                 {editable && !locked && (
                   <button
                     type="button"
-                    className="k-rlp-remove"
+                    className="k-rlp-remove k-press-flat"
                     aria-label={`${labels.remove} ${run.name}`}
                     onClick={() => remove(run.id)}
                   >

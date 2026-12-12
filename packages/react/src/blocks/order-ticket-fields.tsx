@@ -2,6 +2,7 @@
 // 下单面板的 OKX 版式小件（用户 2026-11-27：「OKX 下单面板，一直没做得一样」）：标签在框上面的填色输入框、框内的价格步进、
 // 框外的「最优价」钮、五个停靠点的比例滑杆、虚下划线的读数行。版式与尺寸量自 2026-11-27 在 okx.com BTCUSDT 永续页的实际截图（深色、300px 宽的面板、放大 1.22 倍），
 // 颜色全落到我们的 token（Graphite），不取 OKX 的色值。只取「长什么样、怎么交互」，实现原创。
+// 框底色由面板根上设的两个变量给（order-ticket.tsx）：--ticket-field: 框底；--ticket-field-hover: 悬停底。
 import { ChevronDown, ChevronUp } from 'lucide-react'
 import { Slider as SliderPrimitive } from 'radix-ui'
 import type { ReactNode } from 'react'
@@ -102,7 +103,7 @@ export function BoxInput({
                 disabled={disabled}
                 aria-label={direction === 1 ? stepper.up : stepper.down}
                 onClick={() => stepper.onStep(direction)}
-                className="flex min-h-0 flex-1 cursor-pointer items-center justify-center border-0 bg-transparent p-0 text-ink-3 hover:text-ink disabled:cursor-not-allowed"
+                className="k-press-flat flex min-h-0 flex-1 cursor-pointer items-center justify-center border-0 bg-transparent p-0 text-ink-3 hover:text-ink disabled:cursor-not-allowed"
               >
                 {direction === 1 ? (
                   <ChevronUp aria-hidden="true" className="size-[11px]" />
@@ -137,7 +138,7 @@ export function BoxButton({
       disabled={disabled}
       onClick={onClick}
       className={cn(
-        'k-text-data box-border h-10 min-w-[81px] shrink-0 cursor-pointer rounded-[var(--radius-control)] border-0 bg-(--ticket-field) px-3 font-normal text-ink transition-[background-color] duration-[120ms]',
+        'k-press-flat k-text-data box-border h-10 min-w-[81px] shrink-0 cursor-pointer rounded-[var(--radius-control)] border-0 bg-(--ticket-field) px-3 font-normal text-ink',
         'not-disabled:hover:bg-(--ticket-field-hover) disabled:cursor-not-allowed disabled:opacity-45',
         focusRing,
         className,
@@ -212,8 +213,9 @@ export function PercentSlider({
             disabled={disabled}
             onClick={() => onValueChange(stop)}
             className={cn(
-              'k-text-caption absolute top-0 cursor-pointer border-0 bg-transparent p-0 text-ink-3 tabular-nums hover:text-ink-2 disabled:cursor-not-allowed',
-              stop === 0 ? '' : stop === 100 ? '-translate-x-full' : '-translate-x-1/2',
+              'k-press-flat k-text-caption absolute top-0 cursor-pointer border-0 bg-transparent p-0 text-ink-3 tabular-nums hover:text-ink-2 disabled:cursor-not-allowed',
+              // 居中用 transform 不用 translate：按下的 2px 下沉写在 translate 上，两者不打架（theme/press.css）。
+              stop === 0 ? '' : stop === 100 ? '[transform:translateX(-100%)]' : '[transform:translateX(-50%)]',
             )}
             style={{ left: stop === 0 ? 0 : stop === 100 ? '100%' : `${stop}%` }}
           >

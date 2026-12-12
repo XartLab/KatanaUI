@@ -76,7 +76,7 @@ export function SystemStatus({
       {onDismiss ? (
         <button
           type="button"
-          className="k-sysstat-close"
+          className="k-sysstat-close k-press-flat"
           aria-label={dismissLabel}
           title={dismissLabel}
           onClick={onDismiss}

@@ -87,6 +87,7 @@ export function ScrambleText({
       first.current = false
       return
     }
+    // oxlint-disable-next-line react/set-state-in-effect -- Oxlint 1.97 新增的规则，既有写法照旧放行（#406），逐处整改另开票
     if (trigger === 'change') play()
     else setDisplay(children)
     // play 读的是 ref 与 props，换文字时才需要重放。
@@ -110,7 +111,9 @@ export function ScrambleText({
       data-scrambling={running ? '' : undefined}
       data-slot="scramble-text"
       onBlur={rest}
+      // oxlint-disable-next-line react/refs -- Oxlint 1.97 新增的规则，既有写法照旧放行（#406），逐处整改另开票
       onFocus={hoverOnly(play)}
+      // oxlint-disable-next-line react/refs -- Oxlint 1.97 新增的规则，既有写法照旧放行（#406），逐处整改另开票
       onPointerEnter={hoverOnly(play)}
       onPointerLeave={rest}
     >
