@@ -67,6 +67,7 @@ const feedback: GuidanceMap = {
       'warn、danger 那一条自带 role=alert（插入即打断播报）；neutral、ok 不带，走视口。',
       'Toast 不抢焦点；「撤销」是普通按钮，Tab 能到，Enter 或空格触发。倒计时环是装饰，aria-hidden，不报剩余秒数。',
       '关闭钮与「全部关掉」的读屏名由调用方传。',
+      '离窗口边 16px；页面上有吸底（或吸顶）固定栏（data-overlay-inset）时停在栏上方（下方）16px，不压住栏（浮层避让，照 vibedesign 026）。',
       '语气（tone）只是色条与图标的颜色，标题里也要写明；说明文字用 ink-2，各主题都过 4.5:1。',
     ],
   },

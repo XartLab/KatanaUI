@@ -3,14 +3,16 @@
 // 拷进来以后归我们改：样子（尺寸、颜色、动效）按 OpenMarket 实测样式与我们的 token 重写（决策记录 0049）。
 import {
   Tooltip as TooltipRoot,
+  TooltipArrow,
   TooltipContent as TooltipPanel,
   TooltipTrigger as TooltipButton,
 } from '@ui-sdk/react/tooltip'
 import { createContext, useContext, type ComponentProps, type ReactNode } from 'react'
 import { cn } from '../lib/cn.ts'
+import { OVERLAY_OFFSET, useOverlayRoom, type Side } from '../lib/overlay-room.ts'
 import { childrenOf, partRender, slotOf } from '../lib/radix-compat.tsx'
 
-// 提示：照 OpenMarket q-tooltip。6px 8px 内边 · 圆角 6 · 最深底 + 细边 · 0 2 10 阴影；没有小箭头。
+// 提示：照 OpenMarket q-tooltip。6px 8px 内边 · 圆角 6 · 最深底 + 细边 · 0 2 10 阴影；默认没有小箭头（arrow 打开后箭头始终对准触发器中心）。离触发器 8px（#382）。
 // 内容里有快捷键键帽（.k-kbd）时压成浅色块：照 OpenMarket 提示里的 kbd。
 // 提示的外观类单独导出一份：应用里有不经过 React 的地方（图表的 Vega 悬停提示）要画同样的框。
 // 悬停时间在这里统一（#251 批 A，kubai Vibe Design Tips 025「悬停时间」）：停 500ms 才出，扫过一排按钮不弹；
@@ -22,6 +24,10 @@ const tooltipContentClass = [
   'shadow-(--k-overlay-tooltip-shadow)',
   '[&_.k-kbd]:border-transparent [&_.k-kbd]:bg-(--k-content-primary-foreground) [&_.k-kbd]:font-semibold [&_.k-kbd]:text-(color:--k-surface-sunken-background)',
 ].join(' ')
+
+/** UI SDK 的 side 还收 start / end / inline-*（跟书写方向走）；择优只按物理四边算，按当前书写方向折成物理边（文档站只用左到右）。 */
+const sideOf = (side: NonNullable<ComponentProps<typeof TooltipPanel>['side']>): Side =>
+  side === 'start' || side === 'inline-start' ? 'left' : side === 'end' || side === 'inline-end' ? 'right' : side
 
 // 行为底座是 UI SDK 的 Tooltip（#263 从 Radix 换来）：邻居之间的「立即出」它自己记（全局，不要 Provider），所以 TooltipProvider 只剩「给里面的提示定默认延迟」，
 // skipDelayDuration 保留这个名字但不再起作用（UI SDK 的预热时长是它自己定的）。
@@ -92,20 +98,44 @@ function TooltipTrigger({
 
 function TooltipContent({
   className,
-  sideOffset = 8,
+  sideOffset = OVERLAY_OFFSET,
   children,
+  arrow = false,
+  ref,
   ...props
-}: Omit<ComponentProps<typeof TooltipPanel>, 'render'>) {
+}: Omit<ComponentProps<typeof TooltipPanel>, 'render'> & {
+  /** Draw a small arrow pointing at the trigger's center; it stays on the center when the tooltip is shifted to fit (#382). 默认没有箭头（OpenMarket 的样子）。 */
+  arrow?: boolean
+}) {
+  // 浮层避让（#382）：离视窗 16、扣固定栏（UI SDK 的 collisionPadding 只收一个数，取四边最大；迁移时为对齐旧截图写的 12 改成 16）；
+  // 方位择优：UI SDK 只在同轴对面翻，打开时量一次，按 pickPlacement 在四个 side × 三个 align 里取第一个放得下的（lib/overlay-room.ts）；
+  // 触发器滚进吸顶栏下面时藏起来。
+  const room = useOverlayRoom<HTMLDivElement>(ref, undefined, props.side === undefined ? 'top' : sideOf(props.side), {
+    detach: true,
+  })
   return (
     <TooltipPanel
       sideOffset={sideOffset}
-      // 离视口边的最小距离：UI SDK 默认 8，迁移前的截图里提示贴边时离边 12（逐像素对过，#269）。
-      collisionPadding={12}
+      collisionPadding={room.edge}
       render={partRender(slotOf(props, 'tooltip-content'), 'div')}
       className={cn(tooltipContentClass, 'pointer-events-none', className)}
       {...props}
+      // 择优的结果压过默认；调用方明确给了 align 就用它的 align。
+      side={room.placement?.side ?? props.side}
+      align={props.align ?? room.placement?.align}
+      ref={room.attach}
     >
-      {children}
+      {arrow
+        ? (state) => (
+            <>
+              {typeof children === 'function' ? children(state) : children}
+              <TooltipArrow
+                render={partRender('tooltip-arrow', 'div')}
+                className="size-2 rotate-45 border-(color:--k-separable-tertiary-borderColor) bg-(--k-surface-sunken-background) data-[side=bottom]:-top-1 data-[side=bottom]:border-t data-[side=bottom]:border-l data-[side=left]:-right-1 data-[side=left]:border-t data-[side=left]:border-r data-[side=right]:-left-1 data-[side=right]:border-b data-[side=right]:border-l data-[side=top]:-bottom-1 data-[side=top]:border-r data-[side=top]:border-b"
+              />
+            </>
+          )
+        : children}
     </TooltipPanel>
   )
 }

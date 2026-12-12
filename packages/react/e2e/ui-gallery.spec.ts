@@ -492,10 +492,10 @@ for (const theme of THEMES) {
       await page.keyboard.press('Enter')
       const menu = page.getByRole('menu')
       await expect(menu).toBeVisible()
-      // 顶层菜单：触发器下方 2px，行 30 高（Graphite 32）。
+      // 顶层菜单：触发器下方 8px（#382 浮层避让，原来 2px），行 30 高（Graphite 32）。
       await settled(page)
       const menuBox = (await menu.boundingBox())!
-      expect(Math.round(menuBox.y - (triggerBox.y + triggerBox.height))).toBe(2)
+      expect(Math.round(menuBox.y - (triggerBox.y + triggerBox.height))).toBe(8)
       const first = menu.getByRole('menuitem', { name: '添加组件' })
       await expect(first).toBeFocused()
       expect(Math.round((await first.boundingBox())!.height)).toBe(graphite ? 32 : 30)
@@ -969,9 +969,14 @@ for (const theme of THEMES) {
       expect([head.height, head['padding-left'], head['column-gap']]).toEqual(
         graphite ? ['56px', '24px', '12px'] : ['50px', '16px', '12px'],
       )
-      expect(await rgba(page, head['border-bottom-color']!)).toEqual(
+      // 标题线（#382 浮层避让）：平时不画，正文滚进标题下面（正文带 data-overlay-fade~=top）才出现，出现时仍是各主题原来的颜色。
+      expect(await rgba(page, head['border-bottom-color']!)).toEqual(await rgba(page, 'rgba(0, 0, 0, 0)'))
+      await dialog.locator('[data-slot="dialog-body"]').evaluate((n) => n.setAttribute('data-overlay-fade', 'top'))
+      const scrolledHead = await css(dialog.locator('[data-slot="dialog-header"]'), ['border-bottom-color'])
+      expect(await rgba(page, scrolledHead['border-bottom-color']!)).toEqual(
         graphite ? await hairline(page) : await rgba(page, 'rgba(255, 255, 255, 0.06)'),
       )
+      await dialog.locator('[data-slot="dialog-body"]').evaluate((n) => n.removeAttribute('data-overlay-fade'))
       // 正文 .k-dlg-body（:672）padding 16 24 24（:676）· gap 8（:679）；脚 .k-dlg-foot（:681）padding 12 16（:687）· gap 8（:684）· 右对齐（:685）· 上边线 6% 白（:688）。
       const body = await css(dialog.locator('[data-slot="dialog-body"]'), [
         'padding-top',
@@ -1617,7 +1622,8 @@ for (const theme of THEMES) {
       await expect(list).toBeVisible()
       await settled(page)
       const pop = (await list.boundingBox())!
-      expect(Math.abs(pop.y - (trigger.y + trigger.height + 2))).toBeLessThan(2)
+      // 离触发器 8px（#382 浮层避让，原来 2px）。
+      expect(Math.abs(pop.y - (trigger.y + trigger.height + 8))).toBeLessThan(2)
       // .k-sel-pop（ui.css 287-300）：4 内边；圆角旧值 7，#256（kubai 004）起 --radius-overlay（Graphite 8、Console 10）；当前项 600（:328）。
       expect(await list.evaluate((n) => getComputedStyle(n).paddingLeft)).toBe('4px')
       expect(await list.evaluate((n) => getComputedStyle(n).borderTopLeftRadius)).toBe(graphite ? '8px' : '10px')

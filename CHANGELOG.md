@@ -25,6 +25,7 @@
 
 ### Changed
 
+- **浮层避让（#382，照 vibedesign 026）。** 弹层、菜单、Select、Tooltip、HoverCard、Combobox、RichPopover 离触发器统一 8px（原来菜单 / Select 2px、Popover 4px），离窗口四边至少 16px（Tooltip 原来 12px）；放不下先翻、再平移、再限高内部滚动，被截断的一边渐隐。页面上的吸顶 / 吸底栏在根元素写 `data-overlay-inset="top"` / `"bottom"`，浮层就不压它，Toast 停在吸底栏上方 16px。触发器滚进吸顶栏下面时浮层跟着藏起来（Popover 关了 `closeOnScroll` 时）。Tooltip 上下都放不下会换到左右；加了可选的 `arrow`。非模态菜单与 Menubar 在页面一滚时收起。Dialog / AlertDialog 四边留 16px（原来 12px），标题下的分隔线只在正文滚进去时出现。图表跟随气泡按自身宽度决定何时翻到光标左边，并有 24px 回差，不在换边处来回抖。调用不用改；离触发器的距离变了，按像素对过位置的截图会变。
 - **动效全部走令牌曲线，motion 不再用物理弹簧（#415）。** `snappy` / `gentle` / `settle` 现在是 `{ type: 'tween', duration, ease }`：同一组弹簧参数解析出的曲线与时长（333 / 497 / 783ms），与 CSS 的 `--ease-*` / `--dur-*`、anime、GSAP 同一条，所以 `freezeMotion()` 定格后继续不再跳。手感变化：从静止起几乎一样；被打断时（悬停移开、展开到一半又收起）从当前位置按新目标重新起算，不再带着原来的速度冲一下，掉头更干脆。跟指针、跟滚动的件（磁吸按钮、倾斜卡片、视差、滚动进度、刻度尺等）与滑动关机的松手仍接速度，用新导出的 `carry(名)`。`DynamicIsland` 的 `bounce` 不再生效。_（Breaking：`snappy` / `gentle` / `settle` 不再带 `stiffness` / `damping` / `mass` / `restDelta`，要参数的直接读 `@katana-ui/tokens/motion.tokens.json`；拿它们配 `useSpring` 的改成 `useFollowValue(源, carry('settle'))`——不要配普通的 `settle`，motion 的跟随会把秒当毫秒、等于不平滑。）_
 - **弹层、折叠、页签的进出场有了方向感。** 弹层从触发它的地方出来、关上时回到那里；浮层升起时底层略往后退；折叠推开下面的内容，中途可以打断；页签切换按方向滑动。
 - **按下统一成下沉 2px。** 有底色的按钮下沉并去掉顶边高光，ghost 只下沉，图标按钮与链接不沉。

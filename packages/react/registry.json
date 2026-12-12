@@ -584,6 +584,11 @@
           "target": "~/src/katana/ui/theme/orders-table.css"
         },
         {
+          "path": "src/theme/overlay-room.css",
+          "type": "registry:file",
+          "target": "~/src/katana/ui/theme/overlay-room.css"
+        },
+        {
           "path": "src/theme/panel-frame.css",
           "type": "registry:file",
           "target": "~/src/katana/ui/theme/panel-frame.css"
@@ -1423,6 +1428,19 @@
       ]
     },
     {
+      "name": "overlay-room",
+      "type": "registry:lib",
+      "title": "Overlay Room",
+      "description": "浮层避让共用的数与钩子：离视窗四边 16px、扣吸顶 / 吸底固定栏、离触发器 8px、限高与渐隐、跟随光标气泡换边的 24px 回差。",
+      "files": [
+        {
+          "path": "src/lib/overlay-room.ts",
+          "type": "registry:lib",
+          "target": "~/src/katana/ui/lib/overlay-room.ts"
+        }
+      ]
+    },
+    {
       "name": "overlay",
       "type": "registry:lib",
       "title": "Overlay",
@@ -1514,7 +1532,7 @@
       "name": "scroll-dismiss",
       "type": "registry:lib",
       "title": "Scroll Dismiss",
-      "description": "非模态浮层的滚动即关：页面或装着锚点的容器把锚点滚走了就关（Popover 用）。",
+      "description": "非模态浮层的滚动即关：页面或装着锚点的容器把锚点滚走了就关（Popover、DropdownMenu、Menubar 用）。",
       "files": [
         {
           "path": "src/lib/scroll-dismiss.ts",
@@ -1861,6 +1879,7 @@
         "@katana/delayed-flag",
         "@katana/link-group",
         "@katana/live",
+        "@katana/overlay-room",
         "@katana/series-geometry",
         "@katana/severity",
         "@katana/truncation-title",
@@ -2169,6 +2188,7 @@
         "@katana/button",
         "@katana/cn",
         "@katana/overlay",
+        "@katana/overlay-room",
         "@katana/radix-compat"
       ],
       "files": [
@@ -2390,7 +2410,8 @@
       "registryDependencies": [
         "@katana/cn",
         "@katana/dialog",
-        "@katana/menu-parts"
+        "@katana/menu-parts",
+        "@katana/overlay-room"
       ],
       "files": [
         {
@@ -2412,7 +2433,8 @@
         "@katana/cn",
         "@katana/menu-kind",
         "@katana/menu-parts",
-        "@katana/overlay"
+        "@katana/overlay",
+        "@katana/overlay-room"
       ],
       "files": [
         {
@@ -2436,6 +2458,7 @@
         "@katana/button",
         "@katana/cn",
         "@katana/overlay",
+        "@katana/overlay-room",
         "@katana/radix-compat"
       ],
       "files": [
@@ -2459,6 +2482,8 @@
         "@katana/menu-kind",
         "@katana/menu-parts",
         "@katana/overlay",
+        "@katana/overlay-room",
+        "@katana/scroll-dismiss",
         "@katana/trigger-morph"
       ],
       "files": [
@@ -2501,6 +2526,7 @@
       ],
       "registryDependencies": [
         "@katana/cn",
+        "@katana/overlay-room",
         "@katana/radix-compat"
       ],
       "files": [
@@ -2610,7 +2636,8 @@
       "registryDependencies": [
         "@katana/cascade-controller",
         "@katana/cn",
-        "@katana/focus"
+        "@katana/focus",
+        "@katana/overlay-room"
       ],
       "files": [
         {
@@ -2632,7 +2659,9 @@
         "@katana/cn",
         "@katana/focus",
         "@katana/menu-parts",
-        "@katana/overlay"
+        "@katana/overlay",
+        "@katana/overlay-room",
+        "@katana/scroll-dismiss"
       ],
       "files": [
         {
@@ -2738,6 +2767,7 @@
         "@katana/cn",
         "@katana/menu-parts",
         "@katana/overlay",
+        "@katana/overlay-room",
         "@katana/radix-compat",
         "@katana/scroll-dismiss"
       ],
@@ -2829,7 +2859,8 @@
       "registryDependencies": [
         "@katana/cn",
         "@katana/focus",
-        "@katana/overlay"
+        "@katana/overlay",
+        "@katana/overlay-room"
       ],
       "files": [
         {
@@ -3081,6 +3112,7 @@
       ],
       "registryDependencies": [
         "@katana/cn",
+        "@katana/overlay-room",
         "@katana/radix-compat"
       ],
       "files": [
@@ -4298,6 +4330,7 @@
       "registryDependencies": [
         "@katana/button",
         "@katana/cn",
+        "@katana/overlay-room",
         "@katana/severity"
       ],
       "files": [
@@ -4403,6 +4436,7 @@
       "registryDependencies": [
         "@katana/cn",
         "@katana/command",
+        "@katana/overlay-room",
         "@katana/popover",
         "@katana/select"
       ],
@@ -5022,6 +5056,7 @@
         "@katana/button",
         "@katana/cn",
         "@katana/overlay",
+        "@katana/overlay-room",
         "@katana/radix-compat"
       ],
       "files": [

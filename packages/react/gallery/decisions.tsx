@@ -787,10 +787,128 @@ function FirstPrinciplesPage() {
   )
 }
 
+// 浮层避让（#382，用户 2026-12-10 指定参照 vibedesign 026「浮层避让」，https://vibedesign.tips/zh/026-overlay-avoidance/ 「这里都说了」）。
+// 数全在 src/lib/overlay-room.ts 一处，各件只用它；几何由 browser/overlay-room.browser.test.tsx 与 src/lib/overlay-room.test.ts 守。
+// #269 把 Popover、Tooltip、HoverCard、RichPopover、Dialog 换成 UI SDK 后在 UI SDK 上重做（#382）：UI SDK 缺的（分边留白、触发器滚走就藏、跨轴择优）在 overlay-room.ts 里补。
+function OverlayRoomPage() {
+  return (
+    <>
+      <Lede>
+        浮层不压边、不盖住触发器、放不下不溢出：可用范围、离触发器的距离、放不下的顺序、跟随光标的换边都是一套数，照
+        vibedesign 026 写成这一页，各件共用，不在件里各写各的。
+      </Lede>
+      <h2>规则与数</h2>
+      <Table
+        head={['规则', '数与做法', '谁管']}
+        rows={[
+          [
+            '可用范围',
+            '视窗四边各内缩 16px（OVERLAY_EDGE）；锚定的浮层（没有背板的：Popover、菜单、Select、Tooltip、HoverCard）再扣吸顶 / 吸底固定栏——栏自己写 data-overlay-inset="top" 或 "bottom"，库量它的高度折进 collisionPadding。触发器就在栏里的，那根栏不扣。Radix 上的件（菜单、Select、Menubar）分边给；UI SDK 上的件（Popover、Tooltip、HoverCard、RichPopover、Combobox）的 collisionPadding 只收一个数，取四边最大——有固定栏时左右也让出同样多，只会离边更远、不会更近。',
+            <Fragment key="cell">
+              <C key="popover" id="popover">
+                Popover
+              </C>
+              、菜单、Select 等都用 useOverlayRoom
+            </Fragment>,
+          ],
+          ['离触发器', '8px（OVERLAY_OFFSET），翻转之后同样。', '各件的 sideOffset 默认值'],
+          [
+            '放不下',
+            '先翻转，再平移（Radix 的 avoidCollisions、UI SDK 的定位都是这个顺序），再限高：max-height 取可用高度（Radix 的 --radix-popper-available-height、UI SDK 的 --available-height，都已扣边距与固定栏；UI SDK 的不继承，内容上转存一份会继承的 --k-overlay-room 给里面的列表），内部滚动，被截断的那一边渐隐 16px（mask-image，只在内容真的溢出、还没滚到那头时出现）。',
+            '菜单、右键、级联、Select、Combobox、Popover、HoverCard',
+          ],
+          [
+            '菜单外滚动页面',
+            '装着触发器的页面或容器一滚，菜单即刻收起（模态菜单 Radix 本来就锁了滚动，这条管 modal={false} 的与菜单栏）。',
+            <Fragment key="cell">
+              <C key="dropdown-menu" id="dropdown-menu">
+                DropdownMenu
+              </C>
+              、Menubar
+            </Fragment>,
+          ],
+          [
+            '弹窗',
+            '上下左右各留 16px；标题栏与操作行固定，正文自己滚；正文滚进标题下面才出现标题底下那条 1px 分隔线，滚回顶就收掉。',
+            <Fragment key="cell">
+              <C key="dialog" id="dialog">
+                Dialog
+              </C>
+              、
+              <C key="alert-dialog" id="alert-dialog">
+                AlertDialog
+              </C>
+            </Fragment>,
+          ],
+          [
+            'Tooltip',
+            '打开时量一次内容（UI SDK 跟 Radix 一样只在同轴对面翻，跨轴择优由 pickPlacement 补，等内容进了顶层、有了尺寸再量）：按偏好的 side → 对面 → 两个侧轴的次序，选第一个放得下的 side（再选 center / start / end 里不用平移的 align），四边都放不下就选可见面积最大的；放得下但偏了的沿边平移。开 arrow 后平移时箭头仍对准触发器中心。',
+            <C key="tooltip" id="tooltip">
+              Tooltip
+            </C>,
+          ],
+          [
+            '跟随光标的图表气泡',
+            '默认在光标右边（让出光标）；光标右侧剩余不够放下气泡再加 16px 才翻到左边（换边线按气泡实际宽算，不是固定一半）；换回右边要多退 24px（FOLLOW_HYSTERESIS，回差），光标在换边线上来回不抖。图表里的气泡用 LcdTooltip 的 side="auto"，不要自己写 x > 一半 ? 左 : 右。',
+            'LcdTooltip（followLine、followSide 是纯函数）',
+          ],
+          [
+            'Toast',
+            '停在底部固定栏上方 16px（没有栏就离窗口底 16px）；顶部的角同理离吸顶栏下沿 16px。',
+            <C key="toast" id="toast">
+              Toast
+            </C>,
+          ],
+          [
+            '触发器滚走',
+            '触发器滚进吸顶栏下面（或滚出视窗）时，非模态浮层同步隐藏，滚回来再出现：Radix 上用 hideWhenDetached，UI SDK 没有这一项，由 useOverlayRoom 的 detach 量触发器、写 data-overlay-detached（visibility: hidden）。判法只扣固定栏、不扣 16px 边距，贴边的小按钮不会被误藏。默认的 Popover 在滚动时直接收起（closeOnScroll）。',
+            '非模态浮层',
+          ],
+        ]}
+      />
+      <h2>怎么接</h2>
+      <ul className="gal-list">
+        <li>
+          新的浮层件：内容上放 <code>useOverlayRoom()</code> 给的 ref 与留白——Radix 的件用分边的{' '}
+          <code>collisionPadding</code>，UI SDK 的件用一个数的 <code>edge</code>，并传 <code>{'{ detach: true }'}</code>
+          补上「触发器滚走就藏」；sideOffset 默认取 <code>OVERLAY_OFFSET</code>，限高用可用高度（Radix{' '}
+          <code>--radix-popper-available-height</code>、UI SDK <code>--available-height</code>）加 <code>k-fade</code>{' '}
+          类，不另写数。
+        </li>
+        <li>
+          页面上的吸顶 / 吸底栏：根元素加 <code>data-overlay-inset="top"</code> 或 <code>"bottom"</code>{' '}
+          就登记了，库会随它的高度重算。
+        </li>
+        <li>验收分两份：几何（能算的，browser/overlay-room.browser.test.tsx）与视觉手感（用户亲手看）。</li>
+      </ul>
+      <h2>跟旧规则不同与待用户定</h2>
+      <ul className="gal-list">
+        <li>
+          菜单、Select、Combobox 离触发器原来是 2px、Popover 4px，统一成 8px（Tooltip、HoverCard 换 UI SDK 时已是
+          8px）。
+        </li>
+        <li>Tooltip 离视窗边原来是 12px（换 UI SDK 时为对齐旧截图定的），改成 16px，跟别的浮层一样。</li>
+        <li>
+          二级菜单离父菜单仍是
+          2px：它跟父菜单是接在一起的两层（级联的安全三角按它算），不是「离触发器」。待用户定要不要也改成 8px。
+        </li>
+        <li>右键菜单开在指针处，没有触发器，不适用 8px；其余（边距、固定栏、限高、渐隐）照常。</li>
+        <li>
+          Tooltip 默认仍没有箭头（OpenMarket 的样子）；「平移时箭头对准中心」只在开了 arrow
+          时有意义。待用户定默认要不要画。
+        </li>
+        <li>标题底下的线原来一直画着，现在平时不画、滚进去才出现，所有 Dialog 的截图会变；待用户看。</li>
+        <li>侧边抽屉（Sheet）贴着窗口边，不属于锚定浮层，不套 16px 边距。</li>
+      </ul>
+    </>
+  )
+}
+
 export const DECISION_PAGES = {
   'first-principles': { title: '第一性原理', section: 'decisions', Body: FirstPrinciplesPage },
   'choosing-chart': { title: '选图', section: 'decisions', Body: ChoosingChartPage },
   'choosing-container': { title: '读数、卡片还是表', section: 'decisions', Body: ChoosingContainerPage },
   'choosing-overlay': { title: '弹层怎么选', section: 'decisions', Body: ChoosingOverlayPage },
   'state-changes': { title: '状态切换', section: 'decisions', Body: StateChangesPage },
+  'overlay-room': { title: '浮层避让', section: 'decisions', Body: OverlayRoomPage },
 } as const

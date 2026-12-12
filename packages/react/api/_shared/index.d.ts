@@ -321,7 +321,7 @@ declare function AlertDialogPortal({ children }: {
 declare function AlertDialogOverlay({ className, ...props }: Omit<ComponentProps<typeof AlertDialogBackdrop>, 'render'>): import("react").JSX.Element;
 /**
  * 确认对话框本体。size：default 与 Dialog 同宽（560，OpenMarket 高级设置实测）；sm 是 320，取 shadcn alert-dialog 的 sm 尺寸（max-w-xs），
- * 给一句话就说得清的确认（删一行、撤一张单）。窄屏两档都留 12 边。
+ * 给一句话就说得清的确认（删一行、撤一张单）。窄屏两档四边都留 16（#382 浮层避让）。
  * 关闭后焦点：有触发器回触发器；由代码打开的回到打开前拿着焦点的元素（UI SDK 的 finalFocus 默认）。
  */
 declare function AlertDialogContent({ className, overlayClassName, size, onOpenAutoFocus, onCloseAutoFocus, onEscapeKeyDown, forceMount, asChild, children, ...props }: Omit<ComponentProps<typeof AlertDialogContent$1>, 'render' | 'children' | 'initialFocus' | 'finalFocus' | 'keepMounted' | 'inline'> & CompatContent & {
@@ -438,8 +438,8 @@ declare function CommandSeparator({ className, alwaysRender, ...props }: Compone
 }): import("react").JSX.Element | null;
 declare function CommandItem({ className, ...props }: ComponentProps<typeof Command$1.Item>): import("react").JSX.Element;
 declare function CommandShortcut({ className, ...props }: ComponentProps<'span'>): import("react").JSX.Element;
-/** 可用高度取 Radix Popper 给的 --radix-popper-available-height（菜单、弹层内容都继承得到）。 */
-export declare const menuContainerClass = "k-pop k-mat-overlay k-text-body z-50 max-h-[min(var(--radix-popper-available-height,var(--available-height)),calc(100dvh-16px))] min-w-[180px] overflow-x-hidden overflow-y-auto p-1.5 leading-none text-(color:--k-content-body-foreground) outline-0";
+/** 可用高度取 Radix Popper 给的 --radix-popper-available-height（Radix 菜单）或 UI SDK 写在内容上的 --available-height（Popover 的 menu 皮肤），都已扣 16px 边距与固定栏（lib/overlay-room.ts）；放不下内部滚动，截断边渐隐（k-fade，#382）。 */
+export declare const menuContainerClass = "k-pop k-fade k-mat-overlay k-text-body z-50 max-h-[var(--radix-popper-available-height,var(--available-height))] min-w-[180px] overflow-x-hidden overflow-y-auto p-1.5 leading-none text-(color:--k-content-body-foreground) outline-0";
 export declare const menuRowClass: string;
 export declare const menuSeparatorClass = "k-pop-sep -mx-1.5 my-1 h-px bg-(--k-overlay-borderColor)";
 /** 行里的文字（带图标时图标在它前面）：占满剩下的宽，把快捷键、提示推到右端。 */
@@ -473,10 +473,13 @@ declare function ContextMenuSeparator({ className, ...props }: ComponentProps<ty
 declare function ContextMenuShortcut({ ...props }: ComponentProps<'kbd'>): import("react").JSX.Element;
 declare function ContextMenuSub({ open, defaultOpen, onOpenChange, ...props }: ComponentProps<typeof ContextMenu$1.Sub>): import("react").JSX.Element;
 declare function ContextMenuSubTrigger({ className, children, ...props }: ComponentProps<typeof ContextMenu$1.SubTrigger>): import("react").JSX.Element;
-declare function ContextMenuSubContent({ className, sideOffset, alignOffset, onEscapeKeyDown, onFocusOutside, ...props }: ComponentProps<typeof ContextMenu$1.SubContent>): import("react").JSX.Element;
-declare function DropdownMenu({ ...props }: ComponentProps<typeof DropdownMenu$1.Root>): import("react").JSX.Element;
+declare function ContextMenuSubContent({ className, sideOffset, alignOffset, onEscapeKeyDown, onFocusOutside, ref, ...props }: ComponentProps<typeof ContextMenu$1.SubContent>): import("react").JSX.Element;
+declare function DropdownMenu({ open: openProp, defaultOpen, onOpenChange, closeOnScroll, ...props }: ComponentProps<typeof DropdownMenu$1.Root> & {
+  /** Closes the menu when the page or a container holding its trigger scrolls. */
+  closeOnScroll?: boolean;
+}): import("react").JSX.Element;
 declare function DropdownMenuPortal({ ...props }: ComponentProps<typeof DropdownMenu$1.Portal>): import("react").JSX.Element;
-declare function DropdownMenuTrigger({ ...props }: ComponentProps<typeof DropdownMenu$1.Trigger>): import("react").JSX.Element;
+declare function DropdownMenuTrigger({ ref, ...props }: ComponentProps<typeof DropdownMenu$1.Trigger>): import("react").JSX.Element;
 /**
  * morph：菜单从触发按钮本身长出来、盖住按钮，收起时缩回按钮（图标按钮展开成菜单，theme/continuity.css、lib/trigger-morph.ts）。
  * 给工具条上的单个图标按钮用；带文字的按钮、表格里一排的按钮照常从下面弹出。
@@ -505,7 +508,7 @@ declare function DropdownMenuSeparator({ className, ...props }: ComponentProps<t
 declare function DropdownMenuShortcut({ ...props }: ComponentProps<'kbd'>): import("react").JSX.Element;
 declare function DropdownMenuSub({ open, defaultOpen, onOpenChange, ...props }: ComponentProps<typeof DropdownMenu$1.Sub>): import("react").JSX.Element;
 declare function DropdownMenuSubTrigger({ className, children, ...props }: ComponentProps<typeof DropdownMenu$1.SubTrigger>): import("react").JSX.Element;
-declare function DropdownMenuSubContent({ className, sideOffset, alignOffset, onEscapeKeyDown, onFocusOutside, ...props }: ComponentProps<typeof DropdownMenu$1.SubContent>): import("react").JSX.Element;
+declare function DropdownMenuSubContent({ className, sideOffset, alignOffset, onEscapeKeyDown, onFocusOutside, ref, ...props }: ComponentProps<typeof DropdownMenu$1.SubContent>): import("react").JSX.Element;
 /** 调用方能改 slot 名（Radix 时代 `{...props}` 在后，写 data-slot 就能盖掉默认名；UI SDK 的件把自己的名字写在最后，所以换成 render 写回）。 */
 type SlotOverride = {
   /** Replaces the default data-slot name, which styles and selectors key on. */
@@ -566,7 +569,7 @@ declare function HoverCardTrigger({ asChild, children, ...props }: Omit<Componen
   /** The content. */
   children?: ReactNode;
 }): import("react").JSX.Element;
-declare function HoverCardContent({ className, align, sideOffset, ...props }: Omit<ComponentProps<typeof HoverCardContent$1>, 'render'>): import("react").JSX.Element;
+declare function HoverCardContent({ className, align, sideOffset, ref, ...props }: Omit<ComponentProps<typeof HoverCardContent$1>, 'render'>): import("react").JSX.Element;
 declare const dropdown: {
   readonly Item: typeof DropdownMenuItem;
   readonly CheckboxItem: typeof DropdownMenuCheckboxItem;
@@ -616,18 +619,18 @@ declare function PopoverClose({ asChild, children, ...props }: Omit<ComponentPro
   children?: ReactNode;
 }): import("react").JSX.Element;
 declare const skin: {
-  readonly panel: 'k-mat-overlay k-text-body z-50 w-72 p-3 text-(color:--k-content-body-foreground) outline-0';
-  readonly menu: "k-pop k-mat-overlay k-text-body z-50 max-h-[min(var(--radix-popper-available-height,var(--available-height)),calc(100dvh-16px))] min-w-[180px] overflow-x-hidden overflow-y-auto p-1.5 leading-none text-(color:--k-content-body-foreground) outline-0";
+  readonly panel: 'k-mat-overlay k-fade k-text-body z-50 max-h-(--available-height) w-72 overflow-y-auto p-3 text-(color:--k-content-body-foreground) outline-0';
+  readonly menu: "k-pop k-fade k-mat-overlay k-text-body z-50 max-h-[var(--radix-popper-available-height,var(--available-height))] min-w-[180px] overflow-x-hidden overflow-y-auto p-1.5 leading-none text-(color:--k-content-body-foreground) outline-0";
   readonly bare: 'z-50 outline-0';
 };
 /** Radix 式的内容口子（见 lib/radix-compat.tsx），加两个 Radix Popper 的选项：不再起作用，留着是为了调用方不用改。 */
 type PopoverCompat = CompatContent & {
-  /** Close when the anchor scrolls out of view; ignored (closeOnScroll on Popover decides). */
+  /** Hide while the anchor is scrolled under a sticky bar or out of view (only matters with closeOnScroll off); on by default. */
   hideWhenDetached?: boolean;
   /** Whether the popover flips to stay on screen; always on. */
   avoidCollisions?: boolean;
 };
-declare function PopoverContent({ className, align, sideOffset, variant, onEscapeKeyDown, onPointerDownOutside, onFocusOutside, onInteractOutside, onOpenAutoFocus, onCloseAutoFocus, forceMount, asChild, hideWhenDetached: _hideWhenDetached, avoidCollisions: _avoidCollisions, children, ...props }: Omit<ComponentProps<typeof PopoverContent$1>, 'render' | 'children' | 'initialFocus' | 'finalFocus' | 'keepMounted' | 'inline' | 'anchor'> & PopoverCompat & {
+declare function PopoverContent({ className, align, sideOffset, variant, onEscapeKeyDown, onPointerDownOutside, onFocusOutside, onInteractOutside, onOpenAutoFocus, onCloseAutoFocus, forceMount, asChild, hideWhenDetached, avoidCollisions: _avoidCollisions, children, ref, ...props }: Omit<ComponentProps<typeof PopoverContent$1>, 'render' | 'children' | 'initialFocus' | 'finalFocus' | 'keepMounted' | 'inline' | 'anchor'> & PopoverCompat & {
   /** Skin of the popup. */
   variant?: keyof typeof skin;
   /** The content. */
@@ -729,7 +732,7 @@ declare const selectItemClass = "k-text-caption relative flex cursor-pointer ite
 declare function Select(props: ComponentProps<typeof Select$1.Root>): import("react").JSX.Element;
 declare function SelectValue(props: ComponentProps<typeof Select$1.Value>): import("react").JSX.Element;
 declare function SelectTrigger({ className, children, ...props }: ComponentProps<typeof Select$1.Trigger>): import("react").JSX.Element;
-declare function SelectContent({ className, children, ...props }: ComponentProps<typeof Select$1.Content>): import("react").JSX.Element;
+declare function SelectContent({ className, children, ref, ...props }: ComponentProps<typeof Select$1.Content>): import("react").JSX.Element;
 declare function SelectItem({ className, leading, children, ...props }: ComponentProps<typeof Select$1.Item> & {
   /**
    * Content before the label (a color swatch, say); it is not shown in the trigger value.
@@ -855,7 +858,10 @@ declare function TooltipTrigger({ asChild, children, ...props }: Omit<ComponentP
   /** The content. */
   children?: ReactNode;
 }): import("react").JSX.Element;
-declare function TooltipContent({ className, sideOffset, children, ...props }: Omit<ComponentProps<typeof TooltipContent$1>, 'render'>): import("react").JSX.Element;
+declare function TooltipContent({ className, sideOffset, children, arrow, ref, ...props }: Omit<ComponentProps<typeof TooltipContent$1>, 'render'> & {
+  /** Draw a small arrow pointing at the trigger's center; it stays on the center when the tooltip is shifted to fit (#382). 默认没有箭头（OpenMarket 的样子）。 */
+  arrow?: boolean;
+}): import("react").JSX.Element;
 export declare function MultiSelect({ values, options, onValuesChange, empty, label, separator, width, triggerClassName, contentClassName }: {
   /** Ids of the selected options. */
   values: readonly string[];
@@ -2254,7 +2260,7 @@ export type ToastPosition = 'top-left' | 'top-right' | 'bottom-left' | 'bottom-r
 export type ToastPhase = 'entering' | 'open' | 'closing';
 /** 收起过渡的时长：与 theme/motion.css 里 toast 的 translate 过渡同一个 token（--dur-snappy，333ms），调用方在这么久之后再摘节点（原 AlertToasts 取 250，过渡没播完就被摘掉，所以改成取 token 的值）。 */
 export declare const TOAST_EXIT_MS = 333;
-declare function ToastViewport({ className, position, ...props }: ComponentProps<'div'> & {
+declare function ToastViewport({ className, position, style, ...props }: ComponentProps<'div'> & {
   /** Which corner: at the bottom corners new toasts stack upward from the window edge, at the top corners downward. */
   position?: ToastPosition;
 }): import("react").JSX.Element;
@@ -5638,10 +5644,10 @@ declare function CollapsibleContent({ className, children, bare, as, ...props }:
   /** Element the panel renders (default div; ul for a tree group). */
   as?: ElementType;
 }): import("react").JSX.Element;
-declare function Menubar({ className, ...props }: ComponentProps<typeof Menubar$1.Root>): import("react").JSX.Element;
+declare function Menubar({ className, value: valueProp, defaultValue, onValueChange, ref, ...props }: ComponentProps<typeof Menubar$1.Root>): import("react").JSX.Element;
 declare function MenubarMenu({ ...props }: ComponentProps<typeof Menubar$1.Menu>): import("react").JSX.Element;
 declare function MenubarTrigger({ className, ...props }: ComponentProps<typeof Menubar$1.Trigger>): import("react").JSX.Element;
-declare function MenubarContent({ className, sideOffset, align, ...props }: ComponentProps<typeof Menubar$1.Content>): import("react").JSX.Element;
+declare function MenubarContent({ className, sideOffset, align, ref, ...props }: ComponentProps<typeof Menubar$1.Content>): import("react").JSX.Element;
 declare function MenubarItem({ className, ...props }: ComponentProps<typeof Menubar$1.Item>): import("react").JSX.Element;
 declare function MenubarSeparator({ className, ...props }: ComponentProps<typeof Menubar$1.Separator>): import("react").JSX.Element;
 declare function NavigationMenu({ className, children, ...props }: ComponentProps<typeof NavigationMenu$1.Root>): import("react").JSX.Element;
