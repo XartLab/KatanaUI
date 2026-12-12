@@ -271,7 +271,7 @@ type MeasuredBar = OverlayBar & { readonly el: Element }
 function readBars(): MeasuredBar[] {
   if (typeof document === 'undefined') return []
   const bars: MeasuredBar[] = []
-  for (const el of document.querySelectorAll(`[${OVERLAY_INSET_ATTR}]`)) {
+  for (const el of document.querySelectorAll(BAR_SELECTOR)) {
     const side = el.getAttribute(OVERLAY_INSET_ATTR)
     if (side !== 'top' && side !== 'bottom') continue
     const rect = el.getBoundingClientRect()
@@ -295,13 +295,43 @@ function barsSnapshot(): readonly MeasuredBar[] {
 }
 const NO_BARS: readonly MeasuredBar[] = []
 
+const BAR_SELECTOR = `[${OVERLAY_INSET_ATTR}]`
+
+/** 这批 DOM 变化里有没有固定栏进出页面（节点本身是栏，或它的子树里有栏）。行情跳字这类文本节点的变化直接跳过，不去量布局。 */
+const touchesBars = (records: readonly MutationRecord[]) =>
+  records.some(
+    (record) =>
+      record.type === 'attributes' ||
+      [...record.addedNodes, ...record.removedNodes].some(
+        (node) => node instanceof Element && (node.matches(BAR_SELECTOR) || node.querySelector(BAR_SELECTOR) !== null),
+      ),
+  )
+
 function subscribeBars(notify: () => void) {
   window.addEventListener('resize', notify)
   const resize = new ResizeObserver(notify)
-  for (const bar of barsSnapshot()) resize.observe(bar.el)
+  // 盯所有登记了的栏，含此刻量出来是 0 尺寸、没进快照的（它长出来时 ResizeObserver 才会报）。
+  const observeAll = () => {
+    resize.disconnect()
+    for (const el of document.querySelectorAll(BAR_SELECTOR)) resize.observe(el)
+  }
+  observeAll()
+  // 订阅建立之后才出现、消失或改了 data-overlay-inset 的栏（评审 #422）：长期挂着的 ToastViewport 也要跟上，不等窗口 resize。
+  const mutate = new MutationObserver((records) => {
+    if (!touchesBars(records)) return
+    observeAll()
+    notify()
+  })
+  mutate.observe(document.body, {
+    childList: true,
+    subtree: true,
+    attributes: true,
+    attributeFilter: [OVERLAY_INSET_ATTR],
+  })
   return () => {
     window.removeEventListener('resize', notify)
     resize.disconnect()
+    mutate.disconnect()
   }
 }
 

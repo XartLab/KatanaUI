@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT */
 /* 浮层避让（#382，vibedesign 026）：被截断的那一边渐隐，Dialog 的标题线只在正文滚到标题下才出。
    属性由 lib/overlay-room.ts 的 useOverflowFade 写在滚动容器上：data-overlay-fade="top" / "bottom" / "top bottom"，只在内容真的溢出、没滚到那头时有。
    渐隐带高 16px（= OVERLAY_EDGE）；容器自己的 1px 边留在渐隐之外，框不跟着淡。 */
