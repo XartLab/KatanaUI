@@ -30,6 +30,7 @@
 
 ### Changed
 
+- **`DataGrid`、`NewsFeed` 的滚动区留着滚动条的位置（kubai 028，#319）。** 行数变多变少、滚动条出现或消失时列与卡片不再横跳；内容区比以前窄一个滚动条宽（没有滚动条时也留）。
 - **页签选中加粗不再变宽（kubai 028，#319）。** `TabsTrigger` 的文字按粗体宽度占位，切换选中项时旁边的页签不再被推开；`bare` 与函数子节点原样不动。页签整体可能比以前宽一两个像素。
 - **`SeasonalChart` 改 366 格日历与上年收盘基准，加表格视图、受控图例与月初键位（#147）。** 同一个日期每年落在同一格（3 月 1 日总是第 60 格），涨跌幅相对上一年最后一个收盘价（没有上一年才用这一年第一个价）；读数里往年最后一个点之后沿用到年底，今年还没到的日子写「—」；图例名字带这一年的涨跌幅；给 `actionLabels` 就在右上出图操作与表格视图（每月一行写月末涨跌幅）；`hidden` / `onHiddenChange` 让调用方管隐去的年；PageUp / PageDown 跳月初。_（Breaking：`seasonalSeries` 的 `day` 换成 366 格日历、基准换成上年收盘，同一份数据有上一年的年份涨跌幅都会变；自己拼 `day` 的调用要按 2 月 29 日占第 59 格来排。）_
 - **`OrderTicket` 版式照 OKX 实际面板重做。** 价格、数量、止盈止损只有一份，买、卖两个钮并排，钮下两栏读数；止盈止损换成拨动开关，框内选填法（价格 / 涨跌幅 / 收益率 / 盈亏额），可选触发价类型（`triggerPriceTypes`，随单子带出 `triggerPrice`）；新增 `onOpenPositionBuilder`、`onTransfer`、`onOpenHelp` 与对应文字，`market.maxBuy` / `minSell` 给了就在钮下显示限价。状态切换照旧：报错在钮下方撑开、钮不挪，`submitting` 只让那一边的钮转圈。_（Breaking：`price`、`defaultPrice`、`defaultExits` 不再分两栏各用各的，只有一份，`buy` 优先；按两栏取元素的代码要改。）_

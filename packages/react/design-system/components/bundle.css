@@ -8444,6 +8444,7 @@
 }
 
 .k-news-scroll {
+  scrollbar-gutter: stable;
   flex: auto;
   min-height: 0;
   overflow: auto;
@@ -13842,6 +13843,7 @@ button.k-sysmon-link-body:focus-visible {
 }
 
 .k-grid-scroll {
+  scrollbar-gutter: stable;
   flex: 1;
   min-height: 0;
   overflow: auto;
