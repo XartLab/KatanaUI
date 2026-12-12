@@ -12,6 +12,10 @@ picked 不给时跟着最优走，用户点过就以用户的为准。
 
 | 属性 | 类型 | 默认 | 说明 |
 | --- | --- | --- | --- |
+| `loading` | `boolean` | `false` | Loading: axes and grid stay, no data is drawn; the marker shows only after 200ms, so data that arrives sooner never flashes it. |
+| `error` | `ChartErrorInfo` | — | Error: wins over loading and empty. |
+| `loadingText` | `string` | — | Text next to the loading marker. |
+| `emptyDescription` | `string` | — | Second line of the empty state. |
 | `attempts` * | `readonly Attempt[]` | — | Attempts in display order. |
 | `title` * | `ReactNode` | — | Heading. |
 | `task` | `ReactNode` | — | The shared task, such as the strategy and sample period. |
@@ -49,7 +53,7 @@ picked 不给时跟着最优走，用户点过就以用户的为准。
 import { ParallelAttempts, type Attempt } from '@katana-ui/react/quant'
 
 // 示例数据：一次参数扫描的五组，分数是样本外夏普；数是手写的演示值。
-const ATTEMPTS: readonly Attempt[] = [
+export const ATTEMPTS: readonly Attempt[] = [
   { id: 'p1', name: '组 1', approach: 'fast=8 slow=30 stop=1.5', status: 'done', score: 1.12, took: 41_000 },
   {
     id: 'p2',
@@ -106,6 +110,7 @@ export function ParallelAttemptsUsage() {
 
 ## States
 
+- 图表契约（#289）：loading / error / 空（labels.empty）盖在列表的位置上，不画假行；行的排布按件自己的宽度（容器查询）换成两行，运行中的步骤字最多占 45%，不把名字挤成四行。
 - 排队：空条，写「排队」。
 - 运行中：中性墨色条到当前进度，右边写当前步。
 - 跑完：ok 色满条，写分数；最优的名字后标「最优」。

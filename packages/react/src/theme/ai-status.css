@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: MIT */
 /* 行内 AI 状态与状态图标里那几条匀速的循环动画（流光、起伏、绕圈、写线、抖、转圈）。弹簧管不了循环，这里是仅有的几处线性时间的动效，
-   都只在对应状态里跑；换状态靠 motion 的弹簧（katana/ai-status.tsx）。产品不跟系统的「减少动态效果」，所以不写 prefers-reduced-motion。 */
+   都只在对应状态里跑；换状态靠 motion 的弹簧（katana/ai-status.tsx）。减少动态效果走显式开关 data-motion（tokens.css 的 data-motion 块，默认 full 不跟系统；reduce / system 时弹簧时长退化为 120ms 线性），这里不直接写 prefers-reduced-motion。 */
 
 /* 流光：高亮一段在文字上从左扫到右。底色 ink-300，高亮 ink-100，两个主题的 token 都跟着换。 */
 .k-ai-shimmer {
@@ -14,6 +14,7 @@
   background-clip: text;
   -webkit-background-clip: text;
   color: transparent;
+  /* motion-ok: 扫光是循环在跑的流式状态，线性不走弹簧 */
   animation: k-ai-shimmer 1.6s linear infinite;
 }
 @keyframes k-ai-shimmer {
@@ -29,6 +30,7 @@
 .k-ai-dot {
   transform-box: fill-box;
   transform-origin: center;
+  /* motion-ok: 小点循环呼吸，在跑 */
   animation: k-ai-dot 0.9s ease-in-out infinite;
 }
 @keyframes k-ai-dot {
@@ -45,6 +47,7 @@
 
 /* 检索：放大镜绕一个小圈。 */
 .k-ai-orbit {
+  /* motion-ok: 轨道绕行，循环在跑 */
   animation: k-ai-orbit 1.6s linear infinite;
 }
 @keyframes k-ai-orbit {
@@ -68,6 +71,7 @@
 /* 编写：几行线被写出来，写完停一下再擦掉重来。 */
 .k-ai-write {
   stroke-dasharray: 1;
+  /* motion-ok: 写入中的呼吸，循环在跑 */
   animation: k-ai-write 2s ease-in-out infinite;
 }
 @keyframes k-ai-write {
@@ -110,7 +114,7 @@
 .k-status-spin {
   transform-box: view-box;
   transform-origin: 50% 50%;
-  animation: k-status-spin 1s linear infinite;
+  animation: k-status-spin var(--dur-spin) linear infinite;
 }
 @keyframes k-status-spin {
   to {

@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: MIT
+import { FlowGaugesContract, RegimeStripContract } from './chart-adopt-bl.tsx'
+import { DistributionContract, MarketHeatmapContract } from './chart-adopt'
 import { useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import {
   ConsensusBlock,
@@ -166,7 +168,7 @@ export function QuantFormatDemo() {
 }
 
 // 演示数据：名字、代码、数值都是虚构的，不是行情。
-const LADDER_LEVELS: readonly LadderLevel[] = [
+export const LADDER_LEVELS: readonly LadderLevel[] = [
   {
     board: 5,
     promoted: [1, 1],
@@ -275,7 +277,7 @@ const LADDER_LEVELS: readonly LadderLevel[] = [
   },
 ]
 
-const LADDER_LABELS: LimitLadderLabels = {
+export const LADDER_LABELS: LimitLadderLabels = {
   board: '板',
   promoted: (done, total) => `晋级 ${done}/${total}`,
   count: (n) => `${n} 只`,
@@ -437,20 +439,20 @@ function withSampleLogos(items: HeatmapItem[]): HeatmapItem[] {
   return items.map((item) => (picked.has(item) ? { ...item, logo: SAMPLE_MARK_SRC } : item))
 }
 
-const STOCKS = withSampleLogos(makeStocks())
+export const STOCKS = withSampleLogos(makeStocks())
 const COINS = makeCoins()
 
-const HEAT_SIZE: HeatmapSizeBy[] = [
+export const HEAT_SIZE: HeatmapSizeBy[] = [
   { key: 'cap', label: '市值' },
   { key: 'turnover', label: '成交额' },
   { key: 'equal', label: '等大', equal: true },
 ]
 // 涨跌幅固定一档 1%（±3%，TradingView 的做法）；周表现不给档宽，按这批值自动取。
-const HEAT_COLOR: HeatmapColorBy[] = [
+export const HEAT_COLOR: HeatmapColorBy[] = [
   { key: 'day', label: '涨跌幅', unit: '%', step: 1 },
   { key: 'week', label: '周表现', unit: '%' },
 ]
-const HEAT_LABELS: MarketHeatmapLabels = {
+export const HEAT_LABELS: MarketHeatmapLabels = {
   sizeBy: '大小',
   colorBy: '颜色',
   view: '视图',
@@ -505,7 +507,16 @@ export function MarketHeatmapDemo() {
   }, [tick])
   const coins = market === 'coins'
   return (
-    <div style={{ display: 'grid', gap: 12, width: '100%', maxWidth: wide ? undefined : 760 }}>
+    // 列宽 minmax(0, 1fr)：单列 auto 会被里面最宽的东西撑开（#294：480 宽时整个热力图被撑到 760、工具条右边被切），面板要跟着页面宽度走。
+    <div
+      style={{
+        display: 'grid',
+        gridTemplateColumns: 'minmax(0, 1fr)',
+        gap: 12,
+        width: '100%',
+        maxWidth: wide ? undefined : 760,
+      }}
+    >
       <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
         <ToggleGroup size="sm" aria-label="配色" value={scheme} onValueChange={(v) => setScheme(v as HeatmapScheme)}>
           <ToggleGroupItem value="classic">经典</ToggleGroupItem>
@@ -559,6 +570,7 @@ export function MarketHeatmapDemo() {
         </div>
       </div>
       <ActionLog text={log} />
+      <MarketHeatmapContract />
     </div>
   )
 }
@@ -975,6 +987,7 @@ export function FlowGaugesDemo() {
           />
         </div>
       </Row>
+      <FlowGaugesContract />
     </>
   )
 }
@@ -1026,6 +1039,7 @@ export function RegimeStripDemo() {
           <RegimeBand segments={regimeSegments} states={regimeStates} label="只有带" />
         </div>
       </Row>
+      <RegimeStripContract />
     </>
   )
 }
@@ -1795,7 +1809,7 @@ export function MetricCardDemo() {
 }
 
 // 分档分布柱（#109）：A 股涨跌幅 11 档，家数是示例数据，不是行情。档名、汇总的名字都在这里写（包里不带文案）。
-const DIST_BINS = [
+export const DIST_BINS = [
   { key: 'd0', label: '跌停', count: 38, tone: 'down' },
   { key: 'd1', label: '<-7%', count: 120, tone: 'down' },
   { key: 'd2', label: '-7~-5', count: 210, tone: 'down' },
@@ -1821,6 +1835,7 @@ export function DistributionBarsDemo() {
       <div className="gal-wide" data-testid="dist-empty" style={{ maxWidth: 560 }}>
         <DistributionBars bins={[]} label="示例空态" empty="暂无数据" />
       </div>
+      <DistributionContract />
     </>
   )
 }

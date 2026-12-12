@@ -27,7 +27,7 @@ const toggleGroupVariants = cva('inline-flex gap-0.5', {
 // 没有滑块（选中是整格换色），所以不画 pill。
 const splitItemVariants = cva([
   'k-text-body relative inline-flex h-(--k-size-base) cursor-pointer items-center justify-center rounded-[var(--radius-control)] border px-3 font-semibold whitespace-nowrap',
-  'transition-[background-color,color] duration-[120ms] disabled:cursor-not-allowed disabled:opacity-[0.28] data-[disabled]:cursor-not-allowed data-[disabled]:opacity-[0.28]',
+  'transition-[background-color,color] duration-(--dur-hover) ease-(--ease-hover) disabled:cursor-not-allowed disabled:opacity-[0.28] data-[disabled]:cursor-not-allowed data-[disabled]:opacity-[0.28]',
   'border-line bg-transparent text-ink-3 not-data-pressed:enabled:hover:bg-(--k-actionable-background-hover) not-data-pressed:enabled:hover:text-ink',
   'data-pressed:border-transparent data-pressed:bg-(--seg-on-bg) data-pressed:text-(--seg-on-ink)',
   focusRing,
@@ -40,7 +40,7 @@ const splitToneClass = {
 const toggleItemVariants = cva(
   [
     'k-text-data relative inline-flex cursor-pointer items-center border-0 bg-transparent leading-none whitespace-nowrap text-(color:--k-content-body-foreground)',
-    'transition-[color,background-color] duration-[120ms] enabled:hover:text-(color:--k-content-primary-foreground)',
+    'enabled:hover:text-(color:--k-content-primary-foreground)',
     'disabled:cursor-not-allowed disabled:opacity-[0.28] data-[disabled]:cursor-not-allowed data-[disabled]:opacity-[0.28]',
     'data-pressed:enabled:hover:text-(--seg-on-ink)',
     focusRingInset,
@@ -48,8 +48,9 @@ const toggleItemVariants = cva(
   {
     variants: {
       size: {
-        md: 'h-6 rounded-[var(--radius-inner)] px-3 data-pressed:bg-(--seg-on-bg) data-pressed:font-bold data-pressed:text-(--seg-on-ink)',
-        sm: 'h-7 rounded-[var(--radius-control)] px-2 transition-[color,scale] duration-200 enabled:active:scale-[0.96] data-pressed:font-medium data-pressed:text-(--seg-on-ink)',
+        md: 'h-6 rounded-[var(--radius-inner)] px-3 transition-[color,background-color] duration-(--dur-hover) ease-(--ease-hover) data-pressed:bg-(--seg-on-bg) data-pressed:font-bold data-pressed:text-(--seg-on-ink)',
+        // sm 的过渡与按下都在 theme/press.css 的 k-press-flat（颜色 120ms、下沉 snappy 回弹），这里不再写 transition-* 盖掉它。
+        sm: 'k-press-flat h-7 rounded-[var(--radius-control)] px-2 data-pressed:font-medium data-pressed:text-(--seg-on-ink)',
       },
     },
     defaultVariants: { size: 'md' },

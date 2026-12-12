@@ -226,7 +226,7 @@ export function parseTests(text) {
     const m = TEST_START.exec(line)
     if (m) {
       const mod = m[1].slice(1)
-      if (m[3].includes('${') || (mod && !['skip', 'todo', 'only', 'concurrent', 'sequential'].includes(mod)))
+      if (m[3].includes('${') || (mod && !['skip', 'todo', 'only', 'concurrent', 'sequential', 'fails'].includes(mod)))
         return void (unparsed = true)
       const openIdx = lineStarts[i] + line.indexOf('(', line.indexOf(m[0].trim()))
       const end = matchParen(text, openIdx)
@@ -359,6 +359,45 @@ export const gitDiffOf = (pkgDir, base) => (file) => {
     encoding: 'utf8',
   })
   return r.status === 0 ? r.stdout : null
+}
+
+/**
+ * 怎么调 pnpm（#338、#345）：Windows 上 `pnpm` 是 pnpm.cmd，不经 shell 起不来（ENOENT）；经 shell 也不行，-t / -g 的参数里有
+ * `>`、`|`、`(`，cmd.exe 会当成重定向和管道。`pnpm fast` 启动时 pnpm 把自己的路径放进 npm_execpath（独立安装是 pnpm.exe，
+ * npm 装的是 pnpm.cjs），直接调它。只认文件名（先把反斜杠换成斜杠再取，Linux 上的 basename 不认反斜杠）：
+ * pnpm 管理的 Node 里 npm 的路径也带 pnpm 字样。拿不到时 Linux / macOS 按 PATH 找 pnpm；Windows 上返回 null，由调用方说清楚。
+ */
+export const pnpmCommand = (env, platform, execPath) => {
+  const self = env.npm_execpath
+  const name = self ? self.replaceAll('\\', '/').split('/').pop() : ''
+  if (/^pnpm(?:\.[cm]?js|\.exe)?$/i.test(name)) return /\.[cm]?js$/i.test(name) ? [execPath, self] : [self]
+  return platform === 'win32' ? null : ['pnpm']
+}
+
+/**
+ * 整个仓库的改动（仓库根相对）：`git diff --name-only -z <base>` 加 `git ls-files --others --exclude-standard --full-name -z`。
+ * 都用 -z 按 NUL 切：不带 -z 时 git 给非 ASCII 路径加引号转八进制（core.quotepath），「src/中文.ts」就对不上了。
+ */
+export const repoChanges = ({ diff, untracked }) =>
+  [...diff.split('\0'), ...untracked.split('\0')].filter((f, i, all) => f && all.indexOf(f) === i)
+
+/** 本包的改动（包内相对）：从整仓库的改动里按 prefix 取。prefix 来自 `git rev-parse --show-prefix`（总是正斜杠，#338）。 */
+export const packageChanges = (all, prefix) =>
+  all.filter((f) => f.startsWith(prefix)).map((f) => f.slice(prefix.length))
+
+/**
+ * 自检（#345）：prefix 拼回仓库根必须正好是本包目录，否则就会像 #338 那样一个改动也认不出、报「没有改动，跳过」。
+ * 比较前统一成正斜杠；Windows 上盘符与目录大小写不敏感。返回问题描述，对得上返回 null。
+ */
+export const prefixProblem = ({ root, prefix, pkgDir, platform }) => {
+  const norm = (p) => {
+    const s = p.replaceAll('\\', '/').replace(/\/+$/, '')
+    return platform === 'win32' ? s.toLowerCase() : s
+  }
+  if (!prefix || !prefix.endsWith('/') || prefix.includes('\\'))
+    return `包前缀「${prefix}」不是 git 给的形式（应以 / 结尾、不含反斜杠）`
+  if (norm(`${root}/${prefix}`) !== norm(pkgDir)) return `仓库根 ${root} 加包前缀 ${prefix} 不等于包目录 ${pkgDir}`
+  return null
 }
 
 /** -t 的模式：某个截图测试文件里所有 Graphite 的测试（外层再包 describe 也认得：「logo-provider > graphite > x」）。 */

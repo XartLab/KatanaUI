@@ -209,6 +209,7 @@ export const KATANA_INSTRUCTIONS = [
   '4. Buttons and decision cards only dispatch Actions. Never encode an order, a transfer or any trade as anything but an Action: the host receives it and asks the user to confirm.',
   '5. Links are never opened by a component. Source links are https only and are handed to the host through `onOpenSource`.',
   '6. A component that has `weight` may only set it when it is a direct child of a Row or Column.',
+  '7. Validation rules go in `@checks` (an array of {condition, message}) on the form components that have it. Keys that start with `@` are protocol fields; the old name `checks` is deprecated.',
 ].join('\n')
 
 export const katanaCatalog = new Catalog<ReactCatalogComponent>(

@@ -100,7 +100,7 @@ export function DateRangePicker({
         max={end || max || undefined}
         onValueChange={(day) => edit({ start: day ?? '', end })}
       >
-        {({ segments }) => renderSegments(segments, DateInputSegment)}
+        {({ segments }) => renderSegments(segments, DateInputSegment, labels.start)}
       </DateInput>
       <span className="k-dr-dash" aria-hidden="true">
         –
@@ -114,7 +114,7 @@ export function DateRangePicker({
         max={max || undefined}
         onValueChange={(day) => edit({ start, end: day ?? '' })}
       >
-        {({ segments }) => renderSegments(segments, DateInputSegment)}
+        {({ segments }) => renderSegments(segments, DateInputSegment, labels.end)}
       </DateInput>
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger className="k-dt-pick" aria-label={labels.pickRange}>
@@ -134,7 +134,7 @@ export function DateRangePicker({
               <button
                 key={preset}
                 type="button"
-                className="k-dr-preset"
+                className="k-dr-preset k-press-flat"
                 aria-pressed={active === preset}
                 onClick={() => {
                   const range = presetRange(preset, today, weekStart)
@@ -159,7 +159,8 @@ export function DateRangePicker({
             aria-label={labels.calendar}
             controller={calendarFocus.controller}
             value={start && end ? [start, end] : null}
-            defaultMonth={start ? start.slice(0, 7) : undefined}
+            // 没选区间时开在 today（调用方传的「今天」）所在的月：原来留空，日历退回机器的真实日期，传了 today 也不听，日期一过月测试就找不到日格。
+            defaultMonth={(start || today).slice(0, 7)}
             min={min || undefined}
             max={max || undefined}
             weekStartsOn={weekStart === 'sun' ? 0 : 1}

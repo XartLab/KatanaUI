@@ -32,7 +32,7 @@ function MenubarTrigger({ className, ...props }: ComponentProps<typeof MenubarPr
       data-slot="menubar-trigger"
       className={cn(
         'k-text-data inline-flex h-[24px] cursor-pointer items-center rounded-[var(--radius-md)] px-2 text-(color:--k-content-body-foreground) select-none',
-        'transition-colors duration-100 hover:bg-(--k-selectable-background-hover) hover:text-(color:--k-content-primary-foreground) data-[state=open]:bg-(--k-selectable-background-active) data-[state=open]:text-(color:--k-content-primary-foreground)',
+        'transition-colors duration-(--dur-hover) ease-(--ease-hover) hover:bg-(--k-selectable-background-hover) hover:text-(color:--k-content-primary-foreground) data-[state=open]:bg-(--k-selectable-background-active) data-[state=open]:text-(color:--k-content-primary-foreground)',
         focusRingInset,
         className,
       )}

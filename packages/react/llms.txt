@@ -1,0 +1,17 @@
+# @katana-ui/react
+
+> React components for trading and quant workbenches: primitives, quote widgets, quant charts and panel blocks.
+> The package ships no language and no data source: every string and number comes from the caller.
+
+Import `@katana-ui/react/tokens.css`, then `@katana-ui/react/ui.css` (last). Entry points: `@katana-ui/react`,
+`/quotes`, `/quant`, `/quant/format`, `/blocks`, `/motion`, `/scenarios`.
+
+## Skills (agent instructions in this package)
+
+- [using-katana-ui](skills/using-katana-ui/SKILL.md): imports and CSS order, themes and density, the labels / value
+  conventions, tokens, quote rows, DataGrid, link groups and charts.
+
+## API reference
+
+- `api/<entry>.d.ts`: the bundled public declarations of each entry point (`index`, `quotes`, `quant`, `quant-format`,
+  `blocks`, `motion`, `scenarios`, …). Generated from the source; read these instead of guessing prop names.

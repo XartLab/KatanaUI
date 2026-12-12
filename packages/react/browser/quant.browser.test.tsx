@@ -15,6 +15,7 @@ import { MarketHeatmapUsage } from '../gallery/usage/MarketHeatmapUsage.tsx'
 import { ParamScatterUsage } from '../gallery/usage/ParamScatterUsage.tsx'
 import { QuantileLayersUsage } from '../gallery/usage/QuantileLayersUsage.tsx'
 import { RidgelineUsage } from '../gallery/usage/RidgelineUsage.tsx'
+import { RadarChartUsage } from '../gallery/usage/RadarChartUsage.tsx'
 import { SlopeChartUsage } from '../gallery/usage/SlopeChartUsage.tsx'
 import { VintageSeriesUsage } from '../gallery/usage/VintageSeriesUsage.tsx'
 import { MaeMfeScatterUsage } from '../gallery/usage/MaeMfeScatterUsage.tsx'
@@ -46,6 +47,7 @@ const items: Record<string, React.ReactNode> = {
   'robustness-gate': <RobustnessGateUsage />,
   'quantile-layers': <QuantileLayersUsage />,
   ridgeline: <RidgelineUsage />,
+  'radar-chart': <RadarChartUsage />,
   'slope-chart': <SlopeChartUsage />,
   'vintage-series': <VintageSeriesUsage />,
 }

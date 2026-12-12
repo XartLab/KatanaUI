@@ -146,8 +146,25 @@ This package is licensed under the MIT License (see LICENSE).
    BudouX is a dev-only dependency of the documentation site (Apache-2.0, compatible with this package's MIT licence); it is not part of the published library.
 15. 排版开关的数值（`src/theme/typesetting.css`、文档站「中英排版开关」页）取自 kubai（@kubai087）《999 个小技巧》第 007 期「中英文排版的 CSS 设置」
    （https://vibedesign.tips/007-type-switches/ ，数值照 issue #250 抄录的原文，2026-11-26）；只取数值与做法，没有搬代码或文字。
-16. UI SDK（https://github.com/vercel-labs/ui ，npm `@ui-sdk/core`、`@ui-sdk/react` 0.1.0-beta.17，Apache-2.0，Copyright 2026 Vercel, Inc.；2026-11-27 读 commit a3b6cd5 的文档与源码，#263）
-   交互行为层的底座，是运行时依赖（`dependencies`，版本写死 0.1.0-beta.17），代码不随本包分发，由使用者的包管理器安装；它的许可证与版权声明随它自己的包走。
+16. UI SDK（https://github.com/vercel-labs/ui ，npm `@ui-sdk/core`、`@ui-sdk/react` 0.1.0-beta.25，Apache-2.0，Copyright 2026 Vercel, Inc.；2026-11-27 读 commit a3b6cd5 的文档与源码，#263）
+   交互行为层的底座，是运行时依赖（`dependencies`，版本写死 0.1.0-beta.25），代码不随本包分发，由使用者的包管理器安装；它的许可证与版权声明随它自己的包走。
    现在用到的件：checkbox、switch、radio、toggle（含 toggle-group）、progress、separator、label、avatar、collapsible、accordion、tabs、scroll-area（`src/primitives/` 与 `chip-group.tsx`，#263 第二步），以及 calendar、date-input、time-input、listbox、tree（`src/patterns/date-parts.tsx`、`calendar.tsx`、`date-time-input.tsx`、`date-range-picker.tsx`、`list-box.tsx`、`tree-view.tsx`，`src/cn/trading-date-picker.tsx`，`src/katana/json-viewer.tsx`）。
    只调用它的公开出口，没有拷它的源码。测试用它的 `@ui-sdk/core/testing`（`checkPattern`）。Apache-2.0 是宽松许可证，与本包的 MIT 兼容。
-   UI SDK is the behaviour layer (keyboard, focus, selection, ARIA) under the date, list, tree and several form and disclosure components (checkbox, switch, radio, toggle and toggle group, tabs, accordion, collapsible, scroll area, popover, tooltip, hover card, dialog, alert dialog, sheet and others); it is a runtime dependency installed from npm (pinned to 0.1.0-beta.17) and is not redistributed in this package.
+   UI SDK is the behaviour layer (keyboard, focus, selection, ARIA) under the date, list, tree and several form and disclosure components (checkbox, switch, radio, toggle and toggle group, tabs, accordion, collapsible, scroll area, popover, tooltip, hover card, dialog, alert dialog, sheet and others); it is a runtime dependency installed from npm (pinned to 0.1.0-beta.25) and is not redistributed in this package.
+17. tick-stock-panel（https://github.com/shy3130/tick-stock-panel ，MIT，Copyright (c) 2026 tick-stock-panel contributors；2026-12-05 读 `frontend/src/components/dashboard/widgets.tsx` 的 `EmotionRadar`）
+   `src/quant/radar-chart.tsx`、`radar-model.ts` 的画法参照它（轴从正上方顺时针、多边形刻度环、中心写总分）；只取画法，没有搬代码；缺数断开、对照多边形、窄格降级、键盘读轴是我们加的。
+   Only the drawing approach of tick-stock-panel's EmotionRadar (MIT) is followed; no code is copied.
+18. tick-stock-panel（TSP，MIT；提交 51f0929 的 frontend/src/components/NavPager.tsx 与 frontend/src/lib/useListNav.ts，2026-12-06 读，经 KATANAview #2722）
+   `src/primitives/sequence-nav.tsx`（#316）照它的样子把前后两个钮夹着「n / N」计数放在一起；没有搬它的代码。跟它不同：到头停住不循环，快捷键交给调用方。
+   FreshnessBadge、SequenceNav、useNow 的实现搬自 KATANAview #2722（`src/ui/FreshnessBadge.tsx`、`src/ui/use-now.ts`、`src/panels/symbol-details/SequenceNav.tsx`），
+   作者是同一个项目，按 KatanaUI #316 以 MIT 收进本包，收进来时改写成不认应用的通用件（文字由调用方传、颜色读 characteristics）。
+   SequenceNav follows the layout of TSP's NavPager (MIT; layout only, no code copied). FreshnessBadge, SequenceNav and useNow come from KATANAview #2722 by the same authors, relicensed to MIT for this package (#316).
+19. design-pipeline（https://github.com/XartLab/design-pipeline ，MIT，Copyright (c) 2026；同组织仓库，2026-12-10 读提交 039d5e9，#376；分支 feat/455-endfield-ui-kit 读提交 d65bff7，#384）
+   `src/lib/lettering-engine.ts` 是它的 `skill/tools/template-bank/lettering.cjs`（几何工业字引擎：字形骨架、成对字距、加粗与切角算法、参数与取值范围）逐行移植成 TypeScript，
+   输出与原版逐字一致（`src/lib/lettering-engine.test.ts` 对账）；`src/katana/lettering.tsx` 的版式照它 `examples/arknights-endfield-ui-kit` 的做法，样式按本包的 token 重写，没有搬它的 CSS。
+   #384 的几件数学纹理照同一个模板库移植成 TypeScript 纯函数，与原版同参数同输出（单测里的快照常量）：
+   `src/lib/contour-math.ts`（`parts/contours.cjs`：带种子的梯度噪声高度场、行进方块等高线、RDP 化简）、
+   `src/lib/ground-camera.ts`（`camera.cjs` 的针孔相机投影与视线，`parts/terrain.cjs` 的可见地面范围，`parts/grid.cjs` 的方格线位置）、
+   `src/lib/segment-glyphs.ts`（`segments.cjs` 的七段字形表与段的几何；十四段表是我们加的）；线宽、格距、密度、没亮段透明度等数取自 `templates/texture.ef-contour-field`、
+   `texture.ef-chart-ground`、`type.ef-segment-counter`、`type.ef-geometric-title` 的 spec.md 与 manifest.json。
+   The lettering engine and the contour, camera, grid and seven-segment maths are TypeScript ports of design-pipeline's template bank (MIT, same organisation), checked output-for-output against the originals.

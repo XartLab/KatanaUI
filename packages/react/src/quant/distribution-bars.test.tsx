@@ -36,7 +36,7 @@ describe('DistributionBars', () => {
     expect(html).toContain('style="--fill:0.5"')
     expect(distributionFill(600, 1200, 96)).toBe(0.5)
     expect(distributionFill(null, 1200, 96)).toBe(0)
-    expect(html).toContain('<span class="k-dist-label">-3</span>')
+    expect(html).toContain('<span class="k-dist-label" title="-3">-3</span>')
     expect(html).toContain('aria-label="dist"')
   })
 

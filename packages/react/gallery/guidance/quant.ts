@@ -25,6 +25,7 @@ const quant: GuidanceMap = {
       '复盘时对照炸板、跌停的分布。',
       '刷新：封单额与涨幅变了闪涨跌色，汇总读数滚动；封板转炸板整行琥珀警示闪（跌停用跌色），回封闪涨色；升板时整行移到新层并闪涨色，新晋的票蓝线高亮 1.2 秒。',
       '封单额按 locale 缩写（#92）：A 股传 locale="zh-CN"，写法同 cnAmount（#158）：≥1 亿写「5.20亿」，1 万–1 亿写「8,800万」；中文缩写自带量级，不再挂币种（labels.sealUnit 只在非中文时写成小字）；封单额列宽 92；行高照旧 30。',
+      '加载、出错传 loading / error：列表的位置换成 160px 的框盖状态层；空照旧写 labels.empty。',
     ],
     avoid: ['非 A 股市场没有连板概念，用 market-heatmap。', '只看某一只票的状态用 rating-text 或 change-text。'],
     a11y: [
@@ -182,6 +183,23 @@ const quant: GuidanceMap = {
       '涨跌色只上变化后的数字，前后值都写在文字里。',
     ],
   },
+  'radar-chart': {
+    aliases: ['Radar chart', 'Spider chart', 'Web chart', 'Star plot', '情绪雷达'],
+    use: [
+      '几个同为 0–100 的子分一起看（情绪的六个维度、策略的多项评分），中心写总分。',
+      '跟昨日或 N 日均值比形状：对照多边形是虚线，不填色。',
+    ],
+    avoid: [
+      '轴多于 8 根改用条形或表格。',
+      '量纲不同的数先归一到同一个 0–max 再放。',
+      '高频刷新的面不加过渡动画：数变了直接重画。',
+    ],
+    a11y: [
+      '每根轴是一个带整句名的 role=img，方向键在轴间走，聚焦即读。',
+      '读数直接写在轴名下，不靠悬停；缺数写「—」，多边形断开，不靠颜色区分。',
+      '窄格的条形读数每行带同一句读屏文字；给了表格视图的标签就有表格视图。',
+    ],
+  },
   'connected-scatter': {
     aliases: ['Connected scatterplot', 'Trajectory plot', 'Path plot', 'Style drift chart'],
     use: ['看策略的波动与收益按月的路径。', '风格漂移、因子暴露随时间的移动。'],
@@ -234,7 +252,11 @@ const quant: GuidanceMap = {
   },
   'walk-forward-matrix': {
     aliases: ['Walk-Forward Optimizer', 'WFO table', 'Rolling windows', 'Anchored windows'],
-    use: ['看步进优化每个窗口选了什么参数、样本外表现如何。', '用步进效率判断样本内的好成绩有多少带到了样本外。'],
+    use: [
+      '看步进优化每个窗口选了什么参数、样本外表现如何。',
+      '用步进效率判断样本内的好成绩有多少带到了样本外。',
+      '加载、出错传 loading / error：表格的位置换成 160px 的框盖状态层；样本外收益缺（NaN）写 labels.noValue。',
+    ],
     avoid: ['单次样本内外切分用普通回测报告。', '步进效率单独不够，配稳健性门一起看。'],
     a11y: [
       '用 table 语义；通过与否有对勾、叉加文字。',

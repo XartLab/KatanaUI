@@ -5,15 +5,16 @@
 // 与 Slider 的分工：Slider 是 0 到 N 的单向值与区间，ExposureSlider 是以中点为基准的双向偏移，手感是拨盘。
 // 与原件的差别：重写了取值与拖动（原件靠偏移量反推值，步长不为 1 时会错位），改成「当前格序号」为唯一状态，受控 / 非受控都支持；
 // 加了 role=slider 与键盘；正负可按涨跌色着色（tone="pnl"）；读数格式由调用方给。
-import { motion, useMotionValue, useSpring, useTransform, type MotionValue } from 'motion/react'
+import { motion, useMotionValue, useFollowValue, useTransform, type MotionValue } from 'motion/react'
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { cn } from '../lib/cn.ts'
 import { focusRing } from '../lib/focus.ts'
+import { carry } from '../lib/motion.ts'
 
 // 一格的宽（像素）：3px 的刻度加 10px 的缝，来自 SmoothUI exposure-slider。
 const NOTCH_WIDTH = 13
-// 刻度尺的弹簧参数来自 SmoothUI exposure-slider（damping 30、mass 0.5、stiffness 300）。
-const SPRING = { damping: 30, mass: 0.5, stiffness: 300 }
+// 刻度尺跟手：接速度的 snappy 令牌曲线（原件是 damping 30、mass 0.5、stiffness 300 的弹簧，#415）。
+const SPRING = carry('snappy')
 const NOTCH_HEIGHT = 40
 const PAGE_NOTCHES = 10
 
@@ -88,7 +89,7 @@ export function ExposureSlider({
   )
   const index = indexOf(current)
   const target = useMotionValue(-(index * NOTCH_WIDTH + NOTCH_WIDTH / 2))
-  const position = useSpring(target, SPRING)
+  const position = useFollowValue(target, SPRING)
   // 值从外面变了（受控），刻度尺跟过去；拖动时 commit 已经把目标放好了，这里再放一次是同一个值。
   useEffect(() => {
     target.set(-(index * NOTCH_WIDTH + NOTCH_WIDTH / 2))

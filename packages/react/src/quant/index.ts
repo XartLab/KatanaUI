@@ -68,7 +68,13 @@ export * from '../lib/chart/format/index.ts'
 // 时间序列与盈亏的件（#1917）。功能参照 Arc（uiarc.dev，2026-11-14 读），只取功能，实现原创。
 export { BrushChart, BrushStrip, type BrushChartProps, type BrushLabels, type BrushStripProps } from './brush-chart.tsx'
 export type { BrushWindow } from '../lib/chart/brush-model.ts'
-export { EquityCurve, type EquityCurveLabels, type EquityCurvePoint, type EquityCurveProps } from './equity-curve.tsx'
+export {
+  EquityCurve,
+  type EquityCurveInputPoint,
+  type EquityCurveLabels,
+  type EquityCurvePoint,
+  type EquityCurveProps,
+} from './equity-curve.tsx'
 export {
   CalendarHeatmap,
   type CalendarDay,
@@ -89,6 +95,18 @@ export {
 } from './ridgeline-model.ts'
 export { SlopeChart, type SlopeChartProps } from './slope-chart.tsx'
 export { ranks, slopeLayout, spreadLabels, type SlopeItem, type SlopeMode, type SlopeRow } from './slope-model.ts'
+export { RadarChart, type RadarChartProps, type RadarTone } from './radar-chart.tsx'
+export {
+  radarHasValue,
+  radarLabelAnchor,
+  radarAngle,
+  radarPoint,
+  radarRatio,
+  radarShape,
+  type RadarAxis,
+  type RadarPoint,
+  type RadarShape,
+} from './radar-model.ts'
 export { ConnectedScatter, type ConnectedScatterProps } from './connected-scatter.tsx'
 export { scatterLayout, type ScatterPoint, type ScatterSeries } from '../lib/chart/scatter-model.ts'
 export {

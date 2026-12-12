@@ -12,6 +12,7 @@
 
 | 属性 | 类型 | 默认 | 说明 |
 | --- | --- | --- | --- |
+| `loading / error / emptyText / emptyDescription` | `ChartStatusProps` | — | 三种状态（图表契约，#291）；不给 emptyText 时没数据照旧。 |
 | `items` | `{ key, label, value, kind?, detail? }[]` | — | kind 为 fee 的是费用·税，永远单独一行放最底；closed 是名称后的点阵小标签（整行删除线）；detail 是 tooltip 里多写的几行。 |
 | `formatValue / formatShare` | `(n) => string` | — | 贡献与占比写成什么字。 |
 | `labels` | `{ other: (n) => string, share: string }` | — | 「其他 ×n」与占比那一行的字。旧名 otherLabel / shareLabel 留一个版本（@deprecated）。 |
@@ -36,7 +37,7 @@ const SAMPLE_MARK_SRC = `data:image/svg+xml;utf8,${encodeURIComponent(
 
 const money = (value: number) => `${value > 0 ? '+' : ''}${value.toLocaleString('en-US')}`
 
-const ATTR_SYMBOLS: AttributionItem[] = [
+export const ATTR_SYMBOLS: AttributionItem[] = [
   {
     key: '300750',
     label: '300750 宁德时代',
@@ -149,6 +150,7 @@ export function AttributionBarsUsage() {
 
 ## States
 
+- 图表契约（#291）三种状态：盖在清单上（约五行高的框），加载与出错时汇总行不画、表格钮禁用；不给 emptyText 时没项照旧画空清单。行首名字被截断时悬停出全名。不接联动、标注轨道、缺数据、图例、提示框模式、变矮三档、阈值：按 |贡献| 排序的类别条，没有时间轴。
 - 默认：正组在上、负组在下，各按 |贡献| 降序；刻度 ±max 写在页脚。
 - 焦点：focusKey 对应的条转强调色纹理。
 - 悬停或聚焦一行：LCD tooltip 写数值、占比与明细。

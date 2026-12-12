@@ -14,6 +14,30 @@ const readouts: GuidanceMap = {
     avoid: ['要读出具体状态词时用 StatusIcon 或文字，不要只放灯。', '表示未读数用 notification-bell 的角标。'],
     a11y: ['role=img，读屏名取 label；只有灯没有文字时 label 必传。', '颜色不单独传意，旁边写状态文字。'],
   },
+  'freshness-badge': {
+    aliases: ['Data freshness', 'Last updated', 'Staleness indicator', 'Feed status', '数据新鲜度', '更新于'],
+    use: [
+      '格头、面板工具条上标一路数据还新不新鲜：一盏 6px 的灯加「3 秒前」，悬停看来源、刷新周期、最近成功、最近错误。',
+      '五种状态的颜色：实时灯铬绿、字不染；延迟灯与字都是土黄（status warn）；停更灯与字都是玫瑰茜红（status danger）；收盘数据实心的灰点（content tertiary）、次级墨色字；等待数据空心灯、次级墨色字。',
+      '阈值由调用方定，件不内置秒数：一般按数据源的刷新周期算（如两个周期内实时、十个周期内延迟、再久停更），收盘后不论多久都给 closed。',
+      '读数每秒走一格用 useNow：把徽标单独拆成一个小件在里面调用它，每秒只重画这一枚，不牵动整格；几路数据时画最不新鲜的一路，详情里写共几路。',
+      '能重取的来源给 onReload 与 reloadHint（「点一下重新取数」），点一下或 Enter 走调用方的重取；不能重取的不给，徽标只读。',
+      '收盘数据与还没取到时不给 reading，徽标写状态字；什么时候取到的写进详情。',
+      '放在窄处（表格格头、窄工具条）时传 compactText（「59s」「12m」这类数字加单位缩写）：读数放不下时换成它，再放不下只留灯；不要让它截成「59 …」。宽度够的地方不用传。',
+    ],
+    avoid: [
+      '整个数据源断开、重连要告诉全站的，用 system-status。',
+      '只表示在线 / 离线、没有「多久以前」的，用 led 加文字。',
+      '要用户设刷新间隔、看下次倒计时的，用 refresh-control。',
+    ],
+    a11y: [
+      '是一个原生 button：Tab 能到，Enter / Space 触发 onReload；只读时 aria-disabled 但仍在 Tab 次序里，详情卡照样能读。',
+      '读屏名默认是「状态, 读数, 提示」用逗号连起来；要按语言写成一句的传 label（「延迟：12 秒前，点一下重新取数」）。',
+      '详情卡是 Radix 提示框：聚焦或悬停 500ms 出，Esc 收起，经 aria-describedby 读出；里面只放可以错过的补充，状态与读数已在读屏名里。',
+      '五种状态都有字，不只靠颜色；收盘与等待灯的形状也不同（实心灰点与空心环）。',
+      '读数不进 aria-live：每秒变一次，读屏会读个不停。',
+    ],
+  },
   lcd: {
     aliases: ['Stat', 'Metric', 'Readout', 'Display value'],
     use: [
@@ -89,7 +113,7 @@ const readouts: GuidanceMap = {
       '自选、筛选结果里给行做私人标记（要盯、待入场、已持有），再按旗过滤。照 TradingView 自选表（2026-11-18 实看）。',
       '旗在行最左端，10×12 燕尾旗，格子 16×18；没插时空心三级灰，平时透明，行悬停或键盘落在这一行才出。',
       '点旗：插着就拔掉，没插就插上最近用过的那面（头一次是第一面）；选别的颜色走右键菜单（useFlags 的 menu(id)，每面旗一项，最后「拔掉」）。',
-      '颜色只用状态色：danger 玫瑰茜红、warn 土黄、ok 铬绿、neutral 灰，最多 4 面；名字由调用方给。TradingView 有 7 色，我们不为它造新色（待用户定是否要更多）。',
+      '颜色只用状态色：danger 玫瑰茜红、warn 镉黄、ok 铬绿、neutral 灰，最多 4 面；名字由调用方给。TradingView 有 7 色，我们不为它造新色（待用户定是否要更多）。',
       '按旗过滤：FlagFilter 一排旗加个数的按钮，按下的那面是浅底加描边，再点取消；过滤中挪行，藏起来的行留在原位。',
     ],
     avoid: ['表达状态好坏（成交、告警），用 status-icon 或 tag。', '不要用品牌橙当旗色：橙只给焦点角括号。'],
@@ -109,6 +133,26 @@ const readouts: GuidanceMap = {
     ],
     avoid: ['不是未读数而是状态时用 led。', '要列出提醒内容用 popover 或 sheet 接在它后面。'],
     a11y: ['本身是按钮，读屏名取 label，必传。', '带一个 role=status、aria-live=polite 的隐藏播报，未读数变了会读。'],
+  },
+  'dot-field': {
+    aliases: ['Dot matrix loader', 'Dots engine', 'LED matrix', 'Activity indicator', 'Status animation'],
+    use: [
+      '连交易所、同步数据、Agent 在想、行情在流、实时心跳这类状态：先挑预设（preset），不够再改 pattern / layout / shape。',
+      '有真实百分比的回补、导入：preset="progress" 或 "progress-ring" 加 value。',
+      '站牌式的短讯（时钟、同步时间、一行代码与价）：preset="departures" 加 text。',
+      '要在白板、图表角标上画同样的点阵：用 buildLattice 与 sampleField 自己画。',
+    ],
+    avoid: [
+      '3×3 的极小转圈（按钮里）用 grid-loader。',
+      'Agent 的六态与语音电平用 matrix-orb。',
+      '等一整块数据用 skeleton 与 Loading。',
+      '要写具体进展用 ai-status。',
+    ],
+    a11y: [
+      '没有 value 时 role=status，读屏名取 label（必填）；有 value 时 role=progressbar，带 aria-valuenow（0 到 100）。',
+      'canvas 对读屏隐藏；状态变化要播报时把 label 跟着改。',
+      '尊重 prefers-reduced-motion：停在静帧，不靠运动传意（色相也跟语义色走）。',
+    ],
   },
   'matrix-orb': {
     aliases: ['Voice orb', 'AI orb', 'Activity indicator', 'Agent status'],

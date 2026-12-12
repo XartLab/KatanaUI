@@ -3,18 +3,16 @@ import { readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import Ajv2020 from 'ajv/dist/2020.js'
-import { describe, expect, it, vi } from 'vite-plus/test'
-
-// @a2ui/react 在模块顶层继承 HTMLElement，单测在 Node 环境，先垫一个空类再载入目录（只为载入，不渲染）。
-vi.hoisted(() => {
-  globalThis.HTMLElement ??= class {} as typeof HTMLElement
-})
+import { describe, expect, it } from 'vite-plus/test'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const read = (path: string) => JSON.parse(readFileSync(join(here, path), 'utf8')) as Record<string, unknown>
 
 const { KATANA_APIS, KATANA_CATALOG_ID, BASIC_LAYOUT_NAMES, EXCLUDED_FUNCTIONS, katanaCatalog } =
   await import('./catalog.ts')
+const { MessageProcessor } = await import('@a2ui/web_core')
+const { NodeResolver } = await import('@a2ui/web_core/resolution')
+const { getValue } = await import('@a2ui/web_core/reactivity')
 
 // 带必填 labels 的件：示例里的文案直接取 schema 里的键名，不手写几十行。
 const wordsOf = (name: string, field = 'labels'): Record<string, string> => {
@@ -872,6 +870,71 @@ describe('A2UI 目录', () => {
     expect(api('KatanaDateTimeInput').schema.safeParse(noLabels).success).toBe(false)
     const { labels: _copy, ...noCopy } = EXAMPLES.KatanaCodeBlock!
     expect(api('KatanaCodeBlock').schema.safeParse(noCopy).success).toBe(false)
+  })
+})
+
+describe('A2UI v1.0 草案的字段名（#407）', () => {
+  const FORM_NAMES = [
+    'KatanaButton',
+    'KatanaCheckbox',
+    'KatanaCombobox',
+    'KatanaDateRangePicker',
+    'KatanaDateTimeInput',
+    'KatanaDecimalField',
+    'KatanaNumberInput',
+    'KatanaPasswordInput',
+    'KatanaSelect',
+    'KatanaSlider',
+    'KatanaSwitch',
+    'KatanaTextField',
+  ]
+  // 读目录 JSON 的属性名：有的件的 schema 外面包了 refine，没有 shape，JSON 才是智能体真正看到的。
+  const propsOf = (name: string) =>
+    Object.keys(
+      (katanaCatalog.toJson().components as Record<string, { properties: Record<string, unknown> }>)[name]!.properties,
+    )
+
+  it('带检查的 12 个件都声明 @checks，不再声明裸的 checks', () => {
+    for (const name of FORM_NAMES) {
+      expect(propsOf(name), name).toContain('@checks')
+      expect(propsOf(name), name).not.toContain('checks')
+    }
+    const withChecks = KATANA_APIS.filter((api) => propsOf(api.name).includes('@checks')).map((api) => api.name)
+    expect(withChecks.toSorted()).toEqual(FORM_NAMES)
+  })
+
+  // 跑真实的 MessageProcessor 与节点解析：检查不过要真的给出 isValid=false 与错误文字，不只是 schema 里有这个键。
+  const resolveProps = (extra: Record<string, unknown>) => {
+    const processor = new MessageProcessor([katanaCatalog])
+    processor.processMessages([
+      { version: '1.0', createSurface: { surfaceId: 's', catalogId: KATANA_CATALOG_ID } },
+      {
+        version: '1.0',
+        updateComponents: {
+          surfaceId: 's',
+          components: [
+            { id: 'root', component: 'KatanaTextField', label: 'Symbol', value: { '@path': '/v' }, ...extra },
+          ],
+        },
+      },
+      { version: '1.0', updateDataModel: { surfaceId: 's', path: '/', value: { v: '' } } },
+    ] as never)
+    const resolver = new NodeResolver(processor.model.surfacesMap.get('s') as never)
+    return getValue((getValue(resolver.rootNode) as unknown as { props: never }).props) as Record<string, unknown>
+  }
+  const required = [
+    { condition: { '@call': 'required', args: { value: { '@path': '/v' } } }, message: 'Symbol is required' },
+  ]
+
+  it('@checks 里不过的规则让件拿到 isValid=false 与错误文字', () => {
+    const props = resolveProps({ '@checks': required })
+    expect(props.isValid).toBe(false)
+    expect(props.validationErrors).toEqual(['Symbol is required'])
+  })
+
+  it('旧写法 checks 在 0.17 里还能读（双读，过渡用），同时写两种被拒', () => {
+    expect(resolveProps({ checks: required }).validationErrors).toEqual(['Symbol is required'])
+    expect(() => resolveProps({ '@checks': required, checks: required })).toThrow(/both '@checks' and legacy 'checks'/)
   })
 })
 

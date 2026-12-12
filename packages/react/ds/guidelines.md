@@ -26,7 +26,7 @@ KATANA Console 的组件库：给量化与交易界面用的深色控制台风�
 - 间距：4px 基准，padding、margin、gap 只取 `space-*` 的刻度。数值列之间至少 12px，列间距至少 8px。分组靠间距，不靠边框。
 - 圆角：面板是方的（`radius-panel` 0），控件 `radius-control`，浮层 `radius-overlay`，内层 `radius-inner`；Graphite 下各档不同，用变量不用数字。
 - 阴影表达材质，不表达高度：`plate`（金属板）、`recess`（凹陷）、`glow-orange`（发光体）、`lift`（浮起）。它们在 `components/bundle.css` 里随 token 带着。
-- 状态：悬停提亮一档；按下缩到 0.97；键盘焦点画 `focus-ring` 的外框（贴边的小按钮画在里面）；禁用 45% 不透明度并且不响应指针。
+- 状态：悬停提亮一档；按下下沉 2px、顶边高光消失（theme/press.css，用户 2026-12-06 定）；键盘焦点画 `focus-ring` 的外框（贴边的小按钮画在里面）；禁用 45% 不透明度并且不响应指针。
 - 动效用三条弹簧（`--ease-snappy`、`--ease-gentle`、`--ease-settle`，时长 `--dur-*`），入场、退场写在 `theme/motion.css`。动效只给用户自己的动作，不给市场结果：价格、盈亏、成交没有重量感。不做「减少动态效果」选项。
 - 浮层件（Tooltip、Popover、Dialog、菜单）在静态预览里服务端不渲染，预览摆触发器；它们打开后的样子在展示页里看。
 
