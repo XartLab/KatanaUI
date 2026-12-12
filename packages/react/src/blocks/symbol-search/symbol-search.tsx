@@ -318,8 +318,10 @@ export function SymbolSearch({
               setQuery('')
               inputRef.current?.focus()
             }}
+            // 居中不用 -translate-y-1/2：k-press-flat 按下时写 translate 会顶掉它（同 PasswordInput）。
             className={cn(
-              'absolute top-1/2 right-2 inline-flex size-6 cursor-pointer border-0 bg-transparent p-0 -translate-y-1/2 items-center justify-center rounded-full text-(color:--k-content-secondary-foreground) hover:text-(color:--k-content-primary-foreground)',
+              'k-press-flat',
+              'absolute inset-y-0 right-2 my-auto inline-flex size-6 cursor-pointer border-0 bg-transparent p-0 items-center justify-center rounded-full text-(color:--k-content-secondary-foreground) hover:text-(color:--k-content-primary-foreground)',
               focusRing,
             )}
           >

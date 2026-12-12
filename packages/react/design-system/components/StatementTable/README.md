@@ -27,7 +27,7 @@
 ```tsx
 // SPDX-License-Identifier: MIT
 import { useState } from 'react'
-import { StatementTable } from '@katana-ui/react/quant'
+import { StatementTable } from '@katana-ui/react/blocks'
 import { DEMO_STATEMENT_ITEMS, DEMO_STATEMENT_PERIODS, DEMO_STATEMENT_VALUES } from '../fundamentals-data'
 
 const yi = (value: number) => `${(value / 1e8).toFixed(2)} 亿`

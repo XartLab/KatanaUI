@@ -25,8 +25,8 @@ const cardVariants = cva(
       /** Hover and press feedback for a card that is itself a link or a button (use with asChild). */
       interactive: {
         true: [
-          'cursor-pointer no-underline transition-[background-color,border-color,scale] duration-150',
-          'hover:border-(color:--k-container-bold-borderColor) hover:bg-(--k-actionable-background-hover) active:scale-[0.99]',
+          'k-press-flat cursor-pointer no-underline',
+          'hover:border-(color:--k-container-bold-borderColor) hover:bg-(--k-actionable-background-hover)',
           focusRing,
         ],
         false: '',

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-import { CompsTable } from '../../src/quant'
+import { CompsTable } from '../../src/blocks'
 import { DEMO_COMPS_GROUPS, DEMO_COMPS_METRICS, DEMO_COMPS_ROWS } from '../fundamentals-data'
 
 export function CompsTableUsage() {

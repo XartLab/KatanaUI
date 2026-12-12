@@ -6,7 +6,7 @@ import type { ComponentApi } from '@a2ui/web_core'
 import { CommonSchemas } from '@a2ui/web_core/v1_0'
 import { useMemo } from 'react'
 import { z } from 'zod'
-import { StatementTable, type StatementValue, type StatementValues } from '../../quant/index.ts'
+import { StatementTable, type StatementValue, type StatementValues } from '../../quant/statement-table.tsx'
 import { formatSchema, makeFormat, text } from '../chart-support.ts'
 import { Cell, fill, parseList, weightSchema } from '../support.tsx'
 

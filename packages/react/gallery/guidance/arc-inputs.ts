@@ -18,7 +18,11 @@ const arcInputs: GuidanceMap = {
   },
   'tag-input': {
     aliases: ['Tag input', 'Tokenized input (Salt)', 'Chips input', '标签输入', '代码清单输入'],
-    use: ['自由输入的一组短词：品种代码清单、策略标签、检索关键词。', '要粘一串代码进来一次拆开的地方。'],
+    use: [
+      '自由输入的一组短词：品种代码清单、策略标签、检索关键词。',
+      '要粘一串代码进来一次拆开的地方。',
+      '鼠标点 × 删标签时后面的标签与输入框走 layout 补位（snappy 弹簧）；Backspace 删的直接到位。',
+    ],
     avoid: ['从固定一组里选用 MultiSelect、ChipGroup 或 AnimatedTags。', '只有一个值用 Input。'],
     a11y: [
       '输入框的读屏名取 label；被拒时 aria-invalid，并用 aria-describedby 指到框下的原因。',
@@ -28,12 +32,17 @@ const arcInputs: GuidanceMap = {
   },
   'inline-edit': {
     aliases: ['Inline edit', 'Editable label (Salt)', 'Click to edit', '原地编辑', '原地改名'],
-    use: ['读得多、改得少的单个短字段：分组名、布局名、策略名、预警名。', '标题本身就要能改的地方（as="h2"）。'],
+    use: [
+      '读得多、改得少的单个短字段：分组名、布局名、策略名、预警名。',
+      '标题本身就要能改的地方（as="h2"）。',
+      '进出编辑旁边不挪（#352）：右边图标位定宽 42px（编辑时两颗 20px 按钮 + 2px 缝，铅笔、转圈、勾、叹号、禁用的空位同宽），输入框宽度只跟镜像字走。',
+      '报错怎么出现：校验不过与保存失败的话就地浮在字下方 2px（绝对定位、危险色浅底，--dur-hover 淡入），不占排版、不推下面的东西。',
+    ],
     avoid: ['几个字段一起存用表单。', '下单参数用 NumberInput。'],
     a11y: [
       '静止时是原生 button，读屏名「label: 值」，描述是 labels.editHint；Enter 或空格进编辑并全选。',
       '编辑时 input 的读屏名取 label；校验不过 aria-invalid，并指到框下的原因。',
-      '保存中、已保存在 role=status 的屏外区播报；失败的说明与「重试」按钮在框下，看得见。',
+      '保存中、已保存在 role=status 的屏外区播报；失败的说明与「重试」按钮浮在框下，看得见。',
     ],
   },
 }

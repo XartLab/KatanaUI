@@ -16,6 +16,7 @@ const SPEC: TransitionSpec = {
   fragment: SDF_BLOB_FRAGMENT,
   ease: EASES.quart,
   fadeMs: 90,
+  // motion-ok: 整屏转场展示件，1120ms 是原件节奏（原件 easeOutQuart、1120ms），不走令牌
   duration: 1120,
 }
 

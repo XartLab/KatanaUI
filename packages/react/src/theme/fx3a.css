@@ -1,0 +1,104 @@
+/* SPDX-License-Identifier: MIT */
+/* #391 第三批 fx（A）：连续圆角、液态玻璃。颜色只读 --k-*；没有动效。 */
+
+/* —— ContinuousCorners —— */
+.k-cc {
+  overflow-wrap: anywhere;
+  position: relative;
+  border-radius: var(--k-in-cc-radius);
+  background: var(--k-container-primary-background);
+  color: var(--k-content-primary-foreground);
+}
+@supports (corner-shape: superellipse(2)) {
+  .k-cc[data-mode='native'] {
+    corner-shape: superellipse(var(--k-in-cc-k));
+  }
+}
+/* 裁剪模式量到尺寸后由 clip-path 定形，border-radius 只在量到之前顶着。 */
+.k-cc[data-mode='path'][data-measured] {
+  border-radius: 0;
+}
+.k-cc-stroke {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.k-cc-stroke path {
+  fill: none;
+  stroke: var(--k-in-cc-stroke, var(--k-container-borderColor));
+}
+
+/* —— LiquidGlass —— */
+.k-lglass {
+  position: relative;
+  isolation: isolate;
+  border-radius: var(--k-in-glass-radius);
+  color: var(--k-content-primary-foreground);
+  /* 退化：普通模糊玻璃（Safari、Firefox、lens="off"、太小）。 */
+  backdrop-filter: blur(calc(var(--k-in-glass-blur) + 12px)) saturate(1.6);
+}
+@supports (corner-shape: superellipse(2)) {
+  .k-lglass {
+    corner-shape: superellipse(var(--k-in-glass-k));
+  }
+}
+.k-lglass-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+.k-lglass-tint,
+.k-lglass-rim {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  corner-shape: inherit;
+  pointer-events: none;
+}
+/* 可读性保底：不透明度由组件按对比度算出（--k-in-glass-tint），算出之前用 0.72。 */
+.k-lglass-tint {
+  background-color: var(--k-surface-overlay-background);
+  opacity: var(--k-in-glass-tint, 0.72);
+}
+/* 高光边：1px 环，光从左上来，迎光一侧亮、背光一侧淡。 */
+.k-lglass-rim {
+  z-index: 0;
+  padding: 1px;
+  background: linear-gradient(
+    135deg,
+    color-mix(in oklab, var(--k-content-primary-foreground) 60%, transparent),
+    color-mix(in oklab, var(--k-content-primary-foreground) 8%, transparent) 38%,
+    color-mix(in oklab, var(--k-content-primary-foreground) 8%, transparent) 62%,
+    color-mix(in oklab, var(--k-content-primary-foreground) 28%, transparent)
+  );
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+}
+.k-lglass-body {
+  position: relative;
+  z-index: 1;
+  overflow-wrap: anywhere;
+}
+@media (prefers-reduced-transparency: reduce) {
+  .k-lglass {
+    backdrop-filter: none !important;
+  }
+  .k-lglass-tint {
+    opacity: 1;
+  }
+}
+@media (forced-colors: active) {
+  .k-lglass {
+    backdrop-filter: none !important;
+    border: 1px solid CanvasText;
+  }
+  .k-cc-stroke path {
+    stroke: CanvasText;
+  }
+}

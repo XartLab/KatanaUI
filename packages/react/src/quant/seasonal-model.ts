@@ -25,6 +25,12 @@ export type SeasonalYear = {
   points: readonly SeasonalPoint[]
 }
 
+/** 传给 SeasonalChart 的一年：比 SeasonalYear 多允许缺数据，pct 为 null 是这一天没数（按 gaps 画，默认断开）。SeasonalYear 仍可直接传。 */
+export type SeasonalInputYear = {
+  year: number
+  points: readonly { day: number; pct: number | null }[]
+}
+
 /** 时刻（毫秒）在偏移 offsetMs 后落在哪一年、一年里的第几天（0 起）。 */
 export function dayOfYear(time: number, offsetMs = 0): { year: number; day: number } {
   const local = new Date(time + offsetMs)
@@ -60,7 +66,7 @@ export function seasonalSeries(points: readonly { time: number; value: number }[
 }
 
 /** 一年的点里离 day 最近的那个（二分）；没有点、或 day 在这一年第一个点之前 / 最后一个点之后（今年还没走到）是 null。 */
-export function nearestDay(points: readonly SeasonalPoint[], day: number): SeasonalPoint | null {
+export function nearestDay<P extends { day: number }>(points: readonly P[], day: number): P | null {
   if (points.length === 0 || day < points[0]!.day || day > points[points.length - 1]!.day) return null
   let lo = 0
   let hi = points.length - 1

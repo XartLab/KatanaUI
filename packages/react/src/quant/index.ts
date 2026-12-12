@@ -68,7 +68,13 @@ export * from '../lib/chart/format/index.ts'
 // 时间序列与盈亏的件（#1917）。功能参照 Arc（uiarc.dev，2026-11-14 读），只取功能，实现原创。
 export { BrushChart, BrushStrip, type BrushChartProps, type BrushLabels, type BrushStripProps } from './brush-chart.tsx'
 export type { BrushWindow } from '../lib/chart/brush-model.ts'
-export { EquityCurve, type EquityCurveLabels, type EquityCurvePoint, type EquityCurveProps } from './equity-curve.tsx'
+export {
+  EquityCurve,
+  type EquityCurveInputPoint,
+  type EquityCurveLabels,
+  type EquityCurvePoint,
+  type EquityCurveProps,
+} from './equity-curve.tsx'
 export {
   CalendarHeatmap,
   type CalendarDay,
@@ -89,6 +95,18 @@ export {
 } from './ridgeline-model.ts'
 export { SlopeChart, type SlopeChartProps } from './slope-chart.tsx'
 export { ranks, slopeLayout, spreadLabels, type SlopeItem, type SlopeMode, type SlopeRow } from './slope-model.ts'
+export { RadarChart, type RadarChartProps, type RadarTone } from './radar-chart.tsx'
+export {
+  radarHasValue,
+  radarLabelAnchor,
+  radarAngle,
+  radarPoint,
+  radarRatio,
+  radarShape,
+  type RadarAxis,
+  type RadarPoint,
+  type RadarShape,
+} from './radar-model.ts'
 export { ConnectedScatter, type ConnectedScatterProps } from './connected-scatter.tsx'
 export { scatterLayout, type ScatterPoint, type ScatterSeries } from '../lib/chart/scatter-model.ts'
 export {
@@ -335,24 +353,5 @@ export {
 } from '../quotes/company-profile.tsx'
 export { SeasonalChart, type SeasonalChartLabels, type SeasonalChartProps } from './seasonal-chart.tsx'
 export { seasonalSeries, type SeasonalPoint, type SeasonalYear } from './seasonal-model.ts'
-// 投研三件（KATANAview #2395）：财务报表表、同业对比表、估值带。前两件是 DataGrid 的预设，第三件复用 QuantileLayers 的坐标与读数。
-export {
-  StatementTable,
-  type StatementItem,
-  type StatementItemKind,
-  type StatementMode,
-  type StatementPeriod,
-  type StatementTableLabels,
-  type StatementTableProps,
-  type StatementValue,
-  type StatementValues,
-} from './statement-table.tsx'
-export {
-  CompsTable,
-  type CompsBetter,
-  type CompsMetric,
-  type CompsRow,
-  type CompsTableLabels,
-  type CompsTableProps,
-} from './comps-table.tsx'
+// 投研三件之一（KATANAview #2395）：估值带，复用 QuantileLayers 的坐标与读数。财务报表表、同业对比表是 DataGrid 的预设，从 blocks 出（不把表格引擎拖进 quant）。
 export { ValuationBand, type ValuationBandLabels, type ValuationBandProps } from './valuation-band.tsx'
