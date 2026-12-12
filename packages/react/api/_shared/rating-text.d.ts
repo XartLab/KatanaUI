@@ -76,17 +76,6 @@ export type RowContextMenuProps = {
  * 自己不画任何盒子（display: contents），只在事件冒泡路径上认「最近的带键元素」；没落在行上就不开菜单。
  */
 export declare function RowContextMenu({ actionsFor, label, keyAttribute, children }: RowContextMenuProps): import("react").JSX.Element;
-export type Domain = readonly [number, number];
-/**
- * 缺数据的画法（#283，图表契约「缺数据」）：序列里的值可以是 `null`。
- * `'break'` 断开（默认，不画假数据）；`'connect'` 连过去；`{ maxGap: n }` 连续缺的点数不超过 n 才连，更长的缺口断开。
- * 开头与结尾的缺口不画。柱不受影响（柱缺一根就是少一根）。
- */
-export type GapMode = 'break' | 'connect' | {
-  readonly maxGap: number;
-};
-/** 一个序列值：`null` 是缺数据。 */
-export type SeriesValue = number | null;
 export type RatingLevel = 'strong-sell' | 'sell' | 'neutral' | 'buy' | 'strong-buy';
 export type RatingTextProps = Omit<ComponentProps<'span'>, 'children'> & {
   level: RatingLevel;

@@ -330,6 +330,13 @@ export {
   type Flags,
   type UseFlagsOptions,
 } from './katana/flag-mark.tsx'
+// 联动组的选组件（#150，照 TradingView 符号联动）：标题栏里选 A–D 或不联动，进组走联动表（lib/link-group 的 useLinkHub）。
+export {
+  LinkGroupPicker,
+  joinLinkGroup,
+  type LinkGroupPickerLabels,
+  type LinkGroupPickerProps,
+} from './katana/link-group-picker.tsx'
 export {
   ShortcutRecorder,
   type ShortcutRecorderLabels,
@@ -367,6 +374,13 @@ export {
   type CommandPaletteProps,
   type PaletteCommand,
 } from './patterns/command-palette.tsx'
+export type {
+  CommandStepsLabels,
+  PaletteChecklistStep,
+  PaletteCustomStep,
+  PaletteStep,
+} from './patterns/command-steps.tsx'
+export type { PaletteOption, StepSelections } from './patterns/command-steps-model.ts'
 export { SymbolMark, symbolMarkLetters, type SymbolMarkProps } from './quotes/symbol-mark.tsx'
 // 跑马灯（#77 第 5 条）。
 export { TickerTape, type TickerItem, type TickerTapeLabels, type TickerTapeProps } from './quotes/ticker-tape.tsx'
@@ -598,6 +612,15 @@ export {
 export { HEAT_LEVELS, HeatStrip, heatLevel, heatMax, type HeatStripProps } from './quotes/heat-strip.tsx'
 export { RatingGauge, type RatingGaugeProps } from './quotes/rating-gauge.tsx'
 export { ratingAngle, ratingZone } from './quotes/rating-gauge-model.ts'
+export {
+  RatingPanel,
+  type RatingPanelGauge,
+  type RatingPanelLabels,
+  type RatingPanelProps,
+  type RatingPanelTimeframe,
+  type RatingPanelVerdict,
+} from './quotes/rating-panel.tsx'
+export { SymbolNote, type SymbolNoteLabels, type SymbolNoteProps } from './quotes/symbol-note.tsx'
 export { quoteTone, type QuoteTone } from './quotes/quote-tone.ts'
 
 // 前向测试与回放的件（#121）。

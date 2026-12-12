@@ -17,6 +17,7 @@ import { FlowGaugesUsage } from '../gallery/usage/FlowGaugesUsage.tsx'
 import { HypothesisLedgerUsage } from '../gallery/usage/HypothesisLedgerUsage.tsx'
 import { MeterUsage } from '../gallery/usage/MeterUsage.tsx'
 import { NewsFeedUsage } from '../gallery/usage/NewsFeedUsage.tsx'
+import { DocReaderUsage } from '../gallery/usage/DocReaderUsage.tsx'
 import { NewsReaderUsage } from '../gallery/usage/NewsReaderUsage.tsx'
 import { OrderBookUsage } from '../gallery/usage/OrderBookUsage.tsx'
 import { OrderTicketUsage } from '../gallery/usage/OrderTicketUsage.tsx'
@@ -49,6 +50,8 @@ import { ChartTable } from '../src/lib/chart/chart-kit/chart-table.tsx'
 import { STOCKS, STOCK_COLUMNS, STOCK_LAYOUT } from '../gallery/pages/screener-data.tsx'
 import { DataGridSelectionWorstCase } from '../gallery/pages/data-grid-selection.tsx'
 import { UseUndoStackUsage } from '../gallery/usage/UseUndoStackUsage.tsx'
+import { agentRunDetailStates, agentRunList } from './agent-run-detail.fixture.tsx'
+import { RuleBuilderUsage } from '../gallery/usage/RuleBuilderUsage.tsx'
 import { mount } from './render.tsx'
 import { settled } from './settle.ts'
 
@@ -124,6 +127,8 @@ const chartTable = (
 )
 
 const items: Record<string, React.ReactNode> = {
+  'agent-run-detail': agentRunDetailStates,
+  'agent-run-list': agentRunList,
   'attribution-bars': <AttributionBarsUsage />,
   'column-set-tabs': <ColumnSetTabsUsage />,
   'consensus-block': <ConsensusBlockUsage />,
@@ -144,6 +149,7 @@ const items: Record<string, React.ReactNode> = {
   'hypothesis-ledger': <HypothesisLedgerUsage />,
   meter: <MeterUsage />,
   'news-feed': <NewsFeedUsage />,
+  'doc-reader': <DocReaderUsage />,
   'news-reader': <NewsReaderUsage />,
   'order-book': <OrderBookUsage />,
   'order-ticket': <OrderTicketUsage />,
@@ -173,11 +179,12 @@ const items: Record<string, React.ReactNode> = {
   'use-undo-stack': <UseUndoStackUsage />,
   whiteboard: <WhiteboardUsage />,
   'workspace-tabs': <WorkspaceTabsUsage />,
+  'rule-builder': <RuleBuilderUsage />,
 }
 
 const settle: Record<string, number> = { 'page-preloader': 1500, whiteboard: 600 }
 /** 默认框宽 720；整页的表要更宽。 */
-const widths: Record<string, number> = { 'data-grid-comfortable': 1480 }
+const widths: Record<string, number> = { 'data-grid-comfortable': 1480, 'agent-run-detail': 440, 'agent-run-list': 440 }
 
 // Freeze the clock (Date only, so timers still run): today/relative-time cells must not drift between days.
 beforeAll(() => {

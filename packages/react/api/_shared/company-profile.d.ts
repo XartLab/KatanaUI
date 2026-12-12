@@ -2,7 +2,7 @@
 import { SeverityExt } from "./rating-text.js";
 import { Tone } from "./index2.js";
 import { FormatPrice, QuoteRow, QuoteTone } from "./watchlist.js";
-import { ChartStatusProps } from "./chart-status.js";
+import { ChartStatusProps } from "./series-geometry.js";
 import { SparkTileState } from "./spark-tile.js";
 import { AriaAttributes, ComponentProps, ReactNode } from "react";
 /** 涨跌幅：value 已经是百分数（1.5 就是 1.5%），写成「+1.50%」，涨跌色跟 data-updown。位数由调用方传。 */

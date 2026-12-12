@@ -1849,6 +1849,381 @@
         }
       ]
     },
+    "AgentRunDetail": {
+      "kind": "component",
+      "source": "src/blocks/agent-run-detail/agent-run-detail.tsx",
+      "props": [
+        {
+          "name": "name",
+          "type": "ReactNode",
+          "required": true,
+          "description": "Run name (the title)."
+        },
+        {
+          "name": "status",
+          "type": "RunDetailStatus",
+          "required": true,
+          "description": "State of the run."
+        },
+        {
+          "name": "progress",
+          "type": "number",
+          "required": true,
+          "description": "Progress, 0 to 1."
+        },
+        {
+          "name": "elapsed",
+          "type": "number",
+          "required": false,
+          "description": "Time used so far, in milliseconds (running, paused, failed)."
+        },
+        {
+          "name": "remaining",
+          "type": "number",
+          "required": false,
+          "description": "Time left, in milliseconds (running)."
+        },
+        {
+          "name": "blockedFor",
+          "type": "number",
+          "required": false,
+          "description": "How long it has been blocked, in milliseconds (blocked)."
+        },
+        {
+          "name": "took",
+          "type": "number",
+          "required": false,
+          "description": "Total time it took, in milliseconds (done)."
+        },
+        {
+          "name": "formatDuration",
+          "type": "(ms: number) => string",
+          "required": true,
+          "description": "How a duration in milliseconds is written (「6m 12s」)."
+        },
+        {
+          "name": "ticks",
+          "type": "number",
+          "required": false,
+          "default": "40",
+          "description": "Number of ticks in the bar, rounded down and kept between 1 and 120; not a finite number is 40."
+        },
+        {
+          "name": "question",
+          "type": "RunQuestion",
+          "required": false,
+          "description": "The question card of a blocked run."
+        },
+        {
+          "name": "onConfirm",
+          "type": "() => void",
+          "required": false,
+          "description": "Called by the confirm button on the question card."
+        },
+        {
+          "name": "next",
+          "type": "readonly RunNextAction[]",
+          "required": false,
+          "description": "Suggested next actions of a finished run."
+        },
+        {
+          "name": "onNext",
+          "type": "(id: string) => void",
+          "required": false,
+          "description": "Called with the id of the chosen suggestion."
+        },
+        {
+          "name": "details",
+          "type": "readonly RunDetailRow[]",
+          "required": false,
+          "description": "Key-value rows of the details."
+        },
+        {
+          "name": "steps",
+          "type": "readonly RunDetailStep[]",
+          "required": false,
+          "description": "Steps, in order."
+        },
+        {
+          "name": "onBack",
+          "type": "() => void",
+          "required": false,
+          "description": "Shows the back button."
+        },
+        {
+          "name": "onAction",
+          "type": "(action: RunDetailAction) => void",
+          "required": false,
+          "description": "Shows the header action (pause, resume, cancel or run again by state); called with which one."
+        },
+        {
+          "name": "defaultCollapsed",
+          "type": "readonly RunDetailSection[]",
+          "required": false,
+          "default": "[]",
+          "description": "Sections folded when first drawn."
+        },
+        {
+          "name": "onSectionToggle",
+          "type": "(section: RunDetailSection, open: boolean) => void",
+          "required": false,
+          "description": "Called when a section is folded or unfolded."
+        },
+        {
+          "name": "headingLevel",
+          "type": "RunHeadingLevel",
+          "required": false,
+          "description": "Heading level of the run name, 2 to 6 (default 2); the section titles and the question title are one level below."
+        },
+        {
+          "name": "labels",
+          "type": "AgentRunDetailLabels",
+          "required": true,
+          "description": "Texts."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class name on the root."
+        }
+      ]
+    },
+    "AgentRunDetailLabels": {
+      "kind": "type",
+      "source": "src/blocks/agent-run-detail/agent-run-detail.tsx",
+      "props": [
+        {
+          "name": "back",
+          "type": "string",
+          "required": true,
+          "description": "Back button."
+        },
+        {
+          "name": "status",
+          "type": "Record<RunDetailStatus, string>",
+          "required": true,
+          "description": "State words; shown beside the percent."
+        },
+        {
+          "name": "actions",
+          "type": "Record<RunDetailAction, string>",
+          "required": true,
+          "description": "Names of the header action."
+        },
+        {
+          "name": "progress",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name of the progress bar."
+        },
+        {
+          "name": "progressValue",
+          "type": "(percent: number, status: string) => string",
+          "required": true,
+          "description": "Spoken value of the progress bar, built from the whole percent and the state word (「76%，阻塞」); the caller writes the joining text."
+        },
+        {
+          "name": "elapsed",
+          "type": "(time: string) => string",
+          "required": true,
+          "description": "Time line texts, each built from a duration already written by `formatDuration`."
+        },
+        {
+          "name": "remaining",
+          "type": "(time: string) => string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "blocked",
+          "type": "(time: string) => string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "completed",
+          "type": "(time: string) => string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "confirm",
+          "type": "string",
+          "required": true,
+          "description": "Confirm button on the question card."
+        },
+        {
+          "name": "next",
+          "type": "string",
+          "required": true,
+          "description": "Section titles."
+        },
+        {
+          "name": "details",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "steps",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "estimate",
+          "type": "(time: string) => string",
+          "required": true,
+          "description": "Estimate on a \"run next\" button (「~2 分钟」), built from a written duration."
+        },
+        {
+          "name": "step",
+          "type": "Record<RunDetailStepStatus, string>",
+          "required": true,
+          "description": "Step state words: read by screen readers on every step, written on the right for running, blocked and failed."
+        }
+      ]
+    },
+    "AgentRunDetailProps": {
+      "kind": "type",
+      "source": "src/blocks/agent-run-detail/agent-run-detail.tsx",
+      "props": [
+        {
+          "name": "name",
+          "type": "ReactNode",
+          "required": true,
+          "description": "Run name (the title)."
+        },
+        {
+          "name": "status",
+          "type": "RunDetailStatus",
+          "required": true,
+          "description": "State of the run."
+        },
+        {
+          "name": "progress",
+          "type": "number",
+          "required": true,
+          "description": "Progress, 0 to 1."
+        },
+        {
+          "name": "elapsed",
+          "type": "number",
+          "required": false,
+          "description": "Time used so far, in milliseconds (running, paused, failed)."
+        },
+        {
+          "name": "remaining",
+          "type": "number",
+          "required": false,
+          "description": "Time left, in milliseconds (running)."
+        },
+        {
+          "name": "blockedFor",
+          "type": "number",
+          "required": false,
+          "description": "How long it has been blocked, in milliseconds (blocked)."
+        },
+        {
+          "name": "took",
+          "type": "number",
+          "required": false,
+          "description": "Total time it took, in milliseconds (done)."
+        },
+        {
+          "name": "formatDuration",
+          "type": "(ms: number) => string",
+          "required": true,
+          "description": "How a duration in milliseconds is written (「6m 12s」)."
+        },
+        {
+          "name": "ticks",
+          "type": "number",
+          "required": false,
+          "default": "40",
+          "description": "Number of ticks in the bar, rounded down and kept between 1 and 120; not a finite number is 40."
+        },
+        {
+          "name": "question",
+          "type": "RunQuestion",
+          "required": false,
+          "description": "The question card of a blocked run."
+        },
+        {
+          "name": "onConfirm",
+          "type": "() => void",
+          "required": false,
+          "description": "Called by the confirm button on the question card."
+        },
+        {
+          "name": "next",
+          "type": "readonly RunNextAction[]",
+          "required": false,
+          "description": "Suggested next actions of a finished run."
+        },
+        {
+          "name": "onNext",
+          "type": "(id: string) => void",
+          "required": false,
+          "description": "Called with the id of the chosen suggestion."
+        },
+        {
+          "name": "details",
+          "type": "readonly RunDetailRow[]",
+          "required": false,
+          "description": "Key-value rows of the details."
+        },
+        {
+          "name": "steps",
+          "type": "readonly RunDetailStep[]",
+          "required": false,
+          "description": "Steps, in order."
+        },
+        {
+          "name": "onBack",
+          "type": "() => void",
+          "required": false,
+          "description": "Shows the back button."
+        },
+        {
+          "name": "onAction",
+          "type": "(action: RunDetailAction) => void",
+          "required": false,
+          "description": "Shows the header action (pause, resume, cancel or run again by state); called with which one."
+        },
+        {
+          "name": "defaultCollapsed",
+          "type": "readonly RunDetailSection[]",
+          "required": false,
+          "description": "Sections folded when first drawn."
+        },
+        {
+          "name": "onSectionToggle",
+          "type": "(section: RunDetailSection, open: boolean) => void",
+          "required": false,
+          "description": "Called when a section is folded or unfolded."
+        },
+        {
+          "name": "headingLevel",
+          "type": "RunHeadingLevel",
+          "required": false,
+          "description": "Heading level of the run name, 2 to 6 (default 2); the section titles and the question title are one level below."
+        },
+        {
+          "name": "labels",
+          "type": "AgentRunDetailLabels",
+          "required": true,
+          "description": "Texts."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class name on the root."
+        }
+      ]
+    },
     "AgentRunLabels": {
       "kind": "type",
       "source": "src/blocks/agent-tree/agent-tree.tsx",
@@ -1918,6 +2293,127 @@
           "type": "string",
           "required": true,
           "description": "Hint read with each card: the keys that fold, open and select."
+        }
+      ]
+    },
+    "AgentRunList": {
+      "kind": "component",
+      "source": "src/blocks/agent-run-list/agent-run-list.tsx",
+      "props": [
+        {
+          "name": "title",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Heading of the list."
+        },
+        {
+          "name": "actions",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Right side of the heading, usually a button such as \"New agent\"."
+        },
+        {
+          "name": "groups",
+          "type": "readonly RunListGroup[]",
+          "required": true,
+          "description": "Groups of runs."
+        },
+        {
+          "name": "selectedId",
+          "type": "string | null",
+          "required": false,
+          "default": "null",
+          "description": "The run whose detail is open."
+        },
+        {
+          "name": "onOpen",
+          "type": "(id: string) => void",
+          "required": false,
+          "description": "Called with the id of the run to open."
+        },
+        {
+          "name": "headingLevel",
+          "type": "RunHeadingLevel",
+          "required": false,
+          "description": "Heading level of the list title, 2 to 6 (default 2); the group titles are one level below."
+        },
+        {
+          "name": "labels",
+          "type": "AgentRunListLabels",
+          "required": true,
+          "description": "Texts."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class name on the root."
+        }
+      ]
+    },
+    "AgentRunListLabels": {
+      "kind": "type",
+      "source": "src/blocks/agent-run-list/agent-run-list.tsx",
+      "props": [
+        {
+          "name": "status",
+          "type": "Record<RunDetailStatus, string>",
+          "required": true,
+          "description": "State words."
+        }
+      ]
+    },
+    "AgentRunListProps": {
+      "kind": "type",
+      "source": "src/blocks/agent-run-list/agent-run-list.tsx",
+      "props": [
+        {
+          "name": "title",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Heading of the list."
+        },
+        {
+          "name": "actions",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Right side of the heading, usually a button such as \"New agent\"."
+        },
+        {
+          "name": "groups",
+          "type": "readonly RunListGroup[]",
+          "required": true,
+          "description": "Groups of runs."
+        },
+        {
+          "name": "selectedId",
+          "type": "string | null",
+          "required": false,
+          "description": "The run whose detail is open."
+        },
+        {
+          "name": "onOpen",
+          "type": "(id: string) => void",
+          "required": false,
+          "description": "Called with the id of the run to open."
+        },
+        {
+          "name": "headingLevel",
+          "type": "RunHeadingLevel",
+          "required": false,
+          "description": "Heading level of the list title, 2 to 6 (default 2); the group titles are one level below."
+        },
+        {
+          "name": "labels",
+          "type": "AgentRunListLabels",
+          "required": true,
+          "description": "Texts."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class name on the root."
         }
       ]
     },
@@ -10479,6 +10975,12 @@
           "type": "string",
           "required": true,
           "description": ""
+        },
+        {
+          "name": "wanyi",
+          "type": "string",
+          "required": false,
+          "description": ""
         }
       ]
     },
@@ -11565,6 +12067,12 @@
           "required": false,
           "default": "5",
           "description": "How many recent commands to keep and show."
+        },
+        {
+          "name": "onRun",
+          "type": "(commandId: string, selections: StepSelections) => void",
+          "required": false,
+          "description": "Called when the primary button of the last step is pressed, with the command id and the chosen ids per step id; the palette closes after it."
         }
       ]
     },
@@ -11607,6 +12115,12 @@
           "type": "string",
           "required": false,
           "description": "Heading of commands without a group; defaults to none."
+        },
+        {
+          "name": "steps",
+          "type": "Partial<CommandStepsLabels>",
+          "required": false,
+          "description": "Texts of the step pages (badge, count, buttons); English fallbacks for any left out."
         }
       ]
     },
@@ -11661,6 +12175,12 @@
           "type": "number",
           "required": false,
           "description": "How many recent commands to keep and show."
+        },
+        {
+          "name": "onRun",
+          "type": "(commandId: string, selections: StepSelections) => void",
+          "required": false,
+          "description": "Called when the primary button of the last step is pressed, with the command id and the chosen ids per step id; the palette closes after it."
         }
       ]
     },
@@ -11681,6 +12201,54 @@
       "kind": "component",
       "source": "src/primitives/command.tsx",
       "props": []
+    },
+    "CommandStepsLabels": {
+      "kind": "type",
+      "source": "src/patterns/command-steps.tsx",
+      "props": [
+        {
+          "name": "steps",
+          "type": "(count: number) => string",
+          "required": true,
+          "description": "Badge on a command row: \"2 steps\"."
+        },
+        {
+          "name": "selected",
+          "type": "(count: number) => string",
+          "required": true,
+          "description": "Left of the footer: \"2 selected\"."
+        },
+        {
+          "name": "stepOf",
+          "type": "(step: number, total: number, heading?: string) => string",
+          "required": true,
+          "description": "Read out when the step changes: \"Step 2 of 3: Select fields\"."
+        },
+        {
+          "name": "back",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "next",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "run",
+          "type": "string",
+          "required": true,
+          "description": "Primary button on the last step."
+        },
+        {
+          "name": "selectAll",
+          "type": "string",
+          "required": true,
+          "description": ""
+        }
+      ]
     },
     "CompactFormat": {
       "kind": "type",
@@ -12109,6 +12677,240 @@
           "type": "string",
           "required": true,
           "description": "Appended to the accessible name of a card that is already in the workspace."
+        }
+      ]
+    },
+    "CompsBetter": {
+      "kind": "type",
+      "source": "src/quant/comps-model.ts",
+      "props": []
+    },
+    "CompsMetric": {
+      "kind": "type",
+      "source": "src/quant/comps-table.tsx",
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "sub",
+          "type": "string",
+          "required": false,
+          "description": "表头第二行的小字（口径：TTM、FY2026E）。"
+        },
+        {
+          "name": "group",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "better",
+          "type": "CompsBetter",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "format",
+          "type": "(value: number) => string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "width",
+          "type": "number",
+          "required": false,
+          "description": ""
+        }
+      ]
+    },
+    "CompsRow": {
+      "kind": "type",
+      "source": "src/quant/comps-model.ts",
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "symbol",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "subject",
+          "type": "boolean",
+          "required": false,
+          "description": "本公司：置顶、高亮，不参与排序。"
+        },
+        {
+          "name": "values",
+          "type": "Readonly<Record<string, number | null | undefined>>",
+          "required": true,
+          "description": ""
+        }
+      ]
+    },
+    "CompsTable": {
+      "kind": "component",
+      "source": "src/quant/comps-table.tsx",
+      "props": [
+        {
+          "name": "rows",
+          "type": "readonly CompsRow[]",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "metrics",
+          "type": "readonly CompsMetric[]",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "groups",
+          "type": "readonly { id: string; label: string }[]",
+          "required": false,
+          "description": "列集页签：给了就画，一组一个；第一组默认选中。"
+        },
+        {
+          "name": "labels",
+          "type": "CompsTableLabels",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "source",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "maxHeight",
+          "type": "number",
+          "required": false,
+          "default": "520",
+          "description": ""
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": ""
+        }
+      ]
+    },
+    "CompsTableLabels": {
+      "kind": "type",
+      "source": "src/quant/comps-table.tsx",
+      "props": [
+        {
+          "name": "table",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "symbol",
+          "type": "string",
+          "required": true,
+          "description": "公司那一列的列头。"
+        },
+        {
+          "name": "groups",
+          "type": "string",
+          "required": true,
+          "description": "列集页签那一行的读屏名。"
+        },
+        {
+          "name": "median",
+          "type": "string",
+          "required": true,
+          "description": "表尾两行的行名。"
+        },
+        {
+          "name": "mean",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "subject",
+          "type": "string",
+          "required": true,
+          "description": "本公司那一行的标记字（「本公司」），读屏也念。"
+        },
+        {
+          "name": "empty",
+          "type": "string",
+          "required": true,
+          "description": ""
+        }
+      ]
+    },
+    "CompsTableProps": {
+      "kind": "type",
+      "source": "src/quant/comps-table.tsx",
+      "props": [
+        {
+          "name": "rows",
+          "type": "readonly CompsRow[]",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "metrics",
+          "type": "readonly CompsMetric[]",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "groups",
+          "type": "readonly { id: string; label: string }[]",
+          "required": false,
+          "description": "列集页签：给了就画，一组一个；第一组默认选中。"
+        },
+        {
+          "name": "labels",
+          "type": "CompsTableLabels",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "source",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "maxHeight",
+          "type": "number",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": ""
         }
       ]
     },
@@ -18386,6 +19188,18 @@
           "description": "The bin name under the bar (e.g."
         },
         {
+          "name": "lines",
+          "type": "readonly [ReactNode, ReactNode]",
+          "required": false,
+          "description": "Two stacked lines instead of label, e.g."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": false,
+          "description": "Full bin name in the hover (title); defaults to label when it is a string, else the two lines joined."
+        },
+        {
           "name": "count",
           "type": "number | null",
           "required": true,
@@ -18810,6 +19624,254 @@
         {
           "name": "payAt",
           "type": "number",
+          "required": false,
+          "description": ""
+        }
+      ]
+    },
+    "DocBlock": {
+      "kind": "type",
+      "source": "src/blocks/doc-reader/doc-reader-model.ts",
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "kind",
+          "type": "'heading' | 'paragraph'",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "text",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "level",
+          "type": "number",
+          "required": false,
+          "description": ""
+        }
+      ]
+    },
+    "DocOutlineItem": {
+      "kind": "type",
+      "source": "src/blocks/doc-reader/doc-reader-model.ts",
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "text",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "level",
+          "type": "number",
+          "required": true,
+          "description": ""
+        }
+      ]
+    },
+    "DocReader": {
+      "kind": "component",
+      "source": "src/blocks/doc-reader/doc-reader.tsx",
+      "props": [
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "meta",
+          "type": "string",
+          "required": false,
+          "description": "标题下一行（「2026-04-28 · 年度报告 · 128 页」），调用方写好。"
+        },
+        {
+          "name": "blocks",
+          "type": "readonly DocBlock[]",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "labels",
+          "type": "DocReaderLabels",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "activeId",
+          "type": "string",
+          "required": false,
+          "description": "滚到这一块并标出来。"
+        },
+        {
+          "name": "onCite",
+          "type": "(block: DocBlock) => void",
+          "required": false,
+          "description": "点了「引用」：拿到这一块。不给就不画引用钮。"
+        },
+        {
+          "name": "hideOutline",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "不画目录（窄格子里）。"
+        },
+        {
+          "name": "source",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "default": "560",
+          "description": ""
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": ""
+        }
+      ]
+    },
+    "DocReaderLabels": {
+      "kind": "type",
+      "source": "src/blocks/doc-reader/doc-reader.tsx",
+      "props": [
+        {
+          "name": "reader",
+          "type": "string",
+          "required": true,
+          "description": "整个阅读器的读屏名。"
+        },
+        {
+          "name": "outline",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "search",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "matches",
+          "type": "(current: number, total: number) => string",
+          "required": true,
+          "description": "命中计数（「3 / 12」）。"
+        },
+        {
+          "name": "noMatch",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "previous",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "next",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "cite",
+          "type": "string",
+          "required": true,
+          "description": "引用钮的读屏名与提示（「引用这一段」）。"
+        },
+        {
+          "name": "empty",
+          "type": "string",
+          "required": true,
+          "description": ""
+        }
+      ]
+    },
+    "DocReaderProps": {
+      "kind": "type",
+      "source": "src/blocks/doc-reader/doc-reader.tsx",
+      "props": [
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "meta",
+          "type": "string",
+          "required": false,
+          "description": "标题下一行（「2026-04-28 · 年度报告 · 128 页」），调用方写好。"
+        },
+        {
+          "name": "blocks",
+          "type": "readonly DocBlock[]",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "labels",
+          "type": "DocReaderLabels",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "activeId",
+          "type": "string",
+          "required": false,
+          "description": "滚到这一块并标出来。"
+        },
+        {
+          "name": "onCite",
+          "type": "(block: DocBlock) => void",
+          "required": false,
+          "description": "点了「引用」：拿到这一块。不给就不画引用钮。"
+        },
+        {
+          "name": "hideOutline",
+          "type": "boolean",
+          "required": false,
+          "description": "不画目录（窄格子里）。"
+        },
+        {
+          "name": "source",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "className",
+          "type": "string",
           "required": false,
           "description": ""
         }
@@ -29209,6 +30271,780 @@
       "source": "src/blocks/data-grid/columns.ts",
       "props": []
     },
+    "Group": {
+      "kind": "type",
+      "source": "src/blocks/data-grid/grouped-model.ts",
+      "props": [
+        {
+          "name": "key",
+          "type": "string | null",
+          "required": true,
+          "description": "组键；null 是尾部的「其他」。"
+        },
+        {
+          "name": "rows",
+          "type": "readonly Row[]",
+          "required": true,
+          "description": "组内的行，保持传入次序。"
+        }
+      ]
+    },
+    "GroupInfo": {
+      "kind": "type",
+      "source": "src/blocks/data-grid/grouped-model.ts",
+      "props": [
+        {
+          "name": "key",
+          "type": "string | null",
+          "required": true,
+          "description": "组键；null 是尾部的「其他」。"
+        },
+        {
+          "name": "rows",
+          "type": "readonly Row[]",
+          "required": true,
+          "description": "组内的行，保持传入次序。"
+        },
+        {
+          "name": "count",
+          "type": "number",
+          "required": true,
+          "description": "行数。"
+        },
+        {
+          "name": "other",
+          "type": "boolean",
+          "required": true,
+          "description": "是不是尾部的「其他」组。"
+        }
+      ]
+    },
+    "GroupOptions": {
+      "kind": "type",
+      "source": "src/blocks/data-grid/grouped-model.ts",
+      "props": [
+        {
+          "name": "groupBy",
+          "type": "(row: Row) => string | null | undefined",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "metric",
+          "type": "(group: GroupInfo<Row>) => number | null",
+          "required": false,
+          "description": "组的排序数：汇总里最该看的那一个（组内合计金额、晋级率……）；省略是行数。null 排在有数的后面。"
+        },
+        {
+          "name": "order",
+          "type": "'asc' | 'desc'",
+          "required": false,
+          "description": "desc（默认）大的在前；asc 小的在前。同数保持首次出现的次序。「其他」不参与排序，永远在最后。"
+        }
+      ]
+    },
+    "GroupedItem": {
+      "kind": "type",
+      "source": "src/blocks/data-grid/grouped-model.ts",
+      "props": []
+    },
+    "GroupedTable": {
+      "kind": "component",
+      "source": "src/blocks/data-grid/grouped-table.tsx",
+      "props": [
+        {
+          "name": "sort",
+          "type": "SortSpec | null",
+          "required": false,
+          "description": "Current sort; omit for unsorted."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Table name read by screen readers."
+        },
+        {
+          "name": "onResize",
+          "type": "(id: string, width: number) => void",
+          "required": false,
+          "description": "Called after a column width drag; without it there are no drag handles and no reset-columns item."
+        },
+        {
+          "name": "live",
+          "type": "boolean",
+          "required": false,
+          "description": "Live data mode (default false): numeric cells (number, price, quantity, pnl, change) flash the up or down color when their value changes, rows glide to their new place when the sort order changes, and newly added rows are highlighted briefly."
+        },
+        {
+          "name": "interactive",
+          "type": "boolean",
+          "required": false,
+          "description": "Interactive (default true): rows can be clicked, selected and moved with the keyboard, with a context menu."
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "required": false,
+          "description": "Locale of compact numbers (K/M/B/T for en-US, CJK myriad units for zh-CN) and date columns; a column's format.locale wins."
+        },
+        {
+          "name": "onExport",
+          "type": "(csv: string, fileName: string) => void",
+          "required": false,
+          "description": "Called with the CSV text and file name; without it there is no export item."
+        },
+        {
+          "name": "foot",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A line of text under the table."
+        },
+        {
+          "name": "layout",
+          "type": "readonly GridColumnLayout[]",
+          "required": true,
+          "description": "How the columns are laid out: order, visibility, width and header text; stored by the caller."
+        },
+        {
+          "name": "onSortChange",
+          "type": "(next: SortSpec | null) => void",
+          "required": false,
+          "description": "Without it sorting is off and headers are plain text, not buttons."
+        },
+        {
+          "name": "sortRemovable",
+          "type": "boolean",
+          "required": false,
+          "description": "When false the third click goes back to ascending (a table with a default sort cannot be unsorted)."
+        },
+        {
+          "name": "onLayoutChange",
+          "type": "(next: GridColumnLayout[]) => void",
+          "required": false,
+          "description": "Layout changed (column menu pin / hide / move, header drag reorder): gets the whole new layout; the caller stores it."
+        },
+        {
+          "name": "onResetColumns",
+          "type": "() => void",
+          "required": false,
+          "description": "Reset columns (menu item and shortcut): the caller puts order, visibility, width and sort back to defaults."
+        },
+        {
+          "name": "extrasFirst",
+          "type": "boolean",
+          "required": false,
+          "description": "Put the items from menu before the standard ones (copy, export, reset columns) instead of after."
+        },
+        {
+          "name": "menuTail",
+          "type": "() => readonly GridMenuEntry[]",
+          "required": false,
+          "description": "Items placed after the standard ones when extrasFirst is set."
+        },
+        {
+          "name": "panelMenu",
+          "type": "() => readonly GridMenuEntry[]",
+          "required": false,
+          "description": "Items added to the menu when the click lands on empty space."
+        },
+        {
+          "name": "exportName",
+          "type": "string",
+          "required": false,
+          "description": "File name for the export, without extension."
+        },
+        {
+          "name": "timeZone",
+          "type": "string",
+          "required": false,
+          "description": "Time zone of time columns: 'local' (default), 'utc' or an IANA name."
+        },
+        {
+          "name": "sortLocale",
+          "type": "string",
+          "required": false,
+          "description": "Locale for sorting text columns (Intl.Collator); follows the runtime when omitted."
+        },
+        {
+          "name": "collapseColumns",
+          "type": "boolean",
+          "required": false,
+          "description": "Priority columns (default true): at standard and hero emphasis, when the visible columns do not fit the container, the lowest-priority columns (GridColumn.priority; undeclared ones count up in declaration order) are collapsed and a \"+N cols\" capsule appears at the right end of the header; clicking it switches to horizontal scrolling with every column."
+        },
+        {
+          "name": "containerWidth",
+          "type": "number",
+          "required": false,
+          "description": "Container width in px for the priority columns; measured with a ResizeObserver when omitted."
+        },
+        {
+          "name": "density",
+          "type": "GridDensity",
+          "required": false,
+          "description": "Row height tier: compact, default, relaxed for dense panel tables; comfortable (40px rows, 14px text, ruled) for full-page tables."
+        },
+        {
+          "name": "hideHeader",
+          "type": "boolean",
+          "required": false,
+          "description": "Do not draw the header (a two-column metrics table, say)."
+        },
+        {
+          "name": "headExtra",
+          "type": "(columnId: string) => ReactNode",
+          "required": false,
+          "description": "Extra content after the sort button in each column head (a search icon on the Symbol head, say): given per column id, null for none."
+        },
+        {
+          "name": "headEnd",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Content at the far right of the header (the \"+ add column\" button, wired to ColumnPicker); floats over the header end and takes no column."
+        },
+        {
+          "name": "autoRowHeight",
+          "type": "boolean",
+          "required": false,
+          "description": "Row height follows the content (multi-line cells, buttons in rows): the density height is a minimum and the measured height wins; cell text may wrap."
+        },
+        {
+          "name": "ruled",
+          "type": "boolean",
+          "required": false,
+          "description": "Draw a thin rule between rows; on by default for density comfortable."
+        },
+        {
+          "name": "selectable",
+          "type": "boolean",
+          "required": false,
+          "description": "When false, clicking a row neither selects nor opens it and there is no hover tint; only keyboard movement and expanding remain (for tables of mostly buttons)."
+        },
+        {
+          "name": "selectionActions",
+          "type": "(selected: ReadonlySet<string>) => ReactNode",
+          "required": false,
+          "description": "Bulk actions for the selected rows (#355): when given and the user makes a deliberate multi-selection (2+ rows, or Ctrl/⌘-click, Shift-range, Ctrl+A; a plain click or ↑↓ is navigation and does not show it), a selection bar (\"N selected\", these actions, Clear) cross-fades in over the header, same height, without moving the body."
+        },
+        {
+          "name": "stretch",
+          "type": "boolean",
+          "required": false,
+          "description": "Treat column widths as proportions: when the container is wider than the sum, the extra space is shared by width ratio; by default widths are fixed pixels."
+        },
+        {
+          "name": "fit",
+          "type": "boolean",
+          "required": false,
+          "description": "Height follows the content (a small table in a dialog): no scrollbar up to maxHeight px."
+        },
+        {
+          "name": "maxHeight",
+          "type": "number",
+          "required": false,
+          "description": "Largest height in px when fit is set."
+        },
+        {
+          "name": "onCursorChange",
+          "type": "(id: string | null) => void",
+          "required": false,
+          "description": "Called when the keyboard cursor moves to another row (click, arrow keys) or leaves the rows; lets host hotkeys act on the current row (Alt+Enter flags it)."
+        },
+        {
+          "name": "classNames",
+          "type": "Partial<Record<GridSlot, string>>",
+          "required": false,
+          "description": "Extra class names per part."
+        },
+        {
+          "name": "columns",
+          "type": "readonly GridColumn<Row>[]",
+          "required": true,
+          "description": "Column definitions, a module-level constant (same as DataGrid)."
+        },
+        {
+          "name": "rows",
+          "type": "readonly Row[]",
+          "required": true,
+          "description": "The rows (no header rows: the table makes them)."
+        },
+        {
+          "name": "rowId",
+          "type": "(row: Row) => string",
+          "required": true,
+          "description": "Returns the stable id of a row."
+        },
+        {
+          "name": "groupBy",
+          "type": "(row: Row) => string | null | undefined",
+          "required": true,
+          "description": "Which group a row belongs to: the group key."
+        },
+        {
+          "name": "groupHeading",
+          "type": "(info: GroupInfo<Row>) => ReactNode",
+          "required": false,
+          "description": "Heading of a group (what the header row shows next to the triangle); defaults to the group key."
+        },
+        {
+          "name": "otherLabel",
+          "type": "ReactNode",
+          "required": false,
+          "default": "DEFAULT_OTHER",
+          "description": "Heading of the trailing group of rows without a group key; defaults to \"Other\"."
+        },
+        {
+          "name": "groupMetric",
+          "type": "GroupOptions<Row>['metric']",
+          "required": false,
+          "description": "The number groups are ordered by (total amount, promotion rate…); defaults to the row count."
+        },
+        {
+          "name": "groupOrder",
+          "type": "GroupOptions<Row>['order']",
+          "required": false,
+          "description": "desc (default): the larger first."
+        },
+        {
+          "name": "groupSummary",
+          "type": "(info: GroupInfo<Row>) => ReactNode",
+          "required": false,
+          "description": "Summary at the right end of a group header (k/n promoted, a total…); the row count is always shown by the header itself."
+        },
+        {
+          "name": "groupAggregates",
+          "type": "GridSummary<Row>['columns']",
+          "required": false,
+          "description": "Per-group aggregates drawn in the header row under their columns (same aggregates as summary: sum, avg, min, max, median, count or a function); the first visible column keeps the heading."
+        },
+        {
+          "name": "summary",
+          "type": "readonly GridSummary<Row>[]",
+          "required": false,
+          "description": "Foot summary rows over the data rows (headers excluded)."
+        },
+        {
+          "name": "onOpen",
+          "type": "(row: Row) => void",
+          "required": false,
+          "description": "What a plain click on a row does (never called for a group header)."
+        },
+        {
+          "name": "isOpened",
+          "type": "(row: Row) => boolean",
+          "required": false,
+          "description": "Whether a row is the one currently open."
+        },
+        {
+          "name": "rowClass",
+          "type": "(row: Row) => string | undefined",
+          "required": false,
+          "description": "Extra class name for a row."
+        },
+        {
+          "name": "rowProps",
+          "type": "DataGridProps<Row>['rowProps']",
+          "required": false,
+          "description": "Extra attributes for a row."
+        },
+        {
+          "name": "rowActions",
+          "type": "DataGridProps<Row>['rowActions']",
+          "required": false,
+          "description": "Row quick actions (see DataGrid.rowActions)."
+        },
+        {
+          "name": "renderSubRow",
+          "type": "(row: Row) => ReactNode",
+          "required": false,
+          "description": "Expandable detail row of a data row (see DataGrid.renderSubRow)."
+        },
+        {
+          "name": "menu",
+          "type": "(rows: Row[]) => ReturnType<NonNullable<DataGridProps<Row>['menu']>>",
+          "required": false,
+          "description": "Items appended to the context menu, acting on the selected data rows (group headers are left out)."
+        },
+        {
+          "name": "askText",
+          "type": "(rows: Row[]) => string | null",
+          "required": false,
+          "description": "Summary text of the selected data rows for \"Ask the agent\"."
+        },
+        {
+          "name": "rowInfo",
+          "type": "(row: Row) => string",
+          "required": false,
+          "description": "Gray text at the bottom of a row's context menu."
+        },
+        {
+          "name": "collapsed",
+          "type": "ReadonlySet<string>",
+          "required": false,
+          "description": "Collapsed group keys (controlled); the \"Other\" group has key null written as the empty string \"\"."
+        },
+        {
+          "name": "defaultCollapsed",
+          "type": "readonly string[]",
+          "required": false,
+          "description": "Uncontrolled: group keys collapsed at first."
+        },
+        {
+          "name": "onCollapsedChange",
+          "type": "(key: string, collapsed: boolean) => void",
+          "required": false,
+          "description": "Called when a group is collapsed or expanded; key is \"\" for the \"Other\" group."
+        }
+      ]
+    },
+    "GroupedTableProps": {
+      "kind": "type",
+      "source": "src/blocks/data-grid/grouped-table.tsx",
+      "props": [
+        {
+          "name": "sort",
+          "type": "SortSpec | null",
+          "required": false,
+          "description": "Current sort; omit for unsorted."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Table name read by screen readers."
+        },
+        {
+          "name": "onResize",
+          "type": "(id: string, width: number) => void",
+          "required": false,
+          "description": "Called after a column width drag; without it there are no drag handles and no reset-columns item."
+        },
+        {
+          "name": "live",
+          "type": "boolean",
+          "required": false,
+          "description": "Live data mode (default false): numeric cells (number, price, quantity, pnl, change) flash the up or down color when their value changes, rows glide to their new place when the sort order changes, and newly added rows are highlighted briefly."
+        },
+        {
+          "name": "interactive",
+          "type": "boolean",
+          "required": false,
+          "description": "Interactive (default true): rows can be clicked, selected and moved with the keyboard, with a context menu."
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "required": false,
+          "description": "Locale of compact numbers (K/M/B/T for en-US, CJK myriad units for zh-CN) and date columns; a column's format.locale wins."
+        },
+        {
+          "name": "onExport",
+          "type": "(csv: string, fileName: string) => void",
+          "required": false,
+          "description": "Called with the CSV text and file name; without it there is no export item."
+        },
+        {
+          "name": "foot",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A line of text under the table."
+        },
+        {
+          "name": "layout",
+          "type": "readonly GridColumnLayout[]",
+          "required": true,
+          "description": "How the columns are laid out: order, visibility, width and header text; stored by the caller."
+        },
+        {
+          "name": "onSortChange",
+          "type": "(next: SortSpec | null) => void",
+          "required": false,
+          "description": "Without it sorting is off and headers are plain text, not buttons."
+        },
+        {
+          "name": "sortRemovable",
+          "type": "boolean",
+          "required": false,
+          "description": "When false the third click goes back to ascending (a table with a default sort cannot be unsorted)."
+        },
+        {
+          "name": "onLayoutChange",
+          "type": "(next: GridColumnLayout[]) => void",
+          "required": false,
+          "description": "Layout changed (column menu pin / hide / move, header drag reorder): gets the whole new layout; the caller stores it."
+        },
+        {
+          "name": "onResetColumns",
+          "type": "() => void",
+          "required": false,
+          "description": "Reset columns (menu item and shortcut): the caller puts order, visibility, width and sort back to defaults."
+        },
+        {
+          "name": "extrasFirst",
+          "type": "boolean",
+          "required": false,
+          "description": "Put the items from menu before the standard ones (copy, export, reset columns) instead of after."
+        },
+        {
+          "name": "menuTail",
+          "type": "() => readonly GridMenuEntry[]",
+          "required": false,
+          "description": "Items placed after the standard ones when extrasFirst is set."
+        },
+        {
+          "name": "panelMenu",
+          "type": "() => readonly GridMenuEntry[]",
+          "required": false,
+          "description": "Items added to the menu when the click lands on empty space."
+        },
+        {
+          "name": "exportName",
+          "type": "string",
+          "required": false,
+          "description": "File name for the export, without extension."
+        },
+        {
+          "name": "timeZone",
+          "type": "string",
+          "required": false,
+          "description": "Time zone of time columns: 'local' (default), 'utc' or an IANA name."
+        },
+        {
+          "name": "sortLocale",
+          "type": "string",
+          "required": false,
+          "description": "Locale for sorting text columns (Intl.Collator); follows the runtime when omitted."
+        },
+        {
+          "name": "collapseColumns",
+          "type": "boolean",
+          "required": false,
+          "description": "Priority columns (default true): at standard and hero emphasis, when the visible columns do not fit the container, the lowest-priority columns (GridColumn.priority; undeclared ones count up in declaration order) are collapsed and a \"+N cols\" capsule appears at the right end of the header; clicking it switches to horizontal scrolling with every column."
+        },
+        {
+          "name": "containerWidth",
+          "type": "number",
+          "required": false,
+          "description": "Container width in px for the priority columns; measured with a ResizeObserver when omitted."
+        },
+        {
+          "name": "density",
+          "type": "GridDensity",
+          "required": false,
+          "description": "Row height tier: compact, default, relaxed for dense panel tables; comfortable (40px rows, 14px text, ruled) for full-page tables."
+        },
+        {
+          "name": "hideHeader",
+          "type": "boolean",
+          "required": false,
+          "description": "Do not draw the header (a two-column metrics table, say)."
+        },
+        {
+          "name": "headExtra",
+          "type": "(columnId: string) => ReactNode",
+          "required": false,
+          "description": "Extra content after the sort button in each column head (a search icon on the Symbol head, say): given per column id, null for none."
+        },
+        {
+          "name": "headEnd",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Content at the far right of the header (the \"+ add column\" button, wired to ColumnPicker); floats over the header end and takes no column."
+        },
+        {
+          "name": "autoRowHeight",
+          "type": "boolean",
+          "required": false,
+          "description": "Row height follows the content (multi-line cells, buttons in rows): the density height is a minimum and the measured height wins; cell text may wrap."
+        },
+        {
+          "name": "ruled",
+          "type": "boolean",
+          "required": false,
+          "description": "Draw a thin rule between rows; on by default for density comfortable."
+        },
+        {
+          "name": "selectable",
+          "type": "boolean",
+          "required": false,
+          "description": "When false, clicking a row neither selects nor opens it and there is no hover tint; only keyboard movement and expanding remain (for tables of mostly buttons)."
+        },
+        {
+          "name": "selectionActions",
+          "type": "(selected: ReadonlySet<string>) => ReactNode",
+          "required": false,
+          "description": "Bulk actions for the selected rows (#355): when given and the user makes a deliberate multi-selection (2+ rows, or Ctrl/⌘-click, Shift-range, Ctrl+A; a plain click or ↑↓ is navigation and does not show it), a selection bar (\"N selected\", these actions, Clear) cross-fades in over the header, same height, without moving the body."
+        },
+        {
+          "name": "stretch",
+          "type": "boolean",
+          "required": false,
+          "description": "Treat column widths as proportions: when the container is wider than the sum, the extra space is shared by width ratio; by default widths are fixed pixels."
+        },
+        {
+          "name": "fit",
+          "type": "boolean",
+          "required": false,
+          "description": "Height follows the content (a small table in a dialog): no scrollbar up to maxHeight px."
+        },
+        {
+          "name": "maxHeight",
+          "type": "number",
+          "required": false,
+          "description": "Largest height in px when fit is set."
+        },
+        {
+          "name": "onCursorChange",
+          "type": "(id: string | null) => void",
+          "required": false,
+          "description": "Called when the keyboard cursor moves to another row (click, arrow keys) or leaves the rows; lets host hotkeys act on the current row (Alt+Enter flags it)."
+        },
+        {
+          "name": "classNames",
+          "type": "Partial<Record<GridSlot, string>>",
+          "required": false,
+          "description": "Extra class names per part."
+        },
+        {
+          "name": "columns",
+          "type": "readonly GridColumn<Row>[]",
+          "required": true,
+          "description": "Column definitions, a module-level constant (same as DataGrid)."
+        },
+        {
+          "name": "rows",
+          "type": "readonly Row[]",
+          "required": true,
+          "description": "The rows (no header rows: the table makes them)."
+        },
+        {
+          "name": "rowId",
+          "type": "(row: Row) => string",
+          "required": true,
+          "description": "Returns the stable id of a row."
+        },
+        {
+          "name": "groupBy",
+          "type": "(row: Row) => string | null | undefined",
+          "required": true,
+          "description": "Which group a row belongs to: the group key."
+        },
+        {
+          "name": "groupHeading",
+          "type": "(info: GroupInfo<Row>) => ReactNode",
+          "required": false,
+          "description": "Heading of a group (what the header row shows next to the triangle); defaults to the group key."
+        },
+        {
+          "name": "otherLabel",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Heading of the trailing group of rows without a group key; defaults to \"Other\"."
+        },
+        {
+          "name": "groupMetric",
+          "type": "GroupOptions<Row>['metric']",
+          "required": false,
+          "description": "The number groups are ordered by (total amount, promotion rate…); defaults to the row count."
+        },
+        {
+          "name": "groupOrder",
+          "type": "GroupOptions<Row>['order']",
+          "required": false,
+          "description": "desc (default): the larger first."
+        },
+        {
+          "name": "groupSummary",
+          "type": "(info: GroupInfo<Row>) => ReactNode",
+          "required": false,
+          "description": "Summary at the right end of a group header (k/n promoted, a total…); the row count is always shown by the header itself."
+        },
+        {
+          "name": "groupAggregates",
+          "type": "GridSummary<Row>['columns']",
+          "required": false,
+          "description": "Per-group aggregates drawn in the header row under their columns (same aggregates as summary: sum, avg, min, max, median, count or a function); the first visible column keeps the heading."
+        },
+        {
+          "name": "summary",
+          "type": "readonly GridSummary<Row>[]",
+          "required": false,
+          "description": "Foot summary rows over the data rows (headers excluded)."
+        },
+        {
+          "name": "onOpen",
+          "type": "(row: Row) => void",
+          "required": false,
+          "description": "What a plain click on a row does (never called for a group header)."
+        },
+        {
+          "name": "isOpened",
+          "type": "(row: Row) => boolean",
+          "required": false,
+          "description": "Whether a row is the one currently open."
+        },
+        {
+          "name": "rowClass",
+          "type": "(row: Row) => string | undefined",
+          "required": false,
+          "description": "Extra class name for a row."
+        },
+        {
+          "name": "rowProps",
+          "type": "DataGridProps<Row>['rowProps']",
+          "required": false,
+          "description": "Extra attributes for a row."
+        },
+        {
+          "name": "rowActions",
+          "type": "DataGridProps<Row>['rowActions']",
+          "required": false,
+          "description": "Row quick actions (see DataGrid.rowActions)."
+        },
+        {
+          "name": "renderSubRow",
+          "type": "(row: Row) => ReactNode",
+          "required": false,
+          "description": "Expandable detail row of a data row (see DataGrid.renderSubRow)."
+        },
+        {
+          "name": "menu",
+          "type": "(rows: Row[]) => ReturnType<NonNullable<DataGridProps<Row>['menu']>>",
+          "required": false,
+          "description": "Items appended to the context menu, acting on the selected data rows (group headers are left out)."
+        },
+        {
+          "name": "askText",
+          "type": "(rows: Row[]) => string | null",
+          "required": false,
+          "description": "Summary text of the selected data rows for \"Ask the agent\"."
+        },
+        {
+          "name": "rowInfo",
+          "type": "(row: Row) => string",
+          "required": false,
+          "description": "Gray text at the bottom of a row's context menu."
+        },
+        {
+          "name": "collapsed",
+          "type": "ReadonlySet<string>",
+          "required": false,
+          "description": "Collapsed group keys (controlled); the \"Other\" group has key null written as the empty string \"\"."
+        },
+        {
+          "name": "defaultCollapsed",
+          "type": "readonly string[]",
+          "required": false,
+          "description": "Uncontrolled: group keys collapsed at first."
+        },
+        {
+          "name": "onCollapsedChange",
+          "type": "(key: string, collapsed: boolean) => void",
+          "required": false,
+          "description": "Called when a group is collapsed or expanded; key is \"\" for the \"Other\" group."
+        }
+      ]
+    },
     "GrowFrom": {
       "kind": "type",
       "source": "src/lib/pixel-grow-model.ts",
@@ -30922,6 +32758,11 @@
       "source": "src/blocks/hypothesis-ledger/hypothesis-ledger-model.ts",
       "props": []
     },
+    "INTRADAY_SEAM": {
+      "kind": "value",
+      "source": "src/cn/intraday-series-model.ts",
+      "props": []
+    },
     "IconMotionCard": {
       "kind": "component",
       "source": "src/motion/surface/icon-motion-card.tsx",
@@ -31592,6 +33433,249 @@
           "type": "number",
           "required": false,
           "description": ""
+        }
+      ]
+    },
+    "IntradayPlotPoint": {
+      "kind": "type",
+      "source": "src/cn/intraday-series-model.ts",
+      "props": [
+        {
+          "name": "x",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "minutes",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "value",
+          "type": "number | null",
+          "required": true,
+          "description": ""
+        }
+      ]
+    },
+    "IntradayPoint": {
+      "kind": "type",
+      "source": "src/cn/intraday-series-model.ts",
+      "props": [
+        {
+          "name": "time",
+          "type": "string",
+          "required": true,
+          "description": "时刻，「09:31」。"
+        },
+        {
+          "name": "value",
+          "type": "number | null",
+          "required": true,
+          "description": "值；null 留空、线在这里断开，不当 0。"
+        }
+      ]
+    },
+    "IntradaySeries": {
+      "kind": "component",
+      "source": "src/cn/intraday-series.tsx",
+      "props": [
+        {
+          "name": "series",
+          "type": "readonly IntradaySeriesItem[]",
+          "required": true,
+          "description": "Series to draw; they share the time axis."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name of the whole chart (a full sentence)."
+        },
+        {
+          "name": "auction",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Draw the call auction (09:15–09:25) before the open; default false, the axis starts at 09:30."
+        },
+        {
+          "name": "gapMinutes",
+          "type": "number",
+          "required": false,
+          "default": "1",
+          "description": "Largest gap in trading minutes between two points that is still joined by a line: 1 (default) leaves a gap at any missing minute; give 5 for five-minute data."
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "default": "200",
+          "description": "Plot height in px; 200 by default."
+        },
+        {
+          "name": "formatLeft",
+          "type": "(value: number) => string",
+          "required": false,
+          "description": "Tick text of the left value axis; defaults to the first left series' format."
+        },
+        {
+          "name": "formatRight",
+          "type": "(value: number) => string",
+          "required": false,
+          "description": "Tick text of the right value axis; defaults to the first right series' format."
+        },
+        {
+          "name": "labels",
+          "type": "Partial<IntradaySeriesLabels>",
+          "required": false,
+          "description": "Texts; English defaults."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class names."
+        }
+      ]
+    },
+    "IntradaySeriesItem": {
+      "kind": "type",
+      "source": "src/cn/intraday-series.tsx",
+      "props": [
+        {
+          "name": "key",
+          "type": "string",
+          "required": true,
+          "description": "Stable key (also decides the color: series-1.."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "Name in the legend and the crosshair window."
+        },
+        {
+          "name": "points",
+          "type": "readonly IntradayPoint[]",
+          "required": true,
+          "description": "Minute points of today."
+        },
+        {
+          "name": "previous",
+          "type": "readonly IntradayPoint[]",
+          "required": false,
+          "description": "The same period yesterday, drawn as a dashed line (lines only); omit for none."
+        },
+        {
+          "name": "axis",
+          "type": "'left' | 'right'",
+          "required": false,
+          "description": "Which value axis: left (default) or right."
+        },
+        {
+          "name": "kind",
+          "type": "'line' | 'bar'",
+          "required": false,
+          "description": "line (default) or bar (volume, counts per minute; the axis then includes 0)."
+        },
+        {
+          "name": "format",
+          "type": "(value: number) => string",
+          "required": false,
+          "description": "How a value of this series is written in the legend and the crosshair window; defaults to String(value)."
+        }
+      ]
+    },
+    "IntradaySeriesLabels": {
+      "kind": "type",
+      "source": "src/cn/intraday-series.tsx",
+      "props": [
+        {
+          "name": "empty",
+          "type": "string",
+          "required": true,
+          "description": "Shown when there is nothing to draw."
+        },
+        {
+          "name": "previous",
+          "type": "(name: string) => string",
+          "required": true,
+          "description": "Name of the dashed line of a series (\"Limit-ups · yesterday\")."
+        },
+        {
+          "name": "missing",
+          "type": "string",
+          "required": true,
+          "description": "Written where a value is missing."
+        },
+        {
+          "name": "plotAria",
+          "type": "(label: string, latest: string) => string",
+          "required": true,
+          "description": "Accessible name of the plot: the chart name plus the latest values."
+        }
+      ]
+    },
+    "IntradaySeriesProps": {
+      "kind": "type",
+      "source": "src/cn/intraday-series.tsx",
+      "props": [
+        {
+          "name": "series",
+          "type": "readonly IntradaySeriesItem[]",
+          "required": true,
+          "description": "Series to draw; they share the time axis."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name of the whole chart (a full sentence)."
+        },
+        {
+          "name": "auction",
+          "type": "boolean",
+          "required": false,
+          "description": "Draw the call auction (09:15–09:25) before the open; default false, the axis starts at 09:30."
+        },
+        {
+          "name": "gapMinutes",
+          "type": "number",
+          "required": false,
+          "description": "Largest gap in trading minutes between two points that is still joined by a line: 1 (default) leaves a gap at any missing minute; give 5 for five-minute data."
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "description": "Plot height in px; 200 by default."
+        },
+        {
+          "name": "formatLeft",
+          "type": "(value: number) => string",
+          "required": false,
+          "description": "Tick text of the left value axis; defaults to the first left series' format."
+        },
+        {
+          "name": "formatRight",
+          "type": "(value: number) => string",
+          "required": false,
+          "description": "Tick text of the right value axis; defaults to the first right series' format."
+        },
+        {
+          "name": "labels",
+          "type": "Partial<IntradaySeriesLabels>",
+          "required": false,
+          "description": "Texts; English defaults."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class names."
         }
       ]
     },
@@ -33720,6 +35804,102 @@
       "kind": "type",
       "source": "src/katana/led.tsx",
       "props": []
+    },
+    "LinkGroupPicker": {
+      "kind": "component",
+      "source": "src/katana/link-group-picker.tsx",
+      "props": [
+        {
+          "name": "value",
+          "type": "LinkGroup | null",
+          "required": true,
+          "description": "Group of the panel; null is unlinked."
+        },
+        {
+          "name": "onValueChange",
+          "type": "(group: LinkGroup | null) => void",
+          "required": true,
+          "description": "Called with the chosen group, or null when the user unlinks the panel."
+        },
+        {
+          "name": "carry",
+          "type": "LinkGroupState",
+          "required": false,
+          "description": "What the panel shows now (the state from useLinkGroup)."
+        },
+        {
+          "name": "labels",
+          "type": "LinkGroupPickerLabels",
+          "required": true,
+          "description": "Texts written by the caller."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class name of the button."
+        }
+      ]
+    },
+    "LinkGroupPickerLabels": {
+      "kind": "type",
+      "source": "src/katana/link-group-picker.tsx",
+      "props": [
+        {
+          "name": "trigger",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name of the button and the menu (e.g."
+        },
+        {
+          "name": "none",
+          "type": "string",
+          "required": true,
+          "description": "Name of the unlinked option (e.g."
+        },
+        {
+          "name": "groups",
+          "type": "Partial<Record<LinkGroup, string>>",
+          "required": false,
+          "description": "Names of the groups; a group without a name shows its letter."
+        }
+      ]
+    },
+    "LinkGroupPickerProps": {
+      "kind": "type",
+      "source": "src/katana/link-group-picker.tsx",
+      "props": [
+        {
+          "name": "value",
+          "type": "LinkGroup | null",
+          "required": true,
+          "description": "Group of the panel; null is unlinked."
+        },
+        {
+          "name": "onValueChange",
+          "type": "(group: LinkGroup | null) => void",
+          "required": true,
+          "description": "Called with the chosen group, or null when the user unlinks the panel."
+        },
+        {
+          "name": "carry",
+          "type": "LinkGroupState",
+          "required": false,
+          "description": "What the panel shows now (the state from useLinkGroup)."
+        },
+        {
+          "name": "labels",
+          "type": "LinkGroupPickerLabels",
+          "required": true,
+          "description": "Texts written by the caller."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class name of the button."
+        }
+      ]
     },
     "LinkGroupProvider": {
       "kind": "component",
@@ -36586,6 +38766,340 @@
         {
           "name": "dir",
           "type": "'asc' | 'desc'",
+          "required": true,
+          "description": ""
+        }
+      ]
+    },
+    "MatrixHeat": {
+      "kind": "component",
+      "source": "src/quant/matrix-heat.tsx",
+      "props": [
+        {
+          "name": "columns",
+          "type": "readonly MatrixHeatColumn[]",
+          "required": true,
+          "description": "Column headers (the second dimension, e.g."
+        },
+        {
+          "name": "rows",
+          "type": "readonly MatrixHeatRow[]",
+          "required": true,
+          "description": "Rows (e.g."
+        },
+        {
+          "name": "scale",
+          "type": "MatrixHeatScale",
+          "required": false,
+          "default": "'sequential'",
+          "description": "sequential (default): a neutral ramp from low to high."
+        },
+        {
+          "name": "domain",
+          "type": "readonly [number, number]",
+          "required": false,
+          "description": "Value range of the shading."
+        },
+        {
+          "name": "formatValue",
+          "type": "(value: number) => string",
+          "required": false,
+          "default": "String",
+          "description": "How a value is written in the cell (default String); cell.text wins."
+        },
+        {
+          "name": "sort",
+          "type": "MatrixHeatSort | null",
+          "required": false,
+          "description": "Current sort (controlled); null for the given order."
+        },
+        {
+          "name": "defaultSort",
+          "type": "MatrixHeatSort | null",
+          "required": false,
+          "default": "null",
+          "description": "Initial sort when uncontrolled."
+        },
+        {
+          "name": "onSortChange",
+          "type": "(next: MatrixHeatSort | null) => void",
+          "required": false,
+          "description": "Called when a header is clicked: gets the next sort (null cancels)."
+        },
+        {
+          "name": "sortable",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Turn the header sorting off (headers become plain text)."
+        },
+        {
+          "name": "selected",
+          "type": "ThemeHeatPos | null",
+          "required": false,
+          "default": "null",
+          "description": "Selected cell (controlled); null for none."
+        },
+        {
+          "name": "onSelect",
+          "type": "(rowId: string, columnId: string, value: number | null) => void",
+          "required": false,
+          "description": "A cell was picked with a click, Enter or Space: the row id, the column id and the cell's value (null if empty)."
+        },
+        {
+          "name": "labels",
+          "type": "Partial<MatrixHeatLabels>",
+          "required": false,
+          "description": "Texts; English defaults."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class name on the root."
+        }
+      ]
+    },
+    "MatrixHeatCell": {
+      "kind": "type",
+      "source": "src/quant/matrix-heat-model.ts",
+      "props": [
+        {
+          "name": "value",
+          "type": "number | null",
+          "required": true,
+          "description": "The value that decides the shading; null is empty."
+        },
+        {
+          "name": "text",
+          "type": "string",
+          "required": false,
+          "description": "Text in the cell; defaults to the formatted value."
+        },
+        {
+          "name": "reason",
+          "type": "string",
+          "required": false,
+          "description": "Why: shown in the hover window (also for an empty cell, say why it is empty)."
+        }
+      ]
+    },
+    "MatrixHeatColumn": {
+      "kind": "type",
+      "source": "src/quant/matrix-heat-model.ts",
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": ""
+        }
+      ]
+    },
+    "MatrixHeatLabels": {
+      "kind": "type",
+      "source": "src/quant/matrix-heat.tsx",
+      "props": [
+        {
+          "name": "grid",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name of the grid."
+        },
+        {
+          "name": "empty",
+          "type": "string",
+          "required": true,
+          "description": "Text written in an empty cell."
+        },
+        {
+          "name": "corner",
+          "type": "string",
+          "required": true,
+          "description": "Header of the row-name column (the corner)."
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "description": "Names of the lines in the hover window."
+        },
+        {
+          "name": "reason",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "sortRows",
+          "type": "(column: string) => string",
+          "required": true,
+          "description": "Accessible name of a column header button (\"Sort rows by 11-26\")."
+        },
+        {
+          "name": "sortColumns",
+          "type": "(row: string) => string",
+          "required": true,
+          "description": "Accessible name of a row header button (\"Sort columns by Board 3\")."
+        },
+        {
+          "name": "cell",
+          "type": "(row: string, column: string, text: string, reason: string | undefined) => string",
+          "required": true,
+          "description": "Accessible text of one cell."
+        },
+        {
+          "name": "legend",
+          "type": "{ low: string; high: string }",
+          "required": true,
+          "description": "Ends of the legend."
+        },
+        {
+          "name": "none",
+          "type": "string",
+          "required": true,
+          "description": "Shown instead of the grid when there is no row or no column."
+        }
+      ]
+    },
+    "MatrixHeatProps": {
+      "kind": "type",
+      "source": "src/quant/matrix-heat.tsx",
+      "props": [
+        {
+          "name": "columns",
+          "type": "readonly MatrixHeatColumn[]",
+          "required": true,
+          "description": "Column headers (the second dimension, e.g."
+        },
+        {
+          "name": "rows",
+          "type": "readonly MatrixHeatRow[]",
+          "required": true,
+          "description": "Rows (e.g."
+        },
+        {
+          "name": "scale",
+          "type": "MatrixHeatScale",
+          "required": false,
+          "description": "sequential (default): a neutral ramp from low to high."
+        },
+        {
+          "name": "domain",
+          "type": "readonly [number, number]",
+          "required": false,
+          "description": "Value range of the shading."
+        },
+        {
+          "name": "formatValue",
+          "type": "(value: number) => string",
+          "required": false,
+          "description": "How a value is written in the cell (default String); cell.text wins."
+        },
+        {
+          "name": "sort",
+          "type": "MatrixHeatSort | null",
+          "required": false,
+          "description": "Current sort (controlled); null for the given order."
+        },
+        {
+          "name": "defaultSort",
+          "type": "MatrixHeatSort | null",
+          "required": false,
+          "description": "Initial sort when uncontrolled."
+        },
+        {
+          "name": "onSortChange",
+          "type": "(next: MatrixHeatSort | null) => void",
+          "required": false,
+          "description": "Called when a header is clicked: gets the next sort (null cancels)."
+        },
+        {
+          "name": "sortable",
+          "type": "boolean",
+          "required": false,
+          "description": "Turn the header sorting off (headers become plain text)."
+        },
+        {
+          "name": "selected",
+          "type": "ThemeHeatPos | null",
+          "required": false,
+          "description": "Selected cell (controlled); null for none."
+        },
+        {
+          "name": "onSelect",
+          "type": "(rowId: string, columnId: string, value: number | null) => void",
+          "required": false,
+          "description": "A cell was picked with a click, Enter or Space: the row id, the column id and the cell's value (null if empty)."
+        },
+        {
+          "name": "labels",
+          "type": "Partial<MatrixHeatLabels>",
+          "required": false,
+          "description": "Texts; English defaults."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class name on the root."
+        }
+      ]
+    },
+    "MatrixHeatRow": {
+      "kind": "type",
+      "source": "src/quant/matrix-heat-model.ts",
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Row header text."
+        },
+        {
+          "name": "cells",
+          "type": "readonly (MatrixHeatCell | null)[]",
+          "required": true,
+          "description": "One cell per column, in the order of `columns`; null (or missing) is an empty cell."
+        }
+      ]
+    },
+    "MatrixHeatScale": {
+      "kind": "type",
+      "source": "src/quant/matrix-heat-model.ts",
+      "props": []
+    },
+    "MatrixHeatSort": {
+      "kind": "type",
+      "source": "src/quant/matrix-heat-model.ts",
+      "props": [
+        {
+          "name": "axis",
+          "type": "'rows' | 'cols'",
+          "required": true,
+          "description": "rows: the rows are ordered by the column `key`."
+        },
+        {
+          "name": "key",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "desc",
+          "type": "boolean",
           "required": true,
           "description": ""
         }
@@ -43149,6 +45663,66 @@
         }
       ]
     },
+    "PaletteChecklistStep": {
+      "kind": "type",
+      "source": "src/patterns/command-steps.tsx",
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "description": "Key of this step in the selections passed to onRun."
+        },
+        {
+          "name": "joiner",
+          "type": "string",
+          "required": false,
+          "description": "Word before this step's tags in the header sentence (for example \"in\", \"for\"); written by the caller."
+        },
+        {
+          "name": "heading",
+          "type": "string",
+          "required": false,
+          "description": "Heading above the list of this step."
+        },
+        {
+          "name": "placeholder",
+          "type": "string",
+          "required": false,
+          "description": "Placeholder of the filter box on this step; defaults to the palette's."
+        },
+        {
+          "name": "actionLabel",
+          "type": "string",
+          "required": false,
+          "description": "Text of the primary button on this step; defaults to \"Next\" (or the run text on the last step)."
+        },
+        {
+          "name": "required",
+          "type": "boolean",
+          "required": false,
+          "description": "Whether the primary button needs at least one selection."
+        },
+        {
+          "name": "kind",
+          "type": "'checklist'",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "options",
+          "type": "readonly PaletteOption[]",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "selectAllLabel",
+          "type": "string",
+          "required": false,
+          "description": "Text of the select-all row; defaults to the palette's labels."
+        }
+      ]
+    },
     "PaletteCommand": {
       "kind": "type",
       "source": "src/patterns/command-palette.tsx",
@@ -43190,6 +45764,30 @@
           "description": ""
         },
         {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "Gray text after the label (plain text is also searched)."
+        },
+        {
+          "name": "meta",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Small badge after the label, for example \"2 steps\"; commands with steps get labels.steps(count) when this is not given."
+        },
+        {
+          "name": "steps",
+          "type": "readonly PaletteStep[]",
+          "required": false,
+          "description": "Steps to walk through before running: selecting the command opens the first step instead of closing the palette."
+        },
+        {
+          "name": "runLabel",
+          "type": "string",
+          "required": false,
+          "description": "Text of the primary button on the last step; defaults to labels.steps.run."
+        },
+        {
           "name": "disabled",
           "type": "boolean",
           "required": false,
@@ -43198,10 +45796,111 @@
         {
           "name": "onSelect",
           "type": "() => void",
+          "required": false,
+          "description": "Called when the command is selected; not used for commands with steps (see onRun on the palette)."
+        }
+      ]
+    },
+    "PaletteCustomStep": {
+      "kind": "type",
+      "source": "src/patterns/command-steps.tsx",
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "description": "Key of this step in the selections passed to onRun."
+        },
+        {
+          "name": "joiner",
+          "type": "string",
+          "required": false,
+          "description": "Word before this step's tags in the header sentence (for example \"in\", \"for\"); written by the caller."
+        },
+        {
+          "name": "heading",
+          "type": "string",
+          "required": false,
+          "description": "Heading above the list of this step."
+        },
+        {
+          "name": "placeholder",
+          "type": "string",
+          "required": false,
+          "description": "Placeholder of the filter box on this step; defaults to the palette's."
+        },
+        {
+          "name": "actionLabel",
+          "type": "string",
+          "required": false,
+          "description": "Text of the primary button on this step; defaults to \"Next\" (or the run text on the last step)."
+        },
+        {
+          "name": "required",
+          "type": "boolean",
+          "required": false,
+          "description": "Whether the primary button needs at least one selection."
+        },
+        {
+          "name": "kind",
+          "type": "'custom'",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "tags",
+          "type": "(selected: readonly string[]) => string[]",
+          "required": false,
+          "description": "Header tags for the chosen ids; defaults to the ids themselves."
+        },
+        {
+          "name": "render",
+          "type": "(context: { selected: readonly string[] onSelectedChange: (next: readonly string[]) => void /** What is typed in the filter box. */ search: string }) => ReactNode",
           "required": true,
           "description": ""
         }
       ]
+    },
+    "PaletteOption": {
+      "kind": "type",
+      "source": "src/patterns/command-steps-model.ts",
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "Gray text after the label (plain text is also searched)."
+        },
+        {
+          "name": "keywords",
+          "type": "readonly string[]",
+          "required": false,
+          "description": "Extra words the filter also matches."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        }
+      ]
+    },
+    "PaletteStep": {
+      "kind": "type",
+      "source": "src/patterns/command-steps.tsx",
+      "props": []
     },
     "Panel": {
       "kind": "component",
@@ -45309,6 +48008,190 @@
           "type": "string",
           "required": false,
           "description": "Logo image of the symbol mark; letters are drawn when omitted."
+        }
+      ]
+    },
+    "PercentileBand": {
+      "kind": "component",
+      "source": "src/quant/percentile-band.tsx",
+      "props": [
+        {
+          "name": "points",
+          "type": "readonly PercentilePoint[]",
+          "required": true,
+          "description": "The history, oldest first."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name of the whole chart (a full sentence, e.g."
+        },
+        {
+          "name": "percentiles",
+          "type": "readonly number[]",
+          "required": false,
+          "default": "DEFAULT_PERCENTILES",
+          "description": "Percentile levels to draw, between 0 and 100 exclusive; 20 / 50 / 80 by default."
+        },
+        {
+          "name": "formatValue",
+          "type": "(value: number) => string",
+          "required": false,
+          "default": "fixed2",
+          "description": "How a value is written (axis, labels, hover window); defaults to two decimals."
+        },
+        {
+          "name": "formatTime",
+          "type": "(time: string | number) => string",
+          "required": false,
+          "default": "asTime",
+          "description": "How a time is written on the axis and in the hover window; defaults to the text or number as given."
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "default": "180",
+          "description": "Plot height in px; 180 by default."
+        },
+        {
+          "name": "labels",
+          "type": "Partial<PercentileBandLabels>",
+          "required": false,
+          "description": "Texts; English defaults."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class names."
+        }
+      ]
+    },
+    "PercentileBandLabels": {
+      "kind": "type",
+      "source": "src/quant/percentile-band.tsx",
+      "props": [
+        {
+          "name": "empty",
+          "type": "string",
+          "required": true,
+          "description": "Shown when the history has no value."
+        },
+        {
+          "name": "percentile",
+          "type": "(p: number) => string",
+          "required": true,
+          "description": "A percentile level, e.g."
+        },
+        {
+          "name": "current",
+          "type": "(value: string, rank: number) => string",
+          "required": true,
+          "description": "Current point label: the value and its percentile, e.g."
+        },
+        {
+          "name": "valueName",
+          "type": "string",
+          "required": true,
+          "description": "Names of the lines in the hover window."
+        },
+        {
+          "name": "rankName",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "plotAria",
+          "type": "(label: string, summary: string) => string",
+          "required": true,
+          "description": "Accessible name of the plot: the chart name plus the current reading."
+        },
+        {
+          "name": "summary",
+          "type": "(value: string, rank: number) => string",
+          "required": true,
+          "description": "The sentence read for the current reading, e.g."
+        },
+        {
+          "name": "missing",
+          "type": "string",
+          "required": true,
+          "description": "Written where a value is missing."
+        }
+      ]
+    },
+    "PercentileBandProps": {
+      "kind": "type",
+      "source": "src/quant/percentile-band.tsx",
+      "props": [
+        {
+          "name": "points",
+          "type": "readonly PercentilePoint[]",
+          "required": true,
+          "description": "The history, oldest first."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name of the whole chart (a full sentence, e.g."
+        },
+        {
+          "name": "percentiles",
+          "type": "readonly number[]",
+          "required": false,
+          "description": "Percentile levels to draw, between 0 and 100 exclusive; 20 / 50 / 80 by default."
+        },
+        {
+          "name": "formatValue",
+          "type": "(value: number) => string",
+          "required": false,
+          "description": "How a value is written (axis, labels, hover window); defaults to two decimals."
+        },
+        {
+          "name": "formatTime",
+          "type": "(time: string | number) => string",
+          "required": false,
+          "description": "How a time is written on the axis and in the hover window; defaults to the text or number as given."
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "description": "Plot height in px; 180 by default."
+        },
+        {
+          "name": "labels",
+          "type": "Partial<PercentileBandLabels>",
+          "required": false,
+          "description": "Texts; English defaults."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class names."
+        }
+      ]
+    },
+    "PercentilePoint": {
+      "kind": "type",
+      "source": "src/quant/percentile-band-model.ts",
+      "props": [
+        {
+          "name": "time",
+          "type": "string | number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "value",
+          "type": "number | null",
+          "required": true,
+          "description": "值（比如估值倍数）；null（或不是有限数）是缺值：线在这里断开，不进分位。亏损的市盈率没有意义，调用方给 null。"
         }
       ]
     },
@@ -51582,6 +54465,209 @@
       "source": "src/quotes/rating-text.tsx",
       "props": []
     },
+    "RatingPanel": {
+      "kind": "component",
+      "source": "src/quotes/rating-panel.tsx",
+      "props": [
+        {
+          "name": "gauges",
+          "type": "readonly RatingPanelGauge[]",
+          "required": true,
+          "description": "The gauges from left to right, usually three: oscillators, summary and moving averages."
+        },
+        {
+          "name": "labels",
+          "type": "RatingPanelLabels",
+          "required": true,
+          "description": "Zone names, count words and accessible names; the package has no built-in language."
+        },
+        {
+          "name": "primary",
+          "type": "string",
+          "required": false,
+          "description": "Key of the gauge drawn larger; the middle one when omitted."
+        },
+        {
+          "name": "timeframes",
+          "type": "readonly RatingPanelTimeframe[]",
+          "required": false,
+          "description": "Timeframe choices of the switch above the gauges; no switch when omitted or empty."
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": false,
+          "description": "Selected timeframe value (controlled); the first one when omitted."
+        },
+        {
+          "name": "onValueChange",
+          "type": "(value: string) => void",
+          "required": false,
+          "description": "Called with the timeframe value when the switch changes."
+        },
+        {
+          "name": "formatScore",
+          "type": "(score: number) => string",
+          "required": false,
+          "description": "How the hover readout writes a score; defaults to a signed number with two decimals (\"+0.32\")."
+        },
+        {
+          "name": "footer",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Extra content under the gauges, for example a one-line disclaimer written by the caller."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class name on the root."
+        }
+      ]
+    },
+    "RatingPanelGauge": {
+      "kind": "type",
+      "source": "src/quotes/rating-panel.tsx",
+      "props": [
+        {
+          "name": "key",
+          "type": "string",
+          "required": true,
+          "description": "Stable key of the gauge (DOM data-gauge), for example \"oscillators\", \"summary\" or \"ma\"."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Name above the gauge, for example \"Oscillators\"; also the accessible name."
+        },
+        {
+          "name": "score",
+          "type": "number",
+          "required": true,
+          "description": "From -1 (strong sell) to +1 (strong buy); clamped, a non-finite number counts as 0 and reads as a dash."
+        },
+        {
+          "name": "counts",
+          "type": "Readonly<Record<RatingPanelVerdict, number>>",
+          "required": true,
+          "description": "How many indicators say sell, neutral and buy."
+        }
+      ]
+    },
+    "RatingPanelLabels": {
+      "kind": "type",
+      "source": "src/quotes/rating-panel.tsx",
+      "props": [
+        {
+          "name": "zones",
+          "type": "readonly [string, string, string, string, string]",
+          "required": true,
+          "description": "Names of the five zones from sell to buy (strong sell, sell, neutral, buy, strong buy)."
+        },
+        {
+          "name": "verdict",
+          "type": "Readonly<Record<RatingPanelVerdict, string>>",
+          "required": true,
+          "description": "Words for the three counts under each gauge."
+        },
+        {
+          "name": "panel",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name of the whole panel, for example \"Technical rating\"."
+        },
+        {
+          "name": "timeframe",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name of the timeframe switch, for example \"Timeframe\"."
+        }
+      ]
+    },
+    "RatingPanelProps": {
+      "kind": "type",
+      "source": "src/quotes/rating-panel.tsx",
+      "props": [
+        {
+          "name": "gauges",
+          "type": "readonly RatingPanelGauge[]",
+          "required": true,
+          "description": "The gauges from left to right, usually three: oscillators, summary and moving averages."
+        },
+        {
+          "name": "labels",
+          "type": "RatingPanelLabels",
+          "required": true,
+          "description": "Zone names, count words and accessible names; the package has no built-in language."
+        },
+        {
+          "name": "primary",
+          "type": "string",
+          "required": false,
+          "description": "Key of the gauge drawn larger; the middle one when omitted."
+        },
+        {
+          "name": "timeframes",
+          "type": "readonly RatingPanelTimeframe[]",
+          "required": false,
+          "description": "Timeframe choices of the switch above the gauges; no switch when omitted or empty."
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": false,
+          "description": "Selected timeframe value (controlled); the first one when omitted."
+        },
+        {
+          "name": "onValueChange",
+          "type": "(value: string) => void",
+          "required": false,
+          "description": "Called with the timeframe value when the switch changes."
+        },
+        {
+          "name": "formatScore",
+          "type": "(score: number) => string",
+          "required": false,
+          "description": "How the hover readout writes a score; defaults to a signed number with two decimals (\"+0.32\")."
+        },
+        {
+          "name": "footer",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Extra content under the gauges, for example a one-line disclaimer written by the caller."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class name on the root."
+        }
+      ]
+    },
+    "RatingPanelTimeframe": {
+      "kind": "type",
+      "source": "src/quotes/rating-panel.tsx",
+      "props": [
+        {
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "description": "Value passed to onValueChange."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Text on the switch, for example \"1D\"."
+        }
+      ]
+    },
+    "RatingPanelVerdict": {
+      "kind": "type",
+      "source": "src/quotes/rating-panel.tsx",
+      "props": []
+    },
     "RatingRow": {
       "kind": "type",
       "source": "src/quotes/technical-rating.tsx",
@@ -54916,6 +58002,943 @@
         }
       ]
     },
+    "Rule": {
+      "kind": "type",
+      "source": "src/blocks/rule-builder/rule-model.ts",
+      "props": [
+        {
+          "name": "when",
+          "type": "RuleGroup",
+          "required": true,
+          "description": "The condition tree; its root group is always there."
+        },
+        {
+          "name": "ifTrue",
+          "type": "readonly RuleAction[]",
+          "required": true,
+          "description": "Actions when the conditions hold; may be empty unless schema.requireActions says so."
+        },
+        {
+          "name": "ifFalse",
+          "type": "readonly RuleAction[]",
+          "required": true,
+          "description": "Actions when they do not."
+        }
+      ]
+    },
+    "RuleAction": {
+      "kind": "type",
+      "source": "src/blocks/rule-builder/rule-model.ts",
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "kind",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "params",
+          "type": "Readonly<Record<string, string | number>>",
+          "required": false,
+          "description": ""
+        }
+      ]
+    },
+    "RuleActionDef": {
+      "kind": "type",
+      "source": "src/blocks/rule-builder/rule-model.ts",
+      "props": [
+        {
+          "name": "kind",
+          "type": "string",
+          "required": true,
+          "description": "Stable key stored in the JSON."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Text shown on the action select and in the readback."
+        },
+        {
+          "name": "params",
+          "type": "readonly RuleActionParam[]",
+          "required": false,
+          "description": "The parameters in the order they are shown; each is required unless it says optional."
+        },
+        {
+          "name": "draft",
+          "type": "boolean",
+          "required": false,
+          "description": "The action only produces a draft for a person to confirm (an order draft); the row carries a draft mark."
+        }
+      ]
+    },
+    "RuleActionParam": {
+      "kind": "type",
+      "source": "src/blocks/rule-builder/rule-model.ts",
+      "props": [
+        {
+          "name": "key",
+          "type": "string",
+          "required": true,
+          "description": "Stable key of the parameter in RuleAction.params."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name of the parameter control."
+        },
+        {
+          "name": "input",
+          "type": "'option' | 'text' | 'number'",
+          "required": true,
+          "description": "option: pick one of options; text: free text; number: a number."
+        },
+        {
+          "name": "options",
+          "type": "readonly RuleOption[]",
+          "required": false,
+          "description": "Choices when input is option."
+        },
+        {
+          "name": "connector",
+          "type": "string",
+          "required": false,
+          "description": "Word shown between the action and the parameter, such as \"to\"."
+        },
+        {
+          "name": "unit",
+          "type": "string",
+          "required": false,
+          "description": "Unit of a number parameter."
+        },
+        {
+          "name": "min",
+          "type": "number",
+          "required": false,
+          "description": "Smallest number of a number parameter."
+        },
+        {
+          "name": "max",
+          "type": "number",
+          "required": false,
+          "description": "Largest number of a number parameter."
+        },
+        {
+          "name": "optional",
+          "type": "boolean",
+          "required": false,
+          "description": "The parameter may stay empty."
+        }
+      ]
+    },
+    "RuleBuilder": {
+      "kind": "component",
+      "source": "src/blocks/rule-builder/rule-builder.tsx",
+      "props": [
+        {
+          "name": "schema",
+          "type": "RuleSchema",
+          "required": true,
+          "description": "Fields, operators per field type and actions."
+        },
+        {
+          "name": "value",
+          "type": "Rule",
+          "required": false,
+          "description": "The rule, controlled."
+        },
+        {
+          "name": "defaultValue",
+          "type": "Rule",
+          "required": false,
+          "description": "The rule at first, uncontrolled."
+        },
+        {
+          "name": "onValueChange",
+          "type": "(rule: Rule) => void",
+          "required": false,
+          "description": "Called with the whole new rule after every edit, move, add, remove, undo and redo."
+        },
+        {
+          "name": "templates",
+          "type": "RuleTextTemplates",
+          "required": true,
+          "description": "Templates of the one-line readback."
+        },
+        {
+          "name": "labels",
+          "type": "RuleBuilderLabels",
+          "required": true,
+          "description": "Texts."
+        },
+        {
+          "name": "showIssues",
+          "type": "'touched' | 'all'",
+          "required": false,
+          "default": "'touched'",
+          "description": "When problems show on rows: touched (the default) shows a row's problems once it was edited; all shows every problem."
+        },
+        {
+          "name": "headingLevel",
+          "type": "2 | 3 | 4 | 5",
+          "required": false,
+          "default": "4",
+          "description": "Level of the WHEN and THEN headings (the if-true and if-false chips are one level lower); default 4."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class name on the root."
+        }
+      ]
+    },
+    "RuleBuilderLabels": {
+      "kind": "type",
+      "source": "src/blocks/rule-builder/rule-labels.ts",
+      "props": [
+        {
+          "name": "when",
+          "type": "string",
+          "required": true,
+          "description": "Heading of the conditions part, such as WHEN."
+        },
+        {
+          "name": "actions",
+          "type": "string",
+          "required": true,
+          "description": "Heading of the actions part, such as THEN."
+        },
+        {
+          "name": "ifTrue",
+          "type": "string",
+          "required": true,
+          "description": "Chip over the actions that run when the conditions hold, such as \"If true\"."
+        },
+        {
+          "name": "ifFalse",
+          "type": "string",
+          "required": true,
+          "description": "Chip over the actions that run when they do not."
+        },
+        {
+          "name": "readback",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name of the one-line readback of the rule (the name of the group that holds the sentence)."
+        },
+        {
+          "name": "mode",
+          "type": "Record<RuleMode, string>",
+          "required": true,
+          "description": "Visible word of each combine mode, such as And and Or."
+        },
+        {
+          "name": "switchMode",
+          "type": "(current: string, next: string) => string",
+          "required": true,
+          "description": "Accessible name of the combine button, such as (current, next) => `Combine with ${current}; switch to ${next}`."
+        },
+        {
+          "name": "group",
+          "type": "(conditions: number, mode: string) => string",
+          "required": true,
+          "description": "Title and accessible name of a nested group, such as (n, mode) => `Group · ${n} conditions · ${mode}`; mode is the visible word of its combine mode (And or Or)."
+        },
+        {
+          "name": "rootGroup",
+          "type": "(conditions: number, mode: string) => string",
+          "required": true,
+          "description": "Accessible name of the top group of conditions, such as (n, mode) => `Conditions · ${n} · ${mode}`."
+        },
+        {
+          "name": "addCondition",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "addGroup",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "addAction",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "field",
+          "type": "string",
+          "required": true,
+          "description": "Accessible names of the controls of a row."
+        },
+        {
+          "name": "operator",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "min",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "max",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "action",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "rangeTo",
+          "type": "string",
+          "required": true,
+          "description": "Visible word between the two bounds of a range, such as \"to\"."
+        },
+        {
+          "name": "refToggle",
+          "type": "string",
+          "required": true,
+          "description": "Name of the button that swaps a number for another field (pressed when it is a field)."
+        },
+        {
+          "name": "refField",
+          "type": "string",
+          "required": true,
+          "description": "Name of the select of the other field."
+        },
+        {
+          "name": "refPlaceholder",
+          "type": "string",
+          "required": true,
+          "description": "Placeholder of the select of the other field."
+        },
+        {
+          "name": "valuePlaceholder",
+          "type": "string",
+          "required": true,
+          "description": "Placeholder of an enum value select."
+        },
+        {
+          "name": "addValue",
+          "type": "string",
+          "required": true,
+          "description": "Text and name of the add button of a multi-value."
+        },
+        {
+          "name": "searchValue",
+          "type": "string",
+          "required": true,
+          "description": "Placeholder and name of the search box of the multi-value list."
+        },
+        {
+          "name": "noValue",
+          "type": "string",
+          "required": true,
+          "description": "Shown when the search finds nothing."
+        },
+        {
+          "name": "removeValue",
+          "type": "(label: string) => string",
+          "required": true,
+          "description": "Name of the remove button of a chip, such as (label) => `Remove ${label}`."
+        },
+        {
+          "name": "valueCleared",
+          "type": "string",
+          "required": true,
+          "description": "Live line after changing the field cleared the value because the new field has another type or unit, such as \"Value cleared: the new field has another unit\"."
+        },
+        {
+          "name": "locked",
+          "type": "string",
+          "required": true,
+          "description": "Name of the lock icon of a locked condition."
+        },
+        {
+          "name": "draft",
+          "type": "string",
+          "required": true,
+          "description": "Mark on an action that only produces a draft."
+        },
+        {
+          "name": "handle",
+          "type": "(summary: string) => string",
+          "required": true,
+          "description": "Name of the drag handle, such as (summary) => `Move: ${summary}`; the hint is read with it."
+        },
+        {
+          "name": "remove",
+          "type": "(summary: string) => string",
+          "required": true,
+          "description": "Name of the delete button of a row."
+        },
+        {
+          "name": "removeBlocked",
+          "type": "(summary: string) => string",
+          "required": true,
+          "description": "Name of the delete button of a group that holds a locked condition (it cannot be deleted); say why, such as (summary) => `Cannot delete ${summary}: it holds a locked condition`."
+        },
+        {
+          "name": "hint",
+          "type": "string",
+          "required": true,
+          "description": "Read with the handle: the keys that move and remove a row."
+        },
+        {
+          "name": "undo",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "redo",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "issueCount",
+          "type": "(count: number) => string",
+          "required": true,
+          "description": "Status line when the rule has problems, such as (n) => `${n} issues`."
+        },
+        {
+          "name": "issueAction",
+          "type": "(count: number) => string",
+          "required": true,
+          "description": "Name of the status button when the rule has problems: it shows every problem and moves focus to the first, such as (n) => `${n} issues: show all and go to the first`."
+        },
+        {
+          "name": "valid",
+          "type": "string",
+          "required": true,
+          "description": "Status line when it has none."
+        },
+        {
+          "name": "issue",
+          "type": "(issue: RuleIssue) => string",
+          "required": true,
+          "description": "Why a row is wrong, in words."
+        },
+        {
+          "name": "added",
+          "type": "(summary: string) => string",
+          "required": true,
+          "description": "Live lines."
+        },
+        {
+          "name": "removed",
+          "type": "(summary: string) => string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "moved",
+          "type": "(summary: string, position: number, total: number) => string",
+          "required": true,
+          "description": "After a move: the row, its new position (from 1) and how many rows the list has."
+        },
+        {
+          "name": "modeChanged",
+          "type": "(mode: string) => string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "undone",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "redone",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "dragCancelled",
+          "type": "string",
+          "required": true,
+          "description": ""
+        }
+      ]
+    },
+    "RuleBuilderProps": {
+      "kind": "type",
+      "source": "src/blocks/rule-builder/rule-builder.tsx",
+      "props": [
+        {
+          "name": "schema",
+          "type": "RuleSchema",
+          "required": true,
+          "description": "Fields, operators per field type and actions."
+        },
+        {
+          "name": "value",
+          "type": "Rule",
+          "required": false,
+          "description": "The rule, controlled."
+        },
+        {
+          "name": "defaultValue",
+          "type": "Rule",
+          "required": false,
+          "description": "The rule at first, uncontrolled."
+        },
+        {
+          "name": "onValueChange",
+          "type": "(rule: Rule) => void",
+          "required": false,
+          "description": "Called with the whole new rule after every edit, move, add, remove, undo and redo."
+        },
+        {
+          "name": "templates",
+          "type": "RuleTextTemplates",
+          "required": true,
+          "description": "Templates of the one-line readback."
+        },
+        {
+          "name": "labels",
+          "type": "RuleBuilderLabels",
+          "required": true,
+          "description": "Texts."
+        },
+        {
+          "name": "showIssues",
+          "type": "'touched' | 'all'",
+          "required": false,
+          "description": "When problems show on rows: touched (the default) shows a row's problems once it was edited; all shows every problem."
+        },
+        {
+          "name": "headingLevel",
+          "type": "2 | 3 | 4 | 5",
+          "required": false,
+          "description": "Level of the WHEN and THEN headings (the if-true and if-false chips are one level lower); default 4."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class name on the root."
+        }
+      ]
+    },
+    "RuleCondition": {
+      "kind": "type",
+      "source": "src/blocks/rule-builder/rule-model.ts",
+      "props": [
+        {
+          "name": "type",
+          "type": "'condition'",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "field",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "op",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "value",
+          "type": "RuleValue",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "locked",
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        }
+      ]
+    },
+    "RuleField": {
+      "kind": "type",
+      "source": "src/blocks/rule-builder/rule-model.ts",
+      "props": [
+        {
+          "name": "key",
+          "type": "string",
+          "required": true,
+          "description": "Stable key stored in the JSON."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Text shown on the field select."
+        },
+        {
+          "name": "group",
+          "type": "string",
+          "required": false,
+          "description": "Group heading in the field select."
+        },
+        {
+          "name": "type",
+          "type": "RuleFieldType",
+          "required": true,
+          "description": "number, enum or text; decides the operators."
+        },
+        {
+          "name": "unit",
+          "type": "string",
+          "required": false,
+          "description": "Unit written after a number, such as % or 100M."
+        },
+        {
+          "name": "min",
+          "type": "number",
+          "required": false,
+          "description": "Smallest number allowed."
+        },
+        {
+          "name": "max",
+          "type": "number",
+          "required": false,
+          "description": "Largest number allowed."
+        },
+        {
+          "name": "step",
+          "type": "number",
+          "required": false,
+          "description": "Step of the number box's arrow keys."
+        },
+        {
+          "name": "options",
+          "type": "readonly RuleOption[]",
+          "required": false,
+          "description": "Choices of an enum field."
+        }
+      ]
+    },
+    "RuleFieldType": {
+      "kind": "type",
+      "source": "src/blocks/rule-builder/rule-model.ts",
+      "props": []
+    },
+    "RuleGroup": {
+      "kind": "type",
+      "source": "src/blocks/rule-builder/rule-model.ts",
+      "props": [
+        {
+          "name": "type",
+          "type": "'group'",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "mode",
+          "type": "RuleMode",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "children",
+          "type": "readonly RuleNode[]",
+          "required": true,
+          "description": ""
+        }
+      ]
+    },
+    "RuleInput": {
+      "kind": "type",
+      "source": "src/blocks/rule-builder/rule-model.ts",
+      "props": []
+    },
+    "RuleIssue": {
+      "kind": "type",
+      "source": "src/blocks/rule-builder/rule-model.ts",
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "code",
+          "type": "RuleIssueCode",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "part",
+          "type": "RuleIssuePart",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "key",
+          "type": "string",
+          "required": false,
+          "description": "Key of the action parameter, for part param."
+        },
+        {
+          "name": "min",
+          "type": "number",
+          "required": false,
+          "description": "The field's smallest number, for out-of-range."
+        },
+        {
+          "name": "max",
+          "type": "number",
+          "required": false,
+          "description": "The field's largest number, for out-of-range."
+        }
+      ]
+    },
+    "RuleIssueCode": {
+      "kind": "type",
+      "source": "src/blocks/rule-builder/rule-model.ts",
+      "props": []
+    },
+    "RuleIssuePart": {
+      "kind": "type",
+      "source": "src/blocks/rule-builder/rule-model.ts",
+      "props": []
+    },
+    "RuleMode": {
+      "kind": "type",
+      "source": "src/blocks/rule-builder/rule-model.ts",
+      "props": []
+    },
+    "RuleNode": {
+      "kind": "type",
+      "source": "src/blocks/rule-builder/rule-model.ts",
+      "props": []
+    },
+    "RuleOperator": {
+      "kind": "type",
+      "source": "src/blocks/rule-builder/rule-model.ts",
+      "props": [
+        {
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "description": "Stable key stored in the JSON."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Text shown on the operator select and in the readback."
+        },
+        {
+          "name": "input",
+          "type": "RuleInput",
+          "required": true,
+          "description": "number: one number; range: min and max; option: one choice; list: several choices; text: free text."
+        },
+        {
+          "name": "allowRef",
+          "type": "boolean",
+          "required": false,
+          "description": "A number input may switch to another number field (close crosses above MA20)."
+        }
+      ]
+    },
+    "RuleOption": {
+      "kind": "type",
+      "source": "src/blocks/rule-builder/rule-model.ts",
+      "props": [
+        {
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": ""
+        }
+      ]
+    },
+    "RuleSchema": {
+      "kind": "type",
+      "source": "src/blocks/rule-builder/rule-model.ts",
+      "props": [
+        {
+          "name": "fields",
+          "type": "readonly RuleField[]",
+          "required": true,
+          "description": "The fields a condition can test."
+        },
+        {
+          "name": "operators",
+          "type": "Readonly<Record<RuleFieldType, readonly RuleOperator[]>>",
+          "required": true,
+          "description": "Operators offered for each field type."
+        },
+        {
+          "name": "actions",
+          "type": "readonly RuleActionDef[]",
+          "required": false,
+          "description": "Action kinds; without them the builder has no THEN part."
+        },
+        {
+          "name": "requireActions",
+          "type": "boolean",
+          "required": false,
+          "description": "The if-true list must hold at least one action; default false (a screening rule may have only WHEN)."
+        },
+        {
+          "name": "maxDepth",
+          "type": "number",
+          "required": false,
+          "description": "Deepest nesting of groups, the root counts as 1; default 3."
+        }
+      ]
+    },
+    "RuleTextTemplates": {
+      "kind": "type",
+      "source": "src/blocks/rule-builder/rule-model.ts",
+      "props": [
+        {
+          "name": "when",
+          "type": "(body: string) => string",
+          "required": true,
+          "description": "Wraps the whole condition text, such as (body) => `When ${body}`."
+        },
+        {
+          "name": "and",
+          "type": "string",
+          "required": true,
+          "description": "Between two conditions of an and group."
+        },
+        {
+          "name": "or",
+          "type": "string",
+          "required": true,
+          "description": "Between two conditions of an or group."
+        },
+        {
+          "name": "group",
+          "type": "(inner: string) => string",
+          "required": true,
+          "description": "Wraps a nested group with more than one member, such as (inner) => `(${inner})`."
+        },
+        {
+          "name": "condition",
+          "type": "(field: string, operator: string, value: string) => string",
+          "required": true,
+          "description": "One condition from its field, operator and value text."
+        },
+        {
+          "name": "number",
+          "type": "(value: number, unit: string | undefined) => string",
+          "required": true,
+          "description": "A number with its unit."
+        },
+        {
+          "name": "range",
+          "type": "(min: string, max: string) => string",
+          "required": true,
+          "description": "A range from its two number texts."
+        },
+        {
+          "name": "list",
+          "type": "(labels: readonly string[]) => string",
+          "required": true,
+          "description": "A list of choices, such as (labels) => labels.join(' / ')."
+        },
+        {
+          "name": "blank",
+          "type": "string",
+          "required": true,
+          "description": "Stands for a value that is not filled in yet."
+        },
+        {
+          "name": "empty",
+          "type": "string",
+          "required": true,
+          "description": "Stands for a rule with no conditions."
+        },
+        {
+          "name": "ifTrue",
+          "type": "(actions: string) => string",
+          "required": true,
+          "description": "Wraps the actions that run when the conditions hold, such as (actions) => `then ${actions}`."
+        },
+        {
+          "name": "ifFalse",
+          "type": "(actions: string) => string",
+          "required": true,
+          "description": "Wraps the actions that run when they do not, such as (actions) => `otherwise ${actions}`."
+        },
+        {
+          "name": "action",
+          "type": "(label: string, params: readonly RuleTextParam[]) => string",
+          "required": true,
+          "description": "One action from its label and its parameters (text and connector word each, in the order they are shown)."
+        },
+        {
+          "name": "actionJoin",
+          "type": "string",
+          "required": true,
+          "description": "Between two actions."
+        },
+        {
+          "name": "join",
+          "type": "string",
+          "required": true,
+          "description": "Between the condition part and the action parts."
+        }
+      ]
+    },
+    "RuleValue": {
+      "kind": "type",
+      "source": "src/blocks/rule-builder/rule-model.ts",
+      "props": []
+    },
     "RulerSlider": {
       "kind": "component",
       "source": "src/katana/ruler-slider.tsx",
@@ -55150,6 +59173,151 @@
         }
       ]
     },
+    "RunDetailAction": {
+      "kind": "type",
+      "source": "src/blocks/agent-run-detail/run-model.ts",
+      "props": []
+    },
+    "RunDetailRow": {
+      "kind": "type",
+      "source": "src/blocks/agent-run-detail/agent-run-detail.tsx",
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "description": "Stable key."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Key (left)."
+        },
+        {
+          "name": "icon",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Icon before the value."
+        },
+        {
+          "name": "value",
+          "type": "ReactNode",
+          "required": true,
+          "description": "Value (right)."
+        }
+      ]
+    },
+    "RunDetailSection": {
+      "kind": "type",
+      "source": "src/blocks/agent-run-detail/run-model.ts",
+      "props": []
+    },
+    "RunDetailStatus": {
+      "kind": "type",
+      "source": "src/blocks/agent-run-detail/run-model.ts",
+      "props": []
+    },
+    "RunDetailStep": {
+      "kind": "type",
+      "source": "src/blocks/agent-run-detail/run-model.ts",
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "description": "Stable key."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "Step name."
+        },
+        {
+          "name": "status",
+          "type": "RunDetailStepStatus",
+          "required": true,
+          "description": "State of the step."
+        },
+        {
+          "name": "duration",
+          "type": "number",
+          "required": false,
+          "description": "How long the step took, in milliseconds; shown on a finished step."
+        }
+      ]
+    },
+    "RunDetailStepStatus": {
+      "kind": "type",
+      "source": "src/blocks/agent-run-detail/run-model.ts",
+      "props": []
+    },
+    "RunHeadingLevel": {
+      "kind": "type",
+      "source": "src/blocks/agent-run-detail/run-model.ts",
+      "props": []
+    },
+    "RunListGroup": {
+      "kind": "type",
+      "source": "src/blocks/agent-run-list/agent-run-list.tsx",
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "description": "Stable key."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": "Group heading."
+        },
+        {
+          "name": "items",
+          "type": "readonly RunListItem[]",
+          "required": true,
+          "description": "Runs of the group, in order."
+        }
+      ]
+    },
+    "RunListItem": {
+      "kind": "type",
+      "source": "src/blocks/agent-run-list/agent-run-list.tsx",
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "description": "Stable key; the callback gets it back."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "Run name."
+        },
+        {
+          "name": "subtitle",
+          "type": "string",
+          "required": false,
+          "description": "Muted line under the name (「48 contractors · United States」)."
+        },
+        {
+          "name": "status",
+          "type": "RunDetailStatus",
+          "required": true,
+          "description": "State of the run."
+        },
+        {
+          "name": "when",
+          "type": "string",
+          "required": false,
+          "description": "Relative time already written by the caller (「Started 6m ago」)."
+        }
+      ]
+    },
     "RunMode": {
       "kind": "type",
       "source": "src/blocks/run-mode-badge/run-mode-badge.tsx",
@@ -55215,10 +59383,94 @@
         }
       ]
     },
+    "RunNextAction": {
+      "kind": "type",
+      "source": "src/blocks/agent-run-detail/agent-run-detail.tsx",
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "description": "Stable key; the callback gets it back."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Action name."
+        },
+        {
+          "name": "icon",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Icon before the name."
+        },
+        {
+          "name": "estimate",
+          "type": "number",
+          "required": false,
+          "description": "Estimated duration in milliseconds, written on the right of the button."
+        }
+      ]
+    },
+    "RunQuestion": {
+      "kind": "type",
+      "source": "src/blocks/agent-run-detail/agent-run-detail.tsx",
+      "props": [
+        {
+          "name": "title",
+          "type": "ReactNode",
+          "required": true,
+          "description": "What is missing or unclear (the card title)."
+        },
+        {
+          "name": "description",
+          "type": "ReactNode",
+          "required": false,
+          "description": "One line of explanation."
+        }
+      ]
+    },
+    "RunSegments": {
+      "kind": "type",
+      "source": "src/blocks/agent-run-detail/run-model.ts",
+      "props": [
+        {
+          "name": "filled",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "current",
+          "type": "number",
+          "required": true,
+          "description": ""
+        }
+      ]
+    },
     "RunStatus": {
       "kind": "type",
       "source": "src/blocks/portfolio-run-grid/portfolio-run-model.ts",
       "props": []
+    },
+    "RunTimeLine": {
+      "kind": "type",
+      "source": "src/blocks/agent-run-detail/run-model.ts",
+      "props": [
+        {
+          "name": "left",
+          "type": "'elapsed' | 'blocked' | 'completed'",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "remaining",
+          "type": "boolean",
+          "required": true,
+          "description": ""
+        }
+      ]
     },
     "RunningNow": {
       "kind": "component",
@@ -62534,6 +66786,340 @@
         }
       ]
     },
+    "StatementItem": {
+      "kind": "type",
+      "source": "src/quant/statement-model.ts",
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "parent",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "kind",
+          "type": "StatementItemKind",
+          "required": false,
+          "description": ""
+        }
+      ]
+    },
+    "StatementItemKind": {
+      "kind": "type",
+      "source": "src/quant/statement-model.ts",
+      "props": []
+    },
+    "StatementMode": {
+      "kind": "type",
+      "source": "src/quant/statement-model.ts",
+      "props": []
+    },
+    "StatementPeriod": {
+      "kind": "type",
+      "source": "src/quant/statement-model.ts",
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": ""
+        }
+      ]
+    },
+    "StatementTable": {
+      "kind": "component",
+      "source": "src/quant/statement-table.tsx",
+      "props": [
+        {
+          "name": "items",
+          "type": "readonly StatementItem[]",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "periods",
+          "type": "readonly StatementPeriod[]",
+          "required": true,
+          "description": "期间，从早到晚。"
+        },
+        {
+          "name": "values",
+          "type": "StatementValues",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "labels",
+          "type": "StatementTableLabels",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "periodsPerYear",
+          "type": "number",
+          "required": false,
+          "default": "4",
+          "description": "一年几期：季报 4、年报 1；同比往前比这么多列。默认 4。"
+        },
+        {
+          "name": "formatValue",
+          "type": "(value: number, item: StatementItem) => string",
+          "required": false,
+          "description": "原值怎么写；默认 compact（K / M / B）。"
+        },
+        {
+          "name": "mode",
+          "type": "StatementMode",
+          "required": false,
+          "description": "显示哪种数；不给用内部状态（默认原值）。"
+        },
+        {
+          "name": "onModeChange",
+          "type": "(mode: StatementMode) => void",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "frequencies",
+          "type": "readonly { id: F; label: string }[]",
+          "required": false,
+          "description": "频率开关（季 / 年 / TTM）：给了就画，选中哪个由调用方控制并换 periods 与 values。"
+        },
+        {
+          "name": "frequency",
+          "type": "F",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "onFrequencyChange",
+          "type": "(frequency: F) => void",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "defaultCollapsed",
+          "type": "readonly string[]",
+          "required": false,
+          "description": "一开始收起的科目。"
+        },
+        {
+          "name": "source",
+          "type": "string",
+          "required": false,
+          "description": "来源一行。"
+        },
+        {
+          "name": "maxHeight",
+          "type": "number",
+          "required": false,
+          "default": "560",
+          "description": ""
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": ""
+        }
+      ]
+    },
+    "StatementTableLabels": {
+      "kind": "type",
+      "source": "src/quant/statement-table.tsx",
+      "props": [
+        {
+          "name": "table",
+          "type": "string",
+          "required": true,
+          "description": "表的读屏名。"
+        },
+        {
+          "name": "item",
+          "type": "string",
+          "required": true,
+          "description": "科目列的列头。"
+        },
+        {
+          "name": "modeGroup",
+          "type": "string",
+          "required": true,
+          "description": "原值 / 同比 / 环比开关的读屏名与三个字。"
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "yoy",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "qoq",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "frequencyGroup",
+          "type": "string",
+          "required": false,
+          "description": "频率开关的读屏名（给了 frequencies 才画）。"
+        },
+        {
+          "name": "collapse",
+          "type": "(item: StatementItem) => string",
+          "required": true,
+          "description": "折叠钮的读屏名（「收起 营业收入」）。"
+        },
+        {
+          "name": "expand",
+          "type": "(item: StatementItem) => string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "revised",
+          "type": "(revision: number, note?: string) => string",
+          "required": true,
+          "description": "更正标记的提示（第几版）。"
+        },
+        {
+          "name": "empty",
+          "type": "string",
+          "required": true,
+          "description": "没有科目时写什么。"
+        }
+      ]
+    },
+    "StatementTableProps": {
+      "kind": "type",
+      "source": "src/quant/statement-table.tsx",
+      "props": [
+        {
+          "name": "items",
+          "type": "readonly StatementItem[]",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "periods",
+          "type": "readonly StatementPeriod[]",
+          "required": true,
+          "description": "期间，从早到晚。"
+        },
+        {
+          "name": "values",
+          "type": "StatementValues",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "labels",
+          "type": "StatementTableLabels",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "periodsPerYear",
+          "type": "number",
+          "required": false,
+          "description": "一年几期：季报 4、年报 1；同比往前比这么多列。默认 4。"
+        },
+        {
+          "name": "formatValue",
+          "type": "(value: number, item: StatementItem) => string",
+          "required": false,
+          "description": "原值怎么写；默认 compact（K / M / B）。"
+        },
+        {
+          "name": "mode",
+          "type": "StatementMode",
+          "required": false,
+          "description": "显示哪种数；不给用内部状态（默认原值）。"
+        },
+        {
+          "name": "onModeChange",
+          "type": "(mode: StatementMode) => void",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "frequencies",
+          "type": "readonly { id: F; label: string }[]",
+          "required": false,
+          "description": "频率开关（季 / 年 / TTM）：给了就画，选中哪个由调用方控制并换 periods 与 values。"
+        },
+        {
+          "name": "frequency",
+          "type": "F",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "onFrequencyChange",
+          "type": "(frequency: F) => void",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "defaultCollapsed",
+          "type": "readonly string[]",
+          "required": false,
+          "description": "一开始收起的科目。"
+        },
+        {
+          "name": "source",
+          "type": "string",
+          "required": false,
+          "description": "来源一行。"
+        },
+        {
+          "name": "maxHeight",
+          "type": "number",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": ""
+        }
+      ]
+    },
+    "StatementValue": {
+      "kind": "type",
+      "source": "src/quant/statement-model.ts",
+      "props": []
+    },
+    "StatementValues": {
+      "kind": "type",
+      "source": "src/quant/statement-model.ts",
+      "props": []
+    },
     "StatusBar": {
       "kind": "component",
       "source": "src/blocks/status-bar/status-bar.tsx",
@@ -63045,6 +67631,11 @@
           "description": "Time past the planned duration (0 when on time or early)."
         }
       ]
+    },
+    "StepSelections": {
+      "kind": "type",
+      "source": "src/patterns/command-steps-model.ts",
+      "props": []
     },
     "StepState": {
       "kind": "type",
@@ -65268,6 +69859,132 @@
           "type": "readonly RowAction[]",
           "required": false,
           "description": "调用方自己的项，排在标准四项后面。"
+        }
+      ]
+    },
+    "SymbolNote": {
+      "kind": "component",
+      "source": "src/quotes/symbol-note.tsx",
+      "props": [
+        {
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "description": "The note text (controlled); an empty or blank string means there is no note."
+        },
+        {
+          "name": "onValueChange",
+          "type": "(value: string) => void",
+          "required": false,
+          "description": "Called with the trimmed text when the user saves; an empty string deletes the note."
+        },
+        {
+          "name": "labels",
+          "type": "SymbolNoteLabels",
+          "required": true,
+          "description": "Accessible names and button texts; the package has no built-in language."
+        },
+        {
+          "name": "title",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Heading at the top of the popup, usually the symbol (\"AAPL\")."
+        },
+        {
+          "name": "maxLength",
+          "type": "number",
+          "required": false,
+          "description": "Longest note the edit box accepts, in characters."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class name on the root."
+        }
+      ]
+    },
+    "SymbolNoteLabels": {
+      "kind": "type",
+      "source": "src/quotes/symbol-note.tsx",
+      "props": [
+        {
+          "name": "note",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name of the icon and the popup when there is a note, for example \"Note\"."
+        },
+        {
+          "name": "add",
+          "type": "string",
+          "required": false,
+          "description": "Accessible name of the plus icon when there is no note yet; falls back to note."
+        },
+        {
+          "name": "edit",
+          "type": "string",
+          "required": true,
+          "description": "Text of the edit button."
+        },
+        {
+          "name": "save",
+          "type": "string",
+          "required": true,
+          "description": "Text of the save button."
+        },
+        {
+          "name": "cancel",
+          "type": "string",
+          "required": true,
+          "description": "Text of the cancel button."
+        },
+        {
+          "name": "placeholder",
+          "type": "string",
+          "required": false,
+          "description": "Placeholder of the edit box."
+        }
+      ]
+    },
+    "SymbolNoteProps": {
+      "kind": "type",
+      "source": "src/quotes/symbol-note.tsx",
+      "props": [
+        {
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "description": "The note text (controlled); an empty or blank string means there is no note."
+        },
+        {
+          "name": "onValueChange",
+          "type": "(value: string) => void",
+          "required": false,
+          "description": "Called with the trimmed text when the user saves; an empty string deletes the note."
+        },
+        {
+          "name": "labels",
+          "type": "SymbolNoteLabels",
+          "required": true,
+          "description": "Accessible names and button texts; the package has no built-in language."
+        },
+        {
+          "name": "title",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Heading at the top of the popup, usually the symbol (\"AAPL\")."
+        },
+        {
+          "name": "maxLength",
+          "type": "number",
+          "required": false,
+          "description": "Longest note the edit box accepts, in characters."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class name on the root."
         }
       ]
     },
@@ -73497,6 +78214,248 @@
         }
       ]
     },
+    "ValuationBand": {
+      "kind": "component",
+      "source": "src/quant/valuation-band.tsx",
+      "props": [
+        {
+          "name": "prices",
+          "type": "readonly (number | null)[]",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "multiples",
+          "type": "readonly (number | null)[]",
+          "required": true,
+          "description": "与 prices 同长的估值倍数序列（PE 或 PB）。"
+        },
+        {
+          "name": "quantiles",
+          "type": "readonly number[]",
+          "required": false,
+          "default": "DEFAULT_BAND_QUANTILES",
+          "description": "分位档（0..1，从低到高）；默认 10 / 25 / 50 / 75 / 90。"
+        },
+        {
+          "name": "labels",
+          "type": "ValuationBandLabels",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "formatPrice",
+          "type": "(value: number) => ChartValueText",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "formatMultiple",
+          "type": "(value: number) => string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "formatX",
+          "type": "(index: number) => string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "title",
+          "type": "ReactNode",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "source",
+          "type": "ReactNode",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "default": "240",
+          "description": ""
+        },
+        {
+          "name": "onExport",
+          "type": "() => void",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "onFullscreen",
+          "type": "() => void",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "onCopyImage",
+          "type": "(chart: HTMLElement) => void",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": ""
+        }
+      ]
+    },
+    "ValuationBandLabels": {
+      "kind": "type",
+      "source": "src/quant/valuation-band.tsx",
+      "props": [
+        {
+          "name": "chart",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "actions",
+          "type": "ChartActionsLabels",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "table",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "x",
+          "type": "string",
+          "required": true,
+          "description": "表格第一列（横轴）的表头。"
+        },
+        {
+          "name": "price",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "multiple",
+          "type": "string",
+          "required": true,
+          "description": "倍数的名字（PE、PB）。"
+        },
+        {
+          "name": "band",
+          "type": "(q: number, level: number | null) => string",
+          "required": true,
+          "description": "一条带的名字（「P25 · 18.2x」）。"
+        },
+        {
+          "name": "percentile",
+          "type": "(p: number) => string",
+          "required": true,
+          "description": "当前分位的读数（「当前分位 P63」）。"
+        },
+        {
+          "name": "empty",
+          "type": "string",
+          "required": true,
+          "description": "没有可用倍数时写什么。"
+        }
+      ]
+    },
+    "ValuationBandProps": {
+      "kind": "type",
+      "source": "src/quant/valuation-band.tsx",
+      "props": [
+        {
+          "name": "prices",
+          "type": "readonly (number | null)[]",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "multiples",
+          "type": "readonly (number | null)[]",
+          "required": true,
+          "description": "与 prices 同长的估值倍数序列（PE 或 PB）。"
+        },
+        {
+          "name": "quantiles",
+          "type": "readonly number[]",
+          "required": false,
+          "description": "分位档（0..1，从低到高）；默认 10 / 25 / 50 / 75 / 90。"
+        },
+        {
+          "name": "labels",
+          "type": "ValuationBandLabels",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "formatPrice",
+          "type": "(value: number) => ChartValueText",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "formatMultiple",
+          "type": "(value: number) => string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "formatX",
+          "type": "(index: number) => string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "title",
+          "type": "ReactNode",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "source",
+          "type": "ReactNode",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "onExport",
+          "type": "() => void",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "onFullscreen",
+          "type": "() => void",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "onCopyImage",
+          "type": "(chart: HTMLElement) => void",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": ""
+        }
+      ]
+    },
     "ValueFlash": {
       "kind": "type",
       "source": "src/lib/live.ts",
@@ -76433,6 +81392,30 @@
         }
       ]
     },
+    "buildGroups": {
+      "kind": "function",
+      "source": "src/blocks/data-grid/grouped-model.ts",
+      "props": [
+        {
+          "name": "groupBy",
+          "type": "(row: Row) => string | null | undefined",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "metric",
+          "type": "(group: GroupInfo<Row>) => number | null",
+          "required": false,
+          "description": "组的排序数：汇总里最该看的那一个（组内合计金额、晋级率……）；省略是行数。null 排在有数的后面。"
+        },
+        {
+          "name": "order",
+          "type": "'asc' | 'desc'",
+          "required": false,
+          "description": "desc（默认）大的在前；asc 小的在前。同数保持首次出现的次序。「其他」不参与排序，永远在最后。"
+        }
+      ]
+    },
     "buildLattice": {
       "kind": "function",
       "source": "src/katana/dot-field-model.ts",
@@ -76683,6 +81666,11 @@
     "changedTail": {
       "kind": "function",
       "source": "src/quotes/watchlist-model.ts",
+      "props": []
+    },
+    "clampRunProgress": {
+      "kind": "function",
+      "source": "src/blocks/agent-run-detail/run-model.ts",
       "props": []
     },
     "clampSignal": {
@@ -77134,6 +82122,11 @@
       "source": "src/katana/flag-mark.tsx",
       "props": []
     },
+    "countPassed": {
+      "kind": "function",
+      "source": "src/blocks/data-grid/grouped-model.ts",
+      "props": []
+    },
     "countdownTo": {
       "kind": "function",
       "source": "src/blocks/funding-rate/funding-model.ts",
@@ -77173,9 +82166,29 @@
       "source": "src/blocks/agent-crew/crew-model.ts",
       "props": []
     },
+    "currentRunStep": {
+      "kind": "function",
+      "source": "src/blocks/agent-run-detail/run-model.ts",
+      "props": []
+    },
     "decimalsOfTick": {
       "kind": "function",
       "source": "src/lib/chart/format/price.ts",
+      "props": []
+    },
+    "defaultIntradayLabels": {
+      "kind": "value",
+      "source": "src/cn/intraday-series.tsx",
+      "props": []
+    },
+    "defaultMatrixLabels": {
+      "kind": "value",
+      "source": "src/quant/matrix-heat.tsx",
+      "props": []
+    },
+    "defaultPercentileBandLabels": {
+      "kind": "value",
+      "source": "src/quant/percentile-band.tsx",
       "props": []
     },
     "depthSummary": {
@@ -77411,6 +82424,11 @@
         }
       ]
     },
+    "flattenGroups": {
+      "kind": "function",
+      "source": "src/blocks/data-grid/grouped-model.ts",
+      "props": []
+    },
     "floorToStep": {
       "kind": "function",
       "source": "src/blocks/sizing-model.ts",
@@ -77543,6 +82561,12 @@
           "name": "yi",
           "type": "string",
           "required": true,
+          "description": ""
+        },
+        {
+          "name": "wanyi",
+          "type": "string",
+          "required": false,
           "description": ""
         }
       ]
@@ -77846,6 +82870,48 @@
       "source": "src/lib/truncation-title.ts",
       "props": []
     },
+    "intradayPoints": {
+      "kind": "function",
+      "source": "src/cn/intraday-series-model.ts",
+      "props": [
+        {
+          "name": "auction",
+          "type": "boolean",
+          "required": false,
+          "description": "画不画集合竞价段（09:15–09:25）；默认不画，轴从 09:30 起。"
+        }
+      ]
+    },
+    "intradayRuns": {
+      "kind": "function",
+      "source": "src/cn/intraday-series-model.ts",
+      "props": []
+    },
+    "intradayTicks": {
+      "kind": "function",
+      "source": "src/cn/intraday-series-model.ts",
+      "props": [
+        {
+          "name": "auction",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "画不画集合竞价段（09:15–09:25）；默认不画，轴从 09:30 起。"
+        }
+      ]
+    },
+    "intradayX": {
+      "kind": "function",
+      "source": "src/cn/intraday-series-model.ts",
+      "props": [
+        {
+          "name": "auction",
+          "type": "boolean",
+          "required": false,
+          "description": "画不画集合竞价段（09:15–09:25）；默认不画，轴从 09:30 起。"
+        }
+      ]
+    },
     "isEditableTarget": {
       "kind": "function",
       "source": "src/patterns/hotkeys-model.ts",
@@ -77971,6 +83037,60 @@
       "kind": "function",
       "source": "src/quant/period-returns-model.ts",
       "props": []
+    },
+    "joinLinkGroup": {
+      "kind": "function",
+      "source": "src/katana/link-group-picker.tsx",
+      "props": [
+        {
+          "name": "get",
+          "type": "(group: string) => LinkGroupState",
+          "required": true,
+          "description": "一组现在的状态（没人设过是空对象）。"
+        },
+        {
+          "name": "set",
+          "type": "(group: string, patch: Partial<LinkGroupState>) => void",
+          "required": true,
+          "description": "改一组的几个字段；值没变的字段不算改，什么都没变不通知。"
+        },
+        {
+          "name": "select",
+          "type": "(group: string, fields: readonly LinkField[]) => LinkGroupState",
+          "required": true,
+          "description": "只取几个字段：这几个字段没变时返回同一个对象（给 useSyncExternalStore）。"
+        },
+        {
+          "name": "subscribe",
+          "type": "(group: string, listener: (changed: readonly LinkField[]) => void) => () => void",
+          "required": true,
+          "description": "订阅一组；回调拿到这次改了哪些字段。"
+        },
+        {
+          "name": "symbol",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "interval",
+          "type": "string",
+          "required": false,
+          "description": "周期（调用方的写法：1、5、60、1D……）。"
+        },
+        {
+          "name": "crosshairTime",
+          "type": "number | null",
+          "required": false,
+          "description": "十字线所在的时刻（毫秒）；null 是指针不在任何一张图上。"
+        },
+        {
+          "name": "range",
+          "type": "{ from: number; to: number } | null",
+          "required": false,
+          "description": "可见的时间区间（毫秒）。"
+        }
+      ]
     },
     "keyMove": {
       "kind": "function",
@@ -78444,6 +83564,11 @@
         }
       ]
     },
+    "matrixShade": {
+      "kind": "function",
+      "source": "src/quant/matrix-heat-model.ts",
+      "props": []
+    },
     "maxDrawdownSegment": {
       "kind": "function",
       "source": "src/quant/underwater-model.ts",
@@ -78580,6 +83705,11 @@
       "source": "src/quant/flow-sankey-model.ts",
       "props": []
     },
+    "nextMatrixSort": {
+      "kind": "function",
+      "source": "src/quant/matrix-heat-model.ts",
+      "props": []
+    },
     "nextSort": {
       "kind": "function",
       "source": "src/quotes/watchlist-model.ts",
@@ -78691,6 +83821,16 @@
     "peakOf": {
       "kind": "function",
       "source": "src/blocks/rate-limit-planner/rate-limit-model.ts",
+      "props": []
+    },
+    "percentileLevels": {
+      "kind": "function",
+      "source": "src/quant/percentile-band-model.ts",
+      "props": []
+    },
+    "percentileRank": {
+      "kind": "function",
+      "source": "src/quant/percentile-band-model.ts",
       "props": []
     },
     "phaseSummary": {
@@ -79120,6 +84260,190 @@
           "description": "Change as a percentage (1.5 means 1.5%)."
         }
       ]
+    },
+    "ruleToText": {
+      "kind": "function",
+      "source": "src/blocks/rule-builder/rule-model.ts",
+      "props": [
+        {
+          "name": "when",
+          "type": "RuleGroup",
+          "required": true,
+          "description": "The condition tree; its root group is always there."
+        },
+        {
+          "name": "ifTrue",
+          "type": "readonly RuleAction[]",
+          "required": true,
+          "description": "Actions when the conditions hold; may be empty unless schema.requireActions says so."
+        },
+        {
+          "name": "ifFalse",
+          "type": "readonly RuleAction[]",
+          "required": true,
+          "description": "Actions when they do not."
+        },
+        {
+          "name": "fields",
+          "type": "readonly RuleField[]",
+          "required": true,
+          "description": "The fields a condition can test."
+        },
+        {
+          "name": "operators",
+          "type": "Readonly<Record<RuleFieldType, readonly RuleOperator[]>>",
+          "required": true,
+          "description": "Operators offered for each field type."
+        },
+        {
+          "name": "actions",
+          "type": "readonly RuleActionDef[]",
+          "required": false,
+          "description": "Action kinds; without them the builder has no THEN part."
+        },
+        {
+          "name": "requireActions",
+          "type": "boolean",
+          "required": false,
+          "description": "The if-true list must hold at least one action; default false (a screening rule may have only WHEN)."
+        },
+        {
+          "name": "maxDepth",
+          "type": "number",
+          "required": false,
+          "description": "Deepest nesting of groups, the root counts as 1; default 3."
+        },
+        {
+          "name": "when",
+          "type": "(body: string) => string",
+          "required": true,
+          "description": "Wraps the whole condition text, such as (body) => `When ${body}`."
+        },
+        {
+          "name": "and",
+          "type": "string",
+          "required": true,
+          "description": "Between two conditions of an and group."
+        },
+        {
+          "name": "or",
+          "type": "string",
+          "required": true,
+          "description": "Between two conditions of an or group."
+        },
+        {
+          "name": "group",
+          "type": "(inner: string) => string",
+          "required": true,
+          "description": "Wraps a nested group with more than one member, such as (inner) => `(${inner})`."
+        },
+        {
+          "name": "condition",
+          "type": "(field: string, operator: string, value: string) => string",
+          "required": true,
+          "description": "One condition from its field, operator and value text."
+        },
+        {
+          "name": "number",
+          "type": "(value: number, unit: string | undefined) => string",
+          "required": true,
+          "description": "A number with its unit."
+        },
+        {
+          "name": "range",
+          "type": "(min: string, max: string) => string",
+          "required": true,
+          "description": "A range from its two number texts."
+        },
+        {
+          "name": "list",
+          "type": "(labels: readonly string[]) => string",
+          "required": true,
+          "description": "A list of choices, such as (labels) => labels.join(' / ')."
+        },
+        {
+          "name": "blank",
+          "type": "string",
+          "required": true,
+          "description": "Stands for a value that is not filled in yet."
+        },
+        {
+          "name": "empty",
+          "type": "string",
+          "required": true,
+          "description": "Stands for a rule with no conditions."
+        },
+        {
+          "name": "ifTrue",
+          "type": "(actions: string) => string",
+          "required": true,
+          "description": "Wraps the actions that run when the conditions hold, such as (actions) => `then ${actions}`."
+        },
+        {
+          "name": "ifFalse",
+          "type": "(actions: string) => string",
+          "required": true,
+          "description": "Wraps the actions that run when they do not, such as (actions) => `otherwise ${actions}`."
+        },
+        {
+          "name": "action",
+          "type": "(label: string, params: readonly RuleTextParam[]) => string",
+          "required": true,
+          "description": "One action from its label and its parameters (text and connector word each, in the order they are shown)."
+        },
+        {
+          "name": "actionJoin",
+          "type": "string",
+          "required": true,
+          "description": "Between two actions."
+        },
+        {
+          "name": "join",
+          "type": "string",
+          "required": true,
+          "description": "Between the condition part and the action parts."
+        }
+      ]
+    },
+    "runHeaderAction": {
+      "kind": "function",
+      "source": "src/blocks/agent-run-detail/run-model.ts",
+      "props": []
+    },
+    "runHeadingLevel": {
+      "kind": "function",
+      "source": "src/blocks/agent-run-detail/run-model.ts",
+      "props": []
+    },
+    "runPercent": {
+      "kind": "function",
+      "source": "src/blocks/agent-run-detail/run-model.ts",
+      "props": []
+    },
+    "runSegments": {
+      "kind": "function",
+      "source": "src/blocks/agent-run-detail/run-model.ts",
+      "props": []
+    },
+    "runStepTone": {
+      "kind": "function",
+      "source": "src/blocks/agent-run-detail/run-model.ts",
+      "props": []
+    },
+    "runSubHeadingLevel": {
+      "kind": "function",
+      "source": "src/blocks/agent-run-detail/run-model.ts",
+      "props": []
+    },
+    "runTimeLine": {
+      "kind": "function",
+      "source": "src/blocks/agent-run-detail/run-model.ts",
+      "props": []
+    },
+    "runTone": {
+      "kind": "function",
+      "source": "src/blocks/agent-run-detail/run-model.ts",
+      "props": []
     },
     "runningCounts": {
       "kind": "function",
@@ -79593,6 +84917,30 @@
         }
       ]
     },
+    "sortColumnsByRow": {
+      "kind": "function",
+      "source": "src/quant/matrix-heat-model.ts",
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Row header text."
+        },
+        {
+          "name": "cells",
+          "type": "readonly (MatrixHeatCell | null)[]",
+          "required": true,
+          "description": "One cell per column, in the order of `columns`; null (or missing) is an empty cell."
+        }
+      ]
+    },
     "sortFeed": {
       "kind": "function",
       "source": "src/cn/move-feed-model.ts",
@@ -79606,6 +84954,11 @@
     "sortRows": {
       "kind": "function",
       "source": "src/quotes/watchlist-model.ts",
+      "props": []
+    },
+    "sortRowsByColumn": {
+      "kind": "function",
+      "source": "src/quant/matrix-heat-model.ts",
       "props": []
     },
     "sortedRows": {
@@ -80950,6 +86303,60 @@
       "kind": "function",
       "source": "src/cn/mini-k-model.ts",
       "props": []
+    },
+    "validateRule": {
+      "kind": "function",
+      "source": "src/blocks/rule-builder/rule-model.ts",
+      "props": [
+        {
+          "name": "when",
+          "type": "RuleGroup",
+          "required": true,
+          "description": "The condition tree; its root group is always there."
+        },
+        {
+          "name": "ifTrue",
+          "type": "readonly RuleAction[]",
+          "required": true,
+          "description": "Actions when the conditions hold; may be empty unless schema.requireActions says so."
+        },
+        {
+          "name": "ifFalse",
+          "type": "readonly RuleAction[]",
+          "required": true,
+          "description": "Actions when they do not."
+        },
+        {
+          "name": "fields",
+          "type": "readonly RuleField[]",
+          "required": true,
+          "description": "The fields a condition can test."
+        },
+        {
+          "name": "operators",
+          "type": "Readonly<Record<RuleFieldType, readonly RuleOperator[]>>",
+          "required": true,
+          "description": "Operators offered for each field type."
+        },
+        {
+          "name": "actions",
+          "type": "readonly RuleActionDef[]",
+          "required": false,
+          "description": "Action kinds; without them the builder has no THEN part."
+        },
+        {
+          "name": "requireActions",
+          "type": "boolean",
+          "required": false,
+          "description": "The if-true list must hold at least one action; default false (a screening rule may have only WHEN)."
+        },
+        {
+          "name": "maxDepth",
+          "type": "number",
+          "required": false,
+          "description": "Deepest nesting of groups, the root counts as 1; default 3."
+        }
+      ]
     },
     "valueRange": {
       "kind": "function",

@@ -153,7 +153,10 @@ import {
   UnderwaterChartDemo,
   WalkForwardMatrixDemo,
 } from './pages/research-report.tsx'
+import { CompsTableDemo, DocReaderDemo, StatementTableDemo, ValuationBandDemo } from './pages/fundamentals.tsx'
 import { WhiteboardDemo } from './pages/whiteboard.tsx'
+import { RatingPanelDemo } from './pages/rating-panel.tsx'
+import { SymbolNoteDemo } from './pages/symbol-note.tsx'
 import {
   DataGridDemo,
   DecisionQueueDemo,
@@ -357,6 +360,7 @@ import {
   SmartRecommendationDemo,
 } from './pages/affect-agent.tsx'
 import { AgentCrewDemo, AgentFleetDemo, AgentTreeDemo, FlowBuilderDemo } from './pages/affect-flow.tsx'
+import { AgentRunDetailDemo, AgentRunListDemo } from './pages/agent-run.tsx'
 import { DerivativesBoardDemo } from './pages/derivatives.tsx'
 import {
   AccountEquityDemo,
@@ -374,6 +378,7 @@ import {
   TradingDatePickerDemo,
 } from './pages/cn-batch2.tsx'
 import { AuctionBarCellDemo, RangeScrubberDemo, ThresholdGapDemo } from './pages/cn-batch3.tsx'
+import { GroupedTableDemo, IntradaySeriesDemo, MatrixHeatDemo, PercentileBandDemo } from './pages/cn-batch4.tsx'
 import {
   CalendarDemo,
   CardDemo,
@@ -388,6 +393,8 @@ import { FX2A_DEMOS } from './pages/motion-effects-fx2a.tsx'
 import { FX2B_DEMOS } from './pages/motion-effects-fx2b.tsx'
 import { FX3A_DEMOS } from './pages/motion-effects-fx3a.tsx'
 import { FX3B_DEMOS } from './pages/motion-effects-fx3b.tsx'
+
+import { RuleBuilderDemo } from './pages/rule-builder.tsx'
 
 /** 每一页的实时预览，键是 registry.ts 里的页 id（registry.test.ts 核对两边一一对应）。 */
 export const DEMOS: Readonly<Record<string, ComponentType>> = {
@@ -526,6 +533,10 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
   'range-scrubber': RangeScrubberDemo,
   'auction-bar-cell': AuctionBarCellDemo,
   'threshold-gap': ThresholdGapDemo,
+  'intraday-series': IntradaySeriesDemo,
+  'grouped-table': GroupedTableDemo,
+  'matrix-heat': MatrixHeatDemo,
+  'percentile-band': PercentileBandDemo,
   'mini-k-card-grid': MiniKCardGridDemo,
   'move-feed': MoveFeedDemo,
   'decimal-field': DecimalFieldDemo,
@@ -547,6 +558,7 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
   'estimate-badge': EstimateBadgeDemo,
   'event-timeline': EventTimelineDemo,
   'news-feed': NewsFeedDemo,
+  'doc-reader': DocReaderDemo,
   'filter-bar': ScreenerDemo,
   'rendering-settings': RenderingSettingsDemo,
   'side-nav': SideNavUsage,
@@ -564,6 +576,9 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
   'mae-mfe-scatter': MaeMfeScatterDemo,
   'underwater-chart': UnderwaterChartDemo,
   'period-returns-table': PeriodReturnsTableDemo,
+  'statement-table': StatementTableDemo,
+  'comps-table': CompsTableDemo,
+  'valuation-band': ValuationBandDemo,
   'param-surface-heatmap': ParamSurfaceHeatmapDemo,
   'walk-forward-matrix': () => (
     <>
@@ -595,6 +610,8 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
   'agent-tree': AgentTreeDemo,
   'agent-fleet': AgentFleetDemo,
   'agent-crew': AgentCrewDemo,
+  'agent-run-detail': AgentRunDetailDemo,
+  'agent-run-list': AgentRunListDemo,
   'flow-sankey': FlowSankeyDemo,
   'vintage-series': VintageSeriesDemo,
   'system-monitor': SystemMonitorDemo,
@@ -714,6 +731,8 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
       <RatingGaugeContract />
     </>
   ),
+  'rating-panel': RatingPanelDemo,
+  'symbol-note': SymbolNoteDemo,
   'quote-table': QuoteTableDemo,
   'row-actions': RowActionsDemo,
   'uptime-bars': UptimeBarsDemo,
@@ -794,6 +813,7 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
   link: LinkDemo,
   card: CardDemo,
   panel: PanelDemo,
+  'rule-builder': RuleBuilderDemo,
 }
 
 /**

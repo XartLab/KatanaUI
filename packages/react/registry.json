@@ -59,6 +59,11 @@
           "target": "~/src/katana/ui/theme/agent-recap.css"
         },
         {
+          "path": "src/theme/agent-run-detail.css",
+          "type": "registry:file",
+          "target": "~/src/katana/ui/theme/agent-run-detail.css"
+        },
+        {
           "path": "src/theme/ai-status.css",
           "type": "registry:file",
           "target": "~/src/katana/ui/theme/ai-status.css"
@@ -164,6 +169,11 @@
           "target": "~/src/katana/ui/theme/cn-flow.css"
         },
         {
+          "path": "src/theme/cn-intraday.css",
+          "type": "registry:file",
+          "target": "~/src/katana/ui/theme/cn-intraday.css"
+        },
+        {
           "path": "src/theme/cn-mini-k.css",
           "type": "registry:file",
           "target": "~/src/katana/ui/theme/cn-mini-k.css"
@@ -217,6 +227,11 @@
           "path": "src/theme/company-profile.css",
           "type": "registry:file",
           "target": "~/src/katana/ui/theme/company-profile.css"
+        },
+        {
+          "path": "src/theme/comps-table.css",
+          "type": "registry:file",
+          "target": "~/src/katana/ui/theme/comps-table.css"
         },
         {
           "path": "src/theme/connected-scatter.css",
@@ -287,6 +302,11 @@
           "path": "src/theme/distribution-bars.css",
           "type": "registry:file",
           "target": "~/src/katana/ui/theme/distribution-bars.css"
+        },
+        {
+          "path": "src/theme/doc-reader.css",
+          "type": "registry:file",
+          "target": "~/src/katana/ui/theme/doc-reader.css"
         },
         {
           "path": "src/theme/empty-state.css",
@@ -469,6 +489,11 @@
           "target": "~/src/katana/ui/theme/limit-ladder.css"
         },
         {
+          "path": "src/theme/link-group-picker.css",
+          "type": "registry:file",
+          "target": "~/src/katana/ui/theme/link-group-picker.css"
+        },
+        {
           "path": "src/theme/link.css",
           "type": "registry:file",
           "target": "~/src/katana/ui/theme/link.css"
@@ -517,6 +542,11 @@
           "path": "src/theme/math-fx.css",
           "type": "registry:file",
           "target": "~/src/katana/ui/theme/math-fx.css"
+        },
+        {
+          "path": "src/theme/matrix-heat.css",
+          "type": "registry:file",
+          "target": "~/src/katana/ui/theme/matrix-heat.css"
         },
         {
           "path": "src/theme/menu.css",
@@ -614,6 +644,11 @@
           "target": "~/src/katana/ui/theme/peer-cards.css"
         },
         {
+          "path": "src/theme/percentile-band.css",
+          "type": "registry:file",
+          "target": "~/src/katana/ui/theme/percentile-band.css"
+        },
+        {
           "path": "src/theme/performance-strip.css",
           "type": "registry:file",
           "target": "~/src/katana/ui/theme/performance-strip.css"
@@ -694,6 +729,11 @@
           "target": "~/src/katana/ui/theme/rating-gauge.css"
         },
         {
+          "path": "src/theme/rating-panel.css",
+          "type": "registry:file",
+          "target": "~/src/katana/ui/theme/rating-panel.css"
+        },
+        {
           "path": "src/theme/reason-group-list.css",
           "type": "registry:file",
           "target": "~/src/katana/ui/theme/reason-group-list.css"
@@ -742,6 +782,11 @@
           "path": "src/theme/row-actions.css",
           "type": "registry:file",
           "target": "~/src/katana/ui/theme/row-actions.css"
+        },
+        {
+          "path": "src/theme/rule-builder.css",
+          "type": "registry:file",
+          "target": "~/src/katana/ui/theme/rule-builder.css"
         },
         {
           "path": "src/theme/run-mode-badge.css",
@@ -824,6 +869,11 @@
           "target": "~/src/katana/ui/theme/splitter.css"
         },
         {
+          "path": "src/theme/statement-table.css",
+          "type": "registry:file",
+          "target": "~/src/katana/ui/theme/statement-table.css"
+        },
+        {
           "path": "src/theme/status-bar.css",
           "type": "registry:file",
           "target": "~/src/katana/ui/theme/status-bar.css"
@@ -857,6 +907,11 @@
           "path": "src/theme/symbol-mark.css",
           "type": "registry:file",
           "target": "~/src/katana/ui/theme/symbol-mark.css"
+        },
+        {
+          "path": "src/theme/symbol-note.css",
+          "type": "registry:file",
+          "target": "~/src/katana/ui/theme/symbol-note.css"
         },
         {
           "path": "src/theme/symbol-overview.css",
@@ -947,6 +1002,11 @@
           "path": "src/theme/uptime-bars.css",
           "type": "registry:file",
           "target": "~/src/katana/ui/theme/uptime-bars.css"
+        },
+        {
+          "path": "src/theme/valuation-band.css",
+          "type": "registry:file",
+          "target": "~/src/katana/ui/theme/valuation-band.css"
         },
         {
           "path": "src/theme/view-switcher.css",
@@ -1311,7 +1371,7 @@
       "name": "link-group",
       "type": "registry:lib",
       "title": "Link Group",
-      "description": "同一联动组的件共用品种、周期、十字线时刻、可见区间（#22 G8）：自选点一行，同组的图换品种；一张图上移动十字线，同组的图跟着画。照 TradingView 多图布局的同步（品种、周期、十字线、时间、日期区间）与自选联动。组 id 一般是面板头色点的 LinkGroup（A–D），null 不联动。纯 context，不带宿主、不存盘。",
+      "description": "同一联动组的件共用品种、周期、十字线时刻、可见区间（#22 G8）：自选点一行，同组的图换品种；一张图上移动十字线，同组的图跟着画。照 TradingView 多图布局的同步（品种、周期、十字线、时间、日期区间）与自选联动。组 id 一般是面板头色点的 LinkGroup（A–D），null 不联动。纯 context，不带宿主、不存盘。标题栏里放 LinkGroupPicker 选组（A–D 或不联动，#150）。",
       "files": [
         {
           "path": "src/lib/link-group.tsx",
@@ -2326,7 +2386,7 @@
       "name": "cascade-model",
       "type": "registry:ui",
       "title": "Cascade Model",
-      "description": "CommandDialog 加「最近」分组：选过的命令放最前（去重、最多 5 条），没输入时显示；记录可受控、存 localStorage 或只在页内存。照 TradingView 的 Ctrl/Cmd+K 快速搜索。",
+      "description": "CommandDialog 加「最近」分组：选过的命令放最前（去重、最多 5 条），没输入时显示；记录可受控、存 localStorage 或只在页内存。照 TradingView 的 Ctrl/Cmd+K 快速搜索。行可带灰色说明与「2 步」这类徽标；命令声明 steps 后，选中它面板不关、进步骤页（头部句子、多选清单、脚栏），交互借 Jamie Merrill 的 Command menu。",
       "files": [
         {
           "path": "src/primitives/cascade-model.ts",
@@ -3800,6 +3860,26 @@
       ]
     },
     {
+      "name": "link-group-picker",
+      "type": "registry:component",
+      "title": "Link Group Picker",
+      "description": "同一联动组的件共用品种、周期、十字线时刻、可见区间（#22 G8）：自选点一行，同组的图换品种；一张图上移动十字线，同组的图跟着画。照 TradingView 多图布局的同步（品种、周期、十字线、时间、日期区间）与自选联动。组 id 一般是面板头色点的 LinkGroup（A–D），null 不联动。纯 context，不带宿主、不存盘。标题栏里放 LinkGroupPicker 选组（A–D 或不联动，#150）。",
+      "registryDependencies": [
+        "@katana/cn",
+        "@katana/dropdown-menu",
+        "@katana/led",
+        "@katana/link-group",
+        "@katana/menu-parts"
+      ],
+      "files": [
+        {
+          "path": "src/katana/link-group-picker.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/katana/link-group-picker.tsx"
+        }
+      ]
+    },
+    {
       "name": "link",
       "type": "registry:component",
       "title": "Link",
@@ -4452,9 +4532,12 @@
       "name": "command-palette",
       "type": "registry:component",
       "title": "Command Palette",
-      "description": "CommandDialog 加「最近」分组：选过的命令放最前（去重、最多 5 条），没输入时显示；记录可受控、存 localStorage 或只在页内存。照 TradingView 的 Ctrl/Cmd+K 快速搜索。",
+      "description": "CommandDialog 加「最近」分组：选过的命令放最前（去重、最多 5 条），没输入时显示；记录可受控、存 localStorage 或只在页内存。照 TradingView 的 Ctrl/Cmd+K 快速搜索。行可带灰色说明与「2 步」这类徽标；命令声明 steps 后，选中它面板不关、进步骤页（头部句子、多选清单、脚栏），交互借 Jamie Merrill 的 Command menu。",
       "registryDependencies": [
         "@katana/command",
+        "@katana/command-steps",
+        "@katana/command-steps-model",
+        "@katana/tag",
         "@katana/use-persisted-state"
       ],
       "files": [
@@ -4462,6 +4545,42 @@
           "path": "src/patterns/command-palette.tsx",
           "type": "registry:component",
           "target": "~/src/katana/ui/patterns/command-palette.tsx"
+        }
+      ]
+    },
+    {
+      "name": "command-steps-model",
+      "type": "registry:lib",
+      "title": "Command Steps Model",
+      "description": "CommandPalette 多步命令的纯逻辑：按输入筛选选项、勾选与全选三态、头部标签折叠、步骤退一步时选择怎么清。",
+      "files": [
+        {
+          "path": "src/patterns/command-steps-model.ts",
+          "type": "registry:lib",
+          "target": "~/src/katana/ui/patterns/command-steps-model.ts"
+        }
+      ]
+    },
+    {
+      "name": "command-steps",
+      "type": "registry:component",
+      "title": "Command Steps",
+      "description": "CommandPalette 的步骤页：头部句子（命令名加已选标签）、筛选框、多选清单（role=checkbox，全选三态）或调用方的内容、脚栏（已选数、返回、主操作）。",
+      "dependencies": [
+        "lucide-react@1.90.0"
+      ],
+      "registryDependencies": [
+        "@katana/button",
+        "@katana/cn",
+        "@katana/command-steps-model",
+        "@katana/menu-parts",
+        "@katana/tag"
+      ],
+      "files": [
+        {
+          "path": "src/patterns/command-steps.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/patterns/command-steps.tsx"
         }
       ]
     },
@@ -5852,6 +5971,26 @@
       ]
     },
     {
+      "name": "rating-panel",
+      "type": "registry:component",
+      "title": "Rating Panel",
+      "description": "摆动指标、汇总、均线三个评级仪表并排（每个就是一个 RatingGauge，分界与指针照 rating-gauge-model），汇总居中放大；上方是调用方给的周期切换（如 1m、5m、15m、1h、4h、1D、1W、1M），每个仪表下写卖出 / 中性 / 买入的个数；悬停或 Tab 到一个仪表，名字那一行换成读数（带正负号两位小数的分数与档位词）。版式照 TradingView 品种页 Technicals 顶部的三个仪表，只取布局与交互；颜色走 Graphite 涨跌色与中性灰，不用 TradingView 蓝。只画不算：分数、个数、档位名都由调用方传。要明细表与枢轴点用 TechnicalRating。",
+      "registryDependencies": [
+        "@katana/cn",
+        "@katana/num",
+        "@katana/rating-gauge",
+        "@katana/rating-gauge-model",
+        "@katana/toggle-group"
+      ],
+      "files": [
+        {
+          "path": "src/quotes/rating-panel.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/quotes/rating-panel.tsx"
+        }
+      ]
+    },
+    {
       "name": "rating-text",
       "type": "registry:component",
       "title": "Rating Text",
@@ -6085,6 +6224,27 @@
           "path": "src/quotes/symbol-mark.tsx",
           "type": "registry:component",
           "target": "~/src/katana/ui/quotes/symbol-mark.tsx"
+        }
+      ]
+    },
+    {
+      "name": "symbol-note",
+      "type": "registry:component",
+      "title": "Symbol Note",
+      "description": "挂在品种行或报价头上的便签：有备注时显示一个 18px 的便签图标，悬停 200ms 或 Tab 到图标先看全文，点一下钉住，钉住后点「编辑」改；没有备注而能编辑时是加号图标，点开直接进编辑。编辑是受控的：件只管草稿，点「保存」或 Ctrl / ⌘ + Enter 时把去掉首尾空白的文字交给 onValueChange，存哪由调用方定，存空字符串就是删掉。浮层是平台原生 popover（顶层，不被表格的滚动与 overflow 裁掉），外观是 k-mat-overlay 材质，位置用 CSS 锚点定位。功能参照 TradingView 自选与品种页的备注，只取交互。",
+      "dependencies": [
+        "lucide-react@1.90.0"
+      ],
+      "registryDependencies": [
+        "@katana/button",
+        "@katana/cn",
+        "@katana/textarea"
+      ],
+      "files": [
+        {
+          "path": "src/quotes/symbol-note.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/quotes/symbol-note.tsx"
         }
       ]
     },
@@ -8263,6 +8423,39 @@
       ]
     },
     {
+      "name": "comps-model",
+      "type": "registry:component",
+      "title": "Comps Model",
+      "description": "CompsTable 的纯逻辑：中位数、按 better 方向算相对中位数的好坏与着色量程、本公司置顶的排序。",
+      "files": [
+        {
+          "path": "src/quant/comps-model.ts",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/quant/comps-model.ts"
+        }
+      ]
+    },
+    {
+      "name": "comps-table",
+      "type": "registry:component",
+      "title": "Comps Table",
+      "description": "一行一家公司、一列一个指标的同业对比（KATANAview #2395）：本公司置顶、左侧一条竖线并写「本公司」，排序时不动；表尾中位数、均值两行（对全部行算原数）；每格按相对中位数好多少着强度底色，方向由指标的 better 定（PE 越低越好），没写方向的只写数不着色。指标分组用表上方的列集页签切换（估值 / 增长 / 盈利）。表本身是 DataGrid，页签是 ColumnSetTabs。功能参照 Koyfin Comps 与 Bloomberg RV。",
+      "registryDependencies": [
+        "@katana/cn",
+        "@katana/column-set-tabs",
+        "@katana/comps-model",
+        "@katana/data-grid",
+        "@katana/grid-summary-row"
+      ],
+      "files": [
+        {
+          "path": "src/quant/comps-table.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/quant/comps-table.tsx"
+        }
+      ]
+    },
+    {
       "name": "connected-scatter",
       "type": "registry:component",
       "title": "Connected Scatter",
@@ -8851,6 +9044,38 @@
       ]
     },
     {
+      "name": "matrix-heat-model",
+      "type": "registry:component",
+      "title": "Matrix Heat Model",
+      "description": "行 × 列的格子按值着色（#260）：格内写数，悬停或聚焦一格出值与原因（空格出为什么空）；点列头把行按这一列排（降 → 升 → 取消），点行头把列按这一行排，空格永远排最后；空格写「—」、不着色，零也不着色。色阶两种：顺序（sequential，默认，计数、晋级率这类非负量：中性前景色的五档浓度，档位 = ⌊(值 − 0) / (最大值 − 0) × 5⌋，封顶 4，规则同 ThemeHeatMatrix）与发散（diverging，涨跌、净额：正数涨色、负数跌色，档位按两端绝对值较大的一边，红涨还是绿涨由根上的 data-updown 定）。ThemeHeatMatrix 的一般形：行、列、值、文字、原因都由调用方给。用在：连板区间对比（板位 × 交易日）、题材连榜（题材 × 交易日）。",
+      "files": [
+        {
+          "path": "src/quant/matrix-heat-model.ts",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/quant/matrix-heat-model.ts"
+        }
+      ]
+    },
+    {
+      "name": "matrix-heat",
+      "type": "registry:component",
+      "title": "Matrix Heat",
+      "description": "行 × 列的格子按值着色（#260）：格内写数，悬停或聚焦一格出值与原因（空格出为什么空）；点列头把行按这一列排（降 → 升 → 取消），点行头把列按这一行排，空格永远排最后；空格写「—」、不着色，零也不着色。色阶两种：顺序（sequential，默认，计数、晋级率这类非负量：中性前景色的五档浓度，档位 = ⌊(值 − 0) / (最大值 − 0) × 5⌋，封顶 4，规则同 ThemeHeatMatrix）与发散（diverging，涨跌、净额：正数涨色、负数跌色，档位按两端绝对值较大的一边，红涨还是绿涨由根上的 data-updown 定）。ThemeHeatMatrix 的一般形：行、列、值、文字、原因都由调用方给。用在：连板区间对比（板位 × 交易日）、题材连榜（题材 × 交易日）。",
+      "registryDependencies": [
+        "@katana/chart-kit",
+        "@katana/cn",
+        "@katana/matrix-heat-model",
+        "@katana/theme-heat-model"
+      ],
+      "files": [
+        {
+          "path": "src/quant/matrix-heat.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/quant/matrix-heat.tsx"
+        }
+      ]
+    },
+    {
       "name": "parallel-attempts-model",
       "type": "registry:component",
       "title": "Parallel Attempts Model",
@@ -8951,6 +9176,42 @@
           "path": "src/quant/param-surface-model.ts",
           "type": "registry:component",
           "target": "~/src/katana/ui/quant/param-surface-model.ts"
+        }
+      ]
+    },
+    {
+      "name": "percentile-band-model",
+      "type": "registry:component",
+      "title": "Percentile Band Model",
+      "description": "一条序列叠上它自己的历史分位带（#260）：曲线背后铺历史分位带（默认 20 / 50 / 80 分位，percentiles 可配）：带是中性前景色的浓度，由低到高越来越深，不用涨跌色（估值高低不是涨跌，也不是好坏）；分位线是细虚线（中位线实线），右边标「分位 · 估值」；当前点（最后一个有值的点）标「估值 · P分位」；移动鼠标或聚焦后 ← → 逐点读（时间、估值、这个值在整段历史里的分位）。分位的口径：按传进来的整段历史算（含当前点，线性插值），不是滚动窗口，也不剔除极端值；要看近五年就只传近五年。缺值（null）断线，不当 0，也不进分位；亏损的市盈率没有意义，调用方给 null。用在：A / 港 / 美股指数与品种的估值历史，也可以是价差、比率这类任意序列。跟 ValuationBand 估值带的区别：ValuationBand 画价格线、背后是按 PE / PB 倍数折出来的价格带（multiples）；PercentileBand 画序列本身、背后是这条序列自己的历史分位（points）。",
+      "registryDependencies": [
+        "@katana/chart-kit"
+      ],
+      "files": [
+        {
+          "path": "src/quant/percentile-band-model.ts",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/quant/percentile-band-model.ts"
+        }
+      ]
+    },
+    {
+      "name": "percentile-band",
+      "type": "registry:component",
+      "title": "Percentile Band",
+      "description": "一条序列叠上它自己的历史分位带（#260）：曲线背后铺历史分位带（默认 20 / 50 / 80 分位，percentiles 可配）：带是中性前景色的浓度，由低到高越来越深，不用涨跌色（估值高低不是涨跌，也不是好坏）；分位线是细虚线（中位线实线），右边标「分位 · 估值」；当前点（最后一个有值的点）标「估值 · P分位」；移动鼠标或聚焦后 ← → 逐点读（时间、估值、这个值在整段历史里的分位）。分位的口径：按传进来的整段历史算（含当前点，线性插值），不是滚动窗口，也不剔除极端值；要看近五年就只传近五年。缺值（null）断线，不当 0，也不进分位；亏损的市盈率没有意义，调用方给 null。用在：A / 港 / 美股指数与品种的估值历史，也可以是价差、比率这类任意序列。跟 ValuationBand 估值带的区别：ValuationBand 画价格线、背后是按 PE / PB 倍数折出来的价格带（multiples）；PercentileBand 画序列本身、背后是这条序列自己的历史分位（points）。",
+      "registryDependencies": [
+        "@katana/chart-kit",
+        "@katana/cn",
+        "@katana/percentile-band-model",
+        "@katana/series-geometry",
+        "@katana/use-scrubber"
+      ],
+      "files": [
+        {
+          "path": "src/quant/percentile-band.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/quant/percentile-band.tsx"
         }
       ]
     },
@@ -9204,6 +9465,42 @@
       ]
     },
     {
+      "name": "statement-model",
+      "type": "registry:component",
+      "title": "Statement Model",
+      "description": "StatementTable 的纯逻辑：科目树按先序排可见行（收起的父科目不带子孙，缺父或成环的当顶层）、同比环比的变化率（分母取绝对值）。",
+      "files": [
+        {
+          "path": "src/quant/statement-model.ts",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/quant/statement-model.ts"
+        }
+      ]
+    },
+    {
+      "name": "statement-table",
+      "type": "registry:component",
+      "title": "Statement Table",
+      "description": "三张报表的科目 × 期间表（KATANAview #2395）：科目成树，层级靠缩进与字重（小计加粗、合计上方一条细线），父科目能折叠；期间从早到晚做列，容器放不下时先收起最早的几期、最新一期最后收；工具条切原值 / 同比 / 环比，给了频率就再切季 / 年 / TTM（数据由调用方换，件不聚合）。更正过的格右上一个中性小点，悬停写第几版。表本身是 DataGrid：科目列粘左，复制与导出是原数。功能参照 TradingView 品种页 Financials 与 Koyfin FA。",
+      "dependencies": [
+        "lucide-react@1.90.0"
+      ],
+      "registryDependencies": [
+        "@katana/cn",
+        "@katana/data-grid",
+        "@katana/quant-format",
+        "@katana/statement-model",
+        "@katana/toggle-group"
+      ],
+      "files": [
+        {
+          "path": "src/quant/statement-table.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/quant/statement-table.tsx"
+        }
+      ]
+    },
+    {
       "name": "theme-heat-matrix",
       "type": "registry:component",
       "title": "Theme Heat Matrix",
@@ -9264,6 +9561,39 @@
           "path": "src/quant/underwater-model.ts",
           "type": "registry:component",
           "target": "~/src/katana/ui/quant/underwater-model.ts"
+        }
+      ]
+    },
+    {
+      "name": "valuation-band-model",
+      "type": "registry:component",
+      "title": "Valuation Band Model",
+      "description": "ValuationBand 的纯逻辑：正倍数的历史分位（线性插值）、按分位倍数折回价格的带线、当前倍数的分位。",
+      "files": [
+        {
+          "path": "src/quant/valuation-band-model.ts",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/quant/valuation-band-model.ts"
+        }
+      ]
+    },
+    {
+      "name": "valuation-band",
+      "type": "registry:component",
+      "title": "Valuation Band",
+      "description": "价格线叠估值分位带（PE / PB Band，KATANAview #2395）：每条带 = 当期每股盈利 × 历史分位倍数（默认 10 / 25 / 50 / 75 / 90），最外两档之间一层很淡的面不盖住价格线；带线是中性灰浓度，越近中位越亮，价格线 2px 主墨色；右上读出当前分位与当前倍数。负倍数（亏损期）不进分布，那一段带线断开。坐标、十字线、LCD 读数与表格视图同 QuantileLayers。参照理杏仁、Wind 的 PE Band（只取画法）。",
+      "registryDependencies": [
+        "@katana/chart-kit",
+        "@katana/cn",
+        "@katana/series-geometry",
+        "@katana/use-scrubber",
+        "@katana/valuation-band-model"
+      ],
+      "files": [
+        {
+          "path": "src/quant/valuation-band.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/quant/valuation-band.tsx"
         }
       ]
     },
@@ -9492,6 +9822,44 @@
           "path": "src/cn/format.ts",
           "type": "registry:lib",
           "target": "~/src/katana/ui/cn/format.ts"
+        }
+      ]
+    },
+    {
+      "name": "cn-intraday-series-model",
+      "type": "registry:lib",
+      "title": "Cn Intraday Series Model",
+      "description": "A 股交易时段的分钟序列图（#260）：时间轴 09:30–15:00（集合竞价 09:15–09:25 可选，auction），午休 11:30–13:00 压成一道细缝，不按分钟占宽；多条序列共用 X 轴，单位不同的放左右两轴；每条折线可叠「昨日同时段」同色虚线；十字光标（移动鼠标，或聚焦后 ← → 一格、Shift 三格、Home / End、Esc）一次读出全部序列在这一分钟的值；缺分钟留空，线不连过去。序列可选折线或柱（量能，轴自动包进 0）。时段边界与分钟换算复用 cn/session，不另写。数据与文字都由调用方给：包里不带数据源、不带交易日历，默认文案是英文。用在：市场温度、炸板率、涨跌家数趋势、昨日涨停 / 连板 / 破板的分时表现与量能。",
+      "registryDependencies": [
+        "@katana/cn-session",
+        "@katana/series-geometry"
+      ],
+      "files": [
+        {
+          "path": "src/cn/intraday-series-model.ts",
+          "type": "registry:lib",
+          "target": "~/src/katana/ui/cn/intraday-series-model.ts"
+        }
+      ]
+    },
+    {
+      "name": "cn-intraday-series",
+      "type": "registry:component",
+      "title": "Cn Intraday Series",
+      "description": "A 股交易时段的分钟序列图（#260）：时间轴 09:30–15:00（集合竞价 09:15–09:25 可选，auction），午休 11:30–13:00 压成一道细缝，不按分钟占宽；多条序列共用 X 轴，单位不同的放左右两轴；每条折线可叠「昨日同时段」同色虚线；十字光标（移动鼠标，或聚焦后 ← → 一格、Shift 三格、Home / End、Esc）一次读出全部序列在这一分钟的值；缺分钟留空，线不连过去。序列可选折线或柱（量能，轴自动包进 0）。时段边界与分钟换算复用 cn/session，不另写。数据与文字都由调用方给：包里不带数据源、不带交易日历，默认文案是英文。用在：市场温度、炸板率、涨跌家数趋势、昨日涨停 / 连板 / 破板的分时表现与量能。",
+      "registryDependencies": [
+        "@katana/chart-kit",
+        "@katana/cn",
+        "@katana/cn-intraday-series-model",
+        "@katana/cn-session",
+        "@katana/series-geometry",
+        "@katana/use-scrubber"
+      ],
+      "files": [
+        {
+          "path": "src/cn/intraday-series.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/cn/intraday-series.tsx"
         }
       ]
     },
@@ -10063,6 +10431,28 @@
       ]
     },
     {
+      "name": "grouped-table",
+      "type": "registry:component",
+      "title": "Grouped Table",
+      "description": "DataGrid 加上分组（#260），不另造表：按 groupBy 把行分进组，每组一个可收起的组头（点三角，或聚焦后 ← 收起、→ 展开、Enter 切换），组头写这组的行数与汇总（晋级 k/n、合计金额…，groupSummary），按列的组内汇总（groupAggregates，如成交额合计）对齐在各列下面；组按汇总数排序（groupMetric，默认行数，默认大的在前）；没分进组的行放最后一组「其他」（otherLabel）。点列头排序时组头不动、行在组内排；表尾合计只算数据行。底下是 DataGrid 的分节（rowSection、sectionSummary、sectionAggregates），列、密度、右键菜单、导出等 DataGrid 的能力都在。调用方的列函数与回调只会收到自己的行，组头是合成的、从不会传给它们。用在：连板梯队、新高按板块、龙虎榜按概念、竞价龙头分组。",
+      "registryDependencies": [
+        "@katana/data-grid",
+        "@katana/grid-summary-row"
+      ],
+      "files": [
+        {
+          "path": "src/blocks/data-grid/grouped-table.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/blocks/data-grid/grouped-table.tsx"
+        },
+        {
+          "path": "src/blocks/data-grid/grouped-model.ts",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/blocks/data-grid/grouped-model.ts"
+        }
+      ]
+    },
+    {
       "name": "toolbar",
       "type": "registry:component",
       "title": "Toolbar",
@@ -10342,6 +10732,30 @@
           "path": "src/blocks/news-feed/use-news-virtual.ts",
           "type": "registry:component",
           "target": "~/src/katana/ui/blocks/news-feed/use-news-virtual.ts"
+        }
+      ]
+    },
+    {
+      "name": "doc-reader",
+      "type": "registry:component",
+      "title": "Doc Reader",
+      "description": "读长文（公告、年报、招股书，KATANAview #2395）：左边目录（标题块抽出来，点了滚到那一节），上边查找（命中数、上一个 / 下一个、命中字高亮），正文一块一块排，悬停或聚焦一段右侧出引用钮，点了把这一块交给宿主（宿主拼 kref: 给智能体）。activeId 给了就滚到那一块并标出来。件不取数、不解析 PDF：宿主把原文抽成块交进来。块用 content-visibility 省排版，不做虚拟滚动（查找与锚点要全部块在 DOM 里）。功能参照 PDF 阅读器的目录与查找。",
+      "dependencies": [
+        "lucide-react@1.90.0"
+      ],
+      "registryDependencies": [
+        "@katana/cn"
+      ],
+      "files": [
+        {
+          "path": "src/blocks/doc-reader/doc-reader-model.ts",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/blocks/doc-reader/doc-reader-model.ts"
+        },
+        {
+          "path": "src/blocks/doc-reader/doc-reader.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/blocks/doc-reader/doc-reader.tsx"
         }
       ]
     },
@@ -11492,6 +11906,92 @@
           "path": "src/blocks/agent-crew/crew-model.ts",
           "type": "registry:component",
           "target": "~/src/katana/ui/blocks/agent-crew/crew-model.ts"
+        }
+      ]
+    },
+    {
+      "name": "agent-run-detail",
+      "type": "registry:component",
+      "title": "Agent Run Detail",
+      "description": "一次 Agent 运行的详情页或抽屉：头（返回钮、运行名、右上一颗随状态变的动作钮）→ 大号百分比加分段刻度进度条加一行时间 → 阻塞时的问题卡 → 完成时的「接着跑」→ 可收起的「详情」键值对与「步骤」。状态五种：在跑、阻塞、完成、暂停、失败。时间（已用、约剩、阻塞多久、总用时、预估）都是毫秒、由调用方给，件不读钟；包里不带语言。交互与信息结构借自 Jamie Merrill 的 Agent workflow（in progress / blocked / complete）与 Agent drawer（x.com/jamiemerrill，2026-11-24 看截图）：只借信息结构与交互，样子是我们的 Graphite 风格，没有他的蓝橙绿原色，没抄任何素材。列表侧见 AgentRunList。演示数据是示例。",
+      "dependencies": [
+        "lucide-react@1.90.0"
+      ],
+      "registryDependencies": [
+        "@katana/button",
+        "@katana/cn",
+        "@katana/severity"
+      ],
+      "files": [
+        {
+          "path": "src/blocks/agent-run-detail/agent-run-detail.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/blocks/agent-run-detail/agent-run-detail.tsx"
+        },
+        {
+          "path": "src/blocks/agent-run-detail/run-model.ts",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/blocks/agent-run-detail/run-model.ts"
+        }
+      ]
+    },
+    {
+      "name": "agent-run-list",
+      "type": "registry:component",
+      "title": "Agent Run List",
+      "description": "AgentRunDetail 的列表侧：分组的运行清单，一行一个运行：左上名字、左下副标题、右上状态字（灯加词，着状态色）、右下相对时间、行尾箭头；点一行回调 id，选中的行 aria-current。相对时间的文字（「6 分钟前开始」「昨天」）由调用方写好传进来，件不读钟。现有的 RunningNow 是标题栏胶囊加弹层、AgentFleet 是带状态环与子树的主卡，都不是平列表，所以补这一件。信息结构借自 Jamie Merrill 的 Agent tracker（x.com/jamiemerrill，2026-11-24 看截图）。演示数据是示例。",
+      "dependencies": [
+        "lucide-react@1.90.0"
+      ],
+      "registryDependencies": [
+        "@katana/agent-run-detail",
+        "@katana/cn"
+      ],
+      "files": [
+        {
+          "path": "src/blocks/agent-run-list/agent-run-list.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/blocks/agent-run-list/agent-run-list.tsx"
+        }
+      ]
+    },
+    {
+      "name": "rule-builder",
+      "type": "registry:component",
+      "title": "Rule Builder",
+      "description": "告警、风控、选股条件、自动化触发共用的「条件树 + 动作」编辑器。WHEN：每条条件是字段（分组下拉）、运算符（随字段类型变：数值有 > ≥ < 区间 上穿 下穿，枚举有 是 / 任一 / 都不是，文本有 包含）、值（数字带单位、区间、选项、多选成标签；数值运算符可用链接钮换成另一个字段，如「收盘价 上穿 MA20」）；条件可组成组，组内 And / Or 点连线上的小标签切，最多嵌套 3 层（schema.maxDepth 改）；调用方可给锁定的起始条件（锁图标，不能删、不能拖，只改值），含锁定条件的组整组也删不掉（删除钮灰着并说明原因）；换字段时口径（类型 / 单位 / 选项）不同的值清空重填。THEN：动作分「若为真 / 若为假」两段，动作是类型加若干参数（每个参数有自己的类型与校验，如下单草稿 = 方向 + 数量 + 价格类型），是否必填看 schema.requireActions（默认不必填，选股规则可以只有 WHEN）；「只出草稿」的动作（下单草稿）行上带草稿标，件本身不下任何单。拖把手换序只在自己那一组或那一段里（拖到别处松手不动），Alt+↑↓ 同样；撤销重做存整份快照。值校验：必填、数值范围、区间次序、选项存在、引用、空组、动作缺参数，错的行红框、原因写在行下并接 aria-describedby。顶行把整棵规则回读成一句话，模板由调用方给；有问题时顶行状态是按钮，点了全部标红并把焦点移到第一个出错的格子。受控 value 换成另一份规则时撤销栈与「改过的行」清零。整份规则是纯 JSON `{ when, ifTrue, ifFalse }`（受控 value / onValueChange；键不叫 then / else，带 then 方法的对象会被当成 thenable），纯函数 ruleToText、validateRule 与件共用同一套逻辑。字段、运算符、动作全由 schema 传，件里不带行情与语言。交互与信息结构借自 Jamie Merrill 的「规则构建器」「高级规则构建器」（x.com/Jamie_Merrill，2026-11-24 读两张图，只借交互，皮肤是 Graphite）。评估过 react-querybuilder（MIT）：借了它「组 = 组合方式 + 子节点」的模型形状，代码没引（核心带 redux，缺锁定、引用字段、动作段、组内换序）。演示数据是示例。",
+      "dependencies": [
+        "lucide-react@1.90.0",
+        "radix-ui@1.8.4"
+      ],
+      "registryDependencies": [
+        "@katana/button",
+        "@katana/cn",
+        "@katana/combobox",
+        "@katana/input",
+        "@katana/popover",
+        "@katana/select"
+      ],
+      "files": [
+        {
+          "path": "src/blocks/rule-builder/rule-builder.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/blocks/rule-builder/rule-builder.tsx"
+        },
+        {
+          "path": "src/blocks/rule-builder/rule-labels.ts",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/blocks/rule-builder/rule-labels.ts"
+        },
+        {
+          "path": "src/blocks/rule-builder/rule-model.ts",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/blocks/rule-builder/rule-model.ts"
+        },
+        {
+          "path": "src/blocks/rule-builder/rule-value.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/blocks/rule-builder/rule-value.tsx"
         }
       ]
     },

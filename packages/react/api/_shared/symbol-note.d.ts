@@ -1,8 +1,8 @@
 // 自动生成（scripts/api-report.mjs）：公开接口快照，不手改。接口变了跑 pnpm api 更新，并在 CHANGELOG 写给用户看的说明。
-import { GapMode } from "./rating-text.js";
+import "./rating-text.js";
 import { CompactFormat } from "./index2.js";
 import { FormatPrice, QuoteRow, QuoteTone, WatchlistRow, WatchlistSort } from "./watchlist.js";
-import { ChartStatusProps } from "./chart-status.js";
+import { ChartStatusProps, GapMode } from "./series-geometry.js";
 import { MouseEvent, ReactNode } from "react";
 import { AssetClass } from "@katana-ui/logos";
 /**
@@ -921,4 +921,81 @@ export declare function RatingGauge({ score, zones, label, children, emptyText, 
 export declare function ratingZone(score: number): number;
 /** 指针转角（度，0 指正上方，−90 指最左，+90 指最右）。 */
 export declare const ratingAngle: (score: number) => number;
+export type RatingPanelVerdict = 'sell' | 'neutral' | 'buy';
+export type RatingPanelGauge = {
+  /** Stable key of the gauge (DOM data-gauge), for example "oscillators", "summary" or "ma". */
+  key: string;
+  /** Name above the gauge, for example "Oscillators"; also the accessible name. */
+  label: string;
+  /** From -1 (strong sell) to +1 (strong buy); clamped, a non-finite number counts as 0 and reads as a dash. */
+  score: number;
+  /** How many indicators say sell, neutral and buy. */
+  counts: Readonly<Record<RatingPanelVerdict, number>>;
+};
+export type RatingPanelTimeframe = {
+  /** Value passed to onValueChange. */
+  value: string;
+  /** Text on the switch, for example "1D". */
+  label: string;
+};
+export type RatingPanelLabels = {
+  /** Names of the five zones from sell to buy (strong sell, sell, neutral, buy, strong buy). */
+  zones: readonly [string, string, string, string, string];
+  /** Words for the three counts under each gauge. */
+  verdict: Readonly<Record<RatingPanelVerdict, string>>;
+  /** Accessible name of the whole panel, for example "Technical rating". */
+  panel: string;
+  /** Accessible name of the timeframe switch, for example "Timeframe". */
+  timeframe: string;
+};
+export type RatingPanelProps = {
+  /** The gauges from left to right, usually three: oscillators, summary and moving averages. */
+  gauges: readonly RatingPanelGauge[];
+  /** Zone names, count words and accessible names; the package has no built-in language. */
+  labels: RatingPanelLabels;
+  /** Key of the gauge drawn larger; the middle one when omitted. */
+  primary?: string;
+  /** Timeframe choices of the switch above the gauges; no switch when omitted or empty. */
+  timeframes?: readonly RatingPanelTimeframe[];
+  /** Selected timeframe value (controlled); the first one when omitted. */
+  value?: string;
+  /** Called with the timeframe value when the switch changes. */
+  onValueChange?: (value: string) => void;
+  /** How the hover readout writes a score; defaults to a signed number with two decimals ("+0.32"). */
+  formatScore?: (score: number) => string;
+  /** Extra content under the gauges, for example a one-line disclaimer written by the caller. */
+  footer?: ReactNode;
+  /** Extra class name on the root. */
+  className?: string;
+};
+export declare function RatingPanel({ gauges, labels, primary, timeframes, value, onValueChange, formatScore, footer, className }: RatingPanelProps): import("react").JSX.Element;
+export type SymbolNoteLabels = {
+  /** Accessible name of the icon and the popup when there is a note, for example "Note". */
+  note: string;
+  /** Accessible name of the plus icon when there is no note yet; falls back to note. */
+  add?: string;
+  /** Text of the edit button. */
+  edit: string;
+  /** Text of the save button. */
+  save: string;
+  /** Text of the cancel button. */
+  cancel: string;
+  /** Placeholder of the edit box. */
+  placeholder?: string;
+};
+export type SymbolNoteProps = {
+  /** The note text (controlled); an empty or blank string means there is no note. */
+  value: string;
+  /** Called with the trimmed text when the user saves; an empty string deletes the note. Omit for a read-only note. */
+  onValueChange?: (value: string) => void;
+  /** Accessible names and button texts; the package has no built-in language. */
+  labels: SymbolNoteLabels;
+  /** Heading at the top of the popup, usually the symbol ("AAPL"). */
+  title?: ReactNode;
+  /** Longest note the edit box accepts, in characters. */
+  maxLength?: number;
+  /** Extra class name on the root. */
+  className?: string;
+};
+export declare function SymbolNote({ value, onValueChange, labels, title, maxLength, className }: SymbolNoteProps): import("react").JSX.Element | null;
 export {};

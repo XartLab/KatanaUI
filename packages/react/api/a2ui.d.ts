@@ -10697,6 +10697,1476 @@ export declare const KatanaPeerCardsApi: {
   }>;
 };
 export declare const KatanaPeerCards: import("@a2ui/react").ReactComponentImplementation<z.ZodTypeAny>;
+export declare const KatanaStatementTableApi: {
+  name: string;
+  schema: z.ZodObject<{
+    items: z.ZodUnion<[z.ZodArray<z.ZodObject<{
+      id: z.ZodString;
+      label: z.ZodString;
+      parent: z.ZodOptional<z.ZodString>;
+      kind: z.ZodOptional<z.ZodEnum<["line", "subtotal", "total"]>>;
+    }, "strict", z.ZodTypeAny, {
+      id: string;
+      label: string;
+      parent?: string | undefined;
+      kind?: "line" | "subtotal" | "total" | undefined;
+    }, {
+      id: string;
+      label: string;
+      parent?: string | undefined;
+      kind?: "line" | "subtotal" | "total" | undefined;
+    }>, "many">, z.ZodEffects<z.ZodObject<{
+      '@path': z.ZodOptional<z.ZodString>;
+      path: z.ZodOptional<z.ZodString>;
+    }, "strip", z.ZodTypeAny, {
+      path?: string | undefined;
+      '@path'?: string | undefined;
+    }, {
+      path?: string | undefined;
+      '@path'?: string | undefined;
+    }>, {
+      path?: string | undefined;
+      '@path'?: string | undefined;
+    }, {
+      path?: string | undefined;
+      '@path'?: string | undefined;
+    }>]>;
+    periods: z.ZodUnion<[z.ZodArray<z.ZodObject<{
+      id: z.ZodString;
+      label: z.ZodString;
+    }, "strict", z.ZodTypeAny, {
+      id: string;
+      label: string;
+    }, {
+      id: string;
+      label: string;
+    }>, "many">, z.ZodEffects<z.ZodObject<{
+      '@path': z.ZodOptional<z.ZodString>;
+      path: z.ZodOptional<z.ZodString>;
+    }, "strip", z.ZodTypeAny, {
+      path?: string | undefined;
+      '@path'?: string | undefined;
+    }, {
+      path?: string | undefined;
+      '@path'?: string | undefined;
+    }>, {
+      path?: string | undefined;
+      '@path'?: string | undefined;
+    }, {
+      path?: string | undefined;
+      '@path'?: string | undefined;
+    }>]>;
+    values: z.ZodUnion<[z.ZodRecord<z.ZodString, z.ZodRecord<z.ZodString, z.ZodUnion<[z.ZodNumber, z.ZodNull, z.ZodObject<{
+      value: z.ZodNullable<z.ZodNumber>;
+      revision: z.ZodOptional<z.ZodNumber>;
+      note: z.ZodOptional<z.ZodString>;
+    }, "strict", z.ZodTypeAny, {
+      value: number | null;
+      revision?: number | undefined;
+      note?: string | undefined;
+    }, {
+      value: number | null;
+      revision?: number | undefined;
+      note?: string | undefined;
+    }>]>>>, z.ZodEffects<z.ZodObject<{
+      '@path': z.ZodOptional<z.ZodString>;
+      path: z.ZodOptional<z.ZodString>;
+    }, "strip", z.ZodTypeAny, {
+      path?: string | undefined;
+      '@path'?: string | undefined;
+    }, {
+      path?: string | undefined;
+      '@path'?: string | undefined;
+    }>, {
+      path?: string | undefined;
+      '@path'?: string | undefined;
+    }, {
+      path?: string | undefined;
+      '@path'?: string | undefined;
+    }>]>;
+    periodsPerYear: z.ZodOptional<z.ZodNumber>;
+    valueFormat: z.ZodOptional<z.ZodObject<{
+      style: z.ZodEnum<["number", "percent", "money", "compact"]>;
+      digits: z.ZodOptional<z.ZodNumber>;
+      unit: z.ZodOptional<z.ZodString>;
+      signed: z.ZodOptional<z.ZodBoolean>;
+    }, "strict", z.ZodTypeAny, {
+      style: "compact" | "money" | "number" | "percent";
+      digits?: number | undefined;
+      unit?: string | undefined;
+      signed?: boolean | undefined;
+    }, {
+      style: "compact" | "money" | "number" | "percent";
+      digits?: number | undefined;
+      unit?: string | undefined;
+      signed?: boolean | undefined;
+    }>>;
+    mode: z.ZodOptional<z.ZodEnum<["value", "yoy", "qoq"]>>;
+    labels: z.ZodObject<{
+      table: z.ZodString;
+      item: z.ZodString;
+      modeGroup: z.ZodString;
+      value: z.ZodString;
+      yoy: z.ZodString;
+      qoq: z.ZodString;
+      collapse: z.ZodString;
+      expand: z.ZodString;
+      revised: z.ZodString;
+      empty: z.ZodString;
+    }, "strict", z.ZodTypeAny, {
+      table: string;
+      item: string;
+      modeGroup: string;
+      value: string;
+      yoy: string;
+      qoq: string;
+      collapse: string;
+      expand: string;
+      revised: string;
+      empty: string;
+    }, {
+      table: string;
+      item: string;
+      modeGroup: string;
+      value: string;
+      yoy: string;
+      qoq: string;
+      collapse: string;
+      expand: string;
+      revised: string;
+      empty: string;
+    }>;
+    source: z.ZodOptional<z.ZodString>;
+    weight: z.ZodOptional<z.ZodNumber>;
+  }, "strict", z.ZodTypeAny, {
+    items: {
+      id: string;
+      label: string;
+      parent?: string | undefined;
+      kind?: "line" | "subtotal" | "total" | undefined;
+    }[] | {
+      path?: string | undefined;
+      '@path'?: string | undefined;
+    };
+    periods: {
+      id: string;
+      label: string;
+    }[] | {
+      path?: string | undefined;
+      '@path'?: string | undefined;
+    };
+    values: Record<string, Record<string, number | {
+      value: number | null;
+      revision?: number | undefined;
+      note?: string | undefined;
+    } | null>> | {
+      path?: string | undefined;
+      '@path'?: string | undefined;
+    };
+    periodsPerYear?: number | undefined;
+    valueFormat?: {
+      style: "compact" | "money" | "number" | "percent";
+      digits?: number | undefined;
+      unit?: string | undefined;
+      signed?: boolean | undefined;
+    } | undefined;
+    mode?: "qoq" | "value" | "yoy" | undefined;
+    labels: {
+      table: string;
+      item: string;
+      modeGroup: string;
+      value: string;
+      yoy: string;
+      qoq: string;
+      collapse: string;
+      expand: string;
+      revised: string;
+      empty: string;
+    };
+    source?: string | undefined;
+    weight?: number | undefined;
+  }, {
+    items: {
+      id: string;
+      label: string;
+      parent?: string | undefined;
+      kind?: "line" | "subtotal" | "total" | undefined;
+    }[] | {
+      path?: string | undefined;
+      '@path'?: string | undefined;
+    };
+    periods: {
+      id: string;
+      label: string;
+    }[] | {
+      path?: string | undefined;
+      '@path'?: string | undefined;
+    };
+    values: Record<string, Record<string, number | {
+      value: number | null;
+      revision?: number | undefined;
+      note?: string | undefined;
+    } | null>> | {
+      path?: string | undefined;
+      '@path'?: string | undefined;
+    };
+    periodsPerYear?: number | undefined;
+    valueFormat?: {
+      style: "compact" | "money" | "number" | "percent";
+      digits?: number | undefined;
+      unit?: string | undefined;
+      signed?: boolean | undefined;
+    } | undefined;
+    mode?: "qoq" | "value" | "yoy" | undefined;
+    labels: {
+      table: string;
+      item: string;
+      modeGroup: string;
+      value: string;
+      yoy: string;
+      qoq: string;
+      collapse: string;
+      expand: string;
+      revised: string;
+      empty: string;
+    };
+    source?: string | undefined;
+    weight?: number | undefined;
+  }>;
+};
+export declare const KatanaStatementTable: import("@a2ui/react").ReactComponentImplementation<z.ZodTypeAny>;
+export declare const KatanaCompsTableApi: {
+  name: string;
+  schema: z.ZodObject<{
+    rows: z.ZodUnion<[z.ZodArray<z.ZodObject<{
+      id: z.ZodString;
+      symbol: z.ZodString;
+      name: z.ZodOptional<z.ZodString>;
+      subject: z.ZodOptional<z.ZodBoolean>;
+      values: z.ZodRecord<z.ZodString, z.ZodNullable<z.ZodNumber>>;
+    }, "strict", z.ZodTypeAny, {
+      id: string;
+      symbol: string;
+      name?: string | undefined;
+      subject?: boolean | undefined;
+      values: Record<string, number | null>;
+    }, {
+      id: string;
+      symbol: string;
+      name?: string | undefined;
+      subject?: boolean | undefined;
+      values: Record<string, number | null>;
+    }>, "many">, z.ZodEffects<z.ZodObject<{
+      '@path': z.ZodOptional<z.ZodString>;
+      path: z.ZodOptional<z.ZodString>;
+    }, "strip", z.ZodTypeAny, {
+      path?: string | undefined;
+      '@path'?: string | undefined;
+    }, {
+      path?: string | undefined;
+      '@path'?: string | undefined;
+    }>, {
+      path?: string | undefined;
+      '@path'?: string | undefined;
+    }, {
+      path?: string | undefined;
+      '@path'?: string | undefined;
+    }>]>;
+    metrics: z.ZodArray<z.ZodObject<{
+      id: z.ZodString;
+      label: z.ZodString;
+      sub: z.ZodOptional<z.ZodString>;
+      group: z.ZodOptional<z.ZodString>;
+      better: z.ZodOptional<z.ZodEnum<["higher", "lower"]>>;
+      format: z.ZodOptional<z.ZodObject<{
+        style: z.ZodEnum<["number", "percent", "money", "compact"]>;
+        digits: z.ZodOptional<z.ZodNumber>;
+        unit: z.ZodOptional<z.ZodString>;
+        signed: z.ZodOptional<z.ZodBoolean>;
+      }, "strict", z.ZodTypeAny, {
+        style: "compact" | "money" | "number" | "percent";
+        digits?: number | undefined;
+        unit?: string | undefined;
+        signed?: boolean | undefined;
+      }, {
+        style: "compact" | "money" | "number" | "percent";
+        digits?: number | undefined;
+        unit?: string | undefined;
+        signed?: boolean | undefined;
+      }>>;
+    }, "strict", z.ZodTypeAny, {
+      id: string;
+      label: string;
+      sub?: string | undefined;
+      group?: string | undefined;
+      better?: "higher" | "lower" | undefined;
+      format?: {
+        style: "compact" | "money" | "number" | "percent";
+        digits?: number | undefined;
+        unit?: string | undefined;
+        signed?: boolean | undefined;
+      } | undefined;
+    }, {
+      id: string;
+      label: string;
+      sub?: string | undefined;
+      group?: string | undefined;
+      better?: "higher" | "lower" | undefined;
+      format?: {
+        style: "compact" | "money" | "number" | "percent";
+        digits?: number | undefined;
+        unit?: string | undefined;
+        signed?: boolean | undefined;
+      } | undefined;
+    }>, "many">;
+    groups: z.ZodOptional<z.ZodArray<z.ZodObject<{
+      id: z.ZodString;
+      label: z.ZodString;
+    }, "strict", z.ZodTypeAny, {
+      id: string;
+      label: string;
+    }, {
+      id: string;
+      label: string;
+    }>, "many">>;
+    labels: z.ZodObject<{
+      table: z.ZodString;
+      symbol: z.ZodString;
+      groups: z.ZodString;
+      median: z.ZodString;
+      mean: z.ZodString;
+      subject: z.ZodString;
+      empty: z.ZodString;
+    }, "strict", z.ZodTypeAny, {
+      table: string;
+      symbol: string;
+      groups: string;
+      median: string;
+      mean: string;
+      subject: string;
+      empty: string;
+    }, {
+      table: string;
+      symbol: string;
+      groups: string;
+      median: string;
+      mean: string;
+      subject: string;
+      empty: string;
+    }>;
+    source: z.ZodOptional<z.ZodString>;
+    weight: z.ZodOptional<z.ZodNumber>;
+  }, "strict", z.ZodTypeAny, {
+    rows: {
+      id: string;
+      symbol: string;
+      name?: string | undefined;
+      subject?: boolean | undefined;
+      values: Record<string, number | null>;
+    }[] | {
+      path?: string | undefined;
+      '@path'?: string | undefined;
+    };
+    metrics: {
+      id: string;
+      label: string;
+      sub?: string | undefined;
+      group?: string | undefined;
+      better?: "higher" | "lower" | undefined;
+      format?: {
+        style: "compact" | "money" | "number" | "percent";
+        digits?: number | undefined;
+        unit?: string | undefined;
+        signed?: boolean | undefined;
+      } | undefined;
+    }[];
+    groups?: {
+      id: string;
+      label: string;
+    }[] | undefined;
+    labels: {
+      table: string;
+      symbol: string;
+      groups: string;
+      median: string;
+      mean: string;
+      subject: string;
+      empty: string;
+    };
+    source?: string | undefined;
+    weight?: number | undefined;
+  }, {
+    rows: {
+      id: string;
+      symbol: string;
+      name?: string | undefined;
+      subject?: boolean | undefined;
+      values: Record<string, number | null>;
+    }[] | {
+      path?: string | undefined;
+      '@path'?: string | undefined;
+    };
+    metrics: {
+      id: string;
+      label: string;
+      sub?: string | undefined;
+      group?: string | undefined;
+      better?: "higher" | "lower" | undefined;
+      format?: {
+        style: "compact" | "money" | "number" | "percent";
+        digits?: number | undefined;
+        unit?: string | undefined;
+        signed?: boolean | undefined;
+      } | undefined;
+    }[];
+    groups?: {
+      id: string;
+      label: string;
+    }[] | undefined;
+    labels: {
+      table: string;
+      symbol: string;
+      groups: string;
+      median: string;
+      mean: string;
+      subject: string;
+      empty: string;
+    };
+    source?: string | undefined;
+    weight?: number | undefined;
+  }>;
+};
+export declare const KatanaCompsTable: import("@a2ui/react").ReactComponentImplementation<z.ZodTypeAny>;
+export declare const KatanaValuationBandApi: {
+  name: string;
+  schema: z.ZodObject<{
+    prices: z.ZodArray<z.ZodNullable<z.ZodNumber>, "many">;
+    multiples: z.ZodArray<z.ZodNullable<z.ZodNumber>, "many">;
+    quantiles: z.ZodOptional<z.ZodArray<z.ZodNumber, "many">>;
+    xLabels: z.ZodArray<z.ZodString, "many">;
+    priceFormat: z.ZodOptional<z.ZodObject<{
+      style: z.ZodEnum<["number", "percent", "money", "compact"]>;
+      digits: z.ZodOptional<z.ZodNumber>;
+      unit: z.ZodOptional<z.ZodString>;
+      signed: z.ZodOptional<z.ZodBoolean>;
+    }, "strict", z.ZodTypeAny, {
+      style: "compact" | "money" | "number" | "percent";
+      digits?: number | undefined;
+      unit?: string | undefined;
+      signed?: boolean | undefined;
+    }, {
+      style: "compact" | "money" | "number" | "percent";
+      digits?: number | undefined;
+      unit?: string | undefined;
+      signed?: boolean | undefined;
+    }>>;
+    multipleFormat: z.ZodOptional<z.ZodObject<{
+      style: z.ZodEnum<["number", "percent", "money", "compact"]>;
+      digits: z.ZodOptional<z.ZodNumber>;
+      unit: z.ZodOptional<z.ZodString>;
+      signed: z.ZodOptional<z.ZodBoolean>;
+    }, "strict", z.ZodTypeAny, {
+      style: "compact" | "money" | "number" | "percent";
+      digits?: number | undefined;
+      unit?: string | undefined;
+      signed?: boolean | undefined;
+    }, {
+      style: "compact" | "money" | "number" | "percent";
+      digits?: number | undefined;
+      unit?: string | undefined;
+      signed?: boolean | undefined;
+    }>>;
+    title: z.ZodOptional<z.ZodString>;
+    labels: z.ZodObject<{
+      chart: z.ZodString;
+      actions: z.ZodObject<{
+        group: z.ZodString;
+        table: z.ZodString;
+        exportCsv: z.ZodString;
+        fullscreen: z.ZodString;
+      }, "strict", z.ZodTypeAny, {
+        group: string;
+        table: string;
+        exportCsv: string;
+        fullscreen: string;
+      }, {
+        group: string;
+        table: string;
+        exportCsv: string;
+        fullscreen: string;
+      }>;
+      table: z.ZodString;
+      x: z.ZodString;
+      price: z.ZodString;
+      multiple: z.ZodString;
+      band: z.ZodString;
+      percentile: z.ZodString;
+      empty: z.ZodString;
+    }, "strict", z.ZodTypeAny, {
+      chart: string;
+      actions: {
+        group: string;
+        table: string;
+        exportCsv: string;
+        fullscreen: string;
+      };
+      table: string;
+      x: string;
+      price: string;
+      multiple: string;
+      band: string;
+      percentile: string;
+      empty: string;
+    }, {
+      chart: string;
+      actions: {
+        group: string;
+        table: string;
+        exportCsv: string;
+        fullscreen: string;
+      };
+      table: string;
+      x: string;
+      price: string;
+      multiple: string;
+      band: string;
+      percentile: string;
+      empty: string;
+    }>;
+    source: z.ZodOptional<z.ZodString>;
+    onExport: z.ZodOptional<z.ZodUnion<[z.ZodObject<{
+      event: z.ZodObject<{
+        name: z.ZodString;
+        userMessage: z.ZodOptional<z.ZodUnion<[z.ZodString, z.ZodEffects<z.ZodObject<{
+          '@path': z.ZodOptional<z.ZodString>;
+          path: z.ZodOptional<z.ZodString>;
+        }, "strip", z.ZodTypeAny, {
+          path?: string | undefined;
+          '@path'?: string | undefined;
+        }, {
+          path?: string | undefined;
+          '@path'?: string | undefined;
+        }>, {
+          path?: string | undefined;
+          '@path'?: string | undefined;
+        }, {
+          path?: string | undefined;
+          '@path'?: string | undefined;
+        }>, z.ZodIntersection<z.ZodRecord<z.ZodString, z.ZodAny>, z.ZodIntersection<z.ZodEffects<z.ZodObject<{
+          '@call': z.ZodOptional<z.ZodString>;
+          call: z.ZodOptional<z.ZodString>;
+          catalogId: z.ZodOptional<z.ZodString>;
+        }, "strip", z.ZodTypeAny, {
+          call?: string | undefined;
+          '@call'?: string | undefined;
+          catalogId?: string | undefined;
+        }, {
+          call?: string | undefined;
+          '@call'?: string | undefined;
+          catalogId?: string | undefined;
+        }>, {
+          call?: string | undefined;
+          '@call'?: string | undefined;
+          catalogId?: string | undefined;
+        }, {
+          call?: string | undefined;
+          '@call'?: string | undefined;
+          catalogId?: string | undefined;
+        }>, z.ZodAny>>]>>;
+        context: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodUnion<[z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodArray<z.ZodAny, "many">, z.ZodEffects<z.ZodRecord<z.ZodString, z.ZodUnknown>, Record<string, unknown>, Record<string, unknown>>, z.ZodEffects<z.ZodObject<{
+          '@path': z.ZodOptional<z.ZodString>;
+          path: z.ZodOptional<z.ZodString>;
+        }, "strip", z.ZodTypeAny, {
+          path?: string | undefined;
+          '@path'?: string | undefined;
+        }, {
+          path?: string | undefined;
+          '@path'?: string | undefined;
+        }>, {
+          path?: string | undefined;
+          '@path'?: string | undefined;
+        }, {
+          path?: string | undefined;
+          '@path'?: string | undefined;
+        }>, z.ZodIntersection<z.ZodRecord<z.ZodString, z.ZodAny>, z.ZodIntersection<z.ZodEffects<z.ZodObject<{
+          '@call': z.ZodOptional<z.ZodString>;
+          call: z.ZodOptional<z.ZodString>;
+          catalogId: z.ZodOptional<z.ZodString>;
+        }, "strip", z.ZodTypeAny, {
+          call?: string | undefined;
+          '@call'?: string | undefined;
+          catalogId?: string | undefined;
+        }, {
+          call?: string | undefined;
+          '@call'?: string | undefined;
+          catalogId?: string | undefined;
+        }>, {
+          call?: string | undefined;
+          '@call'?: string | undefined;
+          catalogId?: string | undefined;
+        }, {
+          call?: string | undefined;
+          '@call'?: string | undefined;
+          catalogId?: string | undefined;
+        }>, z.ZodAny>>]>>>;
+      }, "strict", z.ZodTypeAny, {
+        name: string;
+        context?: Record<string, any> | undefined;
+        userMessage?: any;
+      }, {
+        name: string;
+        context?: Record<string, any> | undefined;
+        userMessage?: any;
+      }>;
+    }, "strict", z.ZodTypeAny, {
+      event: {
+        name: string;
+        context?: Record<string, any> | undefined;
+        userMessage?: any;
+      };
+    }, {
+      event: {
+        name: string;
+        context?: Record<string, any> | undefined;
+        userMessage?: any;
+      };
+    }>, z.ZodObject<{
+      functionCall: z.ZodIntersection<z.ZodRecord<z.ZodString, z.ZodAny>, z.ZodIntersection<z.ZodEffects<z.ZodObject<{
+        '@call': z.ZodOptional<z.ZodString>;
+        call: z.ZodOptional<z.ZodString>;
+        catalogId: z.ZodOptional<z.ZodString>;
+      }, "strip", z.ZodTypeAny, {
+        call?: string | undefined;
+        '@call'?: string | undefined;
+        catalogId?: string | undefined;
+      }, {
+        call?: string | undefined;
+        '@call'?: string | undefined;
+        catalogId?: string | undefined;
+      }>, {
+        call?: string | undefined;
+        '@call'?: string | undefined;
+        catalogId?: string | undefined;
+      }, {
+        call?: string | undefined;
+        '@call'?: string | undefined;
+        catalogId?: string | undefined;
+      }>, z.ZodAny>>;
+    }, "strict", z.ZodTypeAny, {
+      functionCall?: any;
+    }, {
+      functionCall?: any;
+    }>]>>;
+    onFullscreen: z.ZodOptional<z.ZodUnion<[z.ZodObject<{
+      event: z.ZodObject<{
+        name: z.ZodString;
+        userMessage: z.ZodOptional<z.ZodUnion<[z.ZodString, z.ZodEffects<z.ZodObject<{
+          '@path': z.ZodOptional<z.ZodString>;
+          path: z.ZodOptional<z.ZodString>;
+        }, "strip", z.ZodTypeAny, {
+          path?: string | undefined;
+          '@path'?: string | undefined;
+        }, {
+          path?: string | undefined;
+          '@path'?: string | undefined;
+        }>, {
+          path?: string | undefined;
+          '@path'?: string | undefined;
+        }, {
+          path?: string | undefined;
+          '@path'?: string | undefined;
+        }>, z.ZodIntersection<z.ZodRecord<z.ZodString, z.ZodAny>, z.ZodIntersection<z.ZodEffects<z.ZodObject<{
+          '@call': z.ZodOptional<z.ZodString>;
+          call: z.ZodOptional<z.ZodString>;
+          catalogId: z.ZodOptional<z.ZodString>;
+        }, "strip", z.ZodTypeAny, {
+          call?: string | undefined;
+          '@call'?: string | undefined;
+          catalogId?: string | undefined;
+        }, {
+          call?: string | undefined;
+          '@call'?: string | undefined;
+          catalogId?: string | undefined;
+        }>, {
+          call?: string | undefined;
+          '@call'?: string | undefined;
+          catalogId?: string | undefined;
+        }, {
+          call?: string | undefined;
+          '@call'?: string | undefined;
+          catalogId?: string | undefined;
+        }>, z.ZodAny>>]>>;
+        context: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodUnion<[z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodArray<z.ZodAny, "many">, z.ZodEffects<z.ZodRecord<z.ZodString, z.ZodUnknown>, Record<string, unknown>, Record<string, unknown>>, z.ZodEffects<z.ZodObject<{
+          '@path': z.ZodOptional<z.ZodString>;
+          path: z.ZodOptional<z.ZodString>;
+        }, "strip", z.ZodTypeAny, {
+          path?: string | undefined;
+          '@path'?: string | undefined;
+        }, {
+          path?: string | undefined;
+          '@path'?: string | undefined;
+        }>, {
+          path?: string | undefined;
+          '@path'?: string | undefined;
+        }, {
+          path?: string | undefined;
+          '@path'?: string | undefined;
+        }>, z.ZodIntersection<z.ZodRecord<z.ZodString, z.ZodAny>, z.ZodIntersection<z.ZodEffects<z.ZodObject<{
+          '@call': z.ZodOptional<z.ZodString>;
+          call: z.ZodOptional<z.ZodString>;
+          catalogId: z.ZodOptional<z.ZodString>;
+        }, "strip", z.ZodTypeAny, {
+          call?: string | undefined;
+          '@call'?: string | undefined;
+          catalogId?: string | undefined;
+        }, {
+          call?: string | undefined;
+          '@call'?: string | undefined;
+          catalogId?: string | undefined;
+        }>, {
+          call?: string | undefined;
+          '@call'?: string | undefined;
+          catalogId?: string | undefined;
+        }, {
+          call?: string | undefined;
+          '@call'?: string | undefined;
+          catalogId?: string | undefined;
+        }>, z.ZodAny>>]>>>;
+      }, "strict", z.ZodTypeAny, {
+        name: string;
+        context?: Record<string, any> | undefined;
+        userMessage?: any;
+      }, {
+        name: string;
+        context?: Record<string, any> | undefined;
+        userMessage?: any;
+      }>;
+    }, "strict", z.ZodTypeAny, {
+      event: {
+        name: string;
+        context?: Record<string, any> | undefined;
+        userMessage?: any;
+      };
+    }, {
+      event: {
+        name: string;
+        context?: Record<string, any> | undefined;
+        userMessage?: any;
+      };
+    }>, z.ZodObject<{
+      functionCall: z.ZodIntersection<z.ZodRecord<z.ZodString, z.ZodAny>, z.ZodIntersection<z.ZodEffects<z.ZodObject<{
+        '@call': z.ZodOptional<z.ZodString>;
+        call: z.ZodOptional<z.ZodString>;
+        catalogId: z.ZodOptional<z.ZodString>;
+      }, "strip", z.ZodTypeAny, {
+        call?: string | undefined;
+        '@call'?: string | undefined;
+        catalogId?: string | undefined;
+      }, {
+        call?: string | undefined;
+        '@call'?: string | undefined;
+        catalogId?: string | undefined;
+      }>, {
+        call?: string | undefined;
+        '@call'?: string | undefined;
+        catalogId?: string | undefined;
+      }, {
+        call?: string | undefined;
+        '@call'?: string | undefined;
+        catalogId?: string | undefined;
+      }>, z.ZodAny>>;
+    }, "strict", z.ZodTypeAny, {
+      functionCall?: any;
+    }, {
+      functionCall?: any;
+    }>]>>;
+    weight: z.ZodOptional<z.ZodNumber>;
+  }, "strict", z.ZodTypeAny, {
+    prices: (number | null)[];
+    multiples: (number | null)[];
+    quantiles?: number[] | undefined;
+    xLabels: string[];
+    priceFormat?: {
+      style: "compact" | "money" | "number" | "percent";
+      digits?: number | undefined;
+      unit?: string | undefined;
+      signed?: boolean | undefined;
+    } | undefined;
+    multipleFormat?: {
+      style: "compact" | "money" | "number" | "percent";
+      digits?: number | undefined;
+      unit?: string | undefined;
+      signed?: boolean | undefined;
+    } | undefined;
+    title?: string | undefined;
+    labels: {
+      chart: string;
+      actions: {
+        group: string;
+        table: string;
+        exportCsv: string;
+        fullscreen: string;
+      };
+      table: string;
+      x: string;
+      price: string;
+      multiple: string;
+      band: string;
+      percentile: string;
+      empty: string;
+    };
+    source?: string | undefined;
+    onExport?: {
+      event: {
+        name: string;
+        context?: Record<string, any> | undefined;
+        userMessage?: any;
+      };
+    } | {
+      functionCall?: any;
+    } | undefined;
+    onFullscreen?: {
+      event: {
+        name: string;
+        context?: Record<string, any> | undefined;
+        userMessage?: any;
+      };
+    } | {
+      functionCall?: any;
+    } | undefined;
+    weight?: number | undefined;
+  }, {
+    prices: (number | null)[];
+    multiples: (number | null)[];
+    quantiles?: number[] | undefined;
+    xLabels: string[];
+    priceFormat?: {
+      style: "compact" | "money" | "number" | "percent";
+      digits?: number | undefined;
+      unit?: string | undefined;
+      signed?: boolean | undefined;
+    } | undefined;
+    multipleFormat?: {
+      style: "compact" | "money" | "number" | "percent";
+      digits?: number | undefined;
+      unit?: string | undefined;
+      signed?: boolean | undefined;
+    } | undefined;
+    title?: string | undefined;
+    labels: {
+      chart: string;
+      actions: {
+        group: string;
+        table: string;
+        exportCsv: string;
+        fullscreen: string;
+      };
+      table: string;
+      x: string;
+      price: string;
+      multiple: string;
+      band: string;
+      percentile: string;
+      empty: string;
+    };
+    source?: string | undefined;
+    onExport?: {
+      event: {
+        name: string;
+        context?: Record<string, any> | undefined;
+        userMessage?: any;
+      };
+    } | {
+      functionCall?: any;
+    } | undefined;
+    onFullscreen?: {
+      event: {
+        name: string;
+        context?: Record<string, any> | undefined;
+        userMessage?: any;
+      };
+    } | {
+      functionCall?: any;
+    } | undefined;
+    weight?: number | undefined;
+  }>;
+};
+export declare const KatanaValuationBand: import("@a2ui/react").ReactComponentImplementation<z.ZodTypeAny>;
+export declare const KatanaCompanyProfileApi: {
+  name: string;
+  schema: z.ZodObject<{
+    name: z.ZodString;
+    facts: z.ZodOptional<z.ZodUnion<[z.ZodArray<z.ZodObject<{
+      id: z.ZodString;
+      label: z.ZodString;
+      value: z.ZodOptional<z.ZodString>;
+    }, "strict", z.ZodTypeAny, {
+      id: string;
+      label: string;
+      value?: string | undefined;
+    }, {
+      id: string;
+      label: string;
+      value?: string | undefined;
+    }>, "many">, z.ZodEffects<z.ZodObject<{
+      '@path': z.ZodOptional<z.ZodString>;
+      path: z.ZodOptional<z.ZodString>;
+    }, "strip", z.ZodTypeAny, {
+      path?: string | undefined;
+      '@path'?: string | undefined;
+    }, {
+      path?: string | undefined;
+      '@path'?: string | undefined;
+    }>, {
+      path?: string | undefined;
+      '@path'?: string | undefined;
+    }, {
+      path?: string | undefined;
+      '@path'?: string | undefined;
+    }>]>>;
+    description: z.ZodOptional<z.ZodString>;
+    collapsedLines: z.ZodOptional<z.ZodNumber>;
+    labels: z.ZodObject<{
+      more: z.ZodString;
+      less: z.ZodString;
+      empty: z.ZodString;
+    }, "strict", z.ZodTypeAny, {
+      more: string;
+      less: string;
+      empty: string;
+    }, {
+      more: string;
+      less: string;
+      empty: string;
+    }>;
+    source: z.ZodOptional<z.ZodString>;
+    weight: z.ZodOptional<z.ZodNumber>;
+  }, "strict", z.ZodTypeAny, {
+    name: string;
+    facts?: {
+      id: string;
+      label: string;
+      value?: string | undefined;
+    }[] | {
+      path?: string | undefined;
+      '@path'?: string | undefined;
+    } | undefined;
+    description?: string | undefined;
+    collapsedLines?: number | undefined;
+    labels: {
+      more: string;
+      less: string;
+      empty: string;
+    };
+    source?: string | undefined;
+    weight?: number | undefined;
+  }, {
+    name: string;
+    facts?: {
+      id: string;
+      label: string;
+      value?: string | undefined;
+    }[] | {
+      path?: string | undefined;
+      '@path'?: string | undefined;
+    } | undefined;
+    description?: string | undefined;
+    collapsedLines?: number | undefined;
+    labels: {
+      more: string;
+      less: string;
+      empty: string;
+    };
+    source?: string | undefined;
+    weight?: number | undefined;
+  }>;
+};
+export declare const KatanaCompanyProfile: import("@a2ui/react").ReactComponentImplementation<z.ZodTypeAny>;
+export declare const KatanaKpiChartApi: {
+  name: string;
+  schema: z.ZodObject<{
+    title: z.ZodString;
+    label: z.ZodString;
+    value: z.ZodOptional<z.ZodString>;
+    delta: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
+    labels: z.ZodArray<z.ZodString, "many">;
+    series: z.ZodArray<z.ZodObject<{
+      key: z.ZodString;
+      label: z.ZodString;
+      values: z.ZodArray<z.ZodNullable<z.ZodNumber>, "many">;
+      format: z.ZodOptional<z.ZodObject<{
+        style: z.ZodEnum<["number", "percent", "money", "compact"]>;
+        digits: z.ZodOptional<z.ZodNumber>;
+        unit: z.ZodOptional<z.ZodString>;
+        signed: z.ZodOptional<z.ZodBoolean>;
+      }, "strict", z.ZodTypeAny, {
+        style: "compact" | "money" | "number" | "percent";
+        digits?: number | undefined;
+        unit?: string | undefined;
+        signed?: boolean | undefined;
+      }, {
+        style: "compact" | "money" | "number" | "percent";
+        digits?: number | undefined;
+        unit?: string | undefined;
+        signed?: boolean | undefined;
+      }>>;
+    }, "strict", z.ZodTypeAny, {
+      key: string;
+      label: string;
+      values: (number | null)[];
+      format?: {
+        style: "compact" | "money" | "number" | "percent";
+        digits?: number | undefined;
+        unit?: string | undefined;
+        signed?: boolean | undefined;
+      } | undefined;
+    }, {
+      key: string;
+      label: string;
+      values: (number | null)[];
+      format?: {
+        style: "compact" | "money" | "number" | "percent";
+        digits?: number | undefined;
+        unit?: string | undefined;
+        signed?: boolean | undefined;
+      } | undefined;
+    }>, "many">;
+    scale: z.ZodOptional<z.ZodEnum<["shared", "normalized"]>>;
+    format: z.ZodOptional<z.ZodObject<{
+      style: z.ZodEnum<["number", "percent", "money", "compact"]>;
+      digits: z.ZodOptional<z.ZodNumber>;
+      unit: z.ZodOptional<z.ZodString>;
+      signed: z.ZodOptional<z.ZodBoolean>;
+    }, "strict", z.ZodTypeAny, {
+      style: "compact" | "money" | "number" | "percent";
+      digits?: number | undefined;
+      unit?: string | undefined;
+      signed?: boolean | undefined;
+    }, {
+      style: "compact" | "money" | "number" | "percent";
+      digits?: number | undefined;
+      unit?: string | undefined;
+      signed?: boolean | undefined;
+    }>>;
+    emptyText: z.ZodString;
+    footer: z.ZodOptional<z.ZodString>;
+    weight: z.ZodOptional<z.ZodNumber>;
+  }, "strict", z.ZodTypeAny, {
+    title: string;
+    label: string;
+    value?: string | undefined;
+    delta?: number | null | undefined;
+    labels: string[];
+    series: {
+      key: string;
+      label: string;
+      values: (number | null)[];
+      format?: {
+        style: "compact" | "money" | "number" | "percent";
+        digits?: number | undefined;
+        unit?: string | undefined;
+        signed?: boolean | undefined;
+      } | undefined;
+    }[];
+    scale?: "normalized" | "shared" | undefined;
+    format?: {
+      style: "compact" | "money" | "number" | "percent";
+      digits?: number | undefined;
+      unit?: string | undefined;
+      signed?: boolean | undefined;
+    } | undefined;
+    emptyText: string;
+    footer?: string | undefined;
+    weight?: number | undefined;
+  }, {
+    title: string;
+    label: string;
+    value?: string | undefined;
+    delta?: number | null | undefined;
+    labels: string[];
+    series: {
+      key: string;
+      label: string;
+      values: (number | null)[];
+      format?: {
+        style: "compact" | "money" | "number" | "percent";
+        digits?: number | undefined;
+        unit?: string | undefined;
+        signed?: boolean | undefined;
+      } | undefined;
+    }[];
+    scale?: "normalized" | "shared" | undefined;
+    format?: {
+      style: "compact" | "money" | "number" | "percent";
+      digits?: number | undefined;
+      unit?: string | undefined;
+      signed?: boolean | undefined;
+    } | undefined;
+    emptyText: string;
+    footer?: string | undefined;
+    weight?: number | undefined;
+  }>;
+};
+export declare const KatanaKpiChart: import("@a2ui/react").ReactComponentImplementation<z.ZodTypeAny>;
+export declare const KatanaSeasonalChartApi: {
+  name: string;
+  schema: z.ZodObject<{
+    years: z.ZodArray<z.ZodObject<{
+      year: z.ZodNumber;
+      points: z.ZodArray<z.ZodObject<{
+        day: z.ZodNumber;
+        pct: z.ZodNumber;
+      }, "strict", z.ZodTypeAny, {
+        day: number;
+        pct: number;
+      }, {
+        day: number;
+        pct: number;
+      }>, "many">;
+    }, "strict", z.ZodTypeAny, {
+      year: number;
+      points: {
+        day: number;
+        pct: number;
+      }[];
+    }, {
+      year: number;
+      points: {
+        day: number;
+        pct: number;
+      }[];
+    }>, "many">;
+    highlight: z.ZodOptional<z.ZodNumber>;
+    digits: z.ZodOptional<z.ZodNumber>;
+    labels: z.ZodObject<{
+      chart: z.ZodString;
+      legend: z.ZodString;
+      months: z.ZodArray<z.ZodString, "many">;
+      empty: z.ZodString;
+    }, "strict", z.ZodTypeAny, {
+      chart: string;
+      legend: string;
+      months: string[];
+      empty: string;
+    }, {
+      chart: string;
+      legend: string;
+      months: string[];
+      empty: string;
+    }>;
+    source: z.ZodOptional<z.ZodString>;
+    weight: z.ZodOptional<z.ZodNumber>;
+  }, "strict", z.ZodTypeAny, {
+    years: {
+      year: number;
+      points: {
+        day: number;
+        pct: number;
+      }[];
+    }[];
+    highlight?: number | undefined;
+    digits?: number | undefined;
+    labels: {
+      chart: string;
+      legend: string;
+      months: string[];
+      empty: string;
+    };
+    source?: string | undefined;
+    weight?: number | undefined;
+  }, {
+    years: {
+      year: number;
+      points: {
+        day: number;
+        pct: number;
+      }[];
+    }[];
+    highlight?: number | undefined;
+    digits?: number | undefined;
+    labels: {
+      chart: string;
+      legend: string;
+      months: string[];
+      empty: string;
+    };
+    source?: string | undefined;
+    weight?: number | undefined;
+  }>;
+};
+export declare const KatanaSeasonalChart: import("@a2ui/react").ReactComponentImplementation<z.ZodTypeAny>;
+export declare const KatanaDocReaderApi: {
+  name: string;
+  schema: z.ZodObject<{
+    title: z.ZodString;
+    meta: z.ZodOptional<z.ZodString>;
+    blocks: z.ZodUnion<[z.ZodArray<z.ZodObject<{
+      id: z.ZodString;
+      kind: z.ZodEnum<["heading", "paragraph"]>;
+      text: z.ZodString;
+      level: z.ZodOptional<z.ZodNumber>;
+    }, "strict", z.ZodTypeAny, {
+      id: string;
+      kind: "heading" | "paragraph";
+      text: string;
+      level?: number | undefined;
+    }, {
+      id: string;
+      kind: "heading" | "paragraph";
+      text: string;
+      level?: number | undefined;
+    }>, "many">, z.ZodEffects<z.ZodObject<{
+      '@path': z.ZodOptional<z.ZodString>;
+      path: z.ZodOptional<z.ZodString>;
+    }, "strip", z.ZodTypeAny, {
+      path?: string | undefined;
+      '@path'?: string | undefined;
+    }, {
+      path?: string | undefined;
+      '@path'?: string | undefined;
+    }>, {
+      path?: string | undefined;
+      '@path'?: string | undefined;
+    }, {
+      path?: string | undefined;
+      '@path'?: string | undefined;
+    }>]>;
+    activeId: z.ZodOptional<z.ZodString>;
+    hideOutline: z.ZodOptional<z.ZodBoolean>;
+    height: z.ZodOptional<z.ZodNumber>;
+    labels: z.ZodObject<{
+      reader: z.ZodString;
+      outline: z.ZodString;
+      search: z.ZodString;
+      matches: z.ZodString;
+      noMatch: z.ZodString;
+      previous: z.ZodString;
+      next: z.ZodString;
+      cite: z.ZodString;
+      empty: z.ZodString;
+    }, "strict", z.ZodTypeAny, {
+      reader: string;
+      outline: string;
+      search: string;
+      matches: string;
+      noMatch: string;
+      previous: string;
+      next: string;
+      cite: string;
+      empty: string;
+    }, {
+      reader: string;
+      outline: string;
+      search: string;
+      matches: string;
+      noMatch: string;
+      previous: string;
+      next: string;
+      cite: string;
+      empty: string;
+    }>;
+    source: z.ZodOptional<z.ZodString>;
+    onCite: z.ZodOptional<z.ZodUnion<[z.ZodObject<{
+      event: z.ZodObject<{
+        name: z.ZodString;
+        userMessage: z.ZodOptional<z.ZodUnion<[z.ZodString, z.ZodEffects<z.ZodObject<{
+          '@path': z.ZodOptional<z.ZodString>;
+          path: z.ZodOptional<z.ZodString>;
+        }, "strip", z.ZodTypeAny, {
+          path?: string | undefined;
+          '@path'?: string | undefined;
+        }, {
+          path?: string | undefined;
+          '@path'?: string | undefined;
+        }>, {
+          path?: string | undefined;
+          '@path'?: string | undefined;
+        }, {
+          path?: string | undefined;
+          '@path'?: string | undefined;
+        }>, z.ZodIntersection<z.ZodRecord<z.ZodString, z.ZodAny>, z.ZodIntersection<z.ZodEffects<z.ZodObject<{
+          '@call': z.ZodOptional<z.ZodString>;
+          call: z.ZodOptional<z.ZodString>;
+          catalogId: z.ZodOptional<z.ZodString>;
+        }, "strip", z.ZodTypeAny, {
+          call?: string | undefined;
+          '@call'?: string | undefined;
+          catalogId?: string | undefined;
+        }, {
+          call?: string | undefined;
+          '@call'?: string | undefined;
+          catalogId?: string | undefined;
+        }>, {
+          call?: string | undefined;
+          '@call'?: string | undefined;
+          catalogId?: string | undefined;
+        }, {
+          call?: string | undefined;
+          '@call'?: string | undefined;
+          catalogId?: string | undefined;
+        }>, z.ZodAny>>]>>;
+        context: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodUnion<[z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodArray<z.ZodAny, "many">, z.ZodEffects<z.ZodRecord<z.ZodString, z.ZodUnknown>, Record<string, unknown>, Record<string, unknown>>, z.ZodEffects<z.ZodObject<{
+          '@path': z.ZodOptional<z.ZodString>;
+          path: z.ZodOptional<z.ZodString>;
+        }, "strip", z.ZodTypeAny, {
+          path?: string | undefined;
+          '@path'?: string | undefined;
+        }, {
+          path?: string | undefined;
+          '@path'?: string | undefined;
+        }>, {
+          path?: string | undefined;
+          '@path'?: string | undefined;
+        }, {
+          path?: string | undefined;
+          '@path'?: string | undefined;
+        }>, z.ZodIntersection<z.ZodRecord<z.ZodString, z.ZodAny>, z.ZodIntersection<z.ZodEffects<z.ZodObject<{
+          '@call': z.ZodOptional<z.ZodString>;
+          call: z.ZodOptional<z.ZodString>;
+          catalogId: z.ZodOptional<z.ZodString>;
+        }, "strip", z.ZodTypeAny, {
+          call?: string | undefined;
+          '@call'?: string | undefined;
+          catalogId?: string | undefined;
+        }, {
+          call?: string | undefined;
+          '@call'?: string | undefined;
+          catalogId?: string | undefined;
+        }>, {
+          call?: string | undefined;
+          '@call'?: string | undefined;
+          catalogId?: string | undefined;
+        }, {
+          call?: string | undefined;
+          '@call'?: string | undefined;
+          catalogId?: string | undefined;
+        }>, z.ZodAny>>]>>>;
+      }, "strict", z.ZodTypeAny, {
+        name: string;
+        context?: Record<string, any> | undefined;
+        userMessage?: any;
+      }, {
+        name: string;
+        context?: Record<string, any> | undefined;
+        userMessage?: any;
+      }>;
+    }, "strict", z.ZodTypeAny, {
+      event: {
+        name: string;
+        context?: Record<string, any> | undefined;
+        userMessage?: any;
+      };
+    }, {
+      event: {
+        name: string;
+        context?: Record<string, any> | undefined;
+        userMessage?: any;
+      };
+    }>, z.ZodObject<{
+      functionCall: z.ZodIntersection<z.ZodRecord<z.ZodString, z.ZodAny>, z.ZodIntersection<z.ZodEffects<z.ZodObject<{
+        '@call': z.ZodOptional<z.ZodString>;
+        call: z.ZodOptional<z.ZodString>;
+        catalogId: z.ZodOptional<z.ZodString>;
+      }, "strip", z.ZodTypeAny, {
+        call?: string | undefined;
+        '@call'?: string | undefined;
+        catalogId?: string | undefined;
+      }, {
+        call?: string | undefined;
+        '@call'?: string | undefined;
+        catalogId?: string | undefined;
+      }>, {
+        call?: string | undefined;
+        '@call'?: string | undefined;
+        catalogId?: string | undefined;
+      }, {
+        call?: string | undefined;
+        '@call'?: string | undefined;
+        catalogId?: string | undefined;
+      }>, z.ZodAny>>;
+    }, "strict", z.ZodTypeAny, {
+      functionCall?: any;
+    }, {
+      functionCall?: any;
+    }>]>>;
+    weight: z.ZodOptional<z.ZodNumber>;
+  }, "strict", z.ZodTypeAny, {
+    title: string;
+    meta?: string | undefined;
+    blocks: {
+      id: string;
+      kind: "heading" | "paragraph";
+      text: string;
+      level?: number | undefined;
+    }[] | {
+      path?: string | undefined;
+      '@path'?: string | undefined;
+    };
+    activeId?: string | undefined;
+    hideOutline?: boolean | undefined;
+    height?: number | undefined;
+    labels: {
+      reader: string;
+      outline: string;
+      search: string;
+      matches: string;
+      noMatch: string;
+      previous: string;
+      next: string;
+      cite: string;
+      empty: string;
+    };
+    source?: string | undefined;
+    onCite?: {
+      event: {
+        name: string;
+        context?: Record<string, any> | undefined;
+        userMessage?: any;
+      };
+    } | {
+      functionCall?: any;
+    } | undefined;
+    weight?: number | undefined;
+  }, {
+    title: string;
+    meta?: string | undefined;
+    blocks: {
+      id: string;
+      kind: "heading" | "paragraph";
+      text: string;
+      level?: number | undefined;
+    }[] | {
+      path?: string | undefined;
+      '@path'?: string | undefined;
+    };
+    activeId?: string | undefined;
+    hideOutline?: boolean | undefined;
+    height?: number | undefined;
+    labels: {
+      reader: string;
+      outline: string;
+      search: string;
+      matches: string;
+      noMatch: string;
+      previous: string;
+      next: string;
+      cite: string;
+      empty: string;
+    };
+    source?: string | undefined;
+    onCite?: {
+      event: {
+        name: string;
+        context?: Record<string, any> | undefined;
+        userMessage?: any;
+      };
+    } | {
+      functionCall?: any;
+    } | undefined;
+    weight?: number | undefined;
+  }>;
+};
+export declare const KatanaDocReader: import("@a2ui/react").ReactComponentImplementation<z.ZodTypeAny>;
 export declare const KatanaFlowGaugesApi: {
   name: string;
   schema: z.ZodObject<{

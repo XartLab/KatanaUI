@@ -2,6 +2,7 @@
 import { AUCTION_CANCEL_CUTOFF, AUCTION_FROM, AUCTION_TO, AuctionBarLabels, AuctionPoint, AuctionStepLabels, AuctionStepPoint, AuctionSummary, BOARD_LIMIT_PERCENT, BoardKind, BoardMarkLabels, CN_AXIS_MINUTES, CN_LATE_FROM, CN_SESSIONS, CnAmountSize, CnAmountUnits, CnLabels, CnPhase, CnSessionKey, FlowRaceLabels, LIMIT_STATUS_ORDER, LimitStatusKey, LimitStatusLabels, LimitStatusValue, MiniKCardLabels, MoveFeedLabels, PulseLabels, RangeScrubberLabels, SeatTableLabels, SentimentLabels, SessionLabels, StreakLabels, StreakValue, ThemeCardLabels, ThresholdGapLabels, ThresholdGapState, TimelineLabels, TradingDatePickerLabels, VolumeBar, auctionSteps, auctionSummary, auctionX, boardKindOf, cnAxisPosition, cnLabelsZh, cnPhaseOf, cnTradingMinutesBetween, formatClock, formatCnAmount, limitStatusText, limitStatusTone, normalizeLimitStatus, normalizeStreak, parseClock, priceDomain, stepPath, streakLevel, streakSortKey, streakText, thresholdGap, thresholdState, volumeBars } from "./_shared/format.js";
 import { ReactNode } from "react";
 import { DistributionBarsProps } from "./_shared/distribution-bars.js";
+import "./_shared/series-geometry.js";
 /** 一个读数：数，或取不到（null / undefined），或带原因的数。 */
 type CnValue = number | null | undefined | {
   value: number | null | undefined;
@@ -1121,4 +1122,95 @@ type ThresholdGapProps = {
   className?: string;
 };
 export declare function ThresholdGap({ label, value, threshold, warnAt, ended, period, note, labels, className }: ThresholdGapProps): import("react").JSX.Element;
-export { AUCTION_CANCEL_CUTOFF, AUCTION_FROM, AUCTION_TO, type AuctionBarCellProps, type AuctionBarLabels, type AuctionBarShares, type AuctionPoint, type AuctionStepLabels, type AuctionStepPoint, type AuctionStepProps, type AuctionStepSparkProps, type AuctionSummary, BOARD_LIMIT_PERCENT, type BoardKind, type BoardMarkLabels, type BoardMarkProps, CN_AXIS_MINUTES, CN_LATE_FROM, CN_SESSIONS, type Candle, type CandleShape, type CnAmountSize, type CnAmountUnits, type CnLabels, type CnPhase, type CnSessionKey, type CnValue, type FlowLine, type FlowPoint, type FlowRaceLabels, type FlowRaceProps, type FlowSeries, LIMIT_STATUS_ORDER, type LimitStatusKey, type LimitStatusLabels, type LimitStatusProps, type LimitStatusValue, type LimitUpTimelineProps, type MarketPulseCounts, type MarketPulseProps, type MarketPulseReadings, type MiniKCardGridProps, type MiniKCardLabels, type MiniKItem, type MoveFeedLabels, type MoveFeedProps, type MoveItem, type MoveTone, type MoveTypeDef, type PulseLabels, type RangeScrubberLabels, type RangeScrubberProps, type ScrubBar, type ScrubPoint, type Seat, type SeatSide, type SeatTableLabels, type SeatTableProps, type SentimentGaugeProps, type SentimentLabels, type SentimentPastDay, type SentimentReadout, type SentimentStats, type SessionLabels, type SnakeRow, type StreakBadgeProps, type StreakLabels, type StreakValue, type ThemeCardData, type ThemeCardLabels, type ThemeCardProps, type ThemeCardsProps, type ThemeCatalyst, type ThemeMember, type ThresholdGapLabels, type ThresholdGapProps, type ThresholdGapState, type TimelineItem, type TimelineLabels, type TimelineOrder, type TimelineStation, type TradingCalendar, type TradingDatePickerLabels, type TradingDatePickerProps, type TradingRange, type VolumeBar, auctionSteps, auctionSummary, auctionX, boardKindOf, cnAxisPosition, cnLabelsZh, cnPhaseOf, cnTradingMinutesBetween, formatClock, formatCnAmount, limitStatusText, limitStatusTone, normalizeLimitStatus, normalizeStreak, parseClock, priceDomain, stepPath, streakLevel, streakSortKey, streakText, thresholdGap, thresholdState, volumeBars };
+/** One minute point: "09:31" style clock time and a value; null (or a missing minute) leaves a gap, never a line to zero. */
+type IntradayPoint = {
+  /** 时刻，「09:31」。 */
+  time: string;
+  /** 值；null 留空、线在这里断开，不当 0。 */
+  value: number | null;
+};
+/** 缝的宽度，占整条轴宽度的比例（午休、竞价与开盘之间各一道）。待定：没有出处，取 1.2%（约 700px 宽的图上 8px，看得出是一道缝又不占宽）。 */
+export declare const INTRADAY_SEAM = 0.012;
+type IntradayAxisOptions = {
+  /** 画不画集合竞价段（09:15–09:25）；默认不画，轴从 09:30 起。 */
+  auction?: boolean;
+};
+/**
+ * 时刻在轴上的位置，0 到 1。落在缝里的时刻（09:25–09:30 与午休）贴到前一段的末尾；早于轴头或晚于 15:00、写不对返回 null，不硬凑。
+ * 不画竞价时 09:30 之前的时刻返回 null。
+ */
+export declare function intradayX(minutes: number | null, { auction }?: IntradayAxisOptions): number | null;
+/** 时间刻度：整点（半点）与缝两侧；午休那道缝写成一个「11:30 / 13:00」。 */
+type IntradayTick = {
+  x: number;
+  text: string;
+};
+/** 轴下面的刻度：不画竞价 09:30、10:30、11:30/13:00、14:00、15:00；画竞价在最前加 09:15。 */
+export declare function intradayTicks({ auction }?: IntradayAxisOptions): IntradayTick[];
+/** 一条序列整理后的点：位置、时刻与值（值取不到是 null）。 */
+type IntradayPlotPoint = {
+  x: number;
+  minutes: number;
+  value: number | null;
+};
+/** 整理一条序列：写不对的时刻、不在轴上的点丢掉，按时刻排序（同一时刻后到的在后），不是有限数的值当 null。 */
+export declare function intradayPoints(points: readonly IntradayPoint[], options?: IntradayAxisOptions): IntradayPlotPoint[];
+/**
+ * 折线分段：值取不到、或与前一个点隔了超过 gapMinutes 个交易分钟（缺分钟）就断开，每段是连续的点。
+ * 默认 gapMinutes 为 1：一分钟线缺一分钟就留空，不连过去；5 分钟线给 5。午休、09:25–09:30 不算缺分钟（算交易分钟，不是钟面分钟）。
+ */
+export declare function intradayRuns(points: readonly IntradayPlotPoint[], gapMinutes?: number): IntradayPlotPoint[][];
+/** One series of the chart. */
+type IntradaySeriesItem = {
+  /** Stable key (also decides the color: series-1.. in the order given). */
+  key: string;
+  /** Name in the legend and the crosshair window. */
+  name: string;
+  /** Minute points of today. */
+  points: readonly IntradayPoint[];
+  /** The same period yesterday, drawn as a dashed line (lines only); omit for none. 昨日同时段，画成虚线（只有折线用）。 */
+  previous?: readonly IntradayPoint[];
+  /** Which value axis: left (default) or right. Give series of different units different sides. 画在哪条值轴：默认左；单位不同的放右。 */
+  axis?: 'left' | 'right';
+  /** line (default) or bar (volume, counts per minute; the axis then includes 0). */
+  kind?: 'line' | 'bar';
+  /** How a value of this series is written in the legend and the crosshair window; defaults to String(value). */
+  format?: (value: number) => string;
+};
+/** Texts of IntradaySeries (the package ships no text; the defaults are English). */
+type IntradaySeriesLabels = {
+  /** Shown when there is nothing to draw. */
+  empty: string;
+  /** Name of the dashed line of a series ("Limit-ups · yesterday"). */
+  previous: (name: string) => string;
+  /** Written where a value is missing. */
+  missing: string;
+  /** Accessible name of the plot: the chart name plus the latest values. */
+  plotAria: (label: string, latest: string) => string;
+};
+export declare const defaultIntradayLabels: IntradaySeriesLabels;
+type IntradaySeriesProps = {
+  /** Series to draw; they share the time axis. */
+  series: readonly IntradaySeriesItem[];
+  /** Accessible name of the whole chart (a full sentence). */
+  label: string;
+  /** Draw the call auction (09:15–09:25) before the open; default false, the axis starts at 09:30. */
+  auction?: boolean;
+  /**
+   * Largest gap in trading minutes between two points that is still joined by a line: 1 (default) leaves a gap at any missing minute; give 5 for five-minute data.
+   * 两点之间隔几个交易分钟还连线：默认 1，缺一分钟就留空；5 分钟线给 5。
+   */
+  gapMinutes?: number;
+  /** Plot height in px; 200 by default. */
+  height?: number;
+  /** Tick text of the left value axis; defaults to the first left series' format. */
+  formatLeft?: (value: number) => string;
+  /** Tick text of the right value axis; defaults to the first right series' format. */
+  formatRight?: (value: number) => string;
+  /** Texts; English defaults. */
+  labels?: Partial<IntradaySeriesLabels>;
+  /** Extra class names. */
+  className?: string;
+};
+export declare function IntradaySeries({ series, label, auction, gapMinutes, height, formatLeft, formatRight, labels: labelsProp, className }: IntradaySeriesProps): import("react").JSX.Element;
+export { AUCTION_CANCEL_CUTOFF, AUCTION_FROM, AUCTION_TO, type AuctionBarCellProps, type AuctionBarLabels, type AuctionBarShares, type AuctionPoint, type AuctionStepLabels, type AuctionStepPoint, type AuctionStepProps, type AuctionStepSparkProps, type AuctionSummary, BOARD_LIMIT_PERCENT, type BoardKind, type BoardMarkLabels, type BoardMarkProps, CN_AXIS_MINUTES, CN_LATE_FROM, CN_SESSIONS, type Candle, type CandleShape, type CnAmountSize, type CnAmountUnits, type CnLabels, type CnPhase, type CnSessionKey, type CnValue, type FlowLine, type FlowPoint, type FlowRaceLabels, type FlowRaceProps, type FlowSeries, type IntradayPlotPoint, type IntradayPoint, type IntradaySeriesItem, type IntradaySeriesLabels, type IntradaySeriesProps, LIMIT_STATUS_ORDER, type LimitStatusKey, type LimitStatusLabels, type LimitStatusProps, type LimitStatusValue, type LimitUpTimelineProps, type MarketPulseCounts, type MarketPulseProps, type MarketPulseReadings, type MiniKCardGridProps, type MiniKCardLabels, type MiniKItem, type MoveFeedLabels, type MoveFeedProps, type MoveItem, type MoveTone, type MoveTypeDef, type PulseLabels, type RangeScrubberLabels, type RangeScrubberProps, type ScrubBar, type ScrubPoint, type Seat, type SeatSide, type SeatTableLabels, type SeatTableProps, type SentimentGaugeProps, type SentimentLabels, type SentimentPastDay, type SentimentReadout, type SentimentStats, type SessionLabels, type SnakeRow, type StreakBadgeProps, type StreakLabels, type StreakValue, type ThemeCardData, type ThemeCardLabels, type ThemeCardProps, type ThemeCardsProps, type ThemeCatalyst, type ThemeMember, type ThresholdGapLabels, type ThresholdGapProps, type ThresholdGapState, type TimelineItem, type TimelineLabels, type TimelineOrder, type TimelineStation, type TradingCalendar, type TradingDatePickerLabels, type TradingDatePickerProps, type TradingRange, type VolumeBar, auctionSteps, auctionSummary, auctionX, boardKindOf, cnAxisPosition, cnLabelsZh, cnPhaseOf, cnTradingMinutesBetween, formatClock, formatCnAmount, limitStatusText, limitStatusTone, normalizeLimitStatus, normalizeStreak, parseClock, priceDomain, stepPath, streakLevel, streakSortKey, streakText, thresholdGap, thresholdState, volumeBars };

@@ -19,8 +19,8 @@ import { Switch as Switch$1 } from "@ui-sdk/react/switch";
 import { Tabs as Tabs$1, TabsList as TabsList$1, TabsPanel, TabsTab } from "@ui-sdk/react/tabs";
 import { Toggle as Toggle$1, ToggleGroup as ToggleGroup$1 } from "@ui-sdk/react/toggle";
 import { Tooltip as Tooltip$1, TooltipContent as TooltipContent$1, TooltipTrigger as TooltipTrigger$1 } from "@ui-sdk/react/tooltip";
-import "./uptime-bars.js";
-import "./rating-gauge-model.js";
+import { LinkGroup } from "./uptime-bars.js";
+import "./symbol-note.js";
 import "./watchlist.js";
 import { Tone } from "./index2.js";
 import { StorageLike } from "./use-persisted-state.js";
@@ -1723,6 +1723,89 @@ export type FlagFilterProps = {
 };
 /** 按旗过滤：一排旗标按钮，按下的那面是当前过滤，再点取消（照 TradingView 自选表上方的旗标按钮）。 */
 export declare function FlagFilter({ flags, label, itemLabel, showEmpty, className }: FlagFilterProps): import("react").JSX.Element | null;
+/** 一组共用的状态；没设过的字段是 undefined。 */
+export type LinkGroupState = {
+  symbol?: string;
+  /** 周期（调用方的写法：1、5、60、1D……）。 */
+  interval?: string;
+  /** 十字线所在的时刻（毫秒）；null 是指针不在任何一张图上。 */
+  crosshairTime?: number | null;
+  /** 可见的时间区间（毫秒）。 */
+  range?: {
+    from: number;
+    to: number;
+  } | null;
+};
+export type LinkField = keyof LinkGroupState;
+/** 全部字段（订阅的默认值）。 */
+export declare const LINK_FIELDS: readonly LinkField[];
+export type LinkHub = {
+  /** 一组现在的状态（没人设过是空对象）。 */
+  get: (group: string) => LinkGroupState;
+  /** 改一组的几个字段；值没变的字段不算改，什么都没变不通知。 */
+  set: (group: string, patch: Partial<LinkGroupState>) => void;
+  /** 只取几个字段：这几个字段没变时返回同一个对象（给 useSyncExternalStore）。 */
+  select: (group: string, fields: readonly LinkField[]) => LinkGroupState;
+  /** 订阅一组；回调拿到这次改了哪些字段。 */
+  subscribe: (group: string, listener: (changed: readonly LinkField[]) => void) => () => void;
+};
+/** 建一张联动表（测试、多窗口、要隔开两套联动时用）。 */
+export declare function createLinkHub(initial?: Readonly<Record<string, LinkGroupState>>): LinkHub;
+/** 给子树一张联动表；不包也行，用默认的（整个应用一张）。 */
+export declare function LinkGroupProvider({ hub, children }: {
+  hub: LinkHub;
+  children?: ReactNode;
+}): import("react").JSX.Element;
+/** 当前的联动表（没有 Provider 时是默认的那张）。 */
+export declare const useLinkHub: () => LinkHub;
+/**
+ * 读写一个联动组：返回 [状态, 改]。group 为 null 时不联动，状态只在这个件里（initial 起头）。
+ * 联动时组里没设过的字段取 initial（件自己的默认品种、周期）；fields 只订阅这几个字段，别的字段变了不重画。
+ */
+export declare function useLinkGroup(group: string | null, { fields, initial }?: {
+  fields?: readonly LinkField[];
+  initial?: LinkGroupState;
+}): [LinkGroupState, (patch: Partial<LinkGroupState>) => void];
+/** Texts of LinkGroupPicker (the package ships no text). */
+export type LinkGroupPickerLabels = {
+  /**
+   * Accessible name of the button and the menu (e.g. "Link group"); the current group's name follows it.
+   * 按钮与菜单的读屏名（「联动组」）；按钮名后面接当前那组的名字。
+   */
+  trigger: string;
+  /**
+   * Name of the unlinked option (e.g. "Unlinked").
+   * 「不联动」那一项的字。
+   */
+  none: string;
+  /**
+   * Names of the groups; a group without a name shows its letter.
+   * 每组的名字；没给的组写字母 A–D。
+   */
+  groups?: Partial<Record<LinkGroup, string>>;
+};
+export type LinkGroupPickerProps = {
+  /** Group of the panel; null is unlinked. */
+  value: LinkGroup | null;
+  /** Called with the chosen group, or null when the user unlinks the panel. */
+  onValueChange: (group: LinkGroup | null) => void;
+  /**
+   * What the panel shows now (the state from useLinkGroup). A group joined from the menu takes the fields it has not set yet from here.
+   * 件现在显示的联动状态（useLinkGroup 返回的状态）；从菜单进组时，组里还没设过的字段取它（见 joinLinkGroup）。不给就不交。
+   */
+  carry?: LinkGroupState;
+  /** Texts written by the caller. */
+  labels: LinkGroupPickerLabels;
+  /** Extra class name of the button. */
+  className?: string;
+};
+/**
+ * Hands a panel's state to a group it joins: fields the group has not set yet (symbol, interval, range) take the panel's values; set fields stay.
+ * 进组：组里还没设过的品种、周期、可见区间取件现在的值（经 hub.set），设过的不动。所以进空组时件还显示原来的品种，进有值的组时件改看组的。
+ */
+export declare function joinLinkGroup(hub: LinkHub, group: LinkGroup, carry: LinkGroupState): void;
+/** Dot button plus menu that puts a panel into link group A–D or unlinks it. */
+export declare function LinkGroupPicker({ value, onValueChange, carry, labels, className }: LinkGroupPickerProps): import("react").JSX.Element;
 export type ShortcutRecorderLabels = {
   /** 没有快捷键时框里的字：「未设置」。 */
   empty: string;
@@ -1949,6 +2032,72 @@ export type UndoHotkeysOptions = {
 export declare function undoHotkeyBindings(stack: Pick<UndoStack<unknown>, 'undo' | 'redo'>, { labels, scope, enabled, id }: UndoHotkeysOptions, platform: HotkeyPlatform): HotkeyBinding[];
 /** 在注册表里登记一个撤销栈的撤销 / 重做；平台取注册表的。 */
 export declare function useUndoHotkeys(stack: Pick<UndoStack<unknown>, 'undo' | 'redo'>, options: UndoHotkeysOptions): void;
+/**
+ * Pure helpers for the multi-step flow of the command palette: selections, the select-all tri-state, filtering, header tags.
+ * 命令面板多步命令的纯函数（#194）：勾选、全选三态、按输入筛选当前步的选项、头部句子里的小标签。
+ * 一步的选择就是一串 id（string[]）；整个流程的选择是 { 步 id: id 串 }，onRun 收到的就是它。
+ * 交互参照 Jamie Merrill 的 Command menu（2026-11-24 看）：只借「命令里还有几步」「步骤页的头部句子与全选」，实现原创。
+ */
+/** One option of a checklist step. */
+export type PaletteOption = {
+  id: string;
+  label: string;
+  /** Gray text after the label (plain text is also searched). */
+  description?: string;
+  /** Extra words the filter also matches. */
+  keywords?: readonly string[];
+  disabled?: boolean;
+};
+/** Selections of a whole flow: step id → chosen ids. */
+export type StepSelections = Readonly<Record<string, readonly string[]>>;
+type PaletteStepBase = {
+  /** Key of this step in the selections passed to onRun. */
+  id: string;
+  /** Word before this step's tags in the header sentence (for example "in", "for"); written by the caller. */
+  joiner?: string;
+  /** Heading above the list of this step. */
+  heading?: string;
+  /** Placeholder of the filter box on this step; defaults to the palette's. */
+  placeholder?: string;
+  /** Text of the primary button on this step; defaults to "Next" (or the run text on the last step). */
+  actionLabel?: string;
+  /** Whether the primary button needs at least one selection. Default true. */
+  required?: boolean;
+};
+/** The built-in step: a checklist with a select-all row. */
+export type PaletteChecklistStep = PaletteStepBase & {
+  kind: 'checklist';
+  options: readonly PaletteOption[];
+  /** Text of the select-all row; defaults to the palette's labels. */
+  selectAllLabel?: string;
+};
+/** A step whose page the caller draws; its value is a list of ids like any other step. */
+export type PaletteCustomStep = PaletteStepBase & {
+  kind: 'custom';
+  /** Header tags for the chosen ids; defaults to the ids themselves. */
+  tags?: (selected: readonly string[]) => string[];
+  render: (context: {
+    selected: readonly string[];
+    onSelectedChange: (next: readonly string[]) => void;
+    /** What is typed in the filter box. */
+    search: string;
+  }) => ReactNode;
+};
+export type PaletteStep = PaletteChecklistStep | PaletteCustomStep;
+/** Texts of the step pages, written by the caller (English fallbacks when not given). */
+export type CommandStepsLabels = {
+  /** Badge on a command row: "2 steps". */
+  steps: (count: number) => string;
+  /** Left of the footer: "2 selected". */
+  selected: (count: number) => string;
+  /** Read out when the step changes: "Step 2 of 3: Select fields". */
+  stepOf: (step: number, total: number, heading?: string) => string;
+  back: string;
+  next: string;
+  /** Primary button on the last step. */
+  run: string;
+  selectAll: string;
+};
 /** 面板里的一条命令。 */
 export type PaletteCommand = {
   /** 稳定的 id（「最近」记它）。 */
@@ -1961,8 +2110,17 @@ export type PaletteCommand = {
   /** 行尾的快捷键提示（写好的字或 Kbd）。 */
   shortcut?: ReactNode;
   icon?: ReactNode;
+  /** Gray text after the label (plain text is also searched). */
+  description?: string;
+  /** Small badge after the label, for example "2 steps"; commands with steps get labels.steps(count) when this is not given. */
+  meta?: ReactNode;
+  /** Steps to walk through before running: selecting the command opens the first step instead of closing the palette. */
+  steps?: readonly PaletteStep[];
+  /** Text of the primary button on the last step; defaults to labels.steps.run. */
+  runLabel?: string;
   disabled?: boolean;
-  onSelect: () => void;
+  /** Called when the command is selected; not used for commands with steps (see onRun on the palette). */
+  onSelect?: () => void;
 };
 export type CommandPaletteLabels = {
   /** Dialog title for screen readers (not shown). */
@@ -1977,6 +2135,8 @@ export type CommandPaletteLabels = {
   recent: string;
   /** Heading of commands without a group; defaults to none. */
   ungrouped?: string;
+  /** Texts of the step pages (badge, count, buttons); English fallbacks for any left out. */
+  steps?: Partial<CommandStepsLabels>;
 };
 export type CommandPaletteProps = {
   /** Whether the palette is open (controlled). */
@@ -1995,12 +2155,14 @@ export type CommandPaletteProps = {
   recentKey?: string;
   /** How many recent commands to keep and show. Default 5. */
   recentLimit?: number;
+  /** Called when the primary button of the last step is pressed, with the command id and the chosen ids per step id; the palette closes after it. */
+  onRun?: (commandId: string, selections: StepSelections) => void;
 };
 /** 选了一条以后的最近列表：放到最前、去重、截到 limit（纯函数）。 */
 export declare function pushRecent(recent: readonly string[], id: string, limit?: number): string[];
 /** 最近的 id 换成还在的命令（删掉的命令不显示）。 */
 export declare const recentCommands: (recent: readonly string[], commands: readonly PaletteCommand[], limit?: number) => PaletteCommand[];
-export declare function CommandPalette({ open, onOpenChange, commands, labels, recent: controlled, onRecentChange, recentKey, recentLimit }: CommandPaletteProps): import("react").JSX.Element;
+export declare function CommandPalette({ open, onOpenChange, commands, labels, recent: controlled, onRecentChange, recentKey, recentLimit, onRun }: CommandPaletteProps): import("react").JSX.Element;
 export type BadgeItem = {
   id: string;
   /** 上标上的字（单字）。 */
@@ -3756,49 +3918,6 @@ export type TypeToSearchOptions = {
 export declare function typeToSearchKey(event: Pick<KeyboardEvent, 'key' | 'ctrlKey' | 'metaKey' | 'altKey' | 'isComposing' | 'defaultPrevented' | 'target' | 'repeat'>): string | null;
 /** 在 ref 指的容器上听键盘：容器要能拿焦点（tabIndex={0}，或里面有可聚焦的东西）。 */
 export declare function useTypeToSearch(ref: RefObject<HTMLElement | null>, options: TypeToSearchOptions): void;
-/** 一组共用的状态；没设过的字段是 undefined。 */
-export type LinkGroupState = {
-  symbol?: string;
-  /** 周期（调用方的写法：1、5、60、1D……）。 */
-  interval?: string;
-  /** 十字线所在的时刻（毫秒）；null 是指针不在任何一张图上。 */
-  crosshairTime?: number | null;
-  /** 可见的时间区间（毫秒）。 */
-  range?: {
-    from: number;
-    to: number;
-  } | null;
-};
-export type LinkField = keyof LinkGroupState;
-/** 全部字段（订阅的默认值）。 */
-export declare const LINK_FIELDS: readonly LinkField[];
-export type LinkHub = {
-  /** 一组现在的状态（没人设过是空对象）。 */
-  get: (group: string) => LinkGroupState;
-  /** 改一组的几个字段；值没变的字段不算改，什么都没变不通知。 */
-  set: (group: string, patch: Partial<LinkGroupState>) => void;
-  /** 只取几个字段：这几个字段没变时返回同一个对象（给 useSyncExternalStore）。 */
-  select: (group: string, fields: readonly LinkField[]) => LinkGroupState;
-  /** 订阅一组；回调拿到这次改了哪些字段。 */
-  subscribe: (group: string, listener: (changed: readonly LinkField[]) => void) => () => void;
-};
-/** 建一张联动表（测试、多窗口、要隔开两套联动时用）。 */
-export declare function createLinkHub(initial?: Readonly<Record<string, LinkGroupState>>): LinkHub;
-/** 给子树一张联动表；不包也行，用默认的（整个应用一张）。 */
-export declare function LinkGroupProvider({ hub, children }: {
-  hub: LinkHub;
-  children?: ReactNode;
-}): import("react").JSX.Element;
-/** 当前的联动表（没有 Provider 时是默认的那张）。 */
-export declare const useLinkHub: () => LinkHub;
-/**
- * 读写一个联动组：返回 [状态, 改]。group 为 null 时不联动，状态只在这个件里（initial 起头）。
- * 联动时组里没设过的字段取 initial（件自己的默认品种、周期）；fields 只订阅这几个字段，别的字段变了不重画。
- */
-export declare function useLinkGroup(group: string | null, { fields, initial }?: {
-  fields?: readonly LinkField[];
-  initial?: LinkGroupState;
-}): [LinkGroupState, (patch: Partial<LinkGroupState>) => void];
 export type SplitterProps = {
   /** 分的是哪个方向：row = 左右两块（竖线，拖 X），column = 上下两块（横线，拖 Y）。 */
   axis: 'row' | 'column';

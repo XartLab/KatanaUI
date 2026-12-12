@@ -63,6 +63,17 @@ const INTERNAL = {
   'trigger-morph':
     'DropdownMenuContent 的 morph：量触发按钮相对菜单的位移、缩放与圆角补偿写成变量，菜单从按钮本身长出来、收起缩回按钮（useTriggerMorph、morphVars）。',
   'label-fit': 'SVG 里名字放不下时的中间截断：量字宽，保留末尾几个字，前面截成省略号（山脊图、斜率图、分层图共用）。',
+  'doc-reader-model':
+    'DocReader 的纯逻辑：从块里抽目录、按关键词找命中块、把一段字切成命中与非命中的片段（不分大小写）。',
+  'statement-model':
+    'StatementTable 的纯逻辑：科目树按先序排可见行（收起的父科目不带子孙，缺父或成环的当顶层）、同比环比的变化率（分母取绝对值）。',
+  'comps-model': 'CompsTable 的纯逻辑：中位数、按 better 方向算相对中位数的好坏与着色量程、本公司置顶的排序。',
+  'valuation-band-model':
+    'ValuationBand 的纯逻辑：正倍数的历史分位（线性插值）、按分位倍数折回价格的带线、当前倍数的分位。',
+  'command-steps':
+    'CommandPalette 的步骤页：头部句子（命令名加已选标签）、筛选框、多选清单（role=checkbox，全选三态）或调用方的内容、脚栏（已选数、返回、主操作）。',
+  'command-steps-model':
+    'CommandPalette 多步命令的纯逻辑：按输入筛选选项、勾选与全选三态、头部标签折叠、步骤退一步时选择怎么清。',
   'tag-input-model':
     'TagInput 的纯逻辑：草稿与粘贴的拆分（逗号、分号、换行、制表符）、判重（不分大小写）、校验与上限，以及键盘在标签之间怎么走。',
   'tag-combobox-model':
@@ -327,13 +338,24 @@ function collectItems() {
       'data-grid',
       'registry:component',
       codeIn('src/blocks/data-grid')
-        .filter((f) => f !== 'column-set-tabs.tsx' && f !== 'grid-summary-row.tsx')
+        .filter(
+          (f) =>
+            f !== 'column-set-tabs.tsx' &&
+            f !== 'grid-summary-row.tsx' &&
+            f !== 'grouped-table.tsx' &&
+            f !== 'grouped-model.ts',
+        )
         .map((f) => `src/blocks/data-grid/${f}`),
     )
     // 列集标签行有自己的文档页，页的说明要有归属：单独一项，依赖 data-grid（引它的模型）。
     add('column-set-tabs', 'registry:component', ['src/blocks/data-grid/column-set-tabs.tsx'])
     // 表尾合计行也有自己的页（#77），同样单独一项。
     add('grid-summary-row', 'registry:component', ['src/blocks/data-grid/grid-summary-row.tsx'])
+    // 分组表（#260）：DataGrid 加分组，有自己的页，单独一项，依赖 data-grid。
+    add('grouped-table', 'registry:component', [
+      'src/blocks/data-grid/grouped-table.tsx',
+      'src/blocks/data-grid/grouped-model.ts',
+    ])
     add(
       'toolbar',
       'registry:component',
@@ -360,6 +382,7 @@ function collectItems() {
       'status-bar',
       'workspace-tabs',
       'news-feed',
+      'doc-reader',
       'decision-queue',
       'hypothesis-ledger',
       'system-monitor',
@@ -412,6 +435,11 @@ function collectItems() {
       'agent-tree',
       'agent-fleet',
       'agent-crew',
+      // KatanaUI #196：Agent 单次运行详情与运行列表。
+      'agent-run-detail',
+      'agent-run-list',
+      // KatanaUI #223：规则构建器（组件、行内格子、模型与文案类型合成一项）。
+      'rule-builder',
       // #245 模块 2：策略入口。
       'strategy-launcher',
       'floating-window',
