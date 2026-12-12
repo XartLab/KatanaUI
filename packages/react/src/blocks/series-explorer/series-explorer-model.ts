@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: MIT
 // SeriesExplorer 的纯逻辑：区间怎么取、KPI 怎么算、相对上一期的变化、堆叠柱怎么叠、图的纵向范围。
 // 约定：点按时间从旧到新，at 是毫秒时间戳；区间是 [start, end) 的点下标（含起不含终）。
+// 缺数据（#291）：values 里没有这个键（或不是有限数）就是这一点没数，线按 gaps 断开或连上，柱那一格空着。
+
+import type { ChartThresholdSpec } from '../../lib/chart/chart-kit/chart-threshold-model.ts'
 
 export type SeriesPoint = {
   /** 毫秒时间戳（UTC）。 */
@@ -41,6 +44,11 @@ export type KpiDef = {
   lowerIsBetter?: boolean
   /** 限额线（数值）：图上画 signal-red 虚线，迷你线画琥珀虚线，纵轴把它包进来。 */
   limit?: number
+  /**
+   * 图上的阈值（图表契约，#291）：点阈值虚线、区间阈值纹理带，颜色走 lib/severity；不撑大纵轴，超出的在上下沿留记号。跟 limit 不同：limit 是这个指标的限额（纵轴包进来），
+   * thresholds 是参考线（预警线、目标区间）。
+   */
+  thresholds?: readonly ChartThresholdSpec[]
 }
 
 export type Window = readonly [start: number, end: number]

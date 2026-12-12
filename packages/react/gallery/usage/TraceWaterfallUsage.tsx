@@ -2,7 +2,7 @@
 import { TraceWaterfall, type TraceSpan } from '../../src/blocks'
 
 // 示例数据：一次「000001.SZ 日 K」取数的链路，时间是手写的演示值（毫秒，从请求开始算）。腾讯第一次超时，重试成功；东财没用上。
-const TRACE: TraceSpan = {
+export const TRACE: TraceSpan = {
   id: 'req',
   name: '000001.SZ 日 K',
   kind: 'request',

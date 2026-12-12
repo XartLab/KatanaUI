@@ -32,12 +32,14 @@ const composingKey = (page: Page, key: string, extra: { metaKey?: boolean; ctrlK
     [key, extra] as const,
   )
 
-const axe = async (page: Page, include: string) => {
+// UI SDK 的树把子级 group 放在 treeitem 里、名字取 aria-labelledby，axe 的 label-content-name-mismatch 会把展开的分支都报出来；TreeView 一样，是结构使然，模板库的扫描关掉这一条。
+const axe = async (page: Page, include: string, disabled: string[] = []) => {
   await page.mouse.move(0, 0) // 鼠标停在页签上时是悬停态，不是要量的静止态
   await page.waitForTimeout(600) // 页签的底块与弹层的入场走完再量，免得量到半透明的中间态
   const result = await new AxeBuilder({ page })
     .include(include)
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+    .disableRules(disabled)
     .analyze()
   expect(result.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`)).toEqual([])
 }
@@ -156,12 +158,12 @@ test('资料导入：多文件进度、失败重试与移除、粘贴与链接�
 test('模板库：搜索过滤树并高亮，键盘走树，选中、复制、使用回调带 id', async ({ page }) => {
   await page.context().grantPermissions(['clipboard-read', 'clipboard-write'])
   const area = await open(page, 'template-library')
-  const tree = area.getByRole('treegrid', { name: '模板' })
-  await expect(tree.getByRole('row', { name: '动量策略' }).first()).toBeVisible()
+  const tree = area.getByRole('tree', { name: '模板' })
+  await expect(tree.getByRole('treeitem', { name: '动量策略' }).first()).toBeVisible()
   // 搜索：只剩命中的，命中的字高亮；变体命中时父模板留着。
   const search = area.getByRole('searchbox', { name: '搜索模板' })
   await search.fill('周频')
-  await expect(tree.getByRole('row')).toHaveCount(3) // 我的模板、动量策略、动量策略 · 周频
+  await expect(tree.getByRole('treeitem')).toHaveCount(3) // 我的模板、动量策略、动量策略 · 周频
   await expect(tree.locator('mark')).toHaveText('周频')
   await expect(area.locator('.k-tpl-side [role="status"]')).toHaveText('1 个模板匹配')
   await search.fill('zzz')
@@ -169,15 +171,15 @@ test('模板库：搜索过滤树并高亮，键盘走树，选中、复制、�
   await search.press('Escape')
   await expect(search).toHaveValue('')
   // 键盘：焦点到树上，↓ 走到下一行，Enter 选中，详情跟着换。
-  await tree.getByRole('row', { name: '回测配置 · 日线' }).click()
+  await tree.getByRole('treeitem', { name: '回测配置 · 日线' }).click()
   await expect(area.getByRole('heading', { name: /回测配置/ })).toBeVisible()
-  await tree.getByRole('row', { name: '均值回归' }).focus()
+  await tree.getByRole('treeitem', { name: '均值回归' }).focus()
   await page.keyboard.press('Enter')
   await expect(area.getByRole('heading', { name: '均值回归' })).toBeVisible()
   // 内置只读：没有可点的正文按钮。
   await expect(area.getByRole('button', { name: /^模板正文/ })).toHaveCount(0)
   // ← 收起 / → 展开：动量策略带两个变体。
-  const parent = tree.getByRole('row', { name: '动量策略', exact: true })
+  const parent = tree.getByRole('treeitem', { name: '动量策略', exact: true })
   await parent.focus()
   await expect(parent).toHaveAttribute('aria-expanded', 'false')
   await page.keyboard.press('ArrowRight')
@@ -193,7 +195,7 @@ test('模板库：搜索过滤树并高亮，键盘走树，选中、复制、�
   await expect(area.locator('[data-gallery-template-log]')).toContainText('使用模板 my-momentum')
   await area.getByRole('button', { name: '复制为我的模板' }).click()
   await expect(area.locator('[data-gallery-template-log]')).toContainText('复制为我的模板 my-momentum')
-  await axe(page, '[data-gallery="template-library"]')
+  await axe(page, '[data-gallery="template-library"]', ['label-content-name-mismatch'])
 })
 
 test('模板库：正文就地编辑——⌘↵ 保存、Esc 取消、组字时的 Enter / Esc / ⌘↵ 不误触', async ({ page }) => {
@@ -228,7 +230,7 @@ test('模板库：正文就地编辑——⌘↵ 保存、Esc 取消、组字时
   await title.press('Enter')
   await expect(log).toContainText('保存 my-momentum：标题')
   await expect(area.getByRole('heading', { name: /新标题/ })).toBeVisible()
-  await axe(page, '[data-gallery="template-library"]')
+  await axe(page, '[data-gallery="template-library"]', ['label-content-name-mismatch'])
 })
 
 // ——— 审查（#232）后补的 ———
@@ -237,7 +239,7 @@ const describedIds = async (cell: Locator) =>
   ((await cell.getAttribute('aria-describedby')) ?? '').split(/\s+/).filter(Boolean)
 const eventIdOf = async (cell: Locator) => (await describedIds(cell)).find((id) => id.endsWith('-2026-11-20')) ?? null
 
-test('高：区间日历里聚焦到有事件的格子之后，aria-describedby 里仍有事件那个 id（与 react-aria 的提示并存），移开再回来也在', async ({
+test('高：区间日历里聚焦到有事件的格子之后，aria-describedby 里有事件那个 id（与 UI SDK 自己写的并存），移开再回来也在', async ({
   page,
 }) => {
   const area = await open(page, 'date-range-picker')
@@ -246,8 +248,8 @@ test('高：区间日历里聚焦到有事件的格子之后，aria-describedby 
   const day = pop.locator('[data-has-events]:not([data-outside-month])').filter({ hasText: /^20/ }).first()
   await day.focus()
   await expect(day).toBeFocused()
-  // react-aria 给聚焦着的格子写了自己的提示 id，我们的没有被冲掉。
-  await expect.poll(async () => (await describedIds(day)).length).toBeGreaterThanOrEqual(2)
+  // 格子原有的 aria-describedby（UI SDK 写了就并上）没有被冲掉，我们的也在。
+  await expect.poll(async () => (await describedIds(day)).length).toBeGreaterThanOrEqual(1)
   const own = await eventIdOf(day)
   expect(own).not.toBeNull()
   await expect(page.locator(`[id="${own}"]`)).toHaveText('期权到期和600519 除权')
@@ -321,10 +323,12 @@ test('低：一天超过 3 件事——格子上两个点加「+」，读数行�
   const calm = pop.locator('[data-has-events]:not([data-outside-month])').filter({ hasText: /^12/ }).first()
   await expect(calm.locator('.k-cal-more')).toHaveCount(0)
   const readout = pop.locator('.k-cal-readout')
-  const before = (await readout.boundingBox())!.height
+  // offsetHeight 不受弹层入场缩放影响（boundingBox 在入场动画里量到的是缩小的高）。
+  const height = () => readout.evaluate((el) => (el as HTMLElement).offsetHeight)
+  const before = await height()
   await busy.hover()
   await expect(readout).toContainText('NVDA 财报')
-  expect((await readout.boundingBox())!.height).toBeCloseTo(before, 0)
+  expect(await height()).toBe(before)
   await expect(readout).toHaveAttribute('title', /NVDA 财报.*美联储官员讲话/)
 })
 
@@ -362,52 +366,52 @@ test('中：保存失败——正文退回旧值并提示，onSaveError 回调�
   await expect(area.getByRole('button', { name: /^模板正文/ })).toContainText('标的池：沪深 300')
   await expect(area.getByRole('alert').filter({ hasText: '退回上次的正文' })).toBeVisible()
   // 在编辑中点树上的另一份模板：编辑器随之卸载，没处显示提示，但调用方要收到失败（换另一份模板，日志文字才会变）。
-  const tree = area.getByRole('treegrid', { name: '模板' })
-  await tree.getByRole('row', { name: '回测配置 · 日线' }).click()
+  const tree = area.getByRole('tree', { name: '模板' })
+  await tree.getByRole('treeitem', { name: '回测配置 · 日线' }).click()
   await area.getByRole('button', { name: /^模板正文/ }).click()
   field = area.getByRole('textbox', { name: '模板正文' })
   await field.fill('拒绝保存，换个模板')
-  await tree.getByRole('row', { name: '动量策略', exact: true }).click()
+  await tree.getByRole('treeitem', { name: '动量策略', exact: true }).click()
   await expect(area.getByRole('heading', { name: /动量策略/ })).toBeVisible()
   await expect(log).toContainText('保存失败 my-backtest')
 })
 
 test('编辑正文时点树上的另一份模板：没存的草稿补存一次，不悄悄丢', async ({ page }) => {
   const area = await open(page, 'template-library')
-  const tree = area.getByRole('treegrid', { name: '模板' })
-  await tree.getByRole('row', { name: '回测配置 · 日线' }).click()
+  const tree = area.getByRole('tree', { name: '模板' })
+  await tree.getByRole('treeitem', { name: '回测配置 · 日线' }).click()
   await area.getByRole('button', { name: /^模板正文/ }).click()
   await area.getByRole('textbox', { name: '模板正文' }).fill('切走前改的正文')
-  await tree.getByRole('row', { name: '动量策略', exact: true }).click()
+  await tree.getByRole('treeitem', { name: '动量策略', exact: true }).click()
   await expect(area.locator('[data-gallery-template-log]')).toContainText('保存 my-backtest：正文')
-  await tree.getByRole('row', { name: '回测配置 · 日线' }).click()
+  await tree.getByRole('treeitem', { name: '回测配置 · 日线' }).click()
   await expect(area.getByRole('button', { name: /^模板正文/ })).toContainText('切走前改的正文')
 })
 
 test('低：搜索中树可以收起；清空搜索后选中的变体仍看得见', async ({ page }) => {
   const area = await open(page, 'template-library')
-  const tree = area.getByRole('treegrid', { name: '模板' })
+  const tree = area.getByRole('tree', { name: '模板' })
   const search = area.getByRole('searchbox', { name: '搜索模板' })
   // 展开「动量策略」，选中它的变体「周频」，再把父模板收起（选中项被藏起来）。
-  const parent = tree.getByRole('row', { name: '动量策略', exact: true })
+  const parent = tree.getByRole('treeitem', { name: '动量策略', exact: true })
   await parent.focus()
   await page.keyboard.press('ArrowRight')
-  await tree.getByRole('row', { name: '动量策略 · 周频' }).click()
+  await tree.getByRole('treeitem', { name: '动量策略 · 周频' }).click()
   await parent.focus()
   await page.keyboard.press('ArrowLeft')
-  await expect(tree.getByRole('row', { name: '动量策略 · 周频' })).toHaveCount(0)
+  await expect(tree.getByRole('treeitem', { name: '动量策略 · 周频' })).toHaveCount(0)
   // 搜索中全部展开，也能收起。
   await search.fill('动量')
-  await expect(tree.getByRole('row', { name: '动量策略 · 周频' })).toBeVisible()
+  await expect(tree.getByRole('treeitem', { name: '动量策略 · 周频' })).toBeVisible()
   await parent.focus()
   await page.keyboard.press('ArrowLeft')
   await expect(parent).toHaveAttribute('aria-expanded', 'false')
-  await expect(tree.getByRole('row', { name: '动量策略 · 周频' })).toHaveCount(0)
+  await expect(tree.getByRole('treeitem', { name: '动量策略 · 周频' })).toHaveCount(0)
   // 清空搜索：选中项的父模板被展开，选中的变体看得见。
   await search.focus()
   await search.press('Escape')
-  await expect(tree.getByRole('row', { name: '动量策略 · 周频' })).toBeVisible()
-  await expect(tree.getByRole('row', { name: '动量策略 · 周频' })).toHaveAttribute('aria-selected', 'true')
+  await expect(tree.getByRole('treeitem', { name: '动量策略 · 周频' })).toBeVisible()
+  await expect(tree.getByRole('treeitem', { name: '动量策略 · 周频' })).toHaveAttribute('aria-selected', 'true')
 })
 
 test('低：FileImport 调用方拒绝移除之后，焦点交接作废（这一行以后因别的原因消失，不抢焦点）', async ({ page }) => {

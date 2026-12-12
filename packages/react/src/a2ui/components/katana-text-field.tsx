@@ -24,7 +24,7 @@ export const KatanaTextFieldApi = {
         )
         .optional(),
       disabled: CommonSchemas.DynamicBoolean.describe('When true the field cannot be edited.').optional(),
-      checks: CommonSchemas.Checkable.shape.checks,
+      '@checks': CommonSchemas.Checkable.shape['@checks'],
       weight: weightSchema,
     })
     .strict(),
@@ -61,7 +61,7 @@ export const KatanaTextField = createComponentImplementation(KatanaTextFieldApi,
           }}
           onChange={(value) => props.setValue?.(value)}
         />
-        {errors.length > 0 ? <FieldError>{errors.join(' ')}</FieldError> : null}
+        <FieldError>{errors.join(' ')}</FieldError>
       </Field>
     </Cell>
   )

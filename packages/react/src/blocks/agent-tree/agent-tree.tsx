@@ -13,7 +13,9 @@
 import { ChevronRightIcon } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { cn } from '../../lib/cn.ts'
+import { keyboardInstant } from '../../lib/continuity.ts'
 import { Button } from '../../primitives/button.tsx'
+import { Collapsible, CollapsibleContent } from '../../primitives/collapsible.tsx'
 import { Popover, PopoverAnchor, PopoverContent } from '../../primitives/popover.tsx'
 import {
   agentElapsed,
@@ -102,6 +104,9 @@ export type AgentTreeViewProps = {
 }
 
 /** 卡片树本身（role=tree）：AgentTree 与 AgentFleet 共用。 */
+// 键盘（空格、方向键）展开收起直接到位：宿主是整棵树（← 在子项上收起父级），theme/motion.css 的 [data-instant-scope]。
+const instant = keyboardInstant('[data-instant-scope]')
+
 export function AgentTreeView({
   roots,
   label,
@@ -118,7 +123,7 @@ export function AgentTreeView({
 }: AgentTreeViewProps) {
   const [focusId, setFocusId] = useState<string | null>(null)
   const [openId, setOpenId] = useState<string | null>(null)
-  const items = useRef(new Map<string, HTMLLIElement>())
+  const items = useRef(new Map<string, HTMLElement>())
   const focusNext = useRef<string | null>(null)
   const hintId = useId()
   const rows = visibleAgents(roots, collapsed)
@@ -139,7 +144,7 @@ export function AgentTreeView({
     onSelect?.(agent)
     if (hasWindow(agent)) setOpenId(openId === agent.id ? null : agent.id)
   }
-  const onKeyDown = (event: KeyboardEvent<HTMLLIElement>, agent: RunAgent) => {
+  const onKeyDown = (event: KeyboardEvent<HTMLElement>, agent: RunAgent) => {
     if (event.target !== event.currentTarget || event.altKey || event.ctrlKey || event.metaKey) return
     const branch = (agent.children?.length ?? 0) > 0
     if (event.key === 'Enter' || (event.key === ' ' && !branch)) {
@@ -174,8 +179,12 @@ export function AgentTreeView({
     const elapsedText = elapsed === undefined ? null : formatDuration(elapsed)
     const tiles = toolTiles(agent.tools)
     const windowed = hasWindow(agent)
+    // 每一项是一个 Collapsible 的根（li）：子级的展开收起走 theme/motion.css 的测量高度（#353），可中途掉头。
     return (
-      <li
+      <Collapsible
+        as="li"
+        slot="agent-node"
+        open={expanded}
         key={agent.id}
         ref={(node) => {
           if (node) items.current.set(agent.id, node)
@@ -198,7 +207,6 @@ export function AgentTreeView({
         aria-describedby={hintId}
         tabIndex={agent.id === current ? 0 : -1}
         className="k-org-item"
-        data-slot="agent-node"
         data-id={agent.id}
         data-status={agent.status}
         data-muted={agentMuted(agent.status) ? '' : undefined}
@@ -319,18 +327,26 @@ export function AgentTreeView({
             </PopoverContent>
           )}
         </Popover>
-        {expanded && (
-          <ul role="group" className="k-org-group">
+        {branch && (
+          <CollapsibleContent bare as="ul" role="group" className="k-org-group">
             {children.map((child) => renderAgent(child, depth + 1))}
-          </ul>
+          </CollapsibleContent>
         )}
-      </li>
+      </Collapsible>
     )
   }
 
   return (
     <>
-      <ul id={id} className={cn('k-org-tree', className)} role="tree" aria-label={label}>
+      <ul
+        id={id}
+        className={cn('k-org-tree', className)}
+        role="tree"
+        aria-label={label}
+        data-instant-scope=""
+        onKeyDownCapture={instant.onKeyDown}
+        onPointerDownCapture={instant.onPointerDown}
+      >
         {roots.map((root) => renderAgent(root, 0))}
       </ul>
       <span id={hintId} hidden>

@@ -38,7 +38,7 @@ const cnBatch2: GuidanceMap = {
     ],
     avoid: ['任意日期或区间用 DateTimeInput、DateRangePicker。'],
     a11y: [
-      '日历是 react-aria 的 Calendar：方向键走日子，PageUp / PageDown 换月，Enter 选中。',
+      '日历是 UI SDK 的 Calendar：方向键走日子，PageUp / PageDown 换月，Enter 选中。',
       '休市的日子是 aria-disabled（灰色加删除线），不只靠颜色。',
       '前后按钮有读屏名（上一个 / 下一个交易日），到边界时禁用。',
       '有事件的格子经 aria-describedby 读到当天的事（按语言的列表写法连起来）；格子下的点与读数行对读屏隐藏，免得念两遍；读数行写出文字，不只靠点的颜色。',

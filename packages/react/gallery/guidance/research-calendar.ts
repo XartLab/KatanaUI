@@ -31,7 +31,7 @@ const researchCalendar: GuidanceMap = {
     ],
     avoid: ['选项是简单的几条，用 Select 或 ListBox。', '要改正文格式（标题、加粗）：这里的正文是纯文本。'],
     a11y: [
-      '树是 react-aria 的 Tree（treegrid）：↑↓ 走、→ 展开、← 收起、Enter 或 Space 选中；焦点移动不改选中。',
+      '树是 UI SDK 的 Tree（tree 角色）：↑↓ 走、→ 展开、← 收起、Enter 或 Space 选中；焦点移动不改选中。',
       '搜索框有读屏名，命中个数在 role=status 的屏外区播报；搜索时命中的分支全部展开。',
       '命中的字加粗加下划线，不只靠颜色。',
       '标题的读屏与键盘同 InlineEdit；正文静止时是 button（读屏名「正文: 内容」，描述是 labels.editHint），编辑时是 textarea。',

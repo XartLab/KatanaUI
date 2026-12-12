@@ -4,22 +4,16 @@
  * 模板库（#226）：左边可搜索、分组（我的 / 内置）的模板树，右边详情：标题与正文就地编辑（点即编辑，Esc 取消，⌘↵ 保存）、元信息、复制、「使用模板」。
  * 量化里用于策略模板、提示词模板、回测配置模板。交互借自 Jamie Merrill 的「保存模板」「Inline editing」「使用角色详情生成工作范围」
  * （x.com/Jamie_Merrill/status/2110231876329714006、2110955897186824289、2108807436492783675，2026-11-24 逐帧看），只借交互，样子是我们的。
- * 树是 react-aria 的 Tree（treegrid 角色）：↑↓ 走、→ 展开、← 收起、Enter 或点一下选中；搜索只按标题，命中的字高亮，搜索时命中的分支都展开。
+ * 树是 UI SDK 的 Tree（@ui-sdk/react/tree，Apache-2.0，tree 角色）：↑↓ 走、→ 展开、← 收起、Enter 或点一下选中；分组行能聚焦、展开，但选不中；搜索只按标题，命中的字高亮，搜索时命中的分支都展开。
  * 标题的就地编辑直接用 InlineEdit；正文是多行，在这里照 InlineEdit 的做法写：点一下变输入框，⌘/Ctrl+Enter 保存、Esc 放弃、点到外面也保存；
  * Enter、Esc、⌘↵ 一律先判输入法组字（isComposing 或 keyCode 229），组字时的回车是选字，不是保存。
  * 保存是调用方的事（onSave 返回 Promise 时，reject 会退回旧值并提示）；内置分组 readOnly，不能改，只能复制或使用。文字全由 labels 给；件里不读时钟。
  */
 import { Check, ChevronRight, CircleAlert, Copy, CopyPlus, Search } from 'lucide-react'
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
-import {
-  Button as AriaButton,
-  Collection,
-  Tree,
-  TreeItem,
-  TreeItemContent,
-  type Selection,
-} from 'react-aria-components'
+import { Tree, TreeGroup, TreeItem, TreeItemIndicator, TreeItemLabel } from '@ui-sdk/react/tree'
 import { cn } from '../lib/cn.ts'
+import { keyboardInstant } from '../lib/continuity.ts'
 import { Button } from '../primitives/button.tsx'
 import { Input } from '../primitives/input.tsx'
 import { InlineEdit, type InlineEditLabels } from './inline-edit.tsx'
@@ -110,7 +104,8 @@ export type TemplateLibraryProps = {
   className?: string
 }
 
-const toKeys = (keys: Selection): string[] => (keys === 'all' ? [] : [...keys].map(String))
+// 分支的展开收起走 theme/motion.css 的测量高度（同 TreeView）；方向键与 Enter 触发的直接到位，点箭头才播。
+const instant = keyboardInstant('.k-tpl-tree')
 
 function Highlight({ text, query }: { text: string; query: string }) {
   return (
@@ -128,42 +123,42 @@ function Highlight({ text, query }: { text: string; query: string }) {
   )
 }
 
-function renderRow(node: TemplateEntry | FilteredGroup, query: string, isGroup: boolean) {
+function renderRow(node: TemplateEntry | FilteredGroup, query: string, isGroup: boolean, uid: string, level = 0) {
   const children = isGroup ? (node as FilteredGroup).templates : ((node as TemplateEntry).children ?? [])
   const hasChildren = children.length > 0
   const title = node.title
+  const badge = isGroup ? undefined : (node as TemplateEntry).badge
+  const badgeId = `${uid}-badge-${node.id}`
   return (
     <TreeItem
-      id={node.id}
-      textValue={title}
-      hasChildItems={hasChildren}
+      key={node.id}
+      value={node.id}
+      label={title}
       className="k-tpl-item"
       data-group={isGroup || undefined}
+      // 名字只是标题（迁移前 react-aria 的 textValue）；徽标作描述读。
+      aria-describedby={badge ? badgeId : undefined}
     >
-      <TreeItemContent>
-        {({ isExpanded, level }) => (
-          <div
-            className="k-tpl-row"
-            data-expanded={isExpanded || undefined}
-            style={{ '--k-tpl-level': level - 1 } as CSSProperties}
-          >
-            {hasChildren ? (
-              <AriaButton slot="chevron" className="k-tpl-chevron">
-                <ChevronRight size={14} aria-hidden />
-              </AriaButton>
-            ) : (
-              <span className="k-tpl-chevron" aria-hidden="true" />
-            )}
-            <span className="k-tpl-title">
-              <Highlight text={title} query={isGroup ? '' : query} />
-            </span>
-            {!isGroup && (node as TemplateEntry).badge ? (
-              <span className="k-tpl-badge">{(node as TemplateEntry).badge}</span>
-            ) : null}
-          </div>
+      <TreeItemLabel className="k-tpl-row" style={{ '--k-tpl-level': level } as CSSProperties}>
+        {hasChildren ? (
+          <TreeItemIndicator className="k-tpl-chevron">
+            <ChevronRight size={14} aria-hidden />
+          </TreeItemIndicator>
+        ) : (
+          <span className="k-tpl-chevron" aria-hidden="true" />
         )}
-      </TreeItemContent>
-      <Collection items={children}>{(child) => renderRow(child, query, false)}</Collection>
+        <span className="k-tpl-title">
+          <Highlight text={title} query={isGroup ? '' : query} />
+        </span>
+        {badge ? (
+          <span id={badgeId} className="k-tpl-badge" aria-hidden="true">
+            {badge}
+          </span>
+        ) : null}
+      </TreeItemLabel>
+      {hasChildren ? (
+        <TreeGroup>{children.map((child) => renderRow(child, query, false, uid, level + 1))}</TreeGroup>
+      ) : null}
     </TreeItem>
   )
 }
@@ -304,7 +299,7 @@ function BodyEdit({
           <span className="k-tpl-body-actions">
             <button
               type="button"
-              className="k-tpl-action"
+              className="k-tpl-action k-press-flat"
               aria-label={labels.save}
               onPointerDown={(event) => event.preventDefault()}
               onClick={() => commit('key')}
@@ -313,7 +308,7 @@ function BodyEdit({
             </button>
             <button
               type="button"
-              className="k-tpl-action"
+              className="k-tpl-action k-press-flat"
               aria-label={labels.cancel}
               onPointerDown={(event) => event.preventDefault()}
               onClick={cancel}
@@ -326,7 +321,7 @@ function BodyEdit({
         <button
           ref={display}
           type="button"
-          className="k-tpl-body-text"
+          className="k-tpl-body-text k-press-flat"
           aria-label={`${label}: ${shown}`}
           aria-describedby={hintId}
           onClick={start}
@@ -365,6 +360,7 @@ export function TemplateLibrary({
   labels,
   className,
 }: TemplateLibraryProps) {
+  const uid = useId()
   const [query, setQuery] = useState('')
   const [inner, setInner] = useState<string | null>(defaultValue)
   const selected = value === undefined ? inner : value
@@ -380,8 +376,8 @@ export function TemplateLibrary({
   const found = findTemplate(groups, selected)
   const groupIds = groups.map((group) => group.id)
 
-  const pick = (keys: Selection) => {
-    const id = toKeys(keys)[0]
+  // 受控传给树：点分组行、再点已选的那一行（树要取消选中）都不改选中。
+  const pick = (id: string | null) => {
     if (!id || groupIds.includes(id)) return
     if (value === undefined) setInner(id)
     onValueChange?.(id)
@@ -454,22 +450,20 @@ export function TemplateLibrary({
           <Tree
             aria-label={labels.tree}
             className="k-tpl-tree"
-            items={shown}
-            dependencies={[query]}
-            selectionMode="single"
-            selectionBehavior="toggle"
-            disallowEmptySelection
-            disabledKeys={groupIds}
-            disabledBehavior="selection"
-            selectedKeys={selected ? new Set([selected]) : new Set()}
-            onSelectionChange={pick}
-            expandedKeys={new Set(searching ? (searchOpen ?? expandAllIds(shown)) : expanded)}
-            onExpandedChange={(keys) => {
-              if (searching) setSearchOpen(toKeys(keys))
-              else setExpanded(toKeys(keys))
+            value={selected}
+            onValueChange={(next) => pick(typeof next === 'string' ? next : null)}
+            // 点行是选中；展开收起交给箭头与方向键（同 TreeView）。
+            expandOnPress={false}
+            activation="manual"
+            expanded={searching ? (searchOpen ?? expandAllIds(shown)) : expanded}
+            onExpandedChange={(keys: string[]) => {
+              if (searching) setSearchOpen(keys)
+              else setExpanded(keys)
             }}
+            onKeyDownCapture={instant.onKeyDown}
+            onPointerDownCapture={instant.onPointerDown}
           >
-            {(group) => renderRow(group, query, true)}
+            {shown.map((group) => renderRow(group, query, true, uid))}
           </Tree>
         )}
       </div>

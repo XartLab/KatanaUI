@@ -59,22 +59,22 @@
   border-radius: var(--radius-control);
   user-select: none;
 }
-.k-tpl-item[data-group] .k-tpl-row {
+.k-tpl-item[data-group] > .k-tpl-row {
   color: var(--k-content-secondary-foreground);
   font: var(--text-caption) var(--font-sans-small);
 }
-.k-tpl-item[data-hovered]:not([data-group]) .k-tpl-row {
+.k-tpl-item:not([data-group]) > .k-tpl-row:hover {
   background: var(--k-actionable-subtle-background-hover);
   color: var(--k-content-primary-foreground);
 }
-.k-tpl-item[data-selected] .k-tpl-row {
+.k-tpl-row[data-selected] {
   background: var(--k-container-secondary-background);
   box-shadow:
     inset 2px 0 0 var(--k-content-primary-foreground),
     inset 0 0 0 1px var(--k-container-borderColor);
   color: var(--k-content-primary-foreground);
 }
-.k-tpl-item[data-focus-visible] .k-tpl-row {
+.k-tpl-item:focus-visible > .k-tpl-row {
   outline: 2px solid var(--focus-ring);
   outline-offset: -2px;
 }
@@ -92,7 +92,7 @@
   cursor: pointer;
 }
 .k-tpl-chevron svg {
-  transition: rotate 0.15s ease-out;
+  transition: rotate var(--dur-snappy) var(--ease-snappy);
 }
 .k-tpl-row[data-expanded] .k-tpl-chevron svg {
   rotate: 90deg;

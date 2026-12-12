@@ -12,6 +12,7 @@
 
 | 属性 | 类型 | 默认 | 说明 |
 | --- | --- | --- | --- |
+| `loading / loadingText / error / emptyDescription` | `ChartStatusProps` | — | 图表契约的三种状态（#289）：加载 200ms 后才出标记、出错带原始错误与重试；空的标题沿用原有的空文字。 |
 | `points` | `SurfacePoint[]` | — | { id, params: {key: 数}, metrics: {key: 数 \| null} }；没跑出结果的指标传 null。 |
 | `params` | `{ key, name, format? }[]` | — | 参数表：可选做轴的、切片的都在这里。 |
 | `metrics` | `{ key, name, format, goal, formatSpread? }[]` | — | 指标表：goal 决定最优格与色阶方向（max 越大越好、min 越小越好）。 |
@@ -80,6 +81,7 @@ export function ParamSurfaceHeatmapUsage() {
 
 ## States
 
+- 图表契约（#289）：loading / error / 空（labels.empty）盖在格子区的位置上；色条换成共用色标图例，跨 0 时写 −上限 · 0 · +上限（跟着色一致），越小越好的指标两端对调；只有一格时只写一个数；列多于 12 时横轴隔列写。
 - 默认：前两个参数为轴，第一个指标为色；最优格琥珀环，它的邻格细琥珀框。
 - 悬停、聚焦或点一格（再点取消）：读数区列这格全部参数与指标；没选时读数区看最优格。
 - 右下「最优格的邻域」：邻格数、邻域均值、邻域方差、保留率；保留率低于 spikeBelow 标「孤峰」。

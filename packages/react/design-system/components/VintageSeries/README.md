@@ -12,6 +12,9 @@
 
 | 属性 | 类型 | 默认 | 说明 |
 | --- | --- | --- | --- |
+| `loading / error` | `ChartStatusProps` | — | 三种状态（图表契约）；空态用 labels.empty。 |
+| `chartHeight` | `number \| 'fill'` | `220` | 主图高；fill 按外框三档让位。 |
+| `linkGroup` | `string \| null` | — | 联动组，按 period 对齐。 |
 | `observations` | `VintageObservation[]` | — | { period, releases: { at, value, note? }[] }。period 是统计期（毫秒，UTC），at 是这个值发布的时刻；不用排序，件整理（同一期给两次会合并，非有限数丢掉）。 |
 | `labels` | `VintageSeriesLabels` | — | 全部文字：读屏名、三个切换项、修订小图名、读数行名、四个读数名、空态。 |
 | `formatPeriod / formatAt` | `(ms) => string` | — | 统计期与发布时刻怎么写；时区与语言由调用方定。 |
@@ -84,6 +87,8 @@ export function VintageSeriesUsage() {
 
 ## States
 
+- 图表契约（#288）三种状态：loading 时网格照画、不画数据，超过 200ms 才出加载标记，根上 aria-busy；error 盖住一切，带说明、原始错误与重试钮；没数据时给了 emptyText 盖空态，不给照旧盖 labels.empty（以前缩成一行字）。外框尺寸三种状态都不变。
+- chartHeight="fill"（#288）时按外框三档：50–160 不画切换钮、四个读数、修订小图与图例；<50 只画两条线。联动按统计期 period 的时刻对齐，联动的一方在左上角写当时已知值与最新修订值。不接提示框模式与图例（提示窗列的是历次发布、切换钮就是图例）。
 - 只发布过一次的期：只有一个点，没有修订竖线，修订小图里没有它的柱。
 - 给了 asOf：那一刻还没发布的期，「当时已知」线在那里断开，读数里写 labels.notYet。
 - 修订小图：最新高于首次是涨色柱、低于是跌色柱，零线以上以下对称不拉伸；没有任何修订时是一条零线。

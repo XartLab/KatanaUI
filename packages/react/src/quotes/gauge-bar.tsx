@@ -95,7 +95,9 @@ export function GaugeBar({
                   />
                 )
               })
-            : share !== null && (
+            : share !== null &&
+              // NaN 不画填充（#294：以前 NaN 进了 --fill，宽度算不出），当取不到；越界（含 ±Infinity）照旧按边画。
+              !Number.isNaN(share) && (
                 <span className={join('k-gauge-fill', classes.fill)} style={fillVar(Math.min(1, Math.max(0, share)))} />
               )}
         </div>

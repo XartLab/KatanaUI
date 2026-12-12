@@ -86,6 +86,7 @@ export function SymbolGalaxy({
   const [fontEpoch, setFontEpoch] = useState(0)
   useEffect(() => onTextMeasureReset(() => setFontEpoch((n) => n + 1)), [])
   const layout = useMemo(() => {
+    // oxlint-disable-next-line typescript/no-meaningless-void-operator -- 读一下触发重排或标记已用，void 是有意写的
     void fontEpoch // 只用来触发重排
     return layoutGalaxy(nodes, mode, { ...FRAME, headroom: Math.ceil(FRAME.headroom / scale), scale })
   }, [nodes, mode, scale, fontEpoch])
@@ -152,10 +153,14 @@ export function SymbolGalaxy({
     setActiveIn((prev) => ({ ...prev, [group]: next }))
   }
 
-  // 主题或涨跌配色一换，canvas 要重画：色例的色块是从 token 算出来的，监听根元素的属性。
+  // 主题或涨跌配色一换，canvas 要重画：色例的色块是从 token 算出来的。涨跌配色能在任意子树上切，所以连根下面的 data-updown 变化也听（subtree）。
   useEffect(() => {
     const observer = new MutationObserver(() => setTheme((n) => n + 1))
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-updown'] })
+    observer.observe(document.documentElement, {
+      attributes: true,
+      subtree: true,
+      attributeFilter: ['data-theme', 'data-updown'],
+    })
     return () => observer.disconnect()
   }, [])
 
@@ -345,7 +350,7 @@ export function SymbolGalaxy({
           <div className="k-galaxy-tip" aria-hidden="true">
             <LcdTooltip
               {...tooltip(shownNode)}
-              side={shownPlace.x > GALAXY_W * 0.6 ? 'left' : 'right'}
+              side="auto"
               style={{ left: `${(shownPlace.x / GALAXY_W) * 100}%`, top: `${(shownPlace.y / GALAXY_H) * 100}%` }}
             />
           </div>

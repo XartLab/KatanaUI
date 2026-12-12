@@ -9,7 +9,6 @@ import { Fragment, useMemo, useState } from 'react'
 import { WebSearchCitation, type WebSource } from '../katana/web-search.tsx'
 import { cn } from '../lib/cn.ts'
 import { snappy } from '../lib/motion.ts'
-import { unit } from '../lib/spring.ts'
 import { tokenizeResponse } from './ai-response-model.ts'
 
 /** 新词进场前的模糊半径（原件 WORD_BLUR_PX）。 */
@@ -18,7 +17,7 @@ const WORD_BLUR_PX = 4
  * 提到模块级并冻住：motion 在 transition 对象换了引用时会重启动画，而这个组件每个 token 都重渲染。
  * 也不按下标给 delay：随文本变长，渲染时算出的 delay 会变成负数，进场永远走不完。词的错开靠 token 到达本身。
  */
-const WORD_TRANSITION = unit(snappy)
+const WORD_TRANSITION = snappy
 
 export type AiResponseCitation = {
   /** The number in the `[n]` marker of the text. */

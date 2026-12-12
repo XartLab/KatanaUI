@@ -2,6 +2,7 @@
 // 组件截图：src/patterns 里的公开件。演示直接用 gallery/usage 里最小的一份；浮层件用 OpenFrame 摆成打开态，要点开的件在测试里点一下。
 import { beforeAll, describe, expect, test } from 'vite-plus/test'
 import { page } from 'vite-plus/test/browser'
+import { PlayIcon } from 'lucide-react'
 import { useState } from 'react'
 import {
   Calendar,
@@ -12,13 +13,18 @@ import {
   ComboboxItem,
   ComboboxList,
   ComboboxTrigger,
+  CommandDialog,
   CommandPalette,
+  DateRangePicker,
   FilterBar,
   ViewSwitcher,
   type FilterBarLabels,
   type FilterCondition,
   type FilterField,
+  type PaletteStep,
+  type StepSelections,
 } from '../src/index.ts'
+import { CommandSteps, DEFAULT_STEP_LABELS } from '../src/patterns/command-steps.tsx'
 import { EXAMPLE_EVENTS, EXAMPLE_INSIGHT } from '../gallery/research-calendar-data.ts'
 import { FileImportUsage } from '../gallery/usage/FileImportUsage.tsx'
 import { TemplateLibraryUsage } from '../gallery/usage/TemplateLibraryUsage.tsx'
@@ -90,6 +96,45 @@ function FilterBarDemo() {
   return <FilterBar fields={FIELDS} value={value} onValueChange={setValue} labels={BAR_LABELS} />
 }
 
+const STEPS: readonly PaletteStep[] = [
+  {
+    kind: 'checklist',
+    id: 'market',
+    joiner: 'in',
+    heading: 'Select market',
+    options: [
+      { id: 'us', label: 'US', description: '312 symbols' },
+      { id: 'hk', label: 'Hong Kong', description: '148 symbols' },
+      { id: 'cn', label: 'China A', description: '96 symbols' },
+    ],
+  },
+  { kind: 'checklist', id: 'fields', joiner: 'with', options: [{ id: 'ohlc', label: 'OHLC' }] },
+]
+
+function StepsDemo() {
+  const [selections, setSelections] = useState<StepSelections>({ market: ['us', 'hk'] })
+  const [search, setSearch] = useState('')
+  return (
+    <CommandDialog open onOpenChange={() => {}} title="Bulk export" description="Pick markets and fields">
+      <CommandSteps
+        title="Bulk export"
+        icon={<PlayIcon />}
+        steps={STEPS}
+        index={0}
+        selections={selections}
+        onSelectionsChange={setSelections}
+        labels={DEFAULT_STEP_LABELS}
+        placeholder="Search…"
+        empty="No match"
+        search={search}
+        onSearchChange={setSearch}
+        onBack={() => {}}
+        onAdvance={() => {}}
+      />
+    </CommandDialog>
+  )
+}
+
 const settle = () => new Promise((r) => setTimeout(r, 600))
 
 beforeAll(async () => {
@@ -145,6 +190,46 @@ for (const theme of ['graphite', 'console'] as const) {
         </OpenFrame>,
       ))
     test('date-range-picker', () => shot('date-range-picker', <DateRangePickerUsage />))
+    // commit="apply" 的打开态（#192）：点起点 7 号、悬停到 18 号——预览区间、脚上写「12 days selected」、应用还禁用。英文文案（沙箱 CJK 字形与基线不一致，#202）。
+    test('date-range-picker-apply', () =>
+      shot(
+        'date-range-picker-apply',
+        <OpenFrame width={700} height={420}>
+          {/* 弹层在 OpenFrame 里是文档流、跟在触发钮后面：让它换到下一行，才像真的挂在输入框下面。 */}
+          <style>
+            {
+              '.shot-open .k-dr{flex-wrap:wrap}.shot-open .k-dr > :has(.k-dr-pop),.shot-open .k-dr > .k-dr-pop{flex-basis:100%}'
+            }
+          </style>
+          <DateRangePicker
+            commit="apply"
+            value={null}
+            onValueChange={() => {}}
+            today="2026-11-14"
+            locale="en-CA"
+            labels={{
+              start: 'Start',
+              end: 'End',
+              pickRange: 'Pick range',
+              calendar: 'Range calendar',
+              previousMonth: 'Previous month',
+              nextMonth: 'Next month',
+              presets: 'Presets',
+              preset: { today: 'Today', week: 'This week', month: 'This month', ytd: 'Year to date' },
+              custom: 'Custom',
+              pickFirst: 'Pick the first day',
+              selected: (days) => `${days} ${days === 1 ? 'day' : 'days'} selected`,
+              apply: 'Apply',
+              clear: 'Clear',
+            }}
+          />
+        </OpenFrame>,
+        async () => {
+          await page.getByRole('button', { name: 'Pick range' }).click()
+          await page.getByRole('gridcell', { name: /December 7, 2026/ }).click()
+          await page.getByRole('gridcell', { name: /December 18, 2026/ }).hover()
+        },
+      ))
     test('date-time-input', () => shot('date-time-input', <DateTimeInputUsage />))
     test('delete-button', () => shot('delete-button', <DeleteButtonUsage />))
     test('dock', () => shot('dock', <DockUsage />))
@@ -196,8 +281,26 @@ for (const theme of ['graphite', 'console'] as const) {
             onOpenChange={() => {}}
             recent={['snapshot']}
             commands={[
-              { id: 'reset', label: 'Reset chart', group: 'Chart', shortcut: 'Alt+R', onSelect: () => {} },
+              {
+                id: 'reset',
+                label: 'Reset chart',
+                group: 'Chart',
+                description: 'Default zoom and studies',
+                shortcut: 'Alt+R',
+                onSelect: () => {},
+              },
               { id: 'snapshot', label: 'Take snapshot', group: 'Chart', onSelect: () => {} },
+              {
+                id: 'export',
+                label: 'Bulk export',
+                group: 'Data',
+                description: 'By market and field',
+                steps: [
+                  { kind: 'checklist', id: 'market', options: [{ id: 'us', label: 'US' }] },
+                  { kind: 'checklist', id: 'fields', options: [{ id: 'ohlc', label: 'OHLC' }] },
+                ],
+                onSelect: () => {},
+              },
               { id: 'theme', label: 'Switch theme', group: 'Settings', onSelect: () => {} },
             ]}
             labels={{
@@ -208,6 +311,14 @@ for (const theme of ['graphite', 'console'] as const) {
               recent: 'Recent',
             }}
           />
+        </OpenFrame>,
+      ))
+    // 多步命令的步骤页（#194）：第一步，勾了两项，全选是半选，头部句子带两个小标签。
+    test('command-steps', () =>
+      shot(
+        'command-steps',
+        <OpenFrame width={560} height={420}>
+          <StepsDemo />
         </OpenFrame>,
       ))
     test('side-nav', () => shot('side-nav', <SideNavUsage />))
