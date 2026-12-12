@@ -5799,4 +5799,208 @@ type CompsTableProps = {
   className?: string;
 };
 export declare function CompsTable({ rows, metrics, groups, labels, source, maxHeight, className }: CompsTableProps): import("react").JSX.Element;
-export { type AccountEquityLabels, type AccountEquityProps, type AgentBarLabels, type AgentCrewLabels, type AgentCrewProps, type AgentFleetLabels, type AgentFleetProps, type AgentQueueLabels, type AgentQueueProps, type AgentResolution, type AgentRow, type AgentRunLabels, type AgentRunStatus, type AgentRunStep, type AgentTotals, type AgentTreeLabels, type AgentTreeProps, type AttributionBarsLabels, type AttributionBarsProps, type AttributionChoice, type AttributionItem, type AttributionSwitch, type AxisSpec, type BasisPoint, type BoardStrength, type BoardStrengthRankLabels, type BoardStrengthRankProps, type BookLevel, type BookRow, type BookSide, type CatalogCategory, type CatalogGroup, type CatalogItem, type CatalogKind, type Cause, type CauseEvidence, type CauseFailure, type CauseGate, type CauseRow, type CauseStatus, type ChainDirection, type ChainEdge, type ChainNode, type ChainSelection, type ChainStatus, type ColumnFormat, type ColumnPickerLabels, type ColumnPickerProps, type ColumnSet, type ColumnSetTabsProps, type ColumnType, type ComponentCatalogLabels, type CompsBetter, type CompsMetric, type CompsRow, type CompsTableLabels, type CompsTableProps, ConsensusBlock, type ConsensusBlockProps, type ConsensusParty, type ConsensusState, type ConsensusVerdict, type CostMode, type CostRow, type CostStep, type CostStepKind, type CostStepStatus, type CostTotals, type CostWaterfallLabels, type CostWaterfallProps, type CrewAgent, type CrewHandoff, type CrewProject, type CrewStatus, type CrewSteer, type DataGridHost, type DataGridLabels, type DataGridProps, type DataGridTexts, type DecisionFilter, type DecisionItem, type DecisionQueueLabels, type DecisionQueueProps, type DecisionSource, type DecisionStatus, type DepthChartLabels, type DepthChartProps, type DepthMarker, type DerivativesBoardProps, type DerivativesCardCommon, type DerivativesCardProps, type DerivativesData, type DerivativesKind, type DerivativesLabels, type DocBlock, type DocOutlineItem, type DocReaderLabels, type DocReaderProps, type DragonSeat, type DragonTigerItem, type EmptyStateSlot, type EventKind, type EventSeverity, type EventTimelineLabels, type EventTimelineProps, type EvidenceKind, type ExitEstimate, type ExitTemplate, type FallbackAttempt, type FallbackChainLabels, type FallbackChainProps, type FallbackOutcome, type FallbackStatus, type FeeRates, type FitItem, type FloatingWindowLabels, type FloatingWindowMode, type FloatingWindowProps, type FlowBuilderLabels, type FlowBuilderProps, type FlowCellState, type FlowDivergenceGauge, type FlowDomGauge, type FlowGaugeData, FlowGauges, type FlowGaugesLabels, type FlowGaugesProps, type FlowPath, type FlowRun, type FlowSignedGauge, type FlowSlot, type FlowStep, type FlowStepKind, type FlowStepStatus, type FlowTemplate, type FundingBar, type FundingPoint, type FundingRateLabels, type FundingRatePoint, type FundingRateProps, type GalaxyGroup, type GalaxyGrouping, type GalaxyLayout, type GalaxyNode, type GalaxyPlace, type GridAction, type GridColumn, type GridColumnLayout, type GridDensity, type GridHeat, type GridMenuEntry, type GridPillTone, type GridRowProps, type GridSide, type GridSlot, type GridSummary, type GridSummaryRowProps, type GridTone, type HeldPosition, type Histogram, type Hypothesis, type HypothesisAsset, type HypothesisEvidence, type HypothesisLayer, type HypothesisLedgerLabels, type HypothesisLedgerProps, type HypothesisStatus, type InstrumentSpec, type IsSection, type KpiDef, type LinkState, type LiquidationRisk, type LongShortPoint, type MarginLevel, type MarginMode, type MarginThresholds, Meter, type MeterDisplay, type MeterProps, type MeterTone, type MetricKey, type MonitorEvent, type MonitorLink, type MonitorStrategy, type NetBuyBarLabels, type NetBuyBarProps, type NewsEndLabels, type NewsEndState, type NewsFacet, type NewsFeedLabels, type NewsFeedProps, type NewsFilter, type NewsGroup, type NewsItem, type NewsReaderLabels, type NewsReaderProps, type NewsReaderSymbol, type NewsSymbol, type NewsTag, type NewsTagTone, type OpenInterestVolumePoint, type OrderSide as OpenOrderSide, type OrderType as OpenOrderType, type OptionExpiry, type OptionField, type OptionQuote, type OptionRow, type OptionSide, type OptionsChainLabels, type OptionsChainProps, type Order, type OrderAction, type OrderBookLabels, type OrderBookMode, type OrderBookProps, type OrderDraft, type OrderSide$1 as OrderSide, type OrderStatus, type OrderTicketAccount, type OrderTicketInstrument, type OrderTicketLabels, type OrderTicketMarket, type OrderType$1 as OrderType, type OrdersTableLabels, type OrdersTableProps, type PanelFrameBodyLabels, type PanelFrameBodyProps, type PanelFrameHeaderLabels, type PanelFrameHeaderProps, type PanelFrameProps, type PanelFrameSlot, type PanelFrameState, type PanelTab, type PanelTabsLabels, type PanelTabsProps, type PieceKind, type PillValue, type PlanStatus, type PlannedRun, type PortfolioRunFormat, PortfolioRunGrid, type PortfolioRunGridProps, type PortfolioRunLabels, type PortfolioRunRow, type PortfolioRunSummary, type Position, type PositionCalculatorLabels, type PositionCalculatorProps, type PositionSide, type PositionTotals, type PositionsOrdersTab, type PositionsOrdersTabsLabels, type PositionsOrdersTabsProps, type PositionsTableLabels, type PositionsTableProps, type ProgressValue, type QueueJob, type QueueJobStatus, type RangeDef, type RangeValue, type RankedBoard, type RateLimitPlannerLabels, type RateLimitPlannerProps, type ReasonGroup, type ReasonGroupListLabels, type ReasonGroupListProps, type ReasonStock, RegimeBand, type RegimeBandProps, type RegimeColor, type RegimeSegment, type RegimeState, RegimeStrip, type RegimeStripLabels, type RegimeStripProps, ReplayTransport, type ReplayTransportLabels, type ReplayTransportProps, type ReportOptions, type ReportSide, type ReportStats, type ReportTrade, type RootCauseAction, type RootCauseTreeLabels, type RootCauseTreeProps, type RowMoveTo, type RowOrder, type RunAgent, type RunMode, RunModeBadge, type RunModeBadgeProps, type RunStatus, type ScheduleMove, type SchedulePiece, type SchedulePin, type Slot as ScheduleSlot, type ScheduledRunsLabels, type ScheduledRunsProps, type ScheduledTask, type SentimentCycleLabels, type SentimentCycleProps, type SentimentDay, type SentimentMetric, type SentimentStage, type SeriesDef, type SeriesExplorerColumn, type SeriesExplorerLabels, type SeriesExplorerProps, type SeriesPoint, type SessionMinutes, type SideFilter, type SizingInput, type SizingIssue, type SizingMode, type SizingResult, type SmallMultiple, type SmallMultiplesProps, type SortSpec, type SpanMove, type SpanRow, type SpanStatus, type StatementItem, type StatementItemKind, type StatementMode, type StatementPeriod, type StatementTableLabels, type StatementTableProps, type StatementValue, type StatementValues, type StatusBarLabels, type StatusBarProps, type StatusItem, type StopCustody, type StrategyAction, type StrategyEntry, type StrategyLauncherLabels, type StrategyLauncherProps, type StrategyReportFormat, type StrategyReportLabels, type StrategyReportProperty, type StrategyReportPropertyGroup, type StrategyReportProps, type StrategyReportTab, type StrategyStatus, type SummaryAggregate, type SummaryColumn, type SwapAsset, type SwapPanelLabels, type SwapQuote, type SwapStatus, type SymbolGalaxyProps, type SymbolPart, type SymbolSearchDialogProps, type SymbolSearchItem, type SymbolSearchLabels, type SymbolSearchProps, type SymbolSearchQuery, type SymbolSearchSegment, type SymbolValue, type SystemMonitorLabels, type SystemMonitorMetric, type SystemMonitorProps, type TakerVolumePoint, type TimelineEvent, type TraceSpan, type TraceWaterfallLabels, type TraceWaterfallProps, type Trade, type TradeSide, type TradeTapeLabels, type TradeTapeProps, type TransmissionChainLabels, type TransmissionChainProps, UptimeBars, type UptimeBarsProps, type UptimeCell, type UptimeStatus, type UseRowOrderOptions, type WatchRow, type WhiteboardCardNode, type WhiteboardDirection, type WhiteboardDoc, type WhiteboardEdge, type WhiteboardGroupNode, type WhiteboardHypothesisNode, type WhiteboardLabels, type WhiteboardMetricNode, type WhiteboardNode, type WhiteboardNodeType, type WhiteboardNoteNode, type WhiteboardProps, type WorkspaceTab, type WorkspaceTabsLabels, type WorkspaceTabsProps, countConsensus, uptimeShare };
+/** State of one run: running, blocked (waits for an answer), done, paused or failed. */
+type RunDetailStatus = 'running' | 'blocked' | 'done' | 'paused' | 'failed';
+/** State of one step of a run. */
+type RunDetailStepStatus = 'done' | 'running' | 'pending' | 'blocked' | 'failed';
+/** The button in the top right: it changes with the state of the run. */
+type RunDetailAction = 'pause' | 'resume' | 'cancel' | 'rerun';
+/** One step of a run. */
+type RunDetailStep = {
+  /** Stable key. */
+  id: string;
+  /** Step name. */
+  name: string;
+  /** State of the step. */
+  status: RunDetailStepStatus;
+  /** How long the step took, in milliseconds; shown on a finished step. */
+  duration?: number;
+};
+/** Tone of a run state: running accent, blocked warn, done ok, paused neutral, failed danger. */
+export declare const runTone: (status: RunDetailStatus) => SeverityExt;
+/** Tone of a step state. */
+export declare const runStepTone: (status: RunDetailStepStatus) => SeverityExt;
+/** The header action of a state: pause while running, resume when paused, cancel when blocked, run again when done or failed. */
+export declare const runHeaderAction: (status: RunDetailStatus) => RunDetailAction;
+/** Progress as a fraction in [0, 1]; a missing or non-finite value is 0. */
+export declare const clampRunProgress: (progress: number) => number;
+/** Progress as a whole percent, 0 to 100, rounded down (never shows 100% before the run is done; matches the ticks). */
+export declare const runPercent: (progress: number) => number;
+/** How many ticks are lit, and which one is the current tick (-1 when none). */
+type RunSegments = {
+  filled: number;
+  current: number;
+};
+/**
+ * Splits `ticks` into lit and dark: the lit ones are the whole ticks the progress has passed.
+ * The current tick is the first dark one, only while running; a finished run lights all ticks.
+ */
+export declare function runSegments(progress: number, ticks: number, status: RunDetailStatus): RunSegments;
+/** Which time line a state shows: the left text and whether the right text (time left) is shown. */
+type RunTimeLine = {
+  left: 'elapsed' | 'blocked' | 'completed';
+  remaining: boolean;
+};
+/** The time line of a state: elapsed and time left while running; blocked says how long ago; done says how long it took. */
+export declare const runTimeLine: (status: RunDetailStatus) => RunTimeLine;
+/** Collapsible parts of the detail, in reading order. */
+type RunDetailSection = 'next' | 'details' | 'steps';
+/** The step to point at: the first step that is running or blocked (undefined when none). */
+export declare const currentRunStep: (steps: readonly RunDetailStep[]) => RunDetailStep | undefined;
+/** Heading level of a title: 2 to 6 (h1 belongs to the page). */
+type RunHeadingLevel = 2 | 3 | 4 | 5 | 6;
+/** The level to draw: whole numbers 2 to 6 as given; anything else (undefined, NaN, 1, 7) is 2. */
+export declare const runHeadingLevel: (level: number | undefined) => RunHeadingLevel;
+/** The level of the titles one step below `level` (section titles, group titles, the question title); stays at 6. */
+export declare const runSubHeadingLevel: (level: number | undefined) => RunHeadingLevel;
+/** One key-value row of the details. */
+type RunDetailRow = {
+  /** Stable key. */
+  id: string;
+  /** Key (left). */
+  label: string;
+  /** Icon before the value. */
+  icon?: ReactNode;
+  /** Value (right). */
+  value: ReactNode;
+};
+/** A suggested action offered when the run is done. */
+type RunNextAction = {
+  /** Stable key; the callback gets it back. */
+  id: string;
+  /** Action name. */
+  label: string;
+  /** Icon before the name. */
+  icon?: ReactNode;
+  /** Estimated duration in milliseconds, written on the right of the button. */
+  estimate?: number;
+};
+/** The question a blocked run waits on. */
+type RunQuestion = {
+  /** What is missing or unclear (the card title). */
+  title: ReactNode;
+  /** One line of explanation. */
+  description?: ReactNode;
+};
+/** Texts of AgentRunDetail (the package ships no text). */
+type AgentRunDetailLabels = {
+  /** Back button. */
+  back: string;
+  /** State words; shown beside the percent. */
+  status: Record<RunDetailStatus, string>;
+  /** Names of the header action. */
+  actions: Record<RunDetailAction, string>;
+  /** Accessible name of the progress bar. */
+  progress: string;
+  /** Spoken value of the progress bar, built from the whole percent and the state word (「76%，阻塞」); the caller writes the joining text. */
+  progressValue: (percent: number, status: string) => string;
+  /** Time line texts, each built from a duration already written by `formatDuration`. */
+  elapsed: (time: string) => string;
+  remaining: (time: string) => string;
+  blocked: (time: string) => string;
+  completed: (time: string) => string;
+  /** Confirm button on the question card. */
+  confirm: string;
+  /** Section titles. */
+  next: string;
+  details: string;
+  steps: string;
+  /** Estimate on a "run next" button (「~2 分钟」), built from a written duration. */
+  estimate: (time: string) => string;
+  /** Step state words: read by screen readers on every step, written on the right for running, blocked and failed. */
+  step: Record<RunDetailStepStatus, string>;
+};
+type AgentRunDetailProps = {
+  /** Run name (the title). */
+  name: ReactNode;
+  /** State of the run. */
+  status: RunDetailStatus;
+  /** Progress, 0 to 1. */
+  progress: number;
+  /** Time used so far, in milliseconds (running, paused, failed). */
+  elapsed?: number;
+  /** Time left, in milliseconds (running). */
+  remaining?: number;
+  /** How long it has been blocked, in milliseconds (blocked). */
+  blockedFor?: number;
+  /** Total time it took, in milliseconds (done). */
+  took?: number;
+  /** How a duration in milliseconds is written (「6m 12s」). */
+  formatDuration: (ms: number) => string;
+  /** Number of ticks in the bar, rounded down and kept between 1 and 120; not a finite number is 40. @default 40 */
+  ticks?: number;
+  /** The question card of a blocked run. */
+  question?: RunQuestion;
+  /** Called by the confirm button on the question card. */
+  onConfirm?: () => void;
+  /** Suggested next actions of a finished run. */
+  next?: readonly RunNextAction[];
+  /** Called with the id of the chosen suggestion. */
+  onNext?: (id: string) => void;
+  /** Key-value rows of the details. */
+  details?: readonly RunDetailRow[];
+  /** Steps, in order. */
+  steps?: readonly RunDetailStep[];
+  /** Shows the back button. */
+  onBack?: () => void;
+  /** Shows the header action (pause, resume, cancel or run again by state); called with which one. */
+  onAction?: (action: RunDetailAction) => void;
+  /** Sections folded when first drawn. */
+  defaultCollapsed?: readonly RunDetailSection[];
+  /** Called when a section is folded or unfolded. */
+  onSectionToggle?: (section: RunDetailSection, open: boolean) => void;
+  /** Heading level of the run name, 2 to 6 (default 2); the section titles and the question title are one level below. Pass the level that fits the outline of the page. */
+  headingLevel?: RunHeadingLevel;
+  /** Texts. */
+  labels: AgentRunDetailLabels;
+  /** Extra class name on the root. */
+  className?: string;
+};
+export declare function AgentRunDetail({ name, status, progress, elapsed, remaining, blockedFor, took, formatDuration, ticks, question, onConfirm, next, onNext, details, steps, onBack, onAction, defaultCollapsed, onSectionToggle, headingLevel, labels, className }: AgentRunDetailProps): import("react").JSX.Element;
+/** One run of the list. */
+type RunListItem = {
+  /** Stable key; the callback gets it back. */
+  id: string;
+  /** Run name. */
+  name: string;
+  /** Muted line under the name (「48 contractors · United States」). */
+  subtitle?: string;
+  /** State of the run. */
+  status: RunDetailStatus;
+  /** Relative time already written by the caller (「Started 6m ago」). */
+  when?: string;
+};
+/** A titled group of runs. */
+type RunListGroup = {
+  /** Stable key. */
+  id: string;
+  /** Group heading. */
+  title: string;
+  /** Runs of the group, in order. */
+  items: readonly RunListItem[];
+};
+/** Texts of AgentRunList (the package ships no text). */
+type AgentRunListLabels = {
+  /** State words. */
+  status: Record<RunDetailStatus, string>;
+};
+type AgentRunListProps = {
+  /** Heading of the list. */
+  title?: ReactNode;
+  /** Right side of the heading, usually a button such as "New agent". */
+  actions?: ReactNode;
+  /** Groups of runs. */
+  groups: readonly RunListGroup[];
+  /** The run whose detail is open. */
+  selectedId?: string | null;
+  /** Called with the id of the run to open. */
+  onOpen?: (id: string) => void;
+  /** Heading level of the list title, 2 to 6 (default 2); the group titles are one level below. Pass the level that fits the outline of the page. */
+  headingLevel?: RunHeadingLevel;
+  /** Texts. */
+  labels: AgentRunListLabels;
+  /** Extra class name on the root. */
+  className?: string;
+};
+export declare function AgentRunList({ title, actions, groups, selectedId, onOpen, headingLevel, labels, className }: AgentRunListProps): import("react").JSX.Element;
+export { type AccountEquityLabels, type AccountEquityProps, type AgentBarLabels, type AgentCrewLabels, type AgentCrewProps, type AgentFleetLabels, type AgentFleetProps, type AgentQueueLabels, type AgentQueueProps, type AgentResolution, type AgentRow, type AgentRunDetailLabels, type AgentRunDetailProps, type AgentRunLabels, type AgentRunListLabels, type AgentRunListProps, type AgentRunStatus, type AgentRunStep, type AgentTotals, type AgentTreeLabels, type AgentTreeProps, type AttributionBarsLabels, type AttributionBarsProps, type AttributionChoice, type AttributionItem, type AttributionSwitch, type AxisSpec, type BasisPoint, type BoardStrength, type BoardStrengthRankLabels, type BoardStrengthRankProps, type BookLevel, type BookRow, type BookSide, type CatalogCategory, type CatalogGroup, type CatalogItem, type CatalogKind, type Cause, type CauseEvidence, type CauseFailure, type CauseGate, type CauseRow, type CauseStatus, type ChainDirection, type ChainEdge, type ChainNode, type ChainSelection, type ChainStatus, type ColumnFormat, type ColumnPickerLabels, type ColumnPickerProps, type ColumnSet, type ColumnSetTabsProps, type ColumnType, type ComponentCatalogLabels, type CompsBetter, type CompsMetric, type CompsRow, type CompsTableLabels, type CompsTableProps, ConsensusBlock, type ConsensusBlockProps, type ConsensusParty, type ConsensusState, type ConsensusVerdict, type CostMode, type CostRow, type CostStep, type CostStepKind, type CostStepStatus, type CostTotals, type CostWaterfallLabels, type CostWaterfallProps, type CrewAgent, type CrewHandoff, type CrewProject, type CrewStatus, type CrewSteer, type DataGridHost, type DataGridLabels, type DataGridProps, type DataGridTexts, type DecisionFilter, type DecisionItem, type DecisionQueueLabels, type DecisionQueueProps, type DecisionSource, type DecisionStatus, type DepthChartLabels, type DepthChartProps, type DepthMarker, type DerivativesBoardProps, type DerivativesCardCommon, type DerivativesCardProps, type DerivativesData, type DerivativesKind, type DerivativesLabels, type DocBlock, type DocOutlineItem, type DocReaderLabels, type DocReaderProps, type DragonSeat, type DragonTigerItem, type EmptyStateSlot, type EventKind, type EventSeverity, type EventTimelineLabels, type EventTimelineProps, type EvidenceKind, type ExitEstimate, type ExitTemplate, type FallbackAttempt, type FallbackChainLabels, type FallbackChainProps, type FallbackOutcome, type FallbackStatus, type FeeRates, type FitItem, type FloatingWindowLabels, type FloatingWindowMode, type FloatingWindowProps, type FlowBuilderLabels, type FlowBuilderProps, type FlowCellState, type FlowDivergenceGauge, type FlowDomGauge, type FlowGaugeData, FlowGauges, type FlowGaugesLabels, type FlowGaugesProps, type FlowPath, type FlowRun, type FlowSignedGauge, type FlowSlot, type FlowStep, type FlowStepKind, type FlowStepStatus, type FlowTemplate, type FundingBar, type FundingPoint, type FundingRateLabels, type FundingRatePoint, type FundingRateProps, type GalaxyGroup, type GalaxyGrouping, type GalaxyLayout, type GalaxyNode, type GalaxyPlace, type GridAction, type GridColumn, type GridColumnLayout, type GridDensity, type GridHeat, type GridMenuEntry, type GridPillTone, type GridRowProps, type GridSide, type GridSlot, type GridSummary, type GridSummaryRowProps, type GridTone, type HeldPosition, type Histogram, type Hypothesis, type HypothesisAsset, type HypothesisEvidence, type HypothesisLayer, type HypothesisLedgerLabels, type HypothesisLedgerProps, type HypothesisStatus, type InstrumentSpec, type IsSection, type KpiDef, type LinkState, type LiquidationRisk, type LongShortPoint, type MarginLevel, type MarginMode, type MarginThresholds, Meter, type MeterDisplay, type MeterProps, type MeterTone, type MetricKey, type MonitorEvent, type MonitorLink, type MonitorStrategy, type NetBuyBarLabels, type NetBuyBarProps, type NewsEndLabels, type NewsEndState, type NewsFacet, type NewsFeedLabels, type NewsFeedProps, type NewsFilter, type NewsGroup, type NewsItem, type NewsReaderLabels, type NewsReaderProps, type NewsReaderSymbol, type NewsSymbol, type NewsTag, type NewsTagTone, type OpenInterestVolumePoint, type OrderSide as OpenOrderSide, type OrderType as OpenOrderType, type OptionExpiry, type OptionField, type OptionQuote, type OptionRow, type OptionSide, type OptionsChainLabels, type OptionsChainProps, type Order, type OrderAction, type OrderBookLabels, type OrderBookMode, type OrderBookProps, type OrderDraft, type OrderSide$1 as OrderSide, type OrderStatus, type OrderTicketAccount, type OrderTicketInstrument, type OrderTicketLabels, type OrderTicketMarket, type OrderType$1 as OrderType, type OrdersTableLabels, type OrdersTableProps, type PanelFrameBodyLabels, type PanelFrameBodyProps, type PanelFrameHeaderLabels, type PanelFrameHeaderProps, type PanelFrameProps, type PanelFrameSlot, type PanelFrameState, type PanelTab, type PanelTabsLabels, type PanelTabsProps, type PieceKind, type PillValue, type PlanStatus, type PlannedRun, type PortfolioRunFormat, PortfolioRunGrid, type PortfolioRunGridProps, type PortfolioRunLabels, type PortfolioRunRow, type PortfolioRunSummary, type Position, type PositionCalculatorLabels, type PositionCalculatorProps, type PositionSide, type PositionTotals, type PositionsOrdersTab, type PositionsOrdersTabsLabels, type PositionsOrdersTabsProps, type PositionsTableLabels, type PositionsTableProps, type ProgressValue, type QueueJob, type QueueJobStatus, type RangeDef, type RangeValue, type RankedBoard, type RateLimitPlannerLabels, type RateLimitPlannerProps, type ReasonGroup, type ReasonGroupListLabels, type ReasonGroupListProps, type ReasonStock, RegimeBand, type RegimeBandProps, type RegimeColor, type RegimeSegment, type RegimeState, RegimeStrip, type RegimeStripLabels, type RegimeStripProps, ReplayTransport, type ReplayTransportLabels, type ReplayTransportProps, type ReportOptions, type ReportSide, type ReportStats, type ReportTrade, type RootCauseAction, type RootCauseTreeLabels, type RootCauseTreeProps, type RowMoveTo, type RowOrder, type RunAgent, type RunDetailAction, type RunDetailRow, type RunDetailSection, type RunDetailStatus, type RunDetailStep, type RunDetailStepStatus, type RunHeadingLevel, type RunListGroup, type RunListItem, type RunMode, RunModeBadge, type RunModeBadgeProps, type RunNextAction, type RunQuestion, type RunSegments, type RunStatus, type RunTimeLine, type ScheduleMove, type SchedulePiece, type SchedulePin, type Slot as ScheduleSlot, type ScheduledRunsLabels, type ScheduledRunsProps, type ScheduledTask, type SentimentCycleLabels, type SentimentCycleProps, type SentimentDay, type SentimentMetric, type SentimentStage, type SeriesDef, type SeriesExplorerColumn, type SeriesExplorerLabels, type SeriesExplorerProps, type SeriesPoint, type SessionMinutes, type SideFilter, type SizingInput, type SizingIssue, type SizingMode, type SizingResult, type SmallMultiple, type SmallMultiplesProps, type SortSpec, type SpanMove, type SpanRow, type SpanStatus, type StatementItem, type StatementItemKind, type StatementMode, type StatementPeriod, type StatementTableLabels, type StatementTableProps, type StatementValue, type StatementValues, type StatusBarLabels, type StatusBarProps, type StatusItem, type StopCustody, type StrategyAction, type StrategyEntry, type StrategyLauncherLabels, type StrategyLauncherProps, type StrategyReportFormat, type StrategyReportLabels, type StrategyReportProperty, type StrategyReportPropertyGroup, type StrategyReportProps, type StrategyReportTab, type StrategyStatus, type SummaryAggregate, type SummaryColumn, type SwapAsset, type SwapPanelLabels, type SwapQuote, type SwapStatus, type SymbolGalaxyProps, type SymbolPart, type SymbolSearchDialogProps, type SymbolSearchItem, type SymbolSearchLabels, type SymbolSearchProps, type SymbolSearchQuery, type SymbolSearchSegment, type SymbolValue, type SystemMonitorLabels, type SystemMonitorMetric, type SystemMonitorProps, type TakerVolumePoint, type TimelineEvent, type TraceSpan, type TraceWaterfallLabels, type TraceWaterfallProps, type Trade, type TradeSide, type TradeTapeLabels, type TradeTapeProps, type TransmissionChainLabels, type TransmissionChainProps, UptimeBars, type UptimeBarsProps, type UptimeCell, type UptimeStatus, type UseRowOrderOptions, type WatchRow, type WhiteboardCardNode, type WhiteboardDirection, type WhiteboardDoc, type WhiteboardEdge, type WhiteboardGroupNode, type WhiteboardHypothesisNode, type WhiteboardLabels, type WhiteboardMetricNode, type WhiteboardNode, type WhiteboardNodeType, type WhiteboardNoteNode, type WhiteboardProps, type WorkspaceTab, type WorkspaceTabsLabels, type WorkspaceTabsProps, countConsensus, uptimeShare };
