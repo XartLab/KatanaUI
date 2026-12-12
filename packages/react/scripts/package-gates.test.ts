@@ -1,13 +1,16 @@
 // SPDX-License-Identifier: MIT
 // 发包检查与内存泄漏判定的单测（#398）：检查器自己要能红，判定改坏了这里先红。
 import { describe, expect, it } from 'vite-plus/test'
+import { readFileSync } from 'node:fs'
 import { HEAP_PER_CYCLE, judge } from '../memleak/judge.ts'
 import {
   budgetFor,
   compareSnapshots,
+  ensureBuilt,
   entryFileName,
   exportedNames,
   judgeSize,
+  LOGOS_TYPES,
   minus,
   shapeLines,
   sourceEntries,
@@ -103,5 +106,27 @@ describe('内存泄漏判定', () => {
   it('没涨、或只涨在上限以内：不算泄漏', () => {
     expect(judge(base, base, 120).leaked).toBe(false)
     expect(judge(base, { ...base, heap: base.heap + 1000 * 120, nodes: base.nodes + 5 }, 120).leaked).toBe(false)
+  })
+})
+
+describe('使用方类型测试前的兄弟包产物（#420）', () => {
+  it('查的正是 logos 的 types 出口：出口改了这里先红', () => {
+    const logos = JSON.parse(readFileSync(new URL('../../logos/package.json', import.meta.url), 'utf8'))
+    expect(LOGOS_TYPES).toBe(`../logos/${logos.exports['.'].types.replace(/^\.\//, '')}`)
+  })
+  it('产物缺了先构建，构建成功才往下跑', () => {
+    const calls: string[] = []
+    const code = ensureBuilt({ exists: () => false, build: () => (calls.push('build'), 0) })
+    expect(calls).toEqual(['build'])
+    expect(code).toBe(0)
+  })
+  it('产物在就不构建', () => {
+    let built = false
+    expect(ensureBuilt({ exists: () => true, build: () => ((built = true), 0) })).toBe(0)
+    expect(built).toBe(false)
+  })
+  it('构建失败或拿不到退出码：非 0，调用方中止', () => {
+    expect(ensureBuilt({ exists: () => false, build: () => 2 })).toBe(2)
+    expect(ensureBuilt({ exists: () => false, build: () => null })).toBe(1)
   })
 })
