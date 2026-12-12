@@ -99,7 +99,7 @@ export function ShortcutRecorder({
     <span className={cn('k-rec', className)} data-state={recording ? (problem ? 'conflict' : 'recording') : 'idle'}>
       <button
         type="button"
-        className="k-rec-field"
+        className="k-rec-field k-press"
         aria-label={label}
         aria-describedby={valueId}
         disabled={disabled}
@@ -119,7 +119,7 @@ export function ShortcutRecorder({
         {valueText}
       </span>
       {value && !recording && !disabled && (
-        <button type="button" className="k-rec-clear" aria-label={labels.clear} onClick={() => emit(null)}>
+        <button type="button" className="k-rec-clear k-press-flat" aria-label={labels.clear} onClick={() => emit(null)}>
           <X size={12} aria-hidden />
         </button>
       )}

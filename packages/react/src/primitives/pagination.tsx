@@ -101,7 +101,7 @@ export function Pagination({ page, totalPages, onPageChange, siblings = 1, label
                 {item === page ? (
                   <motion.span
                     layoutId={layoutId}
-                    transition={{ ...snappy, restDelta: 0.001 }}
+                    transition={snappy}
                     className="absolute inset-0 rounded-[var(--radius-control)] border border-(color:--k-selectable-borderColor-selected) bg-(--k-selectable-subtle-background-selected)"
                   />
                 ) : null}

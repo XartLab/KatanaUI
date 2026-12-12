@@ -14,24 +14,21 @@
   justify-content: space-between;
   gap: 8px var(--space-4);
 }
+/* 色标（共用的 chart-scale-legend）在头一行的右边。 */
 .k-pr-scale {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--k-content-secondary-foreground);
-  font: var(--text-caption) var(--font-sans-small);
-  font-variant-numeric: tabular-nums;
-}
-.k-pr-scale i {
-  width: 120px;
-  height: 8px;
-  border-radius: var(--radius-sm);
+  margin-left: auto;
 }
 .k-pr-scroll {
   overflow-x: auto;
 }
+.k-pr-scroll[data-compact] .k-pr-table {
+  min-width: 0;
+}
 .k-pr-table {
   width: 100%;
+  /* 月、季视图格里写数：每格至少 --k-pr-cell-min（件按表里最长的数算，至少 52px），窄于此时整表横向滚，不让字压到隔壁格（#289 最坏情况：500px 宽里 14 列叠成一串）。
+     周视图格里不写数（data-compact），不设下限。 */
+  min-width: calc(52px + 72px + var(--k-pr-cols, 12) * var(--k-pr-cell-min, 52px));
   border-collapse: separate;
   border-spacing: 2px;
   color: var(--k-content-body-foreground);
@@ -133,9 +130,8 @@
 .k-pr-readout b {
   font-weight: 600;
 }
-.k-pr-empty {
-  margin: 0;
-  padding: var(--space-6);
-  color: var(--k-content-secondary-foreground);
-  text-align: center;
+.k-pr-state {
+  position: relative;
+  min-height: 160px;
+  border: var(--hairline);
 }

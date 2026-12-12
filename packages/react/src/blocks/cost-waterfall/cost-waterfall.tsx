@@ -8,11 +8,22 @@
  * 功能参照 affectUI 的 Cost Waterfall（affectui.com/components/cost-waterfall，2026-11-23 读，Pro 件，页上没写许可证：只读说明、实现原创，不装它的 registry）。
  * 不复用 AttributionBars：它按 |贡献| 排序、折「其他」、零轴对称（组件卡明写不用瀑布），这里要守调用次序、累计基线和子 Agent 的树。
  * 复用的是链路瀑布的树键盘 moveSpan（APG 树：↑↓、→ 展开或到子、← 收起或回父、Home / End）、series 色与 niceTicks 刻度。纯逻辑在 cost-model.ts。包里不带语言。
+ * 图表契约接入（#291）：三种状态盖在步骤树上（没步骤时给了 emptyText 才盖空态，不给照旧画空表）；阈值是竖线（预算线，axis-threshold.tsx，按 mode 只在花费或 token 轴上画）。
+ * 横轴是累计量不是时刻，不接十字线联动与标注轨道；种类色每行写了种类字，不另画图例；行是步骤不是序列，不设提示框模式（详情区是逐行读数）；
+ * 表随行数长高（maxHeight 封顶滚动），不设 fill，变矮三档不适用；没有缺值。
  */
 import { ChevronRightIcon } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
 import { cn } from '../../lib/cn.ts'
+import { ChartState } from '../../lib/chart/chart-kit/chart-state.tsx'
+import { chartStatus, type ChartStatusProps } from '../../lib/chart/chart-kit/chart-status.ts'
 import { assignSeries } from '../../lib/chart/chart-kit/series-colors.ts'
+import {
+  AxisThresholdLabels,
+  AxisThresholdLines,
+  axisThresholds,
+  type AxisThreshold,
+} from '../trace-waterfall/axis-threshold.tsx'
 import { Button } from '../../primitives/button.tsx'
 import { ToggleGroup, ToggleGroupItem } from '../../primitives/toggle-group.tsx'
 import { moveSpan } from '../trace-waterfall/trace-model.ts'
@@ -55,7 +66,13 @@ export type CostWaterfallLabels = {
   error: string
 }
 
-export type CostWaterfallProps = {
+/** A budget line: a threshold on the cost or the token axis. 预算线：花费或 token 轴上的阈值。 */
+export type CostThreshold = AxisThreshold & {
+  /** Which axis it belongs to; drawn only in that mode. 属于哪根轴，只在那个模式下画。 */
+  mode: CostMode
+}
+
+export type CostWaterfallProps = ChartStatusProps & {
   /** Top-level steps in call order. */
   steps: readonly CostStep[]
   /** Heading. */
@@ -94,6 +111,11 @@ export type CostWaterfallProps = {
   formatDuration: (ms: number) => string
   /** Texts. */
   labels: CostWaterfallLabels
+  /**
+   * Budget lines on the cumulative axis (vertical, lib/severity colors); one past the axis is marked at its end and does not stretch it.
+   * 预算线（竖线）；不撑大轴，超出的在轴端留记号。
+   */
+  thresholds?: readonly CostThreshold[]
   /** Extra class name on the root. */
   className?: string
 }
@@ -120,8 +142,16 @@ export function CostWaterfall({
   formatTokens,
   formatDuration,
   labels,
+  thresholds,
+  loading,
+  loadingText,
+  emptyText,
+  emptyDescription,
+  error,
   className,
 }: CostWaterfallProps) {
+  const chart = chartStatus({ loading, loadingText, emptyText, emptyDescription, error }, steps.length > 0)
+  const ready = chart.ready || chart.bare
   const [innerMode, setInnerMode] = useState<CostMode>(defaultMode)
   const [innerCollapsed, setInnerCollapsed] = useState<readonly string[]>(defaultCollapsed)
   const [innerOpen, setInnerOpen] = useState<string | null>(defaultOpenId)
@@ -142,6 +172,14 @@ export function CostWaterfall({
   const open = rows.find((row) => row.step.id === openId) ?? null
   const format = (value: number) => (mode === 'cost' ? formatCost(value) : formatTokens(value))
   const at = (value: number) => `${(((value - lo) / (hi - lo)) * 100).toFixed(3)}%`
+  const marks =
+    ready && thresholds
+      ? axisThresholds(
+          thresholds.filter((item) => item.mode === mode),
+          lo,
+          hi,
+        )
+      : []
 
   useEffect(() => {
     if (focusNext.current === null) return
@@ -199,14 +237,22 @@ export function CostWaterfall({
   }
 
   return (
-    <section className={cn('k-cw', className)} data-slot="cost-waterfall" data-status={state}>
+    <section
+      className={cn('k-cw', className)}
+      data-slot="cost-waterfall"
+      data-status={state}
+      data-state={chart.covered ? (chart.state ?? undefined) : undefined}
+      aria-busy={loading || undefined}
+    >
       <header className="k-cw-head">
         <h4 className="k-cw-title">{title}</h4>
         {task !== undefined && <span className="k-cw-task">{task}</span>}
-        <span className="k-cw-run" data-slot="cost-run" data-status={state} aria-live="polite">
-          {labels.run[state]} · {formatCost(totals.cost)} · {formatTokens(totals.tokensIn + totals.tokensOut)} ·{' '}
-          {formatDuration(totals.duration)}
-        </span>
+        {ready && (
+          <span className="k-cw-run" data-slot="cost-run" data-status={state} aria-live="polite">
+            {labels.run[state]} · {formatCost(totals.cost)} · {formatTokens(totals.tokensIn + totals.tokensOut)} ·{' '}
+            {formatDuration(totals.duration)}
+          </span>
+        )}
       </header>
       <div className="k-cw-bar">
         <ToggleGroup
@@ -218,7 +264,7 @@ export function CostWaterfall({
           <ToggleGroupItem value="cost">{labels.cost}</ToggleGroupItem>
           <ToggleGroupItem value="tokens">{labels.tokens}</ToggleGroupItem>
         </ToggleGroup>
-        {priciest !== null && (
+        {ready && priciest !== null && (
           <Button size="sm" variant="ghost" onClick={jump} data-slot="cost-priciest">
             {labels.priciest}
           </Button>
@@ -228,7 +274,7 @@ export function CostWaterfall({
         <div className="k-cw-cols" aria-hidden="true">
           <span>{labels.name}</span>
           <span className="k-cw-axis">
-            {ticks.map((tick, index) => (
+            {(ready ? ticks : []).map((tick, index) => (
               <i
                 key={tick}
                 style={{ left: at(tick) }}
@@ -243,13 +289,31 @@ export function CostWaterfall({
           <span data-wide="">{labels.tokensIn}</span>
           <span data-wide="">{labels.tokensOut}</span>
         </div>
+        {marks.some((item) => item.label !== undefined) && (
+          <div className="k-cw-cols k-cw-throw" aria-hidden="true" data-slot="cost-thresholds">
+            <span />
+            <span className="k-th-vrail">
+              <AxisThresholdLabels items={marks} />
+            </span>
+            <span />
+            <span />
+            <span data-wide="" />
+            <span data-wide="" />
+          </div>
+        )}
+        {!ready && (
+          <div className="k-cw-frame" data-slot="cost-frame">
+            <ChartState state={chart.state} tier="full" {...chart.overlay} />
+          </div>
+        )}
         <ul
           className="k-cw-tree"
           role="tree"
           aria-label={label}
+          hidden={!ready}
           style={maxHeight === undefined ? undefined : { maxHeight, overflowY: 'auto' }}
         >
-          {rows.map((row) => {
+          {(ready ? rows : []).map((row) => {
             const step = row.step
             const stepStatus = step.status ?? 'done'
             const value = measure(row.totals, mode)
@@ -312,6 +376,7 @@ export function CostWaterfall({
                   {ticks.map((tick) => (
                     <b key={tick} className="k-cw-gridline" style={{ left: at(tick) }} />
                   ))}
+                  <AxisThresholdLines items={marks} />
                   <i
                     className="k-cw-fill"
                     data-slot="cost-bar"

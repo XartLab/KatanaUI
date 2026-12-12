@@ -207,6 +207,7 @@ export function ComponentCatalog({
                         if (!blocked) onToggle(item.id, !item.inUse)
                       }}
                       className={cn(
+                        'k-press-flat',
                         'group/card flex cursor-pointer flex-col items-stretch gap-1.5 border-0 bg-transparent p-0 text-center',
                         blocked && 'cursor-not-allowed opacity-40',
                         focusRing,

@@ -9,14 +9,13 @@ import { useEffect, useRef, useState, type ComponentProps } from 'react'
 import { cn } from '../lib/cn.ts'
 import { focusRingInset } from '../lib/focus.ts'
 import { snappy } from '../lib/motion.ts'
-import { unit } from '../lib/spring.ts'
 import { Input } from '../primitives/input.tsx'
 import { eyePath } from './password-input-model.ts'
 
 function Eye({ open }: { open: boolean }) {
   const amount = useMotionValue(open ? 1 : 0)
   useEffect(() => {
-    const run = animate(amount, open ? 1 : 0, unit(snappy))
+    const run = animate(amount, open ? 1 : 0, snappy)
     return () => run.stop()
   }, [open, amount])
   const lid = useTransform(amount, eyePath)
@@ -123,9 +122,11 @@ export function PasswordInput({
         // 按下时不让输入框失焦：正在输入的人点一下眼睛，光标还在原处。
         onPointerDown={(event) => event.preventDefault()}
         onClick={toggle}
+        // 居中用 inset-y-0 + my-auto，不用 -translate-y-1/2：k-press-flat 按下时写 translate，会把居中的位移顶掉、按钮跳下去，松手落在输入框上、点击丢了。
         className={cn(
-          'absolute top-1/2 right-0.5 grid size-6 -translate-y-1/2 cursor-pointer place-items-center rounded-[var(--radius-inner)] text-ink-3',
-          'transition-colors duration-[120ms] not-disabled:hover:text-ink disabled:cursor-not-allowed disabled:opacity-45',
+          'k-press-flat',
+          'absolute inset-y-0 right-0.5 my-auto grid size-6 cursor-pointer place-items-center rounded-[var(--radius-inner)] text-ink-3',
+          'transition-colors duration-(--dur-hover) ease-(--ease-hover) not-disabled:hover:text-ink disabled:cursor-not-allowed disabled:opacity-45',
           '[&_svg]:size-[15px]',
           focusRingInset,
         )}

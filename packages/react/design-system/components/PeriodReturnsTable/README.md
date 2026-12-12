@@ -12,6 +12,7 @@
 
 | 属性 | 类型 | 默认 | 说明 |
 | --- | --- | --- | --- |
+| `loading / loadingText / error / emptyDescription` | `ChartStatusProps` | — | 图表契约的三种状态（#289）：加载 200ms 后才出标记、出错带原始错误与重试；空的标题沿用原有的空文字。 |
 | `samples` | `{ time, value }[]` | — | time 毫秒时刻，value 小数收益；件把同一周期的样本复利。 |
 | `unit / onUnitChange` | `'month' \| 'quarter' \| 'week'` | `month` | 周期。 |
 | `utcOffsetMinutes` | `number` | `0` | 时区相对 UTC 的分钟数（东八区 480）；决定样本落进哪个月。 |
@@ -67,6 +68,7 @@ export function PeriodReturnsTableUsage() {
 
 ## States
 
+- 图表契约（#289）：loading / error / 空（labels.empty）盖在表的位置上；色条换成共用色标图例（−上限 · 0 · +上限）；月、季视图每格至少 52px，放不下整表横向滚，不让数叠在一起。
 - 默认：月视图，每格写收益，行尾加粗写全年合计。
 - 没有样本的周期是空格（不是 0%）；收益在零附近的格子中性灰。
 - 周视图：52 列放不下数字，格子只留颜色，表格自己横向滚动，数在读数区与 title。

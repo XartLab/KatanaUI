@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: MIT
+import { FlowSankeyContract } from './chart-adopt-bl.tsx'
+import { VintageSeriesContract } from './chart-adopt-ts.tsx'
 import {
   FlowSankey,
   VintageSeries,
@@ -135,6 +137,7 @@ export function FlowSankeyDemo() {
           />
         </div>
       </Row>
+      <FlowSankeyContract />
     </>
   )
 }
@@ -225,6 +228,7 @@ export function VintageSeriesDemo() {
           <VintageSeries {...common} observations={VINTAGES} asOf={ASOF} defaultMode="known" />
         </div>
       </Row>
+      <VintageSeriesContract />
     </>
   )
 }
