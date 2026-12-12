@@ -2459,6 +2459,79 @@ declare function ToastCountdown({ remaining, className, ...props }: Omit<Compone
 }): import("react").JSX.Element;
 /** 两条以上时放在最后的「全部关掉」，在视口里离窗口边最远的一头；靠左的角靠左。 */
 declare function ToastClear({ className, ...props }: ComponentProps<'button'>): import("react").JSX.Element;
+/** 一条结果态：点了动作钮以后，这一条原地换成它。 */
+export type ToastStackResult = {
+  /** 默认 ok（成功态，绿色语气）。 */
+  tone?: Severity;
+  /** 默认按语气取图标。 */
+  icon?: ReactNode;
+  title: ReactNode;
+  description?: ReactNode;
+  /** 结果态停多久（毫秒）；不写取叠放层的 resultDuration，Infinity 不自动消失。 */
+  duration?: number;
+};
+export type ToastStackAction = {
+  /** 钮上的字（包里不带文案，调用方传）。 */
+  label: string;
+  /** 点了以后先调这个（真正去撤销）。 */
+  onAction?: (item: ToastStackItem) => void;
+  /** 有：这一条原地换成它；没有：点了就关掉这一条。 */
+  result?: ToastStackResult;
+};
+export type ToastStackItem = {
+  id: string;
+  tone?: Severity;
+  icon?: ReactNode;
+  title: ReactNode;
+  description?: ReactNode;
+  /** 停多久（毫秒）后自己关；不写取叠放层的 duration，Infinity 不自动消失。 */
+  duration?: number;
+  action?: ToastStackAction;
+};
+export type ToastStackLabels = {
+  /** 区域的读屏名（role=region 的 aria-label）。 */
+  region: string;
+  /** 每一条关闭钮的读屏名。 */
+  close: string;
+};
+/** 不受控时用 ref 拿到的方法；受控时也能用，结果经 onItemsChange 交回。 */
+export type ToastStackHandle = {
+  /** 压进一条（成为最前面的）；id 已存在就原地更新；返回 id。超过 max 时最旧的先收。 */
+  push: (item: Omit<ToastStackItem, 'id'> & {
+    id?: string;
+  }) => string;
+  dismiss: (id: string) => void;
+  clear: () => void;
+};
+export type ToastStackProps = {
+  /** Controlled list of toasts, oldest first: the last one is the front. 给了它就由调用方持有，变化经 onItemsChange 交回。 */
+  items?: ToastStackItem[];
+  /** Initial list when uncontrolled; push through the ref afterwards. 不受控的初始条目表。 */
+  defaultItems?: ToastStackItem[];
+  /** Called with the next list whenever a toast is pushed, dismissed, expires, settles into its result or is trimmed by max. */
+  onItemsChange?: (items: ToastStackItem[]) => void;
+  /** Accessible names (required; the package ships no text): region is the live region's aria-label, close names every close button. */
+  labels: ToastStackLabels;
+  /** Which corner (default bottom-right): at the bottom corners the newest sits on the window edge and older ones peek upward; at the top corners the reverse. */
+  position?: ToastPosition;
+  /** Most toasts kept (default 5); the oldest goes first. 受控时调用方给多了，只画最新的 max 条。 */
+  max?: number;
+  /** Default time on screen in ms (default 5000, Infinity never expires); an item's own duration wins. */
+  duration?: number;
+  /** How long a result state stays after its action button was clicked, in ms (default 2400). */
+  resultDuration?: number;
+  /** Force expanded or collapsed; leave it out to follow the pointer and keyboard focus (true also pauses the timers). */
+  expanded?: boolean;
+  /** Pause every timer from outside; expanded, hovered, keyboard-focused, touch-opened stacks and a hidden page (tab switched away) already pause by themselves. */
+  paused?: boolean;
+  /** Render in the document flow instead of fixed to a window corner (docs and screenshots). */
+  inline?: boolean;
+  /** Extra classes for the viewport region. */
+  className?: string;
+  /** Handle with push, dismiss and clear; works when controlled too, the result goes out through onItemsChange. */
+  ref?: Ref<ToastStackHandle>;
+};
+export declare function ToastStack({ items, defaultItems, onItemsChange, labels, position, max, duration, resultDuration, expanded: expandedProp, paused: pausedProp, inline, className, ref }: ToastStackProps): import("react").JSX.Element;
 export type CopyFailReason = 'unsupported' | 'denied' | 'render';
 /** 复制的结果：copied 写进了剪贴板；downloaded 剪贴板不行（reason 说为什么）、改成下载了文件；failed 连图都没拍出来或文字没写进去。 */
 export type CopyResult = {
