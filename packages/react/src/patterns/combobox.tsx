@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 import type { ComponentProps, ReactNode, Ref } from 'react'
 import { cn } from '../lib/cn.ts'
+import { OVERLAY_OFFSET } from '../lib/overlay-room.ts'
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '../primitives/command.tsx'
 import { Popover, PopoverContent, PopoverTrigger } from '../primitives/popover.tsx'
 import { SelectArrow, selectTriggerVariants } from '../primitives/select.tsx'
@@ -67,7 +68,7 @@ function ComboboxContent({
       data-slot="combobox-content"
       aria-label={label}
       align="start"
-      sideOffset={2}
+      sideOffset={OVERLAY_OFFSET}
       className={cn(
         'w-[max(var(--anchor-width),220px)] overflow-hidden rounded-[var(--radius-overlay)] border-(color:--k-overlay-compact-borderColor) p-0 shadow-(--k-overlay-compact-shadow)',
         className,

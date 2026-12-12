@@ -13,6 +13,7 @@ import {
 import { useContext, type ComponentProps, type ReactNode } from 'react'
 import { cn } from '../lib/cn.ts'
 import { useInlineOverlays } from '../lib/overlay.tsx'
+import { useOverflowFade } from '../lib/overlay-room.ts'
 import {
   childrenOf,
   HandlersContext,
@@ -79,7 +80,7 @@ function AlertDialogOverlay({ className, ...props }: Omit<ComponentProps<typeof 
 
 /**
  * 确认对话框本体。size：default 与 Dialog 同宽（560，OpenMarket 高级设置实测）；sm 是 320，取 shadcn alert-dialog 的 sm 尺寸（max-w-xs），
- * 给一句话就说得清的确认（删一行、撤一张单）。窄屏两档都留 12 边。
+ * 给一句话就说得清的确认（删一行、撤一张单）。窄屏两档四边都留 16（#382 浮层避让）。
  * 关闭后焦点：有触发器回触发器；由代码打开的回到打开前拿着焦点的元素（UI SDK 的 finalFocus 默认）。
  */
 function AlertDialogContent({
@@ -120,8 +121,8 @@ function AlertDialogContent({
         inline={inline || undefined}
         render={partRender(slotOf(props, 'alert-dialog-content'), 'dialog', asChild, children)}
         className={cn(
-          'k-dlg confirm k-text-body fixed top-1/2 left-1/2 z-41 flex max-h-[calc(100dvh-24px)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden',
-          size === 'sm' ? 'w-[min(320px,calc(100vw-24px))]' : 'w-[min(560px,calc(100vw-24px))]',
+          'k-dlg confirm k-text-body fixed top-1/2 left-1/2 z-41 flex max-h-[calc(100dvh-32px)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden',
+          size === 'sm' ? 'w-[min(320px,calc(100vw-32px))]' : 'w-[min(560px,calc(100vw-32px))]',
           'rounded-[var(--radius-dialog)] border bg-(--k-surface-raised-background) leading-[1.45] text-(color:--k-content-primary-foreground) outline-0',
           'shadow-(--k-overlay-dialog-shadow)',
           className,
@@ -150,6 +151,7 @@ function AlertDialogHeader({ className, ...props }: ComponentProps<'div'>) {
 function AlertDialogBody({ className, ...props }: ComponentProps<'div'>) {
   return (
     <div
+      ref={useOverflowFade<HTMLDivElement>()}
       data-slot="alert-dialog-body"
       className={cn('k-dlg-body flex min-h-0 flex-1 flex-col gap-2 overflow-auto px-6 pt-4 pb-6', className)}
       {...props}

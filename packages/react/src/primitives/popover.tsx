@@ -7,15 +7,7 @@ import {
   PopoverContent as PopoverPanel,
   PopoverTrigger as PopoverButton,
 } from '@ui-sdk/react/popover'
-import {
-  createContext,
-  useContext,
-  useState,
-  type ComponentProps,
-  type ReactNode,
-  type Ref,
-  type RefObject,
-} from 'react'
+import { createContext, useContext, useState, type ComponentProps, type ReactNode, type Ref } from 'react'
 import { cn } from '../lib/cn.ts'
 import { useInlineOverlays } from '../lib/overlay.tsx'
 import {
@@ -29,7 +21,8 @@ import {
   type CompatContent,
   useHandlerStore,
 } from '../lib/radix-compat.tsx'
-import { assignRef, useScrollDismiss } from '../lib/scroll-dismiss.ts'
+import { OVERLAY_OFFSET, useOverlayRoom } from '../lib/overlay-room.ts'
+import { AnchorContext, useAnchorRef, useDismissableOpen } from '../lib/scroll-dismiss.ts'
 import { menuContainerClass } from './menu-parts.tsx'
 
 // 弹层：跟菜单同一块材质（OpenMarket tb-interval-dropdown：圆角 overlay · 7% 白边 · 0 16 48 + 0 2 8 阴影）。三种皮肤，variant 选：
@@ -37,22 +30,12 @@ import { menuContainerClass } from './menu-parts.tsx'
 //   menu：就是菜单的容器（最小宽 180 · 内边 6 · 超高自己滚），应用里「弹出一列东西」的弹层用它，跟菜单一个样。
 //   bare：不带皮肤，只有位置、层级与入场动效；外观全由调用方的类名给（快速换品种那种自带整套样式的浮层）。
 // 行为底座是 UI SDK 的 Popover（#263 从 Radix 换来）：它渲染在顶层（top layer），不进 Portal；对外仍是 Radix 的写法（asChild、onOpenAutoFocus、onEscapeKeyDown 等），见 lib/radix-compat.tsx。
-// 锚点（触发钮或 PopoverAnchor）登记在这里，滚动即关（#125）看的是装着它的滚动容器。
-const AnchorContext = createContext<RefObject<Element | null> | null>(null)
+// 锚点（触发钮或 PopoverAnchor）登记在 lib/scroll-dismiss.ts 的 AnchorContext，滚动即关（#125）看的是装着它的滚动容器。
 // PopoverAnchor 的节点：内容按它定位（不给就按触发钮）。
 const AnchorNodeContext = createContext<{ node: Element | null; set: (node: Element | null) => void }>({
   node: null,
   set: () => {},
 })
-
-/** 把锚点节点同时交给调用方的 ref 与滚动即关的 ref。 */
-function useAnchorRef<T extends Element>(ref: Ref<T> | undefined) {
-  const anchor = useContext(AnchorContext)
-  return (node: T | null) => {
-    if (anchor) assignRef(anchor, node)
-    return assignRef(ref, node)
-  }
-}
 
 function Popover({
   open: openProp,
@@ -75,15 +58,9 @@ function Popover({
   /** The content. */
   children?: ReactNode
 }) {
-  const [uncontrolled, setUncontrolled] = useState(defaultOpen)
+  const { open, setOpen, anchor } = useDismissableOpen(openProp, defaultOpen, onOpenChange, closeOnScroll)
   const [anchorNode, setAnchorNode] = useState<Element | null>(null)
-  const open = openProp ?? uncontrolled
   const handlers = useHandlerStore()
-  const setOpen = (next: boolean) => {
-    if (openProp === undefined) setUncontrolled(next)
-    onOpenChange?.(next)
-  }
-  const anchor = useScrollDismiss<Element>(open, () => setOpen(false), closeOnScroll)
   return (
     <AnchorContext value={anchor}>
       <AnchorNodeContext value={{ node: anchorNode, set: setAnchorNode }}>
@@ -144,14 +121,16 @@ function PopoverClose({
 }
 
 const skin = {
-  panel: 'k-mat-overlay k-text-body z-50 w-72 p-3 text-(color:--k-content-body-foreground) outline-0',
+  // 放不下时限高、内部滚动，被截断的一边渐隐（#382 浮层避让）；高度取 UI SDK 写在内容上的可用高度 --available-height（已扣 16px 边距与固定栏）。
+  panel:
+    'k-mat-overlay k-fade k-text-body z-50 max-h-(--available-height) w-72 overflow-y-auto p-3 text-(color:--k-content-body-foreground) outline-0',
   menu: menuContainerClass,
   bare: 'z-50 outline-0',
 } as const
 
 /** Radix 式的内容口子（见 lib/radix-compat.tsx），加两个 Radix Popper 的选项：不再起作用，留着是为了调用方不用改。 */
 type PopoverCompat = CompatContent & {
-  /** Close when the anchor scrolls out of view; ignored (closeOnScroll on Popover decides). */
+  /** Hide while the anchor is scrolled under a sticky bar or out of view (only matters with closeOnScroll off); on by default. */
   hideWhenDetached?: boolean
   /** Whether the popover flips to stay on screen; always on. */
   avoidCollisions?: boolean
@@ -160,7 +139,7 @@ type PopoverCompat = CompatContent & {
 function PopoverContent({
   className,
   align = 'center',
-  sideOffset = 4,
+  sideOffset = OVERLAY_OFFSET,
   variant = 'panel',
   onEscapeKeyDown,
   onPointerDownOutside,
@@ -170,9 +149,10 @@ function PopoverContent({
   onCloseAutoFocus,
   forceMount,
   asChild,
-  hideWhenDetached: _hideWhenDetached,
+  hideWhenDetached = true,
   avoidCollisions: _avoidCollisions,
   children,
+  ref,
   ...props
 }: Omit<
   ComponentProps<typeof PopoverPanel>,
@@ -189,12 +169,16 @@ function PopoverContent({
   const { attach, initialFocus, finalFocus } = useFocusCompat({ onOpenAutoFocus, onCloseAutoFocus })
   const inline = useInlineOverlays()
   const { node } = useContext(AnchorNodeContext)
+  // 浮层避让（#382）：离视窗 16、扣固定栏（UI SDK 的 collisionPadding 只收一个数，取四边最大）；触发器滚进吸顶栏下面时藏起来（UI SDK 没有 hideWhenDetached，lib/overlay-room.ts 补）；
+  // 截断边渐隐挂在内容上（k-fade）。
+  const room = useOverlayRoom<HTMLDivElement>(attach, ref, undefined, { detach: hideWhenDetached, anchor: node })
   return (
     <PopoverPanel
-      ref={attach}
+      ref={room.attach}
       data-variant={variant}
       align={align}
       sideOffset={sideOffset}
+      collisionPadding={room.edge}
       anchor={node ?? undefined}
       initialFocus={initialFocus}
       finalFocus={finalFocus}

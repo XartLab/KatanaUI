@@ -10,6 +10,8 @@
 @import './theme/dialog.css';
 /* Graphite 下浮层玻璃、圆角分档、菜单与对话框留白（#130）：排在材质、菜单、对话框之后。 */
 @import './theme/graphite.css';
+/* 浮层避让（#382）：渐隐与 Dialog 标题线，排在 graphite 之后压过它的底线色。 */
+@import './theme/overlay-room.css';
 @import './theme/motion.css';
 /* 连续性：跨件的协同（触发器按住、浮层升起底层后退、图标按钮展开成菜单），排在各件动效之后。 */
 @import './theme/continuity.css';

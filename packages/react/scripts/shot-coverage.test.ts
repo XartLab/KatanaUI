@@ -8,7 +8,16 @@ import { afterAll, describe, expect, it } from 'vitest'
 // @ts-expect-error 纯 JS 脚本，没有类型声明
 import * as cov from './shot-coverage.mjs'
 
-const { browserTestPlan, changedLines, parseTests, GRAPHITE_ALL, ranAnyShot, gitDiffOf, shotExternalChanged } = cov
+const {
+  coveredBehaviorTests,
+  browserTestPlan,
+  changedLines,
+  parseTests,
+  GRAPHITE_ALL,
+  ranAnyShot,
+  gitDiffOf,
+  shotExternalChanged,
+} = cov
 const pkgDir = fileURLToPath(new URL('..', import.meta.url))
 const FILE = 'browser/x.browser.test.tsx'
 const tmps: string[] = []
@@ -348,5 +357,27 @@ describe('截图本地也不写基线（#345）', () => {
     expect(base.update).toBe('none')
     const { default: browserConfig } = await import('../vitest.browser.config.ts')
     expect(browserConfig.test?.update).toBe('none')
+  })
+})
+
+describe('coveredBehaviorTests：改了浮层避让的源，只波及它的几何测试', () => {
+  it('改 lib/overlay-room.ts：只有 overlay-room 那一个文件', () => {
+    expect(coveredBehaviorTests(['src/lib/overlay-room.ts'])).toEqual(['browser/overlay-room.browser.test.tsx'])
+  })
+
+  it('改接线的浮层件、主题样式、Toast、气泡：同一个文件，且不重复', () => {
+    expect(
+      coveredBehaviorTests([
+        'src/primitives/popover.tsx',
+        'src/primitives/select.tsx',
+        'src/katana/toast.tsx',
+        'src/theme/overlay-room.css',
+        'src/lib/chart/chart-kit/lcd-tooltip.tsx',
+      ]),
+    ).toEqual(['browser/overlay-room.browser.test.tsx'])
+  })
+
+  it('不相干的文件：什么也不波及', () => {
+    expect(coveredBehaviorTests(['src/primitives/button.tsx', 'src/lib/cn.ts', 'gallery/decisions.tsx'])).toEqual([])
   })
 })

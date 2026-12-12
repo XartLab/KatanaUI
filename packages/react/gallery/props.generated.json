@@ -11852,7 +11852,7 @@
           "name": "hideWhenDetached",
           "type": "boolean",
           "required": false,
-          "description": "Close when the anchor scrolls out of view; ignored (closeOnScroll on Popover decides)."
+          "description": "Hide while the anchor is scrolled under a sticky bar or out of view (only matters with closeOnScroll off); on by default."
         },
         {
           "name": "avoidCollisions",
@@ -21122,7 +21122,15 @@
     "DropdownMenu": {
       "kind": "component",
       "source": "src/primitives/dropdown-menu.tsx",
-      "props": []
+      "props": [
+        {
+          "name": "closeOnScroll",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Closes the menu when the page or a container holding its trigger scrolls."
+        }
+      ]
     },
     "DropdownMenuCheckboxItem": {
       "kind": "component",
@@ -50161,7 +50169,8 @@
           "name": "hideWhenDetached",
           "type": "boolean",
           "required": false,
-          "description": "Close when the anchor scrolls out of view; ignored (closeOnScroll on Popover decides)."
+          "default": "true",
+          "description": "Hide while the anchor is scrolled under a sticky bar or out of view (only matters with closeOnScroll off); on by default."
         },
         {
           "name": "avoidCollisions",
@@ -75374,7 +75383,15 @@
     "TooltipContent": {
       "kind": "component",
       "source": "src/primitives/tooltip.tsx",
-      "props": []
+      "props": [
+        {
+          "name": "arrow",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Draw a small arrow pointing at the trigger's center; it stays on the center when the tooltip is shifted to fit (#382)."
+        }
+      ]
     },
     "TooltipProvider": {
       "kind": "component",

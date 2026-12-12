@@ -250,7 +250,7 @@ export function FundingRate({
                 <span className="k-plot-cross" data-slot="funding-cross" style={{ left: pct(plot.xAt(active)) }} />
                 <LcdTooltip
                   style={{ left: pct(plot.xAt(active)), top: 0 }}
-                  side={active > (count - 1) / 2 ? 'left' : 'right'}
+                  side="auto"
                   title={tipTitle(active)}
                   rows={[{ key: 'rate', label: rowName, value: rateText(slots[active]!.rate) }]}
                 />

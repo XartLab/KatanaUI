@@ -8,6 +8,7 @@ import {
 } from '@ui-sdk/react/hover-card'
 import type { ComponentProps, ReactNode } from 'react'
 import { cn } from '../lib/cn.ts'
+import { OVERLAY_OFFSET, useOverlayRoom } from '../lib/overlay-room.ts'
 import { childrenOf, partRender, slotOf } from '../lib/radix-compat.tsx'
 
 // 悬停卡：指针停在触发器上（或键盘焦点到了它）弹出的一小块补充信息，跟弹层同一块材质；入场跟弹层一样从触发处轻升（theme/motion.css）。
@@ -46,16 +47,22 @@ function HoverCardTrigger({
 function HoverCardContent({
   className,
   align = 'center',
-  sideOffset = 8,
+  sideOffset = OVERLAY_OFFSET,
+  ref,
   ...props
 }: Omit<ComponentProps<typeof HoverCardPanel>, 'render'>) {
+  // 浮层避让（#382）：离视窗 16、扣固定栏（UI SDK 的 collisionPadding 只收一个数，取四边最大）、触发器滚进吸顶栏下面时藏起来（lib/overlay-room.ts 补）；
+  // 超高限在可用高度里、内部滚动、截断边渐隐。
+  const room = useOverlayRoom<HTMLDivElement>(ref, undefined, undefined, { detach: true })
   return (
     <HoverCardPanel
+      ref={room.attach}
       align={align}
       sideOffset={sideOffset}
+      collisionPadding={room.edge}
       render={partRender(slotOf(props, 'hover-card-content'), 'div')}
       className={cn(
-        'k-mat-overlay k-text-body z-50 w-64 p-3 text-(color:--k-content-body-foreground) outline-0',
+        'k-mat-overlay k-fade k-text-body z-50 max-h-(--available-height) w-64 overflow-y-auto p-3 text-(color:--k-content-body-foreground) outline-0',
         className,
       )}
       {...props}

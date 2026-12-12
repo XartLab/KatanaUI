@@ -33,7 +33,7 @@ Popover 加 Command 拼出来：触发器跟单选下拉一个样，打开后焦
 | `onCloseAutoFocus` | `(event: Event) => void` | — | Called when focus returns on close; preventDefault keeps focus where it is. |
 | `forceMount` | `true` | — | Keep the content in the page while closed (hidden). |
 | `asChild` | `boolean` | — | Merge the content's props onto its only child. |
-| `hideWhenDetached` | `boolean` | — | Close when the anchor scrolls out of view; ignored (closeOnScroll on Popover decides). |
+| `hideWhenDetached` | `boolean` | — | Hide while the anchor is scrolled under a sticky bar or out of view (only matters with closeOnScroll off); on by default. |
 | `avoidCollisions` | `boolean` | — | Whether the popover flips to stay on screen; always on. |
 | `variant` | `keyof typeof skin` | — | Skin of the popup. |
 | `children` | `ReactNode` | — | The content. |
