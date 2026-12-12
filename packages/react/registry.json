@@ -1179,8 +1179,8 @@
       "type": "registry:lib",
       "title": "Motion",
       "description": "三条弹簧参数（snappy、gentle、settle），给 motion/react 用。",
-      "dependencies": [
-        "@katana-ui/tokens@0.6.0"
+      "registryDependencies": [
+        "@katana/motion-driver"
       ],
       "files": [
         {
@@ -1297,22 +1297,6 @@
           "path": "src/lib/slot-name.ts",
           "type": "registry:lib",
           "target": "~/src/katana/ui/lib/slot-name.ts"
-        }
-      ]
-    },
-    {
-      "name": "spring",
-      "type": "registry:lib",
-      "title": "Spring",
-      "description": "把三条弹簧的停止阈值收到 0.001，给 scale、opacity、pathLength 这类 0 到 1 的量用。",
-      "registryDependencies": [
-        "@katana/motion"
-      ],
-      "files": [
-        {
-          "path": "src/lib/spring.ts",
-          "type": "registry:lib",
-          "target": "~/src/katana/ui/lib/spring.ts"
         }
       ]
     },
@@ -1657,13 +1641,13 @@
       "title": "Motion Driver",
       "description": "动效驱动层（#409）：全库一个可注入的时钟（raf / manual，step / seek），anime.js 5、GSAP、dotLottie、motion 都由它推；动效令牌导出成各引擎的缓动与时长；同一属性只归一家引擎的运行时检查；减少动态效果统一落终态；轨迹测试工具。",
       "dependencies": [
+        "@katana-ui/tokens@0.6.0",
         "@lottiefiles/dotlottie-web@0.83.2",
         "animejs@5.0.1",
         "gsap@3.15.1",
         "motion@15.0.2"
       ],
       "registryDependencies": [
-        "@katana/motion",
         "@katana/motion-preference"
       ],
       "files": [
@@ -1905,7 +1889,8 @@
       "registryDependencies": [
         "@katana/cn",
         "@katana/delayed-flag",
-        "@katana/focus"
+        "@katana/focus",
+        "@katana/motion"
       ],
       "files": [
         {
@@ -2304,8 +2289,7 @@
         "@katana/cn",
         "@katana/focus",
         "@katana/legacy-attrs",
-        "@katana/motion",
-        "@katana/spring"
+        "@katana/motion"
       ],
       "files": [
         {
@@ -2874,7 +2858,6 @@
         "@katana/cn",
         "@katana/motion",
         "@katana/num",
-        "@katana/spring",
         "@katana/text-measure"
       ],
       "files": [
@@ -2895,6 +2878,7 @@
       ],
       "registryDependencies": [
         "@katana/cn",
+        "@katana/motion",
         "@katana/symbol-mark"
       ],
       "files": [
@@ -2915,7 +2899,8 @@
       ],
       "registryDependencies": [
         "@katana/cn",
-        "@katana/focus"
+        "@katana/focus",
+        "@katana/motion"
       ],
       "files": [
         {
@@ -2935,7 +2920,8 @@
       ],
       "registryDependencies": [
         "@katana/cn",
-        "@katana/focus"
+        "@katana/focus",
+        "@katana/motion"
       ],
       "files": [
         {
@@ -2956,7 +2942,8 @@
       ],
       "registryDependencies": [
         "@katana/cn",
-        "@katana/focus"
+        "@katana/focus",
+        "@katana/motion"
       ],
       "files": [
         {
@@ -3042,8 +3029,7 @@
         "@katana/cn",
         "@katana/code-highlight",
         "@katana/focus",
-        "@katana/motion",
-        "@katana/spring"
+        "@katana/motion"
       ],
       "files": [
         {
@@ -3098,8 +3084,7 @@
       "registryDependencies": [
         "@katana/cn",
         "@katana/motion",
-        "@katana/notification-bell",
-        "@katana/spring"
+        "@katana/notification-bell"
       ],
       "files": [
         {
@@ -3183,7 +3168,8 @@
         "motion@15.0.2"
       ],
       "registryDependencies": [
-        "@katana/cn"
+        "@katana/cn",
+        "@katana/motion"
       ],
       "files": [
         {
@@ -3203,7 +3189,8 @@
       ],
       "registryDependencies": [
         "@katana/cn",
-        "@katana/focus"
+        "@katana/focus",
+        "@katana/motion"
       ],
       "files": [
         {
@@ -3278,7 +3265,8 @@
       ],
       "registryDependencies": [
         "@katana/cn",
-        "@katana/focus"
+        "@katana/focus",
+        "@katana/motion"
       ],
       "files": [
         {
@@ -3519,7 +3507,7 @@
         "@katana/cn",
         "@katana/dot-matrix",
         "@katana/matrix-orb-model",
-        "@katana/motion"
+        "@katana/motion-driver"
       ],
       "files": [
         {
@@ -3581,8 +3569,7 @@
         "@katana/cn",
         "@katana/focus",
         "@katana/live",
-        "@katana/motion",
-        "@katana/spring"
+        "@katana/motion"
       ],
       "files": [
         {
@@ -3601,7 +3588,8 @@
         "motion@15.0.2"
       ],
       "registryDependencies": [
-        "@katana/cn"
+        "@katana/cn",
+        "@katana/motion"
       ],
       "files": [
         {
@@ -3657,7 +3645,8 @@
       ],
       "registryDependencies": [
         "@katana/cn",
-        "@katana/focus"
+        "@katana/focus",
+        "@katana/motion"
       ],
       "files": [
         {
@@ -3715,7 +3704,8 @@
       ],
       "registryDependencies": [
         "@katana/cn",
-        "@katana/focus"
+        "@katana/focus",
+        "@katana/motion"
       ],
       "files": [
         {
@@ -3734,7 +3724,8 @@
         "motion@15.0.2"
       ],
       "registryDependencies": [
-        "@katana/cn"
+        "@katana/cn",
+        "@katana/motion"
       ],
       "files": [
         {
@@ -3805,8 +3796,7 @@
       "registryDependencies": [
         "@katana/cn",
         "@katana/motion",
-        "@katana/severity",
-        "@katana/spring"
+        "@katana/severity"
       ],
       "files": [
         {
@@ -3844,7 +3834,6 @@
         "@katana/cn",
         "@katana/focus",
         "@katana/motion",
-        "@katana/spring",
         "@katana/step-player-model"
       ],
       "files": [
@@ -3942,8 +3931,7 @@
         "@katana/cn",
         "@katana/focus",
         "@katana/hover-intent",
-        "@katana/motion",
-        "@katana/spring"
+        "@katana/motion"
       ],
       "files": [
         {
@@ -3967,8 +3955,7 @@
         "@katana/cn",
         "@katana/field",
         "@katana/focus",
-        "@katana/motion",
-        "@katana/spring"
+        "@katana/motion"
       ],
       "files": [
         {
@@ -4149,8 +4136,7 @@
       "registryDependencies": [
         "@katana/cn",
         "@katana/focus",
-        "@katana/motion",
-        "@katana/spring"
+        "@katana/motion"
       ],
       "files": [
         {
@@ -4170,7 +4156,8 @@
       ],
       "registryDependencies": [
         "@katana/cn",
-        "@katana/focus"
+        "@katana/focus",
+        "@katana/motion"
       ],
       "files": [
         {
@@ -4205,8 +4192,7 @@
         "@katana/cn",
         "@katana/duration-picker-model",
         "@katana/focus",
-        "@katana/motion",
-        "@katana/spring"
+        "@katana/motion"
       ],
       "files": [
         {
@@ -4246,7 +4232,8 @@
       ],
       "registryDependencies": [
         "@katana/cn",
-        "@katana/focus"
+        "@katana/focus",
+        "@katana/motion"
       ],
       "files": [
         {
@@ -4547,8 +4534,7 @@
         "@katana/focus",
         "@katana/input",
         "@katana/motion",
-        "@katana/password-input-model",
-        "@katana/spring"
+        "@katana/password-input-model"
       ],
       "files": [
         {
@@ -4847,7 +4833,6 @@
         "@katana/cn",
         "@katana/focus",
         "@katana/motion",
-        "@katana/spring",
         "@katana/task-list-model"
       ],
       "files": [
@@ -4903,7 +4888,8 @@
       ],
       "registryDependencies": [
         "@katana/cn",
-        "@katana/focus"
+        "@katana/focus",
+        "@katana/motion"
       ],
       "files": [
         {
@@ -5935,8 +5921,7 @@
         "@katana/collapsible",
         "@katana/continuity",
         "@katana/hold-to-confirm",
-        "@katana/motion",
-        "@katana/spring"
+        "@katana/motion"
       ],
       "files": [
         {
@@ -5959,8 +5944,7 @@
         "@katana/button",
         "@katana/cn",
         "@katana/focus",
-        "@katana/motion",
-        "@katana/spring"
+        "@katana/motion"
       ],
       "files": [
         {
@@ -5982,8 +5966,7 @@
       "registryDependencies": [
         "@katana/button",
         "@katana/cn",
-        "@katana/motion",
-        "@katana/spring"
+        "@katana/motion"
       ],
       "files": [
         {
@@ -6006,8 +5989,7 @@
         "@katana/cn",
         "@katana/focus",
         "@katana/motion",
-        "@katana/severity",
-        "@katana/spring"
+        "@katana/severity"
       ],
       "files": [
         {
@@ -6042,8 +6024,7 @@
       "registryDependencies": [
         "@katana/button",
         "@katana/cn",
-        "@katana/motion",
-        "@katana/spring"
+        "@katana/motion"
       ],
       "files": [
         {
@@ -6095,8 +6076,7 @@
         "@katana/ai-diff-model",
         "@katana/button",
         "@katana/cn",
-        "@katana/motion",
-        "@katana/spring"
+        "@katana/motion"
       ],
       "files": [
         {
@@ -6140,8 +6120,7 @@
         "@katana/ai-prompt-model",
         "@katana/button",
         "@katana/cn",
-        "@katana/motion",
-        "@katana/spring"
+        "@katana/motion"
       ],
       "files": [
         {
@@ -6210,7 +6189,6 @@
         "@katana/ai-response-model",
         "@katana/cn",
         "@katana/motion",
-        "@katana/spring",
         "@katana/web-search"
       ],
       "files": [
@@ -6232,8 +6210,7 @@
       "registryDependencies": [
         "@katana/button",
         "@katana/cn",
-        "@katana/motion",
-        "@katana/spring"
+        "@katana/motion"
       ],
       "files": [
         {
@@ -6255,8 +6232,7 @@
         "@katana/ai-task-model",
         "@katana/cn",
         "@katana/motion",
-        "@katana/severity",
-        "@katana/spring"
+        "@katana/severity"
       ],
       "files": [
         {
@@ -6293,8 +6269,7 @@
         "@katana/collapsible",
         "@katana/focus",
         "@katana/motion",
-        "@katana/severity",
-        "@katana/spring"
+        "@katana/severity"
       ],
       "files": [
         {
@@ -6532,8 +6507,7 @@
       ],
       "registryDependencies": [
         "@katana/cn",
-        "@katana/motion",
-        "@katana/spring"
+        "@katana/motion"
       ],
       "files": [
         {
@@ -7022,8 +6996,7 @@
       ],
       "registryDependencies": [
         "@katana/cn",
-        "@katana/motion",
-        "@katana/spring"
+        "@katana/motion"
       ],
       "files": [
         {
@@ -7063,8 +7036,7 @@
       ],
       "registryDependencies": [
         "@katana/cn",
-        "@katana/motion",
-        "@katana/spring"
+        "@katana/motion"
       ],
       "files": [
         {
@@ -7101,8 +7073,7 @@
       "registryDependencies": [
         "@katana/cn",
         "@katana/motion",
-        "@katana/motion-shared",
-        "@katana/spring"
+        "@katana/motion-shared"
       ],
       "files": [
         {
@@ -7144,8 +7115,7 @@
       "registryDependencies": [
         "@katana/cn",
         "@katana/motion",
-        "@katana/motion-shared",
-        "@katana/spring"
+        "@katana/motion-shared"
       ],
       "files": [
         {
@@ -7183,8 +7153,7 @@
       "registryDependencies": [
         "@katana/cn",
         "@katana/motion",
-        "@katana/motion-shared",
-        "@katana/spring"
+        "@katana/motion-shared"
       ],
       "files": [
         {
@@ -7222,8 +7191,7 @@
       "registryDependencies": [
         "@katana/cn",
         "@katana/motion",
-        "@katana/motion-shared",
-        "@katana/spring"
+        "@katana/motion-shared"
       ],
       "files": [
         {
@@ -7243,8 +7211,7 @@
       ],
       "registryDependencies": [
         "@katana/cn",
-        "@katana/motion",
-        "@katana/spring"
+        "@katana/motion"
       ],
       "files": [
         {
@@ -7265,8 +7232,7 @@
       "registryDependencies": [
         "@katana/cn",
         "@katana/focus",
-        "@katana/motion",
-        "@katana/spring"
+        "@katana/motion"
       ],
       "files": [
         {
@@ -7287,8 +7253,7 @@
       "registryDependencies": [
         "@katana/cn",
         "@katana/fine-pointer",
-        "@katana/motion",
-        "@katana/spring"
+        "@katana/motion"
       ],
       "files": [
         {
@@ -7367,8 +7332,7 @@
       "registryDependencies": [
         "@katana/cn",
         "@katana/fine-pointer",
-        "@katana/motion",
-        "@katana/spring"
+        "@katana/motion"
       ],
       "files": [
         {
@@ -10913,8 +10877,7 @@
         "@katana/cn",
         "@katana/field",
         "@katana/input",
-        "@katana/motion",
-        "@katana/spring"
+        "@katana/motion"
       ],
       "files": [
         {

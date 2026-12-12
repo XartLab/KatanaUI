@@ -18970,8 +18970,7 @@
           "name": "bounce",
           "type": "number",
           "required": false,
-          "default": "DEFAULT_BOUNCE",
-          "description": "Spring bounce of the morph, 0 to 1."
+          "description": "Deprecated and ignored: the morph runs on the snappy token curve (#415)."
         },
         {
           "name": "className",
@@ -19007,7 +19006,7 @@
           "name": "bounce",
           "type": "number",
           "required": false,
-          "description": "Spring bounce of the morph, 0 to 1."
+          "description": "Deprecated and ignored: the morph runs on the snappy token curve (#415)."
         },
         {
           "name": "className",

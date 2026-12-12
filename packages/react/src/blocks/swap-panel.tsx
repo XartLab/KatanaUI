@@ -6,7 +6,6 @@ import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { cn } from '../lib/cn.ts'
 import { snappy } from '../lib/motion.ts'
-import { unit } from '../lib/spring.ts'
 import { Button } from '../primitives/button.tsx'
 import { FieldError } from '../primitives/field.tsx'
 import { inputVariants } from '../primitives/input.tsx'
@@ -74,7 +73,7 @@ function RollingFigure({ value }: { value: string }) {
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -12 }}
-          transition={unit(snappy)}
+          transition={snappy}
         >
           {value}
         </motion.span>
@@ -276,7 +275,7 @@ export function SwapPanel({
             }}
           >
             {/* 转的是图标不是按钮：按钮是圆的，转它什么也看不出。 */}
-            <motion.span animate={{ rotate: flipped ? 180 : 0 }} transition={unit(snappy)} className="flex">
+            <motion.span animate={{ rotate: flipped ? 180 : 0 }} transition={snappy} className="flex">
               <ArrowLeftRight aria-hidden="true" />
             </motion.span>
           </Button>

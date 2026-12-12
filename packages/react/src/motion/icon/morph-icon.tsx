@@ -4,7 +4,6 @@
 import { motion } from 'motion/react'
 import { cn } from '../../lib/cn.ts'
 import { snappy } from '../../lib/motion.ts'
-import { unit } from '../../lib/spring.ts'
 
 export const MORPH_ICON_VARIANTS = ['sidebar', 'list', 'grid', 'compact', 'menu', 'search', 'play', 'check'] as const
 
@@ -13,7 +12,7 @@ export type MorphIconVariant = (typeof MORPH_ICON_VARIANTS)[number]
 const DEFAULT_SIZE = 16
 const DEFAULT_STROKE_WIDTH = 2
 // 形状与线条的移动统一用令牌 snappy（原件的 ease-in-out quint 0.645 0.045 0.355 1 已收归令牌，#356）。
-// snappy 的阻尼比约 0.93，几乎无过冲，线条不会冲出 24 × 24 的框。透明度与 pathLength 是 0 到 1 的量，包 unit。
+// 线条按 snappy 令牌曲线变形（不过冲，线条不会冲出 24 × 24 的框，#415）。
 type Transition = typeof snappy
 
 const SidebarGlyph = ({ active, transition }: { active: boolean; transition: Transition }) => (
@@ -200,7 +199,7 @@ export function MorphIcon({
   /** Extra class name on the svg. */
   className?: string
 }) {
-  const transition: Transition = unit(snappy)
+  const transition: Transition = snappy
   return (
     <svg
       data-slot="morph-icon"

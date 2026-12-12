@@ -6,7 +6,7 @@ import { animate as rawAnime } from 'animejs/animation'
 import { animate as motionAnimate } from 'motion'
 import { afterEach, beforeEach, describe, expect, test } from 'vite-plus/test'
 import { LOTTIE_SQUARE } from '../gallery/lottie-square.ts'
-import { hover } from '../src/lib/motion.ts'
+import { hover, settle } from '../src/lib/motion.ts'
 import { animeAnimate } from '../src/lib/motion-driver/anime.ts'
 import { FRAME_MS, type MotionClock } from '../src/lib/motion-driver/clock.ts'
 import { connectAllEngines, freezeMotion, resumeMotion, stepMotion } from '../src/lib/motion-driver/control.ts'
@@ -116,11 +116,23 @@ describe('轨迹：各引擎跟同一个时钟、读同一套令牌', () => {
   test('motion（manual timing）：hover 令牌，x 从 0 到 100', async () => {
     const frame = await mount(<div style={{ width: 20, height: 20, background: 'var(--accent)' }} />)
     const box = frame.firstElementChild as HTMLElement
-    const controls = motionAnimate(box, { x: 100 }, { duration: hover.duration, ease: [...hover.ease] })
+    const controls = motionAnimate(box, { x: 100 }, hover)
     const token = MOTION_TOKENS.hover
     const samples = traceTrajectory(clock, () => readFrame(box), token.ms + 3 * FRAME_MS)
     const bad = compareTrajectory(samples, (t) => ({ x: 100 * token.ease(clamp01(t / token.ms)) }))
     expect(bad, report(bad)).toEqual([])
+    controls.stop()
+  })
+
+  test('motion（#415）：lib/motion.ts 的 settle 就是令牌曲线，x 从 0 到 100 逐帧对上（不再是物理弹簧）', async () => {
+    const frame = await mount(<div style={{ width: 20, height: 20, background: 'var(--accent)' }} />)
+    const box = frame.firstElementChild as HTMLElement
+    const controls = motionAnimate(box, { x: 100 }, settle)
+    const token = MOTION_TOKENS.settle
+    const samples = traceTrajectory(clock, () => readFrame(box), token.ms + 3 * FRAME_MS)
+    const bad = compareTrajectory(samples, (t) => ({ x: 100 * token.ease(clamp01(t / token.ms)) }))
+    expect(bad, report(bad)).toEqual([])
+    expect(samples.at(-1)!.x).toBe(100)
     controls.stop()
   })
 
@@ -238,5 +250,40 @@ describe('属性归属与定格', () => {
     expect(readFrame(g).x).toBeGreaterThan(stepped)
     // 继续之后不跳：定格的 250ms 没被补上（100ms 墙上时间走不完剩下的路）。
     expect(readFrame(g).x).toBeLessThan(100)
+  })
+})
+
+describe('motion 定格后继续接上时间（#415）', () => {
+  test('定格中开始的 motion 动画：墙上时间过去不动，继续后从定格处接着走，不跳到墙上时间的位置；再定格再继续也一样', async () => {
+    const frame = await mount(<div style={{ width: 20, height: 20 }} />)
+    const box = frame.firstElementChild as HTMLElement
+    const token = MOTION_TOKENS.settle
+    const model = (t: number) => ({ x: 100 * token.ease(clamp01(t / token.ms)) })
+    const start = clock.now()
+    const onModel = (x: number) => compareTrajectory([{ ...readFrame(box), x, t: clock.now() - start }], model)
+    const controls = motionAnimate(box, { x: 100 }, settle)
+    for (let i = 0; i < 6; i++) clock.step()
+    const atFreeze = readFrame(box).x
+    expect(onModel(atFreeze)).toEqual([])
+    // 定格 500ms：比整段 settle（783ms）剩下的大半还长，回 raf 时若读墙上时间就会跳到接近终点。
+    await new Promise((r) => setTimeout(r, 500))
+    expect(readFrame(box).x).toBe(atFreeze)
+    for (const round of [0, 1]) {
+      const before = clock.now()
+      const x0 = readFrame(box).x
+      const started = performance.now()
+      clock.auto()
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
+      const x1 = readFrame(box).x
+      const wall = performance.now() - started
+      clock.manual()
+      // 时钟只走了这两帧的墙上时间，motion 画出来的跟模型在时钟时间上对得上：没有补上定格的那段墙上时间。
+      expect(clock.now() - before, `第 ${round} 轮：时钟走的不超过真实过去的时间`).toBeLessThanOrEqual(wall + 1)
+      expect(x1, `第 ${round} 轮：继续后接着走`).toBeGreaterThan(x0)
+      expect(onModel(x1), `第 ${round} 轮：位置等于模型在时钟时间上的值，没跳`).toEqual([])
+      await new Promise((r) => setTimeout(r, 400))
+      expect(readFrame(box).x, `第 ${round} 轮：再定格也停得住`).toBe(x1)
+    }
+    controls.stop()
   })
 })

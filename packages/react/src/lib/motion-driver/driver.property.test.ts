@@ -8,13 +8,23 @@ import { cubicBezier as animeBezier } from 'animejs/easings/cubic-bezier'
 import { cubicBezier as motionBezier } from 'motion'
 import { describe, expect, it } from 'vite-plus/test'
 import tokensJson from '@katana-ui/tokens/tokens.json' with { type: 'json' }
+import springs from '@katana-ui/tokens/motion.tokens.json' with { type: 'json' }
 import { createClock, FRAME_MS, type FrameSource } from './clock.ts'
-import { cubicBezierEase } from './curves.ts'
+import { carryCurve, cubicBezierEase } from './curves.ts'
 import { lottieFrameAt } from './lottie.ts'
 import { createOwnership, ownedProperty, OwnershipError } from './ownership.ts'
-import { MOTION_TOKENS, staggerMs, toAnime, toCss, toGsap } from './tokens.ts'
+import {
+  carryGenerator,
+  MOTION_TOKENS,
+  staggerMs,
+  toAnime,
+  toCss,
+  toGsap,
+  toMotion,
+  type MotionTokenName,
+} from './tokens.ts'
 import { compareTrajectory, type FrameSample } from './trajectory.ts'
-import { staggerDelay } from '../motion.ts'
+import { exit, gentle, hover, settle, snappy, staggerDelay } from '../motion.ts'
 
 const RUNS = Number(process.env.FC_RUNS ?? 200)
 const SEED = process.env.FC_SEED === undefined ? undefined : Number(process.env.FC_SEED)
@@ -259,6 +269,140 @@ describe('令牌导出：前后数值一致', () => {
       fc.property(fc.integer({ min: -5, max: 100 }), fc.boolean(), (i, reduce) => {
         expect(staggerMs(i, reduce)).toBe(Math.round(staggerDelay(i, reduce) * 1000))
       }),
+      params,
+    )
+  })
+})
+
+const NAMES = ['snappy', 'gentle', 'settle', 'exit', 'hover'] as const
+const nameArb = fc.constantFrom<MotionTokenName>(...NAMES)
+const pos = fc.double({ min: -500, max: 500, noNaN: true })
+const speed = fc.double({ min: -5000, max: 5000, noNaN: true })
+
+describe('令牌曲线一处定义（#415）：motion 与 anime / GSAP / CSS 同一条', () => {
+  it('lib/motion.ts 的五个导出与驱动层令牌同一个时长、同一条曲线', () => {
+    const exports = { snappy, gentle, settle, exit, hover }
+    for (const name of NAMES) {
+      const token = MOTION_TOKENS[name]
+      expect(exports[name].type).toBe('tween')
+      expect(exports[name].duration).toBe(token.s)
+      expect(toMotion(name).duration).toBe(toGsap(name).duration)
+      expect(toMotion(name).duration * 1000).toBe(toAnime(name).duration)
+    }
+    for (const name of ['snappy', 'gentle', 'settle'] as const) {
+      expect(exports[name].ease).toBe(MOTION_TOKENS[name].ease)
+      expect(toMotion(name).ease).toBe(toAnime(name).ease)
+    }
+    // exit / hover 给 motion 的是 cubic-bezier 四元组（交给 WAAPI 时原样成 cubic-bezier），与令牌的 CSS 写法一字不差。
+    for (const name of ['exit', 'hover'] as const)
+      expect(`cubic-bezier(${exports[name].ease.join(', ')})`).toBe(MOTION_TOKENS[name].css)
+  })
+
+  it('性质：起点速度为 0 时，接速度的曲线就是令牌曲线本身（任意起止）', () => {
+    fc.assert(
+      fc.property(nameArb, pos, pos, fc.double({ min: 0, max: 1, noNaN: true }), (name, from, to, u) => {
+        const token = MOTION_TOKENS[name]
+        const at = carryCurve(token.ease, token.s, from, to)
+        expect(at(u * token.s)).toBeCloseTo(from + (to - from) * token.ease(u), 9)
+      }),
+      params,
+    )
+  })
+
+  it('速度项的阶数取自 motion.tokens.json 的阻尼：起点减速度 2k·v0/T 等于弹簧的 阻尼/质量 × v0', () => {
+    for (const name of ['snappy', 'gentle', 'settle'] as const) {
+      const { damping, mass } = springs[name]
+      const token = MOTION_TOKENS[name]
+      expect((2 * token.carryK) / token.s).toBeCloseTo(damping / mass, 9)
+    }
+    expect(MOTION_TOKENS.exit.carryK).toBe(MOTION_TOKENS.snappy.carryK)
+    expect(MOTION_TOKENS.hover.carryK).toBe(MOTION_TOKENS.snappy.carryK)
+  })
+
+  it('性质：每帧都换目标（跟手）时不会越追越晃：阶跃后过冲不超过 2%，最后落在目标', () => {
+    fc.assert(
+      fc.property(nameArb, fc.double({ min: 10, max: 500, noNaN: true }), (name, target) => {
+        const generator = carryGenerator(name)
+        let x = 0
+        let v = 0
+        let peak = 0
+        for (let i = 0; i < 200; i++) {
+          const g = generator({ keyframes: [x, target], velocity: v })
+          const next = g.next(FRAME_MS).value
+          // 速度照 motion 的取法：这一刻往前 5ms 的差分（motion-dom 的 calcGeneratorVelocity）。
+          v = ((next - g.next(FRAME_MS - 5).value) / 5) * 1000
+          x = next
+          peak = Math.max(peak, x)
+        }
+        expect(peak).toBeLessThanOrEqual(target * 1.02)
+        expect(Math.abs(x - target)).toBeLessThanOrEqual(target * 1e-3)
+      }),
+      params,
+    )
+  })
+
+  it('性质：两端落在起止点；起点速度 = v0 + 令牌起点斜率；终点处附加项的斜率归零', () => {
+    fc.assert(
+      fc.property(nameArb, pos, pos, speed, (name, from, to, v0) => {
+        const token = MOTION_TOKENS[name]
+        const T = token.s
+        const at = carryCurve(token.ease, T, from, to, v0, token.carryK)
+        const base = carryCurve(token.ease, T, from, to)
+        expect(at(0)).toBe(from)
+        expect(at(T)).toBe(to)
+        const h = 1e-6
+        const slope = (f: (t: number) => number, t: number) => (f(t + h) - f(t)) / h
+        expect(Math.abs(slope(at, 0) - slope(base, 0) - v0)).toBeLessThanOrEqual(Math.abs(v0) * 1e-4 + 1e-6)
+        const tail = (t: number) => at(t) - base(t)
+        expect(Math.abs((tail(T - h) - tail(T - 2 * h)) / h)).toBeLessThanOrEqual(Math.abs(v0) * 1e-4 + 1e-6)
+      }),
+      params,
+    )
+  })
+
+  it('性质：motion 生成器逐毫秒等于 carryCurve；交给 WAAPI 的进度曲线从静止起等于令牌曲线', () => {
+    fc.assert(
+      fc.property(nameArb, pos, pos, speed, fc.double({ min: 0, max: 1.2, noNaN: true }), (name, from, to, v0, u) => {
+        const token = MOTION_TOKENS[name]
+        const generator = carryGenerator(name)
+        const g = generator({ keyframes: [from, to], velocity: v0 })
+        expect(g.calculatedDuration).toBe(token.ms)
+        const t = u * token.ms
+        const want = t >= token.ms ? to : carryCurve(token.ease, token.s, from, to, v0, token.carryK)(t / 1000)
+        expect(g.next(t).value).toBeCloseTo(want, 9)
+        expect(g.next(t).done).toBe(t >= token.ms)
+        const options = generator.applyToOptions!({ keyframes: [from, to], velocity: 0 } as never) as {
+          ease: (p: number) => number
+          duration: number
+        }
+        expect(options.duration).toBe(token.ms)
+        const p = Math.min(1, u)
+        expect(options.ease(p)).toBeCloseTo(p >= 1 ? 1 : token.ease(p), 9)
+      }),
+      params,
+    )
+  })
+
+  it('性质：中途掉头时位置连续、速度接上（弹簧导出的三条起点斜率近 0，所以差只有令牌起点斜率那一点）', () => {
+    fc.assert(
+      fc.property(
+        fc.constantFrom<MotionTokenName>('snappy', 'gentle', 'settle'),
+        fc.double({ min: 20, max: 500, noNaN: true }),
+        fc.double({ min: 0.1, max: 0.9, noNaN: true }),
+        (name, distance, cut) => {
+          const token = MOTION_TOKENS[name]
+          const first = carryGenerator(name)({ keyframes: [0, distance] })
+          const t0 = cut * token.ms
+          const here = first.next(t0).value
+          const v = ((first.next(t0).value - first.next(t0 - 0.05).value) / 0.05) * 1000
+          const back = carryGenerator(name)({ keyframes: [here, 0], velocity: v })
+          expect(back.next(0).value).toBe(here)
+          const vBack = ((back.next(0.05).value - back.next(0).value) / 0.05) * 1000
+          // 令牌曲线的起点斜率（积分第一步）给的速度，按位移算：
+          const startSlope = (token.ease(1e-4) / 1e-4) * (here / token.s)
+          expect(Math.abs(vBack - v)).toBeLessThanOrEqual(startSlope + Math.abs(v) * 0.02 + 1 + 1e-6)
+        },
+      ),
       params,
     )
   })

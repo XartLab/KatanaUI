@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// 动效驱动层的曲线（#409）：把令牌里的两种曲线算成「进度 → 位置」的函数，各引擎拿同一个函数用，不各用各的近似。
+// 动效驱动层的曲线（#409）：把令牌里的两种曲线算成「进度 → 位置」的函数，各引擎（含 motion，#415）拿同一个函数用，不各用各的近似。
 // 弹簧的积分与 @katana-ui/tokens 的 scripts/sync-tokens.mjs 一模一样（步长 1/600 秒、到位判据 |x-1|<0.001 且 |v|<0.01），
 // 所以时长与 tokens.css 的 --dur-* 逐毫秒相同，采样与 --ease-* 的 linear() 相同（curves.test.ts 盯着）。
 
@@ -73,6 +73,26 @@ export function cubicBezierEase([x1, y1, x2, y2]: Bezier): EaseFn {
   }
   return (p) => (p <= 0 ? 0 : p >= 1 ? 1 : sampleY(solve(p)))
 }
+
+/**
+ * 接速度的令牌曲线（#415）：从 from 走 seconds 秒到 to，位置 = from + (to−from)·ease(u) + v0·seconds·h(u)，u = t/seconds，
+ * h(u) = u·(1−u)^k：h(0)=0、h'(0)=1、h(1)=0、h'(1)=0，起点处速度项的减速度是 2k·v0/seconds。
+ * k 取令牌弹簧的阻尼（k = 阻尼/质量 × 时长/2），所以每帧换目标时整体就是那条弹簧的刚度与阻尼，不会越追越晃。
+ * v0（单位/秒）是起点已有的速度：v0 = 0 时就是令牌曲线本身。返回「已过秒数 → 位置」。纯函数。
+ */
+export function carryCurve(ease: EaseFn, seconds: number, from: number, to: number, v0 = 0, k = 2) {
+  const delta = to - from
+  const order = Math.max(2, k)
+  return (elapsed: number) => {
+    if (!(elapsed > 0)) return from
+    if (elapsed >= seconds) return to
+    const u = elapsed / seconds
+    return from + delta * ease(u) + v0 * seconds * u * (1 - u) ** order
+  }
+}
+
+/** 速度项的阶数：弹簧令牌的阻尼 / 质量 × 时长 / 2。 */
+export const carryOrder = ({ damping, mass }: SpringParams, seconds: number) => (damping / mass) * (seconds / 2)
 
 /** cubic-bezier 的 CSS 写法，与 tokens.json 里的写法同格式。 */
 export const bezierCss = ([x1, y1, x2, y2]: Bezier) => `cubic-bezier(${x1}, ${y1}, ${x2}, ${y2})`

@@ -1,16 +1,17 @@
 // SPDX-License-Identifier: MIT
 // 改自 SmoothUI dock（https://github.com/educlopez/smoothui ，MIT，© 2024 Eduardo Calvo）
-import { animate, motion, useMotionValue, useSpring, useTransform, type MotionValue } from 'motion/react'
+import { animate, motion, useMotionValue, useFollowValue, useTransform, type MotionValue } from 'motion/react'
 import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { cn } from '../lib/cn.ts'
 import { focusRing } from '../lib/focus.ts'
+import { carry } from '../lib/motion.ts'
 
 // 坞：一排图标，指针靠近时按距离放大（原件的升余弦衰减：贴着指针的最大、邻居跟着长、影响半径外回到原样）。
 // 用在底部或侧边的工具坞（打开回测、新建策略、看板切换），不是主导航。我们做的简化：不做原件那套「积分布局」（让放大后整排仍居中、峰值钉在指针下），
 // 邻居是被放大的宽度自然挤开的，整排的中心会随指针略有漂移；选中时的弹跳保留。弹簧参数沿用原件的常量，不跟 prefers-reduced-motion（项目规定）。
 
-/** 原件的跟手弹簧（SmoothUI dock 的 TRACK_SPRING）。 */
-const TRACK_SPRING = { bounce: 0, duration: 0.18 }
+/** 跟指针的放大：接速度的 snappy 令牌曲线（原件是 0.18s 的弹簧，#415）。 */
+const TRACK_SPRING = carry('snappy')
 /** 原件的选中弹跳：往上跳 40% 再回落，带一次小回声（BOUNCE_PEAK / BOUNCE_ECHO / BOUNCE_TIMES）。 */
 const BOUNCE = { y: [0, -0.4, 0, -0.13, 0], times: [0, 0.3, 0.58, 0.8, 1], duration: 0.6 }
 
@@ -82,7 +83,7 @@ function Tile({
     const center = vertical ? rect.top + rect.height / 2 : rect.left + rect.width / 2
     return 1 + (magnification - 1) * falloff(p - center, distance)
   })
-  const scale = useSpring(scaleRaw, TRACK_SPRING)
+  const scale = useFollowValue(scaleRaw, TRACK_SPRING)
   const size = useTransform(scale, (s) => baseSize * s)
   const select = () => {
     item.onSelect?.()

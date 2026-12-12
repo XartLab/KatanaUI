@@ -5,12 +5,11 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode 
 import { cn } from '../../lib/cn.ts'
 import { focusRing } from '../../lib/focus.ts'
 import { snappy, staggerDelay } from '../../lib/motion.ts'
-import { unit } from '../../lib/spring.ts'
 
 // 文件夹展开：一个合着的文件夹，悬停（或点击）时前盖翻开，里面的几张卡扇形展开。适用：首页或营销页里「一组东西收在一起」的示意（一个策略的回测报告、因子库）；
 // 不进交易主界面：它是一个插画式的交互，不是数据容器。
 // 原件的五种写死 oklch 皮肤换成「色调」：neutral / accent / up / down / warn，每个色调只取一个 token 色，深浅用 color-mix 与底色混出来（跟主题走）。
-// 版式比例、扇形的角度与位移、前盖的翻转角是原件的常量；弹簧与错峰走令牌（snappy、unit、staggerDelay，#356）。
+// 版式比例、扇形的角度与位移、前盖的翻转角是原件的常量；动效与错峰走令牌（snappy、staggerDelay，#356）。
 
 /** 原件的版式常量：长宽比、前盖占高、纸卡占宽高与离底、扇出时抬起的比例。 */
 const ASPECT = 0.78
@@ -126,7 +125,7 @@ export function FolderReveal({
         aria-hidden="true"
         initial={false}
         animate={{ opacity: open ? 0.55 : 0.28, scaleX: open ? 1.06 : 0.88 }}
-        transition={unit(snappy)}
+        transition={snappy}
         className="absolute -bottom-4 left-1/2 h-6 w-[88%] -translate-x-1/2 rounded-[50%] bg-black blur-lg"
       />
       <svg aria-hidden="true" viewBox="0 0 320 250" className="absolute inset-0 h-full w-full" fill="none">
@@ -170,7 +169,7 @@ export function FolderReveal({
                   : { opacity: item.id === topId ? 1 : 0, rotate: 0, scale: CLOSED_SCALE, x: 0, y: 0 }
               }
               transition={{
-                ...unit(snappy),
+                ...snappy,
                 delay: open ? staggerDelay(index) : staggerDelay(items.length - 1 - index),
               }}
               className="absolute bottom-0 origin-bottom overflow-hidden rounded-[var(--radius-overlay)] border border-alpha-white-8 bg-surface-3 shadow-[0_8px_18px_-8px_color-mix(in_srgb,var(--bg-000)_50%,transparent)]"

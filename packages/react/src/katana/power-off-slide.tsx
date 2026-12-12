@@ -3,16 +3,18 @@
 // 滑动确认：把圆钮从左拖到头才算数，拖不到头松手就弹回。拿来做「全部平仓」「一键清仓」「关闭策略」这类不可轻易误触的操作。
 // 与 HoldToConfirm 的分工：HoldToConfirm 是长按一段时间，PowerOffSlide 是拖一段距离；前者适合键盘与读屏，后者是有手感的触屏 / 鼠标确认。
 // 键盘与读屏另有路：圆钮聚焦后按 Enter 或空格直接确认（滑动对键盘与读屏不可用，这条是必须的补充，原件没有）。
-// 与原件的差别：文案全由 labels 给；确认后的「执行中」由 busyLabel 叠在滑轨上显示（#353：滑轨不换掉、高度保持 h-14，圆钮停在头上，下面的内容不动）；回弹走 snappy 弹簧；颜色换成 token（危险色 --signal-red）；闪光字用 live.css 之外的 k-shimmer（motion-widgets.css）。
-import { motion, useAnimation, useMotionValue, useTransform } from 'motion/react'
+// 与原件的差别：文案全由 labels 给；确认后的「执行中」由 busyLabel 叠在滑轨上显示（#353：滑轨不换掉、高度保持 h-14，圆钮停在头上，下面的内容不动）；松手回弹走接速度的 snappy 令牌曲线；颜色换成 token（危险色 --signal-red）；闪光字用 live.css 之外的 k-shimmer（motion-widgets.css）。
+import { motion, useAnimation, useMotionValue, useTransform, type PanInfo } from 'motion/react'
 import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { cn } from '../lib/cn.ts'
 import { focusRing } from '../lib/focus.ts'
-import { snappy } from '../lib/motion.ts'
+import { carry } from '../lib/motion.ts'
 
 // 滑到多远算确认、最多滑多远（像素）：来自 SmoothUI power-off-slide。
 const SLIDE_THRESHOLD = 160
 const SLIDE_MAX_DISTANCE = 168
+// 松手后回弹 / 滑到头：接速度的 snappy 令牌曲线，松手那一刻的拖动速度接着用（#415）。
+const RELEASE = carry('snappy')
 
 export type PowerOffSlideProps = {
   /** Text on the track, for example "Slide to close all". */
@@ -46,8 +48,8 @@ export function PowerOffSlide({
   const timer = useRef<number | undefined>(undefined)
   // 轨上的字随圆钮走远渐渐淡掉。
   const fade = useTransform(x, [0, SLIDE_MAX_DISTANCE * 0.6], [1, 0])
-  const confirm = async () => {
-    await controls.start({ x: SLIDE_MAX_DISTANCE })
+  const confirm = async (velocity = 0) => {
+    await controls.start({ x: SLIDE_MAX_DISTANCE }, { ...RELEASE, velocity })
     setBusy(true)
     onConfirm()
     window.clearTimeout(timer.current)
@@ -57,10 +59,11 @@ export function PowerOffSlide({
       x.set(0)
     }, duration)
   }
-  const onDragEnd = () => {
+  // 松手时的速度取指针的（PanInfo），motion 值自己的速度在松手那一帧常是 0。
+  const onDragEnd = (_: unknown, info: PanInfo) => {
     if (disabled || busy) return
-    if (x.get() > SLIDE_THRESHOLD) void confirm()
-    else void controls.start({ x: 0 })
+    if (x.get() > SLIDE_THRESHOLD) void confirm(info.velocity.x)
+    else void controls.start({ x: 0 }, { ...RELEASE, velocity: info.velocity.x })
   }
   const onKeyDown = (event: KeyboardEvent) => {
     if (disabled || busy || (event.key !== 'Enter' && event.key !== ' ')) return
@@ -92,7 +95,7 @@ export function PowerOffSlide({
           aria-busy={busy || undefined}
           tabIndex={disabled ? -1 : 0}
           animate={controls}
-          transition={snappy}
+          transition={RELEASE}
           drag={disabled || busy ? false : 'x'}
           dragConstraints={{ left: 0, right: SLIDE_MAX_DISTANCE }}
           dragElastic={0}

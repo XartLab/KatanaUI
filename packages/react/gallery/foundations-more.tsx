@@ -554,7 +554,10 @@ function DurationPage() {
   }
   return (
     <>
-      <Lede>两套东西：等待的时长档（照 Salt），和动效的三条弹簧（我们自己的，位移与缩放只用弹簧）。</Lede>
+      <Lede>
+        两套东西：等待的时长档（照
+        Salt），和动效的三条弹簧曲线（我们自己的：弹簧参数解析成按时长走完的曲线，位移与缩放只用它们）。
+      </Lede>
       <h2>等待时长</h2>
       <Table
         head={['档', '时长', '什么时候']}
@@ -566,9 +569,9 @@ function DurationPage() {
         ]}
       />
       <Src href="https://www.saltdesignsystem.com/salt/foundations/duration">Salt Design System · Duration</Src>
-      <h2>弹簧</h2>
+      <h2>弹簧曲线</h2>
       <Table
-        head={['名', '刚度 / 阻尼 / 质量', '等效时长', '用在']}
+        head={['名', '弹簧参数（刚度 / 阻尼 / 质量，只用来解析曲线）', '时长', '用在']}
         rows={springs.map(([name, s]) => [
           code(`--ease-${name}`),
           `${s.stiffness} / ${s.damping} / ${s.mass}`,
@@ -578,8 +581,8 @@ function DurationPage() {
       />
       <ul className="gal-list">
         <li>
-          CSS 用 {code('transition: transform var(--dur-gentle) var(--ease-gentle)')}；JS 用 motion/react
-          的同名弹簧参数。
+          CSS 用 {code('transition: transform var(--dur-gentle) var(--ease-gentle)')}；JS 用 lib/motion.ts
+          的同名导出，是同一条曲线与时长（{code("{ type: 'tween', duration, ease }")}），不是物理弹簧（#415）。
         </li>
         <li>颜色、透明度的小变化走下面的 {code('--ease-hover')}，不用弹簧，也不再用 linear。</li>
         <li>
@@ -697,6 +700,13 @@ function DurationPage() {
       <MotionDriverDemo />
       <ul className="gal-list">
         <li>
+          全部走令牌曲线（用户 2026-12-12 定，#415）：motion 也不用物理弹簧，snappy / gentle / settle 给 motion 的是与
+          anime、GSAP、CSS 同一个缓动函数与时长。原因：四家同轨（演示里三个点逐帧等于模型 ±0.5px，两两相差不超过
+          0.5px，以前 motion 途中差约
+          0.5px），整套动效可定格、可步进、可审核。手感上的代价：曲线被打断不接速度；跟手、跟滚动与拖拽松手用{' '}
+          {code("carry('名')")}（同一条曲线加起点速度项，k 取弹簧阻尼），每帧换目标时整体等于原弹簧的刚度与阻尼。
+        </li>
+        <li>
           公开出口 {code('@katana-ui/react/motion-driver')}（用户 2026-12-12 定）：只放不绑引擎的部分——
           {code('freezeMotion')} / {code('stepMotion')} / {code('resumeMotion')}
           、时钟、令牌导出、轨迹比对与容差、属性归属、
@@ -721,8 +731,10 @@ function DurationPage() {
           dotLottie 的接法：播放器从不自己 play()，每帧按素材帧率算出帧号 {code('setFrame')}；帧号钳在 0 到 总帧数−1。
         </li>
         <li>
-          motion 的接法：manual 时 {code('MotionGlobalConfig.useManualTiming')} 打开、每帧 {code('processFrame')}；raf
-          时照常跑自己的帧循环、WAAPI 加速照旧。
+          motion 的接法：manual 时 {code('MotionGlobalConfig.useManualTiming')} 打开、每帧 {code('processFrame')}
+          (时钟时间)；没定格过时照常跑自己的帧循环、WAAPI 加速照旧。定格过一次之后 motion 一直跟时钟走（回 raf
+          时由时钟的帧循环推、不再交给 WAAPI），所以继续时从定格处接着走、不跳到墙上时间（#415，以前回 raf
+          会一下补上定格的那段时间）；只有审核与测试会定格，应用里不受影响。
         </li>
         <li>
           令牌导出：{code('toAnime(名)')} 给毫秒与缓动函数，{code('toGsap(名)')} 给秒与缓动函数，{code('toCss(名)')} 给{' '}
@@ -755,7 +767,7 @@ function DurationPage() {
           秒）后再前进到目标时刻，所以回拖会闪一下；往前拖不重建。时钟的规则没改。
         </li>
         <li>
-          哪些能审：「动效驱动层」演示（anime、GSAP、motion 三个点同一令牌同一位移，应始终重合；dotLottie
+          哪些能审：「动效驱动层」演示（anime、GSAP、motion 三个点同一令牌同一位移，逐帧重合（±0.5px）；dotLottie
           方块）、RansomNote 页准；ScrollRevealParagraph 跟滚动走，时间轴不动它；没接驱动层的件面板上写明「控不住」，CSS
           动画不跟。视觉手感用它看，数值验收仍是轨迹测试。
         </li>
