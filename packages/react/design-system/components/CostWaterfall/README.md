@@ -12,6 +12,11 @@
 
 | 属性 | 类型 | 默认 | 说明 |
 | --- | --- | --- | --- |
+| `loading` | `boolean` | — | Loading: axes and grid stay, no data is drawn; the marker shows only after 200ms, so data that arrives sooner never flashes it. |
+| `loadingText` | `string` | — | Text next to the loading marker. |
+| `emptyText` | `string` | — | Title of the empty state; without it an empty chart draws nothing, as before. |
+| `emptyDescription` | `string` | — | Second line of the empty state. |
+| `error` | `ChartErrorInfo` | — | Error: wins over loading and empty. |
 | `steps` * | `readonly CostStep[]` | — | Top-level steps in call order. |
 | `title` * | `ReactNode` | — | Heading. |
 | `task` | `string` | — | Muted task text after the heading. |
@@ -31,6 +36,7 @@
 | `formatTokens` * | `(tokens: number) => string` | — | How a token count is written (「12.3k」). |
 | `formatDuration` * | `(ms: number) => string` | — | How a duration in milliseconds is written. |
 | `labels` * | `CostWaterfallLabels` | — | Texts. |
+| `thresholds` | `readonly CostThreshold[]` | — | Budget lines on the cumulative axis (vertical, lib/severity colors); one past the axis is marked at its end and does not stretch it. |
 | `className` | `string` | — | Extra class name on the root. |
 
 ### costRows
@@ -69,7 +75,7 @@ import { CostWaterfall, type CostStep } from '@katana-ui/react/blocks'
 import { formatCnAmount } from '@katana-ui/react/cn'
 
 // 示例数据：一次「写周报」会话的每一步（花费是人民币元，token 与毫秒是手写的演示值）。取数子 Agent 的数不用预先加，件自己加。
-const STEPS: readonly CostStep[] = [
+export const STEPS: readonly CostStep[] = [
   {
     id: 'plan',
     name: '拆解任务',
@@ -152,6 +158,9 @@ export function CostWaterfallUsage() {
 
 ## States
 
+- 图表契约（#291）三种状态：盖在步骤树上（一块约三行高的框），头里不写合计、不画「最贵一步」、轴不写刻度；不给 emptyText 时没步骤照旧画空表。
+- thresholds 是预算线：竖的 1px 虚线穿过每一行的轨道，指针在表上时变实线；数值字写在列头下面一行，靠线的一侧；按 mode 只画在花费或 token 那根轴上；超出轴的不撑大轴，在轴端写「→」。
+- 不接：十字线联动与标注轨道（横轴是累计量）、图例（每行写种类字）、提示框模式（详情区是逐行读数）、变矮三档（表随行数长高，maxHeight 封顶滚动）。容器窄于 720px 时轴只留头尾两个刻度字。
 - 完成：条是种类色；子 Agent 的条淡一些（盖住它的子步）。
 - 进行中：条带斜纹；头里写进行中（warn 色）。
 - 失败：条 danger 色，详情里写错误。

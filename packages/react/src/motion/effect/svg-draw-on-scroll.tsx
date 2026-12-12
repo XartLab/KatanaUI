@@ -7,14 +7,15 @@ import {
   useMotionValue,
   useMotionValueEvent,
   useScroll,
-  useSpring,
+  useFollowValue,
   useTransform,
 } from 'motion/react'
 import { type ReactNode, type RefObject, useCallback, useEffect, useMemo, useRef } from 'react'
 import type { ScrollOffset } from '../shared.ts'
+import { carry } from '../../lib/motion.ts'
 
-/** 弹簧参数照原件（SmoothUI svg-draw-on-scroll）。 */
-const SPRING_CONFIG = { damping: 28, mass: 0.4, stiffness: 240 } as const
+/** 笔画长度跟滚动走：接速度的 settle 令牌曲线（原件 damping 28 / mass 0.4 / stiffness 240 的弹簧，#356、#415 收归令牌）。 */
+const SPRING_CONFIG = carry('settle')
 // Finishes drawing while the artwork is still mid-viewport rather than on its
 // way out, so the completed stroke is something you actually get to look at.
 const DEFAULT_OFFSET: ScrollOffset = ['start 0.9', 'end 0.6']
@@ -100,7 +101,7 @@ export function SvgDrawOnScroll({
     maxProgressRef.current = Math.max(maxProgressRef.current, latest)
     return maxProgressRef.current
   })
-  const spring = useSpring(monotonicProgress, SPRING_CONFIG)
+  const spring = useFollowValue(monotonicProgress, SPRING_CONFIG)
 
   // The marker is positioned from the path's own geometry rather than CSS
   // `offset-path`. `offset-path: path()` measures in the element's CSS pixel

@@ -1,6 +1,6 @@
 # KpiChart
 
-大号当前值、较上期的变化（涨跌色），下面几条线并看（权益、回撤、夏普）：图例、首中末三处横轴字、提示窗跟着指针或方向键走，写这一点每条线的真值。两种纵轴：shared 同一单位共用一根轴（有刻度）；normalized 各自按最低到最高压到同一高度（单位不同的线并看，不画刻度）。扫读用 useScrubber，比例尺用 series-geometry，提示窗是 LcdTooltip，不另写一套（#1917 的分工）。线 2px 不填面、不用涨跌色。没有数据时写 emptyText。功能参照 affectUI 的 KPI Chart（affectui.com/components/kpi-chart，2026-11-23 读；Pro 件，页上没写许可证：只读说明、实现原创，不装它的 registry）；normalized 纵轴是我们加的。演示数据是固定种子合成的。
+大号当前值、较上期的变化（涨跌色），下面几条线并看（权益、回撤、夏普）：图例、首中末三处横轴字、提示窗跟着指针或方向键走，写这一点每条线的真值。两种纵轴：shared 同一单位共用一根轴（有刻度）；normalized 各自按最低到最高压到同一高度（单位不同的线并看，不画刻度）。扫读用 useScrubber，比例尺用 series-geometry，提示窗是 LcdTooltip，不另写一套（#1917 的分工）。线 2px 不填面、不用涨跌色。没有数据时盖一块空态（emptyText）。图表契约（#282）：三种状态 loading / empty / error、外框变矮按档让位、提示窗的行来自 tooltip-rows。功能参照 affectUI 的 KPI Chart（affectui.com/components/kpi-chart，2026-11-23 读；Pro 件，页上没写许可证：只读说明、实现原创，不装它的 registry）；normalized 纵轴是我们加的。演示数据是固定种子合成的。
 
 ## Provide
 
@@ -25,9 +25,19 @@
 | `index` | `number \| null` | — | Controlled point index; null when nothing is marked. |
 | `onIndexChange` | `(index: number \| null) => void` | — | Called when the marked point changes (pointer, arrows, Esc). |
 | `defaultIndex` | `number` | — | Point marked while nobody scrubs; defaults to the last point. |
-| `emptyText` * | `string` | — | Text in the plot when there is nothing to draw. |
+| `emptyText` * | `string` | — | Title of the empty state, shown over the plot when there is nothing to draw. |
+| `emptyDescription` | `string` | — | Second line of the empty state. |
+| `loading` | `boolean` | `false` | Loading: the grid stays, no line is drawn; the marker shows only after 200ms, so data that arrives sooner never flashes it. |
+| `loadingText` | `string` | `''` | Text next to the loading marker; the marker alone when omitted. |
+| `error` | `{ title: string; description?: string; detail?: string; retryLabel?: string; onRetry?: () => void }` | — | Error: title, description, optional raw error and a retry button (shown when both retryLabel and onRetry are given). |
+| `legend` | `ChartLegendLabels` | — | Opt in to the shared interactive legend (click hides a line, Alt plus click shows only one, more than seven fold into "Other", long names are cut in the middle). |
+| `legendPosition` | `ChartLegendPosition` | `'auto'` | Where the shared legend goes: auto (default) puts it on the right when the chart is wide enough and below when narrow. |
+| `tooltipMode` | `TooltipMode` | `'shared'` | Tooltip rows: shared (default) lists every line at that point; nearest lists only the line closest to the pointer. |
+| `gaps` | `GapMode` | — | How missing values (null) are drawn: 'break' (default) leaves a gap, 'connect' joins across it, { maxGap: n } joins gaps of at most n points. |
+| `linkGroup` | `string \| null` | `null` | Link group (lib/link-group): charts in the same group share the crosshair time; the other charts draw the line and write the values at that time in their top-left readout, without a tooltip. |
+| `times` | `readonly number[]` | — | One time (ms) per point, ascending; needed for linkGroup. |
 | `footer` | `string` | — | Footer line, such as the source. |
-| `height` | `number` | `DEFAULT_HEIGHT` | Plot height in pixels. |
+| `height` | `number \| 'fill'` | `DEFAULT_HEIGHT` | Plot height in pixels, or 'fill' to take the height of the container (give the container a definite height). |
 | `className` | `string` | — | Extra class name on the root. |
 
 ### axisIndexes
@@ -92,11 +102,16 @@ export function KpiChartUsage() {
 
 ## States
 
+- 图表契约（#288）三种状态：loading 时网格照画、不画数据，超过 200ms 才出加载标记，根上 aria-busy；error 盖住一切，带说明、原始错误与重试钮；没数据时给了 emptyText 盖空态，不给照旧盖 emptyText。外框尺寸三种状态都不变。
+- 提示框（#288）：tooltipMode="nearest" 只给离指针最近的那条（normalized 各按自己的纵轴比距离），shared（默认）给全部；缺数据按 gaps 画，被缺口隔开的单个点补圆点。
+- 纵轴单位（#288）：series.unit 第一种在左轴、第二种在右轴（右侧也留 56px，两根轴顶上各写单位），第三种起不画、开发时 console.warn 一次；都不写单位时不变。dataviz.md §1 写「不做双 Y 轴」，与契约表冲突，待用户定。
+- 联动（#288）：给 times（与点一一对应的毫秒）和 linkGroup；别的图在走时这张画线、圆点跟到那一刻，左上角写读数，不出浮窗。
 - 静止：标记点在 defaultIndex（不给是最后一点）。
 - 扫读：十字线加 LCD 提示窗；靠右半边时提示窗翻到左边。
 - shared：有网格与纵轴刻度；normalized：没有刻度，左侧留白收窄。
 - 缺的点：线断开，提示窗写「–」。
-- 没有数据：虚线框里写 emptyText，不画轴。
+- 加载（loading）：网格照画、不画线，超过 200ms 才出加载标记，数据更早到就不闪；空与出错（error，带重试钮）盖在绘图区上，外框尺寸不变。没有数据：标题 emptyText 加一行 emptyDescription。
+- height="fill"（外框定高）：< 160px 不画图例，< 50px 只画线与数据（不画头、轴）；legend 给了就换成共用图例（点隐去、Alt 加点只看一项、超过七条折进「其他」）。
 
 ## Don't
 

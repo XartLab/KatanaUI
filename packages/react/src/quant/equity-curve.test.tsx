@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vite-plus/test'
-import { EquityCurve, type EquityCurvePoint } from './equity-curve.tsx'
+import { EquityCurve, type EquityCurveInputPoint, type EquityCurvePoint } from './equity-curve.tsx'
 import { canLog, defaultTimeTicks, drawdownY, equityPlot, timeX } from './equity-curve-model.ts'
 import { PLOT_W } from '../lib/chart/series-geometry.ts'
 
@@ -64,7 +64,7 @@ describe('EquityCurve 的画法（组件卡 EquityCurve）', () => {
     brush: { start: '起', end: '止', window: '窗' },
     actions: { group: '图工具', table: '表格视图', exportCsv: '导出', fullscreen: '全屏' },
   }
-  const render = (points: EquityCurvePoint[], extra: Partial<Parameters<typeof EquityCurve>[0]> = {}) =>
+  const render = (points: readonly EquityCurveInputPoint[], extra: Partial<Parameters<typeof EquityCurve>[0]> = {}) =>
     renderToStaticMarkup(
       <EquityCurve
         points={points}
@@ -106,5 +106,87 @@ describe('EquityCurve 的画法（组件卡 EquityCurve）', () => {
 
   it('没有点就什么都不画', () => {
     expect(render([])).toBe('')
+  })
+  describe('缺数据与阈值（#283）', () => {
+    const gap = (equity: number | null, index: number): EquityCurveInputPoint => ({
+      ...point(equity ?? 0, 0, index),
+      equity,
+      drawdown: equity === null ? null : 0,
+      equityText: equity === null ? '—' : String(equity),
+    })
+    const series = [gap(100, 0), gap(105, 1), gap(null, 2), gap(null, 3), gap(110, 4), gap(null, 5), gap(115, 6)]
+    const lineOf = (html: string) => html.match(/data-slot="equity-line" d="([^"]*)"/)?.[1] ?? ''
+    const segments = (d: string) => d.match(/M/g)?.length ?? 0
+
+    it('默认断开；connect 连成一条；maxGap 只连不超过 n 个点的缺口', () => {
+      expect(segments(lineOf(render(series)))).toBe(3)
+      expect(segments(lineOf(render(series, { gaps: 'break' })))).toBe(3)
+      expect(segments(lineOf(render(series, { gaps: 'connect' })))).toBe(1)
+      expect(segments(lineOf(render(series, { gaps: { maxGap: 1 } })))).toBe(2)
+      expect(segments(lineOf(render(series, { gaps: { maxGap: 2 } })))).toBe(1)
+    })
+
+    it('开头与结尾的 null 不画；末点停在最后一个有数的点', () => {
+      const html = render([gap(null, 0), gap(100, 1), gap(110, 2), gap(null, 3)], { gaps: 'connect' })
+      expect(segments(lineOf(html))).toBe(1)
+      expect(lineOf(html).match(/[ML]/g)).toHaveLength(2)
+      expect(html.match(/k-ck-end-value">([^<]*)</)?.[1]).toBe('110')
+    })
+
+    it('被缺口隔开的单个有数的点：折线上补一个圆点（break）；连上时不补', () => {
+      const lone = [gap(100, 0), gap(null, 1), gap(110, 2), gap(null, 3), gap(120, 4), gap(121, 5)]
+      const dots = (html: string) => html.match(/data-slot="equity-lone" d="([^"]*)"/)?.[1].match(/h0/g)?.length ?? 0
+      expect(dots(render(lone))).toBe(2)
+      expect(dots(render(lone, { gaps: 'connect' }))).toBe(0)
+      expect(dots(render(points))).toBe(0)
+    })
+
+    it('整段 null：不画线、不画末点、不出 NaN，也不崩', () => {
+      const html = render([gap(null, 0), gap(null, 1), gap(null, 2)])
+      expect(lineOf(html)).toBe('')
+      expect(html).not.toContain('end-marker')
+      expect(html).not.toMatch(/NaN|Infinity/)
+    })
+
+    it('只有一个点：能画，不出 NaN', () => {
+      const html = render([gap(100, 0)])
+      expect(html).not.toMatch(/NaN|Infinity/)
+    })
+
+    it('回撤的 null 让镜像回撤面断开（break）或连上（connect）', () => {
+      const dd = (drawdown: number | null, index: number): EquityCurveInputPoint => ({
+        ...point(100, 0, index),
+        drawdown,
+      })
+      const withGap = [dd(0, 0), dd(-5, 1), dd(null, 2), dd(-8, 3), dd(0, 4)]
+      const areas = (html: string) =>
+        (html.match(/data-slot="equity-dd-area" d="([^"]*)"/)?.[1].match(/M/g) ?? []).length
+      expect(areas(render(withGap))).toBe(2)
+      expect(areas(render(withGap, { gaps: 'connect' }))).toBe(1)
+    })
+
+    it('不带 null 的点，gaps 不改变画出来的东西', () => {
+      expect(render(points, { gaps: 'connect' })).toBe(render(points))
+      expect(render(points, { gaps: { maxGap: 3 } })).toBe(render(points))
+    })
+
+    it('阈值：点阈值一条线加右端数值，区间一条纹理带；范围之外的留记号不画线', () => {
+      const html = render(points, {
+        thresholds: [
+          { kind: 'point', key: 'stop', value: 105, label: '105.00', tone: 'danger' },
+          { kind: 'range', key: 'band', from: 108, to: 114, label: '108–114', tone: 'ok' },
+          { kind: 'point', key: 'far', value: 5000, label: '5000', tone: 'warn' },
+        ],
+      })
+      expect(html.match(/data-slot="chart-threshold"/g)).toHaveLength(2)
+      expect(html).toContain('>105.00<')
+      expect(html).toContain('data-edge="above"')
+      expect(html).toContain('>5000<')
+      expect(html).not.toMatch(/NaN|Infinity/)
+    })
+
+    it('不给阈值：没有阈值的东西', () => {
+      expect(render(points)).not.toContain('chart-threshold')
+    })
   })
 })

@@ -6,6 +6,8 @@
 // validate 不过时留在编辑态、框下写原因。外面传来的新 value 在没在编辑、没在保存时直接换上。
 // 相对原件：去掉字的模糊升起、宽度弹簧、勾的笔画动画、失败时的闪底（Precision Instrument §2.4：只留直接反馈；保存中的转圈算「加载」，留着）；
 // 输入框宽度改用隐藏的镜像字撑开（CSS 网格叠放），不量尺寸；只做单行（多行的描述字段以后要再加）；文字全由 labels 给；颜色走 token（theme/inline-edit.css）。
+// 状态在原位变（#352）：右边的图标位定宽 42px（编辑时两颗 20px 按钮 + 2px 缝；铅笔、转圈、勾、叹号、禁用时的空位都占这么宽），进出编辑后面的字不挪；
+// 校验与失败的话就地浮在字下方（绝对定位，不占排版），照 OrdersTable 的改价报错。
 import { Check, CircleAlert, LoaderCircle, Pencil, X } from 'lucide-react'
 import {
   useEffect,
@@ -278,7 +280,7 @@ export function InlineEdit({
           <button
             ref={display}
             type="button"
-            className="k-inedit-display"
+            className="k-inedit-display k-press-flat"
             disabled={disabled}
             aria-label={`${label}: ${shown || placeholder}`}
             aria-describedby={describedBy}
@@ -301,7 +303,7 @@ export function InlineEdit({
               {/* 按下不抢焦点：点保存或取消时输入框不先失焦，免得失焦先存一次。 */}
               <button
                 type="button"
-                className="k-inedit-action"
+                className="k-inedit-action k-press-flat"
                 aria-label={labels.save}
                 onPointerDown={(event) => event.preventDefault()}
                 onClick={() => submit('button')}
@@ -310,7 +312,7 @@ export function InlineEdit({
               </button>
               <button
                 type="button"
-                className="k-inedit-action"
+                className="k-inedit-action k-press-flat"
                 aria-label={labels.cancel}
                 onPointerDown={(event) => event.preventDefault()}
                 onClick={cancel}
@@ -333,7 +335,11 @@ export function InlineEdit({
         <p id={messageId} className="k-inedit-message" data-tone={message.tone}>
           {message.text}
           {message.tone === 'failed' && failed !== null ? (
-            <button type="button" className="k-inedit-retry" onClick={() => startEdit(failed.length, failed)}>
+            <button
+              type="button"
+              className="k-inedit-retry k-press-flat"
+              onClick={() => startEdit(failed.length, failed)}
+            >
               {labels.retry}
             </button>
           ) : null}

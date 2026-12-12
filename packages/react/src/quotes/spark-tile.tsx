@@ -2,13 +2,15 @@
 // SparkTile：MetricCard variant="tile" 的旧名（2026-11-18 读数壳合一，体检 §1）。照旧能用，属性原样映射到 MetricCard：
 // delta → changePct、sparkLabel → labels.spark、state → status、onClick → onSelect。新代码直接写 <MetricCard variant="tile" />。
 import type { AriaAttributes, ReactNode } from 'react'
+import type { ChartStatusProps } from '../lib/chart/chart-kit/chart-status.ts'
 import { MetricCard } from './metric-card.tsx'
 import type { SparkTileState } from './metric-tile.tsx'
 
 export { sparkTileShape, type SparkTileState } from './metric-tile.tsx'
 
 export type SparkTileProps = AriaAttributes &
-  Partial<Record<`data-${string}`, string>> & {
+  Partial<Record<`data-${string}`, string>> &
+  ChartStatusProps & {
     /** Small dot-matrix label (NET ASSET). */
     label: string
     /** Formatted value; null when there is no data. */
@@ -17,8 +19,8 @@ export type SparkTileProps = AriaAttributes &
     unit?: string
     /** When given the changed digits roll like an odometer. */
     rollValue?: number
-    /** Values of the mini line, oldest to newest; fewer than two draws a dash. */
-    series: readonly number[]
+    /** Values of the mini line, oldest to newest; null is a gap (the line breaks there); fewer than two values draws a dash. */
+    series: readonly (number | null)[]
     /** Accessible name of the mini line (a whole sentence, including how to say no data). */
     sparkLabel: string
     /** series is the normal line color; neutral is for lower-is-better metrics. */

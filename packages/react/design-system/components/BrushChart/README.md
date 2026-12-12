@@ -12,6 +12,9 @@
 
 | 属性 | 类型 | 默认 | 说明 |
 | --- | --- | --- | --- |
+| `loading / error / emptyText` | `ChartStatusProps` | — | 三种状态（图表契约）。 |
+| `gaps` | `'break' \| 'connect' \| { maxGap }` | `'break'` | values 里 null 的画法。 |
+| `linkGroup / times` | `string \| null / number[]` | — | 联动组与每点的毫秒时刻。 |
 | `values` | `number[]` | — | 整段序列，从旧到新。主图画窗口里的，概览条画全部。 |
 | `label` | `string` | — | 整张图的读屏名（必填，包里没有文案）。 |
 | `formatX` | `(index: number) => string` | — | 第几个点写成什么：时间轴刻度、读数、手柄的读屏值都用它。 |
@@ -88,6 +91,8 @@ export function BrushChartUsage() {
 
 ## States
 
+- 图表契约（#288）三种状态：loading 时网格照画、不画数据，超过 200ms 才出加载标记，根上 aria-busy；error 盖住一切，带说明、原始错误与重试钮；没数据时给了 emptyText 盖空态，不给照旧画空框。外框尺寸三种状态都不变。
+- 图表契约（#288）：values 可含 null（主图与概览条同一 gaps 画法）；height="fill" 时按外框三档（矮档不画右上按钮与概览条）；给 times 与 linkGroup 就联动，时刻落在窗口外的那张不画线也不写读数。只有一条序列，不设提示框模式与图例。
 - 默认：窗口整段（或 defaultValue），概览条上窗口外变暗。
 - 拖动中：窗口换成抓取手形，主图同步变。
 - 扫读：主图上出现竖线与点，下面一行写时间与值。

@@ -134,6 +134,11 @@ const blocks: GuidanceMap = {
       '代码芯片、全称与单位小字是共用的 .k-code-chip / .k-code-name / .k-num-unit（theme/cell-type.css，#92）：QuoteTable、Watchlist、LimitLadder、EventCalendar 用的是同一份，改样子只改那一处。',
       '报告类的原生表（SeriesExplorer 表格视图、HypothesisLedger 观察表、StrategyReport 指标表、图的表格视图）给 <table> 加 .k-table-comfortable，跟 comfortable 档同一套数（--k-table-*：行 40、表头 48、格内 12、首列左 20、正文 14px、表头 13px 次要色、行间 1px 横线）；字折行时行跟着长。',
       '整页表的数字用 sans 加 tabular-nums，不用 --font-num 的等宽字（TradingView 选股器同样做法，用户 2026-11-18 定）；报告类原生表随 #92 从 --font-num 换成 sans。',
+      '排序箭头常驻占位：没排序的列 visibility: hidden，切换排序时列名不左右挪。',
+      '批量操作（#355）：给 selectionActions(selected) 返回按钮；有意多选时（选了 2 行以上，或 Ctrl / ⌘ 点、Shift 连选、Ctrl+A；普通点一行与 ↑↓ 是导航，不出栏）表头原地换成选中栏「N 已选」+ 批量操作 + 清除，与表头同高、绝对定位叠在表头上，表体不下移、列宽不变；没有表头、selectable 或 interactive 为 false 时不出栏。',
+      '选中栏的排布：计数在左（tabular-nums，至少留 6em 宽），批量操作与清除靠右；计数从 9 变 10 时按钮不动。批量操作用 Button size="sm" 加 h-5（20px），放得进 default 档 26px 的表头；删除类用 variant="danger"。',
+      '选中栏与表头交叉淡入淡出：进场 --dur-hover / --ease-hover，栏从上方 2px 落到位（乘 --k-motion），退场 --dur-exit / --ease-exit；只动 opacity 与 translate，表体不动。',
+      'Ctrl / ⌘+A 全选（表获得焦点时；宿主的键位表占了这个键就归宿主）。',
     ],
     avoid: [
       '几行静态数据，用 interactive=false 的只读表或 strategy-report 里的表。',
@@ -150,6 +155,8 @@ const blocks: GuidanceMap = {
       '分节标题行带 aria-expanded；键盘落在标题行上 → 展开、← 收起、Enter 切换（跟子行同一套 treegrid 键位）。三角钮不进 Tab 次序（表只占一个停靠点），读屏名是 labels.sections 的 collapse / expand（默认英文）。',
       '迷你图、区间条的读屏名取 format.label（「ALFA 30 日走势」）；横条只是装饰（aria-hidden），值读格子里的数字。',
       '评级不只靠颜色：图标（双箭头、单箭头、等号）与档名都带档位。',
+      '选中栏是带名字的 group（名字就是「N 已选」）；多于 1 行时隐藏的 role=status 照旧读 labels.selectedRows。选中栏收起时 inert，不进 Tab 次序；选中时表头只淡到 0、读屏照旧有列头，Tab 进表头时表头浮到选中栏上面显出来。',
+      '选中栏里按 Esc 清空选择；栏收起时焦点若在栏里（点了清除、批量删掉了选中的行），交回表格，不掉到 body。',
     ],
   },
   'empty-state': {
@@ -248,6 +255,7 @@ const blocks: GuidanceMap = {
       '横轴用 rangePct 限制在中间价上下几个点，免得极远处的挂单把图压扁。',
       '悬停读某个价位吃到多少量、离中间价多远。',
       '距中间价的百分比保留两位小数，绝对值不超过 0.005% 时显示 0.00%。',
+      '强平价、挂单价这类传 markers（price、label、severity）：每条一根虚线、悬停变实线，字在底边往上一行；横轴范围外的在那一边边缘写带箭头的字。',
     ],
     avoid: ['要逐档点选价格用 order-book。', '看资金随时间的变化不是它：深度图只有当下一个快照。'],
     a11y: [
@@ -312,22 +320,44 @@ const blocks: GuidanceMap = {
       '品种标签是按钮，读屏名取自品种文字。',
     ],
   },
+  'doc-reader': {
+    aliases: ['Filing reader', 'Document viewer', 'Annual report reader', 'PDF reader'],
+    use: ['读公告、年报、招股书这类长文：按目录跳、在文中查找、按段引用给智能体或对话。'],
+    avoid: ['短讯与快讯用 news-feed 与 news-reader。', '件不解析 PDF：宿主先把原文抽成标题与段落。'],
+    a11y: [
+      '整块是带名字的 section；目录是 nav，查找框有 label，命中数用 aria-live 念出来。',
+      '查找框里 Enter 下一个、Shift+Enter 上一个、Esc 清空。',
+      '引用钮悬停或聚焦时出现，有读屏名；当前命中块左侧一条竖线，不只靠高亮色。',
+    ],
+  },
   'news-feed': {
     aliases: ['Activity feed', 'Ticker', 'Newsfeed', 'Live stream'],
     use: [
       '实时滚入的消息流，要筛选、暂停、搜索。',
       '用户滚离顶部时不被新消息打断。',
       '新消息到达：用户在顶部时直接插入并高亮 1.2 秒，滚离顶部（或已暂停）只在顶上计数「n 条新消息」，点了再合入、高亮并回到顶部；列表与卡片一样，虚拟列表插入时看着的那条不动。',
-      '列表标题最多折两行；超过 50 条自动虚拟滚动，行高按标题折行预先算，滚动不跳。',
+      '列表标题最多折两行；超过 50 条自动虚拟滚动，行高按标题折行预先算（标签与来源数占的宽也算），滚动不跳。',
+      '服务端分页的数据（新闻库、几万条以上的历史）：filtering="external"，件不筛，过滤条受控（filter + onFilterChange），条件交给服务端；滚到底用 onEndReached 取下一页，取页期间 endState 设成 loading，失败给 { error, retry }。条件一换整批换条目、回到顶部，不冒「新消息」。',
+      '方向只写字：利好 / 利空 / 中性 / 未标，放进 tags，tone 用 neutral。标签一律不用涨跌色（tone 只有 neutral / info / warn）：红绿在新闻上读起来就是价格判断，不是新闻的性质。',
+      '合并了几家报道：sourcesCount 大于 1 才写「n 源」（labels.sourceCount），alsoFrom 放另外几家的名字，悬停或聚焦时出；只给名字，不带链接。',
+      '侧栏里放同一份数据：chrome="bare" 去掉标题行与过滤区，groupBy 按类型或日期分段出小标题（组序、条数由调用方给）。',
+      '1 万条以内用虚拟列表：只画看得见的行加上下各 8 行预渲染，DOM 里一直是几十行；每帧滚 120px 的实测（2026-11-27，2 核无头 Chrome，软件渲染）p50 16.5ms、p95 约 22ms，目标 p95 ≤ 16.7ms，没达到，待定（同机的纯 div 滚动 p95 17ms）。',
     ],
-    avoid: ['要读全文，点进 news-reader。', '几万条以上的历史，要分段加载。'],
+    avoid: [
+      '要读全文，点进 news-reader。',
+      '外部筛选时不要再在件里筛一遍，也不要在 filter 回调里把整批 items 换成别的结构。',
+      '几万条以上一次全塞进 items：分页取（onEndReached），件里最多放到 1 万条（实测过的量），再多先加筛选。',
+    ],
     a11y: [
       '外层是 section，读屏名取自 labels.feed。',
       '新消息到达由一个 role=status、aria-live=polite 的隐藏播报读条数（labels.newItems），不逐条读。',
       '暂停按钮带 aria-pressed，折叠按钮带 aria-expanded。',
       '重要条目的琥珀方块读屏名是「重要」，不只靠颜色。',
       '时间悬停给绝对时间。',
-      '虚拟滚动时每行带 aria-setsize、aria-posinset，读屏知道总条数。',
+      '虚拟滚动时每行带 aria-setsize、aria-posinset，读屏知道总条数；分组小标题不占条数。',
+      '分组小标题是 role=heading（aria-level 3）；来源数有 alsoFrom 时可用 Tab 聚焦，聚焦与悬停都出提示。',
+      '底部那一行：loading 与 end 是 role=status，error 是 role=alert；more 的哨兵对读屏隐藏。',
+      '标签是纯文字，语气只是配色：意思都在字里，不靠颜色。',
     ],
   },
   'transmission-chain': {
@@ -397,13 +427,18 @@ const blocks: GuidanceMap = {
   },
   'replay-transport': {
     aliases: ['Data replay', 'Playback controls', 'Replay bar', 'Time machine'],
-    use: ['历史回放时控制播放、倍速与跳转，一条控制多个同步的图。', '把用户的回放意图发给引擎，当前时刻由引擎回传。'],
+    use: [
+      '历史回放时控制播放、倍速与跳转，一条控制多个同步的图。',
+      '把用户的回放意图发给引擎，当前时刻由引擎回传。',
+      '报错怎么出现（#352）：时刻读不出的提示浮在「跳到时刻」框下方 2px（绝对定位、危险色浅底，--dur-hover 淡入），同一行后面的「跳过 tick」不被挤开、不换行。',
+    ],
     avoid: ['只想拖一个数值，用 scrubber。', '要在件里推进时间：时钟只在调用方。'],
     a11y: [
       '外层是 role=group，读屏名取自 labels.group。',
       '进度条是 role=slider，带 aria-valuetext（当前时刻文字），方向键、Home、End、PageUp、PageDown 可用。',
       '倍速是一组带 aria-pressed 的按钮；输入框都有读屏名，读不出时 aria-invalid 并出 role=alert 提示。',
       '快捷键 k . [ ] 在焦点不在输入框与进度条时生效。',
+      '「跳到时刻」「跳过 tick 数」框在输入法组字时（isComposing 或 keyCode 229）Enter 不提交，选字上屏不会误跳。',
     ],
   },
   'run-mode-badge': {
@@ -436,7 +471,11 @@ const blocks: GuidanceMap = {
   },
   'decision-queue': {
     aliases: ['Approval queue', 'Inbox', 'Task queue', 'Recommendation list'],
-    use: ['系统给出的建议要人逐条接受、拒绝或推后。', '接受不可撤，必须按住确认。'],
+    use: [
+      '系统给出的建议要人逐条接受、拒绝或推后。',
+      '接受不可撤，必须按住确认。',
+      '「详情」与已处理行的展开走 Collapsible 的测量高度（--dur-snappy，收 --dur-exit），可中途掉头，键盘触发直接到位；箭头转 90 度走 --dur-snappy。',
+    ],
     avoid: ['系统自己执行、不需要人决定的事，用 system-monitor 看结果。', '纯展示的历史事件，用 event-timeline。'],
     a11y: [
       '外层是 section，读屏名取自 labels.queue；列表是带名字的 ol。',
@@ -484,12 +523,17 @@ const blocks: GuidanceMap = {
   },
   'swap-panel': {
     aliases: ['Swap', 'Currency converter', 'Convert widget', '兑换面板', '换汇'],
-    use: ['外汇、币对的兑换：付出一栏、收到一栏、报价与有效期。', '报价要实时刷新、有时效的单对转换。'],
+    use: [
+      '外汇、币对的兑换：付出一栏、收到一栏、报价与有效期。',
+      '报价要实时刷新、有时效的单对转换。',
+      '提交中走 Button 的 pending（#352）：字不换成「提交中…」、宽度不变、满 300ms 出转圈、不变灰；「提交」与「重试」两段字叠在同一个 grid-area，不显示的 visibility: hidden，宽度取较宽的一段。',
+      '报错怎么出现：错误在提交钮下方用 FieldError 的 expand 撑开（--dur-snappy），钮不会在光标底下被推走（几何测试量钮的 top / left 前后相等）。',
+    ],
     avoid: ['一次比较多个币对用 QuoteTable。', '下单价格与数量的普通委托用普通表单。'],
     a11y: [
       '收到的数额 aria-live=polite，报价变了会读；倒计时圆环是 role=img，名字取 labels.expires。',
       '资产钮与翻转钮的读屏名取 labels（含 {side}、{symbol} 模板），文案全由调用方传。',
-      '错误条 role=alert；quoting 时提交钮禁用，读屏读作「不可用」。',
+      '错误条 role=alert；quoting 时提交钮禁用，读屏读作「不可用」；submitting 时 aria-busy 加 aria-disabled，仍可聚焦，再按无效。',
     ],
   },
   'order-ticket': {
@@ -508,7 +552,9 @@ const blocks: GuidanceMap = {
       '出场模板（ATAS 的 Exit Strategy）存的是离入场价的百分比，选了按当前方向与价格填进两个框。',
       '现货、A 股不传 maxLeverage：没有杠杆与强平价，就是按金额买。',
       '订单簿点价回填（#176）：OrderBook 的 onPriceSelect 里把两栏的 price 都写成这档价（按 tick 的小数位写字），面板不直接下单，仍要点下单钮；点档的交互照 TradingView 的 DOM（帮助中心「Depth of market (DOM)」，2026-11-23 读），版式仍不参照它。点档是否切回限价页签待核对，现在不切：停在市价页签时价格换了也看不见。',
-      '交易锁开着就传 locked 与 lockedReason（#176）：钮当场灰掉、钮下写原因，不等点了下单被网关挡下再报；网关仍判锁，是唯一权威。',
+      '交易锁开着就传 locked 与 lockedReason（#176）：钮当场灰掉、钮下写原因，不等点了下单被网关挡下再报；网关仍判锁，是唯一权威。给了 lockedReason 时原因那一行常驻（没锁时空着），锁上解锁下面的读数不跳。',
+      '报错怎么出现（#352）：余额不够、止损在盈利一侧这类问题写在下单钮下方，用 FieldError 的 expand 撑开（0fr → 1fr，--dur-snappy），钮不会在光标底下被推走；止盈止损勾上时用 Collapsible 的测量高度展开，键盘勾选直接到位。',
+      '下单在路上传 submitting（true 或那一边）：钮上满 300ms 出转圈、出了至少留 500ms，字与宽度不变、不变灰、再按无效；下单钮按下没有重量感（gamefeel §2，故意的）。',
     ],
     avoid: [
       '不参照 TradingView 的下单面板（用户 2026-11-19 定：它不算保证金与手续费，容易下错）。',

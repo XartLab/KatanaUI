@@ -12,6 +12,7 @@
 
 | 属性 | 类型 | 默认 | 说明 |
 | --- | --- | --- | --- |
+| `loading / error / emptyText` | `ChartStatusProps` | — | 三种状态（图表契约）。 |
 | `items` | `SlopeItem[]` | — | { id, label, before, after }。 |
 | `label` | `string` | — | 整张图的读屏名。 |
 | `columns` | `{ before: string; after: string }` | — | 两列的列头。 |
@@ -109,6 +110,8 @@ export function SlopeChartUsage() {
 
 ## States
 
+- 图表契约（#288）三种状态：loading 时网格照画、不画数据，超过 200ms 才出加载标记，根上 aria-busy；error 盖住一切，带说明、原始错误与重试钮；没数据时给了 emptyText 盖空态，不给照旧照旧画空图。外框尺寸三种状态都不变。
+- 图表契约（#288）只接三种状态（没项时留 160px 的框）；两侧名字放不下时中间截断。图例、提示框模式、变矮三档、缺数据、联动都不适用。
 - 涨：value 模式 after 大于 before，rank 模式名次升；跌相反；相等用中性色。
 - 悬停或聚焦一条：其余变暗，这一条加粗并画在最上面，读数行写它的整句。
 - 点挨得很近时线重叠，但标签被推开，各自对着自己的端点；端点旁的数仍是真值。
