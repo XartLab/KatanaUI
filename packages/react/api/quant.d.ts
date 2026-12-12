@@ -2213,9 +2213,9 @@ type VintageSeriesProps = ChartViewProps & Omit<ChartStatusProps, 'emptyText'> &
 };
 export declare function VintageSeries({ observations, labels, formatPeriod, formatAt, formatValue, formatDelta, asOf, defaultMode, chartHeight, badge, linkGroup, loading, loadingText, emptyDescription, error, className, actionLabels, tableLabel, tableHead, source, onExport, onFullscreen, onCopyImage }: VintageSeriesProps): import("react").JSX.Element;
 type SeasonalPoint = {
-  /** Day of the year, 0 for January 1. */
+  /** Slot on the 366-day calendar: 0 is 1 January, 59 is 29 February, 60 is 1 March, 365 is 31 December. */
   day: number;
-  /** Change from the year's first value, in percent (1.5 means +1.5%). */
+  /** Change from the year's base, in percent (1.5 means +1.5%). */
   pct: number;
 };
 type SeasonalYear = {
@@ -2233,8 +2233,9 @@ type SeasonalInputYear = {
   }[];
 };
 /**
- * 按年切开并换成相对年初第一个价的涨跌幅：points 是从旧到新的 { time, value }；不是有限数的点跳过；
- * 一年的第一个价是 0 时整年没法比，不要这一年。同一天有几个点取最后一个（收盘）。按年份从早到晚。
+ * 按年切开并换成相对年初基准的涨跌幅：points 是从旧到新的 { time, value }；不是有限数的点跳过；同一天有几个点取最后一个（收盘）。
+ * 基准是上一年最后一天的收盘价；数据里没有上一年（或那个价是 0）时用这一年第一个价；基准是 0 时整年没法比，不要这一年。
+ * day 是 366 格日历的格（calendarDay）。按年份从早到晚。
  */
 export declare function seasonalSeries(points: readonly {
   time: number;
@@ -2253,22 +2254,36 @@ type SeasonalChartLabels = {
   other?: (count: number) => string;
   /** One line telling that Alt plus click shows only one year; read by screen readers on every year toggle. */
   hint?: string;
+  /** Head of the month column in the table view; empty when omitted. */
+  month?: string;
 };
 type SeasonalChartProps = Omit<ChartStatusProps, 'emptyText'> & {
-  /** Years to overlay, each with its points by day of year (build them with seasonalSeries); a point's pct may be null where data is missing. */
+  /** Years to overlay, each with its points by slot of the 366-day calendar (build them with seasonalSeries); a point's pct may be null where data is missing. */
   years: readonly SeasonalInputYear[];
   /** Year drawn bold; the latest year by default. */
   highlight?: number;
   /** Years hidden at first render (uncontrolled); the legend toggles them. */
   defaultHidden?: readonly number[];
+  /** Years hidden (controlled): with it the caller owns the legend state and defaultHidden is ignored. */
+  hidden?: readonly number[];
+  /** Called with the new list of hidden years when the legend changes; the last visible year cannot be hidden. */
+  onHiddenChange?: (hidden: number[]) => void;
   /** Height of the plot in pixels, 220 by default; 'fill' takes the height of the container (give it a definite height). */
   height?: number | 'fill';
   /** Where the legend goes: auto (default) puts it on the right when the chart is wide enough and below when narrow. */
   legendPosition?: ChartLegendPosition;
-  /** Number of decimals of the percentages in the readout, 2 by default. */
+  /** Number of decimals of the percentages in the readout and table, 2 by default. */
   digits?: number;
   /** Texts for screen readers, month names and the empty state, written by the caller (required). */
   labels: SeasonalChartLabels;
+  /** Names of the chart actions at the top right (table view, export, fullscreen); no actions when omitted. */
+  actionLabels?: ChartActionsLabels;
+  /** Accessible name of the table view (one row per month, one column per shown year); labels.chart when omitted. */
+  tableLabel?: string;
+  /** Export button of the chart actions; no button when omitted. */
+  onExport?: () => void;
+  /** Fullscreen button of the chart actions; no button when omitted. */
+  onFullscreen?: () => void;
   /** Small line under the chart (source, how the change is measured), written by the caller. */
   source?: string;
   /** Readout rows: shared (default) lists every year on that day; nearest lists only the year closest to the pointer. */
@@ -2278,7 +2293,7 @@ type SeasonalChartProps = Omit<ChartStatusProps, 'emptyText'> & {
   /** Extra class name on the root. */
   className?: string;
 };
-export declare function SeasonalChart({ years, highlight, defaultHidden, height, legendPosition, digits, labels, source, tooltipMode, gaps, loading, loadingText, emptyDescription, error, className }: SeasonalChartProps): import("react").JSX.Element;
+export declare function SeasonalChart({ years, highlight, defaultHidden, hidden: hiddenProp, onHiddenChange, height, legendPosition, digits, labels, source, actionLabels, tableLabel, onExport, onFullscreen, tooltipMode, gaps, loading, loadingText, emptyDescription, error, className }: SeasonalChartProps): import("react").JSX.Element;
 type ValuationBandLabels = {
   chart: string;
   actions: ChartActionsLabels;

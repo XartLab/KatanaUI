@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // src/quant: one screenshot per public component, from the gallery usage demos (minimal data).
 import { beforeAll, afterAll, describe, expect, test, vi } from 'vite-plus/test'
-import { page } from 'vite-plus/test/browser'
+import { page, userEvent } from 'vite-plus/test/browser'
 import { BrushChartUsage } from '../gallery/usage/BrushChartUsage.tsx'
 import { CalendarHeatmapUsage } from '../gallery/usage/CalendarHeatmapUsage.tsx'
 import { ConnectedScatterUsage } from '../gallery/usage/ConnectedScatterUsage.tsx'
@@ -16,6 +16,7 @@ import { ParamScatterUsage } from '../gallery/usage/ParamScatterUsage.tsx'
 import { QuantileLayersUsage } from '../gallery/usage/QuantileLayersUsage.tsx'
 import { RidgelineUsage } from '../gallery/usage/RidgelineUsage.tsx'
 import { RadarChartUsage } from '../gallery/usage/RadarChartUsage.tsx'
+import { SeasonalChartUsage } from '../gallery/usage/SeasonalChartUsage.tsx'
 import { SlopeChartUsage } from '../gallery/usage/SlopeChartUsage.tsx'
 import { VintageSeriesUsage } from '../gallery/usage/VintageSeriesUsage.tsx'
 import { MaeMfeScatterUsage } from '../gallery/usage/MaeMfeScatterUsage.tsx'
@@ -54,6 +55,7 @@ const items: Record<string, React.ReactNode> = {
   'quantile-layers': <QuantileLayersUsage />,
   ridgeline: <RidgelineUsage />,
   'radar-chart': <RadarChartUsage />,
+  'seasonal-chart': <SeasonalChartUsage />,
   'slope-chart': <SlopeChartUsage />,
   'vintage-series': <VintageSeriesUsage />,
 }
@@ -103,7 +105,59 @@ for (const theme of ['graphite', 'console'] as const) {
           await settled()
           await expect(page.getByTestId('frame')).toMatchScreenshot(`${theme}-quant-${name}-turnover`)
         }
+        if (name === 'seasonal-chart') await seasonalChecks(theme)
       })
     }
   })
+}
+
+// 季节性图（#147）：键盘读数、往年沿用与今年「—」、图例开关、表格视图、窄面板的布局（图例按图表契约挪到下方）。用法示例的数据是 2024、2025 全年与 2026 到 6 月 28 日。
+async function seasonalChecks(theme: 'graphite' | 'console') {
+  const box = (slot: string) => document.querySelector<HTMLElement>(`[data-slot="${slot}"]`)!.getBoundingClientRect()
+  const lines = () => document.querySelectorAll('[data-slot="seasonal-line"]').length
+  // 图操作在最上面一行，图例（共用 ChartLegend）在它下面。
+  expect(box('chart-legend').top).toBeGreaterThanOrEqual(box('chart-actions').bottom)
+  const plot = document.querySelector<HTMLElement>('[data-slot="seasonal-plot"]')!
+  plot.focus()
+  // 第一下 ← 落在今年最后一个点（6 月 28 日，第 179 格），PageUp 跳到 6 月 1 日（第 152 格）。
+  await userEvent.keyboard('{ArrowLeft}')
+  expect(plot.getAttribute('aria-valuenow')).toBe('179')
+  await userEvent.keyboard('{PageUp}')
+  expect(plot.getAttribute('aria-valuenow')).toBe('152')
+  await new Promise((r) => setTimeout(r, 250))
+  await expect(page.getByTestId('frame')).toMatchScreenshot(`${theme}-quant-seasonal-chart-readout`)
+  // 12 月 31 日：往年沿用最后一个点，今年还没到写「—」。
+  await userEvent.keyboard('{End}')
+  expect(plot.getAttribute('aria-valuetext')).toBe('Dec 31  2024 +8.00%  2025 +6.48%  2026 —')
+  // 图例：每年带涨跌幅；点 2024 关掉那一年。
+  const key2024 = page.getByRole('button', { name: '2024 +8.00%' })
+  await key2024.click()
+  expect(lines()).toBe(2)
+  expect(key2024.element().getAttribute('aria-pressed')).toBe('false')
+  // 表格视图：每月一行、每个看得见的年一列，写月末涨跌幅；图藏起来。
+  await page.getByRole('button', { name: 'Table view' }).click()
+  const table = document.querySelector<HTMLElement>('[data-slot="seasonal-table"]')!
+  expect(table.getAttribute('aria-label')).toBe('Month-end change by year')
+  expect([...table.querySelectorAll('thead th')].map((cell) => cell.textContent)).toEqual(['Month', '2025', '2026'])
+  const body = [...table.querySelectorAll('tbody tr')].map((row) => [...row.children].map((cell) => cell.textContent))
+  expect(body).toHaveLength(12)
+  expect(body[0]).toEqual(['Jan', '+0.93%', '+0.87%'])
+  expect(body[11]).toEqual(['Dec', '+6.48%', '—'])
+  expect(plot.closest<HTMLElement>('.k-seasonal-plotwrap')!.hidden).toBe(true)
+  await expect(page.getByTestId('frame')).toMatchScreenshot(`${theme}-quant-seasonal-chart-table`)
+  // 400px 宽：图例按契约 auto 挪到图的下方，月份字放不下就隔着写。
+  await mount(
+    <div style={{ width: 400 }}>
+      <SeasonalChartUsage />
+    </div>,
+    theme,
+  )
+  await new Promise((r) => setTimeout(r, 250))
+  expect(box('chart-legend').top).toBeGreaterThanOrEqual(box('seasonal-plot').bottom)
+  const months = [...document.querySelectorAll<HTMLElement>('.k-seasonal-xaxis > span')].map(
+    (label) => label.textContent,
+  )
+  expect(months[0]).toBe('Jan')
+  expect(months.length).toBeLessThan(12)
+  await expect(page.getByTestId('frame')).toMatchScreenshot(`${theme}-quant-seasonal-chart-narrow`)
 }

@@ -34496,12 +34496,28 @@ th.k-xrates-head[scope="row"] {
   display: flex;
 }
 
+.k-seasonal-bar {
+  justify-content: flex-end;
+  align-items: flex-start;
+  gap: 8px;
+  display: flex;
+}
+
+.k-seasonal-bar .k-ck-actions {
+  flex: none;
+  margin-left: auto;
+}
+
 .k-seasonal-plotwrap {
   font: var(--text-num-sm) var(--font-num-small);
   flex-direction: column;
   gap: 4px;
   margin-right: 56px;
   display: flex;
+}
+
+.k-seasonal-plotwrap[hidden] {
+  display: none;
 }
 
 .k-seasonal-plot {

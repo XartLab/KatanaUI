@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: MIT */
 /* 季节性图 SeasonalChart（#147，KATANAview #1884：对 TradingView 的 Seasonal Chart 小组件）。线色取 series-*（assignSeries 按年分配，写在行内）；
-   网格、零线、十字线、读数、横轴复用 chart-kit.css；纵轴刻度在右边（同 SymbolOverview）。图例是共用件（chart-legend.css，图表契约 #281）。 */
+   网格、零线、十字线、读数、横轴、右上的图操作与表格视图复用 chart-kit.css；纵轴刻度在右边（同 SymbolOverview）。图例是共用件（chart-legend.css，图表契约 #281）。 */
 
 .k-seasonal {
   display: flex;
@@ -12,12 +12,25 @@
   font: var(--text-data) var(--font-sans);
   font-variant-numeric: tabular-nums;
 }
+.k-seasonal-bar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.k-seasonal-bar .k-ck-actions {
+  flex: none;
+  margin-left: auto;
+}
 .k-seasonal-plotwrap {
   display: flex;
   flex-direction: column;
   gap: 4px;
   margin-right: 56px;
   font: var(--text-num-sm) var(--font-num-small);
+}
+.k-seasonal-plotwrap[hidden] {
+  display: none;
 }
 .k-seasonal-plot {
   position: relative;

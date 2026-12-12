@@ -62974,7 +62974,7 @@
           "name": "years",
           "type": "readonly SeasonalInputYear[]",
           "required": true,
-          "description": "Years to overlay, each with its points by day of year (build them with seasonalSeries); a point's pct may be null where data is missing."
+          "description": "Years to overlay, each with its points by slot of the 366-day calendar (build them with seasonalSeries); a point's pct may be null where data is missing."
         },
         {
           "name": "highlight",
@@ -62988,6 +62988,18 @@
           "required": false,
           "default": "[]",
           "description": "Years hidden at first render (uncontrolled); the legend toggles them."
+        },
+        {
+          "name": "hidden",
+          "type": "readonly number[]",
+          "required": false,
+          "description": "Years hidden (controlled): with it the caller owns the legend state and defaultHidden is ignored."
+        },
+        {
+          "name": "onHiddenChange",
+          "type": "(hidden: number[]) => void",
+          "required": false,
+          "description": "Called with the new list of hidden years when the legend changes; the last visible year cannot be hidden."
         },
         {
           "name": "height",
@@ -63008,13 +63020,37 @@
           "type": "number",
           "required": false,
           "default": "2",
-          "description": "Number of decimals of the percentages in the readout, 2 by default."
+          "description": "Number of decimals of the percentages in the readout and table, 2 by default."
         },
         {
           "name": "labels",
           "type": "SeasonalChartLabels",
           "required": true,
           "description": "Texts for screen readers, month names and the empty state, written by the caller (required)."
+        },
+        {
+          "name": "actionLabels",
+          "type": "ChartActionsLabels",
+          "required": false,
+          "description": "Names of the chart actions at the top right (table view, export, fullscreen); no actions when omitted."
+        },
+        {
+          "name": "tableLabel",
+          "type": "string",
+          "required": false,
+          "description": "Accessible name of the table view (one row per month, one column per shown year); labels.chart when omitted."
+        },
+        {
+          "name": "onExport",
+          "type": "() => void",
+          "required": false,
+          "description": "Export button of the chart actions; no button when omitted."
+        },
+        {
+          "name": "onFullscreen",
+          "type": "() => void",
+          "required": false,
+          "description": "Fullscreen button of the chart actions; no button when omitted."
         },
         {
           "name": "source",
@@ -63082,6 +63118,12 @@
           "type": "string",
           "required": false,
           "description": "One line telling that Alt plus click shows only one year; read by screen readers on every year toggle."
+        },
+        {
+          "name": "month",
+          "type": "string",
+          "required": false,
+          "description": "Head of the month column in the table view; empty when omitted."
         }
       ]
     },
@@ -63117,7 +63159,7 @@
           "name": "years",
           "type": "readonly SeasonalInputYear[]",
           "required": true,
-          "description": "Years to overlay, each with its points by day of year (build them with seasonalSeries); a point's pct may be null where data is missing."
+          "description": "Years to overlay, each with its points by slot of the 366-day calendar (build them with seasonalSeries); a point's pct may be null where data is missing."
         },
         {
           "name": "highlight",
@@ -63130,6 +63172,18 @@
           "type": "readonly number[]",
           "required": false,
           "description": "Years hidden at first render (uncontrolled); the legend toggles them."
+        },
+        {
+          "name": "hidden",
+          "type": "readonly number[]",
+          "required": false,
+          "description": "Years hidden (controlled): with it the caller owns the legend state and defaultHidden is ignored."
+        },
+        {
+          "name": "onHiddenChange",
+          "type": "(hidden: number[]) => void",
+          "required": false,
+          "description": "Called with the new list of hidden years when the legend changes; the last visible year cannot be hidden."
         },
         {
           "name": "height",
@@ -63147,13 +63201,37 @@
           "name": "digits",
           "type": "number",
           "required": false,
-          "description": "Number of decimals of the percentages in the readout, 2 by default."
+          "description": "Number of decimals of the percentages in the readout and table, 2 by default."
         },
         {
           "name": "labels",
           "type": "SeasonalChartLabels",
           "required": true,
           "description": "Texts for screen readers, month names and the empty state, written by the caller (required)."
+        },
+        {
+          "name": "actionLabels",
+          "type": "ChartActionsLabels",
+          "required": false,
+          "description": "Names of the chart actions at the top right (table view, export, fullscreen); no actions when omitted."
+        },
+        {
+          "name": "tableLabel",
+          "type": "string",
+          "required": false,
+          "description": "Accessible name of the table view (one row per month, one column per shown year); labels.chart when omitted."
+        },
+        {
+          "name": "onExport",
+          "type": "() => void",
+          "required": false,
+          "description": "Export button of the chart actions; no button when omitted."
+        },
+        {
+          "name": "onFullscreen",
+          "type": "() => void",
+          "required": false,
+          "description": "Fullscreen button of the chart actions; no button when omitted."
         },
         {
           "name": "source",
@@ -63189,13 +63267,13 @@
           "name": "day",
           "type": "number",
           "required": true,
-          "description": "Day of the year, 0 for January 1."
+          "description": "Slot on the 366-day calendar: 0 is 1 January, 59 is 29 February, 60 is 1 March, 365 is 31 December."
         },
         {
           "name": "pct",
           "type": "number",
           "required": true,
-          "description": "Change from the year's first value, in percent (1.5 means +1.5%)."
+          "description": "Change from the year's base, in percent (1.5 means +1.5%)."
         }
       ]
     },
