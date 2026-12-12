@@ -190,6 +190,8 @@
 @import './theme/calendar.css';
 @import './theme/system-status.css';
 @import './theme/link.css';
+/* #316 新鲜度徽标（搬自 KATANAview #2722）。 */
+@import './theme/freshness-badge.css';
 /* 表格格内排版与整页表的数值（#92）：排在各件样式之后，报告类原生表同权重时以它为准。 */
 @import './theme/cell-type.css';
 /* 按下的共用规格（k-press / k-press-flat / k-press-host）排在最后：压过各件 css 里旧的 transition 写法。 */
