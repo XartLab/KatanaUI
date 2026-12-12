@@ -15,7 +15,6 @@ import { cn } from '../lib/cn.ts'
 import { focusRing } from '../lib/focus.ts'
 import { useHoverIntent } from '../lib/hover-intent.ts'
 import { snappy } from '../lib/motion.ts'
-import { unit } from '../lib/spring.ts'
 
 export type WebSource = {
   id: string
@@ -80,7 +79,7 @@ function Globe({ searching, ring }: { searching: boolean; ring: number }) {
           initial={false}
           animate={{ pathLength: ring, opacity: searching ? 1 : 0 }}
           // 满了再淡出：淡出晚一拍，让人看见环合上。
-          transition={{ pathLength: unit(snappy), opacity: { ...unit(snappy), delay: searching ? 0 : 0.35 } }}
+          transition={{ pathLength: snappy, opacity: { ...snappy, delay: searching ? 0 : 0.35 } }}
         />
       </svg>
       <svg
@@ -112,7 +111,7 @@ function Chevron({ open }: { open: boolean }) {
       strokeLinejoin="round"
       initial={false}
       animate={{ rotate: open ? 180 : 0 }}
-      transition={unit(snappy)}
+      transition={snappy}
     >
       <path d="m6 9 6 6 6-6" />
     </motion.svg>
@@ -256,7 +255,7 @@ export function WebSearch({
       initial={{ opacity: 0, y: 6, scale: 0.96 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.12 } }}
-      transition={{ ...unit(snappy), delay: Math.min(index, COLUMNS) * 0.04 }}
+      transition={{ ...snappy, delay: Math.min(index, COLUMNS) * 0.04 }}
     >
       {child}
     </motion.li>
@@ -300,7 +299,7 @@ export function WebSearch({
                 initial={{ y: 7, opacity: 0 }}
                 animate={{ y: 0, opacity: 1 }}
                 exit={{ y: -7, opacity: 0 }}
-                transition={unit(snappy)}
+                transition={snappy}
               >
                 {label}
               </motion.span>
@@ -321,7 +320,7 @@ export function WebSearch({
                 initial={{ scale: 0.5, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1, marginLeft: index === 0 ? 0 : spread ? 3 : -5 }}
                 exit={{ scale: 0.5, opacity: 0 }}
-                transition={unit(snappy)}
+                transition={snappy}
                 className="flex"
                 style={{ zIndex: STACK_MAX - index }}
               >
@@ -341,7 +340,7 @@ export function WebSearch({
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
-            transition={unit(snappy)}
+            transition={snappy}
           >
             <ol
               data-slot="web-search-sources"
@@ -441,7 +440,7 @@ export function WebSearchCitation({ source, index, className }: WebSearchCitatio
             initial={{ opacity: 0, y: 4, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 4, scale: 0.98 }}
-            transition={unit(snappy)}
+            transition={snappy}
           >
             <span className="k-mat-overlay block p-3 text-left">
               <span className="flex items-center gap-1.5">

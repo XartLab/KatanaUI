@@ -3,6 +3,7 @@
 // 只编译不执行；@ts-expect-error 那几行是错误用法，哪天不报错了（接口变松）这里就红。
 import { Button, useLinkGroup, type QuoteRow } from '@katana-ui/react'
 import { snappy } from '@katana-ui/react/motion'
+import { freezeMotion, resumeMotion, stepMotion, toGsap, type MotionTokenName } from '@katana-ui/react/motion-driver'
 import { formatPrice } from '@katana-ui/react/quant/format'
 import { Watchlist } from '@katana-ui/react/quotes'
 import { DataGrid, type GridColumn } from '@katana-ui/react/blocks'
@@ -35,3 +36,11 @@ export const ui = (
 )
 // oxlint-disable-next-line typescript/no-meaningless-void-operator -- 读一下触发重排或标记已用，void 是有意写的
 void [broken, badColumn, columns, Watchlist, DataGrid]
+
+freezeMotion()
+stepMotion(16)
+resumeMotion()
+const token: MotionTokenName = 'settle'
+export const gsapSeconds: number = toGsap(token).duration
+// @ts-expect-error 令牌名只能是已定义的几条
+toGsap('bouncy')

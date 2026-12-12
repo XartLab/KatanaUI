@@ -566,6 +566,17 @@ function StateChangesPage() {
       <h2>动效只用令牌</h2>
       <ul className="gal-list">
         <li>
+          全部走令牌曲线，不用物理弹簧（用户 2026-12-12 定，#415）：snappy / gentle / settle 是 motion.tokens.json
+          的弹簧参数解析出的同一条 ease + 时长（333 / 497 / 783ms），CSS、anime、GSAP、motion
+          四家同轨，所以能定格、按帧步进、逐帧审核。motion 里不写 spring 类型的 transition、不用 motion
+          的弹簧跟随钩子，棘轮 spring 一类守着，基线 0。
+        </li>
+        <li>
+          打断：曲线被打断时从当前位置按新目标重新起算（位置连续、速度不接），中途掉头单帧位移不超过总位移三分之一（browser/interruption.browser.test.tsx）。跟手、跟滚动的值与拖拽松手要接速度，用
+          carry(名)：同一条曲线加一项起点速度 v0·T·u(1−u)^k，k 取令牌弹簧的阻尼，从静止起与令牌曲线一模一样；跟随写
+          useFollowValue(源, carry('settle'))，不要配普通的 settle（motion 的跟随把秒当毫秒，等于不平滑）。
+        </li>
+        <li>
           每个角色一条曲线：入场与屏上位移走弹簧（--ease-snappy / gentle / settle）；退场
           --ease-exit；悬停、按下、颜色与透明度 --ease-hover；linear 只给在「跑」的东西（转圈
           --dur-spin、进度、数据刷新的闪烁）。不新加曲线。

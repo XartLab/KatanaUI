@@ -6,14 +6,13 @@ import { useRef, useState, type ChangeEvent, type DragEvent, type KeyboardEvent 
 import { cn } from '../lib/cn.ts'
 import { focusRing } from '../lib/focus.ts'
 import { exit, hover, snappy } from '../lib/motion.ts'
-import { unit } from '../lib/spring.ts'
 import { Button } from '../primitives/button.tsx'
 import { FieldError } from '../primitives/field.tsx'
 
 // 文件上传区：拖进来时区块放大一点、图标上浮，放下后文件行错落滑入，删除时向右滑出、剩下的行补位（原件的分镜）。
 // 用来导入回测数据、策略文件。整块是一个按钮（名字与说明由调用方传），隐藏的 input 不进读屏树；超限的文件过滤掉并提示。弹簧换成我们的 snappy。
-/** 原件拖入时图标的弹簧（SmoothUI animated-file-upload 的 SPRING_BOUNCY：bounce 0.2 · 0.3s）。 */
-const ICON_SPRING = { type: 'spring' as const, bounce: 0.2, duration: 0.3 }
+/** 拖入时图标的动效：原件是 bounce 0.2 · 0.3s 的弹簧，收归 snappy 令牌曲线（#415）。 */
+const ICON_SPRING = snappy
 
 export type FileUploadLabels = {
   /** Accessible name of the whole drop zone. */
@@ -129,7 +128,7 @@ export function AnimatedFileUpload({
         aria-disabled={disabled || undefined}
         data-dragging={over ? '' : undefined}
         animate={{ scale: over ? 1.02 : 1 }}
-        transition={unit(snappy)}
+        transition={snappy}
         onClick={open}
         onKeyDown={onKeyDown}
         onDragEnter={(event) => {

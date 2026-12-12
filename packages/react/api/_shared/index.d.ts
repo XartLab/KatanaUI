@@ -1,29 +1,30 @@
 // 自动生成（scripts/api-report.mjs）：公开接口快照，不手改。接口变了跑 pnpm api 更新，并在 CHANGELOG 写给用户看的说明。
-import { Severity } from "./rating-text.js";
+import { CnFunction } from "cn";
+import { CSSProperties, ComponentProps, ElementType, HTMLAttributes, KeyboardEvent as KeyboardEvent$1, PointerEvent as PointerEvent$1, ReactElement, ReactNode, Ref, RefObject } from "react";
+import { Accordion as Accordion$1, AccordionItem as AccordionItem$1, AccordionPanel, AccordionTrigger as AccordionTrigger$1 } from "@ui-sdk/react/accordion";
+import { Severity, SeverityExt } from "./rating-text.js";
+import { AlertDialog as AlertDialog$1, ContextMenu as ContextMenu$1, Dialog as Dialog$1, DropdownMenu as DropdownMenu$1, HoverCard as HoverCard$1, Menubar as Menubar$1, NavigationMenu as NavigationMenu$1, Popover as Popover$1, Select as Select$1, Slider as Slider$1, ToggleGroup as ToggleGroup$1, Tooltip as Tooltip$1 } from "radix-ui";
+import { VariantProps } from "class-variance-authority";
+import { Checkbox as Checkbox$1 } from "@ui-sdk/react/checkbox";
+import { Command as Command$1 } from "cmdk";
+import { Label as Label$1 } from "@ui-sdk/react/label";
+import { Progress as Progress$1 } from "@ui-sdk/react/progress";
+import { ScrollArea as ScrollArea$1, ScrollAreaScrollbar } from "@ui-sdk/react/scroll-area";
+import { Separator as Separator$1 } from "@ui-sdk/react/separator";
+import { Switch as Switch$1 } from "@ui-sdk/react/switch";
+import { Tabs as Tabs$1, TabsList as TabsList$1, TabsPanel, TabsTab } from "@ui-sdk/react/tabs";
 import "./uptime-bars.js";
 import "./rating-gauge-model.js";
+import "./watchlist.js";
 import { Tone } from "./index2.js";
 import { StorageLike } from "./use-persisted-state.js";
 import "./gauge-bar.js";
-import { CnFunction } from "cn";
-import { CSSProperties, ComponentProps, ElementType, HTMLAttributes, KeyboardEvent as KeyboardEvent$1, PointerEvent, ReactElement, ReactNode, Ref, RefObject } from "react";
-import { Accordion, AccordionItem, AccordionPanel, AccordionTrigger } from "@ui-sdk/react/accordion";
-import { AlertDialog, ContextMenu, Dialog, DropdownMenu, HoverCard, Menubar, NavigationMenu, Popover, Select, Slider, ToggleGroup, Tooltip } from "radix-ui";
-import { VariantProps } from "class-variance-authority";
-import { Checkbox } from "@ui-sdk/react/checkbox";
-import { Command } from "cmdk";
-import { Label } from "@ui-sdk/react/label";
-import { Progress } from "@ui-sdk/react/progress";
-import { ScrollArea, ScrollAreaScrollbar } from "@ui-sdk/react/scroll-area";
-import { Separator } from "@ui-sdk/react/separator";
-import { Switch } from "@ui-sdk/react/switch";
-import { Tabs, TabsList, TabsPanel, TabsTab } from "@ui-sdk/react/tabs";
-import "@internationalized/date";
+import "./tokens.js";
 import { useScroll } from "motion/react";
-import { Radio, RadioGroup } from "@ui-sdk/react/radio";
-import { Toggle } from "@ui-sdk/react/toggle";
-import { Avatar } from "@ui-sdk/react/avatar";
-import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "@ui-sdk/react/collapsible";
+import { Radio, RadioGroup as RadioGroup$1 } from "@ui-sdk/react/radio";
+import { Toggle as Toggle$1 } from "@ui-sdk/react/toggle";
+import { Avatar as Avatar$1 } from "@ui-sdk/react/avatar";
+import { Collapsible as Collapsible$1, CollapsiblePanel, CollapsibleTrigger as CollapsibleTrigger$1 } from "@ui-sdk/react/collapsible";
 /** 拼类名，后写的 Tailwind 类盖住前面冲突的（调用方传 className 能改样式）。 */
 export declare const cn: CnFunction;
 /**
@@ -55,8 +56,8 @@ export declare function useHoverOpen({ openDelay, closeDelay }: {
    */
   onCloseAutoFocus: (event: Event) => void;
   hover: {
-    onPointerEnter: (event: PointerEvent) => void;
-    onPointerLeave: (event: PointerEvent) => void;
+    onPointerEnter: (event: PointerEvent$1) => void;
+    onPointerLeave: (event: PointerEvent$1) => void;
   };
 };
 /** 渲染静态预览用：里面的浮层内容（Tooltip、Popover、Dialog、菜单、Select 的内容）原地渲染，不进 Portal。 */
@@ -197,7 +198,7 @@ export type SwitcherProps = HTMLAttributes<HTMLElement> & {
   as?: LayoutTag;
 };
 export declare function Switcher({ threshold, gap, as: Tag, className, style, ...rest }: SwitcherProps): import("react").JSX.Element;
-type AccordionBase = Omit<ComponentProps<typeof Accordion>, 'value' | 'defaultValue' | 'onValueChange' | 'multiple' | 'collapsible'>;
+type AccordionBase = Omit<ComponentProps<typeof Accordion$1>, 'value' | 'defaultValue' | 'onValueChange' | 'multiple' | 'collapsible'>;
 type AccordionProps = AccordionBase & ({
   /** One item open at a time. */
   type: 'single';
@@ -220,9 +221,9 @@ type AccordionProps = AccordionBase & ({
   onValueChange?: (value: string[]) => void;
   collapsible?: never;
 });
-declare function Accordion$1({ type, value, defaultValue, onValueChange, collapsible, ...props }: AccordionProps): import("react").JSX.Element;
-declare function AccordionItem$1({ className, ...props }: ComponentProps<typeof AccordionItem>): import("react").JSX.Element;
-declare function AccordionTrigger$1({ className, children, onKeyDown, onPointerDown, ...props }: Omit<ComponentProps<typeof AccordionTrigger>, 'children'> & {
+declare function Accordion({ type, value, defaultValue, onValueChange, collapsible, ...props }: AccordionProps): import("react").JSX.Element;
+declare function AccordionItem({ className, ...props }: ComponentProps<typeof AccordionItem$1>): import("react").JSX.Element;
+declare function AccordionTrigger({ className, children, onKeyDown, onPointerDown, ...props }: Omit<ComponentProps<typeof AccordionTrigger$1>, 'children'> & {
   /** The heading's content. */
   children?: ReactNode;
 }): import("react").JSX.Element;
@@ -277,16 +278,16 @@ declare function Button({ className, variant, size: sizeProp, asChild, type, eff
    */
   spinIcon?: boolean;
 }): import("react").JSX.Element;
-declare function AlertDialog$1({ ...props }: ComponentProps<typeof AlertDialog.Root>): import("react").JSX.Element;
-declare function AlertDialogTrigger({ ...props }: ComponentProps<typeof AlertDialog.Trigger>): import("react").JSX.Element;
-declare function AlertDialogPortal({ ...props }: ComponentProps<typeof AlertDialog.Portal>): import("react").JSX.Element;
-declare function AlertDialogOverlay({ className, ...props }: ComponentProps<typeof AlertDialog.Overlay>): import("react").JSX.Element;
+declare function AlertDialog({ ...props }: ComponentProps<typeof AlertDialog$1.Root>): import("react").JSX.Element;
+declare function AlertDialogTrigger({ ...props }: ComponentProps<typeof AlertDialog$1.Trigger>): import("react").JSX.Element;
+declare function AlertDialogPortal({ ...props }: ComponentProps<typeof AlertDialog$1.Portal>): import("react").JSX.Element;
+declare function AlertDialogOverlay({ className, ...props }: ComponentProps<typeof AlertDialog$1.Overlay>): import("react").JSX.Element;
 /**
  * 确认对话框本体。size：default 与 Dialog 同宽（560，OpenMarket 高级设置实测）；sm 是 320，取 shadcn alert-dialog 的 sm 尺寸（max-w-xs），
  * 给一句话就说得清的确认（删一行、撤一张单）。窄屏两档都留 12 边。
  * 关闭后焦点：有触发器回触发器；由代码打开的回到打开前拿着焦点的元素（lib/opener-focus.ts）。
  */
-declare function AlertDialogContent({ className, overlayClassName, size, ...props }: ComponentProps<typeof AlertDialog.Content> & {
+declare function AlertDialogContent({ className, overlayClassName, size, ...props }: ComponentProps<typeof AlertDialog$1.Content> & {
   /** Width: default is 560px like Dialog, sm is 320px for a one-line confirmation. */
   size?: 'default' | 'sm';
   /** Extra class name on the backdrop. */
@@ -295,8 +296,8 @@ declare function AlertDialogContent({ className, overlayClassName, size, ...prop
 declare function AlertDialogHeader({ className, ...props }: ComponentProps<'div'>): import("react").JSX.Element;
 declare function AlertDialogBody({ className, ...props }: ComponentProps<'div'>): import("react").JSX.Element;
 declare function AlertDialogFooter({ className, ...props }: ComponentProps<'div'>): import("react").JSX.Element;
-declare function AlertDialogTitle({ className, ...props }: ComponentProps<typeof AlertDialog.Title>): import("react").JSX.Element;
-declare function AlertDialogDescription({ className, ...props }: ComponentProps<typeof AlertDialog.Description>): import("react").JSX.Element;
+declare function AlertDialogTitle({ className, ...props }: ComponentProps<typeof AlertDialog$1.Title>): import("react").JSX.Element;
+declare function AlertDialogDescription({ className, ...props }: ComponentProps<typeof AlertDialog$1.Description>): import("react").JSX.Element;
 /** 确认钮：画成我们的 Button。variant 默认 primary；删除、平仓、撤单这类不可撤回的用 danger。 */
 declare function AlertDialogAction({ variant, ...props }: Omit<ComponentProps<typeof Button>, 'variant'> & {
   /** Button style: primary by default, danger for an action that cannot be undone. */
@@ -320,25 +321,25 @@ declare function CardDescription({ className, ...props }: ComponentProps<'div'>)
 declare function CardAction({ className, ...props }: ComponentProps<'div'>): import("react").JSX.Element;
 declare function CardContent({ className, ...props }: ComponentProps<'div'>): import("react").JSX.Element;
 declare function CardFooter({ className, ...props }: ComponentProps<'div'>): import("react").JSX.Element;
-declare function Checkbox$1({ className, indicator, ...props }: ComponentProps<typeof Checkbox> & {
+declare function Checkbox({ className, indicator, ...props }: ComponentProps<typeof Checkbox$1> & {
   /**
    * Mark inside the box: the default 6px square, or a tick (and dash when indeterminate) that draws itself with a stroke.
    * 框里的符号：默认 6px 方块；check 是一笔写出来的勾（半选是横杠），改自 SmoothUI checkbox。
    */
   indicator?: 'square' | 'check';
 }): import("react").JSX.Element;
-declare function Dialog$1({ ...props }: ComponentProps<typeof Dialog.Root>): import("react").JSX.Element;
-declare function DialogTrigger({ ...props }: ComponentProps<typeof Dialog.Trigger>): import("react").JSX.Element;
-declare function DialogPortal({ ...props }: ComponentProps<typeof Dialog.Portal>): import("react").JSX.Element;
-declare function DialogClose({ ...props }: ComponentProps<typeof Dialog.Close>): import("react").JSX.Element;
-declare function DialogOverlay({ className, ...props }: ComponentProps<typeof Dialog.Overlay>): import("react").JSX.Element;
+declare function Dialog({ ...props }: ComponentProps<typeof Dialog$1.Root>): import("react").JSX.Element;
+declare function DialogTrigger({ ...props }: ComponentProps<typeof Dialog$1.Trigger>): import("react").JSX.Element;
+declare function DialogPortal({ ...props }: ComponentProps<typeof Dialog$1.Portal>): import("react").JSX.Element;
+declare function DialogClose({ ...props }: ComponentProps<typeof Dialog$1.Close>): import("react").JSX.Element;
+declare function DialogOverlay({ className, ...props }: ComponentProps<typeof Dialog$1.Overlay>): import("react").JSX.Element;
 /**
  * 对话框本体。带了 closeLabel 就在标题栏右上角画一个关闭钮（读屏器读这个名字）；包里不放文案，名字由调用方传。
  * bare：不带皮肤也不带位置（居中、宽度、背景、边、阴影都不给），只有层级与入场的挂钩（data-bare，入场动效由调用方的样式用 --k-in-* 变量配，见 theme/motion.css）；
  * 命令搜索、指标库、品种搜索这类自带整套外观的浮层用它。overlayClassName 改背板的样子。
  * 关闭后焦点去哪：要自己指定就传 onCloseAutoFocus（Radix 的写法：event.preventDefault() 后自己 focus）；不传是回到触发器，没有触发器时回到打开前拿着焦点的元素。
  */
-declare function DialogContent({ className, overlayClassName, children, closeLabel, bare, ...props }: ComponentProps<typeof Dialog.Content> & {
+declare function DialogContent({ className, overlayClassName, children, closeLabel, bare, ...props }: ComponentProps<typeof Dialog$1.Content> & {
   /** When given, draws a close button at the top right of the title bar and uses this as its accessible name. */
   closeLabel?: string;
   /** Skip the skin and the position; the caller's class names style the content. */
@@ -350,16 +351,16 @@ declare function DialogHeader({ className, ...props }: ComponentProps<'div'>): i
 declare function DialogBody({ className, ...props }: ComponentProps<'div'>): import("react").JSX.Element;
 declare function DialogFooter({ className, ...props }: ComponentProps<'div'>): import("react").JSX.Element;
 /** bare：不带标题的皮肤（只要 Radix 的 aria 关系），字样由调用方的类名给——自带整套外观的浮层、设置窗左栏的窗名用。 */
-declare function DialogTitle({ className, bare, ...props }: ComponentProps<typeof Dialog.Title> & {
+declare function DialogTitle({ className, bare, ...props }: ComponentProps<typeof Dialog$1.Title> & {
   /** Skip the title style. */
   bare?: boolean;
 }): import("react").JSX.Element;
-declare function DialogDescription({ className, bare, ...props }: ComponentProps<typeof Dialog.Description> & {
+declare function DialogDescription({ className, bare, ...props }: ComponentProps<typeof Dialog$1.Description> & {
   bare?: boolean;
 }): import("react").JSX.Element;
-declare function Command$1({ className, ...props }: ComponentProps<typeof Command>): import("react").JSX.Element;
+declare function Command({ className, ...props }: ComponentProps<typeof Command$1>): import("react").JSX.Element;
 /** 命令面板对话框：title 与 description 读屏用（不显示），所以必填；内容放 CommandInput、CommandList。 */
-declare function CommandDialog({ title, description, children, className, commandProps, ...props }: ComponentProps<typeof Dialog$1> & {
+declare function CommandDialog({ title, description, children, className, commandProps, ...props }: ComponentProps<typeof Dialog> & {
   /** Title for screen readers (not shown, required). */
   title: string;
   /** Description for screen readers (not shown, required). */
@@ -367,17 +368,17 @@ declare function CommandDialog({ title, description, children, className, comman
   /** Extra class name on the dialog content. */
   className?: string;
   /** Props passed to the Command inside. */
-  commandProps?: ComponentProps<typeof Command>;
+  commandProps?: ComponentProps<typeof Command$1>;
 }): import("react").JSX.Element;
-declare function CommandInput({ className, ...props }: ComponentProps<typeof Command.Input>): import("react").JSX.Element;
-declare function CommandList({ className, ...props }: ComponentProps<typeof Command.List>): import("react").JSX.Element;
-declare function CommandEmpty({ className, ...props }: ComponentProps<typeof Command.Empty>): import("react").JSX.Element;
-declare function CommandGroup({ className, ...props }: ComponentProps<typeof Command.Group>): import("react").JSX.Element;
+declare function CommandInput({ className, ...props }: ComponentProps<typeof Command$1.Input>): import("react").JSX.Element;
+declare function CommandList({ className, ...props }: ComponentProps<typeof Command$1.List>): import("react").JSX.Element;
+declare function CommandEmpty({ className, ...props }: ComponentProps<typeof Command$1.Empty>): import("react").JSX.Element;
+declare function CommandGroup({ className, ...props }: ComponentProps<typeof Command$1.Group>): import("react").JSX.Element;
 declare function CommandSeparator({ className, alwaysRender, ...props }: ComponentProps<'div'> & {
   /** Keep the line while a search is typed (cmdk hides separators during a search by default). */
   alwaysRender?: boolean;
 }): import("react").JSX.Element | null;
-declare function CommandItem({ className, ...props }: ComponentProps<typeof Command.Item>): import("react").JSX.Element;
+declare function CommandItem({ className, ...props }: ComponentProps<typeof Command$1.Item>): import("react").JSX.Element;
 declare function CommandShortcut({ className, ...props }: ComponentProps<'span'>): import("react").JSX.Element;
 /** 可用高度取 Radix Popper 给的 --radix-popper-available-height（菜单、弹层内容都继承得到）。 */
 export declare const menuContainerClass = "k-pop k-mat-overlay k-text-body z-50 max-h-[min(var(--radix-popper-available-height),calc(100dvh-16px))] min-w-[180px] overflow-x-hidden overflow-y-auto p-1.5 leading-none text-(color:--k-content-body-foreground) outline-0";
@@ -393,66 +394,66 @@ export declare function MenuItemHint({ className, ...props }: ComponentProps<'sp
 export declare function MenuCheckColumn({ children }: {
   children: ReactNode;
 }): import("react").JSX.Element;
-declare function ContextMenu$1({ ...props }: ComponentProps<typeof ContextMenu.Root>): import("react").JSX.Element;
-declare function ContextMenuTrigger({ ...props }: ComponentProps<typeof ContextMenu.Trigger>): import("react").JSX.Element;
-declare function ContextMenuPortal({ ...props }: ComponentProps<typeof ContextMenu.Portal>): import("react").JSX.Element;
-declare function ContextMenuContent({ className, ...props }: ComponentProps<typeof ContextMenu.Content>): import("react").JSX.Element;
-declare function ContextMenuGroup({ ...props }: ComponentProps<typeof ContextMenu.Group>): import("react").JSX.Element;
-declare function ContextMenuItem({ className, variant, bare, ...props }: ComponentProps<typeof ContextMenu.Item> & {
+declare function ContextMenu({ ...props }: ComponentProps<typeof ContextMenu$1.Root>): import("react").JSX.Element;
+declare function ContextMenuTrigger({ ...props }: ComponentProps<typeof ContextMenu$1.Trigger>): import("react").JSX.Element;
+declare function ContextMenuPortal({ ...props }: ComponentProps<typeof ContextMenu$1.Portal>): import("react").JSX.Element;
+declare function ContextMenuContent({ className, ...props }: ComponentProps<typeof ContextMenu$1.Content>): import("react").JSX.Element;
+declare function ContextMenuGroup({ ...props }: ComponentProps<typeof ContextMenu$1.Group>): import("react").JSX.Element;
+declare function ContextMenuItem({ className, variant, bare, ...props }: ComponentProps<typeof ContextMenu$1.Item> & {
   /** Style of the row: danger uses the danger text color. */
   variant?: 'default' | 'danger';
   /** Skip the row skin. */
   bare?: boolean;
 }): import("react").JSX.Element;
-declare function ContextMenuCheckboxItem({ className, children, bare, ...props }: ComponentProps<typeof ContextMenu.CheckboxItem> & {
+declare function ContextMenuCheckboxItem({ className, children, bare, ...props }: ComponentProps<typeof ContextMenu$1.CheckboxItem> & {
   bare?: boolean;
 }): import("react").JSX.Element;
-declare function ContextMenuRadioGroup({ ...props }: ComponentProps<typeof ContextMenu.RadioGroup>): import("react").JSX.Element;
-declare function ContextMenuRadioItem({ className, children, ...props }: ComponentProps<typeof ContextMenu.RadioItem>): import("react").JSX.Element;
-declare function ContextMenuLabel({ className, ...props }: ComponentProps<typeof ContextMenu.Label>): import("react").JSX.Element;
-declare function ContextMenuSeparator({ className, ...props }: ComponentProps<typeof ContextMenu.Separator>): import("react").JSX.Element;
+declare function ContextMenuRadioGroup({ ...props }: ComponentProps<typeof ContextMenu$1.RadioGroup>): import("react").JSX.Element;
+declare function ContextMenuRadioItem({ className, children, ...props }: ComponentProps<typeof ContextMenu$1.RadioItem>): import("react").JSX.Element;
+declare function ContextMenuLabel({ className, ...props }: ComponentProps<typeof ContextMenu$1.Label>): import("react").JSX.Element;
+declare function ContextMenuSeparator({ className, ...props }: ComponentProps<typeof ContextMenu$1.Separator>): import("react").JSX.Element;
 declare function ContextMenuShortcut({ ...props }: ComponentProps<'kbd'>): import("react").JSX.Element;
-declare function ContextMenuSub({ open, defaultOpen, onOpenChange, ...props }: ComponentProps<typeof ContextMenu.Sub>): import("react").JSX.Element;
-declare function ContextMenuSubTrigger({ className, children, ...props }: ComponentProps<typeof ContextMenu.SubTrigger>): import("react").JSX.Element;
-declare function ContextMenuSubContent({ className, sideOffset, alignOffset, onEscapeKeyDown, onFocusOutside, ...props }: ComponentProps<typeof ContextMenu.SubContent>): import("react").JSX.Element;
-declare function DropdownMenu$1({ ...props }: ComponentProps<typeof DropdownMenu.Root>): import("react").JSX.Element;
-declare function DropdownMenuPortal({ ...props }: ComponentProps<typeof DropdownMenu.Portal>): import("react").JSX.Element;
-declare function DropdownMenuTrigger({ ...props }: ComponentProps<typeof DropdownMenu.Trigger>): import("react").JSX.Element;
+declare function ContextMenuSub({ open, defaultOpen, onOpenChange, ...props }: ComponentProps<typeof ContextMenu$1.Sub>): import("react").JSX.Element;
+declare function ContextMenuSubTrigger({ className, children, ...props }: ComponentProps<typeof ContextMenu$1.SubTrigger>): import("react").JSX.Element;
+declare function ContextMenuSubContent({ className, sideOffset, alignOffset, onEscapeKeyDown, onFocusOutside, ...props }: ComponentProps<typeof ContextMenu$1.SubContent>): import("react").JSX.Element;
+declare function DropdownMenu({ ...props }: ComponentProps<typeof DropdownMenu$1.Root>): import("react").JSX.Element;
+declare function DropdownMenuPortal({ ...props }: ComponentProps<typeof DropdownMenu$1.Portal>): import("react").JSX.Element;
+declare function DropdownMenuTrigger({ ...props }: ComponentProps<typeof DropdownMenu$1.Trigger>): import("react").JSX.Element;
 /**
  * morph：菜单从触发按钮本身长出来、盖住按钮，收起时缩回按钮（图标按钮展开成菜单，theme/continuity.css、lib/trigger-morph.ts）。
  * 给工具条上的单个图标按钮用；带文字的按钮、表格里一排的按钮照常从下面弹出。
  */
-declare function DropdownMenuContent({ className, sideOffset, morph, ...props }: ComponentProps<typeof DropdownMenu.Content> & {
+declare function DropdownMenuContent({ className, sideOffset, morph, ...props }: ComponentProps<typeof DropdownMenu$1.Content> & {
   /** Grow the menu out of its trigger button (covering it) and shrink it back on close, instead of popping up beside it. */
   morph?: boolean;
 }): import("react").JSX.Element;
-declare function DropdownMenuGroup({ ...props }: ComponentProps<typeof DropdownMenu.Group>): import("react").JSX.Element;
+declare function DropdownMenuGroup({ ...props }: ComponentProps<typeof DropdownMenu$1.Group>): import("react").JSX.Element;
 /** bare：不带菜单行的皮肤，样子全由调用方的类名给（右边的图钉列、布局缩略图这类不是文字行的项）。 */
-declare function DropdownMenuItem({ className, variant, bare, ...props }: ComponentProps<typeof DropdownMenu.Item> & {
+declare function DropdownMenuItem({ className, variant, bare, ...props }: ComponentProps<typeof DropdownMenu$1.Item> & {
   /** Style of the row: danger uses the danger text color. */
   variant?: 'default' | 'danger';
   /** Skip the row skin. */
   bare?: boolean;
 }): import("react").JSX.Element;
 /** 勾选项：默认带勾选列（勾是 ✓，未勾时留空占着宽度）；bare 不带皮肤也不带勾选列（图钉、星标这类用图标表示开关的项）。 */
-declare function DropdownMenuCheckboxItem({ className, children, bare, ...props }: ComponentProps<typeof DropdownMenu.CheckboxItem> & {
+declare function DropdownMenuCheckboxItem({ className, children, bare, ...props }: ComponentProps<typeof DropdownMenu$1.CheckboxItem> & {
   /** Skip the row skin. */
   bare?: boolean;
 }): import("react").JSX.Element;
-declare function DropdownMenuRadioGroup({ ...props }: ComponentProps<typeof DropdownMenu.RadioGroup>): import("react").JSX.Element;
-declare function DropdownMenuRadioItem({ className, children, ...props }: ComponentProps<typeof DropdownMenu.RadioItem>): import("react").JSX.Element;
-declare function DropdownMenuLabel({ className, ...props }: ComponentProps<typeof DropdownMenu.Label>): import("react").JSX.Element;
-declare function DropdownMenuSeparator({ className, ...props }: ComponentProps<typeof DropdownMenu.Separator>): import("react").JSX.Element;
+declare function DropdownMenuRadioGroup({ ...props }: ComponentProps<typeof DropdownMenu$1.RadioGroup>): import("react").JSX.Element;
+declare function DropdownMenuRadioItem({ className, children, ...props }: ComponentProps<typeof DropdownMenu$1.RadioItem>): import("react").JSX.Element;
+declare function DropdownMenuLabel({ className, ...props }: ComponentProps<typeof DropdownMenu$1.Label>): import("react").JSX.Element;
+declare function DropdownMenuSeparator({ className, ...props }: ComponentProps<typeof DropdownMenu$1.Separator>): import("react").JSX.Element;
 declare function DropdownMenuShortcut({ ...props }: ComponentProps<'kbd'>): import("react").JSX.Element;
-declare function DropdownMenuSub({ open, defaultOpen, onOpenChange, ...props }: ComponentProps<typeof DropdownMenu.Sub>): import("react").JSX.Element;
-declare function DropdownMenuSubTrigger({ className, children, ...props }: ComponentProps<typeof DropdownMenu.SubTrigger>): import("react").JSX.Element;
-declare function DropdownMenuSubContent({ className, sideOffset, alignOffset, onEscapeKeyDown, onFocusOutside, ...props }: ComponentProps<typeof DropdownMenu.SubContent>): import("react").JSX.Element;
+declare function DropdownMenuSub({ open, defaultOpen, onOpenChange, ...props }: ComponentProps<typeof DropdownMenu$1.Sub>): import("react").JSX.Element;
+declare function DropdownMenuSubTrigger({ className, children, ...props }: ComponentProps<typeof DropdownMenu$1.SubTrigger>): import("react").JSX.Element;
+declare function DropdownMenuSubContent({ className, sideOffset, alignOffset, onEscapeKeyDown, onFocusOutside, ...props }: ComponentProps<typeof DropdownMenu$1.SubContent>): import("react").JSX.Element;
 /** 调用方能改 slot 名（Radix 时代 `{...props}` 在后，写 data-slot 就能盖掉默认名；UI SDK 的件把自己的名字写在最后，所以换成 render 写回）。 */
 type SlotOverride = {
   /** Replaces the default data-slot name, which styles and selectors key on. */
   'data-slot'?: string;
 };
-declare function Label$1({ className, 'data-slot': slot, ...props }: ComponentProps<typeof Label> & SlotOverride): import("react").JSX.Element;
+declare function Label({ className, 'data-slot': slot, ...props }: ComponentProps<typeof Label$1> & SlotOverride): import("react").JSX.Element;
 declare const fieldVariants: (props?: ({
   orientation?: "horizontal" | "vertical" | null | undefined;
 } & import("class-variance-authority/types").ClassProp) | undefined) => string;
@@ -474,7 +475,7 @@ declare function FieldLegend({ className, ...props }: ComponentProps<'legend'>):
 declare function FieldGroup({ className, ...props }: ComponentProps<'div'>): import("react").JSX.Element;
 /** 标签 + 说明的一栏（horizontal 的 Field 里放在左边）。 */
 declare function FieldContent({ className, ...props }: ComponentProps<'div'>): import("react").JSX.Element;
-declare function FieldLabel({ className, ...props }: ComponentProps<typeof Label$1>): import("react").JSX.Element;
+declare function FieldLabel({ className, ...props }: ComponentProps<typeof Label>): import("react").JSX.Element;
 declare function FieldDescription({ className, id, ...props }: ComponentProps<'p'>): import("react").JSX.Element;
 /** How an error takes its room: expand opens from zero height, line keeps one line reserved even without an error. */
 type FieldErrorReserve = 'expand' | 'line';
@@ -495,9 +496,9 @@ declare function FieldError({ className, id, children, reserve, ...props }: Comp
 }): import("react").JSX.Element;
 /** 字段之间的分隔线；有 children 时线中间写一小段字（「或」之类，调用方给）。 */
 declare function FieldSeparator({ children, className, ...props }: ComponentProps<'div'>): import("react").JSX.Element;
-declare function HoverCard$1({ ...props }: ComponentProps<typeof HoverCard.Root>): import("react").JSX.Element;
-declare function HoverCardTrigger({ ...props }: ComponentProps<typeof HoverCard.Trigger>): import("react").JSX.Element;
-declare function HoverCardContent({ className, align, sideOffset, ...props }: ComponentProps<typeof HoverCard.Content>): import("react").JSX.Element;
+declare function HoverCard({ ...props }: ComponentProps<typeof HoverCard$1.Root>): import("react").JSX.Element;
+declare function HoverCardTrigger({ ...props }: ComponentProps<typeof HoverCard$1.Trigger>): import("react").JSX.Element;
+declare function HoverCardContent({ className, align, sideOffset, ...props }: ComponentProps<typeof HoverCard$1.Content>): import("react").JSX.Element;
 declare const dropdown: {
   readonly Item: typeof DropdownMenuItem;
   readonly CheckboxItem: typeof DropdownMenuCheckboxItem;
@@ -520,22 +521,22 @@ declare const context: {
 };
 /** 当前菜单（下拉或右键）对应的一套项零件：数据驱动的菜单渲染（MenuEntries、面板目录）在两种菜单里共用同一份代码。 */
 export declare function useMenuParts(): typeof dropdown | typeof context;
-declare function Popover$1({ open: openProp, defaultOpen, onOpenChange, closeOnScroll, ...props }: ComponentProps<typeof Popover.Root> & {
+declare function Popover({ open: openProp, defaultOpen, onOpenChange, closeOnScroll, ...props }: ComponentProps<typeof Popover$1.Root> & {
   /** Closes the popover when the page or a container holding its trigger scrolls, so it never floats away open. */
   closeOnScroll?: boolean;
 }): import("react").JSX.Element;
-declare function PopoverTrigger({ ref, ...props }: ComponentProps<typeof Popover.Trigger>): import("react").JSX.Element;
-declare function PopoverClose({ ...props }: ComponentProps<typeof Popover.Close>): import("react").JSX.Element;
+declare function PopoverTrigger({ ref, ...props }: ComponentProps<typeof Popover$1.Trigger>): import("react").JSX.Element;
+declare function PopoverClose({ ...props }: ComponentProps<typeof Popover$1.Close>): import("react").JSX.Element;
 declare const skin: {
   readonly panel: 'k-mat-overlay k-text-body z-50 w-72 p-3 text-(color:--k-content-body-foreground) outline-0';
   readonly menu: "k-pop k-mat-overlay k-text-body z-50 max-h-[min(var(--radix-popper-available-height),calc(100dvh-16px))] min-w-[180px] overflow-x-hidden overflow-y-auto p-1.5 leading-none text-(color:--k-content-body-foreground) outline-0";
   readonly bare: 'z-50 outline-0';
 };
-declare function PopoverContent({ className, align, sideOffset, variant, ...props }: ComponentProps<typeof Popover.Content> & {
+declare function PopoverContent({ className, align, sideOffset, variant, ...props }: ComponentProps<typeof Popover$1.Content> & {
   /** Skin of the popup. */
   variant?: keyof typeof skin;
 }): import("react").JSX.Element;
-declare function PopoverAnchor({ ref, ...props }: ComponentProps<typeof Popover.Anchor>): import("react").JSX.Element;
+declare function PopoverAnchor({ ref, ...props }: ComponentProps<typeof Popover$1.Anchor>): import("react").JSX.Element;
 declare function PopoverHeader({ className, ...props }: ComponentProps<'div'>): import("react").JSX.Element;
 declare function PopoverTitle({ className, ...props }: ComponentProps<'div'>): import("react").JSX.Element;
 declare function PopoverDescription({ className, ...props }: ComponentProps<'p'>): import("react").JSX.Element;
@@ -568,7 +569,7 @@ declare function Input({ className, size: sizeProp, floatingLabel, caption, unit
   /** Extra class name on the outer box when caption or unit is given (the box height, for example); `className` always goes to the input. */
   wrapperClassName?: string;
 }): import("react").JSX.Element;
-declare function Progress$1({ className, value, max, tone, ...props }: Omit<ComponentProps<typeof Progress>, 'value'> & {
+declare function Progress({ className, value, max, tone, ...props }: Omit<ComponentProps<typeof Progress$1>, 'value'> & {
   /**
    * Fill color: neutral (default), ok, warn or danger. Only changes the fill; do not rely on color alone for status, write text beside it.
    * `'default'` is the deprecated name of neutral.
@@ -580,46 +581,46 @@ declare function Progress$1({ className, value, max, tone, ...props }: Omit<Comp
    */
   value?: number | null;
 }): import("react").JSX.Element;
-declare function ScrollArea$1({ className, children, viewportClassName, type, ...props }: ComponentProps<typeof ScrollArea> & {
+declare function ScrollArea({ className, children, viewportClassName, type, ...props }: ComponentProps<typeof ScrollArea$1> & {
   /** Extra class name on the scrolling viewport inside. */
   viewportClassName?: string;
 }): import("react").JSX.Element;
 declare function ScrollBar({ className, orientation, ...props }: ComponentProps<typeof ScrollAreaScrollbar>): import("react").JSX.Element;
-declare function Separator$1({ className, orientation, decorative, ...props }: ComponentProps<typeof Separator>): import("react").JSX.Element;
+declare function Separator({ className, orientation, decorative, ...props }: ComponentProps<typeof Separator$1>): import("react").JSX.Element;
 declare const sheetVariants: (props?: ({
   side?: "bottom" | "left" | "right" | "top" | null | undefined;
 } & import("class-variance-authority/types").ClassProp) | undefined) => string;
-declare function Sheet({ ...props }: ComponentProps<typeof Dialog.Root>): import("react").JSX.Element;
-declare function SheetTrigger({ ...props }: ComponentProps<typeof Dialog.Trigger>): import("react").JSX.Element;
-declare function SheetClose({ ...props }: ComponentProps<typeof Dialog.Close>): import("react").JSX.Element;
-declare function SheetPortal({ ...props }: ComponentProps<typeof Dialog.Portal>): import("react").JSX.Element;
-declare function SheetOverlay({ className, ...props }: ComponentProps<typeof Dialog.Overlay>): import("react").JSX.Element;
+declare function Sheet({ ...props }: ComponentProps<typeof Dialog$1.Root>): import("react").JSX.Element;
+declare function SheetTrigger({ ...props }: ComponentProps<typeof Dialog$1.Trigger>): import("react").JSX.Element;
+declare function SheetClose({ ...props }: ComponentProps<typeof Dialog$1.Close>): import("react").JSX.Element;
+declare function SheetPortal({ ...props }: ComponentProps<typeof Dialog$1.Portal>): import("react").JSX.Element;
+declare function SheetOverlay({ className, ...props }: ComponentProps<typeof Dialog$1.Overlay>): import("react").JSX.Element;
 /** closeLabel：给了就在右上角画关闭钮（读屏读这个名字）；包里不放文案。 */
-declare function SheetContent({ className, children, side, closeLabel, ...props }: ComponentProps<typeof Dialog.Content> & VariantProps<typeof sheetVariants> & {
+declare function SheetContent({ className, children, side, closeLabel, ...props }: ComponentProps<typeof Dialog$1.Content> & VariantProps<typeof sheetVariants> & {
   /** When given, draws a close button at the top right and uses this as its accessible name. */
   closeLabel?: string;
 }): import("react").JSX.Element;
 declare function SheetHeader({ className, ...props }: ComponentProps<'div'>): import("react").JSX.Element;
 declare function SheetBody({ className, ...props }: ComponentProps<'div'>): import("react").JSX.Element;
 declare function SheetFooter({ className, ...props }: ComponentProps<'div'>): import("react").JSX.Element;
-declare function SheetTitle({ className, ...props }: ComponentProps<typeof Dialog.Title>): import("react").JSX.Element;
-declare function SheetDescription({ className, ...props }: ComponentProps<typeof Dialog.Description>): import("react").JSX.Element;
+declare function SheetTitle({ className, ...props }: ComponentProps<typeof Dialog$1.Title>): import("react").JSX.Element;
+declare function SheetDescription({ className, ...props }: ComponentProps<typeof Dialog$1.Description>): import("react").JSX.Element;
 declare const selectTriggerVariants: (props?: import("class-variance-authority/types").ClassProp | undefined) => string;
 /** 触发器上的小箭头：单选与多选共用，开时翻转（触发器 data-state=open）。 */
 declare function SelectArrow(): import("react").JSX.Element;
 declare const selectItemClass = "k-text-caption relative flex cursor-pointer items-center gap-1.5 rounded-[var(--radius-inner)] px-2 py-1.5 leading-[1.4] whitespace-nowrap text-(color:--k-content-secondary-foreground) outline-0 transition-[background-color] duration-(--dur-hover) ease-(--ease-hover) select-none data-[disabled]:cursor-not-allowed data-[disabled]:opacity-40 data-[highlighted]:data-[state=unchecked]:bg-(--k-selectable-background-hover) data-[state=checked]:bg-(--k-selectable-background-selected) data-[state=checked]:font-semibold data-[state=checked]:text-(color:--k-content-primary-foreground)";
-declare function Select$1(props: ComponentProps<typeof Select.Root>): import("react").JSX.Element;
-declare function SelectValue(props: ComponentProps<typeof Select.Value>): import("react").JSX.Element;
-declare function SelectTrigger({ className, children, ...props }: ComponentProps<typeof Select.Trigger>): import("react").JSX.Element;
-declare function SelectContent({ className, children, ...props }: ComponentProps<typeof Select.Content>): import("react").JSX.Element;
-declare function SelectItem({ className, leading, children, ...props }: ComponentProps<typeof Select.Item> & {
+declare function Select(props: ComponentProps<typeof Select$1.Root>): import("react").JSX.Element;
+declare function SelectValue(props: ComponentProps<typeof Select$1.Value>): import("react").JSX.Element;
+declare function SelectTrigger({ className, children, ...props }: ComponentProps<typeof Select$1.Trigger>): import("react").JSX.Element;
+declare function SelectContent({ className, children, ...props }: ComponentProps<typeof Select$1.Content>): import("react").JSX.Element;
+declare function SelectItem({ className, leading, children, ...props }: ComponentProps<typeof Select$1.Item> & {
   /**
    * Content before the label (a color swatch, say); it is not shown in the trigger value.
    * 文字前面的东西（色带之类）；不进触发器上的值。
    */
   leading?: ReactNode;
 }): import("react").JSX.Element;
-declare function Slider$1({ className, value, min, max, step, thumbLabels, disabled, onPointerDown, onPointerMove, onPointerUp, onPointerCancel, ...props }: Omit<ComponentProps<typeof Slider.Root>, 'value' | 'defaultValue' | 'orientation'> & {
+declare function Slider({ className, value, min, max, step, thumbLabels, disabled, onPointerDown, onPointerMove, onPointerUp, onPointerCancel, ...props }: Omit<ComponentProps<typeof Slider$1.Root>, 'value' | 'defaultValue' | 'orientation'> & {
   /**
    * One value per thumb; two values make a range.
    * 受控：每个把手一个值。
@@ -631,8 +632,8 @@ declare function Slider$1({ className, value, min, max, step, thumbLabels, disab
    */
   thumbLabels?: readonly string[];
 }): import("react").JSX.Element;
-declare function Switch$1({ className, onKeyDown, ...props }: ComponentProps<typeof Switch>): import("react").JSX.Element;
-declare function Tabs$1({ className, bare, activationMode, onValueChange, onKeyDownCapture, onPointerDownCapture, 'data-slot': slot, ...props }: Omit<ComponentProps<typeof Tabs>, 'activation' | 'value' | 'defaultValue' | 'onValueChange'> & {
+declare function Switch({ className, onKeyDown, ...props }: ComponentProps<typeof Switch$1>): import("react").JSX.Element;
+declare function Tabs({ className, bare, activationMode, onValueChange, onKeyDownCapture, onPointerDownCapture, 'data-slot': slot, ...props }: Omit<ComponentProps<typeof Tabs$1>, 'activation' | 'value' | 'defaultValue' | 'onValueChange'> & {
   /** Skip the skin. */
   bare?: boolean;
   /** The selected tab's value (controlled). */
@@ -647,7 +648,7 @@ declare function Tabs$1({ className, bare, activationMode, onValueChange, onKeyD
 declare const tabsListVariants: (props?: ({
   variant?: "bare" | "default" | "line" | null | undefined;
 } & import("class-variance-authority/types").ClassProp) | undefined) => string;
-declare function TabsList$1({ className, variant, children, 'data-slot': slot, onKeyDown, ...props }: Omit<ComponentProps<typeof TabsList>, 'children'> & VariantProps<typeof tabsListVariants> & SlotOverride & {
+declare function TabsList({ className, variant, children, 'data-slot': slot, onKeyDown, ...props }: Omit<ComponentProps<typeof TabsList$1>, 'children'> & VariantProps<typeof tabsListVariants> & SlotOverride & {
   /** The tab triggers. */
   children?: ReactNode;
 }): import("react").JSX.Element;
@@ -670,7 +671,7 @@ declare const toggleItemVariants: (props?: ({
  * 体检 §4：原来叫 variant（default | sm），其实是尺寸，改名 size（sm | md）；variant 留一个版本作兼容。
  */
 type ToggleGroupSize = 'sm' | 'md';
-declare function ToggleGroup$1({ className, size: sizeProp, variant, fullWidth, split, value, onValueChange, pillClassName, textClassName, children, ...props }: Omit<ComponentProps<typeof ToggleGroup.Root>, 'type' | 'value' | 'defaultValue' | 'onValueChange'> & {
+declare function ToggleGroup({ className, size: sizeProp, variant, fullWidth, split, value, onValueChange, pillClassName, textClassName, children, ...props }: Omit<ComponentProps<typeof ToggleGroup$1.Root>, 'type' | 'value' | 'defaultValue' | 'onValueChange'> & {
   /** Size: md (default) is the bordered settings style, sm is the 26px toolbar style. */
   size?: ToggleGroupSize;
   /**
@@ -703,7 +704,7 @@ declare function ToggleGroup$1({ className, size: sizeProp, variant, fullWidth, 
   /** Called with the newly selected value. */
   onValueChange: (value: string) => void;
 }): import("react").JSX.Element;
-declare function ToggleGroupItem({ className, children, value, tone, ...props }: Omit<ComponentProps<typeof ToggleGroup.Item>, 'value'> & {
+declare function ToggleGroupItem({ className, children, value, tone, ...props }: Omit<ComponentProps<typeof ToggleGroup$1.Item>, 'value'> & {
   /** The value of this item. */
   value: string;
   /**
@@ -713,10 +714,10 @@ declare function ToggleGroupItem({ className, children, value, tone, ...props }:
   tone?: 'up' | 'down';
 }): import("react").JSX.Element;
 declare const tooltipContentClass: string;
-declare function TooltipProvider({ delayDuration, skipDelayDuration, ...props }: ComponentProps<typeof Tooltip.Provider>): import("react").JSX.Element;
-declare function Tooltip$1({ ...props }: ComponentProps<typeof Tooltip.Root>): import("react").JSX.Element;
-declare function TooltipTrigger({ ...props }: ComponentProps<typeof Tooltip.Trigger>): import("react").JSX.Element;
-declare function TooltipContent({ className, sideOffset, children, ...props }: ComponentProps<typeof Tooltip.Content>): import("react").JSX.Element;
+declare function TooltipProvider({ delayDuration, skipDelayDuration, ...props }: ComponentProps<typeof Tooltip$1.Provider>): import("react").JSX.Element;
+declare function Tooltip({ ...props }: ComponentProps<typeof Tooltip$1.Root>): import("react").JSX.Element;
+declare function TooltipTrigger({ ...props }: ComponentProps<typeof Tooltip$1.Trigger>): import("react").JSX.Element;
+declare function TooltipContent({ className, sideOffset, children, ...props }: ComponentProps<typeof Tooltip$1.Content>): import("react").JSX.Element;
 export declare function MultiSelect({ values, options, onValuesChange, empty, label, separator, width, triggerClassName, contentClassName }: {
   /** Ids of the selected options. */
   values: readonly string[];
@@ -1241,7 +1242,7 @@ export type CalendarProps = {
 };
 /** A standalone month calendar (one day), on the UI SDK Calendar, in the DateTimeInput calendar skin. */
 export declare function Calendar({ value, defaultValue, onValueChange, min, max, unavailable, defaultFocusedValue, weekStart, locale, label, labels, disabled, className }: CalendarProps): import("react").JSX.Element;
-declare function Combobox({ ...props }: ComponentProps<typeof Popover$1>): import("react").JSX.Element;
+declare function Combobox({ ...props }: ComponentProps<typeof Popover>): import("react").JSX.Element;
 declare function ComboboxTrigger({ className, children, ...props }: ComponentProps<typeof PopoverTrigger>): import("react").JSX.Element;
 /** 弹层：宽跟触发器一样（最窄 220），里面是 Command，children 放 ComboboxInput、ComboboxList 与别的（例如底下的按钮）。 */
 declare function ComboboxContent({ className, children, label, commandProps, ...props }: ComponentProps<typeof PopoverContent> & {
@@ -1251,7 +1252,7 @@ declare function ComboboxContent({ className, children, label, commandProps, ...
    */
   label: string;
   /** Props passed to the Command inside (for example shouldFilter: false to rank on your own). */
-  commandProps?: ComponentProps<typeof Command$1>;
+  commandProps?: ComponentProps<typeof Command>;
 }): import("react").JSX.Element;
 declare const ComboboxInput: typeof CommandInput;
 declare const ComboboxList: typeof CommandList;
@@ -1342,6 +1343,52 @@ export declare function Lcd({ label, value, inline, fill, tone, note }: {
   /** A 10px line under the number (unit, basis); do not put a second value here. */
   note?: string;
 }): import("react").JSX.Element;
+/** Freshness of a data source: live, delayed, stalled, closed (market closed, last data of the session) or waiting (nothing received yet). */
+export type FreshnessState = 'live' | 'delayed' | 'stalled' | 'closed' | 'waiting';
+/** All freshness states, from best to worst, then the two that are not judged (closed, waiting). */
+export declare const FRESHNESS_STATES: readonly FreshnessState[];
+/** The light's tone for a state: live ok (green), delayed warn (yellow), stalled danger (red); closed and waiting are unlit. */
+export declare const freshnessTone: (state: FreshnessState) => SeverityExt;
+/** One "name value" row in the hover card. */
+export type FreshnessDetail = {
+  label: string;
+  value: string;
+};
+export type FreshnessBadgeProps = {
+  /** Freshness state; the caller decides the thresholds (how old counts as delayed or stalled). */
+  state: FreshnessState;
+  /** Text of the state (Live, Delayed, Stalled, Closed, Waiting for data); also the light's accessible name. */
+  status: string;
+  /** The reading on the badge, e.g. "3s ago". Omit it (no data yet, or closed) and the badge shows the status text. */
+  reading?: string;
+  /** Rows of the hover card: source, refresh period, last success, last error. */
+  details?: readonly FreshnessDetail[];
+  /** Click, Enter or Space asks the caller to fetch again. Omit for sources that cannot be refetched: the badge is then aria-disabled but still focusable, so the card can be read. */
+  onReload?: () => void;
+  /** Hint shown at the bottom of the card and read after the state, e.g. "Click to refetch"; only used with onReload. */
+  reloadHint?: string;
+  /**
+   * Short form of the reading for narrow places, e.g. "59s". When the full reading does not fit, the badge shows this instead;
+   * if this does not fit either (or is not given), only the light is left. The full reading stays in the accessible name and the card.
+   */
+  compactText?: string;
+  /** Accessible name of the badge; defaults to status, reading and reloadHint joined by ", ". */
+  label?: string;
+  /** Extra classes for the root element. */
+  className?: string;
+};
+/** A freshness light plus a reading; hover or focus shows the details, click refetches. */
+export declare function FreshnessBadge({ state, status, reading, details, onReload, reloadHint, compactText, label, className }: FreshnessBadgeProps): import("react").JSX.Element;
+/** 默认一秒一格：读数写到秒（「3 秒前」）。 */
+export declare const NOW_TICK_MS = 1000;
+/**
+ * The current time (epoch ms), re-read every `intervalMs` (default 1000) on the interval's boundaries; only the component that calls it re-renders.
+ * Pauses while the tab is hidden and ticks once as soon as it is visible again.
+ * `clock` reads the time (default `Date.now`); pass the data source's clock when tests move time. It may be an inline function.
+ *
+ * 每隔 intervalMs 读一次「现在」，跳点落在 intervalMs 的整数倍上；标签页隐藏时停，回来马上走一格。clock 可以每次渲染都是新函数（不会重置计时）。
+ */
+export declare function useNow(intervalMs?: number, clock?: () => number): number;
 /** Size of a tag: sm is the micro superscript size, md the caption size. */
 export type TagSize = 'sm' | 'md';
 export type TagProps = ComponentProps<'span'> & {
@@ -1353,7 +1400,7 @@ export type TagProps = ComponentProps<'span'> & {
   outlined?: boolean;
 };
 /** A small inline label: the text says what it is; color only repeats the tone. */
-declare function Tag$1({ tone, size, outlined, className, ...props }: TagProps): import("react").JSX.Element;
+export declare function Tag({ tone, size, outlined, className, ...props }: TagProps): import("react").JSX.Element;
 /** Size of a pill: md is 24px tall (default), sm 20px. */
 export type PillSize = 'sm' | 'md';
 export type PillProps = Omit<ComponentProps<'button'>, 'children'> & {
@@ -2143,7 +2190,7 @@ export declare function elementToPng(node: Element, options?: Pick<CopyImageOpti
  */
 export declare function copyImage(node: Element, options?: CopyImageOptions): Promise<CopyResult>;
 /** 写一段文字进剪贴板（复制代码、复制直链）。不抛错。 */
-declare function copyText$1(text: string): Promise<CopyResult>;
+export declare function copyText(text: string): Promise<CopyResult>;
 export type CopyToastLabels = {
   /** 视口的读屏名。 */
   region: string;
@@ -3512,7 +3559,7 @@ export declare function useScrubber({ count, mode, index: controlled, onIndexCha
   index: number | null;
   set: (next: number | null) => void;
   pointer: {
-    onPointerMove: (event: PointerEvent<Element>) => void;
+    onPointerMove: (event: PointerEvent$1<Element>) => void;
     onPointerLeave: () => void;
   };
   keys: {
@@ -3521,7 +3568,7 @@ export declare function useScrubber({ count, mode, index: controlled, onIndexCha
     onBlur: () => void;
   };
   props: {
-    onPointerMove: (event: PointerEvent<Element>) => void;
+    onPointerMove: (event: PointerEvent$1<Element>) => void;
     onPointerLeave: () => void;
     tabIndex: number;
     onKeyDown: (event: KeyboardEvent$1<Element>) => void;
@@ -3970,6 +4017,74 @@ export type ScrambleTextProps = {
 export declare function scrambleFrame(original: string, progress: number, settle: ScrambleSettle, glyphs?: string): string;
 /** Text that scrambles into place: on hover for a link or label, or on every change for a price, code or ticker. */
 export declare function ScrambleText({ children, className, duration, glyphs, settle, speed, trigger }: ScrambleTextProps): import("react").JSX.Element;
+type SegmentMode = 7 | 14;
+type SegmentShape = {
+  /** Digit width / H. */
+  width: number;
+  /** Vertical segment thickness / H. */
+  stem: number;
+  /** Horizontal segment thickness / H. */
+  bar: number;
+  /** Gap between neighbouring segments / H. */
+  gap: number;
+  /** tan of the lean, positive leans right. */
+  slant: number;
+  /** Ink gap between glyphs / H. */
+  space: number;
+  /** Side of a colon or point dot / H. */
+  dot: number;
+};
+export type SegmentTransition = 'cut' | 'sequential';
+export type SegmentCounterProps = {
+  /** The value shown; numbers are drawn with String(value). Characters without a glyph stay blank. */
+  value: string | number;
+  /** 7 draws digits, minus, underscore, colon and point; 14 adds A–Z and + / *. */
+  segments?: SegmentMode;
+  /** Digit height in px. */
+  height?: number;
+  /** cut switches every changed segment in one frame; sequential switches them one after another, one --stagger apart. */
+  transition?: SegmentTransition;
+  /** Opacity of the unlit segments, 0–1; 0 hides them. */
+  ghost?: number;
+  /** Horizontal louvre slats across the digit height; 0 is none. */
+  slats?: number;
+  /** Glyph shape overrides (shares of the digit height); slant is tan of the lean. */
+  shape?: Partial<SegmentShape>;
+  /** Announce changes to screen readers: polite or assertive; off (default) keeps quiet. */
+  live?: 'off' | 'polite' | 'assertive';
+  /** Extra class names for the root. The segments are painted in currentColor. */
+  className?: string;
+};
+export declare function SegmentCounter({ value, segments, height, transition, ghost, slats, shape, live, className }: SegmentCounterProps): import("react").JSX.Element;
+type ChamferMode = 'all' | 'diag' | 'none';
+export type GeometricTitleReveal = 'stroke' | 'char' | 'none';
+export type GeometricTitleProps = {
+  /** Title text: A–Z (lower case drawn as upper case), digits, space and the lettering punctuation. */
+  text: string;
+  /** Cap height in px. */
+  height?: number;
+  /** stroke cuts in one stroke at a time, char one glyph at a time, none shows it at once. */
+  reveal?: GeometricTitleReveal;
+  /** Change this to play the entrance again (the text changing also replays it). */
+  replayKey?: string | number;
+  /** Stroke width as a share of the cap height, 0.05–0.5. */
+  stroke?: number;
+  /** Base glyph width as a share of the cap height, 0.25–1.2. */
+  glyphWidth?: number;
+  /** Corner cut as a share of the cap height, 0–0.3. */
+  chamfer?: number;
+  /** Which corners get the cut. */
+  chamferMode?: ChamferMode;
+  /** Stencil gap as a share of the cap height, 0–0.2; 0 is off. */
+  stencil?: number;
+  /** Extra advance in 1/1000 em, −200–1200. */
+  tracking?: number;
+  /** Horizontal shear, tan(angle), −0.4–0.4. */
+  slant?: number;
+  /** Extra class names; the letters are painted in currentColor. */
+  className?: string;
+};
+export declare function GeometricTitle({ text, height, reveal, replayKey, stroke, glyphWidth, chamfer, chamferMode, stencil, tracking, slant, className }: GeometricTitleProps): import("react").JSX.Element | null;
 export type TextMorphMode = 'characters' | 'words';
 export type TextMorphAlign = 'start' | 'center' | 'end';
 export type TextMorphTag = 'span' | 'div' | 'p' | 'h1' | 'h2' | 'h3' | 'h4';
@@ -4173,7 +4288,7 @@ declare function Textarea({ className, size: sizeProp, rows, ...props }: Omit<Co
   size?: InputSize | 'default';
 }): import("react").JSX.Element;
 /** 单选组：竖排（默认）或横排；方向键在选项间移动并选中（UI SDK 的 roving focus）。 */
-declare function RadioGroup$1({ className, orientation, onValueChange, ...props }: Omit<ComponentProps<typeof RadioGroup>, 'onValueChange' | 'value' | 'defaultValue'> & {
+declare function RadioGroup({ className, orientation, onValueChange, ...props }: Omit<ComponentProps<typeof RadioGroup$1>, 'onValueChange' | 'value' | 'defaultValue'> & {
   /** Selected value (controlled). */
   value?: string;
   /** Selected value at first (uncontrolled). */
@@ -4188,7 +4303,7 @@ declare function RadioGroupItem({ className, value, ...props }: ComponentProps<t
  * 单个开关按钮：按下是「开」（aria-pressed），再按是「关」；工具条里的「显示均线」「跟随最新」这类。
  * 外形是 Button，开的时候用分段选中的底与字（--seg-on-bg / --seg-on-ink），对容器底 ≥ 3:1。
  */
-declare function Toggle$1({ className, size: sizeProp, ...props }: ComponentProps<typeof Toggle> & {
+declare function Toggle({ className, size: sizeProp, ...props }: ComponentProps<typeof Toggle$1> & {
   /** Height: md (default) is 30px, sm is 26px, icon is a 28px square; `'default'` is the deprecated name of md. */
   size?: ButtonSize | 'default';
 }): import("react").JSX.Element;
@@ -4221,7 +4336,7 @@ declare function CheckboxGroupItem({ value, parent, disabled, children, classNam
   /** Extra class name on the row. */
   className?: string;
   /** Mark inside the box, see Checkbox. */
-  indicator?: ComponentProps<typeof Checkbox$1>['indicator'];
+  indicator?: ComponentProps<typeof Checkbox>['indicator'];
 }): import("react").JSX.Element;
 declare function InputGroup({ className, ...props }: ComponentProps<'div'>): import("react").JSX.Element;
 /** 前后附件：放图标、单位或按钮；align 决定它在输入框前（start）还是后（end）。 */
@@ -4288,7 +4403,7 @@ declare const SIZES: {
  * 开关的动效版：variant=morph 圆钮滑动时方块变圆，icon 在圆钮里放两个图标（开、关各一个）转着换。
  * 要一个普通开关用 Switch；这个件是给「有仪式感」的单个开关（主题、静音、实盘模式）。读屏名必须传 aria-label。
  */
-declare function MorphToggle({ className, variant, size, icons, checked: checkedProp, defaultChecked, onCheckedChange, onKeyDown, ...props }: Omit<ComponentProps<typeof Switch>, 'children' | 'onCheckedChange'> & {
+declare function MorphToggle({ className, variant, size, icons, checked: checkedProp, defaultChecked, onCheckedChange, onKeyDown, ...props }: Omit<ComponentProps<typeof Switch$1>, 'children' | 'onCheckedChange'> & {
   /** Called with the new state when the user flips it. */
   onCheckedChange?: (checked: boolean) => void;
   /** Thumb motion: morph changes the thumb shape while it slides, icon swaps the icons inside it, plain only slides. */
@@ -5311,7 +5426,7 @@ export type AgentAvatarProps = {
 export declare function AgentAvatar({ seed, label, size, animated, className }: AgentAvatarProps): import("react").JSX.Element;
 export type AvatarSize = 'sm' | 'md' | 'lg';
 export type AvatarStatusValue = 'online' | 'away' | 'busy' | 'offline';
-export type AvatarProps = Omit<ComponentProps<typeof Avatar>, 'children'> & {
+export type AvatarProps = Omit<ComponentProps<typeof Avatar$1>, 'children'> & {
   /** Image URL; leave it out to show only the fallback. */
   src?: string;
   /** Alt text of the image and the accessible name (required). */
@@ -5325,7 +5440,7 @@ export type AvatarProps = Omit<ComponentProps<typeof Avatar>, 'children'> & {
   /** Spoken name of the presence dot (required when status is set). */
   statusLabel?: string;
 };
-declare function Avatar$1({ src, alt, fallback, size, status, statusLabel, className, ...props }: AvatarProps): import("react").JSX.Element;
+export declare function Avatar({ src, alt, fallback, size, status, statusLabel, className, ...props }: AvatarProps): import("react").JSX.Element;
 export type AvatarGroupProps = {
   /** The avatars. */
   children: ReactNode;
@@ -5360,13 +5475,13 @@ export type BreadcrumbProps = {
   className?: string;
 };
 export declare function Breadcrumb({ items, label, separator, className }: BreadcrumbProps): import("react").JSX.Element;
-declare function Collapsible$1({ as, slot, ...props }: Omit<ComponentProps<typeof Collapsible>, 'slot'> & {
+declare function Collapsible({ as, slot, ...props }: Omit<ComponentProps<typeof Collapsible$1>, 'slot'> & {
   /** Element the root renders (default div; li inside a tree). */
   as?: ElementType;
   /** data-slot of the root (default collapsible). */
   slot?: string;
 }): import("react").JSX.Element;
-declare function CollapsibleTrigger$1({ className, children, onKeyDown, onPointerDown, bare, slot, ...props }: Omit<ComponentProps<typeof CollapsibleTrigger>, 'children' | 'slot'> & {
+declare function CollapsibleTrigger({ className, children, onKeyDown, onPointerDown, bare, slot, ...props }: Omit<ComponentProps<typeof CollapsibleTrigger$1>, 'children' | 'slot'> & {
   /** The heading's content. */
   children?: ReactNode;
   /** No styles and no chevron of its own: the caller draws the trigger (keeps aria and keyboard-instant). 不带样子与箭头，调用方自己画。 */
@@ -5385,19 +5500,19 @@ declare function CollapsibleContent({ className, children, bare, as, ...props }:
   /** Element the panel renders (default div; ul for a tree group). */
   as?: ElementType;
 }): import("react").JSX.Element;
-declare function Menubar$1({ className, ...props }: ComponentProps<typeof Menubar.Root>): import("react").JSX.Element;
-declare function MenubarMenu({ ...props }: ComponentProps<typeof Menubar.Menu>): import("react").JSX.Element;
-declare function MenubarTrigger({ className, ...props }: ComponentProps<typeof Menubar.Trigger>): import("react").JSX.Element;
-declare function MenubarContent({ className, sideOffset, align, ...props }: ComponentProps<typeof Menubar.Content>): import("react").JSX.Element;
-declare function MenubarItem({ className, ...props }: ComponentProps<typeof Menubar.Item>): import("react").JSX.Element;
-declare function MenubarSeparator({ className, ...props }: ComponentProps<typeof Menubar.Separator>): import("react").JSX.Element;
-declare function NavigationMenu$1({ className, children, ...props }: ComponentProps<typeof NavigationMenu.Root>): import("react").JSX.Element;
-declare function NavigationMenuList({ className, ...props }: ComponentProps<typeof NavigationMenu.List>): import("react").JSX.Element;
-declare function NavigationMenuItem({ ...props }: ComponentProps<typeof NavigationMenu.Item>): import("react").JSX.Element;
+declare function Menubar({ className, ...props }: ComponentProps<typeof Menubar$1.Root>): import("react").JSX.Element;
+declare function MenubarMenu({ ...props }: ComponentProps<typeof Menubar$1.Menu>): import("react").JSX.Element;
+declare function MenubarTrigger({ className, ...props }: ComponentProps<typeof Menubar$1.Trigger>): import("react").JSX.Element;
+declare function MenubarContent({ className, sideOffset, align, ...props }: ComponentProps<typeof Menubar$1.Content>): import("react").JSX.Element;
+declare function MenubarItem({ className, ...props }: ComponentProps<typeof Menubar$1.Item>): import("react").JSX.Element;
+declare function MenubarSeparator({ className, ...props }: ComponentProps<typeof Menubar$1.Separator>): import("react").JSX.Element;
+declare function NavigationMenu({ className, children, ...props }: ComponentProps<typeof NavigationMenu$1.Root>): import("react").JSX.Element;
+declare function NavigationMenuList({ className, ...props }: ComponentProps<typeof NavigationMenu$1.List>): import("react").JSX.Element;
+declare function NavigationMenuItem({ ...props }: ComponentProps<typeof NavigationMenu$1.Item>): import("react").JSX.Element;
 declare const triggerClass: string;
-declare function NavigationMenuTrigger({ className, children, ...props }: ComponentProps<typeof NavigationMenu.Trigger>): import("react").JSX.Element;
-declare function NavigationMenuContent({ className, ...props }: ComponentProps<typeof NavigationMenu.Content>): import("react").JSX.Element;
-declare function NavigationMenuLink({ className, ...props }: ComponentProps<typeof NavigationMenu.Link>): import("react").JSX.Element;
+declare function NavigationMenuTrigger({ className, children, ...props }: ComponentProps<typeof NavigationMenu$1.Trigger>): import("react").JSX.Element;
+declare function NavigationMenuContent({ className, ...props }: ComponentProps<typeof NavigationMenu$1.Content>): import("react").JSX.Element;
+declare function NavigationMenuLink({ className, ...props }: ComponentProps<typeof NavigationMenu$1.Link>): import("react").JSX.Element;
 declare const ELLIPSIS: 'ellipsis';
 type PageItem = number | typeof ELLIPSIS;
 /** 页码列表：总页数不多就全列；否则首尾页常驻，当前页两侧各留 siblings 页，隔开的地方放省略号。导出给单测与自定义渲染。 */
@@ -5427,6 +5542,38 @@ export type PaginationProps = {
   className?: string;
 };
 export declare function Pagination({ page, totalPages, onPageChange, siblings, labels, className }: PaginationProps): import("react").JSX.Element;
+export type SequenceNavLabels = {
+  /** What screen readers call the navigation, e.g. 'Switch symbols in "Watchlist"'. */
+  nav: string;
+  /** Accessible name of the previous button. */
+  previous: string;
+  /** Accessible name of the next button. */
+  next: string;
+  /** The visible count; position is null when the current item is not in the sequence (or the sequence is empty). */
+  count: (position: number | null, total: number) => string;
+  /** Tooltip of the previous button, e.g. "Previous ([)"; defaults to `previous`. */
+  previousHint?: string;
+  /** Tooltip of the next button; defaults to `next`. */
+  nextHint?: string;
+};
+export type SequenceNavProps = {
+  /** Current position, counting from 1; null (or anything outside 1..total) means the current item is not in the sequence. */
+  position: number | null;
+  /** How many items the sequence has. */
+  total: number;
+  /** Called with the position the user moved to (always within 1..total). */
+  onChange: (position: number) => void;
+  /** Name of the sequence shown on the left (the list name); truncated with a tooltip when it does not fit. */
+  name?: string;
+  /** All visible and spoken text (required). */
+  labels: SequenceNavLabels;
+  /** Extra classes for the root element. */
+  className?: string;
+};
+/** Where position sits in 1..total, or null when it is outside (including an empty sequence). */
+export declare function sequenceAt(position: number | null, total: number): number | null;
+/** "List name ‹ n / N ›": steps through an ordered sequence and stops at both ends (no wrap-around). */
+export declare function SequenceNav({ position, total, onChange, name, labels, className }: SequenceNavProps): import("react").JSX.Element;
 export type FileUploadLabels = {
   /** Accessible name of the whole drop zone. */
   zone: string;
@@ -5893,12 +6040,12 @@ export type DynamicIslandProps = {
   children: ReactNode;
   /** Accessible name of the island; its content is announced politely when the view changes. */
   label: string;
-  /** Spring bounce of the morph, 0 to 1. */
+  /** Deprecated and ignored: the morph runs on the snappy token curve (#415). Kept so existing callers still compile. */
   bounce?: number;
   /** Extra class name on the outer row. */
   className?: string;
 };
-export declare function DynamicIsland({ view, children, label, bounce, className }: DynamicIslandProps): import("react").JSX.Element;
+export declare function DynamicIsland({ view, children, label, className }: DynamicIslandProps): import("react").JSX.Element;
 export type PinnedListItem = {
   id: string;
   /** Main text of the row. */
@@ -6396,6 +6543,30 @@ export type ApertureBlurTransitionProps = Omit<ShaderTransitionStageProps, 'spec
 export declare function ApertureBlurTransition(props: ApertureBlurTransitionProps): import("react").JSX.Element;
 export type ChromaBlurTransitionProps = Omit<ShaderTransitionStageProps, 'spec' | 'variantIndex'>;
 export declare function ChromaBlurTransition(props: ChromaBlurTransitionProps): import("react").JSX.Element;
+type SlashDirection = 'right' | 'left';
+type SlashPhase = 'in' | 'out';
+export type SlashWipeProps = {
+  /** Content after the transition; swapped when the bands fully cover the box. */
+  children: ReactNode;
+  /** When this value changes, the wipe plays and children replaces the old content. */
+  transitionKey: string | number;
+  /** Number of 45° bands, 1–24. */
+  bands?: number;
+  /** right sweeps from the top-left corner to the bottom-right; left the other way. */
+  direction?: SlashDirection;
+  /** Band colour: any CSS colour or var(--token). */
+  color?: string;
+  /** Called once the new content is in place and the bands are gone. */
+  onRest?: () => void;
+  /** Extra classes for the wrapper. */
+  className?: string;
+  /** Draw one fixed frame (phase and progress 0–1) instead of playing: for docs and screenshots. */
+  still?: {
+    phase: SlashPhase;
+    progress: number;
+  };
+};
+export declare function SlashWipe({ children, transitionKey, bands, direction, color, onRest, className, still }: SlashWipeProps): import("react").JSX.Element;
 export type AuroraDirection = 'up' | 'down';
 export interface AuroraCurtainProps {
   /** Number of aurora ribbons rendered behind the content. Clamped to 1-8. */
@@ -6610,6 +6781,400 @@ export interface PixelFlowFieldProps {
   weight?: number;
 }
 export declare const PixelFlowField: ({ cellSize, children, className, colors, gap, paused, pointerRadius, pointerStrength, scatter, shape, speed, src, text, weight }: PixelFlowFieldProps) => import("react").JSX.Element;
+export interface ContourFieldProps {
+  /** Index of the one level drawn in the accent colour (0 = lowest); leave out for none. */
+  accentLevel?: number;
+  /** Foreground content, painted above the field. */
+  children?: ReactNode;
+  /** Extra classes for the positioned wrapper. */
+  className?: string;
+  /** Draw the thin square grid above the lines (pitch 0.29 of the short side). */
+  grid?: boolean;
+  /** Number of contour levels across the field's range, 2–60. */
+  levels?: number;
+  /** Freezes the drift on the current frame. */
+  paused?: boolean;
+  /** Feature size as a share of the short side, 0.1–2; smaller is busier. */
+  scale?: number;
+  /** Terrain seed: the same seed always draws the same land. */
+  seed?: number;
+  /** Drift speed multiplier; 1 moves the levels by one level spacing every 40 seconds. */
+  speed?: number;
+}
+export declare const ContourField: ({ accentLevel, children, className, grid, levels, paused, scale, seed, speed }: ContourFieldProps) => import("react").JSX.Element;
+export interface ChartGroundProps {
+  /** Foreground content, painted above the ground. */
+  children?: ReactNode;
+  /** Extra classes for the positioned wrapper. */
+  className?: string;
+  /** Lens angle over the short side in degrees, 0–110; 0 is an orthographic view. */
+  fov?: number;
+  /** Freezes the drift on the current frame. */
+  paused?: boolean;
+  /** Major grid pitch as a share of the short side, 0.08–1. */
+  pitch?: number;
+  /** Drift speed multiplier; 1 moves the ground one major pitch every 20 seconds. */
+  speed?: number;
+  /** Minor cells per major cell, 1–10. */
+  subdivisions?: number;
+  /** How far the ground leans back in degrees, 0–80; 0 looks straight down. */
+  tilt?: number;
+}
+export declare const ChartGround: ({ children, className, fov, paused, pitch, speed, subdivisions, tilt }: ChartGroundProps) => import("react").JSX.Element;
+type FluidToken = `--${string}`;
+/** 调色预设：只用表面色和一个强调色；涨跌、告警这些状态色有含义，不拿来当装饰。 */
+export declare const FLUID_PRESETS: {
+  readonly graphite: readonly ["--k-surface-sunken-background", "--k-surface-raised-background", "--k-content-tertiary-foreground"];
+  readonly ember: readonly ["--k-surface-sunken-background", "--k-surface-raised-background", "--accent"];
+};
+export type FluidPreset = keyof typeof FLUID_PRESETS;
+export type FluidGradientProps = {
+  /** A preset name, or 2–4 semantic colour tokens (custom property names) from low to high. */
+  palette?: FluidPreset | readonly FluidToken[];
+  /** Field seed: the same seed and time always draw the same frame. */
+  seed?: number;
+  /** Warp strength, 0–4; 0 is plain noise, higher curls more. */
+  warp?: number;
+  /** Noise periods across the short side, 0.3–4; higher is busier. */
+  scale?: number;
+  /** Flow speed multiplier. */
+  speed?: number;
+  /** Freezes the flow on the current frame. */
+  paused?: boolean;
+  /** Foreground content, painted above the field. */
+  children?: ReactNode;
+  /** Extra classes for the positioned wrapper. */
+  className?: string;
+  /** Draw the frame at this field time instead of flowing: for docs and screenshots. */
+  still?: {
+    time: number;
+  };
+};
+export declare function FluidGradient({ palette, seed, warp, scale, speed, paused, children, className, still }: FluidGradientProps): import("react").JSX.Element;
+export type ShockwaveRingProps = {
+  /** Content the waves play over. */
+  children?: ReactNode;
+  /** Rings per wave, 1–4; later rings start later and carry less energy. */
+  rings?: number;
+  /** Starting thickness in px (the ring is born as a dot of this radius). */
+  thickness?: number;
+  /** Final radius in px; defaults to the distance from the origin to the farthest corner. */
+  maxRadius?: number;
+  /** Ring colour: any CSS colour or var(--token). */
+  color?: string;
+  /** Distort the content under the wave (SVG displacement map). */
+  refract?: boolean;
+  /** Fire a wave from a pointer press on the area. */
+  clickable?: boolean;
+  /** When this value changes, a wave fires from origin. */
+  trigger?: string | number;
+  /** Where trigger waves start, as fractions of the box (0–1). */
+  origin?: [number, number];
+  /** Called when a wave starts. */
+  onWave?: () => void;
+  /** Extra classes for the wrapper. */
+  className?: string;
+  /** Draw one fixed frame (overall progress 0–1) instead of playing: for docs and screenshots. */
+  still?: {
+    progress: number;
+    origin?: [number, number];
+  };
+};
+export declare function ShockwaveRing({ children, rings, thickness, maxRadius, color, refract, clickable, trigger, origin, onWave, className, still }: ShockwaveRingProps): import("react").JSX.Element;
+export type TargetLockProps = {
+  /** The element to lock on. */
+  children: ReactNode;
+  /** Controlled: lock while true. Leave out to lock on hover and keyboard focus inside. */
+  active?: boolean;
+  /** Changing this replays the lock while active. */
+  replayKey?: string | number;
+  /** Frames the brackets take to close in. */
+  bracketSteps?: number;
+  /** Frames the scan beam takes to rise. */
+  beamSteps?: number;
+  /** Bracket distance from the box at frame 0, px. */
+  startGap?: number;
+  /** Pixel grid, px: bracket positions, beam rows and glitch blocks snap to it. */
+  pixel?: number;
+  /** Occasional pixel blocks and hairlines once locked. */
+  glitch?: boolean;
+  /** Seed for the beam edge and the glitches. */
+  seed?: number;
+  /** Bracket and beam colour: any CSS colour or var(--token). */
+  color?: string;
+  /** Small tag shown above the top-left bracket once locked. */
+  tag?: ReactNode;
+  /** Called once the lock completes. */
+  onLock?: () => void;
+  /** Extra classes for the wrapper. */
+  className?: string;
+  /** Draw this frame instead of playing: for docs and screenshots. */
+  still?: {
+    frame: number;
+  };
+};
+export declare function TargetLock({ children, active, replayKey, bracketSteps, beamSteps, startGap, pixel, glitch, seed, color, tag, onLock, className, still }: TargetLockProps): import("react").JSX.Element;
+export type ScrollCardsMode = 'stack' | 'fan' | 'depth' | 'carousel' | 'parallax';
+export type ScrollCardsProps = {
+  /** The cards, in order. */
+  children: ReactNode;
+  /** How scroll progress maps to the cards: stack, fan, depth, carousel or parallax. */
+  mode?: ScrollCardsMode;
+  /** Height of the scrolling box (px). */
+  height?: number;
+  /** Card width (px). */
+  cardWidth?: number;
+  /** Accessible name of the scroll region (it is focusable so arrow keys scroll it). */
+  label: string;
+  /** Pin the scroll progress (0–1) instead of following the scroll: for docs and screenshots. */
+  still?: number;
+  /** Extra class on the scroll container. */
+  className?: string;
+};
+export declare function ScrollCards({ children, mode, height, cardWidth, label, still, className }: ScrollCardsProps): import("react").JSX.Element;
+type RevealOrder = 'dark-first' | 'bright-first';
+export type DotRevealStill = {
+  phase: 'wait';
+  time: number;
+} | {
+  phase: 'reveal';
+  progress: number;
+};
+export type DotRevealProps = {
+  /** The finished picture (same-origin or data: URL, so its pixels can be read). */
+  src: string;
+  /** Accessible description of the picture. */
+  alt: string;
+  /** waiting: the dot field breathes; done: develop the picture dot by dot. */
+  status: 'waiting' | 'done';
+  /** dark-first (default): shadows develop first and highlights last; bright-first: the other way. */
+  order?: RevealOrder;
+  /** Dot pitch in CSS px (default 8). */
+  pitch?: number;
+  /** Called once the picture is fully developed. */
+  onRevealed?: () => void;
+  /** Draw one fixed frame instead of playing: for docs and screenshots. */
+  still?: DotRevealStill;
+  /** Extra class on the frame. */
+  className?: string;
+};
+export declare function DotReveal({ src, alt, status, order, pitch, onRevealed, still, className }: DotRevealProps): import("react").JSX.Element;
+export type GrowFrom = 'bottom' | 'top' | 'left' | 'right' | 'center';
+export type PixelGrowProps = {
+  /** The picture as rows of characters; '.' and space are empty, every other character is a colour key. */
+  art: readonly string[];
+  /** Colour for each character: any CSS colour, preferably a token such as var(--accent). */
+  palette: Readonly<Record<string, string>>;
+  /** Accessible description of the picture. */
+  label: string;
+  /** Where growth starts: the cell nearest that edge, or the centre (default bottom). */
+  from?: GrowFrom;
+  /** Cell size in CSS px (default 12). */
+  cell?: number;
+  /** Multiplier on the --stagger token between two cells (default 1). */
+  pace?: number;
+  /** Print each cell's place in the order on it, blueprint style. */
+  showOrder?: boolean;
+  /** Draw the background grid. */
+  grid?: boolean;
+  /** Play a short note per cell, pitch rising with the step (default off). */
+  sound?: boolean;
+  /** Show the first fraction (0–1) of cells, fixed: for docs and screenshots. */
+  still?: number;
+  /** Called once the last cell has appeared. */
+  onGrown?: () => void;
+  /** Extra class on the frame. */
+  className?: string;
+};
+export declare function PixelGrow({ art, palette, label, from, cell, pace, showOrder, grid, sound, still, onGrown, className }: PixelGrowProps): import("react").JSX.Element;
+export type ContinuousCornersRender = 'auto' | 'path';
+export type ContinuousCornersProps = HTMLAttributes<HTMLDivElement> & {
+  /** Corner radius in px; inside another ContinuousCorners it defaults to the parent's radius minus its padding (default 16 at top level). */
+  radius?: number;
+  /** Superellipse exponent n in |x|^n + |y|^n = 1: 2 is a plain rounded rectangle, 4 a squircle (default 2^1.25, close to iOS). */
+  n?: number;
+  /** Inner padding in px; nested ContinuousCorners use it to work out their own radius. */
+  padding?: number;
+  /** Border width in px, drawn as a stroke along the same curve (default 0, no border). */
+  stroke?: number;
+  /** 'auto' uses native corner-shape where supported; 'path' always clips with a measured clip-path. */
+  render?: ContinuousCornersRender;
+};
+export declare function ContinuousCorners({ radius, n, padding, stroke, render, className, style, children, ...rest }: ContinuousCornersProps): import("react").JSX.Element;
+export type LiquidGlassLens = 'auto' | 'off';
+export type LiquidGlassProps = HTMLAttributes<HTMLDivElement> & {
+  /** Corner radius in px (default 24). */
+  radius?: number;
+  /** Superellipse exponent of the corners, shared by the CSS corner and the refraction map (default 2^1.25). */
+  n?: number;
+  /** Inner padding in px (default 16). */
+  padding?: number;
+  /** Width of the refracting rim in px (default min(44, short side / 3.5), at least 4). */
+  bezel?: number;
+  /** Largest refraction shift in px, reached at the outer edge (default 0.75 × bezel). */
+  refraction?: number;
+  /** Index of refraction of the glass (default 1.5). */
+  ior?: number;
+  /** Backdrop blur in px under the lens (default 2; the plain-glass fallback adds 12). */
+  blur?: number;
+  /** Minimum text contrast the tint layer guarantees on any backdrop (default 4.5; 0 turns the tint off). */
+  legibility?: number;
+  /** 'auto' refracts where the browser can; 'off' always draws plain frosted glass. */
+  lens?: LiquidGlassLens;
+};
+export declare function LiquidGlass({ radius, n, padding, bezel, refraction, ior, blur, legibility, lens, className, style, children, ...rest }: LiquidGlassProps): import("react").JSX.Element;
+export type DepthRingFacing = 'ring' | 'camera';
+export type DepthRingProps = {
+  /** One child per card. */
+  children: ReactNode;
+  /** Accessible name of the carousel. */
+  'aria-label': string;
+  /** Card width in px; the ring radius follows from it. */
+  cardWidth?: number;
+  /** Card height in px. */
+  cardHeight?: number;
+  /** Gap between neighbouring card centres beyond one card width, px. */
+  gap?: number;
+  /** ring: cards turn with the ring; camera: cards always face the viewer. */
+  facing?: DepthRingFacing;
+  /** Blur of the card straight behind, px; scales linearly with depth. */
+  maxBlur?: number;
+  /** Darkening of the card straight behind, 0–1; scales linearly with depth. */
+  maxDim?: number;
+  /** Tilt the ring towards the viewer, degrees. */
+  tilt?: number;
+  /** CSS perspective, px. */
+  perspective?: number;
+  /** Controlled front card. */
+  index?: number;
+  /** Front card on first render. */
+  defaultIndex?: number;
+  /** Called after the ring snaps to a new front card. */
+  onIndexChange?: (index: number) => void;
+  /** Extra classes for the root. */
+  className?: string;
+  /** Freeze the ring at a fractional position (in cards): for docs and screenshots. */
+  still?: {
+    position: number;
+  };
+};
+export declare function DepthRing({ children, 'aria-label': ariaLabel, cardWidth, cardHeight, gap, facing, maxBlur, maxDim, tilt, perspective, index, defaultIndex, onIndexChange, className, still }: DepthRingProps): import("react").JSX.Element;
+export type BookCardHinge = 'left' | 'right' | 'top';
+export type BookCardProps = {
+  /** Front of the cover. */
+  cover: ReactNode;
+  /** Inside page: shown when the cover opens. */
+  children: ReactNode;
+  /** Inside of the cover, seen once it turns past 90°. */
+  back?: ReactNode;
+  /** Accessible name of the cover button. */
+  label: string;
+  /** Which edge the spine is on. */
+  hinge?: BookCardHinge;
+  /** How far the cover opens, degrees (0–180). */
+  openAngle?: number;
+  /** hover opens on pointer hover (fine pointers only) as well as on press; press opens on press only. */
+  trigger?: 'hover' | 'press';
+  /** Controlled open state. */
+  open?: boolean;
+  /** Open state on first render. */
+  defaultOpen?: boolean;
+  /** Called when a press or hover asks to open or close. */
+  onOpenChange?: (open: boolean) => void;
+  /** Shift the whole card while it opens so the spread book stays centred on its original box. */
+  center?: boolean;
+  /** CSS perspective, px. */
+  perspective?: number;
+  /** Extra classes for the root (set the size here). */
+  className?: string;
+  /** Freeze the cover at this angle, degrees: for docs and screenshots. */
+  still?: {
+    angle: number;
+  };
+};
+export declare function BookCard({ cover, children, back, label, hinge, openAngle, trigger, open, defaultOpen, onOpenChange, center, perspective, className, still }: BookCardProps): import("react").JSX.Element;
+export type BubbleSide = 'start' | 'end';
+export type BubblePosition = 'single' | 'first' | 'middle' | 'last';
+export type MessageBubbleMaterial = 'solid' | 'glass' | 'outline';
+export type MessageBubbleProps = Omit<HTMLAttributes<HTMLDivElement>, 'children'> & {
+  /** The message content: text, links, emoji or any inline node. */
+  children: ReactNode;
+  /** start: the other party (tail bottom-left); end: you (tail bottom-right). */
+  side?: BubbleSide;
+  /** solid fill, frosted glass, or a hairline outline. */
+  material?: MessageBubbleMaterial;
+  /** Place inside a run of consecutive messages; joined corners shrink and only the last one has a tail. */
+  position?: BubblePosition;
+  /** Draw the tail on single / last bubbles (default true). */
+  tail?: boolean;
+  /** Pop in from the tail tip on mount (default true). Remount (change key) to replay. */
+  appear?: boolean;
+  /** Stagger step inside a group: the pop starts index × --stagger later. */
+  index?: number;
+  /** Draw one fixed frame of the pop (0–1) instead of playing: for docs and screenshots. */
+  still?: number;
+};
+export declare function MessageBubble({ children, side, material, position, tail, appear, index, still, className, style, ...rest }: MessageBubbleProps): import("react").JSX.Element;
+export type TactileVariant = 'raised' | 'keycap' | 'soft';
+export type TactilePressProps = {
+  /** The clickable element(s) inside, e.g. a Button. */
+  children: ReactNode;
+  /** raised: soft drop shadow; keycap: a hard extruded side; soft: neumorphic, pressing turns it into an inset. */
+  variant?: TactileVariant;
+  /** Where the light comes from, degrees clockwise from straight up (default 330, top-left). */
+  light?: number;
+  /** Show the pressed state without pressing: for docs and screenshots. */
+  pressed?: boolean;
+  /** Corner radius of the shell; defaults to the control radius. */
+  radius?: string;
+  /** Extra class on the outer wrapper. */
+  className?: string;
+};
+export declare function TactilePress({ children, variant, light, pressed, radius, className }: TactilePressProps): import("react").JSX.Element;
+export type IconMotionCardVariant = 'outline' | 'solid' | 'ghost';
+export type IconMotionCardDraw = 'mount' | 'hover' | 'both' | 'none';
+export type IconMotionCardProps = {
+  /** A stroked SVG icon (e.g. a lucide icon). Its paths, lines, circles… are drawn in. */
+  icon: ReactNode;
+  /** Card title. */
+  label: ReactNode;
+  /** One line under the title. */
+  description?: ReactNode;
+  /** Card surface: outline, solid or ghost. */
+  variant?: IconMotionCardVariant;
+  /** When to draw the icon in. */
+  draw?: IconMotionCardDraw;
+  /** Controlled selected state. */
+  selected?: boolean;
+  /** Initial selection when uncontrolled. */
+  defaultSelected?: boolean;
+  /** Called with the new selection when the card is clicked. */
+  onSelectedChange?: (selected: boolean) => void;
+  /** Hold the draw-in at a fixed progress (0–1): for docs and screenshots. */
+  still?: number;
+  /** Extra class on the card. */
+  className?: string;
+};
+export declare function IconMotionCard({ icon, label, description, variant, draw, selected, defaultSelected, onSelectedChange, still, className }: IconMotionCardProps): import("react").JSX.Element;
+export type CardExitVariant = 'shrink' | 'slide' | 'collapse' | 'shatter';
+export type CardExitProps = {
+  /** Keyed cards; remove one from the array to play its exit. */
+  children: ReactNode;
+  /** How a removed card leaves: shrink, slide, collapse or shatter into dots. */
+  variant?: CardExitVariant;
+  /** Vertical gap between cards (px). */
+  gap?: number;
+  /** Called after a removed card has left and its neighbours closed the gap. */
+  onExited?: (key: string) => void;
+  /** Hold one card at a fixed exit progress (0–1) instead of playing: for docs and screenshots. */
+  still?: {
+    itemKey: string;
+    progress: number;
+  };
+  /** Extra class on the list. */
+  className?: string;
+};
+export declare function CardExit({ children, variant, gap, onExited, still, className }: CardExitProps): import("react").JSX.Element;
 /** Corner geometry: a pixel radius, or an Apple-style continuous squircle. */
 export type BorderBeamRadius = number | 'squircle';
 export interface BorderBeamProps {
@@ -7018,4 +7583,97 @@ export interface PixelBrushCanvasProps {
   width?: number;
 }
 export declare const PixelBrushCanvas: ({ brush, className, color, grid, height, initial, labels, onBrushChange, onChange, onColorChange, palette, pixelSize, ref, showTools, width }: PixelBrushCanvasProps) => import("react").JSX.Element;
-export { Accordion$1 as Accordion, AccordionContent, AccordionItem$1 as AccordionItem, AccordionTrigger$1 as AccordionTrigger, Alert, AlertDescription, AlertDialog$1 as AlertDialog, AlertDialogAction, AlertDialogBody, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogOverlay, AlertDialogPortal, AlertDialogTitle, AlertDialogTrigger, AlertTitle, Avatar$1 as Avatar, Button, type ButtonSize, Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, Checkbox$1 as Checkbox, CheckboxGroup, CheckboxGroupItem, Collapsible$1 as Collapsible, CollapsibleContent, CollapsibleTrigger$1 as CollapsibleTrigger, Combobox, ComboboxContent, ComboboxEmpty, ComboboxGroup, ComboboxInput, ComboboxItem, ComboboxList, ComboboxTrigger, Command$1 as Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator, CommandShortcut, ContextMenu$1 as ContextMenu, ContextMenuCheckboxItem, ContextMenuContent, ContextMenuGroup, ContextMenuItem, ContextMenuLabel, ContextMenuPortal, ContextMenuRadioGroup, ContextMenuRadioItem, ContextMenuSeparator, ContextMenuShortcut, ContextMenuSub, ContextMenuSubContent, ContextMenuSubTrigger, ContextMenuTrigger, Dialog$1 as Dialog, DialogBody, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, DropdownMenu$1 as DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuPortal, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, Field, FieldContent, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldLegend, FieldSeparator, FieldSet, HoverCard$1 as HoverCard, HoverCardContent, HoverCardTrigger, Input, InputGroup, InputGroupAddon, InputGroupText, type InputSize, Label$1 as Label, Menubar$1 as Menubar, MenubarContent, MenubarItem, MenubarMenu, MenubarSeparator, MenubarTrigger, MorphToggle, NavigationMenu$1 as NavigationMenu, NavigationMenuContent, NavigationMenuItem, NavigationMenuLink, NavigationMenuList, NavigationMenuTrigger, OtpField, Popover$1 as Popover, PopoverAnchor, PopoverClose, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle, PopoverTrigger, Progress$1 as Progress, RadioGroup$1 as RadioGroup, RadioGroupItem, ScrollArea$1 as ScrollArea, ScrollBar, Select$1 as Select, SelectArrow, SelectContent, SelectItem, SelectTrigger, SelectValue, Separator$1 as Separator, Sheet, SheetBody, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetOverlay, SheetPortal, SheetTitle, SheetTrigger, Slider$1 as Slider, Switch$1 as Switch, Tabs$1 as Tabs, TabsContent, TabsList$1 as TabsList, TabsTrigger, Tag$1 as Tag, Textarea, Toast, ToastAction, ToastClear, ToastClose, ToastContent, ToastCountdown, ToastDescription, ToastIcon, ToastText, ToastTitle, ToastViewport, Toggle$1 as Toggle, ToggleGroup$1 as ToggleGroup, ToggleGroupItem, type ToggleGroupSize, Tooltip$1 as Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, alertVariants, buttonVariants, cardVariants, copyText$1 as copyText, inputVariants, selectItemClass, selectTriggerVariants, sheetVariants, tabsListVariants, toggleGroupVariants, toggleItemVariants, tooltipContentClass, triggerClass, useFieldControl };
+export type DragRippleOrientation = 'vertical' | 'horizontal';
+export type DragRippleLabels = {
+  /** How to reorder with the keyboard, read when an item gets focus. */
+  instructions: string;
+  /** Announced when an item is picked up. */
+  lifted: (item: string, position: number, total: number) => string;
+  /** Announced while a picked-up item moves. */
+  moved: (item: string, position: number, total: number) => string;
+  /** Announced when an item is dropped. */
+  dropped: (item: string, position: number, total: number) => string;
+  /** Announced when a move is cancelled. */
+  cancelled: (item: string, position: number, total: number) => string;
+};
+export type DragRippleProps<T> = {
+  /** The items in order (controlled). */
+  value?: readonly T[];
+  /** Initial items when uncontrolled. */
+  defaultValue?: readonly T[];
+  /** Called with the new order after a drop. */
+  onValueChange?: (next: T[]) => void;
+  /** Stable key of an item. */
+  getKey: (item: T) => string;
+  /** Draws one item. */
+  renderItem: (item: T, index: number) => ReactNode;
+  /** Name of an item read in announcements (default its key). */
+  getLabel?: (item: T) => string;
+  /** Accessible name of the list. */
+  label: string;
+  /** Lay items out in a column (default) or a row. */
+  orientation?: DragRippleOrientation;
+  /** Gap between items in px (default 8). */
+  gap?: number;
+  /** How far the item next to the drop line leans away, in px (default 8; about 10 suits icons). */
+  amplitude?: number;
+  /** Hold a picked-up frame (item from, drop slot to) instead of waiting for input: for docs and screenshots. */
+  still?: {
+    from: number;
+    to: number;
+  };
+  /** Announcement and instruction texts. */
+  labels?: Partial<DragRippleLabels>;
+  /** Extra class on the list. */
+  className?: string;
+};
+export declare function DragRipple<T>({ value, defaultValue, onValueChange, getKey, renderItem, getLabel, label, orientation, gap, amplitude, still, labels, className }: DragRippleProps<T>): import("react").JSX.Element;
+export declare const LOADING_PATTERNS: readonly ['ripple', 'fbm', 'helix', 'grain', 'spiral', 'warp', 'plasma', 'band', 'snow'];
+export type LoadingPattern = (typeof LOADING_PATTERNS)[number];
+/** 一种图案的可调数（024 第 9 节的默认值加各图案的覆盖）。 */
+export type PatternSettings = {
+  /** 呼吸速度倍数（1 = 100%）。 */
+  breathing: number;
+  /** 显影时长（ms），组件按 --dur-enter 折算。 */
+  revealMs: number;
+  /** 点距 px。 */
+  pitch: number;
+  /** 点最大半径占点距的比例。 */
+  dotSize: number;
+  /** 噪声尺度 px。 */
+  scale: number;
+  /** 出图时放大多少（0.1 = 10%）。 */
+  zoom: number;
+};
+export declare const PATTERN_SETTINGS: Readonly<Record<LoadingPattern, PatternSettings>>;
+export type ImageLoadingStill = {
+  phase: 'wait';
+  time: number;
+} | {
+  phase: 'reveal';
+  progress: number;
+};
+export type ImageLoadingProps = {
+  /** The generated picture (same-origin or data: URL, so its pixels can be read). */
+  src: string;
+  /** Accessible description of the picture. */
+  alt: string;
+  /** waiting: the dots breathe; done: develop the picture once decoded; error: stop the dots where they are. */
+  status: 'waiting' | 'done' | 'error';
+  /** Which of the nine breathing patterns the dots follow (default fbm). */
+  pattern?: LoadingPattern;
+  /** Overrides on the pattern's own defaults (pitch, dot size, noise scale, breathing, reveal time, zoom). */
+  settings?: Partial<PatternSettings>;
+  /** Seconds after which the pattern repeats exactly, at 100% breathing (default 20). */
+  period?: number;
+  /** Which dots swell first in the halftone: dark-first (default) or bright-first. */
+  order?: RevealOrder;
+  /** Called once the picture is fully in. */
+  onRevealed?: () => void;
+  /** Draw one fixed frame instead of playing: for docs and screenshots. */
+  still?: ImageLoadingStill;
+  /** Extra class on the frame. */
+  className?: string;
+};
+export declare function ImageLoading({ src, alt, status, pattern, settings, period, order, onRevealed, still, className }: ImageLoadingProps): import("react").JSX.Element;
+export { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Alert, AlertDescription, AlertDialog, AlertDialogAction, AlertDialogBody, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogOverlay, AlertDialogPortal, AlertDialogTitle, AlertDialogTrigger, AlertTitle, Button, type ButtonSize, Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, Checkbox, CheckboxGroup, CheckboxGroupItem, Collapsible, CollapsibleContent, CollapsibleTrigger, Combobox, ComboboxContent, ComboboxEmpty, ComboboxGroup, ComboboxInput, ComboboxItem, ComboboxList, ComboboxTrigger, Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator, CommandShortcut, ContextMenu, ContextMenuCheckboxItem, ContextMenuContent, ContextMenuGroup, ContextMenuItem, ContextMenuLabel, ContextMenuPortal, ContextMenuRadioGroup, ContextMenuRadioItem, ContextMenuSeparator, ContextMenuShortcut, ContextMenuSub, ContextMenuSubContent, ContextMenuSubTrigger, ContextMenuTrigger, Dialog, DialogBody, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuPortal, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, Field, FieldContent, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldLegend, FieldSeparator, FieldSet, HoverCard, HoverCardContent, HoverCardTrigger, Input, InputGroup, InputGroupAddon, InputGroupText, type InputSize, Label, Menubar, MenubarContent, MenubarItem, MenubarMenu, MenubarSeparator, MenubarTrigger, MorphToggle, NavigationMenu, NavigationMenuContent, NavigationMenuItem, NavigationMenuLink, NavigationMenuList, NavigationMenuTrigger, OtpField, Popover, PopoverAnchor, PopoverClose, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle, PopoverTrigger, Progress, RadioGroup, RadioGroupItem, ScrollArea, ScrollBar, Select, SelectArrow, SelectContent, SelectItem, SelectTrigger, SelectValue, Separator, Sheet, SheetBody, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetOverlay, SheetPortal, SheetTitle, SheetTrigger, Slider, Switch, Tabs, TabsContent, TabsList, TabsTrigger, Textarea, Toast, ToastAction, ToastClear, ToastClose, ToastContent, ToastCountdown, ToastDescription, ToastIcon, ToastText, ToastTitle, ToastViewport, Toggle, ToggleGroup, ToggleGroupItem, type ToggleGroupSize, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, alertVariants, buttonVariants, cardVariants, inputVariants, selectItemClass, selectTriggerVariants, sheetVariants, tabsListVariants, toggleGroupVariants, toggleItemVariants, tooltipContentClass, triggerClass, useFieldControl };

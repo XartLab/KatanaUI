@@ -2,7 +2,7 @@
 import { RatingLevel, SeverityExt } from "./rating-text.js";
 import { PriceFallback, QuantityUnits, SizeFormat, Tone } from "./index2.js";
 import { ChartStatusProps } from "./chart-status.js";
-import { AuctionPoint, BoardKind, BoardMarkLabels, CnAmountSize, CnAmountUnits, LimitStatusLabels, LimitStatusValue, StreakLabels, StreakValue } from "./cn-amount.js";
+import { AuctionPoint, BoardKind, BoardMarkLabels, CnAmountSize, CnAmountUnits, LimitStatusLabels, LimitStatusValue, StreakLabels, StreakValue } from "./format.js";
 import { ChartValueText, ChartViewProps } from "./chart-table.js";
 import { ReactNode } from "react";
 /** One saved view: key identifies it (and is the value of the switcher), label is its name. */

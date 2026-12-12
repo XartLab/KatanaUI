@@ -9,6 +9,7 @@ import tokens from '../src/tokens-json'
 import { HEAD_HEIGHTS, HEAD_SUB_EXTRA, ROW_HEIGHTS, type GridDensity } from '../src/blocks/data-grid/data-grid-props'
 import { CodeBlock, SymbolMark } from '../src/index'
 import { GROUP_ICONS, KatanaMark } from './nav-icons'
+import { MotionDriverDemo } from './motion-driver-demo'
 
 type Token = { name: string; value: string | Record<string, string>; usage?: string }
 const T = tokens as unknown as {
@@ -553,7 +554,10 @@ function DurationPage() {
   }
   return (
     <>
-      <Lede>两套东西：等待的时长档（照 Salt），和动效的三条弹簧（我们自己的，位移与缩放只用弹簧）。</Lede>
+      <Lede>
+        两套东西：等待的时长档（照
+        Salt），和动效的三条弹簧曲线（我们自己的：弹簧参数解析成按时长走完的曲线，位移与缩放只用它们）。
+      </Lede>
       <h2>等待时长</h2>
       <Table
         head={['档', '时长', '什么时候']}
@@ -565,9 +569,9 @@ function DurationPage() {
         ]}
       />
       <Src href="https://www.saltdesignsystem.com/salt/foundations/duration">Salt Design System · Duration</Src>
-      <h2>弹簧</h2>
+      <h2>弹簧曲线</h2>
       <Table
-        head={['名', '刚度 / 阻尼 / 质量', '等效时长', '用在']}
+        head={['名', '弹簧参数（刚度 / 阻尼 / 质量，只用来解析曲线）', '时长', '用在']}
         rows={springs.map(([name, s]) => [
           code(`--ease-${name}`),
           `${s.stiffness} / ${s.damping} / ${s.mass}`,
@@ -577,8 +581,8 @@ function DurationPage() {
       />
       <ul className="gal-list">
         <li>
-          CSS 用 {code('transition: transform var(--dur-gentle) var(--ease-gentle)')}；JS 用 motion/react
-          的同名弹簧参数。
+          CSS 用 {code('transition: transform var(--dur-gentle) var(--ease-gentle)')}；JS 用 lib/motion.ts
+          的同名导出，是同一条曲线与时长（{code("{ type: 'tween', duration, ease }")}），不是物理弹簧（#415）。
         </li>
         <li>颜色、透明度的小变化走下面的 {code('--ease-hover')}，不用弹簧，也不再用 linear。</li>
         <li>
@@ -688,6 +692,107 @@ function DurationPage() {
         </li>
       </ul>
       <Src href="https://vibedesign.tips/011-easing-curves/">kubai · Vibe Design Tips 011 Easing curves</Src>
+      <h2>动效驱动层</h2>
+      <p>
+        anime.js 5、GSAP、dotLottie、motion 四家引擎由同一个时钟推、读同一套令牌（#409，代码在{' '}
+        {code('src/lib/motion-driver/')}）。定格、按帧步进、轨迹测试、减少动态效果一次对所有引擎生效。
+      </p>
+      <MotionDriverDemo />
+      <ul className="gal-list">
+        <li>
+          全部走令牌曲线（用户 2026-12-12 定，#415）：motion 也不用物理弹簧，snappy / gentle / settle 给 motion 的是与
+          anime、GSAP、CSS 同一个缓动函数与时长。原因：四家同轨（演示里三个点逐帧等于模型 ±0.5px，两两相差不超过
+          0.5px，以前 motion 途中差约
+          0.5px），整套动效可定格、可步进、可审核。手感上的代价：曲线被打断不接速度；跟手、跟滚动与拖拽松手用{' '}
+          {code("carry('名')")}（同一条曲线加起点速度项，k 取弹簧阻尼），每帧换目标时整体等于原弹簧的刚度与阻尼。
+        </li>
+        <li>
+          公开出口 {code('@katana-ui/react/motion-driver')}（用户 2026-12-12 定）：只放不绑引擎的部分——
+          {code('freezeMotion')} / {code('stepMotion')} / {code('resumeMotion')}
+          、时钟、令牌导出、轨迹比对与容差、属性归属、
+          {code('reducedAt')}；使用方在自己的测试里定格整个动效系统。各引擎的包装留在库内部（anime / GSAP 的类型文件在
+          skipLibCheck: false 下不干净）。
+        </li>
+        <li>
+          时钟：全库一个（{code('motionClock()')}），raf 模式跟 requestAnimationFrame，manual 模式只在{' '}
+          {code('step(ms)')} / {code('seek(t)')} 时往前走，一帧按 {code('FRAME_MS')} 16ms；时间只往前，往回 seek
+          抛错；测试里用 {code('installClock')} 换掉。
+        </li>
+        <li>
+          anime 的接法：manual 时 {code('engine.pause()')} 冻住所有计时器，经驱动层建的动画每帧{' '}
+          {code('seek(时钟时间 − 起点)')}（不经驱动层的 anime 动画只停住、不跟步进）；不用 {code('engine.update(t)')}
+          ，它的计时器起点取墙上时间，时钟跑得比墙上快时晚建的动画会跳到中间。
+        </li>
+        <li>
+          GSAP 的接法：manual 时从 ticker 摘掉 {code('gsap.updateRoot')}，由时钟推根时间线；回 raf
+          时挪根时间线的起点接上，不跳。滚动驱动的值跟滚动（输入），按时间的补间跟时钟。
+        </li>
+        <li>
+          dotLottie 的接法：播放器从不自己 play()，每帧按素材帧率算出帧号 {code('setFrame')}；帧号钳在 0 到 总帧数−1。
+        </li>
+        <li>
+          motion 的接法：manual 时 {code('MotionGlobalConfig.useManualTiming')} 打开、每帧 {code('processFrame')}
+          (时钟时间)；没定格过时照常跑自己的帧循环、WAAPI 加速照旧。定格过一次之后 motion 一直跟时钟走（回 raf
+          时由时钟的帧循环推、不再交给 WAAPI），所以继续时从定格处接着走、不跳到墙上时间（#415，以前回 raf
+          会一下补上定格的那段时间）；只有审核与测试会定格，应用里不受影响。
+        </li>
+        <li>
+          令牌导出：{code('toAnime(名)')} 给毫秒与缓动函数，{code('toGsap(名)')} 给秒与缓动函数，{code('toCss(名)')} 给{' '}
+          {code('var(--dur-*)')} 与缓动；弹簧给的是与 {code('--ease-*')} 的 linear() 同一组积分（时长逐毫秒等于{' '}
+          {code('--dur-*')}），补间是同一条 cubic-bezier；不新加曲线。
+        </li>
+        <li>
+          引擎分工：CSS / WAAPI 管简单状态；motion/react 管 React 件的进出场与布局；anime 管 DOM / SVG /
+          文字的编排与错峰（样板 RansomNote）；GSAP 管长篇滚动编排（样板 ScrollRevealParagraph）；dotLottie
+          管设计师交付的矢量资产（样板 LottieAnimation，实验出口，运行时选型见 #405）。
+        </li>
+        <li>
+          归属规则：同一元素的同一属性同一时间只归一家引擎（transform 的分量都算 transform）；开发构建里第二家来认领抛{' '}
+          {code('OwnershipError')}，写明元素、属性与占着的引擎。件里不直接 import 引擎、不碰 motion
+          的帧循环、不写引擎自带的缓动名（
+          {code("'power2.out'")}、{code("'outQuad'")}），动效棘轮的 engine 一类守着，基线为 0。
+        </li>
+        <li>
+          减少动态效果：驱动层读最近的 {code('data-motion')}（与 MotionPreference 同一套），减少时 anime 与 GSAP
+          直接落到终态、无限循环的不建、dotLottie 停在最后一帧、滚动编排不建触发直接全亮。
+        </li>
+        <li>
+          审核时间轴（#413，只在文档站）：页头「审核时间轴」开关或地址加 {code('?devtools=1')}，页底出 GSDevTools
+          的时间条，右下是时钟读数与「上一帧 /
+          下一帧」（16ms）。拖动条、暂停、选倍率驱动的是统一时钟，四家引擎一起跟；倍率 0.5× 时每真实帧时钟走
+          8ms。时间轴长 3 秒，0 是演示区这一次挂上的时刻；打开时整页的时钟都停在 manual，页外的动效也跟它走。
+        </li>
+        <li>
+          回拖：时钟只往前，往回拖时演示区整块重建（换 key），新动画从此刻的时钟起算，等 dotLottie 画出第一帧（最多 2
+          秒）后再前进到目标时刻，所以回拖会闪一下；往前拖不重建。时钟的规则没改。
+        </li>
+        <li>
+          哪些能审：「动效驱动层」演示（anime、GSAP、motion 三个点同一令牌同一位移，逐帧重合（±0.5px）；dotLottie
+          方块）、RansomNote 页、接了驱动层的拓展 fx 页准（各页面板写明能控到哪）；ScrollRevealParagraph、ScrollCards
+          跟滚动走，时间轴不动它；没接驱动层的件面板上写明「控不住」，CSS
+          动画不跟。视觉手感用它看，数值验收仍是轨迹测试。
+        </li>
+        <li>
+          动效描述（#417，#405 第 3 类，先不公开，在 {code('src/lib/motion-driver/description.ts')}
+          ）：编排类效果写成数据——轨道 = 语义目标（件里的 {code('data-slot')} / {code('data-role')}）× 属性 ×
+          关键帧（from → to），曲线只许令牌名（
+          {code('instant')} 是硬切），延迟与错峰写成 {code('--stagger')} 的倍数或本轨时长的比例，触发写成 mount / state
+          / scroll；{code('playDescription')} 把它解释成 anime 或 GSAP 调用，{code('sampleTrack')}
+          按同一份数据算出任一时刻的值，轨迹测试就拿它当模型（别的语言照算即可对账）。样板：PixelGrow、GeometricTitle、MessageBubble（anime），IconMotionCard（GSAP）。
+        </li>
+        <li>
+          拓展 fx
+          的接法（#417）：按帧画的（ContourField、ChartGround、FluidGradient、ShockwaveRing、TargetLock、DotReveal、ImageLoading）订时钟的
+          tick（{code('subscribeFrames')} / {code('useMotionFrames')}），不再自开 requestAnimationFrame，raf
+          模式下一帧最多算 100ms；motion 的（SlashWipe、DepthRing、BookCard）用 {code('lib/motion.ts')}{' '}
+          的令牌；编排类用动效描述；其余（SegmentCounter、CardExit、TactilePress、DragRipple 的涟漪让位）留在
+          CSS，时长曲线只用令牌，审核面板写明时间轴不跟。
+        </li>
+        <li>
+          容差（轨迹测试 {code('compareTrajectory')}）：位置与宽高 ±0.5px，时间 ±1 帧（16ms），透明度 ±0.01，旋转
+          ±0.5°；某帧实测值只要等于模型在前后一帧内某一刻的值就算对上。
+        </li>
+      </ul>
       <h2>按下</h2>
       <p>
         用户 2026-12-06 定：按下 = 下沉 2px，取代以前各件各自的「缩到 0.96 / 0.97 / 0.99」。依据：设计稿 gamefeel.md

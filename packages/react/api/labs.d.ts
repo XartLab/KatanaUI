@@ -1,6 +1,6 @@
 // 自动生成（scripts/api-report.mjs）：公开接口快照，不手改。接口变了跑 pnpm api 更新，并在 CHANGELOG 写给用户看的说明。
-import { StorageLike } from "./_shared/use-persisted-state.js";
 import { ChartTierParts } from "./_shared/use-chart-tier.js";
+import { StorageLike } from "./_shared/use-persisted-state.js";
 /** 量的种类：水平（净值、价格）、变化（涨跌、盈亏）、比率（占比、胜率）、计数（家数、笔数）。 */
 type MeasureKind = 'level' | 'change' | 'ratio' | 'count';
 /** 越高越好、越低越好，还是没有好坏（价格本身）。 */
@@ -142,4 +142,18 @@ type AdaptiveExplain = {
   samples: number;
 };
 export declare function useAdaptiveExplain({ semantics, values, parts, enabled, storage }: AdaptiveExplainOptions): AdaptiveExplain;
-export type { AdaptiveExplain, AdaptiveExplainOptions, Better, ChartSemantics, Density, ExplainLevel, Explanation, Fact, Headline, MeasureKind, Preference, Sentiment, Signal };
+type LottieAnimationProps = {
+  /** The Lottie JSON (object or string) or dotLottie bytes to play. */
+  data: Record<string, unknown> | string | ArrayBuffer;
+  /** Accessible name of the animation; without it the canvas is hidden from assistive technology. */
+  label?: string;
+  /** Whether to start over when it reaches the end; otherwise it rests on the last frame. */
+  loop?: boolean;
+  /** Extra class names for the canvas; give it a size, the animation fits inside. */
+  className?: string;
+};
+/** Plays a designer-made vector animation on a canvas, driven by the shared motion clock. */
+export declare function LottieAnimation({ data, label, loop, className }: LottieAnimationProps): import("react").JSX.Element;
+/** 设 dotLottie 播放器 wasm 的地址；要在第一个播放器建好之前调。 */
+export declare const setLottieWasmUrl: (url: string) => void;
+export type { AdaptiveExplain, AdaptiveExplainOptions, Better, ChartSemantics, Density, ExplainLevel, Explanation, Fact, Headline, LottieAnimationProps, MeasureKind, Preference, Sentiment, Signal };

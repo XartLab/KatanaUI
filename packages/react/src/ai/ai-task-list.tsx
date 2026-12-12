@@ -9,7 +9,6 @@ import { Fragment } from 'react'
 import { cn } from '../lib/cn.ts'
 import { snappy } from '../lib/motion.ts'
 import { statusColor } from '../lib/severity.ts'
-import { unit } from '../lib/spring.ts'
 import { taskProgress, type AiTask, type AiTaskStatus } from './ai-task-model.ts'
 
 export type { AiTask, AiTaskStatus } from './ai-task-model.ts'
@@ -92,7 +91,7 @@ function TaskRow({
       initial={false}
       // 完成的行沉 1px、淡到 70%：让位给正在跑的那一行（70% 下备注用正文字色仍 ≥4.5:1；原 65% + ink-3 只有 2.9:1）。
       animate={{ opacity: done ? 0.7 : 1, y: done ? 1 : 0 }}
-      transition={unit(snappy)}
+      transition={snappy}
     >
       <span className="relative flex items-start gap-2 py-1">
         <TaskBox status={task.status} />

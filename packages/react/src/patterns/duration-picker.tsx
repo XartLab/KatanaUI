@@ -9,8 +9,7 @@ import { motion, useAnimationControls } from 'motion/react'
 import { useEffect, useRef, useState, type ChangeEvent, type KeyboardEvent, type Ref } from 'react'
 import { cn } from '../lib/cn.ts'
 import { focusRing } from '../lib/focus.ts'
-import { snappy } from '../lib/motion.ts'
-import { unit } from '../lib/spring.ts'
+import { hover, SHAKE_S, SHAKE_X, snappy } from '../lib/motion.ts'
 import { fieldText, parseField } from './duration-picker-model.ts'
 
 export type DurationValue = { hours: number; minutes: number }
@@ -83,8 +82,8 @@ function Field({
     const clean = event.target.value.replace(/\D/g, '').replace(/^0+(?=\d)/, '')
     const { value, overflow } = parseField(clean, max)
     onText(overflow ? String(value) : clean)
-    // 超过上限：夹到上限，数字左右抖一下（先拉到一侧，再让弹簧拉回来）。
-    if (overflow) void shake.start({ x: [0, 6, 0] }, { type: 'spring', stiffness: 700, damping: 9 })
+    // 超过上限：夹到上限，数字左右抖一下（拒绝抖动令牌：SHAKE_X、SHAKE_S、hover 曲线）。
+    if (overflow) void shake.start({ x: SHAKE_X }, { duration: SHAKE_S, ease: hover.ease })
   }
   const shown = editing ? text : text === '' ? '0' : text
   return (
@@ -214,7 +213,7 @@ export function DurationPicker({
       className={cn('inline-flex items-stretch', disabled && 'opacity-45', className)}
       initial={false}
       animate={{ columnGap: seam + 'px' }}
-      transition={unit(snappy)}
+      transition={snappy}
     >
       <motion.div
         data-slot="duration-picker-segment"
@@ -226,7 +225,7 @@ export function DurationPicker({
           borderTopRightRadius: inner,
           borderBottomRightRadius: inner,
         }}
-        transition={unit(snappy)}
+        transition={snappy}
       >
         <Field
           text={hours}
@@ -250,7 +249,7 @@ export function DurationPicker({
           borderTopRightRadius: inner,
           borderBottomRightRadius: inner,
         }}
-        transition={unit(snappy)}
+        transition={snappy}
       >
         <Field
           text={minutes}
@@ -284,7 +283,7 @@ export function DurationPicker({
           borderTopRightRadius: RADIUS,
           borderBottomRightRadius: RADIUS,
         }}
-        transition={unit(snappy)}
+        transition={snappy}
       >
         <svg
           aria-hidden="true"
@@ -300,13 +299,13 @@ export function DurationPicker({
             d="M4 20l4-1 10.5-10.5a2.1 2.1 0 0 0-3-3L5 16z"
             initial={false}
             animate={{ pathLength: editing ? 0 : 1, opacity: editing ? 0 : 1 }}
-            transition={unit(snappy)}
+            transition={snappy}
           />
           <motion.path
             d="M5 12.5 10 17.5 19 7"
             initial={false}
             animate={{ pathLength: editing ? 1 : 0, opacity: editing ? 1 : 0 }}
-            transition={unit(snappy)}
+            transition={snappy}
           />
         </svg>
       </motion.button>

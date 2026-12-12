@@ -37,7 +37,12 @@
 
 | 地图 | 流程 | 覆盖 |
 | --- | --- | --- |
+| [数学质感 fx（#384）](math-fx.md) | `drive math-fx` | 段码变值只切差异段、几何标题逐笔进场、斜切转场盖满再换、两块画布背景暂停与减少动态效果时静止、画布像素 = CSS × DPR |
+| [拓展 fx 第二批 A（#387）](fx2a.md) | `drive fx2a` | 冲击波能量守恒、景深环吸附最近一张、书脊阴影随角度单调、括号收拢贴合目标、流体背景屏外暂停 |
+| [拓展 fx 第二批 B（#387）](fx2b.md) | `drive fx2b` | 气泡从尾尖弹出、按下位移 = 阴影高度差、离场后总高度守恒、滚动映射两端值、点阵显影阈值单调、描边长度 = 路径长 |
+| [拓展 fx 第三批 B（#391）](fx3b.md) | 还没有流程，用 `shot` | 拖拽重排的落点与涟漪方向、键盘重排与播报、九种呼吸图案、半调显影铺满 |
 | [按下与减少动态效果](motion-preference.md) | `drive motion-preference` | 按住下沉 2px 与高光消失、三档切换、system 跟系统设置、Portal 浮层拿到同一档 |
+| [审核时间轴](motion-review.md) | 暂无 kui 流程（Playwright 直接驱动） | 开关与 `?devtools=1`、拖动、回拖重建、逐帧、慢放倍率、未接驱动层的提示 |
 | [A 股分析格子](ashare-analysis-tile.md) | `drive ashare-analysis-tile` | 主线展开 / 收起（弹簧）、页签重排、异动胶囊按下与筛选、涨跌配色切换 |
 | [DataGrid 数据表](data-grid.md) | `drive data-grid` | 点表头排序（升 / 降 / 取消）、窄容器按优先级收列与「+N cols」展开收起 |
 | [OrderTicket 下单面板](order-ticket.md) | `drive order-ticket` | 两栏算数、改杠杆、超可用报错、止盈止损模板、按风险算张数、开仓与平仓 |
@@ -56,6 +61,8 @@
 | [ComponentCatalog menu 样式](component-catalog.md) | `drive component-catalog` | 分组折叠、点行添加、灰行点不动、悬停与聚焦出原因、推荐一组 |
 | [对照 Salt 补的七件](salt-gaps.md) | 还没有流程（手走） | Pill 改与删、SystemStatus 关闭、Calendar 选日与不可选日、ListBox 单选与多选、Link / Card / Panel 的样子 |
 | [NewsFeed 新闻流](news-feed.md) | 还没有流程（手走） | 标题后的标签与来源数（悬停另见）、外部筛选、滚到底加载（加载中 / 出错重试 / 到底了）、分组小标题、bare 侧栏、1 万条虚拟滚动 |
+| [SentimentCycle 情绪周期（fill 撑满格子）](sentiment-cycle.md) | 还没有流程（手走）；断言在 `e2e/cn-pack.spec.ts` | 传 fill 撑满定高父容器、走势区高与 viewBox 一致、数据晚到后高度与阈值文字正确、分项小线图铺满一行、不传 fill 照旧 |
+| [FreshnessBadge 新鲜度徽标与 SequenceNav 序列导航](freshness.md) | 还没有流程（手走） | 五种状态、悬停与聚焦出详情卡、点击与 Enter 重取、每秒走格；序列前后切、到头 aria-disabled 不循环、最坏情况 |
 
 ## 待补
 

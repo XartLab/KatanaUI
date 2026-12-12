@@ -1,11 +1,10 @@
 // SPDX-License-Identifier: MIT
 // 改自 SmoothUI scroll-image-reveal（https://github.com/educlopez/smoothui ，MIT，© 2024 Eduardo Calvo）。滚动揭图：图片随滚动进度用擦除、帘子、圆形、百叶或缩放揭开，里面的图再做反向视差。相对原件：去掉 useReducedMotion，默认圆角换成 token，ScrollOffset 类型抽到 ../shared.ts。
 import { cn } from '../../lib/cn.ts'
-import { motion, useScroll, useSpring, useTransform } from 'motion/react'
+import { motion, useScroll, useFollowValue, useTransform } from 'motion/react'
 import { type RefObject, useRef } from 'react'
 import type { ScrollOffset } from '../shared.ts'
-import { settle } from '../../lib/motion.ts'
-import { unit } from '../../lib/spring.ts'
+import { carry } from '../../lib/motion.ts'
 
 const DEFAULT_PARALLAX_PX = 60
 const CIRCLE_MAX_RADIUS_PERCENT = 90
@@ -14,8 +13,8 @@ const SCALE_START = 1.12
 const FULL_SCALE = 1
 const FULL_OPACITY = 1
 const REVEAL_SPEED_MULTIPLIER = 2.5
-/** 滚动进度是 0 到 1 的量，弹簧用 unit(settle)（原件 damping 32 / mass 0.4 / stiffness 260，#356 收归令牌）。 */
-const SPRING_CONFIG = unit(settle)
+/** 滚动进度的平滑：接速度的 settle 令牌曲线（原件 damping 32 / mass 0.4 / stiffness 260 的弹簧，#356、#415 收归令牌）。 */
+const SPRING_CONFIG = carry('settle')
 // The payoff has to land while the frame is still comfortably in view. Running
 // the full enter-to-exit range finishes the reveal as the element leaves, so
 // the moment it was built for happens off-screen.
@@ -98,7 +97,7 @@ export function ScrollImageReveal({
   const maxRevealRef = useRef(0)
 
   const { scrollYProgress } = useScroll({ container, offset, target: ref })
-  const baseSpring = useSpring(scrollYProgress, SPRING_CONFIG)
+  const baseSpring = useFollowValue(scrollYProgress, SPRING_CONFIG)
 
   const revealProgress = useTransform(baseSpring, (latest) => {
     const scaled = clampUnit(latest * REVEAL_SPEED_MULTIPLIER)

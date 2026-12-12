@@ -9,7 +9,6 @@ import { cn } from '../lib/cn.ts'
 import { focusRing } from '../lib/focus.ts'
 import { snappy } from '../lib/motion.ts'
 import { statusColor } from '../lib/severity.ts'
-import { unit } from '../lib/spring.ts'
 import {
   contextFraction,
   contextLevel,
@@ -128,7 +127,7 @@ export function AiContextMeter({
             initial={{ opacity: 0, scale: 0.96, y: 4 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 4 }}
-            transition={unit(snappy)}
+            transition={snappy}
           >
             <ul className="m-0 list-none space-y-1 p-0">
               {breakdown?.map((item) => (

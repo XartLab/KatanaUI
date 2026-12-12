@@ -4,6 +4,11 @@
 // 属性表不手写（#1902）：页上只记「哪几个部件、各一句说明」（propParts），每个部件的自有属性由 pnpm docs:props 从 TS 类型与 JSDoc 生成到 props.generated.json；
 // 继承来的 DOM / Radix 属性不逐条列，note 里写透传给谁。每页的「用法」是 usage/<页 id>.tsx：真实可运行的最小例子，页上渲染它也展示它的源码（Vite ?raw）。
 
+import { FX2A_PAGES } from './fx2a-pages.ts'
+import { FX2B_PAGES } from './fx2b-pages.ts'
+import { FX3A_PAGES } from './fx3a-pages.ts'
+import { FX3B_PAGES } from './fx3b-pages.ts'
+
 export type GroupId =
   | 'forms'
   | 'overlays'
@@ -784,6 +789,55 @@ export const PAGES: readonly DocPage[] = [
     keys: [],
   },
   {
+    id: 'freshness-badge',
+    group: 'readouts',
+    cardHeight: 150,
+    title: 'FreshnessBadge 新鲜度徽标',
+    summary:
+      '格头、面板工具条上的一枚小灯加一段读数（「3 秒前」）：这一路数据还新不新鲜。五种状态，悬停或聚焦出详情（来源、刷新周期、最近成功、最近错误），点一下或 Enter / Space 请调用方重新取数。20 高、micro 字号等宽数字。搬自 KATANAview #2722。',
+    exports: ['FreshnessBadge', 'FRESHNESS_STATES', 'freshnessTone', 'useNow', 'NOW_TICK_MS'],
+    propParts: [
+      {
+        part: 'FreshnessBadge',
+        note: '只管画：状态、读数、详情都由调用方算好传进来，阈值（多久算延迟、停更）也是调用方定，件不内置秒数。不给 onReload 是只读的：仍可聚焦（能读详情），aria-disabled。',
+      },
+      { part: 'FRESHNESS_STATES', note: '五种状态的列表：live、delayed、stalled、closed、waiting。' },
+      {
+        part: 'freshnessTone',
+        note: '状态对灯的语气（SeverityExt）：live ok、delayed warn、stalled danger、closed 与 waiting off。',
+      },
+      {
+        part: 'useNow(intervalMs?, clock?)',
+        symbol: 'useNow',
+        note: '「现在」每 intervalMs（默认 1000）走一格，跳点对齐到整秒；只让调用它的件重画。标签页隐藏时停，回来马上走一格。clock 默认 Date.now，可以是每次渲染新建的函数。',
+      },
+      { part: 'NOW_TICK_MS', note: 'useNow 的默认间隔，1000 毫秒。' },
+    ],
+    states: [
+      '实时（live）：灯亮铬绿（--k-status-ok-foreground），字是次级墨色，不染色。',
+      '延迟（delayed）：灯与字都是土黄（--k-status-warn-foreground）。',
+      '停更（stalled）：灯与字都是玫瑰茜红（--k-status-danger-foreground）。',
+      '收盘数据（closed）：灯不亮状态色，画实心的三级墨色点（数据对、只是不再变），字是次级墨色；一般不写几秒前，写状态字。',
+      '等待数据（waiting）：空心灯（还什么都没收到），字是次级墨色，写状态字。',
+      '悬停或聚焦 500ms 出详情卡（提示框底座），第一行是状态字（实时、延迟、停更染状态色）加读数，下面几行「名 值」，有 onReload 时末行写 reloadHint。',
+      '可点时悬停换 subtle 的底，按下下沉 2px（共用的 k-press-flat）；只读时没有悬停底、指针是默认箭头。',
+      '读数放不下时不截半截词：给了 compactText 就换成短文案（「59s」），短文案也放不下或没给就只留灯；全称仍在读屏名与详情卡里。数字等宽，每秒走动时不跳宽。',
+    ],
+    donts: [
+      '不要在件里写阈值：哪一路多久算延迟由调用方按数据源的刷新周期定，件只收状态。',
+      '不要给读数加动效（闪色、滚动数字）：每秒都在变，动起来只会晃眼。',
+      '不要把整格的状态放进 useNow 的那一层：把读数拆成一个小件，每秒只重画它。',
+      '不要只放灯：收盘与等待都不亮，靠字分。',
+    ],
+    composition:
+      'FreshnessBadge（button）\n  Led（小号）\n  读数或状态字（span）\n  详情卡（Tooltip）\n    状态 + 读数（b）\n    几行名值（dl）\n    提示（span，有 onReload 时）',
+    keys: [
+      ['Tab', '聚焦徽标，出详情卡'],
+      ['Enter / Space', '重新取数（有 onReload 时）'],
+      ['Esc', '收起详情卡'],
+    ],
+  },
+  {
     id: 'lcd',
     group: 'readouts',
     cardHeight: 270,
@@ -1552,7 +1606,8 @@ export const PAGES: readonly DocPage[] = [
     ],
     states: [
       '图表契约（#291）：走势线可扫读（悬停或 ←→，提示框写日期、情绪分、阶段）；走势线、阶段带与下面那排小线图共用一个十字线（件内自带一个联动组），给了 linkGroup 与 times 就入那个组跟别的图联动，组外的图带来的时刻在走势区左上角写读数。',
-      'thresholds 叠在走势线上（如冰点 0–20、过热 80–100 的区间带），中线 50 照旧；情绪分为 NaN 的那天线断开、孤点补圆点。三种状态盖在整块上；不给 emptyText 时没有天照旧写 labels.empty。走势区固定高 64px，变矮三档不适用。',
+      'thresholds 叠在走势线上（如冰点 0–20、过热 80–100 的区间带），中线 50 照旧；情绪分为 NaN 的那天线断开、孤点补圆点。三种状态盖在整块上；不给 emptyText 时没有天照旧写 labels.empty。走势区默认固定高 64px，变矮三档不适用。',
+      'fill：放进定高的格子（看板、工作台面板）时传 fill，整块撑满父容器的高，走势区吃掉读数与小线图以外的高（不低于 64px，viewBox 跟着量出来的高走，线宽与阈值文字不拉伸），小线图从 32px 长到 48px；不传照旧是 64px 的小组件。',
       '默认：读数、仪表、走势、阶段带、分项五块都在；分项不传就不画那一排。',
       '昨日差：涨取 --k-tone-up、跌取 --k-tone-down（根上 data-updown="cn" 时红涨绿跌），取整后为 0 不着色；不够两天写「—」。',
       '分项小线图的线与值统一主文字色：涨停数、亏钱数这类不是涨跌，不按序列方向着色，线也不用 SmallMultiples 默认的 series-1 橙（#50：橙只给焦点角括号）。',
@@ -10052,6 +10107,40 @@ export const PAGES: readonly DocPage[] = [
     ],
   },
   {
+    id: 'sequence-nav',
+    group: 'layout',
+    cardHeight: 200,
+    title: 'SequenceNav 序列导航',
+    summary:
+      '「列表名 ‹ 第 n / N 只 ›」：在一串有序的东西里前后切（品种详情按自选此刻的顺序切上一只 / 下一只）。到头停住、那一边的钮变灰，不循环。caption 字号，钮 24 见方。搬自 KATANAview #2722。',
+    exports: ['SequenceNav', 'sequenceAt'],
+    propParts: [
+      {
+        part: 'SequenceNav',
+        note: '件只管第几个（从 1 数）、一共几个，onChange 给新位置，调用方换成自己的东西。文字全在 labels：count(position, total) 写计数，position 为 null 表示当前这只不在序列里。快捷键（如 [ 与 ]）由调用方接，提示文字放 labels.previousHint / nextHint。',
+      },
+      { part: 'sequenceAt', note: '位置在 1..total 里就原样返回，否则（含空序列、小数）是 null。' },
+    ],
+    states: [
+      '中间：两个钮都能点，计数是主墨色、等宽数字。',
+      '第一只：上一只变灰（35% 不透明度、不响应指针），仍能聚焦，焦点不会掉；最后一只同理。',
+      '只有一只、空序列、位置越界：两个钮都变灰，计数写 labels.count(null, total)。',
+      '列表名放不下时省略号截断，悬停看全名（title）。',
+      '计数格按「位置与总数同位数」的最宽写法预留宽度（隐形叠一份 count(total, total)）：从 9 到 10、99 到 100，钮的位置不动，连点不落空。',
+    ],
+    donts: [
+      '不要首尾循环：到头停住，用户看得出已经到底。',
+      '要列页码、跳到任意页的用 Pagination。',
+      '不要给计数加动效：连按时它每下都变。',
+    ],
+    composition:
+      'SequenceNav（nav）\n  列表名（span，可选）\n  Button（上一只）\n  计数（span，aria-live=polite）\n  Button（下一只）',
+    keys: [
+      ['Tab', '走到上一只、下一只'],
+      ['Enter / Space', '切到上一只或下一只；到头的钮按了不动'],
+    ],
+  },
+  {
     id: 'collapsible',
     group: 'layout',
     cardHeight: 90,
@@ -10537,7 +10626,7 @@ export const PAGES: readonly DocPage[] = [
       },
     ],
     states: [
-      '内容换了：胶囊弹簧变到新内容的大小（bounce 默认 0.4），内容模糊淡入。',
+      '内容换了：胶囊按 snappy 令牌曲线变到新内容的大小，内容模糊淡入。',
       '同一 view 内内容变了：只改内容，不触发过渡。',
     ],
     donts: [
@@ -11038,6 +11127,110 @@ export const PAGES: readonly DocPage[] = [
     composition: 'ChromaBlurTransition\n  div（内容层）\n  canvas（aria-hidden，WebGL）',
     keys: [],
   },
+  // —— 数学质感（#384）：程序化、可计算、可验证；数学移植自 XartLab/design-pipeline 的模板库（MIT）——
+  {
+    id: 'contour-field',
+    group: 'motion',
+    cardHeight: 240,
+    title: 'ContourField 等高线场',
+    summary:
+      '固定种子的地形高度场（三个八度的梯度噪声加域扭曲），用行进方块切出 9 条等高线，等级相位缓慢漂移，线像呼吸一样收放；可叠细方格，可把一条等级标成强调色。同种子永远同一片地形；canvas 画，屏外与标签页隐藏时停。适用标题卡、空状态、封面的底；只当底，不承载数据。',
+    exports: ['ContourField'],
+    propParts: [{ part: 'ContourField' }],
+    states: [
+      '运行：等级相位每秒移动 1/40 个等级间距（speed 1），周期 1，循环没有接缝。',
+      '暂停（paused）或屏外：停在当前相位。',
+      '减少动态效果：画相位 0 的一帧，不动。',
+      '尺寸或 DPR 变化：画布按 DPR（封顶 2）重设像素，高度场按新短边重新采样。',
+    ],
+    donts: ['不要在它上面直接放小字而不加底：线密处对比不够。', '不要拿线的疏密表示数据：地形是种子生成的装饰。'],
+    composition: 'ContourField\n  canvas（aria-hidden）\n  div（children）',
+    keys: [],
+  },
+  {
+    id: 'chart-ground',
+    group: 'motion',
+    cardHeight: 240,
+    title: 'ChartGround 图表地面',
+    summary:
+      '一块带刻度的网格地面：主格（短边的 0.29）分 4 个次格，主格线上每个次格一根刻度，主格交点有十字标；可选针孔相机透视（倾角 tilt、视角 fov，焦距 f = 短边/2 ÷ tan(fov/2)），远处的平行线汇到灭点，地平线下渐隐。地面沿纵深缓慢平移、按主格距回绕。适用封面、空状态、加载页的底。',
+    exports: ['ChartGround'],
+    propParts: [{ part: 'ChartGround' }],
+    states: [
+      '正视（tilt 0、fov 0）：平面方格。',
+      '透视：灭点在中心上方 f·cot(tilt) 处；fov 0 而 tilt 大于 0 是正交斜视，线保持平行。',
+      '运行：每秒平移 1/20 个主格距（speed 1）；暂停、屏外、减少动态效果时停（减少动态效果停在平移 0）。',
+    ],
+    donts: ['不要把格子当坐标轴读数：它没有刻度值。', '不要倾角拉到 80° 又配大视角：地平线贴近中心，远处全是密线。'],
+    composition: 'ChartGround\n  canvas（aria-hidden）\n  div（children）',
+    keys: [],
+  },
+  {
+    id: 'segment-counter',
+    group: 'motion',
+    cardHeight: 220,
+    title: 'SegmentCounter 段码计数',
+    summary:
+      '七段或十四段数码，不用字体：每段是一个多边形，前倾 tan 10°（0.176），没亮的段留 0.08 的淡影，可加横向百叶。值变了只切换亮灭不同的段：cut 同一帧切完，sequential 按 --stagger（30ms）一段一段切；不做连续插值。十四段多了 A–Z 与 + / *。',
+    exports: ['SegmentCounter'],
+    propParts: [{ part: 'SegmentCounter', note: '读屏读真实文字（sr-only，live 可设 polite）；svg 是 aria-hidden。' }],
+    states: [
+      '静止：亮段不透明，暗段透明度 ghost。',
+      '变值（cut）：差异段同一帧切换，其余段不动。',
+      '变值（sequential）：第 i 个差异段晚 i × 30ms 切换；减少动态效果时 --stagger 为 0，同一帧切完。',
+      '画不出的字符：那一格全暗。',
+    ],
+    donts: [
+      '不要用它显示长句：十四段的字母只适合短代号。',
+      '每秒变好几次的值不要用 sequential：一轮还没切完下一轮就来了。',
+    ],
+    composition: 'SegmentCounter\n  span.sr-only（aria-live 可选）\n  svg（aria-hidden）\n    path.k-seg × 段数',
+    keys: [],
+  },
+  {
+    id: 'geometric-title',
+    group: 'motion',
+    cardHeight: 200,
+    title: 'GeometricTitle 几何标题',
+    summary:
+      '几何工业字标题：字形由笔画骨架加粗、斜接、切角算出（Lettering 引擎），不用字体文件；按笔画（stroke）或逐字（char）硬切进场，第 i 个单位晚 i × --stagger（30ms）出现。默认笔画 0.2 字高、字距 0、对角切角 0.1。适用封面、章节页的短标题，一到三个词。',
+    exports: ['GeometricTitle'],
+    propParts: [{ part: 'GeometricTitle' }],
+    states: [
+      '进场：挂上、text 或 replayKey 变了时播一遍；reveal="none" 直接出现。',
+      '减少动态效果：整串一帧出现。',
+      '有画不出的字符（汉字、emoji）：整串回退成普通文字并警告一次。',
+    ],
+    donts: ['不要用来排正文或汉字标题：字形只有拉丁大写、数字与常用符号。', '不要逐笔进场很长的串：40 笔就是 1.2 秒。'],
+    composition: 'GeometricTitle\n  svg（role=img，aria-label=原文）\n    g × 字\n      path × 笔画',
+    keys: [],
+  },
+  {
+    id: 'slash-wipe',
+    group: 'motion',
+    cardHeight: 220,
+    title: 'SlashWipe 斜切转场',
+    summary:
+      'transitionKey 一变，6 条 45°（// 的角度）斜带从左上到右下错峰盖满，盖满那一刻换内容，再朝同一方向让开；条数与方向可调。每段时长读 --dur-gentle（约 0.5 秒），曲线是 hover 的先快后缓；覆盖面积随进度单调。不用 WebGL，SVG 多边形画。',
+    exports: ['SlashWipe'],
+    propParts: [{ part: 'SlashWipe' }],
+    states: [
+      '静止：不画斜带。',
+      '盖入（data-transitioning=in）：相邻两条带起步错开单条时长的 0.35。',
+      '让开（data-transitioning=out）：新内容已换上。',
+      '减少动态效果或标签页隐藏：直接换内容。',
+    ],
+    donts: [
+      '不要用在频繁切换的小块内容上：一次要两段 --dur-gentle。',
+      '斜带颜色不要用正文色：盖满时整块变成一种色，用强调色或面板色。',
+    ],
+    composition: 'SlashWipe\n  div（内容层）\n  svg（aria-hidden，斜带，播放时才有）',
+    keys: [],
+  },
+  ...FX2A_PAGES,
+  ...FX2B_PAGES,
+  ...FX3A_PAGES,
+  ...FX3B_PAGES,
   {
     id: 'aurora-curtain',
     group: 'motion',

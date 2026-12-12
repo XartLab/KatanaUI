@@ -9,14 +9,13 @@ import { useEffect, useRef, useState, type ComponentProps } from 'react'
 import { cn } from '../lib/cn.ts'
 import { focusRingInset } from '../lib/focus.ts'
 import { snappy } from '../lib/motion.ts'
-import { unit } from '../lib/spring.ts'
 import { Input } from '../primitives/input.tsx'
 import { eyePath } from './password-input-model.ts'
 
 function Eye({ open }: { open: boolean }) {
   const amount = useMotionValue(open ? 1 : 0)
   useEffect(() => {
-    const run = animate(amount, open ? 1 : 0, unit(snappy))
+    const run = animate(amount, open ? 1 : 0, snappy)
     return () => run.stop()
   }, [open, amount])
   const lid = useTransform(amount, eyePath)

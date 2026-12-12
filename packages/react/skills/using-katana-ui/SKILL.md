@@ -34,7 +34,7 @@ Import components only from these entry points:
 | `@katana-ui/react/quant` | quant charts and formatters: `EquityCurve`, `MarketHeatmap`, `RadarChart`, `formatPrice` |
 | `@katana-ui/react/quant/format` | pure formatters only, safe in a worker or a canvas loop |
 | `@katana-ui/react/blocks` | panel blocks: `DataGrid`, `OrderBook`, `NewsFeed`, `Whiteboard`, `DerivativesBoard` |
-| `@katana-ui/react/motion` | spring presets for motion/react: `snappy`, `gentle`, `settle`, `exit` |
+| `@katana-ui/react/motion` | token curves for motion/react (no physics springs): `snappy`, `gentle`, `settle`, `exit`, `hover`; `carry('settle')` for values that follow a pointer or scroll (`useFollowValue(source, carry('settle'))`) |
 | `@katana-ui/react/scenarios` | seeded fake market scenarios for demos and tests |
 
 Never import from `src/` or `lib/` paths inside the package.

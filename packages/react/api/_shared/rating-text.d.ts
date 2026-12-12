@@ -1,5 +1,5 @@
 // 自动生成（scripts/api-report.mjs）：公开接口快照，不手改。接口变了跑 pnpm api 更新，并在 CHANGELOG 写给用户看的说明。
-import { ComponentProps, ReactNode, RefObject } from "react";
+import { ComponentProps, ReactNode } from "react";
 /**
  * Status severity shared by alerts, progress bars, LEDs and meters.
  * 状态语气的唯一定义（G0，体检 §1：Led、StatusIcon、Alert、Progress、Meter 与 system-monitor / decision-queue / hypothesis-ledger 的手写映射各有一套）。
