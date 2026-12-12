@@ -11,7 +11,7 @@ export type RatingGaugeProps = {
    * From -1 (strong sell) to +1 (strong buy), split into five equal zones; out of range is clamped and a non-finite number counts as 0.
    * −1（强烈卖出）到 +1（强烈买入）。
    */
-  score: number
+  score: number | null
   /**
    * Names of the five zones from sell to buy; the level word is taken from here too.
    * 五段的名字，从卖到买；也是档位词的来源。
@@ -27,33 +27,58 @@ export type RatingGaugeProps = {
    * 圆心下面再写点什么（卖出 / 中性 / 买入各几个）。
    */
   children?: ReactNode
+  /**
+   * Text where the level word goes when there is no score (null) or while loading; default a dash. No zone is lit and the needle is not drawn.
+   * 没有分数（null）或加载中时档位词的位置写什么，默认「—」；这时五段都淡显、不画指针（不把没有数画成「中性」）。
+   */
+  emptyText?: string
+  /**
+   * Loading: drawn like no score, and aria-busy is set.
+   * 加载中：画法同没有分数，并设 aria-busy。
+   */
+  loading?: boolean
   /** Extra class name on the root. */
   className?: string
 }
 
-export function RatingGauge({ score, zones, label, children, className }: RatingGaugeProps) {
-  const active = ratingZone(score)
+export function RatingGauge({
+  score,
+  zones,
+  label,
+  children,
+  emptyText = '—',
+  loading = false,
+  className,
+}: RatingGaugeProps) {
+  // 没有分数（#294）：null 或加载中不亮哪一段、不画指针，档位词写 emptyText。NaN 照旧当 0（中性，老行为，见 registry），要「没有」请传 null。
+  const missing = loading || score === null
+  const active = missing ? -1 : ratingZone(score)
+  const word = missing ? emptyText : zones[active]
   return (
     <figure
       className={`k-rating${className ? ` ${className}` : ''}`}
       role="img"
-      aria-label={`${label}: ${zones[active]}`}
-      data-zone={active}
+      aria-label={`${label}: ${word}`}
+      aria-busy={loading || undefined}
+      data-zone={missing ? undefined : active}
+      data-missing={missing ? '' : undefined}
     >
       <svg viewBox="0 0 200 112" aria-hidden="true">
         {Array.from({ length: RATING_ZONES }, (_, i) => (
           <path key={i} className={`k-rating-zone is-z${i}${i === active ? ' is-active' : ''}`} d={zoneArc(i)} />
         ))}
-        <g
-          className="k-rating-needle"
-          style={{ transform: `rotate(${ratingAngle(score)}deg)` } as CSSProperties}
-          data-angle={ratingAngle(score)}
-        >
-          <path d={`M ${GAUGE_CX} ${GAUGE_CY - 70} L ${GAUGE_CX + 4} ${GAUGE_CY} L ${GAUGE_CX - 4} ${GAUGE_CY} Z`} />
-        </g>
-        <circle className="k-rating-hub" cx={GAUGE_CX} cy={GAUGE_CY} r={6} />
+        {missing ? null : (
+          <g
+            className="k-rating-needle"
+            style={{ transform: `rotate(${ratingAngle(score)}deg)` } as CSSProperties}
+            data-angle={ratingAngle(score)}
+          >
+            <path d={`M ${GAUGE_CX} ${GAUGE_CY - 70} L ${GAUGE_CX + 4} ${GAUGE_CY} L ${GAUGE_CX - 4} ${GAUGE_CY} Z`} />
+          </g>
+        )}
+        {missing ? null : <circle className="k-rating-hub" cx={GAUGE_CX} cy={GAUGE_CY} r={6} />}
       </svg>
-      <figcaption className="k-rating-word">{zones[active]}</figcaption>
+      <figcaption className="k-rating-word">{word}</figcaption>
       {children && <div className="k-rating-extra">{children}</div>}
     </figure>
   )

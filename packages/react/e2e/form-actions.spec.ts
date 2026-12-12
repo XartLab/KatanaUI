@@ -20,7 +20,8 @@ test('ChipGroup：点芯片开关、单选再点取消、清除钮清空', async
   await expect(out).toHaveText('cn,crypto')
   await multi.getByRole('button', { name: /港股/ }).click()
   await expect(multi.getByRole('button', { name: /港股/ })).toHaveAttribute('aria-pressed', 'true')
-  await expect(out).toHaveText('cn,crypto,hk')
+  // 值按芯片的排列顺序给（UI SDK 的 ToggleGroup）；原来的 Radix 按点击先后追加，是 cn,crypto,hk。
+  await expect(out).toHaveText('cn,hk,crypto')
   await expect(multi.getByRole('button', { name: /期货/ })).toBeDisabled()
   await multi.getByRole('button', { name: '清除筛选' }).click()
   await expect(out).toHaveText('无')
@@ -74,11 +75,11 @@ test('DateRangePicker：预设一键选区间、高亮当前预设，打字凑�
   await presets.getByRole('button', { name: '本月' }).click()
   await expect(out).toHaveText('2026-11-01 ~ 2026-11-14')
   await expect(presets).toHaveCount(0)
-  // 起点打成晚于终点（日打 20：先是合法的 02，再成 20）：20 不上报，框标红。
+  // 起点打成晚于终点（日打 20）：20 不上报（值停在上一个合法区间），框标红。UI SDK 的日段凑够两位才上报，中间的 02 不会冒出来。
   const start = area.getByRole('group', { name: '起点' }).first()
   await start.getByRole('spinbutton').last().click()
   await page.keyboard.type('20')
-  await expect(out).toHaveText('2026-11-02 ~ 2026-11-14')
+  await expect(out).toHaveText('2026-11-01 ~ 2026-11-14')
   await expect(area.locator('.k-dt-input[data-invalid]').first()).toBeVisible()
 })
 
@@ -94,23 +95,23 @@ test('DateRangePicker commit=apply：先挑再应用——状态字、悬停预�
   const status = foot.locator('[data-slot="date-range-status"]')
   const spoken = foot.getByRole('status')
   const applyBtn = foot.getByRole('button', { name: '应用' })
-  const day = (n: number, month = '12月') => page.getByRole('button', { name: new RegExp(`${month}${n}日`) }).first()
+  const day = (n: number, month = '12月') => page.getByRole('gridcell', { name: new RegExp(`${month}${n}日`) }).first()
   await expect(out).toHaveText('未选')
 
   // 判据 1：打开，脚上「选第一天」，「应用」禁用。
   await trigger.click()
   await expect(status).toHaveText('选第一天')
   await expect(applyBtn).toBeDisabled()
-  // 今天（演示固定 2026-11-14）的格子有标记。
-  await expect(page.locator('.k-cal-cell[data-k-today]')).toHaveCount(1)
+  // 今天（演示固定 2026-11-14）的格子有标记（UI SDK 的 data-today，按传进来的 today 标）。
+  await expect(page.locator('.k-dr-pop .k-cal-cell[data-today]')).toHaveCount(1)
 
   // 判据 2：点 7 号，起点段落填好、终点仍是占位，脚上「已选 1 天」；悬停 18 号，预览区间、「已选 12 天」。
   await day(7).click()
   await expect(status).toHaveText('已选 1 天')
   const start = row.getByRole('group', { name: '起点' })
   const end = row.getByRole('group', { name: '终点' })
-  await expect(start.getByRole('spinbutton', { name: /日/ })).toHaveText('07')
-  await expect(end.getByRole('spinbutton', { name: /年/ })).toHaveAttribute('data-placeholder', 'true')
+  await expect(start.getByRole('spinbutton', { name: /日/ })).toHaveValue('07')
+  await expect(end.getByRole('spinbutton', { name: /年/ })).toHaveValue('')
   await expect(spoken).toHaveText('已选 1 天')
   await day(18).hover()
   await expect(status).toHaveText('已选 12 天')
@@ -177,8 +178,8 @@ test('DateRangePicker commit=apply：键盘全程可走（方向键挑日、Ente
   await trigger.focus()
   await page.keyboard.press('Enter')
   // 打开后焦点在日历里的聚焦日（没有值时是演示的今天 11 月 14 日）。
-  await expect(page.locator('.k-cal-cell[data-focused]')).toHaveCount(1)
-  // Enter 选起点；react-aria 键盘选完起点会把焦点挪到下一天，所以此时是 14–15 两天（鼠标点才是 1 天）。方向键再走两格到 17。
+  await expect(page.locator('.k-dr-pop .k-cal-cell:focus')).toHaveCount(1)
+  // Enter 选起点；键盘选完起点会把焦点挪到下一天（迁移前 react-aria 的手感，date-parts.tsx 补的），所以此时是 14–15 两天（鼠标点才是 1 天）。方向键再走两格到 17。
   await page.keyboard.press('Enter')
   await expect(foot.locator('[data-slot="date-range-status"]')).toHaveText('已选 2 天')
   await page.keyboard.press('ArrowRight')
@@ -209,7 +210,7 @@ test('DateRangePicker commit=apply：弹层开着时外部改 value——没动�
   // 点外部的钮会先触发「点外面收起」：用 el.click() 直接触发点击（不经 pointerdown），模拟 URL、别的面板在弹层开着时改了值。
   const changeOutside = () => external.evaluate((el) => (el as HTMLElement).click())
   const start = row.getByRole('group', { name: '起点' }).getByRole('spinbutton', { name: /日/ })
-  const day = (n: number) => page.getByRole('button', { name: new RegExp(`12月${n}日`) }).first()
+  const day = (n: number) => page.getByRole('gridcell', { name: new RegExp(`12月${n}日`) }).first()
 
   // 先给一个初值 12-07 ~ 12-18。
   await trigger.click()
@@ -224,7 +225,7 @@ test('DateRangePicker commit=apply：弹层开着时外部改 value——没动�
   await changeOutside()
   await expect(out).toHaveText('2026-11-02 ~ 2026-11-06')
   await expect(status).toHaveText('已选 5 天')
-  await expect(start).toHaveText('02')
+  await expect(start).toHaveValue('02')
   await applyBtn.click()
   await expect(out).toHaveText('2026-11-02 ~ 2026-11-06')
   await expect(foot).toHaveCount(0)
@@ -243,8 +244,11 @@ test('DateRangePicker commit=apply：弹层开着时外部改 value——没动�
   await expect(out).toHaveText('2026-11-02 ~ 2026-11-06')
   await expect(status).toHaveText('已选 1 天')
   await expect(page.locator('.k-rcal .k-cal-cell[data-selected]')).toHaveCount(1)
-  await expect(start).toHaveText('07')
+  await expect(start).toHaveValue('07')
   await expect(applyBtn).toBeDisabled()
+  // 挑到一半：第一下 Esc 先放弃起点（UI SDK 的做法），第二下才收起。
+  await page.keyboard.press('Escape')
+  await expect(trigger).toHaveAttribute('aria-expanded', 'true')
   await page.keyboard.press('Escape')
   await expect(foot).toHaveCount(0)
 
@@ -255,52 +259,39 @@ test('DateRangePicker commit=apply：弹层开着时外部改 value——没动�
   await area.locator('[data-gallery-range-external]').evaluate((el) => (el as HTMLElement).click())
   await expect(out).toHaveText('2026-11-02 ~ 2026-11-06')
   await expect(status).toHaveText('已选 1 天')
-  await expect(start).toHaveText('14')
+  await expect(start).toHaveValue('14')
   await applyBtn.click()
   await expect(out).toHaveText('2026-11-14 ~ 2026-11-14')
 })
 
-test('DateRangePicker：点外面按实例判断，一次就收；弹层里面与里面再弹出的子浮层不收', async ({ page }) => {
+test('DateRangePicker：点外面一次就收；点弹层里面不收；挑到一半点脚上的钮放弃这次挑选', async ({ page }) => {
   const area = await open(page, 'date-range-picker')
   const row = area.locator('.k-dr').nth(2)
   const trigger = row.getByRole('button', { name: '选择区间' })
   const foot = page.locator('.k-dr-foot')
-  const day = (n: number) => page.getByRole('button', { name: new RegExp(`12月${n}日`) }).first()
-  const pointerdownOn = (selector: string) =>
-    page.evaluate((sel) => {
-      document.querySelector(sel)!.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true }))
-    }, selector)
+  const status = foot.locator('[data-slot="date-range-status"]')
+  const day = (n: number) => page.getByRole('gridcell', { name: new RegExp(`12月${n}日`) }).first()
 
   await trigger.click()
   await day(7).click()
-  // 页面上另有一个带 .k-dr-pop 类的节点（别的实例、静态预览）：它不是这一份弹层，点它要收起。
-  await page.evaluate(() => {
-    const decoy = document.createElement('div')
-    decoy.className = 'k-dr-pop'
-    decoy.id = 'decoy-pop'
-    document.body.append(decoy)
-    const layer = document.createElement('div')
-    layer.setAttribute('data-radix-popper-content-wrapper', '')
-    layer.id = 'sub-layer'
-    document.body.append(layer)
-  })
-  // 里面再 portal 出去的子浮层（Radix 的 popper 外壳，Tooltip、Select 等）算里面：不收。
-  // 「还开着」看触发钮的 aria-expanded（状态一变就变），不看脚是否可见：收起有退场动画，脚会多留一会儿，会让「没收」的断言假通过。
-  await pointerdownOn('#sub-layer')
+  await expect(status).toHaveText('已选 1 天')
+  // 弹层自己里面（脚上的状态字）：不收。「还开着」看触发钮的 aria-expanded，不看脚是否可见（收起有退场动画）。
+  await status.click()
   await expect(trigger).toHaveAttribute('aria-expanded', 'true')
-  // 弹层自己里面：不收。
-  await pointerdownOn('.k-dr-foot')
-  await expect(trigger).toHaveAttribute('aria-expanded', 'true')
-  // 别的实例的节点：一次就收。
-  await pointerdownOn('#decoy-pop')
+  // 点了脚上的地方焦点离开日历：放弃这次挑选，不替用户补终点。
+  await foot.getByRole('button', { name: '清除' }).click()
+  await expect(status).toHaveText('选第一天')
+  await expect(page.locator('.k-rcal .k-cal-cell[data-selected]')).toHaveCount(0)
+  // 外面：一次就收。
+  await page.mouse.click(5, 5)
   await expect(trigger).toHaveAttribute('aria-expanded', 'false')
   await expect(foot).toHaveCount(0)
 
-  // immediate 模式：翻月（react-aria 的按压）之后点外面，一次就收（以前要点两次）。
+  // immediate 模式：翻月之后点外面，一次就收。
   const immediate = area.locator('.k-dr').nth(0).getByRole('button', { name: '选择区间' })
   await immediate.click()
   await page.getByRole('button', { name: '下个月' }).click()
-  await page.mouse.click(900, 5)
+  await page.mouse.click(5, 5)
   await expect(page.locator('.k-dr-presets')).toHaveCount(0)
 })
 

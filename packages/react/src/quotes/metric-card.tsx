@@ -8,6 +8,7 @@
 // 读数壳（2026-11-18，体检 §1）：MetricCard 是报价类读数卡的共用壳，字段统一 label / value / unit / changePct（+ 多段 changes）；
 // variant="tile" 是原来的 SparkTile（KPI 瓦片，metric-tile.tsx，DOM 与样子照旧），SparkTile 留作兼容的旧名。数值一格两种外观共用 ReadoutValue。
 import { createContext, useContext, useState, type AriaAttributes, type ReactNode } from 'react'
+import type { ChartStatusProps } from '../lib/chart/chart-kit/chart-status.ts'
 import { fillVar } from '../lib/fill.ts'
 import { cn } from '../lib/cn.ts'
 import { ToggleGroup, ToggleGroupItem } from '../primitives/toggle-group.tsx'
@@ -35,8 +36,8 @@ export type MetricRange = {
   key?: string
   /** Text on the range button (1M). */
   label: string
-  /** Values of this range, oldest to newest; fewer than two draws a dash. */
-  values: readonly number[]
+  /** Values of this range, oldest to newest; null is a gap; fewer than two values draws a dash. */
+  values: readonly (number | null)[]
 }
 
 const rangeId = (r: { id?: string; key?: string; label: string }) => r.id ?? r.key ?? r.label
@@ -47,9 +48,10 @@ export type MetricTrendTone = 'direction' | 'neutral' | 'inverse'
 const FLIP: Record<QuoteTone, QuoteTone> = { up: 'down', down: 'up', flat: 'flat' }
 
 /** 走势线的三态色：按 trendTone 与这一段的头尾。纯函数。 */
-export function metricTrendTone(trend: MetricTrendTone, values: readonly number[]): QuoteTone {
+export function metricTrendTone(trend: MetricTrendTone, values: readonly (number | null)[]): QuoteTone {
   if (trend === 'neutral') return 'flat'
-  const t = sparkTone(values)
+  // 缺数据（null）不算头尾：按有数的第一个与最后一个比。
+  const t = sparkTone(values.filter((value): value is number => typeof value === 'number' && Number.isFinite(value)))
   return trend === 'inverse' ? FLIP[t] : t
 }
 
@@ -96,7 +98,7 @@ export type MetricCardProps = AriaAttributes &
     /** Card: several changes (vs day / week / month / year). */
     changes?: readonly MetricChange[]
     /** Trend values, oldest to newest: the tile's line, or the card's line when there are no ranges. */
-    series?: readonly number[]
+    series?: readonly (number | null)[]
     /** Card: trend ranges (1M / 3M / 6M / 1Y); one range draws no switch. */
     ranges?: readonly MetricRange[]
     /** Card: the current range id (controlled). */
@@ -129,6 +131,16 @@ export type MetricCardProps = AriaAttributes &
     note?: ReactNode
     /** Tile: when given the whole tile is a button. */
     onSelect?: () => void
+    /** Tile: loading; the line's place shows a small spinner after 200ms (chart contract). */
+    loading?: ChartStatusProps['loading']
+    /** Tile: text for screen readers while loading. */
+    loadingText?: ChartStatusProps['loadingText']
+    /** Tile: one line in the line's place when there is no data; without it a dash, as before. */
+    emptyText?: ChartStatusProps['emptyText']
+    /** Tile: second line of the empty state (shown on hover). */
+    emptyDescription?: ChartStatusProps['emptyDescription']
+    /** Tile: error in the line's place (an icon, a short line, an icon-only retry). */
+    error?: ChartStatusProps['error']
     /** Extra class name on the root. */
     className?: string
   }
@@ -194,6 +206,11 @@ export function MetricCard({
   status = 'normal',
   note,
   onSelect,
+  loading,
+  loadingText,
+  emptyText,
+  emptyDescription,
+  error,
   className,
   ...rest
 }: MetricCardProps) {
@@ -220,6 +237,11 @@ export function MetricCard({
         note={note}
         onSelect={onSelect}
         className={className}
+        loading={loading}
+        loadingText={loadingText}
+        emptyText={emptyText}
+        emptyDescription={emptyDescription}
+        error={error}
       />
     )
   const key = shared?.range ?? range ?? inner

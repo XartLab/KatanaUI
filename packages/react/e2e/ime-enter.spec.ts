@@ -49,10 +49,7 @@ test('TagInput：上屏的 Enter（keyCode 229）不收标签，真 Enter 收', 
 
 test('DecisionTree「其他…」：上屏的 Enter（keyCode 229）不发出，真 Enter 发出', async ({ page }) => {
   const area = await open(page, 'decision-tree')
-  await area
-    .getByRole('button', { name: /其他…/ })
-    .first()
-    .click()
+  await area.getByRole('button', { name: /其他…/ }).first().click()
   const field = area.getByRole('textbox', { name: '写一句指示给 Agent' })
   await field.fill('先减半仓')
   expect(await imeEnter(field)).toBe(false)

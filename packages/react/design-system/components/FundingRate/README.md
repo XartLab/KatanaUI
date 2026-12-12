@@ -12,11 +12,21 @@
 
 | 属性 | 类型 | 默认 | 说明 |
 | --- | --- | --- | --- |
+| `loading` | `boolean` | — | Loading: axes and grid stay, no data is drawn; the marker shows only after 200ms, so data that arrives sooner never flashes it. |
+| `loadingText` | `string` | — | Text next to the loading marker. |
+| `emptyText` | `string` | — | Title of the empty state; without it an empty chart draws nothing, as before. |
+| `emptyDescription` | `string` | — | Second line of the empty state. |
+| `error` | `ChartErrorInfo` | — | Error: wins over loading and empty. |
 | `rate` * | `number` | — | Current rate in percent (0.01 means 0.01%). |
 | `predictedRate` | `number \| null` | — | Predicted rate of the next settlement, in percent; omit when unknown. |
 | `nextSettlement` * | `number` | — | Next settlement time in milliseconds. |
 | `now` | `number` | — | Clock in milliseconds; omit to follow the system clock once a second. |
-| `history` | `readonly FundingPoint[]` | — | Past rates from old to new. |
+| `history` | `readonly (FundingPoint \| FundingHistoryPoint)[]` | — | Past rates from old to new; a null (or NaN) rate keeps its slot empty. |
+| `historyHeight` | `number` | `HISTORY_H` | Height of the history plot in px; 56 by default. |
+| `formatTime` | `(time: number) => string` | — | How a settlement time is written in the history tooltip; without it the tooltip title is `labels.bar`. |
+| `thresholds` | `readonly ChartThresholdSpec[]` | — | Threshold lines or bands on the history (e.g. |
+| `linkGroup` | `string \| null` | `null` | Link group (lib/link-group): the history shares the crosshair time with other charts of the group. |
+| `annotations` | `Omit<AnnotationTrackProps, 'domain'>` | — | Event track under the history (exchange notices, cap changes); the domain follows the history. |
 | `formatRate` | `(rate: number) => string` | `defaultFormatRate` | How a rate is written; defaults to a sign and four decimals (`+0.0100%`). |
 | `labels` * | `FundingRateLabels` | — | Texts. |
 | `className` | `string` | — | Extra class name on the root. |
@@ -92,6 +102,9 @@ export function FundingRateUsage() {
 
 ## States
 
+- 图表契约（#291）：历史小图改画在 viewBox 里，柱宽占一格的 80%，宽随柱数（每格约 30px，至少按 8 格算），最多撑满卡片。三种状态只盖小图，上面三个读数照常；小图矮于 90px 时盖层只写一行标题与行内重试钮。
+- thresholds：零线常在；极值线、交易所上限画成点阈值（虚线，悬停变实线，右端写数值），可见范围外的在上下沿留带三角的记号、不撑大纵轴。默认 56px 高只放得下一个数值字，要标两条以上把 historyHeight 加到 90px 以上。
+- 缺数据：history 里 rate 为 null（或 NaN）的那次结算留空格，不挤掉、不连。悬停或 ←→ 出 LcdTooltip（formatTime 给了写时间，否则用 labels.bar）；linkGroup：别的图在走时画线并在左上角写那一刻的费率。annotations 挂在小图下，横轴首末各外扩半格，圆点落在柱的正中。
 - 正费率涨色、负费率跌色、零不着色；旁边的文字写谁付谁。
 - 倒计时每秒走一格；传了 now 就不走；到点后写 00:00:00 与 labels.due。
 - 没有预测费率写「—」；没有历史不画小柱图。

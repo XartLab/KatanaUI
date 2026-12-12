@@ -127,7 +127,13 @@ function MarketRows({ rows, allIds, labels, formatPrice = plainPrice, sort, onSo
           <th scope="col">{labels.columns.symbol}</th>
           {SORT_KEYS.map((key) => (
             <th key={key} scope="col" className="is-num" aria-sort={aria(key)}>
-              <button type="button" data-slot="market-sort" data-key={key} onClick={() => onSort(key)}>
+              <button
+                className="k-press-flat"
+                type="button"
+                data-slot="market-sort"
+                data-key={key}
+                onClick={() => onSort(key)}
+              >
                 {key === 'last' ? labels.columns.last : labels.columns.change}
                 <span className="k-watch-caret" aria-hidden="true">
                   {sort?.key === key ? (sort.dir === 'asc' ? '▲' : '▼') : ''}
@@ -161,7 +167,7 @@ function MarketRows({ rows, allIds, labels, formatPrice = plainPrice, sort, onSo
               <span className="k-watch-sym">
                 <button
                   type="button"
-                  className={cn('k-market-star', focusRingInset)}
+                  className={cn('k-press-flat', 'k-market-star', focusRingInset)}
                   data-slot="market-star"
                   aria-label={labels.favorite(row)}
                   aria-pressed={!!row.favorite}

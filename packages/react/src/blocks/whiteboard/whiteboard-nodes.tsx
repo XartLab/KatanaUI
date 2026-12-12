@@ -97,6 +97,7 @@ function Tools({ id, selected }: { id: string; selected: boolean }) {
   return (
     <NodeToolbar isVisible={selected} position={Position.Top} className="k-wb-node-tools">
       <button
+        className="k-press-flat"
         type="button"
         aria-label={board.labels.duplicate}
         title={board.labels.duplicate}
@@ -105,6 +106,7 @@ function Tools({ id, selected }: { id: string; selected: boolean }) {
         <Copy aria-hidden />
       </button>
       <button
+        className="k-press-flat"
         type="button"
         aria-label={board.labels.selectDownstream}
         title={board.labels.selectDownstream}
@@ -113,6 +115,7 @@ function Tools({ id, selected }: { id: string; selected: boolean }) {
         <GitBranch aria-hidden />
       </button>
       <button
+        className="k-press-flat"
         type="button"
         aria-label={board.labels.delete}
         title={board.labels.delete}
@@ -165,6 +168,8 @@ export function NoteNode({ id, data, selected }: NodeProps<Rf<WhiteboardNoteNode
           }}
           onKeyDown={(event) => {
             event.stopPropagation()
+            // 组字时的 Esc 是取消候选词，不是收起便签（失焦会把写了一半的拼音存进去）。
+            if (event.nativeEvent.isComposing || event.keyCode === 229) return
             if (event.key === 'Escape') event.currentTarget.blur()
           }}
         />

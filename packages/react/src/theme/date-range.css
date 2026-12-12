@@ -87,6 +87,12 @@
 .k-rcal .k-cal-cell[data-selection-start][data-selection-end] {
   border-radius: var(--radius-control);
 }
+/* 选区间还没点终点时，从起点到鼠标或焦点所在日的预览，画得同区间中间的日子。 */
+.k-rcal .k-cal-cell[data-preview]:not([data-selection-start], [data-selection-end]) {
+  background: var(--k-selectable-bold-background);
+  color: var(--k-content-primary-foreground);
+  border-radius: 0;
+}
 
 /* 日历这一列（日历 + apply 的脚）；预设列在它左边。 */
 .k-dr-main {
@@ -110,11 +116,11 @@
   font: var(--text-caption) var(--font-sans);
   font-variant-numeric: tabular-nums;
 }
-/* 今天的格子：数字下面一个小点（用调用方传的 today 标，不读时钟）。选中的格子上点跟着前景色走。 */
+/* 今天的格子：数字下面一个小点（UI SDK 的 data-today，按调用方传的 today 标，不读时钟）。选中的格子上点跟着前景色走。 */
 .k-rcal .k-cal-cell {
   position: relative;
 }
-.k-rcal .k-cal-cell[data-k-today]::after {
+.k-dr-pop .k-cal-cell[data-today]::after {
   content: '';
   position: absolute;
   bottom: 3px;
@@ -127,7 +133,7 @@
   opacity: 0.7;
 }
 /* 悬停在起止两头上时保持实心（不被普通格子的悬停底盖掉：挑到一半悬停在终点上，深色字会落在深底上）。 */
-.k-rcal .k-cal-cell[data-selection-start][data-hovered]:not([data-disabled]),
-.k-rcal .k-cal-cell[data-selection-end][data-hovered]:not([data-disabled]) {
+.k-rcal .k-cal-cell[data-selection-start]:hover:not([data-disabled]),
+.k-rcal .k-cal-cell[data-selection-end]:hover:not([data-disabled]) {
   background: var(--k-selectable-bold-background-selected);
 }

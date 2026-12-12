@@ -163,7 +163,7 @@ export function rowCells(item: CalendarItem, repeat: boolean, ctx: CellContext):
             <button
               type="button"
               tabIndex={-1}
-              className="k-ecal-name-btn"
+              className="k-ecal-name-btn k-press-flat"
               aria-expanded={openId === event.id}
               onClick={(e) => {
                 e.stopPropagation()

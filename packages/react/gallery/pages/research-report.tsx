@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: MIT
+import { MaeMfeContract, ParamSurfaceContract, PeriodReturnsContract, RobustnessContract } from './chart-adopt'
+import { UnderwaterChartContract } from './chart-adopt-ts.tsx'
 import { MaeMfeScatterUsage } from '../usage/MaeMfeScatterUsage.tsx'
 import { ParamSurfaceHeatmapUsage } from '../usage/ParamSurfaceHeatmapUsage.tsx'
 import { PeriodReturnsTableUsage } from '../usage/PeriodReturnsTableUsage.tsx'
@@ -19,6 +21,7 @@ export function MaeMfeScatterDemo() {
       <Row name="横轴 MAE / MFE 可切，纵轴最终盈亏">
         <MaeMfeScatterUsage />
       </Row>
+      <MaeMfeContract />
     </>
   )
 }
@@ -36,6 +39,7 @@ export function UnderwaterChartDemo() {
       <Row name="与权益曲线共用时间轴（同一对 xDomain 与 formatTime，左侧留白一致）">
         <UnderwaterWithEquityUsage />
       </Row>
+      <UnderwaterChartContract />
     </>
   )
 }
@@ -50,6 +54,7 @@ export function PeriodReturnsTableDemo() {
       <Row name="年 × 月，可切季与周">
         <PeriodReturnsTableUsage />
       </Row>
+      <PeriodReturnsContract />
     </>
   )
 }
@@ -64,6 +69,7 @@ export function ParamSurfaceHeatmapDemo() {
       <Row name="两个轴 + 目标值可切 + 其余参数固定为切片">
         <ParamSurfaceHeatmapUsage />
       </Row>
+      <ParamSurfaceContract />
     </>
   )
 }
@@ -92,6 +98,7 @@ export function RobustnessGateDemo() {
       <Row name="一组判定条">
         <RobustnessGateUsage />
       </Row>
+      <RobustnessContract />
     </>
   )
 }

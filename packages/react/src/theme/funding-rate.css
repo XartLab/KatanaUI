@@ -29,46 +29,48 @@
   color: var(--k-content-secondary-foreground);
   font: var(--text-caption) var(--font-sans);
 }
-.k-fund-bars {
+/* 历史小图（#291 改画在 viewBox 里）：宽随柱数（每格约 30px，至少按 8 格算）、最多撑满卡片；柱按 data-tone 取 --pnl-up / --pnl-down。
+   零线常在；阈值、十字线、提示框、联动读数是共用零件（chart-threshold、chart-kit）。 */
+.k-fund-plot {
   position: relative;
-  display: flex;
-  align-items: stretch;
-  gap: 2px;
-  /* 撑满卡片宽；柱宽随数量自适应、每根最宽 28px，数量少时容器同步收窄，零线始终和柱一样长 */
-  width: min(100%, calc(var(--k-fund-n, 1) * 30px));
-  height: 56px;
+  width: var(--k-fund-w, 100%);
+  outline: none;
+  touch-action: pan-y;
 }
-.k-fund-bars::after {
-  content: '';
-  position: absolute;
-  inset: 50% 0 auto 0;
-  height: 1px;
-  background: var(--k-separable-secondary-borderColor);
-  pointer-events: none;
+.k-fund-plot:focus-visible {
+  outline: 1px solid var(--k-focused-outlineColor);
+  outline-offset: 2px;
+}
+.k-fund-plot > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.k-fund-zero {
+  stroke: var(--k-separable-secondary-borderColor);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
 }
 .k-fund-bar {
-  position: relative;
-  /* 柱宽固定、放不下才收窄；零线只跟柱一样长 */
-  flex: 1 1 0;
-  min-width: 2px;
-  max-width: 28px;
+  fill: var(--k-content-secondary-foreground);
 }
-.k-fund-bar > i {
-  position: absolute;
+.k-fund-bar[data-tone='up'] {
+  fill: var(--pnl-up);
+}
+.k-fund-bar[data-tone='down'] {
+  fill: var(--pnl-down);
+}
+/* 联动读数在小图里只留一行时间加费率，字小一点也读得出；超出截断。 */
+.k-fund-plot .k-xread {
+  top: 0;
   left: 0;
-  right: 0;
-  min-height: 1px;
-  border-radius: var(--radius-sm);
-  background: var(--k-content-secondary-foreground);
 }
-.k-fund-bar[data-tone='up'] > i {
-  bottom: 50%;
-  background: var(--pnl-up);
+/* 标注轨道：小图没有纵轴留白，轨名不占位（单轨），与柱子同宽对齐。 */
+.k-fund-ann {
+  --k-plot-gutter: 0px;
+  width: var(--k-fund-w, 100%);
 }
-.k-fund-bar[data-tone='down'] > i {
-  top: 50%;
-  background: var(--pnl-down);
-}
-.k-fund-bar[data-tone='flat'] > i {
-  top: calc(50% - 0.5px);
+.k-fund-ann .k-ann-name {
+  display: none;
 }

@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: MIT
 import { ChevronRight, ExternalLink } from 'lucide-react'
-import { useId, useState, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { cn } from '../../lib/cn.ts'
 import { HoldToConfirm } from '../../patterns/hold-to-confirm.tsx'
 import { Led } from '../../katana/led.tsx'
 import { MeasuredSkeleton } from '../../katana/measured-skeleton.tsx'
 import { Skeleton } from '../../katana/skeleton.tsx'
 import { Button } from '../../primitives/button.tsx'
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '../../primitives/collapsible.tsx'
 import { ToggleGroup, ToggleGroupItem } from '../../primitives/toggle-group.tsx'
 import {
   DECISION_FILTERS,
@@ -234,7 +235,6 @@ function OpenCard({
 }: { item: DecisionItem; status: DecisionStatus } & Shared &
   Pick<DecisionQueueProps, 'holdMs' | 'onAccept' | 'onReject' | 'onSnooze'>) {
   const [detailOpen, setDetailOpen] = useState(false)
-  const detailId = useId()
   const left = secondsLeft(item, now)
   const detail = renderDetail?.(item)
   const age = Math.max(0, Math.floor((now - item.createdAt) / 1000))
@@ -259,23 +259,16 @@ function OpenCard({
       <Headline item={item} labels={labels} renderTarget={renderTarget} />
       <Body item={item} labels={labels} />
       {detail ? (
-        <>
-          <button
-            type="button"
-            className="k-dq-more"
-            aria-expanded={detailOpen}
-            aria-controls={detailId}
-            onClick={() => setDetailOpen(!detailOpen)}
-          >
-            <ChevronRight size={12} aria-hidden />
+        // 展开收起走 Collapsible 的测量高度（theme/motion.css，#353）：可中途掉头，键盘触发直接到位。
+        <Collapsible open={detailOpen} onOpenChange={setDetailOpen} className="k-dq-more-wrap">
+          <CollapsibleTrigger bare className="k-dq-more k-press-flat">
+            <ChevronRight size={12} aria-hidden className="k-expand-chevron" />
             {labels.details}
-          </button>
-          {detailOpen && (
-            <div id={detailId} className="k-dq-detail">
-              {detail}
-            </div>
-          )}
-        </>
+          </CollapsibleTrigger>
+          <CollapsibleContent bare>
+            <div className="k-dq-detail">{detail}</div>
+          </CollapsibleContent>
+        </Collapsible>
       ) : null}
       <div className="k-dq-buttons">
         <HoldToConfirm
@@ -295,19 +288,12 @@ function OpenCard({
 
 function DoneRow({ item, status, now, labels, renderTarget }: { item: DecisionItem; status: DecisionStatus } & Shared) {
   const [open, setOpen] = useState(false)
-  const bodyId = useId()
   const at = item.resolvedAt ?? item.expiresAt ?? item.createdAt
   const ago = labels.ago(Math.max(0, Math.floor((now - at) / 1000)))
   return (
-    <div className="k-dq-done">
-      <button
-        type="button"
-        className="k-dq-row"
-        aria-expanded={open}
-        aria-controls={bodyId}
-        onClick={() => setOpen(!open)}
-      >
-        <ChevronRight size={12} aria-hidden className="k-dq-chevron" />
+    <Collapsible open={open} onOpenChange={setOpen} className="k-dq-done">
+      <CollapsibleTrigger bare className="k-dq-row k-press-flat">
+        <ChevronRight size={12} aria-hidden className="k-dq-chevron k-expand-chevron" />
         <Led tone={decisionSeverity(status)} small label={labels.status[status]} />
         <span className="k-dq-result">{labels.status[status]}</span>
         <span className="k-dq-action">{item.action}</span>
@@ -316,12 +302,12 @@ function DoneRow({ item, status, now, labels, renderTarget }: { item: DecisionIt
         <span className="k-dq-who" title={labels.absolute(at)}>
           {status === 'expired' || !item.resolvedBy ? ago : labels.resolvedBy(item.resolvedBy, ago)}
         </span>
-      </button>
-      {open && (
-        <div id={bodyId} className="k-dq-done-body">
+      </CollapsibleTrigger>
+      <CollapsibleContent bare>
+        <div className="k-dq-done-body">
           <Body item={item} labels={labels} />
         </div>
-      )}
-    </div>
+      </CollapsibleContent>
+    </Collapsible>
   )
 }

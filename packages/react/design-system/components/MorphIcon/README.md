@@ -15,7 +15,7 @@
 | `size` | `number` | `DEFAULT_SIZE` | Side length in px. |
 | `strokeWidth` | `number` | `DEFAULT_STROKE_WIDTH` | Line width in the 24 x 24 view box. |
 | `color` | `string` | `'currentColor'` | Stroke color; any CSS color, defaults to the text color. |
-| `duration` | `number` | `DEFAULT_DURATION` | Seconds the shapes take to change. |
+| `duration` | `number` | — | Deprecated and ignored: the shapes now move on the snappy token (#356). |
 | `label` | `string` | — | Accessible name; leave it out when the icon is decoration. |
 | `className` | `string` | — | Extra class name on the svg. |
 

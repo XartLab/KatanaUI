@@ -12,10 +12,12 @@ score 是 −1 到 +1 的数，五个档位名由调用方传（zones）；child
 
 | 属性 | 类型 | 默认 | 说明 |
 | --- | --- | --- | --- |
-| `score` * | `number` | — | From -1 (strong sell) to +1 (strong buy), split into five equal zones; out of range is clamped and a non-finite number counts as 0. |
+| `score` * | `number \| null` | — | From -1 (strong sell) to +1 (strong buy), split into five equal zones; out of range is clamped and a non-finite number counts as 0. |
 | `zones` * | `readonly [string, string, string, string, string]` | — | Names of the five zones from sell to buy; the level word is taken from here too. |
 | `label` * | `string` | — | Accessible name, required, for example "Technical rating". |
 | `children` | `ReactNode` | — | Extra content under the level word (the counts of sell, neutral and buy). |
+| `emptyText` | `string` | `'—'` | Text where the level word goes when there is no score (null) or while loading; default a dash. |
+| `loading` | `boolean` | `false` | Loading: drawn like no score, and aria-busy is set. |
 | `className` | `string` | — | Extra class name on the root. |
 
 ### ratingZone(score) / ratingAngle(score)

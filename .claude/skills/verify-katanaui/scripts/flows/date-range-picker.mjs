@@ -12,25 +12,22 @@ export default {
     const status = foot.locator('[data-slot="date-range-status"]')
     const spoken = foot.getByRole('status')
     const applyBtn = foot.getByRole('button', { name: '应用' })
-    const day = (n) => page.getByRole('button', { name: new RegExp(`12月${n}日`) }).first()
+    const day = (n) => page.getByRole('gridcell', { name: new RegExp(`12月${n}日`) }).first()
     const focused = () => page.evaluate(() => document.activeElement?.getAttribute('aria-label') ?? document.activeElement?.tagName)
 
     await step('点「选择区间」：脚上「选第一天」，「应用」禁用，今天的格子有标记', async () => {
       await trigger.click()
       await expect(status).toHaveText('选第一天')
       await expect(applyBtn).toBeDisabled()
-      await expect(page.locator('.k-cal-cell[data-k-today]')).toHaveCount(1)
+      await expect(page.locator('.k-dr-pop .k-cal-cell[data-today]')).toHaveCount(1)
       await aria(page.locator('[data-slot="popover-content"]'), 'range-apply-open.aria.yml')
-      return { status: await status.innerText(), today: await page.locator('.k-cal-cell[data-k-today]').count() }
+      return { status: await status.innerText(), today: await page.locator('.k-dr-pop .k-cal-cell[data-today]').count() }
     })
     await step('点 7 号：脚「已选 1 天」，起点框填好、终点仍是占位', async () => {
       await day(7).click()
       await expect(status).toHaveText('已选 1 天')
-      await expect(row.getByRole('group', { name: '起点' }).getByRole('spinbutton', { name: /日/ })).toHaveText('07')
-      await expect(row.getByRole('group', { name: '终点' }).getByRole('spinbutton', { name: /年/ })).toHaveAttribute(
-        'data-placeholder',
-        'true',
-      )
+      await expect(row.getByRole('group', { name: '起点' }).getByRole('spinbutton', { name: /日/ })).toHaveValue('07')
+      await expect(row.getByRole('group', { name: '终点' }).getByRole('spinbutton', { name: /年/ })).toHaveValue('')
       return { status: await status.innerText() }
     })
     await step('悬停 18 号：预览 12 天，脚「已选 12 天」，「应用」仍禁用', async () => {

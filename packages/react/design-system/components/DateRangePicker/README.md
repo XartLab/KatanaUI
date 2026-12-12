@@ -8,7 +8,7 @@
 
 ### DateRangePicker
 
-值是 { start, end } 一对 YYYY-MM-DD（含两头），按哪个时区解读由调用方定。底座是 react-aria 的 DateField 与 RangeCalendar；浮层用我们的 Popover。
+值是 { start, end } 一对 YYYY-MM-DD（含两头），按哪个时区解读由调用方定。底座是 UI SDK 的 DateInput 与 Calendar（range 模式，双月）；浮层用我们的 Popover。
 
 | 属性 | 类型 | 默认 | 说明 |
 | --- | --- | --- | --- |
@@ -19,7 +19,7 @@
 | `weekStart` | `'mon' \| 'sun'` | `'mon'` | 一周从哪天起；「本周」是它到今天。A 股与国际交易所都是周一。 |
 | `min / max` | `string` | — | 能选的最早、最晚日期。 |
 | `labels` | `DateRangeLabels` | — | 文字：start、end、pickRange、calendar、previousMonth、nextMonth、presets、preset（今天 / 本周 / 本月 / 年初至今）、custom；包里不带语言。commit=apply 再要四条（DateRangeApplyLabels）：pickFirst（还没点）、selected（已选 N 天：只收函数 (days) => string，英文在里面处理单复数，与别的带数字文案一致）、apply、clear。 |
-| `locale` | `string` | — | 给 react-aria 的语言：中文界面 zh-CN，英文界面 en-CA。 |
+| `locale` | `string` | — | 给日期各段与日历的语言：中文界面 zh-CN，英文界面 en-CA。 |
 
 ## Usage
 
@@ -103,6 +103,6 @@ DateRangePicker
 - `← → / Tab`：在日期框的年、月、日各段间走；数字直接打，↑↓ 加减
 - `日历按钮 Enter / 空格`：打开日历，焦点进日历
 - `方向键 / PageUp / PageDown`：日历里移动日期、翻月
-- `Enter / 空格`：日历里选起点，再选终点；immediate 选完收起，apply 选完等「应用」。键盘选完起点焦点会挪到下一天（react-aria 的行为），状态字随焦点那天变
+- `Enter / 空格`：日历里选起点，再选终点；immediate 选完收起，apply 选完等「应用」。键盘选完起点焦点会挪到下一天（迁移前 react-aria 的手感，见 date-parts.tsx），状态字随焦点那天变
 - `Tab（apply）`：从日历到脚上的「清除」「应用」；挑到一半 Tab 走会放弃这次挑选
 - `Esc`：收起日历，焦点回到按钮；apply 丢掉草稿
