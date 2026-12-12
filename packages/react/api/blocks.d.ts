@@ -1,9 +1,9 @@
 // 自动生成（scripts/api-report.mjs）：公开接口快照，不手改。接口变了跑 pnpm api 更新，并在 CHANGELOG 写给用户看的说明。
 import { CSSProperties, ComponentProps, KeyboardEvent, ReactElement, ReactNode, Ref, RefObject } from "react";
-import { RowAction, Severity, SeverityExt } from "./_shared/rating-text.js";
+import { RowAction } from "./_shared/rating-text.js";
 import { CellEnv, ColumnFormat, ColumnType, GridColumn, GridHeat, GridPillTone, GridSide, GridTone, LedState, LinkGroup, PillValue, PortfolioRunFormat, PortfolioRunGrid, PortfolioRunGridProps, PortfolioRunLabels, PortfolioRunRow, PortfolioRunSummary, ProgressValue, RangeValue, ReplayTransport, ReplayTransportLabels, ReplayTransportProps, ResolvedCell, RunMode, RunModeBadge, RunModeBadgeProps, RunStatus, SymbolPart, SymbolValue, UptimeBars, UptimeBarsProps, UptimeCell, UptimeStatus, ViewOption, uptimeShare } from "./_shared/uptime-bars.js";
+import { ChartErrorInfo, ChartStatusProps, Domain, GapMode, Severity, SeverityExt } from "./_shared/series-geometry.js";
 import { SparkTileProps } from "./_shared/spark-tile.js";
-import { ChartErrorInfo, ChartStatusProps, Domain, GapMode } from "./_shared/series-geometry.js";
 import { ChartActionsLabels, ChartViewProps, SeriesTableViewProps } from "./_shared/chart-table.js";
 import { AnnotationTrackProps, BrushLabels, ChartLegendLabels, ChartThresholdSpec, ConsensusBlock, ConsensusBlockProps, ConsensusParty, ConsensusState, ConsensusVerdict, EquityCurveLabels, FlowCellState, FlowDivergenceGauge, FlowDomGauge, FlowGaugeData, FlowGauges, FlowGaugesLabels, FlowGaugesProps, FlowSignedGauge, LcdTooltipRow, Meter, MeterDisplay, MeterProps, MeterTone, RegimeBand, RegimeBandProps, RegimeColor, RegimeSegment, RegimeState, RegimeStrip, RegimeStripLabels, RegimeStripProps, countConsensus } from "./_shared/consensus-block.js";
 import { Tone } from "./_shared/index2.js";

@@ -2,6 +2,7 @@
 import { AUCTION_CANCEL_CUTOFF, AUCTION_FROM, AUCTION_TO, AuctionBarLabels, AuctionPoint, AuctionStepLabels, AuctionStepPoint, AuctionSummary, BOARD_LIMIT_PERCENT, BoardKind, BoardMarkLabels, CN_AXIS_MINUTES, CN_LATE_FROM, CN_SESSIONS, CnAmountSize, CnAmountUnits, CnLabels, CnPhase, CnSessionKey, FlowRaceLabels, LIMIT_STATUS_ORDER, LimitStatusKey, LimitStatusLabels, LimitStatusValue, MiniKCardLabels, MoveFeedLabels, PulseLabels, RangeScrubberLabels, SeatTableLabels, SentimentLabels, SessionLabels, StreakLabels, StreakValue, ThemeCardLabels, ThresholdGapLabels, ThresholdGapState, TimelineLabels, TradingDatePickerLabels, VolumeBar, auctionSteps, auctionSummary, auctionX, boardKindOf, cnAxisPosition, cnLabelsZh, cnPhaseOf, cnTradingMinutesBetween, formatClock, formatCnAmount, limitStatusText, limitStatusTone, normalizeLimitStatus, normalizeStreak, parseClock, priceDomain, stepPath, streakLevel, streakSortKey, streakText, thresholdGap, thresholdState, volumeBars } from "./_shared/format.js";
 import { ReactNode } from "react";
 import { DistributionBarsProps } from "./_shared/distribution-bars.js";
+import { CalendarEventProps } from "./_shared/calendar-events.js";
 import "./_shared/series-geometry.js";
 /** 一个读数：数，或取不到（null / undefined），或带原因的数。 */
 type CnValue = number | null | undefined | {
@@ -590,7 +591,7 @@ type TradingRange = {
 export declare function shiftTradingDay(date: string, calendar: TradingCalendar, step: 1 | -1, range?: TradingRange, maxScan?: number): string | null;
 /** 离 date 最近的、不晚于它的交易日（date 自己是交易日就是它）；往前找不到返回 null。 */
 export declare function latestTradingDayOnOrBefore(date: string, calendar: TradingCalendar, range?: TradingRange, maxScan?: number): string | null;
-type TradingDatePickerProps = {
+type TradingDatePickerProps = CalendarEventProps & {
   /**
    * The selected trading day as YYYY-MM-DD; null means nothing picked.
    * 选中的交易日（YYYY-MM-DD）；null 是还没选。
@@ -629,7 +630,7 @@ type TradingDatePickerProps = {
   /** Extra class names. */
   className?: string;
 };
-export declare function TradingDatePicker({ value, onValueChange, calendar, min, max, labels, locale, className }: TradingDatePickerProps): import("react").JSX.Element;
+export declare function TradingDatePicker({ value, onValueChange, calendar, min, max, labels, locale, className, events, insight }: TradingDatePickerProps): import("react").JSX.Element;
 /** 横轴从 09:30 开始（竞价阶段没有分钟累计），到 15:00 共 240 个交易分钟。 */
 export declare const FLOW_START: number;
 export declare const FLOW_MINUTES = 240;

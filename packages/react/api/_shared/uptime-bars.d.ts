@@ -1,7 +1,7 @@
 // 自动生成（scripts/api-report.mjs）：公开接口快照，不手改。接口变了跑 pnpm api 更新，并在 CHANGELOG 写给用户看的说明。
-import { RatingLevel, SeverityExt } from "./rating-text.js";
+import { ChartStatusProps, SeverityExt } from "./series-geometry.js";
+import { RatingLevel } from "./rating-text.js";
 import { PriceFallback, QuantityUnits, SizeFormat, Tone } from "./index2.js";
-import { ChartStatusProps } from "./series-geometry.js";
 import { AuctionPoint, BoardKind, BoardMarkLabels, CnAmountSize, CnAmountUnits, LimitStatusLabels, LimitStatusValue, StreakLabels, StreakValue } from "./format.js";
 import { ChartValueText, ChartViewProps } from "./chart-table.js";
 import { ReactNode } from "react";

@@ -64,6 +64,7 @@
 | [ToastStack 叠放提示](toast-stack.md) | `drive toast-stack` | 连推三条收拢、悬停展开、点「撤销」原地变状态、Tab 进叠层展开；拖动、计时暂停、最多条数、减弱动效、受控由 `e2e/toast-stack.spec.ts` 走 |
 | [DateRangePicker 日期区间](date-range-picker.md) | `drive date-range-picker` | commit=apply 先挑再应用：状态字三档、悬停预览、Esc / 点外面丢草稿、应用、清除、键盘全程 |
 | [Omnibox 万能框](omnibox.md) | `drive omnibox` | 页签与计数、AAPL 变标签与退格、问句收起与回车去问、行尾提示、预览卡、Ctrl+回车新标签 |
+| [研究资料与日历](research-calendar.md) | `drive calendar-events`、`drive file-import`、`drive template-library` | 日历事件点与洞察、资料导入（进度、重试、移除、粘贴、链接）、模板库（搜索、键盘、就地编辑、复制、使用） |
 | [TradingView 小组件四件](tv-widgets.md) | `drive tv-widgets` | SymbolInfo 报价与区间、SymbolOverview 页签 / 读数 / 区间 / percent 叠图、CrossRates 点格与键盘与热力、CompanyProfile 展开收起与空态 |
 | [MarketBrowser 市场浏览器](market-browser.md) | `drive market-browser` | 点列头排序（升 / 降 / 取消）、搜索与无结果提示、星标进自选且不选品种、点行与 Enter 选品种 |
 | [StrategyLauncher 策略入口](strategy-launcher.md) | `drive strategy-launcher` | 点卡、Enter / 空格打开、键盘逐张走、关风险提示 |

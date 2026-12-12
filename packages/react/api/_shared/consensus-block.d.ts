@@ -1,6 +1,5 @@
 // 自动生成（scripts/api-report.mjs）：公开接口快照，不手改。接口变了跑 pnpm api 更新，并在 CHANGELOG 写给用户看的说明。
-import { Severity, SeverityExt } from "./rating-text.js";
-import { ChartStatusProps, GapMode, SeriesValue } from "./series-geometry.js";
+import { ChartStatusProps, GapMode, SeriesValue, Severity, SeverityExt } from "./series-geometry.js";
 import { ChartActionsLabels, ChartViewProps } from "./chart-table.js";
 import { ReactNode } from "react";
 export type BrushWindow = readonly [start: number, end: number];

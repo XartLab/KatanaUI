@@ -1,8 +1,8 @@
 // 自动生成（scripts/api-report.mjs）：公开接口快照，不手改。接口变了跑 pnpm api 更新，并在 CHANGELOG 写给用户看的说明。
+import { ChartStatusProps, GapMode } from "./series-geometry.js";
 import "./rating-text.js";
 import { CompactFormat } from "./index2.js";
 import { FormatPrice, QuoteRow, QuoteTone, WatchlistRow, WatchlistSort } from "./watchlist.js";
-import { ChartStatusProps, GapMode } from "./series-geometry.js";
 import { MouseEvent, ReactNode } from "react";
 import { AssetClass } from "@katana-ui/logos";
 /**

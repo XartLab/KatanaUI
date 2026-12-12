@@ -279,12 +279,17 @@ const forms: GuidanceMap = {
   },
   'date-time-input': {
     aliases: ['Date field', 'DatePicker (Salt / MUI)', 'DateTimeField', '日期时间选择'],
-    use: ['回放起点、报告日期、订单有效期。', '需要精确到分钟，又想直接打字的场合。'],
+    use: [
+      '回放起点、报告日期、订单有效期。',
+      '需要精确到分钟，又想直接打字的场合。',
+      '加事件点与洞察：财报、宏观数据（CPI、FOMC）、除权、期权到期、半日市这类会影响选日的事，用 events 标在格子上；一句提醒（「已避开 11-27 半日市」）用 insight。事件与文字都由调用方给，件里没有日历数据与语言。',
+    ],
     avoid: ['选起止两个日期用 DateRangePicker。', '只要时长（如 2 小时 30 分）用 DurationPicker。'],
     a11y: [
       '基于 UI SDK 的 DateInput：每一段是独立的可聚焦段，读屏读出段名与值。',
       '日期、时间、日历按钮、日历各有读屏名，由 labels 传入，文案不写死在件里。',
       '日期不合法时按 aria 校验标红，错误随控件读出。',
+      '有事件的格子经 aria-describedby 读到当天的事（按语言的列表写法连起来）；格子下的点与读数行对读屏隐藏，免得念两遍；读数行写出文字，不只靠点的颜色。',
     ],
   },
   'date-range-picker': {
@@ -292,6 +297,7 @@ const forms: GuidanceMap = {
     use: [
       '回放、台账、绩效报告选起止日期。',
       '常用区间（本周、本月、年初至今）要一键选。',
+      '加事件点与洞察：财报、宏观数据（CPI、FOMC）、除权、期权到期、半日市这类会影响选日的事，用 events 标在格子上；一句提醒（「已避开 11-27 半日市」）用 insight。事件与文字都由调用方给，件里没有日历数据与语言。',
       '两种提交方式：commit="immediate"（默认）点完终点就生效并收起，适合选错了代价小、随手改的筛选；commit="apply" 先挑再应用，挑的过程里不触发上报，点「应用」才生效，适合每次上报都会重拉数据或重算的报表与回放，也推荐新接入的调用方用它。',
       'apply 要多传四条文案（pickFirst、selected、apply、clear）：selected 只收函数 (days) => string，英文在里面分单复数；包里没有后备语言。',
       'apply 弹层开着时外部改了 value：草稿没动过就跟着变，动过就保留草稿，点「应用」上报草稿；要「外部一改就重置」的给组件换 key。',
@@ -312,6 +318,7 @@ const forms: GuidanceMap = {
       '预设列是 role=group，每项 aria-pressed；「自定义」带 aria-current。',
       '日历是 UI SDK 的 Calendar（range 模式），翻月按钮有读屏名。',
       '终点早于起点时按 aria 校验标红。',
+      '有事件的格子经 aria-describedby 读到当天的事（按语言的列表写法连起来）；格子下的点与读数行对读屏隐藏，免得念两遍；读数行写出文字，不只靠点的颜色。',
     ],
   },
   combobox: {

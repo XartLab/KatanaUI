@@ -18,6 +18,8 @@
 | `today` | `string` | — | 今天（YYYY-MM-DD），预设从它算。由调用方按显示时区算好传进来，件里不读时钟。 |
 | `weekStart` | `'mon' \| 'sun'` | `'mon'` | 一周从哪天起；「本周」是它到今天。A 股与国际交易所都是周一。 |
 | `min / max` | `string` | — | 能选的最早、最晚日期。 |
+| `events` | `Record<string, CalendarDayEvent[]> \| (day: string) => CalendarDayEvent[]` | — | 可选（#226）：每天的事件（{ label, tone? }）；有事件的格子画小点，悬停与聚焦读出。不传就没有。 |
+| `insight` | `{ text: string; icon?: ReactNode; tone?: Severity }` | — | 可选（#226）：日历脚上一行「图标加一句话」。 |
 | `labels` | `DateRangeLabels` | — | 文字：start、end、pickRange、calendar、previousMonth、nextMonth、presets、preset（今天 / 本周 / 本月 / 年初至今）、custom；包里不带语言。commit=apply 再要四条（DateRangeApplyLabels）：pickFirst（还没点）、selected（已选 N 天：只收函数 (days) => string，英文在里面处理单复数，与别的带数字文案一致）、apply、clear。 |
 | `locale` | `string` | — | 给日期各段与日历的语言：中文界面 zh-CN，英文界面 en-CA。 |
 
@@ -78,6 +80,7 @@ export function DateRangePickerUsage() {
 - 点外面收起：点一次就收（日历里点过格子、翻过月也一样；以前 immediate 翻月后要点两次）。点弹层里面、触发钮、弹层里再弹出的子浮层不收。
 - apply 的钮：「应用」在区间不完整时禁用，点了上报、收起、焦点回触发钮；「清除」清空草稿、不收起。Esc、点外面收起都丢草稿，下次打开从当前值重新开始。
 - apply 里预设也只改草稿（日历翻到它的月份），要点「应用」才生效。挑到一半离开日历（Tab 走、点脚上的钮）放弃这次挑选，不替用户补终点。
+- 事件点与洞察（可选，#226）：传 events（按 YYYY-MM-DD 的表或查询函数）后，有事件的格子下画 4px 的小点（最多 3 个，按语气着色，选中格上改成选中前景）；一天超过 3 件事时只画 2 个点，第 3 个位置换成「+」；悬停或键盘聚焦在这格上，日历脚的读数行（固定一行高，放不下的截断，悬停的 title 给全文）写出当天的事，没有悬停时读选中日（区间日历读起点）；实心底的格子（单月选中格、区间起止两头）上点换成选中前景，区间中段保留语气色。传 insight 后脚上多一行「图标加一句话」。两样都不传，DOM 与样子与原来一致。
 
 ## Don't
 

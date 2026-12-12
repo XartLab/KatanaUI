@@ -6,6 +6,7 @@ import { cn } from '../lib/cn.ts'
 import { Button } from '../primitives/button.tsx'
 import { Popover, PopoverContent, PopoverTrigger } from '../primitives/popover.tsx'
 import { MonthCalendar, renderSegments, useCalendarFocus } from './date-parts.tsx'
+import type { CalendarEventProps } from './calendar-events.tsx'
 import {
   canApplyRange,
   matchPreset,
@@ -56,7 +57,7 @@ export type DateRangeApplyLabels = {
   clear: string
 }
 
-type DateRangePickerBaseProps = {
+type DateRangePickerBaseProps = CalendarEventProps & {
   /** The current range (inclusive YYYY-MM-DD pair); null means nothing picked. */
   value: DateRange | null
   /** Called with a valid range once both ends are filled and start ≤ end (typing, calendar or a preset). */
@@ -101,6 +102,8 @@ export function DateRangePicker({
   labels,
   locale,
   className,
+  events,
+  insight,
 }: DateRangePickerProps) {
   const onValue = (range: DateRange) => (onValueChange ?? legacyOnValue)?.(range)
   const apply = commit === 'apply'
@@ -197,6 +200,8 @@ export function DateRangePicker({
   const calendar = (
     <MonthCalendar
       key={round}
+      events={events}
+      insight={insight}
       className="k-rcal"
       mode="range"
       months={2}

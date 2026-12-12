@@ -2,7 +2,7 @@
 import { CnFunction } from "cn";
 import { CSSProperties, ComponentProps, ElementType, HTMLAttributes, KeyboardEvent as KeyboardEvent$1, PointerEvent as PointerEvent$1, ReactElement, ReactNode, Ref, RefObject } from "react";
 import { Accordion as Accordion$1, AccordionItem as AccordionItem$1, AccordionPanel, AccordionTrigger as AccordionTrigger$1 } from "@ui-sdk/react/accordion";
-import { Severity, SeverityExt } from "./rating-text.js";
+import { Severity, SeverityExt } from "./series-geometry.js";
 import { AlertDialog as AlertDialog$1, AlertDialogBackdrop, AlertDialogContent as AlertDialogContent$1, AlertDialogDescription as AlertDialogDescription$1, AlertDialogTitle as AlertDialogTitle$1, AlertDialogTrigger as AlertDialogTrigger$1 } from "@ui-sdk/react/alert-dialog";
 import { VariantProps } from "class-variance-authority";
 import { Checkbox as Checkbox$1 } from "@ui-sdk/react/checkbox";
@@ -20,6 +20,8 @@ import { Tabs as Tabs$1, TabsList as TabsList$1, TabsPanel, TabsTab } from "@ui-
 import { Toggle as Toggle$1, ToggleGroup as ToggleGroup$1 } from "@ui-sdk/react/toggle";
 import { Tooltip as Tooltip$1, TooltipContent as TooltipContent$1, TooltipTrigger as TooltipTrigger$1 } from "@ui-sdk/react/tooltip";
 import { LinkGroup } from "./uptime-bars.js";
+import { CalendarEventProps } from "./calendar-events.js";
+import "./rating-text.js";
 import "./symbol-note.js";
 import "./watchlist.js";
 import { Tone } from "./index2.js";
@@ -1255,7 +1257,7 @@ export type DateRangeApplyLabels = {
   apply: string;
   clear: string;
 };
-type DateRangePickerBaseProps = {
+type DateRangePickerBaseProps = CalendarEventProps & {
   /** The current range (inclusive YYYY-MM-DD pair); null means nothing picked. */
   value: DateRange | null;
   /** Called with a valid range once both ends are filled and start ≤ end (typing, calendar or a preset). */
@@ -1282,7 +1284,7 @@ export type DateRangePickerProps = DateRangePickerBaseProps & ({
   labels: DateRangeLabels & DateRangeApplyLabels;
 });
 /** Date range field: two typed date fields, a two-month calendar and presets (today, this week, this month, year to date). */
-export declare function DateRangePicker({ value, onValueChange, onValue: legacyOnValue, today, weekStart, min, max, commit, labels, locale, className }: DateRangePickerProps): import("react").JSX.Element;
+export declare function DateRangePicker({ value, onValueChange, onValue: legacyOnValue, today, weekStart, min, max, commit, labels, locale, className, events, insight }: DateRangePickerProps): import("react").JSX.Element;
 export type TreeNode = {
   id: string;
   label: string;
@@ -1373,7 +1375,7 @@ export type CalendarLabels = {
   /** Accessible name of the next-month button. */
   nextMonth: string;
 };
-export type CalendarProps = {
+export type CalendarProps = CalendarEventProps & {
   /** Selected day, YYYY-MM-DD (controlled); '' for none. */
   value?: string;
   /** Selected day at first (uncontrolled). */
@@ -1402,7 +1404,7 @@ export type CalendarProps = {
   className?: string;
 };
 /** A standalone month calendar (one day), on the UI SDK Calendar, in the DateTimeInput calendar skin. */
-export declare function Calendar({ value, defaultValue, onValueChange, min, max, unavailable, defaultFocusedValue, weekStart, locale, label, labels, disabled, className }: CalendarProps): import("react").JSX.Element;
+export declare function Calendar({ value, defaultValue, onValueChange, min, max, unavailable, defaultFocusedValue, weekStart, locale, label, labels, disabled, className, events, insight }: CalendarProps): import("react").JSX.Element;
 declare function Combobox({ ...props }: ComponentProps<typeof Popover>): import("react").JSX.Element;
 declare function ComboboxTrigger({ className, children, ...props }: ComponentProps<typeof PopoverTrigger>): import("react").JSX.Element;
 /** 弹层：宽跟触发器一样（最窄 220），里面是 Command，children 放 ComboboxInput、ComboboxList 与别的（例如底下的按钮）。 */
@@ -2317,7 +2319,7 @@ export type DateTimeLabels = {
   nextMonth: string;
 };
 /** Date (and optional time) field typed segment by segment, with a calendar button. Values are YYYY-MM-DD and HH:mm(:ss) strings. */
-export type DateTimeInputProps = {
+export type DateTimeInputProps = CalendarEventProps & {
   /**
    * Field name used to build the accessible names: the date is read as "<label> date", the time as "<label> time".
    * 读屏用的名字：日期叫「<label>的日期」，时刻叫「<label>的时刻」。
@@ -2361,7 +2363,7 @@ export type DateTimeInputProps = {
   locale: string;
 };
 /** Date and time field: year-month-day segments, a calendar popover and an optional 24-hour time field. */
-export declare function DateTimeInput({ label, date, onDate, time, onTime, seconds, min, max, size, autoFocus, className, labels, locale }: DateTimeInputProps): import("react").JSX.Element;
+export declare function DateTimeInput({ label, date, onDate, time, onTime, seconds, min, max, size, autoFocus, className, labels, locale, events, insight }: DateTimeInputProps): import("react").JSX.Element;
 /**
  * 骨架本身：bg-200 的点阵圆角条，不脉冲（安静）；读屏读 label（调用方传，包里不带文字）。出现的时机由 LoadingWait 管。
  * rows：撑满面板主体时每行占一个表格行高（样式里按 --row-base 排），行数是量出来的。皮肤在 ../theme/loading.css。
@@ -5945,8 +5947,12 @@ export type FileUploadLabels = {
   tooLarge: (count: number, limit: string) => string;
 };
 export type AnimatedFileUploadProps = {
-  /** Called with the whole list of chosen files after each change. */
-  onFilesSelected: (files: File[]) => void;
+  /** Called with the whole list of chosen files after each change (not called when `list` is false: there is no list to report). */
+  onFilesSelected?: (files: File[]) => void;
+  /** Called with only the files that were just added (after the size check), once per pick or drop. */
+  onFilesAdded?: (files: File[]) => void;
+  /** Show the component's own list of chosen files (default true); false when the caller keeps the list, as FileImport does. */
+  list?: boolean;
   /** All visible and spoken text (required). */
   labels: FileUploadLabels;
   /** Comma-separated types for the picker, e.g. ".csv,.parquet". */
@@ -5962,7 +5968,7 @@ export type AnimatedFileUploadProps = {
 };
 /** 字节数写成 B / KB / MB（单位不是文案）。 */
 export declare function formatBytes(bytes: number): string;
-export declare function AnimatedFileUpload({ onFilesSelected, labels, accept, multiple, maxSize, disabled, className }: AnimatedFileUploadProps): import("react").JSX.Element;
+export declare function AnimatedFileUpload({ onFilesSelected, onFilesAdded, list, labels, accept, multiple, maxSize, disabled, className }: AnimatedFileUploadProps): import("react").JSX.Element;
 export type DockItem = {
   id: string;
   /** Name shown as the tooltip label and spoken (required). */
@@ -8234,4 +8240,192 @@ export type ProximityHighlightOptions = {
 export declare function useProximityHighlight<C extends HTMLElement = HTMLElement>(containerRef: RefObject<C | null>, { itemSelector, activeSelector, enabled, hysteresis, reach }: ProximityHighlightOptions): {
   highlightRef: RefObject<HTMLDivElement | null>;
 };
+/** 一个文件在导入里的状态：排队、上传中、完成、失败。 */
+export type ImportStatus = 'queued' | 'uploading' | 'done' | 'failed';
+/** 导入清单里的一行。 */
+export type ImportItem = {
+  /** 稳定的键，回调（重试、移除）带它回来。 */
+  id: string;
+  /** 显示的名字，粘贴的文字或链接也给个名字。 */
+  name: string;
+  /** 字节数；不知道（链接、粘贴）就不给。 */
+  size?: number;
+  status: ImportStatus;
+  /** 上传进度 0–100，只在 uploading 时看；不给是「不知道多少」，进度条走不确定态。 */
+  progress?: number;
+  /** 失败的原因（一句话），写在名字下面。 */
+  error?: string;
+};
+/** The three ways to bring material in. */
+export type ImportSource = 'upload' | 'paste' | 'link';
+/** Texts of FileImport (the package ships no text). */
+export type FileImportLabels = {
+  /** Accessible name of the source tabs. */
+  sources: string;
+  /** Tab text of each source. */
+  source: Readonly<Record<ImportSource, string>>;
+  /** Drop zone texts (zone, idle, dragging, tooLarge). */
+  upload: Pick<FileUploadLabels, 'zone' | 'idle' | 'dragging' | 'tooLarge'>;
+  /** Name of the list of material. */
+  list: string;
+  /** Heading over the list, for example "3 documents added" (put the plural rule in the function). */
+  count: (total: number) => string;
+  /** Status text of a row; uploading gets the percent, or null while the caller does not know it. */
+  status: {
+    queued: string;
+    uploading: (percent: number | null) => string;
+    done: string;
+    failed: string;
+  };
+  /** Accessible name of a row's retry button. */
+  retry: (name: string) => string;
+  /** Accessible name of a row's remove button. */
+  remove: (name: string) => string;
+  /** The paste tab. */
+  paste: {
+    label: string;
+    placeholder: string;
+    submit: string;
+  };
+  /** The link tab; invalid is the message under the field for a text that is not an http(s) link. */
+  link: {
+    label: string;
+    placeholder: string;
+    submit: string;
+    invalid: string;
+  };
+};
+export type FileImportProps = {
+  /** The list as the caller tracks it: one row per file, link or pasted text. */
+  items: readonly ImportItem[];
+  /** Called with the files just picked or dropped (after the size check); the caller starts the uploads and adds the rows. */
+  onFiles: (files: File[]) => void;
+  /** Called with the row id when the retry button of a failed row is pressed. */
+  onRetry: (id: string) => void;
+  /** Called with the row id when its remove button is pressed (it also cancels an upload in progress). */
+  onRemove: (id: string) => void;
+  /** Called with the pasted text (trimmed); give it to show the paste tab. */
+  onPaste?: (text: string) => void;
+  /** Called with a valid http(s) link; give it to show the link tab. */
+  onLink?: (url: string) => void;
+  /** Texts. */
+  labels: FileImportLabels;
+  /** Comma-separated types for the picker, for example ".pdf,.csv,.parquet". */
+  accept?: string;
+  /** Largest allowed file in bytes. */
+  maxSize?: number;
+  /** Ignore all input. */
+  disabled?: boolean;
+  /** Extra class names on the root. */
+  className?: string;
+};
+/** Source tabs (upload, paste, link) over a list of material with progress, status, retry and remove; see the file comment. */
+export declare function FileImport({ items, onFiles, onRetry, onRemove, onPaste, onLink, labels, accept, maxSize, disabled, className }: FileImportProps): import("react").JSX.Element;
+/** 一个模板（策略模板、提示词模板、回测配置）；children 是它的变体，一层。 */
+export type TemplateEntry = {
+  /** 全树唯一（分组 id 也算在内）。 */
+  id: string;
+  title: string;
+  /** 正文，纯文本，多行。 */
+  body: string;
+  /** 详情里的元信息，一行一项，例如 { label: '创建人', value: 'Wang · 2026-10-09 06:05' }；文字与时间格式由调用方给。 */
+  meta?: readonly {
+    label: string;
+    value: string;
+  }[];
+  /** 行尾的小字，例如「使用中」。 */
+  badge?: string;
+  /** 变体：挂在这个模板下面的几份。 */
+  children?: readonly TemplateEntry[];
+};
+/** 一个分组：「我的」「内置」；readOnly 的分组里模板不能改。 */
+export type TemplateGroup = {
+  id: string;
+  title: string;
+  templates: readonly TemplateEntry[];
+  /** 内置模板这类：标题与正文不能就地改，只能复制或使用。 */
+  readOnly?: boolean;
+};
+/** Texts of TemplateLibrary (the package ships no text). */
+export type TemplateLibraryLabels = {
+  /** Accessible name of the whole library. */
+  library: string;
+  /** Accessible name and placeholder of the search field. */
+  search: string;
+  /** Accessible name of the tree. */
+  tree: string;
+  /** Read out under the search while a query is typed, for example "3 templates match". */
+  results: (count: number) => string;
+  /** Shown in the tree when the query matches nothing. */
+  noMatch: string;
+  /** Shown in the detail pane while nothing is selected. */
+  empty: string;
+  /** Accessible name of the title field (the template's name). */
+  titleField: string;
+  /** Accessible name of the body field. */
+  bodyField: string;
+  /** Message under the title field when it is emptied. */
+  titleEmpty: string;
+  /** Read after the body text, for example "Activate to edit". */
+  editHint: string;
+  /** Texts for the title's inline editor. */
+  title: InlineEditLabels;
+  /** Accessible name of the body editor's save and cancel buttons. */
+  save: string;
+  cancel: string;
+  /** Message under the body after a save was rejected; the body is back to the last saved text. */
+  bodyFailed: string;
+  /** Meta list heading (accessible name of the list of created by, updated at). */
+  meta: string;
+  /** Copy-text button, and the text it shows for a moment after copying. */
+  copy: string;
+  copied: string;
+  /** The text the copy button shows for a moment when the clipboard refused (permission, insecure page); announced politely. */
+  copyFailed: string;
+  /** Duplicate button (shown when onDuplicate is given). */
+  duplicate: string;
+  /** The primary button, "Use template". */
+  use: string;
+  /** Shown in place of the body when a read-only template has no text. */
+  readOnly: string;
+};
+export type TemplateLibraryProps = {
+  /** Groups of templates, for example mine and built-in. */
+  groups: readonly TemplateGroup[];
+  /** The selected template id (controlled); null for none. */
+  value?: string | null;
+  /** The selected template id at first (uncontrolled). */
+  defaultValue?: string | null;
+  /** Called with the id of the template that was picked in the tree. */
+  onValueChange?: (id: string) => void;
+  /** Persist an edit: the field and the new text (title is trimmed). Return a promise to roll back by rejecting it. */
+  onSave?: (id: string, patch: {
+    title: string;
+  } | {
+    body: string;
+  }) => void | Promise<unknown>;
+  /** Called with the id when "Use template" is pressed. */
+  onUse: (id: string) => void;
+  /** Called with the id after the text was copied to the clipboard. */
+  onCopy?: (id: string) => void;
+  /** Called with the id and the error when the clipboard refused; the button also says labels.copyFailed. */
+  onCopyError?: (id: string, error: unknown) => void;
+  /**
+   * Called when onSave threw or its promise rejected (the field has already rolled back to the last saved text).
+   * Also called when the template was switched away before the save settled, when the field is gone and cannot show anything: tell the user here (toast).
+   */
+  onSaveError?: (id: string, patch: {
+    title: string;
+  } | {
+    body: string;
+  }, error: unknown) => void;
+  /** Called with the id to make an editable copy (give it to show the duplicate button). */
+  onDuplicate?: (id: string) => void;
+  /** Texts. */
+  labels: TemplateLibraryLabels;
+  /** Extra class names on the root. */
+  className?: string;
+};
+/** Searchable grouped template tree with a detail pane; see the file comment. */
+export declare function TemplateLibrary({ groups, value, defaultValue, onValueChange, onSave, onUse, onCopy, onCopyError, onSaveError, onDuplicate, labels, className }: TemplateLibraryProps): import("react").JSX.Element;
 export { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Alert, AlertDescription, AlertDialog, AlertDialogAction, AlertDialogBody, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogOverlay, AlertDialogPortal, AlertDialogTitle, AlertDialogTrigger, AlertTitle, Button, type ButtonSize, Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, Checkbox, CheckboxGroup, CheckboxGroupItem, Collapsible, CollapsibleContent, CollapsibleTrigger, Combobox, ComboboxContent, ComboboxEmpty, ComboboxGroup, ComboboxInput, ComboboxItem, ComboboxList, ComboboxTrigger, Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator, CommandShortcut, ContextMenu, ContextMenuCheckboxItem, ContextMenuContent, ContextMenuGroup, ContextMenuItem, ContextMenuLabel, ContextMenuPortal, ContextMenuRadioGroup, ContextMenuRadioItem, ContextMenuSeparator, ContextMenuShortcut, ContextMenuSub, ContextMenuSubContent, ContextMenuSubTrigger, ContextMenuTrigger, Dialog, DialogBody, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuPortal, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, Field, FieldContent, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldLegend, FieldSeparator, FieldSet, HoverCard, HoverCardContent, HoverCardTrigger, Input, InputGroup, InputGroupAddon, InputGroupText, type InputSize, Label, Menubar, MenubarContent, MenubarItem, MenubarMenu, MenubarSeparator, MenubarTrigger, MorphToggle, NavigationMenu, NavigationMenuContent, NavigationMenuItem, NavigationMenuLink, NavigationMenuList, NavigationMenuTrigger, OtpField, Popover, PopoverAnchor, PopoverClose, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle, PopoverTrigger, Progress, RadioGroup, RadioGroupItem, ScrollArea, ScrollBar, Select, SelectArrow, SelectContent, SelectItem, SelectTrigger, SelectValue, Separator, Sheet, SheetBody, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetOverlay, SheetPortal, SheetTitle, SheetTrigger, Slider, Switch, Tabs, TabsContent, TabsList, TabsTrigger, Textarea, Toast, ToastAction, ToastClear, ToastClose, ToastContent, ToastCountdown, ToastDescription, ToastIcon, ToastText, ToastTitle, ToastViewport, Toggle, ToggleGroup, ToggleGroupItem, type ToggleGroupSize, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, alertVariants, buttonVariants, cardVariants, inputVariants, selectItemClass, selectTriggerVariants, sheetVariants, tabsListVariants, toggleGroupVariants, toggleItemVariants, tooltipContentClass, triggerClass, useFieldControl };

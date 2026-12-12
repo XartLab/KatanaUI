@@ -105,7 +105,7 @@ const smoothuiB: GuidanceMap = {
       '报错怎么出现（#352）：超限提示用 FieldError 的 expand 撑开（0fr → 1fr，--dur-snappy），下面的文件列表平滑下移，不在一帧里被推开 12px 缝加一行字。',
     ],
     avoid: [
-      '要显示上传进度或做真实上传，由调用方在 onFilesSelected 里做。',
+      '要显示上传进度或做真实上传，由调用方在 onFilesSelected 里做；要带进度、失败重试的多文件清单用 file-import（它给本件传 list={false}、只用 onFilesAdded 拿新加的文件）。',
       '只选一个文件且已有按钮的地方，用普通按钮加隐藏 input。',
     ],
     a11y: [
