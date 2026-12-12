@@ -9,6 +9,7 @@ import { part, legacyState } from '../lib/legacy-attrs.ts'
 import { rovingKeys } from '../lib/roving-keys.ts'
 import type { SlotOverride } from '../lib/slot-name.ts'
 import { focusRingInset } from '../lib/focus.ts'
+import { stableWeight } from '../lib/stable-weight.tsx'
 import { chain, keyboardInstant } from '../lib/continuity.ts'
 
 // 宿主是页签根自己（data-slot 可被调用方换名，所以用 currentTarget 而不是固定的 data-slot）。
@@ -165,6 +166,7 @@ function TabsList({
 function TabsTrigger({
   className,
   bare,
+  children,
   'data-slot': slot = 'tabs-trigger',
   ...props
 }: ComponentProps<typeof TabsTab> &
@@ -190,7 +192,10 @@ function TabsTrigger({
         className,
       )}
       {...props}
-    />
+    >
+      {/* 选中项字重变粗，字宽跟着变；按粗体占位，切换时不推开旁边的页签（kubai 028）。bare 的皮肤归调用方，原样放。 */}
+      {bare || typeof children === 'function' ? children : stableWeight(children)}
+    </TabsTab>
   )
 }
 

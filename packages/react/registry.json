@@ -1590,6 +1590,19 @@
       ]
     },
     {
+      "name": "room",
+      "type": "registry:lib",
+      "title": "Room",
+      "description": "占位模型（kubai 028，#319）：一个位置要放得下它会切到的每种状态，宽高取各状态的最大值（reserve）；页签选中加粗不变宽、滚动区留滚动条位置都按它算，配 fast-check 性质测试。",
+      "files": [
+        {
+          "path": "src/lib/room.ts",
+          "type": "registry:lib",
+          "target": "~/src/katana/ui/lib/room.ts"
+        }
+      ]
+    },
+    {
       "name": "roving-keys",
       "type": "registry:lib",
       "title": "Roving Keys",
@@ -1709,6 +1722,19 @@
           "path": "src/lib/slot-name.ts",
           "type": "registry:lib",
           "target": "~/src/katana/ui/lib/slot-name.ts"
+        }
+      ]
+    },
+    {
+      "name": "stable-weight",
+      "type": "registry:lib",
+      "title": "Stable Weight",
+      "description": "选中变粗不变宽（kubai 028）：文字外包一层，伪元素复写一份不可见的粗体字撑宽，页签切换时不推开旁边的项；读屏与 textContent 不变。",
+      "files": [
+        {
+          "path": "src/lib/stable-weight.tsx",
+          "type": "registry:lib",
+          "target": "~/src/katana/ui/lib/stable-weight.tsx"
         }
       ]
     },
@@ -3130,7 +3156,8 @@
         "@katana/focus",
         "@katana/legacy-attrs",
         "@katana/roving-keys",
-        "@katana/slot-name"
+        "@katana/slot-name",
+        "@katana/stable-weight"
       ],
       "files": [
         {

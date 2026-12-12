@@ -115,7 +115,7 @@ describe('AgentDrawer', () => {
   it('defaultTab 或 tab 指向没给槽的页签：落到用量，面板不空白', () => {
     for (const props of [{ defaultTab: 'configure' as const }, { tab: 'history' as const }]) {
       const out = renderToStaticMarkup(<AgentDrawer {...base} {...props} />)
-      expect(out).toMatch(/role="tab"[^>]*aria-selected="true"[^>]*>用量/)
+      expect(out).toMatch(/role="tab"[^>]*aria-selected="true"[^>]*>(<[^>]+>)*用量/)
       expect(out).toContain('data-slot="agent-drawer-metric"')
     }
     // 给了槽就听它的。

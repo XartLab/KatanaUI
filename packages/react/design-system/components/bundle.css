@@ -4651,6 +4651,11 @@
   text-transform: none;
 }
 
+.after\:invisible:after {
+  content: var(--tw-content);
+  visibility: hidden;
+}
+
 .after\:absolute:after {
   content: var(--tw-content);
   position: absolute;
@@ -4671,14 +4676,35 @@
   bottom: 0;
 }
 
+.after\:block:after {
+  content: var(--tw-content);
+  display: block;
+}
+
+.after\:h-0:after {
+  content: var(--tw-content);
+  height: 0;
+}
+
 .after\:h-0\.5:after {
   content: var(--tw-content);
   height: 2px;
 }
 
+.after\:overflow-hidden:after {
+  content: var(--tw-content);
+  overflow: hidden;
+}
+
 .after\:bg-\(--k-content-primary-foreground\):after {
   content: var(--tw-content);
   background-color: var(--k-content-primary-foreground);
+}
+
+.after\:font-medium:after {
+  content: var(--tw-content);
+  --tw-font-weight: var(--font-weight-medium);
+  font-weight: var(--font-weight-medium);
 }
 
 .after\:opacity-0:after {
@@ -4693,6 +4719,11 @@
 
 .after\:content-\[\'\'\]:after {
   --tw-content: "";
+  content: var(--tw-content);
+}
+
+.after\:content-\[attr\(data-label\)\]:after {
+  --tw-content: attr(data-label);
   content: var(--tw-content);
 }
 

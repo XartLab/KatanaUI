@@ -776,7 +776,7 @@ declare function TabsList({ className, variant, children, 'data-slot': slot, onK
   /** The tab triggers. */
   children?: ReactNode;
 }): import("react").JSX.Element;
-declare function TabsTrigger({ className, bare, 'data-slot': slot, ...props }: ComponentProps<typeof TabsTab> & SlotOverride & {
+declare function TabsTrigger({ className, bare, children, 'data-slot': slot, ...props }: ComponentProps<typeof TabsTab> & SlotOverride & {
   /** Skip the skin. */
   bare?: boolean;
 }): import("react").JSX.Element;
