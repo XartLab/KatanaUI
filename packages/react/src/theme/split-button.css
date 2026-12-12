@@ -1,14 +1,11 @@
 /* SPDX-License-Identifier: MIT */
 /* SplitButton（patterns/split-button.tsx）：两只我们的 Button 拼成一个，颜色与尺寸全随 Button（--k-actionable-*）。
-   拼法照 Arc split-button（MIT，2026-11-23 读）：按主动作时整组一起缩到 0.97（Button 自己的按下缩放），箭头那半只变色不缩（Radix 在按下时量它的位置放菜单）；
+   拼法照 Arc split-button（MIT，2026-11-23 读）：按主动作时整组一起下沉（共用的 theme/press.css：.k-split 是 k-press-host，主动作带 data-press-trigger；
+   用户 2026-12-06 定按下 = 下沉 2px，取代缩到 0.97），箭头那半只变色不沉（Radix 在按下时量它的位置放菜单）；
    菜单开着时箭头转 180°。带边的两种（default、danger）中缝共用一条边（右半左移 1px）；实心的 primary 没有边，中缝画一条 18% 字色的细线（Arc 取 18%）。 */
 .k-split {
   display: inline-flex;
   align-items: stretch;
-  transition: scale 0.15s ease-out;
-}
-.k-split:has(> [data-split-main]:active:not(:disabled)) {
-  scale: 0.97;
 }
 .k-split > [data-split-menu] {
   /* 宽 24px（26 高的 sm 是 22px）：13px 的箭头左右各留约 5px；没有实测依据，待定。 */

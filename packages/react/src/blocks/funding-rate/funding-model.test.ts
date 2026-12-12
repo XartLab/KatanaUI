@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 import { describe, expect, it } from 'vite-plus/test'
-import { countdownTo, formatCountdown, formatRate, fundingBars, rateTone } from './funding-model.ts'
+import { countdownTo, formatCountdown, formatRate, fundingBars, fundingSlots, rateTone } from './funding-model.ts'
 
 const T = Date.UTC(2026, 10, 22, 8, 0, 0)
 
@@ -64,5 +64,20 @@ describe('fundingBars', () => {
     expect(fundingBars([{ time: 1, rate: 0 }])[0]!.ratio).toBe(0)
     expect(fundingBars([{ time: 1, rate: Number.NaN }])).toEqual([])
     expect(fundingBars([])).toEqual([])
+  })
+})
+
+describe('fundingSlots', () => {
+  it('缺值留着格子（null），peak 只看有值的格', () => {
+    const { slots, peak } = fundingSlots([
+      { time: 1, rate: 0.01 },
+      { time: 2, rate: null },
+      { time: 3, rate: Number.NaN },
+      { time: 4, rate: -0.03 },
+    ])
+    expect(slots.map((slot) => slot.rate)).toEqual([0.01, null, null, -0.03])
+    expect(slots.map((slot) => slot.tone)).toEqual(['up', null, null, 'down'])
+    expect(peak).toBe(0.03)
+    expect(fundingSlots([{ time: 1, rate: null }]).peak).toBe(0)
   })
 })

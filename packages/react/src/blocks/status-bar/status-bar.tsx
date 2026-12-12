@@ -146,7 +146,7 @@ function Segment({ item }: { item: StatusItem }) {
   }
   if (item.onClick)
     return (
-      <button type="button" {...common} onClick={item.onClick}>
+      <button type="button" {...common} className={`${common.className} k-press-flat`} onClick={item.onClick}>
         {body}
       </button>
     )

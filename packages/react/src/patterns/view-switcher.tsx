@@ -49,7 +49,7 @@ export function ViewSwitcher({ views, value, onValueChange, onSave, labels, chil
       <DropdownMenuTrigger asChild>
         <button
           type="button"
-          className={cn('k-viewsw', className)}
+          className={cn('k-press-flat', 'k-viewsw', className)}
           data-slot="view-switcher"
           aria-label={labels.trigger}
         >

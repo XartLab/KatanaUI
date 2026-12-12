@@ -17,6 +17,7 @@ import { FlowGaugesUsage } from '../gallery/usage/FlowGaugesUsage.tsx'
 import { HypothesisLedgerUsage } from '../gallery/usage/HypothesisLedgerUsage.tsx'
 import { MeterUsage } from '../gallery/usage/MeterUsage.tsx'
 import { NewsFeedUsage } from '../gallery/usage/NewsFeedUsage.tsx'
+import { DocReaderUsage } from '../gallery/usage/DocReaderUsage.tsx'
 import { NewsReaderUsage } from '../gallery/usage/NewsReaderUsage.tsx'
 import { OrderBookUsage } from '../gallery/usage/OrderBookUsage.tsx'
 import { OrderTicketUsage } from '../gallery/usage/OrderTicketUsage.tsx'
@@ -47,6 +48,7 @@ import { DataGrid, type SeriesExplorerColumn } from '../src/blocks/index.ts'
 import { SeriesTable } from '../src/blocks/series-explorer/series-explorer-table.tsx'
 import { ChartTable } from '../src/lib/chart/chart-kit/chart-table.tsx'
 import { STOCKS, STOCK_COLUMNS, STOCK_LAYOUT } from '../gallery/pages/screener-data.tsx'
+import { DataGridSelectionWorstCase } from '../gallery/pages/data-grid-selection.tsx'
 import { UseUndoStackUsage } from '../gallery/usage/UseUndoStackUsage.tsx'
 import { mount } from './render.tsx'
 import { settled } from './settle.ts'
@@ -128,6 +130,7 @@ const items: Record<string, React.ReactNode> = {
   'consensus-block': <ConsensusBlockUsage />,
   'data-grid': <DataGridUsage />,
   'data-grid-comfortable': comfortable,
+  'grid-selection-bar': <DataGridSelectionWorstCase />,
   'chart-table': chartTable,
   'series-explorer-table': seriesTable,
   'strategy-report-panes': <StrategyReportUsage defaultTab="performance" />,
@@ -142,6 +145,7 @@ const items: Record<string, React.ReactNode> = {
   'hypothesis-ledger': <HypothesisLedgerUsage />,
   meter: <MeterUsage />,
   'news-feed': <NewsFeedUsage />,
+  'doc-reader': <DocReaderUsage />,
   'news-reader': <NewsReaderUsage />,
   'order-book': <OrderBookUsage />,
   'order-ticket': <OrderTicketUsage />,

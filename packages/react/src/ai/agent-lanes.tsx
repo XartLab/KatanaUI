@@ -142,7 +142,7 @@ export function AgentLanes({
                           <PopoverTrigger asChild>
                             <button
                               type="button"
-                              className="k-al-block"
+                              className="k-al-block k-press"
                               data-slot="lanes-block"
                               data-id={task.id}
                               data-status={task.status}

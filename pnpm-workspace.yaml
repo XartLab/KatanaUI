@@ -10,3 +10,8 @@ minimumReleaseAge: 0
 
 patchedDependencies:
   pixelgate-cli@0.2.0: patches/pixelgate-cli@0.2.0.patch
+
+# csstype 3.2.4 给 CSSProperties 加了 pathLength，与 motion 15.0.2 的 MotionStyle（同时继承 CSS 与 SVGPathProperties）冲突，
+# skipLibCheck: false 的使用方类型测试报 TS2320（#406）。上游修好后去掉这条。
+overrides:
+  csstype: 3.2.3

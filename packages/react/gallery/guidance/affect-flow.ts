@@ -23,6 +23,7 @@ const affectFlow: GuidanceMap = {
       '一次运行里子 Agent 还会派生子 Agent，要看哪条分支在跑、哪条要你、哪条最贵。',
       '运行中每次重建 root 交给件；在跑的耗时要显示就给 now。',
       '回答（批准、重试……）落库时接 onResolve，再改数据里的状态。',
+      '子级展开收起走 Collapsible 的测量高度（--dur-snappy，收 --dur-exit），可中途掉头；空格与方向键触发的整棵树直接到位。',
     ],
     avoid: ['常驻的小组用 AgentCrew。', '几个并行的主 Agent 用 AgentFleet。'],
     a11y: [

@@ -1,0 +1,257 @@
+/* SPDX-License-Identifier: MIT */
+/* RadarChart：N 轴雷达加对照多边形，窄格降级成条形读数。颜色只用语义 token；多边形的颜色是 --radar-tone（件按 tone 设）。
+   高频刷新的面：数变了直接重画，不加过渡；只有悬停与聚焦的加亮有一档很短的颜色过渡。 */
+
+.k-radar {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  min-width: 0;
+  color: var(--k-content-body-foreground);
+}
+.k-radar-bar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+}
+.k-radar-legend {
+  display: flex;
+  gap: 12px;
+  margin: 0 auto 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--k-content-secondary-foreground);
+  font: var(--text-caption) var(--font-sans-small);
+}
+.k-radar-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.k-radar-legend i {
+  width: 14px;
+  height: 0;
+  border-top: 2px solid var(--radar-tone);
+}
+.k-radar-legend [data-series='compare'] i {
+  border-top: 1.5px dashed var(--k-content-secondary-foreground);
+}
+
+/* 雷达本体：图按宽度等比缩放，最宽 400px 居中（再宽字就太大了）；中心插槽叠在圆心上（圆心在 viewBox 的 180, 152 / 360 × 300）。 */
+.k-radar-body {
+  position: relative;
+  width: 100%;
+  max-width: 400px;
+  margin-inline: auto;
+}
+.k-radar-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.k-radar-center {
+  position: absolute;
+  left: 50%;
+  top: calc(152 / 300 * 100%);
+  translate: -50% -50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+  text-align: center;
+  white-space: nowrap;
+}
+.k-radar-center-disc {
+  fill: var(--k-container-primary-background);
+  fill-opacity: 0.6;
+}
+.k-radar-ring {
+  fill: none;
+  stroke: var(--chart-grid);
+  stroke-width: 1;
+}
+.k-radar-ring[data-outer='true'] {
+  stroke: var(--chart-axis);
+}
+.k-radar-tick {
+  fill: var(--k-content-tertiary-foreground);
+  font: var(--text-micro) var(--font-num-small);
+  font-variant-numeric: tabular-nums;
+}
+.k-radar-spoke {
+  stroke: var(--chart-grid);
+  stroke-width: 1;
+}
+.k-radar-spoke[data-missing='true'] {
+  stroke-dasharray: 2 3;
+}
+.k-radar-spoke[data-active='true'] {
+  stroke: var(--chart-crosshair);
+}
+.k-radar-area {
+  fill: var(--radar-tone);
+  fill-opacity: 0.16;
+  stroke: var(--radar-tone);
+  stroke-width: 1.75;
+  stroke-linejoin: round;
+}
+.k-radar-line {
+  fill: none;
+  stroke: var(--radar-tone);
+  stroke-width: 1.75;
+  stroke-linejoin: round;
+}
+.k-radar-compare {
+  fill: none;
+  stroke: var(--k-content-secondary-foreground);
+  stroke-width: 1.25;
+  stroke-dasharray: 4 3;
+  stroke-linejoin: round;
+}
+.k-radar-compare-dot {
+  fill: none;
+  stroke: var(--k-content-secondary-foreground);
+  stroke-width: 1.25;
+}
+.k-radar-dot {
+  fill: var(--radar-tone);
+  stroke: var(--k-container-primary-background);
+  stroke-width: 1;
+}
+.k-radar-axis {
+  outline: none;
+}
+.k-radar-hit {
+  fill: transparent;
+}
+.k-radar-label {
+  pointer-events: none;
+}
+.k-radar-label-name {
+  fill: var(--k-content-secondary-foreground);
+  font: var(--text-caption) var(--font-sans-small);
+}
+.k-radar-label-value {
+  fill: var(--k-content-primary-foreground);
+  font: var(--text-data) var(--font-num-small);
+  font-variant-numeric: tabular-nums;
+}
+.k-radar-axis[data-missing='true'] .k-radar-label-value {
+  fill: var(--k-content-tertiary-foreground);
+}
+.k-radar-axis[data-active='true'] .k-radar-label-name {
+  fill: var(--k-content-primary-foreground);
+}
+.k-radar-axis:focus-visible .k-radar-hit {
+  stroke: var(--k-focused-outlineColor);
+  stroke-width: 1;
+  stroke-dasharray: 2 2;
+}
+
+/* 条形读数：窄格与轴少于 3 根时用。一行：轴名 · 条 · 读数；对照值是条上的一道竖线。 */
+.k-radar-bars {
+  display: none;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.k-radar-bars li {
+  display: grid;
+  grid-template-columns: minmax(0, 5em) minmax(24px, 1fr) 3.5em;
+  align-items: center;
+  gap: 8px;
+  font: var(--text-caption) var(--font-sans-small);
+}
+.k-radar-bar-name {
+  overflow: hidden;
+  color: var(--k-content-secondary-foreground);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.k-radar-bar-track {
+  position: relative;
+  height: 6px;
+  background: var(--k-container-track-background);
+}
+.k-radar-bar-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--radar-tone);
+}
+.k-radar-bar-tick {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--k-content-secondary-foreground);
+}
+.k-radar-bar-value {
+  color: var(--k-content-primary-foreground);
+  font: var(--text-data) var(--font-num-small);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.k-radar-bars li[data-missing='true'] .k-radar-bar-value {
+  color: var(--k-content-tertiary-foreground);
+}
+.k-radar-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* 窄于 240px 不画雷达（依据：推导，两侧轴名各约 56px 加最小半径 64 × 2 = 240），改条形；轴少于 3 根同样。 */
+@container (max-width: 239px) {
+  .k-radar-svg {
+    display: none;
+  }
+  .k-radar-bars {
+    display: flex;
+  }
+  .k-radar-center {
+    position: static;
+    translate: none;
+    flex-direction: row;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+}
+.k-radar[data-form='bars'] .k-radar-bars {
+  display: flex;
+}
+.k-radar[data-form='bars'] .k-radar-center {
+  position: static;
+  translate: none;
+  flex-direction: row;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.k-radar-readout {
+  display: block;
+  min-height: 16px;
+  color: var(--k-content-body-foreground);
+  font: var(--text-caption) var(--font-sans-small);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.k-radar-note,
+.k-radar-source {
+  margin: 0;
+  color: var(--k-content-secondary-foreground);
+  font: var(--text-caption) var(--font-sans-small);
+}
+.k-radar-frame {
+  height: 240px;
+}

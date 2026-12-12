@@ -143,7 +143,7 @@ export function FanOutGrid({
           <li key={task.id}>
             <button
               type="button"
-              className="k-fan-cell"
+              className="k-fan-cell k-press"
               data-slot="fan-cell"
               data-id={task.id}
               data-status={task.status}
@@ -196,7 +196,7 @@ export function FanOutGrid({
             <button
               key={status}
               type="button"
-              className="k-fan-count"
+              className="k-fan-count k-press-flat"
               data-status={status}
               aria-pressed={filter === status}
               onClick={() => setFilter(filter === status ? null : status)}

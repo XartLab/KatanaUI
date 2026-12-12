@@ -45,7 +45,7 @@ const layout: GuidanceMap = {
       '只是开关一个选项，用 toggle-group。',
     ],
     a11y: [
-      '基于 Radix Tabs：tablist、tab、tabpanel 角色齐全，选中项带 aria-selected。',
+      '基于 UI SDK Tabs：tablist、tab、tabpanel 角色齐全，选中项带 aria-selected。',
       '页签读屏名取自它的文字；纯图标页签要自己加 aria-label。',
     ],
   },
@@ -54,7 +54,7 @@ const layout: GuidanceMap = {
     use: ['内容分成几段、多数时候只看其中一两段。', '说明、高级选项这类次要内容，默认收起省空间。'],
     avoid: ['并列视图要来回切换，用 tabs。', '只有一段内容要收起，直接用 Collapsible 式的单项折叠，不必成组。'],
     a11y: [
-      '基于 Radix Accordion：标题是 button，带 aria-expanded 与 aria-controls。',
+      '基于 UI SDK Accordion：标题是 button，带 aria-expanded 与 aria-controls；↑↓ 在标题间走、Home / End 到头尾、两头回绕，禁用的标题被跳过（迁移前 Radix 的做法，UI SDK 没有，这里补上）；Tab 也能到各个标题。',
       '读屏名取自标题文字，标题要写清内容是什么。',
     ],
   },
@@ -79,10 +79,14 @@ const layout: GuidanceMap = {
   },
   'tree-view': {
     aliases: ['Tree', 'Tree list', 'Nested list', 'Hierarchy'],
-    use: ['数据集目录、品种分类这类有层级的列表。', '要在层级里选一个节点，并能展开收起。'],
+    use: [
+      '数据集目录、品种分类这类有层级的列表。',
+      '要在层级里选一个节点，并能展开收起。',
+      '分支高度读 UI SDK 的 --tree-group-height 做过渡（--dur-snappy，收 --dur-exit），可中途掉头；方向键与 Enter 触发的直接到位，箭头转 90 度走 --dur-snappy。',
+    ],
     avoid: ['不分层的列表，用 command 或 data-grid。', '站内导航，用 side-nav。', '几千个节点，先在数据层折叠。'],
     a11y: [
-      '基于 react-aria-components 的 Tree：treegrid 角色，展开的行带 aria-expanded。',
+      '基于 UI SDK 的 Tree：tree 角色，展开的项带 aria-expanded，层级在 aria-level。',
       '树整体的读屏名取自 label，行名取自文字。',
       '箭头图标对读屏隐藏。',
     ],

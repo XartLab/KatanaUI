@@ -24,7 +24,7 @@ export const KatanaButtonApi = {
       action: actionSchema(
         'Dispatched when the user presses the button. Orders and other trades must only be requested through here.',
       ),
-      checks: CommonSchemas.Checkable.shape.checks,
+      '@checks': CommonSchemas.Checkable.shape['@checks'],
       weight: weightSchema,
     })
     .strict(),
