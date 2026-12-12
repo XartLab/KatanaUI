@@ -85,6 +85,10 @@ const blocks: GuidanceMap = {
       '组 id 用面板头色点的 LinkGroup（A–D），面板头的 Led 画同一个颜色，用户一眼看出谁跟谁一组；null 是不联动（面板头画熄灭的环）。',
       '写的一方只写自己改了的字段：自选写 symbol，图的周期分段写 interval，十字线 pointermove 写 crosshairTime、离开写 null，拖动可见区间写 range。',
       '读的一方 fields 只订阅要的：自选只要 symbol，图要全部。DataGrid 的 onCursorChange 接 set({ symbol })，就是「上下键在自选里走，联动的图跟着换」（TradingView 自选的空格 / 上下键，对齐表 L836）。',
+      '四组 A–D，颜色是 token link-a…d：A 赭（signal-orange）、B 玫瑰茜红、C 铬绿、D 土黄，取自 Graphite 信号色（2026-11-15 用户定），不用 TradingView 蓝，也不为更多组造新色。',
+      '让用户自己换组用 LinkGroupPicker（#150，照 TradingView 符号联动，帮助中心 Symbol syncing between tabs，2026-11-23 读）：放在标题栏最左，即 PanelFrameHeader 静态色点的位置；22×22 透明按钮、8px 联动灯、圆角 4；悬停与菜单开着各深一档底色（--k-actionable-subtle-*）。',
+      '选组件的菜单最窄 140px：A–D 四项在上，分隔线下是「不联动」；当前那项打勾；每组行尾用小字写联动表里这组现在的品种，进组前就看得到会换成什么。',
+      '从选组件进组走 joinLinkGroup：进有品种的组，件改看组的；进空组，组取这件现在的品种、周期、可见区间（经 hub.set），件不跳回 initial；十字线时刻不交。不联动时件回到自己记的状态（useLinkGroup 的规则）。帮助中心没写进组、离组的细节，是我们定的，待在 TradingView 里实看核对。',
     ],
     avoid: [
       '跨窗口、跨设备的同步：这里只在一个页面里，要存盘或广播由宿主自己接。',
@@ -93,6 +97,9 @@ const blocks: GuidanceMap = {
     a11y: [
       '联动的变化要看得见：面板头的 object 写当前品种，色点有读屏名（「联动组 A」）。',
       '十字线同步只是视觉辅助，不发读屏通知；读数另有文字（图自己的读数行）。',
+      '选组件是 button（aria-haspopup=menu、aria-expanded），读屏名是「labels.trigger: 当前组名」；按钮里的灯对读屏隐藏，不读两遍。',
+      '选组件的菜单是单选菜单（menuitemradio + aria-checked，Radix），菜单名是 labels.trigger；组名由调用方给，没给的组读字母 A–D；组色不单独传意，每项都写组名。',
+      '选组件的焦点环画在按钮里面（outline-offset -2px），贴着标题栏边也不被裁掉。',
     ],
   },
   'data-grid': {
@@ -128,6 +135,11 @@ const blocks: GuidanceMap = {
       '代码芯片、全称与单位小字是共用的 .k-code-chip / .k-code-name / .k-num-unit（theme/cell-type.css，#92）：QuoteTable、Watchlist、LimitLadder、EventCalendar 用的是同一份，改样子只改那一处。',
       '报告类的原生表（SeriesExplorer 表格视图、HypothesisLedger 观察表、StrategyReport 指标表、图的表格视图）给 <table> 加 .k-table-comfortable，跟 comfortable 档同一套数（--k-table-*：行 40、表头 48、格内 12、首列左 20、正文 14px、表头 13px 次要色、行间 1px 横线）；字折行时行跟着长。',
       '整页表的数字用 sans 加 tabular-nums，不用 --font-num 的等宽字（TradingView 选股器同样做法，用户 2026-11-18 定）；报告类原生表随 #92 从 --font-num 换成 sans。',
+      '排序箭头常驻占位：没排序的列 visibility: hidden，切换排序时列名不左右挪。',
+      '批量操作（#355）：给 selectionActions(selected) 返回按钮；有意多选时（选了 2 行以上，或 Ctrl / ⌘ 点、Shift 连选、Ctrl+A；普通点一行与 ↑↓ 是导航，不出栏）表头原地换成选中栏「N 已选」+ 批量操作 + 清除，与表头同高、绝对定位叠在表头上，表体不下移、列宽不变；没有表头、selectable 或 interactive 为 false 时不出栏。',
+      '选中栏的排布：计数在左（tabular-nums，至少留 6em 宽），批量操作与清除靠右；计数从 9 变 10 时按钮不动。批量操作用 Button size="sm" 加 h-5（20px），放得进 default 档 26px 的表头；删除类用 variant="danger"。',
+      '选中栏与表头交叉淡入淡出：进场 --dur-hover / --ease-hover，栏从上方 2px 落到位（乘 --k-motion），退场 --dur-exit / --ease-exit；只动 opacity 与 translate，表体不动。',
+      'Ctrl / ⌘+A 全选（表获得焦点时；宿主的键位表占了这个键就归宿主）。',
     ],
     avoid: [
       '几行静态数据，用 interactive=false 的只读表或 strategy-report 里的表。',
@@ -144,6 +156,8 @@ const blocks: GuidanceMap = {
       '分节标题行带 aria-expanded；键盘落在标题行上 → 展开、← 收起、Enter 切换（跟子行同一套 treegrid 键位）。三角钮不进 Tab 次序（表只占一个停靠点），读屏名是 labels.sections 的 collapse / expand（默认英文）。',
       '迷你图、区间条的读屏名取 format.label（「ALFA 30 日走势」）；横条只是装饰（aria-hidden），值读格子里的数字。',
       '评级不只靠颜色：图标（双箭头、单箭头、等号）与档名都带档位。',
+      '选中栏是带名字的 group（名字就是「N 已选」）；多于 1 行时隐藏的 role=status 照旧读 labels.selectedRows。选中栏收起时 inert，不进 Tab 次序；选中时表头只淡到 0、读屏照旧有列头，Tab 进表头时表头浮到选中栏上面显出来。',
+      '选中栏里按 Esc 清空选择；栏收起时焦点若在栏里（点了清除、批量删掉了选中的行），交回表格，不掉到 body。',
     ],
   },
   'empty-state': {
@@ -307,6 +321,16 @@ const blocks: GuidanceMap = {
       '品种标签是按钮，读屏名取自品种文字。',
     ],
   },
+  'doc-reader': {
+    aliases: ['Filing reader', 'Document viewer', 'Annual report reader', 'PDF reader'],
+    use: ['读公告、年报、招股书这类长文：按目录跳、在文中查找、按段引用给智能体或对话。'],
+    avoid: ['短讯与快讯用 news-feed 与 news-reader。', '件不解析 PDF：宿主先把原文抽成标题与段落。'],
+    a11y: [
+      '整块是带名字的 section；目录是 nav，查找框有 label，命中数用 aria-live 念出来。',
+      '查找框里 Enter 下一个、Shift+Enter 上一个、Esc 清空。',
+      '引用钮悬停或聚焦时出现，有读屏名；当前命中块左侧一条竖线，不只靠高亮色。',
+    ],
+  },
   'news-feed': {
     aliases: ['Activity feed', 'Ticker', 'Newsfeed', 'Live stream'],
     use: [
@@ -405,7 +429,11 @@ const blocks: GuidanceMap = {
   },
   'replay-transport': {
     aliases: ['Data replay', 'Playback controls', 'Replay bar', 'Time machine'],
-    use: ['历史回放时控制播放、倍速与跳转，一条控制多个同步的图。', '把用户的回放意图发给引擎，当前时刻由引擎回传。'],
+    use: [
+      '历史回放时控制播放、倍速与跳转，一条控制多个同步的图。',
+      '把用户的回放意图发给引擎，当前时刻由引擎回传。',
+      '报错怎么出现（#352）：时刻读不出的提示浮在「跳到时刻」框下方 2px（绝对定位、危险色浅底，--dur-hover 淡入），同一行后面的「跳过 tick」不被挤开、不换行。',
+    ],
     avoid: ['只想拖一个数值，用 scrubber。', '要在件里推进时间：时钟只在调用方。'],
     a11y: [
       '外层是 role=group，读屏名取自 labels.group。',
@@ -445,7 +473,11 @@ const blocks: GuidanceMap = {
   },
   'decision-queue': {
     aliases: ['Approval queue', 'Inbox', 'Task queue', 'Recommendation list'],
-    use: ['系统给出的建议要人逐条接受、拒绝或推后。', '接受不可撤，必须按住确认。'],
+    use: [
+      '系统给出的建议要人逐条接受、拒绝或推后。',
+      '接受不可撤，必须按住确认。',
+      '「详情」与已处理行的展开走 Collapsible 的测量高度（--dur-snappy，收 --dur-exit），可中途掉头，键盘触发直接到位；箭头转 90 度走 --dur-snappy。',
+    ],
     avoid: ['系统自己执行、不需要人决定的事，用 system-monitor 看结果。', '纯展示的历史事件，用 event-timeline。'],
     a11y: [
       '外层是 section，读屏名取自 labels.queue；列表是带名字的 ol。',
@@ -493,31 +525,48 @@ const blocks: GuidanceMap = {
   },
   'swap-panel': {
     aliases: ['Swap', 'Currency converter', 'Convert widget', '兑换面板', '换汇'],
-    use: ['外汇、币对的兑换：付出一栏、收到一栏、报价与有效期。', '报价要实时刷新、有时效的单对转换。'],
+    use: [
+      '外汇、币对的兑换：付出一栏、收到一栏、报价与有效期。',
+      '报价要实时刷新、有时效的单对转换。',
+      '提交中走 Button 的 pending（#352）：字不换成「提交中…」、宽度不变、满 300ms 出转圈、不变灰；「提交」与「重试」两段字叠在同一个 grid-area，不显示的 visibility: hidden，宽度取较宽的一段。',
+      '报错怎么出现：错误在提交钮下方用 FieldError 的 expand 撑开（--dur-snappy），钮不会在光标底下被推走（几何测试量钮的 top / left 前后相等）。',
+    ],
     avoid: ['一次比较多个币对用 QuoteTable。', '下单价格与数量的普通委托用普通表单。'],
     a11y: [
       '收到的数额 aria-live=polite，报价变了会读；倒计时圆环是 role=img，名字取 labels.expires。',
       '资产钮与翻转钮的读屏名取 labels（含 {side}、{symbol} 模板），文案全由调用方传。',
-      '错误条 role=alert；quoting 时提交钮禁用，读屏读作「不可用」。',
+      '错误条 role=alert；quoting 时提交钮禁用，读屏读作「不可用」；submitting 时 aria-busy 加 aria-disabled，仍可聚焦，再按无效。',
     ],
   },
   'order-ticket': {
     aliases: ['Order entry', 'Order form', 'Trade ticket', 'Chart Trader', 'Trading Panel', '下单面板', '交易面板'],
     use: [
-      '版式照 OKX（2026-11-19 两次实际打开看）：开仓 / 平仓 → 保证金模式与杠杆 → 限价 / 市价文字页签 → 买、卖两栏并排各一个下单钮 → 钮下读数 → 底部费率与计算器；不做顶上的买卖切换加单个提交钮那种排法（用户 2026-11-19：「OKX 的面板不长这样」）。',
-      '两栏并排要 560px 宽（容器查询）；再窄就一次一栏，顶上出买 / 卖切换。',
+      '版式照 OKX 永续页的下单面板（2026-11-27 在 okx.com BTCUSDT 永续页实际截图量的，深色、373px 宽的面板，限价 / 市价 / 市价加止盈止损三张）。自上而下：开仓 / 平仓（36 高灰底、内边 4，选中的整格填 --pnl-up）→ 保证金模式与杠杆（32 高、两个带箭头的灰格，上下隔 8）→ 限价 / 市价文字页签（36 高，选中项下面 2px 线，右端「?」）→ 一份表单 → 买、卖两个钮并排 → 钮下两栏读数（左买右卖）→ 费率、计算器、仓位创建器。',
+      '2026-11-19 的旧版是买、卖各一栏、各填各的价格与数量（并说是照 OKX）：不对。OKX 只有一份价格、数量、止盈止损，买卖只在钮、可开多 / 可开空、保证金、订单价值、最高买价 / 最低卖价上分开。现在也是这样；受控价格的 price / defaultPrice 仍收 {buy, sell}，只取 buy（没有取 sell），onPriceChange 对两个方向各回调一次，老调用方不用改。',
+      '表单里每个框的标签在框上面（12px、500、主文字色，单位写在括号里），框 40 高、圆角 control、无边、读灰底；价格框右端有竖线隔开的上下箭头（按 tick 走），框外右边「最优价」钮（40 高、最小宽 81、字带虚下划线）；数量框的标签是填法下拉；市价页签没有价格框。',
+      '比例滑杆：一条 1px 细线、五个 9px 停靠点（0 / 25 / 50 / 75 / 100），当前点是空心环，已过的点实心，数字在线下 11px；点数字或点跳过去，键盘 ← → Home End。取两个方向可开张数里较小的那个，停在 100% 时两边都不超可用。',
+      '读数行 20.5 高，标签灰 + 数值白，标签带虚下划线（可开多 / 可开空、最高买价 / 最低卖价不带）；右栏右对齐。没填数量时保证金、订单价值写「--」，成本、手续费、强平价这些明细要填了数量才出现（三栏：标签、多、空）。',
+      '间距：面板内边 左右 16、上 12、下 10；框与上一块的标签隔 6，页签线到第一个标签 10，输入框到滑杆 5，滑杆数字到「可用」3，「可开」到分割线 14，分割线到止盈止损标题行 10，止盈止损区到下单钮 19，钮到读数 3，读数到费率 10。',
+      '颜色：不取 OKX 的色值，全落到 Graphite 的 token。框、格、分组底三档灰读 --ticket-field（--k-selectable-background-selected，9% 白）、--ticket-cell（--k-selectable-bold-background，12% 白）、--ticket-group（--k-container-subtle-background，7% 白）；Graphite 的 editable 底（4% 白）比 OKX 的框（约 13% 白）浅得多，直接用会糊成一片。待用户定：要不要给这三档加专门的 token。',
+      '没填数量点下单：不下单，光标回到数量框（OKX 在这里弹提示，我们的框就在上面）；数量不足、超可用这类真有问题的才灰掉钮。止盈止损共用一份，止损在盈利一侧只对一个方向成立，所以只灰掉那个方向的钮、钮上挂 title 写原因，不写成一直亮着的红字；两个方向都错才出红字。',
       '下单钮买用 --pnl-up、卖用 --pnl-down（Graphite 下绿买红卖，红涨绿跌的主题下跟着反过来），不用 --side-buy 的蓝。',
       '默认按成本填：填「放进去多少钱」，面板反推张数。名义价值 = 成本 ÷（1/杠杆 + 开仓费率 + 平仓费率）；例：10 USDT、100 倍、开平各 0.05% → 909.09 USDT，一张 600 USDT 时取 1.51 张，实际占用 9.966 USDT。',
       '成本默认含开仓费与预估平仓费（includeCloseFee 默认 true，2026-11-19 定：这样填的数就是这笔交易的最大占用，平仓时不会再多扣一笔）；只含开仓费时同例是 952.38 USDT、1.58 张。',
       '数量一律向下取整到最小步长，所以显示的总占用不会超过用户填的数。',
-      '保证金模式（全仓 / 逐仓）是两项分段，一直看得见，不是下拉：改错代价大，不藏在一次点击后面（kubai Vibe Design Tips 020）。计量方式（按金额 / 数量 / 风险）保持下拉，是这条规则的例外：它嵌在数量框的标签位里放不下分段，切换会清空数量。',
-      '改杠杆时成本不变、仓位跟着变；买、卖两栏各填各的价格、数量与止盈止损，互不影响。',
+      '保证金模式（全仓 / 逐仓）是带箭头的灰格，点开出列表（OKX 同款）。这跟 2026-11-21 的「两项分段、一直看得见」（kubai Vibe Design Tips 020，#251）冲突，2026-11-27 为了跟 OKX 一样改回下拉；待用户定要不要保留这条改动。计量方式（按金额 / 数量 / 风险）是数量框标签位上的下拉，切换会清空数量。',
+      '杠杆是第二个灰格，写「10×」，点开出输入框与常用倍数（1、5、10、25、50、100、最大）；OKX 在双向持仓下多空杠杆分开（格里写两个数，绿、红），我们只有一个杠杆，所以只写一个。',
+      '改杠杆时成本不变、仓位跟着变；买、卖共用一份价格、数量与止盈止损，各自算自己的张数、保证金与订单价值。',
       '按风险填（ATAS Beta 8.0.16 的做法）：填最多亏多少与止损价，张数 = 风险 ÷ 每张在止损价出场的亏损（价差加开平两笔费）。',
       '止盈止损标明放在哪：交易所托管（面板关了也生效）或本机触发（进程不在就不生效；bit.com、QMT 属于这种）。',
-      '出场模板（ATAS 的 Exit Strategy）存的是离入场价的百分比，选了按当前方向与价格填进两个框。',
+      '止盈止损（2026-11-27 用户：方的勾选框丑、排版要重新设计）：标题行左边「止盈止损」半粗、右边拨动开关（Switch，不用方的勾选框），模板选择在开关左边；打开后自上而下：止盈框、止损框（标签在框内左边；框内右边是各自的填法下拉——价格 / 涨跌幅 / 收益率 / 盈亏额，照 OKX 把单位放在各自框上，止盈按收益率、止损按价格这类组合都行；不占框外的行，框间隔 10）→ 不按价格填时框下一行按多 / 空写换出的触发价（预计盈亏只在下面明细里出现，不重复）→ 最底一行左边触发价类型（最新 / 标记 / 指数）、右边托管方式。',
+      '填法换算（照 CoinEx 帮助中心「合约止盈止损」的口径，2026-11-27 读）：涨跌幅 = 入场价 ×（1 ± 幅度）；收益率 = 涨跌幅 ÷ 杠杆；盈亏额解「含开平两边手续费的平仓盈亏 = ± 金额」。多头止盈在上、止损在下，空头反过来，所以一份输入对两个方向各换出一个触发价。按风险填数量时不给盈亏额（要先有止损价才有张数），没杠杆时不给收益率；换哪个框的填法就清空哪个框。',
+      '出场模板（ATAS 的 Exit Strategy）存的是离入场价的百分比，选了按 defaultSide 的方向（默认多头）与当前价格填进两个框，并把填法切回价格。触发价类型只在调用方传了 triggerPriceTypes（交易所支持的）与对应文字时出现，选的值随单子带出（OrderDraft.triggerPrice）。',
+      '待核对：登录后的下单钮长什么样，截图是未登录的（只有一个「登录 / 注册」整宽钮），买、卖并排两个钮是从钮下的两栏读数（左保证金、右保证金）推出来的。',
       '现货、A 股不传 maxLeverage：没有杠杆与强平价，就是按金额买。',
-      '订单簿点价回填（#176）：OrderBook 的 onPriceSelect 里把两栏的 price 都写成这档价（按 tick 的小数位写字），面板不直接下单，仍要点下单钮；点档的交互照 TradingView 的 DOM（帮助中心「Depth of market (DOM)」，2026-11-23 读），版式仍不参照它。点档是否切回限价页签待核对，现在不切：停在市价页签时价格换了也看不见。',
-      '交易锁开着就传 locked 与 lockedReason（#176）：钮当场灰掉、钮下写原因，不等点了下单被网关挡下再报；网关仍判锁，是唯一权威。',
+      '订单簿点价回填（#176）：OrderBook 的 onPriceSelect 里把 price 写成这档价（按 tick 的小数位写字），面板不直接下单，仍要点下单钮；点档的交互照 TradingView 的 DOM（帮助中心「Depth of market (DOM)」，2026-11-23 读），版式仍不参照它。点档是否切回限价页签待核对，现在不切：停在市价页签时价格换了也看不见。',
+      '交易锁开着就传 locked 与 lockedReason（#176）：钮当场灰掉、钮下写原因，不等点了下单被网关挡下再报；网关仍判锁，是唯一权威。给了 lockedReason 时原因那一行常驻（没锁时空着），锁上解锁下面的读数不跳。',
+      '报错怎么出现（#352）：余额不够、止损在盈利一侧这类问题写在下单钮下方，用 FieldError 的 expand 撑开（0fr → 1fr，--dur-snappy），钮不会在光标底下被推走；两个钮共用这一行，各自的问题前面写「买：」「卖：」；止盈止损拨开时用 Collapsible 的测量高度展开，键盘拨开关直接到位。',
+      '下单在路上传 submitting（true 是两个钮，或只写那一边）：那个钮上满 300ms 出转圈、出了至少留 500ms，字与宽度不变、不变灰、再按无效；下单钮按下没有重量感（gamefeel §2，故意的）。',
     ],
     avoid: [
       '不参照 TradingView 的下单面板（用户 2026-11-19 定：它不算保证金与手续费，容易下错）。',
@@ -525,10 +574,10 @@ const blocks: GuidanceMap = {
       '币本位合约、全仓的精确强平价不在这个件的范围里。',
     ],
     a11y: [
-      '开平与保证金模式是 ToggleGroup（整组 role=group、各钮 aria-pressed，保证金组的名字取 labels.marginMode），委托类型是 Tabs 的 line 变体（两栏表单是它的页签面板），窄版的买卖切换是 aria-pressed 的按钮组；两个下单钮除了颜色还有文字，不只靠红绿。',
+      '开平是 ToggleGroup（整组 role=group、各钮 aria-pressed），保证金模式是 combobox（名字取 labels.marginMode），杠杆格是弹层的触发钮（名字带当前倍数），委托类型是 Tabs 的 line 变体（表单是它的页签面板）；两个下单钮包在 role=group 里（名字取 labels.side），除了颜色还有文字，不只靠红绿。',
       '读数区 aria-live=polite，数量变了会读；报错行 role=alert，对应的框带 aria-invalid。',
       '锁住时下单钮是 disabled，原因不只靠灰色：钮下一行字，钮的 aria-describedby 指向它，读屏读钮时连原因一起读。',
-      '滑杆下的 0 / 25 / 50 / 75 / 100% 是鼠标快捷点，不进 Tab 序（键盘用滑杆本身）。',
+      '滑杆下的 0 / 25 / 50 / 75 / 100% 是鼠标快捷点，不进 Tab 序也不进读屏（键盘与读屏用滑杆本身，名字取 labels.percent）。价格框的上下箭头同样 tabIndex=-1，键盘直接改字。',
       '所有文字与读屏名由 labels 传，包里没有写死的语言。',
     ],
   },

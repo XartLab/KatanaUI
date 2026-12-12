@@ -155,7 +155,7 @@ export function DerivativesCard(props: DerivativesCardProps) {
             <TooltipTrigger asChild>
               <button
                 type="button"
-                className="k-deriv-info"
+                className="k-deriv-info k-press-flat"
                 data-slot="derivatives-info"
                 aria-label={labels.infoButton(title)}
               >

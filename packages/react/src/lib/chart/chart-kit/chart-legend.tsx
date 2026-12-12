@@ -112,7 +112,7 @@ export function ChartLegend({
           <button
             key={entry.id}
             type="button"
-            className="k-clegend-item"
+            className="k-clegend-item k-press-flat"
             // 「其他」是展开钮，不是开关：读屏报 expanded，不报 pressed；它的色块仍按被折序列合起来的显隐画。
             aria-pressed={other ? undefined : state === 'on' ? true : state === 'off' ? false : 'mixed'}
             aria-expanded={other ? expanded : undefined}

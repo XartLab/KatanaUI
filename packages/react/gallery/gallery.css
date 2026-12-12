@@ -1020,3 +1020,67 @@ body {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* 审核时间轴（#413）：GSDevTools 的条在页底（约 51px 高），读数与逐帧按钮浮在它上方右侧。 */
+.gs-dev-tools {
+  z-index: 10000;
+}
+.gal-review {
+  position: fixed;
+  right: var(--space-4);
+  bottom: calc(51px + var(--space-3));
+  z-index: 10000;
+  display: grid;
+  gap: var(--space-2);
+  width: 300px;
+  padding: var(--space-3);
+  border: 1px solid var(--k-container-border);
+  border-radius: var(--radius-control);
+  background: var(--k-container-primary-background);
+  box-shadow: var(--shadow-overlay);
+  color: var(--k-content-secondary-foreground);
+  font: var(--text-caption) var(--font-sans);
+}
+.gal-review-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.gal-review-row b {
+  color: var(--k-content-primary-foreground);
+}
+.gal-review-note {
+  margin: 0;
+}
+.gal-review[data-reviewable='false'] .gal-review-note {
+  color: var(--k-content-primary-foreground);
+}
+.gal-tracks {
+  display: grid;
+  gap: var(--space-1);
+}
+.gal-track {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font: var(--text-micro) var(--font-mono);
+  color: var(--k-content-secondary-foreground);
+}
+.gal-track-name {
+  width: 48px;
+}
+.gal-track-rail {
+  position: relative;
+  width: 132px;
+  height: 12px;
+  border-bottom: 1px solid var(--k-container-border);
+}
+.gal-track-dot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--accent);
+}

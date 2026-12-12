@@ -5,14 +5,15 @@ import { AnimatePresence, motion } from 'motion/react'
 import { useRef, useState, type ChangeEvent, type DragEvent, type KeyboardEvent } from 'react'
 import { cn } from '../lib/cn.ts'
 import { focusRing } from '../lib/focus.ts'
-import { snappy } from '../lib/motion.ts'
-import { unit } from '../lib/spring.ts'
+import { exit, hover, snappy } from '../lib/motion.ts'
 import { Button } from '../primitives/button.tsx'
+import { FieldError } from '../primitives/field.tsx'
 
 // 文件上传区：拖进来时区块放大一点、图标上浮，放下后文件行错落滑入，删除时向右滑出、剩下的行补位（原件的分镜）。
+// #226：多文件导入的列表（进度、失败重试、移除）由 FileImport 管，那边把 list 设成 false、只用 onFilesAdded 拿新加的文件：上传本身是调用方的事，这里不碰网络。
 // 用来导入回测数据、策略文件。整块是一个按钮（名字与说明由调用方传），隐藏的 input 不进读屏树；超限的文件过滤掉并提示。弹簧换成我们的 snappy。
-/** 原件拖入时图标的弹簧（SmoothUI animated-file-upload 的 SPRING_BOUNCY：bounce 0.2 · 0.3s）。 */
-const ICON_SPRING = { type: 'spring' as const, bounce: 0.2, duration: 0.3 }
+/** 拖入时图标的动效：原件是 bounce 0.2 · 0.3s 的弹簧，收归 snappy 令牌曲线（#415）。 */
+const ICON_SPRING = snappy
 
 export type FileUploadLabels = {
   /** Accessible name of the whole drop zone. */
@@ -30,8 +31,12 @@ export type FileUploadLabels = {
 }
 
 export type AnimatedFileUploadProps = {
-  /** Called with the whole list of chosen files after each change. */
-  onFilesSelected: (files: File[]) => void
+  /** Called with the whole list of chosen files after each change (not called when `list` is false: there is no list to report). */
+  onFilesSelected?: (files: File[]) => void
+  /** Called with only the files that were just added (after the size check), once per pick or drop. */
+  onFilesAdded?: (files: File[]) => void
+  /** Show the component's own list of chosen files (default true); false when the caller keeps the list, as FileImport does. */
+  list?: boolean
   /** All visible and spoken text (required). */
   labels: FileUploadLabels
   /** Comma-separated types for the picker, e.g. ".csv,.parquet". */
@@ -55,6 +60,8 @@ export function formatBytes(bytes: number): string {
 
 export function AnimatedFileUpload({
   onFilesSelected,
+  onFilesAdded,
+  list = true,
   labels,
   accept,
   multiple = true,
@@ -79,14 +86,18 @@ export function AnimatedFileUpload({
       }
     }
     if (!valid.length) return
-    const next = multiple ? [...files, ...valid] : valid.slice(0, 1)
+    const added = multiple ? valid : valid.slice(0, 1)
+    onFilesAdded?.(added)
+    // 调用方自己管列表（list=false）：这里不留文件，也就没有「整份列表」可报。
+    if (!list) return
+    const next = multiple ? [...files, ...valid] : added
     setFiles(next)
-    onFilesSelected(next)
+    onFilesSelected?.(next)
   }
   const remove = (index: number) => {
     const next = files.filter((_, i) => i !== index)
     setFiles(next)
-    onFilesSelected(next)
+    onFilesSelected?.(next)
   }
   const open = () => {
     if (!disabled) input.current?.click()
@@ -128,7 +139,7 @@ export function AnimatedFileUpload({
         aria-disabled={disabled || undefined}
         data-dragging={over ? '' : undefined}
         animate={{ scale: over ? 1.02 : 1 }}
-        transition={unit(snappy)}
+        transition={snappy}
         onClick={open}
         onKeyDown={onKeyDown}
         onDragEnter={(event) => {
@@ -145,7 +156,7 @@ export function AnimatedFileUpload({
         onDragOver={(event) => event.preventDefault()}
         onDrop={onDrop}
         className={cn(
-          'relative flex cursor-pointer flex-col items-center justify-center gap-1 rounded-[var(--radius-overlay)] border border-dashed px-6 py-8 transition-colors duration-150',
+          'relative flex cursor-pointer flex-col items-center justify-center gap-1 rounded-[var(--radius-overlay)] border border-dashed px-6 py-8 transition-colors duration-(--dur-hover) ease-(--ease-hover)',
           over ? 'border-(--accent) bg-alpha-white-3' : 'border-line-strong hover:border-ink-4 hover:bg-alpha-white-2',
           disabled && 'pointer-events-none opacity-45',
           focusRing,
@@ -164,7 +175,7 @@ export function AnimatedFileUpload({
             initial={{ opacity: 0, y: 4 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -4 }}
-            transition={{ duration: 0.15 }}
+            transition={hover}
             className="k-text-data m-0 text-ink"
           >
             {over ? labels.dragging : labels.idle}
@@ -176,21 +187,11 @@ export function AnimatedFileUpload({
           {maxSize ? formatBytes(maxSize) : null}
         </p>
       </motion.div>
-      <AnimatePresence>
-        {error ? (
-          <motion.p
-            role="alert"
-            initial={{ opacity: 0, y: 4 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -4 }}
-            transition={snappy}
-            className="k-text-caption m-0 text-danger"
-          >
-            {error}
-          </motion.p>
-        ) : null}
-      </AnimatePresence>
-      {files.length ? (
+      {/* 超限提示撑开（FieldError expand，#352）：0fr → 1fr 走 snappy，下面的文件列表跟着平滑下移，不在一帧里被推开；--k-reveal-gap 抵掉 gap-3。 */}
+      <FieldError data-slot="file-upload-error" className="[--k-reveal-gap:12px]">
+        {error}
+      </FieldError>
+      {list && files.length ? (
         <ul aria-label={labels.list} className="m-0 flex list-none flex-col gap-1.5 p-0">
           <AnimatePresence initial={false}>
             {files.map((file, index) => (
@@ -199,7 +200,7 @@ export function AnimatedFileUpload({
                 layout
                 initial={{ opacity: 0, scale: 0.95, x: -16 }}
                 animate={{ opacity: 1, scale: 1, x: 0 }}
-                exit={{ opacity: 0, scale: 0.95, x: 24, transition: { duration: 0.15 } }}
+                exit={{ opacity: 0, scale: 0.95, x: 24, transition: exit }}
                 transition={snappy}
                 className="flex items-center gap-3 rounded-[var(--radius-control)] border border-alpha-white-6 bg-surface-2 px-3 py-2"
               >

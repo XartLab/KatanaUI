@@ -16,7 +16,7 @@ export const KatanaSwitchApi = {
         'Whether the switch is on. Bind it to the data model with {"@path": "/form/x"} so the choice is written back.',
       ),
       disabled: CommonSchemas.DynamicBoolean.describe('When true the switch cannot be toggled.').optional(),
-      checks: CommonSchemas.Checkable.shape.checks,
+      '@checks': CommonSchemas.Checkable.shape['@checks'],
       weight: weightSchema,
     })
     .strict(),

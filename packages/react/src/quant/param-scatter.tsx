@@ -340,7 +340,12 @@ export function ParamScatter({
         </output>
       )}
       {best >= 0 && best !== chosenIndex && parts.actions && (
-        <button type="button" className="k-pscatter-jump" onClick={() => choose(drawn[best]!.id)} hidden={tableView}>
+        <button
+          type="button"
+          className="k-pscatter-jump k-press-flat"
+          onClick={() => choose(drawn[best]!.id)}
+          hidden={tableView}
+        >
           {jumpLabel}
         </button>
       )}

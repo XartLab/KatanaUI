@@ -2,14 +2,17 @@
 // 改自 SmoothUI kinetic-type-scroll（https://github.com/educlopez/smoothui ，MIT，© 2024 Eduardo Calvo）
 // 随滚动，一道「波」从第一个词走到最后一个词：波峰上的词放大、拉开字距、变粗、上浮、变亮，过了就回落。
 // 每个词把滚动进度的一小段映射成 0 到 1 的强度，再经弹簧平滑。我们的默认字体不是可变字体，所以字重不默认开（给了 weightRange 才用）。
-import { motion, useScroll, useSpring, useTransform, type MotionValue } from 'motion/react'
+import { motion, useScroll, useFollowValue, useTransform, type MotionValue } from 'motion/react'
 import { useRef, type RefObject } from 'react'
 import { cn } from '../../lib/cn.ts'
+import { carry } from '../../lib/motion.ts'
 
 export type KineticTypeScrollAlign = 'start' | 'center' | 'end'
 type UseScrollOptions = NonNullable<Parameters<typeof useScroll>[0]>
 export type ScrollOffsetTuple = UseScrollOptions['offset']
 type Range = readonly [number, number]
+
+const FOLLOW = carry('settle')
 
 export type KineticTypeScrollProps = {
   /** Horizontal alignment of the wrapped words. */
@@ -53,7 +56,6 @@ const WAVE_MARGIN = 0.14
 /** 每个词的活动窗口是相邻两峰间距的多少倍；大于 1 窗口重叠，才是一道波而不是一排各自的脉冲。 */
 const WINDOW_OVERLAP = 1.2
 const MIN_WINDOW = 0.09
-const SPRING = { bounce: 0, duration: 0.32, type: 'spring' as const }
 /** motion 默认区间在元素比滚动容器矮时会塌到 0；这一段从词句进入视口下部开始，到它走到中间前后结束。 */
 const DEFAULT_OFFSET = ['start 0.9', 'end 0.45'] as ScrollOffsetTuple
 
@@ -89,11 +91,11 @@ function KineticWord({
   const half = Math.max(spacing * WINDOW_OVERLAP, MIN_WINDOW)
   const local = useTransform(progress, [center - half, center + half], [0, 1], { clamp: true })
   const intensity = useTransform(local, (value) => 1 - Math.abs(value * 2 - 1))
-  const scale = useSpring(useTransform(intensity, [0, 1], [...scaleRange]), SPRING)
-  const tracking = useSpring(useTransform(intensity, [0, 1], [...trackingRange]), SPRING)
-  const weight = useSpring(useTransform(intensity, [0, 1], [...(weightRange ?? [0, 0])]), SPRING)
-  const y = useSpring(useTransform(intensity, [0, 1], [...liftRange]), SPRING)
-  const opacity = useSpring(useTransform(intensity, [0, 1], [...dimRange]), SPRING)
+  const scale = useFollowValue(useTransform(intensity, [0, 1], [...scaleRange]), FOLLOW)
+  const tracking = useFollowValue(useTransform(intensity, [0, 1], [...trackingRange]), FOLLOW)
+  const weight = useFollowValue(useTransform(intensity, [0, 1], [...(weightRange ?? [0, 0])]), FOLLOW)
+  const y = useFollowValue(useTransform(intensity, [0, 1], [...liftRange]), FOLLOW)
+  const opacity = useFollowValue(useTransform(intensity, [0, 1], [...dimRange]), FOLLOW)
   const letterSpacing = useTransform(tracking, (value) => `${value}px`)
   const fontVariationSettings = useTransform(weight, (value) =>
     weightRange ? `"wght" ${Math.round(value)}` : 'normal',

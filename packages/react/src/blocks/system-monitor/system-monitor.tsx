@@ -189,7 +189,7 @@ export function SystemMonitor({
                 return (
                   <li key={link.id} className="k-sysmon-link" data-state={link.state} title={title}>
                     {onSelect ? (
-                      <button type="button" className="k-sysmon-link-body" onClick={() => onSelect(link)}>
+                      <button type="button" className="k-sysmon-link-body k-press-flat" onClick={() => onSelect(link)}>
                         {body}
                       </button>
                     ) : (

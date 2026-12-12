@@ -80,16 +80,25 @@ export function RangeBar({
   // 缺数据（#294）：哪个数没有就在那里写「—」，算不出位置就不画标记（以前 NaN 会写成「NaN」）；加载中同样不画标记、两端写「—」。
   const share = loading ? null : rangeShare(low, high, value)
   const text = (v: number | null) => (loading || !known(v) ? missing : format(v))
+  const reading = `${text(low)} – ${text(high)}: ${text(value)}`
+  // role=meter 必须有 aria-valuenow（axe aria-required-attr）：现价缺数或加载中没有「当前值」，这时退成 img，读数写进读屏名，不挂 aria-value*。
+  const now = !loading && known(value) ? value : null
+  const aria =
+    now === null
+      ? ({ role: 'img', 'aria-label': `${label}: ${reading}` } as const)
+      : ({
+          role: 'meter',
+          'aria-label': label,
+          'aria-valuemin': known(low) ? low : undefined,
+          'aria-valuemax': known(high) ? high : undefined,
+          'aria-valuenow': now,
+          'aria-valuetext': reading,
+        } as const)
   const body = (
     <div
       className={`k-range${className ? ` ${className}` : ''}`}
       data-marker={marker}
-      role="meter"
-      aria-label={label}
-      aria-valuemin={known(low) ? low : undefined}
-      aria-valuemax={known(high) ? high : undefined}
-      aria-valuenow={!loading && known(value) ? value : undefined}
-      aria-valuetext={`${text(low)} – ${text(high)}: ${text(value)}`}
+      {...aria}
       aria-busy={loading || undefined}
       data-missing={share === null ? '' : undefined}
     >

@@ -20,7 +20,70 @@ const TARGET_ROOT = '~/src/katana/ui'
  * 有页的件，说明读页数据（gallery/registry.ts 的 PAGES.summary），这里不写第二份。
  */
 const INTERNAL = {
+  room: '占位模型（kubai 028，#319）：一个位置要放得下它会切到的每种状态，宽高取各状态的最大值（reserve）；页签选中加粗不变宽、滚动区留滚动条位置都按它算，配 fast-check 性质测试。',
+  'stable-weight':
+    '选中变粗不变宽（kubai 028）：文字外包一层，伪元素复写一份不可见的粗体字撑宽，页签切换时不推开旁边的项；读屏与 textContent 不变。',
+  'dots-wiring':
+    '把 @katana-ui/dots 接到动效驱动层（#303）：点阵场的帧由统一时钟推（定格、步进一起生效），减少动态效果跟 data-motion，换场时长缓动取令牌 gentle / hover。',
+  'motion-driver':
+    '动效驱动层（#409）：全库一个可注入的时钟（raf / manual，step / seek），anime.js 5、GSAP、dotLottie、motion 都由它推；动效令牌导出成各引擎的缓动与时长；同一属性只归一家引擎的运行时检查；减少动态效果统一落终态；轨迹测试工具。',
+  'lottie-animation':
+    'LottieAnimation（实验出口 labs）：设计师交付的 Lottie / dotLottie 矢量动画，由动效驱动层的时钟推，减少动态效果时停在最后一帧；运行时选型待定（#405）。',
+  'use-motion-frames':
+    '订统一时钟的每一帧（elapsed、dt、now）：按帧画的 fx（等高线、流体、冲击波、锁定框）不再自开 requestAnimationFrame，定格、单步、审核时间轴与减少动态效果都生效（#417）。',
+  'continuous-corners-model':
+    '连续圆角的超椭圆轮廓（|x|^n + |y|^n = 1，n = 2 是圆角矩形）、描边路径、corner-shape 的 K = log2 n 与嵌套圆角 r = max(0, R − p)，ContinuousCorners 与 LiquidGlass 用。',
+  'liquid-glass-model':
+    '液态玻璃的折射位移图（凸面高度场 → 法线 → 斯涅尔定律，最外沿等于设定的最大位移、往里单调减到 0）与着色层的最小不透明度（任意背景上文字对比度达标），LiquidGlass 用。',
+  'drag-ripple-model':
+    '拖拽重排的数：原槽位收起、按原中线算落点、落点线位置、随距离衰减的涟漪位移（A × 0.7^n），以及只挪被拖项的重排，DragRipple 用。',
+  'image-loading-model':
+    '生成图加载的九种点阵呼吸图案（亮度在 [0, 1]、按设定周期精确重复）与半调显影的网点半径（单调变大、完成时铺满），ImageLoading 用。',
+  'pixel-grow-model':
+    '像素生长的顺序：8 邻接广度优先的步数、同一步按角度、不连通块的接续，以及按步数升的五声音阶，PixelGrow 用。',
+  'book-hinge': '书页铰链的姿态：翻开角、书脊折痕、投影与背面暗化，以及翻过 90° 后的居中平移量，BookCard 用。',
+  'bubble-shape': '消息气泡的圆角、尾巴几何与弹出原点（尾尖），MessageBubble 用。',
+  'card-exit-model': '卡片离场的四种方式与收高：离场后列表总高度守恒，CardExit 用。',
+  'css-duration': '把元素上的时长令牌（--dur-*、--stagger）读成秒，JS 驱动的动效跟着主题与减少动态效果走。',
+  'depth-ring-model': '环形卡片的等角分布、吸附到最近一张与随距离单调的模糊和变暗，DepthRing 用。',
+  'dot-reveal-model': '点阵等待的环形相位与显影阈值（随时间单调下降、最后全亮），DotReveal 用。',
+  'fluid-field': '带种子的两层域扭曲噪声场与分段 smoothstep 调色，FluidGradient 用。',
+  'scroll-card-maps':
+    '五种滚动映射（stack、fan、depth、carousel、parallax）：进度到 transform 的纯函数与 WAAPI 关键帧，ScrollCards 用。',
+  shockwave: '冲击波环的半径、厚度与能量守恒衰减，ShockwaveRing 用。',
+  'stroke-draw': '描边绘入：dasharray 等于路径长度、按段错峰，IconMotionCard 用。',
+  'tactile-light': '拟物按压的光向、投影与按下位移（位移等于阴影高度差），TactilePress 用。',
+  'target-lock-model': '四角括号收拢到目标框与扫描光柱的帧数，TargetLock 用。',
+  'contour-math': '带种子的梯度噪声高度场与行进方块等高线（移植自 design-pipeline 的 contours.cjs），ContourField 用。',
+  'ground-camera': '针孔相机投影、可见地面范围与方格线位置（移植自 design-pipeline 的 camera.cjs），ChartGround 用。',
+  'segment-glyphs':
+    '七段与十四段的段表、段几何与变值差异段（七段移植自 design-pipeline 的 segments.cjs），SegmentCounter 用。',
+  'slash-bands': '45° 斜带转场的几何：错峰进度、带多边形与覆盖面积的闭式解，SlashWipe 用。',
+  'lettering-engine':
+    '几何工业字引擎（移植自 design-pipeline 的 lettering.cjs）：笔画骨架加粗、切角、字距，Lettering 与 GeometricTitle 用。',
+  lettering:
+    '几何工业字的 SVG 件（画不出的字符回退成文字），GeometricTitle 用来回退；它的文档页随 HUD 一组（#376）合并。',
+  continuity:
+    '连续性的共用小件：键盘触发的展开、切换不播过渡（keyboardInstant 在宿主上挂 data-instant，指针按下摘掉），Accordion、Collapsible、Tabs 共用。',
+  'trigger-morph':
+    'DropdownMenuContent 的 morph：量触发按钮相对菜单的位移、缩放与圆角补偿写成变量，菜单从按钮本身长出来、收起缩回按钮（useTriggerMorph、morphVars）。',
   'label-fit': 'SVG 里名字放不下时的中间截断：量字宽，保留末尾几个字，前面截成省略号（山脊图、斜率图、分层图共用）。',
+  'doc-reader-model':
+    'DocReader 的纯逻辑：从块里抽目录、按关键词找命中块、把一段字切成命中与非命中的片段（不分大小写）。',
+  'statement-model':
+    'StatementTable 的纯逻辑：科目树按先序排可见行（收起的父科目不带子孙，缺父或成环的当顶层）、同比环比的变化率（分母取绝对值）。',
+  'comps-model': 'CompsTable 的纯逻辑：中位数、按 better 方向算相对中位数的好坏与着色量程、本公司置顶的排序。',
+  'valuation-band-model':
+    'ValuationBand 的纯逻辑：正倍数的历史分位（线性插值）、按分位倍数折回价格的带线、当前倍数的分位。',
+  'command-steps':
+    'CommandPalette 的步骤页：头部句子（命令名加已选标签）、筛选框、多选清单（role=checkbox，全选三态）或调用方的内容、脚栏（已选数、返回、主操作）。',
+  'command-steps-model':
+    'CommandPalette 多步命令的纯逻辑：按输入筛选选项、勾选与全选三态、头部标签折叠、步骤退一步时选择怎么清。',
+  'calendar-events':
+    '四个日历（Calendar、DateTimeInput、DateRangePicker、TradingDatePicker）共用的可选能力：有事件的格子下画点、悬停与聚焦读出当天的事、日历脚的一行洞察。',
+  'calendar-events-model': '日历事件点与洞察的纯函数：取某天的事件、格子上的点、把一天的事件读成一句话、日期标签。',
+  'file-import-model': 'FileImport 的纯逻辑：文件类型、状态语气、清单计数、粘贴的链接是否合法。',
+  'template-library-model': 'TemplateLibrary 的纯逻辑：按标题过滤整棵树、命中字的切分、按 id 找模板。',
   'tag-input-model':
     'TagInput 的纯逻辑：草稿与粘贴的拆分（逗号、分号、换行、制表符）、判重（不分大小写）、校验与上限，以及键盘在标签之间怎么走。',
   'tag-combobox-model':
@@ -31,6 +94,8 @@ const INTERNAL = {
     '盘口三件（订单簿、深度图、成交明细）共用的十进制整数运算：价格与数量按小数位乘成整数再加减比，不经浮点累加。',
   'research-color':
     '研究报告件共用的色阶：涨跌发散色（零附近中性灰）与顺序色，周期收益表与参数曲面热力图用，只引用 token。',
+  'order-ticket-fields':
+    'OrderTicket 的 OKX 版式小件：框内带标签的输入框、框外小钮、虚下划线标签、读数行、五个停靠点的百分比滑杆。',
   'order-ticket-parts':
     'OrderTicket 与 PositionCalculator 共用的小件：买卖切换、带标签与单位的数字框、读数行、数字格式。',
   'arcade-pixel-sprites': 'ArcadePixel 的数据：5x7 点阵字形、现成精灵与把文字排成格子的纯函数。',
@@ -118,7 +183,9 @@ const INTERNAL = {
     '走势线新点追加时的延伸过场（钩子加纯函数）：旧线各点平滑走到新位置，新点从末端长出来，Sparkline、SparkTile、EquityCurve 用。',
   'live-readout':
     '读数变了闪涨跌色的外壳与取数：从已格式化的文字里取开头的数，走 live 的 useValueFlash。MetricCard、QuoteCard、PriceTag、KeyStats、Lcd、StatusBar 用。',
-  'scroll-dismiss': '非模态浮层的滚动即关：页面或装着锚点的容器把锚点滚走了就关（Popover 用）。',
+  'scroll-dismiss': '非模态浮层的滚动即关：页面或装着锚点的容器把锚点滚走了就关（Popover、DropdownMenu、Menubar 用）。',
+  'overlay-room':
+    '浮层避让共用的数与钩子：离视窗四边 16px、扣吸顶 / 吸底固定栏、离触发器 8px、限高与渐隐、跟随光标气泡换边的 24px 回差。',
   'hover-intent': '悬停意图：停一会儿才开、离开等一会儿再收、键盘聚焦立即开的钩子。',
   'code-highlight': 'CodeBlock 用的小型词法切分：注释、字符串、数字、关键字、函数、标点（纯函数，不加依赖）。',
   'date-parts':
@@ -129,6 +196,8 @@ const INTERNAL = {
   'roving-keys': '方向键、Home / End 在一组部件里走：跳过禁用项、两头回绕（UI SDK 的部件默认不跳过禁用项）。',
   'matrix-orb-model': 'MatrixOrb 的纯数学：某状态下圆盘上一点在某一时刻的亮度。',
   'step-player-model': 'StepPlayer 的纯逻辑：一步放完后是前进、循环还是结束。',
+  'toast-stack-model':
+    'ToastStack 的几何与手势判定（纯函数）：收拢与展开时每条的位置、缩放、不透明度，滑动关的距离与速度判定。',
   overlay: '浮层内容的 Portal 包装：平时挂到 body，包在 InlineOverlays 里时原地渲染（静态预览用）。',
   'hover-open': '悬停打开弹层、延迟关闭的钩子。',
   'menu-any': '同一份菜单内容既能下拉又能右键时，按种类挑对应的零件。',
@@ -148,7 +217,8 @@ const INTERNAL = {
   'task-list-model': 'TaskList 的任务形状与次序：没完成的保持原位，划完的按沉下去的先后排到底部（纯函数）。',
   'theme-selector-model': 'ThemeSelector 的键盘规则：方向键与 Home / End 移到哪一张，到头循环（纯函数）。',
   'loading-gate': 'Loading 的计时与行数量取（纯函数）。',
-  'opener-focus': '对话框与抽屉共用：关闭后把焦点还给打开前拿着它的元素。',
+  'radix-compat':
+    '浮层的 Radix 写法兼容层：asChild、onOpenAutoFocus / onCloseAutoFocus、onEscapeKeyDown 等翻成 UI SDK 的 render、initialFocus / finalFocus、onOpenChange。',
   label: 'Radix Label，Field 用它做标签（文档站在 field 页）。',
   'chart-scale':
     '分布与关系类的图（Ridgeline、SlopeChart、ConnectedScatter）共用的纯函数：线性比例尺、好看的刻度、分位数。',
@@ -215,6 +285,14 @@ function collectItems() {
       .filter((f) => /\.tsx?$/.test(f) && !/\.test\./.test(f))
       .map((f) => `src/lib/chart/chart-kit/${f}`),
   )
+  // lib/motion-driver/：动效驱动层（#409），时钟、令牌导出、各引擎的适配、归属与轨迹工具合成一项。
+  add(
+    'motion-driver',
+    'registry:lib',
+    listDir('src/lib/motion-driver')
+      .filter((f) => /\.tsx?$/.test(f) && !/\.test\./.test(f))
+      .map((f) => `src/lib/motion-driver/${f}`),
+  )
   add(
     'quant-format',
     'registry:lib',
@@ -235,6 +313,14 @@ function collectItems() {
   for (const f of listDir('src/patterns').filter(isCode)) {
     add(f.replace(/\.[^.]+$/, ''), f.endsWith('.tsx') ? 'registry:component' : 'registry:lib', [`src/patterns/${f}`])
   }
+  // #224 万能框：patterns/ 下的子目录，组件与它的纯函数合成一项一起装。
+  add(
+    'omnibox',
+    'registry:component',
+    listDir('src/patterns/omnibox')
+      .filter((f) => /\.tsx?$/.test(f) && !/\.test\./.test(f))
+      .map((f) => `src/patterns/omnibox/${f}`),
+  )
   // quotes/：行情套件（G4 从 katana、quant、patterns 收拢）：带 JSX 的是 component，纯函数（模型、涨跌三态）是 lib。
   for (const f of listDir('src/quotes').filter((f) => isCode(f) && f !== 'index.ts'))
     add(f.replace(/\.[^.]+$/, ''), f.endsWith('.tsx') ? 'registry:component' : 'registry:lib', [`src/quotes/${f}`])
@@ -274,13 +360,24 @@ function collectItems() {
       'data-grid',
       'registry:component',
       codeIn('src/blocks/data-grid')
-        .filter((f) => f !== 'column-set-tabs.tsx' && f !== 'grid-summary-row.tsx')
+        .filter(
+          (f) =>
+            f !== 'column-set-tabs.tsx' &&
+            f !== 'grid-summary-row.tsx' &&
+            f !== 'grouped-table.tsx' &&
+            f !== 'grouped-model.ts',
+        )
         .map((f) => `src/blocks/data-grid/${f}`),
     )
     // 列集标签行有自己的文档页，页的说明要有归属：单独一项，依赖 data-grid（引它的模型）。
     add('column-set-tabs', 'registry:component', ['src/blocks/data-grid/column-set-tabs.tsx'])
     // 表尾合计行也有自己的页（#77），同样单独一项。
     add('grid-summary-row', 'registry:component', ['src/blocks/data-grid/grid-summary-row.tsx'])
+    // 分组表（#260）：DataGrid 加分组，有自己的页，单独一项，依赖 data-grid。
+    add('grouped-table', 'registry:component', [
+      'src/blocks/data-grid/grouped-table.tsx',
+      'src/blocks/data-grid/grouped-model.ts',
+    ])
     add(
       'toolbar',
       'registry:component',
@@ -307,6 +404,7 @@ function collectItems() {
       'status-bar',
       'workspace-tabs',
       'news-feed',
+      'doc-reader',
       'decision-queue',
       'hypothesis-ledger',
       'system-monitor',
@@ -359,6 +457,12 @@ function collectItems() {
       'agent-tree',
       'agent-fleet',
       'agent-crew',
+      // KatanaUI #196：Agent 单次运行详情与运行列表。
+      'agent-run-detail',
+      'agent-run-list',
+      // KatanaUI #223：规则构建器（组件、行内格子、模型与文案类型合成一项）。
+      'rule-builder',
+      'agent-drawer',
       // #245 模块 2：策略入口。
       'strategy-launcher',
       'floating-window',
