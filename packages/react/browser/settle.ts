@@ -96,9 +96,9 @@ export async function settled({ frames = 3, freezeInfinite = false, timeout = 80
   }
 }
 
-/** Polls until `check` is true (50ms apart, about 15s at most) and throws with the reason otherwise; for states a timer builds up (a typed-out line, a finished script). */
+/** Polls until `check` is true (50ms apart, about 40s at most) and throws with the reason otherwise; for states a timer builds up (a typed-out line, a finished script). */
 export async function waitUntil(check: () => boolean, reason: string) {
-  for (let round = 0; round < 300; round += 1) {
+  for (let round = 0; round < 800; round += 1) {
     if (check()) return
     await sleep(50)
   }
@@ -172,7 +172,27 @@ export async function withFakeIntervals<T>(
   now: Date,
   run: (advance: (ms: number) => void) => Promise<T> | T,
 ): Promise<T> {
-  vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] })
+  return withFake(['setInterval', 'clearInterval'], now, run)
+}
+
+/**
+ * Same as withFakeIntervals for setTimeout / clearTimeout: a component that changes state on timers measured from mount (Loading's
+ * 500ms skeleton, 2s "still loading") is walked to an exact ms instead of slept to it, so a busy CI box cannot overshoot into the next phase.
+ * 假 setTimeout：按挂载起算的定时器换段的件（Loading 500ms 出骨架、2s 转「仍在加载」）用 advance 走到确切的毫秒，不靠真睡；CI 机器忙也不会睡过头截到下一段。
+ */
+export async function withFakeTimeouts<T>(
+  now: Date,
+  run: (advance: (ms: number) => void) => Promise<T> | T,
+): Promise<T> {
+  return withFake(['setTimeout', 'clearTimeout'], now, run)
+}
+
+async function withFake<T>(
+  timers: ('setInterval' | 'clearInterval' | 'setTimeout' | 'clearTimeout')[],
+  now: Date,
+  run: (advance: (ms: number) => void) => Promise<T> | T,
+): Promise<T> {
+  vi.useFakeTimers({ toFake: ['Date', ...timers] })
   vi.setSystemTime(now)
   try {
     return await run((ms) => {

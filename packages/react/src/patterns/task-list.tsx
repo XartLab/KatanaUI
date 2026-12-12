@@ -10,7 +10,6 @@ import { useState } from 'react'
 import { cn } from '../lib/cn.ts'
 import { focusRing } from '../lib/focus.ts'
 import { snappy } from '../lib/motion.ts'
-import { unit } from '../lib/spring.ts'
 import { orderTasks, type Task } from './task-list-model.ts'
 
 export type { Task } from './task-list-model.ts'
@@ -34,7 +33,7 @@ function Mark({ done }: { done: boolean }) {
         style={{ transformBox: 'view-box', transformOrigin: '12px 12px' }}
         initial={false}
         animate={{ scale: done ? 1 : 0 }}
-        transition={unit(snappy)}
+        transition={snappy}
       />
       <motion.path
         d="M7.6 12.6 10.6 15.4 16.4 9"
@@ -45,7 +44,7 @@ function Mark({ done }: { done: boolean }) {
         strokeLinejoin="round"
         initial={false}
         animate={{ pathLength: done ? 1 : 0, opacity: done ? 1 : 0 }}
-        transition={unit(snappy)}
+        transition={snappy}
       />
     </svg>
   )
@@ -72,8 +71,9 @@ function TaskRow({
       data-state={done ? 'checked' : 'unchecked'}
       onClick={() => onToggle(!done)}
       className={cn(
+        'k-press',
         'flex w-full cursor-pointer items-start gap-2.5 k-mat-inset px-3 py-2 text-left',
-        'transition-colors duration-[120ms] hover:bg-surface-3 active:bg-surface-3',
+        'transition-colors duration-(--dur-hover) ease-(--ease-hover) hover:bg-surface-3 active:bg-surface-3',
         focusRing,
       )}
     >
@@ -81,7 +81,10 @@ function TaskRow({
       <span className="k-text-body min-w-0 flex-1 leading-5">
         <motion.span
           data-slot="task-list-label"
-          className={cn('transition-colors duration-[200ms]', done ? 'text-ink-3' : 'text-ink')}
+          className={cn(
+            'transition-colors duration-(--dur-hover) ease-(--ease-hover)',
+            done ? 'text-ink-3' : 'text-ink',
+          )}
           style={{
             backgroundImage: 'linear-gradient(currentColor, currentColor)',
             backgroundRepeat: 'no-repeat',

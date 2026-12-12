@@ -6,6 +6,7 @@ import { useContext, type ComponentProps } from 'react'
 import { MenuKindContext } from './menu-kind.ts'
 import { cn } from '../lib/cn.ts'
 import { OverlayPortal } from '../lib/overlay.tsx'
+import { useTriggerMorph } from '../lib/trigger-morph.ts'
 import {
   MENU_SIDE_OFFSET,
   MenuCheckColumn,
@@ -42,19 +43,31 @@ function DropdownMenuTrigger({ ...props }: ComponentProps<typeof DropdownMenuPri
   return <DropdownMenuPrimitive.Trigger data-slot="dropdown-menu-trigger" {...props} />
 }
 
+/**
+ * morph：菜单从触发按钮本身长出来、盖住按钮，收起时缩回按钮（图标按钮展开成菜单，theme/continuity.css、lib/trigger-morph.ts）。
+ * 给工具条上的单个图标按钮用；带文字的按钮、表格里一排的按钮照常从下面弹出。
+ */
 function DropdownMenuContent({
   className,
   sideOffset = MENU_SIDE_OFFSET,
+  morph = false,
   ...props
-}: ComponentProps<typeof DropdownMenuPrimitive.Content>) {
-  const cascade = useCascade(props)
+}: ComponentProps<typeof DropdownMenuPrimitive.Content> & {
+  /** Grow the menu out of its trigger button (covering it) and shrink it back on close, instead of popping up beside it. */
+  morph?: boolean
+}) {
+  const shape = useTriggerMorph(morph)
+  const cascade = useCascade(props, shape.ref)
   return (
-    <OverlayPortal portal={DropdownMenuPrimitive.Portal}>
-      <MenuKindContext value="dropdown">
-        <CascadeContext value={cascade.controller}>
+    // 两个上下文包在 Portal 外面：Radix 菜单的 Portal 用 Presence 包着它的直接子元素等退场动画（asChild 把 ref 挂到子元素上），
+    // 子元素要是上下文 Provider 就挂不上 ref，Presence 量不到动画、收起时当场卸载，退场动画从来没播过（连续性审查 2026-12-06 实测）。
+    <MenuKindContext value="dropdown">
+      <CascadeContext value={cascade.controller}>
+        <OverlayPortal portal={DropdownMenuPrimitive.Portal}>
           <DropdownMenuPrimitive.Content
             data-slot="dropdown-menu-content"
-            sideOffset={sideOffset}
+            data-morph={morph ? '' : undefined}
+            sideOffset={shape.sideOffset ?? sideOffset}
             className={cn(menuContainerClass, className)}
             {...(props['aria-label'] ? { 'aria-labelledby': undefined } : {})}
             // role="presentation" 的容器（里面另有 role=menu 的列表，面板目录）不能带 aria-orientation（axe aria-allowed-attr）。
@@ -63,9 +76,9 @@ function DropdownMenuContent({
             {...cascade.contentProps}
             onCloseAutoFocus={keepMovedFocus(props.onCloseAutoFocus)}
           />
-        </CascadeContext>
-      </MenuKindContext>
-    </OverlayPortal>
+        </OverlayPortal>
+      </CascadeContext>
+    </MenuKindContext>
   )
 }
 

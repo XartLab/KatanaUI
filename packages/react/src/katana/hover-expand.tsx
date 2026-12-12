@@ -7,9 +7,10 @@ import { motion } from 'motion/react'
 import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { cn } from '../lib/cn.ts'
 import { focusRing } from '../lib/focus.ts'
+import { snappy } from '../lib/motion.ts'
 
-// 弹簧参数来自 SmoothUI hover-expand：bounce 0.1、0.25 秒。
-const SPRING = { type: 'spring' as const, bounce: 0.1, duration: 0.25 }
+// 原件是 bounce 0.1、0.25 秒的弹簧，收归 snappy 令牌曲线（#415）。
+const SPRING = snappy
 const DEFAULT_EXPANDED_FLEX = 4
 const DEFAULT_COLLAPSED_FLEX = 1
 // 收起面板里的标题竖排：旋转 -90 度。

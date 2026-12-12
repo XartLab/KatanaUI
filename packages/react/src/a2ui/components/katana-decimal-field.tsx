@@ -42,7 +42,7 @@ export const KatanaDecimalFieldApi = {
       readOnly: CommonSchemas.DynamicBoolean.describe(
         'When true the text can be selected and copied but not changed.',
       ).optional(),
-      checks: CommonSchemas.Checkable.shape.checks,
+      '@checks': CommonSchemas.Checkable.shape['@checks'],
       weight: weightSchema,
     })
     .strict(),
@@ -67,7 +67,7 @@ export const KatanaDecimalField = createComponentImplementation(KatanaDecimalFie
           disabled={props.disabled === true}
           readOnly={props.readOnly === true}
         />
-        {errors.length > 0 ? <FieldError>{errors.join(' ')}</FieldError> : null}
+        <FieldError>{errors.join(' ')}</FieldError>
       </Field>
     </Cell>
   )

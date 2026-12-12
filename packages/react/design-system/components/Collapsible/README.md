@@ -8,11 +8,22 @@
 
 ### Collapsible
 
-其余属性透传给 Radix Collapsible.Root。
+其余属性透传给 UI SDK Collapsible。
+
+| 属性 | 类型 | 默认 | 说明 |
+| --- | --- | --- | --- |
+| `as` | `ElementType` | `'div'` | Element the root renders (default div; li inside a tree). |
+| `slot` | `string` | `'collapsible'` | data-slot of the root (default collapsible). |
 
 ### CollapsibleTrigger / CollapsibleContent
 
-标题行（带箭头）与展开的内容，透传 Radix 同名部件。
+标题行（带箭头）与展开的内容，透传 UI SDK 同名部件。
+
+| 属性 | 类型 | 默认 | 说明 |
+| --- | --- | --- | --- |
+| `children` | `ReactNode` | — | The heading's content. |
+| `bare` | `boolean` | `false` | No styles and no chevron of its own: the caller draws the trigger (keeps aria and keyboard-instant). |
+| `slot` | `string` | `'collapsible-trigger'` | data-slot of a bare trigger (default collapsible-trigger); lets a component keep its own slot name. |
 
 ## Usage
 

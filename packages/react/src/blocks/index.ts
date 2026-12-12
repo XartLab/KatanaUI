@@ -88,7 +88,23 @@ export type {
   WatchRow,
 } from './hypothesis-ledger/hypothesis-ledger-model.ts'
 export { NewsFeed, type NewsFeedLabels, type NewsFeedProps } from './news-feed/news-feed.tsx'
-export type { NewsFacet, NewsItem, NewsSymbol } from './news-feed/news-feed-model.ts'
+export type {
+  NewsFacet,
+  NewsFilter,
+  NewsGroup,
+  NewsItem,
+  NewsSymbol,
+  NewsTag,
+  NewsTagTone,
+} from './news-feed/news-feed-model.ts'
+export type { NewsEndLabels, NewsEndState } from './news-feed/news-end.tsx'
+export {
+  DocReader,
+  type DocBlock,
+  type DocOutlineItem,
+  type DocReaderLabels,
+  type DocReaderProps,
+} from './doc-reader/doc-reader.tsx'
 export {
   NewsReader,
   NewsSymbolChip,
@@ -487,7 +503,12 @@ export {
   type OrderBookMode,
   type OrderBookProps,
 } from './order-book/order-book.tsx'
-export { DepthChart, type DepthChartLabels, type DepthChartProps } from './depth-chart/depth-chart.tsx'
+export {
+  DepthChart,
+  type DepthChartLabels,
+  type DepthChartProps,
+  type DepthMarker,
+} from './depth-chart/depth-chart.tsx'
 export {
   TradeTape,
   type Trade,
@@ -639,6 +660,26 @@ export {
   type CrewStatus,
   type CrewSteer,
 } from './agent-crew/crew-model.ts'
+// 投研三件里的两张表（KATANAview #2395）：财务报表表、同业对比表，是 DataGrid 的预设，跟 DataGrid 同一出口。
+export {
+  StatementTable,
+  type StatementItem,
+  type StatementItemKind,
+  type StatementMode,
+  type StatementPeriod,
+  type StatementTableLabels,
+  type StatementTableProps,
+  type StatementValue,
+  type StatementValues,
+} from '../quant/statement-table.tsx'
+export {
+  CompsTable,
+  type CompsBetter,
+  type CompsMetric,
+  type CompsRow,
+  type CompsTableLabels,
+  type CompsTableProps,
+} from '../quant/comps-table.tsx'
 // Agent 单次运行详情与运行列表（KatanaUI #196）：借 Jamie Merrill 的 Agent workflow / tracker 的信息结构与交互。
 export {
   AgentRunDetail,

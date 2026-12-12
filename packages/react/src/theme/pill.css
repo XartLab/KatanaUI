@@ -17,11 +17,7 @@
   line-height: 1;
   white-space: nowrap;
   vertical-align: middle;
-  transition:
-    color var(--dur-hover) var(--ease-hover),
-    background-color var(--dur-hover) var(--ease-hover),
-    border-color var(--dur-hover) var(--ease-hover),
-    scale var(--dur-hover) var(--ease-hover);
+  /* 过渡与按下（整颗一起下沉 2px）在共用的 theme/press.css：.k-pill 是 k-press-host，可按的主体带 data-press-trigger。 */
 }
 .k-pill[data-size='sm'] {
   height: 20px;
@@ -69,9 +65,6 @@ button.k-pill-main {
 .k-pill:has(> button.k-pill-main:hover:not(:disabled)) {
   background: var(--k-actionable-background-hover);
   color: var(--k-content-primary-foreground);
-}
-.k-pill:has(> button.k-pill-main:active:not(:disabled)) {
-  scale: 0.96;
 }
 .k-pill[data-selected] {
   border-color: transparent;

@@ -1,0 +1,1124 @@
+// 自动生成（scripts/api-report.mjs）：公开接口快照，不手改。接口变了跑 pnpm api 更新，并在 CHANGELOG 写给用户看的说明。
+import { AUCTION_CANCEL_CUTOFF, AUCTION_FROM, AUCTION_TO, AuctionBarLabels, AuctionPoint, AuctionStepLabels, AuctionStepPoint, AuctionSummary, BOARD_LIMIT_PERCENT, BoardKind, BoardMarkLabels, CN_AXIS_MINUTES, CN_LATE_FROM, CN_SESSIONS, CnAmountSize, CnAmountUnits, CnLabels, CnPhase, CnSessionKey, FlowRaceLabels, LIMIT_STATUS_ORDER, LimitStatusKey, LimitStatusLabels, LimitStatusValue, MiniKCardLabels, MoveFeedLabels, PulseLabels, RangeScrubberLabels, SeatTableLabels, SentimentLabels, SessionLabels, StreakLabels, StreakValue, ThemeCardLabels, ThresholdGapLabels, ThresholdGapState, TimelineLabels, TradingDatePickerLabels, VolumeBar, auctionSteps, auctionSummary, auctionX, boardKindOf, cnAxisPosition, cnLabelsZh, cnPhaseOf, cnTradingMinutesBetween, formatClock, formatCnAmount, limitStatusText, limitStatusTone, normalizeLimitStatus, normalizeStreak, parseClock, priceDomain, stepPath, streakLevel, streakSortKey, streakText, thresholdGap, thresholdState, volumeBars } from "./_shared/format.js";
+import { ReactNode } from "react";
+import { DistributionBarsProps } from "./_shared/distribution-bars.js";
+/** 一个读数：数，或取不到（null / undefined），或带原因的数。 */
+type CnValue = number | null | undefined | {
+  value: number | null | undefined;
+  reason?: string;
+};
+/** 拆成数与原因；非有限数当作取不到。 */
+export declare function readCnValue(input: CnValue): {
+  value: number | null;
+  reason: string | undefined;
+};
+type StreakBadgeProps = {
+  /**
+   * Boards in a row (1 is the first board); a number, or an object with days, yesterday's boards and a reason. Null or missing means unavailable.
+   * 连板数：数字，或带天数、昨日板数、原因的对象；空是取不到。
+   */
+  streak: number | StreakValue | null | undefined;
+  /**
+   * Writes first board, N boards or N days M boards; `promotion` writes the promotion form (one-to-two) when the previous boards are known.
+   * 板数写法（首板 / 2板 / 5天3板），或晋级口径（一进二）。
+   */
+  form?: 'boards' | 'promotion';
+  /**
+   * Text pack; the Simplified Chinese default is used when omitted.
+   * 文案；不传用简体中文默认。
+   */
+  labels?: StreakLabels;
+  /** Extra class names. */
+  className?: string;
+};
+export declare function StreakBadge({ streak, form, labels, className }: StreakBadgeProps): import("react").JSX.Element;
+type LimitStatusProps = {
+  /**
+   * The status key, or an object with the seal amount (yuan) and a reason; null status means unavailable.
+   * 状态，或带封单额（元）与原因的对象；status 为 null 是取不到。
+   */
+  status: LimitStatusValue | null | undefined;
+  /**
+   * Text pack; the Simplified Chinese default is used when omitted.
+   * 文案；不传用简体中文默认。
+   */
+  labels?: LimitStatusLabels;
+  /** Extra class names. */
+  className?: string;
+};
+export declare function LimitStatus({ status, labels, className }: LimitStatusProps): import("react").JSX.Element;
+type BoardMarkProps = {
+  /**
+   * The board; null or missing means unavailable.
+   * 板块；空是取不到。
+   */
+  kind: BoardKind | null | undefined;
+  /**
+   * Writes the price-limit width (and nothing for the main board), the board name, or both.
+   * cm 写涨跌幅限制（主板不画），name 写板块名，both 都写。
+   */
+  display?: 'cm' | 'name' | 'both';
+  /**
+   * Text pack; the Simplified Chinese default is used when omitted.
+   * 文案；不传用简体中文默认。
+   */
+  labels?: BoardMarkLabels;
+  /** Extra class names. */
+  className?: string;
+};
+export declare function BoardMark({ kind, display, labels, className }: BoardMarkProps): import("react").JSX.Element | null;
+type ThemeMember = {
+  code: string;
+  name: string;
+  /** 涨停（首次封板）时刻，「09:36」；取不到写 —。 */
+  time?: string | null;
+  streak?: number | StreakValue | null;
+  /**
+   * Intraday line of this member, oldest first; fewer than two points draws a dash.
+   * 这只票当天的分时走势（一列数，从早到晚）；不到两个点写「—」。这张卡里有成员给了才多这一列。
+   */
+  spark?: readonly number[] | null;
+};
+type ThemeCatalyst = {
+  text: string;
+  source?: string;
+};
+type ThemeCardData = {
+  /** Stable key of the theme. */
+  key: string;
+  /** Theme name. */
+  name: string;
+  /**
+   * Number of limit-up stocks; counted from the members when omitted, null writes a dash.
+   * 涨停家数；不给就数成员；null 写「—」。
+   */
+  limitUpCount?: number | null;
+  /**
+   * Highest board; taken from the members when omitted, and nothing is drawn below two boards.
+   * 最高几板；不给就取成员里的最高板；两板以下不画胶囊。
+   */
+  highestBoard?: number | null;
+  /**
+   * The catalyst line with its source; null or empty writes a dash.
+   * 催化：一句话与来源；null 或空写「—」。
+   */
+  catalyst?: ThemeCatalyst | null;
+  /**
+   * Why the catalyst is unavailable (shown on hover).
+   * 催化取不到的原因（悬停）。
+   */
+  catalystReason?: string;
+  /**
+   * Turnover value of the theme in CNY; draws an amount row with a bar when given, null writes a dash.
+   * 题材成交额（元）；给了就画「成交 x 亿」一行加一根条，null 写「—」，不给不画这一行。
+   */
+  amount?: number | null;
+  /** Member stocks in display order. */
+  members: readonly ThemeMember[];
+};
+type ThemeCardProps = {
+  /**
+   * The theme to show: name, counts, catalyst and members.
+   * 这张卡的题材：名称、家数、催化与成员。
+   */
+  theme: ThemeCardData;
+  /**
+   * Position number shown before the name (written 01, 02…); omit for none.
+   * 序号（写成 01、02…）；不给就不画。
+   */
+  index?: number;
+  /**
+   * Whether this card is the picked one: outlined, and its head button reads as pressed.
+   * 这张卡是不是选中的：描边加底色，卡头按钮读作按下。
+   */
+  selected?: boolean;
+  /**
+   * Called with the theme key when the card head is picked; with it the head (index and name) is a button.
+   * 点卡头的回调（题材 key）；给了卡头（序号与题材名）就是按钮。再点选中的卡也会调，取消选中由调用方决定。
+   */
+  onSelect?: (key: string) => void;
+  /**
+   * Length of the amount bar, 0 to 1: this card's amount over the largest in the row. ThemeCards fills it in.
+   * 成交额条的长度（0 到 1）：这张卡的成交额 ÷ 这一排里最大的；ThemeCards 会算好传进来，单张卡不给就画满。
+   */
+  amountShare?: number;
+  /**
+   * Called by the footer button with the theme key; without it the footer is plain text.
+   * 卡脚按钮的回调（题材 key）；不给卡脚就是普通文字。
+   */
+  onOpen?: (key: string) => void;
+  /**
+   * Called when a member row is picked; without it the rows are plain.
+   * 点成员行的回调；不给成员行就是普通行。
+   */
+  onSelectMember?: (member: ThemeMember, theme: ThemeCardData) => void;
+  /**
+   * Text pack; the Simplified Chinese default is used when omitted.
+   * 文案；不传用简体中文默认。
+   */
+  labels?: ThemeCardLabels;
+  /** Extra class names. */
+  className?: string;
+};
+/** 题材卡里的数：涨停家数（不给就数成员）与最高板（不给就取成员里最高的，两板以下返回 null 不画胶囊）。纯函数。 */
+export declare function themeCardFigures(theme: ThemeCardData): {
+  count: number | null;
+  highest: number | null;
+};
+/** 成交额条画多长（百分数，0 到 100）：没有成交额是 0；没给占比画满；占比收在 0 到 1 之间。纯函数。 */
+export declare function amountBarPercent(amount: number | null | undefined, share: number | undefined): number;
+export declare function ThemeCard({ theme, index, selected, onSelect, amountShare, onOpen, onSelectMember, labels, className }: ThemeCardProps): import("react").JSX.Element;
+type ThemeCardsProps = {
+  /**
+   * The themes in display order; the caller sorts (by limit-up count, time, boards or change).
+   * 题材，按显示次序；排序由调用方排（涨停家数、时间、连板、涨幅）。
+   */
+  themes: readonly ThemeCardData[];
+  /**
+   * Key of the picked theme; that card is outlined. Null or omitted picks none.
+   * 选中的题材 key：那张卡描边；null 或不给就是都没选。
+   */
+  selectedKey?: string | null;
+  /**
+   * Called with the theme key when a card head is picked; with it every card head is a button.
+   * 点卡头的回调（题材 key）；给了每张卡的卡头都是按钮。
+   */
+  onSelect?: (key: string) => void;
+  /**
+   * Called by each card's footer button with the theme key.
+   * 每张卡卡脚按钮的回调（题材 key）。
+   */
+  onOpen?: (key: string) => void;
+  /**
+   * Called when a member row is picked.
+   * 点成员行的回调。
+   */
+  onSelectMember?: (member: ThemeMember, theme: ThemeCardData) => void;
+  /**
+   * Text pack shared by the cards; the Simplified Chinese default is used when omitted.
+   * 每张卡共用的文案；不传用简体中文默认。
+   */
+  labels?: ThemeCardLabels;
+  /** Extra class names. */
+  className?: string;
+};
+/** 多张题材卡横排：一行排不下就横向滚动，卡宽不加固定值（最窄 220px，有空就均分）。 */
+export declare function ThemeCards({ themes, selectedKey, onSelect, onOpen, onSelectMember, labels, className }: ThemeCardsProps): import("react").JSX.Element;
+type MarketPulseCounts = {
+  /** Number of rising stocks. */
+  rising: CnValue;
+  /** Number of falling stocks. */
+  falling: CnValue;
+  /** Number of limit-up stocks. */
+  limitUp: CnValue;
+  /** Number of limit-down stocks. */
+  limitDown: CnValue;
+  /** Number of flat stocks. */
+  flat: CnValue;
+};
+/** 小字读数：涨停数、金额（元）、板数都是数；取不到写 undefined、null 或带原因的对象。 */
+type MarketPulseReadings = {
+  /** Limit-up stocks excluding ST, in the pool. */
+  nonStLimitUp?: CnValue;
+  /** Stocks that touched the limit and opened. */
+  broken?: CnValue;
+  /** The highest board count. */
+  highestBoard?: CnValue;
+  /** Turnover of the limit-up stocks, in yuan. */
+  limitUpAmount?: CnValue;
+  /** Estimated seal amount of the limit-up stocks, in yuan. */
+  sealEstimate?: CnValue;
+  /** Yesterday's limit-up count. */
+  yesterdayLimitUp?: CnValue;
+  /** Yesterday's limit-down count. */
+  yesterdayLimitDown?: CnValue;
+  /** Yesterday's broken-limit count. */
+  yesterdayBroken?: CnValue;
+  /** Turnover of both markets, in yuan. */
+  turnover?: CnValue;
+  /** Forecast turnover of both markets, in yuan. */
+  turnoverForecast?: CnValue;
+  /** Main-force net inflow, in yuan (signed). */
+  mainNetInflow?: CnValue;
+};
+type MarketPulseProps = {
+  /**
+   * The five big counts: rising, falling, limit-up, limit-down and flat.
+   * 五个大数：上涨、下跌、涨停、跌停、平盘家数。
+   */
+  counts: MarketPulseCounts;
+  /**
+   * The small readings under the counts; a missing one is written as a dash with its reason on hover.
+   * 大数下面的小字读数；缺的写「—」，原因放悬停。
+   */
+  readings?: MarketPulseReadings;
+  /**
+   * Share of rising stocks (0 to 1) for the half-dial; worked out from the counts when omitted, null writes a dash.
+   * 上涨占比（0 到 1），半圆表盘用；不给就由三个家数算，null 写「—」。
+   */
+  share?: number | null;
+  /**
+   * A caller-written note after the yesterday readings (the basis date, for example).
+   * 昨日读数后面的一句说明（例如基准日），由调用方写。
+   */
+  basis?: ReactNode;
+  /**
+   * The change distribution on the right; leave it out to draw none.
+   * 最右的涨跌分布柱；不给就不画。
+   */
+  distribution?: Pick<DistributionBarsProps, 'bins' | 'totals' | 'formatCount' | 'empty'>;
+  /**
+   * Text pack; the Simplified Chinese default is used when omitted.
+   * 文案；不传用简体中文默认。
+   */
+  labels?: PulseLabels;
+  /** Extra class names. */
+  className?: string;
+};
+/** 上涨占比：上涨 /（上涨 + 下跌 + 平盘）；任何一个取不到、总数不是正数就是 null。纯函数。 */
+export declare function pulseShare(counts: MarketPulseCounts): number | null;
+/** 半圆表盘的弧：从左端到占比对应的点，占比 0 到 1。纯函数。 */
+export declare function dialArc(share: number): string;
+export declare function MarketPulse({ counts, readings, share, basis, distribution, labels, className }: MarketPulseProps): import("react").JSX.Element;
+type TimelineItem = {
+  /** Stock code, unique within the timeline. */
+  code: string;
+  /** Stock name. */
+  name: string;
+  /**
+   * First-seal time ("09:31" or "09:31:05"); one that is missing or outside trading hours is left off the axis.
+   * 首次封板时刻；取不到或不在交易时间内的不上轴。
+   */
+  time?: string | null;
+  /** Boards in a row, shown as a StreakBadge. */
+  streak?: number | StreakValue | null;
+  /** Themes of the stock; the first is written on the card and the filter chips use all of them. */
+  themes?: readonly string[];
+  /** Turnover in yuan (written in wan or yi); a dash when unavailable. */
+  amount?: number | null;
+  /** Board kind; a mark is drawn for the 20cm and 30cm boards and ST. */
+  board?: BoardKind | null;
+};
+type TimelineOrder = 'latest' | 'earliest';
+type TimelineStation = {
+  /** 「14:49」，也是站点的 key。 */
+  key: string;
+  /** 自 0 点起的整分钟数。 */
+  minutes: number;
+  phase: CnPhase;
+  /** 这一分钟封板的票，按封板的先后（含秒）排。 */
+  items: TimelineItem[];
+};
+/** 站点：同一分钟封板的票并成一站；按时刻排（latest 最新在前，earliest 最早在前）。没有封板时刻、不在交易时间内的票放 untimed，不上轴。纯函数。 */
+export declare function groupStations(items: readonly TimelineItem[], order: TimelineOrder): {
+  stations: TimelineStation[];
+  untimed: TimelineItem[];
+};
+/** 各时段的站数与只数（只算上了轴的）。四个时段都在，没有的是 0。纯函数。 */
+export declare function phaseSummary(stations: readonly TimelineStation[]): Record<CnPhase, {
+  stations: number;
+  stocks: number;
+}>;
+/** 题材 chip：按票数从多到少（同数按首次出现的先后）；一只票的每个题材各算一次。纯函数。 */
+export declare function themeCounts(items: readonly TimelineItem[]): {
+  name: string;
+  count: number;
+}[];
+/** 按题材筛：null 是全部。纯函数。 */
+export declare const filterByTheme: (items: readonly TimelineItem[], theme: string | null) => TimelineItem[];
+type SnakeRow<T> = {
+  /** 第几行，从 1 数。 */
+  index: number;
+  /** 这一行的流向：奇数行从左往右，偶数行从右往左（蛇形）。 */
+  flow: 'ltr' | 'rtl';
+  /** 按序列次序（流向的先后）排的站点。 */
+  sequence: T[];
+  /** 按屏幕从左到右的次序排的站点（rtl 行是序列反过来）。 */
+  display: T[];
+};
+/** 蛇形分行：每行 perRow 个站点，奇数行左到右、偶数行右到左。perRow 小于 1 当 1。纯函数。 */
+export declare function snakeRows<T>(stations: readonly T[], perRow: number): SnakeRow<T>[];
+type LimitUpTimelineProps = {
+  /**
+   * The limit-up stocks with their first-seal time; the timeline groups them by minute.
+   * 涨停的票与首次封板时刻；时间线按分钟聚合。
+   */
+  items: readonly TimelineItem[];
+  /**
+   * Sort order (controlled): latest first or earliest first.
+   * 排序（受控）：最新在前 / 最早在前。
+   */
+  order?: TimelineOrder;
+  /**
+   * Initial sort order when uncontrolled; latest first by default.
+   * 不受控时的初始排序；默认最新在前。
+   */
+  defaultOrder?: TimelineOrder;
+  /**
+   * Called with the new order.
+   * 排序变化时的回调。
+   */
+  onOrderChange?: (order: TimelineOrder) => void;
+  /**
+   * The theme filter (controlled); null means all themes.
+   * 题材筛选（受控）；null 是全部。
+   */
+  theme?: string | null;
+  /**
+   * Initial theme filter when uncontrolled; all themes by default.
+   * 不受控时的初始题材筛选；默认全部。
+   */
+  defaultTheme?: string | null;
+  /**
+   * Called with the new theme filter.
+   * 题材筛选变化时的回调。
+   */
+  onThemeChange?: (theme: string | null) => void;
+  /**
+   * Upper limit of stations in one row of the snake; the row count follows the container width (each station needs at least 136px) and never exceeds it. 12 by default.
+   * 蛇形一行最多放几站；实际站数跟着容器宽度走（每站最少 136px），不超过它；默认 12。
+   */
+  perRow?: number;
+  /**
+   * Called when a stock card is picked; without it the cards are plain.
+   * 点个股小卡的回调；不给小卡就是普通块。
+   */
+  onSelect?: (item: TimelineItem) => void;
+  /**
+   * Text pack; the Simplified Chinese default is used when omitted.
+   * 文案；不传用简体中文默认。
+   */
+  labels?: TimelineLabels;
+  /** Extra class names. */
+  className?: string;
+};
+export declare function LimitUpTimeline({ items, order: orderProp, defaultOrder, onOrderChange, theme: themeProp, defaultTheme, onThemeChange, perRow, onSelect, labels, className }: LimitUpTimelineProps): import("react").JSX.Element;
+/** 今日或昨日的四项统计：涨停、跌停、开板是家数，封率是百分数（62.5 就是 62.5%）。 */
+type SentimentStats = {
+  /** Limit-up count. */
+  limitUp?: CnValue;
+  /** Limit-down count. */
+  limitDown?: CnValue;
+  /** Seal rate as a percentage (62.5 means 62.5%). */
+  sealRate?: CnValue;
+  /** Count of stocks that touched the limit and opened. */
+  broken?: CnValue;
+};
+/** 往日的一天：刻度的悬停提示写 label（「12-04」），分数 0 到 100，null 是那天没算出来（不画）。 */
+type SentimentPastDay = {
+  /** Date text shown on hover. 悬停写的日期。 */
+  label: string;
+  /** Score from 0 to 100; null draws no tick. 分数，null 不画。 */
+  score: number | null;
+};
+/** 色带下面的一个小读数：名字、写好的数、单位小字；tone 给涨跌色（跟 data-updown），不给是主文字色。 */
+type SentimentReadout = {
+  /** Stable id. */
+  id: string;
+  /** Name above the figure. 名字。 */
+  label: string;
+  /** The figure, already written. 写好的数。 */
+  value: ReactNode;
+  /** Small unit after the figure. 单位小字。 */
+  unit?: string;
+  /** Up or down colour (follows data-updown); primary text colour when omitted. 涨跌色。 */
+  tone?: 'up' | 'down';
+};
+type SentimentGaugeProps = {
+  /**
+   * The score from 0 to 100; null or missing writes a dash.
+   * 评分 0 到 100；空写「—」。
+   */
+  score: number | null | undefined;
+  /**
+   * Why the score is unavailable (shown on hover).
+   * 评分取不到的原因（悬停）。
+   */
+  reason?: string;
+  /**
+   * A caller-written line about how the score is made, such as its basis and whether it is calibrated.
+   * 评分口径的说明，由调用方写（评分怎么算、有没有历史校准）。
+   */
+  basis?: ReactNode;
+  /**
+   * Today's figures for the comparison; leave both sides out to draw no comparison.
+   * 今日的数，用于今昨对比；两边都不给就不画对比。
+   */
+  today?: SentimentStats;
+  /**
+   * Yesterday's figures for the comparison.
+   * 昨日的数。
+   */
+  yesterday?: SentimentStats;
+  /**
+   * Past days, oldest first (today excluded), drawn as thin ticks above the band; older ticks are fainter.
+   * 往日的分数，从旧到新（不含今天），画成色带上方的细刻度，越早越淡。
+   */
+  history?: readonly SentimentPastDay[];
+  /**
+   * Accessible sentence of the past ticks, written by the caller; give it together with history.
+   * 往日刻度的读屏句（调用方写，如「近 5 日 31、38、45、52、57」）；给了 history 要给。
+   */
+  historyLabel?: string;
+  /**
+   * A row of small readouts under the band (counts such as big losers, big winners, pressure height).
+   * 色带下面一排小读数（大面、大肉、压力高度这类）。
+   */
+  readouts?: readonly SentimentReadout[];
+  /**
+   * Draw its own background and border (default true); false when it sits inside a panel.
+   * 画自己的底色与描边（默认画）；放进面板时传 false，不套卡。
+   */
+  framed?: boolean;
+  /**
+   * Text pack; the Simplified Chinese default is used when omitted.
+   * 文案；不传用简体中文默认。
+   */
+  labels?: SentimentLabels;
+  /** Extra class names. */
+  className?: string;
+};
+/** 档位 0 到 4（冰点…高潮），每档 20 分，100 分落在最高档；越界按边算；不是有限数返回 null。纯函数。 */
+export declare function sentimentLevel(score: number | null | undefined): 0 | 1 | 2 | 3 | 4 | null;
+export declare function SentimentGauge({ score, reason, basis, today, yesterday, history, historyLabel, readouts, framed, labels, className }: SentimentGaugeProps): import("react").JSX.Element;
+type AuctionStepProps = {
+  /**
+   * Auction points between 09:15 and 09:25 (matched price and optionally matched volume); order does not matter, points outside the window are dropped.
+   * 竞价点（时刻、撮合价、匹配量）；次序随意，不在 09:15–09:25 的点丢掉。
+   */
+  points: readonly AuctionPoint[];
+  /**
+   * Previous close for the dashed reference line, the change readout and the up / down tone; omit to draw none of them.
+   * 昨收：画参考线、算涨跌幅、定着色；不给就都没有。
+   */
+  prevClose?: number | null;
+  /**
+   * Digits of the price readout; 2 by default.
+   * 价格读数的小数位；默认 2。
+   */
+  digits?: number;
+  /**
+   * Chart height in px; 96 by default.
+   * 图高（px）；默认 96。
+   */
+  height?: number;
+  /**
+   * Text pack; the Simplified Chinese default is used when omitted.
+   * 文案；不传用简体中文默认。
+   */
+  labels?: AuctionStepLabels;
+  /** Extra class names. */
+  className?: string;
+};
+export declare function AuctionStep({ points, prevClose, digits, height, labels, className }: AuctionStepProps): import("react").JSX.Element;
+type AuctionStepSparkProps = {
+  /** Auction points; same as AuctionStep. 竞价点。 */
+  points: readonly AuctionPoint[] | null | undefined;
+  /** Previous close for the tone; omit for a neutral line. 昨收：定着色。 */
+  prevClose?: number | null;
+  /** Width in px; 64 by default. 宽（px）；默认 64。 */
+  width?: number;
+  /** Height in px; 16 by default. 高（px）；默认 16。 */
+  height?: number;
+  /** Extra class names. */
+  className?: string;
+};
+/** 迷你台阶：只画线（没有量柱与读数），16px 高放得进表格行；点不够、画不出时写「—」。 */
+export declare function AuctionStepSpark({ points, prevClose, width, height, className }: AuctionStepSparkProps): import("react").JSX.Element;
+type Seat = {
+  /** Seat name (a brokerage branch or the institutional seat). */
+  name: string;
+  /**
+   * Hot-money tag of the seat, written by the caller; leave it out for unknown seats.
+   * 游资标签，由调用方给；不认识的席位不给。
+   */
+  tag?: string;
+  /** Amount bought in yuan; null when unavailable. */
+  buy?: number | null;
+  /** Amount sold in yuan; null when unavailable. */
+  sell?: number | null;
+};
+type SeatSide = 'buy' | 'sell';
+/**
+ * 取某一侧金额最大的前 limit 个席位（默认 5）：买入侧按买入额从大到小，卖出侧按卖出额从大到小；
+ * 该侧金额取不到的席位排在最后（不丢，不当 0）；同额保持传入次序。
+ */
+export declare function rankSeats(seats: readonly Seat[], side: SeatSide, limit?: number): Seat[];
+/** 一个席位的净额 = 买入 − 卖出；任一方取不到就是 null（不拿 0 凑）。 */
+export declare function seatNet(seat: Seat): number | null;
+/** 一侧席位某一列的合计：全部取不到是 null，部分取不到只加有的。 */
+export declare function seatTotal(seats: readonly Seat[], field: SeatSide | 'net'): number | null;
+/** 金额的方向：正涨、负跌、零或取不到是 flat。 */
+export declare const amountTone: (value: number | null) => 'up' | 'down' | 'flat';
+type SeatTableProps = {
+  /**
+   * Seats that bought, in any order; the table keeps the top `limit` by buy amount.
+   * 买入侧的席位（次序随意）；表里按买入额取前 limit 个。
+   */
+  buy: readonly Seat[];
+  /**
+   * Seats that sold, in any order; the table keeps the top `limit` by sell amount.
+   * 卖出侧的席位；按卖出额取前 limit 个。
+   */
+  sell: readonly Seat[];
+  /**
+   * How many seats each side shows; 5 by default.
+   * 每侧最多几个席位；默认 5。
+   */
+  limit?: number;
+  /**
+   * Text pack; the Simplified Chinese default is used when omitted.
+   * 文案；不传用简体中文默认。
+   */
+  labels?: SeatTableLabels;
+  /** Extra class names. */
+  className?: string;
+};
+export declare function SeatTable({ buy, sell, limit, labels, className }: SeatTableProps): import("react").JSX.Element;
+/** 交易日历：一组开市日期，或判定函数（传入 YYYY-MM-DD，开市返回 true）。 */
+type TradingCalendar = ReadonlySet<string> | readonly string[] | ((date: string) => boolean);
+/** 交易日历 → 判定函数；日期写不对一律不是交易日。 */
+export declare function tradingDayTest(calendar: TradingCalendar): (date: string) => boolean;
+type TradingRange = {
+  min?: string;
+  max?: string;
+};
+/**
+ * 沿一个方向找下一个交易日（不含起点）：step 为 1 往后、-1 往前；超出 min / max 或扫了 maxScan 天（默认 40，比任何长假都长）没找到返回 null。
+ */
+export declare function shiftTradingDay(date: string, calendar: TradingCalendar, step: 1 | -1, range?: TradingRange, maxScan?: number): string | null;
+/** 离 date 最近的、不晚于它的交易日（date 自己是交易日就是它）；往前找不到返回 null。 */
+export declare function latestTradingDayOnOrBefore(date: string, calendar: TradingCalendar, range?: TradingRange, maxScan?: number): string | null;
+type TradingDatePickerProps = {
+  /**
+   * The selected trading day as YYYY-MM-DD; null means nothing picked.
+   * 选中的交易日（YYYY-MM-DD）；null 是还没选。
+   */
+  value: string | null;
+  /**
+   * Called with a trading day only; closed days are never reported.
+   * 选了交易日才回调；休市的日子不会回调。
+   */
+  onValueChange: (date: string) => void;
+  /**
+   * The trading calendar: a set or array of open days (YYYY-MM-DD), or a function that says whether a day is open.
+   * 交易日历：一组开市日期，或判定函数。
+   */
+  calendar: TradingCalendar;
+  /**
+   * Earliest selectable day (YYYY-MM-DD); earlier days are disabled and the previous button stops there.
+   * 能选的最早日期。
+   */
+  min?: string;
+  /**
+   * Latest selectable day (YYYY-MM-DD); later days are disabled and the next button stops there.
+   * 能选的最晚日期。
+   */
+  max?: string;
+  /**
+   * Text pack; the Simplified Chinese default is used when omitted.
+   * 文案；不传用简体中文默认。
+   */
+  labels?: TradingDatePickerLabels;
+  /**
+   * Locale for month names and week start: zh-CN by default.
+   * 月份名、周起始的语言；默认 zh-CN。
+   */
+  locale?: string;
+  /** Extra class names. */
+  className?: string;
+};
+export declare function TradingDatePicker({ value, onValueChange, calendar, min, max, labels, locale, className }: TradingDatePickerProps): import("react").JSX.Element;
+/** 横轴从 09:30 开始（竞价阶段没有分钟累计），到 15:00 共 240 个交易分钟。 */
+export declare const FLOW_START: number;
+export declare const FLOW_MINUTES = 240;
+type FlowPoint = {
+  /** Clock time such as "09:31". */
+  time: string;
+  /** Cumulative net inflow in yuan; null breaks the line. */
+  value: number | null;
+};
+type FlowSeries = {
+  /** Stable key of the sector. */
+  key: string;
+  /** Sector name shown on the label. */
+  name: string;
+  /** Minute points of the cumulative net inflow. */
+  points: readonly FlowPoint[];
+};
+/** 时刻在 09:30–15:00 时段轴上的位置，0 到 1；午休不占宽度；09:30 之前或写不对返回 null。 */
+export declare function flowX(minutes: number | null): number | null;
+type FlowLine = {
+  key: string;
+  name: string;
+  /** 横坐标 0 到 1 与累计值；取不到的点是 value = null（线在这里断）。 */
+  points: {
+    x: number;
+    value: number | null;
+  }[];
+  /** 最新一个有值的点的值；一个都没有是 null。 */
+  last: number | null;
+};
+/** 整理序列：时刻写不对或早于 09:30 的点丢掉，按时刻排序（同一时刻后到的在后），取最新值。 */
+export declare function flowLines(series: readonly FlowSeries[]): FlowLine[];
+/** 按最新值从大到小排名；最新值取不到的排最后，同值保持传入次序。 */
+export declare function rankLines(lines: readonly FlowLine[]): FlowLine[];
+/** 纵轴区间：含 0（累计值以 0 为基准）、上下各留一成；一条数都没有返回 null。 */
+export declare function flowDomain(lines: readonly FlowLine[]): [number, number] | null;
+/** 折线路径：x 乘宽、值落到纵轴；取不到的点断开。 */
+export declare function flowPath(line: FlowLine, domain: readonly [number, number], width: number, height: number): string;
+/**
+ * 右端标签错开：targets 是各标签想放的纵坐标（px，按从上到下的次序给），相邻两个至少隔 gap，整体夹在 [min, max] 内；
+ * 次序不变，只往两边推开。放不下时（个数 × gap 超过可用高度）把 gap 压小。
+ */
+export declare function spreadFlowLabels(targets: readonly number[], gap: number, min: number, max: number): number[];
+/** 值落到纵轴的 y（px，上小下大）。 */
+export declare const flowY: (value: number, domain: readonly [number, number], height: number) => number;
+type FlowRaceProps = {
+  /**
+   * One cumulative net-inflow series per sector: minute points with a clock time and a value in yuan.
+   * 每个板块一条序列：分钟点（时刻与累计净流入，元）。
+   */
+  series: readonly FlowSeries[];
+  /**
+   * How many lines to draw, from the top of the ranking; 8 by default.
+   * 画几条（按最新值取前几名）；默认 8。
+   */
+  limit?: number;
+  /**
+   * Chart height in px; 240 by default.
+   * 图高（px）；默认 240。
+   */
+  height?: number;
+  /**
+   * Text pack; the Simplified Chinese default is used when omitted.
+   * 文案；不传用简体中文默认。
+   */
+  labels?: FlowRaceLabels;
+  /** Extra class names. */
+  className?: string;
+};
+export declare function FlowRace({ series, limit, height, labels, className }: FlowRaceProps): import("react").JSX.Element;
+type Candle = {
+  /** Opening price. */
+  open: number;
+  /** Highest price. */
+  high: number;
+  /** Lowest price. */
+  low: number;
+  /** Closing price. */
+  close: number;
+  /** Date or time of the candle, for readers only. */
+  time?: string;
+};
+/** 丢掉有取不到的数、或最高价低于最低价的蜡烛。 */
+export declare function validCandles(candles: readonly Candle[] | null | undefined): Candle[];
+/** 一根蜡烛的方向：收盘高于开盘涨、低于跌、相等 flat。 */
+export declare const candleTone: (candle: Pick<Candle, 'open' | 'close'>) => 'up' | 'down' | 'flat';
+/** 价格区间：全部蜡烛的最低到最高，上下各留 6%；一根不画返回 null；全平时给一个很窄的区间。 */
+export declare function candleDomain(candles: readonly Candle[]): [number, number] | null;
+type CandleShape = {
+  tone: 'up' | 'down' | 'flat';
+  /** 影线的横坐标与上下端（y 向下）。 */
+  wickX: number;
+  wickTop: number;
+  wickBottom: number;
+  /** 实体的左边、宽、上边、高（高至少 1，平盘也看得见）。 */
+  bodyX: number;
+  bodyWidth: number;
+  bodyTop: number;
+  bodyHeight: number;
+};
+/**
+ * 蜡烛排进 width × height 的框：等宽等距，实体宽占一格的 (1 − gap)，价格落到纵轴。
+ * 蜡烛太多时每格不到 1 个单位也照排（实体最窄 0.5）。
+ */
+export declare function candleShapes(candles: readonly Candle[], width: number, height: number, gap?: number): {
+  domain: [number, number];
+  shapes: CandleShape[];
+} | null;
+/** 最后一根相对前一根收盘的涨跌幅（百分数）；不够两根或前收为 0 返回 null。 */
+export declare function lastChange(candles: readonly Candle[]): number | null;
+/** 一行放几只：只认 2、3、4，别的取最近的合法值。 */
+export declare function gridColumns(columns: number | undefined): 2 | 3 | 4;
+/** 涨跌幅文字：+3.21% / -1.05% / 0.00%；取不到写「—」。 */
+export declare function changeText(change: number | null | undefined): string;
+type MiniKItem = {
+  /** Stock code, unique within the grid. */
+  code: string;
+  /** Stock name. */
+  name: string;
+  /** Recent candles from oldest to newest; none writes a no-candles line. */
+  candles: readonly Candle[];
+  /** Latest price; the last close when omitted. */
+  price?: number | null;
+  /** Change in percent; computed from the last two closes when omitted. */
+  change?: number | null;
+};
+type MiniKCardGridProps = {
+  /**
+   * The picked stocks, in display order.
+   * 选出来的票，按显示次序。
+   */
+  items: readonly MiniKItem[];
+  /**
+   * Cards per row: 2, 3 or 4; 3 by default. The grid falls back to fewer columns when the container is too narrow.
+   * 一行几只：2、3 或 4，默认 3；容器太窄时自动退成更少的列。
+   */
+  columns?: 2 | 3 | 4;
+  /**
+   * Called when a card is picked; without it the cards are plain.
+   * 点卡片的回调；不给卡片就是普通块。
+   */
+  onSelect?: (item: MiniKItem) => void;
+  /**
+   * Price digits; 2 by default.
+   * 价格小数位；默认 2。
+   */
+  digits?: number;
+  /**
+   * Text pack; the Simplified Chinese default is used when omitted.
+   * 文案；不传用简体中文默认。
+   */
+  labels?: MiniKCardLabels;
+  /** Extra class names. */
+  className?: string;
+};
+export declare function MiniKCardGrid({ items, columns, onSelect, digits, labels, className }: MiniKCardGridProps): import("react").JSX.Element;
+/** 异动类型的色调：涨 / 跌 / 量 / 板。涨跌跟 data-updown，量是中性强调，板是警示色。 */
+type MoveTone = 'up' | 'down' | 'volume' | 'board';
+/** 随包认识的异动类型与它们的色调；类型名（key）是稳定标识，写什么字由 labels.types 给。调用方也可以传自己的类型表。 */
+export declare const MOVE_TYPE_TONES: Readonly<Record<string, MoveTone>>;
+/** 调用方自定的异动类型：key、显示的字与色调。盖掉随包的同名类型。 */
+type MoveTypeDef = {
+  /** Stable key of the move type. */
+  key: string;
+  /** Text written on the capsule. */
+  label: string;
+  /** Up, down, volume or board. */
+  tone: MoveTone;
+};
+type MoveItem = {
+  /** Stable id; new rows are told from old ones by it. */
+  id: string;
+  /** Time of the move ("09:31" or "09:31:05"); one that cannot be read sinks to the bottom. */
+  time: string;
+  /** Stock name. */
+  name: string;
+  /** Stock code. */
+  code?: string;
+  /**
+   * Symbol the row belongs to (`BTC-USDT-SWAP`), compared with `currentSymbol` when only the current symbol is shown.
+   * Falls back to `code`, then `name`. 这一行属于哪个品种；不给就用 code，再不给用 name。
+   */
+  symbol?: string;
+  /** Key of the move type. */
+  type: string;
+  /** The figure; a dash when missing. */
+  value?: number | null;
+  /** How the figure is written: percent (signed, with direction colour), amount (wan / yi) or price; percent by default. */
+  unit?: 'percent' | 'amount' | 'price';
+};
+/** 一个类型的色调：先看调用方的类型表，再看随包的，都不认识按 volume（中性）。 */
+export declare function moveTone(type: string, defs?: readonly MoveTypeDef[]): MoveTone;
+/** 时刻写成「HH:MM:SS」（只有分钟的补 :00）；写不对原样返回。 */
+export declare function clockText(time: string): string;
+/** 按时间从新到旧排；同一时刻后传入的在上（新来的从顶上进）；时刻写不对的沉到底。不改原数组。 */
+export declare function sortFeed(items: readonly MoveItem[]): MoveItem[];
+/** 只留属于 symbol 的行（不分大小写、前后空白不计）；symbol 为空时不筛，原样给出。一行属于哪个品种看 symbol，没有就看 code，再没有就看 name。 */
+export declare function filterBySymbol(items: readonly MoveItem[], symbol: string | null | undefined): MoveItem[];
+/** 按选中的类型筛；一个都没选是全部。 */
+export declare function filterMoves(items: readonly MoveItem[], selected: readonly string[]): MoveItem[];
+/** 各类型的条数：先按随包类型表与调用方类型表的次序，再按首次出现的次序；没出现的不列。 */
+export declare function typeCounts(items: readonly MoveItem[], defs?: readonly MoveTypeDef[]): {
+  type: string;
+  count: number;
+}[];
+/** 切换一个类型的选中状态；返回新的选中表（保持点选次序）。 */
+export declare function toggleType(selected: readonly string[], type: string): string[];
+/** 数值的字与方向：取不到写「—」、方向 flat；percent 带正负号。 */
+export declare function moveValue(item: Pick<MoveItem, 'value' | 'unit'>): {
+  text: string;
+  direction: 'up' | 'down' | 'flat';
+};
+/** 这一轮新出现的 id（上一轮没有的）；上一轮是 null（首次渲染）时没有新的。 */
+export declare function freshIds(previous: ReadonlySet<string> | null, items: readonly MoveItem[]): Set<string>;
+type MoveFeedProps = {
+  /**
+   * The moves, in any order; the feed sorts them newest first and animates rows that were not there on the last render.
+   * 异动条目（次序随意）；流里按时间从新到旧排，新出现的行淡入。
+   */
+  items: readonly MoveItem[];
+  /**
+   * Own move types (key, label, tone) on top of the built-in ones; a type with the same key overrides the built-in one.
+   * 自定义的异动类型（key、字、色调），盖掉随包的同名类型。
+   */
+  types?: readonly MoveTypeDef[];
+  /**
+   * Selected type keys (controlled); empty means all types.
+   * 选中的类型（受控）；空是全部。
+   */
+  selectedTypes?: readonly string[];
+  /**
+   * Initial selected types when uncontrolled; none by default.
+   * 不受控时的初始选中；默认一个都没选。
+   */
+  defaultSelectedTypes?: readonly string[];
+  /**
+   * Called with the new selected types.
+   * 选中的类型变化时的回调。
+   */
+  onSelectedTypesChange?: (types: string[]) => void;
+  /**
+   * The symbol on screen (`BTC-USDT-SWAP`). Giving it adds the 「只看当前品种」 switch; rows are matched on `item.symbol` (then `code`, then `name`), ignoring case.
+   * 当前看的品种；给了才有「只看当前品种」开关，按行的 symbol（再 code、再 name）比，不分大小写。
+   */
+  currentSymbol?: string | null;
+  /**
+   * Show only rows of `currentSymbol` (controlled). Without a `currentSymbol`, or without `labels.onlyCurrent`, the switch is absent and nothing is filtered.
+   * 只看当前品种（受控）；没给 currentSymbol、或 labels.onlyCurrent 缺省，就没有开关、也不筛。
+   */
+  onlyCurrent?: boolean;
+  /**
+   * Initial state of the switch when uncontrolled; off by default.
+   * 不受控时开关的初始状态；默认关。
+   */
+  defaultOnlyCurrent?: boolean;
+  /**
+   * Called with the new state of the switch.
+   * 开关变化时的回调。
+   */
+  onOnlyCurrentChange?: (onlyCurrent: boolean) => void;
+  /**
+   * Called when a row is picked; without it the rows are plain.
+   * 点行的回调；不给行就是普通行。
+   */
+  onSelect?: (item: MoveItem) => void;
+  /**
+   * The id of the row currently linked elsewhere (highlighted).
+   * 当前联动的那一行的 id（高亮）。
+   */
+  selectedId?: string | null;
+  /**
+   * The most rows drawn; 200 by default.
+   * 最多画几行；默认 200。
+   */
+  limit?: number;
+  /**
+   * Height of the scrolling list in px; 320 by default.
+   * 列表高度（px），超出滚动；默认 320。
+   */
+  height?: number;
+  /**
+   * Draw its own background and border (default true); false when it sits inside a panel.
+   * 画自己的底色与描边（默认画）；放进面板时传 false，不套卡。
+   */
+  framed?: boolean;
+  /**
+   * Text pack; the Simplified Chinese default is used when omitted.
+   * 文案；不传用简体中文默认。
+   */
+  labels?: MoveFeedLabels;
+  /** Extra class names. */
+  className?: string;
+};
+export declare function MoveFeed({ items, types, selectedTypes: selectedProp, defaultSelectedTypes, onSelectedTypesChange, currentSymbol, onlyCurrent: onlyCurrentProp, defaultOnlyCurrent, onOnlyCurrentChange, onSelect, selectedId, limit, height, framed, labels, className }: MoveFeedProps): import("react").JSX.Element;
+/** 上午收盘在轴上的位置（交易分钟）：11:30 与 13:00 是同一点。 */
+export declare const SCRUB_LUNCH = 120;
+/** 「09:45」→ 轴上第几个交易分钟（0 到 240）；午休里的时刻贴到 11:30，09:25–09:30 贴到 09:30；09:25 之前、15:00 之后或写不对返回 null。 */
+export declare function scrubIndex(clock: string | null | undefined): number | null;
+/**
+ * 轴上第几个交易分钟 → 「HH:MM」。正好在午休那一点时，区间起点写 13:00（从下午开盘算起），终点写 11:30（算到上午收盘）。
+ * 越界夹到 0 到 240。
+ */
+export declare function scrubClock(index: number, side?: 'low' | 'high'): string;
+/** 「现在」在轴上的位置：给了就按它（写不对按全天），没给就是全天（240）。 */
+export declare function scrubNow(now: string | null | undefined): number;
+/** 整理区间：两端按先后排好，夹在 0 到 now 之间（还没到的时刻选不了）。 */
+export declare function scrubRange(range: readonly [number, number], now: number): [number, number];
+/** 时刻写的区间 → 轴上的区间；写不对的一端取轴的端点（起点取 0，终点取 now）。 */
+export declare function scrubRangeOf(value: readonly [string, string], now: number): [number, number];
+/** 整段平移 delta 个交易分钟，宽度不变，撞到 0 或 now 就停。 */
+export declare function shiftRange(range: readonly [number, number], delta: number, now: number): [number, number];
+/** 「近 N 分钟」：从 now 往回数 N 个交易分钟（午休不算），不早于 09:30。 */
+export declare function presetRange(minutes: number, now: number): [number, number];
+type ScrubPoint = {
+  /** Clock time of the bucket start, such as "09:31". */
+  time: string;
+  /** The bar height (turnover, volume and the like); null leaves a gap. */
+  value: number | null;
+};
+type ScrubBar = {
+  /** 柱在轴上的起点与终点（0 到 1）。 */
+  x0: number;
+  x1: number;
+  /** 柱高占最高那根的比例（0 到 1）。 */
+  share: number;
+  /** 柱的起点（交易分钟），判断在不在选区里用。 */
+  index: number;
+};
+/**
+ * 背景柱：每个点从它的时刻画到下一个点的时刻（最后一个画一分钟），高度按最高那根归一。
+ * 时刻写不对或不在 09:30–15:00 的点丢掉，取不到的值不画，负数按绝对值。
+ */
+export declare function scrubBars(points: readonly ScrubPoint[]): ScrubBar[];
+/** 轴下的刻度：每半小时一根，整点与 11:30/13:00 写字。位置是 0 到 1。 */
+export declare const SCRUB_TICKS: readonly {
+  at: number;
+  major: boolean;
+}[];
+type RangeScrubberProps = {
+  /**
+   * The selected session span as clock times, such as ["09:30", "10:15"] (controlled).
+   * 选中的时段（受控），写成时刻。
+   */
+  value?: readonly [string, string];
+  /**
+   * The initial span when uncontrolled; the whole elapsed session when omitted.
+   * 不受控时的初始时段；不给就是开盘到现在。
+   */
+  defaultValue?: readonly [string, string];
+  /**
+   * Called with the new span as clock times; a start on the lunch point reads 13:00, an end reads 11:30.
+   * 时段变了：起点正好在午休那一点写 13:00，终点写 11:30。
+   */
+  onValueChange?: (value: [string, string]) => void;
+  /**
+   * Clock time of the latest data, such as "10:42"; later minutes have not happened and cannot be selected. 15:00 when omitted.
+   * 最新数据的时刻；之后的分钟还没发生，选不进去。不给按 15:00（全天）。
+   */
+  now?: string;
+  /**
+   * Background bars (turnover per minute and the like), each drawn to the next point's time; none when omitted.
+   * 背景柱（每分钟成交额之类），每根画到下一个点的时刻；不给不画。
+   */
+  bars?: readonly ScrubPoint[];
+  /**
+   * Quick spans in trading minutes back from now, such as [5, 15, 30, 60]; no buttons when omitted.
+   * 「近 N 分钟」快捷钮（交易分钟，从现在往回数）；不给没有。
+   */
+  presets?: readonly number[];
+  /**
+   * Keys of the ranking measures to switch between, such as ["change", "net", "strength"]; names come from labels.metrics. No switch when omitted.
+   * 统计口径切换（键名，名字读 labels.metrics）；不给没有。
+   */
+  metrics?: readonly string[];
+  /**
+   * The selected measure (controlled).
+   * 选中的口径（受控）。
+   */
+  metric?: string;
+  /**
+   * The initially selected measure when uncontrolled; the first of `metrics` when omitted.
+   * 不受控时初始选中的口径；不给取第一个。
+   */
+  defaultMetric?: string;
+  /** Called with the newly selected measure key. */
+  onMetricChange?: (metric: string) => void;
+  /**
+   * Text pack; the Simplified Chinese default is used when omitted.
+   * 文案；不传用简体中文默认。
+   */
+  labels?: RangeScrubberLabels;
+  /** Extra class names. */
+  className?: string;
+};
+export declare function RangeScrubber({ value, defaultValue, onValueChange, now, bars, presets, metrics, metric, defaultMetric, onMetricChange, labels, className }: RangeScrubberProps): import("react").JSX.Element;
+/** 竞价量比：今日竞价额 ÷ 昨日同期竞价额；任一方取不到、昨日不是正数返回 null。 */
+export declare function auctionRatio(amount: number | null | undefined, previous: number | null | undefined): number | null;
+/** 09:25 撮合之前（09:15–09:25 是虚拟匹配）结果还没出：时刻早于 09:25 返回 true；没给或写不对按已出结果。 */
+export declare function auctionPending(time: string | null | undefined): boolean;
+type AuctionBarShares = {
+  /** 今日竞价额占满刻度的比例（0 到 1）；取不到是 null。 */
+  amount: number | null;
+  /** 昨日同期那根刻度的位置；取不到是 null。 */
+  previous: number | null;
+  /** 涨停委买额那条细线的长度；没有是 null。 */
+  limitBid: number | null;
+};
+/**
+ * 三段长度：满刻度是 max（一列共用一把，行与行可比）；不给 max 就取这一格里最大的那个（只看今日比昨日）。
+ * 负数与取不到的不画；都取不到时三段都是 null。
+ */
+export declare function auctionBarShares(amount: number | null | undefined, previous: number | null | undefined, limitBid: number | null | undefined, max?: number): AuctionBarShares;
+type AuctionBarCellProps = {
+  /**
+   * Today's opening-auction turnover in yuan; null when not available.
+   * 今日竞价额（元）。
+   */
+  amount: number | null;
+  /**
+   * Yesterday's opening-auction turnover at the same time in yuan, the base of the ratio.
+   * 昨日同期竞价额（元），量比的分母。
+   */
+  previous?: number | null;
+  /**
+   * Bids queued at the limit-up price in yuan; no line when omitted.
+   * 涨停委买额（元）；不给不画。
+   */
+  limitBid?: number | null;
+  /**
+   * Full scale in yuan shared by the whole column so rows compare; the largest value in this cell when omitted.
+   * 满刻度（元），一列共用一把；不给取这一格里最大的。
+   */
+  max?: number;
+  /**
+   * Clock time of the data, such as "09:22"; before 09:25 the cell reads as pending.
+   * 数据的时刻；09:25 之前写「未出结果」。
+   */
+  time?: string;
+  /**
+   * Text pack; the Simplified Chinese default is used when omitted.
+   * 文案；不传用简体中文默认。
+   */
+  labels?: AuctionBarLabels;
+  /** Extra class names. */
+  className?: string;
+};
+export declare function AuctionBarCell({ amount, previous, limitBid, max, time, labels, className }: AuctionBarCellProps): import("react").JSX.Element;
+type ThresholdGapProps = {
+  /**
+   * Name of the stock (a node, often name plus code).
+   * 名字（常是名称加代码）。
+   */
+  label: ReactNode;
+  /**
+   * Cumulative price deviation over the rule's window in percentage points, signed; null when not available.
+   * 累计偏离值（百分点，可正可负）；取不到是 null。
+   */
+  value: number | null;
+  /**
+   * The trigger threshold in percentage points (positive), compared with the absolute deviation.
+   * 触发阈值（百分点，正数），跟偏离值的绝对值比。
+   */
+  threshold: number;
+  /**
+   * Warning line in percentage points; reaching it reads as near. None when omitted.
+   * 预警线（百分点）；达到算「临近」。不给没有。
+   */
+  warnAt?: number;
+  /**
+   * The supervision period has ended (the caller knows the dates).
+   * 监管期已结束（日期由调用方判断）。
+   */
+  ended?: boolean;
+  /**
+   * Which window the deviation covers, such as "3-day deviation"; written after the name.
+   * 偏离值的口径（如「3 日累计偏离」），写在名字后面。
+   */
+  period?: ReactNode;
+  /**
+   * A short note at the end of the bottom line, such as the end of the supervision period.
+   * 底行末尾的一句（如监管期到哪天）。
+   */
+  note?: ReactNode;
+  /**
+   * Text pack; the Simplified Chinese default is used when omitted.
+   * 文案；不传用简体中文默认。
+   */
+  labels?: ThresholdGapLabels;
+  /** Extra class names. */
+  className?: string;
+};
+export declare function ThresholdGap({ label, value, threshold, warnAt, ended, period, note, labels, className }: ThresholdGapProps): import("react").JSX.Element;
+export { AUCTION_CANCEL_CUTOFF, AUCTION_FROM, AUCTION_TO, type AuctionBarCellProps, type AuctionBarLabels, type AuctionBarShares, type AuctionPoint, type AuctionStepLabels, type AuctionStepPoint, type AuctionStepProps, type AuctionStepSparkProps, type AuctionSummary, BOARD_LIMIT_PERCENT, type BoardKind, type BoardMarkLabels, type BoardMarkProps, CN_AXIS_MINUTES, CN_LATE_FROM, CN_SESSIONS, type Candle, type CandleShape, type CnAmountSize, type CnAmountUnits, type CnLabels, type CnPhase, type CnSessionKey, type CnValue, type FlowLine, type FlowPoint, type FlowRaceLabels, type FlowRaceProps, type FlowSeries, LIMIT_STATUS_ORDER, type LimitStatusKey, type LimitStatusLabels, type LimitStatusProps, type LimitStatusValue, type LimitUpTimelineProps, type MarketPulseCounts, type MarketPulseProps, type MarketPulseReadings, type MiniKCardGridProps, type MiniKCardLabels, type MiniKItem, type MoveFeedLabels, type MoveFeedProps, type MoveItem, type MoveTone, type MoveTypeDef, type PulseLabels, type RangeScrubberLabels, type RangeScrubberProps, type ScrubBar, type ScrubPoint, type Seat, type SeatSide, type SeatTableLabels, type SeatTableProps, type SentimentGaugeProps, type SentimentLabels, type SentimentPastDay, type SentimentReadout, type SentimentStats, type SessionLabels, type SnakeRow, type StreakBadgeProps, type StreakLabels, type StreakValue, type ThemeCardData, type ThemeCardLabels, type ThemeCardProps, type ThemeCardsProps, type ThemeCatalyst, type ThemeMember, type ThresholdGapLabels, type ThresholdGapProps, type ThresholdGapState, type TimelineItem, type TimelineLabels, type TimelineOrder, type TimelineStation, type TradingCalendar, type TradingDatePickerLabels, type TradingDatePickerProps, type TradingRange, type VolumeBar, auctionSteps, auctionSummary, auctionX, boardKindOf, cnAxisPosition, cnLabelsZh, cnPhaseOf, cnTradingMinutesBetween, formatClock, formatCnAmount, limitStatusText, limitStatusTone, normalizeLimitStatus, normalizeStreak, parseClock, priceDomain, stepPath, streakLevel, streakSortKey, streakText, thresholdGap, thresholdState, volumeBars };

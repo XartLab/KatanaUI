@@ -5,9 +5,14 @@
 // 数值（无衬线 tabular 右对齐，只有数值用涨跌色）、占比；已平仓的行整行删除线降墨色，名称后一个点阵小标签写平仓日；元信息行下面一行汇总：合计大号（左 2px 强调色竖条），正负贡献小一号跟在右边。
 // 排序按 |贡献| 降序、正负分组，超过 7 项折「其他 ×n」，费用·税永远在最底、不着色。点阵字只给装饰性的标签（pixel.md：整数字号、不加字距）。
 // 不用瀑布图（卡明写：阅读要跟踪累计基线，认知负荷高）。文字都从 props 来。切维度时按位置对应行，条长用 transition 过渡。
+// 图表契约接入（#291）：三种状态盖在清单上（没项时给了 emptyText 才盖空态，不给照旧画空清单；加载与出错时汇总行、表格钮也不画）。
+// 是按 |贡献| 排序的类别条，没有时间轴：不接十字线联动、标注轨道、缺数据画法；一行一项、名字就写在行首，不另画图例；
+// 提示框是每行一个 LcdTooltip（只有这一项），不分两种模式；清单随项数长高（最多 7 项加「其他」），变矮三档不适用；零轴对称、不设阈值。
 import { DownloadIcon, ExpandIcon, TableIcon } from 'lucide-react'
 import { useState, type KeyboardEvent } from 'react'
 import { cn } from '../../lib/cn.ts'
+import { ChartState } from '../../lib/chart/chart-kit/chart-state.tsx'
+import { chartStatus, type ChartStatusProps } from '../../lib/chart/chart-kit/chart-status.ts'
 import { pad } from '../../lib/num.ts'
 import { ToggleGroup, ToggleGroupItem } from '../../primitives/toggle-group.tsx'
 import { SymbolMark } from '../../quotes/symbol-mark.tsx'
@@ -42,7 +47,7 @@ export type AttributionBarsLabels = {
   share: string
 }
 
-export type AttributionBarsProps = {
+export type AttributionBarsProps = ChartStatusProps & {
   items: readonly AttributionItem[]
   /** 标题（英文部分宽体大写）。 */
   title: string
@@ -103,8 +108,15 @@ export function AttributionBars({
   onExport,
   onFullscreen,
   maxItems = ATTRIBUTION_MAX_ITEMS,
+  loading,
+  loadingText,
+  emptyText,
+  emptyDescription,
+  error,
   className,
 }: AttributionBarsProps) {
+  const status = chartStatus({ loading, loadingText, emptyText, emptyDescription, error }, items.length > 0)
+  const ready = status.ready || status.bare
   const rows = attributionRows(items, maxItems)
   const scale = attributionScale(rows)
   // 表里有一行带徽标，别的行（其他、费用）也留出同宽的位置，代码列的左边缘才对得齐。
@@ -138,7 +150,13 @@ export function AttributionBars({
   )
 
   return (
-    <figure className={cn('k-attr', className)} data-slot="attribution-bars" aria-label={label}>
+    <figure
+      className={cn('k-attr', className)}
+      data-slot="attribution-bars"
+      data-state={status.covered ? (status.state ?? undefined) : undefined}
+      aria-label={label}
+      aria-busy={loading || undefined}
+    >
       <div className="k-attr-head">
         <Toolbar label={actionLabels.group}>
           <ToolbarGroup side="left">
@@ -149,7 +167,7 @@ export function AttributionBars({
           <ToolbarGroup side="right">
             {dimensions && segment(dimensions)}
             {ranges && segment(ranges)}
-            <ToolButton label={actionLabels.table} pressed={table} onClick={() => setTable(!table)}>
+            <ToolButton label={actionLabels.table} pressed={table} disabled={!ready} onClick={() => setTable(!table)}>
               <TableIcon size={16} aria-hidden="true" />
             </ToolButton>
             {onExport === undefined ? null : (
@@ -170,7 +188,7 @@ export function AttributionBars({
           {meta(scale)}
         </p>
       )}
-      {readouts && readouts.length > 0 && (
+      {ready && readouts && readouts.length > 0 && (
         <div className="k-attr-summary" data-slot="attribution-readouts">
           {readouts.map((readout, n) => (
             <div
@@ -192,7 +210,11 @@ export function AttributionBars({
       )}
       <div className="k-attr-body">
         <div className="k-attr-main">
-          {table ? (
+          {!ready ? (
+            <div className="k-attr-frame" data-slot="attribution-frame">
+              <ChartState state={status.state} tier="full" {...status.overlay} />
+            </div>
+          ) : table ? (
             <table className="k-attr-table" data-slot="attribution-table">
               <thead>
                 <tr>
@@ -246,7 +268,7 @@ export function AttributionBars({
                       <span className="k-attr-index" data-slot="attribution-index">
                         {row.kind === 'fee' ? '–' : pad(i + 1)}
                       </span>
-                      <span className="k-attr-label">
+                      <span className="k-attr-label" title={text(row)}>
                         {!row.icon && hasIcon && <span className="k-attr-mark-slot" aria-hidden="true" />}
                         {row.icon && (
                           <SymbolMark

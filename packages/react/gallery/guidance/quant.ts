@@ -25,6 +25,7 @@ const quant: GuidanceMap = {
       '复盘时对照炸板、跌停的分布。',
       '刷新：封单额与涨幅变了闪涨跌色，汇总读数滚动；封板转炸板整行琥珀警示闪（跌停用跌色），回封闪涨色；升板时整行移到新层并闪涨色，新晋的票蓝线高亮 1.2 秒。',
       '封单额按 locale 缩写（#92）：A 股传 locale="zh-CN"，写法同 cnAmount（#158）：≥1 亿写「5.20亿」，1 万–1 亿写「8,800万」；中文缩写自带量级，不再挂币种（labels.sealUnit 只在非中文时写成小字）；封单额列宽 92；行高照旧 30。',
+      '加载、出错传 loading / error：列表的位置换成 160px 的框盖状态层；空照旧写 labels.empty。',
     ],
     avoid: ['非 A 股市场没有连板概念，用 market-heatmap。', '只看某一只票的状态用 rating-text 或 change-text。'],
     a11y: [
@@ -182,6 +183,23 @@ const quant: GuidanceMap = {
       '涨跌色只上变化后的数字，前后值都写在文字里。',
     ],
   },
+  'radar-chart': {
+    aliases: ['Radar chart', 'Spider chart', 'Web chart', 'Star plot', '情绪雷达'],
+    use: [
+      '几个同为 0–100 的子分一起看（情绪的六个维度、策略的多项评分），中心写总分。',
+      '跟昨日或 N 日均值比形状：对照多边形是虚线，不填色。',
+    ],
+    avoid: [
+      '轴多于 8 根改用条形或表格。',
+      '量纲不同的数先归一到同一个 0–max 再放。',
+      '高频刷新的面不加过渡动画：数变了直接重画。',
+    ],
+    a11y: [
+      '每根轴是一个带整句名的 role=img，方向键在轴间走，聚焦即读。',
+      '读数直接写在轴名下，不靠悬停；缺数写「—」，多边形断开，不靠颜色区分。',
+      '窄格的条形读数每行带同一句读屏文字；给了表格视图的标签就有表格视图。',
+    ],
+  },
   'connected-scatter': {
     aliases: ['Connected scatterplot', 'Trajectory plot', 'Path plot', 'Style drift chart'],
     use: ['看策略的波动与收益按月的路径。', '风格漂移、因子暴露随时间的移动。'],
@@ -222,6 +240,36 @@ const quant: GuidanceMap = {
       '颜色是辅助：涨跌也写正负号（由 formatPercent 定）。',
     ],
   },
+  'statement-table': {
+    aliases: ['Financial statements', 'Income statement', 'Fundamentals table', 'FA'],
+    use: ['看一家公司三张报表的科目在各期的值与变化率。', '查某一期的数有没有更正过。'],
+    avoid: ['几家公司横向比用 comps-table。', '只看一两个指标的走势用 series-explorer 或 sparkline。'],
+    a11y: [
+      '表按 treegrid 读：行带 aria-level，父科目行带 aria-expanded；科目格是 rowheader。',
+      '折叠钮是 button，读屏名写「收起 / 展开 + 科目名」。',
+      '更正标记有读屏名（第几版），不只靠一个小点。',
+    ],
+  },
+  'comps-table': {
+    aliases: ['Comparable companies', 'Comps', 'Peer comparison', 'Relative valuation', 'RV'],
+    use: ['把一家公司放进同业里比估值、增长、盈利。', '看本公司在哪几个指标上明显高于或低于同业中位数。'],
+    avoid: ['一家公司多期比较用 statement-table。', '只想看同业的价格涨跌用 peer-cards。'],
+    a11y: [
+      '本公司行写「本公司」文字，不只靠竖线。',
+      '底色是辅助：每格仍写原数；表尾中位数、均值是独立的行。',
+      '列集页签是 tablist，键盘可走。',
+    ],
+  },
+  'valuation-band': {
+    aliases: ['PE band', 'PB band', 'Valuation band', 'Historical multiple band'],
+    use: ['看当前价格在历史估值区间里的位置。', '看历史上价格在哪个估值档位附近反转。'],
+    avoid: ['估值倍数本身的走势用 series-explorer。', '多家公司比当前估值用 comps-table。'],
+    a11y: [
+      '图是 slider，← → 扫读，读数里写价格、倍数与各带价位。',
+      '当前分位写成文字（「当前分位 P63」），不只靠位置。',
+      '图右上有「表格视图」。',
+    ],
+  },
   'param-surface-heatmap': {
     aliases: ['Optimization heatmap', 'Parameter surface', '2D parameter sweep', 'Strategy optimization report'],
     use: ['看两个参数下目标值的形状：平台还是孤峰。', '参数多于两个时选两轴、固定其余。'],
@@ -234,7 +282,11 @@ const quant: GuidanceMap = {
   },
   'walk-forward-matrix': {
     aliases: ['Walk-Forward Optimizer', 'WFO table', 'Rolling windows', 'Anchored windows'],
-    use: ['看步进优化每个窗口选了什么参数、样本外表现如何。', '用步进效率判断样本内的好成绩有多少带到了样本外。'],
+    use: [
+      '看步进优化每个窗口选了什么参数、样本外表现如何。',
+      '用步进效率判断样本内的好成绩有多少带到了样本外。',
+      '加载、出错传 loading / error：表格的位置换成 160px 的框盖状态层；样本外收益缺（NaN）写 labels.noValue。',
+    ],
     avoid: ['单次样本内外切分用普通回测报告。', '步进效率单独不够，配稳健性门一起看。'],
     a11y: [
       '用 table 语义；通过与否有对勾、叉加文字。',
