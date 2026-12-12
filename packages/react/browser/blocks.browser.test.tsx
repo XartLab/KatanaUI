@@ -51,6 +51,7 @@ import { STOCKS, STOCK_COLUMNS, STOCK_LAYOUT } from '../gallery/pages/screener-d
 import { DataGridSelectionWorstCase } from '../gallery/pages/data-grid-selection.tsx'
 import { UseUndoStackUsage } from '../gallery/usage/UseUndoStackUsage.tsx'
 import { agentRunDetailStates, agentRunList } from './agent-run-detail.fixture.tsx'
+import { RuleBuilderUsage } from '../gallery/usage/RuleBuilderUsage.tsx'
 import { mount } from './render.tsx'
 import { settled } from './settle.ts'
 
@@ -178,6 +179,7 @@ const items: Record<string, React.ReactNode> = {
   'use-undo-stack': <UseUndoStackUsage />,
   whiteboard: <WhiteboardUsage />,
   'workspace-tabs': <WorkspaceTabsUsage />,
+  'rule-builder': <RuleBuilderUsage />,
 }
 
 const settle: Record<string, number> = { 'page-preloader': 1500, whiteboard: 600 }

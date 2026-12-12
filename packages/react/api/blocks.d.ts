@@ -6003,4 +6003,310 @@ type AgentRunListProps = {
   className?: string;
 };
 export declare function AgentRunList({ title, actions, groups, selectedId, onOpen, headingLevel, labels, className }: AgentRunListProps): import("react").JSX.Element;
-export { type AccountEquityLabels, type AccountEquityProps, type AgentBarLabels, type AgentCrewLabels, type AgentCrewProps, type AgentFleetLabels, type AgentFleetProps, type AgentQueueLabels, type AgentQueueProps, type AgentResolution, type AgentRow, type AgentRunDetailLabels, type AgentRunDetailProps, type AgentRunLabels, type AgentRunListLabels, type AgentRunListProps, type AgentRunStatus, type AgentRunStep, type AgentTotals, type AgentTreeLabels, type AgentTreeProps, type AttributionBarsLabels, type AttributionBarsProps, type AttributionChoice, type AttributionItem, type AttributionSwitch, type AxisSpec, type BasisPoint, type BoardStrength, type BoardStrengthRankLabels, type BoardStrengthRankProps, type BookLevel, type BookRow, type BookSide, type CatalogCategory, type CatalogGroup, type CatalogItem, type CatalogKind, type Cause, type CauseEvidence, type CauseFailure, type CauseGate, type CauseRow, type CauseStatus, type ChainDirection, type ChainEdge, type ChainNode, type ChainSelection, type ChainStatus, type ColumnFormat, type ColumnPickerLabels, type ColumnPickerProps, type ColumnSet, type ColumnSetTabsProps, type ColumnType, type ComponentCatalogLabels, type CompsBetter, type CompsMetric, type CompsRow, type CompsTableLabels, type CompsTableProps, ConsensusBlock, type ConsensusBlockProps, type ConsensusParty, type ConsensusState, type ConsensusVerdict, type CostMode, type CostRow, type CostStep, type CostStepKind, type CostStepStatus, type CostTotals, type CostWaterfallLabels, type CostWaterfallProps, type CrewAgent, type CrewHandoff, type CrewProject, type CrewStatus, type CrewSteer, type DataGridHost, type DataGridLabels, type DataGridProps, type DataGridTexts, type DecisionFilter, type DecisionItem, type DecisionQueueLabels, type DecisionQueueProps, type DecisionSource, type DecisionStatus, type DepthChartLabels, type DepthChartProps, type DepthMarker, type DerivativesBoardProps, type DerivativesCardCommon, type DerivativesCardProps, type DerivativesData, type DerivativesKind, type DerivativesLabels, type DocBlock, type DocOutlineItem, type DocReaderLabels, type DocReaderProps, type DragonSeat, type DragonTigerItem, type EmptyStateSlot, type EventKind, type EventSeverity, type EventTimelineLabels, type EventTimelineProps, type EvidenceKind, type ExitEstimate, type ExitTemplate, type FallbackAttempt, type FallbackChainLabels, type FallbackChainProps, type FallbackOutcome, type FallbackStatus, type FeeRates, type FitItem, type FloatingWindowLabels, type FloatingWindowMode, type FloatingWindowProps, type FlowBuilderLabels, type FlowBuilderProps, type FlowCellState, type FlowDivergenceGauge, type FlowDomGauge, type FlowGaugeData, FlowGauges, type FlowGaugesLabels, type FlowGaugesProps, type FlowPath, type FlowRun, type FlowSignedGauge, type FlowSlot, type FlowStep, type FlowStepKind, type FlowStepStatus, type FlowTemplate, type FundingBar, type FundingPoint, type FundingRateLabels, type FundingRatePoint, type FundingRateProps, type GalaxyGroup, type GalaxyGrouping, type GalaxyLayout, type GalaxyNode, type GalaxyPlace, type GridAction, type GridColumn, type GridColumnLayout, type GridDensity, type GridHeat, type GridMenuEntry, type GridPillTone, type GridRowProps, type GridSide, type GridSlot, type GridSummary, type GridSummaryRowProps, type GridTone, type HeldPosition, type Histogram, type Hypothesis, type HypothesisAsset, type HypothesisEvidence, type HypothesisLayer, type HypothesisLedgerLabels, type HypothesisLedgerProps, type HypothesisStatus, type InstrumentSpec, type IsSection, type KpiDef, type LinkState, type LiquidationRisk, type LongShortPoint, type MarginLevel, type MarginMode, type MarginThresholds, Meter, type MeterDisplay, type MeterProps, type MeterTone, type MetricKey, type MonitorEvent, type MonitorLink, type MonitorStrategy, type NetBuyBarLabels, type NetBuyBarProps, type NewsEndLabels, type NewsEndState, type NewsFacet, type NewsFeedLabels, type NewsFeedProps, type NewsFilter, type NewsGroup, type NewsItem, type NewsReaderLabels, type NewsReaderProps, type NewsReaderSymbol, type NewsSymbol, type NewsTag, type NewsTagTone, type OpenInterestVolumePoint, type OrderSide as OpenOrderSide, type OrderType as OpenOrderType, type OptionExpiry, type OptionField, type OptionQuote, type OptionRow, type OptionSide, type OptionsChainLabels, type OptionsChainProps, type Order, type OrderAction, type OrderBookLabels, type OrderBookMode, type OrderBookProps, type OrderDraft, type OrderSide$1 as OrderSide, type OrderStatus, type OrderTicketAccount, type OrderTicketInstrument, type OrderTicketLabels, type OrderTicketMarket, type OrderType$1 as OrderType, type OrdersTableLabels, type OrdersTableProps, type PanelFrameBodyLabels, type PanelFrameBodyProps, type PanelFrameHeaderLabels, type PanelFrameHeaderProps, type PanelFrameProps, type PanelFrameSlot, type PanelFrameState, type PanelTab, type PanelTabsLabels, type PanelTabsProps, type PieceKind, type PillValue, type PlanStatus, type PlannedRun, type PortfolioRunFormat, PortfolioRunGrid, type PortfolioRunGridProps, type PortfolioRunLabels, type PortfolioRunRow, type PortfolioRunSummary, type Position, type PositionCalculatorLabels, type PositionCalculatorProps, type PositionSide, type PositionTotals, type PositionsOrdersTab, type PositionsOrdersTabsLabels, type PositionsOrdersTabsProps, type PositionsTableLabels, type PositionsTableProps, type ProgressValue, type QueueJob, type QueueJobStatus, type RangeDef, type RangeValue, type RankedBoard, type RateLimitPlannerLabels, type RateLimitPlannerProps, type ReasonGroup, type ReasonGroupListLabels, type ReasonGroupListProps, type ReasonStock, RegimeBand, type RegimeBandProps, type RegimeColor, type RegimeSegment, type RegimeState, RegimeStrip, type RegimeStripLabels, type RegimeStripProps, ReplayTransport, type ReplayTransportLabels, type ReplayTransportProps, type ReportOptions, type ReportSide, type ReportStats, type ReportTrade, type RootCauseAction, type RootCauseTreeLabels, type RootCauseTreeProps, type RowMoveTo, type RowOrder, type RunAgent, type RunDetailAction, type RunDetailRow, type RunDetailSection, type RunDetailStatus, type RunDetailStep, type RunDetailStepStatus, type RunHeadingLevel, type RunListGroup, type RunListItem, type RunMode, RunModeBadge, type RunModeBadgeProps, type RunNextAction, type RunQuestion, type RunSegments, type RunStatus, type RunTimeLine, type ScheduleMove, type SchedulePiece, type SchedulePin, type Slot as ScheduleSlot, type ScheduledRunsLabels, type ScheduledRunsProps, type ScheduledTask, type SentimentCycleLabels, type SentimentCycleProps, type SentimentDay, type SentimentMetric, type SentimentStage, type SeriesDef, type SeriesExplorerColumn, type SeriesExplorerLabels, type SeriesExplorerProps, type SeriesPoint, type SessionMinutes, type SideFilter, type SizingInput, type SizingIssue, type SizingMode, type SizingResult, type SmallMultiple, type SmallMultiplesProps, type SortSpec, type SpanMove, type SpanRow, type SpanStatus, type StatementItem, type StatementItemKind, type StatementMode, type StatementPeriod, type StatementTableLabels, type StatementTableProps, type StatementValue, type StatementValues, type StatusBarLabels, type StatusBarProps, type StatusItem, type StopCustody, type StrategyAction, type StrategyEntry, type StrategyLauncherLabels, type StrategyLauncherProps, type StrategyReportFormat, type StrategyReportLabels, type StrategyReportProperty, type StrategyReportPropertyGroup, type StrategyReportProps, type StrategyReportTab, type StrategyStatus, type SummaryAggregate, type SummaryColumn, type SwapAsset, type SwapPanelLabels, type SwapQuote, type SwapStatus, type SymbolGalaxyProps, type SymbolPart, type SymbolSearchDialogProps, type SymbolSearchItem, type SymbolSearchLabels, type SymbolSearchProps, type SymbolSearchQuery, type SymbolSearchSegment, type SymbolValue, type SystemMonitorLabels, type SystemMonitorMetric, type SystemMonitorProps, type TakerVolumePoint, type TimelineEvent, type TraceSpan, type TraceWaterfallLabels, type TraceWaterfallProps, type Trade, type TradeSide, type TradeTapeLabels, type TradeTapeProps, type TransmissionChainLabels, type TransmissionChainProps, UptimeBars, type UptimeBarsProps, type UptimeCell, type UptimeStatus, type UseRowOrderOptions, type WatchRow, type WhiteboardCardNode, type WhiteboardDirection, type WhiteboardDoc, type WhiteboardEdge, type WhiteboardGroupNode, type WhiteboardHypothesisNode, type WhiteboardLabels, type WhiteboardMetricNode, type WhiteboardNode, type WhiteboardNodeType, type WhiteboardNoteNode, type WhiteboardProps, type WorkspaceTab, type WorkspaceTabsLabels, type WorkspaceTabsProps, countConsensus, uptimeShare };
+/** How the children of a group combine. */
+type RuleMode = 'and' | 'or';
+/** What kind of values a field holds; the operators offered follow it. */
+type RuleFieldType = 'number' | 'enum' | 'text';
+/** How a value is entered for an operator. */
+type RuleInput = 'number' | 'range' | 'option' | 'list' | 'text';
+/** One choice of an enum field or of an action parameter. */
+type RuleOption = {
+  value: string;
+  label: string;
+};
+/** One operator of a field type, such as >, between, crosses above, is any of. */
+type RuleOperator = {
+  /** Stable key stored in the JSON. */
+  value: string;
+  /** Text shown on the operator select and in the readback. */
+  label: string;
+  /** number: one number; range: min and max; option: one choice; list: several choices; text: free text. */
+  input: RuleInput;
+  /** A number input may switch to another number field (close crosses above MA20). */
+  allowRef?: boolean;
+};
+/** One field a condition can test. */
+type RuleField = {
+  /** Stable key stored in the JSON. */
+  key: string;
+  /** Text shown on the field select. */
+  label: string;
+  /** Group heading in the field select. */
+  group?: string;
+  /** number, enum or text; decides the operators. */
+  type: RuleFieldType;
+  /** Unit written after a number, such as % or 100M. */
+  unit?: string;
+  /** Smallest number allowed. */
+  min?: number;
+  /** Largest number allowed. */
+  max?: number;
+  /** Step of the number box's arrow keys. */
+  step?: number;
+  /** Choices of an enum field. */
+  options?: readonly RuleOption[];
+};
+/** One parameter of an action, such as the channel of an alert or the side of an order draft. */
+type RuleActionParam = {
+  /** Stable key of the parameter in RuleAction.params. */
+  key: string;
+  /** Accessible name of the parameter control. */
+  label: string;
+  /** option: pick one of options; text: free text; number: a number. */
+  input: 'option' | 'text' | 'number';
+  /** Choices when input is option. */
+  options?: readonly RuleOption[];
+  /** Word shown between the action and the parameter, such as "to". */
+  connector?: string;
+  /** Unit of a number parameter. */
+  unit?: string;
+  /** Smallest number of a number parameter. */
+  min?: number;
+  /** Largest number of a number parameter. */
+  max?: number;
+  /** The parameter may stay empty. */
+  optional?: boolean;
+};
+/** One kind of action the THEN part can hold. */
+type RuleActionDef = {
+  /** Stable key stored in the JSON. */
+  kind: string;
+  /** Text shown on the action select and in the readback. */
+  label: string;
+  /** The parameters in the order they are shown; each is required unless it says optional. */
+  params?: readonly RuleActionParam[];
+  /** The action only produces a draft for a person to confirm (an order draft); the row carries a draft mark. */
+  draft?: boolean;
+};
+/** Everything the caller defines: fields, operators per field type, actions. */
+type RuleSchema = {
+  /** The fields a condition can test. */
+  fields: readonly RuleField[];
+  /** Operators offered for each field type. */
+  operators: Readonly<Record<RuleFieldType, readonly RuleOperator[]>>;
+  /** Action kinds; without them the builder has no THEN part. */
+  actions?: readonly RuleActionDef[];
+  /** The if-true list must hold at least one action; default false (a screening rule may have only WHEN). */
+  requireActions?: boolean;
+  /** Deepest nesting of groups, the root counts as 1; default 3. */
+  maxDepth?: number;
+};
+/** The value of a condition; its kind follows the operator's input (ref when a number is replaced by another field). */
+type RuleValue = {
+  kind: 'number';
+  value: number | null;
+} | {
+  kind: 'range';
+  min: number | null;
+  max: number | null;
+} | {
+  kind: 'text';
+  value: string;
+} | {
+  kind: 'list';
+  values: readonly string[];
+} | {
+  kind: 'ref';
+  field: string | null;
+};
+/** One condition: field, operator and value. A locked one cannot be removed or moved, and its field and operator cannot change. */
+type RuleCondition = {
+  type: 'condition';
+  id: string;
+  field: string;
+  op: string;
+  value: RuleValue;
+  locked?: boolean;
+};
+/** A group of conditions and groups combined with and / or. */
+type RuleGroup = {
+  type: 'group';
+  id: string;
+  mode: RuleMode;
+  children: readonly RuleNode[];
+};
+type RuleNode = RuleCondition | RuleGroup;
+/** One action of the THEN part; params holds the value of each parameter by its key. */
+type RuleAction = {
+  id: string;
+  kind: string;
+  params?: Readonly<Record<string, string | number>>;
+};
+/** The whole rule, the controlled value of RuleBuilder. */
+type Rule = {
+  /** The condition tree; its root group is always there. */
+  when: RuleGroup;
+  /** Actions when the conditions hold; may be empty unless schema.requireActions says so. */
+  ifTrue: readonly RuleAction[];
+  /** Actions when they do not. */
+  ifFalse: readonly RuleAction[];
+};
+/** What is wrong with a row. */
+type RuleIssueCode = 'unknown-field' | 'unknown-operator' | 'required' | 'out-of-range' | 'range-order' | 'unknown-option' | 'ref-invalid' | 'ref-self' | 'empty-group' | 'too-deep' | 'unknown-action' | 'no-action';
+/** Which control of the row the issue belongs to. */
+type RuleIssuePart = 'field' | 'op' | 'value' | 'min' | 'max' | 'param' | 'row';
+/** One problem found by validateRule. id is the condition, group or action; 'ifTrue' for a missing action list. */
+type RuleIssue = {
+  id: string;
+  code: RuleIssueCode;
+  part: RuleIssuePart;
+  /** Key of the action parameter, for part param. */
+  key?: string;
+  /** The field's smallest number, for out-of-range. */
+  min?: number;
+  /** The field's largest number, for out-of-range. */
+  max?: number;
+};
+/**
+ * Checks the whole rule and returns every problem in reading order (empty when it is valid).
+ * 整棵校验：条件的值（必填、数值范围、区间次序、选项存在、引用）、空组、超出层数、动作种类与各个参数、schema.requireActions 为真时若为真至少一个动作。
+ * 组件的红框与读屏说明读的就是这份结果，所以它和件里看到的错误一定一致。
+ */
+export declare function validateRule(rule: Rule, schema: RuleSchema): RuleIssue[];
+/** One action parameter in the readback: its text (blank when not filled in) and the connector word before it, if any. */
+type RuleTextParam = {
+  text: string;
+  connector: string | undefined;
+};
+/** Texts that turn a rule into a sentence; the caller supplies all of them (the package ships no language). */
+type RuleTextTemplates = {
+  /** Wraps the whole condition text, such as (body) => `When ${body}`. */
+  when: (body: string) => string;
+  /** Between two conditions of an and group. */
+  and: string;
+  /** Between two conditions of an or group. */
+  or: string;
+  /** Wraps a nested group with more than one member, such as (inner) => `(${inner})`. */
+  group: (inner: string) => string;
+  /** One condition from its field, operator and value text. */
+  condition: (field: string, operator: string, value: string) => string;
+  /** A number with its unit. */
+  number: (value: number, unit: string | undefined) => string;
+  /** A range from its two number texts. */
+  range: (min: string, max: string) => string;
+  /** A list of choices, such as (labels) => labels.join(' / '). */
+  list: (labels: readonly string[]) => string;
+  /** Stands for a value that is not filled in yet. */
+  blank: string;
+  /** Stands for a rule with no conditions. */
+  empty: string;
+  /** Wraps the actions that run when the conditions hold, such as (actions) => `then ${actions}`. */
+  ifTrue: (actions: string) => string;
+  /** Wraps the actions that run when they do not, such as (actions) => `otherwise ${actions}`. */
+  ifFalse: (actions: string) => string;
+  /** One action from its label and its parameters (text and connector word each, in the order they are shown). */
+  action: (label: string, params: readonly RuleTextParam[]) => string;
+  /** Between two actions. */
+  actionJoin: string;
+  /** Between the condition part and the action parts. */
+  join: string;
+};
+/**
+ * Reads the whole rule back as one sentence, with the caller's templates.
+ * 回读整棵规则：「当 市场 是 A 股 且（成交额 > 5 亿 或 换手率 > 3%），那么 发告警」。嵌套的组（成员多于一个）加括号；没填的值写 blank；没有动作的段不写。
+ */
+export declare function ruleToText(rule: Rule, schema: RuleSchema, templates: RuleTextTemplates): string;
+/** Texts of RuleBuilder (the package ships no text). */
+type RuleBuilderLabels = {
+  /** Heading of the conditions part, such as WHEN. */
+  when: string;
+  /** Heading of the actions part, such as THEN. */
+  actions: string;
+  /** Chip over the actions that run when the conditions hold, such as "If true". */
+  ifTrue: string;
+  /** Chip over the actions that run when they do not. */
+  ifFalse: string;
+  /** Accessible name of the one-line readback of the rule (the name of the group that holds the sentence). */
+  readback: string;
+  /** Visible word of each combine mode, such as And and Or. */
+  mode: Record<RuleMode, string>;
+  /** Accessible name of the combine button, such as (current, next) => `Combine with ${current}; switch to ${next}`. */
+  switchMode: (current: string, next: string) => string;
+  /** Title and accessible name of a nested group, such as (n, mode) => `Group · ${n} conditions · ${mode}`; mode is the visible word of its combine mode (And or Or). */
+  group: (conditions: number, mode: string) => string;
+  /** Accessible name of the top group of conditions, such as (n, mode) => `Conditions · ${n} · ${mode}`. */
+  rootGroup: (conditions: number, mode: string) => string;
+  addCondition: string;
+  addGroup: string;
+  addAction: string;
+  /** Accessible names of the controls of a row. */
+  field: string;
+  operator: string;
+  value: string;
+  min: string;
+  max: string;
+  action: string;
+  /** Visible word between the two bounds of a range, such as "to". */
+  rangeTo: string;
+  /** Name of the button that swaps a number for another field (pressed when it is a field). */
+  refToggle: string;
+  /** Name of the select of the other field. */
+  refField: string;
+  /** Placeholder of the select of the other field. */
+  refPlaceholder: string;
+  /** Placeholder of an enum value select. */
+  valuePlaceholder: string;
+  /** Text and name of the add button of a multi-value. */
+  addValue: string;
+  /** Placeholder and name of the search box of the multi-value list. */
+  searchValue: string;
+  /** Shown when the search finds nothing. */
+  noValue: string;
+  /** Name of the remove button of a chip, such as (label) => `Remove ${label}`. */
+  removeValue: (label: string) => string;
+  /** Live line after changing the field cleared the value because the new field has another type or unit, such as "Value cleared: the new field has another unit". */
+  valueCleared: string;
+  /** Name of the lock icon of a locked condition. */
+  locked: string;
+  /** Mark on an action that only produces a draft. */
+  draft: string;
+  /** Name of the drag handle, such as (summary) => `Move: ${summary}`; the hint is read with it. */
+  handle: (summary: string) => string;
+  /** Name of the delete button of a row. */
+  remove: (summary: string) => string;
+  /** Name of the delete button of a group that holds a locked condition (it cannot be deleted); say why, such as (summary) => `Cannot delete ${summary}: it holds a locked condition`. */
+  removeBlocked: (summary: string) => string;
+  /** Read with the handle: the keys that move and remove a row. */
+  hint: string;
+  undo: string;
+  redo: string;
+  /** Status line when the rule has problems, such as (n) => `${n} issues`. */
+  issueCount: (count: number) => string;
+  /** Name of the status button when the rule has problems: it shows every problem and moves focus to the first, such as (n) => `${n} issues: show all and go to the first`. */
+  issueAction: (count: number) => string;
+  /** Status line when it has none. */
+  valid: string;
+  /** Why a row is wrong, in words. */
+  issue: (issue: RuleIssue) => string;
+  /** Live lines. */
+  added: (summary: string) => string;
+  removed: (summary: string) => string;
+  /** After a move: the row, its new position (from 1) and how many rows the list has. */
+  moved: (summary: string, position: number, total: number) => string;
+  modeChanged: (mode: string) => string;
+  undone: string;
+  redone: string;
+  dragCancelled: string;
+};
+type RuleBuilderProps = {
+  /** Fields, operators per field type and actions. */
+  schema: RuleSchema;
+  /** The rule, controlled. */
+  value?: Rule;
+  /** The rule at first, uncontrolled. */
+  defaultValue?: Rule;
+  /** Called with the whole new rule after every edit, move, add, remove, undo and redo. */
+  onValueChange?: (rule: Rule) => void;
+  /** Templates of the one-line readback. */
+  templates: RuleTextTemplates;
+  /** Texts. */
+  labels: RuleBuilderLabels;
+  /** When problems show on rows: touched (the default) shows a row's problems once it was edited; all shows every problem. */
+  showIssues?: 'touched' | 'all';
+  /** Level of the WHEN and THEN headings (the if-true and if-false chips are one level lower); default 4. Pick the level that follows the heading above the builder so heading-order holds. */
+  headingLevel?: 2 | 3 | 4 | 5;
+  /** Extra class name on the root. */
+  className?: string;
+};
+export declare function RuleBuilder({ schema, value, defaultValue, onValueChange, templates, labels, showIssues, headingLevel, className }: RuleBuilderProps): import("react").JSX.Element;
+export { type AccountEquityLabels, type AccountEquityProps, type AgentBarLabels, type AgentCrewLabels, type AgentCrewProps, type AgentFleetLabels, type AgentFleetProps, type AgentQueueLabels, type AgentQueueProps, type AgentResolution, type AgentRow, type AgentRunDetailLabels, type AgentRunDetailProps, type AgentRunLabels, type AgentRunListLabels, type AgentRunListProps, type AgentRunStatus, type AgentRunStep, type AgentTotals, type AgentTreeLabels, type AgentTreeProps, type AttributionBarsLabels, type AttributionBarsProps, type AttributionChoice, type AttributionItem, type AttributionSwitch, type AxisSpec, type BasisPoint, type BoardStrength, type BoardStrengthRankLabels, type BoardStrengthRankProps, type BookLevel, type BookRow, type BookSide, type CatalogCategory, type CatalogGroup, type CatalogItem, type CatalogKind, type Cause, type CauseEvidence, type CauseFailure, type CauseGate, type CauseRow, type CauseStatus, type ChainDirection, type ChainEdge, type ChainNode, type ChainSelection, type ChainStatus, type ColumnFormat, type ColumnPickerLabels, type ColumnPickerProps, type ColumnSet, type ColumnSetTabsProps, type ColumnType, type ComponentCatalogLabels, type CompsBetter, type CompsMetric, type CompsRow, type CompsTableLabels, type CompsTableProps, ConsensusBlock, type ConsensusBlockProps, type ConsensusParty, type ConsensusState, type ConsensusVerdict, type CostMode, type CostRow, type CostStep, type CostStepKind, type CostStepStatus, type CostTotals, type CostWaterfallLabels, type CostWaterfallProps, type CrewAgent, type CrewHandoff, type CrewProject, type CrewStatus, type CrewSteer, type DataGridHost, type DataGridLabels, type DataGridProps, type DataGridTexts, type DecisionFilter, type DecisionItem, type DecisionQueueLabels, type DecisionQueueProps, type DecisionSource, type DecisionStatus, type DepthChartLabels, type DepthChartProps, type DepthMarker, type DerivativesBoardProps, type DerivativesCardCommon, type DerivativesCardProps, type DerivativesData, type DerivativesKind, type DerivativesLabels, type DocBlock, type DocOutlineItem, type DocReaderLabels, type DocReaderProps, type DragonSeat, type DragonTigerItem, type EmptyStateSlot, type EventKind, type EventSeverity, type EventTimelineLabels, type EventTimelineProps, type EvidenceKind, type ExitEstimate, type ExitTemplate, type FallbackAttempt, type FallbackChainLabels, type FallbackChainProps, type FallbackOutcome, type FallbackStatus, type FeeRates, type FitItem, type FloatingWindowLabels, type FloatingWindowMode, type FloatingWindowProps, type FlowBuilderLabels, type FlowBuilderProps, type FlowCellState, type FlowDivergenceGauge, type FlowDomGauge, type FlowGaugeData, FlowGauges, type FlowGaugesLabels, type FlowGaugesProps, type FlowPath, type FlowRun, type FlowSignedGauge, type FlowSlot, type FlowStep, type FlowStepKind, type FlowStepStatus, type FlowTemplate, type FundingBar, type FundingPoint, type FundingRateLabels, type FundingRatePoint, type FundingRateProps, type GalaxyGroup, type GalaxyGrouping, type GalaxyLayout, type GalaxyNode, type GalaxyPlace, type GridAction, type GridColumn, type GridColumnLayout, type GridDensity, type GridHeat, type GridMenuEntry, type GridPillTone, type GridRowProps, type GridSide, type GridSlot, type GridSummary, type GridSummaryRowProps, type GridTone, type HeldPosition, type Histogram, type Hypothesis, type HypothesisAsset, type HypothesisEvidence, type HypothesisLayer, type HypothesisLedgerLabels, type HypothesisLedgerProps, type HypothesisStatus, type InstrumentSpec, type IsSection, type KpiDef, type LinkState, type LiquidationRisk, type LongShortPoint, type MarginLevel, type MarginMode, type MarginThresholds, Meter, type MeterDisplay, type MeterProps, type MeterTone, type MetricKey, type MonitorEvent, type MonitorLink, type MonitorStrategy, type NetBuyBarLabels, type NetBuyBarProps, type NewsEndLabels, type NewsEndState, type NewsFacet, type NewsFeedLabels, type NewsFeedProps, type NewsFilter, type NewsGroup, type NewsItem, type NewsReaderLabels, type NewsReaderProps, type NewsReaderSymbol, type NewsSymbol, type NewsTag, type NewsTagTone, type OpenInterestVolumePoint, type OrderSide as OpenOrderSide, type OrderType as OpenOrderType, type OptionExpiry, type OptionField, type OptionQuote, type OptionRow, type OptionSide, type OptionsChainLabels, type OptionsChainProps, type Order, type OrderAction, type OrderBookLabels, type OrderBookMode, type OrderBookProps, type OrderDraft, type OrderSide$1 as OrderSide, type OrderStatus, type OrderTicketAccount, type OrderTicketInstrument, type OrderTicketLabels, type OrderTicketMarket, type OrderType$1 as OrderType, type OrdersTableLabels, type OrdersTableProps, type PanelFrameBodyLabels, type PanelFrameBodyProps, type PanelFrameHeaderLabels, type PanelFrameHeaderProps, type PanelFrameProps, type PanelFrameSlot, type PanelFrameState, type PanelTab, type PanelTabsLabels, type PanelTabsProps, type PieceKind, type PillValue, type PlanStatus, type PlannedRun, type PortfolioRunFormat, PortfolioRunGrid, type PortfolioRunGridProps, type PortfolioRunLabels, type PortfolioRunRow, type PortfolioRunSummary, type Position, type PositionCalculatorLabels, type PositionCalculatorProps, type PositionSide, type PositionTotals, type PositionsOrdersTab, type PositionsOrdersTabsLabels, type PositionsOrdersTabsProps, type PositionsTableLabels, type PositionsTableProps, type ProgressValue, type QueueJob, type QueueJobStatus, type RangeDef, type RangeValue, type RankedBoard, type RateLimitPlannerLabels, type RateLimitPlannerProps, type ReasonGroup, type ReasonGroupListLabels, type ReasonGroupListProps, type ReasonStock, RegimeBand, type RegimeBandProps, type RegimeColor, type RegimeSegment, type RegimeState, RegimeStrip, type RegimeStripLabels, type RegimeStripProps, ReplayTransport, type ReplayTransportLabels, type ReplayTransportProps, type ReportOptions, type ReportSide, type ReportStats, type ReportTrade, type RootCauseAction, type RootCauseTreeLabels, type RootCauseTreeProps, type RowMoveTo, type RowOrder, type Rule, type RuleAction, type RuleActionDef, type RuleActionParam, type RuleBuilderLabels, type RuleBuilderProps, type RuleCondition, type RuleField, type RuleFieldType, type RuleGroup, type RuleInput, type RuleIssue, type RuleIssueCode, type RuleIssuePart, type RuleMode, type RuleNode, type RuleOperator, type RuleOption, type RuleSchema, type RuleTextTemplates, type RuleValue, type RunAgent, type RunDetailAction, type RunDetailRow, type RunDetailSection, type RunDetailStatus, type RunDetailStep, type RunDetailStepStatus, type RunHeadingLevel, type RunListGroup, type RunListItem, type RunMode, RunModeBadge, type RunModeBadgeProps, type RunNextAction, type RunQuestion, type RunSegments, type RunStatus, type RunTimeLine, type ScheduleMove, type SchedulePiece, type SchedulePin, type Slot as ScheduleSlot, type ScheduledRunsLabels, type ScheduledRunsProps, type ScheduledTask, type SentimentCycleLabels, type SentimentCycleProps, type SentimentDay, type SentimentMetric, type SentimentStage, type SeriesDef, type SeriesExplorerColumn, type SeriesExplorerLabels, type SeriesExplorerProps, type SeriesPoint, type SessionMinutes, type SideFilter, type SizingInput, type SizingIssue, type SizingMode, type SizingResult, type SmallMultiple, type SmallMultiplesProps, type SortSpec, type SpanMove, type SpanRow, type SpanStatus, type StatementItem, type StatementItemKind, type StatementMode, type StatementPeriod, type StatementTableLabels, type StatementTableProps, type StatementValue, type StatementValues, type StatusBarLabels, type StatusBarProps, type StatusItem, type StopCustody, type StrategyAction, type StrategyEntry, type StrategyLauncherLabels, type StrategyLauncherProps, type StrategyReportFormat, type StrategyReportLabels, type StrategyReportProperty, type StrategyReportPropertyGroup, type StrategyReportProps, type StrategyReportTab, type StrategyStatus, type SummaryAggregate, type SummaryColumn, type SwapAsset, type SwapPanelLabels, type SwapQuote, type SwapStatus, type SymbolGalaxyProps, type SymbolPart, type SymbolSearchDialogProps, type SymbolSearchItem, type SymbolSearchLabels, type SymbolSearchProps, type SymbolSearchQuery, type SymbolSearchSegment, type SymbolValue, type SystemMonitorLabels, type SystemMonitorMetric, type SystemMonitorProps, type TakerVolumePoint, type TimelineEvent, type TraceSpan, type TraceWaterfallLabels, type TraceWaterfallProps, type Trade, type TradeSide, type TradeTapeLabels, type TradeTapeProps, type TransmissionChainLabels, type TransmissionChainProps, UptimeBars, type UptimeBarsProps, type UptimeCell, type UptimeStatus, type UseRowOrderOptions, type WatchRow, type WhiteboardCardNode, type WhiteboardDirection, type WhiteboardDoc, type WhiteboardEdge, type WhiteboardGroupNode, type WhiteboardHypothesisNode, type WhiteboardLabels, type WhiteboardMetricNode, type WhiteboardNode, type WhiteboardNodeType, type WhiteboardNoteNode, type WhiteboardProps, type WorkspaceTab, type WorkspaceTabsLabels, type WorkspaceTabsProps, countConsensus, uptimeShare };
