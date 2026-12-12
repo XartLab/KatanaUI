@@ -35,8 +35,8 @@
   border: 1.5px solid var(--k-separable-bold-borderColor);
   border-top-color: var(--k-content-primary-foreground);
   border-radius: 50%;
-  /* 匀速转没有弹簧可用，时长取 token 里最接近一圈一秒多的 --dur-enter。 */
-  animation: k-cstate-spin var(--dur-enter) linear infinite;
+  /* 匀速转没有弹簧可用，时长取 --dur-spin（一圈一秒）。 */
+  animation: k-cstate-spin var(--dur-spin) linear infinite;
 }
 @keyframes k-cstate-spin {
   to {

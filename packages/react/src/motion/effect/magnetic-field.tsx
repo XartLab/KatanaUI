@@ -132,6 +132,7 @@ export const MagneticField = ({
 
   useEffect(() => {
     const mediaQuery = window.matchMedia('(hover: hover) and (pointer: fine)')
+    // oxlint-disable-next-line react/set-state-in-effect -- Oxlint 1.97 新增的规则，既有写法照旧放行（#406），逐处整改另开票
     setIsPointerCapable(mediaQuery.matches)
     const handleChange = (event: MediaQueryListEvent) => {
       setIsPointerCapable(event.matches)
@@ -301,6 +302,7 @@ export const MagneticField = ({
       }
       for (const [el, state] of elementsRef.current) {
         resetParticipant(state)
+        // oxlint-disable-next-line react/immutability -- Oxlint 1.97 新增的规则，既有写法照旧放行（#406），逐处整改另开票
         el.style.transform = 'translate3d(0px, 0px, 0) rotate(0deg)'
       }
       return
@@ -370,7 +372,8 @@ export const MagneticField = ({
   }, [damping, isEffectDisabled, mode, radius, rotate, stiffness, strength])
 
   const content = items
-    ? items.map((item) => {
+    ? // oxlint-disable-next-line react/refs -- Oxlint 1.97 新增的规则，既有写法照旧放行（#406），逐处整改另开票
+      items.map((item) => {
         const state = getOrCreateParticipant(item.id)
         return (
           <motion.div

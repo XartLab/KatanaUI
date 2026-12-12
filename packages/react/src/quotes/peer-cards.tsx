@@ -105,12 +105,12 @@ export function PeerCards({
   return (
     <div className={cn('k-peers', className)} data-slot="peer-cards">
       <div className="k-peers-bar">
-        <button type="button" className="k-peers-compare" data-slot="peer-compare" onClick={onCompare}>
+        <button type="button" className="k-peers-compare k-press" data-slot="peer-compare" onClick={onCompare}>
           {labels.compare}
         </button>
         <button
           type="button"
-          className="k-peers-arrow"
+          className="k-peers-arrow k-press"
           data-slot="peer-prev"
           aria-label={labels.prev}
           disabled={edges.start}
@@ -120,7 +120,7 @@ export function PeerCards({
         </button>
         <button
           type="button"
-          className="k-peers-arrow"
+          className="k-peers-arrow k-press"
           data-slot="peer-next"
           aria-label={labels.next}
           disabled={edges.end}
@@ -132,7 +132,7 @@ export function PeerCards({
       <div ref={rail} className="k-peers-rail" role="list" aria-label={labels.list} onScroll={measure}>
         {cards.map((item) => (
           <div key={item.id} className="k-peers-card" role="listitem" data-slot="peer-card" data-key={item.id}>
-            <button type="button" className="k-peers-main" onClick={() => onSelect?.(item)}>
+            <button type="button" className="k-peers-main k-press" onClick={() => onSelect?.(item)}>
               <SymbolMark symbol={item.symbol} name={item.name} src={item.logoSrc} size="md" />
               <span className="k-peers-code">{item.symbol}</span>
               <span className="k-peers-name" title={item.name}>
@@ -144,7 +144,12 @@ export function PeerCards({
               </span>
               <ChangeText value={item.changePct} className="k-peers-change" />
             </button>
-            <button type="button" className="k-peers-add" aria-label={labels.add(item)} onClick={() => onAdd?.(item)}>
+            <button
+              type="button"
+              className="k-peers-add k-press-flat"
+              aria-label={labels.add(item)}
+              onClick={() => onAdd?.(item)}
+            >
               +
             </button>
           </div>

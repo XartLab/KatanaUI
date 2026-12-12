@@ -87,6 +87,13 @@ import { KatanaSparkTile } from './components/katana-spark-tile.tsx'
 import { KatanaKeyStats } from './components/katana-key-stats.tsx'
 import { KatanaPerformanceStrip } from './components/katana-performance-strip.tsx'
 import { KatanaPeerCards } from './components/katana-peer-cards.tsx'
+import { KatanaStatementTable } from './components/katana-statement-table.tsx'
+import { KatanaCompsTable } from './components/katana-comps-table.tsx'
+import { KatanaValuationBand } from './components/katana-valuation-band.tsx'
+import { KatanaCompanyProfile } from './components/katana-company-profile.tsx'
+import { KatanaKpiChart } from './components/katana-kpi-chart.tsx'
+import { KatanaSeasonalChart } from './components/katana-seasonal-chart.tsx'
+import { KatanaDocReader } from './components/katana-doc-reader.tsx'
 import { KatanaFlowGauges } from './components/katana-flow-gauges.tsx'
 import { KatanaRegimeStrip } from './components/katana-regime-strip.tsx'
 
@@ -193,6 +200,13 @@ export const KATANA_COMPONENTS: readonly ReactCatalogComponent[] = [
   KatanaKeyStats,
   KatanaPerformanceStrip,
   KatanaPeerCards,
+  KatanaStatementTable,
+  KatanaCompsTable,
+  KatanaValuationBand,
+  KatanaCompanyProfile,
+  KatanaKpiChart,
+  KatanaSeasonalChart,
+  KatanaDocReader,
   KatanaFlowGauges,
   KatanaRegimeStrip,
 ]
@@ -209,6 +223,7 @@ export const KATANA_INSTRUCTIONS = [
   '4. Buttons and decision cards only dispatch Actions. Never encode an order, a transfer or any trade as anything but an Action: the host receives it and asks the user to confirm.',
   '5. Links are never opened by a component. Source links are https only and are handed to the host through `onOpenSource`.',
   '6. A component that has `weight` may only set it when it is a direct child of a Row or Column.',
+  '7. Validation rules go in `@checks` (an array of {condition, message}) on the form components that have it. Keys that start with `@` are protocol fields; the old name `checks` is deprecated.',
 ].join('\n')
 
 export const katanaCatalog = new Catalog<ReactCatalogComponent>(

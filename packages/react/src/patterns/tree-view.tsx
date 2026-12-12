@@ -7,6 +7,7 @@ import { Tree, TreeGroup, TreeItem, TreeItemIndicator, TreeItemLabel } from '@ui
 import { ChevronRight } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { cn } from '../lib/cn.ts'
+import { keyboardInstant } from '../lib/continuity.ts'
 
 // 功能参照 Arc Tree view（uiarc.dev，2026-11-14 读：可展开收起的层级列表），实现原创；外观在 theme/tree-view.css。
 // 用途：数据集目录、品种分类树（DatasetCatalog 的缺口）。行为底座是 UI SDK 的 Tree（@ui-sdk/react/tree，Apache-2.0，#263 从 react-aria 换来；tree 角色、方向键 ↑↓ 走、→ 展开 / 进子级、← 收起 / 回父级、
@@ -49,6 +50,10 @@ export type TreeViewProps = {
   onAction?: (id: string) => void
   className?: string
 }
+
+// 分支的展开收起走 theme/motion.css 的测量高度（UI SDK 量出 --tree-group-height，#353 全库一套）；方向键与 Enter 触发的直接到位，点箭头才播。
+// 在捕获阶段挂：项上的方向键处理在冒泡前就把分支开了。
+const instant = keyboardInstant('.k-tree')
 
 const only = (event: { target: EventTarget; currentTarget: EventTarget }) => event.target === event.currentTarget
 
@@ -125,6 +130,8 @@ export function TreeView({
     defaultExpanded: defaultExpandedKeys ? [...defaultExpandedKeys] : undefined,
     onExpandedChange: onExpandedChange ? (keys: string[]) => onExpandedChange(keys) : undefined,
     children: items.map((node) => renderNode(node, onAction)),
+    onKeyDownCapture: instant.onKeyDown,
+    onPointerDownCapture: instant.onPointerDown,
   }
   const toIds = (next: string | string[] | null) => (next === null ? [] : Array.isArray(next) ? next : [next])
   if (selectionMode === 'multiple')

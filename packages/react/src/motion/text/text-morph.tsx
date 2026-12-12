@@ -5,6 +5,7 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useMemo, type ElementType } from 'react'
 import { cn } from '../../lib/cn.ts'
+import { exit, snappy } from '../../lib/motion.ts'
 import { segmentGraphemes } from './split.ts'
 
 export type TextMorphMode = 'characters' | 'words'
@@ -18,7 +19,7 @@ export type TextMorphProps = {
   as?: TextMorphTag
   /** Extra class names for the root element. */
   className?: string
-  /** Spring duration for each token, in milliseconds. */
+  /** Deprecated and ignored: each token now springs on the snappy token (#356). Kept so existing callers still compile. */
   duration?: number
   /** Splits the diff on graphemes or whole words. */
   mode?: TextMorphMode
@@ -34,8 +35,6 @@ const MS = 1000
 const POP_SCALE = 0.72
 const POP_OFFSET = 6
 const MAX_STAGGER_MS = 260
-const EXIT_DURATION_S = 0.15
-const EASE_OUT = [0.23, 1, 0.32, 1] as const
 const ALIGN: Record<TextMorphAlign, string> = { center: 'justify-center', end: 'justify-end', start: 'justify-start' }
 
 /** 切成片并给 key：同一个字第二次出现是「字-1」，对比时才能一一对上。 */
@@ -57,20 +56,18 @@ export function TextMorph({
   align = 'start',
   as = 'span',
   className,
-  duration = 250,
   mode = 'characters',
   stagger = 16,
   text,
 }: TextMorphProps) {
   const tokens = useMemo(() => morphTokens(text, mode), [text, mode])
   const Tag = as as ElementType
-  const spring = { bounce: 0.1, duration: duration / MS, type: 'spring' as const }
   return (
     <Tag className={className} data-slot="text-morph">
       {/* 完整的字放在 sr-only：每个 token 都是 aria-hidden，普通 span 上的 aria-label 会被读屏丢掉。 */}
       <span className="sr-only">{text}</span>
       {/* 容器要 relative：popLayout 把退场的字拿出文档流（absolute），没有定位的父级它们会飞到页面角落。 */}
-      <motion.span className={cn('relative inline-flex flex-wrap', ALIGN[align])} layout transition={spring}>
+      <motion.span className={cn('relative inline-flex flex-wrap', ALIGN[align])} layout transition={snappy}>
         <AnimatePresence initial={false} mode="popLayout">
           {tokens.map((token, index) => (
             <motion.span
@@ -79,14 +76,14 @@ export function TextMorph({
               exit={{
                 opacity: 0,
                 scale: POP_SCALE,
-                transition: { duration: EXIT_DURATION_S, ease: EASE_OUT },
+                transition: exit,
                 y: -POP_OFFSET,
               }}
               initial={{ opacity: 0, scale: POP_SCALE, y: POP_OFFSET }}
               key={token.key}
               layout
               style={{ display: 'inline-block', whiteSpace: 'pre' }}
-              transition={{ ...spring, delay: Math.min(index * stagger, MAX_STAGGER_MS) / MS }}
+              transition={{ ...snappy, delay: Math.min(index * stagger, MAX_STAGGER_MS) / MS }}
             >
               {token.value}
             </motion.span>

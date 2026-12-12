@@ -297,7 +297,7 @@ export function FlowBuilder({
           <DropdownMenuTrigger asChild>
             <button
               type="button"
-              className="k-fb-plus"
+              className="k-fb-plus k-press"
               aria-label={text === undefined ? label : undefined}
               title={text === undefined ? label : undefined}
             >
@@ -341,7 +341,7 @@ export function FlowBuilder({
           else items.current.delete(step.id)
         }}
         type="button"
-        className="k-fb-step"
+        className="k-fb-step k-press"
         data-slot="flow-step"
         data-id={step.id}
         data-kind={step.kind}

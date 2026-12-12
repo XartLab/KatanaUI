@@ -441,6 +441,10 @@
   align-items: flex-start;
   padding-top: calc((var(--k-grid-head-h) - var(--k-grid-head-block)) / 2);
 }
+/* 排序箭头常驻占位（#353）：没排序的列也留着箭头的位置，切换排序时列名不左右挪。 */
+.k-grid-sort[data-off] {
+  visibility: hidden;
+}
 .k-grid-head.has-sub .k-grid-sort {
   line-height: var(--k-grid-head-line);
 }
@@ -509,6 +513,107 @@
 .k-grid-cols-toggle:focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: 1px;
+}
+
+/* 选中栏（#355，blocks/data-grid/grid-selection-bar.tsx）：表头原地换成「N 已选」+ 批量操作 + 清除，照文档站「设计决策 · 状态切换」与模式「批量操作」。
+   几何：绝对定位在 .k-grid 左上角，高 = 表头高（组件写在行内样式上，border-box 含底边线），宽 = 滚动区可视宽；不进排版，表体不下移、列宽不变。
+   底色与底边线跟表头一样（surface-base + separable-tertiary），盖住表头与「+N 列」胶囊。计数在左、等宽数字；批量操作与清除靠右，计数变宽时按钮不动。
+   动效：栏与表头交叉淡入淡出。进场 --dur-hover / --ease-hover，栏从上方 2px 落到位（乘 --k-motion，减少动态效果时只淡）；退场 --dur-exit / --ease-exit。
+   栏收起后 visibility: hidden（等退场淡完再藏）。表头只淡到 0、不藏：读屏照旧有列头，Tab 进表头时它浮到栏上面显出来。只动 opacity 与 translate。
+   键盘换的选择不过渡（下面 [data-instant]）。 */
+.k-grid-selection {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 4;
+  display: flex;
+  box-sizing: border-box;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 0 4px 0 8px;
+  border-bottom: 1px solid var(--k-separable-tertiary-borderColor);
+  background: var(--k-surface-base-background);
+  opacity: 0;
+  visibility: hidden;
+  translate: 0 calc(-2px * var(--k-motion, 1));
+  transition:
+    opacity var(--dur-exit) var(--ease-exit),
+    translate var(--dur-exit) var(--ease-exit),
+    visibility 0s linear var(--dur-exit);
+}
+.k-grid-selection[data-open='true'] {
+  opacity: 1;
+  visibility: visible;
+  translate: 0;
+  transition:
+    opacity var(--dur-hover) var(--ease-hover),
+    translate var(--dur-hover) var(--ease-hover),
+    visibility 0s linear;
+}
+.k-grid-head,
+.k-grid-cols-end {
+  transition: opacity var(--dur-hover) var(--ease-hover);
+}
+.k-grid[data-selecting] :is(.k-grid-head, .k-grid-cols-end) {
+  opacity: 0;
+  transition: opacity var(--dur-exit) var(--ease-exit);
+}
+/* 选中时表头只是看不见（读屏照旧有列头，排序钮照旧在 Tab 序列里）；键盘 Tab 进表头时表头浮到选中栏上面、直接显出，焦点不落在看不见的地方。 */
+.k-grid[data-selecting] :is(.k-grid-head, .k-grid-cols-end):focus-within {
+  z-index: 5;
+  opacity: 1;
+  transition: none;
+}
+/* 键盘换的选择（↑↓、Ctrl+A、Esc）直接到位：键盘动作不做动效（animate 技能第 1 步；同 Collapsible 的 keyboardInstant）。 */
+.k-grid[data-instant] :is(.k-grid-selection, .k-grid-head, .k-grid-cols-end) {
+  transition: none;
+}
+.k-grid-selection-count {
+  flex: 0 1 auto;
+  min-width: min(6em, 40%);
+  overflow: hidden;
+  color: var(--k-content-primary-foreground);
+  font: var(--text-data) var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* 批量操作靠右（margin-left: auto）；放不下时它先让（min-width: 0、裁掉溢出），计数至少留 6 个字宽，清除永远在。 */
+.k-grid-selection-actions {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  margin-left: auto;
+  overflow: hidden;
+}
+.k-grid-selection-clear {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  height: calc(100% - 6px);
+  max-height: 20px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--k-actionable-subtle-foreground);
+  font: var(--text-data) var(--font-sans);
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.k-grid-selection-clear:hover {
+  background: var(--k-actionable-subtle-background-hover);
+  color: var(--k-actionable-subtle-foreground-hover);
+}
+.k-grid-selection-clear:focus-visible {
+  outline: var(--k-focused-outlineWidth) solid var(--k-focused-outlineColor);
+  outline-offset: -2px;
 }
 
 /* 分量（#115，layout/emphasis.tsx）：hero 格子里的字上一档（data → body）；行高仍由 density 管，不动。compact 不出表头、只留前几行，在 JSX 里；被截掉的行数写在表下面（.k-grid-more，data 档、次一级颜色）。 */
@@ -686,7 +791,7 @@
   color: var(--k-content-primary-foreground);
 }
 .k-grid-section-toggle svg {
-  transition: rotate 160ms var(--ease-snappy);
+  transition: rotate var(--dur-snappy) var(--ease-snappy);
 }
 .k-grid-section-toggle[aria-expanded='true'] svg {
   rotate: 90deg;

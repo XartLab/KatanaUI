@@ -164,7 +164,7 @@ export function MetricTile({
       </span>
     </>
   )
-  const cls = `k-spark-tile${className ? ` ${className}` : ''}`
+  const cls = `k-spark-tile${onSelect ? ' k-press' : ''}${className ? ` ${className}` : ''}`
   return onSelect ? (
     <button type="button" {...rest} className={cls} data-state={status} onClick={onSelect}>
       {body}

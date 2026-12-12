@@ -4,6 +4,7 @@ import { TimeInput, TimeInputSegment } from '@ui-sdk/react/time-input'
 import { CalendarDays } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { MonthCalendar, renderSegments, useCalendarFocus } from './date-parts.tsx'
+import type { CalendarEventProps } from './calendar-events.tsx'
 import { Popover, PopoverContent, PopoverTrigger } from '../primitives/popover.tsx'
 
 // 搬自 src/ui/DateTimeInput.tsx（#1860）：样子与行为没改，皮肤在 ../theme/date-time.css；包里不带文字，各段的读屏名由 UI SDK 按 locale 写，按钮名由 labels 给。
@@ -28,7 +29,7 @@ export type DateTimeLabels = {
 }
 
 /** Date (and optional time) field typed segment by segment, with a calendar button. Values are YYYY-MM-DD and HH:mm(:ss) strings. */
-export type DateTimeInputProps = {
+export type DateTimeInputProps = CalendarEventProps & {
   /**
    * Field name used to build the accessible names: the date is read as "<label> date", the time as "<label> time".
    * 读屏用的名字：日期叫「<label>的日期」，时刻叫「<label>的时刻」。
@@ -87,6 +88,8 @@ export function DateTimeInput({
   className,
   labels,
   locale,
+  events,
+  insight,
 }: DateTimeInputProps) {
   const [open, setOpen] = useState(false)
   const calendarFocus = useCalendarFocus()
@@ -122,6 +125,8 @@ export function DateTimeInput({
           onOpenAutoFocus={calendarFocus.onOpenAutoFocus}
         >
           <MonthCalendar
+            events={events}
+            insight={insight}
             locale={locale}
             labels={labels}
             controller={calendarFocus.controller}

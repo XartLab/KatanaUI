@@ -3,6 +3,7 @@ import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react'
 import { useState } from 'react'
 import { cn } from '../lib/cn.ts'
 import { MonthCalendar, useCalendarFocus } from '../patterns/date-parts.tsx'
+import type { CalendarEventProps } from '../patterns/calendar-events.tsx'
 import { Popover, PopoverContent, PopoverTrigger } from '../primitives/popover.tsx'
 import { cnLabelsZh, type TradingDatePickerLabels } from './labels.ts'
 import { shiftTradingDay, tradingDayTest, type TradingCalendar } from './trading-date-model.ts'
@@ -11,7 +12,7 @@ import { shiftTradingDay, tradingDayTest, type TradingCalendar } from './trading
 // 交易日历由调用方传（一组 YYYY-MM-DD 或判定函数），包里不带日历数据，也不读时钟。日历外观沿用 DateTimeInput 的 .k-cal（行为底座是 UI SDK 的 Calendar，#263 从 react-aria 换来：键盘、读屏都是它的）。
 // 值是 YYYY-MM-DD 字符串。不带打字框：打字会进「半截日期」状态，选日交给日历与前后键，键盘与读屏都能走通。
 
-export type TradingDatePickerProps = {
+export type TradingDatePickerProps = CalendarEventProps & {
   /**
    * The selected trading day as YYYY-MM-DD; null means nothing picked.
    * 选中的交易日（YYYY-MM-DD）；null 是还没选。
@@ -60,6 +61,8 @@ export function TradingDatePicker({
   labels = cnLabelsZh.tradingDate,
   locale = 'zh-CN',
   className,
+  events,
+  insight,
 }: TradingDatePickerProps) {
   const [open, setOpen] = useState(false)
   const isTrading = tradingDayTest(calendar)
@@ -71,7 +74,7 @@ export function TradingDatePicker({
     <span className={cn('k-tdp', className)} data-slot="trading-date-picker" data-closed={closed || undefined}>
       <button
         type="button"
-        className="k-tdp-step"
+        className="k-tdp-step k-press-flat"
         data-slot="trading-date-prev"
         aria-label={labels.previousDay}
         disabled={previous === null}
@@ -96,6 +99,8 @@ export function TradingDatePicker({
           onOpenAutoFocus={calendarFocus.onOpenAutoFocus}
         >
           <MonthCalendar
+            events={events}
+            insight={insight}
             aria-label={labels.calendar}
             locale={locale}
             labels={labels}
@@ -114,7 +119,7 @@ export function TradingDatePicker({
       </Popover>
       <button
         type="button"
-        className="k-tdp-step"
+        className="k-tdp-step k-press-flat"
         data-slot="trading-date-next"
         aria-label={labels.nextDay}
         disabled={next === null}

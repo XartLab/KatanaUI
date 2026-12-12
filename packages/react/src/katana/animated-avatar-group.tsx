@@ -7,9 +7,10 @@ import { motion } from 'motion/react'
 import { useState } from 'react'
 import { cn } from '../lib/cn.ts'
 import { SymbolMark } from '../quotes/symbol-mark.tsx'
+import { snappy } from '../lib/motion.ts'
 
-// 弹簧参数来自 SmoothUI animated-avatar-group：bounce 0.1、0.25 秒；每枚晚 0.03 秒依次展开。
-const SPRING = { type: 'spring' as const, bounce: 0.1, duration: 0.25 }
+// 原件是 bounce 0.1、0.25 秒的弹簧，收归 snappy 令牌曲线（#415）；每枚晚 0.03 秒依次展开。
+const SPRING = snappy
 const STAGGER = 0.03
 // 展开时相邻两枚之间的缝（像素）。
 const EXPANDED_GAP = 4
