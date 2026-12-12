@@ -1,7 +1,17 @@
 // SPDX-License-Identifier: MIT
-import { Info } from 'lucide-react'
+import { Ellipsis, Info } from 'lucide-react'
 import { useState } from 'react'
 import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogBody,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
   Button,
   ContextMenu,
   ContextMenuCheckboxItem,
@@ -116,6 +126,60 @@ export function DialogDemo() {
   )
 }
 
+export function AlertDialogDemo() {
+  // 最后按了哪个钮、确认跑了几次：e2e 断言「取消、Esc 不触发确认，确认只触发一次」（只看最后一次的字，跑两次也看不出来，KatanaUI #242）。
+  const [last, setLast] = useState('还没选')
+  const [confirms, setConfirms] = useState(0)
+  const confirm = (what: string) => {
+    setLast(what)
+    setConfirms((n) => n + 1)
+  }
+  return (
+    <Row>
+      <AlertDialog>
+        <AlertDialogTrigger asChild>
+          <Button>平仓</Button>
+        </AlertDialogTrigger>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>平掉 BTCUSDT 多单</AlertDialogTitle>
+          </AlertDialogHeader>
+          <AlertDialogBody>
+            <AlertDialogDescription>按市价卖出 0.250 张，成交后不能撤回。</AlertDialogDescription>
+          </AlertDialogBody>
+          <AlertDialogFooter>
+            <AlertDialogCancel onClick={() => setLast('取消')}>取消</AlertDialogCancel>
+            <AlertDialogAction variant="danger" onClick={() => confirm('平仓')}>
+              平仓
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+      <AlertDialog>
+        <AlertDialogTrigger asChild>
+          <Button>删除自选列表</Button>
+        </AlertDialogTrigger>
+        <AlertDialogContent size="sm">
+          <AlertDialogHeader>
+            <AlertDialogTitle>删除「加密主流」</AlertDialogTitle>
+          </AlertDialogHeader>
+          <AlertDialogBody>
+            <AlertDialogDescription>列表里的 12 个品种一起删掉。</AlertDialogDescription>
+          </AlertDialogBody>
+          <AlertDialogFooter>
+            <AlertDialogCancel onClick={() => setLast('取消')}>取消</AlertDialogCancel>
+            <AlertDialogAction variant="danger" onClick={() => confirm('删除')}>
+              删除
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+      <span data-testid="alert-dialog-last">最后一次：{last}</span>
+      <span data-testid="alert-dialog-confirms">确认 {confirms} 次</span>
+    </Row>
+  )
+}
+
 export function DropdownMenuDemo() {
   const [grid, setGrid] = useState(true)
   const [mode, setMode] = useState('normal')
@@ -150,6 +214,21 @@ export function DropdownMenuDemo() {
             </DropdownMenuSubContent>
           </DropdownMenuSub>
           <DropdownMenuItem variant="danger">删除看板</DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+      {/* morph：图标按钮自己展开成菜单、盖住按钮，收起时缩回按钮（连续性）。 */}
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button variant="icon" size="icon" aria-label="更多操作">
+            <Ellipsis />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent morph align="start">
+          <DropdownMenuItem>复制品种代码</DropdownMenuItem>
+          <DropdownMenuItem>加入自选</DropdownMenuItem>
+          <DropdownMenuItem>在新面板打开</DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem variant="danger">从列表移除</DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
       <output data-gallery-calls>{JSON.stringify(calls)}</output>

@@ -49,8 +49,19 @@ test('TickerTape：在滚、悬停停住、暂停钮切换、点品种联动；�
   await expect(area.locator('[data-gallery-ticker]')).toHaveAttribute('data-picked', 'BTCUSD')
 })
 
-test('TickerTape：系统减少动态效果时不动、只画一遍、没有暂停钮、可横向滚动', async ({ page }) => {
+// 减少动态效果走开关（用户 2026-12-06 定：默认 full 不跟系统）：系统要求减少但没开开关时照旧滚；根上写 data-motion="system" 才跟系统静止。
+test('TickerTape：系统要求减少但开关是默认 full 时照旧滚动', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
+  const area = await open(page, 'ticker-tape')
+  const tape = area.locator('[data-slot="ticker-tape"]').first()
+  await expect(tape).toHaveAttribute('data-mode', 'scroll')
+})
+
+test('TickerTape：开关为 system 且系统减少动态效果时不动、只画一遍、没有暂停钮、可横向滚动', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.addInitScript(() => {
+    document.addEventListener('DOMContentLoaded', () => document.documentElement.setAttribute('data-motion', 'system'))
+  })
   const area = await open(page, 'ticker-tape')
   const tape = area.locator('[data-slot="ticker-tape"]').first()
   await expect(tape).toHaveAttribute('data-mode', 'static')
@@ -76,7 +87,7 @@ test('RefreshControl：到点自动刷新、立即刷新、切到不刷新没有
   await expect(demo).toHaveAttribute('data-count', '2')
 
   await demo.getByRole('button', { name: '不刷新' }).click()
-  await expect(demo.locator('[data-slot="refresh-countdown"]')).toHaveCount(0)
+  await expect(demo.locator('[data-slot="refresh-countdown"]')).toBeHidden()
   await page.clock.runFor(30_000)
   await expect(demo).toHaveAttribute('data-count', '2')
 })
@@ -96,7 +107,13 @@ test('GridSummaryRow：合计与均值照列类型写，跟表头对齐，横向
   expect(Math.round(await x(cell))).toBe(Math.round(await x(head)))
 
   // 整张表在演示里放得下；把容器收窄到 360 再看横滚：汇总行跟表体一起滚，固定列仍粘左。
+  // DataGrid 默认按列优先级收列（#122）：360 放不下，带聚合的市值、盈亏、涨跌幅先收起，汇总行跟着不画；
+  // 点表头右端的「+N cols」切成横向滚动、显示全部列，汇总行回来。
   await area.locator('[data-gallery-summary]').evaluate((el) => ((el as HTMLElement).style.width = '360px'))
+  await expect(grid).toHaveAttribute('data-columns-hidden', /^\d+$/)
+  const toggle = grid.locator('.k-grid-cols-toggle')
+  await toggle.click()
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true')
   await expect(grid.locator('[data-summary="median"] [data-col="value"]')).not.toBeEmpty()
   const scroll = grid.locator('.k-grid-scroll')
   const fixedBefore = await x(total.locator('[data-col="symbol"]'))

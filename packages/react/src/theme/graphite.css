@@ -29,9 +29,11 @@
     [data-slot='menubar-content'],
     [data-slot='select-content'],
     [data-slot='hover-card-content'],
-    [data-slot='dialog-content']
+    [data-slot='dialog-content'],
+    [data-slot='alert-dialog-content']
   ) {
   border-color: var(--glass-edge);
+  /* Graphite 下对话框与浮层同为 --radius-overlay（8）：这条盖掉了对话框自己的 --radius-dialog（14，Console 与 Sheet、搜索窗仍用它）。改前就是这样，#251 只写明、没改（待用户确认要不要让 Graphite 的对话框也取 14）。 */
   border-radius: var(--radius-overlay);
   background: var(--glass-bg);
   -webkit-backdrop-filter: var(--glass-blur);
@@ -61,6 +63,11 @@
 :root:is(:not([data-theme]), [data-theme='graphite']) .k-pop-item {
   height: 32px;
   padding: 0 var(--space-3);
+}
+/* 带第二行说明的 Combobox 行（#193）：放开写死的行高与竖向内距，让它按两行长高（Console 没有这条规则，件里的 h-auto py-1.5 就够）。 */
+:root:is(:not([data-theme]), [data-theme='graphite']) .k-pop-item:has([data-slot='combobox-item-description']) {
+  height: auto;
+  padding-block: 6px;
 }
 :root:is(:not([data-theme]), [data-theme='graphite']) .k-pop-group {
   padding: var(--space-3) var(--space-3) var(--space-1);

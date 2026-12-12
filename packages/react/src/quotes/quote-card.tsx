@@ -139,9 +139,14 @@ export function QuoteCard({
       {!compact && footer && <span className="k-quote-footer">{footer}</span>}
     </>
   )
-  const classes = `k-quote-card is-${tone} is-${size}${onSelect ? ' is-link' : ''}${className ? ` ${className}` : ''}`
+  const classes = `k-mat-card k-quote-card is-${tone} is-${size}${onSelect ? ' is-link' : ''}${className ? ` ${className}` : ''}`
   return onSelect ? (
-    <button type="button" className={classes} data-emphasis={emphasis} onClick={onSelect}>
+    <button /* motion-ok: 行情报价卡，价格不给按下感（gamefeel §2）；件内已有按下沉，待定 */
+      type="button"
+      className={classes}
+      data-emphasis={emphasis}
+      onClick={onSelect}
+    >
       {body}
     </button>
   ) : (

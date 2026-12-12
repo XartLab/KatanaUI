@@ -21,8 +21,8 @@
   user-select: none;
   touch-action: none;
   transition:
-    color 0.15s,
-    border-color 0.15s;
+    color var(--dur-hover) var(--ease-hover),
+    border-color var(--dur-hover) var(--ease-hover);
 }
 .k-hold:hover:not(:disabled) {
   color: var(--k-content-primary-foreground);
@@ -66,5 +66,14 @@
 }
 .k-hold-label {
   position: relative;
+  display: grid;
   white-space: nowrap;
+}
+/* 待命的字与填满后的字（labels.confirmed）叠在同一格：宽度取较宽的那段，切换时按钮不变宽、邻居不动（#353，文档站「设计决策 · 状态切换」）。 */
+.k-hold-text {
+  grid-area: 1 / 1;
+  text-align: center;
+}
+.k-hold-text[data-hidden] {
+  visibility: hidden;
 }

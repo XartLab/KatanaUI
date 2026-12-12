@@ -19,6 +19,15 @@ export {
   type QuoteTableProps,
   type QuoteTableRow,
 } from './quote-table.tsx'
+export {
+  MarketBrowser,
+  type MarketBrowserLabels,
+  type MarketBrowserProps,
+  type MarketCategory,
+  type MarketRow,
+  type MarketSort,
+} from './market-browser.tsx'
+export { filterMarketRows } from './market-browser-model.ts'
 export { plainPrice, rowTone, type FormatPrice, type QuoteRow } from './quote-row.ts'
 export { CodeChip, CodeName, CompactValue, UnitValue } from './cell-type.tsx'
 export { SymbolMark, symbolMarkLetters, type SymbolMarkProps } from './symbol-mark.tsx'
@@ -59,6 +68,7 @@ export {
   type CompareBarSide,
   type RangeBarProps,
 } from './range-bar.tsx'
+export { HEAT_LEVELS, HeatStrip, heatLevel, heatMax, type HeatStripProps } from './heat-strip.tsx'
 export { RatingGauge, type RatingGaugeProps } from './rating-gauge.tsx'
 export { ratingAngle, ratingZone } from './rating-gauge-model.ts'
 export {

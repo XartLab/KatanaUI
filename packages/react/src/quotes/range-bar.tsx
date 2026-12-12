@@ -2,13 +2,15 @@
 // 区间条：一条横线从最低到最高，上面一个标记指着现价在区间里的位置，两端写最低与最高。常用来看当日区间与 52 周区间。
 // 功能参照 TradingView 小组件 Symbol Info 的区间（tradingview.com/widget-docs，2026-11-14 读：页面只说有「显示品种详情」，没写区间条的样子）与 ATAS 的区间读数，
 // 画法我们自己定：标记按弹簧（snappy）滑到新位置；数据在区间外就贴边；最高等于最低时不画标记（没有位置可说）。不嵌、不抄其代码与样式。
+import { fillVar } from '../lib/fill.ts'
+
 export type RangeBarProps = {
   /** Lowest value; no marker is drawn when high is not greater than low. */
-  low: number
-  /** Highest value. */
-  high: number
-  /** Current value; it sticks to the edge when outside the range. */
-  value: number
+  low: number | null
+  /** Highest value; null when missing. */
+  high: number | null
+  /** Current value; it sticks to the edge when outside the range; null (or NaN) when missing draws no marker. */
+  value: number | null
   /**
    * How to write a number; at most two decimals when omitted.
    * 数怎么写；不给就最多两位小数。
@@ -36,6 +38,16 @@ export type RangeBarProps = {
    * 轨道上方可见的标题（「Day's range」）；不给就不写，读屏名仍是 label。
    */
   title?: string
+  /**
+   * Loading: no marker, both ends write a dash, and the meter is aria-busy (chart contract).
+   * 加载中：不画标记、两端写「—」，并设 aria-busy（图表契约「三种状态」）。
+   */
+  loading?: boolean
+  /**
+   * What to write for a number that is missing (null, NaN); default a dash.
+   * 缺的数（null、NaN）写什么，默认「—」。
+   */
+  missing?: string
   /** Extra class name on the root. */
   className?: string
 }
@@ -43,10 +55,13 @@ export type RangeBarProps = {
 const plain = new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 })
 
 /** 现价在区间里的位置 0 到 1（越界贴边）；区间没有宽度或数不是有限数时是 null。 */
-export function rangeShare(low: number, high: number, value: number): number | null {
+export function rangeShare(low: number | null, high: number | null, value: number | null): number | null {
+  if (low === null || high === null || value === null) return null
   if (![low, high, value].every(Number.isFinite) || high <= low) return null
   return Math.min(1, Math.max(0, (value - low) / (high - low)))
 }
+
+const known = (value: number | null): value is number => value !== null && Number.isFinite(value)
 
 export function RangeBar({
   low,
@@ -58,35 +73,50 @@ export function RangeBar({
   highLabel,
   marker = 'bar',
   title,
+  loading = false,
+  missing = '—',
   className,
 }: RangeBarProps) {
-  const share = rangeShare(low, high, value)
+  // 缺数据（#294）：哪个数没有就在那里写「—」，算不出位置就不画标记（以前 NaN 会写成「NaN」）；加载中同样不画标记、两端写「—」。
+  const share = loading ? null : rangeShare(low, high, value)
+  const text = (v: number | null) => (loading || !known(v) ? missing : format(v))
+  const reading = `${text(low)} – ${text(high)}: ${text(value)}`
+  // role=meter 必须有 aria-valuenow（axe aria-required-attr）：现价缺数或加载中没有「当前值」，这时退成 img，读数写进读屏名，不挂 aria-value*。
+  const now = !loading && known(value) ? value : null
+  const aria =
+    now === null
+      ? ({ role: 'img', 'aria-label': `${label}: ${reading}` } as const)
+      : ({
+          role: 'meter',
+          'aria-label': label,
+          'aria-valuemin': known(low) ? low : undefined,
+          'aria-valuemax': known(high) ? high : undefined,
+          'aria-valuenow': now,
+          'aria-valuetext': reading,
+        } as const)
   const body = (
     <div
       className={`k-range${className ? ` ${className}` : ''}`}
       data-marker={marker}
-      role="meter"
-      aria-label={label}
-      aria-valuemin={low}
-      aria-valuemax={high}
-      aria-valuenow={value}
-      aria-valuetext={`${format(low)} – ${format(high)}: ${format(value)}`}
+      {...aria}
+      aria-busy={loading || undefined}
+      data-missing={share === null ? '' : undefined}
     >
       <span className="k-range-end is-low">
         {lowLabel && <small>{lowLabel}</small>}
-        {format(low)}
+        {text(low)}
       </span>
       <span className="k-range-track" aria-hidden="true">
         {share !== null && (
           <>
-            <span className="k-range-fill" style={{ width: `${share * 100}%` }} />
-            <span className="k-range-mark" data-slot="range-mark" style={{ left: `${share * 100}%` }} />
+            <span className="k-range-fill" style={fillVar(share)} />
+            <span className="k-range-mark" data-slot="range-mark" style={fillVar(share)} />
           </>
         )}
       </span>
       <span className="k-range-end is-high">
         {highLabel && <small>{highLabel}</small>}
-        {format(high)}
+        {text(high)}
       </span>
     </div>
   )
@@ -151,11 +181,7 @@ export function CompareBar({ a, b, label, className }: CompareBarProps) {
             <span className="k-compare-text">{side.text}</span>
           </span>
           <span className="k-compare-track" aria-hidden="true">
-            <span
-              className="k-compare-fill"
-              data-slot="compare-fill"
-              style={{ width: `${share(side.value) * 100}%` }}
-            />
+            <span className="k-compare-fill" data-slot="compare-fill" style={fillVar(share(side.value))} />
           </span>
         </div>
       ))}

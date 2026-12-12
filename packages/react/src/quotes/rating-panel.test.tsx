@@ -38,9 +38,9 @@ describe('RatingPanel', () => {
       value: '5m',
     })
     const stops = [...out.matchAll(/<button[^>]*tabindex="(-?\d+)"/g)].map((m) => m[1])
-    // 开着 rovingFocus 时各钮带 tabindex="-1"，由整组管 Tab（关着时钮上没有 tabindex，每钮一个停靠点）。
-    // 进组后焦点落到哪一钮、方向键怎么走，在 verify-katanaui 的 rating-panel 流程里实测。
-    expect(stops).toEqual(['-1', '-1', '-1'])
+    // UI SDK 的 ToggleGroup（#269）是 roving tabindex：选中的那一钮是唯一的 Tab 停靠点（0），其余 -1。
+    // 进组后方向键怎么走，在 verify-katanaui 的 rating-panel 流程里实测。
+    expect(stops).toEqual(['-1', '0', '-1'])
   })
 
   it('三个仪表按传入的次序排，默认中间那个放大；primary 指定别的', () => {
@@ -100,7 +100,8 @@ describe('RatingPanel', () => {
     const out = html({ timeframes, value: '1D' })
     expect(out).toContain('aria-label="周期"')
     expect(text(out)).toContain('1m5m15m1h4h1D1W1M')
-    const on = (markup: string) => [...markup.matchAll(/data-state="on"[^>]*>(.*?)<\/button>/g)].map((m) => text(m[1]!))
+    const on = (markup: string) =>
+      [...markup.matchAll(/<button[^>]*\sdata-pressed=""[^>]*>(.*?)<\/button>/g)].map((m) => text(m[1]!))
     expect(on(out)).toEqual(['1D'])
     expect(on(html({ timeframes }))).toEqual(['1m'])
   })

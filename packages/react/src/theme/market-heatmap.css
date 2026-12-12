@@ -146,6 +146,16 @@
   min-height: 240px;
   overflow: hidden;
 }
+/* 变矮（use-chart-tier）：外框不到 160px 时汇总、工具条与图例已让位，格子区也不再要 240px 的底。 */
+.k-mheat[data-tier='compact'],
+.k-mheat[data-tier='minimal'] {
+  gap: 0;
+  padding-block: 2px;
+}
+.k-mheat:not([data-tier='full']) > .k-mheat-plot,
+.k-mheat:not([data-tier='full']) .k-mheat-plot {
+  min-height: 0;
+}
 .k-mheat-group {
   position: absolute;
   inset: 0;
@@ -175,6 +185,7 @@
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .k-mheat-head-avg {
   flex: none;
@@ -203,20 +214,21 @@
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  border-radius: 2px;
+  border-radius: var(--radius-sm);
   color: var(--mheat-fg);
   background: var(--mheat-bg);
   font: 500 var(--text-data-size)/14px var(--font-sans);
   font-variant-numeric: tabular-nums;
   text-align: center;
   cursor: pointer;
-  /* 时长待定，没实测：颜色 300ms（数据变了、换指标）；提亮、变暗、按下回弹用包里的弹簧 --dur-snappy / --ease-snappy。 */
+  /* 颜色与不透明度走 hover 令牌；提亮、变暗、按下回弹用包里的弹簧 --dur-snappy / --ease-snappy。 */
   transition:
-    background-color 300ms ease-out,
-    color 300ms ease-out,
+    background-color var(--dur-hover) var(--ease-hover),
+    color var(--dur-hover) var(--ease-hover),
     filter var(--dur-snappy) var(--ease-snappy),
     opacity var(--dur-snappy) var(--ease-snappy),
-    transform var(--dur-snappy) var(--ease-snappy);
+    transform var(--dur-snappy) var(--ease-snappy),
+    translate var(--press-release-dur) var(--press-release-ease);
 }
 /* 悬停与键盘焦点同一个样子：1px 亮描边加轻微提亮，别的格子不动。 */
 .k-mheat-cell:hover,
@@ -225,8 +237,9 @@
   outline-offset: -1px;
   filter: brightness(1.12);
 }
+/* 按下下沉照 theme/press.css 的规格（格子有自己的颜色与提亮过渡，不套 k-press-flat 类）。按格子是你的动作，不是行情结果。 */
 .k-mheat-cell:active {
-  transform: scale(0.97);
+  translate: 0 calc(var(--press-sink) * var(--k-motion));
 }
 .k-mheat-cell[data-dim='group'] {
   opacity: 0.55;
@@ -243,7 +256,7 @@
   z-index: 1;
   box-sizing: border-box;
   border: 1px solid var(--k-content-primary-foreground);
-  border-radius: 2px;
+  border-radius: var(--radius-sm);
   pointer-events: none !important;
 }
 .k-mheat-cell[data-selected] {
@@ -293,6 +306,7 @@
   opacity: 0.85;
   text-overflow: ellipsis;
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 .k-mheat-card {
   position: absolute;
@@ -307,19 +321,19 @@
   /* 位置用弹簧跟过去；首次出现淡入 100ms、离开淡出 160ms（待定，没实测）；刚出现时（data-snap）位置不过渡。 */
   opacity: 0;
   transition:
-    opacity 160ms ease-out,
+    opacity var(--dur-exit) var(--ease-exit),
     left var(--dur-snappy) var(--ease-snappy),
     top var(--dur-snappy) var(--ease-snappy);
 }
 .k-mheat-card[data-open] {
   opacity: 1;
   transition:
-    opacity 100ms ease-out,
+    opacity var(--dur-hover) var(--ease-hover),
     left var(--dur-snappy) var(--ease-snappy),
     top var(--dur-snappy) var(--ease-snappy);
 }
 .k-mheat-card[data-snap] {
-  transition: opacity 100ms ease-out;
+  transition: opacity var(--dur-hover) var(--ease-hover);
 }
 .k-mheat-card-title {
   display: flex;
@@ -369,44 +383,10 @@
 .k-mheat-card-rows dd.is-down {
   color: var(--pnl-down);
 }
-.k-mheat-legend {
-  display: flex;
-  gap: var(--mheat-gap);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.k-mheat-legend li {
-  flex: 1 1 0;
-  min-width: 0;
-}
-.k-mheat-segment {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  width: 100%;
-  padding: 0;
-  border: 0;
-  color: var(--k-content-secondary-foreground);
-  background: transparent;
-  font: 500 var(--text-caption-size)/14px var(--font-sans);
-  font-variant-numeric: tabular-nums;
-  cursor: pointer;
-}
-.k-mheat-segment:hover {
-  color: var(--k-content-primary-foreground);
-}
-.k-mheat-swatch {
-  display: block;
+/* 底部色标：共用的 chart-scale-legend（#289），七档逐档写数、可点可预览；样式在 theme/chart-legend.css。色块的色按 data-step 取 --mheat-bg（同格子）。 */
+.k-mheat .k-cscale-swatch {
   height: 10px;
-  border-radius: 2px;
   background: var(--mheat-bg);
-}
-.k-mheat-swatch[data-off] {
-  opacity: 0.25;
-}
-.k-mheat-segment[aria-pressed='true'] span {
-  text-decoration: line-through;
 }
 .k-mheat-empty {
   margin: auto;
@@ -422,7 +402,7 @@
   height: 28px;
   margin-left: auto;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--radius-control);
   background: transparent;
   color: var(--k-content-body-foreground);
   cursor: pointer;

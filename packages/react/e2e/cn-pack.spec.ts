@@ -67,13 +67,44 @@ test('SentimentCycle：读数、昨日差着涨跌色、阶段带用状态语气
   const all = await gauge.locator('.k-regime-band i').count()
   expect(dim).toBeGreaterThan(0)
   expect(dim).toBeLessThan(all)
-  // 空态：传空数组只画一行字。
-  await expect(area.locator('[data-slot="sentiment-cycle"]').nth(1).getByRole('status')).toHaveText('没有情绪数据')
+  // 空态：传空数组只画一行字。按示例框的名字找（#310 在它前面加了 fill 的示例，按位置数会数到那一个）。
+  await expect(area.getByLabel('情绪周期 · 空').getByRole('status')).toHaveText('没有情绪数据')
+})
+
+test('SentimentCycle fill：数据晚到时走势区的高量对，曲线与阈值文字按格子的高排', async ({ page }) => {
+  const area = await open(page, 'sentiment-cycle')
+  const frame = area.getByLabel('情绪周期 · 数据晚到')
+  await expect(frame.getByRole('status')).toHaveText('没有情绪数据')
+  await frame.getByRole('button', { name: '数据到了' }).click()
+  const plot = frame.locator('.k-senti-plot')
+  await expect(plot).toBeVisible()
+  // 走势 SVG 的 viewBox 高 = 走势区实际高（取整），而不是停在 64。
+  await expect
+    .poll(async () => {
+      const box = await plot.boundingBox()
+      const view = await plot.locator('svg').first().getAttribute('viewBox')
+      return box && view ? Number(view.split(' ')[3]) === Math.floor(box.height) && box.height > 64 : false
+    })
+    .toBe(true)
+  // 两条阈值（25、75，量程 0–100，上下各留 6px）的文字相隔 (走势区高 − 12) / 2：按量对的高排；停在 64 只会隔 26。
+  const gap = await plot.evaluate((node) => {
+    const tops = [...node.querySelectorAll('[data-slot="chart-threshold-label"]')].map(
+      (n) => n.getBoundingClientRect().top,
+    )
+    return {
+      count: tops.length,
+      gap: Math.max(...tops) - Math.min(...tops),
+      height: node.getBoundingClientRect().height,
+    }
+  })
+  expect(gap.count).toBe(2)
+  expect(Math.abs(gap.gap - (Math.floor(gap.height) - 12) / 2)).toBeLessThan(3)
 })
 
 test('ThemeHeatMatrix：格子按只数分档着色，方向键走格，Enter 选中', async ({ page }) => {
   const area = await open(page, 'theme-heat-matrix')
-  const grid = area.getByRole('grid', { name: '题材热度矩阵（演示数据）' })
+  // 页上主示例后面接了「图表契约」几段（放在 .gal-row 里，同名的矩阵再渲染好几份），只取主示例的那一个。
+  const grid = area.getByRole('grid', { name: '题材热度矩阵（演示数据）' }).and(page.locator(':not(.gal-row *)'))
   await expect(grid.getByRole('row')).toHaveCount(7)
   // 最大只数那格在最高一档，空格（null）不着色也不写字。
   await expect(grid.locator('[data-seq="4"]').first()).toBeVisible()
@@ -102,10 +133,7 @@ test('ReasonGroupList：组头写家数与最高板，点组头收起，芯片�
   await robot.click()
   await expect(list.locator('[data-kind="group"][data-group="robot"]')).toHaveAttribute('aria-expanded', 'false')
   await expect(list.locator('[data-kind="stock"][data-group="robot"]')).toHaveCount(0)
-  await list
-    .getByRole('group', { name: '按原因筛选' })
-    .getByRole('button', { name: /算力/ })
-    .click()
+  await list.getByRole('group', { name: '按原因筛选' }).getByRole('button', { name: /算力/ }).click()
   await expect(list.locator('[data-kind="group"]')).toHaveCount(1)
   await list.locator('[data-code="000201"]').click()
   await expect(page.getByTestId('reason-picked')).toHaveText('打开：000201 示例光模块')
@@ -137,16 +165,23 @@ test('NetBuyBar：净买往右净卖往左，点行展开席位，机构席位�
       .locator(selector)
       .first()
       .evaluate((el) => getComputedStyle(el).color)
-  const red = await page.evaluate(() => {
-    const probe = document.createElement('span')
-    probe.style.color = 'var(--signal-red)'
-    document.body.append(probe)
-    const out = getComputedStyle(probe).color
-    probe.remove()
-    return out
-  })
-  expect(await colorOf('[data-code="300401"] [data-slot="change-text"]')).toBe(red)
-  expect(await colorOf('[data-code="300401"] [data-slot="netbuy-net"]')).toBe(red)
+  const resolve = (color: string) =>
+    page.evaluate((value) => {
+      const probe = document.createElement('span')
+      probe.style.color = value
+      document.body.append(probe)
+      const out = getComputedStyle(probe).color
+      probe.remove()
+      return out
+    }, color)
+  const red = await resolve('var(--signal-red)')
+  // 展开的行是 selected 底，涨跌字往主文字色混 35%（net-buy-bar.css，axe #190），仍是红。
+  const opened = (await box.locator('[data-code="300401"]').first().getAttribute('data-open')) !== null
+  const rowRed = opened
+    ? await resolve('color-mix(in srgb, var(--k-tone-up-foreground) 65%, var(--k-content-primary-foreground))')
+    : red
+  expect(await colorOf('[data-code="300401"] [data-slot="change-text"]')).toBe(rowRed)
+  expect(await colorOf('[data-code="300401"] [data-slot="netbuy-net"]')).toBe(rowRed)
   const barOf = (code: string) => box.locator(`[data-code="${code}"] [data-slot="netbuy-bar"]`)
   const track = await box.locator('[data-code="300401"] .k-netbuy-track').boundingBox()
   const buy = await barOf('300401').boundingBox()

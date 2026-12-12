@@ -16,7 +16,6 @@ import { useEffect, useEffectEvent, useMemo, useState } from 'react'
 import { cn } from '../lib/cn.ts'
 import { focusRing } from '../lib/focus.ts'
 import { snappy } from '../lib/motion.ts'
-import { unit } from '../lib/spring.ts'
 import { arrive, clampStep, stepDuration } from './step-player-model.ts'
 
 export type StepPlayerStep = {
@@ -211,7 +210,7 @@ export function StepPlayer({
         style={{ width: size, height: size }}
         className={cn(
           'relative grid flex-none cursor-pointer place-items-center rounded-full bg-surface-3 text-ink-2',
-          'border border-line transition-colors duration-[120ms] hover:bg-surface-4 hover:text-ink active:scale-[0.92]',
+          'k-press-flat border border-line hover:bg-surface-4 hover:text-ink',
           focusRing,
         )}
       >
@@ -223,7 +222,7 @@ export function StepPlayer({
             initial={{ scale: 0.5, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0.5, opacity: 0 }}
-            transition={unit(snappy)}
+            transition={snappy}
           >
             <TransportIcon icon={icon} />
           </motion.span>
@@ -248,7 +247,7 @@ export function StepPlayer({
               transition={snappy}
               style={{ height: dot }}
               className={cn(
-                'relative flex-none rounded-full transition-colors duration-[200ms]',
+                'relative flex-none rounded-full transition-colors duration-(--dur-hover) ease-(--ease-hover)',
                 state === 'past' ? 'bg-ink-2' : 'bg-ink-4',
               )}
             >

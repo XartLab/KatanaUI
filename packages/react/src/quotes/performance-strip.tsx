@@ -60,7 +60,7 @@ export function PerformanceStrip({
           <button
             key={id}
             type="button"
-            className="k-perf-cell"
+            className="k-press-flat k-perf-cell"
             data-slot="performance-cell"
             data-key={id}
             data-tone={tone}

@@ -48,7 +48,7 @@ export function Breadcrumb({ items, label, separator, className }: BreadcrumbPro
               {index > 0 ? (
                 <span
                   aria-hidden="true"
-                  className="inline-flex text-(color:--k-content-tertiary-foreground) [&>svg]:size-[13px]"
+                  className="inline-flex text-(color:--k-content-secondary-foreground) [&>svg]:size-[13px]"
                 >
                   {separator ?? <ChevronRight />}
                 </span>
@@ -61,7 +61,7 @@ export function Breadcrumb({ items, label, separator, className }: BreadcrumbPro
                 <a
                   href={item.href}
                   className={cn(
-                    'rounded-[var(--radius-sm)] text-(color:--k-content-secondary-foreground) no-underline transition-colors duration-150 hover:text-(color:--k-content-primary-foreground)',
+                    'rounded-[var(--radius-sm)] text-(color:--k-content-secondary-foreground) no-underline transition-colors duration-(--dur-hover) ease-(--ease-hover) hover:text-(color:--k-content-primary-foreground)',
                     focusRing,
                   )}
                 >

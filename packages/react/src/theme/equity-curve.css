@@ -128,3 +128,39 @@
   color: var(--k-content-secondary-foreground);
   font: var(--text-num-sm) var(--font-num-small);
 }
+/* 图表契约接入（#288）：填满外框（height='fill'）时外框定高，上区吃掉头、回撤区、横轴、概览条以外的全部高度；
+   矮到只画数据（< 50px）不留左侧刻度字的位置；标注轨道在回撤区与横轴之间，上下各留 4px。 */
+.k-eq[data-fill] {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.k-eq[data-fill] > .k-clegend-layout {
+  flex: 1 1 0;
+  min-height: 0;
+}
+.k-eq[data-fill] .k-clegend-plot > .k-eq-body {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.k-eq[data-fill] .k-eq-main {
+  flex: 1 1 0;
+  min-height: 0;
+}
+.k-eq[data-fill] .k-eq-main > svg {
+  position: absolute;
+  inset: 0;
+}
+.k-eq-body[data-parts='data-only'] {
+  --k-plot-gutter: 0px;
+}
+.k-eq-ann {
+  margin: 4px 0 2px;
+}
+.k-eq[data-fill] > .k-eq-body {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 0;
+}

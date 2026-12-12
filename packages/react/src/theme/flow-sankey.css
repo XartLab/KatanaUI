@@ -94,7 +94,7 @@
   margin-right: auto;
   padding: 0 8px;
   border: var(--hairline);
-  border-radius: 4px;
+  border-radius: var(--radius-md);
   background: transparent;
   color: var(--k-content-secondary-foreground);
   font: var(--text-caption) var(--font-sans-small);
@@ -104,7 +104,7 @@
   width: 8px;
   height: 8px;
   border: 1px solid var(--k-content-secondary-foreground);
-  border-radius: 2px;
+  border-radius: var(--radius-sm);
 }
 .k-fsk-toggle[aria-pressed='true'] {
   background: var(--k-surface-raised-background);
@@ -153,4 +153,11 @@
   color: var(--k-content-secondary-foreground);
   font: var(--text-body) var(--font-sans);
   text-align: center;
+}
+/* 图表契约（#291）：加载、空、出错时整张图换成同比例的一块框（viewBox 的宽高比，跟图一样随容器缩放），盖层（chart-state）盖在上面。 */
+.k-fsk-frame {
+  position: relative;
+  width: 100%;
+  border: 1px dashed var(--k-separable-tertiary-borderColor);
+  border-radius: var(--radius-md);
 }

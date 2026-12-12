@@ -13,6 +13,8 @@ import {
   SUBMENU_SIDE_OFFSET,
   SubmenuArrow,
   SubStateContext,
+  CascadeContext,
+  useCascade,
   closeSubOnEscape,
   useSubState,
   keepMovedFocus,
@@ -39,20 +41,26 @@ function ContextMenuPortal({ ...props }: ComponentProps<typeof ContextMenuPrimit
 }
 
 function ContextMenuContent({ className, ...props }: ComponentProps<typeof ContextMenuPrimitive.Content>) {
+  const cascade = useCascade(props)
   return (
-    <OverlayPortal portal={ContextMenuPrimitive.Portal}>
-      <MenuKindContext value="context">
-        <ContextMenuPrimitive.Content
-          data-slot="context-menu-content"
-          className={cn(menuContainerClass, className)}
-          {...(props['aria-label'] ? { 'aria-labelledby': undefined } : {})}
-          // role="presentation" 的容器（里面另有 role=menu 的列表，面板目录）不能带 aria-orientation（axe aria-allowed-attr）。
-          {...(props.role === 'presentation' ? { 'aria-orientation': undefined } : {})}
-          {...props}
-          onCloseAutoFocus={keepMovedFocus(props.onCloseAutoFocus)}
-        />
-      </MenuKindContext>
-    </OverlayPortal>
+    // 两个上下文包在 Portal 外面：Radix 菜单的 Portal 用 Presence 包着它的直接子元素等退场动画（asChild 把 ref 挂到子元素上），
+    // 子元素要是上下文 Provider 就挂不上 ref，Presence 量不到动画、收起时当场卸载，退场动画从来没播过（连续性审查 2026-12-06 实测）。
+    <MenuKindContext value="context">
+      <CascadeContext value={cascade.controller}>
+        <OverlayPortal portal={ContextMenuPrimitive.Portal}>
+          <ContextMenuPrimitive.Content
+            data-slot="context-menu-content"
+            className={cn(menuContainerClass, className)}
+            {...(props['aria-label'] ? { 'aria-labelledby': undefined } : {})}
+            // role="presentation" 的容器（里面另有 role=menu 的列表，面板目录）不能带 aria-orientation（axe aria-allowed-attr）。
+            {...(props.role === 'presentation' ? { 'aria-orientation': undefined } : {})}
+            {...props}
+            {...cascade.contentProps}
+            onCloseAutoFocus={keepMovedFocus(props.onCloseAutoFocus)}
+          />
+        </OverlayPortal>
+      </CascadeContext>
+    </MenuKindContext>
   )
 }
 
@@ -205,9 +213,11 @@ function ContextMenuSubContent({
   sideOffset = SUBMENU_SIDE_OFFSET,
   alignOffset = SUBMENU_ALIGN_OFFSET,
   onEscapeKeyDown,
+  onFocusOutside,
   ...props
 }: ComponentProps<typeof ContextMenuPrimitive.SubContent>) {
   const sub = useContext(SubStateContext)
+  const cascade = useContext(CascadeContext)
   return (
     <OverlayPortal portal={ContextMenuPrimitive.Portal}>
       <ContextMenuPrimitive.SubContent
@@ -215,6 +225,11 @@ function ContextMenuSubContent({
         onEscapeKeyDown={(event) => {
           onEscapeKeyDown?.(event)
           if (!event.defaultPrevented) closeSubOnEscape(sub, event)
+        }}
+        // 指针驱动的「焦点移到父菜单容器」不立刻收子菜单，由控制器按安全区与 360ms 延时定（menu-parts.tsx 头注释）。
+        onFocusOutside={(event) => {
+          onFocusOutside?.(event)
+          if (!event.defaultPrevented) cascade?.holdFocusOutside(event)
         }}
         sideOffset={sideOffset}
         alignOffset={alignOffset}

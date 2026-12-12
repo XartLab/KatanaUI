@@ -15,10 +15,10 @@ import { focusRing } from '../lib/focus.ts'
 const selectTriggerVariants = cva([
   'k-text-data box-border inline-flex h-[30px] min-w-[120px] cursor-pointer items-center justify-between gap-1.5',
   'rounded-[var(--radius-control)] border border-(color:--k-editable-subtle-borderColor) bg-(--k-editable-subtle-background) px-2 leading-none whitespace-nowrap text-(color:--k-content-primary-foreground)',
-  'transition-[background-color] duration-[120ms]',
+  'transition-[background-color] duration-(--dur-hover) ease-(--ease-hover)',
   'disabled:cursor-not-allowed disabled:opacity-45',
-  '[&_[data-slot=select-icon]]:transition-transform [&_[data-slot=select-icon]]:duration-150',
-  'data-[state=open]:[&_[data-slot=select-icon]]:rotate-180',
+  '[&_[data-slot=select-icon]]:transition-transform [&_[data-slot=select-icon]]:duration-(--dur-snappy) [&_[data-slot=select-icon]]:ease-(--ease-snappy)',
+  'data-[state=open]:[&_[data-slot=select-icon]]:rotate-180 data-[open]:[&_[data-slot=select-icon]]:rotate-180',
   focusRing,
 ])
 
@@ -32,7 +32,7 @@ function SelectArrow() {
 }
 
 const selectItemClass =
-  'k-text-caption relative flex cursor-pointer items-center gap-1.5 rounded-[var(--radius-inner)] px-2 py-1.5 leading-[1.4] whitespace-nowrap text-(color:--k-content-secondary-foreground) outline-0 transition-[background-color] duration-[80ms] select-none data-[disabled]:cursor-not-allowed data-[disabled]:opacity-40 data-[highlighted]:data-[state=unchecked]:bg-(--k-selectable-background-hover) data-[state=checked]:bg-(--k-selectable-background-selected) data-[state=checked]:font-semibold data-[state=checked]:text-(color:--k-content-primary-foreground)'
+  'k-text-caption relative flex cursor-pointer items-center gap-1.5 rounded-[var(--radius-inner)] px-2 py-1.5 leading-[1.4] whitespace-nowrap text-(color:--k-content-secondary-foreground) outline-0 transition-[background-color] duration-(--dur-hover) ease-(--ease-hover) select-none data-[disabled]:cursor-not-allowed data-[disabled]:opacity-40 data-[highlighted]:data-[state=unchecked]:bg-(--k-selectable-background-hover) data-[state=checked]:bg-(--k-selectable-background-selected) data-[state=checked]:font-semibold data-[state=checked]:text-(color:--k-content-primary-foreground)'
 
 function Select(props: ComponentProps<typeof SelectPrimitive.Root>) {
   return <SelectPrimitive.Root {...props} />
@@ -63,7 +63,7 @@ function SelectContent({ className, children, ...props }: ComponentProps<typeof 
         align="start"
         sideOffset={2}
         className={cn(
-          'k-text-body z-50 box-border max-h-[min(var(--radix-select-content-available-height),calc(100dvh-16px))] min-w-[var(--radix-select-trigger-width)] overflow-y-auto rounded-[7px] border border-(color:--k-overlay-compact-borderColor) bg-(--k-surface-overlay-background) p-1 text-(color:--k-content-body-foreground) shadow-(--k-overlay-compact-shadow) outline-0',
+          'k-text-body z-50 box-border max-h-[min(var(--radix-select-content-available-height),calc(100dvh-16px))] min-w-[var(--radix-select-trigger-width)] overflow-y-auto rounded-[var(--radius-overlay)] border border-(color:--k-overlay-compact-borderColor) bg-(--k-surface-overlay-background) p-1 text-(color:--k-content-body-foreground) shadow-(--k-overlay-compact-shadow) outline-0',
           className,
         )}
         {...props}

@@ -8,7 +8,7 @@ const SAMPLE_MARK_SRC = `data:image/svg+xml;utf8,${encodeURIComponent(
 
 const money = (value: number) => `${value > 0 ? '+' : ''}${value.toLocaleString('en-US')}`
 
-const ATTR_SYMBOLS: AttributionItem[] = [
+export const ATTR_SYMBOLS: AttributionItem[] = [
   {
     key: '300750',
     label: '300750 宁德时代',

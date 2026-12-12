@@ -4,10 +4,11 @@ import { cn } from '../../lib/cn.ts'
 import { motion, useMotionValueEvent, useScroll } from 'motion/react'
 import { type ReactNode, type RefObject, useEffect, useId, useRef, useState } from 'react'
 import type { ScrollOffset } from '../shared.ts'
+import { snappy } from '../../lib/motion.ts'
 
-/** 缓动曲线照原件（SmoothUI svg-clip-mask）：路径插值是 tween，不走弹簧。 */
+/** 循环（4s）保留原件的曲线（SmoothUI svg-clip-mask）：整圈的装饰节奏，不走令牌。 */
+// motion-ok: 4s 装饰循环曲线照原件，循环节奏是这个件的样子
 const EASE_MOVE = [0.645, 0.045, 0.355, 1] as const
-const TRANSITION_DURATION = 0.3
 const DEFAULT_MORPH_DURATION = 4
 // The mask has to finish opening while the frame is still in view; the full
 // enter-to-exit range parks the fully-revealed state off-screen.
@@ -144,7 +145,7 @@ export function SvgClipMask({
                       repeat: Number.POSITIVE_INFINITY,
                       repeatType: 'loop',
                     }
-                  : { duration: TRANSITION_DURATION, ease: EASE_MOVE }
+                  : snappy
               }
             />
           </clipPath>

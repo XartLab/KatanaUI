@@ -6,13 +6,24 @@
 // OKX 没有、我们加的：仓位框可按成本 / 数量 / 风险三种填法（按风险取自 ATAS Beta 8.0.16，https://feedback.atas.net/de/changelog ），
 // 出场模板（ATAS Exit Strategy，https://start.atas.net/step-3.-start-trading-with-atas/exit-strategies ），钮下多列手续费、总占用、预估强平价、保本价、盈亏比。
 // 只取「给用户看什么、怎么交互」，实现原创。TradingView 的下单面板不参照（用户定）。
+// 受控价格（#176）：price / onPriceChange 让订单簿点一档回填限价。交互照 TradingView 的 DOM：点一档就是按这档价下限价单、默认先弹确认
+// （帮助中心「Depth of market (DOM)」，2026-11-23 读）；这里点档只回填两栏的限价，下单仍走下单钮与调用方的确认。
+// 点档时是否顺带切回限价页签，TradingView 页面没写，待核对；这里不切。
+// 锁住态（#176）：locked 时两个下单钮都灰掉，lockedReason 写在钮下（警示色加锁形图标），钮经 aria-describedby 读到它；面板照样算数。
 // 面板只算和显示：账户、费率、合约规格由调用方传，下单是 onSubmit 回调；文字全走 labels。
-import { Calculator } from 'lucide-react'
+// 状态在原位变（#352，文档站「设计决策 · 状态切换」）：报错在下单钮下方撑开（FieldError expand），钮不会被推离光标；
+// 止盈止损用 Collapsible 的测量高度展开；锁住原因给了就常驻一行（没锁时空着）；submitting 时钮上出转圈（满 300ms 才出、至少留 500ms），
+// 字与宽度不变、不变灰、吞掉再按。下单钮故意没有按下的重量感（gamefeel §2 表最后一行），所以不加 k-press。
+import { Calculator, Lock } from 'lucide-react'
 import { useId, useState } from 'react'
 import { cn } from '../lib/cn.ts'
+import { keyboardInstant } from '../lib/continuity.ts'
+import { useDelayedFlag } from '../lib/delayed-flag.ts'
 import { focusRing } from '../lib/focus.ts'
 import { Button } from '../primitives/button.tsx'
 import { Checkbox } from '../primitives/checkbox.tsx'
+import { Collapsible, CollapsibleContent } from '../primitives/collapsible.tsx'
+import { FieldError } from '../primitives/field.tsx'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../primitives/select.tsx'
 import { Slider } from '../primitives/slider.tsx'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../primitives/tabs.tsx'
@@ -128,6 +139,9 @@ export type OrderTicketLabels = {
 
 const PERCENT_STOPS = [0, 25, 50, 75, 100] as const
 
+/** 止盈止损用键盘（空格）勾选时直接到位，指针勾选才播展开（lib/continuity.ts）。 */
+const exitsInstant = keyboardInstant('[data-slot="collapsible"]')
+
 type SharedProps = {
   instrument: OrderTicketInstrument
   account: OrderTicketAccount
@@ -141,9 +155,13 @@ type SharedProps = {
   exitTemplates?: readonly ExitTemplate[]
   stopCustody: StopCustody
   defaultSizingMode: SizingMode
+  locked: boolean
+  lockedReason?: string
+  submitting?: boolean | OrderSide
   labels: OrderTicketLabels
   locale?: string
   onSubmit: (order: OrderDraft) => void
+  onPriceChange?: (price: string, side: OrderSide) => void
 }
 
 /** 一栏：这个方向的价格、数量、滑杆、止盈止损、下单钮与钮下的读数。两栏各管各的输入（OKX 两栏也是各填各的）。 */
@@ -164,16 +182,30 @@ function TicketSide({
   exitTemplates,
   stopCustody,
   defaultSizingMode,
+  locked,
+  lockedReason,
+  submitting,
   labels,
   locale,
   onSubmit,
+  onPriceChange,
+  price: priceProp,
+  defaultPrice,
 }: SharedProps & {
   side: OrderSide
   hidden: boolean
   defaultAmount: string
   defaultExits?: { takeProfit?: string; stopLoss?: string }
+  price?: string
+  defaultPrice?: string
 }) {
-  const [priceText, setPriceText] = useState(() => toTick(market.last, instrument.tickSize))
+  // 受控与不受控照 OrderBook 的 tick：给了 price 就显示它，自己的那份只在不受控时用。
+  const [innerPriceText, setInnerPriceText] = useState(() => defaultPrice ?? toTick(market.last, instrument.tickSize))
+  const priceText = priceProp ?? innerPriceText
+  const setPriceText = (text: string) => {
+    setInnerPriceText(text)
+    onPriceChange?.(text, side)
+  }
   const [mode, setMode] = useState<SizingMode>(defaultSizingMode)
   const [amountText, setAmountText] = useState(defaultAmount)
   const [exitsOpen, setExitsOpen] = useState(Boolean(defaultExits?.takeProfit || defaultExits?.stopLoss))
@@ -181,6 +213,11 @@ function TicketSide({
   const [stopLossText, setStopLossText] = useState(defaultExits?.stopLoss ?? '')
   const [templateId, setTemplateId] = useState('')
   const exitsId = useId()
+  const lockedId = useId()
+  // 进行中：照 Button 的 pending（lib/delayed-flag.ts：满 300ms 才出转圈，出了至少留 500ms）。
+  const pending = submitting === true || submitting === side
+  const spinner = useDelayedFlag(pending)
+  const busy = pending || spinner
   const format = ticketFormat(locale, instrument.tickSize, instrument.lotSize)
   const closing = action === 'close'
 
@@ -311,13 +348,13 @@ function TicketSide({
             thumbLabels={[labels.percent]}
             onValueChange={([value]) => applyPercent(value ?? 0)}
           />
-          <div className="k-text-caption mt-1 flex justify-between text-ink-4 tabular-nums">
+          <div className="k-text-caption mt-1 flex justify-between text-ink-3 tabular-nums">
             {PERCENT_STOPS.map((stop) => (
               <button
                 key={stop}
                 type="button"
                 tabIndex={-1}
-                className="cursor-pointer border-0 bg-transparent p-0 text-inherit hover:text-ink-2"
+                className="k-press-flat cursor-pointer border-0 bg-transparent p-0 text-inherit hover:text-ink-2"
                 onClick={() => applyPercent(stop)}
               >
                 {stop}%
@@ -345,14 +382,17 @@ function TicketSide({
       )}
 
       {closing ? null : (
-        <div className="flex flex-col gap-2 border-t border-line pt-2">
+        // 根上不写 gap：收起时面板卸载，展开时面板里的 pt-2 跟着高度一起长出来，不先跳出一条缝。
+        <Collapsible open={exitsShown} className="flex flex-col border-t border-line pt-2">
           <div className="flex items-center justify-between gap-2">
             <label className="k-text-body flex cursor-pointer items-center gap-2 text-ink-2">
               <Checkbox
-                aria-controls={exitsId}
+                aria-controls={exitsShown ? exitsId : undefined}
                 checked={exitsShown}
                 disabled={mode === 'risk'}
                 onCheckedChange={(checked) => setExitsOpen(checked === true)}
+                onKeyDown={exitsInstant.onKeyDown}
+                onPointerDown={exitsInstant.onPointerDown}
               />
               {labels.exits}
             </label>
@@ -369,53 +409,53 @@ function TicketSide({
               </span>
             ) : null}
           </div>
-          {exitsShown ? (
-            <div id={exitsId} className="flex flex-col gap-2">
-              {exitTemplates?.length ? (
-                <Select value={templateId} onValueChange={applyTemplate}>
-                  <SelectTrigger aria-label={labels.exitTemplate}>
-                    <SelectValue placeholder={labels.noTemplate} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {exitTemplates.map((template) => (
-                      <SelectItem key={template.id} value={template.id}>
-                        {template.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              ) : null}
-              <TicketField
-                label={labels.takeProfit}
-                unit={quote}
-                slot="ticket-take-profit"
-                value={takeProfitText}
-                onValueChange={setTakeProfitText}
-              />
-              <TicketField
-                label={labels.stopLoss}
-                unit={quote}
-                slot="ticket-stop-loss"
-                invalid={issue === 'no-stop' || issue === 'stop-wrong-side'}
-                value={stopLossText}
-                onValueChange={setStopLossText}
-              />
-            </div>
-          ) : null}
-        </div>
+          <CollapsibleContent id={exitsId} className="flex flex-col gap-2 pt-2 pb-0">
+            {exitTemplates?.length ? (
+              <Select value={templateId} onValueChange={applyTemplate}>
+                <SelectTrigger aria-label={labels.exitTemplate}>
+                  <SelectValue placeholder={labels.noTemplate} />
+                </SelectTrigger>
+                <SelectContent>
+                  {exitTemplates.map((template) => (
+                    <SelectItem key={template.id} value={template.id}>
+                      {template.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            ) : null}
+            <TicketField
+              label={labels.takeProfit}
+              unit={quote}
+              slot="ticket-take-profit"
+              value={takeProfitText}
+              onValueChange={setTakeProfitText}
+            />
+            <TicketField
+              label={labels.stopLoss}
+              unit={quote}
+              slot="ticket-stop-loss"
+              invalid={issue === 'no-stop' || issue === 'stop-wrong-side'}
+              value={stopLossText}
+              onValueChange={setStopLossText}
+            />
+          </CollapsibleContent>
+        </Collapsible>
       )}
 
-      {issue ? (
-        <div role="alert" data-slot="ticket-issue" className="k-text-caption text-danger">
-          {labels.issues[issue]}
-        </div>
-      ) : null}
-
+      {/* motion-ok: 下单钮故意没有按下的重量感（gamefeel §2 表最后一行），不加 k-press。 */}
       <button
         type="button"
         data-slot="ticket-submit"
-        disabled={!canSubmit}
-        onClick={() =>
+        data-locked={locked || undefined}
+        data-pending={busy || undefined}
+        disabled={!canSubmit || locked}
+        aria-busy={busy || undefined}
+        aria-disabled={busy || undefined}
+        aria-describedby={locked && lockedReason ? lockedId : undefined}
+        onClick={() => {
+          // 进行中吞掉再按（不灰、仍可聚焦，跟 Button 的 pending 一样）。
+          if (busy) return
           onSubmit({
             side,
             type,
@@ -428,16 +468,41 @@ function TicketSide({
             stopLoss: sizing.stopLoss?.price,
             sizing,
           })
-        }
+        }}
         className={cn(
-          'k-text-body h-8 w-full cursor-pointer rounded-full border-0 font-bold text-(color:--k-surface-sunken-background)',
-          'disabled:cursor-not-allowed disabled:opacity-45 not-disabled:hover:brightness-110',
+          'k-text-body relative h-8 w-full cursor-pointer rounded-full border-0 px-6 font-bold text-(color:--k-surface-sunken-background)',
+          'disabled:cursor-not-allowed disabled:opacity-45 not-disabled:hover:brightness-110 aria-busy:cursor-progress',
           side === 'buy' ? 'bg-(--pnl-up)' : 'bg-(--pnl-down)',
           focusRing,
         )}
       >
+        {spinner ? (
+          // 转圈画在左内边距里（px-6 的 24px 里放 10px），不进文字排版；一圈 900ms 跟 Button 的转圈一样。
+          <span
+            aria-hidden="true"
+            data-slot="ticket-submit-spinner"
+            className="pointer-events-none absolute top-1/2 left-2.5 size-2.5 -translate-y-1/2 animate-[spin_900ms_linear_infinite] rounded-full border-[1.5px] border-current/30 border-t-current"
+          />
+        ) : null}
         {closing ? labels.submitClose[side] : labels.submit[side]}
       </button>
+      {/* 报错在下单钮下方撑开（#352）：钮不会在光标底下被推走；收起时上一条字跟着高度一起收。 */}
+      <FieldError data-slot={issue ? 'ticket-issue' : undefined} className="[--k-reveal-gap:8px]">
+        {issue ? labels.issues[issue] : null}
+      </FieldError>
+      {/* 锁住原因给了就常驻一行（没锁时空着、visibility: hidden），锁上、解锁时下面的读数不跳。 */}
+      {locked && lockedReason ? (
+        <p
+          id={lockedId}
+          data-slot="ticket-locked"
+          className="k-text-caption m-0 flex min-h-[1lh] items-center gap-1 text-(color:--k-status-warn-foreground)"
+        >
+          <Lock aria-hidden="true" className="size-3 shrink-0" />
+          {lockedReason}
+        </p>
+      ) : lockedReason ? (
+        <p aria-hidden="true" data-slot="ticket-locked-reserve" className="k-text-caption invisible m-0 min-h-[1lh]" />
+      ) : null}
 
       <dl data-slot="ticket-summary" aria-live="polite" className="k-text-caption m-0 flex flex-col gap-1">
         <ReadoutRow
@@ -530,6 +595,12 @@ export function OrderTicket({
   includeCloseFee = true,
   exitTemplates,
   stopCustody = 'venue',
+  price,
+  defaultPrice,
+  onPriceChange,
+  locked = false,
+  lockedReason,
+  submitting,
   labels,
   locale,
   onSubmit,
@@ -566,6 +637,21 @@ export function OrderTicket({
   exitTemplates?: readonly ExitTemplate[]
   /** Where stops live: held by the venue, or triggered locally. */
   stopCustody?: StopCustody
+  /** Limit price text per column (controlled), such as a level clicked in an order book; a column left out keeps its own. */
+  price?: Partial<Record<OrderSide, string>>
+  /** Uncontrolled: starting limit price text per column; defaults to the last price on the tick. */
+  defaultPrice?: Partial<Record<OrderSide, string>>
+  /** Called with the new text when a column's price box is typed in or its best-price button is pressed. */
+  onPriceChange?: (price: string, side: OrderSide) => void
+  /** Trading is locked: both submit buttons are disabled, the panel still computes and keeps what was typed. */
+  locked?: boolean
+  /** Why trading is locked, written under each submit button and read as its description; shown only while locked, its line kept reserved while unlocked. */
+  lockedReason?: string
+  /**
+   * An order is on its way: true for both columns, or the side being sent. After 300ms a spinner shows in the submit button (kept at least 500ms);
+   * the label and width stay, the button is not greyed out, and another press is swallowed (aria-busy, aria-disabled).
+   */
+  submitting?: boolean | OrderSide
   /** All visible text and accessible names. */
   labels: OrderTicketLabels
   /** BCP 47 tag for number formatting, defaults to the browser language. */
@@ -601,9 +687,13 @@ export function OrderTicket({
     exitTemplates,
     stopCustody,
     defaultSizingMode,
+    locked,
+    lockedReason,
+    submitting,
     labels,
     locale,
     onSubmit,
+    onPriceChange,
   }
 
   return (
@@ -632,25 +722,26 @@ export function OrderTicket({
 
       {maxLeverage ? (
         <div className="flex items-center gap-1">
+          {/* 两项、短、互斥：分段，两项一直看得见（kubai Vibe Design Tips 020）；改错代价大，不藏在下拉后面。 */}
           {marginModes && marginMode ? (
-            <Select
+            <ToggleGroup
+              size="sm"
+              fullWidth
+              data-slot="ticket-margin-mode"
+              aria-label={labels.marginMode}
+              className="min-w-0 flex-1"
               value={marginMode}
               onValueChange={(value) => {
                 setMarginMode(value as MarginMode)
                 onMarginModeChange?.(value as MarginMode)
               }}
             >
-              <SelectTrigger aria-label={labels.marginMode} className="min-w-0 flex-1">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {marginModes.map((value) => (
-                  <SelectItem key={value} value={value}>
-                    {labels.marginModes[value]}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+              {marginModes.map((value) => (
+                <ToggleGroupItem key={value} value={value}>
+                  {labels.marginModes[value]}
+                </ToggleGroupItem>
+              ))}
+            </ToggleGroup>
           ) : null}
           <div className="min-w-0 flex-1">
             <TicketField
@@ -690,6 +781,8 @@ export function OrderTicket({
                 hidden={side !== value}
                 defaultAmount={defaultAmount}
                 defaultExits={defaultExits?.[value]}
+                price={price?.[value]}
+                defaultPrice={defaultPrice?.[value]}
                 {...shared}
               />
             ))}

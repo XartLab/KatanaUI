@@ -13,6 +13,12 @@ const open = async (page: Page, id: string) => {
   return area
 }
 
+/**
+ * 主示例里的件：深度图页在主示例后面接了「图表契约」几段（三种状态、变矮三档、价位竖线、最坏情况），都放在 .gal-row 里、同一个件会再渲染好几份；
+ * 按 data-slot 直接找会撞上这些副本（strict mode violation），要找主示例的就用它排掉。
+ */
+const mainOf = (scope: Locator, selector: string) => scope.locator(`${selector}:not(.gal-row *)`)
+
 /** 「1,234.567」写成整数千分之一，免得浮点比较。 */
 const thousandths = (text: string | null) => Math.round(Number((text ?? '').replaceAll(',', '')) * 1000)
 const cents = (price: string | null) => Math.round(Number(price ?? 'NaN') * 100)
@@ -137,14 +143,14 @@ test.describe('OrderBook 订单簿', () => {
 })
 
 test.describe('DepthChart 深度图', () => {
-  const readout = (area: Locator) => area.locator('[data-slot="depth-readout"]')
+  const readout = (area: Locator) => mainOf(area, '[data-slot="depth-readout"]')
   const tipValue = (area: Locator, row: number) =>
-    area.locator('[data-slot="lcd-tooltip"] .k-ck-tip-row').nth(row).locator('.k-ck-tip-value')
+    mainOf(area, '[data-slot="lcd-tooltip"] .k-ck-tip-row').nth(row).locator('.k-ck-tip-value')
 
   test('悬停读价格、累计量与距中间价；买盘一侧累计量往外变大', async ({ page }) => {
     const area = await open(page, 'depth-chart')
-    const box = (await area.locator('[data-slot="depth-plot"]').boundingBox())!
-    const tip = area.locator('[data-slot="lcd-tooltip"]')
+    const box = (await mainOf(area, '[data-slot="depth-plot"]').boundingBox())!
+    const tip = mainOf(area, '[data-slot="lcd-tooltip"]')
     await expect(tip).toHaveCount(0)
 
     await page.mouse.move(box.x + box.width * 0.4, box.y + box.height / 2)
@@ -170,9 +176,9 @@ test.describe('DepthChart 深度图', () => {
 
   test('定义域限制到中间价 ±x%：横轴两端跟着变', async ({ page }) => {
     const area = await open(page, 'depth-chart')
-    const mid = Number((await area.locator('[data-slot="depth-mid"]').textContent())!.replace(/[^\d.]/g, ''))
+    const mid = Number((await mainOf(area, '[data-slot="depth-mid"]').textContent())!.replace(/[^\d.]/g, ''))
     const ticks = async () =>
-      (await area.locator('.k-depth-xtick').allTextContents()).map((t) => Number(t.replaceAll(',', '')))
+      (await mainOf(area, '.k-depth-xtick').allTextContents()).map((t) => Number(t.replaceAll(',', '')))
     const range = area.getByRole('group', { name: '横轴范围' })
     await range.getByRole('button', { name: '±0.3%' }).click()
     const narrow = await ticks()
@@ -186,7 +192,7 @@ test.describe('DepthChart 深度图', () => {
 
   test('键盘：聚焦后左右方向键读档位，Esc 清掉', async ({ page }) => {
     const area = await open(page, 'depth-chart')
-    await area.locator('[data-slot="depth-plot"]').focus()
+    await mainOf(area, '[data-slot="depth-plot"]').focus()
     await page.keyboard.press('ArrowRight')
     await expect(readout(area)).toContainText('卖盘')
     const first = await readout(area).textContent()
