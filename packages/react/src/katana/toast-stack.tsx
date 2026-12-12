@@ -224,7 +224,7 @@ function ToastStackEntry({ item, index, slot, toward, reduced, labels, onHeight,
   // 实际画出来是不是看不见：看不见的层、正在退场的条都不让聚焦（inert 同时挡指针、焦点与读屏）。
   const drawnOpacity = still ? 0 : slot.opacity
   const transition = reduced
-    ? { default: { duration: 0 }, opacity: { duration: 0.12 } }
+    ? { default: { duration: 0 }, opacity: hover }
     : {
         y: snappy,
         height: snappy,

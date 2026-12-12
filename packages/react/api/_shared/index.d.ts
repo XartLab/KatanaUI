@@ -1245,7 +1245,17 @@ export type DateRangeLabels = {
   preset: Readonly<Record<RangePreset, string>>;
   custom: string;
 };
-export type DateRangePickerProps = {
+/** commit="apply" 时多要的文案：脚上的状态字与两颗钮。 */
+export type DateRangeApplyLabels = {
+  /** 状态字：还没点第一天。 */
+  pickFirst: string;
+  /** 状态字：已选 days 天（含首尾，数的是日历上高亮的格数）。带数字的文案一律传函数，英文要在里面处理单复数（1 day / 3 days）。 */
+  selected: (days: number) => string;
+  /** 脚上两颗钮的字。 */
+  apply: string;
+  clear: string;
+};
+type DateRangePickerBaseProps = {
   /** The current range (inclusive YYYY-MM-DD pair); null means nothing picked. */
   value: DateRange | null;
   /** Called with a valid range once both ends are filled and start ≤ end (typing, calendar or a preset). */
@@ -1259,13 +1269,20 @@ export type DateRangePickerProps = {
   /** 能选的最早、最晚日期（YYYY-MM-DD）。 */
   min?: string;
   max?: string;
-  labels: DateRangeLabels;
   /** 给日期各段与日历的语言（顺序）：中文界面 zh-CN，英文界面 en-CA。 */
   locale: string;
   className?: string;
 };
+export type DateRangePickerProps = DateRangePickerBaseProps & ({
+  /** immediate（默认）：点完终点、点预设就上报并收起。apply：改动先放草稿，点「应用」才上报并收起，Esc 或点外面丢掉草稿。 */
+  commit?: 'immediate';
+  labels: DateRangeLabels & Partial<DateRangeApplyLabels>;
+} | {
+  commit: 'apply';
+  labels: DateRangeLabels & DateRangeApplyLabels;
+});
 /** Date range field: two typed date fields, a two-month calendar and presets (today, this week, this month, year to date). */
-export declare function DateRangePicker({ value, onValueChange, onValue: legacyOnValue, today, weekStart, min, max, labels, locale, className }: DateRangePickerProps): import("react").JSX.Element;
+export declare function DateRangePicker({ value, onValueChange, onValue: legacyOnValue, today, weekStart, min, max, commit, labels, locale, className }: DateRangePickerProps): import("react").JSX.Element;
 export type TreeNode = {
   id: string;
   label: string;
@@ -3988,7 +4005,10 @@ export type TypeToSearchOptions = {
   accept?: (key: string, event: KeyboardEvent) => boolean;
 };
 /** 这个按键该不该打开搜索：该就返回打出的字，不该返回 null（纯函数，单测用）。 */
-export declare function typeToSearchKey(event: Pick<KeyboardEvent, 'key' | 'ctrlKey' | 'metaKey' | 'altKey' | 'isComposing' | 'defaultPrevented' | 'target' | 'repeat'>): string | null;
+export declare function typeToSearchKey(event: Pick<KeyboardEvent, 'key' | 'ctrlKey' | 'metaKey' | 'altKey' | 'isComposing' | 'defaultPrevented' | 'target' | 'repeat'> & {
+  /** Legacy key code; 229 means an input method is still composing (Safari sends it on the commit keystroke). */
+  keyCode?: number;
+}): string | null;
 /** 在 ref 指的容器上听键盘：容器要能拿焦点（tabIndex={0}，或里面有可聚焦的东西）。 */
 export declare function useTypeToSearch(ref: RefObject<HTMLElement | null>, options: TypeToSearchOptions): void;
 export type SplitterProps = {

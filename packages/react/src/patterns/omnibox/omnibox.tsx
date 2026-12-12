@@ -657,7 +657,7 @@ export function Omnibox({
                   if (event.key === 'Enter' || event.key === ' ') event.stopPropagation()
                 }}
                 onClick={() => changeScope(null)}
-                className={cn('k-omnibox-scope-remove', focusRing)}
+                className={cn('k-omnibox-scope-remove k-press-flat', focusRing)}
               >
                 <XIcon aria-hidden="true" />
               </button>
@@ -699,7 +699,7 @@ export function Omnibox({
                   data-slot="omnibox-search-instead"
                   onMouseDown={(event) => event.preventDefault()}
                   onClick={() => setForcedFor(settled)}
-                  className="k-omnibox-ask-alt"
+                  className="k-omnibox-ask-alt k-press-flat"
                 >
                   <span id={altId}>{labels.searchInstead}</span>
                   <kbd className="k-kbd" aria-hidden="true">
@@ -735,7 +735,7 @@ export function Omnibox({
                         changeCategory(entry.id)
                         inputRef.current?.focus()
                       }}
-                      className="k-omnibox-tab"
+                      className="k-omnibox-tab k-press-flat"
                     >
                       {entry.label}
                       {count === null ? (

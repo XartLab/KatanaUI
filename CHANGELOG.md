@@ -9,6 +9,7 @@
 
 ### Added
 
+- **`DateRangePicker` 加 `commit="apply"`：先挑再应用。** 日历与预设的改动先放草稿，弹层脚上写「选第一天 / 已选 N 天」、有「清除」「应用」，点「应用」才回调 `onValueChange`，Esc 或点外面收起丢掉草稿；要多传四条文案（`DateRangeApplyLabels`：`pickFirst`、`selected(days)`、`apply`、`clear`）。默认仍是 `immediate`，旧调用不用改。另外：越出 `min` / `max` 的预设禁用；今天的日格下有小点。`InlineEdit` 编辑中被卸载时补存一次草稿，组字中的 Enter / Esc 不再误触保存与放弃。
 - **投研件：财务报表表 `StatementTable`、同业对比表 `CompsTable`、估值带 `ValuationBand`、文档阅读器 `DocReader`。** 两张表是 DataGrid 的预设，从 `@katana-ui/react/blocks` 出：报表能折叠科目、切原值 / 同比 / 环比、标更正；对比表按指标组分页签、本公司置顶、相对中位数着色。估值带从 `quant` 出，按历史分位画带线、可扫读、窄处换表格。DocReader 带目录与关键词高亮。四件都有 A2UI 包装。
 - **A 股件包第 3 批：盘中分钟线 `IntradaySeries`、分组表 `GroupedTable`、矩阵热力 `MatrixHeat`、分位带 `PercentileBand`（#260）。** `IntradaySeries` 画 A 股盘中分钟线（午休缝、昨收虚线、左右轴、缺分钟断线）；`GroupedTable` 是 DataGrid 加分组（组头汇总、按汇总给组排序、可收起），从 `blocks` 出；`MatrixHeat` 是带原因的二维热力矩阵，表头可排序、键盘走格；`PercentileBand` 是一条序列叠上它自己的历史分位带（典型用法是 PE / PB 历史），跟投研件的 `ValuationBand`（价格线 + 倍数折算的价格带）是两件。`formatCnAmount` 加万亿档；`DistributionBars` 窄柱下档名最多两行，完整名进悬停。
 - **`SentimentCycle` 加 `fill`，`SmallMultiples` 加 `fit`。** `fill` 让情绪周期在定高的看板格子里撑满高度：走势区吃掉读数与小线图以外的高，小线图跟着长到 48px；`fit` 让张数少于一行能放下的数时把各张拉宽铺满，默认仍留空位、各行同宽。

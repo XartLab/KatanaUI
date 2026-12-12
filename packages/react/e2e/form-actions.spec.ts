@@ -83,6 +83,229 @@ test('DateRangePicker：预设一键选区间、高亮当前预设，打字凑�
   await expect(area.locator('.k-dt-input[data-invalid]').first()).toBeVisible()
 })
 
+test('DateRangePicker commit=apply：先挑再应用——状态字、悬停预览、Esc 丢草稿、应用才上报、键盘走全程', async ({
+  page,
+}) => {
+  const area = await open(page, 'date-range-picker')
+  const out = area.locator('[data-gallery-range-apply]')
+  const row = area.locator('.k-dr').nth(2)
+  const trigger = row.getByRole('button', { name: '选择区间' })
+  const foot = page.locator('.k-dr-foot')
+  // 看得见的状态字（跟着悬停走）与读屏播报的那份（role=status，只在点选后更新）是两个节点。
+  const status = foot.locator('[data-slot="date-range-status"]')
+  const spoken = foot.getByRole('status')
+  const applyBtn = foot.getByRole('button', { name: '应用' })
+  const day = (n: number, month = '12月') => page.getByRole('gridcell', { name: new RegExp(`${month}${n}日`) }).first()
+  await expect(out).toHaveText('未选')
+
+  // 判据 1：打开，脚上「选第一天」，「应用」禁用。
+  await trigger.click()
+  await expect(status).toHaveText('选第一天')
+  await expect(applyBtn).toBeDisabled()
+  // 今天（演示固定 2026-11-14）的格子有标记（UI SDK 的 data-today，按传进来的 today 标）。
+  await expect(page.locator('.k-dr-pop .k-cal-cell[data-today]')).toHaveCount(1)
+
+  // 判据 2：点 7 号，起点段落填好、终点仍是占位，脚上「已选 1 天」；悬停 18 号，预览区间、「已选 12 天」。
+  await day(7).click()
+  await expect(status).toHaveText('已选 1 天')
+  const start = row.getByRole('group', { name: '起点' })
+  const end = row.getByRole('group', { name: '终点' })
+  await expect(start.getByRole('spinbutton', { name: /日/ })).toHaveValue('07')
+  await expect(end.getByRole('spinbutton', { name: /年/ })).toHaveValue('')
+  await expect(spoken).toHaveText('已选 1 天')
+  await day(18).hover()
+  await expect(status).toHaveText('已选 12 天')
+  // 悬停不播报：看得见的变成 12 天，读屏那份仍是点选时的「已选 1 天」，而且整个悬停过程里没被改写过。
+  await expect(spoken).toHaveText('已选 1 天')
+  await expect(page.locator('.k-rcal .k-cal-cell[data-selected]')).toHaveCount(12)
+  await expect(applyBtn).toBeDisabled()
+
+  // 判据 3：点 18 号，「应用」可点；Esc 收起，值没变（草稿丢掉）。
+  await day(18).click()
+  await expect(status).toHaveText('已选 12 天')
+  await expect(spoken).toHaveText('已选 12 天')
+  await expect(applyBtn).toBeEnabled()
+  await page.keyboard.press('Escape')
+  await expect(foot).toHaveCount(0)
+  await expect(out).toHaveText('未选')
+  await expect(trigger).toBeFocused()
+
+  // 再开：草稿是重新来的（没有上次丢掉的 7–18），脚上又是「选第一天」。点外面收起同样丢草稿。
+  await trigger.click()
+  await expect(status).toHaveText('选第一天')
+  await day(7).click()
+  await day(18).click()
+  await page.mouse.click(5, 5)
+  await expect(foot).toHaveCount(0)
+  await expect(out).toHaveText('未选')
+
+  // 判据 4：再开、挑好、点「应用」——onChange 收到区间、弹层收起、焦点回触发器。
+  await trigger.click()
+  await day(7).click()
+  await day(18).click()
+  await applyBtn.click()
+  await expect(out).toHaveText('2026-12-07 ~ 2026-12-18')
+  await expect(foot).toHaveCount(0)
+  await expect(trigger).toBeFocused()
+
+  // 有值时再开：草稿从当前值起，状态字是 12 天；「清除」清空草稿但不收起，应用禁用。
+  await trigger.click()
+  await expect(status).toHaveText('已选 12 天')
+  await foot.getByRole('button', { name: '清除' }).click()
+  await expect(status).toHaveText('选第一天')
+  await expect(applyBtn).toBeDisabled()
+  await expect(foot).toBeVisible()
+  await expect(out).toHaveText('2026-12-07 ~ 2026-12-18')
+  await page.keyboard.press('Escape')
+
+  // 预设在 apply 里也只改草稿：点「本周」不上报，点「应用」才上报。
+  await trigger.click()
+  await page.getByRole('group', { name: '常用区间' }).getByRole('button', { name: '本周' }).click()
+  await expect(out).toHaveText('2026-12-07 ~ 2026-12-18')
+  await expect(status).toHaveText('已选 6 天')
+  await applyBtn.click()
+  await expect(out).toHaveText('2026-11-09 ~ 2026-11-14')
+})
+
+test('DateRangePicker commit=apply：键盘全程可走（方向键挑日、Enter 选、Tab 到脚上钮、Enter 应用）', async ({
+  page,
+}) => {
+  const area = await open(page, 'date-range-picker')
+  const out = area.locator('[data-gallery-range-apply]')
+  const row = area.locator('.k-dr').nth(2)
+  const trigger = row.getByRole('button', { name: '选择区间' })
+  const foot = page.locator('.k-dr-foot')
+  await trigger.focus()
+  await page.keyboard.press('Enter')
+  // 打开后焦点在日历里的聚焦日（没有值时是演示的今天 11 月 14 日）。
+  await expect(page.locator('.k-dr-pop .k-cal-cell:focus')).toHaveCount(1)
+  // Enter 选起点；键盘选完起点会把焦点挪到下一天（迁移前 react-aria 的手感，date-parts.tsx 补的），所以此时是 14–15 两天（鼠标点才是 1 天）。方向键再走两格到 17。
+  await page.keyboard.press('Enter')
+  await expect(foot.locator('[data-slot="date-range-status"]')).toHaveText('已选 2 天')
+  await page.keyboard.press('ArrowRight')
+  await page.keyboard.press('ArrowRight')
+  await expect(foot.locator('[data-slot="date-range-status"]')).toHaveText('已选 4 天')
+  await page.keyboard.press('Enter')
+  await expect(foot.getByRole('button', { name: '应用' })).toBeEnabled()
+  // Tab 出日历：翻月钮之后才是日历格，所以从格子往后 Tab 先到「清除」再到「应用」。
+  await page.keyboard.press('Tab')
+  await expect(foot.getByRole('button', { name: '清除' })).toBeFocused()
+  await page.keyboard.press('Tab')
+  await expect(foot.getByRole('button', { name: '应用' })).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(out).toHaveText('2026-11-14 ~ 2026-11-17')
+  await expect(foot).toHaveCount(0)
+  await expect(trigger).toBeFocused()
+})
+
+test('DateRangePicker commit=apply：弹层开着时外部改 value——没动过的草稿跟着变，动过的保留', async ({ page }) => {
+  const area = await open(page, 'date-range-picker')
+  const out = area.locator('[data-gallery-range-apply]')
+  const row = area.locator('.k-dr').nth(2)
+  const trigger = row.getByRole('button', { name: '选择区间' })
+  const foot = page.locator('.k-dr-foot')
+  const status = foot.locator('[data-slot="date-range-status"]')
+  const applyBtn = foot.getByRole('button', { name: '应用' })
+  const external = area.locator('[data-gallery-range-external]')
+  // 点外部的钮会先触发「点外面收起」：用 el.click() 直接触发点击（不经 pointerdown），模拟 URL、别的面板在弹层开着时改了值。
+  const changeOutside = () => external.evaluate((el) => (el as HTMLElement).click())
+  const start = row.getByRole('group', { name: '起点' }).getByRole('spinbutton', { name: /日/ })
+  const day = (n: number) => page.getByRole('gridcell', { name: new RegExp(`12月${n}日`) }).first()
+
+  // 先给一个初值 12-07 ~ 12-18。
+  await trigger.click()
+  await day(7).click()
+  await day(18).click()
+  await applyBtn.click()
+  await expect(out).toHaveText('2026-12-07 ~ 2026-12-18')
+
+  // 没动过：打开后外部改成 11-02 ~ 11-06，框、状态字、应用都跟着变，点「应用」上报的是新值。
+  await trigger.click()
+  await expect(status).toHaveText('已选 12 天')
+  await changeOutside()
+  await expect(out).toHaveText('2026-11-02 ~ 2026-11-06')
+  await expect(status).toHaveText('已选 5 天')
+  await expect(start).toHaveValue('02')
+  await applyBtn.click()
+  await expect(out).toHaveText('2026-11-02 ~ 2026-11-06')
+  await expect(foot).toHaveCount(0)
+
+  // 先把值换回 12-07 ~ 12-18，外部再改成 11-02 ~ 11-06 才是真的变化。
+  await trigger.click()
+  await day(7).click()
+  await day(18).click()
+  await applyBtn.click()
+  await expect(out).toHaveText('2026-12-07 ~ 2026-12-18')
+  // 点了起点还没点终点时外部改值：算动过，日历不跳、焦点不挪，状态字只按草稿算（只有起点：「已选 1 天」），不会因新聚焦日出现「已选 36 天」。
+  await trigger.click()
+  await day(7).click()
+  await expect(status).toHaveText('已选 1 天')
+  await changeOutside()
+  await expect(out).toHaveText('2026-11-02 ~ 2026-11-06')
+  await expect(status).toHaveText('已选 1 天')
+  await expect(page.locator('.k-rcal .k-cal-cell[data-selected]')).toHaveCount(1)
+  await expect(start).toHaveValue('07')
+  await expect(applyBtn).toBeDisabled()
+  // 挑到一半：第一下 Esc 先放弃起点（UI SDK 的做法），第二下才收起。
+  await page.keyboard.press('Escape')
+  await expect(trigger).toHaveAttribute('aria-expanded', 'true')
+  await page.keyboard.press('Escape')
+  await expect(foot).toHaveCount(0)
+
+  // 动过：打开后用户先点了「今天」预设（草稿 11-14），这时外部改值，草稿保留，点「应用」上报草稿。
+  await trigger.click()
+  await page.getByRole('group', { name: '常用区间' }).getByRole('button', { name: '今天' }).click()
+  await expect(status).toHaveText('已选 1 天')
+  await area.locator('[data-gallery-range-external]').evaluate((el) => (el as HTMLElement).click())
+  await expect(out).toHaveText('2026-11-02 ~ 2026-11-06')
+  await expect(status).toHaveText('已选 1 天')
+  await expect(start).toHaveValue('14')
+  await applyBtn.click()
+  await expect(out).toHaveText('2026-11-14 ~ 2026-11-14')
+})
+
+test('DateRangePicker：点外面一次就收；点弹层里面不收；挑到一半点脚上的钮放弃这次挑选', async ({ page }) => {
+  const area = await open(page, 'date-range-picker')
+  const row = area.locator('.k-dr').nth(2)
+  const trigger = row.getByRole('button', { name: '选择区间' })
+  const foot = page.locator('.k-dr-foot')
+  const status = foot.locator('[data-slot="date-range-status"]')
+  const day = (n: number) => page.getByRole('gridcell', { name: new RegExp(`12月${n}日`) }).first()
+
+  await trigger.click()
+  await day(7).click()
+  await expect(status).toHaveText('已选 1 天')
+  // 弹层自己里面（脚上的状态字）：不收。「还开着」看触发钮的 aria-expanded，不看脚是否可见（收起有退场动画）。
+  await status.click()
+  await expect(trigger).toHaveAttribute('aria-expanded', 'true')
+  // 点了脚上的地方焦点离开日历：放弃这次挑选，不替用户补终点。
+  await foot.getByRole('button', { name: '清除' }).click()
+  await expect(status).toHaveText('选第一天')
+  await expect(page.locator('.k-rcal .k-cal-cell[data-selected]')).toHaveCount(0)
+  // 外面：一次就收。
+  await page.mouse.click(5, 5)
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false')
+  await expect(foot).toHaveCount(0)
+
+  // immediate 模式：翻月之后点外面，一次就收。
+  const immediate = area.locator('.k-dr').nth(0).getByRole('button', { name: '选择区间' })
+  await immediate.click()
+  await page.getByRole('button', { name: '下个月' }).click()
+  await page.mouse.click(5, 5)
+  await expect(page.locator('.k-dr-presets')).toHaveCount(0)
+})
+
+test('DateRangePicker：预设受 min / max 约束，整段越界的禁用', async ({ page }) => {
+  const area = await open(page, 'date-range-picker')
+  // 第二行 min 是 2026-11-02：「本月」（11-01 起）与「年初至今」越界，「今天」「本周」（11-09 起）可点。
+  await area.locator('.k-dr').nth(1).getByRole('button', { name: '选择区间' }).click()
+  const presets = page.getByRole('group', { name: '常用区间' })
+  await expect(presets.getByRole('button', { name: '今天' })).toBeEnabled()
+  await expect(presets.getByRole('button', { name: '本周' })).toBeEnabled()
+  await expect(presets.getByRole('button', { name: '本月' })).toBeDisabled()
+  await expect(presets.getByRole('button', { name: '年初至今' })).toBeDisabled()
+})
+
 test('HoldToConfirm：单击不触发，按住填满才触发一次；键盘按住空格同样', async ({ page }) => {
   const area = await open(page, 'hold-to-confirm')
   const flatten = area.getByRole('button', { name: '全部平仓' })

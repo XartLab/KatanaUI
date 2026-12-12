@@ -33,6 +33,8 @@ export type MonthCalendarProps = CalendarOptions & {
   labels: MonthCalendarLabels
   /** 并排几个月（默认 1；双月时翻页按整页翻，格子放进 .k-rcal-months）。 */
   months?: number
+  /** 鼠标进某一格时报它的日期，离开格子区报 null（UI SDK 的悬停预览不对外，日期区间脚上的状态字要它）。 */
+  onHoverDay?: (date: string | null) => void
   className?: string
 }
 
@@ -48,7 +50,7 @@ function monthEdge(day: string, edge: 'Home' | 'End', min?: string, max?: string
 }
 
 /** 头（上一月 / 标题 / 下一月）加一到两个月的格子，类名同 DateTimeInput 弹层里的日历。 */
-export function MonthCalendar({ labels, locale, months = 1, className, ...options }: MonthCalendarProps) {
+export function MonthCalendar({ labels, locale, months = 1, onHoverDay, className, ...options }: MonthCalendarProps) {
   // Home / End：迁移前（react-aria）到当月第一天 / 最后一天；UI SDK 默认是周首 / 周尾，键盘手感跟迁移前，所以接管。
   const own = useMemo(() => createCalendarController(), [])
   const controller = options.controller ?? own
@@ -78,7 +80,12 @@ export function MonthCalendar({ labels, locale, months = 1, className, ...option
     controller.focus(monthEdge(date, event.key, options.min, options.max))
   }
   const grids = Array.from({ length: months }, (_, offset) => (
-    <CalendarGrid key={offset} offset={offset} className="k-cal-grid">
+    <CalendarGrid
+      key={offset}
+      offset={offset}
+      className="k-cal-grid"
+      onPointerLeave={onHoverDay && (() => onHoverDay(null))}
+    >
       <CalendarWeekdays>{(index) => <CalendarWeekday index={index} />}</CalendarWeekdays>
       <CalendarWeeks>
         {(cell) => (
@@ -92,6 +99,13 @@ export function MonthCalendar({ labels, locale, months = 1, className, ...option
               return (
                 <td
                   {...(props as ComponentProps<'td'>)}
+                  onPointerEnter={
+                    onHoverDay &&
+                    ((event) => {
+                      ;(props as ComponentProps<'td'>).onPointerEnter?.(event)
+                      onHoverDay(cell.date)
+                    })
+                  }
                   data-selection-start={attrs['data-range-start']}
                   data-selection-end={attrs['data-range-end']}
                   data-outside-month={attrs['data-outside']}
