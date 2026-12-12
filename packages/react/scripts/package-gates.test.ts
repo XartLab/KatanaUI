@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: MIT
 // 发包检查与内存泄漏判定的单测（#398）：检查器自己要能红，判定改坏了这里先红。
 import { describe, expect, it } from 'vite-plus/test'
-import { readFileSync } from 'node:fs'
 import { HEAP_PER_CYCLE, judge } from '../memleak/judge.ts'
 import {
   budgetFor,
@@ -10,7 +9,7 @@ import {
   entryFileName,
   exportedNames,
   judgeSize,
-  LOGOS_TYPES,
+  logosTypesPath,
   minus,
   shapeLines,
   sourceEntries,
@@ -110,9 +109,11 @@ describe('内存泄漏判定', () => {
 })
 
 describe('使用方类型测试前的兄弟包产物（#420）', () => {
-  it('查的正是 logos 的 types 出口：出口改了这里先红', () => {
-    const logos = JSON.parse(readFileSync(new URL('../../logos/package.json', import.meta.url), 'utf8'))
-    expect(LOGOS_TYPES).toBe(`../logos/${logos.exports['.'].types.replace(/^\.\//, '')}`)
+  it('类型入口取自 logos 的 types 出口，经安装好的依赖目录（不写出包路径）', () => {
+    const pkg = {
+      exports: { '.': { 'katana-source': './src/index.ts', types: './lib/index.d.ts', default: './lib/index.js' } },
+    }
+    expect(logosTypesPath(pkg)).toBe('node_modules/@katana-ui/logos/lib/index.d.ts')
   })
   it('产物缺了先构建，构建成功才往下跑', () => {
     const calls: string[] = []
