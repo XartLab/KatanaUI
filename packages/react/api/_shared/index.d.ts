@@ -19,7 +19,7 @@ import { Switch as Switch$1 } from "@ui-sdk/react/switch";
 import { Tabs as Tabs$1, TabsList as TabsList$1, TabsPanel, TabsTab } from "@ui-sdk/react/tabs";
 import { Toggle as Toggle$1, ToggleGroup as ToggleGroup$1 } from "@ui-sdk/react/toggle";
 import { Tooltip as Tooltip$1, TooltipContent as TooltipContent$1, TooltipTrigger as TooltipTrigger$1 } from "@ui-sdk/react/tooltip";
-import "./uptime-bars.js";
+import { LinkGroup } from "./uptime-bars.js";
 import "./rating-gauge-model.js";
 import "./watchlist.js";
 import { Tone } from "./index2.js";
@@ -1717,6 +1717,89 @@ export type FlagFilterProps = {
 };
 /** 按旗过滤：一排旗标按钮，按下的那面是当前过滤，再点取消（照 TradingView 自选表上方的旗标按钮）。 */
 export declare function FlagFilter({ flags, label, itemLabel, showEmpty, className }: FlagFilterProps): import("react").JSX.Element | null;
+/** 一组共用的状态；没设过的字段是 undefined。 */
+export type LinkGroupState = {
+  symbol?: string;
+  /** 周期（调用方的写法：1、5、60、1D……）。 */
+  interval?: string;
+  /** 十字线所在的时刻（毫秒）；null 是指针不在任何一张图上。 */
+  crosshairTime?: number | null;
+  /** 可见的时间区间（毫秒）。 */
+  range?: {
+    from: number;
+    to: number;
+  } | null;
+};
+export type LinkField = keyof LinkGroupState;
+/** 全部字段（订阅的默认值）。 */
+export declare const LINK_FIELDS: readonly LinkField[];
+export type LinkHub = {
+  /** 一组现在的状态（没人设过是空对象）。 */
+  get: (group: string) => LinkGroupState;
+  /** 改一组的几个字段；值没变的字段不算改，什么都没变不通知。 */
+  set: (group: string, patch: Partial<LinkGroupState>) => void;
+  /** 只取几个字段：这几个字段没变时返回同一个对象（给 useSyncExternalStore）。 */
+  select: (group: string, fields: readonly LinkField[]) => LinkGroupState;
+  /** 订阅一组；回调拿到这次改了哪些字段。 */
+  subscribe: (group: string, listener: (changed: readonly LinkField[]) => void) => () => void;
+};
+/** 建一张联动表（测试、多窗口、要隔开两套联动时用）。 */
+export declare function createLinkHub(initial?: Readonly<Record<string, LinkGroupState>>): LinkHub;
+/** 给子树一张联动表；不包也行，用默认的（整个应用一张）。 */
+export declare function LinkGroupProvider({ hub, children }: {
+  hub: LinkHub;
+  children?: ReactNode;
+}): import("react").JSX.Element;
+/** 当前的联动表（没有 Provider 时是默认的那张）。 */
+export declare const useLinkHub: () => LinkHub;
+/**
+ * 读写一个联动组：返回 [状态, 改]。group 为 null 时不联动，状态只在这个件里（initial 起头）。
+ * 联动时组里没设过的字段取 initial（件自己的默认品种、周期）；fields 只订阅这几个字段，别的字段变了不重画。
+ */
+export declare function useLinkGroup(group: string | null, { fields, initial }?: {
+  fields?: readonly LinkField[];
+  initial?: LinkGroupState;
+}): [LinkGroupState, (patch: Partial<LinkGroupState>) => void];
+/** Texts of LinkGroupPicker (the package ships no text). */
+export type LinkGroupPickerLabels = {
+  /**
+   * Accessible name of the button and the menu (e.g. "Link group"); the current group's name follows it.
+   * 按钮与菜单的读屏名（「联动组」）；按钮名后面接当前那组的名字。
+   */
+  trigger: string;
+  /**
+   * Name of the unlinked option (e.g. "Unlinked").
+   * 「不联动」那一项的字。
+   */
+  none: string;
+  /**
+   * Names of the groups; a group without a name shows its letter.
+   * 每组的名字；没给的组写字母 A–D。
+   */
+  groups?: Partial<Record<LinkGroup, string>>;
+};
+export type LinkGroupPickerProps = {
+  /** Group of the panel; null is unlinked. */
+  value: LinkGroup | null;
+  /** Called with the chosen group, or null when the user unlinks the panel. */
+  onValueChange: (group: LinkGroup | null) => void;
+  /**
+   * What the panel shows now (the state from useLinkGroup). A group joined from the menu takes the fields it has not set yet from here.
+   * 件现在显示的联动状态（useLinkGroup 返回的状态）；从菜单进组时，组里还没设过的字段取它（见 joinLinkGroup）。不给就不交。
+   */
+  carry?: LinkGroupState;
+  /** Texts written by the caller. */
+  labels: LinkGroupPickerLabels;
+  /** Extra class name of the button. */
+  className?: string;
+};
+/**
+ * Hands a panel's state to a group it joins: fields the group has not set yet (symbol, interval, range) take the panel's values; set fields stay.
+ * 进组：组里还没设过的品种、周期、可见区间取件现在的值（经 hub.set），设过的不动。所以进空组时件还显示原来的品种，进有值的组时件改看组的。
+ */
+export declare function joinLinkGroup(hub: LinkHub, group: LinkGroup, carry: LinkGroupState): void;
+/** Dot button plus menu that puts a panel into link group A–D or unlinks it. */
+export declare function LinkGroupPicker({ value, onValueChange, carry, labels, className }: LinkGroupPickerProps): import("react").JSX.Element;
 export type ShortcutRecorderLabels = {
   /** 没有快捷键时框里的字：「未设置」。 */
   empty: string;
@@ -3829,49 +3912,6 @@ export type TypeToSearchOptions = {
 export declare function typeToSearchKey(event: Pick<KeyboardEvent, 'key' | 'ctrlKey' | 'metaKey' | 'altKey' | 'isComposing' | 'defaultPrevented' | 'target' | 'repeat'>): string | null;
 /** 在 ref 指的容器上听键盘：容器要能拿焦点（tabIndex={0}，或里面有可聚焦的东西）。 */
 export declare function useTypeToSearch(ref: RefObject<HTMLElement | null>, options: TypeToSearchOptions): void;
-/** 一组共用的状态；没设过的字段是 undefined。 */
-export type LinkGroupState = {
-  symbol?: string;
-  /** 周期（调用方的写法：1、5、60、1D……）。 */
-  interval?: string;
-  /** 十字线所在的时刻（毫秒）；null 是指针不在任何一张图上。 */
-  crosshairTime?: number | null;
-  /** 可见的时间区间（毫秒）。 */
-  range?: {
-    from: number;
-    to: number;
-  } | null;
-};
-export type LinkField = keyof LinkGroupState;
-/** 全部字段（订阅的默认值）。 */
-export declare const LINK_FIELDS: readonly LinkField[];
-export type LinkHub = {
-  /** 一组现在的状态（没人设过是空对象）。 */
-  get: (group: string) => LinkGroupState;
-  /** 改一组的几个字段；值没变的字段不算改，什么都没变不通知。 */
-  set: (group: string, patch: Partial<LinkGroupState>) => void;
-  /** 只取几个字段：这几个字段没变时返回同一个对象（给 useSyncExternalStore）。 */
-  select: (group: string, fields: readonly LinkField[]) => LinkGroupState;
-  /** 订阅一组；回调拿到这次改了哪些字段。 */
-  subscribe: (group: string, listener: (changed: readonly LinkField[]) => void) => () => void;
-};
-/** 建一张联动表（测试、多窗口、要隔开两套联动时用）。 */
-export declare function createLinkHub(initial?: Readonly<Record<string, LinkGroupState>>): LinkHub;
-/** 给子树一张联动表；不包也行，用默认的（整个应用一张）。 */
-export declare function LinkGroupProvider({ hub, children }: {
-  hub: LinkHub;
-  children?: ReactNode;
-}): import("react").JSX.Element;
-/** 当前的联动表（没有 Provider 时是默认的那张）。 */
-export declare const useLinkHub: () => LinkHub;
-/**
- * 读写一个联动组：返回 [状态, 改]。group 为 null 时不联动，状态只在这个件里（initial 起头）。
- * 联动时组里没设过的字段取 initial（件自己的默认品种、周期）；fields 只订阅这几个字段，别的字段变了不重画。
- */
-export declare function useLinkGroup(group: string | null, { fields, initial }?: {
-  fields?: readonly LinkField[];
-  initial?: LinkGroupState;
-}): [LinkGroupState, (patch: Partial<LinkGroupState>) => void];
 export type SplitterProps = {
   /** 分的是哪个方向：row = 左右两块（竖线，拖 X），column = 上下两块（横线，拖 Y）。 */
   axis: 'row' | 'column';
