@@ -18,7 +18,7 @@ import { judge, type Sample } from './judge.ts'
 /** 先挂卸这么多次再取基线：模块级缓存、字体、懒加载在这之前都该就位。 */
 const WARMUP = 15
 /** 取完基线后挂卸两段，每段这么多次；只看第二段的增长（稳态斜率），第一段把一次性的开销（编译、缓存）摊掉。 */
-const CYCLES = Number((import.meta.env as Record<string, string | undefined>).VITE_MEMLEAK_CYCLES ?? 120)
+const CYCLES = Number((import.meta.env as unknown as Record<string, string | undefined>).VITE_MEMLEAK_CYCLES ?? 120)
 
 type CdpMethod =
   | 'HeapProfiler.enable'

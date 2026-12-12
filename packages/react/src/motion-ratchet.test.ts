@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 import { describe, expect, it } from 'vite-plus/test'
 // @ts-expect-error 纯 JS 脚本，没有类型声明
-import { compare, readBaseline, scan } from '../scripts/motion-ratchet.mjs'
+import { compare, countEngine, readBaseline, scan } from '../scripts/motion-ratchet.mjs'
 
 // 动效统一的棘轮（#350）：写死的时长与曲线、Tailwind 的 duration-* 类、motion/react 手写参数、没有按下反馈的原生 button，
 // 逐文件计数，只许比 motion-baseline.json 少。规则与豁免写法见 scripts/motion-ratchet.mjs 文件头，文档站「设计决策 · 状态切换」。
@@ -20,5 +20,36 @@ describe('动效棘轮', () => {
 
   it('修掉的要收紧基线：跑 node scripts/motion-ratchet.mjs --lower', () => {
     expect(under.map((u) => `${u.kind} ${u.file}: 基线 ${u.base}，现在 ${u.n}`)).toEqual([])
+  })
+})
+
+describe('engine 一类（#409）：绕过动效驱动层的写法能被数出来', () => {
+  it('直接引引擎、碰 motion 的帧循环、写引擎自带的缓动名，各算一处', () => {
+    const bad = [
+      "import { animate } from 'animejs'",
+      "import { engine } from 'animejs/engine'",
+      "import { gsap } from 'gsap'",
+      "import { ScrollTrigger } from 'gsap/ScrollTrigger'",
+      "import { DotLottie } from '@lottiefiles/dotlottie-web'",
+      "const m = await import('gsap/gsap-core')",
+      'MotionGlobalConfig.useManualTiming = true',
+      'processFrame(t)',
+      "gsap.to(el, { x: 1, ease: 'power2.out' })",
+      "animate(el, { x: 1, ease: 'outQuad' })",
+      "animate(el, { x: 1, ease: 'inOutBack(1.7)' })",
+      "gsap.to(el, { x: 1, ease: 'none' })",
+    ]
+    for (const line of bad) expect(countEngine(line), line).toBeGreaterThan(0)
+  })
+
+  it('经驱动层的写法与 linear 不算', () => {
+    const ok = [
+      "import { animeAnimate } from '#motion-driver/anime'",
+      "import { motion } from 'motion/react'",
+      "animeAnimate(els, { translateX: 0, ...toAnime('snappy') })",
+      "transition={{ ease: 'linear', repeat: Infinity }}",
+      'const frameDataLike = 1',
+    ]
+    for (const line of ok) expect(countEngine(line), line).toBe(0)
   })
 })

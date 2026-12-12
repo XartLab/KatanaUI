@@ -15,7 +15,18 @@ export default defineConfig({
   ...sourceConditions,
   // 预构建要在开页前就知道全部依赖：budoux（中文断行）只在部分件里按需引入，冷缓存时跑到一半才被发现，
   // Vite 重新预构建并整页重载，正在加载的那个测试文件 60s 内起不来（main 上 derivatives / cn-pack / gaps 轮流中招）。
-  optimizeDeps: { include: ['budoux'] },
+  // 动效驱动层的三家引擎（#409）同理：只有用到动效的测试文件才引，冷缓存时半路发现会整页重载。
+  optimizeDeps: {
+    include: [
+      'budoux',
+      'animejs/animation',
+      'animejs/engine',
+      'gsap/gsap-core',
+      'gsap/CSSPlugin',
+      'gsap/ScrollTrigger',
+      '@lottiefiles/dotlottie-web',
+    ],
+  },
   test: {
     include: ['browser/**/*.browser.test.tsx'],
     // 本地也不写参考图（#345）：Vitest 默认本地等于 'new'，缺参考图就写一张、测试照过，Windows 上没有 chromium-win32 基线时每张都这样假绿。
