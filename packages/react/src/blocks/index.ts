@@ -99,6 +99,13 @@ export type {
 } from './news-feed/news-feed-model.ts'
 export type { NewsEndLabels, NewsEndState } from './news-feed/news-end.tsx'
 export {
+  DocReader,
+  type DocBlock,
+  type DocOutlineItem,
+  type DocReaderLabels,
+  type DocReaderProps,
+} from './doc-reader/doc-reader.tsx'
+export {
   NewsReader,
   NewsSymbolChip,
   type NewsReaderLabels,
@@ -653,3 +660,23 @@ export {
   type CrewStatus,
   type CrewSteer,
 } from './agent-crew/crew-model.ts'
+// 投研三件里的两张表（KATANAview #2395）：财务报表表、同业对比表，是 DataGrid 的预设，跟 DataGrid 同一出口。
+export {
+  StatementTable,
+  type StatementItem,
+  type StatementItemKind,
+  type StatementMode,
+  type StatementPeriod,
+  type StatementTableLabels,
+  type StatementTableProps,
+  type StatementValue,
+  type StatementValues,
+} from '../quant/statement-table.tsx'
+export {
+  CompsTable,
+  type CompsBetter,
+  type CompsMetric,
+  type CompsRow,
+  type CompsTableLabels,
+  type CompsTableProps,
+} from '../quant/comps-table.tsx'

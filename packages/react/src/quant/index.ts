@@ -353,3 +353,5 @@ export {
 } from '../quotes/company-profile.tsx'
 export { SeasonalChart, type SeasonalChartLabels, type SeasonalChartProps } from './seasonal-chart.tsx'
 export { seasonalSeries, type SeasonalPoint, type SeasonalYear } from './seasonal-model.ts'
+// 投研三件之一（KATANAview #2395）：估值带，复用 QuantileLayers 的坐标与读数。财务报表表、同业对比表是 DataGrid 的预设，从 blocks 出（不把表格引擎拖进 quant）。
+export { ValuationBand, type ValuationBandLabels, type ValuationBandProps } from './valuation-band.tsx'

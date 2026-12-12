@@ -9,6 +9,7 @@
 
 ### Added
 
+- **投研件：财务报表表 `StatementTable`、同业对比表 `CompsTable`、估值带 `ValuationBand`、文档阅读器 `DocReader`。** 两张表是 DataGrid 的预设，从 `@katana-ui/react/blocks` 出：报表能折叠科目、切原值 / 同比 / 环比、标更正；对比表按指标组分页签、本公司置顶、相对中位数着色。估值带从 `quant` 出，按历史分位画带线、可扫读、窄处换表格。DocReader 带目录与关键词高亮。四件都有 A2UI 包装。
 - **`SentimentCycle` 加 `fill`，`SmallMultiples` 加 `fit`。** `fill` 让情绪周期在定高的看板格子里撑满高度：走势区吃掉读数与小线图以外的高，小线图跟着长到 48px；`fit` 让张数少于一行能放下的数时把各张拉宽铺满，默认仍留空位、各行同宽。
 
 - **拓展动效 21 件。** 背景：等高线场 `ContourField`、图表地面 `ChartGround`、流体渐变 `FluidGradient`；文字：段码计数 `SegmentCounter`、几何标题 `GeometricTitle`；转场：斜切 `SlashWipe`、卡片离场 `CardExit`、拖拽重排 `DragRipple`；效果：冲击波环 `ShockwaveRing`、锁定框 `TargetLock`、滚动卡片 `ScrollCards`、点阵出图 `DotReveal`、像素生长 `PixelGrow`、生成图加载 `ImageLoading`；表面：景深环 `DepthRing`、书页卡 `BookCard`、消息气泡 `MessageBubble`、拟物按压 `TactilePress`、图标动效卡 `IconMotionCard`、连续圆角 `ContinuousCorners`、液态玻璃 `LiquidGlass`。会动的都跟动效驱动层的时钟走（`freezeMotion()` 能定格、`stepMotion()` 能一帧帧走），减少动态效果时直接到终态；纯 CSS 过渡的几件（段码逐段、卡片离场、按压、拖拽让位）不跟定格。
