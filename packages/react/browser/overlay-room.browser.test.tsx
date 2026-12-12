@@ -680,6 +680,38 @@ describe('浮层避让：固定栏、Toast、触发器滚走', () => {
     expect(bar.top - toasts.bottom, '离吸底栏上沿').toBeCloseTo(16, 0)
   })
 
+  test('Toast 已经挂着、吸底栏后出现：Toast 跟着让到栏上方 16px，不等窗口 resize（评审 #422）', async () => {
+    await page.viewport(800, 500)
+    const LateBar = () => {
+      const [shown, setShown] = useState(false)
+      return (
+        <>
+          <button type="button" data-testid="show-bar" onClick={() => setShown(true)}>
+            出栏
+          </button>
+          {shown ? <Bar side="bottom" height={40} /> : null}
+        </>
+      )
+    }
+    await mount(
+      <>
+        <LateBar />
+        <ToastViewport data-testid="toasts">
+          <Toast>
+            <p>已保存</p>
+          </Toast>
+        </ToastViewport>
+      </>,
+    )
+    await settled()
+    expect(500 - q('[data-testid="toasts"]').getBoundingClientRect().bottom, '栏出现前').toBeCloseTo(16, 0)
+    await userEvent.click(q('[data-testid="show-bar"]'))
+    await settled()
+    const toasts = q('[data-testid="toasts"]').getBoundingClientRect()
+    const bar = q('[data-overlay-inset="bottom"]').getBoundingClientRect()
+    expect(bar.top - toasts.bottom, '栏出现后离吸底栏上沿').toBeCloseTo(16, 0)
+  })
+
   test('吸顶栏：非模态浮层向下与向上的可用范围都扣掉栏高（离栏下沿 ≥ 16）', async () => {
     await page.viewport(480, 320)
     await mount(

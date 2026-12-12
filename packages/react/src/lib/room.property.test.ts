@@ -104,4 +104,16 @@ describe('占位模型：性质（fast-check）', () => {
     expect(digitRoom(0, 999.96, { decimals: 1 })).toBe(6)
     expect(show(999.96, 1, false)).toBe('1000.0')
   })
+
+  it('十进制进位边界的反例钉死（评审 #320）：9.995 的二进制值略小，乘 100 取整得 999，Intl 却显示 10.00，占 5 位', () => {
+    expect(show(9.995, 2, false)).toBe('10.00')
+    expect(digitRoom(0, 9.995, { decimals: 2 })).toBe(5)
+    expect(digitRoom(0, 0.995, { decimals: 2 })).toBe(4)
+    expect(digitRoom(-9.995, 0, { decimals: 2 })).toBe(6)
+  })
+
+  it('Intl 收不下的小数位数返回 0，不抛错', () => {
+    expect(digitRoom(0, 1, { decimals: 101 })).toBe(0)
+    expect(digitRoom(0, 1, { decimals: 1.5 })).toBe(0)
+  })
 })

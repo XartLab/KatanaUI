@@ -19,24 +19,21 @@ export type DigitRoomOptions = {
 
 /**
  * 一个数在 [min, max] 里取值、按 decimals 位小数固定显示时，最多占几个字符位（等宽数字下 1 位 = 1ch）。
- * 比 `String(max).length` 稳的地方有三处（前两处是性质测试逮出来的写法错误）：
- * - 四舍五入会进位：999.96 在 1 位小数时显示 1000.0，比 999.9 多一位，所以先按显示位数取整再数位数；
- * - 负号只算在负的那一端：区间 [-5, 1000] 最宽是 1000（4 位），不是「负号加 1000」的 5 位；
- * - 千分位逗号按整数位数每三位一个。
- * 要求 min ≤ max 且都是有限数；其余输入返回 0（没有可显示的值）。
+ * 比 `String(max).length` 稳的地方有三处（都是性质测试或评审逮出来的写法错误）：
+ * - 四舍五入会进位：999.96 在 1 位小数时显示 1000.0，比 999.9 多一位；
+ * - 进位按显示端的规则算：9.995 的二进制值略小于 9.995，`Math.round(9.995 * 100)` 得 999，Intl 却显示 10.00。
+ *   所以端点直接交给 Intl.NumberFormat 格式化再数字符，不自己乘除取整；
+ * - 负号只算在负的那一端：区间 [-5, 1000] 最宽是 1000（4 位），不是「负号加 1000」的 5 位；负零也带负号（Intl 显示「-0」）。
+ * 要求 min ≤ max 且都是有限数、decimals 是 0–100 的整数（Intl 的上限）；其余输入返回 0（没有可显示的值）。
  */
 export function digitRoom(min: number, max: number, { decimals = 0, grouping = false }: DigitRoomOptions = {}): number {
-  if (!Number.isFinite(min) || !Number.isFinite(max) || min > max || decimals < 0) return 0
-  const scale = 10 ** decimals
-  const fraction = decimals > 0 ? 1 + decimals : 0
-  // 单个端点显示出来占几位：负号只算在负的那一端（区间里负的一端位数可能比正的一端少，合在一起算会多留）。
-  const widthAt = (value: number) => {
-    // 按显示精度取整：进位发生在这里。
-    const integerDigits = Math.max(1, String(Math.floor(Math.round(Math.abs(value) * scale) / scale)).length)
-    const separators = grouping ? Math.floor((integerDigits - 1) / 3) : 0
-    // 负零也带负号：Intl 把 -0 与 -0.4（0 位小数）都显示成「-0」。
-    return (value < 0 || Object.is(value, -0) ? 1 : 0) + integerDigits + separators + fraction
-  }
+  if (!Number.isFinite(min) || !Number.isFinite(max) || min > max) return 0
+  if (!Number.isInteger(decimals) || decimals < 0 || decimals > 100) return 0
+  const format = new Intl.NumberFormat('en-US', {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+    useGrouping: grouping,
+  })
   // 位数随绝对值单调不减，所以区间里最宽的一定在某个端点。
-  return Math.max(widthAt(min), widthAt(max))
+  return Math.max(format.format(min).length, format.format(max).length)
 }
