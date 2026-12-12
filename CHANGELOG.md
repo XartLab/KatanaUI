@@ -7,6 +7,8 @@
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-13
+
 ### Added
 
 - **研究资料与日历：日历事件点与洞察、资料导入 `FileImport`、模板库 `TemplateLibrary`。** `Calendar`、`DateTimeInput`、`DateRangePicker`、`TradingDatePicker` 都多了可选的 `events`（按日期的表或查询函数）与 `insight`：有事件的日子格子下画点，悬停或聚焦在日历脚读出当天的事，脚上一行洞察；不传时样子不变。`FileImport` 管多文件导入的进度、失败重试、移除、粘贴与链接；`TemplateLibrary` 是可搜索的分组模板树加详情（标题与正文就地编辑、复制、使用）。`AnimatedFileUpload` 的 `onFilesSelected` 变成可选，新加 `onFilesAdded` 与 `list`。
