@@ -95,3 +95,15 @@ export function judgeSize(size, limit) {
   if (size > limit) return 'over'
   return budgetFor(size) < limit ? 'lowerable' : 'ok'
 }
+
+/**
+ * 使用方类型测试要的兄弟包构建产物（相对 packages/react）：@katana-ui/logos 的 types 出口指向它，只在 install 的 prepare 里生成（#420）。
+ * 单测核对它跟 logos 的 package.json 一致，出口改了这里先红。
+ */
+export const LOGOS_TYPES = '../logos/lib/index.d.ts'
+
+/** 产物在就不动，返回 0；不在就构建一次，返回构建的退出码（拿不到退出码算 1），非 0 时调用方中止，不带着缺的产物往下跑。 */
+export function ensureBuilt({ exists, build }) {
+  if (exists()) return 0
+  return build() ?? 1
+}

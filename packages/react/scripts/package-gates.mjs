@@ -6,6 +6,7 @@ import { spawn, spawnSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { ensureBuilt, LOGOS_TYPES } from './package-gates-lib.mjs'
 
 const pkgDir = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 
@@ -13,11 +14,15 @@ const pkgDir = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 // lib/ 只在 pnpm install 时由它的 prepare 生成，门禁机器的工作目录里可能没有（2026-12-12，#324 在机器人上红：
 // TS2307 Cannot find module '@katana-ui/logos'，本机删掉 lib/ 复现）。缺了就先构建一次，跟使用方拿到的发布物一致。
 const logosDir = resolve(pkgDir, '../logos')
-if (!existsSync(resolve(logosDir, 'lib/index.d.ts'))) {
-  const tsc = resolve(logosDir, 'node_modules/typescript/bin/tsc')
-  const built = spawnSync(process.execPath, [tsc, '-p', 'tsconfig.build.json'], { cwd: logosDir, stdio: 'inherit' })
-  if (built.status !== 0) process.exit(built.status ?? 1)
-}
+const logosBuilt = ensureBuilt({
+  exists: () => existsSync(resolve(pkgDir, LOGOS_TYPES)),
+  build: () =>
+    spawnSync(process.execPath, [resolve(logosDir, 'node_modules/typescript/bin/tsc'), '-p', 'tsconfig.build.json'], {
+      cwd: logosDir,
+      stdio: 'inherit',
+    }).status,
+})
+if (logosBuilt !== 0) process.exit(logosBuilt)
 
 const steps = [
   ['公开接口快照', process.execPath, ['scripts/api-report.mjs', '--check']],
