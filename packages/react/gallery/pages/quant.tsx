@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: MIT
+import { FlowGaugesContract, RegimeStripContract } from './chart-adopt-bl.tsx'
+import { DistributionContract, MarketHeatmapContract } from './chart-adopt'
 import { useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import {
   ConsensusBlock,
@@ -166,7 +168,7 @@ export function QuantFormatDemo() {
 }
 
 // 演示数据：名字、代码、数值都是虚构的，不是行情。
-const LADDER_LEVELS: readonly LadderLevel[] = [
+export const LADDER_LEVELS: readonly LadderLevel[] = [
   {
     board: 5,
     promoted: [1, 1],
@@ -275,7 +277,7 @@ const LADDER_LEVELS: readonly LadderLevel[] = [
   },
 ]
 
-const LADDER_LABELS: LimitLadderLabels = {
+export const LADDER_LABELS: LimitLadderLabels = {
   board: '板',
   promoted: (done, total) => `晋级 ${done}/${total}`,
   count: (n) => `${n} 只`,
@@ -437,20 +439,20 @@ function withSampleLogos(items: HeatmapItem[]): HeatmapItem[] {
   return items.map((item) => (picked.has(item) ? { ...item, logo: SAMPLE_MARK_SRC } : item))
 }
 
-const STOCKS = withSampleLogos(makeStocks())
+export const STOCKS = withSampleLogos(makeStocks())
 const COINS = makeCoins()
 
-const HEAT_SIZE: HeatmapSizeBy[] = [
+export const HEAT_SIZE: HeatmapSizeBy[] = [
   { key: 'cap', label: '市值' },
   { key: 'turnover', label: '成交额' },
   { key: 'equal', label: '等大', equal: true },
 ]
 // 涨跌幅固定一档 1%（±3%，TradingView 的做法）；周表现不给档宽，按这批值自动取。
-const HEAT_COLOR: HeatmapColorBy[] = [
+export const HEAT_COLOR: HeatmapColorBy[] = [
   { key: 'day', label: '涨跌幅', unit: '%', step: 1 },
   { key: 'week', label: '周表现', unit: '%' },
 ]
-const HEAT_LABELS: MarketHeatmapLabels = {
+export const HEAT_LABELS: MarketHeatmapLabels = {
   sizeBy: '大小',
   colorBy: '颜色',
   view: '视图',
@@ -505,7 +507,16 @@ export function MarketHeatmapDemo() {
   }, [tick])
   const coins = market === 'coins'
   return (
-    <div style={{ display: 'grid', gap: 12, width: '100%', maxWidth: wide ? undefined : 760 }}>
+    // 列宽 minmax(0, 1fr)：单列 auto 会被里面最宽的东西撑开（#294：480 宽时整个热力图被撑到 760、工具条右边被切），面板要跟着页面宽度走。
+    <div
+      style={{
+        display: 'grid',
+        gridTemplateColumns: 'minmax(0, 1fr)',
+        gap: 12,
+        width: '100%',
+        maxWidth: wide ? undefined : 760,
+      }}
+    >
       <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
         <ToggleGroup size="sm" aria-label="配色" value={scheme} onValueChange={(v) => setScheme(v as HeatmapScheme)}>
           <ToggleGroupItem value="classic">经典</ToggleGroupItem>
@@ -559,6 +570,7 @@ export function MarketHeatmapDemo() {
         </div>
       </div>
       <ActionLog text={log} />
+      <MarketHeatmapContract />
     </div>
   )
 }
@@ -975,6 +987,7 @@ export function FlowGaugesDemo() {
           />
         </div>
       </Row>
+      <FlowGaugesContract />
     </>
   )
 }
@@ -1026,6 +1039,7 @@ export function RegimeStripDemo() {
           <RegimeBand segments={regimeSegments} states={regimeStates} label="只有带" />
         </div>
       </Row>
+      <RegimeStripContract />
     </>
   )
 }
@@ -1116,6 +1130,9 @@ const BUTTONS = { decrease: '减一格', increase: '加一格' }
 
 export function DecimalFieldDemo() {
   const [price, setPrice] = useState('67000.3')
+  // 调用方在价格框上自己接 Enter 下单：输入法组字中的 Enter 不该传到这里。
+  const [placed, setPlaced] = useState(0)
+  const [entry, setEntry] = useState('67000')
   const [qty, setQty] = useState('')
   // 只读与禁用也接真的 onValue：要是件在这两种状态下还会改值，演示页上就看得见。
   const [locked, setLocked] = useState('100.5')
@@ -1126,6 +1143,20 @@ export function DecimalFieldDemo() {
           <DecimalField label="价格" value={price} onValueChange={setPrice} step="0.5" buttons={BUTTONS} />
         </div>
         <output data-testid="decimal-price-out">{price}</output>
+      </Row>
+      <Row name="调用方接 Enter 下单">
+        <div className="gal-wide">
+          <DecimalField
+            label="回车下单价"
+            value={entry}
+            onValueChange={setEntry}
+            step="0.5"
+            onKeyDown={(event) => {
+              if (event.key === 'Enter') setPlaced((n) => n + 1)
+            }}
+          />
+        </div>
+        <output data-testid="decimal-placed-out">{placed}</output>
       </Row>
       <Row name="数量（空框从 1 起，带单位）">
         <div className="gal-wide">
@@ -1778,7 +1809,7 @@ export function MetricCardDemo() {
 }
 
 // 分档分布柱（#109）：A 股涨跌幅 11 档，家数是示例数据，不是行情。档名、汇总的名字都在这里写（包里不带文案）。
-const DIST_BINS = [
+export const DIST_BINS = [
   { key: 'd0', label: '跌停', count: 38, tone: 'down' },
   { key: 'd1', label: '<-7%', count: 120, tone: 'down' },
   { key: 'd2', label: '-7~-5', count: 210, tone: 'down' },
@@ -1799,11 +1830,29 @@ export function DistributionBarsDemo() {
         <DistributionBars bins={DIST_BINS} label="示例涨跌幅分布" totals={{ up: '涨', muted: '平', down: '跌' }} />
       </div>
       <p className="gal-note">
-        示例数据：11 档（9 档同理），柱顶是家数，底部一行汇总；档的边界与文字都由调用方传。没有数据显示空态：
+        示例数据：11 档（9
+        档同理），柱顶是家数，底部一行汇总；档的边界与文字都由调用方传。窄容器（300px）里档名放不下并排就在区间符后换成上下两行，悬停某档看完整名；
+        第二张用 lines 把区间上下叠（总是两行）：
       </p>
+      <div className="gal-wide" data-testid="dist-narrow" style={{ maxWidth: 300 }}>
+        <DistributionBars bins={DIST_BINS} label="示例涨跌幅分布（窄）" />
+      </div>
+      <div className="gal-wide" data-testid="dist-lines" style={{ maxWidth: 300 }}>
+        <DistributionBars
+          bins={DIST_BINS.map((bin) => {
+            const edges = /^(-?\d+)~(-?\d+)$/.exec(bin.label)
+            return edges
+              ? { ...bin, lines: [`${edges[1]}%`, `${edges[2]}%`] as const, title: `${edges[1]}% ~ ${edges[2]}%` }
+              : bin
+          })}
+          label="示例涨跌幅分布（上下叠）"
+        />
+      </div>
+      <p className="gal-note">没有数据显示空态：</p>
       <div className="gal-wide" data-testid="dist-empty" style={{ maxWidth: 560 }}>
         <DistributionBars bins={[]} label="示例空态" empty="暂无数据" />
       </div>
+      <DistributionContract />
     </>
   )
 }

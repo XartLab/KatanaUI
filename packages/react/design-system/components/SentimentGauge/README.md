@@ -17,8 +17,33 @@
 | `basis` | `ReactNode` | — | A caller-written line about how the score is made, such as its basis and whether it is calibrated. |
 | `today` | `SentimentStats` | — | Today's figures for the comparison; leave both sides out to draw no comparison. |
 | `yesterday` | `SentimentStats` | — | Yesterday's figures for the comparison. |
+| `history` | `readonly SentimentPastDay[]` | — | Past days, oldest first (today excluded), drawn as thin ticks above the band; older ticks are fainter. |
+| `historyLabel` | `string` | — | Accessible sentence of the past ticks, written by the caller; give it together with history. |
+| `readouts` | `readonly SentimentReadout[]` | — | A row of small readouts under the band (counts such as big losers, big winners, pressure height). |
+| `framed` | `boolean` | `true` | Draw its own background and border (default true); false when it sits inside a panel. |
 | `labels` | `SentimentLabels` | `cnLabelsZh.sentiment` | Text pack; the Simplified Chinese default is used when omitted. |
 | `className` | `string` | — | Extra class names. |
+
+### SentimentPastDay
+
+往日一天：label（悬停写的日期）、score（0–100，null 不画）。
+
+| 属性 | 类型 | 默认 | 说明 |
+| --- | --- | --- | --- |
+| `label` * | `string` | — | Date text shown on hover. |
+| `score` * | `number \| null` | — | Score from 0 to 100; null draws no tick. |
+
+### SentimentReadout
+
+一个小读数：id、label、value（写好的数）、可选 unit 与 tone（up / down）。
+
+| 属性 | 类型 | 默认 | 说明 |
+| --- | --- | --- | --- |
+| `id` * | `string` | — | Stable id. |
+| `label` * | `string` | — | Name above the figure. |
+| `value` * | `ReactNode` | — | The figure, already written. |
+| `unit` | `string` | — | Small unit after the figure. |
+| `tone` | `'up' \| 'down'` | — | Up or down colour (follows data-updown); primary text colour when omitted. |
 
 ### SentimentStats
 
@@ -68,6 +93,10 @@ export function SentimentGaugeUsage() {
 - 有评分：读数、档名、色带当前档全亮、标记落在分数位置。
 - 评分取不到：读数写「—」，不画标记、没有当前档，悬停写 reason，不写 0。
 - 给了 basis 才有口径说明；给了 today 或 yesterday 才有今昨对比，缺的格写「—」。
+- 给了 history：色带上方一行往日刻度，一天一根 1px，越早越淡（昨天全亮，往前 80% / 60% / 45% / 30%）；悬停写日期与分数，整行读屏读 historyLabel。
+- 给了 readouts：色带下面一排小读数（名字 caption、数 --text-title 15px、单位小字），tone 给涨跌色。
+- hero 分量（EmphasisProvider value="hero"）：大读数 --text-display-dense 36px，档名 --text-title；standard 照旧 28px。
+- framed={false}：不画自己的底色、描边与内距，放进 PanelFrame 时用。
 
 ## Don't
 
@@ -79,7 +108,9 @@ export function SentimentGaugeUsage() {
 ```
 SentimentGauge
   读数 · 档名
+  往日刻度（history）
   五档色带（含标记）
+  小读数（readouts）
   口径说明
   今昨对比表
 ```

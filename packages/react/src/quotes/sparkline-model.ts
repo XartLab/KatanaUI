@@ -3,6 +3,7 @@
 // 为什么单拎出来：画的是真实像素（不再拉伸），线宽、点位、柱宽都要按设备像素对齐，这些数要能单测，不能埋在组件里。
 import type { LinePoint } from '../lib/live-line.ts'
 import { quoteTone, type QuoteTone } from './quote-tone.ts'
+import { gapLimit, type GapMode } from '../lib/chart/series-geometry.ts'
 
 /** 线宽（CSS 像素）。样式里 .k-spark-line 的 stroke-width 与它同值：吸附要按这个宽度算奇偶。 */
 export const SPARK_LINE_W = 1.5
@@ -912,6 +913,28 @@ export function columnValuesAt(
       }
     }
     prev = c
+  }
+  return out
+}
+
+/**
+ * 缺数据的画法（图表契约「缺数据」，#294 接到迷你图）：break 原样返回（断开，默认，不画假数据）；connect 把中间每段缺口按前后两个有效值线性补上；
+ * { maxGap: n } 只补连续缺不超过 n 个的段。开头与结尾的缺口不补。补出来的值只给画线用，悬停读数仍按原数（缺的那点没有读数）。纯函数。
+ */
+export function bridgeGaps(values: readonly SparkValue[], gaps: GapMode = 'break'): readonly SparkValue[] {
+  const limit = gapLimit(gaps)
+  if (limit === 0) return values
+  const out = values.slice()
+  let prev = -1
+  for (let i = 0; i < values.length; i++) {
+    if (!isSparkValue(values[i])) continue
+    const run = i - prev - 1
+    if (prev >= 0 && run > 0 && run <= limit) {
+      const a = values[prev] as number
+      const b = values[i] as number
+      for (let k = prev + 1; k < i; k++) out[k] = a + ((b - a) * (k - prev)) / (i - prev)
+    }
+    prev = i
   }
   return out
 }

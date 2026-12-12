@@ -181,6 +181,7 @@ export function GravityLetters({
       startLoop()
     } else {
       if (physics.current.length === 0) return
+      // oxlint-disable-next-line react/immutability -- Oxlint 1.97 新增的规则，既有写法照旧放行（#406），逐处整改另开票
       for (const p of physics.current) p.settled = false
       phase.current = 'reforming'
       startLoop()

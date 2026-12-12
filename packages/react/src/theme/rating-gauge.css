@@ -60,3 +60,7 @@
   font: var(--text-caption) var(--font-sans-small);
   font-variant-numeric: tabular-nums;
 }
+/* 没有分数（null）或加载中（#294）：五段都淡显、不画指针，档位词转次要色写「—」——不把没有数画成「中性」。 */
+.k-rating[data-missing] .k-rating-word {
+  color: var(--k-content-secondary-foreground);
+}

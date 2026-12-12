@@ -12,7 +12,7 @@ import { focusRingInset } from '../lib/focus.ts'
 const inputVariants = cva(
   [
     'k-text-body box-border w-full py-0 rounded-[var(--radius-control)] border border-(color:--k-editable-borderColor) bg-(--k-editable-background) text-(color:--k-content-primary-foreground) tabular-nums',
-    'transition-[border-color] duration-[120ms] placeholder:text-(color:--k-content-secondary-foreground) focus:border-(color:--k-editable-borderColor-active) aria-invalid:border-(color:--k-status-danger-foreground)',
+    'transition-[border-color] duration-(--dur-hover) ease-(--ease-hover) placeholder:text-(color:--k-content-secondary-foreground) focus:border-(color:--k-editable-borderColor-active) aria-invalid:border-(color:--k-status-danger-foreground)',
     'disabled:cursor-not-allowed disabled:opacity-45',
     focusRingInset,
   ],
