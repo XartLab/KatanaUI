@@ -54456,6 +54456,209 @@
       "source": "src/quotes/rating-text.tsx",
       "props": []
     },
+    "RatingPanel": {
+      "kind": "component",
+      "source": "src/quotes/rating-panel.tsx",
+      "props": [
+        {
+          "name": "gauges",
+          "type": "readonly RatingPanelGauge[]",
+          "required": true,
+          "description": "The gauges from left to right, usually three: oscillators, summary and moving averages."
+        },
+        {
+          "name": "labels",
+          "type": "RatingPanelLabels",
+          "required": true,
+          "description": "Zone names, count words and accessible names; the package has no built-in language."
+        },
+        {
+          "name": "primary",
+          "type": "string",
+          "required": false,
+          "description": "Key of the gauge drawn larger; the middle one when omitted."
+        },
+        {
+          "name": "timeframes",
+          "type": "readonly RatingPanelTimeframe[]",
+          "required": false,
+          "description": "Timeframe choices of the switch above the gauges; no switch when omitted or empty."
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": false,
+          "description": "Selected timeframe value (controlled); the first one when omitted."
+        },
+        {
+          "name": "onValueChange",
+          "type": "(value: string) => void",
+          "required": false,
+          "description": "Called with the timeframe value when the switch changes."
+        },
+        {
+          "name": "formatScore",
+          "type": "(score: number) => string",
+          "required": false,
+          "description": "How the hover readout writes a score; defaults to a signed number with two decimals (\"+0.32\")."
+        },
+        {
+          "name": "footer",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Extra content under the gauges, for example a one-line disclaimer written by the caller."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class name on the root."
+        }
+      ]
+    },
+    "RatingPanelGauge": {
+      "kind": "type",
+      "source": "src/quotes/rating-panel.tsx",
+      "props": [
+        {
+          "name": "key",
+          "type": "string",
+          "required": true,
+          "description": "Stable key of the gauge (DOM data-gauge), for example \"oscillators\", \"summary\" or \"ma\"."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Name above the gauge, for example \"Oscillators\"; also the accessible name."
+        },
+        {
+          "name": "score",
+          "type": "number",
+          "required": true,
+          "description": "From -1 (strong sell) to +1 (strong buy); clamped, a non-finite number counts as 0 and reads as a dash."
+        },
+        {
+          "name": "counts",
+          "type": "Readonly<Record<RatingPanelVerdict, number>>",
+          "required": true,
+          "description": "How many indicators say sell, neutral and buy."
+        }
+      ]
+    },
+    "RatingPanelLabels": {
+      "kind": "type",
+      "source": "src/quotes/rating-panel.tsx",
+      "props": [
+        {
+          "name": "zones",
+          "type": "readonly [string, string, string, string, string]",
+          "required": true,
+          "description": "Names of the five zones from sell to buy (strong sell, sell, neutral, buy, strong buy)."
+        },
+        {
+          "name": "verdict",
+          "type": "Readonly<Record<RatingPanelVerdict, string>>",
+          "required": true,
+          "description": "Words for the three counts under each gauge."
+        },
+        {
+          "name": "panel",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name of the whole panel, for example \"Technical rating\"."
+        },
+        {
+          "name": "timeframe",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name of the timeframe switch, for example \"Timeframe\"."
+        }
+      ]
+    },
+    "RatingPanelProps": {
+      "kind": "type",
+      "source": "src/quotes/rating-panel.tsx",
+      "props": [
+        {
+          "name": "gauges",
+          "type": "readonly RatingPanelGauge[]",
+          "required": true,
+          "description": "The gauges from left to right, usually three: oscillators, summary and moving averages."
+        },
+        {
+          "name": "labels",
+          "type": "RatingPanelLabels",
+          "required": true,
+          "description": "Zone names, count words and accessible names; the package has no built-in language."
+        },
+        {
+          "name": "primary",
+          "type": "string",
+          "required": false,
+          "description": "Key of the gauge drawn larger; the middle one when omitted."
+        },
+        {
+          "name": "timeframes",
+          "type": "readonly RatingPanelTimeframe[]",
+          "required": false,
+          "description": "Timeframe choices of the switch above the gauges; no switch when omitted or empty."
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": false,
+          "description": "Selected timeframe value (controlled); the first one when omitted."
+        },
+        {
+          "name": "onValueChange",
+          "type": "(value: string) => void",
+          "required": false,
+          "description": "Called with the timeframe value when the switch changes."
+        },
+        {
+          "name": "formatScore",
+          "type": "(score: number) => string",
+          "required": false,
+          "description": "How the hover readout writes a score; defaults to a signed number with two decimals (\"+0.32\")."
+        },
+        {
+          "name": "footer",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Extra content under the gauges, for example a one-line disclaimer written by the caller."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class name on the root."
+        }
+      ]
+    },
+    "RatingPanelTimeframe": {
+      "kind": "type",
+      "source": "src/quotes/rating-panel.tsx",
+      "props": [
+        {
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "description": "Value passed to onValueChange."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Text on the switch, for example \"1D\"."
+        }
+      ]
+    },
+    "RatingPanelVerdict": {
+      "kind": "type",
+      "source": "src/quotes/rating-panel.tsx",
+      "props": []
+    },
     "RatingRow": {
       "kind": "type",
       "source": "src/quotes/technical-rating.tsx",
@@ -69647,6 +69850,132 @@
           "type": "readonly RowAction[]",
           "required": false,
           "description": "调用方自己的项，排在标准四项后面。"
+        }
+      ]
+    },
+    "SymbolNote": {
+      "kind": "component",
+      "source": "src/quotes/symbol-note.tsx",
+      "props": [
+        {
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "description": "The note text (controlled); an empty or blank string means there is no note."
+        },
+        {
+          "name": "onValueChange",
+          "type": "(value: string) => void",
+          "required": false,
+          "description": "Called with the trimmed text when the user saves; an empty string deletes the note."
+        },
+        {
+          "name": "labels",
+          "type": "SymbolNoteLabels",
+          "required": true,
+          "description": "Accessible names and button texts; the package has no built-in language."
+        },
+        {
+          "name": "title",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Heading at the top of the popup, usually the symbol (\"AAPL\")."
+        },
+        {
+          "name": "maxLength",
+          "type": "number",
+          "required": false,
+          "description": "Longest note the edit box accepts, in characters."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class name on the root."
+        }
+      ]
+    },
+    "SymbolNoteLabels": {
+      "kind": "type",
+      "source": "src/quotes/symbol-note.tsx",
+      "props": [
+        {
+          "name": "note",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name of the icon and the popup when there is a note, for example \"Note\"."
+        },
+        {
+          "name": "add",
+          "type": "string",
+          "required": false,
+          "description": "Accessible name of the plus icon when there is no note yet; falls back to note."
+        },
+        {
+          "name": "edit",
+          "type": "string",
+          "required": true,
+          "description": "Text of the edit button."
+        },
+        {
+          "name": "save",
+          "type": "string",
+          "required": true,
+          "description": "Text of the save button."
+        },
+        {
+          "name": "cancel",
+          "type": "string",
+          "required": true,
+          "description": "Text of the cancel button."
+        },
+        {
+          "name": "placeholder",
+          "type": "string",
+          "required": false,
+          "description": "Placeholder of the edit box."
+        }
+      ]
+    },
+    "SymbolNoteProps": {
+      "kind": "type",
+      "source": "src/quotes/symbol-note.tsx",
+      "props": [
+        {
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "description": "The note text (controlled); an empty or blank string means there is no note."
+        },
+        {
+          "name": "onValueChange",
+          "type": "(value: string) => void",
+          "required": false,
+          "description": "Called with the trimmed text when the user saves; an empty string deletes the note."
+        },
+        {
+          "name": "labels",
+          "type": "SymbolNoteLabels",
+          "required": true,
+          "description": "Accessible names and button texts; the package has no built-in language."
+        },
+        {
+          "name": "title",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Heading at the top of the popup, usually the symbol (\"AAPL\")."
+        },
+        {
+          "name": "maxLength",
+          "type": "number",
+          "required": false,
+          "description": "Longest note the edit box accepts, in characters."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class name on the root."
         }
       ]
     },

@@ -612,6 +612,15 @@ export {
 export { HEAT_LEVELS, HeatStrip, heatLevel, heatMax, type HeatStripProps } from './quotes/heat-strip.tsx'
 export { RatingGauge, type RatingGaugeProps } from './quotes/rating-gauge.tsx'
 export { ratingAngle, ratingZone } from './quotes/rating-gauge-model.ts'
+export {
+  RatingPanel,
+  type RatingPanelGauge,
+  type RatingPanelLabels,
+  type RatingPanelProps,
+  type RatingPanelTimeframe,
+  type RatingPanelVerdict,
+} from './quotes/rating-panel.tsx'
+export { SymbolNote, type SymbolNoteLabels, type SymbolNoteProps } from './quotes/symbol-note.tsx'
 export { quoteTone, type QuoteTone } from './quotes/quote-tone.ts'
 
 // 前向测试与回放的件（#121）。
