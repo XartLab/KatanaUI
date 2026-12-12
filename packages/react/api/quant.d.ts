@@ -2,8 +2,8 @@
 import { ChangeText, CompanyProfile, CompanyProfileFact, CompanyProfileLabels, CompanyProfileProps, CrossRateQuote, CrossRates, CrossRatesLabels, CrossRatesProps, KeyStatItem, KeyStats, KeyStatsProps, LegacyPeerItem, MetricCard, MetricCardGrid, MetricCardGridProps, MetricCardProps, MetricChange, MetricRange, MetricStage, MetricTrendTone, PeerCards, PeerCardsLabels, PeerCardsProps, PeerItem, PerformanceItem, PerformanceStrip, PerformanceStripProps, PivotRow, PivotTable, PnlText, RatingGroup, RatingRow, RatingVerdict, SymbolInfo, SymbolInfoProps, SymbolInfoRange, SymbolInfoStatus, SymbolOverview, SymbolOverviewItem, SymbolOverviewLabels, SymbolOverviewProps, SymbolOverviewRange, TechnicalRating, TechnicalRatingLabels, TechnicalRatingProps, TechnicalRatingTimeframe, formatPerformance, metricStageIndex, metricTrendTone } from "./_shared/company-profile.js";
 import { ComponentProps, ReactNode } from "react";
 import { AUTO_SIZE, CompactFormat, CompactNumber, PriceFallback, PriceFormat, QuantityUnits, SizeFormat, Tone, compactNumber, compactParts, decimalsOfTick, formatCompact, formatCompactNumber, formatCount, formatPercentChange, formatPrice, formatQuantity, formatVolume, stepDecimal, toneOf } from "./_shared/index2.js";
-import { Domain, GapMode, RatingLevel, RatingText, RatingTextProps, RowAction, Severity } from "./_shared/rating-text.js";
-import { ChartErrorInfo, ChartStatusProps } from "./_shared/chart-status.js";
+import { RatingLevel, RatingText, RatingTextProps, RowAction, Severity } from "./_shared/rating-text.js";
+import { ChartErrorInfo, ChartStatusProps, Domain, GapMode } from "./_shared/series-geometry.js";
 import { BrushChart, BrushChartProps, BrushLabels, BrushStrip, BrushStripProps, BrushWindow, ChartLegendLabels, ChartLegendPosition, ConsensusBlock, ConsensusBlockProps, ConsensusParty, ConsensusState, ConsensusVerdict, EquityCurve, EquityCurveInputPoint, EquityCurveLabels, EquityCurvePoint, EquityCurveProps, FlowCellState, FlowDivergenceGauge, FlowDomGauge, FlowGaugeData, FlowGauges, FlowGaugesProps, FlowSignedGauge, Meter, MeterDisplay, MeterProps, MeterTone, RegimeBand, RegimeBandProps, RegimeColor, RegimeSegment, RegimeState, RegimeStrip, RegimeStripProps, TooltipMode, countConsensus } from "./_shared/consensus-block.js";
 import { ChartActionsLabels, ChartValueText, ChartViewProps, SeriesTableViewProps } from "./_shared/chart-table.js";
 import { SparkTile, SparkTileProps, SparkTileState } from "./_shared/spark-tile.js";
@@ -379,6 +379,169 @@ type ThemeHeatMatrixProps = Omit<ChartStatusProps, 'emptyText'> & {
   className?: string;
 };
 export declare function ThemeHeatMatrix({ dates, rows, labels, selected, onSelect, loading, loadingText, error, emptyDescription, className }: ThemeHeatMatrixProps): import("react").JSX.Element;
+/**
+ * Pure model of MatrixHeat: shading level of a value, sorting rows by a column and columns by a row (empty cells always last), and the sort cycle.
+ * 矩阵热力（#260）的纯函数：一个值落在哪一档（五档，档位 = ⌊t × 5⌋，封顶 4，规则同 ThemeHeatMatrix 与 CalendarHeatmap 的换手视图）、
+ * 行按某一列排序、列按某一行排序（空格永远排最后，不管升降）、点列头 / 行头的循环。
+ */
+/** One cell. null (or value null) is an empty cell: written as a dash, never shaded. */
+type MatrixHeatCell = {
+  /** The value that decides the shading; null is empty. 决定底色的值；null 是空格。 */
+  value: number | null;
+  /** Text in the cell; defaults to the formatted value. 格内写的字；默认是格式化后的值。 */
+  text?: string;
+  /** Why: shown in the hover window (also for an empty cell, say why it is empty). 悬停窗里的原因（空格写为什么空）。 */
+  reason?: string;
+};
+type MatrixHeatRow = {
+  id: string;
+  /** Row header text. */
+  label: string;
+  /** One cell per column, in the order of `columns`; null (or missing) is an empty cell. */
+  cells: readonly (MatrixHeatCell | null)[];
+};
+type MatrixHeatColumn = {
+  id: string;
+  label: string;
+};
+/** sequential: one neutral ramp from low to high (counts, turnover). diverging: the up and down tones around 0 (changes, net flows). */
+type MatrixHeatScale = 'sequential' | 'diverging';
+type MatrixHeatSort = {
+  /** rows: the rows are ordered by the column `key`. cols: the columns are ordered by the row `key`. */
+  axis: 'rows' | 'cols';
+  key: string;
+  desc: boolean;
+};
+/** Shading of one cell: level 0–4 and, for diverging, the tone of the side it is on. */
+type MatrixHeatShade = {
+  level: number;
+  tone: 'seq' | 'up' | 'down';
+};
+/**
+ * 一个值的底色档：
+ * sequential：t = (值 − 下界) / (上界 − 下界)，下界默认 0（计数、换手这类非负量）；值 ≤ 下界不着色（零与空一样），上界与下界相等时算最深一档。
+ * diverging：t = |值| / max(|下界|, |上界|)，正数走涨色、负数走跌色，0 不着色。
+ * 空格返回 null。domain 省略时取全部格的范围。
+ */
+export declare function matrixShade(value: number | null, scale: MatrixHeatScale, domain: readonly [number, number] | null): MatrixHeatShade | null;
+/** 行按第 col 列的值排序（稳定；空格排最后，不管升降）。 */
+export declare function sortRowsByColumn(rows: readonly MatrixHeatRow[], col: number, desc: boolean): MatrixHeatRow[];
+/** 列按某一行的值排序：返回新的列次序（原列序号，稳定；空格排最后）。 */
+export declare function sortColumnsByRow(row: MatrixHeatRow, count: number, desc: boolean): number[];
+/** 点同一个表头的循环：没排 → 降序（大的在前）→ 升序 → 不排。点别的表头从降序起。 */
+export declare function nextMatrixSort(current: MatrixHeatSort | null, axis: MatrixHeatSort['axis'], key: string): MatrixHeatSort | null;
+/** Texts of MatrixHeat (the package ships no text; the defaults are English). */
+type MatrixHeatLabels = {
+  /** Accessible name of the grid. */
+  grid: string;
+  /** Text written in an empty cell. */
+  empty: string;
+  /** Header of the row-name column (the corner). */
+  corner: string;
+  /** Names of the lines in the hover window. */
+  value: string;
+  reason: string;
+  /** Accessible name of a column header button ("Sort rows by 11-26"). */
+  sortRows: (column: string) => string;
+  /** Accessible name of a row header button ("Sort columns by Board 3"). */
+  sortColumns: (row: string) => string;
+  /** Accessible text of one cell. */
+  cell: (row: string, column: string, text: string, reason: string | undefined) => string;
+  /** Ends of the legend. */
+  legend: {
+    low: string;
+    high: string;
+  };
+  /** Shown instead of the grid when there is no row or no column. */
+  none: string;
+};
+export declare const defaultMatrixLabels: MatrixHeatLabels;
+type MatrixHeatProps = {
+  /** Column headers (the second dimension, e.g. trading days), in display order. */
+  columns: readonly MatrixHeatColumn[];
+  /** Rows (e.g. board levels, themes); each has one cell per column. */
+  rows: readonly MatrixHeatRow[];
+  /** sequential (default): a neutral ramp from low to high. diverging: up and down tones around 0. */
+  scale?: MatrixHeatScale;
+  /**
+   * Value range of the shading. Sequential: [lower, upper], default [0, largest value]; diverging: reaches max(|lower|, |upper|) either way, default the data range.
+   * 着色的值域；顺序色阶默认 [0, 最大值]，发散色阶按两端绝对值较大的一边对称取，默认取数据范围。
+   */
+  domain?: readonly [number, number];
+  /** How a value is written in the cell (default String); cell.text wins. */
+  formatValue?: (value: number) => string;
+  /** Current sort (controlled); null for the given order. */
+  sort?: MatrixHeatSort | null;
+  /** Initial sort when uncontrolled. */
+  defaultSort?: MatrixHeatSort | null;
+  /** Called when a header is clicked: gets the next sort (null cancels). Without sort and this, headers still sort on their own. */
+  onSortChange?: (next: MatrixHeatSort | null) => void;
+  /** Turn the header sorting off (headers become plain text). Default true. */
+  sortable?: boolean;
+  /** Selected cell (controlled); null for none. */
+  selected?: ThemeHeatPos | null;
+  /** A cell was picked with a click, Enter or Space: the row id, the column id and the cell's value (null if empty). */
+  onSelect?: (rowId: string, columnId: string, value: number | null) => void;
+  /** Texts; English defaults. */
+  labels?: Partial<MatrixHeatLabels>;
+  /** Extra class name on the root. */
+  className?: string;
+};
+export declare function MatrixHeat({ columns, rows, scale, domain: domainProp, formatValue, sort: sortProp, defaultSort, onSortChange, sortable, selected, onSelect, labels: labelsProp, className }: MatrixHeatProps): import("react").JSX.Element;
+/** A history point: a label of the time (date text or timestamp) and the value (a valuation multiple, a spread, a ratio…); null is a missing value. */
+type PercentilePoint = {
+  time: string | number;
+  /** 值（比如估值倍数）；null（或不是有限数）是缺值：线在这里断开，不进分位。亏损的市盈率没有意义，调用方给 null。 */
+  value: number | null;
+};
+/** 各分位线的值：{ p: 20, value }，次序同归一后的 percentiles；历史里没有有限值返回空。 */
+export declare function percentileLevels(points: readonly PercentilePoint[], percentiles?: readonly number[]): {
+  p: number;
+  value: number;
+}[];
+/**
+ * 一个值在历史里的分位名次，0 到 100：历史里不大于它的点占的百分比（含它自己，所以最小值是 1/n × 100，不是 0；最大值是 100）。
+ * 历史里没有有限值返回 null。纯函数。
+ */
+export declare function percentileRank(points: readonly PercentilePoint[], value: number | null): number | null;
+/** Texts of PercentileBand (the package ships no text; the defaults are English). */
+type PercentileBandLabels = {
+  /** Shown when the history has no value. */
+  empty: string;
+  /** A percentile level, e.g. "P20". */
+  percentile: (p: number) => string;
+  /** Current point label: the value and its percentile, e.g. "18.4 · P37". */
+  current: (value: string, rank: number) => string;
+  /** Names of the lines in the hover window. */
+  valueName: string;
+  rankName: string;
+  /** Accessible name of the plot: the chart name plus the current reading. */
+  plotAria: (label: string, summary: string) => string;
+  /** The sentence read for the current reading, e.g. "Now 18.4, at the 37th percentile of the history". */
+  summary: (value: string, rank: number) => string;
+  /** Written where a value is missing. */
+  missing: string;
+};
+export declare const defaultPercentileBandLabels: PercentileBandLabels;
+type PercentileBandProps = {
+  /** The history, oldest first. A missing value (null) breaks the line and is left out of the percentiles. */
+  points: readonly PercentilePoint[];
+  /** Accessible name of the whole chart (a full sentence, e.g. "CSI 300 PE history"). */
+  label: string;
+  /** Percentile levels to draw, between 0 and 100 exclusive; 20 / 50 / 80 by default. */
+  percentiles?: readonly number[];
+  /** How a value is written (axis, labels, hover window); defaults to two decimals. */
+  formatValue?: (value: number) => string;
+  /** How a time is written on the axis and in the hover window; defaults to the text or number as given. */
+  formatTime?: (time: string | number) => string;
+  /** Plot height in px; 180 by default. */
+  height?: number;
+  /** Texts; English defaults. */
+  labels?: Partial<PercentileBandLabels>;
+  /** Extra class names. */
+  className?: string;
+};
+export declare function PercentileBand({ points, label, percentiles, formatValue, formatTime, height, labels: labelsProp, className }: PercentileBandProps): import("react").JSX.Element;
 type HeatmapItemFields = {
   name: string;
   /** 分组（行业）；不给的归到 labels.other。 */
@@ -2151,4 +2314,4 @@ type ValuationBandProps = {
   className?: string;
 };
 export declare function ValuationBand({ prices, multiples, quantiles, labels, formatPrice, formatMultiple, formatX, title, source, height, onExport, onFullscreen, onCopyImage, className }: ValuationBandProps): import("react").JSX.Element;
-export { AUTO_SIZE, type Attempt, type AttemptStatus, BrushChart, type BrushChartProps, type BrushLabels, BrushStrip, type BrushStripProps, type BrushWindow, type CalendarCategory, type CalendarDay, type CalendarEvent, type CalendarHeatmapProps, type CalendarItem, type ChangeItem, type ChangeSummaryProps, ChangeText, type ChangeVerdict, type CompactFormat, type CompactNumber, CompanyProfile, type CompanyProfileFact, type CompanyProfileLabels, type CompanyProfileProps, type ConnectedScatterProps, ConsensusBlock, type ConsensusBlockProps, type ConsensusParty, type ConsensusState, type ConsensusVerdict, type CrossRateQuote, CrossRates, type CrossRatesLabels, type CrossRatesProps, type DecimalFieldLabels, type DecimalFieldProps, DistributionBars, type DistributionBarsProps, type DistributionBin, type DistributionTone, type DistributionTotals, type DividendEvent, type DrawdownSegment, type EarningsEvent, type EarningsLink, type EarningsSession, type EconomicCategory, type EconomicEvent, type EconomicImportance, EquityCurve, type EquityCurveInputPoint, type EquityCurveLabels, type EquityCurvePoint, type EquityCurveProps, type EventCalendarLabels, type EventCalendarProps, type ExcursionAxis, type ExcursionKind, type ExcursionPoint, type ExcursionSummary, type ExcursionTrade, type ExcursionUnit, type ExperimentCardLabels, type ExperimentCardProps, type ExperimentMetric, type ExperimentVariant, type FlowCellState, type FlowDivergenceGauge, type FlowDomGauge, type FlowGaugeData, FlowGauges, type FlowGaugesProps, type FlowKind, type FlowLayout, type FlowLayoutFailure, type FlowLayoutOptions, type FlowLink, type FlowNode, type FlowSankeyLabels, type FlowSankeyProps, type FlowSignedGauge, type GateCheck, type GateOp, type GateState, type GateSummary, type HeatmapColorBy, type HeatmapDisplayLabels, type HeatmapItem, type HeatmapScheme, type HeatmapSizeBy, type HeatmapTitleMode, type HeatmapValueMode, type HorizonChartProps, type HorizonRow, type IpoEvent, type KeyStatItem, KeyStats, type KeyStatsProps, type KpiChartProps, type KpiScale, type KpiSeries, type LadderItem, type LadderLevel, type LadderStatus, type LaidLink, type LaidNode, type LegacyPeerItem, type LegacyWatchlistRow, type LimitLadderLabels, type LimitLadderProps, type MaeMfeScatterLabels, type MaeMfeScatterProps, type MarketHeatmapLabels, type MarketHeatmapProps, Meter, type MeterDisplay, type MeterProps, type MeterTone, MetricCard, MetricCardGrid, type MetricCardGridProps, type MetricCardProps, type MetricChange, type MetricRange, type MetricStage, type MetricTrendTone, type ParallelAttemptsLabels, type ParallelAttemptsProps, type ParamPoint, type ParamRamp, type ParamScatterProps, type ParamSurfaceHeatmapProps, type ParamSurfaceLabels, PeerCards, type PeerCardsLabels, type PeerCardsProps, type PeerItem, type PerformanceItem, PerformanceStrip, type PerformanceStripProps, type PeriodCell, type PeriodReturnsLabels, type PeriodReturnsTableProps, type PeriodRow, type PeriodUnit, type PivotRow, type PivotTable, PnlText, type PriceFallback, type PriceFormat, type QuantileLayer, type QuantileLayersLabels, type QuantileLayersProps, type QuantileStat, type QuantityUnits, type RadarAxis, type RadarChartProps, type RadarPoint, type RadarShape, type RadarTone, type RatingGroup, type RatingLevel, type RatingRow, RatingText, type RatingTextProps, type RatingVerdict, RegimeBand, type RegimeBandProps, type RegimeColor, type RegimeSegment, type RegimeState, RegimeStrip, type RegimeStripProps, type ReturnSample, type RevisionStats, type RidgeGroup, type RidgeStats, type RidgelineProps, type RobustnessCheck, type RobustnessGateLabels, type RobustnessGateProps, type ScatterPoint, type ScatterSeries, type SeasonalChartLabels, type SeasonalChartProps, type SeasonalPoint, type SeasonalYear, type SizeFormat, type SlopeChartProps, type SlopeItem, type SlopeMode, type SlopeRow, SparkTile, type SparkTileProps, type SparkTileState, type SurfaceGoal, type SurfaceGrid, type SurfaceMetric, type SurfaceNeighborhood, type SurfaceParam, type SurfacePoint, SymbolInfo, type SymbolInfoProps, type SymbolInfoRange, type SymbolInfoStatus, SymbolOverview, type SymbolOverviewItem, type SymbolOverviewLabels, type SymbolOverviewProps, type SymbolOverviewRange, TechnicalRating, type TechnicalRatingLabels, type TechnicalRatingProps, type TechnicalRatingTimeframe, type ThemeHeatCell, type ThemeHeatMatrixLabels, type ThemeHeatMatrixProps, type ThemeHeatPos, type ThemeHeatRow, type Tone, type UnderwaterChartLabels, type UnderwaterChartProps, type UnderwaterPoint, type ValuationBandLabels, type ValuationBandProps, type VintageMode, type VintageObservation, type VintageRelease, type VintageRow, type VintageSeriesLabels, type VintageSeriesProps, type VintageStep, type WalkForwardMatrixLabels, type WalkForwardMatrixProps, type WalkForwardMode, type WalkForwardSummary, type WalkForwardWindow, Watchlist, type WatchlistLabels, type WatchlistProps, type WatchlistRow, type WatchlistSort, type WatchlistSortKey, changedTail, compactNumber, compactParts, countConsensus, decimalsOfTick, distributionBarHeight, distributionTotals, formatCompact, formatCompactNumber, formatCount, formatPercentChange, formatPerformance, formatPrice, formatQuantity, formatVolume, metricStageIndex, metricTrendTone, nextSort, sortRows, stepDecimal, toneOf };
+export { AUTO_SIZE, type Attempt, type AttemptStatus, BrushChart, type BrushChartProps, type BrushLabels, BrushStrip, type BrushStripProps, type BrushWindow, type CalendarCategory, type CalendarDay, type CalendarEvent, type CalendarHeatmapProps, type CalendarItem, type ChangeItem, type ChangeSummaryProps, ChangeText, type ChangeVerdict, type CompactFormat, type CompactNumber, CompanyProfile, type CompanyProfileFact, type CompanyProfileLabels, type CompanyProfileProps, type ConnectedScatterProps, ConsensusBlock, type ConsensusBlockProps, type ConsensusParty, type ConsensusState, type ConsensusVerdict, type CrossRateQuote, CrossRates, type CrossRatesLabels, type CrossRatesProps, type DecimalFieldLabels, type DecimalFieldProps, DistributionBars, type DistributionBarsProps, type DistributionBin, type DistributionTone, type DistributionTotals, type DividendEvent, type DrawdownSegment, type EarningsEvent, type EarningsLink, type EarningsSession, type EconomicCategory, type EconomicEvent, type EconomicImportance, EquityCurve, type EquityCurveInputPoint, type EquityCurveLabels, type EquityCurvePoint, type EquityCurveProps, type EventCalendarLabels, type EventCalendarProps, type ExcursionAxis, type ExcursionKind, type ExcursionPoint, type ExcursionSummary, type ExcursionTrade, type ExcursionUnit, type ExperimentCardLabels, type ExperimentCardProps, type ExperimentMetric, type ExperimentVariant, type FlowCellState, type FlowDivergenceGauge, type FlowDomGauge, type FlowGaugeData, FlowGauges, type FlowGaugesProps, type FlowKind, type FlowLayout, type FlowLayoutFailure, type FlowLayoutOptions, type FlowLink, type FlowNode, type FlowSankeyLabels, type FlowSankeyProps, type FlowSignedGauge, type GateCheck, type GateOp, type GateState, type GateSummary, type HeatmapColorBy, type HeatmapDisplayLabels, type HeatmapItem, type HeatmapScheme, type HeatmapSizeBy, type HeatmapTitleMode, type HeatmapValueMode, type HorizonChartProps, type HorizonRow, type IpoEvent, type KeyStatItem, KeyStats, type KeyStatsProps, type KpiChartProps, type KpiScale, type KpiSeries, type LadderItem, type LadderLevel, type LadderStatus, type LaidLink, type LaidNode, type LegacyPeerItem, type LegacyWatchlistRow, type LimitLadderLabels, type LimitLadderProps, type MaeMfeScatterLabels, type MaeMfeScatterProps, type MarketHeatmapLabels, type MarketHeatmapProps, type MatrixHeatCell, type MatrixHeatColumn, type MatrixHeatLabels, type MatrixHeatProps, type MatrixHeatRow, type MatrixHeatScale, type MatrixHeatSort, Meter, type MeterDisplay, type MeterProps, type MeterTone, MetricCard, MetricCardGrid, type MetricCardGridProps, type MetricCardProps, type MetricChange, type MetricRange, type MetricStage, type MetricTrendTone, type ParallelAttemptsLabels, type ParallelAttemptsProps, type ParamPoint, type ParamRamp, type ParamScatterProps, type ParamSurfaceHeatmapProps, type ParamSurfaceLabels, PeerCards, type PeerCardsLabels, type PeerCardsProps, type PeerItem, type PercentileBandLabels, type PercentileBandProps, type PercentilePoint, type PerformanceItem, PerformanceStrip, type PerformanceStripProps, type PeriodCell, type PeriodReturnsLabels, type PeriodReturnsTableProps, type PeriodRow, type PeriodUnit, type PivotRow, type PivotTable, PnlText, type PriceFallback, type PriceFormat, type QuantileLayer, type QuantileLayersLabels, type QuantileLayersProps, type QuantileStat, type QuantityUnits, type RadarAxis, type RadarChartProps, type RadarPoint, type RadarShape, type RadarTone, type RatingGroup, type RatingLevel, type RatingRow, RatingText, type RatingTextProps, type RatingVerdict, RegimeBand, type RegimeBandProps, type RegimeColor, type RegimeSegment, type RegimeState, RegimeStrip, type RegimeStripProps, type ReturnSample, type RevisionStats, type RidgeGroup, type RidgeStats, type RidgelineProps, type RobustnessCheck, type RobustnessGateLabels, type RobustnessGateProps, type ScatterPoint, type ScatterSeries, type SeasonalChartLabels, type SeasonalChartProps, type SeasonalPoint, type SeasonalYear, type SizeFormat, type SlopeChartProps, type SlopeItem, type SlopeMode, type SlopeRow, SparkTile, type SparkTileProps, type SparkTileState, type SurfaceGoal, type SurfaceGrid, type SurfaceMetric, type SurfaceNeighborhood, type SurfaceParam, type SurfacePoint, SymbolInfo, type SymbolInfoProps, type SymbolInfoRange, type SymbolInfoStatus, SymbolOverview, type SymbolOverviewItem, type SymbolOverviewLabels, type SymbolOverviewProps, type SymbolOverviewRange, TechnicalRating, type TechnicalRatingLabels, type TechnicalRatingProps, type TechnicalRatingTimeframe, type ThemeHeatCell, type ThemeHeatMatrixLabels, type ThemeHeatMatrixProps, type ThemeHeatPos, type ThemeHeatRow, type Tone, type UnderwaterChartLabels, type UnderwaterChartProps, type UnderwaterPoint, type ValuationBandLabels, type ValuationBandProps, type VintageMode, type VintageObservation, type VintageRelease, type VintageRow, type VintageSeriesLabels, type VintageSeriesProps, type VintageStep, type WalkForwardMatrixLabels, type WalkForwardMatrixProps, type WalkForwardMode, type WalkForwardSummary, type WalkForwardWindow, Watchlist, type WatchlistLabels, type WatchlistProps, type WatchlistRow, type WatchlistSort, type WatchlistSortKey, changedTail, compactNumber, compactParts, countConsensus, decimalsOfTick, distributionBarHeight, distributionTotals, formatCompact, formatCompactNumber, formatCount, formatPercentChange, formatPerformance, formatPrice, formatQuantity, formatVolume, metricStageIndex, metricTrendTone, nextSort, sortRows, stepDecimal, toneOf };

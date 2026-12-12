@@ -1,9 +1,9 @@
 // 自动生成（scripts/api-report.mjs）：公开接口快照，不手改。接口变了跑 pnpm api 更新，并在 CHANGELOG 写给用户看的说明。
 import { CSSProperties, ComponentProps, KeyboardEvent, ReactElement, ReactNode, Ref, RefObject } from "react";
-import { Domain, GapMode, RowAction, Severity, SeverityExt } from "./_shared/rating-text.js";
+import { RowAction, Severity, SeverityExt } from "./_shared/rating-text.js";
 import { CellEnv, ColumnFormat, ColumnType, GridColumn, GridHeat, GridPillTone, GridSide, GridTone, LedState, LinkGroup, PillValue, PortfolioRunFormat, PortfolioRunGrid, PortfolioRunGridProps, PortfolioRunLabels, PortfolioRunRow, PortfolioRunSummary, ProgressValue, RangeValue, ReplayTransport, ReplayTransportLabels, ReplayTransportProps, ResolvedCell, RunMode, RunModeBadge, RunModeBadgeProps, RunStatus, SymbolPart, SymbolValue, UptimeBars, UptimeBarsProps, UptimeCell, UptimeStatus, ViewOption, uptimeShare } from "./_shared/uptime-bars.js";
 import { SparkTileProps } from "./_shared/spark-tile.js";
-import { ChartErrorInfo, ChartStatusProps } from "./_shared/chart-status.js";
+import { ChartErrorInfo, ChartStatusProps, Domain, GapMode } from "./_shared/series-geometry.js";
 import { ChartActionsLabels, ChartViewProps, SeriesTableViewProps } from "./_shared/chart-table.js";
 import { AnnotationTrackProps, BrushLabels, ChartLegendLabels, ChartThresholdSpec, ConsensusBlock, ConsensusBlockProps, ConsensusParty, ConsensusState, ConsensusVerdict, EquityCurveLabels, FlowCellState, FlowDivergenceGauge, FlowDomGauge, FlowGaugeData, FlowGauges, FlowGaugesLabels, FlowGaugesProps, FlowSignedGauge, LcdTooltipRow, Meter, MeterDisplay, MeterProps, MeterTone, RegimeBand, RegimeBandProps, RegimeColor, RegimeSegment, RegimeState, RegimeStrip, RegimeStripLabels, RegimeStripProps, countConsensus } from "./_shared/consensus-block.js";
 import { Tone } from "./_shared/index2.js";
@@ -540,6 +540,124 @@ type DataGridProps<Row extends object> = {
   classNames?: Partial<Record<GridSlot, string>>;
 };
 export declare function DataGrid<Row extends object>({ columns, layout, rows, rowId, label, sort, onSortChange, sortRemovable, onLayoutChange, onResize, onResetColumns, onOpen, restoreRow, isOpened, rowClass, rowProps, renderSubRow, expanded, onExpandedChange, defaultExpanded, menu, rowActions, extrasFirst, menuTail, panelMenu, rowInfo, askText, exportName, onExport, foot, summary, presorted, rowTree, timeZone, sortLocale, collapseColumns, containerWidth, density, locale, hideHeader, headExtra, headEnd, autoRowHeight, ruled, selectable, selectionActions, interactive, fit, stretch, maxHeight, live, rowOrder, onRowOrderChange, rowSection, collapsedSections, defaultCollapsedSections, onSectionCollapsedChange, sectionSummary, sectionAggregates, onCursorChange, classNames }: DataGridProps<Row>): import("react").JSX.Element;
+/**
+ * Pure model of GroupedTable: split rows into groups, order the groups by a summary number, put the ungrouped rows in a trailing "other" group,
+ * and flatten to the header-plus-rows list DataGrid's sections understand.
+ * 分组表（#260）的纯函数：行按组分开、组按汇总数排序、没分进组的放尾部「其他」，再摊平成 DataGrid 分节认得的「标题行 + 行」。
+ * 不用 TanStack 的 grouping：DataGrid 已有分节（收起、标题汇总、按列的组内汇总、节内排序），分组表只是把「按哪一列分组、组怎么排」算出来喂给它，
+ * 不另起一套表（用户 2026-11-27 定：能做成 DataGrid 的一个能力就不另造表）。
+ */
+/** One group: its key (null is the trailing "other" group) and its rows in input order. */
+type Group<Row> = {
+  /** 组键；null 是尾部的「其他」。 */
+  key: string | null;
+  /** 组内的行，保持传入次序。 */
+  rows: readonly Row[];
+};
+/** What a group summary callback receives. */
+type GroupInfo<Row> = Group<Row> & {
+  /** 行数。 */
+  count: number;
+  /** 是不是尾部的「其他」组。 */
+  other: boolean;
+};
+/** 一个标题行或一行数据：DataGrid 里的行是它们的并集（标题行是合成的，不是调用方的行）。 */
+type GroupedItem<Row> = {
+  kind: 'row';
+  row: Row;
+} | {
+  kind: 'group';
+  id: string;
+  group: GroupInfo<Row>;
+};
+type GroupOptions<Row> = {
+  groupBy: (row: Row) => string | null | undefined;
+  /**
+   * 组的排序数：汇总里最该看的那一个（组内合计金额、晋级率……）；省略是行数。null 排在有数的后面。
+   */
+  metric?: (group: GroupInfo<Row>) => number | null;
+  /** desc（默认）大的在前；asc 小的在前。同数保持首次出现的次序。「其他」不参与排序，永远在最后。 */
+  order?: 'asc' | 'desc';
+};
+/** 分组并排序：有组的按汇总数排，「其他」（没有组键的行）放最后；没有行就没有组。 */
+export declare function buildGroups<Row>(rows: readonly Row[], { groupBy, metric, order }: GroupOptions<Row>): Group<Row>[];
+/** 摊平成 DataGrid 的行：每组一个标题行，后面跟这一组的行。 */
+export declare function flattenGroups<Row>(groups: readonly Group<Row>[]): GroupedItem<Row>[];
+/** 晋级这类「k/n」：n 是组内行数，k 是满足条件的行数。 */
+export declare function countPassed<Row>(rows: readonly Row[], passed: (row: Row) => boolean): {
+  k: number;
+  n: number;
+};
+type RowProps = 'columns' | 'rows' | 'rowId' | 'onOpen' | 'restoreRow' | 'isOpened' | 'rowClass' | 'rowProps' | 'rowActions' | 'renderSubRow' | 'menu' | 'askText' | 'rowInfo' | 'summary' | 'sectionAggregates' | 'expanded' | 'onExpandedChange' | 'defaultExpanded' | 'rowTree' | 'rowOrder' | 'onRowOrderChange' | 'presorted' | 'rowSection' | 'sectionSummary' | 'collapsedSections' | 'defaultCollapsedSections' | 'onSectionCollapsedChange';
+type GroupedTableProps<Row extends object> = Omit<DataGridProps<Item<Row>>, RowProps> & {
+  /** Column definitions, a module-level constant (same as DataGrid). 列的定义，模块级常量。 */
+  columns: readonly GridColumn<Row>[];
+  /** The rows (no header rows: the table makes them). 行（不含组头：组头由表合成）。 */
+  rows: readonly Row[];
+  /** Returns the stable id of a row. */
+  rowId: (row: Row) => string;
+  /**
+   * Which group a row belongs to: the group key. null, undefined or an empty string puts the row in the trailing "Other" group.
+   * 行属于哪一组：返回组键；null、undefined、空串进尾部的「其他」组。
+   */
+  groupBy: (row: Row) => string | null | undefined;
+  /**
+   * Heading of a group (what the header row shows next to the triangle); defaults to the group key. Not called for the "Other" group: see otherLabel.
+   * 组的标题（组头上三角旁边的字）；默认就是组键。「其他」组不走它，见 otherLabel。
+   */
+  groupHeading?: (info: GroupInfo<Row>) => ReactNode;
+  /** Heading of the trailing group of rows without a group key; defaults to "Other". 没有组键的行那一组的标题，默认「Other」。 */
+  otherLabel?: ReactNode;
+  /**
+   * The number groups are ordered by (total amount, promotion rate…); defaults to the row count. null sorts after the others.
+   * 组的排序数：汇总里最该看的那个（合计金额、晋级率……）；默认是行数。null 排在有数的后面。
+   */
+  groupMetric?: GroupOptions<Row>['metric'];
+  /** desc (default): the larger first. asc: the smaller first. The "Other" group is always last. 默认大的在前；「其他」永远在最后。 */
+  groupOrder?: GroupOptions<Row>['order'];
+  /**
+   * Summary at the right end of a group header (k/n promoted, a total…); the row count is always shown by the header itself.
+   * 组头右端的汇总（晋级 k/n、合计金额……）；行数组头自己就写了。
+   */
+  groupSummary?: (info: GroupInfo<Row>) => ReactNode;
+  /**
+   * Per-group aggregates drawn in the header row under their columns (same aggregates as summary: sum, avg, min, max, median, count or a function); the first visible column keeps the heading.
+   * 每组的按列汇总（写在组头里、对齐到各列下面；聚合同 summary），第一个看得见的列留给组头。
+   */
+  groupAggregates?: GridSummary<Row>['columns'];
+  /** Foot summary rows over the data rows (headers excluded). 表尾合计 / 均值行，只算数据行。 */
+  summary?: readonly GridSummary<Row>[];
+  /** What a plain click on a row does (never called for a group header). 点一行做的事（组头不会触发）。 */
+  onOpen?: (row: Row) => void;
+  /** Whether a row is the one currently open. */
+  isOpened?: (row: Row) => boolean;
+  /** Extra class name for a row. */
+  rowClass?: (row: Row) => string | undefined;
+  /** Extra attributes for a row. */
+  rowProps?: DataGridProps<Row>['rowProps'];
+  /** Row quick actions (see DataGrid.rowActions). */
+  rowActions?: DataGridProps<Row>['rowActions'];
+  /** Expandable detail row of a data row (see DataGrid.renderSubRow). */
+  renderSubRow?: (row: Row) => ReactNode;
+  /** Items appended to the context menu, acting on the selected data rows (group headers are left out). */
+  menu?: (rows: Row[]) => ReturnType<NonNullable<DataGridProps<Row>['menu']>>;
+  /** Summary text of the selected data rows for "Ask the agent". */
+  askText?: (rows: Row[]) => string | null;
+  /** Gray text at the bottom of a row's context menu. */
+  rowInfo?: (row: Row) => string;
+  /**
+   * Collapsed group keys (controlled); the "Other" group has key null written as the empty string "". With it, toggling only notifies through onCollapsedChange.
+   * 收起的组（受控，组键；「其他」组的键写成空串 ""）。给了它，收起展开只经 onCollapsedChange 通知调用方。
+   */
+  collapsed?: ReadonlySet<string>;
+  /** Uncontrolled: group keys collapsed at first. 不受控时一开始就收起的组。 */
+  defaultCollapsed?: readonly string[];
+  /** Called when a group is collapsed or expanded; key is "" for the "Other" group. 收起或展开一组（「其他」的键是 ""）。 */
+  onCollapsedChange?: (key: string, collapsed: boolean) => void;
+};
+/** The row type inside the DataGrid: a data row or a synthetic group header. */
+type Item<Row> = GroupedItem<Row>;
+export declare function GroupedTable<Row extends object>({ columns, rows, rowId, groupBy, groupHeading, otherLabel, groupMetric, groupOrder, groupSummary, groupAggregates, summary, onOpen, isOpened, rowClass, rowProps, rowActions, renderSubRow, menu, askText, rowInfo, collapsed, defaultCollapsed, onCollapsedChange, ...grid }: GroupedTableProps<Row>): import("react").JSX.Element;
 type ColumnSet = {
   id: string;
   label: string;
@@ -6309,4 +6427,4 @@ type RuleBuilderProps = {
   className?: string;
 };
 export declare function RuleBuilder({ schema, value, defaultValue, onValueChange, templates, labels, showIssues, headingLevel, className }: RuleBuilderProps): import("react").JSX.Element;
-export { type AccountEquityLabels, type AccountEquityProps, type AgentBarLabels, type AgentCrewLabels, type AgentCrewProps, type AgentFleetLabels, type AgentFleetProps, type AgentQueueLabels, type AgentQueueProps, type AgentResolution, type AgentRow, type AgentRunDetailLabels, type AgentRunDetailProps, type AgentRunLabels, type AgentRunListLabels, type AgentRunListProps, type AgentRunStatus, type AgentRunStep, type AgentTotals, type AgentTreeLabels, type AgentTreeProps, type AttributionBarsLabels, type AttributionBarsProps, type AttributionChoice, type AttributionItem, type AttributionSwitch, type AxisSpec, type BasisPoint, type BoardStrength, type BoardStrengthRankLabels, type BoardStrengthRankProps, type BookLevel, type BookRow, type BookSide, type CatalogCategory, type CatalogGroup, type CatalogItem, type CatalogKind, type Cause, type CauseEvidence, type CauseFailure, type CauseGate, type CauseRow, type CauseStatus, type ChainDirection, type ChainEdge, type ChainNode, type ChainSelection, type ChainStatus, type ColumnFormat, type ColumnPickerLabels, type ColumnPickerProps, type ColumnSet, type ColumnSetTabsProps, type ColumnType, type ComponentCatalogLabels, type CompsBetter, type CompsMetric, type CompsRow, type CompsTableLabels, type CompsTableProps, ConsensusBlock, type ConsensusBlockProps, type ConsensusParty, type ConsensusState, type ConsensusVerdict, type CostMode, type CostRow, type CostStep, type CostStepKind, type CostStepStatus, type CostTotals, type CostWaterfallLabels, type CostWaterfallProps, type CrewAgent, type CrewHandoff, type CrewProject, type CrewStatus, type CrewSteer, type DataGridHost, type DataGridLabels, type DataGridProps, type DataGridTexts, type DecisionFilter, type DecisionItem, type DecisionQueueLabels, type DecisionQueueProps, type DecisionSource, type DecisionStatus, type DepthChartLabels, type DepthChartProps, type DepthMarker, type DerivativesBoardProps, type DerivativesCardCommon, type DerivativesCardProps, type DerivativesData, type DerivativesKind, type DerivativesLabels, type DocBlock, type DocOutlineItem, type DocReaderLabels, type DocReaderProps, type DragonSeat, type DragonTigerItem, type EmptyStateSlot, type EventKind, type EventSeverity, type EventTimelineLabels, type EventTimelineProps, type EvidenceKind, type ExitEstimate, type ExitTemplate, type FallbackAttempt, type FallbackChainLabels, type FallbackChainProps, type FallbackOutcome, type FallbackStatus, type FeeRates, type FitItem, type FloatingWindowLabels, type FloatingWindowMode, type FloatingWindowProps, type FlowBuilderLabels, type FlowBuilderProps, type FlowCellState, type FlowDivergenceGauge, type FlowDomGauge, type FlowGaugeData, FlowGauges, type FlowGaugesLabels, type FlowGaugesProps, type FlowPath, type FlowRun, type FlowSignedGauge, type FlowSlot, type FlowStep, type FlowStepKind, type FlowStepStatus, type FlowTemplate, type FundingBar, type FundingPoint, type FundingRateLabels, type FundingRatePoint, type FundingRateProps, type GalaxyGroup, type GalaxyGrouping, type GalaxyLayout, type GalaxyNode, type GalaxyPlace, type GridAction, type GridColumn, type GridColumnLayout, type GridDensity, type GridHeat, type GridMenuEntry, type GridPillTone, type GridRowProps, type GridSide, type GridSlot, type GridSummary, type GridSummaryRowProps, type GridTone, type HeldPosition, type Histogram, type Hypothesis, type HypothesisAsset, type HypothesisEvidence, type HypothesisLayer, type HypothesisLedgerLabels, type HypothesisLedgerProps, type HypothesisStatus, type InstrumentSpec, type IsSection, type KpiDef, type LinkState, type LiquidationRisk, type LongShortPoint, type MarginLevel, type MarginMode, type MarginThresholds, Meter, type MeterDisplay, type MeterProps, type MeterTone, type MetricKey, type MonitorEvent, type MonitorLink, type MonitorStrategy, type NetBuyBarLabels, type NetBuyBarProps, type NewsEndLabels, type NewsEndState, type NewsFacet, type NewsFeedLabels, type NewsFeedProps, type NewsFilter, type NewsGroup, type NewsItem, type NewsReaderLabels, type NewsReaderProps, type NewsReaderSymbol, type NewsSymbol, type NewsTag, type NewsTagTone, type OpenInterestVolumePoint, type OrderSide as OpenOrderSide, type OrderType as OpenOrderType, type OptionExpiry, type OptionField, type OptionQuote, type OptionRow, type OptionSide, type OptionsChainLabels, type OptionsChainProps, type Order, type OrderAction, type OrderBookLabels, type OrderBookMode, type OrderBookProps, type OrderDraft, type OrderSide$1 as OrderSide, type OrderStatus, type OrderTicketAccount, type OrderTicketInstrument, type OrderTicketLabels, type OrderTicketMarket, type OrderType$1 as OrderType, type OrdersTableLabels, type OrdersTableProps, type PanelFrameBodyLabels, type PanelFrameBodyProps, type PanelFrameHeaderLabels, type PanelFrameHeaderProps, type PanelFrameProps, type PanelFrameSlot, type PanelFrameState, type PanelTab, type PanelTabsLabels, type PanelTabsProps, type PieceKind, type PillValue, type PlanStatus, type PlannedRun, type PortfolioRunFormat, PortfolioRunGrid, type PortfolioRunGridProps, type PortfolioRunLabels, type PortfolioRunRow, type PortfolioRunSummary, type Position, type PositionCalculatorLabels, type PositionCalculatorProps, type PositionSide, type PositionTotals, type PositionsOrdersTab, type PositionsOrdersTabsLabels, type PositionsOrdersTabsProps, type PositionsTableLabels, type PositionsTableProps, type ProgressValue, type QueueJob, type QueueJobStatus, type RangeDef, type RangeValue, type RankedBoard, type RateLimitPlannerLabels, type RateLimitPlannerProps, type ReasonGroup, type ReasonGroupListLabels, type ReasonGroupListProps, type ReasonStock, RegimeBand, type RegimeBandProps, type RegimeColor, type RegimeSegment, type RegimeState, RegimeStrip, type RegimeStripLabels, type RegimeStripProps, ReplayTransport, type ReplayTransportLabels, type ReplayTransportProps, type ReportOptions, type ReportSide, type ReportStats, type ReportTrade, type RootCauseAction, type RootCauseTreeLabels, type RootCauseTreeProps, type RowMoveTo, type RowOrder, type Rule, type RuleAction, type RuleActionDef, type RuleActionParam, type RuleBuilderLabels, type RuleBuilderProps, type RuleCondition, type RuleField, type RuleFieldType, type RuleGroup, type RuleInput, type RuleIssue, type RuleIssueCode, type RuleIssuePart, type RuleMode, type RuleNode, type RuleOperator, type RuleOption, type RuleSchema, type RuleTextTemplates, type RuleValue, type RunAgent, type RunDetailAction, type RunDetailRow, type RunDetailSection, type RunDetailStatus, type RunDetailStep, type RunDetailStepStatus, type RunHeadingLevel, type RunListGroup, type RunListItem, type RunMode, RunModeBadge, type RunModeBadgeProps, type RunNextAction, type RunQuestion, type RunSegments, type RunStatus, type RunTimeLine, type ScheduleMove, type SchedulePiece, type SchedulePin, type Slot as ScheduleSlot, type ScheduledRunsLabels, type ScheduledRunsProps, type ScheduledTask, type SentimentCycleLabels, type SentimentCycleProps, type SentimentDay, type SentimentMetric, type SentimentStage, type SeriesDef, type SeriesExplorerColumn, type SeriesExplorerLabels, type SeriesExplorerProps, type SeriesPoint, type SessionMinutes, type SideFilter, type SizingInput, type SizingIssue, type SizingMode, type SizingResult, type SmallMultiple, type SmallMultiplesProps, type SortSpec, type SpanMove, type SpanRow, type SpanStatus, type StatementItem, type StatementItemKind, type StatementMode, type StatementPeriod, type StatementTableLabels, type StatementTableProps, type StatementValue, type StatementValues, type StatusBarLabels, type StatusBarProps, type StatusItem, type StopCustody, type StrategyAction, type StrategyEntry, type StrategyLauncherLabels, type StrategyLauncherProps, type StrategyReportFormat, type StrategyReportLabels, type StrategyReportProperty, type StrategyReportPropertyGroup, type StrategyReportProps, type StrategyReportTab, type StrategyStatus, type SummaryAggregate, type SummaryColumn, type SwapAsset, type SwapPanelLabels, type SwapQuote, type SwapStatus, type SymbolGalaxyProps, type SymbolPart, type SymbolSearchDialogProps, type SymbolSearchItem, type SymbolSearchLabels, type SymbolSearchProps, type SymbolSearchQuery, type SymbolSearchSegment, type SymbolValue, type SystemMonitorLabels, type SystemMonitorMetric, type SystemMonitorProps, type TakerVolumePoint, type TimelineEvent, type TraceSpan, type TraceWaterfallLabels, type TraceWaterfallProps, type Trade, type TradeSide, type TradeTapeLabels, type TradeTapeProps, type TransmissionChainLabels, type TransmissionChainProps, UptimeBars, type UptimeBarsProps, type UptimeCell, type UptimeStatus, type UseRowOrderOptions, type WatchRow, type WhiteboardCardNode, type WhiteboardDirection, type WhiteboardDoc, type WhiteboardEdge, type WhiteboardGroupNode, type WhiteboardHypothesisNode, type WhiteboardLabels, type WhiteboardMetricNode, type WhiteboardNode, type WhiteboardNodeType, type WhiteboardNoteNode, type WhiteboardProps, type WorkspaceTab, type WorkspaceTabsLabels, type WorkspaceTabsProps, countConsensus, uptimeShare };
+export { type AccountEquityLabels, type AccountEquityProps, type AgentBarLabels, type AgentCrewLabels, type AgentCrewProps, type AgentFleetLabels, type AgentFleetProps, type AgentQueueLabels, type AgentQueueProps, type AgentResolution, type AgentRow, type AgentRunDetailLabels, type AgentRunDetailProps, type AgentRunLabels, type AgentRunListLabels, type AgentRunListProps, type AgentRunStatus, type AgentRunStep, type AgentTotals, type AgentTreeLabels, type AgentTreeProps, type AttributionBarsLabels, type AttributionBarsProps, type AttributionChoice, type AttributionItem, type AttributionSwitch, type AxisSpec, type BasisPoint, type BoardStrength, type BoardStrengthRankLabels, type BoardStrengthRankProps, type BookLevel, type BookRow, type BookSide, type CatalogCategory, type CatalogGroup, type CatalogItem, type CatalogKind, type Cause, type CauseEvidence, type CauseFailure, type CauseGate, type CauseRow, type CauseStatus, type ChainDirection, type ChainEdge, type ChainNode, type ChainSelection, type ChainStatus, type ColumnFormat, type ColumnPickerLabels, type ColumnPickerProps, type ColumnSet, type ColumnSetTabsProps, type ColumnType, type ComponentCatalogLabels, type CompsBetter, type CompsMetric, type CompsRow, type CompsTableLabels, type CompsTableProps, ConsensusBlock, type ConsensusBlockProps, type ConsensusParty, type ConsensusState, type ConsensusVerdict, type CostMode, type CostRow, type CostStep, type CostStepKind, type CostStepStatus, type CostTotals, type CostWaterfallLabels, type CostWaterfallProps, type CrewAgent, type CrewHandoff, type CrewProject, type CrewStatus, type CrewSteer, type DataGridHost, type DataGridLabels, type DataGridProps, type DataGridTexts, type DecisionFilter, type DecisionItem, type DecisionQueueLabels, type DecisionQueueProps, type DecisionSource, type DecisionStatus, type DepthChartLabels, type DepthChartProps, type DepthMarker, type DerivativesBoardProps, type DerivativesCardCommon, type DerivativesCardProps, type DerivativesData, type DerivativesKind, type DerivativesLabels, type DocBlock, type DocOutlineItem, type DocReaderLabels, type DocReaderProps, type DragonSeat, type DragonTigerItem, type EmptyStateSlot, type EventKind, type EventSeverity, type EventTimelineLabels, type EventTimelineProps, type EvidenceKind, type ExitEstimate, type ExitTemplate, type FallbackAttempt, type FallbackChainLabels, type FallbackChainProps, type FallbackOutcome, type FallbackStatus, type FeeRates, type FitItem, type FloatingWindowLabels, type FloatingWindowMode, type FloatingWindowProps, type FlowBuilderLabels, type FlowBuilderProps, type FlowCellState, type FlowDivergenceGauge, type FlowDomGauge, type FlowGaugeData, FlowGauges, type FlowGaugesLabels, type FlowGaugesProps, type FlowPath, type FlowRun, type FlowSignedGauge, type FlowSlot, type FlowStep, type FlowStepKind, type FlowStepStatus, type FlowTemplate, type FundingBar, type FundingPoint, type FundingRateLabels, type FundingRatePoint, type FundingRateProps, type GalaxyGroup, type GalaxyGrouping, type GalaxyLayout, type GalaxyNode, type GalaxyPlace, type GridAction, type GridColumn, type GridColumnLayout, type GridDensity, type GridHeat, type GridMenuEntry, type GridPillTone, type GridRowProps, type GridSide, type GridSlot, type GridSummary, type GridSummaryRowProps, type GridTone, type Group, type GroupInfo, type GroupOptions, type GroupedItem, type GroupedTableProps, type HeldPosition, type Histogram, type Hypothesis, type HypothesisAsset, type HypothesisEvidence, type HypothesisLayer, type HypothesisLedgerLabels, type HypothesisLedgerProps, type HypothesisStatus, type InstrumentSpec, type IsSection, type KpiDef, type LinkState, type LiquidationRisk, type LongShortPoint, type MarginLevel, type MarginMode, type MarginThresholds, Meter, type MeterDisplay, type MeterProps, type MeterTone, type MetricKey, type MonitorEvent, type MonitorLink, type MonitorStrategy, type NetBuyBarLabels, type NetBuyBarProps, type NewsEndLabels, type NewsEndState, type NewsFacet, type NewsFeedLabels, type NewsFeedProps, type NewsFilter, type NewsGroup, type NewsItem, type NewsReaderLabels, type NewsReaderProps, type NewsReaderSymbol, type NewsSymbol, type NewsTag, type NewsTagTone, type OpenInterestVolumePoint, type OrderSide as OpenOrderSide, type OrderType as OpenOrderType, type OptionExpiry, type OptionField, type OptionQuote, type OptionRow, type OptionSide, type OptionsChainLabels, type OptionsChainProps, type Order, type OrderAction, type OrderBookLabels, type OrderBookMode, type OrderBookProps, type OrderDraft, type OrderSide$1 as OrderSide, type OrderStatus, type OrderTicketAccount, type OrderTicketInstrument, type OrderTicketLabels, type OrderTicketMarket, type OrderType$1 as OrderType, type OrdersTableLabels, type OrdersTableProps, type PanelFrameBodyLabels, type PanelFrameBodyProps, type PanelFrameHeaderLabels, type PanelFrameHeaderProps, type PanelFrameProps, type PanelFrameSlot, type PanelFrameState, type PanelTab, type PanelTabsLabels, type PanelTabsProps, type PieceKind, type PillValue, type PlanStatus, type PlannedRun, type PortfolioRunFormat, PortfolioRunGrid, type PortfolioRunGridProps, type PortfolioRunLabels, type PortfolioRunRow, type PortfolioRunSummary, type Position, type PositionCalculatorLabels, type PositionCalculatorProps, type PositionSide, type PositionTotals, type PositionsOrdersTab, type PositionsOrdersTabsLabels, type PositionsOrdersTabsProps, type PositionsTableLabels, type PositionsTableProps, type ProgressValue, type QueueJob, type QueueJobStatus, type RangeDef, type RangeValue, type RankedBoard, type RateLimitPlannerLabels, type RateLimitPlannerProps, type ReasonGroup, type ReasonGroupListLabels, type ReasonGroupListProps, type ReasonStock, RegimeBand, type RegimeBandProps, type RegimeColor, type RegimeSegment, type RegimeState, RegimeStrip, type RegimeStripLabels, type RegimeStripProps, ReplayTransport, type ReplayTransportLabels, type ReplayTransportProps, type ReportOptions, type ReportSide, type ReportStats, type ReportTrade, type RootCauseAction, type RootCauseTreeLabels, type RootCauseTreeProps, type RowMoveTo, type RowOrder, type Rule, type RuleAction, type RuleActionDef, type RuleActionParam, type RuleBuilderLabels, type RuleBuilderProps, type RuleCondition, type RuleField, type RuleFieldType, type RuleGroup, type RuleInput, type RuleIssue, type RuleIssueCode, type RuleIssuePart, type RuleMode, type RuleNode, type RuleOperator, type RuleOption, type RuleSchema, type RuleTextTemplates, type RuleValue, type RunAgent, type RunDetailAction, type RunDetailRow, type RunDetailSection, type RunDetailStatus, type RunDetailStep, type RunDetailStepStatus, type RunHeadingLevel, type RunListGroup, type RunListItem, type RunMode, RunModeBadge, type RunModeBadgeProps, type RunNextAction, type RunQuestion, type RunSegments, type RunStatus, type RunTimeLine, type ScheduleMove, type SchedulePiece, type SchedulePin, type Slot as ScheduleSlot, type ScheduledRunsLabels, type ScheduledRunsProps, type ScheduledTask, type SentimentCycleLabels, type SentimentCycleProps, type SentimentDay, type SentimentMetric, type SentimentStage, type SeriesDef, type SeriesExplorerColumn, type SeriesExplorerLabels, type SeriesExplorerProps, type SeriesPoint, type SessionMinutes, type SideFilter, type SizingInput, type SizingIssue, type SizingMode, type SizingResult, type SmallMultiple, type SmallMultiplesProps, type SortSpec, type SpanMove, type SpanRow, type SpanStatus, type StatementItem, type StatementItemKind, type StatementMode, type StatementPeriod, type StatementTableLabels, type StatementTableProps, type StatementValue, type StatementValues, type StatusBarLabels, type StatusBarProps, type StatusItem, type StopCustody, type StrategyAction, type StrategyEntry, type StrategyLauncherLabels, type StrategyLauncherProps, type StrategyReportFormat, type StrategyReportLabels, type StrategyReportProperty, type StrategyReportPropertyGroup, type StrategyReportProps, type StrategyReportTab, type StrategyStatus, type SummaryAggregate, type SummaryColumn, type SwapAsset, type SwapPanelLabels, type SwapQuote, type SwapStatus, type SymbolGalaxyProps, type SymbolPart, type SymbolSearchDialogProps, type SymbolSearchItem, type SymbolSearchLabels, type SymbolSearchProps, type SymbolSearchQuery, type SymbolSearchSegment, type SymbolValue, type SystemMonitorLabels, type SystemMonitorMetric, type SystemMonitorProps, type TakerVolumePoint, type TimelineEvent, type TraceSpan, type TraceWaterfallLabels, type TraceWaterfallProps, type Trade, type TradeSide, type TradeTapeLabels, type TradeTapeProps, type TransmissionChainLabels, type TransmissionChainProps, UptimeBars, type UptimeBarsProps, type UptimeCell, type UptimeStatus, type UseRowOrderOptions, type WatchRow, type WhiteboardCardNode, type WhiteboardDirection, type WhiteboardDoc, type WhiteboardEdge, type WhiteboardGroupNode, type WhiteboardHypothesisNode, type WhiteboardLabels, type WhiteboardMetricNode, type WhiteboardNode, type WhiteboardNodeType, type WhiteboardNoteNode, type WhiteboardProps, type WorkspaceTab, type WorkspaceTabsLabels, type WorkspaceTabsProps, countConsensus, uptimeShare };

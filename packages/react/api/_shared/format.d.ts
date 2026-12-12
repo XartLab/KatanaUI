@@ -416,13 +416,15 @@ export type CnAmountSize = {
   digits?: number;
   signed?: boolean;
 };
-/** 万、亿的单位字（由调用方换，比如繁体）；默认「万」「亿」。这两个字是中国市场的计数单位，不算文案。 */
+/** 万、亿、万亿的单位字（由调用方换，比如繁体）；默认「万」「亿」「万亿」。这几个字是中国市场的计数单位，不算文案。wanyi 不给就是「万亿」（旧调用方只传 wan 与 yi 照常用）。 */
 export type CnAmountUnits = {
   wan: string;
   yi: string;
+  wanyi?: string;
 };
 /**
- * 金额写成万 / 亿：≥1 亿写「x.xx亿」（两位小数），≥1 万写「x万」（不到 100 万保留一位小数，去掉多余的 0；100 万以上取整），否则原样（千分位）。
- * 取不到（null、NaN）写「—」，不写 0。负数带 -，`signed` 给正数带 +。进位后到了下一档的写下一档（9999.6 万 → 1.00 亿）。
+ * 金额写成万 / 亿 / 万亿：≥1 万亿写「x.xx万亿」（两位小数，跟亿档一致，#260），≥1 亿写「x.xx亿」（两位小数），≥1 万写「x万」（不到 100 万保留一位小数，去掉多余的 0；100 万以上取整），否则原样（千分位）。
+ * 取不到（null、NaN）写「—」，不写 0。负数带 -，`signed` 给正数带 +。进位后到了下一档的写下一档（9999.6 万 → 1.00 亿；9999.999 亿 → 1.00 万亿）。
+ * 万亿档的界线是 1e12：9.99e11 仍写「9,990.00亿」。
  */
 export declare function formatCnAmount(value: number | null | undefined, { abbreviate, digits, signed }?: CnAmountSize, units?: CnAmountUnits): string;

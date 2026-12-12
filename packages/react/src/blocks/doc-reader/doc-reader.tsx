@@ -128,7 +128,7 @@ export function DocReader({
           )}
           <button
             type="button"
-            className="k-doc-step"
+            className="k-doc-step k-press-flat"
             aria-label={labels.previous}
             disabled={hits.length === 0}
             onClick={() => step(-1)}
@@ -137,7 +137,7 @@ export function DocReader({
           </button>
           <button
             type="button"
-            className="k-doc-step"
+            className="k-doc-step k-press-flat"
             aria-label={labels.next}
             disabled={hits.length === 0}
             onClick={() => step(1)}
@@ -157,7 +157,7 @@ export function DocReader({
               <ol>
                 {outline.map((item) => (
                   <li key={item.id} style={{ paddingInlineStart: (item.level - 1) * 12 }}>
-                    <button type="button" className="k-doc-toc" onClick={() => scrollTo(item.id)}>
+                    <button type="button" className="k-doc-toc k-press-flat" onClick={() => scrollTo(item.id)}>
                       {item.text}
                     </button>
                   </li>
@@ -192,7 +192,7 @@ export function DocReader({
                   {onCite && block.kind === 'paragraph' && (
                     <button
                       type="button"
-                      className="k-doc-cite"
+                      className="k-doc-cite k-press-flat"
                       data-slot="doc-reader-cite"
                       aria-label={labels.cite}
                       title={labels.cite}

@@ -141,7 +141,7 @@
   line-height: 1.7;
 }
 .k-doc-hit {
-  border-radius: 2px;
+  border-radius: var(--radius-sm);
   background: var(--k-heat-3);
   color: var(--k-content-primary-foreground);
 }
@@ -154,7 +154,10 @@
   border-radius: var(--radius-sm);
   color: var(--k-content-secondary-foreground);
   opacity: 0;
-  transition: opacity var(--dur-snappy) var(--ease-snappy);
+  /* 件自己的 transition 会盖掉 press.css 的：按下的 translate 补在这里。 */
+  transition:
+    opacity var(--dur-snappy) var(--ease-snappy),
+    translate var(--press-release-dur) var(--press-release-ease);
 }
 .k-doc-block:hover .k-doc-cite,
 .k-doc-cite:focus-visible {

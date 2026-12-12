@@ -39,6 +39,28 @@ export {
   type ThemeHeatPos,
   type ThemeHeatRow,
 } from './theme-heat-matrix.tsx'
+// 矩阵热力（#260）：行 × 列按值着色、格内写数、悬停出值与原因、行列可排序；ThemeHeatMatrix 的一般形。
+export {
+  MatrixHeat,
+  defaultMatrixLabels,
+  type MatrixHeatCell,
+  type MatrixHeatColumn,
+  type MatrixHeatLabels,
+  type MatrixHeatProps,
+  type MatrixHeatRow,
+  type MatrixHeatScale,
+  type MatrixHeatSort,
+} from './matrix-heat.tsx'
+export { matrixShade, nextMatrixSort, sortColumnsByRow, sortRowsByColumn } from './matrix-heat-model.ts'
+// 分位带（#260，原名 ValuationBand，跟投研件的 ValuationBand 区分开改名）：一条序列叠上它自己的历史分位带，当前点标分位。
+export {
+  PercentileBand,
+  defaultPercentileBandLabels,
+  type PercentileBandLabels,
+  type PercentileBandProps,
+  type PercentilePoint,
+} from './percentile-band.tsx'
+export { percentileLevels, percentileRank } from './percentile-band-model.ts'
 export {
   MarketHeatmap,
   type HeatmapColorBy,

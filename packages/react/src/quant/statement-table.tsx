@@ -124,7 +124,7 @@ function itemColumn(): GridColumn<Line> {
           {row.hasChildren ? (
             <button
               type="button"
-              className="k-st-toggle"
+              className="k-st-toggle k-press-flat"
               data-slot="statement-toggle"
               aria-label={row.expanded ? ctx.labels.collapse(row.item) : ctx.labels.expand(row.item)}
               aria-expanded={row.expanded}

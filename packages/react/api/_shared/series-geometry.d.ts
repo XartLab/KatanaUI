@@ -24,3 +24,14 @@ export type ChartStatusProps = {
   /** Error: wins over loading and empty. 出错：盖住加载与空。 */
   error?: ChartErrorInfo;
 };
+export type Domain = readonly [number, number];
+/**
+ * 缺数据的画法（#283，图表契约「缺数据」）：序列里的值可以是 `null`。
+ * `'break'` 断开（默认，不画假数据）；`'connect'` 连过去；`{ maxGap: n }` 连续缺的点数不超过 n 才连，更长的缺口断开。
+ * 开头与结尾的缺口不画。柱不受影响（柱缺一根就是少一根）。
+ */
+export type GapMode = 'break' | 'connect' | {
+  readonly maxGap: number;
+};
+/** 一个序列值：`null` 是缺数据。 */
+export type SeriesValue = number | null;

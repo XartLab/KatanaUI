@@ -169,6 +169,11 @@
           "target": "~/src/katana/ui/theme/cn-flow.css"
         },
         {
+          "path": "src/theme/cn-intraday.css",
+          "type": "registry:file",
+          "target": "~/src/katana/ui/theme/cn-intraday.css"
+        },
+        {
           "path": "src/theme/cn-mini-k.css",
           "type": "registry:file",
           "target": "~/src/katana/ui/theme/cn-mini-k.css"
@@ -539,6 +544,11 @@
           "target": "~/src/katana/ui/theme/math-fx.css"
         },
         {
+          "path": "src/theme/matrix-heat.css",
+          "type": "registry:file",
+          "target": "~/src/katana/ui/theme/matrix-heat.css"
+        },
+        {
           "path": "src/theme/menu.css",
           "type": "registry:file",
           "target": "~/src/katana/ui/theme/menu.css"
@@ -627,6 +637,11 @@
           "path": "src/theme/peer-cards.css",
           "type": "registry:file",
           "target": "~/src/katana/ui/theme/peer-cards.css"
+        },
+        {
+          "path": "src/theme/percentile-band.css",
+          "type": "registry:file",
+          "target": "~/src/katana/ui/theme/percentile-band.css"
         },
         {
           "path": "src/theme/performance-strip.css",
@@ -8994,6 +9009,38 @@
       ]
     },
     {
+      "name": "matrix-heat-model",
+      "type": "registry:component",
+      "title": "Matrix Heat Model",
+      "description": "行 × 列的格子按值着色（#260）：格内写数，悬停或聚焦一格出值与原因（空格出为什么空）；点列头把行按这一列排（降 → 升 → 取消），点行头把列按这一行排，空格永远排最后；空格写「—」、不着色，零也不着色。色阶两种：顺序（sequential，默认，计数、晋级率这类非负量：中性前景色的五档浓度，档位 = ⌊(值 − 0) / (最大值 − 0) × 5⌋，封顶 4，规则同 ThemeHeatMatrix）与发散（diverging，涨跌、净额：正数涨色、负数跌色，档位按两端绝对值较大的一边，红涨还是绿涨由根上的 data-updown 定）。ThemeHeatMatrix 的一般形：行、列、值、文字、原因都由调用方给。用在：连板区间对比（板位 × 交易日）、题材连榜（题材 × 交易日）。",
+      "files": [
+        {
+          "path": "src/quant/matrix-heat-model.ts",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/quant/matrix-heat-model.ts"
+        }
+      ]
+    },
+    {
+      "name": "matrix-heat",
+      "type": "registry:component",
+      "title": "Matrix Heat",
+      "description": "行 × 列的格子按值着色（#260）：格内写数，悬停或聚焦一格出值与原因（空格出为什么空）；点列头把行按这一列排（降 → 升 → 取消），点行头把列按这一行排，空格永远排最后；空格写「—」、不着色，零也不着色。色阶两种：顺序（sequential，默认，计数、晋级率这类非负量：中性前景色的五档浓度，档位 = ⌊(值 − 0) / (最大值 − 0) × 5⌋，封顶 4，规则同 ThemeHeatMatrix）与发散（diverging，涨跌、净额：正数涨色、负数跌色，档位按两端绝对值较大的一边，红涨还是绿涨由根上的 data-updown 定）。ThemeHeatMatrix 的一般形：行、列、值、文字、原因都由调用方给。用在：连板区间对比（板位 × 交易日）、题材连榜（题材 × 交易日）。",
+      "registryDependencies": [
+        "@katana/chart-kit",
+        "@katana/cn",
+        "@katana/matrix-heat-model",
+        "@katana/theme-heat-model"
+      ],
+      "files": [
+        {
+          "path": "src/quant/matrix-heat.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/quant/matrix-heat.tsx"
+        }
+      ]
+    },
+    {
       "name": "parallel-attempts-model",
       "type": "registry:component",
       "title": "Parallel Attempts Model",
@@ -9094,6 +9141,42 @@
           "path": "src/quant/param-surface-model.ts",
           "type": "registry:component",
           "target": "~/src/katana/ui/quant/param-surface-model.ts"
+        }
+      ]
+    },
+    {
+      "name": "percentile-band-model",
+      "type": "registry:component",
+      "title": "Percentile Band Model",
+      "description": "一条序列叠上它自己的历史分位带（#260）：曲线背后铺历史分位带（默认 20 / 50 / 80 分位，percentiles 可配）：带是中性前景色的浓度，由低到高越来越深，不用涨跌色（估值高低不是涨跌，也不是好坏）；分位线是细虚线（中位线实线），右边标「分位 · 估值」；当前点（最后一个有值的点）标「估值 · P分位」；移动鼠标或聚焦后 ← → 逐点读（时间、估值、这个值在整段历史里的分位）。分位的口径：按传进来的整段历史算（含当前点，线性插值），不是滚动窗口，也不剔除极端值；要看近五年就只传近五年。缺值（null）断线，不当 0，也不进分位；亏损的市盈率没有意义，调用方给 null。用在：A / 港 / 美股指数与品种的估值历史，也可以是价差、比率这类任意序列。跟 ValuationBand 估值带的区别：ValuationBand 画价格线、背后是按 PE / PB 倍数折出来的价格带（multiples）；PercentileBand 画序列本身、背后是这条序列自己的历史分位（points）。",
+      "registryDependencies": [
+        "@katana/chart-kit"
+      ],
+      "files": [
+        {
+          "path": "src/quant/percentile-band-model.ts",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/quant/percentile-band-model.ts"
+        }
+      ]
+    },
+    {
+      "name": "percentile-band",
+      "type": "registry:component",
+      "title": "Percentile Band",
+      "description": "一条序列叠上它自己的历史分位带（#260）：曲线背后铺历史分位带（默认 20 / 50 / 80 分位，percentiles 可配）：带是中性前景色的浓度，由低到高越来越深，不用涨跌色（估值高低不是涨跌，也不是好坏）；分位线是细虚线（中位线实线），右边标「分位 · 估值」；当前点（最后一个有值的点）标「估值 · P分位」；移动鼠标或聚焦后 ← → 逐点读（时间、估值、这个值在整段历史里的分位）。分位的口径：按传进来的整段历史算（含当前点，线性插值），不是滚动窗口，也不剔除极端值；要看近五年就只传近五年。缺值（null）断线，不当 0，也不进分位；亏损的市盈率没有意义，调用方给 null。用在：A / 港 / 美股指数与品种的估值历史，也可以是价差、比率这类任意序列。跟 ValuationBand 估值带的区别：ValuationBand 画价格线、背后是按 PE / PB 倍数折出来的价格带（multiples）；PercentileBand 画序列本身、背后是这条序列自己的历史分位（points）。",
+      "registryDependencies": [
+        "@katana/chart-kit",
+        "@katana/cn",
+        "@katana/percentile-band-model",
+        "@katana/series-geometry",
+        "@katana/use-scrubber"
+      ],
+      "files": [
+        {
+          "path": "src/quant/percentile-band.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/quant/percentile-band.tsx"
         }
       ]
     },
@@ -9708,6 +9791,44 @@
       ]
     },
     {
+      "name": "cn-intraday-series-model",
+      "type": "registry:lib",
+      "title": "Cn Intraday Series Model",
+      "description": "A 股交易时段的分钟序列图（#260）：时间轴 09:30–15:00（集合竞价 09:15–09:25 可选，auction），午休 11:30–13:00 压成一道细缝，不按分钟占宽；多条序列共用 X 轴，单位不同的放左右两轴；每条折线可叠「昨日同时段」同色虚线；十字光标（移动鼠标，或聚焦后 ← → 一格、Shift 三格、Home / End、Esc）一次读出全部序列在这一分钟的值；缺分钟留空，线不连过去。序列可选折线或柱（量能，轴自动包进 0）。时段边界与分钟换算复用 cn/session，不另写。数据与文字都由调用方给：包里不带数据源、不带交易日历，默认文案是英文。用在：市场温度、炸板率、涨跌家数趋势、昨日涨停 / 连板 / 破板的分时表现与量能。",
+      "registryDependencies": [
+        "@katana/cn-session",
+        "@katana/series-geometry"
+      ],
+      "files": [
+        {
+          "path": "src/cn/intraday-series-model.ts",
+          "type": "registry:lib",
+          "target": "~/src/katana/ui/cn/intraday-series-model.ts"
+        }
+      ]
+    },
+    {
+      "name": "cn-intraday-series",
+      "type": "registry:component",
+      "title": "Cn Intraday Series",
+      "description": "A 股交易时段的分钟序列图（#260）：时间轴 09:30–15:00（集合竞价 09:15–09:25 可选，auction），午休 11:30–13:00 压成一道细缝，不按分钟占宽；多条序列共用 X 轴，单位不同的放左右两轴；每条折线可叠「昨日同时段」同色虚线；十字光标（移动鼠标，或聚焦后 ← → 一格、Shift 三格、Home / End、Esc）一次读出全部序列在这一分钟的值；缺分钟留空，线不连过去。序列可选折线或柱（量能，轴自动包进 0）。时段边界与分钟换算复用 cn/session，不另写。数据与文字都由调用方给：包里不带数据源、不带交易日历，默认文案是英文。用在：市场温度、炸板率、涨跌家数趋势、昨日涨停 / 连板 / 破板的分时表现与量能。",
+      "registryDependencies": [
+        "@katana/chart-kit",
+        "@katana/cn",
+        "@katana/cn-intraday-series-model",
+        "@katana/cn-session",
+        "@katana/series-geometry",
+        "@katana/use-scrubber"
+      ],
+      "files": [
+        {
+          "path": "src/cn/intraday-series.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/cn/intraday-series.tsx"
+        }
+      ]
+    },
+    {
       "name": "cn-labels",
       "type": "registry:lib",
       "title": "Cn Labels",
@@ -10271,6 +10392,28 @@
           "path": "src/blocks/data-grid/grid-summary-row.tsx",
           "type": "registry:component",
           "target": "~/src/katana/ui/blocks/data-grid/grid-summary-row.tsx"
+        }
+      ]
+    },
+    {
+      "name": "grouped-table",
+      "type": "registry:component",
+      "title": "Grouped Table",
+      "description": "DataGrid 加上分组（#260），不另造表：按 groupBy 把行分进组，每组一个可收起的组头（点三角，或聚焦后 ← 收起、→ 展开、Enter 切换），组头写这组的行数与汇总（晋级 k/n、合计金额…，groupSummary），按列的组内汇总（groupAggregates，如成交额合计）对齐在各列下面；组按汇总数排序（groupMetric，默认行数，默认大的在前）；没分进组的行放最后一组「其他」（otherLabel）。点列头排序时组头不动、行在组内排；表尾合计只算数据行。底下是 DataGrid 的分节（rowSection、sectionSummary、sectionAggregates），列、密度、右键菜单、导出等 DataGrid 的能力都在。调用方的列函数与回调只会收到自己的行，组头是合成的、从不会传给它们。用在：连板梯队、新高按板块、龙虎榜按概念、竞价龙头分组。",
+      "registryDependencies": [
+        "@katana/data-grid",
+        "@katana/grid-summary-row"
+      ],
+      "files": [
+        {
+          "path": "src/blocks/data-grid/grouped-table.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/blocks/data-grid/grouped-table.tsx"
+        },
+        {
+          "path": "src/blocks/data-grid/grouped-model.ts",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/blocks/data-grid/grouped-model.ts"
         }
       ]
     },
