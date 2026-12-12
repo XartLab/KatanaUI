@@ -10047,6 +10047,11 @@ const MOTION_FX_IDS = [
   'ascii-render',
   'dither-image',
   'pixel-brush-canvas',
+  'contour-field',
+  'chart-ground',
+  'segment-counter',
+  'geometric-title',
+  'slash-wipe',
 ] as const
 
 for (const id of MOTION_FX_IDS) {

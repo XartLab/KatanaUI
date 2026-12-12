@@ -25,7 +25,7 @@ function attach(clock: MotionClock) {
     const now = clock.now()
     for (const run of runs) {
       run.animation.pause()
-      run.startedAt = now - run.animation.currentTime
+      run.startedAt = now - (run.animation.currentTime + run.animation._delay)
     }
     untick = clock.onTick((t) => {
       for (const run of runs) seekRun(run, t)
@@ -45,8 +45,9 @@ function attach(clock: MotionClock) {
   }
 }
 
+// seek 的时间不含动画层的延迟（anime 把各目标延迟里最小的那个提成 _delay，currentTime 从 −_delay 起算），先扣掉。
 const seekRun = (run: Run, now: number) => {
-  run.animation.seek(Math.max(0, now - run.startedAt))
+  run.animation.seek(Math.max(0, now - run.startedAt - run.animation._delay))
   if (run.animation.completed) finish(run)
 }
 
