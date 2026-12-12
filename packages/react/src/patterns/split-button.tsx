@@ -81,20 +81,24 @@ export function SplitButton({
       setOpen(true)
     }
   }
-  // 两半各自的按下缩放关掉（cn 里后写的 scale-100 压过 Button 的 0.97），整组在 split-button.css 里一起缩。
-  const half = 'not-disabled:active:scale-100'
   return (
     <DropdownMenu open={open} onOpenChange={setOpen}>
-      <div data-slot="split-button" data-variant={variant} data-size={size} className={cn('k-split', className)}>
+      <div
+        data-slot="split-button"
+        data-variant={variant}
+        data-size={size}
+        className={cn('k-split k-press-host', className)}
+      >
         <Button
           data-split-main=""
+          data-press-trigger=""
           variant={variant}
           size={size}
           disabled={disabled}
           aria-keyshortcuts={actions.length > 0 ? 'Alt+ArrowDown' : undefined}
           onClick={onClick}
           onKeyDown={onMainKeyDown}
-          className={cn(half, 'rounded-r-none')}
+          className="rounded-r-none"
         >
           {children}
         </Button>
@@ -104,7 +108,7 @@ export function SplitButton({
             variant={variant}
             size={size}
             aria-label={labels.menu}
-            className={cn(half, 'k-split-menu rounded-l-none px-0')}
+            className="k-split-menu rounded-l-none px-0"
           >
             <ChevronDown aria-hidden="true" />
           </Button>

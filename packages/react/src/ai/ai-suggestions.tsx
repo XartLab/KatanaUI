@@ -8,7 +8,6 @@ import { useMemo } from 'react'
 import { Button } from '../primitives/button.tsx'
 import { cn } from '../lib/cn.ts'
 import { snappy } from '../lib/motion.ts'
-import { unit } from '../lib/spring.ts'
 
 /** 离中心每远一格晚 45ms（原件 STAGGER_SECONDS）。 */
 const STAGGER_SECONDS = 0.045
@@ -49,7 +48,7 @@ export function AiSuggestions({ suggestions, onSelect, label, className }: AiSug
               initial={{ opacity: 0, scale: 0.94, y: 6 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.94 }}
-              transition={{ ...unit(snappy), delay: (delays[index] ?? 0) * STAGGER_SECONDS }}
+              transition={{ ...snappy, delay: (delays[index] ?? 0) * STAGGER_SECONDS }}
             >
               <Button
                 type="button"

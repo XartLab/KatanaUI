@@ -15,16 +15,21 @@ import { MarketHeatmapUsage } from '../gallery/usage/MarketHeatmapUsage.tsx'
 import { ParamScatterUsage } from '../gallery/usage/ParamScatterUsage.tsx'
 import { QuantileLayersUsage } from '../gallery/usage/QuantileLayersUsage.tsx'
 import { RidgelineUsage } from '../gallery/usage/RidgelineUsage.tsx'
+import { RadarChartUsage } from '../gallery/usage/RadarChartUsage.tsx'
 import { SeasonalChartUsage } from '../gallery/usage/SeasonalChartUsage.tsx'
 import { SlopeChartUsage } from '../gallery/usage/SlopeChartUsage.tsx'
 import { VintageSeriesUsage } from '../gallery/usage/VintageSeriesUsage.tsx'
 import { MaeMfeScatterUsage } from '../gallery/usage/MaeMfeScatterUsage.tsx'
 import { ParamSurfaceHeatmapUsage } from '../gallery/usage/ParamSurfaceHeatmapUsage.tsx'
 import { PeriodReturnsTableUsage } from '../gallery/usage/PeriodReturnsTableUsage.tsx'
+import { StatementTableUsage } from '../gallery/usage/StatementTableUsage.tsx'
+import { CompsTableUsage } from '../gallery/usage/CompsTableUsage.tsx'
+import { ValuationBandUsage } from '../gallery/usage/ValuationBandUsage.tsx'
 import { RobustnessGateUsage } from '../gallery/usage/RobustnessGateUsage.tsx'
 import { UnderwaterChartUsage } from '../gallery/usage/UnderwaterChartUsage.tsx'
 import { WalkForwardMatrixUsage } from '../gallery/usage/WalkForwardMatrixUsage.tsx'
 import { mount } from './render.tsx'
+import { settled } from './settle.ts'
 
 const items: Record<string, React.ReactNode> = {
   'brush-chart': <BrushChartUsage />,
@@ -41,11 +46,15 @@ const items: Record<string, React.ReactNode> = {
   'mae-mfe-scatter': <MaeMfeScatterUsage />,
   'underwater-chart': <UnderwaterChartUsage />,
   'period-returns-table': <PeriodReturnsTableUsage />,
+  'statement-table': <StatementTableUsage />,
+  'comps-table': <CompsTableUsage />,
+  'valuation-band': <ValuationBandUsage />,
   'param-surface-heatmap': <ParamSurfaceHeatmapUsage />,
   'walk-forward-matrix': <WalkForwardMatrixUsage />,
   'robustness-gate': <RobustnessGateUsage />,
   'quantile-layers': <QuantileLayersUsage />,
   ridgeline: <RidgelineUsage />,
+  'radar-chart': <RadarChartUsage />,
   'seasonal-chart': <SeasonalChartUsage />,
   'slope-chart': <SlopeChartUsage />,
   'vintage-series': <VintageSeriesUsage />,
@@ -87,11 +96,13 @@ for (const theme of ['graphite', 'console'] as const) {
           theme,
         )
         await new Promise((r) => setTimeout(r, settle[name] ?? 250)) // let measuring / enter transitions finish
+        await settled()
         await expect(page.getByTestId('frame')).toMatchScreenshot(`${theme}-quant-${name}`)
         // 日历热力图再截一张「换手」视图：序数格用 --k-heat-1…5（中性灰浓度）与配套字色。
         if (name === 'calendar-heatmap') {
           await page.getByRole('button', { name: '换手' }).click()
           await new Promise((r) => setTimeout(r, 400))
+          await settled()
           await expect(page.getByTestId('frame')).toMatchScreenshot(`${theme}-quant-${name}-turnover`)
         }
         if (name === 'seasonal-chart') await seasonalChecks(theme)
@@ -100,12 +111,12 @@ for (const theme of ['graphite', 'console'] as const) {
   })
 }
 
-// 季节性图（#147）：键盘读数、往年沿用与今年「—」、图例开关、表格视图、窄于 520px 的布局。用法示例的数据是 2024、2025 全年与 2026 到 6 月 28 日。
+// 季节性图（#147）：键盘读数、往年沿用与今年「—」、图例开关、表格视图、窄面板的布局（图例按图表契约挪到下方）。用法示例的数据是 2024、2025 全年与 2026 到 6 月 28 日。
 async function seasonalChecks(theme: 'graphite' | 'console') {
   const box = (slot: string) => document.querySelector<HTMLElement>(`[data-slot="${slot}"]`)!.getBoundingClientRect()
   const lines = () => document.querySelectorAll('[data-slot="seasonal-line"]').length
-  // 560px 宽：图例与右上的图操作在同一行。
-  expect(box('seasonal-legend').top).toBeLessThan(box('chart-actions').bottom)
+  // 图操作在最上面一行，图例（共用 ChartLegend）在它下面。
+  expect(box('chart-legend').top).toBeGreaterThanOrEqual(box('chart-actions').bottom)
   const plot = document.querySelector<HTMLElement>('[data-slot="seasonal-plot"]')!
   plot.focus()
   // 第一下 ← 落在今年最后一个点（6 月 28 日，第 179 格），PageUp 跳到 6 月 1 日（第 152 格）。
@@ -134,7 +145,7 @@ async function seasonalChecks(theme: 'graphite' | 'console') {
   expect(body[11]).toEqual(['Dec', '+6.48%', '—'])
   expect(plot.closest<HTMLElement>('.k-seasonal-plotwrap')!.hidden).toBe(true)
   await expect(page.getByTestId('frame')).toMatchScreenshot(`${theme}-quant-seasonal-chart-table`)
-  // 窄于 520px：图例单独占图操作下面的一整行，横轴只留单数月。
+  // 400px 宽：图例按契约 auto 挪到图的下方，月份字放不下就隔着写。
   await mount(
     <div style={{ width: 400 }}>
       <SeasonalChartUsage />
@@ -142,10 +153,11 @@ async function seasonalChecks(theme: 'graphite' | 'console') {
     theme,
   )
   await new Promise((r) => setTimeout(r, 250))
-  expect(box('seasonal-legend').top).toBeGreaterThanOrEqual(box('chart-actions').bottom)
-  const months = [...document.querySelectorAll<HTMLElement>('.k-seasonal-xaxis > span')]
-  expect(
-    months.filter((label) => getComputedStyle(label).display !== 'none').map((label) => label.textContent),
-  ).toEqual(['Jan', 'Mar', 'May', 'Jul', 'Sep', 'Nov'])
+  expect(box('chart-legend').top).toBeGreaterThanOrEqual(box('seasonal-plot').bottom)
+  const months = [...document.querySelectorAll<HTMLElement>('.k-seasonal-xaxis > span')].map(
+    (label) => label.textContent,
+  )
+  expect(months[0]).toBe('Jan')
+  expect(months.length).toBeLessThan(12)
   await expect(page.getByTestId('frame')).toMatchScreenshot(`${theme}-quant-seasonal-chart-narrow`)
 }

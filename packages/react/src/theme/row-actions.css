@@ -16,7 +16,7 @@
   background: linear-gradient(to right, transparent, var(--k-container-primary-background) 12px);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 100ms var(--ease-snappy, ease-out);
+  transition: opacity var(--dur-hover) var(--ease-hover);
 }
 .k-grid-row:hover > .k-row-actions,
 .k-grid-body:focus-visible .k-grid-row.is-cursor > .k-row-actions,
@@ -34,13 +34,13 @@
   height: 22px;
   padding: 0;
   border: 0;
-  border-radius: 5px;
+  border-radius: var(--radius-inner);
   background: transparent;
   color: var(--k-content-body-foreground);
   cursor: pointer;
   transition:
-    background-color 100ms,
-    color 100ms;
+    background-color var(--dur-hover) var(--ease-hover),
+    color var(--dur-hover) var(--ease-hover);
 }
 .k-row-action:hover:not(:disabled) {
   background: var(--alpha-white-9);

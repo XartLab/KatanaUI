@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// 功能地图 features/seasonal-chart.md：键盘读数（← / PageUp / End / Esc）、图例开关、表格视图、受控隐藏与至少留一年、窄于 520px 的布局。
+// 功能地图 features/seasonal-chart.md：键盘读数（← / PageUp / End / Esc）、图例开关、表格视图、受控隐藏与至少留一年、窄面板的布局（图例按图表契约挪到下方）。
 export default {
   title: 'SeasonalChart 季节性图：键盘读数、图例、表格视图、受控隐藏、窄图',
   page: 'seasonal-chart',
@@ -8,7 +8,7 @@ export default {
     const demo = (caption) => section.locator('.gal-row').filter({ hasText: caption })
     const wide = demo('五年叠画')
     const controlled = demo('受控 hidden')
-    const narrow = demo('窄于 520px')
+    const narrow = demo('窄面板')
     const legendOf = (area) => area.getByRole('group', { name: 'Years', exact: true })
     const key = (area, year) => legendOf(area).getByRole('button', { name: new RegExp(`^${year} `) })
     const lines = (area) => area.locator('[data-slot="seasonal-line"]')
@@ -120,7 +120,7 @@ export default {
       expect(await linesYears(controlled)).toEqual(['2026'])
       return { output: await output.textContent(), lines: await linesYears(controlled) }
     })
-    await step('窄于 520px 的那张：图例单独占图操作下面一行，横轴只留单数月', async () => {
+    await step('窄面板（400px）那张：图例在图的下方，月份字隔着写', async () => {
       await narrow.scrollIntoViewIfNeeded()
       const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
       const visibleMonths = async (area) => {
@@ -128,19 +128,13 @@ export default {
         for (const m of months) if (await area.getByText(m, { exact: true }).isVisible()) shown.push(m)
         return shown
       }
-      const actionsOf = (area) => area.getByRole('group', { name: 'Chart actions', exact: true })
-      const [nLegend, nActions] = [await box(legendOf(narrow)), await box(actionsOf(narrow))]
-      const [wLegend, wActions] = [await box(legendOf(wide)), await box(actionsOf(wide))]
-      // 宽图：图例与图操作在同一行；窄图：图例的顶边不高于图操作的底边。
-      expect(wLegend.y).toBeLessThan(wActions.y + wActions.height)
-      expect(nLegend.y).toBeGreaterThanOrEqual(nActions.y + nActions.height)
-      expect(await visibleMonths(narrow)).toEqual(['Jan', 'Mar', 'May', 'Jul', 'Sep', 'Nov'])
-      expect(await visibleMonths(wide)).toEqual(months)
-      return {
-        narrow: { legendTop: Math.round(nLegend.y), actionsBottom: Math.round(nActions.y + nActions.height) },
-        wide: { legendTop: Math.round(wLegend.y), actionsBottom: Math.round(wActions.y + wActions.height) },
-        narrowMonths: await visibleMonths(narrow),
-      }
+      const nPlot = await box(narrow.getByRole('slider', { name: 'Seasonals', exact: true }))
+      const nLegend = await box(legendOf(narrow))
+      expect(nLegend.y).toBeGreaterThanOrEqual(nPlot.y + nPlot.height)
+      const shown = await visibleMonths(narrow)
+      expect(shown[0]).toBe('Jan')
+      expect(shown.length).toBeLessThan(12)
+      return { legendTop: Math.round(nLegend.y), plotBottom: Math.round(nPlot.y + nPlot.height), narrowMonths: shown }
     })
   },
 }

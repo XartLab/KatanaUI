@@ -11,9 +11,9 @@
   height: 18px;
   padding: 0;
   border: 0;
-  border-radius: 3px;
+  border-radius: var(--radius-sm);
   background: transparent;
-  color: var(--k-content-tertiary-foreground);
+  color: var(--k-content-secondary-foreground);
   cursor: pointer;
 }
 span.k-flag-mark {
@@ -21,7 +21,7 @@ span.k-flag-mark {
 }
 .k-flag-mark.is-empty {
   opacity: 0;
-  transition: opacity 100ms var(--ease-snappy, ease-out);
+  transition: opacity var(--dur-hover) var(--ease-hover);
 }
 .k-flag-mark.is-empty:hover {
   color: var(--k-content-secondary-foreground);
@@ -53,7 +53,7 @@ span.k-flag-mark {
   height: 22px;
   padding: 0 6px;
   border: 1px solid transparent;
-  border-radius: 5px;
+  border-radius: var(--radius-inner);
   background: transparent;
   color: var(--k-content-secondary-foreground);
   font: var(--text-caption) var(--font-sans-small);

@@ -19,7 +19,6 @@ import {
 import { Button } from '../primitives/button.tsx'
 import { cn } from '../lib/cn.ts'
 import { snappy } from '../lib/motion.ts'
-import { unit } from '../lib/spring.ts'
 import { COUNTER_VISIBLE_RATIO, formatBytes, shouldSubmit } from './ai-prompt-model.ts'
 import { getAiStateAccentColor, type AiState } from './ai-core.ts'
 
@@ -164,10 +163,10 @@ export function AiPromptInput({
       layout="position"
       data-slot="ai-prompt-input"
       data-state={state}
-      transition={unit(snappy)}
+      transition={snappy}
       className={cn(
-        'relative w-full rounded-[var(--radius-overlay)] border bg-surface-1 transition-colors duration-[120ms]',
-        focused ? 'border-ink-4' : 'border-line',
+        'relative w-full k-mat-block transition-colors duration-(--dur-hover) ease-(--ease-hover)',
+        focused && 'border-ink-4',
         disabled && 'opacity-60',
         className,
       )}
@@ -182,7 +181,7 @@ export function AiPromptInput({
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
-            transition={unit(snappy)}
+            transition={snappy}
           >
             {attachments.map((attachment, index) => (
               <motion.li
@@ -193,7 +192,7 @@ export function AiPromptInput({
                 initial={{ opacity: 0, scale: 0.9, y: 4 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.9 }}
-                transition={{ ...unit(snappy), delay: index * ATTACHMENT_STAGGER }}
+                transition={{ ...snappy, delay: index * ATTACHMENT_STAGGER }}
               >
                 <span className="max-w-40 truncate text-ink">{attachment.name}</span>
                 {attachment.size !== undefined ? (
@@ -230,7 +229,7 @@ export function AiPromptInput({
         onBlur={() => setFocused(false)}
         // 高度由 CSS field-sizing: content 跟着内容长；上限 8 行 = 8lh + 上下内边距（pt-3 + pb-2 = 1.25rem），超出再滚。
         style={{ maxHeight: `calc(${MAX_ROWS}lh + 1.25rem)` }}
-        className="k-text-body m-0 block [field-sizing:content] overflow-y-auto w-full resize-none rounded-none border-0 bg-transparent px-4 pt-3 pb-2 text-ink outline-0 placeholder:text-ink-4"
+        className="k-text-body m-0 block [field-sizing:content] overflow-y-auto w-full resize-none rounded-none border-0 bg-transparent px-4 pt-3 pb-2 text-ink outline-0 placeholder:text-ink-3"
       />
       <div className="flex items-center justify-between gap-2 px-2 pb-2">
         <div className="flex min-w-0 items-center gap-1">
@@ -254,11 +253,14 @@ export function AiPromptInput({
               <motion.span
                 key="counter"
                 data-slot="ai-prompt-counter"
-                className={cn('k-text-caption tabular-nums', overLimit ? 'text-(color:--signal-red)' : 'text-ink-3')}
+                className={cn(
+                  'k-text-caption tabular-nums',
+                  overLimit ? 'text-(color:--k-status-danger-foreground)' : 'text-ink-3',
+                )}
                 initial={{ opacity: 0, y: 4 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: 4 }}
-                transition={unit(snappy)}
+                transition={snappy}
               >
                 {draft.length}/{maxLength}
               </motion.span>
@@ -283,7 +285,7 @@ export function AiPromptInput({
                 initial={{ opacity: 0, scale: 0.6 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.6 }}
-                transition={unit(snappy)}
+                transition={snappy}
               >
                 {streaming ? (
                   <Square aria-hidden="true" className="fill-current" size={12} strokeWidth={0} />

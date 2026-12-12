@@ -1,4 +1,16 @@
 // SPDX-License-Identifier: MIT
+import {
+  DepthMarkersContract,
+  GaugeBarContract,
+  LimitLadderContract,
+  MiniChartContract,
+  RangeBarContract,
+  RatingGaugeContract,
+  SparklineContract,
+  SparkTileContract,
+  TreemapContract,
+  WalkForwardContract,
+} from './pages/chart-adopt-qt'
 import type { ComponentType } from 'react'
 import { NewsReaderDemo, ScreenerDemo } from './pages/screener.tsx'
 import { CommandPaletteDemo, HotkeysDemo, ShortcutSheetDemo } from './pages/hotkeys.tsx'
@@ -35,6 +47,11 @@ import {
   AsciiRenderDemo,
   AuroraCurtainDemo,
   BorderBeamDemo,
+  ChartGroundDemo,
+  ContourFieldDemo,
+  GeometricTitleDemo,
+  SegmentCounterDemo,
+  SlashWipeDemo,
   ChromaBlurTransitionDemo,
   CursorImageTrailDemo,
   DitherImageDemo,
@@ -84,7 +101,15 @@ import {
   SymbolMarkDemo,
   TagDemo,
 } from './pages/readouts.tsx'
-import { ContextMenuOpen, DialogOpen, DropdownMenuOpen, PopoverOpen, SelectOpen, TooltipOpen } from './pages/open.tsx'
+import {
+  AlertDialogOpen,
+  ContextMenuOpen,
+  DialogOpen,
+  DropdownMenuOpen,
+  PopoverOpen,
+  SelectOpen,
+  TooltipOpen,
+} from './pages/open.tsx'
 import {
   ChangeTextDemo,
   ConsensusBlockDemo,
@@ -104,6 +129,11 @@ import {
   TechnicalRatingDemo,
 } from './pages/quant.tsx'
 import { FlowSankeyDemo, VintageSeriesDemo } from './pages/flows.tsx'
+import { MarketBrowserDemo } from './pages/market-browser.tsx'
+import { StrategyLauncherDemo } from './pages/strategy-launcher.tsx'
+import { FloatingWindowDemo } from './pages/floating-window.tsx'
+import { MotionPreferenceDemo } from './pages/motion-preference.tsx'
+import { HeatStripDemo } from './pages/heat-strip.tsx'
 import { KeyStatsDemo, PeerCardsDemo, PerformanceStripDemo, RangeBarTvDemo, WatchlistDemo } from './pages/overview.tsx'
 import {
   CompanyProfileDemo,
@@ -123,7 +153,10 @@ import {
   UnderwaterChartDemo,
   WalkForwardMatrixDemo,
 } from './pages/research-report.tsx'
+import { CompsTableDemo, DocReaderDemo, StatementTableDemo, ValuationBandDemo } from './pages/fundamentals.tsx'
 import { WhiteboardDemo } from './pages/whiteboard.tsx'
+import { RatingPanelDemo } from './pages/rating-panel.tsx'
+import { SymbolNoteDemo } from './pages/symbol-note.tsx'
 import {
   DataGridDemo,
   DecisionQueueDemo,
@@ -139,7 +172,9 @@ import {
   WorkspaceTabsDemo,
 } from './pages/blocks.tsx'
 import { AlertDemo, ProgressDemo, ToastDemo } from './pages/feedback.tsx'
+import { ToastStackDemo } from './pages/toast-stack.tsx'
 import { ComboboxDemo, CommandDemo } from './pages/pickers.tsx'
+import { TagComboboxDemo } from './pages/tag-combobox.tsx'
 import { EventTimelineDemo, JsonViewerDemo } from './pages/arc-controls.tsx'
 import {
   ChipGroupDemo,
@@ -158,6 +193,7 @@ import {
   PasswordInputDemo,
   StatusIconDemo,
 } from './pages/rare.tsx'
+import { DotFieldDemo } from './pages/dot-field.tsx'
 import {
   CodeBlockDemo,
   DurationPickerDemo,
@@ -197,6 +233,7 @@ import {
   SlopeChartDemo,
   UptimeBarsDemo,
 } from './pages/distribution.tsx'
+import { RadarChartDemo } from './pages/radar.tsx'
 import {
   CheckboxGroupDemo,
   InputGroupDemo,
@@ -208,9 +245,9 @@ import {
   TextareaDemo,
   ToggleDemo,
 } from './pages/smoothui-forms.tsx'
-import { OrderTicketUsage } from './usage/OrderTicketUsage.tsx'
+import { OrderTicketDemo } from './pages/order-ticket.tsx'
 import { PositionCalculatorUsage } from './usage/PositionCalculatorUsage.tsx'
-import { ComponentCatalogUsage } from './usage/ComponentCatalogUsage.tsx'
+import { ComponentCatalogDemo } from './pages/component-catalog.tsx'
 import { PanelTabsUsage } from './usage/PanelTabsUsage.tsx'
 import { AccordionDemo, TabsDemo } from './pages/layout.tsx'
 import {
@@ -239,7 +276,14 @@ import {
   StackDemo,
   SwitcherDemo,
 } from './pages/typesetting.tsx'
-import { ContextMenuDemo, DialogDemo, DropdownMenuDemo, PopoverDemo, TooltipDemo } from './pages/overlays.tsx'
+import {
+  AlertDialogDemo,
+  ContextMenuDemo,
+  DialogDemo,
+  DropdownMenuDemo,
+  PopoverDemo,
+  TooltipDemo,
+} from './pages/overlays.tsx'
 import {
   ButtonDemo,
   CheckboxDemo,
@@ -296,6 +340,8 @@ import {
 } from './pages/smoothui-trading.tsx'
 import { ScrubberDemo } from './pages/smoothui-scrub.tsx'
 import { SymbolSearchDemo } from './pages/symbol-search.tsx'
+import { OmniboxDemo } from './pages/omnibox.tsx'
+import { ProximityHighlightDemo } from './pages/proximity-highlight.tsx'
 import {
   ChangeSummaryDemo,
   ExperimentCardDemo,
@@ -304,6 +350,22 @@ import {
   RootCauseTreeDemo,
 } from './pages/affect-quant.tsx'
 import { FallbackChainDemo, PlanVsActualDemo, RateLimitPlannerDemo, TraceWaterfallDemo } from './pages/affect-data.tsx'
+import {
+  AgentLanesDemo,
+  AgentQueueDemo,
+  AgentRecapDemo,
+  AwaySummaryDemo,
+  CostWaterfallDemo,
+  DecisionTreeDemo,
+  FanOutGridDemo,
+  RunningNowDemo,
+  ScheduledRunsDemo,
+  SmartRecommendationDemo,
+} from './pages/affect-agent.tsx'
+import { AgentCrewDemo, AgentFleetDemo, AgentTreeDemo, FlowBuilderDemo } from './pages/affect-flow.tsx'
+import { AgentRunDetailDemo, AgentRunListDemo } from './pages/agent-run.tsx'
+import { AgentDrawerDemo } from './pages/agent-drawer.tsx'
+import { DerivativesBoardDemo } from './pages/derivatives.tsx'
 import {
   AccountEquityDemo,
   FundingRateDemo,
@@ -319,6 +381,8 @@ import {
   SeatTableDemo,
   TradingDatePickerDemo,
 } from './pages/cn-batch2.tsx'
+import { AuctionBarCellDemo, RangeScrubberDemo, ThresholdGapDemo } from './pages/cn-batch3.tsx'
+import { GroupedTableDemo, IntradaySeriesDemo, MatrixHeatDemo, PercentileBandDemo } from './pages/cn-batch4.tsx'
 import {
   CalendarDemo,
   CardDemo,
@@ -328,6 +392,13 @@ import {
   PillDemo,
   SystemStatusDemo,
 } from './pages/salt-gaps.tsx'
+import { FreshnessBadgeDemo, SequenceNavDemo } from './pages/freshness.tsx'
+import { FX2A_DEMOS } from './pages/motion-effects-fx2a.tsx'
+import { FX2B_DEMOS } from './pages/motion-effects-fx2b.tsx'
+import { FX3A_DEMOS } from './pages/motion-effects-fx3a.tsx'
+import { FX3B_DEMOS } from './pages/motion-effects-fx3b.tsx'
+
+import { RuleBuilderDemo } from './pages/rule-builder.tsx'
 
 /** 每一页的实时预览，键是 registry.ts 里的页 id（registry.test.ts 核对两边一一对应）。 */
 export const DEMOS: Readonly<Record<string, ComponentType>> = {
@@ -344,6 +415,7 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
   input: InputDemo,
   select: SelectDemo,
   'multi-select': MultiSelectDemo,
+  'motion-preference': MotionPreferenceDemo,
   'chip-group': ChipGroupDemo,
   checkbox: CheckboxDemo,
   switch: SwitchDemo,
@@ -352,6 +424,7 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
   tooltip: TooltipDemo,
   popover: PopoverDemo,
   dialog: DialogDemo,
+  'alert-dialog': AlertDialogDemo,
   'dropdown-menu': DropdownMenuDemo,
   'context-menu': ContextMenuDemo,
   tabs: TabsDemo,
@@ -390,6 +463,7 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
   loading: LoadingDemo,
   'measured-skeleton': MeasuredSkeletonUsage,
   toast: ToastDemo,
+  'toast-stack': ToastStackDemo,
   'ticker-tape': TickerTapeDemo,
   'refresh-control': RefreshControlDemo,
   'grid-summary-row': GridSummaryRowDemo,
@@ -402,13 +476,19 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
   'hover-card': HoverCardDemo,
   command: CommandDemo,
   combobox: ComboboxDemo,
+  'tag-combobox': TagComboboxDemo,
   separator: SeparatorDemo,
   'scroll-area': ScrollAreaDemo,
   field: FieldDemo,
   'change-text': ChangeTextDemo,
   'pnl-text': PnlTextDemo,
   'event-calendar': EventCalendarDemo,
-  'limit-ladder': LimitLadderDemo,
+  'limit-ladder': () => (
+    <>
+      <LimitLadderDemo />
+      <LimitLadderContract />
+    </>
+  ),
   'theme-heat-matrix': ThemeHeatMatrixDemo,
   'sentiment-cycle': SentimentCycleDemo,
   'reason-group-list': ReasonGroupListDemo,
@@ -418,9 +498,15 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
   'orders-table': OrdersTableDemo,
   'account-equity': AccountEquityDemo,
   'funding-rate': FundingRateDemo,
+  'derivatives-board': DerivativesBoardDemo,
   'options-chain': OptionsChainDemo,
   'order-book': OrderBookDemo,
-  'depth-chart': DepthChartDemo,
+  'depth-chart': () => (
+    <>
+      <DepthChartDemo />
+      <DepthMarkersContract />
+    </>
+  ),
   'trade-tape': TradeTapeDemo,
   'market-heatmap': MarketHeatmapDemo,
   'rating-text': RatingTextDemo,
@@ -434,6 +520,7 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
   'company-profile': CompanyProfileDemo,
   'seasonal-chart': SeasonalChartDemo,
   watchlist: WatchlistDemo,
+  'market-browser': MarketBrowserDemo,
   'metric-card': MetricCardDemo,
   'distribution-bars': DistributionBarsDemo,
   'cn-basics': CnBasicsDemo,
@@ -448,11 +535,23 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
   'auction-step': AuctionStepDemo,
   'trading-date-picker': TradingDatePickerDemo,
   'flow-race': FlowRaceDemo,
+  'range-scrubber': RangeScrubberDemo,
+  'auction-bar-cell': AuctionBarCellDemo,
+  'threshold-gap': ThresholdGapDemo,
+  'intraday-series': IntradaySeriesDemo,
+  'grouped-table': GroupedTableDemo,
+  'matrix-heat': MatrixHeatDemo,
+  'percentile-band': PercentileBandDemo,
   'mini-k-card-grid': MiniKCardGridDemo,
   'move-feed': MoveFeedDemo,
   'decimal-field': DecimalFieldDemo,
   'quant-format': QuantFormatDemo,
-  'spark-tile': SparkTileDemo,
+  'spark-tile': () => (
+    <>
+      <SparkTileDemo />
+      <SparkTileContract />
+    </>
+  ),
   meter: MeterDemo,
   'flow-gauges': FlowGaugesDemo,
   'regime-strip': RegimeStripDemo,
@@ -464,6 +563,7 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
   'estimate-badge': EstimateBadgeDemo,
   'event-timeline': EventTimelineDemo,
   'news-feed': NewsFeedDemo,
+  'doc-reader': DocReaderDemo,
   'filter-bar': ScreenerDemo,
   'rendering-settings': RenderingSettingsDemo,
   'side-nav': SideNavUsage,
@@ -481,8 +581,16 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
   'mae-mfe-scatter': MaeMfeScatterDemo,
   'underwater-chart': UnderwaterChartDemo,
   'period-returns-table': PeriodReturnsTableDemo,
+  'statement-table': StatementTableDemo,
+  'comps-table': CompsTableDemo,
+  'valuation-band': ValuationBandDemo,
   'param-surface-heatmap': ParamSurfaceHeatmapDemo,
-  'walk-forward-matrix': WalkForwardMatrixDemo,
+  'walk-forward-matrix': () => (
+    <>
+      <WalkForwardMatrixDemo />
+      <WalkForwardContract />
+    </>
+  ),
   'robustness-gate': RobustnessGateDemo,
   'experiment-card': ExperimentCardDemo,
   'parallel-attempts': ParallelAttemptsDemo,
@@ -493,6 +601,22 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
   'fallback-chain': FallbackChainDemo,
   'rate-limit-planner': RateLimitPlannerDemo,
   'plan-vs-actual': PlanVsActualDemo,
+  'scheduled-runs': ScheduledRunsDemo,
+  'agent-queue': AgentQueueDemo,
+  'cost-waterfall': CostWaterfallDemo,
+  'agent-recap': AgentRecapDemo,
+  'away-summary': AwaySummaryDemo,
+  'running-now': RunningNowDemo,
+  'agent-lanes': AgentLanesDemo,
+  'fan-out-grid': FanOutGridDemo,
+  'smart-recommendation': SmartRecommendationDemo,
+  'decision-tree': DecisionTreeDemo,
+  'flow-builder': FlowBuilderDemo,
+  'agent-tree': AgentTreeDemo,
+  'agent-fleet': AgentFleetDemo,
+  'agent-crew': AgentCrewDemo,
+  'agent-run-detail': AgentRunDetailDemo,
+  'agent-run-list': AgentRunListDemo,
   'flow-sankey': FlowSankeyDemo,
   'vintage-series': VintageSeriesDemo,
   'system-monitor': SystemMonitorDemo,
@@ -508,6 +632,7 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
   'status-icon': StatusIconDemo,
   'ai-status': AiStatusDemo,
   'matrix-orb': MatrixOrbDemo,
+  'dot-field': DotFieldDemo,
   'arcade-pixel': ArcadePixelDemo,
   'shader-reveal': ShaderRevealDemo,
   'sdf-blob-transition': SdfBlobTransitionDemo,
@@ -519,6 +644,15 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
   orb: OrbDemo,
   'pixel-flow-field': PixelFlowFieldDemo,
   'border-beam': BorderBeamDemo,
+  'contour-field': ContourFieldDemo,
+  'chart-ground': ChartGroundDemo,
+  'segment-counter': SegmentCounterDemo,
+  'geometric-title': GeometricTitleDemo,
+  'slash-wipe': SlashWipeDemo,
+  ...FX2A_DEMOS,
+  ...FX2B_DEMOS,
+  ...FX3A_DEMOS,
+  ...FX3B_DEMOS,
   'cursor-image-trail': CursorImageTrailDemo,
   'drawing-cursor': DrawingCursorDemo,
   'emboss-surface': EmbossSurfaceDemo,
@@ -562,19 +696,48 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
   'horizon-chart': HorizonChartDemo,
   'small-multiples': SmallMultiplesDemo,
   'series-explorer': SeriesExplorerDemo,
-  sparkline: SparklineDemo,
-  'mini-chart': MiniChartDemo,
-  'gauge-bar': GaugeBarDemo,
-  treemap: TreemapDemo,
+  sparkline: () => (
+    <>
+      <SparklineDemo />
+      <SparklineContract />
+    </>
+  ),
+  'mini-chart': () => (
+    <>
+      <MiniChartDemo />
+      <MiniChartContract />
+    </>
+  ),
+  'gauge-bar': () => (
+    <>
+      <GaugeBarDemo />
+      <GaugeBarContract />
+    </>
+  ),
+  treemap: () => (
+    <>
+      <TreemapDemo />
+      <TreemapContract />
+    </>
+  ),
   'price-tag': PriceTagDemo,
   'quote-card': QuoteCardDemo,
+  'heat-strip': HeatStripDemo,
   'range-bar': () => (
     <>
       <RangeBarDemo />
       <RangeBarTvDemo />
+      <RangeBarContract />
     </>
   ),
-  'rating-gauge': RatingGaugeDemo,
+  'rating-gauge': () => (
+    <>
+      <RatingGaugeDemo />
+      <RatingGaugeContract />
+    </>
+  ),
+  'rating-panel': RatingPanelDemo,
+  'symbol-note': SymbolNoteDemo,
   'quote-table': QuoteTableDemo,
   'row-actions': RowActionsDemo,
   'uptime-bars': UptimeBarsDemo,
@@ -582,12 +745,15 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
   ridgeline: RidgelineDemo,
   'quantile-layers': QuantileLayersDemo,
   'slope-chart': SlopeChartDemo,
+  'radar-chart': RadarChartDemo,
   'connected-scatter': ConnectedScatterDemo,
   'symbol-galaxy': SymbolGalaxyDemo,
   'status-bar': StatusBarDemo,
   splitter: SplitterDemo,
   'workspace-tabs': WorkspaceTabsDemo,
   'symbol-search': SymbolSearchDemo,
+  omnibox: OmniboxDemo,
+  'proximity-highlight': ProximityHighlightDemo,
   textarea: TextareaDemo,
   'radio-group': RadioGroupDemo,
   toggle: ToggleDemo,
@@ -597,10 +763,12 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
   'morph-toggle': MorphToggleDemo,
   'morph-icon': MorphIconDemo,
   'swap-panel': SwapPanelDemo,
-  'order-ticket': OrderTicketUsage,
+  'order-ticket': OrderTicketDemo,
   'position-calculator': PositionCalculatorUsage,
   'panel-tabs': PanelTabsUsage,
-  'component-catalog': ComponentCatalogUsage,
+  'component-catalog': ComponentCatalogDemo,
+  'strategy-launcher': StrategyLauncherDemo,
+  'floating-window': FloatingWindowDemo,
   avatar: AvatarDemo,
   breadcrumb: BreadcrumbDemo,
   pagination: PaginationDemo,
@@ -645,11 +813,16 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
   // #104 对照 Salt 补的七件。
   pill: PillDemo,
   'system-status': SystemStatusDemo,
+  'freshness-badge': FreshnessBadgeDemo,
+  'sequence-nav': SequenceNavDemo,
   calendar: CalendarDemo,
   'list-box': ListBoxDemo,
   link: LinkDemo,
   card: CardDemo,
   panel: PanelDemo,
+  'rule-builder': RuleBuilderDemo,
+  // KatanaUI #225：Agent 档案抽屉。
+  'agent-drawer': AgentDrawerDemo,
 }
 
 /**
@@ -660,6 +833,7 @@ export const OPEN_DEMOS: Readonly<Record<string, { Demo: ComponentType; height: 
   tooltip: { Demo: TooltipOpen, height: 80 },
   popover: { Demo: PopoverOpen, height: 160 },
   dialog: { Demo: DialogOpen, height: 260 },
+  'alert-dialog': { Demo: AlertDialogOpen, height: 260 },
   'dropdown-menu': { Demo: DropdownMenuOpen, height: 240 },
   'context-menu': { Demo: ContextMenuOpen, height: 220 },
   select: { Demo: SelectOpen, height: 160 },

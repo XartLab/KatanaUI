@@ -9,7 +9,6 @@ import { useState } from 'react'
 import { Button } from '../primitives/button.tsx'
 import { cn } from '../lib/cn.ts'
 import { snappy } from '../lib/motion.ts'
-import { unit } from '../lib/spring.ts'
 import { countDiff, DIFF_PREFIX, type AiDiffLine, type AiDiffLineKind } from './ai-diff-model.ts'
 
 export type { AiDiffLine, AiDiffLineKind } from './ai-diff-model.ts'
@@ -18,14 +17,14 @@ export type { AiDiffLine, AiDiffLineKind } from './ai-diff-model.ts'
 const LINE_STAGGER = 0.02
 /** 擦进来的一段用 snappy 弹簧（原件是 0.28 秒的缓出），只保留逐行错开；下面是各行底色。 */
 const ROW_TONE: Readonly<Record<AiDiffLineKind, string>> = {
-  added: 'bg-[color-mix(in_srgb,var(--signal-green)_13%,transparent)]',
-  removed: 'bg-[color-mix(in_srgb,var(--signal-red)_11%,transparent)]',
+  added: 'bg-[color-mix(in_srgb,var(--k-status-ok-foreground)_13%,transparent)]',
+  removed: 'bg-[color-mix(in_srgb,var(--k-status-danger-foreground)_11%,transparent)]',
   context: '',
 }
 const PREFIX_TONE: Readonly<Record<AiDiffLineKind, string>> = {
-  added: 'text-(color:--signal-green)',
-  removed: 'text-(color:--signal-red)',
-  context: 'text-ink-4',
+  added: 'text-(color:--k-status-ok-foreground)',
+  removed: 'text-(color:--k-status-danger-foreground)',
+  context: 'text-ink-3',
 }
 
 export type AiDiffLabels = {
@@ -75,7 +74,7 @@ export function AiDiff({ lines, labels, title, onAccept, onReject, className }: 
       data-decision={decision ?? undefined}
       // 决定后才带上 data-flash，CSS 的一次性闪色动画此时才开始播。
       data-flash={decision ? (decision === 'accepted' ? 'ok' : 'no') : undefined}
-      transition={unit(snappy)}
+      transition={snappy}
       className={cn('k-ai-flash w-full overflow-hidden k-mat-block', className)}
     >
       <div className="flex items-center gap-2 border-b border-line px-3 py-2">
@@ -84,18 +83,13 @@ export function AiDiff({ lines, labels, title, onAccept, onReject, className }: 
           className="k-text-caption ml-auto flex shrink-0 items-center gap-1.5 tabular-nums"
           data-slot="ai-diff-count"
         >
-          <span className="text-(color:--signal-green)">+{added}</span>
-          <span className="text-(color:--signal-red)">-{removed}</span>
+          <span className="text-(color:--k-status-ok-foreground)">+{added}</span>
+          <span className="text-(color:--k-status-danger-foreground)">-{removed}</span>
         </span>
       </div>
       <AnimatePresence initial={false}>
         {decision !== 'rejected' ? (
-          <motion.div
-            key="lines"
-            className="overflow-hidden"
-            exit={{ height: 0, opacity: 0 }}
-            transition={unit(snappy)}
-          >
+          <motion.div key="lines" className="overflow-hidden" exit={{ height: 0, opacity: 0 }} transition={snappy}>
             <div role="list" className="k-text-caption overflow-x-auto py-1 font-mono leading-relaxed">
               {lines.map((line, index) => (
                 <motion.div
@@ -108,11 +102,11 @@ export function AiDiff({ lines, labels, title, onAccept, onReject, className }: 
                   // 只有新增的行擦进来：上下文行本来就在，给它动效等于谎报了改动。
                   initial={line.kind === 'added' ? { clipPath: 'inset(0 100% 0 0)' } : false}
                   animate={{ clipPath: 'inset(0 0% 0 0)' }}
-                  transition={{ ...unit(snappy), delay: index * LINE_STAGGER }}
+                  transition={{ ...snappy, delay: index * LINE_STAGGER }}
                 >
                   <span className="sr-only">{kindLabel[line.kind]}</span>
                   {line.number !== undefined ? (
-                    <span aria-hidden="true" className="w-6 shrink-0 text-right text-ink-4 select-none tabular-nums">
+                    <span aria-hidden="true" className="w-6 shrink-0 text-right text-ink-3 select-none tabular-nums">
                       {line.number}
                     </span>
                   ) : null}

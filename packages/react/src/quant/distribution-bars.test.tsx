@@ -3,7 +3,10 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vite-plus/test'
 import {
   DistributionBars,
+  binTitle,
+  splitRangeLabel,
   distributionBarHeight,
+  distributionFill,
   distributionTotals,
   type DistributionBin,
 } from './distribution-bars.tsx'
@@ -29,9 +32,13 @@ describe('DistributionBars', () => {
     const html = renderToStaticMarkup(<DistributionBars bins={BINS} label="dist" />)
     expect(html.match(/data-slot="distribution-bin"/g)).toHaveLength(7)
     expect(html).toContain('data-key="b2" data-tone="down"')
-    expect(html).toContain('<span class="k-dist-count">1,200</span><i class="k-dist-bar" style="height:80px"></i>')
-    expect(html).toContain('<i class="k-dist-bar" style="height:40px"></i>')
-    expect(html).toContain('<span class="k-dist-label">-3</span>')
+    // 柱长写成 --fill（占柱区的比例，柱区 = 96 − 16），样式用 scaleY 画：80 / 80 与 40 / 80。
+    expect(html).toContain('<span class="k-dist-count">1,200</span><i class="k-dist-fill"></i>')
+    expect(html).toContain('style="--fill:1"')
+    expect(html).toContain('style="--fill:0.5"')
+    expect(distributionFill(600, 1200, 96)).toBe(0.5)
+    expect(distributionFill(null, 1200, 96)).toBe(0)
+    expect(html).toContain('<span class="k-dist-label" data-slot="distribution-label" title="-3">-3</span>')
     expect(html).toContain('aria-label="dist"')
   })
 
@@ -53,7 +60,7 @@ describe('DistributionBars', () => {
     const empty = renderToStaticMarkup(<DistributionBars bins={[]} label="d" empty="没有数据" />)
     expect(empty).toContain('data-empty="true"')
     expect(empty).toContain('没有数据')
-    expect(empty).not.toContain('k-dist-bar')
+    expect(empty).not.toContain('k-dist-fill')
     const allNull = renderToStaticMarkup(
       <DistributionBars bins={[{ key: 'x', label: 'x', count: null, tone: 'up' }]} label="d" />,
     )
@@ -67,11 +74,42 @@ describe('DistributionBars', () => {
         label="d"
       />,
     )
-    expect(some).toContain('<span class="k-dist-count">—</span><i class="k-dist-bar" style="height:0"></i>')
+    expect(some).toContain('style="--fill:0"')
+    expect(some).toContain('<span class="k-dist-count">—</span><i class="k-dist-fill"></i>')
   })
 
   it('formatCount 换家数的写法', () => {
     const html = renderToStaticMarkup(<DistributionBars bins={BINS} label="d" formatCount={(n) => `${n}家`} />)
     expect(html).toContain('>1200家<')
+  })
+
+  it('窄档名（#260）：字符串区间在区间符后断成两段，完整名进 title；lines 总是上下两行', () => {
+    expect(splitRangeLabel('-5%~-3%')).toEqual(['-5%~', '-3%'])
+    expect(splitRangeLabel('3% 至 5%')).toEqual(['3% 至', '5%'])
+    // 负号不是区间符；没有区间符、区间符在开头 / 结尾、不是字符串都不断。
+    expect(splitRangeLabel('-3%')).toBeNull()
+    expect(splitRangeLabel('~3%')).toBeNull()
+    expect(splitRangeLabel('3%~')).toBeNull()
+    expect(splitRangeLabel(42)).toBeNull()
+    expect(binTitle({ label: '-5%~-3%' })).toBe('-5%~-3%')
+    expect(binTitle({ label: <b>x</b>, lines: ['-3%', '-5%'] })).toBe('-3% ~ -5%')
+    expect(binTitle({ label: <b>x</b>, lines: ['-3%', '-5%'], title: 'Down 3 to 5%' })).toBe('Down 3 to 5%')
+    const html = renderToStaticMarkup(
+      <DistributionBars
+        label="dist"
+        bins={[
+          { key: 'r', label: '-5%~-3%', count: 5, tone: 'down' },
+          { key: 'l', label: 'x', lines: ['-3%', '-1%'], count: 9, tone: 'down', title: 'Down 1 to 3%' },
+        ]}
+      />,
+    )
+    expect(html).toContain(
+      '<span class="k-dist-label" data-slot="distribution-label" data-wrap="range" title="-5%~-3%"><span class="k-dist-part">-5%~</span><span class="k-dist-part">-3%</span></span>',
+    )
+    expect(html).toContain(
+      'data-lines="2" title="Down 1 to 3%"><span class="k-dist-part">-3%</span><span class="k-dist-part">-1%</span>',
+    )
+    // 悬停整根柱也能看到完整名。
+    expect(html).toContain('data-key="l" data-tone="down" title="Down 1 to 3%"')
   })
 })

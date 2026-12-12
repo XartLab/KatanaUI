@@ -19,7 +19,6 @@ import type { SortSpec } from '../data-grid/model.ts'
 import {
   amendDecision,
   canAmend,
-  canCancel,
   cancellable,
   fillRatio,
   isCanceling,
@@ -117,7 +116,7 @@ const STATUS_TONE: Record<OrderStatus, 'neutral' | 'ok' | 'warn'> = {
   canceling: 'warn',
 }
 
-/** 行内改价框：打开时全选，回车提交、Esc 与失焦取消；价格没变只关框，非法留在框里标红。 */
+/** 行内改价框：打开时全选，回车提交、Esc 与失焦取消；价格没变只关框，非法留在框里标红。输入法组字中的 Enter / Esc 不算（#208）。 */
 function AmendField({ order, ctx }: { order: Order; ctx: Context }) {
   const [draft, setDraft] = useState(() => (order.price === null ? '' : ctx.price(order.price, order)))
   const [invalid, setInvalid] = useState(false)
@@ -142,6 +141,12 @@ function AmendField({ order, ctx }: { order: Order; ctx: Context }) {
         }}
         onBlur={() => ctx.stopAmend()}
         onKeyDown={(event) => {
+          // 输入法组字时的 Enter 是选字、Esc 是取消候选词，都不是改单的提交与取消；Safari 上屏那一下 isComposing 已是 false、keyCode 仍是 229，两个都要判。
+          if (event.nativeEvent.isComposing || event.keyCode === 229) {
+            // 组字时的 Esc 也不外传（与白板便签一致）：别让外层的「Esc 关浮层」把候选词与整张表一起收了。
+            if (event.key === 'Escape') event.stopPropagation()
+            return
+          }
           if (event.key === 'Escape') {
             event.preventDefault()
             event.stopPropagation()
@@ -216,7 +221,7 @@ const COLUMNS: readonly GridColumn<Line>[] = [
           {line.ctx.startAmend && canAmend(line.order) ? (
             <button
               type="button"
-              className="k-ord-edit"
+              className="k-ord-edit k-press-flat"
               data-action="amend"
               aria-label={line.ctx.labels.amendFor(line.order)}
               onClick={() => line.ctx.startAmend?.(line.order)}
@@ -280,7 +285,8 @@ const COLUMNS: readonly GridColumn<Line>[] = [
         <Button
           size="sm"
           data-action="cancel"
-          disabled={!canCancel(line.order)}
+          // 撤单已发出（canceling）：按钮进行中，不灰（kubai 017，#251）：满 300ms 出转圈，再按无效，字与宽不变。
+          pending={isCanceling(line.order)}
           aria-label={line.ctx.labels.cancelFor(line.order)}
           onClick={() => line.ctx.onCancel?.(line.order)}
         >

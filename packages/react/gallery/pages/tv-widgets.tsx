@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+import { SeasonalChartContract } from './chart-adopt-ts.tsx'
 import { useState } from 'react'
 import {
   CompanyProfile,
@@ -287,7 +288,7 @@ export function SeasonalChartDemo() {
           <output data-gallery-hidden>隐去的年：{hidden.length ? hidden.join('、') : '无'}</output>
         </div>
       </Row>
-      <Row name="窄于 520px：图例单独一行，横轴只留单数月">
+      <Row name="窄面板（400px）：图例在下方，月份字放不下就隔着写">
         <div className="gal-wide" style={{ maxWidth: 400 }}>
           <SeasonalChart
             years={SEASONAL}
@@ -313,6 +314,7 @@ export function SeasonalChartDemo() {
         跳月初，第一下落在今年最后一个点；
         往年最后一个点之后沿用到年底，今年还没到的日子写「—」。右上「表格视图」每月一行、每年一列，写月末涨跌幅。
       </p>
+      <SeasonalChartContract />
     </>
   )
 }

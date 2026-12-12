@@ -30,6 +30,12 @@ export type SeasonalYear = {
   points: readonly SeasonalPoint[]
 }
 
+/** 传给 SeasonalChart 的一年：比 SeasonalYear 多允许缺数据，pct 为 null 是这一天没数（按 gaps 画，默认断开）。SeasonalYear 仍可直接传。 */
+export type SeasonalInputYear = {
+  year: number
+  points: readonly { day: number; pct: number | null }[]
+}
+
 /** 时刻（毫秒）在偏移 offsetMs 后落在哪一年、一年里的第几天（0 起；闰年 3 月 1 日是 60，平年是 59）。 */
 export function dayOfYear(time: number, offsetMs = 0): { year: number; day: number } {
   const local = new Date(time + offsetMs)
@@ -74,7 +80,7 @@ export function seasonalSeries(points: readonly { time: number; value: number }[
 }
 
 /** 一年的点里离 day 最近的那个（二分）；没有点、或 day 在这一年第一个点之前 / 最后一个点之后（今年还没走到）是 null。 */
-export function nearestDay(points: readonly SeasonalPoint[], day: number): SeasonalPoint | null {
+export function nearestDay<P extends { day: number }>(points: readonly P[], day: number): P | null {
   if (points.length === 0 || day < points[0]!.day || day > points[points.length - 1]!.day) return null
   let lo = 0
   let hi = points.length - 1
@@ -90,17 +96,21 @@ export function nearestDay(points: readonly SeasonalPoint[], day: number): Seaso
  * 读数里某一年在 day 这一格的涨跌幅：点的范围里取最近的点（nearestDay）；晚于最后一个点时 carry 为真沿用最后一个点
  * （往年最后一个交易日之后到年底），为假是 null（今年还没到的日子，读数写「—」）；早于第一个点是 null。
  */
-export function seasonalValueAt(points: readonly SeasonalPoint[], day: number, carry: boolean): number | null {
+export function seasonalValueAt(
+  points: readonly { day: number; pct: number | null }[],
+  day: number,
+  carry: boolean,
+): number | null {
   const last = points.at(-1)
-  if (carry && last && day > last.day) return last.pct
+  if (carry && last && day > last.day) return points.findLast((point) => point.pct !== null)?.pct ?? null
   return nearestDay(points, day)?.pct ?? null
 }
 
 /** 表格视图的一格：这个月（366 格日历，month 0 起）里最后一个点的涨跌幅，即月末；这个月没有点是 null（今年还没到的月份）。 */
-export function monthClose(points: readonly SeasonalPoint[], month: number): number | null {
+export function monthClose(points: readonly { day: number; pct: number | null }[], month: number): number | null {
   const start = CALENDAR_MONTH_START[month] ?? YEAR_DAYS
   const end = CALENDAR_MONTH_START[month + 1] ?? YEAR_DAYS
-  return points.findLast((point) => point.day >= start && point.day < end)?.pct ?? null
+  return points.findLast((point) => point.pct !== null && point.day >= start && point.day < end)?.pct ?? null
 }
 
 /** PageUp / PageDown：跳到 day 之前 / 之后最近的一个月初；前面没有月初到第 0 格，后面没有到最后一格。 */

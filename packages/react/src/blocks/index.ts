@@ -36,6 +36,17 @@ export {
   type SummaryAggregate,
   type SummaryColumn,
 } from './data-grid/grid-summary-row.tsx'
+// 分组表（#260）：DataGrid 加分组——组头可收起、带汇总，组按汇总数排序，没分进组的放尾部「其他」。
+export { GroupedTable, type GroupedTableProps } from './data-grid/grouped-table.tsx'
+export {
+  buildGroups,
+  countPassed,
+  flattenGroups,
+  type Group,
+  type GroupedItem,
+  type GroupInfo,
+  type GroupOptions,
+} from './data-grid/grouped-model.ts'
 export {
   ColumnPicker,
   type ColumnPickerLabels,
@@ -88,7 +99,23 @@ export type {
   WatchRow,
 } from './hypothesis-ledger/hypothesis-ledger-model.ts'
 export { NewsFeed, type NewsFeedLabels, type NewsFeedProps } from './news-feed/news-feed.tsx'
-export type { NewsFacet, NewsItem, NewsSymbol } from './news-feed/news-feed-model.ts'
+export type {
+  NewsFacet,
+  NewsFilter,
+  NewsGroup,
+  NewsItem,
+  NewsSymbol,
+  NewsTag,
+  NewsTagTone,
+} from './news-feed/news-feed-model.ts'
+export type { NewsEndLabels, NewsEndState } from './news-feed/news-end.tsx'
+export {
+  DocReader,
+  type DocBlock,
+  type DocOutlineItem,
+  type DocReaderLabels,
+  type DocReaderProps,
+} from './doc-reader/doc-reader.tsx'
 export {
   NewsReader,
   NewsSymbolChip,
@@ -329,6 +356,20 @@ export {
   type PanelTabsProps,
 } from './panel-tabs/panel-tabs.tsx'
 export {
+  FloatingWindow,
+  isFloatingWindowSupported,
+  useFloatingWindow,
+  type FloatingWindowLabels,
+  type FloatingWindowMode,
+  type FloatingWindowProps,
+} from './floating-window/floating-window.tsx'
+export {
+  StrategyLauncher,
+  type StrategyEntry,
+  type StrategyLauncherLabels,
+  type StrategyLauncherProps,
+} from './strategy-launcher/strategy-launcher.tsx'
+export {
   CATALOG_ITEM_MIME,
   ComponentCatalog,
   type ComponentCatalogLabels,
@@ -427,6 +468,32 @@ export {
   type FundingRateProps,
 } from './funding-rate/funding-rate.tsx'
 export { countdownTo, formatCountdown, formatRate, fundingBars, rateTone } from './funding-rate/funding-model.ts'
+export { DerivativesBoard, type DerivativesBoardProps } from './derivatives/derivatives-board.tsx'
+export {
+  DerivativesCard,
+  type DerivativesCardCommon,
+  type DerivativesCardProps,
+} from './derivatives/derivatives-card.tsx'
+export type { DerivativesLabels } from './derivatives/derivatives-labels.ts'
+export {
+  DEFAULT_PERIODS,
+  DERIVATIVES_KINDS,
+  alignedAxes,
+  basisOf,
+  hasData,
+  longShare,
+  longShortRatioOf,
+  signedBars,
+  symmetricAxis,
+  type AxisSpec,
+  type BasisPoint,
+  type DerivativesData,
+  type DerivativesKind,
+  type FundingRatePoint,
+  type LongShortPoint,
+  type OpenInterestVolumePoint,
+  type TakerVolumePoint,
+} from './derivatives/derivatives-model.ts'
 export {
   OptionsChain,
   type OptionExpiry,
@@ -447,7 +514,12 @@ export {
   type OrderBookMode,
   type OrderBookProps,
 } from './order-book/order-book.tsx'
-export { DepthChart, type DepthChartLabels, type DepthChartProps } from './depth-chart/depth-chart.tsx'
+export {
+  DepthChart,
+  type DepthChartLabels,
+  type DepthChartProps,
+  type DepthMarker,
+} from './depth-chart/depth-chart.tsx'
 export {
   TradeTape,
   type Trade,
@@ -515,3 +587,199 @@ export {
   type PlanStatus,
   type PlannedRun,
 } from './rate-limit-planner/rate-limit-model.ts'
+// 参照 affectUI 补的第二批（KATANAview #1908）：定时运行、任务队列、花费瀑布。
+export {
+  ScheduledRuns,
+  type ScheduleMove,
+  type ScheduledRunsLabels,
+  type ScheduledRunsProps,
+} from './scheduled-runs/scheduled-runs.tsx'
+export {
+  buildSchedule,
+  canDrop,
+  moveSlot,
+  type PieceKind,
+  type SchedulePiece,
+  type SchedulePin,
+  type ScheduledTask,
+  type Slot as ScheduleSlot,
+} from './scheduled-runs/schedule-model.ts'
+export { AgentQueue, type AgentQueueLabels, type AgentQueueProps } from './agent-queue/agent-queue.tsx'
+export {
+  depthSummary,
+  queueDepth,
+  queueOrder,
+  workerSlots,
+  type QueueJob,
+  type QueueJobStatus,
+} from './agent-queue/queue-model.ts'
+export { CostWaterfall, type CostWaterfallLabels, type CostWaterfallProps } from './cost-waterfall/cost-waterfall.tsx'
+export {
+  costRows,
+  priciestStep,
+  stepTotals,
+  type CostMode,
+  type CostRow,
+  type CostStep,
+  type CostStepKind,
+  type CostStepStatus,
+  type CostTotals,
+} from './cost-waterfall/cost-model.ts'
+// 参照 affectUI 补的第三批（KATANAview #1908）：流程编排、Agent 树、Agent 总览、多角色小组。
+export { FlowBuilder, type FlowBuilderLabels, type FlowBuilderProps } from './flow-builder/flow-builder.tsx'
+export {
+  flowElapsed,
+  flowOrder,
+  insertStep,
+  moveStep,
+  removeStep,
+  type FlowPath,
+  type FlowRun,
+  type FlowSlot,
+  type FlowStep,
+  type FlowStepKind,
+  type FlowStepStatus,
+  type FlowTemplate,
+} from './flow-builder/flow-model.ts'
+export {
+  AgentTree,
+  type AgentBarLabels,
+  type AgentRunLabels,
+  type AgentTreeLabels,
+  type AgentTreeProps,
+} from './agent-tree/agent-tree.tsx'
+export {
+  agentElapsed,
+  agentTotals,
+  branchCost,
+  visibleAgents,
+  type AgentResolution,
+  type AgentRow,
+  type AgentRunStatus,
+  type AgentRunStep,
+  type AgentTotals,
+  type RunAgent,
+} from './agent-tree/agent-tree-model.ts'
+export { AgentFleet, type AgentFleetLabels, type AgentFleetProps } from './agent-fleet/agent-fleet.tsx'
+export { AgentCrew, type AgentCrewLabels, type AgentCrewProps } from './agent-crew/agent-crew.tsx'
+export {
+  crewContextLevel,
+  steerActions,
+  type CrewAgent,
+  type CrewHandoff,
+  type CrewProject,
+  type CrewStatus,
+  type CrewSteer,
+} from './agent-crew/crew-model.ts'
+// 投研三件里的两张表（KATANAview #2395）：财务报表表、同业对比表，是 DataGrid 的预设，跟 DataGrid 同一出口。
+export {
+  StatementTable,
+  type StatementItem,
+  type StatementItemKind,
+  type StatementMode,
+  type StatementPeriod,
+  type StatementTableLabels,
+  type StatementTableProps,
+  type StatementValue,
+  type StatementValues,
+} from '../quant/statement-table.tsx'
+export {
+  CompsTable,
+  type CompsBetter,
+  type CompsMetric,
+  type CompsRow,
+  type CompsTableLabels,
+  type CompsTableProps,
+} from '../quant/comps-table.tsx'
+// Agent 单次运行详情与运行列表（KatanaUI #196）：借 Jamie Merrill 的 Agent workflow / tracker 的信息结构与交互。
+export {
+  AgentRunDetail,
+  type AgentRunDetailLabels,
+  type AgentRunDetailProps,
+  type RunDetailRow,
+  type RunNextAction,
+  type RunQuestion,
+} from './agent-run-detail/agent-run-detail.tsx'
+export {
+  AgentRunList,
+  type AgentRunListLabels,
+  type AgentRunListProps,
+  type RunListGroup,
+  type RunListItem,
+} from './agent-run-list/agent-run-list.tsx'
+export {
+  clampRunProgress,
+  currentRunStep,
+  runHeaderAction,
+  runHeadingLevel,
+  runPercent,
+  runTone,
+  runSegments,
+  runSubHeadingLevel,
+  runStepTone,
+  runTimeLine,
+  type RunHeadingLevel,
+  type RunDetailAction,
+  type RunDetailSection,
+  type RunDetailStatus,
+  type RunDetailStep,
+  type RunDetailStepStatus,
+  type RunSegments,
+  type RunTimeLine,
+} from './agent-run-detail/run-model.ts'
+// KatanaUI #223：规则构建器（WHEN 条件树 + THEN 两段动作，整份是可序列化 JSON）。
+export { RuleBuilder, type RuleBuilderLabels, type RuleBuilderProps } from './rule-builder/rule-builder.tsx'
+export {
+  ruleToText,
+  validateRule,
+  type Rule,
+  type RuleAction,
+  type RuleActionDef,
+  type RuleActionParam,
+  type RuleCondition,
+  type RuleField,
+  type RuleFieldType,
+  type RuleGroup,
+  type RuleInput,
+  type RuleIssue,
+  type RuleIssueCode,
+  type RuleIssuePart,
+  type RuleMode,
+  type RuleNode,
+  type RuleOperator,
+  type RuleOption,
+  type RuleSchema,
+  type RuleTextTemplates,
+  type RuleValue,
+} from './rule-builder/rule-model.ts'
+export {
+  AgentDrawer,
+  initialsOf,
+  type AgentDrawerLabels,
+  type AgentDrawerProps,
+  type AgentDrawerTab,
+  type AgentMetric,
+  type AgentRecentRun,
+} from './agent-drawer/agent-drawer.tsx'
+export { AgentActivity, type AgentActivityProps } from './agent-drawer/agent-activity.tsx'
+export {
+  ACTIVITY_LEVELS,
+  ACTIVITY_PAGE_WEEKS,
+  activityCuts,
+  activityGrid,
+  activityLevel,
+  activityLevelByCuts,
+  activityMax,
+  activityTotal,
+  agentStatusTone,
+  moveActivity,
+  recentFrom,
+  runResultTone,
+  type ActivityCell,
+  type ActivityGridModel,
+  type AgentActivityDay,
+  type AgentRunResult,
+  type AgentStatus,
+  type AgentTone,
+  type AgentTrigger,
+} from './agent-drawer/agent-drawer-model.ts'

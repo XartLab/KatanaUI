@@ -12,6 +12,8 @@
 
 | 属性 | 类型 | 默认 | 说明 |
 | --- | --- | --- | --- |
+| `emptyText / height` | `string · 'fill'` | — | 空状态的标题；填满外框、变矮分三档。 |
+| `loading / loadingText / error / emptyDescription` | `ChartStatusProps` | — | 图表契约的三种状态（#289）：加载 200ms 后才出标记、出错带原始错误与重试；空的标题沿用原有的空文字。 |
 | `points` | `ParamPoint[]` | — | { id, x, y, value }；value 是目标值，没跑出结果传 null。 |
 | `label` | `string` | — | 整张图的读屏名。 |
 | `axes` | `{ x: string; y: string }` | — | 两个参数的名字。 |
@@ -85,6 +87,7 @@ export function ParamScatterUsage() {
 
 ## States
 
+- 图表契约（#289）：loading / error / 空（emptyText）盖在绘图区上；色条换成共用色标图例（两端与中点的数，发散时中点是 0）；悬停或聚焦一个点出 LcdTooltip；height="fill" 时分三档（< 160 不画色标、按钮与「跳到最优」，< 50 只画点）。
 - 点按目标值着色；最优点琥珀环，选中点白环加粗，悬停与聚焦描白边。
 - 点选后读数区写两个参数与目标值；选中的就是最优时再标「最优」。
 - 没有选点时读数区写 idle；没有有效的目标值时不画色条。

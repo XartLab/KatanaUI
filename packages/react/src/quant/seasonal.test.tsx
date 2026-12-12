@@ -206,7 +206,7 @@ describe('SeasonalChart', () => {
     const html = renderToStaticMarkup(<SeasonalChart years={years} labels={labels} />)
     expect(html.match(/data-slot="seasonal-line"/g)?.length).toBe(3)
     expect(html).toMatch(/k-seasonal-line is-bold"[^>]*data-year="2025"/)
-    expect(html.match(/data-slot="seasonal-key"/g)?.length).toBe(3)
+    expect(html.match(/data-slot="chart-legend-item"/g)?.length).toBe(3)
     expect(html.match(/aria-pressed="true"/g)?.length).toBe(3)
     for (const month of MONTHS) expect(html).toContain(`>${month}<`)
   })
@@ -221,12 +221,13 @@ describe('SeasonalChart', () => {
     expect(html).toMatch(/k-seasonal-line is-bold"[^>]*data-year="2024"/)
   })
 
-  it('没有至少两个点的年：画空态', () => {
+  it('没有至少两个点的年：空态盖在照画的网格上（图表契约，#288）', () => {
     const html = renderToStaticMarkup(
       <SeasonalChart years={[{ year: 2025, points: [{ day: 1, pct: 0 }] }]} labels={labels} />,
     )
-    expect(html).toContain('seasonal-empty')
+    expect(html).toContain('data-state="empty"')
     expect(html).toContain('No data')
+    expect(html).not.toContain('data-slot="seasonal-line"')
   })
 
   it('受控 hidden 以它为准（defaultHidden 不管用）', () => {
@@ -241,7 +242,7 @@ describe('SeasonalChart', () => {
 
   it('图例写出每年最后一个点的涨跌幅，位数跟 digits', () => {
     const changes = (html: string) =>
-      [...html.matchAll(/data-slot="seasonal-key-value">([^<]*)</g)].map((match) => match[1])
+      [...html.matchAll(/aria-label="\d{4} ([^"]*)" data-slot="chart-legend-item"/g)].map((match) => match[1])
     expect(changes(renderToStaticMarkup(<SeasonalChart years={years} labels={labels} />))).toEqual([
       '+1.00%',
       '+1.00%',
@@ -265,10 +266,14 @@ describe('SeasonalChart', () => {
     expect(html).not.toContain('seasonal-table')
   })
 
-  it('横轴月初按 366 格摆：3 月 1 日在第 60 格；双数月带 data-even（窄图只留单数月）', () => {
+  it('横轴月初按 366 格摆：3 月 1 日在第 60 格', () => {
     const html = renderToStaticMarkup(<SeasonalChart years={years} labels={labels} />)
     expect(html).toContain(`left:${(60 / 365) * 100}%" data-align="mid">Mar<`)
-    expect(html).toContain('data-even="true">Feb<')
-    expect(html).not.toContain('data-even="true">Mar<')
+  })
+
+  it('图操作在契约变矮里让位：表格视图跟 actionLabels 走，不另起图例', () => {
+    const html = renderToStaticMarkup(<SeasonalChart years={years} labels={labels} actionLabels={actionLabels} />)
+    expect(html.indexOf('data-slot="chart-actions"')).toBeLessThan(html.indexOf('role="slider"'))
+    expect(html).not.toContain('seasonal-key')
   })
 })

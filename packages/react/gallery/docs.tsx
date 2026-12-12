@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+import { phrased } from './phrased'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import {
   CodeBlock,
@@ -7,11 +8,11 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-  SideNav,
   Tabs,
   TabsContent,
   TabsList,
   TabsTrigger,
+  type MotionPreferenceValue,
   type SideNavGroup,
 } from '../src/index'
 import tokensJson from '../src/tokens-json'
@@ -20,7 +21,11 @@ import { PATTERN_GROUPS, PatternPage, patternById } from './patterns'
 import { packageOf, sourceOf } from './source-map'
 import { CopyButton } from './CopyButton'
 import { DocToc } from './DocToc'
+import { NavDrawer } from './NavDrawer'
+import { PageNav } from './PageNav'
+import { SideRail } from './SideRail'
 import { DemoCopyToast } from './pages/demo-copy'
+import { MotionReviewPanel, ReviewRegion, ReviewToggle, useReviewEnabled } from './MotionReview'
 import { CoveragePage } from './coverage'
 import { RENDERING_ID, RenderingPage } from './rendering'
 import { FOUNDATION_PAGES, FOUNDATION_SECTIONS, FoundationPage, isFoundation } from './foundations'
@@ -65,10 +70,32 @@ export const themeFromUrl = (): ThemeName => {
   return THEMES.some((theme) => theme.id === asked) ? asked! : 'graphite'
 }
 
+/**
+ * ?motion=reduce|system|full 写到根节点的 data-motion（不写就是默认 full）。给截图环境用：pixelgate 的整页回归带 ?motion=reduce，
+ * 让 DotField、跑马灯、滚动数字这类 JS 动效件跟 #327 之前一样停在静止态（之前靠系统「减少动态效果」，#327 起默认不跟系统）。
+ */
+export const motionFromUrl = (): MotionPreferenceValue | undefined => {
+  const asked = new URLSearchParams(location.search).get('motion')
+  return asked === 'full' || asked === 'reduce' || asked === 'system' ? asked : undefined
+}
+
 const subscribe = (listener: () => void) => {
   window.addEventListener('hashchange', listener)
   return () => window.removeEventListener('hashchange', listener)
 }
+/** 窄屏（与 gallery.css 的 @media (max-width: 760px) 同一个界）：左栏换成底栏 + 抽屉，两套目录不同时在页上。 */
+const NARROW = '(max-width: 760px)'
+const subscribeNarrow = (listener: () => void) => {
+  const query = matchMedia(NARROW)
+  query.addEventListener('change', listener)
+  return () => query.removeEventListener('change', listener)
+}
+const useNarrow = () =>
+  useSyncExternalStore(
+    subscribeNarrow,
+    () => matchMedia(NARROW).matches,
+    () => false,
+  )
 const currentId = () => location.hash.replace(/^#\/?/, '')
 
 /** 把主题写到根节点与地址上（地址的 ?theme= 让刷新、分享链接都停在同一个主题）。 */
@@ -152,7 +179,7 @@ function DocBody({ page }: { page: DocPage }) {
   return (
     <article className="gal-doc" data-page={page.id}>
       <header className="gal-doc-head">
-        <h1>{page.title}</h1>
+        <h1 {...phrased(page.title)} />
         <p>{page.summary}</p>
         <dl className="gal-doc-meta">
           <div>
@@ -191,7 +218,11 @@ function DocBody({ page }: { page: DocPage }) {
         </div>
         <TabsContent value="examples">
           <section className="gal-preview" data-gallery={page.id} aria-label="预览">
-            {Demo ? <Demo /> : null}
+            {Demo ? (
+              <ReviewRegion>
+                <Demo />
+              </ReviewRegion>
+            ) : null}
           </section>
           <UsageSection page={page} />
         </TabsContent>
@@ -267,37 +298,48 @@ const groupIcon = (id: string) => {
   return Icon ? <Icon aria-hidden /> : undefined
 }
 
+/** 组件页在目录里的一条：名字用页标题（英文名 + 中文名）。 */
+const pageNavItem = (item: DocPage) => {
+  const [name, ...rest] = item.title.split(' ')
+  return {
+    id: item.id,
+    label: (
+      <>
+        {name}
+        {rest.length > 0 ? <span className="gal-nav-cn"> {rest.join(' ').replace(/（[^）]*）/g, '')}</span> : null}
+      </>
+    ),
+    href: `#/${item.id}`,
+    keywords: `${item.id} ${item.title}`,
+  }
+}
+
+/** 跟基础分节同 id 的组件组（decisions：基础那三页选法 + 组件组里的 emphasis-guide）并进那一节，目录里只出一个「设计决策」，组 id 不重复。 */
+const isFoundationSection = (id: string) => FOUNDATION_SECTIONS.some((section) => section.id === id)
+
 const navGroups: readonly SideNavGroup[] = [
   ...FOUNDATION_SECTIONS.map((section) => ({
     id: section.id,
     title: section.title,
     icon: groupIcon(section.id),
-    items: FOUNDATION_PAGES.filter((item) => item.section === section.id).map((item) => ({
-      id: item.id,
-      label: item.title,
-      href: `#/${item.id}`,
-      keywords: item.id,
-    })),
-  })),
-  ...GROUPS.map((group) => ({
-    id: group.id,
-    title: group.title,
-    icon: groupIcon(group.id),
-    items: PAGES.filter((item) => item.group === group.id).map((item) => {
-      const [name, ...rest] = item.title.split(' ')
-      return {
+    items: [
+      ...FOUNDATION_PAGES.filter((item) => item.section === section.id).map((item) => ({
         id: item.id,
-        label: (
-          <>
-            {name}
-            {rest.length > 0 ? <span className="gal-nav-cn"> {rest.join(' ').replace(/（[^）]*）/g, '')}</span> : null}
-          </>
-        ),
+        label: item.title,
         href: `#/${item.id}`,
-        keywords: `${item.id} ${item.title}`,
-      }
-    }),
-  })).filter((group) => group.items.length > 0),
+        keywords: item.id,
+      })),
+      ...PAGES.filter((item) => item.group === section.id).map(pageNavItem),
+    ],
+  })),
+  ...GROUPS.filter((group) => !isFoundationSection(group.id))
+    .map((group) => ({
+      id: group.id,
+      title: group.title,
+      icon: groupIcon(group.id),
+      items: PAGES.filter((item) => item.group === group.id).map(pageNavItem),
+    }))
+    .filter((group) => group.items.length > 0),
   ...PATTERN_GROUPS,
   {
     id: 'overview',
@@ -355,6 +397,9 @@ export function Docs({ theme, onTheme }: { theme: ThemeName; onTheme: (theme: Th
   const onFoundation = isFoundation(id)
   const pattern = patternById(id)
   const [navOpen, setNavOpen] = useState(true)
+  const reviewing = useReviewEnabled()
+  const narrow = useNarrow()
+  const [section, setSection] = useState('')
   const body = useRef<HTMLDivElement>(null)
   // 切页回到顶：侧栏、锚点或上一页的滚动位置都可能把页面带下去，标题会藏到顶栏后面。
   useEffect(() => {
@@ -362,15 +407,24 @@ export function Docs({ theme, onTheme }: { theme: ThemeName; onTheme: (theme: Th
   }, [id])
   const currentNav = onCoverage || onRendering || onFoundation || pattern ? id : shown?.id
   const crumb = currentNav ? crumbOf(currentNav) : null
+  // 整个文档站是浮层的「舞台」（data-overlay-stage，theme/continuity.css）：对话框、抽屉开着时它往后退一点。
+  // 站点跟着窗口滚，缩放中心要落在视口中心而不是整页中间，滚动时把中心写进 --k-stage-origin。
+  const stage = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const place = () => stage.current?.style.setProperty('--k-stage-origin', `50% calc(${window.scrollY}px + 50vh)`)
+    place()
+    window.addEventListener('scroll', place, { passive: true })
+    return () => window.removeEventListener('scroll', place)
+  }, [])
   return (
-    <div className="gal-shell" data-gallery-theme={theme}>
-      {navOpen ? (
+    <div className="gal-shell" data-gallery-theme={theme} data-overlay-stage ref={stage}>
+      {navOpen && !narrow ? (
         <aside className="gal-side">
-          <SideNav
-            aria-label="文档目录"
+          <SideRail
             groups={navGroups}
             current={currentNav}
-            labels={{ search: '搜索组件与文档', empty: '没有匹配的页' }}
+            remember
+            slashFocus
             header={
               <div className="gal-side-head">
                 <button
@@ -413,6 +467,7 @@ export function Docs({ theme, onTheme }: { theme: ThemeName; onTheme: (theme: Th
             </nav>
             <span className="gal-bar-tag">演示数据</span>
           </div>
+          <ReviewToggle />
           <Select value={theme} onValueChange={(next) => onTheme(next)}>
             <SelectTrigger aria-label="主题" className="gal-theme-select">
               <SelectValue />
@@ -444,11 +499,14 @@ export function Docs({ theme, onTheme }: { theme: ThemeName; onTheme: (theme: Th
                 没有「{id}」这一页，从左侧目录里选。
               </p>
             )}
+            <PageNav groups={navGroups} current={currentNav} />
           </div>
-          <DocToc key={id} root={body} />
+          <DocToc key={id} root={body} onActive={setSection} />
         </main>
       </div>
+      {narrow ? <NavDrawer groups={navGroups} current={currentNav} section={section || crumb?.name} /> : null}
       <DemoCopyToast />
+      {reviewing ? <MotionReviewPanel key={id} pageId={id} /> : null}
     </div>
   )
 }

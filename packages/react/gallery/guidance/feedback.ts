@@ -19,6 +19,8 @@ const feedback: GuidanceMap = {
       '等 React.lazy / use()：pending 这个属性不写，Loading 就是 Suspense 边界；按属性在不在判，pending={undefined} 仍是等数据（当没在等），不会切模式。',
       '文档、测试、截图要看某一段：给 phase（loading / slow / timeout）。',
       '撑满面板主体给 fill，骨架行数按高度量；表头已知就传 header。',
+      '骨架出了至少留 500ms（LOADING_MIN_SHOWN_MS）：510ms 到的数据，骨架留到 1000ms 才换成内容；500ms 内到的不出骨架。只管 pending 模式，Suspense 模式的骨架是 React 自己摘的，没有最短停留。出处：kubai Vibe Design Tips 017。',
+      '一个按钮等一次请求（0.3 到 3 秒）不用 Loading，用 Button 的 pending：满 300ms 才出转圈、出了至少留 500ms、字与宽度不变、期间再按无效（见 button 页）。',
     ],
     avoid: [
       '知道进度时用 progress。',
@@ -37,7 +39,7 @@ const feedback: GuidanceMap = {
     use: [
       '卡片、文章、建议队列这类形状复杂的加载占位，内容到了位置不动。',
       '示例数据排出的版面要和真数据同样的行数与控件。',
-      '前 500ms 整块不可见、只占位（连卡片的边框底色也不露），之后才出骨架条；快的请求不闪。',
+      '前 500ms 整块不可见、只占位（连卡片的边框底色也不露），之后才出骨架条；快的请求不闪。骨架条出了至少留 minShown（默认 500ms），数据早到也等满再揭示（kubai Vibe Design Tips 017）。',
     ],
     avoid: ['表格用按行高的 skeleton，图表自己画占位。', '知道进度时用 progress。'],
     a11y: [
@@ -48,12 +50,50 @@ const feedback: GuidanceMap = {
   },
   toast: {
     aliases: ['Snackbar', 'Notification', 'Banner', 'Flash message'],
-    use: ['操作完成、告警触发这类会自己消失的反馈。', '多条提示排在窗口一角。'],
-    avoid: ['要用户处理的事用 dialog 或 alert。', '一直在页面里的说明用 alert。'],
+    use: [
+      '操作完成这类会自己消失的反馈。',
+      '多条提示排在窗口一角。',
+      '能撤销的操作（删画线、删自选、撤单后恢复）先做、再弹一条带「撤销」的 toast（ToastAction）；撤销后把同一条改成「已恢复」，约 1.5 秒后收。动作 toast 至少停 5 秒，指针或焦点在上面时暂停（计时在应用的 toast-queue，包里不计时）；可加 ToastCountdown：16px 的空心环随剩余比例变短，不写秒数。出处：kubai Vibe Design Tips 016。',
+      '收起时高度、上下内边距与跟下一条的间距一起折到 0（--dur-snappy，跟 translate 同一条弹簧，TOAST_EXIT_MS 内播完），剩下的连续补位，摘节点时不跳。',
+    ],
+    avoid: [
+      '要用户处理的事用 dialog 或 alert。',
+      '一直在页面里的说明用 alert。',
+      '不能撤销的事先确认（DeleteButton / AlertDialog），不要事后 toast。',
+      '价格告警这类系统消息是通知，不是 toast（不是人刚做的事）：应进铃下的列表（NotificationBell），toast 只是到达提示。',
+    ],
     a11y: [
-      'ToastViewport 是 role=region，aria-live=assertive，新增的条目立刻被读。',
+      'ToastViewport 是 role=region，aria-live=polite：新增的条目读屏等空了再读，不打断；它一直在页面里，往里插的条目才会被读（只靠动态插进来的 role=status 节点，读屏不一定读）。',
+      'warn、danger 那一条自带 role=alert（插入即打断播报）；neutral、ok 不带，走视口。',
+      'Toast 不抢焦点；「撤销」是普通按钮，Tab 能到，Enter 或空格触发。倒计时环是装饰，aria-hidden，不报剩余秒数。',
       '关闭钮与「全部关掉」的读屏名由调用方传。',
+      '离窗口边 16px；页面上有吸底（或吸顶）固定栏（data-overlay-inset）时停在栏上方（下方）16px，不压住栏（浮层避让，照 vibedesign 026）。',
       '语气（tone）只是色条与图标的颜色，标题里也要写明；说明文字用 ink-2，各主题都过 4.5:1。',
+    ],
+  },
+  'toast-stack': {
+    aliases: ['Stacked toasts', 'Toast queue', 'Sonner', 'Snackbar stack', '叠加吐司', '叠放提示'],
+    use: [
+      '同一时间可能弹出好几条的地方（告警、撤销提示）：收拢时只露最新一条、后面缩小 5%、上移 8px、变淡，最多露 3 层，不把窗口角落占满。',
+      '指针移进或 Tab 进去展开成列表（间距 8px），移出收回；展开时每条的计时暂停，走开后接着剩下的时间。',
+      '横向拖过条宽的 40%，或松手速度 ≥ 500px/s 且已拖开 24px：往那边滑出并关，其余走弹簧补位；不够弹回。数值是看参照的帧估的（待定）。',
+      '「撤销」这类动作钮：条目的 action 带 label 与 result，点了这一条原地换成结果态（默认 ok 语气、绿色色条，停留 2.4 秒），不另弹一条；没有 result 就是点了即关。',
+      '条目表受控（items + onItemsChange）或不受控（ref.push）都行；超过 max（默认 5）最旧的先收。受控时调用方可以在 onItemsChange 里拒绝变更（items 不变就是拒绝），叠放层不会把被拒的变更悄悄带进后面的操作。',
+      '触屏没有悬停：点一下收拢的叠层（点在钮上不算）展开，点叠层外收回；展开时同样暂停计时。',
+      '交互借自 Jamie Merrill 的「Stacked toasts」「Dismissing toasts」（2026-11-24 逐帧看，只借交互）；样子是现有的 Toast 皮肤，不用他的白底配色。',
+    ],
+    avoid: [
+      '要用户处理的事用 dialog 或 alert：提示会自己消失，动作钮只当界面别处已有动作的快捷方式。',
+      '一次只会有一条、也不需要撤销的用单条 Toast（调用方自己管条目表）。',
+    ],
+    a11y: [
+      '区域是 ToastViewport（role=region、aria-live=polite；warn / danger 的条自己带 role=alert），名字 labels.region 由调用方传；aria-relevant 是 "additions text"：结果态换内容只是文本节点的改动，只写 additions 读屏器不会读「已恢复」。不要靠换 key 重挂来触发朗读，那会丢焦点。',
+      '展开不靠指针：Tab 进叠层（:focus-visible）就展开，能 Tab 到每条的动作钮与关闭钮；动作钮读屏名就是钮上的字，关闭钮是 labels.close。',
+      '键盘焦点在条里时计时暂停；关掉有焦点的一条，焦点移到相邻一条的关闭钮，关掉最后一条（或被 max 裁掉）就还给进叠层前拿着焦点的元素（照 lib/opener-focus 的思路）；点动作钮后焦点落到同一条的关闭钮，不丢。Esc 关掉焦点所在的一条。',
+      'prefers-reduced-motion：不缩放、不滑、不接拖动手势，收拢只留最前面一条，只有淡入淡出。',
+      '看不见的层（第 4 层以后；减弱动效下收拢的后面几层）与正在退场的条用 inert，不用 aria-hidden：里面的钮 Tab 不到，也没有「焦点在 aria-hidden 里」。Tab 进叠层落到第一个能聚焦的层，叠层随即展开、inert 撤掉。',
+      '页面不可见（切走标签页）时计时自动暂停，回来接着走，「撤销」的窗口不会在没人看见时过完。',
+      '滑动关只是指针手势的快捷方式，键盘与读屏用户走关闭钮与 Esc，功能不缺。',
     ],
   },
   'copy-toast': {
@@ -75,7 +115,7 @@ const feedback: GuidanceMap = {
     ],
     a11y: [
       '相机钮是普通 button，读屏名与悬停提示是 labels.copyImage；复制时不禁用钮（禁用会丢焦点、挡住重试）。',
-      '结果经 ToastViewport（aria-live=assertive）读出；每次是新插入的节点，同一句也会再读（modern-web-guidance copy-button）。',
+      '结果经 ToastViewport（aria-live=polite）读出，下载与失败两条自带 role=alert；每次是新插入的节点，同一句也会再读（modern-web-guidance copy-button）。',
       '语气不只靠颜色：标题就是结果，原因写在说明里。',
     ],
   },
@@ -102,7 +142,7 @@ const feedback: GuidanceMap = {
     ],
     avoid: ['库存、额度的满格用 meter。', '等待内容区加载用 skeleton。'],
     a11y: [
-      'Radix Progress，role=progressbar，确定态带 aria-valuenow。',
+      'UI SDK Progress，role=progressbar，确定态带 aria-valuenow。',
       '不确定态不带 aria-valuenow。',
       '名字由调用方传 aria-label。',
     ],

@@ -133,7 +133,7 @@ function SymbolRow({ item, query, onSelect }: { item: SymbolSearchItem; query: s
       onSelect={onSelect}
       data-slot="symbol-search-row"
       data-symbol={item.symbol}
-      className="h-11 gap-2.5 rounded-[8px] px-2"
+      className="h-11 gap-2.5 rounded-[var(--radius-overlay)] px-2"
     >
       <SymbolMark symbol={item.symbol} name={item.name} src={item.logo} size="md" />
       <span className="flex min-w-0 flex-1 flex-col justify-center gap-0.5">
@@ -318,8 +318,10 @@ export function SymbolSearch({
               setQuery('')
               inputRef.current?.focus()
             }}
+            // 居中不用 -translate-y-1/2：k-press-flat 按下时写 translate 会顶掉它（同 PasswordInput）。
             className={cn(
-              'absolute top-1/2 right-2 inline-flex size-6 cursor-pointer border-0 bg-transparent p-0 -translate-y-1/2 items-center justify-center rounded-full text-(color:--k-content-secondary-foreground) hover:text-(color:--k-content-primary-foreground)',
+              'k-press-flat',
+              'absolute inset-y-0 right-2 my-auto inline-flex size-6 cursor-pointer border-0 bg-transparent p-0 items-center justify-center rounded-full text-(color:--k-content-secondary-foreground) hover:text-(color:--k-content-primary-foreground)',
               focusRing,
             )}
           >
@@ -391,7 +393,7 @@ export function SymbolSearchDialog({
         data-slot="symbol-search-dialog"
         className={cn(
           'fixed top-[12dvh] left-1/2 flex max-h-[76dvh] w-[min(640px,calc(100vw-24px))] -translate-x-1/2 flex-col overflow-hidden overscroll-contain',
-          'rounded-[14px] border border-(color:--k-overlay-dialog-borderColor) bg-(--k-surface-raised-background) shadow-(--k-overlay-dialog-shadow)',
+          'rounded-[var(--radius-dialog)] border border-(color:--k-overlay-dialog-borderColor) bg-(--k-surface-raised-background) shadow-(--k-overlay-dialog-shadow)',
         )}
       >
         <DialogTitle className="sr-only">{props.labels.title}</DialogTitle>

@@ -57,7 +57,7 @@
 .k-senti-stage i {
   width: 8px;
   height: 8px;
-  border-radius: 2px;
+  border-radius: var(--radius-sm);
 }
 .k-senti-trend {
   display: flex;
@@ -105,4 +105,30 @@
   margin: auto;
   padding: var(--space-6);
   color: var(--k-content-secondary-foreground);
+}
+/* 图表契约（#291）：走势区可扫读（十字线与提示框是共用零件）；加载、空、出错时整块换成一块框，盖层（chart-state）盖在上面，高约等于读数加走势。 */
+.k-senti-plot {
+  outline: none;
+  touch-action: pan-y;
+}
+.k-senti-plot:focus-visible {
+  outline: 1px solid var(--k-focused-outlineColor);
+  outline-offset: 2px;
+}
+.k-senti-frame {
+  position: relative;
+  min-height: 140px;
+}
+/* fill：撑满定高的父容器（看板格子）。走势区 flex 吃掉剩下的高，下限 64px（同不 fill 时）；SVG 的 viewBox 跟着量出来的高走，线宽、阈值文字不被拉伸。 */
+.k-senti[data-fill] {
+  height: 100%;
+  min-height: 0;
+}
+.k-senti[data-fill] .k-senti-trend {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.k-senti[data-fill] .k-senti-plot {
+  flex: 1 1 auto;
+  min-height: 64px;
 }

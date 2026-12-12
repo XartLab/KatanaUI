@@ -6,6 +6,7 @@
 import { animate } from 'motion/react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { cn } from '../../../lib/cn.ts'
+import { exit, hover } from '../../../lib/motion.ts'
 import {
   DEFAULT_COLORS,
   createShaderEngine,
@@ -15,8 +16,6 @@ import {
   type ShaderEngine,
   type TransitionSpec,
 } from './engine.ts'
-
-const MS_PER_SECOND = 1000
 
 export type ShaderTransitionStageProps = {
   /** Content shown after the transition; swapped at the midpoint of the playback. */
@@ -100,15 +99,14 @@ export function ShaderTransitionStage({
     if (engineRef.current === undefined) engineRef.current = createShaderEngine(canvas, spec.fragment)
     const engine = engineRef.current
     if (!engine) {
-      // WebGL 不可用：普通淡入淡出，前半程淡出旧内容，换了再淡入。
-      const half = total / 2 / MS_PER_SECOND
+      // WebGL 不可用：普通淡入淡出，先淡出旧内容（exit），换了再淡入（hover）。时长走令牌，不再按 duration 切半（#356）。
       let stopped = false
-      const out = animate(content, { opacity: 0 }, { duration: half, ease: 'easeIn' })
+      const out = animate(content, { opacity: 0 }, exit)
       // oxlint-disable-next-line typescript/no-floating-promises -- 动画句柄不需要等待
       out.then(() => {
         if (stopped) return
         swap()
-        const back = animate(content, { opacity: 1 }, { duration: half, ease: 'easeOut' })
+        const back = animate(content, { opacity: 1 }, hover)
         playbackRef.current = {
           cancel: () => {
             stopped = true
