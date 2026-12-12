@@ -5,7 +5,7 @@
   "title": "KatanaUI A2UI catalog",
   "description": "KatanaUI components for trading and quant workbenches, plus the layout components of the basic catalog.",
   "catalogId": "https://xartlab.github.io/KatanaUI/a2ui/katana/v1.json",
-  "instructions": "KatanaUI catalog for trading and quant workbenches. Lay out with Row, Column, List, Card and Tabs; show data with the Katana components.\n\n1. Every visible text is yours to write, in the language of the user. Components carry no wording of their own: every label, state word and screen-reader name is a required property.\n2. Components that show numbers (KatanaPnlText, KatanaChangeText, KatanaMetricCard) never calculate or format: send the final text and the raw number.\n3. Bind values that change to the data model with {\"@path\": \"/x\"}; form components write the user input back to the same path.\n4. Buttons and decision cards only dispatch Actions. Never encode an order, a transfer or any trade as anything but an Action: the host receives it and asks the user to confirm.\n5. Links are never opened by a component. Source links are https only and are handed to the host through `onOpenSource`.\n6. A component that has `weight` may only set it when it is a direct child of a Row or Column.",
+  "instructions": "KatanaUI catalog for trading and quant workbenches. Lay out with Row, Column, List, Card and Tabs; show data with the Katana components.\n\n1. Every visible text is yours to write, in the language of the user. Components carry no wording of their own: every label, state word and screen-reader name is a required property.\n2. Components that show numbers (KatanaPnlText, KatanaChangeText, KatanaMetricCard) never calculate or format: send the final text and the raw number.\n3. Bind values that change to the data model with {\"@path\": \"/x\"}; form components write the user input back to the same path.\n4. Buttons and decision cards only dispatch Actions. Never encode an order, a transfer or any trade as anything but an Action: the host receives it and asks the user to confirm.\n5. Links are never opened by a component. Source links are https only and are handed to the host through `onOpenSource`.\n6. A component that has `weight` may only set it when it is a direct child of a Row or Column.\n7. Validation rules go in `@checks` (an array of {condition, message}) on the form components that have it. Keys that start with `@` are protocol fields; the old name `checks` is deprecated.",
   "components": {
     "Row": {
       "type": "object",
@@ -355,7 +355,7 @@
           ],
           "description": "Dispatched when the user presses the button. Orders and other trades must only be requested through here. The host receives the action and decides what to do; the component itself does nothing else."
         },
-        "checks": {
+        "@checks": {
           "type": "array",
           "items": {
             "$ref": "common_types.json#/$defs/CheckRule",
@@ -373,8 +373,7 @@
         "component",
         "label",
         "action"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaTextField": {
       "type": "object",
@@ -452,7 +451,7 @@
           ],
           "description": "When true the field cannot be edited."
         },
-        "checks": {
+        "@checks": {
           "type": "array",
           "items": {
             "$ref": "common_types.json#/$defs/CheckRule",
@@ -469,8 +468,7 @@
       "required": [
         "component",
         "label"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaSelect": {
       "type": "object",
@@ -562,7 +560,7 @@
           ],
           "description": "When true the select cannot be changed."
         },
-        "checks": {
+        "@checks": {
           "type": "array",
           "items": {
             "$ref": "common_types.json#/$defs/CheckRule",
@@ -580,8 +578,7 @@
         "component",
         "label",
         "options"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaSwitch": {
       "type": "object",
@@ -634,7 +631,7 @@
           ],
           "description": "When true the switch cannot be toggled."
         },
-        "checks": {
+        "@checks": {
           "type": "array",
           "items": {
             "$ref": "common_types.json#/$defs/CheckRule",
@@ -652,8 +649,7 @@
         "component",
         "label",
         "value"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaSlider": {
       "type": "object",
@@ -721,7 +717,7 @@
           ],
           "description": "When true the slider cannot be moved."
         },
-        "checks": {
+        "@checks": {
           "type": "array",
           "items": {
             "$ref": "common_types.json#/$defs/CheckRule",
@@ -740,8 +736,7 @@
         "label",
         "max",
         "value"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaDateTimeInput": {
       "type": "object",
@@ -840,7 +835,7 @@
           "additionalProperties": false,
           "description": "The accessible names, all required: the component carries no wording of its own. Write them in the language of the user."
         },
-        "checks": {
+        "@checks": {
           "type": "array",
           "items": {
             "$ref": "common_types.json#/$defs/CheckRule",
@@ -859,8 +854,7 @@
         "label",
         "value",
         "labels"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaPnlText": {
       "type": "object",
@@ -922,8 +916,7 @@
         "component",
         "text",
         "value"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaMetricCard": {
       "type": "object",
@@ -1080,8 +1073,7 @@
         "component",
         "label",
         "value"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaChangeText": {
       "type": "object",
@@ -1125,8 +1117,7 @@
       "required": [
         "component",
         "value"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaSparkline": {
       "type": "object",
@@ -1269,8 +1260,7 @@
         "component",
         "values",
         "label"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaDecisionQueue": {
       "type": "object",
@@ -1797,8 +1787,7 @@
         "component",
         "items",
         "labels"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaHypothesisLedger": {
       "type": "object",
@@ -2230,8 +2219,7 @@
         "component",
         "items",
         "labels"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaAiStatus": {
       "type": "object",
@@ -2312,8 +2300,7 @@
         "component",
         "status",
         "label"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaWebSearch": {
       "type": "object",
@@ -2471,8 +2458,7 @@
         "sources",
         "label",
         "labels"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaDataGrid": {
       "type": "object",
@@ -2890,8 +2876,7 @@
         "label",
         "columns",
         "rows"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaNewsFeed": {
       "type": "object",
@@ -3228,8 +3213,7 @@
         "channels",
         "sources",
         "labels"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaNewsReader": {
       "type": "object",
@@ -3592,8 +3576,7 @@
         "meta",
         "body",
         "labels"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaEventTimeline": {
       "type": "object",
@@ -3956,8 +3939,7 @@
         "session",
         "label",
         "labels"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaStatusBar": {
       "type": "object",
@@ -4260,8 +4242,7 @@
         "component",
         "label",
         "labels"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaSystemMonitor": {
       "type": "object",
@@ -5032,8 +5013,7 @@
         "events",
         "eventKinds",
         "labels"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaEmptyState": {
       "type": "object",
@@ -5127,8 +5107,7 @@
       "required": [
         "component",
         "title"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaTaskList": {
       "type": "object",
@@ -5270,8 +5249,7 @@
         "tasks",
         "label",
         "labels"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaStepPlayer": {
       "type": "object",
@@ -5476,8 +5454,7 @@
         "replayLabel",
         "groupLabel",
         "stepLabel"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaConsensusBlock": {
       "type": "object",
@@ -5729,8 +5706,7 @@
         "verdict",
         "verdictText",
         "stateLabels"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaLimitLadder": {
       "type": "object",
@@ -6085,8 +6061,7 @@
         "component",
         "levels",
         "labels"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaTechnicalRating": {
       "type": "object",
@@ -6447,8 +6422,7 @@
         "component",
         "groups",
         "labels"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaWatchlist": {
       "type": "object",
@@ -6680,8 +6654,7 @@
         "component",
         "rows",
         "labels"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaQuoteTable": {
       "type": "object",
@@ -6945,8 +6918,7 @@
         "component",
         "groups",
         "labels"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaAccordion": {
       "type": "object",
@@ -7012,8 +6984,7 @@
       "required": [
         "component",
         "items"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaPanelFrame": {
       "type": "object",
@@ -7218,8 +7189,7 @@
       "required": [
         "component",
         "heading"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaSplitter": {
       "type": "object",
@@ -7300,8 +7270,7 @@
         "second",
         "label",
         "valueLabel"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaAlert": {
       "type": "object",
@@ -7359,8 +7328,7 @@
       "required": [
         "component",
         "title"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaEquityCurve": {
       "type": "object",
@@ -7871,8 +7839,7 @@
         "name",
         "label",
         "labels"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaSeriesExplorer": {
       "type": "object",
@@ -8491,8 +8458,7 @@
         "kpis",
         "columns",
         "labels"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaSmallMultiples": {
       "type": "object",
@@ -8823,8 +8789,7 @@
         "actionLabels",
         "tableLabel",
         "tableXHead"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaAttributionBars": {
       "type": "object",
@@ -9312,8 +9277,7 @@
         "heads",
         "footer",
         "actionLabels"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaCalendarHeatmap": {
       "type": "object",
@@ -9802,8 +9766,7 @@
         "label",
         "actionLabels",
         "tableHeads"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaHorizonChart": {
       "type": "object",
@@ -10089,8 +10052,7 @@
         "actionLabels",
         "tableLabel",
         "tableXHead"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaBrushChart": {
       "type": "object",
@@ -10494,8 +10456,7 @@
         "actionLabels",
         "tableLabel",
         "tableHead"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaTreemap": {
       "type": "object",
@@ -10705,8 +10666,7 @@
         "items",
         "label",
         "legend"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaMarketHeatmap": {
       "type": "object",
@@ -11287,8 +11247,7 @@
         "sizeBy",
         "colorBy",
         "labels"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaFlowSankey": {
       "type": "object",
@@ -11703,8 +11662,7 @@
         "actionLabels",
         "tableLabel",
         "tableHead"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaParamScatter": {
       "type": "object",
@@ -12179,8 +12137,7 @@
         "actionLabels",
         "tableLabel",
         "tableHead"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaSlopeChart": {
       "type": "object",
@@ -12574,8 +12531,7 @@
         "actionLabels",
         "tableLabel",
         "tableHead"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaRidgeline": {
       "type": "object",
@@ -12872,8 +12828,7 @@
         "actionLabels",
         "tableLabel",
         "tableHead"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaQuantileLayers": {
       "type": "object",
@@ -13234,8 +13189,7 @@
         "xLabels",
         "stats",
         "labels"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaConnectedScatter": {
       "type": "object",
@@ -13598,8 +13552,7 @@
         "actionLabels",
         "tableLabel",
         "tableHead"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaVintageSeries": {
       "type": "object",
@@ -14035,8 +13988,7 @@
         "actionLabels",
         "tableLabel",
         "tableHead"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaUptimeBars": {
       "type": "object",
@@ -14371,8 +14323,7 @@
         "actionLabels",
         "tableLabel",
         "tableHead"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaTransmissionChain": {
       "type": "object",
@@ -14873,8 +14824,7 @@
         "nodes",
         "edges",
         "labels"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaCheckbox": {
       "type": "object",
@@ -14927,7 +14877,7 @@
           ],
           "description": "When true the checkbox cannot be toggled."
         },
-        "checks": {
+        "@checks": {
           "type": "array",
           "items": {
             "$ref": "common_types.json#/$defs/CheckRule",
@@ -14945,8 +14895,7 @@
         "component",
         "label",
         "value"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaToggleGroup": {
       "type": "object",
@@ -15028,8 +14977,7 @@
         "label",
         "options",
         "value"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaMultiSelect": {
       "type": "object",
@@ -15126,8 +15074,7 @@
         "values",
         "empty",
         "separator"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaChipGroup": {
       "type": "object",
@@ -15232,8 +15179,7 @@
         "label",
         "items",
         "value"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaNumberInput": {
       "type": "object",
@@ -15343,7 +15289,7 @@
           ],
           "description": "When true the box cannot be changed."
         },
-        "checks": {
+        "@checks": {
           "type": "array",
           "items": {
             "$ref": "common_types.json#/$defs/CheckRule",
@@ -15361,8 +15307,7 @@
         "component",
         "label",
         "value"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaDecimalField": {
       "type": "object",
@@ -15497,7 +15442,7 @@
           ],
           "description": "When true the text can be selected and copied but not changed."
         },
-        "checks": {
+        "@checks": {
           "type": "array",
           "items": {
             "$ref": "common_types.json#/$defs/CheckRule",
@@ -15516,8 +15461,7 @@
         "label",
         "value",
         "step"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaDateRangePicker": {
       "type": "object",
@@ -15682,7 +15626,7 @@
           "additionalProperties": false,
           "description": "All the texts, all required: the component carries no wording of its own. Write them in the language of the user."
         },
-        "checks": {
+        "@checks": {
           "type": "array",
           "items": {
             "$ref": "common_types.json#/$defs/CheckRule",
@@ -15703,8 +15647,7 @@
         "end",
         "today",
         "labels"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaDurationPicker": {
       "type": "object",
@@ -15835,8 +15778,7 @@
         "hours",
         "minutes",
         "labels"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaCombobox": {
       "type": "object",
@@ -15965,7 +15907,7 @@
           ],
           "description": "When true the combobox cannot be opened."
         },
-        "checks": {
+        "@checks": {
           "type": "array",
           "items": {
             "$ref": "common_types.json#/$defs/CheckRule",
@@ -15987,8 +15929,7 @@
         "placeholder",
         "searchPlaceholder",
         "emptyText"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaPasswordInput": {
       "type": "object",
@@ -16070,7 +16011,7 @@
           ],
           "description": "When true the box cannot be edited."
         },
-        "checks": {
+        "@checks": {
           "type": "array",
           "items": {
             "$ref": "common_types.json#/$defs/CheckRule",
@@ -16089,8 +16030,7 @@
         "label",
         "value",
         "labels"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaToast": {
       "type": "object",
@@ -16218,8 +16158,7 @@
         "component",
         "title",
         "closeLabel"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaCodeBlock": {
       "type": "object",
@@ -16311,8 +16250,7 @@
         "component",
         "code",
         "labels"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaJsonViewer": {
       "type": "object",
@@ -16416,8 +16354,7 @@
         "value",
         "label",
         "labels"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaSymbolMark": {
       "type": "object",
@@ -16482,8 +16419,7 @@
       "required": [
         "component",
         "symbol"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaCommand": {
       "type": "object",
@@ -16653,8 +16589,7 @@
         "placeholder",
         "emptyText",
         "onSelect"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaBadgeGroup": {
       "type": "object",
@@ -16708,8 +16643,7 @@
       "required": [
         "component",
         "items"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaLed": {
       "type": "object",
@@ -16783,8 +16717,7 @@
         "component",
         "tone",
         "label"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaLcd": {
       "type": "object",
@@ -16876,8 +16809,7 @@
         "component",
         "label",
         "value"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaRollingText": {
       "type": "object",
@@ -16930,8 +16862,7 @@
         "component",
         "text",
         "value"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaStatusIcon": {
       "type": "object",
@@ -16983,8 +16914,7 @@
         "component",
         "tone",
         "label"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaProgress": {
       "type": "object",
@@ -17054,8 +16984,7 @@
       "required": [
         "component",
         "label"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaMeter": {
       "type": "object",
@@ -17181,8 +17110,7 @@
         "component",
         "label",
         "value"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaRatingText": {
       "type": "object",
@@ -17233,8 +17161,7 @@
         "component",
         "level",
         "text"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaEstimateBadge": {
       "type": "object",
@@ -17281,8 +17208,7 @@
       "required": [
         "component",
         "label"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaPriceTag": {
       "type": "object",
@@ -17366,8 +17292,7 @@
       "required": [
         "component",
         "last"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaQuoteCard": {
       "type": "object",
@@ -17558,8 +17483,7 @@
         "component",
         "name",
         "last"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaGaugeBar": {
       "type": "object",
@@ -17667,8 +17591,7 @@
         "component",
         "label",
         "value"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaRatingGauge": {
       "type": "object",
@@ -17742,8 +17665,7 @@
         "score",
         "zones",
         "label"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaRangeBar": {
       "type": "object",
@@ -17882,8 +17804,7 @@
         "high",
         "value",
         "label"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaSparkTile": {
       "type": "object",
@@ -18100,8 +18021,7 @@
         "value",
         "series",
         "labels"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaKeyStats": {
       "type": "object",
@@ -18293,8 +18213,7 @@
         "component",
         "title",
         "items"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaPerformanceStrip": {
       "type": "object",
@@ -18442,8 +18361,7 @@
         "component",
         "items",
         "label"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaPeerCards": {
       "type": "object",
@@ -18717,8 +18635,1430 @@
         "component",
         "items",
         "labels"
-      ],
-      "unevaluatedProperties": false
+      ]
+    },
+    "KatanaStatementTable": {
+      "type": "object",
+      "properties": {
+        "component": {
+          "const": "KatanaStatementTable"
+        },
+        "items": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Stable id of the line item; the key in values."
+                  },
+                  "label": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Name of the line item."
+                  },
+                  "parent": {
+                    "type": "string",
+                    "description": "Id of the parent line item; omit for a top-level item."
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "line",
+                      "subtotal",
+                      "total"
+                    ],
+                    "description": "'subtotal' is bold, 'total' is bold with a rule above."
+                  }
+                },
+                "required": [
+                  "id",
+                  "label"
+                ],
+                "additionalProperties": false
+              },
+              "maxItems": 300
+            },
+            {
+              "$ref": "common_types.json#/$defs/DataBinding"
+            }
+          ],
+          "description": "The line items in display order, or {\"@path\": \"/items\"}. A missing parent makes the item top-level."
+        },
+        "periods": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Key of the period in values."
+                  },
+                  "label": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Column head of the period."
+                  }
+                },
+                "required": [
+                  "id",
+                  "label"
+                ],
+                "additionalProperties": false
+              },
+              "maxItems": 80
+            },
+            {
+              "$ref": "common_types.json#/$defs/DataBinding"
+            }
+          ],
+          "description": "The periods from oldest to newest, or {\"@path\": \"/periods\"}."
+        },
+        "values": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": {
+                "type": "object",
+                "additionalProperties": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "value": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "revision": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "note": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "value"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "$ref": "common_types.json#/$defs/DataBinding"
+            }
+          ],
+          "description": "values[itemId][periodId]: a number, null, or {value, revision, note}; revision above 1 marks a restated cell."
+        },
+        "periodsPerYear": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12,
+          "description": "Columns to look back for year-over-year: 4 for quarters, 1 for years."
+        },
+        "valueFormat": {
+          "type": "object",
+          "properties": {
+            "style": {
+              "type": "string",
+              "enum": [
+                "number",
+                "percent",
+                "money",
+                "compact"
+              ],
+              "description": "'number' is plain with thousands separators; 'money' is the same with a unit suffix; 'percent' treats the value as a percentage already (1.5 means 1.50%); 'compact' abbreviates to K, M or B."
+            },
+            "digits": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 8,
+              "description": "Decimal places. Defaults to 2."
+            },
+            "unit": {
+              "type": "string",
+              "maxLength": 12,
+              "description": "Unit written after the number, for example \"USDT\". Ignored for percent."
+            },
+            "signed": {
+              "type": "boolean",
+              "description": "Put + in front of positive values."
+            }
+          },
+          "required": [
+            "style"
+          ],
+          "additionalProperties": false,
+          "description": "How a value is written."
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "value",
+            "yoy",
+            "qoq"
+          ],
+          "description": "Which numbers to show first."
+        },
+        "labels": {
+          "type": "object",
+          "properties": {
+            "table": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Accessible name of the table."
+            },
+            "item": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Head of the line-item column."
+            },
+            "modeGroup": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Accessible name of the value / YoY / QoQ switch."
+            },
+            "value": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Word for raw values."
+            },
+            "yoy": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Word for year-over-year."
+            },
+            "qoq": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Word for quarter-over-quarter."
+            },
+            "collapse": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Name of the collapse button; {item} is the line item."
+            },
+            "expand": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Name of the expand button; {item} is the line item."
+            },
+            "revised": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Hint on a restated cell; {revision} and {note} are replaced."
+            },
+            "empty": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Text when there are no line items."
+            }
+          },
+          "required": [
+            "table",
+            "item",
+            "modeGroup",
+            "value",
+            "yoy",
+            "qoq",
+            "collapse",
+            "expand",
+            "revised",
+            "empty"
+          ],
+          "additionalProperties": false,
+          "description": "All visible words; the table carries none of its own."
+        },
+        "source": {
+          "type": "string",
+          "description": "Source line under the table."
+        },
+        "weight": {
+          "type": "number",
+          "minimum": 0.000001,
+          "description": "Relative share of the free space inside a Row or Column, like CSS flex-grow. Only valid for a direct child of a Row or Column."
+        }
+      },
+      "required": [
+        "component",
+        "items",
+        "periods",
+        "values",
+        "labels"
+      ]
+    },
+    "KatanaCompsTable": {
+      "type": "object",
+      "properties": {
+        "component": {
+          "const": "KatanaCompsTable"
+        },
+        "rows": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "symbol": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Ticker or code."
+                  },
+                  "name": {
+                    "type": "string",
+                    "description": "Company name."
+                  },
+                  "subject": {
+                    "type": "boolean",
+                    "description": "True for the company being analysed: pinned on top, never sorted."
+                  },
+                  "values": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "description": "Metric id → value; null or missing is written as —."
+                  }
+                },
+                "required": [
+                  "id",
+                  "symbol",
+                  "values"
+                ],
+                "additionalProperties": false
+              },
+              "maxItems": 200
+            },
+            {
+              "$ref": "common_types.json#/$defs/DataBinding"
+            }
+          ],
+          "description": "One row per company, or {\"@path\": \"/peers\"}."
+        },
+        "metrics": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Column head."
+              },
+              "sub": {
+                "type": "string",
+                "description": "Small second line of the head, for example TTM."
+              },
+              "group": {
+                "type": "string",
+                "description": "Id of the group tab this column belongs to."
+              },
+              "better": {
+                "type": "string",
+                "enum": [
+                  "higher",
+                  "lower"
+                ],
+                "description": "Which direction is better; omit to show numbers without color."
+              },
+              "format": {
+                "type": "object",
+                "properties": {
+                  "style": {
+                    "type": "string",
+                    "enum": [
+                      "number",
+                      "percent",
+                      "money",
+                      "compact"
+                    ],
+                    "description": "'number' is plain with thousands separators; 'money' is the same with a unit suffix; 'percent' treats the value as a percentage already (1.5 means 1.50%); 'compact' abbreviates to K, M or B."
+                  },
+                  "digits": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 8,
+                    "description": "Decimal places. Defaults to 2."
+                  },
+                  "unit": {
+                    "type": "string",
+                    "maxLength": 12,
+                    "description": "Unit written after the number, for example \"USDT\". Ignored for percent."
+                  },
+                  "signed": {
+                    "type": "boolean",
+                    "description": "Put + in front of positive values."
+                  }
+                },
+                "required": [
+                  "style"
+                ],
+                "additionalProperties": false,
+                "description": "How the metric is written."
+              }
+            },
+            "required": [
+              "id",
+              "label"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 40,
+          "description": "The metric columns in display order."
+        },
+        "groups": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Tab label."
+              }
+            },
+            "required": [
+              "id",
+              "label"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 8,
+          "description": "Group tabs above the table; the first one is selected at start."
+        },
+        "labels": {
+          "type": "object",
+          "properties": {
+            "table": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Accessible name of the table."
+            },
+            "symbol": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Head of the company column."
+            },
+            "groups": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Accessible name of the group tabs."
+            },
+            "median": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Name of the median row."
+            },
+            "mean": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Name of the mean row."
+            },
+            "subject": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Mark written on the subject company row."
+            },
+            "empty": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Text when there are no rows."
+            }
+          },
+          "required": [
+            "table",
+            "symbol",
+            "groups",
+            "median",
+            "mean",
+            "subject",
+            "empty"
+          ],
+          "additionalProperties": false,
+          "description": "All visible words; the table carries none of its own."
+        },
+        "source": {
+          "type": "string",
+          "description": "Source line under the table."
+        },
+        "weight": {
+          "type": "number",
+          "minimum": 0.000001,
+          "description": "Relative share of the free space inside a Row or Column, like CSS flex-grow. Only valid for a direct child of a Row or Column."
+        }
+      },
+      "required": [
+        "component",
+        "rows",
+        "metrics",
+        "labels"
+      ]
+    },
+    "KatanaValuationBand": {
+      "type": "object",
+      "properties": {
+        "component": {
+          "const": "KatanaValuationBand"
+        },
+        "prices": {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "maxItems": 5000,
+          "description": "Prices, one per x position."
+        },
+        "multiples": {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "maxItems": 5000,
+          "description": "The valuation multiple (PE or PB) on the same x positions; negative values are left out."
+        },
+        "quantiles": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "minItems": 1,
+          "maxItems": 9,
+          "description": "Quantile levels from low to high, 0..1. Defaults to 0.1, 0.25, 0.5, 0.75, 0.9."
+        },
+        "xLabels": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 5000,
+          "description": "What each x position is called (its date)."
+        },
+        "priceFormat": {
+          "type": "object",
+          "properties": {
+            "style": {
+              "type": "string",
+              "enum": [
+                "number",
+                "percent",
+                "money",
+                "compact"
+              ],
+              "description": "'number' is plain with thousands separators; 'money' is the same with a unit suffix; 'percent' treats the value as a percentage already (1.5 means 1.50%); 'compact' abbreviates to K, M or B."
+            },
+            "digits": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 8,
+              "description": "Decimal places. Defaults to 2."
+            },
+            "unit": {
+              "type": "string",
+              "maxLength": 12,
+              "description": "Unit written after the number, for example \"USDT\". Ignored for percent."
+            },
+            "signed": {
+              "type": "boolean",
+              "description": "Put + in front of positive values."
+            }
+          },
+          "required": [
+            "style"
+          ],
+          "additionalProperties": false,
+          "description": "How a price is written."
+        },
+        "multipleFormat": {
+          "type": "object",
+          "properties": {
+            "style": {
+              "type": "string",
+              "enum": [
+                "number",
+                "percent",
+                "money",
+                "compact"
+              ],
+              "description": "'number' is plain with thousands separators; 'money' is the same with a unit suffix; 'percent' treats the value as a percentage already (1.5 means 1.50%); 'compact' abbreviates to K, M or B."
+            },
+            "digits": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 8,
+              "description": "Decimal places. Defaults to 2."
+            },
+            "unit": {
+              "type": "string",
+              "maxLength": 12,
+              "description": "Unit written after the number, for example \"USDT\". Ignored for percent."
+            },
+            "signed": {
+              "type": "boolean",
+              "description": "Put + in front of positive values."
+            }
+          },
+          "required": [
+            "style"
+          ],
+          "additionalProperties": false,
+          "description": "How a multiple is written."
+        },
+        "title": {
+          "type": "string",
+          "description": "Title of the chart."
+        },
+        "labels": {
+          "type": "object",
+          "properties": {
+            "chart": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Accessible name of the chart."
+            },
+            "actions": {
+              "type": "object",
+              "properties": {
+                "group": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Accessible name of the group of three buttons at the top right of the chart."
+                },
+                "table": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Name of the button that switches to the table view."
+                },
+                "exportCsv": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Name of the export button."
+                },
+                "fullscreen": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Name of the full screen button."
+                }
+              },
+              "required": [
+                "group",
+                "table",
+                "exportCsv",
+                "fullscreen"
+              ],
+              "additionalProperties": false,
+              "description": "Names of the three chart buttons: table view, export and full screen."
+            },
+            "table": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Accessible name of the table view."
+            },
+            "x": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Head of the first table column."
+            },
+            "price": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Name of the price line."
+            },
+            "multiple": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Name of the multiple, for example PE."
+            },
+            "band": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Name of one band; {q} is the percentile number and {level} the multiple."
+            },
+            "percentile": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Reading of the current percentile; {p} is the percentile number."
+            },
+            "empty": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Text when no usable multiple exists."
+            }
+          },
+          "required": [
+            "chart",
+            "actions",
+            "table",
+            "x",
+            "price",
+            "multiple",
+            "band",
+            "percentile",
+            "empty"
+          ],
+          "additionalProperties": false,
+          "description": "All visible words of the chart; it carries none of its own."
+        },
+        "source": {
+          "type": "string",
+          "description": "One line saying where the numbers come from and when."
+        },
+        "onExport": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "event": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "description": "The name of the action to be dispatched to the agent."
+                    },
+                    "userMessage": {
+                      "$ref": "common_types.json#/$defs/DynamicString",
+                      "description": "Represents a string"
+                    },
+                    "context": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "$ref": "common_types.json#/$defs/DynamicValue",
+                        "description": "A value that can be a literal, a path, or a function call returning any type."
+                      },
+                      "description": "A JSON object containing the key-value pairs for the action context. Values can be literals or paths. Use literal values unless the value must be dynamically bound to the data model. Do NOT use paths for static IDs."
+                    }
+                  },
+                  "required": [
+                    "name"
+                  ],
+                  "additionalProperties": false,
+                  "description": "The event to dispatch to the agent."
+                }
+              },
+              "required": [
+                "event"
+              ],
+              "additionalProperties": false,
+              "description": "Triggers an agent-side event."
+            },
+            {
+              "type": "object",
+              "properties": {
+                "functionCall": {
+                  "$ref": "common_types.json#/$defs/FunctionCall",
+                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                }
+              },
+              "required": [
+                "functionCall"
+              ],
+              "additionalProperties": false,
+              "description": "Executes a renderer or agent-side function."
+            }
+          ],
+          "description": "Dispatched when the user presses export. metadata.extensions.katanaChart carries {label}. Without it no export button is drawn. The host receives the action and decides what to do; the component itself does nothing else."
+        },
+        "onFullscreen": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "event": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "description": "The name of the action to be dispatched to the agent."
+                    },
+                    "userMessage": {
+                      "$ref": "common_types.json#/$defs/DynamicString",
+                      "description": "Represents a string"
+                    },
+                    "context": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "$ref": "common_types.json#/$defs/DynamicValue",
+                        "description": "A value that can be a literal, a path, or a function call returning any type."
+                      },
+                      "description": "A JSON object containing the key-value pairs for the action context. Values can be literals or paths. Use literal values unless the value must be dynamically bound to the data model. Do NOT use paths for static IDs."
+                    }
+                  },
+                  "required": [
+                    "name"
+                  ],
+                  "additionalProperties": false,
+                  "description": "The event to dispatch to the agent."
+                }
+              },
+              "required": [
+                "event"
+              ],
+              "additionalProperties": false,
+              "description": "Triggers an agent-side event."
+            },
+            {
+              "type": "object",
+              "properties": {
+                "functionCall": {
+                  "$ref": "common_types.json#/$defs/FunctionCall",
+                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                }
+              },
+              "required": [
+                "functionCall"
+              ],
+              "additionalProperties": false,
+              "description": "Executes a renderer or agent-side function."
+            }
+          ],
+          "description": "Dispatched when the user presses full screen. metadata.extensions.katanaChart carries {label}. Without it no full screen button is drawn. The host receives the action and decides what to do; the component itself does nothing else."
+        },
+        "weight": {
+          "type": "number",
+          "minimum": 0.000001,
+          "description": "Relative share of the free space inside a Row or Column, like CSS flex-grow. Only valid for a direct child of a Row or Column."
+        }
+      },
+      "required": [
+        "component",
+        "prices",
+        "multiples",
+        "xLabels",
+        "labels"
+      ]
+    },
+    "KatanaCompanyProfile": {
+      "type": "object",
+      "properties": {
+        "component": {
+          "const": "KatanaCompanyProfile"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Company name; heading and accessible name of the card."
+        },
+        "facts": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Stable id of the fact (sector, industry, employees)."
+                  },
+                  "label": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Small grey label of the fact."
+                  },
+                  "value": {
+                    "type": "string",
+                    "description": "The value, already written; omit to draw an em dash."
+                  }
+                },
+                "required": [
+                  "id",
+                  "label"
+                ],
+                "additionalProperties": false
+              },
+              "maxItems": 24
+            },
+            {
+              "$ref": "common_types.json#/$defs/DataBinding"
+            }
+          ],
+          "description": "Facts under the name in reading order, or {\"@path\": \"/facts\"}."
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 8000,
+          "description": "Plain-text company description."
+        },
+        "collapsedLines": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20,
+          "description": "Lines shown before the description is expanded."
+        },
+        "labels": {
+          "type": "object",
+          "properties": {
+            "more": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Text of the expand button."
+            },
+            "less": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Text of the collapse button."
+            },
+            "empty": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Text when there are no facts and no description."
+            }
+          },
+          "required": [
+            "more",
+            "less",
+            "empty"
+          ],
+          "additionalProperties": false,
+          "description": "All visible words of the card."
+        },
+        "source": {
+          "type": "string",
+          "description": "Small line at the bottom (source, as-of date)."
+        },
+        "weight": {
+          "type": "number",
+          "minimum": 0.000001,
+          "description": "Relative share of the free space inside a Row or Column, like CSS flex-grow. Only valid for a direct child of a Row or Column."
+        }
+      },
+      "required": [
+        "component",
+        "name",
+        "labels"
+      ]
+    },
+    "KatanaKpiChart": {
+      "type": "object",
+      "properties": {
+        "component": {
+          "const": "KatanaKpiChart"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Title of the chart."
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Accessible name of the chart."
+        },
+        "value": {
+          "type": "string",
+          "description": "The headline value, already written."
+        },
+        "delta": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Change against the previous period as a percentage (1.5 means +1.50%)."
+        },
+        "labels": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 2000,
+          "description": "What each point is called (its date), in order."
+        },
+        "series": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string",
+                "minLength": 1
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Line name in the legend and tooltip."
+              },
+              "values": {
+                "type": "array",
+                "items": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "maxItems": 2000,
+                "description": "One value per point; null breaks the line."
+              },
+              "format": {
+                "type": "object",
+                "properties": {
+                  "style": {
+                    "type": "string",
+                    "enum": [
+                      "number",
+                      "percent",
+                      "money",
+                      "compact"
+                    ],
+                    "description": "'number' is plain with thousands separators; 'money' is the same with a unit suffix; 'percent' treats the value as a percentage already (1.5 means 1.50%); 'compact' abbreviates to K, M or B."
+                  },
+                  "digits": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 8,
+                    "description": "Decimal places. Defaults to 2."
+                  },
+                  "unit": {
+                    "type": "string",
+                    "maxLength": 12,
+                    "description": "Unit written after the number, for example \"USDT\". Ignored for percent."
+                  },
+                  "signed": {
+                    "type": "boolean",
+                    "description": "Put + in front of positive values."
+                  }
+                },
+                "required": [
+                  "style"
+                ],
+                "additionalProperties": false,
+                "description": "How this line is written in the tooltip."
+              }
+            },
+            "required": [
+              "key",
+              "label",
+              "values"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 8,
+          "description": "The lines."
+        },
+        "scale": {
+          "type": "string",
+          "enum": [
+            "shared",
+            "normalized"
+          ],
+          "description": "'shared' uses one axis; 'normalized' scales each line to the same height."
+        },
+        "format": {
+          "type": "object",
+          "properties": {
+            "style": {
+              "type": "string",
+              "enum": [
+                "number",
+                "percent",
+                "money",
+                "compact"
+              ],
+              "description": "'number' is plain with thousands separators; 'money' is the same with a unit suffix; 'percent' treats the value as a percentage already (1.5 means 1.50%); 'compact' abbreviates to K, M or B."
+            },
+            "digits": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 8,
+              "description": "Decimal places. Defaults to 2."
+            },
+            "unit": {
+              "type": "string",
+              "maxLength": 12,
+              "description": "Unit written after the number, for example \"USDT\". Ignored for percent."
+            },
+            "signed": {
+              "type": "boolean",
+              "description": "Put + in front of positive values."
+            }
+          },
+          "required": [
+            "style"
+          ],
+          "additionalProperties": false,
+          "description": "Default way values are written."
+        },
+        "emptyText": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Text when there is no data."
+        },
+        "footer": {
+          "type": "string",
+          "description": "One line under the chart (source)."
+        },
+        "weight": {
+          "type": "number",
+          "minimum": 0.000001,
+          "description": "Relative share of the free space inside a Row or Column, like CSS flex-grow. Only valid for a direct child of a Row or Column."
+        }
+      },
+      "required": [
+        "component",
+        "title",
+        "label",
+        "labels",
+        "series",
+        "emptyText"
+      ]
+    },
+    "KatanaSeasonalChart": {
+      "type": "object",
+      "properties": {
+        "component": {
+          "const": "KatanaSeasonalChart"
+        },
+        "years": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "year": {
+                "type": "integer"
+              },
+              "points": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "day": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 366,
+                      "description": "Day of the year from 0."
+                    },
+                    "pct": {
+                      "type": "number",
+                      "description": "Change since the start of the year in percent."
+                    }
+                  },
+                  "required": [
+                    "day",
+                    "pct"
+                  ],
+                  "additionalProperties": false
+                },
+                "maxItems": 400
+              }
+            },
+            "required": [
+              "year",
+              "points"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 20,
+          "description": "One entry per year."
+        },
+        "highlight": {
+          "type": "integer",
+          "description": "The year drawn in front."
+        },
+        "digits": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4,
+          "description": "Decimal places of the percentages."
+        },
+        "labels": {
+          "type": "object",
+          "properties": {
+            "chart": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Accessible name of the chart."
+            },
+            "legend": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Accessible name of the year legend."
+            },
+            "months": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 12,
+              "maxItems": 12,
+              "description": "The twelve month names, January first."
+            },
+            "empty": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Text when there are no years."
+            }
+          },
+          "required": [
+            "chart",
+            "legend",
+            "months",
+            "empty"
+          ],
+          "additionalProperties": false,
+          "description": "All visible words of the chart."
+        },
+        "source": {
+          "type": "string",
+          "description": "Source line under the chart."
+        },
+        "weight": {
+          "type": "number",
+          "minimum": 0.000001,
+          "description": "Relative share of the free space inside a Row or Column, like CSS flex-grow. Only valid for a direct child of a Row or Column."
+        }
+      },
+      "required": [
+        "component",
+        "years",
+        "labels"
+      ]
+    },
+    "KatanaDocReader": {
+      "type": "object",
+      "properties": {
+        "component": {
+          "const": "KatanaDocReader"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Title of the document."
+        },
+        "meta": {
+          "type": "string",
+          "description": "One line under the title (date, kind, pages)."
+        },
+        "blocks": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Stable id of the block; the host builds the citation from it."
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "heading",
+                      "paragraph"
+                    ]
+                  },
+                  "text": {
+                    "type": "string",
+                    "maxLength": 20000
+                  },
+                  "level": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 4,
+                    "description": "Heading level, 1 is the top."
+                  }
+                },
+                "required": [
+                  "id",
+                  "kind",
+                  "text"
+                ],
+                "additionalProperties": false
+              },
+              "maxItems": 5000
+            },
+            {
+              "$ref": "common_types.json#/$defs/DataBinding"
+            }
+          ],
+          "description": "Headings and paragraphs in order, or {\"@path\": \"/doc\"}."
+        },
+        "activeId": {
+          "type": "string",
+          "description": "Block to scroll to and mark."
+        },
+        "hideOutline": {
+          "type": "boolean",
+          "description": "Hide the outline in narrow cells."
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 160,
+          "maximum": 2000,
+          "description": "Height in px."
+        },
+        "labels": {
+          "type": "object",
+          "properties": {
+            "reader": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Accessible name of the reader."
+            },
+            "outline": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Accessible name of the outline."
+            },
+            "search": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Label and placeholder of the find box."
+            },
+            "matches": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Match count; {current} and {total} are replaced."
+            },
+            "noMatch": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Text when nothing is found."
+            },
+            "previous": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Name of the previous-match button."
+            },
+            "next": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Name of the next-match button."
+            },
+            "cite": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Name of the cite button."
+            },
+            "empty": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Text when there are no blocks."
+            }
+          },
+          "required": [
+            "reader",
+            "outline",
+            "search",
+            "matches",
+            "noMatch",
+            "previous",
+            "next",
+            "cite",
+            "empty"
+          ],
+          "additionalProperties": false,
+          "description": "All visible words of the reader."
+        },
+        "source": {
+          "type": "string",
+          "description": "Source line."
+        },
+        "onCite": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "event": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "description": "The name of the action to be dispatched to the agent."
+                    },
+                    "userMessage": {
+                      "$ref": "common_types.json#/$defs/DynamicString",
+                      "description": "Represents a string"
+                    },
+                    "context": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "$ref": "common_types.json#/$defs/DynamicValue",
+                        "description": "A value that can be a literal, a path, or a function call returning any type."
+                      },
+                      "description": "A JSON object containing the key-value pairs for the action context. Values can be literals or paths. Use literal values unless the value must be dynamically bound to the data model. Do NOT use paths for static IDs."
+                    }
+                  },
+                  "required": [
+                    "name"
+                  ],
+                  "additionalProperties": false,
+                  "description": "The event to dispatch to the agent."
+                }
+              },
+              "required": [
+                "event"
+              ],
+              "additionalProperties": false,
+              "description": "Triggers an agent-side event."
+            },
+            {
+              "type": "object",
+              "properties": {
+                "functionCall": {
+                  "$ref": "common_types.json#/$defs/FunctionCall",
+                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                }
+              },
+              "required": [
+                "functionCall"
+              ],
+              "additionalProperties": false,
+              "description": "Executes a renderer or agent-side function."
+            }
+          ],
+          "description": "Dispatched when the user cites a paragraph. metadata.extensions.katanaDoc.id carries the block id. The host receives the action and decides what to do; the component itself does nothing else."
+        },
+        "weight": {
+          "type": "number",
+          "minimum": 0.000001,
+          "description": "Relative share of the free space inside a Row or Column, like CSS flex-grow. Only valid for a direct child of a Row or Column."
+        }
+      },
+      "required": [
+        "component",
+        "title",
+        "blocks",
+        "labels"
+      ]
     },
     "KatanaFlowGauges": {
       "type": "object",
@@ -19013,8 +20353,7 @@
         "gauges",
         "label",
         "labels"
-      ],
-      "unevaluatedProperties": false
+      ]
     },
     "KatanaRegimeStrip": {
       "type": "object",
@@ -19248,8 +20587,7 @@
         "segments",
         "label",
         "labels"
-      ],
-      "unevaluatedProperties": false
+      ]
     }
   },
   "functions": {
@@ -19295,7 +20633,7 @@
             },
             "pattern": {
               "type": "string",
-              "description": "The regex pattern to match against."
+              "description": "The regular expression to search for in the value. Uses the A2UI regex dialect: a portable subset of ECMAScript pattern syntax in Unicode mode with no flags. Matching is case-sensitive, '.' excludes line terminators, and '^' and '$' match only at the ends of the value. Backreferences, lookbehind, named groups and '\\p{...}' are not allowed. Patterns longer than 256 code points or that could backtrack catastrophically are rejected."
             }
           },
           "required": [
@@ -19981,6 +21319,27 @@
         },
         {
           "$ref": "#/components/KatanaPeerCards"
+        },
+        {
+          "$ref": "#/components/KatanaStatementTable"
+        },
+        {
+          "$ref": "#/components/KatanaCompsTable"
+        },
+        {
+          "$ref": "#/components/KatanaValuationBand"
+        },
+        {
+          "$ref": "#/components/KatanaCompanyProfile"
+        },
+        {
+          "$ref": "#/components/KatanaKpiChart"
+        },
+        {
+          "$ref": "#/components/KatanaSeasonalChart"
+        },
+        {
+          "$ref": "#/components/KatanaDocReader"
         },
         {
           "$ref": "#/components/KatanaFlowGauges"

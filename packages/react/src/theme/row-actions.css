@@ -16,7 +16,7 @@
   background: linear-gradient(to right, transparent, var(--k-container-primary-background) 12px);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 100ms var(--ease-snappy, ease-out);
+  transition: opacity var(--dur-hover) var(--ease-hover);
 }
 .k-grid-row:hover > .k-row-actions,
 .k-grid-body:focus-visible .k-grid-row.is-cursor > .k-row-actions,

@@ -10,6 +10,7 @@ const SPEC: TransitionSpec = {
   fragment: CHROMA_BLUR_FRAGMENT,
   ease: EASES.quart,
   fadeMs: 90,
+  // motion-ok: 整屏转场展示件，1040ms 是原件节奏（原件 easeOutQuart、1040ms），不走令牌
   duration: 1040,
 }
 

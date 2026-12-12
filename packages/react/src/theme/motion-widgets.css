@@ -1,9 +1,10 @@
 /* SPDX-License-Identifier: MIT */
 /* 改自 SmoothUI 的几件动效件（CountBadge、PowerOffSlide）用到的关键帧：向外扩散的一圈（k-ping）与一道扫过文字的光（k-shimmer）。
-   产品不跟系统的「减少动态效果」（见 motion.css 头部），所以这里不写 prefers-reduced-motion。 */
+   减少动态效果走显式开关 data-motion（tokens.css 的 data-motion 块，默认 full 不跟系统；reduce / system 时弹簧时长退化为 120ms 线性），这里不直接写 prefers-reduced-motion。 */
 
 /* 角标外扩一圈：从原大小放大到 2 倍并淡出，一秒一次。 */
 .k-ping {
+  /* motion-ok: 角标外扩一圈，一秒一次的循环在跑 */
   animation: k-ping 1s cubic-bezier(0, 0, 0.2, 1) infinite;
   opacity: 0.75;
 }
@@ -22,6 +23,7 @@
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+  /* motion-ok: 文字扫光，循环在跑 */
   animation: k-shimmer 2s linear infinite;
 }
 @keyframes k-shimmer {

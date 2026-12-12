@@ -65,7 +65,12 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     const page = await browser.newPage()
     await page.goto(spec.url)
     const states = Object.fromEntries(
-      Object.entries(spec.states).map(([n, steps]) => [n, async (p) => { for (const s of steps) await stepOf(s)(p) }]),
+      Object.entries(spec.states).map(([n, steps]) => [
+        n,
+        async (p) => {
+          for (const s of steps) await stepOf(s)(p)
+        },
+      ]),
     )
     const res = await measureStates(page, { targets: spec.targets, states })
     console.log(JSON.stringify(res.problems, null, 2))

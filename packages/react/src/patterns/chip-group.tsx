@@ -74,7 +74,7 @@ export function ChipGroup({
           value={item.value}
           disabled={item.disabled}
           render={part('button', { state: legacyState.pressed })}
-          className="k-chip"
+          className="k-chip k-press"
         >
           <span>{item.label}</span>
           {item.count !== undefined && <span className="k-chip-count">{item.count}</span>}

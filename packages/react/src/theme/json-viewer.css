@@ -83,7 +83,7 @@
   cursor: pointer;
 }
 .k-json-chevron svg {
-  transition: rotate 0.15s ease-out;
+  transition: rotate var(--dur-snappy) var(--ease-snappy);
 }
 .k-json-row[data-expanded] .k-json-chevron svg {
   rotate: 90deg;

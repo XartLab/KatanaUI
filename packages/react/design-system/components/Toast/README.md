@@ -21,7 +21,7 @@
 | 属性 | 类型 | 默认 | 说明 |
 | --- | --- | --- | --- |
 | `tone` | `Severity` | `'neutral'` | Tone of the color bar and the icon: neutral (default), ok, warn or danger. |
-| `phase` | `ToastPhase` | `'open'` | entering is just inserted (draw one frame, then switch to open so the transition has a start); closing is leaving, and the caller removes the node after TOAST_EXIT_MS. |
+| `phase` | `ToastPhase` | `'open'` | entering is just inserted (draw one frame, then switch to open so the transition has a start); closing is leaving (its height folds so the rest slide into place), and the caller removes the node after TOAST_EXIT_MS. |
 
 ### ToastClose
 

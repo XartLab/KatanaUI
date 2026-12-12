@@ -31,7 +31,7 @@ function Switch({ className, onKeyDown, ...props }: ComponentProps<typeof Switch
         aria-hidden
         className={cn(
           'pointer-events-none absolute inset-x-[3px] inset-y-[5px] rounded-full',
-          'bg-(--k-selectable-track-background) shadow-[inset_0_0_0_1px_var(--k-selectable-track-borderColor)] transition-[background-color,box-shadow] duration-150',
+          'bg-(--k-selectable-track-background) shadow-[inset_0_0_0_1px_var(--k-selectable-track-borderColor)] transition-[background-color,box-shadow] duration-(--dur-hover) ease-(--ease-hover)',
           'group-enabled:group-hover:bg-(--k-selectable-track-background-hover) group-data-[state=checked]:bg-(--k-selectable-bold-background-selected) group-data-[state=checked]:shadow-none',
           'group-data-[state=checked]:group-enabled:group-hover:bg-(--k-selectable-bold-background-selectedHover)',
         )}

@@ -31,7 +31,7 @@ export function ColumnSetTabs({ layout, onLayoutChange, sets, label, children, c
             role="tab"
             aria-selected={set.id === active}
             data-set={set.id}
-            className="k-cset-tab"
+            className="k-cset-tab k-press-flat"
             onClick={() => onLayoutChange(applyColumnSet(layout, set.columns))}
           >
             {set.label}

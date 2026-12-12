@@ -60,6 +60,30 @@ const SENTIMENT_LABELS = {
   empty: '没有情绪数据',
 }
 
+function LateData() {
+  const [arrived, setArrived] = useState(false)
+  return (
+    <Frame heading="情绪周期 · 数据晚到">
+      <button type="button" onClick={() => setArrived((value) => !value)}>
+        {arrived ? '重新等' : '数据到了'}
+      </button>
+      <div style={{ height: 360 }}>
+        <SentimentCycle
+          fill
+          days={arrived ? SENTIMENT_DAYS : []}
+          stages={SENTIMENT_STAGES}
+          metrics={arrived ? SENTIMENT_METRICS : undefined}
+          labels={SENTIMENT_LABELS}
+          thresholds={[
+            { kind: 'point', key: 'cold', value: 25, label: '25' },
+            { kind: 'point', key: 'hot', value: 75, label: '75' },
+          ]}
+        />
+      </div>
+    </Frame>
+  )
+}
+
 export function SentimentCycleDemo() {
   useCnUpdown()
   const [active, setActive] = useState<string | null>(null)
@@ -76,6 +100,26 @@ export function SentimentCycleDemo() {
           onStageSelect={(stage) => setActive(stage?.id ?? null)}
         />
       </Frame>
+      <p className="gal-note">放进定高的看板格子：传 fill，走势区吃掉剩下的高，阈值线标出分档。</p>
+      <Frame heading="情绪周期 · 撑满 360px 的格子">
+        <div style={{ height: 360 }}>
+          <SentimentCycle
+            fill
+            days={SENTIMENT_DAYS}
+            stages={SENTIMENT_STAGES}
+            metrics={SENTIMENT_METRICS}
+            labels={SENTIMENT_LABELS}
+            thresholds={[
+              { kind: 'point', key: 'cold', value: 25, label: '25' },
+              { kind: 'point', key: 'hot', value: 75, label: '75' },
+            ]}
+          />
+        </div>
+      </Frame>
+      <p className="gal-note">
+        数据晚到：先是空态，点按钮数据到了，走势区仍按格子的高量对（阈值线、末点跟曲线对得上）。
+      </p>
+      <LateData />
       <p className="gal-note">没有数据：传空数组，画空态，不放样本。</p>
       <Frame heading="情绪周期 · 空">
         <SentimentCycle days={[]} stages={SENTIMENT_STAGES} labels={SENTIMENT_LABELS} />
@@ -184,11 +228,49 @@ export function BoardStrengthRankDemo() {
       <p className="gal-note" data-testid="board-picked">
         打开：{selected ? `${selected.rank} ${selected.name}` : '没有'}
       </p>
+      <p className="gal-note">
+        行内热力条（trend="heat"，近 12 期一格一期、所有行共用刻度）与可展开明细（renderDetail）：点行或 → 展开，再点或
+        ← 收起，高度走 snappy 弹簧。
+      </p>
+      <div style={{ width: '100%', maxWidth: 640 }} data-testid="board-heat">
+        <BoardStrengthRankHeat />
+      </div>
       <p className="gal-note">只看前三（limit=3）：</p>
       <div style={{ width: '100%', maxWidth: 560 }} data-testid="board-top3">
         <BoardStrengthRankLimit />
       </div>
     </div>
+  )
+}
+
+function BoardStrengthRankHeat() {
+  return (
+    <BoardStrengthRank
+      boards={BOARDS}
+      trend="heat"
+      renderDetail={(board) =>
+        board.limitUps ? (
+          <p className="gal-note">
+            {board.name} 当日 {board.limitUps} 只涨停（示例：明细由调用方画，这里只写一句）。
+          </p>
+        ) : null
+      }
+      labels={{
+        list: '板块强度排名（演示数据，热力条）',
+        columns: {
+          rank: '名次',
+          name: '板块',
+          strength: '强度',
+          trend: '近 12 期',
+          limitUps: '涨停',
+          change: '涨跌幅',
+        },
+        move: { up: (n) => `▲${n}`, down: (n) => `▼${n}`, same: '—', new: '新' },
+        trend: (board) => `${board.name} 近 12 期强度热度`,
+        heatCell: (value, back) => `${back === 0 ? '本期' : `${back} 期前`} · ${value ?? '无数据'}`,
+        empty: '没有板块数据',
+      }}
+    />
   )
 }
 

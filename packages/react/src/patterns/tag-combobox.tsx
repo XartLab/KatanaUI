@@ -8,6 +8,7 @@
 // 焦点一直在输入框：打开、选中、删标签都不抢焦点（行与 × 按下时 preventDefault）；点字段、↓、打字都会开，单靠 Tab 进来不开。
 // 读屏：输入框是 combobox（aria-expanded 随开关、aria-activedescendant 指高亮行、aria-controls 指列表），列表 listbox（aria-multiselectable），
 // 行 option，aria-selected 是「已选」；高亮只看 aria-activedescendant 与 data-active。标签上的 × 是按钮（不进 Tab 序列，键盘走 Backspace 与 ← →），读屏名由 labels.remove 给。
+// 删掉一个标签时后面的标签与输入框平滑补位（#353，照 TaskList：motion 的 layout="position"，snappy 弹簧）。
 // 文案（读屏名、没有结果、播报）都由调用方传，包里不写字。
 import { Check, ChevronDown, X } from 'lucide-react'
 import {
@@ -21,7 +22,9 @@ import {
   type ReactNode,
   type Ref,
 } from 'react'
+import { motion } from 'motion/react'
 import { cn } from '../lib/cn.ts'
+import { snappy } from '../lib/motion.ts'
 import { Popover, PopoverAnchor, PopoverContent } from '../primitives/popover.tsx'
 import {
   filterOptions,
@@ -31,6 +34,9 @@ import {
   toggleId,
   type MatchRange,
 } from './tag-combobox-model.ts'
+
+/** 键盘删标签时补位直接到位。 */
+const INSTANT = { duration: 0 }
 
 export type TagComboboxOption = {
   /** Stable id reported in value. */
@@ -134,6 +140,9 @@ export function TagCombobox({
   const [open, setOpenState] = useState(defaultOpen)
   const [activeState, setActiveState] = useState<string | null>(null)
   const [pickedId, setPickedId] = useState<string | null>(null)
+  // 补位的过渡：键盘（Backspace）删的直接到位，鼠标点 × 删的走 snappy 弹簧（键盘操作不等动画，#353）。
+  const [keyed, setKeyed] = useState(false)
+  const fill = keyed ? INSTANT : snappy
   const [notice, setNotice] = useState('')
   const inputRef = useRef<HTMLInputElement>(null)
   const fieldRef = useRef<HTMLDivElement>(null)
@@ -275,12 +284,16 @@ export function TagCombobox({
           <div
             ref={fieldRef}
             className="k-tagcb-box"
+            onKeyDownCapture={() => setKeyed(true)}
+            onPointerDownCapture={() => setKeyed(false)}
             // 禁用时整框半透明，axe 的对比度检查要靠 aria-disabled 才知道里面的字不用读（输入框自己已 disabled）。
             aria-disabled={disabled ? true : undefined}
             onMouseDown={onFieldMouseDown}
           >
             {tags.map((tag, index) => (
-              <span
+              <motion.span
+                layout="position"
+                transition={fill}
                 key={tag.id}
                 className="k-tagcb-tag"
                 data-tag={tag.id}
@@ -297,16 +310,18 @@ export function TagCombobox({
                   type="button"
                   tabIndex={-1}
                   disabled={disabled}
-                  className="k-tagcb-remove"
+                  className="k-tagcb-remove k-press-flat"
                   aria-label={labels.remove(tag.label)}
                   onMouseDown={(event) => event.preventDefault()}
                   onClick={() => removeTag(index)}
                 >
                   <X aria-hidden="true" />
                 </button>
-              </span>
+              </motion.span>
             ))}
-            <input
+            <motion.input
+              layout="position"
+              transition={fill}
               ref={(node) => {
                 inputRef.current = node
                 if (typeof ref === 'function') ref(node)
@@ -346,7 +361,7 @@ export function TagCombobox({
                 type="button"
                 tabIndex={-1}
                 disabled={disabled}
-                className="k-tagcb-toggle"
+                className="k-tagcb-toggle k-press-flat"
                 aria-label={labels.toggle}
                 onMouseDown={(event) => event.preventDefault()}
                 onClick={() => {
@@ -367,6 +382,8 @@ export function TagCombobox({
           sideOffset={4}
           collisionPadding={8}
           // 焦点一直在输入框：打开不抢、关上不还给别处；点到字段本身不算「点外面」。
+          // UI SDK 的弹层外壳是 role=dialog，要有名字（axe aria-dialog-name）；取与列表同一个名字。
+          aria-label={labels.list ?? label}
           onOpenAutoFocus={(event) => event.preventDefault()}
           onCloseAutoFocus={(event) => event.preventDefault()}
           // Esc 只走输入框自己的逻辑（先收列表、再取消标签选中）：Radix 在 document 捕获阶段先接到 Esc，不拦的话 onOpenChange(false) 会被调两次。
@@ -377,7 +394,7 @@ export function TagCombobox({
             if (fieldRef.current?.contains(event.target as Node)) event.preventDefault()
           }}
           className={cn(
-            'k-tagcb-pop w-[var(--radix-popover-trigger-width)] overflow-hidden rounded-[var(--radius-overlay)] border-(color:--k-overlay-compact-borderColor) p-0 shadow-(--k-overlay-compact-shadow)',
+            'k-tagcb-pop w-[var(--anchor-width)] overflow-hidden rounded-[var(--radius-overlay)] border-(color:--k-overlay-compact-borderColor) p-0 shadow-(--k-overlay-compact-shadow)',
             contentClassName,
           )}
         >

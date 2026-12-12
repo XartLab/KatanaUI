@@ -19,7 +19,7 @@
 | `palette` | `readonly string[]` | `DEFAULT_PALETTE` | Background colors for the paper scraps; defaults to the panel background tokens. |
 | `rotation` | `number` | `8` | Maximum rotation of any scrap, in degrees. |
 | `seed` | `number` | `1` | Seed of the layout: the same seed and text always give the same scraps. |
-| `stagger` | `number` | `0.03` | Delay between one scrap's entrance or wobble and the next, in seconds. |
+| `stagger` | `number` | `STAGGER_S` | Delay between one scrap's entrance or wobble and the next, in seconds. |
 | `text` * | `string` | — | The text to cut into scraps. |
 
 ### createSeededRandom

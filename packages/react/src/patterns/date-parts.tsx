@@ -21,20 +21,24 @@ import { DateInputSegment } from '@ui-sdk/react/date-input'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useMemo, useRef, type ComponentProps, type KeyboardEvent } from 'react'
 import { cn } from '../lib/cn.ts'
+import { useCalendarEvents, type CalendarEventProps } from './calendar-events.tsx'
 
 /** 两个翻页钮的读屏名（包里不带文字，调用方按界面语言给）。 */
 export type MonthCalendarLabels = { previousMonth: string; nextMonth: string }
 
 type CalendarOptions = Omit<ComponentProps<typeof UiCalendar>, 'children' | 'className' | 'locale' | 'months'>
 
-export type MonthCalendarProps = CalendarOptions & {
-  /** BCP 47 语言：月份名、星期头、日期读屏名。 */
-  locale: string
-  labels: MonthCalendarLabels
-  /** 并排几个月（默认 1；双月时翻页按整页翻，格子放进 .k-rcal-months）。 */
-  months?: number
-  className?: string
-}
+export type MonthCalendarProps = CalendarOptions &
+  CalendarEventProps & {
+    /** BCP 47 语言：月份名、星期头、日期读屏名。 */
+    locale: string
+    labels: MonthCalendarLabels
+    /** 并排几个月（默认 1；双月时翻页按整页翻，格子放进 .k-rcal-months）。 */
+    months?: number
+    /** 鼠标进某一格时报它的日期，离开格子区报 null（UI SDK 的悬停预览不对外，日期区间脚上的状态字要它）。 */
+    onHoverDay?: (date: string | null) => void
+    className?: string
+  }
 
 /** 日格里的数字：本地数字、不带「日」字（UI SDK 的默认文字在中文里是「16日」，我们原来只画数字）。 */
 const dayText = (date: string, locale: string) => new Intl.NumberFormat(locale).format(Number(date.slice(8)))
@@ -48,7 +52,19 @@ function monthEdge(day: string, edge: 'Home' | 'End', min?: string, max?: string
 }
 
 /** 头（上一月 / 标题 / 下一月）加一到两个月的格子，类名同 DateTimeInput 弹层里的日历。 */
-export function MonthCalendar({ labels, locale, months = 1, className, ...options }: MonthCalendarProps) {
+export function MonthCalendar({
+  labels,
+  locale,
+  months = 1,
+  onHoverDay,
+  events,
+  insight,
+  className,
+  ...options
+}: MonthCalendarProps) {
+  // 事件点与洞察（#226，calendar-events.tsx）：读数行在没有悬停、聚焦时读选中的日子（区间读起点）。
+  const picked = Array.isArray(options.value) ? (options.value[0] ?? null) : (options.value ?? null)
+  const view = useCalendarEvents({ events, insight, locale, selected: typeof picked === 'string' ? picked : null })
   // Home / End：迁移前（react-aria）到当月第一天 / 最后一天；UI SDK 默认是周首 / 周尾，键盘手感跟迁移前，所以接管。
   const own = useMemo(() => createCalendarController(), [])
   const controller = options.controller ?? own
@@ -78,7 +94,12 @@ export function MonthCalendar({ labels, locale, months = 1, className, ...option
     controller.focus(monthEdge(date, event.key, options.min, options.max))
   }
   const grids = Array.from({ length: months }, (_, offset) => (
-    <CalendarGrid key={offset} offset={offset} className="k-cal-grid">
+    <CalendarGrid
+      key={offset}
+      offset={offset}
+      className="k-cal-grid"
+      onPointerLeave={onHoverDay && (() => onHoverDay(null))}
+    >
       <CalendarWeekdays>{(index) => <CalendarWeekday index={index} />}</CalendarWeekdays>
       <CalendarWeeks>
         {(cell) => (
@@ -88,18 +109,45 @@ export function MonthCalendar({ labels, locale, months = 1, className, ...option
             onKeyDown={dayKeys(cell.date)}
             // 迁移前（react-aria）的属性名：区间两端 data-selection-start / end、邻月 data-outside-month；UI SDK 叫 data-range-start / end、data-outside，两套都写。
             render={(props) => {
-              const attrs = props as Record<string, unknown>
+              const own = props as ComponentProps<'td'> & Record<string, unknown>
+              const extra = view.cellProps(
+                cell.date,
+                own['aria-describedby'] as string | undefined,
+              ) as ComponentProps<'td'>
               return (
                 <td
-                  {...(props as ComponentProps<'td'>)}
-                  data-selection-start={attrs['data-range-start']}
-                  data-selection-end={attrs['data-range-end']}
-                  data-outside-month={attrs['data-outside']}
+                  {...own}
+                  {...extra}
+                  onPointerEnter={(event) => {
+                    own.onPointerEnter?.(event)
+                    extra.onPointerEnter?.(event)
+                    onHoverDay?.(cell.date)
+                  }}
+                  onPointerLeave={(event) => {
+                    own.onPointerLeave?.(event)
+                    extra.onPointerLeave?.(event)
+                  }}
+                  onFocus={(event) => {
+                    own.onFocus?.(event)
+                    extra.onFocus?.(event)
+                  }}
+                  onBlur={(event) => {
+                    own.onBlur?.(event)
+                    extra.onBlur?.(event)
+                  }}
+                  data-selection-start={own['data-range-start']}
+                  data-selection-end={own['data-range-end']}
+                  data-outside-month={own['data-outside']}
                 />
               )
             }}
           >
-            {() => dayText(cell.date, locale)}
+            {() => (
+              <>
+                {dayText(cell.date, locale)}
+                {view.content(cell.date)}
+              </>
+            )}
           </CalendarDay>
         )}
       </CalendarWeeks>
@@ -130,6 +178,7 @@ export function MonthCalendar({ labels, locale, months = 1, className, ...option
         </CalendarNext>
       </header>
       {months > 1 ? <div className="k-rcal-months">{grids}</div> : grids}
+      {view.foot}
     </UiCalendar>
   )
 }

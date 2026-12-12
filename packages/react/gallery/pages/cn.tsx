@@ -23,6 +23,7 @@ import {
   type ThemeCardData,
   type TimelineItem,
 } from '../../src/cn/index.ts'
+import { EmphasisProvider } from '../../src/index.ts'
 import { Cell, Row } from './parts.tsx'
 
 // A 股件包（#110）的文档页演示。所有数据都是示例（页上写明），不是行情。
@@ -474,6 +475,29 @@ export function SentimentGaugeDemo() {
           <SentimentGauge score={null} reason="示例：评分数据没到" />
         </div>
       </Row>
+      <p className="gal-note">
+        hero 分量（EmphasisProvider value="hero"）、往日刻度（history，越早越淡）与小读数（readouts），A
+        股分析格子模式页的用法：
+      </p>
+      <div className="gal-wide" data-testid="sentiment-hero" style={{ maxWidth: 320 }}>
+        <EmphasisProvider value="hero">
+          <SentimentGauge
+            score={62}
+            history={[
+              { label: '11-29', score: 31 },
+              { label: '12-02', score: 38 },
+              { label: '12-03', score: 45 },
+              { label: '12-04', score: 57 },
+            ]}
+            historyLabel="往日情绪分：11-29 31、12-02 38、12-03 45、12-04 57"
+            readouts={[
+              { id: 'loss', label: '大面', value: 12, unit: '家', tone: 'down' },
+              { id: 'gain', label: '大肉', value: 47, unit: '家', tone: 'up' },
+              { id: 'height', label: '压力高度', value: 5, unit: '板' },
+            ]}
+          />
+        </EmphasisProvider>
+      </div>
     </>
   )
 }

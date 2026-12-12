@@ -1,0 +1,15 @@
+@katana-ui/dots
+Copyright (c) 2026 Curry
+
+本包按 MIT 许可证发布（见 LICENSE）。版权行待用户确认署名（#1876，与 @katana-ui/react 一致）。
+This package is licensed under the MIT License (see LICENSE).
+
+思路来源 / Inspiration:
+- Dots Engine（https://dotsengine.dev ，Dobroslav Radosavljevič）：只读了公开页面（首页、文档目录、Playground 的控件名、registry 目录），
+  学「一个引擎、图案 × 布局 × 点形、预设、文档站与 Playground 的组织」。没有读也没有拷贝它的源码；本包代码与公式为原创。
+  Only its public pages were read (structure and names). No source code was read or copied.
+
+第三方 / Third-party:
+1. SmoothUI arcade-pixel 的 5×7 字形表（https://github.com/educlopez/smoothui ，MIT，Copyright (c) 2024 Eduardo Calvo）
+   拷贝在 src/font.ts（与 @katana-ui/react 的 ArcadePixel 同一份）；+ % / $ # ( ) < > = 几个字形是本包补的。
+   Vendored in src/font.ts. Licence: MIT.
