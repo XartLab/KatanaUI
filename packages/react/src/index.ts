@@ -296,6 +296,15 @@ export { DotMatrix, DOT_PITCH, DOT_SIZE } from './katana/dot-matrix.tsx'
 export { ARCADE_SPRITES, ArcadePixel, type ArcadePixelAnimate, type ArcadePixelProps } from './katana/arcade-pixel.tsx'
 export { Lcd, type LcdTone } from './katana/lcd.tsx'
 export { Led, LINK_GROUPS, type LedState, type LinkGroup } from './katana/led.tsx'
+export {
+  FreshnessBadge,
+  FRESHNESS_STATES,
+  freshnessTone,
+  type FreshnessBadgeProps,
+  type FreshnessDetail,
+  type FreshnessState,
+} from './katana/freshness-badge.tsx'
+export { NOW_TICK_MS, useNow } from './lib/use-now.ts'
 // 状态语气（G0 定义在 lib/severity.ts，G3 起 Led、StatusIcon、Toast、Tag、Lcd 的 tone 用它）：只导出类型。
 export type { Severity, SeverityExt } from './lib/severity.ts'
 export { Tag, type TagProps, type TagSize } from './katana/tag.tsx'
@@ -803,6 +812,7 @@ export {
   navigationMenuTriggerClass,
 } from './primitives/navigation-menu.tsx'
 export { Pagination, buildPageRange, type PaginationLabels, type PaginationProps } from './primitives/pagination.tsx'
+export { SequenceNav, sequenceAt, type SequenceNavLabels, type SequenceNavProps } from './primitives/sequence-nav.tsx'
 export {
   AnimatedFileUpload,
   formatBytes,

@@ -2,7 +2,7 @@
 import { CnFunction } from "cn";
 import { CSSProperties, ComponentProps, ElementType, HTMLAttributes, KeyboardEvent as KeyboardEvent$1, PointerEvent as PointerEvent$1, ReactElement, ReactNode, Ref, RefObject } from "react";
 import { Accordion as Accordion$1, AccordionItem as AccordionItem$1, AccordionPanel, AccordionTrigger as AccordionTrigger$1 } from "@ui-sdk/react/accordion";
-import { Severity } from "./rating-text.js";
+import { Severity, SeverityExt } from "./rating-text.js";
 import { AlertDialog as AlertDialog$1, ContextMenu as ContextMenu$1, Dialog as Dialog$1, DropdownMenu as DropdownMenu$1, HoverCard as HoverCard$1, Menubar as Menubar$1, NavigationMenu as NavigationMenu$1, Popover as Popover$1, Select as Select$1, Slider as Slider$1, ToggleGroup as ToggleGroup$1, Tooltip as Tooltip$1 } from "radix-ui";
 import { VariantProps } from "class-variance-authority";
 import { Checkbox as Checkbox$1 } from "@ui-sdk/react/checkbox";
@@ -1342,6 +1342,52 @@ export declare function Lcd({ label, value, inline, fill, tone, note }: {
   /** A 10px line under the number (unit, basis); do not put a second value here. */
   note?: string;
 }): import("react").JSX.Element;
+/** Freshness of a data source: live, delayed, stalled, closed (market closed, last data of the session) or waiting (nothing received yet). */
+export type FreshnessState = 'live' | 'delayed' | 'stalled' | 'closed' | 'waiting';
+/** All freshness states, from best to worst, then the two that are not judged (closed, waiting). */
+export declare const FRESHNESS_STATES: readonly FreshnessState[];
+/** The light's tone for a state: live ok (green), delayed warn (yellow), stalled danger (red); closed and waiting are unlit. */
+export declare const freshnessTone: (state: FreshnessState) => SeverityExt;
+/** One "name value" row in the hover card. */
+export type FreshnessDetail = {
+  label: string;
+  value: string;
+};
+export type FreshnessBadgeProps = {
+  /** Freshness state; the caller decides the thresholds (how old counts as delayed or stalled). */
+  state: FreshnessState;
+  /** Text of the state (Live, Delayed, Stalled, Closed, Waiting for data); also the light's accessible name. */
+  status: string;
+  /** The reading on the badge, e.g. "3s ago". Omit it (no data yet, or closed) and the badge shows the status text. */
+  reading?: string;
+  /** Rows of the hover card: source, refresh period, last success, last error. */
+  details?: readonly FreshnessDetail[];
+  /** Click, Enter or Space asks the caller to fetch again. Omit for sources that cannot be refetched: the badge is then aria-disabled but still focusable, so the card can be read. */
+  onReload?: () => void;
+  /** Hint shown at the bottom of the card and read after the state, e.g. "Click to refetch"; only used with onReload. */
+  reloadHint?: string;
+  /**
+   * Short form of the reading for narrow places, e.g. "59s". When the full reading does not fit, the badge shows this instead;
+   * if this does not fit either (or is not given), only the light is left. The full reading stays in the accessible name and the card.
+   */
+  compactText?: string;
+  /** Accessible name of the badge; defaults to status, reading and reloadHint joined by ", ". */
+  label?: string;
+  /** Extra classes for the root element. */
+  className?: string;
+};
+/** A freshness light plus a reading; hover or focus shows the details, click refetches. */
+export declare function FreshnessBadge({ state, status, reading, details, onReload, reloadHint, compactText, label, className }: FreshnessBadgeProps): import("react").JSX.Element;
+/** 默认一秒一格：读数写到秒（「3 秒前」）。 */
+export declare const NOW_TICK_MS = 1000;
+/**
+ * The current time (epoch ms), re-read every `intervalMs` (default 1000) on the interval's boundaries; only the component that calls it re-renders.
+ * Pauses while the tab is hidden and ticks once as soon as it is visible again.
+ * `clock` reads the time (default `Date.now`); pass the data source's clock when tests move time. It may be an inline function.
+ *
+ * 每隔 intervalMs 读一次「现在」，跳点落在 intervalMs 的整数倍上；标签页隐藏时停，回来马上走一格。clock 可以每次渲染都是新函数（不会重置计时）。
+ */
+export declare function useNow(intervalMs?: number, clock?: () => number): number;
 /** Size of a tag: sm is the micro superscript size, md the caption size. */
 export type TagSize = 'sm' | 'md';
 export type TagProps = ComponentProps<'span'> & {
@@ -5427,6 +5473,38 @@ export type PaginationProps = {
   className?: string;
 };
 export declare function Pagination({ page, totalPages, onPageChange, siblings, labels, className }: PaginationProps): import("react").JSX.Element;
+export type SequenceNavLabels = {
+  /** What screen readers call the navigation, e.g. 'Switch symbols in "Watchlist"'. */
+  nav: string;
+  /** Accessible name of the previous button. */
+  previous: string;
+  /** Accessible name of the next button. */
+  next: string;
+  /** The visible count; position is null when the current item is not in the sequence (or the sequence is empty). */
+  count: (position: number | null, total: number) => string;
+  /** Tooltip of the previous button, e.g. "Previous ([)"; defaults to `previous`. */
+  previousHint?: string;
+  /** Tooltip of the next button; defaults to `next`. */
+  nextHint?: string;
+};
+export type SequenceNavProps = {
+  /** Current position, counting from 1; null (or anything outside 1..total) means the current item is not in the sequence. */
+  position: number | null;
+  /** How many items the sequence has. */
+  total: number;
+  /** Called with the position the user moved to (always within 1..total). */
+  onChange: (position: number) => void;
+  /** Name of the sequence shown on the left (the list name); truncated with a tooltip when it does not fit. */
+  name?: string;
+  /** All visible and spoken text (required). */
+  labels: SequenceNavLabels;
+  /** Extra classes for the root element. */
+  className?: string;
+};
+/** Where position sits in 1..total, or null when it is outside (including an empty sequence). */
+export declare function sequenceAt(position: number | null, total: number): number | null;
+/** "List name ‹ n / N ›": steps through an ordered sequence and stops at both ends (no wrap-around). */
+export declare function SequenceNav({ position, total, onChange, name, labels, className }: SequenceNavProps): import("react").JSX.Element;
 export type FileUploadLabels = {
   /** Accessible name of the whole drop zone. */
   zone: string;
