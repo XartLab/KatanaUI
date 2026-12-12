@@ -183,6 +183,23 @@ const quant: GuidanceMap = {
       '涨跌色只上变化后的数字，前后值都写在文字里。',
     ],
   },
+  'radar-chart': {
+    aliases: ['Radar chart', 'Spider chart', 'Web chart', 'Star plot', '情绪雷达'],
+    use: [
+      '几个同为 0–100 的子分一起看（情绪的六个维度、策略的多项评分），中心写总分。',
+      '跟昨日或 N 日均值比形状：对照多边形是虚线，不填色。',
+    ],
+    avoid: [
+      '轴多于 8 根改用条形或表格。',
+      '量纲不同的数先归一到同一个 0–max 再放。',
+      '高频刷新的面不加过渡动画：数变了直接重画。',
+    ],
+    a11y: [
+      '每根轴是一个带整句名的 role=img，方向键在轴间走，聚焦即读。',
+      '读数直接写在轴名下，不靠悬停；缺数写「—」，多边形断开，不靠颜色区分。',
+      '窄格的条形读数每行带同一句读屏文字；给了表格视图的标签就有表格视图。',
+    ],
+  },
   'connected-scatter': {
     aliases: ['Connected scatterplot', 'Trajectory plot', 'Path plot', 'Style drift chart'],
     use: ['看策略的波动与收益按月的路径。', '风格漂移、因子暴露随时间的移动。'],
@@ -221,6 +238,40 @@ const quant: GuidanceMap = {
       '用 table 语义，列头与行头可被读屏关联；每格仍写数字。',
       '周视图格子窄只留颜色，数字在读数区与 title 里；格可聚焦，方向键走。',
       '颜色是辅助：涨跌也写正负号（由 formatPercent 定）。',
+    ],
+  },
+  'statement-table': {
+    aliases: ['Financial statements', 'Income statement', 'Fundamentals table', 'FA'],
+    use: ['看一家公司三张报表的科目在各期的值与变化率。', '查某一期的数有没有更正过。'],
+    avoid: ['几家公司横向比用 comps-table。', '只看一两个指标的走势用 series-explorer 或 sparkline。'],
+    a11y: [
+      '表按 treegrid 读：行带 aria-level，父科目行带 aria-expanded；科目格是 rowheader。',
+      '折叠钮是 button，读屏名写「收起 / 展开 + 科目名」。',
+      '更正标记有读屏名（第几版），不只靠一个小点。',
+    ],
+  },
+  'comps-table': {
+    aliases: ['Comparable companies', 'Comps', 'Peer comparison', 'Relative valuation', 'RV'],
+    use: ['把一家公司放进同业里比估值、增长、盈利。', '看本公司在哪几个指标上明显高于或低于同业中位数。'],
+    avoid: ['一家公司多期比较用 statement-table。', '只想看同业的价格涨跌用 peer-cards。'],
+    a11y: [
+      '本公司行写「本公司」文字，不只靠竖线。',
+      '底色是辅助：每格仍写原数；表尾中位数、均值是独立的行。',
+      '列集页签是 tablist，键盘可走。',
+    ],
+  },
+  'valuation-band': {
+    aliases: ['PE band', 'PB band', 'Valuation band', 'Historical multiple band'],
+    use: ['看当前价格在历史估值区间里的位置。', '看历史上价格在哪个估值档位附近反转。'],
+    avoid: [
+      '估值倍数本身的走势用 series-explorer。',
+      '多家公司比当前估值用 comps-table。',
+      '要看估值倍数（或任意序列）本身在自己历史里的分位，用 PercentileBand：它画序列本身、背后是自身历史分位；本件画价格线、背后是 PE / PB 倍数折出来的价格带。',
+    ],
+    a11y: [
+      '图是 slider，← → 扫读，读数里写价格、倍数与各带价位。',
+      '当前分位写成文字（「当前分位 P63」），不只靠位置。',
+      '图右上有「表格视图」。',
     ],
   },
   'param-surface-heatmap': {
@@ -286,6 +337,33 @@ const quant: GuidanceMap = {
       '图头有「表格视图」。',
       '十字线是 role="slider"，有读屏名与 aria-valuenow。',
       '修订柱带符号与数，空心点、灰点各有图例，不只靠颜色。',
+    ],
+  },
+  'seasonal-chart': {
+    aliases: ['Seasonals', 'Seasonal chart', 'Year-over-year overlay', '季节性'],
+    use: [
+      '看一个品种每年同一段时间通常怎么走、今年走到哪了：各年同期叠在一张图上。',
+      '横轴是 366 格日历：1 月 1 日第 0 格，2 月 29 日第 59 格（平年空着），3 月 1 日总是第 60 格，12 月 31 日总是第 365 格，同一个日期每年同一格。',
+      '纵轴是相对年初基准的涨跌幅：基准是上一年最后一个收盘价（年初至今的通常算法），数据里没有上一年才用这一年第一个价。',
+      '#147 起基准由「这一年第一个价」改成「上一年最后一个收盘价」：同一份数据，有上一年的年份每个点的涨跌幅都会变（今年第一个点不再是 0）。',
+      '最新一年（或 highlight 指定的年）2px 实线，其余年 1.25px、60% 不透明度；颜色按年份在完整列表里的次序取 series-*，关掉一年不让其余换色。',
+      '图例是图表契约的共用图例：每个年份开关的名字写「年份 涨跌幅」，涨跌幅是这一年最后一个点（往年是全年，今年是至今）；关掉的年色块变空心，线不画，纵轴按剩下的年重算，最后一年关不掉；Alt 加点只看这一年。',
+      '读数：往年最后一个点之后沿用到 12 月 31 日，今年过了最后一个点写「—」。',
+      '给了 actionLabels 右上画共用的图操作；「表格视图」每月一行、每个看得见的年一列，写这个月最后一个点的涨跌幅，没到的月写「—」。',
+      '图例状态要放在调用方（几张图同步、存进链接）时传 hidden 与 onHiddenChange；不传是内部状态，起始隐去用 defaultHidden。',
+      '窄面板：图例照契约 auto 从右侧挪到下方，月份字放不下就隔几个写一个（按最长的月名量）；height="fill" 变矮时先收图例与图操作。',
+    ],
+    avoid: [
+      '看一段连续的走势用 brush-chart 或 series-explorer，不要按年拆开。',
+      '只有一两年数据时季节性没有意义，用普通折线。',
+      '季节性是历史统计，不要写成预测或买卖建议。',
+    ],
+    a11y: [
+      '图是 role="slider"：aria-valuenow 是第几格（0–365），aria-valuetext 写「月 日」和每一年的涨跌幅，没有数的年写「—」。',
+      '键盘：← / → 一天，Shift 三天，PageUp / PageDown 上一个 / 下一个月初，Home / End 年头年尾，Esc 清掉；没选中时第一下 ← / → 落在今年最后一个点。',
+      '年份开关用 aria-pressed 报开关，按钮名是「年份 涨跌幅」。',
+      '加粗的年除了颜色还有线宽，各年靠图例与读数里的年份分辨，不只靠颜色。',
+      '「表格视图」按钮用 aria-pressed 报开关；表是可聚焦的滚动区，读屏名是 tableLabel（没给用 labels.chart）。',
     ],
   },
 }

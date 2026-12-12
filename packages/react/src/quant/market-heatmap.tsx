@@ -234,7 +234,7 @@ export function MarketHeatmap({
           </dl>
           {showGroups && drill !== null ? (
             <nav className="k-mheat-crumb" data-slot="heatmap-crumb" aria-label={labels.group}>
-              <button type="button" onClick={() => setDrill(null)}>
+              <button className="k-press-flat" type="button" onClick={() => setDrill(null)}>
                 {labels.all}
               </button>
               <span aria-hidden="true">›</span>
@@ -332,7 +332,7 @@ export function MarketHeatmap({
                   <button
                     type="button"
                     id={headingId}
-                    className="k-mheat-head"
+                    className="k-mheat-head k-press-flat"
                     data-slot="heatmap-group"
                     data-group={block.name}
                     style={{ left: block.x0, top: block.y0, width: block.x1 - block.x0, height: HEAD_H }}

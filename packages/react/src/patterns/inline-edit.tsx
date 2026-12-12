@@ -6,6 +6,8 @@
 // validate 不过时留在编辑态、框下写原因。外面传来的新 value 在没在编辑、没在保存时直接换上。
 // 相对原件：去掉字的模糊升起、宽度弹簧、勾的笔画动画、失败时的闪底（Precision Instrument §2.4：只留直接反馈；保存中的转圈算「加载」，留着）；
 // 输入框宽度改用隐藏的镜像字撑开（CSS 网格叠放），不量尺寸；只做单行（多行的描述字段以后要再加）；文字全由 labels 给；颜色走 token（theme/inline-edit.css）。
+// 状态在原位变（#352）：右边的图标位定宽 42px（编辑时两颗 20px 按钮 + 2px 缝；铅笔、转圈、勾、叹号、禁用时的空位都占这么宽），进出编辑后面的字不挪；
+// 校验与失败的话就地浮在字下方（绝对定位，不占排版），照 OrdersTable 的改价报错。
 import { Check, CircleAlert, LoaderCircle, Pencil, X } from 'lucide-react'
 import {
   useEffect,
@@ -113,6 +115,13 @@ export function InlineEdit({
   const focusDisplay = useRef(false)
   const saveRun = useRef(0)
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  // 卸载时补存要用的最新值（清理函数里读不到最新的 state）：是否在编辑、最后一次确认的草稿（组字中的不算）、已显示的值、回调。
+  const live = useRef({ editing: false, draft: value, shown: value, validate, onSave })
+  useLayoutEffect(() => {
+    live.current.shown = shown
+    live.current.validate = validate
+    live.current.onSave = onSave
+  })
 
   // 外面传来的新值：在渲染时对齐（由 props 推导的状态），正在打字或保存中就先不换。
   if (value !== seen) {
@@ -124,6 +133,21 @@ export function InlineEdit({
   }
 
   useEffect(() => () => clearTimeout(timer.current), [])
+
+  // 编辑中被卸载（例如条件渲染换成了别的东西）与失焦一致：草稿与原值不同、校验也过，就补存一次，草稿不丢。
+  // 组字中被卸载用组字前已确认的文字（live.draft 只在不组字时更新）。没有界面可显示了，所以不管保存的结果。
+  useEffect(
+    () => () => {
+      const current = live.current
+      if (!current.editing) return
+      const next = clean(current.draft)
+      if (next === current.shown || current.validate?.(next)) return
+      void Promise.resolve()
+        .then(() => current.onSave(next))
+        .catch(() => {})
+    },
+    [],
+  )
 
   // 焦点跟着模式走：进编辑时进输入框（光标放在点的地方或全选），Enter / Esc 之后回到字上。
   useLayoutEffect(() => {
@@ -147,6 +171,8 @@ export function InlineEdit({
     if (editing || saving || disabled) return
     clearTimeout(timer.current)
     setDraft(text)
+    live.current.draft = text
+    live.current.editing = true
     setEditing(true)
     setError(null)
     setFailed(null)
@@ -168,6 +194,7 @@ export function InlineEdit({
       if (source !== 'blur') field.current?.focus()
       return
     }
+    live.current.editing = false
     setEditing(false)
     setError(null)
     if (source !== 'blur') focusDisplay.current = true
@@ -199,6 +226,7 @@ export function InlineEdit({
   }
 
   function cancel() {
+    live.current.editing = false
     setEditing(false)
     setError(null)
     focusDisplay.current = true
@@ -207,18 +235,22 @@ export function InlineEdit({
   function onChange(event: ChangeEvent<HTMLInputElement>) {
     const next = event.currentTarget.value
     setDraft(next)
+    // 组字中的输入还不是确认的文字：卸载补存只认组字前的。
+    if (!(event.nativeEvent as InputEvent).isComposing) live.current.draft = next
     if (error) setError(validate?.(clean(next)) || null)
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+    // 输入法组字中的按键先让给输入法：Enter 是选字（不是保存），Esc 是取消候选词（不是放弃整次编辑，已经打的字不能丢）。
+    // Safari 上屏的那一下 Enter 已经不是 isComposing，但 keyCode 还是 229，两个都要判。
+    if (event.nativeEvent.isComposing || event.keyCode === 229) return
     if (event.key === 'Escape') {
       event.preventDefault()
       event.stopPropagation()
       cancel()
       return
     }
-    // 输入法组字时的 Enter 是选字，不是保存。
-    if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
+    if (event.key === 'Enter') {
       event.preventDefault()
       submit('key')
     }
@@ -272,13 +304,16 @@ export function InlineEdit({
               enterKeyHint="done"
               onChange={onChange}
               onKeyDown={onKeyDown}
+              onCompositionEnd={(event) => {
+                live.current.draft = event.currentTarget.value
+              }}
             />
           </span>
         ) : (
           <button
             ref={display}
             type="button"
-            className="k-inedit-display"
+            className="k-inedit-display k-press-flat"
             disabled={disabled}
             aria-label={`${label}: ${shown || placeholder}`}
             aria-describedby={describedBy}
@@ -301,7 +336,7 @@ export function InlineEdit({
               {/* 按下不抢焦点：点保存或取消时输入框不先失焦，免得失焦先存一次。 */}
               <button
                 type="button"
-                className="k-inedit-action"
+                className="k-inedit-action k-press-flat"
                 aria-label={labels.save}
                 onPointerDown={(event) => event.preventDefault()}
                 onClick={() => submit('button')}
@@ -310,7 +345,7 @@ export function InlineEdit({
               </button>
               <button
                 type="button"
-                className="k-inedit-action"
+                className="k-inedit-action k-press-flat"
                 aria-label={labels.cancel}
                 onPointerDown={(event) => event.preventDefault()}
                 onClick={cancel}
@@ -333,7 +368,11 @@ export function InlineEdit({
         <p id={messageId} className="k-inedit-message" data-tone={message.tone}>
           {message.text}
           {message.tone === 'failed' && failed !== null ? (
-            <button type="button" className="k-inedit-retry" onClick={() => startEdit(failed.length, failed)}>
+            <button
+              type="button"
+              className="k-inedit-retry k-press-flat"
+              onClick={() => startEdit(failed.length, failed)}
+            >
               {labels.retry}
             </button>
           ) : null}

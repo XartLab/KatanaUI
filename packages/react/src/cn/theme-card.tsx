@@ -160,7 +160,7 @@ export function ThemeCard({
         {onSelect ? (
           <button
             type="button"
-            className="k-theme-pick"
+            className="k-theme-pick k-press-flat"
             data-slot="theme-pick"
             aria-pressed={selected}
             title={labels.pick(theme.name)}
@@ -230,7 +230,11 @@ export function ThemeCard({
             return (
               <li key={member.code} data-slot="theme-member" data-code={member.code}>
                 {onSelectMember ? (
-                  <button type="button" className="k-theme-row" onClick={() => onSelectMember(member, theme)}>
+                  <button
+                    type="button"
+                    className="k-theme-row k-press-flat"
+                    onClick={() => onSelectMember(member, theme)}
+                  >
                     {body}
                   </button>
                 ) : (
@@ -245,7 +249,12 @@ export function ThemeCard({
         {(() => {
           const text = count === null ? DASH : labels.viewAll(count)
           return onOpen ? (
-            <button type="button" className="k-theme-open" data-slot="theme-open" onClick={() => onOpen(theme.key)}>
+            <button
+              type="button"
+              className="k-theme-open k-press-flat"
+              data-slot="theme-open"
+              onClick={() => onOpen(theme.key)}
+            >
               <span>{text}</span>
               <span aria-hidden="true">↗</span>
             </button>

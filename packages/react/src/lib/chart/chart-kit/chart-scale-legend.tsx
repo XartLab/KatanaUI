@@ -127,6 +127,7 @@ export function ChartScaleLegend({
       <button
         key={step.key}
         {...common}
+        className={`${common.className} k-press-flat`}
         type="button"
         aria-pressed={step.hidden ?? false}
         aria-label={stepLabel?.(step) ?? step.range ?? step.key}

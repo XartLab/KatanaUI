@@ -93,6 +93,7 @@ const DEFAULTS = {
   chroma: 1,
   colors: ['var(--accent)', 'var(--ink-100)'],
   contrast: 1,
+  // motion-ok: 背景光球的循环周期 7s，背景循环保留原值（不走令牌）
   duration: 7,
   flow: 0.6,
   glow: 0,

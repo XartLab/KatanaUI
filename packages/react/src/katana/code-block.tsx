@@ -13,7 +13,6 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { cn } from '../lib/cn.ts'
 import { focusRing } from '../lib/focus.ts'
 import { snappy } from '../lib/motion.ts'
-import { unit } from '../lib/spring.ts'
 import { highlight } from './code-highlight.ts'
 
 const COPIED_MS = 1800
@@ -66,7 +65,7 @@ function CopyButton({ code, labels, floating }: { code: string; labels: CodeBloc
       onClick={copy}
       className={cn(
         'relative grid size-7 flex-none cursor-pointer place-items-center rounded-[var(--radius-control)] text-ink-3',
-        'transition-colors duration-[120ms] hover:bg-(--k-actionable-background-hover) hover:text-ink active:scale-[0.92]',
+        'k-press-flat hover:bg-(--k-actionable-background-hover) hover:text-ink',
         copied && 'text-(--cb-accent) hover:text-(--cb-accent)',
         floating && 'absolute top-2 right-2 z-10 border border-line bg-surface-3',
         focusRing,
@@ -79,7 +78,7 @@ function CopyButton({ code, labels, floating }: { code: string; labels: CodeBloc
           initial={{ scale: 0.5, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           exit={{ scale: 0.5, opacity: 0 }}
-          transition={unit(snappy)}
+          transition={snappy}
         >
           <svg
             aria-hidden="true"
@@ -96,7 +95,7 @@ function CopyButton({ code, labels, floating }: { code: string; labels: CodeBloc
                 d="M5 12.5 10 17.5 19 7"
                 initial={{ pathLength: 0 }}
                 animate={{ pathLength: 1 }}
-                transition={unit(snappy)}
+                transition={snappy}
               />
             ) : (
               <>

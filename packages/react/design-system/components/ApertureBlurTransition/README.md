@@ -12,10 +12,10 @@
 | --- | --- | --- | --- |
 | `children` * | `ReactNode` | — | Content shown after the transition; swapped at the midpoint of the playback. |
 | `className` | `string` | — | Extra classes for the wrapper. |
+| `colors` | `readonly string[]` | — | Up to four colors (CSS colors or var(--token)); read when each transition starts. |
 | `duration` | `number` | — | Total length in milliseconds; defaults to the preset of the transition. |
 | `onRest` | `() => void` | — | Called once the transition has finished and the new content is in place. |
 | `transitionKey` * | `string \| number` | — | When this value changes, the transition plays and `children` replaces the old content. |
-| `colors` | `readonly string[]` | — | Up to four colors (CSS colors or var(--token)); read when each transition starts. |
 
 ## Usage
 

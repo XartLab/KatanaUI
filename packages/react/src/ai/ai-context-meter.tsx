@@ -9,7 +9,6 @@ import { cn } from '../lib/cn.ts'
 import { focusRing } from '../lib/focus.ts'
 import { snappy } from '../lib/motion.ts'
 import { statusColor } from '../lib/severity.ts'
-import { unit } from '../lib/spring.ts'
 import {
   contextFraction,
   contextLevel,
@@ -83,8 +82,9 @@ export function AiContextMeter({
         onFocus={(event) => hasBreakdown && event.target.matches(':focus-visible') && setIsOpen(true)}
         onBlur={() => setIsOpen(false)}
         className={cn(
+          'k-press-flat',
           'k-text-caption flex items-center gap-1.5 rounded-[var(--radius-control)] px-1 py-0.5 text-ink-3 enabled:cursor-pointer',
-          'transition-colors duration-[120ms] enabled:hover:text-ink',
+          'transition-colors duration-(--dur-hover) ease-(--ease-hover) enabled:hover:text-ink',
           focusRing,
         )}
       >
@@ -101,7 +101,7 @@ export function AiContextMeter({
           {/* pathLength 把虚线算术归一：填充就是占比本身，不用算周长。 */}
           <circle
             data-slot="ai-context-ring"
-            className="transition-[stroke,stroke-dasharray] duration-[var(--dur-snappy)] ease-[var(--ease-snappy)]"
+            className="transition-[stroke,stroke-dasharray] duration-(--dur-snappy) ease-(--ease-snappy)"
             cx={CENTER}
             cy={CENTER}
             r={RADIUS}
@@ -127,7 +127,7 @@ export function AiContextMeter({
             initial={{ opacity: 0, scale: 0.96, y: 4 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 4 }}
-            transition={unit(snappy)}
+            transition={snappy}
           >
             <ul className="m-0 list-none space-y-1 p-0">
               {breakdown?.map((item) => (

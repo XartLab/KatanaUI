@@ -61,6 +61,7 @@ import { STOCKS, STOCK_COLUMNS, STOCK_LAYOUT, type Stock } from './screener-data
 import { ActionLog, Row, SAMPLE_MARK_SRC, demoSymbolActions } from './parts.tsx'
 import { NewsFeedServerDemo, NewsFeedSidebarDemo, NewsFeedTenThousandDemo } from './news-feed-server.tsx'
 import { WatchlistOrderDemo } from './watchlist-order.tsx'
+import { DataGridSelectionDemo, DataGridSelectionWorstCase } from './data-grid-selection.tsx'
 
 // 积木层（@katana-ui/react/blocks，#1869）的演示。表里的数据都是写死的示例数据，不是行情。
 
@@ -713,6 +714,8 @@ export function DataGridDemo() {
         />
       </div>
       <DensityDemo />
+      <DataGridSelectionDemo />
+      <DataGridSelectionWorstCase />
     </>
   )
 }

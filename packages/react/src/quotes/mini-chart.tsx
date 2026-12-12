@@ -178,7 +178,13 @@ export function MiniChart({
   )
   const classes = cn('k-mat-card k-mini-chart', `is-${tone}`, onSelect && 'is-link', className)
   return onSelect ? (
-    <button type="button" className={classes} data-slot="mini-chart" aria-label={labels.card} onClick={onSelect}>
+    <button
+      type="button"
+      className={cn('k-press', classes)}
+      data-slot="mini-chart"
+      aria-label={labels.card}
+      onClick={onSelect}
+    >
       {body}
     </button>
   ) : (

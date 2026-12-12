@@ -10,7 +10,11 @@
 @import './theme/dialog.css';
 /* Graphite 下浮层玻璃、圆角分档、菜单与对话框留白（#130）：排在材质、菜单、对话框之后。 */
 @import './theme/graphite.css';
+/* 浮层避让（#382）：渐隐与 Dialog 标题线，排在 graphite 之后压过它的底线色。 */
+@import './theme/overlay-room.css';
 @import './theme/motion.css';
+/* 连续性：跨件的协同（触发器按住、浮层升起底层后退、图标按钮展开成菜单），排在各件动效之后。 */
+@import './theme/continuity.css';
 @import './theme/led.css';
 @import './theme/lcd.css';
 @import './theme/kbd.css';
@@ -27,6 +31,7 @@
 @import './theme/json-viewer.css';
 @import './theme/event-timeline.css';
 @import './theme/news-feed.css';
+@import './theme/doc-reader.css';
 @import './theme/strategy-report.css';
 @import './theme/param-scatter.css';
 @import './theme/flow-sankey.css';
@@ -42,6 +47,11 @@
 @import './theme/badge.css';
 @import './theme/live.css';
 @import './theme/motion-widgets.css';
+@import './theme/math-fx.css';
+@import './theme/fx2a.css';
+@import './theme/fx2b.css';
+@import './theme/fx3a.css';
+@import './theme/fx3b.css';
 @import './theme/rolling-text.css';
 @import './theme/scrubber.css';
 @import './theme/number-input.css';
@@ -64,7 +74,10 @@
 @import './theme/price-tag.css';
 @import './theme/quote-card.css';
 @import './theme/range-bar.css';
+@import './theme/heat-strip.css';
 @import './theme/rating-gauge.css';
+@import './theme/rating-panel.css';
+@import './theme/symbol-note.css';
 @import './theme/quote-table.css';
 @import './theme/fonts.css';
 @import './theme/rendering.css';
@@ -86,6 +99,9 @@
 @import './theme/underwater-chart.css';
 @import './theme/mae-mfe-scatter.css';
 @import './theme/period-returns-table.css';
+@import './theme/statement-table.css';
+@import './theme/comps-table.css';
+@import './theme/valuation-band.css';
 @import './theme/param-surface-heatmap.css';
 @import './theme/walk-forward-matrix.css';
 @import './theme/robustness-gate.css';
@@ -109,10 +125,13 @@
 @import './theme/flow-builder.css';
 @import './theme/agent-org.css';
 @import './theme/agent-crew.css';
+@import './theme/agent-run-detail.css';
+@import './theme/agent-drawer.css';
 @import './theme/uptime-bars.css';
 @import './theme/range-histogram-slider.css';
 @import './theme/ridgeline.css';
 @import './theme/slope-chart.css';
+@import './theme/radar-chart.css';
 @import './theme/connected-scatter.css';
 @import './theme/symbol-galaxy.css';
 @import './theme/quantile-layers.css';
@@ -161,6 +180,9 @@
 @import './theme/cn-auction.css';
 @import './theme/cn-date.css';
 @import './theme/cn-flow.css';
+@import './theme/cn-intraday.css';
+@import './theme/matrix-heat.css';
+@import './theme/percentile-band.css';
 @import './theme/cn-mini-k.css';
 @import './theme/cn-move.css';
 @import './theme/cn-range-scrubber.css';
@@ -168,6 +190,7 @@
 @import './theme/cn-threshold-gap.css';
 @import './theme/row-actions.css';
 @import './theme/flag-mark.css';
+@import './theme/link-group-picker.css';
 @import './theme/spark-tile.css';
 @import './theme/meter.css';
 @import './theme/flow-gauges.css';
@@ -184,7 +207,18 @@
 @import './theme/pill.css';
 @import './theme/list-box.css';
 @import './theme/calendar.css';
+@import './theme/calendar-events.css';
+@import './theme/file-import.css';
+@import './theme/template-library.css';
 @import './theme/system-status.css';
 @import './theme/link.css';
+/* #316 新鲜度徽标（搬自 KATANAview #2722）。 */
+@import './theme/freshness-badge.css';
 /* 表格格内排版与整页表的数值（#92）：排在各件样式之后，报告类原生表同权重时以它为准。 */
 @import './theme/cell-type.css';
+/* 按下的共用规格（k-press / k-press-flat / k-press-host）排在最后：压过各件 css 里旧的 transition 写法。 */
+@import './theme/press.css';
+@import './theme/rule-builder.css';
+/* #224 万能框：面板、页签、作用域标签、接近度高亮、预览卡（加在最后，只追加）。 */
+@import './theme/proximity-highlight.css';
+@import './theme/omnibox.css';

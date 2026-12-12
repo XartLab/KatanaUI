@@ -134,6 +134,7 @@ export function HoldToConfirm({
 
   return (
     <>
+      {/* motion-ok: 不可撤动作的确认，gamefeel §2 不给按下的重量感；长按本身有填充反馈 */}
       <button
         ref={button}
         type="button"
@@ -154,8 +155,16 @@ export function HoldToConfirm({
         onContextMenu={(event) => event.preventDefault()}
       >
         <span ref={fill} className="k-hold-fill" aria-hidden="true" />
+        {/* 两段字叠在同一格（theme/hold-to-confirm.css，#353）：宽度取较宽的那段，填满前后按钮不变宽、邻居不动；不显示的那段 visibility: hidden（读屏也不读）。 */}
         <span className="k-hold-label">
-          {phase === 'done' && confirmedLabel !== undefined ? confirmedLabel : children}
+          <span className="k-hold-text" data-hidden={phase === 'done' && confirmedLabel !== undefined ? '' : undefined}>
+            {children}
+          </span>
+          {confirmedLabel !== undefined ? (
+            <span className="k-hold-text" data-hidden={phase === 'done' ? undefined : ''}>
+              {confirmedLabel}
+            </span>
+          ) : null}
         </span>
       </button>
       <span id={hintId} className="sr-only">

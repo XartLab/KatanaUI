@@ -9,7 +9,6 @@ import { useState } from 'react'
 import { Button } from '../primitives/button.tsx'
 import { cn } from '../lib/cn.ts'
 import { snappy } from '../lib/motion.ts'
-import { unit } from '../lib/spring.ts'
 import { countDiff, DIFF_PREFIX, type AiDiffLine, type AiDiffLineKind } from './ai-diff-model.ts'
 
 export type { AiDiffLine, AiDiffLineKind } from './ai-diff-model.ts'
@@ -75,7 +74,7 @@ export function AiDiff({ lines, labels, title, onAccept, onReject, className }: 
       data-decision={decision ?? undefined}
       // 决定后才带上 data-flash，CSS 的一次性闪色动画此时才开始播。
       data-flash={decision ? (decision === 'accepted' ? 'ok' : 'no') : undefined}
-      transition={unit(snappy)}
+      transition={snappy}
       className={cn('k-ai-flash w-full overflow-hidden k-mat-block', className)}
     >
       <div className="flex items-center gap-2 border-b border-line px-3 py-2">
@@ -90,12 +89,7 @@ export function AiDiff({ lines, labels, title, onAccept, onReject, className }: 
       </div>
       <AnimatePresence initial={false}>
         {decision !== 'rejected' ? (
-          <motion.div
-            key="lines"
-            className="overflow-hidden"
-            exit={{ height: 0, opacity: 0 }}
-            transition={unit(snappy)}
-          >
+          <motion.div key="lines" className="overflow-hidden" exit={{ height: 0, opacity: 0 }} transition={snappy}>
             <div role="list" className="k-text-caption overflow-x-auto py-1 font-mono leading-relaxed">
               {lines.map((line, index) => (
                 <motion.div
@@ -108,7 +102,7 @@ export function AiDiff({ lines, labels, title, onAccept, onReject, className }: 
                   // 只有新增的行擦进来：上下文行本来就在，给它动效等于谎报了改动。
                   initial={line.kind === 'added' ? { clipPath: 'inset(0 100% 0 0)' } : false}
                   animate={{ clipPath: 'inset(0 0% 0 0)' }}
-                  transition={{ ...unit(snappy), delay: index * LINE_STAGGER }}
+                  transition={{ ...snappy, delay: index * LINE_STAGGER }}
                 >
                   <span className="sr-only">{kindLabel[line.kind]}</span>
                   {line.number !== undefined ? (

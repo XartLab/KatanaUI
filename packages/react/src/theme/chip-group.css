@@ -23,18 +23,11 @@
   line-height: 1;
   white-space: nowrap;
   cursor: pointer;
-  transition:
-    color var(--dur-hover) var(--ease-hover),
-    background-color var(--dur-hover) var(--ease-hover),
-    border-color var(--dur-hover) var(--ease-hover),
-    scale var(--dur-hover) var(--ease-hover);
+  /* 过渡与按下（下沉 2px、顶边高光消失）在共用的 theme/press.css（芯片带 k-press 类）。 */
 }
 .k-chip:hover:not(:disabled):not([data-disabled]) {
   background: var(--k-actionable-background-hover);
   color: var(--k-content-primary-foreground);
-}
-.k-chip:active:not(:disabled):not([data-disabled]) {
-  scale: 0.96;
 }
 .k-chip[data-state='on'] {
   background: var(--seg-on-bg);

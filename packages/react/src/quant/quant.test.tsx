@@ -19,11 +19,12 @@ describe('ChangeText', () => {
     expect(html).not.toMatch(/signal-(green|red)|#[0-9a-f]{3,6}/i)
   })
 
-  it('箭头可选：开了写 ▲ / ▼（读屏忽略），平不写；类名与别的属性透传', () => {
+  it('箭头可选：开了写 ▲ / ▼（读屏忽略），平只占位不显示（#353）；类名与别的属性透传', () => {
     expect(renderToStaticMarkup(<ChangeText value={1} arrow />)).toContain('aria-hidden="true"')
     expect(renderToStaticMarkup(<ChangeText value={1} arrow />)).toContain('▲')
     expect(renderToStaticMarkup(<ChangeText value={-1} arrow />)).toContain('▼')
-    expect(renderToStaticMarkup(<ChangeText value={0} arrow />)).not.toMatch(/▲|▼/)
+    // 平：箭头常驻占位、visibility: hidden（invisible），涨平跌切换宽度不变。
+    expect(renderToStaticMarkup(<ChangeText value={0} arrow />)).toMatch(/class="[^"]*invisible"[^>]*>▲</)
     expect(renderToStaticMarkup(<ChangeText value={1} className="w-full" title="x" />)).toMatch(/class="[^"]*w-full"/)
   })
 
