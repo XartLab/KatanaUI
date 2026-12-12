@@ -103,7 +103,10 @@ export const LOGOS_DIR = 'node_modules/@katana-ui/logos'
  * @katana-ui/logos 的类型入口（相对 packages/react）：取它 package.json 里 "." 出口的 types 条件。
  * 指向构建产物 lib/，只在 install 的 prepare 里生成，门禁机器上可能没有（#420）。
  */
-export const logosTypesPath = (pkg) => `${LOGOS_DIR}/${pkg.exports['.'].types.replace(/^\.\//, '')}`
+export const logosTypesPath = (pkg, dir = LOGOS_DIR) => `${dir}/${pkg.exports['.'].types.replace(/^\.\//, '')}`
+
+/** @katana-ui/dots 同理：接口快照里引了它，类型出口也指向构建产物 lib/。 */
+export const DOTS_DIR = 'node_modules/@katana-ui/dots'
 
 /** 产物在就不动，返回 0；不在就构建一次，返回构建的退出码（拿不到退出码算 1），非 0 时调用方中止，不带着缺的产物往下跑。 */
 export function ensureBuilt({ exists, build }) {

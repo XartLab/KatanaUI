@@ -20,6 +20,8 @@ const TARGET_ROOT = '~/src/katana/ui'
  * 有页的件，说明读页数据（gallery/registry.ts 的 PAGES.summary），这里不写第二份。
  */
 const INTERNAL = {
+  'dots-wiring':
+    '把 @katana-ui/dots 接到动效驱动层（#303）：点阵场的帧由统一时钟推（定格、步进一起生效），减少动态效果跟 data-motion，换场时长缓动取令牌 gentle / hover。',
   'motion-driver':
     '动效驱动层（#409）：全库一个可注入的时钟（raf / manual，step / seek），anime.js 5、GSAP、dotLottie、motion 都由它推；动效令牌导出成各引擎的缓动与时长；同一属性只归一家引擎的运行时检查；减少动态效果统一落终态；轨迹测试工具。',
   'lottie-animation':

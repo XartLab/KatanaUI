@@ -20,6 +20,11 @@ const args = process.argv.slice(2)
 const entries = Object.fromEntries(
   sourceEntries(pkg).map(([name, source]) => [entryFileName(name, 'root'), resolve(pkgDir, source)]),
 )
+// 同仓库的点阵引擎 @katana-ui/dots（#303）没有自己的体积门禁，组件库又整个转出它：两个出口一起在这里量。
+const dotsDir = resolve(pkgDir, '../dots')
+const dotsPkg = JSON.parse(readFileSync(resolve(dotsDir, 'package.json'), 'utf8'))
+for (const [name, target] of Object.entries(dotsPkg.exports))
+  entries[name === '.' ? 'dots' : `dots-${name.slice(2)}`] = resolve(dotsDir, target['katana-source'])
 const deps = [...Object.keys(pkg.dependencies ?? {}), ...Object.keys(pkg.peerDependencies ?? {})]
 const external = (id) => deps.some((d) => id === d || id.startsWith(`${d}/`)) || id.startsWith('node:')
 

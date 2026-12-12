@@ -6345,6 +6345,12 @@
           "description": "Extra classes for the wrapper."
         },
         {
+          "name": "colors",
+          "type": "readonly string[]",
+          "required": false,
+          "description": "Up to four colors (CSS colors or var(--token)); read when each transition starts."
+        },
+        {
           "name": "duration",
           "type": "number",
           "required": false,
@@ -6361,12 +6367,6 @@
           "type": "string | number",
           "required": true,
           "description": "When this value changes, the transition plays and `children` replaces the old content."
-        },
-        {
-          "name": "colors",
-          "type": "readonly string[]",
-          "required": false,
-          "description": "Up to four colors (CSS colors or var(--token)); read when each transition starts."
         }
       ]
     },
@@ -6387,6 +6387,12 @@
           "description": "Extra classes for the wrapper."
         },
         {
+          "name": "colors",
+          "type": "readonly string[]",
+          "required": false,
+          "description": "Up to four colors (CSS colors or var(--token)); read when each transition starts."
+        },
+        {
           "name": "duration",
           "type": "number",
           "required": false,
@@ -6403,12 +6409,6 @@
           "type": "string | number",
           "required": true,
           "description": "When this value changes, the transition plays and `children` replaces the old content."
-        },
-        {
-          "name": "colors",
-          "type": "readonly string[]",
-          "required": false,
-          "description": "Up to four colors (CSS colors or var(--token)); read when each transition starts."
         }
       ]
     },
@@ -11658,6 +11658,12 @@
           "description": "Extra classes for the wrapper."
         },
         {
+          "name": "colors",
+          "type": "readonly string[]",
+          "required": false,
+          "description": "Up to four colors (CSS colors or var(--token)); read when each transition starts."
+        },
+        {
           "name": "duration",
           "type": "number",
           "required": false,
@@ -11674,12 +11680,6 @@
           "type": "string | number",
           "required": true,
           "description": "When this value changes, the transition plays and `children` replaces the old content."
-        },
-        {
-          "name": "colors",
-          "type": "readonly string[]",
-          "required": false,
-          "description": "Up to four colors (CSS colors or var(--token)); read when each transition starts."
         }
       ]
     },
@@ -11700,6 +11700,12 @@
           "description": "Extra classes for the wrapper."
         },
         {
+          "name": "colors",
+          "type": "readonly string[]",
+          "required": false,
+          "description": "Up to four colors (CSS colors or var(--token)); read when each transition starts."
+        },
+        {
           "name": "duration",
           "type": "number",
           "required": false,
@@ -11716,12 +11722,6 @@
           "type": "string | number",
           "required": true,
           "description": "When this value changes, the transition plays and `children` replaces the old content."
-        },
-        {
-          "name": "colors",
-          "type": "readonly string[]",
-          "required": false,
-          "description": "Up to four colors (CSS colors or var(--token)); read when each transition starts."
         }
       ]
     },
@@ -16041,29 +16041,54 @@
       "source": "src/katana/dither-chart.tsx",
       "props": []
     },
+    "DOT_AGENT_STATES": {
+      "kind": "value",
+      "source": "../dots/src/agent.ts",
+      "props": []
+    },
+    "DOT_AGENT_STATUSES": {
+      "kind": "value",
+      "source": "../dots/src/agent.ts",
+      "props": []
+    },
     "DOT_FIELD_PRESETS": {
       "kind": "value",
-      "source": "src/katana/dot-field-model.ts",
+      "source": "../dots/src/model.ts",
       "props": []
     },
     "DOT_FIELD_PRESET_NAMES": {
       "kind": "value",
-      "source": "src/katana/dot-field-model.ts",
+      "source": "../dots/src/model.ts",
       "props": []
     },
     "DOT_LAYOUTS": {
       "kind": "value",
-      "source": "src/katana/dot-field-model.ts",
+      "source": "../dots/src/model.ts",
+      "props": []
+    },
+    "DOT_LOOKS": {
+      "kind": "value",
+      "source": "../dots/src/looks.ts",
+      "props": []
+    },
+    "DOT_LOOK_NAMES": {
+      "kind": "value",
+      "source": "../dots/src/looks.ts",
+      "props": []
+    },
+    "DOT_MORPHS": {
+      "kind": "value",
+      "source": "../dots/src/model.ts",
       "props": []
     },
     "DOT_PATTERNS": {
       "kind": "value",
-      "source": "src/katana/dot-field-model.ts",
+      "source": "../dots/src/model.ts",
       "props": []
     },
     "DOT_PATTERN_NAMES": {
       "kind": "value",
-      "source": "src/katana/dot-field-model.ts",
+      "source": "../dots/src/model.ts",
       "props": []
     },
     "DOT_PITCH": {
@@ -16073,7 +16098,7 @@
     },
     "DOT_SHAPES": {
       "kind": "value",
-      "source": "src/katana/dot-field-model.ts",
+      "source": "../dots/src/model.ts",
       "props": []
     },
     "DOT_SIZE": {
@@ -16083,7 +16108,7 @@
     },
     "DOT_TONE_COLOR": {
       "kind": "value",
-      "source": "src/katana/dot-field-model.ts",
+      "source": "../dots/src/model.ts",
       "props": []
     },
     "DataGrid": {
@@ -20891,434 +20916,104 @@
         }
       ]
     },
+    "DotAgent": {
+      "kind": "component",
+      "source": "src/katana/dot-field.tsx",
+      "props": []
+    },
+    "DotAgentProps": {
+      "kind": "type",
+      "source": "../dots/src/react.tsx",
+      "props": []
+    },
+    "DotAgentSpec": {
+      "kind": "type",
+      "source": "../dots/src/agent.ts",
+      "props": []
+    },
+    "DotAgentStatus": {
+      "kind": "type",
+      "source": "../dots/src/agent.ts",
+      "props": []
+    },
+    "DotAgentStep": {
+      "kind": "type",
+      "source": "../dots/src/react.tsx",
+      "props": []
+    },
     "DotCell": {
       "kind": "type",
-      "source": "src/katana/dot-field-model.ts",
-      "props": [
-        {
-          "name": "ix",
-          "type": "number",
-          "required": true,
-          "description": "列号、行号。"
-        },
-        {
-          "name": "iy",
-          "type": "number",
-          "required": true,
-          "description": ""
-        },
-        {
-          "name": "x",
-          "type": "number",
-          "required": true,
-          "description": "中心位置（CSS 像素，相对左上角）。"
-        },
-        {
-          "name": "y",
-          "type": "number",
-          "required": true,
-          "description": ""
-        },
-        {
-          "name": "u",
-          "type": "number",
-          "required": true,
-          "description": "盒内坐标：左上 (0, 0)，右下 (1, 1)。"
-        },
-        {
-          "name": "v",
-          "type": "number",
-          "required": true,
-          "description": ""
-        },
-        {
-          "name": "nx",
-          "type": "number",
-          "required": true,
-          "description": "保持纵横比的坐标：中心 0，短边的边缘 ±1。"
-        },
-        {
-          "name": "ny",
-          "type": "number",
-          "required": true,
-          "description": ""
-        },
-        {
-          "name": "r",
-          "type": "number",
-          "required": true,
-          "description": "到中心的距离（同 nx、ny 的单位）。"
-        },
-        {
-          "name": "a",
-          "type": "number",
-          "required": true,
-          "description": "角度：正上方 0，顺时针到 1。"
-        },
-        {
-          "name": "k",
-          "type": "number",
-          "required": true,
-          "description": "沿布局路径的次序，0 到 1：圆与环按角度，条与胶囊从左到右，其余按行来回（蛇形）。"
-        }
-      ]
+      "source": "../dots/src/model.ts",
+      "props": []
+    },
+    "DotCountdown": {
+      "kind": "component",
+      "source": "src/katana/dot-field.tsx",
+      "props": []
+    },
+    "DotCountdownProps": {
+      "kind": "type",
+      "source": "../dots/src/react.tsx",
+      "props": []
     },
     "DotField": {
       "kind": "component",
       "source": "src/katana/dot-field.tsx",
-      "props": [
-        {
-          "name": "preset",
-          "type": "DotFieldPreset",
-          "required": false,
-          "description": "A ready-made combination named after a workbench state (loading, connecting, syncing, thinking, streaming, live, progress, done, error, departures…); explicit props override it."
-        },
-        {
-          "name": "pattern",
-          "type": "DotPattern",
-          "required": false,
-          "description": "What lights up over time."
-        },
-        {
-          "name": "layout",
-          "type": "DotLayout",
-          "required": false,
-          "description": "How the cells are arranged."
-        },
-        {
-          "name": "shape",
-          "type": "DotShape",
-          "required": false,
-          "description": "What each dot looks like; square is the system's dot-matrix signature."
-        },
-        {
-          "name": "cols",
-          "type": "number",
-          "required": false,
-          "description": "Columns of the lattice."
-        },
-        {
-          "name": "rows",
-          "type": "number",
-          "required": false,
-          "description": "Rows of the lattice."
-        },
-        {
-          "name": "pitch",
-          "type": "number",
-          "required": false,
-          "default": "DOT_PITCH",
-          "description": "Distance between dot centers in CSS px (default 6)."
-        },
-        {
-          "name": "size",
-          "type": "number",
-          "required": false,
-          "default": "DOT_SIZE",
-          "description": "Dot edge in CSS px (default 4)."
-        },
-        {
-          "name": "value",
-          "type": "number",
-          "required": false,
-          "description": "Progress from 0 to 1 for fill / progress; when given the field is a progressbar."
-        },
-        {
-          "name": "level",
-          "type": "number",
-          "required": false,
-          "description": "Input level from 0 to 1 for equalizer / pulse."
-        },
-        {
-          "name": "text",
-          "type": "string",
-          "required": false,
-          "description": "Text for the text pattern (5×7 glyphs; scrolls when it does not fit)."
-        },
-        {
-          "name": "speed",
-          "type": "number",
-          "required": false,
-          "description": "Speed multiplier (default 1)."
-        },
-        {
-          "name": "tone",
-          "type": "DotTone",
-          "required": false,
-          "description": "Semantic color; ignored when color is given."
-        },
-        {
-          "name": "color",
-          "type": "string",
-          "required": false,
-          "description": "Any CSS color or var(token)."
-        },
-        {
-          "name": "ghost",
-          "type": "number",
-          "required": false,
-          "default": "0.12",
-          "description": "Opacity of unlit dots, 0 hides them (default 0.12)."
-        },
-        {
-          "name": "render",
-          "type": "'alpha' | 'size'",
-          "required": false,
-          "default": "'alpha'",
-          "description": "Map brightness to opacity (alpha) or to dot size (size)."
-        },
-        {
-          "name": "seed",
-          "type": "number",
-          "required": false,
-          "default": "1",
-          "description": "Seed for the random patterns (rain, sparkle, life…)."
-        },
-        {
-          "name": "paused",
-          "type": "boolean",
-          "required": false,
-          "default": "false",
-          "description": "Freeze the current frame."
-        },
-        {
-          "name": "label",
-          "type": "string",
-          "required": true,
-          "description": "Accessible name (required)."
-        },
-        {
-          "name": "className",
-          "type": "string",
-          "required": false,
-          "description": "Extra class name on the root."
-        }
-      ]
+      "props": []
     },
     "DotFieldConfig": {
       "kind": "type",
-      "source": "src/katana/dot-field-model.ts",
-      "props": [
-        {
-          "name": "pattern",
-          "type": "DotPattern",
-          "required": true,
-          "description": ""
-        },
-        {
-          "name": "layout",
-          "type": "DotLayout",
-          "required": true,
-          "description": ""
-        },
-        {
-          "name": "shape",
-          "type": "DotShape",
-          "required": true,
-          "description": ""
-        },
-        {
-          "name": "cols",
-          "type": "number",
-          "required": true,
-          "description": ""
-        },
-        {
-          "name": "rows",
-          "type": "number",
-          "required": true,
-          "description": ""
-        },
-        {
-          "name": "tone",
-          "type": "DotTone",
-          "required": true,
-          "description": ""
-        },
-        {
-          "name": "speed",
-          "type": "number",
-          "required": true,
-          "description": ""
-        }
-      ]
+      "source": "../dots/src/model.ts",
+      "props": []
+    },
+    "DotFieldController": {
+      "kind": "type",
+      "source": "../dots/src/controller.ts",
+      "props": []
+    },
+    "DotFieldOptions": {
+      "kind": "type",
+      "source": "../dots/src/controller.ts",
+      "props": []
     },
     "DotFieldPreset": {
       "kind": "type",
-      "source": "src/katana/dot-field-model.ts",
+      "source": "../dots/src/model.ts",
       "props": []
     },
     "DotFieldProps": {
       "kind": "type",
+      "source": "../dots/src/react.tsx",
+      "props": []
+    },
+    "DotIdenticon": {
+      "kind": "component",
       "source": "src/katana/dot-field.tsx",
-      "props": [
-        {
-          "name": "preset",
-          "type": "DotFieldPreset",
-          "required": false,
-          "description": "A ready-made combination named after a workbench state (loading, connecting, syncing, thinking, streaming, live, progress, done, error, departures…); explicit props override it."
-        },
-        {
-          "name": "pattern",
-          "type": "DotPattern",
-          "required": false,
-          "description": "What lights up over time."
-        },
-        {
-          "name": "layout",
-          "type": "DotLayout",
-          "required": false,
-          "description": "How the cells are arranged."
-        },
-        {
-          "name": "shape",
-          "type": "DotShape",
-          "required": false,
-          "description": "What each dot looks like; square is the system's dot-matrix signature."
-        },
-        {
-          "name": "cols",
-          "type": "number",
-          "required": false,
-          "description": "Columns of the lattice."
-        },
-        {
-          "name": "rows",
-          "type": "number",
-          "required": false,
-          "description": "Rows of the lattice."
-        },
-        {
-          "name": "pitch",
-          "type": "number",
-          "required": false,
-          "description": "Distance between dot centers in CSS px (default 6)."
-        },
-        {
-          "name": "size",
-          "type": "number",
-          "required": false,
-          "description": "Dot edge in CSS px (default 4)."
-        },
-        {
-          "name": "value",
-          "type": "number",
-          "required": false,
-          "description": "Progress from 0 to 1 for fill / progress; when given the field is a progressbar."
-        },
-        {
-          "name": "level",
-          "type": "number",
-          "required": false,
-          "description": "Input level from 0 to 1 for equalizer / pulse."
-        },
-        {
-          "name": "text",
-          "type": "string",
-          "required": false,
-          "description": "Text for the text pattern (5×7 glyphs; scrolls when it does not fit)."
-        },
-        {
-          "name": "speed",
-          "type": "number",
-          "required": false,
-          "description": "Speed multiplier (default 1)."
-        },
-        {
-          "name": "tone",
-          "type": "DotTone",
-          "required": false,
-          "description": "Semantic color; ignored when color is given."
-        },
-        {
-          "name": "color",
-          "type": "string",
-          "required": false,
-          "description": "Any CSS color or var(token)."
-        },
-        {
-          "name": "ghost",
-          "type": "number",
-          "required": false,
-          "description": "Opacity of unlit dots, 0 hides them (default 0.12)."
-        },
-        {
-          "name": "render",
-          "type": "'alpha' | 'size'",
-          "required": false,
-          "description": "Map brightness to opacity (alpha) or to dot size (size)."
-        },
-        {
-          "name": "seed",
-          "type": "number",
-          "required": false,
-          "description": "Seed for the random patterns (rain, sparkle, life…)."
-        },
-        {
-          "name": "paused",
-          "type": "boolean",
-          "required": false,
-          "description": "Freeze the current frame."
-        },
-        {
-          "name": "label",
-          "type": "string",
-          "required": true,
-          "description": "Accessible name (required)."
-        },
-        {
-          "name": "className",
-          "type": "string",
-          "required": false,
-          "description": "Extra class name on the root."
-        }
-      ]
+      "props": []
+    },
+    "DotIdenticonProps": {
+      "kind": "type",
+      "source": "../dots/src/react.tsx",
+      "props": []
     },
     "DotLattice": {
       "kind": "type",
-      "source": "src/katana/dot-field-model.ts",
-      "props": [
-        {
-          "name": "cells",
-          "type": "readonly DotCell[]",
-          "required": true,
-          "description": ""
-        },
-        {
-          "name": "cols",
-          "type": "number",
-          "required": true,
-          "description": ""
-        },
-        {
-          "name": "rows",
-          "type": "number",
-          "required": true,
-          "description": ""
-        },
-        {
-          "name": "width",
-          "type": "number",
-          "required": true,
-          "description": "整片的大小（CSS 像素）。"
-        },
-        {
-          "name": "height",
-          "type": "number",
-          "required": true,
-          "description": ""
-        },
-        {
-          "name": "layout",
-          "type": "DotLayout",
-          "required": true,
-          "description": ""
-        }
-      ]
+      "source": "../dots/src/model.ts",
+      "props": []
     },
     "DotLayout": {
       "kind": "type",
-      "source": "src/katana/dot-field-model.ts",
+      "source": "../dots/src/model.ts",
+      "props": []
+    },
+    "DotLookName": {
+      "kind": "type",
+      "source": "../dots/src/looks.ts",
+      "props": []
+    },
+    "DotLookSpec": {
+      "kind": "type",
+      "source": "../dots/src/looks.ts",
       "props": []
     },
     "DotMatrix": {
@@ -21340,9 +21035,29 @@
         }
       ]
     },
+    "DotMorph": {
+      "kind": "type",
+      "source": "../dots/src/model.ts",
+      "props": []
+    },
+    "DotNumber": {
+      "kind": "component",
+      "source": "src/katana/dot-field.tsx",
+      "props": []
+    },
+    "DotNumberProps": {
+      "kind": "type",
+      "source": "../dots/src/react.tsx",
+      "props": []
+    },
     "DotPattern": {
       "kind": "type",
-      "source": "src/katana/dot-field-model.ts",
+      "source": "../dots/src/model.ts",
+      "props": []
+    },
+    "DotPreset": {
+      "kind": "type",
+      "source": "../dots/src/preset.ts",
       "props": []
     },
     "DotReveal": {
@@ -21462,12 +21177,27 @@
     },
     "DotShape": {
       "kind": "type",
-      "source": "src/katana/dot-field-model.ts",
+      "source": "../dots/src/model.ts",
+      "props": []
+    },
+    "DotStatus": {
+      "kind": "type",
+      "source": "../dots/src/model.ts",
+      "props": []
+    },
+    "DotStatusItem": {
+      "kind": "type",
+      "source": "../dots/src/model.ts",
+      "props": []
+    },
+    "DotStep": {
+      "kind": "type",
+      "source": "../dots/src/react.tsx",
       "props": []
     },
     "DotTone": {
       "kind": "type",
-      "source": "src/katana/dot-field-model.ts",
+      "source": "../dots/src/model.ts",
       "props": []
     },
     "DragRipple": {
@@ -25590,33 +25320,8 @@
     },
     "FieldInput": {
       "kind": "type",
-      "source": "src/katana/dot-field-model.ts",
-      "props": [
-        {
-          "name": "value",
-          "type": "number",
-          "required": false,
-          "description": "进度 0 到 1；fill、progress 用它，不给就是不定长的循环。"
-        },
-        {
-          "name": "level",
-          "type": "number",
-          "required": false,
-          "description": "电平 0 到 1；equalizer、pulse 跟它走。"
-        },
-        {
-          "name": "text",
-          "type": "string",
-          "required": false,
-          "description": "text 图案的文字。"
-        },
-        {
-          "name": "seed",
-          "type": "number",
-          "required": true,
-          "description": ""
-        }
-      ]
+      "source": "../dots/src/model.ts",
+      "props": []
     },
     "FieldLabel": {
       "kind": "component",
@@ -31465,6 +31170,12 @@
           "description": "Locale of compact numbers (K/M/B/T for en-US, CJK myriad units for zh-CN) and date columns; a column's format.locale wins."
         },
         {
+          "name": "layout",
+          "type": "readonly GridColumnLayout[]",
+          "required": true,
+          "description": "How the columns are laid out: order, visibility, width and header text; stored by the caller."
+        },
+        {
           "name": "onExport",
           "type": "(csv: string, fileName: string) => void",
           "required": false,
@@ -31475,12 +31186,6 @@
           "type": "ReactNode",
           "required": false,
           "description": "A line of text under the table."
-        },
-        {
-          "name": "layout",
-          "type": "readonly GridColumnLayout[]",
-          "required": true,
-          "description": "How the columns are laid out: order, visibility, width and header text; stored by the caller."
         },
         {
           "name": "onSortChange",
@@ -31814,6 +31519,12 @@
           "description": "Locale of compact numbers (K/M/B/T for en-US, CJK myriad units for zh-CN) and date columns; a column's format.locale wins."
         },
         {
+          "name": "layout",
+          "type": "readonly GridColumnLayout[]",
+          "required": true,
+          "description": "How the columns are laid out: order, visibility, width and header text; stored by the caller."
+        },
+        {
           "name": "onExport",
           "type": "(csv: string, fileName: string) => void",
           "required": false,
@@ -31824,12 +31535,6 @@
           "type": "ReactNode",
           "required": false,
           "description": "A line of text under the table."
-        },
-        {
-          "name": "layout",
-          "type": "readonly GridColumnLayout[]",
-          "required": true,
-          "description": "How the columns are laid out: order, visibility, width and header text; stored by the caller."
         },
         {
           "name": "onSortChange",
@@ -34122,6 +33827,11 @@
     "ImageLoadingStill": {
       "kind": "type",
       "source": "src/motion/effect/image-loading.tsx",
+      "props": []
+    },
+    "ImageToGridOptions": {
+      "kind": "type",
+      "source": "../dots/src/image.ts",
       "props": []
     },
     "ImportItem": {
@@ -49949,6 +49659,11 @@
         }
       ]
     },
+    "PatternDef": {
+      "kind": "type",
+      "source": "../dots/src/model.ts",
+      "props": []
+    },
     "PatternSettings": {
       "kind": "type",
       "source": "src/lib/image-loading-model.ts",
@@ -63276,6 +62991,12 @@
           "description": "Extra classes for the wrapper."
         },
         {
+          "name": "colors",
+          "type": "readonly string[]",
+          "required": false,
+          "description": "Up to four colors (CSS colors or var(--token)); read when each transition starts."
+        },
+        {
           "name": "duration",
           "type": "number",
           "required": false,
@@ -63292,12 +63013,6 @@
           "type": "string | number",
           "required": true,
           "description": "When this value changes, the transition plays and `children` replaces the old content."
-        },
-        {
-          "name": "colors",
-          "type": "readonly string[]",
-          "required": false,
-          "description": "Up to four colors (CSS colors or var(--token)); read when each transition starts."
         },
         {
           "name": "variant",
@@ -63325,6 +63040,12 @@
           "description": "Extra classes for the wrapper."
         },
         {
+          "name": "colors",
+          "type": "readonly string[]",
+          "required": false,
+          "description": "Up to four colors (CSS colors or var(--token)); read when each transition starts."
+        },
+        {
           "name": "duration",
           "type": "number",
           "required": false,
@@ -63341,12 +63062,6 @@
           "type": "string | number",
           "required": true,
           "description": "When this value changes, the transition plays and `children` replaces the old content."
-        },
-        {
-          "name": "colors",
-          "type": "readonly string[]",
-          "required": false,
-          "description": "Up to four colors (CSS colors or var(--token)); read when each transition starts."
         },
         {
           "name": "variant",
@@ -65374,6 +65089,12 @@
           "description": "Extra classes for the wrapper."
         },
         {
+          "name": "colors",
+          "type": "readonly string[]",
+          "required": false,
+          "description": "Up to four colors (CSS colors or var(--token)); read when each transition starts."
+        },
+        {
           "name": "duration",
           "type": "number",
           "required": false,
@@ -65390,12 +65111,6 @@
           "type": "string | number",
           "required": true,
           "description": "When this value changes, the transition plays and `children` replaces the old content."
-        },
-        {
-          "name": "colors",
-          "type": "readonly string[]",
-          "required": false,
-          "description": "Up to four colors (CSS colors or var(--token)); read when each transition starts."
         },
         {
           "name": "variant",
@@ -65423,6 +65138,12 @@
           "description": "Extra classes for the wrapper."
         },
         {
+          "name": "colors",
+          "type": "readonly string[]",
+          "required": false,
+          "description": "Up to four colors (CSS colors or var(--token)); read when each transition starts."
+        },
+        {
           "name": "duration",
           "type": "number",
           "required": false,
@@ -65439,12 +65160,6 @@
           "type": "string | number",
           "required": true,
           "description": "When this value changes, the transition plays and `children` replaces the old content."
-        },
-        {
-          "name": "colors",
-          "type": "readonly string[]",
-          "required": false,
-          "description": "Up to four colors (CSS colors or var(--token)); read when each transition starts."
         },
         {
           "name": "variant",
@@ -84480,7 +84195,7 @@
     },
     "buildLattice": {
       "kind": "function",
-      "source": "src/katana/dot-field-model.ts",
+      "source": "../dots/src/model.ts",
       "props": []
     },
     "buildPageRange": {
@@ -85194,6 +84909,11 @@
       "source": "src/blocks/funding-rate/funding-model.ts",
       "props": []
     },
+    "createDotField": {
+      "kind": "function",
+      "source": "src/katana/dot-field-model.ts",
+      "props": []
+    },
     "createHotkeyRegistry": {
       "kind": "function",
       "source": "src/patterns/hotkeys.tsx",
@@ -85271,6 +84991,11 @@
       "source": "src/quant/percentile-band.tsx",
       "props": []
     },
+    "definePattern": {
+      "kind": "function",
+      "source": "../dots/src/model.ts",
+      "props": []
+    },
     "depthSummary": {
       "kind": "function",
       "source": "src/blocks/agent-queue/queue-model.ts",
@@ -85312,6 +85037,11 @@
     "distributionTotals": {
       "kind": "function",
       "source": "src/quant/distribution-bars.tsx",
+      "props": []
+    },
+    "ditherGrid": {
+      "kind": "function",
+      "source": "../dots/src/image.ts",
       "props": []
     },
     "docHeadings": {
@@ -85792,6 +85522,11 @@
       "source": "src/quotes/symbol-list.ts",
       "props": []
     },
+    "formatTimeLeft": {
+      "kind": "function",
+      "source": "../dots/src/react.tsx",
+      "props": []
+    },
     "formatVolume": {
       "kind": "function",
       "source": "src/lib/chart/format/quantity.ts",
@@ -85805,6 +85540,11 @@
     "freshnessTone": {
       "kind": "function",
       "source": "src/katana/freshness-badge.tsx",
+      "props": []
+    },
+    "fromPresetJson": {
+      "kind": "function",
+      "source": "../dots/src/preset.ts",
       "props": []
     },
     "fundingBars": {
@@ -85902,6 +85642,11 @@
     "hitNode": {
       "kind": "function",
       "source": "src/blocks/symbol-galaxy/galaxy-model.ts",
+      "props": []
+    },
+    "imageToGrid": {
+      "kind": "function",
+      "source": "../dots/src/image.ts",
       "props": []
     },
     "initialsOf": {
@@ -86970,6 +86715,11 @@
       "source": "src/cn/timeline-model.ts",
       "props": []
     },
+    "pixelsToGray": {
+      "kind": "function",
+      "source": "../dots/src/image.ts",
+      "props": []
+    },
     "plainPrice": {
       "kind": "function",
       "source": "src/quotes/quote-row.ts",
@@ -87292,6 +87042,11 @@
       "source": "src/blocks/data-grid/layout-model.ts",
       "props": []
     },
+    "resampleSeries": {
+      "kind": "function",
+      "source": "../dots/src/model.ts",
+      "props": []
+    },
     "resetTextMeasure": {
       "kind": "function",
       "source": "src/lib/text-measure.ts",
@@ -87594,105 +87349,8 @@
     },
     "sampleField": {
       "kind": "function",
-      "source": "src/katana/dot-field-model.ts",
-      "props": [
-        {
-          "name": "cells",
-          "type": "readonly DotCell[]",
-          "required": true,
-          "description": ""
-        },
-        {
-          "name": "cols",
-          "type": "number",
-          "required": true,
-          "description": ""
-        },
-        {
-          "name": "rows",
-          "type": "number",
-          "required": true,
-          "description": ""
-        },
-        {
-          "name": "width",
-          "type": "number",
-          "required": true,
-          "description": "整片的大小（CSS 像素）。"
-        },
-        {
-          "name": "height",
-          "type": "number",
-          "required": true,
-          "description": ""
-        },
-        {
-          "name": "layout",
-          "type": "DotLayout",
-          "required": true,
-          "description": ""
-        },
-        {
-          "name": "value",
-          "type": "number",
-          "required": false,
-          "description": "进度 0 到 1；fill、progress 用它，不给就是不定长的循环。"
-        },
-        {
-          "name": "level",
-          "type": "number",
-          "required": false,
-          "description": "电平 0 到 1；equalizer、pulse 跟它走。"
-        },
-        {
-          "name": "text",
-          "type": "string",
-          "required": false,
-          "description": "text 图案的文字。"
-        },
-        {
-          "name": "seed",
-          "type": "number",
-          "required": true,
-          "description": ""
-        },
-        {
-          "name": "grid",
-          "type": "Uint8Array",
-          "required": false,
-          "description": ""
-        },
-        {
-          "name": "prev",
-          "type": "Uint8Array",
-          "required": false,
-          "description": ""
-        },
-        {
-          "name": "generation",
-          "type": "number",
-          "required": false,
-          "description": ""
-        },
-        {
-          "name": "lastStep",
-          "type": "number",
-          "required": false,
-          "description": ""
-        },
-        {
-          "name": "glyph",
-          "type": "number[][]",
-          "required": false,
-          "description": ""
-        },
-        {
-          "name": "glyphText",
-          "type": "string",
-          "required": false,
-          "description": ""
-        }
-      ]
+      "source": "../dots/src/model.ts",
+      "props": []
     },
     "scatterLayout": {
       "kind": "function",
@@ -88624,6 +88282,11 @@
       "source": "src/cn/threshold-gap-model.ts",
       "props": []
     },
+    "toPresetJson": {
+      "kind": "function",
+      "source": "../dots/src/preset.ts",
+      "props": []
+    },
     "toggleGroupVariants": {
       "kind": "function",
       "source": "src/primitives/toggle-group.tsx",
@@ -89056,6 +88719,11 @@
           "description": ""
         }
       ]
+    },
+    "useDotSequence": {
+      "kind": "function",
+      "source": "../dots/src/react.tsx",
+      "props": []
     },
     "useEmphasis": {
       "kind": "function",

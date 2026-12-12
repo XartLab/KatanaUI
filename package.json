@@ -20,7 +20,9 @@
     "vr:update": "pnpm --filter @katana-ui/react vr:update",
     "vr:approve": "pnpm --filter @katana-ui/react vr:approve",
     "vr:summary": "pnpm --filter @katana-ui/react vr:summary",
-    "full": "pnpm --filter @katana-ui/react full"
+    "full": "pnpm --filter @katana-ui/react full",
+    "dev:dots": "pnpm --filter @katana-ui/dots dev:site",
+    "build:dots-site": "pnpm --filter @katana-ui/dots build:site"
   },
   "engines": {
     "node": ">=22.13"

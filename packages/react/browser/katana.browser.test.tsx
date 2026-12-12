@@ -3,6 +3,7 @@
 import { MeasuredSkeletonUsage } from '../gallery/usage/MeasuredSkeletonUsage.tsx'
 import { beforeAll, afterAll, describe, expect, test, vi } from 'vite-plus/test'
 import { page } from 'vite-plus/test/browser'
+import { freezeMotion, resumeMotion, stepMotion } from '../src/lib/motion-driver/control.ts'
 import { AiStatusUsage } from '../gallery/usage/AiStatusUsage.tsx'
 import { AnimatedAvatarGroupUsage } from '../gallery/usage/AnimatedAvatarGroupUsage.tsx'
 import { AnimatedListUsage } from '../gallery/usage/AnimatedListUsage.tsx'
@@ -196,7 +197,6 @@ const ready: Record<string, () => boolean> = {
 // matrix-orb 永远在动，走 60 帧（1 秒）；dither-chart 的 900ms 画入是有限的，等第一帧排上（IntersectionObserver 触发）后走到没有帧为止，即演示件的终态。
 const framed: Record<string, (clock: FrameClock) => Promise<void> | void> = {
   'matrix-orb': (clock) => clock.step(60),
-  'dot-field': (clock) => clock.step(60),
   'dither-chart': async (clock) => {
     await waitUntil(() => clock.pending() > 0, 'dither-chart first frame')
     clock.runToIdle()
@@ -227,7 +227,19 @@ for (const theme of ['graphite', 'console'] as const) {
           if (wait) await new Promise((r) => setTimeout(r, settle[name] ?? 250)) // let measuring / enter transitions finish
         }
         const drive = framed[name]
-        if (drive)
+        // 点阵场由动效驱动层的统一时钟推（#303）：定格后走 60 帧（1 秒）再截，不靠假的 requestAnimationFrame。
+        if (name === 'dot-field') {
+          freezeMotion()
+          try {
+            await render()
+            for (let i = 0; i < 60; i++) stepMotion(1000 / 60)
+            await settled()
+            await expect(page.getByTestId('frame')).toMatchScreenshot(`${theme}-katana-${name}`)
+          } finally {
+            resumeMotion()
+          }
+          return
+        } else if (drive)
           await withFrameClock(async (clock) => {
             await render()
             await drive(clock)

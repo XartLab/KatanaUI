@@ -6,7 +6,7 @@ import { spawn, spawnSync } from 'node:child_process'
 import { existsSync, readFileSync, realpathSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { ensureBuilt, LOGOS_DIR, logosTypesPath } from './package-gates-lib.mjs'
+import { DOTS_DIR, ensureBuilt, LOGOS_DIR, logosTypesPath } from './package-gates-lib.mjs'
 
 const pkgDir = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 
@@ -15,17 +15,20 @@ const pkgDir = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 // TS2307 Cannot find module '@katana-ui/logos'，本机删掉 lib/ 复现）。缺了就先构建一次，跟使用方拿到的发布物一致。
 // 构建要在真实路径上跑：经 node_modules 的链接路径跑，tsc 把 logos 自己的 @types/react 认成
 // 「@katana-ui/logos/node_modules/…」，推断类型报 TS2883（门禁机器 2026-12-12 在 322f317 上红，本机用链接路径 -p 复现）。
-const logosDir = realpathSync(resolve(pkgDir, LOGOS_DIR))
-const logosTypes = logosTypesPath(JSON.parse(readFileSync(resolve(logosDir, 'package.json'), 'utf8')))
-const logosBuilt = ensureBuilt({
-  exists: () => existsSync(resolve(pkgDir, logosTypes)),
-  build: () =>
-    spawnSync(process.execPath, [resolve(logosDir, 'node_modules/typescript/bin/tsc'), '-p', 'tsconfig.build.json'], {
-      cwd: logosDir,
-      stdio: 'inherit',
-    }).status,
-})
-if (logosBuilt !== 0) process.exit(logosBuilt)
+// @katana-ui/dots（点阵引擎，#303）同理：接口快照里引了它。
+for (const linked of [LOGOS_DIR, DOTS_DIR]) {
+  const dir = realpathSync(resolve(pkgDir, linked))
+  const types = logosTypesPath(JSON.parse(readFileSync(resolve(dir, 'package.json'), 'utf8')), linked)
+  const built = ensureBuilt({
+    exists: () => existsSync(resolve(pkgDir, types)),
+    build: () =>
+      spawnSync(process.execPath, [resolve(dir, 'node_modules/typescript/bin/tsc'), '-p', 'tsconfig.build.json'], {
+        cwd: dir,
+        stdio: 'inherit',
+      }).status,
+  })
+  if (built !== 0) process.exit(built)
+}
 
 const steps = [
   ['公开接口快照', process.execPath, ['scripts/api-report.mjs', '--check']],

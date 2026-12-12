@@ -114,6 +114,7 @@ describe('使用方类型测试前的兄弟包产物（#420）', () => {
       exports: { '.': { 'katana-source': './src/index.ts', types: './lib/index.d.ts', default: './lib/index.js' } },
     }
     expect(logosTypesPath(pkg)).toBe('node_modules/@katana-ui/logos/lib/index.d.ts')
+    expect(logosTypesPath(pkg, 'node_modules/@katana-ui/dots')).toBe('node_modules/@katana-ui/dots/lib/index.d.ts')
   })
   it('产物缺了先构建，构建成功才往下跑', () => {
     const calls: string[] = []

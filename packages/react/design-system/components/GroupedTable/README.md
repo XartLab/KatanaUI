@@ -18,9 +18,9 @@ DataGrid 加上分组（#260），不另造表：按 groupBy 把行分进组，�
 | `live` | `boolean` | — | Live data mode (default false): numeric cells (number, price, quantity, pnl, change) flash the up or down color when their value changes, rows glide to their new place when the sort order changes, and newly added rows are highlighted briefly. |
 | `interactive` | `boolean` | — | Interactive (default true): rows can be clicked, selected and moved with the keyboard, with a context menu. |
 | `locale` | `string` | — | Locale of compact numbers (K/M/B/T for en-US, CJK myriad units for zh-CN) and date columns; a column's format.locale wins. |
+| `layout` * | `readonly GridColumnLayout[]` | — | How the columns are laid out: order, visibility, width and header text; stored by the caller. |
 | `onExport` | `(csv: string, fileName: string) => void` | — | Called with the CSV text and file name; without it there is no export item. |
 | `foot` | `ReactNode` | — | A line of text under the table. |
-| `layout` * | `readonly GridColumnLayout[]` | — | How the columns are laid out: order, visibility, width and header text; stored by the caller. |
 | `onSortChange` | `(next: SortSpec \| null) => void` | — | Without it sorting is off and headers are plain text, not buttons. |
 | `sortRemovable` | `boolean` | — | When false the third click goes back to ascending (a table with a default sort cannot be unsorted). |
 | `onLayoutChange` | `(next: GridColumnLayout[]) => void` | — | Layout changed (column menu pin / hide / move, header drag reorder): gets the whole new layout; the caller stores it. |
