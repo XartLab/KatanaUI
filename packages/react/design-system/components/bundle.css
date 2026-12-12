@@ -35764,7 +35764,6 @@ button.k-pill-main {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color var(--dur-hover) var(--ease-hover), scale var(--dur-hover) var(--ease-hover);
   background: none;
   border: 0;
   outline: 0;
@@ -35806,10 +35805,6 @@ button.k-pill-main {
 .k-fresh:not([aria-disabled="true"]):hover {
   background: var(--k-actionable-subtle-background-hover);
   color: var(--k-content-primary-foreground);
-}
-
-.k-fresh:not([aria-disabled="true"]):active {
-  scale: .96;
 }
 
 .k-fresh[aria-disabled="true"] {

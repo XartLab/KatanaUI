@@ -79,7 +79,7 @@ export function FreshnessBadge({
             type="button"
             data-slot="freshness-badge"
             data-freshness={state}
-            className={cn('k-fresh', className)}
+            className={cn('k-fresh k-press-flat', className)}
             aria-label={name}
             aria-disabled={onReload ? undefined : true}
             onClick={onReload}

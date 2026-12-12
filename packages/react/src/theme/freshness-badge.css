@@ -2,7 +2,7 @@
 /* 新鲜度徽标（katana/freshness-badge.tsx，#316；搬自 KATANAview #2722 的 .kc-fresh*，颜色改读 characteristics）。
    20 高、跟格头的小按钮一样高；字用 micro 字号的等宽数字，读数每秒走动时不跳宽，放不下不换行。
    实时只亮灯、字是次级墨色；延迟、停更把字也染成状态色（warn / danger 的 foreground），一眼看得出；收盘、等待不亮灯，只写字。
-   读数是高频刷新的面，不加装饰动效：只有可点时按下轻缩到 0.96（--dur-hover），悬停换 subtle 的底。 */
+   读数是高频刷新的面，不加装饰动效：只有可点时按下下沉 2px（共用的 k-press-flat），悬停换 subtle 的底。 */
 .k-fresh {
   display: inline-flex;
   flex: none;
@@ -21,9 +21,7 @@
   white-space: nowrap;
   cursor: pointer;
   outline: 0;
-  transition:
-    background-color var(--dur-hover) var(--ease-hover),
-    scale var(--dur-hover) var(--ease-hover);
+  /* 过渡与按下（只下沉 2px，不缩放）走共用的 theme/press.css：按钮带 k-press-flat 类；aria-disabled 时不沉。 */
 }
 .k-fresh-text {
   position: relative;
@@ -53,9 +51,6 @@
 .k-fresh:not([aria-disabled='true']):hover {
   background: var(--k-actionable-subtle-background-hover);
   color: var(--k-content-primary-foreground);
-}
-.k-fresh:not([aria-disabled='true']):active {
-  scale: 0.96;
 }
 .k-fresh[aria-disabled='true'] {
   cursor: default;
