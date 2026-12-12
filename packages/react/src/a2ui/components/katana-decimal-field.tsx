@@ -42,7 +42,7 @@ export const KatanaDecimalFieldApi = {
       readOnly: CommonSchemas.DynamicBoolean.describe(
         'When true the text can be selected and copied but not changed.',
       ).optional(),
-      checks: CommonSchemas.Checkable.shape.checks,
+      '@checks': CommonSchemas.Checkable.shape['@checks'],
       weight: weightSchema,
     })
     .strict(),

@@ -24,7 +24,7 @@ export const KatanaTextFieldApi = {
         )
         .optional(),
       disabled: CommonSchemas.DynamicBoolean.describe('When true the field cannot be edited.').optional(),
-      checks: CommonSchemas.Checkable.shape.checks,
+      '@checks': CommonSchemas.Checkable.shape['@checks'],
       weight: weightSchema,
     })
     .strict(),

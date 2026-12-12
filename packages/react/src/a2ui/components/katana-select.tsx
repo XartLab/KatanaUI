@@ -41,7 +41,7 @@ export const KatanaSelectApi = {
       ).optional(),
       placeholder: CommonSchemas.DynamicString.describe('Text shown while nothing is chosen.').optional(),
       disabled: CommonSchemas.DynamicBoolean.describe('When true the select cannot be changed.').optional(),
-      checks: CommonSchemas.Checkable.shape.checks,
+      '@checks': CommonSchemas.Checkable.shape['@checks'],
       weight: weightSchema,
     })
     .strict(),

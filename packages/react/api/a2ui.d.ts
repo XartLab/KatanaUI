@@ -370,7 +370,7 @@ export declare const KatanaCheckboxApi: {
       '@call'?: string | undefined;
       catalogId?: string | undefined;
     }>, z.ZodAny>>]>>;
-    checks: z.ZodOptional<z.ZodArray<z.ZodObject<{
+    '@checks': z.ZodOptional<z.ZodArray<z.ZodObject<{
       condition: z.ZodUnion<[z.ZodEffects<z.ZodObject<{
         '@path': z.ZodOptional<z.ZodString>;
         path: z.ZodOptional<z.ZodString>;
@@ -420,7 +420,7 @@ export declare const KatanaCheckboxApi: {
     label?: any;
     value?: any;
     disabled?: any;
-    checks?: {
+    '@checks'?: {
       message?: string | undefined;
       condition?: any;
     }[] | undefined;
@@ -429,7 +429,7 @@ export declare const KatanaCheckboxApi: {
     label?: any;
     value?: any;
     disabled?: any;
-    checks?: {
+    '@checks'?: {
       message?: string | undefined;
       condition?: any;
     }[] | undefined;
@@ -1010,7 +1010,7 @@ export declare const KatanaNumberInputApi: {
       '@call'?: string | undefined;
       catalogId?: string | undefined;
     }>, z.ZodAny>>]>>;
-    checks: z.ZodOptional<z.ZodArray<z.ZodObject<{
+    '@checks': z.ZodOptional<z.ZodArray<z.ZodObject<{
       condition: z.ZodUnion<[z.ZodEffects<z.ZodObject<{
         '@path': z.ZodOptional<z.ZodString>;
         path: z.ZodOptional<z.ZodString>;
@@ -1067,7 +1067,7 @@ export declare const KatanaNumberInputApi: {
     autoText?: any;
     size?: "default" | "sm" | undefined;
     disabled?: any;
-    checks?: {
+    '@checks'?: {
       message?: string | undefined;
       condition?: any;
     }[] | undefined;
@@ -1083,7 +1083,7 @@ export declare const KatanaNumberInputApi: {
     autoText?: any;
     size?: "default" | "sm" | undefined;
     disabled?: any;
-    checks?: {
+    '@checks'?: {
       message?: string | undefined;
       condition?: any;
     }[] | undefined;
@@ -1323,7 +1323,7 @@ export declare const KatanaDecimalFieldApi: {
       '@call'?: string | undefined;
       catalogId?: string | undefined;
     }>, z.ZodAny>>]>>;
-    checks: z.ZodOptional<z.ZodArray<z.ZodObject<{
+    '@checks': z.ZodOptional<z.ZodArray<z.ZodObject<{
       condition: z.ZodUnion<[z.ZodEffects<z.ZodObject<{
         '@path': z.ZodOptional<z.ZodString>;
         path: z.ZodOptional<z.ZodString>;
@@ -1383,7 +1383,7 @@ export declare const KatanaDecimalFieldApi: {
     } | undefined;
     disabled?: any;
     readOnly?: any;
-    checks?: {
+    '@checks'?: {
       message?: string | undefined;
       condition?: any;
     }[] | undefined;
@@ -1402,7 +1402,7 @@ export declare const KatanaDecimalFieldApi: {
     } | undefined;
     disabled?: any;
     readOnly?: any;
-    checks?: {
+    '@checks'?: {
       message?: string | undefined;
       condition?: any;
     }[] | undefined;
@@ -1601,7 +1601,7 @@ export declare const KatanaDateRangePickerApi: {
       ytd: string;
       custom: string;
     }>;
-    checks: z.ZodOptional<z.ZodArray<z.ZodObject<{
+    '@checks': z.ZodOptional<z.ZodArray<z.ZodObject<{
       condition: z.ZodUnion<[z.ZodEffects<z.ZodObject<{
         '@path': z.ZodOptional<z.ZodString>;
         path: z.ZodOptional<z.ZodString>;
@@ -1670,7 +1670,7 @@ export declare const KatanaDateRangePickerApi: {
       ytd: string;
       custom: string;
     };
-    checks?: {
+    '@checks'?: {
       message?: string | undefined;
       condition?: any;
     }[] | undefined;
@@ -1698,7 +1698,7 @@ export declare const KatanaDateRangePickerApi: {
       ytd: string;
       custom: string;
     };
-    checks?: {
+    '@checks'?: {
       message?: string | undefined;
       condition?: any;
     }[] | undefined;
@@ -2145,7 +2145,7 @@ export declare const KatanaComboboxApi: {
       '@call'?: string | undefined;
       catalogId?: string | undefined;
     }>, z.ZodAny>>]>>;
-    checks: z.ZodOptional<z.ZodArray<z.ZodObject<{
+    '@checks': z.ZodOptional<z.ZodArray<z.ZodObject<{
       condition: z.ZodUnion<[z.ZodEffects<z.ZodObject<{
         '@path': z.ZodOptional<z.ZodString>;
         path: z.ZodOptional<z.ZodString>;
@@ -2203,7 +2203,7 @@ export declare const KatanaComboboxApi: {
     searchPlaceholder?: any;
     emptyText?: any;
     disabled?: any;
-    checks?: {
+    '@checks'?: {
       message?: string | undefined;
       condition?: any;
     }[] | undefined;
@@ -2220,7 +2220,7 @@ export declare const KatanaComboboxApi: {
     searchPlaceholder?: any;
     emptyText?: any;
     disabled?: any;
-    checks?: {
+    '@checks'?: {
       message?: string | undefined;
       condition?: any;
     }[] | undefined;
@@ -2362,7 +2362,7 @@ export declare const KatanaPasswordInputApi: {
       '@call'?: string | undefined;
       catalogId?: string | undefined;
     }>, z.ZodAny>>]>>;
-    checks: z.ZodOptional<z.ZodArray<z.ZodObject<{
+    '@checks': z.ZodOptional<z.ZodArray<z.ZodObject<{
       condition: z.ZodUnion<[z.ZodEffects<z.ZodObject<{
         '@path': z.ZodOptional<z.ZodString>;
         path: z.ZodOptional<z.ZodString>;
@@ -2419,7 +2419,7 @@ export declare const KatanaPasswordInputApi: {
     };
     placeholder?: any;
     disabled?: any;
-    checks?: {
+    '@checks'?: {
       message?: string | undefined;
       condition?: any;
     }[] | undefined;
@@ -2435,7 +2435,7 @@ export declare const KatanaPasswordInputApi: {
     };
     placeholder?: any;
     disabled?: any;
-    checks?: {
+    '@checks'?: {
       message?: string | undefined;
       condition?: any;
     }[] | undefined;
@@ -3572,7 +3572,7 @@ export declare const KatanaButtonApi: {
     }, {
       functionCall?: any;
     }>]>;
-    checks: z.ZodOptional<z.ZodArray<z.ZodObject<{
+    '@checks': z.ZodOptional<z.ZodArray<z.ZodObject<{
       condition: z.ZodUnion<[z.ZodEffects<z.ZodObject<{
         '@path': z.ZodOptional<z.ZodString>;
         path: z.ZodOptional<z.ZodString>;
@@ -3632,7 +3632,7 @@ export declare const KatanaButtonApi: {
     } | {
       functionCall?: any;
     };
-    checks?: {
+    '@checks'?: {
       message?: string | undefined;
       condition?: any;
     }[] | undefined;
@@ -3651,7 +3651,7 @@ export declare const KatanaButtonApi: {
     } | {
       functionCall?: any;
     };
-    checks?: {
+    '@checks'?: {
       message?: string | undefined;
       condition?: any;
     }[] | undefined;
@@ -3815,7 +3815,7 @@ export declare const KatanaDateTimeInputApi: {
       previousMonth: string;
       nextMonth: string;
     }>;
-    checks: z.ZodOptional<z.ZodArray<z.ZodObject<{
+    '@checks': z.ZodOptional<z.ZodArray<z.ZodObject<{
       condition: z.ZodUnion<[z.ZodEffects<z.ZodObject<{
         '@path': z.ZodOptional<z.ZodString>;
         path: z.ZodOptional<z.ZodString>;
@@ -3876,7 +3876,7 @@ export declare const KatanaDateTimeInputApi: {
       previousMonth: string;
       nextMonth: string;
     };
-    checks?: {
+    '@checks'?: {
       message?: string | undefined;
       condition?: any;
     }[] | undefined;
@@ -3896,7 +3896,7 @@ export declare const KatanaDateTimeInputApi: {
       previousMonth: string;
       nextMonth: string;
     };
-    checks?: {
+    '@checks'?: {
       message?: string | undefined;
       condition?: any;
     }[] | undefined;
@@ -5843,7 +5843,7 @@ export declare const KatanaSelectApi: {
       '@call'?: string | undefined;
       catalogId?: string | undefined;
     }>, z.ZodAny>>]>>;
-    checks: z.ZodOptional<z.ZodArray<z.ZodObject<{
+    '@checks': z.ZodOptional<z.ZodArray<z.ZodObject<{
       condition: z.ZodUnion<[z.ZodEffects<z.ZodObject<{
         '@path': z.ZodOptional<z.ZodString>;
         path: z.ZodOptional<z.ZodString>;
@@ -5898,7 +5898,7 @@ export declare const KatanaSelectApi: {
     value?: any;
     placeholder?: any;
     disabled?: any;
-    checks?: {
+    '@checks'?: {
       message?: string | undefined;
       condition?: any;
     }[] | undefined;
@@ -5912,7 +5912,7 @@ export declare const KatanaSelectApi: {
     value?: any;
     placeholder?: any;
     disabled?: any;
-    checks?: {
+    '@checks'?: {
       message?: string | undefined;
       condition?: any;
     }[] | undefined;
@@ -6034,7 +6034,7 @@ export declare const KatanaSliderApi: {
       '@call'?: string | undefined;
       catalogId?: string | undefined;
     }>, z.ZodAny>>]>>;
-    checks: z.ZodOptional<z.ZodArray<z.ZodObject<{
+    '@checks': z.ZodOptional<z.ZodArray<z.ZodObject<{
       condition: z.ZodUnion<[z.ZodEffects<z.ZodObject<{
         '@path': z.ZodOptional<z.ZodString>;
         path: z.ZodOptional<z.ZodString>;
@@ -6087,7 +6087,7 @@ export declare const KatanaSliderApi: {
     step?: number | undefined;
     value?: any;
     disabled?: any;
-    checks?: {
+    '@checks'?: {
       message?: string | undefined;
       condition?: any;
     }[] | undefined;
@@ -6099,7 +6099,7 @@ export declare const KatanaSliderApi: {
     step?: number | undefined;
     value?: any;
     disabled?: any;
-    checks?: {
+    '@checks'?: {
       message?: string | undefined;
       condition?: any;
     }[] | undefined;
@@ -6351,7 +6351,7 @@ export declare const KatanaSwitchApi: {
       '@call'?: string | undefined;
       catalogId?: string | undefined;
     }>, z.ZodAny>>]>>;
-    checks: z.ZodOptional<z.ZodArray<z.ZodObject<{
+    '@checks': z.ZodOptional<z.ZodArray<z.ZodObject<{
       condition: z.ZodUnion<[z.ZodEffects<z.ZodObject<{
         '@path': z.ZodOptional<z.ZodString>;
         path: z.ZodOptional<z.ZodString>;
@@ -6401,7 +6401,7 @@ export declare const KatanaSwitchApi: {
     label?: any;
     value?: any;
     disabled?: any;
-    checks?: {
+    '@checks'?: {
       message?: string | undefined;
       condition?: any;
     }[] | undefined;
@@ -6410,7 +6410,7 @@ export declare const KatanaSwitchApi: {
     label?: any;
     value?: any;
     disabled?: any;
-    checks?: {
+    '@checks'?: {
       message?: string | undefined;
       condition?: any;
     }[] | undefined;
@@ -6566,7 +6566,7 @@ export declare const KatanaTextFieldApi: {
       '@call'?: string | undefined;
       catalogId?: string | undefined;
     }>, z.ZodAny>>]>>;
-    checks: z.ZodOptional<z.ZodArray<z.ZodObject<{
+    '@checks': z.ZodOptional<z.ZodArray<z.ZodObject<{
       condition: z.ZodUnion<[z.ZodEffects<z.ZodObject<{
         '@path': z.ZodOptional<z.ZodString>;
         path: z.ZodOptional<z.ZodString>;
@@ -6618,7 +6618,7 @@ export declare const KatanaTextFieldApi: {
     placeholder?: any;
     inputType?: "number" | "search" | "text" | undefined;
     disabled?: any;
-    checks?: {
+    '@checks'?: {
       message?: string | undefined;
       condition?: any;
     }[] | undefined;
@@ -6629,7 +6629,7 @@ export declare const KatanaTextFieldApi: {
     placeholder?: any;
     inputType?: "number" | "search" | "text" | undefined;
     disabled?: any;
-    checks?: {
+    '@checks'?: {
       message?: string | undefined;
       condition?: any;
     }[] | undefined;

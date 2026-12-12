@@ -7775,6 +7775,22 @@ test('A2UI 目录：图表 surface 渲染权益曲线、归因、可用率与矩
   await expect(page.getByTestId('a2ui-host')).toContainText('Host received treemap.select')
 })
 
+test('A2UI 目录：表单件的 @checks 不过时件报错，改对后恢复（#407）', async ({ page }) => {
+  await page.goto('/#/a2ui-catalog')
+  await page.locator('[data-gallery="a2ui-catalog"]').waitFor()
+  await page.locator('summary', { hasText: 'More components' }).click()
+  const more = page.getByTestId('a2ui-more')
+  const symbol = more.getByRole('textbox', { name: 'Symbol' })
+  await expect(symbol).toHaveValue('600001')
+  await expect(symbol).not.toHaveAttribute('aria-invalid', 'true')
+  // 清空后 required 不过：输入框标无效，错误文字是智能体写在 @checks 里的 message。
+  await symbol.fill('')
+  await expect(symbol).toHaveAttribute('aria-invalid', 'true')
+  await expect(more.getByRole('alert').filter({ hasText: 'Symbol is required' })).toBeVisible()
+  await symbol.fill('600002')
+  await expect(symbol).not.toHaveAttribute('aria-invalid', 'true')
+})
+
 // 新闻与事件的实时刷新（共用层 src/lib/live.ts）：自动化浏览器里模拟器默认暂停，用 window.__liveStep 推，推完等两个 rAF 再断言。
 /** 推进前挂上：记下属性是否出现过。过场只有 240ms，机器忙时等到断言时可能已经播完，所以不按「此刻有没有」判断。 */
 const watchAttr = (locator: Locator, name: string) =>
