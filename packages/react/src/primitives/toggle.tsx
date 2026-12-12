@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: MIT
 // 改自 SmoothUI toggle（https://github.com/educlopez/smoothui ，MIT，© 2024 Eduardo Calvo）：行为底座是 Radix Toggle（aria-pressed 的开关按钮），按下缩放取自它；皮肤用我们的按钮与分段的 token。
-import { Toggle as TogglePrimitive } from 'radix-ui'
+import { Toggle as ToggleRoot } from '@ui-sdk/react/toggle'
 import type { ComponentProps } from 'react'
 import { cn } from '../lib/cn.ts'
+import { legacyState, part } from '../lib/legacy-attrs.ts'
 import { buttonSizeOf, buttonVariants, type ButtonSize } from './button.tsx'
 
 /**
@@ -13,14 +14,14 @@ function Toggle({
   className,
   size: sizeProp,
   ...props
-}: ComponentProps<typeof TogglePrimitive.Root> & {
+}: ComponentProps<typeof ToggleRoot> & {
   /** Height: md (default) is 30px, sm is 26px, icon is a 28px square; `'default'` is the deprecated name of md. */
   size?: ButtonSize | 'default'
 }) {
   const size = buttonSizeOf(sizeProp)
   return (
-    <TogglePrimitive.Root
-      data-slot="toggle"
+    <ToggleRoot
+      render={part('button', { slot: 'toggle', state: legacyState.pressed })}
       data-size={size}
       className={cn(
         buttonVariants({ variant: 'default', size }),

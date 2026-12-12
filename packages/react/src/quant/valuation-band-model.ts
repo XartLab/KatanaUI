@@ -1,50 +1,53 @@
 // SPDX-License-Identifier: MIT
-/**
- * Pure model of ValuationBand: the percentile levels of a valuation history and where a value sits in it.
- * 估值带（#260）的纯函数：历史估值的分位线（线性插值，同 chart-kit 的 quantile）与某个值在历史里的分位名次。
- * 口径写死在这里，调用方要换窗口就截历史再传：分位按传进来的整段历史算（含当前这一点），不是滚动窗口，也不剔除极端值。
- */
-import { quantile } from '../lib/chart/chart-kit/series-colors.ts'
+// 估值带（ValuationBand，KATANAview #2395）的纯函数：估值倍数的历史分位，按分位倍数折回价格的带线，当前倍数落在第几分位。
+// 做法是常见的 PE / PB Band：每股盈利 EPS(t) = 价格(t) / PE(t)，第 k 条带 = EPS(t) × PE 的第 k 分位（理杏仁、Wind 的 PE Band 同此口径，待核对）。
 
-/** A history point: a label of the time (date text or timestamp) and the valuation (PE, PB…); null is a missing value. */
-export type ValuationPoint = {
-  time: string | number
-  /** 估值倍数；null（或不是有限数）是缺值：线在这里断开，不进分位。亏损的市盈率没有意义，调用方给 null。 */
-  value: number | null
+/** 默认的分位档：10 / 25 / 50 / 75 / 90。依据：理杏仁、Wind PE Band 常用档位（待核对，KATANAview #2395）。 */
+export const DEFAULT_BAND_QUANTILES = [0.1, 0.25, 0.5, 0.75, 0.9] as const
+
+const ok = (value: number | null | undefined): value is number => typeof value === 'number' && Number.isFinite(value)
+
+/** 线性插值的分位数（与 numpy 默认的 linear 同法）；没有数时 null。 */
+export function bandQuantile(sorted: readonly number[], q: number): number | null {
+  if (sorted.length === 0) return null
+  const at = Math.min(1, Math.max(0, q)) * (sorted.length - 1)
+  const lo = Math.floor(at)
+  const hi = Math.ceil(at)
+  return sorted[lo]! + (sorted[hi]! - sorted[lo]!) * (at - lo)
 }
 
-/** 默认的三条分位线。 */
-export const DEFAULT_PERCENTILES: readonly number[] = [20, 50, 80]
+/** 只用正的倍数算分布：负 PE（亏损）没有估值意义，不进分位，也不折回价格。 */
+export const usableMultiples = (multiples: readonly (number | null)[]): number[] =>
+  multiples.filter((value): value is number => ok(value) && value > 0).toSorted((a, b) => a - b)
 
-/** 整理分位：只留 0–100 之间（不含两端）的有限数，升序去重。 */
-export function normalizePercentiles(percentiles: readonly number[]): number[] {
-  return [...new Set(percentiles.filter((p) => Number.isFinite(p) && p > 0 && p < 100))].sort((a, b) => a - b)
+/** 各分位档的倍数。 */
+export function bandMultiples(multiples: readonly (number | null)[], quantiles: readonly number[]): (number | null)[] {
+  const sorted = usableMultiples(multiples)
+  return quantiles.map((q) => bandQuantile(sorted, q))
 }
 
-/** 历史里的有限值（不改变次序）。 */
-export const finiteValues = (points: readonly ValuationPoint[]): number[] =>
-  points.flatMap((point) => (typeof point.value === 'number' && Number.isFinite(point.value) ? [point.value] : []))
-
-/** 各分位线的值：{ p: 20, value }，次序同归一后的 percentiles；历史里没有有限值返回空。 */
-export function valuationLevels(
-  points: readonly ValuationPoint[],
-  percentiles: readonly number[] = DEFAULT_PERCENTILES,
-): { p: number; value: number }[] {
-  const values = finiteValues(points)
-  if (values.length === 0) return []
-  return normalizePercentiles(percentiles).map((p) => ({ p, value: quantile(values, p / 100) }))
+/** 一条带折回价格：price(t) × m_k / multiple(t)；当期倍数不可用时是 NaN（线断开）。 */
+export function bandLine(
+  prices: readonly (number | null)[],
+  multiples: readonly (number | null)[],
+  level: number | null,
+): number[] {
+  return prices.map((price, i) => {
+    const m = multiples[i]
+    return level !== null && ok(price) && ok(m) && m > 0 ? (price * level) / m : Number.NaN
+  })
 }
 
-/**
- * 一个值在历史里的分位名次，0 到 100：历史里不大于它的点占的百分比（含它自己，所以最小值是 1/n × 100，不是 0；最大值是 100）。
- * 历史里没有有限值返回 null。纯函数。
- */
-export function valuationPercentile(points: readonly ValuationPoint[], value: number | null): number | null {
-  const values = finiteValues(points)
-  if (values.length === 0 || value === null || !Number.isFinite(value)) return null
-  return (values.filter((v) => v <= value).length / values.length) * 100
+/** 当前（最后一个可用的）倍数在历史里的分位（0..1，小于它的占比加一半等于它的）；没有时 null。 */
+export function currentPercentile(multiples: readonly (number | null)[]): number | null {
+  const sorted = usableMultiples(multiples)
+  const last = multiples.findLast((value): value is number => ok(value) && value > 0)
+  if (last === undefined || sorted.length === 0) return null
+  let below = 0
+  let equal = 0
+  for (const value of sorted) {
+    if (value < last) below += 1
+    else if (value === last) equal += 1
+  }
+  return (below + equal / 2) / sorted.length
 }
-
-/** 最后一个有值的点的序号；一个都没有返回 -1。 */
-export const lastIndexWithValue = (points: readonly ValuationPoint[]): number =>
-  points.findLastIndex((point) => typeof point.value === 'number' && Number.isFinite(point.value))

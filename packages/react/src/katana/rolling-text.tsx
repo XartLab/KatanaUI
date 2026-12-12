@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 import { useState, type CSSProperties } from 'react'
 import { LIVE_FLASH_GAP_MS, useValueFlash } from '../lib/live.ts'
+import { useMotionReduced } from '../lib/motion-preference.tsx'
 // 搬自 src/ui（#1860），皮肤在 ../theme/rolling-text.css。
 // #1861 升级成里程表式：变了的那一位不再只是旧字滑出、新字滑入，而是像里程表一样把中间的数字依次转过去（7 到 9 会看到 8 一闪而过），
 // 位数没变的地方原样不动。学自 rare-ui 的 animated-counter（2026-11-14 读），实现为本仓库原创，未复制其代码。
@@ -76,7 +77,7 @@ function slotStyle(steps: number | undefined, delay: number): CSSProperties | un
 export function RollingText({
   text,
   value,
-  animate,
+  animate: animateProp,
   ramp = 0,
   stagger = 0,
   boxed = false,
@@ -97,6 +98,8 @@ export function RollingText({
   /** When the number of characters changes (999 to 1,000) fade the changed characters in instead of swapping them. */
   resize?: boolean
 }) {
+  // 减少动态效果（MotionPreference / data-motion）时不滚、直接换字（motion.md §6）；默认 full 照旧滚。
+  const animate = animateProp && !useMotionReduced()
   const [roll, setRoll] = useState<Roll>({
     text,
     value,

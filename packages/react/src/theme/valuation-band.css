@@ -1,25 +1,48 @@
 /* SPDX-License-Identifier: MIT */
-/* ValuationBand 估值带（#260）：图画在 viewBox 里，值轴字、分位标注、当前点、十字线与悬停窗是叠上去的 HTML。
-   分位带是中性前景色的浓度，由低到高越来越深（5% 起每档加 4%）：估值高低不是涨跌也不是好坏，不用涨跌色；
-   分位线是细虚线，中位线（P50）实线淡一档；线用 series-1，当前点是强调色（EndMarker）。右边留 72px 给分位标注。 */
+/* ValuationBand 估值带（KATANAview #2395）：带线中性灰浓度（--k-heat-*，越近中位越亮），最外两档之间一层很淡的面，价格线 2px 主墨色。
+   不用涨跌色与橙；坐标、十字线、读数照 QuantileLayers。颜色只用语义 token。 */
 .k-vb {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: 8px;
+  margin: 0;
   min-width: 0;
-  color: var(--k-content-body-foreground);
-  font: var(--text-caption) var(--font-sans);
+}
+.k-vb-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px var(--space-4);
+}
+.k-vb-title {
+  margin-right: auto;
+  color: var(--k-content-primary-foreground);
+  font: var(--text-data) var(--font-sans);
+  font-weight: 600;
+}
+.k-vb-readout {
+  display: inline-flex;
+  gap: 12px;
+  color: var(--k-content-primary-foreground);
+  font: var(--text-num-sm) var(--chart-font-num, var(--font-num-small));
   font-variant-numeric: tabular-nums;
+}
+.k-vb-multiple {
+  color: var(--k-content-secondary-foreground);
+}
+.k-vb-note {
+  margin: 0;
+  color: var(--k-content-secondary-foreground);
+  font: var(--text-caption) var(--font-sans-small);
 }
 .k-vb-plot {
   position: relative;
-  margin-right: 76px;
-  margin-left: 48px;
-  touch-action: pan-y;
+  margin: 0 112px 24px 60px;
+  outline: none;
 }
 .k-vb-plot:focus-visible {
-  outline: 1px solid var(--k-focused-outlineColor);
-  outline-offset: 2px;
+  outline: 1px solid var(--focus-ring);
 }
 .k-vb-plot > svg {
   display: block;
@@ -27,77 +50,47 @@
   height: 100%;
   overflow: visible;
 }
+.k-vb-fill {
+  fill: var(--k-heat-2);
+  fill-opacity: 0.25;
+}
 .k-vb-band {
-  fill: color-mix(in srgb, var(--k-content-primary-foreground) calc(5% + var(--k-vb-step, 0) * 4%), transparent);
-}
-.k-vb-band[data-band='1'] {
-  --k-vb-step: 1;
-}
-.k-vb-band[data-band='2'] {
-  --k-vb-step: 2;
-}
-.k-vb-band[data-band='3'] {
-  --k-vb-step: 3;
-}
-.k-vb-band[data-band='4'] {
-  --k-vb-step: 4;
-}
-.k-vb-band[data-band='5'] {
-  --k-vb-step: 5;
-}
-.k-vb-level {
-  stroke: var(--k-separable-secondary-borderColor);
-  stroke-dasharray: 4 3;
+  fill: none;
   stroke-width: 1;
   vector-effect: non-scaling-stroke;
 }
-.k-vb-level[data-p='50'] {
-  stroke: var(--k-separable-bold-borderColor);
-  stroke-dasharray: none;
-}
-.k-vb-line {
+.k-vb-price {
   fill: none;
-  stroke: var(--series-1);
-  stroke-linejoin: round;
-  stroke-width: 1.5;
+  stroke: var(--k-content-primary-foreground);
+  stroke-width: 2;
   vector-effect: non-scaling-stroke;
 }
-.k-vb-ptick {
+.k-vb-cursor {
+  stroke: var(--k-content-secondary-foreground);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.k-vb-tail {
   position: absolute;
-  left: 100%;
-  padding-left: 8px;
-  translate: 0 round(nearest, -50%, 1px);
-  color: var(--k-chart-axis-foreground);
-  font: var(--text-num-sm) var(--font-num-small);
+  transform: translate(8px, -50%);
+  color: var(--k-content-body-foreground);
+  font: var(--text-num-sm) var(--chart-font-axis, var(--font-num-small));
   pointer-events: none;
   white-space: nowrap;
 }
-.k-vb-ptick b {
-  color: var(--k-content-primary-foreground);
-  font-weight: 500;
-}
 .k-vb-xaxis {
-  position: relative;
-  height: 14px;
-  margin-right: 76px;
-  margin-left: 48px;
-  color: var(--k-chart-axis-foreground);
-  font: var(--text-num-sm) var(--font-num-small);
-  white-space: nowrap;
-}
-.k-vb-xaxis > span {
   position: absolute;
-  translate: -50% 0;
+  top: 100%;
+  right: 0;
+  left: 0;
+  display: flex;
+  justify-content: space-between;
+  padding-top: 4px;
+  color: var(--chart-axis);
+  font: var(--text-num-sm) var(--chart-font-axis, var(--font-num-small));
 }
-.k-vb-xaxis > span:first-child {
-  translate: 0 0;
-}
-.k-vb-xaxis > span:last-child {
-  translate: -100% 0;
-}
-.k-vb-empty {
-  display: grid;
-  place-items: center;
+.k-vb-source {
   margin: 0;
   color: var(--k-content-secondary-foreground);
+  font: var(--text-caption) var(--font-sans-small);
 }

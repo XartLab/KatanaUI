@@ -59,10 +59,11 @@ const cnBatch4: GuidanceMap = {
       '文字对比度：顺序色阶 3–4 档换深色字；发散色阶封顶 64% 混透明。待浏览器 axe 实测。',
     ],
   },
-  'valuation-band': {
-    aliases: ['估值分位', '历史分位', '市盈率分位', 'PE band', 'Valuation percentile'],
+  'percentile-band': {
+    aliases: ['历史分位', '估值分位', '市盈率分位', 'Percentile band', 'Valuation percentile'],
     use: [
-      '看一个指数或品种的市盈率、市净率现在处在自己历史的什么位置：当前点标「估值 · P分位」。',
+      '看一条序列现在处在自己历史的什么位置，典型是指数或品种的市盈率、市净率：当前点标「值 · P分位」。',
+      '跟 ValuationBand 的区别：要在价格线背后画 PE / PB 倍数折算的价格带用 ValuationBand；要看序列本身在自己历史里的分位用 PercentileBand。',
       '要换口径就换传进来的历史：近 5 年、10 年各传各的；分位按整段历史算。',
       '分位线可配（percentiles），比如 10 / 50 / 90。',
     ],
@@ -73,8 +74,8 @@ const cnBatch4: GuidanceMap = {
     ],
     a11y: [
       '绘图区是 role="group"，读屏名是整句加一句当前读数（「当前 18.4 倍，处在历史 37 分位」，文案由 labels.summary 写）。',
-      '聚焦后 ← → 逐点读（时间、估值、分位），读出的内容同时写进 aria-live="polite"；Esc 或移走焦点清掉。',
-      '带的深浅不是唯一信息：分位线旁写着「分位 · 估值」，当前点旁写着分位数字。',
+      '聚焦后 ← → 逐点读（时间、值、分位），读出的内容同时写进 aria-live="polite"；Esc 或移走焦点清掉。',
+      '带的深浅不是唯一信息：分位线旁写着「分位 · 值」，当前点旁写着分位数字。',
     ],
   },
   'distribution-bars': {

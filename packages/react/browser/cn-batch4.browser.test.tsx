@@ -6,7 +6,7 @@ import { page } from 'vite-plus/test/browser'
 import { GroupedTableUsage } from '../gallery/usage/GroupedTableUsage.tsx'
 import { IntradaySeriesUsage } from '../gallery/usage/IntradaySeriesUsage.tsx'
 import { MatrixHeatUsage } from '../gallery/usage/MatrixHeatUsage.tsx'
-import { ValuationBandUsage } from '../gallery/usage/ValuationBandUsage.tsx'
+import { PercentileBandUsage } from '../gallery/usage/PercentileBandUsage.tsx'
 import { DistributionBars, type DistributionBin } from '../src/quant/index.ts'
 import { mount } from './render.tsx'
 import { settled } from './settle.ts'
@@ -35,7 +35,7 @@ const items: Record<string, React.ReactNode> = {
   'intraday-series': <IntradaySeriesUsage />,
   'grouped-table': <GroupedTableUsage />,
   'matrix-heat': <MatrixHeatUsage />,
-  'valuation-band': <ValuationBandUsage />,
+  'percentile-band': <PercentileBandUsage />,
 }
 
 beforeAll(() => {

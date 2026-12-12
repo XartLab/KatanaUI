@@ -106,7 +106,9 @@ describe('DistributionBars', () => {
     expect(html).toContain(
       '<span class="k-dist-label" data-slot="distribution-label" data-wrap="range" title="-5%~-3%"><span class="k-dist-part">-5%~</span><span class="k-dist-part">-3%</span></span>',
     )
-    expect(html).toContain('data-lines="2" title="Down 1 to 3%"><span class="k-dist-part">-3%</span><span class="k-dist-part">-1%</span>')
+    expect(html).toContain(
+      'data-lines="2" title="Down 1 to 3%"><span class="k-dist-part">-3%</span><span class="k-dist-part">-1%</span>',
+    )
     // 悬停整根柱也能看到完整名。
     expect(html).toContain('data-key="l" data-tone="down" title="Down 1 to 3%"')
   })

@@ -5,11 +5,11 @@ import { IntradaySeries, formatCnAmount } from '../../src/cn/index.ts'
 import { ToggleGroup, ToggleGroupItem } from '../../src/index.ts'
 import {
   MatrixHeat,
-  ValuationBand,
+  PercentileBand,
   type MatrixHeatColumn,
   type MatrixHeatRow,
   type MatrixHeatSort,
-  type ValuationPoint,
+  type PercentilePoint,
 } from '../../src/quant/index.ts'
 import { minuteSeries, tradingClocks } from '../usage/intraday-demo-data.ts'
 
@@ -311,9 +311,9 @@ export function MatrixHeatDemo() {
   )
 }
 
-// —— ValuationBand ——
+// —— PercentileBand ——
 const START = Date.UTC(2021, 10, 29)
-const weekly = (count: number, value: (i: number) => number | null): ValuationPoint[] =>
+const weekly = (count: number, value: (i: number) => number | null): PercentilePoint[] =>
   Array.from({ length: count }, (_, i) => ({
     time: new Date(START + i * 7 * 86_400_000).toISOString().slice(0, 10),
     value: value(i),
@@ -329,7 +329,7 @@ const PB = weekly(260, (i) =>
     : Math.round((1.6 + 0.35 * Math.sin(i / 31) + 0.12 * Math.sin(i / 6) - (i / 260) * 0.45) * 1000) / 1000,
 )
 
-export function ValuationBandDemo() {
+export function PercentileBandDemo() {
   return (
     <div className="gal-stack" style={{ width: '100%', maxWidth: 820 }}>
       <p className="gal-note">
@@ -337,8 +337,8 @@ export function ValuationBandDemo() {
         分位（越高越深），右边标出各分位的估值，当前点标「估值 · P分位」；移动鼠标（或聚焦后按 ←
         →）读某一周的估值和这个值在整段历史里的分位。
       </p>
-      <div data-testid="valuation-band">
-        <ValuationBand
+      <div data-testid="percentile-band">
+        <PercentileBand
           label="示例指数市盈率（5 年周频，示例数据）"
           points={PE}
           formatValue={(value) => `${value.toFixed(1)} 倍`}
@@ -356,8 +356,8 @@ export function ValuationBandDemo() {
       <p className="gal-note">
         分位可配（这里是 10 / 50 / 90），缺值（中间 8 周没数据）断线、不当 0，也不进分位；当前点落在低分位：
       </p>
-      <div data-testid="valuation-band-pb">
-        <ValuationBand
+      <div data-testid="percentile-band-pb">
+        <PercentileBand
           label="示例指数市净率（5 年周频，示例数据）"
           points={PB}
           percentiles={[10, 50, 90]}

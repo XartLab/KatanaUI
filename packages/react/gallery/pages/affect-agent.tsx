@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+import { CostWaterfallContract } from './chart-adopt-bl.tsx'
 import { AgentRecapUsage } from '../usage/AgentRecapUsage.tsx'
 import { AgentLanesUsage } from '../usage/AgentLanesUsage.tsx'
 import { AgentQueueUsage } from '../usage/AgentQueueUsage.tsx'
@@ -51,6 +52,7 @@ export function CostWaterfallDemo() {
       <Row name="跑完">
         <CostWaterfallUsage />
       </Row>
+      <CostWaterfallContract />
     </>
   )
 }

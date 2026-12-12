@@ -222,7 +222,7 @@ export function MatrixHeat({
                 {sortable ? (
                   <button
                     type="button"
-                    className="k-mh-sort"
+                    className="k-mh-sort k-press-flat"
                     aria-label={labels.sortRows(column.label)}
                     onClick={() => change(nextMatrixSort(sort, 'rows', column.id))}
                   >
@@ -248,7 +248,7 @@ export function MatrixHeat({
                 {sortable ? (
                   <button
                     type="button"
-                    className="k-mh-sort k-mh-rowsort"
+                    className="k-mh-sort k-mh-rowsort k-press-flat"
                     aria-label={labels.sortColumns(row.label)}
                     onClick={() => change(nextMatrixSort(sort, 'cols', row.id))}
                   >
@@ -277,7 +277,7 @@ export function MatrixHeat({
                     tabIndex={at.row === r && at.col === c ? 0 : -1}
                     aria-selected={isSelected}
                     aria-label={labels.cell(row.label, column.label, text, cell?.reason)}
-                    className={cn('k-mh-cell', isSelected && 'is-selected')}
+                    className={cn('k-mh-cell k-press-flat', isSelected && 'is-selected')}
                     data-slot="matrix-cell"
                     data-row-index={r}
                     data-col-index={c}

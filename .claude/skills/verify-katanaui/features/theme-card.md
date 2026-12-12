@@ -1,0 +1,31 @@
+# ThemeCard 题材卡
+
+一排题材卡：每张卡是一个题材（序号、题材名、几只涨停、最高几板、成交额、催化、成员）。点卡头选中这张卡，卡描边变亮；再点一次取消。成交额下面有一根条，最大的那张画满，别的按比例；成员给了分时就多一列迷你线。
+
+## Sub-features
+
+- `theme-pick` 点卡头：这张卡变成选中（描边、底色变），别的卡取消；再点一次取消选中。
+- `theme-amount` 成交额条：这一排里成交额最大的那张画满，别的按比例，没有成交额的写「成交 —」、条是空的。
+- `theme-spark` 成员分时：给了分时的成员行有迷你线，没给的那一格写「—」。
+
+## How to get to it (user POV)
+
+- 文档站左侧目录「A 股件 → ThemeCard 题材卡」，地址 `#/theme-card`。
+- 演示在 `[data-testid="theme-cards"]` 里：四张卡 `示例题材甲 / 乙 / 丙 / 丁`，打开时选中的是甲。
+
+## Driving it with kui.mjs
+
+前置：`$KUI doctor` 全 OK。只看 `getByTestId('theme-cards')`；卡是 `[data-slot="theme-card"]`，卡头按钮是 `[data-slot="theme-pick"]`。
+
+- **默认。** 打开页。四个卡头按钮；`[data-selected]` 的卡只有一张，`data-key="t1"`。
+- **点选。** 点第二张的卡头（`locator('[data-slot=theme-pick]').nth(1).click()`）。`[data-selected]` 落在 `data-key="t2"`，四个按钮的 `aria-pressed` 依次是 `false / true / false / false`。
+- **取消。** 再点同一个卡头。页上没有 `[data-selected]` 的卡。
+- **成交额条。** 读三根 `.k-theme-amount-fill` 的宽：甲最宽，乙约是甲的四分之一，丙是 0（2026-11-30 在 1280 宽的视口实测 110 / 30 / 0 像素，对应 140.83 亿 / 36.10 亿 / 无）。
+- **分时。** 甲的成员行里有两条 `svg.k-theme-spark`，其余三格是「—」。
+- **证据。** 还没有 `$KUI drive theme-card` 这条流程：2026-11-30 是直接用 Playwright 照上面几步走的（PR #278 正文记了读数）。要留截图与 ARIA 快照得先把流程加进 `kui.mjs`。
+
+## Gotchas
+
+- 选中有 120ms 的颜色过渡：读边色、底色要等它停下；读 `data-selected`、`aria-pressed` 不用等。
+- 鼠标停在卡头上题材名有下划线，截图前把鼠标移开，不然会被当成样式变了。
+- 成交额条的宽跟卡宽走，卡宽跟视口走：比的是比例，不是像素。

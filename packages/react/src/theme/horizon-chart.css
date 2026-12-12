@@ -69,3 +69,21 @@
 .k-hz-value[data-tone='down'] {
   color: var(--pnl-down);
 }
+/* 图表契约接入（#288）：状态盖在行区上（行区是定位父级）；没有行时留三行高的空框，盖层居中。 */
+.k-hz-rows {
+  position: relative;
+}
+/* 行名中间截断（#288，同共用图例）：头收缩带省略号，尾（末 8 个字）不收缩；全名在 title 里。 */
+.k-hz-label {
+  display: inline-flex;
+  min-width: 0;
+}
+.k-hz-label-head {
+  /* 至少留一个省略号的宽，看得出前面被截了。 */
+  min-width: 1em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.k-hz-label-tail {
+  flex: none;
+}

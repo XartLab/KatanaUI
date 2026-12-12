@@ -63,7 +63,8 @@ button.k-spark-tile:focus-visible {
   font: var(--text-data) var(--font-sans);
   line-height: 24px;
 }
-.k-spark-tile-chart svg {
+/* 只管线那张 svg（直接子元素）：状态层里的图标也是 svg，不能被拉成整宽（#294 看图发现）。 */
+.k-spark-tile-chart > svg {
   display: block;
   width: 100%;
   height: 100%;

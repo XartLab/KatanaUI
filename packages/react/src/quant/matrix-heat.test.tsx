@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 import { readFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vite-plus/test'
 import { MatrixHeat, type MatrixHeatColumn, type MatrixHeatRow } from './matrix-heat.tsx'
@@ -134,7 +135,7 @@ describe('MatrixHeat', () => {
 // 发散色阶的涨跌色只读 --pnl-up / --pnl-down，红涨还是绿涨由根上的 data-updown 换（tokens.css）：件里不写死绿 / 红。
 describe('MatrixHeat 发散色阶跟 data-updown（#260）', () => {
   const css = readFileSync(new URL('../theme/matrix-heat.css', import.meta.url), 'utf8')
-  const tokens = readFileSync(new URL('../../../tokens/src/tokens.css', import.meta.url), 'utf8')
+  const tokens = readFileSync(createRequire(import.meta.url).resolve('@katana-ui/tokens/tokens.css'), 'utf8')
 
   it('正数格标 data-tone="up"，样式把 up 接到 --pnl-up、down 接到 --pnl-down，没有写死的色值或 signal 色', () => {
     const html = renderToStaticMarkup(

@@ -1,226 +1,260 @@
 // SPDX-License-Identifier: MIT
-/**
- * ValuationBand: the history of a valuation multiple (PE, PB…) as a line, with historical percentile bands behind it (20 / 50 / 80 by default) and the current point labelled with its percentile.
- * 估值带（#260，KATANAview#2164 的「估值带」原型件：A / 港 / 美股指数与品种的市盈率、市净率历史）：估值历史曲线，背后铺历史分位带（默认 20 / 50 / 80，可配），
- * 当前点标出估值与分位数字；移动鼠标或聚焦后 ← → 逐点读（时间、估值、这个值在整段历史里的分位）。
- * 分位的口径：按传进来的整段历史算（含当前，线性插值），不是滚动窗口；要看近五年就只传近五年（见 valuation-band-model.ts）。
- * 颜色：分位带是中性前景色的浓度（越高越深，不用涨跌色——估值高低不是涨跌，也不是好坏），线用 series-1，当前点用强调色。
- * 数据、文字都由调用方给：包里不带语言（labels 的默认是英文）、不带数据源；缺值断线，不当 0。
- */
-import type { CSSProperties } from 'react'
-import { EndMarker } from '../lib/chart/chart-kit/end-marker.tsx'
-import { LcdTooltip } from '../lib/chart/chart-kit/lcd-tooltip.tsx'
-import { PlotGrid, PlotYAxis } from '../lib/chart/chart-kit/plot-axes.tsx'
-import { linePath, makePlot, niceTicks, pct, PLOT_W } from '../lib/chart/series-geometry.ts'
+// 估值带（KATANAview #2395）：价格线叠估值分位带（PE / PB Band）。带线 = 当期每股盈利 × 历史分位倍数（valuation-band-model.ts），
+// 最外两档之间垫一层很淡的面（不盖住价格线），带线是 1px 中性灰浓度（越近中位越亮），价格线是 2px 主墨色；标题行右侧读出当前分位与当前倍数。
+// 负倍数（亏损期）不进分布、那一段带线断开。坐标、十字线、LCD 读数、表格视图复用 QuantileLayers 那套（series-geometry、chart-kit、useScrubber）。
+// 参照理杏仁、Wind 的 PE Band（只取画法，待核对）。颜色只用语义 token，不用涨跌色与橙。文字全由 props 传。
+import { useState, type ReactNode } from 'react'
 import { cn } from '../lib/cn.ts'
 import { useScrubber } from '../lib/use-scrubber.ts'
-import {
-  DEFAULT_PERCENTILES,
-  finiteValues,
-  lastIndexWithValue,
-  valuationLevels,
-  valuationPercentile,
-  type ValuationPoint,
-} from './valuation-band-model.ts'
+import { ChartActions, type ChartActionsLabels } from '../lib/chart/chart-kit/chart-actions.tsx'
+import { ChartValue, type ChartValueText } from '../lib/chart/chart-kit/chart-value.tsx'
+import { LcdTooltip } from '../lib/chart/chart-kit/lcd-tooltip.tsx'
+import { PlotGrid, PlotYAxis } from '../lib/chart/chart-kit/plot-axes.tsx'
+import { seqColor } from '../lib/chart/chart-kit/series-colors.ts'
+import { extent, linePath, makePlot, pct, PLOT_W, type Plot } from '../lib/chart/series-geometry.ts'
+import { bandLine, bandMultiples, currentPercentile, DEFAULT_BAND_QUANTILES } from './valuation-band-model.ts'
 
-export type { ValuationPoint } from './valuation-band-model.ts'
-
-/** Texts of ValuationBand (the package ships no text; the defaults are English). */
 export type ValuationBandLabels = {
-  /** Shown when the history has no value. */
-  empty: string
-  /** A percentile level, e.g. "P20". */
+  chart: string
+  actions: ChartActionsLabels
+  table: string
+  /** 表格第一列（横轴）的表头。 */
+  x: string
+  price: string
+  /** 倍数的名字（PE、PB）。 */
+  multiple: string
+  /** 一条带的名字（「P25 · 18.2x」）。 */
+  band: (q: number, level: number | null) => string
+  /** 当前分位的读数（「当前分位 P63」）。 */
   percentile: (p: number) => string
-  /** Current point label: the value and its percentile, e.g. "18.4 · P37". */
-  current: (value: string, rank: number) => string
-  /** Names of the lines in the hover window. */
-  valueName: string
-  rankName: string
-  /** Accessible name of the plot: the chart name plus the current reading. */
-  plotAria: (label: string, summary: string) => string
-  /** The sentence read for the current reading, e.g. "Now 18.4, at the 37th percentile of the history". */
-  summary: (value: string, rank: number) => string
-  /** Written where a value is missing. */
-  missing: string
-}
-
-export const defaultValuationLabels: ValuationBandLabels = {
-  empty: 'No data',
-  percentile: (p) => `P${p}`,
-  current: (value, rank) => `${value} · P${Math.round(rank)}`,
-  valueName: 'Value',
-  rankName: 'Percentile',
-  plotAria: (label, summary) => `${label}. ${summary}`,
-  summary: (value, rank) => `Now ${value}, at percentile ${Math.round(rank)} of the history`,
-  missing: '—',
+  /** 没有可用倍数时写什么。 */
+  empty: string
 }
 
 export type ValuationBandProps = {
-  /** The history, oldest first. A missing value (null) breaks the line and is left out of the percentiles. */
-  points: readonly ValuationPoint[]
-  /** Accessible name of the whole chart (a full sentence, e.g. "CSI 300 PE history"). */
-  label: string
-  /** Percentile levels to draw, between 0 and 100 exclusive; 20 / 50 / 80 by default. */
-  percentiles?: readonly number[]
-  /** How a value is written (axis, labels, hover window); defaults to two decimals. */
-  formatValue?: (value: number) => string
-  /** How a time is written on the axis and in the hover window; defaults to the text or number as given. */
-  formatTime?: (time: string | number) => string
-  /** Plot height in px; 180 by default. */
+  prices: readonly (number | null)[]
+  /** 与 prices 同长的估值倍数序列（PE 或 PB）。 */
+  multiples: readonly (number | null)[]
+  /** 分位档（0..1，从低到高）；默认 10 / 25 / 50 / 75 / 90。 */
+  quantiles?: readonly number[]
+  labels: ValuationBandLabels
+  formatPrice: (value: number) => ChartValueText
+  formatMultiple: (value: number) => string
+  formatX: (index: number) => string
+  title?: ReactNode
+  source?: ReactNode
   height?: number
-  /** Texts; English defaults. */
-  labels?: Partial<ValuationBandLabels>
-  /** Extra class names. */
+  onExport?: () => void
+  onFullscreen?: () => void
+  onCopyImage?: (chart: HTMLElement) => void
   className?: string
 }
 
-const PAD = 8
-const fixed2 = (value: number) => value.toFixed(2)
-const asTime = (time: string | number) => String(time)
+/** 两条线之间的面：只在两边都有数的连续段上画，每段一块。 */
+function betweenPath(upper: readonly number[], lower: readonly number[], plot: Plot): string {
+  let d = ''
+  let run: number[] = []
+  const flush = () => {
+    if (run.length >= 2) {
+      const top = run.map((i, k) => `${k === 0 ? 'M' : 'L'}${plot.xAt(i).toFixed(2)},${plot.yAt(upper[i]!).toFixed(2)}`)
+      const bottom = run.toReversed().map((i) => `L${plot.xAt(i).toFixed(2)},${plot.yAt(lower[i]!).toFixed(2)}`)
+      d += `${top.join('')}${bottom.join('')}Z`
+    }
+    run = []
+  }
+  upper.forEach((value, i) => {
+    if (Number.isFinite(value) && Number.isFinite(lower[i])) run.push(i)
+    else flush()
+  })
+  flush()
+  return d
+}
+
+/** 带线的灰度：离中位越近越亮（中位最亮，两端最暗）。 */
+const bandLevel = (index: number, count: number) => {
+  if (count <= 1) return 4
+  const mid = (count - 1) / 2
+  return 4 - (Math.abs(index - mid) / mid) * 3
+}
+
+const DASH = '—'
+/** 尾标最小行距（px）：尾标字是 --text-num-sm（11px），留 1px；视觉取值。 */
+const TAIL_GAP = 12
+
+/** 尾标从上到下排开，挨得太近的往下推，不叠字（位置只影响尾标，线不动）。 */
+function spreadTails(tails: readonly { index: number; y: number }[]): { index: number; y: number }[] {
+  const out = tails.toSorted((a, b) => a.y - b.y).map((tail) => ({ ...tail }))
+  for (let i = 1; i < out.length; i += 1) out[i]!.y = Math.max(out[i]!.y, out[i - 1]!.y + TAIL_GAP)
+  return out
+}
 
 export function ValuationBand({
-  points,
-  label,
-  percentiles = DEFAULT_PERCENTILES,
-  formatValue = fixed2,
-  formatTime = asTime,
-  height = 180,
-  labels: labelsProp,
+  prices,
+  multiples,
+  quantiles = DEFAULT_BAND_QUANTILES,
+  labels,
+  formatPrice,
+  formatMultiple,
+  formatX,
+  title,
+  source,
+  height = 240,
+  onExport,
+  onFullscreen,
+  onCopyImage,
   className,
 }: ValuationBandProps) {
-  const labels = { ...defaultValuationLabels, ...labelsProp }
-  const scrub = useScrubber({ count: points.length })
-  const values = finiteValues(points)
-  if (values.length === 0) {
-    return (
-      <div
-        className={cn('k-vb', className)}
-        data-slot="valuation-band"
-        data-empty="true"
-        role="group"
-        aria-label={label}
-      >
-        <p className="k-vb-empty" role="status" style={{ minHeight: height }}>
-          {labels.empty}
-        </p>
-      </div>
-    )
-  }
-  const levels = valuationLevels(points, percentiles)
-  const nice = niceTicks(
-    Math.min(...values, ...levels.map((l) => l.value)),
-    Math.max(...values, ...levels.map((l) => l.value)),
-    4,
+  const [tableView, setTableView] = useState(false)
+  const count = prices.length
+  const scrub = useScrubber({ count })
+  const levels = bandMultiples(multiples, quantiles)
+  const bands = levels.map((level) => bandLine(prices, multiples, level))
+  const price = prices.map((value) => (typeof value === 'number' ? value : Number.NaN))
+  const percentile = currentPercentile(multiples)
+  const lastMultiple = multiples.findLast(
+    (value): value is number => typeof value === 'number' && Number.isFinite(value) && value > 0,
   )
-  const plot = makePlot(points.length, nice.domain, { height, padTop: PAD, padBottom: PAD, exact: true })
-  const plotWithTicks = { ...plot, ticks: nice.ticks.map((value) => ({ value, y: plot.yAt(value) })) }
-  const series = points.map((point) => (typeof point.value === 'number' ? point.value : Number.NaN))
-  // 分位带：从区间下沿到最低线、线与线之间、最高线到区间上沿；由低到高越来越深。
-  const edges = [nice.domain[0], ...levels.map((l) => l.value), nice.domain[1]]
-  const bands = edges.slice(0, -1).map((from, i) => ({ i, from, to: edges[i + 1]! }))
-  const nowIndex = lastIndexWithValue(points)
-  const now = points[nowIndex]!.value!
-  const nowRank = valuationPercentile(points, now)!
-  const summary = labels.summary(formatValue(now), nowRank)
-  const active = scrub.index
-  const activePoint = active === null ? null : points[active]!
-  const activeValue = activePoint && typeof activePoint.value === 'number' ? activePoint.value : null
-  const ticks = [0, Math.floor((points.length - 1) / 2), points.length - 1].filter((v, i, all) => all.indexOf(v) === i)
+  const empty = percentile === null || count === 0
+  const all = [...price, ...bands.flat()].filter(Number.isFinite)
+  const plot = makePlot(count, extent(all), { height, padTop: 12, padBottom: 12 })
+  const at = scrub.index
 
   return (
-    <div className={cn('k-vb', className)} data-slot="valuation-band" role="group" aria-label={label}>
-      <div
-        className="k-vb-plot"
-        data-slot="valuation-plot"
-        style={{ height }}
-        role="group"
-        aria-label={labels.plotAria(label, summary)}
-        {...scrub.props}
-      >
-        <svg viewBox={`0 0 ${PLOT_W} ${height}`} preserveAspectRatio="none" aria-hidden="true">
-          {bands.map((band) => (
-            <rect
-              key={band.i}
-              className="k-vb-band"
-              data-slot="valuation-bandfill"
-              data-band={band.i}
-              data-bands={bands.length}
-              x={0}
-              width={PLOT_W}
-              y={plot.yAt(band.to)}
-              height={Math.max(0, plot.yAt(band.from) - plot.yAt(band.to))}
-            />
-          ))}
-          <PlotGrid plot={plotWithTicks} />
-          {levels.map((level) => (
-            <line
-              key={level.p}
-              className="k-vb-level"
-              data-slot="valuation-level"
-              data-p={level.p}
-              x1={0}
-              x2={PLOT_W}
-              y1={plot.yAt(level.value)}
-              y2={plot.yAt(level.value)}
-            />
-          ))}
-          <path className="k-vb-line" data-slot="valuation-line" d={linePath(series, plot)} />
-        </svg>
-        <PlotYAxis plot={plotWithTicks} format={formatValue} />
-        {levels.map((level) => (
-          <span
-            key={level.p}
-            className="k-vb-ptick"
-            data-slot="valuation-ptick"
-            data-p={level.p}
-            style={{ top: Math.round(plot.yAt(level.value)) }}
-          >
-            {labels.percentile(level.p)} <b>{formatValue(level.value)}</b>
+    <figure className={cn('k-vb', className)} data-slot="valuation-band">
+      <div className="k-vb-head">
+        {title === undefined ? null : <span className="k-vb-title">{title}</span>}
+        {!empty && (
+          <span className="k-vb-readout" data-slot="valuation-band-readout">
+            <span>{labels.percentile(percentile!)}</span>
+            {lastMultiple !== undefined && (
+              <span className="k-vb-multiple">
+                {labels.multiple} {formatMultiple(lastMultiple)}
+              </span>
+            )}
           </span>
-        ))}
-        <EndMarker
-          x={plot.xAt(nowIndex)}
-          y={plot.yAt(now)}
-          value={labels.current(formatValue(now), nowRank)}
-          side={nowIndex > (points.length - 1) / 2 ? 'left' : 'right'}
+        )}
+        <ChartActions
+          labels={labels.actions}
+          tableView={tableView}
+          onTableView={setTableView}
+          onExport={onExport}
+          onFullscreen={onFullscreen}
+          onCopyImage={onCopyImage}
         />
-        {active !== null && activePoint && (
-          <>
-            <span className="k-plot-cross" data-slot="valuation-cross" style={{ left: pct(plot.xAt(active)) }} />
+      </div>
+      {empty && (
+        <p className="k-vb-note" data-slot="valuation-band-empty" role="status">
+          {labels.empty}
+        </p>
+      )}
+      {!empty && !tableView && (
+        <div className="k-vb-plot" style={{ height }} role="group" aria-label={labels.chart} {...scrub.props}>
+          <svg viewBox={`0 0 ${PLOT_W} ${height}`} preserveAspectRatio="none" aria-hidden="true">
+            <PlotGrid plot={plot} />
+            {bands.length >= 2 && (
+              <path className="k-vb-fill" d={betweenPath(bands[bands.length - 1]!, bands[0]!, plot)} />
+            )}
+            {bands.map((line, index) => (
+              <path
+                key={quantiles[index]}
+                className="k-vb-band"
+                data-slot="valuation-band-line"
+                d={linePath(line, plot)}
+                style={{ stroke: seqColor(bandLevel(index, bands.length)) }}
+              />
+            ))}
+            <path className="k-vb-price" data-slot="valuation-band-price" d={linePath(price, plot)} />
+            {at !== null && <line className="k-vb-cursor" x1={plot.xAt(at)} x2={plot.xAt(at)} y1={0} y2={height} />}
+          </svg>
+          <PlotYAxis plot={plot} format={formatPrice} />
+          {spreadTails(
+            bands.flatMap((line, index) => {
+              const end = line.findLast(Number.isFinite)
+              return end === undefined ? [] : [{ index, y: plot.yAt(end) }]
+            }),
+          ).map(({ index, y }) => (
+            <span
+              key={quantiles[index]}
+              className="k-vb-tail"
+              data-slot="valuation-band-tail"
+              style={{ left: '100%', top: y }}
+            >
+              {labels.band(quantiles[index]!, levels[index] ?? null)}
+            </span>
+          ))}
+          {at !== null && (
             <LcdTooltip
-              style={{ left: pct(plot.xAt(active)), top: 0 }}
-              side={active > (points.length - 1) / 2 ? 'left' : 'right'}
-              title={formatTime(activePoint.time)}
+              title={formatX(at)}
+              side={at > count * 0.6 ? 'left' : 'right'}
+              style={{ left: pct(plot.xAt(at)), top: 8 }}
               rows={[
                 {
-                  key: 'value',
-                  label: labels.valueName,
-                  value: activeValue === null ? labels.missing : formatValue(activeValue),
-                  swatch: 'var(--series-1)',
+                  key: 'price',
+                  label: labels.price,
+                  value: Number.isFinite(price[at]) ? <ChartValue text={formatPrice(price[at]!)} /> : DASH,
                 },
                 {
-                  key: 'rank',
-                  label: labels.rankName,
-                  value:
-                    activeValue === null ? labels.missing : `P${Math.round(valuationPercentile(points, activeValue)!)}`,
+                  key: 'multiple',
+                  label: labels.multiple,
+                  value: typeof multiples[at] === 'number' ? formatMultiple(multiples[at]!) : DASH,
                 },
+                ...bands.toReversed().map((line, k) => {
+                  const index = bands.length - 1 - k
+                  return {
+                    key: String(quantiles[index]),
+                    label: labels.band(quantiles[index]!, levels[index] ?? null),
+                    value: Number.isFinite(line[at]) ? <ChartValue text={formatPrice(line[at]!)} /> : DASH,
+                    swatch: seqColor(bandLevel(index, bands.length)),
+                  }
+                }),
               ]}
             />
-          </>
-        )}
-      </div>
-      <div className="k-vb-xaxis" data-slot="valuation-xaxis" aria-hidden="true">
-        {ticks.map((index) => (
-          <span key={index} style={{ left: pct(plot.xAt(index)), '--k-vb-x': index } as CSSProperties}>
-            {formatTime(points[index]!.time)}
-          </span>
-        ))}
-      </div>
-      <span className="sr-only" aria-live="polite">
-        {activePoint
-          ? `${formatTime(activePoint.time)}: ${activeValue === null ? labels.missing : `${formatValue(activeValue)}, P${Math.round(valuationPercentile(points, activeValue)!)}`}`
-          : ''}
-      </span>
-    </div>
+          )}
+          <div className="k-vb-xaxis" aria-hidden="true">
+            <span>{formatX(0)}</span>
+            <span>{formatX(count - 1)}</span>
+          </div>
+        </div>
+      )}
+      {!empty && tableView && (
+        <div
+          className="k-sx-table k-vb-table"
+          tabIndex={0}
+          role="region"
+          aria-label={labels.table}
+          data-slot="valuation-band-table"
+        >
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">{labels.x}</th>
+                <th scope="col">{labels.price}</th>
+                <th scope="col">{labels.multiple}</th>
+                {quantiles.map((q, index) => (
+                  <th key={q} scope="col">
+                    {labels.band(q, levels[index] ?? null)}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {Array.from({ length: count }, (_, i) => (
+                <tr key={i}>
+                  <th scope="row">{formatX(i)}</th>
+                  <td>{Number.isFinite(price[i]) ? <ChartValue text={formatPrice(price[i]!)} /> : DASH}</td>
+                  <td>{typeof multiples[i] === 'number' ? formatMultiple(multiples[i]!) : DASH}</td>
+                  {bands.map((line, index) => (
+                    <td key={quantiles[index]}>
+                      {Number.isFinite(line[i]) ? <ChartValue text={formatPrice(line[i]!)} /> : DASH}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {source === undefined ? null : <p className="k-vb-source">{source}</p>}
+    </figure>
   )
 }

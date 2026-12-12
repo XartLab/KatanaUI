@@ -138,7 +138,7 @@ export function ShortcutSheet({
               <button
                 type="button"
                 id={`${searchId}-g${index}`}
-                className="k-shortcut-toggle"
+                className="k-shortcut-toggle k-press-flat"
                 aria-expanded={expanded}
                 aria-controls={`${searchId}-l${index}`}
                 disabled={searching}
