@@ -29,7 +29,8 @@
 /* ── 浮层升起、底层后退 ──
    照 gamefeel.md §1「打开检查器 / 确认框：浮层升起，底层后退（scale 0.985）」：对话框、确认框、抽屉开着时，
    应用标了 data-overlay-stage 的主舞台往后退一点，纵深出来，浮层像是从舞台前面升起来，而不是贴在上面。
-   只认进了 Portal 的浮层（不在舞台里的）：文档站与设计系统预览里原地摆出的「打开的样子」不让整页后退。
+   只认真正浮起来的浮层：UI SDK 的对话框、抽屉是原生 dialog，DOM 上留在舞台里、靠 popover 进顶层，用 :popover-open（与 :modal）认；
+   还走 Portal 的认「不在舞台里」。文档站与设计系统预览里原地摆出的「打开的样子」（inline，不是 modal）不让整页后退。
    退回走退场那一条（--dur-exit / --ease-exit），跟浮层的退场同时开始、同时结束。:has() 不需要任何 JS，开关、打断都跟着状态走。
    不加暗化：背板已经压暗了 45%。舞台里 position: fixed 的东西会以舞台为参照（scale 建立了包含块），后退期间跟着一起缩。
    舞台跟着窗口滚动的（文档站）设 --k-stage-origin 指到视口中心，免得缩放的中心落在整页中间、视口里的内容往下滑。 */
@@ -42,7 +43,7 @@
         [data-slot='dialog-content'],
         [data-slot='alert-dialog-content'],
         [data-slot='sheet-content']
-      )[data-state='open']:not([data-overlay-stage] *)
+      )[data-state='open']:is(:modal, :popover-open, :not([data-overlay-stage] *))
   )
   [data-overlay-stage] {
   scale: calc(1 - 0.015 * var(--k-motion, 1));

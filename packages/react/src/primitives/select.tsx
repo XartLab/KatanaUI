@@ -18,7 +18,7 @@ const selectTriggerVariants = cva([
   'transition-[background-color] duration-(--dur-hover) ease-(--ease-hover)',
   'disabled:cursor-not-allowed disabled:opacity-45',
   '[&_[data-slot=select-icon]]:transition-transform [&_[data-slot=select-icon]]:duration-(--dur-snappy) [&_[data-slot=select-icon]]:ease-(--ease-snappy)',
-  'data-[state=open]:[&_[data-slot=select-icon]]:rotate-180',
+  'data-[state=open]:[&_[data-slot=select-icon]]:rotate-180 data-[open]:[&_[data-slot=select-icon]]:rotate-180',
   focusRing,
 ])
 

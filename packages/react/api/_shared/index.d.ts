@@ -3,16 +3,22 @@ import { CnFunction } from "cn";
 import { CSSProperties, ComponentProps, ElementType, HTMLAttributes, KeyboardEvent as KeyboardEvent$1, PointerEvent as PointerEvent$1, ReactElement, ReactNode, Ref, RefObject } from "react";
 import { Accordion as Accordion$1, AccordionItem as AccordionItem$1, AccordionPanel, AccordionTrigger as AccordionTrigger$1 } from "@ui-sdk/react/accordion";
 import { Severity, SeverityExt } from "./rating-text.js";
-import { AlertDialog as AlertDialog$1, ContextMenu as ContextMenu$1, Dialog as Dialog$1, DropdownMenu as DropdownMenu$1, HoverCard as HoverCard$1, Menubar as Menubar$1, NavigationMenu as NavigationMenu$1, Popover as Popover$1, Select as Select$1, Slider as Slider$1, ToggleGroup as ToggleGroup$1, Tooltip as Tooltip$1 } from "radix-ui";
+import { AlertDialog as AlertDialog$1, AlertDialogBackdrop, AlertDialogContent as AlertDialogContent$1, AlertDialogDescription as AlertDialogDescription$1, AlertDialogTitle as AlertDialogTitle$1, AlertDialogTrigger as AlertDialogTrigger$1 } from "@ui-sdk/react/alert-dialog";
 import { VariantProps } from "class-variance-authority";
 import { Checkbox as Checkbox$1 } from "@ui-sdk/react/checkbox";
 import { Command as Command$1 } from "cmdk";
+import { Dialog as Dialog$1, DialogBackdrop, DialogClose as DialogClose$1, DialogContent as DialogContent$1, DialogDescription as DialogDescription$1, DialogTitle as DialogTitle$1, DialogTrigger as DialogTrigger$1 } from "@ui-sdk/react/dialog";
+import { ContextMenu as ContextMenu$1, DropdownMenu as DropdownMenu$1, Menubar as Menubar$1, NavigationMenu as NavigationMenu$1, Select as Select$1, Slider as Slider$1 } from "radix-ui";
 import { Label as Label$1 } from "@ui-sdk/react/label";
+import { HoverCard as HoverCard$1, HoverCardContent as HoverCardContent$1, HoverCardTrigger as HoverCardTrigger$1 } from "@ui-sdk/react/hover-card";
+import { PopoverClose as PopoverClose$1, PopoverContent as PopoverContent$1, PopoverTrigger as PopoverTrigger$1 } from "@ui-sdk/react/popover";
 import { Progress as Progress$1 } from "@ui-sdk/react/progress";
 import { ScrollArea as ScrollArea$1, ScrollAreaScrollbar } from "@ui-sdk/react/scroll-area";
 import { Separator as Separator$1 } from "@ui-sdk/react/separator";
 import { Switch as Switch$1 } from "@ui-sdk/react/switch";
 import { Tabs as Tabs$1, TabsList as TabsList$1, TabsPanel, TabsTab } from "@ui-sdk/react/tabs";
+import { Toggle as Toggle$1, ToggleGroup as ToggleGroup$1 } from "@ui-sdk/react/toggle";
+import { Tooltip as Tooltip$1, TooltipContent as TooltipContent$1, TooltipTrigger as TooltipTrigger$1 } from "@ui-sdk/react/tooltip";
 import "./uptime-bars.js";
 import "./rating-gauge-model.js";
 import "./watchlist.js";
@@ -22,7 +28,6 @@ import "./gauge-bar.js";
 import "./tokens.js";
 import { useScroll } from "motion/react";
 import { Radio, RadioGroup as RadioGroup$1 } from "@ui-sdk/react/radio";
-import { Toggle as Toggle$1 } from "@ui-sdk/react/toggle";
 import { Avatar as Avatar$1 } from "@ui-sdk/react/avatar";
 import { Collapsible as Collapsible$1, CollapsiblePanel, CollapsibleTrigger as CollapsibleTrigger$1 } from "@ui-sdk/react/collapsible";
 /** 拼类名，后写的 Tailwind 类盖住前面冲突的（调用方传 className 能改样式）。 */
@@ -60,7 +65,7 @@ export declare function useHoverOpen({ openDelay, closeDelay }: {
     onPointerLeave: (event: PointerEvent$1) => void;
   };
 };
-/** 渲染静态预览用：里面的浮层内容（Tooltip、Popover、Dialog、菜单、Select 的内容）原地渲染，不进 Portal。 */
+/** 渲染静态预览用：里面的浮层内容（Tooltip、Popover、Dialog、菜单、Select 的内容）原地渲染。 */
 export declare function InlineOverlays({ children }: {
   children: ReactNode;
 }): import("react").JSX.Element;
@@ -240,6 +245,27 @@ declare function Alert({ className, tone: toneProp, role, ...props }: ComponentP
 }): import("react").JSX.Element;
 declare function AlertTitle({ className, ...props }: ComponentProps<'div'>): import("react").JSX.Element;
 declare function AlertDescription({ className, ...props }: ComponentProps<'div'>): import("react").JSX.Element;
+type ContentHandlers = {
+  /** Called when Escape is pressed; call `preventDefault()` to keep it open. */
+  onEscapeKeyDown?: (event: KeyboardEvent) => void;
+  /** Called on a pointer press outside; call `preventDefault()` to keep it open. */
+  onPointerDownOutside?: (event: Event) => void;
+  /** Called when focus moves outside; call `preventDefault()` to keep it open. */
+  onFocusOutside?: (event: Event) => void;
+  /** Called on any interaction outside (pointer or focus); call `preventDefault()` to keep it open. */
+  onInteractOutside?: (event: Event) => void;
+};
+/** Radix 式内容口子的类型：焦点与关闭回调、asChild、forceMount。 */
+type CompatContent = ContentHandlers & {
+  /** Called when focus moves into the content; preventDefault keeps focus where it is. */
+  onOpenAutoFocus?: (event: Event) => void;
+  /** Called when focus returns on close; preventDefault keeps focus where it is. */
+  onCloseAutoFocus?: (event: Event) => void;
+  /** Keep the content in the page while closed (hidden). */
+  forceMount?: true;
+  /** Merge the content's props onto its only child. */
+  asChild?: boolean;
+};
 declare const buttonVariants: (props?: ({
   variant?: "danger" | "default" | "ghost" | "icon" | "link" | "primary" | null | undefined;
   size?: "icon" | "md" | "sm" | null | undefined;
@@ -278,16 +304,29 @@ declare function Button({ className, variant, size: sizeProp, asChild, type, eff
    */
   spinIcon?: boolean;
 }): import("react").JSX.Element;
-declare function AlertDialog({ ...props }: ComponentProps<typeof AlertDialog$1.Root>): import("react").JSX.Element;
-declare function AlertDialogTrigger({ ...props }: ComponentProps<typeof AlertDialog$1.Trigger>): import("react").JSX.Element;
-declare function AlertDialogPortal({ ...props }: ComponentProps<typeof AlertDialog$1.Portal>): import("react").JSX.Element;
-declare function AlertDialogOverlay({ className, ...props }: ComponentProps<typeof AlertDialog$1.Overlay>): import("react").JSX.Element;
+declare function AlertDialog({ onOpenChange, ...props }: Omit<ComponentProps<typeof AlertDialog$1>, 'onOpenChange'> & {
+  /** Called when the dialog opens or closes. */
+  onOpenChange?: (open: boolean) => void;
+}): import("react").JSX.Element;
+declare function AlertDialogTrigger({ asChild, children, ...props }: Omit<ComponentProps<typeof AlertDialogTrigger$1>, 'render' | 'children'> & {
+  /** Merge the trigger's props onto its only child. */
+  asChild?: boolean;
+  /** The content. */
+  children?: ReactNode;
+}): import("react").JSX.Element;
+/** 以前 Radix 的 Portal；UI SDK 的浮层在顶层，不需要它，留着是为了对外的导出不变。 */
+declare function AlertDialogPortal({ children }: {
+  children?: ReactNode;
+}): ReactNode;
+declare function AlertDialogOverlay({ className, ...props }: Omit<ComponentProps<typeof AlertDialogBackdrop>, 'render'>): import("react").JSX.Element;
 /**
  * 确认对话框本体。size：default 与 Dialog 同宽（560，OpenMarket 高级设置实测）；sm 是 320，取 shadcn alert-dialog 的 sm 尺寸（max-w-xs），
  * 给一句话就说得清的确认（删一行、撤一张单）。窄屏两档都留 12 边。
- * 关闭后焦点：有触发器回触发器；由代码打开的回到打开前拿着焦点的元素（lib/opener-focus.ts）。
+ * 关闭后焦点：有触发器回触发器；由代码打开的回到打开前拿着焦点的元素（UI SDK 的 finalFocus 默认）。
  */
-declare function AlertDialogContent({ className, overlayClassName, size, ...props }: ComponentProps<typeof AlertDialog$1.Content> & {
+declare function AlertDialogContent({ className, overlayClassName, size, onOpenAutoFocus, onCloseAutoFocus, onEscapeKeyDown, forceMount, asChild, children, ...props }: Omit<ComponentProps<typeof AlertDialogContent$1>, 'render' | 'children' | 'initialFocus' | 'finalFocus' | 'keepMounted' | 'inline'> & CompatContent & {
+  /** The content. */
+  children?: ReactNode;
   /** Width: default is 560px like Dialog, sm is 320px for a one-line confirmation. */
   size?: 'default' | 'sm';
   /** Extra class name on the backdrop. */
@@ -296,8 +335,8 @@ declare function AlertDialogContent({ className, overlayClassName, size, ...prop
 declare function AlertDialogHeader({ className, ...props }: ComponentProps<'div'>): import("react").JSX.Element;
 declare function AlertDialogBody({ className, ...props }: ComponentProps<'div'>): import("react").JSX.Element;
 declare function AlertDialogFooter({ className, ...props }: ComponentProps<'div'>): import("react").JSX.Element;
-declare function AlertDialogTitle({ className, ...props }: ComponentProps<typeof AlertDialog$1.Title>): import("react").JSX.Element;
-declare function AlertDialogDescription({ className, ...props }: ComponentProps<typeof AlertDialog$1.Description>): import("react").JSX.Element;
+declare function AlertDialogTitle({ className, ...props }: Omit<ComponentProps<typeof AlertDialogTitle$1>, 'render'>): import("react").JSX.Element;
+declare function AlertDialogDescription({ className, ...props }: Omit<ComponentProps<typeof AlertDialogDescription$1>, 'render'>): import("react").JSX.Element;
 /** 确认钮：画成我们的 Button。variant 默认 primary；删除、平仓、撤单这类不可撤回的用 danger。 */
 declare function AlertDialogAction({ variant, ...props }: Omit<ComponentProps<typeof Button>, 'variant'> & {
   /** Button style: primary by default, danger for an action that cannot be undone. */
@@ -328,18 +367,36 @@ declare function Checkbox({ className, indicator, ...props }: ComponentProps<typ
    */
   indicator?: 'square' | 'check';
 }): import("react").JSX.Element;
-declare function Dialog({ ...props }: ComponentProps<typeof Dialog$1.Root>): import("react").JSX.Element;
-declare function DialogTrigger({ ...props }: ComponentProps<typeof Dialog$1.Trigger>): import("react").JSX.Element;
-declare function DialogPortal({ ...props }: ComponentProps<typeof Dialog$1.Portal>): import("react").JSX.Element;
-declare function DialogClose({ ...props }: ComponentProps<typeof Dialog$1.Close>): import("react").JSX.Element;
-declare function DialogOverlay({ className, ...props }: ComponentProps<typeof Dialog$1.Overlay>): import("react").JSX.Element;
+declare function Dialog({ onOpenChange, ...props }: Omit<ComponentProps<typeof Dialog$1>, 'onOpenChange'> & {
+  /** Called when the dialog opens or closes. */
+  onOpenChange?: (open: boolean) => void;
+}): import("react").JSX.Element;
+declare function DialogTrigger({ asChild, children, ...props }: Omit<ComponentProps<typeof DialogTrigger$1>, 'render' | 'children'> & {
+  /** Merge the trigger's props onto its only child. */
+  asChild?: boolean;
+  /** The content. */
+  children?: ReactNode;
+}): import("react").JSX.Element;
+/** 以前 Radix 的 Portal；UI SDK 的浮层在顶层，不需要它，留着是为了对外的导出不变。 */
+declare function DialogPortal({ children }: {
+  children?: ReactNode;
+}): ReactNode;
+declare function DialogClose({ asChild, children, ...props }: Omit<ComponentProps<typeof DialogClose$1>, 'render' | 'children'> & {
+  /** Merge the close button's props onto its only child. */
+  asChild?: boolean;
+  /** The content. */
+  children?: ReactNode;
+}): import("react").JSX.Element;
+declare function DialogOverlay({ className, ...props }: Omit<ComponentProps<typeof DialogBackdrop>, 'render'>): import("react").JSX.Element;
 /**
  * 对话框本体。带了 closeLabel 就在标题栏右上角画一个关闭钮（读屏器读这个名字）；包里不放文案，名字由调用方传。
  * bare：不带皮肤也不带位置（居中、宽度、背景、边、阴影都不给），只有层级与入场的挂钩（data-bare，入场动效由调用方的样式用 --k-in-* 变量配，见 theme/motion.css）；
  * 命令搜索、指标库、品种搜索这类自带整套外观的浮层用它。overlayClassName 改背板的样子。
- * 关闭后焦点去哪：要自己指定就传 onCloseAutoFocus（Radix 的写法：event.preventDefault() 后自己 focus）；不传是回到触发器，没有触发器时回到打开前拿着焦点的元素。
+ * 关闭后焦点去哪：要自己指定就传 onCloseAutoFocus（Radix 的写法：event.preventDefault() 后自己 focus）；不传是回到触发器，没有触发器时回到打开前拿着焦点的元素（UI SDK 的 finalFocus 默认）。
  */
-declare function DialogContent({ className, overlayClassName, children, closeLabel, bare, ...props }: ComponentProps<typeof Dialog$1.Content> & {
+declare function DialogContent({ className, overlayClassName, children, closeLabel, bare, onOpenAutoFocus, onCloseAutoFocus, onEscapeKeyDown, onPointerDownOutside, onFocusOutside, onInteractOutside, forceMount, asChild, ...props }: Omit<ComponentProps<typeof DialogContent$1>, 'render' | 'children' | 'initialFocus' | 'finalFocus' | 'keepMounted' | 'inline'> & CompatContent & {
+  /** The content. */
+  children?: ReactNode;
   /** When given, draws a close button at the top right of the title bar and uses this as its accessible name. */
   closeLabel?: string;
   /** Skip the skin and the position; the caller's class names style the content. */
@@ -350,12 +407,13 @@ declare function DialogContent({ className, overlayClassName, children, closeLab
 declare function DialogHeader({ className, ...props }: ComponentProps<'div'>): import("react").JSX.Element;
 declare function DialogBody({ className, ...props }: ComponentProps<'div'>): import("react").JSX.Element;
 declare function DialogFooter({ className, ...props }: ComponentProps<'div'>): import("react").JSX.Element;
-/** bare：不带标题的皮肤（只要 Radix 的 aria 关系），字样由调用方的类名给——自带整套外观的浮层、设置窗左栏的窗名用。 */
-declare function DialogTitle({ className, bare, ...props }: ComponentProps<typeof Dialog$1.Title> & {
+/** bare：不带标题的皮肤（只要 aria 关系），字样由调用方的类名给——自带整套外观的浮层、设置窗左栏的窗名用。 */
+declare function DialogTitle({ className, bare, ...props }: Omit<ComponentProps<typeof DialogTitle$1>, 'render'> & {
   /** Skip the title style. */
   bare?: boolean;
 }): import("react").JSX.Element;
-declare function DialogDescription({ className, bare, ...props }: ComponentProps<typeof Dialog$1.Description> & {
+declare function DialogDescription({ className, bare, ...props }: Omit<ComponentProps<typeof DialogDescription$1>, 'render'> & {
+  /** Skip the description style. */
   bare?: boolean;
 }): import("react").JSX.Element;
 declare function Command({ className, ...props }: ComponentProps<typeof Command$1>): import("react").JSX.Element;
@@ -381,7 +439,7 @@ declare function CommandSeparator({ className, alwaysRender, ...props }: Compone
 declare function CommandItem({ className, ...props }: ComponentProps<typeof Command$1.Item>): import("react").JSX.Element;
 declare function CommandShortcut({ className, ...props }: ComponentProps<'span'>): import("react").JSX.Element;
 /** 可用高度取 Radix Popper 给的 --radix-popper-available-height（菜单、弹层内容都继承得到）。 */
-export declare const menuContainerClass = "k-pop k-mat-overlay k-text-body z-50 max-h-[min(var(--radix-popper-available-height),calc(100dvh-16px))] min-w-[180px] overflow-x-hidden overflow-y-auto p-1.5 leading-none text-(color:--k-content-body-foreground) outline-0";
+export declare const menuContainerClass = "k-pop k-mat-overlay k-text-body z-50 max-h-[min(var(--radix-popper-available-height,var(--available-height)),calc(100dvh-16px))] min-w-[180px] overflow-x-hidden overflow-y-auto p-1.5 leading-none text-(color:--k-content-body-foreground) outline-0";
 export declare const menuRowClass: string;
 export declare const menuSeparatorClass = "k-pop-sep -mx-1.5 my-1 h-px bg-(--k-overlay-borderColor)";
 /** 行里的文字（带图标时图标在它前面）：占满剩下的宽，把快捷键、提示推到右端。 */
@@ -496,9 +554,19 @@ declare function FieldError({ className, id, children, reserve, ...props }: Comp
 }): import("react").JSX.Element;
 /** 字段之间的分隔线；有 children 时线中间写一小段字（「或」之类，调用方给）。 */
 declare function FieldSeparator({ children, className, ...props }: ComponentProps<'div'>): import("react").JSX.Element;
-declare function HoverCard({ ...props }: ComponentProps<typeof HoverCard$1.Root>): import("react").JSX.Element;
-declare function HoverCardTrigger({ ...props }: ComponentProps<typeof HoverCard$1.Trigger>): import("react").JSX.Element;
-declare function HoverCardContent({ className, align, sideOffset, ...props }: ComponentProps<typeof HoverCard$1.Content>): import("react").JSX.Element;
+declare function HoverCard({ openDelay, closeDelay, ...props }: Omit<ComponentProps<typeof HoverCard$1>, 'delay' | 'closeDelay'> & {
+  /** Milliseconds the pointer rests before it opens. */
+  openDelay?: number;
+  /** Milliseconds before it closes once the pointer leaves. */
+  closeDelay?: number;
+}): import("react").JSX.Element;
+declare function HoverCardTrigger({ asChild, children, ...props }: Omit<ComponentProps<typeof HoverCardTrigger$1>, 'render' | 'children'> & {
+  /** Merge the trigger's props onto its only child. */
+  asChild?: boolean;
+  /** The content. */
+  children?: ReactNode;
+}): import("react").JSX.Element;
+declare function HoverCardContent({ className, align, sideOffset, ...props }: Omit<ComponentProps<typeof HoverCardContent$1>, 'render'>): import("react").JSX.Element;
 declare const dropdown: {
   readonly Item: typeof DropdownMenuItem;
   readonly CheckboxItem: typeof DropdownMenuCheckboxItem;
@@ -521,22 +589,53 @@ declare const context: {
 };
 /** 当前菜单（下拉或右键）对应的一套项零件：数据驱动的菜单渲染（MenuEntries、面板目录）在两种菜单里共用同一份代码。 */
 export declare function useMenuParts(): typeof dropdown | typeof context;
-declare function Popover({ open: openProp, defaultOpen, onOpenChange, closeOnScroll, ...props }: ComponentProps<typeof Popover$1.Root> & {
+declare function Popover({ open: openProp, defaultOpen, onOpenChange, closeOnScroll, modal, children }: {
+  /** Whether the popover is open (controlled). */
+  open?: boolean;
+  /** Whether it starts open (uncontrolled). */
+  defaultOpen?: boolean;
+  /** Called when it opens or closes. */
+  onOpenChange?: (open: boolean) => void;
   /** Closes the popover when the page or a container holding its trigger scrolls, so it never floats away open. */
   closeOnScroll?: boolean;
+  /** Whether the rest of the page is inert while it is open; false by default. */
+  modal?: boolean;
+  /** The content. */
+  children?: ReactNode;
 }): import("react").JSX.Element;
-declare function PopoverTrigger({ ref, ...props }: ComponentProps<typeof Popover$1.Trigger>): import("react").JSX.Element;
-declare function PopoverClose({ ...props }: ComponentProps<typeof Popover$1.Close>): import("react").JSX.Element;
+declare function PopoverTrigger({ asChild, children, ref, ...props }: Omit<ComponentProps<typeof PopoverTrigger$1>, 'render' | 'children'> & {
+  /** Merge the trigger's props onto its only child instead of rendering a button. */
+  asChild?: boolean;
+  /** The content. */
+  children?: ReactNode;
+}): import("react").JSX.Element;
+declare function PopoverClose({ asChild, children, ...props }: Omit<ComponentProps<typeof PopoverClose$1>, 'render' | 'children'> & {
+  /** Merge the close button's props onto its only child. */
+  asChild?: boolean;
+  /** The content. */
+  children?: ReactNode;
+}): import("react").JSX.Element;
 declare const skin: {
   readonly panel: 'k-mat-overlay k-text-body z-50 w-72 p-3 text-(color:--k-content-body-foreground) outline-0';
-  readonly menu: "k-pop k-mat-overlay k-text-body z-50 max-h-[min(var(--radix-popper-available-height),calc(100dvh-16px))] min-w-[180px] overflow-x-hidden overflow-y-auto p-1.5 leading-none text-(color:--k-content-body-foreground) outline-0";
+  readonly menu: "k-pop k-mat-overlay k-text-body z-50 max-h-[min(var(--radix-popper-available-height,var(--available-height)),calc(100dvh-16px))] min-w-[180px] overflow-x-hidden overflow-y-auto p-1.5 leading-none text-(color:--k-content-body-foreground) outline-0";
   readonly bare: 'z-50 outline-0';
 };
-declare function PopoverContent({ className, align, sideOffset, variant, ...props }: ComponentProps<typeof Popover$1.Content> & {
+/** Radix 式的内容口子（见 lib/radix-compat.tsx），加两个 Radix Popper 的选项：不再起作用，留着是为了调用方不用改。 */
+type PopoverCompat = CompatContent & {
+  /** Close when the anchor scrolls out of view; ignored (closeOnScroll on Popover decides). */
+  hideWhenDetached?: boolean;
+  /** Whether the popover flips to stay on screen; always on. */
+  avoidCollisions?: boolean;
+};
+declare function PopoverContent({ className, align, sideOffset, variant, onEscapeKeyDown, onPointerDownOutside, onFocusOutside, onInteractOutside, onOpenAutoFocus, onCloseAutoFocus, forceMount, asChild, hideWhenDetached: _hideWhenDetached, avoidCollisions: _avoidCollisions, children, ...props }: Omit<ComponentProps<typeof PopoverContent$1>, 'render' | 'children' | 'initialFocus' | 'finalFocus' | 'keepMounted' | 'inline' | 'anchor'> & PopoverCompat & {
   /** Skin of the popup. */
   variant?: keyof typeof skin;
+  /** The content. */
+  children?: ReactNode;
 }): import("react").JSX.Element;
-declare function PopoverAnchor({ ref, ...props }: ComponentProps<typeof Popover$1.Anchor>): import("react").JSX.Element;
+declare function PopoverAnchor({ asChild, children, ref, ...props }: ComponentProps<'div'> & {
+  asChild?: boolean;
+}): import("react").ReactElement<any, string | import("react").JSXElementConstructor<any>>;
 declare function PopoverHeader({ className, ...props }: ComponentProps<'div'>): import("react").JSX.Element;
 declare function PopoverTitle({ className, ...props }: ComponentProps<'div'>): import("react").JSX.Element;
 declare function PopoverDescription({ className, ...props }: ComponentProps<'p'>): import("react").JSX.Element;
@@ -590,21 +689,39 @@ declare function Separator({ className, orientation, decorative, ...props }: Com
 declare const sheetVariants: (props?: ({
   side?: "bottom" | "left" | "right" | "top" | null | undefined;
 } & import("class-variance-authority/types").ClassProp) | undefined) => string;
-declare function Sheet({ ...props }: ComponentProps<typeof Dialog$1.Root>): import("react").JSX.Element;
-declare function SheetTrigger({ ...props }: ComponentProps<typeof Dialog$1.Trigger>): import("react").JSX.Element;
-declare function SheetClose({ ...props }: ComponentProps<typeof Dialog$1.Close>): import("react").JSX.Element;
-declare function SheetPortal({ ...props }: ComponentProps<typeof Dialog$1.Portal>): import("react").JSX.Element;
-declare function SheetOverlay({ className, ...props }: ComponentProps<typeof Dialog$1.Overlay>): import("react").JSX.Element;
+declare function Sheet({ onOpenChange, ...props }: Omit<ComponentProps<typeof Dialog$1>, 'onOpenChange'> & {
+  /** Called when the sheet opens or closes. */
+  onOpenChange?: (open: boolean) => void;
+}): import("react").JSX.Element;
+declare function SheetTrigger({ asChild, children, ...props }: Omit<ComponentProps<typeof DialogTrigger$1>, 'render' | 'children'> & {
+  /** Merge the trigger's props onto its only child. */
+  asChild?: boolean;
+  /** The content. */
+  children?: ReactNode;
+}): import("react").JSX.Element;
+declare function SheetClose({ asChild, children, ...props }: Omit<ComponentProps<typeof DialogClose$1>, 'render' | 'children'> & {
+  /** Merge the close button's props onto its only child. */
+  asChild?: boolean;
+  /** The content. */
+  children?: ReactNode;
+}): import("react").JSX.Element;
+/** 以前 Radix 的 Portal；UI SDK 的浮层在顶层，不需要它，留着是为了对外的导出不变。 */
+declare function SheetPortal({ children }: {
+  children?: ReactNode;
+}): ReactNode;
+declare function SheetOverlay({ className, ...props }: Omit<ComponentProps<typeof DialogBackdrop>, 'render'>): import("react").JSX.Element;
 /** closeLabel：给了就在右上角画关闭钮（读屏读这个名字）；包里不放文案。 */
-declare function SheetContent({ className, children, side, closeLabel, ...props }: ComponentProps<typeof Dialog$1.Content> & VariantProps<typeof sheetVariants> & {
+declare function SheetContent({ className, children, side, closeLabel, onOpenAutoFocus, onCloseAutoFocus, onEscapeKeyDown, onPointerDownOutside, onFocusOutside, onInteractOutside, forceMount, asChild, ...props }: Omit<ComponentProps<typeof DialogContent$1>, 'render' | 'children' | 'initialFocus' | 'finalFocus' | 'keepMounted' | 'inline'> & CompatContent & VariantProps<typeof sheetVariants> & {
+  /** The content. */
+  children?: ReactNode;
   /** When given, draws a close button at the top right and uses this as its accessible name. */
   closeLabel?: string;
 }): import("react").JSX.Element;
 declare function SheetHeader({ className, ...props }: ComponentProps<'div'>): import("react").JSX.Element;
 declare function SheetBody({ className, ...props }: ComponentProps<'div'>): import("react").JSX.Element;
 declare function SheetFooter({ className, ...props }: ComponentProps<'div'>): import("react").JSX.Element;
-declare function SheetTitle({ className, ...props }: ComponentProps<typeof Dialog$1.Title>): import("react").JSX.Element;
-declare function SheetDescription({ className, ...props }: ComponentProps<typeof Dialog$1.Description>): import("react").JSX.Element;
+declare function SheetTitle({ className, ...props }: Omit<ComponentProps<typeof DialogTitle$1>, 'render'>): import("react").JSX.Element;
+declare function SheetDescription({ className, ...props }: Omit<ComponentProps<typeof DialogDescription$1>, 'render'>): import("react").JSX.Element;
 declare const selectTriggerVariants: (props?: import("class-variance-authority/types").ClassProp | undefined) => string;
 /** 触发器上的小箭头：单选与多选共用，开时翻转（触发器 data-state=open）。 */
 declare function SelectArrow(): import("react").JSX.Element;
@@ -671,7 +788,9 @@ declare const toggleItemVariants: (props?: ({
  * 体检 §4：原来叫 variant（default | sm），其实是尺寸，改名 size（sm | md）；variant 留一个版本作兼容。
  */
 type ToggleGroupSize = 'sm' | 'md';
-declare function ToggleGroup({ className, size: sizeProp, variant, fullWidth, split, value, onValueChange, pillClassName, textClassName, children, ...props }: Omit<ComponentProps<typeof ToggleGroup$1.Root>, 'type' | 'value' | 'defaultValue' | 'onValueChange'> & {
+declare function ToggleGroup({ className, size: sizeProp, variant, fullWidth, split, value, onValueChange, pillClassName, textClassName, children, ...props }: Omit<ComponentProps<typeof ToggleGroup$1>, 'children' | 'type' | 'multiple' | 'value' | 'defaultValue' | 'onValueChange'> & SlotOverride & {
+  /** The content. */
+  children?: ReactNode;
   /** Size: md (default) is the bordered settings style, sm is the 26px toolbar style. */
   size?: ToggleGroupSize;
   /**
@@ -704,7 +823,9 @@ declare function ToggleGroup({ className, size: sizeProp, variant, fullWidth, sp
   /** Called with the newly selected value. */
   onValueChange: (value: string) => void;
 }): import("react").JSX.Element;
-declare function ToggleGroupItem({ className, children, value, tone, ...props }: Omit<ComponentProps<typeof ToggleGroup$1.Item>, 'value'> & {
+declare function ToggleGroupItem({ className, children, value, tone, ...props }: Omit<ComponentProps<typeof Toggle$1>, 'value' | 'children'> & {
+  /** The content. */
+  children?: ReactNode;
   /** The value of this item. */
   value: string;
   /**
@@ -714,10 +835,27 @@ declare function ToggleGroupItem({ className, children, value, tone, ...props }:
   tone?: 'up' | 'down';
 }): import("react").JSX.Element;
 declare const tooltipContentClass: string;
-declare function TooltipProvider({ delayDuration, skipDelayDuration, ...props }: ComponentProps<typeof Tooltip$1.Provider>): import("react").JSX.Element;
-declare function Tooltip({ ...props }: ComponentProps<typeof Tooltip$1.Root>): import("react").JSX.Element;
-declare function TooltipTrigger({ ...props }: ComponentProps<typeof Tooltip$1.Trigger>): import("react").JSX.Element;
-declare function TooltipContent({ className, sideOffset, children, ...props }: ComponentProps<typeof Tooltip$1.Content>): import("react").JSX.Element;
+declare function TooltipProvider({ delayDuration, children }: {
+  /** Milliseconds the pointer rests before a tooltip inside opens. */
+  delayDuration?: number;
+  /** Kept for compatibility; UI SDK decides how long the next tooltip opens at once. */
+  skipDelayDuration?: number;
+  /** The content. */
+  children?: ReactNode;
+}): import("react").JSX.Element;
+declare function Tooltip({ delayDuration, disableHoverableContent: _ignored, ...props }: Omit<ComponentProps<typeof Tooltip$1>, 'delay'> & {
+  /** Kept for compatibility; a UI SDK tooltip never takes the pointer. */
+  disableHoverableContent?: boolean;
+  /** Milliseconds the pointer rests before it opens; the provider's value by default. */
+  delayDuration?: number;
+}): import("react").JSX.Element;
+declare function TooltipTrigger({ asChild, children, ...props }: Omit<ComponentProps<typeof TooltipTrigger$1>, 'render' | 'children'> & {
+  /** Merge the trigger's props onto its only child. */
+  asChild?: boolean;
+  /** The content. */
+  children?: ReactNode;
+}): import("react").JSX.Element;
+declare function TooltipContent({ className, sideOffset, children, ...props }: Omit<ComponentProps<typeof TooltipContent$1>, 'render'>): import("react").JSX.Element;
 export declare function MultiSelect({ values, options, onValuesChange, empty, label, separator, width, triggerClassName, contentClassName }: {
   /** Ids of the selected options. */
   values: readonly string[];
