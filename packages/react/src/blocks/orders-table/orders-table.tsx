@@ -221,7 +221,7 @@ const COLUMNS: readonly GridColumn<Line>[] = [
           {line.ctx.startAmend && canAmend(line.order) ? (
             <button
               type="button"
-              className="k-ord-edit"
+              className="k-ord-edit k-press-flat"
               data-action="amend"
               aria-label={line.ctx.labels.amendFor(line.order)}
               onClick={() => line.ctx.startAmend?.(line.order)}

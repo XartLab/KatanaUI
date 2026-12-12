@@ -41,6 +41,7 @@ export const KIND_NAME: Readonly<Record<DotPatternCategory, string>> = {
   effects: '特效',
   simulations: '模拟',
   text: '文字',
+  agent: 'Agent',
 }
 
 export const EXAMPLES: readonly Example[] = DOT_PATTERN_NAMES.flatMap((pattern) =>

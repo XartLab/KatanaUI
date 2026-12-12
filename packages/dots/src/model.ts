@@ -38,6 +38,8 @@ export type DotCell = {
   a: number
   /** 沿布局路径的次序，0 到 1：圆与环按角度，条与胶囊从左到右，其余按行来回（蛇形）。 */
   k: number
+  /** 在留下的格子里按行从左到右数的序号（wall 按它对应 items）。 */
+  index: number
 }
 
 export type DotLattice = {
@@ -104,6 +106,7 @@ export function buildLattice(layout: DotLayout, cols: number, rows: number, pitc
         r,
         a,
         k: 0,
+        index: cells.length,
       })
     }
   }
@@ -159,11 +162,26 @@ export type FieldInput = {
   level?: number
   /** text 图案的文字。 */
   text?: string
+  /** bars、line 的序列（一维），或 matrix 的格子（二维，行优先）。 */
+  data?: readonly number[] | readonly (readonly number[])[]
+  /** data 的取值范围 [低, 高]；不给按数据自己的最小、最大（含 0）算。 */
+  range?: readonly [number, number]
+  /** wall 图案：每格一个状态（按行从左到右排）。 */
+  items?: readonly DotStatusItem[]
   seed: number
 }
 
+/** 状态墙的一格：一路连接、一个 bot、一个数据源。flash 每加一就闪一下（成交、重连这类事件）。 */
+export type DotStatusItem = { status: DotStatus; flash?: number }
+export type DotStatus = 'ok' | 'info' | 'warn' | 'danger' | 'idle' | 'off'
+
 /** 有状态的图案（生命游戏、文字）在这里放自己的东西；每个实例一份。 */
 export type PatternRuntime = {
+  /** ticker：每个字最近一次变化的时刻与方向（1 涨、-1 跌、0 只是变了）。 */
+  charAt?: number[]
+  charDir?: number[]
+  flashSeen?: number[]
+  flashAt?: number[]
   grid?: Uint8Array
   prev?: Uint8Array
   generation?: number
@@ -180,6 +198,10 @@ export type PatternDef = {
   tick?: (t: number, input: FieldInput, lattice: DotLattice, run: PatternRuntime) => void
   /** 减少动态（prefers-reduced-motion）与截图时停在哪一刻：挑一个读得出这个图案的画面。 */
   still: number
+  /** 这一格用第几号颜色：0 是组件的主色（或 palette），1 起对应 colors。不写就全用主色。 */
+  hue?: (cell: DotCell, t: number, input: FieldInput, lattice: DotLattice, run: PatternRuntime) => number
+  /** hue 1 起对应的默认颜色（组件的 colors 属性可以盖掉）。 */
+  colors?: readonly string[]
 }
 
 const HOT_SPOTS = [
@@ -265,7 +287,118 @@ function stepLife(grid: Uint8Array, cols: number, rows: number): Uint8Array {
   return next
 }
 
-/** 25 个图案。名字照它表达的事，不照长相：组件与文档站按这些名字给。 */
+/** 把一维序列重采样成 n 个：长的按桶取平均，短的按最近的拉伸。 */
+export function resampleSeries(data: readonly number[], n: number): number[] {
+  const clean = data.map((x) => (Number.isFinite(x) ? x : 0))
+  if (clean.length === 0) return Array.from({ length: n }, () => 0)
+  return Array.from({ length: n }, (_, i) => {
+    if (clean.length <= n) return clean[Math.min(clean.length - 1, Math.floor((i * clean.length) / n))]
+    const from = Math.floor((i * clean.length) / n)
+    const to = Math.max(from + 1, Math.floor(((i + 1) * clean.length) / n))
+    let sum = 0
+    for (let j = from; j < to; j++) sum += clean[j]
+    return sum / (to - from)
+  })
+}
+
+type Scaled = { values: number[]; lo: number; hi: number; diverging: boolean }
+
+/** 序列的取值范围：给了 range 用它，否则数据的最小、最大（includeZero 时把 0 包进去）；跨过 0 就算「有正有负」。 */
+function scaleSeries(
+  input: FieldInput,
+  n: number,
+  run: PatternRuntime & { scaled?: Scaled; scaledKey?: unknown },
+  includeZero = true,
+): Scaled {
+  const key = input.data
+  if (run.scaled && run.scaledKey === key && run.scaled.values.length === n) return run.scaled
+  const flat = Array.isArray(input.data?.[0]) ? (input.data as number[][]).flat() : ((input.data ?? []) as number[])
+  const values = resampleSeries(flat, n)
+  // bars 要有零轴，把 0 包进去；line 只看数据自己的高低（价格贴在顶上读不出起伏）。
+  const min = Math.min(...values)
+  const max = Math.max(...values)
+  const lo = input.range?.[0] ?? (includeZero ? Math.min(0, min) : min)
+  const hi = input.range?.[1] ?? (includeZero ? Math.max(0, max) : max)
+  run.scaled = { values, lo, hi: hi === lo ? lo + 1 : hi, diverging: lo < 0 && hi > 0 }
+  run.scaledKey = key
+  return run.scaled
+}
+
+/** 值在格子里的行位置 v（0 顶 1 底）。 */
+const rowOf = (x: number, s: Scaled) => 1 - (x - s.lo) / (s.hi - s.lo)
+
+function matrixAt(input: FieldInput, cell: DotCell, lattice: DotLattice): number | undefined {
+  const grid = input.data
+  if (!grid || !Array.isArray(grid[0])) return undefined
+  const rows = grid as readonly (readonly number[])[]
+  const r = rows[Math.min(rows.length - 1, Math.floor((cell.iy * rows.length) / lattice.rows))]
+  const x = r?.[Math.min(r.length - 1, Math.floor((cell.ix * r.length) / lattice.cols))]
+  return Number.isFinite(x) ? x : undefined
+}
+
+const rangeCache = new WeakMap<object, readonly [number, number]>()
+function matrixRange(input: FieldInput): readonly [number, number] {
+  if (input.range) return input.range
+  const grid = input.data
+  if (!grid) return [0, 1]
+  const hit = rangeCache.get(grid)
+  if (hit) return hit
+  const flat = (grid as readonly (readonly number[])[]).flat().filter(Number.isFinite)
+  const range = [Math.min(...flat), Math.max(...flat)] as const
+  rangeCache.set(grid, range)
+  return range
+}
+
+const nodeCache = new Map<number, (readonly [number, number])[]>()
+/** 思考图案的节点：6 个，落在半径 0.75 以内，按种子定。 */
+function synapseNodes(seed: number) {
+  const hit = nodeCache.get(seed)
+  if (hit) return hit
+  const nodes = Array.from({ length: 6 }, (_, i) => {
+    const angle = hash01(i, 1, seed) * TAU
+    const radius = 0.25 + 0.5 * hash01(i, 2, seed)
+    return [Math.cos(angle) * radius, Math.sin(angle) * radius] as const
+  })
+  nodeCache.set(seed, nodes)
+  return nodes
+}
+
+/** 字符串里的数（去掉逗号、货币符号）；没有就是 0。 */
+function numeric(text: string): number {
+  const n = Number.parseFloat(text.replace(/[^0-9.+-]/g, ''))
+  return Number.isFinite(n) ? n : 0
+}
+
+/** 字符串哈希（FNV-1a，32 位）。 */
+export function stringHash(text: string): number {
+  let h = 0x811c9dc5
+  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 0x01000193)
+  return h >>> 0
+}
+
+function calendarAt(input: FieldInput, cell: DotCell): number | undefined {
+  const days = input.data as readonly number[] | undefined
+  if (!days || Array.isArray(days[0])) return undefined
+  const x = days[cell.ix * 7 + cell.iy]
+  return Number.isFinite(x) ? x : undefined
+}
+
+const calendarCache = new WeakMap<object, readonly [number, number]>()
+function calendarRange(input: FieldInput): readonly [number, number] {
+  if (input.range) return input.range
+  const days = input.data as readonly number[] | undefined
+  if (!days) return [0, 1]
+  const hit = calendarCache.get(days)
+  if (hit) return hit
+  const clean = days.filter(Number.isFinite)
+  const range = [Math.min(0, ...clean), Math.max(0, ...clean)] as const
+  calendarCache.set(days, range)
+  return range
+}
+
+const STATUS_HUE: Readonly<Record<DotStatus, number>> = { ok: 1, warn: 2, danger: 3, info: 4, idle: 5, off: 5 }
+
+/** 内置图案。名字照它表达的事，不照长相：组件与文档站按这些名字给。 */
 export const DOT_PATTERNS = {
   // —— 等待（不定长）——
   pulse: {
@@ -470,6 +603,108 @@ export const DOT_PATTERNS = {
       return run.grid?.[index] ? 1 : run.prev?.[index] ? 0.3 : 0
     },
   },
+  // —— 直接喂数据（data / range）——
+  bars: {
+    still: 0,
+    colors: ['var(--k-tone-up-foreground)', 'var(--k-tone-down-foreground)'],
+    at: (cell, _t, input, lattice, run) => {
+      const s = scaleSeries(input, lattice.cols, run)
+      const x = s.values[cell.ix]
+      const zero = rowOf(0, s)
+      const top = rowOf(x, s)
+      const half = 0.5 / Math.max(lattice.rows - 1, 1)
+      const lo = Math.min(zero, top) - half
+      const hi = Math.max(zero, top) + half
+      if (cell.v < lo || cell.v > hi) return s.diverging && Math.abs(cell.v - zero) <= half ? 0.22 : 0
+      // 柱顶最亮，柱身稍暗，读得出高度。
+      return Math.abs(cell.v - top) <= half ? 1 : 0.75
+    },
+    hue: (cell, _t, input, lattice, run) => {
+      const s = scaleSeries(input, lattice.cols, run)
+      return s.diverging ? (s.values[cell.ix] >= 0 ? 1 : 2) : 0
+    },
+  },
+  line: {
+    still: 0,
+    colors: ['var(--k-tone-up-foreground)', 'var(--k-tone-down-foreground)'],
+    at: (cell, _t, input, lattice, run) => {
+      const s = scaleSeries(input, lattice.cols, run, false)
+      const y = rowOf(s.values[cell.ix], s)
+      // 跟左右两列的中点连起来：陡的地方竖着连上，不断线。
+      const left = rowOf(s.values[Math.max(0, cell.ix - 1)], s)
+      const right = rowOf(s.values[Math.min(lattice.cols - 1, cell.ix + 1)], s)
+      const half = 0.5 / Math.max(lattice.rows - 1, 1)
+      const lo = Math.min(y, (y + left) / 2, (y + right) / 2) - half
+      const hi = Math.max(y, (y + left) / 2, (y + right) / 2) + half
+      if (cell.v >= lo && cell.v <= hi) return 1
+      // 线下（或零轴到线之间）铺一层淡的面。
+      const zero = s.diverging ? rowOf(0, s) : 1
+      return cell.v > Math.min(y, zero) && cell.v < Math.max(y, zero) ? 0.16 : 0
+    },
+    hue: (cell, _t, input, lattice, run) => {
+      const s = scaleSeries(input, lattice.cols, run, false)
+      return s.diverging ? (s.values[cell.ix] >= 0 ? 1 : 2) : 0
+    },
+  },
+  matrix: {
+    still: 0,
+    colors: ['var(--k-tone-up-foreground)', 'var(--k-tone-down-foreground)'],
+    at: (cell, _t, input, lattice) => {
+      const x = matrixAt(input, cell, lattice)
+      if (x === undefined) return 0
+      const [lo, hi] = matrixRange(input)
+      if (lo < 0) return Math.min(1, Math.abs(x) / Math.max(Math.abs(lo), Math.abs(hi), 1e-9))
+      return clamp01((x - lo) / (hi - lo || 1))
+    },
+    hue: (cell, _t, input, lattice) => {
+      const [lo] = matrixRange(input)
+      return lo < 0 ? ((matrixAt(input, cell, lattice) ?? 0) >= 0 ? 1 : 2) : 0
+    },
+  },
+  wall: {
+    still: 0.2,
+    colors: [
+      'var(--k-status-ok-foreground)',
+      'var(--k-status-warn-foreground)',
+      'var(--k-status-danger-foreground)',
+      'var(--k-status-info-foreground)',
+      'var(--k-content-tertiary-foreground)',
+    ],
+    tick: (t, input, _lattice, run) => {
+      const items = input.items ?? []
+      run.flashSeen ??= []
+      run.flashAt ??= []
+      for (let i = 0; i < items.length; i++) {
+        const flash = items[i].flash ?? 0
+        if (run.flashSeen[i] === undefined) run.flashSeen[i] = flash
+        else if (flash !== run.flashSeen[i]) {
+          run.flashSeen[i] = flash
+          run.flashAt[i] = t
+        }
+      }
+    },
+    at: (cell, t, input, lattice, run) => {
+      const index = cell.index
+      const item = input.items?.[index]
+      if (!item) return 0
+      const since = t - (run.flashAt?.[index] ?? -Infinity)
+      const flash = since >= 0 && since < 0.5 ? 1 - since / 0.5 : 0
+      const base =
+        item.status === 'danger'
+          ? fract(t * 2) < 0.5
+            ? 1
+            : 0.3
+          : item.status === 'warn'
+            ? 0.55 + 0.45 * Math.sin(t * 3) ** 2
+            : item.status === 'ok' || item.status === 'info'
+              ? 0.6
+              : item.status === 'idle'
+                ? 0.25
+                : 0
+      return Math.max(base, flash)
+    },
+    hue: (cell, _t, input) => STATUS_HUE[input.items?.[cell.index]?.status ?? 'off'],
+  },
   // —— 进度（给 value 就是确定的，不给就循环）——
   fill: {
     still: 0.6,
@@ -490,6 +725,150 @@ export const DOT_PATTERNS = {
       if (cell.u <= p + 1e-9) return 1
       return 0
     },
+  },
+  // —— 读数与身份 ——
+  ticker: {
+    // 跳动的读数：靠右对齐；某几位变了，那几位先乱码约 0.18 秒（解码），再按涨跌色亮 0.6 秒，然后回到主色。
+    still: 0,
+    colors: ['var(--k-tone-up-foreground)', 'var(--k-tone-down-foreground)'],
+    tick: (t, input, _lattice, run) => {
+      const text = input.text ?? ''
+      if (run.glyphText === text && run.glyph) return
+      const prev = run.glyphText
+      const dir = prev === undefined ? 0 : Math.sign(numeric(text) - numeric(prev))
+      // 靠右对齐比：第 i 位对上旧串里同样离右边多远的那一位；变了记下此刻与方向，没变就沿用旧的记录。
+      const shift = prev === undefined ? 0 : prev.length - text.length
+      const oldAt = run.charAt ?? []
+      const oldDir = run.charDir ?? []
+      run.charAt = Array.from(text, (ch, i) =>
+        prev === undefined ? -Infinity : prev[i + shift] === ch ? (oldAt[i + shift] ?? -Infinity) : t,
+      )
+      run.charDir = Array.from(text, (ch, i) =>
+        prev !== undefined && prev[i + shift] !== ch ? dir : (oldDir[i + shift] ?? 0),
+      )
+      run.glyph = textToGrid(text)
+      run.glyphText = text
+    },
+    at: (cell, t, input, lattice, run) => {
+      const glyph = run.glyph
+      if (!glyph) return 0
+      const width = glyph[0]?.length ?? 0
+      const gx = cell.ix - (lattice.cols - width)
+      const gy = cell.iy - Math.floor((lattice.rows - glyph.length) / 2)
+      if (gy < 0 || gy >= glyph.length || gx < 0 || gx >= width) return 0
+      const char = Math.floor(gx / 6)
+      const since = t - (run.charAt?.[char] ?? -Infinity)
+      // 解码：刚变的那位先放随机点。
+      if (since >= 0 && since < 0.18 && gx % 6 !== 5)
+        return hash01(cell.ix * 31 + Math.floor(since * 40), cell.iy, input.seed) < 0.45 ? 0.9 : 0
+      if (!glyph[gy][gx]) return 0
+      return since >= 0 && since < 0.6 ? 1 : 0.85
+    },
+    hue: (cell, t, _input, lattice, run) => {
+      const width = run.glyph?.[0]?.length ?? 0
+      const gx = cell.ix - (lattice.cols - width)
+      if (gx < 0) return 0
+      const char = Math.floor(gx / 6)
+      const since = t - (run.charAt?.[char] ?? -Infinity)
+      const dir = run.charDir?.[char] ?? 0
+      return since >= 0 && since < 0.6 && dir !== 0 ? (dir > 0 ? 1 : 2) : 0
+    },
+  },
+  identicon: {
+    // 身份图标：按 text（id）哈希出一个左右对称的图形，同一个 id 永远同一个样子。
+    still: 0,
+    at: (cell, _t, input, lattice) => {
+      const half = Math.ceil(lattice.cols / 2)
+      const col = cell.ix < half ? cell.ix : lattice.cols - 1 - cell.ix
+      return hash01(stringHash(input.text ?? ''), cell.iy * half + col, 7) < 0.5 ? 1 : 0
+    },
+  },
+  calendar: {
+    // 日历热力：一列一周、一行一天（cols 周 × 7 行），data 按天从旧到新；有正有负按涨跌两色，深浅按大小。
+    still: 0,
+    colors: ['var(--k-tone-up-foreground)', 'var(--k-tone-down-foreground)'],
+    at: (cell, _t, input) => {
+      const x = calendarAt(input, cell)
+      if (x === undefined) return 0
+      const [lo, hi] = calendarRange(input)
+      if (lo < 0) return 0.15 + 0.85 * Math.min(1, Math.abs(x) / Math.max(Math.abs(lo), Math.abs(hi), 1e-9))
+      return 0.15 + 0.85 * clamp01((x - lo) / (hi - lo || 1))
+    },
+    hue: (cell, _t, input) => {
+      const [lo] = calendarRange(input)
+      const x = calendarAt(input, cell)
+      return lo < 0 && x !== undefined ? (x >= 0 ? 1 : 2) : 0
+    },
+  },
+  // —— Agent 专用 ——
+  synapse: {
+    // 思考：几个节点之间有火花来回跳，路过的连线短暂亮一下。节点位置按种子定。
+    still: 0.9,
+    at: (cell, t, input) => {
+      const nodes = synapseNodes(input.seed)
+      let v = 0
+      for (const [x, y] of nodes) v = Math.max(v, 0.4 * gauss(Math.hypot(cell.nx - x, cell.ny - y), 0.13))
+      for (let k = 0; k < 3; k++) {
+        const phase = t / 0.62 + k * 0.37
+        const hop = Math.floor(phase)
+        const local = fract(phase)
+        const a = nodes[Math.floor(hash01(hop, k, input.seed) * nodes.length)]
+        let b = nodes[Math.floor(hash01(hop, k + 9, input.seed) * nodes.length)]
+        if (a === b) b = nodes[(nodes.indexOf(a) + 1) % nodes.length]
+        const e = local * local * (3 - 2 * local)
+        const px = a[0] + (b[0] - a[0]) * e
+        const py = a[1] + (b[1] - a[1]) * e
+        v = Math.max(v, gauss(Math.hypot(cell.nx - px, cell.ny - py), 0.17))
+        // 连线：跳的这一段淡淡地亮着，跳完消失。
+        const dx = b[0] - a[0]
+        const dy = b[1] - a[1]
+        const len2 = dx * dx + dy * dy || 1e-9
+        const s = clamp01(((cell.nx - a[0]) * dx + (cell.ny - a[1]) * dy) / len2)
+        const d = Math.hypot(cell.nx - (a[0] + dx * s), cell.ny - (a[1] + dy * s))
+        if (d < 0.09 && s <= e) v = Math.max(v, 0.22 * (1 - local))
+      }
+      return v
+    },
+  },
+  plan: {
+    // 规划：像在写清单，一行一行从左往右填，每行左边一个圆点；写满一轮重来。
+    still: 2.2,
+    at: (cell, t, input, lattice) => {
+      const lines = Math.max(1, Math.floor((lattice.rows + 1) / 3))
+      const line = Math.floor(cell.iy / 3)
+      if (cell.iy % 3 !== Math.min(1, lattice.rows - 1) % 3 || line >= lines) return 0
+      const slot = 0.8
+      const local = (t % (lines * slot + 0.8)) / slot - line
+      if (cell.ix === 0) return local > 0 ? 1 : 0.25
+      const width = 0.45 + 0.55 * hash01(line, 3, input.seed)
+      const p = clamp01(local) * width
+      return cell.u <= p ? 0.85 : 0
+    },
+  },
+  ask: {
+    // 等用户确认：中间一个问号，慢慢明暗。
+    still: 0.4,
+    tick: (_t, _input, _lattice, run) => {
+      if (run.glyphText !== '?') {
+        run.glyph = textToGrid('?')
+        run.glyphText = '?'
+      }
+    },
+    at: (cell, t, _input, lattice, run) => {
+      const glyph = run.glyph
+      if (!glyph) return 0
+      const gx = cell.ix - Math.floor((lattice.cols - glyph[0].length) / 2)
+      const gy = cell.iy - Math.floor((lattice.rows - glyph.length) / 2)
+      const on = gy >= 0 && gy < glyph.length && gx >= 0 && gx < glyph[0].length && glyph[gy][gx] === 1
+      return on ? 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(t * 3)) : 0
+    },
+  },
+  stop: {
+    // 已取消：中间一个实心方块，不动。
+    still: 0,
+    // 环形没有中间：整圈常亮一半。
+    at: (cell, _t, _input, lattice) =>
+      lattice.layout === 'ring' ? 0.55 : Math.abs(cell.nx) <= 0.42 && Math.abs(cell.ny) <= 0.42 ? 0.8 : 0,
   },
   // —— 结果 ——
   check: {
@@ -559,7 +938,15 @@ export function patternStill(pattern: PatternSource): number {
 }
 
 /** 图案分类：文档站与 Playground 按这个分组。 */
-export type DotPatternCategory = 'loaders' | 'data' | 'progress' | 'results' | 'effects' | 'simulations' | 'text'
+export type DotPatternCategory =
+  | 'loaders'
+  | 'data'
+  | 'progress'
+  | 'results'
+  | 'effects'
+  | 'simulations'
+  | 'text'
+  | 'agent'
 export const DOT_PATTERN_CATEGORY: Readonly<Record<DotPattern, DotPatternCategory>> = {
   pulse: 'loaders',
   breathe: 'loaders',
@@ -575,6 +962,10 @@ export const DOT_PATTERN_CATEGORY: Readonly<Record<DotPattern, DotPatternCategor
   bounce: 'loaders',
   typing: 'loaders',
   equalizer: 'data',
+  bars: 'data',
+  line: 'data',
+  matrix: 'data',
+  wall: 'data',
   rain: 'effects',
   sparkle: 'effects',
   plasma: 'effects',
@@ -586,6 +977,13 @@ export const DOT_PATTERN_CATEGORY: Readonly<Record<DotPattern, DotPatternCategor
   check: 'results',
   cross: 'results',
   text: 'text',
+  ticker: 'text',
+  identicon: 'text',
+  calendar: 'data',
+  synapse: 'agent',
+  plan: 'agent',
+  ask: 'agent',
+  stop: 'agent',
 }
 
 /** 推进有状态的图案，再逐格取亮度。返回与 lattice.cells 同序的数组（复用 out 免得每帧分配）。 */
@@ -596,11 +994,22 @@ export function sampleField(
   input: FieldInput,
   run: PatternRuntime,
   out = new Float32Array(lattice.cells.length),
+  hues?: Uint8Array,
 ): Float32Array {
   const def = resolvePattern(pattern)
   def.tick?.(t, input, lattice, run)
   for (let i = 0; i < lattice.cells.length; i++) out[i] = clamp01(def.at(lattice.cells[i], t, input, lattice, run) || 0)
+  if (hues) {
+    if (def.hue)
+      for (let i = 0; i < lattice.cells.length; i++) hues[i] = def.hue(lattice.cells[i], t, input, lattice, run) || 0
+    else hues.fill(0)
+  }
   return out
+}
+
+/** 图案自带的颜色（hue 1 起）。 */
+export function patternColors(pattern: PatternSource): readonly string[] {
+  return resolvePattern(pattern).colors ?? []
 }
 
 /** 状态色：neutral 是次要文字色，accent 是强调色，其余是状态色。 */
@@ -647,3 +1056,32 @@ export const DOT_FIELD_PRESETS = {
 
 export type DotFieldPreset = keyof typeof DOT_FIELD_PRESETS
 export const DOT_FIELD_PRESET_NAMES = Object.keys(DOT_FIELD_PRESETS) as DotFieldPreset[]
+
+/** 换场方式：换图案时每格按什么次序从旧画面变到新画面。 */
+export type DotMorph = 'wave' | 'implode' | 'sweep' | 'dissolve' | 'flow' | 'none'
+export const DOT_MORPHS: readonly DotMorph[] = ['wave', 'implode', 'sweep', 'dissolve', 'flow', 'none']
+
+/**
+ * 每格开始变的次序，0 先 1 后：wave 从中间往外、implode 从外往中间、sweep 从左到右、dissolve 随机、flow 与 none 全是 0。
+ * 次序学自 Dots Engine 文档的 look.morph（2026-12-04 读），公式为本仓库原创。
+ */
+export function morphOrder(lattice: DotLattice, mode: DotMorph, seed = 1): Float32Array {
+  const out = new Float32Array(lattice.cells.length)
+  const maxR = Math.max(1e-9, ...lattice.cells.map((c) => c.r))
+  lattice.cells.forEach((cell, i) => {
+    out[i] =
+      mode === 'wave'
+        ? cell.r / maxR
+        : mode === 'implode'
+          ? 1 - cell.r / maxR
+          : mode === 'sweep'
+            ? cell.u
+            : mode === 'dissolve'
+              ? hash01(cell.ix, cell.iy, seed + 7)
+              : 0
+  })
+  return out
+}
+
+/** 全暗：进场的起点、退场的终点。 */
+export const DARK_PATTERN: PatternDef = { still: 0, at: () => 0 }

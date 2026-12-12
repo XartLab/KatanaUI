@@ -9,6 +9,7 @@
  * 日期一律是 YYYY-MM-DD 字符串，包里不带语言：月份名与星期名按 locale 由 UI SDK 写，两个翻页钮的读屏名由 labels 给。
  */
 import { MonthCalendar } from './date-parts.tsx'
+import type { CalendarEventProps } from './calendar-events.tsx'
 import type { WeekStart } from './date-range-model.ts'
 import { cn } from '../lib/cn.ts'
 
@@ -20,7 +21,7 @@ export type CalendarLabels = {
   nextMonth: string
 }
 
-export type CalendarProps = {
+export type CalendarProps = CalendarEventProps & {
   /** Selected day, YYYY-MM-DD (controlled); '' for none. */
   value?: string
   /** Selected day at first (uncontrolled). */
@@ -64,11 +65,15 @@ export function Calendar({
   labels,
   disabled,
   className,
+  events,
+  insight,
 }: CalendarProps) {
   const valueProps = value === undefined ? {} : { value: value || null }
   const defaultProps = defaultValue === undefined ? {} : { defaultValue: defaultValue || null }
   return (
     <MonthCalendar
+      events={events}
+      insight={insight}
       aria-label={label}
       className={cn('k-cal-card', className)}
       {...valueProps}

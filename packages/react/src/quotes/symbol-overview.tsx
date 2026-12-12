@@ -343,7 +343,7 @@ function OverviewPlot({
             <span className="k-plot-cross" style={{ left: pct(mainPlot.xAt(active)) }} />
             <LcdTooltip
               style={{ left: pct(mainPlot.xAt(active)), top: 0 }}
-              side={mainPlot.xAt(active) > PLOT_W / 2 ? 'left' : 'right'}
+              side="auto"
               title={formatTime(atTime)}
               rows={readRows}
             />

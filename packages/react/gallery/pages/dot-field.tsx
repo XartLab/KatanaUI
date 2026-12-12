@@ -12,6 +12,7 @@ import {
   ToggleGroup,
   ToggleGroupItem,
   type DotLayout,
+  type DotStatusItem,
   type DotShape,
 } from '../../src/index'
 import { Cell, Row } from './parts'
@@ -32,6 +33,13 @@ const PRESET_LABEL: Record<string, string> = {
   departures: '站牌',
   life: '生命游戏',
 }
+
+// 演示数据（编的）：盈亏有正有负、净值是正的、bot 大多正常。
+const DEMO_PNL = [120, -40, 80, 160, -90, 30, 60, -150, 40, 210, -20, 90, 50, -60, 130, 70, -30, 100, -110, 140]
+const DEMO_NAV = [1, 1.02, 1.01, 1.05, 1.04, 1.08, 1.07, 1.11, 1.09, 1.14, 1.12, 1.16, 1.2, 1.18, 1.23, 1.21, 1.26]
+const DEMO_BOTS: DotStatusItem[] = Array.from({ length: 24 }, (_, i) => ({
+  status: i === 5 ? 'danger' : i === 9 || i === 17 ? 'warn' : i === 21 ? 'idle' : 'ok',
+}))
 
 export function DotFieldDemo() {
   const [layout, setLayout] = useState<DotLayout>('circle')
@@ -121,6 +129,25 @@ export function DotFieldDemo() {
           />
         </div>
       </Row>
+      <Row name="直接喂数据">
+        <Cell name="bars · 每日盈亏">
+          <DotField pattern="bars" layout="bar" cols={30} rows={11} data={DEMO_PNL} label="每日盈亏" />
+        </Cell>
+        <Cell name="line · 净值">
+          <DotField pattern="line" layout="bar" cols={30} rows={11} data={DEMO_NAV} tone="neutral" label="净值走势" />
+        </Cell>
+        <Cell name="wall · 24 个 bot">
+          <DotField
+            pattern="wall"
+            cols={8}
+            rows={3}
+            pitch={10}
+            size={7}
+            items={DEMO_BOTS}
+            label="24 个 bot：20 正常、2 告警、1 出错、1 空闲"
+          />
+        </Cell>
+      </Row>
       <Row name="站牌文字">
         <DotField preset="departures" text={text} cols={48} label={text} />
         <Input
@@ -131,7 +158,7 @@ export function DotFieldDemo() {
         />
       </Row>
       <p className="gal-note">
-        一个引擎：25 个图案 × 7 种布局 × 8 种点形，常用搭配收成 14
+        一个引擎：29 个图案 × 7 种布局 × 8 种点形，常用搭配收成 14
         个预设。全页共用一个动画循环，不在视口里的不画；减少动态时每个图案停在最能读出意思的一帧，进度照常跟着变。
       </p>
     </>

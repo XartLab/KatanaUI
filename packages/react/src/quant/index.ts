@@ -39,6 +39,28 @@ export {
   type ThemeHeatPos,
   type ThemeHeatRow,
 } from './theme-heat-matrix.tsx'
+// 矩阵热力（#260）：行 × 列按值着色、格内写数、悬停出值与原因、行列可排序；ThemeHeatMatrix 的一般形。
+export {
+  MatrixHeat,
+  defaultMatrixLabels,
+  type MatrixHeatCell,
+  type MatrixHeatColumn,
+  type MatrixHeatLabels,
+  type MatrixHeatProps,
+  type MatrixHeatRow,
+  type MatrixHeatScale,
+  type MatrixHeatSort,
+} from './matrix-heat.tsx'
+export { matrixShade, nextMatrixSort, sortColumnsByRow, sortRowsByColumn } from './matrix-heat-model.ts'
+// 分位带（#260，原名 ValuationBand，跟投研件的 ValuationBand 区分开改名）：一条序列叠上它自己的历史分位带，当前点标分位。
+export {
+  PercentileBand,
+  defaultPercentileBandLabels,
+  type PercentileBandLabels,
+  type PercentileBandProps,
+  type PercentilePoint,
+} from './percentile-band.tsx'
+export { percentileLevels, percentileRank } from './percentile-band-model.ts'
 export {
   MarketHeatmap,
   type HeatmapColorBy,
@@ -95,6 +117,18 @@ export {
 } from './ridgeline-model.ts'
 export { SlopeChart, type SlopeChartProps } from './slope-chart.tsx'
 export { ranks, slopeLayout, spreadLabels, type SlopeItem, type SlopeMode, type SlopeRow } from './slope-model.ts'
+export { RadarChart, type RadarChartProps, type RadarTone } from './radar-chart.tsx'
+export {
+  radarHasValue,
+  radarLabelAnchor,
+  radarAngle,
+  radarPoint,
+  radarRatio,
+  radarShape,
+  type RadarAxis,
+  type RadarPoint,
+  type RadarShape,
+} from './radar-model.ts'
 export { ConnectedScatter, type ConnectedScatterProps } from './connected-scatter.tsx'
 export { scatterLayout, type ScatterPoint, type ScatterSeries } from '../lib/chart/scatter-model.ts'
 export {
@@ -341,3 +375,5 @@ export {
 } from '../quotes/company-profile.tsx'
 export { SeasonalChart, type SeasonalChartLabels, type SeasonalChartProps } from './seasonal-chart.tsx'
 export { seasonalSeries, type SeasonalPoint, type SeasonalYear } from './seasonal-model.ts'
+// 投研三件之一（KATANAview #2395）：估值带，复用 QuantileLayers 的坐标与读数。财务报表表、同业对比表是 DataGrid 的预设，从 blocks 出（不把表格引擎拖进 quant）。
+export { ValuationBand, type ValuationBandLabels, type ValuationBandProps } from './valuation-band.tsx'

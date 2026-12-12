@@ -210,7 +210,11 @@ function Lane({
             <button
               key={marker.key}
               type="button"
-              className={cn('k-tl-marker', marker.events.some((e) => fresh.has(e.id)) && 'k-live-enter')}
+              className={cn(
+                'k-press-flat',
+                'k-tl-marker',
+                marker.events.some((e) => fresh.has(e.id)) && 'k-live-enter',
+              )}
               data-kind={marker.kind}
               data-side={placement.get(marker.key) ?? undefined}
               style={{ left: `${marker.x * 100}%` }}
@@ -284,7 +288,7 @@ export function EventTimeline(props: EventTimelineProps) {
             <button
               key={kind}
               type="button"
-              className="k-tl-kind"
+              className="k-tl-kind k-press-flat"
               aria-pressed={active.has(kind)}
               data-kind={kind}
               onClick={() => toggle(kind)}
@@ -297,7 +301,7 @@ export function EventTimeline(props: EventTimelineProps) {
         <output className="k-tl-total" htmlFor={id}>
           {labels.count(visible.length)}
         </output>
-        <button type="button" className="k-tl-view" onClick={() => setTable((t) => !t)}>
+        <button type="button" className="k-tl-view k-press" onClick={() => setTable((t) => !t)}>
           {table ? labels.showTimeline : labels.showTable}
         </button>
       </div>

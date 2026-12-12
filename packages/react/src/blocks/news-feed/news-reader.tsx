@@ -73,7 +73,7 @@ export function NewsSymbolChip({
 }) {
   const tone = symbol.change === undefined || symbol.change === 0 ? undefined : symbol.change > 0 ? 'up' : 'down'
   return (
-    <button type="button" className="k-news-chip" data-symbol={symbol.code} onClick={() => onSelect?.(symbol)}>
+    <button type="button" className="k-news-chip k-press" data-symbol={symbol.code} onClick={() => onSelect?.(symbol)}>
       <SymbolMark symbol={symbol.code} name={symbol.name} src={symbol.logo} size={14} />
       <span>{symbol.code}</span>
       {symbol.change !== undefined && (

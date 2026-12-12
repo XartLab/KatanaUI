@@ -108,3 +108,79 @@
   color: var(--ink-300);
   font-weight: 400;
 }
+/* framed={false}：放进面板时不套卡，只留内距（面板自己有底与边）。 */
+.k-sentiment[data-framed='false'] {
+  padding: 0;
+  background: none;
+  border: 0;
+}
+/* hero 分量：大读数用 --text-display-dense（36px，gamefeel.md §8「大数用 display-dense」），档位名升到 --text-title。 */
+.k-sentiment[data-emphasis='hero'] .k-sentiment-score {
+  font: var(--text-display-dense) var(--font-sans);
+  letter-spacing: var(--text-display-dense-tracking);
+}
+.k-sentiment[data-emphasis='hero'] .k-sentiment-level {
+  font: var(--text-title) var(--font-sans);
+}
+/* 往日刻度：色带上方 6px 一行，一天一根 1px 刻度，越早越淡（age 0 是昨天）；今天仍是带上的白色标记。刻度是数据，不动。 */
+.k-sentiment-ticks {
+  position: relative;
+  height: 6px;
+  margin-bottom: -4px;
+}
+.k-sentiment-tick {
+  position: absolute;
+  bottom: 0;
+  width: 1px;
+  height: 6px;
+  margin-left: -0.5px;
+  background: var(--k-content-secondary-foreground);
+}
+.k-sentiment-tick[data-age='1'] {
+  opacity: 0.8;
+}
+.k-sentiment-tick[data-age='2'] {
+  opacity: 0.6;
+}
+.k-sentiment-tick[data-age='3'] {
+  opacity: 0.45;
+}
+.k-sentiment-tick[data-age='4'] {
+  opacity: 0.3;
+}
+/* 小读数一排：等分列，名字 caption 次要灰，数用 --text-title（比大读数小两档），单位小字。 */
+.k-sentiment-readouts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(64px, 1fr));
+  gap: var(--space-2);
+  margin: var(--space-1) 0 0;
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--k-separable-tertiary-borderColor);
+}
+.k-sentiment-readout {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.k-sentiment-readout dt {
+  color: var(--k-content-secondary-foreground);
+}
+.k-sentiment-readout dd {
+  margin: 0;
+  color: var(--k-content-primary-foreground);
+  font: var(--text-title) var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.k-sentiment-readout dd[data-tone='up'] {
+  color: var(--k-tone-up-foreground);
+}
+.k-sentiment-readout dd[data-tone='down'] {
+  color: var(--k-tone-down-foreground);
+}
+.k-sentiment-readout small {
+  margin-left: 2px;
+  color: var(--k-content-secondary-foreground);
+  font: var(--text-caption) var(--font-sans);
+}

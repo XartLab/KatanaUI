@@ -106,7 +106,7 @@ export function NewsRow({
             <button
               key={symbol.code}
               type="button"
-              className="k-news-symbol"
+              className="k-news-symbol k-press"
               aria-label={symbolStyle === 'stack' ? symbol.code : undefined}
               title={symbolStyle === 'stack' ? `${symbol.code} ${symbol.name ?? ''}`.trim() : undefined}
               onClick={() => onSymbolSelect?.(symbol, item)}
@@ -125,7 +125,7 @@ export function NewsRow({
 function NewsTitle({ item, onSelect }: { item: NewsItem; onSelect?: (item: NewsItem) => void }) {
   if (onSelect)
     return (
-      <button type="button" className="k-news-title" onClick={() => onSelect(item)}>
+      <button type="button" className="k-news-title k-press-flat" onClick={() => onSelect(item)}>
         {item.title}
       </button>
     )

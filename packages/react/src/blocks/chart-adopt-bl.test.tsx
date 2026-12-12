@@ -334,15 +334,24 @@ describe('小图阵列：缺数据与联动', () => {
 })
 
 describe('情绪周期：件内联动', () => {
+  const stages = [{ id: 's', name: 'S', tone: 'neutral' as const }]
+  const labels = { title: 't', score: 's', gauge: 'g', trend: 't', band: 'b', metrics: 'm', current: 'c', empty: 'e' }
+  const days = [
+    { date: 'a', score: 10, stage: 's' },
+    { date: 'b', score: Number.NaN, stage: 's' },
+    { date: 'c', score: 30, stage: 's' },
+  ]
   it('情绪分为 NaN 的那天线断开；三种状态盖在整块上', () => {
-    const stages = [{ id: 's', name: 'S', tone: 'neutral' as const }]
-    const labels = { title: 't', score: 's', gauge: 'g', trend: 't', band: 'b', metrics: 'm', current: 'c', empty: 'e' }
-    const days = [
-      { date: 'a', score: 10, stage: 's' },
-      { date: 'b', score: Number.NaN, stage: 's' },
-      { date: 'c', score: 30, stage: 's' },
-    ]
     expect(html(<SentimentCycle days={days} stages={stages} labels={labels} />)).toContain('data-slot="sentiment-lone"')
     expect(html(<SentimentCycle days={[]} stages={stages} labels={labels} error={ERROR} />)).toContain('role="alert"')
+  })
+
+  it('SentimentCycle 的 fill：根上标 data-fill、走势区不写死 64px 的行内高；不传照旧是 64px', () => {
+    const filled = html(<SentimentCycle fill days={days} stages={stages} labels={labels} />)
+    expect(filled).toContain('data-fill="true"')
+    expect(filled).not.toContain('height:64px')
+    const fixed = html(<SentimentCycle days={days} stages={stages} labels={labels} />)
+    expect(fixed).not.toContain('data-fill')
+    expect(fixed).toContain('height:64px')
   })
 })

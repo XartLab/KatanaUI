@@ -2,7 +2,7 @@
 // 点阵文档站入口：hash 路由，四块——首页、文档、例子、Playground。
 import { StrictMode, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { DOT_LAYOUTS, type DotLayout, type DotPatternCategory } from '../src/index.ts'
+import { DOT_LAYOUTS, DOT_LOOK_NAMES, type DotLayout, type DotLookName, type DotPatternCategory } from '../src/index.ts'
 import { DotField } from '../src/react.tsx'
 import { KIND_NAME } from './examples.ts'
 import { Docs } from './pages/docs.tsx'
@@ -29,6 +29,11 @@ function Shell() {
       <Examples
         kind={kind && kind in KIND_NAME ? (kind as DotPatternCategory) : 'all'}
         layout={layout && DOT_LAYOUTS.includes(layout as DotLayout) ? (layout as DotLayout) : 'all'}
+        look={
+          query.get('look') && DOT_LOOK_NAMES.includes(query.get('look') as DotLookName)
+            ? (query.get('look') as DotLookName)
+            : 'none'
+        }
       />
     )
   else if (section === 'playground') page = <Playground key={query.get('example') ?? ''} query={query} />

@@ -5,6 +5,7 @@
 import { AnimatePresence, motion, type TargetAndTransition, type Transition } from 'motion/react'
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { cn } from '../../lib/cn.ts'
+import { exit } from '../../lib/motion.ts'
 
 export type TextSwapVariant = 'fade-through' | 'axis-x' | 'axis-z' | 'word-cut' | 'slide-right'
 
@@ -23,9 +24,9 @@ export type TextSwapProps = {
   variant?: TextSwapVariant
 }
 
-// 以下来自 SmoothUI 各原件的常量（秒）。
+// 以下来自 SmoothUI 各原件的常量（秒）。退场曲线已收归令牌 exit（#356）；字级的时长与进场曲线是原件节奏，下面逐行豁免。
 const ENTER_EASE = [0.2, 0, 0, 1] as const
-const EXIT_EASE = [0.4, 0, 1, 1] as const
+const EXIT_EASE = exit.ease
 const SLIDE_EASE = [0.2, 0.8, 0.2, 1] as const
 const SLIDE_EXIT_EASE = [0.4, 0, 0.2, 1] as const
 const CUT_STAGGER_S = 0.078
@@ -43,21 +44,27 @@ const MOTIONS: Record<Exclude<TextSwapVariant, 'word-cut' | 'slide-right'>, Moti
   'fade-through': {
     initial: { filter: 'blur(2px)', opacity: 0, scale: 0.99, y: 6 },
     animate: { filter: 'blur(0px)', opacity: 1, scale: 1, y: 0 },
+    // motion-ok: 原件时长 0.26s，只换了退场曲线（EXIT_EASE 即令牌 exit）
     exit: { filter: 'blur(0px)', opacity: 0, scale: 1, y: -4, transition: { duration: 0.26, ease: EXIT_EASE } },
+    // motion-ok: 原件进场时长 0.42s 与曲线，文字切换节奏
     transition: { duration: 0.42, ease: ENTER_EASE },
     clip: false,
   },
   'axis-x': {
     initial: { opacity: 0, scale: 0.98, x: 24 },
     animate: { opacity: 1, scale: 1, x: 0 },
+    // motion-ok: 原件退场时长 0.36s，只换了退场曲线（EXIT_EASE 即令牌 exit）
     exit: { opacity: 0, scale: 0.98, x: -20, transition: { duration: 0.36, ease: EXIT_EASE } },
+    // motion-ok: 原件进场时长 0.5s 与曲线，文字切换节奏
     transition: { duration: 0.5, ease: ENTER_EASE },
     clip: true,
   },
   'axis-z': {
     initial: { filter: 'blur(2px)', opacity: 0, scale: 0.9 },
     animate: { filter: 'blur(0px)', opacity: 1, scale: 1 },
+    // motion-ok: 原件退场时长 0.36s，只换了退场曲线（EXIT_EASE 即令牌 exit）
     exit: { filter: 'blur(1px)', opacity: 0, scale: 1.06, transition: { duration: 0.36, ease: EXIT_EASE } },
+    // motion-ok: 原件进场时长 0.52s 与曲线，文字切换节奏
     transition: { duration: 0.52, ease: ENTER_EASE },
     clip: true,
   },
@@ -146,10 +153,12 @@ export function TextSwap({
         <AnimatePresence mode="wait">
           <motion.span
             animate={{ filter: 'blur(0px)', x: 0 }}
+            // motion-ok: 原件滑入退场时长 0.32s 与曲线（SLIDE_EXIT_EASE），文字切换节奏
             exit={{ filter: 'blur(1px)', opacity: 0, x: 12, transition: { duration: 0.32, ease: SLIDE_EXIT_EASE } }}
             initial={{ filter: 'blur(1.2px)', x: -24 }}
             key={key}
             style={{ display: 'inline-flex', flexWrap: 'nowrap', gap: '0.25em' }}
+            // motion-ok: 原件滑入进场时长 0.52s 与曲线（SLIDE_EASE），文字切换节奏
             transition={{ duration: 0.52, ease: SLIDE_EASE }}
           >
             {words.map((word, i) => (
@@ -158,6 +167,7 @@ export function TextSwap({
                 initial={{ opacity: 0 }}
                 key={i}
                 style={INLINE}
+                // motion-ok: 原件逐词错峰 0.092s、每词 0.21s，文字切换节奏
                 transition={{ delay: i * SLIDE_WORD_STAGGER_S, duration: 0.21, ease: SLIDE_EASE }}
               >
                 {word}

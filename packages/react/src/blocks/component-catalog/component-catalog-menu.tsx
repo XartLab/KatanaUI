@@ -67,6 +67,7 @@ export function CatalogMenu({
                   aria-controls={listId}
                   onClick={() => toggle(group.id)}
                   className={cn(
+                    'k-press-flat',
                     'k-text-caption flex w-full cursor-pointer items-center gap-1 rounded-[var(--radius-control)] border-0 bg-transparent px-2 py-1.5 text-left text-ink-3 hover:text-ink',
                     focusRingInset,
                   )}
@@ -94,6 +95,7 @@ export function CatalogMenu({
                         if (reason === undefined) onToggle(item.id, true)
                       }}
                       className={cn(
+                        'k-press-flat',
                         'flex min-h-8 w-full items-center justify-between gap-3 rounded-[var(--radius-control)] border-0 bg-transparent px-2 py-1.5 text-left text-ink',
                         reason === undefined
                           ? 'cursor-pointer hover:bg-(--k-actionable-subtle-background-hover)'

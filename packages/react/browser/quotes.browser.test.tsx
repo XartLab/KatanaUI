@@ -4,6 +4,7 @@ import { beforeAll, afterAll, describe, expect, test, vi } from 'vite-plus/test'
 import { page } from 'vite-plus/test/browser'
 import { ChangeTextUsage } from '../gallery/usage/ChangeTextUsage.tsx'
 import { GaugeBarUsage } from '../gallery/usage/GaugeBarUsage.tsx'
+import { HeatStripUsage } from '../gallery/usage/HeatStripUsage.tsx'
 import { KeyStatsUsage } from '../gallery/usage/KeyStatsUsage.tsx'
 import { MarketBrowserUsage } from '../gallery/usage/MarketBrowserUsage.tsx'
 import { MetricCardUsage } from '../gallery/usage/MetricCardUsage.tsx'
@@ -16,11 +17,13 @@ import { QuoteCardUsage } from '../gallery/usage/QuoteCardUsage.tsx'
 import { QuoteTableUsage } from '../gallery/usage/QuoteTableUsage.tsx'
 import { RangeBarUsage } from '../gallery/usage/RangeBarUsage.tsx'
 import { RatingGaugeUsage } from '../gallery/usage/RatingGaugeUsage.tsx'
+import { RatingPanelUsage } from '../gallery/usage/RatingPanelUsage.tsx'
 import { RatingTextUsage } from '../gallery/usage/RatingTextUsage.tsx'
 import { RowActionsUsage } from '../gallery/usage/RowActionsUsage.tsx'
 import { SparkTileUsage } from '../gallery/usage/SparkTileUsage.tsx'
 import { SparklineUsage } from '../gallery/usage/SparklineUsage.tsx'
 import { SymbolMarkUsage } from '../gallery/usage/SymbolMarkUsage.tsx'
+import { SymbolNoteUsage } from '../gallery/usage/SymbolNoteUsage.tsx'
 import { TechnicalRatingUsage } from '../gallery/usage/TechnicalRatingUsage.tsx'
 import { TreemapUsage } from '../gallery/usage/TreemapUsage.tsx'
 import { WatchlistUsage } from '../gallery/usage/WatchlistUsage.tsx'
@@ -34,6 +37,7 @@ import { settled } from './settle.ts'
 const items: Record<string, React.ReactNode> = {
   'change-text': <ChangeTextUsage />,
   'gauge-bar': <GaugeBarUsage />,
+  'heat-strip': <HeatStripUsage />,
   'key-stats': <KeyStatsUsage />,
   'market-browser': <MarketBrowserUsage />,
   'metric-card': <MetricCardUsage />,
@@ -46,11 +50,13 @@ const items: Record<string, React.ReactNode> = {
   'quote-table': <QuoteTableUsage />,
   'range-bar': <RangeBarUsage />,
   'rating-gauge': <RatingGaugeUsage />,
+  'rating-panel': <RatingPanelUsage />,
   'rating-text': <RatingTextUsage />,
   'row-actions': <RowActionsUsage />,
   'spark-tile': <SparkTileUsage />,
   sparkline: <SparklineUsage />,
   'symbol-mark': <SymbolMarkUsage />,
+  'symbol-note': <SymbolNoteUsage />,
   'technical-rating': <TechnicalRatingUsage />,
   treemap: <TreemapUsage />,
   watchlist: <WatchlistUsage />,

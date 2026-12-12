@@ -120,7 +120,7 @@ export function ConsensusBlock({
             <button
               type="button"
               key={partyId}
-              className="k-consensus-party"
+              className="k-consensus-party k-press"
               data-state={party.state}
               aria-expanded={open === partyId}
               aria-controls={`${id}-detail`}
@@ -148,7 +148,7 @@ export function ConsensusBlock({
           </b>
         </span>
         {hash && onHashClick ? (
-          <button type="button" className="k-consensus-hash" onClick={onHashClick}>
+          <button type="button" className="k-consensus-hash k-press-flat" onClick={onHashClick}>
             {hash}
           </button>
         ) : (

@@ -221,7 +221,7 @@ export function QuantileLayers({
                   <button
                     key={layer.rank}
                     type="button"
-                    className="k-ql-layer"
+                    className="k-ql-layer k-press-flat"
                     data-rank={layer.rank}
                     aria-label={layer.label}
                     title={tail === '' ? undefined : layer.label}
@@ -364,7 +364,7 @@ export function QuantileLayers({
           {at !== null && (
             <LcdTooltip
               title={formatX(at)}
-              side={at > count * 0.6 ? 'left' : 'right'}
+              side="auto"
               style={{ left: pct(plot.xAt(at)), top: 8 }}
               rows={rowsAt(at, tooltipMode)}
             />

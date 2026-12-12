@@ -101,7 +101,15 @@ function HitButton({ label, onClick }: { label: string; onClick: () => void }) {
     background: 'transparent',
     cursor: 'pointer',
   }
-  return <button type="button" className="k-ann-hit" aria-label={label} style={style} onClick={onClick} />
+  return (
+    <button /* motion-ok: 覆盖在标注上的透明点击区，只包一层的 invisible 覆盖按钮 */
+      type="button"
+      className="k-ann-hit"
+      aria-label={label}
+      style={style}
+      onClick={onClick}
+    />
+  )
 }
 
 function Lane({
@@ -163,7 +171,7 @@ export function AnnotationTrack({
       {overflow > 0 && (
         <button
           type="button"
-          className="k-ann-more"
+          className="k-ann-more k-press-flat"
           data-slot="annotation-more"
           aria-expanded={expanded}
           title={hidden.map((lane) => lane.label).join(' · ') || undefined}

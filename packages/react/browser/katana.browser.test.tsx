@@ -3,6 +3,7 @@
 import { MeasuredSkeletonUsage } from '../gallery/usage/MeasuredSkeletonUsage.tsx'
 import { beforeAll, afterAll, describe, expect, test, vi } from 'vite-plus/test'
 import { page } from 'vite-plus/test/browser'
+import { freezeMotion, resumeMotion, stepMotion } from '../src/lib/motion-driver/control.ts'
 import { AiStatusUsage } from '../gallery/usage/AiStatusUsage.tsx'
 import { AnimatedAvatarGroupUsage } from '../gallery/usage/AnimatedAvatarGroupUsage.tsx'
 import { AnimatedListUsage } from '../gallery/usage/AnimatedListUsage.tsx'
@@ -50,8 +51,9 @@ import {
   Squircle,
 } from '../src/index'
 import { CopyToastStates } from '../gallery/pages/undo-copy.tsx'
+import { ToastStackStates } from '../gallery/pages/toast-stack.tsx'
 import { mount } from './render.tsx'
-import { settled, waitUntil, withFakeIntervals, withFrameClock, type FrameClock } from './settle.ts'
+import { settled, waitUntil, withFakeIntervals, withFakeTimeouts, withFrameClock, type FrameClock } from './settle.ts'
 
 const items: Record<string, React.ReactNode> = {
   'ai-status': <AiStatusUsage />,
@@ -60,6 +62,7 @@ const items: Record<string, React.ReactNode> = {
   'animated-stepper': <AnimatedStepperUsage />,
   'animated-tags': <AnimatedTagsUsage />,
   'copy-toast': <CopyToastStates />,
+  'toast-stack': <ToastStackStates />,
   // Animated parts (type/wipe/blink/marquee) are left out of the shot: they never settle.
   'arcade-pixel': (
     <>
@@ -171,8 +174,10 @@ const items: Record<string, React.ReactNode> = {
   ),
 }
 
-// loading：骨架 500ms 后才出、2s 转「仍在加载」，等 250ms 截到哪边看机器忙不忙（#190）；钉在 1000ms 截骨架。
-const settle: Record<string, number> = { 'page-preloader': 1500, 'measured-skeleton-loading': 900, loading: 1000 }
+// loading：骨架 500ms 后才出、2s 转「仍在加载」。真睡 1000ms 在忙的 CI 上会睡过 2s 截到「仍在加载」（#190、#276）：
+// 改用假 setTimeout 从挂载走到 1000ms（LOADING_AT），截骨架。
+const settle: Record<string, number> = { 'page-preloader': 1500, 'measured-skeleton-loading': 900, 'toast-stack': 700 }
+const LOADING_AT = 1000
 
 // Freeze the clock (Date only, so timers still run): today/relative-time cells must not drift between days.
 const NOW = new Date('2026-11-17T09:00:00')
@@ -192,7 +197,6 @@ const ready: Record<string, () => boolean> = {
 // matrix-orb 永远在动，走 60 帧（1 秒）；dither-chart 的 900ms 画入是有限的，等第一帧排上（IntersectionObserver 触发）后走到没有帧为止，即演示件的终态。
 const framed: Record<string, (clock: FrameClock) => Promise<void> | void> = {
   'matrix-orb': (clock) => clock.step(60),
-  'dot-field': (clock) => clock.step(60),
   'dither-chart': async (clock) => {
     await waitUntil(() => clock.pending() > 0, 'dither-chart first frame')
     clock.runToIdle()
@@ -206,7 +210,7 @@ for (const theme of ['graphite', 'console'] as const) {
     for (const [name, node] of Object.entries(items)) {
       test(name, async () => {
         await page.viewport(960, 1800)
-        const render = async () => {
+        const render = async (wait = true) => {
           await mount(
             <div
               style={{
@@ -220,13 +224,32 @@ for (const theme of ['graphite', 'console'] as const) {
             </div>,
             theme,
           )
-          await new Promise((r) => setTimeout(r, settle[name] ?? 250)) // let measuring / enter transitions finish
+          if (wait) await new Promise((r) => setTimeout(r, settle[name] ?? 250)) // let measuring / enter transitions finish
         }
         const drive = framed[name]
-        if (drive)
+        // 点阵场由动效驱动层的统一时钟推（#303）：定格后走 60 帧（1 秒）再截，不靠假的 requestAnimationFrame。
+        if (name === 'dot-field') {
+          freezeMotion()
+          try {
+            await render()
+            for (let i = 0; i < 60; i++) stepMotion(1000 / 60)
+            await settled()
+            await expect(page.getByTestId('frame')).toMatchScreenshot(`${theme}-katana-${name}`)
+          } finally {
+            resumeMotion()
+          }
+          return
+        } else if (drive)
           await withFrameClock(async (clock) => {
             await render()
             await drive(clock)
+          })
+        else if (name === 'loading')
+          await withFakeTimeouts(NOW, async (advance) => {
+            await render(false)
+            // 闸门的定时器在 effect 里登记：等一帧让 effect 跑完再走时钟（requestAnimationFrame 没被假掉）。
+            await new Promise((r) => requestAnimationFrame(r))
+            advance(LOADING_AT)
           })
         else if (name === 'switchboard-card')
           await withFakeIntervals(NOW, async (advance) => {

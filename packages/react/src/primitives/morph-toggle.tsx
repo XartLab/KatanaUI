@@ -8,7 +8,6 @@ import { cn } from '../lib/cn.ts'
 import { focusRing } from '../lib/focus.ts'
 import { snappy } from '../lib/motion.ts'
 import { legacyState, part, pressOnEnter } from '../lib/legacy-attrs.ts'
-import { unit } from '../lib/spring.ts'
 
 // 尺寸：md（旧名 default）与 Switch 一样（轨道 34 × 18 · 圆钮 14），lg 给带图标的圆钮（轨道 44 × 24 · 圆钮 20）。外层盒子的高、焦点环也照 Switch：--target-min。
 const SIZES = {
@@ -49,8 +48,8 @@ function MorphToggle({
   const [inner, setInner] = useState(defaultChecked)
   const checked = checkedProp ?? inner
   const dims = SIZES[size === 'default' ? 'md' : size]
-  // 弹簧：moving 的位置与圆角用同一条 snappy；0 到 1 的量（缩放、透明度）用 unit() 收紧停止阈值。
-  const spring = unit(snappy)
+  // 位置、圆角、缩放、透明度都走 snappy 令牌曲线。
+  const spring = snappy
   return (
     <SwitchRoot
       render={part('button', { slot: 'morph-toggle', state: legacyState.checked })}
@@ -78,7 +77,7 @@ function MorphToggle({
         aria-hidden
         className={cn(
           'pointer-events-none relative rounded-full bg-(--k-selectable-track-background) shadow-[inset_0_0_0_1px_var(--k-selectable-track-borderColor)]',
-          'transition-[background-color,box-shadow] duration-150 group-enabled:group-hover:bg-(--k-selectable-track-background-hover)',
+          'transition-[background-color,box-shadow] duration-(--dur-hover) ease-(--ease-hover) group-enabled:group-hover:bg-(--k-selectable-track-background-hover)',
           'group-data-[state=checked]:bg-(--k-selectable-bold-background-selected) group-data-[state=checked]:shadow-none group-data-[state=checked]:group-enabled:group-hover:bg-(--k-selectable-bold-background-selectedHover)',
           dims.track,
         )}

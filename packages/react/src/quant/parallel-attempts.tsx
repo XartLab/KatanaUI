@@ -159,7 +159,7 @@ export function ParallelAttempts({
                     role="radio"
                     aria-checked={isPicked}
                     aria-label={`${labels.use} ${attempt.name}${score === null ? '' : ` ${formatScore(score)}`}`}
-                    className="k-pa-use"
+                    className="k-pa-use k-press"
                     data-slot="parallel-use"
                     onClick={() => pick(attempt)}
                   >

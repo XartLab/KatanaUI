@@ -221,6 +221,14 @@ export {
   type ValueFlash,
 } from './lib/live.ts'
 export {
+  MotionPreference,
+  isReduced,
+  reducedMotionOf,
+  useMotionReduced,
+  type MotionPreferenceProps,
+  type MotionPreferenceValue,
+} from './lib/motion-preference.tsx'
+export {
   ViewSwitcher,
   type ViewOption,
   type ViewSwitcherLabels,
@@ -235,7 +243,12 @@ export {
   type FilterOperator,
   type FilterPreset,
 } from './patterns/filter-bar-model.ts'
-export { DateRangePicker, type DateRangeLabels, type DateRangePickerProps } from './patterns/date-range-picker.tsx'
+export {
+  DateRangePicker,
+  type DateRangeApplyLabels,
+  type DateRangeLabels,
+  type DateRangePickerProps,
+} from './patterns/date-range-picker.tsx'
 export type { DateRange, RangePreset, WeekStart } from './patterns/date-range-model.ts'
 export { TreeView, type TreeNode, type TreeViewProps } from './patterns/tree-view.tsx'
 // #104 对照 Salt 补的两件：常驻页面的选项列表、单独摆放的月历。
@@ -288,6 +301,15 @@ export { DotMatrix, DOT_PITCH, DOT_SIZE } from './katana/dot-matrix.tsx'
 export { ARCADE_SPRITES, ArcadePixel, type ArcadePixelAnimate, type ArcadePixelProps } from './katana/arcade-pixel.tsx'
 export { Lcd, type LcdTone } from './katana/lcd.tsx'
 export { Led, LINK_GROUPS, type LedState, type LinkGroup } from './katana/led.tsx'
+export {
+  FreshnessBadge,
+  FRESHNESS_STATES,
+  freshnessTone,
+  type FreshnessBadgeProps,
+  type FreshnessDetail,
+  type FreshnessState,
+} from './katana/freshness-badge.tsx'
+export { NOW_TICK_MS, useNow } from './lib/use-now.ts'
 // 状态语气（G0 定义在 lib/severity.ts，G3 起 Led、StatusIcon、Toast、Tag、Lcd 的 tone 用它）：只导出类型。
 export type { Severity, SeverityExt } from './lib/severity.ts'
 export { Tag, type TagProps, type TagSize } from './katana/tag.tsx'
@@ -313,6 +335,13 @@ export {
   type Flags,
   type UseFlagsOptions,
 } from './katana/flag-mark.tsx'
+// 联动组的选组件（#150，照 TradingView 符号联动）：标题栏里选 A–D 或不联动，进组走联动表（lib/link-group 的 useLinkHub）。
+export {
+  LinkGroupPicker,
+  joinLinkGroup,
+  type LinkGroupPickerLabels,
+  type LinkGroupPickerProps,
+} from './katana/link-group-picker.tsx'
 export {
   ShortcutRecorder,
   type ShortcutRecorderLabels,
@@ -350,6 +379,13 @@ export {
   type CommandPaletteProps,
   type PaletteCommand,
 } from './patterns/command-palette.tsx'
+export type {
+  CommandStepsLabels,
+  PaletteChecklistStep,
+  PaletteCustomStep,
+  PaletteStep,
+} from './patterns/command-steps.tsx'
+export type { PaletteOption, StepSelections } from './patterns/command-steps-model.ts'
 export { SymbolMark, symbolMarkLetters, type SymbolMarkProps } from './quotes/symbol-mark.tsx'
 // 跑马灯（#77 第 5 条）。
 export { TickerTape, type TickerItem, type TickerTapeLabels, type TickerTapeProps } from './quotes/ticker-tape.tsx'
@@ -381,6 +417,16 @@ export {
   type ToastPhase,
   type ToastPosition,
 } from './katana/toast.tsx'
+// 叠放的弹出提示（#195）：收拢、悬停展开、滑动关、撤销就地变状态；旧的 Toast 零件不变。
+export {
+  ToastStack,
+  type ToastStackAction,
+  type ToastStackHandle,
+  type ToastStackItem,
+  type ToastStackLabels,
+  type ToastStackProps,
+  type ToastStackResult,
+} from './katana/toast-stack.tsx'
 // 复制图 / 复制文字与结果提示（#77 第 4 条，#22 G11）。
 export {
   CopyToast,
@@ -425,17 +471,41 @@ export { NotificationBell, type NotificationBellProps } from './katana/notificat
 export { StatusIcon, type StatusIconStatus, type StatusIconTone } from './katana/status-icon.tsx'
 export { AiStatus, type AiStatusProps, type AiStatusState, type AiStatusValue } from './katana/ai-status.tsx'
 export { MatrixOrb, type MatrixOrbProps } from './katana/matrix-orb.tsx'
-export { DotField, type DotFieldProps } from './katana/dot-field.tsx'
+export {
+  DotAgent,
+  DotCountdown,
+  DotField,
+  DotIdenticon,
+  DotNumber,
+  formatTimeLeft,
+  useDotSequence,
+  type DotAgentProps,
+  type DotAgentStep,
+  type DotCountdownProps,
+  type DotIdenticonProps,
+  type DotNumberProps,
+  type DotFieldProps,
+  type DotStep,
+} from './katana/dot-field.tsx'
 export {
   buildLattice,
   createDotField,
   definePattern,
+  ditherGrid,
+  imageToGrid,
+  pixelsToGray,
+  resampleSeries,
   fromPresetJson,
   sampleField,
   toPresetJson,
   DOT_FIELD_PRESETS,
   DOT_FIELD_PRESET_NAMES,
+  DOT_AGENT_STATES,
+  DOT_AGENT_STATUSES,
   DOT_LAYOUTS,
+  DOT_MORPHS,
+  DOT_LOOK_NAMES,
+  DOT_LOOKS,
   DOT_PATTERNS,
   DOT_PATTERN_NAMES,
   DOT_SHAPES,
@@ -444,9 +514,17 @@ export {
   type DotFieldConfig,
   type DotFieldPreset,
   type DotLattice,
+  type DotAgentSpec,
+  type DotAgentStatus,
   type DotLayout,
+  type DotMorph,
+  type DotLookName,
+  type DotLookSpec,
   type DotPattern,
   type DotShape,
+  type DotStatus,
+  type DotStatusItem,
+  type ImageToGridOptions,
   type DotTone,
   type DotFieldController,
   type DotFieldOptions,
@@ -586,8 +664,18 @@ export {
   type CompareBarSide,
   type RangeBarProps,
 } from './quotes/range-bar.tsx'
+export { HEAT_LEVELS, HeatStrip, heatLevel, heatMax, type HeatStripProps } from './quotes/heat-strip.tsx'
 export { RatingGauge, type RatingGaugeProps } from './quotes/rating-gauge.tsx'
 export { ratingAngle, ratingZone } from './quotes/rating-gauge-model.ts'
+export {
+  RatingPanel,
+  type RatingPanelGauge,
+  type RatingPanelLabels,
+  type RatingPanelProps,
+  type RatingPanelTimeframe,
+  type RatingPanelVerdict,
+} from './quotes/rating-panel.tsx'
+export { SymbolNote, type SymbolNoteLabels, type SymbolNoteProps } from './quotes/symbol-note.tsx'
 export { quoteTone, type QuoteTone } from './quotes/quote-tone.ts'
 
 // 前向测试与回放的件（#121）。
@@ -638,6 +726,8 @@ export {
   type ScrambleTextProps,
   type ScrambleTrigger,
 } from './motion/text/scramble-text.tsx'
+export { SegmentCounter, type SegmentCounterProps, type SegmentTransition } from './motion/text/segment-counter.tsx'
+export { GeometricTitle, type GeometricTitleProps, type GeometricTitleReveal } from './motion/text/geometric-title.tsx'
 export {
   TextMorph,
   morphTokens,
@@ -802,6 +892,7 @@ export {
   navigationMenuTriggerClass,
 } from './primitives/navigation-menu.tsx'
 export { Pagination, buildPageRange, type PaginationLabels, type PaginationProps } from './primitives/pagination.tsx'
+export { SequenceNav, sequenceAt, type SequenceNavLabels, type SequenceNavProps } from './primitives/sequence-nav.tsx'
 export {
   AnimatedFileUpload,
   formatBytes,
@@ -923,6 +1014,7 @@ export {
   type ApertureBlurTransitionProps,
 } from './motion/transition/aperture-blur-transition.tsx'
 export { ChromaBlurTransition, type ChromaBlurTransitionProps } from './motion/transition/chroma-blur-transition.tsx'
+export { SlashWipe, type SlashWipeProps } from './motion/transition/slash-wipe.tsx'
 export { AuroraCurtain, type AuroraCurtainProps, type AuroraDirection } from './motion/background/aurora-curtain.tsx'
 export { GravityStars, type GravityStarsProps } from './motion/background/gravity-stars.tsx'
 export { LiquidMetal, type LiquidMetalProps, type LiquidMetalVariant } from './motion/background/liquid-metal.tsx'
@@ -932,6 +1024,43 @@ export {
   type PixelFlowFieldProps,
   type PixelFlowFieldShape,
 } from './motion/background/pixel-flow-field.tsx'
+// 数学质感（#384，数学移植自 XartLab/design-pipeline 的模板库，MIT，NOTICE 第 18 条）。
+export { ContourField, type ContourFieldProps } from './motion/background/contour-field.tsx'
+export { ChartGround, type ChartGroundProps } from './motion/background/chart-ground.tsx'
+// 拓展 fx 第二批（#387）。
+export {
+  FluidGradient,
+  FLUID_PRESETS,
+  type FluidGradientProps,
+  type FluidPreset,
+} from './motion/background/fluid-gradient.tsx'
+export { ShockwaveRing, type ShockwaveRingProps } from './motion/effect/shockwave-ring.tsx'
+export { TargetLock, type TargetLockProps } from './motion/effect/target-lock.tsx'
+export { ScrollCards, type ScrollCardsProps } from './motion/effect/scroll-cards.tsx'
+export type { ScrollCardsMode } from './lib/scroll-card-maps.ts'
+export { DotReveal, type DotRevealProps, type DotRevealStill } from './motion/effect/dot-reveal.tsx'
+export { PixelGrow, type PixelGrowProps } from './motion/effect/pixel-grow.tsx'
+export type { GrowFrom } from './lib/pixel-grow-model.ts'
+export {
+  ContinuousCorners,
+  type ContinuousCornersProps,
+  type ContinuousCornersRender,
+} from './motion/surface/continuous-corners.tsx'
+export { LiquidGlass, type LiquidGlassProps, type LiquidGlassLens } from './motion/surface/liquid-glass.tsx'
+export { DepthRing, type DepthRingProps, type DepthRingFacing } from './motion/surface/depth-ring.tsx'
+export { BookCard, type BookCardProps, type BookCardHinge } from './motion/surface/book-card.tsx'
+export { MessageBubble, type MessageBubbleProps, type MessageBubbleMaterial } from './motion/surface/message-bubble.tsx'
+export type { BubbleSide, BubblePosition } from './lib/bubble-shape.ts'
+export { TactilePress, type TactilePressProps } from './motion/surface/tactile-press.tsx'
+export type { TactileVariant } from './lib/tactile-light.ts'
+export {
+  IconMotionCard,
+  type IconMotionCardProps,
+  type IconMotionCardVariant,
+  type IconMotionCardDraw,
+} from './motion/surface/icon-motion-card.tsx'
+export { CardExit, type CardExitProps } from './motion/transition/card-exit.tsx'
+export type { CardExitVariant } from './lib/card-exit-model.ts'
 export { BorderBeam, type BorderBeamProps, type BorderBeamRadius } from './motion/effect/border-beam.tsx'
 export {
   CursorImageTrail,
@@ -989,3 +1118,64 @@ export {
   type PixelBrushCanvasLabels,
   type PixelBrushCanvasProps,
 } from './motion/media/pixel-brush-canvas.tsx'
+// 拓展 fx 第三批 B（#391）。
+export {
+  DragRipple,
+  type DragRippleProps,
+  type DragRippleLabels,
+  type DragRippleOrientation,
+} from './motion/transition/drag-ripple.tsx'
+export { ImageLoading, type ImageLoadingProps, type ImageLoadingStill } from './motion/effect/image-loading.tsx'
+export {
+  LOADING_PATTERNS,
+  PATTERN_SETTINGS,
+  type LoadingPattern,
+  type PatternSettings,
+} from './lib/image-loading-model.ts'
+// 万能框（#224）：分类页签、作用域标签、意图检测、行尾提示、悬停预览；接近度高亮钩子可给菜单与列表复用。
+export {
+  Omnibox,
+  OmniboxDialog,
+  type OmniboxDialogProps,
+  type OmniboxLabels,
+  type OmniboxProps,
+  type OmniboxQuery,
+  type OmniboxSelectInfo,
+} from './patterns/omnibox/omnibox.tsx'
+export {
+  createIntentDetector,
+  detectIntent,
+  type IntentOptions,
+  type OmniboxCategory,
+  type OmniboxItem,
+  type OmniboxKind,
+} from './patterns/omnibox/omnibox-model.ts'
+export {
+  nearestRow,
+  useProximityHighlight,
+  type NearestRowOptions,
+  type ProximityHighlightOptions,
+  type ProximityRect,
+} from './lib/proximity-highlight.ts'
+// 研究资料与日历（#226）：日历的事件点与洞察（四个日历共用的可选 prop 类型）、资料导入、模板库。
+export type {
+  CalendarDayEvent,
+  CalendarEventProps,
+  CalendarEventSource,
+  CalendarInsight,
+} from './patterns/calendar-events.tsx'
+export {
+  FileImport,
+  type FileImportLabels,
+  type FileImportProps,
+  type ImportItem,
+  type ImportSource,
+  type ImportStatus,
+} from './patterns/file-import.tsx'
+export {
+  TemplateLibrary,
+  type TemplateEntry,
+  type TemplateGroup,
+  type TemplateLibraryLabels,
+  type TemplateLibraryProps,
+} from './patterns/template-library.tsx'

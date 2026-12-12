@@ -599,5 +599,5 @@ a.k-news-title:hover {
   color: var(--k-status-danger-foreground);
 }
 .k-news-end-spin {
-  animation: k-status-spin 1s linear infinite;
+  animation: k-status-spin var(--dur-spin) linear infinite;
 }

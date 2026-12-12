@@ -562,7 +562,7 @@ export function EquityCurve({
                   <span className="k-plot-cross" data-slot="equity-cross" style={{ left: pct(xAt(active)) }} />
                   <LcdTooltip
                     style={{ left: pct(xAt(active)), top: 0 }}
-                    side={active > count / 2 ? 'left' : 'right'}
+                    side="auto"
                     title={marked.title}
                     rows={rowsAt(active, tooltipMode)}
                   />

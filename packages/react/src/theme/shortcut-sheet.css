@@ -52,7 +52,7 @@
 }
 .k-shortcut-toggle svg {
   flex: none;
-  transition: rotate 160ms var(--ease-snappy);
+  transition: rotate var(--dur-snappy) var(--ease-snappy);
 }
 .k-shortcut-toggle[aria-expanded='true'] svg {
   rotate: 90deg;

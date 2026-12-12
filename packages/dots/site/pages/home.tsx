@@ -2,7 +2,10 @@
 // 首页：标题、展示墙（每张卡是一个真在跑的场景）、常见问题。
 import { useEffect, useState, type ReactNode } from 'react'
 import { DotField } from '../../src/react.tsx'
-import type { DotFieldPreset } from '../../src/index.ts'
+import { DOT_LOOK_NAMES, DOT_LOOKS, type DotFieldPreset } from '../../src/index.ts'
+import { demoInput, useDemoStep } from '../demo-data.ts'
+import { RECIPES } from '../recipes.tsx'
+import { AgentRunDemo, CountdownDemo, IdenticonDemo, TickerDemo } from './docs.tsx'
 import { href } from '../ui.tsx'
 
 /** 每 ms 毫秒加一，给演示脚本当节拍。 */
@@ -15,22 +18,39 @@ function useTick(ms: number) {
   return tick
 }
 
-function Card({ title, caption, to, children }: { title: string; caption: string; to?: string; children: ReactNode }) {
+function Card({
+  title,
+  caption,
+  to,
+  tall,
+  children,
+}: {
+  title: string
+  caption: string
+  to?: string
+  tall?: boolean
+  children: ReactNode
+}) {
   const body = (
     <>
-      <div className="dz-card-stage">{children}</div>
+      <div className="dz-card-stage" style={tall ? { padding: 20 } : undefined}>
+        {children}
+      </div>
       <div className="dz-card-meta">
         <strong>{title}</strong>
         <small>{caption}</small>
       </div>
     </>
   )
+  const style = tall ? { gridTemplateRows: 'minmax(200px, auto) auto' } : undefined
   return to ? (
-    <a className="dz-card" href={to}>
+    <a className="dz-card" href={to} style={style}>
       {body}
     </a>
   ) : (
-    <div className="dz-card">{body}</div>
+    <div className="dz-card" style={style}>
+      {body}
+    </div>
   )
 }
 
@@ -44,19 +64,20 @@ const AGENT_LABEL: Record<string, string> = {
 
 function AgentStatus() {
   const step = AGENT_STEPS[useTick(2200) % AGENT_STEPS.length]
-  // 同一组列行，只换图案：交叉淡化看得出来。
+  // 同一组列行，只换图案：换场（默认 wave，从中间往外）看得出来。
   return <DotField preset={step} layout="circle" cols={11} rows={11} label={`Agent：${AGENT_LABEL[step]}`} />
 }
 
 function Upload() {
   const tick = useTick(60)
-  return <DotField preset="progress-ring" value={(tick % 120) / 100} label="上传" />
+  return <DotField look="vfd" preset="progress-ring" value={(tick % 120) / 100} label="上传" />
 }
 
 function ScanThenCheck() {
   const done = useTick(2600) % 2 === 1
   return (
     <DotField
+      look="crt"
       pattern={done ? 'check' : 'scan'}
       layout="rounded"
       cols={11}
@@ -76,9 +97,9 @@ function Voice() {
       layout="capsule"
       cols={19}
       rows={7}
-      shape="round"
+      look="led-green"
       level={level}
-      render="size"
+
       label="语音"
     />
   )
@@ -99,8 +120,8 @@ function Clock() {
       cols={48}
       rows={9}
       text={time}
-      tone="warn"
-      glow={0.6}
+      look="nixie"
+      pitch={5}
       label={`时钟 ${time}`}
     />
   )
@@ -109,14 +130,63 @@ function Clock() {
 function Charging() {
   const tick = useTick(90)
   return (
-    <DotField preset="progress" layout="capsule" cols={21} rows={7} value={(tick % 110) / 100} tone="ok" label="充电" />
+    <DotField
+      preset="progress"
+      layout="capsule"
+      cols={21}
+      rows={7}
+      value={(tick % 110) / 100}
+      look="lcd"
+      label="充电"
+    />
   )
+}
+
+function LivePnl() {
+  const d = demoInput(useDemoStep())
+  return <DotField pattern="bars" layout="bar" cols={36} rows={13} data={d.pnl} label="每日盈亏" />
+}
+
+function LiveWall() {
+  const d = demoInput(useDemoStep())
+  return <DotField pattern="wall" cols={16} rows={8} pitch={9} size={6} items={d.items} label="bot 状态墙" />
+}
+
+function LiveCorr() {
+  const d = demoInput(useDemoStep())
+  return <DotField look="mosaic" pattern="matrix" cols={16} rows={16} data={d.corr} range={[-1, 1]} label="相关性" />
 }
 
 export function Home() {
   return (
     <div className="dz-page">
-      <section className="dz-hero">
+      <section className="dz-hero" style={{ position: 'relative', isolation: 'isolate' }}>
+        {/* 背景：一大片很淡的点阵慢慢起伏（学自 Dots Engine 首页的背景），往四周淡出，不抢标题。 */}
+        <div
+          aria-hidden
+          style={{
+            position: 'absolute',
+            inset: '-24px -20px auto',
+            zIndex: -1,
+            opacity: 0.55,
+            pointerEvents: 'none',
+            maskImage: 'radial-gradient(ellipse 60% 70% at 70% 40%, #000 30%, transparent 75%)',
+          }}
+        >
+          <DotField
+            pattern="plasma"
+            layout="square"
+            shape="round"
+            cols={112}
+            rows={30}
+            pitch={10}
+            size={3}
+            ghost={0.06}
+            speed={0.35}
+            tone="accent"
+            label="背景"
+          />
+        </div>
         <DotField
           pattern="text"
           layout="bar"
@@ -131,7 +201,8 @@ export function Home() {
         />
         <h1>点阵动效引擎</h1>
         <p>
-          一个引擎画所有点阵动效：25 个图案 × 7 种布局 × 8 种点形，14 个按工作台状态起名的预设。预设能存成
+          一个引擎画所有点阵动效：29 个图案 × 7 种布局 × 8 种点形 × 15 种外观，14
+          个按工作台状态起名的预设，能直接喂数据（盈亏柱、走势、矩阵、状态墙）。预设能存成
           JSON，图案能自己写；核心不依赖框架，React 与原生 canvas 都能用。MIT。
         </p>
         <div className="dz-actions">
@@ -147,8 +218,80 @@ export function Home() {
         </div>
       </section>
 
+      <section className="dz-section" style={{ marginTop: 8 }}>
+        <h2>
+          Agent 状态{' '}
+          <a href={href('/docs/agent')} style={{ fontSize: 13, fontWeight: 400, marginLeft: 8 }}>
+            14 种 →
+          </a>
+        </h2>
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'center',
+            padding: 24,
+            borderRadius: 6,
+            background: 'var(--k-surface-sunken-background)',
+          }}
+        >
+          <AgentRunDemo />
+        </div>
+      </section>
+
+      <section className="dz-section">
+        <h2>
+          读数与身份{' '}
+          <a href={href('/docs/readouts')} style={{ fontSize: 13, fontWeight: 400, marginLeft: 8 }}>
+            文档 →
+          </a>
+        </h2>
+        <TickerDemo />
+        <IdenticonDemo />
+        <CountdownDemo />
+      </section>
+
+      <section className="dz-section">
+        <h2>
+          放进界面里{' '}
+          <a href={href('/docs/recipes')} style={{ fontSize: 13, fontWeight: 400, marginLeft: 8 }}>
+            代码 →
+          </a>
+        </h2>
+        <div className="dz-grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(330px, 1fr))' }}>
+          {RECIPES.map((recipe) => (
+            <Card key={recipe.id} title={recipe.title} caption={recipe.caption} tall>
+              {recipe.render()}
+            </Card>
+          ))}
+        </div>
+      </section>
+
+      <h2 className="dz-section" style={{ fontSize: 18, marginBottom: 14 }}>
+        图案、数据与外观
+      </h2>
       <div className="dz-grid">
-        <Card title="Agent 状态" caption="preset 轮换 · 交叉淡化">
+        <Card title="每日盈亏" caption="bars · data · 涨跌两色" to={href('/docs/data')}>
+          <LivePnl />
+        </Card>
+        <Card title="Bot 状态墙" caption="wall · items · flash" to={href('/docs/wall')}>
+          <LiveWall />
+        </Card>
+        <Card title="相关性矩阵" caption="matrix · range [-1, 1]" to={href('/docs/data')}>
+          <LiveCorr />
+        </Card>
+        <Card title="摸一下" caption="interactive · 指针波纹" to={href('/docs/interactive')}>
+          <DotField
+            pattern="sparkle"
+            layout="square"
+            cols={36}
+            rows={18}
+            interactive
+            tone="info"
+            ghost={0.14}
+            label="可交互"
+          />
+        </Card>
+        <Card title="Agent 状态" caption="preset 轮换 · morph=wave">
           <AgentStatus />
         </Card>
         <Card title="上传" caption="progress-ring · value">
@@ -158,16 +301,17 @@ export function Home() {
           <ScanThenCheck />
         </Card>
         <Card title="Agent 在想" caption="metaballs" to={href('/playground', { example: 'metaballs-circle' })}>
-          <DotField preset="thinking" label="Agent 在想" />
+          <DotField look="neon" preset="thinking" label="Agent 在想" />
         </Card>
         <Card title="语音" caption="equalizer · level · size">
           <Voice />
         </Card>
         <Card title="状态页" caption="heartbeat" to={href('/playground', { example: 'heartbeat-bar' })}>
-          <DotField preset="live" label="实时心跳" />
+          <DotField look="crt" preset="live" label="实时心跳" />
         </Card>
         <Card title="站牌" caption="text · 放不下就滚">
           <DotField
+            look="led-amber"
             preset="departures"
             cols={40}
             text="SH600519 1688.00 +1.24%   BTC-USDT 97420.5 -0.31%"
@@ -175,13 +319,13 @@ export function Home() {
           />
         </Card>
         <Card title="连交易所" caption="radar · ring" to={href('/playground', { example: 'radar-ring' })}>
-          <DotField preset="connecting" label="连接交易所" />
+          <DotField look="blueprint" preset="connecting" label="连接交易所" />
         </Card>
         <Card title="生命游戏" caption="life · 卡住自动重来" to={href('/playground', { example: 'life-square' })}>
-          <DotField preset="life" cols={26} rows={14} label="生命游戏" />
+          <DotField look="e-ink" preset="life" cols={26} rows={14} label="生命游戏" />
         </Card>
         <Card title="在输入" caption="typing · capsule">
-          <DotField preset="typing" label="在输入" />
+          <DotField look="braille" preset="typing" label="在输入" />
         </Card>
         <Card title="点阵时钟" caption="text · glow">
           <Clock />
@@ -190,7 +334,7 @@ export function Home() {
           <Charging />
         </Card>
         <Card title="出错" caption="cross · 抖一下停住" to={href('/playground', { example: 'cross-square' })}>
-          <DotField preset="error" label="出错" />
+          <DotField look="led-red" preset="error" label="出错" />
         </Card>
         <Card title="等离子" caption="plasma · palette" to={href('/playground', { example: 'plasma-hex' })}>
           <DotField
@@ -203,6 +347,30 @@ export function Home() {
           />
         </Card>
       </div>
+
+      <section className="dz-section">
+        <h2>{DOT_LOOK_NAMES.length} 种外观</h2>
+        <div className="dz-grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(210px, 1fr))' }}>
+          {DOT_LOOK_NAMES.map((look) => (
+            <Card
+              key={look}
+              title={DOT_LOOKS[look].title}
+              caption={`look="${look}"`}
+              to={href('/playground', { look, pattern: 'text', layout: 'bar', cols: '29', rows: '9', text: '88:88' })}
+            >
+              <DotField
+                look={look}
+                pattern="text"
+                layout="bar"
+                cols={29}
+                rows={9}
+                text="88:88"
+                label={DOT_LOOKS[look].title}
+              />
+            </Card>
+          ))}
+        </div>
+      </section>
 
       <section className="dz-section">
         <h2>常见问题</h2>
