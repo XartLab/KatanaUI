@@ -30,7 +30,7 @@ import { LcdTooltip } from '../../lib/chart/chart-kit/lcd-tooltip.tsx'
 import { PlotGrid, PlotYAxis } from '../../lib/chart/chart-kit/plot-axes.tsx'
 import { linePath, lonePath, makePlot, pct, PLOT_W } from '../../lib/chart/series-geometry.ts'
 import { MetricCard } from '../../quotes/metric-card.tsx'
-import { RegimeStrip } from '../regime-strip/regime-strip.tsx'
+import { RegimeBand, RegimeStrip } from '../regime-strip/regime-strip.tsx'
 import {
   changeRatio,
   chartExtent,
@@ -316,6 +316,16 @@ export function SeriesExplorer({
                 data-slot="series-chart"
                 {...scrub.props}
               >
+                {regimes?.backdrop && (
+                  <RegimeBand
+                    className="k-sx-backdrop"
+                    segments={regimes.segments}
+                    states={regimes.states}
+                    activeState={regimes.activeState}
+                    label={regimes.label}
+                    scale={regimeScale(shown.map((point) => point.at))}
+                  />
+                )}
                 <svg viewBox={`0 0 ${PLOT_W} ${chartHeight}`} preserveAspectRatio="none" aria-hidden="true">
                   {shown.map((point, i) =>
                     point.closed ? (
@@ -497,7 +507,10 @@ export function SeriesExplorer({
               )}
               {regimes && (
                 <div className="k-sx-regimes" data-slot="series-regimes">
-                  <RegimeStrip {...regimes} scale={regimeScale(shown.map((point) => point.at))} />
+                  <RegimeStrip
+                    {...(({ backdrop: _backdrop, ...strip }) => strip)(regimes)}
+                    scale={regimeScale(shown.map((point) => point.at))}
+                  />
                   {active !== null && <span className="k-plot-cross" style={{ left: pct(plot.xAt(active)) }} />}
                 </div>
               )}

@@ -92,7 +92,9 @@ const TONE_VAR: Record<Severity, string> = {
   warn: 'var(--k-status-warn-foreground)',
   danger: 'var(--k-status-danger-foreground)',
 }
-const fillOf = (state: RegimeState) => (state.tone ? TONE_VAR[state.tone] : COLOR_VAR[state.color])
+// 档位状态（#433）读 cn-sentiment.css 里 [data-sentiment-level] 定的 --seg-color：元素上要同时挂 data-sentiment-level。
+const fillOf = (state: RegimeState) =>
+  state.level !== undefined ? 'var(--seg-color)' : state.tone ? TONE_VAR[state.tone] : COLOR_VAR[state.color]
 
 /** 只画带，不画图例：给时间轴组件叠在自己下面用。 */
 export function RegimeBand({
@@ -126,6 +128,7 @@ export function RegimeBand({
             key={index}
             title={text}
             data-state={state.id}
+            data-sentiment-level={state.level}
             data-estimated={span.segment.estimated || undefined}
             data-dim={activeState != null && activeState !== state.id ? '' : undefined}
             style={{
@@ -186,7 +189,12 @@ export function RegimeStrip({
         {states.map((state) => {
           const item = (
             <>
-              <i className="k-regime-swatch" style={{ background: fillOf(state) }} aria-hidden="true" />
+              <i
+                className="k-regime-swatch"
+                data-sentiment-level={state.level}
+                style={{ background: fillOf(state) }}
+                aria-hidden="true"
+              />
               <span className="k-regime-name">{state.name}</span>
               {state.detail ? <span className="k-regime-detail">{state.detail}</span> : null}
               {current === state.id && currentText ? <b className="k-regime-current">{currentText}</b> : null}

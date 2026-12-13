@@ -6,6 +6,10 @@
 
 `*` marks a required prop.
 
+### sentiment-levels（#433）
+
+纯函数，五档共用：sentimentLevelRange(档) 是 [from, to)；levelSegments(分数, 时间) 并出档位段（缺分数的天不出段）；levelShares / sharesOfLevels 近 N 天各档计数与整数占比（最大余数法，相加 100）；sentimentLevelStates(档名, 占比) 是 RegimeStrip 的五个状态；historyPercentile(值, 往日) 是 ≤ 它的往日占比取整、不足 20 天给 null（口径照 TSP pctRank）；changeStats 是平均与中位涨跌（停牌不计）。
+
 ### SentimentGauge
 
 渲染一个 section，不透传别的属性。
@@ -44,6 +48,8 @@
 | `value` * | `ReactNode` | — | The figure, already written. |
 | `unit` | `string` | — | Small unit after the figure. |
 | `tone` | `'up' \| 'down'` | — | Up or down colour (follows data-updown); primary text colour when omitted. |
+| `previous` | `ReactNode` | — | Yesterday's figure at the same moment, already written (the caller decides the basis); drawn small under the figure. |
+| `change` | `{ value: number \| null; text: string }` | — | Change against yesterday: the signed number (colours it up or down) and its text, e.g. |
 
 ### SentimentStats
 
@@ -90,6 +96,8 @@ export function SentimentGaugeUsage() {
 
 ## States
 
+- 小读数给了 previous / change（#433）：数下面一行 caption 写「昨日 x」与带号变化量，change.value 正涨色、负跌色、零与 null 不上色；变化量用 signedChange、deltaText 算（减号 U+2212，零不带号）。
+- 情绪雷达（#433）：RadarChart 传 level={sentimentLevel(总分)} 与 rings={SENTIMENT_RINGS}，多边形取色带同一档的颜色、刻度环就是档边 20 / 40 / 60 / 80 / 100；见 RadarChart 页。
 - 有评分：读数、档名、色带当前档全亮、标记落在分数位置。
 - 评分取不到：读数写「—」，不画标记、没有当前档，悬停写 reason，不写 0。
 - 给了 basis 才有口径说明；给了 today 或 yesterday 才有今昨对比，缺的格写「—」。

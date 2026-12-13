@@ -9934,6 +9934,12 @@
           "type": "readonly CalendarEvent[]",
           "required": false,
           "description": ""
+        },
+        {
+          "name": "level",
+          "type": "0 | 1 | 2 | 3 | 4 | null",
+          "required": false,
+          "description": "这天的情绪档位 0–4（view=\"level\" 用，sentimentLevel 算）；null 或不给是那天没算出来，格不着色。"
         }
       ]
     },
@@ -10076,10 +10082,22 @@
         },
         {
           "name": "view",
-          "type": "'pnl' | 'turnover' | 'events'",
+          "type": "'pnl' | 'turnover' | 'events' | 'level'",
           "required": false,
           "default": "'pnl'",
-          "description": ""
+          "description": "pnl：收益发散色；turnover：换手顺序灰；events：只列事件；level：按 day.level 着情绪档位色（SentimentGauge 同一套五档，#433）。"
+        },
+        {
+          "name": "levelNames",
+          "type": "readonly [string, string, string, string, string]",
+          "required": false,
+          "description": "五档的名字，从低到高（view=\"level\" 的图例、悬停与占比条用）；不给就不画档位图例与占比条。"
+        },
+        {
+          "name": "levelShare",
+          "type": "{ days: number; label: string }",
+          "required": false,
+          "description": "Share of each level over the last N trading days with a level (up to today when given), drawn as one stacked bar under the calendar (view=\"level\")."
         },
         {
           "name": "today",
@@ -10265,9 +10283,21 @@
         },
         {
           "name": "view",
-          "type": "'pnl' | 'turnover' | 'events'",
+          "type": "'pnl' | 'turnover' | 'events' | 'level'",
           "required": false,
-          "description": ""
+          "description": "pnl：收益发散色；turnover：换手顺序灰；events：只列事件；level：按 day.level 着情绪档位色（SentimentGauge 同一套五档，#433）。"
+        },
+        {
+          "name": "levelNames",
+          "type": "readonly [string, string, string, string, string]",
+          "required": false,
+          "description": "五档的名字，从低到高（view=\"level\" 的图例、悬停与占比条用）；不给就不画档位图例与占比条。"
+        },
+        {
+          "name": "levelShare",
+          "type": "{ days: number; label: string }",
+          "required": false,
+          "description": "Share of each level over the last N trading days with a level (up to today when given), drawn as one stacked bar under the calendar (view=\"level\")."
         },
         {
           "name": "today",
@@ -35562,6 +35592,36 @@
         }
       ]
     },
+    "LadderBreadth": {
+      "kind": "type",
+      "source": "src/quant/limit-ladder-model.ts",
+      "props": [
+        {
+          "name": "firstBoard",
+          "type": "number",
+          "required": true,
+          "description": "首板（1 板）封住的只数。"
+        },
+        {
+          "name": "twoPlus",
+          "type": "number",
+          "required": true,
+          "description": "2 板及以上封住的只数。"
+        },
+        {
+          "name": "height",
+          "type": "number | null",
+          "required": true,
+          "description": "有封住的票的最高板；一只都没有是 null。"
+        },
+        {
+          "name": "completeness",
+          "type": "number | null",
+          "required": true,
+          "description": "梯队完整度 0 到 1；高度小于 3 是 null。"
+        }
+      ]
+    },
     "LadderItem": {
       "kind": "type",
       "source": "src/quant/limit-ladder.tsx",
@@ -36182,6 +36242,30 @@
         }
       ]
     },
+    "LevelShares": {
+      "kind": "type",
+      "source": "src/cn/sentiment-levels.ts",
+      "props": [
+        {
+          "name": "counts",
+          "type": "[number, number, number, number, number]",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "total",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "percents",
+          "type": "[number, number, number, number, number]",
+          "required": true,
+          "description": ""
+        }
+      ]
+    },
     "LimitLadder": {
       "kind": "component",
       "source": "src/quant/limit-ladder.tsx",
@@ -36228,6 +36312,12 @@
           "type": "boolean",
           "required": false,
           "description": "Loading: the list area shows a small loading marker after 200ms instead of rows (chart contract); the root gets aria-busy."
+        },
+        {
+          "name": "history",
+          "type": "{ highest?: readonly number[]; twoPlus?: readonly number[]; promoteRate?: readonly number[] }",
+          "required": false,
+          "description": "Past daily values for the historical percentile marks (#433, oldest first, today excluded): highest board, two-board-and-up count, overall promotion rate in percent."
         },
         {
           "name": "loadingText",
@@ -36291,9 +36381,21 @@
         },
         {
           "name": "summary",
-          "type": "{ sealed: string; highest: string; promoteRate: string }",
+          "type": "{ sealed: string highest: string promoteRate: string firstBoard?: string twoPlus?: string completeness?: string }",
           "required": true,
-          "description": "顶部汇总读数的名字：涨停只数、最高板、整体晋级率。"
+          "description": "顶部汇总读数的名字：涨停只数、最高板、整体晋级率；#433 加的三项给了名字才画：首板宽度（firstBoard）、2 板以上（twoPlus）、梯队完整度（completeness）。"
+        },
+        {
+          "name": "percentile",
+          "type": "(p: number) => string",
+          "required": false,
+          "description": "历史分位标记的字，例 p => `P${p}`（#433）；省略用「P87」这种写法。"
+        },
+        {
+          "name": "percentileTitle",
+          "type": "(p: number, samples: number) => string",
+          "required": false,
+          "description": "分位标记的悬停说明，例 (p, n) => `近 ${n} 日分位 P${p}`；省略写「P87 / 60」。"
         },
         {
           "name": "list",
@@ -36366,6 +36468,12 @@
           "type": "boolean",
           "required": false,
           "description": "Loading: the list area shows a small loading marker after 200ms instead of rows (chart contract); the root gets aria-busy."
+        },
+        {
+          "name": "history",
+          "type": "{ highest?: readonly number[]; twoPlus?: readonly number[]; promoteRate?: readonly number[] }",
+          "required": false,
+          "description": "Past daily values for the historical percentile marks (#433, oldest first, today excluded): highest board, two-board-and-up count, overall promotion rate in percent."
         },
         {
           "name": "loadingText",
@@ -39361,6 +39469,12 @@
           "description": "A caller-written note after the yesterday readings (the basis date, for example)."
         },
         {
+          "name": "previous",
+          "type": "Partial<MarketPulseCounts>",
+          "required": false,
+          "description": "Yesterday's five counts at the same moment (the caller decides the basis, e.g."
+        },
+        {
           "name": "distribution",
           "type": "Pick<DistributionBarsProps, 'bins' | 'totals' | 'formatCount' | 'empty'>",
           "required": false,
@@ -39444,6 +39558,12 @@
           "type": "ReactNode",
           "required": false,
           "description": "A caller-written note after the yesterday readings (the basis date, for example)."
+        },
+        {
+          "name": "previous",
+          "type": "Partial<MarketPulseCounts>",
+          "required": false,
+          "description": "Yesterday's five counts at the same moment (the caller decides the basis, e.g."
         },
         {
           "name": "distribution",
@@ -39534,6 +39654,18 @@
           "type": "CnValue",
           "required": false,
           "description": "Main-force net inflow, in yuan (signed)."
+        },
+        {
+          "name": "avgChange",
+          "type": "CnValue",
+          "required": false,
+          "description": "Average change of all stocks, in percent (1.2 is +1.2%); changeStats can work it out."
+        },
+        {
+          "name": "medianChange",
+          "type": "CnValue",
+          "required": false,
+          "description": "Median change of all stocks, in percent."
         }
       ]
     },
@@ -47269,6 +47401,11 @@
       "source": "src/lib/image-loading-model.ts",
       "props": []
     },
+    "PERCENTILE_MIN_SAMPLES": {
+      "kind": "value",
+      "source": "src/cn/sentiment-levels.ts",
+      "props": []
+    },
     "PagePreloader": {
       "kind": "component",
       "source": "src/katana/page-preloader.tsx",
@@ -53659,9 +53796,15 @@
         },
         {
           "name": "readings",
-          "type": "{ nonStLimitUp: string broken: string highestBoard: string limitUpAmount: string sealEstimate: string yesterday: string yesterdayLimitUp: string yesterdayLimitDown: string yesterdayBroken: string turnover: string turnoverForecast: string mainNetInflow: string }",
+          "type": "{ nonStLimitUp: string broken: string highestBoard: string limitUpAmount: string sealEstimate: string yesterday: string yesterdayLimitUp: string yesterdayLimitDown: string yesterdayBroken: string turnover: string turnoverForecast: string mainNetInflow: string /** 平均涨跌（#433）；不给用「平均涨跌」。 */ avgChange?: string /** 中位涨跌（#433）；不给用「中位涨跌」。 */ medianChange?: string }",
           "required": true,
           "description": ""
+        },
+        {
+          "name": "previous",
+          "type": "string",
+          "required": false,
+          "description": "大数下面「昨日」对照的前缀（#433，「昨」）；不给用「昨」。"
         },
         {
           "name": "suffix",
@@ -54983,6 +55126,13 @@
           "description": "多边形的颜色，默认 accent（图的强调色）。"
         },
         {
+          "name": "level",
+          "type": "0 | 1 | 2 | 3 | 4 | null",
+          "required": false,
+          "default": "null",
+          "description": "Sentiment level 0–4 (as sentimentLevel gives): colours the polygon with the SentimentGauge band colour of that level and wins over tone (#433)."
+        },
+        {
           "name": "idle",
           "type": "ReactNode",
           "required": false,
@@ -55143,6 +55293,12 @@
           "type": "RadarTone",
           "required": false,
           "description": "多边形的颜色，默认 accent（图的强调色）。"
+        },
+        {
+          "name": "level",
+          "type": "0 | 1 | 2 | 3 | 4 | null",
+          "required": false,
+          "description": "Sentiment level 0–4 (as sentimentLevel gives): colours the polygon with the SentimentGauge band colour of that level and wins over tone (#433)."
         },
         {
           "name": "idle",
@@ -57426,6 +57582,12 @@
           "type": "Severity",
           "required": false,
           "description": "有好坏之分的状态（情绪周期的冰点、过热这类）改用状态语气色（--k-status-*），给了就盖掉 color；类别状态不给。"
+        },
+        {
+          "name": "level",
+          "type": "0 | 1 | 2 | 3 | 4",
+          "required": false,
+          "description": "Sentiment level 0–4: the state takes the SentimentGauge band colour of that level and wins over color and tone (#433; build the states with sentimentLevelStates)."
         },
         {
           "name": "detail",
@@ -61677,6 +61839,16 @@
       "source": "src/cn/range-scrubber-model.ts",
       "props": []
     },
+    "SENTIMENT_EDGES": {
+      "kind": "value",
+      "source": "src/cn/sentiment-levels.ts",
+      "props": []
+    },
+    "SENTIMENT_RINGS": {
+      "kind": "value",
+      "source": "src/cn/sentiment-levels.ts",
+      "props": []
+    },
     "SavedView": {
       "kind": "type",
       "source": "src/lib/use-saved-views.ts",
@@ -63878,6 +64050,13 @@
           "description": "Fill the parent's height: the trend takes the space left after the readout and the side metrics (never below 64px), the side metrics grow to 48px."
         },
         {
+          "name": "stats",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Stage statistics (#433, TSP E07): a line under the stage with the run length, the average and longest run and an over-average mark, where the stage went next before, and each stage's share of days in the legend."
+        },
+        {
           "name": "className",
           "type": "string",
           "required": false,
@@ -63936,6 +64115,30 @@
           "type": "string",
           "required": true,
           "description": "Text when there are no days."
+        },
+        {
+          "name": "streak",
+          "type": "(days: number) => string",
+          "required": false,
+          "description": "With stats: how long today's stage has lasted (「第 3 天」)."
+        },
+        {
+          "name": "average",
+          "type": "(averageDays: string, maxDays: number, segments: number) => string",
+          "required": false,
+          "description": "With stats: average and longest run of today's stage in the window (「均 9.7 天 · 最长 21 天」)."
+        },
+        {
+          "name": "overAverage",
+          "type": "string",
+          "required": false,
+          "description": "With stats: mark when this run is already longer than the average (「已超均值」)."
+        },
+        {
+          "name": "next",
+          "type": "string",
+          "required": false,
+          "description": "With stats: what the stage turned into after earlier runs (「之后转去」)."
         }
       ]
     },
@@ -64038,6 +64241,12 @@
           "type": "boolean",
           "required": false,
           "description": "Fill the parent's height: the trend takes the space left after the readout and the side metrics (never below 64px), the side metrics grow to 48px."
+        },
+        {
+          "name": "stats",
+          "type": "boolean",
+          "required": false,
+          "description": "Stage statistics (#433, TSP E07): a line under the stage with the run length, the average and longest run and an over-average mark, where the stage went next before, and each stage's share of days in the legend."
         },
         {
           "name": "className",
@@ -64271,6 +64480,11 @@
         }
       ]
     },
+    "SentimentLevel": {
+      "kind": "type",
+      "source": "src/cn/sentiment-levels.ts",
+      "props": []
+    },
     "SentimentMetric": {
       "kind": "type",
       "source": "src/blocks/sentiment-cycle/sentiment-model.ts",
@@ -64352,6 +64566,18 @@
           "type": "'up' | 'down'",
           "required": false,
           "description": "Up or down colour (follows data-updown); primary text colour when omitted."
+        },
+        {
+          "name": "previous",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Yesterday's figure at the same moment, already written (the caller decides the basis); drawn small under the figure."
+        },
+        {
+          "name": "change",
+          "type": "{ value: number | null; text: string }",
+          "required": false,
+          "description": "Change against yesterday: the signed number (colours it up or down) and its text, e.g."
         }
       ]
     },
@@ -64690,7 +64916,7 @@
         },
         {
           "name": "regimes",
-          "type": "Omit<RegimeStripProps, 'scale'>",
+          "type": "Omit<RegimeStripProps, 'scale'> & { /** * Also paint the segments faintly behind the plot as a background band, full height (#433, e.g. sentiment levels from levelSegments). * 同时把段淡淡地铺在图背后当背景色带（满高，#433；如用 levelSegments 算出的情绪档位）；带与图例照旧在时间轴下。 */ backdrop?: boolean }",
           "required": false,
           "description": "Market regime strip under the time axis (a RegimeStrip without `scale`): it shares the x axis and the crosshair with the series, and the tooltip gets a row with the regime at the hovered point."
         },
@@ -64980,7 +65206,7 @@
         },
         {
           "name": "regimes",
-          "type": "Omit<RegimeStripProps, 'scale'>",
+          "type": "Omit<RegimeStripProps, 'scale'> & { /** * Also paint the segments faintly behind the plot as a background band, full height (#433, e.g. sentiment levels from levelSegments). * 同时把段淡淡地铺在图背后当背景色带（满高，#433；如用 levelSegments 算出的情绪档位）；带与图例照旧在时间轴下。 */ backdrop?: boolean }",
           "required": false,
           "description": "Market regime strip under the time axis (a RegimeStrip without `scale`): it shares the x axis and the crosshair with the series, and the tooltip gets a row with the regime at the hovered point."
         },
@@ -68797,6 +69023,60 @@
           "type": "LayoutTag",
           "required": false,
           "description": "Element to render."
+        }
+      ]
+    },
+    "StageStats": {
+      "kind": "type",
+      "source": "src/blocks/sentiment-cycle/sentiment-model.ts",
+      "props": [
+        {
+          "name": "stage",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "streak",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "segments",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "averageDays",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "maxDays",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "overAverage",
+          "type": "boolean",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "shares",
+          "type": "{ stage: string; days: number; percent: number }[]",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "transitions",
+          "type": "{ stage: string; count: number; percent: number }[]",
+          "required": true,
+          "description": ""
         }
       ]
     },
@@ -84436,6 +84716,11 @@
       "source": "src/blocks/fallback-chain/fallback-model.ts",
       "props": []
     },
+    "changeStats": {
+      "kind": "function",
+      "source": "src/cn/sentiment-levels.ts",
+      "props": []
+    },
     "changeText": {
       "kind": "function",
       "source": "src/cn/mini-k-model.ts",
@@ -85000,6 +85285,16 @@
     "definePattern": {
       "kind": "function",
       "source": "../dots/src/model.ts",
+      "props": []
+    },
+    "deltaText": {
+      "kind": "function",
+      "source": "src/cn/sentiment-levels.ts",
+      "props": []
+    },
+    "deltaTone": {
+      "kind": "function",
+      "source": "src/cn/sentiment-levels.ts",
       "props": []
     },
     "depthSummary": {
@@ -85645,6 +85940,11 @@
       "source": "src/patterns/range-histogram-model.ts",
       "props": []
     },
+    "historyPercentile": {
+      "kind": "function",
+      "source": "src/cn/sentiment-levels.ts",
+      "props": []
+    },
     "hitNode": {
       "kind": "function",
       "source": "src/blocks/symbol-galaxy/galaxy-model.ts",
@@ -86028,6 +86328,11 @@
       "source": "src/quant/kpi-chart-model.ts",
       "props": []
     },
+    "ladderBreadth": {
+      "kind": "function",
+      "source": "src/quant/limit-ladder-model.ts",
+      "props": []
+    },
     "lastChange": {
       "kind": "function",
       "source": "src/cn/mini-k-model.ts",
@@ -86210,6 +86515,16 @@
           "description": "Smaller values win (drawdown, slippage)."
         }
       ]
+    },
+    "levelSegments": {
+      "kind": "function",
+      "source": "src/cn/sentiment-levels.ts",
+      "props": []
+    },
+    "levelShares": {
+      "kind": "function",
+      "source": "src/cn/sentiment-levels.ts",
+      "props": []
     },
     "limitStatusText": {
       "kind": "function",
@@ -87521,7 +87836,17 @@
     },
     "sentimentLevel": {
       "kind": "function",
-      "source": "src/cn/sentiment-gauge.tsx",
+      "source": "src/cn/sentiment-levels.ts",
+      "props": []
+    },
+    "sentimentLevelRange": {
+      "kind": "function",
+      "source": "src/cn/sentiment-levels.ts",
+      "props": []
+    },
+    "sentimentLevelStates": {
+      "kind": "function",
+      "source": "src/cn/sentiment-levels.ts",
       "props": []
     },
     "sequenceAt": {
@@ -87542,6 +87867,11 @@
     "setFlagIn": {
       "kind": "function",
       "source": "src/katana/flag-mark.tsx",
+      "props": []
+    },
+    "sharesOfLevels": {
+      "kind": "function",
+      "source": "src/cn/sentiment-levels.ts",
       "props": []
     },
     "sheetVariants": {
@@ -87575,6 +87905,11 @@
     "signedBars": {
       "kind": "function",
       "source": "src/blocks/derivatives/derivatives-model.ts",
+      "props": []
+    },
+    "signedChange": {
+      "kind": "function",
+      "source": "src/cn/sentiment-levels.ts",
       "props": []
     },
     "silvermanBandwidth": {
@@ -87919,6 +88254,11 @@
     "squirclePath": {
       "kind": "function",
       "source": "src/katana/squircle.tsx",
+      "props": []
+    },
+    "stageStats": {
+      "kind": "function",
+      "source": "src/blocks/sentiment-cycle/sentiment-model.ts",
       "props": []
     },
     "steerActions": {
@@ -89301,6 +89641,11 @@
     "volumeBars": {
       "kind": "function",
       "source": "src/cn/auction-model.ts",
+      "props": []
+    },
+    "wholePercents": {
+      "kind": "function",
+      "source": "src/cn/sentiment-levels.ts",
       "props": []
     },
     "wingFields": {

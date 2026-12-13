@@ -380,3 +380,15 @@
   color: var(--chart-accent, var(--k-content-primary-foreground));
   font-style: normal;
 }
+/* 档位背景色带（#433，regimes.backdrop）：同一份段满高铺在线后面，12% 不透明，压在细网格上、不压数据线；不接指针，扫读照旧落在图上。 */
+.k-sx-backdrop.k-regime-band {
+  position: absolute;
+  inset: 0;
+  height: auto;
+  background: none;
+  opacity: 0.12;
+  pointer-events: none;
+}
+.k-sx-chart > svg {
+  position: relative;
+}

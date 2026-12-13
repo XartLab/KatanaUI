@@ -3,7 +3,10 @@ import type { ReactNode } from 'react'
 import { useEmphasis } from '../layout/emphasis.tsx'
 import { cn } from '../lib/cn.ts'
 import { cnLabelsZh, type SentimentLabels } from './labels.ts'
+import { deltaTone, sentimentLevel } from './sentiment-levels.ts'
 import { DASH, readCnValue, type CnValue } from './value.ts'
+
+export { sentimentLevel }
 
 // 情绪温度（#110，信息结构取自复盘吧的情绪温度，样子是 Graphite 的）：0–100 的读数加五档色带（冰点 / 低迷 / 中性 / 升温 / 高潮，各占 20 分），
 // 读数落在哪一档那一档全亮、其余淡一些；色带下面是调用方写的口径说明（例如「规则评分 · 未历史校准」）；再下面是今昨对比两列（涨停、跌停、封率、开板）。
@@ -44,6 +47,16 @@ export type SentimentReadout = {
   unit?: string
   /** Up or down colour (follows data-updown); primary text colour when omitted. 涨跌色。 */
   tone?: 'up' | 'down'
+  /**
+   * Yesterday's figure at the same moment, already written (the caller decides the basis); drawn small under the figure.
+   * 昨日同一时刻口径的数（调用方写好，口径由调用方定），写在数下面一行小字。
+   */
+  previous?: ReactNode
+  /**
+   * Change against yesterday: the signed number (colours it up or down) and its text, e.g. from signedChange and deltaText.
+   * 比昨日的变化量：带号的数（定涨跌色）与写好的字，可用 signedChange、deltaText 算。
+   */
+  change?: { value: number | null; text: string }
 }
 
 export type SentimentGaugeProps = {
@@ -99,12 +112,6 @@ export type SentimentGaugeProps = {
   labels?: SentimentLabels
   /** Extra class names. */
   className?: string
-}
-
-/** 档位 0 到 4（冰点…高潮），每档 20 分，100 分落在最高档；越界按边算；不是有限数返回 null。纯函数。 */
-export function sentimentLevel(score: number | null | undefined): 0 | 1 | 2 | 3 | 4 | null {
-  if (typeof score !== 'number' || !Number.isFinite(score)) return null
-  return Math.min(4, Math.max(0, Math.floor(score / 20))) as 0 | 1 | 2 | 3 | 4
 }
 
 const ROWS = ['limitUp', 'limitDown', 'sealRate', 'broken'] as const
@@ -197,6 +204,20 @@ export function SentimentGauge({
                 {item.value}
                 {item.unit && <small>{item.unit}</small>}
               </dd>
+              {(item.previous !== undefined || item.change !== undefined) && (
+                <dd className="k-sentiment-prev" data-slot="sentiment-readout-previous">
+                  {item.previous !== undefined && (
+                    <span>
+                      {labels.yesterday} {item.previous}
+                    </span>
+                  )}
+                  {item.change !== undefined && (
+                    <b data-tone={deltaTone(item.change.value)} data-slot="sentiment-readout-change">
+                      {item.change.text}
+                    </b>
+                  )}
+                </dd>
+              )}
             </div>
           ))}
         </dl>

@@ -12,6 +12,7 @@
 
 | 属性 | 类型 | 默认 | 说明 |
 | --- | --- | --- | --- |
+| `regimes.backdrop` | `boolean` | — | #433：同一份段满高铺在线后面当背景色带（12% 不透明，不接指针），时间轴下的带与图例照旧；情绪档位用 levelSegments(分数, 时间) 与 sentimentLevelStates(档名) 生成。 |
 | `loading / error / emptyText / emptyDescription` | `ChartStatusProps` | — | 三种状态（图表契约，#291）；不给 emptyText 时没数据照旧。 |
 | `gaps` | `'break' \| 'connect' \| { maxGap }` | `'break'` | 线的缺值（values 里没有这个键）怎么画。 |
 | `linkGroup` | `string \| null` | — | 联动组：同组的图共用十字线时刻（points 的 at）。 |

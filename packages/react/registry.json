@@ -8694,6 +8694,7 @@
         "@katana/calendar-model",
         "@katana/chart-kit",
         "@katana/cn",
+        "@katana/cn-sentiment-levels",
         "@katana/num"
       ],
       "files": [
@@ -9141,6 +9142,22 @@
       ]
     },
     {
+      "name": "limit-ladder-model",
+      "type": "registry:component",
+      "title": "Limit Ladder Model",
+      "description": "A 股专有件（连板、涨停、炸板是 A 股的概念）。按板位从高到低分层的涨停梯队：顶上一行汇总读数（涨停只数、最高板、整体晋级率），下面按层：层头是粗体板位、只数与晋级率（加 2px 细进度条），层间留白；层里列个股：徽标、代码（主）、名称（次）。炸板、跌停、没涨停的文字淡显，状态胶囊保持全亮。数据与文字都由调用方传，件不认数据集。",
+      "registryDependencies": [
+        "@katana/limit-ladder"
+      ],
+      "files": [
+        {
+          "path": "src/quant/limit-ladder-model.ts",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/quant/limit-ladder-model.ts"
+        }
+      ]
+    },
+    {
       "name": "limit-ladder",
       "type": "registry:component",
       "title": "Limit Ladder",
@@ -9150,6 +9167,8 @@
         "@katana/change-text",
         "@katana/chart-kit",
         "@katana/cn",
+        "@katana/cn-sentiment-levels",
+        "@katana/limit-ladder-model",
         "@katana/live",
         "@katana/rolling-text",
         "@katana/row-actions",
@@ -10253,6 +10272,7 @@
         "@katana/cn",
         "@katana/cn-format",
         "@katana/cn-labels",
+        "@katana/cn-sentiment-levels",
         "@katana/cn-value",
         "@katana/distribution-bars",
         "@katana/popover"
@@ -10414,6 +10434,7 @@
       "registryDependencies": [
         "@katana/cn",
         "@katana/cn-labels",
+        "@katana/cn-sentiment-levels",
         "@katana/cn-value",
         "@katana/emphasis"
       ],
@@ -10422,6 +10443,22 @@
           "path": "src/cn/sentiment-gauge.tsx",
           "type": "registry:component",
           "target": "~/src/katana/ui/cn/sentiment-gauge.tsx"
+        }
+      ]
+    },
+    {
+      "name": "cn-sentiment-levels",
+      "type": "registry:lib",
+      "title": "Cn Sentiment Levels",
+      "description": "0–100 的读数加五档色带（冰点 / 低迷 / 中性 / 升温 / 高潮，各占 20 分），读数落在哪一档那一档全亮；色带下面是调用方写的口径说明（如「规则评分 · 未历史校准」）；再下面是今昨对比两列（涨停、跌停、封率、开板）。评分怎么算、口径、历史校准都不在包里：分数与说明由调用方给。冰点取跌色、高潮取涨色（跟 data-updown）。",
+      "registryDependencies": [
+        "@katana/regime-strip"
+      ],
+      "files": [
+        {
+          "path": "src/cn/sentiment-levels.ts",
+          "type": "registry:lib",
+          "target": "~/src/katana/ui/cn/sentiment-levels.ts"
         }
       ]
     },
@@ -11474,6 +11511,7 @@
       "registryDependencies": [
         "@katana/chart-kit",
         "@katana/cn",
+        "@katana/cn-sentiment-levels",
         "@katana/meter",
         "@katana/regime-strip",
         "@katana/series-geometry",

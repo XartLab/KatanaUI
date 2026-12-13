@@ -16,6 +16,7 @@
 | `readings` | `MarketPulseReadings` | `{}` | The small readings under the counts; a missing one is written as a dash with its reason on hover. |
 | `share` | `number \| null` | — | Share of rising stocks (0 to 1) for the half-dial; worked out from the counts when omitted, null writes a dash. |
 | `basis` | `ReactNode` | — | A caller-written note after the yesterday readings (the basis date, for example). |
+| `previous` | `Partial<MarketPulseCounts>` | — | Yesterday's five counts at the same moment (the caller decides the basis, e.g. |
 | `distribution` | `Pick<DistributionBarsProps, 'bins' \| 'totals' \| 'formatCount' \| 'empty'>` | — | The change distribution on the right; leave it out to draw none. |
 | `labels` | `PulseLabels` | `cnLabelsZh.pulse` | Text pack; the Simplified Chinese default is used when omitted. |
 | `className` | `string` | — | Extra class names. |
@@ -49,6 +50,8 @@
 | `turnover` | `CnValue` | — | Turnover of both markets, in yuan. |
 | `turnoverForecast` | `CnValue` | — | Forecast turnover of both markets, in yuan. |
 | `mainNetInflow` | `CnValue` | — | Main-force net inflow, in yuan (signed). |
+| `avgChange` | `CnValue` | — | Average change of all stocks, in percent (1.2 is +1.2%); changeStats can work it out. |
+| `medianChange` | `CnValue` | — | Median change of all stocks, in percent. |
 
 ### pulseShare(counts)
 
@@ -76,6 +79,8 @@ export function MarketPulseUsage() {
 
 ## States
 
+- 给了 previous（#433，复盘吧 Z41 的今昨对比）：每个大数下多一行 caption「昨 x」与带号变化量；同一时刻的口径由调用方给（今天 10:30 对昨天 10:30）；变化量不上涨跌色（下跌家数多了不是涨），昨日取不到写「—」、悬停写原因。
+- readings 加 avgChange、medianChange（#433，百分数，TSP D05）：带号写两位小数加 %，正涨色负跌色；不给就没有这两项，给 null 写「—」。可用 changeStats 从个股涨跌幅算，停牌不计。
 - 占比由三个家数算；任何一个取不到，表盘不画弧、中间写「—」。也可以直接传 share。
 - 读数取不到：写「—」，悬停写 reason（没给就写默认文案里的说明），不写 0。
 - 主力净流入带正负号，涨色 / 跌色跟 data-updown。
