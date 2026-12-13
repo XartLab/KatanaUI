@@ -26,7 +26,11 @@ const walk = (dir: string, out: string[] = []): string[] => {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const path = join(dir, entry.name)
     if (entry.isDirectory()) walk(path, out)
-    else if (/\.tsx?$/.test(entry.name) && !/\.(test|spec|browser\.test)\.tsx?$/.test(entry.name) && !entry.name.endsWith('.d.ts'))
+    else if (
+      /\.tsx?$/.test(entry.name) &&
+      !/\.(test|spec|browser\.test)\.tsx?$/.test(entry.name) &&
+      !entry.name.endsWith('.d.ts')
+    )
       out.push(path)
   }
   return out

@@ -141,10 +141,7 @@ export function AiPromptInput({
     if (!controlled) setInner('')
   }
   const keyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (
-      !shouldSubmit(event)
-    )
-      return
+    if (!shouldSubmit(event)) return
     event.preventDefault()
     submit()
   }

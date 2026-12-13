@@ -364,7 +364,9 @@ import { EquityCurve } from '@katana-ui/react/quant'`}
             '输入法判断（#213）',
             <>
               键盘事件是不是输入法在组字，只用 {code('lib/ime.ts')} 的 {code('isImeKey(event)')}
-              （isComposing 与 keyCode 229 都判，合成事件与原生事件都接）；单测扫 src，手写 {code('.isComposing')} 或{' '}
+              （isComposing 与 keyCode 229 都判，合成事件与原生事件都接）；单测扫 src，手写 {code(
+                '.isComposing',
+              )} 或{' '}
               {code('keyCode === 229')} 就红，确是别的意思的在那一行写 {code('ime-ok: 原因')}
             </>,
           ],
