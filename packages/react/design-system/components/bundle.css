@@ -7650,6 +7650,8 @@
   color: var(--k-content-body-foreground);
   font: var(--text-data) var(--font-sans);
   white-space: nowrap;
+  min-width: 0;
+  max-width: min(100%, var(--k-chip-max-width, 16em));
   cursor: pointer;
   align-items: center;
   gap: 6px;
@@ -7657,6 +7659,12 @@
   font-weight: 500;
   line-height: 1;
   display: inline-flex;
+}
+
+.k-chip > span:first-child {
+  text-overflow: ellipsis;
+  min-width: 0;
+  overflow: hidden;
 }
 
 .k-chip:hover:not(:disabled):not([data-disabled]) {
@@ -7684,6 +7692,7 @@
 .k-chip-count {
   font-variant-numeric: tabular-nums;
   opacity: .85;
+  flex: none;
   font-weight: 400;
 }
 
@@ -42230,6 +42239,7 @@ button.k-rb-status:focus-visible {
   --k-ann-cat: initial;
   --k-bubble-radius: initial;
   --k-cal-dot: initial;
+  --k-chip-max-width: initial;
   --k-clegend-pad-x: initial;
   --k-code-chip-h: initial;
   --k-container-bold-border: initial;

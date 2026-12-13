@@ -1,7 +1,9 @@
 /* SPDX-License-Identifier: MIT 
    G2（2026-11-18）：颜色改读 characteristics（--k-actionable-*、--k-content-*）；芯片边从 8% 白统一成按钮的 7%（--k-actionable-borderColor），清除钮悬停底 5% → 4%。 */
 /* ChipGroup：芯片 24 高 · 圆角 pill · 3% 白底 7% 白边 · 12px；选中用 --seg-on-bg / --seg-on-ink（分段切换同一对，对底 ≥ 3:1，#477）；
-   数量是等宽数字，选中时随字色。 */
+   数量是等宽数字，选中时随字色。
+   超长标签（#313）：芯片最宽 --k-chip-max-width（默认 16em，12px 字约 16 个汉字），也不超过一排的宽；字超出在 span 里省略号截断，数量不缩，
+   全名在 title（悬停）里，读屏读的是全名（截断只是画法）。要换上限，在 .k-chips 或某个祖先上写 --k-chip-max-width。 */
 .k-chips {
   display: flex;
   flex-wrap: wrap;
@@ -22,8 +24,15 @@
   font-weight: 500;
   line-height: 1;
   white-space: nowrap;
+  min-width: 0;
+  max-width: min(100%, var(--k-chip-max-width, 16em));
   cursor: pointer;
   /* 过渡与按下（下沉 2px、顶边高光消失）在共用的 theme/press.css（芯片带 k-press 类）。 */
+}
+.k-chip > span:first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .k-chip:hover:not(:disabled):not([data-disabled]) {
   background: var(--k-actionable-background-hover);
@@ -46,6 +55,7 @@
   outline-offset: 2px;
 }
 .k-chip-count {
+  flex: none;
   font-variant-numeric: tabular-nums;
   font-weight: 400;
   opacity: 0.85;
