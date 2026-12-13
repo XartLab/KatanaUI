@@ -21,7 +21,7 @@
 
 ### AuctionStepSpark
 
-迷你台阶：一个 16px 高的 svg，只画线；画不出时写「—」。
+迷你台阶：一个 16px 高的 svg，只画线；画不出时写「—」。逐笔数据按像素采样（sampleSteps，#434）。
 
 | 属性 | 类型 | 默认 | 说明 |
 | --- | --- | --- | --- |
@@ -30,6 +30,10 @@
 | `width` | `number` | `64` | Width in px; 64 by default. |
 | `height` | `number` | `16` | Height in px; 16 by default. |
 | `className` | `string` | — | Extra class names. |
+
+### sampleSteps(steps, columns)
+
+纯函数：每个横向像素留首、最低、最高、末四个点（按次序去重），首末点与全局极值都在；点数不多于 2 × 列数时原样返回。性质测试守着。
 
 ### AuctionPoint
 

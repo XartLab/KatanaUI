@@ -14,6 +14,7 @@ DataGrid 加上分组（#260），不另造表：按 groupBy 把行分进组，�
 | --- | --- | --- | --- |
 | `sort` | `SortSpec \| null` | — | Current sort; omit for unsorted. |
 | `label` * | `string` | — | Table name read by screen readers. |
+| `view` | `GridView` | — | Current view (controlled). |
 | `onResize` | `(id: string, width: number) => void` | — | Called after a column width drag; without it there are no drag handles and no reset-columns item. |
 | `live` | `boolean` | — | Live data mode (default false): numeric cells (number, price, quantity, pnl, change) flash the up or down color when their value changes, rows glide to their new place when the sort order changes, and newly added rows are highlighted briefly. |
 | `interactive` | `boolean` | — | Interactive (default true): rows can be clicked, selected and moved with the keyboard, with a context menu. |
@@ -45,6 +46,10 @@ DataGrid 加上分组（#260），不另造表：按 groupBy 把行分进组，�
 | `fit` | `boolean` | — | Height follows the content (a small table in a dialog): no scrollbar up to maxHeight px. |
 | `maxHeight` | `number` | — | Largest height in px when fit is set. |
 | `onCursorChange` | `(id: string \| null) => void` | — | Called when the keyboard cursor moves to another row (click, arrow keys) or leaves the rows; lets host hotkeys act on the current row (Alt+Enter flags it). |
+| `renderCards` | `(rows: readonly Row[], ctx: GridCardsContext) => ReactNode` | — | Card view renderer (#435): when given, a table / cards toggle appears at the head end. |
+| `defaultView` | `GridView` | — | Initial view when uncontrolled; 'table' by default. |
+| `onViewChange` | `(view: GridView) => void` | — | Called when the toggle switches view. |
+| `viewLabels` | `GridViewLabels` | — | Texts of the view toggle and the card-view sort bar; English defaults. |
 | `classNames` | `Partial<Record<GridSlot, string>>` | — | Extra class names per part. |
 | `columns` * | `readonly GridColumn<Row>[]` | — | Column definitions, a module-level constant (same as DataGrid). |
 | `rows` * | `readonly Row[]` | — | The rows (no header rows: the table makes them). |

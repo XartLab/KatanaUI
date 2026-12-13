@@ -49,7 +49,7 @@ describe('SeatTable', () => {
     expect(html.match(/data-slot="seat-row"/g)).toHaveLength(10)
     expect(html).toContain('买入前五')
     expect(html).toContain('卖出前五')
-    expect(html).toContain('data-slot="seat-tag">机构<')
+    expect(html).toMatch(/data-slot="seat-tag"[^>]*>机构</)
     expect(html).toContain('1.20亿')
     expect(html).toContain('+1.18亿')
     // 买入取不到的席位，买入列与净额都写「—」，不写 0。

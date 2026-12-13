@@ -1,6 +1,7 @@
 // 自动生成（scripts/api-report.mjs）：公开接口快照，不手改。接口变了跑 pnpm api 更新，并在 CHANGELOG 写给用户看的说明。
 import { ChartStatusProps, GapMode, SeriesValue, Severity, SeverityExt } from "./series-geometry.js";
 import { ChartActionsLabels, ChartViewProps } from "./chart-table.js";
+import { RegimeSegment, RegimeState } from "./regime-strip-model.js";
 import { ReactNode } from "react";
 export type BrushWindow = readonly [start: number, end: number];
 export type BrushLabels = {
@@ -314,26 +315,6 @@ export type FlowGaugesProps = ChartStatusProps & {
   className?: string;
 };
 export declare function FlowGauges({ gauges, label, labels, naText, estimateText, loading, loadingText, emptyText, emptyDescription, error, className }: FlowGaugesProps): import("react").JSX.Element;
-/** 状态的色：series-1…7 之一（≤ 6 态，挑色距大的几个，如 1、2、4、7）。 */
-export type RegimeColor = 1 | 2 | 3 | 4 | 5 | 6 | 7;
-export type RegimeState = {
-  id: string;
-  name: string;
-  color: RegimeColor;
-  /** 有好坏之分的状态（情绪周期的冰点、过热这类）改用状态语气色（--k-status-*），给了就盖掉 color；类别状态不给。 */
-  tone?: Severity;
-  /** 图例里名字后面的小字（如占比「47%」），已格式化。 */
-  detail?: string;
-};
-export type RegimeSegment = {
-  /** 起止时间（调用方的时间单位，毫秒、序号都行，只要跟 scale 一致）。 */
-  from: number;
-  to: number;
-  /** 对应 RegimeState.id。 */
-  state: string;
-  /** 还没被后面的数据确认（最后一段常见）。 */
-  estimated?: boolean;
-};
 export type RegimeBandProps = {
   segments: readonly RegimeSegment[];
   states: readonly RegimeState[];

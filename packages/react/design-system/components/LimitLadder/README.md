@@ -171,6 +171,8 @@ export function LimitLadderUsage() {
 
 ## States
 
+- labels.summary 给了 firstBoard / twoPlus / completeness（#433，TSP E08）才多画这三项：首板 = 1 板封住的只数，2 板以上 = 2 板及以上封住的只数，完整度 = 2 到最高板之间有封住的票的档数 ÷（高度 − 1）、高度不到 3 写「—」；炸板、跌停、没涨停的不算宽度（ladderBreadth）。汇总读数多了自动折行。
+- 给了 history（往日的 highest、twoPlus、promoteRate，从旧到新不含今天）：样本够 20 天的那项读数旁写 caption「P87」（historyPercentile），≥ P80 涨色、≤ P20 跌色、中间次要字色，悬停写 labels.percentileTitle(p, n)。不够 20 天不写。
 - 封住：状态标签取涨色（pnl-up，data-updown 互换时跟着换）。
 - 炸板：文字 55% 不透明，胶囊琥珀、全亮。跌停：文字淡显，胶囊跌色。没涨停：文字淡显，胶囊灰。
 - 选中：行底 6.5% 白，左侧 2px 强调条。

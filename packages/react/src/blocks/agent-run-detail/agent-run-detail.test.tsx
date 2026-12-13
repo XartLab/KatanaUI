@@ -63,7 +63,7 @@ const render = (props: Partial<AgentRunDetailProps> = {}) =>
 
 describe('运行详情的纯逻辑', () => {
   it('五种状态各有一个语气，步骤也有', () => {
-    expect(runTone('running')).toBe('accent')
+    expect(runTone('running')).toBe('progress')
     expect(runTone('blocked')).toBe('warn')
     expect(runTone('done')).toBe('ok')
     expect(runTone('paused')).toBe('neutral')

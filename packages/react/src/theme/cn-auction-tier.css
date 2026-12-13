@@ -1,0 +1,18 @@
+/* SPDX-License-Identifier: MIT */
+/* 竞价评分分档药丸（AuctionTierFilter，#434）：药丸是 ChipGroup；前面的强度格是 n 根 3×10 的竖条、间隔 1px，亮的读 --k-content-primary-foreground，暗的读 --k-container-track-background。
+   不按档上红绿：分数高低不是涨跌。选中的药丸跟 ChipGroup 一样换 --seg-on 底，强度格随字色。 */
+.k-cntier-meter {
+  display: inline-flex;
+  gap: 1px;
+  align-items: flex-end;
+  height: 10px;
+}
+.k-cntier-meter i {
+  width: 3px;
+  height: 10px;
+  border-radius: var(--radius-sm);
+  background: var(--k-container-track-background);
+}
+.k-cntier-meter i[data-on] {
+  background: currentColor;
+}

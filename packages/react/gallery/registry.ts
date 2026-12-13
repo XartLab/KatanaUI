@@ -350,6 +350,7 @@ export const PAGES: readonly DocPage[] = [
       },
     ],
     states: [
+      '芯片前的小记号（ChipItem.lead，#434）：强度格、色点这类装饰，读屏不读；标签照旧截断。',
       '未选：3% 白底 7% 白边（同按钮的 actionable）。',
       '选中：实心浅底深字（同分段切换）。',
       '禁用：降到 35% 不透明度。',
@@ -1567,7 +1568,7 @@ export const PAGES: readonly DocPage[] = [
     title: 'LimitLadder 连板天梯（A 股专有）',
     summary:
       'A 股专有件（连板、涨停、炸板是 A 股的概念）。按板位从高到低分层的涨停梯队：顶上一行汇总读数（涨停只数、最高板、整体晋级率），下面按层：层头是粗体板位、只数与晋级率（加 2px 细进度条），层间留白；层里列个股：徽标、代码（主）、名称（次）。炸板、跌停、没涨停的文字淡显，状态胶囊保持全亮。数据与文字都由调用方传，件不认数据集。',
-    exports: ['LimitLadder'],
+    exports: ['LimitLadder', 'ladderBreadth'],
     props: [
       {
         part: 'LimitLadder',
@@ -1608,6 +1609,8 @@ export const PAGES: readonly DocPage[] = [
       },
     ],
     states: [
+      'labels.summary 给了 firstBoard / twoPlus / completeness（#433，TSP E08）才多画这三项：首板 = 1 板封住的只数，2 板以上 = 2 板及以上封住的只数，完整度 = 2 到最高板之间有封住的票的档数 ÷（高度 − 1）、高度不到 3 写「—」；炸板、跌停、没涨停的不算宽度（ladderBreadth）。汇总读数多了自动折行。',
+      '给了 history（往日的 highest、twoPlus、promoteRate，从旧到新不含今天）：样本够 20 天的那项读数旁写 caption「P87」（historyPercentile），≥ P80 涨色、≤ P20 跌色、中间次要字色，悬停写 labels.percentileTitle(p, n)。不够 20 天不写。',
       '封住：状态标签取涨色（pnl-up，data-updown 互换时跟着换）。',
       '炸板：文字 55% 不透明，胶囊琥珀、全亮。跌停：文字淡显，胶囊跌色。没涨停：文字淡显，胶囊灰。',
       '选中：行底 6.5% 白，左侧 2px 强调条。',
@@ -1631,7 +1634,7 @@ export const PAGES: readonly DocPage[] = [
     title: 'SentimentCycle 情绪周期读数（A 股）',
     summary:
       '开盘啦「市场情绪」对照（#11）：左上大号情绪分（28px 600 无衬线、tabular-nums）与昨日差（涨跌 tone）、当前阶段（语气色方块 + 名字）；右上 0–100 刻度仪表（Meter gauge，语气取当前阶段的 tone）；中间近 N 日走势线（ink 主色 1.5px，50 分处一根虚中线），线下叠阶段带与图例（RegimeStrip，阶段色取状态语气 --k-status-*：Graphite 的油画颜料信号色，不用偏艳的类别色；今天的阶段标「当前」）；底下一排小线图（SmallMultiples，同步十字线，每项自己的写法，线与值都是中性前景色，不用品牌橙）。A 股面板在根上设 data-updown="cn"，文档站这一组的演示与组件截图都按 cn（红涨绿跌）。情绪分、阶段的划分与阈值都由调用方算好传，件里不带口径。',
-    exports: ['SentimentCycle'],
+    exports: ['SentimentCycle', 'stageStats'],
     propParts: [
       {
         part: 'SentimentCycle',
@@ -1639,6 +1642,7 @@ export const PAGES: readonly DocPage[] = [
       },
     ],
     states: [
+      'stats（#433，TSP E06 / E07）：阶段名下一行 caption 写 labels.streak（本段第几天）、labels.average（窗口里这阶段几段、平均与最长段长）、本段比平均长时警示色的 labels.overAverage、labels.next 后列往常之后转去的前三个阶段与比例；阶段带图例每项写这阶段占的天数比例（整数，相加 100）。六个阶段与每天落在哪个由调用方判，件不带规则（stageStats）。',
       '图表契约（#291）：走势线可扫读（悬停或 ←→，提示框写日期、情绪分、阶段）；走势线、阶段带与下面那排小线图共用一个十字线（件内自带一个联动组），给了 linkGroup 与 times 就入那个组跟别的图联动，组外的图带来的时刻在走势区左上角写读数。',
       'thresholds 叠在走势线上（如冰点 0–20、过热 80–100 的区间带），中线 50 照旧；情绪分为 NaN 的那天线断开、孤点补圆点。三种状态盖在整块上；不给 emptyText 时没有天照旧写 labels.empty。走势区默认固定高 64px，变矮三档不适用。',
       'fill：放进定高的格子（看板、工作台面板）时传 fill，整块撑满父容器的高，走势区吃掉读数与小线图以外的高（不低于 64px，viewBox 跟着量出来的高走，线宽与阈值文字不拉伸），小线图从 32px 长到 48px；不传照旧是 64px 的小组件。',
@@ -3828,6 +3832,7 @@ export const PAGES: readonly DocPage[] = [
       },
     ],
     states: [
+      'state.level（#433）：给了 0–4 就取情绪温度色带同一档的颜色，盖掉 color 与 tone；sentimentLevelStates 生成五档状态。',
       '图表契约（#291）：linkGroup 只跟随不发布（带上没有扫读）：同组的图在走时，带上画竖线，图例里那一刻所处的状态名加粗；时刻与段同单位（scale 一致）。三种状态盖在带上（14px，一行的矮档）。',
       '图例是状态的高亮开关（onSelect），不是隐去，不换成共用图例；带是类别色块，不设阈值、提示框模式与缺数据画法（没识别出的时段就是没有段，留底色）。',
       '平常：14px 无缝色带，图例里每个状态一个色块加名字。',
@@ -3917,6 +3922,11 @@ export const PAGES: readonly DocPage[] = [
         part: 'CalendarHeatmap',
         note: '日期是不带时区的日历日 YYYY-MM-DD，用 @internationalized/date 的 CalendarDate 算（不碰本地时区）。样式在 theme/calendar-heatmap.css。年视图用的是整年的格子（一周一列），不是 12 个缩小月历（待定：第一版先做整年格子）。',
         rows: [
+          {
+            name: 'view="level" / levelNames / levelShare',
+            type: "'level' / [5 个档名] / { days, label }",
+            desc: '#433：按 day.level（0–4，sentimentLevel 算）着情绪温度同一套五档色（混 40% 格底），休市与 level 为 null 的格不着色；levelNames 画档位图例；levelShare 在下面画近 N 个有档位的交易日（到 today 为止）各档占比条，每档写整数百分比、相加 100。',
+          },
           {
             name: 'loading / loadingText / error / emptyDescription',
             type: 'ChartStatusProps',
@@ -4168,6 +4178,11 @@ export const PAGES: readonly DocPage[] = [
         part: 'SeriesExplorer',
         note: '序列、区间、指标、明细表的列都由调用方传，包里没有文案。点按时间从旧到新，at 是毫秒时间戳（UTC）；区间是最近 N 个日历月。',
         rows: [
+          {
+            name: 'regimes.backdrop',
+            type: 'boolean',
+            desc: '#433：同一份段满高铺在线后面当背景色带（12% 不透明，不接指针），时间轴下的带与图例照旧；情绪档位用 levelSegments(分数, 时间) 与 sentimentLevelStates(档名) 生成。',
+          },
           {
             name: 'loading / error / emptyText / emptyDescription',
             type: 'ChartStatusProps',
@@ -7874,6 +7889,11 @@ export const PAGES: readonly DocPage[] = [
         part: 'RadarChart',
         note: '文字全由 props 传。图是一个 role=group，每根轴一个带整句名的 role=img；窄格的条形读数每行带同一句（读屏可见）。',
         rows: [
+          {
+            name: 'level',
+            type: '0 | 1 | 2 | 3 | 4 | null',
+            desc: '#433 情绪雷达：多边形取 SentimentGauge 色带同一档的颜色，盖掉 tone；配 rings={SENTIMENT_RINGS}（20 / 40 / 60 / 80 / 100）让刻度环就是档边，中心放总分与档名，compare 叠昨日。',
+          },
           {
             name: 'axes',
             type: 'RadarAxis[]',
@@ -12494,7 +12514,7 @@ export const PAGES: readonly DocPage[] = [
       },
     ],
     states: [
-      '催化有内容：一行省略号，悬停写全文与来源；没有：写「—」，悬停写原因。',
+      '催化有内容：一行省略号；悬停或聚焦 300ms 出悬停卡（#434）：全文、来源（ThemeCatalyst.href 给了就是新标签页打开的链接）与时刻（time）；读屏在原位就读到全文与来源。没有：写「—」，悬停写原因。',
       '涨停家数取不到（null）：胶囊与卡脚写「—」，不写 0。',
       '最高板不到两板：不画「n板」胶囊。',
       '没有成员：写「暂无涨停成员」。',
@@ -12517,7 +12537,7 @@ export const PAGES: readonly DocPage[] = [
     cardHeight: 150,
     title: 'MarketPulse 市场全景条',
     summary:
-      '一行横条：上涨占比半圆表盘（中间写百分比，下注「上涨占比」）、五个大数（上涨 / 下跌 / 涨停 / 跌停 / 平盘，涨红跌绿，平盘中性）、大数下两行小字读数（涨停池、昨日口径、成交额与主力净流入），最右嵌涨跌分布柱（DistributionBars）。读数只占三行高（小字最多两行，放不下的收进「+n」点开看全部；容器窄于 900px 分布柱移到第二行最右）；取不到写「—」并可带原因（悬停），不写 0。信息结构取自复盘吧的看盘工作台，样子是 Graphite 的。',
+      '一行横条：上涨占比半圆表盘（BreadthDial：上涨、平盘、下跌三段铺满半圆，#434；中间写百分比，下注「上涨占比」）、五个大数（上涨 / 下跌 / 涨停 / 跌停 / 平盘，涨红跌绿，平盘中性）、大数下两行小字读数（涨停池、昨日口径、成交额与主力净流入），最右嵌涨跌分布柱（DistributionBars）。读数只占三行高（小字最多两行，放不下的收进「+n」点开看全部；容器窄于 900px 分布柱移到第二行最右）；取不到写「—」并可带原因（悬停），不写 0。信息结构取自复盘吧的看盘工作台，样子是 Graphite 的。',
     exports: ['MarketPulse', 'pulseShare', 'dialArc'],
     propParts: [
       { part: 'MarketPulse', note: '渲染一个 div（role=group），不透传别的属性。' },
@@ -12533,6 +12553,8 @@ export const PAGES: readonly DocPage[] = [
       { part: 'dialArc(share)', note: '纯函数：半圆表盘的弧路径（viewBox 100×54）。' },
     ],
     states: [
+      '给了 previous（#433，复盘吧 Z41 的今昨对比）：每个大数下多一行 caption「昨 x」与带号变化量；同一时刻的口径由调用方给（今天 10:30 对昨天 10:30）；变化量不上涨跌色（下跌家数多了不是涨），昨日取不到写「—」、悬停写原因。',
+      'readings 加 avgChange、medianChange（#433，百分数，TSP D05）：带号写两位小数加 %，正涨色负跌色；不给就没有这两项，给 null 写「—」。可用 changeStats 从个股涨跌幅算，停牌不计。',
       '占比由三个家数算；任何一个取不到，表盘不画弧、中间写「—」。也可以直接传 share。',
       '读数取不到：写「—」，悬停写 reason（没给就写默认文案里的说明），不写 0。',
       '主力净流入带正负号，涨色 / 跌色跟 data-updown。',
@@ -12571,6 +12593,7 @@ export const PAGES: readonly DocPage[] = [
       { part: 'snakeRows(stations, perRow)', note: '纯函数：蛇形分行，奇数行 ltr、偶数行 rtl。' },
     ],
     states: [
+      '跟 LimitUpWaterfall 联动（#434）：activeMinute 给了，同一桶（waterfallBucketOf，09:30 前并进 09:30）的站点时间胶囊加一圈描边、垫选中底；指针进站点或焦点进小卡回调 onActiveMinuteChange。',
       '最新在前（默认）：第一行从最新的站开始，箭头指向较新的一侧，行尾写「越来越早」；最早在前时反过来写「越来越晚」。',
       '时段图例带计数（n 站 m 只），按当前筛选算；题材 chip 带票数，点一下筛，再点「全部」恢复。',
       '没有封板时刻、或不在 09:15–15:00 的票不上轴，上面一行字报数。',
@@ -12596,8 +12619,29 @@ export const PAGES: readonly DocPage[] = [
     title: 'SentimentGauge 情绪温度',
     summary:
       '0–100 的读数加五档色带（冰点 / 低迷 / 中性 / 升温 / 高潮，各占 20 分），读数落在哪一档那一档全亮；色带下面是调用方写的口径说明（如「规则评分 · 未历史校准」）；再下面是今昨对比两列（涨停、跌停、封率、开板）。评分怎么算、口径、历史校准都不在包里：分数与说明由调用方给。冰点取跌色、高潮取涨色（跟 data-updown）。',
-    exports: ['SentimentGauge', 'sentimentLevel'],
+    exports: [
+      'SentimentGauge',
+      'sentimentLevel',
+      'sentimentLevelRange',
+      'sentimentLevelStates',
+      'levelSegments',
+      'levelShares',
+      'sharesOfLevels',
+      'wholePercents',
+      'historyPercentile',
+      'signedChange',
+      'deltaText',
+      'deltaTone',
+      'changeStats',
+      'SENTIMENT_EDGES',
+      'SENTIMENT_RINGS',
+      'PERCENTILE_MIN_SAMPLES',
+    ],
     propParts: [
+      {
+        part: 'sentiment-levels（#433）',
+        note: '纯函数，五档共用：sentimentLevelRange(档) 是 [from, to)；levelSegments(分数, 时间) 并出档位段（缺分数的天不出段）；levelShares / sharesOfLevels 近 N 天各档计数与整数占比（最大余数法，相加 100）；sentimentLevelStates(档名, 占比) 是 RegimeStrip 的五个状态；historyPercentile(值, 往日) 是 ≤ 它的往日占比取整、不足 20 天给 null（口径照 TSP pctRank）；changeStats 是平均与中位涨跌（停牌不计）。',
+      },
       { part: 'SentimentGauge', note: '渲染一个 section，不透传别的属性。' },
       { part: 'SentimentPastDay', note: '往日一天：label（悬停写的日期）、score（0–100，null 不画）。' },
       { part: 'SentimentReadout', note: '一个小读数：id、label、value（写好的数）、可选 unit 与 tone（up / down）。' },
@@ -12608,6 +12652,8 @@ export const PAGES: readonly DocPage[] = [
       { part: 'sentimentLevel(score)', note: '纯函数：档位 0–4，每档 20 分；取不到是 null。' },
     ],
     states: [
+      '小读数给了 previous / change（#433）：数下面一行 caption 写「昨日 x」与带号变化量，change.value 正涨色、负跌色、零与 null 不上色；变化量用 signedChange、deltaText 算（减号 U+2212，零不带号）。',
+      '情绪雷达（#433）：RadarChart 传 level={sentimentLevel(总分)} 与 rings={SENTIMENT_RINGS}，多边形取色带同一档的颜色、刻度环就是档边 20 / 40 / 60 / 80 / 100；见 RadarChart 页。',
       '有评分：读数、档名、色带当前档全亮、标记落在分数位置。',
       '评分取不到：读数写「—」，不画标记、没有当前档，悬停写 reason，不写 0。',
       '给了 basis 才有口径说明；给了 today 或 yesterday 才有今昨对比，缺的格写「—」。',
@@ -12628,7 +12674,17 @@ export const PAGES: readonly DocPage[] = [
     title: 'SeatTable 龙虎榜席位',
     summary:
       '一只票上榜当日的买入前五与卖出前五席位，左右并排（容器窄于 560px 上下排）：每行名次、席位名、游资标签（调用方给）、买入额、卖出额、净额（万 / 亿写法，净额正涨负跌跟 data-updown），每侧一行合计，表下一行写买入合计与卖出合计之差。席位清单与金额由调用方给，件只按买入额 / 卖出额取前几名（默认 5）、算净额与合计；取不到写「—」，不写 0。多只票上榜的横向总览用 NetBuyBar。',
-    exports: ['SeatTable', 'rankSeats', 'seatNet', 'seatTotal', 'amountTone'],
+    exports: [
+      'SeatTable',
+      'rankSeats',
+      'seatNet',
+      'seatTotal',
+      'amountTone',
+      'seatTagOf',
+      'seatTagKinds',
+      'seatKindNet',
+      'SEAT_TAG_KINDS',
+    ],
     propParts: [
       { part: 'SeatTable', note: '渲染一个 section，每侧一张 table；不透传别的属性。' },
       { part: 'Seat', note: '一个席位：name、可选 tag（游资标签）、buy 与 sell（元，取不到是 null）。' },
@@ -12639,6 +12695,13 @@ export const PAGES: readonly DocPage[] = [
       { part: 'seatNet(seat)', note: '纯函数：买入 − 卖出；任一方取不到是 null。' },
       { part: 'seatTotal(seats, field)', note: '纯函数：一列的合计，只加有的，全取不到是 null。' },
       { part: 'amountTone(value)', note: '纯函数：正 up、负 down、零或取不到 flat。' },
+      {
+        part: 'seatTagOf(seat, tags)',
+        note: '纯函数（#435）：席位的标签，表里优先，其次席位自带的 tag 当游资；都没有 null。',
+      },
+      { part: 'seatTagKinds(seats, tags)', note: '纯函数：出现过的类别与席位数，固定次序，同名两侧上榜只算一次。' },
+      { part: 'seatKindNet(seats, kind, tags)', note: '纯函数：某类席位去重后净额之和，全取不到 null。' },
+      { part: 'SEAT_TAG_KINDS', note: '类别的固定次序：游资、机构、北向、量化、其他。' },
     ],
     states: [
       '默认：买入前五、卖出前五各一张表，买入侧突出买入列，卖出侧突出卖出列；净额正涨负跌。',
@@ -12665,6 +12728,7 @@ export const PAGES: readonly DocPage[] = [
     exports: [
       'AuctionStep',
       'AuctionStepSpark',
+      'sampleSteps',
       'auctionSteps',
       'auctionSummary',
       'auctionX',
@@ -12677,7 +12741,14 @@ export const PAGES: readonly DocPage[] = [
     ],
     propParts: [
       { part: 'AuctionStep', note: '渲染一个 figure（role=img），不透传别的属性。' },
-      { part: 'AuctionStepSpark', note: '迷你台阶：一个 16px 高的 svg，只画线；画不出时写「—」。' },
+      {
+        part: 'AuctionStepSpark',
+        note: '迷你台阶：一个 16px 高的 svg，只画线；画不出时写「—」。逐笔数据按像素采样（sampleSteps，#434）。',
+      },
+      {
+        part: 'sampleSteps(steps, columns)',
+        note: '纯函数：每个横向像素留首、最低、最高、末四个点（按次序去重），首末点与全局极值都在；点数不多于 2 × 列数时原样返回。性质测试守着。',
+      },
       { part: 'AuctionPoint', note: '一个竞价点：time、price、可选 volume；价取不到的点丢掉。' },
       { part: 'auctionSteps(points)', note: '纯函数：丢掉不在 09:15–09:25、价取不到的点，按时刻排序。' },
       {
@@ -13099,6 +13170,152 @@ export const PAGES: readonly DocPage[] = [
       ['Shift + ← / →', '一次三格'],
       ['Home / End', '到最早 / 最晚一分钟'],
       ['Esc', '清掉十字光标'],
+    ],
+  },
+  {
+    id: 'breadth-dial',
+    group: 'cn',
+    cardHeight: 170,
+    title: 'BreadthDial 上涨占比表盘',
+    summary:
+      '上涨、平盘、下跌三段首尾相接铺满一个半圆（默认，96px 宽）或整环（shape="ring"，96px 见方），上涨从起点（半圆左端、整环正上方）开始，中间大数是上涨占比（一位小数）。弧 7px 平头，段间 1° 的缝从段里扣、不挪段的起止；上涨 --pnl-up、下跌 --pnl-down（跟 data-updown 换红绿），平盘中性色，底轨是轨道色。showCounts 在下面写三个家数（带色点）。MarketPulse 的表盘就是它。功能取自复盘吧看盘工作台首屏（只看功能，#434），样子是我们的。行情面：数变了直接画新弧，不加动效。',
+    exports: ['BreadthDial', 'breadthSegments', 'breadthArc', 'breadthPoint', 'breadthPercent', 'BREADTH_ORDER'],
+    propParts: [
+      { part: 'BreadthDial', note: '渲染一个 div（role=img），读屏名是占比与三个家数。' },
+      { part: 'BreadthCounts', note: '{ rising, flat, falling }：各自是数或 { value, reason }。' },
+      {
+        part: 'breadthSegments(counts)',
+        note: '纯函数：三段的比例区间（首尾相接、铺满 [0,1]、长度正比于家数）与上涨占比；任何一个取不到、为负或总数为 0 → 没有段、占比 null。性质测试守着。',
+      },
+      {
+        part: 'breadthArc(from, to, shape, gap)',
+        note: '纯函数：一段弧的 path；段比两道缝还短就返回空串不画；整环满一圈拆成两个半弧。',
+      },
+    ],
+    states: [
+      '三段：家数为 0 的段不画（缝也不留）；只有一段时不扣缝，画满。',
+      '取不到（任何一个家数是 null 或带原因）：只剩底轨，中间写「—」，悬停写原因。',
+      'share 可以盖掉中间的数（比如调用方另有口径），三段照旧按家数画。',
+    ],
+    donts: [
+      '不要拿它画别的占比（仓位、胜率）：三段的颜色是涨 / 平 / 跌。',
+      '不要给弧加过渡动画：行情面一秒刷几次，弧跟着跳就是对的。',
+      '不要在包里算家数：调用方给。',
+    ],
+    composition: 'BreadthDial\n  表盘（底轨 · 上涨 / 平盘 / 下跌三段 · 中间占比 · 说明）\n  三个家数（可选）',
+    keys: [],
+  },
+  {
+    id: 'limit-up-waterfall',
+    group: 'cn',
+    cardHeight: 300,
+    title: 'LimitUpWaterfall 涨停瀑布图',
+    summary:
+      '按分钟累计涨停家数（含炸板回落）：横轴 09:30–15:00（午休压成一道缝，同 IntradaySeries），每个有事件的分钟一根浮柱——从上一分钟的在板家数起，封板往上加（涨色），炸板往下落（跌色）——台阶线连着每分钟收尾时的在板家数，给了 now 一直画到现在。每只票一个状态机：重复的封板、没封过的炸板不计，在板数永远 ≥ 0；09:30 前的竞价封板并进 09:30，午休里的时刻并进 11:30，时刻写错或不在交易时间内的丢掉并在读数行报数。跟 LimitUpTimeline 联动：activeMinute（自 0 点起的分钟数）两边共用，悬停或聚焦后 ← → 走桶会回调。图表契约：加载 / 空 / 出错盖在绘图区上，变矮三档（compact 藏图例、minimal 再藏轴与读数），图例三项可点显隐。功能取自复盘吧看盘工作台的涨停瀑布图（只看功能，#434），样子是我们的。',
+    exports: ['LimitUpWaterfall', 'limitUpWaterfall', 'waterfallBucketOf', 'waterfallLevelPath', 'nearestBucket'],
+    propParts: [
+      {
+        part: 'LimitUpWaterfall',
+        note: 'events 是 { code, time, kind: seal | break }[]（回封写 seal），次序随意；另有图表契约的 loading / emptyText / error。',
+      },
+      {
+        part: 'limitUpWaterfall(events)',
+        note: '纯函数：桶（before / sealed / broken / after / top）、收尾在板数、峰值、计入与不计的次数。性质测试守着逐桶守恒（after = before + 封 − 炸，下一桶接上一桶）与收尾 = 独立数出的在板票数。',
+      },
+      { part: 'waterfallBucketOf(minutes)', note: '纯函数：时刻归到哪一桶；LimitUpTimeline 的联动高亮也用它。' },
+    ],
+    states: [
+      '悬停一桶：画一根十字竖线，下面一行读数「10:14 封板 +3 炸板 −1 在板 28」；同一分钟在 LimitUpTimeline 里的站点描边。',
+      '空列表：盖空态（默认文字「暂无涨停」，emptyText 可换）；出错盖出错，不画柱。',
+      '丢掉的事件（时刻写错、早于 09:15、晚于 15:00）：读数行右边写「n 条事件时刻取不到，没上轴」。',
+      '变矮：外框 < 160px 藏图例，< 50px 只剩柱与台阶线。',
+    ],
+    donts: [
+      '不要把它当成封板时刻的列表：每只票在哪一分钟封的看 LimitUpTimeline。',
+      '不要给柱子加进场动画：盘中一分钟来几次新事件。',
+      '不要在包里取涨停池：事件由调用方从自己的涨停池里拿。',
+    ],
+    composition:
+      'LimitUpWaterfall\n  标题行（标题 · 汇总 · 图例）\n  绘图区（网格 · 午休缝 · 封板柱 / 炸板柱 · 在板台阶线 · 十字竖线 · 纵轴字）\n  时间轴\n  读数行',
+    keys: [
+      ['← / →', '走到前一桶 / 后一桶（没选中时先落到最晚一桶）'],
+      ['Shift + ← / →', '一次三桶'],
+      ['Home / End', '最早 / 最晚一桶'],
+      ['Esc', '清掉'],
+    ],
+  },
+  {
+    id: 'turnover-forecast',
+    group: 'cn',
+    cardHeight: 150,
+    title: 'TurnoverForecast 预测成交读数',
+    summary:
+      '两市成交额今天对昨天同一时刻，外推全天：左边大数是今日已成交（万 / 亿 / 万亿，formatCnAmount），下面「较昨日同时刻 +12.3% · +1,234.56亿」（多涨色、少跌色）；右边预测全天与昨日全天，一根进度条（已成交 ÷ 预测，竖刻度是昨日全天）；最下一行写用了哪种外推与截至时刻。口径（#434 定）：有昨日数时用同时刻比法（预测 = 昨日全天 × 今 ÷ 昨同刻，日内成交是 U 形，按同一时刻比早盘不会被放大）；没有时退到时间比法（今 ÷ 已走过的交易时间比例，早盘偏高，件上写明）；09:30 前没有预测，15:00 起预测就是今日成交。功能取自复盘吧看盘工作台首屏的「两市成交额 / 预测成交」（只看功能，它没写口径）。',
+    exports: ['TurnoverForecast', 'turnoverForecast', 'sessionProgress'],
+    propParts: [
+      {
+        part: 'TurnoverForecast',
+        note: 'today、yesterdaySameTime、yesterdayTotal（元）、time（「10:42」）、minElapsed（时间比法至少走过几分钟，默认 5）。',
+      },
+      {
+        part: 'turnoverForecast(input)',
+        note: '纯函数：forecast、ratio（今 ÷ 昨同刻）、diff、method（sameTime / elapsed / closed）、progress。性质测试守着：同时刻比法对今日成交线性、比 = 1 时预测 = 昨日全天、预测不小于今日、收盘后预测 = 今日。',
+      },
+      { part: 'sessionProgress(time)', note: '纯函数：已走过的交易时间占全天的比例（午休不走）。' },
+    ],
+    states: [
+      '没有昨日数：时间比法，脚注写「按时间比例外推（早盘偏高）」；不到 5 个交易分钟不外推。',
+      '开盘前：没有预测，写「—」；比与差照算（昨同刻是 0 时比写「—」）。',
+      '昨日同一时刻比昨日全天还大（数据错了）：不外推。',
+      '今日取不到：全写「—」，脚注「暂无数据」。',
+    ],
+    donts: ['不要拿它预测个股成交：口径是两市合计的日内形状。', '不要给大数加滚动动效：行情面。'],
+    composition:
+      'TurnoverForecast\n  今日已成交（大数 · 较昨日同时刻 % 与差额）\n  预测全天（数 · 昨日全天 · 进度条）\n  脚注（外推方法 · 截至时刻）',
+    keys: [],
+  },
+  {
+    id: 'auction-tier-filter',
+    group: 'cn',
+    cardHeight: 380,
+    title: 'AuctionTierFilter 竞价评分分档',
+    summary:
+      '竞价评分分档的药丸：一档一个（从高到低，常见五档），写档名与只数，前面一个强度格（几格亮就是第几档，最高档全亮），多选，点了按档筛竞价表；没落档的（未评分）给了 none 就多一个药丸。就是 ChipGroup（同一套按下态、方向键、超长截断），加了 lead。档名、下限、每行的分数都由调用方给，包里不带评分算法；分档与计数用纯函数 auctionTierOf / auctionTierCounts / filterByTier。竞价表本身是 DataGrid：auctionStep 列是迷你台阶（逐笔按像素采样，sampleSteps），点行看大图用 onOpen 加 renderSubRow 展开 AuctionStep。功能取自复盘吧「竞价牛」的信号分档与「全市场竞价强度」的竞价走势列（只看功能，#434）。',
+    exports: [
+      'AuctionTierFilter',
+      'auctionTierOf',
+      'auctionTierCounts',
+      'filterByTier',
+      'auctionTierLevel',
+      'AUCTION_TIER_NONE',
+    ],
+    propParts: [
+      {
+        part: 'AuctionTierFilter',
+        note: 'tiers（{ key, label, min }[]）、counts（每档只数）、none（未评分只数，可选）、value / onValueChange（受控）。',
+      },
+      {
+        part: 'auctionTierOf(score, tiers)',
+        note: '纯函数：从高到低找第一个 min ≤ 分数的档；分数取不到或比最低档还低是 null（不硬塞进最低档）。性质测试守着：落档唯一、单调、计数是一个划分。',
+      },
+      {
+        part: 'auctionTierCounts / filterByTier',
+        note: '纯函数：每档几只加没落档的；按选中的档筛（没选是全部），保持原次序。',
+      },
+    ],
+    states: [
+      '没选是全部；选了几档只留那几档的行；清除钮（「全部」）一次清空。',
+      '档名超长：药丸最宽 16em，省略号截断，全名在 title 与读屏名里；只数不缩。',
+      '某档 0 只：照样显示（写 0），可以选，选了表是空的。',
+    ],
+    donts: [
+      '不要按档上红绿：分数高低不是涨跌，强度格只用明暗。',
+      '不要在包里算竞价评分：口径由调用方定并写在自己的页上（复盘吧也写「规则评分 · 未历史校准」）。',
+    ],
+    composition: 'AuctionTierFilter（ChipGroup）\n  药丸 × 档数（强度格 · 档名 · 只数）\n  未评分（可选）\n  清除钮',
+    keys: [
+      ['← / →', '在药丸间走'],
+      ['Enter / Space', '选中 / 取消这一档'],
     ],
   },
   {

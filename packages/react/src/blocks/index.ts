@@ -54,6 +54,7 @@ export {
   type ColumnSet,
 } from './data-grid/column-picker.tsx'
 export { ColumnSetTabs, type ColumnSetTabsProps } from './data-grid/column-set-tabs.tsx'
+export type { GridCardsContext, GridView, GridViewLabels } from './data-grid/grid-view.tsx'
 export { useRowOrder, type RowOrder, type UseRowOrderOptions } from './data-grid/use-row-order.ts'
 export {
   applyRowOrder,
@@ -390,6 +391,7 @@ export {
   type SentimentMetric,
   type SentimentStage,
 } from './sentiment-cycle/sentiment-cycle.tsx'
+export { stageStats, type StageStats } from './sentiment-cycle/sentiment-model.ts'
 export {
   ReasonGroupList,
   type ReasonGroup,
@@ -719,6 +721,7 @@ export {
   runStepTone,
   runTimeLine,
   type RunHeadingLevel,
+  type RunTone,
   type RunDetailAction,
   type RunDetailSection,
   type RunDetailStatus,

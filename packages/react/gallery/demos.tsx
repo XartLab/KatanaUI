@@ -236,6 +236,15 @@ import {
 } from './pages/distribution.tsx'
 import { RadarChartDemo } from './pages/radar.tsx'
 import {
+  CycleStatsDemo,
+  GaugePreviousDemo,
+  LadderBreadthDemo,
+  LevelCalendarDemo,
+  LevelTimelineDemo,
+  PulsePreviousDemo,
+  SentimentRadarDemo,
+} from './pages/ashare-sentiment.tsx'
+import {
   CheckboxGroupDemo,
   InputGroupDemo,
   MorphIconDemo,
@@ -385,6 +394,12 @@ import {
 import { AuctionBarCellDemo, RangeScrubberDemo, ThresholdGapDemo } from './pages/cn-batch3.tsx'
 import { GroupedTableDemo, IntradaySeriesDemo, MatrixHeatDemo, PercentileBandDemo } from './pages/cn-batch4.tsx'
 import {
+  AuctionTierFilterDemo,
+  BreadthDialDemo,
+  LimitUpWaterfallDemo,
+  TurnoverForecastDemo,
+} from './pages/cn-first-screen.tsx'
+import {
   CalendarDemo,
   CardDemo,
   LinkDemo,
@@ -487,11 +502,17 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
   'limit-ladder': () => (
     <>
       <LimitLadderDemo />
+      <LadderBreadthDemo />
       <LimitLadderContract />
     </>
   ),
   'theme-heat-matrix': ThemeHeatMatrixDemo,
-  'sentiment-cycle': SentimentCycleDemo,
+  'sentiment-cycle': () => (
+    <>
+      <SentimentCycleDemo />
+      <CycleStatsDemo />
+    </>
+  ),
   'reason-group-list': ReasonGroupListDemo,
   'board-strength-rank': BoardStrengthRankDemo,
   'net-buy-bar': NetBuyBarDemo,
@@ -529,9 +550,19 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
   'limit-status': LimitStatusDemo,
   'board-mark': BoardMarkDemo,
   'theme-card': ThemeCardDemo,
-  'market-pulse': MarketPulseDemo,
+  'market-pulse': () => (
+    <>
+      <MarketPulseDemo />
+      <PulsePreviousDemo />
+    </>
+  ),
   'limit-up-timeline': LimitUpTimelineDemo,
-  'sentiment-gauge': SentimentGaugeDemo,
+  'sentiment-gauge': () => (
+    <>
+      <SentimentGaugeDemo />
+      <GaugePreviousDemo />
+    </>
+  ),
   'seat-table': SeatTableDemo,
   'auction-step': AuctionStepDemo,
   'trading-date-picker': TradingDatePickerDemo,
@@ -540,6 +571,10 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
   'auction-bar-cell': AuctionBarCellDemo,
   'threshold-gap': ThresholdGapDemo,
   'intraday-series': IntradaySeriesDemo,
+  'breadth-dial': BreadthDialDemo,
+  'limit-up-waterfall': LimitUpWaterfallDemo,
+  'turnover-forecast': TurnoverForecastDemo,
+  'auction-tier-filter': AuctionTierFilterDemo,
   'grouped-table': GroupedTableDemo,
   'matrix-heat': MatrixHeatDemo,
   'percentile-band': PercentileBandDemo,
@@ -693,10 +728,20 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
   'brush-chart': BrushChartDemo,
   'attribution-bars': AttributionBarsDemo,
   'equity-curve': EquityCurveDemo,
-  'calendar-heatmap': CalendarHeatmapDemo,
+  'calendar-heatmap': () => (
+    <>
+      <CalendarHeatmapDemo />
+      <LevelCalendarDemo />
+    </>
+  ),
   'horizon-chart': HorizonChartDemo,
   'small-multiples': SmallMultiplesDemo,
-  'series-explorer': SeriesExplorerDemo,
+  'series-explorer': () => (
+    <>
+      <SeriesExplorerDemo />
+      <LevelTimelineDemo />
+    </>
+  ),
   sparkline: () => (
     <>
       <SparklineDemo />
@@ -746,7 +791,12 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
   ridgeline: RidgelineDemo,
   'quantile-layers': QuantileLayersDemo,
   'slope-chart': SlopeChartDemo,
-  'radar-chart': RadarChartDemo,
+  'radar-chart': () => (
+    <>
+      <RadarChartDemo />
+      <SentimentRadarDemo />
+    </>
+  ),
   'connected-scatter': ConnectedScatterDemo,
   'symbol-galaxy': SymbolGalaxyDemo,
   'status-bar': StatusBarDemo,

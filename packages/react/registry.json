@@ -164,9 +164,19 @@
           "target": "~/src/katana/ui/theme/cn-auction-bar.css"
         },
         {
+          "path": "src/theme/cn-auction-tier.css",
+          "type": "registry:file",
+          "target": "~/src/katana/ui/theme/cn-auction-tier.css"
+        },
+        {
           "path": "src/theme/cn-auction.css",
           "type": "registry:file",
           "target": "~/src/katana/ui/theme/cn-auction.css"
+        },
+        {
+          "path": "src/theme/cn-breadth.css",
+          "type": "registry:file",
+          "target": "~/src/katana/ui/theme/cn-breadth.css"
         },
         {
           "path": "src/theme/cn-date.css",
@@ -227,6 +237,16 @@
           "path": "src/theme/cn-timeline.css",
           "type": "registry:file",
           "target": "~/src/katana/ui/theme/cn-timeline.css"
+        },
+        {
+          "path": "src/theme/cn-turnover.css",
+          "type": "registry:file",
+          "target": "~/src/katana/ui/theme/cn-turnover.css"
+        },
+        {
+          "path": "src/theme/cn-waterfall.css",
+          "type": "registry:file",
+          "target": "~/src/katana/ui/theme/cn-waterfall.css"
         },
         {
           "path": "src/theme/cn.css",
@@ -8694,6 +8714,7 @@
         "@katana/calendar-model",
         "@katana/chart-kit",
         "@katana/cn",
+        "@katana/cn-sentiment-levels",
         "@katana/num"
       ],
       "files": [
@@ -9141,6 +9162,22 @@
       ]
     },
     {
+      "name": "limit-ladder-model",
+      "type": "registry:component",
+      "title": "Limit Ladder Model",
+      "description": "A 股专有件（连板、涨停、炸板是 A 股的概念）。按板位从高到低分层的涨停梯队：顶上一行汇总读数（涨停只数、最高板、整体晋级率），下面按层：层头是粗体板位、只数与晋级率（加 2px 细进度条），层间留白；层里列个股：徽标、代码（主）、名称（次）。炸板、跌停、没涨停的文字淡显，状态胶囊保持全亮。数据与文字都由调用方传，件不认数据集。",
+      "registryDependencies": [
+        "@katana/limit-ladder"
+      ],
+      "files": [
+        {
+          "path": "src/quant/limit-ladder-model.ts",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/quant/limit-ladder-model.ts"
+        }
+      ]
+    },
+    {
       "name": "limit-ladder",
       "type": "registry:component",
       "title": "Limit Ladder",
@@ -9150,6 +9187,8 @@
         "@katana/change-text",
         "@katana/chart-kit",
         "@katana/cn",
+        "@katana/cn-sentiment-levels",
+        "@katana/limit-ladder-model",
         "@katana/live",
         "@katana/rolling-text",
         "@katana/row-actions",
@@ -10059,6 +10098,38 @@
       ]
     },
     {
+      "name": "cn-auction-tier-filter",
+      "type": "registry:component",
+      "title": "Cn Auction Tier Filter",
+      "description": "竞价评分分档的药丸：一档一个（从高到低，常见五档），写档名与只数，前面一个强度格（几格亮就是第几档，最高档全亮），多选，点了按档筛竞价表；没落档的（未评分）给了 none 就多一个药丸。就是 ChipGroup（同一套按下态、方向键、超长截断），加了 lead。档名、下限、每行的分数都由调用方给，包里不带评分算法；分档与计数用纯函数 auctionTierOf / auctionTierCounts / filterByTier。竞价表本身是 DataGrid：auctionStep 列是迷你台阶（逐笔按像素采样，sampleSteps），点行看大图用 onOpen 加 renderSubRow 展开 AuctionStep。功能取自复盘吧「竞价牛」的信号分档与「全市场竞价强度」的竞价走势列（只看功能，#434）。",
+      "registryDependencies": [
+        "@katana/chip-group",
+        "@katana/cn",
+        "@katana/cn-auction-tier-model",
+        "@katana/cn-labels"
+      ],
+      "files": [
+        {
+          "path": "src/cn/auction-tier-filter.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/cn/auction-tier-filter.tsx"
+        }
+      ]
+    },
+    {
+      "name": "cn-auction-tier-model",
+      "type": "registry:lib",
+      "title": "Cn Auction Tier Model",
+      "description": "竞价评分分档的药丸：一档一个（从高到低，常见五档），写档名与只数，前面一个强度格（几格亮就是第几档，最高档全亮），多选，点了按档筛竞价表；没落档的（未评分）给了 none 就多一个药丸。就是 ChipGroup（同一套按下态、方向键、超长截断），加了 lead。档名、下限、每行的分数都由调用方给，包里不带评分算法；分档与计数用纯函数 auctionTierOf / auctionTierCounts / filterByTier。竞价表本身是 DataGrid：auctionStep 列是迷你台阶（逐笔按像素采样，sampleSteps），点行看大图用 onOpen 加 renderSubRow 展开 AuctionStep。功能取自复盘吧「竞价牛」的信号分档与「全市场竞价强度」的竞价走势列（只看功能，#434）。",
+      "files": [
+        {
+          "path": "src/cn/auction-tier-model.ts",
+          "type": "registry:lib",
+          "target": "~/src/katana/ui/cn/auction-tier-model.ts"
+        }
+      ]
+    },
+    {
       "name": "cn-badge-model",
       "type": "registry:lib",
       "title": "Cn Badge Model",
@@ -10091,6 +10162,41 @@
           "path": "src/cn/board-mark.tsx",
           "type": "registry:component",
           "target": "~/src/katana/ui/cn/board-mark.tsx"
+        }
+      ]
+    },
+    {
+      "name": "cn-breadth-dial",
+      "type": "registry:component",
+      "title": "Cn Breadth Dial",
+      "description": "上涨、平盘、下跌三段首尾相接铺满一个半圆（默认，96px 宽）或整环（shape=\"ring\"，96px 见方），上涨从起点（半圆左端、整环正上方）开始，中间大数是上涨占比（一位小数）。弧 7px 平头，段间 1° 的缝从段里扣、不挪段的起止；上涨 --pnl-up、下跌 --pnl-down（跟 data-updown 换红绿），平盘中性色，底轨是轨道色。showCounts 在下面写三个家数（带色点）。MarketPulse 的表盘就是它。功能取自复盘吧看盘工作台首屏（只看功能，#434），样子是我们的。行情面：数变了直接画新弧，不加动效。",
+      "registryDependencies": [
+        "@katana/cn",
+        "@katana/cn-breadth-model",
+        "@katana/cn-labels",
+        "@katana/cn-value"
+      ],
+      "files": [
+        {
+          "path": "src/cn/breadth-dial.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/cn/breadth-dial.tsx"
+        }
+      ]
+    },
+    {
+      "name": "cn-breadth-model",
+      "type": "registry:lib",
+      "title": "Cn Breadth Model",
+      "description": "上涨、平盘、下跌三段首尾相接铺满一个半圆（默认，96px 宽）或整环（shape=\"ring\"，96px 见方），上涨从起点（半圆左端、整环正上方）开始，中间大数是上涨占比（一位小数）。弧 7px 平头，段间 1° 的缝从段里扣、不挪段的起止；上涨 --pnl-up、下跌 --pnl-down（跟 data-updown 换红绿），平盘中性色，底轨是轨道色。showCounts 在下面写三个家数（带色点）。MarketPulse 的表盘就是它。功能取自复盘吧看盘工作台首屏（只看功能，#434），样子是我们的。行情面：数变了直接画新弧，不加动效。",
+      "registryDependencies": [
+        "@katana/cn-value"
+      ],
+      "files": [
+        {
+          "path": "src/cn/breadth-model.ts",
+          "type": "registry:lib",
+          "target": "~/src/katana/ui/cn/breadth-model.ts"
         }
       ]
     },
@@ -10190,6 +10296,7 @@
       "title": "Cn Labels",
       "description": "A 股件包的第 0 层（纯函数，不带 React）：formatCnAmount 把金额写成万 / 亿；时段轴认 09:15–09:25 竞价、09:30–11:30、13:00–15:00，午休与 09:25–09:30 不占宽度；cnLabelsZh 是随包的简体中文默认文案，可以整份换；取不到的数写「—」并可带原因（readCnValue）。不带数据源与交易日历数据。DataGrid 的列类型 cnAmount 用 formatCnAmount 写金额（靠右、按数排序；format.cnAmount.signed 为真时正数涨色、负数跌色，用于净流入）。",
       "registryDependencies": [
+        "@katana/cn-seat-model",
         "@katana/cn-session",
         "@katana/cn-threshold-gap-model"
       ],
@@ -10230,6 +10337,7 @@
         "@katana/cn-board-mark",
         "@katana/cn-format",
         "@katana/cn-labels",
+        "@katana/cn-limit-up-waterfall-model",
         "@katana/cn-session",
         "@katana/cn-streak-badge",
         "@katana/cn-timeline-model",
@@ -10245,14 +10353,56 @@
       ]
     },
     {
+      "name": "cn-limit-up-waterfall-model",
+      "type": "registry:lib",
+      "title": "Cn Limit Up Waterfall Model",
+      "description": "按分钟累计涨停家数（含炸板回落）：横轴 09:30–15:00（午休压成一道缝，同 IntradaySeries），每个有事件的分钟一根浮柱——从上一分钟的在板家数起，封板往上加（涨色），炸板往下落（跌色）——台阶线连着每分钟收尾时的在板家数，给了 now 一直画到现在。每只票一个状态机：重复的封板、没封过的炸板不计，在板数永远 ≥ 0；09:30 前的竞价封板并进 09:30，午休里的时刻并进 11:30，时刻写错或不在交易时间内的丢掉并在读数行报数。跟 LimitUpTimeline 联动：activeMinute（自 0 点起的分钟数）两边共用，悬停或聚焦后 ← → 走桶会回调。图表契约：加载 / 空 / 出错盖在绘图区上，变矮三档（compact 藏图例、minimal 再藏轴与读数），图例三项可点显隐。功能取自复盘吧看盘工作台的涨停瀑布图（只看功能，#434），样子是我们的。",
+      "registryDependencies": [
+        "@katana/cn-intraday-series-model",
+        "@katana/cn-session"
+      ],
+      "files": [
+        {
+          "path": "src/cn/limit-up-waterfall-model.ts",
+          "type": "registry:lib",
+          "target": "~/src/katana/ui/cn/limit-up-waterfall-model.ts"
+        }
+      ]
+    },
+    {
+      "name": "cn-limit-up-waterfall",
+      "type": "registry:component",
+      "title": "Cn Limit Up Waterfall",
+      "description": "按分钟累计涨停家数（含炸板回落）：横轴 09:30–15:00（午休压成一道缝，同 IntradaySeries），每个有事件的分钟一根浮柱——从上一分钟的在板家数起，封板往上加（涨色），炸板往下落（跌色）——台阶线连着每分钟收尾时的在板家数，给了 now 一直画到现在。每只票一个状态机：重复的封板、没封过的炸板不计，在板数永远 ≥ 0；09:30 前的竞价封板并进 09:30，午休里的时刻并进 11:30，时刻写错或不在交易时间内的丢掉并在读数行报数。跟 LimitUpTimeline 联动：activeMinute（自 0 点起的分钟数）两边共用，悬停或聚焦后 ← → 走桶会回调。图表契约：加载 / 空 / 出错盖在绘图区上，变矮三档（compact 藏图例、minimal 再藏轴与读数），图例三项可点显隐。功能取自复盘吧看盘工作台的涨停瀑布图（只看功能，#434），样子是我们的。",
+      "registryDependencies": [
+        "@katana/chart-kit",
+        "@katana/cn",
+        "@katana/cn-intraday-series-model",
+        "@katana/cn-labels",
+        "@katana/cn-limit-up-waterfall-model",
+        "@katana/cn-session",
+        "@katana/series-geometry",
+        "@katana/use-scrubber"
+      ],
+      "files": [
+        {
+          "path": "src/cn/limit-up-waterfall.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/cn/limit-up-waterfall.tsx"
+        }
+      ]
+    },
+    {
       "name": "cn-market-pulse",
       "type": "registry:component",
       "title": "Cn Market Pulse",
-      "description": "一行横条：上涨占比半圆表盘（中间写百分比，下注「上涨占比」）、五个大数（上涨 / 下跌 / 涨停 / 跌停 / 平盘，涨红跌绿，平盘中性）、大数下两行小字读数（涨停池、昨日口径、成交额与主力净流入），最右嵌涨跌分布柱（DistributionBars）。读数只占三行高（小字最多两行，放不下的收进「+n」点开看全部；容器窄于 900px 分布柱移到第二行最右）；取不到写「—」并可带原因（悬停），不写 0。信息结构取自复盘吧的看盘工作台，样子是 Graphite 的。",
+      "description": "一行横条：上涨占比半圆表盘（BreadthDial：上涨、平盘、下跌三段铺满半圆，#434；中间写百分比，下注「上涨占比」）、五个大数（上涨 / 下跌 / 涨停 / 跌停 / 平盘，涨红跌绿，平盘中性）、大数下两行小字读数（涨停池、昨日口径、成交额与主力净流入），最右嵌涨跌分布柱（DistributionBars）。读数只占三行高（小字最多两行，放不下的收进「+n」点开看全部；容器窄于 900px 分布柱移到第二行最右）；取不到写「—」并可带原因（悬停），不写 0。信息结构取自复盘吧的看盘工作台，样子是 Graphite 的。",
       "registryDependencies": [
         "@katana/cn",
+        "@katana/cn-breadth-dial",
         "@katana/cn-format",
         "@katana/cn-labels",
+        "@katana/cn-sentiment-levels",
         "@katana/cn-value",
         "@katana/distribution-bars",
         "@katana/popover"
@@ -10392,6 +10542,7 @@
       "title": "Cn Seat Table",
       "description": "一只票上榜当日的买入前五与卖出前五席位，左右并排（容器窄于 560px 上下排）：每行名次、席位名、游资标签（调用方给）、买入额、卖出额、净额（万 / 亿写法，净额正涨负跌跟 data-updown），每侧一行合计，表下一行写买入合计与卖出合计之差。席位清单与金额由调用方给，件只按买入额 / 卖出额取前几名（默认 5）、算净额与合计；取不到写「—」，不写 0。多只票上榜的横向总览用 NetBuyBar。",
       "registryDependencies": [
+        "@katana/chip-group",
         "@katana/cn",
         "@katana/cn-format",
         "@katana/cn-labels",
@@ -10414,6 +10565,7 @@
       "registryDependencies": [
         "@katana/cn",
         "@katana/cn-labels",
+        "@katana/cn-sentiment-levels",
         "@katana/cn-value",
         "@katana/emphasis"
       ],
@@ -10422,6 +10574,22 @@
           "path": "src/cn/sentiment-gauge.tsx",
           "type": "registry:component",
           "target": "~/src/katana/ui/cn/sentiment-gauge.tsx"
+        }
+      ]
+    },
+    {
+      "name": "cn-sentiment-levels",
+      "type": "registry:lib",
+      "title": "Cn Sentiment Levels",
+      "description": "0–100 的读数加五档色带（冰点 / 低迷 / 中性 / 升温 / 高潮，各占 20 分），读数落在哪一档那一档全亮；色带下面是调用方写的口径说明（如「规则评分 · 未历史校准」）；再下面是今昨对比两列（涨停、跌停、封率、开板）。评分怎么算、口径、历史校准都不在包里：分数与说明由调用方给。冰点取跌色、高潮取涨色（跟 data-updown）。",
+      "registryDependencies": [
+        "@katana/regime-strip"
+      ],
+      "files": [
+        {
+          "path": "src/cn/sentiment-levels.ts",
+          "type": "registry:lib",
+          "target": "~/src/katana/ui/cn/sentiment-levels.ts"
         }
       ]
     },
@@ -10469,6 +10637,7 @@
         "@katana/cn-session",
         "@katana/cn-streak-badge",
         "@katana/cn-value",
+        "@katana/hover-card",
         "@katana/sparkline"
       ],
       "files": [
@@ -10569,6 +10738,42 @@
       ]
     },
     {
+      "name": "cn-turnover-forecast-model",
+      "type": "registry:lib",
+      "title": "Cn Turnover Forecast Model",
+      "description": "两市成交额今天对昨天同一时刻，外推全天：左边大数是今日已成交（万 / 亿 / 万亿，formatCnAmount），下面「较昨日同时刻 +12.3% · +1,234.56亿」（多涨色、少跌色）；右边预测全天与昨日全天，一根进度条（已成交 ÷ 预测，竖刻度是昨日全天）；最下一行写用了哪种外推与截至时刻。口径（#434 定）：有昨日数时用同时刻比法（预测 = 昨日全天 × 今 ÷ 昨同刻，日内成交是 U 形，按同一时刻比早盘不会被放大）；没有时退到时间比法（今 ÷ 已走过的交易时间比例，早盘偏高，件上写明）；09:30 前没有预测，15:00 起预测就是今日成交。功能取自复盘吧看盘工作台首屏的「两市成交额 / 预测成交」（只看功能，它没写口径）。",
+      "registryDependencies": [
+        "@katana/cn-session"
+      ],
+      "files": [
+        {
+          "path": "src/cn/turnover-forecast-model.ts",
+          "type": "registry:lib",
+          "target": "~/src/katana/ui/cn/turnover-forecast-model.ts"
+        }
+      ]
+    },
+    {
+      "name": "cn-turnover-forecast",
+      "type": "registry:component",
+      "title": "Cn Turnover Forecast",
+      "description": "两市成交额今天对昨天同一时刻，外推全天：左边大数是今日已成交（万 / 亿 / 万亿，formatCnAmount），下面「较昨日同时刻 +12.3% · +1,234.56亿」（多涨色、少跌色）；右边预测全天与昨日全天，一根进度条（已成交 ÷ 预测，竖刻度是昨日全天）；最下一行写用了哪种外推与截至时刻。口径（#434 定）：有昨日数时用同时刻比法（预测 = 昨日全天 × 今 ÷ 昨同刻，日内成交是 U 形，按同一时刻比早盘不会被放大）；没有时退到时间比法（今 ÷ 已走过的交易时间比例，早盘偏高，件上写明）；09:30 前没有预测，15:00 起预测就是今日成交。功能取自复盘吧看盘工作台首屏的「两市成交额 / 预测成交」（只看功能，它没写口径）。",
+      "registryDependencies": [
+        "@katana/cn",
+        "@katana/cn-format",
+        "@katana/cn-labels",
+        "@katana/cn-turnover-forecast-model",
+        "@katana/cn-value"
+      ],
+      "files": [
+        {
+          "path": "src/cn/turnover-forecast.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/cn/turnover-forecast.tsx"
+        }
+      ]
+    },
+    {
       "name": "cn-value",
       "type": "registry:lib",
       "title": "Cn Value",
@@ -10618,9 +10823,11 @@
         "@katana/rating-gauge-model",
         "@katana/rating-text",
         "@katana/row-actions",
+        "@katana/select",
         "@katana/sparkline",
         "@katana/symbol-mark",
         "@katana/text-measure",
+        "@katana/toggle-group",
         "@katana/tone",
         "@katana/tone-text"
       ],
@@ -10674,6 +10881,11 @@
           "path": "src/blocks/data-grid/grid-selection-bar.tsx",
           "type": "registry:component",
           "target": "~/src/katana/ui/blocks/data-grid/grid-selection-bar.tsx"
+        },
+        {
+          "path": "src/blocks/data-grid/grid-view.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/blocks/data-grid/grid-view.tsx"
         },
         {
           "path": "src/blocks/data-grid/host.tsx",
@@ -11011,6 +11223,7 @@
         "@katana/live",
         "@katana/measured-skeleton",
         "@katana/popover",
+        "@katana/quant-format",
         "@katana/row-actions",
         "@katana/skeleton",
         "@katana/symbol-mark",
@@ -11473,6 +11686,7 @@
       "registryDependencies": [
         "@katana/chart-kit",
         "@katana/cn",
+        "@katana/cn-sentiment-levels",
         "@katana/meter",
         "@katana/regime-strip",
         "@katana/series-geometry",

@@ -72,7 +72,7 @@
 }
 .k-fan [data-status='running'] i,
 .k-fan-cell[data-status='running'] {
-  background: var(--accent);
+  background: var(--k-status-progress-foreground);
 }
 .k-fan [data-status='retrying'] i,
 .k-fan-cell[data-status='retrying'] {

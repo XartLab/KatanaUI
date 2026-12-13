@@ -25,6 +25,10 @@ export type {
   SentimentLabels,
   SeatTableLabels,
   AuctionStepLabels,
+  AuctionTierLabels,
+  BreadthDialLabels,
+  LimitUpWaterfallLabels,
+  TurnoverForecastLabels,
   TradingDatePickerLabels,
   FlowRaceLabels,
   MiniKCardLabels,
@@ -74,6 +78,45 @@ export {
   type MarketPulseProps,
   type MarketPulseReadings,
 } from './market-pulse.tsx'
+export {
+  BREADTH_ORDER,
+  breadthArc,
+  breadthPercent,
+  breadthPoint,
+  breadthSegments,
+  type BreadthCounts,
+  type BreadthKey,
+  type BreadthSegment,
+  type BreadthShape,
+} from './breadth-model.ts'
+export { BreadthDial, type BreadthDialProps } from './breadth-dial.tsx'
+export {
+  limitUpWaterfall,
+  nearestBucket,
+  waterfallBucketOf,
+  waterfallLevelPath,
+  type LimitUpEvent,
+  type LimitUpEventKind,
+  type Waterfall,
+  type WaterfallBucket,
+} from './limit-up-waterfall-model.ts'
+export { LimitUpWaterfall, type LimitUpWaterfallProps } from './limit-up-waterfall.tsx'
+export {
+  sessionProgress,
+  turnoverForecast,
+  type ForecastMethod,
+  type TurnoverForecastResult,
+  type TurnoverForecastInput,
+} from './turnover-forecast-model.ts'
+export { TurnoverForecast, type TurnoverForecastProps } from './turnover-forecast.tsx'
+export {
+  auctionTierCounts,
+  auctionTierLevel,
+  auctionTierOf,
+  filterByTier,
+  type AuctionTier,
+} from './auction-tier-model.ts'
+export { AUCTION_TIER_NONE, AuctionTierFilter, type AuctionTierFilterProps } from './auction-tier-filter.tsx'
 export { LimitUpTimeline, type LimitUpTimelineProps } from './limit-up-timeline.tsx'
 export {
   filterByTheme,
@@ -86,6 +129,24 @@ export {
   type TimelineOrder,
   type TimelineStation,
 } from './timeline-model.ts'
+export {
+  SENTIMENT_EDGES,
+  SENTIMENT_RINGS,
+  PERCENTILE_MIN_SAMPLES,
+  changeStats,
+  deltaText,
+  deltaTone,
+  levelSegments,
+  levelShares,
+  historyPercentile,
+  sentimentLevelRange,
+  sentimentLevelStates,
+  sharesOfLevels,
+  signedChange,
+  wholePercents,
+  type LevelShares,
+  type SentimentLevel,
+} from './sentiment-levels.ts'
 export {
   SentimentGauge,
   sentimentLevel,
@@ -102,6 +163,7 @@ export {
   auctionSummary,
   auctionX,
   priceDomain,
+  sampleSteps,
   stepPath,
   volumeBars,
   type AuctionPoint,
@@ -110,7 +172,21 @@ export {
   type VolumeBar,
 } from './auction-model.ts'
 export { AuctionStep, AuctionStepSpark, type AuctionStepProps, type AuctionStepSparkProps } from './auction-step.tsx'
-export { amountTone, rankSeats, seatNet, seatTotal, type Seat, type SeatSide } from './seat-model.ts'
+export {
+  amountTone,
+  rankSeats,
+  SEAT_TAG_KINDS,
+  seatKindNet,
+  seatNet,
+  seatTagKinds,
+  seatTagOf,
+  seatTotal,
+  type Seat,
+  type SeatSide,
+  type SeatTag,
+  type SeatTagKind,
+  type SeatTagTable,
+} from './seat-model.ts'
 export { SeatTable, type SeatTableProps } from './seat-table.tsx'
 export {
   latestTradingDayOnOrBefore,

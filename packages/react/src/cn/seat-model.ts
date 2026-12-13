@@ -49,6 +49,51 @@ export function seatTotal(seats: readonly Seat[], field: SeatSide | 'net'): numb
   return values.length === 0 ? null : values.reduce((sum, value) => sum + value, 0)
 }
 
+/** 席位类别：游资、机构专用、北向（沪股通 / 深股通）、量化、其他。 */
+export type SeatTagKind = 'hot-money' | 'institution' | 'northbound' | 'quant' | 'other'
+
+/** 席位标签：显示的字（游资昵称、「机构专用」等）与类别。 */
+export type SeatTag = { label: string; kind: SeatTagKind }
+
+/**
+ * 席位标签表：键是席位名（跟 Seat.name 全等），由调用方维护（游资昵称表是用户自己的配置，2026-11-30）。
+ * 件不内置任何昵称。
+ */
+export type SeatTagTable = Readonly<Record<string, SeatTag>>
+
+export const SEAT_TAG_KINDS: readonly SeatTagKind[] = ['hot-money', 'institution', 'northbound', 'quant', 'other']
+
+/** 一个席位的标签：表里有就用表里的；没有而席位自带 tag 字符串的，当游资标签（旧写法，#110）；都没有是 null。 */
+export function seatTagOf(seat: Seat, table?: SeatTagTable): SeatTag | null {
+  const fromTable = table && Object.hasOwn(table, seat.name) ? table[seat.name] : undefined
+  if (fromTable && fromTable.label.trim() !== '') return fromTable
+  if (seat.tag && seat.tag.trim() !== '') return { label: seat.tag, kind: 'hot-money' }
+  return null
+}
+
+/** 两侧席位里出现过的类别与席位数，按 SEAT_TAG_KINDS 的固定次序；同一席位在两侧都上榜只算一次。 */
+export function seatTagKinds(seats: readonly Seat[], table?: SeatTagTable): { kind: SeatTagKind; count: number }[] {
+  const byKind = new Map<SeatTagKind, Set<string>>()
+  for (const seat of seats) {
+    const tag = seatTagOf(seat, table)
+    if (!tag) continue
+    const names = byKind.get(tag.kind) ?? new Set<string>()
+    names.add(seat.name)
+    byKind.set(tag.kind, names)
+  }
+  return SEAT_TAG_KINDS.filter((kind) => byKind.has(kind)).map((kind) => ({ kind, count: byKind.get(kind)!.size }))
+}
+
+/**
+ * 某一类席位的净额：两侧上榜的该类席位去重后（同名只算一次），各自买入 − 卖出再相加；
+ * 没有该类席位、或该类席位净额全取不到，是 null。
+ */
+export function seatKindNet(seats: readonly Seat[], kind: SeatTagKind, table?: SeatTagTable): number | null {
+  const seen = new Map<string, Seat>()
+  for (const seat of seats) if (seatTagOf(seat, table)?.kind === kind && !seen.has(seat.name)) seen.set(seat.name, seat)
+  return seatTotal([...seen.values()], 'net')
+}
+
 /** 金额的方向：正涨、负跌、零或取不到是 flat。 */
 export const amountTone = (value: number | null): 'up' | 'down' | 'flat' =>
   value === null || value === 0 ? 'flat' : value > 0 ? 'up' : 'down'

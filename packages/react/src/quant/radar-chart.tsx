@@ -63,6 +63,11 @@ export type RadarChartProps = ChartStatusProps &
     center?: ReactNode
     /** 多边形的颜色，默认 accent（图的强调色）。 */
     tone?: RadarTone
+    /**
+     * Sentiment level 0–4 (as sentimentLevel gives): colours the polygon with the SentimentGauge band colour of that level and wins over tone (#433).
+     * 情绪档位 0–4（sentimentLevel 的结果）：多边形取 SentimentGauge 色带同一档的颜色，盖掉 tone；配 rings={SENTIMENT_RINGS} 让刻度环跟档边对齐。
+     */
+    level?: 0 | 1 | 2 | 3 | 4 | null
     /** 没有悬停也没有聚焦时读数行写什么；不给不留读数行。 */
     idle?: ReactNode
     /** 图下的一句说明（如为什么没有叠对照）。 */
@@ -82,6 +87,7 @@ export function RadarChart({
   describe,
   center,
   tone = 'accent',
+  level = null,
   idle,
   note,
   className,
@@ -122,13 +128,15 @@ export function RadarChart({
           compare ? `（${compare.label} ${valueText(compareOf(axis))}）` : ''
         }`
   const rootClass = cn('k-radar', className)
-  const style = { '--radar-tone': TONE[tone] } as CSSProperties
+  const style = { '--radar-tone': level === null ? TONE[tone] : 'var(--seg-color)' } as CSSProperties
+  const levelAttr = level === null ? undefined : level
 
   if (!status.ready && status.covered)
     return (
       <figure
         className={rootClass}
         style={style}
+        data-sentiment-level={levelAttr}
         data-slot="radar-chart"
         data-state={status.state ?? undefined}
         aria-busy={loading || undefined}
@@ -244,6 +252,7 @@ export function RadarChart({
     <figure
       className={rootClass}
       style={style}
+      data-sentiment-level={levelAttr}
       data-slot="radar-chart"
       data-form={radar ? undefined : 'bars'}
       data-partial={shape.closed ? undefined : 'true'}

@@ -158,7 +158,7 @@
 }
 .k-at-status[data-status='running'],
 .k-at-status[data-status='working'] {
-  color: var(--accent);
+  color: var(--k-status-progress-foreground);
 }
 .k-at-status[data-status='waiting'] {
   color: var(--k-status-warn-foreground);
@@ -266,7 +266,7 @@
   background: var(--k-container-track-background);
 }
 .k-at-steps [data-status='running'] i {
-  background: var(--accent);
+  background: var(--k-status-progress-foreground);
 }
 .k-at-steps [data-status='done'] i {
   background: var(--k-status-ok-foreground);
@@ -428,7 +428,7 @@
   transition: stroke-dasharray var(--dur-snappy) var(--ease-snappy);
 }
 .k-fleet-ring[data-status='running'] [data-part='arc'] {
-  stroke: var(--accent);
+  stroke: var(--k-status-progress-foreground);
 }
 .k-fleet-ring[data-status='waiting'] [data-part='arc'] {
   stroke: var(--k-status-warn-foreground);

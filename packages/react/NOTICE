@@ -168,3 +168,7 @@ This package is licensed under the MIT License (see LICENSE).
    `src/lib/segment-glyphs.ts`（`segments.cjs` 的七段字形表与段的几何；十四段表是我们加的）；线宽、格距、密度、没亮段透明度等数取自 `templates/texture.ef-contour-field`、
    `texture.ef-chart-ground`、`type.ef-segment-counter`、`type.ef-geometric-title` 的 spec.md 与 manifest.json。
    The lettering engine and the contour, camera, grid and seven-segment maths are TypeScript ports of design-pipeline's template bank (MIT, same organisation), checked output-for-output against the originals.
+20. tick-stock-panel（TSP，https://github.com/shy3130/tick-stock-panel ，MIT，Copyright (c) 2026 tick-stock-panel contributors；2026-12-13 读提交 f7d48054 的 `frontend/src/custom/auction-scan/AuctionScanCard.tsx`，#434）
+   只取功能：竞价扫描的结果表按行列出（竞价价、昨收、高开幅度、竞价量比），点行看这一只。我们的竞价表照这个功能用 DataGrid 的 auctionStep 列加 onOpen + renderSubRow 展开 AuctionStep 大图，
+   竞价评分分档药丸（`src/cn/auction-tier-filter.tsx`、`auction-tier-model.ts`）与逐笔采样（`src/cn/auction-model.ts` 的 `sampleSteps`）是我们写的；样子不取它的，没有搬它的代码。
+   Only the feature of TSP's AuctionScanCard (MIT) is followed (a per-row auction scan table that opens the stock on row click); no design or code is copied.

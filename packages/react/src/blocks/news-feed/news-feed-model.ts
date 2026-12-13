@@ -1,7 +1,26 @@
 // SPDX-License-Identifier: MIT
+import { formatPercentChange } from '../../lib/chart/format/index.ts'
 import type { ReactNode } from 'react'
 
-export type NewsSymbol = { code: string; name?: string }
+export type NewsSymbol = {
+  code: string
+  name?: string
+  /**
+   * Current change in percent (-0.59), given by the caller; null writes a dash, omitted draws nothing (#272).
+   * 现在的涨跌幅百分数，调用方给（件不取行情）；null 写「—」，不给就不画。
+   */
+  change?: number | null
+}
+
+/** 标的胶囊里的涨跌：不给是 undefined（不画），null 或非有限数写「—」，其余带符号百分比；色调只给真实涨跌（#272）。 */
+export function symbolChange(change: number | null | undefined): { text: string; tone?: 'up' | 'down' } | undefined {
+  if (change === undefined) return undefined
+  if (change === null || !Number.isFinite(change)) return { text: '—' }
+  // 跟阅读窗同一个写法（formatPercentChange）；色调按写出来的数定：-0.004 写成 0.00% 就不上色。
+  const text = formatPercentChange(change)
+  const shown = Number.parseFloat(text)
+  return shown === 0 ? { text } : { text, tone: shown > 0 ? 'up' : 'down' }
+}
 
 /**
  * Tone of a tag after the headline. Only neutral, info and warn: there is no up / down tone, because price colors on a

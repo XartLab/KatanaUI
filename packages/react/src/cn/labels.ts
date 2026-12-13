@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+import type { SeatTagKind } from './seat-model.ts'
 // 第 0 层（#110）：cn 件的文案。包里的件不写死任何语言：文字都走这份结构，由调用方传。
 // `cnLabelsZh` 是随包的简体中文默认；调用方可以整份换（别的语言、别的措辞），也可以只换其中一段（每个件只读自己那一段）。
 import type { CnPhase } from './session.ts'
@@ -44,6 +45,8 @@ export type PulseLabels = {
   shareCaption: string
   /** 表盘的读屏名，例「上涨占比 5.4%」。 */
   shareAria: (percent: string) => string
+  /** 三段表盘的读屏名（占比与三个家数）；不给用 shareAria。 */
+  breadthAria?: (percent: string, rising: string, flat: string, falling: string) => string
   unit: string
   counts: { rising: string; falling: string; limitUp: string; limitDown: string; flat: string }
   readings: {
@@ -59,7 +62,13 @@ export type PulseLabels = {
     turnover: string
     turnoverForecast: string
     mainNetInflow: string
+    /** 平均涨跌（#433）；不给用「平均涨跌」。 */
+    avgChange?: string
+    /** 中位涨跌（#433）；不给用「中位涨跌」。 */
+    medianChange?: string
   }
+  /** 大数下面「昨日」对照的前缀（#433，「昨」）；不给用「昨」。 */
+  previous?: string
   /** 各档数字后的单位，例「家」「板」。 */
   suffix: { count: string; boards: string }
   /** 取不到又没给原因时悬停写的字。 */
@@ -140,6 +149,12 @@ export type SeatTableLabels = {
   unavailable: string
   /** 一张表的读屏名，例「买入前五席位」。 */
   tableAria: (title: string) => string
+  /** 席位类别的名字；不给用简体中文默认。 */
+  tagKinds?: Record<SeatTagKind, string>
+  /** 类别筛选芯片组的读屏名。 */
+  tagFilter?: string
+  /** 筛中某类时表下多出的一行，例「游资净额」。 */
+  kindNet?: (kind: string) => string
 }
 
 export type AuctionStepLabels = {
@@ -255,6 +270,56 @@ export type ThresholdGapLabels = {
   unavailable: string
 }
 
+/** 上涨占比表盘（#434）。 */
+export type BreadthDialLabels = {
+  /** 表盘下的说明，例「上涨占比」。 */
+  caption: string
+  counts: { rising: string; flat: string; falling: string }
+  /** 读屏名：占比与三个家数（取不到的是「—」）。 */
+  aria: (percent: string, rising: string, flat: string, falling: string) => string
+  unavailable: string
+}
+
+/** 涨停瀑布图（#434）。 */
+export type LimitUpWaterfallLabels = {
+  region: string
+  title: string
+  /** 标题旁的汇总，例「在板 28 · 封板 35 次 · 炸板 7 次」。 */
+  summary: (onBoard: number, sealed: number, broken: number) => string
+  legend: { sealed: string; broken: string; level: string }
+  /** 一桶的读数，例「10:14 封板 +3 炸板 −1 在板 28」。 */
+  bucket: (time: string, sealed: number, broken: number, after: number) => string
+  /** 没上轴的事件，例「2 条事件时刻取不到」。 */
+  dropped: (count: number) => string
+  empty: string
+}
+
+/** 预测成交读数（#434）。 */
+export type TurnoverForecastLabels = {
+  region: string
+  today: string
+  forecast: string
+  /** 「较昨日同时刻」。 */
+  versus: string
+  yesterdayTotal: string
+  method: { sameTime: string; elapsed: string; closed: string }
+  /** 时刻写在读数旁，例「截至 10:42」。 */
+  asOf: (time: string) => string
+  unavailable: string
+  /** 进度条的读屏名，例「已成交占预测 46%」。 */
+  progress: (percent: string) => string
+}
+
+/** 竞价评分分档筛选（#434）。 */
+export type AuctionTierLabels = {
+  group: string
+  clear: string
+  /** 没落进任何一档的，例「未评分」。 */
+  none: string
+  /** 档位药丸的强度格读屏名，例「第 5 档（共 5 档）」。 */
+  level: (level: number, of: number) => string
+}
+
 export type CnLabels = {
   streak: StreakLabels
   limitStatus: LimitStatusLabels
@@ -272,6 +337,10 @@ export type CnLabels = {
   rangeScrubber: RangeScrubberLabels
   auctionBar: AuctionBarLabels
   thresholdGap: ThresholdGapLabels
+  breadthDial: BreadthDialLabels
+  limitUpWaterfall: LimitUpWaterfallLabels
+  turnoverForecast: TurnoverForecastLabels
+  auctionTier: AuctionTierLabels
 }
 
 const NUMERALS = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十']
@@ -307,6 +376,8 @@ export const cnLabelsZh: CnLabels = {
     region: '市场全景',
     shareCaption: '上涨占比',
     shareAria: (percent) => `上涨占比 ${percent}`,
+    breadthAria: (percent, rising, flat, falling) =>
+      `上涨占比 ${percent}，上涨 ${rising} 家，平盘 ${flat} 家，下跌 ${falling} 家`,
     unit: '家',
     counts: { rising: '上涨', falling: '下跌', limitUp: '涨停', limitDown: '跌停', flat: '平盘' },
     readings: {
@@ -322,7 +393,10 @@ export const cnLabelsZh: CnLabels = {
       turnover: '两市成交额',
       turnoverForecast: '预测成交',
       mainNetInflow: '主力净流入',
+      avgChange: '平均涨跌',
+      medianChange: '中位涨跌',
     },
+    previous: '昨',
     suffix: { count: '家', boards: '板' },
     unavailable: '暂无数据',
     distribution: '涨跌分布',
@@ -380,6 +454,9 @@ export const cnLabelsZh: CnLabels = {
     empty: '暂无席位',
     unavailable: '暂无数据',
     tableAria: (title) => `${title}席位`,
+    tagKinds: { 'hot-money': '游资', institution: '机构', northbound: '北向', quant: '量化', other: '其他' },
+    tagFilter: '按席位类别筛',
+    kindNet: (kind) => `${kind}净额`,
   },
   auctionStep: {
     region: '集合竞价台阶',
@@ -466,5 +543,38 @@ export const cnLabelsZh: CnLabels = {
     threshold: (percent) => `阈值 ${percent}`,
     warn: (percent) => `预警线 ${percent}`,
     unavailable: '暂无数据',
+  },
+  breadthDial: {
+    caption: '上涨占比',
+    counts: { rising: '上涨', flat: '平盘', falling: '下跌' },
+    aria: (percent, rising, flat, falling) =>
+      `上涨占比 ${percent}，上涨 ${rising} 家，平盘 ${flat} 家，下跌 ${falling} 家`,
+    unavailable: '暂无数据',
+  },
+  limitUpWaterfall: {
+    region: '涨停瀑布图',
+    title: '涨停瀑布',
+    summary: (onBoard, sealed, broken) => `在板 ${onBoard} · 封板 ${sealed} 次 · 炸板 ${broken} 次`,
+    legend: { sealed: '封板', broken: '炸板', level: '在板' },
+    bucket: (time, sealed, broken, after) => `${time} 封板 +${sealed} 炸板 −${broken} 在板 ${after}`,
+    dropped: (count) => `${count} 条事件时刻取不到，没上轴`,
+    empty: '暂无涨停',
+  },
+  turnoverForecast: {
+    region: '两市成交额',
+    today: '两市成交',
+    forecast: '预测全天',
+    versus: '较昨日同时刻',
+    yesterdayTotal: '昨日全天',
+    method: { sameTime: '按昨日同时刻比外推', elapsed: '按时间比例外推（早盘偏高）', closed: '已收盘' },
+    asOf: (time) => `截至 ${time}`,
+    unavailable: '暂无数据',
+    progress: (percent) => `已成交占预测 ${percent}`,
+  },
+  auctionTier: {
+    group: '竞价评分分档',
+    clear: '全部',
+    none: '未评分',
+    level: (level, of) => `第 ${level} 档（共 ${of} 档）`,
   },
 }

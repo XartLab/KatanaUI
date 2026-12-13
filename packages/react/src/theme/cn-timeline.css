@@ -162,6 +162,12 @@
   line-height: 18px;
   font-variant-numeric: tabular-nums;
 }
+/* #434：跟涨停瀑布图联动的那一站：时间胶囊加粗一圈、垫选中底；不加过渡（指针扫过时一秒变几次）。 */
+.k-cntl-station[data-active] .k-cntl-time {
+  background: var(--k-selectable-background-selected);
+  box-shadow: 0 0 0 1px var(--tl-color);
+  color: var(--k-content-primary-foreground);
+}
 .k-cntl-track {
   position: relative;
   display: block;

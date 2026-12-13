@@ -58,6 +58,7 @@ import {
   sortWithinSections,
 } from './row-order-model.ts'
 import { GridSectionRow, type SectionAggregateCell } from './grid-section-row.tsx'
+import { DEFAULT_VIEW_LABELS, GridCardsBar, GridViewToggle, type GridView } from './grid-view.tsx'
 import { useColumnSizing } from './use-column-sizing.ts'
 import { useRowDrag } from './use-row-drag.ts'
 
@@ -151,8 +152,30 @@ export function DataGrid<Row extends object>({
   sectionSummary,
   sectionAggregates,
   onCursorChange,
+  renderCards,
+  view: viewProp,
+  defaultView = 'table',
+  onViewChange,
+  viewLabels,
   classNames = {},
 }: DataGridProps<Row>) {
+  const [ownView, setOwnView] = useState<GridView>(defaultView)
+  const view: GridView = renderCards ? (viewProp ?? ownView) : 'table'
+  const setView = (next: GridView) => {
+    if (viewProp === undefined) setOwnView(next)
+    onViewChange?.(next)
+  }
+  const viewTexts = { ...DEFAULT_VIEW_LABELS, ...viewLabels }
+  const viewToggle = renderCards ? <GridViewToggle view={view} onViewChange={setView} labels={viewTexts} /> : null
+  const headTail =
+    viewToggle && headEnd ? (
+      <>
+        {viewToggle}
+        {headEnd}
+      </>
+    ) : (
+      (viewToggle ?? headEnd)
+    )
   const host = useDataGridHost()
   const texts = resolveLabels(host)
   // 分量（#115）：compact 不出表头、只留排好序之后的前几行；hero 字上一档（样子在 data-grid.css）；密度（行高）仍由 density 管。
@@ -644,6 +667,18 @@ export function DataGrid<Row extends object>({
     setSelection(clickSelection(order, selection, row.id, { range, toggle }))
     if (!range && !toggle) open(row.original)
   }
+  // 卡片视图（#435）：点卡片跟点行同一套选择（clickSelection），普通点击打开那一行。
+  const pickCard = (id: string, modifiers: { shiftKey?: boolean; ctrlKey?: boolean; metaKey?: boolean } = {}) => {
+    const row = modelRows.find((candidate) => candidate.id === id)
+    if (!row || !interactive) return
+    const range = modifiers.shiftKey === true
+    const toggle = modifiers.ctrlKey === true || modifiers.metaKey === true
+    if (selectable) {
+      setPicked(range || toggle)
+      setSelection(clickSelection(order, selection, id, { range, toggle }))
+    }
+    if (!range && !toggle) open(row.original)
+  }
   const onMenu = (event: MouseEvent<HTMLElement>) => {
     const fromKeyboard = keyboardMenu.current
     keyboardMenu.current = false
@@ -742,20 +777,35 @@ export function DataGrid<Row extends object>({
 
   // 只读的表没有能聚焦的格；真的放不下、能滚的时候，键盘得能停在滚动区里（axe scrollable-region-focusable），放得下就不进 Tab 序列。
   // 停在第一个 rowgroup 上，不在滚动区自己身上：滚动区是 table 与 rowgroup 之间的无语义 div，能聚焦就成了 table 不许有的子元素（aria-required-children）。
+  // 可交互的表（#368）：键盘停在外层的 grid 上，方向键挪行、滚动跟着走，已经能用键盘滚；但 grid 是滚动区的祖先，axe 只认滚动区自己或里面能聚焦的。
+  // 没有排序钮时滚动区里一个能聚焦的都没有，就报。这时 rowgroup 给 tabIndex=-1（不多一个 Tab 停靠），真被点到聚焦时立刻把焦点还给 grid（activedescendant 与按键都在 grid 上）。
   useEffect(() => {
     const node = scroller.current
-    if (interactive || !node || typeof ResizeObserver === 'undefined') return
+    if (!node || typeof ResizeObserver === 'undefined') return
+    const grid = node.parentElement
+    const giveBack = (event: FocusEvent) => {
+      if (interactive && event.target === event.currentTarget) grid?.focus({ preventScroll: true })
+    }
+    let stop: HTMLElement | null = null
     const sync = () => {
-      const stop = node.querySelector<HTMLElement>('[role="rowgroup"]')
+      const next = node.querySelector<HTMLElement>('[role="rowgroup"]')
+      if (next !== stop) {
+        stop?.removeEventListener('focus', giveBack)
+        next?.addEventListener('focus', giveBack)
+        stop = next
+      }
       if (!stop) return
       const scrolls = node.scrollWidth > node.clientWidth || node.scrollHeight > node.clientHeight
-      if (scrolls) stop.tabIndex = 0
+      if (scrolls) stop.tabIndex = interactive ? -1 : 0
       else stop.removeAttribute('tabindex')
     }
     const observer = new ResizeObserver(sync)
     observer.observe(node)
     if (node.firstElementChild) observer.observe(node.firstElementChild)
-    return () => observer.disconnect()
+    return () => {
+      observer.disconnect()
+      stop?.removeEventListener('focus', giveBack)
+    }
   }, [interactive])
 
   // 第一次有行时不用滚；之后只在键盘所在的行变了才跟着，行情每秒重画不能把用户滚开的表拉回来。
@@ -851,7 +901,7 @@ export function DataGrid<Row extends object>({
               stickStyle={stickStyle}
               resizing={resizing}
               headExtra={headExtra}
-              headEnd={toggling ? undefined : headEnd}
+              headEnd={toggling ? undefined : headTail}
               onLayoutChange={onLayoutChange}
               onResize={onResize}
               startResize={startResize}
@@ -1076,9 +1126,31 @@ export function DataGrid<Row extends object>({
         data-columns-hidden={collapsed ? hiddenColumns : undefined}
         data-selecting={selecting || undefined}
         data-instant={(selectionBar && selectedByKey) || undefined}
+        data-view={renderCards ? view : undefined}
       >
-        {withMenu ? <ContextMenuTrigger asChild>{body}</ContextMenuTrigger> : body}
-        {selectionBar && (
+        {view === 'cards' && renderCards ? (
+          <div className="k-grid-cards" data-slot="grid-cards" aria-label={texts.gridLabel(label)} role="region">
+            <GridCardsBar
+              layout={layout}
+              sort={sort}
+              onSortChange={interactive ? onSortChange : undefined}
+              toggle={viewToggle}
+              end={headEnd}
+              labels={viewTexts}
+            />
+            <div className="k-grid-cards-body" data-slot="grid-cards-body" style={{ maxHeight }}>
+              {renderCards(
+                modelRows.filter((row) => !isSection(row.id)).map((row) => row.original),
+                { selected: selection.selected, cursor: selection.cursor, pick: pickCard },
+              )}
+            </div>
+          </div>
+        ) : withMenu ? (
+          <ContextMenuTrigger asChild>{body}</ContextMenuTrigger>
+        ) : (
+          body
+        )}
+        {view === 'table' && selectionBar && (
           <GridSelectionBar
             ref={selectionBox}
             open={selecting}
@@ -1094,7 +1166,7 @@ export function DataGrid<Row extends object>({
             onKeyDown={onSelectionKeyDown}
           />
         )}
-        {toggling && (
+        {view === 'table' && toggling && (
           // 胶囊在表格外（grid 的子元素只能是行），贴在表头右端的可视区边上：展开后表头横向滚动，它也不跟着滚走。
           <div
             ref={toggleBox}
@@ -1111,7 +1183,7 @@ export function DataGrid<Row extends object>({
             >
               {columnsOpen ? texts.collapseColumns : texts.moreColumns(hiddenColumns)}
             </button>
-            {headEnd}
+            {headTail}
           </div>
         )}
         {hiddenRows > 0 && (

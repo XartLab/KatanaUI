@@ -274,6 +274,7 @@
   --k-status-info-foreground: var(--signal-blue);
   --k-status-info-background: color-mix(in srgb, var(--signal-blue) 10%, transparent);
   --k-status-info-borderColor: color-mix(in srgb, var(--signal-blue) 30%, transparent);
+  --k-status-progress-foreground: var(--ink-100);
   --k-status-neutral-foreground: var(--status-neutral);
   --k-status-neutral-background: var(--alpha-white-4);
   --k-status-neutral-borderColor: var(--alpha-white-7);

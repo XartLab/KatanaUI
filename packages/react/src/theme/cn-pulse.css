@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: MIT */
 /* 市场全景条（MarketPulse，#110）：一行三块——半圆表盘、五个大数加两行小字、涨跌分布柱。读数共 3 行高（大数一行、小字两行），不加行高行宽；够宽（约 1200px 以上）时小字各占一行，共三行；窄了小字折行，不裁掉信息。
-   颜色只读语义 token：涨 / 跌读 --pnl-up / --pnl-down（根上 data-updown 互换，红涨绿跌），平盘读 ink；表盘填充用涨色。 */
+   颜色只读语义 token：涨 / 跌读 --pnl-up / --pnl-down（根上 data-updown 互换，红涨绿跌），平盘读 ink；表盘是 BreadthDial（#434，三段，样式在 cn-breadth.css）。 */
 .k-pulse {
   container-type: inline-size;
   display: flex;
@@ -20,37 +20,6 @@
   flex: none;
   width: 96px;
   height: 68px;
-}
-.k-pulse-dial svg {
-  display: block;
-  width: 96px;
-  height: 52px;
-  overflow: visible;
-}
-.k-pulse-dial-track,
-.k-pulse-dial-fill {
-  fill: none;
-  stroke-linecap: butt;
-  stroke-width: 7;
-}
-.k-pulse-dial-track {
-  stroke: var(--alpha-white-8);
-}
-.k-pulse-dial-fill {
-  stroke: var(--pnl-up);
-}
-.k-pulse-share {
-  position: absolute;
-  inset: 22px 0 auto;
-  color: var(--ink-100);
-  font: 600 17px/20px var(--font-sans);
-  text-align: center;
-}
-.k-pulse-dial-caption {
-  position: absolute;
-  inset: auto 0 0;
-  color: var(--ink-300);
-  text-align: center;
 }
 .k-pulse-main {
   display: flex;
@@ -188,4 +157,17 @@
   .k-pulse-dist {
     width: 100%;
   }
+}
+/* 大数下的昨日对照（#433，previous）：caption 一行，昨日的数与带号变化量，都用次要字色（家数的增减不上涨跌色）。 */
+.k-pulse-count dd.k-pulse-prev,
+.k-pulse-count[data-tone] dd.k-pulse-prev {
+  display: flex;
+  gap: 6px;
+  color: var(--k-content-secondary-foreground);
+  font: var(--text-caption) var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+.k-pulse-prev b {
+  font-weight: 500;
+  color: var(--k-content-body-foreground);
 }

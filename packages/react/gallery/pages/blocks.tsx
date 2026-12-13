@@ -985,8 +985,8 @@ export const NEWS_ITEMS: NewsItem[] = [
     title: '北辰半导体与海岚电子签署三年期供货框架协议',
     summary: '协议涵盖车规级芯片，首年预计供货量约 400 万颗，具体价格以季度谈判为准。',
     symbols: [
-      { code: '600002', name: '北辰半导体' },
-      { code: '000003', name: '海岚电子' },
+      { code: '600002', name: '北辰半导体', change: 3.47 },
+      { code: '000003', name: '海岚电子', change: -0.59 },
     ],
   },
   {
@@ -1005,7 +1005,7 @@ export const NEWS_ITEMS: NewsItem[] = [
     source: 'wire',
     title: '云岭能源董事会通过回购方案，金额上限 8 亿元',
     summary: '回购股份拟用于员工持股计划，实施期限十二个月。',
-    symbols: [{ code: '600004', name: '云岭能源' }],
+    symbols: [{ code: '600004', name: '云岭能源', change: null }],
     important: true,
   },
   {
@@ -1337,6 +1337,19 @@ export function NewsFeedDemo() {
           categories={NEWS_CATEGORIES}
           now={NEWS_NOW}
           labels={{ ...NEWS_LABELS, categories: '公告类别', clearCategories: '清除类别筛选' }}
+        />
+      </div>
+      <p className="gal-note">
+        标的胶囊带涨跌幅（#272，symbolStyle=&quot;chips&quot;）：代码后写带符号的百分比，红绿只给这个真实涨跌；停牌、取不到写「—」；方向标签仍中性。
+      </p>
+      <div style={{ height: 300 }} data-testid="news-symbol-change">
+        <NewsFeed
+          items={NEWS_ITEMS}
+          channels={NEWS_CHANNELS}
+          sources={NEWS_SOURCES}
+          now={NEWS_NOW}
+          labels={NEWS_LABELS}
+          symbolStyle="chips"
         />
       </div>
     </div>

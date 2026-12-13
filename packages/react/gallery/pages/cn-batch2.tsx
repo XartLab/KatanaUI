@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 import { useState } from 'react'
 import { Button } from '../../src/index.ts'
-import { DataGrid, type GridColumn, type GridColumnLayout } from '../../src/blocks/index.ts'
+import { DataGrid, type GridColumn, type GridColumnLayout, type SortSpec } from '../../src/blocks/index.ts'
 import {
   cnLabelsZh,
   AuctionStep,
@@ -17,6 +17,8 @@ import {
   type MoveFeedLabels,
   type MoveItem,
   type Seat,
+  type SeatTagKind,
+  type SeatTagTable,
 } from '../../src/cn/index.ts'
 import { Row } from './parts.tsx'
 import { TradingEventsRow } from './research-calendar.tsx'
@@ -25,34 +27,79 @@ import { TradingEventsRow } from './research-calendar.tsx'
 
 // 龙虎榜席位：买入侧与卖出侧各 6 个席位（多一个，看「只留前五」），次序故意打乱。
 const SEATS_BUY: readonly Seat[] = [
-  { name: '示例证券 · 示例路营业部', tag: '示例游资甲', buy: 1.268e8, sell: 2.3e6 },
-  { name: '机构专用', tag: '机构', buy: 9.52e7, sell: 0 },
-  { name: '示例证券 · 示例大道营业部', tag: '示例游资乙', buy: 8.1e7, sell: 3.04e7 },
+  { name: '示例证券 · 示例路营业部', buy: 1.268e8, sell: 2.3e6 },
+  { name: '机构专用', buy: 9.52e7, sell: 0 },
+  { name: '示例证券 · 示例大道营业部', buy: 8.1e7, sell: 3.04e7 },
   { name: '示例证券 · 示例街营业部', buy: 6.4e7, sell: null },
-  { name: '沪股通专用', tag: '北向', buy: 5.5e7, sell: 4.2e7 },
-  { name: '示例证券 · 示例园区营业部', tag: '示例游资丙', buy: 2.9e7, sell: 6e6 },
+  { name: '沪股通专用', buy: 5.5e7, sell: 4.2e7 },
+  { name: '示例证券 · 示例园区营业部', buy: 2.9e7, sell: 6e6 },
 ]
 const SEATS_SELL: readonly Seat[] = [
   { name: '示例证券 · 示例广场营业部', buy: 1.2e6, sell: 7.7e7 },
-  { name: '机构专用', tag: '机构', buy: 0, sell: 1.082e8 },
-  { name: '示例证券 · 示例东路营业部', tag: '示例游资丁', buy: 3e6, sell: 9.1e7 },
+  { name: '机构专用', buy: 0, sell: 1.082e8 },
+  { name: '示例证券 · 示例东路营业部', buy: 3e6, sell: 9.1e7 },
   { name: '示例证券 · 示例西路营业部', buy: 2.5e7, sell: 6.3e7 },
   { name: '示例证券 · 示例南街营业部', buy: null, sell: 5.2e7 },
-  { name: '示例证券 · 示例北街营业部', tag: '示例游资戊', buy: 8e6, sell: 3.9e7 },
+  { name: '示例证券 · 示例北街营业部', buy: 8e6, sell: 3.9e7 },
 ]
+// 席位标签表：应用里是用户自己维护的配置（游资昵称表，2026-11-30），这里的昵称都是编的。
+const SEAT_TAGS: SeatTagTable = {
+  '示例证券 · 示例路营业部': { label: '示例游资甲', kind: 'hot-money' },
+  '示例证券 · 示例大道营业部': { label: '示例游资乙', kind: 'hot-money' },
+  '示例证券 · 示例园区营业部': { label: '示例游资丙', kind: 'hot-money' },
+  '示例证券 · 示例东路营业部': { label: '示例游资丁', kind: 'hot-money' },
+  '示例证券 · 示例北街营业部': { label: '示例量化', kind: 'quant' },
+  机构专用: { label: '机构', kind: 'institution' },
+  沪股通专用: { label: '北向', kind: 'northbound' },
+}
+// 最坏情况：超长营业部名与昵称、金额全缺、同一席位两侧都上榜、只有一类标签。
+const WORST_BUY: readonly Seat[] = [
+  { name: '示例证券股份有限公司示例省示例市示例区示例大道第一千零一号营业部', buy: 9.99e9, sell: 9.98e9 },
+  { name: '示例营业部 · 金额都取不到', buy: null, sell: null },
+  { name: '机构专用', buy: 0, sell: 0 },
+]
+const WORST_SELL: readonly Seat[] = [
+  { name: '示例证券股份有限公司示例省示例市示例区示例大道第一千零一号营业部', buy: 9.99e9, sell: 9.98e9 },
+]
+const WORST_TAGS: SeatTagTable = {
+  示例证券股份有限公司示例省示例市示例区示例大道第一千零一号营业部: {
+    label: '一个非常非常长的示例游资昵称',
+    kind: 'hot-money',
+  },
+}
 
 export function SeatTableDemo() {
+  const [kindFilter, setKindFilter] = useState<SeatTagKind | null>('hot-money')
   return (
     <>
       <p className="gal-note">
         示例数据：席位名与金额都是编的。每侧按金额取前五，净额正涨负跌；取不到的格写「—」，不写 0。
       </p>
       <div className="gal-wide" data-testid="seat-table" style={{ maxWidth: 900 }}>
-        <SeatTable buy={[...SEATS_BUY].reverse()} sell={SEATS_SELL} />
+        <SeatTable buy={[...SEATS_BUY].reverse()} sell={SEATS_SELL} tags={SEAT_TAGS} />
+      </div>
+      <p className="gal-note">
+        按席位类别筛（#435）：点「游资」，其余席位退成灰、名次与合计不变，表下多一行游资净额；再点取消。当前：
+        {kindFilter ?? '不筛'}
+      </p>
+      <div className="gal-wide" data-testid="seat-table-filter" style={{ maxWidth: 900 }}>
+        <SeatTable
+          buy={SEATS_BUY}
+          sell={SEATS_SELL}
+          tags={SEAT_TAGS}
+          tagFilter={kindFilter}
+          onTagFilterChange={setKindFilter}
+        />
       </div>
       <p className="gal-note">窄容器（480px）上下排：</p>
       <div className="gal-wide" data-testid="seat-table-narrow" style={{ maxWidth: 480 }}>
-        <SeatTable buy={SEATS_BUY} sell={SEATS_SELL} limit={3} />
+        <SeatTable buy={SEATS_BUY} sell={SEATS_SELL} tags={SEAT_TAGS} limit={3} />
+      </div>
+      <p className="gal-note">
+        最坏情况：超长营业部名与昵称截断（悬停看全名）、金额全缺写「—」、两侧都上榜的席位类别只算一次。
+      </p>
+      <div className="gal-wide" data-testid="seat-table-worst" style={{ maxWidth: 640 }}>
+        <SeatTable buy={WORST_BUY} sell={WORST_SELL} tags={WORST_TAGS} tagFilter="hot-money" />
       </div>
     </>
   )
@@ -266,7 +313,99 @@ export function MiniKCardGridDemo() {
           onSelect={(item) => setPicked(`${item.code} ${item.name}`)}
         />
       </div>
+      <p className="gal-note">
+        选股结果的表格 / 卡片切换（#435，收掉 #175）：同一张
+        DataGrid，表头右端切视图；卡片视图没有表头，排序挪到视图条上（列下拉 + 升降钮），
+        改的是同一个排序；选择也是同一份：在表格里选的行，切到卡片还是选中。点卡片 =
+        点行，右边出这只票的大图（大图由调用方画）。 最坏情况：*ST 前缀、超长简称、涨跌停、停牌缺值、没有 K 线。
+      </p>
+      <PickedViewsDemo />
     </>
+  )
+}
+
+type PickRow = MiniKItem & { price: number | null; change: number | null }
+const PICK_ROWS: readonly PickRow[] = [
+  ...MINI_K_ITEMS.slice(0, 6).map((item, index) => {
+    const last = item.candles.at(-1)?.close ?? null
+    const prev = item.candles.at(-2)?.close ?? null
+    return {
+      ...item,
+      price: last,
+      change: last !== null && prev !== null ? ((last - prev) / prev) * 100 : null,
+      name: index === 1 ? '*ST 示例乙' : item.name,
+    }
+  }),
+  {
+    code: '600109',
+    name: '示例超长简称控股集团股份有限公司',
+    candles: makeCandles(89, 30, 9, 0.01),
+    price: 10.99,
+    change: 10,
+  },
+  { code: '000110', name: '示例停牌', candles: [], price: null, change: null },
+  { code: '300111', name: '示例跌停', candles: makeCandles(97, 30, 30, -0.012), price: 24.0, change: -20 },
+]
+const PICK_COLUMNS: GridColumn<PickRow>[] = [
+  { id: 'name', type: 'text', value: (row) => row.name },
+  { id: 'code', type: 'text', value: (row) => row.code },
+  { id: 'price', type: 'price', value: (row) => row.price },
+  { id: 'change', type: 'change', value: (row) => row.change },
+]
+const PICK_LAYOUT: GridColumnLayout[] = [
+  { id: 'name', label: '名称', width: 160, visible: true },
+  { id: 'code', label: '代码', width: 80, visible: true },
+  { id: 'price', label: '最新', width: 80, visible: true, align: 'end' },
+  { id: 'change', label: '涨跌幅', width: 80, visible: true, align: 'end' },
+]
+
+function PickedViewsDemo() {
+  const [view, setView] = useState<'table' | 'cards'>('cards')
+  const [sort, setSort] = useState<SortSpec | null>({ id: 'change', desc: true })
+  const [opened, setOpened] = useState<PickRow | null>(null)
+  return (
+    <div className="gal-wide" data-testid="mini-k-views" style={{ display: 'flex', gap: 12, maxWidth: 1000 }}>
+      <div style={{ flex: '1 1 0', minWidth: 0 }}>
+        <DataGrid
+          columns={PICK_COLUMNS}
+          layout={PICK_LAYOUT}
+          rows={PICK_ROWS}
+          rowId={(row) => row.code}
+          label="选股结果"
+          sort={sort}
+          onSortChange={setSort}
+          onOpen={setOpened}
+          maxHeight={360}
+          view={view}
+          onViewChange={setView}
+          viewLabels={{
+            view: '视图',
+            table: '表格',
+            cards: '卡片',
+            sortBy: '排序',
+            unsorted: '不排',
+            ascending: '升序',
+            descending: '降序',
+          }}
+          renderCards={(rows, ctx) => (
+            <MiniKCardGrid
+              items={rows}
+              columns={3}
+              selected={ctx.selected}
+              activeCode={opened?.code ?? null}
+              onSelect={(item, modifiers) => ctx.pick(item.code, modifiers)}
+            />
+          )}
+        />
+      </div>
+      <aside style={{ flex: '0 0 220px' }} data-testid="mini-k-views-detail" aria-live="polite">
+        {opened ? (
+          <MiniKCardGrid items={[opened]} columns={2} />
+        ) : (
+          <p className="gal-note">点一张卡或一行，这里出大图。</p>
+        )}
+      </aside>
+    </div>
   )
 }
 

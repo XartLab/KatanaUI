@@ -1,0 +1,75 @@
+/* SPDX-License-Identifier: MIT */
+/* 预测成交读数（TurnoverForecast，#434）：左大数（今日已成交，22px/600）右预测（放不下就折到下一行，flex-wrap），下面一行小字。比昨日同时刻多涨色、少跌色（data-tone，跟 data-updown）。
+   进度条 4px：底 --k-container-track-background，已成交 --k-content-secondary-foreground，昨日全天一根 1px 竖刻度 --k-content-primary-foreground。行情面：不加过渡。 */
+.k-cnturn {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  min-width: 0;
+  color: var(--k-content-body-foreground);
+  font: var(--text-caption) var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+.k-cnturn-main {
+  flex: 0 1 auto;
+}
+.k-cnturn-side {
+  flex: 1 1 140px;
+}
+.k-cnturn-main,
+.k-cnturn-side {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.k-cnturn-cap {
+  color: var(--k-content-secondary-foreground);
+}
+.k-cnturn-today {
+  color: var(--k-content-primary-foreground);
+  font: 600 22px/26px var(--font-sans);
+  white-space: nowrap;
+}
+.k-cnturn-forecast {
+  color: var(--k-content-primary-foreground);
+  font: var(--text-title) var(--font-sans);
+  white-space: nowrap;
+}
+.k-cnturn-vs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+}
+.k-cnturn-vs[data-tone='up'] > span:not(.k-cnturn-cap) {
+  color: var(--pnl-up);
+}
+.k-cnturn-vs[data-tone='down'] > span:not(.k-cnturn-cap) {
+  color: var(--pnl-down);
+}
+.k-cnturn-track {
+  position: relative;
+  display: block;
+  height: 4px;
+  margin-top: 4px;
+  border-radius: var(--radius-sm);
+  background: var(--k-container-track-background);
+}
+.k-cnturn-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: var(--radius-sm);
+  background: var(--k-content-secondary-foreground);
+}
+.k-cnturn-mark {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 1px;
+  background: var(--k-content-primary-foreground);
+}
+.k-cnturn-foot {
+  flex: 1 0 100%;
+  margin: 0;
+  color: var(--k-content-tertiary-foreground);
+}

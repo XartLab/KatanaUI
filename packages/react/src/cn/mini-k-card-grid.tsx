@@ -34,10 +34,20 @@ export type MiniKCardGridProps = {
    */
   columns?: 2 | 3 | 4
   /**
-   * Called when a card is picked; without it the cards are plain.
-   * 点卡片的回调；不给卡片就是普通块。
+   * Called when a card is picked, with the click's modifier keys; without it the cards are plain.
+   * 点卡片的回调，带点击时的 Shift / Ctrl / Cmd（DataGrid 卡片视图拿它选一段、加减）；不给卡片就是普通块。
    */
-  onSelect?: (item: MiniKItem) => void
+  onSelect?: (item: MiniKItem, modifiers: { shiftKey: boolean; ctrlKey: boolean; metaKey: boolean }) => void
+  /**
+   * Codes of the selected cards (#435, shared with a DataGrid's table view).
+   * 选中的卡（#435，跟 DataGrid 表格视图同一份选择）：卡片带 data-selected、aria-pressed。
+   */
+  selected?: ReadonlySet<string> | readonly string[]
+  /**
+   * Code of the opened card (its big chart is shown beside the grid); marked aria-current.
+   * 打开的那张（旁边出大 K 线的）；aria-current。
+   */
+  activeCode?: string | null
   /**
    * Price digits; 2 by default.
    * 价格小数位；默认 2。
@@ -88,9 +98,12 @@ export function MiniKCardGrid({
   onSelect,
   digits = 2,
   labels = cnLabelsZh.miniK,
+  selected,
+  activeCode = null,
   className,
 }: MiniKCardGridProps) {
   const cols = gridColumns(columns)
+  const selectedSet = selected instanceof Set ? selected : new Set(selected as readonly string[] | undefined)
   if (items.length === 0) {
     return (
       <p className={cn('k-mink-empty', className)} data-slot="mini-k-card-grid" role="status">
@@ -129,6 +142,8 @@ export function MiniKCardGrid({
           </>
         )
         const aria = labels.card(item.name, item.code, changeText(change))
+        const isSelected = selectedSet.has(item.code)
+        const isActive = activeCode === item.code
         return (
           <li key={item.code} className="k-mink-item">
             {onSelect ? (
@@ -138,8 +153,14 @@ export function MiniKCardGrid({
                 data-slot="mini-k-card"
                 data-code={item.code}
                 data-tone={tone}
+                data-selected={isSelected || undefined}
+                data-active={isActive || undefined}
                 aria-label={aria}
-                onClick={() => onSelect(item)}
+                aria-pressed={selected === undefined ? undefined : isSelected}
+                aria-current={isActive || undefined}
+                onClick={(event) =>
+                  onSelect(item, { shiftKey: event.shiftKey, ctrlKey: event.ctrlKey, metaKey: event.metaKey })
+                }
               >
                 {body}
               </button>
@@ -149,6 +170,8 @@ export function MiniKCardGrid({
                 data-slot="mini-k-card"
                 data-code={item.code}
                 data-tone={tone}
+                data-selected={isSelected || undefined}
+                data-active={isActive || undefined}
                 role="group"
                 aria-label={aria}
               >
