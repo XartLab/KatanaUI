@@ -33,6 +33,8 @@
 
 ### Fixed
 
+- **`NewsFeed` 胶囊带涨跌幅时标题不再被裁。** 虚拟列表预先算行高时把胶囊里的涨跌幅文字也算进宽度，标题折行数跟实际一致。不用改调用。
+- **`DataGrid` 卡片视图的两处出入。** `selectable={false}` 时点卡片不再打开那一行（跟点行一致）；受控切换视图（尤其不出表头时）切回表格后，能滚的表仍能用键盘到滚动区。不用改调用。
 - **Agent 件「在跑」不再用强调橙。** 橙色跟失败的红在色弱时几乎分不开；现在在跑的灯、状态词、当前刻度、圈、色块读新的 `--k-status-progress-foreground`（中性亮色），涉及 `AgentRunDetail`、`AgentRunList`、`RunningNow`、Agent 组织图与车队环、`FanOutGrid`、`FlowBuilder`。_（Breaking：`runTone` / `runStepTone` 对 running 返回 `'progress'`，不再是 `'accent'`，返回类型是新的 `RunTone`；按 `data-tone="accent"` 写了覆盖样式的，改成 `progress`。）_
 - **可交互、能滚、又没有排序钮的 `DataGrid` 不再触发 axe 的 scrollable-region-focusable。** 键盘照旧停在表上、方向键滚；不多一个 Tab 停靠，点行焦点仍在表上。不用改调用。
 - **`useCopyFeedback` / `CopyToast`：进场的两帧内关掉，不再闪回。** 复制结果提示刚出现、还没画完就点了关或调了 `dismiss()` 时，收起中的那一条会被「进场完成」的回调改回展开，再一下消失；现在保持收起。不用改调用。

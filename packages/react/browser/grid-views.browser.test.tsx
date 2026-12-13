@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 // DataGrid 表格 / 卡片视图（#435）：在真实浏览器里点，断言用户看到的——选中卡的底色真的变了、切视图后选择还在、卡片视图的升降钮真改了顺序。
+import axe from 'axe-core'
 import { useState } from 'react'
 import { describe, expect, test } from 'vite-plus/test'
 import { page } from 'vite-plus/test/browser'
@@ -28,7 +29,7 @@ const layout: GridColumnLayout[] = [
   { id: 'change', label: '涨跌幅', width: 80, visible: true },
 ]
 
-function Harness() {
+function Harness({ selectable = true }: { selectable?: boolean }) {
   const [sort, setSort] = useState<SortSpec | null>({ id: 'change', desc: true })
   const [opened, setOpened] = useState<string | null>(null)
   return (
@@ -42,6 +43,7 @@ function Harness() {
         sort={sort}
         onSortChange={setSort}
         onOpen={(row) => setOpened(row.code)}
+        selectable={selectable}
         viewLabels={{
           table: '表格',
           cards: '卡片',
@@ -100,5 +102,45 @@ describe('DataGrid 卡片视图', () => {
     expect(pressed).toBe(2)
     await page.getByRole('button', { name: '表格' }).click()
     expect(document.querySelectorAll('.k-grid-row.is-selected').length).toBe(2)
+  })
+
+  test('selectable=false：点卡片跟点行一样不选不打开（审查 #444）', async () => {
+    await mount(<Harness selectable={false} />)
+    await page.getByRole('button', { name: '卡片' }).click()
+    await page.getByRole('button', { name: /示例甲/ }).click()
+    expect(document.querySelector<HTMLElement>('[data-testid="opened"]')!.textContent).toBe('')
+  })
+
+  test('受控视图、不出表头时表格 → 卡片 → 表格往返，能滚的表 axe 仍不报 scrollable-region-focusable（审查 #447）', async () => {
+    function External() {
+      const [view, setView] = useState<'table' | 'cards'>('table')
+      return (
+        <div style={{ width: 400 }}>
+          <button type="button" onClick={() => setView(view === 'table' ? 'cards' : 'table')}>
+            换视图
+          </button>
+          <DataGrid
+            columns={columns}
+            layout={layout}
+            rows={ROWS}
+            rowId={(row) => row.code}
+            label="选股结果"
+            hideHeader
+            maxHeight={40}
+            fit
+            view={view}
+            renderCards={(rows) => <MiniKCardGrid items={rows} />}
+          />
+        </div>
+      )
+    }
+    await mount(<External />)
+    await page.getByRole('button', { name: '换视图' }).click()
+    await page.getByRole('button', { name: '换视图' }).click()
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+    const scroll = document.querySelector<HTMLElement>('.k-grid-scroll')!
+    expect(scroll.scrollHeight).toBeGreaterThan(scroll.clientHeight)
+    const result = await axe.run(document.body, { runOnly: ['scrollable-region-focusable'] })
+    expect(result.violations.map((v) => v.id)).toEqual([])
   })
 })

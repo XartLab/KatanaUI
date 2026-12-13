@@ -271,6 +271,7 @@ export function DataGrid<Row extends object>({
     ]),
   ])
   const scroller = useRef<HTMLDivElement>(null)
+  const gridBody = useRef<HTMLDivElement>(null)
   const { drag, resizing, canFit, fitRows, startResize } = useColumnSizing<Row>({
     scroller,
     layout,
@@ -657,27 +658,26 @@ export function DataGrid<Row extends object>({
     onCancel: () => setAnnounce(texts.rowOrder.cancelled),
   })
   const dragging = rowDrag ? new Set(expandMoving(order, rowDrag.moving, isSection)) : null
-  const onRowClick = (event: MouseEvent, row: { id: string; original: Row }) => {
-    if (swallowClick()) return
+  // 点行与点卡片（#435）走同一个函数：可交互、可选才响应；Shift 一段、Ctrl/Cmd 加减、普通点选中并打开。
+  const pickRow = (
+    row: { id: string; original: Row },
+    modifiers: { shiftKey?: boolean; ctrlKey?: boolean; metaKey?: boolean },
+  ) => {
     if (!interactive || !selectable) return
     setSelectedByKey(false)
-    const range = event.shiftKey
-    const toggle = event.ctrlKey || event.metaKey
+    const range = modifiers.shiftKey === true
+    const toggle = modifiers.ctrlKey === true || modifiers.metaKey === true
     setPicked(range || toggle)
     setSelection(clickSelection(order, selection, row.id, { range, toggle }))
     if (!range && !toggle) open(row.original)
   }
-  // 卡片视图（#435）：点卡片跟点行同一套选择（clickSelection），普通点击打开那一行。
+  const onRowClick = (event: MouseEvent, row: { id: string; original: Row }) => {
+    if (swallowClick()) return
+    pickRow(row, event)
+  }
   const pickCard = (id: string, modifiers: { shiftKey?: boolean; ctrlKey?: boolean; metaKey?: boolean } = {}) => {
     const row = modelRows.find((candidate) => candidate.id === id)
-    if (!row || !interactive) return
-    const range = modifiers.shiftKey === true
-    const toggle = modifiers.ctrlKey === true || modifiers.metaKey === true
-    if (selectable) {
-      setPicked(range || toggle)
-      setSelection(clickSelection(order, selection, id, { range, toggle }))
-    }
-    if (!range && !toggle) open(row.original)
+    if (row) pickRow(row, modifiers)
   }
   const onMenu = (event: MouseEvent<HTMLElement>) => {
     const fromKeyboard = keyboardMenu.current
@@ -782,7 +782,7 @@ export function DataGrid<Row extends object>({
   useEffect(() => {
     const node = scroller.current
     if (!node || typeof ResizeObserver === 'undefined') return
-    const grid = node.parentElement
+    const grid = gridBody.current
     const giveBack = (event: FocusEvent) => {
       if (interactive && event.target === event.currentTarget) grid?.focus({ preventScroll: true })
     }
@@ -806,7 +806,8 @@ export function DataGrid<Row extends object>({
       observer.disconnect()
       stop?.removeEventListener('focus', giveBack)
     }
-  }, [interactive])
+    // view：卡片视图卸掉整张表，切回来是新的滚动区与 rowgroup，要重新装（审查 #444 #447）。
+  }, [interactive, view])
 
   // 第一次有行时不用滚；之后只在键盘所在的行变了才跟着，行情每秒重画不能把用户滚开的表拉回来。
   useEffect(() => {
@@ -856,6 +857,7 @@ export function DataGrid<Row extends object>({
 
   const body = (
     <div
+      ref={gridBody}
       tabIndex={interactive ? 0 : undefined}
       role={tabular}
       aria-multiselectable={interactive && selectable ? 'true' : undefined}
