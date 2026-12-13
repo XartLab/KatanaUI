@@ -22,7 +22,7 @@ import {
   type FrameValues,
 } from '../src/lib/motion-driver/trajectory.ts'
 import { ransomScraps } from '../src/motion/text/ransom-note.tsx'
-import { RansomNote, ScrollRevealParagraph } from '../src/index.ts'
+import { GridLoader, RansomNote, ScrollRevealParagraph } from '../src/index.ts'
 import { LottieAnimation } from '../src/labs/index.ts'
 import { mount } from './render.tsx'
 
@@ -285,5 +285,34 @@ describe('motion 定格后继续接上时间（#415）', () => {
       expect(readFrame(box).x, `第 ${round} 轮：再定格也停得住`).toBe(x1)
     }
     controls.stop()
+  })
+})
+
+describe('转圈截图要定格（#255）', () => {
+  const cellOpacities = (frame: HTMLElement) =>
+    [...frame.querySelectorAll<HTMLElement>('[data-slot="grid-loader-cell"]')].map(
+      (cell) => getComputedStyle(cell).opacity,
+    )
+
+  test('对照：不定格时 grid-loader 的亮度随真实时间变，所以「等 250ms 再截」截到哪一帧看运气', async () => {
+    clock.auto()
+    const frame = await mount(<GridLoader label="Loading quotes" pattern="border" mode="pulse" size={32} />)
+    const seen = new Set<string>()
+    for (const wait of [0, 130, 260, 390]) {
+      await new Promise((r) => setTimeout(r, wait))
+      seen.add(cellOpacities(frame).join())
+    }
+    expect(seen.size).toBeGreaterThan(1)
+  })
+
+  test('定格后走固定帧数：真实时间过去多久，每一格的亮度都不变；再走一帧才变', async () => {
+    const frame = await mount(<GridLoader label="Loading quotes" pattern="border" mode="pulse" size={32} />)
+    for (let i = 0; i < 30; i++) stepMotion(1000 / 60)
+    const held = cellOpacities(frame)
+    expect(held.length).toBe(8)
+    await new Promise((r) => setTimeout(r, 400))
+    expect(cellOpacities(frame)).toEqual(held)
+    stepMotion(1000 / 60)
+    expect(cellOpacities(frame)).not.toEqual(held)
   })
 })

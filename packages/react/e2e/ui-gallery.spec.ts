@@ -3653,6 +3653,26 @@ for (const theme of THEMES) {
       await expect(toasts).toHaveCount(0)
     })
 
+    // #40：全量并行时偶发「关掉一条后数量还是 2」。根因是演示页进场后「两帧再改成 open」的回调不看当前状态：机器忙、两帧还没到就点了叉，
+    // 那一条已是 closing，回调又把它写回 open，收起的定时器（333ms）按 closing 摘节点，就摘不到它，这一条永远留着。
+    // 用假时钟把顺序钉死：点叉发生在进场两帧之前，两帧在摘节点的定时器之前，不靠机器忙不忙。
+    test('弹出提示：进场的两帧还没到就点了叉，两帧再到也不能把它改回 open，照样摘掉节点（#40）', async ({ page }) => {
+      await page.clock.install({ time: 0 })
+      await open(page, theme, 'toast')
+      await page.clock.pauseAt(60_000)
+      const toasts = page.getByTestId('toast')
+      await section(page, 'toast').getByRole('button', { name: '弹一条提示' }).click()
+      await expect(toasts).toHaveCount(1)
+      await expect(toasts.first()).toHaveAttribute('data-phase', 'entering')
+      await toasts.first().getByRole('button', { name: '关掉这条提示' }).click()
+      await expect(toasts.first()).toHaveAttribute('data-phase', 'closing')
+      // 进场的两帧（约 32ms）到了，摘节点的 333ms 还没到：这一条必须仍是 closing。
+      await page.clock.runFor(100)
+      await expect(toasts.first()).toHaveAttribute('data-phase', 'closing')
+      await page.clock.runFor(300)
+      await expect(toasts).toHaveCount(0)
+    })
+
     test('弹出提示的撤销：带倒计时环与「撤销」，环随时间变短，撤销后字变「已恢复」再收', async ({ page }) => {
       await open(page, theme, 'toast')
       const area = section(page, 'toast')
