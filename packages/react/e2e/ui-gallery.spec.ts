@@ -1,59 +1,26 @@
 // SPDX-License-Identifier: MIT
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { summarize, type CoverageMap } from '../docs/coverage-core'
 import coverageMap from '../docs/coverage-map.json' with { type: 'json' }
 import propsGenerated from '../gallery/props.generated.json' with { type: 'json' }
-import accountGuidance from '../gallery/guidance/account'
-import affectGuidance from '../gallery/guidance/affect'
-import affectAgentGuidance from '../gallery/guidance/affect-agent'
-import affectFlowGuidance from '../gallery/guidance/affect-flow'
-import aiGuidance from '../gallery/guidance/ai'
-import arcInputsGuidance from '../gallery/guidance/arc-inputs'
-import blocksGuidance from '../gallery/guidance/blocks'
-import cnBatch2Guidance from '../gallery/guidance/cn-batch2'
-import cnBatch3Guidance from '../gallery/guidance/cn-batch3'
-import cnPackGuidance from '../gallery/guidance/cn-pack'
-import saltGapsGuidance from '../gallery/guidance/salt-gaps'
-import feedbackGuidance from '../gallery/guidance/feedback'
-import formsGuidance from '../gallery/guidance/forms'
-import layoutGuidance from '../gallery/guidance/layout'
-import overlaysGuidance from '../gallery/guidance/overlays'
-import quantGuidance from '../gallery/guidance/quant'
-import quotesGuidance from '../gallery/guidance/quotes'
-import readoutsGuidance from '../gallery/guidance/readouts'
-import motionFxGuidance from '../gallery/guidance/motion-fx'
-import tagComboboxGuidance from '../gallery/guidance/tag-combobox'
-import motionTextGuidance from '../gallery/guidance/motion-text'
-import smoothuiBGuidance from '../gallery/guidance/smoothui-b'
 import { GROUPS, PAGES } from '../gallery/registry'
 
-// 指南按组分文件；gallery/guidance/index.ts 用 import.meta.glob 合并（Vite 才有），Playwright 的 Node 里没有，这里逐个引进来合并。
-// guidance/ 下新加一个组文件，这里要跟着加一行，不然那些页的「什么时候用 / 别用」条数对不上。
+// 指南按组分文件；gallery/guidance/index.ts 用 import.meta.glob 合并（Vite 才有），Playwright 的 Node 里没有，这里按目录里的文件逐个引进来合并。
+// 不手写文件清单：以前逐个 import，guidance/ 下新加一个组文件就漏（cn-batch4、omnibox、fx3a 等九个没跟上），那些页的「什么时候用 / 别用」条数对不上（#139）。
+const GUIDANCE_DIR = fileURLToPath(new URL('../gallery/guidance/', import.meta.url))
+const guidanceFiles = readdirSync(GUIDANCE_DIR).filter(
+  (name) => name.endsWith('.ts') && name !== 'index.ts' && name !== 'types.ts',
+)
 const GUIDANCE: Record<string, { use?: readonly string[]; avoid?: readonly string[] }> = Object.assign(
   {},
-  accountGuidance,
-  affectGuidance,
-  affectAgentGuidance,
-  affectFlowGuidance,
-  aiGuidance,
-  arcInputsGuidance,
-  blocksGuidance,
-  cnBatch2Guidance,
-  cnBatch3Guidance,
-  cnPackGuidance,
-  saltGapsGuidance,
-  feedbackGuidance,
-  formsGuidance,
-  layoutGuidance,
-  overlaysGuidance,
-  quantGuidance,
-  quotesGuidance,
-  readoutsGuidance,
-  smoothuiBGuidance,
-  motionTextGuidance,
-  motionFxGuidance,
-  tagComboboxGuidance,
+  ...(await Promise.all(
+    guidanceFiles.map(
+      async (name) => ((await import(pathToFileURL(join(GUIDANCE_DIR, name)).href)) as { default: object }).default,
+    ),
+  )),
 )
 const guidanceOf = (id: string) => GUIDANCE[id] ?? {}
 
