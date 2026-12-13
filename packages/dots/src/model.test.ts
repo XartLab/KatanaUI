@@ -43,6 +43,7 @@ describe('buildLattice', () => {
 
 describe('patterns', () => {
   test('every pattern stays in [0, 1] on every layout and lights something over time', () => {
+    const outOfRange: string[] = []
     for (const pattern of DOT_PATTERN_NAMES) {
       for (const layout of DOT_LAYOUTS) {
         const lattice = buildLattice(layout, 16, 9)
@@ -60,16 +61,16 @@ describe('patterns', () => {
                 : [1, 3, -2, 4, 2, -1, 5]
           const items = [{ status: 'ok' as const }, { status: 'danger' as const }, { status: 'warn' as const }]
           const values = sampleField(pattern, lattice, t, { seed: 1, text: 'KATANA 01', data, items }, run)
+          // 逐格一条 expect 要五万多次断言，CI 上超过 5 秒（2026-12-12 Pages 红）；越界的先收集，最后断言一次
           for (const v of values) {
-            expect(Number.isFinite(v), `${pattern}/${layout}`).toBe(true)
-            expect(v).toBeGreaterThanOrEqual(0)
-            expect(v).toBeLessThanOrEqual(1)
+            if (!(Number.isFinite(v) && v >= 0 && v <= 1)) outOfRange.push(`${pattern}/${layout}@${t}: ${v}`)
             if (v > 0.5) lit++
           }
         }
         expect(lit, `${pattern}/${layout}`).toBeGreaterThan(0)
       }
     }
+    expect(outOfRange).toEqual([])
   })
   test('the same seed gives the same frame', () => {
     const lattice = buildLattice('square', 12, 8)
