@@ -1442,6 +1442,12 @@ function NamingPage() {
           Button（primitives/button.tsx）。
         </li>
         <li>
+          「进行中」（Agent 在跑、步骤在跑、工作中）用 {code('--k-status-progress-foreground')}：中性亮色（Graphite 是
+          ink-100），不用强调橙、不用蓝；「在动」靠转圈图标、当前刻度与状态词。强调橙跟失败红在绿色弱下 OKLab 色差只有
+          0.041，换成中性亮色后跟失败、阻塞、完成三色在正常、绿色弱、红色弱下都不低于
+          0.23（#211，src/lib/progress-tone.test.ts 守着 ≥ 0.15）。
+        </li>
+        <li>
           Tailwind 的颜色类（{code('bg-surface-3')} {code('text-ink-2')} {code('text-danger')}）在 theme.css 里已改指
           characteristics，值与改前逐个相等；{code('bg-alpha-white-N')} 那一列是调色刻度，迁移时换成按用途的{' '}
           {code('--k-*')}。

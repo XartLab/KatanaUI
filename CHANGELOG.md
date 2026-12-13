@@ -9,6 +9,8 @@
 
 ### Added
 
+- **`NewsFeed` 标的胶囊带现在的涨跌幅。** `symbols[].change`（百分数，调用方给）：`symbolStyle="chips"` 时代码后写 `+3.47%` 这样的带符号两位小数，红绿只给这个真实涨跌；`null` 写「—」；默认的叠放徽标不写字，涨跌幅进读屏名与悬停。不给 `change` 时样子不变。
+
 - **`DataGrid` 表格 / 卡片两种视图。** 给 `renderCards(rows, ctx)`，表头右端出表格 / 卡片切换（`view` / `onViewChange` 受控或 `defaultView`）；卡片拿到的行跟表格同一个排序与筛选，选择也是同一份：点卡片调 `ctx.pick(id, 修饰键)`，跟点行一样（Shift 一段、Ctrl / Cmd 加减、普通点打开 `onOpen`）。卡片视图没有表头，排序在视图条上（列下拉 + 升降钮）。文案走 `viewLabels`。不传 `renderCards` 的表不变。
 - **`MiniKCardGrid` 可显示选中与打开。** 新加 `selected`（选中的代码，卡片带 `aria-pressed` 与选中底）和 `activeCode`（打开的那张，`aria-current`、左边 2px 线）；`onSelect` 多一个参数带点击时的 Shift / Ctrl / Cmd。旧调用不用改。
 - **`SeatTable` 席位标签表与按类别筛。** 新加 `tags`（席位名 → `{ label, kind }`，类别是游资、机构、北向、量化、其他；昵称表由你维护，包里不带），表上方出现过的类别各一枚芯片，点一个其余席位退成灰、名次与合计不变，表下多一行该类净额；`tagFilter` / `onTagFilterChange` 可受控。导出 `seatTagOf`、`seatTagKinds`、`seatKindNet` 纯函数。席位上的 `tag` 字符串仍认，当游资标签。
@@ -23,6 +25,8 @@
 
 ### Fixed
 
+- **Agent 件「在跑」不再用强调橙。** 橙色跟失败的红在色弱时几乎分不开；现在在跑的灯、状态词、当前刻度、圈、色块读新的 `--k-status-progress-foreground`（中性亮色），涉及 `AgentRunDetail`、`AgentRunList`、`RunningNow`、Agent 组织图与车队环、`FanOutGrid`、`FlowBuilder`。_（Breaking：`runTone` / `runStepTone` 对 running 返回 `'progress'`，不再是 `'accent'`，返回类型是新的 `RunTone`；按 `data-tone="accent"` 写了覆盖样式的，改成 `progress`。）_
+- **可交互、能滚、又没有排序钮的 `DataGrid` 不再触发 axe 的 scrollable-region-focusable。** 键盘照旧停在表上、方向键滚；不多一个 Tab 停靠，点行焦点仍在表上。不用改调用。
 - **`useCopyFeedback` / `CopyToast`：进场的两帧内关掉，不再闪回。** 复制结果提示刚出现、还没画完就点了关或调了 `dismiss()` 时，收起中的那一条会被「进场完成」的回调改回展开，再一下消失；现在保持收起。不用改调用。
 - **`ChipGroup` 超长标签不再撑出一排、被裁掉。** 芯片最宽 16em（12px 字约 16 个汉字），也不超过一排的宽；超出的字用省略号截断，命中数不缩，悬停的 `title` 与读屏名都是全名。要换上限，在 `.k-chips` 或祖先上写 `--k-chip-max-width`。短标签不变，不用改调用。
 - **`ToastStack` 与 `RuleBuilder` 不再自己跟系统的「减少动态效果」。** 以前系统开了减少动态效果，`ToastStack` 就不缩放、不滑、收拢只留一条，规则构建器的 And / Or 钮过渡归零，跟「默认不跟系统」的产品底线不一致；现在跟别的件一样只认 `MotionPreference`（`reduce` 或 `system` 档才减少，默认 `full`）。要在系统要求减少时静止，包一层 `<MotionPreference value="system">`。

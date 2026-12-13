@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: MIT */
 /* AgentRunDetail 与 AgentRunList（KatanaUI #196）：单次运行的详情与运行列表。
-   语气只靠 data-tone：accent（在跑）、warn（阻塞）、ok（完成）、neutral（暂停）、danger（失败）、off（还没到的步骤），颜色读 --k-status-* 与 --accent。
+   语气只靠 data-tone：progress（在跑，中性亮色，#211）、warn（阻塞）、ok（完成）、neutral（暂停）、danger（失败）、off（还没到的步骤），颜色读 --k-status-*。
    分段进度条：--ard-ticks 根竖短刻度，亮的是状态色、暗的是同色 16%、当前刻度（只在跑时）亮正文主色加一圈同色外框；状态词与灯在百分比旁，不单靠颜色。
    折叠：标题是按钮，内容 hidden="until-found"；箭头朝上是展开、朝下是收起。 */
 .k-ard,
@@ -11,10 +11,10 @@
   color: var(--k-content-body-foreground);
   font: var(--text-data) var(--font-sans);
 }
-.k-ard[data-tone='accent'],
-.k-ard [data-tone='accent'],
-.k-arl [data-tone='accent'] {
-  --ard-tone: var(--accent);
+.k-ard[data-tone='progress'],
+.k-ard [data-tone='progress'],
+.k-arl [data-tone='progress'] {
+  --ard-tone: var(--k-status-progress-foreground);
 }
 .k-ard[data-tone='warn'],
 .k-ard [data-tone='warn'],

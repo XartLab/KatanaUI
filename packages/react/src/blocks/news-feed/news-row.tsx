@@ -8,7 +8,7 @@ import { cn } from '../../lib/cn.ts'
 import { SymbolMark } from '../../quotes/symbol-mark.tsx'
 import { Tooltip, TooltipContent, TooltipTrigger } from '../../primitives/tooltip.tsx'
 import { RowActions, type RowAction } from '../../quotes/row-actions.tsx'
-import type { NewsItem, NewsSymbol } from './news-feed-model.ts'
+import { symbolChange, type NewsItem, type NewsSymbol } from './news-feed-model.ts'
 
 /** 一条要的文案（NewsFeedLabels 的子集）。 */
 export type NewsRowLabels = {
@@ -102,19 +102,28 @@ export function NewsRow({
       {!compact && actions && <RowActions items={actions} label={actionsLabel} />}
       {!compact && item.symbols && item.symbols.length > 0 && (
         <div className="k-news-symbols" data-style={symbolStyle}>
-          {item.symbols.map((symbol) => (
-            <button
-              key={symbol.code}
-              type="button"
-              className="k-news-symbol k-press"
-              aria-label={symbolStyle === 'stack' ? symbol.code : undefined}
-              title={symbolStyle === 'stack' ? `${symbol.code} ${symbol.name ?? ''}`.trim() : undefined}
-              onClick={() => onSymbolSelect?.(symbol, item)}
-            >
-              <SymbolMark symbol={symbol.code} name={symbol.name} size={symbolStyle === 'stack' ? 18 : 14} />
-              {symbolStyle === 'chips' ? <span>{symbol.code}</span> : null}
-            </button>
-          ))}
+          {item.symbols.map((symbol) => {
+            const change = symbolChange(symbol.change)
+            const stackName = [symbol.code, symbol.name, change?.text].filter(Boolean).join(' ')
+            return (
+              <button
+                key={symbol.code}
+                type="button"
+                className="k-news-symbol k-press"
+                aria-label={symbolStyle === 'stack' ? [symbol.code, change?.text].filter(Boolean).join(' ') : undefined}
+                title={symbolStyle === 'stack' ? stackName : undefined}
+                onClick={() => onSymbolSelect?.(symbol, item)}
+              >
+                <SymbolMark symbol={symbol.code} name={symbol.name} size={symbolStyle === 'stack' ? 18 : 14} />
+                {symbolStyle === 'chips' ? <span>{symbol.code}</span> : null}
+                {symbolStyle === 'chips' && change ? (
+                  <span className="k-news-chip-change" data-slot="news-symbol-change" data-tone={change.tone}>
+                    {change.text}
+                  </span>
+                ) : null}
+              </button>
+            )
+          })}
         </div>
       )}
     </li>

@@ -204,3 +204,63 @@ describe('NewsFeed 精简外壳（chrome）', () => {
     expect(bare).toContain('甲 增持')
   })
 })
+
+describe('标的胶囊的涨跌幅（#272）', () => {
+  it('symbolChange：不给不画，null 写「—」，0.00% 不上色，正负带符号上色', async () => {
+    const { symbolChange } = await import('./news-feed-model.ts')
+    expect(symbolChange(undefined)).toBeUndefined()
+    expect(symbolChange(null)).toEqual({ text: '—' })
+    expect(symbolChange(Number.NaN)).toEqual({ text: '—' })
+    expect(symbolChange(-0.004)).toEqual({ text: '0.00%' })
+    expect(symbolChange(3.2)).toEqual({ text: '+3.20%', tone: 'up' })
+    expect(symbolChange(-0.59)).toEqual({ text: '-0.59%', tone: 'down' })
+  })
+
+  it('列表行的胶囊在代码后写涨跌幅，涨跌色只给它', async () => {
+    const html = renderToStaticMarkup(
+      <NewsFeed
+        channels={[]}
+        sources={[]}
+        now={10}
+        labels={labels}
+        symbolStyle="chips"
+        items={[
+          {
+            id: 'n1',
+            time: 1,
+            channel: 'flash',
+            source: '示例',
+            title: '示例快讯',
+            symbols: [{ code: '600001', change: 2.5 }, { code: '600002', change: null }, { code: '600003' }],
+          },
+        ]}
+      />,
+    )
+    expect(html).toMatch(/data-slot="news-symbol-change" data-tone="up">\+2\.50%/)
+    expect(html).toMatch(/data-slot="news-symbol-change">—/)
+    expect(html.match(/news-symbol-change/g)?.length).toBe(2)
+  })
+
+  it('叠放的徽标（默认 stack）不写字，涨跌幅进读屏名与悬停', () => {
+    const html = renderToStaticMarkup(
+      <NewsFeed
+        channels={[]}
+        sources={[]}
+        now={10}
+        labels={labels}
+        items={[
+          {
+            id: 'n1',
+            time: 1,
+            channel: 'flash',
+            source: '示例',
+            title: '示例',
+            symbols: [{ code: '600001', change: -1 }],
+          },
+        ]}
+      />,
+    )
+    expect(html).toContain('aria-label="600001 -1.00%"')
+    expect(html).not.toContain('news-symbol-change')
+  })
+})

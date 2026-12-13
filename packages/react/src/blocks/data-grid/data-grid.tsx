@@ -777,20 +777,35 @@ export function DataGrid<Row extends object>({
 
   // 只读的表没有能聚焦的格；真的放不下、能滚的时候，键盘得能停在滚动区里（axe scrollable-region-focusable），放得下就不进 Tab 序列。
   // 停在第一个 rowgroup 上，不在滚动区自己身上：滚动区是 table 与 rowgroup 之间的无语义 div，能聚焦就成了 table 不许有的子元素（aria-required-children）。
+  // 可交互的表（#368）：键盘停在外层的 grid 上，方向键挪行、滚动跟着走，已经能用键盘滚；但 grid 是滚动区的祖先，axe 只认滚动区自己或里面能聚焦的。
+  // 没有排序钮时滚动区里一个能聚焦的都没有，就报。这时 rowgroup 给 tabIndex=-1（不多一个 Tab 停靠），真被点到聚焦时立刻把焦点还给 grid（activedescendant 与按键都在 grid 上）。
   useEffect(() => {
     const node = scroller.current
-    if (interactive || !node || typeof ResizeObserver === 'undefined') return
+    if (!node || typeof ResizeObserver === 'undefined') return
+    const grid = node.parentElement
+    const giveBack = (event: FocusEvent) => {
+      if (interactive && event.target === event.currentTarget) grid?.focus({ preventScroll: true })
+    }
+    let stop: HTMLElement | null = null
     const sync = () => {
-      const stop = node.querySelector<HTMLElement>('[role="rowgroup"]')
+      const next = node.querySelector<HTMLElement>('[role="rowgroup"]')
+      if (next !== stop) {
+        stop?.removeEventListener('focus', giveBack)
+        next?.addEventListener('focus', giveBack)
+        stop = next
+      }
       if (!stop) return
       const scrolls = node.scrollWidth > node.clientWidth || node.scrollHeight > node.clientHeight
-      if (scrolls) stop.tabIndex = 0
+      if (scrolls) stop.tabIndex = interactive ? -1 : 0
       else stop.removeAttribute('tabindex')
     }
     const observer = new ResizeObserver(sync)
     observer.observe(node)
     if (node.firstElementChild) observer.observe(node.firstElementChild)
-    return () => observer.disconnect()
+    return () => {
+      observer.disconnect()
+      stop?.removeEventListener('focus', giveBack)
+    }
   }, [interactive])
 
   // 第一次有行时不用滚；之后只在键盘所在的行变了才跟着，行情每秒重画不能把用户滚开的表拉回来。

@@ -276,6 +276,7 @@
   --k-status-info-foreground: var(--signal-blue);
   --k-status-info-background: color-mix(in srgb, var(--signal-blue) 10%, transparent);
   --k-status-info-borderColor: color-mix(in srgb, var(--signal-blue) 30%, transparent);
+  --k-status-progress-foreground: var(--ink-100);
   --k-status-neutral-foreground: var(--status-neutral);
   --k-status-neutral-background: var(--alpha-white-4);
   --k-status-neutral-borderColor: var(--alpha-white-7);
@@ -24824,7 +24825,7 @@ button.k-sm-head:focus-visible {
 }
 
 .k-rn-pulse {
-  background: var(--accent);
+  background: var(--k-status-progress-foreground);
   border-radius: 50%;
   width: 6px;
   height: 6px;
@@ -25298,7 +25299,7 @@ button.k-sm-head:focus-visible {
 }
 
 .k-fan [data-status="running"] i, .k-fan-cell[data-status="running"] {
-  background: var(--accent);
+  background: var(--k-status-progress-foreground);
 }
 
 .k-fan [data-status="retrying"] i, .k-fan-cell[data-status="retrying"] {
@@ -25898,11 +25899,11 @@ button.k-sm-head:focus-visible {
 }
 
 .k-fb-step[data-status="running"] {
-  border-color: var(--accent);
+  border-color: var(--k-status-progress-foreground);
 }
 
 .k-fb-step[data-status="running"] [data-part="note"] {
-  color: var(--accent);
+  color: var(--k-status-progress-foreground);
 }
 
 .k-fb-step[data-status="done"] .k-fb-icon {
@@ -26269,7 +26270,7 @@ button.k-sm-head:focus-visible {
 }
 
 .k-at-status[data-status="running"], .k-at-status[data-status="working"] {
-  color: var(--accent);
+  color: var(--k-status-progress-foreground);
 }
 
 .k-at-status[data-status="waiting"] {
@@ -26398,7 +26399,7 @@ button.k-sm-head:focus-visible {
 }
 
 .k-at-steps [data-status="running"] i {
-  background: var(--accent);
+  background: var(--k-status-progress-foreground);
 }
 
 .k-at-steps [data-status="done"] i {
@@ -26580,7 +26581,7 @@ button.k-sm-head:focus-visible {
 }
 
 .k-fleet-ring[data-status="running"] [data-part="arc"] {
-  stroke: var(--accent);
+  stroke: var(--k-status-progress-foreground);
 }
 
 .k-fleet-ring[data-status="waiting"] [data-part="arc"] {
@@ -26838,8 +26839,8 @@ button.k-sm-head:focus-visible {
   container-type: inline-size;
 }
 
-.k-ard[data-tone="accent"], .k-ard [data-tone="accent"], .k-arl [data-tone="accent"] {
-  --ard-tone: var(--accent);
+.k-ard[data-tone="progress"], .k-ard [data-tone="progress"], .k-arl [data-tone="progress"] {
+  --ard-tone: var(--k-status-progress-foreground);
 }
 
 .k-ard[data-tone="warn"], .k-ard [data-tone="warn"], .k-arl [data-tone="warn"] {
