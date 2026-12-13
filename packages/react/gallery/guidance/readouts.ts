@@ -154,7 +154,7 @@ const readouts: GuidanceMap = {
     a11y: [
       '没有 value 时 role=status，读屏名取 label（必填）；有 value 时 role=progressbar，带 aria-valuenow（0 到 100）。',
       'canvas 对读屏隐藏；状态变化要播报时把 label 跟着改。',
-      '尊重 prefers-reduced-motion：停在静帧，不靠运动传意（色相也跟语义色走）。',
+      '跟 MotionPreference（开到 reduce 或 system 时）：停在静帧，不靠运动传意（色相也跟语义色走）。',
     ],
   },
   'matrix-orb': {

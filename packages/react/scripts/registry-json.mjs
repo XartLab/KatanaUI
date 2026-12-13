@@ -140,6 +140,7 @@ const INTERNAL = {
   severity:
     '状态语气 Severity（neutral / ok / warn / danger，加 off / accent 为 SeverityExt）、ledOf 映射到状态灯、--k-status-* 取色。',
   num: '数字小工具：clamp、pad（补零）、signed（带正负号）、extent（最低最高）、pct（百分比字符串）。',
+  ime: '输入法组字判断（#213）：isImeKey(event)，isComposing 与 keyCode 229 都判，合成事件与原生事件都接；全仓只许走它，单测扫源码守着。',
   date: '日期与钟点的文字：UTC 的 YYYY-MM-DD、时区里的日期键、HH:MM、M:SS。',
   'font-catalog':
     '字体目录（纯数据与函数）：界面、汉字、数据字、代码四个角色可选的系统、开源、本机字体，与选择算出的字体变量。RenderingSettings 用。',

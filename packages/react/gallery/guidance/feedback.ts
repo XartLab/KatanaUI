@@ -90,7 +90,7 @@ const feedback: GuidanceMap = {
       '区域是 ToastViewport（role=region、aria-live=polite；warn / danger 的条自己带 role=alert），名字 labels.region 由调用方传；aria-relevant 是 "additions text"：结果态换内容只是文本节点的改动，只写 additions 读屏器不会读「已恢复」。不要靠换 key 重挂来触发朗读，那会丢焦点。',
       '展开不靠指针：Tab 进叠层（:focus-visible）就展开，能 Tab 到每条的动作钮与关闭钮；动作钮读屏名就是钮上的字，关闭钮是 labels.close。',
       '键盘焦点在条里时计时暂停；关掉有焦点的一条，焦点移到相邻一条的关闭钮，关掉最后一条（或被 max 裁掉）就还给进叠层前拿着焦点的元素（照 lib/opener-focus 的思路）；点动作钮后焦点落到同一条的关闭钮，不丢。Esc 关掉焦点所在的一条。',
-      'prefers-reduced-motion：不缩放、不滑、不接拖动手势，收拢只留最前面一条，只有淡入淡出。',
+      '减少动态效果（MotionPreference 开到 reduce 或 system；默认 full，不跟系统）：不缩放、不滑、不接拖动手势，收拢只留最前面一条，只有淡入淡出。',
       '看不见的层（第 4 层以后；减弱动效下收拢的后面几层）与正在退场的条用 inert，不用 aria-hidden：里面的钮 Tab 不到，也没有「焦点在 aria-hidden 里」。Tab 进叠层落到第一个能聚焦的层，叠层随即展开、inert 撤掉。',
       '页面不可见（切走标签页）时计时自动暂停，回来接着走，「撤销」的窗口不会在没人看见时过完。',
       '滑动关只是指针手势的快捷方式，键盘与读屏用户走关闭钮与 Esc，功能不缺。',

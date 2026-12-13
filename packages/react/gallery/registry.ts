@@ -2315,7 +2315,7 @@ export const PAGES: readonly DocPage[] = [
       '滑动关：横向拖，拖过条宽 40%，或松手速度 ≥ 500px/s 且已拖开 24px，往那边滑出并关；不够弹回。拖的时候越远越透明。',
       '撤销就地变状态：action.result 给了，点钮后这一条原地换成结果（默认 ok 语气，停留 2.4 秒），不新增条目；没给 result，点了就关。',
       '补位：关掉一条，其余走 snappy 弹簧（位置、高度、缩放）补上。',
-      '减弱动效（prefers-reduced-motion）：不缩放、不滑、不接手势；收拢只留最前面一条，别的淡出；展开瞬间摆好，只淡入淡出。',
+      '减少动态效果（MotionPreference 开到 reduce 或 system；默认 full，不跟系统）：不缩放、不滑、不接手势；收拢只留最前面一条，别的淡出；展开瞬间摆好，只淡入淡出。',
     ],
     donts: [
       '不要把要用户处理的事只放进带动作钮的提示里，它会自己消失；动作也要在界面别处有入口。',
@@ -3170,7 +3170,7 @@ export const PAGES: readonly DocPage[] = [
     states: [
       '默认 4px 方点、6px 点距（点阵签名）；不亮的点留 12% 不透明度，像熄灭的 LED（ghost=0 不画）。',
       '换图案时按 morph 换场 0.56 秒：wave（默认，从中间往外）、implode、sweep、dissolve、flow、none；enter 进场、active=false 退成全暗。',
-      'prefers-reduced-motion：每个图案停在最能读出意思的一帧；进度、电平、文字照常跟着变。',
+      '减少动态效果（MotionPreference 开到 reduce 或 system）：每个图案停在最能读出意思的一帧；进度、电平、文字照常跟着变。',
       'paused：停在当前一帧。',
       '文字放得下就居中不动，放不下从右往左滚（每秒 8 格）。',
       'done 画勾后停住；error 画叉、左右抖约 0.4 秒后停住。',
