@@ -98,22 +98,35 @@ function metaLines(input: RowInput, fonts: RowFonts): number {
   return lines
 }
 
-/** 品种徽标列（grid 的 auto 列）的宽与高。胶囊排法按单行算（代码短，实际不折）。 */
-function symbolsBox(input: RowInput, fonts: RowFonts): { width: number; height: number } {
+/**
+ * 品种徽标列（grid 的 auto 列）的宽与高。available 是这一列最多能拿到的宽（标题列是 minmax(0, 1fr)，可以被挤到 0）。
+ * 胶囊排法：放得下就一行；放不下（窄容器、胶囊带涨跌幅）时 grid 把这一列给到 available（不小于最宽的一枚），胶囊在里面按 flex-wrap 折行，
+ * 标题列只剩余下的宽（常常是 0）。#455 之前按单行算，420px 宽两枚带涨跌幅的胶囊折成两行、行高算小 12px。
+ */
+function symbolsBox(input: RowInput, fonts: RowFonts, available: number): { width: number; height: number } {
   const count = input.symbolCodes.length
   if (count === 0) return { width: 0, height: 0 }
   if (input.symbolStyle === 'stack')
     return { width: count * STACK_SIZE - (count - 1) * STACK_OVERLAP, height: STACK_SIZE }
   const changes = input.symbolChanges ?? []
-  const width =
-    input.symbolCodes.reduce((sum, code, index) => {
-      const change = changes[index] ?? ''
-      // 有涨跌幅的胶囊多一段字和一道 4px 缝（.k-news-symbol 的 gap），列变宽、标题可用宽变窄，行高要跟着算（审查 #447）。
-      const extra = change === '' ? 0 : CHIP_GAP + measureText(change, fonts.num)
-      return sum + CHIP_EXTRA_WIDTH + measureText(code, fonts.num) + extra
-    }, 0) +
-    (count - 1) * CHIP_GAP
-  return { width, height: CHIP_HEIGHT }
+  const chips = input.symbolCodes.map((code, index) => {
+    const change = changes[index] ?? ''
+    // 有涨跌幅的胶囊多一段字和一道 4px 缝（.k-news-symbol 的 gap），列变宽、标题可用宽变窄，行高要跟着算（审查 #447）。
+    const extra = change === '' ? 0 : CHIP_GAP + measureText(change, fonts.num)
+    return CHIP_EXTRA_WIDTH + measureText(code, fonts.num) + extra
+  })
+  const natural = chips.reduce((sum, width) => sum + width, 0) + (count - 1) * CHIP_GAP
+  if (natural <= available) return { width: natural, height: CHIP_HEIGHT }
+  const width = Math.max(available, ...chips)
+  let lines = 1
+  let used = 0
+  for (const chip of chips) {
+    if (used > 0 && used + CHIP_GAP + chip > width) {
+      lines += 1
+      used = chip
+    } else used += (used > 0 ? CHIP_GAP : 0) + chip
+  }
+  return { width, height: lines * CHIP_HEIGHT + (lines - 1) * CHIP_GAP }
 }
 
 /** 标题后面那一段（标签加来源数）的宽度，已按最多占 EXTRAS_MAX_SHARE 封顶；没有就是 0。bodyWidth 是 .k-news-body 的宽。 */
@@ -128,9 +141,10 @@ function extrasWidth(input: RowInput, fonts: RowFonts, bodyWidth: number): numbe
 /** 一行（含下边框）的高度，宽度是 .k-news-items 的宽（滚动区去掉滚动条）。 */
 export function listRowHeight(input: RowInput, fonts: RowFonts, width: number): number {
   if (width <= 0) return ROW_MIN_HEIGHT
-  const symbols = symbolsBox(input, fonts)
-  const margin = symbols.width > 0 && input.hasActions ? ACTIONS_MARGIN : 0
-  const bodyWidth = width - 2 * ROW_PAD_X - META_WIDTH - 2 * COLUMN_GAP - symbols.width - margin
+  const margin = input.symbolCodes.length > 0 && input.hasActions ? ACTIONS_MARGIN : 0
+  const track = width - 2 * ROW_PAD_X - META_WIDTH - 2 * COLUMN_GAP - margin
+  const symbols = symbolsBox(input, fonts, track)
+  const bodyWidth = track - symbols.width
   const extras = extrasWidth(input, fonts, bodyWidth)
   const titleWidth = bodyWidth - (extras > 0 ? extras + BODY_GAP : 0)
   const titleLines = Math.min(

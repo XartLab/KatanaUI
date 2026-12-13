@@ -55,25 +55,30 @@ const naturalMismatch = (rows: HTMLElement[]) =>
     })
     .filter((row) => Math.abs(row.set - row.natural) > 0.6)
 
+const mountFeed = async (width: number) => {
+  const frame = await mount(
+    <div style={{ width, height: 3600 }}>
+      <NewsFeed
+        items={ITEMS}
+        channels={[{ value: 'flash', label: '快讯' }]}
+        sources={[{ value: 'wire', label: '通讯社' }]}
+        now={NOW}
+        labels={LABELS}
+        symbolStyle="chips"
+        chrome="bare"
+      />
+    </div>,
+  )
+  const list = frame.querySelector<HTMLElement>('.k-news-items')!
+  await expect.poll(() => list.hasAttribute('data-virtual')).toBe(true)
+  const rows = () => [...frame.querySelectorAll<HTMLElement>('.k-news-item')]
+  await expect.poll(() => rows().length).toBe(ITEMS.length)
+  return { frame, list, rows }
+}
+
 describe('NewsFeed 行高：胶囊带涨跌幅（#455）', () => {
   test('超过虚拟化阈值、窄容器：标题恰好因胶囊变宽而折行的行，算的高 = 渲染出来的高', async () => {
-    const frame = await mount(
-      <div style={{ width: 560, height: 2800 }}>
-        <NewsFeed
-          items={ITEMS}
-          channels={[{ value: 'flash', label: '快讯' }]}
-          sources={[{ value: 'wire', label: '通讯社' }]}
-          now={NOW}
-          labels={LABELS}
-          symbolStyle="chips"
-          chrome="bare"
-        />
-      </div>,
-    )
-    const list = frame.querySelector<HTMLElement>('.k-news-items')!
-    await expect.poll(() => list.hasAttribute('data-virtual')).toBe(true)
-    const rows = () => [...frame.querySelectorAll<HTMLElement>('.k-news-item')]
-    await expect.poll(() => rows().length).toBe(ITEMS.length)
+    const { frame, list, rows } = await mountFeed(560)
 
     // 用同一个宽度模型挑出「涨跌幅让标题多折一行」的那几条，确认这种情形真在列表里。
     const fonts = readRowFonts(frame.querySelector<HTMLElement>('.k-news-scroll')!)
@@ -102,6 +107,16 @@ describe('NewsFeed 行高：胶囊带涨跌幅（#455）', () => {
       const title = row.querySelector<HTMLElement>('.k-news-title')!
       expect(Math.round(title.getBoundingClientRect().height / fonts.lineHeight)).toBe(2)
     }
+    expect(naturalMismatch(rows())).toEqual([])
+  })
+
+  test('更窄（420px）放不下两枚带涨跌幅的胶囊：胶囊折成两行、标题被挤没，算的高仍 = 渲染出来的高', async () => {
+    const { frame, rows } = await mountFeed(420)
+    const wrapped = rows().filter(
+      (row) => row.querySelector<HTMLElement>('.k-news-symbols')!.getBoundingClientRect().height > 20.5,
+    )
+    expect(wrapped.length, '420px 下胶囊没有折行：这条没测到要测的情形').toBeGreaterThan(0)
+    expect(frame.querySelectorAll('[data-slot="news-symbol-change"]').length).toBe(ITEMS.length * SYMBOLS.length)
     expect(naturalMismatch(rows())).toEqual([])
   })
 })

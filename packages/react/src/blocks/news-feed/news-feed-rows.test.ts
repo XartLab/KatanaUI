@@ -89,6 +89,20 @@ describe('胶囊带涨跌幅时行高跟着算（#272 审查）', () => {
     expect(title, '加了涨跌幅却没有任何标题长度让行高变化：宽度没算进去').not.toBe('')
   })
 
+  it('窄到放不下一排胶囊时按折行算：每多一行胶囊行高加 24（20 高 + 4 缝），越窄行数不减（#455）', () => {
+    const chips = input('短标题', {
+      symbolCodes: ['600001', '600002', '600003'],
+      symbolChanges: ['+3.47%', '-0.59%', '0.00%'],
+      symbolStyle: 'chips',
+    })
+    const wide = listRowHeight(chips, fonts, 1200)
+    expect(wide).toBe(32)
+    const heights = [700, 600, 500, 420, 380].map((w) => listRowHeight(chips, fonts, w))
+    expect(heights.every((h, i) => i === 0 || h >= heights[i - 1]!)).toBe(true)
+    // 最窄时三枚各占一行：9（上下内距加边框）+ 3 × 20 + 2 × 4。
+    expect(heights.at(-1)).toBe(9 + 3 * 20 + 2 * 4)
+  })
+
   it('stack 样式不写字，涨跌幅不影响行高', () => {
     const base = input('长'.repeat(30), { symbolCodes: ['600001'], symbolStyle: 'stack' })
     expect(listRowHeight({ ...base, symbolChanges: ['+3.47%'] }, fonts, 600)).toBe(listRowHeight(base, fonts, 600))
