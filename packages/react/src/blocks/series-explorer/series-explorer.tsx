@@ -10,7 +10,9 @@
 //   KPI 变化 = (这期 − 上期) / |上期|，上期没有或为 0 写破折号。数值语法照 precision-instrument.md §2.2（等宽、右对齐、来源行）。
 // 图表契约接入（#291）：三种状态（没点时给了 emptyText 才盖空态，不给照旧写 labels.empty 一行字；加载与出错盖在图上，瓦片与页签不画）；
 // 扫读改走 use-chart-crosshair（linkGroup：同组的图共用十字线时刻，联动的一方在左上角写读数）；线的缺值按 gaps 画、孤点补圆点；
-// 指标可带 thresholds（参考线、目标区间）；图下可挂标注轨道。一次只看一个指标（页签切），不设图例与提示框模式；图是定高的（chartHeight），变矮三档不适用。
+// 指标可带 thresholds（参考线、目标区间）；图下可挂标注轨道。
+// 背景色带（#433，功能取自 tick-stock-panel 的状态时间轴，样子是我们的）：regimes.backdrop 为真时，状态带的段也画在图的背景上（12% 不透明，跟格子对齐，相邻同态并成一块），
+// 读图时不用往下对带；档位做状态用 levelRegimes（regime-strip-model.ts）。一次只看一个指标（页签切），不设图例与提示框模式；图是定高的（chartHeight），变矮三档不适用。
 import { useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
 import { cn } from '../../lib/cn.ts'
 import { AnnotationTrack } from '../../lib/chart/chart-kit/annotation-track.tsx'
@@ -30,7 +32,7 @@ import { LcdTooltip } from '../../lib/chart/chart-kit/lcd-tooltip.tsx'
 import { PlotGrid, PlotYAxis } from '../../lib/chart/chart-kit/plot-axes.tsx'
 import { linePath, lonePath, makePlot, pct, PLOT_W } from '../../lib/chart/series-geometry.ts'
 import { MetricCard } from '../../quotes/metric-card.tsx'
-import { RegimeStrip } from '../regime-strip/regime-strip.tsx'
+import { RegimeStrip, regimeFill } from '../regime-strip/regime-strip.tsx'
 import {
   changeRatio,
   chartExtent,
@@ -330,6 +332,31 @@ export function SeriesExplorer({
                       />
                     ) : null,
                   )}
+                  {regimes?.backdrop &&
+                    (() => {
+                      const byId = new Map(regimes.states.map((state) => [state.id, state]))
+                      const runs: { from: number; to: number; id: string }[] = []
+                      shown.forEach((point, i) => {
+                        const id = regimeAt(regimes.segments, point.at)
+                        if (id === null || !byId.has(id)) return
+                        const last = runs.at(-1)
+                        if (last && last.id === id && last.to === i) last.to = i + 1
+                        else runs.push({ from: i, to: i + 1, id })
+                      })
+                      return runs.map((run) => (
+                        <rect
+                          key={run.from}
+                          className="k-sx-backdrop"
+                          data-slot="series-backdrop"
+                          data-state={run.id}
+                          x={plot.xAt(run.from) - plot.step / 2}
+                          y={0}
+                          width={plot.step * (run.to - run.from)}
+                          height={chartHeight}
+                          style={{ fill: regimeFill(byId.get(run.id)!) }}
+                        />
+                      ))
+                    })()}
                   <PlotGrid plot={plot} />
                   {marks.length > 0 && <ChartThresholdMarks items={marks} />}
                   {plot.domain[0] <= 0 && plot.domain[1] >= 0 && (
@@ -497,7 +524,10 @@ export function SeriesExplorer({
               )}
               {regimes && (
                 <div className="k-sx-regimes" data-slot="series-regimes">
-                  <RegimeStrip {...regimes} scale={regimeScale(shown.map((point) => point.at))} />
+                  <RegimeStrip
+                    {...(({ backdrop: _backdrop, ...strip }) => strip)(regimes)}
+                    scale={regimeScale(shown.map((point) => point.at))}
+                  />
                   {active !== null && <span className="k-plot-cross" style={{ left: pct(plot.xAt(active)) }} />}
                 </div>
               )}

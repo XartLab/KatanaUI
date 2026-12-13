@@ -9,6 +9,8 @@ import { RowActions, RowContextMenu, type RowAction } from '../quotes/row-action
 import { SymbolMark } from '../quotes/symbol-mark.tsx'
 import { ChangeText } from '../quotes/change-text.tsx'
 import { CompactValue } from '../quotes/cell-type.tsx'
+import { historicPercentile } from '../lib/level-band.ts'
+import { ladderStats } from './limit-ladder-model.ts'
 
 // 连板天梯（#12）：顶上一行汇总读数，下面按板位从高到低分层，层头写板位、只数与晋级率，层里列个股；炸板、跌停、没涨停的票文字淡显、状态胶囊保持全亮。
 // 画法参照 KATANAview 的「涨停梯队」（分组列表 + 晋级条 + 状态标签，用户在看板截图里看过），只取结构与版式，实现在这里重写。
@@ -19,6 +21,8 @@ import { CompactValue } from '../quotes/cell-type.tsx'
 // 升板时整行 FLIP 移到新层并闪涨色；新晋的票用蓝色强调线高亮。数据不变就一动不动，首次渲染也不闪。
 // 封单额（#92）：按 locale 缩写（zh-CN 是 万 / 亿，en-US 是 K / M / B）；中文缩写自带量级，不再挂币种（用户 2026-11-18 定），
 // 只有非中文时才把 labels.sealUnit 写成次要色小字（跟 DataGrid 的单位同一份，quotes/cell-type.tsx）；行高照旧 30。
+// 梯队五项（#433，口径取自 tick-stock-panel 的 market_phase.py，样子是我们的）：labels.summary 给了 firstBoard / ge2 / completeness 才多出这几项读数；
+// 给了 history（往日的最高板、2 板以上、晋级率），对应读数下面写历史分位「P83」（样本含今天不少于 20 天才写），算法在 lib/level-band.ts 与 limit-ladder-model.ts。
 
 export type LadderStatus = 'sealed' | 'broken' | 'down' | 'none'
 
@@ -58,8 +62,21 @@ export type LimitLadderLabels = {
   columns: { name: string; change: string; firstSeal: string; sealAmount: string; opens: string; industry: string }
   /** 封单额后的单位小字（「CNY」）；locale 是中文（万 / 亿）时不写，中文缩写自带量级。省略不写单位。 */
   sealUnit?: string
-  /** 顶部汇总读数的名字：涨停只数、最高板、整体晋级率。 */
-  summary: { sealed: string; highest: string; promoteRate: string }
+  /**
+   * 顶部汇总读数的名字：涨停只数、最高板、整体晋级率；firstBoard（首板宽度）、ge2（2 板以上）、completeness（梯队完整度）给了名字才出现。
+   */
+  summary: {
+    sealed: string
+    highest: string
+    promoteRate: string
+    firstBoard?: string
+    ge2?: string
+    completeness?: string
+  }
+  /** 历史分位的写法，默认「P83」；读屏与悬停用 percentileTitle。 */
+  percentile?: (p: number) => string
+  /** 历史分位的悬停与读屏整句，例「近 60 日分位 83」。 */
+  percentileTitle?: (p: number) => string
   /** 整张天梯的读屏名。 */
   list: string
   empty: string
@@ -68,8 +85,17 @@ export type LimitLadderLabels = {
   rowMenu?: string
 }
 
+/** Past readings, oldest first, today excluded; null is a missing day. 往日的读数（从旧到新、不含今天）；null 是那天没有。 */
+export type LadderHistory = {
+  highest?: readonly (number | null)[]
+  ge2?: readonly (number | null)[]
+  promoteRate?: readonly (number | null)[]
+}
+
 export type LimitLadderProps = {
   levels: readonly LadderLevel[]
+  /** Past highest board, 2-board-plus count and promotion rate, for today's historic percentile. 往日的最高板、2 板以上只数、晋级率（百分数），写今天的历史分位（#433）。 */
+  history?: LadderHistory
   labels: LimitLadderLabels
   /** 选中的个股代码。 */
   selected?: string | null
@@ -196,6 +222,7 @@ function PromoteText({ done, total, labels }: { done: number; total: number; lab
 
 export function LimitLadder({
   levels,
+  history,
   labels,
   selected = null,
   onSelect,
@@ -239,11 +266,61 @@ export function LimitLadder({
       }
     : undefined
 
-  const sealed = rows.filter((item) => item.status === 'sealed').length
-  const highest = sorted[0]?.board
-  const candidates = sorted.reduce((sum, level) => sum + (level.promoted?.[1] ?? 0), 0)
-  const advanced = sorted.reduce((sum, level) => sum + (level.promoted?.[0] ?? 0), 0)
-  const ratePct = candidates > 0 ? Math.round((advanced / candidates) * 100) : null
+  const stats = ladderStats(sorted)
+  const { sealed } = stats
+  const highest = stats.highest ?? undefined
+  const ratePct = stats.promoteRate
+  const rank = (past: readonly (number | null)[] | undefined, now: number | null | undefined) =>
+    past ? historicPercentile(past, now) : null
+  const reads: { key: string; name: string; text: string; value: number; p?: number | null }[] = [
+    { key: 'sealed', name: labels.summary.sealed, text: String(sealed), value: sealed },
+    {
+      key: 'highest',
+      name: labels.summary.highest,
+      text: highest === undefined ? DASH : String(highest),
+      value: highest ?? NaN,
+      p: rank(history?.highest, highest),
+    },
+    ...(labels.summary.firstBoard
+      ? [
+          {
+            key: 'firstBoard',
+            name: labels.summary.firstBoard,
+            text: String(stats.firstBoard),
+            value: stats.firstBoard,
+          },
+        ]
+      : []),
+    ...(labels.summary.ge2
+      ? [
+          {
+            key: 'ge2',
+            name: labels.summary.ge2,
+            text: String(stats.ge2),
+            value: stats.ge2,
+            p: rank(history?.ge2, stats.ge2),
+          },
+        ]
+      : []),
+    {
+      key: 'promoteRate',
+      name: labels.summary.promoteRate,
+      text: ratePct === null ? DASH : `${ratePct}%`,
+      value: ratePct ?? NaN,
+      p: rank(history?.promoteRate, ratePct),
+    },
+    ...(labels.summary.completeness
+      ? [
+          {
+            key: 'completeness',
+            name: labels.summary.completeness,
+            text: stats.completeness === null ? DASH : `${Math.round(stats.completeness * 100)}%`,
+            value: stats.completeness ?? NaN,
+          },
+        ]
+      : []),
+  ]
+  const pText = labels.percentile ?? ((p: number) => `P${p}`)
 
   // 三种状态（#294）：出错、加载时列表的位置换成一个 160px 的框盖状态层（同山脊图、斜率图没有定高时的框）；空照旧写 labels.empty。
   const status = chartStatus({ loading, loadingText, error }, true)
@@ -268,15 +345,21 @@ export function LimitLadder({
   return (
     <div ref={root} className={cn('k-ladder', className)} data-slot="limit-ladder">
       <dl className="k-ladder-summary" data-slot="ladder-summary">
-        {[
-          { name: labels.summary.sealed, text: String(sealed), value: sealed },
-          { name: labels.summary.highest, text: highest === undefined ? DASH : String(highest), value: highest ?? NaN },
-          { name: labels.summary.promoteRate, text: ratePct === null ? DASH : `${ratePct}%`, value: ratePct ?? NaN },
-        ].map(({ name, text, value }) => (
-          <div key={name} className="k-ladder-read">
+        {reads.map(({ key, name, text, value, p }) => (
+          <div key={key} className="k-ladder-read" data-key={key}>
             <dt>{name}</dt>
             <dd>
               <RollingText text={text} value={value} animate />
+              {p !== undefined && p !== null && (
+                <small
+                  className="k-ladder-pct"
+                  data-slot="ladder-percentile"
+                  title={labels.percentileTitle?.(p)}
+                  aria-label={labels.percentileTitle?.(p)}
+                >
+                  {pText(p)}
+                </small>
+              )}
             </dd>
           </div>
         ))}

@@ -380,3 +380,7 @@
   color: var(--chart-accent, var(--k-content-primary-foreground));
   font-style: normal;
 }
+/* 背景色带（#433，regimes.backdrop）：段色 12% 不透明铺在网格下，线与柱照旧压在上面；色是数据，不加过渡。 */
+.k-sx-backdrop {
+  fill-opacity: 0.12;
+}

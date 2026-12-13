@@ -4,6 +4,7 @@
  * RegimeStrip 的数据类型与段的排布（纯函数，G6 从 regime-strip.tsx 拆出）。
  */
 import type { Severity } from '../../lib/severity.ts'
+import { levelRuns, levelStep } from '../../lib/level-band.ts'
 
 /** 状态的色：series-1…7 之一（≤ 6 态，挑色距大的几个，如 1、2、4、7）。 */
 export type RegimeColor = 1 | 2 | 3 | 4 | 5 | 6 | 7
@@ -14,6 +15,10 @@ export type RegimeState = {
   color: RegimeColor
   /** 有好坏之分的状态（情绪周期的冰点、过热这类）改用状态语气色（--k-status-*），给了就盖掉 color；类别状态不给。 */
   tone?: Severity
+  /**
+   * 档位色（#433）：五级发散色的第几级（0 冷 · 2 中 · 4 热，跟情绪温度色带同一套，lib/level-band.ts）；给了盖掉 tone 与 color。
+   */
+  level?: 0 | 1 | 2 | 3 | 4
   /** 图例里名字后面的小字（如占比「47%」），已格式化。 */
   detail?: string
 }
@@ -61,4 +66,25 @@ export function regimeAtTime(
   if (!(position >= 0 && position <= 1)) return null
   const hit = segments.find((segment) => segment.from <= time && time < segment.to)
   return { position, state: hit?.state ?? null }
+}
+
+/**
+ * 逐日档位 → 状态带的段与状态（#433「序列按档位画背景色带」）：连续同档并成一段，段是 [ats[from], ats[to])，最后一段的右端是最后一天再加 step（默认相邻两天的间隔，只有一天时是 1）；
+ * null 的日子不进段（留空）。状态 id 是档号的字符串，名字取 names，颜色是档位色。纯函数。
+ */
+export function levelRegimes(
+  levels: readonly (number | null)[],
+  ats: readonly number[],
+  names: readonly string[],
+): { segments: RegimeSegment[]; states: RegimeState[] } {
+  const n = Math.min(levels.length, ats.length)
+  const last = ats[n - 1] ?? 0
+  const step = n >= 2 ? last - ats[n - 2]! : 1
+  const segments = levelRuns(levels.slice(0, n)).map((run) => ({
+    from: ats[run.from]!,
+    to: run.to < n ? ats[run.to]! : last + step,
+    state: String(run.level),
+  }))
+  const states = names.map((name, i) => ({ id: String(i), name, color: 1 as const, level: levelStep(i, names.length) }))
+  return { segments, states }
 }

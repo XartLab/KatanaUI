@@ -5,6 +5,8 @@
 // 画法参照 tick-stock-panel 的 EmotionRadar（frontend/src/components/dashboard/widgets.tsx，MIT，2026-12-05 读），实现原创。
 // 缺数的轴：轴线画虚线、读数写 missingText，多边形在它两边断开、不填色（radar-model.ts）。高频刷新的面，不加装饰动效。
 // 契约接入（#288）：三种状态（loading / error / emptyText，盖在同样大小的框上）、表格视图（给了 actionLabels 才有）。
+// 档位（#433 情绪雷达，功能取自 tick-stock-panel 的市场环境分维度，样子是我们的）：给了 levels（档名，0 到 max 等分），刻度环落在档界上，
+// 每根轴的读数与顶点按它所在的档着色（跟 SentimentGauge 色带同一套：冷端跌色、热端涨色，lib/level-band.ts），读数行与读屏句后面写档名。
 import { useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
 import { ChartActions } from '../lib/chart/chart-kit/chart-actions.tsx'
 import { ChartState } from '../lib/chart/chart-kit/chart-state.tsx'
@@ -12,6 +14,7 @@ import { chartStatus, type ChartStatusProps } from '../lib/chart/chart-kit/chart
 import { ChartTable, type ChartViewProps } from '../lib/chart/chart-kit/chart-table.tsx'
 import { cn } from '../lib/cn.ts'
 import { fontFor } from '../lib/text-measure.ts'
+import { bandLevel, levelBounds, levelColor } from '../lib/level-band.ts'
 import { truncateMiddle } from './label-fit.ts'
 import {
   radarHasValue,
@@ -59,6 +62,11 @@ export type RadarChartProps = ChartStatusProps &
     missingText?: string
     /** 一根轴的整句（读屏名与读数行）；默认「轴名 读数」。 */
     describe?: (axis: RadarAxis, compare: number | null) => string
+    /**
+     * Level names over [0, max] in equal bands (the SentimentGauge set: five bands of 20). Rings sit on the band edges, each axis value and vertex takes its level colour, and the readout adds the level name.
+     * 档名（0 到 max 等分，如情绪温度的五档）：刻度环落在档界，轴读数与顶点按档着色，读数行与读屏句写档名。不给照旧。
+     */
+    levels?: readonly string[]
     /** 中心插槽（如总分与档位）；窄格时放在条形读数上面。 */
     center?: ReactNode
     /** 多边形的颜色，默认 accent（图的强调色）。 */
@@ -81,6 +89,7 @@ export function RadarChart({
   missingText = '—',
   describe,
   center,
+  levels,
   tone = 'accent',
   idle,
   note,
@@ -115,12 +124,20 @@ export function RadarChart({
     return radarHasValue(value) ? value : null
   }
   const valueText = (value: number | null) => (value === null ? missingText : formatValue(value))
-  const sentence = (axis: RadarAxis) =>
-    describe
-      ? describe(axis, compareOf(axis))
-      : `${axis.label} ${valueText(radarHasValue(axis.value) ? axis.value : null)}${
-          compare ? `（${compare.label} ${valueText(compareOf(axis))}）` : ''
-        }`
+  const levelOf = (value: number | null) =>
+    levels && levels.length > 0 && value !== null ? bandLevel(value, levels.length, max) : null
+  const levelStyle = (value: number | null) => {
+    const level = levelOf(value)
+    return level === null ? undefined : ({ '--radar-level': levelColor(level, levels!.length) } as CSSProperties)
+  }
+  const sentence = (axis: RadarAxis) => {
+    if (describe) return describe(axis, compareOf(axis))
+    const value = radarHasValue(axis.value) ? axis.value : null
+    const level = levelOf(value)
+    return `${axis.label} ${valueText(value)}${level === null ? '' : ` · ${levels![level]}`}${
+      compare ? `（${compare.label} ${valueText(compareOf(axis))}）` : ''
+    }`
+  }
   const rootClass = cn('k-radar', className)
   const style = { '--radar-tone': TONE[tone] } as CSSProperties
 
@@ -159,7 +176,11 @@ export function RadarChart({
   const values = axes.map((axis) => (radarHasValue(axis.value) ? axis.value : null))
   const shape = radarShape(values, max, CX, CY, R)
   const compareShape = compare ? radarShape(axes.map(compareOf), max, CX, CY, R) : null
-  const ringValues = rings ?? [0.25, 0.5, 0.75, 1].map((ratio) => ratio * max)
+  const ringValues =
+    rings ??
+    (levels && levels.length > 1
+      ? levelBounds(levels.length, max).slice(1)
+      : [0.25, 0.5, 0.75, 1].map((ratio) => ratio * max))
   const nameFont = fontFor(400, 11, '--font-sans-small')
   const radar = n >= 3
 
@@ -189,7 +210,11 @@ export function RadarChart({
             </span>
             <span className="k-radar-bar-track" aria-hidden="true">
               {value !== null && (
-                <span className="k-radar-bar-fill" style={{ width: `${radarRatio(value, max) * 100}%` }} />
+                <span
+                  className="k-radar-bar-fill"
+                  data-level={levelOf(value) ?? undefined}
+                  style={{ width: `${radarRatio(value, max) * 100}%`, ...levelStyle(value) }}
+                />
               )}
               {other !== null && (
                 <span className="k-radar-bar-tick" style={{ left: `${radarRatio(other, max) * 100}%` }} />
@@ -221,7 +246,13 @@ export function RadarChart({
           {name}
           {name !== axis.label && <title>{axis.label}</title>}
         </tspan>
-        <tspan className="k-radar-label-value" x={lx} dy="15">
+        <tspan
+          className="k-radar-label-value"
+          x={lx}
+          dy="15"
+          data-level={levelOf(values[i]!) ?? undefined}
+          style={levelStyle(values[i]!)}
+        >
           {valueText(values[i]!)}
         </tspan>
       </text>
@@ -358,6 +389,8 @@ export function RadarChart({
                   key={`d${run.indexes[k]}`}
                   className="k-radar-dot"
                   data-active={active === run.indexes[k] ? 'true' : undefined}
+                  data-level={levelOf(values[run.indexes[k]!]!) ?? undefined}
+                  style={levelStyle(values[run.indexes[k]!]!)}
                   cx={point.x}
                   cy={point.y}
                   r={active === run.indexes[k] ? 4 : 2.75}

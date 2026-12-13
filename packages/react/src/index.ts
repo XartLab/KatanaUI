@@ -312,6 +312,20 @@ export {
 export { NOW_TICK_MS, useNow } from './lib/use-now.ts'
 // 状态语气（G0 定义在 lib/severity.ts，G3 起 Led、StatusIcon、Toast、Tag、Lcd 的 tone 用它）：只导出类型。
 export type { Severity, SeverityExt } from './lib/severity.ts'
+// 档位（#433）：0 到 max 等分成档，情绪雷达、日历档位视图、序列背景带、梯队分位共用；跟 SentimentGauge 的五档一致。
+export {
+  bandLevel,
+  historicPercentile,
+  levelBounds,
+  levelColor,
+  levelRuns,
+  levelShares,
+  levelStep,
+  LEVEL_COLOR,
+  PERCENTILE_MIN_SAMPLES,
+  type LevelRun,
+  type LevelShares,
+} from './lib/level-band.ts'
 export { Tag, type TagProps, type TagSize } from './katana/tag.tsx'
 // #104 对照 Salt 补的四件：可关的单个胶囊、全站系统消息条、行内文字链接、纯容器面板。
 export { Pill, type PillProps, type PillSize } from './katana/pill.tsx'

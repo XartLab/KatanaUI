@@ -236,6 +236,16 @@ import {
 } from './pages/distribution.tsx'
 import { RadarChartDemo } from './pages/radar.tsx'
 import {
+  LadderFiveDemo,
+  LevelBackdropDemo,
+  LevelCalendarDemo,
+  GaugeDeltaDemo,
+  PulseCompareDemo,
+  SentimentRadarDemo,
+  StageBarWorstDemo,
+} from './pages/ashare-align.tsx'
+import { SentimentStageBarUsage } from './usage/SentimentStageBarUsage.tsx'
+import {
   CheckboxGroupDemo,
   InputGroupDemo,
   MorphIconDemo,
@@ -487,11 +497,23 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
   'limit-ladder': () => (
     <>
       <LimitLadderDemo />
+      <LadderFiveDemo />
       <LimitLadderContract />
     </>
   ),
   'theme-heat-matrix': ThemeHeatMatrixDemo,
   'sentiment-cycle': SentimentCycleDemo,
+  'sentiment-stage-bar': () => (
+    <>
+      <p className="gal-note">
+        演示数据：60 个交易日的阶段是编出来的；第几天与历史去向由 stageStreak、stageTransitions 算。
+      </p>
+      <div data-testid="sentiment-stage-bar">
+        <SentimentStageBarUsage />
+      </div>
+      <StageBarWorstDemo />
+    </>
+  ),
   'reason-group-list': ReasonGroupListDemo,
   'board-strength-rank': BoardStrengthRankDemo,
   'net-buy-bar': NetBuyBarDemo,
@@ -529,9 +551,19 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
   'limit-status': LimitStatusDemo,
   'board-mark': BoardMarkDemo,
   'theme-card': ThemeCardDemo,
-  'market-pulse': MarketPulseDemo,
+  'market-pulse': () => (
+    <>
+      <MarketPulseDemo />
+      <PulseCompareDemo />
+    </>
+  ),
   'limit-up-timeline': LimitUpTimelineDemo,
-  'sentiment-gauge': SentimentGaugeDemo,
+  'sentiment-gauge': () => (
+    <>
+      <SentimentGaugeDemo />
+      <GaugeDeltaDemo />
+    </>
+  ),
   'seat-table': SeatTableDemo,
   'auction-step': AuctionStepDemo,
   'trading-date-picker': TradingDatePickerDemo,
@@ -693,10 +725,20 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
   'brush-chart': BrushChartDemo,
   'attribution-bars': AttributionBarsDemo,
   'equity-curve': EquityCurveDemo,
-  'calendar-heatmap': CalendarHeatmapDemo,
+  'calendar-heatmap': () => (
+    <>
+      <CalendarHeatmapDemo />
+      <LevelCalendarDemo />
+    </>
+  ),
   'horizon-chart': HorizonChartDemo,
   'small-multiples': SmallMultiplesDemo,
-  'series-explorer': SeriesExplorerDemo,
+  'series-explorer': () => (
+    <>
+      <SeriesExplorerDemo />
+      <LevelBackdropDemo />
+    </>
+  ),
   sparkline: () => (
     <>
       <SparklineDemo />
@@ -746,7 +788,12 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
   ridgeline: RidgelineDemo,
   'quantile-layers': QuantileLayersDemo,
   'slope-chart': SlopeChartDemo,
-  'radar-chart': RadarChartDemo,
+  'radar-chart': () => (
+    <>
+      <RadarChartDemo />
+      <SentimentRadarDemo />
+    </>
+  ),
   'connected-scatter': ConnectedScatterDemo,
   'symbol-galaxy': SymbolGalaxyDemo,
   'status-bar': StatusBarDemo,

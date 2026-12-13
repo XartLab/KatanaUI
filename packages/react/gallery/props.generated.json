@@ -10076,10 +10076,16 @@
         },
         {
           "name": "view",
-          "type": "'pnl' | 'turnover' | 'events'",
+          "type": "'pnl' | 'turnover' | 'events' | 'level'",
           "required": false,
           "default": "'pnl'",
           "description": ""
+        },
+        {
+          "name": "levels",
+          "type": "{ names: readonly string[]; max?: number; lastDays?: number; shareLabel?: (days: number) => string }",
+          "required": false,
+          "description": "Levels for view=\"level\": names of equal bands over [0, max] (default max 100), and how many recent days the share bar counts (default 20)."
         },
         {
           "name": "today",
@@ -10265,9 +10271,15 @@
         },
         {
           "name": "view",
-          "type": "'pnl' | 'turnover' | 'events'",
+          "type": "'pnl' | 'turnover' | 'events' | 'level'",
           "required": false,
           "description": ""
+        },
+        {
+          "name": "levels",
+          "type": "{ names: readonly string[]; max?: number; lastDays?: number; shareLabel?: (days: number) => string }",
+          "required": false,
+          "description": "Levels for view=\"level\": names of equal bands over [0, max] (default max 100), and how many recent days the share bar counts (default 20)."
         },
         {
           "name": "today",
@@ -35505,6 +35517,11 @@
         }
       ]
     },
+    "LEVEL_COLOR": {
+      "kind": "value",
+      "source": "src/lib/level-band.ts",
+      "props": []
+    },
     "LIMIT_STATUS_ORDER": {
       "kind": "value",
       "source": "src/cn/badge-model.ts",
@@ -35559,6 +35576,30 @@
           "type": "string",
           "required": false,
           "description": "Replaces the default data-slot name, which styles and selectors key on."
+        }
+      ]
+    },
+    "LadderHistory": {
+      "kind": "type",
+      "source": "src/quant/limit-ladder.tsx",
+      "props": [
+        {
+          "name": "highest",
+          "type": "readonly (number | null)[]",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "ge2",
+          "type": "readonly (number | null)[]",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "promoteRate",
+          "type": "readonly (number | null)[]",
+          "required": false,
+          "description": ""
         }
       ]
     },
@@ -35646,10 +35687,70 @@
         }
       ]
     },
+    "LadderStats": {
+      "kind": "type",
+      "source": "src/quant/limit-ladder-model.ts",
+      "props": [
+        {
+          "name": "sealed",
+          "type": "number",
+          "required": true,
+          "description": "封住的只数。"
+        },
+        {
+          "name": "highest",
+          "type": "number | null",
+          "required": true,
+          "description": "有票的最高板位；没有层是 null。"
+        },
+        {
+          "name": "firstBoard",
+          "type": "number",
+          "required": true,
+          "description": "1 板封住的只数。"
+        },
+        {
+          "name": "ge2",
+          "type": "number",
+          "required": true,
+          "description": "2 板及以上封住的只数。"
+        },
+        {
+          "name": "promoteRate",
+          "type": "number | null",
+          "required": true,
+          "description": "晋级率（0 到 100 的整数）：各层晋级只数之和 / 候选只数之和；没有候选是 null。"
+        },
+        {
+          "name": "completeness",
+          "type": "number | null",
+          "required": true,
+          "description": "梯队完整度（0 到 1）：2 板到封住的最高板之间，有封住的票的档数 / (最高板 − 1)；最高板不到 3 是 null。"
+        }
+      ]
+    },
     "LadderStatus": {
       "kind": "type",
       "source": "src/quant/limit-ladder.tsx",
       "props": []
+    },
+    "LadderTier": {
+      "kind": "type",
+      "source": "src/quant/limit-ladder-model.ts",
+      "props": [
+        {
+          "name": "board",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "items",
+          "type": "readonly { status: string }[]",
+          "required": true,
+          "description": ""
+        }
+      ]
     },
     "LaidLink": {
       "kind": "type",
@@ -36182,6 +36283,54 @@
         }
       ]
     },
+    "LevelRun": {
+      "kind": "type",
+      "source": "src/lib/level-band.ts",
+      "props": [
+        {
+          "name": "from",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "to",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "level",
+          "type": "number",
+          "required": true,
+          "description": ""
+        }
+      ]
+    },
+    "LevelShares": {
+      "kind": "type",
+      "source": "src/lib/level-band.ts",
+      "props": [
+        {
+          "name": "counts",
+          "type": "number[]",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "known",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "percents",
+          "type": "number[]",
+          "required": true,
+          "description": ""
+        }
+      ]
+    },
     "LimitLadder": {
       "kind": "component",
       "source": "src/quant/limit-ladder.tsx",
@@ -36191,6 +36340,12 @@
           "type": "readonly LadderLevel[]",
           "required": true,
           "description": ""
+        },
+        {
+          "name": "history",
+          "type": "LadderHistory",
+          "required": false,
+          "description": "Past highest board, 2-board-plus count and promotion rate, for today's historic percentile."
         },
         {
           "name": "labels",
@@ -36291,9 +36446,21 @@
         },
         {
           "name": "summary",
-          "type": "{ sealed: string; highest: string; promoteRate: string }",
+          "type": "{ sealed: string highest: string promoteRate: string firstBoard?: string ge2?: string completeness?: string }",
           "required": true,
-          "description": "顶部汇总读数的名字：涨停只数、最高板、整体晋级率。"
+          "description": "顶部汇总读数的名字：涨停只数、最高板、整体晋级率；firstBoard（首板宽度）、ge2（2 板以上）、completeness（梯队完整度）给了名字才出现。"
+        },
+        {
+          "name": "percentile",
+          "type": "(p: number) => string",
+          "required": false,
+          "description": "历史分位的写法，默认「P83」；读屏与悬停用 percentileTitle。"
+        },
+        {
+          "name": "percentileTitle",
+          "type": "(p: number) => string",
+          "required": false,
+          "description": "历史分位的悬停与读屏整句，例「近 60 日分位 83」。"
         },
         {
           "name": "list",
@@ -36330,6 +36497,12 @@
           "type": "readonly LadderLevel[]",
           "required": true,
           "description": ""
+        },
+        {
+          "name": "history",
+          "type": "LadderHistory",
+          "required": false,
+          "description": "Past highest board, 2-board-plus count and promotion rate, for today's historic percentile."
         },
         {
           "name": "labels",
@@ -39349,6 +39522,12 @@
           "description": "The small readings under the counts; a missing one is written as a dash with its reason on hover."
         },
         {
+          "name": "yesterday",
+          "type": "Partial<MarketPulseCounts>",
+          "required": false,
+          "description": "Yesterday's five counts at the same moment (the caller picks the moment); each big count gets a small line with yesterday's figure and the change."
+        },
+        {
           "name": "share",
           "type": "number | null",
           "required": false,
@@ -39432,6 +39611,12 @@
           "type": "MarketPulseReadings",
           "required": false,
           "description": "The small readings under the counts; a missing one is written as a dash with its reason on hover."
+        },
+        {
+          "name": "yesterday",
+          "type": "Partial<MarketPulseCounts>",
+          "required": false,
+          "description": "Yesterday's five counts at the same moment (the caller picks the moment); each big count gets a small line with yesterday's figure and the change."
         },
         {
           "name": "share",
@@ -39534,6 +39719,18 @@
           "type": "CnValue",
           "required": false,
           "description": "Main-force net inflow, in yuan (signed)."
+        },
+        {
+          "name": "avgChange",
+          "type": "CnValue",
+          "required": false,
+          "description": "Average change of all stocks, in percent (-1.23 means -1.23%); shown only when the key is given."
+        },
+        {
+          "name": "medianChange",
+          "type": "CnValue",
+          "required": false,
+          "description": "Median change of all stocks, in percent; shown only when the key is given."
         }
       ]
     },
@@ -47263,6 +47460,11 @@
       "source": "src/lib/image-loading-model.ts",
       "props": []
     },
+    "PERCENTILE_MIN_SAMPLES": {
+      "kind": "value",
+      "source": "src/lib/level-band.ts",
+      "props": []
+    },
     "PagePreloader": {
       "kind": "component",
       "source": "src/katana/page-preloader.tsx",
@@ -53653,9 +53855,15 @@
         },
         {
           "name": "readings",
-          "type": "{ nonStLimitUp: string broken: string highestBoard: string limitUpAmount: string sealEstimate: string yesterday: string yesterdayLimitUp: string yesterdayLimitDown: string yesterdayBroken: string turnover: string turnoverForecast: string mainNetInflow: string }",
+          "type": "{ nonStLimitUp: string broken: string highestBoard: string limitUpAmount: string sealEstimate: string yesterday: string yesterdayLimitUp: string yesterdayLimitDown: string yesterdayBroken: string turnover: string turnoverForecast: string mainNetInflow: string /** 平均涨跌（#433）；省略用简体中文默认。 */ avgChange?: string /** 中位涨跌（#433）；省略用简体中文默认。 */ medianChange?: string }",
           "required": true,
           "description": ""
+        },
+        {
+          "name": "vsYesterday",
+          "type": "string",
+          "required": false,
+          "description": "大数下面昨日对照的前缀，例「昨」（#433）；省略用简体中文默认。"
         },
         {
           "name": "suffix",
@@ -54964,6 +55172,12 @@
           "description": "一根轴的整句（读屏名与读数行）；默认「轴名 读数」。"
         },
         {
+          "name": "levels",
+          "type": "readonly string[]",
+          "required": false,
+          "description": "Level names over [0, max] in equal bands (the SentimentGauge set: five bands of 20)."
+        },
+        {
           "name": "center",
           "type": "ReactNode",
           "required": false,
@@ -55125,6 +55339,12 @@
           "type": "(axis: RadarAxis, compare: number | null) => string",
           "required": false,
           "description": "一根轴的整句（读屏名与读数行）；默认「轴名 读数」。"
+        },
+        {
+          "name": "levels",
+          "type": "readonly string[]",
+          "required": false,
+          "description": "Level names over [0, max] in equal bands (the SentimentGauge set: five bands of 20)."
         },
         {
           "name": "center",
@@ -57420,6 +57640,12 @@
           "type": "Severity",
           "required": false,
           "description": "有好坏之分的状态（情绪周期的冰点、过热这类）改用状态语气色（--k-status-*），给了就盖掉 color；类别状态不给。"
+        },
+        {
+          "name": "level",
+          "type": "0 | 1 | 2 | 3 | 4",
+          "required": false,
+          "description": "档位色（#433）：五级发散色的第几级（0 冷 · 2 中 · 4 热，跟情绪温度色带同一套，lib/level-band.ts）；给了盖掉 tone 与 color。"
         },
         {
           "name": "detail",
@@ -64125,6 +64351,13 @@
           "description": "Draw its own background and border (default true); false when it sits inside a panel."
         },
         {
+          "name": "delta",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Add a third column to the comparison: today minus yesterday (the seal rate in percentage points), coloured by sign."
+        },
+        {
           "name": "labels",
           "type": "SentimentLabels",
           "required": false,
@@ -64198,6 +64431,12 @@
           "description": "Draw its own background and border (default true); false when it sits inside a panel."
         },
         {
+          "name": "delta",
+          "type": "boolean",
+          "required": false,
+          "description": "Add a third column to the comparison: today minus yesterday (the seal rate in percentage points), coloured by sign."
+        },
+        {
           "name": "labels",
           "type": "SentimentLabels",
           "required": false,
@@ -64244,6 +64483,12 @@
           "type": "string",
           "required": true,
           "description": ""
+        },
+        {
+          "name": "change",
+          "type": "string",
+          "required": false,
+          "description": "今昨对比第三列「变化」的列名（#433，给了 delta 才用）；省略用简体中文默认。"
         },
         {
           "name": "scoreCaption",
@@ -64370,6 +64615,120 @@
           "type": "Severity",
           "required": true,
           "description": "Severity tone of the stage: colors the band, the legend swatch and the gauge needle (--k-status-*)."
+        }
+      ]
+    },
+    "SentimentStageBar": {
+      "kind": "component",
+      "source": "src/blocks/sentiment-cycle/sentiment-stage-bar.tsx",
+      "props": [
+        {
+          "name": "stages",
+          "type": "readonly SentimentStage[]",
+          "required": true,
+          "description": "Stages in cycle order."
+        },
+        {
+          "name": "current",
+          "type": "string | null",
+          "required": true,
+          "description": "Id of today's stage; null when today has none."
+        },
+        {
+          "name": "days",
+          "type": "number | null",
+          "required": false,
+          "description": "How many days the current stage has lasted."
+        },
+        {
+          "name": "transitions",
+          "type": "readonly StageTransition[]",
+          "required": false,
+          "description": "Where past runs of the current stage went next (stageTransitions)."
+        },
+        {
+          "name": "labels",
+          "type": "SentimentStageBarLabels",
+          "required": true,
+          "description": "Texts."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class names."
+        }
+      ]
+    },
+    "SentimentStageBarLabels": {
+      "kind": "type",
+      "source": "src/blocks/sentiment-cycle/sentiment-stage-bar.tsx",
+      "props": [
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name of the bar."
+        },
+        {
+          "name": "day",
+          "type": "(days: number) => string",
+          "required": true,
+          "description": "Day count under the current stage (n => `第 ${n} 天`)."
+        },
+        {
+          "name": "next",
+          "type": "(stage: string, percent: number) => string",
+          "required": true,
+          "description": "Accessible sentence of a transition (「之后进入主升 42%」)."
+        },
+        {
+          "name": "empty",
+          "type": "string",
+          "required": true,
+          "description": "Text when there are no stages."
+        }
+      ]
+    },
+    "SentimentStageBarProps": {
+      "kind": "type",
+      "source": "src/blocks/sentiment-cycle/sentiment-stage-bar.tsx",
+      "props": [
+        {
+          "name": "stages",
+          "type": "readonly SentimentStage[]",
+          "required": true,
+          "description": "Stages in cycle order."
+        },
+        {
+          "name": "current",
+          "type": "string | null",
+          "required": true,
+          "description": "Id of today's stage; null when today has none."
+        },
+        {
+          "name": "days",
+          "type": "number | null",
+          "required": false,
+          "description": "How many days the current stage has lasted."
+        },
+        {
+          "name": "transitions",
+          "type": "readonly StageTransition[]",
+          "required": false,
+          "description": "Where past runs of the current stage went next (stageTransitions)."
+        },
+        {
+          "name": "labels",
+          "type": "SentimentStageBarLabels",
+          "required": true,
+          "description": "Texts."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class names."
         }
       ]
     },
@@ -64684,7 +65043,7 @@
         },
         {
           "name": "regimes",
-          "type": "Omit<RegimeStripProps, 'scale'>",
+          "type": "Omit<RegimeStripProps, 'scale'> & { /** Also paint the segments behind the plot (12% opacity). 段也画在图的背景上（#433）。 */ backdrop?: boolean }",
           "required": false,
           "description": "Market regime strip under the time axis (a RegimeStrip without `scale`): it shares the x axis and the crosshair with the series, and the tooltip gets a row with the regime at the hovered point."
         },
@@ -64974,7 +65333,7 @@
         },
         {
           "name": "regimes",
-          "type": "Omit<RegimeStripProps, 'scale'>",
+          "type": "Omit<RegimeStripProps, 'scale'> & { /** Also paint the segments behind the plot (12% opacity). 段也画在图的背景上（#433）。 */ backdrop?: boolean }",
           "required": false,
           "description": "Market regime strip under the time axis (a RegimeStrip without `scale`): it shares the x axis and the crosshair with the series, and the tooltip gets a row with the regime at the hovered point."
         },
@@ -68791,6 +69150,30 @@
           "type": "LayoutTag",
           "required": false,
           "description": "Element to render."
+        }
+      ]
+    },
+    "StageTransition": {
+      "kind": "type",
+      "source": "src/blocks/sentiment-cycle/sentiment-model.ts",
+      "props": [
+        {
+          "name": "stage",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "count",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "percent",
+          "type": "number",
+          "required": true,
+          "description": ""
         }
       ]
     },
@@ -83939,6 +84322,11 @@
       "source": "src/quant/kpi-chart-model.ts",
       "props": []
     },
+    "bandLevel": {
+      "kind": "function",
+      "source": "src/lib/level-band.ts",
+      "props": []
+    },
     "baselineOf": {
       "kind": "function",
       "source": "src/quant/experiment-model.ts",
@@ -84894,6 +85282,11 @@
       "source": "src/blocks/consensus-block/consensus-block.tsx",
       "props": []
     },
+    "countDelta": {
+      "kind": "function",
+      "source": "src/cn/market-pulse.tsx",
+      "props": []
+    },
     "countFlags": {
       "kind": "function",
       "source": "src/katana/flag-mark.tsx",
@@ -85639,6 +86032,11 @@
       "source": "src/patterns/range-histogram-model.ts",
       "props": []
     },
+    "historicPercentile": {
+      "kind": "function",
+      "source": "src/lib/level-band.ts",
+      "props": []
+    },
     "hitNode": {
       "kind": "function",
       "source": "src/blocks/symbol-galaxy/galaxy-model.ts",
@@ -86022,6 +86420,11 @@
       "source": "src/quant/kpi-chart-model.ts",
       "props": []
     },
+    "ladderStats": {
+      "kind": "function",
+      "source": "src/quant/limit-ladder-model.ts",
+      "props": []
+    },
     "lastChange": {
       "kind": "function",
       "source": "src/cn/mini-k-model.ts",
@@ -86204,6 +86607,36 @@
           "description": "Smaller values win (drawdown, slippage)."
         }
       ]
+    },
+    "levelBounds": {
+      "kind": "function",
+      "source": "src/lib/level-band.ts",
+      "props": []
+    },
+    "levelColor": {
+      "kind": "function",
+      "source": "src/lib/level-band.ts",
+      "props": []
+    },
+    "levelRegimes": {
+      "kind": "function",
+      "source": "src/blocks/regime-strip/regime-strip-model.ts",
+      "props": []
+    },
+    "levelRuns": {
+      "kind": "function",
+      "source": "src/lib/level-band.ts",
+      "props": []
+    },
+    "levelShares": {
+      "kind": "function",
+      "source": "src/lib/level-band.ts",
+      "props": []
+    },
+    "levelStep": {
+      "kind": "function",
+      "source": "src/lib/level-band.ts",
+      "props": []
     },
     "limitStatusText": {
       "kind": "function",
@@ -86992,6 +87425,48 @@
       "kind": "function",
       "source": "src/lib/motion-preference.tsx",
       "props": []
+    },
+    "regimeFill": {
+      "kind": "function",
+      "source": "src/blocks/regime-strip/regime-strip.tsx",
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "color",
+          "type": "RegimeColor",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "tone",
+          "type": "Severity",
+          "required": false,
+          "description": "有好坏之分的状态（情绪周期的冰点、过热这类）改用状态语气色（--k-status-*），给了就盖掉 color；类别状态不给。"
+        },
+        {
+          "name": "level",
+          "type": "0 | 1 | 2 | 3 | 4",
+          "required": false,
+          "description": "档位色（#433）：五级发散色的第几级（0 冷 · 2 中 · 4 热，跟情绪温度色带同一套，lib/level-band.ts）；给了盖掉 tone 与 color。"
+        },
+        {
+          "name": "detail",
+          "type": "string",
+          "required": false,
+          "description": "图例里名字后面的小字（如占比「47%」），已格式化。"
+        }
+      ]
     },
     "relativeChange": {
       "kind": "function",
@@ -87913,6 +88388,16 @@
     "squirclePath": {
       "kind": "function",
       "source": "src/katana/squircle.tsx",
+      "props": []
+    },
+    "stageStreak": {
+      "kind": "function",
+      "source": "src/blocks/sentiment-cycle/sentiment-model.ts",
+      "props": []
+    },
+    "stageTransitions": {
+      "kind": "function",
+      "source": "src/blocks/sentiment-cycle/sentiment-model.ts",
       "props": []
     },
     "steerActions": {

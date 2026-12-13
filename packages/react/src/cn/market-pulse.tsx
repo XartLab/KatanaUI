@@ -10,6 +10,8 @@ import { DASH, readCnValue, type CnValue } from './value.ts'
 // 市场全景条（#110，信息结构取自复盘吧看盘工作台的首屏，样子是 Graphite 的）：一行横条，从左到右是上涨占比半圆表盘、五个大数（上涨 / 下跌 / 涨停 / 跌停 / 平盘）、
 // 大数下面两行小字读数（涨停池、昨日口径、成交额与资金），最右嵌一块涨跌分布柱（DistributionBars）。高度不超过 3 行读数：小字读数最多两行，放不下的收进行尾「+n」（点开浮层看全部）；容器窄于 900px 时分布柱移到第二行最右，窄于 520px 时表盘收起。
 // 涨红跌绿沿用 data-updown，件里不写死颜色。取不到的数写「—」，原因放悬停，不写 0。文字走 labels（默认简体中文），不带数据源。
+// 今昨对比（#433，功能取自复盘吧与 tick-stock-panel 的同一时刻对比，样子是我们的）：给了 yesterday，五个大数下面各加一行小字「昨 n · 变化量」，
+// 变化量按增减取涨跌色（只看数变大还是变小，不评好坏）；同一时刻的口径由调用方给，件只相减。平均涨跌、中位涨跌是两项小字读数，给了才出现。
 
 export type MarketPulseCounts = {
   /** Number of rising stocks. */
@@ -48,6 +50,10 @@ export type MarketPulseReadings = {
   turnoverForecast?: CnValue
   /** Main-force net inflow, in yuan (signed). */
   mainNetInflow?: CnValue
+  /** Average change of all stocks, in percent (-1.23 means -1.23%); shown only when the key is given. 平均涨跌（百分数），给了才出现。 */
+  avgChange?: CnValue
+  /** Median change of all stocks, in percent; shown only when the key is given. 中位涨跌（百分数），给了才出现。 */
+  medianChange?: CnValue
 }
 
 export type MarketPulseProps = {
@@ -61,6 +67,11 @@ export type MarketPulseProps = {
    * 大数下面的小字读数；缺的写「—」，原因放悬停。
    */
   readings?: MarketPulseReadings
+  /**
+   * Yesterday's five counts at the same moment (the caller picks the moment); each big count gets a small line with yesterday's figure and the change.
+   * 昨日同一时刻的五个家数（口径由调用方定）；给了每个大数下面加一行「昨 n · 变化量」。
+   */
+  yesterday?: Partial<MarketPulseCounts>
   /**
    * Share of rising stocks (0 to 1) for the half-dial; worked out from the counts when omitted, null writes a dash.
    * 上涨占比（0 到 1），半圆表盘用；不给就由三个家数算，null 写「—」。
@@ -86,6 +97,16 @@ export type MarketPulseProps = {
 }
 
 const countText = (value: number | null) => (value === null ? DASH : value.toLocaleString('en-US'))
+
+/** 今天减昨天；任一边取不到是 null。纯函数。 */
+export function countDelta(today: CnValue | undefined, yesterday: CnValue | undefined): number | null {
+  const a = readCnValue(today).value
+  const b = readCnValue(yesterday).value
+  return a === null || b === null ? null : a - b
+}
+
+const signed = (value: number, text: (abs: number) => string) =>
+  `${value > 0 ? '+' : value < 0 ? '−' : ''}${text(Math.abs(value))}`
 
 /** 上涨占比：上涨 /（上涨 + 下跌 + 平盘）；任何一个取不到、总数不是正数就是 null。纯函数。 */
 export function pulseShare(counts: MarketPulseCounts): number | null {
@@ -120,6 +141,7 @@ const BIG: readonly { key: BigKey; tone: 'up' | 'down' | 'muted' }[] = [
 export function MarketPulse({
   counts,
   readings = {},
+  yesterday,
   share,
   basis,
   distribution,
@@ -143,7 +165,7 @@ export function MarketPulse({
   const amount = (value: number) => formatCnAmount(value)
   const sign = (value: number): 'up' | 'down' | undefined => (value > 0 ? 'up' : value < 0 ? 'down' : undefined)
   const one = (
-    key: Exclude<keyof PulseLabels['readings'], 'yesterday'>,
+    key: Exclude<keyof PulseLabels['readings'], 'yesterday' | 'avgChange' | 'medianChange'>,
     format: (value: number) => string,
     tone?: (value: number) => 'up' | 'down' | undefined,
   ): Item => {
@@ -157,7 +179,7 @@ export function MarketPulse({
       value: value === null ? DASH : format(value),
     }
   }
-  const yesterday = (['yesterdayLimitUp', 'yesterdayLimitDown', 'yesterdayBroken'] as const).map((key) =>
+  const pastReads = (['yesterdayLimitUp', 'yesterdayLimitDown', 'yesterdayBroken'] as const).map((key) =>
     readCnValue(readings[key]),
   )
   const items: Item[] = [
@@ -172,7 +194,7 @@ export function MarketPulse({
       name: labels.readings.yesterday,
       value: (
         <>
-          {yesterday.map((item, position) => (
+          {pastReads.map((item, position) => (
             <span
               key={position}
               data-unavailable={item.value === null ? 'true' : undefined}
@@ -189,6 +211,20 @@ export function MarketPulse({
     one('turnover', amount),
     one('turnoverForecast', amount),
     one('mainNetInflow', (value) => formatCnAmount(value, { signed: true }), sign),
+    ...(['avgChange', 'medianChange'] as const).flatMap((key): Item[] => {
+      if (!(key in readings)) return []
+      const { value, reason } = readCnValue(readings[key])
+      return [
+        {
+          key,
+          unavailable: value === null,
+          tone: value === null ? undefined : sign(value),
+          title: value === null ? (reason ?? labels.unavailable) : undefined,
+          name: labels.readings[key] ?? cnLabelsZh.pulse.readings[key]!,
+          value: value === null ? DASH : signed(value, (abs) => `${abs.toFixed(2)}%`),
+        },
+      ]
+    }),
   ]
   const render = (item: Item, inPopover = false) => (
     <span
@@ -260,6 +296,22 @@ export function MarketPulse({
                   {countText(value)}
                   {value !== null && <small>{labels.unit}</small>}
                 </dd>
+                {yesterday && (
+                  <dd className="k-pulse-vs" data-slot="pulse-vs">
+                    <span title={readCnValue(yesterday[key]).reason}>
+                      {labels.vsYesterday ?? cnLabelsZh.pulse.vsYesterday}{' '}
+                      {countText(readCnValue(yesterday[key]).value)}
+                    </span>
+                    {(() => {
+                      const delta = countDelta(counts[key], yesterday[key])
+                      return (
+                        <b data-tone={delta === null || delta === 0 ? undefined : delta > 0 ? 'up' : 'down'}>
+                          {delta === null ? DASH : signed(delta, (abs) => abs.toLocaleString('en-US'))}
+                        </b>
+                      )
+                    })()}
+                  </dd>
+                )}
               </div>
             )
           })}

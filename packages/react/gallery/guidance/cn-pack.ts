@@ -23,6 +23,20 @@ const cnPack: GuidanceMap = {
       '仪表是 role="meter"，有 aria-valuenow 与 aria-valuetext。',
     ],
   },
+  'sentiment-stage-bar': {
+    aliases: ['情绪周期', '阶段条', 'Cycle stage', '冰点 启动 主升 高潮 退潮 修复'],
+    use: [
+      '盘后看今天在情绪周期的哪一段、这一段第几天、历史上这一段之后多半去哪（功能取自 tick-stock-panel，#433）。',
+      '阶段次序与名字由调用方给（六段：冰点、启动、主升、高潮、退潮、修复）；阶段规则在应用层，件不判。',
+      '第几天用 stageStreak，历史去向用 stageTransitions（同一段日子算，最后一段还没结束不计）。',
+      '跟 SentimentCycle 放一起时放在读数下面、走势上面：先看在哪段，再看怎么走到这儿。',
+    ],
+    avoid: ['看逐日的阶段变化用 sentiment-cycle 的阶段带或 regime-strip。'],
+    a11y: [
+      '整条是一个 ol，当前段 aria-current="step"，名字是文字，不只靠颜色。',
+      '去向占比有整句读屏名（labels.next）。',
+    ],
+  },
   'theme-heat-matrix': {
     aliases: ['题材轮动', 'Theme heatmap', 'Sector rotation matrix', '板块热度'],
     use: [

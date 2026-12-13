@@ -24,12 +24,14 @@ export type {
 } from './event-calendar-model.ts'
 export {
   LimitLadder,
+  type LadderHistory,
   type LadderItem,
   type LadderLevel,
   type LadderStatus,
   type LimitLadderLabels,
   type LimitLadderProps,
 } from './limit-ladder.tsx'
+export { ladderStats, type LadderStats, type LadderTier } from './limit-ladder-model.ts'
 // 题材热度矩阵（#11，开盘啦对照）：分档与 CalendarHeatmap 的换手视图同一条，颜色是中性浓度（不用品牌橙）。
 export {
   ThemeHeatMatrix,

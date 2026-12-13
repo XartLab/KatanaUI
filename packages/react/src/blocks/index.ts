@@ -241,6 +241,8 @@ export {
 export {
   RegimeBand,
   RegimeStrip,
+  levelRegimes,
+  regimeFill,
   type RegimeBandProps,
   type RegimeColor,
   type RegimeSegment,
@@ -390,6 +392,13 @@ export {
   type SentimentMetric,
   type SentimentStage,
 } from './sentiment-cycle/sentiment-cycle.tsx'
+// 情绪周期阶段条与阶段规律（#433）：第几天、历史去向由纯函数算，件只画。
+export {
+  SentimentStageBar,
+  type SentimentStageBarLabels,
+  type SentimentStageBarProps,
+} from './sentiment-cycle/sentiment-stage-bar.tsx'
+export { stageStreak, stageTransitions, type StageTransition } from './sentiment-cycle/sentiment-model.ts'
 export {
   ReasonGroupList,
   type ReasonGroup,

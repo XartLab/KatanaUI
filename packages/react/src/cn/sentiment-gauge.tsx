@@ -10,6 +10,7 @@ import { DASH, readCnValue, type CnValue } from './value.ts'
 // 评分怎么算、口径、历史校准都不在包里：分数与说明由调用方给。涨跌色只用语义色调（冰点 = 跌色，高潮 = 涨色，跟 data-updown），文字走 labels。取不到写「—」。
 // A 股分析格子模式页补的三样，都是给了才有：history 在色带上方画往日刻度（一天一根细刻度，越早越淡，看出这几天从哪儿走到今天）；
 // readouts 在色带下面一排小读数（大面、大肉、压力高度这类，字号比大读数小两档）；framed={false} 去掉自己的底色与描边（放进 PanelFrame 时不套卡）。
+// 今昨对比加变化列（#433，功能取自复盘吧与 tick-stock-panel 的今昨对比）：delta 为真时对比表多一列「变化」= 今日 − 昨日（封率写百分点），按增减取涨跌色；同一时刻口径由调用方给。
 // 读数层级跟 EmphasisProvider 走：hero 时大读数用 --text-display-dense（36px），standard 照旧 28px。
 
 /** 今日或昨日的四项统计：涨停、跌停、开板是家数，封率是百分数（62.5 就是 62.5%）。 */
@@ -93,6 +94,11 @@ export type SentimentGaugeProps = {
    */
   framed?: boolean
   /**
+   * Add a third column to the comparison: today minus yesterday (the seal rate in percentage points), coloured by sign.
+   * 今昨对比多一列「变化」= 今日 − 昨日（封率是百分点），按增减取涨跌色。
+   */
+  delta?: boolean
+  /**
    * Text pack; the Simplified Chinese default is used when omitted.
    * 文案；不传用简体中文默认。
    */
@@ -122,6 +128,7 @@ export function SentimentGauge({
   historyLabel,
   readouts,
   framed = true,
+  delta = false,
   labels = cnLabelsZh.sentiment,
   className,
 }: SentimentGaugeProps) {
@@ -213,6 +220,7 @@ export function SentimentGauge({
               <td />
               <th scope="col">{labels.today}</th>
               <th scope="col">{labels.yesterday}</th>
+              {delta && <th scope="col">{labels.change ?? cnLabelsZh.sentiment.change}</th>}
             </tr>
           </thead>
           <tbody>
@@ -232,6 +240,25 @@ export function SentimentGauge({
                     </td>
                   )
                 })}
+                {delta &&
+                  (() => {
+                    const a = readCnValue(today?.[key]).value
+                    const b = readCnValue(yesterday?.[key]).value
+                    const d = a === null || b === null ? null : a - b
+                    const text =
+                      d === null
+                        ? DASH
+                        : `${d > 0 ? '+' : d < 0 ? '−' : ''}${key === 'sealRate' ? Math.abs(d).toFixed(1) : Math.abs(d).toLocaleString('en-US')}`
+                    return (
+                      <td
+                        data-col="change"
+                        data-tone={d === null || d === 0 ? undefined : d > 0 ? 'up' : 'down'}
+                        data-unavailable={d === null ? 'true' : undefined}
+                      >
+                        {text}
+                      </td>
+                    )
+                  })()}
               </tr>
             ))}
           </tbody>

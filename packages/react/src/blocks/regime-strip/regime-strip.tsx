@@ -18,6 +18,7 @@ import { ChartState } from '../../lib/chart/chart-kit/chart-state.tsx'
 import { chartStatus, type ChartStatusProps } from '../../lib/chart/chart-kit/chart-status.ts'
 import { useLinkGroup, type LinkField } from '../../lib/link-group.tsx'
 import type { Severity } from '../../lib/severity.ts'
+import { LEVEL_COLOR } from '../../lib/level-band.ts'
 import {
   regimeAtTime,
   regimeSpans,
@@ -27,6 +28,10 @@ import {
 } from './regime-strip-model.ts'
 
 export type { RegimeColor, RegimeSegment, RegimeState } from './regime-strip-model.ts'
+export { levelRegimes } from './regime-strip-model.ts'
+
+/** 段与状态的填色（RegimeBand 与 SeriesExplorer 的背景带共用）。 */
+export const regimeFill = (state: RegimeState): string => fillOf(state)
 
 export type RegimeBandProps = {
   segments: readonly RegimeSegment[]
@@ -92,7 +97,8 @@ const TONE_VAR: Record<Severity, string> = {
   warn: 'var(--k-status-warn-foreground)',
   danger: 'var(--k-status-danger-foreground)',
 }
-const fillOf = (state: RegimeState) => (state.tone ? TONE_VAR[state.tone] : COLOR_VAR[state.color])
+const fillOf = (state: RegimeState) =>
+  state.level !== undefined ? LEVEL_COLOR[state.level] : state.tone ? TONE_VAR[state.tone] : COLOR_VAR[state.color]
 
 /** 只画带，不画图例：给时间轴组件叠在自己下面用。 */
 export function RegimeBand({

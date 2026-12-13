@@ -1567,7 +1567,7 @@ export const PAGES: readonly DocPage[] = [
     title: 'LimitLadder 连板天梯（A 股专有）',
     summary:
       'A 股专有件（连板、涨停、炸板是 A 股的概念）。按板位从高到低分层的涨停梯队：顶上一行汇总读数（涨停只数、最高板、整体晋级率），下面按层：层头是粗体板位、只数与晋级率（加 2px 细进度条），层间留白；层里列个股：徽标、代码（主）、名称（次）。炸板、跌停、没涨停的文字淡显，状态胶囊保持全亮。数据与文字都由调用方传，件不认数据集。',
-    exports: ['LimitLadder'],
+    exports: ['LimitLadder', 'ladderStats'],
     props: [
       {
         part: 'LimitLadder',
@@ -1608,6 +1608,7 @@ export const PAGES: readonly DocPage[] = [
       },
     ],
     states: [
+      '梯队五项（#433，口径取自 tick-stock-panel 的 market_phase.py）：labels.summary 给了 firstBoard / ge2 / completeness 才多出首板、2 板以上、梯队完整度三项（都只数封住的票；完整度 = 2 板到最高封板之间有封住的档数 /（最高 − 1），最高不到 3 写「—」）；给了 history，最高板、2 板以上、晋级率后写历史分位「P83」（caption 次要色，不加色；样子含今天不少于 20 天才写）。读数多时折行，行距 space-2。',
       '封住：状态标签取涨色（pnl-up，data-updown 互换时跟着换）。',
       '炸板：文字 55% 不透明，胶囊琥珀、全亮。跌停：文字淡显，胶囊跌色。没涨停：文字淡显，胶囊灰。',
       '选中：行底 6.5% 白，左侧 2px 强调条。',
@@ -1656,6 +1657,39 @@ export const PAGES: readonly DocPage[] = [
     composition:
       'SentimentCycle\n  读数（role=status）：名字 | 情绪分 + 昨日差 | 阶段\n  Meter（gauge）\n  走势：标题与起止日 | 折线 + 末点 | RegimeStrip（带 + 图例）\n  SmallMultiples（分项）',
     keys: [['← / →', '在分项小线图上逐日扫读（SmallMultiples）']],
+  },
+  {
+    id: 'sentiment-stage-bar',
+    group: 'quant',
+    cardHeight: 160,
+    title: 'SentimentStageBar 情绪周期阶段条（A 股）',
+    summary:
+      '#433，功能取自 tick-stock-panel 的「当前阶段 · 第 N 天 · 历史去向」，样子是我们的：阶段按周期次序横排一条（冰点 → 启动 → 主升 → 高潮 → 退潮 → 修复，由调用方给），等分、段间 2px；每段顶上 4px 色条读阶段语气色（--k-status-*，同 SentimentCycle），当前段色条全亮、名字主文字色 600、下面 caption「第 N 天」，其余色条 35%、名字次要色；给了 transitions，各去向阶段下面写「→ 42%」。阶段怎么判由调用方定；第几天与去向用 stageStreak、stageTransitions 算。数据面，不加动效。',
+    exports: ['SentimentStageBar', 'stageStreak', 'stageTransitions'],
+    propParts: [
+      {
+        part: 'SentimentStageBar',
+        note: '渲染一个 section，里面一个 ol；当前段 aria-current="step"。文字全在 labels。',
+      },
+      {
+        part: 'stageStreak(stages)',
+        note: '纯函数：最后一天的阶段与从末尾往前连续的天数；最后一天是 null 时给 null。',
+      },
+      {
+        part: 'stageTransitions(stages, stage)',
+        note: '纯函数：stage 的每一段结束后接的阶段、次数与占比（四舍五入），按次数降序；最后一段还没结束不计。',
+      },
+    ],
+    states: [
+      '有当前阶段：那一段色条全亮、名字加粗，给了 days 写「第 N 天」。',
+      '今天没有阶段（current=null）：全部 35%，不写天数。',
+      '给了 transitions：去向阶段下写占比（不含当前段自己）。',
+      '阶段名放不下时省略号，悬停看全名；窄到 240px 仍一行。',
+      '空：stages 为空时写 labels.empty（role=status）。',
+    ],
+    donts: ['不要在件里判阶段；规则在应用层。', '阶段色只用状态语气，不用涨跌色（cn 下涨跌色会对调，状态色不会）。'],
+    composition: 'SentimentStageBar\n  ol（等分一行）\n    段：色条 | 名字 | 第 N 天（当前）或 → 占比（去向）',
+    keys: [],
   },
   {
     id: 'theme-heat-matrix',
@@ -3776,7 +3810,7 @@ export const PAGES: readonly DocPage[] = [
     title: 'RegimeStrip 市场状态带',
     summary:
       '市场状态带：状态模型把历史分成几种状态，画成无缝色带叠在任何时间轴下，配图例；颜色是类别（series-1…7）不是好坏；RegimeBand 只画带。',
-    exports: ['RegimeBand', 'RegimeStrip'],
+    exports: ['RegimeBand', 'RegimeStrip', 'levelRegimes', 'regimeFill'],
     props: [
       {
         part: 'RegimeStrip',
@@ -3828,6 +3862,7 @@ export const PAGES: readonly DocPage[] = [
       },
     ],
     states: [
+      '档位色（#433）：RegimeState.level（0–4）给了就用五级发散色（冷端跌色、热端涨色，跟情绪温度色带同一套，lib/level-band.ts），盖掉 tone 与 color；levelRegimes(档位, 时刻, 档名) 把逐日档位并成段与状态。',
       '图表契约（#291）：linkGroup 只跟随不发布（带上没有扫读）：同组的图在走时，带上画竖线，图例里那一刻所处的状态名加粗；时刻与段同单位（scale 一致）。三种状态盖在带上（14px，一行的矮档）。',
       '图例是状态的高亮开关（onSelect），不是隐去，不换成共用图例；带是类别色块，不设阈值、提示框模式与缺数据画法（没识别出的时段就是没有段，留底色）。',
       '平常：14px 无缝色带，图例里每个状态一个色块加名字。',
@@ -3972,6 +4007,7 @@ export const PAGES: readonly DocPage[] = [
       },
     ],
     states: [
+      '档位视图（#433，view="level"）：value 当 0 到 levels.max 的分数，按 levels.names 等分成档，格色是档色跟格底混 45%；色例换成「近 N 天各档占比」条（6px 高、段间 1px，下面档名 + 色块 + 百分数，最大余数法合计 100，没有数写「—」）。',
       '图表契约（#289）：loading / error / 空（给了 emptyText 时）盖在格子区上，月历照画空格；色例换成共用色标图例：收益视图五档发散（最小 · 0 · 最大，两端是 legend 的字），换手视图五档顺序灰（0 · 一半 · 最大），事件视图不画。格里的数比格宽时不压隔壁格，调用方宜写缩写。',
       '默认：开市日按收益着色，休市日灰底写「休」，今天描边。',
       '格色：发散色浅档是大多数，深档只给超月内 80 分位的格；全饱和不出现。',
@@ -4240,6 +4276,7 @@ export const PAGES: readonly DocPage[] = [
       },
     ],
     states: [
+      '背景色带（#433）：regimes.backdrop 为真时，状态段也以 12% 不透明铺在图背后（跟格子对齐、相邻同态并成一块），图下的带照旧；档位做状态用 levelRegimes。',
       '图表契约（#291）三种状态：加载、空（给了 emptyText）、出错时只留一块同高的图框，网格照画，瓦片、页签、刷选条要靠数据算，不画；不给 emptyText 时没点照旧写 labels.empty。',
       '缺数据：points 里某点的 values 没有这个键就是没数，线按 gaps 断开或连上、孤点补圆点，柱那一格空着。kpis[].thresholds 是参考线或目标区间（不撑纵轴），跟 limit（限额，纵轴包进来）是两回事。annotations 挂在横轴下、状态带上面，首末各外扩半格对齐柱心。',
       'linkGroup：同组的图共用十字线时刻（points 的 at），联动的一方画线并在左上角写那一刻的值。横轴字按图宽每 130px 一个（2 到 5 个）。一次只看一个指标，不设图例与提示框模式；图定高（chartHeight），变矮三档不适用。',
@@ -7924,6 +7961,7 @@ export const PAGES: readonly DocPage[] = [
       },
     ],
     states: [
+      '档位（#433 情绪雷达）：给了 levels（档名），刻度环落在档界（五档是 20 / 40 / 60 / 80 / 100），轴读数、顶点与窄格条形按所在档着色（跟情绪温度色带同一套），读数行与读屏句后写「· 档名」。',
       '全部有值：填色多边形（tone 色，16% 透明度）加 1.75 线宽描边。',
       '有缺数：缺的那根轴画虚线、轴名下写「—」，多边形断成几段折线、不填色。全缺算没数据，给了 emptyText 盖空态。',
       '对照：虚线（4 3）、中性墨色、不填色，画在主多边形下面。',
@@ -12518,7 +12556,7 @@ export const PAGES: readonly DocPage[] = [
     title: 'MarketPulse 市场全景条',
     summary:
       '一行横条：上涨占比半圆表盘（中间写百分比，下注「上涨占比」）、五个大数（上涨 / 下跌 / 涨停 / 跌停 / 平盘，涨红跌绿，平盘中性）、大数下两行小字读数（涨停池、昨日口径、成交额与主力净流入），最右嵌涨跌分布柱（DistributionBars）。读数只占三行高（小字最多两行，放不下的收进「+n」点开看全部；容器窄于 900px 分布柱移到第二行最右）；取不到写「—」并可带原因（悬停），不写 0。信息结构取自复盘吧的看盘工作台，样子是 Graphite 的。',
-    exports: ['MarketPulse', 'pulseShare', 'dialArc'],
+    exports: ['MarketPulse', 'pulseShare', 'dialArc', 'countDelta'],
     propParts: [
       { part: 'MarketPulse', note: '渲染一个 div（role=group），不透传别的属性。' },
       {
@@ -12533,6 +12571,7 @@ export const PAGES: readonly DocPage[] = [
       { part: 'dialArc(share)', note: '纯函数：半圆表盘的弧路径（viewBox 100×54）。' },
     ],
     states: [
+      '今昨对比（#433）：给了 yesterday（同一时刻口径由调用方定），五个大数下各一行 caption「昨 n」与变化量（+/−，按增减取涨跌色，不随大数自己的颜色）；readings 里给了 avgChange / medianChange 键才多出平均涨跌、中位涨跌两项（百分数两位小数，按正负着色）。',
       '占比由三个家数算；任何一个取不到，表盘不画弧、中间写「—」。也可以直接传 share。',
       '读数取不到：写「—」，悬停写 reason（没给就写默认文案里的说明），不写 0。',
       '主力净流入带正负号，涨色 / 跌色跟 data-updown。',
@@ -12596,7 +12635,19 @@ export const PAGES: readonly DocPage[] = [
     title: 'SentimentGauge 情绪温度',
     summary:
       '0–100 的读数加五档色带（冰点 / 低迷 / 中性 / 升温 / 高潮，各占 20 分），读数落在哪一档那一档全亮；色带下面是调用方写的口径说明（如「规则评分 · 未历史校准」）；再下面是今昨对比两列（涨停、跌停、封率、开板）。评分怎么算、口径、历史校准都不在包里：分数与说明由调用方给。冰点取跌色、高潮取涨色（跟 data-updown）。',
-    exports: ['SentimentGauge', 'sentimentLevel'],
+    exports: [
+      'SentimentGauge',
+      'sentimentLevel',
+      'bandLevel',
+      'historicPercentile',
+      'levelBounds',
+      'levelColor',
+      'levelRuns',
+      'levelShares',
+      'levelStep',
+      'LEVEL_COLOR',
+      'PERCENTILE_MIN_SAMPLES',
+    ],
     propParts: [
       { part: 'SentimentGauge', note: '渲染一个 section，不透传别的属性。' },
       { part: 'SentimentPastDay', note: '往日一天：label（悬停写的日期）、score（0–100，null 不画）。' },
@@ -12606,6 +12657,18 @@ export const PAGES: readonly DocPage[] = [
         note: '今日或昨日的四项：limitUp、limitDown、sealRate（百分数）、broken；各自是数或 { value, reason }。',
       },
       { part: 'sentimentLevel(score)', note: '纯函数：档位 0–4，每档 20 分；取不到是 null。' },
+      {
+        part: 'bandLevel(value, count, max)',
+        note: '纯函数（#433，lib/level-band.ts）：0 到 max 等分 count 档的第几档，越界按边；100 分五档时跟 sentimentLevel 处处相等（性质测试守着）。情绪雷达、日历档位视图、序列背景带共用。',
+      },
+      {
+        part: 'levelShares(levels, count, lastN)',
+        note: '纯函数：最后 N 天各档天数与整数百分数（最大余数法，有数时合计 100）。levelRuns 把逐日档位并成段；levelStep / levelColor 把 count 档映射到五级发散色。',
+      },
+      {
+        part: 'historicPercentile(history, value, minSamples)',
+        note: '纯函数：当前值在「往日 + 今天」里的分位 = 小于等于它的天数占比（四舍五入），样本少于 20 给 null（照 tick-stock-panel 的 pctRank）。',
+      },
     ],
     states: [
       '有评分：读数、档名、色带当前档全亮、标记落在分数位置。',
@@ -12615,6 +12678,7 @@ export const PAGES: readonly DocPage[] = [
       '给了 readouts：色带下面一排小读数（名字 caption、数 --text-title 15px、单位小字），tone 给涨跌色。',
       'hero 分量（EmphasisProvider value="hero"）：大读数 --text-display-dense 36px，档名 --text-title；standard 照旧 28px。',
       'framed={false}：不画自己的底色、描边与内距，放进 PanelFrame 时用。',
+      'delta（#433）：今昨对比多一列「变化」= 今日 − 昨日（封率写百分点，一位小数），增取涨色、减取跌色，持平写 0 不着色，任一边取不到写「—」。',
     ],
     donts: ['不要在包里算评分：口径与校准由调用方负责，basis 里写明。', '不要传色值：档的颜色是语义 token。'],
     composition:

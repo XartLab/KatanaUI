@@ -184,3 +184,10 @@
   color: var(--k-content-secondary-foreground);
   font: var(--text-caption) var(--font-sans);
 }
+/* 变化列（#433，delta）：今日 − 昨日，按增减取涨跌色（只说变大变小，不评好坏），取不到写「—」次要色。 */
+.k-sentiment-compare td[data-col='change'][data-tone='up'] {
+  color: var(--k-tone-up-foreground);
+}
+.k-sentiment-compare td[data-col='change'][data-tone='down'] {
+  color: var(--k-tone-down-foreground);
+}

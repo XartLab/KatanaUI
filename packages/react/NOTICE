@@ -168,3 +168,8 @@ This package is licensed under the MIT License (see LICENSE).
    `src/lib/segment-glyphs.ts`（`segments.cjs` 的七段字形表与段的几何；十四段表是我们加的）；线宽、格距、密度、没亮段透明度等数取自 `templates/texture.ef-contour-field`、
    `texture.ef-chart-ground`、`type.ef-segment-counter`、`type.ef-geometric-title` 的 spec.md 与 manifest.json。
    The lettering engine and the contour, camera, grid and seven-segment maths are TypeScript ports of design-pipeline's template bank (MIT, same organisation), checked output-for-output against the originals.
+20. tick-stock-panel（TSP，MIT，Copyright (c) 2026 tick-stock-panel contributors；2026-12-13 读提交 f7d48054 的 `frontend/src/custom/market-regime/Page.tsx`、`HistoryChart.tsx` 与 `backend/app/services/market_phase.py`，#433）
+   只取功能与口径，样子是我们的（TSP 的设计不用）：`src/lib/level-band.ts` 的历史分位照它的 pctRank（小于等于当前值的天数占比，样本少于 20 不给）；
+   `src/quant/limit-ladder-model.ts` 的首板宽度、2 板以上宽度、梯队完整度照 `market_phase.py` 的 finalize_ladder_row（最高板不到 3 时我们写 null 而不是 0）；
+   `src/blocks/sentiment-cycle/sentiment-model.ts` 的 stageStreak、stageTransitions 照它的 phaseStreak 与 phaseStats；状态色带、日历着色、阶段条的功能照它的市场环境页。没有搬代码。
+   Only the features and formulas of tick-stock-panel's market-regime page (MIT) are followed (historic percentile, ladder breadth and completeness, phase streak and transitions); the code and the visual design are our own.

@@ -200,3 +200,15 @@
 .k-ladder-row.is-selected .k-ladder-status[data-status='down'] {
   color: color-mix(in srgb, var(--pnl-down) 75%, var(--k-content-primary-foreground));
 }
+/* 梯队五项（#433）：读数多到放不下时折行（行距 space-2）；历史分位是数后的 caption 小字，次要色，不加色（分位只说「在历史里排第几」，不评好坏）。 */
+.k-ladder-summary {
+  flex-wrap: wrap;
+  row-gap: var(--space-2);
+}
+.k-ladder-pct {
+  margin-left: var(--space-1);
+  color: var(--k-content-secondary-foreground);
+  font: var(--text-caption) var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}

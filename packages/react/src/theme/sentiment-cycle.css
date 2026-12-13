@@ -132,3 +132,53 @@
   flex: 1 1 auto;
   min-height: 64px;
 }
+/* 情绪周期阶段条（#433，SentimentStageBar）：阶段等分一行，段间 2px；每段顶上 4px 色条读阶段语气色（件内联写进 --k-stagebar-color），
+   当前段色条全亮、名字主文字色 600、下面 caption「第 N 天」；其余色条 35%、名字次要色；去向占比 caption 次要色。名字放不下省略，悬停看全名。数据面，不加过渡。 */
+.k-stagebar {
+  min-width: 0;
+  font: var(--text-caption) var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+.k-stagebar-track {
+  display: grid;
+  grid-template-columns: repeat(var(--k-stagebar-n), minmax(0, 1fr));
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.k-stagebar-step {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  color: var(--k-content-secondary-foreground);
+}
+.k-stagebar-bar {
+  height: 4px;
+  margin-bottom: 2px;
+  background: var(--k-stagebar-color);
+  opacity: 0.35;
+}
+.k-stagebar-step[data-current='true'] .k-stagebar-bar {
+  opacity: 1;
+}
+.k-stagebar-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.k-stagebar-step[data-current='true'] .k-stagebar-name {
+  color: var(--k-content-primary-foreground);
+  font-weight: 600;
+}
+.k-stagebar-day {
+  color: var(--k-content-primary-foreground);
+}
+.k-stagebar-next {
+  color: var(--k-content-tertiary-foreground);
+}
+.k-stagebar-empty {
+  margin: 0;
+  color: var(--k-content-secondary-foreground);
+}

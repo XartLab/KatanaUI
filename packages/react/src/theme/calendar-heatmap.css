@@ -283,3 +283,53 @@ button.k-heat-cell[data-active='true'] {
 .k-heat-table td:first-child {
   text-align: left;
 }
+/* 档位视图（#433）：格色是档色（件内联写进 --k-heat-level，lib/level-band.ts）跟格底混 45%，字照旧主文字色；占比条高 6px，段间 1px 缝，下面一行档名、色块与百分数。 */
+.k-heat-cell[data-level] {
+  --k-cell: color-mix(in srgb, var(--k-heat-level) 45%, var(--k-container-secondary-background));
+}
+.k-heat-share {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font: var(--text-caption) var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+.k-heat-share-title {
+  color: var(--k-content-secondary-foreground);
+}
+.k-heat-share-bar {
+  display: flex;
+  gap: 1px;
+  height: 6px;
+  overflow: hidden;
+}
+.k-heat-share-bar i {
+  background: var(--k-heat-level);
+}
+.k-heat-share-names {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--k-content-secondary-foreground);
+}
+.k-heat-share-names li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+.k-heat-share-names i {
+  width: 8px;
+  height: 8px;
+  background: var(--k-heat-level);
+}
+.k-heat-share-names b {
+  color: var(--k-content-primary-foreground);
+  font-weight: 500;
+}
+rect.k-heat-cell[data-tone][data-level]:not([data-closed='true']) {
+  fill: var(--k-cell);
+  stroke: transparent;
+}

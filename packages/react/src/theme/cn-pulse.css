@@ -189,3 +189,22 @@
     width: 100%;
   }
 }
+/* 今昨对比（#433）：大数下面一行 caption 小字「昨 n」次要色，变化量 tabular-nums，按增减取涨跌色；不随大数的涨跌色走。 */
+.k-pulse-count dd.k-pulse-vs,
+.k-pulse-count[data-tone] dd.k-pulse-vs {
+  display: flex;
+  gap: var(--space-1);
+  color: var(--k-content-secondary-foreground);
+  font: var(--text-caption) var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+.k-pulse-vs b {
+  color: var(--k-content-primary-foreground);
+  font-weight: 500;
+}
+.k-pulse-vs b[data-tone='up'] {
+  color: var(--k-tone-up-foreground);
+}
+.k-pulse-vs b[data-tone='down'] {
+  color: var(--k-tone-down-foreground);
+}

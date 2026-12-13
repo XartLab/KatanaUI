@@ -70,6 +70,7 @@ export {
   MarketPulse,
   dialArc,
   pulseShare,
+  countDelta,
   type MarketPulseCounts,
   type MarketPulseProps,
   type MarketPulseReadings,

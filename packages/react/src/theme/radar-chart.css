@@ -255,3 +255,13 @@
 .k-radar-frame {
   height: 240px;
 }
+/* 档位（#433 情绪雷达，levels）：轴读数、顶点与条形读数按所在档着色，色由件内联写进 --radar-level（lib/level-band.ts，跟情绪温度色带同一套）。 */
+.k-radar-label-value[data-level] {
+  fill: var(--radar-level);
+}
+.k-radar-dot[data-level] {
+  fill: var(--radar-level);
+}
+.k-radar-bar-fill[data-level] {
+  background: var(--radar-level);
+}

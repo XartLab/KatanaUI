@@ -7,6 +7,17 @@
 
 ## [Unreleased]
 
+### Added
+
+- **A 股情绪与梯队件（#433，功能取自 tick-stock-panel 与复盘吧，样子照本库）。** 全部是可选 props，不传时样子与行为不变：
+  - `RadarChart` 加 `levels`（档名）：刻度环落在档界，轴读数、顶点按档着色（跟 `SentimentGauge` 色带同一套），读数行写档名——六维情绪雷达用它，今昨两层照旧用 `compare`。
+  - `CalendarHeatmap` 加 `view="level"` 与 `levels`：格子按当天分数所在的档着色，下面一条「近 N 天各档占比」。
+  - `SeriesExplorer` 的 `regimes.backdrop`：状态段也以淡色铺在图背后；`RegimeState.level` 用档位色，`levelRegimes()` 把逐日档位并成段（`@katana-ui/react/blocks`）。
+  - `MarketPulse` 加 `yesterday`（同一时刻的昨日家数）：每个大数下写「昨 n」与变化量；`readings.avgChange` / `medianChange` 两项读数。`SentimentGauge` 加 `delta`：今昨对比多一列变化。
+  - `LimitLadder` 汇总读数加首板宽度、2 板以上、梯队完整度（`labels.summary` 给了名字才出现），加 `history` 在最高板、2 板以上、晋级率后写历史分位；`ladderStats()` 是同一套口径的纯函数。
+  - 新件 `SentimentStageBar`（`blocks`）：情绪周期阶段条，当前阶段高亮、第几天、历史去向；配 `stageStreak()`、`stageTransitions()`。
+  - 根出口加档位纯函数 `bandLevel`、`levelShares`、`levelRuns`、`historicPercentile` 等（`lib/level-band`）。
+
 ### Fixed
 
 - **`ChipGroup` 超长标签不再撑出一排、被裁掉。** 芯片最宽 16em（12px 字约 16 个汉字），也不超过一排的宽；超出的字用省略号截断，命中数不缩，悬停的 `title` 与读屏名都是全名。要换上限，在 `.k-chips` 或祖先上写 `--k-chip-max-width`。短标签不变，不用改调用。

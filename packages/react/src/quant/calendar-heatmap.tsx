@@ -12,7 +12,10 @@
 // 右上角三件：表格视图（总有）、导出与全屏（回调由调用方给）。文字（休、周标、月份、数值）都从 props 来。
 // 图表契约（#281，接入 2 #289）：三种状态（chart-state）盖在格子区上（加载与出错时月历照画空格，不画假数）；色例换成共用的色标图例（chart-scale-legend）：
 // 收益视图是五档发散色，写这段时间的最小值、0、最大值，两端仍是调用方的「跌 / 涨」；换手视图是五档顺序灰（--k-heat-1…5），写 0、一半、最大值（以前换手视图也画发散色例，是错的）；
-// 事件视图格子不着色，不画色例。提示框本来就是 LcdTooltip。格是 34px 定尺寸的日历（年视图按宽度缩放），高度由周数定，不按外框分档。
+// 事件视图格子不着色，不画色例。提示框本来就是 LcdTooltip。
+// 档位视图（#433，view="level"，功能取自 tick-stock-panel 的市场环境日历，样子是我们的）：value 当 0 到 levels.max 的分数，按 levels.names 等分成档，
+// 格子按档着色（跟情绪温度色带同一套，lib/level-band.ts），色例换成一条「近 N 天各档占比」的横条（levels.lastDays，默认 20），每档写名字与百分数（最大余数法，合计 100）。格是 34px 定尺寸的日历（年视图按宽度缩放），高度由周数定，不按外框分档。
+import { bandLevel, levelColor, levelShares } from '../lib/level-band.ts'
 import { useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
 import { cn } from '../lib/cn.ts'
 import { ChartScaleLegend } from '../lib/chart/chart-kit/chart-scale-legend.tsx'
@@ -79,7 +82,12 @@ export type CalendarHeatmapProps = ChartStatusProps & {
   /** 年视图的起止日（含）；不给取 days 里最早与最晚的一天。 */
   from?: string
   to?: string
-  view?: 'pnl' | 'turnover' | 'events'
+  view?: 'pnl' | 'turnover' | 'events' | 'level'
+  /**
+   * Levels for view="level": names of equal bands over [0, max] (default max 100), and how many recent days the share bar counts (default 20).
+   * 档位视图用：档名（0 到 max 等分）、占比条数最近几天（默认 20）、占比条的标题（例 n => `近 ${n} 日`）。
+   */
+  levels?: { names: readonly string[]; max?: number; lastDays?: number; shareLabel?: (days: number) => string }
   /** 今天（YYYY-MM-DD）：强调色描边；晚于今天的日子不着色、只有事件点。 */
   today?: string
   weekStart?: 0 | 1
@@ -123,6 +131,7 @@ export function CalendarHeatmap({
   from,
   to,
   view = 'pnl',
+  levels,
   today,
   weekStart = 1,
   weekdayLabels,
@@ -171,9 +180,20 @@ export function CalendarHeatmap({
   const shown = active !== null && inRange(active) ? active : null
   const futureOf = (date: string) => today !== undefined && date > today
 
+  const levelCount = levels?.names.length ?? 0
+  const levelOf = (day: CalendarDay | undefined): number | null => {
+    if (!ready || view !== 'level' || levelCount === 0 || !day || day.open === false || futureOf(day.date)) return null
+    return bandLevel(day.value, levelCount, levels?.max ?? 100)
+  }
+  const levelAttrs = (day: CalendarDay | undefined) => {
+    const level = levelOf(day)
+    return level === null
+      ? {}
+      : { 'data-level': level, style: { '--k-heat-level': levelColor(level, levelCount) } as CSSProperties }
+  }
   const toneOf = (day: CalendarDay | undefined): CalendarTone => {
     if (!ready) return 'none'
-    if (view === 'events' || !day || day.open === false || futureOf(day.date)) return 'none'
+    if (view === 'events' || view === 'level' || !day || day.open === false || futureOf(day.date)) return 'none'
     return calendarTone(day.value, hot)
   }
   const seqOf = (day: CalendarDay | undefined): number | undefined => {
@@ -265,8 +285,12 @@ export function CalendarHeatmap({
           ))}
           {grid.cells.map((cell) => (
             <rect
-              style={reveal ? revealStyle(cell.col * REVEAL_COL_MS) : undefined}
               key={cell.date}
+              {...levelAttrs(byDate.get(cell.date))}
+              style={{
+                ...(reveal ? revealStyle(cell.col * REVEAL_COL_MS) : undefined),
+                ...levelAttrs(byDate.get(cell.date)).style,
+              }}
               className="k-heat-cell"
               data-slot="calendar-cell"
               data-date={cell.date}
@@ -325,7 +349,11 @@ export function CalendarHeatmap({
                   role="gridcell"
                   tabIndex={-1}
                   className="k-heat-cell"
-                  style={reveal ? revealStyle((weekIndex * 7 + dayIndex) * REVEAL_DAY_MS) : undefined}
+                  {...levelAttrs(day)}
+                  style={{
+                    ...(reveal ? revealStyle((weekIndex * 7 + dayIndex) * REVEAL_DAY_MS) : undefined),
+                    ...levelAttrs(day).style,
+                  }}
                   data-slot="calendar-cell"
                   data-date={date}
                   data-tone={toneOf(day)}
@@ -437,7 +465,8 @@ export function CalendarHeatmap({
       <div className="k-plot-readout" data-slot="calendar-readout" aria-live="polite">
         {shown !== null ? describe(shown, byDate.get(shown)?.value ?? null) : null}
       </div>
-      {legend && view !== 'events' && state === null && scale !== null && (
+      {view === 'level' && levels && levelCount > 0 && state === null && <LevelShareBar days={days} levels={levels} />}
+      {legend && view !== 'events' && view !== 'level' && state === null && scale !== null && (
         <ChartScaleLegend
           kind={view === 'turnover' ? 'sequential' : 'diverging'}
           steps={scale.steps}
@@ -447,5 +476,48 @@ export function CalendarHeatmap({
         />
       )}
     </figure>
+  )
+}
+
+/** 近 N 天各档占比条：按日期取最后 N 个有分数的开市日，一档一段，段宽是占比；下面一行写档名与百分数（0% 的档也写，让人看出缺了哪档）。 */
+function LevelShareBar({
+  days,
+  levels,
+}: {
+  days: readonly CalendarDay[]
+  levels: NonNullable<CalendarHeatmapProps['levels']>
+}) {
+  const count = levels.names.length
+  const lastDays = levels.lastDays ?? 20
+  const scored = days
+    .filter((day) => day.open !== false && day.value !== null)
+    .toSorted((a, b) => a.date.localeCompare(b.date))
+    .map((day) => bandLevel(day.value, count, levels.max ?? 100))
+  const { percents, known } = levelShares(scored, count, lastDays)
+  const title = levels.shareLabel?.(Math.min(lastDays, known))
+  return (
+    <div className="k-heat-share" data-slot="calendar-level-share">
+      {title && <span className="k-heat-share-title">{title}</span>}
+      <div className="k-heat-share-bar" aria-hidden="true">
+        {percents.map((p, i) =>
+          p > 0 ? (
+            <i
+              key={i}
+              data-level={i}
+              style={{ width: `${p}%`, '--k-heat-level': levelColor(i, count) } as CSSProperties}
+            />
+          ) : null,
+        )}
+      </div>
+      <ul className="k-heat-share-names">
+        {levels.names.map((name, i) => (
+          <li key={name} data-level={i} style={{ '--k-heat-level': levelColor(i, count) } as CSSProperties}>
+            <i aria-hidden="true" />
+            {name}
+            <b>{known === 0 ? '—' : `${percents[i]}%`}</b>
+          </li>
+        ))}
+      </ul>
+    </div>
   )
 }

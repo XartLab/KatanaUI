@@ -7,6 +7,7 @@ import { BoardStrengthRankUsage } from '../gallery/usage/BoardStrengthRankUsage.
 import { NetBuyBarUsage } from '../gallery/usage/NetBuyBarUsage.tsx'
 import { ReasonGroupListUsage } from '../gallery/usage/ReasonGroupListUsage.tsx'
 import { SentimentCycleUsage } from '../gallery/usage/SentimentCycleUsage.tsx'
+import { SentimentStageBarUsage } from '../gallery/usage/SentimentStageBarUsage.tsx'
 import { AuctionStepUsage } from '../gallery/usage/AuctionStepUsage.tsx'
 import { FlowRaceUsage } from '../gallery/usage/FlowRaceUsage.tsx'
 import { MiniKCardGridUsage } from '../gallery/usage/MiniKCardGridUsage.tsx'
@@ -19,6 +20,7 @@ import { settled } from './settle.ts'
 
 const items: Record<string, React.ReactNode> = {
   'sentiment-cycle': <SentimentCycleUsage />,
+  'sentiment-stage-bar': <SentimentStageBarUsage />,
   'theme-heat-matrix': <ThemeHeatMatrixUsage />,
   'reason-group-list': <ReasonGroupListUsage />,
   'board-strength-rank': <BoardStrengthRankUsage />,

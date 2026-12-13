@@ -80,7 +80,10 @@ export type SeriesExplorerProps = ChartStatusProps & {
    * and the tooltip gets a row with the regime at the hovered point. Segments are half-open [from, to) in the same unit as `points[].at`.
    * 状态带：画在时间轴下，跟序列共用横轴与十字线，悬停框多一行当前所处的状态；段是左闭右开 [from, to)，单位同 points 的 at。
    */
-  regimes?: Omit<RegimeStripProps, 'scale'>
+  regimes?: Omit<RegimeStripProps, 'scale'> & {
+    /** Also paint the segments behind the plot (12% opacity). 段也画在图的背景上（#433）。 */
+    backdrop?: boolean
+  }
   /** 导出与全屏回调不给就不画那个按钮。 */
   onExport?: () => void
   onFullscreen?: () => void

@@ -59,7 +59,13 @@ export type PulseLabels = {
     turnover: string
     turnoverForecast: string
     mainNetInflow: string
+    /** 平均涨跌（#433）；省略用简体中文默认。 */
+    avgChange?: string
+    /** 中位涨跌（#433）；省略用简体中文默认。 */
+    medianChange?: string
   }
+  /** 大数下面昨日对照的前缀，例「昨」（#433）；省略用简体中文默认。 */
+  vsYesterday?: string
   /** 各档数字后的单位，例「家」「板」。 */
   suffix: { count: string; boards: string }
   /** 取不到又没给原因时悬停写的字。 */
@@ -121,6 +127,8 @@ export type SentimentLabels = {
   rows: { limitUp: string; limitDown: string; sealRate: string; broken: string }
   today: string
   yesterday: string
+  /** 今昨对比第三列「变化」的列名（#433，给了 delta 才用）；省略用简体中文默认。 */
+  change?: string
   scoreCaption: string
   unavailable: string
   scoreAria: (score: string, level: string) => string
@@ -322,7 +330,10 @@ export const cnLabelsZh: CnLabels = {
       turnover: '两市成交额',
       turnoverForecast: '预测成交',
       mainNetInflow: '主力净流入',
+      avgChange: '平均涨跌',
+      medianChange: '中位涨跌',
     },
+    vsYesterday: '昨',
     suffix: { count: '家', boards: '板' },
     unavailable: '暂无数据',
     distribution: '涨跌分布',
@@ -366,6 +377,7 @@ export const cnLabelsZh: CnLabels = {
     rows: { limitUp: '涨停', limitDown: '跌停', sealRate: '封率', broken: '开板' },
     today: '今日',
     yesterday: '昨日',
+    change: '变化',
     scoreCaption: '情绪分',
     unavailable: '暂无数据',
     scoreAria: (score, level) => `情绪温度 ${score}，${level}`,
