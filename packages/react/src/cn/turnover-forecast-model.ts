@@ -31,8 +31,8 @@ export type TurnoverForecastInput = {
    */
   time?: string | null
   /**
-   * Trading minutes that must have passed before the elapsed-time projection is used; 5 by default.
-   * 时间比法至少要走过几个交易分钟；默认 5，太早的外推没有意义。
+   * Trading minutes that must have passed before any projection (same-time or elapsed) is given; 5 by default.
+   * 至少要走过几个交易分钟才出预测（两种算法都算）；默认 5，太早的外推没有意义。
    */
   minElapsed?: number
 }
@@ -81,13 +81,12 @@ export function turnoverForecast(input: TurnoverForecastInput): TurnoverForecast
   const diff = finite(yesterdaySameTime) ? today - yesterdaySameTime : null
   if (progress === 0) return { ...none, ratio, diff }
   if (progress === 1) return { forecast: today, ratio, diff, method: 'closed', progress }
+  // 开盘头几分钟成交太少，两种算法都会把噪声放大：不到 minElapsed 分钟一律不出预测。
+  if (progress === null || progress * DAY_MINUTES < minElapsed) return { ...none, ratio, diff }
   if (ratio !== null && positive(yesterdayTotal)) {
     // 昨日同一时刻比全天还大是数据错了：不外推。
     if (yesterdaySameTime! > yesterdayTotal) return { ...none, ratio, diff }
     return { forecast: yesterdayTotal * ratio, ratio, diff, method: 'sameTime', progress }
   }
-  if (progress !== null && progress * DAY_MINUTES >= minElapsed) {
-    return { forecast: today / progress, ratio, diff, method: 'elapsed', progress }
-  }
-  return { ...none, ratio, diff }
+  return { forecast: today / progress, ratio, diff, method: 'elapsed', progress }
 }

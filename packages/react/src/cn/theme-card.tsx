@@ -34,8 +34,8 @@ export type ThemeCatalyst = {
   /** Where it came from (outlet or notice name). 来源名。 */
   source?: string
   /**
-   * Link of the source; the source in the hover card becomes a link opening in a new tab.
-   * 来源链接；给了悬停卡里的来源是链接（新标签页打开）。#434
+   * Link of the source; the source name is shown as a link beside the catalyst line (reachable by keyboard and touch) and in the hover card, opening in a new tab.
+   * 来源链接；给了催化行旁就多一个来源名链接（键盘与触屏能点到），悬停卡里的来源也是链接（新标签页打开）。#434
    */
   href?: string
   /**
@@ -218,30 +218,45 @@ export function ThemeCard({
           {DASH}
         </p>
       ) : (
-        <HoverCard openDelay={300}>
-          <HoverCardTrigger asChild>
-            <p className="k-theme-catalyst" data-slot="theme-catalyst" tabIndex={0}>
-              {catalyst.text}
-              {catalyst.source && <span className="sr-only">{` ${labels.catalystSource(catalyst.source)}`}</span>}
-            </p>
-          </HoverCardTrigger>
-          <HoverCardContent align="start" className="k-theme-catalyst-card" data-slot="theme-catalyst-card">
-            <p className="k-theme-catalyst-full">{catalyst.text}</p>
-            {(catalyst.source || catalyst.time) && (
-              <p className="k-theme-catalyst-source">
-                {catalyst.source &&
-                  (catalyst.href ? (
-                    <a href={catalyst.href} target="_blank" rel="noreferrer noopener" className="k-press-flat">
-                      {labels.catalystSource(catalyst.source)}
-                    </a>
-                  ) : (
-                    <span>{labels.catalystSource(catalyst.source)}</span>
-                  ))}
-                {catalyst.time && <time>{catalyst.time}</time>}
+        <div className="k-theme-catalyst-row" data-slot="theme-catalyst-row">
+          <HoverCard openDelay={300}>
+            <HoverCardTrigger asChild>
+              <p className="k-theme-catalyst" data-slot="theme-catalyst" tabIndex={0}>
+                {catalyst.text}
+                {catalyst.source && !catalyst.href && (
+                  <span className="sr-only">{` ${labels.catalystSource(catalyst.source)}`}</span>
+                )}
               </p>
-            )}
-          </HoverCardContent>
-        </HoverCard>
+            </HoverCardTrigger>
+            <HoverCardContent align="start" className="k-theme-catalyst-card" data-slot="theme-catalyst-card">
+              <p className="k-theme-catalyst-full">{catalyst.text}</p>
+              {(catalyst.source || catalyst.time) && (
+                <p className="k-theme-catalyst-source">
+                  {catalyst.source &&
+                    (catalyst.href ? (
+                      <a href={catalyst.href} target="_blank" rel="noreferrer noopener" className="k-press-flat">
+                        {labels.catalystSource(catalyst.source)}
+                      </a>
+                    ) : (
+                      <span>{labels.catalystSource(catalyst.source)}</span>
+                    ))}
+                  {catalyst.time && <time>{catalyst.time}</time>}
+                </p>
+              )}
+            </HoverCardContent>
+          </HoverCard>
+          {catalyst.source && catalyst.href && (
+            <a
+              className="k-theme-catalyst-link k-press-flat"
+              data-slot="theme-catalyst-link"
+              href={catalyst.href}
+              target="_blank"
+              rel="noreferrer noopener"
+            >
+              {labels.catalystSource(catalyst.source)}
+            </a>
+          )}
+        </div>
       )}
       {theme.members.length === 0 ? (
         <p className="k-theme-empty">{labels.noMembers}</p>

@@ -15,6 +15,9 @@ export function auctionTierOf(score: number | null | undefined, tiers: readonly 
   return sorted.find((tier) => score >= tier.min)?.key ?? null
 }
 
+/** 没落进任何一档的行（tierOf 返回 null）在筛选里用的档名，对应 AuctionTierFilter 的 none 药丸。 */
+export const AUCTION_TIER_NONE = 'none'
+
 /** 每档几只（按 tiers 的次序），外加没落进任何一档的只数。调用方已给档位的行用 tierOf 取，不给就按分数分。纯函数。 */
 export function auctionTierCounts<Row>(
   rows: readonly Row[],
@@ -25,13 +28,13 @@ export function auctionTierCounts<Row>(
   let none = 0
   for (const row of rows) {
     const key = tierOf(row)
-    if (key !== null && key in counts) counts[key]!++
+    if (key !== null && Object.hasOwn(counts, key)) counts[key]!++
     else none++
   }
   return { counts, none }
 }
 
-/** 按选中的档筛：一个都没选是全部。保持原次序。纯函数。 */
+/** 按选中的档筛：一个都没选是全部；选了 none（AUCTION_TIER_NONE）就含没落档的行（tierOf 返回 null）。保持原次序。纯函数。 */
 export function filterByTier<Row>(
   rows: readonly Row[],
   picked: readonly string[],
@@ -41,7 +44,7 @@ export function filterByTier<Row>(
   const set = new Set(picked)
   return rows.filter((row) => {
     const key = tierOf(row)
-    return key !== null && set.has(key)
+    return set.has(key ?? AUCTION_TIER_NONE)
   })
 }
 

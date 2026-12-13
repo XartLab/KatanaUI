@@ -4,8 +4,14 @@
 import fc from 'fast-check'
 import { describe, expect, it } from 'vite-plus/test'
 import { auctionSteps, sampleSteps, type AuctionPoint } from './auction-model.ts'
-import { auctionTierCounts, auctionTierOf, filterByTier, type AuctionTier } from './auction-tier-model.ts'
-import { breadthArc, breadthPoint, breadthSegments } from './breadth-model.ts'
+import {
+  AUCTION_TIER_NONE,
+  auctionTierCounts,
+  auctionTierOf,
+  filterByTier,
+  type AuctionTier,
+} from './auction-tier-model.ts'
+import { breadthArc, breadthDrawn, breadthPoint, breadthSegments } from './breadth-model.ts'
 import { limitUpWaterfall, waterfallBucketOf, type LimitUpEvent } from './limit-up-waterfall-model.ts'
 import { formatClock, parseClock } from './session.ts'
 import { sessionProgress, turnoverForecast } from './turnover-forecast-model.ts'
@@ -80,6 +86,35 @@ describe('上涨占比三段几何', () => {
       ),
       params,
     )
+  })
+
+  it('非零家数的段一定画得出来：弧长 > 0、不低于最短段长，次序不乱、不越出 [0,1]（占比极小的段不会被缝吃掉）', () => {
+    fc.assert(
+      fc.property(
+        fc.constantFrom('half' as const, 'ring' as const),
+        fc.integer({ min: 0, max: 1_000_000 }),
+        fc.integer({ min: 0, max: 1_000_000 }),
+        fc.integer({ min: 0, max: 1_000_000 }),
+        (shape, rising, flat, falling) => {
+          const { segments } = breadthSegments({ rising, flat, falling })
+          const drawn = breadthDrawn(segments, shape)
+          const nonzero = [rising, flat, falling].filter((n) => n > 0).length
+          expect(drawn).toHaveLength(nonzero)
+          let last = 0
+          for (const arc of drawn) {
+            expect(arc.to - arc.from).toBeGreaterThan(0)
+            expect(arc.from).toBeGreaterThanOrEqual(last - EPS)
+            expect(breadthArc(arc.from, arc.to, shape)).not.toBe('')
+            last = arc.to
+          }
+          if (drawn.length > 0) expect(last).toBeLessThanOrEqual(1 + EPS)
+        },
+      ),
+      params,
+    )
+    // 具体的一例：1 家平盘对 30 万家，原先被缝整段吃掉。
+    const tiny = breadthDrawn(breadthSegments({ rising: 300_000, flat: 1, falling: 300_000 }).segments, 'half')
+    expect(tiny.map((arc) => arc.key)).toEqual(['rising', 'flat', 'falling'])
   })
 
   it('缝从段里扣：段比两道缝还短就不画，否则画', () => {
@@ -219,6 +254,39 @@ describe('外推预测', () => {
     )
   })
 
+  it('开盘头几分钟（不到 minElapsed 个交易分钟）两种算法都不出预测；够了才出', () => {
+    fc.assert(
+      fc.property(
+        money,
+        money,
+        fc.integer({ min: 1, max: 30 }),
+        fc.integer({ min: 0, max: 40 }),
+        (today, total, minElapsed, at) => {
+          const time = `${formatClock(9 * 60 + 30 + at)}`
+          const same = total * 0.1
+          const withYesterday = turnoverForecast({
+            today,
+            yesterdaySameTime: same,
+            yesterdayTotal: total,
+            time,
+            minElapsed,
+          })
+          const without = turnoverForecast({ today, time, minElapsed })
+          if (at === 0) return
+          if (at < minElapsed) {
+            expect(withYesterday.forecast).toBeNull()
+            expect(withYesterday.method).toBeNull()
+            expect(without.forecast).toBeNull()
+          } else {
+            expect(withYesterday.method).toBe('sameTime')
+            expect(without.method).toBe('elapsed')
+          }
+        },
+      ),
+      params,
+    )
+  })
+
   it('进度随时刻不减，午休不走', () => {
     fc.assert(
       fc.property(
@@ -313,6 +381,37 @@ describe('五档划分', () => {
           const minOf = (s: number) => tiers.find((t) => t.key === auctionTierOf(s, tiers))?.min ?? -Infinity
           const [lo, hi] = a <= b ? [a, b] : [b, a]
           expect(minOf(hi)).toBeGreaterThanOrEqual(minOf(lo))
+        },
+      ),
+      params,
+    )
+  })
+
+  it('key 叫 constructor、toString 的档：不被原型链上的同名属性算进计数，也不抛', () => {
+    const tiers: AuctionTier[] = [
+      { key: 'constructor', label: 'c', min: 50 },
+      { key: 'high', label: 'h', min: 80 },
+    ]
+    const { counts, none } = auctionTierCounts(['constructor', 'toString', '__proto__', 'high'], tiers, (row) => row)
+    expect(counts).toEqual({ constructor: 1, high: 1 })
+    expect(none).toBe(2)
+    expect(Object.getPrototypeOf(counts)).toBe(Object.prototype)
+  })
+
+  it('选了 none 档就筛出没落档的行（tierOf 返回 null）；和别的档一起选是并集；不选是全部', () => {
+    fc.assert(
+      fc.property(
+        tiersArb,
+        fc.array(fc.option(fc.double({ min: -20, max: 120, noNaN: true }), { nil: null }), { maxLength: 80 }),
+        fc.subarray(['t0', 't1', 't2', 't3', 't4']),
+        (tiers, scores, picked) => {
+          const tierOf = (s: number | null) => auctionTierOf(s, tiers)
+          const { counts, none } = auctionTierCounts(scores, tiers, tierOf)
+          const onlyNone = filterByTier(scores, [AUCTION_TIER_NONE], tierOf)
+          expect(onlyNone).toHaveLength(none)
+          expect(onlyNone.every((s) => tierOf(s) === null)).toBe(true)
+          const both = filterByTier(scores, [...picked, AUCTION_TIER_NONE], tierOf)
+          expect(both).toHaveLength(none + picked.reduce((sum, k) => sum + counts[k]!, 0))
         },
       ),
       params,

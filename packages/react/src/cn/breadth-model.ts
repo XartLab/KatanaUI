@@ -42,6 +42,43 @@ export function breadthSegments(counts: BreadthCounts): {
   return { share: values[0]! / total, total, segments }
 }
 
+/** 段间缝（两头各扣的一半）与最短可见段长，占整圈的比例：半圆 1° 缝、整环 1° 缝，最短段 1.5°。 */
+const ARC_GAP: Record<BreadthShape, number> = { half: 0.5 / 180, ring: 0.5 / 360 }
+const ARC_MIN: Record<BreadthShape, number> = { half: 1.5 / 180, ring: 1.5 / 360 }
+
+/**
+ * 画出来的弧段：非零家数的段长度一定大于 0。段间的缝从两头各扣一半；占比小到扣完没剩的段（<0.56%）至少画一个最短段长（1.5°），不足的部分从最长的那段借。
+ * 只有一段非零时不留缝。家数为 0 的段不画。返回的 from / to 已扣过缝，直接给 breadthArc（gap 0）。纯函数。
+ */
+export function breadthDrawn(
+  segments: readonly BreadthSegment[],
+  shape: BreadthShape,
+): { key: BreadthKey; from: number; to: number }[] {
+  const live = segments.filter((segment) => segment.to - segment.from > 0)
+  if (live.length === 0) return []
+  const gap = live.length > 1 ? ARC_GAP[shape] : 0
+  const min = ARC_MIN[shape]
+  const lengths = live.map((segment) => segment.to - segment.from - 2 * gap)
+  let borrowed = 0
+  lengths.forEach((length, index) => {
+    if (length < min) {
+      borrowed += min - length
+      lengths[index] = min
+    }
+  })
+  if (borrowed > 0) {
+    const largest = lengths.indexOf(Math.max(...lengths))
+    lengths[largest] = Math.max(min, lengths[largest]! - borrowed)
+  }
+  let cursor = 0
+  return live.map((segment, index) => {
+    const from = cursor + gap
+    const to = from + lengths[index]!
+    cursor = to + gap
+    return { key: segment.key, from, to }
+  })
+}
+
 /** 占比写成百分数：一位小数；null 写「—」。 */
 export const breadthPercent = (share: number | null): string => (share === null ? DASH : `${(share * 100).toFixed(1)}%`)
 

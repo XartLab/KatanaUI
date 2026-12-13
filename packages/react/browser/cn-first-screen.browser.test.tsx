@@ -10,6 +10,7 @@ import {
   LimitUpWaterfallDemo,
   TurnoverForecastDemo,
 } from '../gallery/pages/cn-first-screen.tsx'
+import { ThemeCard } from '../src/cn/theme-card.tsx'
 import { mount } from './render.tsx'
 import { settled } from './settle.ts'
 
@@ -37,6 +38,46 @@ describe('看得见的结果', () => {
     expect(new Set(colors).size).toBe(3)
     for (const color of colors) expect(color).not.toMatch(/^(none|transparent|rgba\(0, 0, 0, 0\))$/)
     for (const seg of segs) expect(seg.getBoundingClientRect().width).toBeGreaterThan(0)
+  })
+
+  test('同一分钟既封又炸：涨色柱与跌色柱各自的包围盒都非空，且左右错开不重叠', async () => {
+    await page.viewport(1200, 1400)
+    await mount(<LimitUpWaterfallDemo />, 'graphite')
+    const both = [
+      ...document.querySelectorAll('[data-testid="limit-up-waterfall-worst"] [data-slot="waterfall-bucket"]'),
+    ].filter((bucket) => bucket.querySelector('.k-cnwf-up') && bucket.querySelector('.k-cnwf-down'))
+    expect(both.length).toBeGreaterThan(0)
+    for (const bucket of both) {
+      const up = bucket.querySelector('.k-cnwf-up')!.getBoundingClientRect()
+      const down = bucket.querySelector('.k-cnwf-down')!.getBoundingClientRect()
+      expect(up.width).toBeGreaterThan(0)
+      expect(up.height).toBeGreaterThan(0)
+      expect(down.width).toBeGreaterThan(0)
+      expect(down.height).toBeGreaterThan(0)
+      const overlapX = Math.min(up.right, down.right) - Math.max(up.left, down.left)
+      expect(overlapX).toBeLessThanOrEqual(0.01)
+    }
+  })
+
+  test('题材卡的来源链接：焦点真能落上去、包围盒非空（不靠悬停）', async () => {
+    await page.viewport(600, 600)
+    await mount(
+      <ThemeCard
+        theme={{
+          key: 'k',
+          name: '示例题材',
+          catalyst: { text: '示例催化', source: '示例来源', href: 'https://example.com/n' },
+          members: [],
+        }}
+      />,
+      'graphite',
+    )
+    const link = document.querySelector<HTMLAnchorElement>('[data-slot="theme-catalyst-link"]')!
+    const box = link.getBoundingClientRect()
+    expect(box.width).toBeGreaterThan(0)
+    expect(box.height).toBeGreaterThan(0)
+    link.focus()
+    expect(document.activeElement).toBe(link)
   })
 
   test('悬停时间线的站点，瀑布里同一分钟的桶亮、站点底色变', async () => {

@@ -3,6 +3,7 @@ import { cn } from '../lib/cn.ts'
 import {
   BREADTH_VIEW,
   breadthArc,
+  breadthDrawn,
   breadthPercent,
   breadthSegments,
   type BreadthCounts,
@@ -46,9 +47,6 @@ export type BreadthDialProps = {
   className?: string
 }
 
-/** 段间缝：半圆 1°（1/180），整环 1°（1/360），两头各扣一半。 */
-const GAP: Record<BreadthShape, number> = { half: 0.5 / 180, ring: 0.5 / 360 }
-
 export function BreadthDial({
   counts,
   share: shareProp,
@@ -61,7 +59,7 @@ export function BreadthDial({
   const share = shareProp === undefined ? computed : shareProp
   const percent = breadthPercent(share)
   const view = BREADTH_VIEW[shape]
-  const drawn = segments.filter((segment) => segment.to - segment.from > 0)
+  const drawn = breadthDrawn(segments, shape)
   const text = (key: keyof BreadthCounts) => {
     const value = readCnValue(counts[key]).value
     return value === null ? DASH : value.toLocaleString('en-US')
@@ -88,7 +86,7 @@ export function BreadthDial({
               key={segment.key}
               className="k-breadth-seg"
               data-key={segment.key}
-              d={breadthArc(segment.from, segment.to, shape, drawn.length > 1 ? GAP[shape] : 0)}
+              d={breadthArc(segment.from, segment.to, shape)}
             />
           ))}
         </svg>

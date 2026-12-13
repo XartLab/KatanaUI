@@ -199,24 +199,35 @@ export function LimitUpWaterfall({
                   data-key={bucket.key}
                   data-active={index === activeIndex ? '' : undefined}
                 >
-                  {show('sealed') && bucket.sealed > 0 && (
-                    <rect
-                      className="k-cnwf-up"
-                      x={x(bucket.x) - barW / 2}
-                      width={barW}
-                      y={y(bucket.top)}
-                      height={y(bucket.before) - y(bucket.top)}
-                    />
-                  )}
-                  {show('broken') && bucket.broken > 0 && (
-                    <rect
-                      className="k-cnwf-down"
-                      x={x(bucket.x) - barW / 2}
-                      width={barW}
-                      y={y(bucket.top)}
-                      height={y(bucket.after) - y(bucket.top)}
-                    />
-                  )}
+                  {(() => {
+                    const sealed = show('sealed') && bucket.sealed > 0
+                    const broken = show('broken') && bucket.broken > 0
+                    // 同一分钟既封又炸：两段并排各占半根，封板在左、炸板在右，谁也盖不住谁。
+                    const both = sealed && broken
+                    const half = barW / 2
+                    return (
+                      <>
+                        {sealed && (
+                          <rect
+                            className="k-cnwf-up"
+                            x={x(bucket.x) - barW / 2}
+                            width={both ? half : barW}
+                            y={y(bucket.top)}
+                            height={y(bucket.before) - y(bucket.top)}
+                          />
+                        )}
+                        {broken && (
+                          <rect
+                            className="k-cnwf-down"
+                            x={both ? x(bucket.x) : x(bucket.x) - barW / 2}
+                            width={both ? half : barW}
+                            y={y(bucket.top)}
+                            height={y(bucket.after) - y(bucket.top)}
+                          />
+                        )}
+                      </>
+                    )
+                  })()}
                 </g>
               ))}
               {show('level') && (

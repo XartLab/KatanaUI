@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 import { cn } from '../lib/cn.ts'
 import { ChipGroup } from '../patterns/chip-group.tsx'
-import { auctionTierLevel, type AuctionTier } from './auction-tier-model.ts'
+import { AUCTION_TIER_NONE, auctionTierLevel, type AuctionTier } from './auction-tier-model.ts'
 import { cnLabelsZh, type AuctionTierLabels } from './labels.ts'
 
 // 竞价评分分档药丸（#434）：一排可开关的药丸，一档一个（档名、只数），前面一个强度格（几格亮 = 第几档，最高档全亮）；多选，点了按档筛竞价表。
@@ -44,7 +44,7 @@ export type AuctionTierFilterProps = {
   className?: string
 }
 
-export const AUCTION_TIER_NONE = 'none'
+export { AUCTION_TIER_NONE }
 
 function LevelMeter({ level, of }: { level: number; of: number }) {
   return (
