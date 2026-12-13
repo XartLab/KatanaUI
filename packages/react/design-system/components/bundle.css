@@ -14745,6 +14745,72 @@ button.k-sysmon-link-body:focus-visible {
   margin-left: auto;
 }
 
+.k-grid-cards {
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+}
+
+.k-grid-cards-bar {
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+  border-bottom: 1px solid var(--k-separable-primary-borderColor);
+  min-height: 26px;
+  padding: 0 4px;
+  display: flex;
+}
+
+.k-grid-cards-sort, .k-grid-cards-end {
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  display: flex;
+}
+
+.k-grid-cards-end {
+  margin-left: auto;
+}
+
+.k-grid-cards-select {
+  max-width: 14em;
+}
+
+.k-grid-cards-dir {
+  border-radius: var(--radius-control);
+  width: 24px;
+  height: 24px;
+  color: var(--k-content-secondary-foreground);
+  cursor: pointer;
+  background: none;
+  border: 0;
+  justify-content: center;
+  align-items: center;
+  display: inline-flex;
+}
+
+.k-grid-cards-dir:enabled:hover {
+  background: var(--k-actionable-background-hover);
+  color: var(--k-content-primary-foreground);
+}
+
+.k-grid-cards-dir:disabled {
+  cursor: not-allowed;
+  opacity: .28;
+}
+
+.k-grid-cards-dir:focus-visible {
+  outline: var(--k-focused-outlineWidth) solid var(--k-focused-outlineColor);
+  outline-offset: var(--k-focused-outlineOffset);
+}
+
+.k-grid-cards-body {
+  min-height: 0;
+  padding: var(--space-2) 0;
+  overflow: auto;
+}
+
 .k-empty {
   justify-content: center;
   align-items: center;
@@ -36232,6 +36298,30 @@ button.k-cntl-card:focus-visible {
   margin: 0;
 }
 
+.k-seat-kinds {
+  margin-bottom: var(--space-2);
+}
+
+.k-seat-table tr[data-dim] td, .k-seat-table tr[data-dim] td.k-seat-num[data-main], .k-seat-table tr[data-dim] .k-seat-net[data-tone] {
+  color: var(--k-content-tertiary-foreground);
+}
+
+.k-seat-table tr[data-dim] .k-cn-chip {
+  opacity: .5;
+}
+
+.k-seat-name .k-cn-chip {
+  text-overflow: ellipsis;
+  max-width: 6em;
+  line-height: 16px;
+  display: inline-block;
+  overflow: hidden;
+}
+
+.k-seat-name .k-cn-chip[data-kind="institution"], .k-seat-name .k-cn-chip[data-kind="northbound"] {
+  color: var(--k-content-secondary-foreground);
+}
+
 .k-auction {
   gap: var(--space-1);
   min-width: 0;
@@ -37262,6 +37352,14 @@ button.k-mink-card:focus-visible {
   color: var(--ink-300);
   font: var(--text-caption) var(--font-sans);
   margin: 0;
+}
+
+.k-mink-card[data-selected] {
+  background: var(--k-selectable-background-selected);
+}
+
+.k-mink-card[data-active] {
+  box-shadow: inset 2px 0 0 var(--k-content-primary-foreground);
 }
 
 .k-move {

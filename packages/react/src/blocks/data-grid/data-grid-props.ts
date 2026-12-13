@@ -7,6 +7,7 @@ import type { ReactNode } from 'react'
 import type { RowAction } from '../../quotes/row-actions.tsx'
 import type { GridColumn } from './columns.ts'
 import type { GridSummary } from './grid-summary-row.tsx'
+import type { GridCardsContext, GridView, GridViewLabels } from './grid-view.tsx'
 import type { GridMenuEntry } from './host.tsx'
 import type { SortSpec } from './model.ts'
 
@@ -376,6 +377,19 @@ export type DataGridProps<Row extends object> = {
    * 键盘所在的行变了（点行、方向键）或没了；宿主的快捷键（Alt+Enter 插旗）作用在它上面。
    */
   onCursorChange?: (id: string | null) => void
+  /**
+   * Card view renderer (#435): when given, a table / cards toggle appears at the head end. It gets the rows sorted and filtered exactly as the table shows them, plus the shared selection.
+   * 卡片视图怎么画（#435）：给了它，表头右端出表格 / 卡片切换。拿到的行跟表格视图同一份（排好序、筛好），选择与所在行也是同一份；点卡片调 ctx.pick。
+   */
+  renderCards?: (rows: readonly Row[], ctx: GridCardsContext) => ReactNode
+  /** Current view (controlled). 当前视图（受控）。 */
+  view?: GridView
+  /** Initial view when uncontrolled; 'table' by default. 不受控时的初始视图，默认表格。 */
+  defaultView?: GridView
+  /** Called when the toggle switches view. 切换视图的回调。 */
+  onViewChange?: (view: GridView) => void
+  /** Texts of the view toggle and the card-view sort bar; English defaults. 视图切换与卡片视图排序条的字。 */
+  viewLabels?: GridViewLabels
   /** Extra class names per part. */
   classNames?: Partial<Record<GridSlot, string>>
 }

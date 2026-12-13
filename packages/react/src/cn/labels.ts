@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+import type { SeatTagKind } from './seat-model.ts'
 // 第 0 层（#110）：cn 件的文案。包里的件不写死任何语言：文字都走这份结构，由调用方传。
 // `cnLabelsZh` 是随包的简体中文默认；调用方可以整份换（别的语言、别的措辞），也可以只换其中一段（每个件只读自己那一段）。
 import type { CnPhase } from './session.ts'
@@ -146,6 +147,12 @@ export type SeatTableLabels = {
   unavailable: string
   /** 一张表的读屏名，例「买入前五席位」。 */
   tableAria: (title: string) => string
+  /** 席位类别的名字；不给用简体中文默认。 */
+  tagKinds?: Record<SeatTagKind, string>
+  /** 类别筛选芯片组的读屏名。 */
+  tagFilter?: string
+  /** 筛中某类时表下多出的一行，例「游资净额」。 */
+  kindNet?: (kind: string) => string
 }
 
 export type AuctionStepLabels = {
@@ -389,6 +396,9 @@ export const cnLabelsZh: CnLabels = {
     empty: '暂无席位',
     unavailable: '暂无数据',
     tableAria: (title) => `${title}席位`,
+    tagKinds: { 'hot-money': '游资', institution: '机构', northbound: '北向', quant: '量化', other: '其他' },
+    tagFilter: '按席位类别筛',
+    kindNet: (kind) => `${kind}净额`,
   },
   auctionStep: {
     region: '集合竞价台阶',

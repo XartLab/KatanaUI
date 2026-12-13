@@ -72,6 +72,11 @@
 | `sectionSummary` | `(rows: readonly Row[], section: Row) => ReactNode` | — | Summary at the right end of a section header (e.g. |
 | `sectionAggregates` | `GridSummary<Row>['columns']` | — | Per-section aggregates in each section header row, under their columns (same aggregates as summary: sum, avg, min, max, median, count or a function); the first visible column keeps the heading. |
 | `onCursorChange` | `(id: string \| null) => void` | — | Called when the keyboard cursor moves to another row (click, arrow keys) or leaves the rows; lets host hotkeys act on the current row (Alt+Enter flags it). |
+| `renderCards` | `(rows: readonly Row[], ctx: GridCardsContext) => ReactNode` | — | Card view renderer (#435): when given, a table / cards toggle appears at the head end. |
+| `view` | `GridView` | — | Current view (controlled). |
+| `defaultView` | `GridView` | `'table'` | Initial view when uncontrolled; 'table' by default. |
+| `onViewChange` | `(view: GridView) => void` | — | Called when the toggle switches view. |
+| `viewLabels` | `GridViewLabels` | — | Texts of the view toggle and the card-view sort bar; English defaults. |
 | `classNames` | `Partial<Record<GridSlot, string>>` | `{}` | Extra class names per part. |
 
 ### 列类型 ColumnType

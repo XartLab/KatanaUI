@@ -108,3 +108,10 @@ button.k-mink-card:focus-visible {
   color: var(--ink-300);
   font: var(--text-caption) var(--font-sans);
 }
+/* 选中与打开（#435，DataGrid 卡片视图共用表格的选择）：选中卡换成「可选」的选中底，打开的那张左边一道 2px 一级字色线（跟表格打开的行 .is-opened 同一个做法），不加动效。 */
+.k-mink-card[data-selected] {
+  background: var(--k-selectable-background-selected);
+}
+.k-mink-card[data-active] {
+  box-shadow: inset 2px 0 0 var(--k-content-primary-foreground);
+}

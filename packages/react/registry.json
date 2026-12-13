@@ -10209,6 +10209,7 @@
       "title": "Cn Labels",
       "description": "A 股件包的第 0 层（纯函数，不带 React）：formatCnAmount 把金额写成万 / 亿；时段轴认 09:15–09:25 竞价、09:30–11:30、13:00–15:00，午休与 09:25–09:30 不占宽度；cnLabelsZh 是随包的简体中文默认文案，可以整份换；取不到的数写「—」并可带原因（readCnValue）。不带数据源与交易日历数据。DataGrid 的列类型 cnAmount 用 formatCnAmount 写金额（靠右、按数排序；format.cnAmount.signed 为真时正数涨色、负数跌色，用于净流入）。",
       "registryDependencies": [
+        "@katana/cn-seat-model",
         "@katana/cn-session",
         "@katana/cn-threshold-gap-model"
       ],
@@ -10412,6 +10413,7 @@
       "title": "Cn Seat Table",
       "description": "一只票上榜当日的买入前五与卖出前五席位，左右并排（容器窄于 560px 上下排）：每行名次、席位名、游资标签（调用方给）、买入额、卖出额、净额（万 / 亿写法，净额正涨负跌跟 data-updown），每侧一行合计，表下一行写买入合计与卖出合计之差。席位清单与金额由调用方给，件只按买入额 / 卖出额取前几名（默认 5）、算净额与合计；取不到写「—」，不写 0。多只票上榜的横向总览用 NetBuyBar。",
       "registryDependencies": [
+        "@katana/chip-group",
         "@katana/cn",
         "@katana/cn-format",
         "@katana/cn-labels",
@@ -10655,9 +10657,11 @@
         "@katana/rating-gauge-model",
         "@katana/rating-text",
         "@katana/row-actions",
+        "@katana/select",
         "@katana/sparkline",
         "@katana/symbol-mark",
         "@katana/text-measure",
+        "@katana/toggle-group",
         "@katana/tone",
         "@katana/tone-text"
       ],
@@ -10711,6 +10715,11 @@
           "path": "src/blocks/data-grid/grid-selection-bar.tsx",
           "type": "registry:component",
           "target": "~/src/katana/ui/blocks/data-grid/grid-selection-bar.tsx"
+        },
+        {
+          "path": "src/blocks/data-grid/grid-view.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/blocks/data-grid/grid-view.tsx"
         },
         {
           "path": "src/blocks/data-grid/host.tsx",
