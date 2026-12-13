@@ -10,9 +10,17 @@ const CHIP_ITEMS: readonly ChipItem[] = [
   { value: 'crypto', label: '加密', count: 21 },
 ]
 
+// 最坏情况（break-ui，#313）：超长中文营业部名、约 80 字符的英文名、窄格；下面的名字是写死的示例。
+const WORST_ITEMS: readonly ChipItem[] = [
+  { value: 'a', label: '国' },
+  { value: 'zh', label: '中国国际金融股份有限公司上海分公司浦东新区世纪大道证券营业部', count: 3 },
+  { value: 'en', label: 'GOLDMAN SACHS (ASIA) SECURITIES LIMITED SHANGHAI BRANCH OFFICE NO.1234567', count: 128 },
+]
+
 export function ChipGroupUsage() {
   const [markets, setMarkets] = useState<string[]>(['cn', 'crypto'])
   const [one, setOne] = useState<string[]>(['hk'])
+  const [worst, setWorst] = useState<string[]>(['zh'])
   return (
     <>
       <ChipGroup
@@ -32,6 +40,15 @@ export function ChipGroupUsage() {
         onValueChange={setOne}
       />
       <output data-gallery-chips-one>{one.join(',') || '无'}</output>
+
+      <div data-gallery-chips-worst style={{ width: 240 }}>
+        <ChipGroup
+          label="营业部（最坏情况：超长名字，窄格）"
+          items={WORST_ITEMS}
+          value={worst}
+          onValueChange={setWorst}
+        />
+      </div>
     </>
   )
 }
