@@ -14,6 +14,11 @@ export type RegimeState = {
   color: RegimeColor
   /** 有好坏之分的状态（情绪周期的冰点、过热这类）改用状态语气色（--k-status-*），给了就盖掉 color；类别状态不给。 */
   tone?: Severity
+  /**
+   * Sentiment level 0–4: the state takes the SentimentGauge band colour of that level and wins over color and tone (#433; build the states with sentimentLevelStates).
+   * 情绪档位 0–4：取 SentimentGauge 色带同一档的颜色，盖掉 color 与 tone（#433；可用 sentimentLevelStates 生成）。
+   */
+  level?: 0 | 1 | 2 | 3 | 4
   /** 图例里名字后面的小字（如占比「47%」），已格式化。 */
   detail?: string
 }

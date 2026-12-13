@@ -1566,7 +1566,7 @@ export const PAGES: readonly DocPage[] = [
     title: 'LimitLadder 连板天梯（A 股专有）',
     summary:
       'A 股专有件（连板、涨停、炸板是 A 股的概念）。按板位从高到低分层的涨停梯队：顶上一行汇总读数（涨停只数、最高板、整体晋级率），下面按层：层头是粗体板位、只数与晋级率（加 2px 细进度条），层间留白；层里列个股：徽标、代码（主）、名称（次）。炸板、跌停、没涨停的文字淡显，状态胶囊保持全亮。数据与文字都由调用方传，件不认数据集。',
-    exports: ['LimitLadder'],
+    exports: ['LimitLadder', 'ladderBreadth'],
     props: [
       {
         part: 'LimitLadder',
@@ -1607,6 +1607,8 @@ export const PAGES: readonly DocPage[] = [
       },
     ],
     states: [
+      'labels.summary 给了 firstBoard / twoPlus / completeness（#433，TSP E08）才多画这三项：首板 = 1 板封住的只数，2 板以上 = 2 板及以上封住的只数，完整度 = 2 到最高板之间有封住的票的档数 ÷（高度 − 1）、高度不到 3 写「—」；炸板、跌停、没涨停的不算宽度（ladderBreadth）。汇总读数多了自动折行。',
+      '给了 history（往日的 highest、twoPlus、promoteRate，从旧到新不含今天）：样本够 20 天的那项读数旁写 caption「P87」（historyPercentile），≥ P80 涨色、≤ P20 跌色、中间次要字色，悬停写 labels.percentileTitle(p, n)。不够 20 天不写。',
       '封住：状态标签取涨色（pnl-up，data-updown 互换时跟着换）。',
       '炸板：文字 55% 不透明，胶囊琥珀、全亮。跌停：文字淡显，胶囊跌色。没涨停：文字淡显，胶囊灰。',
       '选中：行底 6.5% 白，左侧 2px 强调条。',
@@ -1630,7 +1632,7 @@ export const PAGES: readonly DocPage[] = [
     title: 'SentimentCycle 情绪周期读数（A 股）',
     summary:
       '开盘啦「市场情绪」对照（#11）：左上大号情绪分（28px 600 无衬线、tabular-nums）与昨日差（涨跌 tone）、当前阶段（语气色方块 + 名字）；右上 0–100 刻度仪表（Meter gauge，语气取当前阶段的 tone）；中间近 N 日走势线（ink 主色 1.5px，50 分处一根虚中线），线下叠阶段带与图例（RegimeStrip，阶段色取状态语气 --k-status-*：Graphite 的油画颜料信号色，不用偏艳的类别色；今天的阶段标「当前」）；底下一排小线图（SmallMultiples，同步十字线，每项自己的写法，线与值都是中性前景色，不用品牌橙）。A 股面板在根上设 data-updown="cn"，文档站这一组的演示与组件截图都按 cn（红涨绿跌）。情绪分、阶段的划分与阈值都由调用方算好传，件里不带口径。',
-    exports: ['SentimentCycle'],
+    exports: ['SentimentCycle', 'stageStats'],
     propParts: [
       {
         part: 'SentimentCycle',
@@ -1638,6 +1640,7 @@ export const PAGES: readonly DocPage[] = [
       },
     ],
     states: [
+      'stats（#433，TSP E06 / E07）：阶段名下一行 caption 写 labels.streak（本段第几天）、labels.average（窗口里这阶段几段、平均与最长段长）、本段比平均长时警示色的 labels.overAverage、labels.next 后列往常之后转去的前三个阶段与比例；阶段带图例每项写这阶段占的天数比例（整数，相加 100）。六个阶段与每天落在哪个由调用方判，件不带规则（stageStats）。',
       '图表契约（#291）：走势线可扫读（悬停或 ←→，提示框写日期、情绪分、阶段）；走势线、阶段带与下面那排小线图共用一个十字线（件内自带一个联动组），给了 linkGroup 与 times 就入那个组跟别的图联动，组外的图带来的时刻在走势区左上角写读数。',
       'thresholds 叠在走势线上（如冰点 0–20、过热 80–100 的区间带），中线 50 照旧；情绪分为 NaN 的那天线断开、孤点补圆点。三种状态盖在整块上；不给 emptyText 时没有天照旧写 labels.empty。走势区默认固定高 64px，变矮三档不适用。',
       'fill：放进定高的格子（看板、工作台面板）时传 fill，整块撑满父容器的高，走势区吃掉读数与小线图以外的高（不低于 64px，viewBox 跟着量出来的高走，线宽与阈值文字不拉伸），小线图从 32px 长到 48px；不传照旧是 64px 的小组件。',
@@ -3827,6 +3830,7 @@ export const PAGES: readonly DocPage[] = [
       },
     ],
     states: [
+      'state.level（#433）：给了 0–4 就取情绪温度色带同一档的颜色，盖掉 color 与 tone；sentimentLevelStates 生成五档状态。',
       '图表契约（#291）：linkGroup 只跟随不发布（带上没有扫读）：同组的图在走时，带上画竖线，图例里那一刻所处的状态名加粗；时刻与段同单位（scale 一致）。三种状态盖在带上（14px，一行的矮档）。',
       '图例是状态的高亮开关（onSelect），不是隐去，不换成共用图例；带是类别色块，不设阈值、提示框模式与缺数据画法（没识别出的时段就是没有段，留底色）。',
       '平常：14px 无缝色带，图例里每个状态一个色块加名字。',
@@ -3916,6 +3920,11 @@ export const PAGES: readonly DocPage[] = [
         part: 'CalendarHeatmap',
         note: '日期是不带时区的日历日 YYYY-MM-DD，用 @internationalized/date 的 CalendarDate 算（不碰本地时区）。样式在 theme/calendar-heatmap.css。年视图用的是整年的格子（一周一列），不是 12 个缩小月历（待定：第一版先做整年格子）。',
         rows: [
+          {
+            name: 'view="level" / levelNames / levelShare',
+            type: "'level' / [5 个档名] / { days, label }",
+            desc: '#433：按 day.level（0–4，sentimentLevel 算）着情绪温度同一套五档色（混 40% 格底），休市与 level 为 null 的格不着色；levelNames 画档位图例；levelShare 在下面画近 N 个有档位的交易日（到 today 为止）各档占比条，每档写整数百分比、相加 100。',
+          },
           {
             name: 'loading / loadingText / error / emptyDescription',
             type: 'ChartStatusProps',
@@ -4167,6 +4176,11 @@ export const PAGES: readonly DocPage[] = [
         part: 'SeriesExplorer',
         note: '序列、区间、指标、明细表的列都由调用方传，包里没有文案。点按时间从旧到新，at 是毫秒时间戳（UTC）；区间是最近 N 个日历月。',
         rows: [
+          {
+            name: 'regimes.backdrop',
+            type: 'boolean',
+            desc: '#433：同一份段满高铺在线后面当背景色带（12% 不透明，不接指针），时间轴下的带与图例照旧；情绪档位用 levelSegments(分数, 时间) 与 sentimentLevelStates(档名) 生成。',
+          },
           {
             name: 'loading / error / emptyText / emptyDescription',
             type: 'ChartStatusProps',
@@ -7873,6 +7887,11 @@ export const PAGES: readonly DocPage[] = [
         part: 'RadarChart',
         note: '文字全由 props 传。图是一个 role=group，每根轴一个带整句名的 role=img；窄格的条形读数每行带同一句（读屏可见）。',
         rows: [
+          {
+            name: 'level',
+            type: '0 | 1 | 2 | 3 | 4 | null',
+            desc: '#433 情绪雷达：多边形取 SentimentGauge 色带同一档的颜色，盖掉 tone；配 rings={SENTIMENT_RINGS}（20 / 40 / 60 / 80 / 100）让刻度环就是档边，中心放总分与档名，compare 叠昨日。',
+          },
           {
             name: 'axes',
             type: 'RadarAxis[]',
@@ -12532,6 +12551,8 @@ export const PAGES: readonly DocPage[] = [
       { part: 'dialArc(share)', note: '纯函数：半圆表盘的弧路径（viewBox 100×54）。' },
     ],
     states: [
+      '给了 previous（#433，复盘吧 Z41 的今昨对比）：每个大数下多一行 caption「昨 x」与带号变化量；同一时刻的口径由调用方给（今天 10:30 对昨天 10:30）；变化量不上涨跌色（下跌家数多了不是涨），昨日取不到写「—」、悬停写原因。',
+      'readings 加 avgChange、medianChange（#433，百分数，TSP D05）：带号写两位小数加 %，正涨色负跌色；不给就没有这两项，给 null 写「—」。可用 changeStats 从个股涨跌幅算，停牌不计。',
       '占比由三个家数算；任何一个取不到，表盘不画弧、中间写「—」。也可以直接传 share。',
       '读数取不到：写「—」，悬停写 reason（没给就写默认文案里的说明），不写 0。',
       '主力净流入带正负号，涨色 / 跌色跟 data-updown。',
@@ -12595,8 +12616,29 @@ export const PAGES: readonly DocPage[] = [
     title: 'SentimentGauge 情绪温度',
     summary:
       '0–100 的读数加五档色带（冰点 / 低迷 / 中性 / 升温 / 高潮，各占 20 分），读数落在哪一档那一档全亮；色带下面是调用方写的口径说明（如「规则评分 · 未历史校准」）；再下面是今昨对比两列（涨停、跌停、封率、开板）。评分怎么算、口径、历史校准都不在包里：分数与说明由调用方给。冰点取跌色、高潮取涨色（跟 data-updown）。',
-    exports: ['SentimentGauge', 'sentimentLevel'],
+    exports: [
+      'SentimentGauge',
+      'sentimentLevel',
+      'sentimentLevelRange',
+      'sentimentLevelStates',
+      'levelSegments',
+      'levelShares',
+      'sharesOfLevels',
+      'wholePercents',
+      'historyPercentile',
+      'signedChange',
+      'deltaText',
+      'deltaTone',
+      'changeStats',
+      'SENTIMENT_EDGES',
+      'SENTIMENT_RINGS',
+      'PERCENTILE_MIN_SAMPLES',
+    ],
     propParts: [
+      {
+        part: 'sentiment-levels（#433）',
+        note: '纯函数，五档共用：sentimentLevelRange(档) 是 [from, to)；levelSegments(分数, 时间) 并出档位段（缺分数的天不出段）；levelShares / sharesOfLevels 近 N 天各档计数与整数占比（最大余数法，相加 100）；sentimentLevelStates(档名, 占比) 是 RegimeStrip 的五个状态；historyPercentile(值, 往日) 是 ≤ 它的往日占比取整、不足 20 天给 null（口径照 TSP pctRank）；changeStats 是平均与中位涨跌（停牌不计）。',
+      },
       { part: 'SentimentGauge', note: '渲染一个 section，不透传别的属性。' },
       { part: 'SentimentPastDay', note: '往日一天：label（悬停写的日期）、score（0–100，null 不画）。' },
       { part: 'SentimentReadout', note: '一个小读数：id、label、value（写好的数）、可选 unit 与 tone（up / down）。' },
@@ -12607,6 +12649,8 @@ export const PAGES: readonly DocPage[] = [
       { part: 'sentimentLevel(score)', note: '纯函数：档位 0–4，每档 20 分；取不到是 null。' },
     ],
     states: [
+      '小读数给了 previous / change（#433）：数下面一行 caption 写「昨日 x」与带号变化量，change.value 正涨色、负跌色、零与 null 不上色；变化量用 signedChange、deltaText 算（减号 U+2212，零不带号）。',
+      '情绪雷达（#433）：RadarChart 传 level={sentimentLevel(总分)} 与 rings={SENTIMENT_RINGS}，多边形取色带同一档的颜色、刻度环就是档边 20 / 40 / 60 / 80 / 100；见 RadarChart 页。',
       '有评分：读数、档名、色带当前档全亮、标记落在分数位置。',
       '评分取不到：读数写「—」，不画标记、没有当前档，悬停写 reason，不写 0。',
       '给了 basis 才有口径说明；给了 today 或 yesterday 才有今昨对比，缺的格写「—」。',

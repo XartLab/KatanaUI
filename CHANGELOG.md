@@ -7,6 +7,17 @@
 
 ## [Unreleased]
 
+### Added
+
+- **A 股情绪与梯队读数（#433，对齐 TSP 与复盘吧的功能，样子是我们自己的）。** 都是加可选 props，不传时样子不变：
+  - `RadarChart` 加 `level`：情绪雷达的多边形取 `SentimentGauge` 色带同一档的颜色；配 `rings={SENTIMENT_RINGS}` 刻度环就是档边。
+  - `SeriesExplorer` 的 `regimes` 加 `backdrop`：段同时淡淡铺在图背后当背景色带。`RegimeStrip` 的状态加 `level`（0–4，取情绪五档色）。
+  - `CalendarHeatmap` 加 `view="level"`（按 `day.level` 着情绪档位色）、`levelNames`（图例）、`levelShare`（近 N 日各档占比条）。
+  - `SentimentCycle` 加 `stats`：阶段下写本段第几天、平均与最长段长、超均值提示、往常之后转去哪，图例写各阶段占比；文字用新的可选 `labels.streak` / `average` / `overAverage` / `next`。
+  - `MarketPulse` 加 `previous`（昨日同一时刻的五个家数，大数下写昨日与变化量），读数加 `avgChange`、`medianChange`；`SentimentGauge` 的小读数加 `previous` 与 `change`。
+  - `LimitLadder` 汇总加首板、2 板以上、梯队完整度（`labels.summary` 给名字才画），加 `history` 画最高板、2 板以上、晋级率的历史分位「P87」。
+  - 纯函数：`sentimentLevelRange`、`levelSegments`、`levelShares`、`sharesOfLevels`、`sentimentLevelStates`、`historyPercentile`、`signedChange`、`deltaText`、`deltaTone`、`changeStats`、`wholePercents`（`cn`），`ladderBreadth`（`quant`），`stageStats`（`blocks`）。
+
 ### Fixed
 
 - **`Toast` 跟上后出现的固定栏。** 提示已经弹着时，页面上新出现、移除或改了 `data-overlay-inset` 的吸顶 / 吸底栏，提示现在立刻让到栏外 16px；以前要等窗口尺寸变一次才让开，期间压在栏上。不用改调用。
