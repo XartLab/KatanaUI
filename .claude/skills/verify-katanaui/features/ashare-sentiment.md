@@ -10,7 +10,7 @@
 - `cycle-stats` 阶段规律：`#/sentiment-cycle` 的 `[data-gallery-cycle-stats="main"]`，`[data-slot=sentiment-stage-stats]` 写「第 6 天」「2 段 · 均 5.5 天 · 最长 6 天」与「本段已超过平均」，图例每项有百分比。
 - `pulse-previous` 今昨对比：`#/market-pulse` 的 `[data-gallery-pulse-previous="main"]`，五个 `[data-slot=pulse-previous]`（涨停那格写「昨 41」「+31」）；读数里有平均涨跌、中位涨跌。
 - `gauge-previous` 小读数昨日：`#/sentiment-gauge` 的 `[data-gallery-gauge-previous="main"]`，`[data-slot=sentiment-readout-change]` 写「+31」涨色、「−12」跌色。
-- `ladder-breadth` 梯队五项：`#/limit-ladder` 的 `[data-gallery-ladder-breadth="main"]`，汇总多「首板 2」「2 板以上」「完整度」，最高板旁 `[data-slot=ladder-percentile]` 写 P 分位；`worst` 里样本不够 20 天的项没有 P 标记、完整度按断档算。
+- `ladder-breadth` 梯队五项：`#/limit-ladder` 的 `[data-gallery-ladder-breadth="main"]`，汇总多「首板 1」「2 板以上 4」「完整度 75%」，最高板旁 `[data-slot=ladder-percentile]` 写 P 分位；`worst` 里样本不够 20 天的项没有 P 标记、完整度按断档算。
 
 ## How to get to it (user POV)
 

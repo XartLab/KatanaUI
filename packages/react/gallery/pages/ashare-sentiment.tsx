@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: MIT
 // A 股对齐 · 模块 1：情绪与梯队件（#433）的文档页示例：每件一组常规用法加一组最坏情况（break-ui：超长中文简称、*ST、负数与零、涨跌停、停牌缺值、空列表）。
 // 功能对照 TSP（D04–D06、E03–E08）与复盘吧（Z41），样子全是我们自己的件。下面的数都是写死或闭式公式编出来的演示数据，不是行情。
-import { useLayoutEffect } from 'react'
 import { SentimentCycle, SeriesExplorer, type SentimentDay, type SeriesPoint } from '../../src/blocks'
 import {
   MarketPulse,
@@ -22,18 +21,6 @@ import { Row } from './parts.tsx'
 
 const NOTE = '演示数据：写死或闭式公式编出来的示例，不是行情；口径（分数、阶段、同一时刻）都由调用方给，件不取数。'
 const LEVELS = ['冰点', '低迷', '中性', '升温', '高潮'] as const
-
-function useCnUpdown() {
-  useLayoutEffect(() => {
-    const root = document.documentElement
-    const before = root.dataset.updown
-    root.dataset.updown = 'cn'
-    return () => {
-      if (before === undefined) delete root.dataset.updown
-      else root.dataset.updown = before
-    }
-  }, [])
-}
 
 // ---- 1 情绪雷达（TSP D06）：RadarChart + level（跟 SentimentGauge 同一套五档） ----
 
@@ -94,7 +81,13 @@ export function SentimentRadarDemo() {
         <div
           className="gal-grid"
           data-gallery-sentiment-radar="worst"
-          style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 16 }}
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+            gap: 16,
+            width: '100%',
+            maxWidth: 760,
+          }}
         >
           <SentimentRadar score={0} values={[0, 0, 0, 0, 0, 0]} label="冰点 · 全 0" />
           <SentimentRadar score={100} values={[100, 100, 100, 100, 100, 100]} label="高潮 · 全 100" />
@@ -214,9 +207,11 @@ export function LevelTimelineDemo() {
         把段淡淡铺在线后面（12%）， 时间轴下照旧是带与图例，图例写近 20 日各档占比；第 34、35
         天分数缺，那两天没有段、线断开。
       </p>
-      <div className="gal-wide" data-gallery-level-series="main" style={{ maxWidth: 760 }}>
-        <LevelSeries points={SX_POINTS} scores={SCORES} label="情绪分 · 档位背景" />
-      </div>
+      <Row name="序列图 · 档位背景色带（regimes.backdrop）">
+        <div className="gal-wide" data-gallery-level-series="main" style={{ maxWidth: 760 }}>
+          <LevelSeries points={SX_POINTS} scores={SCORES} label="情绪分 · 档位背景" />
+        </div>
+      </Row>
     </>
   )
 }
@@ -244,7 +239,11 @@ export function LevelCalendarDemo() {
         </div>
       </Row>
       <Row name="最坏情况：整月没有档位（停算）、只有一档、年视图">
-        <div className="gal-grid" data-gallery-level-calendar="worst" style={{ display: 'grid', gap: 16 }}>
+        <div
+          className="gal-grid"
+          data-gallery-level-calendar="worst"
+          style={{ display: 'grid', gap: 16, width: '100%', maxWidth: 620 }}
+        >
           <CalendarHeatmap
             {...CAL_PROPS}
             days={CAL_DAYS.map((d) => ({ ...d, level: null }))}
@@ -320,7 +319,6 @@ const CYCLE_LABELS = {
 }
 
 export function CycleStatsDemo() {
-  useCnUpdown()
   return (
     <>
       <p className="gal-note">
@@ -328,11 +326,17 @@ export function CycleStatsDemo() {
         在阶段名下写本段第几天、 平均与最长段长、超均值提示、往常之后转去哪（口径照
         TSP「当前阶段的历史规律」），阶段带的图例写各阶段占的天数比例。
       </p>
-      <div className="gal-wide" data-gallery-cycle-stats="main" style={{ maxWidth: 720 }}>
-        <SentimentCycle days={PHASE_DAYS} stages={PHASES} labels={CYCLE_LABELS} stats />
-      </div>
+      <Row name="阶段规律（stats）">
+        <div className="gal-wide" data-gallery-cycle-stats="main" style={{ maxWidth: 720 }}>
+          <SentimentCycle days={PHASE_DAYS} stages={PHASES} labels={CYCLE_LABELS} stats />
+        </div>
+      </Row>
       <Row name="最坏情况：只有一天、一直一个阶段、阶段名超长">
-        <div className="gal-grid" data-gallery-cycle-stats="worst" style={{ display: 'grid', gap: 16, maxWidth: 720 }}>
+        <div
+          className="gal-grid"
+          data-gallery-cycle-stats="worst"
+          style={{ display: 'grid', gap: 16, width: '100%', maxWidth: 720 }}
+        >
           <SentimentCycle days={PHASE_DAYS.slice(0, 1)} stages={PHASES} labels={CYCLE_LABELS} stats />
           <SentimentCycle
             days={PHASE_DAYS.map((d) => ({ ...d, stage: 'ice' }))}
@@ -360,31 +364,32 @@ const CHANGES = Array.from({ length: 41 }, (_, i) =>
 const STATS = changeStats(CHANGES)!
 
 export function PulsePreviousDemo() {
-  useCnUpdown()
   return (
     <>
       <p className="gal-note">
         {NOTE} previous 传昨日同一时刻口径的五个家数（今天 10:30 对昨天 10:30，口径由调用方给），每个大数下多一行「昨 x
         · 变化量」； 变化量带号、不上涨跌色。readings 加平均涨跌、中位涨跌（changeStats 算，停牌不计），正负上涨跌色。
       </p>
-      <div className="gal-wide" data-gallery-pulse-previous="main" style={{ maxWidth: 1100 }}>
-        <MarketPulse
-          counts={{ rising: 3412, falling: 1688, limitUp: 72, limitDown: 6, flat: 203 }}
-          previous={{ rising: 2105, falling: 2991, limitUp: 41, limitDown: 18, flat: 210 }}
-          readings={{
-            nonStLimitUp: 66,
-            broken: 14,
-            highestBoard: 6,
-            avgChange: STATS.mean,
-            medianChange: STATS.median,
-          }}
-        />
-      </div>
+      <Row name="今昨对比（previous）与平均 / 中位涨跌">
+        <div className="gal-wide" data-gallery-pulse-previous="main" style={{ maxWidth: 1100 }}>
+          <MarketPulse
+            counts={{ rising: 3412, falling: 1688, limitUp: 72, limitDown: 6, flat: 203 }}
+            previous={{ rising: 2105, falling: 2991, limitUp: 41, limitDown: 18, flat: 210 }}
+            readings={{
+              nonStLimitUp: 66,
+              broken: 14,
+              highestBoard: 6,
+              avgChange: STATS.mean,
+              medianChange: STATS.median,
+            }}
+          />
+        </div>
+      </Row>
       <Row name="最坏情况：昨日取不到、全是零、跌停潮（平均 −9.98%）">
         <div
           className="gal-grid"
           data-gallery-pulse-previous="worst"
-          style={{ display: 'grid', gap: 16, maxWidth: 1100 }}
+          style={{ display: 'grid', gap: 16, width: '100%', maxWidth: 1100 }}
         >
           <MarketPulse
             counts={{ rising: 0, falling: 0, limitUp: 0, limitDown: 0, flat: 0 }}
@@ -403,7 +408,6 @@ export function PulsePreviousDemo() {
 }
 
 export function GaugePreviousDemo() {
-  useCnUpdown()
   return (
     <>
       <p className="gal-note">
@@ -466,14 +470,6 @@ const HISTORY = {
   twoPlus: Array.from({ length: 60 }, (_, i) => Math.round(12 + 9 * Math.sin(i / 6))),
   promoteRate: Array.from({ length: 60 }, (_, i) => Math.round(25 + 14 * Math.sin(i / 4))),
 }
-const FIRST_BOARD: LadderLevel = {
-  board: 1,
-  items: [
-    { code: '600101', name: '示例首板甲', change: 10, status: 'sealed' },
-    { code: '600102', name: '示例首板乙', change: 10.02, status: 'sealed' },
-    { code: '600103', name: '示例首板丙', change: 6.1, status: 'broken' },
-  ],
-}
 const WORST_LEVELS: LadderLevel[] = [
   {
     board: 9,
@@ -500,7 +496,6 @@ const WORST_LEVELS: LadderLevel[] = [
 ]
 
 export function LadderBreadthDemo() {
-  useCnUpdown()
   return (
     <>
       <p className="gal-note">
@@ -508,19 +503,16 @@ export function LadderBreadthDemo() {
         到最高板之间有封住的票的档数 ÷（高度 − 1）， 高度不到 3 写「—」，口径照 TSP）；给了 history（往日的最高板、2
         板以上、晋级率），够 20 天的那项旁写「P87」历史分位，≥ P80 涨色、≤ P20 跌色。
       </p>
-      <div className="gal-wide" data-gallery-ladder-breadth="main" style={{ maxWidth: 640 }}>
-        <LimitLadder
-          levels={[...LADDER_LEVELS, FIRST_BOARD]}
-          labels={BREADTH_LABELS}
-          history={HISTORY}
-          locale="zh-CN"
-        />
-      </div>
+      <Row name="梯队五项：首板、2 板以上、完整度与历史分位">
+        <div className="gal-wide" data-gallery-ladder-breadth="main" style={{ maxWidth: 640 }}>
+          <LimitLadder levels={LADDER_LEVELS} labels={BREADTH_LABELS} history={HISTORY} locale="zh-CN" />
+        </div>
+      </Row>
       <Row name="最坏情况：断档的 9 连板（*ST 超长名、封单 0）、2 板全军覆没、样本不够 20 天、空列表">
         <div
           className="gal-grid"
           data-gallery-ladder-breadth="worst"
-          style={{ display: 'grid', gap: 16, maxWidth: 640 }}
+          style={{ display: 'grid', gap: 16, width: '100%', maxWidth: 640 }}
         >
           <LimitLadder
             levels={WORST_LEVELS}
