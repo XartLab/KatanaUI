@@ -2,6 +2,7 @@
 import { AUCTION_CANCEL_CUTOFF, AUCTION_FROM, AUCTION_TO, AuctionBarLabels, AuctionPoint, AuctionStepLabels, AuctionStepPoint, AuctionSummary, BOARD_LIMIT_PERCENT, BoardKind, BoardMarkLabels, CN_AXIS_MINUTES, CN_LATE_FROM, CN_SESSIONS, CnAmountSize, CnAmountUnits, CnLabels, CnPhase, CnSessionKey, FlowRaceLabels, LIMIT_STATUS_ORDER, LimitStatusKey, LimitStatusLabels, LimitStatusValue, MiniKCardLabels, MoveFeedLabels, PulseLabels, RangeScrubberLabels, SeatTableLabels, SentimentLabels, SessionLabels, StreakLabels, StreakValue, ThemeCardLabels, ThresholdGapLabels, ThresholdGapState, TimelineLabels, TradingDatePickerLabels, VolumeBar, auctionSteps, auctionSummary, auctionX, boardKindOf, cnAxisPosition, cnLabelsZh, cnPhaseOf, cnTradingMinutesBetween, formatClock, formatCnAmount, limitStatusText, limitStatusTone, normalizeLimitStatus, normalizeStreak, parseClock, priceDomain, stepPath, streakLevel, streakSortKey, streakText, thresholdGap, thresholdState, volumeBars } from "./_shared/format.js";
 import { ReactNode } from "react";
 import { DistributionBarsProps } from "./_shared/distribution-bars.js";
+import { RegimeSegment, RegimeState } from "./_shared/regime-strip-model.js";
 import { CalendarEventProps } from "./_shared/calendar-events.js";
 import "./_shared/series-geometry.js";
 /** 一个读数：数，或取不到（null / undefined），或带原因的数。 */
@@ -242,6 +243,10 @@ type MarketPulseReadings = {
   turnoverForecast?: CnValue;
   /** Main-force net inflow, in yuan (signed). */
   mainNetInflow?: CnValue;
+  /** Average change of all stocks, in percent (1.2 is +1.2%); changeStats can work it out. 平均涨跌（百分数）。 */
+  avgChange?: CnValue;
+  /** Median change of all stocks, in percent. 中位涨跌（百分数）。 */
+  medianChange?: CnValue;
 };
 type MarketPulseProps = {
   /**
@@ -265,6 +270,11 @@ type MarketPulseProps = {
    */
   basis?: ReactNode;
   /**
+   * Yesterday's five counts at the same moment (the caller decides the basis, e.g. yesterday 10:30 for today 10:30); each big count gets a small line with yesterday's figure and the change.
+   * 昨日同一时刻口径的五个家数（口径由调用方给，比如今天 10:30 对昨天 10:30）；每个大数下面多一行小字：昨日的数与变化量。变化量只写正负号、不上涨跌色（下跌家数多了不是「涨」）。
+   */
+  previous?: Partial<MarketPulseCounts>;
+  /**
    * The change distribution on the right; leave it out to draw none.
    * 最右的涨跌分布柱；不给就不画。
    */
@@ -281,7 +291,7 @@ type MarketPulseProps = {
 export declare function pulseShare(counts: MarketPulseCounts): number | null;
 /** 半圆表盘的弧：从左端到占比对应的点，占比 0 到 1。纯函数。 */
 export declare function dialArc(share: number): string;
-export declare function MarketPulse({ counts, readings, share, basis, distribution, labels, className }: MarketPulseProps): import("react").JSX.Element;
+export declare function MarketPulse({ counts, readings, share, basis, previous, distribution, labels, className }: MarketPulseProps): import("react").JSX.Element;
 type TimelineItem = {
   /** Stock code, unique within the timeline. */
   code: string;
@@ -395,6 +405,60 @@ type LimitUpTimelineProps = {
   className?: string;
 };
 export declare function LimitUpTimeline({ items, order: orderProp, defaultOrder, onOrderChange, theme: themeProp, defaultTheme, onThemeChange, perRow, onSelect, labels, className }: LimitUpTimelineProps): import("react").JSX.Element;
+type SentimentLevel = 0 | 1 | 2 | 3 | 4;
+/** 五档的边：第 k 档是 [EDGES[k], EDGES[k+1])，最高档含 100。也是情绪雷达的刻度环。 */
+export declare const SENTIMENT_EDGES: readonly [0, 20, 40, 60, 80, 100];
+/** 情绪雷达用的刻度环：跟色带的档边一致（20、40、60、80、100）。 */
+export declare const SENTIMENT_RINGS: readonly number[];
+/** 档位 0 到 4（冰点…高潮），每档 20 分，100 分落在最高档；越界按边算；不是有限数返回 null。 */
+export declare function sentimentLevel(score: number | null | undefined): SentimentLevel | null;
+/** 一档的分数区间 [from, to)；最高档的 to 是 100（含）。 */
+export declare function sentimentLevelRange(level: SentimentLevel): {
+  from: number;
+  to: number;
+};
+/**
+ * 逐日分数并成档位段（给 RegimeStrip / SeriesExplorer 的 regimes）：同档相邻的天并成一段，段的 state 是档位号的字符串（'0'…'4'）。
+ * ats 是每天的时间（跟序列的 at 同单位），第 i 天占 [ats[i], ats[i+1])，最后一天占到 ats[last] + 1（不给 ats 就用下标）；
+ * 分数取不到的那天不出段（留空，不拿相邻档补）。
+ */
+export declare function levelSegments(scores: readonly (number | null | undefined)[], ats?: readonly number[]): RegimeSegment[];
+/**
+ * 五档写成 RegimeStrip 的状态（id '0'…'4'，跟 levelSegments 的 state 对上），颜色取 SentimentGauge 色带；
+ * 给了 shares 就把各档占比写进图例的 detail（「35%」）。
+ */
+export declare function sentimentLevelStates(names: readonly [string, string, string, string, string], shares?: LevelShares): RegimeState[];
+/** 近 N 天各档的天数与占比：counts 五项相加是有分数的天数；percents 是整数，有天数时相加正好 100（最大余数法）。 */
+type LevelShares = {
+  counts: [number, number, number, number, number];
+  total: number;
+  percents: [number, number, number, number, number];
+};
+/** 取最后 lastN 天（不给取全部），分数取不到的天不计入。 */
+export declare function levelShares(scores: readonly (number | null | undefined)[], lastN?: number): LevelShares;
+/** 同 levelShares，但直接给逐日档位（0–4，取不到是 null）：日历按档位着色时用。 */
+export declare function sharesOfLevels(levels: readonly (number | null | undefined)[], lastN?: number): LevelShares;
+/** 一组非负计数写成整数百分比，相加正好 100（最大余数法，余数相同按下标先后）；全是 0 时全给 0。 */
+export declare function wholePercents(counts: readonly number[]): number[];
+/** 分位要的最少样本（TSP 同口径）。 */
+export declare const PERCENTILE_MIN_SAMPLES = 20;
+/**
+ * 当前值在历史样本里的分位：≤ 它的样本占比 ×100 取整（0 到 100）；当前值不是有限数、有效样本少于 minSamples 给 null。
+ * 样本里的非有限数不计入。
+ */
+export declare function historyPercentile(value: number | null | undefined, samples: readonly (number | null | undefined)[], minSamples?: number): number | null;
+/** 今天减昨天；任一边不是有限数给 null。 */
+export declare function signedChange(today: number | null | undefined, yesterday: number | null | undefined): number | null;
+/** 变化量的涨跌语气：正 up、负 down、零或取不到不给（主文字色）。 */
+export declare const deltaTone: (change: number | null) => 'up' | 'down' | undefined;
+/** 变化量写成带号的字：+12、−3（减号用 U+2212）、0；取不到写「—」。digits 是小数位。 */
+export declare function deltaText(change: number | null, digits?: number): string;
+/** 一组涨跌幅的平均与中位（停牌、取不到的不计入）；一个都没有给 null。中位：偶数个取中间两个的平均。 */
+export declare function changeStats(changes: readonly (number | null | undefined)[]): {
+  mean: number;
+  median: number;
+  count: number;
+} | null;
 /** 今日或昨日的四项统计：涨停、跌停、开板是家数，封率是百分数（62.5 就是 62.5%）。 */
 type SentimentStats = {
   /** Limit-up count. */
@@ -425,6 +489,19 @@ type SentimentReadout = {
   unit?: string;
   /** Up or down colour (follows data-updown); primary text colour when omitted. 涨跌色。 */
   tone?: 'up' | 'down';
+  /**
+   * Yesterday's figure at the same moment, already written (the caller decides the basis); drawn small under the figure.
+   * 昨日同一时刻口径的数（调用方写好，口径由调用方定），写在数下面一行小字。
+   */
+  previous?: ReactNode;
+  /**
+   * Change against yesterday: the signed number (colours it up or down) and its text, e.g. from signedChange and deltaText.
+   * 比昨日的变化量：带号的数（定涨跌色）与写好的字，可用 signedChange、deltaText 算。
+   */
+  change?: {
+    value: number | null;
+    text: string;
+  };
 };
 type SentimentGaugeProps = {
   /**
@@ -480,8 +557,6 @@ type SentimentGaugeProps = {
   /** Extra class names. */
   className?: string;
 };
-/** 档位 0 到 4（冰点…高潮），每档 20 分，100 分落在最高档；越界按边算；不是有限数返回 null。纯函数。 */
-export declare function sentimentLevel(score: number | null | undefined): 0 | 1 | 2 | 3 | 4 | null;
 export declare function SentimentGauge({ score, reason, basis, today, yesterday, history, historyLabel, readouts, framed, labels, className }: SentimentGaugeProps): import("react").JSX.Element;
 type AuctionStepProps = {
   /**
@@ -1214,4 +1289,4 @@ type IntradaySeriesProps = {
   className?: string;
 };
 export declare function IntradaySeries({ series, label, auction, gapMinutes, height, formatLeft, formatRight, labels: labelsProp, className }: IntradaySeriesProps): import("react").JSX.Element;
-export { AUCTION_CANCEL_CUTOFF, AUCTION_FROM, AUCTION_TO, type AuctionBarCellProps, type AuctionBarLabels, type AuctionBarShares, type AuctionPoint, type AuctionStepLabels, type AuctionStepPoint, type AuctionStepProps, type AuctionStepSparkProps, type AuctionSummary, BOARD_LIMIT_PERCENT, type BoardKind, type BoardMarkLabels, type BoardMarkProps, CN_AXIS_MINUTES, CN_LATE_FROM, CN_SESSIONS, type Candle, type CandleShape, type CnAmountSize, type CnAmountUnits, type CnLabels, type CnPhase, type CnSessionKey, type CnValue, type FlowLine, type FlowPoint, type FlowRaceLabels, type FlowRaceProps, type FlowSeries, type IntradayPlotPoint, type IntradayPoint, type IntradaySeriesItem, type IntradaySeriesLabels, type IntradaySeriesProps, LIMIT_STATUS_ORDER, type LimitStatusKey, type LimitStatusLabels, type LimitStatusProps, type LimitStatusValue, type LimitUpTimelineProps, type MarketPulseCounts, type MarketPulseProps, type MarketPulseReadings, type MiniKCardGridProps, type MiniKCardLabels, type MiniKItem, type MoveFeedLabels, type MoveFeedProps, type MoveItem, type MoveTone, type MoveTypeDef, type PulseLabels, type RangeScrubberLabels, type RangeScrubberProps, type ScrubBar, type ScrubPoint, type Seat, type SeatSide, type SeatTableLabels, type SeatTableProps, type SentimentGaugeProps, type SentimentLabels, type SentimentPastDay, type SentimentReadout, type SentimentStats, type SessionLabels, type SnakeRow, type StreakBadgeProps, type StreakLabels, type StreakValue, type ThemeCardData, type ThemeCardLabels, type ThemeCardProps, type ThemeCardsProps, type ThemeCatalyst, type ThemeMember, type ThresholdGapLabels, type ThresholdGapProps, type ThresholdGapState, type TimelineItem, type TimelineLabels, type TimelineOrder, type TimelineStation, type TradingCalendar, type TradingDatePickerLabels, type TradingDatePickerProps, type TradingRange, type VolumeBar, auctionSteps, auctionSummary, auctionX, boardKindOf, cnAxisPosition, cnLabelsZh, cnPhaseOf, cnTradingMinutesBetween, formatClock, formatCnAmount, limitStatusText, limitStatusTone, normalizeLimitStatus, normalizeStreak, parseClock, priceDomain, stepPath, streakLevel, streakSortKey, streakText, thresholdGap, thresholdState, volumeBars };
+export { AUCTION_CANCEL_CUTOFF, AUCTION_FROM, AUCTION_TO, type AuctionBarCellProps, type AuctionBarLabels, type AuctionBarShares, type AuctionPoint, type AuctionStepLabels, type AuctionStepPoint, type AuctionStepProps, type AuctionStepSparkProps, type AuctionSummary, BOARD_LIMIT_PERCENT, type BoardKind, type BoardMarkLabels, type BoardMarkProps, CN_AXIS_MINUTES, CN_LATE_FROM, CN_SESSIONS, type Candle, type CandleShape, type CnAmountSize, type CnAmountUnits, type CnLabels, type CnPhase, type CnSessionKey, type CnValue, type FlowLine, type FlowPoint, type FlowRaceLabels, type FlowRaceProps, type FlowSeries, type IntradayPlotPoint, type IntradayPoint, type IntradaySeriesItem, type IntradaySeriesLabels, type IntradaySeriesProps, LIMIT_STATUS_ORDER, type LevelShares, type LimitStatusKey, type LimitStatusLabels, type LimitStatusProps, type LimitStatusValue, type LimitUpTimelineProps, type MarketPulseCounts, type MarketPulseProps, type MarketPulseReadings, type MiniKCardGridProps, type MiniKCardLabels, type MiniKItem, type MoveFeedLabels, type MoveFeedProps, type MoveItem, type MoveTone, type MoveTypeDef, type PulseLabels, type RangeScrubberLabels, type RangeScrubberProps, type ScrubBar, type ScrubPoint, type Seat, type SeatSide, type SeatTableLabels, type SeatTableProps, type SentimentGaugeProps, type SentimentLabels, type SentimentLevel, type SentimentPastDay, type SentimentReadout, type SentimentStats, type SessionLabels, type SnakeRow, type StreakBadgeProps, type StreakLabels, type StreakValue, type ThemeCardData, type ThemeCardLabels, type ThemeCardProps, type ThemeCardsProps, type ThemeCatalyst, type ThemeMember, type ThresholdGapLabels, type ThresholdGapProps, type ThresholdGapState, type TimelineItem, type TimelineLabels, type TimelineOrder, type TimelineStation, type TradingCalendar, type TradingDatePickerLabels, type TradingDatePickerProps, type TradingRange, type VolumeBar, auctionSteps, auctionSummary, auctionX, boardKindOf, cnAxisPosition, cnLabelsZh, cnPhaseOf, cnTradingMinutesBetween, formatClock, formatCnAmount, limitStatusText, limitStatusTone, normalizeLimitStatus, normalizeStreak, parseClock, priceDomain, stepPath, streakLevel, streakSortKey, streakText, thresholdGap, thresholdState, volumeBars };

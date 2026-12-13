@@ -9,6 +9,8 @@ import { RowActions, RowContextMenu, type RowAction } from '../quotes/row-action
 import { SymbolMark } from '../quotes/symbol-mark.tsx'
 import { ChangeText } from '../quotes/change-text.tsx'
 import { CompactValue } from '../quotes/cell-type.tsx'
+import { historyPercentile } from '../cn/sentiment-levels.ts'
+import { ladderBreadth } from './limit-ladder-model.ts'
 
 // 连板天梯（#12）：顶上一行汇总读数，下面按板位从高到低分层，层头写板位、只数与晋级率，层里列个股；炸板、跌停、没涨停的票文字淡显、状态胶囊保持全亮。
 // 画法参照 KATANAview 的「涨停梯队」（分组列表 + 晋级条 + 状态标签，用户在看板截图里看过），只取结构与版式，实现在这里重写。
@@ -58,8 +60,21 @@ export type LimitLadderLabels = {
   columns: { name: string; change: string; firstSeal: string; sealAmount: string; opens: string; industry: string }
   /** 封单额后的单位小字（「CNY」）；locale 是中文（万 / 亿）时不写，中文缩写自带量级。省略不写单位。 */
   sealUnit?: string
-  /** 顶部汇总读数的名字：涨停只数、最高板、整体晋级率。 */
-  summary: { sealed: string; highest: string; promoteRate: string }
+  /**
+   * 顶部汇总读数的名字：涨停只数、最高板、整体晋级率；#433 加的三项给了名字才画：首板宽度（firstBoard）、2 板以上（twoPlus）、梯队完整度（completeness）。
+   */
+  summary: {
+    sealed: string
+    highest: string
+    promoteRate: string
+    firstBoard?: string
+    twoPlus?: string
+    completeness?: string
+  }
+  /** 历史分位标记的字，例 p => `P${p}`（#433）；省略用「P87」这种写法。 */
+  percentile?: (p: number) => string
+  /** 分位标记的悬停说明，例 (p, n) => `近 ${n} 日分位 P${p}`；省略写「P87 / 60」。 */
+  percentileTitle?: (p: number, samples: number) => string
   /** 整张天梯的读屏名。 */
   list: string
   empty: string
@@ -83,6 +98,12 @@ export type LimitLadderProps = {
    * 加载中：列表的位置换成 160px 高的框，200ms 后出加载标记（图表契约「三种状态」）。
    */
   loading?: boolean
+  /**
+   * Past daily values for the historical percentile marks (#433, oldest first, today excluded): highest board, two-board-and-up count, overall promotion rate in percent.
+   * Each summary figure with at least 20 past days gets a small P-mark (share of past days at or below today).
+   * 历史分位：往日的最高板、2 板以上只数、整体晋级率（百分数），从旧到新、不含今天；样本够 20 天的那项读数旁写「P87」（往日里 ≤ 今天的天数占比）。
+   */
+  history?: { highest?: readonly number[]; twoPlus?: readonly number[]; promoteRate?: readonly number[] }
   /** Text next to the loading marker. 加载标记旁的字。 */
   loadingText?: string
   /** Error: wins over loading and empty; title, description, raw error and retry. 出错：盖住加载与空。 */
@@ -205,6 +226,7 @@ export function LimitLadder({
   loading,
   loadingText,
   error,
+  history,
 }: LimitLadderProps) {
   const uid = useId()
   const root = useRef<HTMLDivElement>(null)
@@ -265,21 +287,82 @@ export function LimitLadder({
     )
   }
 
+  const breadth = ladderBreadth(sorted)
+  const summary: { key: string; name: string; text: string; value: number; samples?: readonly number[] }[] = [
+    { key: 'sealed', name: labels.summary.sealed, text: String(sealed), value: sealed },
+    {
+      key: 'highest',
+      name: labels.summary.highest,
+      text: highest === undefined ? DASH : String(highest),
+      value: highest ?? NaN,
+      samples: history?.highest,
+    },
+    {
+      key: 'promoteRate',
+      name: labels.summary.promoteRate,
+      text: ratePct === null ? DASH : `${ratePct}%`,
+      value: ratePct ?? NaN,
+      samples: history?.promoteRate,
+    },
+    ...(labels.summary.firstBoard
+      ? [
+          {
+            key: 'firstBoard',
+            name: labels.summary.firstBoard,
+            text: String(breadth.firstBoard),
+            value: breadth.firstBoard,
+          },
+        ]
+      : []),
+    ...(labels.summary.twoPlus
+      ? [
+          {
+            key: 'twoPlus',
+            name: labels.summary.twoPlus,
+            text: String(breadth.twoPlus),
+            value: breadth.twoPlus,
+            samples: history?.twoPlus,
+          },
+        ]
+      : []),
+    ...(labels.summary.completeness
+      ? [
+          {
+            key: 'completeness',
+            name: labels.summary.completeness,
+            text: breadth.completeness === null ? DASH : `${Math.round(breadth.completeness * 100)}%`,
+            value: breadth.completeness === null ? NaN : Math.round(breadth.completeness * 100),
+          },
+        ]
+      : []),
+  ]
+
   return (
     <div ref={root} className={cn('k-ladder', className)} data-slot="limit-ladder">
       <dl className="k-ladder-summary" data-slot="ladder-summary">
-        {[
-          { name: labels.summary.sealed, text: String(sealed), value: sealed },
-          { name: labels.summary.highest, text: highest === undefined ? DASH : String(highest), value: highest ?? NaN },
-          { name: labels.summary.promoteRate, text: ratePct === null ? DASH : `${ratePct}%`, value: ratePct ?? NaN },
-        ].map(({ name, text, value }) => (
-          <div key={name} className="k-ladder-read">
-            <dt>{name}</dt>
-            <dd>
-              <RollingText text={text} value={value} animate />
-            </dd>
-          </div>
-        ))}
+        {summary.map(({ key, name, text, value, samples }) => {
+          const p = samples ? historyPercentile(value, samples) : null
+          const n = samples?.filter((v) => Number.isFinite(v)).length ?? 0
+          return (
+            <div key={key} className="k-ladder-read" data-key={key}>
+              <dt>{name}</dt>
+              <dd>
+                <RollingText text={text} value={value} animate />
+                {p !== null && (
+                  <small
+                    className="k-ladder-pct"
+                    data-slot="ladder-percentile"
+                    data-high={p >= 80 || undefined}
+                    data-low={p <= 20 || undefined}
+                    title={labels.percentileTitle ? labels.percentileTitle(p, n) : `P${p} / ${n}`}
+                  >
+                    {labels.percentile ? labels.percentile(p) : `P${p}`}
+                  </small>
+                )}
+              </dd>
+            </div>
+          )
+        })}
       </dl>
       <div className="k-ladder-columns" aria-hidden="true">
         <span>{labels.columns.name}</span>

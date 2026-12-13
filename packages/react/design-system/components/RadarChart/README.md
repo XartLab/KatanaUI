@@ -12,6 +12,7 @@ N 根轴（至少 3 根）从正上方顺时针排，0 到 max 的多边形刻�
 
 | 属性 | 类型 | 默认 | 说明 |
 | --- | --- | --- | --- |
+| `level` | `0 \| 1 \| 2 \| 3 \| 4 \| null` | — | #433 情绪雷达：多边形取 SentimentGauge 色带同一档的颜色，盖掉 tone；配 rings={SENTIMENT_RINGS}（20 / 40 / 60 / 80 / 100）让刻度环就是档边，中心放总分与档名，compare 叠昨日。 |
 | `axes` | `RadarAxis[]` | — | { key, label, value }；value 为 null 是缺数。按顺序从正上方顺时针排。 |
 | `label` | `string` | — | 整张图的读屏名。 |
 | `max` | `number` | `100` | 刻度上限，读数按 [0, max] 映射到半径，越界按边。 |
