@@ -5,7 +5,6 @@ import {
   animate,
   motion,
   useMotionValue,
-  useReducedMotion,
   useIsPresent,
   useTransform,
   type PanInfo,
@@ -24,6 +23,7 @@ import {
 } from 'react'
 import { cn } from '../lib/cn.ts'
 import { exit, hover, snappy } from '../lib/motion.ts'
+import { useMotionReduced } from '../lib/motion-preference.tsx'
 import type { Severity } from '../lib/severity.ts'
 import { Button } from '../primitives/button.tsx'
 import { stackLayout, swipeDecision, type StackSlot } from './toast-stack-model.ts'
@@ -52,7 +52,7 @@ import {
 //   看不见的层（第 4 层以后、减弱动效下收拢的后面几层）与正在退场的条用 inert，不用 aria-hidden：里面的钮 Tab 不到，也没有「焦点在 aria-hidden 里」的违规。
 // 页面不可见（切走标签页）时自动暂停计时，回来接着走：后台的定时器照跑会让「撤销」的窗口在没人看见时过完。
 // 触屏：点一下收拢的叠层（不是点在钮上）展开，点叠层外收回；没有悬停可借。
-// prefers-reduced-motion：不缩放、不滑、不弹：收拢只留最前面一条，别的淡出；展开瞬间摆好，只淡入淡出；不接滑动手势。
+// 减少动态效果（MotionPreference 的 reduce / system 档，默认 full 不跟系统）：不缩放、不滑、不弹：收拢只留最前面一条，别的淡出；展开瞬间摆好，只淡入淡出；不接滑动手势。
 
 /** 一条结果态：点了动作钮以后，这一条原地换成它。 */
 export type ToastStackResult = {
@@ -306,7 +306,7 @@ export function ToastStack({
   className,
   ref,
 }: ToastStackProps) {
-  const reduced = useReducedMotion() ?? false
+  const reduced = useMotionReduced()
   const [own, setOwn] = useState<ToastStackItem[]>(defaultItems ?? [])
   const controlled = items !== undefined
   const list = controlled ? items : own

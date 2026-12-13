@@ -20,6 +20,7 @@
 
 ### Fixed
 
+- **`ToastStack` 与 `RuleBuilder` 不再自己跟系统的「减少动态效果」。** 以前系统开了减少动态效果，`ToastStack` 就不缩放、不滑、收拢只留一条，规则构建器的 And / Or 钮过渡归零，跟「默认不跟系统」的产品底线不一致；现在跟别的件一样只认 `MotionPreference`（`reduce` 或 `system` 档才减少，默认 `full`）。要在系统要求减少时静止，包一层 `<MotionPreference value="system">`。
 - **Paper、Dim、Crimson 下 ok / warn / danger 的 `Tag` 字色过 4.5:1。** Paper 的填充与描边 Tag 字对底只有 2.9 到 4.4:1，Dim、Crimson 在 bg-300 / bg-400 上也差一点；现在 `--k-status-ok / warn / danger-*` 读调色层新加的 `--status-ok`、`--status-warn`、`--status-danger`（Paper、Dim、Crimson 取过线的值，其余主题同原来的 `--signal-*`），七套主题在 bg-000 到 bg-400 上都不低于 4.5:1。同一变量的别的件（`Alert`、`Meter`、状态图标）在这三套主题下字色跟着变深或变浅；自己直接读 `--signal-green / amber / red` 当字色的地方不受影响，Paper 下想要过线就改读 `--k-status-*-foreground`。
 - **Console 主题里还剩的四处暖灰改成纯灰。** `--hairline`、`--lift` 的底边、`--hazard` 的深色条、`--bracket` 的角线以前写死着 #390 之前的暖灰色值，现在引用 `--line-100`、`--bg-000`、`--ink-100`，随主题走；令牌包的检查多一条「Console 与 Graphite 的近灰必须 r = g = b」。不用改调用。
 - **`Toast` 跟上后出现的固定栏。** 提示已经弹着时，页面上新出现、移除或改了 `data-overlay-inset` 的吸顶 / 吸底栏，提示现在立刻让到栏外 16px；以前要等窗口尺寸变一次才让开，期间压在栏上。不用改调用。

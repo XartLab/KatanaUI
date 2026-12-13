@@ -41158,12 +41158,6 @@ button.k-rb-status:focus-visible {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .k-rb-mode {
-    transition-duration: 0s;
-  }
-}
-
 .k-proximity-highlight {
   z-index: 0;
   border-radius: var(--k-proximity-radius, var(--radius-inner));
