@@ -72,10 +72,7 @@ export function seatTagOf(seat: Seat, table?: SeatTagTable): SeatTag | null {
 }
 
 /** 两侧席位里出现过的类别与席位数，按 SEAT_TAG_KINDS 的固定次序；同一席位在两侧都上榜只算一次。 */
-export function seatTagKinds(
-  seats: readonly Seat[],
-  table?: SeatTagTable,
-): { kind: SeatTagKind; count: number }[] {
+export function seatTagKinds(seats: readonly Seat[], table?: SeatTagTable): { kind: SeatTagKind; count: number }[] {
   const byKind = new Map<SeatTagKind, Set<string>>()
   for (const seat of seats) {
     const tag = seatTagOf(seat, table)

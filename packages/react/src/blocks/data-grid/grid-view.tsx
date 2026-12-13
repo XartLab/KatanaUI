@@ -116,10 +116,7 @@ export function GridCardsBar({
     <div className="k-grid-cards-bar" data-slot="grid-cards-bar">
       {onSortChange && choices.length > 0 && (
         <div className="k-grid-cards-sort" data-slot="grid-cards-sort">
-          <Select
-            value={sort?.id ?? UNSORTED}
-            onValueChange={(id: string) => onSortChange(pickSortColumn(sort, id))}
-          >
+          <Select value={sort?.id ?? UNSORTED} onValueChange={(id: string) => onSortChange(pickSortColumn(sort, id))}>
             <SelectTrigger className="k-grid-cards-select" aria-label={labels.sortBy}>
               <SelectValue />
             </SelectTrigger>

@@ -68,7 +68,9 @@ const cnBatch2: GuidanceMap = {
       '要表格和卡片两种看法时不单摆它：放进 DataGrid 的 renderCards（#435），表头右端切视图；排序、筛选、选择两边同一份，卡片视图的排序在视图条上（列下拉 + 升降钮）。',
       '选中卡（selected）铺「可选」的选中底，打开的那张（activeCode）左边 2px 一级字色线，跟表格打开的行同一个做法；切视图、换顺序都不加过渡。',
     ],
-    avoid: ['看单只的走势细节用 MiniChart 或完整图表；要排序、筛选、批量操作用 DataGrid（卡片视图走 renderCards，不另起一套选择）。'],
+    avoid: [
+      '看单只的走势细节用 MiniChart 或完整图表；要排序、筛选、批量操作用 DataGrid（卡片视图走 renderCards，不另起一套选择）。',
+    ],
     a11y: [
       '给了 onSelect 卡片是 button，可 Tab、Enter；读屏名写名称、代码与涨跌幅。给了 selected 卡片带 aria-pressed，打开的那张 aria-current。',
       'K 线是 role="img"，读屏名写根数；涨跌幅是带正负号的文字，不只靠颜色。',

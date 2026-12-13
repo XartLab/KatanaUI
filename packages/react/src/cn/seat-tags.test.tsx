@@ -17,7 +17,7 @@ import { SeatTable } from './seat-table.tsx'
 const TAGS: SeatTagTable = {
   '示例营业部 A': { label: '示例游资甲', kind: 'hot-money' },
   机构专用: { label: '机构', kind: 'institution' },
-  '沪股通专用': { label: '北向', kind: 'northbound' },
+  沪股通专用: { label: '北向', kind: 'northbound' },
 }
 const BUY: Seat[] = [
   { name: '示例营业部 A', buy: 1.2e8, sell: 2e6 },
@@ -70,13 +70,18 @@ describe('席位标签的纯函数（#435）', () => {
 
   it('性质：某类净额 = 该类不同席位（取第一次出现的）净额之和，全取不到是 null', () => {
     fc.assert(
-      fc.property(fc.array(seatArb, { maxLength: 12 }), tableArb, fc.constantFrom(...SEAT_TAG_KINDS), (seats, table, kind) => {
-        const first = new Map<string, Seat>()
-        for (const s of seats) if (seatTagOf(s, table)?.kind === kind && !first.has(s.name)) first.set(s.name, s)
-        const nets = [...first.values()].map(seatNet).filter((v): v is number => v !== null)
-        const expected = nets.length === 0 ? null : nets.reduce((a, b) => a + b, 0)
-        expect(seatKindNet(seats, kind, table)).toBe(expected)
-      }),
+      fc.property(
+        fc.array(seatArb, { maxLength: 12 }),
+        tableArb,
+        fc.constantFrom(...SEAT_TAG_KINDS),
+        (seats, table, kind) => {
+          const first = new Map<string, Seat>()
+          for (const s of seats) if (seatTagOf(s, table)?.kind === kind && !first.has(s.name)) first.set(s.name, s)
+          const nets = [...first.values()].map(seatNet).filter((v): v is number => v !== null)
+          const expected = nets.length === 0 ? null : nets.reduce((a, b) => a + b, 0)
+          expect(seatKindNet(seats, kind, table)).toBe(expected)
+        },
+      ),
     )
   })
 

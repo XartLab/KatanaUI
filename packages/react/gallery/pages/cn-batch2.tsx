@@ -62,7 +62,7 @@ const WORST_SELL: readonly Seat[] = [
   { name: '示例证券股份有限公司示例省示例市示例区示例大道第一千零一号营业部', buy: 9.99e9, sell: 9.98e9 },
 ]
 const WORST_TAGS: SeatTagTable = {
-  '示例证券股份有限公司示例省示例市示例区示例大道第一千零一号营业部': {
+  示例证券股份有限公司示例省示例市示例区示例大道第一千零一号营业部: {
     label: '一个非常非常长的示例游资昵称',
     kind: 'hot-money',
   },
@@ -79,7 +79,8 @@ export function SeatTableDemo() {
         <SeatTable buy={[...SEATS_BUY].reverse()} sell={SEATS_SELL} tags={SEAT_TAGS} />
       </div>
       <p className="gal-note">
-        按席位类别筛（#435）：点「游资」，其余席位退成灰、名次与合计不变，表下多一行游资净额；再点取消。当前：{kindFilter ?? '不筛'}
+        按席位类别筛（#435）：点「游资」，其余席位退成灰、名次与合计不变，表下多一行游资净额；再点取消。当前：
+        {kindFilter ?? '不筛'}
       </p>
       <div className="gal-wide" data-testid="seat-table-filter" style={{ maxWidth: 900 }}>
         <SeatTable
@@ -94,7 +95,9 @@ export function SeatTableDemo() {
       <div className="gal-wide" data-testid="seat-table-narrow" style={{ maxWidth: 480 }}>
         <SeatTable buy={SEATS_BUY} sell={SEATS_SELL} tags={SEAT_TAGS} limit={3} />
       </div>
-      <p className="gal-note">最坏情况：超长营业部名与昵称截断（悬停看全名）、金额全缺写「—」、两侧都上榜的席位类别只算一次。</p>
+      <p className="gal-note">
+        最坏情况：超长营业部名与昵称截断（悬停看全名）、金额全缺写「—」、两侧都上榜的席位类别只算一次。
+      </p>
       <div className="gal-wide" data-testid="seat-table-worst" style={{ maxWidth: 640 }}>
         <SeatTable buy={WORST_BUY} sell={WORST_SELL} tags={WORST_TAGS} tagFilter="hot-money" />
       </div>
@@ -311,9 +314,10 @@ export function MiniKCardGridDemo() {
         />
       </div>
       <p className="gal-note">
-        选股结果的表格 / 卡片切换（#435，收掉 #175）：同一张 DataGrid，表头右端切视图；卡片视图没有表头，排序挪到视图条上（列下拉 + 升降钮），
-        改的是同一个排序；选择也是同一份：在表格里选的行，切到卡片还是选中。点卡片 = 点行，右边出这只票的大图（大图由调用方画）。
-        最坏情况：*ST 前缀、超长简称、涨跌停、停牌缺值、没有 K 线。
+        选股结果的表格 / 卡片切换（#435，收掉 #175）：同一张
+        DataGrid，表头右端切视图；卡片视图没有表头，排序挪到视图条上（列下拉 + 升降钮），
+        改的是同一个排序；选择也是同一份：在表格里选的行，切到卡片还是选中。点卡片 =
+        点行，右边出这只票的大图（大图由调用方画）。 最坏情况：*ST 前缀、超长简称、涨跌停、停牌缺值、没有 K 线。
       </p>
       <PickedViewsDemo />
     </>
@@ -332,7 +336,13 @@ const PICK_ROWS: readonly PickRow[] = [
       name: index === 1 ? '*ST 示例乙' : item.name,
     }
   }),
-  { code: '600109', name: '示例超长简称控股集团股份有限公司', candles: makeCandles(89, 30, 9, 0.01), price: 10.99, change: 10 },
+  {
+    code: '600109',
+    name: '示例超长简称控股集团股份有限公司',
+    candles: makeCandles(89, 30, 9, 0.01),
+    price: 10.99,
+    change: 10,
+  },
   { code: '000110', name: '示例停牌', candles: [], price: null, change: null },
   { code: '300111', name: '示例跌停', candles: makeCandles(97, 30, 30, -0.012), price: 24.0, change: -20 },
 ]
@@ -368,7 +378,15 @@ function PickedViewsDemo() {
           maxHeight={360}
           view={view}
           onViewChange={setView}
-          viewLabels={{ view: '视图', table: '表格', cards: '卡片', sortBy: '排序', unsorted: '不排', ascending: '升序', descending: '降序' }}
+          viewLabels={{
+            view: '视图',
+            table: '表格',
+            cards: '卡片',
+            sortBy: '排序',
+            unsorted: '不排',
+            ascending: '升序',
+            descending: '降序',
+          }}
           renderCards={(rows, ctx) => (
             <MiniKCardGrid
               items={rows}

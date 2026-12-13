@@ -203,7 +203,14 @@ export function SeatTable({
             />
           )}
           <div className="k-seat-sides" data-filtered={filter !== null || undefined}>
-            <SeatSideTable side="buy" seats={top.buy} title={labels.buyTitle} labels={labels} tags={tags} filter={filter} />
+            <SeatSideTable
+              side="buy"
+              seats={top.buy}
+              title={labels.buyTitle}
+              labels={labels}
+              tags={tags}
+              filter={filter}
+            />
             <SeatSideTable
               side="sell"
               seats={top.sell}

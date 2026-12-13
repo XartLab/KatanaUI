@@ -42,7 +42,14 @@ function Harness() {
         sort={sort}
         onSortChange={setSort}
         onOpen={(row) => setOpened(row.code)}
-        viewLabels={{ table: '表格', cards: '卡片', view: '视图', sortBy: '排序', ascending: '升序', descending: '降序' }}
+        viewLabels={{
+          table: '表格',
+          cards: '卡片',
+          view: '视图',
+          sortBy: '排序',
+          ascending: '升序',
+          descending: '降序',
+        }}
         renderCards={(rows, ctx) => (
           <MiniKCardGrid
             items={rows}
@@ -57,7 +64,8 @@ function Harness() {
   )
 }
 
-const cardCodes = () => [...document.querySelectorAll<HTMLElement>('[data-slot="mini-k-card"]')].map((el) => el.dataset.code)
+const cardCodes = () =>
+  [...document.querySelectorAll<HTMLElement>('[data-slot="mini-k-card"]')].map((el) => el.dataset.code)
 const bg = (el: Element) => getComputedStyle(el).backgroundColor
 
 describe('DataGrid 卡片视图', () => {
