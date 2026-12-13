@@ -351,8 +351,9 @@ a.k-news-title:hover {
 .k-news-chip:hover {
   background: var(--alpha-white-8);
 }
+/* 涨跌幅不用 tabular-nums：列表行高（news-feed-rows.ts）用 canvas 量这段字，canvas 不认 font-variant-numeric，
+   等宽数字画出来比量的宽几 px，标题恰好折行时行高算小、内容被裁（#455）。代码那段本来就是比例数字，跨行也对不齐。 */
 .k-news-chip-change {
-  font-variant-numeric: tabular-nums;
   font-weight: 500;
 }
 .k-news-chip-change[data-tone='up'] {
