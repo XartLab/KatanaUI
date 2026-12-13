@@ -32,6 +32,7 @@ import type {
   WhiteboardNode,
   WhiteboardNoteNode,
 } from './whiteboard-model.ts'
+import { isImeKey } from '../../lib/ime.ts'
 
 export type WhiteboardLabels = {
   /** 整块画布的读屏名。 */
@@ -169,7 +170,7 @@ export function NoteNode({ id, data, selected }: NodeProps<Rf<WhiteboardNoteNode
           onKeyDown={(event) => {
             event.stopPropagation()
             // 组字时的 Esc 是取消候选词，不是收起便签（失焦会把写了一半的拼音存进去）。
-            if (event.nativeEvent.isComposing || event.keyCode === 229) return
+            if (isImeKey(event)) return
             if (event.key === 'Escape') event.currentTarget.blur()
           }}
         />

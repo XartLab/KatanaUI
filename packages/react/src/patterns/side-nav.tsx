@@ -11,6 +11,7 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { useHotkeyRegistry, useHotkeys } from './hotkeys.tsx'
 import { comboKeys, normalizeCombo } from './hotkeys-model.ts'
+import { isImeKey } from '../lib/ime.ts'
 
 export type SideNavItem = {
   id: string
@@ -216,7 +217,7 @@ export function SideNav({
             onKeyDown={(event) => {
               if (event.key === 'Escape') setQuery('')
               // ime-safe-enter-submit：中文输入法选词时的回车是确认候选，不是点第一个链接。
-              if (event.nativeEvent.isComposing || event.keyCode === 229) return
+              if (isImeKey(event)) return
               if (event.key === 'Enter') {
                 const first = scroller.current?.querySelector<HTMLAnchorElement>('.k-sidenav-link')
                 first?.click()

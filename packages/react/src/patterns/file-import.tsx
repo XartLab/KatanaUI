@@ -41,6 +41,7 @@ import {
   type ImportItem,
   type ImportStatus,
 } from './file-import-model.ts'
+import { isImeKey } from '../lib/ime.ts'
 
 export type { ImportItem, ImportStatus } from './file-import-model.ts'
 
@@ -276,7 +277,7 @@ export function FileImport({
   }
   // 输入法组字时的 Enter 是选字，不是提交；组字时 keyCode 是 229。
   const onPasteKey = (event: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (event.nativeEvent.isComposing || event.keyCode === 229) return
+    if (isImeKey(event)) return
     if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) {
       event.preventDefault()
       submitPaste()
@@ -296,7 +297,7 @@ export function FileImport({
     if (fits.length > 0) onFiles(fits)
   }
   const onLinkKey = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (event.nativeEvent.isComposing || event.keyCode === 229) return
+    if (isImeKey(event)) return
     if (event.key === 'Enter') {
       event.preventDefault()
       submitLink()
