@@ -14,7 +14,9 @@
 | --- | --- | --- | --- |
 | `items` * | `readonly MiniKItem[]` | — | The picked stocks, in display order. |
 | `columns` | `2 \| 3 \| 4` | `3` | Cards per row: 2, 3 or 4; 3 by default. |
-| `onSelect` | `(item: MiniKItem) => void` | — | Called when a card is picked; without it the cards are plain. |
+| `onSelect` | `(item: MiniKItem, modifiers: { shiftKey: boolean; ctrlKey: boolean; metaKey: boolean }) => void` | — | Called when a card is picked, with the click's modifier keys; without it the cards are plain. |
+| `selected` | `ReadonlySet<string> \| readonly string[]` | — | Codes of the selected cards (#435, shared with a DataGrid's table view). |
+| `activeCode` | `string \| null` | `null` | Code of the opened card (its big chart is shown beside the grid); marked aria-current. |
 | `digits` | `number` | `2` | Price digits; 2 by default. |
 | `labels` | `MiniKCardLabels` | `cnLabelsZh.miniK` | Text pack; the Simplified Chinese default is used when omitted. |
 | `className` | `string` | — | Extra class names. |

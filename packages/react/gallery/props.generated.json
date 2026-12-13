@@ -16868,6 +16868,37 @@
           "description": "Called when the keyboard cursor moves to another row (click, arrow keys) or leaves the rows; lets host hotkeys act on the current row (Alt+Enter flags it)."
         },
         {
+          "name": "renderCards",
+          "type": "(rows: readonly Row[], ctx: GridCardsContext) => ReactNode",
+          "required": false,
+          "description": "Card view renderer (#435): when given, a table / cards toggle appears at the head end."
+        },
+        {
+          "name": "view",
+          "type": "GridView",
+          "required": false,
+          "description": "Current view (controlled)."
+        },
+        {
+          "name": "defaultView",
+          "type": "GridView",
+          "required": false,
+          "default": "'table'",
+          "description": "Initial view when uncontrolled; 'table' by default."
+        },
+        {
+          "name": "onViewChange",
+          "type": "(view: GridView) => void",
+          "required": false,
+          "description": "Called when the toggle switches view."
+        },
+        {
+          "name": "viewLabels",
+          "type": "GridViewLabels",
+          "required": false,
+          "description": "Texts of the view toggle and the card-view sort bar; English defaults."
+        },
+        {
           "name": "classNames",
           "type": "Partial<Record<GridSlot, string>>",
           "required": false,
@@ -17400,6 +17431,36 @@
           "type": "(id: string | null) => void",
           "required": false,
           "description": "Called when the keyboard cursor moves to another row (click, arrow keys) or leaves the rows; lets host hotkeys act on the current row (Alt+Enter flags it)."
+        },
+        {
+          "name": "renderCards",
+          "type": "(rows: readonly Row[], ctx: GridCardsContext) => ReactNode",
+          "required": false,
+          "description": "Card view renderer (#435): when given, a table / cards toggle appears at the head end."
+        },
+        {
+          "name": "view",
+          "type": "GridView",
+          "required": false,
+          "description": "Current view (controlled)."
+        },
+        {
+          "name": "defaultView",
+          "type": "GridView",
+          "required": false,
+          "description": "Initial view when uncontrolled; 'table' by default."
+        },
+        {
+          "name": "onViewChange",
+          "type": "(view: GridView) => void",
+          "required": false,
+          "description": "Called when the toggle switches view."
+        },
+        {
+          "name": "viewLabels",
+          "type": "GridViewLabels",
+          "required": false,
+          "description": "Texts of the view toggle and the card-view sort bar; English defaults."
         },
         {
           "name": "classNames",
@@ -30853,6 +30914,30 @@
       "source": "src/blocks/data-grid/host.tsx",
       "props": []
     },
+    "GridCardsContext": {
+      "kind": "type",
+      "source": "src/blocks/data-grid/grid-view.tsx",
+      "props": [
+        {
+          "name": "selected",
+          "type": "ReadonlySet<string>",
+          "required": true,
+          "description": "选中的行 id（跟表格视图同一份）。"
+        },
+        {
+          "name": "cursor",
+          "type": "string | null",
+          "required": true,
+          "description": "键盘所在的行（打开的那一行）。"
+        },
+        {
+          "name": "pick",
+          "type": "(id: string, modifiers?: { shiftKey?: boolean; ctrlKey?: boolean; metaKey?: boolean }) => void",
+          "required": true,
+          "description": "Pick a card like clicking a row: plain click selects it and opens it (onOpen), Shift picks a range, Ctrl / Cmd toggles."
+        }
+      ]
+    },
     "GridColumn": {
       "kind": "type",
       "source": "src/blocks/data-grid/columns.ts",
@@ -31440,6 +31525,59 @@
       "source": "src/blocks/data-grid/columns.ts",
       "props": []
     },
+    "GridView": {
+      "kind": "type",
+      "source": "src/blocks/data-grid/grid-view.tsx",
+      "props": []
+    },
+    "GridViewLabels": {
+      "kind": "type",
+      "source": "src/blocks/data-grid/grid-view.tsx",
+      "props": [
+        {
+          "name": "view",
+          "type": "string",
+          "required": false,
+          "description": "视图切换组的读屏名。"
+        },
+        {
+          "name": "table",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "cards",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "sortBy",
+          "type": "string",
+          "required": false,
+          "description": "卡片视图里排序下拉的读屏名。"
+        },
+        {
+          "name": "unsorted",
+          "type": "string",
+          "required": false,
+          "description": "不排时下拉里的字。"
+        },
+        {
+          "name": "ascending",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "descending",
+          "type": "string",
+          "required": false,
+          "description": ""
+        }
+      ]
+    },
     "Group": {
       "kind": "type",
       "source": "src/blocks/data-grid/grouped-model.ts",
@@ -31532,6 +31670,12 @@
           "type": "string",
           "required": true,
           "description": "Table name read by screen readers."
+        },
+        {
+          "name": "view",
+          "type": "GridView",
+          "required": false,
+          "description": "Current view (controlled)."
         },
         {
           "name": "onResize",
@@ -31718,6 +31862,30 @@
           "type": "(id: string | null) => void",
           "required": false,
           "description": "Called when the keyboard cursor moves to another row (click, arrow keys) or leaves the rows; lets host hotkeys act on the current row (Alt+Enter flags it)."
+        },
+        {
+          "name": "renderCards",
+          "type": "(rows: readonly Row[], ctx: GridCardsContext) => ReactNode",
+          "required": false,
+          "description": "Card view renderer (#435): when given, a table / cards toggle appears at the head end."
+        },
+        {
+          "name": "defaultView",
+          "type": "GridView",
+          "required": false,
+          "description": "Initial view when uncontrolled; 'table' by default."
+        },
+        {
+          "name": "onViewChange",
+          "type": "(view: GridView) => void",
+          "required": false,
+          "description": "Called when the toggle switches view."
+        },
+        {
+          "name": "viewLabels",
+          "type": "GridViewLabels",
+          "required": false,
+          "description": "Texts of the view toggle and the card-view sort bar; English defaults."
         },
         {
           "name": "classNames",
@@ -31883,6 +32051,12 @@
           "description": "Table name read by screen readers."
         },
         {
+          "name": "view",
+          "type": "GridView",
+          "required": false,
+          "description": "Current view (controlled)."
+        },
+        {
           "name": "onResize",
           "type": "(id: string, width: number) => void",
           "required": false,
@@ -32067,6 +32241,30 @@
           "type": "(id: string | null) => void",
           "required": false,
           "description": "Called when the keyboard cursor moves to another row (click, arrow keys) or leaves the rows; lets host hotkeys act on the current row (Alt+Enter flags it)."
+        },
+        {
+          "name": "renderCards",
+          "type": "(rows: readonly Row[], ctx: GridCardsContext) => ReactNode",
+          "required": false,
+          "description": "Card view renderer (#435): when given, a table / cards toggle appears at the head end."
+        },
+        {
+          "name": "defaultView",
+          "type": "GridView",
+          "required": false,
+          "description": "Initial view when uncontrolled; 'table' by default."
+        },
+        {
+          "name": "onViewChange",
+          "type": "(view: GridView) => void",
+          "required": false,
+          "description": "Called when the toggle switches view."
+        },
+        {
+          "name": "viewLabels",
+          "type": "GridViewLabels",
+          "required": false,
+          "description": "Texts of the view toggle and the card-view sort bar; English defaults."
         },
         {
           "name": "classNames",
@@ -42328,9 +42526,22 @@
         },
         {
           "name": "onSelect",
-          "type": "(item: MiniKItem) => void",
+          "type": "(item: MiniKItem, modifiers: { shiftKey: boolean; ctrlKey: boolean; metaKey: boolean }) => void",
           "required": false,
-          "description": "Called when a card is picked; without it the cards are plain."
+          "description": "Called when a card is picked, with the click's modifier keys; without it the cards are plain."
+        },
+        {
+          "name": "selected",
+          "type": "ReadonlySet<string> | readonly string[]",
+          "required": false,
+          "description": "Codes of the selected cards (#435, shared with a DataGrid's table view)."
+        },
+        {
+          "name": "activeCode",
+          "type": "string | null",
+          "required": false,
+          "default": "null",
+          "description": "Code of the opened card (its big chart is shown beside the grid); marked aria-current."
         },
         {
           "name": "digits",
@@ -42372,9 +42583,21 @@
         },
         {
           "name": "onSelect",
-          "type": "(item: MiniKItem) => void",
+          "type": "(item: MiniKItem, modifiers: { shiftKey: boolean; ctrlKey: boolean; metaKey: boolean }) => void",
           "required": false,
-          "description": "Called when a card is picked; without it the cards are plain."
+          "description": "Called when a card is picked, with the click's modifier keys; without it the cards are plain."
+        },
+        {
+          "name": "selected",
+          "type": "ReadonlySet<string> | readonly string[]",
+          "required": false,
+          "description": "Codes of the selected cards (#435, shared with a DataGrid's table view)."
+        },
+        {
+          "name": "activeCode",
+          "type": "string | null",
+          "required": false,
+          "description": "Code of the opened card (its big chart is shown beside the grid); marked aria-current."
         },
         {
           "name": "digits",
@@ -62456,6 +62679,11 @@
       "source": "src/cn/range-scrubber-model.ts",
       "props": []
     },
+    "SEAT_TAG_KINDS": {
+      "kind": "value",
+      "source": "src/cn/seat-model.ts",
+      "props": []
+    },
     "SENTIMENT_EDGES": {
       "kind": "value",
       "source": "src/cn/sentiment-levels.ts",
@@ -64286,8 +64514,26 @@
           "name": "labels",
           "type": "SeatTableLabels",
           "required": false,
-          "default": "cnLabelsZh.seatTable",
+          "default": "zh",
           "description": "Text pack; the Simplified Chinese default is used when omitted."
+        },
+        {
+          "name": "tags",
+          "type": "SeatTagTable",
+          "required": false,
+          "description": "Seat tag table keyed by seat name (hot-money nicknames, institution, northbound…), maintained by the caller."
+        },
+        {
+          "name": "tagFilter",
+          "type": "SeatTagKind | null",
+          "required": false,
+          "description": "Highlighted seat kind (controlled); null shows all."
+        },
+        {
+          "name": "onTagFilterChange",
+          "type": "(kind: SeatTagKind | null) => void",
+          "required": false,
+          "description": "Called when the kind chips change the filter."
         },
         {
           "name": "className",
@@ -64354,6 +64600,24 @@
           "type": "(title: string) => string",
           "required": true,
           "description": "一张表的读屏名，例「买入前五席位」。"
+        },
+        {
+          "name": "tagKinds",
+          "type": "Record<SeatTagKind, string>",
+          "required": false,
+          "description": "席位类别的名字；不给用简体中文默认。"
+        },
+        {
+          "name": "tagFilter",
+          "type": "string",
+          "required": false,
+          "description": "类别筛选芯片组的读屏名。"
+        },
+        {
+          "name": "kindNet",
+          "type": "(kind: string) => string",
+          "required": false,
+          "description": "筛中某类时表下多出的一行，例「游资净额」。"
         }
       ]
     },
@@ -64386,12 +64650,58 @@
           "description": "Text pack; the Simplified Chinese default is used when omitted."
         },
         {
+          "name": "tags",
+          "type": "SeatTagTable",
+          "required": false,
+          "description": "Seat tag table keyed by seat name (hot-money nicknames, institution, northbound…), maintained by the caller."
+        },
+        {
+          "name": "tagFilter",
+          "type": "SeatTagKind | null",
+          "required": false,
+          "description": "Highlighted seat kind (controlled); null shows all."
+        },
+        {
+          "name": "onTagFilterChange",
+          "type": "(kind: SeatTagKind | null) => void",
+          "required": false,
+          "description": "Called when the kind chips change the filter."
+        },
+        {
           "name": "className",
           "type": "string",
           "required": false,
           "description": "Extra class names."
         }
       ]
+    },
+    "SeatTag": {
+      "kind": "type",
+      "source": "src/cn/seat-model.ts",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "kind",
+          "type": "SeatTagKind",
+          "required": true,
+          "description": ""
+        }
+      ]
+    },
+    "SeatTagKind": {
+      "kind": "type",
+      "source": "src/cn/seat-model.ts",
+      "props": []
+    },
+    "SeatTagTable": {
+      "kind": "type",
+      "source": "src/cn/seat-model.ts",
+      "props": []
     },
     "SegmentCounter": {
       "kind": "component",
@@ -88804,7 +89114,47 @@
       "source": "src/quant/seasonal-model.ts",
       "props": []
     },
+    "seatKindNet": {
+      "kind": "function",
+      "source": "src/cn/seat-model.ts",
+      "props": []
+    },
     "seatNet": {
+      "kind": "function",
+      "source": "src/cn/seat-model.ts",
+      "props": [
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "Seat name (a brokerage branch or the institutional seat)."
+        },
+        {
+          "name": "tag",
+          "type": "string",
+          "required": false,
+          "description": "Hot-money tag of the seat, written by the caller; leave it out for unknown seats."
+        },
+        {
+          "name": "buy",
+          "type": "number | null",
+          "required": false,
+          "description": "Amount bought in yuan; null when unavailable."
+        },
+        {
+          "name": "sell",
+          "type": "number | null",
+          "required": false,
+          "description": "Amount sold in yuan; null when unavailable."
+        }
+      ]
+    },
+    "seatTagKinds": {
+      "kind": "function",
+      "source": "src/cn/seat-model.ts",
+      "props": []
+    },
+    "seatTagOf": {
       "kind": "function",
       "source": "src/cn/seat-model.ts",
       "props": [

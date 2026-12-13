@@ -15,7 +15,10 @@
 | `buy` * | `readonly Seat[]` | — | Seats that bought, in any order; the table keeps the top `limit` by buy amount. |
 | `sell` * | `readonly Seat[]` | — | Seats that sold, in any order; the table keeps the top `limit` by sell amount. |
 | `limit` | `number` | `5` | How many seats each side shows; 5 by default. |
-| `labels` | `SeatTableLabels` | `cnLabelsZh.seatTable` | Text pack; the Simplified Chinese default is used when omitted. |
+| `labels` | `SeatTableLabels` | `zh` | Text pack; the Simplified Chinese default is used when omitted. |
+| `tags` | `SeatTagTable` | — | Seat tag table keyed by seat name (hot-money nicknames, institution, northbound…), maintained by the caller. |
+| `tagFilter` | `SeatTagKind \| null` | — | Highlighted seat kind (controlled); null shows all. |
+| `onTagFilterChange` | `(kind: SeatTagKind \| null) => void` | — | Called when the kind chips change the filter. |
 | `className` | `string` | — | Extra class names. |
 
 ### Seat
@@ -44,6 +47,22 @@
 ### amountTone(value)
 
 纯函数：正 up、负 down、零或取不到 flat。
+
+### seatTagOf(seat, tags)
+
+纯函数（#435）：席位的标签，表里优先，其次席位自带的 tag 当游资；都没有 null。
+
+### seatTagKinds(seats, tags)
+
+纯函数：出现过的类别与席位数，固定次序，同名两侧上榜只算一次。
+
+### seatKindNet(seats, kind, tags)
+
+纯函数：某类席位去重后净额之和，全取不到 null。
+
+### SEAT_TAG_KINDS
+
+类别的固定次序：游资、机构、北向、量化、其他。
 
 ## Usage
 

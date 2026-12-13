@@ -817,3 +817,62 @@
   letter-spacing: 0;
   text-transform: none;
 }
+/* 卡片视图（#435）：表头那条换成一条视图条（高同表头 26px）：左边排序下拉 + 升 / 降钮，右边视图切换与调用方的 headEnd；下面是调用方画的卡片，超高滚动。
+   切换视图不做过渡（高频面，换的是整块内容）；排序变了卡片顺序直接换。 */
+.k-grid-cards {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.k-grid-cards-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: 26px;
+  padding: 0 4px;
+  border-bottom: 1px solid var(--k-separable-primary-borderColor);
+}
+.k-grid-cards-sort,
+.k-grid-cards-end {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.k-grid-cards-end {
+  margin-left: auto;
+}
+.k-grid-cards-select {
+  max-width: 14em;
+}
+.k-grid-cards-dir {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--k-content-secondary-foreground);
+  cursor: pointer;
+}
+.k-grid-cards-dir:enabled:hover {
+  background: var(--k-actionable-background-hover);
+  color: var(--k-content-primary-foreground);
+}
+.k-grid-cards-dir:disabled {
+  cursor: not-allowed;
+  opacity: 0.28;
+}
+.k-grid-cards-dir:focus-visible {
+  outline: var(--k-focused-outlineWidth) solid var(--k-focused-outlineColor);
+  outline-offset: var(--k-focused-outlineOffset);
+}
+.k-grid-cards-body {
+  min-height: 0;
+  overflow: auto;
+  padding: var(--space-2) 0;
+}

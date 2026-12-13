@@ -12,6 +12,9 @@
 - **A 股首屏与竞价件（#434）：上涨占比表盘 `BreadthDial`、涨停瀑布图 `LimitUpWaterfall`、预测成交读数 `TurnoverForecast`、竞价评分分档 `AuctionTierFilter`，都从 `@katana-ui/react/cn` 出。** `BreadthDial` 把上涨、平盘、下跌三段铺满半圆或整环，中间写上涨占比；`LimitUpWaterfall` 按分钟累计在板家数，封板往上、炸板往下落，`activeMinute` 跟 `LimitUpTimeline`（新加的同名 prop 与 `onActiveMinuteChange`）联动高亮同一分钟；`TurnoverForecast` 写两市成交额对昨日同一时刻的比与全天预测（有昨日数按同时刻比外推，没有退到按时间比例，件上写明用的哪种）；`AuctionTierFilter` 是按调用方给的档位与分数分档的药丸，配纯函数 `auctionTierOf`、`auctionTierCounts`、`filterByTier`。另有纯函数 `breadthSegments`、`limitUpWaterfall`、`turnoverForecast`、`sampleSteps`，口径都有性质测试。
 - **`ThemeCard` 的催化悬停换成悬停卡，`ThemeCatalyst` 加 `href` 与 `time`。** 悬停或聚焦催化一行出卡片：全文、来源（给了 `href` 就是新标签页打开的链接）与时刻；读屏在原位就读到全文与来源。不用改调用。
 - **`ChipGroup` 的 `ChipItem` 加 `lead`：标签前的小记号（强度格、色点），读屏不读。**
+- **`DataGrid` 表格 / 卡片两种视图。** 给 `renderCards(rows, ctx)`，表头右端出表格 / 卡片切换（`view` / `onViewChange` 受控或 `defaultView`）；卡片拿到的行跟表格同一个排序与筛选，选择也是同一份：点卡片调 `ctx.pick(id, 修饰键)`，跟点行一样（Shift 一段、Ctrl / Cmd 加减、普通点打开 `onOpen`）。卡片视图没有表头，排序在视图条上（列下拉 + 升降钮）。文案走 `viewLabels`。不传 `renderCards` 的表不变。
+- **`MiniKCardGrid` 可显示选中与打开。** 新加 `selected`（选中的代码，卡片带 `aria-pressed` 与选中底）和 `activeCode`（打开的那张，`aria-current`、左边 2px 线）；`onSelect` 多一个参数带点击时的 Shift / Ctrl / Cmd。旧调用不用改。
+- **`SeatTable` 席位标签表与按类别筛。** 新加 `tags`（席位名 → `{ label, kind }`，类别是游资、机构、北向、量化、其他；昵称表由你维护，包里不带），表上方出现过的类别各一枚芯片，点一个其余席位退成灰、名次与合计不变，表下多一行该类净额；`tagFilter` / `onTagFilterChange` 可受控。导出 `seatTagOf`、`seatTagKinds`、`seatKindNet` 纯函数。席位上的 `tag` 字符串仍认，当游资标签。
 - **A 股情绪与梯队读数（#433，对齐 TSP 与复盘吧的功能，样子是我们自己的）。** 都是加可选 props，不传时样子不变：
   - `RadarChart` 加 `level`：情绪雷达的多边形取 `SentimentGauge` 色带同一档的颜色；配 `rings={SENTIMENT_RINGS}` 刻度环就是档边。
   - `SeriesExplorer` 的 `regimes` 加 `backdrop`：段同时淡淡铺在图背后当背景色带。`RegimeStrip` 的状态加 `level`（0–4，取情绪五档色）。

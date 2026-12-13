@@ -31,6 +31,7 @@
 - **9 → 10 不挪。** 本表只有 8 行：Shift 点第 8 行，计数 `8 已选`，记下「撤单」钮的 x；Ctrl 点掉一行再点回，x 不变。
 - **Esc 退回。** 焦点在「撤单」钮上按 Esc：栏 `data-open="false"`，表头 `opacity` 回到 1，`document.activeElement` 是 `[data-slot="data-grid-body"]`。
 - **批量撤单。** 选两行点「撤单」：两行消失，选择空了，栏收起；表下出「复原」。
+- **表格 / 卡片切换（#435）。** 在 `#/mini-k-card-grid`，`section.getByTestId('mini-k-views')`（默认卡片视图，按涨跌幅降序）。点 `getByRole('button', { name: '表格' })`：出表头，行序跟卡片顺序一致；点一行「示例甲」：右边 `mini-k-views-detail` 出它的卡；再点「卡片」：那张卡 `aria-pressed="true"`、`aria-current="true"`，`backgroundColor` 跟没选的卡不同。点「降序」钮（`[data-slot="grid-cards-dir"]`）：卡片顺序倒过来，钮名变「升序」。
 - **证据。** `$KUI drive data-grid`：七步七张截图，`grid-priority-collapsed.aria.yml` 是收起时那张表的 ARIA 快照。
 
 ## Gotchas
@@ -41,4 +42,5 @@
 - 「列头右键菜单、拖动换列、ColumnPicker」那张表（`grid-columns`）的列摆法存进 `localStorage`：同一个上下文里走过它，再走别的流程前先换新上下文，`kui.mjs` 每条命令都是新的。
 - 点行既选中又触发 onOpen；选中栏的演示没接 onOpen，点行只会选中。
 - 最坏情况那三张表挂上来时自己派发了一次键（Ctrl+A / ↓）来摆出选中样子，不抢焦点；走流程前别把它们的初始选中当成用户操作。
+- 卡片视图没有表头：排序在 `[data-slot="grid-cards-sort"]` 的下拉与升降钮上，不在列头；切视图后表头的 `aria-sort` 照同一个 sort 回来。
 - 收列只影响显示；复制与导出仍是全部列，不要拿可见列数去断言导出结果。

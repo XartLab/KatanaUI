@@ -1,4 +1,54 @@
 // 自动生成（scripts/api-report.mjs）：公开接口快照，不手改。接口变了跑 pnpm api 更新，并在 CHANGELOG 写给用户看的说明。
+export type Seat = {
+  /** Seat name (a brokerage branch or the institutional seat). */
+  name: string;
+  /**
+   * Hot-money tag of the seat, written by the caller; leave it out for unknown seats.
+   * 游资标签，由调用方给；不认识的席位不给。
+   */
+  tag?: string;
+  /** Amount bought in yuan; null when unavailable. */
+  buy?: number | null;
+  /** Amount sold in yuan; null when unavailable. */
+  sell?: number | null;
+};
+export type SeatSide = 'buy' | 'sell';
+/**
+ * 取某一侧金额最大的前 limit 个席位（默认 5）：买入侧按买入额从大到小，卖出侧按卖出额从大到小；
+ * 该侧金额取不到的席位排在最后（不丢，不当 0）；同额保持传入次序。
+ */
+export declare function rankSeats(seats: readonly Seat[], side: SeatSide, limit?: number): Seat[];
+/** 一个席位的净额 = 买入 − 卖出；任一方取不到就是 null（不拿 0 凑）。 */
+export declare function seatNet(seat: Seat): number | null;
+/** 一侧席位某一列的合计：全部取不到是 null，部分取不到只加有的。 */
+export declare function seatTotal(seats: readonly Seat[], field: SeatSide | 'net'): number | null;
+/** 席位类别：游资、机构专用、北向（沪股通 / 深股通）、量化、其他。 */
+export type SeatTagKind = 'hot-money' | 'institution' | 'northbound' | 'quant' | 'other';
+/** 席位标签：显示的字（游资昵称、「机构专用」等）与类别。 */
+export type SeatTag = {
+  label: string;
+  kind: SeatTagKind;
+};
+/**
+ * 席位标签表：键是席位名（跟 Seat.name 全等），由调用方维护（游资昵称表是用户自己的配置，2026-11-30）。
+ * 件不内置任何昵称。
+ */
+export type SeatTagTable = Readonly<Record<string, SeatTag>>;
+export declare const SEAT_TAG_KINDS: readonly SeatTagKind[];
+/** 一个席位的标签：表里有就用表里的；没有而席位自带 tag 字符串的，当游资标签（旧写法，#110）；都没有是 null。 */
+export declare function seatTagOf(seat: Seat, table?: SeatTagTable): SeatTag | null;
+/** 两侧席位里出现过的类别与席位数，按 SEAT_TAG_KINDS 的固定次序；同一席位在两侧都上榜只算一次。 */
+export declare function seatTagKinds(seats: readonly Seat[], table?: SeatTagTable): {
+  kind: SeatTagKind;
+  count: number;
+}[];
+/**
+ * 某一类席位的净额：两侧上榜的该类席位去重后（同名只算一次），各自买入 − 卖出再相加；
+ * 没有该类席位、或该类席位净额全取不到，是 null。
+ */
+export declare function seatKindNet(seats: readonly Seat[], kind: SeatTagKind, table?: SeatTagTable): number | null;
+/** 金额的方向：正涨、负跌、零或取不到是 flat。 */
+export declare const amountTone: (value: number | null) => 'up' | 'down' | 'flat';
 export type CnSessionKey = 'auction' | 'morning' | 'afternoon';
 /** 一天里的交易时段，时刻是自 0 点起的分钟数。次序就是时间轴上的次序。 */
 export declare const CN_SESSIONS: readonly {
@@ -195,6 +245,12 @@ export type SeatTableLabels = {
   unavailable: string;
   /** 一张表的读屏名，例「买入前五席位」。 */
   tableAria: (title: string) => string;
+  /** 席位类别的名字；不给用简体中文默认。 */
+  tagKinds?: Record<SeatTagKind, string>;
+  /** 类别筛选芯片组的读屏名。 */
+  tagFilter?: string;
+  /** 筛中某类时表下多出的一行，例「游资净额」。 */
+  kindNet?: (kind: string) => string;
 };
 export type AuctionStepLabels = {
   region: string;
