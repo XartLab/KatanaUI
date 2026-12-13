@@ -10179,7 +10179,7 @@
       "name": "cn-breadth-dial",
       "type": "registry:component",
       "title": "Cn Breadth Dial",
-      "description": "上涨、平盘、下跌三段首尾相接铺满一个半圆（默认，96px 宽）或整环（shape=\"ring\"，96px 见方），上涨从起点（半圆左端、整环正上方）开始，中间大数是上涨占比（一位小数）。弧 7px 平头，段间 1° 的缝从段里扣、不挪段的起止；上涨 --pnl-up、下跌 --pnl-down（跟 data-updown 换红绿），平盘中性色，底轨是轨道色。showCounts 在下面写三个家数（带色点）。MarketPulse 的表盘就是它。功能取自复盘吧看盘工作台首屏（只看功能，#434），样子是我们的。行情面：数变了直接画新弧，不加动效。",
+      "description": "上涨、平盘、下跌三段首尾相接铺满一个半圆（默认，96px 宽）或整环（shape=\"ring\"，96px 见方），上涨从起点（半圆左端、整环正上方）开始，中间大数是上涨占比（一位小数）。弧 7px 平头，段间 1° 的缝从段里扣、不挪段的起止，非零的段最短画 1.5°（差额从最长段借，#452）；上涨 --pnl-up、下跌 --pnl-down（跟 data-updown 换红绿），平盘中性色，底轨是轨道色。showCounts 在下面写三个家数（带色点）。MarketPulse 的表盘就是它。功能取自复盘吧看盘工作台首屏（只看功能，#434），样子是我们的。行情面：数变了直接画新弧，不加动效。",
       "registryDependencies": [
         "@katana/cn",
         "@katana/cn-breadth-model",
@@ -10198,7 +10198,7 @@
       "name": "cn-breadth-model",
       "type": "registry:lib",
       "title": "Cn Breadth Model",
-      "description": "上涨、平盘、下跌三段首尾相接铺满一个半圆（默认，96px 宽）或整环（shape=\"ring\"，96px 见方），上涨从起点（半圆左端、整环正上方）开始，中间大数是上涨占比（一位小数）。弧 7px 平头，段间 1° 的缝从段里扣、不挪段的起止；上涨 --pnl-up、下跌 --pnl-down（跟 data-updown 换红绿），平盘中性色，底轨是轨道色。showCounts 在下面写三个家数（带色点）。MarketPulse 的表盘就是它。功能取自复盘吧看盘工作台首屏（只看功能，#434），样子是我们的。行情面：数变了直接画新弧，不加动效。",
+      "description": "上涨、平盘、下跌三段首尾相接铺满一个半圆（默认，96px 宽）或整环（shape=\"ring\"，96px 见方），上涨从起点（半圆左端、整环正上方）开始，中间大数是上涨占比（一位小数）。弧 7px 平头，段间 1° 的缝从段里扣、不挪段的起止，非零的段最短画 1.5°（差额从最长段借，#452）；上涨 --pnl-up、下跌 --pnl-down（跟 data-updown 换红绿），平盘中性色，底轨是轨道色。showCounts 在下面写三个家数（带色点）。MarketPulse 的表盘就是它。功能取自复盘吧看盘工作台首屏（只看功能，#434），样子是我们的。行情面：数变了直接画新弧，不加动效。",
       "registryDependencies": [
         "@katana/cn-value"
       ],

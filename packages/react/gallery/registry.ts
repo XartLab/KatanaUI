@@ -12533,7 +12533,8 @@ export const PAGES: readonly DocPage[] = [
       },
     ],
     states: [
-      '催化有内容：一行省略号；悬停或聚焦 300ms 出悬停卡（#434）：全文、来源（ThemeCatalyst.href 给了就是新标签页打开的链接）与时刻（time）；读屏在原位就读到全文与来源。没有：写「—」，悬停写原因。',
+      '催化有内容：一行省略号；悬停或聚焦 300ms 出悬停卡（#434）：全文、来源与时刻（time）；读屏在原位就读到全文与来源。没有：写「—」，悬停写原因。',
+      '催化给了 source 与 href：催化行后面常驻来源名链接（新标签页打开，#452），Tab 与触屏直接点到，不靠悬停卡；悬停卡里的来源也是这个链接。只给 source：没有链接，来源名进读屏。',
       '涨停家数取不到（null）：胶囊与卡脚写「—」，不写 0。',
       '最高板不到两板：不画「n板」胶囊。',
       '没有成员：写「暂无涨停成员」。',
@@ -13225,7 +13226,7 @@ export const PAGES: readonly DocPage[] = [
     cardHeight: 170,
     title: 'BreadthDial 上涨占比表盘',
     summary:
-      '上涨、平盘、下跌三段首尾相接铺满一个半圆（默认，96px 宽）或整环（shape="ring"，96px 见方），上涨从起点（半圆左端、整环正上方）开始，中间大数是上涨占比（一位小数）。弧 7px 平头，段间 1° 的缝从段里扣、不挪段的起止；上涨 --pnl-up、下跌 --pnl-down（跟 data-updown 换红绿），平盘中性色，底轨是轨道色。showCounts 在下面写三个家数（带色点）。MarketPulse 的表盘就是它。功能取自复盘吧看盘工作台首屏（只看功能，#434），样子是我们的。行情面：数变了直接画新弧，不加动效。',
+      '上涨、平盘、下跌三段首尾相接铺满一个半圆（默认，96px 宽）或整环（shape="ring"，96px 见方），上涨从起点（半圆左端、整环正上方）开始，中间大数是上涨占比（一位小数）。弧 7px 平头，段间 1° 的缝从段里扣、不挪段的起止，非零的段最短画 1.5°（差额从最长段借，#452）；上涨 --pnl-up、下跌 --pnl-down（跟 data-updown 换红绿），平盘中性色，底轨是轨道色。showCounts 在下面写三个家数（带色点）。MarketPulse 的表盘就是它。功能取自复盘吧看盘工作台首屏（只看功能，#434），样子是我们的。行情面：数变了直接画新弧，不加动效。',
     exports: ['BreadthDial', 'breadthSegments', 'breadthArc', 'breadthPoint', 'breadthPercent', 'BREADTH_ORDER'],
     propParts: [
       { part: 'BreadthDial', note: '渲染一个 div（role=img），读屏名是占比与三个家数。' },
@@ -13328,7 +13329,7 @@ export const PAGES: readonly DocPage[] = [
     propParts: [
       {
         part: 'TurnoverForecast',
-        note: 'today、yesterdaySameTime、yesterdayTotal（元）、time（「10:42」）、minElapsed（时间比法至少走过几分钟，默认 5）。',
+        note: 'today、yesterdaySameTime、yesterdayTotal（元）、time（「10:42」）、minElapsed（至少走过几个交易分钟才出预测，默认 5，同时约束同时刻比法与时间比法；不传 time 时不知道走了多久，不判这道门槛：昨日同时刻与昨日全天有效就照旧按同时刻比出数，没有昨日数不出）。',
       },
       {
         part: 'TurnoverForecastPoint',
@@ -13342,7 +13343,9 @@ export const PAGES: readonly DocPage[] = [
     ],
     states: [
       '传 series 后只读外部预测。空数组或预测缺失写 —，null 断线。拖动锁定时刻，追加数据仍停在原时刻。双击或点回到最新恢复跟随。',
-      '没有昨日数：时间比法，脚注写「按时间比例外推（早盘偏高）」；不到 5 个交易分钟不外推。',
+      '没有昨日数：时间比法，脚注写「按时间比例外推（早盘偏高）」。',
+      '开盘头 minElapsed（默认 5）个交易分钟：两种算法都不出预测，写「—」，脚注「暂无数据」；比与差照算（#452）。',
+      '不传 time：只能用同时刻比法，昨日数有效就出预测，脚注不写「截至」；没有昨日数写「—」（#455）。',
       '开盘前：没有预测，写「—」；比与差照算（昨同刻是 0 时比写「—」）。',
       '昨日同一时刻比昨日全天还大（数据错了）：不外推。',
       '今日取不到：全写「—」，脚注「暂无数据」。',
