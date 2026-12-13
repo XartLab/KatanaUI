@@ -202,6 +202,8 @@ const framed: Record<string, (clock: FrameClock) => Promise<void> | void> = {
     clock.runToIdle()
   },
 }
+// 由动效驱动层的统一时钟推的件：定格（freezeMotion）后走这么多帧（60 帧 = 1 秒）再截，每次都是同一帧。
+const clockStepped: Record<string, number> = { 'dot-field': 60, 'grid-loader': 30 }
 // 灯随 setInterval 变（SwitchboardCard，每 200ms 一跳，种子固定）：假的 setInterval 走 8 跳（1.6s），之后不再跳（withFakeIntervals，出错也会换回只假 Date）。
 const SWITCHBOARD_TICKS = 8
 
@@ -227,12 +229,14 @@ for (const theme of ['graphite', 'console'] as const) {
           if (wait) await new Promise((r) => setTimeout(r, settle[name] ?? 250)) // let measuring / enter transitions finish
         }
         const drive = framed[name]
-        // 点阵场由动效驱动层的统一时钟推（#303）：定格后走 60 帧（1 秒）再截，不靠假的 requestAnimationFrame。
-        if (name === 'dot-field') {
+        // 点阵场由动效驱动层的统一时钟推（#303）：定格后走固定帧数再截，不靠假的 requestAnimationFrame。
+        // 转圈（grid-loader）是 motion 的无限循环，真时钟下截到哪一帧看运气（#255），也走这条路。
+        const steps = clockStepped[name]
+        if (steps !== undefined) {
           freezeMotion()
           try {
             await render()
-            for (let i = 0; i < 60; i++) stepMotion(1000 / 60)
+            for (let i = 0; i < steps; i++) stepMotion(1000 / 60)
             await settled()
             await expect(page.getByTestId('frame')).toMatchScreenshot(`${theme}-katana-${name}`)
           } finally {
