@@ -88,8 +88,8 @@ type ThemeCatalyst = {
   /** Where it came from (outlet or notice name). 来源名。 */
   source?: string;
   /**
-   * Link of the source; the source in the hover card becomes a link opening in a new tab.
-   * 来源链接；给了悬停卡里的来源是链接（新标签页打开）。#434
+   * Link of the source; the source name is shown as a link beside the catalyst line (reachable by keyboard and touch) and in the hover card, opening in a new tab.
+   * 来源链接；给了催化行旁就多一个来源名链接（键盘与触屏能点到），悬停卡里的来源也是链接（新标签页打开）。#434
    */
   href?: string;
   /**
@@ -473,8 +473,8 @@ type TurnoverForecastInput = {
    */
   time?: string | null;
   /**
-   * Trading minutes that must have passed before the elapsed-time projection is used; 5 by default.
-   * 时间比法至少要走过几个交易分钟；默认 5，太早的外推没有意义。
+   * Trading minutes that must have passed before any projection (same-time or elapsed) is given; 5 by default.
+   * 至少要走过几个交易分钟才出预测（两种算法都算）；默认 5，太早的外推没有意义。
    */
   minElapsed?: number;
 };
@@ -515,12 +515,14 @@ type AuctionTier = {
  * tiers 不必排好序，这里按 min 从高到低看。纯函数。
  */
 export declare function auctionTierOf(score: number | null | undefined, tiers: readonly AuctionTier[]): string | null;
+/** 没落进任何一档的行（tierOf 返回 null）在筛选里用的档名，对应 AuctionTierFilter 的 none 药丸。 */
+export declare const AUCTION_TIER_NONE = "none";
 /** 每档几只（按 tiers 的次序），外加没落进任何一档的只数。调用方已给档位的行用 tierOf 取，不给就按分数分。纯函数。 */
 export declare function auctionTierCounts<Row>(rows: readonly Row[], tiers: readonly AuctionTier[], tierOf: (row: Row) => string | null): {
   counts: Record<string, number>;
   none: number;
 };
-/** 按选中的档筛：一个都没选是全部。保持原次序。纯函数。 */
+/** 按选中的档筛：一个都没选是全部；选了 none（AUCTION_TIER_NONE）就含没落档的行（tierOf 返回 null）。保持原次序。纯函数。 */
 export declare function filterByTier<Row>(rows: readonly Row[], picked: readonly string[], tierOf: (row: Row) => string | null): Row[];
 /** 第几档的强度（1 到 n，最高档是 n），给档位药丸前面的强度格用；找不到是 0。纯函数。 */
 export declare function auctionTierLevel(key: string | null, tiers: readonly AuctionTier[]): number;
@@ -558,7 +560,6 @@ type AuctionTierFilterProps = {
   /** Extra class names. */
   className?: string;
 };
-export declare const AUCTION_TIER_NONE = "none";
 export declare function AuctionTierFilter({ tiers, counts, none, value, onValueChange, labels, className }: AuctionTierFilterProps): import("react").JSX.Element;
 type TimelineItem = {
   /** Stock code, unique within the timeline. */

@@ -28,7 +28,7 @@
     },
     "AUCTION_TIER_NONE": {
       "kind": "value",
-      "source": "src/cn/auction-tier-filter.tsx",
+      "source": "src/cn/auction-tier-model.ts",
       "props": []
     },
     "AUCTION_TO": {
@@ -77158,7 +77158,7 @@
           "name": "href",
           "type": "string",
           "required": false,
-          "description": "Link of the source; the source in the hover card becomes a link opening in a new tab."
+          "description": "Link of the source; the source name is shown as a link beside the catalyst line (reachable by keyboard and touch) and in the hover card, opening in a new tab."
         },
         {
           "name": "time",
@@ -81031,7 +81031,7 @@
           "name": "minElapsed",
           "type": "number",
           "required": false,
-          "description": "Trading minutes that must have passed before the elapsed-time projection is used; 5 by default."
+          "description": "Trading minutes that must have passed before any projection (same-time or elapsed) is given; 5 by default."
         },
         {
           "name": "labels",
@@ -81080,7 +81080,7 @@
           "name": "minElapsed",
           "type": "number",
           "required": false,
-          "description": "Trading minutes that must have passed before the elapsed-time projection is used; 5 by default."
+          "description": "Trading minutes that must have passed before any projection (same-time or elapsed) is given; 5 by default."
         }
       ]
     },
@@ -81176,7 +81176,7 @@
           "name": "minElapsed",
           "type": "number",
           "required": false,
-          "description": "Trading minutes that must have passed before the elapsed-time projection is used; 5 by default."
+          "description": "Trading minutes that must have passed before any projection (same-time or elapsed) is given; 5 by default."
         },
         {
           "name": "labels",
@@ -90218,7 +90218,7 @@
           "name": "minElapsed",
           "type": "number",
           "required": false,
-          "description": "Trading minutes that must have passed before the elapsed-time projection is used; 5 by default."
+          "description": "Trading minutes that must have passed before any projection (same-time or elapsed) is given; 5 by default."
         }
       ]
     },
