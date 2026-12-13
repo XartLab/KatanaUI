@@ -11,9 +11,9 @@ const TAGS: SeatTagTable = {
 }
 const BUY: Seat[] = [
   { name: '营业部甲', buy: 1.2e8, sell: 2e6 },
-  { name: '机构专用', buy: 9e7, sell: 1e6 },
+  { name: '机构专用', buy: 9.52e7, sell: 0 },
 ]
-const SELL: Seat[] = [{ name: '营业部乙', buy: 1e6, sell: 5e7 }]
+const SELL: Seat[] = [{ name: '机构专用', buy: 0, sell: 1.082e8 }]
 
 const net = (name: string) =>
   [...document.querySelectorAll('[data-slot="seat-row"]')]
@@ -24,12 +24,13 @@ describe('SeatTable 类别筛', () => {
   test('筛中机构：别的行净额退灰，机构行保持涨跌色；再点取消', async () => {
     await mount(<SeatTable buy={BUY} sell={SELL} tags={TAGS} />)
     const before = getComputedStyle(net('营业部甲')).color
-    await page.getByRole('button', { name: /机构/ }).click()
+    await page.getByRole('button', { name: /机构\s*2/ }).click()
     const dimmed = getComputedStyle(net('营业部甲')).color
     const kept = getComputedStyle(net('机构专用')).color
     expect(dimmed).not.toBe(before)
     expect(kept).toBe(before) // 两行净额都为正，没退灰的应同色
     await expect.element(page.getByText('机构净额')).toBeVisible()
+    await expect.element(page.getByText('-1,300万')).toBeVisible()
     await page.getByRole('button', { name: /机构/ }).click()
     expect(getComputedStyle(net('营业部甲')).color).toBe(before)
     expect(document.querySelector('[data-slot="seat-kind-net"]')).toBeNull()

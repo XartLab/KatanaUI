@@ -1,5 +1,7 @@
 // 自动生成（scripts/api-report.mjs）：公开接口快照，不手改。接口变了跑 pnpm api 更新，并在 CHANGELOG 写给用户看的说明。
 export type Seat = {
+  /** 跨榜重复展示同一份记录时传相同 ID。省略时只合并同一对象，显示名不标识席位。 */
+  id?: string;
   /** Seat name (a brokerage branch or the institutional seat). */
   name: string;
   /**
@@ -43,7 +45,7 @@ export declare function seatTagKinds(seats: readonly Seat[], table?: SeatTagTabl
   count: number;
 }[];
 /**
- * 某一类席位的净额：两侧上榜的该类席位去重后（同名只算一次），各自买入 − 卖出再相加；
+ * 某一类席位的净额：相同 ID（未传时为同一对象）只取第一条，各自买入 − 卖出再相加；
  * 没有该类席位、或该类席位净额全取不到，是 null。
  */
 export declare function seatKindNet(seats: readonly Seat[], kind: SeatTagKind, table?: SeatTagTable): number | null;

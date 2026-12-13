@@ -2,6 +2,8 @@
 // 龙虎榜席位（SeatTable，#110）的纯函数：取前几名、算净额、算合计。金额单位是元，取不到是 null，不写 0。
 
 export type Seat = {
+  /** 跨榜重复展示同一份记录时传相同 ID。省略时只合并同一对象，显示名不标识席位。 */
+  id?: string
   /** Seat name (a brokerage branch or the institutional seat). */
   name: string
   /**
@@ -73,25 +75,35 @@ export function seatTagOf(seat: Seat, table?: SeatTagTable): SeatTag | null {
 
 /** 两侧席位里出现过的类别与席位数，按 SEAT_TAG_KINDS 的固定次序；同一席位在两侧都上榜只算一次。 */
 export function seatTagKinds(seats: readonly Seat[], table?: SeatTagTable): { kind: SeatTagKind; count: number }[] {
-  const byKind = new Map<SeatTagKind, Set<string>>()
+  const byKind = new Map<SeatTagKind, Set<string | Seat>>()
   for (const seat of seats) {
     const tag = seatTagOf(seat, table)
     if (!tag) continue
-    const names = byKind.get(tag.kind) ?? new Set<string>()
-    names.add(seat.name)
-    byKind.set(tag.kind, names)
+    let ids = byKind.get(tag.kind)
+    if (!ids) {
+      ids = new Set()
+      byKind.set(tag.kind, ids)
+    }
+    ids.add(seat.id ?? seat)
   }
   return SEAT_TAG_KINDS.filter((kind) => byKind.has(kind)).map((kind) => ({ kind, count: byKind.get(kind)!.size }))
 }
 
 /**
- * 某一类席位的净额：两侧上榜的该类席位去重后（同名只算一次），各自买入 − 卖出再相加；
+ * 某一类席位的净额：相同 ID（未传时为同一对象）只取第一条，各自买入 − 卖出再相加；
  * 没有该类席位、或该类席位净额全取不到，是 null。
  */
 export function seatKindNet(seats: readonly Seat[], kind: SeatTagKind, table?: SeatTagTable): number | null {
-  const seen = new Map<string, Seat>()
-  for (const seat of seats) if (seatTagOf(seat, table)?.kind === kind && !seen.has(seat.name)) seen.set(seat.name, seat)
-  return seatTotal([...seen.values()], 'net')
+  const seen = new Set<string | Seat>()
+  let total: number | null = null
+  for (const seat of seats) {
+    const id = seat.id ?? seat
+    if (seen.has(id) || seatTagOf(seat, table)?.kind !== kind) continue
+    seen.add(id)
+    const net = seatNet(seat)
+    if (net !== null) total = (total ?? 0) + net
+  }
+  return total
 }
 
 /** 金额的方向：正涨、负跌、零或取不到是 flat。 */
