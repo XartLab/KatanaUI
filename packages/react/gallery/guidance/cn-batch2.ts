@@ -80,7 +80,7 @@ const cnBatch2: GuidanceMap = {
       '类型筛选是一组 aria-pressed 的按钮；类型胶囊上有字，不只靠颜色。',
       '「只看当前品种」是带 label 的勾选框，Space 切换；勾上后顶上的总条数跟着变。',
       '给了 onSelect 行是 button，读屏名写时间、名称、类型与数值；联动那一行标 aria-pressed。',
-      '新行淡入的动画在 prefers-reduced-motion 下不播，列表不使用 aria-live（高频更新会吵）。',
+      '新行淡入的动画在减少动态效果（MotionPreference 开到 reduce 或 system）下不播，列表不使用 aria-live（高频更新会吵）。',
     ],
   },
 }

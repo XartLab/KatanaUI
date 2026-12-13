@@ -57,7 +57,7 @@ export function DotFieldUsage() {
 
 - 默认 4px 方点、6px 点距（点阵签名）；不亮的点留 12% 不透明度，像熄灭的 LED（ghost=0 不画）。
 - 换图案时按 morph 换场 0.56 秒：wave（默认，从中间往外）、implode、sweep、dissolve、flow、none；enter 进场、active=false 退成全暗。
-- prefers-reduced-motion：每个图案停在最能读出意思的一帧；进度、电平、文字照常跟着变。
+- 减少动态效果（MotionPreference 开到 reduce 或 system）：每个图案停在最能读出意思的一帧；进度、电平、文字照常跟着变。
 - paused：停在当前一帧。
 - 文字放得下就居中不动，放不下从右往左滚（每秒 8 格）。
 - done 画勾后停住；error 画叉、左右抖约 0.4 秒后停住。
