@@ -29,18 +29,15 @@ const settle = () => new Promise((resolve) => requestAnimationFrame(() => reques
 const scrollRegion = () => document.querySelector<HTMLElement>('.k-grid-scroll')!
 
 describe('DataGrid 滚动区的键盘可达（#368）', () => {
-  test.each([true, false])(
-    'interactive=%s：能滚、没有排序钮，axe 不报 scrollable-region-focusable',
-    async (interactive) => {
-      await mount(frame(interactive))
-      await settle()
-      expect(scrollRegion().scrollHeight).toBeGreaterThan(scrollRegion().clientHeight)
-      const result = await axe.run(document.body, {
-        runOnly: ['scrollable-region-focusable', 'aria-required-children'],
-      })
-      expect(result.violations.map((v) => v.id)).toEqual([])
-    },
-  )
+  const axeClean = async (interactive: boolean) => {
+    await mount(frame(interactive))
+    await settle()
+    expect(scrollRegion().scrollHeight).toBeGreaterThan(scrollRegion().clientHeight)
+    const result = await axe.run(document.body, { runOnly: ['scrollable-region-focusable', 'aria-required-children'] })
+    expect(result.violations.map((v) => v.id)).toEqual([])
+  }
+  test('可交互：能滚、没有排序钮，axe 不报 scrollable-region-focusable', () => axeClean(true))
+  test('只读：能滚，axe 不报 scrollable-region-focusable', () => axeClean(false))
 
   test('点一行，焦点在 grid 上；方向键往下，滚动区真的滚了', async () => {
     await mount(frame(true))
