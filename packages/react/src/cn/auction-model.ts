@@ -117,3 +117,33 @@ export function auctionSummary(steps: readonly AuctionStepPoint[], prevClose?: n
   const tone = change === null || change === 0 ? 'flat' : change > 0 ? 'up' : 'down'
   return { last: last.price, change, volume: last.volume, tone }
 }
+
+/**
+ * 迷你台阶的采样（#434）：一格表格只有几十个像素，逐笔（约 3 秒一个点）的竞价有两百个点，画不下也没必要。
+ * 按横向像素分桶，每个桶留首、最低、最高、末四个点（按时刻次序、去重），台阶的起点、终点与每个像素里的极值都还在。
+ * 点数不多于 2 × columns 时原样返回。纯函数。
+ */
+export function sampleSteps(steps: readonly AuctionStepPoint[], columns: number): AuctionStepPoint[] {
+  const cols = Math.max(1, Math.floor(columns))
+  if (steps.length <= cols * 2) return [...steps]
+  const buckets = new Map<number, AuctionStepPoint[]>()
+  for (const step of steps) {
+    const key = Math.min(cols - 1, Math.floor(step.x * cols))
+    const list = buckets.get(key)
+    if (list) list.push(step)
+    else buckets.set(key, [step])
+  }
+  const out: AuctionStepPoint[] = []
+  for (const key of [...buckets.keys()].sort((a, b) => a - b)) {
+    const list = buckets.get(key)!
+    let lo = list[0]!
+    let hi = list[0]!
+    for (const step of list) {
+      if (step.price < lo.price) lo = step
+      if (step.price > hi.price) hi = step
+    }
+    const keep = new Set([list[0]!, lo, hi, list[list.length - 1]!])
+    for (const step of list) if (keep.has(step)) out.push(step)
+  }
+  return out
+}

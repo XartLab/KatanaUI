@@ -7,6 +7,17 @@
 
 ## [Unreleased]
 
+### Added
+
+- **A 股首屏与竞价件（#434）：上涨占比表盘 `BreadthDial`、涨停瀑布图 `LimitUpWaterfall`、预测成交读数 `TurnoverForecast`、竞价评分分档 `AuctionTierFilter`，都从 `@katana-ui/react/cn` 出。** `BreadthDial` 把上涨、平盘、下跌三段铺满半圆或整环，中间写上涨占比；`LimitUpWaterfall` 按分钟累计在板家数，封板往上、炸板往下落，`activeMinute` 跟 `LimitUpTimeline`（新加的同名 prop 与 `onActiveMinuteChange`）联动高亮同一分钟；`TurnoverForecast` 写两市成交额对昨日同一时刻的比与全天预测（有昨日数按同时刻比外推，没有退到按时间比例，件上写明用的哪种）；`AuctionTierFilter` 是按调用方给的档位与分数分档的药丸，配纯函数 `auctionTierOf`、`auctionTierCounts`、`filterByTier`。另有纯函数 `breadthSegments`、`limitUpWaterfall`、`turnoverForecast`、`sampleSteps`，口径都有性质测试。
+- **`ThemeCard` 的催化悬停换成悬停卡，`ThemeCatalyst` 加 `href` 与 `time`。** 悬停或聚焦催化一行出卡片：全文、来源（给了 `href` 就是新标签页打开的链接）与时刻；读屏在原位就读到全文与来源。不用改调用。
+- **`ChipGroup` 的 `ChipItem` 加 `lead`：标签前的小记号（强度格、色点），读屏不读。**
+
+### Changed
+
+- **`MarketPulse` 的表盘画三段。** 原来只画上涨一段，现在上涨、平盘、下跌铺满半圆（就是 `BreadthDial`），中间照旧写上涨占比；读屏名多了三个家数（`PulseLabels` 新加可选的 `breadthAria`，不给用 `shareAria`）。不用改调用。
+- **`DataGrid` 的 `auctionStep` 列与 `AuctionStepSpark` 按像素采样逐笔数据。** 两百个点的竞价在 64px 里不再挤成一团：每个像素留首、最低、最高、末四个点，起点、终点与极值都在。不用改调用。
+
 ### Fixed
 
 - **`ChipGroup` 超长标签不再撑出一排、被裁掉。** 芯片最宽 16em（12px 字约 16 个汉字），也不超过一排的宽；超出的字用省略号截断，命中数不缩，悬停的 `title` 与读屏名都是全名。要换上限，在 `.k-chips` 或祖先上写 `--k-chip-max-width`。短标签不变，不用改调用。

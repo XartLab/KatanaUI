@@ -385,6 +385,12 @@ import {
 import { AuctionBarCellDemo, RangeScrubberDemo, ThresholdGapDemo } from './pages/cn-batch3.tsx'
 import { GroupedTableDemo, IntradaySeriesDemo, MatrixHeatDemo, PercentileBandDemo } from './pages/cn-batch4.tsx'
 import {
+  AuctionTierFilterDemo,
+  BreadthDialDemo,
+  LimitUpWaterfallDemo,
+  TurnoverForecastDemo,
+} from './pages/cn-first-screen.tsx'
+import {
   CalendarDemo,
   CardDemo,
   LinkDemo,
@@ -540,6 +546,10 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
   'auction-bar-cell': AuctionBarCellDemo,
   'threshold-gap': ThresholdGapDemo,
   'intraday-series': IntradaySeriesDemo,
+  'breadth-dial': BreadthDialDemo,
+  'limit-up-waterfall': LimitUpWaterfallDemo,
+  'turnover-forecast': TurnoverForecastDemo,
+  'auction-tier-filter': AuctionTierFilterDemo,
   'grouped-table': GroupedTableDemo,
   'matrix-heat': MatrixHeatDemo,
   'percentile-band': PercentileBandDemo,

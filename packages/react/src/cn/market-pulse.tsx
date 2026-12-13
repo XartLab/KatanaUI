@@ -3,10 +3,12 @@ import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { cn } from '../lib/cn.ts'
 import { Popover, PopoverContent, PopoverTrigger } from '../primitives/popover.tsx'
 import { DistributionBars, type DistributionBarsProps } from '../quant/distribution-bars.tsx'
+import { BreadthDial } from './breadth-dial.tsx'
 import { formatCnAmount } from './format.ts'
 import { cnLabelsZh, type PulseLabels } from './labels.ts'
 import { DASH, readCnValue, type CnValue } from './value.ts'
 
+// #434：表盘换成 BreadthDial：上涨、平盘、下跌三段铺满半圆（原来只画上涨一段），中间照旧是上涨占比。
 // 市场全景条（#110，信息结构取自复盘吧看盘工作台的首屏，样子是 Graphite 的）：一行横条，从左到右是上涨占比半圆表盘、五个大数（上涨 / 下跌 / 涨停 / 跌停 / 平盘）、
 // 大数下面两行小字读数（涨停池、昨日口径、成交额与资金），最右嵌一块涨跌分布柱（DistributionBars）。高度不超过 3 行读数：小字读数最多两行，放不下的收进行尾「+n」（点开浮层看全部）；容器窄于 900px 时分布柱移到第二行最右，窄于 520px 时表盘收起。
 // 涨红跌绿沿用 data-updown，件里不写死颜色。取不到的数写「—」，原因放悬停，不写 0。文字走 labels（默认简体中文），不带数据源。
@@ -127,7 +129,6 @@ export function MarketPulse({
   className,
 }: MarketPulseProps) {
   const ratio = share === undefined ? pulseShare(counts) : share
-  const percent = ratio === null ? DASH : `${(ratio * 100).toFixed(1)}%`
   const box = useRef<HTMLDivElement>(null)
   const [hidden, setHidden] = useState<readonly string[]>([])
 
@@ -233,14 +234,16 @@ export function MarketPulse({
   return (
     <div className={cn('k-pulse', className)} data-slot="market-pulse" role="group" aria-label={labels.region}>
       <div className="k-pulse-dial" data-slot="pulse-dial" data-unavailable={ratio === null ? 'true' : undefined}>
-        <svg viewBox="0 0 100 54" role="img" aria-label={labels.shareAria(percent)}>
-          <path className="k-pulse-dial-track" d={`M ${CX - R} ${CY} A ${R} ${R} 0 0 1 ${CX + R} ${CY}`} />
-          {ratio !== null && ratio > 0 && <path className="k-pulse-dial-fill" d={dialArc(ratio)} />}
-        </svg>
-        <b className="k-pulse-share" title={ratio === null ? labels.unavailable : undefined}>
-          {percent}
-        </b>
-        <span className="k-pulse-dial-caption">{labels.shareCaption}</span>
+        <BreadthDial
+          counts={{ rising: counts.rising, flat: counts.flat, falling: counts.falling }}
+          share={ratio}
+          labels={{
+            caption: labels.shareCaption,
+            counts: { rising: labels.counts.rising, flat: labels.counts.flat, falling: labels.counts.falling },
+            aria: labels.breadthAria ?? ((value) => labels.shareAria(value)),
+            unavailable: labels.unavailable,
+          }}
+        />
       </div>
       <div className="k-pulse-main">
         <dl className="k-pulse-counts">

@@ -29,7 +29,7 @@
   cursor: pointer;
   /* 过渡与按下（下沉 2px、顶边高光消失）在共用的 theme/press.css（芯片带 k-press 类）。 */
 }
-.k-chip > span:first-child {
+.k-chip > .k-chip-label {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -53,6 +53,11 @@
 .k-chip-clear:focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
+}
+.k-chip-lead {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
 }
 .k-chip-count {
   flex: none;
