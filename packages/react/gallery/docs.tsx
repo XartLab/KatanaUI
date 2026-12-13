@@ -317,7 +317,7 @@ const pageNavItem = (item: DocPage) => {
 /** 跟基础分节同 id 的组件组（decisions：基础那三页选法 + 组件组里的 emphasis-guide）并进那一节，目录里只出一个「设计决策」，组 id 不重复。 */
 const isFoundationSection = (id: string) => FOUNDATION_SECTIONS.some((section) => section.id === id)
 
-const navGroups: readonly SideNavGroup[] = [
+export const navGroups: readonly SideNavGroup[] = [
   ...FOUNDATION_SECTIONS.map((section) => ({
     id: section.id,
     title: section.title,
