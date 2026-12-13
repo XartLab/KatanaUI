@@ -54,7 +54,7 @@
 
 ### seatTagKinds(seats, tags)
 
-纯函数：出现过的类别与席位数，固定次序，同名两侧上榜只算一次。
+按固定次序列出类别与席位数。相同 id 或未传 id 的同一对象只计一次。
 
 ### seatKindNet(seats, kind, tags)
 

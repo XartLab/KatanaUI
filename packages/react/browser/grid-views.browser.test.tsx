@@ -23,17 +23,19 @@ const ROWS: Row[] = [
 const columns: GridColumn<Row>[] = [
   { id: 'name', type: 'text', value: (row) => row.name },
   { id: 'change', type: 'change', value: (row) => row.change },
+  { id: 'code', type: 'text', value: (row) => row.code },
 ]
 const layout: GridColumnLayout[] = [
   { id: 'name', label: '名称', width: 120, visible: true },
   { id: 'change', label: '涨跌幅', width: 80, visible: true },
+  { id: 'code', label: '代码', width: 120, visible: true },
 ]
 
-function Harness({ selectable = true }: { selectable?: boolean }) {
+function Harness({ selectable = true, removable = true, responsive = false } = {}) {
   const [sort, setSort] = useState<SortSpec | null>({ id: 'change', desc: true })
   const [opened, setOpened] = useState<string | null>(null)
   return (
-    <div style={{ width: 640 }}>
+    <div data-testid="host" style={{ width: responsive ? 300 : 640 }}>
       <DataGrid
         columns={columns}
         layout={layout}
@@ -41,6 +43,9 @@ function Harness({ selectable = true }: { selectable?: boolean }) {
         rowId={(row) => row.code}
         label="选股结果"
         sort={sort}
+        sortRemovable={removable}
+        collapseColumns={responsive}
+        defaultView={responsive ? 'cards' : 'table'}
         onSortChange={setSort}
         onOpen={(row) => setOpened(row.code)}
         selectable={selectable}
@@ -71,6 +76,39 @@ const cardCodes = () =>
 const bg = (el: Element) => getComputedStyle(el).backgroundColor
 
 describe('DataGrid 卡片视图', () => {
+  test('卡片首开和再次切回表格后，列随容器收放', async () => {
+    await mount(<Harness responsive />)
+    const host = document.querySelector<HTMLElement>('[data-testid="host"]')!
+    const count = () => host.querySelectorAll('[role="columnheader"][data-col]').length
+    await page.getByRole('button', { name: '表格' }).click()
+    await expect.poll(count).toBe(2)
+    host.style.width = '640px'
+    await expect.poll(count).toBe(3)
+    await page.getByRole('button', { name: '卡片' }).click()
+    await page.getByRole('button', { name: '表格' }).click()
+    host.style.width = '300px'
+    await expect.poll(count).toBe(2)
+  })
+
+  test('禁止取消排序时只能换列，换列后仍能调整方向', async () => {
+    await mount(<Harness removable={false} />)
+    await page.getByRole('button', { name: '卡片' }).click()
+    await page.getByRole('combobox', { name: '排序' }).click()
+    await expect.element(page.getByRole('option', { name: '名称' })).toBeVisible()
+    expect(page.getByRole('option', { name: 'Unsorted' }).all()).toHaveLength(0)
+    await page.getByRole('option', { name: '名称' }).click()
+    await page.getByRole('button', { name: '升序' }).click()
+    await expect.element(page.getByRole('button', { name: '降序' })).toBeEnabled()
+  })
+
+  test('默认允许在卡片菜单取消排序，恢复输入顺序', async () => {
+    await mount(<Harness />)
+    await page.getByRole('button', { name: '卡片' }).click()
+    await page.getByRole('combobox', { name: '排序' }).click()
+    await page.getByRole('option', { name: 'Unsorted' }).click()
+    expect(cardCodes()).toEqual(ROWS.map((row) => row.code))
+  })
+
   test('表格里选的行，切到卡片还是选中，底色跟没选的不同', async () => {
     await mount(<Harness />)
     await page.getByRole('row', { name: /示例乙/ }).click()

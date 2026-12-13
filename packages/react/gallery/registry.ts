@@ -12699,7 +12699,7 @@ export const PAGES: readonly DocPage[] = [
         part: 'seatTagOf(seat, tags)',
         note: '纯函数（#435）：席位的标签，表里优先，其次席位自带的 tag 当游资；都没有 null。',
       },
-      { part: 'seatTagKinds(seats, tags)', note: '纯函数：出现过的类别与席位数，固定次序，同名两侧上榜只算一次。' },
+      { part: 'seatTagKinds(seats, tags)', note: '按固定次序列出类别与席位数。相同 id 或未传 id 的同一对象只计一次。' },
       { part: 'seatKindNet(seats, kind, tags)', note: '纯函数：某类席位去重后净额之和，全取不到 null。' },
       { part: 'SEAT_TAG_KINDS', note: '类别的固定次序：游资、机构、北向、量化、其他。' },
     ],

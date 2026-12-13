@@ -54,13 +54,16 @@ const SEAT_TAGS: SeatTagTable = {
 }
 // 最坏情况：超长营业部名与昵称、金额全缺、同一席位两侧都上榜、只有一类标签。
 const WORST_BUY: readonly Seat[] = [
-  { name: '示例证券股份有限公司示例省示例市示例区示例大道第一千零一号营业部', buy: 9.99e9, sell: 9.98e9 },
+  {
+    id: 'branch-1001',
+    name: '示例证券股份有限公司示例省示例市示例区示例大道第一千零一号营业部',
+    buy: 9.99e9,
+    sell: 9.98e9,
+  },
   { name: '示例营业部 · 金额都取不到', buy: null, sell: null },
   { name: '机构专用', buy: 0, sell: 0 },
 ]
-const WORST_SELL: readonly Seat[] = [
-  { name: '示例证券股份有限公司示例省示例市示例区示例大道第一千零一号营业部', buy: 9.99e9, sell: 9.98e9 },
-]
+const WORST_SELL: readonly Seat[] = [{ ...WORST_BUY[0]! }]
 const WORST_TAGS: SeatTagTable = {
   示例证券股份有限公司示例省示例市示例区示例大道第一千零一号营业部: {
     label: '一个非常非常长的示例游资昵称',

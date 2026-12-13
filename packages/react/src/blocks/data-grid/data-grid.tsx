@@ -711,6 +711,7 @@ export function DataGrid<Row extends object>({
   const [heldSelection, setHeldSelection] = useState<ReadonlySet<string>>(selection.selected)
   if (selection.selected.size > 0 && heldSelection !== selection.selected) setHeldSelection(selection.selected)
   const [scrollWidth, setScrollWidth] = useState(0)
+  // 卡片视图卸载表格。切回来时所有观察器都要绑定到新节点。
   useLayoutEffect(() => {
     const node = scroller.current
     if (!selectionBar || !node || typeof ResizeObserver === 'undefined') return
@@ -719,7 +720,7 @@ export function DataGrid<Row extends object>({
     const watch = new ResizeObserver(read)
     watch.observe(node)
     return () => watch.disconnect()
-  }, [selectionBar])
+  }, [selectionBar, view])
   const selectionBox = useRef<HTMLDivElement>(null)
   const clearSelection = () => setSelection({ ...selection, selected: new Set() })
   // 键盘换的选择（↑↓、Ctrl+A、Esc、键盘按「清除」）选中栏直接到位，不做交叉淡入淡出（动效技能：键盘触发的不动；同 Collapsible 的 keyboardInstant）。
@@ -747,7 +748,7 @@ export function DataGrid<Row extends object>({
     const watch = new ResizeObserver(read)
     watch.observe(node)
     return () => watch.disconnect()
-  }, [priorityOn, containerWidth])
+  }, [priorityOn, containerWidth, view])
   const toggling = hiddenColumns > 0
   useLayoutEffect(() => {
     const node = toggleBox.current
@@ -757,7 +758,7 @@ export function DataGrid<Row extends object>({
     const watch = new ResizeObserver(read)
     watch.observe(node)
     return () => watch.disconnect()
-  }, [toggling])
+  }, [toggling, view])
 
   const hasRowActions = rowActions !== undefined
   useEffect(() => {
@@ -767,7 +768,7 @@ export function DataGrid<Row extends object>({
     const watch = new ResizeObserver(() => keepActionsInView(node))
     watch.observe(node)
     return () => watch.disconnect()
-  }, [hasRowActions, totalWidth])
+  }, [hasRowActions, totalWidth, view])
 
   useEffect(() => {
     if (restoreRow != null && cursor === restoreRow) scroller.current?.parentElement?.focus({ preventScroll: true })
@@ -1133,6 +1134,7 @@ export function DataGrid<Row extends object>({
         {view === 'cards' && renderCards ? (
           <div className="k-grid-cards" data-slot="grid-cards" aria-label={texts.gridLabel(label)} role="region">
             <GridCardsBar
+              sortRemovable={sortRemovable}
               layout={layout}
               sort={sort}
               onSortChange={interactive ? onSortChange : undefined}

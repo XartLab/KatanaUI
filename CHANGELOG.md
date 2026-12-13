@@ -33,6 +33,9 @@
 
 ### Fixed
 
+- `SeatTable` 修正同名机构的席位数与分类净额。跨榜复制同一条记录时请给两份记录传相同的 `Seat.id`，省略时只合并同一对象。
+- `DataGrid` 从卡片切回表格后会随容器宽度收放列，卡片排序菜单也遵守 `sortRemovable={false}`。
+
 - **A 股首屏与竞价件的六处问题（#446 审查）。** `LimitUpWaterfall` 同一分钟既封又炸时涨色柱不再被跌色柱盖住，两段左右并排各占半根；`turnoverForecast` 的同时刻比法也受 `minElapsed`（默认 5 个交易分钟）限制，开盘头几分钟不再出被放大的预测；`auctionTierCounts` 档位 key 叫 `constructor` 这类名字不再被原型链算进计数；`filterByTier` 认 `none` 档（`AUCTION_TIER_NONE`，`tierOf` 返回 `null` 的行），调用方不用再自己写 `?? AUCTION_TIER_NONE`，`AUCTION_TIER_NONE` 现在也从 `auction-tier-model` 出；`ThemeCatalyst` 给了 `href` 时来源名在催化行旁就是可聚焦、可点的链接（原先只在悬停卡里，键盘与触屏点不到）；`BreadthDial` 占比极小的非零段（<0.56%）不再被段间缝吃掉，至少画 1.5° 的最短段长（新纯函数 `breadthDrawn`）。
 
 - **`NewsFeed` 胶囊带涨跌幅时标题不再被裁。** 虚拟列表预先算行高时把胶囊里的涨跌幅文字也算进宽度，标题折行数跟实际一致。不用改调用。

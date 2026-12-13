@@ -98,6 +98,7 @@ export function GridViewToggle({
 export function GridCardsBar({
   layout,
   sort,
+  sortRemovable,
   onSortChange,
   toggle,
   end,
@@ -105,6 +106,7 @@ export function GridCardsBar({
 }: {
   layout: readonly GridColumnLayout[]
   sort: SortSpec | null
+  sortRemovable: boolean
   onSortChange?: (next: SortSpec | null) => void
   toggle: ReactNode
   end?: ReactNode
@@ -121,7 +123,11 @@ export function GridCardsBar({
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value={UNSORTED}>{labels.unsorted}</SelectItem>
+              {(sortRemovable || sort === null) && (
+                <SelectItem value={UNSORTED} disabled={!sortRemovable}>
+                  {labels.unsorted}
+                </SelectItem>
+              )}
               {choices.map((choice) => (
                 <SelectItem key={choice.id} value={choice.id}>
                   {choice.label}
