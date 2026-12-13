@@ -7,6 +7,9 @@
 - `grid-sort` 点列头的排序钮：升序 → 降序 → 不排序，列头的 `aria-sort` 跟着变，行序跟着变。
 - `grid-priority` 窄容器里按列的优先级收起放不下的列，不出横向滚动。
 - `grid-priority-expand` 点「+N cols」显示全部列、改成横向滚动，胶囊写 `Collapse`；再点收回。
+- `grid-scroll-keyboard` 可交互、能滚、没有排序钮的表（#368）：件自己不多加 Tab 停靠——Tab 一次落在 grid（`[data-slot="data-grid-body"]`）上；第一个 `rowgroup` 是 `tabindex="-1"`（不进 Tab 序列），被点到聚焦时焦点立刻还给 grid；方向键挪行，滚动区跟着真滚（`scrollTop` 变大）；axe 不报 `scrollable-region-focusable`。只读的表能滚时 `rowgroup` 是 `tabindex="0"`，放得下就没有 `tabindex`。
+- `grid-cards-unselectable` `selectable={false}` 时点卡片跟点行一样：不选中（没有 `aria-pressed="true"` 的卡、切回表格没有 `.is-selected` 行），也不触发 `onOpen`。
+- `grid-views-headerless` 不出表头（`hideHeader`）、受控 `view` 的表：表格 → 卡片 → 表格往返后，能滚时第一个 `rowgroup` 仍带 `tabindex`（重新装上），键盘仍能进表；axe 仍不报 `scrollable-region-focusable`。
 - `grid-selection-bar` 选中 ≥1 行时表头原地换成选中栏（「N 已选」+ 撤单 + 清除，#355），表体不下移；Esc 或「清除」退回表头。
 
 ## How to get to it (user POV)
@@ -34,6 +37,9 @@
 - **表格 / 卡片切换（#435）。** 在 `#/mini-k-card-grid`，`section.getByTestId('mini-k-views')`（默认卡片视图，按涨跌幅降序）。点 `getByRole('button', { name: '表格' })`：出表头，行序跟卡片顺序一致；点一行「示例甲」：右边 `mini-k-views-detail` 出它的卡；再点「卡片」：那张卡 `aria-pressed="true"`、`aria-current="true"`，`backgroundColor` 跟没选的卡不同。点「降序」钮（`[data-slot="grid-cards-dir"]`）：卡片顺序倒过来，钮名变「升序」。
 - `#/mini-k-card-grid` 的示例甲有三条不同色的均线、底部量柱和 11 月 25 日的灰带。切到表格，日 K 列保留同一交易日和三条线，点图联动右侧详情。
 - `#/formula-panel` 搜「趋势」只剩两项，搜「rsi」选中波段公式，明细换成 RSI14 与涨幅。清空后选 MACD 金叉，核对 DIF 通过、量比失败、前日成交额缺数，阈值 0 仍显示。输入不存在的名称出现空态。
+- **能滚的表不多一个 Tab 停靠、方向键能滚（#368）。** 文档站没有「可交互、能滚、无排序钮」的现成示例，照 `browser/data-grid-a11y.browser.test.tsx` 的挂法（60 行、`maxHeight={180}`）：从表前一个可聚焦元素按 Tab，`document.activeElement` 是 `[data-slot="data-grid-body"]`；`[role="rowgroup"]` 的 `tabindex` 是 `-1`，Tab 不会停在它上面。再按 Tab：2026-12-13 在 Chromium 141 实测会先停在 `.k-grid-scroll` 上、第三下才出表（见 Gotchas），判这一条时记「过 / 不过」都要写明浏览器版本。点第 3 行：焦点仍在 grid 上；按 20 次 ↓：`.k-grid-scroll` 的 `scrollTop > 0`，焦点仍在 grid。`axe.run(document.body, { runOnly: ['scrollable-region-focusable', 'aria-required-children'] })` 没有违反项。
+- **禁选卡片（#451）。** 照 `browser/grid-views.browser.test.tsx` 的 `Harness selectable={false}`（文档站 `#/mini-k-card-grid` 的示例是可选的，不能拿来走这一条）：点「卡片」，点「示例甲」那张卡：页上没有 `aria-pressed="true"` 的卡，`onOpen` 没被调用（测试里 `[data-testid="opened"]` 为空）；点「表格」，没有 `.k-grid-row.is-selected`。对照：同一个 Harness 不传 `selectable` 时点同一张卡，卡变 `aria-pressed="true"`、打开示例甲。
+- **无表头往返切视图后仍能进表（#451）。** 照同一文件里 `External` 的挂法（`hideHeader`、`maxHeight={40}`、受控 `view`）：点「换视图」两次（表格 → 卡片 → 表格）。`.k-grid-scroll` 的 `scrollHeight > clientHeight`；第一个 `[role="rowgroup"]` 带 `tabindex`；从「换视图」钮按 Tab，焦点落进表（grid 或 rowgroup），按 ↓ 有反应；axe `scrollable-region-focusable` 没有违反项。修之前（滚动区 effect 不跟 `view` 重装）切回来的新 rowgroup 没有 `tabindex`，axe 报。
 - **证据。** `$KUI drive data-grid`：七步七张截图，`grid-priority-collapsed.aria.yml` 是收起时那张表的 ARIA 快照。
 
 ## Gotchas
@@ -47,4 +53,6 @@
 - 卡片视图没有表头：排序在 `[data-slot="grid-cards-sort"]` 的下拉与升降钮上，不在列头；切视图后表头的 `aria-sort` 照同一个 sort 回来。
 - `grid-views.browser.test.tsx` 从卡片切回表格两次，300px 容器留两列，640px 恢复三列。禁止取消排序时菜单只能换列或调整方向。
 - `#/seat-table` 选「机构」，同名机构显示 2 席，净额为 −1,300 万元。跨榜重复记录用相同 `Seat.id` 只计一次。
+- Chromium 130 起会让「里面没有可键盘聚焦元素」的滚动区自己进 Tab 序列（keyboard-focusable scrollers）；`tabindex="-1"` 的 rowgroup 不算，所以可交互、能滚、无排序钮的表在 Chromium 141 里是 grid → `.k-grid-scroll` → 表外，多一下 Tab（2026-12-13 实测，#455 时发现，不是 rowgroup 加的）。要不要去掉（例如给滚动区显式 `tabindex="-1"`，得先确认 axe `aria-required-children` 不报）另开票。
+- 上面三条（#368、#451）文档站都没有现成示例，只能照浏览器测试的挂法走；补文档站示例要配新截图基线，另开票。
 - 收列只影响显示；复制与导出仍是全部列，不要拿可见列数去断言导出结果。

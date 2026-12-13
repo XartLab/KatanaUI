@@ -11,6 +11,8 @@
 - `news-group` 分组小标题（role=heading，aria-level 3，24px，带条数），不占 `aria-posinset`。
 - `news-bare` `chrome="bare"`：没有标题行、频道、搜索、排法、过滤区。
 - `news-10k` 1 万条：DOM 里只有几十行，滚到底最后一条可见；带标签与来源数的行高算得对。
+- `news-symbol-change` 标的胶囊带涨跌幅（`symbolStyle="chips"`，`symbols[].change`，#272）：代码后写带符号的两位百分数（`+3.47%`、`-0.59%`、零写 `0.00%`）。颜色只给真实涨跌：正数 `data-tone="up"` 走 `--pnl-up`、负数 `data-tone="down"` 走 `--pnl-down`（A 股子树 `data-updown="cn"` 下涨红跌绿，默认国际约定涨绿跌红）；零与四舍五入成 `0.00%` 的不带 `data-tone`、跟代码同色；`change: null`（停牌、取不到）写「—」不上色；不传 `change` 什么都不写。读屏：chips 的按钮名是「徽标名 代码 涨跌幅」（徽标是 `role=img`，名字取 `name`，没有取代码；如「北辰半导体 600002 +3.47%」「云岭能源 600004 —」，2026-12-13 ARIA 快照实测）；stack 样式不写字，涨跌幅进 `aria-label`（「600002 +3.47%」）与悬停 `title`。
+- `news-symbol-change-rows` 超过 50 条虚拟滚动时，胶囊因涨跌幅变宽、标题被挤成两行，算的行高 = 渲染出来的（不裁第二行）；更窄放不下一排胶囊时（420px、两枚带涨跌幅），胶囊折行、标题列被挤到 0，行高按折行算，胶囊不压到下一行。
 
 ## How to get to it (user POV)
 
@@ -26,6 +28,8 @@
 - **外部筛选。** 搜索框 `搜索关键词` 填「第 7」：`news-server-count` 变 11，列出的标题都含「第 7」，`scrollTop` 为 0，`news-new` 不存在。
 - **侧栏与分组。** `news-bare` 里没有 `.k-news-top` 与 `.k-news-head`；第一个 `.k-news-group` 写「第 1–50 条」、高 24、带 `50`；滚到底最后一行 `aria-posinset="1000"`。
 - **1 万条。** 打开开关 `1 万条` 后 `news-10k-frame` 里 `.k-news-item` 一直在几十行内，`aria-setsize` 为 10000；滚到底 `aria-posinset="10000"` 可见。
+- **涨跌幅胶囊。** `section.getByTestId('news-symbol-change')`：第二条（北辰半导体）两枚胶囊，`[data-slot="news-symbol-change"]` 依次写 `+3.47%`（`data-tone="up"`）、`-0.59%`（`data-tone="down"`）；读它们的 `getComputedStyle(...).color`，分别等于同一节点上 `getComputedStyle(el).getPropertyValue('--pnl-up')` / `--pnl-down` 解析出的颜色（不是只看属性在不在）。第四条（云岭能源）写「—」、没有 `data-tone`、颜色等于代码那段。`getByRole('button', { name: '北辰半导体 600002 +3.47%' })` 能找到。给外层加 `data-updown="cn"` 再读一次：涨的那枚变红、跌的变绿。
+- **涨跌幅胶囊的行高。** 文档站没有「>50 条 + chips + change + 窄容器」的现成示例：由 `browser/news-feed-rows.browser.test.tsx` 守（60 条；560px 先用模型挑出因涨跌幅才折行的行、确认真渲染成两行，再比每行算的高与自然高；420px 先确认胶囊真折行再比）。手走时在 `news-frame` 打开「1000 条」看的是 stack 样式，不覆盖这一条。
 - **证据。** 每步截图加动作后的状态；1 万条那一步附滚动帧时间（e2e 输出 `news-feed 10000 rows scroll …`）。
 
 ## Gotchas
@@ -34,4 +38,5 @@
 - 假服务端的搜索是整句匹配（「第 7」命中第 7、70–79 条，共 11 条）；旧列表尾部的「第 79 条」也含「第 7」，不能拿「第一行含第 7」当换完的信号，要等 `news-server-count`。
 - 底部「more」是 1px 的哨兵，离底 400px 内就会触发，演示一页给到 40 条才看得到「加载中」。
 - 1 万条与 1000 条两个开关互不关联；打开 1 万条会创建 1 万个对象，等 `.k-news-items[data-virtual]` 出来再动。
+- 涨跌幅胶囊不用 `tabular-nums`（#455）：行高模型用 canvas 量字，canvas 不认 `font-variant-numeric`，等宽数字画出来比量的宽，标题卡在边上时会算少一行。看到胶囊里数字不等宽是故意的。
 - 行窄于约 480px 时，来源列固定 148px，标题会折成多行、标签可能被裁（最多占一半宽）：侧栏要给足宽度。
