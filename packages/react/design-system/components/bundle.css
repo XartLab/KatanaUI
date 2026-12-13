@@ -19653,8 +19653,8 @@ button.k-heat-cell[data-active="true"] {
 }
 
 .k-heat-level-legend i {
+  border-radius: var(--radius-sm);
   background: var(--seg-color);
-  border-radius: 2px;
   width: 8px;
   height: 8px;
 }
@@ -35928,8 +35928,8 @@ button.k-theme-open:focus-visible {
 }
 
 .k-cnturn-track {
+  border-radius: var(--radius-sm);
   background: var(--k-container-track-background);
-  border-radius: 2px;
   height: 4px;
   margin-top: 4px;
   display: block;
@@ -35937,8 +35937,8 @@ button.k-theme-open:focus-visible {
 }
 
 .k-cnturn-fill {
+  border-radius: var(--radius-sm);
   background: var(--k-content-secondary-foreground);
-  border-radius: 2px;
   position: absolute;
   inset: 0 auto 0 0;
 }
@@ -35965,8 +35965,8 @@ button.k-theme-open:focus-visible {
 }
 
 .k-cntier-meter i {
+  border-radius: var(--radius-sm);
   background: var(--k-container-track-background);
-  border-radius: 1px;
   width: 3px;
   height: 10px;
 }

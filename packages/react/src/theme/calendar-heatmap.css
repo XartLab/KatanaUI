@@ -334,7 +334,7 @@ button.k-heat-cell[data-active='true'] {
 .k-heat-level-legend i {
   width: 8px;
   height: 8px;
-  border-radius: 2px;
+  border-radius: var(--radius-sm);
   background: var(--seg-color);
 }
 .k-heat-level-legend b {
