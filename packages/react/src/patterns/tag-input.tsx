@@ -14,6 +14,7 @@ import { motion } from 'motion/react'
 import { cn } from '../lib/cn.ts'
 import { snappy } from '../lib/motion.ts'
 import { commitTags, hasSeparator, tagKeyAction, type TagCommitOptions } from './tag-input-model.ts'
+import { isImeKey } from '../lib/ime.ts'
 
 /** 键盘删标签时补位直接到位。 */
 const INSTANT = { duration: 0 }
@@ -144,7 +145,7 @@ export function TagInput({
 
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     // 输入法组字时的 Enter 是选字，不是收标签。Safari 先发 compositionend 再发 keydown，那时 isComposing 已是 false，要再判 keyCode 229（#198 审查）。
-    if (event.nativeEvent.isComposing || event.keyCode === 229) return
+    if (isImeKey(event)) return
     const input = event.currentTarget
     const action = tagKeyAction(event.key, {
       count: tags.length,

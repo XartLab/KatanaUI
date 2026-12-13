@@ -265,6 +265,17 @@ const NEUTRAL_CONTRAST: readonly (readonly [string, string, string, string, stri
   ['Crimson', '#b4b4b4', '9.39 / 8.05 / 7.71 / 7.26 / 6.37', '#b4b4b4（不变）', '同左'],
 ]
 
+// 状态色字（#217）：Paper、Dim、Crimson 的 signal-* 落在 Tag 的 10% 底上不到 4.5:1，各自单独取 status-ok / warn / danger。
+// 五格是 bg-000 / 100 / 200 / 300 / 400 上填充与描边两种里较低的。
+const STATUS_CONTRAST: readonly (readonly [string, string, string, string, string, string])[] = [
+  ['Paper', 'ok', '#1e7d2c', '3.26 / 3.66 / 3.90 / 4.09 / 4.37', '#176122', '4.64 / 5.21 / 5.54 / 5.83 / 6.22'],
+  ['Paper', 'warn', '#9a6e00', '2.89 / 3.24 / 3.45 / 3.62 / 3.87', '#6f4f00', '4.61 / 5.18 / 5.51 / 5.79 / 6.19'],
+  ['Paper', 'danger', '#b3281f', '3.94 / 4.43 / 4.71 / 4.95 / 5.29', '#9f241c', '4.62 / 5.19 / 5.52 / 5.80 / 6.20'],
+  ['Dim', 'ok', '#62b375', '5.57 / 5.17 / 4.79 / 4.41 / 3.79', '#85c494', '6.79 / 6.30 / 5.82 / 5.36 / 4.60'],
+  ['Dim', 'danger', '#f07c83', '5.43 / 5.05 / 4.68 / 4.32 / 3.71', '#f49ea3', '6.79 / 6.30 / 5.83 / 5.37 / 4.60'],
+  ['Crimson', 'danger', '#f2607c', '6.20 / 5.37 / 5.15 / 4.88 / 4.32', '#f36c86', '6.68 / 5.76 / 5.52 / 5.22 / 4.62'],
+]
+
 function CharacteristicsPage() {
   const colorish = (name: string) => /background|foreground|Color/.test(name)
   return (
@@ -318,6 +329,50 @@ function CharacteristicsPage() {
           {NEUTRAL_CONTRAST.map(([theme, before, beforeRatios, after, afterRatios]) => (
             <tr key={theme}>
               <td>{theme}</td>
+              <td>
+                <code>{before}</code>
+              </td>
+              <td>{beforeRatios}</td>
+              <td>
+                <code>{after}</code>
+              </td>
+              <td>{afterRatios}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <h2>状态色字（2026-12-13，#217）</h2>
+      <ul className="gal-list">
+        <li>
+          --k-status-ok / warn / danger 的字、底、边读调色层的 status-ok / status-warn / status-danger，不再直接读
+          signal-*。Paper、Dim、Crimson 的 signal 色落在 10% 底的 Tag 上到不了 4.5:1，这三套各自单独取值，其余四套同
+          signal。
+        </li>
+        <li>
+          七套主题 × 四种语气 × bg-000 到 bg-400（含 bg-400 浮层）× 填充与描边，字对底都不低于 4.5:1；令牌包的检查
+          （status-contrast.test.ts）逐格量，任何一格不到就红。
+        </li>
+        <li>
+          新值沿原色往黑（Paper）或往白（Dim、Crimson）靠到刚好过线，色相不变；信号灯、图表与涨跌色仍读
+          signal-*，不受影响。
+        </li>
+      </ul>
+      <table className="gal-fd-table">
+        <thead>
+          <tr>
+            <th>主题</th>
+            <th>语气</th>
+            <th>改前（signal）</th>
+            <th>改前对比度</th>
+            <th>现在（status）</th>
+            <th>现在对比度</th>
+          </tr>
+        </thead>
+        <tbody>
+          {STATUS_CONTRAST.map(([theme, tone, before, beforeRatios, after, afterRatios]) => (
+            <tr key={`${theme}-${tone}`}>
+              <td>{theme}</td>
+              <td>{tone}</td>
               <td>
                 <code>{before}</code>
               </td>

@@ -14,6 +14,9 @@
   --ink-300: #a0a0a0;
   --ink-400: #6e6e6e;
   --status-neutral: var(--ink-300);
+  --status-ok: var(--signal-green);
+  --status-warn: var(--signal-amber);
+  --status-danger: var(--signal-red);
   --signal-orange: #d97757;
   --signal-orange-dim: #533429;
   --accent: var(--signal-orange);
@@ -261,15 +264,15 @@
   --k-content-body-foreground: var(--ink-200);
   --k-content-tertiary-foreground: var(--ink-400);
   --k-separable-bold-borderColor: var(--line-200);
-  --k-status-ok-foreground: var(--signal-green);
-  --k-status-ok-background: color-mix(in srgb, var(--signal-green) 10%, transparent);
-  --k-status-ok-borderColor: color-mix(in srgb, var(--signal-green) 30%, transparent);
-  --k-status-warn-foreground: var(--signal-amber);
-  --k-status-warn-background: color-mix(in srgb, var(--signal-amber) 10%, transparent);
-  --k-status-warn-borderColor: color-mix(in srgb, var(--signal-amber) 30%, transparent);
-  --k-status-danger-foreground: var(--signal-red);
-  --k-status-danger-background: color-mix(in srgb, var(--signal-red) 10%, transparent);
-  --k-status-danger-borderColor: color-mix(in srgb, var(--signal-red) 30%, transparent);
+  --k-status-ok-foreground: var(--status-ok);
+  --k-status-ok-background: color-mix(in srgb, var(--status-ok) 10%, transparent);
+  --k-status-ok-borderColor: color-mix(in srgb, var(--status-ok) 30%, transparent);
+  --k-status-warn-foreground: var(--status-warn);
+  --k-status-warn-background: color-mix(in srgb, var(--status-warn) 10%, transparent);
+  --k-status-warn-borderColor: color-mix(in srgb, var(--status-warn) 30%, transparent);
+  --k-status-danger-foreground: var(--status-danger);
+  --k-status-danger-background: color-mix(in srgb, var(--status-danger) 10%, transparent);
+  --k-status-danger-borderColor: color-mix(in srgb, var(--status-danger) 30%, transparent);
   --k-status-info-foreground: var(--signal-blue);
   --k-status-info-background: color-mix(in srgb, var(--signal-blue) 10%, transparent);
   --k-status-info-borderColor: color-mix(in srgb, var(--signal-blue) 30%, transparent);
@@ -405,15 +408,14 @@
   --plate: inset 0 1px 0 rgba(255,255,255,0.05), inset 0 -1px 0 rgba(0,0,0,0.5);
   --recess: inset 0 2px 6px rgba(0,0,0,0.8);
   --glow-orange: 0 0 6px #ff6a1f, inset 0 0 2px rgba(255,255,255,0.4);
-  --lift: 0 8px 24px rgba(0,0,0,0.6), 0 2px 0 #0d0c0a;
-  --hazard: repeating-linear-gradient(45deg, #ffc03a 0 6px, #0b0b09 6px 12px);
+  --lift: 0 8px 24px rgba(0,0,0,0.6), 0 2px 0 var(--bg-000);
+  --hazard: repeating-linear-gradient(45deg, #ffc03a 0 6px, var(--bg-000) 6px 12px);
   --glass-blur: none;
   --glass-shadow: 0 16px 48px rgba(0,0,0,0.55), 0 2px 8px rgba(0,0,0,0.3);
   --shadow-press-highlight: inset 0 1px 0 rgba(255,255,255,0.05);
-  --hairline: 1px solid #2b2823;
   --accent-edge: 1px solid #5c2e12;
   --warn-edge: 1px solid #5c2e12;
-  --bracket: linear-gradient(#ede6d6,#ede6d6) 0 0/10px 1px no-repeat, linear-gradient(#ede6d6,#ede6d6) 0 0/1px 10px no-repeat, linear-gradient(#ede6d6,#ede6d6) 100% 0/10px 1px no-repeat, linear-gradient(#ede6d6,#ede6d6) 100% 0/1px 10px no-repeat, linear-gradient(#ede6d6,#ede6d6) 0 100%/10px 1px no-repeat, linear-gradient(#ede6d6,#ede6d6) 0 100%/1px 10px no-repeat, linear-gradient(#ede6d6,#ede6d6) 100% 100%/10px 1px no-repeat, linear-gradient(#ede6d6,#ede6d6) 100% 100%/1px 10px no-repeat;
+  --bracket: linear-gradient(var(--ink-100),var(--ink-100)) 0 0/10px 1px no-repeat, linear-gradient(var(--ink-100),var(--ink-100)) 0 0/1px 10px no-repeat, linear-gradient(var(--ink-100),var(--ink-100)) 100% 0/10px 1px no-repeat, linear-gradient(var(--ink-100),var(--ink-100)) 100% 0/1px 10px no-repeat, linear-gradient(var(--ink-100),var(--ink-100)) 0 100%/10px 1px no-repeat, linear-gradient(var(--ink-100),var(--ink-100)) 0 100%/1px 10px no-repeat, linear-gradient(var(--ink-100),var(--ink-100)) 100% 100%/10px 1px no-repeat, linear-gradient(var(--ink-100),var(--ink-100)) 100% 100%/1px 10px no-repeat;
 }
 :root[data-theme='paper'] {
   --bg-000: #dcd8ce;
@@ -428,6 +430,9 @@
   --ink-300: #6a655a;
   --ink-400: #a9a497;
   --status-neutral: #59544a;
+  --status-ok: #176122;
+  --status-warn: #6f4f00;
+  --status-danger: #9f241c;
   --signal-orange: #d14e0a;
   --signal-orange-dim: #f1c9b2;
   --signal-amber: #9a6e00;
@@ -540,6 +545,8 @@
   --ink-300: #98a3b0;
   --ink-400: #6c7684;
   --status-neutral: #aab5c1;
+  --status-ok: #85c494;
+  --status-danger: #f49ea3;
   --signal-orange: #d4804f;
   --signal-amber: #ddb13a;
   --signal-green: #62b375;
@@ -586,6 +593,7 @@
   --ink-200: #f5f5f5;
   --ink-300: #b4b4b4;
   --ink-400: #7a7a7a;
+  --status-danger: #f36c86;
   --signal-orange: #d9595d;
   --signal-orange-dim: #871f23;
   --chart-grid: #1f1f1f;

@@ -34,6 +34,7 @@ import {
   toggleId,
   type MatchRange,
 } from './tag-combobox-model.ts'
+import { isImeKey } from '../lib/ime.ts'
 
 /** 键盘删标签时补位直接到位。 */
 const INSTANT = { duration: 0 }
@@ -210,7 +211,7 @@ export function TagCombobox({
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     // 输入法组字时的 Enter、方向键是选字，不是我们的。Safari 先发 compositionend 再发 keydown，那时 isComposing 已是 false，
     // 要再判 keyCode 229（仓库里别的件、cmdk 都这么判），不然拼音上屏的那下 Enter 会顺带切换一行、Backspace 会选中标签。
-    if (event.nativeEvent.isComposing || event.keyCode === 229) return
+    if (isImeKey(event)) return
     const action = tagComboboxKeyAction(event.key, {
       open,
       hasRows: rows.length > 0,

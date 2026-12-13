@@ -2,6 +2,7 @@
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { SCRUB_THRESHOLD_PX, nudged, scrubMode, scrubbed, typed, type ScrubMode } from './number-field-model.ts'
 import { evaluateInput, typedLive } from './number-expression.ts'
+import { isImeKey } from '../lib/ime.ts'
 
 // 组件卡 Controls · 数字框。外观是卡上的皮肤（theme/number-input.css）。
 
@@ -155,7 +156,7 @@ export function NumberInput({
 
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     // ime-safe-enter-submit：这是文本 input，输入法组合中的回车（选词）不应提交数值。
-    if (event.nativeEvent.isComposing || event.keyCode === 229) return
+    if (isImeKey(event)) return
     const keys = { shift: event.shiftKey, alt: event.altKey }
     let next: number | null = null
     if (event.key === 'ArrowUp') next = nudged(value, 1, keys, range)

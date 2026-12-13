@@ -27,6 +27,7 @@ import {
   type TemplateEntry,
   type TemplateGroup,
 } from './template-library-model.ts'
+import { isImeKey } from '../lib/ime.ts'
 
 export type { TemplateEntry, TemplateGroup } from './template-library-model.ts'
 
@@ -260,7 +261,7 @@ function BodyEdit({
   }
   const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
     // 输入法组字时的 Enter、Esc 是选字与取消候选，不是保存与放弃。
-    if (event.nativeEvent.isComposing || event.keyCode === 229) return
+    if (isImeKey(event)) return
     if (event.key === 'Escape') {
       event.preventDefault()
       event.stopPropagation()
@@ -416,7 +417,7 @@ export function TemplateLibrary({
     setQuery(next)
   }
   const onSearchKey = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (event.nativeEvent.isComposing || event.keyCode === 229) return
+    if (isImeKey(event)) return
     if (event.key === 'Escape' && query) {
       event.preventDefault()
       event.stopPropagation()
