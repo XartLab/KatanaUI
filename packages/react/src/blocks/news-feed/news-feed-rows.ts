@@ -69,6 +69,8 @@ export type RowInput = {
   read?: string
   important: boolean
   symbolCodes: readonly string[]
+  /** 胶囊里代码后的涨跌幅文字（跟 symbolCodes 同序，#272）；没有的位置是空串。chips 样式才算进宽。 */
+  symbolChanges?: readonly string[]
   symbolStyle: 'stack' | 'chips'
   hasActions: boolean
   /** 标题后的标签文字（按顺序）；没有就不传。 */
@@ -102,8 +104,14 @@ function symbolsBox(input: RowInput, fonts: RowFonts): { width: number; height: 
   if (count === 0) return { width: 0, height: 0 }
   if (input.symbolStyle === 'stack')
     return { width: count * STACK_SIZE - (count - 1) * STACK_OVERLAP, height: STACK_SIZE }
+  const changes = input.symbolChanges ?? []
   const width =
-    input.symbolCodes.reduce((sum, code) => sum + CHIP_EXTRA_WIDTH + measureText(code, fonts.num), 0) +
+    input.symbolCodes.reduce((sum, code, index) => {
+      const change = changes[index] ?? ''
+      // 有涨跌幅的胶囊多一段字和一道 4px 缝（.k-news-symbol 的 gap），列变宽、标题可用宽变窄，行高要跟着算（审查 #447）。
+      const extra = change === '' ? 0 : CHIP_GAP + measureText(change, fonts.num)
+      return sum + CHIP_EXTRA_WIDTH + measureText(code, fonts.num) + extra
+    }, 0) +
     (count - 1) * CHIP_GAP
   return { width, height: CHIP_HEIGHT }
 }

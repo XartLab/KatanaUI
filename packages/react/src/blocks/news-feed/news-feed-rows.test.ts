@@ -70,3 +70,27 @@ describe('标题后的标签与来源数占宽', () => {
     expect(GROUP_ROW_HEIGHT).toBe(24)
   })
 })
+
+describe('胶囊带涨跌幅时行高跟着算（#272 审查）', () => {
+  it('标题刚好放满一行时，胶囊多了涨跌幅文字，标题被挤到两行，行高变高', () => {
+    const codes = ['600001', '600002']
+    const base = input('', { symbolCodes: codes, symbolStyle: 'chips' })
+    // 找一个不带涨跌幅时单行、带了就折行的标题长度。
+    let title = ''
+    for (let n = 1; n < 200; n++) {
+      const t = '长'.repeat(n)
+      const plain = listRowHeight({ ...base, title: t }, fonts, 600)
+      const withChange = listRowHeight({ ...base, title: t, symbolChanges: ['+3.47%', '-0.59%'] }, fonts, 600)
+      if (withChange > plain) {
+        title = t
+        break
+      }
+    }
+    expect(title, '加了涨跌幅却没有任何标题长度让行高变化：宽度没算进去').not.toBe('')
+  })
+
+  it('stack 样式不写字，涨跌幅不影响行高', () => {
+    const base = input('长'.repeat(30), { symbolCodes: ['600001'], symbolStyle: 'stack' })
+    expect(listRowHeight({ ...base, symbolChanges: ['+3.47%'] }, fonts, 600)).toBe(listRowHeight(base, fonts, 600))
+  })
+})
