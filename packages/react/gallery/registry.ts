@@ -5681,7 +5681,7 @@ export const PAGES: readonly DocPage[] = [
           {
             name: 'items',
             type: 'NewsItem[]',
-            desc: '{ id, time（毫秒）, channel, source, title, summary?, symbols?: {code, name?}[], important?, href?, tags?: { label, tone? }[], sourcesCount?, alsoFrom?: string[] }。传入顺序不用排，件按时间新的在前（给了 groupBy 就保持传入的顺序）；新出现的 id 算「新消息」（分页时比已显示最新一条还旧的是翻页来的，直接接在底部）。',
+            desc: '{ id, time（毫秒）, channel, source, title, summary?, symbols?: {code, name?, change?: number | null}[], important?, href?, tags?: { label, tone? }[], sourcesCount?, alsoFrom?: string[] }。传入顺序不用排，件按时间新的在前（给了 groupBy 就保持传入的顺序）；新出现的 id 算「新消息」（分页时比已显示最新一条还旧的是翻页来的，直接接在底部）。',
           },
           {
             name: 'channels',

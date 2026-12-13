@@ -23,6 +23,7 @@ const STACK_OVERLAP = 6 // 相邻徽标 margin-left: -6px
 const CHIP_HEIGHT = 20 // 胶囊 height: 20px
 const CHIP_EXTRA_WIDTH = 2 + 3 + 8 + 14 + 4 // 边框 + 左内距 + 右内距 + 图标 14 + 图标与代码的缝
 const CHIP_GAP = 4 // .k-news-symbols 的 gap
+const CHIP_CHANGE_GAP = 4 // 胶囊里代码与涨跌幅之间的缝（.k-news-symbol 的 gap: 4px）
 const ACTIONS_MARGIN = 64 // 有快捷操作时品种徽标让出的 margin-inline-end
 const BODY_GAP = 8 // .k-news-body（列表排法下是 flex）的 gap：标题与标签、来源数那一段之间
 const EXTRAS_GAP = 6 // .k-news-extras 的 gap：标签之间、标签与来源数之间
@@ -69,6 +70,8 @@ export type RowInput = {
   read?: string
   important: boolean
   symbolCodes: readonly string[]
+  /** 胶囊里代码后的涨跌幅文字（与 symbolCodes 同序；没有就是 undefined）；只在 chips 排法里占宽。 */
+  symbolChanges?: readonly (string | undefined)[]
   symbolStyle: 'stack' | 'chips'
   hasActions: boolean
   /** 标题后的标签文字（按顺序）；没有就不传。 */
@@ -103,7 +106,15 @@ function symbolsBox(input: RowInput, fonts: RowFonts): { width: number; height: 
   if (input.symbolStyle === 'stack')
     return { width: count * STACK_SIZE - (count - 1) * STACK_OVERLAP, height: STACK_SIZE }
   const width =
-    input.symbolCodes.reduce((sum, code) => sum + CHIP_EXTRA_WIDTH + measureText(code, fonts.num), 0) +
+    input.symbolCodes.reduce((sum, code, index) => {
+      const change = input.symbolChanges?.[index]
+      return (
+        sum +
+        CHIP_EXTRA_WIDTH +
+        measureText(code, fonts.num) +
+        (change ? CHIP_CHANGE_GAP + measureText(change, fonts.num) : 0)
+      )
+    }, 0) +
     (count - 1) * CHIP_GAP
   return { width, height: CHIP_HEIGHT }
 }

@@ -1,7 +1,24 @@
 // SPDX-License-Identifier: MIT
 import type { ReactNode } from 'react'
+import { formatPercentChange, toneOf, type Tone } from '../../lib/chart/format/index.ts'
 
-export type NewsSymbol = { code: string; name?: string }
+export type NewsSymbol = {
+  code: string
+  name?: string
+  /**
+   * 涨跌幅百分数（调用方给，件不取行情；-0.59 就是 -0.59%）。symbolStyle="chips" 时写在代码后面：带符号，涨跌色。
+   * 不给不画；null 或不是有限数写「—」（有这个字段但这会儿没有数，如停牌）。
+   */
+  change?: number | null
+}
+
+/** 标的胶囊里的涨跌幅：不给 change 就是没有；null 与非有限数写「—」，不着色。 */
+export function symbolChange(symbol: NewsSymbol): { text: string; tone: Tone } | undefined {
+  const { change } = symbol
+  if (change === undefined) return undefined
+  if (change === null || !Number.isFinite(change)) return { text: '—', tone: 'flat' }
+  return { text: formatPercentChange(change), tone: toneOf(change, 2) }
+}
 
 /**
  * Tone of a tag after the headline. Only neutral, info and warn: there is no up / down tone, because price colors on a

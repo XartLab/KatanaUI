@@ -12,7 +12,7 @@
 
 | 属性 | 类型 | 默认 | 说明 |
 | --- | --- | --- | --- |
-| `items` | `NewsItem[]` | — | { id, time（毫秒）, channel, source, title, summary?, symbols?: {code, name?}[], important?, href?, tags?: { label, tone? }[], sourcesCount?, alsoFrom?: string[] }。传入顺序不用排，件按时间新的在前（给了 groupBy 就保持传入的顺序）；新出现的 id 算「新消息」（分页时比已显示最新一条还旧的是翻页来的，直接接在底部）。 |
+| `items` | `NewsItem[]` | — | { id, time（毫秒）, channel, source, title, summary?, symbols?: {code, name?, change?: number \| null}[], important?, href?, tags?: { label, tone? }[], sourcesCount?, alsoFrom?: string[] }。传入顺序不用排，件按时间新的在前（给了 groupBy 就保持传入的顺序）；新出现的 id 算「新消息」（分页时比已显示最新一条还旧的是翻页来的，直接接在底部）。 |
 | `channels` | `{ value: string; label: string }[]` | — | 频道分段；「全部」由件加在最前，字是 labels.all。 |
 | `sources` | `{ value: string; label: string }[]` | — | 来源多选芯片；一个都不选 = 全部来源。 |
 | `now` | `number` | — | 当前毫秒时间：相对时间按它算，调用方定时更新（件不在渲染里取时间）。 |
@@ -147,6 +147,49 @@ const NEWS_LABELS: NewsFeedLabels = {
   empty: '没有符合筛选的新闻',
 }
 
+// 标的胶囊带涨跌幅（symbolStyle="chips"，#272）：60 条，超过虚拟阈值，行高按胶囊占的宽预先算。涨跌幅是写死的示例，覆盖涨、跌、涨跌停、零、停牌无数（null）、不给这个字段、超大涨幅。
+const CHANGES: readonly (number | null | undefined)[] = [
+  2.35,
+  -0.87,
+  10,
+  -10,
+  0,
+  null,
+  undefined,
+  1234.5678,
+  -99.99,
+  0.004,
+]
+const CHIP_ITEMS: NewsItem[] = Array.from({ length: 60 }, (_, index) => ({
+  id: `c${index}`,
+  time: NEWS_NOW - index * MIN,
+  channel: 'flash',
+  source: 'wire',
+  title: `演示：第 ${index + 1} 条，虚构公司披露经营进展与相关事项的公告，标题写得足够长以便在窄列里折行`,
+  symbols: [
+    { code: String(600000 + index), name: '演示甲', change: CHANGES[index % CHANGES.length] },
+    ...(index % 3 === 0
+      ? [{ code: `00${1000 + index}`, name: '演示乙', change: CHANGES[(index + 3) % CHANGES.length] }]
+      : []),
+  ],
+}))
+
+/** 标的胶囊带涨跌幅的示例（文档页与组件截图共用）。 */
+export function NewsFeedChips() {
+  return (
+    <div style={{ height: 300 }} data-testid="news-chips">
+      <NewsFeed
+        items={CHIP_ITEMS}
+        channels={[]}
+        sources={NEWS_SOURCES}
+        now={NEWS_NOW}
+        labels={NEWS_LABELS}
+        symbolStyle="chips"
+      />
+    </div>
+  )
+}
+
 export function NewsFeedUsage() {
   const [items, setItems] = useState(NEWS_ITEMS)
   const [, setPicked] = useState('—')
@@ -218,6 +261,7 @@ export function NewsFeedUsage() {
           endState="end"
         />
       </div>
+      <NewsFeedChips />
       <div style={{ height: 420 }} data-testid="news-cards">
         <NewsFeed
           items={NEWS_ITEMS}

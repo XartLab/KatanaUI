@@ -6877,6 +6877,49 @@ for (const theme of THEMES) {
     await expect(rows.first()).not.toHaveAttribute('aria-setsize', /.*/)
   })
 
+  test(`新闻流（${theme}）：标的胶囊带涨跌幅——带符号、涨跌色取 --pnl-*、null 写「—」、没给不画；算的行高 = 渲染出来的高`, async ({
+    page,
+  }) => {
+    await open(page, theme, 'news-feed')
+    const frame = section(page, 'news-feed').getByTestId('news-chips')
+    const rows = frame.locator('.k-news-item')
+    await expect(frame.locator('.k-news-items')).toHaveAttribute('data-virtual', '')
+    await expect(rows.first()).toBeVisible()
+    // 第 0 条：+2.35% 涨色，第二个胶囊（index 3 的数）是 -9.99… 之类，只核第一个；第 1 条 -0.87% 跌色；第 5 条 null 写「—」；第 6 条的第一个胶囊没给不画。
+    const change = (index: number) =>
+      frame.locator(`.k-news-item[data-news-id="c${index}"] .k-news-symbol-change`).first()
+    await expect(change(0)).toHaveText('+2.35%')
+    await expect(change(0)).toHaveCSS('color', await token(page, '--pnl-up'))
+    await expect(change(1)).toHaveText('-0.87%')
+    await expect(change(1)).toHaveCSS('color', await token(page, '--pnl-down'))
+    await expect(change(4)).toHaveText('0.00%')
+    await expect(change(4)).not.toHaveCSS('color', await token(page, '--pnl-up'))
+    await expect(change(5)).toHaveText('—')
+    await expect(change(5)).not.toHaveCSS('color', await token(page, '--pnl-down'))
+    await expect(
+      frame.locator('.k-news-item[data-news-id="c6"] .k-news-symbol').first().locator('.k-news-symbol-change'),
+    ).toHaveCount(0)
+    // 胶囊是按钮，读屏名带代码与涨跌幅（前面是徽标的名字）。
+    await expect(frame.getByRole('button', { name: /600000 \+2\.35%$/ })).toBeVisible()
+    // 算的行高 = 渲染出来的自然高度（涨跌幅占的宽要算进标题折行）。
+    const mismatch = await rows.evaluateAll((nodes) =>
+      nodes
+        .map((node) => {
+          const el = node as HTMLElement
+          const set = el.getBoundingClientRect().height
+          const keep = el.style.height
+          el.style.height = 'auto'
+          el.style.minHeight = '32px'
+          const natural = el.getBoundingClientRect().height
+          el.style.height = keep
+          el.style.minHeight = ''
+          return { id: el.dataset.newsId, set, natural }
+        })
+        .filter((row) => Math.abs(row.set - row.natural) > 0.6),
+    )
+    expect(mismatch).toEqual([])
+  })
+
   test(`新闻流（${theme}）：1 万条——只渲染可见行（行数不超过可见行加预渲染行）、带标签与来源数的行高算得对、滚到底最后一条可见；滚动帧时间只记录`, async ({
     page,
   }, testInfo) => {

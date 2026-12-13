@@ -44009,6 +44009,12 @@
           "type": "string",
           "required": false,
           "description": ""
+        },
+        {
+          "name": "change",
+          "type": "number | null",
+          "required": false,
+          "description": "涨跌幅百分数（调用方给，件不取行情；-0.59 就是 -0.59%）。symbolStyle=\"chips\" 时写在代码后面：带符号，涨跌色。"
         }
       ]
     },

@@ -3,10 +3,10 @@ import { CSSProperties, ComponentProps, KeyboardEvent, ReactElement, ReactNode, 
 import { RowAction } from "./_shared/rating-text.js";
 import { CellEnv, ColumnFormat, ColumnType, GridColumn, GridHeat, GridPillTone, GridSide, GridTone, LedState, LinkGroup, PillValue, PortfolioRunFormat, PortfolioRunGrid, PortfolioRunGridProps, PortfolioRunLabels, PortfolioRunRow, PortfolioRunSummary, ProgressValue, RangeValue, ReplayTransport, ReplayTransportLabels, ReplayTransportProps, ResolvedCell, RunMode, RunModeBadge, RunModeBadgeProps, RunStatus, SymbolPart, SymbolValue, UptimeBars, UptimeBarsProps, UptimeCell, UptimeStatus, ViewOption, uptimeShare } from "./_shared/uptime-bars.js";
 import { ChartErrorInfo, ChartStatusProps, Domain, GapMode, Severity, SeverityExt } from "./_shared/series-geometry.js";
+import { Tone } from "./_shared/index2.js";
 import { SparkTileProps } from "./_shared/spark-tile.js";
 import { ChartActionsLabels, ChartViewProps, SeriesTableViewProps } from "./_shared/chart-table.js";
 import { AnnotationTrackProps, BrushLabels, ChartLegendLabels, ChartThresholdSpec, ConsensusBlock, ConsensusBlockProps, ConsensusParty, ConsensusState, ConsensusVerdict, EquityCurveLabels, FlowCellState, FlowDivergenceGauge, FlowDomGauge, FlowGaugeData, FlowGauges, FlowGaugesLabels, FlowGaugesProps, FlowSignedGauge, LcdTooltipRow, Meter, MeterDisplay, MeterProps, MeterTone, RegimeBand, RegimeBandProps, RegimeColor, RegimeSegment, RegimeState, RegimeStrip, RegimeStripLabels, RegimeStripProps, countConsensus } from "./_shared/consensus-block.js";
-import { Tone } from "./_shared/index2.js";
 import { StorageLike } from "./_shared/use-persisted-state.js";
 /** 聚合：内置五种加计数；也可以给函数（拿到这一列的有效数值与全部行，返回数或 null）。 */
 type SummaryAggregate<Row> = 'sum' | 'avg' | 'min' | 'max' | 'median' | 'count' | ((values: readonly number[], rows: readonly Row[]) => number | null);
@@ -1056,6 +1056,11 @@ export declare function HypothesisLedger({ items, loading, sample, watch, now, l
 type NewsSymbol = {
   code: string;
   name?: string;
+  /**
+   * 涨跌幅百分数（调用方给，件不取行情；-0.59 就是 -0.59%）。symbolStyle="chips" 时写在代码后面：带符号，涨跌色。
+   * 不给不画；null 或不是有限数写「—」（有这个字段但这会儿没有数，如停牌）。
+   */
+  change?: number | null;
 };
 /**
  * Tone of a tag after the headline. Only neutral, info and warn: there is no up / down tone, because price colors on a

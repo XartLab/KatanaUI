@@ -204,3 +204,50 @@ describe('NewsFeed 精简外壳（chrome）', () => {
     expect(bare).toContain('甲 增持')
   })
 })
+
+// #272：标的胶囊里代码后写涨跌幅（symbols[].change，调用方给）。
+describe('NewsFeed 标的胶囊的涨跌幅', () => {
+  const quoted: NewsItem[] = [
+    {
+      id: 'q',
+      time: 3,
+      channel: 'c',
+      source: 's',
+      title: '涨跌',
+      symbols: [
+        { code: '600001', change: 1.234 },
+        { code: '600002', change: -0.5 },
+        { code: '600003', change: 0 },
+        { code: '600004', change: null },
+        { code: '600005' },
+      ],
+    },
+  ]
+  const html = renderToStaticMarkup(
+    <NewsFeed
+      items={quoted}
+      channels={[{ value: 'c', label: '频道一' }]}
+      sources={[{ value: 's', label: '来源一' }]}
+      now={10}
+      labels={labels}
+      symbolStyle="chips"
+    />,
+  )
+  const change = (code: string) => {
+    const chip = html.split('<button').find((part) => part.includes(`<span>${code}</span>`)) ?? ''
+    return /class="k-news-symbol-change" data-tone="(\w+)">([^<]*)</.exec(chip)?.slice(1)
+  }
+
+  it('代码后写带符号的百分比，涨跌用方向（颜色由样式按涨跌语义 token 上）', () => {
+    expect(change('600001')).toEqual(['up', '+1.23%'])
+    expect(change('600002')).toEqual(['down', '-0.50%'])
+    expect(change('600003')).toEqual(['flat', '0.00%'])
+  })
+  it('null 写「—」且不着色；没有这个字段就不画', () => {
+    expect(change('600004')).toEqual(['flat', '—'])
+    expect(change('600005')).toBeUndefined()
+  })
+  it('叠放徽标（默认排法）里只有徽标，不画涨跌幅', () => {
+    expect(render({ items: quoted })).not.toContain('k-news-symbol-change')
+  })
+})

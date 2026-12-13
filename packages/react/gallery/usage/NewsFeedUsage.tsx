@@ -105,6 +105,49 @@ const NEWS_LABELS: NewsFeedLabels = {
   empty: '没有符合筛选的新闻',
 }
 
+// 标的胶囊带涨跌幅（symbolStyle="chips"，#272）：60 条，超过虚拟阈值，行高按胶囊占的宽预先算。涨跌幅是写死的示例，覆盖涨、跌、涨跌停、零、停牌无数（null）、不给这个字段、超大涨幅。
+const CHANGES: readonly (number | null | undefined)[] = [
+  2.35,
+  -0.87,
+  10,
+  -10,
+  0,
+  null,
+  undefined,
+  1234.5678,
+  -99.99,
+  0.004,
+]
+const CHIP_ITEMS: NewsItem[] = Array.from({ length: 60 }, (_, index) => ({
+  id: `c${index}`,
+  time: NEWS_NOW - index * MIN,
+  channel: 'flash',
+  source: 'wire',
+  title: `演示：第 ${index + 1} 条，虚构公司披露经营进展与相关事项的公告，标题写得足够长以便在窄列里折行`,
+  symbols: [
+    { code: String(600000 + index), name: '演示甲', change: CHANGES[index % CHANGES.length] },
+    ...(index % 3 === 0
+      ? [{ code: `00${1000 + index}`, name: '演示乙', change: CHANGES[(index + 3) % CHANGES.length] }]
+      : []),
+  ],
+}))
+
+/** 标的胶囊带涨跌幅的示例（文档页与组件截图共用）。 */
+export function NewsFeedChips() {
+  return (
+    <div style={{ height: 300 }} data-testid="news-chips">
+      <NewsFeed
+        items={CHIP_ITEMS}
+        channels={[]}
+        sources={NEWS_SOURCES}
+        now={NEWS_NOW}
+        labels={NEWS_LABELS}
+        symbolStyle="chips"
+      />
+    </div>
+  )
+}
+
 export function NewsFeedUsage() {
   const [items, setItems] = useState(NEWS_ITEMS)
   const [, setPicked] = useState('—')
@@ -176,6 +219,7 @@ export function NewsFeedUsage() {
           endState="end"
         />
       </div>
+      <NewsFeedChips />
       <div style={{ height: 420 }} data-testid="news-cards">
         <NewsFeed
           items={NEWS_ITEMS}

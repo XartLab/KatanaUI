@@ -130,6 +130,17 @@ a.k-news-title:hover {
   background: var(--k-actionable-background-hover);
   color: var(--k-content-primary-foreground);
 }
+/* 胶囊里代码后的涨跌幅（chips 排法，#272）：带符号的百分比，等宽数字；涨跌色只给这里的真实涨跌（价格事实），标签与方向词仍中性。无数（null）写「—」，不着色。 */
+.k-news-symbol-change {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.k-news-symbol-change[data-tone='up'] {
+  color: var(--pnl-up);
+}
+.k-news-symbol-change[data-tone='down'] {
+  color: var(--pnl-down);
+}
 
 /* 列表：一行，来源与时间在左（固定宽，数字对齐），标题撑满，胶囊靠右。 */
 .k-news[data-layout='list'] .k-news-item {

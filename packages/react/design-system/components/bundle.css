@@ -8557,6 +8557,19 @@ button.k-news-title:hover, a.k-news-title:hover {
   color: var(--k-content-primary-foreground);
 }
 
+.k-news-symbol-change {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.k-news-symbol-change[data-tone="up"] {
+  color: var(--pnl-up);
+}
+
+.k-news-symbol-change[data-tone="down"] {
+  color: var(--pnl-down);
+}
+
 .k-news[data-layout="list"] .k-news-item {
   border-bottom: 1px solid var(--alpha-white-6);
   grid-template-columns: 148px minmax(0, 1fr) auto;

@@ -70,3 +70,27 @@ describe('标题后的标签与来源数占宽', () => {
     expect(GROUP_ROW_HEIGHT).toBe(24)
   })
 })
+
+describe('胶囊里的涨跌幅占宽（#272）', () => {
+  // 标题在够宽的行里一行写得下，胶囊里多了「+10.00%」之后右边那一列变宽，标题在临界宽度上多折一行。
+  const title = '标题文字'.repeat(9)
+  const chips = (symbolChanges?: (string | undefined)[]) =>
+    input(title, { symbolCodes: ['600519', '000001'], symbolStyle: 'chips', symbolChanges })
+  const widths = Array.from({ length: 60 }, (_, i) => 480 + i * 10)
+  const heights = (symbolChanges?: (string | undefined)[]) =>
+    widths.map((w) => listRowHeight(chips(symbolChanges), fonts, w))
+  it('没有涨跌幅时与以前一样', () => {
+    expect(heights([undefined, undefined])).toEqual(heights())
+  })
+  it('有涨跌幅占掉标题的宽：不会更矮，在临界宽度上会多折一行', () => {
+    const plain = heights()
+    const quoted = heights(['+10.00%', '-9.99%'])
+    expect(quoted.every((h, i) => h >= plain[i]!)).toBe(true)
+    expect(quoted.some((h, i) => h > plain[i]!)).toBe(true)
+  })
+  it('叠放徽标不画涨跌幅，不占宽', () => {
+    const stack = (symbolChanges?: (string | undefined)[]) =>
+      widths.map((w) => listRowHeight(input(title, { symbolCodes: ['600519'], symbolChanges }), fonts, w))
+    expect(stack(['+10.00%'])).toEqual(stack())
+  })
+})

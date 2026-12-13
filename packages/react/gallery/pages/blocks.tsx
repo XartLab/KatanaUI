@@ -59,6 +59,7 @@ import { chance, pick, randomWalk, useLiveTicker, type Rng } from '../live-sim.t
 import { LiveStatusBarDemo } from './live-readouts.tsx'
 import { STOCKS, STOCK_COLUMNS, STOCK_LAYOUT, type Stock } from './screener-data.tsx'
 import { ActionLog, Row, SAMPLE_MARK_SRC, demoSymbolActions } from './parts.tsx'
+import { NewsFeedChips } from '../usage/NewsFeedUsage.tsx'
 import { NewsFeedServerDemo, NewsFeedSidebarDemo, NewsFeedTenThousandDemo } from './news-feed-server.tsx'
 import { WatchlistOrderDemo } from './watchlist-order.tsx'
 import { DataGridSelectionDemo, DataGridSelectionWorstCase } from './data-grid-selection.tsx'
@@ -1326,6 +1327,12 @@ export function NewsFeedDemo() {
           defaultLayout="card"
         />
       </div>
+      <p className="gal-note">
+        标的胶囊带涨跌幅：symbolStyle=&quot;chips&quot;
+        时，symbols[].change（调用方给的百分数）写在代码后面，带符号、涨跌色；null
+        写「—」，不给不画。最坏情况都在里面：涨跌停、零、停牌无数、超大涨幅，60 条走虚拟列表，行高按胶囊占的宽预先算。
+      </p>
+      <NewsFeedChips />
       <p className="gal-note">
         类别筛选：条目带 category，头部多一行类别芯片（多选，不选是全部）；不传 categories 就没有这一行。
       </p>

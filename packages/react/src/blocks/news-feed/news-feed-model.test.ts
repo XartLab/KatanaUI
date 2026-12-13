@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 import { describe, expect, it } from 'vitest'
-import { buildEntries, filterNews, sortNews, type NewsItem } from './news-feed-model.ts'
+import { buildEntries, filterNews, sortNews, symbolChange, type NewsItem } from './news-feed-model.ts'
 
 const items: NewsItem[] = [
   { id: 'a', time: 1, channel: 'flash', source: 's1', title: 'Alpha rises', symbols: [{ code: 'AAA', name: '甲' }] },
@@ -60,5 +60,22 @@ describe('buildEntries 分组小标题', () => {
     const entries = buildEntries(rows, (item) => ({ key: item.id === 'b' || item.id === 'c' ? 'y' : 'x', label: 'L' }))
     expect(entries.filter((e) => e.kind === 'group').map((e) => e.id)).toEqual(['g:x', 'g:y', 'g:x#2'])
     expect(new Set(entries.map((e) => e.id)).size).toBe(entries.length)
+  })
+})
+
+describe('symbolChange 标的胶囊的涨跌幅', () => {
+  const at = (change: number | null | undefined) => symbolChange({ code: 'AAA', change })
+  it('带符号的百分比；方向按显示出来的两位定，写 0.00% 的不着色', () => {
+    expect(at(1.5)).toEqual({ text: '+1.50%', tone: 'up' })
+    expect(at(-0.59)).toEqual({ text: '-0.59%', tone: 'down' })
+    expect(at(0)).toEqual({ text: '0.00%', tone: 'flat' })
+    expect(at(0.004)).toEqual({ text: '0.00%', tone: 'flat' })
+    expect(at(-0.004)).toEqual({ text: '0.00%', tone: 'flat' })
+  })
+  it('null 与不是有限数写「—」，不着色；没有字段就没有', () => {
+    expect(at(null)).toEqual({ text: '—', tone: 'flat' })
+    expect(at(Number.NaN)).toEqual({ text: '—', tone: 'flat' })
+    expect(at(Number.POSITIVE_INFINITY)).toEqual({ text: '—', tone: 'flat' })
+    expect(at(undefined)).toBeUndefined()
   })
 })
