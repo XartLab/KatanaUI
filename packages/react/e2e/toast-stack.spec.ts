@@ -201,8 +201,22 @@ test('ToastStack：超过 5 条，最旧的先收', async ({ page }) => {
   await expect(region(page).getByText('告警 7：')).toHaveCount(1)
 })
 
-test('ToastStack：减弱动效时不缩放、不滑，收拢只留最前面一条，拖动不关', async ({ page }) => {
+// 产品底线（用户 2026-12-06 定，#230）：不跟系统的「减少动态效果」，要减少走开关（根上的 data-motion）。
+test('ToastStack：系统要求减少但开关是默认 full 时，照旧缩放叠放', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
+  await open(page, 'toast-stack')
+  await pushThree(page)
+  expect(await opacity(items(page).nth(1))).toBeGreaterThan(0)
+  const middle = await items(page)
+    .nth(1)
+    .evaluate((el) => getComputedStyle(el).transform)
+  expect(['none', 'matrix(1, 0, 0, 1, 0, 0)']).not.toContain(middle)
+})
+
+test('ToastStack：开关为 reduce 时不缩放、不滑，收拢只留最前面一条，拖动不关', async ({ page }) => {
+  await page.addInitScript(() => {
+    document.addEventListener('DOMContentLoaded', () => document.documentElement.setAttribute('data-motion', 'reduce'))
+  })
   await open(page, 'toast-stack')
   await pushThree(page)
   const scales = await items(page).evaluateAll((els) => els.map((el) => getComputedStyle(el).transform))
