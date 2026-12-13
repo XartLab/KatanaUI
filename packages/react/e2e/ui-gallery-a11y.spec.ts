@@ -9,10 +9,9 @@ import known from './ui-gallery-a11y-known.json' with { type: 'json' }
 // 当场修不了的违规列在 ui-gallery-a11y-known.json（只许减：条目在它的页与主题里一个节点都没匹配上就失败，要求删掉）。
 
 const THEMES = ['console', 'graphite'] as const
-// 中性状态字（status-neutral，#205）在 Paper 与 Dim 也要过 4.5:1：这两个主题只扫 tag 页里的中性 Tag（tag-neutral*），不扩到全站（快速模式的预算）。
-// Paper 下 ok / warn / danger 的 Tag 另有对比度问题（3.2–4.4:1），不在这条里，单独跟踪。
+// 状态字（status-neutral / ok / warn / danger，#205、#217）在 Paper 与 Dim 也要过 4.5:1：这两个主题只扫 tag 页里的 Tag（tag-*，四种语气、填充、描边、sm 全在），不扩到全站（快速模式的预算）。
 const EXTRA_THEME_PAGES = { paper: ['tag'], dim: ['tag'] } as const
-const EXTRA_SCOPE = '[data-testid^="tag-neutral"]'
+const EXTRA_SCOPE = '[data-testid^="tag-"]'
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']
 
 // timing：违规只在动画没走完时出现（量的时机决定有没有），这类条目不做「过期」检查，免得测试随机红。
