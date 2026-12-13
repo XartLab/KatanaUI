@@ -176,6 +176,7 @@
 @import './theme/cn-pulse.css';
 @import './theme/cn-breadth.css';
 @import './theme/cn-waterfall.css';
+@import './theme/cn-seals.css';
 @import './theme/cn-turnover.css';
 @import './theme/cn-auction-tier.css';
 @import './theme/cn-timeline.css';
@@ -188,6 +189,7 @@
 @import './theme/matrix-heat.css';
 @import './theme/percentile-band.css';
 @import './theme/cn-mini-k.css';
+@import './theme/cn-formula.css';
 @import './theme/cn-move.css';
 @import './theme/cn-range-scrubber.css';
 @import './theme/cn-auction-bar.css';

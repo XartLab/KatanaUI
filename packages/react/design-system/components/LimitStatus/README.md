@@ -1,6 +1,6 @@
 # LimitStatus
 
-封板 / 炸板 / 回封 / 跌停 / 一字 / 竞价涨停六种状态胶囊，涨停一族可带封单额（按万 / 亿写）。状态不只靠颜色，字就是状态名；色调：涨停涨色（跟 data-updown）、炸板警示、跌停跌色。也是 DataGrid 的列类型 limitStatus，可按状态排序。
+封板、炸板、回封、一字、竞价涨停、跌停、翘板和止跌状态胶囊。连续跌停天数由调用方传。DataGrid 的 limitStatus 列按状态排序，复制时带上连跌天数。
 
 ## Provide
 
@@ -18,7 +18,7 @@
 
 ### LimitStatusValue
 
-状态名，或 { status, sealAmount?, reason? }；status 为 null 是取不到。
+状态名或 { status, days?, sealAmount?, reason? }。limitDown 的 days 大于 1 时用 labels.consecutiveDown 写连跌天数。priedOpen 为翘板，stopped 为止跌，null 表示取不到。
 
 ### limitStatusText(status, labels)
 
@@ -30,11 +30,11 @@ up / warn / down。
 
 ### normalizeLimitStatus(status)
 
-规整成 { status, sealAmount, reason }；炸板不带封单额。
+规整成 { status, sealAmount, reason }。炸板、翘板和止跌忽略封单额。
 
 ### LIMIT_STATUS_ORDER
 
-排序次序：竞价涨停、一字、封板、回封、炸板、跌停。
+排序次序为竞价涨停、一字、封板、回封、炸板、跌停、翘板、止跌。
 
 ## Usage
 
@@ -47,6 +47,9 @@ export function LimitStatusUsage() {
     <>
       <LimitStatus status="broken" />
       <LimitStatus status={{ status: 'sealed', sealAmount: 3.2e8 }} />
+      <LimitStatus status={{ status: 'limitDown', days: 3 }} />
+      <LimitStatus status="priedOpen" />
+      <LimitStatus status="stopped" />
     </>
   )
 }
@@ -54,7 +57,7 @@ export function LimitStatusUsage() {
 
 ## States
 
-- 涨停一族（封板、回封、一字、竞价涨停）：涨色淡底；炸板：警示色；跌停：跌色。
+- 涨停一族与止跌用涨色，炸板与翘板用警示色，跌停用跌色。
 - 带封单额：字后接「3.20亿」，悬停写「封单 3.20亿」；炸板不带封单额。
 - 取不到：写「—」，悬停写 reason。
 

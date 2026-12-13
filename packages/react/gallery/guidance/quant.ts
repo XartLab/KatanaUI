@@ -18,11 +18,12 @@ const quant: GuidanceMap = {
     ],
   },
   'limit-ladder': {
-    aliases: ['涨停梯队', 'Limit-up ladder', 'Streak board', '连板榜'],
+    aliases: ['涨停梯队', '跌停梯队', 'Limit-up ladder', 'Streak board', '连板榜'],
     use: [
       'A 股盘中看各板位的涨停只数与晋级率。',
       'A 股件按 A 股约定红涨绿跌：调用方在根上设 data-updown="cn"，件里不写死颜色；文档站这一页挂着时根上是 cn，离开还原（评审 #78）。',
-      '复盘时对照炸板、跌停的分布。',
+      '跌停方向传 direction="down" 和 DownLadderLabels。board 传连跌天数，down、priedOpen、stopped 分别标跌停、翘板、止跌。开板次数只用于统计跌停池中撬开过的家数。',
+      '五项分位都含并列，完整度历史传 0–1 原值，晋级率历史传 0–100 百分数。',
       '刷新：封单额与涨幅变了闪涨跌色，汇总读数滚动；封板转炸板整行琥珀警示闪（跌停用跌色），回封闪涨色；升板时整行移到新层并闪涨色，新晋的票蓝线高亮 1.2 秒。',
       '封单额按 locale 缩写（#92）：A 股传 locale="zh-CN"，写法同 cnAmount（#158）：≥1 亿写「5.20亿」，1 万–1 亿写「8,800万」；中文缩写自带量级，不再挂币种（labels.sealUnit 只在非中文时写成小字）；封单额列宽 92；行高照旧 30。',
       '加载、出错传 loading / error：列表的位置换成 160px 的框盖状态层；空照旧写 labels.empty。',
@@ -31,7 +32,7 @@ const quant: GuidanceMap = {
     a11y: [
       '列表是 listbox，每行是 option，选中状态由读屏报出。',
       '状态用文字胶囊写出（封住、炸板、跌停），不只靠颜色与淡显。',
-      '汇总读数用 role="status"。',
+      '汇总用 dl 配对读数名和值。',
     ],
   },
   'market-heatmap': {

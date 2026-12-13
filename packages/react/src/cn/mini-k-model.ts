@@ -10,7 +10,9 @@ export type Candle = {
   low: number
   /** Closing price. */
   close: number
-  /** Date or time of the candle, for readers only. */
+  /** Optional traded volume. */
+  volume?: number | null
+  /** Date or time, matched exactly against hitTime. */
   time?: string
 }
 
@@ -53,12 +55,14 @@ export type CandleShape = {
  * 蜡烛排进 width × height 的框：等宽等距，实体宽占一格的 (1 − gap)，价格落到纵轴。
  * 蜡烛太多时每格不到 1 个单位也照排（实体最窄 0.5）。
  */
+type CandleGeometry = { domain: [number, number]; shapes: CandleShape[] }
+
 export function candleShapes(
   candles: readonly Candle[],
   width: number,
   height: number,
   gap = 0.3,
-): { domain: [number, number]; shapes: CandleShape[] } | null {
+): CandleGeometry | null {
   const domain = candleDomain(candles)
   if (domain === null) return null
   const slot = width / candles.length
@@ -82,6 +86,26 @@ export function candleShapes(
     }
   })
   return { domain, shapes }
+}
+
+/** 只在窗口满后出点，和蜡烛共用价轴与横坐标。 */
+export function averagePoints(
+  candles: readonly Candle[],
+  geometry: CandleGeometry,
+  height: number,
+  period: 5 | 10 | 20,
+) {
+  const [low, high] = geometry.domain
+  let sum = 0
+  let points = ''
+  for (let i = 0; i < candles.length; i++) {
+    sum += candles[i]!.close
+    if (i >= period) sum -= candles[i - period]!.close
+    if (i + 1 < period) continue
+    const y = height * (1 - (sum / period - low) / (high - low))
+    points += `${points ? ' ' : ''}${geometry.shapes[i]!.wickX},${y}`
+  }
+  return points
 }
 
 /** 最后一根相对前一根收盘的涨跌幅（百分数）；不够两根或前收为 0 返回 null。 */

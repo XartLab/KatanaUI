@@ -9,6 +9,8 @@ import {
   BreadthDial,
   LimitUpTimeline,
   LimitUpWaterfall,
+  LimitUpSealChart,
+  type LimitUpSealRow,
   TurnoverForecast,
   auctionTierCounts,
   auctionTierOf,
@@ -136,6 +138,63 @@ export function LimitUpWaterfallDemo() {
   )
 }
 
+const seals: readonly LimitUpSealRow[] = [
+  {
+    code: '600001',
+    name: '示例股甲',
+    theme: '机器人',
+    time: '09:25',
+    status: 'sealed',
+    openCount: 0,
+    streak: 3,
+    sealAmount: 2.5e8,
+    reason: '减速器订单增长',
+  },
+  {
+    code: '600002',
+    name: '示例股乙',
+    theme: '半导体',
+    time: '10:20',
+    lastSeal: '13:15',
+    status: 'sealed',
+    openCount: 2,
+    streak: 2,
+    sealAmount: 8.3e7,
+    reason: '设备交付',
+  },
+  { code: '600003', name: '示例股丙', time: '11:30', status: 'broken', openCount: 1 },
+  { code: '600004', name: '示例股丁', time: '13:00', status: 'sealed', openCount: 0, streak: 1 },
+  { code: '600005', name: '示例股戊', time: null, status: null },
+]
+
+export function LimitUpSealChartDemo() {
+  return (
+    <>
+      <p className="gal-note">示例数据，午休折叠。虚线只表示首封与末封之间开过板，空心点标首封。悬停或聚焦看详情。</p>
+      <div className="gal-wide" style={{ maxWidth: 760 }} data-testid="seal-chart">
+        <LimitUpSealChart rows={seals} now="14:20" />
+      </div>
+      <p className="gal-note">最坏情况 · 窄栏、长名、末封缺失、停牌及空列表</p>
+      <div className="gal-wide" style={{ maxWidth: 300 }}>
+        <LimitUpSealChart
+          rows={[
+            {
+              code: '000006',
+              name: '*ST示例超长中文证券股份有限公司',
+              time: '14:59',
+              status: 'sealed',
+              openCount: 1,
+              streak: 11,
+            },
+            { code: '000007', name: '停牌示例', status: null },
+          ]}
+        />
+        <LimitUpSealChart rows={[]} />
+      </div>
+    </>
+  )
+}
+
 export function TurnoverForecastDemo() {
   return (
     <>
@@ -150,6 +209,21 @@ export function TurnoverForecastDemo() {
           <TurnoverForecast today={9.1e11} yesterdaySameTime={1.02e12} yesterdayTotal={1.43e12} time="13:30" />
         </div>
       </Row>
+      <p className="gal-note">外部预测示例 · 虚线为昨日全天。悬停预览，拖动锁定，双击或点「回到最新」恢复跟随。</p>
+      <div className="gal-wide" style={{ maxWidth: 560 }} data-testid="forecast-history">
+        <TurnoverForecast
+          yesterdayTotal={1.2e12}
+          series={[
+            { time: '09:31', today: 2e10, forecast: null, note: '样本不足' },
+            { time: '09:45', today: 1.4e11, forecast: 1.1e12 },
+            { time: '10:30', today: 4e11, yesterdaySameTime: 3.2e11, forecast: 1.32e12 },
+            { time: '11:30', today: 6.2e11, forecast: 1.18e12 },
+            { time: '13:10', today: 7e11, forecast: 1.24e12 },
+            { time: '14:00', today: 9.2e11, forecast: 1.21e12 },
+            { time: '14:45', today: 1.18e12, yesterdaySameTime: 1.1e12, forecast: 1.26e12 },
+          ]}
+        />
+      </div>
       <p className="gal-note">
         最坏情况：没有昨日数（时间比法）、开盘前、收盘、今日取不到、昨日同刻为 0、窄到 200px、两万亿以上。
       </p>
@@ -162,6 +236,13 @@ export function TurnoverForecastDemo() {
         <TurnoverForecast today={0} yesterdaySameTime={0} yesterdayTotal={1.2e12} time="09:24" />
         <TurnoverForecast today={1.312e12} yesterdaySameTime={1.4e12} yesterdayTotal={1.4e12} time="15:00" />
         <TurnoverForecast today={null} yesterdaySameTime={5e11} yesterdayTotal={1.2e12} time="11:02" />
+        <TurnoverForecast series={[]} />
+        <TurnoverForecast
+          series={[
+            { time: '09:35', today: 0, forecast: -1 },
+            { time: '10:00', today: null, forecast: null, note: '暂停更新' },
+          ]}
+        />
         <div style={{ width: 200 }}>
           <TurnoverForecast today={2.34e12} yesterdaySameTime={1.9e12} yesterdayTotal={3.1e12} time="14:12" />
         </div>

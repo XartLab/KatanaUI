@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 // A 股对齐 · 模块 1：情绪与梯队件（#433）的文档页示例：每件一组常规用法加一组最坏情况（break-ui：超长中文简称、*ST、负数与零、涨跌停、停牌缺值、空列表）。
 // 功能对照 TSP（D04–D06、E03–E08）与复盘吧（Z41），样子全是我们自己的件。下面的数都是写死或闭式公式编出来的演示数据，不是行情。
+import { useState } from 'react'
 import { SentimentCycle, SeriesExplorer, type SentimentDay, type SeriesPoint } from '../../src/blocks'
 import {
   MarketPulse,
@@ -14,7 +15,14 @@ import {
   sentimentLevelStates,
   signedChange,
 } from '../../src/cn'
-import { CalendarHeatmap, LimitLadder, RadarChart, type CalendarDay, type LadderLevel } from '../../src/quant'
+import {
+  CalendarHeatmap,
+  LimitLadder,
+  RadarChart,
+  type CalendarDay,
+  type DownLadderLabels,
+  type LadderLevel,
+} from '../../src/quant'
 import { DemoCenter } from '../usage/RadarChartUsage.tsx'
 import { LADDER_LABELS, LADDER_LEVELS } from './quant.tsx'
 import { Row } from './parts.tsx'
@@ -466,6 +474,8 @@ const BREADTH_LABELS = {
   percentileTitle: (p: number, n: number) => `近 ${n} 日分位 P${p}`,
 }
 const HISTORY = {
+  firstBoard: Array.from({ length: 60 }, (_, i) => i % 5),
+  completeness: Array.from({ length: 60 }, (_, i) => (i % 5) / 4),
   highest: Array.from({ length: 60 }, (_, i) => 3 + Math.round(3 + 3 * Math.sin(i / 5))),
   twoPlus: Array.from({ length: 60 }, (_, i) => Math.round(12 + 9 * Math.sin(i / 6))),
   promoteRate: Array.from({ length: 60 }, (_, i) => Math.round(25 + 14 * Math.sin(i / 4))),
@@ -495,17 +505,84 @@ const WORST_LEVELS: LadderLevel[] = [
   { board: 1, items: [{ code: '000004', name: '示例炸板', change: 3.3, status: 'broken' }] },
 ]
 
+const DOWN_LABELS: DownLadderLabels = {
+  ...LADDER_LABELS,
+  board: '连跌',
+  firstDown: '首跌',
+  status: { ...LADDER_LABELS.status, none: '未跌停', priedOpen: '翘板', stopped: '止跌' },
+  summary: { down: '跌停家数', highest: '最高连跌', opened: '撬开过', priedOpen: '翘板', stopped: '止跌' },
+  list: '跌停梯队',
+  empty: '这一天没有跌停',
+}
+
+const DOWN_LEVELS: LadderLevel[] = [
+  {
+    board: 1,
+    items: [
+      {
+        code: '600021',
+        name: '示例工业',
+        change: -10,
+        status: 'down',
+        opens: 0,
+        firstSeal: '10:32',
+        sealAmount: 3.6e7,
+      },
+      { code: '600022', name: '示例物流', change: -6.15, status: 'priedOpen', opens: 1 },
+      { code: '600023', name: '示例港务', change: 0, status: 'stopped' },
+    ],
+  },
+  {
+    board: 3,
+    items: [
+      {
+        code: '000020',
+        name: '*ST示例超长中文简称股份有限公司',
+        change: -5,
+        status: 'down',
+        opens: 3,
+        firstSeal: '09:25',
+        sealAmount: 1.2e8,
+      },
+    ],
+  },
+]
+
+export function DownLadderDemo() {
+  const [selected, setSelected] = useState<string | null>(null)
+  return (
+    <LimitLadder
+      direction="down"
+      levels={DOWN_LEVELS}
+      labels={DOWN_LABELS}
+      locale="zh-CN"
+      selected={selected}
+      onSelect={(item) => setSelected(item.code)}
+    />
+  )
+}
+
+export function UpLadderDemo() {
+  return <LimitLadder levels={LADDER_LEVELS} labels={BREADTH_LABELS} history={HISTORY} locale="zh-CN" />
+}
+
 export function LadderBreadthDemo() {
   return (
     <>
       <p className="gal-note">
         {NOTE} 汇总读数多三项（labels.summary 给了名字才画）：首板（1 板封住的只数）、2 板以上、梯队完整度（2
-        到最高板之间有封住的票的档数 ÷（高度 − 1）， 高度不到 3 写「—」，口径照 TSP）；给了 history（往日的最高板、2
-        板以上、晋级率），够 20 天的那项旁写「P87」历史分位，≥ P80 涨色、≤ P20 跌色。
+        到最高板之间有封住的票的档数 ÷（高度 − 1），高度不到 3 写「—」）。五项各取至少 20 天历史，含并列。完整度传
+        0.75，晋级率传 75，都表示 75%。
       </p>
       <Row name="梯队五项：首板、2 板以上、完整度与历史分位">
         <div className="gal-wide" data-gallery-ladder-breadth="main" style={{ maxWidth: 640 }}>
-          <LimitLadder levels={LADDER_LEVELS} labels={BREADTH_LABELS} history={HISTORY} locale="zh-CN" />
+          <UpLadderDemo />
+        </div>
+      </Row>
+      <Row name="跌停梯队 · 连续跌停天数与状态由调用方给">
+        <div className="gal-wide" data-gallery-ladder-down="main" style={{ maxWidth: 640 }}>
+          <DownLadderDemo />
+          <p className="gal-note">仍在跌停的两只中，一只撬开过三次，按一家计。翘板和止跌各一家，单独列出。</p>
         </div>
       </Row>
       <Row name="最坏情况：断档的 9 连板（*ST 超长名、封单 0）、2 板全军覆没、样本不够 20 天、空列表">
@@ -517,7 +594,13 @@ export function LadderBreadthDemo() {
           <LimitLadder
             levels={WORST_LEVELS}
             labels={BREADTH_LABELS}
-            history={{ highest: HISTORY.highest.slice(0, 12), twoPlus: HISTORY.twoPlus, promoteRate: [] }}
+            history={{
+              highest: HISTORY.highest.slice(0, 12),
+              twoPlus: HISTORY.twoPlus,
+              promoteRate: [],
+              firstBoard: HISTORY.firstBoard.slice(0, 19),
+              completeness: [null],
+            }}
             locale="zh-CN"
           />
           <LimitLadder levels={[]} labels={BREADTH_LABELS} history={HISTORY} />

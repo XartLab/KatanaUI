@@ -1,0 +1,71 @@
+/* SPDX-License-Identifier: MIT */
+.k-formula {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  color: var(--k-content-body-foreground);
+  font: var(--text-data) var(--font-sans);
+  overflow-wrap: anywhere;
+}
+.k-formula-rail {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+.k-formula .k-lb-label {
+  white-space: normal;
+}
+.k-formula-readings {
+  display: grid;
+  grid-template-columns: minmax(3ch, auto) minmax(4ch, auto) 54px;
+  gap: var(--space-2);
+  text-align: right;
+  align-items: center;
+}
+.k-formula-readings .k-spark {
+  height: 18px;
+}
+.k-formula strong {
+  color: var(--k-content-primary-foreground);
+}
+.k-formula-detail {
+  flex: 2 1 340px;
+  min-width: 0;
+}
+.k-formula-detail p {
+  margin: var(--space-1) 0;
+  color: var(--k-content-secondary-foreground);
+}
+.k-formula-scroll {
+  overflow-x: auto;
+}
+.k-formula-conditions {
+  width: 100%;
+  border-collapse: collapse;
+  color: var(--k-content-body-foreground);
+  font: var(--text-data) var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+.k-formula-conditions :is(th, td) {
+  padding: var(--space-2) var(--space-1);
+  border-bottom: 1px solid var(--k-separable-secondary-borderColor);
+  font-weight: inherit;
+  white-space: nowrap;
+  text-align: right;
+}
+.k-formula-conditions th:first-child {
+  min-width: 5em;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.k-formula-conditions :is(th, td):nth-child(3) {
+  text-align: center;
+}
+.k-formula-conditions thead,
+.k-formula-conditions [data-status='missing'] {
+  color: var(--k-content-secondary-foreground);
+}
+.k-formula-conditions [data-status='pass'] {
+  color: var(--k-content-primary-foreground);
+  font-weight: 600;
+}

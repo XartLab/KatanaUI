@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 // 第 1 层的纯函数（#110）：连板、涨停状态、板块的判断与写法。StreakBadge、LimitStatus、BoardMark 与 DataGrid 的 streak / limitStatus 列共用。
 import { formatCnAmount } from './format.ts'
+import { cnLabelsZh } from './labels.ts'
 import type { BoardKind, BoardMarkLabels, LimitStatusKey, LimitStatusLabels, StreakLabels } from './labels.ts'
 import { DASH } from './value.ts'
 
@@ -57,9 +58,9 @@ export function streakSortKey(input: number | StreakValue | null | undefined): n
 /** 涨停状态：只写状态，或带封单额（元）与取不到的原因。status 为 null 是取不到。 */
 export type LimitStatusValue =
   | LimitStatusKey
-  | { status: LimitStatusKey | null; sealAmount?: number | null; reason?: string }
+  | { status: LimitStatusKey | null; days?: number; sealAmount?: number | null; reason?: string | undefined }
 
-/** 状态的次序（排序用）：竞价涨停、一字、封板、回封、炸板、跌停。 */
+/** 保留原排序，跌停后依次是翘板、止跌。 */
 export const LIMIT_STATUS_ORDER: readonly LimitStatusKey[] = [
   'auctionLimit',
   'oneWord',
@@ -67,14 +68,17 @@ export const LIMIT_STATUS_ORDER: readonly LimitStatusKey[] = [
   'resealed',
   'broken',
   'limitDown',
+  'priedOpen',
+  'stopped',
 ]
 
-/** 色调：涨停一族用涨色，炸板用警示色，跌停用跌色。 */
+/** 翘板用警示色，止跌用涨色。 */
 export const limitStatusTone = (status: LimitStatusKey): 'up' | 'warn' | 'down' =>
-  status === 'broken' ? 'warn' : status === 'limitDown' ? 'down' : 'up'
+  status === 'broken' || status === 'priedOpen' ? 'warn' : status === 'limitDown' ? 'down' : 'up'
 
 export function normalizeLimitStatus(input: LimitStatusValue | null | undefined): {
   status: LimitStatusKey | null
+  days?: number
   sealAmount: number | null
   reason: string | undefined
 } {
@@ -83,17 +87,33 @@ export function normalizeLimitStatus(input: LimitStatusValue | null | undefined)
   const status = object.status !== null && LIMIT_STATUS_ORDER.includes(object.status) ? object.status : null
   const amount = 'sealAmount' in object ? object.sealAmount : undefined
   const reason = 'reason' in object ? object.reason : undefined
-  // 炸板、跌停时封单额没有意义（已经不封着了或封的是跌停板），只有涨停一族带封单额。
-  const sealAmount =
-    status !== null && status !== 'broken' && typeof amount === 'number' && Number.isFinite(amount) ? amount : null
+  const sealed = status !== null && status !== 'broken' && status !== 'priedOpen' && status !== 'stopped'
+  const sealAmount = sealed && typeof amount === 'number' && Number.isFinite(amount) ? amount : null
+  const days = object.days
+  if (status === 'limitDown' && days !== undefined && Number.isInteger(days) && days > 0)
+    return { status, days, sealAmount, reason }
   return { status, sealAmount, reason }
+}
+
+/** 胶囊、表格复制与导出共用同一份状态文字。 */
+export function limitStatusName(
+  status: LimitStatusKey,
+  input: LimitStatusValue | null | undefined,
+  labels: LimitStatusLabels,
+): string {
+  const days = typeof input === 'object' ? input?.days : undefined
+  if (status === 'limitDown' && days !== undefined && Number.isInteger(days) && days > 1) {
+    return labels.consecutiveDown?.(days) ?? `${days} × ${labels.status.limitDown}`
+  }
+  return labels.status[status] ?? cnLabelsZh.limitStatus.status[status] ?? DASH
 }
 
 /** 屏幕上的字：「封板」或「封板 3.20亿」；取不到写「—」。 */
 export function limitStatusText(input: LimitStatusValue | null | undefined, labels: LimitStatusLabels): string {
   const { status, sealAmount } = normalizeLimitStatus(input)
   if (status === null) return DASH
-  return sealAmount === null ? labels.status[status] : `${labels.status[status]} ${formatCnAmount(sealAmount)}`
+  const name = limitStatusName(status, input, labels)
+  return sealAmount === null ? name : `${name} ${formatCnAmount(sealAmount)}`
 }
 
 /** 各板块的涨跌幅限制（%）：主板 10，ST 5，创业板与科创板 20，北交所 30。 */

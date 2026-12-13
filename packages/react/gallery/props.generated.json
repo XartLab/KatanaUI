@@ -10910,10 +10910,16 @@
           "description": "Closing price."
         },
         {
+          "name": "volume",
+          "type": "number | null",
+          "required": false,
+          "description": "Optional traded volume."
+        },
+        {
           "name": "time",
           "type": "string",
           "required": false,
-          "description": "Date or time of the candle, for readers only."
+          "description": "Date or time, matched exactly against hitTime."
         }
       ]
     },
@@ -12200,6 +12206,18 @@
       "kind": "type",
       "source": "src/cn/labels.ts",
       "props": [
+        {
+          "name": "formulaPanel",
+          "type": "FormulaPanelLabels",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "limitUpSealChart",
+          "type": "LimitUpSealChartLabels",
+          "required": false,
+          "description": ""
+        },
         {
           "name": "streak",
           "type": "StreakLabels",
@@ -21644,6 +21662,90 @@
       "source": "../dots/src/model.ts",
       "props": []
     },
+    "DownLadderLabels": {
+      "kind": "type",
+      "source": "src/quant/limit-ladder.tsx",
+      "props": [
+        {
+          "name": "list",
+          "type": "string",
+          "required": true,
+          "description": "整张天梯的读屏名。"
+        },
+        {
+          "name": "columns",
+          "type": "{ name: string; change: string; firstSeal: string; sealAmount: string; opens: string; industry: string }",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "count",
+          "type": "(n: number) => string",
+          "required": true,
+          "description": "层头的只数文字，例「3 只」。"
+        },
+        {
+          "name": "board",
+          "type": "string",
+          "required": true,
+          "description": "层号旁的单位（「板」）。"
+        },
+        {
+          "name": "sealUnit",
+          "type": "string",
+          "required": false,
+          "description": "封单额后的单位小字（「CNY」）；locale 是中文（万 / 亿）时不写，中文缩写自带量级。省略不写单位。"
+        },
+        {
+          "name": "percentile",
+          "type": "(p: number) => string",
+          "required": false,
+          "description": "历史分位标记的字，例 p => `P${p}`（#433）；省略用「P87」这种写法。"
+        },
+        {
+          "name": "percentileTitle",
+          "type": "(p: number, samples: number) => string",
+          "required": false,
+          "description": "分位标记的悬停说明，例 (p, n) => `近 ${n} 日分位 P${p}`；省略写「P87 / 60」。"
+        },
+        {
+          "name": "empty",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "rowActions",
+          "type": "string",
+          "required": false,
+          "description": "行快捷操作按钮条与右键菜单的读屏名；省略时用英文。"
+        },
+        {
+          "name": "rowMenu",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "status",
+          "type": "Record<LadderStatus, string>",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "summary",
+          "type": "Record<keyof LadderDownSummary, string>",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "firstDown",
+          "type": "string",
+          "required": false,
+          "description": "首跌的层头文字。不给就按数字与 board 单位显示。"
+        }
+      ]
+    },
     "DragRipple": {
       "kind": "component",
       "source": "src/motion/transition/drag-ripple.tsx",
@@ -29170,6 +29272,302 @@
       "source": "src/quotes/quote-row.ts",
       "props": []
     },
+    "FormulaCondition": {
+      "kind": "type",
+      "source": "src/cn/formula-panel.tsx",
+      "props": [
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "Condition name."
+        },
+        {
+          "name": "actual",
+          "type": "number | string | null",
+          "required": true,
+          "description": "Observed value, formatted text with units, or null when missing."
+        },
+        {
+          "name": "operator",
+          "type": "string",
+          "required": true,
+          "description": "Comparison operator as displayed."
+        },
+        {
+          "name": "threshold",
+          "type": "number | string | null",
+          "required": true,
+          "description": "Target value or formatted text with units."
+        },
+        {
+          "name": "status",
+          "type": "'pass' | 'fail' | 'missing'",
+          "required": true,
+          "description": "Caller-supplied result, distinguishing missing data from failure."
+        }
+      ]
+    },
+    "FormulaConditions": {
+      "kind": "component",
+      "source": "src/cn/formula-panel.tsx",
+      "props": [
+        {
+          "name": "conditions",
+          "type": "readonly FormulaCondition[]",
+          "required": true,
+          "description": "Conditions to display, including actual and threshold values."
+        },
+        {
+          "name": "labels",
+          "type": "FormulaPanelLabels",
+          "required": false,
+          "default": "zh",
+          "description": "Condition labels, in Simplified Chinese by default."
+        }
+      ]
+    },
+    "FormulaConditionsProps": {
+      "kind": "type",
+      "source": "src/cn/formula-panel.tsx",
+      "props": [
+        {
+          "name": "conditions",
+          "type": "readonly FormulaCondition[]",
+          "required": true,
+          "description": "Conditions to display, including actual and threshold values."
+        },
+        {
+          "name": "labels",
+          "type": "FormulaPanelLabels",
+          "required": false,
+          "description": "Condition labels, in Simplified Chinese by default."
+        }
+      ]
+    },
+    "FormulaItem": {
+      "kind": "type",
+      "source": "src/cn/formula-panel.tsx",
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "description": "Unique identifier across all groups."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "Searchable display name."
+        },
+        {
+          "name": "group",
+          "type": "string",
+          "required": true,
+          "description": "Searchable group name."
+        },
+        {
+          "name": "count",
+          "type": "number | null",
+          "required": true,
+          "description": "Number of matching stocks, or null when unavailable."
+        },
+        {
+          "name": "delta",
+          "type": "number | null",
+          "required": true,
+          "description": "Change in match count since the previous day."
+        },
+        {
+          "name": "trend",
+          "type": "readonly (number | null)[]",
+          "required": true,
+          "description": "Historical counts from oldest to newest, with nulls for gaps."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "Description shown for the selected formula."
+        },
+        {
+          "name": "conditions",
+          "type": "readonly FormulaCondition[]",
+          "required": true,
+          "description": "Evaluated conditions in display order."
+        }
+      ]
+    },
+    "FormulaPanel": {
+      "kind": "component",
+      "source": "src/cn/formula-panel.tsx",
+      "props": [
+        {
+          "name": "items",
+          "type": "readonly FormulaItem[]",
+          "required": true,
+          "description": "Formulas grouped in order of first appearance."
+        },
+        {
+          "name": "value",
+          "type": "string | null",
+          "required": true,
+          "description": "Selected formula ID, preserved when filtering the list."
+        },
+        {
+          "name": "onValueChange",
+          "type": "(id: string) => void",
+          "required": true,
+          "description": "Called with the newly selected formula ID."
+        },
+        {
+          "name": "labels",
+          "type": "FormulaPanelLabels",
+          "required": false,
+          "default": "zh",
+          "description": "Panel and condition labels, in Simplified Chinese by default."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class names."
+        }
+      ]
+    },
+    "FormulaPanelLabels": {
+      "kind": "type",
+      "source": "src/cn/labels.ts",
+      "props": [
+        {
+          "name": "search",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "list",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "empty",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "noMatch",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "count",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "delta",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "condition",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "actual",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "operator",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "threshold",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "result",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "pass",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "fail",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "missing",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "noConditions",
+          "type": "string",
+          "required": true,
+          "description": ""
+        }
+      ]
+    },
+    "FormulaPanelProps": {
+      "kind": "type",
+      "source": "src/cn/formula-panel.tsx",
+      "props": [
+        {
+          "name": "items",
+          "type": "readonly FormulaItem[]",
+          "required": true,
+          "description": "Formulas grouped in order of first appearance."
+        },
+        {
+          "name": "value",
+          "type": "string | null",
+          "required": true,
+          "description": "Selected formula ID, preserved when filtering the list."
+        },
+        {
+          "name": "onValueChange",
+          "type": "(id: string) => void",
+          "required": true,
+          "description": "Called with the newly selected formula ID."
+        },
+        {
+          "name": "labels",
+          "type": "FormulaPanelLabels",
+          "required": false,
+          "description": "Panel and condition labels, in Simplified Chinese by default."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class names."
+        }
+      ]
+    },
     "FreshnessBadge": {
       "kind": "component",
       "source": "src/katana/freshness-badge.tsx",
@@ -36178,6 +36576,83 @@
         }
       ]
     },
+    "LadderDirection": {
+      "kind": "type",
+      "source": "src/quant/limit-ladder.tsx",
+      "props": []
+    },
+    "LadderDownSummary": {
+      "kind": "type",
+      "source": "src/quant/limit-ladder-model.ts",
+      "props": [
+        {
+          "name": "down",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "highest",
+          "type": "number | null",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "opened",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "priedOpen",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "stopped",
+          "type": "number",
+          "required": true,
+          "description": ""
+        }
+      ]
+    },
+    "LadderHistory": {
+      "kind": "type",
+      "source": "src/quant/limit-ladder.tsx",
+      "props": [
+        {
+          "name": "highest",
+          "type": "readonly number[]",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "twoPlus",
+          "type": "readonly number[]",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "promoteRate",
+          "type": "readonly number[]",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "firstBoard",
+          "type": "readonly (number | null)[]",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "completeness",
+          "type": "readonly (number | null)[]",
+          "required": false,
+          "description": ""
+        }
+      ]
+    },
     "LadderItem": {
       "kind": "type",
       "source": "src/quant/limit-ladder.tsx",
@@ -36246,7 +36721,7 @@
           "name": "board",
           "type": "number",
           "required": true,
-          "description": "板位：几连板。"
+          "description": "涨停方向为板位，跌停方向为调用方给的连续跌停天数。"
         },
         {
           "name": "promoted",
@@ -36827,14 +37302,20 @@
       "source": "src/quant/limit-ladder.tsx",
       "props": [
         {
-          "name": "levels",
-          "type": "readonly LadderLevel[]",
-          "required": true,
+          "name": "direction",
+          "type": "'up'",
+          "required": false,
           "description": ""
         },
         {
           "name": "labels",
           "type": "LimitLadderLabels",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "levels",
+          "type": "readonly LadderLevel[]",
           "required": true,
           "description": ""
         },
@@ -36871,9 +37352,9 @@
         },
         {
           "name": "history",
-          "type": "{ highest?: readonly number[]; twoPlus?: readonly number[]; promoteRate?: readonly number[] }",
+          "type": "LadderHistory",
           "required": false,
-          "description": "Past daily values for the historical percentile marks (#433, oldest first, today excluded): highest board, two-board-and-up count, overall promotion rate in percent."
+          "description": "涨停五项各满 20 个往日有效值才显示分位，含并列（≤ 今天）。完整度用 0–1，晋级率用 0–100。"
         },
         {
           "name": "loadingText",
@@ -36919,7 +37400,7 @@
         },
         {
           "name": "status",
-          "type": "Record<LadderStatus, string>",
+          "type": "Record<BoardStatus, string> & Partial<Record<'priedOpen' | 'stopped', string>>",
           "required": true,
           "description": ""
         },
@@ -36982,74 +37463,7 @@
     "LimitLadderProps": {
       "kind": "type",
       "source": "src/quant/limit-ladder.tsx",
-      "props": [
-        {
-          "name": "levels",
-          "type": "readonly LadderLevel[]",
-          "required": true,
-          "description": ""
-        },
-        {
-          "name": "labels",
-          "type": "LimitLadderLabels",
-          "required": true,
-          "description": ""
-        },
-        {
-          "name": "selected",
-          "type": "string | null",
-          "required": false,
-          "description": "选中的个股代码。"
-        },
-        {
-          "name": "onSelect",
-          "type": "(item: LadderItem) => void",
-          "required": false,
-          "description": ""
-        },
-        {
-          "name": "locale",
-          "type": "string",
-          "required": false,
-          "description": "封单额缩写用哪种语言（zh-CN 是 万 / 亿，en-US 是 K / M / B）；省略是 en-US。"
-        },
-        {
-          "name": "rowActions",
-          "type": "(item: LadderItem) => readonly RowAction[]",
-          "required": false,
-          "description": "行快捷操作（#23，一般传 symbolMenu(...)）：悬停或键盘落到这一行时右端浮出前几颗带图标的按钮，右键（菜单键、Shift+F10）出整份菜单；不传就没有。"
-        },
-        {
-          "name": "loading",
-          "type": "boolean",
-          "required": false,
-          "description": "Loading: the list area shows a small loading marker after 200ms instead of rows (chart contract); the root gets aria-busy."
-        },
-        {
-          "name": "history",
-          "type": "{ highest?: readonly number[]; twoPlus?: readonly number[]; promoteRate?: readonly number[] }",
-          "required": false,
-          "description": "Past daily values for the historical percentile marks (#433, oldest first, today excluded): highest board, two-board-and-up count, overall promotion rate in percent."
-        },
-        {
-          "name": "loadingText",
-          "type": "string",
-          "required": false,
-          "description": "Text next to the loading marker."
-        },
-        {
-          "name": "error",
-          "type": "ChartErrorInfo",
-          "required": false,
-          "description": "Error: wins over loading and empty; title, description, raw error and retry."
-        },
-        {
-          "name": "className",
-          "type": "string",
-          "required": false,
-          "description": ""
-        }
-      ]
+      "props": []
     },
     "LimitStatus": {
       "kind": "component",
@@ -37087,9 +37501,15 @@
       "props": [
         {
           "name": "status",
-          "type": "Record<LimitStatusKey, string>",
+          "type": "Record<OriginalLimitStatus, string> & Partial<Record<'priedOpen' | 'stopped', string>>",
           "required": true,
           "description": ""
+        },
+        {
+          "name": "consecutiveDown",
+          "type": "(days: number) => string",
+          "required": false,
+          "description": "连续跌停天数大于 1 时的文字。"
         },
         {
           "name": "sealAmount",
@@ -37162,6 +37582,187 @@
       "kind": "type",
       "source": "src/cn/limit-up-waterfall-model.ts",
       "props": []
+    },
+    "LimitUpSealChart": {
+      "kind": "component",
+      "source": "src/cn/limit-up-seal-chart.tsx",
+      "props": [
+        {
+          "name": "rows",
+          "type": "readonly LimitUpSealRow[]",
+          "required": true,
+          "description": "One entry per stock in display order, with first and last seal times."
+        },
+        {
+          "name": "now",
+          "type": "string",
+          "required": false,
+          "description": "Cutoff time in HH:mm format."
+        },
+        {
+          "name": "labels",
+          "type": "LimitUpSealChartLabels",
+          "required": false,
+          "default": "cnLabelsZh.limitUpSealChart",
+          "description": "Text pack."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class names."
+        }
+      ]
+    },
+    "LimitUpSealChartLabels": {
+      "kind": "type",
+      "source": "src/cn/labels.ts",
+      "props": [
+        {
+          "name": "region",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "empty",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "sealed",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "reopened",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "broken",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "missing",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "memberDetail",
+          "type": "ThemeCardLabels['memberDetail']",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "streak",
+          "type": "StreakLabels",
+          "required": false,
+          "description": ""
+        }
+      ]
+    },
+    "LimitUpSealChartProps": {
+      "kind": "type",
+      "source": "src/cn/limit-up-seal-chart.tsx",
+      "props": [
+        {
+          "name": "rows",
+          "type": "readonly LimitUpSealRow[]",
+          "required": true,
+          "description": "One entry per stock in display order, with first and last seal times."
+        },
+        {
+          "name": "now",
+          "type": "string",
+          "required": false,
+          "description": "Cutoff time in HH:mm format."
+        },
+        {
+          "name": "labels",
+          "type": "LimitUpSealChartLabels",
+          "required": false,
+          "description": "Text pack."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class names."
+        }
+      ]
+    },
+    "LimitUpSealRow": {
+      "kind": "type",
+      "source": "src/cn/limit-up-seal-chart.tsx",
+      "props": [
+        {
+          "name": "time",
+          "type": "string | null",
+          "required": false,
+          "description": "First seal time in HH:mm or HH:mm:ss format."
+        },
+        {
+          "name": "code",
+          "type": "string",
+          "required": true,
+          "description": "Unique stock code."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "Stock display name."
+        },
+        {
+          "name": "lastSeal",
+          "type": "string | null",
+          "required": false,
+          "description": "Last seal time, if known."
+        },
+        {
+          "name": "openCount",
+          "type": "number | null",
+          "required": false,
+          "description": "Number of breaks."
+        },
+        {
+          "name": "sealAmount",
+          "type": "number | null",
+          "required": false,
+          "description": "Outstanding limit-up bid amount in yuan."
+        },
+        {
+          "name": "reason",
+          "type": "string | null",
+          "required": false,
+          "description": "Full reason for the limit-up move."
+        },
+        {
+          "name": "streak",
+          "type": "number | StreakValue | null",
+          "required": false,
+          "description": "Board count or streak details."
+        },
+        {
+          "name": "status",
+          "type": "'sealed' | 'broken' | null",
+          "required": true,
+          "description": "Seal status at the cutoff time, or null if unknown."
+        },
+        {
+          "name": "theme",
+          "type": "string",
+          "required": false,
+          "description": "Theme shown in the stock details."
+        }
+      ]
     },
     "LimitUpTimeline": {
       "kind": "component",
@@ -42518,6 +43119,18 @@
           "description": "The picked stocks, in display order."
         },
         {
+          "name": "movingAverages",
+          "type": "boolean",
+          "required": false,
+          "description": "Overlay 5, 10 and 20 period moving averages on each card."
+        },
+        {
+          "name": "volume",
+          "type": "boolean",
+          "required": false,
+          "description": "Show volume bars below prices when positive volume is available."
+        },
+        {
           "name": "columns",
           "type": "2 | 3 | 4",
           "required": false,
@@ -42574,6 +43187,18 @@
           "type": "readonly MiniKItem[]",
           "required": true,
           "description": "The picked stocks, in display order."
+        },
+        {
+          "name": "movingAverages",
+          "type": "boolean",
+          "required": false,
+          "description": "Overlay 5, 10 and 20 period moving averages on each card."
+        },
+        {
+          "name": "volume",
+          "type": "boolean",
+          "required": false,
+          "description": "Show volume bars below prices when positive volume is available."
         },
         {
           "name": "columns",
@@ -42642,6 +43267,12 @@
           "description": "K 线图的读屏名，例「最近 30 根日 K」。"
         },
         {
+          "name": "hit",
+          "type": "(time: string) => string",
+          "required": false,
+          "description": ""
+        },
+        {
           "name": "noCandles",
           "type": "string",
           "required": true,
@@ -42684,6 +43315,12 @@
           "description": "Recent candles from oldest to newest; none writes a no-candles line."
         },
         {
+          "name": "hitTime",
+          "type": "string",
+          "required": false,
+          "description": "Highlight the candle whose time matches this screening date exactly."
+        },
+        {
           "name": "price",
           "type": "number | null",
           "required": false,
@@ -42694,6 +43331,90 @@
           "type": "number | null",
           "required": false,
           "description": "Change in percent; computed from the last two closes when omitted."
+        }
+      ]
+    },
+    "MiniKline": {
+      "kind": "component",
+      "source": "src/cn/mini-k-card-grid.tsx",
+      "props": [
+        {
+          "name": "candles",
+          "type": "readonly Candle[]",
+          "required": true,
+          "description": "Candles ordered from oldest to newest."
+        },
+        {
+          "name": "hitTime",
+          "type": "string",
+          "required": false,
+          "description": "Exact candle time to highlight as the screening date."
+        },
+        {
+          "name": "movingAverages",
+          "type": "boolean",
+          "required": false,
+          "description": "Overlay 5, 10 and 20 period moving averages."
+        },
+        {
+          "name": "volume",
+          "type": "boolean",
+          "required": false,
+          "description": "Show volume bars below prices."
+        },
+        {
+          "name": "inline",
+          "type": "boolean",
+          "required": false,
+          "description": "Use a fixed height for inline table cells."
+        },
+        {
+          "name": "labels",
+          "type": "MiniKCardLabels",
+          "required": false,
+          "description": "Chart and screening date labels, in Simplified Chinese by default."
+        }
+      ]
+    },
+    "MiniKlineProps": {
+      "kind": "type",
+      "source": "src/cn/mini-k-card-grid.tsx",
+      "props": [
+        {
+          "name": "candles",
+          "type": "readonly Candle[]",
+          "required": true,
+          "description": "Candles ordered from oldest to newest."
+        },
+        {
+          "name": "hitTime",
+          "type": "string",
+          "required": false,
+          "description": "Exact candle time to highlight as the screening date."
+        },
+        {
+          "name": "movingAverages",
+          "type": "boolean",
+          "required": false,
+          "description": "Overlay 5, 10 and 20 period moving averages."
+        },
+        {
+          "name": "volume",
+          "type": "boolean",
+          "required": false,
+          "description": "Show volume bars below prices."
+        },
+        {
+          "name": "inline",
+          "type": "boolean",
+          "required": false,
+          "description": "Use a fixed height for inline table cells."
+        },
+        {
+          "name": "labels",
+          "type": "MiniKCardLabels",
+          "required": false,
+          "description": "Chart and screening date labels, in Simplified Chinese by default."
         }
       ]
     },
@@ -64468,6 +65189,12 @@
       "source": "src/cn/seat-model.ts",
       "props": [
         {
+          "name": "id",
+          "type": "string",
+          "required": false,
+          "description": "Stable record ID shared across rankings."
+        },
+        {
           "name": "name",
           "type": "string",
           "required": true,
@@ -76872,6 +77599,18 @@
           "description": "Number of limit-up stocks; counted from the members when omitted, null writes a dash."
         },
         {
+          "name": "firstBoardCount",
+          "type": "number | null",
+          "required": false,
+          "description": "First-board count."
+        },
+        {
+          "name": "brokenCount",
+          "type": "number | null",
+          "required": false,
+          "description": "Broken-board count, independent of the displayed members."
+        },
+        {
           "name": "highestBoard",
           "type": "number | null",
           "required": false,
@@ -76907,6 +77646,24 @@
       "kind": "type",
       "source": "src/cn/labels.ts",
       "props": [
+        {
+          "name": "firstBoardCount",
+          "type": "(count: number | string) => string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "brokenCount",
+          "type": "(count: number | string) => string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "memberDetail",
+          "type": "(first: string, last: string, opens: string, amount: string, reason: string) => string",
+          "required": false,
+          "description": ""
+        },
         {
           "name": "limitUpCount",
           "type": "(count: number) => string",
@@ -77412,25 +78169,49 @@
           "name": "code",
           "type": "string",
           "required": true,
-          "description": ""
+          "description": "Unique stock code."
         },
         {
           "name": "name",
           "type": "string",
           "required": true,
-          "description": ""
+          "description": "Stock display name."
         },
         {
           "name": "time",
           "type": "string | null",
           "required": false,
-          "description": "涨停（首次封板）时刻，「09:36」；取不到写 —。"
+          "description": "First seal time in HH:mm or HH:mm:ss format."
+        },
+        {
+          "name": "lastSeal",
+          "type": "string | null",
+          "required": false,
+          "description": "Last seal time, if known."
+        },
+        {
+          "name": "openCount",
+          "type": "number | null",
+          "required": false,
+          "description": "Number of breaks."
+        },
+        {
+          "name": "sealAmount",
+          "type": "number | null",
+          "required": false,
+          "description": "Outstanding limit-up bid amount in yuan."
+        },
+        {
+          "name": "reason",
+          "type": "string | null",
+          "required": false,
+          "description": "Full reason for the limit-up move."
         },
         {
           "name": "streak",
           "type": "number | StreakValue | null",
           "required": false,
-          "description": ""
+          "description": "Board count or streak details."
         },
         {
           "name": "spark",
@@ -81004,10 +81785,10 @@
       "source": "src/cn/turnover-forecast.tsx",
       "props": [
         {
-          "name": "today",
-          "type": "number | null | undefined",
-          "required": true,
-          "description": "Turnover of both markets so far today, in yuan."
+          "name": "time",
+          "type": "string | null",
+          "required": false,
+          "description": "The current time (\"10:42\"); without it only the same-time ratio can be used."
         },
         {
           "name": "yesterdaySameTime",
@@ -81022,16 +81803,22 @@
           "description": "Turnover of both markets for the whole of yesterday, in yuan."
         },
         {
-          "name": "time",
-          "type": "string | null",
-          "required": false,
-          "description": "The current time (\"10:42\"); without it only the same-time ratio can be used."
-        },
-        {
           "name": "minElapsed",
           "type": "number",
           "required": false,
           "description": "Trading minutes that must have passed before any projection (same-time or elapsed) is given; 5 by default."
+        },
+        {
+          "name": "today",
+          "type": "TurnoverForecastInput['today']",
+          "required": false,
+          "description": "Cumulative turnover in yuan when no series is provided."
+        },
+        {
+          "name": "series",
+          "type": "readonly TurnoverForecastPoint[]",
+          "required": false,
+          "description": "External snapshots."
         },
         {
           "name": "labels",
@@ -81089,6 +81876,30 @@
       "source": "src/cn/labels.ts",
       "props": [
         {
+          "name": "external",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "history",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "latest",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "versusTotal",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
           "name": "region",
           "type": "string",
           "required": true,
@@ -81144,15 +81955,51 @@
         }
       ]
     },
+    "TurnoverForecastPoint": {
+      "kind": "type",
+      "source": "src/cn/turnover-forecast.tsx",
+      "props": [
+        {
+          "name": "time",
+          "type": "string",
+          "required": true,
+          "description": "Trading time from 09:30 to 15:00, excluding lunch."
+        },
+        {
+          "name": "today",
+          "type": "number | null",
+          "required": true,
+          "description": "Cumulative turnover in yuan at this time."
+        },
+        {
+          "name": "forecast",
+          "type": "number | null",
+          "required": true,
+          "description": "External full-day forecast in yuan."
+        },
+        {
+          "name": "yesterdaySameTime",
+          "type": "number | null",
+          "required": false,
+          "description": "Cumulative turnover at the same time yesterday, in yuan."
+        },
+        {
+          "name": "note",
+          "type": "string",
+          "required": false,
+          "description": "Model description or reason for a missing forecast."
+        }
+      ]
+    },
     "TurnoverForecastProps": {
       "kind": "type",
       "source": "src/cn/turnover-forecast.tsx",
       "props": [
         {
-          "name": "today",
-          "type": "number | null | undefined",
-          "required": true,
-          "description": "Turnover of both markets so far today, in yuan."
+          "name": "time",
+          "type": "string | null",
+          "required": false,
+          "description": "The current time (\"10:42\"); without it only the same-time ratio can be used."
         },
         {
           "name": "yesterdaySameTime",
@@ -81167,16 +82014,22 @@
           "description": "Turnover of both markets for the whole of yesterday, in yuan."
         },
         {
-          "name": "time",
-          "type": "string | null",
-          "required": false,
-          "description": "The current time (\"10:42\"); without it only the same-time ratio can be used."
-        },
-        {
           "name": "minElapsed",
           "type": "number",
           "required": false,
           "description": "Trading minutes that must have passed before any projection (same-time or elapsed) is given; 5 by default."
+        },
+        {
+          "name": "today",
+          "type": "TurnoverForecastInput['today']",
+          "required": false,
+          "description": "Cumulative turnover in yuan when no series is provided."
+        },
+        {
+          "name": "series",
+          "type": "readonly TurnoverForecastPoint[]",
+          "required": false,
+          "description": "External snapshots."
         },
         {
           "name": "labels",
@@ -87654,6 +88507,11 @@
       "source": "src/quant/limit-ladder-model.ts",
       "props": []
     },
+    "ladderDownSummary": {
+      "kind": "function",
+      "source": "src/quant/limit-ladder-model.ts",
+      "props": []
+    },
     "lastChange": {
       "kind": "function",
       "source": "src/cn/mini-k-model.ts",
@@ -87853,9 +88711,15 @@
       "props": [
         {
           "name": "status",
-          "type": "Record<LimitStatusKey, string>",
+          "type": "Record<OriginalLimitStatus, string> & Partial<Record<'priedOpen' | 'stopped', string>>",
           "required": true,
           "description": ""
+        },
+        {
+          "name": "consecutiveDown",
+          "type": "(days: number) => string",
+          "required": false,
+          "description": "连续跌停天数大于 1 时的文字。"
         },
         {
           "name": "sealAmount",
@@ -89135,6 +89999,12 @@
       "source": "src/cn/seat-model.ts",
       "props": [
         {
+          "name": "id",
+          "type": "string",
+          "required": false,
+          "description": "Stable record ID shared across rankings."
+        },
+        {
           "name": "name",
           "type": "string",
           "required": true,
@@ -89169,6 +90039,12 @@
       "kind": "function",
       "source": "src/cn/seat-model.ts",
       "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": false,
+          "description": "Stable record ID shared across rankings."
+        },
         {
           "name": "name",
           "type": "string",
@@ -89961,6 +90837,18 @@
           "type": "number | null",
           "required": false,
           "description": "Number of limit-up stocks; counted from the members when omitted, null writes a dash."
+        },
+        {
+          "name": "firstBoardCount",
+          "type": "number | null",
+          "required": false,
+          "description": "First-board count."
+        },
+        {
+          "name": "brokenCount",
+          "type": "number | null",
+          "required": false,
+          "description": "Broken-board count, independent of the displayed members."
         },
         {
           "name": "highestBoard",

@@ -10,7 +10,7 @@ import { EquityCurveUsage } from '../gallery/usage/EquityCurveUsage.tsx'
 import { EventCalendarUsage } from '../gallery/usage/EventCalendarUsage.tsx'
 import { FlowSankeyUsage } from '../gallery/usage/FlowSankeyUsage.tsx'
 import { HorizonChartUsage } from '../gallery/usage/HorizonChartUsage.tsx'
-import { LimitLadderUsage } from '../gallery/usage/LimitLadderUsage.tsx'
+import { DownLadderDemo, UpLadderDemo } from '../gallery/pages/ashare-sentiment.tsx'
 import { MarketHeatmapUsage } from '../gallery/usage/MarketHeatmapUsage.tsx'
 import { ParamScatterUsage } from '../gallery/usage/ParamScatterUsage.tsx'
 import { QuantileLayersUsage } from '../gallery/usage/QuantileLayersUsage.tsx'
@@ -40,7 +40,12 @@ const items: Record<string, React.ReactNode> = {
   'event-calendar': <EventCalendarUsage />,
   'flow-sankey': <FlowSankeyUsage />,
   'horizon-chart': <HorizonChartUsage />,
-  'limit-ladder': <LimitLadderUsage />,
+  'limit-ladder': (
+    <>
+      <UpLadderDemo />
+      <DownLadderDemo />
+    </>
+  ),
   'market-heatmap': <MarketHeatmapUsage />,
   'param-scatter': <ParamScatterUsage />,
   'mae-mfe-scatter': <MaeMfeScatterUsage />,

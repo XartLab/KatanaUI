@@ -10,7 +10,9 @@
 - `cycle-stats` 阶段规律：`#/sentiment-cycle` 的 `[data-gallery-cycle-stats="main"]`，`[data-slot=sentiment-stage-stats]` 写「第 6 天」「2 段 · 均 5.5 天 · 最长 6 天」与「本段已超过平均」，图例每项有百分比。
 - `pulse-previous` 今昨对比：`#/market-pulse` 的 `[data-gallery-pulse-previous="main"]`，五个 `[data-slot=pulse-previous]`（涨停那格写「昨 41」「+31」）；读数里有平均涨跌、中位涨跌。
 - `gauge-previous` 小读数昨日：`#/sentiment-gauge` 的 `[data-gallery-gauge-previous="main"]`，`[data-slot=sentiment-readout-change]` 写「+31」涨色、「−12」跌色。
-- `ladder-breadth` 梯队五项：`#/limit-ladder` 的 `[data-gallery-ladder-breadth="main"]`，汇总多「首板 1」「2 板以上 4」「完整度 75%」，最高板旁 `[data-slot=ladder-percentile]` 写 P 分位；`worst` 里样本不够 20 天的项没有 P 标记、完整度按断档算。
+- `#/limit-ladder` 的梯队五项示例有五枚分位，首板 1 为 P40，完整度 75% 为 P80，悬停显示 60 日。断档示例只有 2 板以上有分位。
+- 跌停梯队按 3 连跌、首跌排列，汇总依次为 2、3、1、1、1，不显示晋级。点翘板行，按下箭头再按 Enter，止跌行选中。
+- `#/limit-status` 看到跌停、3 连跌、翘板与止跌。连跌与跌停同色，翘板与炸板同色，止跌与回封同色。
 
 ## How to get to it (user POV)
 

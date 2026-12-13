@@ -1,0 +1,167 @@
+// SPDX-License-Identifier: MIT
+import { useState } from 'react'
+import { cn } from '../lib/cn.ts'
+import { ListBox, type ListBoxGroup } from '../patterns/list-box.tsx'
+import { Input } from '../primitives/input.tsx'
+import { Sparkline } from '../quotes/sparkline.tsx'
+import { cnLabelsZh, type FormulaPanelLabels } from './labels.ts'
+import { DASH } from './value.ts'
+
+export type FormulaCondition = {
+  /** Condition name. */
+  name: string
+  /** Observed value, formatted text with units, or null when missing. */
+  actual: number | string | null
+  /** Comparison operator as displayed. */
+  operator: string
+  /** Target value or formatted text with units. */
+  threshold: number | string | null
+  /** Caller-supplied result, distinguishing missing data from failure. */
+  status: 'pass' | 'fail' | 'missing'
+}
+
+export type FormulaItem = {
+  /** Unique identifier across all groups. */
+  id: string
+  /** Searchable display name. */
+  name: string
+  /** Searchable group name. */
+  group: string
+  /** Number of matching stocks, or null when unavailable. */
+  count: number | null
+  /** Change in match count since the previous day. */
+  delta: number | null
+  /** Historical counts from oldest to newest, with nulls for gaps. */
+  trend: readonly (number | null)[]
+  /** Description shown for the selected formula. */
+  description?: string
+  /** Evaluated conditions in display order. */
+  conditions: readonly FormulaCondition[]
+}
+
+const zh = cnLabelsZh.formulaPanel
+
+export type FormulaPanelProps = {
+  /** Formulas grouped in order of first appearance. */
+  items: readonly FormulaItem[]
+  /** Selected formula ID, preserved when filtering the list. */
+  value: string | null
+  /** Called with the newly selected formula ID. */
+  onValueChange: (id: string) => void
+  /** Panel and condition labels, in Simplified Chinese by default. */
+  labels?: FormulaPanelLabels
+  /** Extra class names. */
+  className?: string
+}
+
+function reading(value: number | string | null) {
+  return value === null || (typeof value === 'number' && !Number.isFinite(value)) ? DASH : value
+}
+
+export type FormulaConditionsProps = {
+  /** Conditions to display, including actual and threshold values. */
+  conditions: readonly FormulaCondition[]
+  /** Condition labels, in Simplified Chinese by default. */
+  labels?: FormulaPanelLabels
+}
+
+export function FormulaConditions({ conditions, labels = zh }: FormulaConditionsProps) {
+  if (!conditions.length) return <p role="status">{labels.noConditions}</p>
+  return (
+    <div className="k-formula-scroll">
+      <table className="k-formula-conditions" data-slot="formula-conditions">
+        <thead>
+          <tr>
+            <th>{labels.condition}</th>
+            <th>{labels.actual}</th>
+            <th>{labels.operator}</th>
+            <th>{labels.threshold}</th>
+            <th>{labels.result}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {conditions.map((row, index) => (
+            <tr key={index}>
+              <th scope="row">{row.name}</th>
+              <td>{reading(row.actual)}</td>
+              <td>{row.operator}</td>
+              <td>{reading(row.threshold)}</td>
+              <td data-status={row.status}>{labels[row.status]}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
+export function FormulaPanel({ items, value, onValueChange, labels = zh, className }: FormulaPanelProps) {
+  const [query, setQuery] = useState('')
+  const term = query.trim().toLowerCase()
+  const selected = items.find((item) => item.id === value)
+  const groups = new Map<string, ListBoxGroup['options'][number][]>()
+  for (const item of items) {
+    const { id, name, group, count, delta, trend } = item
+    if (term && ![name, group, id, item.description].some((text) => text?.toLowerCase().includes(term))) continue
+    let options = groups.get(group)
+    if (!options) {
+      options = []
+      groups.set(group, options)
+    }
+    options.push({
+      id,
+      label: name,
+      trailing: (
+        <span className="k-formula-readings">
+          <strong title={labels.count}>{reading(count)}</strong>
+          <span title={labels.delta}>
+            {delta !== null && Number.isFinite(delta) && delta > 0 ? `+${delta}` : reading(delta)}
+          </span>
+          <span>
+            {trend.length > 0 && (
+              <Sparkline
+                label={`${labels.count} ${trend.map(reading).join(', ')}`}
+                values={trend}
+                variant="line"
+                tone="flat"
+                width={54}
+                height={18}
+              />
+            )}
+          </span>
+        </span>
+      ),
+    })
+  }
+  return (
+    <div className={cn('k-formula', className)} data-slot="formula-panel">
+      <div className="k-formula-rail">
+        <Input
+          size="sm"
+          type="search"
+          aria-label={labels.search}
+          placeholder={labels.search}
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+        />
+        <ListBox
+          label={labels.list}
+          maxHeight={320}
+          items={Array.from(groups, ([title, options]) => ({ id: title, title, options }))}
+          value={value === null ? [] : [value]}
+          onValueChange={([id]) => {
+            if (id !== undefined) onValueChange(id)
+          }}
+          emptyLabel={items.length ? labels.noMatch : labels.empty}
+        />
+      </div>
+      {selected && (
+        <section className="k-formula-detail" aria-label={selected.name}>
+          <strong>{selected.name}</strong>
+          {selected.description && <p>{selected.description}</p>}
+          <FormulaConditions conditions={selected.conditions} labels={labels} />
+        </section>
+      )}
+    </div>
+  )
+}

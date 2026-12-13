@@ -71,14 +71,23 @@ export function sessionProgress(time: string | null | undefined): number | null 
   return elapsed === null ? null : Math.min(1, Math.max(0, elapsed / DAY_MINUTES))
 }
 
+export function turnoverComparison(
+  today: TurnoverForecastInput['today'],
+  yesterdaySameTime: TurnoverForecastInput['yesterdaySameTime'],
+) {
+  return {
+    ratio: finite(today) && positive(yesterdaySameTime) ? today / yesterdaySameTime : null,
+    diff: finite(today) && finite(yesterdaySameTime) ? today - yesterdaySameTime : null,
+  }
+}
+
 /** 算预测。今日成交额取不到就全是 null。纯函数。 */
 export function turnoverForecast(input: TurnoverForecastInput): TurnoverForecastResult {
   const { today, yesterdaySameTime, yesterdayTotal, time, minElapsed = 5 } = input
   const progress = sessionProgress(time)
   const none: TurnoverForecastResult = { forecast: null, ratio: null, diff: null, method: null, progress }
   if (!finite(today)) return none
-  const ratio = positive(yesterdaySameTime) ? today / yesterdaySameTime : null
-  const diff = finite(yesterdaySameTime) ? today - yesterdaySameTime : null
+  const { ratio, diff } = turnoverComparison(today, yesterdaySameTime)
   if (progress === 0) return { ...none, ratio, diff }
   if (progress === 1) return { forecast: today, ratio, diff, method: 'closed', progress }
   // 开盘头几分钟成交太少，两种算法都会把噪声放大：不到 minElapsed 分钟一律不出预测。

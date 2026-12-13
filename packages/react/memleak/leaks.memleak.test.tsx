@@ -11,6 +11,7 @@ import { describe, expect, test } from 'vite-plus/test'
 import { cdp } from 'vite-plus/test/browser'
 import { DataGridUsage } from '../gallery/usage/DataGridUsage.tsx'
 import { EquityCurveUsage } from '../gallery/usage/EquityCurveUsage.tsx'
+import { FormulaPanelUsage } from '../gallery/usage/FormulaPanelUsage.tsx'
 import { OrderBookUsage } from '../gallery/usage/OrderBookUsage.tsx'
 import { WhiteboardUsage } from '../gallery/usage/WhiteboardUsage.tsx'
 import { judge, type Sample } from './judge.ts'
@@ -50,13 +51,27 @@ async function cycle(node: () => ReactNode, times: number) {
   await pause()
 }
 
+// 异步清理尚未结束时，帧率差异会让两次采样各多算几棵刚卸下的树。只在卸载后等，仍按原阈值比较两段。
+async function settledSample() {
+  let previous = await sample()
+  for (let i = 0; i < 8; i++) {
+    const { promise, resolve } = Promise.withResolvers<void>()
+    setTimeout(resolve, 100)
+    await promise
+    const current = await sample()
+    if (current.nodes === previous.nodes && current.listeners === previous.listeners) return current
+    previous = current
+  }
+  return previous
+}
+
 async function measure(node: () => ReactNode) {
   await send('HeapProfiler.enable')
   await cycle(node, WARMUP)
   await cycle(node, CYCLES)
-  const before = await sample()
+  const before = await settledSample()
   await cycle(node, CYCLES)
-  const after = await sample()
+  const after = await settledSample()
   return judge(before, after, CYCLES)
 }
 
@@ -91,6 +106,7 @@ describe('内存泄漏', () => {
   const cases: [string, () => ReactNode][] = [
     ['data-grid', () => <DataGridUsage />],
     ['equity-curve', () => <EquityCurveUsage />],
+    ['formula-panel', () => <FormulaPanelUsage />],
     ['order-book', () => <OrderBookUsage />],
     ['whiteboard', () => <WhiteboardUsage />],
   ]

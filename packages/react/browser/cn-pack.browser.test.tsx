@@ -10,14 +10,21 @@ import { SentimentCycleUsage } from '../gallery/usage/SentimentCycleUsage.tsx'
 import { AuctionStepUsage } from '../gallery/usage/AuctionStepUsage.tsx'
 import { FlowRaceUsage } from '../gallery/usage/FlowRaceUsage.tsx'
 import { MiniKCardGridUsage } from '../gallery/usage/MiniKCardGridUsage.tsx'
+import { FormulaPanelUsage } from '../gallery/usage/FormulaPanelUsage.tsx'
 import { MoveFeedUsage } from '../gallery/usage/MoveFeedUsage.tsx'
 import { SeatTableUsage } from '../gallery/usage/SeatTableUsage.tsx'
 import { TradingDatePickerUsage } from '../gallery/usage/TradingDatePickerUsage.tsx'
 import { ThemeHeatMatrixUsage } from '../gallery/usage/ThemeHeatMatrixUsage.tsx'
+import { LimitStatusUsage } from '../gallery/usage/LimitStatusUsage.tsx'
 import { mount } from './render.tsx'
 import { settled } from './settle.ts'
 
 const items: Record<string, React.ReactNode> = {
+  'limit-status': (
+    <div>
+      <LimitStatusUsage />
+    </div>
+  ),
   'sentiment-cycle': <SentimentCycleUsage />,
   'theme-heat-matrix': <ThemeHeatMatrixUsage />,
   'reason-group-list': <ReasonGroupListUsage />,
@@ -26,6 +33,7 @@ const items: Record<string, React.ReactNode> = {
   'auction-step': <AuctionStepUsage />,
   'flow-race': <FlowRaceUsage />,
   'mini-k-card-grid': <MiniKCardGridUsage />,
+  'formula-panel': <FormulaPanelUsage />,
   'move-feed': <MoveFeedUsage />,
   'seat-table': <SeatTableUsage />,
   'trading-date-picker': <TradingDatePickerUsage />,

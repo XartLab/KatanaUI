@@ -2,7 +2,7 @@
 import { cn } from '../lib/cn.ts'
 import { formatCnAmount } from './format.ts'
 import { cnLabelsZh, type LimitStatusLabels } from './labels.ts'
-import { limitStatusTone, normalizeLimitStatus, type LimitStatusValue } from './badge-model.ts'
+import { limitStatusName, limitStatusTone, normalizeLimitStatus, type LimitStatusValue } from './badge-model.ts'
 
 // 涨停状态胶囊（#110）：封板 / 炸板 / 回封 / 跌停 / 一字 / 竞价涨停，可带封单额。色调：涨停一族涨色（跟 data-updown）、炸板警示、跌停跌色；
 // 状态不只靠颜色，字就是状态名。取不到写「—」，reason 放悬停。
@@ -10,7 +10,7 @@ import { limitStatusTone, normalizeLimitStatus, type LimitStatusValue } from './
 export type LimitStatusProps = {
   /**
    * The status key, or an object with the seal amount (yuan) and a reason; null status means unavailable.
-   * 状态，或带封单额（元）与原因的对象；status 为 null 是取不到。
+   * 状态由调用方给，limitDown 可给连续跌停天数 days，priedOpen 为翘板，stopped 为止跌。status 为 null 是取不到。
    */
   status: LimitStatusValue | null | undefined
   /**
@@ -45,7 +45,7 @@ export function LimitStatus({ status, labels = cnLabelsZh.limitStatus, className
       data-tone={limitStatusTone(value.status)}
       title={amount === null ? undefined : labels.sealAmount(amount)}
     >
-      {labels.status[value.status]}
+      {limitStatusName(value.status, status, labels)}
       {amount !== null && <span className="k-cn-limit-amount">{amount}</span>}
     </span>
   )

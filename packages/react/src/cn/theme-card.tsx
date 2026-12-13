@@ -16,10 +16,21 @@ import { formatCnAmount } from './format.ts'
 // 题材成交额一行加一根条（条长 = 这张卡的成交额 ÷ 这一排里最大的）、成员行带分时迷你线。三样都是给了才画，不给跟以前一样。
 
 export type ThemeMember = {
+  /** Unique stock code. */
   code: string
+  /** Stock display name. */
   name: string
-  /** 涨停（首次封板）时刻，「09:36」；取不到写 —。 */
+  /** First seal time in HH:mm or HH:mm:ss format. */
   time?: string | null
+  /** Last seal time, if known. */
+  lastSeal?: string | null
+  /** Number of breaks. Leave unknown counts unset. */
+  openCount?: number | null
+  /** Outstanding limit-up bid amount in yuan. */
+  sealAmount?: number | null
+  /** Full reason for the limit-up move. */
+  reason?: string | null
+  /** Board count or streak details. */
   streak?: number | StreakValue | null
   /**
    * Intraday line of this member, oldest first; fewer than two points draws a dash.
@@ -55,6 +66,10 @@ export type ThemeCardData = {
    * 涨停家数；不给就数成员；null 写「—」。
    */
   limitUpCount?: number | null
+  /** First-board count. Omit to hide or pass null for unknown. */
+  firstBoardCount?: number | null
+  /** Broken-board count, independent of the displayed members. */
+  brokenCount?: number | null
   /**
    * Highest board; taken from the members when omitted, and nothing is drawn below two boards.
    * 最高几板；不给就取成员里的最高板；两板以下不画胶囊。
@@ -129,6 +144,17 @@ const clockText = (time: string | null | undefined) => {
   return minutes === null ? DASH : formatClock(minutes)
 }
 
+export function memberDetail(member: ThemeMember, describe = cnLabelsZh.themeCard.memberDetail!) {
+  const opens = member.openCount
+  return describe(
+    parseClock(member.time) === null ? DASH : member.time!,
+    parseClock(member.lastSeal) === null ? DASH : member.lastSeal!,
+    opens != null && Number.isInteger(opens) && opens >= 0 ? String(opens) : DASH,
+    formatCnAmount(member.sealAmount),
+    member.reason?.trim() || DASH,
+  )
+}
+
 /** 题材卡里的数：涨停家数（不给就数成员）与最高板（不给就取成员里最高的，两板以下返回 null 不画胶囊）。纯函数。 */
 export function themeCardFigures(theme: ThemeCardData): { count: number | null; highest: number | null } {
   const count = theme.limitUpCount === undefined ? theme.members.length : theme.limitUpCount
@@ -196,6 +222,18 @@ export function ThemeCard({
           </span>
         )}
       </header>
+      {(theme.firstBoardCount !== undefined || theme.brokenCount !== undefined) && (
+        <div className="k-theme-counts" data-slot="theme-counts">
+          {theme.firstBoardCount !== undefined && (
+            <span>
+              {(labels.firstBoardCount ?? cnLabelsZh.themeCard.firstBoardCount!)(theme.firstBoardCount ?? DASH)}
+            </span>
+          )}
+          {theme.brokenCount !== undefined && (
+            <span>{(labels.brokenCount ?? cnLabelsZh.themeCard.brokenCount!)(theme.brokenCount ?? DASH)}</span>
+          )}
+        </div>
+      )}
       {theme.amount !== undefined && (
         <div className="k-theme-amount" data-slot="theme-amount">
           <span className="k-theme-amount-text">{labels.amount(formatCnAmount(theme.amount))}</span>
@@ -263,6 +301,7 @@ export function ThemeCard({
       ) : (
         <ul className="k-theme-members" data-spark={hasSpark ? '' : undefined}>
           {theme.members.map((member) => {
+            const detail = `${theme.name} · ${member.code}\n${memberDetail(member, labels.memberDetail)}`
             const body = (
               <>
                 <span className="k-theme-time">{clockText(member.time)}</span>
@@ -281,17 +320,29 @@ export function ThemeCard({
             )
             return (
               <li key={member.code} data-slot="theme-member" data-code={member.code}>
-                {onSelectMember ? (
-                  <button
-                    type="button"
-                    className="k-theme-row k-press-flat"
-                    onClick={() => onSelectMember(member, theme)}
-                  >
-                    {body}
-                  </button>
-                ) : (
-                  <div className="k-theme-row">{body}</div>
-                )}
+                <HoverCard openDelay={300}>
+                  <HoverCardTrigger asChild>
+                    {onSelectMember ? (
+                      <button
+                        type="button"
+                        className="k-theme-row k-press-flat"
+                        aria-description={detail}
+                        onClick={() => onSelectMember(member, theme)}
+                      >
+                        {body}
+                      </button>
+                    ) : (
+                      <div className="k-theme-row" tabIndex={0} aria-description={detail}>
+                        {body}
+                      </div>
+                    )}
+                  </HoverCardTrigger>
+                  <HoverCardContent align="start" className="k-theme-detail" data-slot="theme-member-detail">
+                    <strong>{member.name}</strong>
+                    {'\n'}
+                    {detail}
+                  </HoverCardContent>
+                </HoverCard>
               </li>
             )
           })}

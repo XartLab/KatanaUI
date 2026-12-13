@@ -24,6 +24,9 @@ export type {
 } from './event-calendar-model.ts'
 export {
   LimitLadder,
+  type LadderHistory,
+  type LadderDirection,
+  type DownLadderLabels,
   type LadderItem,
   type LadderLevel,
   type LadderStatus,
@@ -117,7 +120,7 @@ export {
 } from './ridgeline-model.ts'
 export { SlopeChart, type SlopeChartProps } from './slope-chart.tsx'
 export { ranks, slopeLayout, spreadLabels, type SlopeItem, type SlopeMode, type SlopeRow } from './slope-model.ts'
-export { ladderBreadth, type LadderBreadth } from './limit-ladder-model.ts'
+export { ladderBreadth, ladderDownSummary, type LadderBreadth, type LadderDownSummary } from './limit-ladder-model.ts'
 export { RadarChart, type RadarChartProps, type RadarTone } from './radar-chart.tsx'
 export {
   radarHasValue,

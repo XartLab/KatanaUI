@@ -1,0 +1,113 @@
+/* SPDX-License-Identifier: MIT */
+.k-seals {
+  container-type: inline-size;
+  color: var(--k-content-body-foreground);
+  font: var(--text-caption) var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+.k-seals header,
+.k-seals-name,
+.k-seals-axis > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1);
+}
+.k-seals header {
+  color: var(--k-content-primary-foreground);
+  margin-bottom: var(--space-2);
+}
+.k-seals-axis,
+.k-seals-row {
+  display: grid;
+  grid-template-columns: minmax(0, 26%) minmax(0, 1fr) 4em;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 28px;
+}
+.k-seals-axis > div {
+  position: relative;
+  grid-column: 2;
+  color: var(--k-content-secondary-foreground);
+}
+.k-seals-axis span:nth-child(2) {
+  position: absolute;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.k-seals-name span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.k-seals-row {
+  --seal-color: var(--pnl-up);
+}
+.k-seals-row[data-status='broken'] {
+  --seal-color: var(--pnl-down);
+}
+.k-seals-row[data-status='missing'] {
+  --seal-color: var(--k-content-secondary-foreground);
+}
+.k-seals-row > span {
+  color: var(--seal-color);
+  text-align: end;
+}
+.k-seals-row:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+}
+.k-seals-track {
+  position: relative;
+  height: 1px;
+  background: var(--chart-grid);
+  color: var(--seal-color);
+}
+.k-seals-track i {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.k-seals-solid {
+  height: 6px;
+  background: currentColor;
+  border-radius: var(--radius-sm);
+}
+.k-seals-gap {
+  border-top: 3px dashed currentColor;
+}
+.k-seals-first {
+  width: 8px;
+  height: 8px;
+  margin-left: -4px;
+  border: 2px solid;
+  border-radius: 50%;
+  background: var(--k-surface-sunken-background);
+}
+.k-seals-now {
+  height: 22px;
+  border-left: 1px dashed var(--k-content-secondary-foreground);
+}
+@container (width < 520px) {
+  .k-seals-axis,
+  .k-seals-row {
+    grid-template-columns: minmax(0, 1fr) 4em;
+    gap: var(--space-1) var(--space-3);
+    padding-inline: var(--space-1);
+  }
+  .k-seals-name {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+  }
+  .k-seals-axis > div {
+    grid-column: 1;
+  }
+  .k-seals-row {
+    padding-block: var(--space-1);
+  }
+}
+@container (width < 260px) {
+  .k-seals-axis span:nth-child(2) {
+    display: none;
+  }
+}
