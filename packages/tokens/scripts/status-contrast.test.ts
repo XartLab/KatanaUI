@@ -27,7 +27,9 @@ describe('状态 Tag 的字色对比度（#217）', () => {
     expect(contrastRatio(white, black)).toBeCloseTo(21, 5)
     expect(contrastRatio(white, white)).toBeCloseTo(1, 5)
     expect(resolveColor(source, 'k-status-ok-background', 'paper').a).toBeCloseTo(0.1, 5)
-    expect(resolveColor(source, 'k-status-neutral-foreground', 'graphite')).toEqual(resolveColor(source, 'ink-300', 'graphite'))
+    expect(resolveColor(source, 'k-status-neutral-foreground', 'graphite')).toEqual(
+      resolveColor(source, 'ink-300', 'graphite'),
+    )
   })
 
   it('覆盖面：7 个主题 × 4 种语气 × 5 个面 × 填充 / 描边', () => {

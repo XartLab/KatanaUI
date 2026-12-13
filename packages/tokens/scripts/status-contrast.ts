@@ -32,7 +32,13 @@ function parseColor(source: TokenSource, text: string, theme: string): Rgba {
   if (ref) return resolveColor(source, ref[1]!, theme)
   const hex = /^#([\da-f]{3}|[\da-f]{6})$/i.exec(text)
   if (hex) {
-    const body = hex[1]!.length === 3 ? [...hex[1]!].map((char) => char + char).join('') : hex[1]!
+    const body =
+      hex[1]!.length === 3
+        ? hex[1]!
+            .split('')
+            .map((char) => char + char)
+            .join('')
+        : hex[1]!
     const [r, g, b] = [0, 2, 4].map((at) => Number.parseInt(body.slice(at, at + 2), 16)) as [number, number, number]
     return { r, g, b, a: 1 }
   }

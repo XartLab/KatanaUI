@@ -46,14 +46,20 @@ describe('Console 与 Graphite 的灰不带暖色（#399）', () => {
     expect(tintedGreys(withValue('bg-000', 'console', () => '#0b0b09'))).toEqual([
       { token: 'bg-000', theme: 'console', hex: '#0b0b09' },
     ])
-    expect(tintedGreys(withValue('line-100', 'console', () => '#2b2823')).map((item) => item.token)).toEqual(['line-100'])
+    expect(tintedGreys(withValue('line-100', 'console', () => '#2b2823')).map((item) => item.token)).toEqual([
+      'line-100',
+    ])
     expect(tintedGreys(withValue('hairline', 'console', () => '1px solid #2b2823')).map((item) => item.token)).toEqual([
       'hairline',
     ])
     expect(tintedGreys(withValue('lift', 'console', (value) => value.replace('{bg-000}', '#0d0c0a')))).toHaveLength(1)
     expect(tintedGreys(withValue('hazard', 'console', (value) => value.replace('{bg-000}', '#0b0b09')))).toHaveLength(1)
-    expect(tintedGreys(withValue('bracket', 'console', (value) => value.replaceAll('{ink-100}', '#ede6d6')))).toHaveLength(1)
-    expect(tintedGreys(withValue('ink-100', 'graphite', () => '#fffdf5')).map((item) => item.token)).toEqual(['ink-100'])
+    expect(
+      tintedGreys(withValue('bracket', 'console', (value) => value.replaceAll('{ink-100}', '#ede6d6'))),
+    ).toHaveLength(1)
+    expect(tintedGreys(withValue('ink-100', 'graphite', () => '#fffdf5')).map((item) => item.token)).toEqual([
+      'ink-100',
+    ])
   })
 
   it('别的主题（Paper 本来就是暖纸色）不归这条管', () => {

@@ -345,13 +345,17 @@ function CharacteristicsPage() {
       <ul className="gal-list">
         <li>
           --k-status-ok / warn / danger 的字、底、边读调色层的 status-ok / status-warn / status-danger，不再直接读
-          signal-*。Paper、Dim、Crimson 的 signal 色落在 10% 底的 Tag 上到不了 4.5:1，这三套各自单独取值，其余四套同 signal。
+          signal-*。Paper、Dim、Crimson 的 signal 色落在 10% 底的 Tag 上到不了 4.5:1，这三套各自单独取值，其余四套同
+          signal。
         </li>
         <li>
           七套主题 × 四种语气 × bg-000 到 bg-400（含 bg-400 浮层）× 填充与描边，字对底都不低于 4.5:1；令牌包的检查
           （status-contrast.test.ts）逐格量，任何一格不到就红。
         </li>
-        <li>新值沿原色往黑（Paper）或往白（Dim、Crimson）靠到刚好过线，色相不变；信号灯、图表与涨跌色仍读 signal-*，不受影响。</li>
+        <li>
+          新值沿原色往黑（Paper）或往白（Dim、Crimson）靠到刚好过线，色相不变；信号灯、图表与涨跌色仍读
+          signal-*，不受影响。
+        </li>
       </ul>
       <table className="gal-fd-table">
         <thead>

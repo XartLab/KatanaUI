@@ -14,7 +14,13 @@ const linear = (channel: number) => {
 
 export function parseHex(hex: string): [number, number, number] {
   const body = hex.slice(1)
-  const full = body.length === 3 ? [...body].map((char) => char + char).join('') : body
+  const full =
+    body.length === 3
+      ? body
+          .split('')
+          .map((char) => char + char)
+          .join('')
+      : body
   return [0, 2, 4].map((at) => Number.parseInt(full.slice(at, at + 2), 16)) as [number, number, number]
 }
 
@@ -39,7 +45,7 @@ export function isTintedGrey(hex: string): boolean {
 export const hexColors = (value: string): string[] => value.match(/#(?:[\da-f]{6}|[\da-f]{3})(?![\da-f\w])/gi) ?? []
 
 type Token = { name: string; value?: unknown }
-type Source = Record<string, { tokens?: Token[] } | unknown>
+type Source = Record<string, unknown>
 
 export interface TintedGrey {
   token: string
