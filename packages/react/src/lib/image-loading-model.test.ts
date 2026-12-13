@@ -68,6 +68,19 @@ describe('ImageLoading 呼吸图案', () => {
     )
   })
 
+  it('扫带绕回的那一刻连续：落在绕回点上的 t 与 t + period 一样亮（#431 的反例）', () => {
+    const f: Field = { width: 707, height: 25, pitch: 9, scale: 94, period: 15 }
+    // 59.99999999999999 / 3 还差一点到 20，加上 15 后舍入成 75 / 3 = 25 整：一边在扫带绕回前，一边在绕回后
+    for (const [x, y] of [
+      [0, 0],
+      [707, 25],
+      [353, 12],
+    ] as const) {
+      const t = 59.99999999999999
+      expect(patternValue('band', x, y, t + f.period, f)).toBeCloseTo(patternValue('band', x, y, t, f), 6)
+    }
+  })
+
   it('整片点阵扫一个周期：不出 [0, 1]，而且会变', () => {
     for (const kind of LOADING_PATTERNS) {
       const f: Field = { width: 320, height: 200, pitch: 20, scale: 180, period: 20 }

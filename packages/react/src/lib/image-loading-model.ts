@@ -257,8 +257,11 @@ export function patternValue(kind: LoadingPattern, x: number, y: number, t: numb
     case 'band': {
       const sweep = loopPeriod(3.3, f.period)
       const s = (x / Math.max(1, f.width) + y / Math.max(1, f.height)) / 2
+      // 扫带中心 c 在 [-0.3, 1.3) 里走一圈后跳回 -0.3。只画当前这一条时，绕回那一刻两头的点会突变 exp(-4) ≈ 0.018，
+      // 刚好落在绕回点上的 t 与 t + period 因浮点舍入分到两边，周期性就断了（#431）。前后各补一条相隔 1.6 的影子带，绕回前后连续。
       const c = -0.3 + 1.6 * fract(t / sweep)
-      return clamp01(0.5 * n + Math.exp(-(((s - c) / 0.15) ** 2)))
+      const glow = (center: number) => Math.exp(-(((s - center) / 0.15) ** 2))
+      return clamp01(0.5 * n + glow(c - 1.6) + glow(c) + glow(c + 1.6))
     }
     case 'snow':
       return snow(x, y, t, f, n)
