@@ -105,7 +105,7 @@ export {
   sessionProgress,
   turnoverForecast,
   type ForecastMethod,
-  type TurnoverForecast as TurnoverForecastResult,
+  type TurnoverForecastResult,
   type TurnoverForecastInput,
 } from './turnover-forecast-model.ts'
 export { TurnoverForecast, type TurnoverForecastProps } from './turnover-forecast.tsx'

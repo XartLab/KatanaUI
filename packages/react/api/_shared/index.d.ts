@@ -903,6 +903,11 @@ export type ChipItem = {
   label: string;
   /** 命中数：写在芯片右边，等宽数字。 */
   count?: number;
+  /**
+   * A small mark before the label (a level meter, a color dot); decorative, hidden from screen readers.
+   * 标签前的小记号（强度格、色点）；只是装饰，读屏不读（#434）。
+   */
+  lead?: ReactNode;
   disabled?: boolean;
 };
 /** Texts of ChipGroup (the package ships no text). */

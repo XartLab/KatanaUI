@@ -80,6 +80,7 @@ export function ChipGroupUsage() {
 
 ## States
 
+- 芯片前的小记号（ChipItem.lead，#434）：强度格、色点这类装饰，读屏不读；标签照旧截断。
 - 未选：3% 白底 7% 白边（同按钮的 actionable）。
 - 选中：实心浅底深字（同分段切换）。
 - 禁用：降到 35% 不透明度。

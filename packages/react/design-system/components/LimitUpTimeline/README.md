@@ -21,6 +21,8 @@
 | `onThemeChange` | `(theme: string \| null) => void` | — | Called with the new theme filter. |
 | `perRow` | `number` | `12` | Upper limit of stations in one row of the snake; the row count follows the container width (each station needs at least 136px) and never exceeds it. |
 | `onSelect` | `(item: TimelineItem) => void` | — | Called when a stock card is picked; without it the cards are plain. |
+| `activeMinute` | `number \| null` | — | The highlighted minute (minutes since midnight), shared with LimitUpWaterfall; stations in the same bucket are outlined. |
+| `onActiveMinuteChange` | `(minute: number \| null) => void` | — | Called with a station's minute when the pointer enters it or focus moves into its cards, and null when it leaves. |
 | `labels` | `TimelineLabels` | `cnLabelsZh.timeline` | Text pack; the Simplified Chinese default is used when omitted. |
 | `className` | `string` | — | Extra class names. |
 
@@ -79,6 +81,7 @@ export function LimitUpTimelineUsage() {
 
 ## States
 
+- 跟 LimitUpWaterfall 联动（#434）：activeMinute 给了，同一桶（waterfallBucketOf，09:30 前并进 09:30）的站点时间胶囊加一圈描边、垫选中底；指针进站点或焦点进小卡回调 onActiveMinuteChange。
 - 最新在前（默认）：第一行从最新的站开始，箭头指向较新的一侧，行尾写「越来越早」；最早在前时反过来写「越来越晚」。
 - 时段图例带计数（n 站 m 只），按当前筛选算；题材 chip 带票数，点一下筛，再点「全部」恢复。
 - 没有封板时刻、或不在 09:15–15:00 的票不上轴，上面一行字报数。

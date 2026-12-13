@@ -22,7 +22,7 @@ export type TurnoverForecastInput = {
   minElapsed?: number
 }
 
-export type TurnoverForecast = {
+export type TurnoverForecastResult = {
   /** 预测全天成交额（元）；算不出是 null。 */
   forecast: number | null
   /** 今日 ÷ 昨日同一时刻；算不出是 null。 */
@@ -57,10 +57,10 @@ export function sessionProgress(time: string | null | undefined): number | null 
 }
 
 /** 算预测。今日成交额取不到就全是 null。纯函数。 */
-export function turnoverForecast(input: TurnoverForecastInput): TurnoverForecast {
+export function turnoverForecast(input: TurnoverForecastInput): TurnoverForecastResult {
   const { today, yesterdaySameTime, yesterdayTotal, time, minElapsed = 5 } = input
   const progress = sessionProgress(time)
-  const none: TurnoverForecast = { forecast: null, ratio: null, diff: null, method: null, progress }
+  const none: TurnoverForecastResult = { forecast: null, ratio: null, diff: null, method: null, progress }
   if (!finite(today)) return none
   const ratio = positive(yesterdaySameTime) ? today / yesterdaySameTime : null
   const diff = finite(yesterdaySameTime) ? today - yesterdaySameTime : null
