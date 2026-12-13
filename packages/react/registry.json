@@ -11223,6 +11223,7 @@
         "@katana/live",
         "@katana/measured-skeleton",
         "@katana/popover",
+        "@katana/quant-format",
         "@katana/row-actions",
         "@katana/skeleton",
         "@katana/symbol-mark",

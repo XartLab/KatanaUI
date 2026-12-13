@@ -10,7 +10,7 @@
 .k-cntier-meter i {
   width: 3px;
   height: 10px;
-  border-radius: 1px;
+  border-radius: var(--radius-sm);
   background: var(--k-container-track-background);
 }
 .k-cntier-meter i[data-on] {

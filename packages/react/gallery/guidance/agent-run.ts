@@ -7,6 +7,7 @@ const agentRun: GuidanceMap = {
     aliases: ['Agent run detail', 'Run drawer', 'Agent workflow', 'Task progress', '运行详情', '任务进度'],
     use: [
       '点开列表里的一个 Agent 运行，看它走到哪一步、卡在哪里、还要多久；放页面里或抽屉里都行。',
+      '在跑的语气是 progress（#211）：灯、状态词、当前刻度读 --k-status-progress-foreground（中性亮色），不是强调橙；runTone / runStepTone 对 running 返回 progress。',
       '运行阻塞要人拍板时给 question 与 onConfirm；回调只告诉你人点了确认，改状态由你。',
       '运行完成后有顺手的下一步，给 next 与 onNext，每个带预估时长。',
       '标题层级按所在页面的大纲传 headingLevel（2 到 6，默认 2）：运行名用它，分组标题与问题标题自动低一级；放在抽屉或已有 h2 的区块里就传 3、4。',

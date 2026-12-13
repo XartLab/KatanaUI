@@ -10,7 +10,16 @@ import { describe, expect, it } from 'vite-plus/test'
 // 三类不是 token：Radix 或 UI SDK 在打开的弹层上量好写进来的 --radix-*、--available-height 与 --anchor-width，动效入场用的 --k-in-*（带 fallback，由调用方覆盖），Tailwind 自己的 --tw-*。
 const SRC = fileURLToPath(new URL('.', import.meta.url))
 // --k-overlay-room：浮层避让（#422，theme/overlay-room.css）在弹层内容上转存的可用高度，运行时量出来的。
-const RUNTIME = [/^--radix-/, /^--available-height$/, /^--anchor-width$/, /^--k-overlay-room$/, /^--k-in-/, /^--tw-/]
+// --seg-color：情绪档位色（#433），theme/cn-sentiment.css 按 [data-sentiment-level] 在元素上就地定，换皮覆盖的是档位色 token，不是它。
+const RUNTIME = [
+  /^--radix-/,
+  /^--available-height$/,
+  /^--anchor-width$/,
+  /^--k-overlay-room$/,
+  /^--k-in-/,
+  /^--tw-/,
+  /^--seg-color$/,
+]
 
 const walk = (dir: string): string[] =>
   existsSync(dir)

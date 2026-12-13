@@ -3,6 +3,12 @@
 // 不带 React 与 DOM，不读钟：时间（毫秒）全由调用方给。
 import type { SeverityExt } from '../../lib/severity.ts'
 
+/**
+ * Tone of a run or step: the status tones plus progress (running), drawn in the neutral bright color, not the accent (#211).
+ * 运行与步骤的语气：状态语气加 progress（在跑），画成中性亮色（--k-status-progress-foreground），不用强调橙（#211：橙与失败红色弱时分不开）。
+ */
+export type RunTone = SeverityExt | 'progress'
+
 /** State of one run: running, blocked (waits for an answer), done, paused or failed. */
 export type RunDetailStatus = 'running' | 'blocked' | 'done' | 'paused' | 'failed'
 
@@ -25,27 +31,27 @@ export type RunDetailStep = {
 }
 
 /** The tone each state is drawn in: the ticks, the state word and the step icons read it. */
-const TONE: Record<RunDetailStatus, SeverityExt> = {
-  running: 'accent',
+const TONE: Record<RunDetailStatus, RunTone> = {
+  running: 'progress',
   blocked: 'warn',
   done: 'ok',
   paused: 'neutral',
   failed: 'danger',
 }
 
-/** Tone of a run state: running accent, blocked warn, done ok, paused neutral, failed danger. */
-export const runTone = (status: RunDetailStatus): SeverityExt => TONE[status]
+/** Tone of a run state: running progress (neutral bright), blocked warn, done ok, paused neutral, failed danger. */
+export const runTone = (status: RunDetailStatus): RunTone => TONE[status]
 
-const STEP_TONE: Record<RunDetailStepStatus, SeverityExt> = {
+const STEP_TONE: Record<RunDetailStepStatus, RunTone> = {
   done: 'ok',
-  running: 'accent',
+  running: 'progress',
   pending: 'off',
   blocked: 'warn',
   failed: 'danger',
 }
 
 /** Tone of a step state. */
-export const runStepTone = (status: RunDetailStepStatus): SeverityExt => STEP_TONE[status]
+export const runStepTone = (status: RunDetailStepStatus): RunTone => STEP_TONE[status]
 
 const ACTION: Record<RunDetailStatus, RunDetailAction> = {
   running: 'pause',

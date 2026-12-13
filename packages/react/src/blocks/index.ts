@@ -721,6 +721,7 @@ export {
   runStepTone,
   runTimeLine,
   type RunHeadingLevel,
+  type RunTone,
   type RunDetailAction,
   type RunDetailSection,
   type RunDetailStatus,

@@ -149,6 +149,7 @@ const blocks: GuidanceMap = {
       '别把单位拼进数字字符串（text 里写「1.2 B USD」）：单位不能变小变淡，用 format.unit。',
     ],
     a11y: [
+      '能滚、又没有可聚焦的排序钮时（#368），第一个 rowgroup 带 tabIndex（可交互表是 -1，不多一个 Tab 停靠，被点到就把焦点还给 grid；只读表是 0），axe 的 scrollable-region-focusable 认得出滚动区能用键盘到；键盘在 grid 上按方向键滚。',
       '可交互时是 grid，有子行时是 treegrid，只读是 table；行列号用 aria-rowindex / aria-rowcount。',
       '键盘所在行用 aria-activedescendant，整张表只占一个 Tab 停靠点。',
       '排序列带 aria-sort；列宽拖柄是带名字的 separator。',
@@ -341,6 +342,7 @@ const blocks: GuidanceMap = {
       '新消息到达：用户在顶部时直接插入并高亮 1.2 秒，滚离顶部（或已暂停）只在顶上计数「n 条新消息」，点了再合入、高亮并回到顶部；列表与卡片一样，虚拟列表插入时看着的那条不动。',
       '列表标题最多折两行；超过 50 条自动虚拟滚动，行高按标题折行预先算（标签与来源数占的宽也算），滚动不跳。',
       '服务端分页的数据（新闻库、几万条以上的历史）：filtering="external"，件不筛，过滤条受控（filter + onFilterChange），条件交给服务端；滚到底用 onEndReached 取下一页，取页期间 endState 设成 loading，失败给 { error, retry }。条件一换整批换条目、回到顶部，不冒「新消息」。',
+      '标的胶囊可带现在的涨跌幅（symbols[].change，调用方给，件不取行情，#272）：chips 样式在代码后写带符号的两位百分比，颜色读 --pnl-up / --pnl-down（这是价格事实，不是方向判断），写成 0.00% 的不上色；null 写「—」；stack 样式不写字，涨跌幅进读屏名与悬停。涨跌色只给这里，标签照旧中性。',
       '方向只写字：利好 / 利空 / 中性 / 未标，放进 tags，tone 用 neutral。标签一律不用涨跌色（tone 只有 neutral / info / warn）：红绿在新闻上读起来就是价格判断，不是新闻的性质。',
       '合并了几家报道：sourcesCount 大于 1 才写「n 源」（labels.sourceCount），alsoFrom 放另外几家的名字，悬停或聚焦时出；只给名字，不带链接。',
       '侧栏里放同一份数据：chrome="bare" 去掉标题行与过滤区，groupBy 按类型或日期分段出小标题（组序、条数由调用方给）。',

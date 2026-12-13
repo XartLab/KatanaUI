@@ -9,6 +9,8 @@
 
 ### Added
 
+- **`NewsFeed` 标的胶囊带现在的涨跌幅。** `symbols[].change`（百分数，调用方给）：`symbolStyle="chips"` 时代码后写 `+3.47%` 这样的带符号两位小数，红绿只给这个真实涨跌；`null` 写「—」；默认的叠放徽标不写字，涨跌幅进读屏名与悬停。不给 `change` 时样子不变。
+
 - **A 股首屏与竞价件（#434）：上涨占比表盘 `BreadthDial`、涨停瀑布图 `LimitUpWaterfall`、预测成交读数 `TurnoverForecast`、竞价评分分档 `AuctionTierFilter`，都从 `@katana-ui/react/cn` 出。** `BreadthDial` 把上涨、平盘、下跌三段铺满半圆或整环，中间写上涨占比；`LimitUpWaterfall` 按分钟累计在板家数，封板往上、炸板往下落，`activeMinute` 跟 `LimitUpTimeline`（新加的同名 prop 与 `onActiveMinuteChange`）联动高亮同一分钟；`TurnoverForecast` 写两市成交额对昨日同一时刻的比与全天预测（有昨日数按同时刻比外推，没有退到按时间比例，件上写明用的哪种）；`AuctionTierFilter` 是按调用方给的档位与分数分档的药丸，配纯函数 `auctionTierOf`、`auctionTierCounts`、`filterByTier`。另有纯函数 `breadthSegments`、`limitUpWaterfall`、`turnoverForecast`、`sampleSteps`，口径都有性质测试。
 - **`ThemeCard` 的催化悬停换成悬停卡，`ThemeCatalyst` 加 `href` 与 `time`。** 悬停或聚焦催化一行出卡片：全文、来源（给了 `href` 就是新标签页打开的链接）与时刻；读屏在原位就读到全文与来源。不用改调用。
 - **`ChipGroup` 的 `ChipItem` 加 `lead`：标签前的小记号（强度格、色点），读屏不读。**
@@ -31,6 +33,8 @@
 
 ### Fixed
 
+- **Agent 件「在跑」不再用强调橙。** 橙色跟失败的红在色弱时几乎分不开；现在在跑的灯、状态词、当前刻度、圈、色块读新的 `--k-status-progress-foreground`（中性亮色），涉及 `AgentRunDetail`、`AgentRunList`、`RunningNow`、Agent 组织图与车队环、`FanOutGrid`、`FlowBuilder`。_（Breaking：`runTone` / `runStepTone` 对 running 返回 `'progress'`，不再是 `'accent'`，返回类型是新的 `RunTone`；按 `data-tone="accent"` 写了覆盖样式的，改成 `progress`。）_
+- **可交互、能滚、又没有排序钮的 `DataGrid` 不再触发 axe 的 scrollable-region-focusable。** 键盘照旧停在表上、方向键滚；不多一个 Tab 停靠，点行焦点仍在表上。不用改调用。
 - **`useCopyFeedback` / `CopyToast`：进场的两帧内关掉，不再闪回。** 复制结果提示刚出现、还没画完就点了关或调了 `dismiss()` 时，收起中的那一条会被「进场完成」的回调改回展开，再一下消失；现在保持收起。不用改调用。
 - **`ChipGroup` 超长标签不再撑出一排、被裁掉。** 芯片最宽 16em（12px 字约 16 个汉字），也不超过一排的宽；超出的字用省略号截断，命中数不缩，悬停的 `title` 与读屏名都是全名。要换上限，在 `.k-chips` 或祖先上写 `--k-chip-max-width`。短标签不变，不用改调用。
 - **`ToastStack` 与 `RuleBuilder` 不再自己跟系统的「减少动态效果」。** 以前系统开了减少动态效果，`ToastStack` 就不缩放、不滑、收拢只留一条，规则构建器的 And / Or 钮过渡归零，跟「默认不跟系统」的产品底线不一致；现在跟别的件一样只认 `MotionPreference`（`reduce` 或 `system` 档才减少，默认 `full`）。要在系统要求减少时静止，包一层 `<MotionPreference value="system">`。

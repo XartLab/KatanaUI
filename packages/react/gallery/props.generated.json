@@ -44981,6 +44981,12 @@
           "type": "string",
           "required": false,
           "description": ""
+        },
+        {
+          "name": "change",
+          "type": "number | null",
+          "required": false,
+          "description": "Current change in percent (-0.59), given by the caller; null writes a dash, omitted draws nothing (#272)."
         }
       ]
     },
@@ -62409,6 +62415,11 @@
           "description": ""
         }
       ]
+    },
+    "RunTone": {
+      "kind": "type",
+      "source": "src/blocks/agent-run-detail/run-model.ts",
+      "props": []
     },
     "RunningNow": {
       "kind": "component",
