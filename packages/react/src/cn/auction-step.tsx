@@ -9,6 +9,7 @@ import {
   stepPath,
   volumeBars,
   priceY,
+  sampleSteps,
   type AuctionPoint,
 } from './auction-model.ts'
 import { formatCnAmount } from './format.ts'
@@ -150,7 +151,7 @@ export type AuctionStepSparkProps = {
   className?: string
 }
 
-/** 迷你台阶：只画线（没有量柱与读数），16px 高放得进表格行；点不够、画不出时写「—」。 */
+/** 迷你台阶：只画线（没有量柱与读数），16px 高放得进表格行；点不够、画不出时写「—」。逐笔数据按像素采样（sampleSteps，#434），首末点与极值都留着。 */
 export function AuctionStepSpark({ points, prevClose, width = 64, height = 16, className }: AuctionStepSparkProps) {
   const steps = auctionSteps(points)
   const domain = priceDomain(steps, prevClose)
@@ -173,7 +174,7 @@ export function AuctionStepSpark({ points, prevClose, width = 64, height = 16, c
       role="img"
       aria-label={summary.last === null ? DASH : summary.last.toFixed(2)}
     >
-      <path className="k-auction-line" d={stepPath(steps, domain, width, height)} />
+      <path className="k-auction-line" d={stepPath(sampleSteps(steps, width), domain, width, height)} />
     </svg>
   )
 }

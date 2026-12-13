@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 import { cn } from '../lib/cn.ts'
+import { HoverCard, HoverCardContent, HoverCardTrigger } from '../primitives/hover-card.tsx'
 import { Sparkline } from '../quotes/sparkline.tsx'
 import { normalizeStreak, type StreakValue } from './badge-model.ts'
 import { cnLabelsZh, type ThemeCardLabels } from './labels.ts'
@@ -9,7 +10,7 @@ import { DASH } from './value.ts'
 import { formatCnAmount } from './format.ts'
 
 // 题材卡（#110，信息结构取自复盘吧看盘工作台的题材异动，样子是 Graphite 的）：卡头是序号、题材名与两枚小胶囊（几只涨停、最高几板），
-// 一行催化（省略号截断，悬停看全文与来源），成员表（涨停时间、名称、连板徽标），卡脚「查看 n 只涨停」。多张卡用 ThemeCards 横排；排序由调用方排。
+// 一行催化（省略号截断，悬停看全文与来源；#434 起悬停是 HoverCard：全文、来源（可带链接）与时刻，读屏在原位就读到全文与来源），成员表（涨停时间、名称、连板徽标），卡脚「查看 n 只涨停」。多张卡用 ThemeCards 横排；排序由调用方排。
 // 不带文案语言：字走 labels（默认简体中文）。取不到写「—」。不画样本数据。
 // #277（照复盘吧寻龙看盘的最强题材卡，2026-11-30 读：家数、最高板、成交、代表）：卡可选中（卡头是按钮，选中的卡描边加底色）、
 // 题材成交额一行加一根条（条长 = 这张卡的成交额 ÷ 这一排里最大的）、成员行带分时迷你线。三样都是给了才画，不给跟以前一样。
@@ -27,7 +28,22 @@ export type ThemeMember = {
   spark?: readonly number[] | null
 }
 
-export type ThemeCatalyst = { text: string; source?: string }
+export type ThemeCatalyst = {
+  /** The catalyst sentence. 催化那一句。 */
+  text: string
+  /** Where it came from (outlet or notice name). 来源名。 */
+  source?: string
+  /**
+   * Link of the source; the source in the hover card becomes a link opening in a new tab.
+   * 来源链接；给了悬停卡里的来源是链接（新标签页打开）。#434
+   */
+  href?: string
+  /**
+   * When the sentence was written or published ("08:42" or "2026-12-13 08:42"), shown after the source.
+   * 这句写于 / 发布于几时，写在来源后面。#434
+   */
+  time?: string
+}
 
 export type ThemeCardData = {
   /** Stable key of the theme. */
@@ -191,21 +207,42 @@ export function ThemeCard({
           </span>
         </div>
       )}
-      <p
-        className="k-theme-catalyst"
-        data-slot="theme-catalyst"
-        data-unavailable={catalyst === null ? 'true' : undefined}
-        tabIndex={0}
-        title={
-          catalyst === null
-            ? (theme.catalystReason ?? labels.noCatalyst)
-            : catalyst.source
-              ? `${catalyst.text}\n${labels.catalystSource(catalyst.source)}`
-              : catalyst.text
-        }
-      >
-        {catalyst === null ? DASH : catalyst.text}
-      </p>
+      {catalyst === null ? (
+        <p
+          className="k-theme-catalyst"
+          data-slot="theme-catalyst"
+          data-unavailable="true"
+          tabIndex={0}
+          title={theme.catalystReason ?? labels.noCatalyst}
+        >
+          {DASH}
+        </p>
+      ) : (
+        <HoverCard openDelay={300}>
+          <HoverCardTrigger asChild>
+            <p className="k-theme-catalyst" data-slot="theme-catalyst" tabIndex={0}>
+              {catalyst.text}
+              {catalyst.source && <span className="sr-only">{` ${labels.catalystSource(catalyst.source)}`}</span>}
+            </p>
+          </HoverCardTrigger>
+          <HoverCardContent align="start" className="k-theme-catalyst-card" data-slot="theme-catalyst-card">
+            <p className="k-theme-catalyst-full">{catalyst.text}</p>
+            {(catalyst.source || catalyst.time) && (
+              <p className="k-theme-catalyst-source">
+                {catalyst.source &&
+                  (catalyst.href ? (
+                    <a href={catalyst.href} target="_blank" rel="noreferrer noopener" className="k-press-flat">
+                      {labels.catalystSource(catalyst.source)}
+                    </a>
+                  ) : (
+                    <span>{labels.catalystSource(catalyst.source)}</span>
+                  ))}
+                {catalyst.time && <time>{catalyst.time}</time>}
+              </p>
+            )}
+          </HoverCardContent>
+        </HoverCard>
+      )}
       {theme.members.length === 0 ? (
         <p className="k-theme-empty">{labels.noMembers}</p>
       ) : (

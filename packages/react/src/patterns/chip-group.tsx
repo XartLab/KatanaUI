@@ -4,6 +4,7 @@ import { Toggle, ToggleGroup } from '@ui-sdk/react/toggle'
 import { cn } from '../lib/cn.ts'
 import { legacyState, part } from '../lib/legacy-attrs.ts'
 import { rovingKeys } from '../lib/roving-keys.ts'
+import type { ReactNode } from 'react'
 
 // 功能参照 Arc Chip group（uiarc.dev，2026-11-14 读：分面筛选，一组可开关的小标签），实现原创；外观在 theme/chip-group.css。
 // 用途：筛选器、自选分组的快速过滤。每个芯片是 aria-pressed 的开关（同包里分段切换的约定），整组 role=group；
@@ -16,6 +17,11 @@ export type ChipItem = {
   label: string
   /** 命中数：写在芯片右边，等宽数字。 */
   count?: number
+  /**
+   * A small mark before the label (a level meter, a color dot); decorative, hidden from screen readers.
+   * 标签前的小记号（强度格、色点）；只是装饰，读屏不读（#434）。
+   */
+  lead?: ReactNode
   disabled?: boolean
 }
 
@@ -78,7 +84,12 @@ export function ChipGroup({
           render={part('button', { state: legacyState.pressed })}
           className="k-chip k-press"
         >
-          <span>{item.label}</span>
+          {item.lead !== undefined && (
+            <span className="k-chip-lead" aria-hidden="true">
+              {item.lead}
+            </span>
+          )}
+          <span className="k-chip-label">{item.label}</span>
           {item.count !== undefined && <span className="k-chip-count">{item.count}</span>}
         </Toggle>
       ))}

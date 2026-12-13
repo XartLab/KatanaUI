@@ -1,10 +1,10 @@
 // 自动生成（scripts/api-report.mjs）：公开接口快照，不手改。接口变了跑 pnpm api 更新，并在 CHANGELOG 写给用户看的说明。
-import { AUCTION_CANCEL_CUTOFF, AUCTION_FROM, AUCTION_TO, AuctionBarLabels, AuctionPoint, AuctionStepLabels, AuctionStepPoint, AuctionSummary, BOARD_LIMIT_PERCENT, BoardKind, BoardMarkLabels, CN_AXIS_MINUTES, CN_LATE_FROM, CN_SESSIONS, CnAmountSize, CnAmountUnits, CnLabels, CnPhase, CnSessionKey, FlowRaceLabels, LIMIT_STATUS_ORDER, LimitStatusKey, LimitStatusLabels, LimitStatusValue, MiniKCardLabels, MoveFeedLabels, PulseLabels, RangeScrubberLabels, SEAT_TAG_KINDS, Seat, SeatSide, SeatTableLabels, SeatTag, SeatTagKind, SeatTagTable, SentimentLabels, SessionLabels, StreakLabels, StreakValue, ThemeCardLabels, ThresholdGapLabels, ThresholdGapState, TimelineLabels, TradingDatePickerLabels, VolumeBar, amountTone, auctionSteps, auctionSummary, auctionX, boardKindOf, cnAxisPosition, cnLabelsZh, cnPhaseOf, cnTradingMinutesBetween, formatClock, formatCnAmount, limitStatusText, limitStatusTone, normalizeLimitStatus, normalizeStreak, parseClock, priceDomain, rankSeats, seatKindNet, seatNet, seatTagKinds, seatTagOf, seatTotal, stepPath, streakLevel, streakSortKey, streakText, thresholdGap, thresholdState, volumeBars } from "./_shared/format.js";
+import { AUCTION_CANCEL_CUTOFF, AUCTION_FROM, AUCTION_TO, AuctionBarLabels, AuctionPoint, AuctionStepLabels, AuctionStepPoint, AuctionSummary, AuctionTierLabels, BOARD_LIMIT_PERCENT, BoardKind, BoardMarkLabels, BreadthDialLabels, CN_AXIS_MINUTES, CN_LATE_FROM, CN_SESSIONS, CnAmountSize, CnAmountUnits, CnLabels, CnPhase, CnSessionKey, FlowRaceLabels, LIMIT_STATUS_ORDER, LimitStatusKey, LimitStatusLabels, LimitStatusValue, LimitUpWaterfallLabels, MiniKCardLabels, MoveFeedLabels, PulseLabels, RangeScrubberLabels, SEAT_TAG_KINDS, Seat, SeatSide, SeatTableLabels, SeatTag, SeatTagKind, SeatTagTable, SentimentLabels, SessionLabels, StreakLabels, StreakValue, ThemeCardLabels, ThresholdGapLabels, ThresholdGapState, TimelineLabels, TradingDatePickerLabels, TurnoverForecastLabels, VolumeBar, amountTone, auctionSteps, auctionSummary, auctionX, boardKindOf, cnAxisPosition, cnLabelsZh, cnPhaseOf, cnTradingMinutesBetween, formatClock, formatCnAmount, limitStatusText, limitStatusTone, normalizeLimitStatus, normalizeStreak, parseClock, priceDomain, rankSeats, sampleSteps, seatKindNet, seatNet, seatTagKinds, seatTagOf, seatTotal, stepPath, streakLevel, streakSortKey, streakText, thresholdGap, thresholdState, volumeBars } from "./_shared/format.js";
 import { ReactNode } from "react";
 import { DistributionBarsProps } from "./_shared/distribution-bars.js";
+import { ChartStatusProps } from "./_shared/series-geometry.js";
 import { RegimeSegment, RegimeState } from "./_shared/regime-strip-model.js";
 import { CalendarEventProps } from "./_shared/calendar-events.js";
-import "./_shared/series-geometry.js";
 /** 一个读数：数，或取不到（null / undefined），或带原因的数。 */
 type CnValue = number | null | undefined | {
   value: number | null | undefined;
@@ -83,8 +83,20 @@ type ThemeMember = {
   spark?: readonly number[] | null;
 };
 type ThemeCatalyst = {
+  /** The catalyst sentence. 催化那一句。 */
   text: string;
+  /** Where it came from (outlet or notice name). 来源名。 */
   source?: string;
+  /**
+   * Link of the source; the source in the hover card becomes a link opening in a new tab.
+   * 来源链接；给了悬停卡里的来源是链接（新标签页打开）。#434
+   */
+  href?: string;
+  /**
+   * When the sentence was written or published ("08:42" or "2026-12-13 08:42"), shown after the source.
+   * 这句写于 / 发布于几时，写在来源后面。#434
+   */
+  time?: string;
 };
 type ThemeCardData = {
   /** Stable key of the theme. */
@@ -292,6 +304,262 @@ export declare function pulseShare(counts: MarketPulseCounts): number | null;
 /** 半圆表盘的弧：从左端到占比对应的点，占比 0 到 1。纯函数。 */
 export declare function dialArc(share: number): string;
 export declare function MarketPulse({ counts, readings, share, basis, previous, distribution, labels, className }: MarketPulseProps): import("react").JSX.Element;
+type BreadthKey = 'rising' | 'flat' | 'falling';
+/** 上涨、平盘、下跌家数；各自是数或 { value, reason }。 */
+type BreadthCounts = Record<BreadthKey, CnValue>;
+/** 一段：占整圈的比例区间 [from, to)，0 到 1。 */
+type BreadthSegment = {
+  key: BreadthKey;
+  count: number;
+  from: number;
+  to: number;
+};
+type BreadthShape = 'half' | 'ring';
+/** 段的次序：上涨从起点（半圆的左端、整环的正上方）开始，接平盘，再接下跌。 */
+export declare const BREADTH_ORDER: readonly BreadthKey[];
+/**
+ * 三段的比例区间与上涨占比。任何一个家数取不到、是负数，或总数不是正数：segments 为空、share 为 null（不猜，不当 0）。
+ * 段首尾相接：第一段从 0 起，最后一段止于 1；家数为 0 的段长度为 0（照样在列表里，画的时候跳过）。
+ */
+export declare function breadthSegments(counts: BreadthCounts): {
+  share: number | null;
+  total: number;
+  segments: BreadthSegment[];
+};
+/** 占比写成百分数：一位小数；null 写「—」。 */
+export declare const breadthPercent: (share: number | null) => string;
+/** 比例 t（0 到 1）在弧上的点。半圆：从左端（t=0）经正上方到右端（t=1）；整环：从正上方顺时针一圈。 */
+export declare function breadthPoint(t: number, shape: BreadthShape): {
+  x: number;
+  y: number;
+};
+/**
+ * 一段弧的 path。gap 是段两头各扣掉的比例（缝的一半）；扣完不剩就返回空串（不画）。
+ * 整环一段占满（≥ 0.9999）时拆成两个半弧，SVG 的 A 命令画不了起止重合的整圆。
+ */
+export declare function breadthArc(from: number, to: number, shape: BreadthShape, gap?: number): string;
+type BreadthDialProps = {
+  /**
+   * Rising, flat and falling counts; each a number or { value, reason }.
+   * 上涨、平盘、下跌家数；各自是数或 { value, reason }。
+   */
+  counts: BreadthCounts;
+  /**
+   * Overrides the share in the middle (0 to 1); the segments still come from the counts. Null writes a dash.
+   * 盖掉中间的占比（0 到 1），三段照旧按家数画；null 写「—」。
+   */
+  share?: number | null;
+  /**
+   * half (default): a half dial 96px wide; ring: a full ring 96px square.
+   * 半圆（默认，96px 宽）或整环（96px 见方）。
+   */
+  shape?: BreadthShape;
+  /**
+   * Write the three counts under the dial (rising, flat, falling with their color dots).
+   * 在表盘下写三个家数（带色点）。
+   */
+  showCounts?: boolean;
+  /**
+   * Text pack; the Simplified Chinese default is used when omitted.
+   * 文案；不传用简体中文默认。
+   */
+  labels?: BreadthDialLabels;
+  /** Extra class names. */
+  className?: string;
+};
+export declare function BreadthDial({ counts, share: shareProp, shape, showCounts, labels, className }: BreadthDialProps): import("react").JSX.Element;
+type LimitUpEventKind = 'seal' | 'break';
+/** 一个事件：哪只票、几点、封板还是炸板（回封也写 seal）。 */
+type LimitUpEvent = {
+  code: string;
+  time: string;
+  kind: LimitUpEventKind;
+};
+type WaterfallBucket = {
+  /** 「10:14」，也是桶的 key。 */
+  key: string;
+  /** 桶的分钟数（自 0 点起，整数）。 */
+  minutes: number;
+  /** 在 09:30–15:00 轴上的位置，0 到 1（午休压成缝，同 IntradaySeries）。 */
+  x: number;
+  /** 这一分钟新封板（含回封）几只。 */
+  sealed: number;
+  /** 这一分钟炸板几只。 */
+  broken: number;
+  /** 桶前在板几只。 */
+  before: number;
+  /** 桶后在板几只 = before + sealed − broken。 */
+  after: number;
+  /** 浮柱顶：before + sealed（先封后炸的画法）。 */
+  top: number;
+};
+type Waterfall = {
+  buckets: WaterfallBucket[];
+  /** 收尾时在板几只。 */
+  total: number;
+  /** 一天里浮柱最高处（纵轴的上界）。 */
+  peak: number;
+  /** 计入的封板次数与炸板次数。 */
+  sealed: number;
+  broken: number;
+  /** 丢掉的事件：时刻写不对或不在交易时间内。 */
+  dropped: number;
+  /** 不计的事件：重复封板、没封过的炸板。 */
+  ignored: number;
+};
+/** 时刻（分钟数）归到哪一桶：09:15–09:30 → 09:30；午休 → 11:30；09:30–15:00 取整分钟；其余 null。纯函数。 */
+export declare function waterfallBucketOf(minutes: number | null): number | null;
+/** 把事件排成瀑布。同一时刻的事件照传进来的次序处理。纯函数。 */
+export declare function limitUpWaterfall(events: readonly LimitUpEvent[] | null | undefined): Waterfall;
+/** 在板数的台阶线（viewBox 坐标）：每桶后的在板数一直保持到下一桶，最后一桶保持到 xEnd（现在或收盘）。纯函数。 */
+export declare function waterfallLevelPath(buckets: readonly WaterfallBucket[], x: (ratio: number) => number, y: (count: number) => number, xEnd?: number): string;
+/** 指针横坐标（0 到 1）最近的桶；没有桶 null。纯函数。 */
+export declare function nearestBucket(buckets: readonly WaterfallBucket[], ratio: number): number | null;
+type LimitUpWaterfallProps = ChartStatusProps & {
+  /**
+   * Seal and break events of the day (a reseal is a seal); order does not matter. The caller derives them from its limit-up pool.
+   * 当天的封板 / 炸板事件（回封写 seal），次序随意；由调用方从涨停池里拿。
+   */
+  events: readonly LimitUpEvent[];
+  /**
+   * The highlighted minute (minutes since midnight), shared with LimitUpTimeline; null for none. Controlled when given.
+   * 高亮的分钟（自 0 点起的分钟数），跟 LimitUpTimeline 共用；null 是没有。给了就受控。
+   */
+  activeMinute?: number | null;
+  /**
+   * Called with the bucket minute under the pointer or keyboard, or null when it leaves.
+   * 指针或键盘走到的那一桶的分钟数；离开时 null。
+   */
+  onActiveMinuteChange?: (minute: number | null) => void;
+  /**
+   * The current time ("10:42"); the level line holds until it. Omit to stop at the last event.
+   * 现在的时刻：在板线一直画到这里；不给停在最后一个事件。
+   */
+  now?: string;
+  /**
+   * Plot height in px; 140 by default.
+   * 绘图区高（px）；默认 140。
+   */
+  height?: number;
+  /**
+   * Text pack; the Simplified Chinese default is used when omitted.
+   * 文案；不传用简体中文默认。
+   */
+  labels?: LimitUpWaterfallLabels;
+  /** Extra class names. */
+  className?: string;
+};
+export declare function LimitUpWaterfall({ events, activeMinute, onActiveMinuteChange, now, height, labels, loading, loadingText, emptyText, emptyDescription, error, className }: LimitUpWaterfallProps): import("react").JSX.Element;
+type ForecastMethod = 'sameTime' | 'elapsed' | 'closed';
+type TurnoverForecastInput = {
+  /**
+   * Turnover of both markets so far today, in yuan.
+   * 今日到现在的成交额（元）。
+   */
+  today: number | null | undefined;
+  /**
+   * Turnover of both markets at the same time yesterday, in yuan.
+   * 昨日同一时刻的成交额（元）。
+   */
+  yesterdaySameTime?: number | null;
+  /**
+   * Turnover of both markets for the whole of yesterday, in yuan.
+   * 昨日全天成交额（元）。
+   */
+  yesterdayTotal?: number | null;
+  /**
+   * The current time ("10:42"); without it only the same-time ratio can be used.
+   * 现在的时刻（「10:42」）；不给按 15:00 前的未知时刻算，只能用同时刻比法。
+   */
+  time?: string | null;
+  /**
+   * Trading minutes that must have passed before the elapsed-time projection is used; 5 by default.
+   * 时间比法至少要走过几个交易分钟；默认 5，太早的外推没有意义。
+   */
+  minElapsed?: number;
+};
+type TurnoverForecastResult = {
+  /** 预测全天成交额（元）；算不出是 null。 */
+  forecast: number | null;
+  /** 今日 ÷ 昨日同一时刻；算不出是 null。 */
+  ratio: number | null;
+  /** 今日 − 昨日同一时刻（元，带正负）；算不出是 null。 */
+  diff: number | null;
+  /** 用的哪种算法；算不出是 null。 */
+  method: ForecastMethod | null;
+  /** 已走过的交易时间占全天的比例（0 到 1）；时刻不给或不在交易时间内是 null。 */
+  progress: number | null;
+};
+/** 某时刻已走过的交易时间占全天的比例：09:30 前 0，15:00 起 1，午休停在 0.5。时刻写不对是 null。纯函数。 */
+export declare function sessionProgress(time: string | null | undefined): number | null;
+/** 算预测。今日成交额取不到就全是 null。纯函数。 */
+export declare function turnoverForecast(input: TurnoverForecastInput): TurnoverForecastResult;
+type TurnoverForecastProps = TurnoverForecastInput & {
+  /**
+   * Text pack; the Simplified Chinese default is used when omitted.
+   * 文案；不传用简体中文默认。
+   */
+  labels?: TurnoverForecastLabels;
+  /** Extra class names. */
+  className?: string;
+};
+export declare function TurnoverForecast({ labels, className, ...input }: TurnoverForecastProps): import("react").JSX.Element;
+/** 一档：key、名字、下限（分数 ≥ min 落进这一档）。从高到低排；最后一档的下限可以写 -Infinity 兜底。 */
+type AuctionTier = {
+  key: string;
+  label: string;
+  min: number;
+};
+/**
+ * 分数落在哪一档：从高到低找第一个 min ≤ score 的；分数取不到（null、NaN）或比最低一档还低，返回 null（不硬塞进最低档）。
+ * tiers 不必排好序，这里按 min 从高到低看。纯函数。
+ */
+export declare function auctionTierOf(score: number | null | undefined, tiers: readonly AuctionTier[]): string | null;
+/** 每档几只（按 tiers 的次序），外加没落进任何一档的只数。调用方已给档位的行用 tierOf 取，不给就按分数分。纯函数。 */
+export declare function auctionTierCounts<Row>(rows: readonly Row[], tiers: readonly AuctionTier[], tierOf: (row: Row) => string | null): {
+  counts: Record<string, number>;
+  none: number;
+};
+/** 按选中的档筛：一个都没选是全部。保持原次序。纯函数。 */
+export declare function filterByTier<Row>(rows: readonly Row[], picked: readonly string[], tierOf: (row: Row) => string | null): Row[];
+/** 第几档的强度（1 到 n，最高档是 n），给档位药丸前面的强度格用；找不到是 0。纯函数。 */
+export declare function auctionTierLevel(key: string | null, tiers: readonly AuctionTier[]): number;
+type AuctionTierFilterProps = {
+  /**
+   * The tiers from high to low (usually five), with their minimum scores.
+   * 档位，从高到低（常见五档），各带下限分。
+   */
+  tiers: readonly AuctionTier[];
+  /**
+   * Rows in each tier (by tier key), as auctionTierCounts returns.
+   * 每档几只（按档位 key），auctionTierCounts 的结果。
+   */
+  counts: Readonly<Record<string, number>>;
+  /**
+   * Rows that fall in no tier (no score); a chip keyed "none" is added when given.
+   * 没落进任何一档的只数（未评分）；给了就多一个 key 为 none 的药丸。
+   */
+  none?: number;
+  /**
+   * Picked tier keys (controlled); empty means all.
+   * 选中的档（受控）；空是全部。
+   */
+  value: readonly string[];
+  /**
+   * Called with the new picked tier keys.
+   * 选中的档变了的回调。
+   */
+  onValueChange: (value: string[]) => void;
+  /**
+   * Text pack; the Simplified Chinese default is used when omitted.
+   * 文案；不传用简体中文默认。
+   */
+  labels?: AuctionTierLabels;
+  /** Extra class names. */
+  className?: string;
+};
+export declare const AUCTION_TIER_NONE = "none";
+export declare function AuctionTierFilter({ tiers, counts, none, value, onValueChange, labels, className }: AuctionTierFilterProps): import("react").JSX.Element;
 type TimelineItem = {
   /** Stock code, unique within the timeline. */
   code: string;
@@ -397,6 +665,16 @@ type LimitUpTimelineProps = {
    */
   onSelect?: (item: TimelineItem) => void;
   /**
+   * The highlighted minute (minutes since midnight), shared with LimitUpWaterfall; stations in the same bucket are outlined. Null for none.
+   * 高亮的分钟（自 0 点起的分钟数），跟 LimitUpWaterfall 共用：同一桶（waterfallBucketOf）的站点描边。null 是没有。
+   */
+  activeMinute?: number | null;
+  /**
+   * Called with a station's minute when the pointer enters it or focus moves into its cards, and null when it leaves.
+   * 指针进站点、或焦点进到站点的小卡时回调那一站的分钟数；离开时 null。
+   */
+  onActiveMinuteChange?: (minute: number | null) => void;
+  /**
    * Text pack; the Simplified Chinese default is used when omitted.
    * 文案；不传用简体中文默认。
    */
@@ -404,7 +682,7 @@ type LimitUpTimelineProps = {
   /** Extra class names. */
   className?: string;
 };
-export declare function LimitUpTimeline({ items, order: orderProp, defaultOrder, onOrderChange, theme: themeProp, defaultTheme, onThemeChange, perRow, onSelect, labels, className }: LimitUpTimelineProps): import("react").JSX.Element;
+export declare function LimitUpTimeline({ items, order: orderProp, defaultOrder, onOrderChange, theme: themeProp, defaultTheme, onThemeChange, perRow, onSelect, activeMinute, onActiveMinuteChange, labels, className }: LimitUpTimelineProps): import("react").JSX.Element;
 type SentimentLevel = 0 | 1 | 2 | 3 | 4;
 /** 五档的边：第 k 档是 [EDGES[k], EDGES[k+1])，最高档含 100。也是情绪雷达的刻度环。 */
 export declare const SENTIMENT_EDGES: readonly [0, 20, 40, 60, 80, 100];
@@ -600,7 +878,7 @@ type AuctionStepSparkProps = {
   /** Extra class names. */
   className?: string;
 };
-/** 迷你台阶：只画线（没有量柱与读数），16px 高放得进表格行；点不够、画不出时写「—」。 */
+/** 迷你台阶：只画线（没有量柱与读数），16px 高放得进表格行；点不够、画不出时写「—」。逐笔数据按像素采样（sampleSteps，#434），首末点与极值都留着。 */
 export declare function AuctionStepSpark({ points, prevClose, width, height, className }: AuctionStepSparkProps): import("react").JSX.Element;
 type SeatTableProps = {
   /**
@@ -1290,4 +1568,4 @@ type IntradaySeriesProps = {
   className?: string;
 };
 export declare function IntradaySeries({ series, label, auction, gapMinutes, height, formatLeft, formatRight, labels: labelsProp, className }: IntradaySeriesProps): import("react").JSX.Element;
-export { AUCTION_CANCEL_CUTOFF, AUCTION_FROM, AUCTION_TO, type AuctionBarCellProps, type AuctionBarLabels, type AuctionBarShares, type AuctionPoint, type AuctionStepLabels, type AuctionStepPoint, type AuctionStepProps, type AuctionStepSparkProps, type AuctionSummary, BOARD_LIMIT_PERCENT, type BoardKind, type BoardMarkLabels, type BoardMarkProps, CN_AXIS_MINUTES, CN_LATE_FROM, CN_SESSIONS, type Candle, type CandleShape, type CnAmountSize, type CnAmountUnits, type CnLabels, type CnPhase, type CnSessionKey, type CnValue, type FlowLine, type FlowPoint, type FlowRaceLabels, type FlowRaceProps, type FlowSeries, type IntradayPlotPoint, type IntradayPoint, type IntradaySeriesItem, type IntradaySeriesLabels, type IntradaySeriesProps, LIMIT_STATUS_ORDER, type LevelShares, type LimitStatusKey, type LimitStatusLabels, type LimitStatusProps, type LimitStatusValue, type LimitUpTimelineProps, type MarketPulseCounts, type MarketPulseProps, type MarketPulseReadings, type MiniKCardGridProps, type MiniKCardLabels, type MiniKItem, type MoveFeedLabels, type MoveFeedProps, type MoveItem, type MoveTone, type MoveTypeDef, type PulseLabels, type RangeScrubberLabels, type RangeScrubberProps, SEAT_TAG_KINDS, type ScrubBar, type ScrubPoint, type Seat, type SeatSide, type SeatTableLabels, type SeatTableProps, type SeatTag, type SeatTagKind, type SeatTagTable, type SentimentGaugeProps, type SentimentLabels, type SentimentLevel, type SentimentPastDay, type SentimentReadout, type SentimentStats, type SessionLabels, type SnakeRow, type StreakBadgeProps, type StreakLabels, type StreakValue, type ThemeCardData, type ThemeCardLabels, type ThemeCardProps, type ThemeCardsProps, type ThemeCatalyst, type ThemeMember, type ThresholdGapLabels, type ThresholdGapProps, type ThresholdGapState, type TimelineItem, type TimelineLabels, type TimelineOrder, type TimelineStation, type TradingCalendar, type TradingDatePickerLabels, type TradingDatePickerProps, type TradingRange, type VolumeBar, amountTone, auctionSteps, auctionSummary, auctionX, boardKindOf, cnAxisPosition, cnLabelsZh, cnPhaseOf, cnTradingMinutesBetween, formatClock, formatCnAmount, limitStatusText, limitStatusTone, normalizeLimitStatus, normalizeStreak, parseClock, priceDomain, rankSeats, seatKindNet, seatNet, seatTagKinds, seatTagOf, seatTotal, stepPath, streakLevel, streakSortKey, streakText, thresholdGap, thresholdState, volumeBars };
+export { AUCTION_CANCEL_CUTOFF, AUCTION_FROM, AUCTION_TO, type AuctionBarCellProps, type AuctionBarLabels, type AuctionBarShares, type AuctionPoint, type AuctionStepLabels, type AuctionStepPoint, type AuctionStepProps, type AuctionStepSparkProps, type AuctionSummary, type AuctionTier, type AuctionTierFilterProps, type AuctionTierLabels, BOARD_LIMIT_PERCENT, type BoardKind, type BoardMarkLabels, type BoardMarkProps, type BreadthCounts, type BreadthDialLabels, type BreadthDialProps, type BreadthKey, type BreadthSegment, type BreadthShape, CN_AXIS_MINUTES, CN_LATE_FROM, CN_SESSIONS, type Candle, type CandleShape, type CnAmountSize, type CnAmountUnits, type CnLabels, type CnPhase, type CnSessionKey, type CnValue, type FlowLine, type FlowPoint, type FlowRaceLabels, type FlowRaceProps, type FlowSeries, type ForecastMethod, type IntradayPlotPoint, type IntradayPoint, type IntradaySeriesItem, type IntradaySeriesLabels, type IntradaySeriesProps, LIMIT_STATUS_ORDER, type LevelShares, type LimitStatusKey, type LimitStatusLabels, type LimitStatusProps, type LimitStatusValue, type LimitUpEvent, type LimitUpEventKind, type LimitUpTimelineProps, type LimitUpWaterfallLabels, type LimitUpWaterfallProps, type MarketPulseCounts, type MarketPulseProps, type MarketPulseReadings, type MiniKCardGridProps, type MiniKCardLabels, type MiniKItem, type MoveFeedLabels, type MoveFeedProps, type MoveItem, type MoveTone, type MoveTypeDef, type PulseLabels, type RangeScrubberLabels, type RangeScrubberProps, SEAT_TAG_KINDS, type ScrubBar, type ScrubPoint, type Seat, type SeatSide, type SeatTableLabels, type SeatTableProps, type SeatTag, type SeatTagKind, type SeatTagTable, type SentimentGaugeProps, type SentimentLabels, type SentimentLevel, type SentimentPastDay, type SentimentReadout, type SentimentStats, type SessionLabels, type SnakeRow, type StreakBadgeProps, type StreakLabels, type StreakValue, type ThemeCardData, type ThemeCardLabels, type ThemeCardProps, type ThemeCardsProps, type ThemeCatalyst, type ThemeMember, type ThresholdGapLabels, type ThresholdGapProps, type ThresholdGapState, type TimelineItem, type TimelineLabels, type TimelineOrder, type TimelineStation, type TradingCalendar, type TradingDatePickerLabels, type TradingDatePickerProps, type TradingRange, type TurnoverForecastInput, type TurnoverForecastLabels, type TurnoverForecastProps, type TurnoverForecastResult, type VolumeBar, type Waterfall, type WaterfallBucket, amountTone, auctionSteps, auctionSummary, auctionX, boardKindOf, cnAxisPosition, cnLabelsZh, cnPhaseOf, cnTradingMinutesBetween, formatClock, formatCnAmount, limitStatusText, limitStatusTone, normalizeLimitStatus, normalizeStreak, parseClock, priceDomain, rankSeats, sampleSteps, seatKindNet, seatNet, seatTagKinds, seatTagOf, seatTotal, stepPath, streakLevel, streakSortKey, streakText, thresholdGap, thresholdState, volumeBars };

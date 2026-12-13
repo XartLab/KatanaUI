@@ -26,6 +26,11 @@
       "source": "src/cn/auction-model.ts",
       "props": []
     },
+    "AUCTION_TIER_NONE": {
+      "kind": "value",
+      "source": "src/cn/auction-tier-filter.tsx",
+      "props": []
+    },
     "AUCTION_TO": {
       "kind": "value",
       "source": "src/cn/auction-model.ts",
@@ -7718,6 +7723,157 @@
         }
       ]
     },
+    "AuctionTier": {
+      "kind": "type",
+      "source": "src/cn/auction-tier-model.ts",
+      "props": [
+        {
+          "name": "key",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "min",
+          "type": "number",
+          "required": true,
+          "description": ""
+        }
+      ]
+    },
+    "AuctionTierFilter": {
+      "kind": "component",
+      "source": "src/cn/auction-tier-filter.tsx",
+      "props": [
+        {
+          "name": "tiers",
+          "type": "readonly AuctionTier[]",
+          "required": true,
+          "description": "The tiers from high to low (usually five), with their minimum scores."
+        },
+        {
+          "name": "counts",
+          "type": "Readonly<Record<string, number>>",
+          "required": true,
+          "description": "Rows in each tier (by tier key), as auctionTierCounts returns."
+        },
+        {
+          "name": "none",
+          "type": "number",
+          "required": false,
+          "description": "Rows that fall in no tier (no score); a chip keyed \"none\" is added when given."
+        },
+        {
+          "name": "value",
+          "type": "readonly string[]",
+          "required": true,
+          "description": "Picked tier keys (controlled); empty means all."
+        },
+        {
+          "name": "onValueChange",
+          "type": "(value: string[]) => void",
+          "required": true,
+          "description": "Called with the new picked tier keys."
+        },
+        {
+          "name": "labels",
+          "type": "AuctionTierLabels",
+          "required": false,
+          "default": "cnLabelsZh.auctionTier",
+          "description": "Text pack; the Simplified Chinese default is used when omitted."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class names."
+        }
+      ]
+    },
+    "AuctionTierFilterProps": {
+      "kind": "type",
+      "source": "src/cn/auction-tier-filter.tsx",
+      "props": [
+        {
+          "name": "tiers",
+          "type": "readonly AuctionTier[]",
+          "required": true,
+          "description": "The tiers from high to low (usually five), with their minimum scores."
+        },
+        {
+          "name": "counts",
+          "type": "Readonly<Record<string, number>>",
+          "required": true,
+          "description": "Rows in each tier (by tier key), as auctionTierCounts returns."
+        },
+        {
+          "name": "none",
+          "type": "number",
+          "required": false,
+          "description": "Rows that fall in no tier (no score); a chip keyed \"none\" is added when given."
+        },
+        {
+          "name": "value",
+          "type": "readonly string[]",
+          "required": true,
+          "description": "Picked tier keys (controlled); empty means all."
+        },
+        {
+          "name": "onValueChange",
+          "type": "(value: string[]) => void",
+          "required": true,
+          "description": "Called with the new picked tier keys."
+        },
+        {
+          "name": "labels",
+          "type": "AuctionTierLabels",
+          "required": false,
+          "description": "Text pack; the Simplified Chinese default is used when omitted."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class names."
+        }
+      ]
+    },
+    "AuctionTierLabels": {
+      "kind": "type",
+      "source": "src/cn/labels.ts",
+      "props": [
+        {
+          "name": "group",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "clear",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "none",
+          "type": "string",
+          "required": true,
+          "description": "没落进任何一档的，例「未评分」。"
+        },
+        {
+          "name": "level",
+          "type": "(level: number, of: number) => string",
+          "required": true,
+          "description": "档位药丸的强度格读屏名，例「第 5 档（共 5 档）」。"
+        }
+      ]
+    },
     "AuroraCurtain": {
       "kind": "component",
       "source": "src/motion/background/aurora-curtain.tsx",
@@ -8275,6 +8431,11 @@
     "BOARD_LIMIT_PERCENT": {
       "kind": "value",
       "source": "src/cn/badge-model.ts",
+      "props": []
+    },
+    "BREADTH_ORDER": {
+      "kind": "value",
+      "source": "src/cn/breadth-model.ts",
       "props": []
     },
     "BadgeGroup": {
@@ -9158,6 +9319,168 @@
           "description": "Extra classes for the root element."
         }
       ]
+    },
+    "BreadthCounts": {
+      "kind": "type",
+      "source": "src/cn/breadth-model.ts",
+      "props": []
+    },
+    "BreadthDial": {
+      "kind": "component",
+      "source": "src/cn/breadth-dial.tsx",
+      "props": [
+        {
+          "name": "counts",
+          "type": "BreadthCounts",
+          "required": true,
+          "description": "Rising, flat and falling counts; each a number or { value, reason }."
+        },
+        {
+          "name": "share",
+          "type": "number | null",
+          "required": false,
+          "description": "Overrides the share in the middle (0 to 1); the segments still come from the counts."
+        },
+        {
+          "name": "shape",
+          "type": "BreadthShape",
+          "required": false,
+          "default": "'half'",
+          "description": "half (default): a half dial 96px wide; ring: a full ring 96px square."
+        },
+        {
+          "name": "showCounts",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Write the three counts under the dial (rising, flat, falling with their color dots)."
+        },
+        {
+          "name": "labels",
+          "type": "BreadthDialLabels",
+          "required": false,
+          "default": "cnLabelsZh.breadthDial",
+          "description": "Text pack; the Simplified Chinese default is used when omitted."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class names."
+        }
+      ]
+    },
+    "BreadthDialLabels": {
+      "kind": "type",
+      "source": "src/cn/labels.ts",
+      "props": [
+        {
+          "name": "caption",
+          "type": "string",
+          "required": true,
+          "description": "表盘下的说明，例「上涨占比」。"
+        },
+        {
+          "name": "counts",
+          "type": "{ rising: string; flat: string; falling: string }",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "aria",
+          "type": "(percent: string, rising: string, flat: string, falling: string) => string",
+          "required": true,
+          "description": "读屏名：占比与三个家数（取不到的是「—」）。"
+        },
+        {
+          "name": "unavailable",
+          "type": "string",
+          "required": true,
+          "description": ""
+        }
+      ]
+    },
+    "BreadthDialProps": {
+      "kind": "type",
+      "source": "src/cn/breadth-dial.tsx",
+      "props": [
+        {
+          "name": "counts",
+          "type": "BreadthCounts",
+          "required": true,
+          "description": "Rising, flat and falling counts; each a number or { value, reason }."
+        },
+        {
+          "name": "share",
+          "type": "number | null",
+          "required": false,
+          "description": "Overrides the share in the middle (0 to 1); the segments still come from the counts."
+        },
+        {
+          "name": "shape",
+          "type": "BreadthShape",
+          "required": false,
+          "description": "half (default): a half dial 96px wide; ring: a full ring 96px square."
+        },
+        {
+          "name": "showCounts",
+          "type": "boolean",
+          "required": false,
+          "description": "Write the three counts under the dial (rising, flat, falling with their color dots)."
+        },
+        {
+          "name": "labels",
+          "type": "BreadthDialLabels",
+          "required": false,
+          "description": "Text pack; the Simplified Chinese default is used when omitted."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class names."
+        }
+      ]
+    },
+    "BreadthKey": {
+      "kind": "type",
+      "source": "src/cn/breadth-model.ts",
+      "props": []
+    },
+    "BreadthSegment": {
+      "kind": "type",
+      "source": "src/cn/breadth-model.ts",
+      "props": [
+        {
+          "name": "key",
+          "type": "BreadthKey",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "count",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "from",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "to",
+          "type": "number",
+          "required": true,
+          "description": ""
+        }
+      ]
+    },
+    "BreadthShape": {
+      "kind": "type",
+      "source": "src/cn/breadth-model.ts",
+      "props": []
     },
     "BrushChart": {
       "kind": "component",
@@ -11664,6 +11987,12 @@
           "description": "命中数：写在芯片右边，等宽数字。"
         },
         {
+          "name": "lead",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A small mark before the label (a level meter, a color dot); decorative, hidden from screen readers."
+        },
+        {
           "name": "disabled",
           "type": "boolean",
           "required": false,
@@ -11964,6 +12293,30 @@
         {
           "name": "thresholdGap",
           "type": "ThresholdGapLabels",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "breadthDial",
+          "type": "BreadthDialLabels",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "limitUpWaterfall",
+          "type": "LimitUpWaterfallLabels",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "turnoverForecast",
+          "type": "TurnoverForecastLabels",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "auctionTier",
+          "type": "AuctionTierLabels",
           "required": true,
           "description": ""
         }
@@ -28807,6 +29160,11 @@
       "source": "src/patterns/font-catalog.ts",
       "props": []
     },
+    "ForecastMethod": {
+      "kind": "type",
+      "source": "src/cn/turnover-forecast-model.ts",
+      "props": []
+    },
     "FormatPrice": {
       "kind": "type",
       "source": "src/quotes/quote-row.ts",
@@ -36776,6 +37134,35 @@
       "source": "src/cn/badge-model.ts",
       "props": []
     },
+    "LimitUpEvent": {
+      "kind": "type",
+      "source": "src/cn/limit-up-waterfall-model.ts",
+      "props": [
+        {
+          "name": "code",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "time",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "kind",
+          "type": "LimitUpEventKind",
+          "required": true,
+          "description": ""
+        }
+      ]
+    },
+    "LimitUpEventKind": {
+      "kind": "type",
+      "source": "src/cn/limit-up-waterfall-model.ts",
+      "props": []
+    },
     "LimitUpTimeline": {
       "kind": "component",
       "source": "src/cn/limit-up-timeline.tsx",
@@ -36836,6 +37223,18 @@
           "type": "(item: TimelineItem) => void",
           "required": false,
           "description": "Called when a stock card is picked; without it the cards are plain."
+        },
+        {
+          "name": "activeMinute",
+          "type": "number | null",
+          "required": false,
+          "description": "The highlighted minute (minutes since midnight), shared with LimitUpWaterfall; stations in the same bucket are outlined."
+        },
+        {
+          "name": "onActiveMinuteChange",
+          "type": "(minute: number | null) => void",
+          "required": false,
+          "description": "Called with a station's minute when the pointer enters it or focus moves into its cards, and null when it leaves."
         },
         {
           "name": "labels",
@@ -36911,8 +37310,226 @@
           "description": "Called when a stock card is picked; without it the cards are plain."
         },
         {
+          "name": "activeMinute",
+          "type": "number | null",
+          "required": false,
+          "description": "The highlighted minute (minutes since midnight), shared with LimitUpWaterfall; stations in the same bucket are outlined."
+        },
+        {
+          "name": "onActiveMinuteChange",
+          "type": "(minute: number | null) => void",
+          "required": false,
+          "description": "Called with a station's minute when the pointer enters it or focus moves into its cards, and null when it leaves."
+        },
+        {
           "name": "labels",
           "type": "TimelineLabels",
+          "required": false,
+          "description": "Text pack; the Simplified Chinese default is used when omitted."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class names."
+        }
+      ]
+    },
+    "LimitUpWaterfall": {
+      "kind": "component",
+      "source": "src/cn/limit-up-waterfall.tsx",
+      "props": [
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Loading: axes and grid stay, no data is drawn; the marker shows only after 200ms, so data that arrives sooner never flashes it."
+        },
+        {
+          "name": "loadingText",
+          "type": "string",
+          "required": false,
+          "description": "Text next to the loading marker."
+        },
+        {
+          "name": "emptyText",
+          "type": "string",
+          "required": false,
+          "description": "Title of the empty state; without it an empty chart draws nothing, as before."
+        },
+        {
+          "name": "emptyDescription",
+          "type": "string",
+          "required": false,
+          "description": "Second line of the empty state."
+        },
+        {
+          "name": "error",
+          "type": "ChartErrorInfo",
+          "required": false,
+          "description": "Error: wins over loading and empty."
+        },
+        {
+          "name": "events",
+          "type": "readonly LimitUpEvent[]",
+          "required": true,
+          "description": "Seal and break events of the day (a reseal is a seal); order does not matter."
+        },
+        {
+          "name": "activeMinute",
+          "type": "number | null",
+          "required": false,
+          "description": "The highlighted minute (minutes since midnight), shared with LimitUpTimeline; null for none."
+        },
+        {
+          "name": "onActiveMinuteChange",
+          "type": "(minute: number | null) => void",
+          "required": false,
+          "description": "Called with the bucket minute under the pointer or keyboard, or null when it leaves."
+        },
+        {
+          "name": "now",
+          "type": "string",
+          "required": false,
+          "description": "The current time (\"10:42\"); the level line holds until it."
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "default": "140",
+          "description": "Plot height in px; 140 by default."
+        },
+        {
+          "name": "labels",
+          "type": "LimitUpWaterfallLabels",
+          "required": false,
+          "default": "cnLabelsZh.limitUpWaterfall",
+          "description": "Text pack; the Simplified Chinese default is used when omitted."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class names."
+        }
+      ]
+    },
+    "LimitUpWaterfallLabels": {
+      "kind": "type",
+      "source": "src/cn/labels.ts",
+      "props": [
+        {
+          "name": "region",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "summary",
+          "type": "(onBoard: number, sealed: number, broken: number) => string",
+          "required": true,
+          "description": "标题旁的汇总，例「在板 28 · 封板 35 次 · 炸板 7 次」。"
+        },
+        {
+          "name": "legend",
+          "type": "{ sealed: string; broken: string; level: string }",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "bucket",
+          "type": "(time: string, sealed: number, broken: number, after: number) => string",
+          "required": true,
+          "description": "一桶的读数，例「10:14 封板 +3 炸板 −1 在板 28」。"
+        },
+        {
+          "name": "dropped",
+          "type": "(count: number) => string",
+          "required": true,
+          "description": "没上轴的事件，例「2 条事件时刻取不到」。"
+        },
+        {
+          "name": "empty",
+          "type": "string",
+          "required": true,
+          "description": ""
+        }
+      ]
+    },
+    "LimitUpWaterfallProps": {
+      "kind": "type",
+      "source": "src/cn/limit-up-waterfall.tsx",
+      "props": [
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Loading: axes and grid stay, no data is drawn; the marker shows only after 200ms, so data that arrives sooner never flashes it."
+        },
+        {
+          "name": "loadingText",
+          "type": "string",
+          "required": false,
+          "description": "Text next to the loading marker."
+        },
+        {
+          "name": "emptyText",
+          "type": "string",
+          "required": false,
+          "description": "Title of the empty state; without it an empty chart draws nothing, as before."
+        },
+        {
+          "name": "emptyDescription",
+          "type": "string",
+          "required": false,
+          "description": "Second line of the empty state."
+        },
+        {
+          "name": "error",
+          "type": "ChartErrorInfo",
+          "required": false,
+          "description": "Error: wins over loading and empty."
+        },
+        {
+          "name": "events",
+          "type": "readonly LimitUpEvent[]",
+          "required": true,
+          "description": "Seal and break events of the day (a reseal is a seal); order does not matter."
+        },
+        {
+          "name": "activeMinute",
+          "type": "number | null",
+          "required": false,
+          "description": "The highlighted minute (minutes since midnight), shared with LimitUpTimeline; null for none."
+        },
+        {
+          "name": "onActiveMinuteChange",
+          "type": "(minute: number | null) => void",
+          "required": false,
+          "description": "Called with the bucket minute under the pointer or keyboard, or null when it leaves."
+        },
+        {
+          "name": "now",
+          "type": "string",
+          "required": false,
+          "description": "The current time (\"10:42\"); the level line holds until it."
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "description": "Plot height in px; 140 by default."
+        },
+        {
+          "name": "labels",
+          "type": "LimitUpWaterfallLabels",
           "required": false,
           "description": "Text pack; the Simplified Chinese default is used when omitted."
         },
@@ -54004,6 +54621,12 @@
           "type": "(percent: string) => string",
           "required": true,
           "description": "表盘的读屏名，例「上涨占比 5.4%」。"
+        },
+        {
+          "name": "breadthAria",
+          "type": "(percent: string, rising: string, flat: string, falling: string) => string",
+          "required": false,
+          "description": "三段表盘的读屏名（占比与三个家数）；不给用 shareAria。"
         },
         {
           "name": "unit",
@@ -76523,13 +77146,25 @@
           "name": "text",
           "type": "string",
           "required": true,
-          "description": ""
+          "description": "The catalyst sentence."
         },
         {
           "name": "source",
           "type": "string",
           "required": false,
-          "description": ""
+          "description": "Where it came from (outlet or notice name)."
+        },
+        {
+          "name": "href",
+          "type": "string",
+          "required": false,
+          "description": "Link of the source; the source in the hover card becomes a link opening in a new tab."
+        },
+        {
+          "name": "time",
+          "type": "string",
+          "required": false,
+          "description": "When the sentence was written or published (\"08:42\" or \"2026-12-13 08:42\"), shown after the source."
         }
       ]
     },
@@ -80364,6 +80999,235 @@
         }
       ]
     },
+    "TurnoverForecast": {
+      "kind": "component",
+      "source": "src/cn/turnover-forecast.tsx",
+      "props": [
+        {
+          "name": "today",
+          "type": "number | null | undefined",
+          "required": true,
+          "description": "Turnover of both markets so far today, in yuan."
+        },
+        {
+          "name": "yesterdaySameTime",
+          "type": "number | null",
+          "required": false,
+          "description": "Turnover of both markets at the same time yesterday, in yuan."
+        },
+        {
+          "name": "yesterdayTotal",
+          "type": "number | null",
+          "required": false,
+          "description": "Turnover of both markets for the whole of yesterday, in yuan."
+        },
+        {
+          "name": "time",
+          "type": "string | null",
+          "required": false,
+          "description": "The current time (\"10:42\"); without it only the same-time ratio can be used."
+        },
+        {
+          "name": "minElapsed",
+          "type": "number",
+          "required": false,
+          "description": "Trading minutes that must have passed before the elapsed-time projection is used; 5 by default."
+        },
+        {
+          "name": "labels",
+          "type": "TurnoverForecastLabels",
+          "required": false,
+          "default": "cnLabelsZh.turnoverForecast",
+          "description": "Text pack; the Simplified Chinese default is used when omitted."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class names."
+        }
+      ]
+    },
+    "TurnoverForecastInput": {
+      "kind": "type",
+      "source": "src/cn/turnover-forecast-model.ts",
+      "props": [
+        {
+          "name": "today",
+          "type": "number | null | undefined",
+          "required": true,
+          "description": "Turnover of both markets so far today, in yuan."
+        },
+        {
+          "name": "yesterdaySameTime",
+          "type": "number | null",
+          "required": false,
+          "description": "Turnover of both markets at the same time yesterday, in yuan."
+        },
+        {
+          "name": "yesterdayTotal",
+          "type": "number | null",
+          "required": false,
+          "description": "Turnover of both markets for the whole of yesterday, in yuan."
+        },
+        {
+          "name": "time",
+          "type": "string | null",
+          "required": false,
+          "description": "The current time (\"10:42\"); without it only the same-time ratio can be used."
+        },
+        {
+          "name": "minElapsed",
+          "type": "number",
+          "required": false,
+          "description": "Trading minutes that must have passed before the elapsed-time projection is used; 5 by default."
+        }
+      ]
+    },
+    "TurnoverForecastLabels": {
+      "kind": "type",
+      "source": "src/cn/labels.ts",
+      "props": [
+        {
+          "name": "region",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "today",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "forecast",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "versus",
+          "type": "string",
+          "required": true,
+          "description": "「较昨日同时刻」。"
+        },
+        {
+          "name": "yesterdayTotal",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "method",
+          "type": "{ sameTime: string; elapsed: string; closed: string }",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "asOf",
+          "type": "(time: string) => string",
+          "required": true,
+          "description": "时刻写在读数旁，例「截至 10:42」。"
+        },
+        {
+          "name": "unavailable",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "progress",
+          "type": "(percent: string) => string",
+          "required": true,
+          "description": "进度条的读屏名，例「已成交占预测 46%」。"
+        }
+      ]
+    },
+    "TurnoverForecastProps": {
+      "kind": "type",
+      "source": "src/cn/turnover-forecast.tsx",
+      "props": [
+        {
+          "name": "today",
+          "type": "number | null | undefined",
+          "required": true,
+          "description": "Turnover of both markets so far today, in yuan."
+        },
+        {
+          "name": "yesterdaySameTime",
+          "type": "number | null",
+          "required": false,
+          "description": "Turnover of both markets at the same time yesterday, in yuan."
+        },
+        {
+          "name": "yesterdayTotal",
+          "type": "number | null",
+          "required": false,
+          "description": "Turnover of both markets for the whole of yesterday, in yuan."
+        },
+        {
+          "name": "time",
+          "type": "string | null",
+          "required": false,
+          "description": "The current time (\"10:42\"); without it only the same-time ratio can be used."
+        },
+        {
+          "name": "minElapsed",
+          "type": "number",
+          "required": false,
+          "description": "Trading minutes that must have passed before the elapsed-time projection is used; 5 by default."
+        },
+        {
+          "name": "labels",
+          "type": "TurnoverForecastLabels",
+          "required": false,
+          "description": "Text pack; the Simplified Chinese default is used when omitted."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class names."
+        }
+      ]
+    },
+    "TurnoverForecastResult": {
+      "kind": "type",
+      "source": "src/cn/turnover-forecast-model.ts",
+      "props": [
+        {
+          "name": "forecast",
+          "type": "number | null",
+          "required": true,
+          "description": "预测全天成交额（元）；算不出是 null。"
+        },
+        {
+          "name": "ratio",
+          "type": "number | null",
+          "required": true,
+          "description": "今日 ÷ 昨日同一时刻；算不出是 null。"
+        },
+        {
+          "name": "diff",
+          "type": "number | null",
+          "required": true,
+          "description": "今日 − 昨日同一时刻（元，带正负）；算不出是 null。"
+        },
+        {
+          "name": "method",
+          "type": "ForecastMethod | null",
+          "required": true,
+          "description": "用的哪种算法；算不出是 null。"
+        },
+        {
+          "name": "progress",
+          "type": "number | null",
+          "required": true,
+          "description": "已走过的交易时间占全天的比例（0 到 1）；时刻不给或不在交易时间内是 null。"
+        }
+      ]
+    },
     "TypeToSearchOptions": {
       "kind": "type",
       "source": "src/lib/use-type-to-search.ts",
@@ -83101,6 +83965,108 @@
       "source": "src/quotes/watchlist-model.ts",
       "props": []
     },
+    "Waterfall": {
+      "kind": "type",
+      "source": "src/cn/limit-up-waterfall-model.ts",
+      "props": [
+        {
+          "name": "buckets",
+          "type": "WaterfallBucket[]",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "total",
+          "type": "number",
+          "required": true,
+          "description": "收尾时在板几只。"
+        },
+        {
+          "name": "peak",
+          "type": "number",
+          "required": true,
+          "description": "一天里浮柱最高处（纵轴的上界）。"
+        },
+        {
+          "name": "sealed",
+          "type": "number",
+          "required": true,
+          "description": "计入的封板次数与炸板次数。"
+        },
+        {
+          "name": "broken",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "dropped",
+          "type": "number",
+          "required": true,
+          "description": "丢掉的事件：时刻写不对或不在交易时间内。"
+        },
+        {
+          "name": "ignored",
+          "type": "number",
+          "required": true,
+          "description": "不计的事件：重复封板、没封过的炸板。"
+        }
+      ]
+    },
+    "WaterfallBucket": {
+      "kind": "type",
+      "source": "src/cn/limit-up-waterfall-model.ts",
+      "props": [
+        {
+          "name": "key",
+          "type": "string",
+          "required": true,
+          "description": "「10:14」，也是桶的 key。"
+        },
+        {
+          "name": "minutes",
+          "type": "number",
+          "required": true,
+          "description": "桶的分钟数（自 0 点起，整数）。"
+        },
+        {
+          "name": "x",
+          "type": "number",
+          "required": true,
+          "description": "在 09:30–15:00 轴上的位置，0 到 1（午休压成缝，同 IntradaySeries）。"
+        },
+        {
+          "name": "sealed",
+          "type": "number",
+          "required": true,
+          "description": "这一分钟新封板（含回封）几只。"
+        },
+        {
+          "name": "broken",
+          "type": "number",
+          "required": true,
+          "description": "这一分钟炸板几只。"
+        },
+        {
+          "name": "before",
+          "type": "number",
+          "required": true,
+          "description": "桶前在板几只。"
+        },
+        {
+          "name": "after",
+          "type": "number",
+          "required": true,
+          "description": "桶后在板几只 = before + sealed − broken。"
+        },
+        {
+          "name": "top",
+          "type": "number",
+          "required": true,
+          "description": "浮柱顶：before + sealed（先封后炸的画法）。"
+        }
+      ]
+    },
     "WaveText": {
       "kind": "component",
       "source": "src/motion/text/wave-text.tsx",
@@ -84530,6 +85496,21 @@
       "source": "src/cn/auction-model.ts",
       "props": []
     },
+    "auctionTierCounts": {
+      "kind": "function",
+      "source": "src/cn/auction-tier-model.ts",
+      "props": []
+    },
+    "auctionTierLevel": {
+      "kind": "function",
+      "source": "src/cn/auction-tier-model.ts",
+      "props": []
+    },
+    "auctionTierOf": {
+      "kind": "function",
+      "source": "src/cn/auction-tier-model.ts",
+      "props": []
+    },
     "auctionX": {
       "kind": "function",
       "source": "src/cn/auction-model.ts",
@@ -84751,6 +85732,26 @@
           "description": "Sub-agents it started."
         }
       ]
+    },
+    "breadthArc": {
+      "kind": "function",
+      "source": "src/cn/breadth-model.ts",
+      "props": []
+    },
+    "breadthPercent": {
+      "kind": "function",
+      "source": "src/cn/breadth-model.ts",
+      "props": []
+    },
+    "breadthPoint": {
+      "kind": "function",
+      "source": "src/cn/breadth-model.ts",
+      "props": []
+    },
+    "breadthSegments": {
+      "kind": "function",
+      "source": "src/cn/breadth-model.ts",
+      "props": []
     },
     "breakevenPrice": {
       "kind": "function",
@@ -85805,6 +86806,11 @@
     "filterByTheme": {
       "kind": "function",
       "source": "src/cn/timeline-model.ts",
+      "props": []
+    },
+    "filterByTier": {
+      "kind": "function",
+      "source": "src/cn/auction-tier-model.ts",
       "props": []
     },
     "filterMarketRows": {
@@ -86870,6 +87876,11 @@
       "source": "src/cn/badge-model.ts",
       "props": []
     },
+    "limitUpWaterfall": {
+      "kind": "function",
+      "source": "src/cn/limit-up-waterfall-model.ts",
+      "props": []
+    },
     "linkEnds": {
       "kind": "function",
       "source": "src/quant/flow-sankey-model.ts",
@@ -87187,6 +88198,11 @@
     "navigationMenuTriggerClass": {
       "kind": "value",
       "source": "src/primitives/navigation-menu.tsx",
+      "props": []
+    },
+    "nearestBucket": {
+      "kind": "function",
+      "source": "src/cn/limit-up-waterfall-model.ts",
       "props": []
     },
     "nearestRow": {
@@ -87988,6 +89004,11 @@
       "source": "../dots/src/model.ts",
       "props": []
     },
+    "sampleSteps": {
+      "kind": "function",
+      "source": "src/cn/auction-model.ts",
+      "props": []
+    },
     "scatterLayout": {
       "kind": "function",
       "source": "src/lib/chart/scatter-model.ts",
@@ -88207,6 +89228,11 @@
     "sequenceAt": {
       "kind": "function",
       "source": "src/primitives/sequence-nav.tsx",
+      "props": []
+    },
+    "sessionProgress": {
+      "kind": "function",
+      "source": "src/cn/turnover-forecast-model.ts",
       "props": []
     },
     "setColumnFixed": {
@@ -89160,6 +90186,42 @@
       "source": "src/lib/text-measure.ts",
       "props": []
     },
+    "turnoverForecast": {
+      "kind": "function",
+      "source": "src/cn/turnover-forecast-model.ts",
+      "props": [
+        {
+          "name": "today",
+          "type": "number | null | undefined",
+          "required": true,
+          "description": "Turnover of both markets so far today, in yuan."
+        },
+        {
+          "name": "yesterdaySameTime",
+          "type": "number | null",
+          "required": false,
+          "description": "Turnover of both markets at the same time yesterday, in yuan."
+        },
+        {
+          "name": "yesterdayTotal",
+          "type": "number | null",
+          "required": false,
+          "description": "Turnover of both markets for the whole of yesterday, in yuan."
+        },
+        {
+          "name": "time",
+          "type": "string | null",
+          "required": false,
+          "description": "The current time (\"10:42\"); without it only the same-time ratio can be used."
+        },
+        {
+          "name": "minElapsed",
+          "type": "number",
+          "required": false,
+          "description": "Trading minutes that must have passed before the elapsed-time projection is used; 5 by default."
+        }
+      ]
+    },
     "typeCounts": {
       "kind": "function",
       "source": "src/cn/move-feed-model.ts",
@@ -89996,6 +91058,16 @@
     "volumeBars": {
       "kind": "function",
       "source": "src/cn/auction-model.ts",
+      "props": []
+    },
+    "waterfallBucketOf": {
+      "kind": "function",
+      "source": "src/cn/limit-up-waterfall-model.ts",
+      "props": []
+    },
+    "waterfallLevelPath": {
+      "kind": "function",
+      "source": "src/cn/limit-up-waterfall-model.ts",
       "props": []
     },
     "wholePercents": {

@@ -1,0 +1,103 @@
+/* SPDX-License-Identifier: MIT */
+/* 上涨占比表盘（BreadthDial，#434）：半圆 96×52（加说明一行共 68 高）或整环 96×96，弧 7px 粗平头；上涨 --pnl-up、下跌 --pnl-down（data-updown 互换），
+   平盘中性 --k-tone-flat-foreground，底轨 --k-container-track-background。中间大数 16px/600（顶 27px：半圆内径约 35px，「100.0%」也不压弧），说明 caption 字。行情面：不加过渡。 */
+.k-breadth {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--k-content-body-foreground);
+  font: var(--text-caption) var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+.k-breadth-face {
+  position: relative;
+  width: 96px;
+  height: 68px;
+}
+.k-breadth[data-shape='ring'] .k-breadth-face {
+  height: 96px;
+}
+.k-breadth-face svg {
+  display: block;
+  width: 96px;
+  height: 52px;
+  overflow: visible;
+}
+.k-breadth[data-shape='ring'] .k-breadth-face svg {
+  height: 96px;
+}
+.k-breadth-track,
+.k-breadth-seg {
+  fill: none;
+  stroke-linecap: butt;
+  stroke-width: 7;
+}
+.k-breadth-track {
+  stroke: var(--k-container-track-background);
+}
+.k-breadth-seg[data-key='rising'] {
+  stroke: var(--pnl-up);
+}
+.k-breadth-seg[data-key='falling'] {
+  stroke: var(--pnl-down);
+}
+.k-breadth-seg[data-key='flat'] {
+  stroke: var(--k-tone-flat-foreground);
+}
+.k-breadth-share {
+  position: absolute;
+  inset: 27px 0 auto;
+  color: var(--k-content-primary-foreground);
+  font: 600 16px/18px var(--font-sans);
+  text-align: center;
+}
+.k-breadth[data-shape='ring'] .k-breadth-share {
+  inset: 30px 0 auto;
+}
+.k-breadth-caption {
+  position: absolute;
+  inset: auto 0 0;
+  color: var(--k-content-secondary-foreground);
+  text-align: center;
+}
+.k-breadth[data-shape='ring'] .k-breadth-caption {
+  inset: 52px 0 auto;
+}
+.k-breadth[data-unavailable] .k-breadth-share {
+  color: var(--k-content-tertiary-foreground);
+}
+.k-breadth-counts {
+  display: flex;
+  gap: var(--space-3);
+  margin: 0;
+}
+.k-breadth-counts > div {
+  display: flex;
+  gap: var(--space-1);
+  align-items: baseline;
+}
+.k-breadth-counts dt {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  color: var(--k-content-secondary-foreground);
+}
+.k-breadth-counts dt i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+.k-breadth-counts [data-key='rising'] i {
+  background: var(--pnl-up);
+}
+.k-breadth-counts [data-key='flat'] i {
+  background: var(--k-tone-flat-foreground);
+}
+.k-breadth-counts [data-key='falling'] i {
+  background: var(--pnl-down);
+}
+.k-breadth-counts dd {
+  margin: 0;
+  color: var(--k-content-primary-foreground);
+}

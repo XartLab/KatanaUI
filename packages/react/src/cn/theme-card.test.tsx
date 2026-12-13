@@ -29,7 +29,9 @@ describe('ThemeCard', () => {
 
   it('催化一行带来源：全文与来源放悬停；没有写「—」与原因', () => {
     const html = renderToStaticMarkup(<ThemeCard theme={PCB} />)
-    expect(html).toContain('title="示例催化：某行业协会发布供应链警报\n来源：示例来源"')
+    // #434：悬停是 HoverCard（不再是原生 title）；读屏在原位读到全文与来源。
+    expect(html).toContain('示例催化：某行业协会发布供应链警报<span class="sr-only"> 来源：示例来源</span>')
+    expect(html).not.toContain('title="示例催化')
     const none = renderToStaticMarkup(
       <ThemeCard theme={{ ...PCB, catalyst: null, catalystReason: '示例：今日无催化' }} />,
     )

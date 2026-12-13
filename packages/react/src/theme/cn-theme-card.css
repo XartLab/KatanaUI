@@ -119,6 +119,32 @@
 .k-theme-catalyst[data-unavailable] {
   color: var(--ink-300);
 }
+/* #434：催化的悬停卡：全文不截断（body 字），下一行来源与时刻（caption、次要色）；来源给了链接就是链接。宽 280px，跟弹层同一块材质。 */
+.k-theme-catalyst-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  width: 280px;
+}
+.k-theme-catalyst-full {
+  margin: 0;
+  color: var(--k-content-primary-foreground);
+}
+.k-theme-catalyst-source {
+  display: flex;
+  gap: var(--space-2);
+  margin: 0;
+  color: var(--k-content-secondary-foreground);
+  font: var(--text-caption) var(--font-sans);
+}
+.k-theme-catalyst-source a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.k-theme-catalyst-source a:hover {
+  color: var(--k-content-primary-foreground);
+}
 .k-theme-members {
   display: flex;
   flex: 1;
