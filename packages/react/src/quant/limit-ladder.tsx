@@ -266,6 +266,27 @@ export function LimitLadder({
   const candidates = sorted.reduce((sum, level) => sum + (level.promoted?.[1] ?? 0), 0)
   const advanced = sorted.reduce((sum, level) => sum + (level.promoted?.[0] ?? 0), 0)
   const ratePct = candidates > 0 ? Math.round((advanced / candidates) * 100) : null
+
+  // 三种状态（#294）：出错、加载时列表的位置换成一个 160px 的框盖状态层（同山脊图、斜率图没有定高时的框）；空照旧写 labels.empty。
+  const status = chartStatus({ loading, loadingText, error }, true)
+  if (status.covered) {
+    return (
+      <div className={cn('k-ladder', className)} data-slot="limit-ladder" aria-busy={loading || undefined}>
+        <div className="k-chart-frame">
+          <ChartState state={status.state} {...status.overlay} />
+        </div>
+      </div>
+    )
+  }
+
+  if (sorted.length === 0) {
+    return (
+      <div className={cn('k-ladder', className)} data-slot="limit-ladder" role="status">
+        <p className="k-ladder-empty">{labels.empty}</p>
+      </div>
+    )
+  }
+
   const breadth = ladderBreadth(sorted)
   const summary: { key: string; name: string; text: string; value: number; samples?: readonly number[] }[] = [
     { key: 'sealed', name: labels.summary.sealed, text: String(sealed), value: sealed },
@@ -315,26 +336,6 @@ export function LimitLadder({
         ]
       : []),
   ]
-
-  // 三种状态（#294）：出错、加载时列表的位置换成一个 160px 的框盖状态层（同山脊图、斜率图没有定高时的框）；空照旧写 labels.empty。
-  const status = chartStatus({ loading, loadingText, error }, true)
-  if (status.covered) {
-    return (
-      <div className={cn('k-ladder', className)} data-slot="limit-ladder" aria-busy={loading || undefined}>
-        <div className="k-chart-frame">
-          <ChartState state={status.state} {...status.overlay} />
-        </div>
-      </div>
-    )
-  }
-
-  if (sorted.length === 0) {
-    return (
-      <div className={cn('k-ladder', className)} data-slot="limit-ladder" role="status">
-        <p className="k-ladder-empty">{labels.empty}</p>
-      </div>
-    )
-  }
 
   return (
     <div ref={root} className={cn('k-ladder', className)} data-slot="limit-ladder">
