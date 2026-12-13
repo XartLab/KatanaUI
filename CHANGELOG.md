@@ -7,6 +7,12 @@
 
 ## [Unreleased]
 
+### Added
+
+- **`DataGrid` 表格 / 卡片两种视图。** 给 `renderCards(rows, ctx)`，表头右端出表格 / 卡片切换（`view` / `onViewChange` 受控或 `defaultView`）；卡片拿到的行跟表格同一个排序与筛选，选择也是同一份：点卡片调 `ctx.pick(id, 修饰键)`，跟点行一样（Shift 一段、Ctrl / Cmd 加减、普通点打开 `onOpen`）。卡片视图没有表头，排序在视图条上（列下拉 + 升降钮）。文案走 `viewLabels`。不传 `renderCards` 的表不变。
+- **`MiniKCardGrid` 可显示选中与打开。** 新加 `selected`（选中的代码，卡片带 `aria-pressed` 与选中底）和 `activeCode`（打开的那张，`aria-current`、左边 2px 线）；`onSelect` 多一个参数带点击时的 Shift / Ctrl / Cmd。旧调用不用改。
+- **`SeatTable` 席位标签表与按类别筛。** 新加 `tags`（席位名 → `{ label, kind }`，类别是游资、机构、北向、量化、其他；昵称表由你维护，包里不带），表上方出现过的类别各一枚芯片，点一个其余席位退成灰、名次与合计不变，表下多一行该类净额；`tagFilter` / `onTagFilterChange` 可受控。导出 `seatTagOf`、`seatTagKinds`、`seatKindNet` 纯函数。席位上的 `tag` 字符串仍认，当游资标签。
+
 ### Fixed
 
 - **`ChipGroup` 超长标签不再撑出一排、被裁掉。** 芯片最宽 16em（12px 字约 16 个汉字），也不超过一排的宽；超出的字用省略号截断，命中数不缩，悬停的 `title` 与读屏名都是全名。要换上限，在 `.k-chips` 或祖先上写 `--k-chip-max-width`。短标签不变，不用改调用。

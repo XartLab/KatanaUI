@@ -106,3 +106,27 @@
   margin: 0;
   color: var(--ink-300);
 }
+/* 席位类别（#435）：芯片行在两表上方；筛中某类时其余席位整行退成三级灰（数字与净额色一起退），不隐藏、不改名次与合计。
+   类别胶囊的字色：机构、北向用二级灰，游资、量化、其他用一级（标签本身不带涨跌色，涨跌色只给净额）。 */
+.k-seat-kinds {
+  margin-bottom: var(--space-2);
+}
+.k-seat-table tr[data-dim] td,
+.k-seat-table tr[data-dim] td.k-seat-num[data-main],
+.k-seat-table tr[data-dim] .k-seat-net[data-tone] {
+  color: var(--k-content-tertiary-foreground);
+}
+.k-seat-table tr[data-dim] .k-cn-chip {
+  opacity: 0.5;
+}
+.k-seat-name .k-cn-chip {
+  display: inline-block;
+  max-width: 6em;
+  overflow: hidden;
+  line-height: 16px;
+  text-overflow: ellipsis;
+}
+.k-seat-name .k-cn-chip[data-kind='institution'],
+.k-seat-name .k-cn-chip[data-kind='northbound'] {
+  color: var(--k-content-secondary-foreground);
+}

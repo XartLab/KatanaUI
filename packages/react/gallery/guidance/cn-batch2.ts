@@ -9,12 +9,16 @@ const cnBatch2: GuidanceMap = {
     use: [
       '一只票上榜后看当日买入前五与卖出前五席位，游资标签（调用方给）一眼看出谁在做。',
       '席位清单与金额由调用方传，件按买入额 / 卖出额取前五、算净额与合计；一只票的上榜总览用 NetBuyBar。',
+      '席位标签走 tags（席位名 → {label, kind}），类别是游资、机构、北向、量化、其他；表上方出现过的类别各一枚芯片，单选，再点取消（#435）。',
+      '筛中某类：其余席位整行退成三级灰（--k-content-tertiary-foreground），不隐藏，名次、每侧合计与净额合计口径不变；表下多一行该类净额，同一席位两侧都上榜只算一次。',
+      '标签胶囊不带涨跌色：游资、量化、其他一级灰，机构、北向二级灰；涨跌色只给净额。昵称最宽 6em，超出省略，悬停看全名。',
     ],
     avoid: ['多只票上榜的横向对比用 NetBuyBar，不要摆多个 SeatTable。', '不要在包里维护游资名单：标签由调用方给。'],
     a11y: [
       '每侧是一张真表格（caption 用 aria-label），列头 scope=col，合计行 scope=row。',
       '净额的涨跌带正负号文字，不只靠颜色。',
       '没有席位时写一行 role="status" 的字。',
+      '类别芯片是 ChipGroup（aria-pressed 开关，方向键在芯片间走），每枚带该类席位数。',
     ],
   },
   'auction-step': {
@@ -61,10 +65,12 @@ const cnBatch2: GuidanceMap = {
     use: [
       '选股结果一屏扫一眼走势：一行 2 / 3 / 4 只，每张卡一个小 K 线加最新价与涨跌幅。',
       '点卡片联动个股页或大图（给 onSelect）。',
+      '要表格和卡片两种看法时不单摆它：放进 DataGrid 的 renderCards（#435），表头右端切视图；排序、筛选、选择两边同一份，卡片视图的排序在视图条上（列下拉 + 升降钮）。',
+      '选中卡（selected）铺「可选」的选中底，打开的那张（activeCode）左边 2px 一级字色线，跟表格打开的行同一个做法；切视图、换顺序都不加过渡。',
     ],
-    avoid: ['看单只的走势细节用 MiniChart 或完整图表；要排序、筛选、批量操作用 DataGrid。'],
+    avoid: ['看单只的走势细节用 MiniChart 或完整图表；要排序、筛选、批量操作用 DataGrid（卡片视图走 renderCards，不另起一套选择）。'],
     a11y: [
-      '给了 onSelect 卡片是 button，可 Tab、Enter；读屏名写名称、代码与涨跌幅。',
+      '给了 onSelect 卡片是 button，可 Tab、Enter；读屏名写名称、代码与涨跌幅。给了 selected 卡片带 aria-pressed，打开的那张 aria-current。',
       'K 线是 role="img"，读屏名写根数；涨跌幅是带正负号的文字，不只靠颜色。',
     ],
   },

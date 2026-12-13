@@ -15,7 +15,10 @@
 | `buy` * | `readonly Seat[]` | — | Seats that bought, in any order; the table keeps the top `limit` by buy amount. |
 | `sell` * | `readonly Seat[]` | — | Seats that sold, in any order; the table keeps the top `limit` by sell amount. |
 | `limit` | `number` | `5` | How many seats each side shows; 5 by default. |
-| `labels` | `SeatTableLabels` | `cnLabelsZh.seatTable` | Text pack; the Simplified Chinese default is used when omitted. |
+| `labels` | `SeatTableLabels` | `zh` | Text pack; the Simplified Chinese default is used when omitted. |
+| `tags` | `SeatTagTable` | — | Seat tag table keyed by seat name (hot-money nicknames, institution, northbound…), maintained by the caller. |
+| `tagFilter` | `SeatTagKind \| null` | — | Highlighted seat kind (controlled); null shows all. |
+| `onTagFilterChange` | `(kind: SeatTagKind \| null) => void` | — | Called when the kind chips change the filter. |
 | `className` | `string` | — | Extra class names. |
 
 ### Seat

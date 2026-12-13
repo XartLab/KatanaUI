@@ -58,6 +58,7 @@ import {
   sortWithinSections,
 } from './row-order-model.ts'
 import { GridSectionRow, type SectionAggregateCell } from './grid-section-row.tsx'
+import { DEFAULT_VIEW_LABELS, GridCardsBar, GridViewToggle, type GridView } from './grid-view.tsx'
 import { useColumnSizing } from './use-column-sizing.ts'
 import { useRowDrag } from './use-row-drag.ts'
 
@@ -151,8 +152,30 @@ export function DataGrid<Row extends object>({
   sectionSummary,
   sectionAggregates,
   onCursorChange,
+  renderCards,
+  view: viewProp,
+  defaultView = 'table',
+  onViewChange,
+  viewLabels,
   classNames = {},
 }: DataGridProps<Row>) {
+  const [ownView, setOwnView] = useState<GridView>(defaultView)
+  const view: GridView = renderCards ? (viewProp ?? ownView) : 'table'
+  const setView = (next: GridView) => {
+    if (viewProp === undefined) setOwnView(next)
+    onViewChange?.(next)
+  }
+  const viewTexts = { ...DEFAULT_VIEW_LABELS, ...viewLabels }
+  const viewToggle = renderCards ? <GridViewToggle view={view} onViewChange={setView} labels={viewTexts} /> : null
+  const headTail =
+    viewToggle && headEnd ? (
+      <>
+        {viewToggle}
+        {headEnd}
+      </>
+    ) : (
+      (viewToggle ?? headEnd)
+    )
   const host = useDataGridHost()
   const texts = resolveLabels(host)
   // 分量（#115）：compact 不出表头、只留排好序之后的前几行；hero 字上一档（样子在 data-grid.css）；密度（行高）仍由 density 管。
@@ -644,6 +667,18 @@ export function DataGrid<Row extends object>({
     setSelection(clickSelection(order, selection, row.id, { range, toggle }))
     if (!range && !toggle) open(row.original)
   }
+  // 卡片视图（#435）：点卡片跟点行同一套选择（clickSelection），普通点击打开那一行。
+  const pickCard = (id: string, modifiers: { shiftKey?: boolean; ctrlKey?: boolean; metaKey?: boolean } = {}) => {
+    const row = modelRows.find((candidate) => candidate.id === id)
+    if (!row || !interactive) return
+    const range = modifiers.shiftKey === true
+    const toggle = modifiers.ctrlKey === true || modifiers.metaKey === true
+    if (selectable) {
+      setPicked(range || toggle)
+      setSelection(clickSelection(order, selection, id, { range, toggle }))
+    }
+    if (!range && !toggle) open(row.original)
+  }
   const onMenu = (event: MouseEvent<HTMLElement>) => {
     const fromKeyboard = keyboardMenu.current
     keyboardMenu.current = false
@@ -851,7 +886,7 @@ export function DataGrid<Row extends object>({
               stickStyle={stickStyle}
               resizing={resizing}
               headExtra={headExtra}
-              headEnd={toggling ? undefined : headEnd}
+              headEnd={toggling ? undefined : headTail}
               onLayoutChange={onLayoutChange}
               onResize={onResize}
               startResize={startResize}
@@ -1076,9 +1111,31 @@ export function DataGrid<Row extends object>({
         data-columns-hidden={collapsed ? hiddenColumns : undefined}
         data-selecting={selecting || undefined}
         data-instant={(selectionBar && selectedByKey) || undefined}
+        data-view={renderCards ? view : undefined}
       >
-        {withMenu ? <ContextMenuTrigger asChild>{body}</ContextMenuTrigger> : body}
-        {selectionBar && (
+        {view === 'cards' && renderCards ? (
+          <div className="k-grid-cards" data-slot="grid-cards" aria-label={texts.gridLabel(label)} role="region">
+            <GridCardsBar
+              layout={layout}
+              sort={sort}
+              onSortChange={interactive ? onSortChange : undefined}
+              toggle={viewToggle}
+              end={headEnd}
+              labels={viewTexts}
+            />
+            <div className="k-grid-cards-body" data-slot="grid-cards-body" style={{ maxHeight }}>
+              {renderCards(
+                modelRows.filter((row) => !isSection(row.id)).map((row) => row.original),
+                { selected: selection.selected, cursor: selection.cursor, pick: pickCard },
+              )}
+            </div>
+          </div>
+        ) : withMenu ? (
+          <ContextMenuTrigger asChild>{body}</ContextMenuTrigger>
+        ) : (
+          body
+        )}
+        {view === 'table' && selectionBar && (
           <GridSelectionBar
             ref={selectionBox}
             open={selecting}
@@ -1094,7 +1151,7 @@ export function DataGrid<Row extends object>({
             onKeyDown={onSelectionKeyDown}
           />
         )}
-        {toggling && (
+        {view === 'table' && toggling && (
           // 胶囊在表格外（grid 的子元素只能是行），贴在表头右端的可视区边上：展开后表头横向滚动，它也不跟着滚走。
           <div
             ref={toggleBox}
@@ -1111,7 +1168,7 @@ export function DataGrid<Row extends object>({
             >
               {columnsOpen ? texts.collapseColumns : texts.moreColumns(hiddenColumns)}
             </button>
-            {headEnd}
+            {headTail}
           </div>
         )}
         {hiddenRows > 0 && (

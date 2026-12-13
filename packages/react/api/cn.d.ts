@@ -1,5 +1,5 @@
 // 自动生成（scripts/api-report.mjs）：公开接口快照，不手改。接口变了跑 pnpm api 更新，并在 CHANGELOG 写给用户看的说明。
-import { AUCTION_CANCEL_CUTOFF, AUCTION_FROM, AUCTION_TO, AuctionBarLabels, AuctionPoint, AuctionStepLabels, AuctionStepPoint, AuctionSummary, BOARD_LIMIT_PERCENT, BoardKind, BoardMarkLabels, CN_AXIS_MINUTES, CN_LATE_FROM, CN_SESSIONS, CnAmountSize, CnAmountUnits, CnLabels, CnPhase, CnSessionKey, FlowRaceLabels, LIMIT_STATUS_ORDER, LimitStatusKey, LimitStatusLabels, LimitStatusValue, MiniKCardLabels, MoveFeedLabels, PulseLabels, RangeScrubberLabels, SeatTableLabels, SentimentLabels, SessionLabels, StreakLabels, StreakValue, ThemeCardLabels, ThresholdGapLabels, ThresholdGapState, TimelineLabels, TradingDatePickerLabels, VolumeBar, auctionSteps, auctionSummary, auctionX, boardKindOf, cnAxisPosition, cnLabelsZh, cnPhaseOf, cnTradingMinutesBetween, formatClock, formatCnAmount, limitStatusText, limitStatusTone, normalizeLimitStatus, normalizeStreak, parseClock, priceDomain, stepPath, streakLevel, streakSortKey, streakText, thresholdGap, thresholdState, volumeBars } from "./_shared/format.js";
+import { AUCTION_CANCEL_CUTOFF, AUCTION_FROM, AUCTION_TO, AuctionBarLabels, AuctionPoint, AuctionStepLabels, AuctionStepPoint, AuctionSummary, BOARD_LIMIT_PERCENT, BoardKind, BoardMarkLabels, CN_AXIS_MINUTES, CN_LATE_FROM, CN_SESSIONS, CnAmountSize, CnAmountUnits, CnLabels, CnPhase, CnSessionKey, FlowRaceLabels, LIMIT_STATUS_ORDER, LimitStatusKey, LimitStatusLabels, LimitStatusValue, MiniKCardLabels, MoveFeedLabels, PulseLabels, RangeScrubberLabels, SEAT_TAG_KINDS, Seat, SeatSide, SeatTableLabels, SeatTag, SeatTagKind, SeatTagTable, SentimentLabels, SessionLabels, StreakLabels, StreakValue, ThemeCardLabels, ThresholdGapLabels, ThresholdGapState, TimelineLabels, TradingDatePickerLabels, VolumeBar, amountTone, auctionSteps, auctionSummary, auctionX, boardKindOf, cnAxisPosition, cnLabelsZh, cnPhaseOf, cnTradingMinutesBetween, formatClock, formatCnAmount, limitStatusText, limitStatusTone, normalizeLimitStatus, normalizeStreak, parseClock, priceDomain, rankSeats, seatKindNet, seatNet, seatTagKinds, seatTagOf, seatTotal, stepPath, streakLevel, streakSortKey, streakText, thresholdGap, thresholdState, volumeBars } from "./_shared/format.js";
 import { ReactNode } from "react";
 import { DistributionBarsProps } from "./_shared/distribution-bars.js";
 import { CalendarEventProps } from "./_shared/calendar-events.js";
@@ -527,31 +527,6 @@ type AuctionStepSparkProps = {
 };
 /** 迷你台阶：只画线（没有量柱与读数），16px 高放得进表格行；点不够、画不出时写「—」。 */
 export declare function AuctionStepSpark({ points, prevClose, width, height, className }: AuctionStepSparkProps): import("react").JSX.Element;
-type Seat = {
-  /** Seat name (a brokerage branch or the institutional seat). */
-  name: string;
-  /**
-   * Hot-money tag of the seat, written by the caller; leave it out for unknown seats.
-   * 游资标签，由调用方给；不认识的席位不给。
-   */
-  tag?: string;
-  /** Amount bought in yuan; null when unavailable. */
-  buy?: number | null;
-  /** Amount sold in yuan; null when unavailable. */
-  sell?: number | null;
-};
-type SeatSide = 'buy' | 'sell';
-/**
- * 取某一侧金额最大的前 limit 个席位（默认 5）：买入侧按买入额从大到小，卖出侧按卖出额从大到小；
- * 该侧金额取不到的席位排在最后（不丢，不当 0）；同额保持传入次序。
- */
-export declare function rankSeats(seats: readonly Seat[], side: SeatSide, limit?: number): Seat[];
-/** 一个席位的净额 = 买入 − 卖出；任一方取不到就是 null（不拿 0 凑）。 */
-export declare function seatNet(seat: Seat): number | null;
-/** 一侧席位某一列的合计：全部取不到是 null，部分取不到只加有的。 */
-export declare function seatTotal(seats: readonly Seat[], field: SeatSide | 'net'): number | null;
-/** 金额的方向：正涨、负跌、零或取不到是 flat。 */
-export declare const amountTone: (value: number | null) => 'up' | 'down' | 'flat';
 type SeatTableProps = {
   /**
    * Seats that bought, in any order; the table keeps the top `limit` by buy amount.
@@ -573,10 +548,22 @@ type SeatTableProps = {
    * 文案；不传用简体中文默认。
    */
   labels?: SeatTableLabels;
+  /**
+   * Seat tag table keyed by seat name (hot-money nicknames, institution, northbound…), maintained by the caller.
+   * 席位标签表，键是席位名；由调用方维护，件不内置昵称。席位自带的 tag 字符串仍认，当游资标签。
+   */
+  tags?: SeatTagTable;
+  /**
+   * Highlighted seat kind (controlled); null shows all.
+   * 筛中的席位类别（受控）；null 是不筛。不传就由件自己记。
+   */
+  tagFilter?: SeatTagKind | null;
+  /** Called when the kind chips change the filter. 点类别芯片的回调。 */
+  onTagFilterChange?: (kind: SeatTagKind | null) => void;
   /** Extra class names. */
   className?: string;
 };
-export declare function SeatTable({ buy, sell, limit, labels, className }: SeatTableProps): import("react").JSX.Element;
+export declare function SeatTable({ buy, sell, limit, labels, tags, tagFilter, onTagFilterChange, className }: SeatTableProps): import("react").JSX.Element;
 /** 交易日历：一组开市日期，或判定函数（传入 YYYY-MM-DD，开市返回 true）。 */
 type TradingCalendar = ReadonlySet<string> | readonly string[] | ((date: string) => boolean);
 /** 交易日历 → 判定函数；日期写不对一律不是交易日。 */
@@ -769,10 +756,24 @@ type MiniKCardGridProps = {
    */
   columns?: 2 | 3 | 4;
   /**
-   * Called when a card is picked; without it the cards are plain.
-   * 点卡片的回调；不给卡片就是普通块。
+   * Called when a card is picked, with the click's modifier keys; without it the cards are plain.
+   * 点卡片的回调，带点击时的 Shift / Ctrl / Cmd（DataGrid 卡片视图拿它选一段、加减）；不给卡片就是普通块。
    */
-  onSelect?: (item: MiniKItem) => void;
+  onSelect?: (item: MiniKItem, modifiers: {
+    shiftKey: boolean;
+    ctrlKey: boolean;
+    metaKey: boolean;
+  }) => void;
+  /**
+   * Codes of the selected cards (#435, shared with a DataGrid's table view).
+   * 选中的卡（#435，跟 DataGrid 表格视图同一份选择）：卡片带 data-selected、aria-pressed。
+   */
+  selected?: ReadonlySet<string> | readonly string[];
+  /**
+   * Code of the opened card (its big chart is shown beside the grid); marked aria-current.
+   * 打开的那张（旁边出大 K 线的）；aria-current。
+   */
+  activeCode?: string | null;
   /**
    * Price digits; 2 by default.
    * 价格小数位；默认 2。
@@ -786,7 +787,7 @@ type MiniKCardGridProps = {
   /** Extra class names. */
   className?: string;
 };
-export declare function MiniKCardGrid({ items, columns, onSelect, digits, labels, className }: MiniKCardGridProps): import("react").JSX.Element;
+export declare function MiniKCardGrid({ items, columns, onSelect, digits, labels, selected, activeCode, className }: MiniKCardGridProps): import("react").JSX.Element;
 /** 异动类型的色调：涨 / 跌 / 量 / 板。涨跌跟 data-updown，量是中性强调，板是警示色。 */
 type MoveTone = 'up' | 'down' | 'volume' | 'board';
 /** 随包认识的异动类型与它们的色调；类型名（key）是稳定标识，写什么字由 labels.types 给。调用方也可以传自己的类型表。 */
@@ -1214,4 +1215,4 @@ type IntradaySeriesProps = {
   className?: string;
 };
 export declare function IntradaySeries({ series, label, auction, gapMinutes, height, formatLeft, formatRight, labels: labelsProp, className }: IntradaySeriesProps): import("react").JSX.Element;
-export { AUCTION_CANCEL_CUTOFF, AUCTION_FROM, AUCTION_TO, type AuctionBarCellProps, type AuctionBarLabels, type AuctionBarShares, type AuctionPoint, type AuctionStepLabels, type AuctionStepPoint, type AuctionStepProps, type AuctionStepSparkProps, type AuctionSummary, BOARD_LIMIT_PERCENT, type BoardKind, type BoardMarkLabels, type BoardMarkProps, CN_AXIS_MINUTES, CN_LATE_FROM, CN_SESSIONS, type Candle, type CandleShape, type CnAmountSize, type CnAmountUnits, type CnLabels, type CnPhase, type CnSessionKey, type CnValue, type FlowLine, type FlowPoint, type FlowRaceLabels, type FlowRaceProps, type FlowSeries, type IntradayPlotPoint, type IntradayPoint, type IntradaySeriesItem, type IntradaySeriesLabels, type IntradaySeriesProps, LIMIT_STATUS_ORDER, type LimitStatusKey, type LimitStatusLabels, type LimitStatusProps, type LimitStatusValue, type LimitUpTimelineProps, type MarketPulseCounts, type MarketPulseProps, type MarketPulseReadings, type MiniKCardGridProps, type MiniKCardLabels, type MiniKItem, type MoveFeedLabels, type MoveFeedProps, type MoveItem, type MoveTone, type MoveTypeDef, type PulseLabels, type RangeScrubberLabels, type RangeScrubberProps, type ScrubBar, type ScrubPoint, type Seat, type SeatSide, type SeatTableLabels, type SeatTableProps, type SentimentGaugeProps, type SentimentLabels, type SentimentPastDay, type SentimentReadout, type SentimentStats, type SessionLabels, type SnakeRow, type StreakBadgeProps, type StreakLabels, type StreakValue, type ThemeCardData, type ThemeCardLabels, type ThemeCardProps, type ThemeCardsProps, type ThemeCatalyst, type ThemeMember, type ThresholdGapLabels, type ThresholdGapProps, type ThresholdGapState, type TimelineItem, type TimelineLabels, type TimelineOrder, type TimelineStation, type TradingCalendar, type TradingDatePickerLabels, type TradingDatePickerProps, type TradingRange, type VolumeBar, auctionSteps, auctionSummary, auctionX, boardKindOf, cnAxisPosition, cnLabelsZh, cnPhaseOf, cnTradingMinutesBetween, formatClock, formatCnAmount, limitStatusText, limitStatusTone, normalizeLimitStatus, normalizeStreak, parseClock, priceDomain, stepPath, streakLevel, streakSortKey, streakText, thresholdGap, thresholdState, volumeBars };
+export { AUCTION_CANCEL_CUTOFF, AUCTION_FROM, AUCTION_TO, type AuctionBarCellProps, type AuctionBarLabels, type AuctionBarShares, type AuctionPoint, type AuctionStepLabels, type AuctionStepPoint, type AuctionStepProps, type AuctionStepSparkProps, type AuctionSummary, BOARD_LIMIT_PERCENT, type BoardKind, type BoardMarkLabels, type BoardMarkProps, CN_AXIS_MINUTES, CN_LATE_FROM, CN_SESSIONS, type Candle, type CandleShape, type CnAmountSize, type CnAmountUnits, type CnLabels, type CnPhase, type CnSessionKey, type CnValue, type FlowLine, type FlowPoint, type FlowRaceLabels, type FlowRaceProps, type FlowSeries, type IntradayPlotPoint, type IntradayPoint, type IntradaySeriesItem, type IntradaySeriesLabels, type IntradaySeriesProps, LIMIT_STATUS_ORDER, type LimitStatusKey, type LimitStatusLabels, type LimitStatusProps, type LimitStatusValue, type LimitUpTimelineProps, type MarketPulseCounts, type MarketPulseProps, type MarketPulseReadings, type MiniKCardGridProps, type MiniKCardLabels, type MiniKItem, type MoveFeedLabels, type MoveFeedProps, type MoveItem, type MoveTone, type MoveTypeDef, type PulseLabels, type RangeScrubberLabels, type RangeScrubberProps, SEAT_TAG_KINDS, type ScrubBar, type ScrubPoint, type Seat, type SeatSide, type SeatTableLabels, type SeatTableProps, type SeatTag, type SeatTagKind, type SeatTagTable, type SentimentGaugeProps, type SentimentLabels, type SentimentPastDay, type SentimentReadout, type SentimentStats, type SessionLabels, type SnakeRow, type StreakBadgeProps, type StreakLabels, type StreakValue, type ThemeCardData, type ThemeCardLabels, type ThemeCardProps, type ThemeCardsProps, type ThemeCatalyst, type ThemeMember, type ThresholdGapLabels, type ThresholdGapProps, type ThresholdGapState, type TimelineItem, type TimelineLabels, type TimelineOrder, type TimelineStation, type TradingCalendar, type TradingDatePickerLabels, type TradingDatePickerProps, type TradingRange, type VolumeBar, amountTone, auctionSteps, auctionSummary, auctionX, boardKindOf, cnAxisPosition, cnLabelsZh, cnPhaseOf, cnTradingMinutesBetween, formatClock, formatCnAmount, limitStatusText, limitStatusTone, normalizeLimitStatus, normalizeStreak, parseClock, priceDomain, rankSeats, seatKindNet, seatNet, seatTagKinds, seatTagOf, seatTotal, stepPath, streakLevel, streakSortKey, streakText, thresholdGap, thresholdState, volumeBars };

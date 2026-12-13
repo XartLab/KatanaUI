@@ -110,7 +110,21 @@ export {
   type VolumeBar,
 } from './auction-model.ts'
 export { AuctionStep, AuctionStepSpark, type AuctionStepProps, type AuctionStepSparkProps } from './auction-step.tsx'
-export { amountTone, rankSeats, seatNet, seatTotal, type Seat, type SeatSide } from './seat-model.ts'
+export {
+  amountTone,
+  rankSeats,
+  SEAT_TAG_KINDS,
+  seatKindNet,
+  seatNet,
+  seatTagKinds,
+  seatTagOf,
+  seatTotal,
+  type Seat,
+  type SeatSide,
+  type SeatTag,
+  type SeatTagKind,
+  type SeatTagTable,
+} from './seat-model.ts'
 export { SeatTable, type SeatTableProps } from './seat-table.tsx'
 export {
   latestTradingDayOnOrBefore,
