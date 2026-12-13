@@ -35263,6 +35263,39 @@ th.k-xrates-head[scope="row"] {
   display: block;
 }
 
+.k-theme-catalyst-row {
+  gap: var(--space-2);
+  align-items: baseline;
+  min-inline-size: 0;
+  display: flex;
+}
+
+.k-theme-catalyst-row > .k-theme-catalyst {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.k-theme-catalyst-link {
+  max-inline-size: 45%;
+  color: var(--k-content-secondary-foreground);
+  font: var(--text-caption) var(--font-sans);
+  text-overflow: ellipsis;
+  text-underline-offset: 2px;
+  white-space: nowrap;
+  flex: 0 auto;
+  text-decoration: underline;
+  overflow: hidden;
+}
+
+.k-theme-catalyst-link:hover {
+  color: var(--k-content-primary-foreground);
+}
+
+.k-theme-catalyst-link:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
 .k-theme-catalyst {
   color: var(--ink-200);
   font: var(--text-caption) var(--font-sans);

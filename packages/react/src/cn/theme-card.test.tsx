@@ -40,6 +40,18 @@ describe('ThemeCard', () => {
     expect(none).toContain('>—</p>')
   })
 
+  it('来源给了链接：来源名在催化行旁就是链接（键盘与触屏点得到），不只在悬停卡里；没给链接仍是读屏文字', () => {
+    const linked = renderToStaticMarkup(
+      <ThemeCard theme={{ ...PCB, catalyst: { ...PCB.catalyst!, href: 'https://example.com/n/1' } }} />,
+    )
+    expect(linked).toMatch(
+      /<\/p><a class="k-theme-catalyst-link k-press-flat" data-slot="theme-catalyst-link" href="https:\/\/example.com\/n\/1" target="_blank" rel="noreferrer noopener">来源：示例来源<\/a>/,
+    )
+    expect(linked).not.toContain('sr-only')
+    const plain = renderToStaticMarkup(<ThemeCard theme={PCB} />)
+    expect(plain).not.toContain('theme-catalyst-link')
+  })
+
   it('成员表：时间（秒去掉，没有写 —）、名称、连板徽标；卡脚「查看 3 只涨停」；给了回调才是按钮', () => {
     const html = renderToStaticMarkup(<ThemeCard theme={PCB} />)
     expect(html).toContain('<span class="k-theme-time">09:36</span><span class="k-theme-member-name">示例甲</span>')

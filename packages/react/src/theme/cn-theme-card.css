@@ -104,6 +104,34 @@
   background: var(--k-content-secondary-foreground);
   transition: inline-size 180ms ease-out;
 }
+.k-theme-catalyst-row {
+  display: flex;
+  gap: var(--space-2);
+  align-items: baseline;
+  min-inline-size: 0;
+}
+.k-theme-catalyst-row > .k-theme-catalyst {
+  flex: 1;
+  min-inline-size: 0;
+}
+.k-theme-catalyst-link {
+  flex: 0 1 auto;
+  max-inline-size: 45%;
+  overflow: hidden;
+  color: var(--k-content-secondary-foreground);
+  font: var(--text-caption) var(--font-sans);
+  text-decoration: underline;
+  text-overflow: ellipsis;
+  text-underline-offset: 2px;
+  white-space: nowrap;
+}
+.k-theme-catalyst-link:hover {
+  color: var(--k-content-primary-foreground);
+}
+.k-theme-catalyst-link:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
 .k-theme-catalyst {
   margin: 0;
   overflow: hidden;

@@ -16,7 +16,7 @@ today、yesterdaySameTime、yesterdayTotal（元）、time（「10:42」）、mi
 | `yesterdaySameTime` | `number \| null` | — | Turnover of both markets at the same time yesterday, in yuan. |
 | `yesterdayTotal` | `number \| null` | — | Turnover of both markets for the whole of yesterday, in yuan. |
 | `time` | `string \| null` | — | The current time ("10:42"); without it only the same-time ratio can be used. |
-| `minElapsed` | `number` | — | Trading minutes that must have passed before the elapsed-time projection is used; 5 by default. |
+| `minElapsed` | `number` | — | Trading minutes that must have passed before any projection (same-time or elapsed) is given; 5 by default. |
 | `labels` | `TurnoverForecastLabels` | `cnLabelsZh.turnoverForecast` | Text pack; the Simplified Chinese default is used when omitted. |
 | `className` | `string` | — | Extra class names. |
 

@@ -4,7 +4,6 @@
 import { useState } from 'react'
 import { DataGrid, type GridColumn, type GridColumnLayout } from '../../src/blocks/index.ts'
 import {
-  AUCTION_TIER_NONE,
   AuctionStep,
   AuctionTierFilter,
   BreadthDial,
@@ -217,7 +216,7 @@ export function AuctionTierFilterDemo() {
   const [picked, setPicked] = useState<string[]>([])
   const [open, setOpen] = useState<Set<string>>(new Set(['1']))
   const { counts, none } = auctionTierCounts(SCAN_ROWS, TIERS, tierOf)
-  const rows = filterByTier(SCAN_ROWS, picked, (row) => tierOf(row) ?? AUCTION_TIER_NONE)
+  const rows = filterByTier(SCAN_ROWS, picked, tierOf)
   return (
     <>
       <p className="gal-note">
