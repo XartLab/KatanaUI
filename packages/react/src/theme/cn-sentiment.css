@@ -44,19 +44,25 @@
 .k-sentiment-seg[data-current='true'] {
   opacity: 1;
 }
-.k-sentiment-seg[data-seg='0'] {
+/* 五档色（#433 起共用）：情绪雷达、序列图档位背景、日历档位格都挂 data-sentiment-level 取同一个 --seg-color。 */
+.k-sentiment-seg[data-seg='0'],
+[data-sentiment-level='0'] {
   --seg-color: var(--pnl-down);
 }
-.k-sentiment-seg[data-seg='1'] {
+.k-sentiment-seg[data-seg='1'],
+[data-sentiment-level='1'] {
   --seg-color: color-mix(in srgb, var(--pnl-down) 55%, var(--ink-400));
 }
-.k-sentiment-seg[data-seg='2'] {
+.k-sentiment-seg[data-seg='2'],
+[data-sentiment-level='2'] {
   --seg-color: var(--ink-400);
 }
-.k-sentiment-seg[data-seg='3'] {
+.k-sentiment-seg[data-seg='3'],
+[data-sentiment-level='3'] {
   --seg-color: color-mix(in srgb, var(--pnl-up) 55%, var(--ink-400));
 }
-.k-sentiment-seg[data-seg='4'] {
+.k-sentiment-seg[data-seg='4'],
+[data-sentiment-level='4'] {
   --seg-color: var(--pnl-up);
 }
 .k-sentiment-marker {
@@ -177,6 +183,22 @@
   color: var(--k-tone-up-foreground);
 }
 .k-sentiment-readout dd[data-tone='down'] {
+  color: var(--k-tone-down-foreground);
+}
+.k-sentiment-readout dd.k-sentiment-prev {
+  display: flex;
+  gap: 6px;
+  color: var(--k-content-secondary-foreground);
+  font: var(--text-caption) var(--font-sans);
+}
+.k-sentiment-prev b {
+  font-weight: inherit;
+  color: var(--k-content-secondary-foreground);
+}
+.k-sentiment-prev b[data-tone='up'] {
+  color: var(--k-tone-up-foreground);
+}
+.k-sentiment-prev b[data-tone='down'] {
   color: var(--k-tone-down-foreground);
 }
 .k-sentiment-readout small {

@@ -60,7 +60,13 @@ export type PulseLabels = {
     turnover: string
     turnoverForecast: string
     mainNetInflow: string
+    /** 平均涨跌（#433）；不给用「平均涨跌」。 */
+    avgChange?: string
+    /** 中位涨跌（#433）；不给用「中位涨跌」。 */
+    medianChange?: string
   }
+  /** 大数下面「昨日」对照的前缀（#433，「昨」）；不给用「昨」。 */
+  previous?: string
   /** 各档数字后的单位，例「家」「板」。 */
   suffix: { count: string; boards: string }
   /** 取不到又没给原因时悬停写的字。 */
@@ -329,7 +335,10 @@ export const cnLabelsZh: CnLabels = {
       turnover: '两市成交额',
       turnoverForecast: '预测成交',
       mainNetInflow: '主力净流入',
+      avgChange: '平均涨跌',
+      medianChange: '中位涨跌',
     },
+    previous: '昨',
     suffix: { count: '家', boards: '板' },
     unavailable: '暂无数据',
     distribution: '涨跌分布',

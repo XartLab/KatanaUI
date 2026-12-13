@@ -68,6 +68,10 @@
 .k-heat-cell[data-seq='4'] {
   --k-cell: var(--k-heat-5);
 }
+.k-heat-cell[data-sentiment-level] {
+  /* 档位视图（#433）：色是 SentimentGauge 色带同一档（cn-sentiment.css 的 --seg-color），跟格底混 40%，格里的日期与数照旧用正文色读得清。 */
+  --k-cell: color-mix(in srgb, var(--seg-color) 40%, var(--k-container-secondary-background));
+}
 .k-heat-cell[data-closed='true'] {
   --k-cell: var(--k-surface-base-background);
 }
@@ -90,7 +94,7 @@ rect.k-heat-cell {
   stroke: transparent;
   stroke-width: 1.5;
 }
-rect.k-heat-cell[data-tone='none']:not([data-closed='true']):not([data-seq]) {
+rect.k-heat-cell[data-tone='none']:not([data-closed='true']):not([data-seq]):not([data-sentiment-level]) {
   fill: transparent;
   stroke: var(--k-separable-tertiary-borderColor);
   stroke-width: 1;
@@ -282,4 +286,59 @@ button.k-heat-cell[data-active='true'] {
 .k-heat-table th:first-child,
 .k-heat-table td:first-child {
   text-align: left;
+}
+
+/* 档位视图的图例与近 N 日占比条（#433）：条高 6px、段间 1px 缝，跟情绪温度的色带同一套五档色；图例写档名与整数百分比。 */
+.k-heat-levels {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+  font: var(--text-caption) var(--font-sans);
+  color: var(--k-content-secondary-foreground);
+}
+.k-heat-share {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.k-heat-share-label {
+  flex: none;
+}
+.k-heat-share-bar {
+  display: flex;
+  flex: 1;
+  gap: 1px;
+  height: 6px;
+  min-width: 0;
+}
+.k-heat-share-bar i {
+  flex-basis: 0;
+  min-width: 2px;
+  background: var(--seg-color);
+}
+.k-heat-level-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.k-heat-level-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+.k-heat-level-legend i {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--seg-color);
+}
+.k-heat-level-legend b {
+  font-weight: inherit;
+  font-variant-numeric: tabular-nums;
+  color: var(--k-content-primary-foreground);
 }

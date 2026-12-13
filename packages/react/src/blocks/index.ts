@@ -391,6 +391,7 @@ export {
   type SentimentMetric,
   type SentimentStage,
 } from './sentiment-cycle/sentiment-cycle.tsx'
+export { stageStats, type StageStats } from './sentiment-cycle/sentiment-model.ts'
 export {
   ReasonGroupList,
   type ReasonGroup,

@@ -139,7 +139,13 @@ export type PulseLabels = {
     turnover: string;
     turnoverForecast: string;
     mainNetInflow: string;
+    /** 平均涨跌（#433）；不给用「平均涨跌」。 */
+    avgChange?: string;
+    /** 中位涨跌（#433）；不给用「中位涨跌」。 */
+    medianChange?: string;
   };
+  /** 大数下面「昨日」对照的前缀（#433，「昨」）；不给用「昨」。 */
+  previous?: string;
   /** 各档数字后的单位，例「家」「板」。 */
   suffix: {
     count: string;
