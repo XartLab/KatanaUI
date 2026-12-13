@@ -360,6 +360,14 @@ import { EquityCurve } from '@katana-ui/react/quant'`}
               节点（0.1）、监听器（0.05）；三条对照各只漏一种（堆、一个节点、一个监听器），各自必须判成泄漏
             </>,
           ],
+          [
+            '输入法判断（#213）',
+            <>
+              键盘事件是不是输入法在组字，只用 {code('lib/ime.ts')} 的 {code('isImeKey(event)')}
+              （isComposing 与 keyCode 229 都判，合成事件与原生事件都接）；单测扫 src，手写 {code('.isComposing')} 或{' '}
+              {code('keyCode === 229')} 就红，确是别的意思的在那一行写 {code('ime-ok: 原因')}
+            </>,
+          ],
           ['本地全量', <>{code('pnpm full')}，约 20 分钟，只在必要时跑</>],
           [
             'Vite+ 任务缓存',

@@ -30,6 +30,7 @@ import {
   type SentenceTag,
   type StepSelections,
 } from './command-steps-model.ts'
+import { isImeKey } from '../lib/ime.ts'
 
 export type PaletteStepBase = {
   /** Key of this step in the selections passed to onRun. */
@@ -281,7 +282,7 @@ export function CommandSteps({
   const needsChoice = step.required !== false && selected.length === 0
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     // 输入法组字中的按键（Enter 选字、Backspace 删拼音）不是我们的。
-    if (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return
+    if (isImeKey(event)) return
     const handled = () => {
       event.preventDefault()
       event.stopPropagation()

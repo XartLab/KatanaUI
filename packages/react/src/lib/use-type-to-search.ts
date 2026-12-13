@@ -5,6 +5,7 @@
 // 事件来自输入框、文本域、下拉、contenteditable 的不管（用户本来就在打字）；别人已 preventDefault 的不管（快捷键表先占了）。
 // 认下的键会 preventDefault，免得这个字再落到别处；接着调 onOpen(字)，搜索框怎么开、开在哪由调用方定。
 import { useEffect, useEffectEvent, type RefObject } from 'react'
+import { isImeKey } from './ime'
 
 export type TypeToSearchOptions = {
   /** Called with the typed character; open the search and put the character in its input. */
@@ -33,7 +34,7 @@ export function typeToSearchKey(
   },
 ): string | null {
   // keyCode 229：Safari 上屏那一下 isComposing 已是 false，但仍是 229。
-  if (event.defaultPrevented || event.isComposing || event.keyCode === 229 || event.repeat) return null
+  if (event.defaultPrevented || isImeKey(event) || event.repeat) return null
   if (event.ctrlKey || event.metaKey || event.altKey) return null
   // 按码点数：一个汉字、一个带重音的字母都是一个字；'Enter'、'ArrowUp'、'Dead'、'Process'（输入法）这类名字不是。
   if (Array.from(event.key).length !== 1) return null

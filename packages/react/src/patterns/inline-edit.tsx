@@ -21,6 +21,7 @@ import {
   type MouseEvent,
 } from 'react'
 import { cn } from '../lib/cn.ts'
+import { isImeKey } from '../lib/ime.ts'
 
 /** 存好以后勾留多久（毫秒）：取自 Arc inline-edit 的 1800。 */
 const SAVED_MS = 1800
@@ -236,6 +237,7 @@ export function InlineEdit({
     const next = event.currentTarget.value
     setDraft(next)
     // 组字中的输入还不是确认的文字：卸载补存只认组字前的。
+    // ime-ok: 这是 onChange 的 InputEvent 组字，不是按键
     if (!(event.nativeEvent as InputEvent).isComposing) live.current.draft = next
     if (error) setError(validate?.(clean(next)) || null)
   }
@@ -243,7 +245,7 @@ export function InlineEdit({
   function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
     // 输入法组字中的按键先让给输入法：Enter 是选字（不是保存），Esc 是取消候选词（不是放弃整次编辑，已经打的字不能丢）。
     // Safari 上屏的那一下 Enter 已经不是 isComposing，但 keyCode 还是 229，两个都要判。
-    if (event.nativeEvent.isComposing || event.keyCode === 229) return
+    if (isImeKey(event)) return
     if (event.key === 'Escape') {
       event.preventDefault()
       event.stopPropagation()
