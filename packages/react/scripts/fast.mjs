@@ -134,8 +134,8 @@ const lintable = changed.filter(
   (f) =>
     /\.(m?[jt]sx?|css|json)$/.test(f) &&
     !f.startsWith('.pixelgate/') &&
-    // 生成物（接口快照、体积预算，vite.config 的 fmt / lint 忽略了它们）：只改了它们时 vp check 拿不到文件会直接报错。
-    !/^(api\/|size-budget\.json$)/.test(f) &&
+    // 生成物（接口快照、体积预算、设计系统产物、shadcn 清单，vite.config 的 fmt / lint 忽略了它们）：只改了它们时 vp check 拿不到文件会直接报错。
+    !/^(api\/|size-budget\.json$|design-system\/|registry\.json$)/.test(f) &&
     existsSync(join(pkgDir, f)),
 )
 // 只改了 CSS / JSON 时没有 lint 能查的文件，vp check 会报 "Linting could not start"：这时只跑 fmt --check。
