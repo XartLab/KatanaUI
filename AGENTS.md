@@ -33,6 +33,7 @@ KatanaUI 是设计系统的**源头仓库**（2026-11-14 用户定，#2）：tok
 - 语法直接写最新的：tsconfig target/lib 都是 ESNext，`Object.groupBy`、`toSorted/findLast`、`using`、`Promise.withResolvers` 等直接用，不写兼容垫片。做对话框、浮层、进出场、滚动、表单、布局这类件时，可用 `npx -y modern-web-guidance@latest search "<要做的事>"` / `retrieve <guide-id>` 查平台原生写法（popover、dialog、View Transitions、field-sizing 等），交付前可跑 `npx -y modern-web-guidance@latest legacy-scan src`。
 
 **并行派发**（2026-11-18，G1–G6 一轮用了约 7 小时的教训）：这台机器 2 核 7G，同时最多 2 个 worker；worker 只跑 `pnpm fast`，不跑全量 e2e / vr。并行批次里 worker 不提交生成物（registry.json、props.generated.json、design-system/**、a2ui v1.json、tokens.css），合并后统一重新生成；单独一张、不与别的 PR 并行改同一批生成物的 PR 照常提交（一致性检查要求）。按文件边界切批，共享的 tokens.json、ui.css、registry.ts、index.ts 由编排者在合并时一次改；批次间先约定好新 token 名。
+几个会话共用一台机器时（2026-12-13）：每个会话的 e2e 各设一个 `E2E_PORT`（默认 5331 被占时 playwright 起不来）；派活前先 `gh api 'repos/XartLab/KatanaUI/pulls?state=all&per_page=20'` 看有没有别的会话已经在做同一张票（当天模块 2、#211、#272 都被两个会话各做了一遍）。
 
 ## 界面与动效
 
