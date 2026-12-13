@@ -8,7 +8,6 @@ import {
   cycleCategory,
   detectIntent,
   flattenRows,
-  isImeEvent,
   intentStrength,
   isScopable,
   matchRange,
@@ -156,15 +155,6 @@ describe('detectIntent', () => {
   it('空与全空白不是', () => {
     expect(detectIntent('')).toBe(false)
     expect(detectIntent('   ')).toBe(false)
-  })
-})
-
-describe('输入法', () => {
-  it('isComposing 或 keyCode 229 都算在组字', () => {
-    expect(isImeEvent({ nativeEvent: { isComposing: true } })).toBe(true)
-    expect(isImeEvent({ nativeEvent: { isComposing: false }, keyCode: 229 })).toBe(true)
-    expect(isImeEvent({ nativeEvent: { isComposing: false }, keyCode: 13 })).toBe(false)
-    expect(isImeEvent({ isComposing: true })).toBe(true)
   })
 })
 

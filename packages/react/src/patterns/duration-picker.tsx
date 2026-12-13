@@ -11,6 +11,7 @@ import { cn } from '../lib/cn.ts'
 import { focusRing } from '../lib/focus.ts'
 import { hover, SHAKE_S, SHAKE_X, snappy } from '../lib/motion.ts'
 import { fieldText, parseField } from './duration-picker-model.ts'
+import { isImeKey } from '../lib/ime.ts'
 
 export type DurationValue = { hours: number; minutes: number }
 
@@ -189,7 +190,7 @@ export function DurationPicker({
   }
   const onKey = (which: 'hours' | 'minutes') => (event: KeyboardEvent<HTMLInputElement>) => {
     // ime-safe-enter-submit：输入法组合中的按键（含选词回车）不交给确认逻辑。
-    if (event.nativeEvent.isComposing || event.keyCode === 229) return
+    if (isImeKey(event)) return
     if (event.key === 'Enter') {
       event.preventDefault()
       confirm()

@@ -6,6 +6,7 @@
  * 声明时可写 `Mod`：Mac 上是 Meta（⌘），别处是 Ctrl。
  */
 import { comboFromEvent, comboParts, type KeyEventLike } from './shortcut-model.ts'
+import { isImeKey } from '../lib/ime.ts'
 
 /** 平台：mac 把 Mod 当 ⌘，other 当 Ctrl。 */
 export type HotkeyPlatform = 'mac' | 'other'
@@ -53,7 +54,7 @@ export function normalizeCombo(spec: string, platform: HotkeyPlatform): string {
 
 /** 这次按键的规范串（输入法组字中、只按修饰键返回 null）。 */
 export function comboOfEvent(event: KeyEventLike & { isComposing?: boolean; keyCode?: number }): string | null {
-  if (event.isComposing || event.keyCode === 229) return null
+  if (isImeKey(event)) return null
   return comboFromEvent(event)
 }
 

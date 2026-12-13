@@ -207,15 +207,6 @@ export const createIntentDetector =
     return strength === 'weak' ? 'weak' : strength === 'strong'
   }
 
-// ---- 输入法 ----
-
-/** 键盘事件是不是输入法在组字（回车、Esc、退格这时是输入法的，不是我们的）。认 isComposing 与老浏览器的 keyCode 229。 */
-export const isImeEvent = (event: {
-  nativeEvent?: { isComposing?: boolean }
-  isComposing?: boolean
-  keyCode?: number
-}) => Boolean(event.nativeEvent?.isComposing ?? event.isComposing) || event.keyCode === 229
-
 // ---- 行尾提示 ----
 
 export type OmniboxHintLabels = {

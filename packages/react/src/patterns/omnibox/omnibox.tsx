@@ -4,11 +4,12 @@
 // 只借「有哪些部分、键盘怎么走」，实现原创；样子是我们自己的（Graphite token，皮肤在 theme/omnibox.css），不用它的白底圆角卡。
 // 底座是 primitives/command（cmdk 1.1.1）：焦点一直在输入框，↑↓ 移高亮、读屏的 combobox / listbox / option 都是它的；过滤关掉，搜什么、怎么排由调用方的 onQuery 定
 // （可以异步，换词时上一次的 AbortSignal 会 abort）。cmdk 的 aria-selected 说的是当前高亮，不是「已选」。组件不带行情、不带文案、不带语言。
-// 输入法：回车、Esc、退格先判 isImeEvent（isComposing 或 keyCode 229）；组字中不触发回车、不切意图、不搜索，组字结束后才认最终的字。
+// 输入法：回车、Esc、退格先判 isImeKey（isComposing 或 keyCode 229）；组字中不触发回车、不切意图、不搜索，组字结束后才认最终的字。
 import { CornerDownLeftIcon, SearchIcon, XIcon } from 'lucide-react'
 import { Command as CommandPrimitive } from 'cmdk'
 import { useEffect, useEffectEvent, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { cn } from '../../lib/cn.ts'
+import { isImeKey } from '../../lib/ime.ts'
 import { detectPlatform } from '../hotkeys-model.ts'
 import { focusRing } from '../../lib/focus.ts'
 import { useProximityHighlight } from '../../lib/proximity-highlight.ts'
@@ -19,7 +20,6 @@ import {
   countByCategory,
   cycleCategory,
   flattenRows,
-  isImeEvent,
   intentStrength,
   isScopable,
   pushRecentItem,
@@ -345,7 +345,7 @@ export function Omnibox({
   const categoryIds = categories.map((entry) => entry.id)
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     setModifierHeld(event.metaKey || event.ctrlKey)
-    if (isImeEvent(event)) return
+    if (isImeKey(event)) return
     const plain = !event.metaKey && !event.ctrlKey && !event.altKey
     switch (event.key) {
       case 'Tab': {
@@ -852,7 +852,7 @@ export function OmniboxDialog({ open, onOpenChange, keepOpen = false, onSelect, 
         aria-describedby={descriptionId}
         // 组字中的 Esc 是输入法取消组字，不关对话框。
         onEscapeKeyDown={(event) => {
-          if (event.isComposing || event.keyCode === 229) event.preventDefault()
+          if (isImeKey(event)) event.preventDefault()
         }}
         // Radix 默认聚焦第一个输入框时会全选里面的字：改成光标放到末尾，接着打。
         onOpenAutoFocus={(event) => {
