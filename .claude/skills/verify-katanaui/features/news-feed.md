@@ -16,7 +16,7 @@
 
 ## How to get to it (user POV)
 
-- 文档站「积木」一组：`NewsFeed 新闻流`，地址 `#/news-feed`。页上自上而下：主演示（`news-frame`）、并排阅读窗（`news-split`）、服务端分页演示（`news-server`，200 条、一页 40 条、延迟 400ms）、1 万条开关（`news-10k` / `news-10k-frame`）、侧栏（`news-bare`，1000 条、每 50 条一组）、卡片（`news-cards`）、类别筛选（`news-categories`）。
+- 文档站「积木」一组：`NewsFeed 新闻流`，地址 `#/news-feed`。页上自上而下：主演示（`news-frame`）、并排阅读窗（`news-split`）、服务端分页演示（`news-server`，200 条、一页 40 条、延迟 400ms）、1 万条开关（`news-10k` / `news-10k-frame`）、侧栏（`news-bare`，1000 条、每 50 条一组）、卡片（`news-cards`）、类别筛选（`news-categories`）、涨跌幅胶囊（`news-symbol-change`）与它的最坏情况（`news-symbol-change-worst`，420px、60 条）。
 - 设计规则页：`#/chart-event-marks`（图上事件标记）。
 
 ## Driving it with kui.mjs
@@ -29,7 +29,7 @@
 - **侧栏与分组。** `news-bare` 里没有 `.k-news-top` 与 `.k-news-head`；第一个 `.k-news-group` 写「第 1–50 条」、高 24、带 `50`；滚到底最后一行 `aria-posinset="1000"`。
 - **1 万条。** 打开开关 `1 万条` 后 `news-10k-frame` 里 `.k-news-item` 一直在几十行内，`aria-setsize` 为 10000；滚到底 `aria-posinset="10000"` 可见。
 - **涨跌幅胶囊。** `section.getByTestId('news-symbol-change')`：第二条（北辰半导体）两枚胶囊，`[data-slot="news-symbol-change"]` 依次写 `+3.47%`（`data-tone="up"`）、`-0.59%`（`data-tone="down"`）；读它们的 `getComputedStyle(...).color`，分别等于同一节点上 `getComputedStyle(el).getPropertyValue('--pnl-up')` / `--pnl-down` 解析出的颜色（不是只看属性在不在）。第四条（云岭能源）写「—」、没有 `data-tone`、颜色等于代码那段。`getByRole('button', { name: '北辰半导体 600002 +3.47%' })` 能找到。给外层加 `data-updown="cn"` 再读一次：涨的那枚变红、跌的变绿。
-- **涨跌幅胶囊的行高。** 文档站没有「>50 条 + chips + change + 窄容器」的现成示例：由 `browser/news-feed-rows.browser.test.tsx` 守（60 条；560px 先用模型挑出因涨跌幅才折行的行、确认真渲染成两行，再比每行算的高与自然高；420px 先确认胶囊真折行再比）。手走时在 `news-frame` 打开「1000 条」看的是 stack 样式，不覆盖这一条。
+- **涨跌幅胶囊的行高。** `section.getByTestId('news-symbol-change-worst')`（420px、60 条、`data-updown="cn"`）：`.k-news-items` 带 `data-virtual`；从上滚到底，每一屏的 `.k-news-item` 算的高（行的 `height`）等于去掉固定高后的自然高，胶囊折成两行的行不压到下一行；能看到 `+10.01%`、`-10.00%`、`+20.00%`、`-19.98%`（涨红跌绿）、`0.00%` 与「—」（不上色）。组件截图 `news-feed`（用法示例下面）截的就是这个示例。几何另由 `browser/news-feed-rows.browser.test.tsx` 守（60 条；560px 先用模型挑出因涨跌幅才折行的行、确认真渲染成两行，再比每行算的高与自然高；420px 先确认胶囊真折行再比）。手走时在 `news-frame` 打开「1000 条」看的是 stack 样式，不覆盖这一条。
 - **证据。** 每步截图加动作后的状态；1 万条那一步附滚动帧时间（e2e 输出 `news-feed 10000 rows scroll …`）。
 
 ## Gotchas

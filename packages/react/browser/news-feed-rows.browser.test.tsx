@@ -6,6 +6,8 @@ import { describe, expect, test } from 'vite-plus/test'
 import { NewsFeed, type NewsFeedLabels, type NewsItem } from '../src/blocks/index.ts'
 import { symbolChange } from '../src/blocks/news-feed/news-feed-model.ts'
 import { listRowHeight, readRowFonts, VIRTUAL_THRESHOLD } from '../src/blocks/news-feed/news-feed-rows.ts'
+import { NEWS_LABELS, NEWS_NOW } from '../gallery/pages/blocks.tsx'
+import { NewsFeedChipsWorstCase } from '../gallery/pages/news-feed-worst.tsx'
 import { mount } from './render.tsx'
 
 const NOW = Date.UTC(2026, 11, 13, 2, 0, 0)
@@ -118,5 +120,21 @@ describe('NewsFeed 行高：胶囊带涨跌幅（#455）', () => {
     expect(wrapped.length, '420px 下胶囊没有折行：这条没测到要测的情形').toBeGreaterThan(0)
     expect(frame.querySelectorAll('[data-slot="news-symbol-change"]').length).toBe(ITEMS.length * SYMBOLS.length)
     expect(naturalMismatch(rows())).toEqual([])
+  })
+
+  test('文档页的最坏情况示例（420px、60 条、涨跌停与缺值）：从上滚到底，每一屏算的高 = 渲染出来的高', async () => {
+    const frame = await mount(<NewsFeedChipsWorstCase labels={NEWS_LABELS} now={NEWS_NOW} />)
+    const scroll = frame.querySelector<HTMLElement>('.k-news-scroll')!
+    await expect.poll(() => frame.querySelector('.k-news-items')?.hasAttribute('data-virtual')).toBe(true)
+    const rows = () => [...frame.querySelectorAll<HTMLElement>('.k-news-item')]
+    const texts = new Set<string>()
+    for (let top = 0; top <= scroll.scrollHeight; top += 200) {
+      scroll.scrollTop = top
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+      for (const el of frame.querySelectorAll('[data-slot="news-symbol-change"]')) texts.add(el.textContent!)
+      expect(naturalMismatch(rows()), `scrollTop ${top}`).toEqual([])
+    }
+    // 示例真的带上了要守的几种值：涨跌停、零、缺值。
+    for (const text of ['+10.01%', '-10.00%', '+20.00%', '-19.98%', '0.00%', '—']) expect(texts).toContain(text)
   })
 })
