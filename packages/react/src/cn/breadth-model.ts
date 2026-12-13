@@ -21,7 +21,11 @@ export const BREADTH_ORDER: readonly BreadthKey[] = ['rising', 'flat', 'falling'
  * 三段的比例区间与上涨占比。任何一个家数取不到、是负数，或总数不是正数：segments 为空、share 为 null（不猜，不当 0）。
  * 段首尾相接：第一段从 0 起，最后一段止于 1；家数为 0 的段长度为 0（照样在列表里，画的时候跳过）。
  */
-export function breadthSegments(counts: BreadthCounts): { share: number | null; total: number; segments: BreadthSegment[] } {
+export function breadthSegments(counts: BreadthCounts): {
+  share: number | null
+  total: number
+  segments: BreadthSegment[]
+} {
   const values = BREADTH_ORDER.map((key) => readCnValue(counts[key]).value)
   if (values.some((value) => value === null || value < 0)) return { share: null, total: 0, segments: [] }
   const total = values.reduce<number>((sum, value) => sum + value!, 0)

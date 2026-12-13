@@ -139,7 +139,12 @@ export function LimitUpWaterfall({
             items={[
               { key: 'sealed', label: labels.legend.sealed, color: 'var(--pnl-up)' },
               { key: 'broken', label: labels.legend.broken, color: 'var(--pnl-down)' },
-              { key: 'level', label: labels.legend.level, color: 'var(--k-content-secondary-foreground)', swatch: 'line' },
+              {
+                key: 'level',
+                label: labels.legend.level,
+                color: 'var(--k-content-secondary-foreground)',
+                swatch: 'line',
+              },
             ]}
             hidden={hidden}
             onHiddenChange={setHidden}
@@ -156,7 +161,11 @@ export function LimitUpWaterfall({
               viewBox={`0 0 ${W} ${height}`}
               preserveAspectRatio="none"
               role="img"
-              aria-label={current ? labels.bucket(current.key, current.sealed, current.broken, current.after) : labels.summary(data.total, data.sealed, data.broken)}
+              aria-label={
+                current
+                  ? labels.bucket(current.key, current.sealed, current.broken, current.after)
+                  : labels.summary(data.total, data.sealed, data.broken)
+              }
               tabIndex={0}
               onPointerMove={onPointerMove}
               onPointerLeave={() => activeIndex >= 0 && pick(null)}
@@ -174,15 +183,39 @@ export function LimitUpWaterfall({
                   <line key={tick} className="k-cnwf-grid" x1={0} x2={W} y1={y(tick)} y2={y(tick)} />
                 ))}
               {seams.map((seam) => (
-                <rect key={seam.from} className="k-cnwf-seam" x={x(seam.from)} width={x(seam.to) - x(seam.from)} y={0} height={height} />
+                <rect
+                  key={seam.from}
+                  className="k-cnwf-seam"
+                  x={x(seam.from)}
+                  width={x(seam.to) - x(seam.from)}
+                  y={0}
+                  height={height}
+                />
               ))}
               {buckets.map((bucket, index) => (
-                <g key={bucket.key} data-slot="waterfall-bucket" data-key={bucket.key} data-active={index === activeIndex ? '' : undefined}>
+                <g
+                  key={bucket.key}
+                  data-slot="waterfall-bucket"
+                  data-key={bucket.key}
+                  data-active={index === activeIndex ? '' : undefined}
+                >
                   {show('sealed') && bucket.sealed > 0 && (
-                    <rect className="k-cnwf-up" x={x(bucket.x) - barW / 2} width={barW} y={y(bucket.top)} height={y(bucket.before) - y(bucket.top)} />
+                    <rect
+                      className="k-cnwf-up"
+                      x={x(bucket.x) - barW / 2}
+                      width={barW}
+                      y={y(bucket.top)}
+                      height={y(bucket.before) - y(bucket.top)}
+                    />
                   )}
                   {show('broken') && bucket.broken > 0 && (
-                    <rect className="k-cnwf-down" x={x(bucket.x) - barW / 2} width={barW} y={y(bucket.top)} height={y(bucket.after) - y(bucket.top)} />
+                    <rect
+                      className="k-cnwf-down"
+                      x={x(bucket.x) - barW / 2}
+                      width={barW}
+                      y={y(bucket.top)}
+                      height={y(bucket.after) - y(bucket.top)}
+                    />
                   )}
                 </g>
               ))}

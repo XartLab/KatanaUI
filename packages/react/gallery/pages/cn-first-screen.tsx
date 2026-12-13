@@ -24,7 +24,9 @@ import { Row } from './parts.tsx'
 export function BreadthDialDemo() {
   return (
     <>
-      <p className="gal-note">示例数据：上涨、平盘、下跌三段铺满半圆（或整环），中间是上涨占比；家数取不到时只剩底轨，写「—」，原因放悬停。</p>
+      <p className="gal-note">
+        示例数据：上涨、平盘、下跌三段铺满半圆（或整环），中间是上涨占比；家数取不到时只剩底轨，写「—」，原因放悬停。
+      </p>
       <div style={{ display: 'flex', gap: 32, alignItems: 'flex-start' }}>
         <div data-testid="breadth-half">
           <BreadthDial counts={{ rising: 1302, flat: 131, falling: 4039 }} showCounts />
@@ -35,11 +37,11 @@ export function BreadthDialDemo() {
       </div>
       <p className="gal-note">最坏情况：全涨、全平、一家没有、停牌缺值（带原因）、一边倒到上涨只有 1 家。</p>
       <div data-testid="breadth-worst" style={{ display: 'flex', flexWrap: 'wrap', gap: 24, alignItems: 'flex-start' }}>
-            <BreadthDial counts={{ rising: 5472, flat: 0, falling: 0 }} />
-            <BreadthDial counts={{ rising: 0, flat: 5472, falling: 0 }} />
-            <BreadthDial counts={{ rising: 0, flat: 0, falling: 0 }} />
-            <BreadthDial counts={{ rising: { value: null, reason: '示例：行情源停牌缺值' }, flat: 12, falling: 30 }} />
-            <BreadthDial shape="ring" counts={{ rising: 1, flat: 3, falling: 5468 }} showCounts />
+        <BreadthDial counts={{ rising: 5472, flat: 0, falling: 0 }} />
+        <BreadthDial counts={{ rising: 0, flat: 5472, falling: 0 }} />
+        <BreadthDial counts={{ rising: 0, flat: 0, falling: 0 }} />
+        <BreadthDial counts={{ rising: { value: null, reason: '示例：行情源停牌缺值' }, flat: 12, falling: 30 }} />
+        <BreadthDial shape="ring" counts={{ rising: 1, flat: 3, falling: 5468 }} showCounts />
       </div>
     </>
   )
@@ -80,7 +82,13 @@ const WF_ITEMS: readonly TimelineItem[] = [
   ['600011', '13:30'],
   ['600012', '14:07'],
   ['600013', '14:40'],
-].map(([code, time], i) => ({ code: code!, name: `示例股${i + 1}`, time, streak: i % 4 === 0 ? 2 : 1, themes: ['示例题材'] }))
+].map(([code, time], i) => ({
+  code: code!,
+  name: `示例股${i + 1}`,
+  time,
+  streak: i % 4 === 0 ? 2 : 1,
+  themes: ['示例题材'],
+}))
 
 // 最坏情况：一分钟里封 30 只又炸 12 只、重复的封板、没封过的炸板、时刻写错、09:15 前。
 const WF_WORST: readonly LimitUpEvent[] = [
@@ -98,7 +106,8 @@ export function LimitUpWaterfallDemo() {
   return (
     <>
       <p className="gal-note">
-        示例数据：每个有事件的分钟一根浮柱，封板往上加、炸板往下落，台阶线是在板家数。悬停瀑布或涨停时间线的站点，两边一起高亮同一分钟（09:30 前的竞价封板并进 09:30）。
+        示例数据：每个有事件的分钟一根浮柱，封板往上加、炸板往下落，台阶线是在板家数。悬停瀑布或涨停时间线的站点，两边一起高亮同一分钟（09:30
+        前的竞价封板并进 09:30）。
       </p>
       <div className="gal-wide" data-testid="limit-up-waterfall" style={{ maxWidth: 760 }}>
         <LimitUpWaterfall events={WF_EVENTS} now="14:56" activeMinute={active} onActiveMinuteChange={setActive} />
@@ -106,8 +115,15 @@ export function LimitUpWaterfallDemo() {
       <div className="gal-wide" style={{ maxWidth: 1000 }}>
         <LimitUpTimeline items={WF_ITEMS} activeMinute={active} onActiveMinuteChange={setActive} />
       </div>
-      <p className="gal-note">最坏情况：开盘一分钟封 30 炸 12、重复封板与没封过的炸板（不计）、时刻写错与 09:15 前（丢掉并报数）；空列表；外框矮到 120px（藏图例）与 44px（只剩柱与台阶线）。</p>
-      <div className="gal-wide" data-testid="limit-up-waterfall-worst" style={{ maxWidth: 760, display: 'grid', gap: 12 }}>
+      <p className="gal-note">
+        最坏情况：开盘一分钟封 30 炸 12、重复封板与没封过的炸板（不计）、时刻写错与 09:15
+        前（丢掉并报数）；空列表；外框矮到 120px（藏图例）与 44px（只剩柱与台阶线）。
+      </p>
+      <div
+        className="gal-wide"
+        data-testid="limit-up-waterfall-worst"
+        style={{ maxWidth: 760, display: 'grid', gap: 12 }}
+      >
         <LimitUpWaterfall events={WF_WORST} />
         <LimitUpWaterfall events={[]} />
         <div style={{ height: 120 }}>
@@ -135,8 +151,14 @@ export function TurnoverForecastDemo() {
           <TurnoverForecast today={9.1e11} yesterdaySameTime={1.02e12} yesterdayTotal={1.43e12} time="13:30" />
         </div>
       </Row>
-      <p className="gal-note">最坏情况：没有昨日数（时间比法）、开盘前、收盘、今日取不到、昨日同刻为 0、窄到 200px、两万亿以上。</p>
-      <div className="gal-wide" data-testid="turnover-forecast-worst" style={{ display: 'grid', gap: 12, maxWidth: 720, gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' }}>
+      <p className="gal-note">
+        最坏情况：没有昨日数（时间比法）、开盘前、收盘、今日取不到、昨日同刻为 0、窄到 200px、两万亿以上。
+      </p>
+      <div
+        className="gal-wide"
+        data-testid="turnover-forecast-worst"
+        style={{ display: 'grid', gap: 12, maxWidth: 720, gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' }}
+      >
         <TurnoverForecast today={2.1e11} time="09:52" />
         <TurnoverForecast today={0} yesterdaySameTime={0} yesterdayTotal={1.2e12} time="09:24" />
         <TurnoverForecast today={1.312e12} yesterdaySameTime={1.4e12} yesterdayTotal={1.4e12} time="15:00" />
@@ -199,8 +221,8 @@ export function AuctionTierFilterDemo() {
   return (
     <>
       <p className="gal-note">
-        示例数据：五档的名字、下限与每行的分数都由调用方给（包里不带评分）；药丸前的强度格几格亮就是第几档。点药丸按档筛，点行在下面展开大图（DataGrid 的
-        onOpen 加 renderSubRow，大图是 AuctionStep）；竞价走势列是逐笔采样过的迷你台阶。
+        示例数据：五档的名字、下限与每行的分数都由调用方给（包里不带评分）；药丸前的强度格几格亮就是第几档。点药丸按档筛，点行在下面展开大图（DataGrid
+        的 onOpen 加 renderSubRow，大图是 AuctionStep）；竞价走势列是逐笔采样过的迷你台阶。
       </p>
       <div className="gal-wide" data-testid="auction-tier-filter" style={{ maxWidth: 560, display: 'grid', gap: 8 }}>
         <AuctionTierFilter tiers={TIERS} counts={counts} none={none} value={picked} onValueChange={setPicked} />
@@ -232,7 +254,11 @@ export function AuctionTierFilterDemo() {
         </div>
       </div>
       <p className="gal-note">最坏情况：一只都没落档、超长档名、空的档、只有未评分。</p>
-      <div className="gal-wide" data-testid="auction-tier-filter-worst" style={{ maxWidth: 560, display: 'grid', gap: 8 }}>
+      <div
+        className="gal-wide"
+        data-testid="auction-tier-filter-worst"
+        style={{ maxWidth: 560, display: 'grid', gap: 8 }}
+      >
         <AuctionTierFilter
           tiers={[
             { key: 'a', label: '强信号（高开承接且竞价量比大于十倍的连板晋级候选）', min: 90 },

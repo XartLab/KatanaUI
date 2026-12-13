@@ -106,7 +106,13 @@ describe('AuctionTierFilter', () => {
       { key: 'mid', label: '一般关注', min: 50 },
     ]
     const html = renderToStaticMarkup(
-      <AuctionTierFilter tiers={tiers} counts={{ strong: 3, mid: 10, weak: 0 }} none={4} value={[]} onValueChange={() => {}} />,
+      <AuctionTierFilter
+        tiers={tiers}
+        counts={{ strong: 3, mid: 10, weak: 0 }}
+        none={4}
+        value={[]}
+        onValueChange={() => {}}
+      />,
     )
     expect(html.indexOf('强信号')).toBeLessThan(html.indexOf('一般关注'))
     expect(html).toContain('data-level="3"')

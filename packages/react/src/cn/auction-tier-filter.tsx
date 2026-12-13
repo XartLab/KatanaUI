@@ -71,7 +71,13 @@ export function AuctionTierFilter({
       lead: <LevelMeter level={level} of={ordered.length} />,
     }
   })
-  if (none !== undefined) items.push({ value: AUCTION_TIER_NONE, label: labels.none, count: none, lead: <LevelMeter level={0} of={ordered.length} /> })
+  if (none !== undefined)
+    items.push({
+      value: AUCTION_TIER_NONE,
+      label: labels.none,
+      count: none,
+      lead: <LevelMeter level={0} of={ordered.length} />,
+    })
   return (
     <ChipGroup
       className={cn('k-cntier', className)}

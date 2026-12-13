@@ -42,15 +42,21 @@ describe('看得见的结果', () => {
   test('悬停时间线的站点，瀑布里同一分钟的桶亮、站点底色变', async () => {
     await page.viewport(1200, 1400)
     await mount(<LimitUpWaterfallDemo />, 'graphite')
-    const station = document.querySelector<HTMLElement>('[data-slot="limit-up-timeline"] [data-slot="timeline-station"][data-key="10:05"]')!
+    const station = document.querySelector<HTMLElement>(
+      '[data-slot="limit-up-timeline"] [data-slot="timeline-station"][data-key="10:05"]',
+    )!
     const pill = station.querySelector<HTMLElement>('.k-cntl-time')!
     const before = getComputedStyle(pill).backgroundColor
     await userEvent.hover(station)
     await expect.poll(() => station.hasAttribute('data-active')).toBe(true)
     expect(getComputedStyle(pill).backgroundColor).not.toBe(before)
-    const bucket = document.querySelector('[data-testid="limit-up-waterfall"] [data-slot="waterfall-bucket"][data-key="10:05"]')!
+    const bucket = document.querySelector(
+      '[data-testid="limit-up-waterfall"] [data-slot="waterfall-bucket"][data-key="10:05"]',
+    )!
     expect(bucket.hasAttribute('data-active')).toBe(true)
-    expect(document.querySelector('[data-testid="limit-up-waterfall"] [data-slot="waterfall-readout"]')!.textContent).toContain('10:05')
+    expect(
+      document.querySelector('[data-testid="limit-up-waterfall"] [data-slot="waterfall-readout"]')!.textContent,
+    ).toContain('10:05')
   })
 })
 

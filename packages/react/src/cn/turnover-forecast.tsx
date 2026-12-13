@@ -53,7 +53,11 @@ export function TurnoverForecast({ labels = cnLabelsZh.turnoverForecast, classNa
       </div>
       <div className="k-cnturn-side">
         <span className="k-cnturn-cap">{labels.forecast}</span>
-        <b className="k-cnturn-forecast" data-slot="turnover-forecast-value" title={result.forecast === null ? labels.unavailable : undefined}>
+        <b
+          className="k-cnturn-forecast"
+          data-slot="turnover-forecast-value"
+          title={result.forecast === null ? labels.unavailable : undefined}
+        >
           {formatCnAmount(result.forecast)}
         </b>
         <span className="k-cnturn-cap">

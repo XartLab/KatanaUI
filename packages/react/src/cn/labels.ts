@@ -369,7 +369,8 @@ export const cnLabelsZh: CnLabels = {
     region: '市场全景',
     shareCaption: '上涨占比',
     shareAria: (percent) => `上涨占比 ${percent}`,
-    breadthAria: (percent, rising, flat, falling) => `上涨占比 ${percent}，上涨 ${rising} 家，平盘 ${flat} 家，下跌 ${falling} 家`,
+    breadthAria: (percent, rising, flat, falling) =>
+      `上涨占比 ${percent}，上涨 ${rising} 家，平盘 ${flat} 家，下跌 ${falling} 家`,
     unit: '家',
     counts: { rising: '上涨', falling: '下跌', limitUp: '涨停', limitDown: '跌停', flat: '平盘' },
     readings: {
@@ -536,7 +537,8 @@ export const cnLabelsZh: CnLabels = {
   breadthDial: {
     caption: '上涨占比',
     counts: { rising: '上涨', flat: '平盘', falling: '下跌' },
-    aria: (percent, rising, flat, falling) => `上涨占比 ${percent}，上涨 ${rising} 家，平盘 ${flat} 家，下跌 ${falling} 家`,
+    aria: (percent, rising, flat, falling) =>
+      `上涨占比 ${percent}，上涨 ${rising} 家，平盘 ${flat} 家，下跌 ${falling} 家`,
     unavailable: '暂无数据',
   },
   limitUpWaterfall: {

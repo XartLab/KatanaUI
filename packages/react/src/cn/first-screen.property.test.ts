@@ -47,49 +47,63 @@ describe('上涨占比三段几何', () => {
 
   it('任何一个家数取不到或为负：没有段、占比 null', () => {
     fc.assert(
-      fc.property(count, count, fc.constantFrom(null, undefined, Number.NaN, -1, { value: null, reason: 'x' }), (a, b, bad) => {
-        for (const counts of [
-          { rising: bad, flat: a, falling: b },
-          { rising: a, flat: bad, falling: b },
-          { rising: a, flat: b, falling: bad },
-        ]) {
-          const result = breadthSegments(counts)
-          expect(result.share).toBeNull()
-          expect(result.segments).toEqual([])
-        }
-      }),
+      fc.property(
+        count,
+        count,
+        fc.constantFrom(null, undefined, Number.NaN, -1, { value: null, reason: 'x' }),
+        (a, b, bad) => {
+          for (const counts of [
+            { rising: bad, flat: a, falling: b },
+            { rising: a, flat: bad, falling: b },
+            { rising: a, flat: b, falling: bad },
+          ]) {
+            const result = breadthSegments(counts)
+            expect(result.share).toBeNull()
+            expect(result.segments).toEqual([])
+          }
+        },
+      ),
       params,
     )
   })
 
   it('弧上的点都在半径 40 的圆上；半圆的点都不低于圆心（不画到下半圈）', () => {
     fc.assert(
-      fc.property(fc.double({ min: 0, max: 1, noNaN: true }), fc.constantFrom('half' as const, 'ring' as const), (t, shape) => {
-        const p = breadthPoint(t, shape)
-        expect(Math.abs(Math.hypot(p.x - 50, p.y - 50) - 40)).toBeLessThan(1e-9)
-        if (shape === 'half') expect(p.y).toBeLessThanOrEqual(50 + 1e-9)
-      }),
+      fc.property(
+        fc.double({ min: 0, max: 1, noNaN: true }),
+        fc.constantFrom('half' as const, 'ring' as const),
+        (t, shape) => {
+          const p = breadthPoint(t, shape)
+          expect(Math.abs(Math.hypot(p.x - 50, p.y - 50) - 40)).toBeLessThan(1e-9)
+          if (shape === 'half') expect(p.y).toBeLessThanOrEqual(50 + 1e-9)
+        },
+      ),
       params,
     )
   })
 
   it('缝从段里扣：段比两道缝还短就不画，否则画', () => {
     fc.assert(
-      fc.property(fc.double({ min: 0, max: 1, noNaN: true }), fc.double({ min: 0, max: 0.2, noNaN: true }), fc.double({ min: 0, max: 0.05, noNaN: true }), (from, len, gap) => {
-        const to = Math.min(1, from + len)
-        const d = breadthArc(from, to, 'half', gap)
-        if (to - from - 2 * gap <= 1e-6) expect(d).toBe('')
-        else expect(d.startsWith('M ')).toBe(true)
-      }),
+      fc.property(
+        fc.double({ min: 0, max: 1, noNaN: true }),
+        fc.double({ min: 0, max: 0.2, noNaN: true }),
+        fc.double({ min: 0, max: 0.05, noNaN: true }),
+        (from, len, gap) => {
+          const to = Math.min(1, from + len)
+          const d = breadthArc(from, to, 'half', gap)
+          if (to - from - 2 * gap <= 1e-6) expect(d).toBe('')
+          else expect(d.startsWith('M ')).toBe(true)
+        },
+      ),
       params,
     )
   })
 })
 
 // 交易时间里的随机时刻（含竞价与午休、个别越界）。
-const clock = fc.integer({ min: 9 * 60 + 10, max: 15 * 60 + 5 }).chain((m) =>
-  fc.integer({ min: 0, max: 59 }).map((s) => `${formatClock(m)}:${String(s).padStart(2, '0')}`),
-)
+const clock = fc
+  .integer({ min: 9 * 60 + 10, max: 15 * 60 + 5 })
+  .chain((m) => fc.integer({ min: 0, max: 59 }).map((s) => `${formatClock(m)}:${String(s).padStart(2, '0')}`))
 const eventArb: fc.Arbitrary<LimitUpEvent> = fc.record({
   code: fc.constantFrom('a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'),
   time: clock,
@@ -166,17 +180,24 @@ const sessionClock = fc.integer({ min: 9 * 60 + 36, max: 14 * 60 + 59 }).map(for
 describe('外推预测', () => {
   it('同时刻比法：预测 = 昨日全天 × 今 ÷ 昨同刻；对今日成交线性（乘 k 预测也乘 k）；比 = 1 时预测 = 昨日全天', () => {
     fc.assert(
-      fc.property(money, money, fc.double({ min: 0.05, max: 1, noNaN: true }), sessionClock, fc.double({ min: 0.1, max: 10, noNaN: true }), (today, total, part, time, k) => {
-        const same = total * part
-        const r = turnoverForecast({ today, yesterdaySameTime: same, yesterdayTotal: total, time })
-        expect(r.method).toBe('sameTime')
-        expect(Math.abs(r.forecast! - (total * today) / same) / r.forecast!).toBeLessThan(1e-9)
-        const scaled = turnoverForecast({ today: today * k, yesterdaySameTime: same, yesterdayTotal: total, time })
-        expect(Math.abs(scaled.forecast! - r.forecast! * k) / scaled.forecast!).toBeLessThan(1e-9)
-        expect(r.forecast!).toBeGreaterThanOrEqual(today * (1 - 1e-12))
-        const flat = turnoverForecast({ today: same, yesterdaySameTime: same, yesterdayTotal: total, time })
-        expect(Math.abs(flat.forecast! - total) / total).toBeLessThan(1e-9)
-      }),
+      fc.property(
+        money,
+        money,
+        fc.double({ min: 0.05, max: 1, noNaN: true }),
+        sessionClock,
+        fc.double({ min: 0.1, max: 10, noNaN: true }),
+        (today, total, part, time, k) => {
+          const same = total * part
+          const r = turnoverForecast({ today, yesterdaySameTime: same, yesterdayTotal: total, time })
+          expect(r.method).toBe('sameTime')
+          expect(Math.abs(r.forecast! - (total * today) / same) / r.forecast!).toBeLessThan(1e-9)
+          const scaled = turnoverForecast({ today: today * k, yesterdaySameTime: same, yesterdayTotal: total, time })
+          expect(Math.abs(scaled.forecast! - r.forecast! * k) / scaled.forecast!).toBeLessThan(1e-9)
+          expect(r.forecast!).toBeGreaterThanOrEqual(today * (1 - 1e-12))
+          const flat = turnoverForecast({ today: same, yesterdaySameTime: same, yesterdayTotal: total, time })
+          expect(Math.abs(flat.forecast! - total) / total).toBeLessThan(1e-9)
+        },
+      ),
       params,
     )
   })
@@ -190,7 +211,9 @@ describe('外推预测', () => {
         expect(Math.abs(r.forecast! - today / progress) / r.forecast!).toBeLessThan(1e-9)
         expect(r.forecast!).toBeGreaterThanOrEqual(today)
         expect(turnoverForecast({ today, time: '15:00' }).forecast).toBe(today)
-        expect(turnoverForecast({ today, time: '09:25', yesterdayTotal: today, yesterdaySameTime: today }).forecast).toBeNull()
+        expect(
+          turnoverForecast({ today, time: '09:25', yesterdayTotal: today, yesterdaySameTime: today }).forecast,
+        ).toBeNull()
       }),
       params,
     )
@@ -198,10 +221,14 @@ describe('外推预测', () => {
 
   it('进度随时刻不减，午休不走', () => {
     fc.assert(
-      fc.property(fc.integer({ min: 9 * 60, max: 15 * 60 + 30 }), fc.integer({ min: 9 * 60, max: 15 * 60 + 30 }), (a, b) => {
-        const [lo, hi] = a <= b ? [a, b] : [b, a]
-        expect(sessionProgress(formatClock(lo))!).toBeLessThanOrEqual(sessionProgress(formatClock(hi))!)
-      }),
+      fc.property(
+        fc.integer({ min: 9 * 60, max: 15 * 60 + 30 }),
+        fc.integer({ min: 9 * 60, max: 15 * 60 + 30 }),
+        (a, b) => {
+          const [lo, hi] = a <= b ? [a, b] : [b, a]
+          expect(sessionProgress(formatClock(lo))!).toBeLessThanOrEqual(sessionProgress(formatClock(hi))!)
+        },
+      ),
       params,
     )
     expect(sessionProgress('12:10')).toBe(0.5)
@@ -210,7 +237,9 @@ describe('外推预测', () => {
 
   it('今日取不到、昨同刻 > 昨全天：没有预测', () => {
     expect(turnoverForecast({ today: null, time: '10:00' }).forecast).toBeNull()
-    expect(turnoverForecast({ today: 5e11, yesterdaySameTime: 9e11, yesterdayTotal: 8e11, time: '10:00' }).forecast).toBeNull()
+    expect(
+      turnoverForecast({ today: 5e11, yesterdaySameTime: 9e11, yesterdayTotal: 8e11, time: '10:00' }).forecast,
+    ).toBeNull()
   })
 })
 
@@ -276,24 +305,36 @@ describe('五档划分', () => {
 
   it('分档单调：分数高的档不低于分数低的档', () => {
     fc.assert(
-      fc.property(tiersArb, fc.double({ min: 0, max: 100, noNaN: true }), fc.double({ min: 0, max: 100, noNaN: true }), (tiers, a, b) => {
-        const minOf = (s: number) => tiers.find((t) => t.key === auctionTierOf(s, tiers))?.min ?? -Infinity
-        const [lo, hi] = a <= b ? [a, b] : [b, a]
-        expect(minOf(hi)).toBeGreaterThanOrEqual(minOf(lo))
-      }),
+      fc.property(
+        tiersArb,
+        fc.double({ min: 0, max: 100, noNaN: true }),
+        fc.double({ min: 0, max: 100, noNaN: true }),
+        (tiers, a, b) => {
+          const minOf = (s: number) => tiers.find((t) => t.key === auctionTierOf(s, tiers))?.min ?? -Infinity
+          const [lo, hi] = a <= b ? [a, b] : [b, a]
+          expect(minOf(hi)).toBeGreaterThanOrEqual(minOf(lo))
+        },
+      ),
       params,
     )
   })
 
   it('计数是一个划分：各档加上没落档的 = 行数；按档筛出的行数 = 选中各档计数之和', () => {
     fc.assert(
-      fc.property(tiersArb, fc.array(fc.option(fc.double({ min: -20, max: 120, noNaN: true }), { nil: null }), { maxLength: 80 }), fc.subarray(['t0', 't1', 't2', 't3', 't4']), (tiers, scores, picked) => {
-        const tierOf = (s: number | null) => auctionTierOf(s, tiers)
-        const { counts, none } = auctionTierCounts(scores, tiers, tierOf)
-        expect(Object.values(counts).reduce((a, b) => a + b, 0) + none).toBe(scores.length)
-        const shown = filterByTier(scores, picked, tierOf)
-        expect(shown.length).toBe(picked.length === 0 ? scores.length : picked.reduce((sum, k) => sum + counts[k]!, 0))
-      }),
+      fc.property(
+        tiersArb,
+        fc.array(fc.option(fc.double({ min: -20, max: 120, noNaN: true }), { nil: null }), { maxLength: 80 }),
+        fc.subarray(['t0', 't1', 't2', 't3', 't4']),
+        (tiers, scores, picked) => {
+          const tierOf = (s: number | null) => auctionTierOf(s, tiers)
+          const { counts, none } = auctionTierCounts(scores, tiers, tierOf)
+          expect(Object.values(counts).reduce((a, b) => a + b, 0) + none).toBe(scores.length)
+          const shown = filterByTier(scores, picked, tierOf)
+          expect(shown.length).toBe(
+            picked.length === 0 ? scores.length : picked.reduce((sum, k) => sum + counts[k]!, 0),
+          )
+        },
+      ),
       params,
     )
   })

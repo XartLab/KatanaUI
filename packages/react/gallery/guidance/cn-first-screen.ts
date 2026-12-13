@@ -24,7 +24,10 @@ const cnFirstScreen: GuidanceMap = {
       '跟涨停时间线放在一起，activeMinute 交给上层持有：悬停瀑布的一根柱，时间线里同一分钟的站点就亮，反过来也一样。',
       '事件由调用方从涨停池拿：首封、炸板、回封各一条（回封写 seal）。',
     ],
-    avoid: ['看每只票几点封板用 LimitUpTimeline；看连板梯队用 LimitLadder。', '日以上的涨停家数走势用 IntradaySeries 或日序列图。'],
+    avoid: [
+      '看每只票几点封板用 LimitUpTimeline；看连板梯队用 LimitLadder。',
+      '日以上的涨停家数走势用 IntradaySeries 或日序列图。',
+    ],
     a11y: [
       '绘图区可聚焦（Tab 停一次），← → 一桶、Shift 三桶、Home / End、Esc；读屏名随选中的桶改成整句。',
       '下面一行读数是可见文字（output），不靠悬停窗。',
@@ -48,7 +51,9 @@ const cnFirstScreen: GuidanceMap = {
       '想按档分组而不是筛选，用 GroupedTable（groupBy 写 auctionTierOf）。',
     ],
     avoid: ['不要按档上红绿：分数不是涨跌。', '档位超过七档就不是药丸的活了，换成最低分滑块或排序。'],
-    a11y: ['就是 ChipGroup：每个药丸是 aria-pressed 的开关，方向键在药丸间走，Tab 只停一个；强度格 aria-hidden，档位在名字里。'],
+    a11y: [
+      '就是 ChipGroup：每个药丸是 aria-pressed 的开关，方向键在药丸间走，Tab 只停一个；强度格 aria-hidden，档位在名字里。',
+    ],
   },
 }
 
