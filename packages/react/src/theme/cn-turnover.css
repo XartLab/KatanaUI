@@ -71,5 +71,40 @@
 .k-cnturn-foot {
   flex: 1 0 100%;
   margin: 0;
-  color: var(--k-content-tertiary-foreground);
+  color: var(--k-content-secondary-foreground);
+}
+.k-cnturn-history {
+  flex: 1 0 100%;
+  min-width: 0;
+}
+.k-cnturn-plot {
+  cursor: crosshair;
+  touch-action: pan-y;
+  user-select: none;
+  color: var(--series-1);
+}
+.k-cnturn-plot svg {
+  display: block;
+  width: 100%;
+  height: 64px;
+  overflow: visible;
+}
+.k-cnturn-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--k-content-secondary-foreground);
+}
+.k-cnturn-controls button {
+  background: none;
+  border: none;
+  color: var(--k-content-primary-foreground);
+  font: inherit;
+  padding: var(--space-1);
+  cursor: pointer;
+}
+.k-cnturn-plot:focus-visible,
+.k-cnturn-controls button:focus-visible {
+  outline: 2px solid var(--focus-ring);
 }

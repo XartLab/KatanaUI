@@ -61,6 +61,21 @@ button.k-mink-card:focus-visible {
   width: 100%;
   height: auto;
 }
+.k-mink-chart[data-inline],
+.k-mink-none[data-inline] {
+  width: 100%;
+  height: 18px;
+  aspect-ratio: auto;
+}
+.k-mink-chart [data-ma='5'] {
+  stroke: var(--series-5);
+}
+.k-mink-chart [data-ma='10'] {
+  stroke: var(--series-6);
+}
+.k-mink-chart [data-ma='20'] {
+  stroke: var(--series-4);
+}
 .k-mink-candle line {
   stroke: var(--ink-300);
   stroke-width: 1;
@@ -91,6 +106,8 @@ button.k-mink-card:focus-visible {
 }
 .k-mink-foot {
   display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-1);
   align-items: baseline;
   justify-content: space-between;
 }

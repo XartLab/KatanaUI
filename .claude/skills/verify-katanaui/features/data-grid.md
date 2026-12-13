@@ -32,6 +32,8 @@
 - **Esc 退回。** 焦点在「撤单」钮上按 Esc：栏 `data-open="false"`，表头 `opacity` 回到 1，`document.activeElement` 是 `[data-slot="data-grid-body"]`。
 - **批量撤单。** 选两行点「撤单」：两行消失，选择空了，栏收起；表下出「复原」。
 - **表格 / 卡片切换（#435）。** 在 `#/mini-k-card-grid`，`section.getByTestId('mini-k-views')`（默认卡片视图，按涨跌幅降序）。点 `getByRole('button', { name: '表格' })`：出表头，行序跟卡片顺序一致；点一行「示例甲」：右边 `mini-k-views-detail` 出它的卡；再点「卡片」：那张卡 `aria-pressed="true"`、`aria-current="true"`，`backgroundColor` 跟没选的卡不同。点「降序」钮（`[data-slot="grid-cards-dir"]`）：卡片顺序倒过来，钮名变「升序」。
+- `#/mini-k-card-grid` 的示例甲有三条不同色的均线、底部量柱和 11 月 25 日的灰带。切到表格，日 K 列保留同一交易日和三条线，点图联动右侧详情。
+- `#/formula-panel` 搜「趋势」只剩两项，搜「rsi」选中波段公式，明细换成 RSI14 与涨幅。清空后选 MACD 金叉，核对 DIF 通过、量比失败、前日成交额缺数，阈值 0 仍显示。输入不存在的名称出现空态。
 - **证据。** `$KUI drive data-grid`：七步七张截图，`grid-priority-collapsed.aria.yml` 是收起时那张表的 ARIA 快照。
 
 ## Gotchas

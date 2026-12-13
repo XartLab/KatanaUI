@@ -38,18 +38,36 @@
 
 ### ThemeCardData
 
-题材：key、name、可选 limitUpCount / highestBoard / catalyst / catalystReason / amount，成员 members（成员可带 spark）。
+题材 key、name、members，可选 limitUpCount、highestBoard、catalyst、catalystReason、amount。firstBoardCount 和 brokenCount 单独传入，省略隐藏，null 写 —，零照写。
 
 | 属性 | 类型 | 默认 | 说明 |
 | --- | --- | --- | --- |
 | `key` * | `string` | — | Stable key of the theme. |
 | `name` * | `string` | — | Theme name. |
 | `limitUpCount` | `number \| null` | — | Number of limit-up stocks; counted from the members when omitted, null writes a dash. |
+| `firstBoardCount` | `number \| null` | — | First-board count. |
+| `brokenCount` | `number \| null` | — | Broken-board count, independent of the displayed members. |
 | `highestBoard` | `number \| null` | — | Highest board; taken from the members when omitted, and nothing is drawn below two boards. |
 | `catalyst` | `ThemeCatalyst \| null` | — | The catalyst line with its source; null or empty writes a dash. |
 | `catalystReason` | `string` | — | Why the catalyst is unavailable (shown on hover). |
 | `amount` | `number \| null` | — | Turnover value of the theme in CNY; draws an amount row with a bar when given, null writes a dash. |
 | `members` * | `readonly ThemeMember[]` | — | Member stocks in display order. |
+
+### ThemeMember
+
+成员可带 spark、time（首封）、lastSeal（末封）、openCount、sealAmount（元）和 reason。悬停或聚焦成员读详情，Enter 仍触发原选择按钮。
+
+| 属性 | 类型 | 默认 | 说明 |
+| --- | --- | --- | --- |
+| `code` * | `string` | — | Unique stock code. |
+| `name` * | `string` | — | Stock display name. |
+| `time` | `string \| null` | — | First seal time in HH:mm or HH:mm:ss format. |
+| `lastSeal` | `string \| null` | — | Last seal time, if known. |
+| `openCount` | `number \| null` | — | Number of breaks. |
+| `sealAmount` | `number \| null` | — | Outstanding limit-up bid amount in yuan. |
+| `reason` | `string \| null` | — | Full reason for the limit-up move. |
+| `streak` | `number \| StreakValue \| null` | — | Board count or streak details. |
+| `spark` | `readonly number[] \| null` | — | Intraday line of this member, oldest first; fewer than two points draws a dash. |
 
 ### amountBarPercent(amount, share)
 
@@ -72,9 +90,20 @@ export function ThemeCardUsage() {
         {
           key: 'robot',
           name: 'Robotics',
+          firstBoardCount: 1,
+          brokenCount: 0,
           catalyst: { text: 'New humanoid model announced', source: 'Exchange notice' },
           members: [
-            { code: '000001', name: 'Alpha', time: '10:14', streak: 1 },
+            {
+              code: '000001',
+              name: 'Alpha',
+              time: '10:14',
+              streak: 1,
+              lastSeal: '10:35',
+              openCount: 1,
+              sealAmount: 2e8,
+              reason: 'New order',
+            },
             { code: '000002', name: 'Beta', time: '10:34', streak: 2 },
           ],
         },

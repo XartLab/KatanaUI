@@ -1,5 +1,5 @@
 // 自动生成（scripts/api-report.mjs）：公开接口快照，不手改。接口变了跑 pnpm api 更新，并在 CHANGELOG 写给用户看的说明。
-import { AUCTION_CANCEL_CUTOFF, AUCTION_FROM, AUCTION_TO, AuctionBarLabels, AuctionPoint, AuctionStepLabels, AuctionStepPoint, AuctionSummary, AuctionTierLabels, BOARD_LIMIT_PERCENT, BoardKind, BoardMarkLabels, BreadthDialLabels, CN_AXIS_MINUTES, CN_LATE_FROM, CN_SESSIONS, CnAmountSize, CnAmountUnits, CnLabels, CnPhase, CnSessionKey, FlowRaceLabels, LIMIT_STATUS_ORDER, LimitStatusKey, LimitStatusLabels, LimitStatusValue, LimitUpWaterfallLabels, MiniKCardLabels, MoveFeedLabels, PulseLabels, RangeScrubberLabels, SEAT_TAG_KINDS, Seat, SeatSide, SeatTableLabels, SeatTag, SeatTagKind, SeatTagTable, SentimentLabels, SessionLabels, StreakLabels, StreakValue, ThemeCardLabels, ThresholdGapLabels, ThresholdGapState, TimelineLabels, TradingDatePickerLabels, TurnoverForecastLabels, VolumeBar, amountTone, auctionSteps, auctionSummary, auctionX, boardKindOf, cnAxisPosition, cnLabelsZh, cnPhaseOf, cnTradingMinutesBetween, formatClock, formatCnAmount, limitStatusText, limitStatusTone, normalizeLimitStatus, normalizeStreak, parseClock, priceDomain, rankSeats, sampleSteps, seatKindNet, seatNet, seatTagKinds, seatTagOf, seatTotal, stepPath, streakLevel, streakSortKey, streakText, thresholdGap, thresholdState, volumeBars } from "./_shared/format.js";
+import { AUCTION_CANCEL_CUTOFF, AUCTION_FROM, AUCTION_TO, AuctionBarLabels, AuctionPoint, AuctionStepLabels, AuctionStepPoint, AuctionSummary, AuctionTierLabels, BOARD_LIMIT_PERCENT, BoardKind, BoardMarkLabels, BreadthDialLabels, CN_AXIS_MINUTES, CN_LATE_FROM, CN_SESSIONS, CnAmountSize, CnAmountUnits, CnLabels, CnPhase, CnSessionKey, FlowRaceLabels, FormulaPanelLabels, LIMIT_STATUS_ORDER, LimitStatusKey, LimitStatusLabels, LimitStatusValue, LimitUpSealChartLabels, LimitUpWaterfallLabels, MiniKCardLabels, MoveFeedLabels, PulseLabels, RangeScrubberLabels, SEAT_TAG_KINDS, Seat, SeatSide, SeatTableLabels, SeatTag, SeatTagKind, SeatTagTable, SentimentLabels, SessionLabels, StreakLabels, StreakValue, ThemeCardLabels, ThresholdGapLabels, ThresholdGapState, TimelineLabels, TradingDatePickerLabels, TurnoverForecastLabels, VolumeBar, amountTone, auctionSteps, auctionSummary, auctionX, boardKindOf, cnAxisPosition, cnLabelsZh, cnPhaseOf, cnTradingMinutesBetween, formatClock, formatCnAmount, limitStatusText, limitStatusTone, normalizeLimitStatus, normalizeStreak, parseClock, priceDomain, rankSeats, sampleSteps, seatKindNet, seatNet, seatTagKinds, seatTagOf, seatTotal, stepPath, streakLevel, streakSortKey, streakText, thresholdGap, thresholdState, volumeBars } from "./_shared/format.js";
 import { ReactNode } from "react";
 import { DistributionBarsProps } from "./_shared/distribution-bars.js";
 import { ChartStatusProps } from "./_shared/series-geometry.js";
@@ -38,7 +38,7 @@ export declare function StreakBadge({ streak, form, labels, className }: StreakB
 type LimitStatusProps = {
   /**
    * The status key, or an object with the seal amount (yuan) and a reason; null status means unavailable.
-   * 状态，或带封单额（元）与原因的对象；status 为 null 是取不到。
+   * 状态由调用方给，limitDown 可给连续跌停天数 days，priedOpen 为翘板，stopped 为止跌。status 为 null 是取不到。
    */
   status: LimitStatusValue | null | undefined;
   /**
@@ -71,10 +71,21 @@ type BoardMarkProps = {
 };
 export declare function BoardMark({ kind, display, labels, className }: BoardMarkProps): import("react").JSX.Element | null;
 type ThemeMember = {
+  /** Unique stock code. */
   code: string;
+  /** Stock display name. */
   name: string;
-  /** 涨停（首次封板）时刻，「09:36」；取不到写 —。 */
+  /** First seal time in HH:mm or HH:mm:ss format. */
   time?: string | null;
+  /** Last seal time, if known. */
+  lastSeal?: string | null;
+  /** Number of breaks. Leave unknown counts unset. */
+  openCount?: number | null;
+  /** Outstanding limit-up bid amount in yuan. */
+  sealAmount?: number | null;
+  /** Full reason for the limit-up move. */
+  reason?: string | null;
+  /** Board count or streak details. */
   streak?: number | StreakValue | null;
   /**
    * Intraday line of this member, oldest first; fewer than two points draws a dash.
@@ -108,6 +119,10 @@ type ThemeCardData = {
    * 涨停家数；不给就数成员；null 写「—」。
    */
   limitUpCount?: number | null;
+  /** First-board count. Omit to hide or pass null for unknown. */
+  firstBoardCount?: number | null;
+  /** Broken-board count, independent of the displayed members. */
+  brokenCount?: number | null;
   /**
    * Highest board; taken from the members when omitted, and nothing is drawn below two boards.
    * 最高几板；不给就取成员里的最高板；两板以下不画胶囊。
@@ -450,6 +465,23 @@ type LimitUpWaterfallProps = ChartStatusProps & {
   className?: string;
 };
 export declare function LimitUpWaterfall({ events, activeMinute, onActiveMinuteChange, now, height, labels, loading, loadingText, emptyText, emptyDescription, error, className }: LimitUpWaterfallProps): import("react").JSX.Element;
+type LimitUpSealRow = Omit<ThemeMember, 'spark'> & {
+  /** Seal status at the cutoff time, or null if unknown. */
+  status: 'sealed' | 'broken' | null;
+  /** Theme shown in the stock details. */
+  theme?: string;
+};
+type LimitUpSealChartProps = {
+  /** One entry per stock in display order, with first and last seal times. */
+  rows: readonly LimitUpSealRow[];
+  /** Cutoff time in HH:mm format. Defaults to the closing bell. */
+  now?: string;
+  /** Text pack. Defaults to Simplified Chinese. */
+  labels?: LimitUpSealChartLabels;
+  /** Extra class names. */
+  className?: string;
+};
+export declare function LimitUpSealChart({ rows, now, labels, className }: LimitUpSealChartProps): import("react").JSX.Element;
 type ForecastMethod = 'sameTime' | 'elapsed' | 'closed';
 type TurnoverForecastInput = {
   /**
@@ -494,7 +526,23 @@ type TurnoverForecastResult = {
 export declare function sessionProgress(time: string | null | undefined): number | null;
 /** 算预测。今日成交额取不到就全是 null。纯函数。 */
 export declare function turnoverForecast(input: TurnoverForecastInput): TurnoverForecastResult;
-type TurnoverForecastProps = TurnoverForecastInput & {
+type TurnoverForecastPoint = {
+  /** Trading time from 09:30 to 15:00, excluding lunch. */
+  time: string;
+  /** Cumulative turnover in yuan at this time. */
+  today: number | null;
+  /** External full-day forecast in yuan. A null value breaks the curve. */
+  forecast: number | null;
+  /** Cumulative turnover at the same time yesterday, in yuan. */
+  yesterdaySameTime?: number | null;
+  /** Model description or reason for a missing forecast. */
+  note?: string;
+};
+type TurnoverForecastProps = Omit<TurnoverForecastInput, 'today'> & {
+  /** Cumulative turnover in yuan when no series is provided. */
+  today?: TurnoverForecastInput['today'];
+  /** External snapshots. Empty or missing values never trigger local extrapolation. */
+  series?: readonly TurnoverForecastPoint[];
   /**
    * Text pack; the Simplified Chinese default is used when omitted.
    * 文案；不传用简体中文默认。
@@ -503,7 +551,7 @@ type TurnoverForecastProps = TurnoverForecastInput & {
   /** Extra class names. */
   className?: string;
 };
-export declare function TurnoverForecast({ labels, className, ...input }: TurnoverForecastProps): import("react").JSX.Element;
+export declare function TurnoverForecast({ labels, className, series, today: total, yesterdayTotal, ...input }: TurnoverForecastProps): import("react").JSX.Element;
 /** 一档：key、名字、下限（分数 ≥ min 落进这一档）。从高到低排；最后一档的下限可以写 -Infinity 兜底。 */
 type AuctionTier = {
   key: string;
@@ -1051,7 +1099,9 @@ type Candle = {
   low: number;
   /** Closing price. */
   close: number;
-  /** Date or time of the candle, for readers only. */
+  /** Optional traded volume. */
+  volume?: number | null;
+  /** Date or time, matched exactly against hitTime. */
   time?: string;
 };
 /** 丢掉有取不到的数、或最高价低于最低价的蜡烛。 */
@@ -1076,10 +1126,11 @@ type CandleShape = {
  * 蜡烛排进 width × height 的框：等宽等距，实体宽占一格的 (1 − gap)，价格落到纵轴。
  * 蜡烛太多时每格不到 1 个单位也照排（实体最窄 0.5）。
  */
-export declare function candleShapes(candles: readonly Candle[], width: number, height: number, gap?: number): {
+type CandleGeometry = {
   domain: [number, number];
   shapes: CandleShape[];
-} | null;
+};
+export declare function candleShapes(candles: readonly Candle[], width: number, height: number, gap?: number): CandleGeometry | null;
 /** 最后一根相对前一根收盘的涨跌幅（百分数）；不够两根或前收为 0 返回 null。 */
 export declare function lastChange(candles: readonly Candle[]): number | null;
 /** 一行放几只：只认 2、3、4，别的取最近的合法值。 */
@@ -1093,6 +1144,8 @@ type MiniKItem = {
   name: string;
   /** Recent candles from oldest to newest; none writes a no-candles line. */
   candles: readonly Candle[];
+  /** Highlight the candle whose time matches this screening date exactly. */
+  hitTime?: string;
   /** Latest price; the last close when omitted. */
   price?: number | null;
   /** Change in percent; computed from the last two closes when omitted. */
@@ -1104,6 +1157,10 @@ type MiniKCardGridProps = {
    * 选出来的票，按显示次序。
    */
   items: readonly MiniKItem[];
+  /** Overlay 5, 10 and 20 period moving averages on each card. */
+  movingAverages?: boolean;
+  /** Show volume bars below prices when positive volume is available. */
+  volume?: boolean;
   /**
    * Cards per row: 2, 3 or 4; 3 by default. The grid falls back to fewer columns when the container is too narrow.
    * 一行几只：2、3 或 4，默认 3；容器太窄时自动退成更少的列。
@@ -1141,7 +1198,72 @@ type MiniKCardGridProps = {
   /** Extra class names. */
   className?: string;
 };
-export declare function MiniKCardGrid({ items, columns, onSelect, digits, labels, selected, activeCode, className }: MiniKCardGridProps): import("react").JSX.Element;
+type MiniKlineProps = {
+  /** Candles ordered from oldest to newest. */
+  candles: readonly Candle[];
+  /** Exact candle time to highlight as the screening date. */
+  hitTime?: string;
+  /** Overlay 5, 10 and 20 period moving averages. */
+  movingAverages?: boolean;
+  /** Show volume bars below prices. */
+  volume?: boolean;
+  /** Use a fixed height for inline table cells. */
+  inline?: boolean;
+  /** Chart and screening date labels, in Simplified Chinese by default. */
+  labels?: MiniKCardLabels;
+};
+export declare function MiniKline(props: MiniKlineProps): import("react").JSX.Element;
+export declare function MiniKCardGrid({ items, columns, movingAverages, volume, onSelect, digits, labels, selected, activeCode, className }: MiniKCardGridProps): import("react").JSX.Element;
+type FormulaCondition = {
+  /** Condition name. */
+  name: string;
+  /** Observed value, formatted text with units, or null when missing. */
+  actual: number | string | null;
+  /** Comparison operator as displayed. */
+  operator: string;
+  /** Target value or formatted text with units. */
+  threshold: number | string | null;
+  /** Caller-supplied result, distinguishing missing data from failure. */
+  status: 'pass' | 'fail' | 'missing';
+};
+type FormulaItem = {
+  /** Unique identifier across all groups. */
+  id: string;
+  /** Searchable display name. */
+  name: string;
+  /** Searchable group name. */
+  group: string;
+  /** Number of matching stocks, or null when unavailable. */
+  count: number | null;
+  /** Change in match count since the previous day. */
+  delta: number | null;
+  /** Historical counts from oldest to newest, with nulls for gaps. */
+  trend: readonly (number | null)[];
+  /** Description shown for the selected formula. */
+  description?: string;
+  /** Evaluated conditions in display order. */
+  conditions: readonly FormulaCondition[];
+};
+type FormulaPanelProps = {
+  /** Formulas grouped in order of first appearance. */
+  items: readonly FormulaItem[];
+  /** Selected formula ID, preserved when filtering the list. */
+  value: string | null;
+  /** Called with the newly selected formula ID. */
+  onValueChange: (id: string) => void;
+  /** Panel and condition labels, in Simplified Chinese by default. */
+  labels?: FormulaPanelLabels;
+  /** Extra class names. */
+  className?: string;
+};
+type FormulaConditionsProps = {
+  /** Conditions to display, including actual and threshold values. */
+  conditions: readonly FormulaCondition[];
+  /** Condition labels, in Simplified Chinese by default. */
+  labels?: FormulaPanelLabels;
+};
+export declare function FormulaConditions({ conditions, labels }: FormulaConditionsProps): import("react").JSX.Element;
+export declare function FormulaPanel({ items, value, onValueChange, labels, className }: FormulaPanelProps): import("react").JSX.Element;
 /** 异动类型的色调：涨 / 跌 / 量 / 板。涨跌跟 data-updown，量是中性强调，板是警示色。 */
 type MoveTone = 'up' | 'down' | 'volume' | 'board';
 /** 随包认识的异动类型与它们的色调；类型名（key）是稳定标识，写什么字由 labels.types 给。调用方也可以传自己的类型表。 */
@@ -1569,4 +1691,4 @@ type IntradaySeriesProps = {
   className?: string;
 };
 export declare function IntradaySeries({ series, label, auction, gapMinutes, height, formatLeft, formatRight, labels: labelsProp, className }: IntradaySeriesProps): import("react").JSX.Element;
-export { AUCTION_CANCEL_CUTOFF, AUCTION_FROM, AUCTION_TO, type AuctionBarCellProps, type AuctionBarLabels, type AuctionBarShares, type AuctionPoint, type AuctionStepLabels, type AuctionStepPoint, type AuctionStepProps, type AuctionStepSparkProps, type AuctionSummary, type AuctionTier, type AuctionTierFilterProps, type AuctionTierLabels, BOARD_LIMIT_PERCENT, type BoardKind, type BoardMarkLabels, type BoardMarkProps, type BreadthCounts, type BreadthDialLabels, type BreadthDialProps, type BreadthKey, type BreadthSegment, type BreadthShape, CN_AXIS_MINUTES, CN_LATE_FROM, CN_SESSIONS, type Candle, type CandleShape, type CnAmountSize, type CnAmountUnits, type CnLabels, type CnPhase, type CnSessionKey, type CnValue, type FlowLine, type FlowPoint, type FlowRaceLabels, type FlowRaceProps, type FlowSeries, type ForecastMethod, type IntradayPlotPoint, type IntradayPoint, type IntradaySeriesItem, type IntradaySeriesLabels, type IntradaySeriesProps, LIMIT_STATUS_ORDER, type LevelShares, type LimitStatusKey, type LimitStatusLabels, type LimitStatusProps, type LimitStatusValue, type LimitUpEvent, type LimitUpEventKind, type LimitUpTimelineProps, type LimitUpWaterfallLabels, type LimitUpWaterfallProps, type MarketPulseCounts, type MarketPulseProps, type MarketPulseReadings, type MiniKCardGridProps, type MiniKCardLabels, type MiniKItem, type MoveFeedLabels, type MoveFeedProps, type MoveItem, type MoveTone, type MoveTypeDef, type PulseLabels, type RangeScrubberLabels, type RangeScrubberProps, SEAT_TAG_KINDS, type ScrubBar, type ScrubPoint, type Seat, type SeatSide, type SeatTableLabels, type SeatTableProps, type SeatTag, type SeatTagKind, type SeatTagTable, type SentimentGaugeProps, type SentimentLabels, type SentimentLevel, type SentimentPastDay, type SentimentReadout, type SentimentStats, type SessionLabels, type SnakeRow, type StreakBadgeProps, type StreakLabels, type StreakValue, type ThemeCardData, type ThemeCardLabels, type ThemeCardProps, type ThemeCardsProps, type ThemeCatalyst, type ThemeMember, type ThresholdGapLabels, type ThresholdGapProps, type ThresholdGapState, type TimelineItem, type TimelineLabels, type TimelineOrder, type TimelineStation, type TradingCalendar, type TradingDatePickerLabels, type TradingDatePickerProps, type TradingRange, type TurnoverForecastInput, type TurnoverForecastLabels, type TurnoverForecastProps, type TurnoverForecastResult, type VolumeBar, type Waterfall, type WaterfallBucket, amountTone, auctionSteps, auctionSummary, auctionX, boardKindOf, cnAxisPosition, cnLabelsZh, cnPhaseOf, cnTradingMinutesBetween, formatClock, formatCnAmount, limitStatusText, limitStatusTone, normalizeLimitStatus, normalizeStreak, parseClock, priceDomain, rankSeats, sampleSteps, seatKindNet, seatNet, seatTagKinds, seatTagOf, seatTotal, stepPath, streakLevel, streakSortKey, streakText, thresholdGap, thresholdState, volumeBars };
+export { AUCTION_CANCEL_CUTOFF, AUCTION_FROM, AUCTION_TO, type AuctionBarCellProps, type AuctionBarLabels, type AuctionBarShares, type AuctionPoint, type AuctionStepLabels, type AuctionStepPoint, type AuctionStepProps, type AuctionStepSparkProps, type AuctionSummary, type AuctionTier, type AuctionTierFilterProps, type AuctionTierLabels, BOARD_LIMIT_PERCENT, type BoardKind, type BoardMarkLabels, type BoardMarkProps, type BreadthCounts, type BreadthDialLabels, type BreadthDialProps, type BreadthKey, type BreadthSegment, type BreadthShape, CN_AXIS_MINUTES, CN_LATE_FROM, CN_SESSIONS, type Candle, type CandleShape, type CnAmountSize, type CnAmountUnits, type CnLabels, type CnPhase, type CnSessionKey, type CnValue, type FlowLine, type FlowPoint, type FlowRaceLabels, type FlowRaceProps, type FlowSeries, type ForecastMethod, type FormulaCondition, type FormulaConditionsProps, type FormulaItem, type FormulaPanelLabels, type FormulaPanelProps, type IntradayPlotPoint, type IntradayPoint, type IntradaySeriesItem, type IntradaySeriesLabels, type IntradaySeriesProps, LIMIT_STATUS_ORDER, type LevelShares, type LimitStatusKey, type LimitStatusLabels, type LimitStatusProps, type LimitStatusValue, type LimitUpEvent, type LimitUpEventKind, type LimitUpSealChartLabels, type LimitUpSealChartProps, type LimitUpSealRow, type LimitUpTimelineProps, type LimitUpWaterfallLabels, type LimitUpWaterfallProps, type MarketPulseCounts, type MarketPulseProps, type MarketPulseReadings, type MiniKCardGridProps, type MiniKCardLabels, type MiniKItem, type MiniKlineProps, type MoveFeedLabels, type MoveFeedProps, type MoveItem, type MoveTone, type MoveTypeDef, type PulseLabels, type RangeScrubberLabels, type RangeScrubberProps, SEAT_TAG_KINDS, type ScrubBar, type ScrubPoint, type Seat, type SeatSide, type SeatTableLabels, type SeatTableProps, type SeatTag, type SeatTagKind, type SeatTagTable, type SentimentGaugeProps, type SentimentLabels, type SentimentLevel, type SentimentPastDay, type SentimentReadout, type SentimentStats, type SessionLabels, type SnakeRow, type StreakBadgeProps, type StreakLabels, type StreakValue, type ThemeCardData, type ThemeCardLabels, type ThemeCardProps, type ThemeCardsProps, type ThemeCatalyst, type ThemeMember, type ThresholdGapLabels, type ThresholdGapProps, type ThresholdGapState, type TimelineItem, type TimelineLabels, type TimelineOrder, type TimelineStation, type TradingCalendar, type TradingDatePickerLabels, type TradingDatePickerProps, type TradingRange, type TurnoverForecastInput, type TurnoverForecastLabels, type TurnoverForecastPoint, type TurnoverForecastProps, type TurnoverForecastResult, type VolumeBar, type Waterfall, type WaterfallBucket, amountTone, auctionSteps, auctionSummary, auctionX, boardKindOf, cnAxisPosition, cnLabelsZh, cnPhaseOf, cnTradingMinutesBetween, formatClock, formatCnAmount, limitStatusText, limitStatusTone, normalizeLimitStatus, normalizeStreak, parseClock, priceDomain, rankSeats, sampleSteps, seatKindNet, seatNet, seatTagKinds, seatTagOf, seatTotal, stepPath, streakLevel, streakSortKey, streakText, thresholdGap, thresholdState, volumeBars };

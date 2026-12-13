@@ -142,6 +142,12 @@
 .k-ladder-row:not([data-status='sealed']) .k-symbol-mark {
   opacity: 0.55;
 }
+.k-ladder[data-direction='down'] .k-ladder-row[data-status='down'] .k-ladder-symbol {
+  color: var(--k-content-primary-foreground);
+}
+.k-ladder[data-direction='down'] .k-ladder-row[data-status='down'] .k-symbol-mark {
+  opacity: 1;
+}
 .k-ladder-name {
   display: flex;
   align-items: center;
@@ -149,11 +155,10 @@
   min-width: 0;
 }
 .k-ladder-symbol {
+  min-width: 6ch;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-.k-ladder-symbol {
   font-variant-numeric: tabular-nums;
 }
 .k-ladder-sub {
@@ -184,11 +189,11 @@
   color: var(--k-content-secondary-foreground);
   background: var(--alpha-white-5);
 }
-.k-ladder-status[data-status='sealed'] {
+.k-ladder-status:is([data-status='sealed'], [data-status='stopped']) {
   color: var(--pnl-up);
   background: color-mix(in srgb, var(--pnl-up) 12%, transparent);
 }
-.k-ladder-status[data-status='broken'] {
+.k-ladder-status:is([data-status='broken'], [data-status='priedOpen']) {
   color: var(--k-status-warn-foreground);
   background: color-mix(in srgb, var(--k-status-warn-foreground) 12%, transparent);
 }
@@ -209,7 +214,7 @@
   color: var(--k-content-body-foreground);
 }
 /* 选中行的 6.5% 白叠上胶囊 12% 的涨跌色底，涨跌色字只剩 3.9:1（console，axe #190）：选中行里胶囊的字往 primary 混 25%，仍是红 / 绿，≥4.6:1。 */
-.k-ladder-row.is-selected .k-ladder-status[data-status='sealed'] {
+.k-ladder-row.is-selected .k-ladder-status:is([data-status='sealed'], [data-status='stopped']) {
   color: color-mix(in srgb, var(--pnl-up) 75%, var(--k-content-primary-foreground));
 }
 .k-ladder-row.is-selected .k-ladder-status[data-status='down'] {

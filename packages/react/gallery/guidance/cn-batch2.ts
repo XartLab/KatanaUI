@@ -65,6 +65,7 @@ const cnBatch2: GuidanceMap = {
     aliases: ['选股结果', '小K线卡片', 'Screener cards', 'Mini candlestick grid'],
     use: [
       '选股结果一屏扫一眼走势：一行 2 / 3 / 4 只，每张卡一个小 K 线加最新价与涨跌幅。',
+      '卡片和表格的 MiniKline 都可开 movingAverages 与 volume。MA5、MA10、MA20 按有效收盘价滚动，量柱按最大成交量缩放，灰带标记 hitTime 对应的交易日。',
       '点卡片联动个股页或大图（给 onSelect）。',
       '要表格和卡片两种看法时不单摆它：放进 DataGrid 的 renderCards（#435），表头右端切视图；排序、筛选、选择两边同一份，卡片视图的排序在视图条上（列下拉 + 升降钮）。',
       '选中卡（selected）铺「可选」的选中底，打开的那张（activeCode）左边 2px 一级字色线，跟表格打开的行同一个做法；切视图、换顺序都不加过渡。',
@@ -76,6 +77,15 @@ const cnBatch2: GuidanceMap = {
       '给了 onSelect 卡片是 button，可 Tab、Enter；读屏名写名称、代码与涨跌幅。给了 selected 卡片带 aria-pressed，打开的那张 aria-current。',
       'K 线是 role="img"，读屏名写根数；涨跌幅是带正负号的文字，不只靠颜色。',
     ],
+  },
+  'formula-panel': {
+    aliases: ['公式搜索', '为什么命中', 'FormulaConditions'],
+    use: [
+      '按名称或组名筛选。命中数、增减与走势来自同一条公式。',
+      '在选股结果的展开行单用 FormulaConditions，实际值和阈值的单位由调用方写入。',
+    ],
+    avoid: ['判定用调用方给的 status。不要用四舍五入后的展示值重新判断。'],
+    a11y: ['搜索框有读屏名，列表用方向键移动、空格选择。', '条件名是行标题，通过、失败、缺数均有文字。'],
   },
   'move-feed': {
     aliases: ['异动', '盘口异动', '异动流', 'Intraday alerts feed', 'Tape'],

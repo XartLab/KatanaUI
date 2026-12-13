@@ -18,10 +18,13 @@ export type StreakLabels = {
   unavailable: string
 }
 
-export type LimitStatusKey = 'sealed' | 'broken' | 'resealed' | 'limitDown' | 'oneWord' | 'auctionLimit'
+type OriginalLimitStatus = 'sealed' | 'broken' | 'resealed' | 'limitDown' | 'oneWord' | 'auctionLimit'
+export type LimitStatusKey = OriginalLimitStatus | 'priedOpen' | 'stopped'
 
 export type LimitStatusLabels = {
-  status: Record<LimitStatusKey, string>
+  status: Record<OriginalLimitStatus, string> & Partial<Record<'priedOpen' | 'stopped', string>>
+  /** 连续跌停天数大于 1 时的文字。 */
+  consecutiveDown?: (days: number) => string
   /** 封单额文字，例「封单 3.20亿」；amount 是已经写好的金额。 */
   sealAmount: (amount: string) => string
   unavailable: string
@@ -78,6 +81,9 @@ export type PulseLabels = {
 }
 
 export type ThemeCardLabels = {
+  firstBoardCount?: (count: number | string) => string
+  brokenCount?: (count: number | string) => string
+  memberDetail?: (first: string, last: string, opens: string, amount: string, reason: string) => string
   limitUpCount: (count: number) => string
   highestBoard: (boards: number) => string
   /** 卡脚，例「查看 6 只涨停」。 */
@@ -200,10 +206,11 @@ export type FlowRaceLabels = {
 
 export type MiniKCardLabels = {
   region: string
-  /** 一张卡的读屏名，例「机器人 600000，涨 3.21%」。 */
-  card: (name: string, code: string, change: string) => string
+  /** 读屏名按可见文字顺序包含名称、代码、无数据提示、价格和涨跌幅。 */
+  card: (name: string, code: string, change: string, price?: string, emptyText?: string) => string
   /** K 线图的读屏名，例「最近 30 根日 K」。 */
   chart: (count: number) => string
+  hit?: (time: string) => string
   noCandles: string
   empty: string
   unavailable: string
@@ -296,6 +303,10 @@ export type LimitUpWaterfallLabels = {
 
 /** 预测成交读数（#434）。 */
 export type TurnoverForecastLabels = {
+  external?: string
+  history?: string
+  latest?: string
+  versusTotal?: string
   region: string
   today: string
   forecast: string
@@ -320,7 +331,39 @@ export type AuctionTierLabels = {
   level: (level: number, of: number) => string
 }
 
+const formulaPanel = {
+  search: '搜索公式或分组',
+  list: '选股公式',
+  empty: '暂无公式',
+  noMatch: '没有匹配的公式',
+  count: '命中数',
+  delta: '较前日',
+  condition: '条件',
+  actual: '实际值',
+  operator: '比较符',
+  threshold: '阈值',
+  result: '结果',
+  pass: '通过',
+  fail: '失败',
+  missing: '缺数',
+  noConditions: '暂无条件明细',
+}
+export type FormulaPanelLabels = typeof formulaPanel
+
+export type LimitUpSealChartLabels = {
+  region: string
+  empty: string
+  sealed: string
+  reopened: string
+  broken: string
+  missing: string
+  memberDetail?: ThemeCardLabels['memberDetail']
+  streak?: StreakLabels
+}
+
 export type CnLabels = {
+  formulaPanel?: FormulaPanelLabels
+  limitUpSealChart?: LimitUpSealChartLabels
   streak: StreakLabels
   limitStatus: LimitStatusLabels
   board: BoardMarkLabels
@@ -347,7 +390,16 @@ const NUMERALS = ['零', '一', '二', '三', '四', '五', '六', '七', '八',
 const numeral = (n: number) => (Number.isInteger(n) && n >= 0 && n <= 10 ? NUMERALS[n]! : String(n))
 
 /** 简体中文默认文案。整份换掉就是别的语言；换一段就只换那一件的字。 */
-export const cnLabelsZh: CnLabels = {
+export const cnLabelsZh: CnLabels & Required<Pick<CnLabels, 'formulaPanel' | 'limitUpSealChart'>> = {
+  formulaPanel,
+  limitUpSealChart: {
+    region: '逐股封板时段',
+    empty: '暂无封板数据',
+    sealed: '封住',
+    reopened: '开过',
+    broken: '炸板',
+    missing: '缺数据',
+  },
   streak: {
     first: '首板',
     boards: (boards) => `${boards}板`,
@@ -361,9 +413,12 @@ export const cnLabelsZh: CnLabels = {
       broken: '炸板',
       resealed: '回封',
       limitDown: '跌停',
+      priedOpen: '翘板',
+      stopped: '止跌',
       oneWord: '一字',
       auctionLimit: '竞价涨停',
     },
+    consecutiveDown: (days) => `${days} 连跌`,
     sealAmount: (amount) => `封单 ${amount}`,
     unavailable: '涨停状态取不到',
   },
@@ -403,6 +458,10 @@ export const cnLabelsZh: CnLabels = {
     distributionTotals: { up: '涨', muted: '平', down: '跌' },
   },
   themeCard: {
+    firstBoardCount: (n) => `首板 ${n} 家`,
+    brokenCount: (n) => `炸板 ${n} 家`,
+    memberDetail: (first, last, opens, amount, reason) =>
+      `首封 ${first} · 末封 ${last}\n开板 ${opens} 次 · 封单额 ${amount}\n原因 ${reason}`,
     limitUpCount: (count) => `${count}涨停`,
     highestBoard: (boards) => `${boards}板`,
     viewAll: (count) => `查看 ${count} 只涨停`,
@@ -488,8 +547,10 @@ export const cnLabelsZh: CnLabels = {
   },
   miniK: {
     region: '选股结果',
-    card: (name, code, change) => `${name} ${code}，${change}`,
+    card: (name, code, change, price, emptyText) =>
+      `${name} ${code} ${emptyText ? `${emptyText} ` : ''}${price ? `${price} ` : ''}${change}`,
     chart: (count) => `最近 ${count} 根 K 线`,
+    hit: (time) => `命中日 ${time}`,
     noCandles: '暂无 K 线',
     empty: '暂无选股结果',
     unavailable: '暂无数据',
@@ -561,6 +622,10 @@ export const cnLabelsZh: CnLabels = {
     empty: '暂无涨停',
   },
   turnoverForecast: {
+    external: '外部预测',
+    history: '预测成交历史',
+    latest: '回到最新',
+    versusTotal: '预测较昨日全天',
     region: '两市成交额',
     today: '两市成交',
     forecast: '预测全天',

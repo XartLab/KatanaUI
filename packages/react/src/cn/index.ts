@@ -20,6 +20,8 @@ export type {
   BoardMarkLabels,
   CnLabels,
   LimitStatusKey,
+  FormulaPanelLabels,
+  LimitUpSealChartLabels,
   LimitStatusLabels,
   PulseLabels,
   SentimentLabels,
@@ -101,6 +103,7 @@ export {
   type WaterfallBucket,
 } from './limit-up-waterfall-model.ts'
 export { LimitUpWaterfall, type LimitUpWaterfallProps } from './limit-up-waterfall.tsx'
+export { LimitUpSealChart, type LimitUpSealChartProps, type LimitUpSealRow } from './limit-up-seal-chart.tsx'
 export {
   sessionProgress,
   turnoverForecast,
@@ -108,7 +111,7 @@ export {
   type TurnoverForecastResult,
   type TurnoverForecastInput,
 } from './turnover-forecast-model.ts'
-export { TurnoverForecast, type TurnoverForecastProps } from './turnover-forecast.tsx'
+export { TurnoverForecast, type TurnoverForecastProps, type TurnoverForecastPoint } from './turnover-forecast.tsx'
 export {
   auctionTierCounts,
   auctionTierLevel,
@@ -222,7 +225,21 @@ export {
   type Candle,
   type CandleShape,
 } from './mini-k-model.ts'
-export { MiniKCardGrid, type MiniKCardGridProps, type MiniKItem } from './mini-k-card-grid.tsx'
+export {
+  MiniKCardGrid,
+  MiniKline,
+  type MiniKlineProps,
+  type MiniKCardGridProps,
+  type MiniKItem,
+} from './mini-k-card-grid.tsx'
+export {
+  FormulaPanel,
+  FormulaConditions,
+  type FormulaCondition,
+  type FormulaConditionsProps,
+  type FormulaItem,
+  type FormulaPanelProps,
+} from './formula-panel.tsx'
 export {
   MOVE_TYPE_TONES,
   clockText,

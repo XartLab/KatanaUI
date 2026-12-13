@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vite-plus/test'
-import { boardKindOf, limitStatusText, streakSortKey, streakText } from './badge-model.ts'
+import { boardKindOf, limitStatusText, normalizeLimitStatus, streakSortKey, streakText } from './badge-model.ts'
 import { BoardMark } from './board-mark.tsx'
 import { cnLabelsZh, type CnLabels } from './labels.ts'
 import { LimitStatus } from './limit-status.tsx'
@@ -66,6 +66,20 @@ describe('LimitStatus', () => {
     expect(withAmount).toContain('title="封单 3.20亿"')
     expect(html({ status: 'broken', sealAmount: 3.2e8 })).not.toContain('k-cn-limit-amount')
     expect(limitStatusText({ status: 'sealed', sealAmount: 3.2e8 }, cnLabelsZh.limitStatus)).toBe('封板 3.20亿')
+  })
+
+  it('连跌天数只用于跌停，翘板与止跌不带封单额，胶囊与复制文字一致', () => {
+    for (const [status, text] of [
+      ['limitDown', '3 连跌'],
+      ['priedOpen', '翘板'],
+      ['stopped', '止跌'],
+    ] as const) {
+      const value = { status, days: 3, sealAmount: status === 'limitDown' ? null : 5e8 }
+      expect(limitStatusText(value, cnLabelsZh.limitStatus)).toBe(text)
+      expect(limitStatusText(normalizeLimitStatus(value), cnLabelsZh.limitStatus)).toBe(text)
+      expect(renderToStaticMarkup(<LimitStatus status={value} />)).toContain(`>${text}</span>`)
+    }
+    expect(limitStatusText({ status: 'limitDown', days: 1 }, cnLabelsZh.limitStatus)).toBe('跌停')
   })
 
   it('取不到写「—」，原因放 title', () => {

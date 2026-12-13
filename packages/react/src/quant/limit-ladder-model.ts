@@ -20,21 +20,50 @@ export type LadderBreadth = {
 }
 
 export function ladderBreadth(levels: readonly LadderLevel[]): LadderBreadth {
-  const sealedAt = new Map<number, number>()
-  for (const level of levels) {
-    if (!Number.isInteger(level.board) || level.board < 1) continue
-    const n = level.items.filter((item) => item.status === 'sealed').length
-    sealedAt.set(level.board, (sealedAt.get(level.board) ?? 0) + n)
-  }
-  const boards = [...sealedAt].filter(([, n]) => n > 0).map(([board]) => board)
-  const height = boards.length > 0 ? Math.max(...boards) : null
+  let firstBoard = 0
   let twoPlus = 0
-  for (const [board, n] of sealedAt) if (board >= 2) twoPlus += n
-  let completeness: number | null = null
-  if (height !== null && height >= 3) {
-    let filled = 0
-    for (let board = 2; board <= height; board++) if ((sealedAt.get(board) ?? 0) > 0) filled += 1
-    completeness = filled / (height - 1)
+  let height: number | null = null
+  const filled = new Set<number>()
+  for (const { board, items } of levels) {
+    if (!Number.isInteger(board) || board < 1) continue
+    for (const item of items) {
+      if (item.status !== 'sealed') continue
+      if (board > (height ?? 0)) height = board
+      if (board === 1) firstBoard++
+      else {
+        twoPlus++
+        filled.add(board)
+      }
+    }
   }
-  return { firstBoard: sealedAt.get(1) ?? 0, twoPlus, height, completeness }
+  const completeness = height !== null && height >= 3 ? filled.size / (height - 1) : null
+  return { firstBoard, twoPlus, height, completeness }
+}
+
+export type LadderDownSummary = {
+  down: number
+  highest: number | null
+  opened: number
+  priedOpen: number
+  stopped: number
+}
+
+/** 跌停池只计仍在跌停的票。撬开过按只数计，翘板、止跌由调用方另标。 */
+export function ladderDownSummary(levels: readonly LadderLevel[]): LadderDownSummary {
+  let down = 0
+  let highest: number | null = null
+  let opened = 0
+  let priedOpen = 0
+  let stopped = 0
+  for (const { board, items } of levels) {
+    for (const item of items) {
+      if (item.status === 'down') {
+        down++
+        if (Number.isInteger(board) && board > (highest ?? 0)) highest = board
+        if ((item.opens ?? 0) > 0) opened++
+      } else if (item.status === 'priedOpen') priedOpen++
+      else if (item.status === 'stopped') stopped++
+    }
+  }
+  return { down, highest, opened, priedOpen, stopped }
 }

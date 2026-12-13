@@ -7,6 +7,23 @@ import { freezeMotion, resumeMotion, stepMotion, toGsap, type MotionTokenName } 
 import { formatPrice } from '@katana-ui/react/quant/format'
 import { Watchlist } from '@katana-ui/react/quotes'
 import { DataGrid, type GridColumn } from '@katana-ui/react/blocks'
+import { LimitLadder, type LimitLadderProps, type LimitLadderLabels } from '@katana-ui/react/quant'
+import { TurnoverForecast, type TurnoverForecastInput } from '@katana-ui/react/cn'
+
+type LadderWrapper = LimitLadderProps & { title: string }
+export function ladder({ title, ...props }: LadderWrapper) {
+  return (
+    <section aria-label={title}>
+      <LimitLadder {...props} />
+    </section>
+  )
+}
+declare const upLabels: LimitLadderLabels
+export const up = <LimitLadder levels={[]} labels={upLabels} />
+// @ts-expect-error 跌停方向需要独立的汇总与状态文案
+export const down = <LimitLadder direction="down" levels={[]} labels={upLabels} />
+declare const input: TurnoverForecastInput
+export const forecast = <TurnoverForecast {...input} />
 
 const row: QuoteRow = { id: 'btc', symbol: 'BTCUSDT', last: 97000.5, change: 120, changePct: 0.12 }
 // @ts-expect-error 行情行少了 changePct

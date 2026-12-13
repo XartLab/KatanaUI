@@ -9,6 +9,11 @@
 
 ### Added
 
+- **A 股选股。** `MiniKline` 与 `MiniKCardGrid` 共用 MA5/10/20、成交量柱和命中日标记。`FormulaPanel` 支持按组和名称搜索，`FormulaConditions` 可单独展示实际值、比较符、阈值和通过、失败、缺数三种结果。
+- **A 股复盘。** `LimitUpSealChart` 逐股展示折叠午休的封板时段。`ThemeCard` 可传首板与炸板家数，悬停或聚焦成员可读详情。`TurnoverForecast` 可传 `series` 拖动回看预测与昨日基准，省略时沿用原外推算法。
+- **梯队与跌停状态。** `LimitLadder` 的 `history.firstBoard` 传首板家数，`history.completeness` 传 0–1 比例。`direction="down"` 配 `DownLadderLabels` 展示连跌层级和 `ladderDownSummary` 汇总。`LimitStatus` 支持连续跌停、翘板和止跌。
+- **Breaking**　`LadderStatus` 和 `LimitStatusKey` 的穷举映射需补上 `priedOpen`（翘板）和 `stopped`（止跌）。`LimitLadderProps` 现在按方向区分文案，原先用 `interface Props extends LimitLadderProps` 的包装组件请改用 `type Props = LimitLadderProps & { ... }`。
+
 - **`NewsFeed` 标的胶囊带现在的涨跌幅。** `symbols[].change`（百分数，调用方给）：`symbolStyle="chips"` 时代码后写 `+3.47%` 这样的带符号两位小数，红绿只给这个真实涨跌；`null` 写「—」；默认的叠放徽标不写字，涨跌幅进读屏名与悬停。不给 `change` 时样子不变。
 
 - **A 股首屏与竞价件（#434）：上涨占比表盘 `BreadthDial`、涨停瀑布图 `LimitUpWaterfall`、预测成交读数 `TurnoverForecast`、竞价评分分档 `AuctionTierFilter`，都从 `@katana-ui/react/cn` 出。** `BreadthDial` 把上涨、平盘、下跌三段铺满半圆或整环，中间写上涨占比；`LimitUpWaterfall` 按分钟累计在板家数，封板往上、炸板往下落，`activeMinute` 跟 `LimitUpTimeline`（新加的同名 prop 与 `onActiveMinuteChange`）联动高亮同一分钟；`TurnoverForecast` 写两市成交额对昨日同一时刻的比与全天预测（有昨日数按同时刻比外推，没有退到按时间比例，件上写明用的哪种）；`AuctionTierFilter` 是按调用方给的档位与分数分档的药丸，配纯函数 `auctionTierOf`、`auctionTierCounts`、`filterByTier`。另有纯函数 `breadthSegments`、`limitUpWaterfall`、`turnoverForecast`、`sampleSteps`，口径都有性质测试。

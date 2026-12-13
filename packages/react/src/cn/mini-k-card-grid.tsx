@@ -2,7 +2,15 @@
 import type { CSSProperties } from 'react'
 import { cn } from '../lib/cn.ts'
 import { cnLabelsZh, type MiniKCardLabels } from './labels.ts'
-import { candleShapes, changeText, gridColumns, lastChange, validCandles, type Candle } from './mini-k-model.ts'
+import {
+  averagePoints,
+  candleShapes,
+  changeText,
+  gridColumns,
+  lastChange,
+  validCandles,
+  type Candle,
+} from './mini-k-model.ts'
 import { DASH } from './value.ts'
 
 // 选股结果卡片网格（#110，信息结构取自复盘吧的选股结果）：一行 2 / 3 / 4 只，每张卡是名称与代码、一个小 K 线、最新价与涨跌幅。
@@ -16,6 +24,8 @@ export type MiniKItem = {
   name: string
   /** Recent candles from oldest to newest; none writes a no-candles line. */
   candles: readonly Candle[]
+  /** Highlight the candle whose time matches this screening date exactly. */
+  hitTime?: string
   /** Latest price; the last close when omitted. */
   price?: number | null
   /** Change in percent; computed from the last two closes when omitted. */
@@ -28,6 +38,10 @@ export type MiniKCardGridProps = {
    * 选出来的票，按显示次序。
    */
   items: readonly MiniKItem[]
+  /** Overlay 5, 10 and 20 period moving averages on each card. */
+  movingAverages?: boolean
+  /** Show volume bars below prices when positive volume is available. */
+  volume?: boolean
   /**
    * Cards per row: 2, 3 or 4; 3 by default. The grid falls back to fewer columns when the container is too narrow.
    * 一行几只：2、3 或 4，默认 3；容器太窄时自动退成更少的列。
@@ -65,29 +79,97 @@ export type MiniKCardGridProps = {
 const W = 120
 const H = 56
 
-function MiniK({ candles, labels }: { candles: readonly Candle[]; labels: MiniKCardLabels }) {
-  const geometry = candleShapes(candles, W, H)
+export type MiniKlineProps = {
+  /** Candles ordered from oldest to newest. */
+  candles: readonly Candle[]
+  /** Exact candle time to highlight as the screening date. */
+  hitTime?: string
+  /** Overlay 5, 10 and 20 period moving averages. */
+  movingAverages?: boolean
+  /** Show volume bars below prices. */
+  volume?: boolean
+  /** Use a fixed height for inline table cells. */
+  inline?: boolean
+  /** Chart and screening date labels, in Simplified Chinese by default. */
+  labels?: MiniKCardLabels
+}
+
+export function MiniKline(props: MiniKlineProps) {
+  return <MiniK {...props} candles={validCandles(props.candles)} />
+}
+
+function MiniK({ candles, labels = cnLabelsZh.miniK, hitTime, movingAverages, volume, inline }: MiniKlineProps) {
+  let peak = 0
+  if (volume) {
+    for (const { volume: value } of candles) {
+      if (value != null && Number.isFinite(value) && value > peak) peak = value
+    }
+  }
+  const height = peak ? H - 14 : H
+  const geometry = candleShapes(candles, W, height)
   if (geometry === null) {
     return (
-      <p className="k-mink-none" data-slot="mini-k-none">
+      <span className="k-mink-none" data-inline={inline || undefined} data-slot="mini-k-none">
         {labels.noCandles}
-      </p>
+      </span>
     )
   }
+  const hit = hitTime ? candles.findIndex((c) => c.time === hitTime) : -1
+  const slot = W / candles.length
   return (
     <svg
       className="k-mink-chart"
       data-slot="mini-k-chart"
+      data-inline={inline || undefined}
+      preserveAspectRatio={inline ? 'none' : undefined}
       viewBox={`0 0 ${W} ${H}`}
       role="img"
-      aria-label={labels.chart(candles.length)}
+      aria-label={
+        hit < 0 ? labels.chart(candles.length) : `${labels.chart(candles.length)} ${labels.hit?.(hitTime!) ?? hitTime}`
+      }
     >
-      {geometry.shapes.map((shape, index) => (
-        <g key={index} className="k-mink-candle" data-tone={shape.tone}>
-          <line x1={shape.wickX} x2={shape.wickX} y1={shape.wickTop} y2={shape.wickBottom} />
-          <rect x={shape.bodyX} y={shape.bodyTop} width={shape.bodyWidth} height={shape.bodyHeight} />
-        </g>
-      ))}
+      {hit >= 0 && (
+        <rect
+          data-slot="mini-k-hit"
+          x={hit * slot}
+          width={slot}
+          height={H}
+          fill="var(--k-selectable-bold-background)"
+        />
+      )}
+      {geometry.shapes.map((shape, index) => {
+        const value = candles[index]!.volume
+        const bar = peak && value != null && Number.isFinite(value) && value > 0 ? 12 * (value / peak) : 0
+        return (
+          <g key={index} className="k-mink-candle" data-tone={shape.tone}>
+            <line x1={shape.wickX} x2={shape.wickX} y1={shape.wickTop} y2={shape.wickBottom} />
+            <rect x={shape.bodyX} y={shape.bodyTop} width={shape.bodyWidth} height={shape.bodyHeight} />
+            {bar > 0 && (
+              <rect
+                data-slot="mini-k-volume"
+                x={shape.bodyX}
+                y={H - bar}
+                width={shape.bodyWidth}
+                height={bar}
+                opacity={0.7}
+              />
+            )}
+          </g>
+        )
+      })}
+      {movingAverages &&
+        ([5, 10, 20] as const).map(
+          (period) =>
+            candles.length > period && (
+              <polyline
+                key={period}
+                data-ma={period}
+                points={averagePoints(candles, geometry, height, period)}
+                fill="none"
+                vectorEffect="non-scaling-stroke"
+              />
+            ),
+        )}
     </svg>
   )
 }
@@ -95,6 +177,8 @@ function MiniK({ candles, labels }: { candles: readonly Candle[]; labels: MiniKC
 export function MiniKCardGrid({
   items,
   columns = 3,
+  movingAverages,
+  volume,
   onSelect,
   digits = 2,
   labels = cnLabelsZh.miniK,
@@ -123,25 +207,41 @@ export function MiniKCardGrid({
         const candles = validCandles(item.candles)
         const change = item.change === undefined ? lastChange(candles) : item.change
         const price = item.price === undefined ? (candles[candles.length - 1]?.close ?? null) : item.price
+        const priceText = price === null || !Number.isFinite(price) ? DASH : price.toFixed(digits)
+        const changeLabel = changeText(change)
         const tone = change === null || change === 0 ? 'flat' : change > 0 ? 'up' : 'down'
         const body = (
           <>
             <span className="k-mink-head">
-              <span className="k-mink-name">{item.name}</span>
+              <span className="k-mink-name" title={item.name}>
+                {item.name}
+              </span>{' '}
               <span className="k-mink-code">{item.code}</span>
-            </span>
-            <MiniK candles={candles} labels={labels} />
+            </span>{' '}
+            <MiniK
+              candles={candles}
+              labels={labels}
+              hitTime={item.hitTime}
+              movingAverages={movingAverages}
+              volume={volume}
+            />{' '}
             <span className="k-mink-foot">
               <span className="k-mink-price" data-slot="mini-k-price">
-                {price === null || !Number.isFinite(price) ? DASH : price.toFixed(digits)}
-              </span>
+                {priceText}
+              </span>{' '}
               <span className="k-mink-change" data-slot="mini-k-change">
-                {changeText(change)}
+                {changeLabel}
               </span>
             </span>
           </>
         )
-        const aria = labels.card(item.name, item.code, changeText(change))
+        const aria = labels.card(
+          item.name,
+          item.code,
+          changeLabel,
+          priceText,
+          candles.length ? undefined : labels.noCandles,
+        )
         const isSelected = selectedSet.has(item.code)
         const isActive = activeCode === item.code
         return (
@@ -156,6 +256,11 @@ export function MiniKCardGrid({
                 data-selected={isSelected || undefined}
                 data-active={isActive || undefined}
                 aria-label={aria}
+                aria-description={
+                  item.hitTime && candles.some((c) => c.time === item.hitTime)
+                    ? (labels.hit?.(item.hitTime) ?? item.hitTime)
+                    : undefined
+                }
                 aria-pressed={selected === undefined ? undefined : isSelected}
                 aria-current={isActive || undefined}
                 onClick={(event) =>

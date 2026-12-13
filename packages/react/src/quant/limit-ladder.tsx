@@ -10,7 +10,7 @@ import { SymbolMark } from '../quotes/symbol-mark.tsx'
 import { ChangeText } from '../quotes/change-text.tsx'
 import { CompactValue } from '../quotes/cell-type.tsx'
 import { historyPercentile } from '../cn/sentiment-levels.ts'
-import { ladderBreadth } from './limit-ladder-model.ts'
+import { ladderBreadth, ladderDownSummary, type LadderDownSummary } from './limit-ladder-model.ts'
 
 // 连板天梯（#12）：顶上一行汇总读数，下面按板位从高到低分层，层头写板位、只数与晋级率，层里列个股；炸板、跌停、没涨停的票文字淡显、状态胶囊保持全亮。
 // 画法参照 KATANAview 的「涨停梯队」（分组列表 + 晋级条 + 状态标签，用户在看板截图里看过），只取结构与版式，实现在这里重写。
@@ -22,7 +22,18 @@ import { ladderBreadth } from './limit-ladder-model.ts'
 // 封单额（#92）：按 locale 缩写（zh-CN 是 万 / 亿，en-US 是 K / M / B）；中文缩写自带量级，不再挂币种（用户 2026-11-18 定），
 // 只有非中文时才把 labels.sealUnit 写成次要色小字（跟 DataGrid 的单位同一份，quotes/cell-type.tsx）；行高照旧 30。
 
-export type LadderStatus = 'sealed' | 'broken' | 'down' | 'none'
+export type LadderDirection = 'up' | 'down'
+type BoardStatus = 'sealed' | 'broken' | 'down' | 'none'
+export type LadderStatus = BoardStatus | 'priedOpen' | 'stopped'
+
+/** 不含今天，各项独立取有效样本。晋级率为百分数，完整度直接传 ladderBreadth 的比例。 */
+export type LadderHistory = {
+  highest?: readonly number[]
+  twoPlus?: readonly number[]
+  promoteRate?: readonly number[]
+  firstBoard?: readonly (number | null)[]
+  completeness?: readonly (number | null)[]
+}
 
 export type LadderItem = {
   code: string
@@ -42,7 +53,7 @@ export type LadderItem = {
 }
 
 export type LadderLevel = {
-  /** 板位：几连板。 */
+  /** 涨停方向为板位，跌停方向为调用方给的连续跌停天数。 */
   board: number
   /** 晋级 [已晋级只数, 候选只数]：昨天低一档的票里今天封到这一档的。不给就不画晋级率。 */
   promoted?: [number, number]
@@ -56,7 +67,7 @@ export type LimitLadderLabels = {
   promoted: (done: number, total: number) => string
   /** 层头的只数文字，例「3 只」。 */
   count: (n: number) => string
-  status: Record<LadderStatus, string>
+  status: Record<BoardStatus, string> & Partial<Record<'priedOpen' | 'stopped', string>>
   columns: { name: string; change: string; firstSeal: string; sealAmount: string; opens: string; industry: string }
   /** 封单额后的单位小字（「CNY」）；locale 是中文（万 / 亿）时不写，中文缩写自带量级。省略不写单位。 */
   sealUnit?: string
@@ -83,9 +94,18 @@ export type LimitLadderLabels = {
   rowMenu?: string
 }
 
-export type LimitLadderProps = {
+export type DownLadderLabels = Omit<LimitLadderLabels, 'summary' | 'promoted' | 'status'> & {
+  status: Record<LadderStatus, string>
+  summary: Record<keyof LadderDownSummary, string>
+  /** 首跌的层头文字。不给就按数字与 board 单位显示。 */
+  firstDown?: string
+}
+
+export type LimitLadderProps = (
+  | { direction?: 'up'; labels: LimitLadderLabels }
+  | { direction: 'down'; labels: DownLadderLabels }
+) & {
   levels: readonly LadderLevel[]
-  labels: LimitLadderLabels
   /** 选中的个股代码。 */
   selected?: string | null
   onSelect?: (item: LadderItem) => void
@@ -99,11 +119,9 @@ export type LimitLadderProps = {
    */
   loading?: boolean
   /**
-   * Past daily values for the historical percentile marks (#433, oldest first, today excluded): highest board, two-board-and-up count, overall promotion rate in percent.
-   * Each summary figure with at least 20 past days gets a small P-mark (share of past days at or below today).
-   * 历史分位：往日的最高板、2 板以上只数、整体晋级率（百分数），从旧到新、不含今天；样本够 20 天的那项读数旁写「P87」（往日里 ≤ 今天的天数占比）。
+   * 涨停五项各满 20 个往日有效值才显示分位，含并列（≤ 今天）。完整度用 0–1，晋级率用 0–100。
    */
-  history?: { highest?: readonly number[]; twoPlus?: readonly number[]; promoteRate?: readonly number[] }
+  history?: LadderHistory
   /** Text next to the loading marker. 加载标记旁的字。 */
   loadingText?: string
   /** Error: wins over loading and empty; title, description, raw error and retry. 出错：盖住加载与空。 */
@@ -127,7 +145,7 @@ function LadderRow({
   locale,
 }: {
   item: LadderItem
-  labels: LimitLadderLabels
+  labels: LimitLadderLabels | DownLadderLabels
   locale?: string
   selected: boolean
   tabbable: boolean
@@ -170,7 +188,9 @@ function LadderRow({
       <span className="k-ladder-name">
         <SymbolMark symbol={item.code} name={item.name} src={item.logo} size="sm" />
         <span className="k-ladder-symbol">{item.code}</span>
-        <span className="k-ladder-sub">{item.name}</span>
+        <span className="k-ladder-sub" title={item.name}>
+          {item.name}
+        </span>
       </span>
       <ChangeText className="k-ladder-num" value={item.change} flash />
       <span className="k-ladder-num">{item.firstSeal ?? DASH}</span>
@@ -189,7 +209,7 @@ function LadderRow({
       <span className="k-ladder-num">{item.opens ?? DASH}</span>
       <span className="k-ladder-industry">{item.industry ?? DASH}</span>
       <span className="k-ladder-status" data-status={item.status}>
-        {labels.status[item.status]}
+        {labels.status[item.status] ?? DASH}
       </span>
       {rowActions && <RowActions items={rowActions(item)} label={labels.rowActions ?? 'Row actions'} pointerOnly />}
     </div>
@@ -215,7 +235,52 @@ function PromoteText({ done, total, labels }: { done: number; total: number; lab
   )
 }
 
+type Reading = { key: string; name: string; text: string; value: number; samples?: readonly (number | null)[] }
+
+function downReadings(levels: readonly LadderLevel[], labels: DownLadderLabels): Reading[] {
+  const counts = ladderDownSummary(levels)
+  return (Object.keys(counts) as (keyof LadderDownSummary)[]).map((key) => ({
+    key,
+    name: labels.summary[key],
+    text: String(counts[key] ?? DASH),
+    value: counts[key] ?? NaN,
+  }))
+}
+
+function upReadings(sorted: readonly LadderLevel[], labels: LimitLadderLabels, history?: LadderHistory): Reading[] {
+  const breadth = ladderBreadth(sorted)
+  const sealed = breadth.firstBoard + breadth.twoPlus
+  let candidates = 0
+  let advanced = 0
+  for (const { promoted } of sorted) {
+    if (!promoted) continue
+    advanced += promoted[0]
+    candidates += promoted[1]
+  }
+  const values = {
+    highest: sorted[0]?.board,
+    promoteRate: candidates > 0 ? Math.round((advanced / candidates) * 100) : null,
+    firstBoard: breadth.firstBoard,
+    twoPlus: breadth.twoPlus,
+    completeness: breadth.completeness,
+  }
+  const readings: Reading[] = [{ key: 'sealed', name: labels.summary.sealed, text: String(sealed), value: sealed }]
+  for (const key of Object.keys(values) as (keyof LadderHistory)[]) {
+    const name = labels.summary[key]
+    if (name === undefined || (!name && key !== 'highest' && key !== 'promoteRate')) continue
+    const value = values[key] ?? NaN
+    let text = DASH
+    if (Number.isFinite(value)) {
+      text =
+        key === 'completeness' ? `${Math.round(value * 100)}%` : key === 'promoteRate' ? `${value}%` : String(value)
+    }
+    readings.push({ key, name, text, value, samples: history?.[key] })
+  }
+  return readings
+}
+
 export function LimitLadder({
+  direction,
   levels,
   labels,
   selected = null,
@@ -261,12 +326,6 @@ export function LimitLadder({
       }
     : undefined
 
-  const sealed = rows.filter((item) => item.status === 'sealed').length
-  const highest = sorted[0]?.board
-  const candidates = sorted.reduce((sum, level) => sum + (level.promoted?.[1] ?? 0), 0)
-  const advanced = sorted.reduce((sum, level) => sum + (level.promoted?.[0] ?? 0), 0)
-  const ratePct = candidates > 0 ? Math.round((advanced / candidates) * 100) : null
-
   // 三种状态（#294）：出错、加载时列表的位置换成一个 160px 的框盖状态层（同山脊图、斜率图没有定高时的框）；空照旧写 labels.empty。
   const status = chartStatus({ loading, loadingText, error }, true)
   if (status.covered) {
@@ -287,62 +346,14 @@ export function LimitLadder({
     )
   }
 
-  const breadth = ladderBreadth(sorted)
-  const summary: { key: string; name: string; text: string; value: number; samples?: readonly number[] }[] = [
-    { key: 'sealed', name: labels.summary.sealed, text: String(sealed), value: sealed },
-    {
-      key: 'highest',
-      name: labels.summary.highest,
-      text: highest === undefined ? DASH : String(highest),
-      value: highest ?? NaN,
-      samples: history?.highest,
-    },
-    {
-      key: 'promoteRate',
-      name: labels.summary.promoteRate,
-      text: ratePct === null ? DASH : `${ratePct}%`,
-      value: ratePct ?? NaN,
-      samples: history?.promoteRate,
-    },
-    ...(labels.summary.firstBoard
-      ? [
-          {
-            key: 'firstBoard',
-            name: labels.summary.firstBoard,
-            text: String(breadth.firstBoard),
-            value: breadth.firstBoard,
-          },
-        ]
-      : []),
-    ...(labels.summary.twoPlus
-      ? [
-          {
-            key: 'twoPlus',
-            name: labels.summary.twoPlus,
-            text: String(breadth.twoPlus),
-            value: breadth.twoPlus,
-            samples: history?.twoPlus,
-          },
-        ]
-      : []),
-    ...(labels.summary.completeness
-      ? [
-          {
-            key: 'completeness',
-            name: labels.summary.completeness,
-            text: breadth.completeness === null ? DASH : `${Math.round(breadth.completeness * 100)}%`,
-            value: breadth.completeness === null ? NaN : Math.round(breadth.completeness * 100),
-          },
-        ]
-      : []),
-  ]
+  const summary = direction === 'down' ? downReadings(sorted, labels) : upReadings(sorted, labels, history)
 
   return (
-    <div ref={root} className={cn('k-ladder', className)} data-slot="limit-ladder">
+    <div ref={root} className={cn('k-ladder', className)} data-slot="limit-ladder" data-direction={direction ?? 'up'}>
       <dl className="k-ladder-summary" data-slot="ladder-summary">
         {summary.map(({ key, name, text, value, samples }) => {
           const p = samples ? historyPercentile(value, samples) : null
-          const n = samples?.filter((v) => Number.isFinite(v)).length ?? 0
+          const n = samples?.filter(Number.isFinite).length ?? 0
           return (
             <div key={key} className="k-ladder-read" data-key={key}>
               <dt>{name}</dt>
@@ -378,6 +389,7 @@ export function LimitLadder({
           {sorted.map((level) => {
             const headId = `${uid}-${level.board}`
             const [done, total] = level.promoted ?? [0, 0]
+            const firstDown = direction === 'down' && level.board === 1 && labels.firstDown
             return (
               <div
                 key={level.board}
@@ -388,11 +400,13 @@ export function LimitLadder({
               >
                 <div className="k-ladder-head" id={headId} data-slot="ladder-head">
                   <span className="k-ladder-board" data-slot="ladder-board">
-                    {level.board}
+                    {firstDown || level.board}
                   </span>
-                  <span className="k-ladder-unit">{labels.board}</span>
+                  {!firstDown && <span className="k-ladder-unit">{labels.board}</span>}
                   <span className="k-ladder-count">{labels.count(level.items.length)}</span>
-                  {level.promoted ? <PromoteText done={done} total={total} labels={labels} /> : null}
+                  {direction !== 'down' && level.promoted ? (
+                    <PromoteText done={done} total={total} labels={labels} />
+                  ) : null}
                 </div>
                 {level.items.map((item) => (
                   <LadderRow
@@ -404,7 +418,9 @@ export function LimitLadder({
                     onSelect={onSelect}
                     rowActions={rowActions}
                     entering={entering.has(item.code)}
-                    moved={!entering.has(item.code) && tiered.has(`${item.code}@${level.board}`)}
+                    moved={
+                      direction !== 'down' && !entering.has(item.code) && tiered.has(`${item.code}@${level.board}`)
+                    }
                     locale={locale}
                   />
                 ))}

@@ -12,13 +12,26 @@ today、yesterdaySameTime、yesterdayTotal（元）、time（「10:42」）、mi
 
 | 属性 | 类型 | 默认 | 说明 |
 | --- | --- | --- | --- |
-| `today` * | `number \| null \| undefined` | — | Turnover of both markets so far today, in yuan. |
+| `time` | `string \| null` | — | The current time ("10:42"); without it only the same-time ratio can be used. |
 | `yesterdaySameTime` | `number \| null` | — | Turnover of both markets at the same time yesterday, in yuan. |
 | `yesterdayTotal` | `number \| null` | — | Turnover of both markets for the whole of yesterday, in yuan. |
-| `time` | `string \| null` | — | The current time ("10:42"); without it only the same-time ratio can be used. |
 | `minElapsed` | `number` | — | Trading minutes that must have passed before any projection (same-time or elapsed) is given; 5 by default. |
+| `today` | `TurnoverForecastInput['today']` | — | Cumulative turnover in yuan when no series is provided. |
+| `series` | `readonly TurnoverForecastPoint[]` | — | External snapshots. |
 | `labels` | `TurnoverForecastLabels` | `cnLabelsZh.turnoverForecast` | Text pack; the Simplified Chinese default is used when omitted. |
 | `className` | `string` | — | Extra class names. |
+
+### TurnoverForecastPoint
+
+series 每点给 time、today、forecast，可带 yesterdaySameTime 和 note。只读交易时段内快照，按时间排序，同刻取最后一条。昨日全天 yesterdayTotal 画成水平虚线。
+
+| 属性 | 类型 | 默认 | 说明 |
+| --- | --- | --- | --- |
+| `time` * | `string` | — | Trading time from 09:30 to 15:00, excluding lunch. |
+| `today` * | `number \| null` | — | Cumulative turnover in yuan at this time. |
+| `forecast` * | `number \| null` | — | External full-day forecast in yuan. |
+| `yesterdaySameTime` | `number \| null` | — | Cumulative turnover at the same time yesterday, in yuan. |
+| `note` | `string` | — | Model description or reason for a missing forecast. |
 
 ### turnoverForecast(input)
 
@@ -35,12 +48,22 @@ today、yesterdaySameTime、yesterdayTotal（元）、time（「10:42」）、mi
 import { TurnoverForecast } from '@katana-ui/react/cn'
 
 export function TurnoverForecastUsage() {
-  return <TurnoverForecast today={6.42e11} yesterdaySameTime={5.81e11} yesterdayTotal={1.186e12} time="10:42" />
+  return (
+    <TurnoverForecast
+      yesterdayTotal={1.186e12}
+      series={[
+        { time: '09:31', today: 1e10, forecast: null, note: '样本不足' },
+        { time: '10:42', today: 6.42e11, yesterdaySameTime: 5.81e11, forecast: 1.31e12 },
+        { time: '11:30', today: 7e11, forecast: 1.28e12 },
+      ]}
+    />
+  )
 }
 ```
 
 ## States
 
+- 传 series 后只读外部预测。空数组或预测缺失写 —，null 断线。拖动锁定时刻，追加数据仍停在原时刻。双击或点回到最新恢复跟随。
 - 没有昨日数：时间比法，脚注写「按时间比例外推（早盘偏高）」；不到 5 个交易分钟不外推。
 - 开盘前：没有预测，写「—」；比与差照算（昨同刻是 0 时比写「—」）。
 - 昨日同一时刻比昨日全天还大（数据错了）：不外推。
@@ -59,3 +82,9 @@ TurnoverForecast
   预测全天（数 · 昨日全天 · 进度条）
   脚注（外推方法 · 截至时刻）
 ```
+
+## Keyboard
+
+- `← / →`：前后一个快照，按住 Shift 走三个
+- `Home`：最早快照
+- `End / Esc`：回到最新

@@ -4,12 +4,16 @@
 // A 股件按 A 股的涨跌约定截：根上 data-updown="cn"（红涨绿跌），这个文件跑完还原。
 import { afterAll, beforeAll, describe, expect, test } from 'vite-plus/test'
 import { page, userEvent } from 'vite-plus/test/browser'
+import { useState } from 'react'
+import { TurnoverForecast } from '../src/cn/turnover-forecast.tsx'
 import {
   AuctionTierFilterDemo,
   BreadthDialDemo,
   LimitUpWaterfallDemo,
+  LimitUpSealChartDemo,
   TurnoverForecastDemo,
 } from '../gallery/pages/cn-first-screen.tsx'
+import { ThemeCardDemo } from '../gallery/pages/cn.tsx'
 import { ThemeCard } from '../src/cn/theme-card.tsx'
 import { mount } from './render.tsx'
 import { settled } from './settle.ts'
@@ -17,6 +21,8 @@ import { settled } from './settle.ts'
 const items: Record<string, React.ReactNode> = {
   'breadth-dial': <BreadthDialDemo />,
   'limit-up-waterfall': <LimitUpWaterfallDemo />,
+  'limit-up-seal-chart': <LimitUpSealChartDemo />,
+  'theme-card': <ThemeCardDemo />,
   'turnover-forecast': <TurnoverForecastDemo />,
   'auction-tier-filter': <AuctionTierFilterDemo />,
 }
@@ -29,6 +35,35 @@ afterAll(() => {
 })
 
 describe('看得见的结果', () => {
+  test('预测成交移出锁定点后能悬停，退出回看后放行 Escape', async () => {
+    const series = ['10:00', '11:00', '14:00'].map((time) => ({ time, today: 1e11, forecast: 2e11 }))
+    function Rolling() {
+      const [offset, setOffset] = useState(0)
+      return (
+        <div style={{ width: 420 }}>
+          <TurnoverForecast series={series.slice(offset)} />
+          <button onClick={() => setOffset(1)}>滚动</button>
+        </div>
+      )
+    }
+    const frame = await mount(<Rolling />)
+    const slider = frame.querySelector<HTMLElement>('[role="slider"]')!
+    slider.focus()
+    await userEvent.keyboard('{Home}')
+    expect(slider.getAttribute('aria-valuetext')).toContain('10:00')
+    await userEvent.click(page.getByRole('button', { name: '滚动' }))
+    expect(slider.getAttribute('aria-valuetext')).toContain('14:00')
+    slider.dispatchEvent(
+      new PointerEvent('pointermove', { bubbles: true, clientX: slider.getBoundingClientRect().left }),
+    )
+    await expect.poll(() => slider.getAttribute('aria-valuetext')).toContain('11:00')
+    const escape = () =>
+      slider.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }))
+    expect(escape()).toBe(false)
+    await expect.poll(() => slider.getAttribute('aria-valuetext')).toContain('14:00')
+    expect(escape()).toBe(true)
+  })
+
   test('表盘三段：主题里解析出的描边颜色两两不同，且都不是透明', async () => {
     await page.viewport(960, 900)
     await mount(<BreadthDialDemo />, 'graphite')

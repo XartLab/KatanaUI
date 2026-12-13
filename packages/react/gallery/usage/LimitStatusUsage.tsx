@@ -6,6 +6,9 @@ export function LimitStatusUsage() {
     <>
       <LimitStatus status="broken" />
       <LimitStatus status={{ status: 'sealed', sealAmount: 3.2e8 }} />
+      <LimitStatus status={{ status: 'limitDown', days: 3 }} />
+      <LimitStatus status="priedOpen" />
+      <LimitStatus status="stopped" />
     </>
   )
 }

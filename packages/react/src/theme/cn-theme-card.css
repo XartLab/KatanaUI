@@ -213,7 +213,7 @@ button.k-theme-row {
 button.k-theme-row:hover {
   background: var(--alpha-white-4);
 }
-button.k-theme-row:focus-visible {
+.k-theme-row:focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: -2px;
 }
@@ -260,4 +260,17 @@ button.k-theme-open:hover {
 button.k-theme-open:focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
+}
+.k-theme-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  color: var(--k-content-secondary-foreground);
+  font: var(--text-caption) var(--font-sans);
+}
+.k-theme-detail {
+  width: min(300px, 90vw);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
 }

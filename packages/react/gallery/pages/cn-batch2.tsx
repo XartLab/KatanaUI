@@ -7,6 +7,7 @@ import {
   AuctionStep,
   FlowRace,
   MiniKCardGrid,
+  MiniKline,
   MoveFeed,
   SeatTable,
   TradingDatePicker,
@@ -272,13 +273,20 @@ function makeCandles(seed: number, count: number, start: number, trend: number):
     const close = Math.max(1, open * (1 + (next() - 0.5) * 0.05 + trend))
     const high = Math.max(open, close) * (1 + next() * 0.015)
     const low = Math.min(open, close) * (1 - next() * 0.015)
-    candles.push({ open, high, low, close })
+    candles.push({
+      open,
+      high,
+      low,
+      close,
+      time: `2026-11-${String(i + 1).padStart(2, '0')}`,
+      volume: 100 + (state % 800),
+    })
     price = close
   }
   return candles
 }
 const MINI_K_ITEMS: readonly MiniKItem[] = [
-  { code: '600101', name: '示例甲', candles: makeCandles(11, 30, 12, 0.006) },
+  { code: '600101', name: '示例甲', candles: makeCandles(11, 30, 12, 0.006), hitTime: '2026-11-25' },
   { code: '600102', name: '示例乙', candles: makeCandles(23, 30, 20, -0.004) },
   { code: '000103', name: '示例丙', candles: makeCandles(37, 30, 8, 0.003) },
   { code: '000104', name: '示例丁', candles: makeCandles(41, 30, 31, 0.008) },
@@ -293,7 +301,11 @@ export function MiniKCardGridDemo() {
   const [picked, setPicked] = useState<string | null>(null)
   return (
     <>
-      <p className="gal-note">示例数据：蜡烛是编的。一行 2 / 3 / 4 只；点卡片联动；没有蜡烛的卡写「暂无 K 线」。</p>
+      <p className="gal-note">
+        示例数据。<span style={{ color: 'var(--series-5)' }}>MA5</span>、
+        <span style={{ color: 'var(--series-6)' }}>MA10</span>、<span style={{ color: 'var(--series-4)' }}>MA20</span>{' '}
+        共用价格轴，底部为成交量。示例甲的灰色竖带标出命中日 11 月 25 日。
+      </p>
       <Row name="每行">
         {([2, 3, 4] as const).map((n) => (
           <Button
@@ -311,6 +323,8 @@ export function MiniKCardGridDemo() {
       </Row>
       <div className="gal-wide" data-testid="mini-k-grid" style={{ maxWidth: 760 }}>
         <MiniKCardGrid
+          movingAverages
+          volume
           items={MINI_K_ITEMS}
           columns={columns}
           onSelect={(item) => setPicked(`${item.code} ${item.name}`)}
@@ -352,12 +366,20 @@ const PICK_ROWS: readonly PickRow[] = [
 const PICK_COLUMNS: GridColumn<PickRow>[] = [
   { id: 'name', type: 'text', value: (row) => row.name },
   { id: 'code', type: 'text', value: (row) => row.code },
-  { id: 'price', type: 'price', value: (row) => row.price },
+  {
+    id: 'kline',
+    type: 'custom',
+    text: (row) => row.hitTime ?? '—',
+    sort: (row) => row.hitTime,
+    cell: (row) => <MiniKline inline movingAverages volume candles={row.candles} hitTime={row.hitTime} />,
+  },
+  { id: 'price', type: 'price', value: (row) => row.price, format: { precision: 2 } },
   { id: 'change', type: 'change', value: (row) => row.change },
 ]
 const PICK_LAYOUT: GridColumnLayout[] = [
   { id: 'name', label: '名称', width: 160, visible: true },
   { id: 'code', label: '代码', width: 80, visible: true },
+  { id: 'kline', label: '日 K / 命中日', width: 112, visible: true },
   { id: 'price', label: '最新', width: 80, visible: true, align: 'end' },
   { id: 'change', label: '涨跌幅', width: 80, visible: true, align: 'end' },
 ]
@@ -367,8 +389,12 @@ function PickedViewsDemo() {
   const [sort, setSort] = useState<SortSpec | null>({ id: 'change', desc: true })
   const [opened, setOpened] = useState<PickRow | null>(null)
   return (
-    <div className="gal-wide" data-testid="mini-k-views" style={{ display: 'flex', gap: 12, maxWidth: 1000 }}>
-      <div style={{ flex: '1 1 0', minWidth: 0 }}>
+    <div
+      className="gal-wide"
+      data-testid="mini-k-views"
+      style={{ display: 'flex', flexWrap: 'wrap', gap: 12, maxWidth: 1000 }}
+    >
+      <div style={{ flex: '1 1 464px', minWidth: 0 }}>
         <DataGrid
           columns={PICK_COLUMNS}
           layout={PICK_LAYOUT}
@@ -392,6 +418,8 @@ function PickedViewsDemo() {
           }}
           renderCards={(rows, ctx) => (
             <MiniKCardGrid
+              movingAverages
+              volume
               items={rows}
               columns={3}
               selected={ctx.selected}
@@ -403,7 +431,7 @@ function PickedViewsDemo() {
       </div>
       <aside style={{ flex: '0 0 220px' }} data-testid="mini-k-views-detail" aria-live="polite">
         {opened ? (
-          <MiniKCardGrid items={[opened]} columns={2} />
+          <MiniKCardGrid movingAverages volume items={[opened]} columns={2} />
         ) : (
           <p className="gal-note">点一张卡或一行，这里出大图。</p>
         )}

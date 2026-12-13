@@ -391,12 +391,14 @@ import {
   SeatTableDemo,
   TradingDatePickerDemo,
 } from './pages/cn-batch2.tsx'
+import { FormulaPanelUsage } from './usage/FormulaPanelUsage.tsx'
 import { AuctionBarCellDemo, RangeScrubberDemo, ThresholdGapDemo } from './pages/cn-batch3.tsx'
 import { GroupedTableDemo, IntradaySeriesDemo, MatrixHeatDemo, PercentileBandDemo } from './pages/cn-batch4.tsx'
 import {
   AuctionTierFilterDemo,
   BreadthDialDemo,
   LimitUpWaterfallDemo,
+  LimitUpSealChartDemo,
   TurnoverForecastDemo,
 } from './pages/cn-first-screen.tsx'
 import {
@@ -573,12 +575,14 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
   'intraday-series': IntradaySeriesDemo,
   'breadth-dial': BreadthDialDemo,
   'limit-up-waterfall': LimitUpWaterfallDemo,
+  'limit-up-seal-chart': LimitUpSealChartDemo,
   'turnover-forecast': TurnoverForecastDemo,
   'auction-tier-filter': AuctionTierFilterDemo,
   'grouped-table': GroupedTableDemo,
   'matrix-heat': MatrixHeatDemo,
   'percentile-band': PercentileBandDemo,
   'mini-k-card-grid': MiniKCardGridDemo,
+  'formula-panel': FormulaPanelUsage,
   'move-feed': MoveFeedDemo,
   'decimal-field': DecimalFieldDemo,
   'quant-format': QuantFormatDemo,

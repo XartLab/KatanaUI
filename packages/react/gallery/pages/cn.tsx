@@ -185,13 +185,16 @@ const STATUSES: readonly (readonly [string, LimitStatusValue | null])[] = [
   ['一字', 'oneWord'],
   ['竞价涨停', { status: 'auctionLimit', sealAmount: 5.6e7 }],
   ['跌停', 'limitDown'],
+  ['连续跌停', { status: 'limitDown', days: 3 }],
+  ['翘板', 'priedOpen'],
+  ['止跌', 'stopped'],
   ['取不到', { status: null, reason: '示例：盘后快照缺这只' }],
 ]
 
 export function LimitStatusDemo() {
   return (
     <>
-      <p className="gal-note">示例数据。封单额由件按万 / 亿写，悬停看「封单 x」。</p>
+      <p className="gal-note">演示数据。连续跌停天数、翘板和止跌由调用方给。封单额按万 / 亿写，悬停看「封单 x」。</p>
       <Row>
         {STATUSES.map(([name, status]) => (
           <Cell key={name} name={name}>
@@ -298,10 +301,22 @@ const THEME_DATA: readonly ThemeCardData[] = [
   {
     key: 't1',
     name: '示例题材甲',
+    firstBoardCount: 3,
+    brokenCount: 1,
     catalyst: { text: '示例催化：某行业协会发布面向全行业的供应链警报，上游价格联动上调', source: '示例来源' },
     amount: 14_083_300_000,
     members: [
-      { code: '000001', name: '示例股一', time: '09:36', streak: 2, spark: [0, 1.2, 2.8, 4.1, 6.5, 9.2, 10, 10] },
+      {
+        code: '000001',
+        name: '示例股一',
+        time: '09:36',
+        lastSeal: '10:12',
+        openCount: 2,
+        sealAmount: 1.56e8,
+        reason: '上游原料涨价，供应收紧',
+        streak: 2,
+        spark: [0, 1.2, 2.8, 4.1, 6.5, 9.2, 10, 10],
+      },
       { code: '000002', name: '示例股二', time: '09:36', streak: 1, spark: [0, 3.4, 6.1, 10, 8.2, 9.6, 10, 10] },
       { code: '000003', name: '示例股三', time: '10:00', streak: 1, spark: null },
       { code: '000004', name: '示例股四', time: '10:04', streak: 1 },
@@ -311,6 +326,8 @@ const THEME_DATA: readonly ThemeCardData[] = [
   {
     key: 't2',
     name: '示例题材乙',
+    firstBoardCount: 3,
+    brokenCount: 0,
     catalyst: { text: '示例催化：行业新品发布，规划年内量产', source: '示例来源' },
     amount: 3_610_200_000,
     members: [
@@ -323,6 +340,8 @@ const THEME_DATA: readonly ThemeCardData[] = [
     key: 't3',
     name: '示例题材丙',
     catalyst: null,
+    firstBoardCount: null,
+    brokenCount: null,
     catalystReason: '示例：今日没有可核对的催化',
     amount: null,
     members: [
@@ -335,19 +354,37 @@ const THEME_DATA: readonly ThemeCardData[] = [
 
 export function ThemeCardDemo() {
   const [picked, setPicked] = useState<string | null>('t1')
+  const [selection, setSelection] = useState('')
   return (
     <>
       <p className="gal-note">
         示例数据：多张卡横排，排序由调用方排；催化一行省略号，悬停看全文与来源。点卡头选中这张卡（再点取消），成交额条按这一排里最大的定满格，
-        成员给了分时就多一列迷你线。
+        成员给了分时就多一列迷你线。悬停或聚焦看首末封、开板次数、封单额与原因。首板和炸板家数由调用方提供。
       </p>
       <div className="gal-wide" data-testid="theme-cards" style={{ maxWidth: 960 }}>
         <ThemeCards
           themes={THEME_DATA}
           selectedKey={picked}
           onSelect={(key) => setPicked((current) => (current === key ? null : key))}
-          onOpen={() => {}}
-          onSelectMember={() => {}}
+          onOpen={(key) => setSelection(THEME_DATA.find((theme) => theme.key === key)!.name)}
+          onSelectMember={(member) => setSelection(member.code)}
+        />
+      </div>
+      <output>{selection}</output>
+      <p className="gal-note">最坏情况 · 长名、未知首板数、炸板为零，无点击操作也能聚焦成员查看详情。</p>
+      <div className="gal-wide" style={{ maxWidth: 240 }}>
+        <ThemeCards
+          themes={[
+            {
+              key: 'long',
+              name: '示例超长题材名称',
+              firstBoardCount: null,
+              brokenCount: 0,
+              members: [
+                { name: '*ST示例超长中文证券股份有限公司', code: '000099', time: null, reason: '停牌，暂无封板数据' },
+              ],
+            },
+          ]}
         />
       </div>
     </>

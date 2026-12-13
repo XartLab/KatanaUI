@@ -27,6 +27,7 @@
 
 | 属性 | 类型 | 默认 | 说明 |
 | --- | --- | --- | --- |
+| `id` | `string` | — | Stable record ID shared across rankings. |
 | `name` * | `string` | — | Seat name (a brokerage branch or the institutional seat). |
 | `tag` | `string` | — | Hot-money tag of the seat, written by the caller; leave it out for unknown seats. |
 | `buy` | `number \| null` | — | Amount bought in yuan; null when unavailable. |

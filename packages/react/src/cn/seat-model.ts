@@ -2,7 +2,10 @@
 // 龙虎榜席位（SeatTable，#110）的纯函数：取前几名、算净额、算合计。金额单位是元，取不到是 null，不写 0。
 
 export type Seat = {
-  /** 跨榜重复展示同一份记录时传相同 ID。省略时只合并同一对象，显示名不标识席位。 */
+  /**
+   * Stable record ID shared across rankings. Without it, only identical objects are merged.
+   * 跨榜重复展示同一份记录时传相同 ID。省略时只合并同一对象，显示名不标识席位。
+   */
   id?: string
   /** Seat name (a brokerage branch or the institutional seat). */
   name: string

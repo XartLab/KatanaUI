@@ -1,6 +1,9 @@
 // 自动生成（scripts/api-report.mjs）：公开接口快照，不手改。接口变了跑 pnpm api 更新，并在 CHANGELOG 写给用户看的说明。
 export type Seat = {
-  /** 跨榜重复展示同一份记录时传相同 ID。省略时只合并同一对象，显示名不标识席位。 */
+  /**
+   * Stable record ID shared across rankings. Without it, only identical objects are merged.
+   * 跨榜重复展示同一份记录时传相同 ID。省略时只合并同一对象，显示名不标识席位。
+   */
   id?: string;
   /** Seat name (a brokerage branch or the institutional seat). */
   name: string;
@@ -98,9 +101,12 @@ export type StreakLabels = {
   /** 取不到连板数时悬停写的原因（缺省不写）。 */
   unavailable: string;
 };
-export type LimitStatusKey = 'sealed' | 'broken' | 'resealed' | 'limitDown' | 'oneWord' | 'auctionLimit';
+type OriginalLimitStatus = 'sealed' | 'broken' | 'resealed' | 'limitDown' | 'oneWord' | 'auctionLimit';
+export type LimitStatusKey = OriginalLimitStatus | 'priedOpen' | 'stopped';
 export type LimitStatusLabels = {
-  status: Record<LimitStatusKey, string>;
+  status: Record<OriginalLimitStatus, string> & Partial<Record<'priedOpen' | 'stopped', string>>;
+  /** 连续跌停天数大于 1 时的文字。 */
+  consecutiveDown?: (days: number) => string;
   /** 封单额文字，例「封单 3.20亿」；amount 是已经写好的金额。 */
   sealAmount: (amount: string) => string;
   unavailable: string;
@@ -165,6 +171,9 @@ export type PulseLabels = {
   };
 };
 export type ThemeCardLabels = {
+  firstBoardCount?: (count: number | string) => string;
+  brokenCount?: (count: number | string) => string;
+  memberDetail?: (first: string, last: string, opens: string, amount: string, reason: string) => string;
   limitUpCount: (count: number) => string;
   highestBoard: (boards: number) => string;
   /** 卡脚，例「查看 6 只涨停」。 */
@@ -302,10 +311,11 @@ export type FlowRaceLabels = {
 };
 export type MiniKCardLabels = {
   region: string;
-  /** 一张卡的读屏名，例「机器人 600000，涨 3.21%」。 */
-  card: (name: string, code: string, change: string) => string;
+  /** 读屏名按可见文字顺序包含名称、代码、无数据提示、价格和涨跌幅。 */
+  card: (name: string, code: string, change: string, price?: string, emptyText?: string) => string;
   /** K 线图的读屏名，例「最近 30 根日 K」。 */
   chart: (count: number) => string;
+  hit?: (time: string) => string;
   noCandles: string;
   empty: string;
   unavailable: string;
@@ -399,6 +409,10 @@ export type LimitUpWaterfallLabels = {
 };
 /** 预测成交读数（#434）。 */
 export type TurnoverForecastLabels = {
+  external?: string;
+  history?: string;
+  latest?: string;
+  versusTotal?: string;
   region: string;
   today: string;
   forecast: string;
@@ -425,7 +439,37 @@ export type AuctionTierLabels = {
   /** 档位药丸的强度格读屏名，例「第 5 档（共 5 档）」。 */
   level: (level: number, of: number) => string;
 };
+declare const formulaPanel: {
+  search: string;
+  list: string;
+  empty: string;
+  noMatch: string;
+  count: string;
+  delta: string;
+  condition: string;
+  actual: string;
+  operator: string;
+  threshold: string;
+  result: string;
+  pass: string;
+  fail: string;
+  missing: string;
+  noConditions: string;
+};
+export type FormulaPanelLabels = typeof formulaPanel;
+export type LimitUpSealChartLabels = {
+  region: string;
+  empty: string;
+  sealed: string;
+  reopened: string;
+  broken: string;
+  missing: string;
+  memberDetail?: ThemeCardLabels['memberDetail'];
+  streak?: StreakLabels;
+};
 export type CnLabels = {
+  formulaPanel?: FormulaPanelLabels;
+  limitUpSealChart?: LimitUpSealChartLabels;
   streak: StreakLabels;
   limitStatus: LimitStatusLabels;
   board: BoardMarkLabels;
@@ -448,7 +492,7 @@ export type CnLabels = {
   auctionTier: AuctionTierLabels;
 };
 /** 简体中文默认文案。整份换掉就是别的语言；换一段就只换那一件的字。 */
-export declare const cnLabelsZh: CnLabels;
+export declare const cnLabelsZh: CnLabels & Required<Pick<CnLabels, 'formulaPanel' | 'limitUpSealChart'>>;
 /** 连板：几板（null 是取不到），可带几天几板的天数、昨天的板数（晋级口径）、取不到的原因。 */
 export type StreakValue = {
   /** Boards in a row; null means unavailable. */
@@ -471,15 +515,17 @@ export declare function streakSortKey(input: number | StreakValue | null | undef
 /** 涨停状态：只写状态，或带封单额（元）与取不到的原因。status 为 null 是取不到。 */
 export type LimitStatusValue = LimitStatusKey | {
   status: LimitStatusKey | null;
+  days?: number;
   sealAmount?: number | null;
-  reason?: string;
+  reason?: string | undefined;
 };
-/** 状态的次序（排序用）：竞价涨停、一字、封板、回封、炸板、跌停。 */
+/** 保留原排序，跌停后依次是翘板、止跌。 */
 export declare const LIMIT_STATUS_ORDER: readonly LimitStatusKey[];
-/** 色调：涨停一族用涨色，炸板用警示色，跌停用跌色。 */
+/** 翘板用警示色，止跌用涨色。 */
 export declare const limitStatusTone: (status: LimitStatusKey) => 'up' | 'warn' | 'down';
 export declare function normalizeLimitStatus(input: LimitStatusValue | null | undefined): {
   status: LimitStatusKey | null;
+  days?: number;
   sealAmount: number | null;
   reason: string | undefined;
 };
@@ -562,3 +608,4 @@ export type CnAmountUnits = {
  * 万亿档的界线是 1e12：9.99e11 仍写「9,990.00亿」。
  */
 export declare function formatCnAmount(value: number | null | undefined, { abbreviate, digits, signed }?: CnAmountSize, units?: CnAmountUnits): string;
+export {};

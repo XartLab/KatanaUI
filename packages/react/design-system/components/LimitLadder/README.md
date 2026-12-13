@@ -1,6 +1,6 @@
 # LimitLadder
 
-A 股专有件（连板、涨停、炸板是 A 股的概念）。按板位从高到低分层的涨停梯队：顶上一行汇总读数（涨停只数、最高板、整体晋级率），下面按层：层头是粗体板位、只数与晋级率（加 2px 细进度条），层间留白；层里列个股：徽标、代码（主）、名称（次）。炸板、跌停、没涨停的文字淡显，状态胶囊保持全亮。数据与文字都由调用方传，件不认数据集。
+A 股涨跌停梯队，按板位从高到低分层。涨停方向展示晋级率和五项历史分位，跌停方向按连续跌停天数分组，分别统计仍在跌停、撬开过、翘板与止跌。数据、状态与文案由调用方传。
 
 ## Provide
 
@@ -10,9 +10,11 @@ A 股专有件（连板、涨停、炸板是 A 股的概念）。按板位从高
 
 | 属性 | 类型 | 默认 | 说明 |
 | --- | --- | --- | --- |
+| `direction` | `'up' \| 'down'` | `'up'` | down 用 DownLadderLabels，board 为连跌天数，firstDown 可把第 1 层写成首跌。隐藏晋级条和涨停分位。 |
+| `history` | `LadderHistory` | — | 不含今天。highest、firstBoard、twoPlus 传板数或家数，promoteRate 传百分数（75），completeness 传比例（0.75）。 |
 | `levels` | `LadderLevel[]` | — | { board, promoted?: [已晋级, 候选], items }；件自己按 board 从高到低排。空数组画空态。 |
 | `levels[].items` | `LadderItem[]` | — | { code, name, change（百分数）, firstSeal?, sealAmount?（元，按 locale 缩写：zh-CN 写成 5.20 亿，en-US 写成 520.00 M，单位 labels.sealUnit 写成小字）, opens?, industry?, logo?, status }；没有的值写「—」。 |
-| `labels` | `LimitLadderLabels` | — | 板位单位、晋级率与只数文字、状态名、汇总读数名、列名、封单额单位（sealUnit，可选，写成 10px 次要色小字）、读屏名、空态文字，由调用方传。 |
+| `labels` | `LimitLadderLabels \| DownLadderLabels` | — | 板位单位、晋级率与只数文字、状态名、汇总读数名、列名、封单额单位（sealUnit，可选，写成 10px 次要色小字）、读屏名、空态文字，由调用方传。 |
 | `locale` | `string` | `'en-US'` | 封单额缩写的语言（#92）：zh-CN 是 万 / 亿（formatCnAmount 的写法，#158），en-US 是 K / M / B；跟 DataGrid compact 列同一个 formatCompactNumber。 |
 | `selected` | `string \| null` | — | 选中个股的代码；选中行左侧画 2px 强调条。 |
 | `onSelect` | `(item: LadderItem) => void` | — | 点击或 Enter / Space 选一行；给出整条（G6 起不再只给代码）。 |
@@ -172,7 +174,8 @@ export function LimitLadderUsage() {
 ## States
 
 - labels.summary 给了 firstBoard / twoPlus / completeness（#433，TSP E08）才多画这三项：首板 = 1 板封住的只数，2 板以上 = 2 板及以上封住的只数，完整度 = 2 到最高板之间有封住的票的档数 ÷（高度 − 1）、高度不到 3 写「—」；炸板、跌停、没涨停的不算宽度（ladderBreadth）。汇总读数多了自动折行。
-- 给了 history（往日的 highest、twoPlus、promoteRate，从旧到新不含今天）：样本够 20 天的那项读数旁写 caption「P87」（historyPercentile），≥ P80 涨色、≤ P20 跌色、中间次要字色，悬停写 labels.percentileTitle(p, n)。不够 20 天不写。
+- 五项各取至少 20 个有限历史值，分位为小于等于今天的占比，四舍五入到整数。与 KATANAview #2644 的 percent_rank 不同，并列全计入。完整度比较原比例，晋级率沿用取整后的百分数。≥ P80 涨色、≤ P20 跌色，悬停写 labels.percentileTitle(p, n)。
+- 跌停汇总 ladderDownSummary 只从 down 算跌停家数、最高连跌和撬开过的家数（opens > 0）。priedOpen（翘板）和 stopped（止跌）按传入状态各自计数，无跌停时最高连跌写「—」。
 - 封住：状态标签取涨色（pnl-up，data-updown 互换时跟着换）。
 - 炸板：文字 55% 不透明，胶囊琥珀、全亮。跌停：文字淡显，胶囊跌色。没涨停：文字淡显，胶囊灰。
 - 选中：行底 6.5% 白，左侧 2px 强调条。

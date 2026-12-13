@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: MIT
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vite-plus/test'
-import { MiniKCardGrid, type MiniKItem } from './mini-k-card-grid.tsx'
+import { MiniKCardGrid, MiniKline, type MiniKItem } from './mini-k-card-grid.tsx'
 import {
+  averagePoints,
   candleDomain,
   candleShapes,
   candleTone,
@@ -21,6 +22,16 @@ const UP: Candle[] = [
 ]
 
 describe('小 K 线的纯函数', () => {
+  it('滚动均线从满窗口那根开始，移除最旧收盘并沿用价格轴', () => {
+    const candles = Array.from({ length: 21 }, (_, i) => ({ open: i, close: i, high: 20, low: 0 }))
+    const geometry = candleShapes(candles, 210, 112)!
+    for (const period of [5, 10, 20] as const) {
+      const points = averagePoints(candles, geometry, 112, period).split(' ')
+      expect(points).toHaveLength(22 - period)
+      expect(Number(points[0]!.split(',')[0])).toBe(period * 10 - 5)
+      expect(Number(points.at(-1)!.split(',')[1])).toBeCloseTo(6 + (period - 1) * 2.5)
+    }
+  })
   it('candleTone：收高于开涨、低于开跌、相等 flat', () => {
     expect(candleTone({ open: 1, close: 2 })).toBe('up')
     expect(candleTone({ open: 2, close: 1 })).toBe('down')
@@ -60,6 +71,28 @@ describe('小 K 线的纯函数', () => {
     expect(gridColumns(undefined)).toBe(3)
     expect(gridColumns(1)).toBe(2)
     expect(gridColumns(9)).toBe(4)
+  })
+})
+
+describe('MiniKline', () => {
+  it('缺量、零量、无效蜡烛不占量区，过滤后按日期对齐命中日', () => {
+    const candles = [
+      { ...UP[0]!, volume: 0 },
+      { ...UP[1]!, high: NaN, volume: 500, time: 'bad' },
+      { ...UP[2]!, volume: null, time: 'hit' },
+    ]
+    const html = renderToStaticMarkup(<MiniKline candles={candles} volume movingAverages hitTime="hit" />)
+    expect(html).toContain('data-slot="mini-k-hit" x="60"')
+    expect(html).not.toContain('mini-k-volume')
+    expect(html).not.toContain('polyline')
+    expect(renderToStaticMarkup(<MiniKline candles={candles} hitTime="bad" />)).not.toContain('mini-k-hit')
+  })
+
+  it.each([5, 10, 20])('MA%d 有两个完整窗口才连线', (period) => {
+    const candles = Array.from({ length: period + 1 }, () => UP[0]!)
+    const line = `data-ma="${period}"`
+    expect(renderToStaticMarkup(<MiniKline movingAverages candles={candles.slice(1)} />)).not.toContain(line)
+    expect(renderToStaticMarkup(<MiniKline movingAverages candles={candles} />)).toContain(line)
   })
 })
 

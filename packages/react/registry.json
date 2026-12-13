@@ -189,6 +189,11 @@
           "target": "~/src/katana/ui/theme/cn-flow.css"
         },
         {
+          "path": "src/theme/cn-formula.css",
+          "type": "registry:file",
+          "target": "~/src/katana/ui/theme/cn-formula.css"
+        },
+        {
           "path": "src/theme/cn-intraday.css",
           "type": "registry:file",
           "target": "~/src/katana/ui/theme/cn-intraday.css"
@@ -212,6 +217,11 @@
           "path": "src/theme/cn-range-scrubber.css",
           "type": "registry:file",
           "target": "~/src/katana/ui/theme/cn-range-scrubber.css"
+        },
+        {
+          "path": "src/theme/cn-seals.css",
+          "type": "registry:file",
+          "target": "~/src/katana/ui/theme/cn-seals.css"
         },
         {
           "path": "src/theme/cn-seat.css",
@@ -9165,7 +9175,7 @@
       "name": "limit-ladder-model",
       "type": "registry:component",
       "title": "Limit Ladder Model",
-      "description": "A 股专有件（连板、涨停、炸板是 A 股的概念）。按板位从高到低分层的涨停梯队：顶上一行汇总读数（涨停只数、最高板、整体晋级率），下面按层：层头是粗体板位、只数与晋级率（加 2px 细进度条），层间留白；层里列个股：徽标、代码（主）、名称（次）。炸板、跌停、没涨停的文字淡显，状态胶囊保持全亮。数据与文字都由调用方传，件不认数据集。",
+      "description": "A 股涨跌停梯队，按板位从高到低分层。涨停方向展示晋级率和五项历史分位，跌停方向按连续跌停天数分组，分别统计仍在跌停、撬开过、翘板与止跌。数据、状态与文案由调用方传。",
       "registryDependencies": [
         "@katana/limit-ladder"
       ],
@@ -9181,7 +9191,7 @@
       "name": "limit-ladder",
       "type": "registry:component",
       "title": "Limit Ladder",
-      "description": "A 股专有件（连板、涨停、炸板是 A 股的概念）。按板位从高到低分层的涨停梯队：顶上一行汇总读数（涨停只数、最高板、整体晋级率），下面按层：层头是粗体板位、只数与晋级率（加 2px 细进度条），层间留白；层里列个股：徽标、代码（主）、名称（次）。炸板、跌停、没涨停的文字淡显，状态胶囊保持全亮。数据与文字都由调用方传，件不认数据集。",
+      "description": "A 股涨跌停梯队，按板位从高到低分层。涨停方向展示晋级率和五项历史分位，跌停方向按连续跌停天数分组，分别统计仍在跌停、撬开过、翘板与止跌。数据、状态与文案由调用方传。",
       "registryDependencies": [
         "@katana/cell-type",
         "@katana/change-text",
@@ -10253,6 +10263,27 @@
       ]
     },
     {
+      "name": "cn-formula-panel",
+      "type": "registry:component",
+      "title": "Cn Formula Panel",
+      "description": "按名称或分组搜索公式。每行显示命中数、较前日增减与走势。选择后核对条件的实际值、比较符、阈值与结果。示例数据由调用方提供。",
+      "registryDependencies": [
+        "@katana/cn",
+        "@katana/cn-labels",
+        "@katana/cn-value",
+        "@katana/input",
+        "@katana/list-box",
+        "@katana/sparkline"
+      ],
+      "files": [
+        {
+          "path": "src/cn/formula-panel.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/cn/formula-panel.tsx"
+        }
+      ]
+    },
+    {
       "name": "cn-intraday-series-model",
       "type": "registry:lib",
       "title": "Cn Intraday Series Model",
@@ -10312,7 +10343,7 @@
       "name": "cn-limit-status",
       "type": "registry:component",
       "title": "Cn Limit Status",
-      "description": "封板 / 炸板 / 回封 / 跌停 / 一字 / 竞价涨停六种状态胶囊，涨停一族可带封单额（按万 / 亿写）。状态不只靠颜色，字就是状态名；色调：涨停涨色（跟 data-updown）、炸板警示、跌停跌色。也是 DataGrid 的列类型 limitStatus，可按状态排序。",
+      "description": "封板、炸板、回封、一字、竞价涨停、跌停、翘板和止跌状态胶囊。连续跌停天数由调用方传。DataGrid 的 limitStatus 列按状态排序，复制时带上连跌天数。",
       "registryDependencies": [
         "@katana/cn",
         "@katana/cn-badge-model",
@@ -10324,6 +10355,27 @@
           "path": "src/cn/limit-status.tsx",
           "type": "registry:component",
           "target": "~/src/katana/ui/cn/limit-status.tsx"
+        }
+      ]
+    },
+    {
+      "name": "cn-limit-up-seal-chart",
+      "type": "registry:component",
+      "title": "Cn Limit Up Seal Chart",
+      "description": "每只股票一行，横轴从 09:25 到 15:00，11:30 与 13:00 重合。空心点标首封，实线画已确认的封板段。开过板时，首封到末封之间用虚线表示时刻未知。功能参考 XartLab/KATANAview PR 2741。",
+      "registryDependencies": [
+        "@katana/cn",
+        "@katana/cn-labels",
+        "@katana/cn-session",
+        "@katana/cn-streak-badge",
+        "@katana/cn-theme-card",
+        "@katana/hover-card"
+      ],
+      "files": [
+        {
+          "path": "src/cn/limit-up-seal-chart.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/cn/limit-up-seal-chart.tsx"
         }
       ]
     },
@@ -10761,9 +10813,12 @@
       "registryDependencies": [
         "@katana/cn",
         "@katana/cn-format",
+        "@katana/cn-intraday-series-model",
         "@katana/cn-labels",
+        "@katana/cn-session",
         "@katana/cn-turnover-forecast-model",
-        "@katana/cn-value"
+        "@katana/cn-value",
+        "@katana/use-scrubber"
       ],
       "files": [
         {

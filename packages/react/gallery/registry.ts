@@ -1567,12 +1567,23 @@ export const PAGES: readonly DocPage[] = [
     cardHeight: 690,
     title: 'LimitLadder 连板天梯（A 股专有）',
     summary:
-      'A 股专有件（连板、涨停、炸板是 A 股的概念）。按板位从高到低分层的涨停梯队：顶上一行汇总读数（涨停只数、最高板、整体晋级率），下面按层：层头是粗体板位、只数与晋级率（加 2px 细进度条），层间留白；层里列个股：徽标、代码（主）、名称（次）。炸板、跌停、没涨停的文字淡显，状态胶囊保持全亮。数据与文字都由调用方传，件不认数据集。',
-    exports: ['LimitLadder', 'ladderBreadth'],
+      'A 股涨跌停梯队，按板位从高到低分层。涨停方向展示晋级率和五项历史分位，跌停方向按连续跌停天数分组，分别统计仍在跌停、撬开过、翘板与止跌。数据、状态与文案由调用方传。',
+    exports: ['LimitLadder', 'ladderBreadth', 'ladderDownSummary'],
     props: [
       {
         part: 'LimitLadder',
         rows: [
+          {
+            name: 'direction',
+            type: "'up' | 'down'",
+            default: "'up'",
+            desc: 'down 用 DownLadderLabels，board 为连跌天数，firstDown 可把第 1 层写成首跌。隐藏晋级条和涨停分位。',
+          },
+          {
+            name: 'history',
+            type: 'LadderHistory',
+            desc: '不含今天。highest、firstBoard、twoPlus 传板数或家数，promoteRate 传百分数（75），completeness 传比例（0.75）。',
+          },
           {
             name: 'levels',
             type: 'LadderLevel[]',
@@ -1585,7 +1596,7 @@ export const PAGES: readonly DocPage[] = [
           },
           {
             name: 'labels',
-            type: 'LimitLadderLabels',
+            type: 'LimitLadderLabels | DownLadderLabels',
             desc: '板位单位、晋级率与只数文字、状态名、汇总读数名、列名、封单额单位（sealUnit，可选，写成 10px 次要色小字）、读屏名、空态文字，由调用方传。',
           },
           {
@@ -1610,7 +1621,8 @@ export const PAGES: readonly DocPage[] = [
     ],
     states: [
       'labels.summary 给了 firstBoard / twoPlus / completeness（#433，TSP E08）才多画这三项：首板 = 1 板封住的只数，2 板以上 = 2 板及以上封住的只数，完整度 = 2 到最高板之间有封住的票的档数 ÷（高度 − 1）、高度不到 3 写「—」；炸板、跌停、没涨停的不算宽度（ladderBreadth）。汇总读数多了自动折行。',
-      '给了 history（往日的 highest、twoPlus、promoteRate，从旧到新不含今天）：样本够 20 天的那项读数旁写 caption「P87」（historyPercentile），≥ P80 涨色、≤ P20 跌色、中间次要字色，悬停写 labels.percentileTitle(p, n)。不够 20 天不写。',
+      '五项各取至少 20 个有限历史值，分位为小于等于今天的占比，四舍五入到整数。与 KATANAview #2644 的 percent_rank 不同，并列全计入。完整度比较原比例，晋级率沿用取整后的百分数。≥ P80 涨色、≤ P20 跌色，悬停写 labels.percentileTitle(p, n)。',
+      '跌停汇总 ladderDownSummary 只从 down 算跌停家数、最高连跌和撬开过的家数（opens > 0）。priedOpen（翘板）和 stopped（止跌）按传入状态各自计数，无跌停时最高连跌写「—」。',
       '封住：状态标签取涨色（pnl-up，data-updown 互换时跟着换）。',
       '炸板：文字 55% 不透明，胶囊琥珀、全亮。跌停：文字淡显，胶囊跌色。没涨停：文字淡显，胶囊灰。',
       '选中：行底 6.5% 白，左侧 2px 强调条。',
@@ -12429,28 +12441,31 @@ export const PAGES: readonly DocPage[] = [
     id: 'limit-status',
     group: 'cn',
     cardHeight: 300,
-    title: 'LimitStatus 涨停状态',
+    title: 'LimitStatus 涨跌停状态',
     summary:
-      '封板 / 炸板 / 回封 / 跌停 / 一字 / 竞价涨停六种状态胶囊，涨停一族可带封单额（按万 / 亿写）。状态不只靠颜色，字就是状态名；色调：涨停涨色（跟 data-updown）、炸板警示、跌停跌色。也是 DataGrid 的列类型 limitStatus，可按状态排序。',
+      '封板、炸板、回封、一字、竞价涨停、跌停、翘板和止跌状态胶囊。连续跌停天数由调用方传。DataGrid 的 limitStatus 列按状态排序，复制时带上连跌天数。',
     exports: ['LimitStatus', 'LIMIT_STATUS_ORDER', 'limitStatusText', 'limitStatusTone', 'normalizeLimitStatus'],
     propParts: [
       { part: 'LimitStatus', note: '渲染一个 span，不透传别的属性。' },
-      { part: 'LimitStatusValue', note: '状态名，或 { status, sealAmount?, reason? }；status 为 null 是取不到。' },
+      {
+        part: 'LimitStatusValue',
+        note: '状态名或 { status, days?, sealAmount?, reason? }。limitDown 的 days 大于 1 时用 labels.consecutiveDown 写连跌天数。priedOpen 为翘板，stopped 为止跌，null 表示取不到。',
+      },
       { part: 'limitStatusText(status, labels)', note: '屏幕上的字：「封板」「封板 3.20亿」；取不到「—」。' },
       { part: 'limitStatusTone(status)', symbol: 'limitStatusTone', note: 'up / warn / down。' },
       {
         part: 'normalizeLimitStatus(status)',
         symbol: 'normalizeLimitStatus',
-        note: '规整成 { status, sealAmount, reason }；炸板不带封单额。',
+        note: '规整成 { status, sealAmount, reason }。炸板、翘板和止跌忽略封单额。',
       },
       {
         part: 'LIMIT_STATUS_ORDER',
         symbol: 'LIMIT_STATUS_ORDER',
-        note: '排序次序：竞价涨停、一字、封板、回封、炸板、跌停。',
+        note: '排序次序为竞价涨停、一字、封板、回封、炸板、跌停、翘板、止跌。',
       },
     ],
     states: [
-      '涨停一族（封板、回封、一字、竞价涨停）：涨色淡底；炸板：警示色；跌停：跌色。',
+      '涨停一族与止跌用涨色，炸板与翘板用警示色，跌停用跌色。',
       '带封单额：字后接「3.20亿」，悬停写「封单 3.20亿」；炸板不带封单额。',
       '取不到：写「—」，悬停写 reason。',
     ],
@@ -12502,7 +12517,11 @@ export const PAGES: readonly DocPage[] = [
       { part: 'ThemeCards', note: '横排的容器：一行排不下就横向滚动，卡最窄 220px，有空就均分。' },
       {
         part: 'ThemeCardData',
-        note: '题材：key、name、可选 limitUpCount / highestBoard / catalyst / catalystReason / amount，成员 members（成员可带 spark）。',
+        note: '题材 key、name、members，可选 limitUpCount、highestBoard、catalyst、catalystReason、amount。firstBoardCount 和 brokenCount 单独传入，省略隐藏，null 写 —，零照写。',
+      },
+      {
+        part: 'ThemeMember',
+        note: '成员可带 spark、time（首封）、lastSeal（末封）、openCount、sealAmount（元）和 reason。悬停或聚焦成员读详情，Enter 仍触发原选择按钮。',
       },
       {
         part: 'amountBarPercent(amount, share)',
@@ -12887,6 +12906,7 @@ export const PAGES: readonly DocPage[] = [
       '选股结果的卡片网格：一行 2 / 3 / 4 只（columns，默认 3；容器放不下时每张最少 140px，自动少排几列），每张卡是名称与代码、一个小 K 线（包里自带的轻量 SVG 蜡烛，实体加影线、涨红跌绿只用语义色调跟 data-updown）、最新价与涨跌幅。蜡烛、最新价、涨跌幅都由调用方给（涨跌幅不给就用最后两根收盘算，最新价不给取最后一根收盘），取不到写「—」；没有蜡烛写「暂无 K 线」。给了 onSelect 卡片是按钮。',
     exports: [
       'MiniKCardGrid',
+      'MiniKline',
       'candleShapes',
       'candleDomain',
       'candleTone',
@@ -12897,8 +12917,9 @@ export const PAGES: readonly DocPage[] = [
     ],
     propParts: [
       { part: 'MiniKCardGrid', note: '渲染一个 ul；每张卡一个 li。' },
+      { part: 'MiniKline', note: '共用迷你 K 线。表格 custom 列用 inline 固定 18px 高。' },
       { part: 'MiniKItem', note: '一只票：code、name、candles（从旧到新），可选 price 与 change（百分数）。' },
-      { part: 'Candle', note: '一根蜡烛：open、high、low、close，可选 time。' },
+      { part: 'Candle', note: '一根蜡烛含 open、high、low、close，可选 time、volume。hitTime 匹配 time。' },
       {
         part: 'candleShapes(candles, width, height, gap)',
         note: '纯函数：蜡烛排进框里的几何（影线、实体、方向）；一根不画返回 null。',
@@ -12918,7 +12939,7 @@ export const PAGES: readonly DocPage[] = [
       '没有票：写一行空态文字。',
     ],
     donts: [
-      '不要在卡里加指标线或成交量：这是缩略图，细看交给完整图表。',
+      '均线和成交量默认关闭。短序列不补足均线窗口，缺量不补柱。',
       '不要传色值：蜡烛的涨跌只靠语义色调。',
       '不要在包里取行情：蜡烛由调用方给。',
     ],
@@ -12926,6 +12947,32 @@ export const PAGES: readonly DocPage[] = [
     keys: [
       ['Tab', '到下一张卡（给了 onSelect 时）'],
       ['Enter / Space', '选中这张卡'],
+    ],
+  },
+  {
+    id: 'formula-panel',
+    group: 'cn',
+    cardHeight: 380,
+    title: 'FormulaPanel 选股公式',
+    summary:
+      '按名称或分组搜索公式。每行显示命中数、较前日增减与走势。选择后核对条件的实际值、比较符、阈值与结果。示例数据由调用方提供。',
+    exports: ['FormulaPanel', 'FormulaConditions'],
+    propParts: [
+      { part: 'FormulaPanel', note: 'items 按组排列，value 与 onValueChange 控制当前公式。' },
+      { part: 'FormulaItem', note: 'id 跨组唯一。count、delta、trend 为命中数、增减和由旧到新的走势。' },
+      { part: 'FormulaConditions', note: '可单放在表格展开行或卡片下方。' },
+      { part: 'FormulaCondition', note: 'name、actual、operator、threshold 和 status，数值可带单位。' },
+    ],
+    states: [
+      '搜索忽略大小写和首尾空格，保留当前选择。',
+      'pass 通过、fail 失败、missing 缺数。零按原值显示。',
+      '窄容器下明细移到列表下方。',
+    ],
+    donts: ['不要用涨跌颜色表示通过和失败。', '不要把缺数当成失败。'],
+    composition: 'FormulaPanel\n  Input\n  ListBox · Sparkline\n  FormulaConditions',
+    keys: [
+      ['↑ / ↓', '移动列表焦点'],
+      ['Space', '选择公式'],
     ],
   },
   {
@@ -13245,6 +13292,32 @@ export const PAGES: readonly DocPage[] = [
     ],
   },
   {
+    id: 'limit-up-seal-chart',
+    group: 'cn',
+    cardHeight: 260,
+    title: 'LimitUpSealChart 逐股封板时段图',
+    summary:
+      '每只股票一行，横轴从 09:25 到 15:00，11:30 与 13:00 重合。空心点标首封，实线画已确认的封板段。开过板时，首封到末封之间用虚线表示时刻未知。功能参考 XartLab/KATANAview PR 2741。',
+    exports: ['LimitUpSealChart'],
+    propParts: [
+      {
+        part: 'LimitUpSealChart',
+        note: 'rows 按传入顺序展示，now 为数据截止时刻，默认收盘。小于 520px 时名字和板数另起一行。',
+      },
+      {
+        part: 'LimitUpSealRow',
+        note: 'code 唯一，name 为简称，status 取 sealed、broken 或 null。time 是首封，lastSeal 是末封，openCount 是开板次数。可带 theme、streak、sealAmount（元）和 reason。',
+      },
+    ],
+    states: [
+      '封住且开板零次画到截止时刻。开过且已回封从末封开始画实线。',
+      '炸板只留首封点。缺首封不上轴，回封缺末封或次数未知只标已知首封并写缺数据。',
+    ],
+    donts: ['不要根据开板次数推算开板时刻。每分钟在板家数用 LimitUpWaterfall。'],
+    composition: 'LimitUpSealChart\n  折叠时轴\n  股票行（名称 · 板数 · 封板段 · 状态）',
+    keys: [['Tab', '逐行查看封板详情']],
+  },
+  {
     id: 'turnover-forecast',
     group: 'cn',
     cardHeight: 150,
@@ -13258,12 +13331,17 @@ export const PAGES: readonly DocPage[] = [
         note: 'today、yesterdaySameTime、yesterdayTotal（元）、time（「10:42」）、minElapsed（时间比法至少走过几分钟，默认 5）。',
       },
       {
+        part: 'TurnoverForecastPoint',
+        note: 'series 每点给 time、today、forecast，可带 yesterdaySameTime 和 note。只读交易时段内快照，按时间排序，同刻取最后一条。昨日全天 yesterdayTotal 画成水平虚线。',
+      },
+      {
         part: 'turnoverForecast(input)',
         note: '纯函数：forecast、ratio（今 ÷ 昨同刻）、diff、method（sameTime / elapsed / closed）、progress。性质测试守着：同时刻比法对今日成交线性、比 = 1 时预测 = 昨日全天、预测不小于今日、收盘后预测 = 今日。',
       },
       { part: 'sessionProgress(time)', note: '纯函数：已走过的交易时间占全天的比例（午休不走）。' },
     ],
     states: [
+      '传 series 后只读外部预测。空数组或预测缺失写 —，null 断线。拖动锁定时刻，追加数据仍停在原时刻。双击或点回到最新恢复跟随。',
       '没有昨日数：时间比法，脚注写「按时间比例外推（早盘偏高）」；不到 5 个交易分钟不外推。',
       '开盘前：没有预测，写「—」；比与差照算（昨同刻是 0 时比写「—」）。',
       '昨日同一时刻比昨日全天还大（数据错了）：不外推。',
@@ -13272,7 +13350,11 @@ export const PAGES: readonly DocPage[] = [
     donts: ['不要拿它预测个股成交：口径是两市合计的日内形状。', '不要给大数加滚动动效：行情面。'],
     composition:
       'TurnoverForecast\n  今日已成交（大数 · 较昨日同时刻 % 与差额）\n  预测全天（数 · 昨日全天 · 进度条）\n  脚注（外推方法 · 截至时刻）',
-    keys: [],
+    keys: [
+      ['← / →', '前后一个快照，按住 Shift 走三个'],
+      ['Home', '最早快照'],
+      ['End / Esc', '回到最新'],
+    ],
   },
   {
     id: 'auction-tier-filter',

@@ -13,6 +13,8 @@
 | 属性 | 类型 | 默认 | 说明 |
 | --- | --- | --- | --- |
 | `items` * | `readonly MiniKItem[]` | — | The picked stocks, in display order. |
+| `movingAverages` | `boolean` | — | Overlay 5, 10 and 20 period moving averages on each card. |
+| `volume` | `boolean` | — | Show volume bars below prices when positive volume is available. |
 | `columns` | `2 \| 3 \| 4` | `3` | Cards per row: 2, 3 or 4; 3 by default. |
 | `onSelect` | `(item: MiniKItem, modifiers: { shiftKey: boolean; ctrlKey: boolean; metaKey: boolean }) => void` | — | Called when a card is picked, with the click's modifier keys; without it the cards are plain. |
 | `selected` | `ReadonlySet<string> \| readonly string[]` | — | Codes of the selected cards (#435, shared with a DataGrid's table view). |
@@ -20,6 +22,19 @@
 | `digits` | `number` | `2` | Price digits; 2 by default. |
 | `labels` | `MiniKCardLabels` | `cnLabelsZh.miniK` | Text pack; the Simplified Chinese default is used when omitted. |
 | `className` | `string` | — | Extra class names. |
+
+### MiniKline
+
+共用迷你 K 线。表格 custom 列用 inline 固定 18px 高。
+
+| 属性 | 类型 | 默认 | 说明 |
+| --- | --- | --- | --- |
+| `candles` * | `readonly Candle[]` | — | Candles ordered from oldest to newest. |
+| `hitTime` | `string` | — | Exact candle time to highlight as the screening date. |
+| `movingAverages` | `boolean` | — | Overlay 5, 10 and 20 period moving averages. |
+| `volume` | `boolean` | — | Show volume bars below prices. |
+| `inline` | `boolean` | — | Use a fixed height for inline table cells. |
+| `labels` | `MiniKCardLabels` | — | Chart and screening date labels, in Simplified Chinese by default. |
 
 ### MiniKItem
 
@@ -30,12 +45,13 @@
 | `code` * | `string` | — | Stock code, unique within the grid. |
 | `name` * | `string` | — | Stock name. |
 | `candles` * | `readonly Candle[]` | — | Recent candles from oldest to newest; none writes a no-candles line. |
+| `hitTime` | `string` | — | Highlight the candle whose time matches this screening date exactly. |
 | `price` | `number \| null` | — | Latest price; the last close when omitted. |
 | `change` | `number \| null` | — | Change in percent; computed from the last two closes when omitted. |
 
 ### Candle
 
-一根蜡烛：open、high、low、close，可选 time。
+一根蜡烛含 open、high、low、close，可选 time、volume。hitTime 匹配 time。
 
 | 属性 | 类型 | 默认 | 说明 |
 | --- | --- | --- | --- |
@@ -43,7 +59,8 @@
 | `high` * | `number` | — | Highest price. |
 | `low` * | `number` | — | Lowest price. |
 | `close` * | `number` | — | Closing price. |
-| `time` | `string` | — | Date or time of the candle, for readers only. |
+| `volume` | `number \| null` | — | Optional traded volume. |
+| `time` | `string` | — | Date or time, matched exactly against hitTime. |
 
 ### candleShapes(candles, width, height, gap)
 
@@ -79,25 +96,35 @@
 // SPDX-License-Identifier: MIT
 import { MiniKCardGrid } from '@katana-ui/react/cn'
 
-const rise = (start: number) =>
-  Array.from({ length: 12 }, (_, i) => {
-    const open = start + i * 0.3
-    return { open, high: open + 0.5, low: open - 0.2, close: open + (i % 3 === 2 ? -0.1 : 0.35) }
+const series = (start: number, step: number) =>
+  Array.from({ length: 30 }, (_, i) => {
+    const open = start + i * step
+    return {
+      time: String(i + 1),
+      volume: i % 7,
+      open,
+      high: open + 0.5,
+      low: open - 0.2,
+      close: open + (i % 3 === 2 ? -0.1 : 0.35),
+    }
   })
 
 export function MiniKCardGridUsage() {
   return (
     <MiniKCardGrid
+      movingAverages
+      volume
       columns={3}
       items={[
-        { code: '600101', name: 'Example A', candles: rise(12) },
-        { code: '600102', name: 'Example B', candles: rise(20).reverse() },
-        { code: '000103', name: 'Example C', candles: rise(8) },
+        { code: '600101', name: '*ST 示例超长简称控股集团股份有限公司', candles: series(12, 0.3), hitTime: '24' },
+        { code: '600102', name: 'Example B', candles: series(29, -0.3) },
+        { code: '000103', name: 'Example C', candles: [], price: null, change: null },
       ]}
       onSelect={() => {}}
       labels={{
         region: 'Picked stocks',
-        card: (name, code, change) => `${name} ${code}, ${change}`,
+        card: (name, code, change, price, emptyText) =>
+          [name, code, emptyText, price, change].filter(Boolean).join(' '),
         chart: (count) => `Last ${count} candles`,
         noCandles: 'No candles',
         empty: 'Nothing picked',
@@ -118,7 +145,7 @@ export function MiniKCardGridUsage() {
 
 ## Don't
 
-- 不要在卡里加指标线或成交量：这是缩略图，细看交给完整图表。
+- 均线和成交量默认关闭。短序列不补足均线窗口，缺量不补柱。
 - 不要传色值：蜡烛的涨跌只靠语义色调。
 - 不要在包里取行情：蜡烛由调用方给。
 
