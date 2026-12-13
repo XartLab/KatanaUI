@@ -207,33 +207,41 @@ export function MiniKCardGrid({
         const candles = validCandles(item.candles)
         const change = item.change === undefined ? lastChange(candles) : item.change
         const price = item.price === undefined ? (candles[candles.length - 1]?.close ?? null) : item.price
+        const priceText = price === null || !Number.isFinite(price) ? DASH : price.toFixed(digits)
+        const changeLabel = changeText(change)
         const tone = change === null || change === 0 ? 'flat' : change > 0 ? 'up' : 'down'
         const body = (
           <>
             <span className="k-mink-head">
               <span className="k-mink-name" title={item.name}>
                 {item.name}
-              </span>
+              </span>{' '}
               <span className="k-mink-code">{item.code}</span>
-            </span>
+            </span>{' '}
             <MiniK
               candles={candles}
               labels={labels}
               hitTime={item.hitTime}
               movingAverages={movingAverages}
               volume={volume}
-            />
+            />{' '}
             <span className="k-mink-foot">
               <span className="k-mink-price" data-slot="mini-k-price">
-                {price === null || !Number.isFinite(price) ? DASH : price.toFixed(digits)}
-              </span>
+                {priceText}
+              </span>{' '}
               <span className="k-mink-change" data-slot="mini-k-change">
-                {changeText(change)}
+                {changeLabel}
               </span>
             </span>
           </>
         )
-        const aria = labels.card(item.name, item.code, changeText(change))
+        const aria = labels.card(
+          item.name,
+          item.code,
+          changeLabel,
+          priceText,
+          candles.length ? undefined : labels.noCandles,
+        )
         const isSelected = selectedSet.has(item.code)
         const isActive = activeCode === item.code
         return (

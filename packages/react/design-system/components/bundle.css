@@ -36140,7 +36140,7 @@ button.k-theme-open:focus-visible {
 }
 
 .k-cnturn-foot {
-  color: var(--k-content-tertiary-foreground);
+  color: var(--k-content-secondary-foreground);
   flex: 1 0 100%;
   margin: 0;
 }

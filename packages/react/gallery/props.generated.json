@@ -43256,9 +43256,9 @@
         },
         {
           "name": "card",
-          "type": "(name: string, code: string, change: string) => string",
+          "type": "(name: string, code: string, change: string, price?: string, emptyText?: string) => string",
           "required": true,
-          "description": "一张卡的读屏名，例「机器人 600000，涨 3.21%」。"
+          "description": "读屏名按可见文字顺序包含名称、代码、无数据提示、价格和涨跌幅。"
         },
         {
           "name": "chart",

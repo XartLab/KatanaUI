@@ -206,8 +206,8 @@ export type FlowRaceLabels = {
 
 export type MiniKCardLabels = {
   region: string
-  /** 一张卡的读屏名，例「机器人 600000，涨 3.21%」。 */
-  card: (name: string, code: string, change: string) => string
+  /** 读屏名按可见文字顺序包含名称、代码、无数据提示、价格和涨跌幅。 */
+  card: (name: string, code: string, change: string, price?: string, emptyText?: string) => string
   /** K 线图的读屏名，例「最近 30 根日 K」。 */
   chart: (count: number) => string
   hit?: (time: string) => string
@@ -547,7 +547,8 @@ export const cnLabelsZh: CnLabels & Required<Pick<CnLabels, 'formulaPanel' | 'li
   },
   miniK: {
     region: '选股结果',
-    card: (name, code, change) => `${name} ${code}，${change}`,
+    card: (name, code, change, price, emptyText) =>
+      `${name} ${code} ${emptyText ? `${emptyText} ` : ''}${price ? `${price} ` : ''}${change}`,
     chart: (count) => `最近 ${count} 根 K 线`,
     hit: (time) => `命中日 ${time}`,
     noCandles: '暂无 K 线',

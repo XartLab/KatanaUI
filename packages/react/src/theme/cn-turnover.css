@@ -71,7 +71,7 @@
 .k-cnturn-foot {
   flex: 1 0 100%;
   margin: 0;
-  color: var(--k-content-tertiary-foreground);
+  color: var(--k-content-secondary-foreground);
 }
 .k-cnturn-history {
   flex: 1 0 100%;

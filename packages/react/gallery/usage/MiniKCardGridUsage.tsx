@@ -28,7 +28,8 @@ export function MiniKCardGridUsage() {
       onSelect={() => {}}
       labels={{
         region: 'Picked stocks',
-        card: (name, code, change) => `${name} ${code}, ${change}`,
+        card: (name, code, change, price, emptyText) =>
+          [name, code, emptyText, price, change].filter(Boolean).join(' '),
         chart: (count) => `Last ${count} candles`,
         noCandles: 'No candles',
         empty: 'Nothing picked',
