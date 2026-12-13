@@ -12,11 +12,11 @@ today、yesterdaySameTime、yesterdayTotal（元）、time（「10:42」）、mi
 
 | 属性 | 类型 | 默认 | 说明 |
 | --- | --- | --- | --- |
-| `today` * | `number \| null \| undefined` | — | 今日到现在的成交额（元）。 |
-| `yesterdaySameTime` | `number \| null` | — | 昨日同一时刻的成交额（元）。 |
-| `yesterdayTotal` | `number \| null` | — | 昨日全天成交额（元）。 |
-| `time` | `string \| null` | — | 现在的时刻（「10:42」）；不给按 15:00 前的未知时刻算，只能用同时刻比法。 |
-| `minElapsed` | `number` | — | 时间比法至少要走过几个交易分钟；默认 5，太早的外推没有意义。 |
+| `today` * | `number \| null \| undefined` | — | Turnover of both markets so far today, in yuan. |
+| `yesterdaySameTime` | `number \| null` | — | Turnover of both markets at the same time yesterday, in yuan. |
+| `yesterdayTotal` | `number \| null` | — | Turnover of both markets for the whole of yesterday, in yuan. |
+| `time` | `string \| null` | — | The current time ("10:42"); without it only the same-time ratio can be used. |
+| `minElapsed` | `number` | — | Trading minutes that must have passed before the elapsed-time projection is used; 5 by default. |
 | `labels` | `TurnoverForecastLabels` | `cnLabelsZh.turnoverForecast` | Text pack; the Simplified Chinese default is used when omitted. |
 | `className` | `string` | — | Extra class names. |
 

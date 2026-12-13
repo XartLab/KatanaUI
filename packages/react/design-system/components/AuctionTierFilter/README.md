@@ -16,7 +16,7 @@ tiers（{ key, label, min }[]）、counts（每档只数）、none（未评分�
 | `counts` * | `Readonly<Record<string, number>>` | — | Rows in each tier (by tier key), as auctionTierCounts returns. |
 | `none` | `number` | — | Rows that fall in no tier (no score); a chip keyed "none" is added when given. |
 | `value` * | `readonly string[]` | — | Picked tier keys (controlled); empty means all. |
-| `onValueChange` * | `(value: string[]) => void` | — |  |
+| `onValueChange` * | `(value: string[]) => void` | — | Called with the new picked tier keys. |
 | `labels` | `AuctionTierLabels` | `cnLabelsZh.auctionTier` | Text pack; the Simplified Chinese default is used when omitted. |
 | `className` | `string` | — | Extra class names. |
 

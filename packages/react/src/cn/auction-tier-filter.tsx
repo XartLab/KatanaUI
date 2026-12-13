@@ -30,6 +30,10 @@ export type AuctionTierFilterProps = {
    * 选中的档（受控）；空是全部。
    */
   value: readonly string[]
+  /**
+   * Called with the new picked tier keys.
+   * 选中的档变了的回调。
+   */
   onValueChange: (value: string[]) => void
   /**
    * Text pack; the Simplified Chinese default is used when omitted.

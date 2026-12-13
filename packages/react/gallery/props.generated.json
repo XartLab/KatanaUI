@@ -7779,7 +7779,7 @@
           "name": "onValueChange",
           "type": "(value: string[]) => void",
           "required": true,
-          "description": ""
+          "description": "Called with the new picked tier keys."
         },
         {
           "name": "labels",
@@ -7828,7 +7828,7 @@
           "name": "onValueChange",
           "type": "(value: string[]) => void",
           "required": true,
-          "description": ""
+          "description": "Called with the new picked tier keys."
         },
         {
           "name": "labels",
@@ -80686,31 +80686,31 @@
           "name": "today",
           "type": "number | null | undefined",
           "required": true,
-          "description": "今日到现在的成交额（元）。"
+          "description": "Turnover of both markets so far today, in yuan."
         },
         {
           "name": "yesterdaySameTime",
           "type": "number | null",
           "required": false,
-          "description": "昨日同一时刻的成交额（元）。"
+          "description": "Turnover of both markets at the same time yesterday, in yuan."
         },
         {
           "name": "yesterdayTotal",
           "type": "number | null",
           "required": false,
-          "description": "昨日全天成交额（元）。"
+          "description": "Turnover of both markets for the whole of yesterday, in yuan."
         },
         {
           "name": "time",
           "type": "string | null",
           "required": false,
-          "description": "现在的时刻（「10:42」）；不给按 15:00 前的未知时刻算，只能用同时刻比法。"
+          "description": "The current time (\"10:42\"); without it only the same-time ratio can be used."
         },
         {
           "name": "minElapsed",
           "type": "number",
           "required": false,
-          "description": "时间比法至少要走过几个交易分钟；默认 5，太早的外推没有意义。"
+          "description": "Trading minutes that must have passed before the elapsed-time projection is used; 5 by default."
         },
         {
           "name": "labels",
@@ -80735,31 +80735,31 @@
           "name": "today",
           "type": "number | null | undefined",
           "required": true,
-          "description": "今日到现在的成交额（元）。"
+          "description": "Turnover of both markets so far today, in yuan."
         },
         {
           "name": "yesterdaySameTime",
           "type": "number | null",
           "required": false,
-          "description": "昨日同一时刻的成交额（元）。"
+          "description": "Turnover of both markets at the same time yesterday, in yuan."
         },
         {
           "name": "yesterdayTotal",
           "type": "number | null",
           "required": false,
-          "description": "昨日全天成交额（元）。"
+          "description": "Turnover of both markets for the whole of yesterday, in yuan."
         },
         {
           "name": "time",
           "type": "string | null",
           "required": false,
-          "description": "现在的时刻（「10:42」）；不给按 15:00 前的未知时刻算，只能用同时刻比法。"
+          "description": "The current time (\"10:42\"); without it only the same-time ratio can be used."
         },
         {
           "name": "minElapsed",
           "type": "number",
           "required": false,
-          "description": "时间比法至少要走过几个交易分钟；默认 5，太早的外推没有意义。"
+          "description": "Trading minutes that must have passed before the elapsed-time projection is used; 5 by default."
         }
       ]
     },
@@ -80831,31 +80831,31 @@
           "name": "today",
           "type": "number | null | undefined",
           "required": true,
-          "description": "今日到现在的成交额（元）。"
+          "description": "Turnover of both markets so far today, in yuan."
         },
         {
           "name": "yesterdaySameTime",
           "type": "number | null",
           "required": false,
-          "description": "昨日同一时刻的成交额（元）。"
+          "description": "Turnover of both markets at the same time yesterday, in yuan."
         },
         {
           "name": "yesterdayTotal",
           "type": "number | null",
           "required": false,
-          "description": "昨日全天成交额（元）。"
+          "description": "Turnover of both markets for the whole of yesterday, in yuan."
         },
         {
           "name": "time",
           "type": "string | null",
           "required": false,
-          "description": "现在的时刻（「10:42」）；不给按 15:00 前的未知时刻算，只能用同时刻比法。"
+          "description": "The current time (\"10:42\"); without it only the same-time ratio can be used."
         },
         {
           "name": "minElapsed",
           "type": "number",
           "required": false,
-          "description": "时间比法至少要走过几个交易分钟；默认 5，太早的外推没有意义。"
+          "description": "Trading minutes that must have passed before the elapsed-time projection is used; 5 by default."
         },
         {
           "name": "labels",
@@ -89833,31 +89833,31 @@
           "name": "today",
           "type": "number | null | undefined",
           "required": true,
-          "description": "今日到现在的成交额（元）。"
+          "description": "Turnover of both markets so far today, in yuan."
         },
         {
           "name": "yesterdaySameTime",
           "type": "number | null",
           "required": false,
-          "description": "昨日同一时刻的成交额（元）。"
+          "description": "Turnover of both markets at the same time yesterday, in yuan."
         },
         {
           "name": "yesterdayTotal",
           "type": "number | null",
           "required": false,
-          "description": "昨日全天成交额（元）。"
+          "description": "Turnover of both markets for the whole of yesterday, in yuan."
         },
         {
           "name": "time",
           "type": "string | null",
           "required": false,
-          "description": "现在的时刻（「10:42」）；不给按 15:00 前的未知时刻算，只能用同时刻比法。"
+          "description": "The current time (\"10:42\"); without it only the same-time ratio can be used."
         },
         {
           "name": "minElapsed",
           "type": "number",
           "required": false,
-          "description": "时间比法至少要走过几个交易分钟；默认 5，太早的外推没有意义。"
+          "description": "Trading minutes that must have passed before the elapsed-time projection is used; 5 by default."
         }
       ]
     },
