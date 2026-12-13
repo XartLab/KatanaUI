@@ -12,6 +12,7 @@
 
 | 属性 | 类型 | 默认 | 说明 |
 | --- | --- | --- | --- |
+| `view="level" / levelNames / levelShare` | `'level' / [5 个档名] / { days, label }` | — | #433：按 day.level（0–4，sentimentLevel 算）着情绪温度同一套五档色（混 40% 格底），休市与 level 为 null 的格不着色；levelNames 画档位图例；levelShare 在下面画近 N 个有档位的交易日（到 today 为止）各档占比条，每档写整数百分比、相加 100。 |
 | `loading / loadingText / error / emptyDescription` | `ChartStatusProps` | — | 图表契约的三种状态（#289）：加载 200ms 后才出标记、出错带原始错误与重试；空的标题沿用原有的空文字。 |
 | `days` | `{ date, value, open?, events? }[]` | — | value 没有数据传 null（与 0 持平分开）；open 为 false 是休市日；events 是事件点（tone 为 holding / high 的画琥珀点）。 |
 | `mode / month` | `month \| year / YYYY-MM` | `month` | 月历显示哪个月（不给取最晚那天所在的月）；year 用 from / to。 |

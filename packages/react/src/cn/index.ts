@@ -130,6 +130,24 @@ export {
   type TimelineStation,
 } from './timeline-model.ts'
 export {
+  SENTIMENT_EDGES,
+  SENTIMENT_RINGS,
+  PERCENTILE_MIN_SAMPLES,
+  changeStats,
+  deltaText,
+  deltaTone,
+  levelSegments,
+  levelShares,
+  historyPercentile,
+  sentimentLevelRange,
+  sentimentLevelStates,
+  sharesOfLevels,
+  signedChange,
+  wholePercents,
+  type LevelShares,
+  type SentimentLevel,
+} from './sentiment-levels.ts'
+export {
   SentimentGauge,
   sentimentLevel,
   type SentimentGaugeProps,

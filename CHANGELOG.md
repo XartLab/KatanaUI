@@ -12,6 +12,14 @@
 - **A 股首屏与竞价件（#434）：上涨占比表盘 `BreadthDial`、涨停瀑布图 `LimitUpWaterfall`、预测成交读数 `TurnoverForecast`、竞价评分分档 `AuctionTierFilter`，都从 `@katana-ui/react/cn` 出。** `BreadthDial` 把上涨、平盘、下跌三段铺满半圆或整环，中间写上涨占比；`LimitUpWaterfall` 按分钟累计在板家数，封板往上、炸板往下落，`activeMinute` 跟 `LimitUpTimeline`（新加的同名 prop 与 `onActiveMinuteChange`）联动高亮同一分钟；`TurnoverForecast` 写两市成交额对昨日同一时刻的比与全天预测（有昨日数按同时刻比外推，没有退到按时间比例，件上写明用的哪种）；`AuctionTierFilter` 是按调用方给的档位与分数分档的药丸，配纯函数 `auctionTierOf`、`auctionTierCounts`、`filterByTier`。另有纯函数 `breadthSegments`、`limitUpWaterfall`、`turnoverForecast`、`sampleSteps`，口径都有性质测试。
 - **`ThemeCard` 的催化悬停换成悬停卡，`ThemeCatalyst` 加 `href` 与 `time`。** 悬停或聚焦催化一行出卡片：全文、来源（给了 `href` 就是新标签页打开的链接）与时刻；读屏在原位就读到全文与来源。不用改调用。
 - **`ChipGroup` 的 `ChipItem` 加 `lead`：标签前的小记号（强度格、色点），读屏不读。**
+- **A 股情绪与梯队读数（#433，对齐 TSP 与复盘吧的功能，样子是我们自己的）。** 都是加可选 props，不传时样子不变：
+  - `RadarChart` 加 `level`：情绪雷达的多边形取 `SentimentGauge` 色带同一档的颜色；配 `rings={SENTIMENT_RINGS}` 刻度环就是档边。
+  - `SeriesExplorer` 的 `regimes` 加 `backdrop`：段同时淡淡铺在图背后当背景色带。`RegimeStrip` 的状态加 `level`（0–4，取情绪五档色）。
+  - `CalendarHeatmap` 加 `view="level"`（按 `day.level` 着情绪档位色）、`levelNames`（图例）、`levelShare`（近 N 日各档占比条）。
+  - `SentimentCycle` 加 `stats`：阶段下写本段第几天、平均与最长段长、超均值提示、往常之后转去哪，图例写各阶段占比；文字用新的可选 `labels.streak` / `average` / `overAverage` / `next`。
+  - `MarketPulse` 加 `previous`（昨日同一时刻的五个家数，大数下写昨日与变化量），读数加 `avgChange`、`medianChange`；`SentimentGauge` 的小读数加 `previous` 与 `change`。
+  - `LimitLadder` 汇总加首板、2 板以上、梯队完整度（`labels.summary` 给名字才画），加 `history` 画最高板、2 板以上、晋级率的历史分位「P87」。
+  - 纯函数：`sentimentLevelRange`、`levelSegments`、`levelShares`、`sharesOfLevels`、`sentimentLevelStates`、`historyPercentile`、`signedChange`、`deltaText`、`deltaTone`、`changeStats`、`wholePercents`（`cn`），`ladderBreadth`（`quant`），`stageStats`（`blocks`）。
 
 ### Changed
 
@@ -20,6 +28,7 @@
 
 ### Fixed
 
+- **`useCopyFeedback` / `CopyToast`：进场的两帧内关掉，不再闪回。** 复制结果提示刚出现、还没画完就点了关或调了 `dismiss()` 时，收起中的那一条会被「进场完成」的回调改回展开，再一下消失；现在保持收起。不用改调用。
 - **`ChipGroup` 超长标签不再撑出一排、被裁掉。** 芯片最宽 16em（12px 字约 16 个汉字），也不超过一排的宽；超出的字用省略号截断，命中数不缩，悬停的 `title` 与读屏名都是全名。要换上限，在 `.k-chips` 或祖先上写 `--k-chip-max-width`。短标签不变，不用改调用。
 - **`ToastStack` 与 `RuleBuilder` 不再自己跟系统的「减少动态效果」。** 以前系统开了减少动态效果，`ToastStack` 就不缩放、不滑、收拢只留一条，规则构建器的 And / Or 钮过渡归零，跟「默认不跟系统」的产品底线不一致；现在跟别的件一样只认 `MotionPreference`（`reduce` 或 `system` 档才减少，默认 `full`）。要在系统要求减少时静止，包一层 `<MotionPreference value="system">`。
 - **Paper、Dim、Crimson 下 ok / warn / danger 的 `Tag` 字色过 4.5:1。** Paper 的填充与描边 Tag 字对底只有 2.9 到 4.4:1，Dim、Crimson 在 bg-300 / bg-400 上也差一点；现在 `--k-status-ok / warn / danger-*` 读调色层新加的 `--status-ok`、`--status-warn`、`--status-danger`（Paper、Dim、Crimson 取过线的值，其余主题同原来的 `--signal-*`），七套主题在 bg-000 到 bg-400 上都不低于 4.5:1。同一变量的别的件（`Alert`、`Meter`、状态图标）在这三套主题下字色跟着变深或变浅；自己直接读 `--signal-green / amber / red` 当字色的地方不受影响，Paper 下想要过线就改读 `--k-status-*-foreground`。

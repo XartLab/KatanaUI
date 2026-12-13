@@ -158,3 +158,16 @@
     width: 100%;
   }
 }
+/* 大数下的昨日对照（#433，previous）：caption 一行，昨日的数与带号变化量，都用次要字色（家数的增减不上涨跌色）。 */
+.k-pulse-count dd.k-pulse-prev,
+.k-pulse-count[data-tone] dd.k-pulse-prev {
+  display: flex;
+  gap: 6px;
+  color: var(--k-content-secondary-foreground);
+  font: var(--text-caption) var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+.k-pulse-prev b {
+  font-weight: 500;
+  color: var(--k-content-body-foreground);
+}

@@ -28,6 +28,7 @@ import { SmallMultiples } from '../small-multiples.tsx'
 import {
   scoreDelta,
   stageSegments,
+  stageStats,
   type SentimentDay,
   type SentimentMetric,
   type SentimentStage,
@@ -53,6 +54,14 @@ export type SentimentCycleLabels = {
   current: string
   /** Text when there are no days. 没有数据时的字。 */
   empty: string
+  /** With stats: how long today's stage has lasted (「第 3 天」). 给了 stats：今天的阶段走了几天。 */
+  streak?: (days: number) => string
+  /** With stats: average and longest run of today's stage in the window (「均 9.7 天 · 最长 21 天」). 窗口里这个阶段的平均与最长段长。 */
+  average?: (averageDays: string, maxDays: number, segments: number) => string
+  /** With stats: mark when this run is already longer than the average (「已超均值」). 本段超过平均时的提示。 */
+  overAverage?: string
+  /** With stats: what the stage turned into after earlier runs (「之后转去」). 这个阶段往常之后转去哪里，前面的字。 */
+  next?: string
 }
 
 export type SentimentCycleProps = ChartStatusProps & {
@@ -84,6 +93,12 @@ export type SentimentCycleProps = ChartStatusProps & {
    * The parent must give a height (a dashboard tile). 撑满父容器的高：走势区吃掉读数与小线图以外的高（不低于 64px），小线图高 48px；父容器要定高（看板格子）。
    */
   fill?: boolean
+  /**
+   * Stage statistics (#433, TSP E07): a line under the stage with the run length, the average and longest run and an over-average mark,
+   * where the stage went next before, and each stage's share of days in the legend. Needs labels.streak / average to write the line.
+   * 阶段规律：阶段下面一行写本段第几天、平均与最长段长、超均值提示、往常之后转去哪；图例每项写占的天数比例。
+   */
+  stats?: boolean
   /** Extra class name on the root. */
   className?: string
 }
@@ -117,6 +132,7 @@ export function SentimentCycle({
   emptyDescription,
   error,
   fill = false,
+  stats = false,
   className,
 }: SentimentCycleProps) {
   const own = useId()
@@ -158,6 +174,13 @@ export function SentimentCycle({
     )
   }
   const stage = stages.find((item) => item.id === today.stage)
+  const facts = stats
+    ? stageStats(
+        days,
+        stages.map((item) => item.id),
+      )
+    : null
+  const nameOf = (id: string) => stages.find((item) => item.id === id)?.name ?? id
   const delta = scoreDelta(days)
   const deltaTone = delta === null || Math.round(delta) === 0 ? 'flat' : delta > 0 ? 'up' : 'down'
   const deltaText = delta === null ? DASH : `${delta > 0 ? '+' : delta < 0 ? '−' : ''}${formatScore(Math.abs(delta))}`
@@ -202,6 +225,32 @@ export function SentimentCycle({
               {stage.name}
             </span>
           ) : null}
+          {facts && (labels.streak || labels.average) && (
+            <span
+              className="k-senti-stats"
+              data-slot="sentiment-stage-stats"
+              data-over={facts.overAverage || undefined}
+            >
+              {labels.streak && <span>{labels.streak(facts.streak)}</span>}
+              {labels.average && (
+                <span>{labels.average(facts.averageDays.toFixed(1), facts.maxDays, facts.segments)}</span>
+              )}
+              {facts.overAverage && labels.overAverage && (
+                <b className="k-senti-over" data-slot="sentiment-over-average">
+                  {labels.overAverage}
+                </b>
+              )}
+              {labels.next && facts.transitions.length > 0 && (
+                <span data-slot="sentiment-next">
+                  {labels.next}{' '}
+                  {facts.transitions
+                    .slice(0, 3)
+                    .map((item) => `${nameOf(item.stage)} ${item.percent}%`)
+                    .join(' · ')}
+                </span>
+              )}
+            </span>
+          )}
         </div>
         <Meter
           className="k-senti-gauge"
@@ -266,7 +315,16 @@ export function SentimentCycle({
         </div>
         <RegimeStrip
           segments={stageSegments(days)}
-          states={stages.map((item) => ({ id: item.id, name: item.name, color: 1 as const, tone: item.tone }))}
+          states={stages.map((item) => {
+            const share = facts?.shares.find((entry) => entry.stage === item.id)
+            return {
+              id: item.id,
+              name: item.name,
+              color: 1 as const,
+              tone: item.tone,
+              ...(share ? { detail: `${share.percent}%` } : {}),
+            }
+          })}
           scale={(t) => t / days.length}
           crossAt={shownAt === null ? null : (shownAt + 0.5) / days.length}
           label={labels.band}

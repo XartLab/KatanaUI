@@ -23,6 +23,7 @@ import { calendarGrid, calendarKey, calendarTone, monthGrid, type CalendarTone }
 import { ChartActions, type ChartActionsLabels } from '../lib/chart/chart-kit/chart-actions.tsx'
 import { LcdTooltip } from '../lib/chart/chart-kit/lcd-tooltip.tsx'
 import { divHotThreshold } from '../lib/chart/chart-kit/series-colors.ts'
+import { sharesOfLevels } from '../cn/sentiment-levels.ts'
 
 export type CalendarEvent = {
   label: string
@@ -39,6 +40,8 @@ export type CalendarDay = {
   /** 休市日（来自 Profile.calendar）；不给当开市。 */
   open?: boolean
   events?: readonly CalendarEvent[]
+  /** 这天的情绪档位 0–4（view="level" 用，sentimentLevel 算）；null 或不给是那天没算出来，格不着色。 */
+  level?: 0 | 1 | 2 | 3 | 4 | null
 }
 
 /** 年视图格边长与间隔（viewBox 单位）：12 加 3，一年 53 列约 800 宽。 */
@@ -79,7 +82,15 @@ export type CalendarHeatmapProps = ChartStatusProps & {
   /** 年视图的起止日（含）；不给取 days 里最早与最晚的一天。 */
   from?: string
   to?: string
-  view?: 'pnl' | 'turnover' | 'events'
+  /** pnl：收益发散色；turnover：换手顺序灰；events：只列事件；level：按 day.level 着情绪档位色（SentimentGauge 同一套五档，#433）。 */
+  view?: 'pnl' | 'turnover' | 'events' | 'level'
+  /** 五档的名字，从低到高（view="level" 的图例、悬停与占比条用）；不给就不画档位图例与占比条。 */
+  levelNames?: readonly [string, string, string, string, string]
+  /**
+   * Share of each level over the last N trading days with a level (up to today when given), drawn as one stacked bar under the calendar (view="level").
+   * 近 N 个有档位的交易日里各档占比（到 today 为止），在日历下画一根分段条，每段写档名与百分比（整数，相加 100）；label 写在条前（「近 20 日」）。
+   */
+  levelShare?: { days: number; label: string }
   /** 今天（YYYY-MM-DD）：强调色描边；晚于今天的日子不着色、只有事件点。 */
   today?: string
   weekStart?: 0 | 1
@@ -140,6 +151,8 @@ export function CalendarHeatmap({
   onExport,
   onFullscreen,
   onSelect,
+  levelNames,
+  levelShare,
   reveal = false,
   loading = false,
   loadingText,
@@ -173,8 +186,12 @@ export function CalendarHeatmap({
 
   const toneOf = (day: CalendarDay | undefined): CalendarTone => {
     if (!ready) return 'none'
-    if (view === 'events' || !day || day.open === false || futureOf(day.date)) return 'none'
+    if (view === 'events' || view === 'level' || !day || day.open === false || futureOf(day.date)) return 'none'
     return calendarTone(day.value, hot)
+  }
+  const levelOf = (day: CalendarDay | undefined): number | undefined => {
+    if (!ready || view !== 'level' || !day || day.open === false || futureOf(day.date)) return undefined
+    return typeof day.level === 'number' ? day.level : undefined
   }
   const seqOf = (day: CalendarDay | undefined): number | undefined => {
     if (!ready || view !== 'turnover' || !day || day.value === null || !(turnoverMax > 0) || day.open === false)
@@ -210,6 +227,15 @@ export function CalendarHeatmap({
         title={date}
         rows={[
           { key: 'v', label: label, value: day?.value == null ? '—' : formatValue(day.value) },
+          ...(view === 'level' && levelNames
+            ? [
+                {
+                  key: 'level',
+                  label: '',
+                  value: typeof day?.level === 'number' ? (levelNames[day.level] ?? '—') : '—',
+                },
+              ]
+            : []),
           ...(day?.events ?? []).map((event, i) => ({ key: `e${i}`, label: event.kind ?? '', value: event.label })),
         ]}
       />
@@ -234,6 +260,18 @@ export function CalendarHeatmap({
               max: formatValue(Math.max(0, ...values)),
             },
           }
+
+  // 近 N 日各档占比（#433）：按日期排，到 today 为止、休市与没档位的天不算，取最后 N 个有档位的交易日。
+  const shares =
+    view === 'level' && levelShare && levelNames
+      ? sharesOfLevels(
+          days
+            .filter((day) => day.open !== false && typeof day.level === 'number' && !futureOf(day.date))
+            .toSorted((a, b) => a.date.localeCompare(b.date))
+            .map((day) => day.level),
+          levelShare.days,
+        )
+      : null
 
   const body = (() => {
     if (mode === 'year') {
@@ -272,6 +310,7 @@ export function CalendarHeatmap({
               data-date={cell.date}
               data-tone={toneOf(byDate.get(cell.date))}
               data-seq={seqOf(byDate.get(cell.date))}
+              data-sentiment-level={levelOf(byDate.get(cell.date))}
               data-closed={byDate.get(cell.date)?.open === false ? 'true' : undefined}
               data-active={shown === cell.date ? 'true' : undefined}
               x={x(cell.col)}
@@ -330,6 +369,7 @@ export function CalendarHeatmap({
                   data-date={date}
                   data-tone={toneOf(day)}
                   data-seq={seqOf(day)}
+                  data-sentiment-level={levelOf(day)}
                   data-closed={closed ? 'true' : undefined}
                   data-today={date === today ? 'true' : undefined}
                   data-active={shown === date ? 'true' : undefined}
@@ -437,7 +477,36 @@ export function CalendarHeatmap({
       <div className="k-plot-readout" data-slot="calendar-readout" aria-live="polite">
         {shown !== null ? describe(shown, byDate.get(shown)?.value ?? null) : null}
       </div>
-      {legend && view !== 'events' && state === null && scale !== null && (
+      {view === 'level' && levelNames && state === null && (
+        <div className="k-heat-levels" data-slot="calendar-levels">
+          {shares && levelShare && shares.total > 0 && (
+            <div className="k-heat-share" data-slot="calendar-level-share">
+              <span className="k-heat-share-label">{levelShare.label}</span>
+              <span
+                className="k-heat-share-bar"
+                role="img"
+                aria-label={`${levelShare.label} ${levelNames
+                  .map((name, i) => `${name} ${shares.percents[i]}%`)
+                  .join('，')}`}
+              >
+                {shares.counts.map((count, i) =>
+                  count > 0 ? <i key={i} data-sentiment-level={i} style={{ flexGrow: count }} /> : null,
+                )}
+              </span>
+            </div>
+          )}
+          <ul className="k-heat-level-legend">
+            {levelNames.map((name, i) => (
+              <li key={name} data-level={i}>
+                <i data-sentiment-level={i} aria-hidden="true" />
+                {name}
+                {shares && shares.total > 0 && <b>{shares.percents[i]}%</b>}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {legend && view !== 'events' && view !== 'level' && state === null && scale !== null && (
         <ChartScaleLegend
           kind={view === 'turnover' ? 'sequential' : 'diverging'}
           steps={scale.steps}

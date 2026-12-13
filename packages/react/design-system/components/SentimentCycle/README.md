@@ -28,6 +28,7 @@
 | `linkGroup` | `string \| null` | `null` | Link group (lib/link-group): trend, band and side metrics join it and follow other charts of the group. |
 | `times` | `readonly number[]` | — | One time (ms) per day, ascending; needed for linkGroup. |
 | `fill` | `boolean` | `false` | Fill the parent's height: the trend takes the space left after the readout and the side metrics (never below 64px), the side metrics grow to 48px. |
+| `stats` | `boolean` | `false` | Stage statistics (#433, TSP E07): a line under the stage with the run length, the average and longest run and an over-average mark, where the stage went next before, and each stage's share of days in the legend. |
 | `className` | `string` | — | Extra class name on the root. |
 
 ## Usage
@@ -91,6 +92,7 @@ export function SentimentCycleUsage() {
 
 ## States
 
+- stats（#433，TSP E06 / E07）：阶段名下一行 caption 写 labels.streak（本段第几天）、labels.average（窗口里这阶段几段、平均与最长段长）、本段比平均长时警示色的 labels.overAverage、labels.next 后列往常之后转去的前三个阶段与比例；阶段带图例每项写这阶段占的天数比例（整数，相加 100）。六个阶段与每天落在哪个由调用方判，件不带规则（stageStats）。
 - 图表契约（#291）：走势线可扫读（悬停或 ←→，提示框写日期、情绪分、阶段）；走势线、阶段带与下面那排小线图共用一个十字线（件内自带一个联动组），给了 linkGroup 与 times 就入那个组跟别的图联动，组外的图带来的时刻在走势区左上角写读数。
 - thresholds 叠在走势线上（如冰点 0–20、过热 80–100 的区间带），中线 50 照旧；情绪分为 NaN 的那天线断开、孤点补圆点。三种状态盖在整块上；不给 emptyText 时没有天照旧写 labels.empty。走势区默认固定高 64px，变矮三档不适用。
 - fill：放进定高的格子（看板、工作台面板）时传 fill，整块撑满父容器的高，走势区吃掉读数与小线图以外的高（不低于 64px，viewBox 跟着量出来的高走，线宽与阈值文字不拉伸），小线图从 32px 长到 48px；不传照旧是 64px 的小组件。

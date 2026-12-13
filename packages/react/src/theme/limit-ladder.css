@@ -19,7 +19,8 @@
 }
 .k-ladder-summary {
   display: flex;
-  gap: var(--space-6);
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-6);
   margin: 0;
   padding: 0 var(--inset-x) var(--space-1);
 }
@@ -37,6 +38,20 @@
   font: 600 22px/26px var(--font-sans);
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.01em;
+}
+/* 历史分位标记（#433）：读数右边一枚 caption 小字「P87」，次要字色；≥ P80 用涨色、≤ P20 用跌色（高位与冰点一眼看出），中间不上色。 */
+.k-ladder-pct {
+  margin-left: 4px;
+  color: var(--k-content-secondary-foreground);
+  font: var(--text-caption) var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+.k-ladder-pct[data-high] {
+  color: var(--k-tone-up-foreground);
+}
+.k-ladder-pct[data-low] {
+  color: var(--k-tone-down-foreground);
 }
 .k-ladder-list {
   display: flex;

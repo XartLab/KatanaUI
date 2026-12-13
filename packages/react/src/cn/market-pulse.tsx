@@ -6,6 +6,7 @@ import { DistributionBars, type DistributionBarsProps } from '../quant/distribut
 import { BreadthDial } from './breadth-dial.tsx'
 import { formatCnAmount } from './format.ts'
 import { cnLabelsZh, type PulseLabels } from './labels.ts'
+import { deltaText, signedChange } from './sentiment-levels.ts'
 import { DASH, readCnValue, type CnValue } from './value.ts'
 
 // #434：表盘换成 BreadthDial：上涨、平盘、下跌三段铺满半圆（原来只画上涨一段），中间照旧是上涨占比。
@@ -50,6 +51,10 @@ export type MarketPulseReadings = {
   turnoverForecast?: CnValue
   /** Main-force net inflow, in yuan (signed). */
   mainNetInflow?: CnValue
+  /** Average change of all stocks, in percent (1.2 is +1.2%); changeStats can work it out. 平均涨跌（百分数）。 */
+  avgChange?: CnValue
+  /** Median change of all stocks, in percent. 中位涨跌（百分数）。 */
+  medianChange?: CnValue
 }
 
 export type MarketPulseProps = {
@@ -73,6 +78,11 @@ export type MarketPulseProps = {
    * 昨日读数后面的一句说明（例如基准日），由调用方写。
    */
   basis?: ReactNode
+  /**
+   * Yesterday's five counts at the same moment (the caller decides the basis, e.g. yesterday 10:30 for today 10:30); each big count gets a small line with yesterday's figure and the change.
+   * 昨日同一时刻口径的五个家数（口径由调用方给，比如今天 10:30 对昨天 10:30）；每个大数下面多一行小字：昨日的数与变化量。变化量只写正负号、不上涨跌色（下跌家数多了不是「涨」）。
+   */
+  previous?: Partial<MarketPulseCounts>
   /**
    * The change distribution on the right; leave it out to draw none.
    * 最右的涨跌分布柱；不给就不画。
@@ -124,6 +134,7 @@ export function MarketPulse({
   readings = {},
   share,
   basis,
+  previous,
   distribution,
   labels = cnLabelsZh.pulse,
   className,
@@ -142,6 +153,7 @@ export function MarketPulse({
   }
   const count = (value: number) => `${value.toLocaleString('en-US')}${labels.suffix.count}`
   const amount = (value: number) => formatCnAmount(value)
+  const percentText = (value: number) => `${deltaText(value, 2)}%`
   const sign = (value: number): 'up' | 'down' | undefined => (value > 0 ? 'up' : value < 0 ? 'down' : undefined)
   const one = (
     key: Exclude<keyof PulseLabels['readings'], 'yesterday'>,
@@ -154,7 +166,7 @@ export function MarketPulse({
       unavailable: value === null,
       tone: value === null ? undefined : tone?.(value),
       title: value === null ? (reason ?? labels.unavailable) : undefined,
-      name: labels.readings[key],
+      name: labels.readings[key] ?? cnLabelsZh.pulse.readings[key] ?? key,
       value: value === null ? DASH : format(value),
     }
   }
@@ -190,6 +202,8 @@ export function MarketPulse({
     one('turnover', amount),
     one('turnoverForecast', amount),
     one('mainNetInflow', (value) => formatCnAmount(value, { signed: true }), sign),
+    ...(readings.avgChange !== undefined ? [one('avgChange', percentText, sign)] : []),
+    ...(readings.medianChange !== undefined ? [one('medianChange', percentText, sign)] : []),
   ]
   const render = (item: Item, inPopover = false) => (
     <span
@@ -263,6 +277,22 @@ export function MarketPulse({
                   {countText(value)}
                   {value !== null && <small>{labels.unit}</small>}
                 </dd>
+                {previous && (
+                  <dd className="k-pulse-prev" data-slot="pulse-previous">
+                    {(() => {
+                      const before = readCnValue(previous[key])
+                      const change = signedChange(value, before.value)
+                      return (
+                        <>
+                          <span title={before.value === null ? (before.reason ?? labels.unavailable) : undefined}>
+                            {labels.previous ?? cnLabelsZh.pulse.previous} {countText(before.value)}
+                          </span>
+                          <b data-slot="pulse-change">{deltaText(change)}</b>
+                        </>
+                      )
+                    })()}
+                  </dd>
+                )}
               </div>
             )
           })}

@@ -59,6 +59,19 @@
   height: 8px;
   border-radius: var(--radius-sm);
 }
+/* 阶段规律（#433，stats）：阶段名下一行 caption 小字，项间 8px，可折行；超均值提示用警示语气色，不用涨跌色。 */
+.k-senti-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  color: var(--k-content-secondary-foreground);
+  font: var(--text-caption) var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+.k-senti-over {
+  font-weight: 500;
+  color: var(--k-status-warn-foreground);
+}
 .k-senti-trend {
   display: flex;
   flex-direction: column;
