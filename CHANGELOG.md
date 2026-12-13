@@ -9,6 +9,9 @@
 
 ### Added
 
+- **A 股首屏与竞价件（#434）：上涨占比表盘 `BreadthDial`、涨停瀑布图 `LimitUpWaterfall`、预测成交读数 `TurnoverForecast`、竞价评分分档 `AuctionTierFilter`，都从 `@katana-ui/react/cn` 出。** `BreadthDial` 把上涨、平盘、下跌三段铺满半圆或整环，中间写上涨占比；`LimitUpWaterfall` 按分钟累计在板家数，封板往上、炸板往下落，`activeMinute` 跟 `LimitUpTimeline`（新加的同名 prop 与 `onActiveMinuteChange`）联动高亮同一分钟；`TurnoverForecast` 写两市成交额对昨日同一时刻的比与全天预测（有昨日数按同时刻比外推，没有退到按时间比例，件上写明用的哪种）；`AuctionTierFilter` 是按调用方给的档位与分数分档的药丸，配纯函数 `auctionTierOf`、`auctionTierCounts`、`filterByTier`。另有纯函数 `breadthSegments`、`limitUpWaterfall`、`turnoverForecast`、`sampleSteps`，口径都有性质测试。
+- **`ThemeCard` 的催化悬停换成悬停卡，`ThemeCatalyst` 加 `href` 与 `time`。** 悬停或聚焦催化一行出卡片：全文、来源（给了 `href` 就是新标签页打开的链接）与时刻；读屏在原位就读到全文与来源。不用改调用。
+- **`ChipGroup` 的 `ChipItem` 加 `lead`：标签前的小记号（强度格、色点），读屏不读。**
 - **`DataGrid` 表格 / 卡片两种视图。** 给 `renderCards(rows, ctx)`，表头右端出表格 / 卡片切换（`view` / `onViewChange` 受控或 `defaultView`）；卡片拿到的行跟表格同一个排序与筛选，选择也是同一份：点卡片调 `ctx.pick(id, 修饰键)`，跟点行一样（Shift 一段、Ctrl / Cmd 加减、普通点打开 `onOpen`）。卡片视图没有表头，排序在视图条上（列下拉 + 升降钮）。文案走 `viewLabels`。不传 `renderCards` 的表不变。
 - **`MiniKCardGrid` 可显示选中与打开。** 新加 `selected`（选中的代码，卡片带 `aria-pressed` 与选中底）和 `activeCode`（打开的那张，`aria-current`、左边 2px 线）；`onSelect` 多一个参数带点击时的 Shift / Ctrl / Cmd。旧调用不用改。
 - **`SeatTable` 席位标签表与按类别筛。** 新加 `tags`（席位名 → `{ label, kind }`，类别是游资、机构、北向、量化、其他；昵称表由你维护，包里不带），表上方出现过的类别各一枚芯片，点一个其余席位退成灰、名次与合计不变，表下多一行该类净额；`tagFilter` / `onTagFilterChange` 可受控。导出 `seatTagOf`、`seatTagKinds`、`seatKindNet` 纯函数。席位上的 `tag` 字符串仍认，当游资标签。
@@ -20,6 +23,11 @@
   - `MarketPulse` 加 `previous`（昨日同一时刻的五个家数，大数下写昨日与变化量），读数加 `avgChange`、`medianChange`；`SentimentGauge` 的小读数加 `previous` 与 `change`。
   - `LimitLadder` 汇总加首板、2 板以上、梯队完整度（`labels.summary` 给名字才画），加 `history` 画最高板、2 板以上、晋级率的历史分位「P87」。
   - 纯函数：`sentimentLevelRange`、`levelSegments`、`levelShares`、`sharesOfLevels`、`sentimentLevelStates`、`historyPercentile`、`signedChange`、`deltaText`、`deltaTone`、`changeStats`、`wholePercents`（`cn`），`ladderBreadth`（`quant`），`stageStats`（`blocks`）。
+
+### Changed
+
+- **`MarketPulse` 的表盘画三段。** 原来只画上涨一段，现在上涨、平盘、下跌铺满半圆（就是 `BreadthDial`），中间照旧写上涨占比；读屏名多了三个家数（`PulseLabels` 新加可选的 `breadthAria`，不给用 `shareAria`）。不用改调用。
+- **`DataGrid` 的 `auctionStep` 列与 `AuctionStepSpark` 按像素采样逐笔数据。** 两百个点的竞价在 64px 里不再挤成一团：每个像素留首、最低、最高、末四个点，起点、终点与极值都在。不用改调用。
 
 ### Fixed
 

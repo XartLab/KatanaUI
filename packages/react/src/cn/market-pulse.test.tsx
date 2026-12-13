@@ -12,13 +12,14 @@ const BINS = [
 ]
 
 describe('MarketPulse', () => {
-  it('上涨占比：上涨 /（上涨 + 下跌 + 平盘），表盘中间写 5.4%，下面写「上涨占比」', () => {
+  it('上涨占比：上涨 /（上涨 + 下跌 + 平盘），表盘三段、中间写 5.4%，下面写「上涨占比」', () => {
     expect(pulseShare(COUNTS)).toBeCloseTo(302 / 5572)
     const html = renderToStaticMarkup(<MarketPulse counts={COUNTS} />)
-    expect(html).toContain('<b class="k-pulse-share">5.4%</b>')
-    expect(html).toContain('<span class="k-pulse-dial-caption">上涨占比</span>')
-    expect(html).toContain('aria-label="上涨占比 5.4%"')
-    expect(html).toContain('class="k-pulse-dial-fill"')
+    expect(html).toContain('<b class="k-breadth-share" data-slot="breadth-share">5.4%</b>')
+    expect(html).toContain('<span class="k-breadth-caption">上涨占比</span>')
+    expect(html).toContain('aria-label="上涨占比 5.4%，上涨 302 家，平盘 31 家，下跌 5,239 家"')
+    // #434：三段（上涨、平盘、下跌）都画。
+    for (const key of ['rising', 'flat', 'falling']) expect(html).toContain(`class="k-breadth-seg" data-key="${key}"`)
     expect(pulseShare({ ...COUNTS, flat: null })).toBeNull()
   })
 

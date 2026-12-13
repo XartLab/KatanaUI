@@ -1,0 +1,121 @@
+/* SPDX-License-Identifier: MIT */
+/* 涨停瀑布图（LimitUpWaterfall，#434）：标题行（标题、汇总、图例）、绘图区（默认 140 高）、时间轴、一行读数。
+   封板柱 --pnl-up、炸板柱 --pnl-down（data-updown 互换）；在板台阶线 1.5px --k-content-secondary-foreground；网格 --k-chart-grid-borderColor；午休缝垫 --k-container-subtle-background。
+   悬停的那一桶画一根十字竖线（--k-chart-crosshair-borderColor），柱子不变色。行情面：不加过渡。 */
+.k-cnwf {
+  display: flex;
+  box-sizing: border-box;
+  height: 100%;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+  color: var(--k-content-body-foreground);
+  font: var(--text-caption) var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+.k-cnwf-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  min-width: 0;
+}
+.k-cnwf-title {
+  margin: 0;
+  color: var(--k-content-primary-foreground);
+  font: var(--text-body) var(--font-sans);
+  font-weight: 600;
+}
+.k-cnwf-summary {
+  color: var(--k-content-secondary-foreground);
+}
+.k-cnwf-legend {
+  margin-left: auto;
+}
+.k-cnwf-plot {
+  position: relative;
+  flex: 1 1 var(--cnwf-h);
+  height: var(--cnwf-h);
+  min-width: 0;
+  min-height: 0;
+}
+.k-cnwf-plot svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  outline: none;
+}
+.k-cnwf-plot svg:focus-visible {
+  outline: 2px solid var(--k-focused-outlineColor);
+  outline-offset: 2px;
+}
+.k-cnwf-grid {
+  stroke: var(--k-chart-grid-borderColor);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.k-cnwf-seam {
+  fill: var(--k-container-subtle-background);
+}
+.k-cnwf-up {
+  fill: var(--pnl-up);
+}
+.k-cnwf-down {
+  fill: var(--pnl-down);
+}
+.k-cnwf-level {
+  fill: none;
+  stroke: var(--k-content-secondary-foreground);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+.k-cnwf-cursor {
+  stroke: var(--k-chart-crosshair-borderColor);
+  stroke-dasharray: 3 3;
+  vector-effect: non-scaling-stroke;
+}
+.k-cnwf-yaxis {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.k-cnwf-yaxis span {
+  position: absolute;
+  right: 2px;
+  transform: translateY(-100%);
+  color: var(--k-chart-axis-foreground);
+  font: var(--text-micro) var(--font-sans);
+}
+.k-cnwf-axis {
+  position: relative;
+  height: 14px;
+  color: var(--k-chart-axis-foreground);
+  font: var(--text-micro) var(--font-sans);
+}
+.k-cnwf-axis span {
+  position: absolute;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.k-cnwf-axis span:first-child {
+  transform: none;
+}
+.k-cnwf-axis span:last-child {
+  transform: translateX(-100%);
+}
+.k-cnwf-readout {
+  display: flex;
+  gap: var(--space-3);
+  min-height: 16px;
+  color: var(--k-content-body-foreground);
+}
+.k-cnwf-dropped {
+  margin-left: auto;
+  color: var(--k-content-tertiary-foreground);
+}
+.k-cnwf[data-tier='minimal'] .k-cnwf-head,
+.k-cnwf[data-tier='minimal'] .k-cnwf-readout,
+.k-cnwf[data-tier='minimal'] .k-cnwf-axis {
+  display: none;
+}

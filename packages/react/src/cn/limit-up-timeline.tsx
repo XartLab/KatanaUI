@@ -4,6 +4,7 @@ import { cn } from '../lib/cn.ts'
 import { ToggleGroup, ToggleGroupItem } from '../primitives/toggle-group.tsx'
 import { BoardMark } from './board-mark.tsx'
 import { formatCnAmount } from './format.ts'
+import { waterfallBucketOf } from './limit-up-waterfall-model.ts'
 import { cnLabelsZh, type TimelineLabels } from './labels.ts'
 import { StreakBadge } from './streak-badge.tsx'
 import type { CnPhase } from './session.ts'
@@ -21,6 +22,7 @@ import { DASH } from './value.ts'
 // 涨停时间线（#110，信息结构取自复盘吧看盘工作台的「涨停路线图」，样子是 Graphite 的）：蛇形时刻轴，按分钟聚合封板时刻成站点（时间胶囊 14:49），
 // 一行 perRow 站，奇数行左到右、偶数行右到左，行尾拐弯，箭头指向较新的时刻，行尾标「越来越早」；站点下挂小卡（名称、连板徽标、题材、成交额，20cm 等标板块）；
 // 站点按时段着色（集合竞价 / 早盘 / 午盘 / 尾盘，颜色只读 token），顶上有排序（最新在前 / 最早在前）、时段图例（站数与只数）、题材 chip 筛。
+// #434：activeMinute 跟涨停瀑布图联动高亮（同一桶的站点描边）。
 // 午休与 09:25–09:30 不占宽度：站点等距排，不按时间比例拉开。包里不带文案语言与数据源；没有封板时刻的票不上轴，只在一行字里报数。
 
 export type LimitUpTimelineProps = {
@@ -70,6 +72,16 @@ export type LimitUpTimelineProps = {
    */
   onSelect?: (item: TimelineItem) => void
   /**
+   * The highlighted minute (minutes since midnight), shared with LimitUpWaterfall; stations in the same bucket are outlined. Null for none.
+   * 高亮的分钟（自 0 点起的分钟数），跟 LimitUpWaterfall 共用：同一桶（waterfallBucketOf）的站点描边。null 是没有。
+   */
+  activeMinute?: number | null
+  /**
+   * Called with a station's minute when the pointer enters it or focus moves into its cards, and null when it leaves.
+   * 指针进站点、或焦点进到站点的小卡时回调那一站的分钟数；离开时 null。
+   */
+  onActiveMinuteChange?: (minute: number | null) => void
+  /**
    * Text pack; the Simplified Chinese default is used when omitted.
    * 文案；不传用简体中文默认。
    */
@@ -97,9 +109,12 @@ export function LimitUpTimeline({
   onThemeChange,
   perRow = 12,
   onSelect,
+  activeMinute,
+  onActiveMinuteChange,
   labels = cnLabelsZh.timeline,
   className,
 }: LimitUpTimelineProps) {
+  const activeBucket = waterfallBucketOf(activeMinute ?? null)
   const [orderState, setOrderState] = useState<TimelineOrder>(defaultOrder)
   const [themeState, setThemeState] = useState<string | null>(defaultTheme)
   const order = orderProp ?? orderState
@@ -241,6 +256,13 @@ export function LimitUpTimeline({
                       data-slot="timeline-station"
                       data-key={station.key}
                       data-phase={station.phase}
+                      data-active={
+                        activeBucket !== null && waterfallBucketOf(station.minutes) === activeBucket ? '' : undefined
+                      }
+                      onPointerEnter={onActiveMinuteChange ? () => onActiveMinuteChange(station.minutes) : undefined}
+                      onPointerLeave={onActiveMinuteChange ? () => onActiveMinuteChange(null) : undefined}
+                      onFocus={onActiveMinuteChange ? () => onActiveMinuteChange(station.minutes) : undefined}
+                      onBlur={onActiveMinuteChange ? () => onActiveMinuteChange(null) : undefined}
                       style={row.flow === 'rtl' ? { gridColumnStart: missing + slot + 1 } : undefined}
                     >
                       <span className="k-cntl-time" title={labels.station(station.key, station.items.length)}>

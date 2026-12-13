@@ -118,6 +118,8 @@ export type PulseLabels = {
   shareCaption: string;
   /** 表盘的读屏名，例「上涨占比 5.4%」。 */
   shareAria: (percent: string) => string;
+  /** 三段表盘的读屏名（占比与三个家数）；不给用 shareAria。 */
+  breadthAria?: (percent: string, rising: string, flat: string, falling: string) => string;
   unit: string;
   counts: {
     rising: string;
@@ -363,6 +365,64 @@ export type ThresholdGapLabels = {
   warn: (percent: string) => string;
   unavailable: string;
 };
+/** 上涨占比表盘（#434）。 */
+export type BreadthDialLabels = {
+  /** 表盘下的说明，例「上涨占比」。 */
+  caption: string;
+  counts: {
+    rising: string;
+    flat: string;
+    falling: string;
+  };
+  /** 读屏名：占比与三个家数（取不到的是「—」）。 */
+  aria: (percent: string, rising: string, flat: string, falling: string) => string;
+  unavailable: string;
+};
+/** 涨停瀑布图（#434）。 */
+export type LimitUpWaterfallLabels = {
+  region: string;
+  title: string;
+  /** 标题旁的汇总，例「在板 28 · 封板 35 次 · 炸板 7 次」。 */
+  summary: (onBoard: number, sealed: number, broken: number) => string;
+  legend: {
+    sealed: string;
+    broken: string;
+    level: string;
+  };
+  /** 一桶的读数，例「10:14 封板 +3 炸板 −1 在板 28」。 */
+  bucket: (time: string, sealed: number, broken: number, after: number) => string;
+  /** 没上轴的事件，例「2 条事件时刻取不到」。 */
+  dropped: (count: number) => string;
+  empty: string;
+};
+/** 预测成交读数（#434）。 */
+export type TurnoverForecastLabels = {
+  region: string;
+  today: string;
+  forecast: string;
+  /** 「较昨日同时刻」。 */
+  versus: string;
+  yesterdayTotal: string;
+  method: {
+    sameTime: string;
+    elapsed: string;
+    closed: string;
+  };
+  /** 时刻写在读数旁，例「截至 10:42」。 */
+  asOf: (time: string) => string;
+  unavailable: string;
+  /** 进度条的读屏名，例「已成交占预测 46%」。 */
+  progress: (percent: string) => string;
+};
+/** 竞价评分分档筛选（#434）。 */
+export type AuctionTierLabels = {
+  group: string;
+  clear: string;
+  /** 没落进任何一档的，例「未评分」。 */
+  none: string;
+  /** 档位药丸的强度格读屏名，例「第 5 档（共 5 档）」。 */
+  level: (level: number, of: number) => string;
+};
 export type CnLabels = {
   streak: StreakLabels;
   limitStatus: LimitStatusLabels;
@@ -380,6 +440,10 @@ export type CnLabels = {
   rangeScrubber: RangeScrubberLabels;
   auctionBar: AuctionBarLabels;
   thresholdGap: ThresholdGapLabels;
+  breadthDial: BreadthDialLabels;
+  limitUpWaterfall: LimitUpWaterfallLabels;
+  turnoverForecast: TurnoverForecastLabels;
+  auctionTier: AuctionTierLabels;
 };
 /** 简体中文默认文案。整份换掉就是别的语言；换一段就只换那一件的字。 */
 export declare const cnLabelsZh: CnLabels;
@@ -472,6 +536,12 @@ export type AuctionSummary = {
 };
 /** 读数：最新撮合价、相对昨收的涨跌幅、匹配量与方向（没有昨收就是 flat，不猜）。 */
 export declare function auctionSummary(steps: readonly AuctionStepPoint[], prevClose?: number | null): AuctionSummary;
+/**
+ * 迷你台阶的采样（#434）：一格表格只有几十个像素，逐笔（约 3 秒一个点）的竞价有两百个点，画不下也没必要。
+ * 按横向像素分桶，每个桶留首、最低、最高、末四个点（按时刻次序、去重），台阶的起点、终点与每个像素里的极值都还在。
+ * 点数不多于 2 × columns 时原样返回。纯函数。
+ */
+export declare function sampleSteps(steps: readonly AuctionStepPoint[], columns: number): AuctionStepPoint[];
 /** 跟 `formatQuantity` 的 SizeFormat 同一套接口：abbreviate 为 false 就不缩成万 / 亿；digits 盖掉默认小数位。 */
 export type CnAmountSize = {
   abbreviate?: boolean;
