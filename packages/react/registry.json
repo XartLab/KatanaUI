@@ -1372,6 +1372,19 @@
       ]
     },
     {
+      "name": "ime",
+      "type": "registry:lib",
+      "title": "Ime",
+      "description": "输入法组字判断（#213）：isImeKey(event)，isComposing 与 keyCode 229 都判，合成事件与原生事件都接；全仓只许走它，单测扫源码守着。",
+      "files": [
+        {
+          "path": "src/lib/ime.ts",
+          "type": "registry:lib",
+          "target": "~/src/katana/ui/lib/ime.ts"
+        }
+      ]
+    },
+    {
       "name": "legacy-attrs",
       "type": "registry:lib",
       "title": "Legacy Attrs",
@@ -1911,6 +1924,9 @@
       "type": "registry:lib",
       "title": "Use Type To Search",
       "description": "组件里声明快捷键：useHotkeys 挂上登记、卸下注销，注册表一个 window 监听分发。作用域、冲突检测、平台 Mod 映射（Mac ⌘、别处 Ctrl）、输入框与输入法组字里不误触发。ShortcutSheet 列出来，CommandPalette 用它开。没有 HotkeysProvider 时用默认注册表。",
+      "registryDependencies": [
+        "@katana/ime"
+      ],
       "files": [
         {
           "path": "src/lib/use-type-to-search.ts",
@@ -1924,6 +1940,9 @@
       "type": "registry:lib",
       "title": "Use Undo Stack",
       "description": "通用的撤销 / 重做栈：存整份快照，值由调用方定。push 带 kind，同种操作在 800ms 内合并成一步（拖一次滑块只撤一次）；最多 100 步；可选绑定 Mod+Z 撤销、Mod+Shift+Z 与 Ctrl+Y 重做。用于列布局、行序、分组这类「拖错了」的恢复，不进存档。",
+      "registryDependencies": [
+        "@katana/ime"
+      ],
       "files": [
         {
           "path": "src/lib/use-undo-stack.ts",
@@ -4516,6 +4535,7 @@
         "@katana/button",
         "@katana/cn",
         "@katana/motion",
+        "@katana/motion-preference",
         "@katana/severity",
         "@katana/toast",
         "@katana/toast-stack-model"
@@ -4739,6 +4759,7 @@
         "@katana/button",
         "@katana/cn",
         "@katana/command-steps-model",
+        "@katana/ime",
         "@katana/menu-parts",
         "@katana/tag"
       ],
@@ -4904,6 +4925,7 @@
         "@katana/cn",
         "@katana/duration-picker-model",
         "@katana/focus",
+        "@katana/ime",
         "@katana/motion"
       ],
       "files": [
@@ -4984,6 +5006,7 @@
         "@katana/button",
         "@katana/cn",
         "@katana/file-import-model",
+        "@katana/ime",
         "@katana/input",
         "@katana/progress",
         "@katana/severity",
@@ -5127,6 +5150,7 @@
       "title": "Hotkeys Model",
       "description": "组件里声明快捷键：useHotkeys 挂上登记、卸下注销，注册表一个 window 监听分发。作用域、冲突检测、平台 Mod 映射（Mac ⌘、别处 Ctrl）、输入框与输入法组字里不误触发。ShortcutSheet 列出来，CommandPalette 用它开。没有 HotkeysProvider 时用默认注册表。",
       "registryDependencies": [
+        "@katana/ime",
         "@katana/shortcut-model"
       ],
       "files": [
@@ -5162,7 +5186,8 @@
         "lucide-react@1.90.0"
       ],
       "registryDependencies": [
-        "@katana/cn"
+        "@katana/cn",
+        "@katana/ime"
       ],
       "files": [
         {
@@ -5249,6 +5274,7 @@
       "title": "Number Input",
       "description": "一个框：值加可选的单位后缀，没有 −/+ 按钮；打字、方向键、按住左右拖三种改法，可选框内标签与算式输入。",
       "registryDependencies": [
+        "@katana/ime",
         "@katana/number-expression",
         "@katana/number-field-model"
       ],
@@ -5464,7 +5490,8 @@
       "description": "分组的侧栏导航：组名小号大写；没选中的字淡，悬停变亮，当前项最亮。每组左边一条 1px 虚线从组顶走到当前项、用 6px 弯钩拐进去，悬停另一项时以淡色画一条到悬停项，切换时 200ms 滑过去。顶上过滤框（Mod+K 聚焦：经 useHotkeys 登记在快捷键注册表里，只认这一个组合、Ctrl+Shift+K 不拦，页上别处登记了 Mod+K 就让给它；searchHotkey 改键或给 null 关掉；Enter 打开第一项，Esc 清空），底部淡出。照 rareui.com 组件站左栏（2026-11-17 实测），实现原创。件不管路由：链接给 href，当前项由调用方传。轨迹颜色走 --k-sidenav-trail，默认品牌橙。",
       "registryDependencies": [
         "@katana/hotkeys",
-        "@katana/hotkeys-model"
+        "@katana/hotkeys-model",
+        "@katana/ime"
       ],
       "files": [
         {
@@ -5519,6 +5546,7 @@
       ],
       "registryDependencies": [
         "@katana/cn",
+        "@katana/ime",
         "@katana/motion",
         "@katana/popover",
         "@katana/tag-combobox-model"
@@ -5555,6 +5583,7 @@
       ],
       "registryDependencies": [
         "@katana/cn",
+        "@katana/ime",
         "@katana/motion",
         "@katana/tag-input-model"
       ],
@@ -5628,6 +5657,7 @@
         "@katana/button",
         "@katana/cn",
         "@katana/continuity",
+        "@katana/ime",
         "@katana/inline-edit",
         "@katana/input",
         "@katana/template-library-model"
@@ -5771,6 +5801,7 @@
         "@katana/dialog",
         "@katana/focus",
         "@katana/hotkeys-model",
+        "@katana/ime",
         "@katana/proximity-highlight"
       ],
       "files": [
@@ -7003,6 +7034,9 @@
       "type": "registry:lib",
       "title": "Ai Prompt Model",
       "description": "AiPromptInput 的纯逻辑：回车发送与输入法选词判断、字数上限。",
+      "registryDependencies": [
+        "@katana/ime"
+      ],
       "files": [
         {
           "path": "src/ai/ai-prompt-model.ts",
@@ -7174,7 +7208,8 @@
       "description": "Agent 走到岔口要人拍板（清洗规则、回补范围、调仓幅度）：左边问题、背景、Agent 名与风险标（高 / 中）；中间两到四个分支挂在一道轨上（编号 1–4，Agent 倾向的那支标出来、轨线强调色）；每个分支右边是它的后果，一行一条，有风险的打标，聚焦或悬停（或按 F 依次跳过去）看注释与出处。最后一支是「其他…」：写一句指示，Enter 发出、Shift+Enter 换行，onChoose 返回的回话写在下面。选了分支这个决定就离开清单，接着看下一个；←→（或 K / J）在待定的决定之间走。件只回调人的选择，Agent 不会因为倾向某支就自动执行。功能参照 affectUI 的 Decision Tree（affectui.com/components/decision-tree，2026-11-23 读；Pro 件，页上没写许可证：只读说明、实现原创，不装它的 registry）；没有命令式句柄。演示数据是示例。",
       "registryDependencies": [
         "@katana/button",
-        "@katana/cn"
+        "@katana/cn",
+        "@katana/ime"
       ],
       "files": [
         {
@@ -8766,6 +8801,7 @@
       "registryDependencies": [
         "@katana/button",
         "@katana/cn",
+        "@katana/ime",
         "@katana/input",
         "@katana/quant-format",
         "@katana/tooltip"
@@ -11592,6 +11628,7 @@
         "@katana/button",
         "@katana/cn",
         "@katana/data-grid",
+        "@katana/ime",
         "@katana/input",
         "@katana/num",
         "@katana/tag"
@@ -11822,6 +11859,7 @@
       "registryDependencies": [
         "@katana/cn",
         "@katana/context-menu",
+        "@katana/ime",
         "@katana/row-actions",
         "@katana/sparkline",
         "@katana/toolbar",
@@ -11879,6 +11917,7 @@
       "registryDependencies": [
         "@katana/button",
         "@katana/cn",
+        "@katana/ime",
         "@katana/input",
         "@katana/lcd",
         "@katana/led",
