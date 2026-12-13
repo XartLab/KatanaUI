@@ -9,6 +9,7 @@
 
 ### Fixed
 
+- **`ChipGroup` 超长标签不再撑出一排、被裁掉。** 芯片最宽 16em（12px 字约 16 个汉字），也不超过一排的宽；超出的字用省略号截断，命中数不缩，悬停的 `title` 与读屏名都是全名。要换上限，在 `.k-chips` 或祖先上写 `--k-chip-max-width`。短标签不变，不用改调用。
 - **`ToastStack` 与 `RuleBuilder` 不再自己跟系统的「减少动态效果」。** 以前系统开了减少动态效果，`ToastStack` 就不缩放、不滑、收拢只留一条，规则构建器的 And / Or 钮过渡归零，跟「默认不跟系统」的产品底线不一致；现在跟别的件一样只认 `MotionPreference`（`reduce` 或 `system` 档才减少，默认 `full`）。要在系统要求减少时静止，包一层 `<MotionPreference value="system">`。
 - **Paper、Dim、Crimson 下 ok / warn / danger 的 `Tag` 字色过 4.5:1。** Paper 的填充与描边 Tag 字对底只有 2.9 到 4.4:1，Dim、Crimson 在 bg-300 / bg-400 上也差一点；现在 `--k-status-ok / warn / danger-*` 读调色层新加的 `--status-ok`、`--status-warn`、`--status-danger`（Paper、Dim、Crimson 取过线的值，其余主题同原来的 `--signal-*`），七套主题在 bg-000 到 bg-400 上都不低于 4.5:1。同一变量的别的件（`Alert`、`Meter`、状态图标）在这三套主题下字色跟着变深或变浅；自己直接读 `--signal-green / amber / red` 当字色的地方不受影响，Paper 下想要过线就改读 `--k-status-*-foreground`。
 - **Console 主题里还剩的四处暖灰改成纯灰。** `--hairline`、`--lift` 的底边、`--hazard` 的深色条、`--bracket` 的角线以前写死着 #390 之前的暖灰色值，现在引用 `--line-100`、`--bg-000`、`--ink-100`，随主题走；令牌包的检查多一条「Console 与 Graphite 的近灰必须 r = g = b」。不用改调用。

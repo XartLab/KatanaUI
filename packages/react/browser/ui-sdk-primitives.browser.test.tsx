@@ -514,6 +514,62 @@ describe('ChipGroup', () => {
   })
 })
 
+describe('ChipGroup 超长标签（#313）', () => {
+  const LONG_EN = 'GOLDMAN SACHS (ASIA) SECURITIES LIMITED SHANGHAI BRANCH OFFICE NO.1234567' // 约 80 字符
+  const LONG_ZH = '中国国际金融股份有限公司上海分公司浦东新区世纪大道证券营业部'
+
+  async function mountNarrow(width: number) {
+    await mount(
+      <div style={{ width }}>
+        <ChipGroup
+          label="营业部"
+          value={[]}
+          onValueChange={() => {}}
+          items={[
+            { value: 'short', label: '港股' },
+            { value: 'en', label: LONG_EN, count: 12 },
+            { value: 'zh', label: LONG_ZH },
+          ]}
+        />
+      </div>,
+    )
+    return [...document.querySelectorAll<HTMLElement>('.k-chip')]
+  }
+
+  test('药丸不超过一排的宽，也不超过最大宽；字被省略号截断，数量还在', async () => {
+    const [short, en, zh] = await mountNarrow(240)
+    const row = q('.k-chips').getBoundingClientRect()
+    for (const chip of [en!, zh!]) {
+      const box = chip.getBoundingClientRect()
+      expect(box.right, '药丸不能伸出一排').toBeLessThanOrEqual(row.right + 0.5)
+      expect(box.width, '药丸不能比最大宽还宽').toBeLessThanOrEqual(
+        parseFloat(getComputedStyle(chip).fontSize) * 16 + 0.5,
+      )
+      const label = chip.querySelector('span')!
+      expect(getComputedStyle(label).textOverflow).toBe('ellipsis')
+      expect(label.scrollWidth, '字应该被截断').toBeGreaterThan(label.clientWidth)
+    }
+    const count = en!.querySelector<HTMLElement>('.k-chip-count')!
+    expect(count.getBoundingClientRect().right, '数量留在药丸里').toBeLessThanOrEqual(en!.getBoundingClientRect().right)
+    expect(count.getBoundingClientRect().width).toBeGreaterThan(0)
+    // 短标签照旧：不被截、没有多余的宽。
+    const label = short!.querySelector('span')!
+    expect(label.scrollWidth).toBeLessThanOrEqual(label.clientWidth)
+  })
+
+  test('比最大宽还窄的一排：药丸缩到一排的宽', async () => {
+    const [, en] = await mountNarrow(120)
+    expect(en!.getBoundingClientRect().width).toBeLessThanOrEqual(120.5)
+  })
+
+  test('悬停有全名（title），读屏名是全名', async () => {
+    const [, en, zh] = await mountNarrow(240)
+    expect(en!.title).toBe(LONG_EN)
+    expect(zh!.title).toBe(LONG_ZH)
+    expect(zh!.textContent).toBe(LONG_ZH)
+  })
+})
+
 describe('ScrollArea', () => {
   test('视口能 Tab 到，方向键与 PageDown 能滚；滚动条是 aria-hidden 的装饰，溢出才有 data-overflow-y', async () => {
     await mount(

@@ -8,6 +8,7 @@ import { rovingKeys } from '../lib/roving-keys.ts'
 // 功能参照 Arc Chip group（uiarc.dev，2026-11-14 读：分面筛选，一组可开关的小标签），实现原创；外观在 theme/chip-group.css。
 // 用途：筛选器、自选分组的快速过滤。每个芯片是 aria-pressed 的开关（同包里分段切换的约定），整组 role=group；
 // 行为底座是 UI SDK 的 ToggleGroup（方向键在芯片间走，Tab 只停一个；#263 从 Radix 换来）。多选是默认；single 最多选一个，点已选的就取消（取消 = 不筛）。
+// 超长标签：芯片有最大宽度（--k-chip-max-width），字省略号截断，全名在 title 里，读屏名仍是全名（#313）。
 // 文字全由调用方传（label、labels.clear、每个芯片的 label），数量由调用方算好传进来。
 
 export type ChipItem = {
@@ -73,6 +74,7 @@ export function ChipGroup({
           key={item.value}
           value={item.value}
           disabled={item.disabled}
+          title={item.label}
           render={part('button', { state: legacyState.pressed })}
           className="k-chip k-press"
         >
