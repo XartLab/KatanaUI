@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 // 斜线填充：把 children 里的任意 SVG 形状（rect、path、polygon……）填成剖面线，节奏同 token --hatch（45°、1px 线、6px 周期，色取分隔线 tertiary）。
-// 线的 display 读 --chart-fill-hatch（同 DotFill 的纹理开关），这里缺省是显示；颜色可用 --hatch-fill-color 覆盖。纯装饰，对读屏隐藏。样式在 theme/hatch-fill.css。
+// 线的 display 读自己的 --hatch-fill-display（不跟 DotFill 的 --chart-fill-hatch 共用），缺省显示；颜色可用 --hatch-fill-color 覆盖。纯装饰，对读屏隐藏。样式在 theme/hatch-fill.css。
 import type { ReactNode } from 'react'
 import { cn } from '../lib/cn.ts'
 import { useDotId } from '../lib/chart/chart-kit/dot-fill.tsx'

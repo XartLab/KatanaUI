@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: MIT */
 /* 斜线填充（katana/hatch-fill.tsx）：线色默认分隔线 tertiary（与 token --hatch 同色），--hatch-fill-color 可覆盖；
-   显示与否读 --chart-fill-hatch（与 DotFill 的纹理开关同一个变量），这里缺省是 inline。 */
+   显示与否读自己的 --hatch-fill-display（不跟 DotFill 的 --chart-fill-hatch 共用，缺省 inline）。 */
 .k-hatchfill-line {
-  display: var(--chart-fill-hatch, inline);
+  display: var(--hatch-fill-display, inline);
   stroke: var(--hatch-fill-color, var(--k-separable-tertiary-borderColor));
   stroke-width: 1;
 }
