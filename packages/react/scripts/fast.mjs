@@ -164,7 +164,7 @@ const checkSteps = [
     : []),
   { label: '受影响的单测', cmd: 'pnpm', args: ['exec', 'vp', 'test', 'run', '--changed', base, '--passWithNoTests'] },
   // 架构棘轮读源码文本、不经 import 图，vitest --changed 挑不到它；改了源码就单跑（约 0.3 秒，#461）。
-  ...(changed.some((f) => /^src\//.test(f) || f.startsWith('scripts/arch-'))
+  ...(changed.some((f) => f.startsWith('src/') || f.startsWith('scripts/arch-'))
     ? [
         {
           label: '架构棘轮（分层 · props · 外观布尔 · 相似件）',
