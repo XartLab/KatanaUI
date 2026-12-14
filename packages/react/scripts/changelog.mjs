@@ -6,7 +6,8 @@ import { readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-const root = () => execFileSync('git', ['rev-parse', '--show-toplevel'], { encoding: 'utf8' }).trim()
+let rootDir
+const root = () => (rootDir ??= execFileSync('git', ['rev-parse', '--show-toplevel'], { encoding: 'utf8' }).trim())
 const SECTIONS = ['Added', 'Changed', 'Fixed']
 
 export function parseChange(name, text) {
@@ -19,18 +20,41 @@ export function parseChange(name, text) {
   return { section, body }
 }
 
+/** 一段 markdown 按 `### 段名` 切开；段名以外的零散行（段前的）归到 Changed。 */
+function sectionsOf(text) {
+  const out = new Map()
+  let current = 'Changed'
+  for (const line of text.split('\n')) {
+    const head = /^### (\w+)\s*$/.exec(line)
+    if (head) {
+      current = head[1]
+      continue
+    }
+    out.set(current, [...(out.get(current) ?? []), line])
+  }
+  return out
+}
+
 export function fold(changelog, version, date, changes) {
   const mark = '## [Unreleased]'
   const at = changelog.indexOf(mark)
   if (at < 0) throw new Error('CHANGELOG.md 里找不到 ## [Unreleased]')
-  const parts = SECTIONS.flatMap((s) => {
-    const items = changes.filter((c) => c.section === s).map((c) => c.body)
-    return items.length ? [`### ${s}\n\n${items.join('\n')}`] : []
-  })
+  const v = version.replace(/^v/, '')
+  if (changelog.includes(`## [${v}]`)) throw new Error(`CHANGELOG.md 里已经有 ${v}`)
   const next = changelog.indexOf('\n## ', at + mark.length)
-  const unreleased = changelog.slice(at + mark.length, next < 0 ? undefined : next).trim()
-  const block = [unreleased, ...parts].filter(Boolean).join('\n\n')
-  return `${changelog.slice(0, at)}${mark}\n\n## [${version.replace(/^v/, '')}] - ${date}\n\n${block}\n${next < 0 ? '' : changelog.slice(next)}`
+  const old = sectionsOf(changelog.slice(at + mark.length, next < 0 ? undefined : next))
+  for (const c of changes) old.set(c.section, [...(old.get(c.section) ?? []), '', c.body])
+  const order = [...SECTIONS, ...[...old.keys()].filter((k) => !SECTIONS.includes(k))]
+  const block = order
+    .flatMap((s) => {
+      const body = (old.get(s) ?? [])
+        .join('\n')
+        .replace(/\n{3,}/g, '\n\n')
+        .trim()
+      return body ? [`### ${s}\n\n${body}`] : []
+    })
+    .join('\n\n')
+  return `${changelog.slice(0, at)}${mark}\n\n## [${v}] - ${date}\n\n${block}\n${next < 0 ? '' : changelog.slice(next)}`
 }
 
 const read = () =>

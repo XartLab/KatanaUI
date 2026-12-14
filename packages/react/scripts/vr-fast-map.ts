@@ -79,7 +79,8 @@ export function parseDemoFiles(demos: readonly { path: string; source: string }[
     add(path, id)
     for (const match of source.matchAll(/from\s*'(\.[^']+)'/g)) {
       const file = normalize(`${dir}${match[1]}`)
-      add(/\.tsx?$/.test(file) ? file : `${file}.tsx`, id)
+      if (/\.tsx?$/.test(file)) add(file, id)
+      else for (const ext of ['.tsx', '.ts']) add(`${file}${ext}`, id)
     }
   }
   return out

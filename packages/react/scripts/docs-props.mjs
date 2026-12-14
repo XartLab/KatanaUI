@@ -7,7 +7,7 @@
 // 用编译器接口（不是 react-docgen-typescript）：理由与对比见 PR #1902。项目自己的 typescript 是 7（没有 createProgram 一类的 JS 接口），
 // 所以用 devDependency `typescript-classic`（npm:typescript@6.0.3，与根目录 pnpm-workspace.yaml 给 dependency-cruiser 配的同一份 6.x）。
 // 用法：node scripts/docs-props.mjs            重新生成
-//       node scripts/docs-props.mjs --check    只比对：生成的与已提交的不一样就退出 1（pnpm lint:ds 先跑它）
+//       node scripts/docs-props.mjs --check    只比对：生成的与现有文件不一样就退出 1（文件不提交，#461；平时由 fast、docs-check、ds:build 重写）
 import { readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'

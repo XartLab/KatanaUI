@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: MIT
 import tailwindcss from '@tailwindcss/vite'
 import { defaultClientConditions, defaultServerConditions, defineConfig, type Plugin } from 'vite-plus'
-import { genDocsIndex } from './scripts/gen-docs-index.mjs'
+import { ensureGenerated, genDocsIndex } from './scripts/gen-docs-index.mjs'
 
-genDocsIndex()
+ensureGenerated()
 
 // 文档页每页一个文件（#461 M1）：dev 时新增、删掉页文件就重写汇总表。
 const docsIndex: Plugin = {

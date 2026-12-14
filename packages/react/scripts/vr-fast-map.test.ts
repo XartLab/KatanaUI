@@ -56,6 +56,7 @@ describe('parseDemoFiles', () => {
         ['gallery/docs/quant/limit-ladder.demo.tsx', ['limit-ladder']],
         ['gallery/pages/quant.tsx', ['limit-ladder']],
         ['gallery/pages/chart-adopt-qt.tsx', ['limit-ladder']],
+        ['gallery/pages/chart-adopt-qt.ts', ['limit-ladder']],
       ]),
     )
   })
