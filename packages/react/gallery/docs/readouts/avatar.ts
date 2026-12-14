@@ -28,4 +28,17 @@ export default {
   composition:
     'AvatarGroup\n  Avatar\n    AvatarImage（有 src）\n    AvatarFallback\n    span（status 点）\n  span（+N）',
   keys: [],
+  guidance: {
+    aliases: ['Profile picture', 'User icon', 'Presence'],
+    use: [
+      '标出「谁」：评审人、协作者、策略作者。',
+      '要显示在线、离开、忙碌：给 status 与 statusLabel。',
+      '一群人：用 AvatarGroup 叠放，设 max 折成 +N。',
+    ],
+    avoid: ['要显示一个人的详情，用 RichPopover 或 HoverCard 接在头像后面。'],
+    a11y: [
+      '头像的读屏名取自 alt；状态点是 role=img，名字取自 statusLabel。',
+      'AvatarGroup 是 role=group，读屏名 label 必填；+N 的名字由 overflowLabel 给。',
+    ],
+  },
 } satisfies DocPage

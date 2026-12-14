@@ -42,4 +42,14 @@ export default {
     ['Enter / Space', '钉住或放开这个任务的详情'],
     ['Esc', '收起详情，焦点回到任务'],
   ],
+  guidance: {
+    aliases: ['Agent Queue', 'Job queue', 'Worker pool', '任务队列', '回补队列'],
+    use: ['仓库回补、抓取任务排队等并发槽，要看积压、限流与失败。', '要让人调并发、暂停、插队或取消时，给对应的回调。'],
+    avoid: ['看几个 Agent 随时间的分工用 AgentLanes。', '分析一次请求的耗时用 TraceWaterfall。'],
+    a11y: [
+      '每个任务是按钮，读屏名写名字、种类、状态、排第几、优先级、第几次与限流倒计时；一个 Tab 停点，方向键走。',
+      '暂停是 aria-pressed 的开关；步进器的两个钮写动作，数字是 output。',
+      '深度图对读屏隐藏，旁边有写成字的摘要；限流与背压在 aria-live 里播报。',
+    ],
+  },
 } satisfies DocPage

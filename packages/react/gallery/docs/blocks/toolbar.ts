@@ -29,4 +29,14 @@ export default {
     ['← / →', '在项间移动（到头不环绕）'],
     ['Home / End', '到第一项 / 最后一项'],
   ],
+  guidance: {
+    aliases: ['Action bar', 'Command bar', 'Button group', 'Icon toolbar'],
+    use: ['面板头里放一排图标按钮，整条只占一个 Tab 停靠点。', '空间不够时把次要按钮折叠进溢出菜单。'],
+    avoid: ['放输入框或表单，用 filter-bar。', '一个孤立的按钮，直接用 button。'],
+    a11y: [
+      '容器是 role=toolbar，读屏名取自 label。',
+      '图标按钮的读屏名取自 label，按下状态用 aria-pressed。',
+      '悬停提示也带名字，键盘聚焦同样会出。',
+    ],
+  },
 } satisfies DocPage

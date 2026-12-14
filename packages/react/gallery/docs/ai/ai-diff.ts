@@ -25,4 +25,10 @@ export default {
     ['Tab', '依次聚焦拒绝、接受'],
     ['Enter / Space', '触发'],
   ],
+  guidance: {
+    aliases: ['Change preview', 'Proposed edit', 'Code diff', 'Review changes'],
+    use: ['AI 要改参数或配置时，让人先看前后差再点头。', '少量行的改动：策略参数、阈值、过滤条件。'],
+    avoid: ['大文件的行级审阅不用它。', '要真的落地的动作交给 ai-approval，diff 只负责看差。'],
+    a11y: ['每一行读屏先读「新增 / 删除 / 未变」，符号与行号 aria-hidden。', '决定后状态词在 role=status 里播报。'],
+  },
 } satisfies DocPage

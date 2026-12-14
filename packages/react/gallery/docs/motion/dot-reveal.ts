@@ -20,4 +20,16 @@ export default {
   donts: ['不要拿它当进度条：波动不代表进度。', '点距别小于 4：点太密，等待时像噪声。'],
   composition: 'DotReveal（div[role=img]，aria-label=alt）\n  canvas（aria-hidden）\n  img（alt 空，原图）',
   keys: [],
+  guidance: {
+    aliases: ['AI image generation loading', 'Progressive image reveal', 'vibedesign.tips 点阵出图'],
+    use: [
+      '生成式结果（图、封面、头像）的等待与出图：请求中 status=waiting，拿到图换成 done。',
+      '点距跟画框大小走：小缩略图 5–6，大图 8–14。',
+    ],
+    avoid: ['普通图片懒加载不用（用骨架或直接出图）；等待时长已知要显示进度时用进度条。'],
+    a11y: [
+      '根是 role=img，aria-label 是 alt；等待时 aria-busy=true。',
+      '画布 aria-hidden；减少动态效果时等待不波动，完成直接出图。',
+    ],
+  },
 } satisfies DocPage

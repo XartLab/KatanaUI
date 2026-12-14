@@ -38,4 +38,17 @@ export default {
     ['Enter / Space', '打开或收起这一行的证据'],
     ['Esc', '收起证据，焦点回到树上'],
   ],
+  guidance: {
+    aliases: ['Root Cause Tree', 'Fault tree', 'Troubleshooting', '排查树', '故障树'],
+    use: [
+      'data-check 报了缺口、断流、对不上账，要把排查的假设与证据摆在一起。',
+      '根因下面要「修复」「重跑」时传 onAction。',
+    ],
+    avoid: ['看一次请求的耗时用 TraceWaterfall。', '件不判定根因：状态由排查的人或 Agent 写回。'],
+    a11y: [
+      'role=tree，一个 Tab 停点，方向键在行间走（APG 树）。',
+      '每行的读屏名写标题、状态、是否根因与门（任一 / 同时）。',
+      '证据区是 aria-live=polite 的 region；Esc 收起证据并把焦点送回树上。',
+    ],
+  },
 } satisfies DocPage

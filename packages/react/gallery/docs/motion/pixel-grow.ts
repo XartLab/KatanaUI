@@ -22,4 +22,13 @@ export default {
   donts: ['不要用它显示数据：格子的先后只是生长顺序，不代表数值。', '格子别太多：一格一个元素，几百格以内。'],
   composition: 'PixelGrow（div[role=img]，aria-label=label）\n  span.k-pixel-grow-cell × 有色格（aria-hidden）',
   keys: [],
+  guidance: {
+    aliases: ['Pixel art build-up', 'Pixel daisy', 'designeer.xyz Soumik pixel daisy'],
+    use: [
+      '空状态、引导、关于页的小图标或标志：图要小，一般 10–30 格见方。',
+      '要看清顺序（教学、蓝图感）时开 showOrder 和 grid；音效只在用户点了之后开。',
+    ],
+    avoid: ['高频刷新的面（行情、表格）不用。', '格子的颜色只用 token；状态色有含义，不拿来当装饰。'],
+    a11y: ['根是 role=img，aria-label 是 label；格子 aria-hidden。', '减少动态效果时直接出图，也不出声。'],
+  },
 } satisfies DocPage

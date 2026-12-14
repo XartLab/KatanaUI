@@ -21,4 +21,13 @@ export default {
   donts: ['不要把用户必须读的内容收起来。', '几项并列要互斥展开时用 Accordion。'],
   composition: 'Collapsible\n  CollapsibleTrigger\n  CollapsibleContent',
   keys: [['Enter / Space', '展开或收起']],
+  guidance: {
+    aliases: ['Disclosure', 'Expander', 'Show more'],
+    use: [
+      '单独一段次要内容默认收起（高级参数、说明）。',
+      '全库的展开收起只有这一套：自己画触发处的件用 Collapsible 的 as / slot 与 CollapsibleTrigger、CollapsibleContent 的 bare，拿同一套测量高度，不另写 motion 的 height: auto。',
+    ],
+    avoid: ['几段并列、同时只看一两段，用 accordion。'],
+    a11y: ['基于 UI SDK Collapsible：触发器是 button，带 aria-expanded 与 aria-controls；读屏名取自标题文字。'],
+  },
 } satisfies DocPage

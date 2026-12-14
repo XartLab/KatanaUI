@@ -80,4 +80,14 @@ export default {
     ['Home / End', '第一期 / 最后一期'],
     ['Esc', '清掉十字线'],
   ],
+  guidance: {
+    aliases: ['Point-in-time series', 'Vintage data', 'ALFRED vintages', 'Revision chart'],
+    use: ['回测宏观因子时只用当时已知的值，避免偷看未来。', '看某个指标被修订了多少、往哪个方向。'],
+    avoid: ['不涉及修订的普通序列用 brush-chart。', '没有发布时刻的数据别传，件要每次发布的值与时刻。'],
+    a11y: [
+      '图头有「表格视图」。',
+      '十字线是 role="slider"，有读屏名与 aria-valuenow。',
+      '修订柱带符号与数，空心点、灰点各有图例，不只靠颜色。',
+    ],
+  },
 } satisfies DocPage

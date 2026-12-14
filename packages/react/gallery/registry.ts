@@ -5,6 +5,7 @@
 // 继承来的 DOM / Radix 属性不逐条列，note 里写透传给谁。每页的「用法」是 usage/<页 id>.tsx：真实可运行的最小例子，页上渲染它也展示它的源码（Vite ?raw）。
 
 import { DOC_PAGES } from './docs/index.generated.ts'
+import type { Guidance } from './guidance/types.ts'
 
 export type GroupId =
   | 'forms'
@@ -69,6 +70,8 @@ export type DocPage = {
   composition: string
   /** 键盘：[键, 做什么]；没有键盘交互的件留空。 */
   keys: readonly (readonly [string, string])[]
+  /** 「怎么用 / 无障碍」两个页签（照 Salt 组件页）；没写的页显示「待补」。 */
+  guidance?: Guidance
 }
 
 /** 不是组件的出口：样式合并与焦点环的类名工具，不单独成页。 */

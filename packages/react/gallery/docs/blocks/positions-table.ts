@@ -45,4 +45,18 @@ export default {
     ['Tab', '在行内按钮之间移动'],
     ['Enter / Space', '触发当前按钮'],
   ],
+  guidance: {
+    aliases: ['Positions', 'Open positions', '持仓', '仓位列表'],
+    use: [
+      '合约账户的当前持仓，要一眼看出谁离强平近。',
+      'liquidationWarnPct 传你的预警线（默认 10%），再近一半自动是危险档。',
+      '要和委托放一起用 PositionsOrdersTabs，页签上带数量。',
+    ],
+    avoid: ['现货持仓没有强平价，用普通表格即可。', '件不下单：平仓全部还是部分、要不要二次确认放进 onClose 里做。'],
+    a11y: [
+      '强平风险是图标加文字加颜色三重表达，图标有读屏名。',
+      '多空是文字，不只靠颜色。',
+      '行内按钮的读屏名带品种。',
+    ],
+  },
 } satisfies DocPage

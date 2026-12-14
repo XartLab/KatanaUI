@@ -114,7 +114,12 @@ for (const file of [...walk('src'), ...walk('gallery')]) {
     }
   }
 }
-const demoFiles = parseDemoFiles(readFileSync(join(pkgDir, 'gallery/demos.tsx'), 'utf8'))
+const demoFiles = parseDemoFiles(
+  readdirSync(join(pkgDir, 'gallery/docs'), { recursive: true })
+    .map((f) => String(f).replaceAll('\\', '/'))
+    .filter((f) => f.endsWith('.demo.tsx'))
+    .map((f) => ({ path: `gallery/docs/${f}`, source: readFileSync(join(pkgDir, 'gallery/docs', f), 'utf8') })),
+)
 
 const selection = selectPages(changed, { pages: PAGES, exportFiles, dependents, demoFiles })
 const names = onlyNames(selection, new Set(PAGES.map((page) => page.id)))

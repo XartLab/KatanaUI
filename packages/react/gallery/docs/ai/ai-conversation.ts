@@ -27,4 +27,10 @@ export default {
     ['Tab', '聚焦滚动区'],
     ['方向键 / PageUp / PageDown', '滚动'],
   ],
+  guidance: {
+    aliases: ['Chat thread', 'Message list', 'Stick to bottom', 'Scroll anchor'],
+    use: ['装一串对话消息，流式中自动跟到底。', '读者往上翻后停止跟随，给一键回到最新。'],
+    avoid: ['不是对话的长列表用 data-grid 或普通滚动区。', '别在读者往上翻时用代码把他拽回底部。'],
+    a11y: ['滚动区是 role=log，读屏名取 label，新消息会被礼貌地播报。', '滚动区可聚焦，方向键与翻页键直接滚动。'],
+  },
 } satisfies DocPage

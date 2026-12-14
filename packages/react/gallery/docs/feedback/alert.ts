@@ -24,4 +24,18 @@ export default {
   ],
   composition: 'Alert\n  svg（图标，可选）\n  AlertTitle\n  AlertDescription',
   keys: [],
+  guidance: {
+    aliases: ['Banner', 'Callout', 'Inline message', 'Notice'],
+    use: [
+      '页面里常驻的提示、警告或错误说明。',
+      '表单或区块顶部说明为什么不可用。',
+      '语气 tone 是 Severity：neutral（默认，22% 白色条）· ok · warn · danger，色条与图标读 --k-status-*；旧名 tone="default" 等于 neutral（G1，2026-11-18）。',
+    ],
+    avoid: ['会自己消失的反馈用 toast。', '必须裁决的用 dialog。', '字段旁的错误用 field。'],
+    a11y: [
+      'role 按语气定：warn、danger 是 alert，neutral、ok 是 status。',
+      '页面一直在的提示改传 role=note，不要反复播报。',
+      '语气靠标题写明，不只靠色条。',
+    ],
+  },
 } satisfies DocPage

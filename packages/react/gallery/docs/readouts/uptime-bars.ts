@@ -51,4 +51,14 @@ export default {
     ['Home / End', '跳到最早 / 最新一格'],
     ['Enter / Space', '给了 onSelect 时选中当前格'],
   ],
+  guidance: {
+    aliases: ['Status history', 'Uptime bar', 'Heartbeat', 'Availability chart'],
+    use: [
+      '数据源、连接按天或按小时的健康历史。',
+      '一眼看哪天断过流。',
+      '新进来的格子高亮 1200ms（按格子的 id 认新旧）。',
+    ],
+    avoid: ['连续数值（延迟、用量）用 spark-tile 或 sparkline。', '当前状态一个点用 led。'],
+    a11y: ['整条是 role=group，每格 role=img，读屏名取该格的 label。', '状态用颜色加高度两路表达，不靠颜色单独传意。'],
+  },
 } satisfies DocPage

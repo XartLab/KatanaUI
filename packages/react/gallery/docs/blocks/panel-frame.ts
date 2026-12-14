@@ -97,4 +97,14 @@ export default {
   composition:
     'PanelFrame\n  PanelFrameHeader（折叠钮 · 联动色点 · 标题 · 对象 · 工具条 · 动作）\n  PanelFrameBody（children / 骨架 / EmptyState）',
   keys: [['Enter / Space', '折叠按钮：折叠或展开（Tab 进到按钮上）']],
+  guidance: {
+    aliases: ['Panel', 'Card', 'Widget frame', 'Window chrome'],
+    use: ['工作区里每个面板的外壳：标题栏、折叠、联动色点。', '要统一面板的边框、焦点和折叠样子。'],
+    avoid: ['页面内的普通分块，直接用间距与 separator。', '弹出的浮层，用 dialog 或 popover。'],
+    a11y: [
+      '外壳是 section，标题栏是 header。',
+      '折叠按钮带 aria-expanded 与 aria-controls，读屏名随状态在 expandLabel / collapseLabel 间换。',
+      '焦点四角括号是装饰，对读屏隐藏。',
+    ],
+  },
 } satisfies DocPage

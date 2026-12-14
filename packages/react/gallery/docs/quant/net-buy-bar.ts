@@ -29,4 +29,14 @@ export default {
     ['Tab', '在行间移动'],
     ['Enter / Space', '展开或收起这一行的席位'],
   ],
+  guidance: {
+    aliases: ['龙虎榜', 'Dragon tiger list', 'Top traders', '席位'],
+    use: ['盘后看上榜个股的净买方向与大小，点开看买卖前五席位。', '机构席位一眼分出来（「机构」标签）。'],
+    avoid: ['盈亏归因（今天的钱从哪来）用 attribution-bars。', '只看净买数值用 data-grid 的 pnl 列。'],
+    a11y: [
+      '每行是 button，带 aria-expanded 与 aria-controls 指向席位区。',
+      '净买额带正负号，方向不只靠颜色与条的朝向。',
+      '机构席位用文字标签，不只靠颜色。',
+    ],
+  },
 } satisfies DocPage

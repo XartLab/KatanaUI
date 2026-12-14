@@ -70,4 +70,14 @@ export default {
     ['↑ / ↓', '焦点在条间移动，到头不绕回'],
     ['Home / End', '跳到第一 / 最后一条'],
   ],
+  guidance: {
+    aliases: ['Joyplot', 'Ridge plot', 'Density stack', 'Distribution by group'],
+    use: ['比较各因子分层或各策略收益的分布形状。', '研究时看分布位置与宽窄随分组的变化。'],
+    avoid: ['样本很少的组用箱线或直接列数。', '比较随时间的变化用 quantile-layers。'],
+    a11y: [
+      '图是 role="img" 加读屏名，每条有整句读数。',
+      '图头有「表格视图」。',
+      '分层是序数色，中位数竖标与读数写出数值。',
+    ],
+  },
 } satisfies DocPage

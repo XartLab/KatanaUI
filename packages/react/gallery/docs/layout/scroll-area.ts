@@ -28,4 +28,14 @@ export default {
     ['Tab', '聚焦滚动区'],
     ['↑ ↓ PageUp PageDown Home End', '滚动'],
   ],
+  guidance: {
+    aliases: ['Scroll view', 'Scrollable container', 'Overflow container', 'Custom scrollbar'],
+    use: ['固定高度的面板、列表里，内容比框高要滚动。', '想要平时不占位、滚动时才出现的细滚动条。'],
+    avoid: ['整页滚动，用浏览器自己的滚动。', '表格数据，用 data-grid。'],
+    a11y: [
+      '视口 tabIndex=0，没有可聚焦内容时也能用方向键滚。',
+      '视口的焦点环保留，不要隐藏。',
+      '滚动条本身只是视觉，读屏走原生滚动。',
+    ],
+  },
 } satisfies DocPage

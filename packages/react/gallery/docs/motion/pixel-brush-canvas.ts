@@ -25,4 +25,17 @@ export default {
     ['B / E / G', '切到铅笔、橡皮、填充'],
     ['Ctrl / Cmd + Z', '撤销'],
   ],
+  guidance: {
+    aliases: ['pixel-brush-canvas', 'Pixel editor', 'Sprite editor'],
+    use: [
+      '给头像、策略图标画像素风小图：onChange 拿到像素缓冲，ref.toDataURL() 导出 PNG。',
+      '读屏名、工具名、播报全走 labels，调用方传。',
+    ],
+    avoid: ['不是通用绘图工具：一层、最多九色、没有缩放。'],
+    a11y: [
+      '网格是 role=application，可聚焦；方向键移动，空格落笔，B、E、G 切笔，Ctrl 或 Cmd 加 Z 撤销。',
+      '光标移动与落笔时 aria-live 播报当前格（labels.cell）。',
+      '色板与工具是带 aria-pressed 的按钮。',
+    ],
+  },
 } satisfies DocPage

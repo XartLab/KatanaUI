@@ -45,4 +45,16 @@ export default {
     ['← / →', '在药丸间走'],
     ['Enter / Space', '选中 / 取消这一档'],
   ],
+  guidance: {
+    aliases: ['竞价评分', '竞价分档', '竞价牛', '信号分档', 'Auction tiers'],
+    use: [
+      '竞价榜按评分分档筛：强信号先看，偏弱的收起来。档名、下限、分数都由调用方给，口径写在调用方自己的页上。',
+      '竞价表里放 auctionStep 列看 09:15–09:25 的走势；点行用 DataGrid 的 onOpen 加 renderSubRow 展开 AuctionStep 大图，不另开弹窗。',
+      '想按档分组而不是筛选，用 GroupedTable（groupBy 写 auctionTierOf）。',
+    ],
+    avoid: ['不要按档上红绿：分数不是涨跌。', '档位超过七档就不是药丸的活了，换成最低分滑块或排序。'],
+    a11y: [
+      '就是 ChipGroup：每个药丸是 aria-pressed 的开关，方向键在药丸间走，Tab 只停一个；强度格 aria-hidden，档位在名字里。',
+    ],
+  },
 } satisfies DocPage

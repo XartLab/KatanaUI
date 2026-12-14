@@ -39,4 +39,14 @@ export default {
   composition:
     'PeerCards\n  按钮组（compare · prev · next）\n  div role=list\n    div role=listitem（button 卡 · button +）',
   keys: [['Tab / Enter', '卡、「+」、箭头、对比按钮']],
+  guidance: {
+    aliases: ['Related symbols', 'Carousel', 'Comparison cards', 'Similar stocks'],
+    use: ['品种页底部列出同业，点一张跳转。', '让人把几只放进对比。'],
+    avoid: ['要完整表格用 quote-table 或 data-grid。', '只有两三张时直接平铺，不用翻页。'],
+    a11y: [
+      '卡片带是 role=list，每张 role=listitem。',
+      '「+」是卡旁边独立的按钮，有自己的读屏名。',
+      '翻页箭头到头会禁用。',
+    ],
+  },
 } satisfies DocPage

@@ -62,4 +62,15 @@ export default {
     ['Enter / Space', '选中当前的边或节点'],
     ['滚轮 / 拖动', '缩放（以指针为中心）/ 平移'],
   ],
+  guidance: {
+    aliases: ['Causal graph', 'Impact chain', 'Dependency graph', 'Flow diagram'],
+    use: ['画假说里一环扣一环的传导，看哪条边有证据、哪条会失效。', '点一个节点，聚焦它的上下游。'],
+    avoid: ['只画资金或量的流向，用 flow-sankey。', '要画层级关系，用 tree-view。'],
+    a11y: [
+      '外层是 role=group，读屏名取自 labels.chain。',
+      '节点与边是 role=button，带 aria-pressed；边的读屏名写出两端、状态与计数。',
+      '右侧详情是 aria-live=polite，选中后会念。',
+      '状态用颜色加图标与文字，不只靠颜色。',
+    ],
+  },
 } satisfies DocPage

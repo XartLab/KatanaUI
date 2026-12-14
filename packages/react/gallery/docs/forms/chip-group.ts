@@ -56,4 +56,14 @@ export default {
     ['Space / Enter', '切换焦点所在的芯片'],
     ['Tab', '进出整组（组内只停一个）'],
   ],
+  guidance: {
+    aliases: ['Filter chips (MUI)', 'Toggle chip', 'Pill filter', '标签筛选'],
+    use: ['自选分组、选股结果的快速分面筛选。', '选项在十个以内，需要一眼看到全部并带命中数。'],
+    avoid: ['选项很多时用 MultiSelect 或 Combobox。', '互斥的几项用 ToggleGroup。'],
+    a11y: [
+      '整组 role=group，名字取 label 属性。',
+      '每个芯片是 aria-pressed 的开关；组内只有一个停靠点，方向键在芯片间走。',
+      '清除钮的读屏名取 labels.clear，图标本身 aria-hidden。',
+    ],
+  },
 } satisfies DocPage

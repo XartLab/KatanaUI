@@ -36,4 +36,18 @@ export default {
     ['Enter / Space', '打开详情'],
     ['Esc', '先收起留言框，再关详情，焦点回卡'],
   ],
+  guidance: {
+    aliases: ['Agent Crew', 'Agent team', 'Multi-agent crew', '多角色小组', 'Agent 小组'],
+    use: [
+      '一组常驻的 Agent（主管带研究员、风控、撰稿）一直在，要看谁在忙、谁要你、上下文快满了没有。',
+      '交接接 handoffs（新 id 才点亮）；引导动作接 onSteer，再改数据里的状态。',
+      '几个项目各一组时给 projects 与 onProjectChange。',
+    ],
+    avoid: ['来来去去、按分支算花费的子 Agent 用 AgentTree。', '一个 Agent 的步骤用 AiTaskList。'],
+    a11y: [
+      'role=tree，每张卡是 treeitem，读屏名写名字、状态、在做什么与上下文占比；aria-haspopup 为 dialog。',
+      '详情是以成员命名的 Dialog，关了焦点回卡；留言框有 label，Esc 先收起它。',
+      '交接与引导动作在 aria-live 里播报；项目切换是按钮加 listbox（Select）。',
+    ],
+  },
 } satisfies DocPage

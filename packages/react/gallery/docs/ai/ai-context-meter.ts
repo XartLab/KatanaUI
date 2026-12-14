@@ -18,4 +18,10 @@ export default {
     ['Tab', '聚焦，键盘聚焦时弹出分项'],
     ['Enter / Space', '切换分项'],
   ],
+  guidance: {
+    aliases: ['Token usage', 'Context window', 'Usage ring', 'Token counter'],
+    use: ['放在输入框旁，随时看上下文用了多少。', '用量接近上限时提醒要压缩或换话题。'],
+    avoid: ['任务进度用 progress。', '一次性的耗时用 ai-status 的 elapsed。'],
+    a11y: ['按钮读屏名取 label，必传，写成「已用 62%，79k / 128k」。', '颜色之外读数本身也变化，不只靠色相。'],
+  },
 } satisfies DocPage

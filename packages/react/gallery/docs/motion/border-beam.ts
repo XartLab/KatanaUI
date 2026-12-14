@@ -22,4 +22,13 @@ export default {
   ],
   composition: 'BorderBeam\n  svg（aria-hidden，描边与彗星）\n  children',
   keys: [],
+  guidance: {
+    aliases: ['border-beam', 'Magic border', 'Animated border', 'Shine border'],
+    use: [
+      '「等你处理」的卡片：AI 建议待审批、风控告警未确认；处理完设 active=false。',
+      '圆角要跟卡片一致：radius 传像素，或 squircle。',
+    ],
+    avoid: ['不要同时让多张卡在跑。', '不要用它代替状态文字。'],
+    a11y: ['SVG aria-hidden，不挡指针；光束不传达信息，信息要写在内容里。'],
+  },
 } satisfies DocPage

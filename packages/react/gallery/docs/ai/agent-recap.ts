@@ -38,4 +38,18 @@ export default {
     ['Tab', '一张一张走卡里的按钮：先查看，再主动作或撤销 / 重做'],
     ['Enter / Space', '执行；做完焦点移到撤销，撤销后回到动作'],
   ],
+  guidance: {
+    aliases: ['Agent Recap', 'While you were away', 'Overnight summary', '离开期间', '昨夜回顾'],
+    use: [
+      '隔夜或离开几小时回来，要把要人拍板的、失败的、做完的分开看。',
+      '动作要等服务端确认时让回调返回 Promise。',
+      '忙碌用 Button 的 pending：只有按下的那个钮转圈（满 300ms 出、留 500ms），字与宽度不变；同卡别的钮 aria-disabled 吞掉再按。',
+    ],
+    avoid: ['对话里的小卡用 AwaySummary。', '盯正在跑的用 RunningNow。'],
+    a11y: [
+      '整块是以标题命名的 section；三列各有带总数的列头。',
+      '每个按钮的读屏名带动作与条目标题，重复的「查看」也分得清。',
+      '分布图对读屏隐藏（卡里都有）；做完的动作在 aria-live 里播报，焦点移到撤销。',
+    ],
+  },
 } satisfies DocPage

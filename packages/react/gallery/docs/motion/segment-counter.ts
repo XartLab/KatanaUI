@@ -23,4 +23,19 @@ export default {
   ],
   composition: 'SegmentCounter\n  span.sr-only（aria-live 可选）\n  svg（aria-hidden）\n    path.k-seg × 段数',
   keys: [],
+  guidance: {
+    aliases: ['segment-counter', 'Seven segment', 'Fourteen segment', 'LED digits', 'Split-flap counter'],
+    use: [
+      '计数、计时、短代号：七段画数字、- _ : .；十四段再加 A–Z 与 + / *。',
+      '七段字宽 0.63、段厚 0.2、前倾 tan 10° = 0.176、缝 0.025、字距 0.04（type.ef-segment-counter）；没亮的段透明度 0.08。',
+      '变值只切差异段：8→9 只灭 e 一段。cut 同一帧切完；sequential 第 i 个差异段晚 i × --stagger（30ms）。',
+      '百叶 slats 13 条、每条挡 0.35，是终末地计数器的样子；默认不加。',
+    ],
+    avoid: ['不做连续插值的滚动数字：要滚动用 RollingText。', '每秒变几次的值用 cut，不用 sequential。'],
+    a11y: [
+      '读屏读 sr-only 里的真实文字；live="polite" 时变值会播报，默认不播。',
+      '段是 aria-hidden 的 svg；颜色是 currentColor，跟字色走。',
+      '减少动态效果时 --stagger 为 0，sequential 也同一帧切完。',
+    ],
+  },
 } satisfies DocPage

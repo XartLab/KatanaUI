@@ -54,4 +54,23 @@ export default {
     ['Home / End', '到这一行的第一格 / 最后一格'],
     ['Enter / Space', '选中这一格（onSelect）'],
   ],
+  guidance: {
+    aliases: ['热力矩阵', '连板区间对比', '题材连榜', 'Heat matrix', 'Heatmap grid'],
+    use: [
+      '两个维度交叉着看一个量：板位 × 交易日的晋级率、题材 × 交易日的涨幅；一眼看出哪一行、哪一天强。',
+      '计数、占比这类非负量用顺序色阶；有正负的量（涨跌、净额）用发散色阶，红涨还是绿涨由根上的 data-updown 定。',
+      '格子里写着数，颜色只是帮眼睛扫；原因（样本数、为什么空）写进 reason，悬停和聚焦都能读到。',
+    ],
+    avoid: [
+      '行列是日期和品种的大表（几百行）用 DataGrid 的 heat 列；这个件是看得全的小矩阵。',
+      '一个维度的排行用 BarList 一类，不用矩阵。',
+      '不要拿涨跌色画计数。',
+    ],
+    a11y: [
+      '照 APG Grid：role="grid"，方向键走格、Home / End 到行首行尾、Enter / Space 选中，Tab 只停一个格子。',
+      '每格的读屏句子由 labels.cell 写，带值与原因；格内的字 aria-hidden，不重复读。',
+      '列头、行头是按钮，排序后 aria-sort 写 ascending / descending，带小箭头；不只靠颜色看大小，格内有数字。',
+      '文字对比度：顺序色阶 3–4 档换深色字；发散色阶封顶 64% 混透明。待浏览器 axe 实测。',
+    ],
+  },
 } satisfies DocPage

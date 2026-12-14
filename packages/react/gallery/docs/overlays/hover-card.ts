@@ -25,4 +25,14 @@ export default {
     ['Tab', '焦点到触发器时卡也出来'],
     ['Esc', '收起'],
   ],
+  guidance: {
+    aliases: ['Preview card', 'Peek', 'Link preview', 'Rich tooltip'],
+    use: ['悬停一个品种、用户名时预览补充信息。', '内容比 tooltip 长、但不需要操作。'],
+    avoid: ['需要点里面的东西用 popover。', '一句话用 tooltip。', '重要信息直接写在页面。'],
+    a11y: [
+      'UI SDK HoverCard，只面向有指针的用户，读屏不会朗读卡里的内容，所以别把独有信息放这里。',
+      '键盘聚焦触发器也会打开，Esc 收起。',
+      '离触发器 8px、离视窗四边 ≥ 16px，放不下先翻转、再平移、再限高内部滚动；触发器滚走卡片同步隐藏（浮层避让，见「设计决策 · 浮层避让」）。',
+    ],
+  },
 } satisfies DocPage

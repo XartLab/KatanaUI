@@ -22,4 +22,10 @@ export default {
   ],
   composition: 'CursorImageTrail\n  children\n  div（aria-hidden）\n    img × poolSize',
   keys: [],
+  guidance: {
+    aliases: ['cursor-image-trail', 'Image trail', 'Mouse trail'],
+    use: ['首页、作品集式的页面：指针经过留一串图。'],
+    avoid: ['不要放进有操作的区域。', '不进盯盘界面。'],
+    a11y: ['图层 aria-hidden，不挡指针；只在有精细指针的设备上启用。', '每张图的 alt 仍必填（类型要求）。'],
+  },
 } satisfies DocPage

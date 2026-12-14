@@ -22,4 +22,10 @@ export default {
   ],
   composition: 'EmbossSurface\n  svg（plaster 才有，aria-hidden，高光滤镜）\n  as（默认 div）',
   keys: [],
+  guidance: {
+    aliases: ['emboss-surface', 'Neumorphism', 'Letterpress', 'Deboss'],
+    use: ['会员徽章、奖牌卡的面：压凸、压凹、石膏、金属压印四种。', 'interactive 让光源跟指针转。'],
+    avoid: ['盘面上的控件用扁平的 token，不要浮雕。'],
+    a11y: ['浮雕只是阴影，文字对比仍按文字色与底色算；石膏的 SVG 滤镜 aria-hidden。'],
+  },
 } satisfies DocPage

@@ -68,4 +68,14 @@ export default {
     ['Enter / Space', '在折叠钮上：展开或收起'],
     ['方向键', '在格间走（DataGrid）'],
   ],
+  guidance: {
+    aliases: ['Financial statements', 'Income statement', 'Fundamentals table', 'FA'],
+    use: ['看一家公司三张报表的科目在各期的值与变化率。', '查某一期的数有没有更正过。'],
+    avoid: ['几家公司横向比用 comps-table。', '只看一两个指标的走势用 series-explorer 或 sparkline。'],
+    a11y: [
+      '表按 treegrid 读：行带 aria-level，父科目行带 aria-expanded；科目格是 rowheader。',
+      '折叠钮是 button，读屏名写「收起 / 展开 + 科目名」。',
+      '更正标记有读屏名（第几版），不只靠一个小点。',
+    ],
+  },
 } satisfies DocPage

@@ -69,4 +69,19 @@ export default {
     ['Space / Enter（按住）', '在「接受」上按住到填满才确认；松手退回'],
     ['Enter / Space', '触发拒绝、稍后、详情与已处理行的展开'],
   ],
+  guidance: {
+    aliases: ['Approval queue', 'Inbox', 'Task queue', 'Recommendation list'],
+    use: [
+      '系统给出的建议要人逐条接受、拒绝或推后。',
+      '接受不可撤，必须按住确认。',
+      '「详情」与已处理行的展开走 Collapsible 的测量高度（--dur-snappy，收 --dur-exit），可中途掉头，键盘触发直接到位；箭头转 90 度走 --dur-snappy。',
+    ],
+    avoid: ['系统自己执行、不需要人决定的事，用 system-monitor 看结果。', '纯展示的历史事件，用 event-timeline。'],
+    a11y: [
+      '外层是 section，读屏名取自 labels.queue；列表是带名字的 ol。',
+      '接受按钮是 hold-to-confirm，读屏名写明要按住多久。',
+      '展开与详情用 aria-expanded、aria-controls；时间用 time 元素。',
+      '置信度条对读屏隐藏，数字在文字里。',
+    ],
+  },
 } satisfies DocPage

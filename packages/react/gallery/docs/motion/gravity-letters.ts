@@ -28,4 +28,13 @@ export default {
     ['Enter / Space', 'trigger 为 click 时掉下或收回'],
     ['Tab', 'hover 与 click 时可聚焦；hover 时聚焦即掉下，失焦收回'],
   ],
+  guidance: {
+    aliases: ['gravity-letters', 'Falling letters', 'Text physics', 'Drop text'],
+    use: ['空状态、熔断提示这类带一点玩笑的场合。', '需要程序控制时用 collapsed 受控。'],
+    avoid: ['需要读的警告不要用：字掉下去就读不了，用 Alert。'],
+    a11y: [
+      'click 触发时是 role=button 加 aria-pressed，Enter 与空格可切换。',
+      '整句在 sr-only，读屏不受字掉下去的影响。',
+    ],
+  },
 } satisfies DocPage

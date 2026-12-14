@@ -14,4 +14,10 @@ export default {
   donts: ['不要放在密集的表格里：一整屏的字都在起伏会盖过数据本身。'],
   composition: 'WaveText\n  span.sr-only\n  motion.span（一个字，aria-hidden）',
   keys: [],
+  guidance: {
+    aliases: ['wave-text', 'Bouncing text', 'Live indicator text'],
+    use: ['一个词表示「正在实时」，如 Live、Streaming。'],
+    avoid: ['不要放进密集的表格，一整屏起伏会盖过数据。'],
+    a11y: ['整句在 sr-only，逐字 aria-hidden。', '一直在动，尽量只放一处。'],
+  },
 } satisfies DocPage

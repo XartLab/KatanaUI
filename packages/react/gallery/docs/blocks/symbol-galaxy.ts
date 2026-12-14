@@ -74,4 +74,14 @@ export default {
     ['← ↑ ↓ →', '在团内跳到那个方向最近的点，那一侧没有点就不动'],
     ['Enter / Space', '给了 onSelect 时选中团内当前点'],
   ],
+  guidance: {
+    aliases: ['Bubble cluster', 'Packed bubbles', 'Cluster map', 'Universe map'],
+    use: ['看一批品种按行业、风格等分成团，谁大谁小。', '切换分组方式，看点在团间迁移。'],
+    avoid: ['要读精确的数，用 data-grid 或 treemap。', '只有一个分组，没有分团的意义。'],
+    a11y: [
+      '外层与每一团都是 role=group，读屏名取自 label 与团名加计数。',
+      '键盘聚焦一团后，读数行写当前点的详情。',
+      '画面里的 tooltip、图例与 canvas 对读屏隐藏，数据看读数行或表格视图。',
+    ],
+  },
 } satisfies DocPage

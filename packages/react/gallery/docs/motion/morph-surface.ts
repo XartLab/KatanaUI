@@ -18,4 +18,10 @@ export default {
   ],
   composition: 'MorphSurface\n  motion.div（变形的外壳）\n    button（药丸）\n    motion.div（面板内容）',
   keys: [],
+  guidance: {
+    aliases: ['Dynamic island', 'Morphing pill', 'Ask AI pill'],
+    use: ['首页浮在页面一角的「问 AI」入口。'],
+    avoid: ['交易主界面：提问走命令面板或 AI 输入件。'],
+    a11y: ['药丸是 button，带 aria-expanded，名字取自 openLabel；展开时药丸退出 Tab 顺序，Esc 关闭。'],
+  },
 } satisfies DocPage

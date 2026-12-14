@@ -44,4 +44,17 @@ export default {
     ['Home / End', '最早（now 或窗口开始）/ 最晚'],
     ['Delete', '删掉这个任务，焦点到下一个'],
   ],
+  guidance: {
+    aliases: ['Rate Limit Planner', 'Quota schedule', 'Load planner', '限额排程', '抓取排程'],
+    use: [
+      '一个数据源一天里的回补、轮询、重算排在一起，按它的限额看峰值并错开。',
+      '限额与 buffer 从适配器的限流配置读，不写死在页面里。',
+    ],
+    avoid: ['实时请求监控用 Meter 或系统监控。', '几个限额各用一张。'],
+    a11y: [
+      '每个任务的条是 role=slider，aria-valuetext 写起止与速率；已开始的 aria-disabled。',
+      '负载图对读屏隐藏，状态、峰值与每次挪动的结果写成字（底栏 aria-live）。',
+      '删除钮的读屏名带任务名；删除后焦点到下一个任务。',
+    ],
+  },
 } satisfies DocPage

@@ -33,4 +33,18 @@ export default {
     ['Tab', '一行一个停点'],
     ['Enter / Space', '打开这一行的运行'],
   ],
+  guidance: {
+    aliases: ['Agent run list', 'Agent tracker', 'Runs', 'Agent list', '运行列表', '运行清单'],
+    use: [
+      '要列出一个 Agent 的最近几次运行或几个 Agent 的当前状态，一行一个，点开看详情。',
+      '分组按「进行中」「本周」这类写，组名由调用方给。',
+      '标题层级按所在页面的大纲传 headingLevel（2 到 6，默认 2）：列表标题用它，分组标题低一级。',
+      '相对时间文字由调用方写好，件不读钟。',
+    ],
+    avoid: ['看一个运行的步骤用 AgentRunDetail。', '标题栏里的小胶囊用 RunningNow。'],
+    a11y: [
+      '每组是 role=group，用 aria-labelledby 指向分组标题（真标题 h4，读屏按 H 键能跳）；每行是原生按钮，读屏名依次写名字、副标题、状态词、时间；选中的行 aria-current="true"。',
+      '状态字前的灯对读屏隐藏，状态词本身在读屏名里；行尾箭头对读屏隐藏。',
+    ],
+  },
 } satisfies DocPage

@@ -24,4 +24,16 @@ export default {
   composition:
     'CardExit（div.k-card-exit，flex 列）\n  div.k-card-exit-slot × 卡\n    div.k-card-exit-body（children 的一项）\n    div.k-card-exit-dots（aria-hidden，碎裂时）',
   keys: [],
+  guidance: {
+    aliases: ['Dismiss animation', 'Delete card', 'List removal', 'vibedesign.tips 卡片删除'],
+    use: [
+      '通知、待办、附件这类卡片的删除与归档：shrink 是默认，slide 配左右滑删，collapse 给密集列表，shatter 给少数「销毁」类动作。',
+      '列表只管从数组里拿掉那一项，离场与补位由件做；onExited 之后再做依赖布局的事（滚动定位）。',
+    ],
+    avoid: ['高频刷新的列表不用（用 LiveFlash）；要撤销的删除配 Toast 撤销。'],
+    a11y: [
+      '离场中的卡 inert：不能再点、不能聚焦；删掉的是当前焦点时，调用方把焦点移到下一张或列表本身。',
+      '减少动态效果时直接摘掉，邻居一帧到位。',
+    ],
+  },
 } satisfies DocPage

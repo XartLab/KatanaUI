@@ -49,4 +49,19 @@ export default {
     ['Esc', '关闭，焦点回到打开前的元素'],
     ['Tab / Shift+Tab', '焦点在对话框里循环，不出去'],
   ],
+  guidance: {
+    aliases: ['Modal', 'Lightbox', 'Overlay'],
+    use: ['需要用户填写或多步操作的事（改设置、填表）。', '必须打断当前操作时。'],
+    avoid: [
+      '不能撤回、只要选「做 / 不做」的确认用 alert-dialog。',
+      '不需要打断的内容用 popover 或 sheet。',
+      '只是通知用 toast 或 alert。',
+    ],
+    a11y: [
+      'UI SDK Dialog（原生 <dialog>，开着时在顶层），role=dialog、aria-modal，名字取 DialogTitle，说明取 DialogDescription。',
+      '焦点锁在里面，关闭后回到触发器，没有触发器（代码打开）回到打开前拿着焦点的元素。',
+      '右上角关闭钮的读屏名由 closeLabel 传。',
+      '上下左右各留 16px；标题栏与操作行固定，正文超长自己滚，滚进标题下面才出现标题底下的 1px 分隔线（浮层避让，照 vibedesign 026）。',
+    ],
+  },
 } satisfies DocPage

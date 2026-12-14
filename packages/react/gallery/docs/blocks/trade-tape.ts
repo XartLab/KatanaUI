@@ -25,4 +25,17 @@ export default {
   ],
   composition: 'TradeTape\n  列头（时间 | 价格 | 数量）\n  list：行（时间 · 价格 · ×n 徽标 + 数量）',
   keys: [],
+  guidance: {
+    aliases: ['Time and sales', 'Trade tape', 'Tape', 'Recent trades', '成交明细', '逐笔成交'],
+    use: [
+      '看最近的逐笔成交与主动方向：主动买走涨色、主动卖走跌色。',
+      '大单阈值由调用方传（largeSize），超过的行整行高亮。',
+      '成交密时开 aggregate，把紧挨着的同价同方向成交并成一行，右边写笔数。',
+    ],
+    avoid: ['要看某一时刻的挂单分布用 order-book。', '要保存与回看长历史走调用方的历史查询，这里只留最近 maxRows 行。'],
+    a11y: [
+      '每行是 listitem，方向与大单写成读屏用的文字（视觉隐藏），不只靠颜色与加粗。',
+      '新成交只有视觉高亮，不朗读；要播报大单由调用方放 aria-live 区。',
+    ],
+  },
 } satisfies DocPage

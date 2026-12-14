@@ -63,4 +63,13 @@ export default {
   composition:
     'formatPrice\n  decimalsOfTick\nformatPercentChange\ntoneOf\nformatQuantity\n  formatCount\nformatCompact\n  compactParts\nformatVolume',
   keys: [],
+  guidance: {
+    aliases: ['Number formatter', 'Intl.NumberFormat', 'Price formatter', 'Tick size format'],
+    use: ['表格、图表、画布与 Worker 里统一价格、涨跌幅、数量的写法。', '回测报告输出前统一小数位。'],
+    avoid: [
+      '要显示盈亏颜色时用 pnl-text 或 change-text，它们读 toneOf 的方向。',
+      '币种与语言不在这里猜，小数位由调用方传。',
+    ],
+    a11y: ['不是有限数时写 —，读屏读到的是明确的缺失而不是 NaN。', '舍入成 0 的小负数当「平」，不带负号。'],
+  },
 } satisfies DocPage

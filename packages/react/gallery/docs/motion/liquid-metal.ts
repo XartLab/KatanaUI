@@ -22,4 +22,10 @@ export default {
   ],
   composition: 'LiquidMetal\n  div（aria-hidden）\n    canvas\n  div（children）',
   keys: [],
+  guidance: {
+    aliases: ['liquid-metal', 'Chrome text', 'Metallic surface'],
+    use: ['会员、高级功能的徽标与标题：maskText 把材质裁进字形。', '四种材质：chrome、gold、mercury、oil。'],
+    avoid: ['maskText 的字不当唯一信息：字形里是渐变，对比不稳。', '行情区不用。'],
+    a11y: ['画布层 aria-hidden；maskText 时字仍是真文字，读屏照读。', '屏外停；paused 定格。'],
+  },
 } satisfies DocPage

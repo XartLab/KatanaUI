@@ -23,4 +23,14 @@ export default {
     ['Tab', '在各行之间移动'],
     ['Space / Enter', '勾上或取消'],
   ],
+  guidance: {
+    aliases: ['Checklist', 'To-do list', 'Task checklist', '待办清单'],
+    use: ['开盘前检查、复盘步骤这类要逐项勾掉的清单。', '已完成项想自动沉到底部。'],
+    avoid: ['设置项的开关用 Checkbox 或 Switch。', '需要进度条或步骤状态时用 Progress。'],
+    a11y: [
+      '每行是 role=checkbox 的按钮，aria-checked 表示是否完成，整行都能点。',
+      '屏外有 role=status 的 aria-live=polite 区，勾上与取消时播报「某某已完成 / 已重开」。',
+      '整份清单的名字取 label。',
+    ],
+  },
 } satisfies DocPage

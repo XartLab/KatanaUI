@@ -26,4 +26,17 @@ export default {
   composition:
     'MessageBubble\n  div.k-bubble-fill（aria-hidden，clip-path 轮廓）\n  svg.k-bubble-line（aria-hidden，玻璃与描边）\n  div.k-bubble-body（children）',
   keys: [],
+  guidance: {
+    aliases: ['Chat bubble', 'iMessage bubble', 'vibedesign.tips 消息气泡'],
+    use: [
+      '对话、评论、AI 回复：对方 side=start，自己 side=end；同侧连续几条按 first / middle / last 排，只有最后一条带尾巴。',
+      '组内传 index（0、1、2…）让弹出错峰；整段对话重播换 key。',
+      '背后有图或纹理时用 glass，纯色底用 solid。',
+    ],
+    avoid: ['系统通知、状态提示不用气泡（用 Toast 或 Callout）。'],
+    a11y: [
+      '气泡是普通 div，读屏读里面的文字；谁说的要由外层（列表项的标签或可见的名字）交代。',
+      '轮廓、描边都是 aria-hidden；弹出只动 scale 与 opacity，减少动态效果时不弹。',
+    ],
+  },
 } satisfies DocPage

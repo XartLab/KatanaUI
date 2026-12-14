@@ -69,4 +69,13 @@ export default {
   ],
   composition: 'Meter\n  role="meter" 的槽（读屏读 aria-valuenow 与 valuetext）',
   keys: [],
+  guidance: {
+    aliases: ['Progress bar', 'Gauge', 'Level meter', 'Utilization bar'],
+    use: ['保证金占用、仓位敞口、风控额度的占用比。', '同步率、延迟等 0 到 100 的状态读数。'],
+    avoid: ['高频（> 2Hz）更新的量用读数。', '普通任务进度别用 sync 形态，用 bar 形态。'],
+    a11y: [
+      '是 role="meter"，带 aria-valuenow 与 aria-labelledby 指向名字。',
+      '越界、受限在名字或数里写字，不只靠琥珀色。',
+    ],
+  },
 } satisfies DocPage

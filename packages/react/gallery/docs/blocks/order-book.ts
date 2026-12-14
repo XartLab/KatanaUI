@@ -35,4 +35,23 @@ export default {
     ['Tab', '在模式、档位切换与可点的行之间走'],
     ['Enter / 空格', '点选聚焦的行（回调 onPriceSelect）'],
   ],
+  guidance: {
+    aliases: ['Order book', 'DOM', 'Depth of market', 'Level 2', 'Ladder', '盘口', '买卖盘'],
+    use: [
+      '看买卖挂单的分布与价差，点一档把价格交给下单面板（onPriceSelect 回填，件不耦合下单面板）。',
+      '价位密的品种合并档位看大格局（0.1 / 0.5 / 1 / 10 由调用方给）；合并在整数上做，买盘向下、卖盘向上取整。',
+      '底部买卖占比条看一眼多空倾向；只数并列模式能看到的前几行，单侧模式放大行数时这个数不变。',
+      '调用方把快照与增量合并成整簿再传；量变了的档位会闪一下。',
+    ],
+    avoid: [
+      '要看整条曲线的形状与大单墙，用 depth-chart。',
+      '逐笔成交流水用 trade-tape，不是订单簿。',
+      '要排序、改列、几千行的表格用 data-grid。',
+    ],
+    a11y: [
+      '整个件是 role=group，卖盘与买盘各是一个 list；可点的行是 button，不可点时是普通行。',
+      '模式与合并档位是两组 aria-pressed 的按钮，组名取 labels.modes.group 与 labels.tick。',
+      '占比条是 role=img，读屏文字取 labels.share；买卖色之外价格列还按侧分列（卖在上、买在下），不只靠颜色。',
+    ],
+  },
 } satisfies DocPage

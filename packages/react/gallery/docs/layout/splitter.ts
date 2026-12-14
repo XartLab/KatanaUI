@@ -63,4 +63,14 @@ export default {
     ['Home / End', '第一块缩到最小 / 放到最大'],
     ['Enter', '回到默认位置（APG 里 Enter 是折叠，这里没有折叠）'],
   ],
+  guidance: {
+    aliases: ['Resizer', 'Split pane', 'Divider handle', 'Gutter'],
+    use: ['两块面板并排或上下排，用户要自己拖大小。', '拖到常用位置时吸附，比如对半。'],
+    avoid: ['要拖出新面板或停靠，用工作区的 docking。', '固定比例的分隔，用 separator。'],
+    a11y: [
+      'role=separator、tabIndex=0，带 aria-orientation 与 aria-valuenow/min/max。',
+      '读屏名取自 label；传 valueText 才会念「第一块占几成」而不是裸数字。',
+      '键盘与值的行为照 WAI-ARIA 的 Window Splitter 模式。',
+    ],
+  },
 } satisfies DocPage

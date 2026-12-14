@@ -27,4 +27,13 @@ export default {
     ['← →', '在图标间走（竖排为 ↑ ↓）'],
     ['Enter / Space', '选中'],
   ],
+  guidance: {
+    aliases: ['App dock', 'Launcher', 'Magnifying toolbar'],
+    use: ['底部或侧边的一排常用工具（图表、回测、新闻），指针靠近时放大。'],
+    avoid: ['主导航用 side-nav。', '触屏为主的界面不要用：放大靠指针。'],
+    a11y: [
+      'role=toolbar，读屏名 label 必填；每格是 button，名字取自 label；标签是装饰、aria-hidden，不靠它给名字。',
+      '← → 走（竖排 ↑ ↓）；放大只是视觉，点击区不依赖它。',
+    ],
+  },
 } satisfies DocPage

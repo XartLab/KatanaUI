@@ -29,4 +29,14 @@ export default {
     ['← → / ↑ ↓', '允许点击导航时在步骤间走'],
     ['Tab', '焦点只停在当前步'],
   ],
+  guidance: {
+    aliases: ['Stepper', 'Wizard', 'Progress steps', 'Multi-step form'],
+    use: ['下单向导这类多步流程，要看到走到哪一步。', '横排与竖排两种。'],
+    avoid: ['步骤互相独立可任意顺序用 tabs。', '回放控制用 step-player。'],
+    a11y: [
+      'role=tablist 与 tab，tabpanel 与当前步关联。',
+      '每步的读屏名取 labels.step，带「已完成」「当前」。',
+      '允许点击导航时方向键走步。',
+    ],
+  },
 } satisfies DocPage

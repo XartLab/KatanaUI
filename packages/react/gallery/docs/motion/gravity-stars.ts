@@ -20,4 +20,10 @@ export default {
   donts: ['不要放进行情区：连线会被读成关联关系。', '不要把 count 开到几百再放多个：每帧都要重算星点与连线。'],
   composition: 'GravityStars\n  div（aria-hidden）\n    canvas\n  div（children）',
   keys: [],
+  guidance: {
+    aliases: ['gravity-stars', 'Starfield', 'Particle background'],
+    use: ['文档站首页、未连接的占位页的底。', '指针即引力井：不需要额外控件。'],
+    avoid: ['不要放进行情区：连线会被读成关联。', 'count 别开太高再放多个。'],
+    a11y: ['整层 aria-hidden。', '屏外与标签页隐藏时停；paused 定格。', '没有精细指针（触屏）时只有漂移，没有引力。'],
+  },
 } satisfies DocPage

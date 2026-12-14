@@ -53,4 +53,21 @@ export default {
     ['Tab', '到下一张卡（给了 onSelect 时）'],
     ['Enter / Space', '选中这张卡'],
   ],
+  guidance: {
+    aliases: ['选股结果', '小K线卡片', 'Screener cards', 'Mini candlestick grid'],
+    use: [
+      '选股结果一屏扫一眼走势：一行 2 / 3 / 4 只，每张卡一个小 K 线加最新价与涨跌幅。',
+      '卡片和表格的 MiniKline 都可开 movingAverages 与 volume。MA5、MA10、MA20 按有效收盘价滚动，量柱按最大成交量缩放，灰带标记 hitTime 对应的交易日。',
+      '点卡片联动个股页或大图（给 onSelect）。',
+      '要表格和卡片两种看法时不单摆它：放进 DataGrid 的 renderCards（#435），表头右端切视图；排序、筛选、选择两边同一份，卡片视图的排序在视图条上（列下拉 + 升降钮）。',
+      '选中卡（selected）铺「可选」的选中底，打开的那张（activeCode）左边 2px 一级字色线，跟表格打开的行同一个做法；切视图、换顺序都不加过渡。',
+    ],
+    avoid: [
+      '看单只的走势细节用 MiniChart 或完整图表；要排序、筛选、批量操作用 DataGrid（卡片视图走 renderCards，不另起一套选择）。',
+    ],
+    a11y: [
+      '给了 onSelect 卡片是 button，可 Tab、Enter；读屏名写名称、代码与涨跌幅。给了 selected 卡片带 aria-pressed，打开的那张 aria-current。',
+      'K 线是 role="img"，读屏名写根数；涨跌幅是带正负号的文字，不只靠颜色。',
+    ],
+  },
 } satisfies DocPage

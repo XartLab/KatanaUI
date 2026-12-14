@@ -35,4 +35,18 @@ export default {
     ['Enter / Space', '执行；「知道了」折起并把焦点放到分隔条'],
     ['Esc', '折起，焦点到分隔条；点分隔条展开、焦点回到上次用的动作'],
   ],
+  guidance: {
+    aliases: ['Away Summary', 'Catch-up card', '离开摘要', '回来看看'],
+    use: [
+      '回到对话或面板，Agent 在你不在时做了几件事，要一眼看完再折起来。',
+      '要记「看过了」接 onDismiss。',
+      '忙碌用 Button 的 pending：字不换成「处理中」、宽度不变，满 300ms 出转圈、至少留 500ms；折起与展开是分隔条与卡片两块测量高度一收一长（--dur-snappy，收 --dur-exit），Esc / Enter 触发的直接到位。',
+    ],
+    avoid: ['整夜的回顾与分布用 AgentRecap。', '高风险的批准用 AiApproval。'],
+    a11y: [
+      '整块是以标题命名的 section，清单是 ul，每行的状态写成字。',
+      '「知道了」与分隔条都写 aria-expanded；折起的内容不在焦点里。',
+      '处理中的按钮仍可聚焦，焦点不会掉到页面上。',
+    ],
+  },
 } satisfies DocPage

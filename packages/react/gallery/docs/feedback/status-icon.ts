@@ -23,4 +23,14 @@ export default {
   donts: ['不要单靠图标说话：旁边要有文字。', 'label 必须传（读屏名字）。'],
   composition: 'StatusIcon\n  svg（按 tone 换，笔画画出来）',
   keys: [],
+  guidance: {
+    aliases: ['Status glyph', 'Result icon', 'Check mark', 'Feedback icon'],
+    use: ['提示条、列表行里的成功、失败、警告、进行中图标。', '状态切换要有明显动作时。'],
+    avoid: ['只是一个在线点用 led。', '没有文字的状态不要单放图标。'],
+    a11y: [
+      '传了 label 是 role=img 并读出，不传就 aria-hidden。',
+      '图标旁边必须有文字。',
+      'ok、warn、danger 的字形各不相同（对勾、叹号、叉），不只靠颜色。',
+    ],
+  },
 } satisfies DocPage

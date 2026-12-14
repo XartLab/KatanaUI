@@ -87,4 +87,27 @@ export default {
   ],
   composition: 'DotField\n  span（role=status 或 progressbar）\n    canvas（全页共用的 requestAnimationFrame 循环）',
   keys: [],
+  guidance: {
+    aliases: ['Dot matrix loader', 'Dots engine', 'LED matrix', 'Activity indicator', 'Status animation'],
+    use: [
+      '连交易所、同步数据、Agent 在想、行情在流、实时心跳这类状态：先挑预设（preset），不够再改 pattern / layout / shape。',
+      '有真实百分比的回补、导入：preset="progress" 或 "progress-ring" 加 value。',
+      '站牌式的短讯（时钟、同步时间、一行代码与价）：preset="departures" 加 text。',
+      '要在白板、图表角标上画同样的点阵：用 buildLattice 与 sampleField 自己画。',
+      '跳动的价格、盈亏大字用 DotNumber（调用方格式化）；bot / 策略 / 账户的头像用 DotIdenticon；资金费结算、K 线收线用 DotCountdown。',
+      'Agent 在列表、卡片、对话里的状态：DotAgent（status 传 14 种之一，文字由调用方给）；工具调用分开报 searching / reading / running，不要一直停在 thinking。',
+      '待机页、晨报、营销页要换显示器风格：look（led-amber、vfd、nixie、lcd、crt、neon 等 15 种）；工作台的数据面保持默认 signature。',
+    ],
+    avoid: [
+      '3×3 的极小转圈（按钮里）用 grid-loader。',
+      'Agent 的六态与语音电平用 matrix-orb。',
+      '等一整块数据用 skeleton 与 Loading。',
+      '要写具体进展用 ai-status。',
+    ],
+    a11y: [
+      '没有 value 时 role=status，读屏名取 label（必填）；有 value 时 role=progressbar，带 aria-valuenow（0 到 100）。',
+      'canvas 对读屏隐藏；状态变化要播报时把 label 跟着改。',
+      '跟 MotionPreference（开到 reduce 或 system 时）：停在静帧，不靠运动传意（色相也跟语义色走）。',
+    ],
+  },
 } satisfies DocPage

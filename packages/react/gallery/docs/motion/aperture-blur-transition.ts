@@ -15,4 +15,10 @@ export default {
   donts: ['不要用在盘中行情区。', '不要同时放几个：每个过场件占一个 WebGL 上下文，浏览器对上下文数有上限。'],
   composition: 'ApertureBlurTransition\n  div（内容层）\n  canvas（aria-hidden，WebGL）',
   keys: [],
+  guidance: {
+    aliases: ['aperture-blur-transition'],
+    use: ['对话框式的整块内容换页：最短的一个，0.76 秒。'],
+    avoid: ['不要在行情区用。'],
+    a11y: ['画布 aria-hidden，不挡指针。', '过半换内容。'],
+  },
 } satisfies DocPage

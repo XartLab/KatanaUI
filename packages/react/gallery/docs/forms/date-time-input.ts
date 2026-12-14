@@ -33,4 +33,19 @@ export default {
     ['Backspace', '清空当前段'],
     ['Enter（日历按钮上）', '打开日历；日历里方向键选日'],
   ],
+  guidance: {
+    aliases: ['Date field', 'DatePicker (Salt / MUI)', 'DateTimeField', '日期时间选择'],
+    use: [
+      '回放起点、报告日期、订单有效期。',
+      '需要精确到分钟，又想直接打字的场合。',
+      '加事件点与洞察：财报、宏观数据（CPI、FOMC）、除权、期权到期、半日市这类会影响选日的事，用 events 标在格子上；一句提醒（「已避开 11-27 半日市」）用 insight。事件与文字都由调用方给，件里没有日历数据与语言。',
+    ],
+    avoid: ['选起止两个日期用 DateRangePicker。', '只要时长（如 2 小时 30 分）用 DurationPicker。'],
+    a11y: [
+      '基于 UI SDK 的 DateInput：每一段是独立的可聚焦段，读屏读出段名与值。',
+      '日期、时间、日历按钮、日历各有读屏名，由 labels 传入，文案不写死在件里。',
+      '日期不合法时按 aria 校验标红，错误随控件读出。',
+      '有事件的格子经 aria-describedby 读到当天的事（按语言的列表写法连起来）；格子下的点与读数行对读屏隐藏，免得念两遍；读数行写出文字，不只靠点的颜色。',
+    ],
+  },
 } satisfies DocPage

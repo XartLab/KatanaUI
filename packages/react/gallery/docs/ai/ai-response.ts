@@ -22,4 +22,10 @@ export default {
   ],
   composition: 'AiResponse\n  p\n    span（词）\n    WebSearchCitation（引用小标）\n    span（光标）',
   keys: [['Tab', '聚焦行内引用，立即弹出预览']],
+  guidance: {
+    aliases: ['Streaming text', 'Typewriter', 'Markdown stream', 'Answer'],
+    use: ['显示流式到达的助手文字，词到了才进场。', '正文里用 [n] 标出处，传 citations 就变成行内引用。'],
+    avoid: ['整段已经完整的文字不需要它。', '引用来源列表用 web-search，别在正文里堆。'],
+    a11y: ['是普通段落，读屏读到的是当前全文；光标 aria-hidden。', '引用小标可聚焦，聚焦立即弹出预览。'],
+  },
 } satisfies DocPage

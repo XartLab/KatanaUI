@@ -65,4 +65,14 @@ export default {
     ['Home / End', '扫读到头 / 尾'],
     ['Esc', '清除扫读点'],
   ],
+  guidance: {
+    aliases: ['Underwater plot', 'Drawdown chart', 'Underwater equity', 'Drawdown periods'],
+    use: ['看回撤多深、持续多久、恢复了没有。', '与 equity-curve 叠放，两张图共用横轴。'],
+    avoid: ['只要一条曲线加镜像回撤用 equity-curve。', '没有时间的序列（逐笔）也要给每笔的时刻。'],
+    a11y: [
+      '图头有「表格视图」。',
+      '图是 slider，← → 扫读，读屏名里有时刻与回撤。',
+      '最大回撤的深度、前高到谷底、恢复用时都写成文字（头里一行），未恢复写「尚未恢复」。',
+    ],
+  },
 } satisfies DocPage

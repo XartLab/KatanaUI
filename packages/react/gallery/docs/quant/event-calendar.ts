@@ -71,4 +71,18 @@ export default {
     ['Tab', '在行间移动焦点'],
     ['Enter / 空格', '展开或收起有详情的行'],
   ],
+  guidance: {
+    aliases: ['Economic Calendar', 'Earnings Calendar', 'ECO', 'Events calendar'],
+    use: [
+      '盘前看当天与本周的宏观数据发布、财报、分红、IPO。',
+      '回测或研究时核对某个事件落在哪一天。',
+      '营收与市值后的币种是共用的单位小字（.k-num-unit：10px w500 次要色，跟在数后空一格，#92），跟 DataGrid 的 format.unit 一样。',
+    ],
+    avoid: ['按日看收益或成交的月历格用 calendar-heatmap。', '没有数据时传空数组，别拿它放占位样本。'],
+    a11y: [
+      '经济与财报表用 table 语义，列头可被读屏关联。',
+      'EPS / 营收意外带正负号，不只靠涨跌色。',
+      '类别药丸、重要性开关用 aria-pressed 报状态；条数变化用 aria-live 播报。',
+    ],
+  },
 } satisfies DocPage

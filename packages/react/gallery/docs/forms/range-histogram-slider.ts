@@ -57,4 +57,14 @@ export default {
     ['PageDown / PageUp', '减 / 加十个步长'],
     ['Home / End', '去最小 / 最大（不越过另一个把手）'],
   ],
+  guidance: {
+    aliases: ['Range histogram slider', 'Histogram range filter', 'Distribution slider', '分布区间滑块'],
+    use: ['选股器里在全市场分布上拖市值、涨幅、换手的区间。', '想一边看分布一边定上下限。'],
+    avoid: ['单值用 Slider。', '没有分布数据、只要上下限用两个 NumberInput。'],
+    a11y: [
+      '整组 role=group，名字取 label；按 APG 多把手滑块，两个把手各是 role=slider。',
+      '把手读屏名取 labels.low / labels.high，带 aria-valuemin / max / now 与 aria-valuetext（由 formatValue 生成）。',
+      '柱子与轨道 aria-hidden，数值只靠把手与读数行读出。',
+    ],
+  },
 } satisfies DocPage

@@ -17,4 +17,10 @@ export default {
   ],
   composition: 'Breadcrumb\n  nav\n    ol\n      li（每节）\n        a / span',
   keys: [],
+  guidance: {
+    aliases: ['Breadcrumbs', 'Path', 'Trail'],
+    use: ['层级较深（策略 / 动量 / 某次回测）时标出当前位置并允许一步回到上层。'],
+    avoid: ['要切换并列视图，用 tabs。', '只有一层时不要用。'],
+    a11y: ['nav 带读屏名 label；当前页带 aria-current="page"；分隔符是装饰，aria-hidden。'],
+  },
 } satisfies DocPage

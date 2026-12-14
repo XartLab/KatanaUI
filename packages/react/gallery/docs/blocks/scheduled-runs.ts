@@ -39,4 +39,18 @@ export default {
     ['Esc', '放回原处；没拿着时收起详情'],
     ['Enter', '开合这张卡的详情'],
   ],
+  guidance: {
+    aliases: ['Scheduled Runs', 'Weekly planner', 'Quota schedule', '定时任务', '周排程'],
+    use: [
+      '一周的回补、新闻、因子重算要排进有额度的时段（数据源配额、Agent 会话用量）。',
+      '要自动排就用 auto；要手工摆就切 manual，订好的（at）不会动。',
+      '挪动要落库时接 onMove。',
+    ],
+    avoid: ['看一天里的请求峰值用 RateLimitPlanner。', '盯正在跑的用 AgentQueue。'],
+    a11y: [
+      '每张卡是按钮，aria-describedby 写 Enter 与 Space 的用法；过去的卡写「已过」。',
+      '每格是带名字的 group（天、时段与已用额度）；拿着卡时每一步在 aria-live 里播报有没有空位、落在哪。',
+      '放下后焦点跟到新位置的卡；Esc 放回原处。',
+    ],
+  },
 } satisfies DocPage

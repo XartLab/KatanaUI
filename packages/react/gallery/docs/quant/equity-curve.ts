@@ -83,4 +83,18 @@ export default {
     ['Home / End', '扫读到头 / 尾'],
     ['Esc', '清除扫读点'],
   ],
+  guidance: {
+    aliases: ['Equity Curve', 'Cumulative P&L', 'Strategy Report', 'Drawdown chart'],
+    use: [
+      '回测结束后看权益线、基准与回撤。',
+      '实盘监控账户权益与最大回撤。',
+      '新点追加时权益线与基准线平滑延伸、末点闪一圈光晕；窗口停在最新点时跟着走，拖到别处就不动。',
+    ],
+    avoid: ['要看分层累计收益用 quantile-layers。', '多策略同图对比用 series-explorer。'],
+    a11y: [
+      '图头有「表格视图」，可切到逐点的表格读数。',
+      '回撤用纹理区分，权益与基准线型不同，不靠颜色。',
+      '概览窗口是 slider，有读屏名与 aria-valuenow。',
+    ],
+  },
 } satisfies DocPage

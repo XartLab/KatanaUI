@@ -38,4 +38,27 @@ export default {
     ['Tab', '每个按钮都是停靠点（不是方向键走的一组）'],
     ['Space / Enter', '选中这一项'],
   ],
+  guidance: {
+    aliases: [
+      'Segmented control',
+      'Toggle button group (MUI)',
+      'ToggleButtonGroup (Salt)',
+      '分段切换',
+      'TradingView 周期切换',
+    ],
+    use: [
+      'K 线周期、买卖方向、视图模式这类二到五项的互斥切换。',
+      '设置页里少量选项并排摆开。',
+      '2 到 5 个短选项、互斥、各有名字：用分段，选项一直看得见，不藏进下拉。例：下单面板的保证金模式（全仓 / 逐仓，改错代价大）（kubai Vibe Design Tips 020）。',
+      '例外：下单面板的计量方式（按金额 / 数量 / 风险）保持下拉：它嵌在数量框的标签位里，一行放不下分段；切换会清空数量，藏在一次点击后面反而合适。',
+      '尺寸用 size：md（默认，设置页：有边框、按钮 24 高）与 sm（工具条：无边框、选中块滑动）。原来叫 variant="default | sm"，体检认定那是尺寸，改名 size；variant 留一个版本（G1，2026-11-18）。',
+    ],
+    avoid: ['选项多于五个用 Select。', '切换页面内容用 Tabs。'],
+    a11y: [
+      '整组 role=group，每个按钮是 aria-pressed 的开关，读屏读「已按下 / 未按下」。',
+      '键盘：Tab 只停在组里一个按钮上，方向键在按钮间走（UI SDK ToggleGroup，照 WAI-ARIA 的 toolbar 模式；以前每个按钮都是 Tab 停靠点，用户 2026-11-27 接受这个变化，#263），空格选中。',
+      '整组的名字要传 aria-label；仅图标的按钮各自传 aria-label。',
+      '禁用项读作「不可用」，仍可被读屏浏览到。',
+    ],
+  },
 } satisfies DocPage

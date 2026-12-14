@@ -28,4 +28,10 @@ export default {
   ],
   composition: 'svg\n  defs\n    DotMatrix\n  rect (fill="url(#id)")',
   keys: [],
+  guidance: {
+    aliases: ['Pattern fill', 'Dotted pattern', 'Hatch'],
+    use: ['图表里回撤、区间等「面」的填充。', '想给一块面一点材质又不抢数据色时。'],
+    avoid: ['要读数的色块用实色。', '需要叠文字的面，先看对比度再用。'],
+    a11y: ['纯装饰的 SVG 纹理，不带信息，读屏不应依赖它。', '纹理静止，没有动效。'],
+  },
 } satisfies DocPage

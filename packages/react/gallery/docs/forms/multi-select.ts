@@ -30,4 +30,18 @@ export default {
     ['打字', '跳到以它开头的项'],
     ['Esc', '收起，焦点回触发器'],
   ],
+  guidance: {
+    aliases: ['Multi-select dropdown', 'MultiSelect (Salt)', 'Autocomplete multiple (MUI)'],
+    use: ['筛选器里选多个市场、板块、标签。', '选项在十来个以内，不需要搜索。'],
+    avoid: [
+      '只选一个用 Select。',
+      '选项几十个以上并要搜索用 Combobox（多选模式）。',
+      '选项很少且想一眼看全用 ChipGroup。',
+    ],
+    a11y: [
+      '触发器 role=combobox，带 aria-expanded 与 aria-haspopup=listbox。',
+      '弹层 role=listbox 且 aria-multiselectable，每项 role=option、aria-selected 表示是否已选。',
+      '读屏名取 label 属性，同时给触发器与列表。',
+    ],
+  },
 } satisfies DocPage

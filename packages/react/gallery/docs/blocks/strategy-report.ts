@@ -77,4 +77,19 @@ export default {
     ['Tab', '页签行、多空切换、各页里的图与表之间移动'],
     ['→ / ←', '交易列表里：焦点所在行展开 / 收起'],
   ],
+  guidance: {
+    aliases: ['Backtest report', 'Performance summary', 'Tear sheet', 'Strategy tester report'],
+    use: [
+      '回测完看概览、绩效、交易分析与逐笔列表。',
+      '多空分开看，指标由逐笔平仓现算。',
+      '报告里的表都是整页表的一套数（#92）：交易列表是 DataGrid comfortable（行 40、正文 14px、行间线，列宽随 14px 加宽一档：时间 172、价格 100、盈亏 112），绩效与风险比率表是 .k-table-comfortable（行 40、表头 48）。',
+    ],
+    avoid: ['只看净值曲线，用 equity-curve。', '实盘的运行监控，用 system-monitor。'],
+    a11y: [
+      '外层是 section，读屏名取自 labels.report；页签用 line 样式的 Tabs，多空切换是带名字的 toggle-group。',
+      '直方图的每根柱是 role=img，读屏名写出区间与笔数。',
+      '指标用表格与 dl，读屏能逐项念。',
+      '算不出的读数写「—」，不是 0。',
+    ],
+  },
 } satisfies DocPage

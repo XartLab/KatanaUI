@@ -26,4 +26,17 @@ export default {
   composition:
     'PowerOffSlide\n  div\n    div（轨）\n      motion.div（字）\n      motion.div（role=button，圆钮）\n    p（执行中）',
   keys: [['Enter / Space', '圆钮聚焦时直接确认']],
+  guidance: {
+    aliases: ['Slide to confirm', 'Swipe to confirm', 'Slide to unlock', 'Slider button'],
+    use: [
+      '全部平仓、清仓、关闭策略这类不可轻易误触的操作。',
+      '鼠标与触屏上想要有手感的确认。',
+      '确认后滑轨不换掉：圆钮停在右头，忙碌字叠在它左边的空当里（淡入 --dur-hover），整件保持 224 × 56，下面的内容不动；回弹走 snappy 弹簧。',
+    ],
+    avoid: ['长按确认的用 hold-to-confirm。', '可撤销的小事用 button。'],
+    a11y: [
+      '圆钮是 role=button，读屏名取 label；Enter 或空格直接确认（键盘与读屏走这条路）。',
+      '执行中是 role=status。',
+    ],
+  },
 } satisfies DocPage

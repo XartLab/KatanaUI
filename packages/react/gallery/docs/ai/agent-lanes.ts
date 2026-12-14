@@ -35,4 +35,14 @@ export default {
     ['Enter / Space', '打开这个块；等人的块弹出批准 / 拒绝'],
     ['Esc', '关上弹层，焦点回到块'],
   ],
+  guidance: {
+    aliases: ['Agent Lanes', 'Multi-agent timeline', 'Swimlanes', '多 Agent 泳道', '泳道'],
+    use: ['几个 Agent 并行，要看谁在忙、谁空着、谁在等人、活从谁交给了谁。'],
+    avoid: ['排将来的任务用 ScheduledRuns。', '一个 Agent 分给很多 worker 用 FanOutGrid。'],
+    a11y: [
+      '每条泳道是以 Agent 名命名的列表；每个块是按钮，读 Agent、任务、状态与起止。',
+      '等人的块弹出带名字的对话框，焦点先到批准；Esc 关上回到块。',
+      '交接线对读屏隐藏，交给谁写在块的详情里；等人的个数在 aria-live 里播报。',
+    ],
+  },
 } satisfies DocPage

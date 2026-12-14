@@ -34,4 +34,18 @@ export default {
     ['Home / End', '到这一行的第一天 / 最新一天'],
     ['Enter / Space', '选中当前格（onSelect）'],
   ],
+  guidance: {
+    aliases: ['题材轮动', 'Theme heatmap', 'Sector rotation matrix', '板块热度'],
+    use: [
+      '复盘看近一到两周哪些题材持续有涨停、哪些退潮。',
+      '点格子联动板块与个股列表（onSelect 给题材与第几天）。',
+      '底色：主文字色 10% / 20% / 34% / 52% / 74% 混透明五档。tokens 里只有品牌橙系的 seq-*，没有不含橙的语义顺序档，先用中性浓度；要不要加一组语义顺序 token（如 --k-heat-1…5）待定。',
+    ],
+    avoid: ['一年的逐日格用 calendar-heatmap。', '市场全景的面积图用 market-heatmap。'],
+    a11y: [
+      '整张是 role="grid"，题材名是 rowheader，日期是 columnheader。',
+      '每格的读屏句子由调用方写（含只数与名次），颜色之外有字。',
+      'Tab 只停一个格子，方向键走格（APG Grid）。',
+    ],
+  },
 } satisfies DocPage

@@ -21,4 +21,10 @@ export default {
   donts: ['不要拿它做纯装饰的循环动画，它只在状态变化时动。', '图标放在按钮里时，名字写在按钮上，图标不要再传 label。'],
   composition: 'MorphIcon\n  svg\n    motion 线条 / 矩形 / 路径',
   keys: [],
+  guidance: {
+    aliases: ['Animated icon', 'Icon morph', 'Hamburger to close', '变形图标'],
+    use: ['菜单与关闭、播放与停止、列表与网格这类成对状态的按钮图标。', '侧栏收起展开的开关图标。'],
+    avoid: ['纯装饰的循环动画不要用它，它只在状态变化时动。', '要换成完全不同的图标时直接换，不用补间。'],
+    a11y: ['装饰时 aria-hidden，名字写在外面的按钮上。', '单独成为内容时传 label，渲染成 role=img 带 title。'],
+  },
 } satisfies DocPage

@@ -50,4 +50,16 @@ export default {
     ['Alt+← / Alt+→', '把聚焦的标签往前 / 往后挪一位'],
     ['F2', '进改名'],
   ],
+  guidance: {
+    aliases: ['Document tabs', 'Editor tabs', 'Browser tabs', 'Workspace switcher'],
+    use: [
+      '多个工作区或布局之间切换，用户会新建、关闭、排序。',
+      '标签多到放不下时，自动收进「…」；标签宽按字体预先算，单个最宽 200px。',
+    ],
+    avoid: ['固定的几个视图，用 tabs。', '站内导航，用 side-nav。'],
+    a11y: [
+      'role=tablist，每个标签是 role=tab，选中项带 aria-selected。',
+      '读屏名取自标签文字；新建与「…」按钮的名字取自 createLabel、moreLabel。',
+    ],
+  },
 } satisfies DocPage

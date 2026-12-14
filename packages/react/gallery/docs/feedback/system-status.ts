@@ -32,4 +32,24 @@ export default {
   composition:
     'SystemStatus（div）\n  图标（span，aria-hidden）\n  内容\n    标题（strong，可选）\n    正文\n  动作（div，可选）\n  关闭（button，有 onDismiss 时）',
   keys: [['Tab', '走到动作与关闭钮']],
+  guidance: {
+    aliases: ['System banner', 'Global banner', 'Announcement bar', 'Maintenance banner', '系统公告'],
+    use: [
+      '影响整个平台的事：计划停机维护、行情源或券商通道断开重连、数据延迟、安全更新、新功能上线。',
+      '贴在应用最顶上、占满宽；一屏只放一条最要紧的。',
+      '动作放一个小按钮或链接（「立即重连」「查看详情」）；可以让人关掉的给 onDismiss。',
+    ],
+    avoid: [
+      '跟当前任务有关的提示用 alert（嵌在那块内容里）。',
+      '必须打断操作、等人确认的用 dialog。',
+      '一次操作的结果（已下单、已保存）用 toast。',
+      '加载中用骨架或 loading，不要用消息条说「正在加载」。',
+    ],
+    a11y: [
+      'warn、danger 默认 role=alert，后冒出来时读屏马上读；info、ok、neutral 默认 role=status，等读屏空了再读。',
+      '页面一打开就在的消息传 role="note"，免得每次打开都被打断。',
+      '语气有五种图标形状，加上标题文字，不只靠颜色。',
+      '关闭钮是 24 见方的原生 button，读屏名由 dismissLabel 给。',
+    ],
+  },
 } satisfies DocPage

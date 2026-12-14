@@ -30,4 +30,22 @@ export default {
   composition:
     'LiquidGlass（div，backdrop-filter）\n  svg.k-lglass-defs（aria-hidden，filter：feImage + feDisplacementMap，折射时）\n  span.k-lglass-tint（aria-hidden，可读性着色）\n  span.k-lglass-rim（aria-hidden，高光边）\n  div.k-lglass-body（children）',
   keys: [],
+  guidance: {
+    aliases: ['Glassmorphism', 'Frosted glass', 'Refraction', 'vibedesign.tips 010 Liquid glass'],
+    use: [
+      '压在图片、渐变、等高线场这类有内容的背景上的卡片、浮条、播放器：背后越有纹理，折射越看得出。',
+      '边宽默认 min(44, 短边 / 3.5)；refraction 是最外沿的位移（默认 0.75 × 边宽），想要更薄的玻璃就调小。',
+      '同一屏的玻璃用同一个 radius 与 n，位移图跟 CSS 的角是同一条超椭圆。',
+    ],
+    avoid: [
+      '纯色底上不用（只是一块灰，tip 010）。',
+      '行情、表格这类高频刷新的面上不用；位移图按尺寸算，尺寸频繁变的容器也不用。',
+      '不拿状态色（涨跌、告警）当玻璃的着色或装饰。',
+    ],
+    a11y: [
+      '着色层保证 legibility（默认 4.5:1）：背后是纯黑或纯白时正文对比度都达标；对比度不够时调高的是着色，不是字的透明度。',
+      '系统开「减少透明度」时去掉背景滤镜、着色层不透明；强制颜色模式加 1px 边。',
+      '折射、着色、高光都是 aria-hidden 的装饰层，读屏只读 children。',
+    ],
+  },
 } satisfies DocPage

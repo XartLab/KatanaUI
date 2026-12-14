@@ -23,4 +23,13 @@ export default {
   ],
   composition: 'PixelFlowField\n  div（aria-hidden）\n    canvas\n  div（children）',
   keys: [],
+  guidance: {
+    aliases: ['pixel-flow-field', 'Pixel text', 'Dot matrix background'],
+    use: [
+      '连接中、加载中的占位页：一个词（text）或一张图（src）化成会流动的像素。',
+      '点「重播」同款的 scatter 加一，字炸开再聚拢。',
+    ],
+    avoid: ['不要用它显示要读的字：画布里的字读不到也复制不了。'],
+    a11y: ['整层 aria-hidden：词本身要在页面上另有真文字。', '屏外停；paused 定格。'],
+  },
 } satisfies DocPage

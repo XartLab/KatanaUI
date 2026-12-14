@@ -15,4 +15,10 @@ export default {
   donts: ['不要揭开需要立刻看到的图：滚到一半时图还是缺的。', 'alt 必填：图是内容，不是装饰。'],
   composition: 'ScrollImageReveal\n  motion.div（clip-path 或 mask）\n    motion.img',
   keys: [],
+  guidance: {
+    aliases: ['scroll-image-reveal', 'Image reveal', 'Scroll mask'],
+    use: ['首页、策略介绍页的配图：擦除、帘子、圆形、百叶、缩放。', 'once 让图揭开后不再合上。'],
+    avoid: ['盘中界面的图表不用它。'],
+    a11y: ['alt 必填：图是内容，不是装饰。'],
+  },
 } satisfies DocPage

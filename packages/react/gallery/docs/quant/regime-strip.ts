@@ -76,4 +76,14 @@ export default {
   ],
   composition: 'RegimeStrip\n  RegimeBand\n  图例（色块 + 名字 + 小字）',
   keys: [['Enter / Space', '给了 onSelect 时，图例项点选或取消高亮']],
+  guidance: {
+    aliases: ['Regime band', 'Market regime', 'State timeline', 'Hidden Markov states'],
+    use: ['在权益线或价格图下标出牛熊、高低波动等状态段。', '回测报告里看策略在哪个状态下赚钱。'],
+    avoid: ['需要表示好坏时用涨跌语义的件，状态色是类别。', '状态超过 6 个时合并后再画。'],
+    a11y: [
+      '色带是 role="img" 加读屏名，图例逐个写出状态名。',
+      '图例按钮用 aria-pressed 报高亮状态。',
+      '估算段叠斜纹并在图例写「估算」，不只靠颜色。',
+    ],
+  },
 } satisfies DocPage

@@ -43,4 +43,18 @@ export default {
     ['Tab', '焦点在抽屉里走一圈，不会出去'],
     ['Esc', '关闭，焦点回触发器'],
   ],
+  guidance: {
+    aliases: ['Drawer', 'Side panel', 'Slide-over', 'Offcanvas'],
+    use: ['从边上滑出的详情、设置或筛选面板。', '需要看着主页面又要操作的内容。'],
+    avoid: [
+      '要用户裁决的事用 dialog 或 alert-dialog。',
+      '一小块内容用 popover。',
+      '常驻的侧栏用 side-nav 或 splitter。',
+    ],
+    a11y: [
+      'UI SDK Dialog，role=dialog，名字取 SheetTitle，说明取 SheetDescription，必须带。',
+      '焦点锁在里面，关闭回到触发器。',
+      '关闭钮的读屏名由 closeLabel 传。',
+    ],
+  },
 } satisfies DocPage

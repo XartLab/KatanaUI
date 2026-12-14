@@ -15,4 +15,14 @@ export default {
   donts: ['流光只给「还在干活」，不要常亮。', '要展示最终回答别放在这里，用 AiResponse。'],
   composition: 'AiReasoning\n  button（展开钮 + 摘要）\n  div（推理内容，左侧竖线）',
   keys: [['Enter / Space', '展开或收起']],
+  guidance: {
+    aliases: ['Thinking', 'Chain of thought', 'Thought process', 'Reasoning trace'],
+    use: [
+      '模型推理期间展开给人看，结束后自动收起。',
+      '只想让人在需要时才看过程。',
+      '展开收起是 Collapsible 的测量高度（--dur-snappy，收 --dur-exit），可中途掉头，键盘触发直接到位；箭头转 90 度走 --dur-snappy。',
+    ],
+    avoid: ['最终回答别放进来，用 ai-response。', '行内的一句状态用 ai-status。'],
+    a11y: ['摘要是按钮，aria-expanded 表示开合，aria-controls 指向内容。', '流光只在思考中，结束停下；不靠颜色传意。'],
+  },
 } satisfies DocPage

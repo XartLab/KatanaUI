@@ -19,4 +19,14 @@ export default {
   donts: ['状态读屏词在 labels.status，必传，别只靠颜色。', '长结果别塞进 summary，放 result。'],
   composition: 'AiToolCall\n  button（状态环 + 名字 + 小注 + 箭头）\n  div（参数 / 结果，展开时）',
   keys: [['Enter / Space', '展开或收起详情']],
+  guidance: {
+    aliases: ['Function call', 'Tool use', 'Action step', 'Tool invocation'],
+    use: [
+      '展示 AI 调了什么工具、传了什么参数、拿回什么。',
+      '一次回答里有多次调用时每次一行。',
+      '参数与结果的展开收起是 Collapsible 的测量高度（--dur-snappy，收 --dur-exit），可中途掉头，键盘触发直接到位；箭头转 90 度走 --dur-snappy。',
+    ],
+    avoid: ['带来源的检索结果用 web-search。', '原始 JSON 太长时在 result 里放 json-viewer。'],
+    a11y: ['状态读屏词在 labels.status，状态环本身 aria-hidden。', '没有参数与结果时整行不可展开，按钮禁用。'],
+  },
 } satisfies DocPage

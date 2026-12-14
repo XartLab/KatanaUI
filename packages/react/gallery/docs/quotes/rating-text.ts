@@ -31,4 +31,10 @@ export default {
   ],
   composition: 'RatingText（内部：lucide 图标）；放在 DataGrid 的 custom 列 cell 里',
   keys: [],
+  guidance: {
+    aliases: ['Analyst Rating', 'Recommendation', 'Rating badge', 'Consensus rating'],
+    use: ['选股器里的分析师评级列。', '技术评级的单元格结论。'],
+    avoid: ['要同时看分数、买卖计数与指标明细时用 technical-rating。', '表示必要条件是否满足用 consensus-block。'],
+    a11y: ['档位写在文字里，图标是装饰（aria-hidden）。', '强弱靠一或两层箭头，不只靠颜色。'],
+  },
 } satisfies DocPage

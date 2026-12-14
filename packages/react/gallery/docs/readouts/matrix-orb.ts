@@ -27,4 +27,14 @@ export default {
   ],
   composition: 'MatrixOrb\n  canvas（requestAnimationFrame 循环）',
   keys: [],
+  guidance: {
+    aliases: ['Voice orb', 'AI orb', 'Activity indicator', 'Agent status'],
+    use: [
+      '展示 Agent 正在待命、聆听、思考、流式输出、完成或出错。',
+      '语音输入时让波纹跟着音量走。',
+      '同一个状态名也传给 AiPromptInput 的 state，整面一起动。',
+    ],
+    avoid: ['要写具体进展用 ai-status。', '后台任务进度用 progress。'],
+    a11y: ['role=img，读屏名取 label，必传。', '状态变化不会自动播报，要读出变化时配 ai-status。'],
+  },
 } satisfies DocPage

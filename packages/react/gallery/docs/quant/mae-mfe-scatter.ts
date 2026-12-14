@@ -68,4 +68,14 @@ export default {
     ['Home / End', '到最左 / 最右的点'],
     ['Esc', '取消选中'],
   ],
+  guidance: {
+    aliases: ['MAE MFE chart', 'Excursion scatter', 'Trade excursion', 'Strategy Performance Report excursions'],
+    use: ['判断止损放得对不对：看亏单的最大浮亏（MAE）分布。', '判断止盈放得对不对：看亏单曾经有多大浮盈（MFE）。'],
+    avoid: ['看盈亏分布用 distribution-bars。', '没有逐笔 MAE / MFE（要逐笔行情）时别传，件不会替你算。'],
+    a11y: [
+      '图头有「表格视图」，同一份数据写成表。',
+      '赢是圆、亏是方，不只靠颜色；读数区写数字。',
+      '图可聚焦，← → 沿横轴走点，Esc 取消。',
+    ],
+  },
 } satisfies DocPage

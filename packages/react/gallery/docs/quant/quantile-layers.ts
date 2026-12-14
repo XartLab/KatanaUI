@@ -69,4 +69,14 @@ export default {
     ['← / →', '扫读一格（Shift 三格），Home / End 到头尾，Esc 清掉'],
     ['Tab / Enter', '层按钮：聚焦时淡出其余，Enter 锁定'],
   ],
+  guidance: {
+    aliases: ['Quantile returns', 'Factor layers', 'Decile chart', 'Alphalens quantile plot'],
+    use: ['因子研究看分层累计收益是否单调。', '检查多空差在样本内外是否稳定。'],
+    avoid: ['看分层的收益分布用 ridgeline。', '层数超过 10 改看表格视图或热力图。'],
+    a11y: [
+      '图头有「表格视图」，列各层与多空差的值。',
+      '单调性是灯加词，通过与不通过各一个词。',
+      '层按钮用 aria-pressed 报锁定状态；颜色是序数色，层号写在标签里。',
+    ],
+  },
 } satisfies DocPage

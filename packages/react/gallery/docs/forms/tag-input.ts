@@ -36,4 +36,18 @@ export default {
     ['Delete', '删除选中的标签'],
     ['Esc', '取消选中'],
   ],
+  guidance: {
+    aliases: ['Tag input', 'Tokenized input (Salt)', 'Chips input', '标签输入', '代码清单输入'],
+    use: [
+      '自由输入的一组短词：品种代码清单、策略标签、检索关键词。',
+      '要粘一串代码进来一次拆开的地方。',
+      '鼠标点 × 删标签时后面的标签与输入框走 layout 补位（snappy 弹簧）；Backspace 删的直接到位。',
+    ],
+    avoid: ['从固定一组里选用 MultiSelect、ChipGroup 或 AnimatedTags。', '只有一个值用 Input。'],
+    a11y: [
+      '输入框的读屏名取 label；被拒时 aria-invalid，并用 aria-describedby 指到框下的原因。',
+      '加入、移除、重复、选中都在一个 aria-live=polite 的屏外区播报，文字由 labels 给。',
+      '标签上的 × 不进 Tab 序列，键盘走退格选中再删；读屏的浏览模式仍能点到它（读屏名 labels.remove）。',
+    ],
+  },
 } satisfies DocPage

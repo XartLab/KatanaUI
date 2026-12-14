@@ -25,4 +25,15 @@ export default {
     ['Tab', '聚焦'],
     ['Space', '翻转选中'],
   ],
+  guidance: {
+    aliases: ['Checkbox (Salt / MUI / Radix)', '复选框', '勾选框'],
+    use: ['设置页里独立的开关式选项，如「启用声音提醒」。', '多条记录里批量勾选。', '同意条款这类需要显式确认的项。'],
+    avoid: ['立即生效的开关用 Switch。', '互斥的几项用 ToggleGroup。'],
+    a11y: [
+      'UI SDK Checkbox：role=checkbox，状态在 aria-checked，读屏读「已选中 / 未选中」。',
+      '读屏名来自旁边关联的 Label，没有文字时必须传 aria-label。',
+      '选中画的是一块方块（或描边的勾），状态同时由 aria-checked 传达，不只靠颜色；半选是 aria-checked=mixed。',
+      'aria-invalid 时边框变危险色。',
+    ],
+  },
 } satisfies DocPage

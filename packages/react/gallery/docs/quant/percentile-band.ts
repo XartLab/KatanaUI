@@ -44,4 +44,23 @@ export default {
     ['Home / End', '到第一个 / 最后一个点'],
     ['Esc', '清掉十字光标'],
   ],
+  guidance: {
+    aliases: ['历史分位', '估值分位', '市盈率分位', 'Percentile band', 'Valuation percentile'],
+    use: [
+      '看一条序列现在处在自己历史的什么位置，典型是指数或品种的市盈率、市净率：当前点标「值 · P分位」。',
+      '跟 ValuationBand 的区别：要在价格线背后画 PE / PB 倍数折算的价格带用 ValuationBand；要看序列本身在自己历史里的分位用 PercentileBand。',
+      '要换口径就换传进来的历史：近 5 年、10 年各传各的；分位按整段历史算。',
+      '分位线可配（percentiles），比如 10 / 50 / 90。',
+    ],
+    avoid: [
+      '不要拿它预测涨跌：分位只说位置，不说方向。',
+      '亏损的市盈率没有意义：给 null，不要给负数或 0，不然带与分位都会被拉歪。',
+      '价格走势用 SeriesExplorer、BrushChart 或行情卡，不是它。',
+    ],
+    a11y: [
+      '绘图区是 role="group"，读屏名是整句加一句当前读数（「当前 18.4 倍，处在历史 37 分位」，文案由 labels.summary 写）。',
+      '聚焦后 ← → 逐点读（时间、值、分位），读出的内容同时写进 aria-live="polite"；Esc 或移走焦点清掉。',
+      '带的深浅不是唯一信息：分位线旁写着「分位 · 值」，当前点旁写着分位数字。',
+    ],
+  },
 } satisfies DocPage

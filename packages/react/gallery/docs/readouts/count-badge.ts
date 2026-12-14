@@ -22,4 +22,10 @@ export default {
   composition:
     'CountBadge\n  span\n    children\n    motion.span（role=status）\n      span（数字）\n      span（ping）',
   keys: [],
+  guidance: {
+    aliases: ['Badge', 'Notification dot', 'Counter', 'Status dot'],
+    use: ['头像、标签页、图标按钮角上的未读数或状态点。', '数字会涨会落，想看到增减方向。'],
+    avoid: ['铃加未读数用 notification-bell。', '品种名后的上标用 badge。'],
+    a11y: ['角标是 role=status，读屏名取 label（要带数字），变了会播报。', '状态点除了颜色，label 里写状态词。'],
+  },
 } satisfies DocPage

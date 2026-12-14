@@ -61,4 +61,17 @@ export default {
   composition:
     'TechnicalRating（group）\n  时间周期（分段控件）\n  仪表（figure ×3）：组名 | 半圆五档弧 + 刻度字 + 指针 | 档名 | 三列计数框（卖 / 中性 / 买）| 共 n 项指标\n  免责一句\n  明细表（每组一张 section）：标题 › | 列头 | 行（指标 | 读数 | 结论）\n  Pivots 表（section）：列头 | 行（R3…S3）',
   keys: [['Tab', '依次到周期控件的按钮（← → 在其中移动，Space / Enter 选）']],
+  guidance: {
+    aliases: ['Technicals', 'Technical Analysis gauge', 'Summary gauge', 'Technical Ratings'],
+    use: [
+      '看一只票在各时间周期的技术面总评。',
+      '单品种详情页里并列振荡指标与均线的结论。',
+      '评级变了闪：总评档位升了闪涨色、降了闪跌色，买 / 卖个数与明细里的单项结论变了同理（卖的个数变多算偏空）。',
+    ],
+    avoid: ['只要一个评级标签时用 rating-text。', '它是读数不是买卖信号，下单前走 consensus-block。'],
+    a11y: [
+      '仪表有读屏名，档名、买 / 中性 / 卖计数都是文字。',
+      '明细表是真 table，带 aria-label；结论文字上色，不靠色块。',
+    ],
+  },
 } satisfies DocPage

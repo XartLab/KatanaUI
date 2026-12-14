@@ -85,4 +85,14 @@ export default {
     ['Enter', '点击当前行（写联动）'],
     ['Esc', '收起 tooltip'],
   ],
+  guidance: {
+    aliases: ['Contribution bars', 'P&L attribution', 'Diverging bar chart', 'Contribution chart'],
+    use: ['回答「谁贡献了多少」：按策略、品种、账户拆当期盈亏。', '正负贡献并排比大小，不关心累计过程。'],
+    avoid: ['要看逐步累计的路径，用 equity-curve。', '要看随时间变化的拆分，用 small-multiples。'],
+    a11y: [
+      '外层是 figure，读屏名取自 label；行列表带 aria-label。',
+      '右上角第一个按钮切到表格视图，数据没有只靠图形表达。',
+      '悬停才出的 tooltip，键盘聚焦一行也会出。',
+    ],
+  },
 } satisfies DocPage

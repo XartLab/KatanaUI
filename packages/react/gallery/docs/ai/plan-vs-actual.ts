@@ -28,4 +28,10 @@ export default {
   composition:
     'PlanVsActual\n  头（标题 · dl 计划完成与推算完成 · 推移）\n  ol（每步一行：名字 · 状态 · 轨道（计划框 · 实际条 · 超时段 · 推算框 · now）· 时长）',
   keys: [],
+  guidance: {
+    aliases: ['Plan vs Actual', 'Schedule variance', '计划对实际', '进度偏差'],
+    use: ['Agent 跑一份多步计划（取数、清洗、归因、写报告），要看哪一步超时、会晚多少。'],
+    avoid: ['Agent 报进度的清单用 AiTaskList。', '几个 Agent 并行时这件不够：它只有一条顺序计划。'],
+    a11y: ['步骤是有序列表；状态写成字。', '轨道对读屏隐藏，时长写在行尾的字里。'],
+  },
 } satisfies DocPage

@@ -32,4 +32,22 @@ export default {
     ['Tab', '聚焦'],
     ['Enter', '跳转'],
   ],
+  guidance: {
+    aliases: ['Anchor', 'Hyperlink', 'Text link', '超链接'],
+    use: [
+      '正文里跳到另一页或外部原文：新闻出处、公告原文、帮助说明。',
+      '外部网址加 external：新窗口打开、带外链图标，并给 externalLabel 让读屏知道。',
+      '接路由库时用 asChild 包住它的 Link。',
+    ],
+    avoid: [
+      '提交、删除这类动作用 button。',
+      '一整块可点的卡片用 card 的 asChild interactive。',
+      '页面导航菜单用 side-nav 或 navigation-menu。',
+    ],
+    a11y: [
+      '原生 a：Tab 聚焦、Enter 跳转；下划线一直在，正文里不只靠颜色认出链接（WCAG 1.4.1）。',
+      'external 时读屏在文字后多读 externalLabel（如「在新窗口打开」）；图标本身 aria-hidden。',
+      '链接文字要说清去哪（「原文」「行业资金流」），不要写「点这里」。',
+    ],
+  },
 } satisfies DocPage

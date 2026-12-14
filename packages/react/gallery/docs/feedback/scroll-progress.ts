@@ -25,4 +25,10 @@ export default {
   donts: ['不要用它表示任务进度：那是 Progress 的事。', '不要在内容短到不滚动的页面放：它永远是 0。'],
   composition: 'ScrollProgress\n  div（role=progressbar）\n    motion.div / svg / span / 胶囊',
   keys: [],
+  guidance: {
+    aliases: ['Reading progress', 'Scroll indicator', 'Progress bar', 'Scroll spy'],
+    use: ['研报、新闻正文、策略报告这类长文里指示读到哪。', '想把进度放进自己顶栏时用 position=inline。'],
+    avoid: ['任务做了多少用 progress。', '内容不滚动的页面不要放。'],
+    a11y: ['role=progressbar，aria-valuenow 是 0 到 100。', '值经弹簧平滑，读屏取的是整数百分比。'],
+  },
 } satisfies DocPage

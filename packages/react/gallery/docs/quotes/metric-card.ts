@@ -91,4 +91,18 @@ export default {
   composition:
     'MetricCardGrid\n  MetricCard\n    标题 | 分段控件（ToggleGroup）\n    当前值\n    变化（ChangeText）\n    走势线（Sparkline）\n    阶段带\n    来源 · 更新时间',
   keys: [['Tab', '到分段控件（← → 移动，Space / Enter 选）']],
+  guidance: {
+    aliases: ['Metric explorer', 'KPI card', 'Stat card', 'Scorecard'],
+    use: [
+      '研究页展示一个宏观或市场指标的当前值与区间变化。',
+      '多个指标排成卡片墙做宏观看板。',
+      '大号当前值与变化变了闪涨跌色；走势线新点追加时平滑延伸，换区间直接换。',
+    ],
+    avoid: ['一行放多个小指标用 spark-tile。', '要读完整时间序列与扫读时用 brush-chart 或 vintage-series。'],
+    a11y: [
+      '走势线有读屏名，数值与变化都是文字。',
+      '阶段带的档名写在带下面，不只靠颜色。',
+      '没有数据时写 —，不画样本。',
+    ],
+  },
 } satisfies DocPage

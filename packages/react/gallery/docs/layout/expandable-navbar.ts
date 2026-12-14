@@ -25,4 +25,13 @@ export default {
     ['Enter / Space', '开合面板'],
     ['Esc', '收起'],
   ],
+  guidance: {
+    aliases: ['Mega nav', 'Expanding header'],
+    use: ['顶栏入口带大块说明，面板长在条里。'],
+    avoid: ['面板要浮在条外、可嵌多级，用 navigation-menu。'],
+    a11y: [
+      '入口是 button，带 aria-expanded 与 aria-controls；面板是 role=region，名字取自入口。',
+      'Esc 收起，焦点移出收起；悬停开合之外点击与键盘都能开。',
+    ],
+  },
 } satisfies DocPage

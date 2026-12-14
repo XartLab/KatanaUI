@@ -43,4 +43,18 @@ export default {
     ['Enter / Space', '打开或收起这一步的详情'],
     ['Esc', '收起详情，焦点回到这一行'],
   ],
+  guidance: {
+    aliases: ['Cost Waterfall', 'Token usage', 'Run cost', '花费', 'token 用量'],
+    use: [
+      '一次 Agent 会话结束（或进行中）要看钱和 token 花在哪一步。',
+      '子 Agent 的数不要预先加，件会把子步加上去。',
+      '有抵扣（缓存命中、退款）就写负的 cost。',
+    ],
+    avoid: ['看耗时用 TraceWaterfall。', '看几天的预算用 Meter 或 AiContextMeter。'],
+    a11y: [
+      'role=tree，每行 treeitem 带层级，读屏名写名字、种类、状态、花费、token 与时长；子 Agent 有 aria-expanded。',
+      '花费 / token 是两个 aria-pressed 的切换钮。',
+      '详情里的长文本框可以 Tab 进去用键盘滚；Esc 收起并回到这一行。',
+    ],
+  },
 } satisfies DocPage

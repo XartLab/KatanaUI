@@ -28,4 +28,19 @@ export default {
     ['Tab', '输入、币种钮、Max、翻转、提交，依次走'],
     ['Enter', '在币种钮、翻转、提交上触发'],
   ],
+  guidance: {
+    aliases: ['Swap', 'Currency converter', 'Convert widget', '兑换面板', '换汇'],
+    use: [
+      '外汇、币对的兑换：付出一栏、收到一栏、报价与有效期。',
+      '报价要实时刷新、有时效的单对转换。',
+      '提交中走 Button 的 pending（#352）：字不换成「提交中…」、宽度不变、满 300ms 出转圈、不变灰；「提交」与「重试」两段字叠在同一个 grid-area，不显示的 visibility: hidden，宽度取较宽的一段。',
+      '报错怎么出现：错误在提交钮下方用 FieldError 的 expand 撑开（--dur-snappy），钮不会在光标底下被推走（几何测试量钮的 top / left 前后相等）。',
+    ],
+    avoid: ['一次比较多个币对用 QuoteTable。', '下单价格与数量的普通委托用普通表单。'],
+    a11y: [
+      '收到的数额 aria-live=polite，报价变了会读；倒计时圆环是 role=img，名字取 labels.expires。',
+      '资产钮与翻转钮的读屏名取 labels（含 {side}、{symbol} 模板），文案全由调用方传。',
+      '错误条 role=alert；quoting 时提交钮禁用，读屏读作「不可用」；submitting 时 aria-busy 加 aria-disabled，仍可聚焦，再按无效。',
+    ],
+  },
 } satisfies DocPage

@@ -23,4 +23,10 @@ export default {
   composition:
     'SwitchboardCard\n  button（有 onClick 时）\n    div\n      div（灯阵）\n        span（一盏灯）\n      h3\n      p',
   keys: [['Enter / Space', '有 onClick 时点中整卡']],
+  guidance: {
+    aliases: ['LED board', 'Light grid', 'Activity card', 'Dot display'],
+    use: ['「市场活跃度」「在线品种」这类带装饰意味的总览卡。', '用 lit 矩阵点亮一个字或形状。'],
+    avoid: ['要读数的用 lcd 或 metric-card。', '一页放多块随机闪的卡。'],
+    a11y: ['灯阵是装饰性的，信息写在标题与说明里。', '有 onClick 时整卡是按钮，读屏名取 title。'],
+  },
 } satisfies DocPage

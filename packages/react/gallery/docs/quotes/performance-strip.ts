@@ -42,4 +42,10 @@ export default {
   donts: ['不要在件里算涨跌幅；由调用方传。', '不要用蓝色表示选中。'],
   composition: 'PerformanceStrip role=group\n  button × n（周期名 · 涨跌幅）',
   keys: [['Tab / Space / Enter', '到格子上、选中']],
+  guidance: {
+    aliases: ['Performance row', 'Returns table', 'Period selector', 'Segmented stats'],
+    use: ['品种页上按周期（1 日到全部）看涨跌幅。', '点一格同时切换图表区间。'],
+    avoid: ['只选区间不显示涨跌用 toggle-group 或 tabs。', '要列多只品种用 quote-table。'],
+    a11y: ['整排是 role=group，读屏名取 label。', '每格是按钮，选中用 aria-pressed。', '涨跌带符号，不只靠颜色。'],
+  },
 } satisfies DocPage

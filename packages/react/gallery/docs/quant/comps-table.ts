@@ -48,4 +48,14 @@ export default {
     ['方向键', '在页签间、格间走'],
     ['Enter', '在列头上：排序'],
   ],
+  guidance: {
+    aliases: ['Comparable companies', 'Comps', 'Peer comparison', 'Relative valuation', 'RV'],
+    use: ['把一家公司放进同业里比估值、增长、盈利。', '看本公司在哪几个指标上明显高于或低于同业中位数。'],
+    avoid: ['一家公司多期比较用 statement-table。', '只想看同业的价格涨跌用 peer-cards。'],
+    a11y: [
+      '本公司行写「本公司」文字，不只靠竖线。',
+      '底色是辅助：每格仍写原数；表尾中位数、均值是独立的行。',
+      '列集页签是 tablist，键盘可走。',
+    ],
+  },
 } satisfies DocPage

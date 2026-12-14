@@ -41,4 +41,23 @@ export default {
     ['Enter', '链接页签：添加（输入法组字时不算）'],
     ['Tab', '行内：重试、移除两个按钮'],
   ],
+  guidance: {
+    aliases: ['Document upload', 'Import sources', 'Attachment list', '资料导入', '文档上传'],
+    use: [
+      '研究资料进工作区：研报 PDF、因子 CSV、回测结果 parquet，一次拖进来几份，每份各看各的进度。',
+      '同一处还要收粘贴的文字（会议纪要、摘要）与链接：给 onPaste、onLink 就出现对应页签。',
+      '失败的行就地「重试 / 移除」，不用重新选一遍。',
+    ],
+    avoid: [
+      '只选一个文件、不要清单：用 AnimatedFileUpload。',
+      '要件自己去上传：做不到，上传、重试次数与失败原因都由调用方更新 items。',
+    ],
+    a11y: [
+      '来源是 Radix Tabs（role=tablist），← → 切换；上传区是 role=button，名字在 labels.upload.zone。',
+      '清单是带名字的 ul；进度条是 role=progressbar，读屏名取文件名；状态写成字（完成带勾、失败带叹号），不只靠颜色。',
+      '失败原因与链接不合法的提示是 role=alert，出现时立即播报；两个行内按钮的读屏名带文件名（labels.retry、labels.remove）。',
+      '移除之后焦点交给相邻的一行，不落到页面顶。',
+      '输入法组字时的 Enter 不添加（isComposing 或 keyCode 229）。',
+    ],
+  },
 } satisfies DocPage

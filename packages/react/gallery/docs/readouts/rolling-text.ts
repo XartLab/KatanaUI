@@ -34,4 +34,24 @@ export default {
   ],
   composition: 'RollingText',
   keys: [],
+  guidance: {
+    aliases: [
+      'Odometer',
+      'Animated number',
+      'Number flow',
+      'Price flow',
+      'Digit roll',
+      'Ticker',
+      'rolling-text',
+      'Split-flap',
+    ],
+    use: [
+      '实时价格、盈亏这类会跳动的数字。',
+      '想让人一眼看出涨还是跌的方向。',
+      '品种代码这类字母位换了，给 ramp 让它转过几个中间字再落下。',
+      '报价跳动想让个位先转，给 stagger；计数器样子给 boxed；位数会变（999 到 1,000）给 resize。',
+    ],
+    avoid: ['值不常变的数用 lcd 或普通文字。', '一次性大批量刷新的表格不要逐格滚。'],
+    a11y: ['动效只是辅助，别用它承载唯一信息。', '涨跌除了闪色还要有符号或箭头。'],
+  },
 } satisfies DocPage

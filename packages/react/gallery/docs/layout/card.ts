@@ -41,4 +41,18 @@ export default {
   composition:
     'Card\n  CardHeader\n    CardTitle\n    CardDescription\n    CardAction（可选）\n  CardContent\n  CardFooter',
   keys: [],
+  guidance: {
+    aliases: ['Tile', 'Container card', 'Interactable card', '卡片'],
+    use: [
+      '把一组相关的内容框起来：一个账户的摘要、一篇研报的入口、一个策略的简介。',
+      '整张卡要点进去时用 asChild 包一个 a（跳转）或 button（动作），再加 interactive。',
+      '头部右上角放一个小动作（切换、菜单）用 CardAction。',
+    ],
+    avoid: ['指标读数用 metric-card。', '工作台面板用 panel-frame。', '只要一块底色、不要框的用 panel。'],
+    a11y: [
+      '默认是 div，没有角色；要成组读时由调用方给 section 或 aria-labelledby。',
+      '可点的卡是原生 a 或 button，读屏名就是卡里的文字，所以标题要写在前面。',
+      '可点的卡里不要再嵌按钮或链接。',
+    ],
+  },
 } satisfies DocPage

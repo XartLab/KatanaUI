@@ -22,4 +22,10 @@ export default {
   donts: ['不要用在要带焦点环的可聚焦元素上：焦点环会被裁掉。', '不要在一个面板里混用 Squircle 与直角：整块面板统一。'],
   composition: 'Squircle\n  div（clip-path）\n    children\n    svg（描边，border 时）',
   keys: [],
+  guidance: {
+    aliases: ['Smooth corners', 'Superellipse', 'Continuous corners', 'Rounded rectangle'],
+    use: ['头像、徽标、图标底这类单个小方块要柔和的角。'],
+    avoid: ['整块面板默认直角，不要混用。', '要带焦点环的可聚焦元素不要用：焦点环会被裁。'],
+    a11y: ['只是形状，没有语义。', '裁切会连阴影与焦点环一起裁掉。'],
+  },
 } satisfies DocPage

@@ -35,4 +35,20 @@ export default {
   composition:
     'SentimentCycle\n  读数（role=status）：名字 | 情绪分 + 昨日差 | 阶段\n  Meter（gauge）\n  走势：标题与起止日 | 折线 + 末点 | RegimeStrip（带 + 图例）\n  SmallMultiples（分项）',
   keys: [['← / →', '在分项小线图上逐日扫读（SmallMultiples）']],
+  guidance: {
+    aliases: ['情绪温度', 'Market sentiment', 'Sentiment cycle', '赚钱效应'],
+    use: [
+      'A 股盘中、复盘看当日情绪分与近 20 日处在周期的哪一段。',
+      '分项（涨停数、连板高度、亏钱数、封板率）一起看，十字线同步对日。',
+      'A 股面板在根上设 data-updown="cn"：昨日差红涨绿跌。',
+      '阶段语气按演示的划分：冰点 neutral（灰）、修复 warn（镉黄）、发酵 ok（铬绿）、高潮 danger（玫瑰茜红，过热即风险）；口径与划分由调用方定。',
+      '分项小线图与主走势线一样用主文字色，不用 series-1 橙。',
+    ],
+    avoid: ['只看一个读数用 meter 或 lcd。', '状态模型的长历史用 regime-strip 叠在净值图下。'],
+    a11y: [
+      '读数块是 role="status"，分数与阶段名都是文字。',
+      '阶段不只靠颜色：图例写名字，今天的阶段标「当前」。',
+      '仪表是 role="meter"，有 aria-valuenow 与 aria-valuetext。',
+    ],
+  },
 } satisfies DocPage

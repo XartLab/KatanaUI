@@ -22,4 +22,14 @@ export default {
     ['Tab', '方向、开仓价、平仓价、数量、杠杆，依次走'],
     ['Esc', '关掉弹窗'],
   ],
+  guidance: {
+    aliases: ['PnL calculator', 'Futures calculator', '计算器', '合约计算器'],
+    use: [
+      '只答三件事：赚或亏多少、强平价在哪、保本价多少；比 OKX 的计算器少，输入由调用方带入当前值。',
+      '保本价含开平两笔费：多头 P(1+开)/(1−平)，空头 P(1−开)/(1+平)。',
+      '强平价是逐仓近似：多头 P(1−1/L)/(1−m−f)，空头 P(1+1/L)/(1+m+f)，m 是维持保证金率、f 是平仓费率。',
+    ],
+    avoid: ['要在下单时看这些数，直接看 OrderTicket 的读数区，不必开弹窗。'],
+    a11y: ['读数区 aria-live=polite；弹窗关上时焦点回到打开它的按钮（Dialog 的行为）。'],
+  },
 } satisfies DocPage

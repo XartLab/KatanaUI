@@ -19,4 +19,13 @@ export default {
   donts: ['不要用它显示用户必须马上读到的告警：先出整句，再决定要不要动画。'],
   composition: 'TypewriterText\n  span.sr-only\n  span（已打出的字，aria-hidden）\n  span.k-tw-caret（caret 时）',
   keys: [],
+  guidance: {
+    aliases: ['typewriter-text', 'Typing effect', 'Streaming text', 'Type out'],
+    use: [
+      'AI 回复与交易建议的逐字出现；流式时把累积的整段文字传进来，会接着打。',
+      '终端风格的状态提示，caret 给光标。',
+    ],
+    avoid: ['用户必须马上读到的告警直接出整句。', '一屏里同时打很多段，注意力会被抢光。'],
+    a11y: ['读屏读完整的句子（sr-only），打到一半的字是 aria-hidden，不会读到半句。', '光标是装饰，不进读屏。'],
+  },
 } satisfies DocPage

@@ -63,4 +63,14 @@ export default {
     ['↑ / ↓', '去上一条 / 下一条轨迹的同一位置（不够长落在最后一个点）'],
     ['Home / End', '去这条轨迹的第一个 / 最后一个点'],
   ],
+  guidance: {
+    aliases: ['Connected scatterplot', 'Trajectory plot', 'Path plot', 'Style drift chart'],
+    use: ['看策略的波动与收益按月的路径。', '风格漂移、因子暴露随时间的移动。'],
+    avoid: ['两个量没有先后顺序用 param-scatter。', '只看一个量随时间的变化用折线。'],
+    a11y: [
+      '图头有「表格视图」。',
+      '方向不靠颜色：起点空心圈，终点实心圈加箭头。',
+      '每个点有整句读数，图例与读数里都有轨迹名。',
+    ],
+  },
 } satisfies DocPage

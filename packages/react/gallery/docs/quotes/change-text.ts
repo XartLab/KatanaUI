@@ -19,4 +19,15 @@ export default {
   donts: ['不要自己写 is-up、is-down 类去着色。', '不要把已经乘过 100 的值再乘一次。', '没有行情时不要传 0，写 — 。'],
   composition: 'ChangeText（内部：ToneText）',
   keys: [],
+  guidance: {
+    aliases: ['Change %', 'Chg%', 'Delta text', 'Price change'],
+    use: [
+      '行情表、自选列表里的涨跌幅列。',
+      '盘中看板的指标旁标日内变化。',
+      '实时更新的数传 flash：变大闪涨色、变小闪跌色；默认不闪，静态表格排序翻页不该闪。',
+      '开了箭头时平也占着 ▲ 的位置（visibility: hidden），涨、平、跌之间切换宽度不变。',
+    ],
+    avoid: ['带币种的盈亏金额用 pnl-text。', '要画走势而不只是一个数时用 spark-tile。'],
+    a11y: ['符号 + / - 写在字里，不只靠红绿区分。', '零不着色也不带号，读屏照读数字。'],
+  },
 } satisfies DocPage

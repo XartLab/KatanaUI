@@ -25,4 +25,15 @@ export default {
   ],
   composition: 'Led',
   keys: [],
+  guidance: {
+    aliases: ['Status indicator', 'Status dot', 'Badge dot', 'Pulse'],
+    use: [
+      '连接、数据源、任务是否在线的一点小标记。',
+      '多个面板按联动组着色，表示它们同步。',
+      '状态变了（如行情断线）在灯外闪一圈光晕：变坏用警示色，变好用涨色，各一次。',
+      '语气传 tone（Severity 加 off / accent）：在线、进行中是 accent，已连上是 ok；手里是 Severity 的直接传，不用再写映射表。',
+    ],
+    avoid: ['要读出具体状态词时用 StatusIcon 或文字，不要只放灯。', '表示未读数用 notification-bell 的角标。'],
+    a11y: ['role=img，读屏名取 label；只有灯没有文字时 label 必传。', '颜色不单独传意，旁边写状态文字。'],
+  },
 } satisfies DocPage

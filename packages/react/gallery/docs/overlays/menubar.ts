@@ -36,4 +36,10 @@ export default {
     ['↓ / Enter', '打开菜单'],
     ['Esc', '关闭'],
   ],
+  guidance: {
+    aliases: ['Menu bar', 'Application menu', 'File menu'],
+    use: ['编辑器类界面顶上一排「文件、视图、运行」。'],
+    avoid: ['整页导航用 side-nav，带大块说明的顶栏用 navigation-menu。', '上下文操作用 context-menu。'],
+    a11y: ['基于 Radix Menubar：role=menubar，← → 在顶层菜单间走，↓ 或 Enter 打开，Esc 关闭并回到触发器。'],
+  },
 } satisfies DocPage

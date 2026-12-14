@@ -32,4 +32,16 @@ export default {
   ],
   composition: 'AuctionBarCell\n  轨（今日竞价额实心段 · 昨日同期刻度 · 涨停委买细线）\n  量比读数 / 未出结果',
   keys: [],
+  guidance: {
+    aliases: ['竞价量比', '竞价额', '涨停委买', 'Auction volume ratio', 'Opening auction bar'],
+    use: [
+      '集合竞价榜的一列：看今日竞价额比昨日同期多多少、有没有涨停委买。',
+      '放进 DataGrid 的 custom 列，一列传同一个 max，排序给 auctionRatio。',
+    ],
+    avoid: ['竞价价格的走势用 AuctionStep。', '不要一格一把刻度：行与行就没法比长短。'],
+    a11y: [
+      '整格是 role="img"，读屏名写全竞价额、昨日同期、量比与涨停委买；09:25 之前前面补「竞价未出结果」。',
+      '量比是文字，不只靠条的长短；≥ 1 的加亮同时有数字。',
+    ],
+  },
 } satisfies DocPage

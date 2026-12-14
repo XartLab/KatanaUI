@@ -25,4 +25,19 @@ export default {
   composition:
     'AnimatedFileUpload\n  input[type=file]（隐藏）\n  div role=button（落点）\n  p role=alert（错误）\n  ul（文件行）',
   keys: [['Enter / Space', '打开文件选择']],
+  guidance: {
+    aliases: ['Dropzone', 'File picker', 'Import'],
+    use: [
+      '导入回测数据、策略文件：拖入或点击选择，有大小与类型限制。',
+      '报错怎么出现（#352）：超限提示用 FieldError 的 expand 撑开（0fr → 1fr，--dur-snappy），下面的文件列表平滑下移，不在一帧里被推开 12px 缝加一行字。',
+    ],
+    avoid: [
+      '要显示上传进度或做真实上传，由调用方在 onFilesSelected 里做；要带进度、失败重试的多文件清单用 file-import（它给本件传 list={false}、只用 onFilesAdded 拿新加的文件）。',
+      '只选一个文件且已有按钮的地方，用普通按钮加隐藏 input。',
+    ],
+    a11y: [
+      '落点是 role=button，名字与说明在 labels.zone；Enter 或 Space 打开选择器；隐藏的 input 不进读屏树。',
+      '超限提示是 role=alert，立即播报。',
+    ],
+  },
 } satisfies DocPage

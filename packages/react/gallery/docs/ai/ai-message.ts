@@ -22,4 +22,13 @@ export default {
     ['Tab', '进入消息后依次聚焦各动作（聚焦时动作显出）'],
     ['Enter / Space', '触发动作'],
   ],
+  guidance: {
+    aliases: ['Chat bubble', 'Message', 'Turn', 'Chat message'],
+    use: ['一条用户或助手的消息，带复制、重试、赞踩。', '助手回合里有自己的卡片时关掉气泡。'],
+    avoid: ['流式文字用 ai-response 放进它里面。', '别给用户自己的消息画赞踩。'],
+    a11y: [
+      '动作是带读屏名的按钮，名字取 labels；赞踩带 aria-pressed。',
+      '动作在悬停与键盘聚焦时都显出，键盘用户够得着。',
+    ],
+  },
 } satisfies DocPage

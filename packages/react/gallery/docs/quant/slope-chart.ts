@@ -61,4 +61,14 @@ export default {
     ['Home / End', '跳到最上 / 最下一项'],
     ['Enter', '给了 onSelect 时选中当前项'],
   ],
+  guidance: {
+    aliases: ['Slopegraph', 'Rank change chart', 'Before-after chart', 'Dumbbell'],
+    use: ['看再平衡前后的权重变化。', '因子或股票池排名在两个时点的升降。'],
+    avoid: ['连续走势用折线（brush-chart、equity-curve）。', '项超过二三十条改用表格。'],
+    a11y: [
+      '图有读屏名，每条线有整句读数，聚焦即读。',
+      '图头有「表格视图」。',
+      '涨跌色只上变化后的数字，前后值都写在文字里。',
+    ],
+  },
 } satisfies DocPage

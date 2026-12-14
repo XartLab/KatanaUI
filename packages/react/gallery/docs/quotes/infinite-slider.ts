@@ -29,4 +29,10 @@ export default {
   composition:
     'InfiniteSlider\n  div（role=group）\n    motion.div（轨）\n      div（第一份）\n      div（第二份，aria-hidden）',
   keys: [],
+  guidance: {
+    aliases: ['Ticker tape', 'Marquee', 'News ticker', 'Carousel'],
+    use: ['顶栏或底栏一条滚动的行情跑马灯。', '竖向的滚动榜（direction=vertical）。'],
+    avoid: ['要点击的行情用 watchlist 或 quote-table。', '读准数的用 lcd 或 price-tag。'],
+    a11y: ['外层 role=group，读屏名由调用方传；复制出来的一份 aria-hidden，只读一遍。', '悬停可减速，paused 可停住。'],
+  },
 } satisfies DocPage

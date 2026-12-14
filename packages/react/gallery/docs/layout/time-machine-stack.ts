@@ -27,4 +27,13 @@ export default {
     ['Home / End', '到最前 / 最后一张'],
     ['滚轮 / 拖动', '翻页'],
   ],
+  guidance: {
+    aliases: ['Card stack', 'History stack', 'Version stack'],
+    use: ['回看版本史：最前是当前，往后是更早；每次只读一张。'],
+    avoid: ['要并排对比，用 expandable-cards 或表格。'],
+    a11y: [
+      'role=listbox，面板是 option，aria-activedescendant 指向最前一张；位置由 aria-live 播报（status 回调给文字）。',
+      '键盘 ↑ ↓ Home End；到头时滚轮还给页面，不拦截。',
+    ],
+  },
 } satisfies DocPage

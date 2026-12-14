@@ -40,4 +40,16 @@ export default {
     ['↓ / Enter', '打开面板'],
     ['Esc', '关闭'],
   ],
+  guidance: {
+    aliases: ['Mega menu', 'Nav menu', 'Top navigation'],
+    use: ['顶栏上几个入口，每个展开一个带说明或分组的面板。'],
+    avoid: [
+      '入口只是链接、没有面板，直接放链接（用 navigationMenuTriggerClass 做同样外观）。',
+      '要把条撑高、面板长在条里，用 expandable-navbar。',
+    ],
+    a11y: [
+      '基于 Radix NavigationMenu：nav + 列表，触发器带 aria-expanded；← → 在入口间走，Esc 关闭。',
+      '面板里的链接是真正的 a，当前页写 data-active。',
+    ],
+  },
 } satisfies DocPage

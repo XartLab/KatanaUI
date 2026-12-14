@@ -16,4 +16,13 @@ export default {
   composition:
     'GooeyPopover\n  svg（goo 滤镜）\n  div（滤镜层）\n  button（圆钮）\n  motion.div（面板）\n  div（隐藏镜像，量高度）',
   keys: [],
+  guidance: {
+    aliases: ['Gooey menu', 'Blob popover', 'Liquid popover'],
+    use: ['首页或营销页里的小彩蛋式入口。'],
+    avoid: ['交易主界面的弹层用 popover。'],
+    a11y: [
+      '圆钮是 button，带 aria-expanded，名字取自 triggerLabel；Esc 与点外面关闭。',
+      'goo 滤镜层 aria-hidden，面板在滤镜上层，文字不糊。',
+    ],
+  },
 } satisfies DocPage

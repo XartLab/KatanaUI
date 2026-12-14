@@ -45,4 +45,14 @@ export default {
     ['Home / End', '第一格 / 最后一格'],
     ['Esc', '清掉选中'],
   ],
+  guidance: {
+    aliases: ['Crosshair hook', 'Chart scrub', 'Tooltip tracking', 'Trace cursor'],
+    use: ['自己写序列图时接上指针与键盘扫读。', '几张图共用一个选中格（受控）。'],
+    avoid: ['选一段区间用 brush-chart。', '现成的图（equity-curve、horizon-chart）已内置，不用再接。'],
+    a11y: [
+      '给容器的键盘事件，←→ Home End Esc 与指针等价。',
+      '不拦截 Ctrl、Alt、Meta 组合键；没选中时 Esc 照常往外冒。',
+      '图上要配读数行（aria-live），选中格的值才有文字出口。',
+    ],
+  },
 } satisfies DocPage

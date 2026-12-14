@@ -78,4 +78,15 @@ export default {
     ['Enter / 空格', '钉住或取消钉住这个节点的上下游'],
     ['Esc', '取消钉住'],
   ],
+  guidance: {
+    aliases: ['Sankey diagram', 'Flow of funds', 'Capital flow', 'Alluvial diagram'],
+    use: ['看资金从来源到用途与受益方的流向。', '拆开交易流量与价格重估，判断资金是否真的移动。'],
+    avoid: ['有环（回流）时先拆成另一个节点再画。', '演示数据是虚构的，不要当真实资金流向。'],
+    a11y: [
+      '图头有「表格视图」。',
+      '节点可聚焦并钉住上下游；钉住的按钮用 aria-pressed。',
+      '价格重估是斜纹带，图例分开写，不只靠颜色。',
+      '节点名放不下时截断加省略号，全文在 title 里。',
+    ],
+  },
 } satisfies DocPage

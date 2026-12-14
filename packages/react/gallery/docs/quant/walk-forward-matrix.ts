@@ -48,4 +48,18 @@ export default {
   composition:
     'WalkForwardMatrix\n  头（锚定/滚动开关 · 图例）\n  table（窗口 · 时间轴小条 · 样本内 · 样本外 · 选中参数 · 样本外收益 · 结果）\n  汇总（窗口数 · 通过 · 盈利占比 · 样本内年化 · 样本外年化 · 步进效率）\n  来源行',
   keys: [['Tab', '进表后按表格语义读；开关用方向键切换']],
+  guidance: {
+    aliases: ['Walk-Forward Optimizer', 'WFO table', 'Rolling windows', 'Anchored windows'],
+    use: [
+      '看步进优化每个窗口选了什么参数、样本外表现如何。',
+      '用步进效率判断样本内的好成绩有多少带到了样本外。',
+      '加载、出错传 loading / error：表格的位置换成 160px 的框盖状态层；样本外收益缺（NaN）写 labels.noValue。',
+    ],
+    avoid: ['单次样本内外切分用普通回测报告。', '步进效率单独不够，配稳健性门一起看。'],
+    a11y: [
+      '用 table 语义；通过与否有对勾、叉加文字。',
+      '时间轴小条是辅助（aria-hidden），区间日期写在文字里。',
+      '汇总用 dl 列出每一项。',
+    ],
+  },
 } satisfies DocPage

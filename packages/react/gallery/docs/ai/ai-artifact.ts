@@ -20,4 +20,13 @@ export default {
     ['← →', '在页签间移动并切换'],
     ['Tab', '页签、复制钮'],
   ],
+  guidance: {
+    aliases: ['Canvas', 'Output frame', 'Code preview', 'Generated result'],
+    use: ['AI 产出的策略、报告、配置：能预览也能看源。', '想让人复制原文时给 copyText。'],
+    avoid: ['只有代码时直接用 code-block。', '两个视图内容对不上时别并排放。'],
+    a11y: [
+      '页签是 role=tablist，方向键切换，面板用 aria-labelledby 关联页签。',
+      '复制钮读屏名在复制后变成「已复制」。',
+    ],
+  },
 } satisfies DocPage

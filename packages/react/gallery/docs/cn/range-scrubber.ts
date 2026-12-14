@@ -67,4 +67,20 @@ export default {
     ['Home / End', '把手去 09:30 / 现在'],
     ['Tab', '在把手、快捷钮、口径之间移动'],
   ],
+  guidance: {
+    aliases: ['区间统计', '区间时间轴', '时段选择', 'Session range', 'Intraday range picker'],
+    use: [
+      '复盘或盘中看「这一段时间谁最强」：拖出一个时段，按区间涨幅、净额或强度给板块与个股排序。',
+      '回调给的是时刻，调用方拿它去切分钟序列；轴按交易分钟走，午休不占宽度。',
+    ],
+    avoid: [
+      '跨日的区间用 TradingDatePicker 或 DateRangePicker。',
+      '不要把排序逻辑塞进件里：口径各家不同，由调用方算。',
+    ],
+    a11y: [
+      '两个把手是 role=slider（APG 多把手滑块），aria-valuetext 写时刻；方向键一分钟、PageUp / PageDown 十分钟。',
+      '快捷钮与口径是 ToggleGroup，按下的标 aria-pressed；读数行是 output。',
+      '「现在」之后的斜纹不进读屏，把手的 aria-valuemax 就停在现在。',
+    ],
+  },
 } satisfies DocPage

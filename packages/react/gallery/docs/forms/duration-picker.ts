@@ -33,4 +33,10 @@ export default {
     ['Esc', '放弃这次编辑，回到编辑前的值'],
     ['↑ ↓', '当前字段加减 1'],
   ],
+  guidance: {
+    aliases: ['Time duration input', 'Duration field', '时长输入'],
+    use: ['订单有效时长、冷却时间、回放步长。', '值在一天以内，用「时 + 分」表达。'],
+    avoid: ['选具体时刻用 DateTimeInput。', '长到天、周的时长不适用，上限由 maxHours、maxMinutes 定。'],
+    a11y: ['整条药丸的名字取 label。', '笔钮读屏名随状态变：编辑中读 labels.save，否则读 labels.edit。'],
+  },
 } satisfies DocPage

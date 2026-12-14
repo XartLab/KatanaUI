@@ -23,4 +23,10 @@ export default {
     ['Tab', '在按钮间走'],
     ['Enter / Space', '翻到该页'],
   ],
+  guidance: {
+    aliases: ['Pager', 'Page navigation', 'Paging'],
+    use: ['表格、报告这类按页取数、总页数已知的列表。'],
+    avoid: ['行情、新闻这类无限流，用加载更多或虚拟滚动。'],
+    a11y: ['nav 的名字、上一页 / 下一页、每个页码的名字都由 labels 传；当前页带 aria-current="page"；到头的按钮禁用。'],
+  },
 } satisfies DocPage

@@ -19,4 +19,14 @@ export default {
   donts: ['附件里的按钮必须有 aria-label。', '只要一个单位后缀的数字框用 NumberInput 的 unit。'],
   composition: 'InputGroup\n  InputGroupAddon（start）\n    InputGroupText\n  Input\n  InputGroupAddon（end）',
   keys: [['Tab', '聚焦输入框，再到附件里的按钮']],
+  guidance: {
+    aliases: ['Input group (Salt / Bootstrap)', 'Input with addon', '输入框附件'],
+    use: ['限价、数量这类带币种符号、单位、「全仓」按钮的输入。', '前后要放图标时。'],
+    avoid: ['只要一个单位后缀的数字框用 NumberInput。', '附件多到比输入框还宽时拆成两行。'],
+    a11y: [
+      '外框 role=group；里面的 Input 照常带 aria-label 或 Label。',
+      '附件里的图标 aria-hidden，按钮必须传 aria-label。',
+      '焦点环与无效边框画在外框上，状态仍由里面输入框的 aria-invalid 传达。',
+    ],
+  },
 } satisfies DocPage

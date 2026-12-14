@@ -33,4 +33,18 @@ export default {
     ['Tab', 'onItemClick 开着时在每条按钮间走'],
     ['Enter / Space', '点中当前条'],
   ],
+  guidance: {
+    aliases: ['Feed', 'Activity feed', 'Live list', 'Stream'],
+    use: [
+      '新闻快讯、成交回报、炸板提醒这类往上顶的信息流。',
+      '条目有稳定 id、会增删的列表。',
+      '读的人可能停在某条上：悬停时新条目先攒着。',
+    ],
+    avoid: ['上千行的流用 news-feed 的虚拟滚动。', '不会变的列表不需要它。', '要给每一条打分排序的用 data-grid。'],
+    a11y: [
+      'ul 带读屏名，aria-live=polite，新条目被礼貌播报。',
+      'onItemClick 开着时每条是按钮，读屏名取 label。',
+      '攒着的条数提示是 role=status。',
+    ],
+  },
 } satisfies DocPage

@@ -15,4 +15,10 @@ export default {
   donts: ['不要放进交易主界面。', '不要把 color 写成会和涨跌色混淆的红绿。'],
   composition: 'GlowHoverCard\n  div\n    span（光斑）\n    div（内容）',
   keys: [],
+  guidance: {
+    aliases: ['Spotlight card', 'Hover glow'],
+    use: ['首页的功能入口卡、营销页并排卡片。'],
+    avoid: ['交易主界面。'],
+    a11y: ['光斑只是装饰，aria-hidden；信息不能只靠亮起的边线传达。'],
+  },
 } satisfies DocPage

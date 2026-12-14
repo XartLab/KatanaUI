@@ -23,4 +23,18 @@ export default {
   ],
   composition: 'AuroraCurtain\n  div（aria-hidden）\n    canvas\n  div（children）',
   keys: [],
+  guidance: {
+    aliases: ['aurora-curtain', 'Aurora background', 'Northern lights'],
+    use: [
+      '工作台的空状态、登录页、加载页的底：给空白一点氛围。',
+      '内容放 children，永远在光带上面；对比不够就给内容加底色。',
+      '颜色默认取绿、蓝、强调色；换主题自动跟。',
+    ],
+    avoid: ['不要拿它承载数据或状态（状态用 Led、Badge）。', '一屏不要放多个。'],
+    a11y: [
+      '整层 aria-hidden，不进读屏。',
+      '屏外与标签页隐藏时停；paused 让它停在当前帧。',
+      '没有跟随系统的「减少动态效果」（产品底线）。',
+    ],
+  },
 } satisfies DocPage

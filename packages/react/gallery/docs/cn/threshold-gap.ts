@@ -26,4 +26,16 @@ export default {
   composition:
     'ThresholdGap\n  Meter（名字 · 偏离口径 · 偏离值，阈值红线 · 预警线）\n  底行（档位 Tag · 差 x% / 超出 x% · 备注）',
   keys: [],
+  guidance: {
+    aliases: ['异动提醒', '异常波动', '偏离值', 'Abnormal fluctuation', 'Threshold gap'],
+    use: [
+      '盯可能触发异常波动的票：离阈值还差多少、到了预警线没有、触发后监管期结束没有。',
+      '一只票一行，多只票按 thresholdGap 从小到大排，最近触发的在上面。',
+    ],
+    avoid: ['不要在包里写死阈值：各板块规则不同，由调用方传。', '涨跌幅本身用 ChangeText。'],
+    a11y: [
+      '条是 Meter（role=meter），读屏值写偏离值，后面接「阈值 x%」「预警线 x%」。',
+      '档位是文字标签，不只靠颜色；「差 x%」「超出 x%」也是文字。',
+    ],
+  },
 } satisfies DocPage

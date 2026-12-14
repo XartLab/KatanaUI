@@ -18,4 +18,13 @@ export default {
     ['Tab', '聚焦'],
     ['Space / Enter', '翻转'],
   ],
+  guidance: {
+    aliases: ['Toggle button (Radix)', 'Pressed button', 'Toggle (Salt)', '开关按钮'],
+    use: ['图表工具条里「显示均线」「跟随最新」这类单个开关。', '带图标的单个开关（icon 尺寸）。'],
+    avoid: ['互斥的几项用 ToggleGroup。', '设置页里的开关用 Switch。', '一次性动作用 Button。'],
+    a11y: [
+      '原生 button，状态在 aria-pressed，读屏读「已按下 / 未按下」。',
+      '纯图标必须传 aria-label，名字不随状态变。',
+    ],
+  },
 } satisfies DocPage

@@ -88,4 +88,15 @@ export default {
     ['Tab', '在急停、连接、启停按钮、筛选间移动'],
     ['按住 Space / Enter', '在急停上按住填满后触发'],
   ],
+  guidance: {
+    aliases: ['Health dashboard', 'Ops console', 'Status page', 'Monitoring panel'],
+    use: ['看实盘系统的连接、额度、策略运行与近期事件。', '出问题时一眼看出哪条连接或哪个策略。'],
+    avoid: ['窗口底部的几个读数，用 status-bar。', '长期历史走势，用 series-explorer。'],
+    a11y: [
+      '外层是 section，连接、指标、策略、事件各是带名字的 section。',
+      '额度条是 role=meter，带 aria-valuenow 与 aria-valuetext。',
+      '状态写字加图标，不只靠红、琥珀。',
+      '时间用 time 元素。',
+    ],
+  },
 } satisfies DocPage

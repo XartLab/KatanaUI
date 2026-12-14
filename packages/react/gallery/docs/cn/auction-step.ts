@@ -63,4 +63,16 @@ export default {
   composition:
     'AuctionStep\n  figure[role=img]\n    读数（撮合价 · 涨跌幅 · 匹配量）\n    svg（昨收线 · 09:20 分界 · 量柱 · 台阶线）\n    横轴两端 09:15 · 09:25',
   keys: [],
+  guidance: {
+    aliases: ['集合竞价', '竞价台阶', 'Opening auction', 'Call auction chart'],
+    use: [
+      '看 09:15–09:25 的撮合价怎么一步步走到开盘价，09:20 后不可撤单的分界一眼可见。',
+      '表格里用 DataGrid 的 auctionStep 列类型画迷你台阶，可按相对昨收的涨跌幅排序。',
+    ],
+    avoid: ['盘中分时走势用 EquityCurve 或 Sparkline，竞价件只认 09:15–09:25。'],
+    a11y: [
+      '整张图是 role="img"，读屏名里写最新撮合价；读数（撮合价、涨跌幅、匹配量）是文字。',
+      '涨跌除了颜色还有带正负号的涨跌幅文字；没有昨收就不着色。',
+    ],
+  },
 } satisfies DocPage

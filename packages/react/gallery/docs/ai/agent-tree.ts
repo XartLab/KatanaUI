@@ -41,4 +41,19 @@ export default {
     ['Space', '有子的收起或展开，没子的同 Enter'],
     ['Esc', '关小窗，焦点回卡'],
   ],
+  guidance: {
+    aliases: ['Agent Tree', 'Orchestrator tree', 'Sub-agents', 'Agent 树', '子 Agent'],
+    use: [
+      '一次运行里子 Agent 还会派生子 Agent，要看哪条分支在跑、哪条要你、哪条最贵。',
+      '运行中每次重建 root 交给件；在跑的耗时要显示就给 now。',
+      '回答（批准、重试……）落库时接 onResolve，再改数据里的状态。',
+      '子级展开收起走 Collapsible 的测量高度（--dur-snappy，收 --dur-exit），可中途掉头；空格与方向键触发的整棵树直接到位。',
+    ],
+    avoid: ['常驻的小组用 AgentCrew。', '几个并行的主 Agent 用 AgentFleet。'],
+    a11y: [
+      'role=tree，每张卡是带层级的 treeitem，读屏名写名字、状态、任务、花费与耗时；有子的带 aria-expanded。',
+      '卡里没有可聚焦的钮（nested-interactive）：收起展开走 ← →，小窗走 Enter。',
+      '小窗是带名字的 dialog，打开时焦点到第一个回答，Esc 关了回卡；合计在 aria-live 里播报。',
+    ],
+  },
 } satisfies DocPage

@@ -23,4 +23,17 @@ export default {
   ],
   composition: 'RunModeBadge\n  svg（图形，对读屏隐藏）\n  span（词）\n  span（补充文字，可省）',
   keys: [],
+  guidance: {
+    aliases: ['Mode badge', 'Environment tag', 'Paper or live indicator', 'Trading mode pill'],
+    use: ['在界面角落写清现在是模拟、回放、前向测试还是实盘。', '放在会下单或会误导用户的页面头部。'],
+    avoid: [
+      '表达数据源是否连通，用 led 或 status-bar。',
+      '给 fixture 或样例数据用「模拟」徽标：那是另一回事，要单独标明。',
+    ],
+    a11y: [
+      '文字就是读屏读到的内容，图形对读屏隐藏。',
+      '四种模式靠图形、边框样式与颜色一起区分，不只靠颜色。',
+      '实盘点的呼吸动效在减弱动效偏好下关闭。',
+    ],
+  },
 } satisfies DocPage

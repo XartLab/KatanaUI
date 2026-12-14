@@ -40,4 +40,20 @@ export default {
     ['Home / End（在进度条上）', '到起点 / 终点'],
     ['Enter（在输入框里）', '提交「跳到时刻」或「跳过 tick」'],
   ],
+  guidance: {
+    aliases: ['Data replay', 'Playback controls', 'Replay bar', 'Time machine'],
+    use: [
+      '历史回放时控制播放、倍速与跳转，一条控制多个同步的图。',
+      '把用户的回放意图发给引擎，当前时刻由引擎回传。',
+      '报错怎么出现（#352）：时刻读不出的提示浮在「跳到时刻」框下方 2px（绝对定位、危险色浅底，--dur-hover 淡入），同一行后面的「跳过 tick」不被挤开、不换行。',
+    ],
+    avoid: ['只想拖一个数值，用 scrubber。', '要在件里推进时间：时钟只在调用方。'],
+    a11y: [
+      '外层是 role=group，读屏名取自 labels.group。',
+      '进度条是 role=slider，带 aria-valuetext（当前时刻文字），方向键、Home、End、PageUp、PageDown 可用。',
+      '倍速是一组带 aria-pressed 的按钮；输入框都有读屏名，读不出时 aria-invalid 并出 role=alert 提示。',
+      '快捷键 k . [ ] 在焦点不在输入框与进度条时生效。',
+      '「跳到时刻」「跳过 tick 数」框在输入法组字时（isComposing 或 keyCode 229）Enter 不提交，选字上屏不会误跳。',
+    ],
+  },
 } satisfies DocPage

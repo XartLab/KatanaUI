@@ -77,4 +77,14 @@ export default {
     ['Enter / 空格', '钉住或取消当前格'],
     ['Esc', '取消钉住'],
   ],
+  guidance: {
+    aliases: ['Optimization heatmap', 'Parameter surface', '2D parameter sweep', 'Strategy optimization report'],
+    use: ['看两个参数下目标值的形状：平台还是孤峰。', '参数多于两个时选两轴、固定其余。'],
+    avoid: ['点不在规则网格上、或没有邻接关系用 param-scatter。', '格子超过几百个先聚合再画。'],
+    a11y: [
+      '网格是 role=grid，每格读屏名写两个参数、目标值与「最优」。',
+      '方向键走格，Enter 钉住；最优格琥珀环加「最优」字，孤峰有文字标记。',
+      '读数区列出该格全部指标，不只靠颜色。',
+    ],
+  },
 } satisfies DocPage

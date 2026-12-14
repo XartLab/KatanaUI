@@ -65,4 +65,14 @@ export default {
     ['Tab / Shift+Tab', '焦点在「取消」与「确认」之间循环，不出去'],
     ['Enter / Space', '按下拿着焦点的钮'],
   ],
+  guidance: {
+    aliases: ['Alert dialog', 'Confirm dialog', 'Confirmation', 'Destructive confirm'],
+    use: ['平仓、撤单、删除这类不能撤回的事，做之前要用户明确选一个。', '一句话说得清的用 size="sm"。'],
+    avoid: ['能撤回的直接做并给撤销。', '要填表、多步的用 dialog。', '按钮不要写「确定」「是」，写动作本身。'],
+    a11y: [
+      'UI SDK AlertDialog，role=alertdialog、aria-modal，名字取 AlertDialogTitle，说明取 AlertDialogDescription。',
+      '打开时焦点落在 AlertDialogCancel；点背板不关，只有取消、确认与 Esc 能关。',
+      'Esc 只触发 onOpenChange(false)，不点取消钮：取消要做的事写在 onOpenChange 里，不要只写在取消钮的 onClick 里。',
+    ],
+  },
 } satisfies DocPage

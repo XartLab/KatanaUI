@@ -66,4 +66,15 @@ export default {
     ['Backspace / Delete', '录键态下清除快捷键'],
     ['Tab', '移走焦点并退出录键态（不会把键盘用户困住）'],
   ],
+  guidance: {
+    aliases: ['Hotkey input', 'Keybinding recorder', '热键录入', '快捷键设置'],
+    use: ['设置页里给下单、切图表等操作绑定热键。', '需要提示冲突并说明占用者的热键表。'],
+    avoid: ['录入普通文字用 Input。', '固定快捷键的展示用 Kbd。'],
+    a11y: [
+      '录键框是 button，读屏名取 label，当前快捷键写在 aria-describedby 指向的屏外文字里。',
+      '冲突与状态提示放在 role=status 区，出现时读屏播报。',
+      '清除钮有独立读屏名（labels.clear）。',
+      'Tab 在录键态也会移走焦点，不会把键盘用户困住。',
+    ],
+  },
 } satisfies DocPage

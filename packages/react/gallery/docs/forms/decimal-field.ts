@@ -67,4 +67,15 @@ export default {
     ['Shift + ↑ / ↓', '十格'],
     ['Tab', '从输入框到 − 再到 +；Enter / Space 触发按钮'],
   ],
+  guidance: {
+    aliases: ['Price input', 'Quantity stepper', 'Number input', 'Order entry field'],
+    use: ['下单面板输入价格与数量，按最小变动价位走一格。', '风控参数、止损止盈价位的输入。'],
+    avoid: ['不要求十进制精度的一般数字用普通输入框。', '价位在不在格子上由调用方与 Gateway 判，不在这里校验。'],
+    a11y: [
+      'error 状态设 aria-invalid；warning 只换边色，读屏不报无效。',
+      '− / + 按钮的读屏名由调用方传 labels（decrease、increase）。',
+      '只读、禁用时方向键与按钮都不改值。',
+      '输入法组字时（isComposing 或 keyCode 229）↑ ↓ 不改价，这些键也不传给调用方的 onKeyDown，调用方接 Enter 下单不会被选字误触。',
+    ],
+  },
 } satisfies DocPage

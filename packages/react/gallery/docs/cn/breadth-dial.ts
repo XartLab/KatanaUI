@@ -34,4 +34,17 @@ export default {
   ],
   composition: 'BreadthDial\n  表盘（底轨 · 上涨 / 平盘 / 下跌三段 · 中间占比 · 说明）\n  三个家数（可选）',
   keys: [],
+  guidance: {
+    aliases: ['上涨占比', '涨跌比', '市场宽度表盘', 'Breadth dial', 'Advance decline gauge'],
+    use: [
+      '首屏一眼看今天是涨多还是跌多：三段长度正比于上涨、平盘、下跌家数，中间写上涨占比（一位小数）。',
+      '放在 MarketPulse 里是半圆；单独放进看板格子可用整环（shape="ring"）并 showCounts 写出三个家数。',
+      '几何：段首尾相接铺满一圈，段间 1° 的缝从段里扣，不挪段的起止（breadthSegments 的性质测试守着）。',
+    ],
+    avoid: ['十一档涨跌分布用 DistributionBars，这里只分三段。', '仓位、胜率这类占比不要借它的涨跌色。'],
+    a11y: [
+      'role="img"，读屏名是整句「上涨占比 23.8%，上涨 1,302 家，平盘 131 家，下跌 4,039 家」，取不到的写「—」。',
+      '三段不只靠颜色：有 showCounts 时下面写字；没有时读屏名里有三个数。',
+    ],
+  },
 } satisfies DocPage

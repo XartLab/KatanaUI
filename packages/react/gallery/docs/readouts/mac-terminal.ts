@@ -24,4 +24,13 @@ export default {
   composition:
     'MacTerminal\n  div role=group\n    顶栏（交通灯 · 标题）\n    pre aria-hidden（回放内容）\n    div sr-only（完整文本）',
   keys: [],
+  guidance: {
+    aliases: ['Terminal window', 'Console replay', 'Log player'],
+    use: ['演示回测日志、部署输出或 AI 推理的逐步过程。'],
+    avoid: ['真的日志与可搜索输出，用 code-block 或表格。', '需要用户输入命令。'],
+    a11y: [
+      '外壳 role=group（autoPlay 关时是 role=button，Enter 开始），名字取自 labels.window。',
+      '逐字变化的区域对读屏隐藏，完整文本另放一份在 sr-only 里。',
+    ],
+  },
 } satisfies DocPage

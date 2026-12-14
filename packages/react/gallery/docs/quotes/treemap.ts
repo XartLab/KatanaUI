@@ -39,4 +39,21 @@ export default {
     ['Tab', '到可点的格子与组头'],
     ['Enter', '点开格子（组头是原生按钮，Enter / Space 都行）'],
   ],
+  guidance: {
+    aliases: ['Heatmap', 'Market map', 'Squarified treemap', 'Block chart'],
+    use: [
+      '看一个板块或持仓里谁大谁涨谁跌。',
+      '需要从组下钻到组内成员。',
+      '数据实时变时：颜色线性渐变，换位与改大小平滑过渡，涨跌方向翻了的格子闪一次；传 cellKey 让格子认得自己。',
+      '加载、空、出错传 loading / emptyText / error：盖在格子区上，色例照画。',
+      '悬停或聚焦一格出提示框（名字与数），小到不写字的格子也读得到。',
+    ],
+    avoid: ['带涨停、连板的热力格用 market-heatmap。', '项目很少时用 attribution-bars。'],
+    a11y: [
+      '给了 onSelect 的格子是 role=button，读屏名为「名字 数」。',
+      '色例对读屏隐藏，涨跌要靠格内文字读出。',
+      '格内字色按底色明暗自动选黑或白（oklch 亮度 0.565 为界），七档在所有主题下 ≥ 4.5:1；不要用 classes 盖成固定白字。',
+      '组头是原生按钮。',
+    ],
+  },
 } satisfies DocPage

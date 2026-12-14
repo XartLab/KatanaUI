@@ -59,4 +59,19 @@ export default {
     ['Enter / Space', '展开或收起一行；切换视图与筛选'],
     ['← / →', '在状态分段与传导层芯片间移动'],
   ],
+  guidance: {
+    aliases: ['Hypothesis tracker', 'Idea log', 'Research log', 'Claim register'],
+    use: [
+      '记下每条研究假说、它的检验期限与证据，一眼看哪些快到期。',
+      '人下结论后由调用方写回状态。',
+      '观察表是整页表的一套数（.k-table-comfortable，#92：行至少 40、表头 48、正文 14px、表头 13px 次要色）；文字会折行，所以格子顶对齐、靠左，行头（传导层）主前景色 w600。',
+    ],
+    avoid: ['要看传导关系，用 transmission-chain。', '给交易建议排队处理，用 decision-queue。'],
+    a11y: [
+      '外层是 section，读屏名取自 labels.ledger；列表是带名字的 ol。',
+      '行展开按钮带 aria-expanded 与 aria-controls。',
+      '时间用 time 元素，带机器可读的 dateTime。',
+      '行的状态与倒计时是文字，不只是一盏灯。',
+    ],
+  },
 } satisfies DocPage

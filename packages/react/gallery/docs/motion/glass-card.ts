@@ -19,4 +19,10 @@ export default {
   donts: ['不要放进交易主界面：背景模糊在大面积重绘时很贵。', '不要压在纯色底上：看不出玻璃。'],
   composition: 'GlassCard\n  motion.div\n    span（色散边）\n    span（镜面高光）\n    div（内容）',
   keys: [],
+  guidance: {
+    aliases: ['Frosted card', 'Liquid glass', 'Glassmorphism'],
+    use: ['压在图片或渐变上的首页、营销页卡片。'],
+    avoid: ['交易主界面：大面积背景模糊重绘很贵。', '压在纯色底上。'],
+    a11y: ['卡里文字与玻璃底的对比度要自己核（底会随背景变），不低于 4.5:1。', '高光与色散边是装饰，aria-hidden。'],
+  },
 } satisfies DocPage

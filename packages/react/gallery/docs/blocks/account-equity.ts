@@ -25,4 +25,13 @@ export default {
   donts: ['不要在件里定阈值：各家口径不同，warn 与 danger 由调用方传。', '不要把档位只画成颜色：档位标签是文字。'],
   composition: 'AccountEquity\n  Lcd × 4\n  风险条（三段 + 指针 + 档位）\n  曲线（可选）',
   keys: [],
+  guidance: {
+    aliases: ['Account summary', 'Margin ratio', '账户概览', '保证金率'],
+    use: [
+      '账户顶部的总权益、可用、已用保证金与风险条。',
+      '阈值与方向由调用方传：维持保证金率那种越低越危险写 direction=lower。',
+    ],
+    avoid: ['不要在件里定阈值，各家交易所口径不同。', '要多日权益走势用 equity-curve，这里的曲线只是缩略。'],
+    a11y: ['风险档位同时写成文字标签。', '风险条是 role=meter，带当前值与档位。'],
+  },
 } satisfies DocPage

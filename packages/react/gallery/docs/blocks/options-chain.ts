@@ -29,4 +29,18 @@ export default {
     ['↑ ↓ ← →', '在格子间移动'],
     ['Enter / Space', '选中当前格'],
   ],
+  guidance: {
+    aliases: ['Option chain', 'T-quote', 'T 型报价', '期权链'],
+    use: [
+      '同一到期日的认购认沽并排报价。',
+      '每翼的列用 fields 配，认购翼自动镜像。',
+      '点格回调 onQuoteSelect(strike, side, field)，用于下单面板预填。',
+    ],
+    avoid: ['不要在件里定价，IV 与 Delta 由调用方给。', '不要用涨跌色区分认购认沽，靠左右位置。'],
+    a11y: [
+      'role=grid，单一 Tab 停靠点，方向键移动。',
+      '每格读屏名带行权价、认购或认沽与字段名。',
+      '平值行有「平值」文字，实值区不只靠底色。',
+    ],
+  },
 } satisfies DocPage

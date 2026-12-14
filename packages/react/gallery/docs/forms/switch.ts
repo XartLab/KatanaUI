@@ -26,4 +26,18 @@ export default {
     ['Tab', '聚焦'],
     ['Space / Enter', '翻转'],
   ],
+  guidance: {
+    aliases: ['Toggle', 'Switch (Salt / MUI / Radix)', '开关'],
+    use: [
+      '设置项立即生效，如「实时推送」「深色模式」。',
+      '策略的启停。',
+      '即时生效的单项开关用 Switch，不要做成「开 / 关」两段的分段切换：读的人要读两边才知道状态（kubai Vibe Design Tips 020）。RenderingSettings 的像素对齐、斜线零、中英对齐已换成 Switch。',
+    ],
+    avoid: ['要点提交才生效的选项用 Checkbox。', '一次性动作用 Button 或 HoldToConfirm。'],
+    a11y: [
+      'UI SDK Switch：role=switch，状态在 aria-checked，读屏读「开 / 关」；空格与回车都能拨动（迁移前的 Radix 开关是原生按钮，回车就是点击，保持不变）。',
+      '读屏名来自关联的 Label 或 aria-label。',
+      '开关状态靠圆钮位置与轨道颜色两个通道一起传达。',
+    ],
+  },
 } satisfies DocPage

@@ -54,4 +54,20 @@ export default {
     ],
     ['Alt+R', '（演示）图表作用域：重置图表；在输入框里不触发'],
   ],
+  guidance: {
+    aliases: ['Keyboard shortcuts', 'Hotkey manager', 'Keybindings', '快捷键注册表'],
+    use: [
+      '组件里用 useHotkeys 声明自己的快捷键（id、组合、名字、作用域、处理函数），挂上登记、卸下注销，ShortcutSheet 与冲突检测都读同一张表。',
+      '组合写 Mod 跨平台：Mac 是 ⌘，别处 Ctrl；规范串同 ShortcutRecorder（Ctrl、Alt、Shift、Meta 的次序加主键），录出来的直接能用。',
+      '同一个组合多条都开着：非 global 作用域的先得，同类里后登记的先得（打开的面板盖过底下的）；setActiveScopes 整组关掉某个作用域。',
+      '焦点在文本框、textarea、select、contenteditable 里不触发，Esc、Mod+K 这类写 allowInInput；输入法组字中（isComposing、keyCode 229）一律不触发（照 modern-web-guidance ime-safe-enter-submit）。',
+      '同作用域或碰上 global 的同组合算冲突，ShortcutSheet 在两行上都标出来；不同作用域的同键不算（自选表与图表都用 ↑↓ 很正常）。',
+    ],
+    avoid: ['只在一个输入框里处理 Enter 这类键，直接写 onKeyDown。', '展示固定的快捷键用 Kbd。'],
+    a11y: [
+      '不抢方向键、Tab、Enter 这类读屏与表单要用的键：用 global 作用域登记单个无修饰键前先想清楚，最好放进有焦点的组件的作用域里。',
+      '每条快捷键都要有可点的入口（按钮、菜单项），快捷键只是加速，不是唯一的路（WCAG 2.1.1）。',
+      '单字符快捷键（没有修饰键）要能关或改（WCAG 2.1.4）：配 ShortcutSheet 的改键。',
+    ],
+  },
 } satisfies DocPage

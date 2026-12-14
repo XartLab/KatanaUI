@@ -32,4 +32,15 @@ export default {
     ['Esc', '改价框里：取消'],
     ['Tab', '在行内按钮之间移动'],
   ],
+  guidance: {
+    aliases: ['Open orders', 'Order list', '委托', '当前委托'],
+    use: ['在途委托：撤单、改价、全部撤单。', '改价只发回调：回车提交新价，Esc 取消。'],
+    avoid: ['成交历史用普通表格，这里只放还能操作的单。', '不要在件里等交易所回报，发出回调后由调用方改 status。'],
+    a11y: [
+      '改价输入框的读屏名带品种；非法输入有文字提示。',
+      '买卖、状态都是文字。',
+      '撤单中的单，撤单钮是进行中（Button pending）：aria-busy、aria-disabled，再按无效，键盘仍能到，不再置灰。',
+      '改价框在输入法组字时（isComposing 或 keyCode 229）Enter 不提交、Esc 不取消，选字上屏不会误改单。',
+    ],
+  },
 } satisfies DocPage

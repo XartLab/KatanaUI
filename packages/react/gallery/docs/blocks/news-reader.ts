@@ -52,4 +52,19 @@ export default {
   ],
   composition: 'NewsReader（article）\n  header：来源 + 操作\n  标题、元信息\n  品种胶囊\n  要点\n  正文',
   keys: [['Tab', '在操作与品种胶囊间移动']],
+  guidance: {
+    aliases: ['Article view', 'Reading pane', 'Detail pane', 'News detail'],
+    use: [
+      '在 news-feed 里点一条，右边展开全文与要点。',
+      '要点出关联品种，并可点进去。',
+      '阅读中的这一条被更新（标题、要点或 version 变了）时，标题亮一次蓝色提示（新信息不是警告，不用琥珀）并标「已更新」（labels.updated）；不传这句话就不闪不标。',
+    ],
+    avoid: ['要滚动看一串消息，用 news-feed。', '要翻译或取数，这里不做，由调用方传文字。'],
+    a11y: [
+      '外层是 article，读屏名取自 labels.reader。',
+      '这一条被更新时，一个 role=status、aria-live=polite 的隐藏播报读「已更新」，不重读全文。',
+      '要点列表是带名字的 section，图标按钮的读屏名取自 labels。',
+      '品种标签是按钮，读屏名取自品种文字。',
+    ],
+  },
 } satisfies DocPage

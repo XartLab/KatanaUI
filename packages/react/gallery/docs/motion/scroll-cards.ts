@@ -23,4 +23,16 @@ export default {
     ['↑ / ↓', '滚动'],
     ['PageUp / PageDown', '翻一屏'],
   ],
+  guidance: {
+    aliases: ['Scroll-driven animation', 'Sticky stack cards', 'Scrollytelling', 'vibedesign.tips 滚动卡片'],
+    use: [
+      '落地页、作品集、相册这类展示：一组 3–6 张卡随滚动依次登场。',
+      'stack 讲先后，fan 展示一手牌，depth 做纵深浏览，carousel 用竖滚看一排横向的卡，parallax 做层次感。',
+    ],
+    avoid: ['要比较或细读的数据卡不用：卡在动，读不住。'],
+    a11y: [
+      '容器是 role=region、可聚焦，label 必填；方向键、翻页键能滚。',
+      '减少动态效果时不做映射，卡按普通竖排，信息不丢。',
+    ],
+  },
 } satisfies DocPage

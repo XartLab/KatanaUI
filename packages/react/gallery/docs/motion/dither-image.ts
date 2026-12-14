@@ -20,4 +20,10 @@ export default {
   donts: ['不要拿它显示图表：量化后的数值读不出。', '不要给很大的尺寸：抖动在主线程里算，图越大越久。'],
   composition: 'DitherImage\n  img（原图，alt）\n  motion.canvas（aria-hidden，抖动层）',
   keys: [],
+  guidance: {
+    aliases: ['dither-image', 'Halftone', 'Dithering', 'Pixel image'],
+    use: ['首页、文档的像素风配图：Bayer、Atkinson、Floyd-Steinberg、阈值四种。', 'progressive 让图滚进视口时擦出。'],
+    avoid: ['不要拿它显示图表：量化后读不出数。'],
+    a11y: ['原图的 alt 必填，抖动层 aria-hidden。'],
+  },
 } satisfies DocPage

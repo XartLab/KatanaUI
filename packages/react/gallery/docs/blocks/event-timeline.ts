@@ -54,4 +54,20 @@ export default {
   composition:
     'EventTimeline\n  section × 天\n    h3 日标题\n    ol\n      li × 事件：time、圆点、正文（标题 + 来源标签、说明；可点时是 button）',
   keys: [['Tab（可点时）', '在事件间走；Enter / 空格选中']],
+  guidance: {
+    aliases: ['Timeline', 'Activity log', 'Session timeline', 'Audit trail'],
+    use: [
+      '按交易时段排下委托、成交等事件，看先后与聚集。',
+      '想拖选一段，或切到表格逐条核对。',
+      '新事件进来时对应标记（表格里是那一行）高亮 1.2 秒；「现在」线跟着传入的 now 走，调用方定时更新它。',
+    ],
+    avoid: ['要看行情或逐笔成交，用 data-grid。', '要读文字的消息流，用 news-feed。'],
+    a11y: [
+      '事件数「共 n 条」是 output（隐含 role=status、polite），新事件进来时读条数，不逐条读。',
+      '外层是 role=region，读屏名取自 label；类别筛选是带名字的 group，按钮带 aria-pressed。',
+      '标记是按钮，读屏名是「类别 名称」；悬停的 tooltip 是 role=tooltip。',
+      '「切到表格」按钮给读屏一份逐条的数据。',
+      '没有事件时是 role=status 的文字。',
+    ],
+  },
 } satisfies DocPage

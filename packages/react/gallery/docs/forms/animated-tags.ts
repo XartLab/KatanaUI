@@ -23,4 +23,10 @@ export default {
     ['Tab', '在标签间走'],
     ['Enter / Space', '加入或移除'],
   ],
+  guidance: {
+    aliases: ['Tag picker', 'Tag input', 'Token field', 'Chips'],
+    use: ['选关注板块、策略标签、自选分组，要看清选了哪几个。', '选中的要单独放一处。'],
+    avoid: ['原地开关的筛选用 chip-group。', '选项很多用 multi-select 带搜索。'],
+    a11y: ['每个标签是按钮，读屏名由 labels.add / labels.remove 给（带标签名）。', '焦点环取自全局 focus-ring。'],
+  },
 } satisfies DocPage

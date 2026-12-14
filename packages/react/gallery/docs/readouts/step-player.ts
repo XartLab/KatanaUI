@@ -23,4 +23,13 @@ export default {
     ['Tab', '到播放钮，可跳时再到每个圆点'],
     ['Enter / Space', '播放、暂停、重放；在圆点上是跳到那一步'],
   ],
+  guidance: {
+    aliases: ['Stepper', 'Story progress', 'Slideshow indicator', 'Pagination dots'],
+    use: ['按时间自动走的演示或引导，可暂停重放。', '要让人跳到某一步时打开 seekable。'],
+    avoid: ['真实任务进度用 progress。', '多步表单的步骤导航用 tabs 或普通按钮。'],
+    a11y: [
+      '播放钮的读屏名随状态换（播放、暂停、重放），文案由调用方传。',
+      '圆点条是 role=group，当前步带 aria-current=step。',
+    ],
+  },
 } satisfies DocPage

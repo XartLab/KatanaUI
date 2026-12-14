@@ -15,4 +15,13 @@ export default {
   donts: ['单行文字用 Input。', '不要不带 label 就放出去。'],
   composition: 'Textarea',
   keys: [['Tab', '聚焦；聚焦时边框提亮']],
+  guidance: {
+    aliases: ['Textarea (Salt / MUI / Radix)', 'Multiline text field', '多行文本框', '备注框'],
+    use: ['下单备注、策略说明、决策理由这类几行的文字。', '放进 Field 里，由 Field 接好标签与错误。'],
+    avoid: ['单行文字用 Input。', '要代码高亮或富文本不是这个件。'],
+    a11y: [
+      '原生 textarea，读屏名来自关联的 Label 或 aria-label。',
+      'aria-invalid 为真时边框变危险色，同时读屏读作「无效」。',
+    ],
+  },
 } satisfies DocPage

@@ -34,4 +34,20 @@ export default {
     ['← →', '在页签间移动（UI SDK Tabs）'],
     ['Tab / Enter', '到可点的行、触发'],
   ],
+  guidance: {
+    aliases: ['Market table', 'Tabbed list', 'Index table', 'Quote list'],
+    use: [
+      '首页总览：指数、自选、热门分组一屏看。',
+      '行可点进入品种。',
+      '行与 Watchlist 同一个模型（数 + formatPrice）：最新价变了只闪变了的尾数，涨跌幅变了整格闪，调用方重排行时行平滑换位，新加的行蓝线高亮 1.2 秒。',
+      '行有 symbol 与 name 时，名称格是代码芯片加全称（#92，跟 DataGrid 的 [chip, name] 同一份）；只有一个名字时照写纯字。行高照旧（迷你图 22 加上下 6）。',
+      '成交量列可选：给 labels.columns.volume 才画，行的 volume 按 locale 缩写（K / M / B ↔ 万 / 亿），volumeUnit 是单位小字。',
+    ],
+    avoid: ['要排序、筛选、很多行用 data-grid 或 watchlist。', '只有一组时不用页签，直接用 quote-card 的一排。'],
+    a11y: [
+      '分组页签底座是 UI SDK Tabs（role=tablist），内容是 role=tabpanel。',
+      '表头用 th，可点的行可聚焦。',
+      '迷你图读屏名由调用方传。',
+    ],
+  },
 } satisfies DocPage

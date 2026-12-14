@@ -33,4 +33,14 @@ export default {
     ['Home / End', '到第一行 / 最后一行'],
     ['Enter / Space / P', '置顶或取消'],
   ],
+  guidance: {
+    aliases: ['Favorites', 'Pin list', 'Starred list', 'Watchlist order'],
+    use: ['自选股、常用面板按「钉在最上面」排序。', '置顶数有上限的列表。'],
+    avoid: ['多选用 multi-select 或 chip-group。', '几百行的自选用 data-grid。'],
+    a11y: [
+      '每行是 role=button、aria-pressed 表示是否置顶，读屏名由 labels 给。',
+      '漫游 tabindex：只有一行可 Tab 进入，方向键走。',
+      '满额后其余行 aria-disabled。',
+    ],
+  },
 } satisfies DocPage

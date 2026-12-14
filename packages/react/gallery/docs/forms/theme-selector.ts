@@ -23,4 +23,14 @@ export default {
     ['← → ↑ ↓', '移到上一张 / 下一张并选中，到头循环'],
     ['Home / End', '第一张 / 最后一张'],
   ],
+  guidance: {
+    aliases: ['Theme picker', 'Theme switcher', '主题切换', '外观选择'],
+    use: ['设置页里选界面主题，要看到缩略预览。', '主题不止深浅两种的场合。'],
+    avoid: ['只有明暗两档用 Switch 或 ToggleGroup。', '选字体、字号这类非主题项用 RenderingSettings。'],
+    a11y: [
+      '整组 role=radiogroup，名字取 label；每张预览 role=radio，aria-checked 表示选中。',
+      '每张的读屏名取该主题的 label，缩略图 aria-hidden。',
+      '整组禁用时 aria-disabled。',
+    ],
+  },
 } satisfies DocPage

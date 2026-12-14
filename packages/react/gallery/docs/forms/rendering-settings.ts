@@ -49,4 +49,15 @@ export default {
     ['← → / ↑ ↓', '字重、字号滑块走一格（字重 10，字号 5%）；Home / End 到两头'],
     ['Enter / Space', '打开字体下拉；下拉里 ↑ ↓ 选、Enter 确定、Esc 收起'],
   ],
+  guidance: {
+    aliases: ['Appearance settings', 'Font settings', '字体设置', '渲染设置'],
+    use: ['应用「设置 → 渲染」页，整个应用一份。', '用户要自己挑字体、平滑、字重补偿。'],
+    avoid: ['只切主题颜色用 ThemeSelector。', '某个面板自己的字号不要另开，用全局字号缩放。'],
+    a11y: [
+      '每项一行：名称、说明、控件，控件读屏名取该项名称。',
+      '各字体角色的下拉读屏名取角色标题。',
+      '像素对齐、斜线零、中英对齐是 Switch（role=switch，aria-checked 跟值，读屏名取该项名称），点一下立即生效，没有保存钮；文字平滑是互斥的两项，用分段（ToggleGroup）。',
+      '用的是 Select、Slider、Switch、ToggleGroup 等原件，读屏行为随各原件。',
+    ],
+  },
 } satisfies DocPage

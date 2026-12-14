@@ -31,4 +31,20 @@ export default {
   ],
   composition: 'ImageLoading（div[role=img]，aria-label=alt）\n  canvas（aria-hidden，点阵）\n  img（alt 空，原图）',
   keys: [],
+  guidance: {
+    aliases: ['AI image placeholder', 'Generation loading', 'Halftone reveal', 'vibedesign.tips 024 image loading'],
+    use: [
+      '生成图、上传后处理这类要等几秒、结果是一张图的框；框要先有图的比例，等的时候不跳版。',
+      '一处用一对（默认 fbm 配半调）；同一屏多张一起等时，各自的出图时刻由调用方错开（024 给的 3 × 3：0、560、220、820、380、1040、120、700、300ms）。',
+      '出错时 status=error，点阵停住，说明与重试按钮放在框下面。',
+    ],
+    avoid: [
+      '几十毫秒就回来的图不用（它会自己跳过点阵，但没必要挂）。',
+      '颜色只用 token：点是正文色，框底是 surface-sunken；不拿状态色给点上色。',
+    ],
+    a11y: [
+      '根是 role=img、aria-label 是 alt；等待时 aria-busy=true，画布与原图 aria-hidden / alt 空。',
+      '减少动态效果：图案不动，出图直接淡入、不放大。',
+    ],
+  },
 } satisfies DocPage

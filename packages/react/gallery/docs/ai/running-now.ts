@@ -33,4 +33,14 @@ export default {
     ['Tab', '这一行的钮，再到下一行'],
     ['Esc', '关上，焦点回胶囊'],
   ],
+  guidance: {
+    aliases: ['Running Now', 'Background tasks', 'Activity pill', '后台任务', '正在跑'],
+    use: ['标题栏或状态栏上放一颗胶囊，告诉人后台有几个任务在跑、几个要他。'],
+    avoid: ['完整的任务管理放到另一页，用 onOpenAll 过去。', '几个 Agent 的分工用 AgentLanes。'],
+    a11y: [
+      '胶囊的读屏名是完整摘要，带 aria-haspopup 与 aria-expanded（Popover 给）。',
+      '每行读标题、状态、当前步与步数；图标钮的名字带任务标题。',
+      '要你与完成的变化在 aria-live 里播报。',
+    ],
+  },
 } satisfies DocPage

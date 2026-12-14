@@ -26,4 +26,16 @@ export default {
     ['Enter', '按下壳子（松开时弹回）'],
     ['Space', '按下壳子（松开时弹回）'],
   ],
+  guidance: {
+    aliases: ['Skeuomorphic button', 'Neumorphic button', 'Keycap', 'vibedesign.tips 拟物按钮'],
+    use: [
+      '想要实体按键手感的少数主角按钮：空状态的主动作、引导页、键盘示意。',
+      '一屏用同一个 light；raised 给普通按钮，keycap 给像键盘的格子，soft 放在 surface-base 的底上。',
+    ],
+    avoid: ['工具条、表格里的小按钮不用：已有 k-press 的 2px 下沉就够。'],
+    a11y: [
+      '外壳不进焦点顺序，焦点与读屏名都在里面的元素上。',
+      'Enter、空格按下时壳子同样下沉，键盘与指针手感一致；减少动态效果时只换影子不位移。',
+    ],
+  },
 } satisfies DocPage

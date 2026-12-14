@@ -23,4 +23,10 @@ export default {
   donts: ['不要用来表示有进度的等待：有进度用 Progress。', '不要在一屏里放超过三个：同时闪烁抢注意。'],
   composition: 'GridLoader\n  span（role=status）\n    motion.span（一格）',
   keys: [],
+  guidance: {
+    aliases: ['Spinner', 'Loading indicator', 'Pixel loader', 'Activity indicator'],
+    use: ['按钮里、面板角上、AI 在想这类小的不定长等待。', '像素风的界面里替代圆形转圈。'],
+    avoid: ['等一整块数据时用 skeleton 与 Loading。', '有进度时用 progress。'],
+    a11y: ['role=status，读屏名取 label（必填）。', '颜色之外靠运动表达「在等」。'],
+  },
 } satisfies DocPage

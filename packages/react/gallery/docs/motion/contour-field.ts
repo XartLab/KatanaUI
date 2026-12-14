@@ -21,4 +21,15 @@ export default {
   donts: ['不要在它上面直接放小字而不加底：线密处对比不够。', '不要拿线的疏密表示数据：地形是种子生成的装饰。'],
   composition: 'ContourField\n  canvas（aria-hidden）\n  div（children）',
   keys: [],
+  guidance: {
+    aliases: ['contour-field', 'Topographic background', 'Contour lines', 'Isolines'],
+    use: [
+      '标题卡、空状态、封面的底：9 条等级、特征尺寸 0.4 短边、域扭曲 0.35、采样 4px（texture.ef-contour-field 的默认）。',
+      '线宽 1px（原片 2px@1080 短边），方格格距 0.29 短边、1px；强调色只给一条等级（accentLevel）。',
+      '漂移默认每秒 1/40 个等级间距（CONTOUR_DRIFT_PER_SECOND）；speed 是倍数，0 不动。',
+      '换种子换地形；要固定画面就固定 seed，同种子同尺寸逐像素同一张。',
+    ],
+    avoid: ['线的疏密不表示任何数据。', '一屏不要放多个在跑的：每帧要重切 9 条等级。'],
+    a11y: ['画布 aria-hidden；减少动态效果时只画相位 0 的一帧；paused 定格；屏外与标签页隐藏时停。'],
+  },
 } satisfies DocPage

@@ -32,4 +32,16 @@ export default {
     ['Tab', '聚焦触发器时出现'],
     ['Esc', '收起'],
   ],
+  guidance: {
+    aliases: ['Tip', 'Hint', 'Title attribute', 'Popup label'],
+    use: ['给图标按钮补一句名字或快捷键。', '解释一个缩写、截断的文字。'],
+    avoid: ['里面要放链接或按钮用 popover。', '想补充一小块信息用 hover-card。', '必须读到的内容直接写在页面上。'],
+    a11y: [
+      'UI SDK Tooltip（#263 从 Radix 换来），浮层是 role=tooltip，触发器靠 aria-describedby 指向它。',
+      '聚焦触发器也会出现，不等延迟。',
+      '悬停停 500ms 才出；出了以后 400ms 内移到邻居立即出、原地换字；离开超过 400ms 再进，重新等 500ms。按下触发器就收。首个延迟在 TooltipProvider（TOOLTIP_DELAY_MS），件里不另写；「邻居立即出」的时长由 UI SDK 自己管（skipDelayDuration 只留名字，不再起作用）。出处：kubai Vibe Design Tips 025。',
+      '触屏没有悬停，别只放在这里；本库是桌面工作台，没有触屏方案。',
+      '离触发器 8px、离视窗四边与吸顶 / 吸底栏 ≥ 16px；打开时按偏好 side → 对面 → 两个侧轴选第一个放得下的（都放不下选可见面积最大的），偏了的沿边平移。arrow 打开后平移时箭头仍对准触发器中心（浮层避让，照 vibedesign 026，见「设计决策 · 浮层避让」）。',
+    ],
+  },
 } satisfies DocPage

@@ -23,4 +23,14 @@ export default {
     ['Home / End', '跳到最小、最大'],
     ['PageUp / PageDown', '走十个步进'],
   ],
+  guidance: {
+    aliases: ['Range slider', 'Slider (Salt / MUI / Radix)', '滑动条'],
+    use: ['风险比例、仓位百分比这类有上下限的连续取值。', '区间（两个把手）：价格范围、止盈止损线。'],
+    avoid: ['需要输入精确值用 NumberInput。', '要在全体分布上选区间用 RangeHistogramSlider。'],
+    a11y: [
+      'Radix Slider：每个把手 role=slider，带 aria-valuemin / max / now。',
+      '读屏名来自 thumbLabels，每个把手各传一个（区间要分清「最小」「最大」）。',
+      '禁用时把手读作「不可用」。',
+    ],
+  },
 } satisfies DocPage

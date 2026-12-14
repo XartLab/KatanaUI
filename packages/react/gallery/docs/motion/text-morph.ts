@@ -25,4 +25,10 @@ export default {
   composition:
     'TextMorph\n  span.sr-only\n  motion.span（排列容器，layout）\n    motion.span（一个字或词，aria-hidden）',
   keys: [],
+  guidance: {
+    aliases: ['text-morph', 'Text diff', 'Shared element text', 'Morphing text'],
+    use: ['订单状态词、价格这类在原地变成另一串字的文字。', '没变的字要原地不动时用它，比整串淡入淡出看得清哪里变了。'],
+    avoid: ['要看涨跌方向的滚动数字用 RollingText。', '整段正文不要用，每个字一个动画节点。'],
+    a11y: ['完整文字在 sr-only，逐字 aria-hidden；根元素可用 as 换成标题。'],
+  },
 } satisfies DocPage

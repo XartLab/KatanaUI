@@ -27,4 +27,14 @@ export default {
   ],
   composition: 'BadgeGroup\n  Tag（sm）× n',
   keys: [],
+  guidance: {
+    aliases: ['Superscript tag', 'Label', 'Marker'],
+    use: ['品种名后标板块、风险（ST、科创板）。', '一个名字后挂几个小标记；风险标记给 tone。'],
+    avoid: [
+      '需要点击或带数字的用 chip-group 或 notification-bell。',
+      '必须读到的警告用 alert。',
+      '行内（不是上标）的小标签用 tag。',
+    ],
+    a11y: ['每个徽标是 role=img，读屏名取全称而不是单字。', '悬停的 title 也是全称。'],
+  },
 } satisfies DocPage

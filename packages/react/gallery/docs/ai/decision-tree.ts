@@ -32,4 +32,17 @@ export default {
     ['F', '跳到下一条有风险的后果，看它的注释'],
     ['Esc', '关上「其他…」或注释'],
   ],
+  guidance: {
+    aliases: ['Decision Tree', 'Branching choice', 'Agent fork', '决策树', '岔口'],
+    use: [
+      'Agent 走到岔口，几个选项的后果是要人判断的主要内容（清洗、回补、调仓）。',
+      '允许人写自己的指示时保留「其他…」。',
+    ],
+    avoid: ['是 / 否的问题用 DecisionQueue 或 AiApproval。', '审做完的活用 AgentRecap。'],
+    a11y: [
+      '每个分支是按钮，读屏名带「Agent 倾向」；aria-keyshortcuts 写数字键。',
+      '有风险的后果可聚焦，经 aria-describedby 连到 role=tooltip 的注释。',
+      '「其他…」是带 label 的 textarea；选择、指示与回话在 aria-live 里播报。',
+    ],
+  },
 } satisfies DocPage

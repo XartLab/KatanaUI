@@ -33,4 +33,14 @@ export default {
     ['Enter', '组头：收起 / 展开；个股：打开（onSelect）'],
     ['← / →', '在芯片间移动（ChipGroup）'],
   ],
+  guidance: {
+    aliases: ['涨停原因', 'Limit-up reasons', 'Catalyst groups', '涨停归因'],
+    use: ['复盘按涨停原因看各题材的家数、最高板与梯队。', '用芯片只看关心的几个原因。'],
+    avoid: ['按板位分层看晋级用 limit-ladder。', '不分组的普通列表直接用 data-grid。'],
+    a11y: [
+      '表是 treegrid：组头 aria-level=1 带 aria-expanded，个股 aria-level=2。',
+      '芯片是 aria-pressed 的开关，芯片上写家数。',
+      '连板写成文字（「3 板」「首板」），不只靠位置。',
+    ],
+  },
 } satisfies DocPage

@@ -32,4 +32,13 @@ export default {
     ['Tab', '依次聚焦跑完的组的「用这组」'],
     ['Space / Enter', '用这组'],
   ],
+  guidance: {
+    aliases: ['Parallel Attempts', 'Best of N', 'Parameter sweep', '参数扫描', '并行回测'],
+    use: ['一次扫描的几组同时跑，要边跑边看谁领先，跑完选一组。', '分数越小越好（如回撤）给 lowerIsBetter。'],
+    avoid: ['只有一组时用策略报告。', '要比几组的多个指标用 ExperimentCard。'],
+    a11y: [
+      '所有行在一个 radiogroup 里；只有跑完的行有「用这组」单选，读屏名带组名与分数。',
+      '进度条对读屏隐藏，信息都在旁边的字里。',
+    ],
+  },
 } satisfies DocPage

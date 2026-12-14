@@ -31,4 +31,17 @@ export default {
   ],
   composition: 'ScrambleText\n  span.sr-only\n  span（当前一帧，aria-hidden）',
   keys: [],
+  guidance: {
+    aliases: ['scramble-hover', 'Text scramble', 'Decode effect', 'Glitch text'],
+    use: [
+      '代码与价格换了时扰一次（trigger="change"），配等宽字体。',
+      '次要按钮、链接的悬停反馈（trigger="hover"）。',
+      '数字较长时用 settle="left-to-right"，一位一位定下来更好读。',
+    ],
+    avoid: ['不要当作涨跌的唯一提示，涨跌另有颜色和符号。', '比例字体里数字宽度不同，扰动时会晃。'],
+    a11y: [
+      '读屏读真实文字，乱码是 aria-hidden。',
+      'hover 同样在键盘聚焦时触发；只有带悬停的指针设备才会在悬停时触发。',
+    ],
+  },
 } satisfies DocPage

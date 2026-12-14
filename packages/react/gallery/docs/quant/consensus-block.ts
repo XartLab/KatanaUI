@@ -62,4 +62,14 @@ export default {
     ['Tab', '在有详情的格与 hash 之间移动'],
     ['Enter / Space', '展开或收起该方的详情；点 hash'],
   ],
+  guidance: {
+    aliases: ['Pre-trade checks', 'Approval gate', 'Risk checklist', 'Compliance check'],
+    use: ['下单、改单、撤单提交前列出风控与合规的必要条件。', '实盘命令确认时显示意图与参数 hash。'],
+    avoid: ['研究类命令不需要它，直接执行。', '它不做裁决，授权永远在执行网关，不要拿它当最终判定。'],
+    a11y: [
+      '每一格都有状态字与一句话，不只靠灯色与形状。',
+      '有详情的格用 aria-expanded 报展开状态。',
+      '结论用 role="status" 播报。',
+    ],
+  },
 } satisfies DocPage

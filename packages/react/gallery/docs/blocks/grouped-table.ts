@@ -41,4 +41,21 @@ export default {
     ['→', '在组头上：展开这一组'],
     ['Enter', '在组头上：切换收起 / 展开'],
   ],
+  guidance: {
+    aliases: ['分组表', '连板梯队', '分节表', 'Grouped table', 'Row grouping'],
+    use: [
+      '榜单按某个维度分组看：连板梯队按连板数、新高按板块、龙虎榜按概念；组头一眼看到行数与汇总。',
+      '组的次序用 groupMetric 给数（合计金额、晋级率）：想看谁最强就让最大的组在最上面。',
+      '没分进组的行不要丢，放在最后的「其他」里，数得出来。',
+    ],
+    avoid: [
+      '只是想给表加几个手动分节（自选表的分组）用 DataGrid 的 rowSection：那是人拖的，不是按列算的。',
+      '分组超过几十个就别分了：组头比行还多，换成筛选或排行。',
+    ],
+    a11y: [
+      '表是 treegrid（DataGrid 的分节本来就是）：组头行带 aria-expanded，键盘落在组头上 ← 收起、→ 展开、Enter 切换。',
+      '组头的三角钮读「Collapse section / Expand section」，文案由 DataGrid 的宿主传；行数与汇总是文字。',
+      '收起的组仍在读屏的行数里算上（组头写着个数）。',
+    ],
+  },
 } satisfies DocPage

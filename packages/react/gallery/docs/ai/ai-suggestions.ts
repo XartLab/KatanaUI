@@ -18,4 +18,10 @@ export default {
     ['Tab', '依次聚焦'],
     ['Enter / Space', '选中'],
   ],
+  guidance: {
+    aliases: ['Prompt chips', 'Quick replies', 'Follow-ups', 'Starter prompts'],
+    use: ['对话的空态给几个起手问题。', '回答之后给两三个追问。'],
+    avoid: ['需要多选或筛选用 chip-group。', '放太多就不再是建议。'],
+    a11y: ['是一组按钮，Tab 依次聚焦。', '标题 label 可选，有就读出。'],
+  },
 } satisfies DocPage

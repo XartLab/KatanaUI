@@ -37,4 +37,15 @@ export default {
     ['Enter / Space', '展开或收起来源区；在「还有 N 条」上展开全部'],
     ['Tab', '药丸、卡片（给了 onOpen 时）、行内引用；聚焦行内引用立即弹出预览'],
   ],
+  guidance: {
+    aliases: ['Sources', 'Citations', 'Footnote', 'Reference list'],
+    use: ['回答里展示联网检索用了哪些来源。', '正文里用行内引用标出处。'],
+    avoid: ['普通外链用链接。', '来源很少且不需要预览时直接写文字。'],
+    a11y: [
+      '药丸是按钮，用 aria-expanded 表示展开，状态在 aria-live=polite 里播报。',
+      '行内引用是按钮，预览是 role=tooltip，聚焦就弹出。',
+      '图标与来源小标对读屏隐藏。',
+      '「还有 N 条」「收起」是虚线边的按钮，文字 ink-3 在件自己的底上过 4.5:1。',
+    ],
+  },
 } satisfies DocPage

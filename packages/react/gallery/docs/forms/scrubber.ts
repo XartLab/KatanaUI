@@ -34,4 +34,17 @@ export default {
     ['Shift + 方向键 / PageUp / PageDown', '走十步'],
     ['Home / End', '到最小 / 最大'],
   ],
+  guidance: {
+    aliases: ['Scrub bar', 'Timeline scrubber', 'Drag to adjust', 'Value scrubber'],
+    use: ['回测里擦洗回看的时间点。', '拖动调整下单数量、价格偏移这类一行里的单个量。'],
+    avoid: [
+      '表单里的单值与区间用 slider。',
+      '要输入精确数字用 number-input。',
+      '图上悬停选一格的读数用 use-scrubber 钩子。',
+    ],
+    a11y: [
+      'role=slider，名字取 label，aria-valuetext 是 format 的结果。',
+      '键盘 ← → 一步、Shift 或 PageUp / PageDown 十步、Home / End 到两端。',
+    ],
+  },
 } satisfies DocPage

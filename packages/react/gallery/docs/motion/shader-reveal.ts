@@ -25,4 +25,33 @@ export default {
   ],
   composition: 'ShaderReveal\n  div（内容层，换内容时淡出淡入的是它）\n  canvas（aria-hidden，WebGL 光带）',
   keys: [],
+  guidance: {
+    aliases: [
+      'shader-reveal-transition',
+      'shader-reveal-noise-transition',
+      'shader-reveal-zoom-transition',
+      'shader-reveal-circle-transition',
+      'shader-reveal-wipe-transition',
+      'shader-reveal-luma-transition',
+      'shader-reveal-planetary-transition',
+      'shader-reveal-stripes-transition',
+      'shader-reveal-push-transition',
+      'Page transition',
+      'View transition',
+    ],
+    use: [
+      '整块视图换内容（持仓、订单、成交）时盖一下，让人看出「换了」。',
+      '要某个原件的样子，给 variant 填它的名字；八种共用一个引擎。',
+      '颜色默认取强调橙、蓝、琥珀、绿，换主题自动跟；要自己的色，传 colors。',
+    ],
+    avoid: [
+      '表格行与价格的刷新不用它（用 LiveFlash 与 ReadoutFlash）。',
+      '一屏不要放多个过场件：每个占一个 WebGL 上下文。',
+    ],
+    a11y: [
+      '画布是 aria-hidden，不抢焦点，不挡指针。',
+      '过半时才换内容：读屏用户拿到的是换好后的内容，不会读到旧的。',
+      '没有跟随系统的「减少动态效果」（产品底线）；WebGL 不可用时退回淡入淡出。',
+    ],
+  },
 } satisfies DocPage

@@ -27,4 +27,10 @@ export default {
   donts: ['不要根据开板次数推算开板时刻。每分钟在板家数用 LimitUpWaterfall。'],
   composition: 'LimitUpSealChart\n  折叠时轴\n  股票行（名称 · 板数 · 封板段 · 状态）',
   keys: [['Tab', '逐行查看封板详情']],
+  guidance: {
+    aliases: ['逐股封板', '回封', '炸板时段', 'Seal chart'],
+    use: ['盘中传 now 截止时刻和同一时刻的股票状态。看开板后是否回封，读虚线之后的实线。'],
+    avoid: ['虚线没有标出每次开板的时间，不能拿来算实际开板时长。'],
+    a11y: ['Tab 聚焦任一行可读股票全名与封板详情。行尾用文字区分状态。'],
+  },
 } satisfies DocPage

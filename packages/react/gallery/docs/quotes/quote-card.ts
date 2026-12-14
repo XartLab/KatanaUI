@@ -27,4 +27,19 @@ export default {
   composition:
     'QuoteCard\n  span（名字 · 代码）\n  span（价）\n  span（三角 · 涨跌 · 涨跌幅）\n  Sparkline\n  span（footer）\nQuoteStrip\n  div role=list\n    div role=listitem\n      QuoteCard size=sm',
   keys: [['Tab / Enter', '有 onSelect 时到卡上、触发']],
+  guidance: {
+    aliases: ['Ticker card', 'Stock card', 'Stat card', 'Quote tile'],
+    use: [
+      '看一只品种的价、涨跌与走势。',
+      '顶部一排指数行情，用 QuoteStrip 横向滚动。',
+      '值是数：一行 QuoteRow 直接 {...row} 摊进来，价格文字由 formatPrice 写。',
+      '价格变了闪涨跌色，迷你图新点追加时平滑延伸。',
+    ],
+    avoid: ['要比较很多指标用 metric-card。', '多品种列表用 quote-table 或 watchlist。'],
+    a11y: [
+      '给了 onSelect 整张卡是一个原生按钮，不含其它可点元素。',
+      'QuoteStrip 是 role=list，每张卡 role=listitem。',
+      '涨跌带三角与符号，不只靠颜色。',
+    ],
+  },
 } satisfies DocPage

@@ -23,4 +23,14 @@ export default {
   donts: ['不要在没有数据时写 0。', '不要在件里写死币种与位数，由调用方传。'],
   composition: 'Lcd',
   keys: [],
+  guidance: {
+    aliases: ['Stat', 'Metric', 'Readout', 'Display value'],
+    use: [
+      '面板顶部的一个关键读数（净值、持仓数）。',
+      '需要标签、数值、注释三层的小读数窗。',
+      '数字变大闪涨色、变小闪跌色，约 600ms，同一处 1 秒内最多一次。',
+    ],
+    avoid: ['带涨跌与迷你图的读数用 metric-card。', '行内的价格用 price-tag。'],
+    a11y: ['是普通文本，标签、数字、小字按 DOM 顺序读出。', '没有数据时读到「—」，不会读成 0。'],
+  },
 } satisfies DocPage

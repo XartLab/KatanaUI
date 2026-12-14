@@ -22,4 +22,10 @@ export default {
   donts: ['不要放数据或需要认真读的内容：纸片的字体和倾斜是故意不统一的。'],
   composition: 'RansomNote\n  div\n    span.sr-only\n    div（aria-hidden）\n      motion.span（一张纸片）',
   keys: [],
+  guidance: {
+    aliases: ['ransom-note', 'Cut-out text', 'Collage text'],
+    use: ['空状态与品牌页的装饰标题。'],
+    avoid: ['数据与要认真读的内容不要用：字体与倾斜是故意不统一的。'],
+    a11y: ['整句在 sr-only，纸片 aria-hidden。', '纸色与字色取 token，换主题时对比度仍要自己检查。'],
+  },
 } satisfies DocPage

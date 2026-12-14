@@ -29,4 +29,10 @@ export default {
   ],
   composition: 'PagePreloader\n  div（role=status）\n    （款式层：幕布 / 阶梯 / 像素 / 文字）',
   keys: [],
+  guidance: {
+    aliases: ['Splash', 'Page transition', 'Loading screen', 'Curtain'],
+    use: ['切换工作区、冷启动首屏的一次性过场。', '数据就绪后想要一个有仪式感的揭开。'],
+    avoid: ['每次切页都盖会让人烦，只用一次。', '要显示真实加载状态用 skeleton 与 Loading。'],
+    a11y: ['遮罩是 role=status，读屏名取 label。', '整页遮罩时锁住 body 滚动，揭开后还原。'],
+  },
 } satisfies DocPage

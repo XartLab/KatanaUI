@@ -18,4 +18,14 @@ export default {
   ],
   composition: 'NotificationBell\n  svg（铃，转轴在上）\n  span（角标）\n  span（role=status 播报）',
   keys: [['Enter / Space', '点击（按钮）']],
+  guidance: {
+    aliases: ['Notification', 'Bell icon', 'Alert indicator', 'Badge'],
+    use: [
+      '顶栏放提醒入口并显示未读数。',
+      '只想提示「有新内容」不报数时用 dot 变体。',
+      '未读数变多时按钮底色闪一下（橙色，600ms），变少不闪；列表里的新通知由调用方用 useEnterMarks 高亮 1.2 秒。',
+    ],
+    avoid: ['不是未读数而是状态时用 led。', '要列出提醒内容用 popover 或 sheet 接在它后面。'],
+    a11y: ['本身是按钮，读屏名取 label，必传。', '带一个 role=status、aria-live=polite 的隐藏播报，未读数变了会读。'],
+  },
 } satisfies DocPage

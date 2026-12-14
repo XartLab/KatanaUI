@@ -71,4 +71,13 @@ export default {
   ],
   composition: 'ArcadePixel\n  canvas（aria-hidden）\n  CRT 叠层（扫描线、暗角、色散、闪烁）\n  span.sr-only',
   keys: [],
+  guidance: {
+    aliases: ['Pixel display', 'LED matrix', 'Marquee', 'Retro banner'],
+    use: ['装饰性的状态牌、空态、欢迎屏。', '短的拉丁文字或精灵图的像素风展示。'],
+    avoid: ['行情与价格读数用 lcd。', '含中文的文字，用普通文本。'],
+    a11y: [
+      '画布 aria-hidden，真正的文字放在 sr-only 里读屏读它；纯精灵给 label，不给就整块当装饰。',
+      'marquee 在屏外或标签页隐藏时暂停。',
+    ],
+  },
 } satisfies DocPage

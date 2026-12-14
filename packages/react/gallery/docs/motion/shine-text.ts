@@ -15,4 +15,10 @@ export default {
   donts: ['不要给已经完成的状态用：流光表示「还在进行」，完成了就换成普通文字。'],
   composition: 'ShineText\n  motion.span（背景渐变裁到字形）',
   keys: [],
+  guidance: {
+    aliases: ['shine-text', 'Shimmer text', 'Text shimmer', 'Loading text'],
+    use: ['AI 在分析、数据在加载的「进行中」文字。'],
+    avoid: ['已经完成的状态换成普通文字，流光只表示进行中。'],
+    a11y: ['文字照常可读；流光是背景渐变，不影响读屏。', '高光与底色的对比度都要够，传自定义色时检查。'],
+  },
 } satisfies DocPage

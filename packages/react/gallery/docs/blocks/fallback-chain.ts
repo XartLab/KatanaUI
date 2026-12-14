@@ -27,4 +27,14 @@ export default {
   composition:
     'FallbackChain\n  头（标题 · 摘要 status）\n  请求节点（请求 · 路由）\n  ol（每级一行：级号 · Led · 源名与入口 · 状态与原因 · 耗时）\n  响应节点（结果 · Button）',
   keys: [['Tab', '全部失败时聚焦「重试」']],
+  guidance: {
+    aliases: ['Fallback Chain', 'Source failover', 'Provider fallback', '回落', '数据源切换'],
+    use: ['一次取数按顺序试几个源，要看这次走到第几级、前面为什么失败。'],
+    avoid: ['看每一级的耗时细节用 TraceWaterfall。'],
+    a11y: [
+      '源是有序列表（ol），级号对读屏隐藏，次序由列表本身表达。',
+      '头里的摘要是 role=status，状态变了会播报。',
+      '状态与原因都写成字，灯只是辅助。',
+    ],
+  },
 } satisfies DocPage

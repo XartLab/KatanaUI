@@ -25,4 +25,10 @@ export default {
   donts: ['不要超过六行：长了用表。', '不要拿它比精确数值的走势：用 KpiChart 或表。'],
   composition: 'ChangeSummary\n  头（图标 · 标题 · 区间）\n  dl（每行：dt 指标名 · dd 变化文字与箭头）',
   keys: [],
+  guidance: {
+    aliases: ["What's changed", 'Change Summary', 'Recap', '周报摘要', '变化'],
+    use: ['看板或周报顶上一块，列三到六个指标这段时间的变化。', '变化的文字由你写好：前后两个值、或百分点。'],
+    avoid: ['要比精确数值的走势用 KpiChart 或表。', '超过六行用表。'],
+    a11y: ['用 dl：每个变化跟它的指标名一起读。', '箭头是装饰，好坏写在颜色上之外还要写进文字（如「回撤变大」）。'],
+  },
 } satisfies DocPage

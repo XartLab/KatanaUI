@@ -59,4 +59,18 @@ export default {
     ['Tab', '依次到可点的项与「…」'],
     ['Enter / Space', '触发项；「…」打开收起的项'],
   ],
+  guidance: {
+    aliases: ['Footer bar', 'Status line', 'Info bar', 'Bottom bar'],
+    use: [
+      '窗口底部常驻的连接、时钟、实盘等读数。',
+      '宽度不够时按优先级把次要项收进「…」；每项宽度按字体预先算，不渲染量尺。',
+      '数值变了闪涨跌色；灯的状态或文字变了（断线、重连）整项闪一次：变坏警示色，变好涨色。',
+    ],
+    avoid: ['需要提醒用户的事件，用 toast 或 alert。', '要放大量指标，用 system-monitor。'],
+    a11y: [
+      '外层是 role=group，读屏名取自 label。',
+      '可点的项是 button，纯读数不是控件。',
+      '「…」按钮的读屏名取自 moreLabel。',
+    ],
+  },
 } satisfies DocPage

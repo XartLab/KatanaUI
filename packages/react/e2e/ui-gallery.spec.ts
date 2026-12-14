@@ -1,28 +1,13 @@
 // SPDX-License-Identifier: MIT
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { readdirSync, readFileSync } from 'node:fs'
-import { join } from 'node:path'
-import { fileURLToPath, pathToFileURL } from 'node:url'
+import { readFileSync } from 'node:fs'
 import { summarize, type CoverageMap } from '../docs/coverage-core'
 import coverageMap from '../docs/coverage-map.json' with { type: 'json' }
 import propsGenerated from '../gallery/props.generated.json' with { type: 'json' }
 import { GROUPS, PAGES } from '../gallery/registry'
 
-// 指南按组分文件；gallery/guidance/index.ts 用 import.meta.glob 合并（Vite 才有），Playwright 的 Node 里没有，这里按目录里的文件逐个引进来合并。
-// 不手写文件清单：以前逐个 import，guidance/ 下新加一个组文件就漏（cn-batch4、omnibox、fx3a 等九个没跟上），那些页的「什么时候用 / 别用」条数对不上（#139）。
-const GUIDANCE_DIR = fileURLToPath(new URL('../gallery/guidance/', import.meta.url))
-const guidanceFiles = readdirSync(GUIDANCE_DIR).filter(
-  (name) => name.endsWith('.ts') && name !== 'index.ts' && name !== 'types.ts',
-)
-const GUIDANCE: Record<string, { use?: readonly string[]; avoid?: readonly string[] }> = Object.assign(
-  {},
-  ...(await Promise.all(
-    guidanceFiles.map(
-      async (name) => ((await import(pathToFileURL(join(GUIDANCE_DIR, name)).href)) as { default: object }).default,
-    ),
-  )),
-)
-const guidanceOf = (id: string) => GUIDANCE[id] ?? {}
+// 「什么时候用 / 别用」写在各页自己的文件里（PAGES 的 guidance，#461）。
+const guidanceOf = (id: string) => PAGES.find((p) => p.id === id)?.guidance ?? {}
 
 // @katana-ui/react 的组件文档站（packages/react/gallery，入口 index.html，#1838、#1860）：在真浏览器里看用户看到的。
 // 每个件在 Console 与 Graphite 两个主题下各跑一遍：看得见、有尺寸；悬停与按下底色真的变；勾选与开关点了翻转；

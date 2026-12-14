@@ -30,4 +30,14 @@ export default {
     ['Tab', '从输入框到眼睛按钮'],
     ['Enter / Space', '显示或遮住（按钮上）'],
   ],
+  guidance: {
+    aliases: ['Password field', 'PasswordInput (Salt / Mantine)', '密钥输入', 'API key 输入'],
+    use: ['券商 API Key、密钥、令牌的录入。', '需要临时显示明文核对的敏感字段。'],
+    avoid: ['不需要遮住的内容用 Input。', '要强度提示时件里没有，自己在 Field 里写说明。'],
+    a11y: [
+      '遮住时是原生 password 输入框，读屏名来自关联的 Label 或 aria-label。',
+      '眼睛按钮读屏名取 labels.toggle（必传），名字不随状态变，是否显示由 aria-pressed 表达。',
+      '切换后输入框保持焦点与选区。',
+    ],
+  },
 } satisfies DocPage

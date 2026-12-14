@@ -83,4 +83,15 @@ export default {
     ['Esc', '清掉选中'],
     ['Tab / Enter', '可点时到标题、触发 onSelect'],
   ],
+  guidance: {
+    aliases: ['Trellis chart', 'Facet grid', 'Panel chart', 'Sparkline grid'],
+    use: ['同一类曲线放一排，扫一眼看谁不一样。', '用 shared 刻度时直接比各张的高低。'],
+    avoid: ['几十张以上，用 horizon-chart 或表格里的 sparkline。', '只有一条曲线，用 equity-curve。'],
+    a11y: [
+      '外层是 figure，格阵是 role=group，读屏名取自 label。',
+      '每张的标题是按钮，读屏名取自标题文字。',
+      '扫读的读数行是 aria-live=polite，会念当前格的值。',
+      'svg 本身对读屏隐藏。',
+    ],
+  },
 } satisfies DocPage

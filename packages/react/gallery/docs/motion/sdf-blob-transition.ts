@@ -15,4 +15,19 @@ export default {
   donts: ['不要用在高频切换的视图上。', '不要拿它盖住需要立刻读的数据。'],
   composition: 'SdfBlobTransition\n  div（内容层）\n  canvas（aria-hidden，WebGL）',
   keys: [],
+  guidance: {
+    aliases: [
+      'sdf-blob-transition',
+      'sdf-circle-transition',
+      'warped-circle-transition',
+      'organic-merge-transition',
+      'radial-circles-transition',
+    ],
+    use: [
+      '首页、引导页的整页切换：形状从中间长开。',
+      '五种形状（circle、warped、merge、radial、final）对应原件的五个名字。',
+    ],
+    avoid: ['盘中视图切换用更克制的 ShaderReveal 的 wipe。'],
+    a11y: ['画布 aria-hidden，不挡指针。', '过半换内容，读屏拿到的是新内容。'],
+  },
 } satisfies DocPage

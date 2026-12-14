@@ -76,4 +76,15 @@ export default {
     ['Tab', '在胶囊、「+」、「⋯」间移动'],
     ['Enter', '打开浮层或选中预设'],
   ],
+  guidance: {
+    aliases: ['Filter builder', 'Screener filters', 'Filter pills', '选股器过滤条', 'TradingView Screener'],
+    use: ['选股器顶部，按市值、涨幅、换手等字段筛。', '字段多、条件要随时增减的表格视图。'],
+    avoid: ['只有三五个固定筛选用 ChipGroup。', '单个字段的值域选择用 RangeHistogramSlider。'],
+    a11y: [
+      '整条 role=group，名字取 labels.bar。',
+      '每个字段胶囊打开的浮层以字段名为读屏名。',
+      '撤销、重做、「+」「⋯」、移除钮都是带读屏名的图标按钮，图标 aria-hidden。',
+      '已在条上的字段在「+」列表里 aria-disabled。',
+    ],
+  },
 } satisfies DocPage

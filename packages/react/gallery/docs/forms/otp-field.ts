@@ -28,4 +28,15 @@ export default {
     ['Backspace', '删最后一位'],
     ['Ctrl/⌘ + V', '粘贴整串，超出长度的截掉'],
   ],
+  guidance: {
+    aliases: ['OTP input', 'Verification code', 'PIN input', '验证码输入', '二次验证'],
+    use: ['下单、出金前的二次验证码。', '短信与身份验证器的一次性码，长度固定。'],
+    avoid: ['长度不定的口令用 PasswordInput。', '要在格间用方向键改中间某一位时，它不支持（只在末尾输入与退格）。'],
+    a11y: [
+      '真正的输入是一个透明的 input，读屏名取 aria-label（必传）；格子对读屏隐藏。',
+      'autocomplete=one-time-code，手机的短信自动填充能直接填满。',
+      '数字模式弹数字键盘（inputmode=numeric）；填满时调 onComplete。',
+      '无效时 aria-invalid，格与外框变危险色；错误原因写在旁边的文字里，不只靠颜色。',
+    ],
+  },
 } satisfies DocPage

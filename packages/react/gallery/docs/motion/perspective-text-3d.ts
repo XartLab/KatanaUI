@@ -23,4 +23,13 @@ export default {
   composition:
     'PerspectiveText3D\n  div（perspective）\n    span.sr-only\n    motion.div（preserve-3d，倾斜）\n      div（一段，translateZ，aria-hidden）',
   keys: [],
+  guidance: {
+    aliases: ['perspective-text-3d', '3D text', 'Depth text', 'Parallax text'],
+    use: [
+      '大标题的景深装饰，随指针或滚动倾斜。',
+      '根默认按文字收宽（w-fit）：透视原点在文字中心，放进 flex / grid 也不会被拉宽；要铺满自己传 w-full。',
+    ],
+    avoid: ['小字号和表格里不要用，透视会让字发虚。'],
+    a11y: ['整句在 sr-only，各段 aria-hidden。', '指针驱动没有键盘等价，它只是装饰。'],
+  },
 } satisfies DocPage

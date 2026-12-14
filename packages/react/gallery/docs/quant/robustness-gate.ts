@@ -45,4 +45,14 @@ export default {
   composition:
     'RobustnessGate\n  头（标题 · 过门/未过门 · 通过计数）\n  列表（名字 · 实测值 比较符 阈值 · 小条与阈值刻线 · 状态）\n  来源行',
   keys: [],
+  guidance: {
+    aliases: ['Robustness checks', 'Go-live gate', 'Acceptance gate', 'Pass/fail checklist'],
+    use: ['上线前把一组稳健性判据摆在一起：实测值、阈值、通过与否。', '阈值由策略负责人定，调用方传进来。'],
+    avoid: ['只有一个数时用 metric-card。', '没测出的项传 null，不要拿 0 顶替。'],
+    a11y: [
+      '状态用对勾、叉、短横加文字，不只靠颜色。',
+      '每行实测值、比较符号、阈值都是文字；条只是辅助（aria-hidden）。',
+      '整组有读屏名，头里写过门与否和计数。',
+    ],
+  },
 } satisfies DocPage

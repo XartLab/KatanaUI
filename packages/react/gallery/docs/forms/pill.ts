@@ -37,4 +37,24 @@ export default {
     ['Enter / Space', '本体：主动作；×：去掉'],
     ['Backspace / Delete', '焦点在本体上时去掉这颗（有 onDismiss 时）'],
   ],
+  guidance: {
+    aliases: ['Chip', 'Filter chip', 'Removable tag', 'Token', '筛选条件'],
+    use: [
+      '一条已生效的筛选或叠加：点本体改它，点 × 去掉它（选股器顶上的条件、图上叠加品种的图例）。',
+      '要一个单独的开关（到价提醒开 / 关）时传 selected，它就是 aria-pressed 的开关。',
+      '标签一两个词，不写句子。',
+    ],
+    avoid: [
+      '一组互相关联的开关筛选用 chip-group。',
+      '只展示、不可点的标记用 tag。',
+      '切换视图用 toggle-group，立刻生效的二元设置用 switch。',
+      '自由输入一串标签（品种代码清单）用 tag-input，不要自己拼 Pill 加 Input。',
+    ],
+    a11y: [
+      '本体与 × 是两个原生 button，各自在 Tab 次序里；× 的读屏名由 dismissLabel 给，要说清去掉的是哪一条。',
+      '焦点在本体上按 Backspace / Delete 等于点 ×；去掉以后调用方把焦点放到下一颗或输入框，别让焦点掉到 body。',
+      'selected 读作「按下 / 未按下」；选中不只靠颜色，字重也变。',
+      '× 画出来 20 见方，点按区外扩到 24 见方（WCAG 2.5.8）；sm 的 × 只有 20，只给不常点的密集列表。',
+    ],
+  },
 } satisfies DocPage

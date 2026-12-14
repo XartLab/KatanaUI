@@ -28,4 +28,21 @@ export default {
   ],
   composition: 'Tag（span）',
   keys: [],
+  guidance: {
+    aliases: ['Pill', 'Label', 'Chip', 'Lozenge', 'Badge'],
+    use: [
+      '行内的一个小标记：延迟、估算、停牌、已成交。',
+      '语气只有四种（Severity）：neutral、ok、warn、danger；要强调又不想用底色时用 outlined。',
+      'sm 给品种名后的上标（BadgeGroup 就是它），md 给正文与表格里的标记。',
+    ],
+    avoid: [
+      '可点或可删的选项用 chip-group。',
+      '带未读数的用 count-badge 或 notification-bell。',
+      '一整句提示用 alert。',
+    ],
+    a11y: [
+      '只是 span，没有角色；读屏读它的字。只放单字时给 role=img 与 aria-label 写全称（BadgeGroup 的做法）。',
+      '语气靠字说清，颜色只是重复；各语气的字色在自己的底上过 4.5:1。',
+    ],
+  },
 } satisfies DocPage

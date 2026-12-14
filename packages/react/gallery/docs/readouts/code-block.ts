@@ -33,4 +33,14 @@ export default {
     ['方向键', '滚动区聚焦时滚动'],
     ['Enter / Space', '复制'],
   ],
+  guidance: {
+    aliases: ['Code snippet', 'Syntax highlighter', 'Pre', 'Code viewer'],
+    use: ['展示一段要复制的代码或配置。', '带文件名和行号的示例。'],
+    avoid: ['看结构化数据用 json-viewer。', '行内一个词的代码用普通文字。'],
+    a11y: [
+      '滚动区是 role=region 且可聚焦，键盘能滚动。',
+      '行号对读屏隐藏，不会混进代码。',
+      '复制钮的读屏名由调用方传（labels.copy），复制后换成 labels.copied。',
+    ],
+  },
 } satisfies DocPage

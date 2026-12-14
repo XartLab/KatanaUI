@@ -45,4 +45,16 @@ export default {
     ['Esc', '收起，焦点回触发器'],
     ['打字', '跳到以它开头的项'],
   ],
+  guidance: {
+    aliases: ['Dropdown', 'Select (Salt / MUI / Radix)', '下拉菜单', 'Symbol 周期选择'],
+    use: ['从五个以上的固定选项里选一个，如周期、账户、订单类型。', '空间窄，放不下一排按钮的工具条里。'],
+    avoid: ['选项很多且要搜索用 Combobox。', '要选多个用 MultiSelect。', '两三个选项用 ToggleGroup。'],
+    a11y: [
+      '基于 Radix Select：触发器 role=combobox，列表 role=listbox，每项 role=option。',
+      '读屏名来自触发器上的 aria-label 或关联的 Label。',
+      '当前项在列表里加粗并带勾，不只靠颜色。',
+      '禁用的触发器与单项读作「不可用」。',
+      '列表离触发器 8px、离视窗四边 ≥ 16px，放不下先翻转、再平移，超长时限高内部滚动、截断的一边渐隐（浮层避让，见「设计决策 · 浮层避让」）。',
+    ],
+  },
 } satisfies DocPage

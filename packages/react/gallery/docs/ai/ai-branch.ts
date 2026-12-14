@@ -26,4 +26,10 @@ export default {
     ['Tab', '上一个、下一个'],
     ['Enter / Space', '翻页'],
   ],
+  guidance: {
+    aliases: ['Regenerate', 'Response variants', 'Alternate replies', 'Version switcher'],
+    use: ['同一问题重答出多个版本，让人来回翻。'],
+    avoid: ['不同话题的对话用页签或侧栏，不是分支。', '只有一个版本时翻页条自动隐藏，不用自己判断。'],
+    a11y: ['上一个、下一个按钮的读屏名必传。', '页码是 role=status，翻页后读出「第几个，共几个」。'],
+  },
 } satisfies DocPage

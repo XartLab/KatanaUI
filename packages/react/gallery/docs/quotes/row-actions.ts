@@ -101,4 +101,15 @@ export default {
     ['菜单键 / Shift+F10', '在焦点所在的行或格子上开同一份菜单'],
     ['↑ / ↓', '在行间移动（DataGrid、连板天梯），当前行的按钮条跟着出现'],
   ],
+  guidance: {
+    aliases: ['Row actions', 'Hover toolbar', 'Quick actions', 'Context actions'],
+    use: ['带品种的表格行、热力格上的开图、加自选、告警等操作。', '同一份动作既给悬停按钮也给右键菜单。'],
+    avoid: ['整页的工具栏用 toolbar。', '一个行只有一个动作时直接放普通按钮。'],
+    a11y: [
+      '按钮是图标按钮，读屏名取各项的 label，必传。',
+      '按钮条在键盘落到这一行时也会出现。',
+      '禁用项用 aria-disabled。',
+      '右键菜单也能由菜单键或 Shift+F10 打开。',
+    ],
+  },
 } satisfies DocPage

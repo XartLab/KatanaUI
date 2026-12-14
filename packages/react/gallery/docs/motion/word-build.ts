@@ -19,4 +19,10 @@ export default {
   donts: ['不要用来显示需要一眼读完的关键数据：词是慢慢出现的，读完整句要等。'],
   composition: 'WordBuild\n  AnimatePresence\n    motion.span（一个词）',
   keys: [],
+  guidance: {
+    aliases: ['kinetic-center-build', 'short-slide-down', 'Word by word', 'Keynote build'],
+    use: ['一句话的市场摘要、AI 的一行结论，一个词一个词地出现。'],
+    avoid: ['需要一眼读完的关键数据不要用：整句要等所有词出齐。'],
+    a11y: ['外层 aria-live=polite，读屏读到的是已出现的词；句子短一些，播报才不零碎。'],
+  },
 } satisfies DocPage

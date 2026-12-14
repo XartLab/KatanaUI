@@ -75,4 +75,14 @@ export default {
   ],
   composition: 'FlowGauges\n  每格 section（点阵标题、读数、一行说明）',
   keys: [],
+  guidance: {
+    aliases: ['Order Flow gauges', 'Market Pressure', 'DOM Pressure', 'Delta divergence'],
+    use: ['盘中看买卖压力、盘口挂单与多周期 delta 背离。', '下单前看一眼订单流是否同向。'],
+    avoid: ['看长期走势用 horizon-chart 或 equity-curve。', '告警走告警中心，这里不加声音与闪烁。'],
+    a11y: [
+      '每个仪表是 role="img" 加读屏名，数字带符号写在字里。',
+      '窗口不足写 N/A，读屏读到明确的缺失。',
+      '压力不用涨跌色，不依赖红绿区分。',
+    ],
+  },
 } satisfies DocPage

@@ -30,4 +30,14 @@ export default {
   composition:
     'GaugeBar\n  figcaption（label · value · level）\n  div（轨道）\n    span（填充）| span × n（分段）\n  ul（分段标签）\n  p（note）',
   keys: [],
+  guidance: {
+    aliases: ['Meter', 'Progress bar', 'Level indicator', 'Scale bar'],
+    use: [
+      '一个数在区间里的位置，带档位词（如估值分位）。',
+      '需要附一句数是怎么来的。',
+      'share 是 NaN 当取不到、不画填充；要写原因用 unavailable。',
+    ],
+    avoid: ['表示任务进度用 progress。', '上下界都有的现价位置用 range-bar。', '多值用 meter 或 attribution-bars。'],
+    a11y: ['轨道对读屏隐藏，名字、数、档位词与说明都是普通文本，按顺序读出。', '取不到数时写原因的文字会被读到。'],
+  },
 } satisfies DocPage

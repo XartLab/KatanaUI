@@ -23,4 +23,10 @@ export default {
   ],
   composition: 'DrawingCursor\n  children\n  div（aria-hidden）\n    canvas',
   keys: [],
+  guidance: {
+    aliases: ['drawing-cursor', 'Cursor drawing', 'Scribble'],
+    use: ['在图表截图上圈一下给同事看：decay=0 时笔迹留着，ref.clear() 清掉。', 'ref.toDataURL() 取走画布。'],
+    avoid: ['不是正式的绘图工具：没有撤销与图层。', '不要盖在可点击的图表上。'],
+    a11y: ['画布 aria-hidden，不挡指针；只在有精细指针的设备上启用，触屏与键盘没有对应操作。'],
+  },
 } satisfies DocPage

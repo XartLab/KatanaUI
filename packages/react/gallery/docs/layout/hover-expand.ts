@@ -21,4 +21,10 @@ export default {
     ['← → / ↑ ↓', '横排 / 竖排时切到相邻面板'],
     ['Tab', '聚焦即展开'],
   ],
+  guidance: {
+    aliases: ['Accordion cards', 'Expanding panels', 'Image accordion', 'Hover cards'],
+    use: ['板块概览、策略卡、情景对比这类同时只看一块细节的并列项。', '横排或竖排的 2 到 5 个面板。'],
+    avoid: ['展开后要交互的用 tabs 或 accordion。', '超过 5 个面板不要用。'],
+    a11y: ['整组 role=group，面板是 aria-pressed 的按钮。', '键盘聚焦即展开，方向键切换。'],
+  },
 } satisfies DocPage

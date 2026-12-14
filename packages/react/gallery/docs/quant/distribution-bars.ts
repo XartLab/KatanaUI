@@ -30,4 +30,19 @@ export default {
   ],
   composition: 'DistributionBars\n  柱区（每档：家数 + 柱）\n  档名行\n  汇总行',
   keys: [],
+  guidance: {
+    aliases: ['涨跌分布', '分档分布', '板位分布', 'Distribution', 'Bin bars'],
+    use: [
+      '把一批品种按涨跌幅或别的量分档，看每档有几只。',
+      '档名最多两行：窄柱下字符串区间（「-5~-3」）在区间符后断开，放得下就一行；想总是上下叠就给 lines。',
+    ],
+    avoid: [
+      '连续分布、要在上面拖区间用 RangeHistogramSlider。',
+      '档名不要写成长句：两行以外会被省略，只有悬停里是完整的。',
+    ],
+    a11y: [
+      '整张图是 role="group"，读屏名由调用方写；档名行是 aria-hidden，完整档名在悬停（title）里给鼠标用户。',
+      '柱顶写家数，不只靠柱高与颜色。',
+    ],
+  },
 } satisfies DocPage

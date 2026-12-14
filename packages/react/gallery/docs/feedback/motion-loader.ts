@@ -18,4 +18,10 @@ export default {
   donts: ['不要拿它当进度条：它不表示进度。', '不要给它加文字说明靠颜色：说明写在 label 里。'],
   composition: 'MotionLoader\n  span（role=status）\n    （款式的运动层）',
   keys: [],
+  guidance: {
+    aliases: ['Spinner', 'Loading indicator', 'Throbber', 'Activity indicator'],
+    use: ['行内与按钮里的小加载指示。', '连续运动的圆形款，与点阵款 grid-loader 二选一。'],
+    avoid: ['等一整块数据时用 skeleton 与 Loading。', '有进度时用 progress。'],
+    a11y: ['role=status，读屏名取 label（必填）。', '颜色取当前文字色，不单独传意。'],
+  },
 } satisfies DocPage

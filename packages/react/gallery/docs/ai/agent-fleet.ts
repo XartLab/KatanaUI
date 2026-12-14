@@ -34,4 +34,17 @@ export default {
     ['Enter / Space', '打开或收起这个主 Agent 的树'],
     ['树里', '同 AgentTree'],
   ],
+  guidance: {
+    aliases: ['Agent Fleet', 'Agent overview', 'Multi-agent dashboard', 'Agent 总览', 'Agent 群'],
+    use: [
+      '同时有几个主 Agent 在跑（研究、风控、回补），要一眼看出哪个要你、哪个失败。',
+      '点开一个主 Agent 看它的子 Agent；回答在树里，接 onResolve。',
+    ],
+    avoid: ['只有一次编排用 AgentTree。', '看时间先后用 AgentLanes。'],
+    a11y: [
+      '主卡是带 aria-expanded 与 aria-controls 的按钮，指向打开的那棵树；方向键在主卡间走。',
+      '环对读屏隐藏，旁边那句说明写成字。',
+      '打开的树是带名字的 region，里面同 AgentTree；合计在 aria-live 里播报。',
+    ],
+  },
 } satisfies DocPage

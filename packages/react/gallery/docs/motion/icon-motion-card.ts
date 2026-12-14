@@ -29,4 +29,16 @@ export default {
     ['Enter', '切换选中'],
     ['Space', '切换选中'],
   ],
+  guidance: {
+    aliases: ['Icon card', 'Tool card', 'IconMCP card', 'designeer.xyz Dash IconMCP'],
+    use: [
+      '工具箱、模板、集成这类「从几项里挑一项」的卡片网格；单选时由外层管 selected。',
+      '图标用描边风格（lucide 之类），1.5–2px 线宽绘入最清楚。',
+    ],
+    avoid: ['导航菜单项不用（用 SideNav）；只要一个图标按钮时用 Button size=icon。'],
+    a11y: [
+      '根是 button，aria-pressed 表示选中；读屏名是标题加说明，图标 aria-hidden。',
+      '聚焦时和悬停一样重画；减少动态效果时不绘入。',
+    ],
+  },
 } satisfies DocPage

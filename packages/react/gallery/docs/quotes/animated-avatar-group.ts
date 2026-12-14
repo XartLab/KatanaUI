@@ -19,4 +19,10 @@ export default {
   donts: ['不要用它放要点击的品种：徽标是装饰性的堆，要点的用 Watchlist。', '不要超过 6 枚可见：再多就读不出谁是谁。'],
   composition: 'AnimatedAvatarGroup\n  div（role=group）\n    motion.span\n      SymbolMark\n    motion.span（+n）',
   keys: [],
+  guidance: {
+    aliases: ['Avatar stack', 'Symbol stack', 'Face pile', 'Overlapping marks'],
+    use: ['ETF 前几大持仓、板块成分、相关品种一行放下。', '想悬停时看清每一枚。'],
+    avoid: ['人的头像用 avatar-group。', '要点击某个品种用 watchlist。'],
+    a11y: ['整组 role=group，每枚的名字取 name。', '悬停展开只是视觉，读屏顺序不变。'],
+  },
 } satisfies DocPage

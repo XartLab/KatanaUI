@@ -23,4 +23,13 @@ export default {
   composition:
     'HolographicFoil\n  motion.div（卡面，倾斜）\n    div（箔层）\n    div（children）\n    div（掠光、柔光）\n    button（orientationLabel，可选）',
   keys: [],
+  guidance: {
+    aliases: ['holographic-foil', 'Holo card', 'Foil card', 'Shiny card'],
+    use: ['年度最佳策略、里程碑这类奖牌卡。', '四种箔：prism、aurora、gold、oil；颜色全由 token 混出，跟主题走。'],
+    avoid: ['卡里的小字要有底色，箔会从下面透出来。', '列表里不要放几十张。'],
+    a11y: [
+      '箔层与柔光 aria-hidden；卡内容是普通 DOM，读屏照读。',
+      'orientationLabel（授权按钮的文字）由调用方传，不传就没有按钮。',
+    ],
+  },
 } satisfies DocPage

@@ -45,4 +45,18 @@ export default {
     ['Shift + ← →', '跳三点'],
     ['Esc', '清除扫读点'],
   ],
+  guidance: {
+    aliases: ['PE band', 'PB band', 'Valuation band', 'Historical multiple band'],
+    use: ['看当前价格在历史估值区间里的位置。', '看历史上价格在哪个估值档位附近反转。'],
+    avoid: [
+      '估值倍数本身的走势用 series-explorer。',
+      '多家公司比当前估值用 comps-table。',
+      '要看估值倍数（或任意序列）本身在自己历史里的分位，用 PercentileBand：它画序列本身、背后是自身历史分位；本件画价格线、背后是 PE / PB 倍数折出来的价格带。',
+    ],
+    a11y: [
+      '图是 slider，← → 扫读，读数里写价格、倍数与各带价位。',
+      '当前分位写成文字（「当前分位 P63」），不只靠位置。',
+      '图右上有「表格视图」。',
+    ],
+  },
 } satisfies DocPage

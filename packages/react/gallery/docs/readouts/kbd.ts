@@ -18,4 +18,10 @@ export default {
   ],
   composition: 'Kbd',
   keys: [],
+  guidance: {
+    aliases: ['Keyboard key', 'Shortcut', 'Key cap', 'Hotkey'],
+    use: ['菜单、命令面板、提示里标注快捷键。', '说明文字里指一个按键组合。'],
+    avoid: ['要让用户录入快捷键用 shortcut-recorder。'],
+    a11y: ['外层 span 带 aria-label，读成完整组合而不是一串单键。', '只是展示，不可聚焦。'],
+  },
 } satisfies DocPage

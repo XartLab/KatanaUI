@@ -14,4 +14,13 @@ export default {
   donts: ['不要用它占位留白，用间距。', '不要在读屏需要知道分组的地方用装饰分隔，改 decorative=false 或用分组标题。'],
   composition: 'Separator',
   keys: [],
+  guidance: {
+    aliases: ['Divider', 'Rule', 'hr', 'Horizontal rule'],
+    use: ['菜单、工具条里把相邻的几组分开。', '同一块面板里把两段内容画一道细线隔开。'],
+    avoid: ['只想留白，用间距。', '要给一组内容起名，用分组标题。'],
+    a11y: [
+      '默认 decorative，读屏不报，不进无障碍树。',
+      '传 decorative={false} 才有 role=separator 和 aria-orientation。',
+    ],
+  },
 } satisfies DocPage

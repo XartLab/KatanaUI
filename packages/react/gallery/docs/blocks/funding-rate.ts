@@ -32,4 +32,10 @@ export default {
   ],
   composition: 'FundingRate\n  Lcd × 3\n  历史小柱状图',
   keys: [],
+  guidance: {
+    aliases: ['Funding', 'Perpetual funding', '资金费', '永续费率'],
+    use: ['永续合约的当前费率、预测费率与下次结算倒计时。', '回放或测试时传 now 固定时钟。'],
+    avoid: ['不要在件里读结算时间表，nextSettlement 由调用方传。', '历史柱按这段历史归一，不当绝对值比较。'],
+    a11y: ['费率正负靠符号与文字，不只靠颜色。', '倒计时不做 aria-live 播报，避免每秒打扰。'],
+  },
 } satisfies DocPage

@@ -32,4 +32,14 @@ export default {
     ['Tab', '在页签间移动'],
     ['Enter', '套用这一套列'],
   ],
+  guidance: {
+    aliases: ['Column presets', 'View tabs', 'Saved views', 'Column layout tabs'],
+    use: ['表头上一排预设列集，一键切换常用的列组合。', '和 data-grid 配合，当前列集由列推出来。'],
+    avoid: ['逐列自定义，用 data-grid 的列选择器（ColumnPicker）。', '切换无关的视图，用 tabs。'],
+    a11y: [
+      'role=tablist，每个集是 role=tab，选中项带 aria-selected。',
+      '读屏名取自列集名，整行的名字取自 label。',
+      '手动改过列后没有标签选中。',
+    ],
+  },
 } satisfies DocPage

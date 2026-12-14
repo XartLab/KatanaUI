@@ -36,4 +36,14 @@ export default {
     ['Enter', '打开当前行（onSelect；有明细时同时展开或收起）'],
     ['→ / ←', '展开 / 收起明细（有 renderDetail 时）'],
   ],
+  guidance: {
+    aliases: ['板块强度', 'Sector strength', 'Industry ranking', '板块排行'],
+    use: ['盘中看哪些板块最强、名次在升还是在降。', '配合题材热度矩阵：点板块联动个股。'],
+    avoid: ['板块涨跌幅的面积分布用 market-heatmap。', '多日的强度对比用 theme-heat-matrix。'],
+    a11y: [
+      '名次变化是文字（▲2、▼1、新），颜色只是重复方向。',
+      '每根强度线有调用方写的读屏名。',
+      '表的键盘照 DataGrid：上下键走行，Enter 打开。',
+    ],
+  },
 } satisfies DocPage

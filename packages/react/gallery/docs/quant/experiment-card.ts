@@ -39,4 +39,18 @@ export default {
     ['← →', '在指标切换里换指标'],
     ['Space / Enter', '在一组上：选为胜者；再按撤回'],
   ],
+  guidance: {
+    aliases: ['Experiment Card', 'A/B test', 'Variant comparison', '参数对比', '策略对比'],
+    use: [
+      '两到五组参数或两个策略按同一组指标比，要选一个采用。',
+      '回撤、滑点这种越小越好的指标给 lowerIsBetter。',
+      '有显著性检验结果时传 confidence；没算就不传，不写假的置信度。',
+    ],
+    avoid: ['五组以上用 ParallelAttempts 或参数散点图。', '要看走势用 KpiChart。'],
+    a11y: [
+      '每组是一个 role=radio 的按钮，aria-checked 是否选为胜者；Space 选中，再按撤回。',
+      '变化的好坏有箭头加颜色，基准与领先写成字。',
+      '底栏的提示是 aria-live=polite，悬停与选中会播报。',
+    ],
+  },
 } satisfies DocPage

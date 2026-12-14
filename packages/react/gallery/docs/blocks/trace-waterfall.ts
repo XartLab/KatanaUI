@@ -50,4 +50,14 @@ export default {
     ['Enter / Space', '打开或收起详情'],
     ['Esc', '收起详情'],
   ],
+  guidance: {
+    aliases: ['Trace Waterfall', 'Span timeline', 'Request trace', '链路', '耗时瀑布'],
+    use: ['一次取数慢了，要看哪个源慢、重试了几次、解析花了多久。', '运行中的请求传 now，条会长到它。'],
+    avoid: ['看一天的任务排程用 RateLimitPlanner。', '看回落顺序用 FallbackChain。'],
+    a11y: [
+      'role=tree，有子的行有 aria-expanded；一个 Tab 停点。',
+      '每行的读屏名写名字、种类、状态、耗时、结果与是否最慢。',
+      '时间轴、网格与条对读屏隐藏。',
+    ],
+  },
 } satisfies DocPage

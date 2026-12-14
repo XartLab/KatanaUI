@@ -44,4 +44,18 @@ export default {
     ['Home / End', '第一点 / 最后一点'],
     ['Esc', '清掉扫读点'],
   ],
+  guidance: {
+    aliases: ['KPI Chart', 'Metric chart', 'Multi-line chart', '指标并看', '多线图'],
+    use: [
+      '一个大号读数加几条线并看：权益、回撤、夏普。',
+      '单位相同的线用 shared；单位不同用 normalized，提示窗写真值。',
+      '几张图共用一个扫读点时，上层持有 index 并传 onIndexChange。',
+    ],
+    avoid: ['几百个点的长序列用 BrushChart 或权益曲线。', '超过六条线拆成 SmallMultiples。'],
+    a11y: [
+      '图是 role=slider：←→ 走点，aria-valuetext 写这一点每条线的值。',
+      '图例与刻度对读屏隐藏，信息都在 valuetext 与提示窗里。',
+      '焦点离开图时清掉扫读点。',
+    ],
+  },
 } satisfies DocPage

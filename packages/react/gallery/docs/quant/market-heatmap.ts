@@ -93,4 +93,14 @@ export default {
     ['Enter / Space', '选中当前格子'],
     ['Esc', '放大状态下返回全部'],
   ],
+  guidance: {
+    aliases: ['Stock Heatmap', 'Treemap', 'Market map', 'Finviz map'],
+    use: ['盘中扫一眼全市场或板块的涨跌与资金分布。', '按行业分组找出领涨、领跌的板块。'],
+    avoid: ['要精确比较几只票的数值时用表格（watchlist）。', '看一个因子的时间变化用 horizon-chart。'],
+    a11y: [
+      '每组一个停靠点，格子可聚焦，焦点所在格子出悬停卡片。',
+      '格内字色按底色亮度现算黑白，保证对比。',
+      '图例写出每档值边界，点一档隐藏这一档，颜色之外有数。',
+    ],
+  },
 } satisfies DocPage

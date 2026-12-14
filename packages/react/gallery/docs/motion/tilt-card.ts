@@ -20,4 +20,10 @@ export default {
   donts: ['不要放进交易主界面。', '不要在要读的长文字卡上用：转动时文字会糊。'],
   composition: 'TiltCard\n  div（透视）\n    motion.div（倾斜）\n      内容\n      div（高光）',
   keys: [],
+  guidance: {
+    aliases: ['3D card', 'Parallax card', 'Hover tilt'],
+    use: ['首页、营销页的功能卡。'],
+    avoid: ['交易主界面：行情与下单区要稳。', '长文字卡：转动时文字会糊。'],
+    a11y: ['倾斜只在精细指针设备上出现；键盘聚焦给固定的小倾斜。', '高光是装饰，aria-hidden。'],
+  },
 } satisfies DocPage

@@ -15,4 +15,10 @@ export default {
   donts: ['不要拿它表达数据：颜色只是氛围。', '不要不配文字：画布是 aria-hidden，状态要用文字说。'],
   composition: 'Orb\n  canvas（aria-hidden）',
   keys: [],
+  guidance: {
+    aliases: ['orb', 'Gradient orb', 'AI orb', 'Shader orb'],
+    use: ['AI 思考中、连接中的占位：配一行文字说明状态。', '要听与想的状态（待命、聆听、思考）用 MatrixOrb。'],
+    avoid: ['不要拿颜色表达数据。'],
+    a11y: ['画布 aria-hidden：状态必须用文字另外说。', '约 60 帧封顶，离开屏幕就停。'],
+  },
 } satisfies DocPage

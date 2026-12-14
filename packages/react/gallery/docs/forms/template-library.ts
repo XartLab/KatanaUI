@@ -41,4 +41,21 @@ export default {
     ['Esc', '搜索框里清空；编辑中放弃修改'],
     ['⌘/Ctrl + Enter', '正文编辑中：保存'],
   ],
+  guidance: {
+    aliases: ['Template picker', 'Saved templates', 'Prompt library', '模板库', '策略模板'],
+    use: [
+      '策略模板、提示词模板、回测配置模板：左边找，右边看全文，一键「使用模板」。',
+      '内置的放 readOnly 分组，用户要改就「复制为我的模板」（onDuplicate）。',
+      '同一模板的几个版本挂在它下面当变体（一层）。',
+    ],
+    avoid: ['选项是简单的几条，用 Select 或 ListBox。', '要改正文格式（标题、加粗）：这里的正文是纯文本。'],
+    a11y: [
+      '树是 UI SDK 的 Tree（tree 角色）：↑↓ 走、→ 展开、← 收起、Enter 或 Space 选中；焦点移动不改选中。',
+      '搜索框有读屏名，命中个数在 role=status 的屏外区播报；搜索时命中的分支全部展开。',
+      '命中的字加粗加下划线，不只靠颜色。',
+      '标题的读屏与键盘同 InlineEdit；正文静止时是 button（读屏名「正文: 内容」，描述是 labels.editHint），编辑时是 textarea。',
+      'Enter、Esc、⌘↵ 先判输入法组字（isComposing 或 keyCode 229），组字时是选字，不保存也不放弃。',
+      '保存被拒绝时正文下的提示是 role=alert；切走模板后看不到的失败经 onSaveError 交给调用方。复制被拒时按钮字换成 labels.copyFailed，同一个 aria-live 播报。',
+    ],
+  },
 } satisfies DocPage

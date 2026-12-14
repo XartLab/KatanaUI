@@ -19,4 +19,10 @@ export default {
   composition:
     'ProgressiveBlur\n  div（aria-hidden）\n    div × layers（backdrop-filter 加渐变遮罩）\n  div（children，可选）',
   keys: [],
+  guidance: {
+    aliases: ['progressive-blur', 'Gradient blur', 'Edge blur', 'Scroll fade'],
+    use: ['滚动列表的边缘渐渐虚掉，提示「下面还有」：新闻流、日志、侧栏。'],
+    avoid: ['不要盖在需要点击的内容上：它不挡指针。', '表格里要读的行不要被它盖住。'],
+    a11y: ['模糊层 aria-hidden，不挡指针；children 若有会保持可交互、可读。'],
+  },
 } satisfies DocPage

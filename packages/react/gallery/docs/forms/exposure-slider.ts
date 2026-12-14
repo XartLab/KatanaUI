@@ -28,4 +28,13 @@ export default {
     ['PageUp / PageDown', '十格'],
     ['Home / End', '到最小 / 最大'],
   ],
+  guidance: {
+    aliases: ['Dial', 'Bipolar slider', 'Tape measure'],
+    use: ['调净敞口、仓位偏移、杠杆这类有正有负的量。', '手感想要拨盘。'],
+    avoid: ['只有一侧的量（仓位比例、杠杆、数量占可用）用 ruler-slider。', '要输入精确数字用 number-input。'],
+    a11y: [
+      'role=slider，aria-valuemin / max / now 与 aria-valuetext 齐全。',
+      '键盘 ← → 一格、PageUp / PageDown 十格、Home / End 到两端。',
+    ],
+  },
 } satisfies DocPage

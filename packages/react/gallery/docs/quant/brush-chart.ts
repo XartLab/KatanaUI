@@ -79,4 +79,14 @@ export default {
     ['Home / End', '主图上：第一格 / 最后一格；手柄上：窗口或该端到头尾'],
     ['Esc', '主图上：清掉选中'],
   ],
+  guidance: {
+    aliases: ['Range slider', 'Navigator', 'Zoom brush', 'Context chart'],
+    use: ['回测权益线先看全貌，再拖窗口细看某一段。', '研究时在长序列里框出一段对比。'],
+    avoid: ['多条序列用 series-explorer 或 small-multiples。', '需要表格视图与回撤区时用 equity-curve。'],
+    a11y: [
+      '窗口与两端手柄是 role="slider"，各有读屏名与 aria-valuenow。',
+      '扫读读数行用 aria-live 播报时间与值。',
+      '此图没有表格视图，精确值靠读数行。',
+    ],
+  },
 } satisfies DocPage

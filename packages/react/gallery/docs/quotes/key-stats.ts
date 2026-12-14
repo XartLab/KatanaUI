@@ -33,4 +33,14 @@ export default {
   donts: ['不要在件里格式化数值；由调用方传。', '徽标不要用彩色。'],
   composition: 'KeyStats section\n  h3 标题（›）\n  dl 网格\n    div（dt 标签 › · dd 数值 · 单位 · 徽标）',
   keys: [['Tab / Enter', '给了回调时到标题、标签上、触发']],
+  guidance: {
+    aliases: ['Stat grid', 'Description list', 'Fundamentals', 'Key metrics'],
+    use: [
+      '品种页上市值、市盈率等一屏基本数据。',
+      '指标要点开看详情时给 onSelect。',
+      '数值是字符串或数字时，变了闪一下涨跌色。',
+    ],
+    avoid: ['单个重点指标用 metric-card 或 lcd。', '随时间变化的数用 sparkline 类件。'],
+    a11y: ['用 dl 结构，标签是 dt，数值是 dd，读屏能成对读。', '「›」装饰符号对读屏隐藏。', '没有值读到「—」。'],
+  },
 } satisfies DocPage

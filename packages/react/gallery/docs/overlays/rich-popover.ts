@@ -27,4 +27,10 @@ export default {
     ['Enter / Space', '在触发器上打开'],
     ['Esc', '关闭'],
   ],
+  guidance: {
+    aliases: ['Rich tooltip', 'Info card', 'Preview popover'],
+    use: ['点一个品种代码，弹出名称、一句说明、财报时间和「打开图表」。', '需要一个主动作的轻量卡片。'],
+    avoid: ['只读的悬停预览用 hover-card。', '一句话提示用 tooltip。', '要填表单用 popover 或 dialog。'],
+    a11y: ['基于 Radix Popover：触发器带 aria-expanded，Esc 关闭并回到触发器。', '外链图标的读屏名由 hrefLabel 给。'],
+  },
 } satisfies DocPage

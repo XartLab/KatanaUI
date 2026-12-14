@@ -40,4 +40,25 @@ export default {
     ['Shift + ↑ ↓', '多选时连选'],
     ['Ctrl + A', '多选时全选'],
   ],
+  guidance: {
+    aliases: ['Option list', 'Selection list', 'Listbox', '选项列表'],
+    use: [
+      '一组选项要一直摆在页上、挑了马上驱动下一步：选账户、选布局、选数据源、给分组挑品种。',
+      '账户余额、条数这类数放 trailing（等宽数字），第二行说明放 description。',
+      '选项多时给 maxHeight 让它自己滚，不要把整页撑长。',
+    ],
+    avoid: [
+      '五个以内的单选用 radio-group。',
+      '五到十个、不需要一直看着的用 select。',
+      '选项很多又要搜的用 combobox。',
+      '页面导航用 side-nav。',
+    ],
+    a11y: [
+      'UI SDK 的 Listbox：listbox 角色，项是 option，Tab 只停整个列表一次，里面用方向键走。',
+      '选中读作「已选」，画法上换底色并出对勾，不只靠底色。',
+      '没有项时画空态文字，外层退成 group（listbox 里只许有 option 与分组，空态不能放进去）。',
+      '分组读出组名；禁用的项读作「不可用」并被跳过。',
+      '项里不放可聚焦的子项（按钮、链接），否则违反 listbox 的结构。',
+    ],
+  },
 } satisfies DocPage

@@ -56,4 +56,18 @@ export default {
     ['空格 / Enter（按住）', '开始填充；松开退回；填满触发。长按产生的连发只算第一下'],
     ['Tab', '焦点移走即当作松手'],
   ],
+  guidance: {
+    aliases: ['Press and hold button', 'Hold to confirm', '长按确认', '按住确认'],
+    use: [
+      '全平、全撤、停止策略这类不可撤的动作。',
+      '误触代价高、又不想弹对话框的面板。',
+      '待命的字与 labels.confirmed 叠在同一格（grid-area: 1 / 1），宽度取较宽的那段，填满前后按钮不变宽、邻居不动。',
+    ],
+    avoid: ['可撤销的动作用 Button。', '要先预览内容再确认用 Dialog。'],
+    a11y: [
+      '原生 button，读屏名取按钮文字。',
+      'labels.hint 写进屏外文字并挂在 aria-describedby 上，读屏用户靠它知道要按多久、做什么。',
+      '填满后文字换成 labels.confirmed，按钮上同步更新。',
+    ],
+  },
 } satisfies DocPage

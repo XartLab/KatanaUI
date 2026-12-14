@@ -32,4 +32,18 @@ export default {
   ],
   composition: 'Input',
   keys: [['Tab', '聚焦；聚焦时边框提亮']],
+  guidance: {
+    aliases: ['Text field', 'Input (Salt / Radix)', '文本框'],
+    use: [
+      '填代码、名称、备注这类单行文字。',
+      '放进 Field 里，由 Field 接好标签与错误。',
+      '尺寸 sm（26 高，字 12）与 md（30 高，默认）；旧名 size="default" 等于 md。底、边、聚焦边读 --k-editable-*（4% 白底、8% 白边、聚焦 22% 白边）。',
+    ],
+    avoid: ['只收数字、要步进或单位时用 NumberInput。', '收密钥用 PasswordInput。', '几行以上的文字不是这个件。'],
+    a11y: [
+      '原生 input，读屏名来自关联的 Label（Field 自动接）或自己传的 aria-label。',
+      'aria-invalid 为真时边框变危险色，同时读屏读作「无效」。',
+      '禁用走 disabled 属性；说明与错误通过 aria-describedby 读出。',
+    ],
+  },
 } satisfies DocPage

@@ -42,4 +42,18 @@ export default {
     ['Ctrl+Z / ⌘+Z', '撤销上一次改动'],
     ['Esc', '关菜单；再按清掉选中'],
   ],
+  guidance: {
+    aliases: ['Flow Builder', 'Workflow builder', 'Automation editor', '流程编排', '自动化'],
+    use: [
+      '盘后、告警触发的自动化要人搭：触发 → 动作 / Agent → 条件分路 → 提醒。',
+      '要测试运行时给 onRun / onStop，每步的状态与时间经 run 回给件；时钟经 now 给。',
+      '检查器（改一步的参数）由调用方在 onSelect 里开。',
+    ],
+    avoid: ['自由连线、要摆位置的图用 Whiteboard。', '回看跑过的一次用 TraceWaterfall。'],
+    a11y: [
+      '每步是 aria-pressed 的切换钮，读屏名写种类、名字与测试运行的状态；aria-describedby 写挪与删的键。',
+      '每个「+」的读屏名写它加在哪；模板菜单是真的菜单，Esc 回到「+」。',
+      '加、删、挪、撤销与测试运行的结果在 aria-live 里播报。',
+    ],
+  },
 } satisfies DocPage

@@ -27,4 +27,10 @@ export default {
   ],
   composition: 'DynamicIsland\n  div\n    motion.div（胶囊，role=status）\n      motion.div（内容，key=view）',
   keys: [],
+  guidance: {
+    aliases: ['Notch', 'Pill', 'Live activity', 'Island'],
+    use: ['成交回报、炸板提醒、连接状态这类「看一眼就退」的通知。', '内容大小不同、切换时想要弹性变形的场合。'],
+    avoid: ['要用户处理的事用 toast 或 dialog。', '一条持续显示的状态用 led 或 status-bar。'],
+    a11y: ['胶囊是 role=status、aria-live=polite，读屏名由调用方传。', '内容换了会播报新内容。'],
+  },
 } satisfies DocPage

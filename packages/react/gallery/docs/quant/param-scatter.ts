@@ -82,4 +82,14 @@ export default {
     ['Enter / 空格', '选中当前点'],
     ['Esc', '取消选中'],
   ],
+  guidance: {
+    aliases: ['Parameter sweep', 'Optimization heatmap', 'Strategy Tester optimizer', 'Grid search plot'],
+    use: ['回测参数扫描后找最优一组参数。', '看目标值在参数平面上是尖峰还是平台，判断是否过拟合。'],
+    avoid: ['有时间顺序的轨迹用 connected-scatter。', '点超过几千个先聚合再画。'],
+    a11y: [
+      '图头有「表格视图」。',
+      '点可聚焦，读数区写两个参数与目标值，不只靠颜色。',
+      '最优点用琥珀环加「最优」字标出；无结果的点画空心灰点。',
+    ],
+  },
 } satisfies DocPage

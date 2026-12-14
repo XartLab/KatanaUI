@@ -37,4 +37,18 @@ export default {
     ['Tab', '在各行的按钮间依次移动'],
     ['Enter / Space', '触发聚焦的按钮'],
   ],
+  guidance: {
+    aliases: ['Portfolio trader', 'Forward test window', 'Strategy run table', 'Position monitor'],
+    use: [
+      '前向测试时一眼看每个品种的持仓、盈亏、风险占用与运行状态。',
+      '要暂停某个品种或平掉它，又不想进每个品种各自的页面。',
+    ],
+    avoid: ['回测完看绩效，用 strategy-report。', '要下单，用 order-ticket；这里的按钮只发回调。'],
+    a11y: [
+      '外层是带名字的只读表（role=table），品种是行标题；汇总是 role=group。',
+      '按钮的读屏名带品种（「暂停 DEMO-A」），读屏分得清是哪一行。',
+      '状态是灯加文字，不只靠颜色；暂停行的底色与左条是额外提示。',
+      '按钮是原生 button，Tab 依次到达，Enter 与 Space 触发。',
+    ],
+  },
 } satisfies DocPage

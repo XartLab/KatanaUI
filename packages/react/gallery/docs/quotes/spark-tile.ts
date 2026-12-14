@@ -59,4 +59,15 @@ export default {
   composition:
     'SparkTile = MetricCard variant="tile"\n  ReadoutValue（数值 · RollingText 给了 rollValue 时）\n  迷你线（svg）\n  ChangeText · note',
   keys: [['Enter / Space', '给了 onClick 时触发']],
+  guidance: {
+    aliases: ['Sparkline card', 'KPI tile', 'Stat tile', 'Mini chart'],
+    use: [
+      '盘中监控一排关键指标（延迟、敞口、成交率）。',
+      '回测摘要里并排放几个核心数。',
+      '数值变了闪涨跌色（有 rollValue 时滚轮加闪）；新点追加时线平滑延伸，末点闪一圈光晕。',
+      '加载、空、出错传 loading / emptyText / error：只盖 24px 的线，数值与变化照常；series 里的 null 让线断开。',
+    ],
+    avoid: ['超过 5 个指标改用表格。', '要读历史序列细节时用 metric-card 或 brush-chart。'],
+    a11y: ['迷你线是 role="img" 加读屏名，没有数据时写 —。', '接近阈值要在说明里写字，不只靠边框变色。'],
+  },
 } satisfies DocPage

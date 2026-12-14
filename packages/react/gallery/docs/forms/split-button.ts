@@ -35,4 +35,17 @@ export default {
     ['Alt + ↓', '主按钮上也开菜单（原生拆分按钮的键位）'],
     ['↑ ↓ / Enter / Esc', '菜单里走、选、关（关上后焦点回箭头）'],
   ],
+  guidance: {
+    aliases: ['Split button', 'Menu button with default action', 'Dropdown button', '拆分按钮', '组合按钮'],
+    use: [
+      '一个常用动作加几个同类变体：买入的委托类型、平仓的方式、保存的方式。',
+      '工具条上「记住上次用的」那种分组按钮：菜单里选了谁，调用方把主按钮换成谁。',
+    ],
+    avoid: ['动作之间不是同一类时用 DropdownMenu 或 Toolbar。', '不可撤的主动作用 HoldToConfirm。'],
+    a11y: [
+      '两半是两个原生 button：主按钮读屏名取它的字，箭头那半取 labels.menu，并带 aria-haspopup=menu 与 aria-expanded。',
+      '主按钮带 aria-keyshortcuts=Alt+ArrowDown：焦点在它上面也能开菜单。',
+      '菜单关上后焦点回到箭头那半（Radix 的规矩）。',
+    ],
+  },
 } satisfies DocPage

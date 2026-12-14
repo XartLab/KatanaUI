@@ -26,4 +26,14 @@ export default {
     ['↑ ↓ ← →', '移到上一项或下一项并选中'],
     ['Space', '选中当前项'],
   ],
+  guidance: {
+    aliases: ['Radio buttons (Salt / MUI / Radix)', '单选按钮', '单选组'],
+    use: ['委托类型、买卖方向这类三五个互斥选项，要一眼看全。', '选项带说明文字时，逐行排开。'],
+    avoid: ['选项超过五个换 Select。', '工具条里两三个切换用 ToggleGroup。', '独立的开与关用 Switch 或 Checkbox。'],
+    a11y: [
+      'UI SDK Radio：组 role=radiogroup，每项 role=radio，状态在 aria-checked。',
+      '组的读屏名用 aria-label；每项的名字来自旁边的 Label，没有文字时传 aria-label。',
+      '方向键移动并选中，Tab 只停在选中项上；选中同时有点的形状变化，不只靠颜色。',
+    ],
+  },
 } satisfies DocPage

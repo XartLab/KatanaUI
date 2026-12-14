@@ -22,4 +22,13 @@ export default {
     ['Tab', '聚焦'],
     ['Space / Enter', '翻转'],
   ],
+  guidance: {
+    aliases: ['Animated switch', 'Theme toggle', 'Morph switch', '变形开关'],
+    use: ['实盘 / 模拟、主题、静音这类有仪式感的单个开关。', '开关状态要靠图标一眼认出（icon 变体）。'],
+    avoid: ['设置页成排的开关用 Switch。', '一次性动作不要用开关。'],
+    a11y: [
+      'UI SDK Switch：role=switch，状态在 aria-checked，读屏名取 aria-label（必传）。',
+      '状态同时由圆钮的位置与形状传达，不只靠颜色。',
+    ],
+  },
 } satisfies DocPage

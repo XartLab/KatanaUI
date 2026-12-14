@@ -29,4 +29,14 @@ export default {
   ],
   composition: 'PriceTag\n  span（名字）\n  span（价）\n  span（三角 · 涨跌）',
   keys: [],
+  guidance: {
+    aliases: ['Inline price', 'Ticker chip', 'Quote chip', 'Price label'],
+    use: [
+      '一句话或一行里提到品种，附价格与涨跌。',
+      '新闻、对话正文里的行内引用。',
+      '值传数（last、changePct）与 formatPrice，跟行情行同名；价格变了闪一下涨跌色，约 600ms，同一处 1 秒内最多一次。',
+    ],
+    avoid: ['需要卡片版面用 quote-card。', '只显示盈亏数用 pnl-text。'],
+    a11y: ['外层 aria-label 读成完整的一句，三角符号对读屏隐藏。', '涨跌靠三角与带符号的文字，不只靠颜色。'],
+  },
 } satisfies DocPage

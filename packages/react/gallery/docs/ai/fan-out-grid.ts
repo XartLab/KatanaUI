@@ -37,4 +37,14 @@ export default {
     ['Enter / Space', '钉住或放开这一格的详情'],
     ['Esc', '放开钉住的格'],
   ],
+  guidance: {
+    aliases: ['Fan-out Grid', 'Map step', 'Batch progress', '分发', '批量进度'],
+    use: ['一个 Agent 把一批同样的活（每只票、每篇研报一个）分给很多 worker，要看进度、失败与剩余时间。'],
+    avoid: ['几个 Agent 各干各的用 AgentLanes。', '一个队列的积压用 AgentQueue。'],
+    a11y: [
+      '格子是一个 Tab 停点，方向键走；聚焦的格的详情经 aria-describedby 读出。',
+      '状态计数是 aria-pressed 的开关钮，一次亮一种。',
+      '进度每过一成在 aria-live 里播报一次，不逐格播。',
+    ],
+  },
 } satisfies DocPage

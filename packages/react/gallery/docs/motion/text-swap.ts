@@ -22,4 +22,26 @@ export default {
   ],
   composition: 'TextSwap\n  AnimatePresence\n    motion.span（当前这一句，按 key 换）',
   keys: [],
+  guidance: {
+    aliases: [
+      'fade-through',
+      'shared-axis-x',
+      'shared-axis-y',
+      'shared-axis-z',
+      'short-slide-right',
+      'Phrase cycling',
+      'Rotating text',
+      'Headline ticker',
+    ],
+    use: [
+      '滚动的新闻标题、轮播的提示语。',
+      '切换视图时让标题跟着换：给 index，用 axis-x 表示左右并列的视图。',
+      '一句话里想要硬切的节奏用 word-cut。',
+    ],
+    avoid: ['每秒都在变的数字不要用，用 RollingText。', '句子长短差得多时版面会跳，先把容器宽度定下来。'],
+    a11y: [
+      '外层 aria-live=polite，换句时读屏播报新句；轮播太快会不停播报，interval 别低于 2 秒。',
+      '动效只是辅助，换了什么由文字本身说明。',
+    ],
+  },
 } satisfies DocPage

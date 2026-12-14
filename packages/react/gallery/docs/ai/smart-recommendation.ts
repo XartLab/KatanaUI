@@ -31,4 +31,14 @@ export default {
     ['↑ ↓', '菜单里换一项'],
     ['Esc', '关上菜单'],
   ],
+  guidance: {
+    aliases: ['Smart Recommendation', 'Suggestion card', 'Nudge', '建议卡', '推荐'],
+    use: ['Agent 有一个明显更好的下一步（调止损、换数据源），要人一键采用、可撤销。'],
+    avoid: ['几项差不多时并排给人比（ExperimentCard）。', '高风险动作用 AiApproval。'],
+    a11y: [
+      '标题是带 aria-expanded 的按钮。',
+      '其他选项是菜单里的单选项。',
+      '置信度写成字，格子只是辅助；采用后的结果在 aria-live 里播报。',
+    ],
+  },
 } satisfies DocPage

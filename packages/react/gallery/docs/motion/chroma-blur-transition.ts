@@ -15,4 +15,10 @@ export default {
   donts: ['不要用在盘中行情区。', '不要同时放几个：每个过场件占一个 WebGL 上下文。'],
   composition: 'ChromaBlurTransition\n  div（内容层）\n  canvas（aria-hidden，WebGL）',
   keys: [],
+  guidance: {
+    aliases: ['chroma-blur-transition'],
+    use: ['整页或整块视图的切换：更柔更慢，1 秒出头。'],
+    avoid: ['不要在行情区用。'],
+    a11y: ['画布 aria-hidden，不挡指针。', '过半换内容。'],
+  },
 } satisfies DocPage

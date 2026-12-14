@@ -29,4 +29,17 @@ export default {
   composition:
     'ContinuousCorners（div，原生 corner-shape 或 clip-path）\n  children\n  svg.k-cc-stroke（aria-hidden，描边，stroke > 0 时）',
   keys: [],
+  guidance: {
+    aliases: ['Squircle', 'Superellipse corners', 'Smooth corners', 'vibedesign.tips 004 Continuous corners'],
+    use: [
+      '从外往里定圆角：对话框或卡片 R → 里面的面板、输入、按钮 R − p → 再里面的标签；例：外层 32、内距 16 → 里层 16（tip 004）。',
+      '嵌套时内层不写 radius，自动取 max(0, 外层 R − 外层 padding)；普通子元素用根上的 --k-in-cc-inner-radius。',
+      'n 默认 2^1.25；想更方用 4（squircle），想回到普通圆角用 2。',
+    ],
+    avoid: [
+      '胶囊、圆形、头像不用：保持 round。',
+      '要外投影或外描焦点环的件，别强制 render="path"：clip-path 会把它们裁掉。',
+    ],
+    a11y: ['根是普通 div，不带语义；描边 svg 是 aria-hidden。', '强制颜色模式下描边改用 CanvasText，形状仍在。'],
+  },
 } satisfies DocPage

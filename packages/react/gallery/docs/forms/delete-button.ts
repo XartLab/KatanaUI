@@ -29,4 +29,18 @@ export default {
     ['Esc', '取消并把焦点还给原按钮'],
     ['Tab', '确认与取消之间移动；走出去算取消'],
   ],
+  guidance: {
+    aliases: ['Inline confirm', 'Confirm button', 'Two-step delete', '原地确认'],
+    use: [
+      '删自选、删预警、删模板这类轻量但不可撤的操作。',
+      '列表行内，弹对话框太重。',
+      '展开是浮层：原位只占 30 × 30，确认 / 取消从右往左长到 86 宽、盖在左邻居上（不透明的浮层底），邻居不动。',
+    ],
+    avoid: ['影响全局或资金的动作用 HoldToConfirm。', '确认前需要看详情用 Dialog。'],
+    a11y: [
+      '静止时是图标按钮，读屏名取 label，aria-expanded 表示是否已展开。',
+      '展开后的「确认」「取消」各是带读屏名的按钮（labels.confirm、labels.cancel）。',
+      '屏外有 aria-live=polite 的 role=status 区，播报展开与完成。',
+    ],
+  },
 } satisfies DocPage

@@ -24,4 +24,10 @@ export default {
   donts: ['不要用在正文：字距与大小在变，正文阅读会被打断。'],
   composition: 'KineticTypeScroll\n  div\n    span.sr-only\n    motion.span（一个词，aria-hidden）',
   keys: [],
+  guidance: {
+    aliases: ['kinetic-type-scroll', 'Scroll typography', 'Variable font scroll'],
+    use: ['标题与分段大字随滚动「呼吸」。', '用可变字体时给 weightRange，波峰处变粗。'],
+    avoid: ['正文不要用，字距与大小在变会打断阅读。'],
+    a11y: ['整句在 sr-only，逐词 aria-hidden。', '最暗时仍有 45% 的不透明度，句子不会消失。'],
+  },
 } satisfies DocPage

@@ -42,4 +42,30 @@ export default {
     ['Tab', '走过周期切换与三个仪表；聚焦的仪表出读数'],
     ['← / →', '在周期之间移动焦点，Enter / 空格选中'],
   ],
+  guidance: {
+    aliases: [
+      'Technical analysis widget',
+      'Technicals gauges',
+      'Rating summary',
+      'Oscillators / Summary / Moving averages',
+    ],
+    use: [
+      '侧栏、报价头下面要一眼看三组评级（摆动指标、汇总、均线）的地方；要明细表与枢轴点用 technical-rating。',
+      '周期由调用方给（1m、5m、15m、1h、4h、1D、1W、1M 这类），切周期后调用方换一组新的分数与个数传进来。',
+      '汇总默认放中间、宽 1.35 倍；顺序照 TradingView：左摆动指标、中汇总、右均线。',
+      '读数（分数）只在悬停或聚焦时出现，盖在仪表名那一行上，不挤动版面；平时只看档位词与个数。',
+      '容器窄于 320px 时汇总独占一行、两个小仪表并排在下，侧栏放得下。',
+    ],
+    avoid: [
+      '只有一个分数用 rating-gauge。',
+      '只写评级文字用 rating-text。',
+      '不要拿 TradingView 蓝或橙色给仪表上色：两端是涨跌色，中段中性灰。',
+    ],
+    a11y: [
+      '每个仪表是 role=meter、tabindex=0：读屏名取 label，aria-valuetext 是「档位, 分数; 卖出 n, 中性 n, 买入 n」整句。',
+      '浮出的读数胶囊 aria-hidden，内容与 aria-valuetext 相同，不重复读。',
+      '周期切换是分段控件（ToggleGroup），读屏名取 labels.timeframe，方向键在周期间移动。',
+      '偏卖偏买不只靠颜色：档位词与卖出 / 买入个数都是文字。',
+    ],
+  },
 } satisfies DocPage

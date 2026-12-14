@@ -44,4 +44,18 @@ export default {
     ['→ / ←', '开、关二级菜单'],
     ['Esc', '只关最里面一层；再按关整个菜单'],
   ],
+  guidance: {
+    aliases: ['Right-click menu', 'Shortcut menu', 'Popup menu', 'Contextual menu'],
+    use: [
+      '图表、行等区域上的二级动作。',
+      '给高级用户的快捷入口。',
+      '二级菜单的悬停时间与安全三角同 dropdown-menu 一份（menu-parts 共用）。',
+    ],
+    avoid: ['唯一入口不要放右键里，同样的动作要有按钮。', '项很多用 command。', '按钮触发用 dropdown-menu。'],
+    a11y: [
+      'Radix 菜单：role=menu，项同下拉菜单。',
+      '可由菜单键或 Shift+F10 在焦点处打开。',
+      '关闭后焦点回到打开前的位置。',
+    ],
+  },
 } satisfies DocPage

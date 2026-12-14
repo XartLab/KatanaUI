@@ -15,4 +15,13 @@ export default {
   donts: ['不要放进交易主界面：它是插画式交互，不是数据容器。', '卡里不要放要点的东西：卡合着时 aria-hidden。'],
   composition: 'FolderReveal\n  div（透视）\n    svg（后板）\n    div aria-hidden（卡）\n    button（前盖）',
   keys: [],
+  guidance: {
+    aliases: ['Folder', 'File stack', 'Reveal'],
+    use: ['首页、营销页里「一组东西收在一起」的示意。'],
+    avoid: ['交易主界面：它是插画式交互。', '卡里要放可点的东西。'],
+    a11y: [
+      '前盖是 button，带 aria-expanded，名字取自 label；Enter 或 Space 开合（trigger=hover 时聚焦即开）。',
+      '卡合着时 aria-hidden。',
+    ],
+  },
 } satisfies DocPage

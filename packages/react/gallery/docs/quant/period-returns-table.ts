@@ -65,4 +65,14 @@ export default {
     ['方向键', '在格间走'],
     ['Home / End', '到行首 / 行尾'],
   ],
+  guidance: {
+    aliases: ['Monthly returns table', 'Returns heatmap', 'Calendar returns', 'Period analysis'],
+    use: ['看策略各年各月的收益分布与季节性。', '切季、切周看收益是否集中在个别周期。'],
+    avoid: ['按日看收益的月历格用 calendar-heatmap。', '收益样本要给小数收益与毫秒时刻，别传已经按月汇总的数。'],
+    a11y: [
+      '用 table 语义，列头与行头可被读屏关联；每格仍写数字。',
+      '周视图格子窄只留颜色，数字在读数区与 title 里；格可聚焦，方向键走。',
+      '颜色是辅助：涨跌也写正负号（由 formatPercent 定）。',
+    ],
+  },
 } satisfies DocPage

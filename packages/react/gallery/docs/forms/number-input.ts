@@ -30,4 +30,19 @@ export default {
     ['Esc', '放弃正在打的字'],
     ['拖动', '按住左右拖：向右变大；Shift 粗调、Alt 精调'],
   ],
+  guidance: {
+    aliases: ['Number field', 'NumberInput (Salt / MUI)', 'Spinbutton', '价格 / 数量输入'],
+    use: [
+      '下单面板的价格、数量、止损价。',
+      '带单位的参数（%、手、点），要按住拖动微调。',
+      '需要「+10%」「*2」这类算式输入。',
+    ],
+    avoid: ['固定几档的选择用 Select 或 ToggleGroup。', '要看分布再选区间用 RangeHistogramSlider。'],
+    a11y: [
+      '输入框 role=spinbutton，带 aria-valuenow / min / max。',
+      '有单位时 aria-valuetext 读「数值 单位」。',
+      '读屏名取 label 属性；框内标签只是视觉，aria-hidden。',
+      '错误或算式写错时 aria-invalid 为真。',
+    ],
+  },
 } satisfies DocPage
