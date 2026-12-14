@@ -163,6 +163,17 @@ const checkSteps = [
       ]
     : []),
   { label: '受影响的单测', cmd: 'pnpm', args: ['exec', 'vp', 'test', 'run', '--changed', base, '--passWithNoTests'] },
+  // 架构棘轮读源码文本、不经 import 图，vitest --changed 挑不到它；改了源码就单跑（约 0.3 秒，#461）。
+  ...(changed.some((f) => /^src\//.test(f) || f.startsWith('scripts/arch-'))
+    ? [
+        {
+          label: '架构棘轮（分层 · props · 外观布尔 · 相似件）',
+          cmd: process.execPath,
+          args: ['scripts/arch-ratchet.mjs'],
+          hint: '复杂件的细项收进分组对象，外观布尔改 variant，长得一样的件合成一个；规则见 scripts/arch-ratchet.mjs 文件头。',
+        },
+      ]
+    : []),
 ]
 // 组件级截图（Vitest 浏览器模式 + pixelgate，browser/*.browser.test.tsx）：直接在浏览器里渲染件，不构建整站。
 // 不用 vitest --changed：演示文件从 src/index 这类桶引件，桶一动所有截图都算「相关」。按件名挑：改动的件与（传递）引用它的件。

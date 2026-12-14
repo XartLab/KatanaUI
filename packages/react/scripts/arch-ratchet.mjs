@@ -1,11 +1,15 @@
 // SPDX-License-Identifier: MIT
 // 架构棘轮（#461 M2，取法 ELY NSH UI 的分层与相似度合并、PRD §6 §11）：四类违规逐项计数，跟 arch-baseline.json 比，只许少、不许多。
-//   layer    低层引高层：L0 lib → L1 primitives、layout → L2 katana、motion、patterns → L3 quotes、quant、cn、ai、blocks → L4 a2ui、labs、出口桶
-//   props    组件自有 props 超过 8 个（复杂件把细项收进分组对象：columns、format、labels、slots……）；记的是个数，只许减少
-//   bool     用布尔值管外观（bare、fill、grid……）：外观走 variant 枚举；行为类布尔（disabled、open、loop……）在 BEHAVIOR 里，不算
-//   similar  两个件的渲染树指纹（JSX 标签三连片 + 标签上的属性名）Jaccard ≥ 0.45（NSH 用 80% 量渲染树，指标不同；0.45 以上实看都是同一类件）：多半该合成同一个件的 variant，原名做别名
-// 新件不在基线里，四类都必须是 0。
-// 用法：node scripts/arch-ratchet.mjs           打印比基线多 / 少的
+//   layer    低层引高层：L0 lib、theme、fonts、src 根下的工具文件 → L1 primitives、layout → L2 katana、motion、patterns
+//            → L3 quotes、quant、cn、ai、blocks、scenarios → L4 a2ui、labs、出口桶 src/index.ts。import type 与动态 import() 也算。
+//   props    件的 props 表（props.generated.json，含透传的 children、asChild 这类）超过 8 项；复杂件把细项收进分组对象（columns、format、labels、slots……）
+//   bool     用布尔值管外观（bare、fill、show*/hide*……）：外观走 variant 枚举；行为类布尔见 BEHAVIOR
+//   similar  两个件的渲染树指纹（JSX 标签三连片 + 「标签@属性名」）Jaccard ≥ 0.45：多半该合成同一个件的 variant，原名做别名。
+//            NSH 用 80% 量渲染树结构，指标不同；全库最高一对 0.72，0.45 以上的人工看过都是同一类件
+// a2ui（跟着 A2UI 协议的包装层）与 labs（实验件）不进 props、bool、similar，分层照查。新件不在基线里，四类都必须是 0。
+// 例外：确属不同的件、确属行为的布尔，在 arch-baseline.json 的 allow 里登记 { kind, key, why }，why 不能空，审查时看。
+// 件改名或移动：同一个 PR 里把基线里的旧 key 原样改成新 key，数不变。除这两种外基线不手改。
+// 用法：node scripts/arch-ratchet.mjs           打印比基线多 / 少的，多了退出 1
 //       node scripts/arch-ratchet.mjs --lower   把基线降到当前（只降不升）
 import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, normalize, relative, sep } from 'node:path'
@@ -32,9 +36,13 @@ export const LAYERS = {
   scenarios: 3,
   a2ui: 4,
   labs: 4,
-  '': 4,
 }
+/** src 根下的文件：出口桶在最上层，其余（tokens-json.ts 这类工具）在最底层。 */
+const ROOT_FILES = { 'index.ts': 4 }
+/** 不进 props / bool / similar：a2ui 是给 Agent 用的包装层（属性跟着 A2UI 协议走），labs 是实验件。 */
+const EXEMPT = ['src/a2ui/', 'src/labs/']
 export const MAX_PROPS = 8
+/** 行为类布尔：管状态与交互，不管长相。要加新的就加在这里，PR 里说明为什么是行为。default/allow/auto/enable/disable/is 开头的整类算行为（受控配对、开关能力、状态）；show/hide 开头的算外观。 */
 export const BEHAVIOR = new Set([
   'disabled',
   'open',
@@ -47,7 +55,6 @@ export const BEHAVIOR = new Set([
   'modal',
   'selected',
   'active',
-  'autoFocus',
   'invalid',
   'busy',
   'paused',
@@ -56,14 +63,15 @@ export const BEHAVIOR = new Set([
   'expanded',
   'live',
   'multiple',
+  'pressed',
   'forceMount',
   'loop',
+  'once',
   'closeOnScroll',
   'pauseOnHover',
   'collapsible',
   'collapsed',
   'interactive',
-  'reverse',
   'clearable',
   'searchable',
   'sortable',
@@ -72,14 +80,26 @@ export const BEHAVIOR = new Set([
   'dismissible',
   'editable',
   'virtualize',
-  'trigger',
+  'focusable',
+  'selectable',
+  'keepOpen',
+  'avoidCollisions',
+  'hideWhenDetached',
+  'sortRemovable',
+  'collapseWhenDone',
 ])
 export const SIMILAR = 0.45
+/** 标签太少的件（几行的包装）指纹没有意义，不比。 */
 const MIN_TAGS = 10
 
+/** 文件（或目录，如 '../lib' 指向的 src/lib）的层；没登记的顶层目录直接报错，逼新目录先定层。 */
 export const layerOf = (rel) => {
   const parts = rel.split('/')
-  return parts.length > 2 ? (LAYERS[parts[1]] ?? 3) : LAYERS['']
+  if (parts.length === 2 && !/\.\w+$/.test(parts[1])) parts.push('index.ts')
+  if (parts.length === 2) return ROOT_FILES[parts[1]] ?? 0
+  const layer = LAYERS[parts[1]]
+  if (layer === undefined) throw new Error(`src/${parts[1]}/ 没在 arch-ratchet.mjs 的 LAYERS 里登记层`)
+  return layer
 }
 
 function walk(dir, out = []) {
@@ -92,10 +112,13 @@ function walk(dir, out = []) {
 }
 const rel = (p) => relative(ROOT, p).split(sep).join('/')
 
+const stripComments = (text) => text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '')
+
+/** 低层引高层的次数：静态 import / export … from / import type / 动态 import() 都算（类型耦合也是往上依赖）。 */
 export function layerViolations(file, text) {
   const from = layerOf(file)
   let n = 0
-  for (const m of text.matchAll(/(?:from|import)\s*['"](\.{1,2}\/[^'"]+)['"]/g)) {
+  for (const m of stripComments(text).matchAll(/(?:\bfrom\s*|\bimport\s*\(?\s*)['"](\.{1,2}\/[^'"]+)['"]/g)) {
     const target = normalize(join(dirname(file), m[1]))
       .split(sep)
       .join('/')
@@ -105,19 +128,42 @@ export function layerViolations(file, text) {
 }
 
 export function isAppearanceBool(prop) {
-  const t = prop.type.replace(/\s/g, '')
-  if (!['boolean', 'true', 'false', 'boolean|undefined'].includes(t)) return false
-  return !BEHAVIOR.has(prop.name) && !/^(default|allow|auto|enable|disable|on)[A-Z]/.test(prop.name)
+  const parts = prop.type
+    .split('|')
+    .map((s) => s.trim())
+    .filter((s) => s !== 'undefined' && s !== 'null')
+  if (!parts.length || !parts.every((s) => ['boolean', 'true', 'false'].includes(s))) return false
+  return !BEHAVIOR.has(prop.name) && !/^(default|allow|auto|enable|disable|is)[A-Z]/.test(prop.name)
 }
 
-/** 渲染树的指纹：JSX 标签按出现顺序，三个一组成片，加上各标签带的属性名。 */
+/** JSX 开标签：`<` 前一个非空字符是词字符、`)`、`]` 的是泛型或比较（useState<string>、a < b），不算。 */
+function jsxTags(text) {
+  const out = []
+  for (const m of text.matchAll(/<([A-Za-z][\w.]*)/g)) {
+    const before = text.slice(0, m.index).trimEnd().at(-1)
+    if (before && /[\w)\]]/.test(before)) continue
+    let i = m.index + m[0].length
+    let depth = 0
+    let attrs = ''
+    for (; i < text.length; i++) {
+      const c = text[i]
+      if (c === '{') depth++
+      else if (c === '}') depth--
+      else if (depth === 0 && c === '>') break
+      if (depth === 0) attrs += c
+    }
+    out.push({ tag: m[1], attrs: [...attrs.matchAll(/(?:^|\s)([a-zA-Z][\w-]*)=/g)].map((a) => a[1]) })
+  }
+  return out
+}
+
+/** 渲染树的指纹：JSX 标签按出现顺序三个一组成片，加上「标签@属性名」。按文件算（一个文件多个导出件时合在一起）。 */
 export function shingles(text) {
-  const tags = [...text.matchAll(/<([A-Za-z][\w.]*)((?:\s+[\w-]+(?==))*)/g)].map((m) => m[1])
+  const tags = jsxTags(text)
   if (tags.length < MIN_TAGS) return null
   const set = new Set()
-  for (let i = 0; i + 2 < tags.length; i++) set.add(`${tags[i]}>${tags[i + 1]}>${tags[i + 2]}`)
-  for (const m of text.matchAll(/<([A-Za-z][\w.]*)\s([^<>]*?)\/?>/g))
-    for (const a of m[2].matchAll(/(?:^|\s)([a-zA-Z][\w-]*)=/g)) set.add(`${m[1]}@${a[1]}`)
+  for (let i = 0; i + 2 < tags.length; i++) set.add(`${tags[i].tag}>${tags[i + 1].tag}>${tags[i + 2].tag}`)
+  for (const { tag, attrs } of tags) for (const a of attrs) set.add(`${tag}@${a}`)
   return set
 }
 export function jaccard(a, b) {
@@ -136,7 +182,7 @@ export function scan() {
     const text = readFileSync(path, 'utf8')
     const v = layerViolations(f, text)
     if (v) out.layer[f] = v
-    if (f.endsWith('.tsx') && !f.startsWith('src/a2ui/') && !f.startsWith('src/labs/')) {
+    if (f.endsWith('.tsx') && !EXEMPT.some((d) => f.startsWith(d))) {
       const s = shingles(text)
       if (s) prints.push({ file: f, set: s })
     }
@@ -145,12 +191,13 @@ export function scan() {
     for (let j = i + 1; j < prints.length; j++) {
       const a = prints[i]
       const b = prints[j]
+      // Jaccard 不超过 小集合 / 大集合，先用它剪掉大多数对
       if (Math.min(a.set.size, b.set.size) / Math.max(a.set.size, b.set.size) < SIMILAR) continue
-      if (jaccard(a.set, b.set) >= SIMILAR) out.similar[`${a.file} ~ ${b.file}`] = 1
+      if (jaccard(a.set, b.set) >= SIMILAR) out.similar[[a.file, b.file].toSorted().join(' ~ ')] = 1
     }
   const exports = JSON.parse(readFileSync(join(ROOT, 'gallery/props.generated.json'), 'utf8')).exports
   for (const [name, e] of Object.entries(exports)) {
-    if (e.kind !== 'component' || e.source.startsWith('src/a2ui/')) continue
+    if (e.kind !== 'component' || EXEMPT.some((d) => e.source.startsWith(d))) continue
     if (e.props.length > MAX_PROPS) out.props[name] = e.props.length
     const bools = e.props.filter(isAppearanceBool).length
     if (bools) out.bool[name] = bools
@@ -160,13 +207,23 @@ export function scan() {
 
 export const readBaseline = () => JSON.parse(readFileSync(BASELINE_PATH, 'utf8'))
 
+/** 登记过的例外（基线之外，审查看）：{ kind, key, why }，why 不能空。 */
+export function allowed(base) {
+  const list = base.allow ?? []
+  for (const a of list)
+    if (!a.why?.trim()) throw new Error(`arch-baseline.json 的 allow 里 ${a.kind} ${a.key} 没写原因`)
+  return new Set(list.map((a) => `${a.kind} ${a.key}`))
+}
+
 export function compare(now, base) {
+  const ok = allowed(base)
   const over = []
   const under = []
   for (const kind of KINDS) {
     const b = base[kind] ?? {}
     const n = now[kind] ?? {}
-    for (const [k, v] of Object.entries(n)) if (v > (b[k] ?? 0)) over.push({ kind, key: k, n: v, base: b[k] ?? 0 })
+    for (const [k, v] of Object.entries(n))
+      if (v > (b[k] ?? 0) && !ok.has(`${kind} ${k}`)) over.push({ kind, key: k, n: v, base: b[k] ?? 0 })
     for (const [k, v] of Object.entries(b)) if ((n[k] ?? 0) < v) under.push({ kind, key: k, n: n[k] ?? 0, base: v })
   }
   return { over, under }
@@ -174,8 +231,8 @@ export function compare(now, base) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const now = scan()
-  if (process.argv.includes('--lower') || process.argv.includes('--init')) {
-    const base = process.argv.includes('--init') ? now : readBaseline()
+  if (process.argv.includes('--lower')) {
+    const base = readBaseline()
     const next = Object.fromEntries(
       KINDS.map((kind) => [
         kind,
@@ -187,6 +244,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
         ),
       ]),
     )
+    if (base.allow?.length) next.allow = base.allow
     writeFileSync(BASELINE_PATH, `${JSON.stringify(next, null, 2)}\n`)
   }
   const { over, under } = compare(now, readBaseline())

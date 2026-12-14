@@ -5,7 +5,7 @@ export declare function layerViolations(file: string, text: string): number
 export declare function isAppearanceBool(prop: { name: string; type: string }): boolean
 export declare function shingles(text: string): Set<string> | null
 export declare function jaccard(a: Set<string>, b: Set<string>): number
-type Counts = Record<string, Record<string, number>>
+type Counts = Record<string, Record<string, number>> & { allow?: { kind: string; key: string; why: string }[] }
 export declare function scan(): Counts
 export declare function readBaseline(): Counts
 export declare function compare(
@@ -15,3 +15,4 @@ export declare function compare(
   over: { kind: string; key: string; n: number; base: number }[]
   under: { kind: string; key: string; n: number; base: number }[]
 }
+export declare const BASELINE_PATH: string
