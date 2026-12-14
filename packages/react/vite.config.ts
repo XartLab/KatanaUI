@@ -91,8 +91,8 @@ export default defineConfig({
       'docs-check': {
         command: [
           'node scripts/ui-coverage.mjs --check',
-          'node scripts/docs-props.mjs --check',
-          'node scripts/ds-build.mjs --check',
+          'node scripts/docs-props.mjs',
+          'node scripts/ds-build.mjs --dry',
         ],
       },
     },

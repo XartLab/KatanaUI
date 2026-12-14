@@ -8,6 +8,7 @@
 //                          每个页一个件，自有件（katana/）与量化件（quant/）都在里面，不再另写一份
 // 格式见 design-pipeline `skill/references/design-system-package.md`（2026-11-14 读，0.15.0-beta.1）。
 // 用法：node scripts/ds-build.mjs            重新生成
+//       node scripts/ds-build.mjs --dry      只生成不写盘，查能不能生成（docs-check 跑它；PR 不提交 design-system/，发版时统一生成，#461）
 //       node scripts/ds-build.mjs --check    只比对：生成的与已提交的不一样就退出 1（pnpm lint:ds 先跑它）
 import { createRequire } from 'node:module'
 import { mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
@@ -150,7 +151,9 @@ function write(dir, files) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const files = await generate()
-  if (process.argv.includes('--check')) {
+  if (process.argv.includes('--dry')) {
+    console.log(`design-system/ 能生成（${files.size} 个文件，没写盘；发版时跑 ds:build 提交，#461）`)
+  } else if (process.argv.includes('--check')) {
     const stale = []
     const existing = listFiles(target)
     for (const [path, content] of files) {

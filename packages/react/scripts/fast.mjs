@@ -131,6 +131,9 @@ if (changed.length === 0) {
   process.exit(0)
 }
 process.stdout.write(`改动 ${changed.length} 个文件\n`)
+// 属性表是生成物、不提交（#461）：改了源码就先重生成，后面的单测与类型检查读到的是新的。
+if (changed.some((f) => /^src\/.*\.tsx?$/.test(f) && !/\.test\.tsx?$/.test(f)))
+  run('属性表（props.generated.json）', process.execPath, ['scripts/docs-props.mjs'])
 
 // 删掉的文件（含改名的旧名）不交给 lint：文件不在了。它的影响由类型检查和单测去查。
 const lintable = changed.filter(

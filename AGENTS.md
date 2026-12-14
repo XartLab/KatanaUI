@@ -32,7 +32,7 @@ KatanaUI 是设计系统的**源头仓库**（2026-11-14 用户定，#2）：tok
 - **视觉回归（pixelgate，自研）**：改了视觉相关的件，汇报里附 `pnpm vr:fast` 的 changed 列表与 report 路径（`.pixelgate/report/index.html`），改了令牌 / theme 样式 / lib / primitives 这类共用层再跑一次全量 `pnpm vr`；预期的变化用 `pnpm vr:approve` 收为新基线并随代码提交。新组件要配组件截图，测试名等于文件名（lcd.tsx → 'lcd'），否则快速模式认不出、只能退回整页。云会话沙箱先跑 `out="$(bash .claude/skills/verify-katanaui/scripts/pw-setup.sh)" && eval "$out"` 装 chromium-1194。
 - 语法直接写最新的：tsconfig target/lib 都是 ESNext，`Object.groupBy`、`toSorted/findLast`、`using`、`Promise.withResolvers` 等直接用，不写兼容垫片。做对话框、浮层、进出场、滚动、表单、布局这类件时，可用 `npx -y modern-web-guidance@latest search "<要做的事>"` / `retrieve <guide-id>` 查平台原生写法（popover、dialog、View Transitions、field-sizing 等），交付前可跑 `npx -y modern-web-guidance@latest legacy-scan src`。
 
-**并行派发**（2026-11-18，G1–G6 一轮用了约 7 小时的教训）：这台机器 2 核 7G，同时最多 2 个 worker；worker 只跑 `pnpm fast`，不跑全量 e2e / vr。并行批次里 worker 不提交生成物（registry.json、props.generated.json、design-system/**、a2ui v1.json、tokens.css），合并后统一重新生成；单独一张、不与别的 PR 并行改同一批生成物的 PR 照常提交（一致性检查要求）。按文件边界切批，共享的 tokens.json、ui.css、index.ts 由编排者在合并时一次改；文档页一页一个文件（`gallery/docs/<分组>/<id>.ts`，#461），并行加页不冲突；批次间先约定好新 token 名。
+**并行派发**（2026-11-18，G1–G6 一轮用了约 7 小时的教训）：这台机器 2 核 7G，同时最多 2 个 worker；worker 只跑 `pnpm fast`，不跑全量 e2e / vr。生成物不进 PR（#461）：`registry.json`、`gallery/props.generated.json`、`gallery/docs/index.generated.ts` 不提交，prepare 与 fast 自己生成；`design-system/**` 照旧提交，但只在发版时用 `pnpm ds:build` 统一生成，PR 里的 docs-check 只查能不能生成（`ds-build --dry`）。a2ui v1.json、tokens.css 仍随改动提交。按文件边界切批，共享的 tokens.json、ui.css、index.ts 由编排者在合并时一次改；文档页一页一个文件：页数据与「怎么用」在 `gallery/docs/<分组>/<id>.ts`，预览在同目录的 `<id>.demo.tsx`（#461），并行加件不冲突；批次间先约定好新 token 名。
 几个会话共用一台机器时（2026-12-13）：每个会话的 e2e 各设一个 `E2E_PORT`（默认 5331 被占时 playwright 起不来）；派活前先 `gh api 'repos/XartLab/KatanaUI/pulls?state=all&per_page=20'` 看有没有别的会话已经在做同一张票（当天模块 2、#211、#272 都被两个会话各做了一遍）。
 
 ## 界面与动效
@@ -70,7 +70,7 @@ KatanaUI 是设计系统的**源头仓库**（2026-11-14 用户定，#2）：tok
 
 ## 发版
 
-还没有 npm（仓库私有，见 #2「发布与消费」）。发版就是在 main 上打标签 `vX.Y.Z`，同时改 `packages/*/package.json` 的 version；
+还没有 npm（仓库私有，见 #2「发布与消费」）。发版就是在 main 上打标签 `vX.Y.Z`，同时改 `packages/*/package.json` 的 version，打标签前跑 `pnpm ds:build` 把 `design-system/` 生成好随发版提交（#461）；
 消费方写 `git+https://github.com/XartLab/KatanaUI.git#vX.Y.Z&path:packages/react`。破坏性改动在 PR 正文写清怎么改。
 
 **更新日志**（2026-12-11，#398，照 Vela）：用户看得到的改动在同一个 PR 里写进根目录 `CHANGELOG.md` 的 `[Unreleased]`；发过的版本那一段不再改，发版时把 `[Unreleased]` 改成版本号。写给用组件库的人看：能多做什么、哪里变了、要不要改调用，破坏性改动写「Breaking：改了什么、怎么改」；内部重构、测试、CI 不写。
