@@ -1,0 +1,17 @@
+// SPDX-License-Identifier: MIT
+export declare const KINDS: readonly string[]
+export declare function layerOf(rel: string): number
+export declare function layerViolations(file: string, text: string): number
+export declare function isAppearanceBool(prop: { name: string; type: string }): boolean
+export declare function shingles(text: string): Set<string> | null
+export declare function jaccard(a: Set<string>, b: Set<string>): number
+type Counts = Record<string, Record<string, number>>
+export declare function scan(): Counts
+export declare function readBaseline(): Counts
+export declare function compare(
+  now: Counts,
+  base: Counts,
+): {
+  over: { kind: string; key: string; n: number; base: number }[]
+  under: { kind: string; key: string; n: number; base: number }[]
+}
