@@ -9,6 +9,9 @@
 
 ### Added
 
+- **图纸原语（#460）：`SheetFrame`、`Dimension`、`Leader` / `Leaders`、`ScaleBar`、`HatchFill`，从根出口出。** `SheetFrame` 是页面级外框：四角对位标记、正文槽、底边标题栏（标题、副标题，图号 / 页码 / 文件号这类字段由你传名字与值，`sheetNumber(2, 3)` 写「02 / 03」），`variant` 三种、`size` 三档。后四件画在你自己的 `<svg>` 坐标系里（图表或图纸都行）：`Dimension` 尺寸线，读数量宽后把线截断、放不下时挪到线外；`Leaders` 一组引线，标签按纯函数 `layoutLeaders(items, bounds)` 排开，互不重叠、不出界，放不下的不画；`ScaleBar` 按「每单位像素」画分段比例尺；`HatchFill` 把任意形状填成剖面线（节奏同 `--hatch`）。读数一律等宽 tabular，缺值画「—」，包里不带文案。
+- **`DataGrid` 作废行。** 新加 `isVoided(row)`：为真的行整行降灰、字划线，行上带 `data-voided`，读屏在行首读 `labels.voided`（宿主传「已作废」，默认 Voided）。只改样子，照样能选、能点、能排序；不传时不变。
+
 - **A 股选股。** `MiniKline` 与 `MiniKCardGrid` 共用 MA5/10/20、成交量柱和命中日标记。`FormulaPanel` 支持按组和名称搜索，`FormulaConditions` 可单独展示实际值、比较符、阈值和通过、失败、缺数三种结果。
 - **A 股复盘。** `LimitUpSealChart` 逐股展示折叠午休的封板时段。`ThemeCard` 可传首板与炸板家数，悬停或聚焦成员可读详情。`TurnoverForecast` 可传 `series` 拖动回看预测与昨日基准，省略时沿用原外推算法。
 - **梯队与跌停状态。** `LimitLadder` 的 `history.firstBoard` 传首板家数，`history.completeness` 传 0–1 比例。`direction="down"` 配 `DownLadderLabels` 展示连跌层级和 `ladderDownSummary` 汇总。`LimitStatus` 支持连续跌停、翘板和止跌。

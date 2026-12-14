@@ -145,6 +145,11 @@ export type DataGridProps<Row extends object> = {
    * 正开着的那一行（左边一道强调色）。
    */
   isOpened?: (row: Row) => boolean
+  /**
+   * Whether a row is voided (suspended, delisted, cancelled): the whole row is struck through and grayed, carries data-voided, and screen readers read labels.voided before it.
+   * 作废的行（停牌、退市、已撤销）：整行划掉并降灰，行上打 data-voided，读屏在行首读出 labels.voided。只改样子，照样能选、能点、能排序。
+   */
+  isVoided?: (row: Row) => boolean
   /** Extra class name for a row. */
   rowClass?: (row: Row) => string | undefined
   /**

@@ -83,6 +83,7 @@
 | [RatingPanel 技术评级三联](rating-panel.md) | `drive rating-panel` | 点周期与 ← / → + Enter 切周期、悬停与 Tab 聚焦出读数 |
 | [SymbolNote 品种备注](symbol-note.md) | `drive symbol-note` | 悬停预览、点击与 Enter 钉住、编辑后保存、存空就是删除、Esc 收起与放弃草稿 |
 | [SeasonalChart 季节性图](seasonal-chart.md) | `drive seasonal-chart` | 键盘读数（← / PageUp / End / Esc）、图例开关、表格视图、受控隐藏与最后一年关不掉、窄面板的布局 |
+| [图纸原语与作废行（#460）](sheet-primitives.md) | 还没有流程（`shot` 加手量） | 图纸外框与标题栏、尺寸线截断与挪到线外、引线避让与藏起、比例尺刻度字、斜线填充；DataGrid 作废行的划线、降灰与读屏名 |
 
 ## 待补
 

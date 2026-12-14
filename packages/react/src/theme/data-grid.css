@@ -158,6 +158,20 @@
 .k-grid-row.is-opened .k-grid-cell.is-fixed-first {
   box-shadow: inset 2px 0 0 var(--k-content-primary-foreground);
 }
+/* 作废行（isVoided，#460）：整行降到次级字色并划掉。格子里自带颜色的读数（涨跌、标签）一起降灰，不再表态；
+   划线用 text-decoration，跟着字走、不穿过格间空白，颜色同字色。选中、悬停、打开的底色与左线照常叠加。 */
+.k-grid-row[data-voided] {
+  color: var(--k-content-secondary-foreground);
+}
+.k-grid-row[data-voided] .k-grid-cell,
+.k-grid-row[data-voided] .k-grid-cell * {
+  color: var(--k-content-secondary-foreground);
+}
+.k-grid-row[data-voided] .k-grid-cell {
+  text-decoration-line: line-through;
+  text-decoration-thickness: 1px;
+  text-decoration-color: currentColor;
+}
 .k-grid-body:focus-visible .k-grid-row.is-cursor {
   outline: 1px solid var(--k-separable-bold-borderColor);
   outline-offset: -1px;

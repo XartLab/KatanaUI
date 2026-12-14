@@ -415,6 +415,7 @@ import { FX2A_DEMOS } from './pages/motion-effects-fx2a.tsx'
 import { FX2B_DEMOS } from './pages/motion-effects-fx2b.tsx'
 import { FX3A_DEMOS } from './pages/motion-effects-fx3a.tsx'
 import { FX3B_DEMOS } from './pages/motion-effects-fx3b.tsx'
+import { SHEET_DEMOS } from './pages/sheet-primitives.tsx'
 
 import { RuleBuilderDemo } from './pages/rule-builder.tsx'
 
@@ -693,6 +694,7 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
   ...FX2B_DEMOS,
   ...FX3A_DEMOS,
   ...FX3B_DEMOS,
+  ...SHEET_DEMOS,
   'cursor-image-trail': CursorImageTrailDemo,
   'drawing-cursor': DrawingCursorDemo,
   'emboss-surface': EmbossSurfaceDemo,
