@@ -33,6 +33,7 @@
 
 ### Changed
 
+- **封板时间轴与题材成员只占一个 Tab 站。** `LimitUpSealChart` 的行、`ThemeCard` 不可点的成员行改成方向键走行（↑ ↓、Home / End），Tab 直接离开；以前每一行一个 Tab 站，八十只涨停就要按八十次。调用方不用改。
 - **`MarketPulse` 的表盘画三段。** 原来只画上涨一段，现在上涨、平盘、下跌铺满半圆（就是 `BreadthDial`），中间照旧写上涨占比；读屏名多了三个家数（`PulseLabels` 新加可选的 `breadthAria`，不给用 `shareAria`）。不用改调用。
 - **`DataGrid` 的 `auctionStep` 列与 `AuctionStepSpark` 按像素采样逐笔数据。** 两百个点的竞价在 64px 里不再挤成一团：每个像素留首、最低、最高、末四个点，起点、终点与极值都在。不用改调用。
 

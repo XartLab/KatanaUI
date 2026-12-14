@@ -69,3 +69,13 @@ test('外部序列按时刻排序，同刻以最后一条为准，缺预测处�
   expect(html).toContain('1.40万亿')
   expect(html).toMatch(/<path d="M[^"L]+M/)
 })
+
+test('封板时间轴与题材成员只占一个 Tab 站（roving），不是每行一个', () => {
+  const rows = ['1', '2', '3'].map((code) => ({ ...row, code }))
+  const seals = renderToStaticMarkup(<LimitUpSealChart rows={rows} />)
+  expect(seals.match(/tabindex="0"/g)).toHaveLength(1)
+  expect(seals.match(/tabindex="-1"/g)).toHaveLength(2)
+  const members = rows.map(({ code, name }) => ({ code, name }))
+  const card = renderToStaticMarkup(<ThemeCard theme={{ key: 'a', name: '甲', members }} />)
+  expect(card.match(/data-roving-row=""[^>]*tabindex="0"|tabindex="0"[^>]*data-roving-row=""/g)).toHaveLength(1)
+})
