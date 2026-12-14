@@ -56522,6 +56522,16 @@
       "source": "src/patterns/rendering-settings.tsx",
       "props": []
     },
+    "RESTYLE_ATTRIBUTES": {
+      "kind": "value",
+      "source": "src/lib/theme-restyle.ts",
+      "props": []
+    },
+    "RESTYLING": {
+      "kind": "value",
+      "source": "src/lib/theme-restyle.ts",
+      "props": []
+    },
     "RadarAxis": {
       "kind": "type",
       "source": "src/quant/radar-model.ts",
@@ -88192,6 +88202,11 @@
           "description": "Paths of a branch step."
         }
       ]
+    },
+    "installThemeRestyle": {
+      "kind": "function",
+      "source": "src/lib/theme-restyle.ts",
+      "props": []
     },
     "installTruncationTitles": {
       "kind": "function",

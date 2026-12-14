@@ -9,6 +9,7 @@
 
 ### Added
 
+- **换主题不闪：`installThemeRestyle()`。** 应用启动时调一次；之后根节点或任意子树的 `data-theme`、`data-updown`、`data-density` 一变，这一帧里所有 CSS 过渡时长为 0，颜色直接落到新主题，下一帧恢复（关键帧动画照常）。不调的话行为不变。
 - **A 股选股。** `MiniKline` 与 `MiniKCardGrid` 共用 MA5/10/20、成交量柱和命中日标记。`FormulaPanel` 支持按组和名称搜索，`FormulaConditions` 可单独展示实际值、比较符、阈值和通过、失败、缺数三种结果。
 - **A 股复盘。** `LimitUpSealChart` 逐股展示折叠午休的封板时段。`ThemeCard` 可传首板与炸板家数，悬停或聚焦成员可读详情。`TurnoverForecast` 可传 `series` 拖动回看预测与昨日基准，省略时沿用原外推算法。
 - **梯队与跌停状态。** `LimitLadder` 的 `history.firstBoard` 传首板家数，`history.completeness` 传 0–1 比例。`direction="down"` 配 `DownLadderLabels` 展示连跌层级和 `ladderDownSummary` 汇总。`LimitStatus` 支持连续跌停、翘板和止跌。

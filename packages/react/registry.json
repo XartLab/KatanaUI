@@ -814,6 +814,11 @@
           "target": "~/src/katana/ui/theme/replay-transport.css"
         },
         {
+          "path": "src/theme/restyle.css",
+          "type": "registry:file",
+          "target": "~/src/katana/ui/theme/restyle.css"
+        },
+        {
           "path": "src/theme/ridgeline.css",
           "type": "registry:file",
           "target": "~/src/katana/ui/theme/ridgeline.css"
@@ -1836,6 +1841,19 @@
           "path": "src/lib/text-measure.ts",
           "type": "registry:lib",
           "target": "~/src/katana/ui/lib/text-measure.ts"
+        }
+      ]
+    },
+    {
+      "name": "theme-restyle",
+      "type": "registry:lib",
+      "title": "Theme Restyle",
+      "description": "换主题不闪：根节点或子树的 data-theme / data-updown / data-density 一变，这一帧里过渡时长为 0（#460）。",
+      "files": [
+        {
+          "path": "src/lib/theme-restyle.ts",
+          "type": "registry:lib",
+          "target": "~/src/katana/ui/lib/theme-restyle.ts"
         }
       ]
     },

@@ -1056,6 +1056,11 @@ function ModesPage() {
         <li>新主题 = 以 Graphite 为底、只改底色、灰阶、线与信号色；阴影、圆角、材质跟底主题走。</li>
         <li>每套主题都过对比度：正文灰（ink-300）与涨跌色在面板底（bg-300）上 ≥ 4.5:1。</li>
         <li>加主题只改 tokens.json 的 color.themes 与各 token 的值，生成脚本与文档站自动跟上。</li>
+        <li>
+          换主题不闪：应用启动时调一次 {code('installThemeRestyle()')}。根节点或任意子树的
+          data-theme、data-updown、data-density 一变，这一帧里所有过渡时长为
+          0，颜色直接落到新主题，下一帧恢复；关键帧动画照常（取法 ELY NSH UI）。
+        </li>
       </ul>
       <h2>叠加在主题上的开关</h2>
       <Table

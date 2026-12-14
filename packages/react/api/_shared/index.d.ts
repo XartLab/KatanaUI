@@ -207,6 +207,10 @@ export type SwitcherProps = HTMLAttributes<HTMLElement> & {
   as?: LayoutTag;
 };
 export declare function Switcher({ threshold, gap, as: Tag, className, style, ...rest }: SwitcherProps): import("react").JSX.Element;
+export declare const RESTYLING = "data-k-restyling";
+export declare const RESTYLE_ATTRIBUTES: readonly ['data-theme', 'data-updown', 'data-density'];
+/** 给根节点装上监听；返回卸载函数。没有 document 的环境（SSR、单测）什么都不做。 */
+export declare function installThemeRestyle(root?: HTMLElement | undefined): () => void;
 type AccordionBase = Omit<ComponentProps<typeof Accordion$1>, 'value' | 'defaultValue' | 'onValueChange' | 'multiple' | 'collapsible'>;
 type AccordionProps = AccordionBase & ({
   /** One item open at a time. */

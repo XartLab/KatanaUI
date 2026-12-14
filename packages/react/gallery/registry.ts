@@ -81,6 +81,10 @@ export const NON_COMPONENT_EXPORTS: readonly string[] = [
   'LOADING_TIMEOUT_MS',
   // 全局的小工具，不是件：说明在「基础 → 中英排版开关」页（#250）。
   'installTruncationTitles',
+  // 换主题不闪（#460）：说明在「基础 → 主题」页。
+  'installThemeRestyle',
+  'RESTYLE_ATTRIBUTES',
+  'RESTYLING',
 ]
 
 export const PAGES: readonly DocPage[] = [
