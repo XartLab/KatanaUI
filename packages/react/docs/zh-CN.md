@@ -130,7 +130,7 @@ pnpm --filter @katana-ui/react exec shadcn add <component>
 左侧目录按类分组，右侧一个组件一页，地址 `#/<件名>`（直接打开、前进后退都行）；每页依次是实时预览（默认 Graphite，页头切 Console，`?theme=console` 直接以它打开）、属性表、组成、键盘操作。正式构建里没有。
 悬停、按下、键盘焦点没法静态摆出来，用鼠标和 Tab 键去碰页上的件，`e2e/ui-gallery.spec.ts` 量它们的计算样式。
 
-加一个件的文档页：新建 `gallery/docs/<分组>/<页 id>.ts`，默认导出一页（说明、覆盖的出口名、属性表、组成、键盘、`order`）。`order` 决定目录里的先后，取相邻两页之间的数，不改别的页。汇总表 `gallery/docs/index.generated.ts` 由 `scripts/gen-docs-index.mjs` 生成，不提交（#461），在 `gallery/pages/` 写它的演示、在 `gallery/demos.tsx` 登记。
+加一个件的文档页：新建 `gallery/docs/<分组>/<页 id>.ts`，默认导出一页（说明、覆盖的出口名、属性表、组成、键盘、`order`）。`order` 决定目录里的先后，取相邻两页之间的数，不改别的页。汇总表 `gallery/docs/index.generated.ts` 由 `scripts/gen-docs-index.mjs` 生成，不提交（#461）。演示照旧写在 `gallery/pages/`，并在 `gallery/demos.tsx` 登记。
 `gallery/registry.test.tsx` 把页和 `src/index.ts` 的出口对账：每个导出的件都要有页，每页写的件都要存在。属性表是手写的，改了组件的属性要同步改它。
 
 ## 给别的项目用：shadcn 注册表

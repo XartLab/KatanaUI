@@ -7,7 +7,7 @@ import { resolveParts, type ResolvedPart } from '../gallery/props'
 import { GROUPS, PAGES, type DocPage } from '../gallery/registry'
 import { usageOf } from '../gallery/usage'
 
-// 设计系统包（packages/react/design-system/）每个件的说明与静态预览：全部读文档站的页数据（gallery/registry.ts 的 PAGES）与页上的预览（gallery/demos.tsx 的 DEMOS），
+// 设计系统包（packages/react/design-system/）每个件的说明与静态预览：全部读文档站的页数据（gallery/docs/** 汇成的 PAGES）与页上的预览（gallery/demos.tsx 的 DEMOS），
 // 这里不再另写一份。ds-build.mjs 经 vite 的 ssrLoadModule 载入本文件。预览是 react-dom/server 把页上的实时预览渲染成静态 HTML：
 // 状态靠属性摆，悬停、按下、焦点这些瞬时状态不静态摆，在 e2e/ui-gallery.spec.ts 里用真浏览器量；弹层（Portal）服务端不渲染，浮层类的页只摆触发器。
 

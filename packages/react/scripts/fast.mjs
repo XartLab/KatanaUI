@@ -20,7 +20,7 @@ import {
   shotExternalChanged,
   shotPlan,
 } from './shot-coverage.mjs'
-import { genDocsIndex } from './gen-docs-index.mjs'
+import { docPageIds, genDocsIndex } from './gen-docs-index.mjs'
 
 genDocsIndex()
 
@@ -314,12 +314,8 @@ const pageIds = [...new Set([...dry.matchAll(/(?:graphite|console)--([a-z0-9-]+)
 // e2e 只跑改动的件自己那页（页 id = 文件名）：引用它的那些页，样子已由组件截图查过，行为留给合并前的全量 e2e。
 // 认不出自己那页时（改的是 model、hook……）才退回波及的页，最多 3 页。
 const own = new Set(changed.map((f) => /([a-z0-9-]+?)(?:-model)?\.(?:tsx?|css)$/.exec(f)?.[1]).filter(Boolean))
-// 页 id 取文档站目录（registry.ts 里的 id: '…'），不经 vr-fast 的页单（共用层时它只列代表页）。
-const registryIds = new Set(
-  [...readFileSync(join(pkgDir, 'gallery', 'registry.ts'), 'utf8').matchAll(/^\s+id: '([a-z0-9-]+)',/gm)].map(
-    (m) => m[1],
-  ),
-)
+// 页 id 取文档站目录（gallery/docs/<分组>/<页 id>.ts 的文件名），不经 vr-fast 的页单（共用层时它只列代表页）。
+const registryIds = new Set(docPageIds())
 const ownIds = [...own].filter((id) => registryIds.has(id))
 const ids = ownIds.length ? ownIds : pageIds.length <= 3 ? pageIds : []
 

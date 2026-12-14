@@ -8,12 +8,17 @@ import { fileURLToPath } from 'node:url'
 const docsDir = join(dirname(fileURLToPath(import.meta.url)), '../gallery/docs')
 const out = join(docsDir, 'index.generated.ts')
 
-export function genDocsIndex() {
-  const files = readdirSync(docsDir, { recursive: true })
-    .map(String)
+/** 页文件，相对 gallery/docs，形如 cn/breadth-dial.ts；文件名就是页 id。 */
+export const docPageFiles = () =>
+  readdirSync(docsDir, { recursive: true })
+    .map((f) => String(f).replaceAll('\\', '/'))
     .filter((f) => f.endsWith('.ts') && f.includes('/') && !f.endsWith('.test.ts'))
-    .map((f) => f.replaceAll('\\', '/'))
     .toSorted()
+
+export const docPageIds = () => docPageFiles().map((f) => f.slice(f.lastIndexOf('/') + 1, -3))
+
+export function genDocsIndex() {
+  const files = docPageFiles()
   const lines = [
     '// 生成文件（scripts/gen-docs-index.mjs），不提交，不手改。',
     "import type { DocPage } from '../registry.ts'",

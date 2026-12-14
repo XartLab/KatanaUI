@@ -4,7 +4,7 @@
 //   tokens.json          ← @katana-ui/tokens 的 tokens.json（token 源头；ds-tokens.mjs：只留 Console 与 Graphite，补 contrast，过不了线的把比值写进 usage）
 //   README.md            ← ds/guidelines.md（手写的三节规则，原样复制，去掉开头的出处注释）
 //   components/bundle.css ← @katana-ui/tokens 的 tokens.css 加上 Tailwind 编出来的 ui.css（预览与产品共用的同一份样式）
-//   components/<Comp>/   ← 文档站的页数据（gallery/registry.ts 的 PAGES：说明、属性、组成、键盘）与页上的预览（gallery/demos.tsx）经 ds/render.tsx 渲染出的 README.md 与静态 preview.html；
+//   components/<Comp>/   ← 文档站的页数据（gallery/docs/** 汇成的 PAGES：说明、属性、组成、键盘）与页上的预览（gallery/demos.tsx）经 ds/render.tsx 渲染出的 README.md 与静态 preview.html；
 //                          每个页一个件，自有件（katana/）与量化件（quant/）都在里面，不再另写一份
 // 格式见 design-pipeline `skill/references/design-system-package.md`（2026-11-14 读，0.15.0-beta.1）。
 // 用法：node scripts/ds-build.mjs            重新生成
