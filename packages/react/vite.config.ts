@@ -93,6 +93,7 @@ export default defineConfig({
           'node scripts/ui-coverage.mjs --check',
           'node scripts/docs-props.mjs',
           'node scripts/ds-build.mjs --dry',
+          'node scripts/changelog.mjs --check',
         ],
       },
     },
