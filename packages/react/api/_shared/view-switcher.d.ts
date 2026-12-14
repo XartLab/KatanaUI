@@ -1,69 +1,10 @@
 // 自动生成（scripts/api-report.mjs）：公开接口快照，不手改。接口变了跑 pnpm api 更新，并在 CHANGELOG 写给用户看的说明。
-import { ChartStatusProps, SeverityExt } from "./series-geometry.js";
-import { RatingLevel } from "./rating-text.js";
 import { PriceFallback, QuantityUnits, SizeFormat, Tone } from "./index2.js";
+import { RatingLevel } from "./row-actions.js";
 import { AuctionPoint, BoardKind, BoardMarkLabels, CnAmountSize, CnAmountUnits, LimitStatusLabels, LimitStatusValue, StreakLabels, StreakValue } from "./format.js";
+import { ChartStatusProps, SeverityExt } from "./series-geometry.js";
 import { ChartValueText, ChartViewProps } from "./chart-table.js";
 import { ReactNode } from "react";
-/** One saved view: key identifies it (and is the value of the switcher), label is its name. */
-export type ViewOption = {
-  key: string;
-  label: string;
-};
-/** Texts of ViewSwitcher (the package ships no text). */
-export type ViewSwitcherLabels = {
-  /** Accessible name of the dropdown trigger. 整个下拉的读屏名。 */
-  trigger: string;
-  /** Text of the "Save as…" item; shown only together with onSave. 「另存为」的字。 */
-  save?: string;
-};
-export type ViewSwitcherProps = {
-  views: readonly ViewOption[];
-  /** Key of the current view. */
-  value: string;
-  /** Called with the chosen view's key. */
-  onValueChange: (key: string) => void;
-  /** 给了，列表底部多一项「另存为」（文字用 labels.save）。 */
-  onSave?: () => void;
-  labels: ViewSwitcherLabels;
-  /** 触发器里放什么；不给就写当前视图的名。 */
-  children?: ReactNode;
-  className?: string;
-};
-/** Saved-view dropdown in a title position: lists the saved views, optionally "Save as…" at the bottom. */
-export declare function ViewSwitcher({ views, value, onValueChange, onSave, labels, children, className }: ViewSwitcherProps): import("react").JSX.Element;
-export type LedState = 'off' | 'on' | 'ok' | 'warn' | 'danger';
-/** 联动组：同组的面板跟着同一个品种走。组的颜色在组件卡里（theme/led.css 的 link-a…d），所以组名定义在这里。 */
-export type LinkGroup = 'A' | 'B' | 'C' | 'D';
-export declare const LINK_GROUPS: readonly LinkGroup[];
-export declare function Led({ tone, state, group, hollow, bare, small, label }: {
-  /**
-   * Tone of the light: neutral and off are unlit, accent glows in the accent color, ok, warn and danger in the status colors. Defaults to off.
-   * 语气（Severity 加 off / accent）：neutral、off 熄灭，accent 亮强调色（进行中、在线），ok、warn、danger 是状态色。
-   */
-  tone?: SeverityExt;
-  /**
-   * Old name kept for one release.
-   * @deprecated Use tone: off, on (accent), ok, warn, danger.
-   */
-  state?: LedState;
-  /** Link group: panels in the same group follow the same symbol; the group color overrides state. */
-  group?: LinkGroup | null;
-  /** Hollow: transparent fill with a 1px border, no glow. */
-  hollow?: boolean;
-  /**
-   * Set when no text next to the light names the state: the off state draws a 3:1 ring instead of a barely visible dark dot.
-   * 旁边没有写出状态的文字：熄灭态画一圈 3:1 的环，不靠近乎看不见的暗点单独表示（WCAG 1.4.11，#477）。
-   */
-  bare?: boolean;
-  /**
-   * A 6px light for inline pieces such as pills.
-   * 6px 的小灯：药丸这样的行内小件里用（来源角标，#1069）。
-   */
-  small?: boolean;
-  /** Accessible name (required). */
-  label: string;
-}): import("react").JSX.Element;
 export type ColumnType = 'text' | 'number' | 'price' | 'quantity' | 'pnl' | 'change' | 'side' | 'time' | 'symbol' | 'bar' | 'pill' | 'progress' | 'streak' | 'limitStatus' | 'percent' | 'compact' | 'rating' | 'spark' | 'range' | 'date' | 'board' | 'cnAmount' | 'auctionStep' | 'custom';
 /** 字的颜色：涨 / 跌（跟 data-updown，红涨绿跌时互换）、次要灰。 */
 export type GridTone = 'up' | 'down' | 'muted';
@@ -571,4 +512,63 @@ export type UptimeBarsProps = ChartViewProps & ChartStatusProps & {
   className?: string;
 };
 export declare function UptimeBars({ cells, label, statusLabels, availability, actionLabels, tableLabel, tableHead, onExport, onFullscreen, onCopyImage, source, range, idle, onSelect, loading, loadingText, emptyText, emptyDescription, error, className }: UptimeBarsProps): import("react").JSX.Element;
+export type LedState = 'off' | 'on' | 'ok' | 'warn' | 'danger';
+/** 联动组：同组的面板跟着同一个品种走。组的颜色在组件卡里（theme/led.css 的 link-a…d），所以组名定义在这里。 */
+export type LinkGroup = 'A' | 'B' | 'C' | 'D';
+export declare const LINK_GROUPS: readonly LinkGroup[];
+export declare function Led({ tone, state, group, hollow, bare, small, label }: {
+  /**
+   * Tone of the light: neutral and off are unlit, accent glows in the accent color, ok, warn and danger in the status colors. Defaults to off.
+   * 语气（Severity 加 off / accent）：neutral、off 熄灭，accent 亮强调色（进行中、在线），ok、warn、danger 是状态色。
+   */
+  tone?: SeverityExt;
+  /**
+   * Old name kept for one release.
+   * @deprecated Use tone: off, on (accent), ok, warn, danger.
+   */
+  state?: LedState;
+  /** Link group: panels in the same group follow the same symbol; the group color overrides state. */
+  group?: LinkGroup | null;
+  /** Hollow: transparent fill with a 1px border, no glow. */
+  hollow?: boolean;
+  /**
+   * Set when no text next to the light names the state: the off state draws a 3:1 ring instead of a barely visible dark dot.
+   * 旁边没有写出状态的文字：熄灭态画一圈 3:1 的环，不靠近乎看不见的暗点单独表示（WCAG 1.4.11，#477）。
+   */
+  bare?: boolean;
+  /**
+   * A 6px light for inline pieces such as pills.
+   * 6px 的小灯：药丸这样的行内小件里用（来源角标，#1069）。
+   */
+  small?: boolean;
+  /** Accessible name (required). */
+  label: string;
+}): import("react").JSX.Element;
+/** One saved view: key identifies it (and is the value of the switcher), label is its name. */
+export type ViewOption = {
+  key: string;
+  label: string;
+};
+/** Texts of ViewSwitcher (the package ships no text). */
+export type ViewSwitcherLabels = {
+  /** Accessible name of the dropdown trigger. 整个下拉的读屏名。 */
+  trigger: string;
+  /** Text of the "Save as…" item; shown only together with onSave. 「另存为」的字。 */
+  save?: string;
+};
+export type ViewSwitcherProps = {
+  views: readonly ViewOption[];
+  /** Key of the current view. */
+  value: string;
+  /** Called with the chosen view's key. */
+  onValueChange: (key: string) => void;
+  /** 给了，列表底部多一项「另存为」（文字用 labels.save）。 */
+  onSave?: () => void;
+  labels: ViewSwitcherLabels;
+  /** 触发器里放什么；不给就写当前视图的名。 */
+  children?: ReactNode;
+  className?: string;
+};
+/** Saved-view dropdown in a title position: lists the saved views, optionally "Save as…" at the bottom. */
+export declare function ViewSwitcher({ views, value, onValueChange, onSave, labels, children, className }: ViewSwitcherProps): import("react").JSX.Element;
 export {};

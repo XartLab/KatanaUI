@@ -1,118 +1,80 @@
 // 自动生成（scripts/api-report.mjs）：公开接口快照，不手改。接口变了跑 pnpm api 更新，并在 CHANGELOG 写给用户看的说明。
-import { ChartStatusProps, GapMode } from "./series-geometry.js";
-import "./rating-text.js";
 import { CompactFormat } from "./index2.js";
+import "./row-actions.js";
+import { ChartStatusProps, GapMode } from "./series-geometry.js";
 import { FormatPrice, QuoteRow, QuoteTone, WatchlistRow, WatchlistSort } from "./watchlist.js";
 import { MouseEvent, ReactNode } from "react";
 import { AssetClass } from "@katana-ui/logos";
+/** Symbol code drawn as a chip (12px w600 on a subtle fill, radius 6, 24px high). */
+export declare function CodeChip({ children, className }: {
+  children: ReactNode;
+  className?: string;
+}): import("react").JSX.Element;
+/** Full name after a code chip: body colour, truncated with an ellipsis. */
+export declare function CodeName({ children, className }: {
+  children: ReactNode;
+  className?: string;
+}): import("react").JSX.Element;
 /**
- * Watchlist text import / export: comma-separated EXCHANGE:SYMBOL entries, sections written as ###name.
- * 自选表的文本导入导出（#22「自选与行情表」导入 / 导出 .txt）：逗号分隔、每项带交易所前缀（EXCHANGE:SYMBOL）。
- * 出处：TradingView 帮助中心「Mastering the TradingView watchlists」（2026-11-23 读）只写了「上传 .txt，带交易所前缀、逗号分隔」；
- * 分节写成「###节名」是 TradingView 导出文件的写法，页面没写，待核对。认不出的项不丢、原样交回，由调用方提示用户。
+ * A number followed by its unit in small secondary text (10px w500); a no-break space (U+00A0) sits between them so the unit never wraps onto its own line and copied text reads "4.53 T USD" (#250, kubai 007).
+ * Without a unit the number is returned as is.
  */
-/** 列表里的一项：一个品种，或一个分节标题。 */
-export type SymbolListEntry = {
-  kind: 'symbol';
-  exchange: string;
-  symbol: string;
-} | {
-  kind: 'section';
-  name: string;
-};
-export type ParsedSymbolList = {
-  /** 认出来的项，按文件里的先后（同一个品种第二次出现不再收）。 */
-  entries: SymbolListEntry[];
-  /** 认不出的项（原样、去掉首尾空白），给调用方列出来。 */
-  unknown: string[];
-};
-/**
- * 读一段自选文本：逗号或换行分隔；「EXCHANGE:SYMBOL」是品种（交易所与代码都转大写），「###节名」是分节；空项跳过，别的进 unknown。
- * 没写交易所前缀的项也进 unknown（TradingView 要前缀才认得出是哪个市场的同名代码）。
- */
-export declare function parseSymbolList(text: string): ParsedSymbolList;
-/** 写成导出文本：逗号分隔，品种写「EXCHANGE:SYMBOL」，分节写「###节名」（节名里的逗号换成空格，免得读回来被拆开）。 */
-export declare function formatSymbolList(entries: readonly SymbolListEntry[]): string;
-/** One row of the quote table: a watchlist row plus an optional mini chart. */
-export type QuoteTableRow = Omit<WatchlistRow, 'flagged'> & {
-  /** Values of the mini chart, oldest to newest. */
-  spark?: readonly number[];
-  /** Accessible name of the mini chart. */
-  sparkLabel?: string;
-  /** Volume, abbreviated by locale (K/M/B, or CJK myriad units for zh-CN); the column shows when labels.columns.volume is given. */
-  volume?: number;
-};
-/**
- * @deprecated The old string row; use QuoteTableRow (numbers plus formatPrice). Still accepted for one version.
- */
-export type LegacyQuoteRow = {
-  id: string;
-  name: string;
-  symbol?: string;
-  /** Deprecated: use last with formatPrice. @deprecated Use last with formatPrice. */
-  price: string;
-  /** Deprecated: use last. @deprecated Use last. */
-  value?: number;
-  /** Deprecated: use changePct. @deprecated Use changePct. */
-  percent?: string;
-  /** Deprecated: derived from change. @deprecated Derived from change. */
-  tone?: QuoteTone;
-  spark?: readonly number[];
-  sparkLabel?: string;
-};
-export type QuoteGroup = {
-  /** Group id (the tab value). */
-  id: string;
-  /** Tab text. */
+export declare function UnitValue({ children, unit, className }: {
+  children: ReactNode;
+  unit?: string;
+  className?: string;
+}): string | number | bigint | boolean | import("react").JSX.Element | Iterable<ReactNode> | Promise<string | number | bigint | boolean | Iterable<ReactNode> | import("react").ReactElement<unknown, string | import("react").JSXElementConstructor<any>> | import("react").ReactPortal | null | undefined> | null | undefined;
+/** A number abbreviated by locale (en-US K/M/B/T; zh-CN 万/亿 written like `formatCnAmount`), with an optional small unit; not finite is an em dash. */
+export declare function CompactValue({ value, locale, digits, unit, className }: CompactFormat & {
+  value: number | null | undefined;
+  unit?: string;
+  className?: string;
+}): "—" | import("react").JSX.Element;
+export type HeatStripProps = {
+  /** One value per period, oldest first; null is a missing period (drawn hollow, not as zero). 一期一个值，从旧到新；null 是缺的一期。 */
+  values: readonly (number | null)[];
+  /** Accessible sentence for the whole strip (role=img), written by the caller. 整条的读屏名（调用方写，如「近 20 日热度，今天 7」）。 */
   label: string;
-  /** The rows of this group. */
-  rows: readonly (QuoteTableRow | LegacyQuoteRow)[];
-};
-export type QuoteTableLabels = {
-  /** Text of the header columns (name, trend, price, change, and an optional volume column). */
-  columns: {
-    name: string;
-    trend: string;
-    price: string;
-    change: string;
-    volume?: string;
-  };
-  /** Text written when a group has no rows. */
-  empty: string;
-  /** Accessible name of the tab strip. */
-  list: string;
-};
-export type QuoteTableProps = {
-  /** The groups, one tab each. */
-  groups: readonly QuoteGroup[];
-  /** Header, empty and accessible texts. */
-  labels?: QuoteTableLabels;
-  /** Deprecated: use labels.columns. @deprecated Use labels.columns. */
-  columns?: QuoteTableLabels['columns'];
-  /** Deprecated: use labels.empty. @deprecated Use labels.empty. */
-  empty?: string;
-  /** Deprecated: use labels.list. @deprecated Use labels.list. */
-  label?: string;
-  /** Writes the last price; two decimals when omitted. */
-  formatPrice?: FormatPrice;
-  /** Locale of the volume abbreviations (en-US K/M/B/T, zh-CN CJK myriad units); defaults to en-US. */
-  locale?: string;
-  /** Unit written small after the volume (shares, USD). */
-  volumeUnit?: string;
-  /** The selected group id when controlled. */
-  value?: string;
-  /** The initially selected group id when uncontrolled. */
-  defaultValue?: string;
-  /** Called with the group id when the tab changes. */
-  onValueChange?: (id: string) => void;
-  /** When given, rows are clickable and focusable and trigger on Enter. */
-  onSelect?: (row: QuoteTableRow | LegacyQuoteRow) => void;
-  /** Deprecated: use onSelect. @deprecated Use onSelect. */
-  onRow?: (row: QuoteTableRow | LegacyQuoteRow) => void;
+  /**
+   * 'sequential' (default): magnitude, five neutral steps --k-heat-1..5. 'diverging': sign, --div-neg / --div-pos around zero (follows data-updown).
+   * 顺序（默认，大小）或发散（正负，跟 data-updown）。
+   */
+  mode?: 'sequential' | 'diverging';
+  /** Top of the scale; the largest |value| when omitted. 刻度上限；不给取 |值| 的最大。 */
+  max?: number;
+  /** Log scale for counts and volumes (sequential only). 对数刻度（只对顺序色）。 */
+  log?: boolean;
+  /** Native tooltip of a cell. 每格的悬停提示。 */
+  cellTitle?: (value: number | null, index: number) => string;
+  /** Mark the last cell as today (default true). 最后一格标成今天（默认开）。 */
+  markLast?: boolean;
+  /** Cell width in px (default 6). 格宽（默认 6）。 */
+  cellWidth?: number;
+  /** Strip height in px (default 14). 高度（默认 14）。 */
+  height?: number;
   /** Extra class name on the root. */
   className?: string;
 };
-export declare function QuoteTable({ groups, labels: given, columns, empty, label, formatPrice, locale, volumeUnit, value, defaultValue, onValueChange, onSelect, onRow, className }: QuoteTableProps): import("react").JSX.Element;
+/** 档位数：五档（加上 0 档「没有」）。依据：tokens 的 --k-heat-1..5 正好五级，与 CalendarHeatmap、ThemeHeatMatrix 的分档同数。 */
+export declare const HEAT_LEVELS = 5;
+/**
+ * 一个值落在第几档。顺序：0 是「没有」（≤ 0），1..5 在 (0, max] 里等分（log 时按 log1p 等分）。
+ * 发散：符号带方向，-3..3（三档一边：div-*-100、div-*-200、div-*），0 是零。不是有限数返回 null（缺）。纯函数。
+ */
+export declare function heatLevel(value: number | null, max: number, mode?: 'sequential' | 'diverging', log?: boolean): number | null;
+/** 刻度上限：给了用给的，没给取 |值| 的最大（全缺或全零是 0）。纯函数。 */
+export declare function heatMax(values: readonly (number | null)[], max?: number): number;
+export declare function HeatStrip({ values, label, mode, max, log, cellTitle, markLast, cellWidth, height, className }: HeatStripProps): import("react").JSX.Element;
+type Searchable = {
+  symbol: string;
+  name?: string;
+  keywords?: readonly string[];
+};
+/**
+ * 按搜索词筛：代码、名称、别名里任何一处含有词（不分大小写，空格两头去掉）就留下；词是空的原样返回。
+ * 代码里的场所与计价币不特别处理：搜「btc」能找到 BTC-USDT-SWAP，搜「usdt」也能。
+ */
+export declare function filterMarketRows<T extends Searchable>(rows: readonly T[], query: string): T[];
 /** One symbol in the market list: the shared QuoteRow plus the star and the logo. */
 export type MarketRow = QuoteRow & {
   /** Whether the star is on. */
@@ -187,104 +149,6 @@ export type MarketBrowserProps = {
 };
 /** Market browser: search box and category tabs over a sortable list of symbols with stars, logos, last price and 24h change. */
 export declare function MarketBrowser({ categories, labels, formatPrice, value, defaultValue, onValueChange, onQueryChange, sort, onSortChange, onSelect, onToggleFavorite, className }: MarketBrowserProps): import("react").JSX.Element;
-type Searchable = {
-  symbol: string;
-  name?: string;
-  keywords?: readonly string[];
-};
-/**
- * 按搜索词筛：代码、名称、别名里任何一处含有词（不分大小写，空格两头去掉）就留下；词是空的原样返回。
- * 代码里的场所与计价币不特别处理：搜「btc」能找到 BTC-USDT-SWAP，搜「usdt」也能。
- */
-export declare function filterMarketRows<T extends Searchable>(rows: readonly T[], query: string): T[];
-/** Symbol code drawn as a chip (12px w600 on a subtle fill, radius 6, 24px high). */
-export declare function CodeChip({ children, className }: {
-  children: ReactNode;
-  className?: string;
-}): import("react").JSX.Element;
-/** Full name after a code chip: body colour, truncated with an ellipsis. */
-export declare function CodeName({ children, className }: {
-  children: ReactNode;
-  className?: string;
-}): import("react").JSX.Element;
-/**
- * A number followed by its unit in small secondary text (10px w500); a no-break space (U+00A0) sits between them so the unit never wraps onto its own line and copied text reads "4.53 T USD" (#250, kubai 007).
- * Without a unit the number is returned as is.
- */
-export declare function UnitValue({ children, unit, className }: {
-  children: ReactNode;
-  unit?: string;
-  className?: string;
-}): string | number | bigint | boolean | import("react").JSX.Element | Iterable<ReactNode> | Promise<string | number | bigint | boolean | Iterable<ReactNode> | import("react").ReactElement<unknown, string | import("react").JSXElementConstructor<any>> | import("react").ReactPortal | null | undefined> | null | undefined;
-/** A number abbreviated by locale (en-US K/M/B/T; zh-CN 万/亿 written like `formatCnAmount`), with an optional small unit; not finite is an em dash. */
-export declare function CompactValue({ value, locale, digits, unit, className }: CompactFormat & {
-  value: number | null | undefined;
-  unit?: string;
-  className?: string;
-}): "—" | import("react").JSX.Element;
-export type SymbolMarkProps = {
-  /** Symbol code (BTCUSDT, 600519). */
-  symbol?: string;
-  /** Deprecated: use symbol. @deprecated Use symbol. */
-  code?: string;
-  /** Name: the accessible name, and the first character when the code has no letters. */
-  name?: string;
-  /** Image URL; letters are drawn when it fails to load. When omitted, a surrounding LogoProvider is asked, then letters. */
-  src?: string;
-  /** Venue (XSHG, XNAS, BINANCE), passed to the LogoProvider when the symbol does not carry one. */
-  venue?: string;
-  /** Asset class, passed to the LogoProvider (crypto logos only match crypto). */
-  assetClass?: AssetClass;
-  /** sm is 18px (a 28px row), md is 28px (cards); a number is a custom diameter in pixels. */
-  size?: 'sm' | 'md' | number;
-  /** Extra class name on the root. */
-  className?: string;
-};
-/** 字母圆标上写什么（纯函数，单测用）。 */
-export declare function symbolMarkLetters(code: string, name?: string): string;
-export declare function SymbolMark({ symbol, code: legacyCode, name, src, venue, assetClass, size, className }: SymbolMarkProps): import("react").JSX.Element;
-/** 一项：行情行加可选的徽标图、币种与走势。 */
-export type TickerItem = QuoteRow & {
-  /** Logo image URL; letters are drawn when omitted. */
-  logo?: string;
-  /** Currency written small after the price (USD). */
-  currency?: string;
-  /** Recent values for the mini trend on the right (stacked layout only). */
-  series?: readonly number[];
-};
-export type TickerTapeLabels = {
-  /** 整条的读屏名（「行情跑马灯」）。 */
-  region: string;
-  /** 暂停钮的两种字。 */
-  pause: string;
-  resume: string;
-  /** 走势图的读屏名：拿到这一项，返回一句话。不给就不画走势。 */
-  trend?: (item: TickerItem) => string;
-};
-export type TickerTapeProps = {
-  /** The symbols, in order. */
-  items: readonly TickerItem[];
-  /** All text: region name, pause and resume, trend names. 文字全由调用方给。 */
-  labels: TickerTapeLabels;
-  /** Price text; the caller knows each symbol's precision. Default two decimals. */
-  formatPrice?: FormatPrice | ((value: number, item: TickerItem) => string);
-  /** stacked: two lines per item with an optional trend (TradingView's current tape); inline: one compact line. Default stacked. */
-  layout?: 'stacked' | 'inline';
-  /** scroll (default) loops; static stands still and scrolls by hand. Reduced motion always behaves as static. */
-  mode?: 'scroll' | 'static';
-  /** Scroll speed in pixels per second; default 40. */
-  speed?: number;
-  /** Paused from outside (controlled); the pause button then calls onPausedChange. */
-  paused?: boolean;
-  /** Called when the pause button is pressed. */
-  onPausedChange?: (paused: boolean) => void;
-  /** Clicking an item (link to a chart, a watchlist); items become buttons when given. */
-  onSelect?: (item: TickerItem) => void;
-  /** Extra class name on the root. */
-  className?: string;
-};
-/** 行情跑马灯：一排品种横向无缝循环，悬停与聚焦时停，暂停钮必有，减少动态时静止可横向滚动。 */
-export declare function TickerTape({ items, labels, formatPrice, layout, mode, speed, paused: pausedProp, onPausedChange, onSelect, className }: TickerTapeProps): import("react").JSX.Element;
 type SparkValue = number | null | undefined;
 type SparkCurve = 'linear' | 'monotone';
 /**
@@ -593,86 +457,6 @@ export type MiniChartProps = ChartStatusProps & {
   className?: string;
 };
 export declare function MiniChart({ symbol, name, logoSrc, badge, price, unit, digits, formatPrice, change, values, times, domain, sessions, formatTime, baseline, interactive, look, chartHeight, live, onSelect, labels, className, gaps, loading, loadingText, emptyText, emptyDescription, error }: MiniChartProps): import("react").JSX.Element;
-export declare const TREEMAP_W = 1000;
-export declare const TREEMAP_H = 600;
-/** 排布的尺寸与组头高；不给就是 1000 × 600 的排布单位与 28（旧调用方不变）。传实际像素就能按真实尺寸排、按像素判断格子够不够大。 */
-export type TreemapLayoutOptions = {
-  /** Width of the layout box. */
-  width?: number;
-  /** Height of the layout box. */
-  height?: number;
-  /** Height reserved for each group header. */
-  head?: number;
-};
-export type TreemapItem<T> = {
-  data: T;
-  size: number;
-  group: string;
-};
-export type TreemapCell<T> = {
-  data: T;
-  x0: number;
-  y0: number;
-  x1: number;
-  y1: number;
-};
-export type TreemapBlock<T> = {
-  name: string;
-  x0: number;
-  y0: number;
-  x1: number;
-  y1: number;
-  cells: TreemapCell<T>[];
-};
-/** grouped 为 false 时整张一块、不留组头。size 不是正数的项不画。块按面积从大到小。 */
-export declare function layoutTreemap<T>(items: readonly TreemapItem<T>[], grouped: boolean, { width, height, head }?: TreemapLayoutOptions): TreemapBlock<T>[];
-/** 颜色档：涨跌幅（小数）按 ±limit 分成 −3 到 +3 七档（照 TradingView 热图底部的色例），没有数是 null。 */
-export declare function colorStep(value: unknown, limit?: number): number | null;
-export type TreemapClasses = Partial<Record<'root' | 'bar' | 'plot' | 'group' | 'head' | 'cell' | 'name' | 'value' | 'legend', string>>;
-export type TreemapProps<T> = ChartStatusProps & {
-  /** The result of layoutTreemap. */
-  blocks: readonly TreemapBlock<T>[];
-  /**
-   * Draw group headers (clickable to drill down); pass false after drilling down.
-   * 画组头（可点下钻）；下钻之后不画。
-   */
-  heads?: boolean;
-  /**
-   * What to write on a cell: the name, the text of the number, and the change used for color (null means none).
-   * 一格上写什么：名字、数的文字、颜色用的涨跌数（null 是没有数）。
-   */
-  describe: (data: T) => {
-    name: string;
-    text: string;
-    change: number | null;
-  };
-  /**
-   * Where the color scale ends (as a decimal); changes are cut at plus or minus limit into seven steps from -3 to +3.
-   * 色例两端是多少（小数）。
-   */
-  limit?: number;
-  /**
-   * Text for each step of the color scale (-3 to +3).
-   * 色例上每一档写的字（−3 到 +3）。
-   */
-  legendText: (step: number) => string;
-  /** A row above the cells. */
-  toolbar?: ReactNode;
-  /**
-   * A stable key per cell (a symbol code, say), so a cell that moves or resizes keeps its identity and glides to the new place; the index is used when omitted.
-   * 每格的稳定标识（品种代码之类）：格子换位、改大小时认得是同一格、平滑过去；不给就按序号。
-   */
-  cellKey?: (data: T) => string;
-  /** Called when a group header is clicked. */
-  onGroup?: (name: string) => void;
-  /** Called when a cell is clicked; when given, cells are focusable buttons that trigger on Enter. */
-  onSelect?: (data: T) => void;
-  /** Deprecated: use onSelect. @deprecated Use onSelect. */
-  onItem?: (data: T) => void;
-  /** Extra class names per part. */
-  classes?: TreemapClasses;
-};
-export declare function Treemap<T>({ blocks, heads, describe, limit, legendText, toolbar, onGroup, onSelect, onItem: legacyOnItem, cellKey, classes, loading, loadingText, emptyText, emptyDescription, error }: TreemapProps<T>): import("react").JSX.Element;
 export type PriceTagProps = {
   /**
    * Symbol name or code; only price and change are shown when omitted.
@@ -769,6 +553,86 @@ export type QuoteStripProps = {
 };
 /** 一排报价卡：横向排开、放不下横向滚动；每张卡用小号。 */
 export declare function QuoteStrip({ label, items, className }: QuoteStripProps): import("react").JSX.Element;
+/** One row of the quote table: a watchlist row plus an optional mini chart. */
+export type QuoteTableRow = Omit<WatchlistRow, 'flagged'> & {
+  /** Values of the mini chart, oldest to newest. */
+  spark?: readonly number[];
+  /** Accessible name of the mini chart. */
+  sparkLabel?: string;
+  /** Volume, abbreviated by locale (K/M/B, or CJK myriad units for zh-CN); the column shows when labels.columns.volume is given. */
+  volume?: number;
+};
+/**
+ * @deprecated The old string row; use QuoteTableRow (numbers plus formatPrice). Still accepted for one version.
+ */
+export type LegacyQuoteRow = {
+  id: string;
+  name: string;
+  symbol?: string;
+  /** Deprecated: use last with formatPrice. @deprecated Use last with formatPrice. */
+  price: string;
+  /** Deprecated: use last. @deprecated Use last. */
+  value?: number;
+  /** Deprecated: use changePct. @deprecated Use changePct. */
+  percent?: string;
+  /** Deprecated: derived from change. @deprecated Derived from change. */
+  tone?: QuoteTone;
+  spark?: readonly number[];
+  sparkLabel?: string;
+};
+export type QuoteGroup = {
+  /** Group id (the tab value). */
+  id: string;
+  /** Tab text. */
+  label: string;
+  /** The rows of this group. */
+  rows: readonly (QuoteTableRow | LegacyQuoteRow)[];
+};
+export type QuoteTableLabels = {
+  /** Text of the header columns (name, trend, price, change, and an optional volume column). */
+  columns: {
+    name: string;
+    trend: string;
+    price: string;
+    change: string;
+    volume?: string;
+  };
+  /** Text written when a group has no rows. */
+  empty: string;
+  /** Accessible name of the tab strip. */
+  list: string;
+};
+export type QuoteTableProps = {
+  /** The groups, one tab each. */
+  groups: readonly QuoteGroup[];
+  /** Header, empty and accessible texts. */
+  labels?: QuoteTableLabels;
+  /** Deprecated: use labels.columns. @deprecated Use labels.columns. */
+  columns?: QuoteTableLabels['columns'];
+  /** Deprecated: use labels.empty. @deprecated Use labels.empty. */
+  empty?: string;
+  /** Deprecated: use labels.list. @deprecated Use labels.list. */
+  label?: string;
+  /** Writes the last price; two decimals when omitted. */
+  formatPrice?: FormatPrice;
+  /** Locale of the volume abbreviations (en-US K/M/B/T, zh-CN CJK myriad units); defaults to en-US. */
+  locale?: string;
+  /** Unit written small after the volume (shares, USD). */
+  volumeUnit?: string;
+  /** The selected group id when controlled. */
+  value?: string;
+  /** The initially selected group id when uncontrolled. */
+  defaultValue?: string;
+  /** Called with the group id when the tab changes. */
+  onValueChange?: (id: string) => void;
+  /** When given, rows are clickable and focusable and trigger on Enter. */
+  onSelect?: (row: QuoteTableRow | LegacyQuoteRow) => void;
+  /** Deprecated: use onSelect. @deprecated Use onSelect. */
+  onRow?: (row: QuoteTableRow | LegacyQuoteRow) => void;
+  /** Extra class name on the root. */
+  className?: string;
+};
+export declare function QuoteTable({ groups, labels: given, columns, empty, label, formatPrice, locale, volumeUnit, value, defaultValue, onValueChange, onSelect, onRow, className }: QuoteTableProps): import("react").JSX.Element;
 export type RangeBarProps = {
   /** Lowest value; no marker is drawn when high is not greater than low. */
   low: number | null;
@@ -847,41 +711,10 @@ export type CompareBarProps = {
 };
 /** 两条同比例尺的细条：a 取亮灰、b 取暗灰，宽度按两者里大的那个算；用来比成交量与它的 30 日均量。不上涨跌色（它们没有方向）。 */
 export declare function CompareBar({ a, b, label, className }: CompareBarProps): import("react").JSX.Element;
-export type HeatStripProps = {
-  /** One value per period, oldest first; null is a missing period (drawn hollow, not as zero). 一期一个值，从旧到新；null 是缺的一期。 */
-  values: readonly (number | null)[];
-  /** Accessible sentence for the whole strip (role=img), written by the caller. 整条的读屏名（调用方写，如「近 20 日热度，今天 7」）。 */
-  label: string;
-  /**
-   * 'sequential' (default): magnitude, five neutral steps --k-heat-1..5. 'diverging': sign, --div-neg / --div-pos around zero (follows data-updown).
-   * 顺序（默认，大小）或发散（正负，跟 data-updown）。
-   */
-  mode?: 'sequential' | 'diverging';
-  /** Top of the scale; the largest |value| when omitted. 刻度上限；不给取 |值| 的最大。 */
-  max?: number;
-  /** Log scale for counts and volumes (sequential only). 对数刻度（只对顺序色）。 */
-  log?: boolean;
-  /** Native tooltip of a cell. 每格的悬停提示。 */
-  cellTitle?: (value: number | null, index: number) => string;
-  /** Mark the last cell as today (default true). 最后一格标成今天（默认开）。 */
-  markLast?: boolean;
-  /** Cell width in px (default 6). 格宽（默认 6）。 */
-  cellWidth?: number;
-  /** Strip height in px (default 14). 高度（默认 14）。 */
-  height?: number;
-  /** Extra class name on the root. */
-  className?: string;
-};
-/** 档位数：五档（加上 0 档「没有」）。依据：tokens 的 --k-heat-1..5 正好五级，与 CalendarHeatmap、ThemeHeatMatrix 的分档同数。 */
-export declare const HEAT_LEVELS = 5;
-/**
- * 一个值落在第几档。顺序：0 是「没有」（≤ 0），1..5 在 (0, max] 里等分（log 时按 log1p 等分）。
- * 发散：符号带方向，-3..3（三档一边：div-*-100、div-*-200、div-*），0 是零。不是有限数返回 null（缺）。纯函数。
- */
-export declare function heatLevel(value: number | null, max: number, mode?: 'sequential' | 'diverging', log?: boolean): number | null;
-/** 刻度上限：给了用给的，没给取 |值| 的最大（全缺或全零是 0）。纯函数。 */
-export declare function heatMax(values: readonly (number | null)[], max?: number): number;
-export declare function HeatStrip({ values, label, mode, max, log, cellTitle, markLast, cellWidth, height, className }: HeatStripProps): import("react").JSX.Element;
+/** 分数（−1 到 +1）落在第几段（0 到 4，从左到右）；不是有限数落在中间那段。 */
+export declare function ratingZone(score: number): number;
+/** 指针转角（度，0 指正上方，−90 指最左，+90 指最右）。 */
+export declare const ratingAngle: (score: number) => number;
 export type RatingGaugeProps = {
   /**
    * From -1 (strong sell) to +1 (strong buy), split into five equal zones; out of range is clamped and a non-finite number counts as 0.
@@ -917,10 +750,6 @@ export type RatingGaugeProps = {
   className?: string;
 };
 export declare function RatingGauge({ score, zones, label, children, emptyText, loading, className }: RatingGaugeProps): import("react").JSX.Element;
-/** 分数（−1 到 +1）落在第几段（0 到 4，从左到右）；不是有限数落在中间那段。 */
-export declare function ratingZone(score: number): number;
-/** 指针转角（度，0 指正上方，−90 指最左，+90 指最右）。 */
-export declare const ratingAngle: (score: number) => number;
 export type RatingPanelVerdict = 'sell' | 'neutral' | 'buy';
 export type RatingPanelGauge = {
   /** Stable key of the gauge (DOM data-gauge), for example "oscillators", "summary" or "ma". */
@@ -969,6 +798,55 @@ export type RatingPanelProps = {
   className?: string;
 };
 export declare function RatingPanel({ gauges, labels, primary, timeframes, value, onValueChange, formatScore, footer, className }: RatingPanelProps): import("react").JSX.Element;
+/**
+ * Watchlist text import / export: comma-separated EXCHANGE:SYMBOL entries, sections written as ###name.
+ * 自选表的文本导入导出（#22「自选与行情表」导入 / 导出 .txt）：逗号分隔、每项带交易所前缀（EXCHANGE:SYMBOL）。
+ * 出处：TradingView 帮助中心「Mastering the TradingView watchlists」（2026-11-23 读）只写了「上传 .txt，带交易所前缀、逗号分隔」；
+ * 分节写成「###节名」是 TradingView 导出文件的写法，页面没写，待核对。认不出的项不丢、原样交回，由调用方提示用户。
+ */
+/** 列表里的一项：一个品种，或一个分节标题。 */
+export type SymbolListEntry = {
+  kind: 'symbol';
+  exchange: string;
+  symbol: string;
+} | {
+  kind: 'section';
+  name: string;
+};
+export type ParsedSymbolList = {
+  /** 认出来的项，按文件里的先后（同一个品种第二次出现不再收）。 */
+  entries: SymbolListEntry[];
+  /** 认不出的项（原样、去掉首尾空白），给调用方列出来。 */
+  unknown: string[];
+};
+/**
+ * 读一段自选文本：逗号或换行分隔；「EXCHANGE:SYMBOL」是品种（交易所与代码都转大写），「###节名」是分节；空项跳过，别的进 unknown。
+ * 没写交易所前缀的项也进 unknown（TradingView 要前缀才认得出是哪个市场的同名代码）。
+ */
+export declare function parseSymbolList(text: string): ParsedSymbolList;
+/** 写成导出文本：逗号分隔，品种写「EXCHANGE:SYMBOL」，分节写「###节名」（节名里的逗号换成空格，免得读回来被拆开）。 */
+export declare function formatSymbolList(entries: readonly SymbolListEntry[]): string;
+export type SymbolMarkProps = {
+  /** Symbol code (BTCUSDT, 600519). */
+  symbol?: string;
+  /** Deprecated: use symbol. @deprecated Use symbol. */
+  code?: string;
+  /** Name: the accessible name, and the first character when the code has no letters. */
+  name?: string;
+  /** Image URL; letters are drawn when it fails to load. When omitted, a surrounding LogoProvider is asked, then letters. */
+  src?: string;
+  /** Venue (XSHG, XNAS, BINANCE), passed to the LogoProvider when the symbol does not carry one. */
+  venue?: string;
+  /** Asset class, passed to the LogoProvider (crypto logos only match crypto). */
+  assetClass?: AssetClass;
+  /** sm is 18px (a 28px row), md is 28px (cards); a number is a custom diameter in pixels. */
+  size?: 'sm' | 'md' | number;
+  /** Extra class name on the root. */
+  className?: string;
+};
+/** 字母圆标上写什么（纯函数，单测用）。 */
+export declare function symbolMarkLetters(code: string, name?: string): string;
+export declare function SymbolMark({ symbol, code: legacyCode, name, src, venue, assetClass, size, className }: SymbolMarkProps): import("react").JSX.Element;
 export type SymbolNoteLabels = {
   /** Accessible name of the icon and the popup when there is a note, for example "Note". */
   note: string;
@@ -998,4 +876,126 @@ export type SymbolNoteProps = {
   className?: string;
 };
 export declare function SymbolNote({ value, onValueChange, labels, title, maxLength, className }: SymbolNoteProps): import("react").JSX.Element | null;
+/** 一项：行情行加可选的徽标图、币种与走势。 */
+export type TickerItem = QuoteRow & {
+  /** Logo image URL; letters are drawn when omitted. */
+  logo?: string;
+  /** Currency written small after the price (USD). */
+  currency?: string;
+  /** Recent values for the mini trend on the right (stacked layout only). */
+  series?: readonly number[];
+};
+export type TickerTapeLabels = {
+  /** 整条的读屏名（「行情跑马灯」）。 */
+  region: string;
+  /** 暂停钮的两种字。 */
+  pause: string;
+  resume: string;
+  /** 走势图的读屏名：拿到这一项，返回一句话。不给就不画走势。 */
+  trend?: (item: TickerItem) => string;
+};
+export type TickerTapeProps = {
+  /** The symbols, in order. */
+  items: readonly TickerItem[];
+  /** All text: region name, pause and resume, trend names. 文字全由调用方给。 */
+  labels: TickerTapeLabels;
+  /** Price text; the caller knows each symbol's precision. Default two decimals. */
+  formatPrice?: FormatPrice | ((value: number, item: TickerItem) => string);
+  /** stacked: two lines per item with an optional trend (TradingView's current tape); inline: one compact line. Default stacked. */
+  layout?: 'stacked' | 'inline';
+  /** scroll (default) loops; static stands still and scrolls by hand. Reduced motion always behaves as static. */
+  mode?: 'scroll' | 'static';
+  /** Scroll speed in pixels per second; default 40. */
+  speed?: number;
+  /** Paused from outside (controlled); the pause button then calls onPausedChange. */
+  paused?: boolean;
+  /** Called when the pause button is pressed. */
+  onPausedChange?: (paused: boolean) => void;
+  /** Clicking an item (link to a chart, a watchlist); items become buttons when given. */
+  onSelect?: (item: TickerItem) => void;
+  /** Extra class name on the root. */
+  className?: string;
+};
+/** 行情跑马灯：一排品种横向无缝循环，悬停与聚焦时停，暂停钮必有，减少动态时静止可横向滚动。 */
+export declare function TickerTape({ items, labels, formatPrice, layout, mode, speed, paused: pausedProp, onPausedChange, onSelect, className }: TickerTapeProps): import("react").JSX.Element;
+export declare const TREEMAP_W = 1000;
+export declare const TREEMAP_H = 600;
+/** 排布的尺寸与组头高；不给就是 1000 × 600 的排布单位与 28（旧调用方不变）。传实际像素就能按真实尺寸排、按像素判断格子够不够大。 */
+export type TreemapLayoutOptions = {
+  /** Width of the layout box. */
+  width?: number;
+  /** Height of the layout box. */
+  height?: number;
+  /** Height reserved for each group header. */
+  head?: number;
+};
+export type TreemapItem<T> = {
+  data: T;
+  size: number;
+  group: string;
+};
+export type TreemapCell<T> = {
+  data: T;
+  x0: number;
+  y0: number;
+  x1: number;
+  y1: number;
+};
+export type TreemapBlock<T> = {
+  name: string;
+  x0: number;
+  y0: number;
+  x1: number;
+  y1: number;
+  cells: TreemapCell<T>[];
+};
+/** grouped 为 false 时整张一块、不留组头。size 不是正数的项不画。块按面积从大到小。 */
+export declare function layoutTreemap<T>(items: readonly TreemapItem<T>[], grouped: boolean, { width, height, head }?: TreemapLayoutOptions): TreemapBlock<T>[];
+/** 颜色档：涨跌幅（小数）按 ±limit 分成 −3 到 +3 七档（照 TradingView 热图底部的色例），没有数是 null。 */
+export declare function colorStep(value: unknown, limit?: number): number | null;
+export type TreemapClasses = Partial<Record<'root' | 'bar' | 'plot' | 'group' | 'head' | 'cell' | 'name' | 'value' | 'legend', string>>;
+export type TreemapProps<T> = ChartStatusProps & {
+  /** The result of layoutTreemap. */
+  blocks: readonly TreemapBlock<T>[];
+  /**
+   * Draw group headers (clickable to drill down); pass false after drilling down.
+   * 画组头（可点下钻）；下钻之后不画。
+   */
+  heads?: boolean;
+  /**
+   * What to write on a cell: the name, the text of the number, and the change used for color (null means none).
+   * 一格上写什么：名字、数的文字、颜色用的涨跌数（null 是没有数）。
+   */
+  describe: (data: T) => {
+    name: string;
+    text: string;
+    change: number | null;
+  };
+  /**
+   * Where the color scale ends (as a decimal); changes are cut at plus or minus limit into seven steps from -3 to +3.
+   * 色例两端是多少（小数）。
+   */
+  limit?: number;
+  /**
+   * Text for each step of the color scale (-3 to +3).
+   * 色例上每一档写的字（−3 到 +3）。
+   */
+  legendText: (step: number) => string;
+  /** A row above the cells. */
+  toolbar?: ReactNode;
+  /**
+   * A stable key per cell (a symbol code, say), so a cell that moves or resizes keeps its identity and glides to the new place; the index is used when omitted.
+   * 每格的稳定标识（品种代码之类）：格子换位、改大小时认得是同一格、平滑过去；不给就按序号。
+   */
+  cellKey?: (data: T) => string;
+  /** Called when a group header is clicked. */
+  onGroup?: (name: string) => void;
+  /** Called when a cell is clicked; when given, cells are focusable buttons that trigger on Enter. */
+  onSelect?: (data: T) => void;
+  /** Deprecated: use onSelect. @deprecated Use onSelect. */
+  onItem?: (data: T) => void;
+  /** Extra class names per part. */
+  classes?: TreemapClasses;
+};
+export declare function Treemap<T>({ blocks, heads, describe, limit, legendText, toolbar, onGroup, onSelect, onItem: legacyOnItem, cellKey, classes, loading, loadingText, emptyText, emptyDescription, error }: TreemapProps<T>): import("react").JSX.Element;
 export {};

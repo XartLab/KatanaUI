@@ -1,5 +1,12 @@
 // 自动生成（scripts/api-report.mjs）：公开接口快照，不手改。接口变了跑 pnpm api 更新，并在 CHANGELOG 写给用户看的说明。
 import { ComponentProps, ReactNode } from "react";
+export type RatingLevel = 'strong-sell' | 'sell' | 'neutral' | 'buy' | 'strong-buy';
+export type RatingTextProps = Omit<ComponentProps<'span'>, 'children'> & {
+  level: RatingLevel;
+  /** 档名，由调用方传（强力买入、买入…）。 */
+  children: string;
+};
+export declare function RatingText({ level, children, className, ...rest }: RatingTextProps): import("react").JSX.Element;
 export type RowAction = {
   key: string;
   label: string;
@@ -67,11 +74,4 @@ export type RowContextMenuProps = {
  * 自己不画任何盒子（display: contents），只在事件冒泡路径上认「最近的带键元素」；没落在行上就不开菜单。
  */
 export declare function RowContextMenu({ actionsFor, label, keyAttribute, children }: RowContextMenuProps): import("react").JSX.Element;
-export type RatingLevel = 'strong-sell' | 'sell' | 'neutral' | 'buy' | 'strong-buy';
-export type RatingTextProps = Omit<ComponentProps<'span'>, 'children'> & {
-  level: RatingLevel;
-  /** 档名，由调用方传（强力买入、买入…）。 */
-  children: string;
-};
-export declare function RatingText({ level, children, className, ...rest }: RatingTextProps): import("react").JSX.Element;
 export {};

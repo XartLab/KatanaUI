@@ -1,6 +1,6 @@
 // 自动生成（scripts/api-report.mjs）：公开接口快照，不手改。接口变了跑 pnpm api 更新，并在 CHANGELOG 写给用户看的说明。
-import { ChartStatusProps, SeverityExt } from "./series-geometry.js";
 import { Tone } from "./index2.js";
+import { ChartStatusProps, SeverityExt } from "./series-geometry.js";
 import { FormatPrice, QuoteRow, QuoteTone } from "./watchlist.js";
 import { SparkTileState } from "./spark-tile.js";
 import { AriaAttributes, ComponentProps, ReactNode } from "react";
@@ -15,102 +15,120 @@ export declare function ChangeText({ value, digits, arrow, flash, ...rest }: {
   /** Flash up or down color when value changes (for numbers that update live; off by default so static tables stay still). */
   flash?: boolean;
 } & Omit<ComponentProps<'span'>, 'children'>): import("react").JSX.Element;
-/**
- * 盈亏文字：children 是调用方格式化好的字（币种、位数、符号都由调用方定），value 只用来定方向。
- * 方向不是由 value 的符号推出来的时候（例：亏损额写成正数）传 tone 盖掉。
- */
-export declare function PnlText({ value, tone, arrow, flash, as, children, ...rest }: {
-  /** Only decides the direction; 0, empty and unparseable values count as flat. */
-  value: number | string | null | undefined;
-  /**
-   * Overrides the direction when it is not given by the sign of value (a loss written as a positive number, say).
-   */
-  tone?: Tone;
-  /** Put an up or down triangle before the text. */
-  arrow?: boolean;
-  /** Flash up or down color when value changes (for numbers that update live; off by default so static tables stay still). */
-  flash?: boolean;
-  /** Which element to render. */
-  as?: 'span' | 'strong';
-  /** The text to show. */
-  children: ReactNode;
-} & Omit<ComponentProps<'span'>, 'children'>): import("react").JSX.Element;
-export type RatingVerdict = 'sell' | 'neutral' | 'buy';
-export type RatingGroup = {
-  key: string;
+export type CompanyProfileFact = {
+  /** Stable id of the fact (sector, industry, employees). */
+  id: string;
+  /** Small grey label ("Sector"), written by the caller. */
   label: string;
-  /** −1（强卖）到 1（强买）。 */
-  value: number;
-  counts: Record<RatingVerdict, number>;
+  /** The value, already written by the caller; an em dash is drawn when omitted. */
+  value?: ReactNode;
 };
-export type RatingRow = {
-  key: string;
-  name: string;
-  /** 属于哪一组（RatingGroup.key）；明细按组分节。不给的归到最后一节、不写节名。 */
-  group?: string;
-  /** 读数，调用方写好的文字（「54.20」）；没有写「—」。 */
-  reading?: string;
-  verdict: RatingVerdict;
-};
-export type PivotRow = {
-  key: string;
-  /** 行名（R3、R2、R1、P、S1、S2、S3）。 */
-  label: string;
-  /** 与 PivotTable.columns 一一对应；没有值写 null / undefined，画「—」。 */
-  values: readonly (string | null | undefined)[];
-};
-export type PivotTable = {
-  title: string;
-  /** 列名（Classic、Fibonacci、Camarilla、Woodie、DM）。 */
-  columns: readonly string[];
-  rows: readonly PivotRow[];
-};
-export type TechnicalRatingTimeframe = {
-  value: string;
-  label: string;
-};
-export type TechnicalRatingLabels = {
-  /** 五档的名字，从卖到买（强卖、卖、中性、买、强买）：刻度文字与仪表下的大字都用它。 */
-  zones: readonly [string, string, string, string, string];
-  /** 卖 / 中性 / 买：个数行与明细里的单项结论。 */
-  verdict: Record<RatingVerdict, string>;
-  /** 仪表下的指标总数，例「共 26 项指标」。 */
-  total: (n: number) => string;
-  columns: {
-    name: string;
-    reading: string;
-    verdict: string;
-  };
-  /** 时间周期分段控件的读屏名。 */
-  timeframe: string;
-  /** 整件的读屏名。 */
-  list: string;
+export type CompanyProfileLabels = {
+  /** Text of the button that expands a clamped description ("Show more"). */
+  more: string;
+  /** Text of the button that collapses it again ("Show less"). */
+  less: string;
+  /** Text of the empty state when there are no facts and no description. */
   empty: string;
 };
-export type TechnicalRatingProps = {
-  groups: readonly RatingGroup[];
-  /** 指标明细，不给就只画仪表。 */
-  rows?: readonly RatingRow[];
-  labels: TechnicalRatingLabels;
-  /** 放大居中的那一组（总评）的 key；不给取中间那一组。 */
-  primary?: string;
-  /** 枢轴点表（整宽，放在明细表下面）；不给就不画。读数由调用方算。 */
-  pivots?: PivotTable;
-  /** Timeframe choices of the switch above the gauges; no switch when omitted. */
-  timeframes?: readonly TechnicalRatingTimeframe[];
-  /** Selected timeframe value (controlled); the first one when omitted. */
-  value?: string;
-  /** Called with the timeframe value when the switch changes. */
-  onValueChange?: (value: string) => void;
-  /** Deprecated: use value. @deprecated Use value. */
-  timeframe?: string;
-  /** Deprecated: use onValueChange. @deprecated Use onValueChange. */
-  onTimeframeChange?: (value: string) => void;
-  /** 免责一句，由调用方写；件只留位置。 */
-  disclaimer?: ReactNode;
+export type CompanyProfileProps = {
+  /** Company name; the heading and the accessible name of the card. */
+  name: string;
+  /** Facts under the name, in reading order (sector and industry first, as in TradingView). */
+  facts?: readonly CompanyProfileFact[];
+  /** Plain-text company description. */
+  description?: string;
+  /**
+   * Lines of the description shown before it is expanded; 4 by default.
+   * 正文折叠时显示几行，默认 4（卡片在侧栏里约占一屏的三分之一，视觉取值，待定）。
+   */
+  collapsedLines?: number;
+  /** Expanded at first render (uncontrolled). */
+  defaultExpanded?: boolean;
+  /** Small line at the bottom (source, as-of date), written by the caller. */
+  source?: ReactNode;
+  /** Button and empty-state texts, written by the caller (required). */
+  labels: CompanyProfileLabels;
+  /** Extra class name on the root. */
   className?: string;
 };
-export declare function TechnicalRating({ groups, rows, labels, primary, pivots, timeframes, value, onValueChange, timeframe: legacyTimeframe, onTimeframeChange, disclaimer, className }: TechnicalRatingProps): import("react").JSX.Element;
+export declare function CompanyProfile({ name, facts, description, collapsedLines, defaultExpanded, source, labels, className }: CompanyProfileProps): import("react").JSX.Element;
+export type CrossRateQuote = {
+  /** Base currency code, the row (EUR in EUR/USD). */
+  base: string;
+  /** Quote currency code, the column (USD in EUR/USD). */
+  quote: string;
+  /** How many units of quote one unit of base buys. */
+  rate: number;
+  /** Change of the rate as a percentage (0.2 means +0.2%). */
+  changePct: number;
+};
+export type CrossRatesLabels = {
+  /** Accessible name of the grid. */
+  table: string;
+  /** Text in the empty state when no currencies are given. */
+  empty: string;
+  /** Accessible name of one cell, for example "EUR/USD"; base/quote by default. */
+  pair?: (base: string, quote: string) => string;
+};
+export type CrossRatesProps = {
+  /** Currency codes in row and column order (USD, EUR, JPY …). */
+  currencies: readonly string[];
+  /** One quote per pair; pairs without a quote draw an em dash. */
+  quotes: readonly CrossRateQuote[];
+  /**
+   * Rates writes the rate with the change under it; heatmap colors each cell by the change and writes the change.
+   * rates：写汇率、下面小字涨跌幅；heatmap：按涨跌幅七档上色、只写涨跌幅。
+   */
+  mode?: 'rates' | 'heatmap';
+  /** Writes a rate as text; two decimals from 100 up, else four. */
+  formatRate?: (rate: number, base: string, quote: string) => string;
+  /**
+   * Change in percent where the heatmap color scale ends; changes are cut at plus or minus this into seven steps. 1 (that is ±1%) by default.
+   * 热力色阶的端点（百分数）：涨跌幅按 ±limit 切成七档；默认 1（即 ±1%），外汇日内涨跌通常在这个量级，按品种调。
+   */
+  limit?: number;
+  /** Full names of the currencies, shown as the header tooltip. */
+  names?: Readonly<Record<string, string>>;
+  /** Called when a cell is clicked or Enter is pressed on it; never for the diagonal. */
+  onSelect?: (quote: CrossRateQuote) => void;
+  /** Texts for screen readers and the empty state, written by the caller (required). */
+  labels: CrossRatesLabels;
+  /** Extra class name on the root. */
+  className?: string;
+};
+export declare function CrossRates({ currencies, quotes, mode, formatRate, limit, names, onSelect, labels, className }: CrossRatesProps): import("react").JSX.Element;
+export type KeyStatItem = {
+  /** Stable item id. */
+  id?: string;
+  /** Deprecated: use id. @deprecated Use id. */
+  key?: string;
+  /** Small grey label above the value. */
+  label: string;
+  /** 已经格式化好的数值；没有写「—」或不给（画「—」）。 */
+  value?: ReactNode;
+  /** 数值后面的小字单位（USD、%）。 */
+  unit?: string;
+  /** 数值下面的徽标（如 MEGA CAP）。 */
+  badge?: string;
+};
+export type KeyStatsProps = {
+  /** Section title (also the accessible name). */
+  title: string;
+  /** The stats, in reading order. */
+  items: readonly KeyStatItem[];
+  /** When given the title gets a chevron and is clickable. */
+  onTitle?: () => void;
+  /** When given each label gets a chevron and is clickable. */
+  onSelect?: (item: KeyStatItem) => void;
+  /** Deprecated: use onSelect. @deprecated Use onSelect. */
+  onItem?: (item: KeyStatItem) => void;
+  /** Number of grid columns, 3 by default. */
+  columns?: number;
+  /** Extra class name on the root. */
+  className?: string;
+};
+export declare function KeyStats({ title, items, onTitle, onSelect, onItem: legacyOnItem, columns, className }: KeyStatsProps): import("react").JSX.Element;
 export type MetricChange = {
   /** Stable id of the change row. */
   id?: string;
@@ -234,30 +252,6 @@ export type MetricCardGridProps = {
   className?: string;
 };
 export declare function MetricCardGrid({ children, minWidth, label, ranges, range, defaultRange, onRangeChange, rangeLabel, className }: MetricCardGridProps): import("react").JSX.Element;
-export type PerformanceItem = {
-  /** Stable cell id (the value passed to onValueChange). */
-  id?: string;
-  /** Deprecated: use id. @deprecated Use id. */
-  key?: string;
-  /** 周期名，调用方写好（「1 天」「Year to date」）。 */
-  label: string;
-  /** 涨跌幅，百分数（12.5 就是 12.5%）；没有写 null / undefined，画「—」。 */
-  change: number | null | undefined;
-};
-export type PerformanceStripProps = {
-  items: readonly PerformanceItem[];
-  /** 选中的格子 key（受控）。 */
-  value?: string;
-  defaultValue?: string;
-  onValueChange?: (key: string) => void;
-  /** 读屏名，如「区间业绩」。 */
-  label: string;
-  digits?: number;
-  className?: string;
-};
-/** 涨跌幅文字：一千个百分点以上写成「1.23K%」「4.5M%」，其余同 formatPercentChange；不是有限数写「—」。纯函数。 */
-export declare function formatPerformance(value: number | null | undefined, digits?: number): string;
-export declare function PerformanceStrip({ items, value, defaultValue, onValueChange, label, digits, className }: PerformanceStripProps): import("react").JSX.Element;
 /** One peer card: the shared QuoteRow fields it shows, plus a unit and a logo. */
 export type PeerItem = Pick<QuoteRow, 'id' | 'symbol' | 'last' | 'changePct'> & {
   /** Company or instrument name (truncated when long). */
@@ -301,37 +295,50 @@ export type PeerCardsProps = {
   className?: string;
 };
 export declare function PeerCards({ items, labels, formatPrice, onSelect, onAdd, onCompare, className }: PeerCardsProps): import("react").JSX.Element;
-export type KeyStatItem = {
-  /** Stable item id. */
+export type PerformanceItem = {
+  /** Stable cell id (the value passed to onValueChange). */
   id?: string;
   /** Deprecated: use id. @deprecated Use id. */
   key?: string;
-  /** Small grey label above the value. */
+  /** 周期名，调用方写好（「1 天」「Year to date」）。 */
   label: string;
-  /** 已经格式化好的数值；没有写「—」或不给（画「—」）。 */
-  value?: ReactNode;
-  /** 数值后面的小字单位（USD、%）。 */
-  unit?: string;
-  /** 数值下面的徽标（如 MEGA CAP）。 */
-  badge?: string;
+  /** 涨跌幅，百分数（12.5 就是 12.5%）；没有写 null / undefined，画「—」。 */
+  change: number | null | undefined;
 };
-export type KeyStatsProps = {
-  /** Section title (also the accessible name). */
-  title: string;
-  /** The stats, in reading order. */
-  items: readonly KeyStatItem[];
-  /** When given the title gets a chevron and is clickable. */
-  onTitle?: () => void;
-  /** When given each label gets a chevron and is clickable. */
-  onSelect?: (item: KeyStatItem) => void;
-  /** Deprecated: use onSelect. @deprecated Use onSelect. */
-  onItem?: (item: KeyStatItem) => void;
-  /** Number of grid columns, 3 by default. */
-  columns?: number;
-  /** Extra class name on the root. */
+export type PerformanceStripProps = {
+  items: readonly PerformanceItem[];
+  /** 选中的格子 key（受控）。 */
+  value?: string;
+  defaultValue?: string;
+  onValueChange?: (key: string) => void;
+  /** 读屏名，如「区间业绩」。 */
+  label: string;
+  digits?: number;
   className?: string;
 };
-export declare function KeyStats({ title, items, onTitle, onSelect, onItem: legacyOnItem, columns, className }: KeyStatsProps): import("react").JSX.Element;
+/** 涨跌幅文字：一千个百分点以上写成「1.23K%」「4.5M%」，其余同 formatPercentChange；不是有限数写「—」。纯函数。 */
+export declare function formatPerformance(value: number | null | undefined, digits?: number): string;
+export declare function PerformanceStrip({ items, value, defaultValue, onValueChange, label, digits, className }: PerformanceStripProps): import("react").JSX.Element;
+/**
+ * 盈亏文字：children 是调用方格式化好的字（币种、位数、符号都由调用方定），value 只用来定方向。
+ * 方向不是由 value 的符号推出来的时候（例：亏损额写成正数）传 tone 盖掉。
+ */
+export declare function PnlText({ value, tone, arrow, flash, as, children, ...rest }: {
+  /** Only decides the direction; 0, empty and unparseable values count as flat. */
+  value: number | string | null | undefined;
+  /**
+   * Overrides the direction when it is not given by the sign of value (a loss written as a positive number, say).
+   */
+  tone?: Tone;
+  /** Put an up or down triangle before the text. */
+  arrow?: boolean;
+  /** Flash up or down color when value changes (for numbers that update live; off by default so static tables stay still). */
+  flash?: boolean;
+  /** Which element to render. */
+  as?: 'span' | 'strong';
+  /** The text to show. */
+  children: ReactNode;
+} & Omit<ComponentProps<'span'>, 'children'>): import("react").JSX.Element;
 export type SymbolInfoRange = {
   /** Stable id of the range (day, 52w). */
   id: string;
@@ -458,87 +465,80 @@ export type SymbolOverviewProps = {
   className?: string;
 };
 export declare function SymbolOverview({ items, value, defaultValue, onValueChange, ranges, range, defaultRange, onRangeChange, scale, chartType, formatPrice, formatTime, chartHeight, labels, className }: SymbolOverviewProps): import("react").JSX.Element;
-export type CrossRateQuote = {
-  /** Base currency code, the row (EUR in EUR/USD). */
-  base: string;
-  /** Quote currency code, the column (USD in EUR/USD). */
-  quote: string;
-  /** How many units of quote one unit of base buys. */
-  rate: number;
-  /** Change of the rate as a percentage (0.2 means +0.2%). */
-  changePct: number;
-};
-export type CrossRatesLabels = {
-  /** Accessible name of the grid. */
-  table: string;
-  /** Text in the empty state when no currencies are given. */
-  empty: string;
-  /** Accessible name of one cell, for example "EUR/USD"; base/quote by default. */
-  pair?: (base: string, quote: string) => string;
-};
-export type CrossRatesProps = {
-  /** Currency codes in row and column order (USD, EUR, JPY …). */
-  currencies: readonly string[];
-  /** One quote per pair; pairs without a quote draw an em dash. */
-  quotes: readonly CrossRateQuote[];
-  /**
-   * Rates writes the rate with the change under it; heatmap colors each cell by the change and writes the change.
-   * rates：写汇率、下面小字涨跌幅；heatmap：按涨跌幅七档上色、只写涨跌幅。
-   */
-  mode?: 'rates' | 'heatmap';
-  /** Writes a rate as text; two decimals from 100 up, else four. */
-  formatRate?: (rate: number, base: string, quote: string) => string;
-  /**
-   * Change in percent where the heatmap color scale ends; changes are cut at plus or minus this into seven steps. 1 (that is ±1%) by default.
-   * 热力色阶的端点（百分数）：涨跌幅按 ±limit 切成七档；默认 1（即 ±1%），外汇日内涨跌通常在这个量级，按品种调。
-   */
-  limit?: number;
-  /** Full names of the currencies, shown as the header tooltip. */
-  names?: Readonly<Record<string, string>>;
-  /** Called when a cell is clicked or Enter is pressed on it; never for the diagonal. */
-  onSelect?: (quote: CrossRateQuote) => void;
-  /** Texts for screen readers and the empty state, written by the caller (required). */
-  labels: CrossRatesLabels;
-  /** Extra class name on the root. */
-  className?: string;
-};
-export declare function CrossRates({ currencies, quotes, mode, formatRate, limit, names, onSelect, labels, className }: CrossRatesProps): import("react").JSX.Element;
-export type CompanyProfileFact = {
-  /** Stable id of the fact (sector, industry, employees). */
-  id: string;
-  /** Small grey label ("Sector"), written by the caller. */
+export type RatingVerdict = 'sell' | 'neutral' | 'buy';
+export type RatingGroup = {
+  key: string;
   label: string;
-  /** The value, already written by the caller; an em dash is drawn when omitted. */
-  value?: ReactNode;
+  /** −1（强卖）到 1（强买）。 */
+  value: number;
+  counts: Record<RatingVerdict, number>;
 };
-export type CompanyProfileLabels = {
-  /** Text of the button that expands a clamped description ("Show more"). */
-  more: string;
-  /** Text of the button that collapses it again ("Show less"). */
-  less: string;
-  /** Text of the empty state when there are no facts and no description. */
+export type RatingRow = {
+  key: string;
+  name: string;
+  /** 属于哪一组（RatingGroup.key）；明细按组分节。不给的归到最后一节、不写节名。 */
+  group?: string;
+  /** 读数，调用方写好的文字（「54.20」）；没有写「—」。 */
+  reading?: string;
+  verdict: RatingVerdict;
+};
+export type PivotRow = {
+  key: string;
+  /** 行名（R3、R2、R1、P、S1、S2、S3）。 */
+  label: string;
+  /** 与 PivotTable.columns 一一对应；没有值写 null / undefined，画「—」。 */
+  values: readonly (string | null | undefined)[];
+};
+export type PivotTable = {
+  title: string;
+  /** 列名（Classic、Fibonacci、Camarilla、Woodie、DM）。 */
+  columns: readonly string[];
+  rows: readonly PivotRow[];
+};
+export type TechnicalRatingTimeframe = {
+  value: string;
+  label: string;
+};
+export type TechnicalRatingLabels = {
+  /** 五档的名字，从卖到买（强卖、卖、中性、买、强买）：刻度文字与仪表下的大字都用它。 */
+  zones: readonly [string, string, string, string, string];
+  /** 卖 / 中性 / 买：个数行与明细里的单项结论。 */
+  verdict: Record<RatingVerdict, string>;
+  /** 仪表下的指标总数，例「共 26 项指标」。 */
+  total: (n: number) => string;
+  columns: {
+    name: string;
+    reading: string;
+    verdict: string;
+  };
+  /** 时间周期分段控件的读屏名。 */
+  timeframe: string;
+  /** 整件的读屏名。 */
+  list: string;
   empty: string;
 };
-export type CompanyProfileProps = {
-  /** Company name; the heading and the accessible name of the card. */
-  name: string;
-  /** Facts under the name, in reading order (sector and industry first, as in TradingView). */
-  facts?: readonly CompanyProfileFact[];
-  /** Plain-text company description. */
-  description?: string;
-  /**
-   * Lines of the description shown before it is expanded; 4 by default.
-   * 正文折叠时显示几行，默认 4（卡片在侧栏里约占一屏的三分之一，视觉取值，待定）。
-   */
-  collapsedLines?: number;
-  /** Expanded at first render (uncontrolled). */
-  defaultExpanded?: boolean;
-  /** Small line at the bottom (source, as-of date), written by the caller. */
-  source?: ReactNode;
-  /** Button and empty-state texts, written by the caller (required). */
-  labels: CompanyProfileLabels;
-  /** Extra class name on the root. */
+export type TechnicalRatingProps = {
+  groups: readonly RatingGroup[];
+  /** 指标明细，不给就只画仪表。 */
+  rows?: readonly RatingRow[];
+  labels: TechnicalRatingLabels;
+  /** 放大居中的那一组（总评）的 key；不给取中间那一组。 */
+  primary?: string;
+  /** 枢轴点表（整宽，放在明细表下面）；不给就不画。读数由调用方算。 */
+  pivots?: PivotTable;
+  /** Timeframe choices of the switch above the gauges; no switch when omitted. */
+  timeframes?: readonly TechnicalRatingTimeframe[];
+  /** Selected timeframe value (controlled); the first one when omitted. */
+  value?: string;
+  /** Called with the timeframe value when the switch changes. */
+  onValueChange?: (value: string) => void;
+  /** Deprecated: use value. @deprecated Use value. */
+  timeframe?: string;
+  /** Deprecated: use onValueChange. @deprecated Use onValueChange. */
+  onTimeframeChange?: (value: string) => void;
+  /** 免责一句，由调用方写；件只留位置。 */
+  disclaimer?: ReactNode;
   className?: string;
 };
-export declare function CompanyProfile({ name, facts, description, collapsedLines, defaultExpanded, source, labels, className }: CompanyProfileProps): import("react").JSX.Element;
+export declare function TechnicalRating({ groups, rows, labels, primary, pivots, timeframes, value, onValueChange, timeframe: legacyTimeframe, onTimeframeChange, disclaimer, className }: TechnicalRatingProps): import("react").JSX.Element;
 export {};

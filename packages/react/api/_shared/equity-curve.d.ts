@@ -3,6 +3,197 @@ import { ChartStatusProps, GapMode, SeriesValue, Severity, SeverityExt } from ".
 import { ChartActionsLabels, ChartViewProps } from "./chart-table.js";
 import { RegimeSegment, RegimeState } from "./regime-strip-model.js";
 import { ReactNode } from "react";
+/** pass 满足；warn 接近（不阻止，但提交前要列出）；blocked 未过；unknown 未返回；timeout 超时；stale 已失效要重检；pending 评估中。 */
+export type ConsensusState = 'pass' | 'warn' | 'blocked' | 'unknown' | 'timeout' | 'stale' | 'pending';
+/** 一方的标识：id（旧名 key 留一个版本）。 */
+type ConsensusPartyId = {
+  id: string; /** @deprecated Use `id`; kept for one version. */
+  key?: string;
+} | {
+  key: string;
+  id?: string;
+};
+export type ConsensusParty = ConsensusPartyId & {
+  /** 点阵小标题（如 GATEWAY）。 */
+  label: string;
+  state: ConsensusState;
+  /** 一句话（≤ 10 字为宜：可用 ✓ 整手 ✓ / 集中度 58 / 60）。 */
+  message: string;
+  /** 点开才看的详情（限额值、规则 id、预检原因）；有就整格是按钮。 */
+  detail?: ReactNode;
+};
+/** ok 可提交；warn 可提交但确认框要列出警告；blocked 不可提交。 */
+export type ConsensusVerdict = 'ok' | 'warn' | 'blocked';
+export type ConsensusBlockProps = {
+  /** 整块的读屏名。 */
+  label: string;
+  /** 要提交的是什么（如「下单 · 账户 A · 买 300750 × 2,000」），画在块的最上面。 */
+  subject?: ReactNode;
+  /** @deprecated Use `subject`; kept for one version. */
+  intent?: ReactNode;
+  parties: readonly ConsensusParty[];
+  verdict: ConsensusVerdict;
+  /** 结论的字（如「可提交」「不可提交」）。 */
+  verdictText: string;
+  /** 结论行左边的计数那句（如「2 通过 · 1 接近」），用 countConsensus 的结果拼。 */
+  summary?: ReactNode;
+  /** 参数 hash；还没就绪传 null，显示「—」。 */
+  hash?: string | null;
+  /** 点 hash（复制）；给了 hash 才是按钮。 */
+  onHashClick?: () => void;
+  /** 各状态的字，缺省是英文。 */
+  stateLabels?: Partial<Record<ConsensusState, string>>;
+  className?: string;
+};
+/** 各状态的个数：pass、warn（接近）、blocked（未过）、open（未返回、超时、失效、评估中，都不是「过」）。纯函数。 */
+export declare function countConsensus(parties: readonly ConsensusParty[]): {
+  pass: number;
+  warn: number;
+  blocked: number;
+  open: number;
+};
+export declare function ConsensusBlock({ label, subject, intent, parties, verdict, verdictText, summary, hash, onHashClick, stateLabels, className }: ConsensusBlockProps): import("react").JSX.Element;
+/** 零轴居中的两个量：Market Pressure 与 Price Change，−100…+100。 */
+export type FlowSignedGauge = {
+  kind: 'pressure' | 'priceChange';
+  id: string;
+  /** 点阵小标题（含周期，如 MARKET PRESSURE · 1m）。 */
+  title: string;
+  /** −100 到 +100；窗口不足传 null（显示 N/A，条不画）。 */
+  value: number | null;
+  /** 已格式化的数（如 +62、−18）。 */
+  valueText: string;
+  /** 一行说明（口径、窗口）。 */
+  note?: ReactNode;
+  /** 无逐笔方向、数是估出来的：灰显并标估算。 */
+  estimated?: boolean;
+};
+/** 前 N 档挂单：从最优价往外，每档的量。 */
+export type FlowDomGauge = {
+  kind: 'dom';
+  id: string;
+  title: string;
+  /** 买盘各档的量；两边都空就是 N/A。 */
+  bids: readonly number[];
+  asks: readonly number[];
+  /** 读屏用的整句（如「买盘 71%，卖盘 29%」）：柱子本身对读屏是空的。 */
+  summary: string;
+  note?: ReactNode;
+};
+export type FlowCellState = 'off' | 'on' | 'ok' | 'warn';
+/** 多周期 Delta 与价格背离：每行一个周期，一行若干格 LED；cells 为 null 是 N/A（数据不足）。 */
+export type FlowDivergenceGauge = {
+  kind: 'divergence';
+  id: string;
+  title: string;
+  rows: readonly {
+    /** 周期（5s、1m……）。 */
+    window: string;
+    cells: readonly FlowCellState[] | null;
+    /** 读屏与悬停用的整句（这一行各格是什么意思，由调用方写）。 */
+    summary: string;
+  }[];
+  note?: ReactNode;
+};
+export type FlowGaugeData = FlowSignedGauge | FlowDomGauge | FlowDivergenceGauge;
+/** Texts of FlowGauges. */
+export type FlowGaugesLabels = {
+  /** 没有数的位置写什么，默认 N/A。 */
+  na?: string;
+  /** 估算标记的字，默认 est.。 */
+  estimate?: string;
+};
+export type FlowGaugesProps = ChartStatusProps & {
+  gauges: readonly FlowGaugeData[];
+  /** 整行的读屏名。 */
+  label: string;
+  labels?: FlowGaugesLabels;
+  /** @deprecated Use `labels.na`; kept for one version. */
+  naText?: string;
+  /** @deprecated Use `labels.estimate`; kept for one version. */
+  estimateText?: string;
+  className?: string;
+};
+export declare function FlowGauges({ gauges, label, labels, naText, estimateText, loading, loadingText, emptyText, emptyDescription, error, className }: FlowGaugesProps): import("react").JSX.Element;
+/** @deprecated Use `SeverityExt` from the severity helpers; kept for one version. */
+export type MeterTone = 'accent' | 'ok' | 'warn' | 'danger' | 'off' | 'neutral';
+export type MeterDisplay = 'bar' | 'sync' | 'gauge';
+export type MeterProps = {
+  /** 名字（左上，ink-300）。 */
+  label: ReactNode;
+  value: number;
+  /**
+   * 满量程；给了 warnAt / hardAt 时默认取已用与两条线里最大的（越限的部分看得见）。
+   * @default 100
+   */
+  max?: number;
+  /** 右边的数怎么写；不给就是四舍五入的百分数。 */
+  valueText?: string;
+  /** accent 进行中（橙）、ok 健康（绿）、warn 受限或越界（琥珀）、danger 弱势（红）、neutral 中性（有数、不表态，中性墨色）、off 停用。默认 accent。 */
+  tone?: SeverityExt;
+  /** 形态，默认 bar。 */
+  display?: MeterDisplay;
+  /** 刻度（跟 value 同一个单位）：bar 与 sync 画一根琥珀竖线，gauge 不用。sync 里它是评估点。 */
+  mark?: number;
+  /** 读屏用：刻度那根线是什么（如「评估点」「上限」）；有 mark 时要给。 */
+  markLabel?: string;
+  /** 预警线（软限，跟 value 同一个单位）：bar 与 sync 画一根半透明琥珀细线，gauge 不用；读数达到它 tone 换成 warn。 */
+  warnAt?: number;
+  /** 硬限（跟 value 同一个单位）：一根 2px 红线，gauge 不用；读数达到它 tone 换成 danger。 */
+  hardAt?: number;
+  /** 读屏用：两条线的说法，数与单位由调用方写（如「预警线 80%」「硬限 100%」），接在读数后面；有线时要给。 */
+  limitLabels?: {
+    warn?: string;
+    hard?: string;
+  };
+  className?: string;
+};
+export declare function Meter({ label, value, max: maxProp, valueText, tone, display, mark, markLabel, warnAt, hardAt, limitLabels, className }: MeterProps): import("react").JSX.Element;
+export type RegimeBandProps = {
+  segments: readonly RegimeSegment[];
+  states: readonly RegimeState[];
+  /** 时间到 0 到 1 的位置（要跟上面的时间轴对齐时传）；不给就在 segments 的最早与最晚之间线性排。 */
+  scale?: (time: number) => number;
+  /** 高亮某个状态，别的状态变淡。 */
+  activeState?: string | null;
+  /** 读屏名（整句）。 */
+  label: string;
+  /** 每一段的悬停与读屏文字（区间、状态、持续多久……由调用方写）；不给就只写状态名。 */
+  describe?: (segment: RegimeSegment, state: RegimeState) => string;
+  /** 十字线落在带上的位置（0 到 1）；null 或不给不画。RegimeStrip 按 linkGroup 自己算，单用带时由调用方给。 */
+  crossAt?: number | null;
+  className?: string;
+};
+/** Texts of RegimeStrip. */
+export type RegimeStripLabels = {
+  /** 「当前」的字。给了 current 就要给。 */
+  current?: string;
+  /** 估算标记的字（有 estimated 的段时写在图例末尾），默认 est.。 */
+  estimate?: string;
+};
+export type RegimeStripProps = RegimeBandProps & ChartStatusProps & {
+  /**
+   * Link group (lib/link-group): while another chart of the group moves its crosshair, the band draws the line at that time and the legend marks the state it falls in.
+   * The time is in the unit of the segments (and of `scale`). 联动组：只跟随；时刻与段同单位。
+   */
+  linkGroup?: string | null;
+  /** 当前所处的状态 id：图例里它后面加 labels.current 的标记。 */
+  current?: string;
+  labels?: RegimeStripLabels;
+  /** @deprecated Use `labels.current`; kept for one version. */
+  currentText?: string;
+  /** @deprecated Use `labels.estimate`; kept for one version. */
+  estimateText?: string;
+  /** 给了图例的每项就是按钮：点选某状态（高亮由调用方回传 activeState），再点同一项传 null 取消。 */
+  onSelect?: (state: RegimeState | null) => void;
+  /** @deprecated Use `onSelect` (gets the state object); kept for one version. */
+  onPickState?: (state: string | null) => void;
+  /** 图例旁的标题（如 RUN 3d07 · HMM 4 态）。 */
+  title?: ReactNode;
+};
+/** 只画带，不画图例：给时间轴组件叠在自己下面用。 */
+export declare function RegimeBand({ segments, states, scale, activeState, label, describe, crossAt, className }: RegimeBandProps): import("react").JSX.Element;
+export declare function RegimeStrip({ current, labels, currentText, estimateText, onSelect, onPickState, title, linkGroup, loading, loadingText, emptyText, emptyDescription, error, className, ...band }: RegimeStripProps): import("react").JSX.Element;
 export type BrushWindow = readonly [start: number, end: number];
 export type BrushLabels = {
   /** 窗口左端手柄的读屏名。 */
@@ -65,6 +256,15 @@ export type BrushChartProps = ChartViewProps & ChartStatusProps & {
   className?: string;
 };
 export declare function BrushChart({ values, label, formatX, formatValue, labels, value: controlledValue, defaultValue, onValueChange, window: legacyWindow, defaultWindow, onWindowChange, minSpan, height, brushHeight, gaps, linkGroup, times, loading, loadingText, emptyText, emptyDescription, error, actionLabels, tableLabel, tableHead, source, onExport, onFullscreen, onCopyImage, className }: BrushChartProps): import("react").JSX.Element;
+export type ChartLegendPosition = 'auto' | 'right' | 'bottom';
+export type ChartLegendLabels = {
+  /** 这一组开关的读屏名（role=group）。 */
+  group: string;
+  /** 折叠项的名字，参数是被折的序列条数，如「其他（13）」；不给就不折叠。 */
+  other?: (count: number) => string;
+  /** 操作提示，如「Alt 加点或长按只看这一项」；给了就挂在每个按钮的读屏描述上。 */
+  hint?: string;
+};
 type AnnotationEvent = {
   key: string;
   /** 发生的时刻（毫秒）。 */
@@ -99,15 +299,6 @@ export type AnnotationTrackProps = {
   /** 点圆点或胶囊：拿到这个标记里全部事件的键（合并的圆点是几个）。给了才可点。 */
   onSelect?: (keys: readonly string[]) => void;
   className?: string;
-};
-export type ChartLegendPosition = 'auto' | 'right' | 'bottom';
-export type ChartLegendLabels = {
-  /** 这一组开关的读屏名（role=group）。 */
-  group: string;
-  /** 折叠项的名字，参数是被折的序列条数，如「其他（13）」；不给就不折叠。 */
-  other?: (count: number) => string;
-  /** 操作提示，如「Alt 加点或长按只看这一项」；给了就挂在每个按钮的读屏描述上。 */
-  hint?: string;
 };
 export type LcdTooltipRow = {
   key: string;
@@ -219,195 +410,4 @@ export type EquityCurveProps = ChartStatusProps & {
   className?: string;
 };
 export declare function EquityCurve({ points, title, hint, name, benchmark, label, axis, xTicks, formatTime, labels, onValueChange, onWindowChange, onExport, onFullscreen, onCopyImage, source, gaps, thresholds, linkGroup, legend: legendLabels, legendPosition, tooltipMode, height, annotations, loading, loadingText, emptyText, emptyDescription, error, className }: EquityCurveProps): import("react").JSX.Element | null;
-/** @deprecated Use `SeverityExt` from the severity helpers; kept for one version. */
-export type MeterTone = 'accent' | 'ok' | 'warn' | 'danger' | 'off' | 'neutral';
-export type MeterDisplay = 'bar' | 'sync' | 'gauge';
-export type MeterProps = {
-  /** 名字（左上，ink-300）。 */
-  label: ReactNode;
-  value: number;
-  /**
-   * 满量程；给了 warnAt / hardAt 时默认取已用与两条线里最大的（越限的部分看得见）。
-   * @default 100
-   */
-  max?: number;
-  /** 右边的数怎么写；不给就是四舍五入的百分数。 */
-  valueText?: string;
-  /** accent 进行中（橙）、ok 健康（绿）、warn 受限或越界（琥珀）、danger 弱势（红）、neutral 中性（有数、不表态，中性墨色）、off 停用。默认 accent。 */
-  tone?: SeverityExt;
-  /** 形态，默认 bar。 */
-  display?: MeterDisplay;
-  /** 刻度（跟 value 同一个单位）：bar 与 sync 画一根琥珀竖线，gauge 不用。sync 里它是评估点。 */
-  mark?: number;
-  /** 读屏用：刻度那根线是什么（如「评估点」「上限」）；有 mark 时要给。 */
-  markLabel?: string;
-  /** 预警线（软限，跟 value 同一个单位）：bar 与 sync 画一根半透明琥珀细线，gauge 不用；读数达到它 tone 换成 warn。 */
-  warnAt?: number;
-  /** 硬限（跟 value 同一个单位）：一根 2px 红线，gauge 不用；读数达到它 tone 换成 danger。 */
-  hardAt?: number;
-  /** 读屏用：两条线的说法，数与单位由调用方写（如「预警线 80%」「硬限 100%」），接在读数后面；有线时要给。 */
-  limitLabels?: {
-    warn?: string;
-    hard?: string;
-  };
-  className?: string;
-};
-export declare function Meter({ label, value, max: maxProp, valueText, tone, display, mark, markLabel, warnAt, hardAt, limitLabels, className }: MeterProps): import("react").JSX.Element;
-/** 零轴居中的两个量：Market Pressure 与 Price Change，−100…+100。 */
-export type FlowSignedGauge = {
-  kind: 'pressure' | 'priceChange';
-  id: string;
-  /** 点阵小标题（含周期，如 MARKET PRESSURE · 1m）。 */
-  title: string;
-  /** −100 到 +100；窗口不足传 null（显示 N/A，条不画）。 */
-  value: number | null;
-  /** 已格式化的数（如 +62、−18）。 */
-  valueText: string;
-  /** 一行说明（口径、窗口）。 */
-  note?: ReactNode;
-  /** 无逐笔方向、数是估出来的：灰显并标估算。 */
-  estimated?: boolean;
-};
-/** 前 N 档挂单：从最优价往外，每档的量。 */
-export type FlowDomGauge = {
-  kind: 'dom';
-  id: string;
-  title: string;
-  /** 买盘各档的量；两边都空就是 N/A。 */
-  bids: readonly number[];
-  asks: readonly number[];
-  /** 读屏用的整句（如「买盘 71%，卖盘 29%」）：柱子本身对读屏是空的。 */
-  summary: string;
-  note?: ReactNode;
-};
-export type FlowCellState = 'off' | 'on' | 'ok' | 'warn';
-/** 多周期 Delta 与价格背离：每行一个周期，一行若干格 LED；cells 为 null 是 N/A（数据不足）。 */
-export type FlowDivergenceGauge = {
-  kind: 'divergence';
-  id: string;
-  title: string;
-  rows: readonly {
-    /** 周期（5s、1m……）。 */
-    window: string;
-    cells: readonly FlowCellState[] | null;
-    /** 读屏与悬停用的整句（这一行各格是什么意思，由调用方写）。 */
-    summary: string;
-  }[];
-  note?: ReactNode;
-};
-export type FlowGaugeData = FlowSignedGauge | FlowDomGauge | FlowDivergenceGauge;
-/** Texts of FlowGauges. */
-export type FlowGaugesLabels = {
-  /** 没有数的位置写什么，默认 N/A。 */
-  na?: string;
-  /** 估算标记的字，默认 est.。 */
-  estimate?: string;
-};
-export type FlowGaugesProps = ChartStatusProps & {
-  gauges: readonly FlowGaugeData[];
-  /** 整行的读屏名。 */
-  label: string;
-  labels?: FlowGaugesLabels;
-  /** @deprecated Use `labels.na`; kept for one version. */
-  naText?: string;
-  /** @deprecated Use `labels.estimate`; kept for one version. */
-  estimateText?: string;
-  className?: string;
-};
-export declare function FlowGauges({ gauges, label, labels, naText, estimateText, loading, loadingText, emptyText, emptyDescription, error, className }: FlowGaugesProps): import("react").JSX.Element;
-export type RegimeBandProps = {
-  segments: readonly RegimeSegment[];
-  states: readonly RegimeState[];
-  /** 时间到 0 到 1 的位置（要跟上面的时间轴对齐时传）；不给就在 segments 的最早与最晚之间线性排。 */
-  scale?: (time: number) => number;
-  /** 高亮某个状态，别的状态变淡。 */
-  activeState?: string | null;
-  /** 读屏名（整句）。 */
-  label: string;
-  /** 每一段的悬停与读屏文字（区间、状态、持续多久……由调用方写）；不给就只写状态名。 */
-  describe?: (segment: RegimeSegment, state: RegimeState) => string;
-  /** 十字线落在带上的位置（0 到 1）；null 或不给不画。RegimeStrip 按 linkGroup 自己算，单用带时由调用方给。 */
-  crossAt?: number | null;
-  className?: string;
-};
-/** Texts of RegimeStrip. */
-export type RegimeStripLabels = {
-  /** 「当前」的字。给了 current 就要给。 */
-  current?: string;
-  /** 估算标记的字（有 estimated 的段时写在图例末尾），默认 est.。 */
-  estimate?: string;
-};
-export type RegimeStripProps = RegimeBandProps & ChartStatusProps & {
-  /**
-   * Link group (lib/link-group): while another chart of the group moves its crosshair, the band draws the line at that time and the legend marks the state it falls in.
-   * The time is in the unit of the segments (and of `scale`). 联动组：只跟随；时刻与段同单位。
-   */
-  linkGroup?: string | null;
-  /** 当前所处的状态 id：图例里它后面加 labels.current 的标记。 */
-  current?: string;
-  labels?: RegimeStripLabels;
-  /** @deprecated Use `labels.current`; kept for one version. */
-  currentText?: string;
-  /** @deprecated Use `labels.estimate`; kept for one version. */
-  estimateText?: string;
-  /** 给了图例的每项就是按钮：点选某状态（高亮由调用方回传 activeState），再点同一项传 null 取消。 */
-  onSelect?: (state: RegimeState | null) => void;
-  /** @deprecated Use `onSelect` (gets the state object); kept for one version. */
-  onPickState?: (state: string | null) => void;
-  /** 图例旁的标题（如 RUN 3d07 · HMM 4 态）。 */
-  title?: ReactNode;
-};
-/** 只画带，不画图例：给时间轴组件叠在自己下面用。 */
-export declare function RegimeBand({ segments, states, scale, activeState, label, describe, crossAt, className }: RegimeBandProps): import("react").JSX.Element;
-export declare function RegimeStrip({ current, labels, currentText, estimateText, onSelect, onPickState, title, linkGroup, loading, loadingText, emptyText, emptyDescription, error, className, ...band }: RegimeStripProps): import("react").JSX.Element;
-/** pass 满足；warn 接近（不阻止，但提交前要列出）；blocked 未过；unknown 未返回；timeout 超时；stale 已失效要重检；pending 评估中。 */
-export type ConsensusState = 'pass' | 'warn' | 'blocked' | 'unknown' | 'timeout' | 'stale' | 'pending';
-/** 一方的标识：id（旧名 key 留一个版本）。 */
-type ConsensusPartyId = {
-  id: string; /** @deprecated Use `id`; kept for one version. */
-  key?: string;
-} | {
-  key: string;
-  id?: string;
-};
-export type ConsensusParty = ConsensusPartyId & {
-  /** 点阵小标题（如 GATEWAY）。 */
-  label: string;
-  state: ConsensusState;
-  /** 一句话（≤ 10 字为宜：可用 ✓ 整手 ✓ / 集中度 58 / 60）。 */
-  message: string;
-  /** 点开才看的详情（限额值、规则 id、预检原因）；有就整格是按钮。 */
-  detail?: ReactNode;
-};
-/** ok 可提交；warn 可提交但确认框要列出警告；blocked 不可提交。 */
-export type ConsensusVerdict = 'ok' | 'warn' | 'blocked';
-export type ConsensusBlockProps = {
-  /** 整块的读屏名。 */
-  label: string;
-  /** 要提交的是什么（如「下单 · 账户 A · 买 300750 × 2,000」），画在块的最上面。 */
-  subject?: ReactNode;
-  /** @deprecated Use `subject`; kept for one version. */
-  intent?: ReactNode;
-  parties: readonly ConsensusParty[];
-  verdict: ConsensusVerdict;
-  /** 结论的字（如「可提交」「不可提交」）。 */
-  verdictText: string;
-  /** 结论行左边的计数那句（如「2 通过 · 1 接近」），用 countConsensus 的结果拼。 */
-  summary?: ReactNode;
-  /** 参数 hash；还没就绪传 null，显示「—」。 */
-  hash?: string | null;
-  /** 点 hash（复制）；给了 hash 才是按钮。 */
-  onHashClick?: () => void;
-  /** 各状态的字，缺省是英文。 */
-  stateLabels?: Partial<Record<ConsensusState, string>>;
-  className?: string;
-};
-/** 各状态的个数：pass、warn（接近）、blocked（未过）、open（未返回、超时、失效、评估中，都不是「过」）。纯函数。 */
-export declare function countConsensus(parties: readonly ConsensusParty[]): {
-  pass: number;
-  warn: number;
-  blocked: number;
-  open: number;
-};
-export declare function ConsensusBlock({ label, subject, intent, parties, verdict, verdictText, summary, hash, onHashClick, stateLabels, className }: ConsensusBlockProps): import("react").JSX.Element;
 export {};
