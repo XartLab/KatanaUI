@@ -130,7 +130,7 @@ pnpm --filter @katana-ui/react exec shadcn add <component>
 左侧目录按类分组，右侧一个组件一页，地址 `#/<件名>`（直接打开、前进后退都行）；每页依次是实时预览（默认 Graphite，页头切 Console，`?theme=console` 直接以它打开）、属性表、组成、键盘操作。正式构建里没有。
 悬停、按下、键盘焦点没法静态摆出来，用鼠标和 Tab 键去碰页上的件，`e2e/ui-gallery.spec.ts` 量它们的计算样式。
 
-加一个件的文档页：在 `gallery/registry.ts` 的 `PAGES` 里加一项（说明、覆盖的出口名、属性表、组成、键盘），在 `gallery/pages/` 写它的演示、在 `gallery/demos.tsx` 登记。
+加一个件的文档页：新建 `gallery/docs/<分组>/<页 id>.ts`，默认导出一页（说明、覆盖的出口名、属性表、组成、键盘、`order`）。`order` 决定目录里的先后，取相邻两页之间的数，不改别的页。汇总表 `gallery/docs/index.generated.ts` 由 `scripts/gen-docs-index.mjs` 生成，不提交（#461），在 `gallery/pages/` 写它的演示、在 `gallery/demos.tsx` 登记。
 `gallery/registry.test.tsx` 把页和 `src/index.ts` 的出口对账：每个导出的件都要有页，每页写的件都要存在。属性表是手写的，改了组件的属性要同步改它。
 
 ## 给别的项目用：shadcn 注册表
@@ -183,7 +183,7 @@ MIT（用户 2026-11-14 定，#1876），见本文开头。别的项目经注册
 `design-system/` 是 design-pipeline（0.15.0-beta.1）格式的设计系统包，**由脚本从代码生成，不手写**：`pnpm --filter @katana-ui/react ds:build`。
 `tokens.json` 来自 `@katana-ui/tokens` 的 `src/tokens.json`（只带实装了的 Console 与 Graphite，补 `contrast`；对不上比例的 token 保留原值，比值写在它的 usage 里），
 `README.md` 来自手写的 `ds/guidelines.md`，`components/bundle.css` 是 `tokens.css` 加 Tailwind 编出的 `ui.css`，
-每个件的 `README.md` 与 `preview.html` 读文档站的页数据（`gallery/registry.ts` 的 `PAGES`：说明、属性、组成、键盘；预览是 `gallery/demos.tsx` 经 `react-dom/server` 渲染的静态 HTML，预览里摆件的版面类在 `gallery/preview.css`），经 `ds/render.tsx` 生成，不另写一份。页就是件：加一页（含自有件、量化件）设计系统包就多一个件，注册表的 item 说明也读同一页；每页的 `cardHeight` 是预览卡的高度（生成后在卡里量）。
+每个件的 `README.md` 与 `preview.html` 读文档站的页数据（`gallery/docs/**` 汇成的 `PAGES`：说明、属性、组成、键盘；预览是 `gallery/demos.tsx` 经 `react-dom/server` 渲染的静态 HTML，预览里摆件的版面类在 `gallery/preview.css`），经 `ds/render.tsx` 生成，不另写一份。页就是件：加一页（含自有件、量化件）设计系统包就多一个件，注册表的 item 说明也读同一页；每页的 `cardHeight` 是预览卡的高度（生成后在卡里量）。
 门禁是 `pnpm lint:ds`，用法见 测试（KATANAview 的 docs/contributing/testing.md）。
 
 ## 测试

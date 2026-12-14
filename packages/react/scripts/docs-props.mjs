@@ -12,6 +12,9 @@ import { readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import ts from 'typescript-classic'
+import { genDocsIndex } from './gen-docs-index.mjs'
+
+genDocsIndex()
 
 const here = dirname(fileURLToPath(import.meta.url))
 const pkg = resolve(here, '..')

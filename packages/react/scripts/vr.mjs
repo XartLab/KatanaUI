@@ -5,6 +5,9 @@
 import { spawnSync } from 'node:child_process'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { genDocsIndex } from './gen-docs-index.mjs'
+
+genDocsIndex()
 
 const pkgDir = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const [mode = 'run', ...rest] = process.argv.slice(2)

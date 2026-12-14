@@ -22,3 +22,4 @@ playwright-report/
 
 # 验证技能 verify-katanaui 的运行状态与证据（.tmp/verify-katanaui/），本机草稿也放 .tmp/
 /.tmp/
+/packages/react/gallery/docs/index.generated.ts

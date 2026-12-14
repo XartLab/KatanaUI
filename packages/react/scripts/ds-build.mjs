@@ -22,6 +22,9 @@ import { build, createServer, defaultClientConditions, defaultServerConditions }
 import { renderCover } from './ds-cover.mjs'
 import { declaredVars, hoistRawColours, referencedVars, runtimeVarsBlock } from './ds-css.mjs'
 import { buildDesignSystemTokens } from './ds-tokens.mjs'
+import { genDocsIndex } from './gen-docs-index.mjs'
+
+genDocsIndex()
 
 const here = dirname(fileURLToPath(import.meta.url))
 const pkg = resolve(here, '..')

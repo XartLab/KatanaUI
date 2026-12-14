@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: MIT
 import { resolve } from 'node:path'
 import { defineConfig } from '@playwright/test'
+import { genDocsIndex } from './scripts/gen-docs-index.mjs'
+
+genDocsIndex()
 
 // 文档站的浏览器测试（#2 第 4 步，从 KATANAview 的 e2e/ui-gallery*.spec.ts 搬来）：打包文档站，再用 `vp preview` 给页面，
 // 跟线上的站点一样走打包产物。只跑 dpr-1 一个项目（用户 2026-11-14 定）；Happo 云端截图（ui-gallery-happo.spec.ts）不在这里，见 test:happo。

@@ -100,7 +100,7 @@
     "size": "node scripts/size.mjs",
     "memleak": "vp test run -c vitest.memleak.config.ts",
     "explore": "node scripts/explore.mjs",
-    "typecheck": "vp run tsc",
+    "typecheck": "node scripts/gen-docs-index.mjs && vp run tsc",
     "check": "vp check",
     "docs:props": "node scripts/docs-props.mjs",
     "ds:build": "pnpm --filter @katana-ui/tokens run tokens:sync && node scripts/ds-build.mjs",
@@ -114,7 +114,7 @@
     "vr:approve": "node scripts/vr.mjs approve",
     "vr:summary": "node scripts/vr.mjs summary",
     "build": "tsc -p tsconfig.build.json",
-    "prepare": "pnpm run build",
+    "prepare": "node scripts/gen-docs-index.mjs && pnpm run build",
     "a2ui:catalog": "node scripts/a2ui-catalog.mjs",
     "fast": "node scripts/fast.mjs",
     "full": "pnpm test && vp test run -c vitest.browser.config.ts && pnpm memleak && pnpm vr && playwright test --workers=2"

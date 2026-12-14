@@ -20,6 +20,9 @@ import {
   shotExternalChanged,
   shotPlan,
 } from './shot-coverage.mjs'
+import { genDocsIndex } from './gen-docs-index.mjs'
+
+genDocsIndex()
 
 const pkgDir = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const args = process.argv.slice(2)

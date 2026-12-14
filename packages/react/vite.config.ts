@@ -1,6 +1,20 @@
 // SPDX-License-Identifier: MIT
 import tailwindcss from '@tailwindcss/vite'
-import { defaultClientConditions, defaultServerConditions, defineConfig } from 'vite-plus'
+import { defaultClientConditions, defaultServerConditions, defineConfig, type Plugin } from 'vite-plus'
+import { genDocsIndex } from './scripts/gen-docs-index.mjs'
+
+genDocsIndex()
+
+// 文档页每页一个文件（#461 M1）：dev 时新增、删掉页文件就重写汇总表。
+const docsIndex: Plugin = {
+  name: 'katana-docs-index',
+  configureServer(server) {
+    const regen = (f: string) =>
+      f.replaceAll('\\', '/').includes('/gallery/docs/') && !f.endsWith('index.generated.ts') && genDocsIndex()
+    server.watcher.on('add', regen)
+    server.watcher.on('unlink', regen)
+  },
+}
 
 // 同仓库的包（@katana-ui/logos）在 exports 里给了 katana-source 条件（不用通用的 source：@internationalized/date 等第三方包也用它指向自己的 TS 源码）指向 TS 源码：开发、单测、文档站构建都读源码，不等它先构建 lib/（#94）。
 // 装好的包没有这个条件也能用（落到 default 的 lib/）。浏览器截图的配置与 ds-build 也引这两个。
@@ -17,7 +31,7 @@ export default defineConfig({
   // 文档站的地址前缀：Pages 发布在 /KatanaUI/ 下，用 SITE_BASE=/KatanaUI/ 给；不给就是根路径（本地 dev 与预览）。
   base: process.env.SITE_BASE ?? '/',
   // 样式用 Tailwind v4（决策记录 0049）。JSX 由 tsconfig 的 jsx: react-jsx 交给 Vite+ 自带的转换，不用 React 插件。
-  plugins: [tailwindcss()],
+  plugins: [tailwindcss(), docsIndex],
   ...sourceConditions,
   build: { outDir: 'dist', emptyOutDir: true },
   // 单测：Node 环境；组件用 react-dom/server 渲染成字符串测结构。浏览器里的行为在 e2e/（`pnpm test:e2e`，Playwright）。

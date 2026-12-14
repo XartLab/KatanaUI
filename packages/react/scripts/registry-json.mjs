@@ -599,6 +599,8 @@ export async function buildRegistry() {
 export const registryText = async () => `${JSON.stringify(await buildRegistry(), null, 2)}\n`
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const { genDocsIndex } = await import('./gen-docs-index.mjs')
+  genDocsIndex()
   const text = await registryText()
   const file = join(pkgDir, 'registry.json')
   if (process.argv.includes('--check')) {

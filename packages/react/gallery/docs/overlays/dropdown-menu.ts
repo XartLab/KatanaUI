@@ -1,0 +1,81 @@
+// SPDX-License-Identifier: MIT
+import type { DocPage } from '../../registry.ts'
+
+export default {
+  order: 140,
+  id: 'dropdown-menu',
+  group: 'overlays',
+  cardHeight: 314,
+  title: 'DropdownMenu 下拉菜单',
+  summary: '点触发器打开的菜单：普通项、勾选项、单选项、分组标题、分隔线、快捷键提示，二级菜单最多一层。',
+  exports: [
+    'DropdownMenu',
+    'DropdownMenuCheckboxItem',
+    'DropdownMenuContent',
+    'DropdownMenuGroup',
+    'DropdownMenuItem',
+    'DropdownMenuLabel',
+    'DropdownMenuPortal',
+    'DropdownMenuRadioGroup',
+    'DropdownMenuRadioItem',
+    'DropdownMenuSeparator',
+    'DropdownMenuShortcut',
+    'DropdownMenuSub',
+    'DropdownMenuSubContent',
+    'DropdownMenuSubTrigger',
+    'DropdownMenuTrigger',
+    'MenuCheckColumn',
+    'MenuItemHint',
+    'MenuItemIcon',
+    'MenuItemLabel',
+    'menuContainerClass',
+    'menuRowClass',
+    'menuSeparatorClass',
+    'useMenuParts',
+  ],
+  propParts: [
+    {
+      part: 'DropdownMenu / DropdownMenuTrigger / DropdownMenuContent',
+      symbol: 'DropdownMenu',
+      note: '其余属性透传给 Radix DropdownMenu 的同名部件。',
+    },
+    { part: 'DropdownMenuItem', note: '其余属性透传给 Radix DropdownMenu.Item。' },
+    {
+      part: 'DropdownMenuCheckboxItem / DropdownMenuRadioGroup / DropdownMenuRadioItem',
+      symbol: 'DropdownMenuCheckboxItem',
+      note: '勾选项与单选组，透传 Radix 同名部件（checked / onCheckedChange、value / onValueChange）。',
+    },
+    {
+      part: 'DropdownMenuSub / DropdownMenuSubTrigger / DropdownMenuSubContent',
+      symbol: 'DropdownMenuSub',
+      note: '二级菜单。悬停 220ms 开；安全三角：斜着朝二级走时路过下一行不换不闪，停在三角里最多护 1.2s；滑出 360ms 才收。',
+    },
+    {
+      part: 'DropdownMenuLabel / DropdownMenuSeparator / DropdownMenuShortcut / DropdownMenuGroup / DropdownMenuPortal',
+      symbol: 'DropdownMenuLabel',
+      note: '分组标题、分隔线、快捷键提示（右对齐）、分组、传送门。',
+    },
+    {
+      part: 'menuContainerClass / menuRowClass / menuSeparatorClass',
+      symbol: 'menuContainerClass',
+      note: '菜单容器、行、分隔线的类名，别的浮层（Popover 的 menu 皮肤、应用里的菜单）借它们长一个样。',
+    },
+    {
+      part: 'useMenuParts / MenuCheckColumn / MenuItemIcon / MenuItemLabel / MenuItemHint',
+      symbol: 'useMenuParts',
+      note: '行内的对齐列：勾选列、图标、文字、右侧提示；useMenuParts 让同一份菜单内容既能画在下拉菜单里也能画在右键菜单里。',
+    },
+  ],
+  states: ['行：默认、悬停、禁用、危险。', '勾选行左侧占一列放勾。'],
+  donts: ['菜单项不超过一屏，更长的换命令面板。', '不要拿它选表单里的一个值，那是 Select。', '二级菜单不要超过一层。'],
+  composition:
+    'DropdownMenu\n  DropdownMenuTrigger\n  DropdownMenuContent\n    DropdownMenuLabel\n    DropdownMenuItem（含 DropdownMenuShortcut）\n    DropdownMenuSeparator\n    DropdownMenuCheckboxItem\n    DropdownMenuRadioGroup\n      DropdownMenuRadioItem\n    DropdownMenuSub\n      DropdownMenuSubTrigger\n      DropdownMenuSubContent',
+  keys: [
+    ['Enter / Space / ↓', '在触发器上打开'],
+    ['↑ ↓', '在项之间走'],
+    ['Enter / Space', '选中'],
+    ['→', '在二级菜单的触发行上打开二级'],
+    ['←', '收起二级，回到触发行'],
+    ['Esc', '收起当前一层'],
+  ],
+} satisfies DocPage
