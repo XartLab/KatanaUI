@@ -44015,7 +44015,7 @@
           "type": "'clock' | 'relative'",
           "required": false,
           "default": "'clock'",
-          "description": "`clock` writes HH:MM:SS (default); `relative` writes 刚刚 / N 分钟前 / N 小时前 from `item.at` (needs `labels.ago`), with the clock time on hover."
+          "description": "How the time column is written: `clock` is HH:MM:SS (default), `relative` is just now / N min / N h ago from `item.at` (words from `labels.ago`), with the clock time on hover."
         },
         {
           "name": "now",
@@ -44235,7 +44235,7 @@
           "name": "timeFormat",
           "type": "'clock' | 'relative'",
           "required": false,
-          "description": "`clock` writes HH:MM:SS (default); `relative` writes 刚刚 / N 分钟前 / N 小时前 from `item.at` (needs `labels.ago`), with the clock time on hover."
+          "description": "How the time column is written: `clock` is HH:MM:SS (default), `relative` is just now / N min / N h ago from `item.at` (words from `labels.ago`), with the clock time on hover."
         },
         {
           "name": "now",

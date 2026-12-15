@@ -1326,7 +1326,7 @@ type MoveFeedProps = {
    */
   merge?: boolean;
   /**
-   * `clock` writes HH:MM:SS (default); `relative` writes 刚刚 / N 分钟前 / N 小时前 from `item.at` (needs `labels.ago`), with the clock time on hover.
+   * How the time column is written: `clock` is HH:MM:SS (default), `relative` is just now / N min / N h ago from `item.at` (words from `labels.ago`), with the clock time on hover.
    * 时间一栏写钟点（默认）或相对时间（要 item.at 与 labels.ago，悬停看钟点）。
    */
   timeFormat?: 'clock' | 'relative';

@@ -373,7 +373,7 @@ for (const theme of ['graphite', 'console'] as const) {
         await expect.poll(() => filter.dataset.fadeEnd).toBeUndefined()
       })
 
-      test('height="fill"：撑满定高的外框，列表在框里滚', async () => {
+      test('height 为 fill：撑满定高的外框，列表在框里滚', async () => {
         await mount(
           <div style={{ width: 640, height: 150 }}>
             <MoveFeed items={FEED} height="fill" />

@@ -24,7 +24,7 @@
 | `onSelect` | `(item: MoveItem, row: MoveRow) => void` | — | Called when a row is picked, with the row's latest move and the row (all merged ids, to mark them read); without it the rows are plain. |
 | `selectedId` | `string \| null` | `null` | The id of the move currently linked elsewhere; the row holding it is highlighted (any of its merged ids matches). |
 | `merge` | `boolean` | `false` | Merge moves of the same symbol and type into one row that shows the latest one and ×N; off by default. |
-| `timeFormat` | `'clock' \| 'relative'` | `'clock'` | `clock` writes HH:MM:SS (default); `relative` writes 刚刚 / N 分钟前 / N 小时前 from `item.at` (needs `labels.ago`), with the clock time on hover. |
+| `timeFormat` | `'clock' \| 'relative'` | `'clock'` | How the time column is written: `clock` is HH:MM:SS (default), `relative` is just now / N min / N h ago from `item.at` (words from `labels.ago`), with the clock time on hover. |
 | `now` | `number` | — | "Now" (epoch ms) for relative time. |
 | `limit` | `number` | `200` | The most rows drawn; 200 by default. |
 | `height` | `number \| 'fill'` | `320` | Height of the scrolling list in px (default 320), or 'fill' to take the height of the container (give it a definite height). |
