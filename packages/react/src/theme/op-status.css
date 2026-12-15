@@ -16,7 +16,7 @@
   color: var(--k-content-secondary-foreground);
   text-overflow: ellipsis;
   white-space: nowrap;
-  transition: color var(--dur-hover) var(--ease-hover);
+  /* 换语气时颜色直接到位，不加过渡：状态行是高频变化的读数面，不加装饰动效（AGENTS.md「界面与动效」）。 */
 }
 .k-op-status:is([data-tone='busy'], [data-tone='ok']) .k-op-status-text {
   color: var(--k-content-primary-foreground);

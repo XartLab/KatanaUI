@@ -56,6 +56,17 @@ const q = <T extends Element = HTMLElement>(selector: string, root: ParentNode =
 }
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 const frame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
+/**
+ * 等到 DOM 真的变了：setState 之后 React 的提交不一定落在下一帧之前（慢机上 CI 实测读到上一态），
+ * 所以按页面上看得见的结果等，不按帧数等。超时就抛错，带上说明。
+ */
+async function until(ok: () => boolean, what: string, ms = 2000) {
+  const end = performance.now() + ms
+  while (!ok()) {
+    if (performance.now() > end) throw new Error(`等不到：${what}`)
+    await frame()
+  }
+}
 
 /** 一个 CSS 变量在 host 下解析出的颜色（rgb 串），跟 getComputedStyle(el).color 同一种写法。 */
 function resolveColor(name: string, host: Element = document.body) {
@@ -121,7 +132,7 @@ describe('OpStatus', () => {
     expect(h0, '空闲时也有一行字加进度条的高度').toBeGreaterThanOrEqual(18)
     for (const tone of TONES) {
       c.set({ tone, text: `${tone} · 3 / 12` })
-      await frame()
+      await until(() => root.dataset.tone === tone, `语气变成 ${tone}`)
       expect(root.getBoundingClientRect().height, tone).toBe(h0)
       expect(below.getBoundingClientRect().top, `${tone}：下面的内容`).toBe(y0)
     }
@@ -144,7 +155,7 @@ describe('OpStatus', () => {
     const fill = q('[data-slot="progress-indicator"]').getBoundingClientRect()
     expect((fill.right - box.left) / box.width, '填充 3 / 12').toBeCloseTo(0.25, 1)
     c.set('ok')
-    await frame()
+    await until(() => bar.closest<HTMLElement>('[data-slot="op-status"]')!.dataset.tone === 'ok', '语气变成 ok')
     expect(getComputedStyle(bar).visibility).toBe('hidden')
   })
 
@@ -165,14 +176,19 @@ describe('OpStatus', () => {
     const c = controlled<OpStatusTone>('danger', (tone) => <OpStatus tone={tone} text="text" label="Progress" />)
     await mount(c.node)
     const text = q('.k-op-status-text')
-    // 颜色有 --dur-hover 的过渡：读之前把它关掉，量的是终态。
-    text.style.transition = 'none'
+    const root = q('[data-slot="op-status"]')
+    // 换语气颜色直接到位：没有颜色过渡（状态面不加装饰动效）。
+    expect(
+      getComputedStyle(text)
+        .transitionDuration.split(',')
+        .every((d) => parseFloat(d) === 0),
+    ).toBe(true)
     expect(getComputedStyle(text).color).toBe(resolveColor('--k-status-danger-foreground'))
     c.set('warn')
-    await frame()
+    await until(() => root.dataset.tone === 'warn', '语气变成 warn')
     expect(getComputedStyle(text).color).toBe(resolveColor('--k-status-warn-foreground'))
     c.set('ok')
-    await frame()
+    await until(() => root.dataset.tone === 'ok', '语气变成 ok')
     for (const updown of ['intl', 'cn']) {
       document.documentElement.setAttribute('data-updown', updown)
       expect(getComputedStyle(text).color, updown).toBe(resolveColor('--k-content-primary-foreground'))
@@ -195,6 +211,7 @@ describe('OpStatus', () => {
     expect(text.getAttribute('role')).toBe('status')
     expect(text.textContent).toBe(long)
     c.set('Done')
+    await until(() => text.textContent === 'Done', '文字换成 Done')
     await frame()
     expect(text.hasAttribute('title')).toBe(false)
   })
@@ -347,7 +364,7 @@ describe('BatchProgress', () => {
     expect(getComputedStyle(q('.k-batch-progress-count')).fontVariantNumeric).toContain('tabular-nums')
     for (const done of [10, 100, 999, 1000]) {
       c.set(done)
-      await frame()
+      await until(() => q('.k-batch-progress-done > :last-child').textContent === String(done), `计数到 ${done}`)
       expect(bar.getBoundingClientRect().left, `${done}：进度条`).toBe(x0.bar)
       expect(action.getBoundingClientRect().left, `${done}：按钮`).toBe(x0.action)
     }
@@ -369,9 +386,9 @@ describe('BatchProgress', () => {
     expect(q('.k-batch-progress-done > :last-child').textContent).toBe('120')
   })
 
-  test('挤的时候进度条先缩到 80px，再轮到标题截断：「完成 · 有失败」那格', async () => {
-    const cell = (width: number, title: string) => (
-      <div key={`${width}-${title}`} style={{ width }}>
+  test('挤的时候进度条先缩到 80px，再轮到标题截断：临界宽由实测宽度算，不依赖具体字宽', async () => {
+    const cell = (width: number | undefined, title: string) => (
+      <div style={{ width }}>
         <BatchProgress
           title={title}
           done={120}
@@ -383,29 +400,49 @@ describe('BatchProgress', () => {
         />
       </div>
     )
-    await mount(
-      <div style={{ display: 'grid', gap: 8 }}>
-        {cell(360, '重取过期的品种')}
-        {cell(360, 'Re-fetch stale symbols')}
-        {cell(400, 'Re-fetch stale symbols')}
-      </div>,
-    )
-    await frame()
-    const [zh360, en360, en400] = [...document.querySelectorAll<HTMLElement>('[data-slot="batch-progress"]')].map(
-      (root) => ({
-        title: q('.k-batch-progress-title', root),
-        bar: q('[data-slot="progress"]', root).getBoundingClientRect().width,
-      }),
-    )
-    const full = (t: HTMLElement) => t.scrollWidth <= t.clientWidth
-    // 360px：中文标题放得下，完整；英文标题（133px）连同计数、80px 的条、按钮与间隔共约 366px，放不下——这时条必须已经缩到 80px 才轮到标题截断。
-    expect(full(zh360!.title), '360px 中文标题完整').toBe(true)
-    expect(zh360!.bar).toBeGreaterThanOrEqual(80)
-    expect(full(en360!.title)).toBe(false)
-    expect(en360!.bar, '标题被截时进度条正好在下限').toBeCloseTo(80, 0)
-    // 400px：放得下，英文标题完整，余下的才给条。
-    expect(full(en400!.title), '400px 英文标题完整').toBe(true)
-    expect(en400!.bar).toBeGreaterThanOrEqual(80)
+    const parts = (root: ParentNode = document) => ({
+      head: q('.k-batch-progress-head', root),
+      title: q('.k-batch-progress-title', root),
+      count: q('.k-batch-progress-count', root),
+      actions: q('.k-batch-progress-actions', root),
+      bar: q('[data-slot="progress"]', root),
+    })
+    for (const title of ['Re-fetch stale symbols', '重取过期的品种']) {
+      // 先在放得下的宽度里量：标题自然宽（scrollWidth）、计数与按钮宽、列间隔。
+      await mount(cell(1000, title))
+      await frame()
+      const m = parts()
+      const gap = parseFloat(getComputedStyle(m.head).columnGap)
+      // 全用带小数的包围盒宽：scrollWidth 取整，差 1px 时会被舍入吞掉。宽容器里标题是自然宽（max-content）。
+      const titleWidth = m.title.getBoundingClientRect().width
+      const natural =
+        titleWidth + m.count.getBoundingClientRect().width + 80 + m.actions.getBoundingClientRect().width + 3 * gap
+      // 临界宽低于一行布局的下限（窄于 320px 换两行，另一条测试管）：一行布局最窄时标题也完整，进度条不低于 80px。
+      if (natural <= 321) {
+        await mount(cell(321, title))
+        await frame()
+        const n = parts()
+        expect(n.title.getBoundingClientRect().width, `${title}：321px 标题完整`).toBeCloseTo(titleWidth, 1)
+        expect(n.bar.getBoundingClientRect().width).toBeGreaterThanOrEqual(80)
+        continue
+      }
+      await mount(
+        <div style={{ display: 'grid', gap: 8 }}>
+          {cell(natural - 1, title)}
+          {cell(natural + 8, title)}
+        </div>,
+      )
+      await frame()
+      const [tight, roomy] = [...document.querySelectorAll<HTMLElement>('[data-slot="batch-progress"]')].map((root) =>
+        parts(root),
+      )
+      // 临界 − 1：放不下，进度条已经在下限 80px，这时才轮到标题截断。
+      expect(tight!.title.getBoundingClientRect().width, `${title}：临界 − 1 标题被截`).toBeLessThan(titleWidth - 0.5)
+      expect(tight!.bar.getBoundingClientRect().width, `${title}：标题被截时进度条正好在下限`).toBeCloseTo(80, 0)
+      // 临界 + 8：放得下，标题完整，多出来的给进度条。
+      expect(roomy!.title.getBoundingClientRect().width, `${title}：临界 + 8 标题完整`).toBeCloseTo(titleWidth, 1)
+      expect(roomy!.bar.getBoundingClientRect().width).toBeGreaterThan(80)
+    }
   })
 
   test('窄（240px）：按钮跟进度条在同一行，不单独掉一行；标题截断时 title 是全文', async () => {
