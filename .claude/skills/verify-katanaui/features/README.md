@@ -42,6 +42,7 @@
 | [拓展 fx 第二批 B（#387）](fx2b.md) | `drive fx2b` | 气泡从尾尖弹出、按下位移 = 阴影高度差、离场后总高度守恒、滚动映射两端值、点阵显影阈值单调、描边长度 = 路径长 |
 | [拓展 fx 第三批 B（#391）](fx3b.md) | 还没有流程，用 `shot` | 拖拽重排的落点与涟漪方向、键盘重排与播报、九种呼吸图案、半调显影铺满 |
 | [按下与减少动态效果](motion-preference.md) | `drive motion-preference` | 按住下沉 2px 与高光消失、三档切换、system 跟系统设置、Portal 浮层拿到同一档 |
+| [换主题不闪](theme-restyle.md) | `drive theme-restyle` | 页头换主题：颜色在换的那一帧落定、两帧后过渡恢复、关键帧动画照常转 |
 | [审核时间轴](motion-review.md) | 暂无 kui 流程（Playwright 直接驱动） | 开关与 `?devtools=1`、拖动、回拖重建、逐帧、慢放倍率、未接驱动层的提示 |
 | [A 股分析格子](ashare-analysis-tile.md) | `drive ashare-analysis-tile` | 主线展开 / 收起（弹簧）、页签重排、异动胶囊按下与筛选、涨跌配色切换 |
 | [DataGrid 数据表](data-grid.md) | `drive data-grid` | 点表头排序（升 / 降 / 取消）、窄容器按优先级收列与「+N cols」展开收起 |
