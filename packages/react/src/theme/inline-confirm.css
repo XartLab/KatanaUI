@@ -1,0 +1,36 @@
+/* SPDX-License-Identifier: MIT */
+/* InlineConfirm（#485，来自 KATANAview 1083262 的 .k-confirm，同一作者）：按钮下面展开一块，左边 2px 危险色细线标出「这是要删东西」，不加框、不加底。
+   展开收起不在这里写：外层是 Collapsible 的根与 bare 内容，高度走 theme/motion.css「折叠」那一套（--dur-snappy 展开、--dur-exit 收起、内容晚 40ms 进）。
+   间距用 --space-*：标题、影响、末句、按钮之间 6px，影响行间 2px，细线到字 12px。 */
+.k-inline-confirm {
+  display: grid;
+  gap: var(--space-dense);
+  min-width: 0;
+  padding: var(--space-dense) 0 var(--space-dense) var(--space-3);
+  border-left: var(--space-hair) solid var(--k-status-danger-foreground);
+  font: var(--text-data) var(--font-sans);
+  overflow-wrap: anywhere;
+}
+.k-inline-confirm-title {
+  margin: 0;
+  color: var(--k-content-primary-foreground);
+  font-weight: 600;
+}
+.k-inline-confirm-items {
+  display: grid;
+  gap: var(--space-hair);
+  margin: 0;
+  padding-left: var(--space-4);
+  color: var(--k-content-secondary-foreground);
+  font-weight: 400;
+}
+.k-inline-confirm-note {
+  margin: 0;
+  color: var(--k-status-warn-foreground);
+  font: var(--text-caption) var(--font-sans-small);
+}
+.k-inline-confirm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-dense);
+}

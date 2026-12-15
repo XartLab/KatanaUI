@@ -1,0 +1,82 @@
+/* SPDX-License-Identifier: MIT */
+/* BatchProgress（#485，来自 KATANAview 1083262 的 .k-batch，同一作者）：标题、第几条 / 共几条、细进度条、按钮一行，小结一行。
+   一行：标题先让（截断），进度条至少 80px；容器窄于 320px 时两行：标题一行，计数、进度条、按钮一行（按钮从不单独掉一行）。
+   计数是等宽数字，「第几条」与占位（最宽读数的数字换成 0）叠在同一格，右对齐：数字长一位时进度条与按钮不挪。颜色只读 characteristics。 */
+.k-batch-progress {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+  container-type: inline-size;
+  font: var(--text-data) var(--font-sans);
+}
+/* 一行：标题（先让，截断）、计数、进度条（至少 80px，余下的都给它）、按钮（靠右）。 */
+.k-batch-progress-head {
+  display: grid;
+  grid-template-columns: minmax(0, max-content) max-content minmax(80px, 1fr) max-content;
+  grid-template-areas: 'title count bar actions';
+  align-items: center;
+  gap: var(--space-dense) var(--space-3);
+  min-width: 0;
+}
+/* 没有按钮：去掉第四列，免得多一道 12px 间隔让进度条右端缩进去。 */
+.k-batch-progress-head:not(:has(> .k-batch-progress-actions)) {
+  grid-template-columns: minmax(0, max-content) max-content minmax(80px, 1fr);
+  grid-template-areas: 'title count bar';
+}
+/* 窄于 320px：标题独占一行，计数、进度条、按钮在第二行；按钮从不单独掉一行。 */
+@container (width < 320px) {
+  .k-batch-progress-head {
+    grid-template-columns: max-content minmax(48px, 1fr) max-content;
+    grid-template-areas:
+      'title title title'
+      'count bar actions';
+  }
+  .k-batch-progress-head:not(:has(> .k-batch-progress-actions)) {
+    grid-template-columns: max-content minmax(48px, 1fr);
+    grid-template-areas:
+      'title title'
+      'count bar';
+  }
+}
+.k-batch-progress-title {
+  grid-area: title;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--k-content-primary-foreground);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.k-batch-progress-count {
+  grid-area: count;
+  color: var(--k-content-secondary-foreground);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.k-batch-progress-done {
+  display: inline-grid;
+  justify-items: end;
+  color: var(--k-content-primary-foreground);
+}
+.k-batch-progress-done > * {
+  grid-area: 1 / 1;
+}
+.k-batch-progress-room {
+  visibility: hidden;
+}
+.k-batch-progress-bar {
+  grid-area: bar;
+  min-width: 0;
+}
+.k-batch-progress-actions {
+  grid-area: actions;
+  display: inline-flex;
+  gap: var(--space-dense);
+}
+.k-batch-progress-summary {
+  min-width: 0;
+  color: var(--k-content-secondary-foreground);
+  font: var(--text-caption) var(--font-sans-small);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}

@@ -1,0 +1,36 @@
+/* SPDX-License-Identifier: MIT */
+/* OpStatus（#485，来自 KATANAview 1083262 的 .k-opstatus，同一作者）：一行字加一行 2px 细进度条，两行一直占着。
+   高 = 1lh（caption 档 16px）+ 2px 间隔 + 2px 条 = 20px，五种语气一样高：原件进度条出现时整件从 18px 长到 22px，下面的内容跟着挪。
+   颜色只读 characteristics：空闲次级墨色，进行中与完成主墨色（完成不染绿：cn 下绿色是跌，好坏写在字里），警示 warn，失败 danger（状态色不随 data-updown 对调）。 */
+.k-op-status {
+  display: grid;
+  grid-template-rows: 1lh var(--space-hair);
+  row-gap: var(--space-hair);
+  min-width: 0;
+  font: var(--text-caption) var(--font-sans-small);
+  font-variant-numeric: tabular-nums;
+}
+.k-op-status-text {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--k-content-secondary-foreground);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color var(--dur-hover) var(--ease-hover);
+}
+.k-op-status:is([data-tone='busy'], [data-tone='ok']) .k-op-status-text {
+  color: var(--k-content-primary-foreground);
+}
+.k-op-status[data-tone='warn'] .k-op-status-text {
+  color: var(--k-status-warn-foreground);
+}
+.k-op-status[data-tone='danger'] .k-op-status-text {
+  color: var(--k-status-danger-foreground);
+}
+.k-op-status-bar {
+  height: var(--space-hair);
+  visibility: hidden;
+}
+.k-op-status[data-bar] .k-op-status-bar {
+  visibility: visible;
+}

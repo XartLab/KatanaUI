@@ -228,3 +228,7 @@
 /* #224 万能框：面板、页签、作用域标签、接近度高亮、预览卡（加在最后，只追加）。 */
 @import './theme/proximity-highlight.css';
 @import './theme/omnibox.css';
+/* #485 操作反馈三件（来自 KATANAview 1083262）：就地状态行、就地二次确认、带进度的批量操作条（只追加）。 */
+@import './theme/op-status.css';
+@import './theme/inline-confirm.css';
+@import './theme/batch-progress.css';

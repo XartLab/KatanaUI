@@ -47,6 +47,8 @@ Never import from `src/` or `lib/` paths inside the package.
 - **Percentages are in percent units.** `changePct: 1.5` means 1.5 %, not 0.015.
 - **Up/down colour follows the theme**, not a hard-coded red or green. Read `--k-tone-up-foreground` / `--k-tone-down-foreground` if you draw your own.
 
+- **Operation feedback is in place, not in a dialog.** One button waiting on one request: `Button` `pending`. A longer operation: keep an `OpStatus` mounted under the button (`tone`, `text`, optional `progress`) so the layout never jumps. A destructive step: `InlineConfirm` under the button, kept mounted and toggled with `open`. Many items at once: `BatchProgress` with the outcome written in `summary`.
+
 ## Themes, density, emphasis
 
 Set attributes on any ancestor; they inherit.
