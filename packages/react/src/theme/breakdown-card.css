@@ -4,7 +4,7 @@
    1px --k-separable-bold-borderColor、--shadow-tooltip、--radius-sm。
    表：项名列靠左，四个数字列等宽数字（--font-num + tabular-nums）右对齐，列头跟着右对齐；项名超过 10em 省略号截断。
    当前段那一行 --k-selectable-background-selected，字换主文字色；缺的项那一行原因写在告警色里（--k-status-warn-foreground），
-   项名降到三级文字色，色块空心（条上没有这一段）。没有进出场动画：它跟着指针换段，要即时。 */
+   项名不压暗（三级、二级文字色在浮层底上对比度不到 4.5，axe 报过），缺项靠整句原因与空心色块区分。表头、总分、注释也用正文色 --k-content-body-foreground：Console 的二级色 #898989 在 #232323 上只有 4.49。没有进出场动画：它跟着指针换段，要即时。 */
 .k-bdc {
   position: fixed;
   z-index: 50;
@@ -40,7 +40,7 @@
 }
 .k-bdc-summary {
   flex: none;
-  color: var(--k-content-secondary-foreground);
+  color: var(--k-content-body-foreground);
   font-family: var(--font-num);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -62,7 +62,7 @@
   white-space: nowrap;
 }
 .k-bdc .k-bdc-table thead th {
-  color: var(--k-content-tertiary-foreground);
+  color: var(--k-content-body-foreground);
   text-align: right;
 }
 .k-bdc .k-bdc-table tbody th {
@@ -95,7 +95,7 @@
   color: var(--k-content-primary-foreground);
 }
 .k-bdc .k-bdc-table tr[data-missing] th {
-  color: var(--k-content-tertiary-foreground);
+  color: var(--k-content-body-foreground);
 }
 .k-bdc-table tr[data-missing] .k-bdc-swatch {
   background: transparent;
@@ -113,5 +113,5 @@
 .k-bdc-note {
   max-width: 26em;
   margin: var(--space-1) 0 0;
-  color: var(--k-content-secondary-foreground);
+  color: var(--k-content-body-foreground);
 }

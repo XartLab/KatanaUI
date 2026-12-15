@@ -75,7 +75,7 @@ export const CONTRIBUTION_PAGES: readonly DocPage[] = [
     states: [
       '常规：每行「色块 项名 | 原值 分 权重 贡献」。',
       '当前段：data-state="active" 那一行底色 --k-selectable-background-selected，字换主文字色。',
-      '缺项：原因跨四个数字列，告警色；项名三级文字色，色块空心。',
+      '缺项：原因跨四个数字列，告警色；色块空心；项名不压暗（对比度要 ≥ 4.5）。',
       '贴着锚点：data-side 写最后放在哪一侧（bottom / top / left / right）。',
     ],
     donts: [

@@ -226,6 +226,50 @@ test('BreakdownCard 不被宿主页的全局表格样式带偏（下边线、内
   }
 })
 
+/** 计算色 rgb(a) 的相对亮度（WCAG）；半透明的按 over 底色混。 */
+function luminance(color: string, over?: number[]): number {
+  const [r, g, b, a = 1] = color.match(/[\d.]+/g)!.map(Number)
+  const mix = [r!, g!, b!].map((c, i) => (over ? c * a + over[i]! * (1 - a) : c))
+  const lin = mix.map((c) => {
+    const v = c / 255
+    return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4
+  })
+  return 0.2126 * lin[0]! + 0.7152 * lin[1]! + 0.0722 * lin[2]!
+}
+const rgb = (color: string) =>
+  color
+    .match(/[\d.]+/g)!
+    .slice(0, 3)
+    .map(Number)
+
+for (const theme of ['graphite', 'console'] as const) {
+  test(`BreakdownCard 里每段字对卡底的对比度 ≥ 4.5（${theme}）`, async () => {
+    await mount(<BreakdownWorstCase />, theme)
+    const card = document.querySelector<HTMLElement>('[data-slot="breakdown-card"]')!
+    const bg = rgb(css(card).backgroundColor)
+    const low: string[] = []
+    const walker = document.createTreeWalker(card, NodeFilter.SHOW_TEXT)
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      if (!node.textContent?.trim()) continue
+      const el = node.parentElement!
+      // 行高亮的底色叠在卡底上：按行的底色算
+      const row = el.closest('tr')
+      const rowBg = row ? css(row).backgroundColor : 'rgba(0, 0, 0, 0)'
+      const under = rowBg.endsWith(', 0)')
+        ? bg
+        : rgb(rowBg).map(
+            (c, i) =>
+              c * Number(rowBg.match(/[\d.]+/g)![3] ?? 1) + bg[i]! * (1 - Number(rowBg.match(/[\d.]+/g)![3] ?? 1)),
+          )
+      const fg = luminance(css(el).color, under)
+      const back = luminance(`rgb(${under.join(',')})`)
+      const ratio = (Math.max(fg, back) + 0.05) / (Math.min(fg, back) + 0.05)
+      if (ratio < 4.5) low.push(`${node.textContent.trim().slice(0, 12)} ${ratio.toFixed(2)}`)
+    }
+    expect(low).toEqual([])
+  })
+}
+
 /** 带 anchor 的卡：内容取用法里的那张，只换成贴着锚点放。 */
 function BreakdownCardUsageAnchored({ anchor }: { anchor: Element }) {
   const rows = contributionOf(STOCKS[0]!).map(({ row }) => row)
