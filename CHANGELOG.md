@@ -38,6 +38,7 @@
 
 ### Fixed
 
+- **`Button` 进行中的转圈不再贴字。** `pending` 出转圈时左右内边距此消彼长，宽度不变，转圈与第一个字至少隔 3px（以前 `size="sm"` 贴字，`data-density="high"` 下 md 压字 3px）。不用改调用。
 - `SeatTable` 修正同名机构的席位数与分类净额。跨榜复制同一条记录时请给两份记录传相同的 `Seat.id`，省略时只合并同一对象。
 - `DataGrid` 从卡片切回表格后会随容器宽度收放列，卡片排序菜单也遵守 `sortRemovable={false}`。
 
