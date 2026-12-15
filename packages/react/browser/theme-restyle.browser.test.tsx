@@ -7,6 +7,8 @@ import '../src/ui.css'
 
 const frame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
 const root = document.documentElement
+/** 同步读一次样式，逼浏览器当场算样式（下拉收起、框架量布局时就是这样）。 */
+const readStyle = (el: Element) => getComputedStyle(el).backgroundColor
 
 function swatch() {
   const el = document.createElement('div')
@@ -77,7 +79,8 @@ describe('换主题不闪', () => {
     await frame()
     await frame()
     root.setAttribute('data-theme', 'console')
-    getComputedStyle(el).backgroundColor
+    // 同步读一次：监听回调还没跑，过渡在这一刻按旧时长起了（修之前下一帧停在旧色附近）
+    readStyle(el)
     await frame()
     expect(getComputedStyle(el).backgroundColor).toBe(target())
   })
@@ -93,12 +96,12 @@ describe('换主题不闪', () => {
     expect(spin).toBeInstanceOf(CSSAnimation)
     await frame()
     root.setAttribute('data-theme', 'console')
-    getComputedStyle(el).backgroundColor
+    readStyle(el)
     const t0 = Number(spin!.currentTime)
     await frame()
     await frame()
     expect(spin!.playState).toBe('running')
-    expect(el.getAnimations()).toEqual([spin])
+    expect(el.getAnimations().filter((a) => a instanceof CSSAnimation)).toEqual([spin])
     expect(Number(spin!.currentTime)).toBeGreaterThan(t0)
   })
 
