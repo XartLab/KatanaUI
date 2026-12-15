@@ -10103,6 +10103,7 @@ const MOTION_FX_IDS = [
   'dither-image',
   'pixel-brush-canvas',
   'contour-field',
+  'wind-field',
   'chart-ground',
   'segment-counter',
   'geometric-title',

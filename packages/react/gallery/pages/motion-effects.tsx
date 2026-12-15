@@ -12,6 +12,7 @@ import {
   ChartGround,
   ChromaBlurTransition,
   ContourField,
+  WindField,
   CursorImageTrail,
   DitherImage,
   DrawingCursor,
@@ -975,6 +976,51 @@ export function ContourFieldDemo() {
         <Scene name="减少动态效果：相位 0 的一帧">
           <MotionPreference value="reduce">
             <ContourField className="gal-fx-fill" seed={seed} />
+          </MotionPreference>
+        </Scene>
+      </div>
+    </div>
+  )
+}
+
+// 风场草地（#470）：底风 + 反向双旋翼涡吹弯定向草丝，掠过河道起同心波。
+export function WindFieldDemo() {
+  const paused = useBackdropPaused()
+  const [seed, setSeed] = useState(3)
+  const [dense, setDense] = useState(false)
+  return (
+    <div className="gal-stack" data-gallery-motion="wind-field" style={{ width: '100%', maxWidth: 900 }}>
+      <Row>
+        <LiveToggle labels={LIVE_LABELS} />
+        <Button size="sm" onClick={() => setSeed((value) => value + 1)}>
+          换种子（{seed}）
+        </Button>
+        <Button size="sm" onClick={() => setDense((value) => !value)}>
+          {dense ? '密度 3（约 9 千根）' : '密度 30（约 9 万根）'}
+        </Button>
+        <span className="gal-note">两个旋翼反向旋转，16 秒走完一圈 8 字；过河道时水面起同心波。</span>
+      </Row>
+      <Scene name={dense ? '密度 30 · 约 9 万根' : '默认：底风 26px/s · 一对旋翼 · 河道'} height={340}>
+        <WindField className="gal-fx-fill" density={dense ? 30 : 3} paused={paused} seed={seed} />
+      </Scene>
+      <div style={SCENE_GRID}>
+        <Scene name="rotors=false · 只有底风与阵风">
+          <WindField className="gal-fx-fill" paused={paused} rotors={false} seed={seed} stream={false} />
+        </Scene>
+        <Scene name="梢色取 --accent">
+          <WindField
+            className="gal-fx-fill"
+            colors={['--k-chart-grid-borderColor', '--accent', '--k-surface-sunken-background']}
+            paused={paused}
+            seed={seed}
+          />
+        </Scene>
+        <Scene name="still={{ time: 4 }}：定格在第 4 秒">
+          <WindField className="gal-fx-fill" seed={seed} still={{ time: 4 }} />
+        </Scene>
+        <Scene name="减少动态效果：t = 0 的一帧">
+          <MotionPreference value="reduce">
+            <WindField className="gal-fx-fill" seed={seed} />
           </MotionPreference>
         </Scene>
       </div>

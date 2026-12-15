@@ -39,6 +39,7 @@ import { SvgClipMaskUsage } from '../gallery/usage/SvgClipMaskUsage.tsx'
 import { ProgressiveBlurUsage } from '../gallery/usage/ProgressiveBlurUsage.tsx'
 import { MorphIconUsage } from '../gallery/usage/MorphIconUsage.tsx'
 import { ContourFieldUsage } from '../gallery/usage/ContourFieldUsage.tsx'
+import { WindFieldUsage } from '../gallery/usage/WindFieldUsage.tsx'
 import { ChartGroundUsage } from '../gallery/usage/ChartGroundUsage.tsx'
 import { SegmentCounterUsage } from '../gallery/usage/SegmentCounterUsage.tsx'
 import { GeometricTitleUsage } from '../gallery/usage/GeometricTitleUsage.tsx'
@@ -193,6 +194,7 @@ for (const theme of ['graphite', 'console'] as const) {
     test('morph-icon', () => shot('morph-icon', <MorphIconUsage />))
     // #384 数学质感：canvas 件 paused + 减少动态效果，画的是固定种子、相位 0 的一帧。
     test('contour-field', () => shot('contour-field', <ContourFieldUsage />))
+    test('wind-field', () => shot('wind-field', <WindFieldUsage />))
     test('chart-ground', () => shot('chart-ground', <ChartGroundUsage />))
     test('segment-counter', () => shot('segment-counter', <SegmentCounterUsage />))
     test('geometric-title', () => shot('geometric-title', <GeometricTitleUsage />))

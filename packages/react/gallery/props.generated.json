@@ -32106,6 +32106,12 @@
           "description": "How the columns are laid out: order, visibility, width and header text; stored by the caller."
         },
         {
+          "name": "density",
+          "type": "GridDensity",
+          "required": false,
+          "description": "Row height tier: compact, default, relaxed for dense panel tables; comfortable (40px rows, 14px text, ruled) for full-page tables."
+        },
+        {
           "name": "onExport",
           "type": "(csv: string, fileName: string) => void",
           "required": false,
@@ -32188,12 +32194,6 @@
           "type": "number",
           "required": false,
           "description": "Container width in px for the priority columns; measured with a ResizeObserver when omitted."
-        },
-        {
-          "name": "density",
-          "type": "GridDensity",
-          "required": false,
-          "description": "Row height tier: compact, default, relaxed for dense panel tables; comfortable (40px rows, 14px text, ruled) for full-page tables."
         },
         {
           "name": "hideHeader",
@@ -32485,6 +32485,12 @@
           "description": "How the columns are laid out: order, visibility, width and header text; stored by the caller."
         },
         {
+          "name": "density",
+          "type": "GridDensity",
+          "required": false,
+          "description": "Row height tier: compact, default, relaxed for dense panel tables; comfortable (40px rows, 14px text, ruled) for full-page tables."
+        },
+        {
           "name": "onExport",
           "type": "(csv: string, fileName: string) => void",
           "required": false,
@@ -32567,12 +32573,6 @@
           "type": "number",
           "required": false,
           "description": "Container width in px for the priority columns; measured with a ResizeObserver when omitted."
-        },
-        {
-          "name": "density",
-          "type": "GridDensity",
-          "required": false,
-          "description": "Row height tier: compact, default, relaxed for dense panel tables; comfortable (40px rows, 14px text, ruled) for full-page tables."
         },
         {
           "name": "hideHeader",
@@ -85823,6 +85823,171 @@
           "type": "string",
           "required": false,
           "description": ""
+        }
+      ]
+    },
+    "WindField": {
+      "kind": "component",
+      "source": "src/motion/background/wind-field.tsx",
+      "props": [
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Foreground content, painted above the field."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra classes for the positioned wrapper."
+        },
+        {
+          "name": "colors",
+          "type": "readonly [string, string, string]",
+          "required": false,
+          "default": "DEFAULT_COLORS",
+          "description": "Colours as CSS colours or custom property names: strand root, strand tip, water."
+        },
+        {
+          "name": "density",
+          "type": "number",
+          "required": false,
+          "default": "3",
+          "description": "Strands per 100 px²; the total is capped at 100,000."
+        },
+        {
+          "name": "length",
+          "type": "number",
+          "required": false,
+          "default": "12",
+          "description": "Strand length in px before the depth taper."
+        },
+        {
+          "name": "paused",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Freezes the wind on the current frame."
+        },
+        {
+          "name": "rotors",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Draw the counter-rotating rotor pair sweeping a figure eight."
+        },
+        {
+          "name": "seed",
+          "type": "number",
+          "required": false,
+          "default": "1",
+          "description": "Layout seed: the same seed and size always plant the same strands."
+        },
+        {
+          "name": "speed",
+          "type": "number",
+          "required": false,
+          "default": "1",
+          "description": "Time multiplier; 1 runs one full loop every 16 seconds."
+        },
+        {
+          "name": "still",
+          "type": "{ time: number }",
+          "required": false,
+          "description": "Draw the frame at this time (seconds) instead of running: for docs and screenshots."
+        },
+        {
+          "name": "stream",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Cut a winding stream through the field; the rotors raise ripples on it."
+        },
+        {
+          "name": "wind",
+          "type": "number",
+          "required": false,
+          "default": "26",
+          "description": "Ambient wind speed in px/s, blowing left to right with travelling gusts."
+        }
+      ]
+    },
+    "WindFieldProps": {
+      "kind": "type",
+      "source": "src/motion/background/wind-field.tsx",
+      "props": [
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Foreground content, painted above the field."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra classes for the positioned wrapper."
+        },
+        {
+          "name": "colors",
+          "type": "readonly [string, string, string]",
+          "required": false,
+          "description": "Colours as CSS colours or custom property names: strand root, strand tip, water."
+        },
+        {
+          "name": "density",
+          "type": "number",
+          "required": false,
+          "description": "Strands per 100 px²; the total is capped at 100,000."
+        },
+        {
+          "name": "length",
+          "type": "number",
+          "required": false,
+          "description": "Strand length in px before the depth taper."
+        },
+        {
+          "name": "paused",
+          "type": "boolean",
+          "required": false,
+          "description": "Freezes the wind on the current frame."
+        },
+        {
+          "name": "rotors",
+          "type": "boolean",
+          "required": false,
+          "description": "Draw the counter-rotating rotor pair sweeping a figure eight."
+        },
+        {
+          "name": "seed",
+          "type": "number",
+          "required": false,
+          "description": "Layout seed: the same seed and size always plant the same strands."
+        },
+        {
+          "name": "speed",
+          "type": "number",
+          "required": false,
+          "description": "Time multiplier; 1 runs one full loop every 16 seconds."
+        },
+        {
+          "name": "still",
+          "type": "{ time: number }",
+          "required": false,
+          "description": "Draw the frame at this time (seconds) instead of running: for docs and screenshots."
+        },
+        {
+          "name": "stream",
+          "type": "boolean",
+          "required": false,
+          "description": "Cut a winding stream through the field; the rotors raise ripples on it."
+        },
+        {
+          "name": "wind",
+          "type": "number",
+          "required": false,
+          "description": "Ambient wind speed in px/s, blowing left to right with travelling gusts."
         }
       ]
     },

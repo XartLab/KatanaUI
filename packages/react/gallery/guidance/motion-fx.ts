@@ -120,6 +120,17 @@ const motionFx: GuidanceMap = {
     avoid: ['线的疏密不表示任何数据。', '一屏不要放多个在跑的：每帧要重切 9 条等级。'],
     a11y: ['画布 aria-hidden；减少动态效果时只画相位 0 的一帧；paused 定格；屏外与标签页隐藏时停。'],
   },
+  'wind-field': {
+    aliases: ['wind-field', 'Grass field', 'Rotor downwash', 'Wind vortex', '风场', '草地'],
+    use: [
+      '封面、空状态、加载页的底：默认底风 26px/s，旋翼间距 150px、环量 220px/s、核半径 46px、下洗外流 80px/s。',
+      '草长 12px（远处按纵深缩到 75%），朝向偏右 0.18 rad、散布 ±0.35 rad；根宽 1.4px，梢收到 25%；颜色从根色（--k-chart-grid-borderColor）到梢色（--k-content-tertiary-foreground）按 s 插值。',
+      '水波：波长 14px、外扩 28px/s、振幅按 e^(-r/50) 衰减；28 × 16 是 14 的整数倍，所以水波也 16 秒回到起点。',
+      '要固定画面用 still={ time }；截图与测试都用它。',
+    ],
+    avoid: ['草的朝向、疏密不表示任何数据。', '一屏不要放多个在跑的；密度 30（约 9 万根）只放一个。'],
+    a11y: ['画布 aria-hidden；减少动态效果画 t = 0 的一帧；paused 定格；屏外与标签页隐藏时停。'],
+  },
   'chart-ground': {
     aliases: ['chart-ground', 'Perspective grid', 'Synthwave grid', 'Graph paper'],
     use: [

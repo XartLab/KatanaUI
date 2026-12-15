@@ -1,0 +1,405 @@
+// SPDX-License-Identifier: MIT
+// 风场草地（#470）：一片定向草丝被底风与一对反向旋转的旋翼涡吹弯；旋翼对走横向 8 字，掠过河道时水面起同心波。
+// 数学在 lib/wind-model.ts（画面是时间的纯函数，16 秒一个周期）：风场每帧在 CPU 按 6px 网格算好，传成 RG16F 纹理；
+// 着色器在梢处双线性取风、按 bendOf 同一个式子弯草（一根草一个实例画三角带），所以草再多 CPU 也只算格点。
+// 屏外、标签页隐藏、paused 时停；减少动态效果画 t = 0（或 still.time）的一帧；没有 WebGL2 时只留 children。
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { cn } from '../../lib/cn.ts'
+import { useMotionReduced } from '../../lib/motion-preference.tsx'
+import { useMotionFrames } from '../../lib/use-motion-frames.ts'
+import {
+  layoutStrands,
+  RIPPLE_DECAY,
+  RIPPLE_SPEED,
+  RIPPLE_WAVELENGTH,
+  BEND_REFERENCE,
+  MAX_BEND,
+  rotorPair,
+  WIND_CELL_PX,
+  WIND_PERIOD_S,
+  windGridSize,
+  writeWindGrid,
+  type Strand,
+  type Stream,
+  type WindScene,
+} from '../../lib/wind-model.ts'
+import { MAX_DPR, resolveCssColors, toUnit, useOnScreen, type Rgb } from '../shared.ts'
+
+export interface WindFieldProps {
+  /** Foreground content, painted above the field. */
+  children?: ReactNode
+  /** Extra classes for the positioned wrapper. */
+  className?: string
+  /**
+   * Colours as CSS colours or custom property names: strand root, strand tip, water.
+   * Defaults to the chart grid line colour, the tertiary foreground and the sunken surface.
+   */
+  colors?: readonly [string, string, string]
+  /** Strands per 100 px²; the total is capped at 100,000. */
+  density?: number
+  /** Strand length in px before the depth taper. */
+  length?: number
+  /** Freezes the wind on the current frame. */
+  paused?: boolean
+  /** Draw the counter-rotating rotor pair sweeping a figure eight. */
+  rotors?: boolean
+  /** Layout seed: the same seed and size always plant the same strands. */
+  seed?: number
+  /** Time multiplier; 1 runs one full loop every 16 seconds. */
+  speed?: number
+  /** Draw the frame at this time (seconds) instead of running: for docs and screenshots. */
+  still?: { time: number }
+  /** Cut a winding stream through the field; the rotors raise ripples on it. */
+  stream?: boolean
+  /** Ambient wind speed in px/s, blowing left to right with travelling gusts. */
+  wind?: number
+}
+
+const DEFAULT_COLORS = [
+  '--k-chart-grid-borderColor',
+  '--k-content-tertiary-foreground',
+  '--k-surface-sunken-background',
+] as const
+const FALLBACK: Rgb[] = [
+  [90, 90, 90],
+  [170, 170, 170],
+  [28, 28, 28],
+]
+/** 旋翼参数（px、px/s）：间距、环量、核半径、下洗外流。 */
+const ROTOR = { span: 150, circulation: 220, core: 46, outflow: 80 }
+const STREAM: Stream = { y: 0.68, halfWidth: 20, amplitude: 22, wavelength: 420 }
+/** 草丝根部宽（CSS px），梢收到 25%。 */
+const STRAND_WIDTH = 1.4
+const SEGMENTS = 5
+const MAX_VORTICES = 2
+const MS_PER_SECOND = 1000
+const glsl = (value: number) => value.toFixed(3)
+
+const GRASS_VS = `#version 300 es
+in vec2 a_seg;
+in vec2 a_root;
+in vec2 a_rest;
+in float a_shade;
+uniform vec2 u_size;
+uniform float u_width;
+uniform vec3 u_base;
+uniform vec3 u_tip;
+uniform sampler2D u_wind;
+uniform vec2 u_grid;
+out vec3 v_color;
+void main() {
+  // 与 lib/wind-model.ts 的 bendOf、strandPoint 同一个式子；风在梢处取。
+  vec2 tip = a_root + a_rest;
+  vec2 wind = texture(u_wind, (tip / ${glsl(WIND_CELL_PX)} + 0.5) / u_grid).xy;
+  float speed = length(wind);
+  float len = length(a_rest);
+  vec2 bend = speed > 0.0 ? wind / speed * len * ${glsl(MAX_BEND)} * tanh(speed / ${glsl(BEND_REFERENCE)}) : vec2(0.0);
+  float s = a_seg.x;
+  vec2 p = a_root + a_rest * s + bend * s * s;
+  vec2 tangent = a_rest + 2.0 * bend * s;
+  vec2 n = normalize(vec2(-tangent.y, tangent.x) + 1e-6);
+  p += n * a_seg.y * u_width * 0.5 * (1.0 - 0.75 * s);
+  vec2 clip = p / u_size * 2.0 - 1.0;
+  gl_Position = vec4(clip.x, -clip.y, 0.0, 1.0);
+  v_color = mix(u_base, u_tip, s) * (0.72 + 0.28 * a_shade);
+}`
+
+const GRASS_FS = `#version 300 es
+precision mediump float;
+in vec3 v_color;
+out vec4 o;
+void main() { o = vec4(v_color, 1.0); }`
+
+const WATER_VS = `#version 300 es
+in vec2 a_pos;
+void main() { gl_Position = vec4(a_pos, 0.0, 1.0); }`
+
+// 与 lib/wind-model.ts 的 streamCenter、rippleHeight 同一个式子。
+const WATER_FS = `#version 300 es
+precision highp float;
+uniform vec2 u_size;
+uniform float u_dpr;
+uniform float u_time;
+uniform vec4 u_stream;
+uniform vec2 u_centers[${MAX_VORTICES}];
+uniform int u_count;
+uniform vec3 u_water;
+uniform vec3 u_light;
+out vec4 o;
+const float TAU = 6.28318530718;
+void main() {
+  vec2 p = vec2(gl_FragCoord.x, u_size.y * u_dpr - gl_FragCoord.y) / u_dpr;
+  float center = u_stream.x + u_stream.z * sin(TAU * p.x / u_stream.w);
+  float d = abs(p.y - center);
+  if (d > u_stream.y) discard;
+  float h = 0.0;
+  for (int i = 0; i < ${MAX_VORTICES}; i++) {
+    if (i >= u_count) break;
+    float r = length(p - u_centers[i]);
+    h += sin(TAU * ((r - ${glsl(RIPPLE_SPEED)} * u_time) / ${glsl(RIPPLE_WAVELENGTH)})) * exp(-r / ${glsl(RIPPLE_DECAY)});
+  }
+  float bank = smoothstep(u_stream.y, u_stream.y - 3.0, d);
+  vec3 color = mix(u_water, u_light, clamp(0.08 + 0.32 * h, 0.0, 1.0) * bank);
+  o = vec4(color * bank, bank);
+}`
+
+function compile(gl: WebGL2RenderingContext, vertex: string, fragment: string) {
+  const program = gl.createProgram()
+  const shaders = [
+    [gl.VERTEX_SHADER, vertex],
+    [gl.FRAGMENT_SHADER, fragment],
+  ] as const
+  for (const [type, source] of shaders) {
+    const shader = gl.createShader(type)
+    if (!shader) return null
+    gl.shaderSource(shader, source)
+    gl.compileShader(shader)
+    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) return null
+    gl.attachShader(program, shader)
+    gl.deleteShader(shader)
+  }
+  gl.linkProgram(program)
+  return gl.getProgramParameter(program, gl.LINK_STATUS) ? program : null
+}
+
+export const WindField = ({
+  children,
+  className,
+  colors = DEFAULT_COLORS,
+  density = 3,
+  length = 12,
+  paused = false,
+  rotors = true,
+  seed = 1,
+  speed = 1,
+  still,
+  stream = true,
+  wind = 26,
+}: WindFieldProps) => {
+  const hostRef = useRef<HTMLDivElement>(null)
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const reduced = useMotionReduced()
+  const [supported, setSupported] = useState(true)
+  const onScreen = useOnScreen(hostRef, supported)
+  const stillTime = still?.time
+  const timeRef = useRef(stillTime ?? 0)
+  const settings = useRef({ rotors, stream, wind })
+  useLayoutEffect(() => {
+    settings.current = { rotors, stream, wind }
+  })
+  const drawRef = useRef<() => void>(() => {})
+  const running = supported && onScreen && !paused && !reduced && stillTime === undefined && speed > 0
+  const colorKey = colors.join('|')
+
+  useEffect(() => {
+    const host = hostRef.current
+    const canvas = canvasRef.current
+    if (!(host && canvas)) return
+    const gl = canvas.getContext('webgl2', {
+      alpha: true,
+      antialias: true,
+      depth: false,
+      premultipliedAlpha: true,
+      // 截图与像素测试要能读回画面。
+      preserveDrawingBuffer: true,
+      stencil: false,
+    })
+    const grass = gl && compile(gl, GRASS_VS, GRASS_FS)
+    const water = gl && compile(gl, WATER_VS, WATER_FS)
+    if (!(gl && grass && water)) {
+      setSupported(false)
+      return
+    }
+    const palette = colorKey.split('|')
+    let unit = resolveCssColors(palette, host, FALLBACK).map(toUnit)
+
+    // 草：每个顶点 (s, 侧)，一根草一条三角带；实例属性是根、静止向量、明暗、弯折。
+    const grassVao = gl.createVertexArray()
+    gl.bindVertexArray(grassVao)
+    const segData = new Float32Array((SEGMENTS + 1) * 4)
+    for (let k = 0; k <= SEGMENTS; k += 1) segData.set([k / SEGMENTS, -1, k / SEGMENTS, 1], k * 4)
+    const segBuffer = gl.createBuffer()
+    gl.bindBuffer(gl.ARRAY_BUFFER, segBuffer)
+    gl.bufferData(gl.ARRAY_BUFFER, segData, gl.STATIC_DRAW)
+    const attrib = (name: string, size: number, stride: number, offset: number, divisor: number) => {
+      const location = gl.getAttribLocation(grass, name)
+      gl.enableVertexAttribArray(location)
+      gl.vertexAttribPointer(location, size, gl.FLOAT, false, stride, offset)
+      gl.vertexAttribDivisor(location, divisor)
+    }
+    attrib('a_seg', 2, 0, 0, 0)
+    const staticBuffer = gl.createBuffer()
+    gl.bindBuffer(gl.ARRAY_BUFFER, staticBuffer)
+    attrib('a_root', 2, 20, 0, 1)
+    attrib('a_rest', 2, 20, 8, 1)
+    attrib('a_shade', 1, 20, 16, 1)
+    const windTexture = gl.createTexture()
+    gl.bindTexture(gl.TEXTURE_2D, windTexture)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
+
+    const waterVao = gl.createVertexArray()
+    gl.bindVertexArray(waterVao)
+    const quad = gl.createBuffer()
+    gl.bindBuffer(gl.ARRAY_BUFFER, quad)
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW)
+    const posLocation = gl.getAttribLocation(water, 'a_pos')
+    gl.enableVertexAttribArray(posLocation)
+    gl.vertexAttribPointer(posLocation, 2, gl.FLOAT, false, 0, 0)
+    gl.bindVertexArray(null)
+
+    const u = (program: WebGLProgram, name: string) => gl.getUniformLocation(program, name)
+    const grassU = {
+      size: u(grass, 'u_size'),
+      width: u(grass, 'u_width'),
+      base: u(grass, 'u_base'),
+      tip: u(grass, 'u_tip'),
+      wind: u(grass, 'u_wind'),
+      grid: u(grass, 'u_grid'),
+    }
+    const waterU = {
+      size: u(water, 'u_size'),
+      dpr: u(water, 'u_dpr'),
+      time: u(water, 'u_time'),
+      stream: u(water, 'u_stream'),
+      centers: u(water, 'u_centers'),
+      count: u(water, 'u_count'),
+      water: u(water, 'u_water'),
+      light: u(water, 'u_light'),
+    }
+
+    let strands: Strand[] = []
+    let windGrid = new Float32Array(0)
+    let grid = { columns: 1, rows: 1 }
+    let width = 0
+    let height = 0
+    let dpr = 1
+
+    const draw = () => {
+      if (!strands.length && !settings.current.stream) return
+      const t = timeRef.current
+      const scene: WindScene = {
+        width,
+        height,
+        base: [settings.current.wind, 0],
+        vortices: settings.current.rotors ? rotorPair(width, height, t, ROTOR) : [],
+        stream: settings.current.stream ? STREAM : null,
+      }
+      gl.viewport(0, 0, canvas.width, canvas.height)
+      gl.clearColor(0, 0, 0, 0)
+      gl.clear(gl.COLOR_BUFFER_BIT)
+      if (scene.stream) {
+        gl.useProgram(water)
+        gl.bindVertexArray(waterVao)
+        gl.uniform2f(waterU.size, width, height)
+        gl.uniform1f(waterU.dpr, dpr)
+        gl.uniform1f(waterU.time, t)
+        gl.uniform4f(
+          waterU.stream,
+          scene.stream.y * height,
+          scene.stream.halfWidth,
+          scene.stream.amplitude,
+          scene.stream.wavelength,
+        )
+        const centers = new Float32Array(MAX_VORTICES * 2)
+        scene.vortices.forEach((vortex, i) => centers.set(vortex.center, i * 2))
+        gl.uniform2fv(waterU.centers, centers)
+        gl.uniform1i(waterU.count, scene.vortices.length)
+        gl.uniform3fv(waterU.water, unit[2]!)
+        gl.uniform3fv(waterU.light, unit[1]!)
+        gl.enable(gl.BLEND)
+        gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
+        gl.drawArrays(gl.TRIANGLES, 0, 3)
+      }
+      if (strands.length) {
+        writeWindGrid(scene, t, windGrid)
+        gl.useProgram(grass)
+        gl.bindVertexArray(grassVao)
+        gl.activeTexture(gl.TEXTURE0)
+        gl.bindTexture(gl.TEXTURE_2D, windTexture)
+        gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, grid.columns, grid.rows, gl.RG, gl.FLOAT, windGrid)
+        gl.uniform1i(grassU.wind, 0)
+        gl.uniform2f(grassU.grid, grid.columns, grid.rows)
+        gl.uniform2f(grassU.size, width, height)
+        gl.uniform1f(grassU.width, STRAND_WIDTH)
+        gl.uniform3fv(grassU.base, unit[0]!)
+        gl.uniform3fv(grassU.tip, unit[1]!)
+        gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, (SEGMENTS + 1) * 2, strands.length)
+      }
+      gl.bindVertexArray(null)
+    }
+    drawRef.current = draw
+
+    const plant = () => {
+      strands = layoutStrands(width, height, settings.current.stream ? STREAM : null, {
+        seed,
+        density: Math.max(0.05, density),
+        length: Math.max(2, length),
+        facing: 0.18,
+        spread: 0.35,
+      })
+      const data = new Float32Array(strands.length * 5)
+      strands.forEach((strand, i) =>
+        data.set([strand.root[0], strand.root[1], strand.rest[0], strand.rest[1], strand.shade], i * 5),
+      )
+      gl.bindBuffer(gl.ARRAY_BUFFER, staticBuffer)
+      gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW)
+      grid = windGridSize(width, height)
+      windGrid = new Float32Array(grid.columns * grid.rows * 2)
+      gl.bindTexture(gl.TEXTURE_2D, windTexture)
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG16F, grid.columns, grid.rows, 0, gl.RG, gl.FLOAT, windGrid)
+    }
+
+    const resize = () => {
+      const rect = canvas.getBoundingClientRect()
+      dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR)
+      width = Math.max(1, rect.width)
+      height = Math.max(1, rect.height)
+      canvas.width = Math.max(1, Math.round(width * dpr))
+      canvas.height = Math.max(1, Math.round(height * dpr))
+      plant()
+      draw()
+    }
+    const observer = new ResizeObserver(resize)
+    observer.observe(canvas)
+    const themeObserver = new MutationObserver(() => {
+      unit = resolveCssColors(palette, host, FALLBACK).map(toUnit)
+      draw()
+    })
+    themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class'] })
+    resize()
+    return () => {
+      observer.disconnect()
+      themeObserver.disconnect()
+      drawRef.current = () => {}
+      gl.deleteProgram(grass)
+      gl.deleteProgram(water)
+      for (const buffer of [segBuffer, staticBuffer, quad]) gl.deleteBuffer(buffer)
+      gl.deleteTexture(windTexture)
+      gl.deleteVertexArray(grassVao)
+      gl.deleteVertexArray(waterVao)
+    }
+  }, [seed, density, length, stream, colorKey])
+
+  useEffect(() => {
+    if (stillTime !== undefined) timeRef.current = stillTime
+    else if (reduced) timeRef.current = 0
+    drawRef.current()
+  }, [stillTime, reduced, rotors, wind])
+
+  useMotionFrames(running, (_, dt) => {
+    timeRef.current = (timeRef.current + (dt / MS_PER_SECOND) * speed) % WIND_PERIOD_S
+    drawRef.current()
+  })
+
+  return (
+    <div className={cn('relative isolate overflow-hidden', className)} data-slot="wind-field" ref={hostRef}>
+      {supported ? (
+        <canvas aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full" ref={canvasRef} />
+      ) : null}
+      <div className="relative z-10">{children}</div>
+    </div>
+  )
+}

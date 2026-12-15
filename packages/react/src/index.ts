@@ -1027,6 +1027,8 @@ export {
 // 数学质感（#384，数学移植自 XartLab/design-pipeline 的模板库，MIT，NOTICE 第 18 条）。
 export { ContourField, type ContourFieldProps } from './motion/background/contour-field.tsx'
 export { ChartGround, type ChartGroundProps } from './motion/background/chart-ground.tsx'
+// 风场草地（#470）。
+export { WindField, type WindFieldProps } from './motion/background/wind-field.tsx'
 // 拓展 fx 第二批（#387）。
 export {
   FluidGradient,

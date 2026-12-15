@@ -18,6 +18,7 @@ import { MotionPreference } from '../src/lib/motion-preference.tsx'
 import { slashBands, bandPolygon } from '../src/lib/slash-bands.ts'
 import { ContourField } from '../src/motion/background/contour-field.tsx'
 import { ChartGround } from '../src/motion/background/chart-ground.tsx'
+import { WindField } from '../src/motion/background/wind-field.tsx'
 import { FluidGradient, FLUID_DRIFT_PER_SECOND } from '../src/motion/background/fluid-gradient.tsx'
 import { ShockwaveRing } from '../src/motion/effect/shockwave-ring.tsx'
 import { TargetLock } from '../src/motion/effect/target-lock.tsx'
@@ -76,8 +77,15 @@ const box = (w: number, h: number, node: ReactNode) => <div style={{ width: w, h
 const fill = <div style={{ width: 200, height: 120 }} />
 
 const pixels = (canvas: HTMLCanvasElement) => {
-  const ctx = canvas.getContext('2d')!
-  return ctx.getImageData(0, 0, canvas.width, canvas.height).data.slice()
+  const own = canvas.getContext('2d')
+  if (own) return own.getImageData(0, 0, canvas.width, canvas.height).data.slice()
+  // WebGL 画布（preserveDrawingBuffer）：拷到 2D 画布再读。
+  const copy = document.createElement('canvas')
+  copy.width = canvas.width
+  copy.height = canvas.height
+  const ctx = copy.getContext('2d')!
+  ctx.drawImage(canvas, 0, 0)
+  return ctx.getImageData(0, 0, copy.width, copy.height).data.slice()
 }
 const maxDiff = (a: Uint8ClampedArray, b: Uint8ClampedArray) => {
   if (a.length !== b.length) return Number.POSITIVE_INFINITY
@@ -142,6 +150,17 @@ describe('按帧画的件：订时钟的 tick', () => {
         </ContourField>
       ),
       25,
+    ))
+
+  test('wind-field：定格不动；走半个周期画面变、走满一个周期回到起点（16 秒 ÷ speed 10）；减少动态效果画 t = 0', () =>
+    periodic(
+      'wind-field',
+      (speed) => (
+        <WindField seed={3} speed={speed}>
+          {fill}
+        </WindField>
+      ),
+      10,
     ))
 
   test('chart-ground：定格不动；走半个周期画面变、走满一个周期回到起点（相位按 dt 累加）；减少动态效果不动', () =>

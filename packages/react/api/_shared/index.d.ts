@@ -6839,6 +6839,38 @@ export interface ChartGroundProps {
   tilt?: number;
 }
 export declare const ChartGround: ({ children, className, fov, paused, pitch, speed, subdivisions, tilt }: ChartGroundProps) => import("react").JSX.Element;
+export interface WindFieldProps {
+  /** Foreground content, painted above the field. */
+  children?: ReactNode;
+  /** Extra classes for the positioned wrapper. */
+  className?: string;
+  /**
+   * Colours as CSS colours or custom property names: strand root, strand tip, water.
+   * Defaults to the chart grid line colour, the tertiary foreground and the sunken surface.
+   */
+  colors?: readonly [string, string, string];
+  /** Strands per 100 px²; the total is capped at 100,000. */
+  density?: number;
+  /** Strand length in px before the depth taper. */
+  length?: number;
+  /** Freezes the wind on the current frame. */
+  paused?: boolean;
+  /** Draw the counter-rotating rotor pair sweeping a figure eight. */
+  rotors?: boolean;
+  /** Layout seed: the same seed and size always plant the same strands. */
+  seed?: number;
+  /** Time multiplier; 1 runs one full loop every 16 seconds. */
+  speed?: number;
+  /** Draw the frame at this time (seconds) instead of running: for docs and screenshots. */
+  still?: {
+    time: number;
+  };
+  /** Cut a winding stream through the field; the rotors raise ripples on it. */
+  stream?: boolean;
+  /** Ambient wind speed in px/s, blowing left to right with travelling gusts. */
+  wind?: number;
+}
+export declare const WindField: ({ children, className, colors, density, length, paused, rotors, seed, speed, still, stream, wind }: WindFieldProps) => import("react").JSX.Element;
 type FluidToken = `--${string}`;
 /** 调色预设：只用表面色和一个强调色；涨跌、告警这些状态色有含义，不拿来当装饰。 */
 export declare const FLUID_PRESETS: {

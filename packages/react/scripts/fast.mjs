@@ -270,11 +270,13 @@ if (wanted.size) {
   // 预算：一张约 0.6–1.2 秒，最多截 MAX_SHOTS 个件。波及更多（改了 lib、原语这类底层）就只截代表件（与波及的取交集，不再从波及的里补满：#401），
   // 其余留给合并前的整套。改动正好落到的 test 排最前，不会被代表件挤掉。
   const MAX_SHOTS = 30
+  // 改到的件文件本身（测试名等于文件名）排在代表件前：新件同时动了 index.ts 这类共用文件时，波及面一大，它自己不能被挤掉（#470）。
+  const direct = changed.map((f) => f.replace(/^.*\//, '').replace(/\.tsx?$/, '')).filter((n) => wanted.has(n))
   const all = [...wanted]
   const names =
     all.length <= MAX_SHOTS
       ? all
-      : [...new Set([...bt.precise, ...REPRESENTATIVE.filter((n) => wanted.has(n))])].slice(0, MAX_SHOTS)
+      : [...new Set([...bt.precise, ...direct, ...REPRESENTATIVE.filter((n) => wanted.has(n))])].slice(0, MAX_SHOTS)
   if (names.length < all.length)
     process.stdout.write(
       `\n（波及 ${all.length} 个件，快速模式截其中 ${names.length} 个代表件；合并前整套截图会全截）\n`,
