@@ -5,11 +5,11 @@
 ## Sub-features
 
 - `flow-race-worst` `#/flow-race` 的 `flow-race-worst`：十个板块只画前 8，排行第 6 名「示例浮点误差」写 `0`，颜色跟「示例全天为零」一样；长名截断。
-- `auction-step-worst` `#/auction-step` 的 `auction-step-worst`：200px 一格；「撮合价」「匹配量」各占一行；复权尾数那格写 `0.00%` 不着色；昨收为 0 那格没有参考线、写「—」；只有 09:25 一个点那格右上角有一小段线；「09:20 起不可…」在图上方、悬停看全文。
+- `auction-step-worst` `#/auction-step` 的 `auction-step-worst`：200px 一格；「撮合价」「匹配量」各占一行；复权尾数那格写 `0.00%` 不着色；昨收为 0 那格没有参考线、写「—」；只有 09:25 一个点那格右上角是一个圆点；第 2、3 格最右端的竖线是 09:25 撮合价真跳了（不是缺值当 0）；「09:20 起不可…」在图上方、悬停看全文。
 - `mini-k-card-grid-worst` `#/mini-k-card-grid` 的 `mini-k-card-grid-worst`：浮点平盘那张 `0.00%` 是平色；停牌那张写「暂无 K 线」与两个「—」；币价那张 `0.00001235`；空列表写「暂无选股结果」。
 - `auction-bar-cell-worst` `#/auction-bar-cell` 的 `auction-bar-cell-worst`：量比 `2600.00` 不撑破格；「示例量比临界」写 `1.00` 并加亮（`data-above`）；下面一万行的表只画二十来个格子，能滚到底。
-- `threshold-gap-worst` `#/threshold-gap` 的 `threshold-gap-worst`：第二行写 `+19.99%`、「临近」「差 <0.01%」；「示例浮点」写 `0.00%`；「示例阈值缺」写 `+8.20%`、条不是红的、底行「暂无数据」。
-- `intraday-series-worst` `#/intraday-series` 的 `intraday-series-worst`：图例长名截断（悬停看全名），首条最新写 `0.00%`；「示例一个点」在 14:57 有一个点；「示例小数」写 `0.3`。
+- `threshold-gap-worst` `#/threshold-gap` 的 `threshold-gap-worst`：第二行写 `+19.99%`、「临近」「差 <0.01%」；「示例浮点」写 `0.00%`；「示例正好」写「已达阈值」；「示例阈值缺」写 `+8.20%`、条是空轨（跟「示例停牌」一样）、底行「暂无数据」。
+- `intraday-series-worst` `#/intraday-series` 的 `intraday-series-worst`：图例长名截断（悬停看全名），首条最新写 `0.00%`；「示例一个点」在 14:57 是一个圆点（`[data-slot="intraday-dot"]`）；「示例小数」写 `0.3`。
 
 ## How to get to it (user POV)
 
