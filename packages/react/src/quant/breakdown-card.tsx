@@ -6,7 +6,7 @@
 //   - 缺的项整行写调用方给的那句（如「缺，不进分：数据源没有量比」），用告警色 --k-status-warn-foreground；它的色块画成空心，表示条上没有这一段；
 //   - 当前段那一行高亮（--k-selectable-background-selected，字换主文字色），行首的色块跟贡献条同色；
 //   - 数字列等宽数字、右对齐，列头跟着右对齐；项名太长时省略号截断（读屏照样读全名）；卡宽跟着表走（原件写死最宽 320px，原值一长表就漏出卡外），
-//     标题行与缺项原因不撑宽，在表的宽度里截断、折行；
+//     标题截在 14em、缺项原因一行最多 18em、注释一行最多 26em，谁宽听谁的；
 //   - 位置：给 style（left / top）就照调用方的放；给 anchor（一个元素）就自己量、用 placeBreakdownCard 贴着它放，避开视窗四边与吸顶吸底的固定栏。
 // 不是 LcdTooltip：LCD 窗只有「标签 · 值」两列、跟着图表的光标走；这张卡是表，挂在行情表的行上。皮肤在 ../theme/breakdown-card.css。
 import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react'

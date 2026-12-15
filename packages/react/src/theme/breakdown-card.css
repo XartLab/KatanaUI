@@ -9,7 +9,8 @@
   position: fixed;
   z-index: 50;
   box-sizing: border-box;
-  /* 宽度跟着表走（项名截在 10em，数字不截），最宽到视窗减两边 16px；标题行与缺项原因不撑宽（contain: inline-size），在表的宽度里截断或折行。 */
+  /* 宽度跟着内容走，最宽到视窗减两边 16px：表（项名截在 10em，数字不截）、标题（名字截在 14em）、缺项原因（一行最多 18em）、注释（一行最多 26em）
+     谁宽听谁的。原件写死最宽 320px，原值一长表就漏出卡外；只让表撑宽又会把短卡挤窄，原因与注释折出一个字的孤行。 */
   width: max-content;
   min-width: 240px;
   max-width: calc(100vw - 32px);
@@ -23,7 +24,6 @@
   pointer-events: none;
 }
 .k-bdc-head {
-  contain: inline-size;
   display: flex;
   align-items: baseline;
   justify-content: space-between;
@@ -33,6 +33,7 @@
 }
 .k-bdc-title {
   min-width: 0;
+  max-width: 14em;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -101,7 +102,7 @@
   box-shadow: inset 0 0 0 1px currentColor;
 }
 .k-bdc-why-text {
-  contain: inline-size;
+  max-width: 18em;
 }
 .k-bdc .k-bdc-table td.k-bdc-why {
   color: var(--k-status-warn-foreground);
@@ -110,7 +111,7 @@
   white-space: normal;
 }
 .k-bdc-note {
-  contain: inline-size;
+  max-width: 26em;
   margin: var(--space-1) 0 0;
   color: var(--k-content-secondary-foreground);
 }
