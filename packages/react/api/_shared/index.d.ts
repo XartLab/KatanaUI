@@ -561,41 +561,6 @@ declare function FieldError({ className, id, children, reserve, ...props }: Comp
 }): import("react").JSX.Element;
 /** 字段之间的分隔线；有 children 时线中间写一小段字（「或」之类，调用方给）。 */
 declare function FieldSeparator({ children, className, ...props }: ComponentProps<'div'>): import("react").JSX.Element;
-declare function HoverCard({ openDelay, closeDelay, ...props }: Omit<ComponentProps<typeof HoverCard$1>, 'delay' | 'closeDelay'> & {
-  /** Milliseconds the pointer rests before it opens. */
-  openDelay?: number;
-  /** Milliseconds before it closes once the pointer leaves. */
-  closeDelay?: number;
-}): import("react").JSX.Element;
-declare function HoverCardTrigger({ asChild, children, ...props }: Omit<ComponentProps<typeof HoverCardTrigger$1>, 'render' | 'children'> & {
-  /** Merge the trigger's props onto its only child. */
-  asChild?: boolean;
-  /** The content. */
-  children?: ReactNode;
-}): import("react").JSX.Element;
-declare function HoverCardContent({ className, align, sideOffset, ref, ...props }: Omit<ComponentProps<typeof HoverCardContent$1>, 'render'>): import("react").JSX.Element;
-declare const dropdown: {
-  readonly Item: typeof DropdownMenuItem;
-  readonly CheckboxItem: typeof DropdownMenuCheckboxItem;
-  readonly Separator: typeof DropdownMenuSeparator;
-  readonly Label: typeof DropdownMenuLabel;
-  readonly Group: typeof DropdownMenuGroup;
-  readonly Sub: typeof DropdownMenuSub;
-  readonly SubTrigger: typeof DropdownMenuSubTrigger;
-  readonly SubContent: typeof DropdownMenuSubContent;
-};
-declare const context: {
-  readonly Item: typeof ContextMenuItem;
-  readonly CheckboxItem: typeof ContextMenuCheckboxItem;
-  readonly Separator: typeof ContextMenuSeparator;
-  readonly Label: typeof ContextMenuLabel;
-  readonly Group: typeof ContextMenuGroup;
-  readonly Sub: typeof ContextMenuSub;
-  readonly SubTrigger: typeof ContextMenuSubTrigger;
-  readonly SubContent: typeof ContextMenuSubContent;
-};
-/** 当前菜单（下拉或右键）对应的一套项零件：数据驱动的菜单渲染（MenuEntries、面板目录）在两种菜单里共用同一份代码。 */
-export declare function useMenuParts(): typeof dropdown | typeof context;
 declare function Popover({ open: openProp, defaultOpen, onOpenChange, closeOnScroll, modal, children }: {
   /** Whether the popover is open (controlled). */
   open?: boolean;
@@ -627,6 +592,11 @@ declare const skin: {
   readonly menu: "k-pop k-fade k-mat-overlay k-text-body z-50 max-h-[var(--radix-popper-available-height,var(--available-height))] min-w-[180px] overflow-x-hidden overflow-y-auto p-1.5 leading-none text-(color:--k-content-body-foreground) outline-0";
   readonly bare: 'z-50 outline-0';
 };
+/**
+ * Surface of a popover or hover card: `glass` follows the theme (Graphite draws translucent blurred glass, Console a solid fill);
+ * `solid` always draws the opaque overlay fill with no blur, for data cards over tables where numbers would show through.
+ */
+type OverlayMaterial = 'glass' | 'solid';
 /** Radix 式的内容口子（见 lib/radix-compat.tsx），加两个 Radix Popper 的选项：不再起作用，留着是为了调用方不用改。 */
 type PopoverCompat = CompatContent & {
   /** Hide while the anchor is scrolled under a sticky bar or out of view (only matters with closeOnScroll off); on by default. */
@@ -634,9 +604,11 @@ type PopoverCompat = CompatContent & {
   /** Whether the popover flips to stay on screen; always on. */
   avoidCollisions?: boolean;
 };
-declare function PopoverContent({ className, align, sideOffset, variant, onEscapeKeyDown, onPointerDownOutside, onFocusOutside, onInteractOutside, onOpenAutoFocus, onCloseAutoFocus, forceMount, asChild, hideWhenDetached, avoidCollisions: _avoidCollisions, children, ref, ...props }: Omit<ComponentProps<typeof PopoverContent$1>, 'render' | 'children' | 'initialFocus' | 'finalFocus' | 'keepMounted' | 'inline' | 'anchor'> & PopoverCompat & {
+declare function PopoverContent({ className, align, sideOffset, variant, material, onEscapeKeyDown, onPointerDownOutside, onFocusOutside, onInteractOutside, onOpenAutoFocus, onCloseAutoFocus, forceMount, asChild, hideWhenDetached, avoidCollisions: _avoidCollisions, children, ref, ...props }: Omit<ComponentProps<typeof PopoverContent$1>, 'render' | 'children' | 'initialFocus' | 'finalFocus' | 'keepMounted' | 'inline' | 'anchor'> & PopoverCompat & {
   /** Skin of the popup. */
   variant?: keyof typeof skin;
+  /** Surface: `glass` follows the theme; `solid` is opaque with no blur (data cards over tables). */
+  material?: OverlayMaterial;
   /** The content. */
   children?: ReactNode;
 }): import("react").JSX.Element;
@@ -646,6 +618,44 @@ declare function PopoverAnchor({ asChild, children, ref, ...props }: ComponentPr
 declare function PopoverHeader({ className, ...props }: ComponentProps<'div'>): import("react").JSX.Element;
 declare function PopoverTitle({ className, ...props }: ComponentProps<'div'>): import("react").JSX.Element;
 declare function PopoverDescription({ className, ...props }: ComponentProps<'p'>): import("react").JSX.Element;
+declare function HoverCard({ openDelay, closeDelay, ...props }: Omit<ComponentProps<typeof HoverCard$1>, 'delay' | 'closeDelay'> & {
+  /** Milliseconds the pointer rests before it opens. */
+  openDelay?: number;
+  /** Milliseconds before it closes once the pointer leaves. */
+  closeDelay?: number;
+}): import("react").JSX.Element;
+declare function HoverCardTrigger({ asChild, children, ...props }: Omit<ComponentProps<typeof HoverCardTrigger$1>, 'render' | 'children'> & {
+  /** Merge the trigger's props onto its only child. */
+  asChild?: boolean;
+  /** The content. */
+  children?: ReactNode;
+}): import("react").JSX.Element;
+declare function HoverCardContent({ className, align, sideOffset, material, ref, ...props }: Omit<ComponentProps<typeof HoverCardContent$1>, 'render'> & {
+  /** Surface: `glass` follows the theme; `solid` is opaque with no blur (data cards over tables). */
+  material?: OverlayMaterial;
+}): import("react").JSX.Element;
+declare const dropdown: {
+  readonly Item: typeof DropdownMenuItem;
+  readonly CheckboxItem: typeof DropdownMenuCheckboxItem;
+  readonly Separator: typeof DropdownMenuSeparator;
+  readonly Label: typeof DropdownMenuLabel;
+  readonly Group: typeof DropdownMenuGroup;
+  readonly Sub: typeof DropdownMenuSub;
+  readonly SubTrigger: typeof DropdownMenuSubTrigger;
+  readonly SubContent: typeof DropdownMenuSubContent;
+};
+declare const context: {
+  readonly Item: typeof ContextMenuItem;
+  readonly CheckboxItem: typeof ContextMenuCheckboxItem;
+  readonly Separator: typeof ContextMenuSeparator;
+  readonly Label: typeof ContextMenuLabel;
+  readonly Group: typeof ContextMenuGroup;
+  readonly Sub: typeof ContextMenuSub;
+  readonly SubTrigger: typeof ContextMenuSubTrigger;
+  readonly SubContent: typeof ContextMenuSubContent;
+};
+/** 当前菜单（下拉或右键）对应的一套项零件：数据驱动的菜单渲染（MenuEntries、面板目录）在两种菜单里共用同一份代码。 */
+export declare function useMenuParts(): typeof dropdown | typeof context;
 declare const inputVariants: (props?: ({
   size?: "md" | "sm" | null | undefined;
   multiline?: boolean | null | undefined;
@@ -1559,6 +1569,30 @@ export declare const NOW_TICK_MS = 1000;
  * 每隔 intervalMs 读一次「现在」，跳点落在 intervalMs 的整数倍上；标签页隐藏时停，回来马上走一格。clock 可以每次渲染都是新函数（不会重置计时）。
  */
 export declare function useNow(intervalMs?: number, clock?: () => number): number;
+/** One "label: value" line under the heading. `value` may hold line breaks ("\n"); each becomes its own line. */
+export type SourcedNumberRow = readonly [label: string, value: string];
+export type SourcedNumberCardProps = {
+  /** What the number is, e.g. "P/E (TTM)". Wraps when long. */
+  name: string;
+  /** The number as text the caller has formatted, e.g. "23.41" or "—" when missing. Never truncated. */
+  value: string;
+  /** Colors the value as a price change (follows `data-updown`). Leave it out to keep the value uncolored. */
+  tone?: Tone;
+  /** "Label: value" lines: report period, filing date, unit, basis… */
+  rows?: readonly SourcedNumberRow[];
+  /** Sentences under the lines: why the value is missing, caveats. */
+  notes?: readonly string[];
+  /** Small line at the bottom, e.g. how to move between cells with the keyboard. */
+  footer?: ReactNode;
+  /** Id for `aria-describedby` on the cell the card describes. */
+  id?: string;
+  /** Extra class on the root element. */
+  className?: string;
+  /** Inline style on the root element. */
+  style?: CSSProperties;
+};
+/** Hover card for one number in a table: name and value, where it comes from, and notes. Layout only; open it in your own popover. */
+export declare function SourcedNumberCard({ name, value, tone, rows, notes, footer, id, className, style }: SourcedNumberCardProps): import("react").JSX.Element;
 /** Size of a tag: sm is the micro superscript size, md the caption size. */
 export type TagSize = 'sm' | 'md';
 export type TagProps = ComponentProps<'span'> & {
@@ -8084,4 +8118,4 @@ export type TemplateLibraryProps = {
 };
 /** Searchable grouped template tree with a detail pane; see the file comment. */
 export declare function TemplateLibrary({ groups, value, defaultValue, onValueChange, onSave, onUse, onCopy, onCopyError, onSaveError, onDuplicate, labels, className }: TemplateLibraryProps): import("react").JSX.Element;
-export { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Alert, AlertDescription, AlertDialog, AlertDialogAction, AlertDialogBody, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogOverlay, AlertDialogPortal, AlertDialogTitle, AlertDialogTrigger, AlertTitle, Button, type ButtonSize, Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, Checkbox, CheckboxGroup, CheckboxGroupItem, Collapsible, CollapsibleContent, CollapsibleTrigger, Combobox, ComboboxContent, ComboboxEmpty, ComboboxGroup, ComboboxInput, ComboboxItem, ComboboxList, ComboboxTrigger, Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator, CommandShortcut, ContextMenu, ContextMenuCheckboxItem, ContextMenuContent, ContextMenuGroup, ContextMenuItem, ContextMenuLabel, ContextMenuPortal, ContextMenuRadioGroup, ContextMenuRadioItem, ContextMenuSeparator, ContextMenuShortcut, ContextMenuSub, ContextMenuSubContent, ContextMenuSubTrigger, ContextMenuTrigger, DOT_AGENT_STATES, DOT_AGENT_STATUSES, DOT_FIELD_PRESETS, DOT_FIELD_PRESET_NAMES, DOT_LAYOUTS, DOT_LOOKS, DOT_LOOK_NAMES, DOT_MORPHS, DOT_PATTERNS, DOT_PATTERN_NAMES, DOT_SHAPES, DOT_TONE_COLOR, Dialog, DialogBody, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, type DotAgentProps, type DotAgentSpec, type DotAgentStatus, type DotAgentStep, type DotCell, type DotCountdownProps, type DotFieldConfig, type DotFieldController, type DotFieldOptions, type DotFieldPreset, type DotFieldProps, type DotIdenticonProps, type DotLattice, type DotLayout, type DotLookName, type DotLookSpec, type DotMorph, type DotNumberProps, type DotPattern, type DotPreset, type DotShape, type DotStatus, type DotStatusItem, type DotStep, type DotTone, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuPortal, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, Field, FieldContent, FieldDescription, FieldError, FieldGroup, type FieldInput, FieldLabel, FieldLegend, FieldSeparator, FieldSet, HoverCard, HoverCardContent, HoverCardTrigger, type ImageToGridOptions, Input, InputGroup, InputGroupAddon, InputGroupText, type InputSize, Label, Menubar, MenubarContent, MenubarItem, MenubarMenu, MenubarSeparator, MenubarTrigger, MorphToggle, NavigationMenu, NavigationMenuContent, NavigationMenuItem, NavigationMenuLink, NavigationMenuList, NavigationMenuTrigger, OtpField, type PatternDef, Popover, PopoverAnchor, PopoverClose, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle, PopoverTrigger, Progress, RadioGroup, RadioGroupItem, ScrollArea, ScrollBar, Select, SelectArrow, SelectContent, SelectItem, SelectTrigger, SelectValue, Separator, Sheet, SheetBody, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetOverlay, SheetPortal, SheetTitle, SheetTrigger, Slider, Switch, Tabs, TabsContent, TabsList, TabsTrigger, Textarea, Toast, ToastAction, ToastClear, ToastClose, ToastContent, ToastCountdown, ToastDescription, ToastIcon, ToastText, ToastTitle, ToastViewport, Toggle, ToggleGroup, ToggleGroupItem, type ToggleGroupSize, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, alertVariants, buildLattice, buttonVariants, cardVariants, definePattern, ditherGrid, formatTimeLeft, fromPresetJson, imageToGrid, inputVariants, pixelsToGray, resampleSeries, sampleField, selectItemClass, selectTriggerVariants, sheetVariants, tabsListVariants, toPresetJson, toggleGroupVariants, toggleItemVariants, tooltipContentClass, triggerClass, useDotSequence, useFieldControl };
+export { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Alert, AlertDescription, AlertDialog, AlertDialogAction, AlertDialogBody, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogOverlay, AlertDialogPortal, AlertDialogTitle, AlertDialogTrigger, AlertTitle, Button, type ButtonSize, Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, Checkbox, CheckboxGroup, CheckboxGroupItem, Collapsible, CollapsibleContent, CollapsibleTrigger, Combobox, ComboboxContent, ComboboxEmpty, ComboboxGroup, ComboboxInput, ComboboxItem, ComboboxList, ComboboxTrigger, Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator, CommandShortcut, ContextMenu, ContextMenuCheckboxItem, ContextMenuContent, ContextMenuGroup, ContextMenuItem, ContextMenuLabel, ContextMenuPortal, ContextMenuRadioGroup, ContextMenuRadioItem, ContextMenuSeparator, ContextMenuShortcut, ContextMenuSub, ContextMenuSubContent, ContextMenuSubTrigger, ContextMenuTrigger, DOT_AGENT_STATES, DOT_AGENT_STATUSES, DOT_FIELD_PRESETS, DOT_FIELD_PRESET_NAMES, DOT_LAYOUTS, DOT_LOOKS, DOT_LOOK_NAMES, DOT_MORPHS, DOT_PATTERNS, DOT_PATTERN_NAMES, DOT_SHAPES, DOT_TONE_COLOR, Dialog, DialogBody, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, type DotAgentProps, type DotAgentSpec, type DotAgentStatus, type DotAgentStep, type DotCell, type DotCountdownProps, type DotFieldConfig, type DotFieldController, type DotFieldOptions, type DotFieldPreset, type DotFieldProps, type DotIdenticonProps, type DotLattice, type DotLayout, type DotLookName, type DotLookSpec, type DotMorph, type DotNumberProps, type DotPattern, type DotPreset, type DotShape, type DotStatus, type DotStatusItem, type DotStep, type DotTone, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuPortal, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, Field, FieldContent, FieldDescription, FieldError, FieldGroup, type FieldInput, FieldLabel, FieldLegend, FieldSeparator, FieldSet, HoverCard, HoverCardContent, HoverCardTrigger, type ImageToGridOptions, Input, InputGroup, InputGroupAddon, InputGroupText, type InputSize, Label, Menubar, MenubarContent, MenubarItem, MenubarMenu, MenubarSeparator, MenubarTrigger, MorphToggle, NavigationMenu, NavigationMenuContent, NavigationMenuItem, NavigationMenuLink, NavigationMenuList, NavigationMenuTrigger, OtpField, type OverlayMaterial, type PatternDef, Popover, PopoverAnchor, PopoverClose, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle, PopoverTrigger, Progress, RadioGroup, RadioGroupItem, ScrollArea, ScrollBar, Select, SelectArrow, SelectContent, SelectItem, SelectTrigger, SelectValue, Separator, Sheet, SheetBody, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetOverlay, SheetPortal, SheetTitle, SheetTrigger, Slider, Switch, Tabs, TabsContent, TabsList, TabsTrigger, Textarea, Toast, ToastAction, ToastClear, ToastClose, ToastContent, ToastCountdown, ToastDescription, ToastIcon, ToastText, ToastTitle, ToastViewport, Toggle, ToggleGroup, ToggleGroupItem, type ToggleGroupSize, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, alertVariants, buildLattice, buttonVariants, cardVariants, definePattern, ditherGrid, formatTimeLeft, fromPresetJson, imageToGrid, inputVariants, pixelsToGray, resampleSeries, sampleField, selectItemClass, selectTriggerVariants, sheetVariants, tabsListVariants, toPresetJson, toggleGroupVariants, toggleItemVariants, tooltipContentClass, triggerClass, useDotSequence, useFieldControl };

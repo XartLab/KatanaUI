@@ -311,6 +311,7 @@ export {
   type FreshnessState,
 } from './katana/freshness-badge.tsx'
 export { NOW_TICK_MS, useNow } from './lib/use-now.ts'
+export { SourcedNumberCard, type SourcedNumberCardProps, type SourcedNumberRow } from './katana/sourced-number-card.tsx'
 // 状态语气（G0 定义在 lib/severity.ts，G3 起 Led、StatusIcon、Toast、Tag、Lcd 的 tone 用它）：只导出类型。
 export type { Severity, SeverityExt } from './lib/severity.ts'
 export { Tag, type TagProps, type TagSize } from './katana/tag.tsx'
