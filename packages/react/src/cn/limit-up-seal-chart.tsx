@@ -72,7 +72,7 @@ export function LimitUpSealChart({
       {rows.length === 0 ? (
         <p>{labels.empty}</p>
       ) : (
-        <div className="k-seals-rows" onKeyDown={roving.onKeyDown}>
+        <div className="k-seals-rows" role="list" onKeyDown={roving.onKeyDown}>
           <div className="k-seals-axis" aria-hidden="true">
             <div>
               <span>09:25</span>
@@ -98,7 +98,9 @@ export function LimitUpSealChart({
                     data-slot="seal-row"
                     data-code={row.code}
                     data-status={state}
+                    role="listitem"
                     {...roving.rowProps(row.code)}
+                    aria-label={`${row.name} · ${labels[state]}`}
                     aria-description={detail}
                   >
                     <div className="k-seals-name">

@@ -54,6 +54,11 @@ export type FormulaPanelProps = {
   className?: string
 }
 
+function trendLabel(name: string, trend: readonly (number | null)[]) {
+  const finite = trend.filter((value): value is number => value !== null && Number.isFinite(value))
+  return finite.length === 0 ? `${name} ${DASH}` : `${name} ${Math.min(...finite)}–${Math.max(...finite)}`
+}
+
 function reading(value: number | string | null) {
   return value === null || (typeof value === 'number' && !Number.isFinite(value)) ? DASH : value
 }
@@ -120,7 +125,7 @@ export function FormulaPanel({ items, value, onValueChange, labels = zh, classNa
           <span>
             {trend.length > 0 && (
               <Sparkline
-                label={`${labels.count} ${trend.map(reading).join(', ')}`}
+                label={trendLabel(labels.count, trend)}
                 values={trend}
                 variant="line"
                 tone="flat"

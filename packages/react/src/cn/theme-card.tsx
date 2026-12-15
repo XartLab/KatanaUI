@@ -338,7 +338,13 @@ export function ThemeCard({
                         {body}
                       </button>
                     ) : (
-                      <div className="k-theme-row" {...roving.rowProps(member.code)} aria-description={detail}>
+                      <div
+                        className="k-theme-row"
+                        role="group"
+                        {...roving.rowProps(member.code)}
+                        aria-label={`${member.name} · ${clockText(member.time)}`}
+                        aria-description={detail}
+                      >
                         {body}
                       </div>
                     )}
