@@ -68,6 +68,40 @@ describe('换主题不闪', () => {
     expect(next).not.toBe(target())
   })
 
+  // 文档站页头的主题下拉实测（#467 验收）：换主题与监听回调之间有人同步读了样式（下拉收起、框架量布局），
+  // 过渡在回调之前就按旧时长起了，光把时长改 0 停不下它。
+  test('换主题后同一任务里有人读了样式，下一帧照样是新主题的颜色', async () => {
+    uninstall = installThemeRestyle()
+    const el = swatch()
+    root.removeAttribute('data-theme')
+    await frame()
+    await frame()
+    root.setAttribute('data-theme', 'console')
+    getComputedStyle(el).backgroundColor
+    await frame()
+    expect(getComputedStyle(el).backgroundColor).toBe(target())
+  })
+
+  test('关键帧动画不受影响：换主题前后同一个动画一直在跑', async () => {
+    uninstall = installThemeRestyle()
+    const style = document.createElement('style')
+    style.textContent = '@keyframes k-test-spin { to { rotate: 1turn } }'
+    document.body.append(style)
+    const el = swatch()
+    el.style.animation = 'k-test-spin 1s linear infinite'
+    const [spin] = el.getAnimations()
+    expect(spin).toBeInstanceOf(CSSAnimation)
+    await frame()
+    root.setAttribute('data-theme', 'console')
+    getComputedStyle(el).backgroundColor
+    const t0 = Number(spin!.currentTime)
+    await frame()
+    await frame()
+    expect(spin!.playState).toBe('running')
+    expect(el.getAnimations()).toEqual([spin])
+    expect(Number(spin!.currentTime)).toBeGreaterThan(t0)
+  })
+
   test('过两帧撤掉标记，之后的变化照常有过渡', async () => {
     uninstall = installThemeRestyle()
     swatch()

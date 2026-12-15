@@ -1059,7 +1059,7 @@ function ModesPage() {
         <li>
           换主题不闪：应用启动时调一次 {code('installThemeRestyle()')}。根节点或任意子树的
           data-theme、data-updown、data-density 一变，这一帧里所有过渡时长为
-          0，颜色直接落到新主题，下一帧恢复；关键帧动画照常（取法 ELY NSH UI）。
+          0、已经起了的过渡跳到终点，颜色直接落到新主题，两帧后恢复；关键帧动画照常（取法 ELY NSH UI）。
         </li>
       </ul>
       <h2>叠加在主题上的开关</h2>
