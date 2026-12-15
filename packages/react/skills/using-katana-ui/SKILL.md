@@ -111,6 +111,35 @@ Subscribe only to the fields you use — the crosshair changes on every pointer 
 - Give a chart either a fixed `height` or `height="fill"` inside a sized container. With `fill` the chart drops parts as it gets shorter: under 160 px no legend, annotations or corner buttons; under 50 px only the data.
 - Thresholds (`thresholds`), event tracks (`annotations`) and gaps (`gaps: 'break' | 'connect' | { maxGap }`) are props on the series charts; do not draw them on top yourself.
 - Missing values are `null`, never `0` or `NaN` — a zero is a real value.
+- Category colours on a screen that also shows up/down (factor scores, score breakdowns): `assignToneSafeSeries(keys)` from `@katana-ui/react/quant`. `--series-1`, `--series-3` and `--series-7` read as up or down in one of the two conventions.
+- Score breakdowns: `ContributionBar` (segment length = points ÷ `max`, `null` = missing) with `BreakdownCard` on hover. Pass the target from `onActive` as the card's `anchor` and render the card in a portal; the card keeps itself inside the viewport. Advance/decline counts: `UpFlatDownBar` (follows `data-updown`).
+
+```tsx
+const colors = assignToneSafeSeries(['momentum', 'turnover'])
+const [hover, setHover] = useState<{ key: string | null; el: HTMLElement } | null>(null)
+const heads = { raw: t('Raw'), score: t('Score'), weight: t('Weight'), contribution: t('Contribution') }
+
+<ContributionBar
+  parts={[
+    { key: 'momentum', label: t('Momentum'), value: 28.8, color: colors.momentum! },
+    { key: 'turnover', label: t('Turnover'), value: null, color: colors.turnover! },
+  ]}
+  max={100}
+  label={t('Score 29, from 1 of 2 items')}
+  active={hover?.key ?? null}
+  onActive={(key, el) => setHover(el ? { key, el } : null)}
+/>
+{hover && createPortal(
+  <BreakdownCard
+    title="600000" summary={t('Score 29')} heads={heads} active={hover.key} anchor={hover.el}
+    rows={[
+      { key: 'momentum', label: t('Momentum'), color: colors.momentum!, value: { raw: '+9.98%', score: '96', weight: '30%', contribution: '28.8' } },
+      { key: 'turnover', label: t('Turnover'), color: colors.turnover!, missing: t('Missing, not scored: no data') },
+    ]}
+  />,
+  document.body,
+)}
+```
 
 ## Before you ship a screen
 
