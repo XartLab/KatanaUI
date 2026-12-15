@@ -242,33 +242,38 @@ const rgb = (color: string) =>
     .slice(0, 3)
     .map(Number)
 
-for (const theme of ['graphite', 'console'] as const) {
-  test(`BreakdownCard 里每段字对卡底的对比度 ≥ 4.5（${theme}）`, async () => {
-    await mount(<BreakdownWorstCase />, theme)
-    const card = document.querySelector<HTMLElement>('[data-slot="breakdown-card"]')!
-    const bg = rgb(css(card).backgroundColor)
-    const low: string[] = []
-    const walker = document.createTreeWalker(card, NodeFilter.SHOW_TEXT)
-    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-      if (!node.textContent?.trim()) continue
-      const el = node.parentElement!
-      // 行高亮的底色叠在卡底上：按行的底色算
-      const row = el.closest('tr')
-      const rowBg = row ? css(row).backgroundColor : 'rgba(0, 0, 0, 0)'
-      const under = rowBg.endsWith(', 0)')
-        ? bg
-        : rgb(rowBg).map(
-            (c, i) =>
-              c * Number(rowBg.match(/[\d.]+/g)![3] ?? 1) + bg[i]! * (1 - Number(rowBg.match(/[\d.]+/g)![3] ?? 1)),
-          )
-      const fg = luminance(css(el).color, under)
-      const back = luminance(`rgb(${under.join(',')})`)
-      const ratio = (Math.max(fg, back) + 0.05) / (Math.min(fg, back) + 0.05)
-      if (ratio < 4.5) low.push(`${node.textContent.trim().slice(0, 12)} ${ratio.toFixed(2)}`)
-    }
-    expect(low).toEqual([])
-  })
+/** 卡里每段字对卡底（行高亮时按行底）的 WCAG 对比度，低于 4.5 的列出来。 */
+async function lowContrast(theme: 'graphite' | 'console'): Promise<string[]> {
+  await mount(<BreakdownWorstCase />, theme)
+  const card = document.querySelector<HTMLElement>('[data-slot="breakdown-card"]')!
+  const bg = rgb(css(card).backgroundColor)
+  const low: string[] = []
+  const walker = document.createTreeWalker(card, NodeFilter.SHOW_TEXT)
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    if (!node.textContent?.trim()) continue
+    const el = node.parentElement!
+    // 行高亮的底色叠在卡底上：按行的底色算
+    const row = el.closest('tr')
+    const rowBg = row ? css(row).backgroundColor : 'rgba(0, 0, 0, 0)'
+    const under = rowBg.endsWith(', 0)')
+      ? bg
+      : rgb(rowBg).map(
+          (c, i) =>
+            c * Number(rowBg.match(/[\d.]+/g)![3] ?? 1) + bg[i]! * (1 - Number(rowBg.match(/[\d.]+/g)![3] ?? 1)),
+        )
+    const fg = luminance(css(el).color, under)
+    const back = luminance(`rgb(${under.join(',')})`)
+    const ratio = (Math.max(fg, back) + 0.05) / (Math.min(fg, back) + 0.05)
+    if (ratio < 4.5) low.push(`${node.textContent.trim().slice(0, 12)} ${ratio.toFixed(2)}`)
+  }
+  return low
 }
+test('BreakdownCard 里每段字对卡底的对比度 ≥ 4.5（graphite）', async () => {
+  expect(await lowContrast('graphite')).toEqual([])
+})
+test('BreakdownCard 里每段字对卡底的对比度 ≥ 4.5（console）', async () => {
+  expect(await lowContrast('console')).toEqual([])
+})
 
 /** 带 anchor 的卡：内容取用法里的那张，只换成贴着锚点放。 */
 function BreakdownCardUsageAnchored({ anchor }: { anchor: Element }) {
