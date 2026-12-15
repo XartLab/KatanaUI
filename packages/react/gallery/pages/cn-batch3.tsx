@@ -222,19 +222,18 @@ export function AuctionBarCellWorst() {
           onSortChange={() => {}}
           interactive={false}
         />
-        <div style={{ display: 'flex', height: 160 }}>
-          <DataGrid
-            columns={auctionWorstColumns(3e8)}
-            layout={AUCTION_LAYOUT}
-            rows={AUCTION_TEN_THOUSAND}
-            rowId={(row) => row.id}
-            label="示例竞价量比 · 一万行"
-            sort={null}
-            onSortChange={() => {}}
-            interactive={false}
-            fit
-          />
-        </div>
+        <DataGrid
+          columns={auctionWorstColumns(3e8)}
+          layout={AUCTION_LAYOUT}
+          rows={AUCTION_TEN_THOUSAND}
+          rowId={(row) => row.id}
+          label="示例竞价量比 · 一万行"
+          sort={null}
+          onSortChange={() => {}}
+          interactive={false}
+          fit
+          maxHeight={160}
+        />
       </div>
     </>
   )
