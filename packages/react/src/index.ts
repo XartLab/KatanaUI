@@ -128,6 +128,7 @@ export {
   PopoverHeader,
   PopoverTitle,
   PopoverTrigger,
+  type OverlayMaterial,
 } from './primitives/popover.tsx'
 export { Input, inputVariants, type InputSize } from './primitives/input.tsx'
 export { Progress } from './primitives/progress.tsx'
