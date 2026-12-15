@@ -3,6 +3,8 @@ import { useState } from 'react'
 import { cn } from '../lib/cn.ts'
 import { ListBox, type ListBoxGroup } from '../patterns/list-box.tsx'
 import { Input } from '../primitives/input.tsx'
+import { ChartState } from '../lib/chart/chart-kit/chart-state.tsx'
+import { chartStatus, type ChartErrorInfo } from '../lib/chart/chart-kit/chart-status.ts'
 import { Sparkline } from '../quotes/sparkline.tsx'
 import { cnLabelsZh, type FormulaPanelLabels } from './labels.ts'
 import { DASH } from './value.ts'
@@ -50,6 +52,15 @@ export type FormulaPanelProps = {
   onValueChange: (id: string) => void
   /** Panel and condition labels, in Simplified Chinese by default. */
   labels?: FormulaPanelLabels
+  /**
+   * Loading: the body shows a loading marker after 200ms (chart contract); the root gets aria-busy.
+   * 加载中：主体换成 160px 的框，200ms 后出加载标记（图表契约「三种状态」）。
+   */
+  loading?: boolean
+  /** Text next to the loading marker. 加载标记旁的字。 */
+  loadingText?: string
+  /** Error: wins over loading and empty; title, description, raw error and retry. 出错：盖住加载与空。 */
+  error?: ChartErrorInfo
   /** Extra class names. */
   className?: string
 }
@@ -100,7 +111,16 @@ export function FormulaConditions({ conditions, labels = zh }: FormulaConditions
   )
 }
 
-export function FormulaPanel({ items, value, onValueChange, labels = zh, className }: FormulaPanelProps) {
+export function FormulaPanel({
+  items,
+  value,
+  onValueChange,
+  labels = zh,
+  loading,
+  loadingText,
+  error,
+  className,
+}: FormulaPanelProps) {
   const [query, setQuery] = useState('')
   const term = query.trim().toLowerCase()
   const selected = items.find((item) => item.id === value)
@@ -137,6 +157,16 @@ export function FormulaPanel({ items, value, onValueChange, labels = zh, classNa
         </span>
       ),
     })
+  }
+  const status = chartStatus({ loading, loadingText, error }, true)
+  if (status.covered) {
+    return (
+      <div className={cn('k-formula', className)} data-slot="formula-panel" aria-busy={loading || undefined}>
+        <div className="k-chart-frame">
+          <ChartState state={status.state} {...status.overlay} />
+        </div>
+      </div>
+    )
   }
   return (
     <div className={cn('k-formula', className)} data-slot="formula-panel">

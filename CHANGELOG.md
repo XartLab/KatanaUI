@@ -9,6 +9,7 @@
 
 ### Added
 
+- **`LimitUpSealChart` 与 `FormulaPanel` 有加载与出错状态。** 新可选 `loading`、`loadingText`、`error`（同 `LimitLadder`、`KpiChart` 的图表契约）：200ms 后出加载标记、根上 `aria-busy`；出错盖住加载与空，可给原始错误与重试。封板图的标题照留。
 - **A 股选股。** `MiniKline` 与 `MiniKCardGrid` 共用 MA5/10/20、成交量柱和命中日标记。`FormulaPanel` 支持按组和名称搜索，`FormulaConditions` 可单独展示实际值、比较符、阈值和通过、失败、缺数三种结果。
 - **A 股复盘。** `LimitUpSealChart` 逐股展示折叠午休的封板时段。`ThemeCard` 可传首板与炸板家数，悬停或聚焦成员可读详情。`TurnoverForecast` 可传 `series` 拖动回看预测与昨日基准，省略时沿用原外推算法。
 - **梯队与跌停状态。** `LimitLadder` 的 `history.firstBoard` 传首板家数，`history.completeness` 传 0–1 比例。`direction="down"` 配 `DownLadderLabels` 展示连跌层级和 `ladderDownSummary` 汇总。`LimitStatus` 支持连续跌停、翘板和止跌。

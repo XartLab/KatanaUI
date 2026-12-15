@@ -45,3 +45,14 @@ test('公式面板：趋势线名称是区间，不逐个念历史', async () =>
   const spark = page.elementLocator(frame).getByRole('img').first()
   await expect.element(spark).toHaveAccessibleName('命中数 10–39')
 })
+
+test('公式面板出错时状态层铺满面板，不缩成一条（#474）', async () => {
+  const frame = await mount(
+    <div style={{ width: 600 }}>
+      <FormulaPanel items={[]} value={null} onValueChange={() => {}} error={{ title: '公式加载失败' }} />
+    </div>,
+  )
+  const box = frame.querySelector('.k-chart-frame')!.getBoundingClientRect()
+  expect(box.width).toBeGreaterThan(500)
+  await expect.element(page.elementLocator(frame).getByText('公式加载失败')).toBeVisible()
+})

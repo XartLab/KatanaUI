@@ -20,6 +20,7 @@ import {
   ReasonGroupListDemo,
   SentimentCycleDemo,
   ThemeHeatMatrixDemo,
+  FormulaPanelDemo,
 } from './pages/cn-pack.tsx'
 import { FlagMarkDemo } from './pages/watchlist-order.tsx'
 import { FileImportDemo, TemplateLibraryDemo } from './pages/research-calendar.tsx'
@@ -391,7 +392,6 @@ import {
   SeatTableDemo,
   TradingDatePickerDemo,
 } from './pages/cn-batch2.tsx'
-import { FormulaPanelUsage } from './usage/FormulaPanelUsage.tsx'
 import { AuctionBarCellDemo, RangeScrubberDemo, ThresholdGapDemo } from './pages/cn-batch3.tsx'
 import { GroupedTableDemo, IntradaySeriesDemo, MatrixHeatDemo, PercentileBandDemo } from './pages/cn-batch4.tsx'
 import {
@@ -582,7 +582,7 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
   'matrix-heat': MatrixHeatDemo,
   'percentile-band': PercentileBandDemo,
   'mini-k-card-grid': MiniKCardGridDemo,
-  'formula-panel': FormulaPanelUsage,
+  'formula-panel': FormulaPanelDemo,
   'move-feed': MoveFeedDemo,
   'decimal-field': DecimalFieldDemo,
   'quant-format': QuantFormatDemo,
