@@ -2,6 +2,7 @@
 // 架构棘轮（#461 M2）：分层、props 个数、布尔管外观、相似件，逐项只许比 arch-baseline.json 少。规则见 scripts/arch-ratchet.mjs 文件头。
 import { describe, expect, it } from 'vite-plus/test'
 import {
+  archRatchetNeeded,
   compare,
   isAppearanceBool,
   jaccard,
@@ -107,5 +108,23 @@ describe('对账', () => {
       compare(now, { ...empty, allow: [{ kind: 'similar', key: 'a ~ b', why: '一个画价格一个画时间' }] }).over,
     ).toEqual([])
     expect(() => compare(now, { ...empty, allow: [{ kind: 'similar', key: 'a ~ b', why: ' ' }] })).toThrow(/原因/)
+  })
+})
+
+describe('接进快速模式（#466 Codex 审查）', () => {
+  it('改了源码、属性表或生成它的脚本、棘轮自己就要单跑；只改文档站页、测试截图不跑', () => {
+    expect(archRatchetNeeded(['src/quant/x.tsx'])).toBe(true)
+    expect(archRatchetNeeded(['scripts/arch-baseline.json'])).toBe(true)
+    expect(archRatchetNeeded(['gallery/props.generated.json'])).toBe(true)
+    expect(archRatchetNeeded(['scripts/docs-props.mjs'])).toBe(true)
+    expect(archRatchetNeeded(['gallery/pages/x.tsx', 'browser/x.browser.test.tsx', 'e2e/x.spec.ts'])).toBe(false)
+  })
+
+  it('props 与外观布尔按传进来的属性表算，不读已提交的 props.generated.json', () => {
+    const props = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i'].map((name) => ({ name, type: 'string' }))
+    props.push({ name: 'bare', type: 'boolean' })
+    const now = scan({ exports: { ZzFresh: { kind: 'component', source: 'src/quant/zz.tsx', props } } })
+    expect(now.props).toEqual({ ZzFresh: 10 })
+    expect(now.bool).toEqual({ ZzFresh: 1 })
   })
 })

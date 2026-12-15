@@ -20,6 +20,7 @@ import {
   shotExternalChanged,
   shotPlan,
 } from './shot-coverage.mjs'
+import { archRatchetNeeded } from './arch-ratchet.mjs'
 
 const pkgDir = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const args = process.argv.slice(2)
@@ -163,13 +164,14 @@ const checkSteps = [
       ]
     : []),
   { label: '受影响的单测', cmd: 'pnpm', args: ['exec', 'vp', 'test', 'run', '--changed', base, '--passWithNoTests'] },
-  // 架构棘轮读源码文本、不经 import 图，vitest --changed 挑不到它；改了源码就单跑（约 0.3 秒，#461）。
-  ...(changed.some((f) => f.startsWith('src/') || f.startsWith('scripts/arch-'))
+  // 架构棘轮读源码文本与属性表、不经 import 图，vitest --changed 挑不到它；改了源码或属性表就单跑（#461、#466）。
+  // props / bool 用现算的属性表（--fresh-props，约 6 秒，与类型检查并行），不读可能没重新生成的 props.generated.json。
+  ...(archRatchetNeeded(changed)
     ? [
         {
           label: '架构棘轮（分层 · props · 外观布尔 · 相似件）',
           cmd: process.execPath,
-          args: ['scripts/arch-ratchet.mjs'],
+          args: ['scripts/arch-ratchet.mjs', '--fresh-props'],
           hint: '复杂件的细项收进分组对象，外观布尔改 variant，长得一样的件合成一个；规则见 scripts/arch-ratchet.mjs 文件头。',
         },
       ]

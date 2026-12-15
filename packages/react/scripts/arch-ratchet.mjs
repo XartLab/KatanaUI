@@ -9,8 +9,9 @@
 // a2ui（跟着 A2UI 协议的包装层）与 labs（实验件）不进 props、bool、similar，分层照查。新件不在基线里，四类都必须是 0。
 // 例外：确属不同的件、确属行为的布尔，在 arch-baseline.json 的 allow 里登记 { kind, key, why }，why 不能空，审查时看。
 // 件改名或移动：同一个 PR 里把基线里的旧 key 原样改成新 key，数不变。除这两种外基线不手改。
-// 用法：node scripts/arch-ratchet.mjs           打印比基线多 / 少的，多了退出 1
-//       node scripts/arch-ratchet.mjs --lower   把基线降到当前（只降不升）
+// 用法：node scripts/arch-ratchet.mjs                打印比基线多 / 少的，多了退出 1
+//       node scripts/arch-ratchet.mjs --fresh-props  props / bool 用现算的属性表（docs-props 的 generate），不读可能过期的 props.generated.json；fast 用这个
+//       node scripts/arch-ratchet.mjs --lower        把基线降到当前（只降不升）
 import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, normalize, relative, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -172,7 +173,15 @@ export function jaccard(a, b) {
   return inter / (a.size + b.size - inter)
 }
 
-export function scan() {
+/**
+ * fast 要不要单跑棘轮（#466 Codex 审查）：棘轮靠 fs 读源码与属性表，vitest --changed 追踪不到。
+ * 改了源码、属性表或生成它的脚本、棘轮自己的文件，都要跑。改动路径相对包根。
+ */
+export const archRatchetNeeded = (changed) =>
+  changed.some((f) => /^(src\/|scripts\/arch-|scripts\/docs-props\.mjs$|gallery\/props\.generated\.json$)/.test(f))
+
+/** exports 不传就读已提交的 props.generated.json；fast 传现算的（--fresh-props），免得属性表过期时 props / bool 漏查。 */
+export function scan({ exports } = {}) {
   const out = { layer: {}, props: {}, bool: {}, similar: {} }
   const files = walk(join(ROOT, 'src'))
   /** @type {{ file: string, set: Set<string> }[]} */
@@ -195,7 +204,7 @@ export function scan() {
       if (Math.min(a.set.size, b.set.size) / Math.max(a.set.size, b.set.size) < SIMILAR) continue
       if (jaccard(a.set, b.set) >= SIMILAR) out.similar[[a.file, b.file].toSorted().join(' ~ ')] = 1
     }
-  const exports = JSON.parse(readFileSync(join(ROOT, 'gallery/props.generated.json'), 'utf8')).exports
+  exports ??= JSON.parse(readFileSync(join(ROOT, 'gallery/props.generated.json'), 'utf8')).exports
   for (const [name, e] of Object.entries(exports)) {
     if (e.kind !== 'component' || EXEMPT.some((d) => e.source.startsWith(d))) continue
     if (e.props.length > MAX_PROPS) out.props[name] = e.props.length
@@ -230,7 +239,8 @@ export function compare(now, base) {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const now = scan()
+  const fresh = process.argv.includes('--fresh-props')
+  const now = scan(fresh ? { exports: (await import('./docs-props.mjs')).generate() } : {})
   if (process.argv.includes('--lower')) {
     const base = readBaseline()
     const next = Object.fromEntries(
