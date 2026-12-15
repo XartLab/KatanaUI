@@ -6840,7 +6840,7 @@ export interface ChartGroundProps {
 }
 export declare const ChartGround: ({ children, className, fov, paused, pitch, speed, subdivisions, tilt }: ChartGroundProps) => import("react").JSX.Element;
 type Vec = readonly [number, number];
-interface Vortex {
+export interface Vortex {
   /** 中心。 */
   center: Vec;
   /** 环量符号与大小：正为屏幕上顺时针（y 向下），负为逆时针。 */

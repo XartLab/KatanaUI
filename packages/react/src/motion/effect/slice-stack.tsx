@@ -2,7 +2,7 @@
 // 切片叠层 SliceStack（#470）：俯视像素切片从下往上叠，转个角度就有体积；explode 把层拉开给人看结构。
 // prepareSlices 把切片按调色板与层明暗预先画成离屏画布；drawSliceStack / drawSliceShadow 画到任意 2D 画布上，
 // 风场草地那类场景在自己的帧回调里调它。组件 SliceStack 是静态的：属性变了重画一次。
-import { useEffect, useRef, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { cn } from '../../lib/cn.ts'
 import {
   fillCopies,
@@ -180,27 +180,40 @@ export const SliceStack = ({
   const gap = explodeGap ?? 4 * scale
   const boxWidth = Math.ceil(diagonal)
   const boxHeight = Math.ceil(diagonal + (layers.length - 1) * (scale + gap))
+  const [prepared, setPrepared] = useState<PreparedSlices | null>(null)
 
+  // 切片与调色板变了、或换主题时重新解析颜色并预画；姿态变了只重画。
   useEffect(() => {
     const canvas = canvasRef.current
     if (!canvas) return
+    const prepare = () =>
+      setPrepared(
+        prepareSlices(
+          layers,
+          JSON.parse(paletteKey) as Record<string, string>,
+          canvas.parentElement ?? document.documentElement,
+        ),
+      )
+    prepare()
+    const observer = new MutationObserver(prepare)
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class'] })
+    return () => observer.disconnect()
+  }, [layers, paletteKey])
+
+  useEffect(() => {
+    const canvas = canvasRef.current
+    const ctx = canvas?.getContext('2d')
+    if (!(canvas && ctx && prepared)) return
     const dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR)
     canvas.width = Math.round(boxWidth * dpr)
     canvas.height = Math.round(boxHeight * dpr)
-    const ctx = canvas.getContext('2d')
-    if (!ctx) return
-    const prepared = prepareSlices(
-      layers,
-      JSON.parse(paletteKey) as Record<string, string>,
-      canvas.parentElement ?? document.documentElement,
-    )
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
     ctx.clearRect(0, 0, boxWidth, boxHeight)
     const pose: SlicePose = { angle, scale, explode, explodeGap: gap }
     const at = [boxWidth / 2, boxHeight - diagonal / 2] as const
     if (shadow) drawSliceShadow(ctx, prepared, pose, at, 0.28)
     drawSliceStack(ctx, prepared, pose, at)
-  }, [layers, paletteKey, angle, scale, explode, gap, shadow, boxWidth, boxHeight, diagonal])
+  }, [prepared, angle, scale, explode, gap, shadow, boxWidth, boxHeight, diagonal])
 
   return (
     <canvas

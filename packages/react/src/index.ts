@@ -1029,7 +1029,7 @@ export { ContourField, type ContourFieldProps } from './motion/background/contou
 export { ChartGround, type ChartGroundProps } from './motion/background/chart-ground.tsx'
 // 风场草地（#470）。
 export { WindField, type WindFieldProps, type WindFrame } from './motion/background/wind-field.tsx'
-export type { Flight } from './lib/wind-model.ts'
+export type { Flight, Vortex } from './lib/wind-model.ts'
 export {
   SliceStack,
   drawSliceShadow,

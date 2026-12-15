@@ -11897,7 +11897,10 @@ export const PAGES: readonly DocPage[] = [
       '尺寸或 DPR 变化：画布按 DPR（封顶 2）重设像素，按新尺寸重新种草（同种子同布局）。',
       '没有 WebGL2：不画，只留 children。',
     ],
-    donts: ['不要拿草的朝向或疏密表示数据：风场是装饰。', '一屏不要放多个在跑的：每帧要给每根草算一次风。'],
+    donts: [
+      '不要拿草的朝向或疏密表示数据：风场是装饰。',
+      '一屏不要放多个在跑的：每个都要一份 WebGL 上下文，每帧还要算一遍风场网格。',
+    ],
     composition: 'WindField\n  canvas（aria-hidden，WebGL2）\n  div（children）',
     keys: [],
   },

@@ -84402,6 +84402,36 @@
         }
       ]
     },
+    "Vortex": {
+      "kind": "type",
+      "source": "src/lib/wind-model.ts",
+      "props": [
+        {
+          "name": "center",
+          "type": "Vec",
+          "required": true,
+          "description": "中心。"
+        },
+        {
+          "name": "circulation",
+          "type": "number",
+          "required": true,
+          "description": "环量符号与大小：正为屏幕上顺时针（y 向下），负为逆时针。"
+        },
+        {
+          "name": "core",
+          "type": "number",
+          "required": true,
+          "description": "核半径：核内速度随半径线性增长，中心为 0。"
+        },
+        {
+          "name": "outflow",
+          "type": "number",
+          "required": true,
+          "description": "下洗外流强度：核边缘处的径向速度。"
+        }
+      ]
+    },
     "WalkForwardMatrix": {
       "kind": "component",
       "source": "src/quant/walk-forward-matrix.tsx",

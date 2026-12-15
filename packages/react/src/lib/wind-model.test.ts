@@ -22,7 +22,6 @@ import {
   WIND_CELL_PX,
   writeWindGrid,
   WIND_PERIOD_S,
-  writeBends,
   type Stream,
   type Vec,
   type Vortex,
@@ -128,8 +127,7 @@ describe('草丝', () => {
 })
 
 describe('时间', () => {
-  it('整周期回到起点：弯折与水波在 t 与 t + 周期 相同', () => {
-    const strands = layoutStrands(400, 200, STREAM, { seed: 3, density: 1, length: 14, facing: 0, spread: 0.3 })
+  it('整周期回到起点：风场与水波在 t 与 t + 周期 相同，半周期不同', () => {
     const sceneAt = (t: number): WindScene => ({
       width: 400,
       height: 200,
@@ -137,19 +135,22 @@ describe('时间', () => {
       vortices: rotorPair(400, 200, t, PAIR),
       stream: STREAM,
     })
-    const a = new Float32Array(strands.length * 2)
-    const b = new Float32Array(strands.length * 2)
-    writeBends(sceneAt(2.5), strands, 2.5, a)
-    writeBends(sceneAt(2.5 + WIND_PERIOD_S), strands, 2.5 + WIND_PERIOD_S, b)
+    const { columns, rows } = windGridSize(400, 200)
+    const grid = (t: number) => {
+      const out = new Float32Array(columns * rows * 2)
+      writeWindGrid(sceneAt(t), t, out)
+      return out
+    }
+    const a = grid(2.5)
+    const b = grid(2.5 + WIND_PERIOD_S)
     for (let i = 0; i < a.length; i += 1) expect(b[i]).toBeCloseTo(a[i]!, 3)
-    const halfway = new Float32Array(strands.length * 2)
-    writeBends(sceneAt(2.5 + WIND_PERIOD_S / 2), strands, 2.5 + WIND_PERIOD_S / 2, halfway)
+    const halfway = grid(2.5 + WIND_PERIOD_S / 2)
     expect(halfway.some((value, i) => Math.abs(value - a[i]!) > 0.5)).toBe(true)
-    // 水波：外扩速度 × 周期 是波长的整数倍，所以也回到起点。
     const p: Vec = [123, 117]
-    const h0 = rippleHeight(sceneAt(5), p, 5)
-    const h1 = rippleHeight(sceneAt(5 + WIND_PERIOD_S), p, 5 + WIND_PERIOD_S)
-    expect(h1).toBeCloseTo(h0, 6)
+    expect(rippleHeight(sceneAt(5 + WIND_PERIOD_S), p, 5 + WIND_PERIOD_S)).toBeCloseTo(
+      rippleHeight(sceneAt(5), p, 5),
+      6,
+    )
   })
 })
 

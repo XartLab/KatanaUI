@@ -50,6 +50,13 @@ export const BEND_REFERENCE = 120
 /** 最大弯折：草长的这个比例。 */
 export const MAX_BEND = 0.9
 export const MAX_STRANDS = 100_000
+/** WindField 用的旋翼（px、px/s）：间距、环量、核半径、下洗外流。 */
+export const WIND_ROTOR: PathOptions = { span: 120, circulation: 220, core: 46, outflow: 80 }
+/** WindField 用的河道。 */
+export const WIND_STREAM: Stream = { y: 0.8, halfWidth: 20, amplitude: 22, wavelength: 420 }
+/** WindField 种草的朝向与散布（弧度）。 */
+export const STRAND_FACING = 0.18
+export const STRAND_SPREAD = 0.35
 /** 水波：波长（px）与外扩速度（px/s），振幅随距离按 e^(-r/RIPPLE_DECAY) 衰减。 */
 export const RIPPLE_WAVELENGTH = 14
 export const RIPPLE_SPEED = 28
@@ -255,14 +262,13 @@ export function groundEffect(flight: Flight) {
   return flight.strength * (1 - 0.35 * flight.altitude) * (1 - 0.4 * flight.tilt)
 }
 
-/** 旋翼对中点（兼容旧名）。 */
-export function pathPoint(width: number, height: number, t: number): Vec {
-  return flightAt(width, height, t).mid
+/** 时刻 t 的一对旋翼涡。 */
+export function rotorPair(width: number, height: number, t: number, options: PathOptions): Vortex[] {
+  return rotorsOf(flightAt(width, height, t), options)
 }
 
-/** 时刻 t 的一对旋翼涡：在两个毂的投影处，左右反向旋转；强度按 groundEffect，飞高了核变大。 */
-export function rotorPair(width: number, height: number, t: number, options: PathOptions): Vortex[] {
-  const flight = flightAt(width, height, t)
+/** 一个飞行状态下的一对旋翼涡：在两个毂的投影处，左右反向旋转；强度按 groundEffect，飞高了核变大。 */
+export function rotorsOf(flight: Flight, options: PathOptions): Vortex[] {
   const g = groundEffect(flight)
   const core = options.core * (1 + 0.5 * flight.altitude)
   const [a, b] = rotorHubs(flight, options.span)
@@ -308,16 +314,5 @@ export function writeWindGrid(scene: WindScene, t: number, out: Float32Array) {
       out[k] = vx
       out[k + 1] = vy
     }
-  }
-}
-
-/** 一帧的弯折，按草丝顺序写进 out（每根两个数）。参考实现：组件里同一个式子在着色器里按网格插值的风算。 */
-export function writeBends(scene: WindScene, strands: readonly Strand[], t: number, out: Float32Array) {
-  for (let i = 0; i < strands.length; i += 1) {
-    const strand = strands[i]!
-    const tip: Vec = [strand.root[0] + strand.rest[0], strand.root[1] + strand.rest[1]]
-    const [bx, by] = bendOf(windAt(scene, tip, t), strand.length)
-    out[i * 2] = bx
-    out[i * 2 + 1] = by
   }
 }

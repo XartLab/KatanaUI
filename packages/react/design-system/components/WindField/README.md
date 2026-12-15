@@ -53,7 +53,7 @@ export function WindFieldUsage() {
 ## Don't
 
 - 不要拿草的朝向或疏密表示数据：风场是装饰。
-- 一屏不要放多个在跑的：每帧要给每根草算一次风。
+- 一屏不要放多个在跑的：每个都要一份 WebGL 上下文，每帧还要算一遍风场网格。
 
 ## Composition
 

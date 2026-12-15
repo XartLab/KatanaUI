@@ -19,6 +19,7 @@ import { slashBands, bandPolygon } from '../src/lib/slash-bands.ts'
 import { ContourField } from '../src/motion/background/contour-field.tsx'
 import { ChartGround } from '../src/motion/background/chart-ground.tsx'
 import { WindField } from '../src/motion/background/wind-field.tsx'
+import { bendOf, layoutStrands, STRAND_FACING, STRAND_SPREAD, windAt, type WindScene } from '../src/lib/wind-model.ts'
 import { FluidGradient, FLUID_DRIFT_PER_SECOND } from '../src/motion/background/fluid-gradient.tsx'
 import { ShockwaveRing } from '../src/motion/effect/shockwave-ring.tsx'
 import { TargetLock } from '../src/motion/effect/target-lock.tsx'
@@ -162,6 +163,106 @@ describe('按帧画的件：订时钟的 tick', () => {
       ),
       10,
     ))
+
+  test('wind-field：speed 0 时时钟走了画面也不动', async () => {
+    const frame = await mount(
+      box(
+        200,
+        120,
+        <WindField seed={3} speed={0}>
+          {fill}
+        </WindField>,
+      ),
+    )
+    await realFrames()
+    const canvas = canvasOf(frame, 'wind-field')
+    const p0 = pixels(canvas)
+    await steps(50)
+    expect(maxDiff(pixels(canvas), p0)).toBe(0)
+  })
+
+  // 弯折在着色器里算（式子照抄 bendOf）：只有底风时，在画面中间一段窗口里量草丝像素的水平重心，
+  // 跟按 bendOf + strandPoint 在同一窗口里撒点算出的重心比（宽度按 1 − 0.75s 收当权重）。着色器的 MAX_BEND、tanh、方向改坏都会红。
+  test('wind-field：着色器里草的弯折与 bendOf 一致（底风 ±90px/s，窗口内重心位移对上模型）', async () => {
+    const W = 400
+    const H = 200
+    const t = 3
+    const lo = 100
+    const hi = 300
+    const options = { seed: 9, density: 0.4, length: 20, facing: STRAND_FACING, spread: STRAND_SPREAD }
+    const strands = layoutStrands(W, H, null, options)
+    const modelCentroid = (wind: number) => {
+      const scene: WindScene = { width: W, height: H, base: [wind, 0], vortices: [], stream: null }
+      let mass = 0
+      let x = 0
+      for (const strand of strands) {
+        const bend = bendOf(
+          windAt(scene, [strand.root[0] + strand.rest[0], strand.root[1] + strand.rest[1]], t),
+          strand.length,
+        )
+        for (let k = 0; k <= 40; k += 1) {
+          const sv = k / 40
+          const px = strand.root[0] + strand.rest[0] * sv + bend[0] * sv * sv
+          if (px < lo || px >= hi) continue
+          // 像素量 ∝ 宽度 × 弧长速度 |dP/ds|。
+          const w = (1 - 0.75 * sv) * Math.hypot(strand.rest[0] + 2 * bend[0] * sv, strand.rest[1] + 2 * bend[1] * sv)
+          mass += w
+          x += w * px
+        }
+      }
+      return x / mass
+    }
+    const centroid = async (wind: number) => {
+      const frame = await mount(
+        box(
+          W,
+          H,
+          <WindField
+            colors={['#ffffff', '#ffffff', '#000000']}
+            density={options.density}
+            length={options.length}
+            rotors={false}
+            seed={options.seed}
+            still={{ time: t }}
+            stream={false}
+            wind={wind}
+          >
+            <div style={{ width: W, height: H }} />
+          </WindField>,
+        ),
+      )
+      await realFrames()
+      const canvas = canvasOf(frame, 'wind-field')
+      const data = pixels(canvas)
+      const dpr = canvas.width / W
+      let mass = 0
+      let x = 0
+      for (let i = 3; i < data.length; i += 4) {
+        const a = data[i]!
+        const px = (((i - 3) / 4) % canvas.width) / dpr
+        if (!a || px < lo || px >= hi) continue
+        mass += a
+        x += a * px
+      }
+      return x / mass
+    }
+    const c0 = await centroid(0)
+    const m0 = modelCentroid(0)
+    const measured: number[] = []
+    const model: number[] = []
+    for (const wind of [90, -90]) {
+      measured.push((await centroid(wind)) - c0)
+      model.push(modelCentroid(wind) - m0)
+    }
+    // 每个方向：误差不超过 30% 或 0.5px（窗口边上进出的像素让小位移不稳）；两个方向之差（顺风减逆风）要对上 30%。
+    measured.forEach((shift, i) =>
+      expect(Math.abs(shift - model[i]!)).toBeLessThanOrEqual(Math.max(0.5, Math.abs(model[i]!) * 0.3)),
+    )
+    const spread = measured[0]! - measured[1]!
+    const want = model[0]! - model[1]!
+    expect(want).toBeGreaterThan(2)
+    expect(Math.abs(spread - want)).toBeLessThanOrEqual(want * 0.3)
+  })
 
   test('chart-ground：定格不动；走半个周期画面变、走满一个周期回到起点（相位按 dt 累加）；减少动态效果不动', () =>
     periodic('chart-ground', (speed) => <ChartGround speed={speed}>{fill}</ChartGround>, 12.5))

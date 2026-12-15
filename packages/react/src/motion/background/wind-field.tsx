@@ -14,7 +14,11 @@ import {
   RIPPLE_WAVELENGTH,
   BEND_REFERENCE,
   MAX_BEND,
-  rotorPair,
+  rotorsOf,
+  STRAND_FACING,
+  STRAND_SPREAD,
+  WIND_ROTOR,
+  WIND_STREAM,
   WIND_CELL_PX,
   WIND_PERIOD_S,
   windGridSize,
@@ -24,7 +28,6 @@ import {
   type Flight,
   type Strand,
   type Vortex,
-  type Stream,
   type WindScene,
 } from '../../lib/wind-model.ts'
 import { MAX_DPR, resolveCssColors, toUnit, useOnScreen, type Rgb } from '../shared.ts'
@@ -86,13 +89,13 @@ const FALLBACK: Rgb[] = [
   [220, 200, 120],
 ]
 /** 旋翼参数（px、px/s）：间距、环量、核半径、下洗外流。 */
-const ROTOR = { span: 120, circulation: 220, core: 46, outflow: 80 }
-const STREAM: Stream = { y: 0.8, halfWidth: 20, amplitude: 22, wavelength: 420 }
 /** 草丝根部宽（CSS px），梢收到 25%。 */
 const STRAND_WIDTH = 1.4
 const SEGMENTS = 5
 const MAX_VORTICES = 2
 const MS_PER_SECOND = 1000
+/** 每块画布上一次建 GL 资源的代号：卸载后若没有被同一块画布重新用上，才丢上下文。 */
+const generations = new WeakMap<HTMLCanvasElement, number>()
 const glsl = (value: number) => value.toFixed(3)
 
 const GRASS_VS = `#version 300 es
@@ -175,15 +178,24 @@ function compile(gl: WebGL2RenderingContext, vertex: string, fragment: string) {
   ] as const
   for (const [type, source] of shaders) {
     const shader = gl.createShader(type)
-    if (!shader) return null
+    if (!shader) {
+      gl.deleteProgram(program)
+      return null
+    }
     gl.shaderSource(shader, source)
     gl.compileShader(shader)
-    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) return null
-    gl.attachShader(program, shader)
+    const ok = gl.getShaderParameter(shader, gl.COMPILE_STATUS) as boolean
+    if (ok) gl.attachShader(program, shader)
     gl.deleteShader(shader)
+    if (!ok) {
+      gl.deleteProgram(program)
+      return null
+    }
   }
   gl.linkProgram(program)
-  return gl.getProgramParameter(program, gl.LINK_STATUS) ? program : null
+  if (gl.getProgramParameter(program, gl.LINK_STATUS)) return program
+  gl.deleteProgram(program)
+  return null
 }
 
 export const WindField = ({
@@ -221,6 +233,8 @@ export const WindField = ({
     const host = hostRef.current
     const canvas = canvasRef.current
     if (!(host && canvas)) return
+    const mine = (generations.get(canvas) ?? 0) + 1
+    generations.set(canvas, mine)
     const gl = canvas.getContext('webgl2', {
       alpha: true,
       antialias: true,
@@ -233,6 +247,11 @@ export const WindField = ({
     const grass = gl && compile(gl, GRASS_VS, GRASS_FS)
     const water = gl && compile(gl, WATER_VS, WATER_FS)
     if (!(gl && grass && water)) {
+      if (gl) {
+        if (grass) gl.deleteProgram(grass)
+        if (water) gl.deleteProgram(water)
+        gl.getExtension('WEBGL_lose_context')?.loseContext()
+      }
       setSupported(false)
       return
     }
@@ -309,12 +328,13 @@ export const WindField = ({
     const draw = () => {
       if (!strands.length && !settings.current.stream) return
       const t = timeRef.current
+      const flight = flightAt(width, height, t)
       const scene: WindScene = {
         width,
         height,
         base: [settings.current.wind, 0],
-        vortices: settings.current.rotors ? rotorPair(width, height, t, ROTOR) : [],
-        stream: settings.current.stream ? STREAM : null,
+        vortices: settings.current.rotors ? rotorsOf(flight, WIND_ROTOR) : [],
+        stream: settings.current.stream ? WIND_STREAM : null,
       }
       gl.viewport(0, 0, canvas.width, canvas.height)
       gl.clearColor(0, 0, 0, 0)
@@ -370,20 +390,20 @@ export const WindField = ({
         time: t,
         width,
         height,
-        flight: flightAt(width, height, t),
-        rotorSpan: ROTOR.span,
+        flight,
+        rotorSpan: WIND_ROTOR.span,
         vortices: scene.vortices,
       })
     }
     drawRef.current = draw
 
     const plant = () => {
-      strands = layoutStrands(width, height, settings.current.stream ? STREAM : null, {
+      strands = layoutStrands(width, height, settings.current.stream ? WIND_STREAM : null, {
         seed,
         density: Math.max(0.05, density),
         length: Math.max(2, length),
-        facing: 0.18,
-        spread: 0.35,
+        facing: STRAND_FACING,
+        spread: STRAND_SPREAD,
       })
       const data = new Float32Array(strands.length * 5)
       strands.forEach((strand, i) =>
@@ -425,6 +445,10 @@ export const WindField = ({
       gl.deleteTexture(windTexture)
       gl.deleteVertexArray(grassVao)
       gl.deleteVertexArray(waterVao)
+      // 卸载时丢掉上下文，免得一页多个件碰到浏览器的上限；同一块画布马上又用（StrictMode 重挂、换种子）就不丢。
+      setTimeout(() => {
+        if (generations.get(canvas) === mine) gl.getExtension('WEBGL_lose_context')?.loseContext()
+      })
     }
   }, [seed, density, length, stream, colorKey])
 
@@ -432,7 +456,7 @@ export const WindField = ({
     if (stillTime !== undefined) timeRef.current = stillTime
     else if (reduced) timeRef.current = 0
     drawRef.current()
-  }, [stillTime, reduced, rotors, wind])
+  }, [stillTime, reduced, rotors, wind, flowers])
 
   useMotionFrames(running, (_, dt) => {
     timeRef.current = (timeRef.current + (dt / MS_PER_SECOND) * speed) % WIND_PERIOD_S
