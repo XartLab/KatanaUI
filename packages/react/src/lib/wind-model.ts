@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// 风场草地的数学（#470）：底风 + 一对反向旋转的 Rankine 涡（带下洗外流），草丝的布局与弯折，水面同心波。
+// 风场草地的数学（#470）：底风 + 一对反向旋转的 Rankine 涡（带下洗外流），草丝的布局与弯折，水面同心波，旋翼机一个周期的飞行。
 // 画面是时间的纯函数：同 t 同画面，周期 WIND_PERIOD_S 秒回到起点，可定格、可步进。坐标是 CSS px，y 向下。
 
 export type Vec = readonly [number, number]
@@ -174,36 +174,119 @@ export interface PathOptions {
   outflow: number
 }
 
-/** 旋翼对中点：横向 8 字（x 一圈、y 两圈），一个周期走完一圈。 */
-export function pathPoint(width: number, height: number, t: number): Vec {
-  const theta = (TAU * t) / WIND_PERIOD_S
-  return [width / 2 + width * 0.34 * Math.sin(theta), height / 2 + height * 0.28 * Math.sin(2 * theta)]
+/** 一个周期里的飞行：原地起转 → 爬升 → 8 字掠过 → 悬停拆层 → 降落，t = 周期时与 t = 0 相同。 */
+export const FLIGHT = {
+  /** 原地起转：旋翼从 0 加到满。 */
+  spoolEnd: 1,
+  /** 爬升结束。 */
+  climbEnd: 2.2,
+  /** 8 字结束、开始悬停。 */
+  pathEnd: 11.6,
+  /** 悬停里拆层的起止。 */
+  explodeStart: 12.2,
+  explodeEnd: 14.6,
+  /** 开始降落（同时旋翼减速）。 */
+  landStart: 14.8,
+} as const
+
+export interface Flight {
+  /** 地面上的投影点（旋翼对中点）。 */
+  mid: Vec
+  /** 航向单位向量。 */
+  heading: Vec
+  /** 0 在地面，1 在巡航高度。 */
+  altitude: number
+  /** 旋翼转速 0..1。 */
+  strength: number
+  /** 发动机舱前倾 0（悬停）..1（巡航）。 */
+  tilt: number
+  /** 拆层 0..1。 */
+  explode: number
 }
 
-/** 时刻 t 的一对旋翼：垂直于航向排开，左右反向旋转。 */
-export function rotorPair(width: number, height: number, t: number, options: PathOptions): Vortex[] {
-  const theta = (TAU * t) / WIND_PERIOD_S
-  const mid = pathPoint(width, height, t)
-  // 航向 = 路径导数。
-  const hx = width * 0.34 * Math.cos(theta)
-  const hy = height * 0.28 * 2 * Math.cos(2 * theta)
-  const h = Math.hypot(hx, hy) || 1
-  const nx = -hy / h
-  const ny = hx / h
-  const half = options.span / 2
-  const shared = { core: options.core, outflow: options.outflow }
+const clamp01 = (x: number) => Math.min(1, Math.max(0, x))
+const smooth = (a: number, b: number, x: number) => {
+  const k = clamp01((x - a) / (b - a))
+  return k * k * (3 - 2 * k)
+}
+const bump = (a: number, b: number, x: number) => {
+  const k = clamp01((x - a) / (b - a))
+  return k === 0 || k === 1 ? 0 : Math.sin(Math.PI * k)
+}
+
+/** 横向 8 字：x 一圈、y 两圈，中心在 (0.5, 0.6)（偏下，给抬高的机身留头顶），u = 0 与 u = 1 都在中心。 */
+function figureEight(width: number, height: number, u: number): { point: Vec; direction: Vec } {
+  const theta = TAU * u
+  const ax = width * 0.34
+  const ay = height * 0.18
+  const dx = ax * Math.cos(theta)
+  const dy = ay * 2 * Math.cos(2 * theta)
+  const d = Math.hypot(dx, dy) || 1
+  return {
+    point: [width / 2 + ax * Math.sin(theta), height * 0.6 + ay * Math.sin(2 * theta)],
+    direction: [dx / d, dy / d],
+  }
+}
+
+export function flightAt(width: number, height: number, time: number): Flight {
+  const t = ((time % WIND_PERIOD_S) + WIND_PERIOD_S) % WIND_PERIOD_S
+  const f = FLIGHT
+  const u = smooth(f.climbEnd, f.pathEnd, t)
+  const { point, direction } = figureEight(width, height, u)
+  const strength = smooth(0, f.spoolEnd, t) * (1 - smooth(f.landStart + 0.4, WIND_PERIOD_S, t))
+  const altitude = smooth(f.spoolEnd, f.climbEnd, t) * (1 - smooth(f.landStart, WIND_PERIOD_S - 0.2, t))
+  const tilt = bump(f.climbEnd, f.pathEnd, t) ** 0.6 * 0.85
+  const explode = bump(f.explodeStart, f.explodeEnd, t) ** 0.7
+  return { mid: point, heading: direction, altitude, strength, tilt, explode }
+}
+
+/** 两个旋翼毂在地面上的投影：垂直于航向各偏半个间距；第一个在航向右手侧（y 向下的屏幕上 +90°）。 */
+export function rotorHubs(flight: Flight, span: number): [Vec, Vec] {
+  const [hx, hy] = flight.heading
+  const half = span / 2
   return [
-    { ...shared, center: [mid[0] + nx * half, mid[1] + ny * half], circulation: options.circulation },
-    { ...shared, center: [mid[0] - nx * half, mid[1] - ny * half], circulation: -options.circulation },
+    [flight.mid[0] - hy * half, flight.mid[1] + hx * half],
+    [flight.mid[0] + hy * half, flight.mid[1] - hx * half],
   ]
 }
 
-/** 水面高度（-1..1 左右）：每个涡旋中心向外扩的同心波叠加。着色器里同一个式子。 */
-export function rippleHeight(vortices: readonly Vortex[], p: Vec, t: number) {
+/** 打到地面的下洗强度：随转速线性，飞高了、舱前倾了都变弱。 */
+export function groundEffect(flight: Flight) {
+  return flight.strength * (1 - 0.35 * flight.altitude) * (1 - 0.4 * flight.tilt)
+}
+
+/** 旋翼对中点（兼容旧名）。 */
+export function pathPoint(width: number, height: number, t: number): Vec {
+  return flightAt(width, height, t).mid
+}
+
+/** 时刻 t 的一对旋翼涡：在两个毂的投影处，左右反向旋转；强度按 groundEffect，飞高了核变大。 */
+export function rotorPair(width: number, height: number, t: number, options: PathOptions): Vortex[] {
+  const flight = flightAt(width, height, t)
+  const g = groundEffect(flight)
+  const core = options.core * (1 + 0.5 * flight.altitude)
+  const [a, b] = rotorHubs(flight, options.span)
+  return [
+    { center: a, circulation: options.circulation * g, core, outflow: options.outflow * g },
+    { center: b, circulation: -options.circulation * g, core, outflow: options.outflow * g },
+  ]
+}
+
+/** 涡旋在水面上的程度 0..1：中心离河道中线不超过半宽为 1，再往外一个核半径内降到 0；再乘下洗强度（以 100px/s 环量为满）。 */
+export function wetness(vortex: Vortex, stream: Stream | null, height: number) {
+  if (!stream) return 0
+  const d = Math.abs(vortex.center[1] - streamCenter(stream, height, vortex.center[0]))
+  return clamp01(1 - (d - stream.halfWidth) / vortex.core) * clamp01(Math.abs(vortex.circulation) / 100)
+}
+
+/** 水面高度：在水上的涡旋各自向外扩一组同心波，按 wetness 加权。着色器里同一个式子。 */
+export function rippleHeight(scene: WindScene, p: Vec, t: number) {
   let sum = 0
-  for (const vortex of vortices) {
+  for (const vortex of scene.vortices) {
+    const wet = wetness(vortex, scene.stream, scene.height)
+    if (wet === 0) continue
     const r = Math.hypot(p[0] - vortex.center[0], p[1] - vortex.center[1])
-    sum += Math.sin(TAU * ((r - RIPPLE_SPEED * t) / RIPPLE_WAVELENGTH)) * Math.exp(-r / RIPPLE_DECAY)
+    sum += wet * Math.sin(TAU * ((r - RIPPLE_SPEED * t) / RIPPLE_WAVELENGTH)) * Math.exp(-r / RIPPLE_DECAY)
   }
   return sum
 }

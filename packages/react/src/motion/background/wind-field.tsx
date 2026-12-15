@@ -19,11 +19,25 @@ import {
   WIND_PERIOD_S,
   windGridSize,
   writeWindGrid,
+  flightAt,
+  wetness,
+  type Flight,
   type Strand,
+  type Vortex,
   type Stream,
   type WindScene,
 } from '../../lib/wind-model.ts'
 import { MAX_DPR, resolveCssColors, toUnit, useOnScreen, type Rgb } from '../shared.ts'
+
+export interface WindFrame {
+  time: number
+  width: number
+  height: number
+  flight: Flight
+  /** Distance between the two rotor hubs, px. */
+  rotorSpan: number
+  vortices: readonly Vortex[]
+}
 
 export interface WindFieldProps {
   /** Foreground content, painted above the field. */
@@ -33,8 +47,13 @@ export interface WindFieldProps {
   /**
    * Colours as CSS colours or custom property names: strand root, strand tip, water.
    * Defaults to the chart grid line colour, the tertiary foreground and the sunken surface.
+   * An optional fourth colour paints the flower heads (see `flowers`).
    */
-  colors?: readonly [string, string, string]
+  colors?: readonly [string, string, string] | readonly [string, string, string, string]
+  /** Share of strands (0–1) that carry a flower head in the fourth colour. */
+  flowers?: number
+  /** Called after every drawn frame with the flight and rotor state, to sync an overlay such as the aircraft. */
+  onFrame?: (frame: WindFrame) => void
   /** Strands per 100 px²; the total is capped at 100,000. */
   density?: number
   /** Strand length in px before the depth taper. */
@@ -64,10 +83,11 @@ const FALLBACK: Rgb[] = [
   [90, 90, 90],
   [170, 170, 170],
   [28, 28, 28],
+  [220, 200, 120],
 ]
 /** 旋翼参数（px、px/s）：间距、环量、核半径、下洗外流。 */
-const ROTOR = { span: 150, circulation: 220, core: 46, outflow: 80 }
-const STREAM: Stream = { y: 0.68, halfWidth: 20, amplitude: 22, wavelength: 420 }
+const ROTOR = { span: 120, circulation: 220, core: 46, outflow: 80 }
+const STREAM: Stream = { y: 0.8, halfWidth: 20, amplitude: 22, wavelength: 420 }
 /** 草丝根部宽（CSS px），梢收到 25%。 */
 const STRAND_WIDTH = 1.4
 const SEGMENTS = 5
@@ -84,6 +104,8 @@ uniform vec2 u_size;
 uniform float u_width;
 uniform vec3 u_base;
 uniform vec3 u_tip;
+uniform vec3 u_flower;
+uniform float u_flowers;
 uniform sampler2D u_wind;
 uniform vec2 u_grid;
 out vec3 v_color;
@@ -98,10 +120,11 @@ void main() {
   vec2 p = a_root + a_rest * s + bend * s * s;
   vec2 tangent = a_rest + 2.0 * bend * s;
   vec2 n = normalize(vec2(-tangent.y, tangent.x) + 1e-6);
-  p += n * a_seg.y * u_width * 0.5 * (1.0 - 0.75 * s);
+  bool flower = a_shade > 1.0 - u_flowers && s > 0.7;
+  p += n * a_seg.y * u_width * 0.5 * (flower ? 2.6 : 1.0 - 0.75 * s);
   vec2 clip = p / u_size * 2.0 - 1.0;
   gl_Position = vec4(clip.x, -clip.y, 0.0, 1.0);
-  v_color = mix(u_base, u_tip, s) * (0.72 + 0.28 * a_shade);
+  v_color = flower ? u_flower : mix(u_base, u_tip, s) * (0.72 + 0.28 * a_shade);
 }`
 
 const GRASS_FS = `#version 300 es
@@ -122,6 +145,7 @@ uniform float u_dpr;
 uniform float u_time;
 uniform vec4 u_stream;
 uniform vec2 u_centers[${MAX_VORTICES}];
+uniform float u_wet[${MAX_VORTICES}];
 uniform int u_count;
 uniform vec3 u_water;
 uniform vec3 u_light;
@@ -136,7 +160,7 @@ void main() {
   for (int i = 0; i < ${MAX_VORTICES}; i++) {
     if (i >= u_count) break;
     float r = length(p - u_centers[i]);
-    h += sin(TAU * ((r - ${glsl(RIPPLE_SPEED)} * u_time) / ${glsl(RIPPLE_WAVELENGTH)})) * exp(-r / ${glsl(RIPPLE_DECAY)});
+    h += u_wet[i] * sin(TAU * ((r - ${glsl(RIPPLE_SPEED)} * u_time) / ${glsl(RIPPLE_WAVELENGTH)})) * exp(-r / ${glsl(RIPPLE_DECAY)});
   }
   float bank = smoothstep(u_stream.y, u_stream.y - 3.0, d);
   vec3 color = mix(u_water, u_light, clamp(0.08 + 0.32 * h, 0.0, 1.0) * bank);
@@ -167,7 +191,9 @@ export const WindField = ({
   className,
   colors = DEFAULT_COLORS,
   density = 3,
+  flowers = 0.04,
   length = 12,
+  onFrame,
   paused = false,
   rotors = true,
   seed = 1,
@@ -183,9 +209,9 @@ export const WindField = ({
   const onScreen = useOnScreen(hostRef, supported)
   const stillTime = still?.time
   const timeRef = useRef(stillTime ?? 0)
-  const settings = useRef({ rotors, stream, wind })
+  const settings = useRef({ rotors, stream, wind, flowers, onFrame })
   useLayoutEffect(() => {
-    settings.current = { rotors, stream, wind }
+    settings.current = { rotors, stream, wind, flowers, onFrame }
   })
   const drawRef = useRef<() => void>(() => {})
   const running = supported && onScreen && !paused && !reduced && stillTime === undefined && speed > 0
@@ -256,6 +282,8 @@ export const WindField = ({
       width: u(grass, 'u_width'),
       base: u(grass, 'u_base'),
       tip: u(grass, 'u_tip'),
+      flower: u(grass, 'u_flower'),
+      flowers: u(grass, 'u_flowers'),
       wind: u(grass, 'u_wind'),
       grid: u(grass, 'u_grid'),
     }
@@ -266,6 +294,7 @@ export const WindField = ({
       stream: u(water, 'u_stream'),
       centers: u(water, 'u_centers'),
       count: u(water, 'u_count'),
+      wet: u(water, 'u_wet'),
       water: u(water, 'u_water'),
       light: u(water, 'u_light'),
     }
@@ -307,6 +336,12 @@ export const WindField = ({
         scene.vortices.forEach((vortex, i) => centers.set(vortex.center, i * 2))
         gl.uniform2fv(waterU.centers, centers)
         gl.uniform1i(waterU.count, scene.vortices.length)
+        gl.uniform1fv(
+          waterU.wet,
+          Float32Array.from({ length: MAX_VORTICES }, (_, i) =>
+            scene.vortices[i] ? wetness(scene.vortices[i], scene.stream, height) : 0,
+          ),
+        )
         gl.uniform3fv(waterU.water, unit[2]!)
         gl.uniform3fv(waterU.light, unit[1]!)
         gl.enable(gl.BLEND)
@@ -326,9 +361,19 @@ export const WindField = ({
         gl.uniform1f(grassU.width, STRAND_WIDTH)
         gl.uniform3fv(grassU.base, unit[0]!)
         gl.uniform3fv(grassU.tip, unit[1]!)
+        gl.uniform3fv(grassU.flower, unit[3] ?? unit[1]!)
+        gl.uniform1f(grassU.flowers, unit[3] ? Math.min(1, Math.max(0, settings.current.flowers)) : 0)
         gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, (SEGMENTS + 1) * 2, strands.length)
       }
       gl.bindVertexArray(null)
+      settings.current.onFrame?.({
+        time: t,
+        width,
+        height,
+        flight: flightAt(width, height, t),
+        rotorSpan: ROTOR.span,
+        vortices: scene.vortices,
+      })
     }
     drawRef.current = draw
 

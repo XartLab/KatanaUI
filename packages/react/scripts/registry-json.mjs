@@ -55,6 +55,7 @@ const INTERNAL = {
   'tactile-light': '拟物按压的光向、投影与按下位移（位移等于阴影高度差），TactilePress 用。',
   'target-lock-model': '四角括号收拢到目标框与扫描光柱的帧数，TargetLock 用。',
   'contour-math': '带种子的梯度噪声高度场与行进方块等高线（移植自 design-pipeline 的 contours.cjs），ContourField 用。',
+  'slice-model': '切片叠层的数学：层的屏幕位移、拆层、填缝份数、层明暗、局部格到屏幕，SliceStack 用。',
   'wind-model': '风场草地的数学：底风加一对反向旋转的 Rankine 涡、草丝布局与弯折、风场网格、水面同心波，WindField 用。',
   'ground-camera': '针孔相机投影、可见地面范围与方格线位置（移植自 design-pipeline 的 camera.cjs），ChartGround 用。',
   'segment-glyphs':

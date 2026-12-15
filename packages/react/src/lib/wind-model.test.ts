@@ -9,6 +9,11 @@ import {
   MAX_BEND,
   MAX_STRANDS,
   rippleHeight,
+  FLIGHT,
+  flightAt,
+  groundEffect,
+  rotorHubs,
+  wetness,
   rotorPair,
   strandPoint,
   vortexVelocity,
@@ -43,7 +48,7 @@ function loop(v: Vortex, radius: number) {
 describe('涡旋', () => {
   it('一对旋翼的环量反号、大小相等（反向旋转）', () => {
     fc.assert(
-      fc.property(fc.double({ min: 0, max: WIND_PERIOD_S, noNaN: true }), (t) => {
+      fc.property(fc.double({ min: FLIGHT.spoolEnd, max: FLIGHT.landStart, noNaN: true }), (t) => {
         const [a, b] = rotorPair(800, 400, t, PAIR)
         const ga = loop(a!, 80)
         const gb = loop(b!, 80)
@@ -78,11 +83,11 @@ describe('涡旋', () => {
       width: 800,
       height: 400,
       base: [0, 0],
-      vortices: rotorPair(800, 400, 0, PAIR),
+      vortices: rotorPair(800, 400, 5, PAIR),
       stream: null,
     }
-    const near = Math.hypot(...windAt(scene, [400, 900], 0))
-    const far = Math.hypot(...windAt(scene, [400, 90_000], 0))
+    const near = Math.hypot(...windAt(scene, [400, 900], 5))
+    const far = Math.hypot(...windAt(scene, [400, 90_000], 5))
     expect(far).toBeLessThan(near)
     expect(far).toBeLessThan(0.5)
   })
@@ -142,8 +147,8 @@ describe('时间', () => {
     expect(halfway.some((value, i) => Math.abs(value - a[i]!) > 0.5)).toBe(true)
     // 水波：外扩速度 × 周期 是波长的整数倍，所以也回到起点。
     const p: Vec = [123, 117]
-    const h0 = rippleHeight(rotorPair(400, 200, 1, PAIR), p, 1)
-    const h1 = rippleHeight(rotorPair(400, 200, 1 + WIND_PERIOD_S, PAIR), p, 1 + WIND_PERIOD_S)
+    const h0 = rippleHeight(sceneAt(5), p, 5)
+    const h1 = rippleHeight(sceneAt(5 + WIND_PERIOD_S), p, 5 + WIND_PERIOD_S)
     expect(h1).toBeCloseTo(h0, 6)
   })
 })
@@ -170,5 +175,82 @@ describe('风场网格', () => {
         expect(grid[k + 1]).toBeCloseTo(vy, 3)
       }),
     )
+  })
+})
+
+describe('飞行', () => {
+  const t = fc.double({ min: 0, max: WIND_PERIOD_S, noNaN: true })
+
+  it('整周期回到起点：位置、航向、高度、转速、前倾、拆层都相同', () => {
+    fc.assert(
+      fc.property(t, (time) => {
+        const a = flightAt(800, 400, time)
+        const b = flightAt(800, 400, time + WIND_PERIOD_S)
+        for (const key of ['altitude', 'strength', 'tilt', 'explode'] as const) expect(b[key]).toBeCloseTo(a[key], 9)
+        expect(b.mid[0]).toBeCloseTo(a.mid[0], 6)
+        expect(b.heading[1]).toBeCloseTo(a.heading[1], 6)
+      }),
+    )
+    // 周期首尾接得上：15.999 与 0 几乎一样。
+    const end = flightAt(800, 400, WIND_PERIOD_S - 1e-4)
+    const start = flightAt(800, 400, 0)
+    expect(Math.abs(end.strength - start.strength) + Math.abs(end.altitude - start.altitude)).toBeLessThan(1e-3)
+  })
+
+  it('时间线：0 秒在地面不转；起转后先在地面吹；巡航在空中；拆层只在悬停里', () => {
+    const f0 = flightAt(800, 400, 0)
+    expect(f0.strength).toBe(0)
+    expect(f0.altitude).toBe(0)
+    const spool = flightAt(800, 400, FLIGHT.spoolEnd)
+    expect(spool.strength).toBeCloseTo(1, 9)
+    expect(spool.altitude).toBe(0)
+    expect(flightAt(800, 400, (FLIGHT.climbEnd + FLIGHT.pathEnd) / 2).altitude).toBeCloseTo(1, 9)
+    fc.assert(
+      fc.property(t, (time) => {
+        const f = flightAt(800, 400, time)
+        for (const key of ['altitude', 'strength', 'tilt', 'explode'] as const) {
+          expect(f[key]).toBeGreaterThanOrEqual(0)
+          expect(f[key]).toBeLessThanOrEqual(1)
+        }
+        if (time < FLIGHT.explodeStart || time > FLIGHT.explodeEnd) expect(f.explode).toBe(0)
+        if (f.explode > 0) expect(f.altitude).toBeCloseTo(1, 9)
+        expect(Math.hypot(...f.heading)).toBeCloseTo(1, 9)
+      }),
+    )
+    expect(flightAt(800, 400, (FLIGHT.explodeStart + FLIGHT.explodeEnd) / 2).explode).toBeCloseTo(1, 9)
+  })
+
+  it('旋翼毂：两毂相距一个间距、中点是航迹点、连线垂直于航向；涡心就在毂上', () => {
+    fc.assert(
+      fc.property(t, (time) => {
+        const flight = flightAt(800, 400, time)
+        const [a, b] = rotorHubs(flight, PAIR.span)
+        expect(Math.hypot(a[0] - b[0], a[1] - b[1])).toBeCloseTo(PAIR.span, 6)
+        expect((a[0] + b[0]) / 2).toBeCloseTo(flight.mid[0], 6)
+        expect((a[0] - b[0]) * flight.heading[0] + (a[1] - b[1]) * flight.heading[1]).toBeCloseTo(0, 6)
+        const [va, vb] = rotorPair(800, 400, time, PAIR)
+        expect(va!.center).toEqual(a)
+        expect(vb!.center).toEqual(b)
+      }),
+    )
+  })
+
+  it('下洗：飞高了、舱前倾了都变弱；不转就没有风眼', () => {
+    const base = { mid: [0, 0] as Vec, heading: [1, 0] as Vec, explode: 0 }
+    const g = (altitude: number, tilt: number, strength = 1) => groundEffect({ ...base, altitude, tilt, strength })
+    expect(g(1, 0)).toBeLessThan(g(0, 0))
+    expect(g(0, 1)).toBeLessThan(g(0, 0))
+    expect(g(0, 0, 0)).toBe(0)
+    const [still] = rotorPair(800, 400, 0, PAIR)
+    expect(still!.circulation).toBe(0)
+  })
+
+  it('水波只在涡旋到了水上才有：离河道远的涡旋 wetness 为 0，水面高度为 0', () => {
+    const far: Vortex = { center: [100, 0], circulation: 200, core: 40, outflow: 60 }
+    expect(wetness(far, STREAM, 300)).toBe(0)
+    const scene: WindScene = { width: 600, height: 300, base: [0, 0], vortices: [far], stream: STREAM }
+    expect(rippleHeight(scene, [100, 180], 3)).toBe(0)
+    const on: Vortex = { ...far, center: [150, 0.6 * 300 + 10] }
+    expect(wetness(on, STREAM, 300)).toBe(1)
   })
 })

@@ -1,12 +1,29 @@
 # WindField
 
-一片定向草丝被风吹弯：风场 = 底风（带沿风向传播的阵风）+ 一对反向旋转的旋翼涡（Rankine 涡，核内线性、核外 1/r，带下洗外流，中心速度为 0）。旋翼对 16 秒走完一圈横向 8 字，掠过河道时水面以两个旋翼为圆心起同心波。弯折按 tanh 饱和、梢的位移最多 0.9 倍草长，沿草按 s² 分布。风场按 6px 网格在 CPU 算、着色器双线性插值后弯草，草再多 CPU 也只算格点；WebGL2 一根草一个实例，默认每 100 px² 3 根，上限 10 万根；画面是时间的纯函数，同种子同时刻同一张。适用封面、空状态、加载页的底；只当底，不承载数据。
+一片定向草丝被风吹弯：风场 = 底风（带沿风向传播的阵风）+ 一对反向旋转的旋翼涡（Rankine 涡，核内线性、核外 1/r，带下洗外流，中心速度为 0）。旋翼对按 16 秒的飞行时间线走：原地起转、爬升、横向 8 字、悬停、降落；飞高了、舱前倾了，打到地面的风眼变弱变大；涡旋到了水上，水面以它为圆心起同心波。onFrame 每帧回传飞行状态，演示页的旋翼机（SliceStack 切片叠层）就在里面同步画，悬停时拆层。弯折按 tanh 饱和、梢的位移最多 0.9 倍草长，沿草按 s² 分布。风场按 6px 网格在 CPU 算、着色器双线性插值后弯草，草再多 CPU 也只算格点；WebGL2 一根草一个实例，默认每 100 px² 3 根，上限 10 万根；画面是时间的纯函数，同种子同时刻同一张。适用封面、空状态、加载页的底；只当底，不承载数据。
 
 ## Provide
 
 `*` marks a required prop.
 
 ### WindField
+
+| 属性 | 类型 | 默认 | 说明 |
+| --- | --- | --- | --- |
+| `children` | `ReactNode` | — | Foreground content, painted above the field. |
+| `className` | `string` | — | Extra classes for the positioned wrapper. |
+| `colors` | `readonly [string, string, string] \| readonly [string, string, string, string]` | `DEFAULT_COLORS` | Colours as CSS colours or custom property names: strand root, strand tip, water. |
+| `flowers` | `number` | `0.04` | Share of strands (0–1) that carry a flower head in the fourth colour. |
+| `onFrame` | `(frame: WindFrame) => void` | — | Called after every drawn frame with the flight and rotor state, to sync an overlay such as the aircraft. |
+| `density` | `number` | `3` | Strands per 100 px²; the total is capped at 100,000. |
+| `length` | `number` | `12` | Strand length in px before the depth taper. |
+| `paused` | `boolean` | `false` | Freezes the wind on the current frame. |
+| `rotors` | `boolean` | `true` | Draw the counter-rotating rotor pair sweeping a figure eight. |
+| `seed` | `number` | `1` | Layout seed: the same seed and size always plant the same strands. |
+| `speed` | `number` | `1` | Time multiplier; 1 runs one full loop every 16 seconds. |
+| `still` | `{ time: number }` | — | Draw the frame at this time (seconds) instead of running: for docs and screenshots. |
+| `stream` | `boolean` | `true` | Cut a winding stream through the field; the rotors raise ripples on it. |
+| `wind` | `number` | `26` | Ambient wind speed in px/s, blowing left to right with travelling gusts. |
 
 ## Usage
 
@@ -17,7 +34,7 @@ import { WindField } from '@katana-ui/react'
 export function WindFieldUsage() {
   return (
     <div style={{ position: 'relative', height: 200, border: '1px solid var(--line-100)' }}>
-      <WindField className="h-full w-full" seed={3} still={{ time: 2 }}>
+      <WindField className="h-full w-full" seed={3} still={{ time: 0.8 }}>
         <div style={{ padding: 16 }}>Downwash 02</div>
       </WindField>
     </div>

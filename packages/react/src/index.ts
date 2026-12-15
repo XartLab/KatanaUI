@@ -1028,7 +1028,19 @@ export {
 export { ContourField, type ContourFieldProps } from './motion/background/contour-field.tsx'
 export { ChartGround, type ChartGroundProps } from './motion/background/chart-ground.tsx'
 // 风场草地（#470）。
-export { WindField, type WindFieldProps } from './motion/background/wind-field.tsx'
+export { WindField, type WindFieldProps, type WindFrame } from './motion/background/wind-field.tsx'
+export type { Flight } from './lib/wind-model.ts'
+export {
+  SliceStack,
+  drawSliceShadow,
+  drawSliceStack,
+  prepareSlices,
+  type PreparedSlices,
+  type SliceLayer,
+  type SlicePose,
+  type SliceStackProps,
+} from './motion/effect/slice-stack.tsx'
+export { sliceLayerOffset, sliceToScreen } from './lib/slice-model.ts'
 // 拓展 fx 第二批（#387）。
 export {
   FluidGradient,

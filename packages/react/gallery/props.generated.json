@@ -27027,6 +27027,48 @@
       "source": "src/lib/live.ts",
       "props": []
     },
+    "Flight": {
+      "kind": "type",
+      "source": "src/lib/wind-model.ts",
+      "props": [
+        {
+          "name": "mid",
+          "type": "Vec",
+          "required": true,
+          "description": "地面上的投影点（旋翼对中点）。"
+        },
+        {
+          "name": "heading",
+          "type": "Vec",
+          "required": true,
+          "description": "航向单位向量。"
+        },
+        {
+          "name": "altitude",
+          "type": "number",
+          "required": true,
+          "description": "0 在地面，1 在巡航高度。"
+        },
+        {
+          "name": "strength",
+          "type": "number",
+          "required": true,
+          "description": "旋翼转速 0..1。"
+        },
+        {
+          "name": "tilt",
+          "type": "number",
+          "required": true,
+          "description": "发动机舱前倾 0（悬停）..1（巡航）。"
+        },
+        {
+          "name": "explode",
+          "type": "number",
+          "required": true,
+          "description": "拆层 0..1。"
+        }
+      ]
+    },
     "FloatingNavbar": {
       "kind": "component",
       "source": "src/patterns/floating-navbar.tsx",
@@ -54988,6 +55030,42 @@
         }
       ]
     },
+    "PreparedSlices": {
+      "kind": "type",
+      "source": "src/motion/effect/slice-stack.tsx",
+      "props": [
+        {
+          "name": "layers",
+          "type": "HTMLCanvasElement[]",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "outlines",
+          "type": "HTMLCanvasElement[]",
+          "required": true,
+          "description": "每层的轮廓（外缘一圈像素），拆层时叠上去，让每一片看得出是一片。"
+        },
+        {
+          "name": "silhouette",
+          "type": "HTMLCanvasElement",
+          "required": true,
+          "description": "所有层叠在一起的剪影（黑），画影子用。"
+        },
+        {
+          "name": "width",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": true,
+          "description": ""
+        }
+      ]
+    },
     "PriceFallback": {
       "kind": "type",
       "source": "src/lib/chart/format/price.ts",
@@ -68417,6 +68495,195 @@
           "type": "{ phase: SlashPhase; progress: number }",
           "required": false,
           "description": "Draw one fixed frame (phase and progress 0–1) instead of playing: for docs and screenshots."
+        }
+      ]
+    },
+    "SliceLayer": {
+      "kind": "type",
+      "source": "src/lib/slice-model.ts",
+      "props": []
+    },
+    "SlicePose": {
+      "kind": "type",
+      "source": "src/lib/slice-model.ts",
+      "props": [
+        {
+          "name": "angle",
+          "type": "number",
+          "required": true,
+          "description": "朝向（弧度，0 朝右）。"
+        },
+        {
+          "name": "scale",
+          "type": "number",
+          "required": true,
+          "description": "每个像素多少 CSS px。"
+        },
+        {
+          "name": "spacing",
+          "type": "number",
+          "required": false,
+          "description": "合拢时相邻两层在屏幕上的间距（px）。默认等于 scale。"
+        },
+        {
+          "name": "explode",
+          "type": "number",
+          "required": false,
+          "description": "拆层 0..1。"
+        },
+        {
+          "name": "explodeGap",
+          "type": "number",
+          "required": false,
+          "description": "拆满时每层额外拉开的距离（px）。默认 4 × scale。"
+        },
+        {
+          "name": "lift",
+          "type": "number",
+          "required": false,
+          "description": "整体抬高（px），影子不跟着抬。"
+        },
+        {
+          "name": "explodePivot",
+          "type": "number",
+          "required": false,
+          "description": "拆层时不动的那一层（其余层以它为中心上下拉开）。默认 0：只往上拉。"
+        }
+      ]
+    },
+    "SliceStack": {
+      "kind": "component",
+      "source": "src/motion/effect/slice-stack.tsx",
+      "props": [
+        {
+          "name": "layers",
+          "type": "readonly SliceLayer[]",
+          "required": true,
+          "description": "Slices from bottom to top; each is rows of characters, `.` or space is empty."
+        },
+        {
+          "name": "palette",
+          "type": "Readonly<Record<string, string>>",
+          "required": true,
+          "description": "Character → CSS colour or custom property name."
+        },
+        {
+          "name": "angle",
+          "type": "number",
+          "required": false,
+          "default": "0",
+          "description": "Facing in radians (0 points right)."
+        },
+        {
+          "name": "scale",
+          "type": "number",
+          "required": false,
+          "default": "4",
+          "description": "CSS px per pixel."
+        },
+        {
+          "name": "explode",
+          "type": "number",
+          "required": false,
+          "default": "0",
+          "description": "0 stacked, 1 fully pulled apart."
+        },
+        {
+          "name": "explodeGap",
+          "type": "number",
+          "required": false,
+          "description": "Extra px between layers when fully exploded; defaults to 4 × scale."
+        },
+        {
+          "name": "shadow",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Draw a soft silhouette shadow under the stack."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra classes for the canvas."
+        },
+        {
+          "name": "style",
+          "type": "CSSProperties",
+          "required": false,
+          "description": "Inline styles merged over the computed canvas size."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "description": "Accessible name; without it the drawing is decorative."
+        }
+      ]
+    },
+    "SliceStackProps": {
+      "kind": "type",
+      "source": "src/motion/effect/slice-stack.tsx",
+      "props": [
+        {
+          "name": "layers",
+          "type": "readonly SliceLayer[]",
+          "required": true,
+          "description": "Slices from bottom to top; each is rows of characters, `.` or space is empty."
+        },
+        {
+          "name": "palette",
+          "type": "Readonly<Record<string, string>>",
+          "required": true,
+          "description": "Character → CSS colour or custom property name."
+        },
+        {
+          "name": "angle",
+          "type": "number",
+          "required": false,
+          "description": "Facing in radians (0 points right)."
+        },
+        {
+          "name": "scale",
+          "type": "number",
+          "required": false,
+          "description": "CSS px per pixel."
+        },
+        {
+          "name": "explode",
+          "type": "number",
+          "required": false,
+          "description": "0 stacked, 1 fully pulled apart."
+        },
+        {
+          "name": "explodeGap",
+          "type": "number",
+          "required": false,
+          "description": "Extra px between layers when fully exploded; defaults to 4 × scale."
+        },
+        {
+          "name": "shadow",
+          "type": "boolean",
+          "required": false,
+          "description": "Draw a soft silhouette shadow under the stack."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra classes for the canvas."
+        },
+        {
+          "name": "style",
+          "type": "CSSProperties",
+          "required": false,
+          "description": "Inline styles merged over the computed canvas size."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "description": "Accessible name; without it the drawing is decorative."
         }
       ]
     },
@@ -85844,10 +86111,23 @@
         },
         {
           "name": "colors",
-          "type": "readonly [string, string, string]",
+          "type": "readonly [string, string, string] | readonly [string, string, string, string]",
           "required": false,
           "default": "DEFAULT_COLORS",
           "description": "Colours as CSS colours or custom property names: strand root, strand tip, water."
+        },
+        {
+          "name": "flowers",
+          "type": "number",
+          "required": false,
+          "default": "0.04",
+          "description": "Share of strands (0–1) that carry a flower head in the fourth colour."
+        },
+        {
+          "name": "onFrame",
+          "type": "(frame: WindFrame) => void",
+          "required": false,
+          "description": "Called after every drawn frame with the flight and rotor state, to sync an overlay such as the aircraft."
         },
         {
           "name": "density",
@@ -85931,9 +86211,21 @@
         },
         {
           "name": "colors",
-          "type": "readonly [string, string, string]",
+          "type": "readonly [string, string, string] | readonly [string, string, string, string]",
           "required": false,
           "description": "Colours as CSS colours or custom property names: strand root, strand tip, water."
+        },
+        {
+          "name": "flowers",
+          "type": "number",
+          "required": false,
+          "description": "Share of strands (0–1) that carry a flower head in the fourth colour."
+        },
+        {
+          "name": "onFrame",
+          "type": "(frame: WindFrame) => void",
+          "required": false,
+          "description": "Called after every drawn frame with the flight and rotor state, to sync an overlay such as the aircraft."
         },
         {
           "name": "density",
@@ -85988,6 +86280,48 @@
           "type": "number",
           "required": false,
           "description": "Ambient wind speed in px/s, blowing left to right with travelling gusts."
+        }
+      ]
+    },
+    "WindFrame": {
+      "kind": "type",
+      "source": "src/motion/background/wind-field.tsx",
+      "props": [
+        {
+          "name": "time",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "width",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "flight",
+          "type": "Flight",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "rotorSpan",
+          "type": "number",
+          "required": true,
+          "description": "Distance between the two rotor hubs, px."
+        },
+        {
+          "name": "vortices",
+          "type": "readonly Vortex[]",
+          "required": true,
+          "description": ""
         }
       ]
     },
@@ -87683,6 +88017,162 @@
       "kind": "function",
       "source": "src/ai/markdown.tsx",
       "props": []
+    },
+    "drawSliceShadow": {
+      "kind": "function",
+      "source": "src/motion/effect/slice-stack.tsx",
+      "props": [
+        {
+          "name": "layers",
+          "type": "HTMLCanvasElement[]",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "outlines",
+          "type": "HTMLCanvasElement[]",
+          "required": true,
+          "description": "每层的轮廓（外缘一圈像素），拆层时叠上去，让每一片看得出是一片。"
+        },
+        {
+          "name": "silhouette",
+          "type": "HTMLCanvasElement",
+          "required": true,
+          "description": "所有层叠在一起的剪影（黑），画影子用。"
+        },
+        {
+          "name": "width",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "angle",
+          "type": "number",
+          "required": true,
+          "description": "朝向（弧度，0 朝右）。"
+        },
+        {
+          "name": "scale",
+          "type": "number",
+          "required": true,
+          "description": "每个像素多少 CSS px。"
+        },
+        {
+          "name": "spacing",
+          "type": "number",
+          "required": false,
+          "description": "合拢时相邻两层在屏幕上的间距（px）。默认等于 scale。"
+        },
+        {
+          "name": "explode",
+          "type": "number",
+          "required": false,
+          "description": "拆层 0..1。"
+        },
+        {
+          "name": "explodeGap",
+          "type": "number",
+          "required": false,
+          "description": "拆满时每层额外拉开的距离（px）。默认 4 × scale。"
+        },
+        {
+          "name": "lift",
+          "type": "number",
+          "required": false,
+          "description": "整体抬高（px），影子不跟着抬。"
+        },
+        {
+          "name": "explodePivot",
+          "type": "number",
+          "required": false,
+          "description": "拆层时不动的那一层（其余层以它为中心上下拉开）。默认 0：只往上拉。"
+        }
+      ]
+    },
+    "drawSliceStack": {
+      "kind": "function",
+      "source": "src/motion/effect/slice-stack.tsx",
+      "props": [
+        {
+          "name": "layers",
+          "type": "HTMLCanvasElement[]",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "outlines",
+          "type": "HTMLCanvasElement[]",
+          "required": true,
+          "description": "每层的轮廓（外缘一圈像素），拆层时叠上去，让每一片看得出是一片。"
+        },
+        {
+          "name": "silhouette",
+          "type": "HTMLCanvasElement",
+          "required": true,
+          "description": "所有层叠在一起的剪影（黑），画影子用。"
+        },
+        {
+          "name": "width",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "angle",
+          "type": "number",
+          "required": true,
+          "description": "朝向（弧度，0 朝右）。"
+        },
+        {
+          "name": "scale",
+          "type": "number",
+          "required": true,
+          "description": "每个像素多少 CSS px。"
+        },
+        {
+          "name": "spacing",
+          "type": "number",
+          "required": false,
+          "description": "合拢时相邻两层在屏幕上的间距（px）。默认等于 scale。"
+        },
+        {
+          "name": "explode",
+          "type": "number",
+          "required": false,
+          "description": "拆层 0..1。"
+        },
+        {
+          "name": "explodeGap",
+          "type": "number",
+          "required": false,
+          "description": "拆满时每层额外拉开的距离（px）。默认 4 × scale。"
+        },
+        {
+          "name": "lift",
+          "type": "number",
+          "required": false,
+          "description": "整体抬高（px），影子不跟着抬。"
+        },
+        {
+          "name": "explodePivot",
+          "type": "number",
+          "required": false,
+          "description": "拆层时不动的那一层（其余层以它为中心上下拉开）。默认 0：只往上拉。"
+        }
+      ]
     },
     "elementToPng": {
       "kind": "function",
@@ -89431,6 +89921,11 @@
       "source": "src/katana/page-preloader.tsx",
       "props": []
     },
+    "prepareSlices": {
+      "kind": "function",
+      "source": "src/motion/effect/slice-stack.tsx",
+      "props": []
+    },
     "presetRange": {
       "kind": "function",
       "source": "src/cn/range-scrubber-model.ts",
@@ -90343,6 +90838,102 @@
       "kind": "function",
       "source": "src/quant/param-surface-model.ts",
       "props": []
+    },
+    "sliceLayerOffset": {
+      "kind": "function",
+      "source": "src/lib/slice-model.ts",
+      "props": [
+        {
+          "name": "angle",
+          "type": "number",
+          "required": true,
+          "description": "朝向（弧度，0 朝右）。"
+        },
+        {
+          "name": "scale",
+          "type": "number",
+          "required": true,
+          "description": "每个像素多少 CSS px。"
+        },
+        {
+          "name": "spacing",
+          "type": "number",
+          "required": false,
+          "description": "合拢时相邻两层在屏幕上的间距（px）。默认等于 scale。"
+        },
+        {
+          "name": "explode",
+          "type": "number",
+          "required": false,
+          "description": "拆层 0..1。"
+        },
+        {
+          "name": "explodeGap",
+          "type": "number",
+          "required": false,
+          "description": "拆满时每层额外拉开的距离（px）。默认 4 × scale。"
+        },
+        {
+          "name": "lift",
+          "type": "number",
+          "required": false,
+          "description": "整体抬高（px），影子不跟着抬。"
+        },
+        {
+          "name": "explodePivot",
+          "type": "number",
+          "required": false,
+          "description": "拆层时不动的那一层（其余层以它为中心上下拉开）。默认 0：只往上拉。"
+        }
+      ]
+    },
+    "sliceToScreen": {
+      "kind": "function",
+      "source": "src/lib/slice-model.ts",
+      "props": [
+        {
+          "name": "angle",
+          "type": "number",
+          "required": true,
+          "description": "朝向（弧度，0 朝右）。"
+        },
+        {
+          "name": "scale",
+          "type": "number",
+          "required": true,
+          "description": "每个像素多少 CSS px。"
+        },
+        {
+          "name": "spacing",
+          "type": "number",
+          "required": false,
+          "description": "合拢时相邻两层在屏幕上的间距（px）。默认等于 scale。"
+        },
+        {
+          "name": "explode",
+          "type": "number",
+          "required": false,
+          "description": "拆层 0..1。"
+        },
+        {
+          "name": "explodeGap",
+          "type": "number",
+          "required": false,
+          "description": "拆满时每层额外拉开的距离（px）。默认 4 × scale。"
+        },
+        {
+          "name": "lift",
+          "type": "number",
+          "required": false,
+          "description": "整体抬高（px），影子不跟着抬。"
+        },
+        {
+          "name": "explodePivot",
+          "type": "number",
+          "required": false,
+          "description": "拆层时不动的那一层（其余层以它为中心上下拉开）。默认 0：只往上拉。"
+        }
+      ]
     },
     "slopeLayout": {
       "kind": "function",
