@@ -83,6 +83,12 @@
   color: var(--k-content-secondary-foreground);
   white-space: nowrap;
   pointer-events: none;
+  z-index: 1; /* 压在午休虚线与选区底色上面；把手在两端，碰不到正中的字 */
+}
+.k-rs-empty > span {
+  /* 字底垫一块件的底色，午休竖虚线不从字中间穿过。 */
+  padding: 0 var(--space-1);
+  background: var(--k-container-secondary-background);
 }
 .k-rs-future {
   position: absolute;

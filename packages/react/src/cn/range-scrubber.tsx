@@ -246,7 +246,7 @@ export function RangeScrubber({
         {empty && !beforeOpen && (
           // 只占「现在」之前那一截，字不压在斜纹上。
           <span className="k-rs-empty" data-slot="range-scrubber-empty" style={{ right: pos(FLOW_MINUTES - top) }}>
-            {labels.empty ?? '暂无数据'}
+            <span>{labels.empty ?? '暂无数据'}</span>
           </span>
         )}
         {top < FLOW_MINUTES && (
