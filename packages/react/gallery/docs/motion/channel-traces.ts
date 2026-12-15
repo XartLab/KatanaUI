@@ -18,8 +18,8 @@ export default {
   ],
   states: [
     '运行：每 83ms（2s）下移一步。',
-    '暂停（paused）、屏外或标签页隐藏：停在当前一步。',
-    '减少动态效果：画第 0 步，不动。',
+    '入场：红游标线 10 帧从顶上一格格扫到 cursor 的位置；loop 时之后迹线每 83ms 下移一步（enter 扫完就停）。',
+    'play：loop / enter / still。动画经动效驱动层的 anime.js（跟全局时钟，可定格、按帧步进），阶梯缓动硬切；减少动态效果或 still 直接画终态、不动。',
     '尺寸或 DPR 变化：画布按 DPR（封顶 2）重设像素。',
   ],
   donts: ['不要拿它画真实数据：迹线是种子生成的。', '通道多于 8 条时列太窄，迹线会挤进暗红条。'],
@@ -34,6 +34,6 @@ export default {
       '高度读可继承的 --k-monitor-height（默认 320px），在外层设一次或给 className。',
     ],
     avoid: ['一屏只放一个在跑的。'],
-    a11y: ['画布 aria-hidden，是装饰。减少动态效果时静止，paused 定格。'],
+    a11y: ['画布 aria-hidden，是装饰。减少动态效果与 still 时静止。'],
   },
 } satisfies DocPage

@@ -16,7 +16,11 @@ export default {
       part: 'HexFill',
     },
   ],
-  states: ['运行：每 125ms 推进一格。', '暂停、屏外：停。减少动态效果：整块铺满。', '尺寸变化：按新尺寸重新铺。'],
+  states: [
+    '运行：每 125ms 推进一格。',
+    'play：loop / enter / still。动画经动效驱动层的 anime.js（跟全局时钟，可定格、按帧步进），阶梯缓动硬切；减少动态效果或 still 直接画终态、不动。',
+    '尺寸变化：按新尺寸重新铺。',
+  ],
   donts: ['半径不要小于 6px：缝 1.6px 占比太大，看着像点阵。', '不要拿填满的比例当进度条：有参差、会循环。'],
   composition: 'HexFill\n  div（量尺寸）\n    svg（aria-hidden）：polygon × 已亮的格',
   keys: [],

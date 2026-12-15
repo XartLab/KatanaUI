@@ -538,11 +538,13 @@ export { ChannelTraces, type ChannelTracesProps } from './motion/instrument/chan
 export {
   CrosshairField,
   type CrosshairFieldProps,
+  type CrosshairLayout,
   type CrosshairRulers,
   type CrosshairRulerScale,
 } from './motion/instrument/crosshair-field.tsx'
 export { DistortionContours, type DistortionContoursProps } from './motion/instrument/distortion-contours.tsx'
 export { HexFill, type HexFillProps } from './motion/instrument/hex-fill.tsx'
+export type { InstrumentPlay } from './motion/instrument/instrument-hooks.ts'
 export {
   MonitorLabel,
   type MonitorLabelBlink,
@@ -554,9 +556,10 @@ export { SectorDial, type SectorDialCorners, type SectorDialProps } from './moti
 export { SyncBars, type SyncBarsProps } from './motion/instrument/sync-bars.tsx'
 export {
   TickRuler,
-  type TickRulerOrientation,
+  type TickRulerEdge,
+  type TickRulerMarks,
   type TickRulerProps,
-  type TickRulerSide,
+  type TickRulerScale,
 } from './motion/instrument/tick-ruler.tsx'
 export { TitleCard, type TitleCardProps, type TitleCardVariant } from './motion/instrument/title-card.tsx'
 export {

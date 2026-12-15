@@ -4,7 +4,8 @@
 import { useRef, type ReactNode } from 'react'
 import { cn } from '../../lib/cn.ts'
 import { FRAME_3S, ringRadii, sectors as sectorShapes, seeded } from './instrument-geometry.ts'
-import { useFrameSteps } from './instrument-hooks.ts'
+import { useInstrumentPlay, type InstrumentPlay } from './instrument-hooks.ts'
+import { sectorFrames, sectorShare } from './instrument-sequence.ts'
 
 export type SectorDialCorners = {
   topLeft?: ReactNode
@@ -24,8 +25,8 @@ export type SectorDialProps = {
   corners?: SectorDialCorners
   /** Seed for the dashes round the rim. */
   seed?: number
-  /** Stops the sectors turning. */
-  paused?: boolean
+  /** loop (default): the sectors sweep out, then turn in 3° cuts every 125 ms; enter: sweep out once; still: drawn, no motion. */
+  play?: InstrumentPlay
   /** Extra classes for the root; the dial keeps a 680 × 440 aspect and fills the width. */
   className?: string
 }
@@ -66,13 +67,21 @@ export function SectorDial({
   rings = 11,
   corners,
   seed = 11,
-  paused = false,
+  play = 'loop',
   className,
 }: SectorDialProps) {
   const ref = useRef<HTMLDivElement>(null)
-  const { frame, reduced } = useFrameSteps(ref, FRAME_3S, paused)
-  const turn = reduced ? 0 : (frame * STEP_DEG) % 360
-  const shapes = sectorShapes(sectors.length, RADIUS * SECTOR_LENGTH, START + turn)
+  const { frame, tick } = useInstrumentPlay(ref, play, {
+    frames: sectorFrames(sectors.length),
+    frameMs: FRAME_3S,
+    tickMs: FRAME_3S,
+    repeat: false,
+  })
+  const turn = (tick * STEP_DEG) % 360
+  const shapes = sectors.map((_, k) => {
+    const share = sectorShare(frame, k)
+    return { share, ...sectorShapes(sectors.length, RADIUS * SECTOR_LENGTH * Math.max(share, 0.01), START + turn)[k]! }
+  })
   const radii = ringRadii(rings, 24, RADIUS)
   const nodeLines = node.split('\n')
   const corner = (key: keyof SectorDialCorners) =>
@@ -83,7 +92,7 @@ export function SectorDial({
     ) : null
 
   return (
-    <div className={cn('k-sector-dial', className)} data-slot="sector-dial" ref={ref}>
+    <div className={cn('k-sector-dial', className)} data-frame={frame} data-slot="sector-dial" ref={ref}>
       <svg aria-hidden="true" viewBox={`0 0 ${W} ${H}`}>
         <g className="k-sector-dial-rings" fill="none">
           {radii.map((r, i) => (
@@ -101,6 +110,7 @@ export function SectorDial({
             const at = RADIUS * 0.5
             const lx = Math.cos(a) * at
             const ly = Math.sin(a) * at
+            if (shape.share === 0) return null
             return (
               <g key={i}>
                 <polygon points={shape.points.map(([x, y]) => `${x.toFixed(2)},${y.toFixed(2)}`).join(' ')} />
@@ -110,7 +120,10 @@ export function SectorDial({
                     .map(([x1, y1, x2, y2]) => `M${x1.toFixed(2)} ${y1.toFixed(2)}L${x2.toFixed(2)} ${y2.toFixed(2)}`)
                     .join('')}
                 />
-                <g transform={`translate(${lx.toFixed(2)} ${ly.toFixed(2)}) rotate(${shape.angle})`}>
+                <g
+                  transform={`translate(${lx.toFixed(2)} ${ly.toFixed(2)}) rotate(${shape.angle})`}
+                  visibility={shape.share < 1 ? 'hidden' : undefined}
+                >
                   <rect
                     className="k-sector-dial-plate"
                     height={20}

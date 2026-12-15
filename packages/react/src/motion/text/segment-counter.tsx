@@ -1,8 +1,11 @@
 // SPDX-License-Identifier: MIT
-// 段码计数：七段或十四段数码，不用字体，段是多边形。值变了只切换亮灭不同的段：cut 同一帧切完，sequential 按 --stagger 一段一段切；不做连续插值。
+// 段码计数：七段或十四段数码，不用字体，段是多边形。值变了只切换亮灭不同的段：cut 同一帧切完，sequential 经动效驱动层（anime）一段晚 30ms 地切；不做连续插值。
 // 七段字形与段几何移植自 XartLab/design-pipeline 的 segments.cjs（MIT，见 lib/segment-glyphs.ts 与 NOTICE 第 18 条）；斜度、字宽、段厚、没亮段透明度取 type.ef-segment-counter 的 manifest。
-import { useId, useState, type CSSProperties } from 'react'
+import { useId, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { cn } from '../../lib/cn.ts'
+import { STAGGER_S } from '../../lib/motion.ts'
+import { animeAnimate } from '../../lib/motion-driver/anime.ts'
+import { FRAME_MS } from '../../lib/motion-driver/clock.ts'
 import { useMotionReduced } from '../../lib/motion-preference.tsx'
 import {
   layoutSegments,
@@ -23,7 +26,7 @@ export type SegmentCounterProps = {
   segments?: SegmentMode
   /** Digit height in px. */
   height?: number
-  /** cut switches every changed segment in one frame; sequential switches them one after another, one --stagger apart. */
+  /** cut switches every changed segment in one frame; sequential switches them one after another, 30 ms apart (through the motion driver). */
   transition?: SegmentTransition
   /** Opacity of the unlit segments, 0–1; 0 hides them. */
   ghost?: number
@@ -85,6 +88,23 @@ export function SegmentCounter({
   const viewWidth = inkWidth + Math.abs(merged.slant)
   const clipId = `${useId()}-slats`
   const band = 1 / Math.max(1, slats)
+  const svgRef = useRef<SVGSVGElement>(null)
+  const ghostValue = Math.min(1, Math.max(0, ghost))
+
+  // sequential：差异段经驱动层的 anime 切（跟全局时钟，可定格步进）：第 i 段晚 i × 30ms，在一帧的末尾硬切，切完撤掉行内样式交回 CSS。
+  useLayoutEffect(() => {
+    const changed = [...(svgRef.current?.querySelectorAll<SVGPathElement>('path[data-step]') ?? [])]
+    if (changed.length === 0) return
+    const at = (target: unknown) => target as Element
+    const driven = animeAnimate(changed, {
+      opacity: (target?: unknown) => (at(target).hasAttribute('data-lit') ? [ghostValue, 1] : [1, ghostValue]),
+      delay: (target?: unknown) => Number(at(target).getAttribute('data-step')) * STAGGER_S * 1000,
+      duration: FRAME_MS,
+      ease: (p: number) => (p >= 1 ? 1 : 0),
+      onComplete: (self: { revert: () => unknown }) => self.revert(),
+    })
+    return driven.stop
+  }, [text, ghostValue])
 
   return (
     <span
@@ -101,6 +121,7 @@ export function SegmentCounter({
         aria-hidden="true"
         fill="currentColor"
         height={height}
+        ref={svgRef}
         viewBox={`${viewX} 0 ${viewWidth} 1`}
         width={viewWidth * height}
         style={{ overflow: 'visible', flex: 'none' }}
@@ -132,7 +153,6 @@ export function SegmentCounter({
                   data-step={step === undefined ? undefined : step}
                   d={`M${segment.points.map(([x, y]) => `${x.toFixed(4)} ${y.toFixed(4)}`).join('L')}Z`}
                   key={`${cells.length - cellIndex}-${segment.id}`}
-                  style={step === undefined ? undefined : ({ '--k-seg-step': step } as CSSProperties)}
                 />
               )
             }),

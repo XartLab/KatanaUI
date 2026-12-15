@@ -6,7 +6,8 @@ import { cn } from '../../lib/cn.ts'
 import { sampleGrid, simplify, simplifyTolerance, trace, tracePath } from '../../lib/contour-math.ts'
 import { MAX_DPR, resolveCssColors, type Rgb } from '../shared.ts'
 import { counterAt, distortionField, eightDigits, FRAME_2S, pitsAt } from './instrument-geometry.ts'
-import { useFrameSteps } from './instrument-hooks.ts'
+import { useInstrumentPlay, type InstrumentPlay } from './instrument-hooks.ts'
+import { sweepShare, SWEEP_FRAMES } from './instrument-sequence.ts'
 
 export type DistortionContoursProps = {
   /** Number of warped vertical lines (default 22, 4–60). */
@@ -15,8 +16,8 @@ export type DistortionContoursProps = {
   pits?: number
   /** Seed for the pits' paths and the counters. */
   seed?: number
-  /** Freezes the field and counters on the current step. */
-  paused?: boolean
+  /** loop (default): the lines wipe in left to right, then the pits and counters keep moving on the 2s; enter: wipe in once; still: no motion. */
+  play?: InstrumentPlay
   /** Extra classes for the root; height comes from the inherited --k-monitor-height (default 320px) or a class. */
   className?: string
 }
@@ -54,13 +55,21 @@ export function DistortionContours({
   lines = 22,
   pits = 2,
   seed = 1,
-  paused = false,
+  play = 'loop',
   className,
 }: DistortionContoursProps) {
   const hostRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
-  const { frame, reduced } = useFrameSteps(hostRef, FRAME_2S, paused)
-  const step = reduced ? 0 : frame
+  const { frame, tick } = useInstrumentPlay(hostRef, play, {
+    frames: SWEEP_FRAMES,
+    frameMs: FRAME_2S,
+    tickMs: FRAME_2S,
+    repeat: false,
+  })
+  const step = tick
+  const sweepRef = useRef(1)
+  // oxlint-disable-next-line react/refs -- 画布回调读最新的入场进度
+  sweepRef.current = sweepShare(frame)
   const drawRef = useRef<(step: number) => void>(() => {})
   const stepRef = useRef(step)
   // oxlint-disable-next-line react/refs -- 画布回调读最新的步数，不触发渲染
@@ -90,6 +99,10 @@ export function DistortionContours({
       const top = mid - half
       const right = width
       const gaps = GAPS.map((share) => AXIS_BAND + share * (right - AXIS_BAND))
+      context.save()
+      context.beginPath()
+      context.rect(0, 0, AXIS_BAND + sweepRef.current * (right - AXIS_BAND), height)
+      context.clip()
       context.lineWidth = 1.5
       for (let k = 1; k <= LEVEL_ROWS; k += 1)
         for (const side of [-1, 1]) {
@@ -121,6 +134,7 @@ export function DistortionContours({
         }
       }
       context.stroke()
+      context.restore()
       context.strokeStyle = counter!
       context.fillStyle = counter!
       context.lineWidth = 1.5
@@ -184,7 +198,7 @@ export function DistortionContours({
     }
   }, [count, pitCount, seed])
 
-  useEffect(() => drawRef.current(step), [step])
+  useEffect(() => drawRef.current(step), [step, frame])
 
   return (
     <div className={cn('k-distortion-contours', className)} data-slot="distortion-contours" ref={hostRef}>

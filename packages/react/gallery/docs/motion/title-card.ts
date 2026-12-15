@@ -16,7 +16,11 @@ export default {
       part: 'TitleCard',
     },
   ],
-  states: ['静止：没有动效。', '卡宽变化：card 与 wide 的字号跟着卡宽等比（cqw）；header 是固定字号 64px。'],
+  states: [
+    '入场（默认 enter）：每 4 帧（332ms）硬切一次：先只有竖排话数，再一行行标题，最后英文行；loop 放完停 36 帧再来。',
+    'play：loop / enter / still。动画经动效驱动层的 anime.js（跟全局时钟，可定格、按帧步进），阶梯缓动硬切；减少动态效果或 still 直接画终态、不动。',
+    '卡宽变化：card 与 wide 的字号跟着卡宽等比（cqw）；header 是固定字号 64px。',
+  ],
   donts: ['不要把压扁的明朝用在正文：只给标题与字卡。', '标题不要超过两行、每行不超过 6 个字：62% 压扁后仍很宽。'],
   composition: 'TitleCard\n  span.kicker（card，竖排）\n  div.title：span × 行\n  div.caption',
   keys: [],

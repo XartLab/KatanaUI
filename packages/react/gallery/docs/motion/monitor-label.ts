@@ -17,9 +17,9 @@ export default {
     },
   ],
   states: [
-    '静止：方框与光晕常亮。',
+    '入场（默认 enter）：83ms 一帧，第 1 帧只有上边与左边，第 2 帧框合上，第 3 帧小标题，第 4 帧正文；counter 的数字每帧跳一次，从左往右一位一位停下。loop 放完停 36 帧再来。',
     'blink：data-blink 在 on / off 之间切，off 时透明度 0（占位不变，不挤开旁边）。',
-    '减少动态效果、屏外或标签页隐藏：常亮。',
+    'play：loop / enter / still。动画经动效驱动层的 anime.js（跟全局时钟，可定格、按帧步进），阶梯缓动硬切；减少动态效果或 still 直接画终态、不动。',
   ],
   donts: ['不要一屏多个 blink：只给真正要人看的那一个。', 'alert 不当装饰用：红只在出事时出现。'],
   composition: 'MonitorLabel\n  span.caption（counter / status 在上，title 在下）\n  span.main',

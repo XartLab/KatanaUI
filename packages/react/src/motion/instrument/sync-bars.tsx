@@ -3,8 +3,9 @@
 // 斜条几何是 syncBars 的纯函数；减少动态效果时整块画满不动。
 import { useRef } from 'react'
 import { cn } from '../../lib/cn.ts'
-import { FRAME_2S, SYNC_BAR, syncBars, syncVisible } from './instrument-geometry.ts'
-import { useFrameSteps } from './instrument-hooks.ts'
+import { FRAME_2S, SYNC_BAR, syncBars } from './instrument-geometry.ts'
+import { useInstrumentPlay, type InstrumentPlay } from './instrument-hooks.ts'
+import { revealed, SYNC_HOLD, syncFrames } from './instrument-sequence.ts'
 
 export type SyncBarsProps = {
   /** Bars in each column, left to right (default 14, 14, 14). */
@@ -13,8 +14,8 @@ export type SyncBarsProps = {
   tags?: number
   /** Text on the plates (default SYNC). */
   label?: string
-  /** Freezes the stack on the current step. */
-  paused?: boolean
+  /** loop (default): stack up two bars a frame, then the plates, hold, start again; enter: once; still: stacked, no motion. */
+  play?: InstrumentPlay
   /** Extra classes for the root; the drawing keeps its aspect and fills the width. */
   className?: string
 }
@@ -28,11 +29,10 @@ export function SyncBars({
   columns = DEFAULT_COLUMNS,
   tags = 4,
   label = 'SYNC',
-  paused = false,
+  play = 'loop',
   className,
 }: SyncBarsProps) {
   const ref = useRef<HTMLDivElement>(null)
-  const { frame, reduced } = useFrameSteps(ref, FRAME_2S, paused)
   const tallest = Math.max(1, ...columns)
   const height = 60 + tallest * SYNC_BAR.pitch + SYNC_BAR.rise
   const tagCount = Math.max(0, Math.round(tags))
@@ -40,12 +40,13 @@ export function SyncBars({
   const width = tagX + (tagCount ? SYNC_BAR.width + 30 : 0)
   const bars = syncBars(columns, height)
   const total = bars.length + tagCount
-  const lit = reduced ? total : syncVisible(frame, total)
+  const { frame } = useInstrumentPlay(ref, play, { frames: syncFrames(total), frameMs: FRAME_2S, hold: SYNC_HOLD })
+  const lit = revealed(frame, total, 2)
   const angle = (Math.atan2(-SYNC_BAR.rise, SYNC_BAR.width) * 180) / Math.PI
   const bus = height - 8
 
   return (
-    <div className={cn('k-sync-bars', className)} data-slot="sync-bars" ref={ref}>
+    <div className={cn('k-sync-bars', className)} data-frame={frame} data-slot="sync-bars" ref={ref}>
       <svg aria-hidden="true" viewBox={`0 0 ${width} ${height}`}>
         <g className="k-sync-bars-circuit" fill="none">
           <path d={`M14 ${bus}H${width - 14}`} />

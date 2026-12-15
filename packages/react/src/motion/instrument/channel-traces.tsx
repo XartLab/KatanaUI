@@ -5,7 +5,8 @@ import { useEffect, useRef } from 'react'
 import { cn } from '../../lib/cn.ts'
 import { MAX_DPR, resolveCssColors, type Rgb } from '../shared.ts'
 import { FRAME_2S, traceKinds, traceOffset } from './instrument-geometry.ts'
-import { useFrameSteps } from './instrument-hooks.ts'
+import { useInstrumentPlay, type InstrumentPlay } from './instrument-hooks.ts'
+import { sweepShare, SWEEP_FRAMES } from './instrument-sequence.ts'
 
 export type ChannelTracesProps = {
   /** Channel names, one trace each, written vertically beside the trace (default four generic names). */
@@ -14,8 +15,8 @@ export type ChannelTracesProps = {
   cursor?: number
   /** Trace seed: the same seed draws the same signals. */
   seed?: number
-  /** Freezes the traces on the current step. */
-  paused?: boolean
+  /** loop (default): the cursor sweeps in and the field keeps moving on the 2s; enter: sweep in once, then hold; still: no motion. */
+  play?: InstrumentPlay
   /** Extra classes for the root; height comes from the inherited --k-monitor-height (default 320px) or a class. */
   className?: string
 }
@@ -53,13 +54,21 @@ export function ChannelTraces({
   channels = DEFAULT_CHANNELS,
   cursor = 0.28,
   seed = 1,
-  paused = false,
+  play = 'loop',
   className,
 }: ChannelTracesProps) {
   const hostRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
-  const { frame, reduced } = useFrameSteps(hostRef, FRAME_2S, paused)
-  const step = reduced ? 0 : frame
+  const { frame, tick } = useInstrumentPlay(hostRef, play, {
+    frames: SWEEP_FRAMES,
+    frameMs: FRAME_2S,
+    tickMs: FRAME_2S,
+    repeat: false,
+  })
+  const step = tick
+  const sweepRef = useRef(1)
+  // oxlint-disable-next-line react/refs -- 画布回调读最新的入场进度
+  sweepRef.current = sweepShare(frame)
   const drawRef = useRef<(step: number) => void>(() => {})
   const stepRef = useRef(step)
   // oxlint-disable-next-line react/refs -- 画布回调读最新的步数，不触发渲染
@@ -125,7 +134,7 @@ export function ChannelTraces({
       context.fillStyle = alert!
       context.shadowColor = alert!
       context.shadowBlur = 8
-      context.fillRect(0, cy - 1, width, 2.5)
+      context.fillRect(0, Math.round(cy * sweepRef.current) - 1, width, 2.5)
       context.shadowBlur = 0
     }
     drawRef.current = draw
@@ -154,7 +163,7 @@ export function ChannelTraces({
     }
   }, [channels, cursor, seed])
 
-  useEffect(() => drawRef.current(step), [step])
+  useEffect(() => drawRef.current(step), [step, frame])
 
   return (
     <div className={cn('k-channel-traces', className)} data-slot="channel-traces" ref={hostRef}>

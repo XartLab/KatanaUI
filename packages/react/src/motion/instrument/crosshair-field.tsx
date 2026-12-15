@@ -1,30 +1,39 @@
 // SPDX-License-Identifier: MIT
 // 十字场（#488）：两条刻度尺之间一片十字。double：交错的双线十字、右上角带编号（Ibelick extract-taste 画板「Grid · crosshair field between tick rulers」）；
 // grid：规整的小十字、隔列一条贯穿的高线、底下一条带数字的尺（原片 s/001）。位置全由 crossField 按量到的尺寸算，任意大小都对。
+// 入场：double 一个个十字隔 3 帧出现（按行），编号晚一帧；grid 高线 8 帧画到底，十字一帧弹一个。
 import { useRef } from 'react'
 import { cn } from '../../lib/cn.ts'
-import { useBoxSize } from './instrument-hooks.ts'
-import { crossField, crossLabel, doubleCrossPath, gridCrossPath, type CrossVariant } from './instrument-geometry.ts'
+import {
+  crossField,
+  crossLabel,
+  doubleCrossPath,
+  FRAME_2S,
+  gridCrossPath,
+  type CrossVariant,
+} from './instrument-geometry.ts'
+import { useBoxSize, useInstrumentPlay, type InstrumentPlay } from './instrument-hooks.ts'
+import { crossFrame, crossSequenceFrames, gridCrossFrame, labelFrame, TALL_FRAMES } from './instrument-sequence.ts'
 import { TickRuler, type TickRulerProps } from './tick-ruler.tsx'
 
 export type CrosshairRulers = 'both' | 'top' | 'bottom' | 'none'
 export type CrosshairRulerScale = Pick<TickRulerProps, 'from' | 'to' | 'step' | 'marks' | 'scale'>
+/** rows, cols (the field width divided by the column pitch) and stagger (share of a column pitch odd rows shift right, 0–1). */
+export type CrosshairLayout = { rows?: number; cols?: number; stagger?: number }
 
 export type CrosshairFieldProps = {
   /** double: staggered double-stroke crosses with labels; grid: small crosses on a regular grid with tall lines every other column. */
   variant?: CrossVariant
-  /** Rows of crosses (default 3 for double, 6 for grid). */
-  rows?: number
-  /** Columns: the field width divided by the column pitch (default 3 for double, 6 for grid). */
-  cols?: number
-  /** Share of a column pitch that odd rows shift right, 0–1 (default 0.5 for double, 0 for grid). */
-  stagger?: number
+  /** Rows, columns and stagger (default 3 × 3 staggered half a pitch for double, 6 × 6 unstaggered for grid). */
+  layout?: CrosshairLayout
   /** Text at each cross's upper right: (row, column from the centre) → text; the default writes α-01, β±00 for double and nothing for grid. */
   label?: (row: number, column: number) => string | undefined
   /** Which tick rulers frame the field (default both for double, bottom for grid). */
   rulers?: CrosshairRulers
   /** Ruler scale passed to both TickRulers. */
   ruler?: CrosshairRulerScale
+  /** loop (default): crosses appear one by one, then repeat; enter: once; still: all drawn, no motion. */
+  play?: InstrumentPlay
   /** Extra classes for the root; height comes from the inherited --k-monitor-height (default 240px) or a class. */
   className?: string
 }
@@ -52,12 +61,11 @@ const DEFAULTS = {
 
 export function CrosshairField({
   variant = 'double',
-  rows,
-  cols,
-  stagger,
+  layout,
   label,
   rulers,
   ruler,
+  play = 'loop',
   className,
 }: CrosshairFieldProps) {
   const fieldRef = useRef<HTMLDivElement>(null)
@@ -69,39 +77,49 @@ export function CrosshairField({
   const field = crossField({
     width,
     height,
-    rows: rows ?? base.rows,
-    cols: cols ?? base.cols,
-    stagger: stagger ?? base.stagger,
+    rows: layout?.rows ?? base.rows,
+    cols: layout?.cols ?? base.cols,
+    stagger: layout?.stagger ?? base.stagger,
     variant,
   })
+  const double = variant === 'double'
+  const { frame } = useInstrumentPlay(fieldRef, play, {
+    frames: width > 0 ? crossSequenceFrames(field.crosses.length, variant) : 0,
+    frameMs: FRAME_2S,
+    hold: 24,
+  })
+  const crossOn = (i: number) => frame >= (double ? crossFrame(i) : gridCrossFrame(i))
+  const tallLength = height * Math.min(1, frame / TALL_FRAMES)
   const top = shown === 'both' || shown === 'top'
   const bottom = shown === 'both' || shown === 'bottom'
 
   return (
-    <div className={cn('k-crosshair-field', className)} data-slot="crosshair-field" data-variant={variant}>
-      {top ? <TickRuler {...scale} side={variant === 'double' ? 'end' : 'start'} /> : null}
+    <div
+      className={cn('k-crosshair-field', className)}
+      data-frame={frame}
+      data-slot="crosshair-field"
+      data-variant={variant}
+    >
+      {top ? <TickRuler {...scale} edge={double ? 'top' : 'bottom'} play={play} /> : null}
       <div className="k-crosshair-field-body" ref={fieldRef}>
         {width > 0 && height > 0 ? (
           <svg aria-hidden="true" height={height} width={width}>
             <g className="k-crosshair-field-lines" fill="none">
-              {field.tallColumns.map((x) => (
-                <path d={`M${x} 0V${height}`} key={`t${x}`} />
-              ))}
-              {field.crosses.map((cross) => (
-                <path
-                  d={
-                    variant === 'double'
-                      ? doubleCrossPath(cross, field.armX, field.armY, CROSS_GAP)
-                      : gridCrossPath(cross)
-                  }
-                  key={`${cross.row}:${cross.x}`}
-                />
-              ))}
+              {tallLength > 0 ? field.tallColumns.map((x) => <path d={`M${x} 0V${tallLength}`} key={`t${x}`} />) : null}
+              {field.crosses.map((cross, i) =>
+                crossOn(i) ? (
+                  <path
+                    d={double ? doubleCrossPath(cross, field.armX, field.armY, CROSS_GAP) : gridCrossPath(cross)}
+                    key={`${cross.row}:${cross.x}`}
+                  />
+                ) : null,
+              )}
             </g>
             {write && field.colPitch >= LABEL_MIN_PITCH ? (
               <g className="k-crosshair-field-labels">
-                {field.crosses.map((cross) => {
-                  const text = write(cross.row, cross.column)
+                {field.crosses.map((cross, i) => {
+                  const text =
+                    frame >= (double ? labelFrame(i) : gridCrossFrame(i)) ? write(cross.row, cross.column) : undefined
                   return text ? (
                     <text
                       dominantBaseline="central"
@@ -118,7 +136,7 @@ export function CrosshairField({
           </svg>
         ) : null}
       </div>
-      {bottom ? <TickRuler {...scale} side={variant === 'double' ? 'start' : 'end'} /> : null}
+      {bottom ? <TickRuler {...scale} edge={double ? 'bottom' : 'top'} play={play} /> : null}
     </div>
   )
 }

@@ -86,6 +86,21 @@
 .k-monitor-label[data-blink='off'] {
   opacity: 0;
 }
+/* 入场（data-step 0–4）：0 空框不见；1 只有上边与左边；2 框合上；3 小标题；4 正文。只切可见性，占位不变。 */
+.k-monitor-label[data-step='0'] {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+.k-monitor-label[data-step='1'] {
+  border-right-color: transparent;
+  border-bottom-color: transparent;
+  box-shadow: none;
+}
+.k-monitor-label:is([data-step='0'], [data-step='1'], [data-step='2']) > *,
+.k-monitor-label[data-step='3'] > .k-monitor-label-main {
+  visibility: hidden;
+}
 .k-monitor-label-main {
   font: 700 32px/32px var(--font-monitor);
   letter-spacing: -0.01em;
