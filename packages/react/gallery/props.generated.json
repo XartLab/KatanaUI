@@ -44340,12 +44340,6 @@
           "description": "Main text in place of `value`, e.g."
         },
         {
-          "name": "direction",
-          "type": "'up' | 'down'",
-          "required": false,
-          "description": "Direction of `detail`; a numeric percent `value` takes its direction from its sign."
-        },
-        {
           "name": "price",
           "type": "number | null",
           "required": false,
@@ -89169,12 +89163,6 @@
           "type": "number | null",
           "required": false,
           "description": "The figure; a dash when missing."
-        },
-        {
-          "name": "direction",
-          "type": "'up' | 'down'",
-          "required": false,
-          "description": "Direction of `detail`; a numeric percent `value` takes its direction from its sign."
         },
         {
           "name": "unit",

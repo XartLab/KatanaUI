@@ -343,6 +343,8 @@ export function MoveFeed({
           className="k-move-filter"
           data-fade-start={edges.start || undefined}
           data-fade-end={edges.end || undefined}
+          data-fade-top={edges.top || undefined}
+          data-fade-bottom={edges.bottom || undefined}
         >
           <div ref={strip} className="k-move-chips" role="group" aria-label={labels.filter} data-slot="move-filter">
             <button

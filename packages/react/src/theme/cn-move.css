@@ -138,6 +138,8 @@
 .k-move-summary {
   flex: none;
   order: 1;
+  /* 筛选区外距是 -2px（给焦点环留地方），补回 2px：渐隐的右边与计数之间不少于 8px（#486 评审：「价格告」贴着「共 8 条」）。 */
+  margin-left: var(--space-hair);
   color: var(--k-content-secondary-foreground);
   line-height: 20px;
   white-space: nowrap;
@@ -271,7 +273,8 @@ button.k-move-row:focus-visible {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: var(--accent);
+  /* 中性亮墨，不带方向：强调色（橙）在红涨绿跌下会被读成「涨」（#486 评审）。 */
+  background: var(--k-content-primary-foreground);
 }
 /* 主值、附值各占一列（外层 display: contents，只留着 data-direction 给主值上色）。主值是字（告警的条件）时最宽 10em，再长省略号、全文在 title。 */
 .k-move-value {
@@ -332,13 +335,35 @@ button.k-move-row:focus-visible {
     float: right;
     margin-left: var(--space-2);
   }
+  /* 筛选最多两行（#486 评审：折成 6 行时列表只剩 3 行可看），再多在这块里竖着滚，被截的那一边渐隐 8px（12px 盖掉第二行半个胶囊，字读不清）；
+     跟宽档横滚加渐隐是同一个做法，换个方向。不做「+N」折叠：要多一个展开态与文案，选中的胶囊还可能被折进去看不见。 */
   .k-move-filter,
   .k-move-filter[data-fade-start],
   .k-move-filter[data-fade-end] {
+    max-height: calc(2 * 20px + var(--space-1));
     margin: 0;
     padding: 0;
-    overflow-x: visible;
+    overflow: hidden auto;
+    overscroll-behavior-y: contain;
     mask-image: none;
+  }
+  .k-move-filter[data-fade-bottom] {
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 8px), transparent);
+  }
+  .k-move-filter[data-fade-top] {
+    mask-image: linear-gradient(to bottom, transparent, #000 8px);
+  }
+  .k-move-filter[data-fade-top][data-fade-bottom] {
+    mask-image: linear-gradient(to bottom, transparent, #000 8px, #000 calc(100% - 8px), transparent);
+  }
+  /* 焦点环收进胶囊里，不被滚动区裁掉。 */
+  .k-move-chip:focus-visible {
+    outline-offset: -2px;
+  }
+  /* 两行布局里徽记优先：按自然宽度放（最宽 12em，最长的英文类型名 Limit-down sealed 也放得下），挤的时候让名称省略号（#486 评审：
+     7em 截成「Limit-up s…」「Limit-up …」分不清封涨停与打开涨停）。 */
+  .k-move-type {
+    --k-move-type-max: 12em;
   }
   .k-move-chips {
     display: block;

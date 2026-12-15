@@ -78,7 +78,7 @@ export default {
       return { width: 380 }
     })
 
-    await step('窄 280：一行折两行、代码收起、筛选折行不渐隐', async () => {
+    await step('窄 280：一行折两行、代码收起、筛选折行最多两行', async () => {
       await width('narrow').click()
       const top = rows.first()
       await expect.poll(() => shown(top.locator('[data-slot="move-code"]'))).toBe(false)
@@ -87,7 +87,9 @@ export default {
       expect(main.y).toBeGreaterThanOrEqual(type.y + type.height - 1)
       const filter = feed.locator('.k-move-filter')
       const mask = await filter.evaluate((el) => getComputedStyle(el).maskImage)
-      expect(mask).toBe('none')
+      expect(mask).not.toContain('to right')
+      const filterH = await filter.evaluate((el) => el.getBoundingClientRect().height)
+      expect(filterH).toBeLessThanOrEqual(2 * 20 + 4 + 0.5)
       const tops = await feed.locator('.k-move-chip').evaluateAll((els) => new Set(els.map((el) => Math.round(el.getBoundingClientRect().top))).size)
       expect(tops).toBeGreaterThan(1)
       await width('wide').click()

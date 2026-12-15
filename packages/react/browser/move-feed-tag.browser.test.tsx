@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { describe, expect, test } from 'vite-plus/test'
 import { MoveFeed, type MoveItem } from '../src/cn'
 import { Tag } from '../src/katana/tag.tsx'
+import { MOVE_LABELS_EN, WORST_MOVES, WORST_NOW } from '../gallery/usage/MoveFeedWorstCase.tsx'
 import { mount } from './render.tsx'
 
 const color = (el: Element | null) => getComputedStyle(el!).color
@@ -144,7 +145,6 @@ const FEED: MoveItem[] = [
     name: '示例丙',
     type: 'priceAlert',
     detail: '上穿 12.30',
-    direction: 'up',
     price: 12.31,
   },
   {
@@ -282,11 +282,46 @@ for (const theme of ['graphite', 'console'] as const) {
         const extra = color(pick('intl', 'b', '[data-slot="move-extra"]'))
         expect([upIntl, downIntl]).not.toContain(extra)
         expect(color(pick('cn', 'b', '[data-slot="move-extra"]'))).toBe(extra)
-        // 告警徽记是 info：不是涨跌色、不随 data-updown 变；它的主值（条件，direction=up）照样上涨色。
+        // 告警徽记是 info：不是涨跌色、不随 data-updown 变；它的主值（条件）也不染涨跌，是普通墨色（#486 评审）。
         const alertTag = color(pick('intl', 'e', '[data-slot="move-type"]'))
         expect([upIntl, downIntl]).not.toContain(alertTag)
         expect(color(pick('cn', 'e', '[data-slot="move-type"]'))).toBe(alertTag)
-        expect(color(pick('intl', 'e', '[data-slot="move-main"]'))).toBe(upIntl)
+        const alertMain = color(pick('intl', 'e', '[data-slot="move-main"]'))
+        expect([upIntl, downIntl]).not.toContain(alertMain)
+        expect(color(pick('cn', 'e', '[data-slot="move-main"]'))).toBe(alertMain)
+        expect(pick('intl', 'e', '[data-slot="move-value"]')!.getAttribute('data-direction')).toBe('flat')
+      })
+
+      test('未读点不带方向：两种涨跌约定下都不是涨色或跌色（#486 评审：橙红在红涨绿跌下读成「涨」）', async () => {
+        await mount(
+          <div>
+            <section data-testid="intl">{feedAt(640)}</section>
+            <section data-testid="cn" data-updown="cn">
+              {feedAt(640)}
+            </section>
+          </div>,
+          theme,
+        )
+        for (const scope of ['intl', 'cn']) {
+          const host = document.querySelector(`[data-testid="${scope}"]`)!
+          // 把 --pnl-up / --pnl-down 解析成颜色：在同一子树里放一个探针，color 读变量。
+          const probe = document.createElement('span')
+          host.append(probe)
+          probe.style.color = 'var(--pnl-up)'
+          const up = getComputedStyle(probe).color
+          probe.style.color = 'var(--pnl-down)'
+          const down = getComputedStyle(probe).color
+          probe.remove()
+          expect(up).not.toBe(down)
+          for (const dot of host.querySelectorAll('[data-slot="move-unread"]')) {
+            const fill = getComputedStyle(dot).backgroundColor
+            expect([up, down], scope).not.toContain(fill)
+            expect(fill).not.toBe('rgba(0, 0, 0, 0)')
+            // 中性：三个通道差不多（不是橙、红、绿这类带色相的）。
+            const [r, g, b] = fill.match(/\d+/g)!.map(Number) as [number, number, number]
+            expect(Math.max(r, g, b) - Math.min(r, g, b), fill).toBeLessThan(24)
+          }
+        }
       })
 
       test('中档（380）：附值收起，主值与代码留着', async () => {
@@ -322,7 +357,6 @@ for (const theme of ['graphite', 'console'] as const) {
             name: '示例丙',
             type: 'priceAlert',
             detail: '上穿 12.30（5 分钟内连续 3 次）',
-            direction: 'up',
             price: 12.31,
           },
         ]
@@ -348,7 +382,7 @@ for (const theme of ['graphite', 'console'] as const) {
         expect(cond.title).toBe('上穿 12.30（5 分钟内连续 3 次）')
       })
 
-      test('窄档（280）：一行折两行（上徽记与名称，下主值与时间），代码与附值收起；筛选折行不截胶囊、不渐隐', async () => {
+      test('窄档（280）：一行折两行（上徽记与名称，下主值与时间），代码与附值收起；筛选折行不截胶囊、最多两行', async () => {
         await mount(feedAt(280), theme)
         const top = all('[data-slot="move-row"]')[0]!
         expect(shown(top.querySelector('[data-slot="move-extra"]'))).toBe(false)
@@ -365,7 +399,9 @@ for (const theme of ['graphite', 'console'] as const) {
         // 筛选：不横着滚、没有渐隐，胶囊折成不止一行，每个都在 feed 里。
         const filter = document.querySelector('.k-move-filter') as HTMLElement
         expect(filter.scrollWidth).toBeLessThanOrEqual(filter.clientWidth + 1)
-        expect(getComputedStyle(filter).maskImage).toBe('none')
+        // 不横着渐隐；竖向最多两行（超出时底边渐隐，见下面的最坏情况）。
+        expect(getComputedStyle(filter).maskImage).not.toContain('to right')
+        expect(box(filter).height).toBeLessThanOrEqual(2 * box(document.querySelector('.k-move-chip')).height + 4 + 0.5)
         const chips = all('.k-move-chip')
         expect(new Set(chips.map((el) => Math.round(box(el).top))).size).toBeGreaterThan(1)
         for (const el of chips) expect(box(el).right).toBeLessThanOrEqual(feed.right + 0.5)
@@ -383,6 +419,42 @@ for (const theme of ['graphite', 'console'] as const) {
         filter.scrollLeft = filter.scrollWidth
         await expect.poll(() => filter.dataset.fadeStart).toBe('true')
         await expect.poll(() => filter.dataset.fadeEnd).toBeUndefined()
+        // 渐隐的右边与计数之间至少 8px（#486 评审）。
+        const summary = document.querySelector('[data-slot="move-summary"]')!
+        expect(box(summary).left - box(filter).right).toBeGreaterThanOrEqual(8 - 0.5)
+      })
+
+      test('窄档最坏情况（280、英文类型名）：筛选最多两行、竖着滚且底边渐隐；徽记都不截断', async () => {
+        await mount(
+          <div style={{ width: 280, height: 360 }}>
+            <MoveFeed
+              items={WORST_MOVES}
+              merge
+              timeFormat="relative"
+              now={WORST_NOW}
+              height="fill"
+              labels={MOVE_LABELS_EN}
+            />
+          </div>,
+          theme,
+        )
+        const filter = document.querySelector('.k-move-filter') as HTMLElement
+        const chip = box(document.querySelector('.k-move-chip'))
+        const gap = 4
+        expect(box(filter).height).toBeLessThanOrEqual(2 * chip.height + gap + 0.5)
+        expect(filter.scrollHeight).toBeGreaterThan(filter.clientHeight)
+        await expect.poll(() => filter.dataset.fadeBottom).toBe('true')
+        expect(getComputedStyle(filter).maskImage).toContain('gradient')
+        filter.scrollTop = filter.scrollHeight
+        await expect.poll(() => filter.dataset.fadeTop).toBe('true')
+        await expect.poll(() => filter.dataset.fadeBottom).toBeUndefined()
+        // 列表至少看得见 5 行（评审时只剩 3 行）。
+        const list = box(document.querySelector('[data-slot="move-list"]'))
+        const rows = all('[data-slot="move-row"]').filter((row) => box(row).bottom <= list.bottom + 0.5)
+        expect(rows.length).toBeGreaterThanOrEqual(5)
+        // 两行布局里徽记优先：每个都不截断（Limit-up sealed / Limit-up broken / Limit-down sealed 分得清）。
+        for (const tag of all('[data-slot="move-type"]'))
+          expect(tag.scrollWidth, tag.textContent!).toBeLessThanOrEqual(tag.clientWidth)
       })
 
       test('height 为 fill：撑满定高的外框，列表在框里滚', async () => {

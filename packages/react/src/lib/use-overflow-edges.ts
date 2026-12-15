@@ -9,19 +9,28 @@ import { useEffect, useState, type RefObject } from 'react'
 /** 判断「到头」留的余量（px）：缩放下 scrollLeft 是小数，差不到一像素也算到头。 */
 export const OVERFLOW_SLACK = 1
 
-/** Which inline edges of a horizontal scroller hide content. 两侧各有没有被截的内容。 */
-export type OverflowEdges = { start: boolean; end: boolean }
+/** Which edges of a scroller hide content: inline start / end, and top / bottom (#486：窄档筛选条竖着滚）。四边各有没有被截的内容。 */
+export type OverflowEdges = { start: boolean; end: boolean; top: boolean; bottom: boolean }
 
 /**
  * Pure decision: is there hidden content before the start or past the end (1px slack for fractional scroll under zoom).
  * Right-to-left scrollers report a negative scrollLeft; it is read by its magnitude.
  * 纯函数：给滚动位置、可见宽与内容宽，判两侧有没有被截。从右往左排的滚动条 scrollLeft 是负的，取绝对值。
  */
-export function overflowEdges(scrollLeft: number, clientWidth: number, scrollWidth: number): OverflowEdges {
+export function overflowEdges(
+  scrollLeft: number,
+  clientWidth: number,
+  scrollWidth: number,
+  scrollTop = 0,
+  clientHeight = 0,
+  scrollHeight = 0,
+): OverflowEdges {
   const offset = Math.abs(scrollLeft)
   return {
     start: offset > OVERFLOW_SLACK,
     end: offset + clientWidth < scrollWidth - OVERFLOW_SLACK,
+    top: scrollTop > OVERFLOW_SLACK,
+    bottom: scrollTop + clientHeight < scrollHeight - OVERFLOW_SLACK,
   }
 }
 
@@ -34,13 +43,24 @@ export function useOverflowEdges(
   scroller: RefObject<HTMLElement | null>,
   content: RefObject<HTMLElement | null>,
 ): OverflowEdges {
-  const [edges, setEdges] = useState<OverflowEdges>({ start: false, end: false })
+  const [edges, setEdges] = useState<OverflowEdges>({ start: false, end: false, top: false, bottom: false })
   useEffect(() => {
     const node = scroller.current
     if (!node) return
     const measure = () => {
-      const next = overflowEdges(node.scrollLeft, node.clientWidth, node.scrollWidth)
-      setEdges((prev) => (prev.start === next.start && prev.end === next.end ? prev : next))
+      const next = overflowEdges(
+        node.scrollLeft,
+        node.clientWidth,
+        node.scrollWidth,
+        node.scrollTop,
+        node.clientHeight,
+        node.scrollHeight,
+      )
+      setEdges((prev) =>
+        prev.start === next.start && prev.end === next.end && prev.top === next.top && prev.bottom === next.bottom
+          ? prev
+          : next,
+      )
     }
     measure()
     node.addEventListener('scroll', measure, { passive: true })

@@ -34,7 +34,7 @@
 
 ### MoveItem
 
-一条异动：id、time、name、type，可选 code、symbol、value 与 unit（percent / amount / price）；#468 加 at（毫秒，相对时间与排序用）、detail 与 direction（主值写字，告警的条件）、price（附值）、unread。
+一条异动：id、time、name、type，可选 code、symbol、value 与 unit（percent / amount / price）；#468 加 at（毫秒，相对时间与排序用）、detail（主值写字，告警的条件，不上涨跌色）、price（附值）、unread。
 
 | 属性 | 类型 | 默认 | 说明 |
 | --- | --- | --- | --- |
@@ -48,7 +48,6 @@
 | `unit` | `'percent' \| 'amount' \| 'price'` | — | How the figure is written: percent (signed, with direction colour), amount (wan / yi) or price; percent by default. |
 | `at` | `number` | — | Epoch ms of the move. |
 | `detail` | `string` | — | Main text in place of `value`, e.g. |
-| `direction` | `'up' \| 'down'` | — | Direction of `detail`; a numeric percent `value` takes its direction from its sign. |
 | `price` | `number \| null` | — | Secondary figure: the price (an alert's fill price). |
 | `unread` | `boolean` | — | Not read yet: the row gets a dot and a bold name. |
 
@@ -178,14 +177,14 @@ export function MoveFeedUsage() {
 - 默认：全部类型，一条一行，按时间从新到旧排；顶上写总条数。
 - 选了类型：只列选中的（可多选），按钮标按下，条数是筛后的。
 - 新条目进来：排到该在的位置，那一行底色闪一下（--dur-flash 600ms，从 --k-selectable-bold-background 淡掉）；合并行又来了一次也闪；首次渲染不闪。
-- 数值：主值百分数带正负号与涨跌色，金额写万 / 亿，取不到写「—」；附值不上色，没有就不画。告警的主值是条件（detail），颜色看 direction，最宽 10em、再长省略号、全文在 title。
+- 数值：主值百分数带正负号与涨跌色，金额写万 / 亿，取不到写「—」；附值不上色，没有就不画。告警的主值是条件（detail），用普通墨色、不染涨跌（方向色只给涨跌幅），最宽 10em、再长省略号、全文在 title。
 - merge：同品种同类型合成一行，名称后写 ×N（读屏读 labels.times），行上是最近一次的值与时刻，悬停写 labels.merged（「09:40:12 起，最近一次 09:55:03，共 2 次」）；筛选与总条数仍按事件数。
 - timeFormat="relative"：时间一栏写 labels.ago（刚刚 / N 分钟前 / N 小时前），悬停与 <time dateTime> 是绝对时刻；没给 now 时件每 15 秒读一次钟（跳点对齐整 15 秒）；条目没有 at 或 labels.ago 缺省时写钟点。
-- 未读：名称前一个 6px 的点（--accent，读屏名 labels.unread）、名称加粗；粗体用伪元素占位，标已读时名称框不变宽、后面的代码与 ×N 不挪。
+- 未读：名称前一个 6px 的点（中性亮墨 --k-content-primary-foreground，不用强调橙：红涨绿跌下会读成「涨」；读屏名 labels.unread）、名称加粗；粗体用伪元素占位，标已读时名称框不变宽、后面的代码与 ×N 不挪。
 - 宽 ≥ 420px（按内容宽，不算自身内距）：五列，徽记 · 名称 · 主值 · 附值 · 时间，列宽各行共用（subgrid），对齐成五列。
 - 宽 < 420px：附值收起，其余不变。
-- 宽 < 300px：一行折两行（上：徽记、未读点、名称、×N；下：主值、时间），代码收起；筛选改成行内块折行，总条数浮在右上角。
-- 名称太长：代码先整个让掉（不截成「6004…」），名称再省略号。类型名太长（英文的 Limit-up broken）：徽记最宽 10em（不到 420px 时 7em），省略号，全名在 title。
+- 宽 < 300px：一行折两行（上：徽记、未读点、名称、×N；下：主值、时间），代码收起；徽记按自然宽度放（最宽 12em），截断让给名称；筛选改成行内块折行、最多两行，再多在筛选区里竖着滚、被截的一边渐隐 8px，总条数浮在右上角。
+- 名称太长：代码先整个让掉（不截成「6004…」），名称再省略号。类型名太长（英文的 Limit-up broken）：徽记最宽 10em（300–420px 一行布局时 7em，不到 300px 两行布局时 12em），省略号，全名在 title。
 - height="fill"：撑满定高的外框，列表在里面滚；给数字是列表的最大高（默认 320）。
 - 给了 onSelect 行是按钮（第二个参数是整行，标已读用 row.ids）；selectedId 那一行（合并行里任何一条的 id 都算）高亮并标 aria-pressed。没给 onSelect 时列表本身可聚焦，键盘能滚。
 - 给了 currentSymbol 顶栏多一个「只看当前品种」勾选：勾上只列这个品种的行，类型条数与总条数都按筛后的算。

@@ -6,10 +6,10 @@
 
 - `feed-merge` 合并计次：同品种同类型一行，名称后 ×N；行的悬停提示「几点起，最近一次几点，共 N 次」；关掉合并一条一行。
 - `feed-relative` 相对时间：「刚刚 / N 分钟前 / N 小时前」，悬停看钟点；切回钟点写 HH:MM:SS。
-- `feed-unread` 未读：6px 的点（读屏名「未读」），名称加粗且名称框不变宽；点行后调用方标已读，点与加粗消失。
+- `feed-unread` 未读：6px 的中性亮墨点（不是橙，不带方向；读屏名「未读」），名称加粗且名称框不变宽；点行后调用方标已读，点与加粗消失。
 - `feed-tiers` 分档（按内容宽）：≥420 五列对齐；<420 价格收起；<300 折两行（上：徽记、名称；下：主值、时间）、代码收起。
-- `feed-color` 方向色只给主值：切涨跌约定主值换色，价格不变；告警徽记是蓝色 info，不随涨跌约定变。
-- `feed-filter` 筛选条：放不下时右侧渐隐，滚到头换成左侧；窄格里折行、不渐隐，总条数浮在右上。
+- `feed-color` 方向色只给涨跌幅类主值：切涨跌约定主值换色，价格不变；告警徽记是蓝色 info、告警的条件是普通墨色，都不随涨跌约定变。
+- `feed-filter` 筛选条：放不下时右侧渐隐，滚到头换成左侧，渐隐与总条数之间至少 8px；窄格里折行、最多两行，再多竖着滚、底边渐隐，总条数浮在右上。
 - `feed-fresh` 新来的一条：那一行底色闪一下（600ms），合并行再来一次也闪并移到顶上。
 - `feed-worst` 最坏情况：超长简称、*ST / N / C 前缀、×999、零与缺值、±10% / ±20% / ±30%、8 位小数币价、英文长类型名、空列表、一万条；640 与 280 两种宽度。
 
@@ -27,7 +27,7 @@
 - **点行标已读。** 点 `[data-id="p2"] button` → `monitor-picked` 写「联动：示例甲」，这一行没有 `data-unread`、有 `data-selected`。
 - **涨跌色。** 记下 `[data-id="p4"] [data-slot="move-main"]` 与 `move-extra` 的计算颜色，点 `monitor-updown` → 主值颜色变、附值不变。
 - **筛选渐隐。** 宽 640 时 `.k-move-filter` 带 `data-fade-end`、`mask-image` 是渐变；把它滚到底 → 换成 `data-fade-start`。
-- **三档。** 点 `monitor-width-mid` → `move-extra` 不显示、`move-code` 显示；点 `monitor-width-narrow` → 第一行 `move-main` 在 `move-type` 下面、`move-code` 不显示、`.k-move-chip` 不止一行、`mask-image` 是 none。
+- **三档。** 点 `monitor-width-mid` → `move-extra` 不显示、`move-code` 显示；点 `monitor-width-narrow` → 第一行 `move-main` 在 `move-type` 下面、`move-code` 不显示、`.k-move-chip` 不止一行，`.k-move-filter` 高不超过两行胶囊；最坏情况 280 那份（英文类型名）筛选带 `data-fade-bottom`，每个 `move-type` 的 `scrollWidth ≤ clientWidth`。
 - **新来的一条。** 点 `monitor-repeat` → 第一行 `data-count="2"`、`data-fresh="true"`。
 - **最坏情况。** `move-feed-worst-640` 与 `move-feed-worst-280` 里每个 `.k-move-row` 的右边不越过 feed；640 那份有 `[data-count="999"]`；`move-feed-worst-empty` 写「No moves yet」。
 - **证据。** `drive` 的 `report.md` 与每步截图；颜色与几何的同一套断言在 `packages/react/browser/move-feed-tag.browser.test.tsx`（两个主题各跑一遍，能力拿掉会红）。
