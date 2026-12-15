@@ -20,6 +20,10 @@ const TARGET_ROOT = '~/src/katana/ui'
  * 有页的件，说明读页数据（gallery/registry.ts 的 PAGES.summary），这里不写第二份。
  */
 const INTERNAL = {
+  'instrument-geometry':
+    '显示器图形件的几何（#488）：刻度、十字场交错、蜂窝密铺、扇区等分、同步条、迹线、畸变场与闪烁节拍，全是纯函数，配 fast-check 性质测试。',
+  'instrument-hooks':
+    '显示器图形件的两个钩子（#488）：按帧硬切步进（83 / 125 / 42ms，减少动态效果与屏外时停）、量盒子尺寸。',
   room: '占位模型（kubai 028，#319）：一个位置要放得下它会切到的每种状态，宽高取各状态的最大值（reserve）；页签选中加粗不变宽、滚动区留滚动条位置都按它算，配 fast-check 性质测试。',
   'stable-weight':
     '选中变粗不变宽（kubai 028）：文字外包一层，伪元素复写一份不可见的粗体字撑宽，页签切换时不推开旁边的项；读屏与 textContent 不变。',
@@ -340,6 +344,11 @@ function collectItems() {
       .filter(isCode)
       .map((f) => `src/motion/transition/shader-reveal/${f}`),
   )
+  // 显示器图形件（#488）：一文件一项，带 JSX 的是 component，几何与钩子是 lib。
+  for (const f of listDir('src/motion/instrument').filter(isCode))
+    add(f.replace(/\.[^.]+$/, ''), f.endsWith('.tsx') ? 'registry:component' : 'registry:lib', [
+      `src/motion/instrument/${f}`,
+    ])
   for (const dir of ['transition', 'background', 'effect', 'media', 'icon', 'surface'])
     for (const f of listDir(`src/motion/${dir}`).filter((f) => isCode(f) && f.endsWith('.tsx')))
       add(f.replace(/\.[^.]+$/, ''), 'registry:component', [`src/motion/${dir}/${f}`])

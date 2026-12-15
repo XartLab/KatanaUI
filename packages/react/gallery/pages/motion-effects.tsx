@@ -1046,6 +1046,10 @@ export function SegmentCounterDemo() {
           <SegmentCounter height={32} transition="sequential" value={value} />
         </MotionPreference>
       </Row>
+      <Row name='EVA 读数预设（#488）：shape="lcd" 灰底黑段 · shape="emissive" 黑底绿段'>
+        <SegmentCounter height={56} shape="lcd" value="12:40" />
+        <SegmentCounter height={56} shape="emissive" value="16:00" />
+      </Row>
       <Row name="最坏情况：负号、冒号小数点、画不出的字符留空、超长">
         <SegmentCounter height={24} value="-0.000001" />
         <SegmentCounter height={24} value="23:59:59" />

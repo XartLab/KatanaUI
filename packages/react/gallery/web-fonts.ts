@@ -27,3 +27,7 @@ import '@fontsource-variable/fira-code'
 import '@fontsource/chivo-mono/400.css'
 import '@fontsource/chivo-mono/500.css'
 import '@chinese-fonts/maple-mono-cn/dist/MapleMono-CN-Regular/result.css'
+// 显示器图形与 EVA 字卡（#488）：标签 Antonio 700、字卡明朝 800、英文窄体 Archivo 宽度轴。件里字体栈回退到随包的 Barlow Condensed。
+import '@fontsource/antonio/700.css'
+import '@fontsource/shippori-mincho-b1/800.css'
+import '@fontsource-variable/archivo/wdth.css'

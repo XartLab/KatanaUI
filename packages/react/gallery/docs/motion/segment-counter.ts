@@ -30,6 +30,7 @@ export default {
       '七段字宽 0.63、段厚 0.2、前倾 tan 10° = 0.176、缝 0.025、字距 0.04（type.ef-segment-counter）；没亮的段透明度 0.08。',
       '变值只切差异段：8→9 只灭 e 一段。cut 同一帧切完；sequential 第 i 个差异段晚 i × --stagger（30ms）。',
       '百叶 slats 13 条、每条挡 0.35，是终末地计数器的样子；默认不加。',
+      'EVA 读数预设（#488，design-pipeline 模板库 type.eva-segment-readout 量的）：shape="lcd" 灰底（--k-monitor-lcd-background）黑段，字宽 0.55、竖段 0.138、横段 0.102、字距 0.087、前倾 0.75°；shape="emissive" 黑底绿段（--k-monitor-emissive-foreground），字宽 0.82、字距 0.37。原片没量到光晕，不加。',
     ],
     avoid: ['不做连续插值的滚动数字：要滚动用 RollingText。', '每秒变几次的值用 cut，不用 sequential。'],
     a11y: [

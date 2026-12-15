@@ -4041,6 +4041,165 @@ export declare function MorphIcon({ variant, active, size, strokeWidth, color, l
   /** Extra class name on the svg. */
   className?: string;
 }): import("react").JSX.Element;
+export type ChannelTracesProps = {
+  /** Channel names, one trace each, written vertically beside the trace (default four generic names). */
+  channels?: readonly string[];
+  /** Where the red cursor line crosses, 0 (top) – 1 (bottom); default 0.28. */
+  cursor?: number;
+  /** Trace seed: the same seed draws the same signals. */
+  seed?: number;
+  /** Freezes the traces on the current step. */
+  paused?: boolean;
+  /** Extra classes for the root; height comes from the inherited --k-monitor-height (default 320px) or a class. */
+  className?: string;
+};
+export declare function ChannelTraces({ channels, cursor, seed, paused, className }: ChannelTracesProps): import("react").JSX.Element;
+type CrossVariant = 'double' | 'grid';
+type HexOrigin = 'left' | 'center';
+export type TickRulerOrientation = 'horizontal' | 'vertical';
+/** Which side of the base line the ticks and numerals hang on: start = above / left, end = below / right. */
+export type TickRulerSide = 'start' | 'end';
+/** regular: 2px base line, 14px numerals (Ibelick's thin ruler); large: 4px bar, 22px numerals with a glow (the source's bottom ruler). */
+type TickRulerScale = 'regular' | 'large';
+/** Which ticks are long and which carry a numeral, by value: a multiple of step × major is long, of step × label gets a numeral (0 = none). */
+type TickRulerMarks = {
+  major?: number;
+  label?: number;
+};
+export type TickRulerProps = {
+  /** Horizontal (default) or vertical. */
+  orientation?: TickRulerOrientation;
+  /** First value (default 0). Vertical rulers count from the top. */
+  from?: number;
+  /** Last value (default 100). */
+  to?: number;
+  /** Value between two ticks (default 2). */
+  step?: number;
+  /** Long ticks and numerals, counted in steps from zero (default major 5, label 5); numerals read +10 / -10 / ±0. */
+  marks?: TickRulerMarks;
+  /** regular (default) or large. */
+  scale?: TickRulerScale;
+  /** Side the ticks and numerals hang on (default end: below a horizontal ruler, right of a vertical one). */
+  side?: TickRulerSide;
+  /** Extra classes; the ruler is painted in currentColor (default the ruler amber token). */
+  className?: string;
+};
+export declare function TickRuler({ orientation, from, to, step, marks, scale, side, className }: TickRulerProps): import("react").JSX.Element;
+export type CrosshairRulers = 'both' | 'top' | 'bottom' | 'none';
+export type CrosshairRulerScale = Pick<TickRulerProps, 'from' | 'to' | 'step' | 'marks' | 'scale'>;
+export type CrosshairFieldProps = {
+  /** double: staggered double-stroke crosses with labels; grid: small crosses on a regular grid with tall lines every other column. */
+  variant?: CrossVariant;
+  /** Rows of crosses (default 3 for double, 6 for grid). */
+  rows?: number;
+  /** Columns: the field width divided by the column pitch (default 3 for double, 6 for grid). */
+  cols?: number;
+  /** Share of a column pitch that odd rows shift right, 0–1 (default 0.5 for double, 0 for grid). */
+  stagger?: number;
+  /** Text at each cross's upper right: (row, column from the centre) → text; the default writes α-01, β±00 for double and nothing for grid. */
+  label?: (row: number, column: number) => string | undefined;
+  /** Which tick rulers frame the field (default both for double, bottom for grid). */
+  rulers?: CrosshairRulers;
+  /** Ruler scale passed to both TickRulers. */
+  ruler?: CrosshairRulerScale;
+  /** Extra classes for the root; height comes from the inherited --k-monitor-height (default 240px) or a class. */
+  className?: string;
+};
+export declare function CrosshairField({ variant, rows, cols, stagger, label, rulers, ruler, className }: CrosshairFieldProps): import("react").JSX.Element;
+export type DistortionContoursProps = {
+  /** Number of warped vertical lines (default 22, 4–60). */
+  lines?: number;
+  /** Number of moving pits the lines bend around (default 2, 0–5). */
+  pits?: number;
+  /** Seed for the pits' paths and the counters. */
+  seed?: number;
+  /** Freezes the field and counters on the current step. */
+  paused?: boolean;
+  /** Extra classes for the root; height comes from the inherited --k-monitor-height (default 320px) or a class. */
+  className?: string;
+};
+export declare function DistortionContours({ lines, pits, seed, paused, className }: DistortionContoursProps): import("react").JSX.Element;
+export type HexFillProps = {
+  /** Cell radius in px, centre to corner (default 14). */
+  radius?: number;
+  /** Where the fill starts: left (a ragged front moving right, default) or center (rings outward). */
+  origin?: HexOrigin;
+  /** Seed for the ragged front. */
+  seed?: number;
+  /** Freezes the fill on the current step. */
+  paused?: boolean;
+  /** Extra classes for the root; height comes from the inherited --k-monitor-height (default 240px) or a class. */
+  className?: string;
+};
+export declare function HexFill({ radius, origin, seed, paused, className }: HexFillProps): import("react").JSX.Element;
+export type MonitorLabelKind = 'title' | 'counter' | 'status';
+export type MonitorLabelTone = 'signal' | 'ok' | 'alert';
+export type MonitorLabelBlink = 'off' | 'blink';
+export type MonitorLabelProps = {
+  /** title: big caps with a sub-line under it; counter: caption, rule and a large tabular number; status: caption over a state word. */
+  kind?: MonitorLabelKind;
+  /** signal (orange), ok (mint) or alert (black text on a deep red fill). */
+  tone?: MonitorLabelTone;
+  /** blink: one 42 ms frame on, one off, in bursts; holds steady under reduced motion. */
+  blink?: MonitorLabelBlink;
+  /** The small line: the sub-line under a title, the caption above a counter or status. */
+  caption?: ReactNode;
+  /** The main text or number. */
+  children: ReactNode;
+  /** Extra classes for the box. */
+  className?: string;
+};
+export declare function MonitorLabel({ kind, tone, blink, caption, children, className }: MonitorLabelProps): import("react").JSX.Element;
+export type SectorDialCorners = {
+  topLeft?: ReactNode;
+  topRight?: ReactNode;
+  bottomLeft?: ReactNode;
+  bottomRight?: ReactNode;
+};
+export type SectorDialProps = {
+  /** One gridded sector per name, spread evenly round the centre (default three generic names). */
+  sectors?: readonly string[];
+  /** Text in the centre node; a line break splits it into two lines (default NODE\n01). */
+  node?: string;
+  /** Number of concentric rings (default 11). */
+  rings?: number;
+  /** Content placed in the four corners, usually counters. */
+  corners?: SectorDialCorners;
+  /** Seed for the dashes round the rim. */
+  seed?: number;
+  /** Stops the sectors turning. */
+  paused?: boolean;
+  /** Extra classes for the root; the dial keeps a 680 × 440 aspect and fills the width. */
+  className?: string;
+};
+export declare function SectorDial({ sectors, node, rings, corners, seed, paused, className }: SectorDialProps): import("react").JSX.Element;
+export type SyncBarsProps = {
+  /** Bars in each column, left to right (default 14, 14, 14). */
+  columns?: readonly number[];
+  /** SYNC plates in the column on the right, lit after the bars (default 4; 0 for none). */
+  tags?: number;
+  /** Text on the plates (default SYNC). */
+  label?: string;
+  /** Freezes the stack on the current step. */
+  paused?: boolean;
+  /** Extra classes for the root; the drawing keeps its aspect and fills the width. */
+  className?: string;
+};
+export declare function SyncBars({ columns, tags, label, paused, className }: SyncBarsProps): import("react").JSX.Element;
+export type TitleCardVariant = 'card' | 'header' | 'wide';
+export type TitleCardProps = {
+  /** card: the full black title card; header: one squeezed line over a rule; wide: the stretched theatrical setting, centred. */
+  variant?: TitleCardVariant;
+  /** The title; a line break starts a new line. */
+  title: string;
+  /** Short text set vertically at the left of a card (an episode or chapter number); ignored by header and wide. */
+  kicker?: string;
+  /** The narrow caps line under the title. */
+  caption?: ReactNode;
+  /** Extra classes for the card; it sizes its type from its own width. */
+  className?: string;
+};
+export declare function TitleCard({ variant, title, kicker, caption, className }: TitleCardProps): import("react").JSX.Element;
 export type AsciiColorMode = 'mono' | 'source';
 export interface AsciiRenderSource {
   /** URL of the image or video to sample. Must allow cross-origin reads. */
@@ -4648,6 +4807,7 @@ type SegmentShape = {
   /** Side of a colon or point dot / H. */
   dot: number;
 };
+export type SegmentPreset = 'lcd' | 'emissive';
 export type SegmentTransition = 'cut' | 'sequential';
 export type SegmentCounterProps = {
   /** The value shown; numbers are drawn with String(value). Characters without a glyph stay blank. */
@@ -4662,8 +4822,8 @@ export type SegmentCounterProps = {
   ghost?: number;
   /** Horizontal louvre slats across the digit height; 0 is none. */
   slats?: number;
-  /** Glyph shape overrides (shares of the digit height); slant is tan of the lean. */
-  shape?: Partial<SegmentShape>;
+  /** Glyph shape overrides (shares of the digit height; slant is tan of the lean), or a measured preset: lcd (grey face, black segments) or emissive (green on black). */
+  shape?: Partial<SegmentShape> | SegmentPreset;
   /** Announce changes to screen readers: polite or assertive; off (default) keeps quiet. */
   live?: 'off' | 'polite' | 'assertive';
   /** Extra class names for the root. The segments are painted in currentColor. */

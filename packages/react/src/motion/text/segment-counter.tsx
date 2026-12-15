@@ -4,8 +4,16 @@
 import { useId, useState, type CSSProperties } from 'react'
 import { cn } from '../../lib/cn.ts'
 import { useMotionReduced } from '../../lib/motion-preference.tsx'
-import { layoutSegments, segmentDiff, type SegmentMode, type SegmentShape } from '../../lib/segment-glyphs.ts'
+import {
+  layoutSegments,
+  SEGMENT_PRESETS,
+  segmentDiff,
+  type SegmentMode,
+  type SegmentPreset,
+  type SegmentShape,
+} from '../../lib/segment-glyphs.ts'
 
+export type { SegmentPreset }
 export type SegmentTransition = 'cut' | 'sequential'
 
 export type SegmentCounterProps = {
@@ -21,8 +29,8 @@ export type SegmentCounterProps = {
   ghost?: number
   /** Horizontal louvre slats across the digit height; 0 is none. */
   slats?: number
-  /** Glyph shape overrides (shares of the digit height); slant is tan of the lean. */
-  shape?: Partial<SegmentShape>
+  /** Glyph shape overrides (shares of the digit height; slant is tan of the lean), or a measured preset: lcd (grey face, black segments) or emissive (green on black). */
+  shape?: Partial<SegmentShape> | SegmentPreset
   /** Announce changes to screen readers: polite or assertive; off (default) keeps quiet. */
   live?: 'off' | 'polite' | 'assertive'
   /** Extra class names for the root. The segments are painted in currentColor. */
@@ -61,7 +69,9 @@ export function SegmentCounter({
   // 记住上一次的值，算这次要切的段（React 文档的「渲染中比较上一次的 props」写法）。
   const [history, setHistory] = useState({ current: text, previous: text })
   if (history.current !== text) setHistory({ current: text, previous: history.current })
-  const merged = { ...(segments === 7 ? SEVEN_SHAPE : FOURTEEN_SHAPE), ...shape }
+  const preset = typeof shape === 'string' ? shape : undefined
+  const overrides = typeof shape === 'string' ? SEGMENT_PRESETS[shape] : shape
+  const merged = { ...(segments === 7 ? SEVEN_SHAPE : FOURTEEN_SHAPE), ...overrides }
   const { cells, width: inkWidth } = layoutSegments(text, segments, merged)
   // 差异按右对齐算（segmentDiff 的格号在补齐后的宽度里），这里换成从右数的格号，key 也从右数：位数变了个位不重挂。
   const padding = Math.max(history.previous.length, text.length) - text.length
@@ -81,6 +91,7 @@ export function SegmentCounter({
       className={cn('inline-flex align-middle', className)}
       data-slot="segment-counter"
       data-segments={segments}
+      data-preset={preset}
       style={{ '--k-seg-ghost': Math.min(1, Math.max(0, ghost)) } as CSSProperties}
     >
       <span aria-live={live === 'off' ? undefined : live} aria-atomic="true" className="sr-only">

@@ -1,0 +1,359 @@
+/* SPDX-License-Identifier: MIT */
+/* 显示器图形件（#488，src/motion/instrument/）：黑底、橙标签、磷光绿数据、出事才红。颜色只读 --k-monitor-*，字体读 --font-monitor / --font-monitor-data / --font-eva / --font-eva-caps。
+   数取自 Ibelick extract-taste 画板（028 帧）与 canvas-reference：标签 Antonio 700 32/32、−0.01em，框 2.5px，光晕 0.12em；数据 Barlow Condensed 600，表格数字。 */
+
+.k-tick-ruler {
+  flex: none;
+  color: var(--k-monitor-ruler-foreground);
+}
+.k-ruler-label {
+  font: 600 14px/1 var(--font-monitor-data);
+  font-variant-numeric: tabular-nums;
+}
+.k-tick-ruler[data-scale='large'] .k-ruler-label {
+  font-size: 22px;
+}
+.k-tick-ruler[data-scale='large'] svg {
+  filter: drop-shadow(0 0 3px color-mix(in srgb, currentColor 55%, transparent));
+}
+
+.k-crosshair-field {
+  display: flex;
+  flex-direction: column;
+  height: var(--k-monitor-height, 240px);
+  padding-block: 16px;
+  background: var(--k-monitor-background);
+  color: var(--k-monitor-cross-foreground);
+}
+.k-crosshair-field[data-variant='double'] .k-tick-ruler {
+  color: var(--k-monitor-trace-foreground);
+}
+.k-crosshair-field[data-variant='grid'] {
+  padding-block: 0 8px;
+  color: var(--k-monitor-trace-foreground);
+}
+.k-crosshair-field-body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+.k-crosshair-field-body svg {
+  display: block;
+}
+.k-crosshair-field-lines {
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+.k-crosshair-field[data-variant='grid'] .k-crosshair-field-lines {
+  stroke-width: 1.6;
+  filter: drop-shadow(0 0 2px currentColor);
+}
+.k-crosshair-field-labels text {
+  fill: currentColor;
+  font: 600 12px var(--font-monitor-data);
+}
+
+.k-monitor-label {
+  --k-ml-ink: var(--k-monitor-signal-foreground);
+  --k-ml-halo: var(--k-monitor-signal-halo);
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  max-width: 100%;
+  padding: 3px 10px 1px;
+  border: 2.5px solid var(--k-ml-ink);
+  background: var(--k-monitor-background);
+  color: var(--k-ml-ink);
+  text-shadow: 0 0 0.12em var(--k-ml-halo);
+  box-shadow:
+    0 0 6px color-mix(in srgb, var(--k-ml-halo) 50%, transparent),
+    inset 0 0 6px color-mix(in srgb, var(--k-ml-halo) 25%, transparent);
+}
+.k-monitor-label[data-tone='ok'] {
+  --k-ml-ink: var(--k-monitor-ok-foreground);
+  --k-ml-halo: var(--k-monitor-ok-halo);
+}
+/* 警报：深红实底、黑字、红框、不加字光晕（canvas-reference：红只在出事时出现，而且是实底）。 */
+.k-monitor-label[data-tone='alert'] {
+  --k-ml-ink: var(--k-monitor-alert-foreground);
+  --k-ml-halo: var(--k-monitor-alert-halo);
+  background: var(--k-monitor-alert-fill);
+  color: var(--k-monitor-background);
+  text-shadow: none;
+  box-shadow: 0 0 10px color-mix(in srgb, var(--k-monitor-alert-fill) 55%, transparent);
+}
+.k-monitor-label[data-blink='off'] {
+  opacity: 0;
+}
+.k-monitor-label-main {
+  font: 700 32px/32px var(--font-monitor);
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+.k-monitor-label[data-kind='counter'] .k-monitor-label-main {
+  font: 700 32px/34px var(--font-monitor-data);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+.k-monitor-label-caption {
+  font: 600 14px/16px var(--font-monitor-data);
+  overflow-wrap: anywhere;
+}
+.k-monitor-label:not([data-kind='title']) .k-monitor-label-caption {
+  align-self: stretch;
+  margin-top: 2px;
+  text-transform: uppercase;
+}
+/* 计数的小标题 10/12、+0.04em，下面一条 1.5px 细线（Ibelick 028 帧）；状态的小标题跟副行一样 14/16（canvas-reference）。 */
+.k-monitor-label[data-kind='counter'] .k-monitor-label-caption {
+  font-size: 10px;
+  line-height: 12px;
+  letter-spacing: 0.04em;
+  padding-bottom: 3px;
+  margin-bottom: 3px;
+  border-bottom: 1.5px solid currentColor;
+}
+
+.k-channel-traces,
+.k-distortion-contours {
+  position: relative;
+  height: var(--k-monitor-height, 320px);
+  background: var(--k-monitor-background);
+}
+.k-channel-traces canvas,
+.k-distortion-contours canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.k-sync-bars,
+.k-sector-dial {
+  position: relative;
+  background: var(--k-monitor-background);
+}
+.k-sync-bars svg,
+.k-sector-dial svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.k-sync-bars-bars polygon {
+  fill: var(--k-monitor-ok-foreground);
+}
+.k-sync-bars-bars {
+  filter: drop-shadow(0 0 3px color-mix(in srgb, var(--k-monitor-ok-foreground) 55%, transparent));
+}
+.k-sync-bars-bars .k-sync-bars-tab {
+  fill: var(--k-monitor-signal-foreground);
+}
+.k-sync-bars-circuit {
+  stroke: color-mix(in srgb, var(--k-monitor-signal-foreground) 45%, transparent);
+  stroke-width: 2;
+}
+.k-sync-bars-tags polygon {
+  fill: color-mix(in srgb, var(--k-monitor-ok-foreground) 18%, transparent);
+  stroke: var(--k-monitor-ok-foreground);
+  stroke-width: 1.5;
+}
+.k-sync-bars-tags text {
+  fill: var(--k-monitor-ok-foreground);
+  font: 700 14px var(--font-monitor);
+}
+
+.k-sector-dial-rings circle {
+  stroke: var(--k-monitor-ring-borderColor);
+  stroke-width: 1.6;
+}
+.k-sector-dial-rings circle[data-alt] {
+  stroke: color-mix(in srgb, var(--k-monitor-signal-foreground) 70%, transparent);
+}
+.k-sector-dial-dashes path {
+  stroke: var(--k-monitor-ok-foreground);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+}
+.k-sector-dial-dashes path[data-dim] {
+  opacity: 0.45;
+}
+.k-sector-dial-sectors polygon {
+  fill: var(--k-monitor-alert-background);
+  stroke: var(--k-monitor-signal-foreground);
+  stroke-width: 2;
+}
+.k-sector-dial-grid {
+  fill: none;
+  stroke: var(--k-monitor-signal-foreground);
+  stroke-width: 1.2;
+}
+.k-sector-dial-plate {
+  fill: var(--k-monitor-alert-background);
+  stroke: var(--k-monitor-signal-foreground);
+  stroke-width: 1.2;
+}
+.k-sector-dial-sectors text {
+  fill: var(--k-monitor-signal-foreground);
+  font: 700 13px var(--font-monitor);
+  text-transform: uppercase;
+}
+.k-sector-dial-node {
+  fill: var(--k-monitor-background);
+  stroke: var(--k-monitor-signal-foreground);
+  stroke-width: 2;
+}
+.k-sector-dial-sectors .k-sector-dial-node-text {
+  font-size: 17px;
+}
+.k-sector-dial-corner {
+  position: absolute;
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+}
+/* 角上标签旁那条 6px 粗的竖杠，朝盘心那一边（028 帧）。 */
+.k-sector-dial-corner::after {
+  content: '';
+  flex: none;
+  width: 6px;
+  margin-block: 2px;
+  background: var(--k-monitor-signal-foreground);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--k-monitor-signal-halo) 60%, transparent);
+}
+.k-sector-dial-corner[data-corner='topRight'],
+.k-sector-dial-corner[data-corner='bottomRight'] {
+  flex-direction: row-reverse;
+}
+.k-sector-dial-corner[data-corner='topLeft'] {
+  top: 3%;
+  left: 2%;
+}
+.k-sector-dial-corner[data-corner='topRight'] {
+  top: 3%;
+  right: 2%;
+}
+.k-sector-dial-corner[data-corner='bottomLeft'] {
+  bottom: 4%;
+  left: 2%;
+}
+.k-sector-dial-corner[data-corner='bottomRight'] {
+  right: 2%;
+  bottom: 4%;
+}
+
+.k-hex-fill {
+  height: var(--k-monitor-height, 240px);
+  overflow: hidden;
+  background: var(--k-monitor-background);
+}
+.k-hex-fill svg {
+  display: block;
+}
+.k-hex-fill polygon {
+  fill: var(--k-monitor-hex-background);
+  stroke: var(--k-monitor-hex-borderColor);
+  stroke-width: 0.8;
+}
+
+/* 高度：CrosshairField、ChannelTraces、DistortionContours、HexFill 读可继承的 --k-monitor-height（各自有默认），外层设一次或给 className 都行。 */
+
+/* 字卡：明朝 800 压扁 62%（剧场版拉宽 1.45）。卡的字号按卡宽（cqw）：canvas-reference 640 宽的卡，标题 150px = 23.4cqw、竖排话数 92px = 14.4cqw、英文 26px = 4cqw。 */
+.k-title-card {
+  container-type: inline-size;
+  position: relative;
+  overflow: clip;
+  background: var(--k-monitor-background);
+  color: var(--k-monitor-title-foreground);
+  font-synthesis: none;
+}
+.k-title-card-title {
+  display: flex;
+  flex-direction: column;
+}
+.k-title-card-line {
+  display: block;
+  font-family: var(--font-eva);
+  font-weight: 800;
+  white-space: nowrap;
+}
+.k-title-card-caption {
+  font: 700 21px/1.1 var(--font-eva-caps);
+  font-stretch: 62%;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.k-title-card[data-variant='card'] {
+  display: flex;
+  flex-direction: column;
+  aspect-ratio: 4 / 3;
+}
+/* cqw 量的是祖先容器：卡自己的内距不能用 cqw，留白写在子元素的外距上。 */
+.k-title-card[data-variant='card'] .k-title-card-title {
+  margin: 3.4cqw 4cqw 0 20.6cqw;
+}
+.k-title-card[data-variant='card'] .k-title-card-kicker {
+  position: absolute;
+  top: 3cqw;
+  left: 3cqw;
+  font: 800 14.4cqw/1 var(--font-eva);
+  letter-spacing: -0.04em;
+  writing-mode: vertical-rl;
+  transform: scaleX(0.78);
+  transform-origin: left top;
+}
+.k-title-card[data-variant='card'] .k-title-card-line {
+  font-size: 23.4cqw;
+  line-height: 1.16;
+  letter-spacing: -0.06em;
+  transform: scaleX(0.62);
+  transform-origin: left top;
+}
+/* 卡是 4:3，标题多于两行时卡往下长（aspect-ratio 加内容撑高），英文行始终压在底边。 */
+.k-title-card[data-variant='card'] .k-title-card-caption {
+  margin: auto 4cqw 4cqw 20.6cqw;
+  padding-top: 3cqw;
+  font-size: 4cqw;
+}
+.k-title-card[data-variant='header'] {
+  padding: 14px 20px 12px;
+  border-bottom: 2px solid currentColor;
+}
+.k-title-card[data-variant='header'] .k-title-card-line {
+  font-size: 64px;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  transform: scaleX(0.62);
+  transform-origin: left center;
+}
+.k-title-card[data-variant='header'] .k-title-card-caption {
+  margin-top: 6px;
+}
+.k-title-card[data-variant='wide'] {
+  text-align: center;
+}
+.k-title-card[data-variant='wide'] .k-title-card-title {
+  margin: 6cqw 4cqw 0;
+}
+.k-title-card[data-variant='wide'] .k-title-card-line {
+  font-size: 9cqw;
+  line-height: 1.15;
+  transform: scaleX(1.45);
+  transform-origin: center;
+}
+.k-title-card[data-variant='wide'] .k-title-card-caption {
+  margin: 3cqw 4cqw 6cqw;
+  font-size: 2.6cqw;
+}
+
+[data-slot='segment-counter'][data-preset='lcd'] {
+  padding: 6px 8px;
+  background: var(--k-monitor-lcd-background);
+  color: var(--k-monitor-lcd-foreground);
+}
+[data-slot='segment-counter'][data-preset='emissive'] {
+  padding: 6px 8px;
+  background: var(--k-monitor-background);
+  color: var(--k-monitor-emissive-foreground);
+}
