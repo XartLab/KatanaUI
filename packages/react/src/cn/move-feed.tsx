@@ -280,14 +280,6 @@ export function MoveFeed({
         </time>
       </>
     )
-    const aria = [
-      row.unread ? labels.unread : undefined,
-      labels.row(time, item.name, type, main.text),
-      extra ?? undefined,
-      hint ?? times,
-    ]
-      .filter(Boolean)
-      .join(' ')
     return (
       <li
         key={row.key}
@@ -304,7 +296,6 @@ export function MoveFeed({
           <button
             type="button"
             className="k-move-row"
-            aria-label={aria}
             aria-pressed={selectedId === null ? undefined : linked}
             title={hint}
             onClick={() => onSelect(item, row)}
@@ -320,8 +311,16 @@ export function MoveFeed({
     )
   }
 
+  // 行不可点时列表本身可聚焦：键盘也能滚（axe scrollable-region-focusable）；行是按钮时焦点落在行上，滚动跟着走。
+  // 行的读屏名取行上看得见的字（label in name），合并的起止、相对时间的钟点在 title 里读作说明。
   const list = (at: number | undefined) => (
-    <ul className="k-move-list" style={height === 'fill' ? undefined : { maxHeight: height }} data-slot="move-list">
+    <ul
+      className="k-move-list"
+      style={height === 'fill' ? undefined : { maxHeight: height }}
+      data-slot="move-list"
+      tabIndex={onSelect ? undefined : 0}
+      aria-label={onSelect ? undefined : labels.region}
+    >
       {rows.map((row) => renderRow(row, at))}
     </ul>
   )

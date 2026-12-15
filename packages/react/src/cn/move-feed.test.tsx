@@ -279,7 +279,7 @@ describe('MoveFeed', () => {
     expect(COINS).toEqual(copy)
   })
 
-  it('#468 merge：同品种同类型合成一行写 ×N，悬停写起止与次数，读屏名带次数；默认不合', () => {
+  it('#468 merge：同品种同类型合成一行写 ×N，悬停写起止与次数，读屏读「共 N 次」；默认不合', () => {
     const plain = renderToStaticMarkup(<MoveFeed items={SEAL} />)
     expect(plain.match(/data-slot="move-row"/g)).toHaveLength(5)
     expect(plain).not.toContain('move-count')
@@ -288,9 +288,8 @@ describe('MoveFeed', () => {
     expect(html).toMatch(/data-id="s2"[^>]*data-count="3"/)
     expect(html).toContain('<span aria-hidden="true">×3</span><span class="sr-only">共 3 次</span>')
     expect(html).toContain('title="09:40:00 起，最近一次 10:10:00，共 3 次"')
-    expect(html).toContain(
-      'aria-label="未读 10:10:00 示例甲 封涨停板 +9.98% 10.99 09:40:00 起，最近一次 10:10:00，共 3 次"',
-    )
+    // 行的读屏名取看得见的字（label in name）：不另写 aria-label；起止与次数在 title 里读作说明。
+    expect(html).not.toMatch(/class="k-move-row" aria-label=/)
     // 筛选与总条数按事件数算，不按行数。
     expect(html).toContain('封涨停板 3')
     expect(html).toContain('共 5 条')

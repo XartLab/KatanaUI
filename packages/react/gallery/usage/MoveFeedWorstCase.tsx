@@ -99,7 +99,6 @@ export const MOVE_LABELS_EN: MoveFeedLabels = {
   typeChip: (name, count) => `${name} ${count}`,
   summary: (count) => `${count} moves`,
   empty: 'No moves yet',
-  row: (time, name, type, value) => `${time} ${name} ${type} ${value}`,
   unavailable: 'Not available',
   ago: { now: 'just now', minutes: (n) => `${n} min ago`, hours: (n) => `${n} h ago` },
   merged: (first, last, count) => `${count} times, from ${first}, last at ${last}`,

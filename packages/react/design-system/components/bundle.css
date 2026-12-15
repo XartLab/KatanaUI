@@ -17,6 +17,7 @@
   --status-ok: var(--signal-green);
   --status-warn: var(--signal-amber);
   --status-danger: var(--signal-red);
+  --status-info: var(--signal-blue);
   --signal-orange: #d97757;
   --signal-orange-dim: #533429;
   --accent: var(--signal-orange);
@@ -32,6 +33,8 @@
   --pnl-down: var(--signal-red);
   --pnl-up-area: #69aa77;
   --pnl-down-area: #cf4e5c;
+  --pnl-up-text: var(--status-ok);
+  --pnl-down-text: var(--status-danger);
   --led-off: var(--line-100);
   --seg-on-bg: var(--ink-300);
   --seg-on-ink: var(--bg-000);
@@ -273,9 +276,9 @@
   --k-status-danger-foreground: var(--status-danger);
   --k-status-danger-background: color-mix(in srgb, var(--status-danger) 10%, transparent);
   --k-status-danger-borderColor: color-mix(in srgb, var(--status-danger) 30%, transparent);
-  --k-status-info-foreground: var(--signal-blue);
-  --k-status-info-background: color-mix(in srgb, var(--signal-blue) 10%, transparent);
-  --k-status-info-borderColor: color-mix(in srgb, var(--signal-blue) 30%, transparent);
+  --k-status-info-foreground: var(--status-info);
+  --k-status-info-background: color-mix(in srgb, var(--status-info) 10%, transparent);
+  --k-status-info-borderColor: color-mix(in srgb, var(--status-info) 30%, transparent);
   --k-status-progress-foreground: var(--ink-100);
   --k-status-neutral-foreground: var(--status-neutral);
   --k-status-neutral-background: var(--alpha-white-4);
@@ -434,6 +437,7 @@
   --status-ok: #176122;
   --status-warn: #6f4f00;
   --status-danger: #9f241c;
+  --status-info: #16509f;
   --signal-orange: #d14e0a;
   --signal-orange-dim: #f1c9b2;
   --signal-amber: #9a6e00;
@@ -548,6 +552,7 @@
   --status-neutral: #aab5c1;
   --status-ok: #85c494;
   --status-danger: #f49ea3;
+  --status-info: #8bbaf0;
   --signal-orange: #d4804f;
   --signal-amber: #ddb13a;
   --signal-green: #62b375;
@@ -690,6 +695,8 @@
   --div-pos-100: #4d2629;
   --div-neg-200: #418269;
   --div-pos-200: #a5464c;
+  --pnl-up-text: var(--status-danger);
+  --pnl-down-text: var(--status-ok);
   --div-neg: var(--pnl-down);
   --div-pos: var(--pnl-up);
   --k-tone-up-foreground: var(--pnl-up);
@@ -706,6 +713,8 @@
   --div-pos-100: #1f3a30;
   --div-neg-200: #a5464c;
   --div-pos-200: #418269;
+  --pnl-up-text: var(--status-ok);
+  --pnl-down-text: var(--status-danger);
   --div-neg: var(--pnl-down);
   --div-pos: var(--pnl-up);
   --k-tone-up-foreground: var(--pnl-up);
@@ -723,6 +732,8 @@
   --div-pos-100: #5a2b2b;
   --div-neg-200: #3b8a48;
   --div-pos-200: #b84646;
+  --pnl-up-text: var(--status-danger);
+  --pnl-down-text: var(--status-ok);
   --div-neg: var(--pnl-down);
   --div-pos: var(--pnl-up);
   --k-tone-up-foreground: var(--pnl-up);
@@ -739,6 +750,8 @@
   --div-pos-100: #2a4a30;
   --div-neg-200: #b84646;
   --div-pos-200: #3b8a48;
+  --pnl-up-text: var(--status-ok);
+  --pnl-down-text: var(--status-danger);
   --div-neg: var(--pnl-down);
   --div-pos: var(--pnl-up);
   --k-tone-up-foreground: var(--pnl-up);
@@ -756,6 +769,8 @@
   --div-pos-100: #f1d0cd;
   --div-neg-200: #7fbf88;
   --div-pos-200: #d98a84;
+  --pnl-up-text: var(--status-danger);
+  --pnl-down-text: var(--status-ok);
   --div-neg: var(--pnl-down);
   --div-pos: var(--pnl-up);
   --k-tone-up-foreground: var(--pnl-up);
@@ -772,6 +787,8 @@
   --div-pos-100: #cfe6d2;
   --div-neg-200: #d98a84;
   --div-pos-200: #7fbf88;
+  --pnl-up-text: var(--status-ok);
+  --pnl-down-text: var(--status-danger);
   --div-neg: var(--pnl-down);
   --div-pos: var(--pnl-up);
   --k-tone-up-foreground: var(--pnl-up);
@@ -789,6 +806,8 @@
   --div-pos-100: #4d2629;
   --div-neg-200: #418269;
   --div-pos-200: #a5464c;
+  --pnl-up-text: var(--status-danger);
+  --pnl-down-text: var(--status-ok);
   --div-neg: var(--pnl-down);
   --div-pos: var(--pnl-up);
   --k-tone-up-foreground: var(--pnl-up);
@@ -805,6 +824,8 @@
   --div-pos-100: #1f3a30;
   --div-neg-200: #a5464c;
   --div-pos-200: #418269;
+  --pnl-up-text: var(--status-ok);
+  --pnl-down-text: var(--status-danger);
   --div-neg: var(--pnl-down);
   --div-pos: var(--pnl-up);
   --k-tone-up-foreground: var(--pnl-up);
@@ -822,6 +843,8 @@
   --div-pos-100: #4d2629;
   --div-neg-200: #418269;
   --div-pos-200: #a5464c;
+  --pnl-up-text: var(--status-danger);
+  --pnl-down-text: var(--status-ok);
   --div-neg: var(--pnl-down);
   --div-pos: var(--pnl-up);
   --k-tone-up-foreground: var(--pnl-up);
@@ -838,6 +861,8 @@
   --div-pos-100: #1f3a30;
   --div-neg-200: #a5464c;
   --div-pos-200: #418269;
+  --pnl-up-text: var(--status-ok);
+  --pnl-down-text: var(--status-danger);
   --div-neg: var(--pnl-down);
   --div-pos: var(--pnl-up);
   --k-tone-up-foreground: var(--pnl-up);
@@ -855,6 +880,8 @@
   --div-pos-100: #4d2629;
   --div-neg-200: #418269;
   --div-pos-200: #a5464c;
+  --pnl-up-text: var(--status-danger);
+  --pnl-down-text: var(--status-ok);
   --div-neg: var(--pnl-down);
   --div-pos: var(--pnl-up);
   --k-tone-up-foreground: var(--pnl-up);
@@ -871,6 +898,8 @@
   --div-pos-100: #1f3a30;
   --div-neg-200: #a5464c;
   --div-pos-200: #418269;
+  --pnl-up-text: var(--status-ok);
+  --pnl-down-text: var(--status-danger);
   --div-neg: var(--pnl-down);
   --div-pos: var(--pnl-up);
   --k-tone-up-foreground: var(--pnl-up);
@@ -888,6 +917,8 @@
   --div-pos-100: #4d2629;
   --div-neg-200: #418269;
   --div-pos-200: #a5464c;
+  --pnl-up-text: var(--status-danger);
+  --pnl-down-text: var(--status-ok);
   --div-neg: var(--pnl-down);
   --div-pos: var(--pnl-up);
   --k-tone-up-foreground: var(--pnl-up);
@@ -904,6 +935,8 @@
   --div-pos-100: #1f3a30;
   --div-neg-200: #a5464c;
   --div-pos-200: #418269;
+  --pnl-up-text: var(--status-ok);
+  --pnl-down-text: var(--status-danger);
   --div-neg: var(--pnl-down);
   --div-pos: var(--pnl-up);
   --k-tone-up-foreground: var(--pnl-up);
@@ -12180,24 +12213,24 @@ button.k-sysmon-link-body:focus-visible {
 }
 
 .k-tag[data-tone="up"] {
-  --k-tag-fg: var(--k-tone-up-foreground);
-  --k-tag-bg: var(--k-tone-up-foreground);
+  --k-tag-fg: var(--pnl-up-text);
+  --k-tag-bg: var(--pnl-up-text);
 }
 
 @supports (color: color-mix(in lab, red, red)) {
   .k-tag[data-tone="up"] {
-    --k-tag-bg: color-mix(in srgb, var(--k-tone-up-foreground) 12%, transparent);
+    --k-tag-bg: color-mix(in srgb, var(--pnl-up-text) 10%, transparent);
   }
 }
 
 .k-tag[data-tone="down"] {
-  --k-tag-fg: var(--k-tone-down-foreground);
-  --k-tag-bg: var(--k-tone-down-foreground);
+  --k-tag-fg: var(--pnl-down-text);
+  --k-tag-bg: var(--pnl-down-text);
 }
 
 @supports (color: color-mix(in lab, red, red)) {
   .k-tag[data-tone="down"] {
-    --k-tag-bg: color-mix(in srgb, var(--k-tone-down-foreground) 12%, transparent);
+    --k-tag-bg: color-mix(in srgb, var(--pnl-down-text) 10%, transparent);
   }
 }
 
@@ -38302,7 +38335,7 @@ button.k-move-row:hover {
   background: var(--k-selectable-background-selected);
 }
 
-button.k-move-row:focus-visible {
+.k-move-list:focus-visible, button.k-move-row:focus-visible {
   outline: 2px solid var(--k-focused-outlineColor);
   outline-offset: -2px;
 }

@@ -106,7 +106,8 @@ const cnBatch2: GuidanceMap = {
     a11y: [
       '类型筛选是一组 aria-pressed 的按钮；类型徽记上有字，不只靠颜色。',
       '「只看当前品种」是带 label 的勾选框，Space 切换；勾上后顶上的总条数跟着变。',
-      '给了 onSelect 行是 button，读屏名依次是未读、时间、名称、类型、主值、附值、合并的起止与次数；联动那一行标 aria-pressed。',
+      '给了 onSelect 行是 button，读屏名就是行上看得见的字、次序也一样（类型、未读、名称、代码、共 N 次、主值、附值、时间；WCAG 2.5.3），合并的起止与相对时间的钟点在 title 里读作说明；联动那一行标 aria-pressed。labels.row 不再用（@deprecated）。',
+      '行不可点时列表本身可聚焦（Tab 停一次），键盘能滚；读屏名是 labels.region。',
       '未读点是 role=img、名字取 labels.unread；×N 对读屏隐藏，旁边一段只给读屏的 labels.times（「共 3 次」）。',
       '相对时间的绝对时刻在 <time dateTime> 与悬停里。',
       '新行的底色提示在减少动态效果（MotionPreference 开到 reduce 或 system）下不播（--dur-flash 是 0），列表不使用 aria-live（高频更新会吵）。',

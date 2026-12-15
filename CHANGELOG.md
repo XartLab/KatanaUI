@@ -18,6 +18,7 @@
   - 新的随包类型 `resealed`（回封）、`sectorSurge`（板块异动）、`priceAlert`（价格告警，info 色，不染涨跌）；纯函数 `mergeMoves`、`ageOf`、`moveMain`、`movePrice`、`moveMoment`、`moveSubject`。
 - **`Tag` 加涨跌语气与最大宽度。** `tone="up" | "down"` 读涨跌色、跟最近的 `data-updown` 换红涨绿跌或绿涨红跌；`tone="info"` 给告警这类不是方向的标记；`maxWidth` 超出截断加省略号，纯文本的全名进 `title`。导出类型 `TagTone`。
 - **Breaking**　`MoveTone` 多了 `'alert'`：对它做穷举映射的代码要补一项。
+- **`MoveFeedLabels.row` 不再用（@deprecated，下个版本删）。** 行的读屏名改成取行上看得见的字、次序跟看到的一样（WCAG 2.5.3）；传了也不报错。
 
 - **A 股选股。** `MiniKline` 与 `MiniKCardGrid` 共用 MA5/10/20、成交量柱和命中日标记。`FormulaPanel` 支持按组和名称搜索，`FormulaConditions` 可单独展示实际值、比较符、阈值和通过、失败、缺数三种结果。
 - **A 股复盘。** `LimitUpSealChart` 逐股展示折叠午休的封板时段。`ThemeCard` 可传首板与炸板家数，悬停或聚焦成员可读详情。`TurnoverForecast` 可传 `series` 拖动回看预测与昨日基准，省略时沿用原外推算法。
@@ -49,6 +50,7 @@
 
 ### Fixed
 
+- **Paper、Dim 主题的 info 状态色过 4.5:1。** `--k-status-info-*` 改读新的 `status-info`（Paper `#16509f`、Dim `#8bbaf0`，其余同 `signal-blue`）；提示类 Tag、状态灯的蓝在这两套主题上深 / 浅一档。新的 `--pnl-up-text` / `--pnl-down-text` 是涨跌色的小字版（就是各主题的 `status-ok` / `status-danger`，跟 `data-updown` 互换），`Tag` 的 up / down 用它。不用改调用。
 - `SeatTable` 修正同名机构的席位数与分类净额。跨榜复制同一条记录时请给两份记录传相同的 `Seat.id`，省略时只合并同一对象。
 - `DataGrid` 从卡片切回表格后会随容器宽度收放列，卡片排序菜单也遵守 `sortRemovable={false}`。
 

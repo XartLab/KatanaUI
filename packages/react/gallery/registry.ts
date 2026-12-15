@@ -953,17 +953,17 @@ export const PAGES: readonly DocPage[] = [
     cardHeight: 150,
     title: 'Tag 小标签',
     summary:
-      '小标签的底座：语气 × 尺寸（sm、md）× 填充或描边。语气分两类：状态（Severity 的 neutral、ok、warn、danger，加 info）读 --k-status-*；涨跌（up、down，#468）读 --k-tone-*，跟最近的 data-updown 换红涨绿跌或绿涨红跌。可选 maxWidth：超出截断加省略号，全名进 title。BadgeGroup 的上标徽标、EstimateBadge 的估算标记、MoveFeed 的类型徽记都是它。',
+      '小标签的底座：语气 × 尺寸（sm、md）× 填充或描边。语气分两类：状态（Severity 的 neutral、ok、warn、danger，加 info）读 --k-status-*；涨跌（up、down，#468）读 --pnl-up-text / --pnl-down-text，跟最近的 data-updown 换红涨绿跌或绿涨红跌。可选 maxWidth：超出截断加省略号，全名进 title。BadgeGroup 的上标徽标、EstimateBadge 的估算标记、MoveFeed 的类型徽记都是它。',
     exports: ['Tag'],
     propParts: [
       {
         part: 'Tag',
-        note: "其余属性透传给 span。填充：字取 foreground、底取 background（涨跌是字色 12%）；outlined：底透明、1px 边取字色。sm 是 micro 字号、行高 1，md 是 caption 500。maxWidth 收 px 数或任意 CSS 长度（'7em'）。",
+        note: "其余属性透传给 span。填充：字取 foreground、底取 background（涨跌是字色 10%）；outlined：底透明、1px 边取字色。sm 是 micro 字号、行高 1，md 是 caption 500。maxWidth 收 px 数或任意 CSS 长度（'7em'）。",
       },
     ],
     states: [
       'neutral（默认）、ok、warn、danger、info 五种状态语气。',
-      'up、down 两种涨跌语气：字是 --k-tone-up / down-foreground，底是字色 12%；外面某层写了 data-updown="cn" 就是红涨绿跌，没写或 intl 是绿涨红跌。',
+      'up、down 两种涨跌语气：字是 --pnl-up-text / --pnl-down-text（涨跌色的小字版，就是各主题的 status-ok / status-danger，Paper、Dim 上比画图的涨跌色深 / 浅一档，小字过 4.5:1），底是字色 10%；外面某层写了 data-updown="cn" 就是红涨绿跌，没写或 intl 是绿涨红跌。',
       'maxWidth：字超出就截断加省略号（overflow: clip，基线不动，跟旁边的字对齐）；children 是纯文本时全名进 title，自己给了 title 用自己的。',
       '填充（默认）或描边（outlined）。',
       'sm：品种名后的上标；md：行内标记。',
@@ -13063,7 +13063,7 @@ export const PAGES: readonly DocPage[] = [
       '宽 < 300px：一行折两行（上：徽记、未读点、名称、×N；下：主值、时间），代码收起；筛选改成行内块折行，总条数浮在右上角。',
       '名称太长：代码先整个让掉（不截成「6004…」），名称再省略号。类型名太长（英文的 Limit-up broken）：徽记最宽 10em（不到 420px 时 7em），省略号，全名在 title。',
       'height="fill"：撑满定高的外框，列表在里面滚；给数字是列表的最大高（默认 320）。',
-      '给了 onSelect 行是按钮（第二个参数是整行，标已读用 row.ids）；selectedId 那一行（合并行里任何一条的 id 都算）高亮并标 aria-pressed。',
+      '给了 onSelect 行是按钮（第二个参数是整行，标已读用 row.ids）；selectedId 那一行（合并行里任何一条的 id 都算）高亮并标 aria-pressed。没给 onSelect 时列表本身可聚焦，键盘能滚。',
       '给了 currentSymbol 顶栏多一个「只看当前品种」勾选：勾上只列这个品种的行，类型条数与总条数都按筛后的算。',
       '没有条目：写一行空态文字。',
       '按下类型胶囊：走共用的按下规格（k-press-flat）：下沉 2px，按下用 --press-dur 跟手，松开走 snappy 弹回（gamefeel.md §2）。',

@@ -62,6 +62,8 @@ const UPDOWN_SWAPS = [
   ['pnl-up-area', 'pnl-down-area'],
   ['div-neg-100', 'div-pos-100'],
   ['div-neg-200', 'div-pos-200'],
+  // 涨跌的小字版（Tag 的 up / down，KatanaUI #468）：status-ok / status-danger 是同色相过 4.5:1 的版本。
+  ['pnl-up-text', 'pnl-down-text'],
 ]
 
 const groups = [tokens.color, tokens.spacing, tokens.radius, tokens.shadow, tokens.border, tokens.motion]

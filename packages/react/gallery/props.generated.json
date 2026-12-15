@@ -44114,8 +44114,8 @@
         {
           "name": "row",
           "type": "(time: string, name: string, type: string, value: string) => string",
-          "required": true,
-          "description": "一行的读屏名，例「09:31:05 机器人 火箭发射 +3.2%」。附值、次数、未读由件接在后面（下面几项）。"
+          "required": false,
+          "description": ""
         },
         {
           "name": "unavailable",

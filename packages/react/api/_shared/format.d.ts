@@ -457,8 +457,11 @@ export type MoveFeedLabels = {
   /** 顶上的汇总，例「共 120 条」。 */
   summary: (count: number) => string;
   empty: string;
-  /** 一行的读屏名，例「09:31:05 机器人 火箭发射 +3.2%」。附值、次数、未读由件接在后面（下面几项）。 */
-  row: (time: string, name: string, type: string, value: string) => string;
+  /**
+   * @deprecated #468 起不再用：行的读屏名取行上看得见的字（类型、未读、名称、代码、次数、主值、附值、时间），跟看到的次序一致
+   * （WCAG 2.5.3 label in name，axe label-content-name-mismatch）；合并的起止与钟点在 title 里，读作说明。留一个版本后删。
+   */
+  row?: (time: string, name: string, type: string, value: string) => string;
   unavailable: string;
   /** 相对时间（timeFormat="relative"，#468）：刚刚、N 分钟前、N 小时前。缺省时照旧写钟点。 */
   ago?: {

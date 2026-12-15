@@ -2,8 +2,9 @@
 /**
  * Small inline label with a tone, a size and an outlined or filled look: the base of badges and marks.
  * 小标签的底座（G3，体检 §1「徽标六个无底座」）：BadgeGroup 的上标徽标、EstimateBadge 的估算标记都是它，别的批次的 SymbolMark、NewsSymbolChip、PriceTag 之后也往它上靠。
- * 颜色只读 characteristics：状态语气（lib/severity.ts 的 Severity，加 info）读 --k-status-*，涨跌语气（up / down，#468）读 --k-tone-*，
- * 跟着最近的 data-updown 换红涨绿跌或绿涨红跌。字是 foreground；填充（默认）底是 background（涨跌是字色 12%），描边（outlined）底透明、边取字色。
+ * 颜色只读 characteristics 与语义 token：状态语气（lib/severity.ts 的 Severity，加 info）读 --k-status-*；涨跌语气（up / down，#468）读
+ * --pnl-up-text / --pnl-down-text（涨跌色的小字版，各主题过 4.5:1），跟着最近的 data-updown 换红涨绿跌或绿涨红跌。
+ * 字是 foreground；填充（默认）底是 background（涨跌是字色 10%），描边（outlined）底透明、边取字色。
  * 尺寸两档：sm 是 micro 字号、行高 1（品种名后的上标）；md 是 caption 字号 500（行内标记）。皮肤在 ../theme/tag.css。
  * maxWidth（#468）：超出截断加省略号，字是纯文本时全名进 title；截断用 overflow: clip，不把基线挪到底边（overflow: hidden 的行内块会）。
  * 照 Salt 的 Tag / Pill 只取结构（语气 × 尺寸 × 描边与否三个维度），没有搬代码。

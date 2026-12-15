@@ -187,7 +187,7 @@ export function MoveFeedUsage() {
 - 宽 < 300px：一行折两行（上：徽记、未读点、名称、×N；下：主值、时间），代码收起；筛选改成行内块折行，总条数浮在右上角。
 - 名称太长：代码先整个让掉（不截成「6004…」），名称再省略号。类型名太长（英文的 Limit-up broken）：徽记最宽 10em（不到 420px 时 7em），省略号，全名在 title。
 - height="fill"：撑满定高的外框，列表在里面滚；给数字是列表的最大高（默认 320）。
-- 给了 onSelect 行是按钮（第二个参数是整行，标已读用 row.ids）；selectedId 那一行（合并行里任何一条的 id 都算）高亮并标 aria-pressed。
+- 给了 onSelect 行是按钮（第二个参数是整行，标已读用 row.ids）；selectedId 那一行（合并行里任何一条的 id 都算）高亮并标 aria-pressed。没给 onSelect 时列表本身可聚焦，键盘能滚。
 - 给了 currentSymbol 顶栏多一个「只看当前品种」勾选：勾上只列这个品种的行，类型条数与总条数都按筛后的算。
 - 没有条目：写一行空态文字。
 - 按下类型胶囊：走共用的按下规格（k-press-flat）：下沉 2px，按下用 --press-dur 跟手，松开走 snappy 弹回（gamefeel.md §2）。

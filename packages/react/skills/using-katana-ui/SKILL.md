@@ -45,7 +45,7 @@ Never import from `src/` or `lib/` paths inside the package.
 - **Values are controlled the same way everywhere.** `value` / `defaultValue` / `onValueChange`. Do not look for `onChange` or `selected`.
 - **Numbers are numbers.** Prices, changes and quantities are `number` (some grid columns also accept decimal strings). Format with `formatPrice(value, { precision })` or `{ tick }` — pass the instrument's tick (A-shares 0.01, crypto 1e-8) instead of hard-coding decimals.
 - **Percentages are in percent units.** `changePct: 1.5` means 1.5 %, not 0.015.
-- **Up/down colour follows the theme**, not a hard-coded red or green. Read `--k-tone-up-foreground` / `--k-tone-down-foreground` if you draw your own.
+- **Up/down colour follows the theme**, not a hard-coded red or green. Read `--k-tone-up-foreground` / `--k-tone-down-foreground` if you draw your own; for small text on a tinted chip use `--pnl-up-text` / `--pnl-down-text` (they pass 4.5:1 in every theme).
 - **Direction marks vs status marks.** A badge that says which way something moved (limit-up, dive) is `<Tag tone="up" | "down">` and follows `data-updown`; an alert or note is a status tone (`info`, `warn`), never up/down. Give `maxWidth` when the text comes from translations: `<Tag tone="info" maxWidth="7em">{t('priceAlert')}</Tag>`.
 
 ## Themes, density, emphasis
