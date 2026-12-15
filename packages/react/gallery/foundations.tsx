@@ -360,9 +360,9 @@ function CharacteristicsPage() {
           signal-*，不受影响。
         </li>
         <li>
-          #468 补了 info（status-info，Tag 的 info 语气给告警用，Paper #16509f、Dim #8bbaf0），检查从四种语气扩到五种。Tag 的涨跌语气
-          up / down 读 --pnl-up-text / --pnl-down-text：就是 status-ok / status-danger，跟 data-updown 互换；画图与大数字照旧读
-          --pnl-up / --pnl-down。
+          #468 补了 info（status-info，Tag 的 info 语气给告警用，Paper #16509f、Dim
+          #8bbaf0），检查从四种语气扩到五种。Tag 的涨跌语气 up / down 读 --pnl-up-text / --pnl-down-text：就是 status-ok
+          / status-danger，跟 data-updown 互换；画图与大数字照旧读 --pnl-up / --pnl-down。
         </li>
       </ul>
       <table className="gal-fd-table">
