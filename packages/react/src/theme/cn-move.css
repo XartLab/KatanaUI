@@ -1,63 +1,132 @@
 /* SPDX-License-Identifier: MIT */
-/* 异动时间流（MoveFeed，#110）：一行 24px（时间 · 名称 · 类型胶囊 · 数值），列表超高滚动。类型胶囊 16px 高，跟 .k-cn-chip 同一套：
-   涨 / 跌读 --pnl-up / --pnl-down（根上 data-updown 互换），量是中性强调（--ink-100 在浅底上），板读 --signal-amber；底色上限 12%。
-   新来的行淡入加一点下滑（只动 opacity 与 transform；减少动态效果开关打开时只淡入不滑）。不写色值。 */
+/* 异动时间流（MoveFeed，#110；#468 补合并计次、相对时间、未读点、撑满与分档，搬自 KATANAview #2849 的 monitor-feed.css，同一作者，以 MIT 收进来）。
+   一行五列：类型徽记（Tag）· 名称（未读点、代码、×N）· 主值 · 附值 · 时间。列表是 grid、每行用 subgrid：五列在所有行上对齐（徽记最宽 7em，
+   主值、附值、时间各自右对齐成一列），不靠给徽记定最小宽去凑（KATANAview #2849 给徽记定 4em 最小宽、主值附值挤在一格里，长短不一时对不齐）。颜色只读 characteristics（--k-*）与语义 token；方向色只给主值，附值不上色。
+   高频刷新的面不加装饰动效：新行只有一次 --dur-flash 的底色淡出（减少动态效果时 --dur-flash 是 0，不闪）。 */
 .k-move {
+  --k-move-fade: 24px;
+  container: k-move / inline-size;
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
+  box-sizing: border-box;
   min-width: 0;
   padding: var(--space-3);
-  background: var(--bg-200);
-  border: var(--hairline);
-  color: var(--ink-200);
+  background: var(--k-container-secondary-background);
+  border: 1px solid var(--k-container-borderColor);
+  color: var(--k-content-body-foreground);
   font: var(--text-caption) var(--font-sans);
   font-variant-numeric: tabular-nums;
 }
-.k-move-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--space-2);
-}
-.k-move-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1);
-}
-.k-move-chip {
-  height: 20px;
-  padding: 0 8px;
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: var(--alpha-white-5);
-  color: var(--ink-200);
-  cursor: pointer;
-  font: var(--text-caption) var(--font-sans);
-  white-space: nowrap;
-}
-.k-move-chip:hover {
-  background: var(--alpha-white-8);
-}
-/* 按下（过渡、下沉 2px、snappy 回弹、减少动态效果时不沉）走共用的 theme/press.css：胶囊带 k-press-flat 类（#327 统一，取代原来的 1px + 缩 0.97）。 */
 .k-move[data-framed='false'] {
   padding: 0;
   background: none;
   border: 0;
 }
+/* height="fill"：撑满定高的外框，列表占掉顶栏以外的高度、超出滚动。 */
+.k-move[data-height='fill'] {
+  height: 100%;
+  min-height: 0;
+}
+.k-move[data-height='fill'] .k-move-list {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.k-move-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+/* 类型筛选：一行放不下时横着滚，被截的那一侧渐隐（data-fade-start / data-fade-end 由 lib/use-overflow-edges 量出来），提示还能往那边滚。
+   内距 2px、外距 -2px：焦点环（外扩 1px + 2px 粗）不被滚动容器裁掉，排版不变。 */
+.k-move-filter {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: calc(-1 * var(--space-hair));
+  padding: var(--space-hair);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.k-move-filter::-webkit-scrollbar {
+  display: none;
+}
+.k-move-filter[data-fade-end] {
+  mask-image: linear-gradient(to right, #000 calc(100% - var(--k-move-fade)), transparent);
+}
+.k-move-filter[data-fade-start] {
+  mask-image: linear-gradient(to right, transparent, #000 var(--k-move-fade));
+}
+.k-move-filter[data-fade-start][data-fade-end] {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 var(--k-move-fade),
+    #000 calc(100% - var(--k-move-fade)),
+    transparent
+  );
+}
+.k-move-chips {
+  display: flex;
+  gap: var(--space-1);
+  width: max-content;
+}
+.k-move-chip {
+  flex: none;
+  height: 20px;
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--k-container-subtle-background);
+  color: var(--k-content-body-foreground);
+  cursor: pointer;
+  font: var(--text-caption) var(--font-sans);
+  white-space: nowrap;
+}
+.k-move-chip:hover {
+  background: var(--k-selectable-background-selected);
+}
+/* 按下（过渡、下沉 2px、snappy 回弹、减少动态效果时不沉）走共用的 theme/press.css：胶囊带 k-press-flat 类（#327 统一，取代原来的 1px + 缩 0.97）。 */
 .k-move-chip[aria-pressed='true'] {
   background: var(--seg-on-bg);
   color: var(--seg-on-ink);
 }
 .k-move-chip:focus-visible {
-  outline: 2px solid var(--focus-ring);
+  outline: 2px solid var(--k-focused-outlineColor);
   outline-offset: 1px;
+}
+.k-move-chip[data-tone='up'][aria-pressed='false']::before,
+.k-move-chip[data-tone='down'][aria-pressed='false']::before,
+.k-move-chip[data-tone='board'][aria-pressed='false']::before,
+.k-move-chip[data-tone='alert'][aria-pressed='false']::before {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: var(--space-1);
+  border-radius: 50%;
+  content: '';
+}
+.k-move-chip[data-tone='up'][aria-pressed='false']::before {
+  background: var(--k-tone-up-foreground);
+}
+.k-move-chip[data-tone='down'][aria-pressed='false']::before {
+  background: var(--k-tone-down-foreground);
+}
+.k-move-chip[data-tone='board'][aria-pressed='false']::before {
+  background: var(--k-status-warn-foreground);
+}
+.k-move-chip[data-tone='alert'][aria-pressed='false']::before {
+  background: var(--k-status-info-foreground);
 }
 .k-move-only {
   display: inline-flex;
   flex: none;
+  order: 1;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-dense);
   margin-left: auto;
   line-height: 20px;
 }
@@ -66,26 +135,41 @@
 }
 .k-move-summary {
   flex: none;
-  color: var(--ink-300);
+  order: 1;
+  color: var(--k-content-secondary-foreground);
   line-height: 20px;
+  white-space: nowrap;
 }
+.k-move-empty {
+  margin: 0;
+  color: var(--k-content-secondary-foreground);
+}
+
+/* 列表：五列 grid，行用 subgrid 共用列宽。名称一栏至少 6em（两三个字加代码）；徽记、主值、附值、时间按内容取宽。 */
 .k-move-list {
+  display: grid;
+  grid-template-columns: auto minmax(6em, 1fr) auto auto auto;
+  align-content: start;
   margin: 0;
   padding: 0;
   overflow-y: auto;
   list-style: none;
 }
 .k-move-item {
-  border-bottom: var(--hairline);
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  border-bottom: 1px solid var(--k-container-borderColor);
 }
 .k-move-row {
   display: grid;
-  grid-template-columns: 64px minmax(0, 1fr) auto 64px;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
   align-items: center;
   column-gap: var(--space-2);
   box-sizing: border-box;
   width: 100%;
-  height: 24px;
+  min-height: var(--row-tight);
   padding: 0 var(--space-1);
   border: 0;
   background: none;
@@ -96,92 +180,198 @@
 button.k-move-row {
   cursor: pointer;
 }
-button.k-move-row:hover,
+button.k-move-row:hover {
+  background: var(--k-selectable-background-hover);
+}
 .k-move-item[data-selected] .k-move-row {
-  background: var(--alpha-white-8);
+  background: var(--k-selectable-background-selected);
 }
 button.k-move-row:focus-visible {
-  outline: 2px solid var(--focus-ring);
+  outline: 2px solid var(--k-focused-outlineColor);
   outline-offset: -2px;
 }
-.k-move-time {
-  color: var(--ink-300);
+/* 新行进入：一次极轻的底色，--dur-flash 里淡掉；只在新来的那一行（合并行是又来了一次）上放一次，不循环、不位移。 */
+.k-move-item[data-fresh] > .k-move-row {
+  animation: k-move-fresh var(--dur-flash) var(--ease-gentle);
 }
+@keyframes k-move-fresh {
+  from {
+    background: var(--k-selectable-bold-background);
+  }
+}
+
+.k-move-type {
+  justify-self: start;
+}
+.k-move-who {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+  white-space: nowrap;
+}
+/* 名称：挤的时候代码先让（收得比名称快得多），名称再省略号。未读加粗不变宽：粗体字用伪元素占位（同 lib/stable-weight 的做法，
+   这里要能省略号，所以用一格 grid 叠字：真字与粗体占位在同一格，格宽取两者大的，挤了一起收）。 */
 .k-move-name {
+  display: inline-grid;
+  flex: 0 1 auto;
+  grid-template-columns: minmax(0, auto);
+  min-width: 0;
+  color: var(--k-content-primary-foreground);
+}
+.k-move-name > span,
+.k-move-name::after {
+  grid-area: 1 / 1;
   min-width: 0;
   overflow: hidden;
-  color: var(--ink-100);
+  text-overflow: ellipsis;
+}
+.k-move-name::after {
+  height: 0;
+  font-weight: 600;
+  visibility: hidden;
+  content: attr(data-label);
+}
+.k-move-item[data-unread] .k-move-name > span {
+  font-weight: 600;
+}
+/* 代码要么整个显示、要么整个让掉，不截成「6004…」：一格只有一行高、超出裁掉；代码是行内块，前面垫一个零宽空格作断行点，
+   放不下时整块折到第二行被裁掉。让的次序：代码先缩（flex-shrink 100），名称再省略号。 */
+.k-move-code {
+  flex: 0 100 auto;
+  min-width: 0;
+  max-height: 1lh;
+  overflow: hidden;
+  color: var(--k-content-secondary-foreground);
+  white-space: normal;
+}
+.k-move-code::before {
+  content: '\200b';
+}
+.k-move-code > span {
+  display: inline-block;
+  white-space: nowrap;
+}
+.k-move-count {
+  flex: none;
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-sm);
+  background: var(--k-selectable-background-selected);
+  color: var(--k-content-body-foreground);
+}
+.k-move-dot {
+  flex: none;
+  align-self: center;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+/* 主值、附值各占一列（外层 display: contents，只留着 data-direction 给主值上色）。主值是字（告警的条件）时最宽 10em，再长省略号、全文在 title。 */
+.k-move-value {
+  display: contents;
+}
+.k-move-main,
+.k-move-extra {
+  min-width: 0;
+  overflow: hidden;
+  text-align: right;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.k-move-code {
-  margin-left: var(--space-1);
-  color: var(--ink-300);
+.k-move-main {
+  grid-column: 3;
+  max-width: 10em;
 }
-.k-move-type {
-  display: inline-flex;
-  align-items: center;
-  height: 16px;
-  padding: 0 6px;
-  border-radius: var(--radius-pill);
-  background: var(--alpha-white-6);
-  color: var(--ink-100);
-  line-height: 1;
+.k-move-extra {
+  grid-column: 4;
+  color: var(--k-content-secondary-foreground);
+}
+.k-move-value[data-direction='up'] .k-move-main {
+  color: var(--k-tone-up-foreground);
+}
+.k-move-value[data-direction='down'] .k-move-main {
+  color: var(--k-tone-down-foreground);
+}
+.k-move-time {
+  grid-column: -2;
+  color: var(--k-content-secondary-foreground);
+  text-align: right;
   white-space: nowrap;
 }
-.k-move-type[data-tone='up'] {
-  background: color-mix(in srgb, var(--pnl-up) 12%, transparent);
-  color: var(--pnl-up);
+
+/* 分档（档位照 KatanaUI #468 / KATANAview #2849 设计评审）：按 feed 的内容宽（不算它自己的内距与描边）。
+   不到 420px：附值（价格、告警的成交价）收起，主值留着。 */
+@container k-move (width < 420px) {
+  .k-move-list {
+    grid-template-columns: auto minmax(6em, 1fr) auto auto;
+  }
+  .k-move-extra {
+    display: none;
+  }
 }
-.k-move-type[data-tone='down'] {
-  background: color-mix(in srgb, var(--pnl-down) 12%, transparent);
-  color: var(--pnl-down);
-}
-.k-move-type[data-tone='board'] {
-  background: color-mix(in srgb, var(--signal-amber) 12%, transparent);
-  color: var(--signal-amber);
-}
-.k-move-value {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-}
-.k-move-value[data-direction='up'] {
-  color: var(--pnl-up);
-}
-.k-move-value[data-direction='down'] {
-  color: var(--pnl-down);
-}
-.k-move-chip[data-tone='up'][aria-pressed='false']::before,
-.k-move-chip[data-tone='down'][aria-pressed='false']::before,
-.k-move-chip[data-tone='board'][aria-pressed='false']::before {
-  display: inline-block;
-  width: 6px;
-  height: 6px;
-  margin-right: 4px;
-  border-radius: 50%;
-  background: var(--ink-300);
-  content: '';
-}
-.k-move-chip[data-tone='up'][aria-pressed='false']::before {
-  background: var(--pnl-up);
-}
-.k-move-chip[data-tone='down'][aria-pressed='false']::before {
-  background: var(--pnl-down);
-}
-.k-move-chip[data-tone='board'][aria-pressed='false']::before {
-  background: var(--signal-amber);
-}
-.k-move-empty {
-  margin: 0;
-  color: var(--ink-300);
-}
-.k-move-item[data-fresh] {
-  animation: k-move-in var(--dur-snappy) var(--ease-snappy);
-}
-/* 减少动态效果（data-motion）时下滑乘 --k-motion 归零，只留淡入（时长随开关变 120ms）。 */
-@keyframes k-move-in {
-  from {
-    opacity: 0;
-    transform: translateY(calc(-6px * var(--k-motion)));
+/* 不到 300px（看板里六七列宽那种）：一行折成两行，上面徽记与名称，下面主值与时间；代码收起。筛选改折行，一个胶囊都不截、不渐隐。 */
+@container k-move (width < 300px) {
+  .k-move-head {
+    flex-wrap: wrap;
+  }
+  /* 顶栏改成普通的块：总条数浮在右上角，胶囊是行内块、绕着它折行；勾选「只看当前品种」排在胶囊后面。 */
+  .k-move-head {
+    display: block;
+  }
+  .k-move-summary {
+    float: right;
+    margin-left: var(--space-2);
+  }
+  .k-move-filter,
+  .k-move-filter[data-fade-start],
+  .k-move-filter[data-fade-end] {
+    margin: 0;
+    padding: 0;
+    overflow-x: visible;
+    mask-image: none;
+  }
+  .k-move-chips {
+    display: block;
+    width: auto;
+    margin-bottom: calc(-1 * var(--space-1));
+  }
+  .k-move-chip {
+    display: inline-block;
+    margin: 0 var(--space-1) var(--space-1) 0;
+    vertical-align: top;
+  }
+  .k-move-only {
+    display: flex;
+    margin-top: var(--space-1);
+  }
+  .k-move-list,
+  .k-move-item {
+    display: block;
+  }
+  .k-move-row {
+    grid-template-areas:
+      'type who who'
+      'value value time';
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 0 var(--space-dense);
+    padding: var(--space-hair) var(--space-1);
+  }
+  .k-move-type {
+    grid-area: type;
+  }
+  .k-move-who {
+    grid-area: who;
+  }
+  .k-move-main {
+    grid-area: value;
+    justify-self: start;
+    max-width: none;
+  }
+  .k-move-time {
+    grid-area: time;
+  }
+  .k-move-code {
+    display: none;
   }
 }

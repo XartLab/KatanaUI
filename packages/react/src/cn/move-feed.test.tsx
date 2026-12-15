@@ -192,15 +192,19 @@ describe('#468 合并、相对时间、主值与附值', () => {
 })
 
 describe('MoveFeed', () => {
-  it('一行一条：时间、名称、类型胶囊、数值；新的在顶上', () => {
+  it('一行一条：类型徽记（Tag）、名称、数值、时间；新的在顶上', () => {
     const html = renderToStaticMarkup(<MoveFeed items={ITEMS} />)
     const ids = [...html.matchAll(/data-slot="move-row" data-id="(\d)"/g)].map((m) => m[1])
     expect(ids).toEqual(['4', '3', '2', '1', '5'])
     expect(html).toContain('10:02:30')
-    expect(html).toContain('data-slot="move-type" data-tone="down">高台跳水<')
-    expect(html).toContain('data-slot="move-type" data-tone="board">封涨停板<')
-    expect(html).toContain('data-slot="move-type" data-tone="volume">大笔卖出<')
-    expect(html).toContain('data-slot="move-value" data-direction="up">+3.20%<')
+    // 类型徽记是 Tag：涨跌类用涨跌语气，板是 warn，量是 neutral；徽记最宽 7em，全名进 title。
+    expect(html).toMatch(/data-slot="move-type" data-tone="down"[^>]*title="高台跳水" data-move-tone="down">高台跳水</)
+    expect(html).toMatch(/data-slot="move-type" data-tone="warn"[^>]*data-move-tone="board">封涨停板</)
+    expect(html).toMatch(/data-slot="move-type" data-tone="neutral"[^>]*data-move-tone="volume">大笔卖出</)
+    expect(html).toContain('style="max-width:7em"')
+    expect(html).toMatch(/data-slot="move-value" data-direction="up"><span[^>]*data-slot="move-main">\+3\.20%</)
+    // 没给价格就没有附值，不写「—」占位。
+    expect(html).not.toContain('move-extra')
   })
 
   it('默认选中某类型时只列那一类，筛选按钮带条数并标按下', () => {
@@ -228,8 +232,8 @@ describe('MoveFeed', () => {
 
   it('5 分钟涨幅 / 跌幅：随包的类型文字与涨跌色调', () => {
     const html = renderToStaticMarkup(<MoveFeed items={COINS} />)
-    expect(html).toContain('data-slot="move-type" data-tone="up">5 分钟涨幅<')
-    expect(html).toContain('data-slot="move-type" data-tone="down">5 分钟跌幅<')
+    expect(html).toMatch(/data-slot="move-type" data-tone="up"[^>]*>5 分钟涨幅</)
+    expect(html).toMatch(/data-slot="move-type" data-tone="down"[^>]*>5 分钟跌幅</)
     expect(moveTone('rise5m')).toBe('up')
   })
 
@@ -273,5 +277,85 @@ describe('MoveFeed', () => {
     expect(filterBySymbol(ITEMS, '000001').map((item) => item.id)).toEqual(['1'])
     expect(filterBySymbol(ITEMS, '示例乙').map((item) => item.id)).toEqual(['2'])
     expect(COINS).toEqual(copy)
+  })
+
+  it('#468 merge：同品种同类型合成一行写 ×N，悬停写起止与次数，读屏名带次数；默认不合', () => {
+    const plain = renderToStaticMarkup(<MoveFeed items={SEAL} />)
+    expect(plain.match(/data-slot="move-row"/g)).toHaveLength(5)
+    expect(plain).not.toContain('move-count')
+    const html = renderToStaticMarkup(<MoveFeed items={SEAL} merge onSelect={() => {}} />)
+    expect(html.match(/data-slot="move-row"/g)).toHaveLength(3)
+    expect(html).toMatch(/data-id="s2"[^>]*data-count="3"/)
+    expect(html).toContain('<span aria-hidden="true">×3</span><span class="sr-only">共 3 次</span>')
+    expect(html).toContain('title="09:40:00 起，最近一次 10:10:00，共 3 次"')
+    expect(html).toContain(
+      'aria-label="未读 10:10:00 示例甲 封涨停板 +9.98% 10.99 09:40:00 起，最近一次 10:10:00，共 3 次"',
+    )
+    // 筛选与总条数按事件数算，不按行数。
+    expect(html).toContain('封涨停板 3')
+    expect(html).toContain('共 5 条')
+  })
+
+  it('#468 selectedId：合并行里任何一条的 id 都算联动的那一行', () => {
+    const html = renderToStaticMarkup(<MoveFeed items={SEAL} merge onSelect={() => {}} selectedId="s1" />)
+    expect(html).toMatch(/data-id="s2"[^>]*data-selected="true"/)
+    expect(html.match(/aria-pressed="true"/g)?.length).toBeGreaterThanOrEqual(2) // 「全部」筛选 + 这一行
+  })
+
+  it('#468 未读：点有读屏名、名称带粗体占位；labels.unread 缺省时点照画但对读屏隐藏', () => {
+    const html = renderToStaticMarkup(<MoveFeed items={SEAL} />)
+    expect(html).toMatch(/data-id="s3"[^>]*data-unread="true"/)
+    expect(html).toContain('data-slot="move-unread" role="img" aria-label="未读"')
+    expect(html).toContain('data-label="示例甲"><span>示例甲</span>')
+    const { unread: _omit, ...labels } = cnLabelsZh.moveFeed
+    const bare = renderToStaticMarkup(<MoveFeed items={SEAL} labels={labels} />)
+    expect(bare).toContain('data-slot="move-unread" aria-hidden="true"')
+  })
+
+  it('#468 相对时间：按 at 与 now 写刚刚 / 分钟 / 小时，悬停与 dateTime 是绝对时刻；没 at 或没 labels.ago 写钟点', () => {
+    const html = renderToStaticMarkup(<MoveFeed items={SEAL} timeFormat="relative" now={T0 + 40 * MIN + 30_000} />)
+    expect(html).toMatch(/data-id="s2"[\s\S]*?title="10:10:00"[\s\S]*?<time[^>]*>刚刚</)
+    expect(html).toMatch(/data-id="s5"[\s\S]*?<time[^>]*dateTime="2026-12-15T01:35:00.000Z"[^>]*>35 分钟前</)
+    const later = renderToStaticMarkup(<MoveFeed items={SEAL} timeFormat="relative" now={T0 + 3 * 60 * MIN} />)
+    expect(later).toContain('>2 小时前<')
+    const noAt = renderToStaticMarkup(<MoveFeed items={ITEMS} timeFormat="relative" now={T0} />)
+    expect(noAt).toContain('>10:02:30<')
+    const { ago: _omit, ...labels } = cnLabelsZh.moveFeed
+    expect(renderToStaticMarkup(<MoveFeed items={SEAL} timeFormat="relative" now={T0} labels={labels} />)).toContain(
+      '>10:10:00<',
+    )
+  })
+
+  it('#468 主值与附值：附值写价格、不带方向；告警写条件（detail）与 info 徽记，附值走 labels.extra', () => {
+    const alert: MoveItem = {
+      id: 'a1',
+      time: '10:20:00',
+      name: '示例丙',
+      type: 'priceAlert',
+      detail: '上穿 12.30',
+      direction: 'up',
+      price: 12.31,
+    }
+    const html = renderToStaticMarkup(
+      <MoveFeed
+        items={[...SEAL, alert]}
+        labels={{
+          ...cnLabelsZh.moveFeed,
+          extra: (price, item) => (item.type === 'priceAlert' ? `成交 ${price}` : price),
+        }}
+      />,
+    )
+    expect(html).toMatch(/data-slot="move-type" data-tone="info"[^>]*>价格告警</)
+    expect(html).toMatch(
+      /data-direction="up"><span[^>]*data-slot="move-main" title="上穿 12.30">上穿 12.30<\/span><span[^>]*data-slot="move-extra">成交 12.31</,
+    )
+    expect(html).toMatch(/data-slot="move-extra">10.99</)
+  })
+
+  it('#468 height：默认 320 的最大高；fill 不写内联高度、根上标 data-height', () => {
+    expect(renderToStaticMarkup(<MoveFeed items={ITEMS} />)).toContain('style="max-height:320px"')
+    const fill = renderToStaticMarkup(<MoveFeed items={ITEMS} height="fill" />)
+    expect(fill).toContain('data-height="fill"')
+    expect(fill).not.toContain('max-height')
   })
 })

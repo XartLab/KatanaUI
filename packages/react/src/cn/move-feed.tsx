@@ -1,31 +1,54 @@
 // SPDX-License-Identifier: MIT
-import { useId, useState } from 'react'
+import { useId, useRef, useState, type ReactNode } from 'react'
+import { Tag, type TagTone } from '../katana/tag.tsx'
 import { cn } from '../lib/cn.ts'
+import { useNow } from '../lib/use-now.ts'
+import { useOverflowEdges } from '../lib/use-overflow-edges.ts'
 import { Checkbox } from '../primitives/checkbox.tsx'
 import { cnLabelsZh, type MoveFeedLabels } from './labels.ts'
 import {
+  ageOf,
   clockText,
   filterBySymbol,
   filterMoves,
   freshIds,
+  mergeMoves,
+  moveMain,
+  movePrice,
   moveTone,
-  moveValue,
-  sortFeed,
   toggleType,
   typeCounts,
   type MoveItem,
+  type MoveRow,
+  type MoveTone,
   type MoveTypeDef,
 } from './move-feed-model.ts'
 
-// 异动时间流（#110，盘口异动的看盘流，样子是 Graphite 的）：一行一条，时间 · 名称 · 类型胶囊 · 数值；新的从顶上进（按时间从新到旧排，新来的那一行淡入一下）。
-// 类型胶囊按涨 / 跌 / 量 / 板着色（涨跌读 --pnl-up / --pnl-down 跟 data-updown，量是中性强调，板是警示色）；顶上一排类型多选筛（点一个只看它，再点取消，一个都没选是全部）。
-// 筛选胶囊有按下的重量（gamefeel.md §2）：走共用的按下规格（k-press-flat，下沉 2px、snappy 回弹）；framed={false} 放进面板时不套卡。
-// 点行触发 onSelect（联动个股页、K 线）；selectedId 标出当前联动的那一行。不带数据：条目由调用方给；文字走 labels，类型名也走 labels.types。
+// 异动时间流（#110，盘口异动的看盘流，样子是 Graphite 的）：一行一条，类型徽记 · 名称（未读点、代码、×N）· 主值与附值 · 时间；新的从顶上进。
+// 类型徽记是 Tag：涨跌类读 --k-tone-*（跟 data-updown），量中性，板 warn，告警 info（不染涨跌）。方向色只给主值，附值（价格）不上色。
+// 顶上一排类型多选筛（点一个只看它，再点取消，一个都没选是全部）；放不下时横着滚、被截的一侧渐隐，feed 窄于 300px 时折行。
+// #468（搬自 KATANAview #2849 的看板「监控通知」格）：合并计次（merge）、相对时间（timeFormat）、未读点（item.unread）、
+// height="fill" 撑满、按宽度分三档（容器查询，档位见 theme/cn-move.css）。
+// 点行触发 onSelect（联动、标已读都由调用方做）；selectedId 标出当前联动的那一行。不带数据：条目由调用方给；文字走 labels。
+
+/** 相对时间多久重算一次：15 秒（KATANAview #2849 的 TICK_MS）：「刚刚」变「1 分钟前」最多晚 15 秒，更勤只是白重画。 */
+export const MOVE_AGE_TICK_MS = 15_000
+
+/** 类型徽记最宽 7em（KATANAview #2849：英文类型名 Price alert、Resealed 比四个汉字长），再长截断，全名在 title。 */
+const TYPE_MAX_WIDTH = '7em'
+
+const TAG_TONE: Record<MoveTone, TagTone> = {
+  up: 'up',
+  down: 'down',
+  volume: 'neutral',
+  board: 'warn',
+  alert: 'info',
+}
 
 export type MoveFeedProps = {
   /**
-   * The moves, in any order; the feed sorts them newest first and animates rows that were not there on the last render.
-   * 异动条目（次序随意）；流里按时间从新到旧排，新出现的行淡入。
+   * The moves, in any order; the feed sorts them newest first and flashes rows whose latest move was not there on the last render.
+   * 异动条目（次序随意）；流里按时间从新到旧排，最近一次是新来的行底色闪一下。
    */
   items: readonly MoveItem[]
   /**
@@ -69,25 +92,40 @@ export type MoveFeedProps = {
    */
   onOnlyCurrentChange?: (onlyCurrent: boolean) => void
   /**
-   * Called when a row is picked; without it the rows are plain.
-   * 点行的回调；不给行就是普通行。
+   * Called when a row is picked, with the row's latest move and the row (all merged ids, to mark them read); without it the rows are plain.
+   * 点行的回调：行上最近一次的条目与整行（合并时 row.ids 是合进来的全部 id，标已读用）；不给行就是普通行。
    */
-  onSelect?: (item: MoveItem) => void
+  onSelect?: (item: MoveItem, row: MoveRow) => void
   /**
-   * The id of the row currently linked elsewhere (highlighted).
-   * 当前联动的那一行的 id（高亮）。
+   * The id of the move currently linked elsewhere; the row holding it is highlighted (any of its merged ids matches).
+   * 当前联动的那一条的 id；含它的那一行高亮（合并行里任何一条都算）。
    */
   selectedId?: string | null
+  /**
+   * Merge moves of the same symbol and type into one row that shows the latest one and ×N; off by default.
+   * 同一品种同一类型合成一行（行上是最近一次，写 ×N，悬停看起止与次数）；默认不合。
+   */
+  merge?: boolean
+  /**
+   * `clock` writes HH:MM:SS (default); `relative` writes 刚刚 / N 分钟前 / N 小时前 from `item.at` (needs `labels.ago`), with the clock time on hover.
+   * 时间一栏写钟点（默认）或相对时间（要 item.at 与 labels.ago，悬停看钟点）。
+   */
+  timeFormat?: 'clock' | 'relative'
+  /**
+   * "Now" (epoch ms) for relative time. Omitted: the feed reads the clock every 15 s itself.
+   * 相对时间的「现在」；不给时件自己每 15 秒读一次钟。
+   */
+  now?: number
   /**
    * The most rows drawn; 200 by default.
    * 最多画几行；默认 200。
    */
   limit?: number
   /**
-   * Height of the scrolling list in px; 320 by default.
-   * 列表高度（px），超出滚动；默认 320。
+   * Height of the scrolling list in px (default 320), or 'fill' to take the height of the container (give it a definite height).
+   * 列表高度（px，默认 320），超出滚动；'fill' 撑满定高的外框。
    */
-  height?: number
+  height?: number | 'fill'
   /**
    * Draw its own background and border (default true); false when it sits inside a panel.
    * 画自己的底色与描边（默认画）；放进面板时传 false，不套卡。
@@ -102,6 +140,11 @@ export type MoveFeedProps = {
   className?: string
 }
 
+/** 只让要相对时间、又没拿到 now 的那一份去订钟：别的情况不起定时器。 */
+function Ticking({ children }: { children: (now: number) => ReactNode }) {
+  return children(useNow(MOVE_AGE_TICK_MS))
+}
+
 export function MoveFeed({
   items,
   types,
@@ -114,6 +157,9 @@ export function MoveFeed({
   onOnlyCurrentChange,
   onSelect,
   selectedId = null,
+  merge = false,
+  timeFormat = 'clock',
+  now,
   limit = 200,
   height = 320,
   framed = true,
@@ -131,9 +177,10 @@ export function MoveFeed({
   const scoped = only ? filterBySymbol(items, currentSymbol) : items
   const checkId = useId()
   const chips = typeCounts(scoped, types)
-  const shown = sortFeed(filterMoves(scoped, selected)).slice(0, Math.max(0, Math.floor(limit)))
+  const filtered = filterMoves(scoped, selected)
+  const rows = mergeMoves(filtered, merge).slice(0, Math.max(0, Math.floor(limit)))
 
-  // 新出现的行：和上一轮的 id 比。首次渲染没有「新」，免得一开页整屏都在闪。
+  // 新出现的条目：和上一轮的 id 比。首次渲染没有「新」，免得一开页整屏都在闪。合并行看它最近一次是不是新的。
   // 用渲染期 setState（React 认可的派生写法）而不是读 ref，渲染里不碰 ref。
   const [seen, setSeen] = useState(() => ({ ids: new Set(items.map((item) => item.id)), fresh: new Set<string>() }))
   if (items.length !== seen.ids.size || items.some((item) => !seen.ids.has(item.id))) {
@@ -141,42 +188,183 @@ export function MoveFeed({
   }
   const fresh = seen.fresh
 
+  const scroller = useRef<HTMLDivElement>(null)
+  const strip = useRef<HTMLDivElement>(null)
+  const edges = useOverflowEdges(scroller, strip)
+
   const toggle = (type: string | null) => {
     const next = type === null ? [] : toggleType(selected, type)
     setSelectedState(next)
     onSelectedTypesChange?.(next)
   }
 
+  const relative = timeFormat === 'relative' && labels.ago !== undefined
+  const timeOf = (item: MoveItem, at: number | undefined): string => {
+    if (!relative || at === undefined || typeof item.at !== 'number' || !Number.isFinite(item.at)) {
+      return clockText(item.time)
+    }
+    const age = ageOf(item.at, at)
+    const ago = labels.ago!
+    return age.unit === 'now' ? ago.now : age.unit === 'm' ? ago.minutes(age.value) : ago.hours(age.value)
+  }
+
+  const renderRow = (row: MoveRow, at: number | undefined) => {
+    const { item, count } = row
+    const tone = moveTone(item.type, types)
+    const main = moveMain(item)
+    const price = movePrice(item.price)
+    const extra = price === null ? null : (labels.extra?.(price, item) ?? price)
+    const time = timeOf(item, at)
+    const clock = clockText(item.time)
+    const type = labelOf(item.type)
+    const code = item.code && item.code !== item.name ? item.code : undefined
+    const times = count > 1 ? (labels.times?.(count) ?? `×${count}`) : undefined
+    // 悬停提示：合并行写起止与次数；相对时间写钟点；只有钟点的单条不用提示（字就在行上）。
+    const hint =
+      count > 1 && labels.merged
+        ? labels.merged(clockText(row.first.time), clock, count)
+        : relative && time !== clock
+          ? clock
+          : undefined
+    const linked = selectedId !== null && row.ids.includes(selectedId)
+    const stamp = typeof item.at === 'number' && Number.isFinite(item.at) ? new Date(item.at).toISOString() : undefined
+    const cells = (
+      <>
+        <Tag
+          className="k-move-type"
+          data-slot="move-type"
+          data-move-tone={tone}
+          tone={TAG_TONE[tone]}
+          maxWidth={TYPE_MAX_WIDTH}
+        >
+          {type}
+        </Tag>
+        <span className="k-move-who">
+          {row.unread && (
+            <span
+              className="k-move-dot"
+              data-slot="move-unread"
+              {...(labels.unread ? { role: 'img', 'aria-label': labels.unread } : { 'aria-hidden': true })}
+            />
+          )}
+          <span className="k-move-name" data-slot="move-name" data-label={item.name}>
+            <span>{item.name}</span>
+          </span>
+          {code && (
+            <span className="k-move-code" data-slot="move-code">
+              <span>{code}</span>
+            </span>
+          )}
+          {count > 1 && (
+            <span className="k-move-count" data-slot="move-count">
+              <span aria-hidden="true">×{count}</span>
+              <span className="sr-only">{times}</span>
+            </span>
+          )}
+        </span>
+        <span className="k-move-value" data-slot="move-value" data-direction={main.direction}>
+          <span className="k-move-main" data-slot="move-main" title={item.detail ? main.text : undefined}>
+            {main.text}
+          </span>
+          {extra !== null && (
+            <span className="k-move-extra" data-slot="move-extra">
+              {extra}
+            </span>
+          )}
+        </span>
+        <time className="k-move-time" data-slot="move-time" dateTime={stamp}>
+          {time}
+        </time>
+      </>
+    )
+    const aria = [
+      row.unread ? labels.unread : undefined,
+      labels.row(time, item.name, type, main.text),
+      extra ?? undefined,
+      hint ?? times,
+    ]
+      .filter(Boolean)
+      .join(' ')
+    return (
+      <li
+        key={row.key}
+        className="k-move-item"
+        data-slot="move-row"
+        data-id={item.id}
+        data-type={item.type}
+        data-count={count > 1 ? count : undefined}
+        data-unread={row.unread || undefined}
+        data-fresh={fresh.has(item.id) || undefined}
+        data-selected={linked || undefined}
+      >
+        {onSelect ? (
+          <button
+            type="button"
+            className="k-move-row"
+            aria-label={aria}
+            aria-pressed={selectedId === null ? undefined : linked}
+            title={hint}
+            onClick={() => onSelect(item, row)}
+          >
+            {cells}
+          </button>
+        ) : (
+          <div className="k-move-row" title={hint}>
+            {cells}
+          </div>
+        )}
+      </li>
+    )
+  }
+
+  const list = (at: number | undefined) => (
+    <ul className="k-move-list" style={height === 'fill' ? undefined : { maxHeight: height }} data-slot="move-list">
+      {rows.map((row) => renderRow(row, at))}
+    </ul>
+  )
+
   return (
     <section
       className={cn('k-move', className)}
       data-slot="move-feed"
       data-framed={framed ? undefined : 'false'}
+      data-height={height === 'fill' ? 'fill' : undefined}
       aria-label={labels.region}
     >
       <header className="k-move-head">
-        <div className="k-move-chips" role="group" aria-label={labels.filter} data-slot="move-filter">
-          <button
-            type="button"
-            className="k-move-chip k-press-flat"
-            aria-pressed={selected.length === 0}
-            onClick={() => toggle(null)}
-          >
-            {labels.all}
-          </button>
-          {chips.map(({ type, count }) => (
+        {/* 总条数写在筛选前面：宽时用 order 排到最右；窄格里它浮在右上角，胶囊绕着它折行（不单独占一行，也不让每行都短一截）。 */}
+        <span className="k-move-summary" data-slot="move-summary">
+          {labels.summary(filtered.length)}
+        </span>
+        <div
+          ref={scroller}
+          className="k-move-filter"
+          data-fade-start={edges.start || undefined}
+          data-fade-end={edges.end || undefined}
+        >
+          <div ref={strip} className="k-move-chips" role="group" aria-label={labels.filter} data-slot="move-filter">
             <button
-              key={type}
               type="button"
               className="k-move-chip k-press-flat"
-              data-type={type}
-              data-tone={moveTone(type, types)}
-              aria-pressed={selected.includes(type)}
-              onClick={() => toggle(type)}
+              aria-pressed={selected.length === 0}
+              onClick={() => toggle(null)}
             >
-              {labels.typeChip(labelOf(type), count)}
+              {labels.all}
             </button>
-          ))}
+            {chips.map(({ type, count }) => (
+              <button
+                key={type}
+                type="button"
+                className="k-move-chip k-press-flat"
+                data-type={type}
+                data-tone={moveTone(type, types)}
+                aria-pressed={selected.includes(type)}
+                onClick={() => toggle(type)}
+              >
+                {labels.typeChip(labelOf(type), count)}
+              </button>
+            ))}
+          </div>
         </div>
         {hasCurrent && (
           <span className="k-move-only" data-slot="move-only-current">
@@ -191,64 +379,15 @@ export function MoveFeed({
             <label htmlFor={checkId}>{labels.onlyCurrent}</label>
           </span>
         )}
-        <span className="k-move-summary" data-slot="move-summary">
-          {labels.summary(filterMoves(scoped, selected).length)}
-        </span>
       </header>
-      {shown.length === 0 ? (
+      {rows.length === 0 ? (
         <p className="k-move-empty" role="status">
           {labels.empty}
         </p>
+      ) : relative && now === undefined ? (
+        <Ticking>{list}</Ticking>
       ) : (
-        <ul className="k-move-list" style={{ maxHeight: height }} data-slot="move-list">
-          {shown.map((item) => {
-            const tone = moveTone(item.type, types)
-            const value = moveValue(item)
-            const time = clockText(item.time)
-            const type = labelOf(item.type)
-            const cells = (
-              <>
-                <span className="k-move-time">{time}</span>
-                <span className="k-move-name">
-                  {item.name}
-                  {item.code && <span className="k-move-code">{item.code}</span>}
-                </span>
-                <span className="k-move-type" data-slot="move-type" data-tone={tone}>
-                  {type}
-                </span>
-                <span className="k-move-value" data-slot="move-value" data-direction={value.direction}>
-                  {value.text}
-                </span>
-              </>
-            )
-            const aria = labels.row(time, item.name, type, value.text)
-            return (
-              <li
-                key={item.id}
-                className="k-move-item"
-                data-slot="move-row"
-                data-id={item.id}
-                data-type={item.type}
-                data-fresh={fresh.has(item.id) || undefined}
-                data-selected={selectedId === item.id || undefined}
-              >
-                {onSelect ? (
-                  <button
-                    type="button"
-                    className="k-move-row"
-                    aria-label={aria}
-                    aria-pressed={selectedId === null ? undefined : selectedId === item.id}
-                    onClick={() => onSelect(item)}
-                  >
-                    {cells}
-                  </button>
-                ) : (
-                  <div className="k-move-row">{cells}</div>
-                )}
-              </li>
-            )
-          })}
-        </ul>
+        list(now)
       )}
     </section>
   )
