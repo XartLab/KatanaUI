@@ -272,7 +272,8 @@ export function TradingDatePickerDemo() {
         示例日历：周末与 10 月 1–8 日休市（编的，不是交易所日历）。休市的日子灰着点不了；两侧按钮跳到上一个 /
         下一个交易日； 能选的范围是 2026-01-05 到 2026-11-27。
       </p>
-      <Row>
+      {/* 一页有好几个日历（下面还有事件点那一行），e2e 按这个 testid 收到这一个示例上。 */}
+      <div className="gal-row" data-testid="trading-date-main">
         <TradingDatePicker
           value={date}
           onValueChange={setDate}
@@ -281,7 +282,7 @@ export function TradingDatePickerDemo() {
           max="2026-11-27"
         />
         <span data-testid="trading-date-picked">已选：{date ?? '—'}</span>
-      </Row>
+      </div>
       <TradingEventsRow />
     </>
   )
