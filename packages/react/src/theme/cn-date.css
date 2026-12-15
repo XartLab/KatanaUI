@@ -39,7 +39,8 @@
   white-space: nowrap;
 }
 .k-tdp-pick:disabled {
-  color: var(--ink-300);
+  /* 「无可选交易日」要读得出来：次级前景，不用更淡的 tertiary（日历里不可选的格用它）。 */
+  color: var(--k-content-secondary-foreground);
   cursor: default;
 }
 .k-tdp-step:hover:not(:disabled),
@@ -57,7 +58,7 @@
   outline-offset: -2px;
 }
 .k-tdp:is([data-closed], [data-outside]) .k-tdp-value {
-  color: var(--ink-300);
+  color: var(--k-content-secondary-foreground);
   text-decoration: line-through;
 }
 .k-tdp-pop .k-cal-cell[data-unavailable] {
