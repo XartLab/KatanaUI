@@ -1908,6 +1908,19 @@
       ]
     },
     {
+      "name": "use-overflow-edges",
+      "type": "registry:lib",
+      "title": "Use Overflow Edges",
+      "description": "横向滚动条哪一侧还有被截的内容（#468，搬自 KATANAview #2849）：滚动、容器或内容变宽窄时重算，给被截的那一侧加渐隐；判定是纯函数 overflowEdges，一像素余量。",
+      "files": [
+        {
+          "path": "src/lib/use-overflow-edges.ts",
+          "type": "registry:lib",
+          "target": "~/src/katana/ui/lib/use-overflow-edges.ts"
+        }
+      ]
+    },
+    {
       "name": "use-persisted-state",
       "type": "registry:lib",
       "title": "Use Persisted State",
@@ -4526,7 +4539,7 @@
       "name": "tag",
       "type": "registry:component",
       "title": "Tag",
-      "description": "小标签的底座：语气（Severity：neutral、ok、warn、danger）× 尺寸（sm、md）× 填充或描边。BadgeGroup 的上标徽标、EstimateBadge 的估算标记都是它；颜色只读 --k-status-*。",
+      "description": "小标签的底座：语气 × 尺寸（sm、md）× 填充或描边。语气分两类：状态（Severity 的 neutral、ok、warn、danger，加 info）读 --k-status-*；涨跌（up、down，#468）读 --k-tone-*，跟最近的 data-updown 换红涨绿跌或绿涨红跌。可选 maxWidth：超出截断加省略号，全名进 title。BadgeGroup 的上标徽标、EstimateBadge 的估算标记、MoveFeed 的类型徽记都是它。",
       "registryDependencies": [
         "@katana/cn",
         "@katana/severity"
@@ -10327,6 +10340,7 @@
       "title": "Cn Labels",
       "description": "A 股件包的第 0 层（纯函数，不带 React）：formatCnAmount 把金额写成万 / 亿；时段轴认 09:15–09:25 竞价、09:30–11:30、13:00–15:00，午休与 09:25–09:30 不占宽度；cnLabelsZh 是随包的简体中文默认文案，可以整份换；取不到的数写「—」并可带原因（readCnValue）。不带数据源与交易日历数据。DataGrid 的列类型 cnAmount 用 formatCnAmount 写金额（靠右、按数排序；format.cnAmount.signed 为真时正数涨色、负数跌色，用于净流入）。",
       "registryDependencies": [
+        "@katana/cn-move-feed-model",
         "@katana/cn-seat-model",
         "@katana/cn-session",
         "@katana/cn-threshold-gap-model"
@@ -10503,7 +10517,7 @@
       "name": "cn-move-feed-model",
       "type": "registry:lib",
       "title": "Cn Move Feed Model",
-      "description": "盘口异动的流：一行一条，时间 · 名称（带代码）· 类型胶囊 · 数值；按时间从新到旧排，新来的从顶上进（淡入一下，reduced-motion 时不播）。类型胶囊按涨 / 跌 / 量 / 板着色（涨跌读 --pnl-up / --pnl-down 跟 data-updown，量是中性强调，板是警示色），顶上一排类型多选筛（点一个只看它、再点取消，一个都没选是全部，带条数）。点行触发 onSelect 联动个股页，selectedId 标出联动的那一行。随包认识十三种类型（火箭发射、封涨停板、大笔卖出、5 分钟涨幅 / 跌幅…），也可以传自己的类型表。加密市场的用法（#245，照 OKX 的「市场异动」）：条目的 symbol 写币对，传 currentSymbol 就多一个「只看当前品种」开关（onlyCurrent 受控或 defaultOnlyCurrent 不受控），类型文字走 labels.types（「5 分钟涨幅」「15 分钟跌幅」…，没有的窗口用 types 自定）。条目由调用方给。与 NewsFeed（新闻阅读器）、EventTimeline（公司事件）不同。",
+      "description": "盘口异动与监控通知的流：一行一条，类型徽记 · 名称（未读点、代码、×N）· 主值 · 附值 · 时间；按时间从新到旧排，新来的那一行底色闪一下（--dur-flash，减少动态效果时不闪）。类型徽记是 Tag：涨跌类读 --k-tone-*（跟 data-updown 换红绿），量是中性，板是 warn，告警（priceAlert）是 info、不染涨跌。方向色只给主值（涨跌幅，或告警的条件），附值（价格、告警的成交价）不上色。顶上一排类型多选筛（带事件数），放不下时横着滚、被截一侧渐隐，窄格里折行。#468（搬自 KATANAview #2849 看板「监控通知」）：merge 同品种同类型合成一行写 ×N、悬停看起止与次数；timeFormat=\"relative\" 写「刚刚 / N 分钟前 / N 小时前」、悬停看钟点；item.unread 画未读点、名称加粗；height=\"fill\" 撑满定高的格子；按内容宽分三档（<420px 收附值，<300px 折两行、收代码）。点行触发 onSelect（联动、标已读由调用方做）。加密市场：条目的 symbol 写币对，传 currentSymbol 多一个「只看当前品种」开关。条目由调用方给，文字走 labels。与 NewsFeed（新闻阅读器）、EventTimeline（公司事件）不同。",
       "registryDependencies": [
         "@katana/cn-format",
         "@katana/cn-session",
@@ -10521,12 +10535,15 @@
       "name": "cn-move-feed",
       "type": "registry:component",
       "title": "Cn Move Feed",
-      "description": "盘口异动的流：一行一条，时间 · 名称（带代码）· 类型胶囊 · 数值；按时间从新到旧排，新来的从顶上进（淡入一下，reduced-motion 时不播）。类型胶囊按涨 / 跌 / 量 / 板着色（涨跌读 --pnl-up / --pnl-down 跟 data-updown，量是中性强调，板是警示色），顶上一排类型多选筛（点一个只看它、再点取消，一个都没选是全部，带条数）。点行触发 onSelect 联动个股页，selectedId 标出联动的那一行。随包认识十三种类型（火箭发射、封涨停板、大笔卖出、5 分钟涨幅 / 跌幅…），也可以传自己的类型表。加密市场的用法（#245，照 OKX 的「市场异动」）：条目的 symbol 写币对，传 currentSymbol 就多一个「只看当前品种」开关（onlyCurrent 受控或 defaultOnlyCurrent 不受控），类型文字走 labels.types（「5 分钟涨幅」「15 分钟跌幅」…，没有的窗口用 types 自定）。条目由调用方给。与 NewsFeed（新闻阅读器）、EventTimeline（公司事件）不同。",
+      "description": "盘口异动与监控通知的流：一行一条，类型徽记 · 名称（未读点、代码、×N）· 主值 · 附值 · 时间；按时间从新到旧排，新来的那一行底色闪一下（--dur-flash，减少动态效果时不闪）。类型徽记是 Tag：涨跌类读 --k-tone-*（跟 data-updown 换红绿），量是中性，板是 warn，告警（priceAlert）是 info、不染涨跌。方向色只给主值（涨跌幅，或告警的条件），附值（价格、告警的成交价）不上色。顶上一排类型多选筛（带事件数），放不下时横着滚、被截一侧渐隐，窄格里折行。#468（搬自 KATANAview #2849 看板「监控通知」）：merge 同品种同类型合成一行写 ×N、悬停看起止与次数；timeFormat=\"relative\" 写「刚刚 / N 分钟前 / N 小时前」、悬停看钟点；item.unread 画未读点、名称加粗；height=\"fill\" 撑满定高的格子；按内容宽分三档（<420px 收附值，<300px 折两行、收代码）。点行触发 onSelect（联动、标已读由调用方做）。加密市场：条目的 symbol 写币对，传 currentSymbol 多一个「只看当前品种」开关。条目由调用方给，文字走 labels。与 NewsFeed（新闻阅读器）、EventTimeline（公司事件）不同。",
       "registryDependencies": [
         "@katana/checkbox",
         "@katana/cn",
         "@katana/cn-labels",
-        "@katana/cn-move-feed-model"
+        "@katana/cn-move-feed-model",
+        "@katana/tag",
+        "@katana/use-now",
+        "@katana/use-overflow-edges"
       ],
       "files": [
         {

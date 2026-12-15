@@ -46,6 +46,7 @@ Never import from `src/` or `lib/` paths inside the package.
 - **Numbers are numbers.** Prices, changes and quantities are `number` (some grid columns also accept decimal strings). Format with `formatPrice(value, { precision })` or `{ tick }` — pass the instrument's tick (A-shares 0.01, crypto 1e-8) instead of hard-coding decimals.
 - **Percentages are in percent units.** `changePct: 1.5` means 1.5 %, not 0.015.
 - **Up/down colour follows the theme**, not a hard-coded red or green. Read `--k-tone-up-foreground` / `--k-tone-down-foreground` if you draw your own.
+- **Direction marks vs status marks.** A badge that says which way something moved (limit-up, dive) is `<Tag tone="up" | "down">` and follows `data-updown`; an alert or note is a status tone (`info`, `warn`), never up/down. Give `maxWidth` when the text comes from translations: `<Tag tone="info" maxWidth="7em">{t('priceAlert')}</Tag>`.
 
 ## Themes, density, emphasis
 
@@ -105,6 +106,32 @@ set({ symbol: 'ETHUSDT' })
 ```
 
 Subscribe only to the fields you use — the crosshair changes on every pointer move. Pass `null` as the group to unlink. Charts take a `linkGroup` prop and join on their own.
+
+## Event feeds
+
+`MoveFeed` (from `@katana-ui/react/cn`) lists intraday moves and alerts, newest first. You push the items; it never fetches or polls. For a dashboard tile:
+
+```tsx
+import { MoveFeed, cnLabelsZh, type MoveItem } from '@katana-ui/react/cn'
+
+const items: MoveItem[] = [
+  { id: 'e1', time: '09:55:03', at: 1765763703000, name: '示例甲', code: '605990', type: 'sealUp', value: 9.98, price: 10.99, unread: true },
+  { id: 'e2', time: '09:58:00', at: 1765763880000, name: '示例丙', type: 'priceAlert', detail: '上穿 12.30', direction: 'up', price: 12.31 },
+]
+
+<MoveFeed
+  items={items}
+  merge
+  timeFormat="relative"
+  height="fill"
+  labels={{ ...cnLabelsZh.moveFeed, extra: (price, item) => (item.type === 'priceAlert' ? `成交 ${price}` : price) }}
+  onSelect={(item, row) => markRead(row.ids)}
+/>
+```
+
+- `merge` folds the same symbol and type into one row with ×N. `onSelect` gets the whole row; mark all of `row.ids` read yourself.
+- `value` (or `detail` + `direction`) is the main figure and the only coloured one; `price` is the secondary figure, hidden under 420 px.
+- Put it in a sized block or grid cell: it switches layout by its own width (under 300 px it folds each row onto two lines).
 
 ## Charts
 

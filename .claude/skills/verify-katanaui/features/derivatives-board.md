@@ -12,7 +12,7 @@
 - `empty-card` 第二块里没给数据、给了空序列、全是缺失值的卡，各写「暂无数据」，其余卡照画。
 - `single-card` 第三块是单独的一张多空账户比卡（周期默认 1 小时）。
 - `move-only-current` 异动页（`#/move-feed`）加密例子：顶栏有「当前币对」勾选；勾上只列当前品种的行，总条数跟着变；切「当前品种」按钮，筛选对象跟着换。
-- `move-types` 同一例子里类型胶囊写「5 分钟涨幅」「5 分钟跌幅」「15 分钟涨幅」，涨的读涨色、跌的读跌色。
+- `move-types` 同一例子里类型徽记（#468 起是 Tag）写「5 分钟涨幅」「5 分钟跌幅」「15 分钟涨幅」，涨的读涨色、跌的读跌色。
 
 ## How to get to it (user POV)
 
@@ -32,7 +32,7 @@
 - **空态。** `[data-testid="derivatives-sparse"]` 里三张卡：持仓量及成交量（空序列）和合约基差（全是缺失值）各有 `[data-slot="derivatives-empty"]`，写「暂无数据」；资金费率那张有图。
 - **单卡。** `[data-testid="derivatives-single"]` 里一张卡，「1 小时」是按下的。
 - **只看当前品种。** 在 `#/move-feed` 的加密例子里：默认有 7 行，勾「当前币对」后只剩 BTC-USDT 的 3 行，`[data-slot="move-summary"]` 写「共 3 条」；点「ETH-USDT-SWAP」按钮后变成 ETH 的 2 行、「共 2 条」；取消勾选回到 7 行。
-- **类型文字。** 同一例子里行的类型胶囊有「5 分钟涨幅」「5 分钟跌幅」「15 分钟涨幅」。
+- **类型文字。** 同一例子里行的类型徽记（`[data-slot="move-type"]`）有「5 分钟涨幅」「5 分钟跌幅」「15 分钟涨幅」。
 - **证据。** 手走时每步截图，勾选与扫读两步还要贴 ARIA 快照；组件级的像素由 `browser/derivatives.browser.test.tsx`（pixelgate 基线）守着。
 
 ## Gotchas

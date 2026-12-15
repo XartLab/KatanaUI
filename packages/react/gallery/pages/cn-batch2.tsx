@@ -22,6 +22,7 @@ import {
   type SeatTagTable,
 } from '../../src/cn/index.ts'
 import { Row } from './parts.tsx'
+import { MoveFeedWorstCase } from '../usage/MoveFeedWorstCase.tsx'
 import { TradingEventsRow } from './research-calendar.tsx'
 
 // A 股件包第 2 批（#110）的文档页演示。所有数据都是示例（页上写明）：席位、股票、价格、金额都是编的，不是行情。
@@ -477,6 +478,119 @@ const COIN_LABELS: MoveFeedLabels = {
   onlyCurrent: '当前币对',
 }
 
+// 看板「监控通知」的用法（#468，搬自 KATANAview #2849）：合并计次、相对时间、未读点、撑满高度、按宽度分档。
+// 「现在」定在 10:11（演示不走钟，截图稳定）；股票、价格、告警都是编的。
+const MONITOR_NOW = Date.UTC(2026, 11, 15, 2, 11)
+const mon = (id: string, time: string, rest: Omit<MoveItem, 'id' | 'time' | 'at'>): MoveItem => {
+  const [h, m, sec] = time.split(':').map(Number) as [number, number, number]
+  return { id, time, at: Date.UTC(2026, 11, 15, h - 8, m, sec), ...rest }
+}
+const MONITOR: readonly MoveItem[] = [
+  mon('p1', '09:40:12', { name: '示例甲', code: '605990', type: 'sealUp', value: 10.0, price: 11.0 }),
+  mon('p2', '09:55:03', { name: '示例甲', code: '605990', type: 'sealUp', value: 9.98, price: 10.99, unread: true }),
+  mon('p3', '10:02:41', { name: '示例甲', code: '605990', type: 'openUp', value: 8.7, price: 10.88, unread: true }),
+  mon('p4', '10:10:30', { name: '示例甲', code: '605990', type: 'resealed', value: 9.99, price: 10.99, unread: true }),
+  mon('p5', '09:35:20', { name: '示例乙', code: '309790', type: 'rocket', value: 6.5, price: 23.41 }),
+  mon('p6', '09:58:00', {
+    name: '示例丙',
+    type: 'priceAlert',
+    detail: '上穿 12.30',
+    direction: 'up',
+    price: 12.31,
+    unread: true,
+  }),
+  mon('p7', '10:06:15', { name: '示例板块', code: 'BK0475', type: 'sectorSurge', value: 3.42 }),
+  mon('p8', '08:58:02', { name: '示例丁', code: '600104', type: 'dive', value: -4.6, price: 7.12 }),
+]
+const MONITOR_LABELS: MoveFeedLabels = {
+  ...cnLabelsZh.moveFeed,
+  region: '监控通知',
+  extra: (price, item) => (item.type === 'priceAlert' ? `成交 ${price}` : price),
+}
+const WIDTHS = [
+  { id: 'wide', label: '宽 640', width: 640 },
+  { id: 'mid', label: '中 380', width: 380 },
+  { id: 'narrow', label: '窄 280', width: 280 },
+] as const
+
+function MonitorFeedDemo() {
+  const [items, setItems] = useState<readonly MoveItem[]>(MONITOR)
+  const [width, setWidth] = useState(640)
+  const [updown, setUpdown] = useState<'intl' | 'cn'>('cn')
+  const [merge, setMerge] = useState(true)
+  const [relative, setRelative] = useState(true)
+  const [picked, setPicked] = useState<string | null>(null)
+  // 再来一次「示例乙 火箭发射」：合并时那一行 ×N 加一、移到顶上并闪一下。
+  const repeat = () =>
+    setItems((current) => [
+      ...current,
+      { ...MONITOR[4]!, id: `p5-${current.length}`, time: '10:11:00', at: MONITOR_NOW, unread: true, value: 7.1 },
+    ])
+  return (
+    <>
+      <Row>
+        {WIDTHS.map((option) => (
+          <Button
+            key={option.id}
+            size="sm"
+            variant={width === option.width ? 'primary' : 'default'}
+            aria-pressed={width === option.width}
+            data-testid={`monitor-width-${option.id}`}
+            onClick={() => setWidth(option.width)}
+          >
+            {option.label}
+          </Button>
+        ))}
+        <Button
+          size="sm"
+          aria-pressed={updown === 'cn'}
+          data-testid="monitor-updown"
+          onClick={() => setUpdown((now) => (now === 'cn' ? 'intl' : 'cn'))}
+        >
+          {updown === 'cn' ? '红涨绿跌' : '绿涨红跌'}
+        </Button>
+        <Button size="sm" aria-pressed={merge} data-testid="monitor-merge" onClick={() => setMerge((on) => !on)}>
+          合并计次{merge ? '：开' : '：关'}
+        </Button>
+        <Button
+          size="sm"
+          aria-pressed={relative}
+          data-testid="monitor-relative"
+          onClick={() => setRelative((on) => !on)}
+        >
+          {relative ? '相对时间' : '钟点'}
+        </Button>
+        <Button size="sm" data-testid="monitor-repeat" onClick={repeat}>
+          示例乙再来一次
+        </Button>
+        <span data-testid="monitor-picked">联动：{picked ?? '—'}</span>
+      </Row>
+      <div
+        data-testid="move-feed-monitor"
+        data-updown={updown}
+        style={{ width, height: 300, resize: 'horizontal', overflow: 'hidden', maxWidth: '100%' }}
+      >
+        <MoveFeed
+          items={items}
+          merge={merge}
+          timeFormat={relative ? 'relative' : 'clock'}
+          now={MONITOR_NOW}
+          height="fill"
+          labels={MONITOR_LABELS}
+          selectedId={items.find((item) => item.name === picked)?.id ?? null}
+          onSelect={(item, row) => {
+            setPicked(item.name)
+            // 点行标已读：合并行里的几条一起标（row.ids）。件只负责画，已读状态在调用方。
+            setItems((current) =>
+              current.map((entry) => (row.ids.includes(entry.id) ? { ...entry, unread: false } : entry)),
+            )
+          }}
+        />
+      </div>
+    </>
+  )
+}
+
 export function MoveFeedDemo() {
   const [symbol, setSymbol] = useState('BTC-USDT-SWAP')
   const [items, setItems] = useState<readonly MoveItem[]>(MOVES)
@@ -525,6 +639,20 @@ export function MoveFeedDemo() {
       </Row>
       <div className="gal-wide" data-testid="move-feed-crypto" style={{ maxWidth: 560 }}>
         <MoveFeed items={COIN_MOVES} types={COIN_TYPES} currentSymbol={symbol} labels={COIN_LABELS} />
+      </div>
+      <p className="gal-note">
+        看板「监控通知」（#468，搬自 KATANAview #2849）：merge 把同一只票同一类事件合成一行写 ×N（悬停看起止与次数），
+        timeFormat=&quot;relative&quot; 写「刚刚 / N
+        分钟前」（悬停看钟点），未读行有点、名称加粗（点行标已读由调用方做），height=&quot;fill&quot; 撑满定高的格子。
+        切宽度看三档：不到 420px 收起价格，不到 300px 折成两行、收起代码、筛选折行；框右下角也能拖。「现在」定在 10:11。
+      </p>
+      <MonitorFeedDemo />
+      <p className="gal-note">
+        最坏情况（break-ui）：超长简称、*ST / N / C 前缀、同一只票同一类 999 次、零与缺值、±10% / ±20% / ±30%、8
+        位小数的币价、 英文长类型名（右边 280px 那份用英文文案）、空列表、一万条（只画 limit 行）。数据都是编的。
+      </p>
+      <div style={{ overflowX: 'auto' }}>
+        <MoveFeedWorstCase />
       </div>
     </>
   )

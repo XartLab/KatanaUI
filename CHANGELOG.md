@@ -9,6 +9,16 @@
 
 ### Added
 
+- **`MoveFeed` 能当看板的监控格用（#468，从 KATANAview 的「监控通知」格搬回）。** 都是可选项，不传时只有样子变（见 Changed）：
+  - `merge`：同一品种同一类型合成一行，名称后写 ×N，行上是最近一次的数值与时刻，悬停写「几点起，最近一次几点，共 N 次」（`labels.merged`）。
+  - `timeFormat="relative"`：时间写「刚刚 / N 分钟前 / N 小时前」（`labels.ago`，条目要给 `at` 毫秒），悬停看钟点；`now` 不给时件自己每 15 秒读一次钟。
+  - `MoveItem.unread`：未读点（读屏名 `labels.unread`）与加粗的名称；`onSelect(item, row)` 多给整行，`row.ids` 是合进来的全部 id，拿去标已读。
+  - `height="fill"`：撑满定高的格子。按宽度自动分档：不到 420px 收起价格，不到 300px 折成两行、收起代码、筛选折行。
+  - 主值与附值分开：`MoveItem.price` 是附值（不上色，可用 `labels.extra` 加「成交」这类字），`detail` + `direction` 让主值写字（告警的条件）。
+  - 新的随包类型 `resealed`（回封）、`sectorSurge`（板块异动）、`priceAlert`（价格告警，info 色，不染涨跌）；纯函数 `mergeMoves`、`ageOf`、`moveMain`、`movePrice`、`moveMoment`、`moveSubject`。
+- **`Tag` 加涨跌语气与最大宽度。** `tone="up" | "down"` 读涨跌色、跟最近的 `data-updown` 换红涨绿跌或绿涨红跌；`tone="info"` 给告警这类不是方向的标记；`maxWidth` 超出截断加省略号，纯文本的全名进 `title`。导出类型 `TagTone`。
+- **Breaking**　`MoveTone` 多了 `'alert'`：对它做穷举映射的代码要补一项。
+
 - **A 股选股。** `MiniKline` 与 `MiniKCardGrid` 共用 MA5/10/20、成交量柱和命中日标记。`FormulaPanel` 支持按组和名称搜索，`FormulaConditions` 可单独展示实际值、比较符、阈值和通过、失败、缺数三种结果。
 - **A 股复盘。** `LimitUpSealChart` 逐股展示折叠午休的封板时段。`ThemeCard` 可传首板与炸板家数，悬停或聚焦成员可读详情。`TurnoverForecast` 可传 `series` 拖动回看预测与昨日基准，省略时沿用原外推算法。
 - **梯队与跌停状态。** `LimitLadder` 的 `history.firstBoard` 传首板家数，`history.completeness` 传 0–1 比例。`direction="down"` 配 `DownLadderLabels` 展示连跌层级和 `ladderDownSummary` 汇总。`LimitStatus` 支持连续跌停、翘板和止跌。
@@ -33,6 +43,7 @@
 
 ### Changed
 
+- **`MoveFeed` 的行换了排法。** 原来是「时间 · 名称 · 类型胶囊 · 数值」，现在是「类型徽记（`Tag`）· 名称 · 主值 · 附值 · 时间」，五列在所有行上对齐；类型胶囊换成 `Tag`（量是 neutral、板是 warn），新行进来只闪一下底色，不再淡入下滑。`MoveFeed` 的宽度跟父级，别放进收缩到内容的 inline-flex。不用改调用。
 - **`MarketPulse` 的表盘画三段。** 原来只画上涨一段，现在上涨、平盘、下跌铺满半圆（就是 `BreadthDial`），中间照旧写上涨占比；读屏名多了三个家数（`PulseLabels` 新加可选的 `breadthAria`，不给用 `shareAria`）。不用改调用。
 - **`DataGrid` 的 `auctionStep` 列与 `AuctionStepSpark` 按像素采样逐笔数据。** 两百个点的竞价在 64px 里不再挤成一团：每个像素留首、最低、最高、末四个点，起点、终点与极值都在。不用改调用。
 

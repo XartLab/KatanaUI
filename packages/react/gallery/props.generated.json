@@ -43925,6 +43925,11 @@
       "source": "src/lib/motion-preference.tsx",
       "props": []
     },
+    "MoveAge": {
+      "kind": "type",
+      "source": "src/cn/move-feed-model.ts",
+      "props": []
+    },
     "MoveFeed": {
       "kind": "component",
       "source": "src/cn/move-feed.tsx",
@@ -43933,7 +43938,7 @@
           "name": "items",
           "type": "readonly MoveItem[]",
           "required": true,
-          "description": "The moves, in any order; the feed sorts them newest first and animates rows that were not there on the last render."
+          "description": "The moves, in any order; the feed sorts them newest first and flashes rows whose latest move was not there on the last render."
         },
         {
           "name": "types",
@@ -43987,16 +43992,36 @@
         },
         {
           "name": "onSelect",
-          "type": "(item: MoveItem) => void",
+          "type": "(item: MoveItem, row: MoveRow) => void",
           "required": false,
-          "description": "Called when a row is picked; without it the rows are plain."
+          "description": "Called when a row is picked, with the row's latest move and the row (all merged ids, to mark them read); without it the rows are plain."
         },
         {
           "name": "selectedId",
           "type": "string | null",
           "required": false,
           "default": "null",
-          "description": "The id of the row currently linked elsewhere (highlighted)."
+          "description": "The id of the move currently linked elsewhere; the row holding it is highlighted (any of its merged ids matches)."
+        },
+        {
+          "name": "merge",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Merge moves of the same symbol and type into one row that shows the latest one and ×N; off by default."
+        },
+        {
+          "name": "timeFormat",
+          "type": "'clock' | 'relative'",
+          "required": false,
+          "default": "'clock'",
+          "description": "`clock` writes HH:MM:SS (default); `relative` writes 刚刚 / N 分钟前 / N 小时前 from `item.at` (needs `labels.ago`), with the clock time on hover."
+        },
+        {
+          "name": "now",
+          "type": "number",
+          "required": false,
+          "description": "\"Now\" (epoch ms) for relative time."
         },
         {
           "name": "limit",
@@ -44007,10 +44032,10 @@
         },
         {
           "name": "height",
-          "type": "number",
+          "type": "number | 'fill'",
           "required": false,
           "default": "320",
-          "description": "Height of the scrolling list in px; 320 by default."
+          "description": "Height of the scrolling list in px (default 320), or 'fill' to take the height of the container (give it a definite height)."
         },
         {
           "name": "framed",
@@ -44090,13 +44115,43 @@
           "name": "row",
           "type": "(time: string, name: string, type: string, value: string) => string",
           "required": true,
-          "description": "一行的读屏名，例「09:31:05 机器人 火箭发射 +3.2%」。"
+          "description": "一行的读屏名，例「09:31:05 机器人 火箭发射 +3.2%」。附值、次数、未读由件接在后面（下面几项）。"
         },
         {
           "name": "unavailable",
           "type": "string",
           "required": true,
           "description": ""
+        },
+        {
+          "name": "ago",
+          "type": "{ now: string; minutes: (count: number) => string; hours: (count: number) => string }",
+          "required": false,
+          "description": "相对时间（timeFormat=\"relative\"，#468）：刚刚、N 分钟前、N 小时前。缺省时照旧写钟点。"
+        },
+        {
+          "name": "merged",
+          "type": "(first: string, last: string, count: number) => string",
+          "required": false,
+          "description": "合并行（merge，#468）的悬停提示，例「09:31:05 起，最近一次 10:02:11，共 3 次」；钟点已写成 HH:MM:SS。"
+        },
+        {
+          "name": "times",
+          "type": "(count: number) => string",
+          "required": false,
+          "description": "合并次数的读屏字，例「共 3 次」；行上写 ×3。缺省读「×3」。"
+        },
+        {
+          "name": "unread",
+          "type": "string",
+          "required": false,
+          "description": "未读点（#468）的读屏名，例「未读」；缺省时点照画，读屏不读它。"
+        },
+        {
+          "name": "extra",
+          "type": "(price: string, item: MoveItem) => string",
+          "required": false,
+          "description": "附值（价格）的写法，例告警写「成交 12.30」；price 已按千分位、两到八位小数写好。缺省原样写。"
         }
       ]
     },
@@ -44108,7 +44163,7 @@
           "name": "items",
           "type": "readonly MoveItem[]",
           "required": true,
-          "description": "The moves, in any order; the feed sorts them newest first and animates rows that were not there on the last render."
+          "description": "The moves, in any order; the feed sorts them newest first and flashes rows whose latest move was not there on the last render."
         },
         {
           "name": "types",
@@ -44160,15 +44215,33 @@
         },
         {
           "name": "onSelect",
-          "type": "(item: MoveItem) => void",
+          "type": "(item: MoveItem, row: MoveRow) => void",
           "required": false,
-          "description": "Called when a row is picked; without it the rows are plain."
+          "description": "Called when a row is picked, with the row's latest move and the row (all merged ids, to mark them read); without it the rows are plain."
         },
         {
           "name": "selectedId",
           "type": "string | null",
           "required": false,
-          "description": "The id of the row currently linked elsewhere (highlighted)."
+          "description": "The id of the move currently linked elsewhere; the row holding it is highlighted (any of its merged ids matches)."
+        },
+        {
+          "name": "merge",
+          "type": "boolean",
+          "required": false,
+          "description": "Merge moves of the same symbol and type into one row that shows the latest one and ×N; off by default."
+        },
+        {
+          "name": "timeFormat",
+          "type": "'clock' | 'relative'",
+          "required": false,
+          "description": "`clock` writes HH:MM:SS (default); `relative` writes 刚刚 / N 分钟前 / N 小时前 from `item.at` (needs `labels.ago`), with the clock time on hover."
+        },
+        {
+          "name": "now",
+          "type": "number",
+          "required": false,
+          "description": "\"Now\" (epoch ms) for relative time."
         },
         {
           "name": "limit",
@@ -44178,9 +44251,9 @@
         },
         {
           "name": "height",
-          "type": "number",
+          "type": "number | 'fill'",
           "required": false,
-          "description": "Height of the scrolling list in px; 320 by default."
+          "description": "Height of the scrolling list in px (default 320), or 'fill' to take the height of the container (give it a definite height)."
         },
         {
           "name": "framed",
@@ -44253,6 +44326,78 @@
           "type": "'percent' | 'amount' | 'price'",
           "required": false,
           "description": "How the figure is written: percent (signed, with direction colour), amount (wan / yi) or price; percent by default."
+        },
+        {
+          "name": "at",
+          "type": "number",
+          "required": false,
+          "description": "Epoch ms of the move."
+        },
+        {
+          "name": "detail",
+          "type": "string",
+          "required": false,
+          "description": "Main text in place of `value`, e.g."
+        },
+        {
+          "name": "direction",
+          "type": "'up' | 'down'",
+          "required": false,
+          "description": "Direction of `detail`; a numeric percent `value` takes its direction from its sign."
+        },
+        {
+          "name": "price",
+          "type": "number | null",
+          "required": false,
+          "description": "Secondary figure: the price (an alert's fill price)."
+        },
+        {
+          "name": "unread",
+          "type": "boolean",
+          "required": false,
+          "description": "Not read yet: the row gets a dot and a bold name."
+        }
+      ]
+    },
+    "MoveRow": {
+      "kind": "type",
+      "source": "src/cn/move-feed-model.ts",
+      "props": [
+        {
+          "name": "key",
+          "type": "string",
+          "required": true,
+          "description": "Stable key of the row: the item id, or `type|subject` when merged."
+        },
+        {
+          "name": "item",
+          "type": "MoveItem",
+          "required": true,
+          "description": "The latest move of the row; its value, price and time are shown."
+        },
+        {
+          "name": "first",
+          "type": "MoveItem",
+          "required": true,
+          "description": "The earliest move of the row (the same as `item` when count is 1)."
+        },
+        {
+          "name": "count",
+          "type": "number",
+          "required": true,
+          "description": "How many moves the row stands for."
+        },
+        {
+          "name": "ids",
+          "type": "readonly string[]",
+          "required": true,
+          "description": "Ids of all moves in the row, newest first."
+        },
+        {
+          "name": "unread",
+          "type": "boolean",
+          "required": true,
+          "description": "Any of them unread."
         }
       ]
     },
@@ -44281,7 +44426,7 @@
           "name": "tone",
           "type": "MoveTone",
           "required": true,
-          "description": "Up, down, volume or board."
+          "description": "Up, down, volume, board or alert."
         }
       ]
     },
@@ -75535,10 +75680,10 @@
       "props": [
         {
           "name": "tone",
-          "type": "Severity",
+          "type": "TagTone",
           "required": false,
           "default": "'neutral'",
-          "description": "Tone of the text, and of the fill or the edge: neutral (default), ok, warn or danger."
+          "description": "Tone of the text, and of the fill or the edge: neutral (default), ok, warn, danger, info, or the direction tones up and down."
         },
         {
           "name": "size",
@@ -75553,6 +75698,12 @@
           "required": false,
           "default": "false",
           "description": "Draw a 1px edge in the text color on a transparent fill instead of a tinted fill."
+        },
+        {
+          "name": "maxWidth",
+          "type": "number | string",
+          "required": false,
+          "description": "Widest the tag may get (px number or any CSS length, e.g."
         }
       ]
     },
@@ -76040,9 +76191,9 @@
       "props": [
         {
           "name": "tone",
-          "type": "Severity",
+          "type": "TagTone",
           "required": false,
-          "description": "Tone of the text, and of the fill or the edge: neutral (default), ok, warn or danger."
+          "description": "Tone of the text, and of the fill or the edge: neutral (default), ok, warn, danger, info, or the direction tones up and down."
         },
         {
           "name": "size",
@@ -76055,10 +76206,21 @@
           "type": "boolean",
           "required": false,
           "description": "Draw a 1px edge in the text color on a transparent fill instead of a tinted fill."
+        },
+        {
+          "name": "maxWidth",
+          "type": "number | string",
+          "required": false,
+          "description": "Widest the tag may get (px number or any CSS length, e.g."
         }
       ]
     },
     "TagSize": {
+      "kind": "type",
+      "source": "src/katana/tag.tsx",
+      "props": []
+    },
+    "TagTone": {
       "kind": "type",
       "source": "src/katana/tag.tsx",
       "props": []
@@ -86153,6 +86315,11 @@
       "source": "src/blocks/agent-drawer/agent-drawer-model.ts",
       "props": []
     },
+    "ageOf": {
+      "kind": "function",
+      "source": "src/cn/move-feed-model.ts",
+      "props": []
+    },
     "agentElapsed": {
       "kind": "function",
       "source": "src/blocks/agent-tree/agent-tree-model.ts",
@@ -88953,6 +89120,11 @@
       "source": "src/primitives/menu-parts.tsx",
       "props": []
     },
+    "mergeMoves": {
+      "kind": "function",
+      "source": "src/cn/move-feed-model.ts",
+      "props": []
+    },
     "mergeVisibleOrder": {
       "kind": "function",
       "source": "src/blocks/data-grid/row-order-model.ts",
@@ -88988,6 +89160,54 @@
       "source": "src/blocks/data-grid/layout-model.ts",
       "props": []
     },
+    "moveMain": {
+      "kind": "function",
+      "source": "src/cn/move-feed-model.ts",
+      "props": [
+        {
+          "name": "value",
+          "type": "number | null",
+          "required": false,
+          "description": "The figure; a dash when missing."
+        },
+        {
+          "name": "direction",
+          "type": "'up' | 'down'",
+          "required": false,
+          "description": "Direction of `detail`; a numeric percent `value` takes its direction from its sign."
+        },
+        {
+          "name": "unit",
+          "type": "'percent' | 'amount' | 'price'",
+          "required": false,
+          "description": "How the figure is written: percent (signed, with direction colour), amount (wan / yi) or price; percent by default."
+        },
+        {
+          "name": "detail",
+          "type": "string",
+          "required": false,
+          "description": "Main text in place of `value`, e.g."
+        }
+      ]
+    },
+    "moveMoment": {
+      "kind": "function",
+      "source": "src/cn/move-feed-model.ts",
+      "props": [
+        {
+          "name": "at",
+          "type": "number",
+          "required": false,
+          "description": "Epoch ms of the move."
+        },
+        {
+          "name": "time",
+          "type": "string",
+          "required": true,
+          "description": "Time of the move (\"09:31\" or \"09:31:05\"); one that cannot be read sinks to the bottom."
+        }
+      ]
+    },
     "moveNode": {
       "kind": "function",
       "source": "src/quant/flow-sankey-model.ts",
@@ -88996,6 +89216,11 @@
     "moveParam": {
       "kind": "function",
       "source": "src/quant/param-scatter-model.ts",
+      "props": []
+    },
+    "movePrice": {
+      "kind": "function",
+      "source": "src/cn/move-feed-model.ts",
       "props": []
     },
     "moveRows": {
@@ -89035,6 +89260,30 @@
       "kind": "function",
       "source": "src/blocks/flow-builder/flow-model.ts",
       "props": []
+    },
+    "moveSubject": {
+      "kind": "function",
+      "source": "src/cn/move-feed-model.ts",
+      "props": [
+        {
+          "name": "symbol",
+          "type": "string",
+          "required": false,
+          "description": "Symbol the row belongs to (`BTC-USDT-SWAP`), compared with `currentSymbol` when only the current symbol is shown."
+        },
+        {
+          "name": "code",
+          "type": "string",
+          "required": false,
+          "description": "Stock code."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "Stock name."
+        }
+      ]
     },
     "moveTone": {
       "kind": "function",

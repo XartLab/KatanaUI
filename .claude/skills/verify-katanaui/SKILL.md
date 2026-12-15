@@ -70,6 +70,7 @@ $KUI drive agent-run-detail # features/agent-run-detail.md
 $KUI drive agent-drawer    # features/agent-drawer.md
 $KUI drive date-range-picker  # features/date-range-picker.md
 $KUI drive omnibox         # features/omnibox.md
+$KUI drive move-feed       # features/move-feed.md
 $KUI drive calendar-events # features/research-calendar.md（另有 file-import、template-library）
 $KUI drive tabs --theme console   # 换主题走同一条
 $KUI drive tabs --headed          # 开着窗口看它走

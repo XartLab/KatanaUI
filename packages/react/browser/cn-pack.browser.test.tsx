@@ -12,6 +12,7 @@ import { FlowRaceUsage } from '../gallery/usage/FlowRaceUsage.tsx'
 import { MiniKCardGridUsage } from '../gallery/usage/MiniKCardGridUsage.tsx'
 import { FormulaPanelUsage } from '../gallery/usage/FormulaPanelUsage.tsx'
 import { MoveFeedUsage } from '../gallery/usage/MoveFeedUsage.tsx'
+import { MoveFeedWorstCase } from '../gallery/usage/MoveFeedWorstCase.tsx'
 import { SeatTableUsage } from '../gallery/usage/SeatTableUsage.tsx'
 import { TradingDatePickerUsage } from '../gallery/usage/TradingDatePickerUsage.tsx'
 import { ThemeHeatMatrixUsage } from '../gallery/usage/ThemeHeatMatrixUsage.tsx'
@@ -34,7 +35,13 @@ const items: Record<string, React.ReactNode> = {
   'flow-race': <FlowRaceUsage />,
   'mini-k-card-grid': <MiniKCardGridUsage />,
   'formula-panel': <FormulaPanelUsage />,
-  'move-feed': <MoveFeedUsage />,
+  // #468：用法下面接最坏情况（640 与 280、中英文案、×999、空列表、一万条），pixelgate 一直守着。
+  'move-feed': (
+    <>
+      <MoveFeedUsage />
+      <MoveFeedWorstCase />
+    </>
+  ),
   'seat-table': <SeatTableUsage />,
   'trading-date-picker': <TradingDatePickerUsage />,
 }

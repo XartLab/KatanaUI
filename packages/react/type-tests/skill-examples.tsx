@@ -8,6 +8,8 @@ import { formatPrice as pureFormat } from '@katana-ui/react/quant/format'
 import { DataGrid, DerivativesBoard, NewsFeed, OrderBook, Whiteboard, type GridColumn } from '@katana-ui/react/blocks'
 import { PriceTag, QuoteTable, Sparkline, SymbolMark, Treemap, Watchlist } from '@katana-ui/react/quotes'
 import { scenario } from '@katana-ui/react/scenarios'
+import { Tag } from '@katana-ui/react'
+import { MoveFeed, cnLabelsZh, type MoveItem } from '@katana-ui/react/cn'
 
 const t = (key: string) => key
 const row: QuoteRow = { id: 'btc', symbol: 'BTCUSDT', name: 'Bitcoin', last: 97000.5, change: 120, changePct: 0.12 }
@@ -41,6 +43,53 @@ export function Grid() {
         />
       </MotionPreference>
     </EmphasisProvider>
+  )
+}
+
+const markRead = (ids: readonly string[]) => ids.length
+
+export function Feed() {
+  const items: MoveItem[] = [
+    {
+      id: 'e1',
+      time: '09:55:03',
+      at: 1765763703000,
+      name: '示例甲',
+      code: '605990',
+      type: 'sealUp',
+      value: 9.98,
+      price: 10.99,
+      unread: true,
+    },
+    {
+      id: 'e2',
+      time: '09:58:00',
+      at: 1765763880000,
+      name: '示例丙',
+      type: 'priceAlert',
+      detail: '上穿 12.30',
+      direction: 'up',
+      price: 12.31,
+    },
+  ]
+  return (
+    <>
+      <Tag tone="info" maxWidth="7em">
+        {t('priceAlert')}
+      </Tag>
+      <Tag tone="up">{t('limitUp')}</Tag>
+      <MoveFeed
+        items={items}
+        merge
+        timeFormat="relative"
+        height="fill"
+        labels={{
+          ...cnLabelsZh.moveFeed,
+          extra: (price, item) => (item.type === 'priceAlert' ? `成交 ${price}` : price),
+        }}
+        onSelect={(item, row) => markRead(row.ids)}
+      />
+    </>
   )
 }
 
