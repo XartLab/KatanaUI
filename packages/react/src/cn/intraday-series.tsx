@@ -17,6 +17,7 @@ import { useScrubber } from '../lib/use-scrubber.ts'
 import { formatClock } from './session.ts'
 import {
   intradayAxis,
+  intradayDots,
   intradayPath,
   intradayPoints,
   intradayRuns,
@@ -286,6 +287,13 @@ export function IntradaySeries({
                   data-slot="intraday-line"
                   data-key={row.item.key}
                   d={intradayPath(intradayRuns(row.today, gapMinutes), axis.domain, PLOT_W, height, PAD)}
+                />
+                {/* 孤立的一分钟画成看得见的圆点（线里那段短横太细，单点几乎看不见）。 */}
+                <path
+                  className="k-isr-dot"
+                  data-slot="intraday-dot"
+                  data-key={row.item.key}
+                  d={intradayDots(intradayRuns(row.today, gapMinutes), axis.domain, PLOT_W, height, PAD)}
                 />
               </g>
             )

@@ -52,7 +52,7 @@ export declare function seatTagKinds(seats: readonly Seat[], table?: SeatTagTabl
  * 没有该类席位、或该类席位净额全取不到，是 null。
  */
 export declare function seatKindNet(seats: readonly Seat[], kind: SeatTagKind, table?: SeatTagTable): number | null;
-/** 金额的方向：正涨、负跌、零或取不到是 flat。 */
+/** 金额的方向：按两位小数舍入之后正涨、负跌，零（含浮点累加出的 −2.78e-17）或取不到是 flat；跟 formatCnAmount 写出来的号一致。 */
 export declare const amountTone: (value: number | null) => 'up' | 'down' | 'flat';
 export type CnSessionKey = 'auction' | 'morning' | 'afternoon';
 /** 一天里的交易时段，时刻是自 0 点起的分钟数。次序就是时间轴上的次序。 */
@@ -372,6 +372,8 @@ export type ThresholdGapLabels = {
   gap: (percent: string) => string;
   /** 越过阈值多少，例「超出 1.20%」。 */
   over: (percent: string) => string;
+  /** 正好落在阈值上（超出不到 0.01 个百分点）时的说法，例「已达阈值」；不给就照 over 写「超出 0.00%」。 */
+  reached?: string;
   /** 读屏里阈值与预警线的说法，例「阈值 20.00%」。 */
   threshold: (percent: string) => string;
   warn: (percent: string) => string;
@@ -564,7 +566,7 @@ export declare function auctionSteps(points: readonly AuctionPoint[] | null | un
 export declare function priceDomain(steps: readonly AuctionStepPoint[], prevClose?: number | null): [number, number] | null;
 /**
  * 台阶折线：先横后竖（M x0 y0 H x1 V y1 …），价格在时刻之间不变，到下一个时刻才跳；最后一段停在最后一个点（不往右延伸，没到的时刻不画）。
- * 一个点也画一小段横线，免得整条线消失。
+ * 一个点也画一小段横线（在右边缘就往左画），免得整条线消失。
  */
 export declare function stepPath(steps: readonly AuctionStepPoint[], domain: readonly [number, number], width: number, height: number): string;
 export type VolumeBar = {
@@ -582,7 +584,7 @@ export type AuctionSummary = {
   volume: number | null;
   tone: 'up' | 'down' | 'flat';
 };
-/** 读数：最新撮合价、相对昨收的涨跌幅、匹配量与方向（没有昨收就是 flat，不猜）。 */
+/** 读数：最新撮合价、相对昨收的涨跌幅、匹配量与方向（没有昨收就是 flat，不猜；舍入到两位是 0 也是 flat）。 */
 export declare function auctionSummary(steps: readonly AuctionStepPoint[], prevClose?: number | null): AuctionSummary;
 /**
  * 迷你台阶的采样（#434）：一格表格只有几十个像素，逐笔（约 3 秒一个点）的竞价有两百个点，画不下也没必要。
@@ -604,7 +606,7 @@ export type CnAmountUnits = {
 };
 /**
  * 金额写成万 / 亿 / 万亿：≥1 万亿写「x.xx万亿」（两位小数，跟亿档一致，#260），≥1 亿写「x.xx亿」（两位小数），≥1 万写「x万」（不到 100 万保留一位小数，去掉多余的 0；100 万以上取整），否则原样（千分位）。
- * 取不到（null、NaN）写「—」，不写 0。负数带 -，`signed` 给正数带 +。进位后到了下一档的写下一档（9999.6 万 → 1.00 亿；9999.999 亿 → 1.00 万亿）。
+ * 取不到（null、NaN）写「—」，不写 0。负数带 -，`signed` 给正数带 +；舍入成 0 的写「0」不带号（不写 -0.00，定了 digits 的写那么多位）。进位后到了下一档的写下一档（9999.6 万 → 1.00 亿；9999.999 亿 → 1.00 万亿）。
  * 万亿档的界线是 1e12：9.99e11 仍写「9,990.00亿」。
  */
 export declare function formatCnAmount(value: number | null | undefined, { abbreviate, digits, signed }?: CnAmountSize, units?: CnAmountUnits): string;

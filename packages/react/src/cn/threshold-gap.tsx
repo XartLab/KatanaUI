@@ -105,7 +105,10 @@ export function ThresholdGap({
         ? null
         : gap > 0
           ? labels.gap(gapPercent(gap))
-          : labels.over(percent(-gap))
+          : -gap < 0.005 && labels.reached !== undefined
+            ? // 正好落在阈值上：写「已达阈值」，不写「超出 0.00%」。
+              labels.reached
+            : labels.over(percent(-gap))
   const name = (
     <>
       <span className="k-tg-name" title={typeof label === 'string' ? label : undefined}>
@@ -134,7 +137,8 @@ export function ThresholdGap({
       ) : (
         <Meter
           label={name}
-          value={size}
+          // 阈值给错时整条是空轨（跟停牌一样）：没有阈值，长度没有参照，画出来的一截没有意义。
+          value={validThreshold ? size : 0}
           valueText={valueText}
           tone="off"
           warnAt={validThreshold ? warnAt : undefined}

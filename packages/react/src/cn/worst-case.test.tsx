@@ -102,6 +102,15 @@ describe('读数的舍入不跟状态打架', () => {
     expect(html).not.toContain('data-tone="danger"')
     // 偏离值照原样写，不因阈值是 0 被向零截成 +8.19%。
     expect(text(html)).toContain('+8.20%')
+    // 条是空轨（跟停牌一样），不画一截残段。
+    expect(html).toContain('--fill:0"')
+  })
+
+  it('ThresholdGap：正好落在阈值上写「已达阈值」，不写「超出 0.00%」', () => {
+    const html = renderToStaticMarkup(<ThresholdGap label="示例" value={20} threshold={20} warnAt={16} />)
+    expect(html).toContain('data-state="triggered"')
+    expect(text(html)).toContain('已达阈值')
+    expect(text(html)).not.toContain('超出')
   })
 })
 
@@ -127,6 +136,53 @@ describe('只有一个点也看得见', () => {
     expect(d).not.toBe('')
     // 零长度的子路径要配圆头线帽才画得出点：多一段极短的横线。
     expect(d).toMatch(/^M[\d.]+,[\d.]+[hL]/)
+  })
+})
+
+describe('单点画成圆点', () => {
+  it('AuctionStep：只有一个点时多一个圆点（零长度子路径），不止一个点时没有', () => {
+    const one = renderToStaticMarkup(<AuctionStep points={[{ time: '09:25', price: 10.45 }]} prevClose={10} />)
+    expect(one).toMatch(/data-slot="auction-dot" d="M[\d.]+ [\d.]+h0\.01"/)
+    const two = renderToStaticMarkup(
+      <AuctionStep
+        points={[
+          { time: '09:15', price: 10 },
+          { time: '09:25', price: 10.45 },
+        ]}
+      />,
+    )
+    expect(two).toContain('data-slot="auction-dot" d=""')
+  })
+
+  it('IntradaySeries：孤立的一分钟多一个圆点，连成线的点没有', () => {
+    const html = renderToStaticMarkup(
+      <IntradaySeries
+        label="示例"
+        series={[
+          {
+            key: 'a',
+            name: '示例',
+            points: [
+              { time: '10:00', value: 1 },
+              { time: '10:01', value: 2 },
+              { time: '14:57', value: 3 },
+            ],
+          },
+        ]}
+      />,
+    )
+    const dots = /data-slot="intraday-dot"[^>]*d="([^"]*)"/.exec(html)![1]!
+    expect(dots.match(/M/g)).toHaveLength(1)
+  })
+
+  it('AuctionStep：价格取不到的点丢掉（不当 0 画）；最后一段竖线是 09:25 的撮合价真跳了', () => {
+    const steps = auctionSteps([
+      { time: '09:15', price: 1.29 },
+      { time: '09:18', price: 1.2 },
+      { time: '09:24', price: null },
+      { time: '09:25', price: 1.17 },
+    ])
+    expect(steps.map((step) => step.price)).toEqual([1.29, 1.2, 1.17])
   })
 })
 

@@ -271,6 +271,8 @@ export type ThresholdGapLabels = {
   gap: (percent: string) => string
   /** 越过阈值多少，例「超出 1.20%」。 */
   over: (percent: string) => string
+  /** 正好落在阈值上（超出不到 0.01 个百分点）时的说法，例「已达阈值」；不给就照 over 写「超出 0.00%」。 */
+  reached?: string
   /** 读屏里阈值与预警线的说法，例「阈值 20.00%」。 */
   threshold: (percent: string) => string
   warn: (percent: string) => string
@@ -601,6 +603,7 @@ export const cnLabelsZh: CnLabels & Required<Pick<CnLabels, 'formulaPanel' | 'li
     state: { watch: '监控中', near: '临近', triggered: '已触发', ended: '监管期结束' },
     gap: (percent) => `差 ${percent}`,
     over: (percent) => `超出 ${percent}`,
+    reached: '已达阈值',
     threshold: (percent) => `阈值 ${percent}`,
     warn: (percent) => `预警线 ${percent}`,
     unavailable: '暂无数据',

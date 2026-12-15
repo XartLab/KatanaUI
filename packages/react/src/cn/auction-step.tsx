@@ -7,6 +7,7 @@ import {
   auctionSummary,
   auctionX,
   priceDomain,
+  stepDot,
   stepPath,
   volumeBars,
   priceY,
@@ -131,6 +132,7 @@ export function AuctionStep({
                 />
               ))}
               <path className="k-auction-line" data-slot="auction-line" d={stepPath(steps, domain, W, priceH)} />
+              <path className="k-auction-dot" data-slot="auction-dot" d={stepDot(steps, domain, W, priceH)} />
             </svg>
             <span className="k-auction-cut-label" style={{ left: `${cutoff * 100}%` }} title={labels.axis.cancelCutoff}>
               {labels.axis.cancelCutoff}

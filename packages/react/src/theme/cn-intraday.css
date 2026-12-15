@@ -89,6 +89,14 @@
   stroke-width: 1.5;
   vector-effect: non-scaling-stroke;
 }
+/* 孤立的一分钟：零长度子路径配圆头线帽，画成 5px 的圆点（跟 AuctionStep 的单点同一个做法）。 */
+.k-isr-dot {
+  fill: none;
+  stroke: var(--k-isr-color);
+  stroke-linecap: round;
+  stroke-width: 5;
+  vector-effect: non-scaling-stroke;
+}
 .k-isr-line[data-dashed] {
   opacity: 0.6;
   stroke-dasharray: 4 3;

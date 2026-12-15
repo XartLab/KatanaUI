@@ -89,6 +89,22 @@ export function stepPath(
   return `${d}H${fix(end)}`
 }
 
+/**
+ * 只有一个点时另画一个圆点（M x y h0.01，配 `.k-auction-dot` 的粗线宽与圆头线帽）：那一小段横线太短，窄卡里几乎看不见。
+ * 不止一个点返回空串。跟 IntradaySeries 的孤立分钟同一个做法。纯函数。
+ */
+export function stepDot(
+  steps: readonly AuctionStepPoint[],
+  domain: readonly [number, number],
+  width: number,
+  height: number,
+): string {
+  if (steps.length !== 1) return ''
+  const step = steps[0]!
+  const span = domain[1] - domain[0] || 1
+  return `M${fix(step.x * width)} ${fix(height - ((step.price - domain[0]) / span) * height)}h0.01`
+}
+
 /** 一个点的价格纵坐标（给量柱以外的标记用）。 */
 export const priceY = (price: number, domain: readonly [number, number], height: number): number =>
   height - ((price - domain[0]) / (domain[1] - domain[0] || 1)) * height

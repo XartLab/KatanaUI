@@ -64,6 +64,14 @@
   stroke-width: 1.5;
   vector-effect: non-scaling-stroke;
 }
+/* 只有一个点时的圆点：零长度子路径配圆头线帽，5px（跟 IntradaySeries 的孤立分钟同一个做法）。 */
+.k-auction-dot {
+  fill: none;
+  stroke: var(--auction-line);
+  stroke-linecap: round;
+  stroke-width: 5;
+  vector-effect: non-scaling-stroke;
+}
 .k-auction-ref,
 .k-auction-cut {
   stroke: var(--ink-400);
