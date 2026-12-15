@@ -112,6 +112,73 @@ export function RangeScrubberDemo() {
       <div className="gal-wide" data-testid="range-scrubber-narrow" style={{ maxWidth: 480 }}>
         <RangeScrubber defaultValue={['10:00', '14:00']} />
       </div>
+      <RangeScrubberWorst />
+    </>
+  )
+}
+
+// 区间时间轴的最坏情况（break-ui）：背景柱给了但是空的、「现在」早于开盘（09:20 还在竞价）、成交额 0 与上万亿混在一起、只有一根柱、
+// 停牌整段缺（10:30–13:30 没有点，另有一段值取不到）、整天都取不到；都放在 240px 左右的窄栏里，带快捷钮与口径切换。
+const WORST_SCRUB_PRESETS = [5, 15, 30, 60]
+const WORST_SCRUB_METRICS = ['change', 'net', 'strength']
+const WORST_SCRUB_HALTED: readonly ScrubPoint[] = (() => {
+  const points: ScrubPoint[] = []
+  for (let index = 0; index <= 240; index += 5) {
+    const clock = scrubClock(index, 'low')
+    // 10:30–13:30 停牌：这段没有点（行情源不推）；14:00–14:20 推了点，但值取不到。
+    if (index > 60 && index < 150) continue
+    points.push({
+      time: clock,
+      value: index >= 150 + 30 && index <= 150 + 50 ? null : 2e8 + ((index * 7919) % 13) * 1e7,
+    })
+  }
+  return points
+})()
+const WORST_SCRUB_EXTREME: readonly ScrubPoint[] = [
+  { time: '09:30', value: 1.26e12 },
+  { time: '09:31', value: 0 },
+  { time: '09:32', value: 3.4e4 },
+  { time: '09:33', value: 0 },
+  { time: '10:00', value: 8.8e11 },
+  { time: '10:01', value: 0 },
+]
+
+function WorstScrubber({ caption, ...props }: { caption: string } & Parameters<typeof RangeScrubber>[0]) {
+  return (
+    <div style={{ display: 'grid', gap: 4 }}>
+      <span className="gal-cap" style={{ width: 'auto' }}>
+        {caption}
+      </span>
+      <RangeScrubber presets={WORST_SCRUB_PRESETS} metrics={WORST_SCRUB_METRICS} {...props} />
+    </div>
+  )
+}
+
+export function RangeScrubberWorst() {
+  return (
+    <>
+      <p className="gal-note">
+        最坏情况（240px 窄栏，带快捷钮与口径）：背景柱给了但是空的、「现在」早于开盘、成交额 0
+        与上万亿混在一起、只有一根柱、 停牌整段缺、整天取不到。
+      </p>
+      <div
+        data-testid="range-scrubber-worst"
+        style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, 240px)', gap: 12, width: '100%' }}
+      >
+        <WorstScrubber caption="空柱（给了 bars=[]）" now="10:42" bars={[]} />
+        <WorstScrubber caption="现在 09:20（竞价，还没开盘）" now="09:20" bars={[]} />
+        <WorstScrubber caption="成交额 0 与上万亿" now="10:05" bars={WORST_SCRUB_EXTREME} />
+        <WorstScrubber caption="只有一根柱（10:15）" now="10:42" bars={[{ time: '10:15', value: 4.2e8 }]} />
+        <WorstScrubber
+          caption="停牌 10:30–13:30，14:00 起一段取不到"
+          bars={WORST_SCRUB_HALTED}
+          defaultValue={['10:00', '14:30']}
+        />
+        <WorstScrubber
+          caption="整天取不到"
+          bars={Array.from({ length: 48 }, (_, i) => ({ time: scrubClock(i * 5, 'low'), value: null }))}
+        />
+      </div>
     </>
   )
 }

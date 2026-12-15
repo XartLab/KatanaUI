@@ -284,6 +284,78 @@ export function TradingDatePickerDemo() {
         <span data-testid="trading-date-picked">已选：{date ?? '—'}</span>
       </div>
       <TradingEventsRow />
+      <TradingDatePickerWorst />
+    </>
+  )
+}
+
+// 交易日选择的最坏情况（break-ui）：示例日历在周末之外另有三段长假（编的，不是交易所公告）：
+// 国庆 2026-10-01–10-08、元旦 2027-01-01、春节 2027-02-06–02-17（连同周末休 12 天）。
+const WORST_HOLIDAYS = new Set([
+  ...['01', '02', '05', '06', '07', '08'].map((day) => `2026-10-${day}`),
+  '2027-01-01',
+  ...['08', '09', '10', '11', '12', '15', '16', '17'].map((day) => `2027-02-${day}`),
+])
+const worstCalendar = (date: string) => {
+  const weekday = new Date(`${date}T00:00:00Z`).getUTCDay()
+  return weekday !== 0 && weekday !== 6 && !WORST_HOLIDAYS.has(date)
+}
+
+function WorstPicker({
+  caption,
+  start,
+  min,
+  max,
+  width,
+}: {
+  caption: string
+  start: string | null
+  min?: string
+  max?: string
+  width?: number
+}) {
+  const [date, setDate] = useState<string | null>(start)
+  return (
+    <div
+      style={{ display: 'grid', gap: 4, alignContent: 'start', justifyItems: 'start', width }}
+      data-caption={caption}
+    >
+      <span className="gal-cap" style={{ width: 'auto' }}>
+        {caption}
+      </span>
+      <TradingDatePicker value={date} onValueChange={setDate} calendar={worstCalendar} min={min} max={max} />
+    </div>
+  )
+}
+
+export function TradingDatePickerWorst() {
+  return (
+    <>
+      <p className="gal-note">
+        最坏情况（示例日历：周末、国庆 10-01–10-08、元旦、春节 2027-02-06–02-17 休市，编的）：长假前后、跨年、月末、
+        选中的日子休市或在范围外、范围只有一天、范围里没有交易日、最小日期晚于最大日期、窄栏。
+      </p>
+      <div
+        data-testid="trading-date-picker-worst"
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))',
+          gap: 12,
+          width: '100%',
+        }}
+      >
+        <WorstPicker caption="国庆前一天（下一个是 10-09）" start="2026-09-30" />
+        <WorstPicker caption="春节前一天（下一个是 02-18）" start="2027-02-05" />
+        <WorstPicker caption="跨年（下一个是 2027-01-04）" start="2026-12-31" />
+        <WorstPicker caption="月末（下一个是 12-01）" start="2026-11-30" />
+        <WorstPicker caption="选中的日子休市（国庆中间）" start="2026-10-03" />
+        <WorstPicker caption="选中的日子在范围外（晚于 max）" start="2026-12-31" min="2026-11-02" max="2026-11-27" />
+        <WorstPicker caption="范围只有一天" start="2026-11-20" min="2026-11-20" max="2026-11-20" />
+        <WorstPicker caption="范围里没有交易日（整段国庆）" start={null} min="2026-10-01" max="2026-10-08" />
+        <WorstPicker caption="最小日期晚于最大日期" start={null} min="2026-12-01" max="2026-11-01" />
+        <WorstPicker caption="窄栏 160px，还没选" start={null} width={160} />
+        <WorstPicker caption="窄栏 160px，已选" start="2026-11-20" width={160} />
+      </div>
     </>
   )
 }
