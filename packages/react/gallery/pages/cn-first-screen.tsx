@@ -175,21 +175,25 @@ export function LimitUpSealChartDemo() {
         <LimitUpSealChart rows={seals} now="14:20" />
       </div>
       <p className="gal-note">最坏情况 · 窄栏、长名、末封缺失、停牌及空列表</p>
-      <div className="gal-wide" style={{ maxWidth: 300 }}>
-        <LimitUpSealChart
-          rows={[
-            {
-              code: '000006',
-              name: '*ST示例超长中文证券股份有限公司',
-              time: '14:59',
-              status: 'sealed',
-              openCount: 1,
-              streak: 11,
-            },
-            { code: '000007', name: '停牌示例', status: null },
-          ]}
-        />
-        <LimitUpSealChart rows={[]} />
+      <div className="gal-row" style={{ alignItems: 'flex-start', flexDirection: 'column', gap: 12 }}>
+        <div className="gal-wide" style={{ maxWidth: 300 }}>
+          <LimitUpSealChart
+            rows={[
+              {
+                code: '000006',
+                name: '*ST示例超长中文证券股份有限公司',
+                time: '14:59',
+                status: 'sealed',
+                openCount: 1,
+                streak: 11,
+              },
+              { code: '000007', name: '停牌示例', status: null },
+            ]}
+          />
+        </div>
+        <div className="gal-wide" style={{ maxWidth: 300 }}>
+          <LimitUpSealChart rows={[]} />
+        </div>
       </div>
       <p className="gal-note">
         空、加载、出错（图表契约「三种状态」）：标题留着，状态层盖在主体上，没有行时主体

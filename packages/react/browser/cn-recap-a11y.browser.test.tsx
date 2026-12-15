@@ -9,6 +9,7 @@ import { LimitUpSealChartDemo } from '../gallery/pages/cn-first-screen.tsx'
 import { ThemeCardDemo } from '../gallery/pages/cn.tsx'
 import { FormulaPanel, type FormulaItem } from '../src/cn/formula-panel.tsx'
 import { LimitUpSealChart, type LimitUpSealRow } from '../src/cn/limit-up-seal-chart.tsx'
+import { cnLabelsZh } from '../src/cn/labels.ts'
 import { mount } from './render.tsx'
 
 const naming = ['aria-prohibited-attr', 'aria-required-children', 'aria-required-parent', 'listitem', 'list']
@@ -155,4 +156,45 @@ test('公式面板：空、加载、出错一样高；刷新时传着旧公式�
     expect(Math.abs(refreshFailed - ready)).toBeLessThan(0.5)
   }
   await expect.element(page.getByRole('searchbox').nth(1)).toBeVisible()
+})
+
+// 窄栏与长状态词：状态列在件里（右缘不越过件的右缘），轨道收缩让位。状态词由调用方给（labels），英文词比「缺数据」长。
+test('封板图：窄栏与长状态词时状态列留在栏内', async () => {
+  const rows: LimitUpSealRow[] = [
+    { code: '1', name: '*ST示例超长中文证券股份有限公司', time: '14:59', status: 'sealed', openCount: 1, streak: 11 },
+    { code: '2', name: '停牌示例', status: null },
+    { code: '3', name: '乙', time: '10:00', lastSeal: '13:30', status: 'sealed', openCount: 2 },
+  ]
+  const en = {
+    ...cnLabelsZh.limitUpSealChart,
+    sealed: 'Sealed',
+    reopened: 'Reopened',
+    broken: 'Broken',
+    missing: 'No data',
+  }
+  for (const labels of [cnLabelsZh.limitUpSealChart, en]) {
+    for (const width of [200, 300, 519, 600]) {
+      const frame = await mount(
+        <div style={{ width }}>
+          <LimitUpSealChart rows={rows} labels={labels} />
+        </div>,
+      )
+      const root = frame.querySelector('[data-slot="limit-up-seal-chart"]')!.getBoundingClientRect()
+      const statuses = [...frame.querySelectorAll('.k-seals-row > span')]
+      expect(statuses).toHaveLength(3)
+      for (const status of statuses) {
+        // 量字本身（Range），不量格子：字溢出格子时格子的盒子照样在栏内。
+        const range = document.createRange()
+        range.selectNodeContents(status)
+        const text = range.getBoundingClientRect()
+        expect(text.width, `${labels.missing} @${width}`).toBeGreaterThan(0)
+        expect(text.right, `${status.textContent} @${width}`).toBeLessThanOrEqual(root.right + 0.5)
+      }
+      // 各行的状态列同宽，轨道右缘对齐（行是各自的网格，靠 subgrid 共用列）。
+      const tracks = [...frame.querySelectorAll('.k-seals-track')].map((t) =>
+        Math.round(t.getBoundingClientRect().right),
+      )
+      expect(new Set(tracks).size, `${labels.missing} @${width}`).toBe(1)
+    }
+  }
 })

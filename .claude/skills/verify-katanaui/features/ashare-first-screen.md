@@ -35,5 +35,6 @@ BreadthDial 上涨占比表盘、LimitUpWaterfall 涨停瀑布图（与 LimitUpT
 ## 读屏与三种状态（#473、#476）
 
 - `seal-names` `#/limit-up-seal-chart` 第一张：时间轴是一个 `role="list"`，五行都是 `listitem`，可读名称依次是「示例股甲 · 封住」「示例股乙 · 开过」「示例股丙 · 炸板」「示例股丁 · 封住」「示例股戊 · 缺数据」（简称 · 状态）；首末封、开板与原因仍在 `aria-description` 和悬停卡里。
+- `seal-worst` 同页「最坏情况」：300px 窄栏两张上下排、间距 12px（同页里其他示例）；简称在行上，「缺数据」在轨道右边、右缘不越出件的右缘（量字的 Range，状态词换成英文长词也一样，`browser/cn-recap-a11y.browser.test.tsx` 守着），两行轨道右缘对齐。
 - `seal-states` 同页最下一排：加载那张的根带 `aria-busy="true"`，200ms 后出「载入封板数据」；出错那张写「封板数据加载失败」、原始错误「GET /api/seals 504」和「重试」按钮。两张的标题都留着，状态层盖在主体上。空、加载、出错三张外框一样高（宽 360 时都是 184px，差不超 0.5px，#474）；空那张写「暂无封板数据」，居中在同一个状态层里。点「重试」调用方收到一次回调（`browser/cn-recap-a11y.browser.test.tsx` 守着）。
 - 驱动：`getByTestId('seal-chart').getByRole('listitem')` 读 `aria-label`；`locator('[data-slot="limit-up-seal-chart"][aria-busy="true"]')` 数到 1 个；等 400ms 后 `getByText('载入封板数据')` 可见。浏览器单测 `browser/cn-recap-a11y.browser.test.tsx` 守着名称格式与 axe 的列表结构几条。2026-12-15 在文档站实测读数同上。
