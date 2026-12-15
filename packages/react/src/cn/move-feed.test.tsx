@@ -4,10 +4,15 @@ import { describe, expect, it } from 'vite-plus/test'
 import { cnLabelsZh } from './labels.ts'
 import { MoveFeed } from './move-feed.tsx'
 import {
+  ageOf,
   clockText,
   filterBySymbol,
   filterMoves,
   freshIds,
+  mergeMoves,
+  moveMain,
+  moveMoment,
+  movePrice,
   moveTone,
   moveValue,
   sortFeed,
@@ -72,6 +77,117 @@ describe('异动流的纯函数', () => {
     expect(clockText('乱写')).toBe('乱写')
     expect(freshIds(null, ITEMS).size).toBe(0)
     expect([...freshIds(new Set(['1', '2']), ITEMS)]).toEqual(['3', '4', '5'])
+  })
+})
+
+// #468：合并计次、相对时间、主值与附值（口径搬自 KATANAview #2849 的 monitor-feed.test.ts）。示例数据，都是编的。
+const MIN = 60_000
+const T0 = Date.UTC(2026, 11, 15, 1, 30) // 09:30 北京时间
+const SEAL: MoveItem[] = [
+  {
+    id: 's1',
+    time: '09:40:00',
+    at: T0 + 10 * MIN,
+    name: '示例甲',
+    code: '605990',
+    type: 'sealUp',
+    value: 10,
+    price: 11,
+  },
+  {
+    id: 's2',
+    time: '10:10:00',
+    at: T0 + 40 * MIN,
+    name: '示例甲',
+    code: '605990',
+    type: 'sealUp',
+    value: 9.98,
+    price: 10.99,
+  },
+  {
+    id: 's3',
+    time: '09:55:00',
+    at: T0 + 25 * MIN,
+    name: '示例甲',
+    code: '605990',
+    type: 'sealUp',
+    value: 9.5,
+    unread: true,
+  },
+  { id: 's4', time: '10:00:00', at: T0 + 30 * MIN, name: '示例甲', code: '605990', type: 'openUp', value: 8.7 },
+  { id: 's5', time: '09:35:00', at: T0 + 5 * MIN, name: '示例乙', code: '309790', type: 'rocket', value: 6.5 },
+]
+
+describe('#468 合并、相对时间、主值与附值', () => {
+  it('mergeMoves：同品种同类型合成一行，行上是最近一次；记最早一次、次数、全部 id（新的在前）与未读；按最近一次排', () => {
+    const rows = mergeMoves(SEAL)
+    expect(rows.map((row) => [row.key, row.count])).toEqual([
+      ['sealUp|605990', 3],
+      ['openUp|605990', 1],
+      ['rocket|309790', 1],
+    ])
+    const [top] = rows
+    expect(top!.item.id).toBe('s2')
+    expect(top!.item.value).toBe(9.98)
+    expect(top!.first.id).toBe('s1')
+    expect(top!.ids).toEqual(['s2', 's3', 's1'])
+    expect(top!.unread).toBe(true)
+    expect(rows[1]!.unread).toBe(false)
+  })
+
+  it('mergeMoves：品种不分大小写，先认 symbol 再 code 再 name；不同类型不合；关掉合并一条一行', () => {
+    const coins: MoveItem[] = [
+      { id: 'a', time: '10:00', name: 'BTC', symbol: 'btc-usdt-swap', type: 'rise5m', value: 1 },
+      { id: 'b', time: '10:05', name: 'BTC', symbol: 'BTC-USDT-SWAP', type: 'rise5m', value: 2 },
+      { id: 'c', time: '10:06', name: 'BTC', symbol: 'BTC-USDT-SWAP', type: 'fall5m', value: -1 },
+    ]
+    expect(mergeMoves(coins).map((row) => [row.item.id, row.count])).toEqual([
+      ['c', 1],
+      ['b', 2],
+    ])
+    expect(mergeMoves(coins, false).map((row) => [row.key, row.count])).toEqual([
+      ['c', 1],
+      ['b', 1],
+      ['a', 1],
+    ])
+    expect(mergeMoves([])).toEqual([])
+  })
+
+  it('moveMoment：给了 at 用 at，否则钟点折成毫秒，读不出是 -1；sortFeed 跟着它排', () => {
+    expect(moveMoment({ time: 'x', at: 5 })).toBe(5)
+    expect(moveMoment({ time: '00:01' })).toBe(MIN)
+    expect(moveMoment({ time: '乱写' })).toBe(-1)
+    expect(sortFeed(SEAL).map((item) => item.id)).toEqual(['s2', 's4', 's3', 's1', 's5'])
+  })
+
+  it('ageOf：不到一分钟（含钟差导致的负数与读不出的）是刚刚，一小时内按分钟，再往上按小时', () => {
+    expect(ageOf(T0, T0 + 59_999)).toEqual({ unit: 'now' })
+    expect(ageOf(T0, T0 - 5_000)).toEqual({ unit: 'now' })
+    expect(ageOf(Number.NaN, T0)).toEqual({ unit: 'now' })
+    expect(ageOf(T0, T0 + MIN)).toEqual({ unit: 'm', value: 1 })
+    expect(ageOf(T0, T0 + 59 * MIN)).toEqual({ unit: 'm', value: 59 })
+    expect(ageOf(T0, T0 + 60 * MIN)).toEqual({ unit: 'h', value: 1 })
+    expect(ageOf(T0, T0 + 25 * 60 * MIN)).toEqual({ unit: 'h', value: 25 })
+  })
+
+  it('moveMain：detail 写字、方向看 direction；否则同 moveValue；movePrice 两到八位小数带千分位，取不到是 null', () => {
+    expect(moveMain({ detail: '上穿 12.30', direction: 'up', value: 3 })).toEqual({
+      text: '上穿 12.30',
+      direction: 'up',
+    })
+    expect(moveMain({ detail: '穿越 1' })).toEqual({ text: '穿越 1', direction: 'flat' })
+    expect(moveMain({ detail: ' ', value: -2 })).toEqual({ text: '-2.00%', direction: 'down' })
+    expect(movePrice(1688)).toBe('1,688.00')
+    expect(movePrice(0.00001234)).toBe('0.00001234')
+    expect(movePrice(97000.123456789)).toBe('97,000.12345679')
+    expect(movePrice(null)).toBeNull()
+    expect(movePrice(Number.NaN)).toBeNull()
+  })
+
+  it('新增的三种随包类型：回封、板块异动是涨色，价格告警是告警色（不染涨跌）', () => {
+    expect(moveTone('resealed')).toBe('up')
+    expect(moveTone('sectorSurge')).toBe('up')
+    expect(moveTone('priceAlert')).toBe('alert')
   })
 })
 
