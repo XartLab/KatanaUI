@@ -353,6 +353,10 @@ export type RangeScrubberLabels = {
   metrics: Record<string, string>;
   /** 「现在」之后那段斜纹的悬停提示。 */
   future: string;
+  /** 给了背景柱却没有一个能画的值（空数组、整段取不到）时轨道里的字；不给写「暂无数据」。 */
+  empty?: string;
+  /** 「现在」早于 09:30（竞价、盘前）时读数行的字；不给写「未开盘」。 */
+  beforeOpen?: string;
 };
 export type AuctionBarLabels = {
   /** 09:25 之前格里写的字。 */

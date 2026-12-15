@@ -250,6 +250,10 @@ export type RangeScrubberLabels = {
   metrics: Record<string, string>
   /** 「现在」之后那段斜纹的悬停提示。 */
   future: string
+  /** 给了背景柱却没有一个能画的值（空数组、整段取不到）时轨道里的字；不给写「暂无数据」。 */
+  empty?: string
+  /** 「现在」早于 09:30（竞价、盘前）时读数行的字；不给写「未开盘」。 */
+  beforeOpen?: string
 }
 
 export type AuctionBarLabels = {
@@ -593,6 +597,8 @@ export const cnLabelsZh: CnLabels & Required<Pick<CnLabels, 'formulaPanel' | 'li
     metricGroup: '统计口径',
     metrics: { change: '涨幅', net: '净额', strength: '强度' },
     future: '还没到的时段',
+    empty: '暂无数据',
+    beforeOpen: '未开盘',
   },
   auctionBar: {
     pending: '未出结果',

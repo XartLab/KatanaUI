@@ -2,6 +2,7 @@
 /* 区间时间轴（RangeScrubber，KatanaUI #11）：上面一行读数、快捷钮、口径切换；中间一条 44px 的轴（背景柱、午休竖虚线、「现在」之后的斜纹、选区、两个把手）；下面每半小时一根刻度，整点写字。
    选区是 12% 的主字色底加两条边（不盖住柱子），选区外的柱子 35% 不透明度，照 RangeHistogramSlider。斜纹只用中性白透明度，不写色值。 */
 .k-rs {
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
@@ -27,6 +28,18 @@
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
+.k-rs-presets {
+  /* 放不下时折行，不越出件的右边（#499）。 */
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+@container (max-width: 300px) {
+  /* 窄栏（240px 左右）四个快捷钮排成两行两列，不剩一个孤零零挂在第二行。 */
+  .k-rs-presets {
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+  }
+}
 .k-rs-track {
   position: relative;
   height: 44px;
@@ -42,6 +55,7 @@
 .k-rs-bar {
   position: absolute;
   bottom: 0;
+  min-width: 2px; /* 240px 窄栏里一分钟不到 1px，只有一根柱时会看不见（#499） */
   min-height: 1px;
   background: var(--ink-300);
   opacity: 0.35;
@@ -56,6 +70,19 @@
   bottom: 0;
   width: 0;
   border-left: 1px dashed var(--ink-400);
+}
+.k-rs-empty {
+  /* 给了背景柱却没有能画的值：轨道正中写一行空态，不画残段。 */
+  position: absolute;
+  top: 0;
+  bottom: 2px;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--k-content-secondary-foreground);
+  white-space: nowrap;
+  pointer-events: none;
 }
 .k-rs-future {
   position: absolute;
