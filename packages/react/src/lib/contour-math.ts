@@ -287,3 +287,30 @@ export function contourLevels(sampled: HeightGrid, levels: number, phase = 0): C
   }
   return out
 }
+
+/** 原版 smoothPath 的画法：过各段中点的二次曲线。 */
+export function tracePath(context: CanvasRenderingContext2D, points: ContourPoint[], closed: boolean) {
+  if (points.length < 3) {
+    context.moveTo(points[0]![0], points[0]![1])
+    for (const [x, y] of points.slice(1)) context.lineTo(x, y)
+    return
+  }
+  const mid = (p: ContourPoint, q: ContourPoint) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2] as const
+  if (closed) {
+    const start = mid(points.at(-1)!, points[0]!)
+    context.moveTo(start[0], start[1])
+    for (let k = 0; k < points.length; k += 1) {
+      const m = mid(points[k]!, points[(k + 1) % points.length]!)
+      context.quadraticCurveTo(points[k]![0], points[k]![1], m[0], m[1])
+    }
+    context.closePath()
+    return
+  }
+  context.moveTo(points[0]![0], points[0]![1])
+  for (let k = 1; k < points.length - 1; k += 1) {
+    const m = mid(points[k]!, points[k + 1]!)
+    context.quadraticCurveTo(points[k]![0], points[k]![1], m[0], m[1])
+  }
+  const last = points.at(-1)!
+  context.lineTo(last[0], last[1])
+}

@@ -345,6 +345,9 @@ importers:
       '@chinese-fonts/maple-mono-cn':
         specifier: 2.0.0
         version: 2.0.0
+      '@fontsource-variable/archivo':
+        specifier: 5.3.1
+        version: 5.3.1
       '@fontsource-variable/fira-code':
         specifier: 5.3.0
         version: 5.3.0
@@ -378,6 +381,9 @@ importers:
       '@fontsource-variable/space-grotesk':
         specifier: 5.3.0
         version: 5.3.0
+      '@fontsource/antonio':
+        specifier: 5.3.1
+        version: 5.3.1
       '@fontsource/barlow-condensed':
         specifier: 5.3.0
         version: 5.3.0
@@ -393,6 +399,9 @@ importers:
       '@fontsource/iosevka':
         specifier: 5.3.0
         version: 5.3.0
+      '@fontsource/shippori-mincho-b1':
+        specifier: 5.3.1
+        version: 5.3.1
       '@katana-ui/dots':
         specifier: 0.7.0
         version: link:../dots
@@ -688,6 +697,9 @@ packages:
   '@floating-ui/utils@0.2.12':
     resolution: {integrity: sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww==}
 
+  '@fontsource-variable/archivo@5.3.1':
+    resolution: {integrity: sha512-kslyKExv7f1/M2puYDcNKh7cqWIBkkjKguP4cX2luuXuAW4Ogzz9DFvm6g8p92sozdTBUaxum0KNyrLvZt+DYg==}
+
   '@fontsource-variable/fira-code@5.3.0':
     resolution: {integrity: sha512-ZhvHeknlicraKVSJBa1NrJnXDVByUkC407zwgELYfmnx3p9g8vwIPfQCxx8YD3K7dAeCdLuHJOHlpMfRsIcApQ==}
 
@@ -721,6 +733,9 @@ packages:
   '@fontsource-variable/space-grotesk@5.3.0':
     resolution: {integrity: sha512-2IxmvfB08i9vnGB3Ym/AXvhRE+8XOjWMXIyDum03c+tPwH0FUoMNQfGpU8NXPxjbws0Vvss3AH0Zqt4oJBBAdw==}
 
+  '@fontsource/antonio@5.3.1':
+    resolution: {integrity: sha512-2a/0NtgUma7y20MUd6/3MiqMfTSL0bRncI8/fEB3OlRQ2WDdWQ6xDeco11LCWFjH8iQ/7JzB15C0WSpmxUYkAw==}
+
   '@fontsource/barlow-condensed@5.3.0':
     resolution: {integrity: sha512-RA7MmIx0v3eQ6Gcf74qLVLOwLB0GpPOzx+eU9iG/AmCnSJGcIWYeU8y6CEMGZ210MGwGg5CZhzLkkvyZdTTk1g==}
 
@@ -735,6 +750,9 @@ packages:
 
   '@fontsource/iosevka@5.3.0':
     resolution: {integrity: sha512-RcG0v/65e4PTuThR/d7n9jj6PLlex7YUGaLa4ZpL+NnqArWQmD8Z+6gYBTxPMVWxYMRcEw6OF4rdt8XisnC5zA==}
+
+  '@fontsource/shippori-mincho-b1@5.3.1':
+    resolution: {integrity: sha512-HRvqfLtTINk3Ufg6x4bGUZ+L9ydJD9b1Tmdmr8dBzsuYFU8whMH0avNcQmmsq7yYFGzU5IvPagjhfGNJPGaBcQ==}
 
   '@internationalized/date@3.12.4':
     resolution: {integrity: sha512-M1dEn4c1U1HsSlaVR8upZtSqvXrTkHDfv18H01uCSJyjVLDxnBR38v/fMxecmlwXKR4i9HeZcmgQAPE6A+aGJQ==}
@@ -4207,6 +4225,8 @@ snapshots:
 
   '@floating-ui/utils@0.2.12': {}
 
+  '@fontsource-variable/archivo@5.3.1': {}
+
   '@fontsource-variable/fira-code@5.3.0': {}
 
   '@fontsource-variable/geist-mono@5.3.0': {}
@@ -4229,6 +4249,8 @@ snapshots:
 
   '@fontsource-variable/space-grotesk@5.3.0': {}
 
+  '@fontsource/antonio@5.3.1': {}
+
   '@fontsource/barlow-condensed@5.3.0': {}
 
   '@fontsource/chivo-mono@5.3.0': {}
@@ -4238,6 +4260,8 @@ snapshots:
   '@fontsource/ibm-plex-sans@5.3.0': {}
 
   '@fontsource/iosevka@5.3.0': {}
+
+  '@fontsource/shippori-mincho-b1@5.3.1': {}
 
   '@internationalized/date@3.12.4':
     dependencies:

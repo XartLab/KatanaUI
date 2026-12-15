@@ -534,6 +534,34 @@ export {
 export { SvgDrawOnScroll, type SvgDrawOnScrollProps } from './motion/effect/svg-draw-on-scroll.tsx'
 export { TargetLock, type TargetLockProps } from './motion/effect/target-lock.tsx'
 export { MorphIcon, MORPH_ICON_VARIANTS, type MorphIconVariant } from './motion/icon/morph-icon.tsx'
+export { ChannelTraces, type ChannelTracesProps } from './motion/instrument/channel-traces.tsx'
+export {
+  CrosshairField,
+  type CrosshairFieldProps,
+  type CrosshairLayout,
+  type CrosshairRulers,
+  type CrosshairRulerScale,
+} from './motion/instrument/crosshair-field.tsx'
+export { DistortionContours, type DistortionContoursProps } from './motion/instrument/distortion-contours.tsx'
+export { HexFill, type HexFillProps } from './motion/instrument/hex-fill.tsx'
+export type { InstrumentPlay } from './motion/instrument/instrument-hooks.ts'
+export {
+  MonitorLabel,
+  type MonitorLabelBlink,
+  type MonitorLabelKind,
+  type MonitorLabelProps,
+  type MonitorLabelTone,
+} from './motion/instrument/monitor-label.tsx'
+export { SectorDial, type SectorDialCorners, type SectorDialProps } from './motion/instrument/sector-dial.tsx'
+export { SyncBars, type SyncBarsProps } from './motion/instrument/sync-bars.tsx'
+export {
+  TickRuler,
+  type TickRulerEdge,
+  type TickRulerMarks,
+  type TickRulerProps,
+  type TickRulerScale,
+} from './motion/instrument/tick-ruler.tsx'
+export { TitleCard, type TitleCardProps, type TitleCardVariant } from './motion/instrument/title-card.tsx'
 export {
   AsciiRender,
   type AsciiColorMode,
@@ -605,7 +633,12 @@ export {
   type ScrambleTrigger,
 } from './motion/text/scramble-text.tsx'
 export { ScrollRevealParagraph, type ScrollRevealParagraphProps } from './motion/text/scroll-reveal-paragraph.tsx'
-export { SegmentCounter, type SegmentCounterProps, type SegmentTransition } from './motion/text/segment-counter.tsx'
+export {
+  SegmentCounter,
+  type SegmentCounterProps,
+  type SegmentPreset,
+  type SegmentTransition,
+} from './motion/text/segment-counter.tsx'
 export { ShineText, type ShineTextProps } from './motion/text/shine-text.tsx'
 export {
   TextMorph,

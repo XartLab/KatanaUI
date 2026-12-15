@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
-import type { ReactNode } from 'react'
-import { symbolMenu, type RowAction } from '../../src'
+import { useState, type ReactNode } from 'react'
+import { Button, symbolMenu, type RowAction } from '../../src'
 
 // 文档页上摆状态用的两个小件：一行（带名字）与一格（带小标）。
 
@@ -10,6 +10,23 @@ export function Row({ name, children }: { name?: string; children: ReactNode }) 
       {name ? <span className="gal-cap">{name}</span> : null}
       {children}
     </div>
+  )
+}
+
+/** 重播：点一下把里面整棵子树重新挂上，入场动画从头放。 */
+export function Replay({ children }: { children: ReactNode }) {
+  const [run, setRun] = useState(0)
+  return (
+    <>
+      <Row>
+        <Button size="sm" onClick={() => setRun((n) => n + 1)}>
+          重播
+        </Button>
+      </Row>
+      <div className="gal-stack" key={run} style={{ width: '100%' }}>
+        {children}
+      </div>
+    </>
   )
 }
 

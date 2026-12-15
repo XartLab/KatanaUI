@@ -33,6 +33,33 @@ export const SEGMENT_DEFAULTS: Readonly<SegmentShape> = Object.freeze({
   dot: 0.13,
 })
 
+export type SegmentPreset = 'lcd' | 'emissive'
+
+/**
+ * EVA 读数的两套量出来的数（design-pipeline 模板库 type.eva-segment-readout，#488）：矩形直切段，前倾 0.75°。
+ * lcd：浅灰底黑段，字宽 0.55、竖段 0.138、横段 0.102、字距 0.087；emissive：黑底绿段，字宽 0.82、字距 0.37（段厚同 lcd）。
+ */
+export const SEGMENT_PRESETS: Readonly<Record<SegmentPreset, Readonly<SegmentShape>>> = Object.freeze({
+  lcd: Object.freeze({
+    width: 0.55,
+    stem: 0.138,
+    bar: 0.102,
+    gap: 0.02,
+    slant: Math.tan((0.75 * Math.PI) / 180),
+    space: 0.087,
+    dot: 0.12,
+  }),
+  emissive: Object.freeze({
+    width: 0.82,
+    stem: 0.138,
+    bar: 0.102,
+    gap: 0.02,
+    slant: Math.tan((0.75 * Math.PI) / 180),
+    space: 0.37,
+    dot: 0.12,
+  }),
+})
+
 /** 七段表，与原版一字不差。 */
 export const SEVEN: Readonly<Record<string, string>> = Object.freeze({
   0: 'abcdef',
