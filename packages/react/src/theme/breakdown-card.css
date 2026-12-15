@@ -1,0 +1,116 @@
+/* SPDX-License-Identifier: MIT */
+/* BreakdownCard（#484）：来自 KATANAview c094a44 board-strength.css 的 .kc-bs-card*（同一作者，MIT 收进来），颜色改读 characteristics。
+   固定定位、不接指针（pointer-events: none：卡挂在指针旁边，不能挡住下面的条）；宽至少 240px、跟着表走（原件写死最宽 320px，原值长一点表就漏出卡外），底 --k-surface-overlay-background、
+   1px --k-separable-bold-borderColor、--shadow-tooltip、--radius-sm。
+   表：项名列靠左，四个数字列等宽数字（--font-num + tabular-nums）右对齐，列头跟着右对齐；项名超过 10em 省略号截断。
+   当前段那一行 --k-selectable-background-selected，字换主文字色；缺的项那一行原因写在告警色里（--k-status-warn-foreground），
+   项名降到三级文字色，色块空心（条上没有这一段）。没有进出场动画：它跟着指针换段，要即时。 */
+.k-bdc {
+  position: fixed;
+  z-index: 50;
+  box-sizing: border-box;
+  /* 宽度跟着表走（项名截在 10em，数字不截），最宽到视窗减两边 16px；标题行与缺项原因不撑宽（contain: inline-size），在表的宽度里截断或折行。 */
+  width: max-content;
+  min-width: 240px;
+  max-width: calc(100vw - 32px);
+  padding: var(--space-2);
+  border: 1px solid var(--k-separable-bold-borderColor);
+  border-radius: var(--radius-sm);
+  background: var(--k-surface-overlay-background);
+  box-shadow: var(--shadow-tooltip);
+  color: var(--k-content-body-foreground);
+  font: var(--text-caption) var(--font-sans);
+  pointer-events: none;
+}
+.k-bdc-head {
+  contain: inline-size;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-1);
+  color: var(--k-content-primary-foreground);
+}
+.k-bdc-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.k-bdc-summary {
+  flex: none;
+  color: var(--k-content-secondary-foreground);
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.k-bdc-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.k-bdc .k-bdc-table th,
+.k-bdc .k-bdc-table td {
+  /* 宿主页常有全局的表格样式（文档站的 .gal-doc td 带下边线与 6px 10px 内距）：这里把会被带偏的几项都写死，选择器多一级压过它们。 */
+  padding: 2px var(--space-1);
+  border: 0;
+  color: inherit;
+  font: inherit;
+  font-weight: 400;
+  letter-spacing: normal;
+  vertical-align: baseline;
+  white-space: nowrap;
+}
+.k-bdc .k-bdc-table thead th {
+  color: var(--k-content-tertiary-foreground);
+  text-align: right;
+}
+.k-bdc .k-bdc-table tbody th {
+  text-align: left;
+}
+.k-bdc .k-bdc-table td {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.k-bdc-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.k-bdc-swatch {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 1px;
+  background: currentColor;
+}
+.k-bdc-label {
+  max-width: 10em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.k-bdc-table tr[data-state='active'] {
+  background: var(--k-selectable-background-selected);
+  color: var(--k-content-primary-foreground);
+}
+.k-bdc .k-bdc-table tr[data-missing] th {
+  color: var(--k-content-tertiary-foreground);
+}
+.k-bdc-table tr[data-missing] .k-bdc-swatch {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+.k-bdc-why-text {
+  contain: inline-size;
+}
+.k-bdc .k-bdc-table td.k-bdc-why {
+  color: var(--k-status-warn-foreground);
+  font-family: var(--font-sans);
+  text-align: left;
+  white-space: normal;
+}
+.k-bdc-note {
+  contain: inline-size;
+  margin: var(--space-1) 0 0;
+  color: var(--k-content-secondary-foreground);
+}

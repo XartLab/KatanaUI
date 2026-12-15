@@ -228,3 +228,7 @@
 /* #224 万能框：面板、页签、作用域标签、接近度高亮、预览卡（加在最后，只追加）。 */
 @import './theme/proximity-highlight.css';
 @import './theme/omnibox.css';
+/* #484 分段贡献条、拆解悬停卡、涨平跌三段条（只追加）。 */
+@import './theme/contribution-bar.css';
+@import './theme/breakdown-card.css';
+@import './theme/up-flat-down-bar.css';

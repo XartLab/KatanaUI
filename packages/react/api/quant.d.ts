@@ -1,6 +1,6 @@
 // 自动生成（scripts/api-report.mjs）：公开接口快照，不手改。接口变了跑 pnpm api 更新，并在 CHANGELOG 写给用户看的说明。
-import { ChangeText, CompanyProfile, CompanyProfileFact, CompanyProfileLabels, CompanyProfileProps, CrossRateQuote, CrossRates, CrossRatesLabels, CrossRatesProps, KeyStatItem, KeyStats, KeyStatsProps, LegacyPeerItem, MetricCard, MetricCardGrid, MetricCardGridProps, MetricCardProps, MetricChange, MetricRange, MetricStage, MetricTrendTone, PeerCards, PeerCardsLabels, PeerCardsProps, PeerItem, PerformanceItem, PerformanceStrip, PerformanceStripProps, PivotRow, PivotTable, PnlText, RatingGroup, RatingRow, RatingVerdict, SymbolInfo, SymbolInfoProps, SymbolInfoRange, SymbolInfoStatus, SymbolOverview, SymbolOverviewItem, SymbolOverviewLabels, SymbolOverviewProps, SymbolOverviewRange, TechnicalRating, TechnicalRatingLabels, TechnicalRatingProps, TechnicalRatingTimeframe, formatPerformance, metricStageIndex, metricTrendTone } from "./_shared/company-profile.js";
-import { ComponentProps, ReactNode } from "react";
+import { ChangeText, CompanyProfile, CompanyProfileFact, CompanyProfileLabels, CompanyProfileProps, CrossRateQuote, CrossRates, CrossRatesLabels, CrossRatesProps, KeyStatItem, KeyStats, KeyStatsProps, LegacyPeerItem, MetricCard, MetricCardGrid, MetricCardGridProps, MetricCardProps, MetricChange, MetricRange, MetricStage, MetricTrendTone, PeerCards, PeerCardsLabels, PeerCardsProps, PeerItem, PerformanceItem, PerformanceStrip, PerformanceStripProps, PivotRow, PivotTable, PnlText, RatingGroup, RatingRow, RatingVerdict, SymbolInfo, SymbolInfoProps, SymbolInfoRange, SymbolInfoStatus, SymbolOverview, SymbolOverviewItem, SymbolOverviewLabels, SymbolOverviewProps, SymbolOverviewRange, TechnicalRating, TechnicalRatingLabels, TechnicalRatingProps, TechnicalRatingTimeframe, UpFlatDownBar, UpFlatDownBarLabels, UpFlatDownBarProps, UpFlatDownCounts, defaultUpFlatDownBarLabels, formatPerformance, metricStageIndex, metricTrendTone, upFlatDownShares } from "./_shared/up-flat-down-bar.js";
+import { CSSProperties, ComponentProps, ReactNode } from "react";
 import { AUTO_SIZE, CompactFormat, CompactNumber, PriceFallback, PriceFormat, QuantityUnits, SizeFormat, Tone, compactNumber, compactParts, decimalsOfTick, formatCompact, formatCompactNumber, formatCount, formatPercentChange, formatPrice, formatQuantity, formatVolume, stepDecimal, toneOf } from "./_shared/index2.js";
 import { RatingLevel, RatingText, RatingTextProps, RowAction } from "./_shared/rating-text.js";
 import { ChartErrorInfo, ChartStatusProps, Domain, GapMode, Severity } from "./_shared/series-geometry.js";
@@ -2402,4 +2402,175 @@ type ValuationBandProps = {
   className?: string;
 };
 export declare function ValuationBand({ prices, multiples, quantiles, labels, formatPrice, formatMultiple, formatX, title, source, height, onExport, onFullscreen, onCopyImage, className }: ValuationBandProps): import("react").JSX.Element;
-export { AUTO_SIZE, type Attempt, type AttemptStatus, BrushChart, type BrushChartProps, type BrushLabels, BrushStrip, type BrushStripProps, type BrushWindow, type CalendarCategory, type CalendarDay, type CalendarEvent, type CalendarHeatmapProps, type CalendarItem, type ChangeItem, type ChangeSummaryProps, ChangeText, type ChangeVerdict, type CompactFormat, type CompactNumber, CompanyProfile, type CompanyProfileFact, type CompanyProfileLabels, type CompanyProfileProps, type ConnectedScatterProps, ConsensusBlock, type ConsensusBlockProps, type ConsensusParty, type ConsensusState, type ConsensusVerdict, type CrossRateQuote, CrossRates, type CrossRatesLabels, type CrossRatesProps, type DecimalFieldLabels, type DecimalFieldProps, DistributionBars, type DistributionBarsProps, type DistributionBin, type DistributionTone, type DistributionTotals, type DividendEvent, type DownLadderLabels, type DrawdownSegment, type EarningsEvent, type EarningsLink, type EarningsSession, type EconomicCategory, type EconomicEvent, type EconomicImportance, EquityCurve, type EquityCurveInputPoint, type EquityCurveLabels, type EquityCurvePoint, type EquityCurveProps, type EventCalendarLabels, type EventCalendarProps, type ExcursionAxis, type ExcursionKind, type ExcursionPoint, type ExcursionSummary, type ExcursionTrade, type ExcursionUnit, type ExperimentCardLabels, type ExperimentCardProps, type ExperimentMetric, type ExperimentVariant, type FlowCellState, type FlowDivergenceGauge, type FlowDomGauge, type FlowGaugeData, FlowGauges, type FlowGaugesProps, type FlowKind, type FlowLayout, type FlowLayoutFailure, type FlowLayoutOptions, type FlowLink, type FlowNode, type FlowSankeyLabels, type FlowSankeyProps, type FlowSignedGauge, type GateCheck, type GateOp, type GateState, type GateSummary, type HeatmapColorBy, type HeatmapDisplayLabels, type HeatmapItem, type HeatmapScheme, type HeatmapSizeBy, type HeatmapTitleMode, type HeatmapValueMode, type HorizonChartProps, type HorizonRow, type IpoEvent, type KeyStatItem, KeyStats, type KeyStatsProps, type KpiChartProps, type KpiScale, type KpiSeries, type LadderBreadth, type LadderDirection, type LadderDownSummary, type LadderHistory, type LadderItem, type LadderLevel, type LadderStatus, type LaidLink, type LaidNode, type LegacyPeerItem, type LegacyWatchlistRow, type LimitLadderLabels, type LimitLadderProps, type MaeMfeScatterLabels, type MaeMfeScatterProps, type MarketHeatmapLabels, type MarketHeatmapProps, type MatrixHeatCell, type MatrixHeatColumn, type MatrixHeatLabels, type MatrixHeatProps, type MatrixHeatRow, type MatrixHeatScale, type MatrixHeatSort, Meter, type MeterDisplay, type MeterProps, type MeterTone, MetricCard, MetricCardGrid, type MetricCardGridProps, type MetricCardProps, type MetricChange, type MetricRange, type MetricStage, type MetricTrendTone, type ParallelAttemptsLabels, type ParallelAttemptsProps, type ParamPoint, type ParamRamp, type ParamScatterProps, type ParamSurfaceHeatmapProps, type ParamSurfaceLabels, PeerCards, type PeerCardsLabels, type PeerCardsProps, type PeerItem, type PercentileBandLabels, type PercentileBandProps, type PercentilePoint, type PerformanceItem, PerformanceStrip, type PerformanceStripProps, type PeriodCell, type PeriodReturnsLabels, type PeriodReturnsTableProps, type PeriodRow, type PeriodUnit, type PivotRow, type PivotTable, PnlText, type PriceFallback, type PriceFormat, type QuantileLayer, type QuantileLayersLabels, type QuantileLayersProps, type QuantileStat, type QuantityUnits, type RadarAxis, type RadarChartProps, type RadarPoint, type RadarShape, type RadarTone, type RatingGroup, type RatingLevel, type RatingRow, RatingText, type RatingTextProps, type RatingVerdict, RegimeBand, type RegimeBandProps, type RegimeColor, type RegimeSegment, type RegimeState, RegimeStrip, type RegimeStripProps, type ReturnSample, type RevisionStats, type RidgeGroup, type RidgeStats, type RidgelineProps, type RobustnessCheck, type RobustnessGateLabels, type RobustnessGateProps, type ScatterPoint, type ScatterSeries, type SeasonalChartLabels, type SeasonalChartProps, type SeasonalPoint, type SeasonalYear, type SizeFormat, type SlopeChartProps, type SlopeItem, type SlopeMode, type SlopeRow, SparkTile, type SparkTileProps, type SparkTileState, type SurfaceGoal, type SurfaceGrid, type SurfaceMetric, type SurfaceNeighborhood, type SurfaceParam, type SurfacePoint, SymbolInfo, type SymbolInfoProps, type SymbolInfoRange, type SymbolInfoStatus, SymbolOverview, type SymbolOverviewItem, type SymbolOverviewLabels, type SymbolOverviewProps, type SymbolOverviewRange, TechnicalRating, type TechnicalRatingLabels, type TechnicalRatingProps, type TechnicalRatingTimeframe, type ThemeHeatCell, type ThemeHeatMatrixLabels, type ThemeHeatMatrixProps, type ThemeHeatPos, type ThemeHeatRow, type Tone, type UnderwaterChartLabels, type UnderwaterChartProps, type UnderwaterPoint, type ValuationBandLabels, type ValuationBandProps, type VintageMode, type VintageObservation, type VintageRelease, type VintageRow, type VintageSeriesLabels, type VintageSeriesProps, type VintageStep, type WalkForwardMatrixLabels, type WalkForwardMatrixProps, type WalkForwardMode, type WalkForwardSummary, type WalkForwardWindow, Watchlist, type WatchlistLabels, type WatchlistProps, type WatchlistRow, type WatchlistSort, type WatchlistSortKey, changedTail, compactNumber, compactParts, countConsensus, decimalsOfTick, distributionBarHeight, distributionTotals, formatCompact, formatCompactNumber, formatCount, formatPercentChange, formatPerformance, formatPrice, formatQuantity, formatVolume, metricStageIndex, metricTrendTone, nextSort, sortRows, stepDecimal, toneOf };
+/** One item of the bar. */
+type ContributionPart = {
+  /** Stable key; also what `active` and `onActive` speak. */
+  key: string;
+  /** Name read by screen readers and shown by callers next to the bar. */
+  label: string;
+  /** Points this item contributes; `null` (or a non-finite number) means missing: not drawn, takes no length. */
+  value: number | null;
+  /** Segment color, a CSS value (use tokens: `var(--series-2)`, or `TONE_SAFE_SERIES`). */
+  color: string;
+};
+/** A drawn segment, in fractions of the full bar (0–1). */
+type ContributionSegment = {
+  key: string;
+  label: string;
+  color: string;
+  value: number;
+  /** Where the segment starts, 0–1 of the bar. */
+  start: number;
+  /** Drawn length, 0–1 of the bar (cut at the end of the bar when the total is over the full score). */
+  width: number;
+  /** The segment was cut short by the end of the bar. */
+  clipped: boolean;
+};
+type ContributionLayout = {
+  segments: ContributionSegment[];
+  /** Sum of the positive, finite values (what the colored segments add up to before clipping). */
+  positive: number;
+  /** Sum of the negative values, as a positive number (0 when none). */
+  deduction: number;
+  /** Net score: positive − deduction. */
+  net: number;
+  /** The positive sum is over the full score: the bar is full and the rest is cut off. */
+  overflow: boolean;
+  /** The hatched part that the negatives take back, 0–1 of the bar; `null` when there are no negatives. */
+  deducted: {
+    start: number;
+    width: number;
+  } | null;
+  /** Keys of missing parts (null or not finite). */
+  missing: string[];
+  /** Keys of parts that are on the bar's data but have no drawn length (zero, negative, or past the end). */
+  hidden: string[];
+};
+/** Lays the parts out end to end on a bar whose full length is `max` points. A `max` that is not a positive finite number draws nothing. */
+export declare function layoutContribution(parts: readonly ContributionPart[], max: number): ContributionLayout;
+/** Words for the bar's accessible name; every string comes from the caller (the defaults are English). */
+type ContributionBarLabels = {
+  /** One item that has a value: name and formatted points. */
+  part: (label: string, value: string) => string;
+  /** One missing item. */
+  missing: (label: string) => string;
+  /** Joins the whole bar's name and the items. */
+  join: (label: string, items: readonly string[]) => string;
+};
+export declare const defaultContributionBarLabels: ContributionBarLabels;
+/** Default number format for the accessible name: one decimal, no trailing `.0`. */
+export declare const formatContribution: (value: number) => string;
+/** The accessible name: the bar's own name, then every item in order with its points (missing ones say so). */
+export declare function describeContribution(label: string, parts: readonly ContributionPart[], labels?: ContributionBarLabels, format?: (value: number) => string): string;
+type ContributionBarProps = {
+  /** Items in drawing order; each segment's length is its value divided by `max`. */
+  parts: readonly ContributionPart[];
+  /** Full score: the whole bar's length in points. */
+  max: number;
+  /** The bar's accessible name (e.g. "Leader score 72, from 5 of 6 items"); the items and their points are appended. */
+  label: string;
+  /** Key of the segment being looked at: it stays solid and the others dim. `null` or unknown keys dim nothing. */
+  active?: string | null;
+  /** Called when the pointer moves onto a segment or off the bar, and on keyboard focus and arrow keys; the target is the segment or the bar (null when leaving). Giving it makes the bar focusable. */
+  onActive?: (key: string | null, target: HTMLElement | null) => void;
+  /** Words for the accessible name and the live readout (defaults are English). */
+  labels?: Partial<ContributionBarLabels>;
+  /** Formats points in the accessible name; one decimal by default. */
+  formatValue?: (value: number) => string;
+  /** Extra class on the root element. */
+  className?: string;
+  /** Inline style on the root element. */
+  style?: CSSProperties;
+};
+export declare function ContributionBar({ parts, max, label, active, onActive, labels, formatValue, className, style }: ContributionBarProps): import("react").JSX.Element;
+/** 固定栏占去的高度：顶上多少、底下多少（px）。 */
+type OverlayInsets = {
+  readonly top: number;
+  readonly bottom: number;
+};
+type Side = 'top' | 'bottom' | 'left' | 'right';
+type Box = {
+  readonly top: number;
+  readonly left: number;
+  readonly right: number;
+  readonly bottom: number;
+};
+/** The four number columns, as text the caller has already formatted. */
+type BreakdownValues = {
+  raw: string;
+  score: string;
+  weight: string;
+  contribution: string;
+};
+/** One row of the card. */
+type BreakdownRow = {
+  /** Same key as the bar's part: the row whose key equals `active` is highlighted. */
+  key: string;
+  /** Item name. */
+  label: string;
+  /** Swatch color, the same as the bar's segment. */
+  color: string;
+  /** The numbers; ignored when `missing` is given. */
+  value?: BreakdownValues;
+  /** The whole text of a missing row (e.g. "Missing, not scored: no data"); when given the row spans the number columns. */
+  missing?: string;
+};
+type BreakdownCardProps = {
+  /** Heading on the left, e.g. the stock's name. */
+  title: string;
+  /** Heading on the right, e.g. "Score 72 · from 5/6 items". */
+  summary: string;
+  /** Rows in the bar's order. */
+  rows: readonly BreakdownRow[];
+  /** Key of the row to highlight (the segment under the pointer or keyboard). */
+  active?: string | null;
+  /** Footnote under the table. */
+  note?: string;
+  /** Column headings for the four number columns. */
+  heads: BreakdownValues;
+  /** Element to sit next to: the card measures it and itself and places itself with `placeBreakdownCard` (fixed, 16 px inside the viewport). */
+  anchor?: Element | null;
+  /** Preferred side of the anchor when `anchor` is given. */
+  side?: Side;
+  /** Id for `aria-describedby` on the bar. */
+  id?: string;
+  /** Extra class on the root element. */
+  className?: string;
+  /** Position and size; without `anchor` the card is `position: fixed` and the caller gives `left` / `top` here. */
+  /** Inline style on the root element. */
+  style?: CSSProperties;
+};
+export declare function BreakdownCard({ title, summary, rows, active, note, heads, anchor, side, id, className, style }: BreakdownCardProps): import("react").JSX.Element;
+type BreakdownCardPlacement = {
+  /** Viewport x of the card's left edge (for `position: fixed`). */
+  left: number;
+  /** Viewport y of the card's top edge. */
+  top: number;
+  /** Which side of the anchor the card ended up on. */
+  side: Side;
+};
+/**
+ * Where to put a fixed card of `size` next to `anchor` (a viewport rect, e.g. `segment.getBoundingClientRect()`) so it stays
+ * 16 px inside the viewport (and clear of sticky bars given as `insets`): tries `side` first (default below), flips when there is
+ * no room, then slides back inside.
+ */
+export declare function placeBreakdownCard(anchor: Box, size: {
+  width: number;
+  height: number;
+}, viewport: {
+  width: number;
+  height: number;
+}, side?: Side, insets?: OverlayInsets): BreakdownCardPlacement;
+/**
+ * 跟涨跌色放在一起时的分类色顺序（KatanaUI #484，KATANAview #2857 审阅）：红涨绿跌、绿涨红跌两种设置下都不会被读成涨跌。
+ * 量法：OKLab 距离，跟三套主题（Graphite、Console、Paper）里的涨跌色（signal-red / signal-green）比，取最近的那个。
+ * series-1 橙红（离红 0.07–0.10）、series-7 玫红（0.06–0.09）、series-3 绿（离绿 0.04–0.13）不用；
+ * 留下的按「离涨跌色最近距离」与「前后两色彼此分得开」排：蓝 series-2（≥ 0.19）、黄 series-5（≥ 0.147）、紫 series-4（≥ 0.21）、
+ * 浅灰 --k-content-body-foreground（≥ 0.18）；青 series-6 排第 5：Console、Paper 里离绿 ≥ 0.18，但 Graphite 离铬绿 #5fae8c 只有 0.092
+ * （色相差 50°，跟 series-3 的 0.083 差不多），不到五类别用它。第 6 个起一律 series-other（深灰，≥ 0.18），当「其他」。
+ * 平盘灰 --k-tone-flat-foreground 不在里面：那是「平」的意思。数值与理由也写在文档站「基础 → 颜色」页。
+ */
+export declare const TONE_SAFE_SERIES: readonly ['var(--series-2)', 'var(--series-5)', 'var(--series-4)', 'var(--k-content-body-foreground)', 'var(--series-6)'];
+/** 跟 assignSeries 一样按完整列表的次序分色，但只用 TONE_SAFE_SERIES：第 6 个起折进 series-other。 */
+export declare function assignToneSafeSeries(keys: readonly string[]): Record<string, string>;
+export { AUTO_SIZE, type Attempt, type AttemptStatus, type BreakdownCardPlacement, type BreakdownCardProps, type BreakdownRow, type BreakdownValues, BrushChart, type BrushChartProps, type BrushLabels, BrushStrip, type BrushStripProps, type BrushWindow, type CalendarCategory, type CalendarDay, type CalendarEvent, type CalendarHeatmapProps, type CalendarItem, type ChangeItem, type ChangeSummaryProps, ChangeText, type ChangeVerdict, type CompactFormat, type CompactNumber, CompanyProfile, type CompanyProfileFact, type CompanyProfileLabels, type CompanyProfileProps, type ConnectedScatterProps, ConsensusBlock, type ConsensusBlockProps, type ConsensusParty, type ConsensusState, type ConsensusVerdict, type ContributionBarLabels, type ContributionBarProps, type ContributionLayout, type ContributionPart, type ContributionSegment, type CrossRateQuote, CrossRates, type CrossRatesLabels, type CrossRatesProps, type DecimalFieldLabels, type DecimalFieldProps, DistributionBars, type DistributionBarsProps, type DistributionBin, type DistributionTone, type DistributionTotals, type DividendEvent, type DownLadderLabels, type DrawdownSegment, type EarningsEvent, type EarningsLink, type EarningsSession, type EconomicCategory, type EconomicEvent, type EconomicImportance, EquityCurve, type EquityCurveInputPoint, type EquityCurveLabels, type EquityCurvePoint, type EquityCurveProps, type EventCalendarLabels, type EventCalendarProps, type ExcursionAxis, type ExcursionKind, type ExcursionPoint, type ExcursionSummary, type ExcursionTrade, type ExcursionUnit, type ExperimentCardLabels, type ExperimentCardProps, type ExperimentMetric, type ExperimentVariant, type FlowCellState, type FlowDivergenceGauge, type FlowDomGauge, type FlowGaugeData, FlowGauges, type FlowGaugesProps, type FlowKind, type FlowLayout, type FlowLayoutFailure, type FlowLayoutOptions, type FlowLink, type FlowNode, type FlowSankeyLabels, type FlowSankeyProps, type FlowSignedGauge, type GateCheck, type GateOp, type GateState, type GateSummary, type HeatmapColorBy, type HeatmapDisplayLabels, type HeatmapItem, type HeatmapScheme, type HeatmapSizeBy, type HeatmapTitleMode, type HeatmapValueMode, type HorizonChartProps, type HorizonRow, type IpoEvent, type KeyStatItem, KeyStats, type KeyStatsProps, type KpiChartProps, type KpiScale, type KpiSeries, type LadderBreadth, type LadderDirection, type LadderDownSummary, type LadderHistory, type LadderItem, type LadderLevel, type LadderStatus, type LaidLink, type LaidNode, type LegacyPeerItem, type LegacyWatchlistRow, type LimitLadderLabels, type LimitLadderProps, type MaeMfeScatterLabels, type MaeMfeScatterProps, type MarketHeatmapLabels, type MarketHeatmapProps, type MatrixHeatCell, type MatrixHeatColumn, type MatrixHeatLabels, type MatrixHeatProps, type MatrixHeatRow, type MatrixHeatScale, type MatrixHeatSort, Meter, type MeterDisplay, type MeterProps, type MeterTone, MetricCard, MetricCardGrid, type MetricCardGridProps, type MetricCardProps, type MetricChange, type MetricRange, type MetricStage, type MetricTrendTone, type ParallelAttemptsLabels, type ParallelAttemptsProps, type ParamPoint, type ParamRamp, type ParamScatterProps, type ParamSurfaceHeatmapProps, type ParamSurfaceLabels, PeerCards, type PeerCardsLabels, type PeerCardsProps, type PeerItem, type PercentileBandLabels, type PercentileBandProps, type PercentilePoint, type PerformanceItem, PerformanceStrip, type PerformanceStripProps, type PeriodCell, type PeriodReturnsLabels, type PeriodReturnsTableProps, type PeriodRow, type PeriodUnit, type PivotRow, type PivotTable, PnlText, type PriceFallback, type PriceFormat, type QuantileLayer, type QuantileLayersLabels, type QuantileLayersProps, type QuantileStat, type QuantityUnits, type RadarAxis, type RadarChartProps, type RadarPoint, type RadarShape, type RadarTone, type RatingGroup, type RatingLevel, type RatingRow, RatingText, type RatingTextProps, type RatingVerdict, RegimeBand, type RegimeBandProps, type RegimeColor, type RegimeSegment, type RegimeState, RegimeStrip, type RegimeStripProps, type ReturnSample, type RevisionStats, type RidgeGroup, type RidgeStats, type RidgelineProps, type RobustnessCheck, type RobustnessGateLabels, type RobustnessGateProps, type ScatterPoint, type ScatterSeries, type SeasonalChartLabels, type SeasonalChartProps, type SeasonalPoint, type SeasonalYear, type SizeFormat, type SlopeChartProps, type SlopeItem, type SlopeMode, type SlopeRow, SparkTile, type SparkTileProps, type SparkTileState, type SurfaceGoal, type SurfaceGrid, type SurfaceMetric, type SurfaceNeighborhood, type SurfaceParam, type SurfacePoint, SymbolInfo, type SymbolInfoProps, type SymbolInfoRange, type SymbolInfoStatus, SymbolOverview, type SymbolOverviewItem, type SymbolOverviewLabels, type SymbolOverviewProps, type SymbolOverviewRange, TechnicalRating, type TechnicalRatingLabels, type TechnicalRatingProps, type TechnicalRatingTimeframe, type ThemeHeatCell, type ThemeHeatMatrixLabels, type ThemeHeatMatrixProps, type ThemeHeatPos, type ThemeHeatRow, type Tone, type UnderwaterChartLabels, type UnderwaterChartProps, type UnderwaterPoint, UpFlatDownBar, type UpFlatDownBarLabels, type UpFlatDownBarProps, type UpFlatDownCounts, type ValuationBandLabels, type ValuationBandProps, type VintageMode, type VintageObservation, type VintageRelease, type VintageRow, type VintageSeriesLabels, type VintageSeriesProps, type VintageStep, type WalkForwardMatrixLabels, type WalkForwardMatrixProps, type WalkForwardMode, type WalkForwardSummary, type WalkForwardWindow, Watchlist, type WatchlistLabels, type WatchlistProps, type WatchlistRow, type WatchlistSort, type WatchlistSortKey, changedTail, compactNumber, compactParts, countConsensus, decimalsOfTick, defaultUpFlatDownBarLabels, distributionBarHeight, distributionTotals, formatCompact, formatCompactNumber, formatCount, formatPercentChange, formatPerformance, formatPrice, formatQuantity, formatVolume, metricStageIndex, metricTrendTone, nextSort, sortRows, stepDecimal, toneOf, upFlatDownShares };
