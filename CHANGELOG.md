@@ -14,7 +14,7 @@
   - `timeFormat="relative"`：时间写「刚刚 / N 分钟前 / N 小时前」（`labels.ago`，条目要给 `at` 毫秒），悬停看钟点；`now` 不给时件自己每 15 秒读一次钟。
   - `MoveItem.unread`：未读点（读屏名 `labels.unread`）与加粗的名称；`onSelect(item, row)` 多给整行，`row.ids` 是合进来的全部 id，拿去标已读。
   - `height="fill"`：撑满定高的格子。按宽度自动分档：不到 420px 收起价格，不到 300px 折成两行、收起代码、筛选折行。
-  - 主值与附值分开：`MoveItem.price` 是附值（不上色，可用 `labels.extra` 加「成交」这类字），`detail` + `direction` 让主值写字（告警的条件）。
+  - 主值与附值分开：`MoveItem.price` 是附值（不上色，可用 `labels.extra` 加「成交」这类字），`detail` 让主值写字（告警的条件，不上涨跌色，方向色只给涨跌幅）。
   - 新的随包类型 `resealed`（回封）、`sectorSurge`（板块异动）、`priceAlert`（价格告警，info 色，不染涨跌）；纯函数 `mergeMoves`、`ageOf`、`moveMain`、`movePrice`、`moveMoment`、`moveSubject`。
 - **`Tag` 加涨跌语气与最大宽度。** `tone="up" | "down"` 读涨跌色、跟最近的 `data-updown` 换红涨绿跌或绿涨红跌；`tone="info"` 给告警这类不是方向的标记；`maxWidth` 超出截断加省略号，纯文本的全名进 `title`。导出类型 `TagTone`。
 - **Breaking**　`MoveTone` 多了 `'alert'`：对它做穷举映射的代码要补一项。

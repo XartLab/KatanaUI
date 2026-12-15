@@ -48,7 +48,6 @@ export const WORST_MOVES: readonly MoveItem[] = [
     name: '示例甲',
     type: 'priceAlert',
     detail: '上穿 12.30（5 分钟内连续 3 次）',
-    direction: 'up',
     price: 12.31,
     unread: true,
   }),

@@ -131,12 +131,10 @@ export type MoveItem = {
    */
   at?: number;
   /**
-   * Main text in place of `value`, e.g. an alert's condition (「上穿 12.30」); coloured by `direction`.
-   * 主值写字而不写数（告警的条件）；颜色看 direction。
+   * Main text in place of `value`, e.g. an alert's condition (「上穿 12.30」). Never coloured: direction colour is only for a percent change.
+   * 主值写字而不写数（告警的条件）；不上涨跌色（#486 评审：告警用状态语气，方向色只给涨跌幅）。
    */
   detail?: string;
-  /** Direction of `detail`; a numeric percent `value` takes its direction from its sign. 主值是字时的方向。 */
-  direction?: 'up' | 'down';
   /**
    * Secondary figure: the price (an alert's fill price). Never coloured; hidden when the feed is narrower than 420px.
    * 附值：价格（告警的成交价）；不上色，feed 不到 420px 宽时收起。
@@ -205,8 +203,8 @@ export type MoveAge = {
 };
 /** 距今多久；事件比「现在」还晚（服务与页面的钟差一点）也算刚刚。 */
 export declare function ageOf(at: number, now: number): MoveAge;
-/** 主值的字与方向：给了 detail 写 detail、方向看 direction；否则同 moveValue。 */
-export declare function moveMain(item: Pick<MoveItem, 'value' | 'unit' | 'detail' | 'direction'>): {
+/** 主值的字与方向：给了 detail 写 detail、方向一律 flat（字不上涨跌色）；否则同 moveValue（只有百分数有方向）。 */
+export declare function moveMain(item: Pick<MoveItem, 'value' | 'unit' | 'detail'>): {
   text: string;
   direction: 'up' | 'down' | 'flat';
 };

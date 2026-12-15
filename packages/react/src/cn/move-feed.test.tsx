@@ -170,11 +170,8 @@ describe('#468 合并、相对时间、主值与附值', () => {
     expect(ageOf(T0, T0 + 25 * 60 * MIN)).toEqual({ unit: 'h', value: 25 })
   })
 
-  it('moveMain：detail 写字、方向看 direction；否则同 moveValue；movePrice 两到八位小数带千分位，取不到是 null', () => {
-    expect(moveMain({ detail: '上穿 12.30', direction: 'up', value: 3 })).toEqual({
-      text: '上穿 12.30',
-      direction: 'up',
-    })
+  it('moveMain：detail 写字、不带方向（不上涨跌色）；否则同 moveValue；movePrice 两到八位小数带千分位，取不到是 null', () => {
+    expect(moveMain({ detail: '上穿 12.30', value: 3 })).toEqual({ text: '上穿 12.30', direction: 'flat' })
     expect(moveMain({ detail: '穿越 1' })).toEqual({ text: '穿越 1', direction: 'flat' })
     expect(moveMain({ detail: ' ', value: -2 })).toEqual({ text: '-2.00%', direction: 'down' })
     expect(movePrice(1688)).toBe('1,688.00')
@@ -332,7 +329,6 @@ describe('MoveFeed', () => {
       name: '示例丙',
       type: 'priceAlert',
       detail: '上穿 12.30',
-      direction: 'up',
       price: 12.31,
     }
     const html = renderToStaticMarkup(
@@ -346,7 +342,7 @@ describe('MoveFeed', () => {
     )
     expect(html).toMatch(/data-slot="move-type" data-tone="info"[^>]*>价格告警</)
     expect(html).toMatch(
-      /data-direction="up"><span[^>]*data-slot="move-main" title="上穿 12.30">上穿 12.30<\/span><span[^>]*data-slot="move-extra">成交 12.31</,
+      /data-direction="flat"><span[^>]*data-slot="move-main" title="上穿 12.30">上穿 12.30<\/span><span[^>]*data-slot="move-extra">成交 12.31</,
     )
     expect(html).toMatch(/data-slot="move-extra">10.99</)
   })

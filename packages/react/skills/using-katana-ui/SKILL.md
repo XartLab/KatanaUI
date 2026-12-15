@@ -116,7 +116,7 @@ import { MoveFeed, cnLabelsZh, type MoveItem } from '@katana-ui/react/cn'
 
 const items: MoveItem[] = [
   { id: 'e1', time: '09:55:03', at: 1765763703000, name: '示例甲', code: '605990', type: 'sealUp', value: 9.98, price: 10.99, unread: true },
-  { id: 'e2', time: '09:58:00', at: 1765763880000, name: '示例丙', type: 'priceAlert', detail: '上穿 12.30', direction: 'up', price: 12.31 },
+  { id: 'e2', time: '09:58:00', at: 1765763880000, name: '示例丙', type: 'priceAlert', detail: '上穿 12.30', price: 12.31 },
 ]
 
 <MoveFeed
@@ -130,7 +130,7 @@ const items: MoveItem[] = [
 ```
 
 - `merge` folds the same symbol and type into one row with ×N. `onSelect` gets the whole row; mark all of `row.ids` read yourself.
-- `value` (or `detail` + `direction`) is the main figure and the only coloured one; `price` is the secondary figure, hidden under 420 px.
+- `value` is the main figure; only a percent change is coloured up/down. `detail` replaces it with text (an alert's condition) and is never coloured; `price` is the secondary figure, hidden under 420 px.
 - Put it in a sized block or grid cell: it switches layout by its own width (under 300 px it folds each row onto two lines).
 
 ## Charts

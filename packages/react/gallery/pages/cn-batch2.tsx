@@ -495,7 +495,6 @@ const MONITOR: readonly MoveItem[] = [
     name: '示例丙',
     type: 'priceAlert',
     detail: '上穿 12.30',
-    direction: 'up',
     price: 12.31,
     unread: true,
   }),
