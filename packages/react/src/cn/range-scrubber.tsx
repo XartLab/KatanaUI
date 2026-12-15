@@ -104,10 +104,13 @@ export function RangeScrubber({
   className,
 }: RangeScrubberProps) {
   const top = scrubNow(now)
-  const [inner, setInner] = useState<[number, number]>(() =>
-    defaultValue ? scrubRangeOf(defaultValue, top) : [0, top],
-  )
-  const range = value ? scrubRangeOf(value, top) : scrubRange(inner, top)
+  // 不受控时的初始区间按挂载时的「现在」定；盘前（top 为 0）还没有能选的分钟，先记成 null（没选过），
+  // 等「现在」进了交易时段再按 defaultValue 或开盘到现在定下来（渲染中调整状态，只发生一次）。之后用户拖过的区间不再被「现在」覆盖。
+  const initial = (at: number): [number, number] | null =>
+    at === 0 ? null : defaultValue ? scrubRangeOf(defaultValue, at) : [0, at]
+  const [inner, setInner] = useState<[number, number] | null>(() => initial(top))
+  if (inner === null && top > 0) setInner(initial(top))
+  const range = value ? scrubRangeOf(value, top) : scrubRange(inner ?? [0, top], top)
   const [innerMetric, setInnerMetric] = useState<string | null>(defaultMetric ?? metrics?.[0] ?? null)
   const shownMetric = metric ?? innerMetric
   const track = useRef<HTMLDivElement>(null)

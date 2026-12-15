@@ -2,8 +2,10 @@
 // A 股件「最坏情况」示例的第 2 批（break-ui，#499）：RangeScrubber、TradingDatePicker 各一张组件截图，只截文档页上的最坏情况那一块。测试名 = 文件名。
 // 另有几条探用户真看到的：单根柱的包围盒有宽度、停牌那段没有柱、窄栏里快捷钮不越出件、范围外的日子按「上一个交易日」跳回范围里、窄栏里日期不折行。
 // 第 1 批在 cn-worst.browser.test.tsx（#498），这里不动它。按 A 股的涨跌约定截：根上 data-updown="cn"，跑完还原。示例数据都是编的。
+import { useState } from 'react'
 import { afterAll, beforeAll, describe, expect, test } from 'vite-plus/test'
-import { page } from 'vite-plus/test/browser'
+import { page, userEvent } from 'vite-plus/test/browser'
+import { RangeScrubber } from '../src/cn/index.ts'
 import { TradingDatePickerWorst } from '../gallery/pages/cn-batch2.tsx'
 import { RangeScrubberWorst } from '../gallery/pages/cn-batch3.tsx'
 import { mount } from './render.tsx'
@@ -27,7 +29,35 @@ const cell = (root: string, caption: string) =>
     el.textContent?.startsWith(caption),
   )!
 
+/** 不受控、没给初始区间的 RangeScrubber，「现在」由按钮往后推：09:20 → 10:42 → 10:50。 */
+function Ticking() {
+  const [now, setNow] = useState('09:20')
+  return (
+    <>
+      <button type="button" onClick={() => setNow((at) => (at === '09:20' ? '10:42' : '10:50'))}>
+        下一刻
+      </button>
+      <RangeScrubber now={now} />
+    </>
+  )
+}
+
 describe('看得见的结果', () => {
+  test('RangeScrubber：盘前挂载、没选过区间，开盘后读数是开盘到现在；用户动过把手以后「现在」再变也不覆盖', async () => {
+    await page.viewport(1200, 800)
+    await mount(<Ticking />)
+    const readout = () => document.querySelector('[data-slot="range-scrubber-readout"]')!.textContent
+    expect(readout()).toBe('未开盘')
+    await page.getByRole('button', { name: '下一刻' }).click()
+    await expect.poll(readout).toBe('09:30–10:42 · 72 分钟')
+    // 终点往回十分钟（PageDown），再推「现在」：选区留在用户选的地方。
+    await page.getByRole('slider', { name: '区间终点' }).click()
+    await userEvent.keyboard('{PageDown}')
+    await expect.poll(readout).toBe('09:30–10:32 · 62 分钟')
+    await page.getByRole('button', { name: '下一刻' }).click()
+    await expect.poll(readout).toBe('09:30–10:32 · 62 分钟')
+  })
+
   test('RangeScrubber：只有一根柱也看得见；停牌那段没有柱；240px 里快捷钮不越出件', async () => {
     await page.viewport(1200, 1200)
     await mount(<RangeScrubberWorst />)
