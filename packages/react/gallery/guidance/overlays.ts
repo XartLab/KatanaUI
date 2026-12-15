@@ -18,7 +18,11 @@ const overlays: GuidanceMap = {
   },
   popover: {
     aliases: ['Popup', 'Dropdown panel', 'Floating panel', 'Flyout'],
-    use: ['点开一小块可操作的内容（筛选项、设置）。', '菜单、选择器等需要同一块材质的浮层底座。'],
+    use: [
+      '点开一小块可操作的内容（筛选项、设置）。',
+      '菜单、选择器等需要同一块材质的浮层底座。',
+      '压在一表格数字上的数据卡写 material="solid"（#469）：Graphite 的玻璃（72% 不透明 + 24px 模糊）换成浮层面的实色 --k-surface-overlay-background、不模糊，边、内高光、阴影照旧；Console 本来是实色，不变。不要在应用里写选择器盖主题的玻璃。',
+    ],
     avoid: [
       '只读的补充说明用 tooltip 或 hover-card。',
       '要打断用户裁决用 dialog 或 alert-dialog。',
@@ -110,7 +114,11 @@ const overlays: GuidanceMap = {
   },
   'hover-card': {
     aliases: ['Preview card', 'Peek', 'Link preview', 'Rich tooltip'],
-    use: ['悬停一个品种、用户名时预览补充信息。', '内容比 tooltip 长、但不需要操作。'],
+    use: [
+      '悬停一个品种、用户名时预览补充信息。',
+      '内容比 tooltip 长、但不需要操作。',
+      '卡里是一组数、压在表格上时写 material="solid"：不透的实色底，下面的数不会透上来（#469，同 Popover）。',
+    ],
     avoid: ['需要点里面的东西用 popover。', '一句话用 tooltip。', '重要信息直接写在页面。'],
     a11y: [
       'UI SDK HoverCard，只面向有指针的用户，读屏不会朗读卡里的内容，所以别把独有信息放这里。',
