@@ -160,6 +160,63 @@ function ColorPage() {
         </li>
         <li>Paper 的 #9a6e00 是亮底上为对比度压暗的金色，这次没动；High contrast 与 Console 的黄本来就是亮黄。</li>
       </ul>
+      <h2>分类色跟涨跌色放在一起（#484）</h2>
+      <p className="gal-lede">
+        贡献条、因子拆解这类「分类」颜色常跟涨跌放在同一张表里。量法：OKLab 距离，跟 Graphite、Console、Paper
+        三套的涨跌色（signal-red / signal-green）比，取最近的那个；三套里最小值低于 0.14
+        的不当前几位的分类色（青是例外，见下表第 5 行）。红涨绿跌、绿涨红跌只是换位置，两种约定一样算。 代码里是{' '}
+        <code>TONE_SAFE_SERIES</code> / <code>assignToneSafeSeries</code>（<code>@katana-ui/react/quant</code>）。
+      </p>
+      <table className="gal-fd-table" data-testid="tone-safe-series">
+        <thead>
+          <tr>
+            <th>次序</th>
+            <th>token</th>
+            <th>离涨跌色最近（Graphite / Console / Paper）</th>
+            <th>为什么</th>
+          </tr>
+        </thead>
+        <tbody>
+          {(
+            [
+              ['1', 'series-2', '0.19 / 0.31 / 0.24', '蓝，三套里都离红绿最远的有彩色之一。'],
+              ['2', 'series-5', '0.18 / 0.16 / 0.15', '黄，跟蓝相邻对比最大；Paper 里的压暗金离红 0.147，刚过线。'],
+              ['3', 'series-4', '0.21 / 0.26 / 0.26', '紫，跟前两色都分得开。'],
+              [
+                '4',
+                'k-content-body-foreground',
+                '0.18 / 0.18 / 0.22',
+                '浅灰（正文字色），没有色相，不会被读成涨跌；不用平盘灰 --k-tone-flat-foreground，那是「平」。',
+              ],
+              [
+                '5',
+                'series-6',
+                '0.09 / 0.21 / 0.18',
+                '青：Console、Paper 里离绿够远，但 Graphite 离铬绿 #5fae8c 只有 0.092（色相差 50°），所以排最后，不到五类别不用它。',
+              ],
+              ['6+', 'series-other', '0.18 / 0.36 / 0.24', '深灰，第 6 个起都折进它，当「其他」。'],
+            ] as const
+          ).map(([order, name, distance, why]) => (
+            <tr key={name}>
+              <td className="gal-fd-preview">
+                {swatch(name)} {order}
+              </td>
+              <td>
+                <code>--{name}</code>
+              </td>
+              <td>{distance}</td>
+              <td className="gal-fd-usage">{why}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <ul className="gal-list">
+        <li>
+          不用：series-1 橙红（离红 0.07–0.10）、series-7 玫红（0.06–0.09）、series-3 绿（离绿
+          0.04–0.13）。它们在普通折线图里照常按 series-1..7 的顺序用，只有跟涨跌色同屏时换这套顺序。
+        </li>
+        <li>按完整的类别列表分色（缺了某一类，其余的颜色不变），跟 assignSeries 的规则一样。</li>
+      </ul>
       {[...groups].map(([key, rows]) => (
         <section key={key}>
           <h2>{key}</h2>
