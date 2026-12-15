@@ -42,7 +42,9 @@ describe('看得见的结果', () => {
   test('AuctionStep：只有 09:25 一个点，台阶线的包围盒有宽度；200px 一格里读数每组只占一行', async () => {
     await page.viewport(1200, 1200)
     await mount(<AuctionStepWorst />)
-    const cards = [...document.querySelectorAll<HTMLElement>('[data-testid="auction-step-worst"] [data-slot="auction-step"]')]
+    const cards = [
+      ...document.querySelectorAll<HTMLElement>('[data-testid="auction-step-worst"] [data-slot="auction-step"]'),
+    ]
     const single = cards[5]!.querySelector<SVGPathElement>('[data-slot="auction-line"]')!
     expect(single.getBoundingClientRect().width).toBeGreaterThan(1)
     // 「撮合价」「匹配量」与「1,310万」各占一行，不一字一行、不断在数与单位之间（修之前 200px 时三字竖排）。
