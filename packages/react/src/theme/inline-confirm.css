@@ -34,3 +34,22 @@
   flex-wrap: wrap;
   gap: var(--space-dense);
 }
+/* 展开量高（#485 实测）：theme/motion.css 让面板的直接子元素入场时上移 4px，UI SDK 在那一帧量 scrollHeight 会少 4px（136 / 140），
+   过渡停在矮 4px 处、结束换成 auto 时再跳 4px。这里直接子元素是不位移的外框（只淡入），下落交给里面的块，量出的高度就是真高。 */
+[data-slot='inline-confirm'] > [data-slot='collapsible-content'] > .k-inline-confirm-frame {
+  translate: none;
+}
+.k-inline-confirm {
+  transition: translate var(--dur-snappy) var(--ease-snappy) 40ms;
+}
+[data-slot='inline-confirm']
+  > [data-slot='collapsible-content']:is([data-starting-style], [data-ending-style])
+  .k-inline-confirm {
+  translate: 0 calc(-4px * var(--k-motion, 1));
+}
+[data-slot='inline-confirm'] > [data-slot='collapsible-content'][data-ending-style] .k-inline-confirm {
+  transition: translate var(--dur-exit) var(--ease-exit);
+}
+[data-instant] > [data-slot='collapsible-content'] .k-inline-confirm {
+  transition: none;
+}

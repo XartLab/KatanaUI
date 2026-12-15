@@ -109,36 +109,40 @@ function InlineConfirm({
       onPointerDownCapture={instant.onPointerDown}
     >
       <CollapsibleContent bare>
-        <div
-          role="alertdialog"
-          aria-labelledby={`${id}-title`}
-          aria-describedby={describedBy || undefined}
-          className={cn('k-inline-confirm', className)}
-          onKeyDown={onKeyDown}
-        >
-          <p id={`${id}-title`} className="k-inline-confirm-title">
-            {title}
-          </p>
-          {items.length > 0 ? (
-            <ul id={`${id}-items`} className="k-inline-confirm-items">
-              {items.map((item, index) => (
-                // 影响条目没有稳定的 id，次序就是身份（调用方整组换掉时整组重画）。
-                <li key={index}>{item}</li>
-              ))}
-            </ul>
-          ) : null}
-          {note ? (
-            <p id={`${id}-note`} className="k-inline-confirm-note">
-              {note}
+        {/* 外框不位移（只淡入）：UI SDK 在展开第一帧量面板高度，直接子元素若带着上移 4px 的入场位移，量出来少 4px，
+            过渡停在矮 4px 处、换成 auto 时再跳一下。4px 下落挪到里面那层（theme/inline-confirm.css）。 */}
+        <div className="k-inline-confirm-frame">
+          <div
+            role="alertdialog"
+            aria-labelledby={`${id}-title`}
+            aria-describedby={describedBy || undefined}
+            className={cn('k-inline-confirm', className)}
+            onKeyDown={onKeyDown}
+          >
+            <p id={`${id}-title`} className="k-inline-confirm-title">
+              {title}
             </p>
-          ) : null}
-          <div className="k-inline-confirm-actions">
-            <Button size="sm" ref={cancelRef} onClick={onCancel}>
-              {cancelLabel}
-            </Button>
-            <Button size="sm" variant="danger" onClick={onConfirm}>
-              {confirmLabel}
-            </Button>
+            {items.length > 0 ? (
+              <ul id={`${id}-items`} className="k-inline-confirm-items">
+                {items.map((item, index) => (
+                  // 影响条目没有稳定的 id，次序就是身份（调用方整组换掉时整组重画）。
+                  <li key={index}>{item}</li>
+                ))}
+              </ul>
+            ) : null}
+            {note ? (
+              <p id={`${id}-note`} className="k-inline-confirm-note">
+                {note}
+              </p>
+            ) : null}
+            <div className="k-inline-confirm-actions">
+              <Button size="sm" ref={cancelRef} onClick={onCancel}>
+                {cancelLabel}
+              </Button>
+              <Button size="sm" variant="danger" onClick={onConfirm}>
+                {confirmLabel}
+              </Button>
+            </div>
           </div>
         </div>
       </CollapsibleContent>

@@ -285,6 +285,9 @@ describe('InlineConfirm', () => {
     await page.getByRole('button', { name: 'open' }).click()
     const panel = q('[data-slot="inline-confirm"] > [data-slot="collapsible-content"]')
     const heights: number[] = []
+    // 量出来的目标高度等于内容的真高：入场位移不能让它少量几 px（少了过渡停在矮处、换成 auto 时尾巴再跳一下）。
+    const measured = parseFloat(panel.style.getPropertyValue('--collapsible-panel-height'))
+    expect(measured, '量出的面板高度').toBe((panel.firstElementChild as HTMLElement).offsetHeight)
     const end = performance.now() + resolveMs('--dur-snappy') + 150
     while (performance.now() < end) {
       heights.push(panel.getBoundingClientRect().height)
