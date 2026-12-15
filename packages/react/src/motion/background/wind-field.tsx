@@ -218,6 +218,8 @@ export const WindField = ({
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const reduced = useMotionReduced()
   const [supported, setSupported] = useState(true)
+  // 上下文丢过的画布（隐藏后又挂回来）换一块新的，不当成不支持 WebGL2。
+  const [canvasKey, setCanvasKey] = useState(0)
   const onScreen = useOnScreen(hostRef, supported)
   const stillTime = still?.time
   const timeRef = useRef(stillTime ?? 0)
@@ -244,6 +246,10 @@ export const WindField = ({
       preserveDrawingBuffer: true,
       stencil: false,
     })
+    if (gl?.isContextLost()) {
+      setCanvasKey((key) => key + 1)
+      return
+    }
     const grass = gl && compile(gl, GRASS_VS, GRASS_FS)
     const water = gl && compile(gl, WATER_VS, WATER_FS)
     if (!(gl && grass && water)) {
@@ -450,7 +456,7 @@ export const WindField = ({
         if (generations.get(canvas) === mine) gl.getExtension('WEBGL_lose_context')?.loseContext()
       })
     }
-  }, [seed, density, length, stream, colorKey])
+  }, [seed, density, length, stream, colorKey, canvasKey])
 
   useEffect(() => {
     if (stillTime !== undefined) timeRef.current = stillTime
@@ -466,7 +472,12 @@ export const WindField = ({
   return (
     <div className={cn('relative isolate overflow-hidden', className)} data-slot="wind-field" ref={hostRef}>
       {supported ? (
-        <canvas aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full" ref={canvasRef} />
+        <canvas
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 h-full w-full"
+          key={canvasKey}
+          ref={canvasRef}
+        />
       ) : null}
       <div className="relative z-10">{children}</div>
     </div>

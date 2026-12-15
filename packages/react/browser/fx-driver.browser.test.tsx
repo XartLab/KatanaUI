@@ -181,8 +181,30 @@ describe('按帧画的件：订时钟的 tick', () => {
     expect(maxDiff(pixels(canvas), p0)).toBe(0)
   })
 
+  test('wind-field：上下文丢了以后再用（换种子重跑 effect），换一块新画布接着画，不当成不支持', async () => {
+    let reseed: (seed: number) => void = () => {}
+    function Host() {
+      const [seed, setSeed] = useState(1)
+      reseed = setSeed
+      return (
+        <WindField seed={seed} still={{ time: 2 }}>
+          {fill}
+        </WindField>
+      )
+    }
+    const frame = await mount(box(200, 120, <Host />))
+    await realFrames()
+    const first = canvasOf(frame, 'wind-field')
+    first.getContext('webgl2')!.getExtension('WEBGL_lose_context')!.loseContext()
+    flushSync(() => reseed(2))
+    await realFrames()
+    const next = canvasOf(frame, 'wind-field')
+    expect(next).not.toBe(first)
+    expect(pixels(next).some((v, i) => i % 4 === 3 && v > 0)).toBe(true)
+  })
+
   // 弯折在着色器里算（式子照抄 bendOf）：只有底风时，在画面中间一段窗口里量草丝像素的水平重心，
-  // 跟按 bendOf + strandPoint 在同一窗口里撒点算出的重心比（宽度按 1 − 0.75s 收当权重）。着色器的 MAX_BEND、tanh、方向改坏都会红。
+  // 跟按 bendOf + strandPoint 在同一窗口里撒点算出的重心比（宽度按 1 − 0.75s 收当权重）。改坏着色器的 MAX_BEND（0.9 → 0.7）、tanh（→ 线性）都验过会红。
   test('wind-field：着色器里草的弯折与 bendOf 一致（底风 ±90px/s，窗口内重心位移对上模型）', async () => {
     const W = 400
     const H = 200
@@ -248,20 +270,27 @@ describe('按帧画的件：订时钟的 tick', () => {
     }
     const c0 = await centroid(0)
     const m0 = modelCentroid(0)
+    const winds = [90, -90, 240, -240]
     const measured: number[] = []
     const model: number[] = []
-    for (const wind of [90, -90]) {
+    for (const wind of winds) {
       measured.push((await centroid(wind)) - c0)
       model.push(modelCentroid(wind) - m0)
     }
-    // 每个方向：误差不超过 30% 或 0.5px（窗口边上进出的像素让小位移不稳）；两个方向之差（顺风减逆风）要对上 30%。
+    // 每档：误差不超过 30% 或 0.5px（窗口边上进出的像素让小位移不稳）。
     measured.forEach((shift, i) =>
       expect(Math.abs(shift - model[i]!)).toBeLessThanOrEqual(Math.max(0.5, Math.abs(model[i]!) * 0.3)),
     )
+    // 顺风减逆风：方向与大小都对（15%，MAX_BEND 从 0.9 改到 0.7 会红）。
     const spread = measured[0]! - measured[1]!
     const want = model[0]! - model[1]!
     expect(want).toBeGreaterThan(2)
-    expect(Math.abs(spread - want)).toBeLessThanOrEqual(want * 0.3)
+    expect(Math.abs(spread - want)).toBeLessThanOrEqual(want * 0.15)
+    // 大风与中风的「顺风减逆风」之比：tanh 饱和，这个比值远小于风速比 240 / 90；换成线性会偏出 15%。
+    const ratio = (measured[2]! - measured[3]!) / spread
+    const wantRatio = (model[2]! - model[3]!) / want
+    expect(wantRatio).toBeLessThan(2)
+    expect(Math.abs(ratio - wantRatio)).toBeLessThanOrEqual(wantRatio * 0.15)
   })
 
   test('chart-ground：定格不动；走半个周期画面变、走满一个周期回到起点（相位按 dt 累加）；减少动态效果不动', () =>

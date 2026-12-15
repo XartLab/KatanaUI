@@ -2,7 +2,7 @@
 // 切片叠层 SliceStack（#470）：俯视像素切片从下往上叠，转个角度就有体积；explode 把层拉开给人看结构。
 // prepareSlices 把切片按调色板与层明暗预先画成离屏画布；drawSliceStack / drawSliceShadow 画到任意 2D 画布上，
 // 风场草地那类场景在自己的帧回调里调它。组件 SliceStack 是静态的：属性变了重画一次。
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { cn } from '../../lib/cn.ts'
 import {
   fillCopies,
@@ -182,8 +182,8 @@ export const SliceStack = ({
   const boxHeight = Math.ceil(diagonal + (layers.length - 1) * (scale + gap))
   const [prepared, setPrepared] = useState<PreparedSlices | null>(null)
 
-  // 切片与调色板变了、或换主题时重新解析颜色并预画；姿态变了只重画。
-  useEffect(() => {
+  // 切片与调色板变了、或换主题时重新解析颜色并预画（layout effect：首帧就画上）；姿态变了只重画。
+  useLayoutEffect(() => {
     const canvas = canvasRef.current
     if (!canvas) return
     const prepare = () =>
@@ -200,7 +200,7 @@ export const SliceStack = ({
     return () => observer.disconnect()
   }, [layers, paletteKey])
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const canvas = canvasRef.current
     const ctx = canvas?.getContext('2d')
     if (!(canvas && ctx && prepared)) return

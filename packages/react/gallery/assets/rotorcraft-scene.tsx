@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // 文档站演示：倾转旋翼炮艇掠过风场草地（#470）。WindField 出风场与飞行时间线，这里在它的帧回调里画飞机：
 // 影子落在地面投影点，机身按高度抬起，两个旋翼毂在两个风眼正上方；悬停时拆层。
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import {
   WindField,
   drawSliceShadow,
@@ -110,17 +110,9 @@ export function RotorcraftScene({
   still?: { time: number }
 }) {
   const overlayRef = useRef<HTMLCanvasElement>(null)
-  const paint = useRef<{ prepared: PreparedSlices; ink: RotorInk } | null>(null)
+  const paint = useRef<{ prepared: PreparedSlices; ink: RotorInk; theme: string } | null>(null)
   const [time, setTime] = useState(0)
   const lastShown = useRef(-1)
-
-  useEffect(() => {
-    const observer = new MutationObserver(() => {
-      paint.current = null
-    })
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class'] })
-    return () => observer.disconnect()
-  }, [])
 
   const onFrame = (frame: WindFrame) => {
     const canvas = overlayRef.current
@@ -134,7 +126,15 @@ export function RotorcraftScene({
       canvas.height = h
     }
     const host = canvas.parentElement ?? document.documentElement
-    paint.current ??= { prepared: prepareSlices(TILTROTOR, TILTROTOR_PALETTE, host, OUTLINE), ink: readInk(host) }
+    // 主题换了就重新解析颜色：WindField 换主题时会立刻重画并回调这里，暂停与 still 下也跟得上。
+    const root = document.documentElement
+    const theme = `${root.dataset.theme ?? ''}|${root.className}`
+    if (paint.current?.theme !== theme)
+      paint.current = {
+        prepared: prepareSlices(TILTROTOR, TILTROTOR_PALETTE, host, OUTLINE),
+        ink: readInk(host),
+        theme,
+      }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
     ctx.clearRect(0, 0, frame.width, frame.height)
     drawAircraft(ctx, paint.current.prepared, frame, paint.current.ink)
