@@ -9,14 +9,30 @@ import { fileURLToPath } from 'node:url'
 const docsDir = join(dirname(fileURLToPath(import.meta.url)), '../gallery/docs')
 const out = join(docsDir, 'index.generated.ts')
 
-/** 页文件，相对 gallery/docs，形如 cn/breadth-dial.ts；文件名就是页 id。 */
-export const docPageFiles = () =>
-  readdirSync(docsDir, { recursive: true })
+/**
+ * 从 readdirSync(recursive) 的结果里挑页文件。Windows 上返回的是 forms\button.ts，
+ * 先统一成正斜杠再判断在不在子目录里，否则全部被滤掉、DOC_PAGES 为空（#462 Codex 审查）。
+ */
+export const pickDocPageFiles = (entries) =>
+  entries
     .map((f) => String(f).replaceAll('\\', '/'))
     .filter((f) => f.endsWith('.ts') && f.includes('/') && !f.endsWith('.test.ts'))
     .toSorted()
 
+/** 页文件，相对 gallery/docs，形如 cn/breadth-dial.ts；文件名就是页 id。 */
+export const docPageFiles = () => pickDocPageFiles(readdirSync(docsDir, { recursive: true }))
+
 export const docPageIds = () => docPageFiles().map((f) => f.slice(f.lastIndexOf('/') + 1, -3))
+
+/**
+ * fast 的 e2e 挑页：改动文件名（去掉 -model 后缀）就是页 id 的，算「件自己那页」。
+ * 页 id 来自 gallery/docs 的文件名；以前正则扫 registry.ts 的 id 行，页搬走后恒为空（#462 Codex 审查）。
+ */
+export const ownDocPageIds = (changed, ids = docPageIds()) => {
+  const pages = new Set(ids)
+  const own = new Set(changed.map((f) => /([a-z0-9-]+?)(?:-model)?\.(?:tsx?|css)$/.exec(f)?.[1]).filter(Boolean))
+  return [...own].filter((id) => pages.has(id))
+}
 
 export function genDocsIndex() {
   const files = docPageFiles()
