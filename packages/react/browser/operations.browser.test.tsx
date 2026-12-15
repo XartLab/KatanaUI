@@ -369,6 +369,45 @@ describe('BatchProgress', () => {
     expect(q('.k-batch-progress-done > :last-child').textContent).toBe('120')
   })
 
+  test('挤的时候进度条先缩到 80px，再轮到标题截断：「完成 · 有失败」那格', async () => {
+    const cell = (width: number, title: string) => (
+      <div key={`${width}-${title}`} style={{ width }}>
+        <BatchProgress
+          title={title}
+          done={120}
+          total={120}
+          tone="danger"
+          progressLabel={title}
+          summary="108 ok · 12 failed"
+          actions={<Button size="sm">Retry 12</Button>}
+        />
+      </div>
+    )
+    await mount(
+      <div style={{ display: 'grid', gap: 8 }}>
+        {cell(360, '重取过期的品种')}
+        {cell(360, 'Re-fetch stale symbols')}
+        {cell(400, 'Re-fetch stale symbols')}
+      </div>,
+    )
+    await frame()
+    const [zh360, en360, en400] = [...document.querySelectorAll<HTMLElement>('[data-slot="batch-progress"]')].map(
+      (root) => ({
+        title: q('.k-batch-progress-title', root),
+        bar: q('[data-slot="progress"]', root).getBoundingClientRect().width,
+      }),
+    )
+    const full = (t: HTMLElement) => t.scrollWidth <= t.clientWidth
+    // 360px：中文标题放得下，完整；英文标题（133px）连同计数、80px 的条、按钮与间隔共约 366px，放不下——这时条必须已经缩到 80px 才轮到标题截断。
+    expect(full(zh360!.title), '360px 中文标题完整').toBe(true)
+    expect(zh360!.bar).toBeGreaterThanOrEqual(80)
+    expect(full(en360!.title)).toBe(false)
+    expect(en360!.bar, '标题被截时进度条正好在下限').toBeCloseTo(80, 0)
+    // 400px：放得下，英文标题完整，余下的才给条。
+    expect(full(en400!.title), '400px 英文标题完整').toBe(true)
+    expect(en400!.bar).toBeGreaterThanOrEqual(80)
+  })
+
   test('窄（240px）：按钮跟进度条在同一行，不单独掉一行；标题截断时 title 是全文', async () => {
     const title = 'Re-fetch every stale symbol in the Shanghai STAR market'
     await mount(

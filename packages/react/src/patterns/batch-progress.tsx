@@ -10,7 +10,7 @@ import type { Severity } from '../lib/severity.ts'
 import { Progress } from '../primitives/progress.tsx'
 
 export type BatchProgressProps = {
-  /** What the batch does, one short line. Cut with an ellipsis when it does not fit. */
+  /** What the batch does, one short line. The bar shrinks to its minimum first; only then is the title cut with an ellipsis. */
   title: ReactNode
   /** Items finished so far. Clamped to 0..total. */
   done: number
