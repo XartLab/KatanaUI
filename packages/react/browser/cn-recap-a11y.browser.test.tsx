@@ -158,6 +158,30 @@ test('公式面板：空、加载、出错一样高；刷新时传着旧公式�
   await expect.element(page.getByRole('searchbox').nth(1)).toBeVisible()
 })
 
+// 有公式但搜不到：列表只剩「没有匹配」一行，状态层跟着变矮，重试钮仍整个露在状态层里（Codex 审 #496）。
+test('公式面板：搜不到时刷新失败，重试钮完整可见', async () => {
+  const none = () => {}
+  const error = { title: '公式失败', detail: 'GET /api/formulas 502', retryLabel: '重试', onRetry: none }
+  const frame = await mount(
+    <div style={{ width: 320 }}>
+      <FormulaPanel items={formulas} value={null} onValueChange={none} error={error} />
+    </div>,
+  )
+  const search = page.elementLocator(frame).getByRole('searchbox')
+  await search.fill('不会有这个公式')
+  const cover = frame.querySelector('.k-formula-cover')!
+  await vi.waitFor(() => expect(cover.getBoundingClientRect().height).toBeLessThan(50))
+  const retry = page.elementLocator(frame).getByRole('button', { name: '重试' })
+  await expect.element(retry).toBeVisible()
+  await vi.waitFor(() => {
+    const box = cover.getBoundingClientRect()
+    const button = retry.element().getBoundingClientRect()
+    expect(button.height).toBeGreaterThan(0)
+    expect(button.top).toBeGreaterThanOrEqual(box.top - 0.5)
+    expect(button.bottom).toBeLessThanOrEqual(box.bottom + 0.5)
+  })
+})
+
 // 窄栏与长状态词：状态列在件里（右缘不越过件的右缘），轨道收缩让位。状态词由调用方给（labels），英文词比「缺数据」长。
 test('封板图：窄栏与长状态词时状态列留在栏内', async () => {
   const rows: LimitUpSealRow[] = [

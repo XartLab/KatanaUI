@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: MIT
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { cn } from '../lib/cn.ts'
 import { ListBox, type ListBoxGroup } from '../patterns/list-box.tsx'
 import { Input } from '../primitives/input.tsx'
 import { ChartState } from '../lib/chart/chart-kit/chart-state.tsx'
+import { useChartTier } from '../lib/chart/chart-kit/use-chart-tier.ts'
 import { chartStatus, type ChartErrorInfo } from '../lib/chart/chart-kit/chart-status.ts'
 import { Sparkline } from '../quotes/sparkline.tsx'
 import { cnLabelsZh, type FormulaPanelLabels } from './labels.ts'
@@ -123,6 +124,10 @@ export function FormulaPanel({
   className,
 }: FormulaPanelProps) {
   const [query, setQuery] = useState('')
+  // 状态层按盖住的那块的高度选档：有公式但搜不到时只剩「没有匹配」一行（约 40px），默认 full 档的标题与重试钮
+  // 上下排会被裁掉，minimal 档把两者排成一行（Codex 审 #496）。
+  const cover = useRef<HTMLDivElement>(null)
+  const tier = useChartTier(cover)
   const term = query.trim().toLowerCase()
   const selected = items.find((item) => item.id === value)
   const groups = new Map<string, ListBoxGroup['options'][number][]>()
@@ -199,8 +204,8 @@ export function FormulaPanel({
           <FormulaConditions conditions={selected.conditions} labels={labels} />
         </section>
       )}
-      <div className="k-formula-cover">
-        <ChartState state={status.state} {...status.overlay} />
+      <div className="k-formula-cover" ref={cover}>
+        <ChartState state={status.state} tier={tier} {...status.overlay} />
       </div>
     </div>
   )
