@@ -35,8 +35,8 @@ export type TickRulerProps = {
 /** 线宽、刻度长、刻度宽、数字字号（px）。regular：Ibelick 画板的细尺，线 2px、数字 14px（canvas-reference 的字表 14/16 Barlow 600）；
  * large：原片 s/001 与 canvas-reference signature 画板的底尺，4px 粗条、数字 22px。 */
 export const RULER_SCALES = {
-  regular: { line: 2, minor: 5, major: 9, tick: 1.4, gap: 3, font: 14 },
-  large: { line: 4, minor: 5, major: 9, tick: 1.4, gap: 8, font: 22 },
+  regular: { line: 2, offset: 4, minor: 5, major: 9, tick: 1.4, gap: 3, font: 14 },
+  large: { line: 4, offset: 0, minor: 5, major: 9, tick: 1.4, gap: 8, font: 22 },
 } as const
 
 export function TickRuler({
@@ -60,7 +60,7 @@ export function TickRuler({
   const length = horizontal ? width : height
   const longest = Math.max(0, ...ticks.map((tick) => tick.label?.length ?? 0))
   const labelRoom = labelled ? RULER.gap + (horizontal ? RULER.font : Math.ceil(longest * RULER.font * 0.48)) : 0
-  const depth = RULER.line + RULER.major + labelRoom
+  const depth = RULER.line + RULER.offset + RULER.major + labelRoom
   const sign = side === 'end' ? 1 : -1
   const base = side === 'end' ? 0 : depth
   const inset = RULER.tick / 2
@@ -92,8 +92,8 @@ export function TickRuler({
           {ticks.map((tick) => {
             const p = along(tick.at)
             const len = tick.kind === 'major' ? RULER.major : RULER.minor
-            const a = across(RULER.line)
-            const b = across(RULER.line + len)
+            const a = across(RULER.line + RULER.offset)
+            const b = across(RULER.line + RULER.offset + len)
             const lo = Math.min(a, b)
             return horizontal ? (
               <rect height={len} key={tick.value} width={RULER.tick} x={p - inset} y={lo} />
@@ -104,7 +104,7 @@ export function TickRuler({
           {ticks.map((tick) => {
             if (!tick.label) return null
             const p = along(tick.at)
-            const edge = RULER.line + RULER.major + RULER.gap
+            const edge = RULER.line + RULER.offset + RULER.major + RULER.gap
             return horizontal ? (
               <text
                 className="k-ruler-label"

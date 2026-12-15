@@ -106,10 +106,12 @@ const GREEK = 'αβγδεζηθικλμνξοπρστυφχψω'
 /** 默认编号：行用希腊字母，列用 ±00 两位（α-01、β±00）。 */
 export const crossLabel = (row: number, column: number) => `${GREEK[row % GREEK.length]}${formatOffset(column, 2)}`
 
-/** 双线十字的路径：两条竖线隔 gap、两条横线隔 gap，交叉处留出一个小井字（028 帧）。 */
+/** 双线十字：竖、横各两条线隔 gap，交叉处的小方格里不画线，读成空心加号（028 帧）。 */
 export function doubleCrossPath({ x, y }: { x: number; y: number }, armX: number, armY: number, gap: number): string {
   const h = gap / 2
-  return `M${x - h} ${y - armY}V${y + armY}M${x + h} ${y - armY}V${y + armY}M${x - armX} ${y - h}H${x + armX}M${x - armX} ${y + h}H${x + armX}`
+  const v = (cx: number) => `M${cx} ${y - armY}V${y - h}M${cx} ${y + h}V${y + armY}`
+  const w = (cy: number) => `M${x - armX} ${cy}H${x - h}M${x + h} ${cy}H${x + armX}`
+  return v(x - h) + v(x + h) + w(y - h) + w(y + h)
 }
 
 /** 网格十字：普通的是 14px 的加号；落在高线上的是高线两边各一道 20px 的短竖线、一道 32px 的横线（原片 s/001 放大量的）。 */
