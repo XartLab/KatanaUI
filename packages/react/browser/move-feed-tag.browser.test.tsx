@@ -2,6 +2,7 @@
 // #468 的正向证明：Tag 的涨跌语气与最大宽度、MoveFeed 的分档、未读点、合并计次、方向色只给主值、筛选条渐隐。
 // 断言浏览器算出来的结果（解析后的颜色、包围盒、可见性），不比截图；能力拿掉这里就红。
 import { useState } from 'react'
+import { flushSync } from 'react-dom'
 import { describe, expect, test } from 'vite-plus/test'
 import { MoveFeed, type MoveItem } from '../src/cn'
 import { Tag } from '../src/katana/tag.tsx'
@@ -495,13 +496,54 @@ for (const theme of ['graphite', 'console'] as const) {
         await mount(<Live />, theme)
         const names = (id: string) =>
           document
-            .querySelector<HTMLElement>(`[data-id="${id}"] > .k-move-row`)!
-            .getAnimations()
+            .querySelector<HTMLElement>(`[data-id="${id}"]`)!
+            .getAnimations({ subtree: true })
             .map((a) => (a as CSSAnimation).animationName)
         expect(names('b')).toEqual([])
         ;(document.querySelector('[data-testid="push"]') as HTMLElement).click()
         await expect.poll(() => names('z')).toEqual(['k-move-fresh'])
         expect(names('b')).toEqual([])
+      })
+
+      test('合并行连着来两次：第二次也重新闪一次（Codex 4928383538）', async () => {
+        let push = () => {}
+        function Live() {
+          const [items, setItems] = useState(FEED)
+          push = () =>
+            setItems((now) => [
+              ...now,
+              {
+                id: `z${now.length}`,
+                time: '10:30:00',
+                at: T0 + 60 * MIN + now.length,
+                name: '示例己',
+                type: 'rocket',
+                value: 4.1,
+              },
+            ])
+          return (
+            <div style={{ width: 640 }}>
+              <MoveFeed items={items} merge />
+            </div>
+          )
+        }
+        await mount(<Live />, theme)
+        // 那一行（合并键 rocket|示例己）里所有在跑的 k-move-fresh，不管挂在哪个元素上。
+        const flashes = () => {
+          const row = [...document.querySelectorAll('[data-slot="move-row"]')].find((li) =>
+            li.textContent?.includes('示例己'),
+          )
+          return (row?.getAnimations({ subtree: true }) ?? []).filter(
+            (a) => (a as CSSAnimation).animationName === 'k-move-fresh' && a.playState === 'running',
+          )
+        }
+        flushSync(() => push())
+        await expect.poll(() => flashes().length).toBe(1)
+        const first = flashes()[0]!
+        flushSync(() => push())
+        await expect.poll(() => document.querySelector('[data-slot="move-row"]')?.getAttribute('data-count')).toBe('2')
+        // 第二次来：有一个新跑起来的闪（不是第一次那个还没播完的）。
+        await expect.poll(() => flashes().some((a) => a !== first)).toBe(true)
       })
     })
   })

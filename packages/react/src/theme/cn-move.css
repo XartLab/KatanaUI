@@ -160,6 +160,8 @@
   list-style: none;
 }
 .k-move-item {
+  position: relative;
+  isolation: isolate;
   display: grid;
   grid-column: 1 / -1;
   grid-template-columns: subgrid;
@@ -198,13 +200,21 @@ button.k-move-row:focus-visible {
   outline: 2px solid var(--k-focused-outlineColor);
   outline-offset: -2px;
 }
-/* 新行进入：一次极轻的底色，--dur-flash 里淡掉；只在新来的那一行（合并行是又来了一次）上放一次，不循环、不位移。 */
-.k-move-item[data-fresh] > .k-move-row {
-  animation: k-move-fresh var(--dur-flash) var(--ease-gentle);
+/* 新行进入：一次极轻的底色，--dur-flash 里淡掉；只在新来的那一行（合并行是又来了一次）上放一次，不循环、不位移。
+   底是行后面单独的一层（.k-move-flash，按最近一次的 id 换新），合并行连着来几次就闪几次。 */
+.k-move-flash {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  animation: k-move-fresh var(--dur-flash) var(--ease-gentle) forwards;
 }
 @keyframes k-move-fresh {
   from {
     background: var(--k-selectable-bold-background);
+  }
+  to {
+    background: transparent;
   }
 }
 

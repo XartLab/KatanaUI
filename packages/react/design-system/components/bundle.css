@@ -38301,10 +38301,12 @@ button.k-mink-card:focus-visible {
 }
 
 .k-move-item {
+  isolation: isolate;
   grid-column: 1 / -1;
   grid-template-columns: subgrid;
   border-bottom: 1px solid var(--k-container-borderColor);
   display: grid;
+  position: relative;
 }
 
 .k-move-row {
@@ -38341,13 +38343,21 @@ button.k-move-row:hover {
   outline-offset: -2px;
 }
 
-.k-move-item[data-fresh] > .k-move-row {
-  animation: k-move-fresh var(--dur-flash) var(--ease-gentle);
+.k-move-flash {
+  z-index: -1;
+  pointer-events: none;
+  animation: k-move-fresh var(--dur-flash) var(--ease-gentle) forwards;
+  position: absolute;
+  inset: 0;
 }
 
 @keyframes k-move-fresh {
   from {
     background: var(--k-selectable-bold-background);
+  }
+
+  to {
+    background: none;
   }
 }
 

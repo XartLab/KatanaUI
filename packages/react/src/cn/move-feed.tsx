@@ -292,6 +292,11 @@ export function MoveFeed({
         data-fresh={fresh.has(item.id) || undefined}
         data-selected={linked || undefined}
       >
+        {/* 新行的底色提示是一层单独的底，key 取最近一次的 id：合并行又来了一次，这层换新、动画从头播
+            （data-fresh 一直是 true 时，挂在行上的 CSS 动画不会重播：Codex 4928383538）。行本身不重挂，焦点不丢。 */}
+        {fresh.has(item.id) && (
+          <span key={item.id} className="k-move-flash" data-slot="move-flash" aria-hidden="true" />
+        )}
         {onSelect ? (
           <button
             type="button"
