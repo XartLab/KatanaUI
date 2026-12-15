@@ -146,6 +146,26 @@ const eventArb: fc.Arbitrary<LimitUpEvent> = fc.record({
 })
 
 describe('涨停瀑布：累计与回落', () => {
+  // #465 的反例（seed 2115192189）：同一只票 11:30 炸板、同一分钟回封，另有一条 09:15 竞价封板（并进 09:30）。
+  // 只有一只票，任何一桶的浮柱顶与在板数都不能超过 1；11:30 那一分钟末仍在板，这一分钟不升不落、不出柱。
+  it('#465 反例：同分钟炸板再回封不把同一只票计两次', () => {
+    const result = limitUpWaterfall([
+      { code: 'd', time: '11:30:00', kind: 'break' },
+      { code: 'd', time: '11:30:00', kind: 'seal' },
+      { code: 'd', time: '09:15:00', kind: 'seal' },
+    ])
+    for (const b of result.buckets) {
+      expect(b.top).toBeLessThanOrEqual(1)
+      expect(b.after).toBeLessThanOrEqual(1)
+    }
+    expect(result.peak).toBe(1)
+    expect(result.total).toBe(1)
+    expect(result.buckets.map((b) => [b.key, b.before, b.after])).toEqual([
+      ['09:30', 0, 1],
+    ])
+    expect(result.ignored).toBe(2)
+  })
+
   it('逐桶守恒：after = before + 封 − 炸，下一桶 before = 上一桶 after；在板数在 [0, 票数] 里；收尾 = 独立数出的在板票数', () => {
     fc.assert(
       fc.property(fc.array(eventArb, { maxLength: 60 }), (events) => {
