@@ -75,7 +75,10 @@ type ThemeMember = {
   code: string;
   /** Stock display name. */
   name: string;
-  /** First seal time in HH:mm or HH:mm:ss format. */
+  /**
+   * First seal time in HH:mm or HH:mm:ss; pass null when unknown and the row shows a dash.
+   * 涨停（首次封板）时刻，「09:36」；取不到传 null，行上写「—」。
+   */
   time?: string | null;
   /** Last seal time, if known. */
   lastSeal?: string | null;
