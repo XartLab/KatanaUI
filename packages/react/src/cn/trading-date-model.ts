@@ -40,6 +40,7 @@ const within = (date: string, { min, max }: TradingRange) =>
 
 /**
  * 沿一个方向找下一个交易日（不含起点）：step 为 1 往后、-1 往前；超出 min / max 或扫了 maxScan 天（默认 40，比任何长假都长）没找到返回 null。
+ * 起点已经在范围外、又是往范围那边走（晚于 max 往前、早于 min 往后）时，从范围的那一端开始找：跳到范围里离它最近的交易日（#499）。
  */
 export function shiftTradingDay(
   date: string,
@@ -50,6 +51,9 @@ export function shiftTradingDay(
 ): string | null {
   const isTrading = tradingDayTest(calendar)
   let cursor: string | null = date
+  if (step === -1 && range.max !== undefined && date > range.max) cursor = addDays(range.max, 1)
+  if (step === 1 && range.min !== undefined && date < range.min) cursor = addDays(range.min, -1)
+  if (cursor === null) return null
   for (let i = 0; i < maxScan; i++) {
     cursor = addDays(cursor, step)
     if (cursor === null || !within(cursor, range)) return null
@@ -67,4 +71,21 @@ export function latestTradingDayOnOrBefore(
 ): string | null {
   if (!within(date, range)) return null
   return tradingDayTest(calendar)(date) ? date : shiftTradingDay(date, calendar, -1, range, maxScan)
+}
+
+/**
+ * min 到 max 之间有没有交易日：min 晚于 max、或整段都休市时是 false。只给一端（或都不给）当有：往外总会有开市的日子。
+ * 按天扫，范围十年也只是三千多次判定。
+ */
+export function hasTradingDay(calendar: TradingCalendar, { min, max }: TradingRange): boolean {
+  if (min === undefined || max === undefined) return true
+  const from = dayMs(min)
+  const to = dayMs(max)
+  if (from === null || to === null) return true
+  if (from > to) return false
+  const isTrading = tradingDayTest(calendar)
+  for (let at = from; at <= to; at += 86_400_000) {
+    if (isTrading(new Date(at).toISOString().slice(0, 10))) return true
+  }
+  return false
 }

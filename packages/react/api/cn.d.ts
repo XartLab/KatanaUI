@@ -976,6 +976,7 @@ type TradingRange = {
 };
 /**
  * 沿一个方向找下一个交易日（不含起点）：step 为 1 往后、-1 往前；超出 min / max 或扫了 maxScan 天（默认 40，比任何长假都长）没找到返回 null。
+ * 起点已经在范围外、又是往范围那边走（晚于 max 往前、早于 min 往后）时，从范围的那一端开始找：跳到范围里离它最近的交易日（#499）。
  */
 export declare function shiftTradingDay(date: string, calendar: TradingCalendar, step: 1 | -1, range?: TradingRange, maxScan?: number): string | null;
 /** 离 date 最近的、不晚于它的交易日（date 自己是交易日就是它）；往前找不到返回 null。 */

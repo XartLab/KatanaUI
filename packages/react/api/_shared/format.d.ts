@@ -293,6 +293,8 @@ export type TradingDatePickerLabels = {
   placeholder: string;
   /** 非交易日日期格的读屏补充，例「休市」。 */
   closed: string;
+  /** min 到 max 之间一个交易日都没有（含 min 晚于 max）时日期按钮上的字；不给写「无可选交易日」。 */
+  empty?: string;
 };
 export type FlowRaceLabels = {
   region: string;
