@@ -49,7 +49,8 @@ export function auctionSteps(points: readonly AuctionPoint[] | null | undefined)
 /** 价格区间：含昨收（给了就把参考线算进去）、上下各留一成；全平时给一个很窄的区间，台阶不贴边。 */
 export function priceDomain(steps: readonly AuctionStepPoint[], prevClose?: number | null): [number, number] | null {
   const values = steps.map((step) => step.price)
-  if (typeof prevClose === 'number' && Number.isFinite(prevClose)) values.push(prevClose)
+  // 昨收不是正数（0、负数，坏数据）不进区间：不然台阶被挤到最上沿，参考线画在 0 上。
+  if (validPrevClose(prevClose)) values.push(prevClose)
   if (values.length === 0) return null
   const lo = Math.min(...values)
   const hi = Math.max(...values)
@@ -58,6 +59,10 @@ export function priceDomain(steps: readonly AuctionStepPoint[], prevClose?: numb
 }
 
 const fix = (n: number) => n.toFixed(2)
+
+/** 昨收能当参照：是正的有限数（0 与负数是坏数据，不画参考线、不算涨跌）。 */
+export const validPrevClose = (prevClose: number | null | undefined): prevClose is number =>
+  typeof prevClose === 'number' && Number.isFinite(prevClose) && prevClose > 0
 
 /**
  * 台阶折线：先横后竖（M x0 y0 H x1 V y1 …），价格在时刻之间不变，到下一个时刻才跳；最后一段停在最后一个点（不往右延伸，没到的时刻不画）。
@@ -79,8 +84,8 @@ export function stepPath(
   }
   const last = steps[steps.length - 1]!
   if (steps.length > 1) return d
-  // 只有一个点：往右画 4 个单位；点在 09:25（右边缘）时往左画，免得成了零长度、整条线看不见。
-  const end = x(last.x) + 4 <= width ? x(last.x) + 4 : Math.max(0, x(last.x) - 4)
+  // 只有一个点：往右画 8 个单位；点在 09:25（右边缘）时往左画，免得成了零长度、整条线看不见。
+  const end = x(last.x) + 8 <= width ? x(last.x) + 8 : Math.max(0, x(last.x) - 8)
   return `${d}H${fix(end)}`
 }
 
@@ -116,7 +121,7 @@ export type AuctionSummary = {
 export function auctionSummary(steps: readonly AuctionStepPoint[], prevClose?: number | null): AuctionSummary {
   const last = steps[steps.length - 1]
   if (!last) return { last: null, change: null, volume: null, tone: 'flat' }
-  const base = typeof prevClose === 'number' && Number.isFinite(prevClose) && prevClose !== 0 ? prevClose : null
+  const base = validPrevClose(prevClose) ? prevClose : null
   const change = base === null ? null : ((last.price - base) / base) * 100
   // 方向按读数的两位小数舍入之后定（toneOf）：昨收带复权尾数时 −0.003% 写出来是 0.00%，就不着跌色。
   return { last: last.price, change, volume: last.volume, tone: toneOf(change, 2) }

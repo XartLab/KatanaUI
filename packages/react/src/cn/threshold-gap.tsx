@@ -27,7 +27,9 @@ const signedPercent = (value: number) => {
 }
 // 还没触发的偏离值不进位到阈值：19.996 对 20 写 +19.99%（向零截），免得读数说「到了」、档位说「没到」。
 const shownValue = (value: number, threshold: number, triggered: boolean) =>
-  !triggered && Math.abs(Number(value.toFixed(2))) >= threshold ? Math.trunc(value * 100) / 100 : value
+  !triggered && Math.abs(Number(value.toFixed(2))) >= threshold
+    ? Math.trunc(Number((value * 100).toFixed(6))) / 100
+    : value
 // 还差不到 0.01 个百分点：写「<0.01%」，不写「差 0.00%」。
 const gapPercent = (gap: number) => (gap < 0.005 ? '<0.01%' : percent(gap))
 
@@ -91,9 +93,11 @@ export function ThresholdGap({
   const gap = thresholdGap(value, threshold)
   const known = value !== null && Number.isFinite(value)
   const size = known ? Math.abs(value) : 0
-  const valueText = known ? signedPercent(shownValue(value, threshold, state === 'triggered')) : labels.unavailable
   // 阈值给错（不是正数）时不画红线：不然整条按已触发上色，跟「暂无数据」打架。
   const validThreshold = Number.isFinite(threshold) && threshold > 0
+  const valueText = !known
+    ? labels.unavailable
+    : signedPercent(validThreshold ? shownValue(value, threshold, state === 'triggered') : value)
   const gapText =
     state === null || gap === null
       ? labels.unavailable

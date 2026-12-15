@@ -11,6 +11,7 @@ import {
   volumeBars,
   priceY,
   sampleSteps,
+  validPrevClose,
   type AuctionPoint,
 } from './auction-model.ts'
 import { formatCnAmount } from './format.ts'
@@ -108,7 +109,7 @@ export function AuctionStep({
           </figcaption>
           <div className="k-auction-plot" style={{ height }}>
             <svg viewBox={`0 0 ${W} ${height}`} preserveAspectRatio="none" aria-hidden="true">
-              {typeof prevClose === 'number' && Number.isFinite(prevClose) && (
+              {validPrevClose(prevClose) && (
                 <line
                   className="k-auction-ref"
                   data-slot="auction-ref"

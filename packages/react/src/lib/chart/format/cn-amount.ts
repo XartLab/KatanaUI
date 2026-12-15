@@ -24,7 +24,7 @@ const trimZeros = (text: string) => (text.includes('.') ? text.replace(/\.?0+$/,
 
 /**
  * 金额写成万 / 亿 / 万亿：≥1 万亿写「x.xx万亿」（两位小数，跟亿档一致，#260），≥1 亿写「x.xx亿」（两位小数），≥1 万写「x万」（不到 100 万保留一位小数，去掉多余的 0；100 万以上取整），否则原样（千分位）。
- * 取不到（null、NaN）写「—」，不写 0。负数带 -，`signed` 给正数带 +；舍入成 0 的不带号（不写 -0.00）。进位后到了下一档的写下一档（9999.6 万 → 1.00 亿；9999.999 亿 → 1.00 万亿）。
+ * 取不到（null、NaN）写「—」，不写 0。负数带 -，`signed` 给正数带 +；舍入成 0 的写「0」不带号（不写 -0.00，定了 digits 的写那么多位）。进位后到了下一档的写下一档（9999.6 万 → 1.00 亿；9999.999 亿 → 1.00 万亿）。
  * 万亿档的界线是 1e12：9.99e11 仍写「9,990.00亿」。
  */
 export function formatCnAmount(
@@ -34,8 +34,9 @@ export function formatCnAmount(
 ): string {
   if (value === null || value === undefined || !Number.isFinite(value)) return '—'
   const body = amountBody(Math.abs(value), abbreviate, digits, units)
-  // 舍入成 0 的（浮点累加出的 −2.78e-17、−0.004）不带号：写出来是 0，就不能是「-0.00」或「+0.00」。
-  if (!/[1-9]/.test(body)) return body
+  // 舍入成 0 的（浮点累加出的 −2.78e-17、−0.004）写「0」、不带号：不能是「-0.00」「+0.00」，也跟整数 0 写法一样；
+  // 调用方定了 digits 的照它的位数写（0.00）。
+  if (!/[1-9]/.test(body)) return digits === undefined ? '0' : body
   return `${value < 0 ? '-' : signed && value > 0 ? '+' : ''}${body}`
 }
 

@@ -2,7 +2,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vite-plus/test'
 import { AuctionBarCell } from './auction-bar-cell.tsx'
-import { auctionSteps, auctionSummary, stepPath } from './auction-model.ts'
+import { auctionSteps, auctionSummary, priceDomain, stepPath } from './auction-model.ts'
 import { AuctionStep, AuctionStepSpark } from './auction-step.tsx'
 import { FlowRace } from './flow-race.tsx'
 import { formatCnAmount } from './format.ts'
@@ -24,11 +24,12 @@ const text = (html: string) =>
     .replaceAll('&amp;', '&')
 
 describe('负零：写出来是 0 的不带负号、不着色', () => {
-  it('formatCnAmount：舍入成 0 的不带号（signed 也不带 +）', () => {
-    expect(formatCnAmount(FLOAT_ZERO)).toBe('0.00')
-    expect(formatCnAmount(FLOAT_ZERO, { signed: true })).toBe('0.00')
-    expect(formatCnAmount(-0.004)).toBe('0.00')
-    expect(formatCnAmount(0.004, { signed: true })).toBe('0.00')
+  it('formatCnAmount：舍入成 0 的写 0、不带号（signed 也不带 +），定了 digits 照位数写', () => {
+    expect(formatCnAmount(FLOAT_ZERO)).toBe('0')
+    expect(formatCnAmount(FLOAT_ZERO, { signed: true })).toBe('0')
+    expect(formatCnAmount(-0.004)).toBe('0')
+    expect(formatCnAmount(0.004, { signed: true })).toBe('0')
+    expect(formatCnAmount(-0.004, { digits: 2 })).toBe('0.00')
     // 没舍成 0 的照旧带号。
     expect(formatCnAmount(-0.4)).toBe('-0.40')
     expect(formatCnAmount(-12_345, { signed: true })).toBe('-1.2万')
@@ -41,7 +42,7 @@ describe('负零：写出来是 0 的不带负号、不着色', () => {
     expect(amountTone(null)).toBe('flat')
   })
 
-  it('FlowRace：最新值是浮点的 0，排行写 0.00、不着跌色', () => {
+  it('FlowRace：最新值是浮点的 0，排行写 0、不着跌色', () => {
     const html = renderToStaticMarkup(
       <FlowRace
         series={[
@@ -99,6 +100,16 @@ describe('读数的舍入不跟状态打架', () => {
     const html = renderToStaticMarkup(<ThresholdGap label="示例" value={8.2} threshold={0} />)
     expect(html).toContain('data-state="unknown"')
     expect(html).not.toContain('data-tone="danger"')
+    // 偏离值照原样写，不因阈值是 0 被向零截成 +8.19%。
+    expect(text(html)).toContain('+8.20%')
+  })
+})
+
+describe('坏的昨收不当参照', () => {
+  it('AuctionStep：昨收为 0 时不画参考线、台阶不被挤到上沿', () => {
+    const html = renderToStaticMarkup(<AuctionStep points={[{ time: '09:20', price: 10.4 }]} prevClose={0} />)
+    expect(html).not.toContain('data-slot="auction-ref"')
+    expect(priceDomain(auctionSteps([{ time: '09:20', price: 10.4 }]), 0)![0]).toBeGreaterThan(10)
   })
 })
 

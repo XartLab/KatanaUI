@@ -507,7 +507,14 @@ const MINI_K_COIN: readonly MiniKItem[] = [
   {
     code: 'PEPE-USDT',
     name: 'PEPE-USDT',
-    candles: makeCandles(113, 30, 0.000012345678, 0.004),
+    // makeCandles 有 1 元的下限，币价只有十万分之一：按 12.34 造好再整体缩到 1e-6。
+    candles: makeCandles(113, 30, 12.345678, 0.004).map((candle) => ({
+      ...candle,
+      open: candle.open / 1e6,
+      high: candle.high / 1e6,
+      low: candle.low / 1e6,
+      close: candle.close / 1e6,
+    })),
     price: 0.0000123456789,
   },
 ]
