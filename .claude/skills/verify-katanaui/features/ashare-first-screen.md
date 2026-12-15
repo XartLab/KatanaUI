@@ -11,6 +11,7 @@ BreadthDial 上涨占比表盘、LimitUpWaterfall 涨停瀑布图（与 LimitUpT
 - `waterfall-keyboard` 聚焦绘图区后 ← → 走桶、Home / End、Esc。
 - `waterfall-worst` 最坏情况：开盘一分钟封 30 炸 12、「2 条事件时刻取不到」、空列表写「暂无涨停」、外框 120px 藏图例、44px 只剩柱与线。
 - `#/limit-up-seal-chart` 丙的首封点与丁的起点对齐。乙的虚线接实线，丙只有点，戊显示缺数据。聚焦乙读到两次开板。
+- `seal-roving` `#/limit-up-seal-chart`：五行整块只占一个 Tab 站（只有一行 `tabindex="0"`）。聚焦第一行按 ↓ 到乙，↑ 回甲，Home / End 到头尾、不环绕；Tab 直接离开时间轴，Shift+Tab 回来落在上次聚焦的那行。
 - `#/turnover-forecast` 外部序列初始 14:45 预测 1.26万亿，较昨天 +5.0%。拖到 10:30 后移出仍显示 1.32万亿，点回到最新恢复。Home 到样本不足，End 回最新。
 - `turnover` `#/turnover-forecast`：6,420.00亿，较昨日同时刻 +10.5%、+610.00亿，预测全天 1.31万亿，脚注「按昨日同时刻比外推 · 截至 10:42」；最坏情况里时间比法写「早盘偏高」、开盘前与取不到写「—」、窄 200px 折行。
 - `tiers` `#/auction-tier-filter`：五档药丸带强度格与只数，点一档表只剩那一档；点行展开 AuctionStep 大图，再点收起；超长档名截断。
@@ -24,6 +25,7 @@ BreadthDial 上涨占比表盘、LimitUpWaterfall 涨停瀑布图（与 LimitUpT
 前置：`$KUI doctor` 全 OK。目前没有流程脚本（手走）。
 
 - **联动。** 悬停 `[data-slot="limit-up-timeline"] [data-slot="timeline-station"][data-key="10:05"]`：它带 `data-active`，`[data-testid="limit-up-waterfall"] [data-slot="waterfall-bucket"][data-key="10:05"]` 也带；`[data-slot="waterfall-readout"]` 含「10:05」。
+- **封板时间轴键盘。** `getByTestId('seal-chart').locator('[data-slot="seal-row"]')`：`[tabindex="0"]` 只有 1 个。`rows.first().focus()` 后按 ↓：乙聚焦、悬停卡写「开板 2 次 · 封单额」。按 End：戊聚焦。按 Tab：焦点不在任何 `seal-row` 上；Shift+Tab：回到戊。`e2e/recap.spec.ts` 的「逐股封板」一条守着这几步。
 - **分档。** 点「强信号」药丸：表里只剩 1 行（示例甲）；点清除钮恢复 6 行。
 - **证据。** 每步截图；组件级像素与上面两条「看得见的结果」由 `browser/cn-first-screen.browser.test.tsx` 守着。
 

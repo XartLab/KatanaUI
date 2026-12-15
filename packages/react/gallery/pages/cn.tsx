@@ -371,7 +371,9 @@ export function ThemeCardDemo() {
         />
       </div>
       <output>{selection}</output>
-      <p className="gal-note">最坏情况 · 长名、未知首板数、炸板为零，无点击操作也能聚焦成员查看详情。</p>
+      <p className="gal-note">
+        最坏情况 · 长名、未知首板数、炸板为零，无点击操作也能聚焦成员查看详情；成员行整块只占一个 Tab 站，↑ ↓ 走行。
+      </p>
       <div className="gal-wide" style={{ maxWidth: 240 }}>
         <ThemeCards
           themes={[
@@ -382,6 +384,7 @@ export function ThemeCardDemo() {
               brokenCount: 0,
               members: [
                 { name: '*ST示例超长中文证券股份有限公司', code: '000099', time: null, reason: '停牌，暂无封板数据' },
+                { name: '示例短名', code: '000098', time: '09:31', reason: '示例原因' },
               ],
             },
           ]}
