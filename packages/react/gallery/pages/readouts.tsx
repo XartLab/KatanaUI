@@ -279,7 +279,7 @@ export function SymbolMarkLogosDemo() {
   )
 }
 
-const TAG_TONES: readonly Severity[] = ['neutral', 'ok', 'warn', 'danger']
+const TAG_TONES: readonly (Severity | 'info')[] = ['neutral', 'ok', 'warn', 'danger', 'info']
 
 export function TagDemo() {
   return (
@@ -304,6 +304,34 @@ export function TagDemo() {
             {tone.slice(0, 1).toUpperCase()}
           </Tag>
         ))}
+      </Row>
+      <Row name="涨跌 · 跟 data-updown">
+        <Tag tone="up" data-testid="tag-up">
+          涨停
+        </Tag>
+        <Tag tone="down" data-testid="tag-down">
+          炸板
+        </Tag>
+        <span data-updown="cn" style={{ display: 'contents' }}>
+          <Tag tone="up" data-testid="tag-up-cn">
+            涨停 · 红涨
+          </Tag>
+          <Tag tone="down" data-testid="tag-down-cn">
+            炸板 · 绿跌
+          </Tag>
+        </span>
+        <Tag tone="info">价格告警</Tag>
+      </Row>
+      <Row name="maxWidth 7em">
+        <Tag tone="up" maxWidth="7em" data-testid="tag-capped">
+          Resealed after break
+        </Tag>
+        <Tag tone="info" maxWidth="7em">
+          Price alert
+        </Tag>
+        <Tag tone="up" maxWidth="7em">
+          回封
+        </Tag>
       </Row>
     </>
   )

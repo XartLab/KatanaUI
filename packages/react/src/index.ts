@@ -312,7 +312,7 @@ export {
 export { NOW_TICK_MS, useNow } from './lib/use-now.ts'
 // 状态语气（G0 定义在 lib/severity.ts，G3 起 Led、StatusIcon、Toast、Tag、Lcd 的 tone 用它）：只导出类型。
 export type { Severity, SeverityExt } from './lib/severity.ts'
-export { Tag, type TagProps, type TagSize } from './katana/tag.tsx'
+export { Tag, type TagProps, type TagSize, type TagTone } from './katana/tag.tsx'
 // #104 对照 Salt 补的四件：可关的单个胶囊、全站系统消息条、行内文字链接、纯容器面板。
 export { Pill, type PillProps, type PillSize } from './katana/pill.tsx'
 export { SystemStatus, type SystemStatusProps, type SystemStatusTone } from './katana/system-status.tsx'

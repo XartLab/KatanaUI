@@ -22,13 +22,16 @@ for (const theme of ['graphite', 'console'] as const) {
     test('tag', async () => {
       await mount(
         <>
-          {(['neutral', 'ok', 'warn', 'danger'] as const).map((tone) => (
+          {(['neutral', 'ok', 'warn', 'danger', 'info', 'up', 'down'] as const).map((tone) => (
             <Tag key={tone} tone={tone}>
               {tone}
             </Tag>
           ))}
           <Tag tone="warn" outlined size="sm">
             est
+          </Tag>
+          <Tag tone="info" maxWidth="7em">
+            Price alert triggered
           </Tag>
         </>,
         theme,
