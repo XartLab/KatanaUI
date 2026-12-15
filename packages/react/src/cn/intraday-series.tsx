@@ -94,7 +94,8 @@ export type IntradaySeriesProps = {
 }
 
 const PAD = 6
-const asText = (value: number) => String(value)
+// 没给 format 时的写法：先按 12 位有效数字收掉浮点尾巴（0.1 + 0.2 写 0.3，不写 0.30000000000000004），−0 写 0。
+const asText = (value: number) => String(Number(value.toPrecision(12)) || 0)
 
 export function IntradaySeries({
   series,
@@ -199,7 +200,9 @@ export function IntradaySeries({
             style={{ '--k-isr-color': colors[row.item.key] } as CSSProperties}
           >
             <i className="k-isr-key" data-shape={row.bar ? 'bar' : 'line'} />
-            <span className="k-isr-name">{row.item.name}</span>
+            <span className="k-isr-name" title={row.item.name}>
+              {row.item.name}
+            </span>
             <span className="k-isr-latest">{text(row.item, lastOf(row.today))}</span>
             {row.previous.length > 0 && (
               <span className="k-isr-prev-key" title={labels.previous(row.item.name)} data-slot="intraday-previous-key">

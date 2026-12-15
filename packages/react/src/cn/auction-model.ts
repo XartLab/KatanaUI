@@ -2,6 +2,7 @@
 // 集合竞价台阶（AuctionStep，#110）的纯函数。09:15–09:25 的撮合价与匹配量按时刻排成台阶：价格在两个时刻之间保持不变，到下一个时刻才跳。
 // 横轴只有这十分钟（时段表里的 auction 段），09:20 起不可撤单画一条分界。不带行情：点由调用方给。
 
+import { toneOf } from '../lib/chart/format/change.ts'
 import { CN_SESSIONS, parseClock } from './session.ts'
 
 const AUCTION = CN_SESSIONS[0]!
@@ -60,7 +61,7 @@ const fix = (n: number) => n.toFixed(2)
 
 /**
  * 台阶折线：先横后竖（M x0 y0 H x1 V y1 …），价格在时刻之间不变，到下一个时刻才跳；最后一段停在最后一个点（不往右延伸，没到的时刻不画）。
- * 一个点也画一小段横线，免得整条线消失。
+ * 一个点也画一小段横线（在右边缘就往左画），免得整条线消失。
  */
 export function stepPath(
   steps: readonly AuctionStepPoint[],
@@ -77,7 +78,10 @@ export function stepPath(
     d += `H${fix(x(steps[i]!.x))}V${fix(y(steps[i]!.price))}`
   }
   const last = steps[steps.length - 1]!
-  return steps.length === 1 ? `${d}H${fix(Math.min(width, x(last.x) + 4))}` : d
+  if (steps.length > 1) return d
+  // 只有一个点：往右画 4 个单位；点在 09:25（右边缘）时往左画，免得成了零长度、整条线看不见。
+  const end = x(last.x) + 4 <= width ? x(last.x) + 4 : Math.max(0, x(last.x) - 4)
+  return `${d}H${fix(end)}`
 }
 
 /** 一个点的价格纵坐标（给量柱以外的标记用）。 */
@@ -108,14 +112,14 @@ export type AuctionSummary = {
   tone: 'up' | 'down' | 'flat'
 }
 
-/** 读数：最新撮合价、相对昨收的涨跌幅、匹配量与方向（没有昨收就是 flat，不猜）。 */
+/** 读数：最新撮合价、相对昨收的涨跌幅、匹配量与方向（没有昨收就是 flat，不猜；舍入到两位是 0 也是 flat）。 */
 export function auctionSummary(steps: readonly AuctionStepPoint[], prevClose?: number | null): AuctionSummary {
   const last = steps[steps.length - 1]
   if (!last) return { last: null, change: null, volume: null, tone: 'flat' }
   const base = typeof prevClose === 'number' && Number.isFinite(prevClose) && prevClose !== 0 ? prevClose : null
   const change = base === null ? null : ((last.price - base) / base) * 100
-  const tone = change === null || change === 0 ? 'flat' : change > 0 ? 'up' : 'down'
-  return { last: last.price, change, volume: last.volume, tone }
+  // 方向按读数的两位小数舍入之后定（toneOf）：昨收带复权尾数时 −0.003% 写出来是 0.00%，就不着跌色。
+  return { last: last.price, change, volume: last.volume, tone: toneOf(change, 2) }
 }
 
 /**

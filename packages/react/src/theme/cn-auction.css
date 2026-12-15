@@ -23,8 +23,16 @@
 }
 .k-auction-read {
   display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--space-3);
+}
+/* 一组读数（标签、价、涨跌幅 / 标签、匹配量）不断行；放不下整组换行。 */
+.k-auction-group {
+  display: inline-flex;
   align-items: baseline;
   gap: var(--space-2);
+  white-space: nowrap;
 }
 .k-auction-price {
   color: var(--auction-line);
@@ -40,6 +48,8 @@
 .k-auction-plot {
   position: relative;
   min-width: 0;
+  /* 「09:20 起不可撤单」放在图上方留出的一行里：贴着台阶画时会压住线（涨停一字板就在最上沿）。 */
+  margin-top: 1lh;
 }
 .k-auction-plot svg {
   display: block;
@@ -66,9 +76,14 @@
 }
 .k-auction-cut-label {
   position: absolute;
-  top: 0;
+  bottom: 100%;
+  box-sizing: border-box;
+  /* 分界在正中，字最多占右半边；窄了截成省略号，不越出卡片。 */
+  max-width: 50%;
+  overflow: hidden;
   padding-left: 4px;
   color: var(--ink-300);
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 .k-auction-axis {

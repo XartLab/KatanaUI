@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MIT
 // 龙虎榜席位（SeatTable，#110）的纯函数：取前几名、算净额、算合计。金额单位是元，取不到是 null，不写 0。
 
+import { toneOf } from '../lib/chart/format/change.ts'
+
 export type Seat = {
   /**
    * Stable record ID shared across rankings. Without it, only identical objects are merged.
@@ -109,6 +111,5 @@ export function seatKindNet(seats: readonly Seat[], kind: SeatTagKind, table?: S
   return total
 }
 
-/** 金额的方向：正涨、负跌、零或取不到是 flat。 */
-export const amountTone = (value: number | null): 'up' | 'down' | 'flat' =>
-  value === null || value === 0 ? 'flat' : value > 0 ? 'up' : 'down'
+/** 金额的方向：按两位小数舍入之后正涨、负跌，零（含浮点累加出的 −2.78e-17）或取不到是 flat；跟 formatCnAmount 写出来的号一致。 */
+export const amountTone = (value: number | null): 'up' | 'down' | 'flat' => toneOf(value, 2)

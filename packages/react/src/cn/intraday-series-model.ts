@@ -163,7 +163,10 @@ export function intradayPath(
   const y = (value: number) => (height - pad - ((value - domain[0]) / span) * (height - 2 * pad)).toFixed(2)
   return runs
     .map((run) =>
-      run.map((point, i) => `${i === 0 ? 'M' : 'L'}${(point.x * width).toFixed(2)},${y(point.value!)}`).join(''),
+      run.length === 1
+        ? // 孤立的一分钟（前后都缺，或全天只有一个点）：只有 M 的子路径什么都不画，画成一段 3 个单位的短横（配圆头线帽就是一个点）。
+          `M${Math.max(0, run[0]!.x * width - 1.5).toFixed(2)},${y(run[0]!.value!)}h3`
+        : run.map((point, i) => `${i === 0 ? 'M' : 'L'}${(point.x * width).toFixed(2)},${y(point.value!)}`).join(''),
     )
     .join('')
 }
