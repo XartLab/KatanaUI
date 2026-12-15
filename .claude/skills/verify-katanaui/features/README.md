@@ -83,6 +83,9 @@
 | [RatingPanel 技术评级三联](rating-panel.md) | `drive rating-panel` | 点周期与 ← / → + Enter 切周期、悬停与 Tab 聚焦出读数 |
 | [SymbolNote 品种备注](symbol-note.md) | `drive symbol-note` | 悬停预览、点击与 Enter 钉住、编辑后保存、存空就是删除、Esc 收起与放弃草稿 |
 | [SeasonalChart 季节性图](seasonal-chart.md) | `drive seasonal-chart` | 键盘读数（← / PageUp / End / Esc）、图例开关、表格视图、受控隐藏与最后一年关不掉、窄面板的布局 |
+| [ContributionBar 分段贡献条（#484）](contribution-bar.md) | 还没有流程（手走） | 段宽 = 分 ÷ 满分、缺项不占长、不撞涨跌色的分类色、悬停与键盘联动拆解卡、负贡献斜纹与超满分竖线、最坏情况 |
+| [BreakdownCard 拆解悬停卡（#484）](breakdown-card.md) | 还没有流程（手走） | 数字列等宽右对齐、当前行高亮、缺项原因跨列告警色、卡宽跟着表走、贴着锚点避开视窗与固定栏 |
+| [UpFlatDownBar 涨平跌三段条（#484）](up-flat-down-bar.md) | 还没有流程（手走） | 按占比画、data-updown 切换涨跌色互换、全 0 空轨道、读屏念三数与占比 |
 
 ## 待补
 
