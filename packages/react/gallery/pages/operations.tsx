@@ -336,7 +336,6 @@ function BatchStates() {
             title="Re-fetch stale symbols"
             done={120}
             total={120}
-            tone="ok"
             progressLabel={BATCH_LABEL}
             summary="All 120 re-fetched"
           />
@@ -378,7 +377,6 @@ function BatchStates() {
             title="重取过期的品种"
             done={120}
             total={120}
-            tone="ok"
             progressLabel="重取进度"
             summary="120 条都好了"
           />

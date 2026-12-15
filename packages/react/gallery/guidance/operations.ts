@@ -52,7 +52,7 @@ const operations: GuidanceMap = {
     use: [
       '几十到几万条一起跑的操作（批量重取、批量导出），要看做了多少、能暂停或重试。',
       '计数「done / total」是等宽数字，done 按 total 的位数占位（lib/room 的 digitRoom，n 个 0 叠在同一格、右对齐）：从 9 数到 10、999 数到 1000，进度条左端与按钮不挪（browser/operations 量）。',
-      '好坏写在 summary 里（「108 条好了 · 12 条没好：数据源返回 429」），tone 只换进度条颜色；cn 下 ok 的绿条会被读成跌，拿不准就留 neutral。',
+      '好坏写在 summary 里（「108 条好了 · 12 条没好：数据源返回 429」），tone 只换进度条颜色。做完默认留 neutral：ok 的绿条在 cn 下就是跌色，只在 intl 的界面里给 ok。',
       'done、total 的负数与 NaN 当 0，done > total 夹到 total；total = 0 时条是空的。',
       '宽时一行（标题先让并截断，进度条至少 80px，按钮靠右）；容器窄于 320px（容器查询）时两行：标题一行，计数、进度条、按钮一行，按钮从不单独掉一行。原件是 flex-wrap，按钮会单独掉到第二行。',
     ],
