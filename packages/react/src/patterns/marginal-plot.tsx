@@ -11,6 +11,7 @@ import {
   useRef,
   useState,
   type CSSProperties,
+  type FocusEvent,
   type KeyboardEvent,
   type MouseEvent,
   type PointerEvent,
@@ -188,8 +189,10 @@ export function MarginalPlot({
     const next = cellAt(layout, cols, rows, event.clientX - rect.left, event.clientY - rect.top)
     if (next && (next.col !== cell?.col || next.row !== cell?.row)) setCell(next)
   }
+  // 焦点还在组件里（主图或视图开关）就留着准线：切视图位置不丢（#464 Codex 审查）。
+  const focusInside = (el: Element | null) => el !== null && rootRef.current?.contains(el) === true
   const onPointerLeave = () => {
-    if (!pinned && document.activeElement !== plotRef.current) setCell(null)
+    if (!pinned && !focusInside(document.activeElement)) setCell(null)
   }
   const onClick = (event: MouseEvent<HTMLDivElement>) => {
     if (!ready) return
@@ -223,8 +226,9 @@ export function MarginalPlot({
   const onFocus = () => {
     if (ready && shown === null) setCell(peakCell(values, cols) ?? { col: 0, row: 0 })
   }
-  const onBlur = () => {
-    if (!pinned) setCell(null)
+  // 挂在外框上（focusout 冒泡）：只有焦点真正离开组件才清未钉住的准线，从主图 Tab / 点到视图开关不算离开。
+  const onBlur = (event: FocusEvent<HTMLElement>) => {
+    if (!pinned && !focusInside(event.relatedTarget as Element | null)) setCell(null)
   }
 
   const xScale = useMemo(() => stripScale(projX), [projX])
@@ -280,6 +284,7 @@ export function MarginalPlot({
       data-view={view}
       data-reduce={reduce}
       aria-busy={state === 'loading' || undefined}
+      onBlur={onBlur}
     >
       <div className="k-mplot-head">
         <div className="k-mplot-readout">
@@ -411,7 +416,6 @@ export function MarginalPlot({
           onClick={onClick}
           onKeyDown={onKeyDown}
           onFocus={onFocus}
-          onBlur={onBlur}
         >
           <canvas ref={canvasRef} className="k-mplot-raster" data-slot="marginal-plot-raster" />
           {contourLayer}

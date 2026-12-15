@@ -91,6 +91,60 @@ describe('MarginalPlot 几何', () => {
     expect(q('[data-slot="marginal-plot"]').dataset.view).toBe('contour')
     expect(lines()).toEqual(before)
   })
+  // #464 Codex 审查：键盘选的格没钉住时，焦点移到组件里的视图开关（Tab 或点击）不算离开，准线与读数都要留着。
+  test('键盘选格不钉住，Tab / 点到视图开关切视图，准线与读数不丢', async () => {
+    await mount(
+      <div style={{ width: 440 }}>
+        <MarginalPlot data={DEMO} labels={MARGINAL_LABELS} />
+        <button type="button">组件外</button>
+      </div>,
+    )
+    const root = q('[data-slot="marginal-plot"]')
+    const plot = q('[data-slot="marginal-plot-plot"]')
+    // 焦点移动会让页面滚动，准线位置按主图左上角量。
+    const at = () => {
+      const l = expectAligned()
+      const r = plot.getBoundingClientRect()
+      return { x: l.plotX - r.left, y: l.plotY - r.top }
+    }
+    const readout = () => root.querySelector('[data-slot="crosshair-readout"]')?.textContent ?? null
+    // 视图开关在读数区（DOM 里排在主图前）：Tab 两下进主图，方向键离开峰值，不点击、不按回车。
+    await userEvent.tab()
+    await userEvent.tab()
+    expect(document.activeElement).toBe(plot)
+    for (const key of ['{ArrowRight}', '{ArrowRight}', '{ArrowDown}']) await userEvent.keyboard(key)
+    expect(plot.dataset.pinned).toBeUndefined()
+    const before = at()
+    const text = readout()
+    expect(text).toBeTruthy()
+
+    // Shift+Tab 到视图开关，方向键挪到「等高线」再按空格。
+    await userEvent.tab({ shift: true })
+    expect(root.querySelector('[role="group"]')!.contains(document.activeElement)).toBe(true)
+    expect(at()).toEqual(before)
+    await userEvent.keyboard('{ArrowRight}')
+    await userEvent.keyboard(' ')
+    expect(root.dataset.view).toBe('contour')
+    expect(at()).toEqual(before)
+    expect(readout()).toBe(text)
+
+    // 鼠标点回「格子」。
+    await userEvent.click(root.querySelector<HTMLElement>('[role="group"] button:first-child')!)
+    expect(root.dataset.view).toBe('raster')
+    expect(at()).toEqual(before)
+    expect(readout()).toBe(text)
+
+    // Tab 回主图：位置不变，不跳回峰值。
+    await userEvent.tab()
+    expect(document.activeElement).toBe(plot)
+    expect(at()).toEqual(before)
+
+    // 真正离开组件才清掉未钉住的准线。
+    await userEvent.tab()
+    expect(document.activeElement?.textContent).toBe('组件外')
+    expect(root.querySelector('[data-slot="marginal-plot-crosshair-x"]')).toBeNull()
+    expect(readout()).toBeNull()
+  })
 })
 
 describe('MarginalPlot 工作耗时（500 × 500）', () => {

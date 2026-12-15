@@ -24,6 +24,7 @@
 - **三块一致。** 量 `[data-slot="marginal-plot-crosshair-x"]` 与 `[data-slot="marginal-plot-top-crosshair"]` 的包围盒中心 x，相等；`crosshair-y` 与 `side-crosshair` 的中心 y 相等。
 - **钉住。** Enter 后 `data-pinned` 出现；把指针移出图，准线不消失；Esc 后 `data-pinned` 没了。
 - **切视图。** 点「等高线」：根上 `data-view="contour"`，主图里出现等高线，准线与读数不变。
+- **不钉住也不丢。** 键盘选格后不按 Enter，Shift+Tab 到视图开关、→ 再空格切到等高线（或直接点）：准线与读数还在、位置不变；Tab 回主图不跳回峰值；Tab 出组件准线才消失。
 - **证据。** 每步截图；几何与耗时由 `browser/marginal-plot-geometry.browser.test.tsx` 量，像素由 `browser/marginal-plot.browser.test.tsx` 守着。
 
 ## Gotchas
