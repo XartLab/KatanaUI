@@ -220,6 +220,12 @@ for (const theme of ['graphite', 'console'] as const) {
         expect(main!.right).toBeLessThanOrEqual(extra!.left + 0.5)
         expect(extra!.right).toBeLessThanOrEqual(time!.left + 0.5)
         expect(box(top).height).toBeLessThan(30)
+        // 徽记最大宽：宽档 10em。
+        const wide = top.querySelector('[data-slot="move-type"]')!
+        expect(Number.parseFloat(getComputedStyle(wide).maxWidth)).toBeCloseTo(
+          10 * Number.parseFloat(getComputedStyle(wide).fontSize),
+          0,
+        )
         // 附值显示；代码显示。
         expect(shown(top.querySelector('[data-slot="move-extra"]'))).toBe(true)
         expect(shown(top.querySelector('.k-move-code'))).toBe(true)
@@ -290,6 +296,12 @@ for (const theme of ['graphite', 'console'] as const) {
         expect(shown(top.querySelector('[data-slot="move-main"]'))).toBe(true)
         expect(shown(top.querySelector('.k-move-code'))).toBe(true)
         expect(box(top).height).toBeLessThan(30)
+        // 徽记最大宽收到 7em。
+        const capped = top.querySelector('[data-slot="move-type"]')!
+        expect(Number.parseFloat(getComputedStyle(capped).maxWidth)).toBeCloseTo(
+          7 * Number.parseFloat(getComputedStyle(capped).fontSize),
+          0,
+        )
       })
 
       test('代码要么整个显示要么整个让掉：名称很长时不截成「6004…」；告警条件太长时省略号、全文在 title', async () => {

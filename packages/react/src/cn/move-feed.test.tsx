@@ -197,11 +197,11 @@ describe('MoveFeed', () => {
     const ids = [...html.matchAll(/data-slot="move-row" data-id="(\d)"/g)].map((m) => m[1])
     expect(ids).toEqual(['4', '3', '2', '1', '5'])
     expect(html).toContain('10:02:30')
-    // 类型徽记是 Tag：涨跌类用涨跌语气，板是 warn，量是 neutral；徽记最宽 7em，全名进 title。
+    // 类型徽记是 Tag：涨跌类用涨跌语气，板是 warn，量是 neutral；最大宽度走 CSS 变量（宽档 10em、窄档 7em），全名进 title。
     expect(html).toMatch(/data-slot="move-type" data-tone="down"[^>]*title="高台跳水" data-move-tone="down">高台跳水</)
     expect(html).toMatch(/data-slot="move-type" data-tone="warn"[^>]*data-move-tone="board">封涨停板</)
     expect(html).toMatch(/data-slot="move-type" data-tone="neutral"[^>]*data-move-tone="volume">大笔卖出</)
-    expect(html).toContain('style="max-width:7em"')
+    expect(html).toContain('style="max-width:var(--k-move-type-max)"')
     expect(html).toMatch(/data-slot="move-value" data-direction="up"><span[^>]*data-slot="move-main">\+3\.20%</)
     // 没给价格就没有附值，不写「—」占位。
     expect(html).not.toContain('move-extra')

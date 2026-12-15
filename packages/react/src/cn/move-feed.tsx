@@ -34,8 +34,11 @@ import {
 /** 相对时间多久重算一次：15 秒（KATANAview #2849 的 TICK_MS）：「刚刚」变「1 分钟前」最多晚 15 秒，更勤只是白重画。 */
 export const MOVE_AGE_TICK_MS = 15_000
 
-/** 类型徽记最宽 7em（KATANAview #2849：英文类型名 Price alert、Resealed 比四个汉字长），再长截断，全名在 title。 */
-const TYPE_MAX_WIDTH = '7em'
+/**
+ * 类型徽记的最大宽度走 CSS 变量：宽档 10em，不到 420px 时 7em（KATANAview #2849 的 7em：英文类型名 Price alert、Resealed 比四个汉字长）；
+ * 再长截断，全名在 title。宽格子里也卡 7em 会把 Limit-up sealed 这类常见英文名截掉，所以按档放宽。数值在 theme/cn-move.css。
+ */
+const TYPE_MAX_WIDTH = 'var(--k-move-type-max)'
 
 const TAG_TONE: Record<MoveTone, TagTone> = {
   up: 'up',

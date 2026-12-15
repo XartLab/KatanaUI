@@ -95,7 +95,7 @@ const cnBatch2: GuidanceMap = {
       '看板的监控格（#468，KATANAview #2849）：merge 合并同票同类、timeFormat="relative" 写相对时间、unread 标未读、height="fill" 撑满格子；点行时由调用方标已读（onSelect 的 row.ids 是合进来的全部 id）。',
       '告警混在异动里：类型给 priceAlert（或 tone: alert 的自定义类型），徽记是 info 色，不染涨跌；条件写 detail、方向写 direction，成交价写 price，「成交」二字由 labels.extra 加。',
       '加密市场：条目的 symbol 写币对，传 currentSymbol 多出「只看当前品种」勾选；类型名写进 labels.types（「5 分钟涨幅」），没有的窗口用 types 自定色调。',
-      '分档的数（KatanaUI #468、KATANAview #2849 设计评审）：按 feed 的内容宽，<420px 收附值，<300px 折两行并收代码、筛选折行；徽记最宽 7em（英文类型名 Price alert、Resealed 比四个汉字长）；告警条件最宽 10em；筛选渐隐 24px；相对时间 15 秒重算一次（「刚刚」变「1 分钟前」最多晚 15 秒）。',
+      '分档的数（KatanaUI #468、KATANAview #2849 设计评审）：按 feed 的内容宽，<420px 收附值，<300px 折两行并收代码、筛选折行；徽记最宽 10em、不到 420px 时 7em（英文类型名 Price alert、Limit-up sealed 比四个汉字长；KATANAview 一律 7em，宽格子里也截掉常见英文名）；告警条件最宽 10em；筛选渐隐 24px；相对时间 15 秒重算一次（「刚刚」变「1 分钟前」最多晚 15 秒）。',
       '列对齐用 grid + subgrid：五列的宽由所有行一起定，不给徽记定最小宽去凑（KATANAview 的写法是 4em 最小宽、主值附值挤一格，长短不一时对不齐）。',
     ],
     avoid: [
