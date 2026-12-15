@@ -191,8 +191,14 @@ export function LimitUpSealChartDemo() {
         />
         <LimitUpSealChart rows={[]} />
       </div>
-      <p className="gal-note">加载与出错（图表契约「三种状态」）：标题留着，主体换成状态层。</p>
+      <p className="gal-note">
+        空、加载、出错（图表契约「三种状态」）：标题留着，状态层盖在主体上，没有行时主体
+        160px，三态一样高；刷新时照传旧行，外框不跳。
+      </p>
       <Row>
+        <div className="gal-wide" style={{ maxWidth: 360 }}>
+          <LimitUpSealChart rows={[]} />
+        </div>
         <div className="gal-wide" style={{ maxWidth: 360 }}>
           <LimitUpSealChart rows={[]} loading loadingText="载入封板数据" />
         </div>

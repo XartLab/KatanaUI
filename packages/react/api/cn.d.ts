@@ -482,8 +482,9 @@ type LimitUpSealChartProps = {
   /** Text pack. Defaults to Simplified Chinese. */
   labels?: LimitUpSealChartLabels;
   /**
-   * Loading: the body shows a loading marker after 200ms (chart contract); the root gets aria-busy.
-   * 加载中：主体换成 160px 的框，200ms 后出加载标记（图表契约「三种状态」）。
+   * Loading: a loading marker covers the body after 200ms (chart contract); the root gets aria-busy.
+   * Keep passing the previous data while refreshing so the frame keeps its height.
+   * 加载中：状态层盖住主体，200ms 后出加载标记（图表契约「三种状态」）；没有数据时主体高 160px，刷新时照传旧数据，外框不跳。
    */
   loading?: boolean;
   /** Text next to the loading marker. 加载标记旁的字。 */
@@ -1266,8 +1267,9 @@ type FormulaPanelProps = {
   /** Panel and condition labels, in Simplified Chinese by default. */
   labels?: FormulaPanelLabels;
   /**
-   * Loading: the body shows a loading marker after 200ms (chart contract); the root gets aria-busy.
-   * 加载中：主体换成 160px 的框，200ms 后出加载标记（图表契约「三种状态」）。
+   * Loading: a loading marker covers the body after 200ms (chart contract); the root gets aria-busy.
+   * Keep passing the previous data while refreshing so the frame keeps its height.
+   * 加载中：状态层盖住主体，200ms 后出加载标记（图表契约「三种状态」）；没有数据时主体高 160px，刷新时照传旧数据，外框不跳。
    */
   loading?: boolean;
   /** Text next to the loading marker. 加载标记旁的字。 */

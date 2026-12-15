@@ -40,6 +40,17 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* 主体（#474）：状态层（ChartState，absolute inset 0）盖在这里。没有行时高 160px，同图表的状态框（chart-kit.css 的 .k-chart-frame），
+   空、加载、出错三态一样高；有行时按行撑高，盖着时旧行照占位、不可见，刷新时外框不跳（行少时状态层按高度档少写几样）。 */
+.k-seals-body {
+  position: relative;
+}
+.k-seals-body[data-empty] {
+  min-height: 160px;
+}
+.k-seals-body[data-covered] > .k-seals-rows {
+  visibility: hidden;
+}
 .k-seals-rows {
   display: contents;
 }

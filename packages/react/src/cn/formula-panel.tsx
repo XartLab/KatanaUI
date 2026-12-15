@@ -53,8 +53,9 @@ export type FormulaPanelProps = {
   /** Panel and condition labels, in Simplified Chinese by default. */
   labels?: FormulaPanelLabels
   /**
-   * Loading: the body shows a loading marker after 200ms (chart contract); the root gets aria-busy.
-   * 加载中：主体换成 160px 的框，200ms 后出加载标记（图表契约「三种状态」）。
+   * Loading: a loading marker covers the body after 200ms (chart contract); the root gets aria-busy.
+   * Keep passing the previous data while refreshing so the frame keeps its height.
+   * 加载中：状态层盖住主体，200ms 后出加载标记（图表契约「三种状态」）；没有数据时主体高 160px，刷新时照传旧数据，外框不跳。
    */
   loading?: boolean
   /** Text next to the loading marker. 加载标记旁的字。 */
@@ -158,18 +159,17 @@ export function FormulaPanel({
       ),
     })
   }
-  const status = chartStatus({ loading, loadingText, error }, true)
-  if (status.covered) {
-    return (
-      <div className={cn('k-formula', className)} data-slot="formula-panel" aria-busy={loading || undefined}>
-        <div className="k-chart-frame">
-          <ChartState state={status.state} {...status.overlay} />
-        </div>
-      </div>
-    )
-  }
+  // 空、加载与出错盖住搜索框以下（#474）：搜索框一直在原处，刷新时焦点与已输的字不丢（报错就地，不挪控件）。
+  // 列表与详情照挂着、只是看不见，外框高度不变；一个公式都没有时列表区高 160px，空、加载、出错三态一样高。
+  // 有公式但搜不到仍是列表自己的「没有匹配」。
+  const status = chartStatus({ loading, loadingText, error, emptyText: labels.empty }, items.length > 0)
   return (
-    <div className={cn('k-formula', className)} data-slot="formula-panel">
+    <div
+      className={cn('k-formula', className)}
+      data-slot="formula-panel"
+      data-covered={status.covered || undefined}
+      aria-busy={loading || undefined}
+    >
       <div className="k-formula-rail">
         <Input
           size="sm"
@@ -179,16 +179,18 @@ export function FormulaPanel({
           value={query}
           onChange={(event) => setQuery(event.target.value)}
         />
-        <ListBox
-          label={labels.list}
-          maxHeight={320}
-          items={Array.from(groups, ([title, options]) => ({ id: title, title, options }))}
-          value={value === null ? [] : [value]}
-          onValueChange={([id]) => {
-            if (id !== undefined) onValueChange(id)
-          }}
-          emptyLabel={items.length ? labels.noMatch : labels.empty}
-        />
+        <div className="k-formula-body" data-empty={items.length === 0 || undefined}>
+          <ListBox
+            label={labels.list}
+            maxHeight={320}
+            items={Array.from(groups, ([title, options]) => ({ id: title, title, options }))}
+            value={value === null ? [] : [value]}
+            onValueChange={([id]) => {
+              if (id !== undefined) onValueChange(id)
+            }}
+            emptyLabel={items.length ? labels.noMatch : labels.empty}
+          />
+        </div>
       </div>
       {selected && (
         <section className="k-formula-detail" aria-label={selected.name}>
@@ -197,6 +199,9 @@ export function FormulaPanel({
           <FormulaConditions conditions={selected.conditions} labels={labels} />
         </section>
       )}
+      <div className="k-formula-cover">
+        <ChartState state={status.state} {...status.overlay} />
+      </div>
     </div>
   )
 }
