@@ -15,7 +15,7 @@ const noop = () => {}
 const brushLabels = { start: '起点', end: '终点', window: '窗口' }
 const values = Array.from({ length: 30 }, (_, i) => 100 + Math.sin(i / 3) * 10)
 
-const cases: Record<string, React.ReactNode> = {
+const items: Record<string, React.ReactNode> = {
   'NumberInput：极小值、极大范围': (
     <NumberInput label="价格" value={1e-17} min={-1e21} max={1e21} onValueChange={noop} />
   ),
@@ -38,7 +38,7 @@ const cases: Record<string, React.ReactNode> = {
 }
 
 describe('aria-value* 写十进制（#506）', () => {
-  for (const [name, node] of Object.entries(cases))
+  for (const [name, node] of Object.entries(items))
     test(name, async () => {
       await mount(node)
       await settle()
@@ -50,7 +50,7 @@ describe('aria-value* 写十进制（#506）', () => {
           }),
       )
       expect(attrs.length, '件里要真有 aria-value* 属性，不然这条测不到东西').toBeGreaterThan(0)
-      expect(attrs.filter((a) => /e|NaN|Infinity/i.test(a.split('=')[1]!))).toEqual([])
+      expect(attrs.filter((a) => /e|NaN|Infinity/i.exec(a.split('=')[1]!) !== null)).toEqual([])
       const result = await axe.run(document.body, { runOnly: ['aria-valid-attr-value'] })
       expect(result.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.html).join(' | ')}`)).toEqual([])
     })

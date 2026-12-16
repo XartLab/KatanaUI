@@ -1101,6 +1101,19 @@
       ]
     },
     {
+      "name": "aria-number",
+      "type": "registry:lib",
+      "title": "Aria Number",
+      "description": "aria-valuenow / min / max 写十进制（#506）：浮点残差写 0、大数展开、最多 10 位小数与 15 位有效数字，NaN 与 ±Infinity 不写属性；滑条、数字框、刷选条、量表等件共用，源码扫描测试守着只经它输出。",
+      "files": [
+        {
+          "path": "src/lib/aria-number.ts",
+          "type": "registry:lib",
+          "target": "~/src/katana/ui/lib/aria-number.ts"
+        }
+      ]
+    },
+    {
       "name": "book-hinge",
       "type": "registry:lib",
       "title": "Book Hinge",
@@ -3156,6 +3169,7 @@
       "title": "Splitter",
       "description": "一条 role=separator 的分割线：拖动零延迟、方向键 8px（Shift 32px）、Home / End、双击或 Enter 复位、靠近 1/3 1/2 2/3 吸附、两边最小尺寸。宿主只管排版，线只管比例。",
       "registryDependencies": [
+        "@katana/aria-number",
         "@katana/cn",
         "@katana/splitter-model"
       ],
@@ -3793,6 +3807,7 @@
         "motion@15.0.2"
       ],
       "registryDependencies": [
+        "@katana/aria-number",
         "@katana/cn",
         "@katana/focus",
         "@katana/motion"
@@ -4344,6 +4359,7 @@
         "motion@15.0.2"
       ],
       "registryDependencies": [
+        "@katana/aria-number",
         "@katana/cn",
         "@katana/focus",
         "@katana/motion"
@@ -4365,6 +4381,7 @@
         "motion@15.0.2"
       ],
       "registryDependencies": [
+        "@katana/aria-number",
         "@katana/cn",
         "@katana/motion"
       ],
@@ -4382,6 +4399,7 @@
       "title": "Scrubber",
       "description": "一条带填充的擦洗控件：左边写名字，右边写读数，在条上按下并拖动就把值擦到那里，松手停住，值按步长吸附。拿来擦回测的回看时间点、拖下单数量、调价格偏移。把手平时小而淡，悬停、聚焦与拖动时变实。",
       "registryDependencies": [
+        "@katana/aria-number",
         "@katana/cn",
         "@katana/fill"
       ],
@@ -5304,6 +5322,7 @@
       "title": "Number Input",
       "description": "一个框：值加可选的单位后缀，没有 −/+ 按钮；打字、方向键、按住左右拖三种改法，可选框内标签与算式输入。",
       "registryDependencies": [
+        "@katana/aria-number",
         "@katana/ime",
         "@katana/number-expression",
         "@katana/number-field-model"
@@ -5377,6 +5396,7 @@
       "title": "Range Histogram Slider",
       "description": "一排柱子画出全体的分布，下面一条轨道两个把手：拖出来的区间里的柱子亮、区间外的暗；柱色取 seq 顺序色阶（越高越亮）。用在筛选器，在全市场分布上拖市值、涨幅、换手的区间。点柱子或轨道，最近的把手跳过去。功能参照 Arc Range histogram slider，实现原创。",
       "registryDependencies": [
+        "@katana/aria-number",
         "@katana/chart-kit",
         "@katana/range-histogram-model"
       ],
@@ -6271,6 +6291,7 @@
       "title": "Range Bar",
       "description": "一条横线从最低到最高，标记指着现价在区间里的位置，两端写最低与最高。用来看当日区间、52 周区间。",
       "registryDependencies": [
+        "@katana/aria-number",
         "@katana/fill"
       ],
       "files": [
@@ -6319,6 +6340,7 @@
       "title": "Rating Panel",
       "description": "摆动指标、汇总、均线三个评级仪表并排（每个就是一个 RatingGauge，分界与指针照 rating-gauge-model），汇总居中放大；上方是调用方给的周期切换（如 1m、5m、15m、1h、4h、1D、1W、1M），每个仪表下写卖出 / 中性 / 买入的个数；悬停或 Tab 到一个仪表，名字那一行换成读数（带正负号两位小数的分数与档位词）。版式照 TradingView 品种页 Technicals 顶部的三个仪表，只取布局与交互；颜色走 Graphite 涨跌色与中性灰，不用 TradingView 蓝。只画不算：分数、个数、档位名都由调用方传。要明细表与枢轴点用 TechnicalRating。",
       "registryDependencies": [
+        "@katana/aria-number",
         "@katana/cn",
         "@katana/num",
         "@katana/rating-gauge",
@@ -6613,6 +6635,7 @@
       "title": "Symbol Overview",
       "description": "对 TradingView 的 Symbol Overview 小组件（KatanaUI #147）：上面一排品种页签（代码、名称、最新价、涨跌幅），中间一张走势，底下一排区间按钮（1D、1M、3M、1Y、5Y、All，字由调用方给）。price 口径只画选中的那只（面积或折线）；percent 口径（它的 scaleMode Percentage）把所有品种按相对各自起点的涨跌幅叠在一张图上比，选中的那条加粗，页签上的色块兼作图例。悬停或键盘走出 LCD 读数，列出这一刻每只的值。换区间只回调，数据由调用方按区间换。",
       "registryDependencies": [
+        "@katana/aria-number",
         "@katana/change-text",
         "@katana/chart-kit",
         "@katana/cn",
@@ -8701,6 +8724,7 @@
       "title": "Brush Chart",
       "description": "一条整段序列的概览条，上面套一个可拖的窗口，主图只画窗口里的那一段：拖中间平移、拖两端缩放、点窗口外的地方把窗口移过去。主图上指针或 ←→ 扫读。可作 EquityCurve 的底座。功能参照 Arc 的 Brush chart。",
       "registryDependencies": [
+        "@katana/aria-number",
         "@katana/brush-model",
         "@katana/chart-kit",
         "@katana/cn",
@@ -8886,6 +8910,7 @@
       "title": "Equity Curve",
       "description": "权益线加镜像回撤：上区 2px 权益线（series-1）、可选 1px 灰虚线基准，下区回撤面用点阵 / 斜线纹理，末点橙色旁标最终值；线性 / 对数纵轴、底下概览刷选条、表格视图。横轴按点的时刻摆。对设计稿的 EquityCurve 卡。",
       "registryDependencies": [
+        "@katana/aria-number",
         "@katana/brush-chart",
         "@katana/brush-model",
         "@katana/chart-kit",
@@ -9140,6 +9165,7 @@
       "title": "Kpi Chart",
       "description": "大号当前值、较上期的变化（涨跌色），下面几条线并看（权益、回撤、夏普）：图例、首中末三处横轴字、提示窗跟着指针或方向键走，写这一点每条线的真值。两种纵轴：shared 同一单位共用一根轴（有刻度）；normalized 各自按最低到最高压到同一高度（单位不同的线并看，不画刻度）。扫读用 useScrubber，比例尺用 series-geometry，提示窗是 LcdTooltip，不另写一套（#1917 的分工）。线 2px 不填面、不用涨跌色。没有数据时盖一块空态（emptyText）。图表契约（#282）：三种状态 loading / empty / error、外框变矮按档让位、提示窗的行来自 tooltip-rows。功能参照 affectUI 的 KPI Chart（affectui.com/components/kpi-chart，2026-11-23 读；Pro 件，页上没写许可证：只读说明、实现原创，不装它的 registry）；normalized 纵轴是我们加的。演示数据是固定种子合成的。",
       "registryDependencies": [
+        "@katana/aria-number",
         "@katana/chart-kit",
         "@katana/cn",
         "@katana/kpi-chart-model",
@@ -9770,6 +9796,7 @@
       "title": "Seasonal Chart",
       "description": "对 TradingView 的 Seasonal Chart 小组件（KatanaUI #147；它的页面写「把各年的价格表现叠在一起的多年季节性图」）：横轴是 366 格日历（1 月 1 日到 12 月 31 日，同一个日期每年同一格），纵轴是相对年初基准（上一年最后一个收盘价）的涨跌幅，几年叠在一张图上看某段时间是不是年年涨或年年跌。最新的一年（或 highlight）2px，其余淡显；图例是图表契约的共用图例（lib/chart/chart-kit/chart-legend，#282）：一排年份开关（aria-pressed）隐去 / 显出一年，Alt 加点只看这一年，至少留一年，可受控（hidden / onHiddenChange），第八年起折进「其他」（给了 labels.other 才折），够宽放右侧、窄了在下方；height=\"fill\" 时外框变矮按档让位；悬停或键盘走出 LCD 读数，列出这一天各年的涨跌幅；给了 actionLabels 右上有表格视图。数据先用 seasonalSeries 按年切好再传，件不取数据。",
       "registryDependencies": [
+        "@katana/aria-number",
         "@katana/chart-kit",
         "@katana/cn",
         "@katana/quant-format",
@@ -9907,6 +9934,7 @@
       "title": "Underwater Chart",
       "description": "权益距历史最高的回撤百分比随时间的面积图（点阵纹理，不用实色），标出最大回撤段（前高到恢复的一块底色）、谷底读数，顶上写深度、前高到谷底与恢复用时；到末点还没回到前高时写「尚未恢复」，这一段改琥珀底。横轴复用 EquityCurve 的 timeX 与默认刻度、同样的 xDomain / xTicks / formatTime 写法，左侧留白一致，叠着放时同一时刻落在同一列。EquityCurve 里已有镜像回撤，但没有最大回撤段与恢复时长，所以这里新做一件，不改它。数据由调用方给（drawdown 小数 ≤ 0）。",
       "registryDependencies": [
+        "@katana/aria-number",
         "@katana/chart-kit",
         "@katana/cn",
         "@katana/equity-curve-model",
@@ -9986,6 +10014,7 @@
       "title": "Vintage Series",
       "description": "宏观序列按发布时间（point-in-time）画，避免把后来修订的数当成当时已知（框架第十节的要求）。横轴是统计期，同一期有一串发布值（首次发布、每次修订）：一条实线是「当时已知值」（默认每期的首次发布值；给 asOf 就是截至那一刻已知的最后一次发布，那时还没发布的期不画），一条灰虚线是「最新修订值」，上面一排分段按钮切「当时已知值 / 最新修订值 / 两条都看」。每次发布画一个点（空心是当时已知，灰点是最新，更小的是中间的修订），同一期的点之间连细竖线，线长就是修订幅度；下面一条小图画每期修订了多少（最新 − 首次，涨跌发散阶，没修订过的期不画）。顶上四个读数：修订过的期数、平均绝对修订、平均修订方向（正是后来普遍上修）、最大一次。坐标、网格、十字线与 LCD 读数复用 SeriesExplorer 的那套，键位同它。演示数据是固定种子合成的虚构月度同比，页上与小标都写明。",
       "registryDependencies": [
+        "@katana/aria-number",
         "@katana/chart-kit",
         "@katana/cn",
         "@katana/series-geometry",
@@ -10560,6 +10589,7 @@
       "title": "Cn Range Scrubber",
       "description": "一条 09:30–15:00 的交易时段轴（午休不占宽度，中间一条竖虚线是 11:30/13:00，每半小时一根刻度），在上面拖出一个时段，调用方拿它去算板块与个股的区间涨幅、净额、强度并排序（功能参照开盘啦「区间统计」，交互照 TradingView 图表底部的区间选择）。按住选区中间整段平移，按两端改起止，按在选区外近的那个把手跳过去；「近 N 分钟」快捷钮从现在往回数交易分钟；口径切换（涨幅 / 净额 / 强度，键名由调用方给）。「现在」之后的时段盖一层斜纹、选不进去。背景柱（每分钟成交额之类）可不给，选区里的亮、外面的暗。回调给的是时刻：起点正好在午休那一点写 13:00，终点写 11:30。",
       "registryDependencies": [
+        "@katana/aria-number",
         "@katana/cn",
         "@katana/cn-flow-race-model",
         "@katana/cn-labels",
@@ -10811,6 +10841,7 @@
       "title": "Cn Turnover Forecast",
       "description": "两市成交额今天对昨天同一时刻，外推全天：左边大数是今日已成交（万 / 亿 / 万亿，formatCnAmount），下面「较昨日同时刻 +12.3% · +1,234.56亿」（多涨色、少跌色）；右边预测全天与昨日全天，一根进度条（已成交 ÷ 预测，竖刻度是昨日全天）；最下一行写用了哪种外推与截至时刻。口径（#434 定）：有昨日数时用同时刻比法（预测 = 昨日全天 × 今 ÷ 昨同刻，日内成交是 U 形，按同一时刻比早盘不会被放大）；没有时退到时间比法（今 ÷ 已走过的交易时间比例，早盘偏高，件上写明）；09:30 前没有预测，15:00 起预测就是今日成交。功能取自复盘吧看盘工作台首屏的「两市成交额 / 预测成交」（只看功能，它没写口径）。",
       "registryDependencies": [
+        "@katana/aria-number",
         "@katana/cn",
         "@katana/cn-format",
         "@katana/cn-intraday-series-model",
@@ -11072,6 +11103,7 @@
         "lucide-react@1.90.0"
       ],
       "registryDependencies": [
+        "@katana/aria-number",
         "@katana/brush-chart",
         "@katana/brush-model",
         "@katana/chart-kit",
@@ -11420,6 +11452,7 @@
         "lucide-react@1.90.0"
       ],
       "registryDependencies": [
+        "@katana/aria-number",
         "@katana/button",
         "@katana/chip-group",
         "@katana/cn",
@@ -11553,6 +11586,7 @@
       "title": "Meter",
       "description": "横向仪表，三种形态：条（进度、负载、敞口）、刻度（0 到 100 的读数带指针）、同步率条（带齿分段加琥珀评估刻度与右侧大百分比）；限额板传预警线与硬限，越线自己换色；颜色只传 tone。",
       "registryDependencies": [
+        "@katana/aria-number",
         "@katana/fill",
         "@katana/severity"
       ],
@@ -11606,6 +11640,7 @@
       "title": "Flow Gauges",
       "description": "订单流四个仪表一行：Market Pressure、Price Change（零轴居中，−100…+100）、DOM Pressure（前 N 档买卖挂单柱）、Delta Divergence（多周期 LED 矩阵）；只收算好的数，窗口不足写 N/A。",
       "registryDependencies": [
+        "@katana/aria-number",
         "@katana/chart-kit",
         "@katana/fill"
       ],
@@ -11739,6 +11774,7 @@
       "title": "Sentiment Cycle",
       "description": "开盘啦「市场情绪」对照（#11）：左上大号情绪分（28px 600 无衬线、tabular-nums）与昨日差（涨跌 tone）、当前阶段（语气色方块 + 名字）；右上 0–100 刻度仪表（Meter gauge，语气取当前阶段的 tone）；中间近 N 日走势线（ink 主色 1.5px，50 分处一根虚中线），线下叠阶段带与图例（RegimeStrip，阶段色取状态语气 --k-status-*：Graphite 的油画颜料信号色，不用偏艳的类别色；今天的阶段标「当前」）；底下一排小线图（SmallMultiples，同步十字线，每项自己的写法，线与值都是中性前景色，不用品牌橙）。A 股面板在根上设 data-updown=\"cn\"，文档站这一组的演示与组件截图都按 cn（红涨绿跌）。情绪分、阶段的划分与阈值都由调用方算好传，件里不带口径。",
       "registryDependencies": [
+        "@katana/aria-number",
         "@katana/chart-kit",
         "@katana/cn",
         "@katana/cn-sentiment-levels",
@@ -11947,6 +11983,7 @@
       "title": "Funding Rate",
       "description": "账户四件之一（#104）：当前费率（带符号、正负着色，旁边写谁付谁）、预测费率、下次结算倒计时（HH:MM:SS，到点写 labels.due）、历史费率小柱状图（零线居中，按历史最大绝对值归一，悬停出时间与费率）。结算时间由调用方传，件里只算倒计时；now 可注入，不传就每秒读一次系统时钟。费率是百分数。",
       "registryDependencies": [
+        "@katana/aria-number",
         "@katana/chart-kit",
         "@katana/cn",
         "@katana/lcd",
@@ -12309,6 +12346,7 @@
         "lucide-react@1.90.0"
       ],
       "registryDependencies": [
+        "@katana/aria-number",
         "@katana/button",
         "@katana/cn",
         "@katana/series-geometry"
@@ -12512,6 +12550,7 @@
         "lucide-react@1.90.0"
       ],
       "registryDependencies": [
+        "@katana/aria-number",
         "@katana/button",
         "@katana/cn",
         "@katana/severity"
