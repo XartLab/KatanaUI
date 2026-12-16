@@ -38,6 +38,7 @@
 
 ### Fixed
 
+- 滑块、刻度尺、数字输入、进度与读数类件的 `aria-valuenow` / `aria-valuemin` / `aria-valuemax` 一律写十进制：极小的浮点残差写 0、≥1e21 的数全写出来，不再出 `1e-17`、`1e+21` 这类科学计数法；传入 NaN、Infinity 时不写这个属性，不再写成 `NaN`。axe 不再报 aria-valid-attr-value。不用改调用。
 - `SeatTable` 修正同名机构的席位数与分类净额。跨榜复制同一条记录时请给两份记录传相同的 `Seat.id`，省略时只合并同一对象。
 - `DataGrid` 从卡片切回表格后会随容器宽度收放列，卡片排序菜单也遵守 `sortRemovable={false}`。
 
