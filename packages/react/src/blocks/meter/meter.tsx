@@ -114,7 +114,8 @@ export function Meter({
       aria-labelledby={`${id}-l`}
       aria-valuemin={0}
       aria-valuemax={max}
-      aria-valuenow={Math.min(max, Math.max(0, Number.isFinite(value) ? value : 0))}
+      // 取到小数点后 6 位：浮点残差（2.78e-17 一类）字符串化是科学计数法，axe 判 aria-valuenow 无效（#498 CI）。
+      aria-valuenow={Number(Math.min(max, Math.max(0, Number.isFinite(value) ? value : 0)).toFixed(6))}
       aria-valuetext={notes.length > 0 ? `${text} (${notes.join(', ')})` : text}
     >
       {display === 'gauge' ? (

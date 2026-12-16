@@ -25,6 +25,13 @@ describe('Meter', () => {
     expect(html).toContain('--fill:0.724')
   })
 
+  it('aria-valuenow 不写科学计数法：浮点残差（0.1+0.2−0.3 一类）写成 0，axe 认得（#498 CI 抓到）', () => {
+    const tiny = renderToStaticMarkup(<Meter label="DEV" value={2.7755575615628914e-17} />)
+    expect(tiny).toContain('aria-valuenow="0"')
+    expect(tiny).not.toMatch(/aria-valuenow="[^"]*e/)
+    expect(renderToStaticMarkup(<Meter label="DEV" value={12.345678} />)).toContain('aria-valuenow="12.345678"')
+  })
+
   it('neutral 自成一档（#178）：data-tone 写 neutral 不并进 off，CSS 用中性墨色填充、数照常；off 仍是停用', () => {
     expect(renderToStaticMarkup(<Meter label="SCORE" value={40} tone="neutral" />)).toContain('data-tone="neutral"')
     expect(renderToStaticMarkup(<Meter label="SCORE" value={40} tone="neutral" display="gauge" />)).toContain(
