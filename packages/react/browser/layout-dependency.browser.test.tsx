@@ -210,9 +210,23 @@ const CASES: Case[] = [
   },
 ]
 
+const caseOf = (name: string) => CASES.find((c) => c.name === name)!
+
 describe('选中块：尺寸变化直接落位，换项才滑（#503）', () => {
-  for (const c of CASES) {
-    test(`${c.name}：选中值不变、容器变了，两帧内选中块贴回选中项`, () => landsOnResize(c))
-    test(`${c.name}：换选中项时中途帧在起点与终点之间`, () => slidesOnSelect(c))
-  }
+  // test 名写成字面量：截图覆盖的解析器（scripts/shot-coverage.mjs）认不出模板名和循环里的 describe。
+  test('ToggleGroup（sm）：选中值不变、容器变了，两帧内选中块贴回选中项', () =>
+    landsOnResize(caseOf('ToggleGroup（sm）')))
+  test('ToggleGroup（sm）：换选中项时中途帧在起点与终点之间', () => slidesOnSelect(caseOf('ToggleGroup（sm）')))
+  test('Pagination：选中值不变、容器变了，两帧内选中块贴回选中项', () => landsOnResize(caseOf('Pagination')))
+  test('Pagination：换选中项时中途帧在起点与终点之间', () => slidesOnSelect(caseOf('Pagination')))
+  test('FloatingNavbar：选中值不变、容器变了，两帧内选中块贴回选中项', () => landsOnResize(caseOf('FloatingNavbar')))
+  test('FloatingNavbar：换选中项时中途帧在起点与终点之间', () => slidesOnSelect(caseOf('FloatingNavbar')))
+  test('ThemeSelector：选中值不变、容器变了，两帧内选中块贴回选中项', () => landsOnResize(caseOf('ThemeSelector')))
+  test('ThemeSelector：换选中项时中途帧在起点与终点之间', () => slidesOnSelect(caseOf('ThemeSelector')))
+  test('AiArtifact：选中值不变、容器变了，两帧内选中块贴回选中项', () => landsOnResize(caseOf('AiArtifact')))
+  test('AiArtifact：换选中项时中途帧在起点与终点之间', () => slidesOnSelect(caseOf('AiArtifact')))
+  test('PixelBrushCanvas（工具条）：选中值不变、容器变了，两帧内选中块贴回选中项', () =>
+    landsOnResize(caseOf('PixelBrushCanvas（工具条）')))
+  test('PixelBrushCanvas（工具条）：换选中项时中途帧在起点与终点之间', () =>
+    slidesOnSelect(caseOf('PixelBrushCanvas（工具条）')))
 })
