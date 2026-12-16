@@ -35142,7 +35142,7 @@ th.k-xrates-head[scope="row"] {
 
 .k-cn-limit-amount {
   color: inherit;
-  opacity: .85;
+  font-variant-numeric: tabular-nums;
 }
 
 .k-cn-board {
