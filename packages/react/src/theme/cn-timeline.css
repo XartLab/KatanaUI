@@ -138,9 +138,6 @@
 .k-cntl-row {
   position: relative;
   padding-top: 18px;
-  /* 一万只（#501）：屏外的行不排版、不绘制，滚动时才画；高度按上次量到的占位，滚动条不跳。 */
-  content-visibility: auto;
-  contain-intrinsic-size: auto 240px;
 }
 /* 行头：R 标签固定在左边；「越来越早」提示在流向的终点——左到右的行在右端，右到左的行紧跟在 R 标签后面（箭头那一端也是左边）。 */
 .k-cntl-rowhead {
@@ -157,6 +154,10 @@
   justify-content: flex-start;
 }
 .k-cntl-stations {
+  /* 一万只（#501）：屏外那一行的站点与小卡不排版、不绘制，滚到才画；高度按上次量到的占位，滚动条不跳。
+     放在站点列表上、不放在行上：content-visibility 带绘制包含，放在行上会把伸到下一行的拐弯竖线（.k-cntl-turn）裁掉。 */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 220px;
   display: grid;
   grid-template-columns: repeat(var(--tl-cols), minmax(0, 1fr));
   gap: 0;

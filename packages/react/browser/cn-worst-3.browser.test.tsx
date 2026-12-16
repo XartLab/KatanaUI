@@ -136,28 +136,67 @@ describe('看得见的结果', () => {
     expect(card('600002').querySelector('.k-cntl-card-theme')!.textContent).toBe('示例题材')
   })
 
-  test('LimitUpTimeline：一万只 0.7 秒内渲染加排版完，放进 480px 的滚动框能滚到底；点「+n 只」展开那一站', async () => {
+  test('LimitUpTimeline：蛇形换行处的拐弯竖线从这一行的轨道画到下一行的轨道，不在行的下边被裁断', async () => {
+    await page.viewport(1200, 1200)
+    await mount(
+      <div data-testid="snake" style={{ width: 240 }}>
+        <LimitUpTimeline items={TIMELINE_WORST} />
+      </div>,
+    )
+    const rows = [...document.querySelectorAll<HTMLElement>('[data-slot="timeline-row"]')]
+    expect(rows.length).toBeGreaterThanOrEqual(2)
+    const turn = rows[0]!.querySelector<HTMLElement>('.k-cntl-turn')!.getBoundingClientRect()
+    const next = rows[1]!.querySelector<HTMLElement>('.k-cntl-track')!.getBoundingClientRect()
+    // 截件的图、读像素：第一行下边与第二行轨道之间那段（行外的 6px 处）要跟行内那段同色，裁掉了就是底色。
+    const frame = document.querySelector<HTMLElement>('[data-testid="snake"]')!
+    const shot = await page.screenshot({ element: page.elementLocator(frame), save: false })
+    const image = new Image()
+    image.src = `data:image/png;base64,${typeof shot === 'string' ? shot : (shot as { base64: string }).base64}`
+    await image.decode()
+    const canvas = document.createElement('canvas')
+    canvas.width = image.width
+    canvas.height = image.height
+    const context = canvas.getContext('2d')!
+    context.drawImage(image, 0, 0)
+    const origin = frame.getBoundingClientRect()
+    const scale = image.width / origin.width
+    const pixel = (x: number, y: number) => [
+      ...context.getImageData(Math.round((x - origin.left) * scale), Math.round((y - origin.top) * scale), 1, 1).data,
+    ]
+    const x = turn.left + turn.width / 2
+    const inside = pixel(x, turn.top + 4)
+    const rowBottom = rows[0]!.getBoundingClientRect().bottom
+    expect(next.top + next.height / 2).toBeGreaterThan(rowBottom + 8) // 第二行轨道真在行外的下面
+    const gap = pixel(x, rowBottom + 6)
+    expect(gap, `行外 ${gap} 对 行内 ${inside}`).toEqual(inside)
+  })
+
+  test('LimitUpTimeline：一万只半秒内渲染加排版完，放进 480px 的滚动框能滚到底；点「+n 只」展开那一站', async () => {
     await page.viewport(1200, 900)
     const data = timelineTenThousand()
     // 量 React 渲染（Profiler 的 actualDuration）加一次强制排版；mount 里挪指针、等字体那几百毫秒不算件的账。
-    let rendered = 0
-    await mount(
-      <div data-testid="scroller" style={{ width: 1000, maxHeight: 480, overflow: 'auto' }}>
-        <Profiler id="tl" onRender={(_id, _phase, actual) => (rendered += actual)}>
-          <LimitUpTimeline items={data} />
-        </Profiler>
-      </div>,
-    )
-    const layoutStart = performance.now()
-    const height = document.querySelector<HTMLElement>('[data-testid="scroller"]')!.scrollHeight
-    const took = rendered + (performance.now() - layoutStart)
-    expect(height).toBeGreaterThan(0)
+    // 2 核的机器上单次耗时抖得厉害（同一份代码 400–700ms），挂三次取最快的一次。
+    let took = Number.POSITIVE_INFINITY
+    for (let round = 0; round < 3; round += 1) {
+      let rendered = 0
+      await mount(
+        <div data-testid="scroller" style={{ width: 1000, maxHeight: 480, overflow: 'auto' }}>
+          <Profiler id="tl" onRender={(_id, _phase, actual) => (rendered += actual)}>
+            <LimitUpTimeline items={data} />
+          </Profiler>
+        </div>,
+      )
+      const layoutStart = performance.now()
+      const height = document.querySelector<HTMLElement>('[data-testid="scroller"]')!.scrollHeight
+      took = Math.min(took, rendered + (performance.now() - layoutStart))
+      expect(height).toBeGreaterThan(0)
+    }
     const cards = () => document.querySelectorAll('[data-slot="timeline-card"]').length
     const stations = document.querySelectorAll('[data-slot="timeline-station"]').length
-    console.info(`一万只：渲染加排版 ${Math.round(took)} ms，${stations} 站，小卡 ${cards()} 张`)
+    console.info(`一万只：渲染加排版（三次取最快）${Math.round(took)} ms，${stations} 站，小卡 ${cards()} 张`)
     expect(document.querySelector('[data-slot="timeline-summary"]')!.textContent).toContain('共 10000 只')
     expect(cards()).toBeLessThanOrEqual(stations * TIMELINE_STATION_CARDS)
-    expect(took).toBeLessThan(700) // 修前（每站全摆）约 1150 ms，修后约 400 ms
+    expect(took).toBeLessThan(500) // 三次取最快：每站全摆约 880–1000 ms，一站 8 张约 200–220 ms
     const scroller = document.querySelector<HTMLElement>('[data-testid="scroller"]')!
     scroller.scrollTop = scroller.scrollHeight
     await new Promise((r) => requestAnimationFrame(() => r(null)))
