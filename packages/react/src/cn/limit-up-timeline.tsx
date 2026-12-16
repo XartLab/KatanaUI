@@ -93,6 +93,12 @@ export type LimitUpTimelineProps = {
 /** 每站最少宽度（px）：容得下一张小卡。 */
 export const TIMELINE_STATION_MIN = 136
 
+/**
+ * 一站最多先摆几张小卡（#501）：同一分钟封板的票再多，站点也只先摆这么多，余下的收进站底的「+n 只」，点开看全部。
+ * 一万只的时间线（每站几十只）照摆要画上万张卡、挂载几秒；收起后约两千张（250 站 × 8）。一站 8 张、每张约 44px，一行站点不高过一屏。
+ */
+export const TIMELINE_STATION_CARDS = 8
+
 /** 容器宽度能放几站：宽度除以每站最少宽度，夹在 1 与上限之间。纯函数。 */
 export const stationsFitting = (width: number, cap: number): number =>
   Math.max(1, Math.min(Math.max(1, Math.floor(cap)), Math.floor(width / TIMELINE_STATION_MIN)))
@@ -117,6 +123,13 @@ export function LimitUpTimeline({
   const activeBucket = waterfallBucketOf(activeMinute ?? null)
   const [orderState, setOrderState] = useState<TimelineOrder>(defaultOrder)
   const [themeState, setThemeState] = useState<string | null>(defaultTheme)
+  const [opened, setOpened] = useState<ReadonlySet<string>>(() => new Set())
+  const toggleStation = (key: string) =>
+    setOpened((prev) => {
+      const next = new Set(prev)
+      if (!next.delete(key)) next.add(key)
+      return next
+    })
   const order = orderProp ?? orderState
   const theme = themeProp === undefined ? themeState : themeProp
   const chips = themeCounts(items)
@@ -191,17 +204,30 @@ export function LimitUpTimeline({
             >
               {labels.allThemes}
             </button>
-            {chips.map((chip) => (
-              <button
-                key={chip.name}
-                type="button"
-                className="k-cntl-chip k-press"
-                aria-pressed={theme === chip.name}
-                onClick={() => pickTheme(chip.name)}
-              >
-                {labels.themeChip(chip.name, chip.count)}
-              </button>
-            ))}
+            {chips.map((chip) => {
+              // 长题材名在窄栏里截断带省略号，后面的票数不让位（#501）：文字以题材名开头时拆成「名」与「其余」两段，只截名字；悬停看全文。
+              const full = labels.themeChip(chip.name, chip.count)
+              const rest = full.startsWith(chip.name) ? full.slice(chip.name.length) : null
+              return (
+                <button
+                  key={chip.name}
+                  type="button"
+                  className="k-cntl-chip k-press"
+                  aria-pressed={theme === chip.name}
+                  title={full}
+                  onClick={() => pickTheme(chip.name)}
+                >
+                  {rest === null ? (
+                    <span className="k-cntl-chip-name">{full}</span>
+                  ) : (
+                    <>
+                      <span className="k-cntl-chip-name">{chip.name}</span>
+                      <span className="k-cntl-chip-count">{rest}</span>
+                    </>
+                  )}
+                </button>
+              )
+            })}
           </div>
         )}
       </div>
@@ -211,9 +237,12 @@ export function LimitUpTimeline({
         </p>
       )}
       {stations.length === 0 ? (
-        <p className="k-cntl-empty" data-slot="timeline-empty">
-          {labels.empty}
-        </p>
+        // 有票、只是都没有封板时刻：上面那行「n 只没有封板时刻」就够了，不再写「暂无涨停」（#501）。
+        untimed.length > 0 ? null : (
+          <p className="k-cntl-empty" data-slot="timeline-empty">
+            {labels.empty}
+          </p>
+        )
       ) : (
         <div className="k-cntl-rows" style={{ '--tl-cols': size } as CSSProperties}>
           {rows.map((row, position) => {
@@ -272,33 +301,49 @@ export function LimitUpTimeline({
                         <i />
                       </span>
                       <ul className="k-cntl-cards">
-                        {station.items.map((item) => {
-                          const body = (
-                            <>
-                              <span className="k-cntl-card-line">
-                                <b className="k-cntl-card-name">{item.name}</b>
-                                {item.board ? <BoardMark kind={item.board} /> : null}
-                                <span className="k-cntl-card-amount">{formatCnAmount(item.amount)}</span>
-                              </span>
-                              <span className="k-cntl-card-line">
-                                <StreakBadge streak={item.streak} />
-                                <span className="k-cntl-card-theme">{item.themes?.[0] ?? DASH}</span>
-                              </span>
-                            </>
-                          )
-                          return (
-                            <li key={item.code} data-slot="timeline-card" data-code={item.code}>
-                              {onSelect ? (
-                                <button type="button" className="k-cntl-card k-press" onClick={() => onSelect(item)}>
-                                  {body}
-                                </button>
-                              ) : (
-                                <div className="k-cntl-card">{body}</div>
-                              )}
-                            </li>
-                          )
-                        })}
+                        {(opened.has(station.key) ? station.items : station.items.slice(0, TIMELINE_STATION_CARDS)).map(
+                          (item) => {
+                            const body = (
+                              <>
+                                <span className="k-cntl-card-line">
+                                  <b className="k-cntl-card-name">{item.name}</b>
+                                  {item.board ? <BoardMark kind={item.board} /> : null}
+                                  <span className="k-cntl-card-amount">{formatCnAmount(item.amount)}</span>
+                                </span>
+                                <span className="k-cntl-card-line">
+                                  <StreakBadge streak={item.streak} />
+                                  <span className="k-cntl-card-theme">{item.themes?.[0] ?? DASH}</span>
+                                </span>
+                              </>
+                            )
+                            return (
+                              <li key={item.code} data-slot="timeline-card" data-code={item.code}>
+                                {onSelect ? (
+                                  <button type="button" className="k-cntl-card k-press" onClick={() => onSelect(item)}>
+                                    {body}
+                                  </button>
+                                ) : (
+                                  <div className="k-cntl-card">{body}</div>
+                                )}
+                              </li>
+                            )
+                          },
+                        )}
                       </ul>
+                      {station.items.length > TIMELINE_STATION_CARDS && (
+                        <button
+                          type="button"
+                          className="k-cntl-more k-press"
+                          data-slot="timeline-more"
+                          aria-expanded={opened.has(station.key)}
+                          onClick={() => toggleStation(station.key)}
+                        >
+                          {opened.has(station.key)
+                            ? (labels.lessCards ?? '−')
+                            : (labels.moreCards?.(station.items.length - TIMELINE_STATION_CARDS) ??
+                              `+${station.items.length - TIMELINE_STATION_CARDS}`)}
+                        </button>
+                      )}
                     </li>
                   ))}
                 </ol>

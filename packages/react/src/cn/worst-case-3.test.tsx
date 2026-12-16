@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vite-plus/test'
 import { boardKindOf, streakText } from './badge-model.ts'
 import { cnLabelsZh } from './labels.ts'
 import { LimitStatus } from './limit-status.tsx'
+import { LimitUpTimeline, TIMELINE_STATION_CARDS } from './limit-up-timeline.tsx'
 import { MarketPulse } from './market-pulse.tsx'
 import { deltaText } from './sentiment-levels.ts'
 import { SentimentGauge } from './sentiment-gauge.tsx'
@@ -97,6 +98,35 @@ describe('MarketPulse', () => {
       />,
     )
     expect(real).toMatch(/data-key="avgChange"[^>]*data-tone="down"/)
+  })
+})
+
+describe('LimitUpTimeline', () => {
+  it('票都没有封板时刻：只报「n 只没有封板时刻」，不再写「暂无涨停」（明明有涨停）', () => {
+    const html = renderToStaticMarkup(
+      <LimitUpTimeline
+        items={[
+          { code: '600005', name: '示例缺时刻', time: null },
+          { code: '600006', name: '示例空时刻', time: '' },
+        ]}
+      />,
+    )
+    expect(html).toContain('2 只没有封板时刻')
+    expect(html).not.toContain('暂无涨停')
+    // 真的空列表照旧写空态。
+    expect(renderToStaticMarkup(<LimitUpTimeline items={[]} />)).toContain('暂无涨停')
+  })
+})
+
+describe('LimitUpTimeline：同一分钟的票很多', () => {
+  it('一站先摆 TIMELINE_STATION_CARDS 张小卡，余下的收进「+n 只」（一万只时不画上万张卡）', () => {
+    const items = Array.from({ length: 20 }, (_, i) => ({ code: String(600100 + i), name: `示例${i}`, time: '10:00' }))
+    const html = renderToStaticMarkup(<LimitUpTimeline items={items} />)
+    expect(TIMELINE_STATION_CARDS).toBe(8)
+    expect(html.match(/data-slot="timeline-card"/g)).toHaveLength(8)
+    expect(html).toMatch(/data-slot="timeline-more" aria-expanded="false">\+12 只</)
+    // 汇总照数全部的票。
+    expect(html).toContain('共 20 只')
   })
 })
 

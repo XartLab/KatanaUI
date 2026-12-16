@@ -85,6 +85,8 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-1);
+  max-width: 100%;
+  min-width: 0;
 }
 .k-cntl-chip {
   height: 20px;
@@ -96,6 +98,20 @@
   cursor: pointer;
   font: var(--text-caption) var(--font-sans);
   white-space: nowrap;
+  /* 长题材名（#501）：按钮不宽过容器，名字截断带省略号，票数照写。 */
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  min-width: 0;
+}
+.k-cntl-chip-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.k-cntl-chip-count {
+  flex: none;
+  white-space: pre;
 }
 .k-cntl-chip:hover {
   background: var(--alpha-white-8);
@@ -122,6 +138,9 @@
 .k-cntl-row {
   position: relative;
   padding-top: 18px;
+  /* 一万只（#501）：屏外的行不排版、不绘制，滚动时才画；高度按上次量到的占位，滚动条不跳。 */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 240px;
 }
 /* 行头：R 标签固定在左边；「越来越早」提示在流向的终点——左到右的行在右端，右到左的行紧跟在 R 标签后面（箭头那一端也是左边）。 */
 .k-cntl-rowhead {
@@ -190,6 +209,26 @@
   border-radius: 50%;
   background: var(--tl-color);
   box-shadow: 0 0 0 2px var(--bg-200);
+}
+.k-cntl-more {
+  align-self: center;
+  height: 20px;
+  margin: 4px auto 0;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--k-actionable-background);
+  color: var(--k-content-secondary-foreground);
+  cursor: pointer;
+  font: var(--text-caption) var(--font-sans);
+  white-space: nowrap;
+}
+.k-cntl-more:hover {
+  background: var(--k-actionable-background-hover);
+}
+.k-cntl-more:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
 }
 .k-cntl-cards {
   display: flex;
