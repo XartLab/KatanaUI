@@ -8,7 +8,7 @@ A 股件包首页六件（StreakBadge、LimitStatus、BoardMark、MarketPulse、
 - `limit-status-worst` `#/limit-status` 的 `limit-status-worst`：未知状态写「—」、悬停写原因；「封单额浮点 0」写 `封板 0`（等 #498 合入前写 `0.00`），没有负号；上万亿写 `1.23万亿`；`27 连跌`。
 - `board-mark-worst` `#/board-mark` 的 `board-mark-worst`：港股、美股、空、八位期权代码都是「—」；`300750.SZ` 是「创业板 20cm」；*ST 长名、全角 ＊ST、前有空格都是 `ST`。
 - `market-pulse-worst` `#/market-pulse` 的 `market-pulse-worst`：「负数与零」那条没有 `-0`，大数 0 家是主文字色，主力净流入、平均涨跌写出来是 0 的不着色；「全涨」那条口径说明截断带省略号、两市成交额看得见；240px 那条五个大数折成两行，名字不一字一行。
-- `limit-up-timeline-worst` `#/limit-up-timeline` 的 `limit-up-timeline-worst`：「全都没有封板时刻」只写「4 只没有封板时刻，未上轴」、没有「暂无涨停」；240px 那条长题材 chip 截断、票数 `1` 看得见。`limit-up-timeline-10k` 点「画一万只」：一站最多 8 张卡，站底「+n 只」点开全部、再点「收起」。
+- `limit-up-timeline-worst` `#/limit-up-timeline` 的 `limit-up-timeline-worst`：「全都没有封板时刻」只写「4 只没有封板时刻，未上轴」、没有「暂无涨停」；240px 那条长题材 chip 截断、票数 `1` 看得见；宽屏那条 *ST 卡名字露到「*ST 示例退市整理控…」、`1.23万亿` 换到第二行靠右、没有重复的 `ST` 标记，「甲」卡第二行只有一个「—」。`limit-up-timeline-10k` 点「画一万只」：一站最多 8 张卡，站底「+n 只」点开全部、再点「收起」。
 - `sentiment-gauge-worst` `#/sentiment-gauge` 的 `sentiment-gauge-worst`：19.6 写 `20` 低迷、79.5 写 `80` 高潮；-12 写 `0`、150 写 `100`；NaN 写「—」；240px 那格今昨对比没有 `-0`，变化量 `0`、`0.00` 不着色。
 
 ## How to get to it (user POV)
