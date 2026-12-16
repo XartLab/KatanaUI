@@ -130,12 +130,16 @@ export function boardKindOf(code: string | null | undefined, name?: string | nul
   if (typeof code !== 'string') return null
   const digits = /(?<!\d)(\d{6})(?!\d)/.exec(code)?.[1]
   if (digits === undefined) return null
-  if (typeof name === 'string' && /^\s*[*＊]?ST/i.test(name)) return 'st'
+  if (isStName(name)) return 'st'
   if (/^30[012]/.test(digits)) return 'gem'
   if (/^68[89]/.test(digits)) return 'star'
   if (/^(920|[48])/.test(digits)) return 'bj'
   return 'main'
 }
+
+/** 名字是不是 ST 名：以 ST、*ST 或全角 ＊ST 开头（前面可有空格）。boardKindOf 与 LimitUpTimeline 的小卡共用（#501）。 */
+export const isStName = (name: string | null | undefined): boolean =>
+  typeof name === 'string' && /^\s*[*＊]?ST/i.test(name)
 
 /** 板块的值：板块名（BoardKind）照用，六位代码或 { code, name } 用 boardKindOf 判断；认不出、空是 null。DataGrid 的 board 列用。 */
 export type BoardInput = string | { code: string; name?: string | null } | null | undefined

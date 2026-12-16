@@ -109,6 +109,33 @@ describe('看得见的结果', () => {
     }
   })
 
+  test('LimitUpTimeline：宽屏卡片里 *ST 长名至少露出前缀后 4 个字，金额完整、不重复画 ST 徽记；缺题材不写第二个「—」', async () => {
+    await page.viewport(1200, 1200)
+    await mount(
+      <div style={{ width: 1000 }}>
+        <LimitUpTimeline items={TIMELINE_WORST} />
+      </div>,
+    )
+    const card = (code: string) =>
+      document.querySelector<HTMLElement>(`[data-slot="timeline-card"][data-code="${code}"]`)!
+    const st = card('600001')
+    const name = st.querySelector<HTMLElement>('.k-cntl-card-name')!
+    const em = Number.parseFloat(getComputedStyle(name).fontSize)
+    // 「*ST 」约 2.4em，加 4 个汉字 4em、省略号约 1em：名字可见宽度不少于 7em（12px 字是 84px）。
+    expect(name.getBoundingClientRect().width).toBeGreaterThanOrEqual(7 * em)
+    expect(name.title).toBe(TIMELINE_WORST[0]!.name)
+    expect(st.querySelector('[data-slot="board-mark"]')).toBeNull()
+    const amount = st.querySelector<HTMLElement>('.k-cntl-card-amount')!
+    expect(amount.textContent).toBe('1.23万亿')
+    expect(amount.scrollWidth).toBeLessThanOrEqual(amount.clientWidth)
+    expect(amount.getBoundingClientRect().right).toBeLessThanOrEqual(st.getBoundingClientRect().right)
+    // 没给题材：第二行只剩连板那一个「—」（悬停写「连板数取不到」），不再并排两个看不出各缺什么的破折号。
+    const second = card('600003').querySelectorAll('.k-cntl-card-line')[1]!
+    expect(second.textContent).toBe('—')
+    // 有题材的照旧写。
+    expect(card('600002').querySelector('.k-cntl-card-theme')!.textContent).toBe('示例题材')
+  })
+
   test('LimitUpTimeline：一万只 0.7 秒内渲染加排版完，放进 480px 的滚动框能滚到底；点「+n 只」展开那一站', async () => {
     await page.viewport(1200, 900)
     const data = timelineTenThousand()

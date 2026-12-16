@@ -2,6 +2,7 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { cn } from '../lib/cn.ts'
 import { ToggleGroup, ToggleGroupItem } from '../primitives/toggle-group.tsx'
+import { isStName } from './badge-model.ts'
 import { BoardMark } from './board-mark.tsx'
 import { formatCnAmount } from './format.ts'
 import { waterfallBucketOf } from './limit-up-waterfall-model.ts'
@@ -17,7 +18,6 @@ import {
   type TimelineItem,
   type TimelineOrder,
 } from './timeline-model.ts'
-import { DASH } from './value.ts'
 
 // 涨停时间线（#110，信息结构取自复盘吧看盘工作台的「涨停路线图」，样子是 Graphite 的）：蛇形时刻轴，按分钟聚合封板时刻成站点（时间胶囊 14:49），
 // 一行 perRow 站，奇数行左到右、偶数行右到左，行尾拐弯，箭头指向较新的时刻，行尾标「越来越早」；站点下挂小卡（名称、连板徽标、题材、成交额，20cm 等标板块）；
@@ -98,6 +98,16 @@ export const TIMELINE_STATION_MIN = 136
  * 一万只的时间线（每站几十只）照摆要画上万张卡、挂载几秒；收起后约两千张（250 站 × 8）。一站 8 张、每张约 44px，一行站点不高过一屏。
  */
 export const TIMELINE_STATION_CARDS = 8
+
+/**
+ * 小卡名字的保底宽度（em，#501）：长名至少露出「*ST 」前缀（约 2.4em）后 4 个汉字（4em）再加省略号（约 1em），共 7.5em；
+ * 名字本身更短就按它自己的估算宽度（汉字与全角 1em，其余 0.6em），短名不多占位。金额与板块标记放不下时整组换到下一行，不挤名字。
+ */
+export function cardNameMinEm(name: string): number {
+  let em = 0
+  for (const char of name) em += /[\u2e80-\u9fff\uf900-\ufaff\uff00-\uffef]/.test(char) ? 1 : 0.6
+  return Math.min(7.5, Math.round(em * 10) / 10)
+}
 
 /** 容器宽度能放几站：宽度除以每站最少宽度，夹在 1 与上限之间。纯函数。 */
 export const stationsFitting = (width: number, cap: number): number =>
@@ -305,14 +315,28 @@ export function LimitUpTimeline({
                           (item) => {
                             const body = (
                               <>
-                                <span className="k-cntl-card-line">
-                                  <b className="k-cntl-card-name">{item.name}</b>
-                                  {item.board ? <BoardMark kind={item.board} /> : null}
-                                  <span className="k-cntl-card-amount">{formatCnAmount(item.amount)}</span>
+                                <span className="k-cntl-card-line k-cntl-card-head">
+                                  <b
+                                    className="k-cntl-card-name"
+                                    title={item.name}
+                                    style={{ minWidth: `${cardNameMinEm(item.name)}em` }}
+                                  >
+                                    {item.name}
+                                  </b>
+                                  {/* 板块标记与金额一组：放不下时整组换到下一行靠右，不挤名字；名字已是 ST 名就不再画「ST」标记（#501）。 */}
+                                  <span className="k-cntl-card-figs">
+                                    {item.board && !(item.board === 'st' && isStName(item.name)) ? (
+                                      <BoardMark kind={item.board} />
+                                    ) : null}
+                                    <span className="k-cntl-card-amount">{formatCnAmount(item.amount)}</span>
+                                  </span>
                                 </span>
                                 <span className="k-cntl-card-line">
                                   <StreakBadge streak={item.streak} />
-                                  <span className="k-cntl-card-theme">{item.themes?.[0] ?? DASH}</span>
+                                  {/* 没给题材就不占位：旁边连板的「—」已经表示缺数，两个破折号看不出各缺什么（#501）。 */}
+                                  {item.themes?.[0] ? (
+                                    <span className="k-cntl-card-theme">{item.themes[0]}</span>
+                                  ) : null}
                                 </span>
                               </>
                             )

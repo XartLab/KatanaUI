@@ -268,8 +268,20 @@ button.k-cntl-card:focus-visible {
   gap: 4px;
   min-width: 0;
 }
+.k-cntl-card-head {
+  /* #501：名字有保底宽度（行内 min-width，见 cardNameMinEm），金额组放不下就换行。 */
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+.k-cntl-card-figs {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
 .k-cntl-card-name {
-  flex: 1;
+  flex: 1 1 0;
   min-width: 0;
   overflow: hidden;
   font-weight: 600;
