@@ -7,7 +7,7 @@ import { BreadthDial } from './breadth-dial.tsx'
 import { formatCnAmount } from './format.ts'
 import { cnLabelsZh, type PulseLabels } from './labels.ts'
 import { deltaText, signedChange } from './sentiment-levels.ts'
-import { DASH, readCnValue, type CnValue } from './value.ts'
+import { DASH, isWrittenZero, readCnValue, unsignedZero, writeCount, type CnValue } from './value.ts'
 
 // #434：表盘换成 BreadthDial：上涨、平盘、下跌三段铺满半圆（原来只画上涨一段），中间照旧是上涨占比。
 // 市场全景条（#110，信息结构取自复盘吧看盘工作台的首屏，样子是 Graphite 的）：一行横条，从左到右是上涨占比半圆表盘、五个大数（上涨 / 下跌 / 涨停 / 跌停 / 平盘）、
@@ -97,7 +97,7 @@ export type MarketPulseProps = {
   className?: string
 }
 
-const countText = (value: number | null) => (value === null ? DASH : value.toLocaleString('en-US'))
+const countText = (value: number | null) => (value === null ? DASH : writeCount(value))
 
 /** 上涨占比：上涨 /（上涨 + 下跌 + 平盘）；任何一个取不到、总数不是正数就是 null。纯函数。 */
 export function pulseShare(counts: MarketPulseCounts): number | null {
@@ -151,8 +151,8 @@ export function MarketPulse({
     name: string
     value: ReactNode
   }
-  const count = (value: number) => `${value.toLocaleString('en-US')}${labels.suffix.count}`
-  const amount = (value: number) => formatCnAmount(value)
+  const count = (value: number) => `${writeCount(value)}${labels.suffix.count}`
+  const amount = (value: number) => unsignedZero(formatCnAmount(value))
   const percentText = (value: number) => `${deltaText(value, 2)}%`
   const sign = (value: number): 'up' | 'down' | undefined => (value > 0 ? 'up' : value < 0 ? 'down' : undefined)
   const one = (
@@ -161,13 +161,15 @@ export function MarketPulse({
     tone?: (value: number) => 'up' | 'down' | undefined,
   ): Item => {
     const { value, reason } = readCnValue(readings[key])
+    // 写出来是 0 的（浮点 0、-0.004% 写成 0.00%）不带号、不着色：色与号都跟写出来的字走（#501）。
+    const written = value === null ? DASH : unsignedZero(format(value))
     return {
       key,
       unavailable: value === null,
-      tone: value === null ? undefined : tone?.(value),
+      tone: value === null || isWrittenZero(written) ? undefined : tone?.(value),
       title: value === null ? (reason ?? labels.unavailable) : undefined,
       name: labels.readings[key] ?? cnLabelsZh.pulse.readings[key] ?? key,
-      value: value === null ? DASH : format(value),
+      value: written,
     }
   }
   const yesterday = (['yesterdayLimitUp', 'yesterdayLimitDown', 'yesterdayBroken'] as const).map((key) =>
@@ -201,7 +203,7 @@ export function MarketPulse({
     },
     one('turnover', amount),
     one('turnoverForecast', amount),
-    one('mainNetInflow', (value) => formatCnAmount(value, { signed: true }), sign),
+    one('mainNetInflow', (value) => unsignedZero(formatCnAmount(value, { signed: true })), sign),
     ...(readings.avgChange !== undefined ? [one('avgChange', percentText, sign)] : []),
     ...(readings.medianChange !== undefined ? [one('medianChange', percentText, sign)] : []),
   ]
@@ -269,7 +271,8 @@ export function MarketPulse({
                 className="k-pulse-count"
                 data-slot="pulse-count"
                 data-key={key}
-                data-tone={value === null ? undefined : tone}
+                // 0 家（含 -0）不上涨跌色（#501）。
+                data-tone={value === null || (value === 0 && tone !== 'muted') ? undefined : tone}
                 title={value === null ? (reason ?? labels.unavailable) : undefined}
               >
                 <dt>{labels.counts[key]}</dt>
