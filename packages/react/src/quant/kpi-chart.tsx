@@ -53,6 +53,7 @@ import {
   type KpiScale,
   type KpiSeries,
 } from './kpi-chart-model.ts'
+import { ariaNumber } from '../lib/aria-number.ts'
 
 export type KpiChartProps = {
   /** Card title. */
@@ -262,8 +263,8 @@ export function KpiChart({
               role: 'slider',
               'aria-label': label,
               'aria-valuemin': 0,
-              'aria-valuemax': Math.max(0, count - 1),
-              'aria-valuenow': marked,
+              'aria-valuemax': ariaNumber(Math.max(0, count - 1)),
+              'aria-valuenow': ariaNumber(marked),
               'aria-valuetext': summary(marked),
               ...scrub.props,
               onPointerMove: (event: PointerEvent<HTMLDivElement>) => {

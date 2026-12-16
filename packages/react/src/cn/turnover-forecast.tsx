@@ -8,6 +8,7 @@ import { formatCnAmount } from './format.ts'
 import { cnLabelsZh, type TurnoverForecastLabels } from './labels.ts'
 import { turnoverComparison, turnoverForecast, type TurnoverForecastInput } from './turnover-forecast-model.ts'
 import { DASH } from './value.ts'
+import { ariaNumber } from '../lib/aria-number.ts'
 
 // 预测成交读数（#434）：两市成交额今天对昨天同一时刻，外推全天。功能取自复盘吧看盘工作台首屏（只看功能），口径与样子是我们的（见 turnover-forecast-model.ts）。
 // 一块读数：左边大数是今日已成交（万 / 亿 / 万亿，formatCnAmount），下面一行「较昨日同时刻 +12.3% · +1,234.56亿」（比昨天多涨色、少跌色）；
@@ -179,8 +180,8 @@ export function TurnoverForecast({
             tabIndex={0}
             aria-label={labels.history ?? cnLabelsZh.turnoverForecast.history}
             aria-valuemin={0}
-            aria-valuemax={points.length - 1}
-            aria-valuenow={index}
+            aria-valuemax={ariaNumber(points.length - 1)}
+            aria-valuenow={ariaNumber(index)}
             aria-valuetext={`${point.time} ${formatCnAmount(point.forecast)}`}
             onPointerDown={(e) => {
               if (e.button !== 0) return

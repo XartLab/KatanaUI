@@ -17,6 +17,7 @@
 import { useId, type ReactNode } from 'react'
 import { fillVar } from '../../lib/fill.ts'
 import type { SeverityExt } from '../../lib/severity.ts'
+import { ariaNumber } from '../../lib/aria-number.ts'
 
 /** @deprecated Use `SeverityExt` from the severity helpers; kept for one version. */
 export type MeterTone = 'accent' | 'ok' | 'warn' | 'danger' | 'off' | 'neutral'
@@ -113,8 +114,8 @@ export function Meter({
       role="meter"
       aria-labelledby={`${id}-l`}
       aria-valuemin={0}
-      aria-valuemax={max}
-      aria-valuenow={Math.min(max, Math.max(0, Number.isFinite(value) ? value : 0))}
+      aria-valuemax={ariaNumber(max)}
+      aria-valuenow={ariaNumber(Math.min(max, Math.max(0, Number.isFinite(value) ? value : 0)))}
       aria-valuetext={notes.length > 0 ? `${text} (${notes.join(', ')})` : text}
     >
       {display === 'gauge' ? (

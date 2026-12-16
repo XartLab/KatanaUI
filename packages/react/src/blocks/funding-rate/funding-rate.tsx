@@ -28,6 +28,7 @@ import {
   fundingSlots,
   rateTone,
 } from './funding-model.ts'
+import { ariaNumber } from '../../lib/aria-number.ts'
 
 export type { FundingBar } from './funding-model.ts'
 
@@ -213,8 +214,8 @@ export function FundingRate({
               ? {
                   role: 'slider',
                   'aria-valuemin': 0,
-                  'aria-valuemax': count - 1,
-                  'aria-valuenow': active ?? count - 1,
+                  'aria-valuemax': ariaNumber(count - 1),
+                  'aria-valuenow': ariaNumber(active ?? count - 1),
                   'aria-valuetext': `${tipTitle(active ?? count - 1) ?? ''} ${rateText(slots[active ?? count - 1]!.rate)}`,
                   ...scrub.props,
                 }

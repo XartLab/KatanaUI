@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react'
 import { cn } from '../lib/cn.ts'
 import { clampSplitRatio, snapSplitRatio, splitKeyRatio } from './splitter-model.ts'
+import { ariaNumber, setAriaNumber } from '../lib/aria-number.ts'
 
 // 分割线（#1901，原应用 workspace/WorkspaceCanvas 的 SplitBranch 里那条线）：role=separator，一条线分开它前后两个兄弟。
 // 键盘与 aria-value* 照 WAI-ARIA APG 的 Window Splitter 模式（2026-10-22 读自 w3.org/WAI/ARIA/apg/patterns/windowsplitter/）；
@@ -96,7 +97,7 @@ export function Splitter({
   const show = (value: number) => {
     const line = own.current
     if (!line) return
-    line.setAttribute('aria-valuenow', String(percent(value)))
+    setAriaNumber(line, 'aria-valuenow', percent(value))
     if (valueText) line.setAttribute('aria-valuetext', valueText(value))
     onPreview?.(value)
   }
@@ -141,9 +142,9 @@ export function Splitter({
       style={style}
       aria-label={label}
       aria-orientation={row ? 'vertical' : 'horizontal'}
-      aria-valuemin={percent(bound(0))}
-      aria-valuemax={percent(bound(1))}
-      aria-valuenow={percent(ratio)}
+      aria-valuemin={ariaNumber(percent(bound(0)))}
+      aria-valuemax={ariaNumber(percent(bound(1)))}
+      aria-valuenow={ariaNumber(percent(ratio))}
       aria-valuetext={valueText?.(ratio)}
       onPointerDown={(event) => {
         if (event.button !== 0) return

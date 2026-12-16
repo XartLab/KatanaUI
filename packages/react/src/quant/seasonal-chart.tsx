@@ -35,6 +35,7 @@ import {
   YEAR_DAYS,
   type SeasonalInputYear,
 } from './seasonal-model.ts'
+import { ariaNumber } from '../lib/aria-number.ts'
 
 export type SeasonalChartLabels = {
   /** Accessible name of the chart (it is a slider over the days when focused). */
@@ -279,9 +280,9 @@ export function SeasonalChart({
             role={ready ? 'slider' : undefined}
             tabIndex={ready ? 0 : undefined}
             aria-label={ready ? labels.chart : undefined}
-            aria-valuemin={ready ? 0 : undefined}
-            aria-valuemax={ready ? YEAR_DAYS - 1 : undefined}
-            aria-valuenow={ready ? (day ?? 0) : undefined}
+            aria-valuemin={ariaNumber(ready ? 0 : undefined)}
+            aria-valuemax={ariaNumber(ready ? YEAR_DAYS - 1 : undefined)}
+            aria-valuenow={ariaNumber(ready ? (day ?? 0) : undefined)}
             aria-valuetext={
               !ready || day === null
                 ? undefined

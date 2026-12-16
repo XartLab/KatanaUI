@@ -33,6 +33,7 @@ import {
   type SentimentMetric,
   type SentimentStage,
 } from './sentiment-model.ts'
+import { ariaNumber } from '../../lib/aria-number.ts'
 
 export type { SentimentDay, SentimentMetric, SentimentStage } from './sentiment-model.ts'
 
@@ -275,8 +276,8 @@ export function SentimentCycle({
           role="slider"
           aria-label={labels.trend}
           aria-valuemin={0}
-          aria-valuemax={last}
-          aria-valuenow={active ?? last}
+          aria-valuemax={ariaNumber(last)}
+          aria-valuenow={ariaNumber(active ?? last)}
           aria-valuetext={`${days[active ?? last]!.date} ${labels.score} ${scoreText(active ?? last)} ${stageName(active ?? last)}`}
           data-slot="sentiment-plot"
           {...scrub.props}

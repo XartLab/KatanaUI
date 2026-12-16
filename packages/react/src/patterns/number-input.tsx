@@ -3,6 +3,7 @@ import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { SCRUB_THRESHOLD_PX, nudged, scrubMode, scrubbed, typed, type ScrubMode } from './number-field-model.ts'
 import { evaluateInput, typedLive } from './number-expression.ts'
 import { isImeKey } from '../lib/ime.ts'
+import { ariaNumber } from '../lib/aria-number.ts'
 
 // 组件卡 Controls · 数字框。外观是卡上的皮肤（theme/number-input.css）。
 
@@ -197,9 +198,9 @@ export function NumberInput({
         aria-label={label}
         aria-invalid={invalid || badExpression ? true : undefined}
         disabled={disabled}
-        aria-valuenow={value}
-        aria-valuemin={min}
-        aria-valuemax={max}
+        aria-valuenow={ariaNumber(value)}
+        aria-valuemin={ariaNumber(min)}
+        aria-valuemax={ariaNumber(max)}
         aria-valuetext={autoShown ? autoText : unit ? `${value} ${unit}` : undefined}
         value={draft ?? (autoShown ? autoText : String(value))}
         onChange={(event) => {
