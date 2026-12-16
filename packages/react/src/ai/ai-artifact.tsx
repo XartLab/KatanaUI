@@ -119,6 +119,7 @@ export function AiArtifact({
                   // 一个共享元素在页签间滑：两个页签各自换色读成两个状态，不是一个选择在移动。
                   <motion.span
                     layoutId={`${id}-indicator`}
+                    layoutDependency={pane} // 只在换页签时滑；流式更新、容器改宽的重渲染直接落位（#503）
                     className="absolute inset-0 rounded-[var(--radius-inner)] bg-surface-1 shadow-sm"
                     transition={snappy}
                   />

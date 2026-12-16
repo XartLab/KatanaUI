@@ -395,6 +395,7 @@ const ToolPalette = ({ brush, colorIndex, labels, onSelectBrush, onSelectColor, 
                   aria-hidden="true"
                   className="absolute inset-0 rounded-[var(--radius-sm)] bg-surface-4 shadow-[0_0_0_1px_var(--line-200)]"
                   layoutId={brushIndicatorId}
+                  layoutDependency={brush} // 只在换工具时滑；换颜色、父级改宽的重渲染直接落位（#503）
                   transition={snappy}
                 />
               )}
