@@ -197,7 +197,11 @@ export function MarketPulse({
               {countText(item.value)}
             </span>
           ))}
-          {basis !== undefined && <small className="k-pulse-basis">{basis}</small>}
+          {basis !== undefined && (
+            <small className="k-pulse-basis" title={typeof basis === 'string' ? basis : undefined}>
+              {basis}
+            </small>
+          )}
         </>
       ),
     },

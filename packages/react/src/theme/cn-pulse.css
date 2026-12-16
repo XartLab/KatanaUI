@@ -116,8 +116,17 @@
 .k-pulse-read[data-tone='down'] b {
   color: var(--pnl-down);
 }
+/* 口径说明（basis）跟在昨日读数后面（#501）：最宽 16em，长了截断带省略号、悬停看全文，不把后面的成交额、主力净流入挤进「+n」；不跟读数一起加粗。 */
 .k-pulse-basis {
-  color: var(--ink-300);
+  display: inline-block;
+  max-width: 16em;
+  margin-left: var(--space-2);
+  overflow: hidden;
+  color: var(--k-content-secondary-foreground);
+  font-weight: 400;
+  text-overflow: ellipsis;
+  vertical-align: bottom;
+  white-space: nowrap;
 }
 .k-pulse-dist {
   display: flex;
@@ -144,8 +153,13 @@
   .k-pulse-dial {
     display: none;
   }
+  /* 五个大数放不下一行时折行（240px 窄栏两到三行），名字不一字一行（#501）。 */
   .k-pulse-counts {
-    gap: var(--space-3);
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-3);
+  }
+  .k-pulse-count dt {
+    white-space: nowrap;
   }
   .k-pulse-count dd {
     font-size: 20px;
