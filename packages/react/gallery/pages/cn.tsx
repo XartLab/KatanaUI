@@ -406,6 +406,29 @@ const PULSE_BINS = [
   { key: 'b10', label: '>10', count: 18, tone: 'up' },
 ] as const
 
+// 窄格子最坏情况（#512）：11 档全是三位数家数，「平」那档没取到；大数里跌停没取到。示例数据，不是行情。
+const PULSE_WORST_BINS = [
+  { key: 'w0', label: '<-10', count: 130, tone: 'down' },
+  { key: 'w1', label: '-10', count: 200, tone: 'down' },
+  { key: 'w2', label: '-7', count: 418, tone: 'down' },
+  { key: 'w3', label: '-5', count: 736, tone: 'down' },
+  { key: 'w4', label: '-3', count: 989, tone: 'down' },
+  { key: 'w5', label: '0', count: null, tone: 'muted' },
+  { key: 'w6', label: '0+', count: 997, tone: 'up' },
+  { key: 'w7', label: '3', count: 512, tone: 'up' },
+  { key: 'w8', label: '5', count: 308, tone: 'up' },
+  { key: 'w9', label: '7', count: 145, tone: 'up' },
+  { key: 'w10', label: '>10', count: 101, tone: 'up' },
+] as const
+const PULSE_TOTALS = { up: '涨', muted: '平', down: '跌' }
+const PULSE_WORST_COUNTS = {
+  rising: 2063,
+  falling: 2473,
+  limitUp: 101,
+  limitDown: { value: null, reason: '示例：跌停数还没给' },
+  flat: 0,
+}
+
 export function MarketPulseDemo() {
   return (
     <>
@@ -429,6 +452,27 @@ export function MarketPulseDemo() {
           basis="示例基准日"
           distribution={{ bins: PULSE_BINS }}
         />
+      </div>
+      <p className="gal-note">
+        窄格子最坏情况（#512）：210px 宽、11 档、家数三位数且有一档没有数。左边是默认柱区高
+        52px，柱顶家数奇偶档错开两行；右边是又高又窄的格子（210 × 460px），distHeight=&quot;fill&quot;
+        让分布柱吃掉剩余的高（最矮 36px），应用不用再盖样式：
+      </p>
+      <div
+        className="gal-wide"
+        data-testid="market-pulse-worst"
+        style={{ display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'flex-start' }}
+      >
+        <div style={{ width: 210 }}>
+          <MarketPulse counts={PULSE_WORST_COUNTS} distribution={{ bins: PULSE_WORST_BINS, totals: PULSE_TOTALS }} />
+        </div>
+        <div style={{ width: 210, height: 460 }}>
+          <MarketPulse
+            counts={PULSE_WORST_COUNTS}
+            distribution={{ bins: PULSE_WORST_BINS, totals: PULSE_TOTALS }}
+            distHeight="fill"
+          />
+        </div>
       </div>
     </>
   )

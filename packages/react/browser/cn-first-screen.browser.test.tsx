@@ -13,8 +13,9 @@ import {
   LimitUpSealChartDemo,
   TurnoverForecastDemo,
 } from '../gallery/pages/cn-first-screen.tsx'
-import { ThemeCardDemo } from '../gallery/pages/cn.tsx'
+import { MarketPulseDemo, ThemeCardDemo } from '../gallery/pages/cn.tsx'
 import { ThemeCard } from '../src/cn/theme-card.tsx'
+import { MarketPulse } from '../src/cn/market-pulse.tsx'
 import { mount } from './render.tsx'
 import { settled } from './settle.ts'
 
@@ -25,6 +26,8 @@ const items: Record<string, React.ReactNode> = {
   'theme-card': <ThemeCardDemo />,
   'turnover-forecast': <TurnoverForecastDemo />,
   'auction-tier-filter': <AuctionTierFilterDemo />,
+  // 含窄格子最坏情况（#512）：210px 默认柱区高、210 × 460 的 distHeight="fill"。
+  'market-pulse': <MarketPulseDemo />,
 }
 
 beforeAll(() => {
@@ -35,6 +38,33 @@ afterAll(() => {
 })
 
 describe('看得见的结果', () => {
+  test('MarketPulse distHeight 填满：柱区吃掉又高又窄格子的剩余高，比默认 52px 高；格子矮时不矮于 36px', async () => {
+    const bins = [130, 200, 418, 736, 989, null, 997, 512, 308, 145, 101].map((count, i) => ({
+      key: `b${i}`,
+      label: String(i),
+      count,
+      tone: (i < 5 ? 'down' : i === 5 ? 'muted' : 'up') as 'down' | 'muted' | 'up',
+    }))
+    const counts = { rising: 2063, falling: 2473, limitUp: 101, limitDown: 3, flat: 0 }
+    const plotHeight = async (height: number, distHeight?: 'fill') => {
+      await mount(
+        <div style={{ width: 210, height }}>
+          <MarketPulse counts={counts} distribution={{ bins }} distHeight={distHeight} />
+        </div>,
+      )
+      await new Promise((r) => setTimeout(r, 300))
+      return document.querySelector('[data-slot="pulse-distribution"] .k-dist-plot')!.getBoundingClientRect().height
+    }
+    expect(await plotHeight(460)).toBe(52)
+    const tall = await plotHeight(460, 'fill')
+    expect(tall).toBeGreaterThan(150)
+    // 全景条没有越出格子：分布柱的底在格子里。
+    const cell = document.querySelector('[data-slot="market-pulse"]')!.parentElement!.getBoundingClientRect()
+    const dist = document.querySelector('[data-slot="pulse-distribution"]')!.getBoundingClientRect()
+    expect(dist.bottom).toBeLessThanOrEqual(cell.bottom + 0.5)
+    expect(await plotHeight(120, 'fill')).toBeGreaterThanOrEqual(36)
+  })
+
   test('预测成交移出锁定点后能悬停，退出回看后放行 Escape', async () => {
     const series = ['10:00', '11:00', '14:00'].map((time) => ({ time, today: 1e11, forecast: 2e11 }))
     function Rolling() {

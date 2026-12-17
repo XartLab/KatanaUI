@@ -307,6 +307,13 @@ type MarketPulseProps = {
    */
   distribution?: Pick<DistributionBarsProps, 'bins' | 'totals' | 'formatCount' | 'empty'>;
   /**
+   * Height of the distribution's bar area in px (the same as DistributionBars' height); 52 by default. 'fill' lets the bars take the height
+   * MarketPulse leaves them (give MarketPulse a definite height), never under 36px; shorter than that, the chart drops parts by its height tier.
+   * 涨跌分布的柱区高（px，与 DistributionBars 的 height 同义）；默认 52。'fill' 让柱区填满 MarketPulse 留给它的高（MarketPulse 要有确定的高），
+   * 最矮 36px；外框再矮按图表契约的高度档让位（< 160 不画汇总行，< 50 只画柱）。
+   */
+  distHeight?: number | 'fill';
+  /**
    * Text pack; the Simplified Chinese default is used when omitted.
    * 文案；不传用简体中文默认。
    */
@@ -318,7 +325,7 @@ type MarketPulseProps = {
 export declare function pulseShare(counts: MarketPulseCounts): number | null;
 /** 半圆表盘的弧：从左端到占比对应的点，占比 0 到 1。纯函数。 */
 export declare function dialArc(share: number): string;
-export declare function MarketPulse({ counts, readings, share, basis, previous, distribution, labels, className }: MarketPulseProps): import("react").JSX.Element;
+export declare function MarketPulse({ counts, readings, share, basis, previous, distribution, distHeight, labels, className }: MarketPulseProps): import("react").JSX.Element;
 type BreadthKey = 'rising' | 'flat' | 'falling';
 /** 上涨、平盘、下跌家数；各自是数或 { value, reason }。 */
 type BreadthCounts = Record<BreadthKey, CnValue>;

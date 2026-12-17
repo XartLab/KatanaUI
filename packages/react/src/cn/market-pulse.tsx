@@ -12,6 +12,7 @@ import { DASH, readCnValue, type CnValue } from './value.ts'
 // #434：表盘换成 BreadthDial：上涨、平盘、下跌三段铺满半圆（原来只画上涨一段），中间照旧是上涨占比。
 // 市场全景条（#110，信息结构取自复盘吧看盘工作台的首屏，样子是 Graphite 的）：一行横条，从左到右是上涨占比半圆表盘、五个大数（上涨 / 下跌 / 涨停 / 跌停 / 平盘）、
 // 大数下面两行小字读数（涨停池、昨日口径、成交额与资金），最右嵌一块涨跌分布柱（DistributionBars）。高度不超过 3 行读数：小字读数最多两行，放不下的收进行尾「+n」（点开浮层看全部）；容器窄于 900px 时分布柱移到第二行最右，窄于 520px 时表盘收起。
+// 分布柱的柱区高（#512）：distHeight 默认 52；'fill' 时全景条改成网格排，分布柱那一格吃掉剩余的高（最矮 36px），应用不用再盖 height 样式。
 // 涨红跌绿沿用 data-updown，件里不写死颜色。取不到的数写「—」，原因放悬停，不写 0。文字走 labels（默认简体中文），不带数据源。
 
 export type MarketPulseCounts = {
@@ -89,6 +90,13 @@ export type MarketPulseProps = {
    */
   distribution?: Pick<DistributionBarsProps, 'bins' | 'totals' | 'formatCount' | 'empty'>
   /**
+   * Height of the distribution's bar area in px (the same as DistributionBars' height); 52 by default. 'fill' lets the bars take the height
+   * MarketPulse leaves them (give MarketPulse a definite height), never under 36px; shorter than that, the chart drops parts by its height tier.
+   * 涨跌分布的柱区高（px，与 DistributionBars 的 height 同义）；默认 52。'fill' 让柱区填满 MarketPulse 留给它的高（MarketPulse 要有确定的高），
+   * 最矮 36px；外框再矮按图表契约的高度档让位（< 160 不画汇总行，< 50 只画柱）。
+   */
+  distHeight?: number | 'fill'
+  /**
    * Text pack; the Simplified Chinese default is used when omitted.
    * 文案；不传用简体中文默认。
    */
@@ -136,6 +144,7 @@ export function MarketPulse({
   basis,
   previous,
   distribution,
+  distHeight = 52,
   labels = cnLabelsZh.pulse,
   className,
 }: MarketPulseProps) {
@@ -246,7 +255,13 @@ export function MarketPulse({
   const rest = items.filter((item) => hidden.includes(item.key))
 
   return (
-    <div className={cn('k-pulse', className)} data-slot="market-pulse" role="group" aria-label={labels.region}>
+    <div
+      className={cn('k-pulse', className)}
+      data-slot="market-pulse"
+      data-dist={distribution && distHeight === 'fill' ? 'fill' : undefined}
+      role="group"
+      aria-label={labels.region}
+    >
       <div className="k-pulse-dial" data-slot="pulse-dial" data-unavailable={ratio === null ? 'true' : undefined}>
         <BreadthDial
           counts={{ rising: counts.rising, flat: counts.flat, falling: counts.falling }}
@@ -316,7 +331,7 @@ export function MarketPulse({
       {distribution && (
         <div className="k-pulse-dist" data-slot="pulse-distribution">
           <p className="k-pulse-dist-title">{labels.distribution}</p>
-          <DistributionBars {...distribution} label={labels.distribution} height={52} />
+          <DistributionBars {...distribution} label={labels.distribution} height={distHeight} />
         </div>
       )}
     </div>
