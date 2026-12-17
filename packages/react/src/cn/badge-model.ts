@@ -46,7 +46,10 @@ export function streakText(
     return labels.promotion(promotedFrom, boards)
   }
   if (boards === 1) return labels.first
-  return days !== undefined && days > boards ? labels.daysBoards(days, boards) : labels.boards(boards)
+  // 天数不是有限数（NaN、Infinity）就当没给，不写「Infinity天3板」（#501）。
+  return days !== undefined && Number.isFinite(days) && days > boards
+    ? labels.daysBoards(days, boards)
+    : labels.boards(boards)
 }
 
 /** 排序值：板数为主，天数（没写就当等于板数）为次；取不到是 undefined（排在最后）。 */
@@ -119,17 +122,24 @@ export function limitStatusText(input: LimitStatusValue | null | undefined, labe
 /** 各板块的涨跌幅限制（%）：主板 10，ST 5，创业板与科创板 20，北交所 30。 */
 export const BOARD_LIMIT_PERCENT: Readonly<Record<BoardKind, number>> = { main: 10, st: 5, gem: 20, star: 20, bj: 30 }
 
-/** 从代码（与名称）判断板块：ST（名称以 ST 或 *ST 开头）优先；300 / 301 / 302 创业板，688 / 689 科创板，4 / 8 开头与 920 北交所，其余当主板。认不出（不是六位数字）返回 null。 */
+/**
+ * 从代码（与名称）判断板块：ST（名称以 ST、*ST 或全角 ＊ST 开头）优先；300 / 301 / 302 创业板，688 / 689 科创板，4 / 8 开头与 920 北交所，其余当主板。
+ * 认不出返回 null：代码里要有一段正好六位、前后不连着别的数字（八位的期权代码 10004568 不从中间截六位当主板，#501）。
+ */
 export function boardKindOf(code: string | null | undefined, name?: string | null): BoardKind | null {
   if (typeof code !== 'string') return null
-  const digits = /(\d{6})/.exec(code)?.[1]
+  const digits = /(?<!\d)(\d{6})(?!\d)/.exec(code)?.[1]
   if (digits === undefined) return null
-  if (typeof name === 'string' && /^\s*\*?ST/i.test(name)) return 'st'
+  if (isStName(name)) return 'st'
   if (/^30[012]/.test(digits)) return 'gem'
   if (/^68[89]/.test(digits)) return 'star'
   if (/^(920|[48])/.test(digits)) return 'bj'
   return 'main'
 }
+
+/** 名字是不是 ST 名：以 ST、*ST 或全角 ＊ST 开头（前面可有空格）。boardKindOf 与 LimitUpTimeline 的小卡共用（#501）。 */
+export const isStName = (name: string | null | undefined): boolean =>
+  typeof name === 'string' && /^\s*[*＊]?ST/i.test(name)
 
 /** 板块的值：板块名（BoardKind）照用，六位代码或 { code, name } 用 boardKindOf 判断；认不出、空是 null。DataGrid 的 board 列用。 */
 export type BoardInput = string | { code: string; name?: string | null } | null | undefined

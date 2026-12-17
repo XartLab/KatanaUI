@@ -124,6 +124,10 @@ export type TimelineLabels = {
   station: (time: string, count: number) => string
   /** 没有封板时刻的票数提示，例「3 只没有封板时刻」。 */
   noTime: (count: number) => string
+  /** 一站的票超过 8 张时，展开余下的按钮字，例「+32 只」；不给写「+32」（#501）。 */
+  moreCards?: (count: number) => string
+  /** 展开后收起的按钮字，例「收起」；不给写「−」。 */
+  lessCards?: string
   empty: string
   unavailable: string
 }
@@ -490,6 +494,8 @@ export const cnLabelsZh: CnLabels & Required<Pick<CnLabels, 'formulaPanel' | 'li
     towardsLater: '越来越晚',
     station: (time, count) => `${time}，${count} 只涨停`,
     noTime: (count) => `${count} 只没有封板时刻，未上轴`,
+    moreCards: (count) => `+${count} 只`,
+    lessCards: '收起',
     empty: '暂无涨停',
     unavailable: '暂无数据',
   },

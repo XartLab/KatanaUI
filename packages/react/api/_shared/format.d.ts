@@ -217,6 +217,10 @@ export type TimelineLabels = {
   station: (time: string, count: number) => string;
   /** 没有封板时刻的票数提示，例「3 只没有封板时刻」。 */
   noTime: (count: number) => string;
+  /** 一站的票超过 8 张时，展开余下的按钮字，例「+32 只」；不给写「+32」（#501）。 */
+  moreCards?: (count: number) => string;
+  /** 展开后收起的按钮字，例「收起」；不给写「−」。 */
+  lessCards?: string;
   empty: string;
   unavailable: string;
 };
@@ -533,7 +537,10 @@ export declare function normalizeLimitStatus(input: LimitStatusValue | null | un
 export declare function limitStatusText(input: LimitStatusValue | null | undefined, labels: LimitStatusLabels): string;
 /** 各板块的涨跌幅限制（%）：主板 10，ST 5，创业板与科创板 20，北交所 30。 */
 export declare const BOARD_LIMIT_PERCENT: Readonly<Record<BoardKind, number>>;
-/** 从代码（与名称）判断板块：ST（名称以 ST 或 *ST 开头）优先；300 / 301 / 302 创业板，688 / 689 科创板，4 / 8 开头与 920 北交所，其余当主板。认不出（不是六位数字）返回 null。 */
+/**
+ * 从代码（与名称）判断板块：ST（名称以 ST、*ST 或全角 ＊ST 开头）优先；300 / 301 / 302 创业板，688 / 689 科创板，4 / 8 开头与 920 北交所，其余当主板。
+ * 认不出返回 null：代码里要有一段正好六位、前后不连着别的数字（八位的期权代码 10004568 不从中间截六位当主板，#501）。
+ */
 export declare function boardKindOf(code: string | null | undefined, name?: string | null): BoardKind | null;
 /** 竞价开始 / 结束 / 起不可撤单（自 0 点起的分钟数）。 */
 export declare const AUCTION_FROM: number;

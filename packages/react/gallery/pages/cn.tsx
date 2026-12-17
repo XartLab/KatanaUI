@@ -25,6 +25,28 @@ import {
 } from '../../src/cn/index.ts'
 import { EmphasisProvider } from '../../src/index.ts'
 import { Cell, Row } from './parts.tsx'
+import {
+  FLOAT_ZERO,
+  FLOAT_ZERO_RATE,
+  PULSE_ALL_DOWN,
+  PULSE_ALL_FLAT,
+  PULSE_ALL_UP,
+  PULSE_LONG_BASIS,
+  PULSE_MISSING,
+  PULSE_NEGATIVE_READINGS,
+  PULSE_ZERO_COUNTS,
+  PULSE_ZERO_READINGS,
+  SENTIMENT_LONG_BASIS,
+  TIMELINE_ALL_UNTIMED,
+  TIMELINE_WORST,
+  WORST_BOARD_CODES,
+  WORST_SCORES,
+  WORST_STATUSES,
+  WORST_STREAKS,
+  timelineTenThousand,
+} from './cn-worst-3-data.ts'
+import { boardKindOf, deltaText } from '../../src/cn/index.ts'
+import { Button } from '../../src/index.ts'
 
 // A 股件包（#110）的文档页演示。所有数据都是示例（页上写明），不是行情。
 
@@ -173,6 +195,7 @@ export function StreakBadgeDemo() {
       </Row>
       <p className="gal-note">DataGrid 的列类型 streak（可按板数排序）：</p>
       <CnGrid testId="cn-grid-streak" />
+      <StreakBadgeWorst />
     </>
   )
 }
@@ -204,6 +227,7 @@ export function LimitStatusDemo() {
       </Row>
       <p className="gal-note">DataGrid 的列类型 limitStatus（可按状态排序）：</p>
       <CnGrid testId="cn-grid-status" />
+      <LimitStatusWorst />
     </>
   )
 }
@@ -247,6 +271,7 @@ export function BoardMarkDemo() {
         DataGrid 的列类型 board（值给代码或 {'{ code, name }'}，由代码判断板块；按涨跌幅限制排序）：
       </p>
       <BoardGrid />
+      <BoardMarkWorst />
     </>
   )
 }
@@ -430,6 +455,7 @@ export function MarketPulseDemo() {
           distribution={{ bins: PULSE_BINS }}
         />
       </div>
+      <MarketPulseWorst />
     </>
   )
 }
@@ -482,6 +508,7 @@ export function LimitUpTimelineDemo() {
       <div className="gal-wide" data-testid="limit-up-timeline" style={{ maxWidth: 1000 }}>
         <LimitUpTimeline items={TIMELINE_ITEMS} onSelect={() => {}} />
       </div>
+      <LimitUpTimelineWorst />
     </>
   )
 }
@@ -535,6 +562,223 @@ export function SentimentGaugeDemo() {
           />
         </EmphasisProvider>
       </div>
+      <SentimentGaugeWorst />
     </>
+  )
+}
+
+// —— 最坏情况（break-ui 第 3 批，#501）——
+// 六件各一块：喂 cn-worst-3-data.ts 里的数据，最后一格是 240px 窄栏。组件截图在 browser/cn-worst-3.browser.test.tsx。示例数据都是编的。
+
+function WorstGrid({ testId, note, children }: { testId: string; note: string; children: React.ReactNode }) {
+  return (
+    <>
+      <p className="gal-note">最坏情况 · {note}</p>
+      <div
+        data-testid={testId}
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))',
+          gap: 12,
+          width: '100%',
+        }}
+      >
+        {children}
+      </div>
+    </>
+  )
+}
+
+function WorstCell({ caption, width, children }: { caption: string; width?: number; children: React.ReactNode }) {
+  return (
+    <div style={{ display: 'grid', gap: 4, alignContent: 'start', minWidth: 0, width }}>
+      <span className="gal-cap" style={{ width: 'auto' }}>
+        {caption}
+      </span>
+      {children}
+    </div>
+  )
+}
+
+export function StreakBadgeWorst() {
+  return (
+    <WorstGrid
+      testId="streak-badge-worst"
+      note="取不到、0 板与 NaN、小数板数、27 板与 999 板、天数远多于板数、天数不是有限数。"
+    >
+      {WORST_STREAKS.map(([caption, streak, form]) => (
+        <WorstCell key={caption} caption={caption}>
+          <span>
+            <StreakBadge streak={streak} form={form} />
+          </span>
+        </WorstCell>
+      ))}
+    </WorstGrid>
+  )
+}
+
+export function LimitStatusWorst() {
+  return (
+    <WorstGrid
+      testId="limit-status-worst"
+      note="取不到、后端新加的状态名、封单额 0 / -0 / 浮点 0 / NaN / 上万亿、8 位小数、27 连跌。"
+    >
+      {WORST_STATUSES.map(([caption, status]) => (
+        <WorstCell key={caption} caption={caption}>
+          <span>
+            <LimitStatus status={status} />
+          </span>
+        </WorstCell>
+      ))}
+    </WorstGrid>
+  )
+}
+
+export function BoardMarkWorst() {
+  return (
+    <WorstGrid
+      testId="board-mark-worst"
+      note="代码交给 boardKindOf 判断：港股、美股、空、八位期权代码、带后缀、*ST 长名、全角星号；display=both。"
+    >
+      {WORST_BOARD_CODES.map(([caption, code, name]) => (
+        <WorstCell key={caption} caption={caption}>
+          <span style={{ display: 'flex', gap: 6, alignItems: 'center', minWidth: 0 }}>
+            <BoardMark kind={boardKindOf(code, name)} display="both" />
+            <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+              {name ?? code ?? '—'}
+            </span>
+          </span>
+        </WorstCell>
+      ))}
+    </WorstGrid>
+  )
+}
+
+export function MarketPulseWorst() {
+  return (
+    <>
+      <p className="gal-note">
+        最坏情况 · 负数与零（含 -0 与浮点 0）、全涨 / 全跌 / 全平、全部取不到、负的大数与 8 位小数、超长口径，最后是
+        240px 窄栏。
+      </p>
+      <div data-testid="market-pulse-worst" style={{ display: 'grid', gap: 12, width: '100%', maxWidth: 1180 }}>
+        <WorstCell caption="负数与零（-0、浮点 0、-0.004%）">
+          <MarketPulse counts={PULSE_ZERO_COUNTS} readings={PULSE_ZERO_READINGS} previous={PULSE_ZERO_COUNTS} />
+        </WorstCell>
+        <WorstCell caption="全涨">
+          <MarketPulse counts={PULSE_ALL_UP} readings={PULSE_NEGATIVE_READINGS} basis={PULSE_LONG_BASIS} />
+        </WorstCell>
+        <WorstCell caption="全跌">
+          <MarketPulse counts={PULSE_ALL_DOWN} />
+        </WorstCell>
+        <WorstCell caption="全平">
+          <MarketPulse counts={PULSE_ALL_FLAT} />
+        </WorstCell>
+        <WorstCell caption="全部取不到">
+          <MarketPulse counts={PULSE_MISSING} readings={{ avgChange: null, medianChange: Number.NaN }} />
+        </WorstCell>
+        <WorstCell caption="240px 窄栏" width={240}>
+          <MarketPulse counts={PULSE_ALL_DOWN} readings={PULSE_NEGATIVE_READINGS} basis={PULSE_LONG_BASIS} />
+        </WorstCell>
+      </div>
+    </>
+  )
+}
+
+function TimelineTenThousand() {
+  const [items, setItems] = useState<readonly TimelineItem[] | null>(null)
+  const [took, setTook] = useState<number | null>(null)
+  return (
+    <div data-testid="limit-up-timeline-10k" style={{ display: 'grid', gap: 6 }}>
+      <span>
+        <Button
+          size="sm"
+          onClick={() => {
+            const start = performance.now()
+            setItems(timelineTenThousand())
+            requestAnimationFrame(() => requestAnimationFrame(() => setTook(Math.round(performance.now() - start))))
+          }}
+        >
+          画一万只
+        </Button>
+        {took !== null && <span className="gal-note"> 从点下到画完 {took} ms</span>}
+      </span>
+      {items && (
+        <div style={{ maxHeight: 480, overflow: 'auto' }}>
+          <LimitUpTimeline items={items} />
+        </div>
+      )}
+    </div>
+  )
+}
+
+export function LimitUpTimelineWorst() {
+  return (
+    <>
+      <p className="gal-note">
+        最坏情况 · *ST 长名、时刻缺失与写错、成交额 0 / -0 / 上万亿、999 板；全都没有时刻、空列表、240px
+        窄栏；一万只点按钮再画。
+      </p>
+      <div data-testid="limit-up-timeline-worst" style={{ display: 'grid', gap: 12, width: '100%', maxWidth: 1000 }}>
+        <WorstCell caption="长名、缺时刻、极端金额">
+          <LimitUpTimeline items={TIMELINE_WORST} />
+        </WorstCell>
+        <WorstCell caption="全都没有封板时刻">
+          <LimitUpTimeline items={TIMELINE_ALL_UNTIMED} />
+        </WorstCell>
+        <WorstCell caption="空列表">
+          <LimitUpTimeline items={[]} />
+        </WorstCell>
+        <WorstCell caption="240px 窄栏" width={240}>
+          <LimitUpTimeline items={TIMELINE_WORST} />
+        </WorstCell>
+      </div>
+      <TimelineTenThousand />
+    </>
+  )
+}
+
+export function SentimentGaugeWorst() {
+  return (
+    <WorstGrid
+      testId="sentiment-gauge-worst"
+      note="分数 -0、浮点 0、越界、舍入到档边、NaN；超长口径；今昨对比里的 -0 与浮点 0；240px 窄栏。"
+    >
+      {WORST_SCORES.map(([caption, score]) => (
+        <WorstCell key={caption} caption={caption}>
+          <SentimentGauge score={score} />
+        </WorstCell>
+      ))}
+      <WorstCell caption="超长口径、-0 与浮点 0（240px）" width={240}>
+        <SentimentGauge
+          score={FLOAT_ZERO}
+          basis={SENTIMENT_LONG_BASIS}
+          today={{
+            limitUp: -0,
+            limitDown: 0,
+            sealRate: FLOAT_ZERO_RATE,
+            broken: { value: null, reason: '示例：停牌' },
+          }}
+          yesterday={{ limitUp: 0, limitDown: Number.NaN, sealRate: 0, broken: -0 }}
+          readouts={[
+            {
+              id: 'loss',
+              label: '大面',
+              value: 0,
+              unit: '家',
+              change: { value: FLOAT_ZERO, text: deltaText(FLOAT_ZERO) },
+            },
+            {
+              id: 'gain',
+              label: '大肉',
+              value: 999,
+              unit: '家',
+              change: { value: -0.004, text: deltaText(-0.004, 2) },
+            },
+            { id: 'height', label: '压力高度', value: 27, unit: '板', change: { value: -0, text: deltaText(-0) } },
+          ]}
+        />
+      </WorstCell>
+    </WorstGrid>
   )
 }

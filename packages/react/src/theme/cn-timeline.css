@@ -85,6 +85,8 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-1);
+  max-width: 100%;
+  min-width: 0;
 }
 .k-cntl-chip {
   height: 20px;
@@ -96,6 +98,20 @@
   cursor: pointer;
   font: var(--text-caption) var(--font-sans);
   white-space: nowrap;
+  /* 长题材名（#501）：按钮不宽过容器，名字截断带省略号，票数照写。 */
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  min-width: 0;
+}
+.k-cntl-chip-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.k-cntl-chip-count {
+  flex: none;
+  white-space: pre;
 }
 .k-cntl-chip:hover {
   background: var(--alpha-white-8);
@@ -138,6 +154,10 @@
   justify-content: flex-start;
 }
 .k-cntl-stations {
+  /* 一万只（#501）：屏外那一行的站点与小卡不排版、不绘制，滚到才画；高度按上次量到的占位，滚动条不跳。
+     放在站点列表上、不放在行上：content-visibility 带绘制包含，放在行上会把伸到下一行的拐弯竖线（.k-cntl-turn）裁掉。 */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 220px;
   display: grid;
   grid-template-columns: repeat(var(--tl-cols), minmax(0, 1fr));
   gap: 0;
@@ -191,6 +211,26 @@
   background: var(--tl-color);
   box-shadow: 0 0 0 2px var(--bg-200);
 }
+.k-cntl-more {
+  align-self: center;
+  height: 20px;
+  margin: 4px auto 0;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--k-actionable-background);
+  color: var(--k-content-secondary-foreground);
+  cursor: pointer;
+  font: var(--text-caption) var(--font-sans);
+  white-space: nowrap;
+}
+.k-cntl-more:hover {
+  background: var(--k-actionable-background-hover);
+}
+.k-cntl-more:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+}
 .k-cntl-cards {
   display: flex;
   flex-direction: column;
@@ -229,8 +269,20 @@ button.k-cntl-card:focus-visible {
   gap: 4px;
   min-width: 0;
 }
+.k-cntl-card-head {
+  /* #501：名字有保底宽度（行内 min-width，见 cardNameMinEm），金额组放不下就换行。 */
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+.k-cntl-card-figs {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
 .k-cntl-card-name {
-  flex: 1;
+  flex: 1 1 0;
   min-width: 0;
   overflow: hidden;
   font-weight: 600;

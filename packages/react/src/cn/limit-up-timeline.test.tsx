@@ -103,11 +103,14 @@ describe('LimitUpTimeline', () => {
     expect(out).toContain('>最早在前<')
     expect(out).toContain('<b>1站 1只</b>')
     expect(out).toContain('<b>2站 3只</b>')
-    expect(out).toContain('>题材一 3<')
+    // #501：名字与票数分两段（长名只截名字），整句在 title 里。
+    expect(out).toContain(
+      'title="题材一 3"><span class="k-cntl-chip-name">题材一</span><span class="k-cntl-chip-count"> 3</span>',
+    )
     expect(out).toContain('aria-pressed="true">全部<')
     const filtered = html({ theme: '题材三' })
     expect(filtered.match(/data-slot="timeline-station"/g)).toHaveLength(2)
-    expect(filtered).toContain('aria-pressed="true">题材三 2<')
+    expect(filtered).toContain('aria-pressed="true" title="题材三 2">')
   })
 
   it('没有时刻的票不上轴，只报数；没有票写空态', () => {
