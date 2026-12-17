@@ -8,6 +8,7 @@ import { IntradaySeriesUsage } from '../gallery/usage/IntradaySeriesUsage.tsx'
 import { MatrixHeatUsage } from '../gallery/usage/MatrixHeatUsage.tsx'
 import { PercentileBandUsage } from '../gallery/usage/PercentileBandUsage.tsx'
 import { DistributionBars, type DistributionBin } from '../src/quant/index.ts'
+import { DIST_WORST_BINS } from '../gallery/pages/quant.tsx'
 import { mount } from './render.tsx'
 import { settled } from './settle.ts'
 
@@ -28,8 +29,17 @@ const NARROW_BINS: DistributionBin[] = [
 
 const items: Record<string, React.ReactNode> = {
   'distribution-bars': (
-    <div style={{ width: 300 }}>
-      <DistributionBars bins={NARROW_BINS} label="示例涨跌幅分布（窄）" />
+    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'flex-start' }}>
+      <div style={{ width: 300 }}>
+        <DistributionBars bins={NARROW_BINS} label="示例涨跌幅分布（窄）" />
+      </div>
+      {/* 窄容器最坏情况（#512）：210px 错开两行、120px 柱顶不写家数。 */}
+      <div style={{ width: 210 }}>
+        <DistributionBars bins={DIST_WORST_BINS} label="最坏情况 210" totals={{ up: '涨', muted: '平', down: '跌' }} />
+      </div>
+      <div style={{ width: 120 }}>
+        <DistributionBars bins={DIST_WORST_BINS} label="最坏情况 120" totals={{ up: '涨', muted: '平', down: '跌' }} />
+      </div>
     </div>
   ),
   'intraday-series': <IntradaySeriesUsage />,
@@ -43,6 +53,79 @@ beforeAll(() => {
 })
 afterAll(() => {
   delete document.documentElement.dataset.updown
+})
+
+// #512：探用户真看到的——210px 里 11 档三位数家数，任意两个家数的字框都不叠、不探出件外、不压在柱上。
+// 120px 柱顶不写家数，每列的悬停与读屏都有「档名 家数」，柱区不再给家数留行。
+describe('窄柱下的家数（#512）', () => {
+  const boxes = (root: Element) =>
+    [...root.querySelectorAll<HTMLElement>('[data-slot="distribution-bin"] .k-dist-count')].map((node) =>
+      node.firstChild ? rangeBox(node) : node.getBoundingClientRect(),
+    )
+  // 量字本身（不含错开用的 padding）：Range 包住文字节点。
+  const rangeBox = (node: HTMLElement) => {
+    const range = document.createRange()
+    range.selectNodeContents(node)
+    return range.getBoundingClientRect()
+  }
+  const overlap = (a: DOMRect, b: DOMRect) =>
+    a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom
+
+  test('210px：错开两行，家数两两不叠、不出件外', async () => {
+    await page.viewport(960, 600)
+    await mount(
+      <div style={{ width: 210 }}>
+        <DistributionBars bins={DIST_WORST_BINS} label="最坏情况 210" />
+      </div>,
+    )
+    await new Promise((r) => setTimeout(r, 400))
+    const root = document.querySelector<HTMLElement>('[data-slot="distribution-bars"]')!
+    expect(root.dataset.countLayout).toBe('stagger')
+    const outer = root.getBoundingClientRect()
+    const texts = boxes(root)
+    expect(texts).toHaveLength(11)
+    for (const [i, a] of texts.entries()) {
+      expect(a.width).toBeGreaterThan(0)
+      expect(a.left).toBeGreaterThanOrEqual(outer.left - 0.5)
+      expect(a.right).toBeLessThanOrEqual(outer.right + 0.5)
+      for (const b of texts.slice(i + 1)) expect(overlap(a, b)).toBe(false)
+    }
+    // 家数不压在任何一根柱上（错开时家数比列宽，会伸到邻档上方）；近行家数在本档柱顶之上、离它不远于一行字。柱仍从同一条基线起。
+    const cols = [...root.querySelectorAll<HTMLElement>('[data-slot="distribution-bin"]')]
+    const bars = cols.map((col) => col.querySelector('.k-dist-fill')!.getBoundingClientRect())
+    const bottoms = new Set(bars.map((bar) => Math.round(bar.bottom)))
+    const inset = (r: DOMRect) => new DOMRect(r.x + 0.5, r.y + 0.5, Math.max(0, r.width - 1), Math.max(0, r.height - 1))
+    for (const [index, text] of texts.entries()) {
+      for (const bar of bars) if (bar.height > 1) expect(overlap(inset(text), bar)).toBe(false)
+      if (index % 2 === 0 && bars[index]!.height > 1) {
+        expect(text.bottom).toBeLessThanOrEqual(bars[index]!.top + 0.5)
+        expect(bars[index]!.top - text.bottom).toBeLessThan(40)
+      }
+    }
+    expect(bottoms.size).toBe(1)
+  })
+
+  test('120px：柱顶不写家数，悬停与读屏写「档名 家数」，柱占满柱区', async () => {
+    await page.viewport(960, 600)
+    await mount(
+      <div style={{ width: 120 }}>
+        <DistributionBars bins={DIST_WORST_BINS} label="最坏情况 120" />
+      </div>,
+    )
+    await new Promise((r) => setTimeout(r, 400))
+    const root = document.querySelector<HTMLElement>('[data-slot="distribution-bars"]')!
+    expect(root.dataset.countLayout).toBe('title')
+    expect(root.querySelector('[data-slot="distribution-bin"] .k-dist-count')).toBeNull()
+    const first = root.querySelector<HTMLElement>('[data-slot="distribution-bin"]')!
+    expect(first.title).toBe('跌停 130')
+    expect(first.querySelector('.k-dist-sr')!.textContent).toBe('跌停 130')
+    const idle = root.querySelector<HTMLElement>('[data-slot="distribution-bin"][data-key="w5"]')!
+    expect(idle.title).toBe('平 —')
+    // 最高那档（997）的柱顶贴着柱区顶：家数那一行不再占高。
+    const plot = root.querySelector('.k-dist-plot')!.getBoundingClientRect()
+    const top = root.querySelector('[data-key="w6"] .k-dist-fill')!.getBoundingClientRect()
+    expect(Math.abs(top.top - plot.top)).toBeLessThan(1.5)
+  })
 })
 
 for (const theme of ['graphite', 'console'] as const) {

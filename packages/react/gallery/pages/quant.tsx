@@ -1823,6 +1823,22 @@ export const DIST_BINS = [
   { key: 'd10', label: '涨停', count: 62, tone: 'up' },
 ] as const
 
+// 窄容器最坏情况（#512）：KATANAview A 股看板 210px 的格子、11 档、家数全是三位数（相邻两档原来连成「130200」）；
+// 另带一档没有数（停牌、没取到）。示例家数，不是行情。
+export const DIST_WORST_BINS = [
+  { key: 'w0', label: '跌停', count: 130, tone: 'down' },
+  { key: 'w1', label: '<-7%', count: 200, tone: 'down' },
+  { key: 'w2', label: '-7~-5', count: 418, tone: 'down' },
+  { key: 'w3', label: '-5~-3', count: 736, tone: 'down' },
+  { key: 'w4', label: '-3~-1', count: 989, tone: 'down' },
+  { key: 'w5', label: '平', count: null, tone: 'muted' },
+  { key: 'w6', label: '1~3', count: 997, tone: 'up' },
+  { key: 'w7', label: '3~5', count: 512, tone: 'up' },
+  { key: 'w8', label: '5~7', count: 308, tone: 'up' },
+  { key: 'w9', label: '>7%', count: 145, tone: 'up' },
+  { key: 'w10', label: '涨停', count: 101, tone: 'up' },
+] as const
+
 export function DistributionBarsDemo() {
   return (
     <>
@@ -1847,6 +1863,27 @@ export function DistributionBarsDemo() {
           })}
           label="示例涨跌幅分布（上下叠）"
         />
+      </div>
+      <p className="gal-note">
+        窄容器最坏情况：11
+        档、家数三位数、一档没有数。柱顶家数按实测列宽分三档——每列放得下就一行；隔一列放得下就奇偶档错开上下两行
+        （210px）；再窄柱顶不写，悬停某列或读屏读「档名 家数」（120px），汇总行照旧：
+      </p>
+      <div className="gal-wide" data-testid="dist-worst" style={{ display: 'flex', flexWrap: 'wrap', gap: 16 }}>
+        <div style={{ width: 210 }}>
+          <DistributionBars
+            bins={DIST_WORST_BINS}
+            label="示例涨跌幅分布（210px）"
+            totals={{ up: '涨', muted: '平', down: '跌' }}
+          />
+        </div>
+        <div style={{ width: 120 }}>
+          <DistributionBars
+            bins={DIST_WORST_BINS}
+            label="示例涨跌幅分布（120px）"
+            totals={{ up: '涨', muted: '平', down: '跌' }}
+          />
+        </div>
       </div>
       <p className="gal-note">没有数据显示空态：</p>
       <div className="gal-wide" data-testid="dist-empty" style={{ maxWidth: 560 }}>

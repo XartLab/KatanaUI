@@ -8,8 +8,13 @@ import {
   distributionBarHeight,
   distributionFill,
   distributionTotals,
+  distributionCountLayout,
+  nextDistributionCountLayout,
+  staggerLifts,
+  binCountTitle,
   type DistributionBin,
 } from './distribution-bars.tsx'
+import { labelSpans } from '../lib/room.ts'
 
 // #109：分档分布柱。9 档（跌停…涨停），柱顶家数、底部汇总；档名与汇总的名字由调用方传。
 const BINS: DistributionBin[] = [
@@ -111,5 +116,71 @@ describe('DistributionBars', () => {
     )
     // 悬停整根柱也能看到完整名。
     expect(html).toContain('data-key="l" data-tone="down" title="Down 1 to 3%"')
+  })
+
+  // #512：窄柱下的家数。11 档、列间 4px；三位数家数在 caption 字号下实测约 20px（「1,180」约 29px）。
+  it('家数按实测列宽分三档：放得下一行、隔一列放得下错开两行、再窄柱顶不写', () => {
+    // 560px：列宽约 47px，一行。
+    expect(distributionCountLayout(560, 11, 29)).toBe('row')
+    // 210px：列宽约 15.5px，三位数放不进一列；错开后同一行隔一列（两头贴边），放得下。
+    expect(distributionCountLayout(210, 11, 20)).toBe('stagger')
+    // 120px：列宽约 7px，隔一列也放不下。
+    expect(distributionCountLayout(120, 11, 20)).toBe('title')
+    // 没量到（服务端、第一帧）当一行，跟服务端渲染一致。
+    expect(distributionCountLayout(0, 11, 20)).toBe('row')
+    expect(distributionCountLayout(210, 11, 0)).toBe('row')
+  })
+
+  it('换档不抖：往窄走照实算，往宽回要多空出 8px', () => {
+    // 210px、11 档时一行的阈值是列宽 + 列间空 − 2 ≈ 17.45px。
+    expect(distributionCountLayout(210, 11, 17)).toBe('row')
+    expect(distributionCountLayout(210, 11, 18)).toBe('stagger')
+    // 从 row 往窄走：一个 px 都不迁就。
+    expect(nextDistributionCountLayout('row', 210, 11, 18)).toBe('stagger')
+    // 从 stagger 往宽回：17px 刚好放得下，但加 8px 余量放不下，留在 stagger；家数在 999 与 1,000 之间来回也不翻。
+    expect(nextDistributionCountLayout('stagger', 210, 11, 17)).toBe('stagger')
+    expect(nextDistributionCountLayout('stagger', 210, 11, 9)).toBe('row')
+    // 同理 title → stagger。
+    expect(distributionCountLayout(150, 11, 20)).toBe('stagger')
+    expect(nextDistributionCountLayout('title', 150, 11, 20)).toBe('title')
+    // 一下子宽了很多：一行带余量也放得下就直接回一行；只够不带余量的一行，先停在错开。
+    expect(nextDistributionCountLayout('title', 400, 11, 20)).toBe('row')
+    expect(nextDistributionCountLayout('title', 300, 11, 20)).toBe('stagger')
+    // 静止时等于直接算。
+    for (const width of [120, 150, 210, 300, 560]) {
+      const exact = distributionCountLayout(width, 11, 20)
+      expect(nextDistributionCountLayout(exact, width, 11, 20)).toBe(exact)
+    }
+  })
+
+  it('错开两行：家数不压在别档的柱上，远行家数高过它横跨的近行家数', () => {
+    // 5 档、每列 20px、列间 4px、家数宽 30px：每个家数横跨本列和左右各 3px。柱满高 64px，一行字是 0.25。
+    const spans = labelSpans({ width: 116, columns: 5, gap: 4, label: 30, rows: 2 })
+    // 两头贴边：第一档从 0 起，最后一档到 116 止。
+    expect(spans[0]!.labelStart).toBe(0)
+    expect(spans[4]!.labelEnd).toBe(116)
+    const lifts = staggerLifts([0.2, 0.5, 1, 0.1, 0], spans, 64)
+    // 近行：第 0 档贴边、伸进第 1 档 → 取 0.5；第 2 档最高 → 1；第 4 档伸进第 3 档 → 0.1。
+    expect(lifts[0]).toBe(0.5)
+    expect(lifts[2]).toBe(1)
+    expect(lifts[4]).toBe(0.1)
+    // 远行：第 1、3 档都横跨第 2 档的近行家数（抬升 1）→ 1。
+    expect(lifts[1]).toBe(1)
+    expect(lifts[3]).toBe(1)
+    // 本档最高、邻档矮：远行家数贴本档柱顶高出一行（0.9 − 0.25）。
+    const solo = staggerLifts([0, 0.9, 0], labelSpans({ width: 68, columns: 3, gap: 4, label: 22, rows: 2 }), 64)
+    expect(solo[1]).toBeCloseTo(0.65)
+  })
+
+  it('柱顶不写家数时，悬停与读屏写「档名 家数」', () => {
+    expect(
+      binCountTitle({ key: 'a', label: '跌停', count: 1234, tone: 'down' }, (n) => n.toLocaleString('en-US')),
+    ).toBe('跌停 1,234')
+    expect(binCountTitle({ key: 'a', label: '平', count: null, tone: 'muted' }, String)).toBe('平 —')
+    expect(binCountTitle({ key: 'a', label: <b>x</b>, count: 3, tone: 'up' }, String)).toBe('3')
+    // 服务端渲染（量不到宽）照一行画，家数在柱顶，悬停只写档名。
+    const html = renderToStaticMarkup(<DistributionBars bins={BINS} label="d" />)
+    expect(html).toContain('data-count-layout="row"')
+    expect(html).not.toContain('k-dist-sr')
   })
 })

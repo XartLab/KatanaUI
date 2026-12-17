@@ -5,12 +5,15 @@
 // 图是 HTML 柱不是 SVG：柱顶的家数是文字，要跟柱一起按列对齐。
 // 图表契约（#281，接入 2 #289）：三种状态盖在柱区上（chart-state；加载与出错时档名照写、柱不画）；height='fill' 时外框定高，按 use-chart-tier 分三档：
 // < 160 不画汇总行，< 50 只画柱（不写家数与档名）。柱只有一种色调的意思（涨跌平），没有可开关的类别，不用图例；柱顶已写家数，不另加提示框。
-import { useRef, type CSSProperties, type ReactNode } from 'react'
+// 窄柱下的家数（#512）：按实测列宽与最宽家数的实测宽分三档（distributionCountLayout）——放得下一行照旧；隔一列放得下就奇偶档错开上下两行
+// （家数那一行 16 → 32px，柱满高相应减，柱仍从同一条基线起，家数照旧跟柱顶走）；再窄柱顶不写，每列的悬停与读屏名写「档名 家数」，汇总行照旧。
+import { useLayoutEffect, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { fillVar } from '../lib/fill.ts'
 import { cn } from '../lib/cn.ts'
+import { labelSpans, labelsFit, type LabelSpan } from '../lib/room.ts'
 import { ChartState } from '../lib/chart/chart-kit/chart-state.tsx'
 import { chartStatus, type ChartStatusProps } from '../lib/chart/chart-kit/chart-status.ts'
-import { chartTierParts, useChartTier, useElementHeight } from '../lib/chart/chart-kit/use-chart-tier.ts'
+import { chartTierParts, useChartTier, useElementSize } from '../lib/chart/chart-kit/use-chart-tier.ts'
 import type { GaugeTone } from '../quotes/gauge-bar.tsx'
 
 export type DistributionTone = GaugeTone
@@ -84,6 +87,88 @@ export type DistributionBarsProps = Omit<ChartStatusProps, 'emptyText'> & {
 }
 
 const COUNT_ROW = 16
+/** 柱区里列与列之间的空（px），跟样式 .k-dist-plot 的 gap 一致。 */
+const COLUMN_GAP = 4
+/** 同一行相邻两个家数之间至少留的空（px）：再近就读成一个数（#512 的「130200」）。 */
+const COUNT_SPACE = 2
+/**
+ * 窄档换回宽档要多出的宽（px），防抖（#512）。两种防抖二选一，这里用滞回，不用「按最宽可能的数位占位」：
+ * 后者要拿全部家数之和的位数去占位（任何一档都可能装下全部），A 股五千多只时三位数的家数也被当成「5,xxx」，
+ * 210px 的格子里本来错开两行放得下，却被打到不写家数那一档。滞回只看眼前最宽的那个家数：往窄档走照实算，一个 px 都不迁就；
+ * 往宽档回要多空出 8px（等宽数字在 caption 字号下一位约 7px，再加取整），所以家数在 999 与 1,000 之间来回、或外框拖到阈值附近，都不会来回换。
+ */
+const COUNT_LAYOUT_HYSTERESIS = 8
+
+/**
+ * 柱顶家数怎么摆（#512）：row 一行（每列放得下最宽的家数）；stagger 奇偶档错开上下两行（隔一列放得下）；
+ * title 柱顶不写，每列的悬停与读屏名写「档名 家数」。
+ */
+export type DistributionCountLayout = 'row' | 'stagger' | 'title'
+
+const COUNT_LAYOUT_RANK: Record<DistributionCountLayout, number> = { title: 0, stagger: 1, row: 2 }
+
+/**
+ * 柱区宽 width、columns 列、最宽的家数宽 label（都是 px）时家数怎么摆。纯函数。
+ * 还没量到（宽或标签宽不是正数）当 row，跟服务端渲染一致，免得第一帧闪一下别的档。
+ */
+export function distributionCountLayout(width: number, columns: number, label: number): DistributionCountLayout {
+  if (!(width > 0) || !(label > 0) || columns < 1) return 'row'
+  const fit = (rows: 1 | 2) => labelsFit({ width, columns, gap: COLUMN_GAP, label, rows, space: COUNT_SPACE })
+  if (fit(1)) return 'row'
+  if (fit(2)) return 'stagger'
+  return 'title'
+}
+
+/**
+ * 在上一档 previous 的基础上换到哪一档：往窄档走照 distributionCountLayout；往宽档回要按标签宽多加 COUNT_LAYOUT_HYSTERESIS 再判一次，够不着就留在原档。纯函数。
+ * 静止时（previous 与眼前算出的一致）结果等于 distributionCountLayout。
+ */
+export function nextDistributionCountLayout(
+  previous: DistributionCountLayout,
+  width: number,
+  columns: number,
+  label: number,
+): DistributionCountLayout {
+  const exact = distributionCountLayout(width, columns, label)
+  if (COUNT_LAYOUT_RANK[exact] <= COUNT_LAYOUT_RANK[previous]) return exact
+  // 还没量到时 exact 是 row（见上），不迁就：直接回 row。
+  if (!(width > 0) || !(label > 0)) return exact
+  const padded = distributionCountLayout(width, columns, label + COUNT_LAYOUT_HYSTERESIS)
+  return COUNT_LAYOUT_RANK[padded] > COUNT_LAYOUT_RANK[previous] ? padded : previous
+}
+
+/**
+ * 错开两行时各档家数的抬升（#512），跟 --fill 同一单位（占柱满高 room 的比例）：样式按 (1 − 抬升) × 柱满高往下平移家数那一格。
+ * 错开时家数比列宽，横向会伸到左右两档的柱上，所以不能只贴本档柱顶：
+ * - 近行（偶数档）家数的底贴在它横跨到的那几根柱里最高的柱顶：抬升 = 那几档 fill 的最大值。不压在别档的柱上。
+ * - 远行（奇数档）家数的底贴在它横跨到的近行家数的顶上、并且不低于它横跨到的柱顶减一行字：
+ *   抬升 = max(那几个近行家数的抬升, 那几档 fill − 一行字高 / 柱满高)。所以柱高差正好一行字时也不跟邻档撞上。
+ * 家数那一行 32px，最高的柱顶离柱区顶 32px，近行家数最高到 16px、远行到 0，不会顶出柱区。spans 来自 labelSpans（rows = 2）。纯函数。
+ */
+export function staggerLifts(fills: readonly number[], spans: readonly LabelSpan[], room: number): number[] {
+  // 横向重叠要过半个 px 才算，贴边不算。
+  const cross = (start: number, end: number, from: number, to: number) => start < to - 0.5 && from < end - 0.5
+  const under = (span: LabelSpan) =>
+    spans.flatMap((col, k) =>
+      cross(span.labelStart, span.labelEnd, col.columnStart, col.columnEnd) ? [fills[k] ?? 0] : [],
+    )
+  const line = room > 0 ? COUNT_ROW / room : 0
+  const near = spans.map((span, index) => (index % 2 === 0 ? Math.max(fills[index] ?? 0, ...under(span)) : 0))
+  return spans.map((span, index) => {
+    if (index % 2 === 0) return near[index]!
+    const below = spans.flatMap((other, j) =>
+      j % 2 === 0 && cross(span.labelStart, span.labelEnd, other.labelStart, other.labelEnd) ? [near[j]!] : [],
+    )
+    return Math.max((fills[index] ?? 0) - line, ...under(span).map((fill) => fill - line), ...below)
+  })
+}
+
+/** 一档在悬停与读屏里的整句：「档名 家数」，没有数写「—」。纯函数。 */
+export function binCountTitle(bin: DistributionBin, formatCount: (count: number) => string): string {
+  const count = bin.count === null ? '—' : formatCount(bin.count)
+  const name = binTitle(bin)
+  return name === undefined ? count : `${name} ${count}`
+}
 const TOTAL_ORDER = ['up', 'muted', 'down'] as const
 
 const RANGE_SEPARATOR = /^(.+?[~～–—至])(.+)$/
@@ -161,6 +246,12 @@ const defaultFormat = (count: number) => count.toLocaleString('en-US')
 /** 填满外框、还没量到柱区高度时先用的高度。 */
 const FALLBACK_FILL_HEIGHT = 96
 
+// 服务端渲染没有 layout effect，React 会报警；浏览器里要在绘制前定好家数的摆法，免得第一帧先画一行再错开。
+const useIsomorphicLayoutEffect = typeof document === 'undefined' ? useEffect : useLayoutEffect
+
+/** 家数那一行的高：一行 16px，错开两行 32px，不写 0。 */
+const COUNT_ROWS: Record<DistributionCountLayout, number> = { row: COUNT_ROW, stagger: 2 * COUNT_ROW, title: 0 }
+
 export function DistributionBars({
   bins,
   label,
@@ -176,11 +267,22 @@ export function DistributionBars({
 }: DistributionBarsProps) {
   const root = useRef<HTMLDivElement>(null)
   const plotRef = useRef<HTMLDivElement>(null)
+  const probeRef = useRef<HTMLSpanElement>(null)
   const fill = height === 'fill'
   const measuredTier = useChartTier(root)
   const tier = fill ? measuredTier : 'full'
   const parts = chartTierParts(tier)
-  const measured = useElementHeight(plotRef)
+  const plotSize = useElementSize(plotRef)
+  // 量最宽的那个家数（按写出来的字数挑，同样长取数大的），量的是真字体下的宽，formatCount 加了单位也算得对。
+  const widest = bins.reduce<string>((best, bin) => {
+    const text = bin.count === null ? '' : formatCount(bin.count)
+    return text.length > best.length ? text : best
+  }, '')
+  const labelWidth = useElementSize(probeRef).width
+  const [countLayout, setCountLayout] = useState<DistributionCountLayout>('row')
+  useIsomorphicLayoutEffect(() => {
+    setCountLayout((previous) => nextDistributionCountLayout(previous, plotSize.width, bins.length, labelWidth))
+  }, [plotSize.width, bins.length, labelWidth])
   const filled = bins.filter((bin) => bin.count !== null)
   const state = chartStatus({ error, loading }, !(filled.length === 0)).state
   // 老用法（没给 loading / error、空文字不是字符串）没有数据时照旧只写一行空文字。
@@ -197,13 +299,26 @@ export function DistributionBars({
       </div>
     )
   }
-  // minimal 档没有家数那一行，柱占满柱区。
-  const countRow = parts.axes ? COUNT_ROW : 0
-  const plotHeight = fill ? (measured > 0 ? measured : FALLBACK_FILL_HEIGHT) : height
+  // minimal 档没有家数那一行，柱占满柱区；title 摆法柱顶不写家数，也不留那一行。
+  const showCounts = parts.axes && countLayout !== 'title'
+  const countRow = parts.axes ? COUNT_ROWS[countLayout] : 0
+  const plotHeight = fill ? (plotSize.height > 0 ? plotSize.height : FALLBACK_FILL_HEIGHT) : height
   const max = filled.length === 0 ? 0 : Math.max(...filled.map((bin) => bin.count!))
   const sums = distributionTotals(bins)
   const ready = state === null
   const room = Math.max(1, plotHeight - countRow)
+  const last = bins.length - 1
+  const fills = bins.map((bin) =>
+    bin.count === null || bin.count <= 0 || max <= 0 ? 0 : Math.max(1, Math.round((bin.count / max) * room)) / room,
+  )
+  const staggered = countLayout === 'stagger' && parts.axes
+  const lifts = staggered
+    ? staggerLifts(
+        fills,
+        labelSpans({ width: plotSize.width, columns: bins.length, gap: COLUMN_GAP, label: labelWidth, rows: 2 }),
+        room,
+      )
+    : []
   return (
     <div
       ref={root}
@@ -212,6 +327,7 @@ export function DistributionBars({
       data-empty={state === 'empty' ? 'true' : undefined}
       data-tier={tier}
       data-fill={fill ? '' : undefined}
+      data-count-layout={parts.axes ? countLayout : undefined}
       role="group"
       aria-label={label}
       aria-busy={loading || undefined}
@@ -221,25 +337,40 @@ export function DistributionBars({
         className="k-dist-plot"
         style={{ ...(fill ? {} : { height }), '--k-dist-h': `${room}px` } as CSSProperties}
       >
+        {/* 量最宽家数用的影子：不占格、不可见、读屏跳过。 */}
+        <span ref={probeRef} className="k-dist-count k-dist-probe" aria-hidden="true">
+          {widest}
+        </span>
         {ready &&
-          bins.map((bin) => (
-            <div
-              key={bin.key}
-              className="k-dist-col"
-              data-slot="distribution-bin"
-              data-key={bin.key}
-              data-tone={bin.tone}
-              title={binTitle(bin)}
-              style={fillVar(
-                bin.count === null || bin.count <= 0 || max <= 0
-                  ? 0
-                  : Math.max(1, Math.round((bin.count / max) * room)) / room,
-              )}
-            >
-              {parts.axes && <span className="k-dist-count">{bin.count === null ? '—' : formatCount(bin.count)}</span>}
-              <i className="k-dist-fill" />
-            </div>
-          ))}
+          bins.map((bin, index) => {
+            const far = staggered && index % 2 === 1
+            // title 摆法：悬停与读屏都写「档名 家数」；另外两种家数就在柱顶，悬停照旧只写档名。
+            const spoken = parts.axes && countLayout === 'title' ? binCountTitle(bin, formatCount) : undefined
+            return (
+              <div
+                key={bin.key}
+                className="k-dist-col"
+                data-slot="distribution-bin"
+                data-key={bin.key}
+                data-tone={bin.tone}
+                title={spoken ?? binTitle(bin)}
+                style={{
+                  ...fillVar(fills[index]!),
+                  ...(staggered
+                    ? ({ '--lift': Math.round((lifts[index] ?? fills[index]!) * 10000) / 10000 } as CSSProperties)
+                    : {}),
+                }}
+                data-row={staggered ? (far ? 'far' : 'near') : undefined}
+                data-edge={index === 0 ? 'start' : index === last ? 'end' : undefined}
+              >
+                {showCounts && (
+                  <span className="k-dist-count">{bin.count === null ? '—' : formatCount(bin.count)}</span>
+                )}
+                {spoken !== undefined && <span className="k-dist-sr">{spoken}</span>}
+                <i className="k-dist-fill" />
+              </div>
+            )
+          })}
         <ChartState
           tier={tier}
           {...{
