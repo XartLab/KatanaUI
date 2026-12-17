@@ -179,20 +179,35 @@ describe('DistributionBars', () => {
       [0.2, 0.8, 0, 0.9, 0.3],
       labelSpans({ width: 116, columns: 5, gap: 4, label: 30, rows: 2 }),
       64,
-      10,
+      [30, 30, 10, 30, 30],
     )
     expect(tall[2]).toEqual({ lift: 0, row: 'near' })
     const withoutQuiet = staggerLifts(
       [0.2, 0.8, 0.01, 0.9, 0.3],
       labelSpans({ width: 116, columns: 5, gap: 4, label: 30, rows: 2 }),
       64,
-      10,
+      [30, 30, 10, 30, 30],
     )
     expect(tall[1]!.lift).toBeLessThanOrEqual(withoutQuiet[1]!.lift)
     // 两边的家数都贴着基线、横向伸到「—」头上：挪到左边那个字的顶上（字底 76.8px → 抬升 0.3）。
-    const low = staggerLifts([0.05, 0, 0.05], labelSpans({ width: 68, columns: 3, gap: 4, label: 30, rows: 2 }), 64, 10)
+    const low = staggerLifts(
+      [0.05, 0, 0.05],
+      labelSpans({ width: 68, columns: 3, gap: 4, label: 30, rows: 2 }),
+      64,
+      [30, 10, 30],
+    )
     expect(low[1]!.row).toBe('near')
     expect(low[1]!.lift).toBeCloseTo(0.3)
+  })
+
+  it('错开两行：横向覆盖按各档自己的实测宽算（#513 审查：「1万家」比「9999」字少却更宽）', () => {
+    // 3 档、每列 20px、两边的字 20px：中间那档（远行）的字只有 10px 宽时碰不到左右两档的字，贴本档柱顶高一行；32px 宽时伸到两边，要高过它们。
+    const spans = labelSpans({ width: 68, columns: 3, gap: 4, label: 32, rows: 2 })
+    const fills = [0.9, 0.2, 0.9]
+    const narrow = staggerLifts(fills, spans, 64, [20, 10, 20])
+    const wide = staggerLifts(fills, spans, 64, [20, 32, 20])
+    expect(narrow[1]!.lift).toBeCloseTo(0.2 - 0.25)
+    expect(wide[1]!.lift).toBeCloseTo(0.9)
   })
 
   it('柱顶不写家数时，悬停与读屏写「档名 家数」', () => {

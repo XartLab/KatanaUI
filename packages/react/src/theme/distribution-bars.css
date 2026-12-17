@@ -50,16 +50,18 @@
   translate: 0 calc((1 - var(--fill, 0)) * var(--k-dist-h, 0px));
   transition: translate var(--dur-snappy) var(--ease-snappy);
 }
-/* 量最宽家数的影子（#512）：跟家数同字体，不占格、不可见。 */
+/* 量家数宽的影子（#512，#513 审查）：每种写法一行、各按自己的字宽，跟家数同字体，不占格、不可见。 */
 .k-dist-probe {
   position: absolute;
   top: 0;
   left: 0;
-  height: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 16px;
+  white-space: nowrap;
   visibility: hidden;
   pointer-events: none;
-  translate: none;
-  transition: none;
 }
 /* 错开两行（#512）：家数那一行 32px，偶数档（near）一行、奇数档（far）高一行；跟柱顶走的平移（#251）照旧。
    两头那两档的家数比列宽，贴着外框排（第一档左对齐、最后一档右对齐），不探出件外；room.ts 的 labelsFit 按同样的排法算放不放得下。 */

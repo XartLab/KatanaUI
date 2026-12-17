@@ -7,7 +7,7 @@
 // < 160 不画汇总行，< 50 只画柱（不写家数与档名）。柱只有一种色调的意思（涨跌平），没有可开关的类别，不用图例；柱顶已写家数，不另加提示框。
 // 窄柱下的家数（#512）：按实测列宽与最宽家数的实测宽分三档（distributionCountLayout）——放得下一行照旧；隔一列放得下就奇偶档错开上下两行
 // （家数那一行 16 → 32px；定高时件整体高 16px、柱满高不减，height='fill' 时从柱区里扣、扣完不到 36px 就不写家数；柱仍从同一条基线起，家数照旧跟柱顶走）；再窄柱顶不写，每列的悬停与读屏名写「档名 家数」，汇总行照旧。
-import { useLayoutEffect, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useLayoutEffect, useEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react'
 import { fillVar } from '../lib/fill.ts'
 import { cn } from '../lib/cn.ts'
 import { labelSpans, labelsFit, type LabelSpan } from '../lib/room.ts'
@@ -146,68 +146,67 @@ export type StaggerSlot = { lift: number; row: 'near' | 'far' }
  * - 有柱的偶数档（近行）：字底贴在它横跨到的那几根柱里最高的柱顶，抬升 = 那几档 fill 的最大值。不压在别档的柱上。
  * - 有柱的奇数档（远行）：字底贴在它横跨到的近行家数的顶上、并且不低于它横跨到的柱顶减一行字：
  *   抬升 = max(那几个近行家数的抬升, 那几档 fill − 一行字高 / 柱满高)。所以柱高差正好一行字时也不跟邻档撞上。
- * - 没有柱的档（quiet：取不到写「—」、家数 0）不管奇偶都排近行、贴基线：字窄（quietWidth，一般不到一列宽），按它自己的宽摆；
+ * - 没有柱的档（quiet：取不到写「—」、家数 0）不管奇偶都排近行、贴基线，按它自己的宽摆；
  *   只有真跟已摆好的家数相撞时才往上挪到撞到的那个字的顶上，挪到不撞为止。它不参与别档的抬升，不会把邻档顶高。
+ * 横向覆盖按各档自己写出来的实测宽 widths 算（#513 审查：「1万家」与「9999」这类字数与宽度不一致的写法）；没给的档按 spans 里的标签宽。
  * 最高的柱顶离柱区顶 32px，近行家数最高到 16px、远行到 0，不会顶出柱区。spans 来自 labelSpans（rows = 2）。纯函数。
  */
 export function staggerLifts(
   fills: readonly number[],
   spans: readonly LabelSpan[],
   room: number,
-  quietWidth = 0,
+  widths: readonly number[] = [],
 ): StaggerSlot[] {
-  // 横向重叠要过半个 px 才算，贴边不算。
+  // 字压柱：横向重叠要过半个 px 才算，贴边不算。
   const cross = (start: number, end: number, from: number, to: number) => start < to - 0.5 && from < end - 0.5
+  // 字挨字：横向离得不到 COUNT_SPACE 也算挨上（同一高度的「9999」「1万家」贴在一起会读成一个数）。
+  const near2 = (start: number, end: number, from: number, to: number) =>
+    start < to + COUNT_SPACE && from < end + COUNT_SPACE
   const under = (start: number, end: number) =>
     spans.flatMap((col, k) => (cross(start, end, col.columnStart, col.columnEnd) ? [fills[k] ?? 0] : []))
   const R = room > 0 ? room : 1
   const line = COUNT_ROW / R
   const quiet = (index: number) => (fills[index] ?? 0) <= 0
-  const near = spans.map((span, index) =>
-    index % 2 === 0 && !quiet(index) ? Math.max(fills[index] ?? 0, ...under(span.labelStart, span.labelEnd)) : 0,
+  // 每档的字横向占哪一段：两头的档跟样式一样贴外框（第一档左对齐、最后一档右对齐），中间的居中。
+  const boxes = spans.map((span, index) => {
+    const width = widths[index] ?? span.labelEnd - span.labelStart
+    const start =
+      index === 0 && spans.length > 1
+        ? span.columnStart
+        : index === spans.length - 1 && spans.length > 1
+          ? span.columnEnd - width
+          : (span.columnStart + span.columnEnd) / 2 - width / 2
+    return { start, end: start + width }
+  })
+  const near = boxes.map((box, index) =>
+    index % 2 === 0 && !quiet(index) ? Math.max(fills[index] ?? 0, ...under(box.start, box.end)) : 0,
   )
-  const slots: (StaggerSlot | undefined)[] = spans.map((span, index) => {
+  const slots: (StaggerSlot | undefined)[] = boxes.map((box, index) => {
     if (quiet(index)) return undefined
     if (index % 2 === 0) return { lift: near[index]!, row: 'near' }
-    const below = spans.flatMap((other, j) =>
-      j % 2 === 0 && !quiet(j) && cross(span.labelStart, span.labelEnd, other.labelStart, other.labelEnd)
-        ? [near[j]!]
-        : [],
+    const below = boxes.flatMap((other, j) =>
+      j % 2 === 0 && !quiet(j) && near2(box.start, box.end, other.start, other.end) ? [near[j]!] : [],
     )
-    const lift = Math.max(
-      (fills[index] ?? 0) - line,
-      ...under(span.labelStart, span.labelEnd).map((f) => f - line),
-      ...below,
-    )
+    const lift = Math.max((fills[index] ?? 0) - line, ...under(box.start, box.end).map((f) => f - line), ...below)
     return { lift, row: 'far' }
   })
   // 字的横向位置与字底（柱区坐标，自上往下，px）：近行底 = 32 + (1 − 抬升) × R，远行底 = 16 + (1 − 抬升) × R。
   const placed: { start: number; end: number; bottom: number }[] = []
   for (const [index, slot] of slots.entries()) {
     if (!slot) continue
-    const span = spans[index]!
     placed.push({
-      start: span.labelStart,
-      end: span.labelEnd,
+      ...boxes[index]!,
       bottom: (slot.row === 'near' ? 2 * COUNT_ROW : COUNT_ROW) + (1 - slot.lift) * R,
     })
   }
-  for (const [index, span] of spans.entries()) {
+  for (const [index, box] of boxes.entries()) {
     if (!quiet(index)) continue
-    const width = Math.min(quietWidth, span.columnEnd - span.columnStart + COLUMN_GAP)
-    // 两头的档跟样式一样贴外框（第一档左对齐、最后一档右对齐），中间的居中。
-    const start =
-      index === 0
-        ? span.columnStart
-        : index === spans.length - 1
-          ? span.columnEnd - width
-          : (span.columnStart + span.columnEnd) / 2 - width / 2
-    const end = start + width
+    const { start, end } = box
     let bottom = Math.min(2 * COUNT_ROW + R, ...under(start, end).map((f) => 2 * COUNT_ROW + (1 - f) * R))
     for (let round = 0; round <= placed.length; round += 1) {
       const hit = placed.find(
         (other) =>
-          cross(start, end, other.start, other.end) &&
+          near2(start, end, other.start, other.end) &&
           bottom - COUNT_ROW < other.bottom &&
           other.bottom - COUNT_ROW < bottom,
       )
@@ -307,6 +306,33 @@ const FALLBACK_FILL_HEIGHT = 96
 // 服务端渲染没有 layout effect，React 会报警；浏览器里要在绘制前定好家数的摆法，免得第一帧先画一行再错开。
 const useIsomorphicLayoutEffect = typeof document === 'undefined' ? useEffect : useLayoutEffect
 
+/**
+ * 量影子里每种写法的宽（px），随 ResizeObserver 更新（字体载入后会变）；没有 ResizeObserver（服务端、单测）时是空表。
+ * key 是全部写法拼起来的串，写法变了重新量。按值比较，宽都没变不重渲染。
+ */
+function useTextWidths(ref: RefObject<HTMLElement | null>, key: string): Record<string, number> {
+  const [widths, setWidths] = useState<Record<string, number>>({})
+  useIsomorphicLayoutEffect(() => {
+    const node = ref.current
+    if (!node || typeof ResizeObserver === 'undefined') return
+    const read = () => {
+      const next: Record<string, number> = {}
+      for (const child of node.children)
+        next[(child as HTMLElement).dataset.text ?? ''] = child.getBoundingClientRect().width
+      setWidths((previous) => {
+        const keys = Object.keys(next)
+        const same = keys.length === Object.keys(previous).length && keys.every((text) => previous[text] === next[text])
+        return same ? previous : next
+      })
+    }
+    read()
+    const observer = new ResizeObserver(read)
+    for (const child of node.children) observer.observe(child)
+    return () => observer.disconnect()
+  }, [ref, key])
+  return widths
+}
+
 /** 家数那一行的高：一行 16px，错开两行 32px，不写 0。 */
 const COUNT_ROWS: Record<DistributionCountLayout, number> = { row: COUNT_ROW, stagger: 2 * COUNT_ROW, title: 0 }
 /** height='fill' 时错开两行后柱满高的下限（px）：再矮柱子之间分不出高低，让位成柱顶不写家数。 */
@@ -333,16 +359,13 @@ export function DistributionBars({
   const tier = fill ? measuredTier : 'full'
   const parts = chartTierParts(tier)
   const plotSize = useElementSize(plotRef)
-  // 量最宽的那个家数（按写出来的字数挑，同样长取数大的），量的是真字体下的宽，formatCount 加了单位也算得对。
-  const widest = bins.reduce<string>((best, bin) => {
-    const text = bin.count === null ? '' : formatCount(bin.count)
-    return text.length > best.length ? text : best
-  }, '')
-  const labelWidth = useElementSize(probeRef).width
-  // 没有柱的档写的字（「—」或 0 的写法）：错开时按它自己的宽摆，贴基线（见 staggerLifts）。
-  const quietText = formatCount(0).length > 1 ? formatCount(0) : '—'
-  const quietRef = useRef<HTMLSpanElement>(null)
-  const quietWidth = useElementSize(quietRef).width
+  // 各档写出来的字（取不到写「—」）逐个在真字体下量宽（#513 审查）：formatCount 写出「1万家」这类非等宽的字时，字数多的不一定更宽，
+  // 所以不按字数挑一个去量，而是每种不同的写法都量，分档取最大值，错开时各档按自己的宽摆。
+  const countTexts = bins.map((bin) => (bin.count === null ? '—' : formatCount(bin.count)))
+  const distinctTexts = [...new Set(countTexts)]
+  const textWidths = useTextWidths(probeRef, distinctTexts.join('\u0000'))
+  const widths = countTexts.map((text) => textWidths[text] ?? 0)
+  const labelWidth = widths.length === 0 ? 0 : Math.max(...widths)
   const [countLayout, setCountLayout] = useState<DistributionCountLayout>('row')
   useIsomorphicLayoutEffect(() => {
     setCountLayout((previous) => nextDistributionCountLayout(previous, plotSize.width, bins.length, labelWidth))
@@ -389,7 +412,7 @@ export function DistributionBars({
         fills,
         labelSpans({ width: plotSize.width, columns: bins.length, gap: COLUMN_GAP, label: labelWidth, rows: 2 }),
         room,
-        quietWidth,
+        widths,
       )
     : []
   return (
@@ -410,12 +433,13 @@ export function DistributionBars({
         className="k-dist-plot"
         style={{ ...(fill ? {} : { height: plotHeight }), '--k-dist-h': `${room}px` } as CSSProperties}
       >
-        {/* 量最宽家数用的影子：不占格、不可见、读屏跳过。 */}
-        <span ref={probeRef} className="k-dist-count k-dist-probe" aria-hidden="true">
-          {widest}
-        </span>
-        <span ref={quietRef} className="k-dist-count k-dist-probe" aria-hidden="true">
-          {quietText}
+        {/* 量家数宽用的影子：每种写法一个，不占格、不可见、读屏跳过。 */}
+        <span ref={probeRef} className="k-dist-probe" aria-hidden="true">
+          {distinctTexts.map((text) => (
+            <span key={text} data-text={text}>
+              {text}
+            </span>
+          ))}
         </span>
         {ready &&
           bins.map((bin, index) => {

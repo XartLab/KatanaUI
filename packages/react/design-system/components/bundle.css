@@ -34915,14 +34915,16 @@ th.k-xrates-head[scope="row"] {
 }
 
 .k-dist-probe {
+  white-space: nowrap;
   visibility: hidden;
   pointer-events: none;
-  height: auto;
-  transition: none;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 16px;
+  display: flex;
   position: absolute;
   top: 0;
   left: 0;
-  translate: none;
 }
 
 .k-dist[data-count-layout="stagger"] .k-dist-count {

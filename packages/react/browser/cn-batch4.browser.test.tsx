@@ -112,6 +112,39 @@ describe('窄柱下的家数（#512）', () => {
     expect(Math.abs(texts[idle]!.bottom - [...bottoms][0]!)).toBeLessThan(2)
   })
 
+  // 审查 P2（#513）：formatCount 写出非等宽的字（「1万家」）时，字数多的（「9999」）不一定更宽。最宽家数要按实测宽挑，
+  // 否则在一段宽度里低估家数宽，留在一行或错开，相邻家数又挨上。逐个宽度扫，任何一个宽度都不许叠字、挨字、出件外。
+  test('「9999」与「1万家」混排：按实测宽分档，各宽度都不叠字', async () => {
+    await page.viewport(960, 600)
+    const format = (n: number) => (n >= 10000 ? `${Math.round(n / 10000)}万家` : String(n))
+    const bins: DistributionBin[] = Array.from({ length: 11 }, (_, i) => ({
+      key: `m${i}`,
+      label: String(i),
+      // 只有一档写「9999」（字数最多），其余都是「1万家」（字少却更宽）。
+      count: i === 5 ? 9999 : 10000,
+      tone: i < 5 ? 'down' : i === 5 ? 'muted' : 'up',
+    }))
+    for (let width = 160; width <= 520; width += 4) {
+      await mount(
+        <div style={{ width }}>
+          <DistributionBars bins={bins} label="混排" formatCount={format} />
+        </div>,
+      )
+      await new Promise((r) => setTimeout(r, 60))
+      const root = document.querySelector<HTMLElement>('[data-slot="distribution-bars"]')!
+      const outer = root.getBoundingClientRect()
+      const texts = boxes(root)
+      for (const [i, a] of texts.entries()) {
+        expect(a.left, `${width}px`).toBeGreaterThanOrEqual(outer.left - 1.5)
+        expect(a.right, `${width}px`).toBeLessThanOrEqual(outer.right + 1.5)
+        // 不叠，同一高度的两个家数之间还要留出 1.5px 以上（贴在一起会读成「99991万家」）。
+        const padded = new DOMRect(a.x - 1.5, a.y, a.width + 3, a.height)
+        for (const b of texts.slice(i + 1))
+          expect(overlap(padded, b), `${width}px ${root.dataset.countLayout}`).toBe(false)
+      }
+    }
+  })
+
   test('120px：柱顶不写家数，悬停与读屏写「档名 家数」，柱占满柱区', async () => {
     await page.viewport(960, 600)
     await mount(
