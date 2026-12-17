@@ -6,7 +6,7 @@
 // 图表契约（#281，接入 2 #289）：三种状态盖在柱区上（chart-state；加载与出错时档名照写、柱不画）；height='fill' 时外框定高，按 use-chart-tier 分三档：
 // < 160 不画汇总行，< 50 只画柱（不写家数与档名）。柱只有一种色调的意思（涨跌平），没有可开关的类别，不用图例；柱顶已写家数，不另加提示框。
 // 窄柱下的家数（#512）：按实测列宽与最宽家数的实测宽分三档（distributionCountLayout）——放得下一行照旧；隔一列放得下就奇偶档错开上下两行
-// （家数那一行 16 → 32px，柱满高相应减，柱仍从同一条基线起，家数照旧跟柱顶走）；再窄柱顶不写，每列的悬停与读屏名写「档名 家数」，汇总行照旧。
+// （家数那一行 16 → 32px；定高时件整体高 16px、柱满高不减，height='fill' 时从柱区里扣、扣完不到 36px 就不写家数；柱仍从同一条基线起，家数照旧跟柱顶走）；再窄柱顶不写，每列的悬停与读屏名写「档名 家数」，汇总行照旧。
 import { useLayoutEffect, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { fillVar } from '../lib/fill.ts'
 import { cn } from '../lib/cn.ts'
@@ -137,30 +137,88 @@ export function nextDistributionCountLayout(
   return COUNT_LAYOUT_RANK[padded] > COUNT_LAYOUT_RANK[previous] ? padded : previous
 }
 
+/** 错开两行时一档家数的位置：抬升（跟 --fill 同一单位）与它排在近行还是远行。 */
+export type StaggerSlot = { lift: number; row: 'near' | 'far' }
+
 /**
- * 错开两行时各档家数的抬升（#512），跟 --fill 同一单位（占柱满高 room 的比例）：样式按 (1 − 抬升) × 柱满高往下平移家数那一格。
- * 错开时家数比列宽，横向会伸到左右两档的柱上，所以不能只贴本档柱顶：
- * - 近行（偶数档）家数的底贴在它横跨到的那几根柱里最高的柱顶：抬升 = 那几档 fill 的最大值。不压在别档的柱上。
- * - 远行（奇数档）家数的底贴在它横跨到的近行家数的顶上、并且不低于它横跨到的柱顶减一行字：
+ * 错开两行时各档家数的位置（#512）。抬升跟 --fill 同一单位（占柱满高 room 的比例）：样式按 (1 − 抬升) × 柱满高往下平移家数那一格；
+ * 家数那一行 32px，近行的字在下半格、远行的在上半格。错开时家数比列宽，横向会伸到左右两档的柱上，所以不能只贴本档柱顶：
+ * - 有柱的偶数档（近行）：字底贴在它横跨到的那几根柱里最高的柱顶，抬升 = 那几档 fill 的最大值。不压在别档的柱上。
+ * - 有柱的奇数档（远行）：字底贴在它横跨到的近行家数的顶上、并且不低于它横跨到的柱顶减一行字：
  *   抬升 = max(那几个近行家数的抬升, 那几档 fill − 一行字高 / 柱满高)。所以柱高差正好一行字时也不跟邻档撞上。
- * 家数那一行 32px，最高的柱顶离柱区顶 32px，近行家数最高到 16px、远行到 0，不会顶出柱区。spans 来自 labelSpans（rows = 2）。纯函数。
+ * - 没有柱的档（quiet：取不到写「—」、家数 0）不管奇偶都排近行、贴基线：字窄（quietWidth，一般不到一列宽），按它自己的宽摆；
+ *   只有真跟已摆好的家数相撞时才往上挪到撞到的那个字的顶上，挪到不撞为止。它不参与别档的抬升，不会把邻档顶高。
+ * 最高的柱顶离柱区顶 32px，近行家数最高到 16px、远行到 0，不会顶出柱区。spans 来自 labelSpans（rows = 2）。纯函数。
  */
-export function staggerLifts(fills: readonly number[], spans: readonly LabelSpan[], room: number): number[] {
+export function staggerLifts(
+  fills: readonly number[],
+  spans: readonly LabelSpan[],
+  room: number,
+  quietWidth = 0,
+): StaggerSlot[] {
   // 横向重叠要过半个 px 才算，贴边不算。
   const cross = (start: number, end: number, from: number, to: number) => start < to - 0.5 && from < end - 0.5
-  const under = (span: LabelSpan) =>
-    spans.flatMap((col, k) =>
-      cross(span.labelStart, span.labelEnd, col.columnStart, col.columnEnd) ? [fills[k] ?? 0] : [],
-    )
-  const line = room > 0 ? COUNT_ROW / room : 0
-  const near = spans.map((span, index) => (index % 2 === 0 ? Math.max(fills[index] ?? 0, ...under(span)) : 0))
-  return spans.map((span, index) => {
-    if (index % 2 === 0) return near[index]!
+  const under = (start: number, end: number) =>
+    spans.flatMap((col, k) => (cross(start, end, col.columnStart, col.columnEnd) ? [fills[k] ?? 0] : []))
+  const R = room > 0 ? room : 1
+  const line = COUNT_ROW / R
+  const quiet = (index: number) => (fills[index] ?? 0) <= 0
+  const near = spans.map((span, index) =>
+    index % 2 === 0 && !quiet(index) ? Math.max(fills[index] ?? 0, ...under(span.labelStart, span.labelEnd)) : 0,
+  )
+  const slots: (StaggerSlot | undefined)[] = spans.map((span, index) => {
+    if (quiet(index)) return undefined
+    if (index % 2 === 0) return { lift: near[index]!, row: 'near' }
     const below = spans.flatMap((other, j) =>
-      j % 2 === 0 && cross(span.labelStart, span.labelEnd, other.labelStart, other.labelEnd) ? [near[j]!] : [],
+      j % 2 === 0 && !quiet(j) && cross(span.labelStart, span.labelEnd, other.labelStart, other.labelEnd)
+        ? [near[j]!]
+        : [],
     )
-    return Math.max((fills[index] ?? 0) - line, ...under(span).map((fill) => fill - line), ...below)
+    const lift = Math.max(
+      (fills[index] ?? 0) - line,
+      ...under(span.labelStart, span.labelEnd).map((f) => f - line),
+      ...below,
+    )
+    return { lift, row: 'far' }
   })
+  // 字的横向位置与字底（柱区坐标，自上往下，px）：近行底 = 32 + (1 − 抬升) × R，远行底 = 16 + (1 − 抬升) × R。
+  const placed: { start: number; end: number; bottom: number }[] = []
+  for (const [index, slot] of slots.entries()) {
+    if (!slot) continue
+    const span = spans[index]!
+    placed.push({
+      start: span.labelStart,
+      end: span.labelEnd,
+      bottom: (slot.row === 'near' ? 2 * COUNT_ROW : COUNT_ROW) + (1 - slot.lift) * R,
+    })
+  }
+  for (const [index, span] of spans.entries()) {
+    if (!quiet(index)) continue
+    const width = Math.min(quietWidth, span.columnEnd - span.columnStart + COLUMN_GAP)
+    // 两头的档跟样式一样贴外框（第一档左对齐、最后一档右对齐），中间的居中。
+    const start =
+      index === 0
+        ? span.columnStart
+        : index === spans.length - 1
+          ? span.columnEnd - width
+          : (span.columnStart + span.columnEnd) / 2 - width / 2
+    const end = start + width
+    let bottom = Math.min(2 * COUNT_ROW + R, ...under(start, end).map((f) => 2 * COUNT_ROW + (1 - f) * R))
+    for (let round = 0; round <= placed.length; round += 1) {
+      const hit = placed.find(
+        (other) =>
+          cross(start, end, other.start, other.end) &&
+          bottom - COUNT_ROW < other.bottom &&
+          other.bottom - COUNT_ROW < bottom,
+      )
+      if (!hit) break
+      bottom = hit.bottom - COUNT_ROW
+    }
+    bottom = Math.max(COUNT_ROW, bottom)
+    placed.push({ start, end, bottom })
+    slots[index] = { lift: 1 - (bottom - 2 * COUNT_ROW) / R, row: 'near' }
+  }
+  return slots.map((slot) => slot!)
 }
 
 /** 一档在悬停与读屏里的整句：「档名 家数」，没有数写「—」。纯函数。 */
@@ -251,6 +309,8 @@ const useIsomorphicLayoutEffect = typeof document === 'undefined' ? useEffect : 
 
 /** 家数那一行的高：一行 16px，错开两行 32px，不写 0。 */
 const COUNT_ROWS: Record<DistributionCountLayout, number> = { row: COUNT_ROW, stagger: 2 * COUNT_ROW, title: 0 }
+/** height='fill' 时错开两行后柱满高的下限（px）：再矮柱子之间分不出高低，让位成柱顶不写家数。 */
+const STAGGER_FILL_MIN_ROOM = 36
 
 export function DistributionBars({
   bins,
@@ -279,6 +339,10 @@ export function DistributionBars({
     return text.length > best.length ? text : best
   }, '')
   const labelWidth = useElementSize(probeRef).width
+  // 没有柱的档写的字（「—」或 0 的写法）：错开时按它自己的宽摆，贴基线（见 staggerLifts）。
+  const quietText = formatCount(0).length > 1 ? formatCount(0) : '—'
+  const quietRef = useRef<HTMLSpanElement>(null)
+  const quietWidth = useElementSize(quietRef).width
   const [countLayout, setCountLayout] = useState<DistributionCountLayout>('row')
   useIsomorphicLayoutEffect(() => {
     setCountLayout((previous) => nextDistributionCountLayout(previous, plotSize.width, bins.length, labelWidth))
@@ -299,10 +363,19 @@ export function DistributionBars({
       </div>
     )
   }
+  const measuredPlot = fill ? (plotSize.height > 0 ? plotSize.height : FALLBACK_FILL_HEIGHT) : height
+  // 错开两行要多一行字（16px）。定高（height 是数）时这 16px 加在家数那一行上、柱满高不减：件整体高出 16px，
+  // 这是有意的高度变化，只在列宽跨过阈值时发生（换档有滞回，见 nextDistributionCountLayout），家数位数变了不会来回跳。
+  // 填满（'fill'）时外框的高由调用方定，只能从柱区里扣；扣完柱满高不到 STAGGER_FILL_MIN_ROOM 就让位成柱顶不写家数（悬停与读屏照旧有「档名 家数」）。
+  const layout: DistributionCountLayout =
+    countLayout === 'stagger' && fill && measuredPlot - COUNT_ROWS.stagger < STAGGER_FILL_MIN_ROOM
+      ? 'title'
+      : countLayout
   // minimal 档没有家数那一行，柱占满柱区；title 摆法柱顶不写家数，也不留那一行。
-  const showCounts = parts.axes && countLayout !== 'title'
-  const countRow = parts.axes ? COUNT_ROWS[countLayout] : 0
-  const plotHeight = fill ? (plotSize.height > 0 ? plotSize.height : FALLBACK_FILL_HEIGHT) : height
+  const showCounts = parts.axes && layout !== 'title'
+  const countRow = parts.axes ? COUNT_ROWS[layout] : 0
+  const staggered = layout === 'stagger' && parts.axes
+  const plotHeight = fill ? measuredPlot : height + (staggered ? COUNT_ROWS.stagger - COUNT_ROW : 0)
   const max = filled.length === 0 ? 0 : Math.max(...filled.map((bin) => bin.count!))
   const sums = distributionTotals(bins)
   const ready = state === null
@@ -311,12 +384,12 @@ export function DistributionBars({
   const fills = bins.map((bin) =>
     bin.count === null || bin.count <= 0 || max <= 0 ? 0 : Math.max(1, Math.round((bin.count / max) * room)) / room,
   )
-  const staggered = countLayout === 'stagger' && parts.axes
-  const lifts = staggered
+  const slots = staggered
     ? staggerLifts(
         fills,
         labelSpans({ width: plotSize.width, columns: bins.length, gap: COLUMN_GAP, label: labelWidth, rows: 2 }),
         room,
+        quietWidth,
       )
     : []
   return (
@@ -327,7 +400,7 @@ export function DistributionBars({
       data-empty={state === 'empty' ? 'true' : undefined}
       data-tier={tier}
       data-fill={fill ? '' : undefined}
-      data-count-layout={parts.axes ? countLayout : undefined}
+      data-count-layout={parts.axes ? layout : undefined}
       role="group"
       aria-label={label}
       aria-busy={loading || undefined}
@@ -335,17 +408,20 @@ export function DistributionBars({
       <div
         ref={plotRef}
         className="k-dist-plot"
-        style={{ ...(fill ? {} : { height }), '--k-dist-h': `${room}px` } as CSSProperties}
+        style={{ ...(fill ? {} : { height: plotHeight }), '--k-dist-h': `${room}px` } as CSSProperties}
       >
         {/* 量最宽家数用的影子：不占格、不可见、读屏跳过。 */}
         <span ref={probeRef} className="k-dist-count k-dist-probe" aria-hidden="true">
           {widest}
         </span>
+        <span ref={quietRef} className="k-dist-count k-dist-probe" aria-hidden="true">
+          {quietText}
+        </span>
         {ready &&
           bins.map((bin, index) => {
-            const far = staggered && index % 2 === 1
+            const slot = slots[index]
             // title 摆法：悬停与读屏都写「档名 家数」；另外两种家数就在柱顶，悬停照旧只写档名。
-            const spoken = parts.axes && countLayout === 'title' ? binCountTitle(bin, formatCount) : undefined
+            const spoken = parts.axes && layout === 'title' ? binCountTitle(bin, formatCount) : undefined
             return (
               <div
                 key={bin.key}
@@ -356,11 +432,9 @@ export function DistributionBars({
                 title={spoken ?? binTitle(bin)}
                 style={{
                   ...fillVar(fills[index]!),
-                  ...(staggered
-                    ? ({ '--lift': Math.round((lifts[index] ?? fills[index]!) * 10000) / 10000 } as CSSProperties)
-                    : {}),
+                  ...(slot ? ({ '--lift': Math.round(slot.lift * 10000) / 10000 } as CSSProperties) : {}),
                 }}
-                data-row={staggered ? (far ? 'far' : 'near') : undefined}
+                data-row={slot?.row}
                 data-edge={index === 0 ? 'start' : index === last ? 'end' : undefined}
               >
                 {showCounts && (

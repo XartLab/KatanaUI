@@ -103,6 +103,13 @@ describe('窄柱下的家数（#512）', () => {
       }
     }
     expect(bottoms.size).toBe(1)
+    // 定高（默认 96）错开时多出的 16px 加在家数那一行、柱满高不减：最高的柱仍是 96 − 16 = 80px，柱区 112px。
+    expect(Math.max(...bars.map((bar) => bar.height))).toBeCloseTo(80, 0)
+    expect(root.querySelector('.k-dist-plot')!.getBoundingClientRect().height).toBeCloseTo(112, 0)
+    // 取不到的那档（「平」，写「—」）贴着基线，不被顶到高处。
+    const idle = cols.findIndex((col) => col.dataset.key === 'w5')
+    expect(cols[idle]!.dataset.row).toBe('near')
+    expect(Math.abs(texts[idle]!.bottom - [...bottoms][0]!)).toBeLessThan(2)
   })
 
   test('120px：柱顶不写家数，悬停与读屏写「档名 家数」，柱占满柱区', async () => {

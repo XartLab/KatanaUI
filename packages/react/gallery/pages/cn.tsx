@@ -455,8 +455,8 @@ export function MarketPulseDemo() {
       </div>
       <p className="gal-note">
         窄格子最坏情况（#512）：210px 宽、11 档、家数三位数且有一档没有数。左边是默认柱区高
-        52px，柱顶家数奇偶档错开两行；右边是又高又窄的格子（210 × 460px），distHeight=&quot;fill&quot;
-        让分布柱吃掉剩余的高（最矮 36px），应用不用再盖样式：
+        52px，柱顶家数奇偶档错开两行，多出的一行字加在上面、柱满高仍是 36px；右边是又高又窄的格子（210 ×
+        460px），distHeight=&quot;fill&quot; 让分布柱吃掉剩余的高（最矮 36px），应用不用再盖样式：
       </p>
       <div
         className="gal-wide"

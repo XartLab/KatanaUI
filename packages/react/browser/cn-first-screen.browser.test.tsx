@@ -55,14 +55,29 @@ describe('看得见的结果', () => {
       await new Promise((r) => setTimeout(r, 300))
       return document.querySelector('[data-slot="pulse-distribution"] .k-dist-plot')!.getBoundingClientRect().height
     }
-    expect(await plotHeight(460)).toBe(52)
+    // 默认 distHeight 52 的意思是「柱区 52」：这组三位数家数在 210px 里错开两行，多出的 16px 加在家数行上，柱满高仍是 36px。
+    expect(await plotHeight(460)).toBe(68)
+    const tallestBar = Math.max(
+      ...[...document.querySelectorAll('[data-slot="pulse-distribution"] .k-dist-fill')].map(
+        (bar) => bar.getBoundingClientRect().height,
+      ),
+    )
+    expect(tallestBar).toBeCloseTo(36, 0)
     const tall = await plotHeight(460, 'fill')
     expect(tall).toBeGreaterThan(150)
     // 全景条没有越出格子：分布柱的底在格子里。
     const cell = document.querySelector('[data-slot="market-pulse"]')!.parentElement!.getBoundingClientRect()
     const dist = document.querySelector('[data-slot="pulse-distribution"]')!.getBoundingClientRect()
     expect(dist.bottom).toBeLessThanOrEqual(cell.bottom + 0.5)
-    expect(await plotHeight(120, 'fill')).toBeGreaterThanOrEqual(36)
+    // 格子矮：柱区不矮于 36px；错开两行要从柱区里扣 32px，扣完柱满高不到 36px 就不写柱顶家数（悬停与读屏照旧有「档名 家数」）。
+    for (const height of [120, 160, 200]) {
+      expect(await plotHeight(height, 'fill')).toBeGreaterThanOrEqual(36)
+      const dist = document.querySelector<HTMLElement>(
+        '[data-slot="pulse-distribution"] [data-slot="distribution-bars"]',
+      )!
+      const room = parseFloat(dist.querySelector<HTMLElement>('.k-dist-plot')!.style.getPropertyValue('--k-dist-h'))
+      if (dist.dataset.countLayout === 'stagger') expect(room).toBeGreaterThanOrEqual(36)
+    }
   })
 
   test('预测成交移出锁定点后能悬停，退出回看后放行 Escape', async () => {

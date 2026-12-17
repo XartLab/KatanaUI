@@ -159,7 +159,7 @@ describe('DistributionBars', () => {
     // 两头贴边：第一档从 0 起，最后一档到 116 止。
     expect(spans[0]!.labelStart).toBe(0)
     expect(spans[4]!.labelEnd).toBe(116)
-    const lifts = staggerLifts([0.2, 0.5, 1, 0.1, 0], spans, 64)
+    const lifts = staggerLifts([0.2, 0.5, 1, 0.1, 0.05], spans, 64).map((slot) => slot.lift)
     // 近行：第 0 档贴边、伸进第 1 档 → 取 0.5；第 2 档最高 → 1；第 4 档伸进第 3 档 → 0.1。
     expect(lifts[0]).toBe(0.5)
     expect(lifts[2]).toBe(1)
@@ -169,7 +169,30 @@ describe('DistributionBars', () => {
     expect(lifts[3]).toBe(1)
     // 本档最高、邻档矮：远行家数贴本档柱顶高出一行（0.9 − 0.25）。
     const solo = staggerLifts([0, 0.9, 0], labelSpans({ width: 68, columns: 3, gap: 4, label: 22, rows: 2 }), 64)
-    expect(solo[1]).toBeCloseTo(0.65)
+    expect(solo[1]!.lift).toBeCloseTo(0.65)
+    expect(solo[1]!.row).toBe('far')
+  })
+
+  it('错开两行：没有柱的档（「—」、0）排近行贴基线，真撞上才往上挪，也不把邻档顶高', () => {
+    // 奇数档的「—」夹在两根高柱中间：字窄（10px），不碰邻档的字 → 近行、抬升 0（贴基线）；邻档远行不因它抬高。
+    const tall = staggerLifts(
+      [0.2, 0.8, 0, 0.9, 0.3],
+      labelSpans({ width: 116, columns: 5, gap: 4, label: 30, rows: 2 }),
+      64,
+      10,
+    )
+    expect(tall[2]).toEqual({ lift: 0, row: 'near' })
+    const withoutQuiet = staggerLifts(
+      [0.2, 0.8, 0.01, 0.9, 0.3],
+      labelSpans({ width: 116, columns: 5, gap: 4, label: 30, rows: 2 }),
+      64,
+      10,
+    )
+    expect(tall[1]!.lift).toBeLessThanOrEqual(withoutQuiet[1]!.lift)
+    // 两边的家数都贴着基线、横向伸到「—」头上：挪到左边那个字的顶上（字底 76.8px → 抬升 0.3）。
+    const low = staggerLifts([0.05, 0, 0.05], labelSpans({ width: 68, columns: 3, gap: 4, label: 30, rows: 2 }), 64, 10)
+    expect(low[1]!.row).toBe('near')
+    expect(low[1]!.lift).toBeCloseTo(0.3)
   })
 
   it('柱顶不写家数时，悬停与读屏写「档名 家数」', () => {
