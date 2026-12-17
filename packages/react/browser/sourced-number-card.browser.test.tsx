@@ -2,7 +2,7 @@
 // #469 带出处的数字卡在真实浏览器里的样子与行为。断言计算后的结果（AGENTS.md「探用户真看到的」）：
 // 读屏按 dt / dd 成对、长口径在卡内折行不漏、值不截断、语气跟 data-updown 换色、实色材质在 Graphite 下真的不透、入场时长是 --dur-hover、两主题下字的对比度 ≥ 4.5。
 // 组件截图一张，测试名 = 文件名（sourced-number-card）；示例数据，不是财报。
-import { describe, expect, test } from 'vite-plus/test'
+import { describe, expect, onTestFinished, test } from 'vite-plus/test'
 import { page } from 'vite-plus/test/browser'
 import {
   SourcedNumberCardKinds,
@@ -169,6 +169,12 @@ describe('材质与入场', () => {
   })
 
   test('装着卡的弹层入场时长是 --dur-hover（120ms），panel 皮也是；不装卡的 bare 弹层仍是 gentle', async () => {
+    // render.tsx 默认 data-motion="system"：CI 的浏览器报 prefers-reduced-motion: reduce，所有时长退成 120ms，
+    // 跟悬停档分不开（CI 上 bare 量出 0.12s）。这条量的是 full 下的时长，先切到 full，测完还原。
+    document.documentElement.dataset.motion = 'full'
+    onTestFinished(() => {
+      document.documentElement.dataset.motion = 'system'
+    })
     await mount(<Open material="solid" />)
     const pop = page.getByTestId('pop').element() as HTMLElement
     expect(css(pop).animationDuration).toBe('0.12s')
