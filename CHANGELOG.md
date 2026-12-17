@@ -9,6 +9,8 @@
 
 ### Added
 
+- **窄格子里的涨跌分布（#512）。** `DistributionBars` 柱顶家数按实测列宽自动分三档：放得下照旧一行；放不下但隔一列放得下就奇偶档错开上下两行（家数那一行 16 → 32px，柱满高相应减）；再窄柱顶不写，每列悬停与读屏写「档名 家数」，汇总行照旧。210px、11 档的格子里不再挤成「130200」。`MarketPulse` 加 `distHeight`（`number | 'fill'`，默认 52 不变）：`'fill'` 时分布柱吃掉全景条留给它的高（全景条要有确定的高），最矮 36px；五个大数放不下一行时整项折行。KATANAview 里盖 `.k-dist-plot { height: auto !important }` 与 `--k-dist-h` 的覆盖可以删掉，改传 `distHeight="fill"`。不用改调用。
+
 - **A 股选股。** `MiniKline` 与 `MiniKCardGrid` 共用 MA5/10/20、成交量柱和命中日标记。`FormulaPanel` 支持按组和名称搜索，`FormulaConditions` 可单独展示实际值、比较符、阈值和通过、失败、缺数三种结果。
 - **A 股复盘。** `LimitUpSealChart` 逐股展示折叠午休的封板时段。`ThemeCard` 可传首板与炸板家数，悬停或聚焦成员可读详情。`TurnoverForecast` 可传 `series` 拖动回看预测与昨日基准，省略时沿用原外推算法。
 - **梯队与跌停状态。** `LimitLadder` 的 `history.firstBoard` 传首板家数，`history.completeness` 传 0–1 比例。`direction="down"` 配 `DownLadderLabels` 展示连跌层级和 `ladderDownSummary` 汇总。`LimitStatus` 支持连续跌停、翘板和止跌。

@@ -13,6 +13,8 @@ BreadthDial 上涨占比表盘、LimitUpWaterfall 涨停瀑布图（与 LimitUpT
 - `#/limit-up-seal-chart` 丙的首封点与丁的起点对齐。乙的虚线接实线，丙只有点，戊显示缺数据。聚焦乙读到两次开板。
 - `#/turnover-forecast` 外部序列初始 14:45 预测 1.26万亿，较昨天 +5.0%。拖到 10:30 后移出仍显示 1.32万亿，点回到最新恢复。Home 到样本不足，End 回最新。
 - `turnover` `#/turnover-forecast`：6,420.00亿，较昨日同时刻 +10.5%、+610.00亿，预测全天 1.31万亿，脚注「按昨日同时刻比外推 · 截至 10:42」；最坏情况里时间比法写「早盘偏高」、开盘前与取不到写「—」、窄 200px 折行。
+- `dist-narrow`（#512）`#/distribution-bars` 的 `[data-testid=dist-worst]`：210px 那张根上 `data-count-layout="stagger"`，柱顶家数奇偶档错开两行、两两不叠，「平」档写「—」；120px 那张 `data-count-layout="title"`，柱顶没有家数，悬停「跌停」那列 title 是「跌停 130」；两张汇总行都是「涨 2,063 / 平 0 / 跌 2,473」。
+- `pulse-fill`（#512）`#/market-pulse` 的 `[data-testid=market-pulse-worst]`：左边 210px 五个大数整项折成两行、跌停写「—」，分布柱柱区 52px；右边 210 × 460 的 `distHeight="fill"`，分布柱柱区拉到一百多 px、全景条不出格子。
 - `tiers` `#/auction-tier-filter`：五档药丸带强度格与只数，点一档表只剩那一档；点行展开 AuctionStep 大图，再点收起；超长档名截断。
 
 ## How to get to it (user POV)
