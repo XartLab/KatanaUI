@@ -40,7 +40,14 @@ export default defineConfig({
     // CI 上同机还有 e2e 四片（各 4 个 worker）与 gate 在跑，4 页并行时「等元素稳定」「motion 弹簧不走」随机超时（#337 的 CI：expandable-navbar、context-menu、word-build），CI 降到 2 页。
     maxWorkers: Math.min(process.env.CI ? 2 : 4, availableParallelism()),
     testTimeout: process.env.CI ? 60_000 : 30_000,
-    reporters: ['default', new PixelgateReporter({ outDir: '.pixelgate-unit' })],
+    // CI 上另写一份 JUnit（test-results/ 已被 .gitignore），自建机的 ci-pool 靠它认出每条测试的红绿与偶发失败；文件名按套件区分。
+    reporters: [
+      'default',
+      new PixelgateReporter({ outDir: '.pixelgate-unit' }),
+      ...(process.env.CI
+        ? [['junit', { outputFile: 'test-results/junit-react-shots.xml' }] satisfies ['junit', object]]
+        : []),
+    ],
     browser: {
       enabled: true,
       headless: true,

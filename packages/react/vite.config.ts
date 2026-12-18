@@ -23,6 +23,10 @@ export default defineConfig({
   // 单测：Node 环境；组件用 react-dom/server 渲染成字符串测结构。浏览器里的行为在 e2e/（`pnpm test:e2e`，Playwright）。
   test: {
     environment: 'node',
+    // CI 上另写一份 JUnit（test-results/ 已被 .gitignore），自建机的 ci-pool 靠它认出每条测试的红绿与偶发失败；文件名按套件区分。
+    reporters: process.env.CI
+      ? ['default', ['junit', { outputFile: 'test-results/junit-react-unit.xml' }]]
+      : ['default'],
     // 不隔离：同一 worker 里的测试文件共用模块缓存。测试多半经 src/index 引件，隔离时每个文件都重新加载整个库（导入占八成时间）；
     // 关掉后全量从约 43 秒降到约 12 秒，快速模式受影响的单测从约 20 秒降到约 5 秒（2026-11-18 实测）。测试之间不共享可变状态是前提。
     isolate: false,

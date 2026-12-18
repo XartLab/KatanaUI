@@ -6,7 +6,12 @@ import { defaultClientConditions, defineConfig } from 'vite-plus'
 export default defineConfig({
   base: process.env.SITE_BASE ?? '/',
   resolve: { conditions: ['katana-source', ...defaultClientConditions] },
-  test: { environment: 'node', isolate: false, include: ['src/**/*.test.{ts,tsx}'] },
+  test: {
+    environment: 'node',
+    isolate: false,
+    include: ['src/**/*.test.{ts,tsx}'],
+    reporters: process.env.CI ? ['default', ['junit', { outputFile: 'test-results/junit-dots.xml' }]] : ['default'],
+  },
   fmt: {
     semi: false,
     singleQuote: true,

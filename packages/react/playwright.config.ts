@@ -14,7 +14,14 @@ export default defineConfig({
   testMatch: process.env.E2E_HAPPO ? '**/ui-gallery-happo.spec.ts' : undefined,
   testIgnore: process.env.E2E_HAPPO ? undefined : ['**/ui-gallery-happo.spec.ts'],
   fullyParallel: true,
-  reporter: process.env.CI ? [['list'], ['github']] : [['list']],
+  // CI 上另写 JUnit：文件名由工作流用 PLAYWRIGHT_JUNIT_OUTPUT_NAME 按切片区分（各片不互相覆盖），自建机的 ci-pool 读它。
+  reporter: process.env.CI
+    ? [
+        ['list'],
+        ['github'],
+        ['junit', { outputFile: process.env.PLAYWRIGHT_JUNIT_OUTPUT_NAME ?? 'test-results/junit-e2e.xml' }],
+      ]
+    : [['list']],
   // 并行数写死，不随机器核数变。原来照 KATANAview 写 8；#190 换到自建机（WSL，16 核 8 GB）后 8 个并行把按时间点量动画的断言
   // 挤到重跑一次都过不了（2026-11-24 run 45316916034：一片 4 分钟、6 条重跑后仍红），降到 4。
   // 2026-12-08：再降到 2。#337 的 CI 里 e2e 四片 × 4 个 worker 加 shots 同机跑，一片 30 分钟、64 条超时或重跑（click 30 秒超时、闪色断言错过窗口），
