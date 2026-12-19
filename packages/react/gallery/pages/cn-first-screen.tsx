@@ -191,6 +191,18 @@ export function LimitUpSealChartDemo() {
         />
         <LimitUpSealChart rows={[]} />
       </div>
+      <p className="gal-note">加载与出错（图表契约「三种状态」）：标题留着，主体换成状态层。</p>
+      <Row>
+        <div className="gal-wide" style={{ maxWidth: 360 }}>
+          <LimitUpSealChart rows={[]} loading loadingText="载入封板数据" />
+        </div>
+        <div className="gal-wide" style={{ maxWidth: 360 }}>
+          <LimitUpSealChart
+            rows={[]}
+            error={{ title: '封板数据加载失败', detail: 'GET /api/seals 504', retryLabel: '重试', onRetry: () => {} }}
+          />
+        </div>
+      </Row>
     </>
   )
 }

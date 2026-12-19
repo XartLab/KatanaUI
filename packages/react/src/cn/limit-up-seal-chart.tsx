@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: MIT
 import { cn } from '../lib/cn.ts'
+import { ChartState } from '../lib/chart/chart-kit/chart-state.tsx'
+import { chartStatus, type ChartErrorInfo } from '../lib/chart/chart-kit/chart-status.ts'
 import { useRovingRows } from '../lib/roving-rows.ts'
 import { HoverCard, HoverCardContent, HoverCardTrigger } from '../primitives/hover-card.tsx'
 import { cnLabelsZh, type LimitUpSealChartLabels } from './labels.ts'
@@ -21,6 +23,15 @@ export type LimitUpSealChartProps = {
   now?: string
   /** Text pack. Defaults to Simplified Chinese. */
   labels?: LimitUpSealChartLabels
+  /**
+   * Loading: the body shows a loading marker after 200ms (chart contract); the root gets aria-busy.
+   * 加载中：主体换成 160px 的框，200ms 后出加载标记（图表契约「三种状态」）。
+   */
+  loading?: boolean
+  /** Text next to the loading marker. 加载标记旁的字。 */
+  loadingText?: string
+  /** Error: wins over loading and empty; title, description, raw error and retry. 出错：盖住加载与空。 */
+  error?: ChartErrorInfo
   /** Extra class names. */
   className?: string
 }
@@ -58,21 +69,34 @@ export function LimitUpSealChart({
   rows,
   now,
   labels = cnLabelsZh.limitUpSealChart,
+  loading,
+  loadingText,
+  error,
   className,
 }: LimitUpSealChartProps) {
   const at = now === undefined ? close : parseClock(now)
   const end = at === null || at < start ? null : Math.min(at, close)
   const roving = useRovingRows(rows.map((row) => row.code))
+  const status = chartStatus({ loading, loadingText, error }, true)
   return (
-    <section className={cn('k-seals', className)} data-slot="limit-up-seal-chart" aria-label={labels.region}>
+    <section
+      className={cn('k-seals', className)}
+      data-slot="limit-up-seal-chart"
+      aria-label={labels.region}
+      aria-busy={loading || undefined}
+    >
       <header>
         <strong>{labels.region}</strong>
         {now && <time>{now}</time>}
       </header>
-      {rows.length === 0 ? (
+      {status.covered ? (
+        <div className="k-chart-frame">
+          <ChartState state={status.state} {...status.overlay} />
+        </div>
+      ) : rows.length === 0 ? (
         <p>{labels.empty}</p>
       ) : (
-        <div className="k-seals-rows" onKeyDown={roving.onKeyDown}>
+        <div className="k-seals-rows" role="list" onKeyDown={roving.onKeyDown}>
           <div className="k-seals-axis" aria-hidden="true">
             <div>
               <span>09:25</span>
@@ -98,7 +122,9 @@ export function LimitUpSealChart({
                     data-slot="seal-row"
                     data-code={row.code}
                     data-status={state}
+                    role="listitem"
                     {...roving.rowProps(row.code)}
+                    aria-label={`${row.name} · ${labels[state]}`}
                     aria-description={detail}
                   >
                     <div className="k-seals-name">

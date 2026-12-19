@@ -32,3 +32,8 @@
 - 选中有 120ms 的颜色过渡：读边色、底色要等它停下；读 `data-selected`、`aria-pressed` 不用等。
 - 鼠标停在卡头上题材名有下划线，截图前把鼠标移开，不然会被当成样式变了。
 - 成交额条的宽跟卡宽走，卡宽跟视口走：比的是比例，不是像素。
+
+## 读屏（#473）
+
+- `theme-member-name` 不可点的成员行（`.k-theme-row`，`role="group"`）有可读名称「简称 · 首封时刻」，时刻取不到写「—」：窄卡那行读「*ST示例超长中文证券股份有限公司 · —」。首末封、开板、封单额与原因在 `aria-description` 里。带 `onSelectMember` 的成员行仍是按钮，名称就是按钮里的字。
+- 驱动：`locator('.k-theme-row[role="group"]')` 逐个读 `aria-label`，每个都非空且是「名 · 时刻」。浏览器单测 `browser/cn-recap-a11y.browser.test.tsx` 守着非空名称与 axe 结构几条。2026-12-15 在文档站实测。

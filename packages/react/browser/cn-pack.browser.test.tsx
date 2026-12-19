@@ -10,7 +10,7 @@ import { SentimentCycleUsage } from '../gallery/usage/SentimentCycleUsage.tsx'
 import { AuctionStepUsage } from '../gallery/usage/AuctionStepUsage.tsx'
 import { FlowRaceUsage } from '../gallery/usage/FlowRaceUsage.tsx'
 import { MiniKCardGridUsage } from '../gallery/usage/MiniKCardGridUsage.tsx'
-import { FormulaPanelUsage } from '../gallery/usage/FormulaPanelUsage.tsx'
+import { FormulaPanelDemo } from '../gallery/pages/cn-pack.tsx'
 import { MoveFeedUsage } from '../gallery/usage/MoveFeedUsage.tsx'
 import { SeatTableUsage } from '../gallery/usage/SeatTableUsage.tsx'
 import { TradingDatePickerUsage } from '../gallery/usage/TradingDatePickerUsage.tsx'
@@ -33,7 +33,7 @@ const items: Record<string, React.ReactNode> = {
   'auction-step': <AuctionStepUsage />,
   'flow-race': <FlowRaceUsage />,
   'mini-k-card-grid': <MiniKCardGridUsage />,
-  'formula-panel': <FormulaPanelUsage />,
+  'formula-panel': <FormulaPanelDemo />,
   'move-feed': <MoveFeedUsage />,
   'seat-table': <SeatTableUsage />,
   'trading-date-picker': <TradingDatePickerUsage />,
