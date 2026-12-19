@@ -3,7 +3,11 @@ import { defineConfig } from 'vite-plus'
 
 // token 包自己的 Vite+ 配置（单测、格式化、代码检查）。格式化与代码检查的规则跟 packages/react 一致，改的时候两边一起改。
 export default defineConfig({
-  test: { environment: 'node', include: ['scripts/**/*.test.ts'] },
+  test: {
+    environment: 'node',
+    include: ['scripts/**/*.test.ts'],
+    reporters: process.env.CI ? ['default', ['junit', { outputFile: 'test-results/junit-tokens.xml' }]] : ['default'],
+  },
   fmt: {
     semi: false,
     singleQuote: true,
