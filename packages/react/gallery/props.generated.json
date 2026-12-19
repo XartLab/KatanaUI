@@ -29429,6 +29429,24 @@
           "description": "Panel and condition labels, in Simplified Chinese by default."
         },
         {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Loading: the body shows a loading marker after 200ms (chart contract); the root gets aria-busy."
+        },
+        {
+          "name": "loadingText",
+          "type": "string",
+          "required": false,
+          "description": "Text next to the loading marker."
+        },
+        {
+          "name": "error",
+          "type": "ChartErrorInfo",
+          "required": false,
+          "description": "Error: wins over loading and empty; title, description, raw error and retry."
+        },
+        {
           "name": "className",
           "type": "string",
           "required": false,
@@ -29559,6 +29577,24 @@
           "type": "FormulaPanelLabels",
           "required": false,
           "description": "Panel and condition labels, in Simplified Chinese by default."
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Loading: the body shows a loading marker after 200ms (chart contract); the root gets aria-busy."
+        },
+        {
+          "name": "loadingText",
+          "type": "string",
+          "required": false,
+          "description": "Text next to the loading marker."
+        },
+        {
+          "name": "error",
+          "type": "ChartErrorInfo",
+          "required": false,
+          "description": "Error: wins over loading and empty; title, description, raw error and retry."
         },
         {
           "name": "className",
@@ -37607,6 +37643,24 @@
           "description": "Text pack."
         },
         {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Loading: the body shows a loading marker after 200ms (chart contract); the root gets aria-busy."
+        },
+        {
+          "name": "loadingText",
+          "type": "string",
+          "required": false,
+          "description": "Text next to the loading marker."
+        },
+        {
+          "name": "error",
+          "type": "ChartErrorInfo",
+          "required": false,
+          "description": "Error: wins over loading and empty; title, description, raw error and retry."
+        },
+        {
           "name": "className",
           "type": "string",
           "required": false,
@@ -37691,6 +37745,24 @@
           "description": "Text pack."
         },
         {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Loading: the body shows a loading marker after 200ms (chart contract); the root gets aria-busy."
+        },
+        {
+          "name": "loadingText",
+          "type": "string",
+          "required": false,
+          "description": "Text next to the loading marker."
+        },
+        {
+          "name": "error",
+          "type": "ChartErrorInfo",
+          "required": false,
+          "description": "Error: wins over loading and empty; title, description, raw error and retry."
+        },
+        {
           "name": "className",
           "type": "string",
           "required": false,
@@ -37706,7 +37778,7 @@
           "name": "time",
           "type": "string | null",
           "required": false,
-          "description": "First seal time in HH:mm or HH:mm:ss format."
+          "description": "First seal time in HH:mm or HH:mm:ss; pass null when unknown and the row shows a dash."
         },
         {
           "name": "code",
@@ -78194,7 +78266,7 @@
           "name": "time",
           "type": "string | null",
           "required": false,
-          "description": "First seal time in HH:mm or HH:mm:ss format."
+          "description": "First seal time in HH:mm or HH:mm:ss; pass null when unknown and the row shows a dash."
         },
         {
           "name": "lastSeal",

@@ -38078,6 +38078,10 @@ button.k-mink-card:focus-visible {
   min-width: 0;
 }
 
+.k-formula > .k-chart-frame {
+  flex: 100%;
+}
+
 .k-formula .k-lb-label {
   white-space: normal;
 }

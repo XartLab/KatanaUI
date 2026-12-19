@@ -1672,6 +1672,19 @@
       ]
     },
     {
+      "name": "roving-rows",
+      "type": "registry:lib",
+      "title": "Roving Rows",
+      "description": "只读行列表整块只占一个 Tab 站（roving tabindex）：当前行 tabIndex=0，↑ ↓ 走行，Home / End 到头尾、不环绕，上次聚焦的行是下次 Tab 进来的落脚处；题材成员与封板时间轴用。",
+      "files": [
+        {
+          "path": "src/lib/roving-rows.ts",
+          "type": "registry:lib",
+          "target": "~/src/katana/ui/lib/roving-rows.ts"
+        }
+      ]
+    },
+    {
       "name": "scaled-decimal",
       "type": "registry:lib",
       "title": "Scaled Decimal",
@@ -10298,6 +10311,7 @@
       "title": "Cn Formula Panel",
       "description": "按名称或分组搜索公式。每行显示命中数、较前日增减与走势。选择后核对条件的实际值、比较符、阈值与结果。示例数据由调用方提供。",
       "registryDependencies": [
+        "@katana/chart-kit",
         "@katana/cn",
         "@katana/cn-labels",
         "@katana/cn-value",
@@ -10394,12 +10408,14 @@
       "title": "Cn Limit Up Seal Chart",
       "description": "每只股票一行，横轴从 09:25 到 15:00，11:30 与 13:00 重合。空心点标首封，实线画已确认的封板段。开过板时，首封到末封之间用虚线表示时刻未知。功能参考 XartLab/KATANAview PR 2741。",
       "registryDependencies": [
+        "@katana/chart-kit",
         "@katana/cn",
         "@katana/cn-labels",
         "@katana/cn-session",
         "@katana/cn-streak-badge",
         "@katana/cn-theme-card",
-        "@katana/hover-card"
+        "@katana/hover-card",
+        "@katana/roving-rows"
       ],
       "files": [
         {
@@ -10721,6 +10737,7 @@
         "@katana/cn-streak-badge",
         "@katana/cn-value",
         "@katana/hover-card",
+        "@katana/roving-rows",
         "@katana/sparkline"
       ],
       "files": [
