@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 import { cn } from '../lib/cn.ts'
+import { useRovingRows } from '../lib/roving-rows.ts'
 import { HoverCard, HoverCardContent, HoverCardTrigger } from '../primitives/hover-card.tsx'
 import { Sparkline } from '../quotes/sparkline.tsx'
 import { normalizeStreak, type StreakValue } from './badge-model.ts'
@@ -184,6 +185,7 @@ export function ThemeCard({
   const { count, highest } = themeCardFigures(theme)
   const catalyst = theme.catalyst && theme.catalyst.text.trim() !== '' ? theme.catalyst : null
   const hasSpark = theme.members.some((member) => member.spark !== undefined)
+  const roving = useRovingRows(theme.members.map((member) => member.code))
   const title = (
     <>
       {index !== undefined && <span className="k-theme-index">{String(index).padStart(2, '0')}</span>}
@@ -299,7 +301,11 @@ export function ThemeCard({
       {theme.members.length === 0 ? (
         <p className="k-theme-empty">{labels.noMembers}</p>
       ) : (
-        <ul className="k-theme-members" data-spark={hasSpark ? '' : undefined}>
+        <ul
+          className="k-theme-members"
+          data-spark={hasSpark ? '' : undefined}
+          onKeyDown={onSelectMember ? undefined : roving.onKeyDown}
+        >
           {theme.members.map((member) => {
             const detail = `${theme.name} · ${member.code}\n${memberDetail(member, labels.memberDetail)}`
             const body = (
@@ -332,7 +338,7 @@ export function ThemeCard({
                         {body}
                       </button>
                     ) : (
-                      <div className="k-theme-row" tabIndex={0} aria-description={detail}>
+                      <div className="k-theme-row" {...roving.rowProps(member.code)} aria-description={detail}>
                         {body}
                       </div>
                     )}

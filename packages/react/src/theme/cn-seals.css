@@ -40,6 +40,9 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.k-seals-rows {
+  display: contents;
+}
 .k-seals-row {
   --seal-color: var(--pnl-up);
 }

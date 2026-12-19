@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 import { cn } from '../lib/cn.ts'
+import { useRovingRows } from '../lib/roving-rows.ts'
 import { HoverCard, HoverCardContent, HoverCardTrigger } from '../primitives/hover-card.tsx'
 import { cnLabelsZh, type LimitUpSealChartLabels } from './labels.ts'
 import { CN_SESSIONS, parseClock } from './session.ts'
@@ -61,6 +62,7 @@ export function LimitUpSealChart({
 }: LimitUpSealChartProps) {
   const at = now === undefined ? close : parseClock(now)
   const end = at === null || at < start ? null : Math.min(at, close)
+  const roving = useRovingRows(rows.map((row) => row.code))
   return (
     <section className={cn('k-seals', className)} data-slot="limit-up-seal-chart" aria-label={labels.region}>
       <header>
@@ -70,7 +72,7 @@ export function LimitUpSealChart({
       {rows.length === 0 ? (
         <p>{labels.empty}</p>
       ) : (
-        <>
+        <div className="k-seals-rows" onKeyDown={roving.onKeyDown}>
           <div className="k-seals-axis" aria-hidden="true">
             <div>
               <span>09:25</span>
@@ -96,7 +98,7 @@ export function LimitUpSealChart({
                     data-slot="seal-row"
                     data-code={row.code}
                     data-status={state}
-                    tabIndex={0}
+                    {...roving.rowProps(row.code)}
                     aria-description={detail}
                   >
                     <div className="k-seals-name">
@@ -138,7 +140,7 @@ export function LimitUpSealChart({
               </HoverCard>
             )
           })}
-        </>
+        </div>
       )}
     </section>
   )
