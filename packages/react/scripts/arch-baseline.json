@@ -108,6 +108,7 @@
     "MagneticField": 10,
     "MarketBrowser": 12,
     "MarketHeatmap": 23,
+    "MarketPulse": 9,
     "MatrixHeat": 13,
     "MeasuredSkeleton": 10,
     "Meter": 12,
