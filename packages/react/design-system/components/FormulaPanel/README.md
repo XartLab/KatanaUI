@@ -16,6 +16,9 @@ items 按组排列，value 与 onValueChange 控制当前公式。
 | `value` * | `string \| null` | — | Selected formula ID, preserved when filtering the list. |
 | `onValueChange` * | `(id: string) => void` | — | Called with the newly selected formula ID. |
 | `labels` | `FormulaPanelLabels` | `zh` | Panel and condition labels, in Simplified Chinese by default. |
+| `loading` | `boolean` | — | Loading: the body shows a loading marker after 200ms (chart contract); the root gets aria-busy. |
+| `loadingText` | `string` | — | Text next to the loading marker. |
+| `error` | `ChartErrorInfo` | — | Error: wins over loading and empty; title, description, raw error and retry. |
 | `className` | `string` | — | Extra class names. |
 
 ### FormulaItem
