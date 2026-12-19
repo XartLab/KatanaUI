@@ -88,7 +88,9 @@ const readouts: GuidanceMap = {
     aliases: ['Pill', 'Label', 'Chip', 'Lozenge', 'Badge'],
     use: [
       '行内的一个小标记：延迟、估算、停牌、已成交。',
-      '语气只有四种（Severity）：neutral、ok、warn、danger；要强调又不想用底色时用 outlined。',
+      '状态语气五种：neutral、ok、warn、danger、info；要强调又不想用底色时用 outlined。',
+      '涨跌语气 up / down 给方向事件（涨停、炸板、5 分钟涨幅），颜色跟最近的 data-updown；告警、提示不是方向，用 info，不用 up / down。',
+      '类型名有长有短（英文的 Price alert、Resealed 比中文长）：给 maxWidth（MoveFeed 用 7em），超出截断，全名在 title 里。',
       'sm 给品种名后的上标（BadgeGroup 就是它），md 给正文与表格里的标记。',
     ],
     avoid: [
@@ -99,6 +101,7 @@ const readouts: GuidanceMap = {
     a11y: [
       '只是 span，没有角色；读屏读它的字。只放单字时给 role=img 与 aria-label 写全称（BadgeGroup 的做法）。',
       '语气靠字说清，颜色只是重复；各语气的字色在自己的底上过 4.5:1。',
+      '截断时 title 带全名；读屏读的是 span 里的全文，不受截断影响。',
     ],
   },
   kbd: {

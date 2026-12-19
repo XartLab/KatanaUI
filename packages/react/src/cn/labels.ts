@@ -4,6 +4,7 @@ import type { SeatTagKind } from './seat-model.ts'
 // `cnLabelsZh` 是随包的简体中文默认；调用方可以整份换（别的语言、别的措辞），也可以只换其中一段（每个件只读自己那一段）。
 import type { CnPhase } from './session.ts'
 import type { ThresholdGapState } from './threshold-gap-model.ts'
+import type { MoveItem } from './move-feed-model.ts'
 
 export type StreakLabels = {
   /** 首板。 */
@@ -230,9 +231,22 @@ export type MoveFeedLabels = {
   /** 顶上的汇总，例「共 120 条」。 */
   summary: (count: number) => string
   empty: string
-  /** 一行的读屏名，例「09:31:05 机器人 火箭发射 +3.2%」。 */
-  row: (time: string, name: string, type: string, value: string) => string
+  /**
+   * @deprecated #468 起不再用：行的读屏名取行上看得见的字（类型、未读、名称、代码、次数、主值、附值、时间），跟看到的次序一致
+   * （WCAG 2.5.3 label in name，axe label-content-name-mismatch）；合并的起止与钟点在 title 里，读作说明。留一个版本后删。
+   */
+  row?: (time: string, name: string, type: string, value: string) => string
   unavailable: string
+  /** 相对时间（timeFormat="relative"，#468）：刚刚、N 分钟前、N 小时前。缺省时照旧写钟点。 */
+  ago?: { now: string; minutes: (count: number) => string; hours: (count: number) => string }
+  /** 合并行（merge，#468）的悬停提示，例「09:31:05 起，最近一次 10:02:11，共 3 次」；钟点已写成 HH:MM:SS。 */
+  merged?: (first: string, last: string, count: number) => string
+  /** 合并次数的读屏字，例「共 3 次」；行上写 ×3。缺省读「×3」。 */
+  times?: (count: number) => string
+  /** 未读点（#468）的读屏名，例「未读」；缺省时点照画，读屏不读它。 */
+  unread?: string
+  /** 附值（价格）的写法，例告警写「成交 12.30」；price 已按千分位、两到八位小数写好。缺省原样写。 */
+  extra?: (price: string, item: MoveItem) => string
 }
 
 export type RangeScrubberLabels = {
@@ -574,12 +588,19 @@ export const cnLabelsZh: CnLabels & Required<Pick<CnLabels, 'formulaPanel' | 'li
       openDown: '打开跌停板',
       rise5m: '5 分钟涨幅',
       fall5m: '5 分钟跌幅',
+      resealed: '回封',
+      sectorSurge: '板块异动',
+      priceAlert: '价格告警',
     },
     typeChip: (name, count) => `${name} ${count}`,
     summary: (count) => `共 ${count} 条`,
     empty: '暂无异动',
     row: (time, name, type, value) => `${time} ${name} ${type} ${value}`,
     unavailable: '暂无数据',
+    ago: { now: '刚刚', minutes: (count) => `${count} 分钟前`, hours: (count) => `${count} 小时前` },
+    merged: (first, last, count) => `${first} 起，最近一次 ${last}，共 ${count} 次`,
+    times: (count) => `共 ${count} 次`,
+    unread: '未读',
   },
   rangeScrubber: {
     region: '区间时间轴',

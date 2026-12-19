@@ -46,6 +46,7 @@
 | [A 股分析格子](ashare-analysis-tile.md) | `drive ashare-analysis-tile` | 主线展开 / 收起（弹簧）、页签重排、异动胶囊按下与筛选、涨跌配色切换 |
 | [DataGrid 数据表](data-grid.md) | `drive data-grid` | 点表头排序（升 / 降 / 取消）、窄容器按优先级收列与「+N cols」展开收起 |
 | [OrderTicket 下单面板](order-ticket.md) | `drive order-ticket` | 两栏算数、改杠杆、超可用报错、止盈止损模板、按风险算张数、开仓与平仓 |
+| [MoveFeed 异动时间流（看板监控格，#468）](move-feed.md) | `drive move-feed` | 合并计次与悬停起止、相对时间、未读点与点行标已读、三档宽度、主值随涨跌约定换色而附值不变、筛选渐隐与窄格折行、新行闪一下、最坏情况不越界 |
 | [DerivativesBoard 交易数据看板与加密异动](derivatives-board.md) | 还没有流程（手走） | 六张卡的周期按钮、悬停与键盘扫读、信息提示、空态，MoveFeed 的「只看当前品种」与 5 分钟涨幅 / 跌幅 |
 | [弹出层](overlays.md) | `drive overlays` | Popover 与 Dialog 的点开、Esc 关、点外面关、焦点回到触发处；「滚动即关」：页面滚就关、侧栏滚不关、滚过后再开不关；连续性：弹层朝向触发器、触发器按住、菜单退场、morph、抽屉开着舞台后退 |
 | [订单簿](orderbook.md) | `drive orderbook` | 买卖 / 只看买 / 只看卖三种模式、按 tick 合并档位、点一行给回调、占比相加恰好 100 |

@@ -274,6 +274,9 @@ const STATUS_CONTRAST: readonly (readonly [string, string, string, string, strin
   ['Dim', 'ok', '#62b375', '5.57 / 5.17 / 4.79 / 4.41 / 3.79', '#85c494', '6.79 / 6.30 / 5.82 / 5.36 / 4.60'],
   ['Dim', 'danger', '#f07c83', '5.43 / 5.05 / 4.68 / 4.32 / 3.71', '#f49ea3', '6.79 / 6.30 / 5.83 / 5.37 / 4.60'],
   ['Crimson', 'danger', '#f2607c', '6.20 / 5.37 / 5.15 / 4.88 / 4.32', '#f36c86', '6.68 / 5.76 / 5.52 / 5.22 / 4.62'],
+  // #468：info 补上（Tag 的 info 语气给告警用），Paper、Dim 同样单独取值。
+  ['Paper', 'info', '#1a5fbf', '3.78 / 4.25 / 4.51 / 4.75 / 5.07', '#16509f', '4.77 / 5.36 / 5.70 / 6.00 / 6.41'],
+  ['Dim', 'info', '#5b9be6', '4.99 / 4.64 / 4.29 / 3.96 / 3.40', '#8bbaf0', '6.82 / 6.32 / 5.84 / 5.38 / 4.61'],
 ]
 
 function CharacteristicsPage() {
@@ -349,12 +352,17 @@ function CharacteristicsPage() {
           signal。
         </li>
         <li>
-          七套主题 × 四种语气 × bg-000 到 bg-400（含 bg-400 浮层）× 填充与描边，字对底都不低于 4.5:1；令牌包的检查
+          七套主题 × 五种语气 × bg-000 到 bg-400（含 bg-400 浮层）× 填充与描边，字对底都不低于 4.5:1；令牌包的检查
           （status-contrast.test.ts）逐格量，任何一格不到就红。
         </li>
         <li>
           新值沿原色往黑（Paper）或往白（Dim、Crimson）靠到刚好过线，色相不变；信号灯、图表与涨跌色仍读
           signal-*，不受影响。
+        </li>
+        <li>
+          #468 补了 info（status-info，Tag 的 info 语气给告警用，Paper #16509f、Dim
+          #8bbaf0），检查从四种语气扩到五种。Tag 的涨跌语气 up / down 读 --pnl-up-text / --pnl-down-text：就是 status-ok
+          / status-danger，跟 data-updown 互换；画图与大数字照旧读 --pnl-up / --pnl-down。
         </li>
       </ul>
       <table className="gal-fd-table">
