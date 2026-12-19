@@ -3,6 +3,8 @@
 // 场景取交易工作台：视图切换（持仓、订单、成交）过场；文档站首页、工作台空状态、加载、连接中的背景；AI 建议卡的边框光束；
 // 背景只当底，不承载数据。进场与循环类的动效都带「重播」或实时开关；自动化浏览器默认暂停实时，用 window.__liveStep 步进。
 import { useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { RotorcraftScene } from '../assets/rotorcraft-scene.tsx'
+import { TILTROTOR, TILTROTOR_PALETTE } from '../assets/tiltrotor.ts'
 import {
   ApertureBlurTransition,
   AsciiRender,
@@ -12,6 +14,8 @@ import {
   ChartGround,
   ChromaBlurTransition,
   ContourField,
+  WindField,
+  SliceStack,
   CursorImageTrail,
   DitherImage,
   DrawingCursor,
@@ -976,6 +980,149 @@ export function ContourFieldDemo() {
           <MotionPreference value="reduce">
             <ContourField className="gal-fx-fill" seed={seed} />
           </MotionPreference>
+        </Scene>
+      </div>
+    </div>
+  )
+}
+
+// 风场草地（#470）：底风 + 反向双旋翼涡吹弯定向草丝，掠过河道起同心波。
+export function WindFieldDemo() {
+  const paused = useBackdropPaused()
+  const [seed, setSeed] = useState(3)
+  const [dense, setDense] = useState(false)
+  const [scrub, setScrub] = useState<number | null>(null)
+  return (
+    <div className="gal-stack" data-gallery-motion="wind-field" style={{ width: '100%', maxWidth: 900 }}>
+      <Row>
+        <LiveToggle labels={LIVE_LABELS} />
+        <label className="gal-note" style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+          时间轴
+          <input
+            aria-label="时间轴（秒）"
+            max={16}
+            min={0}
+            onChange={(event) => setScrub(Number(event.currentTarget.value))}
+            step={0.02}
+            type="range"
+            value={scrub ?? 0}
+          />
+        </label>
+        <Button size="sm" onClick={() => setScrub(null)} disabled={scrub === null}>
+          回到播放
+        </Button>
+        <span className="gal-note">0–1 秒原地起转 · 1–2.2 秒爬升 · 掠过河道 · 12–14.6 秒悬停拆层 · 15–16 秒降落</span>
+      </Row>
+      <Scene name="旋翼机 · 16 秒一个周期（WindField + SliceStack）" height={380}>
+        <RotorcraftScene height={380} paused={paused} still={scrub === null ? undefined : { time: scrub }} />
+      </Scene>
+      <Row>
+        <LiveToggle labels={LIVE_LABELS} />
+        <Button size="sm" onClick={() => setSeed((value) => value + 1)}>
+          换种子（{seed}）
+        </Button>
+        <Button size="sm" onClick={() => setDense((value) => !value)}>
+          {dense ? '密度 3（约 9 千根）' : '密度 30（约 9 万根）'}
+        </Button>
+        <span className="gal-note">两个旋翼反向旋转，16 秒走完一圈 8 字；过河道时水面起同心波。</span>
+      </Row>
+      <Scene name={dense ? '密度 30 · 约 9 万根' : '默认：底风 26px/s · 一对旋翼 · 河道'} height={340}>
+        <WindField className="gal-fx-fill" density={dense ? 30 : 3} paused={paused} seed={seed} />
+      </Scene>
+      <div style={SCENE_GRID}>
+        <Scene name="rotors=false · 只有底风与阵风">
+          <WindField className="gal-fx-fill" paused={paused} rotors={false} seed={seed} stream={false} />
+        </Scene>
+        <Scene name="梢色取 --accent">
+          <WindField
+            className="gal-fx-fill"
+            colors={['--k-chart-grid-borderColor', '--accent', '--k-surface-sunken-background']}
+            paused={paused}
+            seed={seed}
+          />
+        </Scene>
+        <Scene name="still={{ time: 4 }}：定格在第 4 秒">
+          <WindField className="gal-fx-fill" seed={seed} still={{ time: 4 }} />
+        </Scene>
+        <Scene name="减少动态效果：t = 0 的一帧">
+          <MotionPreference value="reduce">
+            <WindField className="gal-fx-fill" seed={seed} />
+          </MotionPreference>
+        </Scene>
+      </div>
+    </div>
+  )
+}
+
+// 切片叠层（#470）：俯视像素切片从下往上叠，explode 拉开各层。
+export function SliceStackDemo() {
+  const [angle, setAngle] = useState(-0.5)
+  const [explode, setExplode] = useState(0)
+  return (
+    <div className="gal-stack" data-gallery-motion="slice-stack">
+      <Row>
+        <label className="gal-note" style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+          朝向
+          <input
+            aria-label="朝向"
+            max={Math.PI}
+            min={-Math.PI}
+            onChange={(event) => setAngle(Number(event.currentTarget.value))}
+            step={0.01}
+            type="range"
+            value={angle}
+          />
+        </label>
+        <label className="gal-note" style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+          拆层
+          <input
+            aria-label="拆层"
+            max={1}
+            min={0}
+            onChange={(event) => setExplode(Number(event.currentTarget.value))}
+            step={0.01}
+            type="range"
+            value={explode}
+          />
+        </label>
+        <span className="gal-note">14 层 · 56 × 56 格 · 每格 2.4px</span>
+      </Row>
+      <div style={SCENE_GRID}>
+        <Scene name="合拢" height={320}>
+          <div style={{ display: 'grid', placeItems: 'center', height: '100%' }}>
+            <SliceStack
+              angle={angle}
+              label="倾转旋翼机"
+              layers={TILTROTOR}
+              palette={TILTROTOR_PALETTE}
+              scale={2.4}
+              explodeGap={6}
+            />
+          </div>
+        </Scene>
+        <Scene name={`explode = ${explode.toFixed(2)}`} height={320}>
+          <div style={{ display: 'grid', placeItems: 'center', height: '100%' }}>
+            <SliceStack
+              angle={angle}
+              explode={explode}
+              layers={TILTROTOR}
+              palette={TILTROTOR_PALETTE}
+              scale={2.4}
+              explodeGap={6}
+            />
+          </div>
+        </Scene>
+        <Scene name="explode = 1 · 拆满" height={320}>
+          <div style={{ display: 'grid', placeItems: 'center', height: '100%' }}>
+            <SliceStack
+              angle={angle}
+              explode={1}
+              layers={TILTROTOR}
+              palette={TILTROTOR_PALETTE}
+              scale={2.4}
+              explodeGap={6}
+            />
+          </div>
         </Scene>
       </div>
     </div>

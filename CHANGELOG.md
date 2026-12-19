@@ -9,6 +9,8 @@
 
 ### Added
 
+- **风场草地 `WindField`。** 一片定向草丝被底风和一对反向旋转的旋翼涡吹弯，旋翼对 16 秒走一圈 8 字，掠过河道时水面起同心波；默认约每 100 px² 3 根，`density` 可加到 10 万根。`still={{ time }}` 定格到某一秒，`rotors`、`stream`、`wind`、`colors`、`flowers` 可调，`onFrame` 每帧回传飞行状态好叠加别的画面；需要 WebGL2，没有时只留 `children`。
+- **切片叠层 `SliceStack`。** 俯视像素切片从下往上叠出体积，`explode` 把层拉开看结构；`prepareSlices` + `drawSliceStack` / `drawSliceShadow` 能画进任意 2D 画布，`sliceToScreen` 算挂件位置。文档站的风场页用它画了一架倾转旋翼机，跟风眼同步、悬停时拆层。
 - **A 股选股。** `MiniKline` 与 `MiniKCardGrid` 共用 MA5/10/20、成交量柱和命中日标记。`FormulaPanel` 支持按组和名称搜索，`FormulaConditions` 可单独展示实际值、比较符、阈值和通过、失败、缺数三种结果。
 - **A 股复盘。** `LimitUpSealChart` 逐股展示折叠午休的封板时段。`ThemeCard` 可传首板与炸板家数，悬停或聚焦成员可读详情。`TurnoverForecast` 可传 `series` 拖动回看预测与昨日基准，省略时沿用原外推算法。
 - **梯队与跌停状态。** `LimitLadder` 的 `history.firstBoard` 传首板家数，`history.completeness` 传 0–1 比例。`direction="down"` 配 `DownLadderLabels` 展示连跌层级和 `ladderDownSummary` 汇总。`LimitStatus` 支持连续跌停、翘板和止跌。

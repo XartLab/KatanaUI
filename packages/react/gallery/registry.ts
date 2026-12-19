@@ -11882,6 +11882,47 @@ export const PAGES: readonly DocPage[] = [
     keys: [],
   },
   {
+    id: 'wind-field',
+    group: 'motion',
+    cardHeight: 240,
+    title: 'WindField 风场草地',
+    summary:
+      '一片定向草丝被风吹弯：风场 = 底风（带沿风向传播的阵风）+ 一对反向旋转的旋翼涡（Rankine 涡，核内线性、核外 1/r，带下洗外流，中心速度为 0）。旋翼对按 16 秒的飞行时间线走：原地起转、爬升、横向 8 字、悬停、降落；飞高了、舱前倾了，打到地面的风眼变弱变大；涡旋到了水上，水面以它为圆心起同心波。onFrame 每帧回传飞行状态，演示页的旋翼机（SliceStack 切片叠层）就在里面同步画，悬停时拆层。弯折按 tanh 饱和、梢的位移最多 0.9 倍草长，沿草按 s² 分布。风场按 6px 网格在 CPU 算、着色器双线性插值后弯草，草再多 CPU 也只算格点；WebGL2 一根草一个实例，默认每 100 px² 3 根，上限 10 万根；画面是时间的纯函数，同种子同时刻同一张。适用封面、空状态、加载页的底；只当底，不承载数据。',
+    exports: ['WindField'],
+    propParts: [{ part: 'WindField' }],
+    states: [
+      '运行：时间按 dt × speed 前进，16 秒一个周期，回到起点没有接缝。',
+      '暂停（paused）或屏外：停在当前时刻。still={ time }：画那一时刻，不动。',
+      '减少动态效果：画 t = 0 的一帧，不动。',
+      '尺寸或 DPR 变化：画布按 DPR（封顶 2）重设像素，按新尺寸重新种草（同种子同布局）。',
+      '没有 WebGL2：不画，只留 children。',
+    ],
+    donts: [
+      '不要拿草的朝向或疏密表示数据：风场是装饰。',
+      '一屏不要放多个在跑的：每个都要一份 WebGL 上下文，每帧还要算一遍风场网格。',
+    ],
+    composition: 'WindField\n  canvas（aria-hidden，WebGL2）\n  div（children）',
+    keys: [],
+  },
+  {
+    id: 'slice-stack',
+    group: 'motion',
+    cardHeight: 240,
+    title: 'SliceStack 切片叠层',
+    summary:
+      '俯视像素切片从下往上叠（sprite stacking）：第 i 层上移 i × 间距，整叠按 angle 旋转，看起来有体积；explode 0→1 把每层额外拉开 explodeGap，结构一层层摊开。切片是字符行，`.` 与空格透明，其余字符查调色板（CSS 颜色或令牌名）；每层按高度明暗 0.62→1，合拢时每层画「间距取整」份填缝、拆满只画一份。prepareSlices + drawSliceStack / drawSliceShadow 可画进任意 2D 画布，风场草地的旋翼机就是这样同步画上去的。',
+    exports: ['SliceStack', 'prepareSlices', 'drawSliceStack', 'drawSliceShadow', 'sliceToScreen', 'sliceLayerOffset'],
+    propParts: [{ part: 'SliceStack' }],
+    states: [
+      '静态：属性（切片、调色板、朝向、缩放、拆层）变了重画一次，不自己动。',
+      '画布按 DPR（封顶 2）出像素，关闭平滑，像素边是硬的。',
+      '有 label 时 role=img 带读屏名，没有时 aria-hidden。',
+    ],
+    donts: ['不要拿它画数据：它只摆模型。', '切片别超过约 64 层：每层合拢时要画好几份。'],
+    composition: 'SliceStack\n  canvas（2D）',
+    keys: [],
+  },
+  {
     id: 'chart-ground',
     group: 'motion',
     cardHeight: 240,
