@@ -1,6 +1,6 @@
 {
   "name": "@katana-ui/dots",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "private": true,
   "description": "Katana UI 的点阵动效引擎：25 个图案 × 7 种布局 × 8 种点形，14 个按工作台状态起名的预设；预设可存成 JSON，可自己写图案。核心不依赖框架（原生 canvas 控制器 + 全页共用帧时钟），React 的 DotField 在 ./react。",
   "license": "MIT",
@@ -41,7 +41,7 @@
     "build:site": "node scripts/site-assets.mjs && vp build site"
   },
   "devDependencies": {
-    "@katana-ui/tokens": "0.7.0",
+    "@katana-ui/tokens": "0.8.0",
     "@types/node": "26.6.12",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
