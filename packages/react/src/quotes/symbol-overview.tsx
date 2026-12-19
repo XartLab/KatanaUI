@@ -19,6 +19,7 @@ import { ToggleGroup, ToggleGroupItem } from '../primitives/toggle-group.tsx'
 import { ChangeText } from './change-text.tsx'
 import { plainPrice, type FormatPrice } from './quote-row.ts'
 import { nearestIndex, percentSeries, timeSpan, timeX } from './symbol-overview-model.ts'
+import { ariaNumber } from '../lib/aria-number.ts'
 
 export type SymbolOverviewItem = {
   /** Stable id of the symbol; the tab value. */
@@ -268,8 +269,8 @@ function OverviewPlot({
         tabIndex={0}
         aria-label={labels.chart}
         aria-valuemin={0}
-        aria-valuemax={lastIndex}
-        aria-valuenow={at}
+        aria-valuemax={ariaNumber(lastIndex)}
+        aria-valuenow={ariaNumber(at)}
         aria-valuetext={`${formatTime(atTime)}  ${readRows.map((row) => `${row.label} ${row.value}`).join('  ')}`}
         data-slot="symbol-overview-plot"
         onPointerMove={move}

@@ -9,6 +9,7 @@ import { clamp, signed } from '../lib/num.ts'
 import { ToggleGroup, ToggleGroupItem } from '../primitives/toggle-group.tsx'
 import { RatingGauge } from './rating-gauge.tsx'
 import { ratingZone } from './rating-gauge-model.ts'
+import { ariaNumber } from '../lib/aria-number.ts'
 
 export type RatingPanelVerdict = 'sell' | 'neutral' | 'buy'
 
@@ -124,7 +125,7 @@ export function RatingPanel({
               aria-label={gauge.label}
               aria-valuemin={-1}
               aria-valuemax={1}
-              aria-valuenow={Number.isFinite(gauge.score) ? clamp(gauge.score, -1, 1) : 0}
+              aria-valuenow={ariaNumber(Number.isFinite(gauge.score) ? clamp(gauge.score, -1, 1) : 0)}
               aria-valuetext={ratingPanelText(gauge, labels, score)}
             >
               <span className="k-rpanel-name">{gauge.label}</span>

@@ -3,6 +3,7 @@
 // 功能参照 TradingView 小组件 Symbol Info 的区间（tradingview.com/widget-docs，2026-11-14 读：页面只说有「显示品种详情」，没写区间条的样子）与 ATAS 的区间读数，
 // 画法我们自己定：标记按弹簧（snappy）滑到新位置；数据在区间外就贴边；最高等于最低时不画标记（没有位置可说）。不嵌、不抄其代码与样式。
 import { fillVar } from '../lib/fill.ts'
+import { ariaNumber } from '../lib/aria-number.ts'
 
 export type RangeBarProps = {
   /** Lowest value; no marker is drawn when high is not greater than low. */
@@ -89,9 +90,9 @@ export function RangeBar({
       : ({
           role: 'meter',
           'aria-label': label,
-          'aria-valuemin': known(low) ? low : undefined,
-          'aria-valuemax': known(high) ? high : undefined,
-          'aria-valuenow': now,
+          'aria-valuemin': ariaNumber(known(low) ? low : undefined),
+          'aria-valuemax': ariaNumber(known(high) ? high : undefined),
+          'aria-valuenow': ariaNumber(now),
           'aria-valuetext': reading,
         } as const)
   const body = (

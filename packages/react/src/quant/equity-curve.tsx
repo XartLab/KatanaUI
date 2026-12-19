@@ -52,6 +52,7 @@ import {
   type GapMode,
   type Plot,
 } from '../lib/chart/series-geometry.ts'
+import { ariaNumber } from '../lib/aria-number.ts'
 
 export type EquityCurvePoint = {
   /** 这一点的时刻（毫秒）：横轴按它摆。 */
@@ -478,8 +479,8 @@ export function EquityCurve({
               role="slider"
               aria-label={label}
               aria-valuemin={0}
-              aria-valuemax={lastIndex}
-              aria-valuenow={markedIndex}
+              aria-valuemax={ariaNumber(lastIndex)}
+              aria-valuenow={ariaNumber(markedIndex)}
               aria-valuetext={`${marked.title}  ${marked.equityText}`}
               data-slot="equity-main"
               tabIndex={0}

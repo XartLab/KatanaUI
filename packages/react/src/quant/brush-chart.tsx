@@ -47,6 +47,7 @@ import {
   type GapMode,
   type SeriesValue,
 } from '../lib/chart/series-geometry.ts'
+import { ariaNumber } from '../lib/aria-number.ts'
 
 const finiteOnly = (values: readonly SeriesValue[]): number[] =>
   values.filter((value): value is number => value !== null && Number.isFinite(value))
@@ -172,8 +173,8 @@ export function BrushStrip({
         tabIndex={0}
         aria-label={labels.window}
         aria-valuemin={0}
-        aria-valuemax={Math.max(0, count - (end - start))}
-        aria-valuenow={start}
+        aria-valuemax={ariaNumber(Math.max(0, count - (end - start)))}
+        aria-valuenow={ariaNumber(start)}
         aria-valuetext={`${formatX(start)} – ${formatX(end - 1)}`}
         style={{ left: `${left}%`, width: `${width}%` }}
         onPointerDown={begin('move')}
@@ -189,8 +190,8 @@ export function BrushStrip({
         tabIndex={0}
         aria-label={labels.start}
         aria-valuemin={0}
-        aria-valuemax={end - minSpan}
-        aria-valuenow={start}
+        aria-valuemax={ariaNumber(end - minSpan)}
+        aria-valuenow={ariaNumber(start)}
         aria-valuetext={formatX(start)}
         onPointerDown={begin('start')}
         onPointerMove={move}
@@ -205,9 +206,9 @@ export function BrushStrip({
         role="slider"
         tabIndex={0}
         aria-label={labels.end}
-        aria-valuemin={start + minSpan - 1}
-        aria-valuemax={count - 1}
-        aria-valuenow={end - 1}
+        aria-valuemin={ariaNumber(start + minSpan - 1)}
+        aria-valuemax={ariaNumber(count - 1)}
+        aria-valuenow={ariaNumber(end - 1)}
         aria-valuetext={formatX(end - 1)}
         onPointerDown={begin('end')}
         onPointerMove={move}

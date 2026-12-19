@@ -51,6 +51,7 @@ import {
   type RunDetailStep,
   type RunDetailStepStatus,
 } from './run-model.ts'
+import { ariaNumber } from '../../lib/aria-number.ts'
 
 /** One key-value row of the details. */
 export type RunDetailRow = {
@@ -333,7 +334,7 @@ export function AgentRunDetail({
           aria-label={labels.progress}
           aria-valuemin={0}
           aria-valuemax={100}
-          aria-valuenow={percent}
+          aria-valuenow={ariaNumber(percent)}
           aria-valuetext={labels.progressValue(percent, labels.status[status])}
           style={{ '--ard-ticks': tickCount } as CSSProperties}
           data-slot="run-progress"

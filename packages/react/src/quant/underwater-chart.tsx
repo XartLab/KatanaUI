@@ -35,6 +35,7 @@ import {
 } from '../lib/chart/series-geometry.ts'
 import { defaultTimeTicks, timeX } from './equity-curve-model.ts'
 import { maxDrawdownSegment } from './underwater-model.ts'
+import { ariaNumber } from '../lib/aria-number.ts'
 
 export type UnderwaterChartLabels = {
   /** 回撤的名字（图例、提示窗）。 */
@@ -264,8 +265,8 @@ export function UnderwaterChart({
               ? {
                   role: 'slider',
                   'aria-valuemin': 0,
-                  'aria-valuemax': count - 1,
-                  'aria-valuenow': active ?? lastKnown,
+                  'aria-valuemax': ariaNumber(count - 1),
+                  'aria-valuenow': ariaNumber(active ?? lastKnown),
                   'aria-valuetext': `${formatTime(marked.time)}  ${ddText(marked.drawdown)}`,
                   tabIndex: 0,
                   onPointerMove: move,
