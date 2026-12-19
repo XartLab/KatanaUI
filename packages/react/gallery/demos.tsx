@@ -415,6 +415,7 @@ import { FX2A_DEMOS } from './pages/motion-effects-fx2a.tsx'
 import { FX2B_DEMOS } from './pages/motion-effects-fx2b.tsx'
 import { FX3A_DEMOS } from './pages/motion-effects-fx3a.tsx'
 import { FX3B_DEMOS } from './pages/motion-effects-fx3b.tsx'
+import { MarginalPlotDemo } from './pages/marginal-plot.tsx'
 
 import { RuleBuilderDemo } from './pages/rule-builder.tsx'
 
@@ -792,6 +793,7 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
   'row-actions': RowActionsDemo,
   'uptime-bars': UptimeBarsDemo,
   'range-histogram-slider': RangeHistogramSliderDemo,
+  'marginal-plot': MarginalPlotDemo,
   ridgeline: RidgelineDemo,
   'quantile-layers': QuantileLayersDemo,
   'slope-chart': SlopeChartDemo,

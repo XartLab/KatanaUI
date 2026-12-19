@@ -129,6 +129,7 @@
 @import './theme/agent-drawer.css';
 @import './theme/uptime-bars.css';
 @import './theme/range-histogram-slider.css';
+@import './theme/marginal-plot.css';
 @import './theme/ridgeline.css';
 @import './theme/slope-chart.css';
 @import './theme/radar-chart.css';

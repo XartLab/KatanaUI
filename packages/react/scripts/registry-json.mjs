@@ -43,6 +43,10 @@ const INTERNAL = {
     '像素生长的顺序：8 邻接广度优先的步数、同一步按角度、不连通块的接续，以及按步数升的五声音阶，PixelGrow 用。',
   'book-hinge': '书页铰链的姿态：翻开角、书脊折痕、投影与背面暗化，以及翻过 90° 后的居中平移量，BookCard 用。',
   'bubble-shape': '消息气泡的圆角、尾巴几何与弹出原点（尾尖），MessageBubble 用。',
+  'marginal-plot-model':
+    'MarginalPlot 的纯逻辑：二维格按 bin 聚合（和、有效数、最大三份，三种投影降采样前后不变）、两条边缘投影、排版、十字准线几何与键盘走格，配 fast-check 性质测试。',
+  'marginal-plot-draw':
+    'MarginalPlot 的绘制：格子画成一格一像素的图再放大到画布，等高线经 contour-math 每条等级一条 path，投影条合成一条 path。',
   'card-exit-model': '卡片离场的四种方式与收高：离场后列表总高度守恒，CardExit 用。',
   'css-duration': '把元素上的时长令牌（--dur-*、--stagger）读成秒，JS 驱动的动效跟着主题与减少动态效果走。',
   'depth-ring-model': '环形卡片的等角分布、吸附到最近一张与随距离单调的模糊和变暗，DepthRing 用。',

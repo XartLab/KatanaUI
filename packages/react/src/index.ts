@@ -703,6 +703,15 @@ export {
   type RangeHistogramSliderProps,
 } from './patterns/range-histogram-slider.tsx'
 export { histogramBins } from './patterns/range-histogram-model.ts'
+export {
+  MarginalPlot,
+  type MarginalData,
+  type MarginalPlotLabels,
+  type MarginalPlotProps,
+  type MarginalReduce,
+  type MarginalSize,
+  type MarginalView,
+} from './patterns/marginal-plot.tsx'
 
 // 文字动效（改自 SmoothUI，MIT；各文件头写明出处与归并关系）。
 export {
