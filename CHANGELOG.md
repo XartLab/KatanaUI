@@ -9,6 +9,8 @@
 
 ### Added
 
+- **带出处的数字卡 `SourcedNumberCard`（#469，KATANAview #2854 的同名件搬进来）。** 表格里一个数的悬停卡：名字与值（等宽数字）、几行「名：值」（`rows` 的值里写 `\n` 换行）、`notes` 补充、`footer` 键盘提示；带方向的值给 `tone`，不给就不染色。只管样子，放进你自己的 `PopoverContent`（`variant="bare" material="solid" className="k-mat-overlay"`），入场自动是 120ms。KATANAview 换用后删掉 `src/ui/SourcedNumberCard.tsx` 与 `ui.css` 里的 `.kc-numcard*`。
+- **浮层的实色材质 `material="solid"`（`PopoverContent`、`HoverCardContent`，类型 `OverlayMaterial`）。** Graphite 下不透、不模糊，边与阴影照旧；数据卡压在表格上时用它，不用再写选择器盖主题的玻璃。默认 `glass` 不变。
 - **A 股选股。** `MiniKline` 与 `MiniKCardGrid` 共用 MA5/10/20、成交量柱和命中日标记。`FormulaPanel` 支持按组和名称搜索，`FormulaConditions` 可单独展示实际值、比较符、阈值和通过、失败、缺数三种结果。
 - **A 股复盘。** `LimitUpSealChart` 逐股展示折叠午休的封板时段。`ThemeCard` 可传首板与炸板家数，悬停或聚焦成员可读详情。`TurnoverForecast` 可传 `series` 拖动回看预测与昨日基准，省略时沿用原外推算法。
 - **梯队与跌停状态。** `LimitLadder` 的 `history.firstBoard` 传首板家数，`history.completeness` 传 0–1 比例。`direction="down"` 配 `DownLadderLabels` 展示连跌层级和 `ladderDownSummary` 汇总。`LimitStatus` 支持连续跌停、翘板和止跌。

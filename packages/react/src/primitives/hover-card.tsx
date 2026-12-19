@@ -10,6 +10,7 @@ import type { ComponentProps, ReactNode } from 'react'
 import { cn } from '../lib/cn.ts'
 import { OVERLAY_OFFSET, useOverlayRoom } from '../lib/overlay-room.ts'
 import { childrenOf, partRender, slotOf } from '../lib/radix-compat.tsx'
+import type { OverlayMaterial } from './popover.tsx'
 
 // 悬停卡：指针停在触发器上（或键盘焦点到了它）弹出的一小块补充信息，跟弹层同一块材质；入场跟弹层一样从触发处轻升（theme/motion.css）。
 // 延迟：openDelay 700ms、closeDelay 300ms（Radix HoverCard 的默认值，我们沿用；UI SDK 的 delay 默认 600）：它是补充，不是主要路径，别急着弹。行为底座是 UI SDK 的 HoverCard（#263）。
@@ -48,9 +49,13 @@ function HoverCardContent({
   className,
   align = 'center',
   sideOffset = OVERLAY_OFFSET,
+  material = 'glass',
   ref,
   ...props
-}: Omit<ComponentProps<typeof HoverCardPanel>, 'render'>) {
+}: Omit<ComponentProps<typeof HoverCardPanel>, 'render'> & {
+  /** Surface: `glass` follows the theme; `solid` is opaque with no blur (data cards over tables). */
+  material?: OverlayMaterial
+}) {
   // 浮层避让（#382）：离视窗 16、扣固定栏（UI SDK 的 collisionPadding 只收一个数，取四边最大）、触发器滚进吸顶栏下面时藏起来（lib/overlay-room.ts 补）；
   // 超高限在可用高度里、内部滚动、截断边渐隐。
   const room = useOverlayRoom<HTMLDivElement>(ref, undefined, undefined, { detach: true })
@@ -60,6 +65,7 @@ function HoverCardContent({
       align={align}
       sideOffset={sideOffset}
       collisionPadding={room.edge}
+      data-material={material === 'solid' ? 'solid' : undefined}
       render={partRender(slotOf(props, 'hover-card-content'), 'div')}
       className={cn(
         'k-mat-overlay k-fade k-text-body z-50 max-h-(--available-height) w-64 overflow-y-auto p-3 text-(color:--k-content-body-foreground) outline-0',
