@@ -20,8 +20,11 @@ test('逐股封板 · 午休两端重合，开过用虚线，炸板只有点', a
   await expect(rows.nth(2).locator('.k-seals-solid,.k-seals-gap')).toHaveCount(0)
   await expect(rows.nth(4)).toContainText('缺数据')
   await expect(rows.nth(4).locator('.k-seals-first')).toHaveCount(0)
+  // 整张图只占一个 Tab 站：↓ 走到下一行，Tab 直接离开时间轴。
+  await expect(rows.and(page.locator('[tabindex="0"]'))).toHaveCount(1)
   await rows.first().focus()
-  await page.keyboard.press('Tab')
+  await page.keyboard.press('ArrowDown')
+  await expect(rows.nth(1)).toBeFocused()
   await expect(
     page
       .getByText(/开板 2 次 · 封单额/)

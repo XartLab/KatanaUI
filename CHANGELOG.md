@@ -9,6 +9,7 @@
 
 ### Added
 
+- **`LimitUpSealChart` 与 `FormulaPanel` 有加载与出错状态。** 新可选 `loading`、`loadingText`、`error`（同 `LimitLadder`、`KpiChart` 的图表契约）：200ms 后出加载标记、根上 `aria-busy`；出错盖住加载与空，可给原始错误与重试。封板图的标题照留。没有数据时空、加载、出错三态一样高（主体 160px）；刷新时照传旧数据再设 `loading`，外框高度不变。`FormulaPanel` 的搜索框在加载与出错时留在原处。
 - **A 股选股。** `MiniKline` 与 `MiniKCardGrid` 共用 MA5/10/20、成交量柱和命中日标记。`FormulaPanel` 支持按组和名称搜索，`FormulaConditions` 可单独展示实际值、比较符、阈值和通过、失败、缺数三种结果。
 - **A 股复盘。** `LimitUpSealChart` 逐股展示折叠午休的封板时段。`ThemeCard` 可传首板与炸板家数，悬停或聚焦成员可读详情。`TurnoverForecast` 可传 `series` 拖动回看预测与昨日基准，省略时沿用原外推算法。
 - **梯队与跌停状态。** `LimitLadder` 的 `history.firstBoard` 传首板家数，`history.completeness` 传 0–1 比例。`direction="down"` 配 `DownLadderLabels` 展示连跌层级和 `ladderDownSummary` 汇总。`LimitStatus` 支持连续跌停、翘板和止跌。
@@ -33,6 +34,8 @@
 
 ### Changed
 
+- **封板行、题材成员行、公式趋势线读屏能读了。** `LimitUpSealChart` 的行是列表项，读屏名「简称 · 状态」；`ThemeCard` 不可点的成员行读屏名「简称 · 时间」；`FormulaPanel` 的命中数趋势线只念区间，不再逐个念三十个历史值。调用方不用改。
+- **封板时间轴与题材成员只占一个 Tab 站。** `LimitUpSealChart` 的行、`ThemeCard` 不可点的成员行改成方向键走行（↑ ↓、Home / End），Tab 直接离开；以前每一行一个 Tab 站，八十只涨停就要按八十次。调用方不用改。
 - **`MarketPulse` 的表盘画三段。** 原来只画上涨一段，现在上涨、平盘、下跌铺满半圆（就是 `BreadthDial`），中间照旧写上涨占比；读屏名多了三个家数（`PulseLabels` 新加可选的 `breadthAria`，不给用 `shareAria`）。不用改调用。
 - **`DataGrid` 的 `auctionStep` 列与 `AuctionStepSpark` 按像素采样逐笔数据。** 两百个点的竞价在 64px 里不再挤成一团：每个像素留首、最低、最高、末四个点，起点、终点与极值都在。不用改调用。
 

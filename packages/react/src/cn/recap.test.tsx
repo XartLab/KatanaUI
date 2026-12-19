@@ -5,6 +5,7 @@ import { LimitUpSealChart, sealSpan, type LimitUpSealRow } from './limit-up-seal
 import { TurnoverForecast } from './turnover-forecast.tsx'
 import { ThemeCard } from './theme-card.tsx'
 import { cnLabelsZh } from './labels.ts'
+import { FormulaPanel } from './formula-panel.tsx'
 
 const row: LimitUpSealRow = { code: '1', name: '甲', time: '10:00', status: 'sealed', openCount: 2, lastSeal: '13:05' }
 
@@ -68,4 +69,53 @@ test('外部序列按时刻排序，同刻以最后一条为准，缺预测处�
   )
   expect(html).toContain('1.40万亿')
   expect(html).toMatch(/<path d="M[^"L]+M/)
+})
+
+test('封板时间轴与题材成员只占一个 Tab 站（roving），不是每行一个', () => {
+  const rows = ['1', '2', '3'].map((code) => ({ ...row, code }))
+  const seals = renderToStaticMarkup(<LimitUpSealChart rows={rows} />)
+  expect(seals.match(/tabindex="0"/g)).toHaveLength(1)
+  expect(seals.match(/tabindex="-1"/g)).toHaveLength(2)
+  const members = rows.map(({ code, name }) => ({ code, name }))
+  const card = renderToStaticMarkup(<ThemeCard theme={{ key: 'a', name: '甲', members }} />)
+  expect(card.match(/data-roving-row=""[^>]*tabindex="0"|tabindex="0"[^>]*data-roving-row=""/g)).toHaveLength(1)
+})
+
+test('封板图与公式面板有加载与出错状态：出错盖住加载，标题留着', () => {
+  const error = { title: '加载失败', detail: 'GET /x 502' }
+  const sealLoading = renderToStaticMarkup(<LimitUpSealChart rows={[row]} loading />)
+  expect(sealLoading).toContain('aria-busy="true"')
+  expect(sealLoading).toContain('data-covered="true"')
+  expect(sealLoading).toContain(cnLabelsZh.limitUpSealChart.region)
+  const sealError = renderToStaticMarkup(<LimitUpSealChart rows={[row]} loading error={error} />)
+  expect(sealError).toContain('加载失败')
+  expect(sealError).toContain('data-covered="true"')
+  const none = () => {}
+  const panel = renderToStaticMarkup(<FormulaPanel items={[]} value={null} onValueChange={none} error={error} />)
+  expect(panel).toContain('加载失败')
+  expect(panel).toContain('data-covered="true"')
+  const busy = renderToStaticMarkup(<FormulaPanel items={[]} value={null} onValueChange={none} loading />)
+  expect(busy).toContain('aria-busy="true"')
+})
+
+test('封板图与公式面板：空态走同一个状态层，出错带重试钮，刷新时旧行留着占位（#474）', () => {
+  const none = () => {}
+  const empty = renderToStaticMarkup(<LimitUpSealChart rows={[]} />)
+  expect(empty).toContain('data-state="empty"')
+  expect(empty).toContain(cnLabelsZh.limitUpSealChart.empty)
+  expect(empty).toContain('data-empty="true"')
+  const retry = { title: '加载失败', retryLabel: '重试', onRetry: none }
+  expect(renderToStaticMarkup(<LimitUpSealChart rows={[]} error={retry} />)).toContain('data-slot="chart-state-retry"')
+  expect(renderToStaticMarkup(<FormulaPanel items={[]} value={null} onValueChange={none} error={retry} />)).toContain(
+    'data-slot="chart-state-retry"',
+  )
+  // 刷新：传着旧行加载，行照挂着（盖着、不可见），外框才不跳。
+  const refresh = renderToStaticMarkup(<LimitUpSealChart rows={[row]} loading />)
+  expect(refresh).toContain('data-covered="true"')
+  expect(refresh).toContain('data-slot="seal-row"')
+  const panelEmpty = renderToStaticMarkup(<FormulaPanel items={[]} value={null} onValueChange={none} />)
+  expect(panelEmpty).toContain('data-state="empty"')
+  expect(panelEmpty).toContain('type="search"')
+  const panelBusy = renderToStaticMarkup(<FormulaPanel items={[]} value={null} onValueChange={none} loading />)
+  expect(panelBusy).toContain('type="search"')
 })

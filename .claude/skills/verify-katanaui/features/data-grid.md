@@ -34,6 +34,8 @@
 - **表格 / 卡片切换（#435）。** 在 `#/mini-k-card-grid`，`section.getByTestId('mini-k-views')`（默认卡片视图，按涨跌幅降序）。点 `getByRole('button', { name: '表格' })`：出表头，行序跟卡片顺序一致；点一行「示例甲」：右边 `mini-k-views-detail` 出它的卡；再点「卡片」：那张卡 `aria-pressed="true"`、`aria-current="true"`，`backgroundColor` 跟没选的卡不同。点「降序」钮（`[data-slot="grid-cards-dir"]`）：卡片顺序倒过来，钮名变「升序」。
 - `#/mini-k-card-grid` 的示例甲有三条不同色的均线、底部量柱和 11 月 25 日的灰带。切到表格，日 K 列保留同一交易日和三条线，点图联动右侧详情。
 - `#/formula-panel` 搜「趋势」只剩两项，搜「rsi」选中波段公式，明细换成 RSI14 与涨幅。清空后选 MACD 金叉，核对 DIF 通过、量比失败、前日成交额缺数，阈值 0 仍显示。输入不存在的名称出现空态。
+- `#/formula-panel` 读屏：左栏每项的趋势线 `role="img"`，名称是一句区间「命中数 最小–最大」（首屏前三项读「命中数 6–18」「命中数 0–9」「命中数 4–12」），不逐个念历史；趋势全是空值时写「命中数 —」。由 `browser/cn-recap-a11y.browser.test.tsx` 守着（30 个点读「命中数 10–39」）。
+- `#/formula-panel` 空、加载与出错：页下一排三张，三张都留着搜索框；空那张居中写「暂无公式」，加载那张根带 `aria-busy="true"`、200ms 后出「载入公式」；出错那张写「公式加载失败」、原始错误与「重试」，状态层铺满搜索框以下（宽 600 的容器里宽大于 500px、高大于 150px）。三张外框一样高（宽 360 时都是 186px，差不超 0.5px，#474）。
 - **证据。** `$KUI drive data-grid`：七步七张截图，`grid-priority-collapsed.aria.yml` 是收起时那张表的 ARIA 快照。
 
 ## Gotchas

@@ -22,6 +22,9 @@ import { DRAGON_ITEMS } from '../usage/NetBuyBarUsage.tsx'
 import { REASON_GROUPS } from '../usage/ReasonGroupListUsage.tsx'
 import { SENTIMENT_DAYS, SENTIMENT_METRICS, SENTIMENT_STAGES } from '../usage/SentimentCycleUsage.tsx'
 import { HEAT_DATES, HEAT_ROWS } from '../usage/ThemeHeatMatrixUsage.tsx'
+import { FormulaPanel } from '../../src/cn/formula-panel.tsx'
+import { FormulaPanelUsage } from '../usage/FormulaPanelUsage.tsx'
+import { Row } from './parts.tsx'
 
 const NOTE = '演示数据：编出来的，不是行情；口径由调用方定。本页根上设了 data-updown="cn"（红涨绿跌）。'
 
@@ -313,5 +316,33 @@ export function NetBuyBarDemo() {
         />
       </Frame>
     </div>
+  )
+}
+
+export function FormulaPanelDemo() {
+  return (
+    <>
+      <FormulaPanelUsage />
+      <p className="gal-note">
+        空、加载、出错（图表契约「三种状态」）：搜索框留在原处，状态层盖住搜索框以下，没有公式时列表区
+        160px，三态一样高；200ms 后出加载标记；出错盖住加载与空，给原始错误与重试。
+      </p>
+      <Row>
+        <div className="gal-wide" style={{ maxWidth: 360 }}>
+          <FormulaPanel items={[]} value={null} onValueChange={() => {}} />
+        </div>
+        <div className="gal-wide" style={{ maxWidth: 360 }}>
+          <FormulaPanel items={[]} value={null} onValueChange={() => {}} loading loadingText="载入公式" />
+        </div>
+        <div className="gal-wide" style={{ maxWidth: 360 }}>
+          <FormulaPanel
+            items={[]}
+            value={null}
+            onValueChange={() => {}}
+            error={{ title: '公式加载失败', detail: 'GET /api/formulas 502', retryLabel: '重试', onRetry: () => {} }}
+          />
+        </div>
+      </Row>
+    </>
   )
 }

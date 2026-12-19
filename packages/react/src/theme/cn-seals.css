@@ -17,12 +17,19 @@
   color: var(--k-content-primary-foreground);
   margin-bottom: var(--space-2);
 }
+/* 列由 .k-seals-rows 定，轴与各行用 subgrid 共用：状态列取最长的状态词（至少 4em），轨道收缩让位，
+   各行轨道右缘对齐；状态词由调用方给（labels），换成长的也不越出栏宽（#474 审查补）。 */
+.k-seals-rows {
+  display: grid;
+  grid-template-columns: minmax(0, 26%) minmax(0, 1fr) minmax(4em, max-content);
+  column-gap: var(--space-3);
+}
 .k-seals-axis,
 .k-seals-row {
   display: grid;
-  grid-template-columns: minmax(0, 26%) minmax(0, 1fr) 4em;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
   align-items: center;
-  gap: var(--space-3);
   min-height: 28px;
 }
 .k-seals-axis > div {
@@ -39,6 +46,17 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+/* 主体（#474）：状态层（ChartState，absolute inset 0）盖在这里。没有行时高 160px，同图表的状态框（chart-kit.css 的 .k-chart-frame），
+   空、加载、出错三态一样高；有行时按行撑高，盖着时旧行照占位、不可见，刷新时外框不跳（行少时状态层按高度档少写几样）。 */
+.k-seals-body {
+  position: relative;
+}
+.k-seals-body[data-empty] {
+  min-height: 160px;
+}
+.k-seals-body[data-covered] > .k-seals-rows {
+  visibility: hidden;
 }
 .k-seals-row {
   --seal-color: var(--pnl-up);
@@ -89,10 +107,12 @@
   border-left: 1px dashed var(--k-content-secondary-foreground);
 }
 @container (width < 520px) {
+  .k-seals-rows {
+    grid-template-columns: minmax(0, 1fr) minmax(4em, max-content);
+  }
   .k-seals-axis,
   .k-seals-row {
-    grid-template-columns: minmax(0, 1fr) 4em;
-    gap: var(--space-1) var(--space-3);
+    row-gap: var(--space-1);
     padding-inline: var(--space-1);
   }
   .k-seals-name {

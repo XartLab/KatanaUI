@@ -175,22 +175,44 @@ export function LimitUpSealChartDemo() {
         <LimitUpSealChart rows={seals} now="14:20" />
       </div>
       <p className="gal-note">最坏情况 · 窄栏、长名、末封缺失、停牌及空列表</p>
-      <div className="gal-wide" style={{ maxWidth: 300 }}>
-        <LimitUpSealChart
-          rows={[
-            {
-              code: '000006',
-              name: '*ST示例超长中文证券股份有限公司',
-              time: '14:59',
-              status: 'sealed',
-              openCount: 1,
-              streak: 11,
-            },
-            { code: '000007', name: '停牌示例', status: null },
-          ]}
-        />
-        <LimitUpSealChart rows={[]} />
+      <div className="gal-row" style={{ alignItems: 'flex-start', flexDirection: 'column', gap: 12 }}>
+        <div className="gal-wide" style={{ maxWidth: 300 }}>
+          <LimitUpSealChart
+            rows={[
+              {
+                code: '000006',
+                name: '*ST示例超长中文证券股份有限公司',
+                time: '14:59',
+                status: 'sealed',
+                openCount: 1,
+                streak: 11,
+              },
+              { code: '000007', name: '停牌示例', status: null },
+            ]}
+          />
+        </div>
+        <div className="gal-wide" style={{ maxWidth: 300 }}>
+          <LimitUpSealChart rows={[]} />
+        </div>
       </div>
+      <p className="gal-note">
+        空、加载、出错（图表契约「三种状态」）：标题留着，状态层盖在主体上，没有行时主体
+        160px，三态一样高；刷新时照传旧行，外框不跳。
+      </p>
+      <Row>
+        <div className="gal-wide" style={{ maxWidth: 360 }}>
+          <LimitUpSealChart rows={[]} />
+        </div>
+        <div className="gal-wide" style={{ maxWidth: 360 }}>
+          <LimitUpSealChart rows={[]} loading loadingText="载入封板数据" />
+        </div>
+        <div className="gal-wide" style={{ maxWidth: 360 }}>
+          <LimitUpSealChart
+            rows={[]}
+            error={{ title: '封板数据加载失败', detail: 'GET /api/seals 504', retryLabel: '重试', onRetry: () => {} }}
+          />
+        </div>
+      </Row>
     </>
   )
 }
