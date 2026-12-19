@@ -51,7 +51,7 @@ jobs:
   shots:
     runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-latest' || fromJSON(vars.KATANAUI_RUNNER_HEAVY || vars.KATANAUI_RUNNER || '"ubuntu-latest"') }}
     container:
-      image: mcr.microsoft.com/playwright:v1.56.1-noble
+      image: mcr.microsoft.com/playwright:v1.66.1-noble
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -81,7 +81,7 @@ jobs:
   memleak:
     runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-latest' || fromJSON(vars.KATANAUI_RUNNER || '"ubuntu-latest"') }}
     container:
-      image: mcr.microsoft.com/playwright:v1.56.1-noble
+      image: mcr.microsoft.com/playwright:v1.66.1-noble
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -100,7 +100,7 @@ jobs:
   e2e:
     runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-latest' || fromJSON(vars.KATANAUI_RUNNER_HEAVY || vars.KATANAUI_RUNNER || '"ubuntu-latest"') }}
     container:
-      image: mcr.microsoft.com/playwright:v1.56.1-noble
+      image: mcr.microsoft.com/playwright:v1.66.1-noble
     strategy:
       fail-fast: false
       matrix:
@@ -126,7 +126,7 @@ jobs:
     if: github.event_name == 'pull_request'
     runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-latest' || fromJSON(vars.KATANAUI_RUNNER_HEAVY || vars.KATANAUI_RUNNER || '"ubuntu-latest"') }}
     container:
-      image: mcr.microsoft.com/playwright:v1.56.1-noble
+      image: mcr.microsoft.com/playwright:v1.66.1-noble
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
