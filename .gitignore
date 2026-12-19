@@ -22,3 +22,7 @@ playwright-report/
 
 # 验证技能 verify-katanaui 的运行状态与证据（.tmp/verify-katanaui/），本机草稿也放 .tmp/
 /.tmp/
+/packages/react/gallery/docs/index.generated.ts
+# 生成物不提交（#461）：prepare 与 fast 生成属性表，build:site 生成注册表；design-system/ 照旧提交、发版时生成
+/packages/react/gallery/props.generated.json
+/packages/react/registry.json

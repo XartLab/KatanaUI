@@ -38,9 +38,8 @@ describe('本包的属性表', () => {
     )
   })
 
-  it('与已提交的表一致（换行统一成 LF 再比）', () => {
-    const committed = readFileSync(new URL('../gallery/props.generated.json', import.meta.url), 'utf8')
-    expect(rendered).toBe(committed.replaceAll('\r\n', '\n'))
+  it('两次生成一样（属性表不提交，#461；各处读的是现生成的）', () => {
+    expect(render()).toBe(rendered)
   })
 })
 

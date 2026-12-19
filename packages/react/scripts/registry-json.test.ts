@@ -23,8 +23,10 @@ const registry = (await buildRegistry()) as { items: Item[] }
 
 describe('shadcn 注册表清单', () => {
   // 重新生成整份注册表，自建机忙时超过默认 5 秒（#190，2026-11-24 run 45319988571 / 45371922684）。
-  it('已提交的 registry.json 与源码一致（加了件没重新生成就红）', { timeout: 30_000 }, async () => {
-    expect(readFileSync(`${pkgDir}registry.json`, 'utf8')).toBe(await registryText())
+  it('registry.json 由源码生成、两次生成一样（不提交，build:site 时生成，#461）', { timeout: 30_000 }, async () => {
+    const text = await registryText()
+    expect(JSON.parse(text).items.length).toBeGreaterThan(0)
+    expect(await registryText()).toBe(text)
   })
 
   it('item 名唯一，文件都在，落点不撞', () => {

@@ -444,8 +444,3 @@ export function ImageLoadingDemo() {
     </div>
   )
 }
-
-export const FX3B_DEMOS = {
-  'drag-ripple': DragRippleDemo,
-  'image-loading': ImageLoadingDemo,
-} as const

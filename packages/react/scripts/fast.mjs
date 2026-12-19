@@ -20,6 +20,9 @@ import {
   shotExternalChanged,
   shotPlan,
 } from './shot-coverage.mjs'
+import { genDocsIndex, ownDocPageIds } from './gen-docs-index.mjs'
+
+genDocsIndex()
 
 const pkgDir = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const args = process.argv.slice(2)
@@ -128,6 +131,9 @@ if (changed.length === 0) {
   process.exit(0)
 }
 process.stdout.write(`改动 ${changed.length} 个文件\n`)
+// 属性表是生成物、不提交（#461）：改了源码就先重生成，后面的单测与类型检查读到的是新的。
+if (changed.some((f) => /^src\/.*\.tsx?$/.test(f) && !/\.test\.tsx?$/.test(f)))
+  run('属性表（props.generated.json）', process.execPath, ['scripts/docs-props.mjs'])
 
 // 删掉的文件（含改名的旧名）不交给 lint：文件不在了。它的影响由类型检查和单测去查。
 const lintable = changed.filter(
@@ -310,14 +316,8 @@ const pageIds = [...new Set([...dry.matchAll(/(?:graphite|console)--([a-z0-9-]+)
 )
 // e2e 只跑改动的件自己那页（页 id = 文件名）：引用它的那些页，样子已由组件截图查过，行为留给合并前的全量 e2e。
 // 认不出自己那页时（改的是 model、hook……）才退回波及的页，最多 3 页。
-const own = new Set(changed.map((f) => /([a-z0-9-]+?)(?:-model)?\.(?:tsx?|css)$/.exec(f)?.[1]).filter(Boolean))
-// 页 id 取文档站目录（registry.ts 里的 id: '…'），不经 vr-fast 的页单（共用层时它只列代表页）。
-const registryIds = new Set(
-  [...readFileSync(join(pkgDir, 'gallery', 'registry.ts'), 'utf8').matchAll(/^\s+id: '([a-z0-9-]+)',/gm)].map(
-    (m) => m[1],
-  ),
-)
-const ownIds = [...own].filter((id) => registryIds.has(id))
+// 页 id 取文档站目录（gallery/docs/<分组>/<页 id>.ts 的文件名），不经 vr-fast 的页单（共用层时它只列代表页）。
+const ownIds = ownDocPageIds(changed)
 const ids = ownIds.length ? ownIds : pageIds.length <= 3 ? pageIds : []
 
 // 共用层改动（vr-fast 提示「共用层」）波及面太大，快速模式不跑 e2e，提示合并前跑全量。

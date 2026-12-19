@@ -217,8 +217,3 @@ export function LiquidGlassDemo() {
     </div>
   )
 }
-
-export const FX3A_DEMOS = {
-  'continuous-corners': ContinuousCornersDemo,
-  'liquid-glass': LiquidGlassDemo,
-} as const

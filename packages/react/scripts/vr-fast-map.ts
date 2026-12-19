@@ -69,23 +69,19 @@ export function parseReexports(dir: string, source: string): [string, string[]][
   return out
 }
 
-/** demos.tsx：`import { A, B } from './pages/x.tsx'` 加 `'页id': A,` → `gallery/pages/x.tsx` → [页 id]。 */
-export function parseDemoFiles(source: string): Map<string, string[]> {
-  const byComponent = new Map<string, string>()
-  for (const match of source.matchAll(/import\s*\{([^}]*)\}\s*from\s*'\.\/([^']+)'/g)) {
-    for (const raw of match[1]!.split(',')) {
-      const name = raw
-        .split(/\s+as\s+/)
-        .pop()!
-        .trim()
-      if (name) byComponent.set(name, `gallery/${normalize(match[2]!)}`)
-    }
-  }
+/** 每页的预览 gallery/docs/<分组>/<页 id>.demo.tsx（#461）：它引的 gallery 文件 → [页 id]；demo 文件本身也算这一页。 */
+export function parseDemoFiles(demos: readonly { path: string; source: string }[]): Map<string, string[]> {
   const out = new Map<string, string[]>()
-  for (const match of source.matchAll(/^\s*'?([\w-]+)'?\s*:\s*(\w+),?\s*$/gm)) {
-    const file = byComponent.get(match[2]!)
-    if (!file) continue
-    out.set(file, [...(out.get(file) ?? []), match[1]!])
+  const add = (file: string, id: string) => out.set(file, [...(out.get(file) ?? []), id])
+  for (const { path, source } of demos) {
+    const id = path.slice(path.lastIndexOf('/') + 1, -'.demo.tsx'.length)
+    const dir = path.slice(0, path.lastIndexOf('/') + 1)
+    add(path, id)
+    for (const match of source.matchAll(/from\s*'(\.[^']+)'/g)) {
+      const file = normalize(`${dir}${match[1]}`)
+      if (/\.tsx?$/.test(file)) add(file, id)
+      else for (const ext of ['.tsx', '.ts']) add(`${file}${ext}`, id)
+    }
   }
   return out
 }
@@ -144,7 +140,7 @@ export function selectPages(changed: readonly string[], ctx: MapContext): Select
       /^(e2e|scripts|docs|design|ds|design-system|r|lib|public|\.pixelgate|patches)\//.test(file) ||
       /^(pixelgate|happo|playwright|tsconfig)[\w.-]*\.(ts|json)$/.test(file) ||
       /^(registry\.json|components\.json)$/.test(file) ||
-      /^gallery\/(registry\.ts|props\.generated\.json|props\.ts|usage\.ts|demos\.tsx|calls\.ts|coverage\.tsx|source-map\.ts|guidance\/.*|patterns\/.*)$/.test(
+      /^gallery\/(registry\.ts|props\.generated\.json|props\.ts|usage\.ts|demos\.tsx|calls\.ts|coverage\.tsx|source-map\.ts|guidance\/.*|patterns\/.*|docs\/[\w-]+\/[\w-]+\.ts|docs\/index\.generated\.ts)$/.test(
         file,
       )
     ) {
@@ -165,6 +161,11 @@ export function selectPages(changed: readonly string[], ctx: MapContext): Select
       /^gallery\/[\w-]+\.(css|tsx?)$/.test(file)
     ) {
       shared = true
+      continue
+    }
+    const demo = /^gallery\/docs\/[\w-]+\/([\w-]+)\.demo\.tsx$/.exec(file)
+    if (demo) {
+      ids.add(demo[1]!)
       continue
     }
     if (/^(src|gallery\/(usage|pages))\//.test(file)) {

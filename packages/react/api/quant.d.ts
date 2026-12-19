@@ -1,15 +1,208 @@
 // 自动生成（scripts/api-report.mjs）：公开接口快照，不手改。接口变了跑 pnpm api 更新，并在 CHANGELOG 写给用户看的说明。
-import { ChangeText, CompanyProfile, CompanyProfileFact, CompanyProfileLabels, CompanyProfileProps, CrossRateQuote, CrossRates, CrossRatesLabels, CrossRatesProps, KeyStatItem, KeyStats, KeyStatsProps, LegacyPeerItem, MetricCard, MetricCardGrid, MetricCardGridProps, MetricCardProps, MetricChange, MetricRange, MetricStage, MetricTrendTone, PeerCards, PeerCardsLabels, PeerCardsProps, PeerItem, PerformanceItem, PerformanceStrip, PerformanceStripProps, PivotRow, PivotTable, PnlText, RatingGroup, RatingRow, RatingVerdict, SymbolInfo, SymbolInfoProps, SymbolInfoRange, SymbolInfoStatus, SymbolOverview, SymbolOverviewItem, SymbolOverviewLabels, SymbolOverviewProps, SymbolOverviewRange, TechnicalRating, TechnicalRatingLabels, TechnicalRatingProps, TechnicalRatingTimeframe, formatPerformance, metricStageIndex, metricTrendTone } from "./_shared/company-profile.js";
-import { ComponentProps, ReactNode } from "react";
+/** @deprecated Moved to `@katana-ui/react/blocks`; kept here for one version. */
+import { BrushChart, BrushChartProps, BrushLabels, BrushStrip, BrushStripProps, BrushWindow, ChartLegendLabels, ChartLegendPosition, ConsensusBlock, ConsensusBlockProps, ConsensusParty, ConsensusState, ConsensusVerdict, EquityCurve, EquityCurveInputPoint, EquityCurveLabels, EquityCurvePoint, EquityCurveProps, FlowCellState, FlowDivergenceGauge, FlowDomGauge, FlowGaugeData, FlowGauges, FlowGaugesProps, FlowSignedGauge, Meter, MeterDisplay, MeterProps, MeterTone, RegimeBand, RegimeBandProps, RegimeStrip, RegimeStripProps, TooltipMode, countConsensus } from "./_shared/equity-curve.js";
 import { AUTO_SIZE, CompactFormat, CompactNumber, PriceFallback, PriceFormat, QuantityUnits, SizeFormat, Tone, compactNumber, compactParts, decimalsOfTick, formatCompact, formatCompactNumber, formatCount, formatPercentChange, formatPrice, formatQuantity, formatVolume, stepDecimal, toneOf } from "./_shared/index2.js";
-import { RatingLevel, RatingText, RatingTextProps, RowAction } from "./_shared/rating-text.js";
-import { ChartErrorInfo, ChartStatusProps, Domain, GapMode, Severity } from "./_shared/series-geometry.js";
-import { BrushChart, BrushChartProps, BrushLabels, BrushStrip, BrushStripProps, BrushWindow, ChartLegendLabels, ChartLegendPosition, ConsensusBlock, ConsensusBlockProps, ConsensusParty, ConsensusState, ConsensusVerdict, EquityCurve, EquityCurveInputPoint, EquityCurveLabels, EquityCurvePoint, EquityCurveProps, FlowCellState, FlowDivergenceGauge, FlowDomGauge, FlowGaugeData, FlowGauges, FlowGaugesProps, FlowSignedGauge, Meter, MeterDisplay, MeterProps, MeterTone, RegimeBand, RegimeBandProps, RegimeStrip, RegimeStripProps, TooltipMode, countConsensus } from "./_shared/consensus-block.js";
-import { ChartActionsLabels, ChartValueText, ChartViewProps, SeriesTableViewProps } from "./_shared/chart-table.js";
+import { ChangeText, CompanyProfile, CompanyProfileFact, CompanyProfileLabels, CompanyProfileProps, CrossRateQuote, CrossRates, CrossRatesLabels, CrossRatesProps, KeyStatItem, KeyStats, KeyStatsProps, LegacyPeerItem, MetricCard, MetricCardGrid, MetricCardGridProps, MetricCardProps, MetricChange, MetricRange, MetricStage, MetricTrendTone, PeerCards, PeerCardsLabels, PeerCardsProps, PeerItem, PerformanceItem, PerformanceStrip, PerformanceStripProps, PivotRow, PivotTable, PnlText, RatingGroup, RatingRow, RatingVerdict, SymbolInfo, SymbolInfoProps, SymbolInfoRange, SymbolInfoStatus, SymbolOverview, SymbolOverviewItem, SymbolOverviewLabels, SymbolOverviewProps, SymbolOverviewRange, TechnicalRating, TechnicalRatingLabels, TechnicalRatingProps, TechnicalRatingTimeframe, formatPerformance, metricStageIndex, metricTrendTone } from "./_shared/technical-rating.js";
+import { RatingLevel, RatingText, RatingTextProps, RowAction } from "./_shared/row-actions.js";
 import { SparkTile, SparkTileProps, SparkTileState } from "./_shared/spark-tile.js";
-import { DistributionBars, DistributionBarsProps, DistributionBin, DistributionTone, DistributionTotals, distributionBarHeight, distributionTotals } from "./_shared/distribution-bars.js";
-import { RegimeColor, RegimeSegment, RegimeState } from "./_shared/regime-strip-model.js";
 import { LegacyWatchlistRow, Watchlist, WatchlistLabels, WatchlistProps, WatchlistRow, WatchlistSort, WatchlistSortKey, changedTail, nextSort, sortRows } from "./_shared/watchlist.js";
+import { ComponentProps, ReactNode } from "react";
+import { ChartErrorInfo, ChartStatusProps, Domain, GapMode, Severity } from "./_shared/series-geometry.js";
+import { ChartActionsLabels, ChartValueText, ChartViewProps, SeriesTableViewProps } from "./_shared/chart-table.js";
+import { RegimeColor, RegimeSegment, RegimeState } from "./_shared/regime-strip-model.js";
+import { DistributionBars, DistributionBarsProps, DistributionBin, DistributionTone, DistributionTotals, distributionBarHeight, distributionTotals } from "./_shared/distribution-bars.js";
+type ScatterPoint = {
+  x: number;
+  y: number;
+  /** 这个点的整句（读屏名与读数行）：如「2026-03：波动 12%，收益 8%」。 */
+  label: string;
+};
+type ScatterSeries = {
+  id: string;
+  label: string;
+  points: readonly ScatterPoint[];
+};
+type ScatterFrame = {
+  width: number;
+  height: number;
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+};
+type ScatterLayout = {
+  xTicks: {
+    value: number;
+    at: number;
+  }[];
+  yTicks: {
+    value: number;
+    at: number;
+  }[];
+  series: {
+    id: string;
+    /** 像素坐标，与输入的点一一对应。 */
+    points: {
+      x: number;
+      y: number;
+    }[];
+    /** 终点处沿最后一段方向的小三角（三个顶点）；少于两个点或最后一段长为 0 时为 null。 */
+    arrow: [number, number][] | null;
+  }[];
+};
+export declare function scatterLayout(series: readonly ScatterSeries[], frame: ScatterFrame, options?: {
+  xDomain?: readonly [number, number];
+  yDomain?: readonly [number, number];
+  arrowSize?: number;
+  /** 刻度大约几个（niceTicks 的目标数）；默认横 6 纵 5。图变矮、变窄时由调用方减少（use-chart-tier 的 chartTickCount）。 */
+  ticks?: {
+    x?: number;
+    y?: number;
+  };
+}): ScatterLayout;
+type CalendarEvent = {
+  label: string;
+  /** normal 灰点；holding（持仓相关）与 high（高影响）琥珀点。 */
+  tone?: 'normal' | 'holding' | 'high';
+  /** 事件类别（events 视图按它分组写字）；由调用方给文字。 */
+  kind?: string;
+};
+type CalendarDay = {
+  date: string;
+  /** 收益或换手；没有数据传 null（与 0 持平分开）。 */
+  value: number | null;
+  /** 休市日（来自 Profile.calendar）；不给当开市。 */
+  open?: boolean;
+  events?: readonly CalendarEvent[];
+  /** 这天的情绪档位 0–4（view="level" 用，sentimentLevel 算）；null 或不给是那天没算出来，格不着色。 */
+  level?: 0 | 1 | 2 | 3 | 4 | null;
+};
+type CalendarHeatmapProps = ChartStatusProps & {
+  days: readonly CalendarDay[];
+  /** month：月历（默认）；year：整年的格子。 */
+  mode?: 'month' | 'year';
+  /** 月历显示哪个月（YYYY-MM）；不给取 days 里最晚那天所在的月。 */
+  month?: string;
+  /** 年视图的起止日（含）；不给取 days 里最早与最晚的一天。 */
+  from?: string;
+  to?: string;
+  /** pnl：收益发散色；turnover：换手顺序灰；events：只列事件；level：按 day.level 着情绪档位色（SentimentGauge 同一套五档，#433）。 */
+  view?: 'pnl' | 'turnover' | 'events' | 'level';
+  /** 五档的名字，从低到高（view="level" 的图例、悬停与占比条用）；不给就不画档位图例与占比条。 */
+  levelNames?: readonly [string, string, string, string, string];
+  /**
+   * Share of each level over the last N trading days with a level (up to today when given), drawn as one stacked bar under the calendar (view="level").
+   * 近 N 个有档位的交易日里各档占比（到 today 为止），在日历下画一根分段条，每段写档名与百分比（整数，相加 100）；label 写在条前（「近 20 日」）。
+   */
+  levelShare?: {
+    days: number;
+    label: string;
+  };
+  /** 今天（YYYY-MM-DD）：强调色描边；晚于今天的日子不着色、只有事件点。 */
+  today?: string;
+  weekStart?: 0 | 1;
+  /** 长 7，按 JS 的星期下标（0 是周日）写；调用方按界面语言写。 */
+  weekdayLabels: readonly string[];
+  /** 长 12，一月到十二月（年视图的月份标）。 */
+  monthLabels: readonly string[];
+  /** 周标：第几周写成什么（例 W40）。 */
+  weekLabel: (week: number) => string;
+  /** 休市日格里写什么（例「休」）。 */
+  closedLabel: string;
+  /** 格里的数值写成什么字（月历）。 */
+  formatValue: (value: number) => string;
+  /** 选中的一天读成一句（读数行）：没数据的日子 value 是 null。 */
+  describe: (date: string, value: number | null) => string;
+  /** 整张图的读屏名。 */
+  label: string;
+  /** 色例两端的字（跌的一端、涨的一端）；不给就不画色例。 */
+  legend?: {
+    down: string;
+    up: string;
+  };
+  /** 顶行右侧的合计（例：月合计），数字按正负用涨跌色。 */
+  total?: {
+    text: string;
+    value: number;
+  };
+  /** 顶行左边的位置：视图切换、月份与账户集合等，由调用方放。 */
+  toolbar?: ReactNode;
+  actionLabels: ChartActionsLabels;
+  tableHeads: {
+    date: string;
+    value: string;
+  };
+  onExport?: () => void;
+  onFullscreen?: () => void;
+  /** 点击一天（写联动 range）。 */
+  onSelect?: (date: string) => void;
+  /** Fades the cells in one after another when the chart first appears (and when the month or range changes). Off by default. */
+  reveal?: boolean;
+  /** Title of the empty state (no day in the shown month or range has a value); without it no empty state is drawn, as before. 空状态的标题。 */
+  emptyText?: string;
+  className?: string;
+};
+export declare function CalendarHeatmap({ days, mode, month, from, to, view, today, weekStart, weekdayLabels, monthLabels, weekLabel, closedLabel, formatValue, describe, label, legend, total, toolbar, actionLabels, tableHeads, onExport, onFullscreen, onSelect, levelNames, levelShare, reveal, loading, loadingText, error, emptyText, emptyDescription, className }: CalendarHeatmapProps): import("react").JSX.Element;
+/** One row of ChangeSummary. */
+type ChangeItem = {
+  /** Stable key. */
+  id: string;
+  /** Metric name. */
+  label: string;
+  /** The change as text, written by the caller (「1.12 → 1.38」). */
+  change: string;
+  /** Whether the change is good, bad or neither; this picks the color, not the arrow. */
+  tone: 'good' | 'bad' | 'neutral';
+  /** Arrow direction of the value; omit for a flat arrow. */
+  direction?: 'up' | 'down';
+};
+type ChangeSummaryProps = {
+  /** Rows, at most about six. */
+  changes: readonly ChangeItem[];
+  /** Heading. */
+  title: ReactNode;
+  /** Small period text on the right of the heading (「11-16 → 11-22」). */
+  period?: ReactNode;
+  /** Icon in front of the heading; omit for none. */
+  icon?: ReactNode;
+  /** Text when there are no changes. */
+  empty?: string;
+  /** Extra class name on the root. */
+  className?: string;
+};
+export declare function ChangeSummary({ changes, title, period, icon, empty, className }: ChangeSummaryProps): import("react").JSX.Element;
+type ConnectedScatterProps = ChartViewProps & ChartStatusProps & {
+  series: readonly ScatterSeries[];
+  /** 整张图的读屏名。 */
+  label: string;
+  /** 两根轴的名字（画在轴旁）。 */
+  axes: {
+    x: string;
+    y: string;
+  };
+  formatX?: (value: number) => string;
+  formatY?: (value: number) => string;
+  /** 轴范围；不给取全体数据放宽 5%。 */
+  xDomain?: readonly [number, number];
+  yDomain?: readonly [number, number];
+  /** 没有悬停也没有聚焦时读数行写什么。 */
+  idle?: ReactNode;
+  /** Title of the empty state (no series with a point). Without it an empty chart shows only the grid. 空状态的标题。 */
+  emptyText?: string;
+  /**
+   * Opt in to the shared interactive legend (click hides a path, Alt plus click or a long press shows only one, more than seven fold into an expandable "Other").
+   * Without it the path names are listed statically as before. 给了就用共用图例；不给照旧是一排静态的名字。
+   */
+  legend?: ChartLegendLabels;
+  /** Where the shared legend goes: auto (default) right when wide, below when narrow. 图例位置。 */
+  legendPosition?: ChartLegendPosition;
+  /** Paths hidden at first (uncontrolled). 一开始隐去的轨迹。 */
+  defaultHidden?: readonly string[];
+  /** 'fill' takes the height of the container (give it a definite height) and drops parts as it gets short; default keeps the 16:9 frame. 填满外框。 */
+  height?: 'fill';
+  className?: string;
+};
+export declare function ConnectedScatter({ series, label, axes, formatX, formatY, xDomain, yDomain, idle, emptyText, emptyDescription, loading, loadingText, error, legend: legendLabels, legendPosition, defaultHidden, height, className, actionLabels, tableLabel, tableHead, onExport, onFullscreen, onCopyImage, source }: ConnectedScatterProps): import("react").JSX.Element;
 /** Texts of DecimalField (the package ships no text). */
 type DecimalFieldLabels = {
   /** Accessible name and hover tip of the − button. −钮的读屏名与悬停提示。 */
@@ -248,26 +441,372 @@ type EventCalendarProps = {
   className?: string;
 };
 export declare function EventCalendar({ events, earnings, dividends, ipos, labels, now, timeZone, locale, defaultDay, defaultCategory, topRegions, rowActions, earningsLinks, className }: EventCalendarProps): import("react").JSX.Element;
-type LadderBreadth = {
-  /** 首板（1 板）封住的只数。 */
-  firstBoard: number;
-  /** 2 板及以上封住的只数。 */
-  twoPlus: number;
-  /** 有封住的票的最高板；一只都没有是 null。 */
-  height: number | null;
-  /** 梯队完整度 0 到 1；高度小于 3 是 null。 */
-  completeness: number | null;
+/** One measured metric of an experiment. */
+type ExperimentMetric = {
+  /** Stable key, also the key into each variant's values. */
+  id: string;
+  /** Metric name shown in the switch. */
+  label: string;
+  /** How a value is written; defaults to String. */
+  format?: (value: number) => string;
+  /** Smaller values win (drawdown, slippage). */
+  lowerIsBetter?: boolean;
 };
-export declare function ladderBreadth(levels: readonly LadderLevel[]): LadderBreadth;
-type LadderDownSummary = {
-  down: number;
-  highest: number | null;
-  opened: number;
-  priedOpen: number;
-  stopped: number;
+/** One variant (parameter set or strategy) of an experiment. */
+type ExperimentVariant = {
+  /** Stable key. */
+  id: string;
+  /** Short badge such as A, B, C. */
+  badge: string;
+  /** Variant name. */
+  name: string;
+  /** One value per metric id; null when the metric was not measured. */
+  values: Readonly<Record<string, number | null>>;
+  /** This variant is the baseline the others are compared with. */
+  control?: boolean;
+  /** Sample size behind the values (trades, days); omit when unknown. */
+  samples?: number;
+  /** Confidence that the difference to the baseline is real, 0..1; omit when not computed. */
+  confidence?: number;
 };
-/** 跌停池只计仍在跌停的票。撬开过按只数计，翘板、止跌由调用方另标。 */
-export declare function ladderDownSummary(levels: readonly LadderLevel[]): LadderDownSummary;
+/** 基准：标了 control 的第一个；都没标就取第一个。没有变体时 null。 */
+export declare function baselineOf(variants: readonly ExperimentVariant[]): ExperimentVariant | null;
+/** 在这个指标上领先的变体（按方向取最大或最小，跳过没测出的）；并列取靠前的；都没测出是 null。 */
+export declare function leaderOf(variants: readonly ExperimentVariant[], metric: Pick<ExperimentMetric, 'id' | 'lowerIsBetter'>): ExperimentVariant | null;
+/**
+ * 相对基准的变化（小数，0.12 是 +12%）：(值 − 基准) ÷ |基准|。基准是 0、任一边没测出、或就是基准自己时 null（不写变化）。
+ * 用绝对值做分母：基准是负数（亏损）时，往正方向走仍是正的变化。
+ */
+export declare function relativeChange(value: number | null | undefined, base: number | null | undefined): number | null;
+/** Whether a change is an improvement for this metric. */
+type ChangeVerdict = 'better' | 'worse' | 'same';
+/** 变化是好是坏：越小越好的指标，变小才是好。null 或 0 是 same。 */
+export declare function changeVerdict(change: number | null, lowerIsBetter?: boolean): ChangeVerdict;
+/** Texts of ExperimentCard (the package ships no text). */
+type ExperimentCardLabels = {
+  /** Accessible name of the metric switch. */
+  metric: string;
+  /** Accessible name of the variant list. */
+  variants: string;
+  /** Small tag on the baseline row (「基准」). */
+  baseline: string;
+  /** Small tag on the row ahead on the current metric (「领先」). */
+  leader: string;
+  /** Tray text before anything is picked (「选一个胜者」). */
+  hint: string;
+  /** Tray text while a row is hovered (「预览 B：夏普 1.42」). */
+  preview: (variant: ExperimentVariant, value: string) => string;
+  /** Tray text once a winner is picked (「已选 B」). */
+  picked: (variant: ExperimentVariant) => string;
+  /** Label of the action button (「采用参数 B」). */
+  action: (variant: ExperimentVariant) => string;
+  /** Sample size text (「312 笔」). */
+  samples: (count: number) => string;
+  /** Confidence text (「置信 95%」). */
+  confidence: (confidence: number) => string;
+  /** Value text when a metric was not measured. */
+  missing: string;
+  /** Text when there are no variants. */
+  empty: string;
+};
+type ExperimentCardProps = {
+  /** Card title. */
+  title: ReactNode;
+  /** Accessible name of the card. */
+  label: string;
+  /** Variants in display order; the one marked control (or the first) is the baseline. */
+  variants: readonly ExperimentVariant[];
+  /** Metrics the variants were measured on. */
+  metrics: readonly ExperimentMetric[];
+  /** Controlled metric id. */
+  metric?: string;
+  /** Metric id shown first when uncontrolled; defaults to the first metric. */
+  defaultMetric?: string;
+  /** Called when the metric switch changes. */
+  onMetricChange?: (metricId: string) => void;
+  /** Controlled winner id; null when nothing is picked. */
+  winner?: string | null;
+  /** Winner id picked first when uncontrolled. */
+  defaultWinner?: string | null;
+  /** Called with the new winner id, or null when the pick is withdrawn. */
+  onWinnerChange?: (winnerId: string | null) => void;
+  /** Called when the action button of the picked winner is pressed; omit to show no button. */
+  onAction?: (variant: ExperimentVariant) => void;
+  /** Status tag next to the title, such as running or finished. */
+  status?: {
+    label: string;
+    tone: Severity;
+  };
+  /** Short note next to the status, such as the sample period. */
+  note?: ReactNode;
+  /** How the change against the baseline is written; defaults to a signed percent with one decimal. */
+  formatChange?: (change: number) => string;
+  /** Texts. */
+  labels: ExperimentCardLabels;
+  /** Source line under the card. */
+  source?: string;
+  /** Extra class name on the root. */
+  className?: string;
+};
+export declare function ExperimentCard({ title, label, variants, metrics, metric: metricProp, defaultMetric, onMetricChange, winner: winnerProp, defaultWinner, onWinnerChange, onAction, status, note, formatChange, labels, source, className }: ExperimentCardProps): import("react").JSX.Element;
+type FlowKind = 'flow' | 'revaluation';
+type FlowNode = {
+  id: string;
+  label: string;
+  /** 第几列（从 0 起）：全部节点都给才按它排；不全给就由 d3-sankey 按链路深度排。 */
+  column?: number;
+  /** 节点色（CSS 颜色）；不给用中性灰。 */
+  color?: string;
+};
+type FlowLink = {
+  /** 链路 id；不给用 `源>去>类型`。 */
+  id?: string;
+  source: string;
+  target: string;
+  value: number;
+  /** 默认 flow。 */
+  kind?: FlowKind;
+  /** 悬停框里多写一行说明。 */
+  note?: string;
+};
+type LaidNode = FlowNode & {
+  x0: number;
+  x1: number;
+  y0: number;
+  y1: number;
+  layer: number;
+  /** 只算交易流量。 */
+  flowIn: number;
+  flowOut: number;
+  revalIn: number;
+  revalOut: number;
+  /** 占总量的比例（交易流量，取流入流出较大者）；总量为 0 是 null。 */
+  share: number | null;
+};
+type LaidLink = {
+  id: string;
+  source: string;
+  target: string;
+  kind: FlowKind;
+  value: number;
+  note?: string;
+  /** 带宽（排布单位）。 */
+  width: number;
+  /** 路径（中心线，笔宽 = width）。 */
+  d: string;
+  /** 占来源节点交易流出的比例；重估链路是 null。 */
+  shareOfSource: number | null;
+  /** 占总量的比例；重估链路是 null。 */
+  shareOfTotal: number | null;
+};
+type FlowLayout = {
+  ok: true;
+  nodes: LaidNode[];
+  links: LaidLink[];
+  /** 总量：没有交易流入的节点的交易流出之和（资金的起点）。 */
+  total: number;
+  /** 被丢掉的链路数（值不是正数、端点不存在）。 */
+  dropped: number;
+  columns: number;
+};
+type FlowLayoutFailure = {
+  ok: false;
+  reason: 'empty' | 'cycle';
+};
+type FlowLayoutOptions = {
+  width: number;
+  height: number;
+  top?: number;
+  bottom?: number;
+  nodeWidth?: number;
+  nodePadding?: number;
+  /** false 时重估链路整条不进排布（图上只剩交易流量）。 */
+  showRevaluation?: boolean;
+};
+export declare function layoutFlow(nodes: readonly FlowNode[], links: readonly FlowLink[], { width, height, top, bottom, nodeWidth, nodePadding, showRevaluation }: FlowLayoutOptions): FlowLayout | FlowLayoutFailure;
+/** 一个节点的上游（沿链路倒着走）与下游（顺着走）：节点与链路的 id 集合，含它自己。 */
+export declare function neighborhood(links: readonly Pick<LaidLink, 'id' | 'source' | 'target'>[], nodeId: string): {
+  nodes: Set<string>;
+  links: Set<string>;
+};
+/** 一条链路两端的节点（悬停链路时只亮它与两端，不连带整条上下游）。 */
+export declare function linkEnds(link: Pick<LaidLink, 'id' | 'source' | 'target'>): {
+  nodes: Set<string>;
+  links: Set<string>;
+};
+/**
+ * 键盘在节点间走：↑↓ 同一列里上一个 / 下一个（按纵向位置），←→ 去上一列 / 下一列里被链路连着的、纵向最近的节点；
+ * Home / End 去第一个 / 最后一个节点。走不动或不是这些键返回 null。
+ */
+export declare function moveNode(nodes: readonly Pick<LaidNode, 'id' | 'layer' | 'y0' | 'y1'>[], links: readonly Pick<LaidLink, 'source' | 'target'>[], from: string, key: string): string | null;
+type FlowSankeyLabels = {
+  /** 整张图的读屏名。 */
+  chart: string;
+  /** 「交易流量」「价格重估」两种链路的名字（图例、读数、表格）。 */
+  flow: string;
+  revaluation: string;
+  /** 「显示价格重估」开关的字。 */
+  showRevaluation: string;
+  /** 读数里的行名。 */
+  amount: string;
+  shareOfSource: string;
+  shareOfTotal: string;
+  inflow: string;
+  outflow: string;
+  revalIn: string;
+  revalOut: string;
+  /** 没有可画的链路时写的字；有环时写的字。 */
+  empty: string;
+  cycle: string;
+};
+type FlowSankeyProps = ChartViewProps & ChartStatusProps & {
+  nodes: readonly FlowNode[];
+  links: readonly FlowLink[];
+  labels: FlowSankeyLabels;
+  /** 每一列顶上的标题（来源、通道、用途、受益方……）；不给不画。 */
+  columnLabels?: readonly string[];
+  /** 金额写成什么（含单位）。 */
+  formatValue?: (value: number) => string;
+  /** 占比（0.25）写成什么。 */
+  formatShare?: (ratio: number) => string;
+  /** 图高（viewBox 单位，宽固定 960，整体随容器缩放）。 */
+  height?: number;
+  className?: string;
+  /** 页脚小字，例「演示数据」。 */
+  badge?: ReactNode;
+};
+export declare function FlowSankey({ nodes, links, labels, columnLabels, formatValue, formatShare, height, className, badge, actionLabels, tableLabel, tableHead, source, onExport, onFullscreen, onCopyImage, loading, loadingText, emptyText, emptyDescription, error }: FlowSankeyProps): import("react").JSX.Element;
+/** 一行：values 里的 null 是缺数据（那一段带断开）。 */
+type HorizonRow = {
+  key: string;
+  label: string;
+  values: readonly (number | null)[];
+};
+type HorizonChartProps = SeriesTableViewProps & ChartStatusProps & {
+  rows: readonly HorizonRow[];
+  /** 整张图的读屏名。 */
+  label: string;
+  /** 一个值写成什么字（右边一列）；正负号由调用方定。 */
+  formatValue: (value: number) => string;
+  /** 第几个点写成什么（读数行）；不给就没有读数行。 */
+  formatX?: (index: number) => string;
+  /** 几条带。 */
+  bands?: number;
+  /** shared：所有行同一把满刻度（行与行可比）；row：每行各用自己的最大值（看形状）。 */
+  scale?: 'shared' | 'row';
+  /** 固定满刻度（给了就不按数据算）。 */
+  max?: number;
+  /** 一行的高（px）。 */
+  rowHeight?: number;
+  /** 提示窗：nearest（默认）只给指针所在的那一行；shared 给这一格的全部行。 */
+  tooltipMode?: TooltipMode;
+  /** 缺数据（null）怎么画：'break'（默认）、'connect'、`{ maxGap: n }`。 */
+  gaps?: GapMode;
+  /** 联动组：同组的图共用十字线时刻。要 times。 */
+  linkGroup?: string | null;
+  /** 每一格的时刻（毫秒，升序，长度等于最长的一行）；联动要它。 */
+  times?: readonly number[];
+  className?: string;
+};
+export declare function HorizonChart({ rows, label, formatValue, formatX, bands, scale, max, rowHeight, tooltipMode, gaps, linkGroup, times, loading, loadingText, emptyText, emptyDescription, error, actionLabels, tableLabel, tableXHead, source, onExport, onFullscreen, className }: HorizonChartProps): import("react").JSX.Element;
+/** One line of KpiChart. */
+type KpiSeries = {
+  /** Stable key. */
+  key: string;
+  /** Line name in the legend and tooltip. */
+  label: string;
+  /** One value per point; null where the value is missing (the line breaks there). */
+  values: readonly (number | null)[];
+  /** CSS color; defaults to the series palette in order. */
+  color?: string;
+  /** How this line's values are written in the tooltip; defaults to the chart's format. */
+  format?: (value: number) => string;
+  /**
+   * Unit of the values (with scale 'shared'): the first unit goes on the left axis, the second on the right axis, lines of a third unit are not drawn
+   * and warned about in development. Lines without a unit share one. 纵轴单位：第一种左轴、第二种右轴、第三种起不画。
+   */
+  unit?: string;
+};
+/** shared: one y axis for all lines; normalized: each line scaled to its own min..max (units differ). */
+type KpiScale = 'shared' | 'normalized';
+/** 一条线压到 0..1：最低是 0、最高是 1；整条线一样高时放在 0.5；缺的点是 NaN（画线时断开）。 */
+export declare function normalizeValues(values: readonly (number | null)[]): number[];
+/** 纵轴区间：shared 取所有线的最低到最高；normalized 固定 [0, 1]。 */
+export declare function kpiRange(series: readonly KpiSeries[], scale: KpiScale): Domain;
+/** 横轴写字的点：第一个、中间、最后一个（照 affectUI KPI Chart：只标首、中、末三处，2026-11-23 读），去重。 */
+export declare function axisIndexes(count: number): number[];
+type KpiChartProps = {
+  /** Card title. */
+  title: string;
+  /** Accessible name of the chart. */
+  label: string;
+  /** Headline value, already formatted. */
+  value?: string;
+  /** Change against the previous period as a fraction (0.12 is +12%); omit to hide. */
+  delta?: number | null;
+  /** How the change is written; defaults to a signed percent with one decimal. */
+  formatDelta?: (delta: number) => string;
+  /** One label per point (dates); the axis writes the first, middle and last. */
+  labels: readonly string[];
+  /** Longer per-point headers for the tooltip; falls back to labels. */
+  tooltipLabels?: readonly string[];
+  /** Lines, about six at most. */
+  series: readonly KpiSeries[];
+  /** shared (default): one y axis; normalized: each line scaled to its own range, no y ticks. */
+  scale?: KpiScale;
+  /** How values are written on the axis and in the tooltip; a line's own format wins in the tooltip. */
+  format?: (value: number) => string;
+  /** Controlled point index; null when nothing is marked. */
+  index?: number | null;
+  /** Called when the marked point changes (pointer, arrows, Esc). */
+  onIndexChange?: (index: number | null) => void;
+  /** Point marked while nobody scrubs; defaults to the last point. */
+  defaultIndex?: number;
+  /** Title of the empty state, shown over the plot when there is nothing to draw. */
+  emptyText: string;
+  /** Second line of the empty state. */
+  emptyDescription?: string;
+  /**
+   * Loading: the grid stays, no line is drawn; the marker shows only after 200ms, so data that arrives sooner never flashes it.
+   * Set aria-busy on the figure at once.
+   */
+  loading?: boolean;
+  /** Text next to the loading marker; the marker alone when omitted. */
+  loadingText?: string;
+  /** Error: title, description, optional raw error and a retry button (shown when both retryLabel and onRetry are given). It wins over loading and empty. */
+  error?: {
+    title: string;
+    description?: string;
+    detail?: string;
+    retryLabel?: string;
+    onRetry?: () => void;
+  };
+  /**
+   * Opt in to the shared interactive legend (click hides a line, Alt plus click shows only one, more than seven fold into "Other", long names are cut in the middle).
+   * Without it the line names are listed statically as before. The texts are written by the caller.
+   */
+  legend?: ChartLegendLabels;
+  /** Where the shared legend goes: auto (default) puts it on the right when the chart is wide enough and below when narrow. */
+  legendPosition?: ChartLegendPosition;
+  /** Tooltip rows: shared (default) lists every line at that point; nearest lists only the line closest to the pointer. */
+  tooltipMode?: TooltipMode;
+  /** How missing values (null) are drawn: 'break' (default) leaves a gap, 'connect' joins across it, { maxGap: n } joins gaps of at most n points. */
+  gaps?: GapMode;
+  /**
+   * Link group (lib/link-group): charts in the same group share the crosshair time; the other charts draw the line and write the values at that time
+   * in their top-left readout, without a tooltip. Needs times. null or omitted: not linked.
+   */
+  linkGroup?: string | null;
+  /** One time (ms) per point, ascending; needed for linkGroup. */
+  times?: readonly number[];
+  /** Footer line, such as the source. */
+  footer?: string;
+  /** Plot height in pixels, or 'fill' to take the height of the container (give the container a definite height). */
+  height?: number | 'fill';
+  /** Extra class name on the root. */
+  className?: string;
+};
+export declare function KpiChart({ title, label, value, delta, formatDelta, labels, tooltipLabels, series, scale, format, index, onIndexChange, defaultIndex, emptyText, emptyDescription, loading, loadingText, error, legend: legendLabels, legendPosition, tooltipMode, gaps, linkGroup, times, footer, height, className }: KpiChartProps): import("react").JSX.Element;
 type LadderDirection = 'up' | 'down';
 type BoardStatus = 'sealed' | 'broken' | 'down' | 'none';
 type LadderStatus = BoardStatus | 'priedOpen' | 'stopped';
@@ -379,224 +918,112 @@ type LimitLadderProps = ({
   className?: string;
 };
 export declare function LimitLadder({ direction, levels, labels, selected, onSelect, rowActions, locale, className, loading, loadingText, error, history }: LimitLadderProps): import("react").JSX.Element;
-/**
- * Data types and pure helpers of ThemeHeatMatrix.
- * 题材热度矩阵（#11）的数据形状与纯函数：分档与日历热力图的换手视图同一条（五档，档位 = ⌊只数 / 最大只数 × 5⌋，封顶 4），键盘走格。
- */
-/** One cell: the caller's count for this theme on this day, and its rank that day. 一格：当天这个题材的涨停只数与名次。 */
-type ThemeHeatCell = {
-  /** Limit-up count (or whatever heat count the caller uses). 涨停只数（或调用方定的热度计数）。 */
+type LadderBreadth = {
+  /** 首板（1 板）封住的只数。 */
+  firstBoard: number;
+  /** 2 板及以上封住的只数。 */
+  twoPlus: number;
+  /** 有封住的票的最高板；一只都没有是 null。 */
+  height: number | null;
+  /** 梯队完整度 0 到 1；高度小于 3 是 null。 */
+  completeness: number | null;
+};
+export declare function ladderBreadth(levels: readonly LadderLevel[]): LadderBreadth;
+type LadderDownSummary = {
+  down: number;
+  highest: number | null;
+  opened: number;
+  priedOpen: number;
+  stopped: number;
+};
+/** 跌停池只计仍在跌停的票。撬开过按只数计，翘板、止跌由调用方另标。 */
+export declare function ladderDownSummary(levels: readonly LadderLevel[]): LadderDownSummary;
+type ExcursionTrade = {
+  id: string;
+  /** 最终盈亏：金额与百分比（小数，0.03 即 3%）。 */
+  pnl: number;
+  pnlPct: number;
+  /** 持仓期间的最大浮亏（≤ 0）：金额与百分比。画图取绝对值，横轴向右是「亏得更深」。 */
+  mae: number;
+  maePct: number;
+  /** 持仓期间的最大浮盈（≥ 0）：金额与百分比。 */
+  mfe: number;
+  mfePct: number;
+};
+type ExcursionAxis = 'mae' | 'mfe';
+type ExcursionUnit = 'amount' | 'percent';
+type ExcursionKind = 'win' | 'loss' | 'flat';
+type ExcursionPoint = {
+  id: string;
+  index: number;
+  /** 横轴：偏移的大小（绝对值）。 */
+  x: number;
+  /** 纵轴：最终盈亏（带符号）。 */
+  y: number;
+  kind: ExcursionKind;
+};
+/** 取出一个轴与一种单位下的点；任何一个值不是有限数的那笔跳过。 */
+export declare function excursionPoints(trades: readonly ExcursionTrade[], axis: ExcursionAxis, unit: ExcursionUnit): ExcursionPoint[];
+type ExcursionSummary = {
   count: number;
-  /** Rank among themes that day, 1 is hottest. 当天名次，1 最热。 */
-  rank?: number;
+  wins: number;
+  losses: number;
+  flats: number;
+  /** 赢单、亏单的平均偏移（横轴值）；那一侧没有单是 null。看 MAE 时亏单的均值远大于赢单，说明止损放得比赢单能承受的更宽。 */
+  meanWinX: number | null;
+  meanLossX: number | null;
 };
-/** One theme row; cells follow the dates order, null where the theme had no data. 一行题材，格子跟 dates 次序对应，没有数据给 null。 */
-type ThemeHeatRow = {
-  id: string;
-  name: string;
-  cells: readonly (ThemeHeatCell | null)[];
+export declare function summarizeExcursions(points: readonly ExcursionPoint[]): ExcursionSummary;
+/**
+ * 纵轴定义域：把全部点包进去并留一点边，再按刻度步长向外取整（niceTicks 只取区间内的刻度，
+ * 最高 / 最低的点会落在绘图区外，压到轴标题上）。返回的刻度全在定义域内，首尾刻度就是定义域两端。
+ */
+export declare function outwardDomain(lo: number, hi: number, count?: number, pad?: number): {
+  domain: [number, number];
+  ticks: number[];
 };
-/** Position of a cell: row index and day index. 格子的位置。 */
-type ThemeHeatPos = {
-  row: number;
-  col: number;
+type MaeMfeScatterLabels = {
+  axisGroup: string;
+  mae: string;
+  mfe: string;
+  unitGroup: string;
+  amount: string;
+  percent: string;
+  /** 纵轴名：最终盈亏。 */
+  pnl: string;
+  win: string;
+  loss: string;
+  /** 汇总行：赢单 / 亏单的平均偏移，如「赢单平均」「亏单平均」。 */
+  meanWin: string;
+  meanLoss: string;
+  /** 没选点时读数区写什么。 */
+  idle: string;
+  /** Title of the empty state (no trades). 没有交易时的标题；不给时空图只有网格。 */
+  empty?: string;
 };
-/** Texts of ThemeHeatMatrix (the package ships no text). */
-type ThemeHeatMatrixLabels = {
-  /** Accessible name of the grid. 整张表的读屏名。 */
-  grid: string;
-  /** Header of the theme column (「题材」). 题材列的列头。 */
-  theme: string;
-  /** Rank text in a cell corner (「#3」). 格子右上角的名次写法。 */
-  rank: (rank: number) => string;
-  /** Accessible text of one cell (「机器人 11-18：涨停 6 只，第 1」). 一格的读屏句子。 */
-  cell: (row: ThemeHeatRow, date: string, count: number | null, rank: number | null) => string;
-  /** Legend ends (「少」「多」). 图例两端的字。 */
-  legend: {
-    low: string;
-    high: string;
-  };
-  /** Text when there are no rows. 没有题材时的字。 */
-  empty: string;
-};
-type ThemeHeatMatrixProps = Omit<ChartStatusProps, 'emptyText'> & {
-  /** Column headers, oldest first, already formatted (「11-12」). 列头日期，从旧到新，调用方写好。 */
-  dates: readonly string[];
-  /** Theme rows in the caller's order. 题材行，按调用方的次序。 */
-  rows: readonly ThemeHeatRow[];
-  /** Texts. */
-  labels: ThemeHeatMatrixLabels;
-  /** Selected cell (controlled); null for none. 选中的格子（受控）。 */
-  selected?: ThemeHeatPos | null;
-  /** Pick a cell with click, Enter or Space: gets the row and the day index (link the board list to it). 点格子或按 Enter / Space。 */
-  onSelect?: (row: ThemeHeatRow, col: number) => void;
-  /** Extra class name on the root. */
+type MaeMfeScatterProps = ChartViewProps & Omit<ChartStatusProps, 'emptyText'> & {
+  trades: readonly ExcursionTrade[];
+  /** 整张图的读屏名。 */
+  label: string;
+  /** 横轴看 MAE 还是 MFE；不给用内部状态（默认 mae）。 */
+  axis?: ExcursionAxis;
+  onAxisChange?: (axis: ExcursionAxis) => void;
+  /** 金额还是百分比；不给用内部状态（默认 percent）。 */
+  unit?: ExcursionUnit;
+  onUnitChange?: (unit: ExcursionUnit) => void;
+  /** 金额与百分比的写法（带币种、带正负号由调用方定）。参数是带符号的值；横轴传的是绝对值。 */
+  formatAmount: (value: number) => string;
+  formatPercent: (value: number) => string;
+  labels: MaeMfeScatterLabels;
+  /** Opt in to the shared legend for wins and losses (click hides one kind, Alt plus click or a long press shows only it). 给了就用共用图例。 */
+  legend?: ChartLegendLabels;
+  /** Where the shared legend goes. 图例位置。 */
+  legendPosition?: ChartLegendPosition;
+  /** 'fill' takes the height of the container and drops parts as it gets short. 填满外框。 */
+  height?: 'fill';
   className?: string;
 };
-export declare function ThemeHeatMatrix({ dates, rows, labels, selected, onSelect, loading, loadingText, error, emptyDescription, className }: ThemeHeatMatrixProps): import("react").JSX.Element;
-/**
- * Pure model of MatrixHeat: shading level of a value, sorting rows by a column and columns by a row (empty cells always last), and the sort cycle.
- * 矩阵热力（#260）的纯函数：一个值落在哪一档（五档，档位 = ⌊t × 5⌋，封顶 4，规则同 ThemeHeatMatrix 与 CalendarHeatmap 的换手视图）、
- * 行按某一列排序、列按某一行排序（空格永远排最后，不管升降）、点列头 / 行头的循环。
- */
-/** One cell. null (or value null) is an empty cell: written as a dash, never shaded. */
-type MatrixHeatCell = {
-  /** The value that decides the shading; null is empty. 决定底色的值；null 是空格。 */
-  value: number | null;
-  /** Text in the cell; defaults to the formatted value. 格内写的字；默认是格式化后的值。 */
-  text?: string;
-  /** Why: shown in the hover window (also for an empty cell, say why it is empty). 悬停窗里的原因（空格写为什么空）。 */
-  reason?: string;
-};
-type MatrixHeatRow = {
-  id: string;
-  /** Row header text. */
-  label: string;
-  /** One cell per column, in the order of `columns`; null (or missing) is an empty cell. */
-  cells: readonly (MatrixHeatCell | null)[];
-};
-type MatrixHeatColumn = {
-  id: string;
-  label: string;
-};
-/** sequential: one neutral ramp from low to high (counts, turnover). diverging: the up and down tones around 0 (changes, net flows). */
-type MatrixHeatScale = 'sequential' | 'diverging';
-type MatrixHeatSort = {
-  /** rows: the rows are ordered by the column `key`. cols: the columns are ordered by the row `key`. */
-  axis: 'rows' | 'cols';
-  key: string;
-  desc: boolean;
-};
-/** Shading of one cell: level 0–4 and, for diverging, the tone of the side it is on. */
-type MatrixHeatShade = {
-  level: number;
-  tone: 'seq' | 'up' | 'down';
-};
-/**
- * 一个值的底色档：
- * sequential：t = (值 − 下界) / (上界 − 下界)，下界默认 0（计数、换手这类非负量）；值 ≤ 下界不着色（零与空一样），上界与下界相等时算最深一档。
- * diverging：t = |值| / max(|下界|, |上界|)，正数走涨色、负数走跌色，0 不着色。
- * 空格返回 null。domain 省略时取全部格的范围。
- */
-export declare function matrixShade(value: number | null, scale: MatrixHeatScale, domain: readonly [number, number] | null): MatrixHeatShade | null;
-/** 行按第 col 列的值排序（稳定；空格排最后，不管升降）。 */
-export declare function sortRowsByColumn(rows: readonly MatrixHeatRow[], col: number, desc: boolean): MatrixHeatRow[];
-/** 列按某一行的值排序：返回新的列次序（原列序号，稳定；空格排最后）。 */
-export declare function sortColumnsByRow(row: MatrixHeatRow, count: number, desc: boolean): number[];
-/** 点同一个表头的循环：没排 → 降序（大的在前）→ 升序 → 不排。点别的表头从降序起。 */
-export declare function nextMatrixSort(current: MatrixHeatSort | null, axis: MatrixHeatSort['axis'], key: string): MatrixHeatSort | null;
-/** Texts of MatrixHeat (the package ships no text; the defaults are English). */
-type MatrixHeatLabels = {
-  /** Accessible name of the grid. */
-  grid: string;
-  /** Text written in an empty cell. */
-  empty: string;
-  /** Header of the row-name column (the corner). */
-  corner: string;
-  /** Names of the lines in the hover window. */
-  value: string;
-  reason: string;
-  /** Accessible name of a column header button ("Sort rows by 11-26"). */
-  sortRows: (column: string) => string;
-  /** Accessible name of a row header button ("Sort columns by Board 3"). */
-  sortColumns: (row: string) => string;
-  /** Accessible text of one cell. */
-  cell: (row: string, column: string, text: string, reason: string | undefined) => string;
-  /** Ends of the legend. */
-  legend: {
-    low: string;
-    high: string;
-  };
-  /** Shown instead of the grid when there is no row or no column. */
-  none: string;
-};
-export declare const defaultMatrixLabels: MatrixHeatLabels;
-type MatrixHeatProps = {
-  /** Column headers (the second dimension, e.g. trading days), in display order. */
-  columns: readonly MatrixHeatColumn[];
-  /** Rows (e.g. board levels, themes); each has one cell per column. */
-  rows: readonly MatrixHeatRow[];
-  /** sequential (default): a neutral ramp from low to high. diverging: up and down tones around 0. */
-  scale?: MatrixHeatScale;
-  /**
-   * Value range of the shading. Sequential: [lower, upper], default [0, largest value]; diverging: reaches max(|lower|, |upper|) either way, default the data range.
-   * 着色的值域；顺序色阶默认 [0, 最大值]，发散色阶按两端绝对值较大的一边对称取，默认取数据范围。
-   */
-  domain?: readonly [number, number];
-  /** How a value is written in the cell (default String); cell.text wins. */
-  formatValue?: (value: number) => string;
-  /** Current sort (controlled); null for the given order. */
-  sort?: MatrixHeatSort | null;
-  /** Initial sort when uncontrolled. */
-  defaultSort?: MatrixHeatSort | null;
-  /** Called when a header is clicked: gets the next sort (null cancels). Without sort and this, headers still sort on their own. */
-  onSortChange?: (next: MatrixHeatSort | null) => void;
-  /** Turn the header sorting off (headers become plain text). Default true. */
-  sortable?: boolean;
-  /** Selected cell (controlled); null for none. */
-  selected?: ThemeHeatPos | null;
-  /** A cell was picked with a click, Enter or Space: the row id, the column id and the cell's value (null if empty). */
-  onSelect?: (rowId: string, columnId: string, value: number | null) => void;
-  /** Texts; English defaults. */
-  labels?: Partial<MatrixHeatLabels>;
-  /** Extra class name on the root. */
-  className?: string;
-};
-export declare function MatrixHeat({ columns, rows, scale, domain: domainProp, formatValue, sort: sortProp, defaultSort, onSortChange, sortable, selected, onSelect, labels: labelsProp, className }: MatrixHeatProps): import("react").JSX.Element;
-/** A history point: a label of the time (date text or timestamp) and the value (a valuation multiple, a spread, a ratio…); null is a missing value. */
-type PercentilePoint = {
-  time: string | number;
-  /** 值（比如估值倍数）；null（或不是有限数）是缺值：线在这里断开，不进分位。亏损的市盈率没有意义，调用方给 null。 */
-  value: number | null;
-};
-/** 各分位线的值：{ p: 20, value }，次序同归一后的 percentiles；历史里没有有限值返回空。 */
-export declare function percentileLevels(points: readonly PercentilePoint[], percentiles?: readonly number[]): {
-  p: number;
-  value: number;
-}[];
-/**
- * 一个值在历史里的分位名次，0 到 100：历史里不大于它的点占的百分比（含它自己，所以最小值是 1/n × 100，不是 0；最大值是 100）。
- * 历史里没有有限值返回 null。纯函数。
- */
-export declare function percentileRank(points: readonly PercentilePoint[], value: number | null): number | null;
-/** Texts of PercentileBand (the package ships no text; the defaults are English). */
-type PercentileBandLabels = {
-  /** Shown when the history has no value. */
-  empty: string;
-  /** A percentile level, e.g. "P20". */
-  percentile: (p: number) => string;
-  /** Current point label: the value and its percentile, e.g. "18.4 · P37". */
-  current: (value: string, rank: number) => string;
-  /** Names of the lines in the hover window. */
-  valueName: string;
-  rankName: string;
-  /** Accessible name of the plot: the chart name plus the current reading. */
-  plotAria: (label: string, summary: string) => string;
-  /** The sentence read for the current reading, e.g. "Now 18.4, at the 37th percentile of the history". */
-  summary: (value: string, rank: number) => string;
-  /** Written where a value is missing. */
-  missing: string;
-};
-export declare const defaultPercentileBandLabels: PercentileBandLabels;
-type PercentileBandProps = {
-  /** The history, oldest first. A missing value (null) breaks the line and is left out of the percentiles. */
-  points: readonly PercentilePoint[];
-  /** Accessible name of the whole chart (a full sentence, e.g. "CSI 300 PE history"). */
-  label: string;
-  /** Percentile levels to draw, between 0 and 100 exclusive; 20 / 50 / 80 by default. */
-  percentiles?: readonly number[];
-  /** How a value is written (axis, labels, hover window); defaults to two decimals. */
-  formatValue?: (value: number) => string;
-  /** How a time is written on the axis and in the hover window; defaults to the text or number as given. */
-  formatTime?: (time: string | number) => string;
-  /** Plot height in px; 180 by default. */
-  height?: number;
-  /** Texts; English defaults. */
-  labels?: Partial<PercentileBandLabels>;
-  /** Extra class names. */
-  className?: string;
-};
-export declare function PercentileBand({ points, label, percentiles, formatValue, formatTime, height, labels: labelsProp, className }: PercentileBandProps): import("react").JSX.Element;
+export declare function MaeMfeScatter({ trades, label, axis: axisProp, onAxisChange, unit: unitProp, onUnitChange, formatAmount, formatPercent, labels, actionLabels, tableLabel, tableHead, source, onExport, onFullscreen, onCopyImage, loading, loadingText, error, emptyDescription, legend: legendLabels, legendPosition, height, className }: MaeMfeScatterProps): import("react").JSX.Element;
 type HeatmapItemFields = {
   name: string;
   /** 分组（行业）；不给的归到 labels.other。 */
@@ -743,472 +1170,208 @@ type MarketHeatmapProps = Omit<ChartStatusProps, 'emptyText'> & {
   className?: string;
 };
 export declare function MarketHeatmap({ items: rawItems, sizeBy, colorBy, labels, defaultSizeBy, defaultColorBy, defaultGrouped, scheme, formatPrice: priceText, selected, onSelect, cellActions, toolbar, datasets, dataset, onDatasetChange, onOpenInScreener, onCopyImage, loading, loadingText, error, emptyDescription, className }: MarketHeatmapProps): import("react").JSX.Element;
-type CalendarEvent = {
-  label: string;
-  /** normal 灰点；holding（持仓相关）与 high（高影响）琥珀点。 */
-  tone?: 'normal' | 'holding' | 'high';
-  /** 事件类别（events 视图按它分组写字）；由调用方给文字。 */
-  kind?: string;
-};
-type CalendarDay = {
-  date: string;
-  /** 收益或换手；没有数据传 null（与 0 持平分开）。 */
+/**
+ * Pure model of MatrixHeat: shading level of a value, sorting rows by a column and columns by a row (empty cells always last), and the sort cycle.
+ * 矩阵热力（#260）的纯函数：一个值落在哪一档（五档，档位 = ⌊t × 5⌋，封顶 4，规则同 ThemeHeatMatrix 与 CalendarHeatmap 的换手视图）、
+ * 行按某一列排序、列按某一行排序（空格永远排最后，不管升降）、点列头 / 行头的循环。
+ */
+/** One cell. null (or value null) is an empty cell: written as a dash, never shaded. */
+type MatrixHeatCell = {
+  /** The value that decides the shading; null is empty. 决定底色的值；null 是空格。 */
   value: number | null;
-  /** 休市日（来自 Profile.calendar）；不给当开市。 */
-  open?: boolean;
-  events?: readonly CalendarEvent[];
-  /** 这天的情绪档位 0–4（view="level" 用，sentimentLevel 算）；null 或不给是那天没算出来，格不着色。 */
-  level?: 0 | 1 | 2 | 3 | 4 | null;
+  /** Text in the cell; defaults to the formatted value. 格内写的字；默认是格式化后的值。 */
+  text?: string;
+  /** Why: shown in the hover window (also for an empty cell, say why it is empty). 悬停窗里的原因（空格写为什么空）。 */
+  reason?: string;
 };
-type CalendarHeatmapProps = ChartStatusProps & {
-  days: readonly CalendarDay[];
-  /** month：月历（默认）；year：整年的格子。 */
-  mode?: 'month' | 'year';
-  /** 月历显示哪个月（YYYY-MM）；不给取 days 里最晚那天所在的月。 */
-  month?: string;
-  /** 年视图的起止日（含）；不给取 days 里最早与最晚的一天。 */
-  from?: string;
-  to?: string;
-  /** pnl：收益发散色；turnover：换手顺序灰；events：只列事件；level：按 day.level 着情绪档位色（SentimentGauge 同一套五档，#433）。 */
-  view?: 'pnl' | 'turnover' | 'events' | 'level';
-  /** 五档的名字，从低到高（view="level" 的图例、悬停与占比条用）；不给就不画档位图例与占比条。 */
-  levelNames?: readonly [string, string, string, string, string];
-  /**
-   * Share of each level over the last N trading days with a level (up to today when given), drawn as one stacked bar under the calendar (view="level").
-   * 近 N 个有档位的交易日里各档占比（到 today 为止），在日历下画一根分段条，每段写档名与百分比（整数，相加 100）；label 写在条前（「近 20 日」）。
-   */
-  levelShare?: {
-    days: number;
-    label: string;
-  };
-  /** 今天（YYYY-MM-DD）：强调色描边；晚于今天的日子不着色、只有事件点。 */
-  today?: string;
-  weekStart?: 0 | 1;
-  /** 长 7，按 JS 的星期下标（0 是周日）写；调用方按界面语言写。 */
-  weekdayLabels: readonly string[];
-  /** 长 12，一月到十二月（年视图的月份标）。 */
-  monthLabels: readonly string[];
-  /** 周标：第几周写成什么（例 W40）。 */
-  weekLabel: (week: number) => string;
-  /** 休市日格里写什么（例「休」）。 */
-  closedLabel: string;
-  /** 格里的数值写成什么字（月历）。 */
-  formatValue: (value: number) => string;
-  /** 选中的一天读成一句（读数行）：没数据的日子 value 是 null。 */
-  describe: (date: string, value: number | null) => string;
-  /** 整张图的读屏名。 */
+type MatrixHeatRow = {
+  id: string;
+  /** Row header text. */
   label: string;
-  /** 色例两端的字（跌的一端、涨的一端）；不给就不画色例。 */
-  legend?: {
-    down: string;
-    up: string;
-  };
-  /** 顶行右侧的合计（例：月合计），数字按正负用涨跌色。 */
-  total?: {
-    text: string;
-    value: number;
-  };
-  /** 顶行左边的位置：视图切换、月份与账户集合等，由调用方放。 */
-  toolbar?: ReactNode;
-  actionLabels: ChartActionsLabels;
-  tableHeads: {
-    date: string;
-    value: string;
-  };
-  onExport?: () => void;
-  onFullscreen?: () => void;
-  /** 点击一天（写联动 range）。 */
-  onSelect?: (date: string) => void;
-  /** Fades the cells in one after another when the chart first appears (and when the month or range changes). Off by default. */
-  reveal?: boolean;
-  /** Title of the empty state (no day in the shown month or range has a value); without it no empty state is drawn, as before. 空状态的标题。 */
-  emptyText?: string;
-  className?: string;
+  /** One cell per column, in the order of `columns`; null (or missing) is an empty cell. */
+  cells: readonly (MatrixHeatCell | null)[];
 };
-export declare function CalendarHeatmap({ days, mode, month, from, to, view, today, weekStart, weekdayLabels, monthLabels, weekLabel, closedLabel, formatValue, describe, label, legend, total, toolbar, actionLabels, tableHeads, onExport, onFullscreen, onSelect, levelNames, levelShare, reveal, loading, loadingText, error, emptyText, emptyDescription, className }: CalendarHeatmapProps): import("react").JSX.Element;
-/** 一行：values 里的 null 是缺数据（那一段带断开）。 */
-type HorizonRow = {
+type MatrixHeatColumn = {
+  id: string;
+  label: string;
+};
+/** sequential: one neutral ramp from low to high (counts, turnover). diverging: the up and down tones around 0 (changes, net flows). */
+type MatrixHeatScale = 'sequential' | 'diverging';
+type MatrixHeatSort = {
+  /** rows: the rows are ordered by the column `key`. cols: the columns are ordered by the row `key`. */
+  axis: 'rows' | 'cols';
   key: string;
-  label: string;
-  values: readonly (number | null)[];
+  desc: boolean;
 };
-type HorizonChartProps = SeriesTableViewProps & ChartStatusProps & {
-  rows: readonly HorizonRow[];
-  /** 整张图的读屏名。 */
-  label: string;
-  /** 一个值写成什么字（右边一列）；正负号由调用方定。 */
-  formatValue: (value: number) => string;
-  /** 第几个点写成什么（读数行）；不给就没有读数行。 */
-  formatX?: (index: number) => string;
-  /** 几条带。 */
-  bands?: number;
-  /** shared：所有行同一把满刻度（行与行可比）；row：每行各用自己的最大值（看形状）。 */
-  scale?: 'shared' | 'row';
-  /** 固定满刻度（给了就不按数据算）。 */
-  max?: number;
-  /** 一行的高（px）。 */
-  rowHeight?: number;
-  /** 提示窗：nearest（默认）只给指针所在的那一行；shared 给这一格的全部行。 */
-  tooltipMode?: TooltipMode;
-  /** 缺数据（null）怎么画：'break'（默认）、'connect'、`{ maxGap: n }`。 */
-  gaps?: GapMode;
-  /** 联动组：同组的图共用十字线时刻。要 times。 */
-  linkGroup?: string | null;
-  /** 每一格的时刻（毫秒，升序，长度等于最长的一行）；联动要它。 */
-  times?: readonly number[];
-  className?: string;
-};
-export declare function HorizonChart({ rows, label, formatValue, formatX, bands, scale, max, rowHeight, tooltipMode, gaps, linkGroup, times, loading, loadingText, emptyText, emptyDescription, error, actionLabels, tableLabel, tableXHead, source, onExport, onFullscreen, className }: HorizonChartProps): import("react").JSX.Element;
-type RidgeGroup = {
-  id: string;
-  label: string;
-  values: readonly number[];
-};
-type RidgeStats = {
-  n: number;
-  mean: number;
-  median: number;
-  min: number;
-  max: number;
-};
-/** 一组数的个数、均值、中位数、范围（不是有限数的先丢掉）；空组的数都是 NaN。 */
-export declare function ridgeStats(values: readonly number[]): RidgeStats;
-/**
- * Silverman 经验带宽：h = 0.9 · min(σ, IQR / 1.34) · n^(−1/5)（Silverman 1986，《Density Estimation for Statistics and Data Analysis》式 3.31）。
- * σ 用样本标准差（n − 1），IQR 用 type 7 分位数。少于两个数或散布为 0（全相等）取不出来，返回 null，由调用方给兜底。
- */
-export declare function silvermanBandwidth(values: readonly number[]): number | null;
-/** 高斯核密度估计：在 xs 各点上的密度（积分为 1）。 */
-export declare function gaussianKde(values: readonly number[], xs: readonly number[], bandwidth: number): number[];
-type Ridge = {
-  id: string;
-  stats: RidgeStats;
-  bandwidth: number;
-  /** 曲线上的点，x 是数据值，density 是密度。 */
-  xs: number[];
-  density: number[];
+/** Shading of one cell: level 0–4 and, for diverging, the tone of the side it is on. */
+type MatrixHeatShade = {
+  level: number;
+  tone: 'seq' | 'up' | 'down';
 };
 /**
- * 各组的山脊。domain 不给时取全体数据的范围、两头各放宽 3 个带宽（高斯核在 3 个带宽外的尾巴小到可以不画）；
- * 取不出带宽的组（少于两个数或全相等）用 fallbackBandwidth（调用方给；默认 domain 宽的 1/50，只管画出一个窄峰，取值待定）。
- * 取样点数只影响曲线平滑度，不影响估计，默认 96 点（待定）。
+ * 一个值的底色档：
+ * sequential：t = (值 − 下界) / (上界 − 下界)，下界默认 0（计数、换手这类非负量）；值 ≤ 下界不着色（零与空一样），上界与下界相等时算最深一档。
+ * diverging：t = |值| / max(|下界|, |上界|)，正数走涨色、负数走跌色，0 不着色。
+ * 空格返回 null。domain 省略时取全部格的范围。
  */
-export declare function ridgelines(groups: readonly RidgeGroup[], options?: {
-  domain?: readonly [number, number];
-  bandwidth?: number;
-  points?: number;
-}): {
-  domain: [number, number];
-  ridges: Ridge[];
-  peak: number;
-};
-type RidgelineProps = ChartViewProps & ChartStatusProps & {
-  groups: readonly RidgeGroup[];
-  /** 整张图的读屏名。 */
-  label: string;
-  /** 一条的整句（读屏名与读数行）：由调用方按界面语言写。 */
-  describe: (group: RidgeGroup, stats: RidgeStats) => string;
-  /** 数值怎么写（横轴刻度）。 */
-  formatValue?: (value: number) => string;
-  /** 参照线的位置（如 0）；给了就画一条贯穿的虚线。 */
-  baseline?: number;
-  /** 横轴范围；不给取全体数据加两头各 3 个带宽。 */
-  domain?: readonly [number, number];
-  /** 核密度的带宽；不给每组用 Silverman 规则。 */
-  bandwidth?: number;
-  /** 一行的高（viewBox 单位）。 */
-  rowHeight?: number;
-  /** 最高的山峰是一行高的几倍：大于 1 山脊会叠进上一行（经典的 joyplot 形）。视觉取值，待定。 */
-  overlap?: number;
-  /** 没有悬停也没有聚焦时读数行写什么。 */
-  idle?: ReactNode;
-  className?: string;
-};
-export declare function Ridgeline({ groups, label, describe, formatValue, baseline, domain, bandwidth, rowHeight, overlap, idle, className, actionLabels, tableLabel, tableHead, onExport, onFullscreen, onCopyImage, source, loading, loadingText, emptyText, emptyDescription, error }: RidgelineProps): import("react").JSX.Element;
-type SlopeItem = {
-  id: string;
-  label: string;
-  before: number;
-  after: number;
-};
-type SlopeMode = 'value' | 'rank';
-type SlopeRow = {
-  id: string;
-  /** 两端点的纵坐标（0 在最上）。 */
-  y0: number;
-  y1: number;
-  /** 两侧标签的纵坐标：从端点纵坐标挪开，互相之间至少隔 minGap。 */
-  label0: number;
-  label1: number;
-  /** 涨跌三态：value 模式看 after − before；rank 模式看名次是否上升（名次数字变小）。 */
-  tone: 'up' | 'down' | 'flat';
-  /** value 模式是 after − before；rank 模式是名次升了几位（正数是升）。 */
-  change: number;
-};
-/** 名次：值大的排前，1 起；值相同按输入顺序（稳定）。 */
-export declare function ranks(values: readonly number[]): number[];
+export declare function matrixShade(value: number | null, scale: MatrixHeatScale, domain: readonly [number, number] | null): MatrixHeatShade | null;
+/** 行按第 col 列的值排序（稳定；空格排最后，不管升降）。 */
+export declare function sortRowsByColumn(rows: readonly MatrixHeatRow[], col: number, desc: boolean): MatrixHeatRow[];
+/** 列按某一行的值排序：返回新的列次序（原列序号，稳定；空格排最后）。 */
+export declare function sortColumnsByRow(row: MatrixHeatRow, count: number, desc: boolean): number[];
+/** 点同一个表头的循环：没排 → 降序（大的在前）→ 升序 → 不排。点别的表头从降序起。 */
+export declare function nextMatrixSort(current: MatrixHeatSort | null, axis: MatrixHeatSort['axis'], key: string): MatrixHeatSort | null;
 /**
- * 标签防重叠：ys 是各标签想去的纵坐标（任意顺序），返回同顺序的结果；
- * 保持上下次序，相邻至少隔 gap，整体落在 [lo, hi] 里。先自上而下推开，超出 hi 再自下而上拉回。装不下（gap 乘个数大于范围）时均匀铺满。
+ * Data types and pure helpers of ThemeHeatMatrix.
+ * 题材热度矩阵（#11）的数据形状与纯函数：分档与日历热力图的换手视图同一条（五档，档位 = ⌊只数 / 最大只数 × 5⌋，封顶 4），键盘走格。
  */
-export declare function spreadLabels(ys: readonly number[], gap: number, lo: number, hi: number): number[];
-/** 排版：纵轴在 [top, bottom]（SVG 坐标，top < bottom）。value 模式按全体值的最小到最大线性铺开，值大的在上；rank 模式名次按等距铺开，第 1 名在上。 */
-export declare function slopeLayout(items: readonly SlopeItem[], options: {
-  mode: SlopeMode;
-  top: number;
-  bottom: number;
-  labelGap: number;
-}): SlopeRow[];
-type SlopeChartProps = ChartViewProps & ChartStatusProps & {
-  items: readonly SlopeItem[];
-  /** 整张图的读屏名。 */
-  label: string;
-  /** 两列的列头，如「调整前」「调整后」。 */
-  columns: {
-    before: string;
-    after: string;
-  };
-  /** 一条的整句（读屏名与读数行）。 */
-  describe: (item: SlopeItem, change: number) => string;
-  /** value：纵轴是数值；rank：纵轴是名次（第 1 名在上），线的涨跌看名次升降。 */
-  mode?: SlopeMode;
-  /** 数值怎么写（两侧标签）；rank 模式写名次，传「第 n 名」这类。 */
-  formatValue?: (value: number) => string;
-  /** 图高（viewBox 单位）；默认按条数每条 GAP 高、至少 160。 */
-  height?: number;
-  onSelect?: (item: SlopeItem) => void;
-  idle?: ReactNode;
-  className?: string;
+/** One cell: the caller's count for this theme on this day, and its rank that day. 一格：当天这个题材的涨停只数与名次。 */
+type ThemeHeatCell = {
+  /** Limit-up count (or whatever heat count the caller uses). 涨停只数（或调用方定的热度计数）。 */
+  count: number;
+  /** Rank among themes that day, 1 is hottest. 当天名次，1 最热。 */
+  rank?: number;
 };
-export declare function SlopeChart({ items, label, columns, describe, mode, formatValue, height, onSelect, idle, className, actionLabels, tableLabel, tableHead, onExport, onFullscreen, onCopyImage, source, loading, loadingText, emptyText, emptyDescription, error }: SlopeChartProps): import("react").JSX.Element;
-/** 一根轴：读数 value 落在 [0, max]；null 是缺数。 */
-type RadarAxis = {
-  key: string;
-  label: string;
-  value: number | null;
-};
-type RadarPoint = {
-  x: number;
-  y: number;
-};
-/** 第 i 根轴（共 n 根）的角度：正上方是 −π/2，顺时针。 */
-export declare const radarAngle: (index: number, count: number) => number;
-/** 有限数才算有值。 */
-export declare const radarHasValue: (value: number | null | undefined) => value is number;
-/** 值 → [0, 1] 的半径比例；越界按边算。 */
-export declare const radarRatio: (value: number, max: number) => number;
-/** 第 i 根轴上、半径比例 ratio 处的点。 */
-export declare function radarPoint(index: number, count: number, ratio: number, cx: number, cy: number, r: number): RadarPoint;
-/**
- * 一组读数连成的线：全部有值时是一个闭合多边形（closed）；有缺数时按环形顺序切成几段连续有值的轴，各自是一条折线，
- * 只有一根轴的段是一个孤点（画点不画线）。每段的 indexes 是轴号，points 与之一一对应。
- */
-type RadarShape = {
-  closed: boolean;
-  runs: {
-    indexes: number[];
-    points: RadarPoint[];
-  }[];
-};
-export declare function radarShape(values: readonly (number | null | undefined)[], max: number, cx: number, cy: number, r: number): RadarShape;
-/** 轴名的对齐：在右半边从左往右写，左半边从右往左写，上下两头居中。界线 0.3 是 cos 72°：五轴、六轴的上下顶点都落在居中那档。 */
-export declare function radarLabelAnchor(index: number, count: number): 'start' | 'middle' | 'end';
-type RadarTone = 'accent' | 'up' | 'down' | 'flat' | 'warn';
-type RadarChartProps = ChartStatusProps & Partial<ChartViewProps> & {
-  /** 轴，按顺序从正上方顺时针排；value 是 null 表示缺数。 */
-  axes: readonly RadarAxis[];
-  /** 整张图的读屏名。 */
-  label: string;
-  /** 刻度的上限，默认 100。 */
-  max?: number;
-  /** 画几圈刻度环（值），默认 max 的 25%、50%、75%、100%。 */
-  rings?: readonly number[];
-  /** 主多边形叫什么（图例与读数行，如「今日」）；给了 compare 才显示图例。 */
-  seriesLabel?: string;
-  /** 对照多边形：按轴的 key 取值，缺的轴不画点。 */
-  compare?: {
-    label: string;
-    values: Readonly<Record<string, number | null | undefined>>;
-  };
-  /** 读数怎么写，默认取整。 */
-  formatValue?: (value: number) => string;
-  /** 缺数的轴写什么，默认「—」。 */
-  missingText?: string;
-  /** 一根轴的整句（读屏名与读数行）；默认「轴名 读数」。 */
-  describe?: (axis: RadarAxis, compare: number | null) => string;
-  /** 中心插槽（如总分与档位）；窄格时放在条形读数上面。 */
-  center?: ReactNode;
-  /** 多边形的颜色，默认 accent（图的强调色）。 */
-  tone?: RadarTone;
-  /**
-   * Sentiment level 0–4 (as sentimentLevel gives): colours the polygon with the SentimentGauge band colour of that level and wins over tone (#433).
-   * 情绪档位 0–4（sentimentLevel 的结果）：多边形取 SentimentGauge 色带同一档的颜色，盖掉 tone；配 rings={SENTIMENT_RINGS} 让刻度环跟档边对齐。
-   */
-  level?: 0 | 1 | 2 | 3 | 4 | null;
-  /** 没有悬停也没有聚焦时读数行写什么；不给不留读数行。 */
-  idle?: ReactNode;
-  /** 图下的一句说明（如为什么没有叠对照）。 */
-  note?: ReactNode;
-  className?: string;
-};
-export declare function RadarChart({ axes, label, max, rings, seriesLabel, compare, formatValue, missingText, describe, center, tone, level, idle, note, className, actionLabels, tableLabel, tableHead, onExport, onFullscreen, onCopyImage, source, loading, loadingText, emptyText, emptyDescription, error }: RadarChartProps): import("react").JSX.Element;
-type ScatterPoint = {
-  x: number;
-  y: number;
-  /** 这个点的整句（读屏名与读数行）：如「2026-03：波动 12%，收益 8%」。 */
-  label: string;
-};
-type ScatterSeries = {
+/** One theme row; cells follow the dates order, null where the theme had no data. 一行题材，格子跟 dates 次序对应，没有数据给 null。 */
+type ThemeHeatRow = {
   id: string;
-  label: string;
-  points: readonly ScatterPoint[];
+  name: string;
+  cells: readonly (ThemeHeatCell | null)[];
 };
-type ScatterFrame = {
-  width: number;
-  height: number;
-  left: number;
-  top: number;
-  right: number;
-  bottom: number;
+/** Position of a cell: row index and day index. 格子的位置。 */
+type ThemeHeatPos = {
+  row: number;
+  col: number;
 };
-type ScatterLayout = {
-  xTicks: {
-    value: number;
-    at: number;
-  }[];
-  yTicks: {
-    value: number;
-    at: number;
-  }[];
-  series: {
-    id: string;
-    /** 像素坐标，与输入的点一一对应。 */
-    points: {
-      x: number;
-      y: number;
-    }[];
-    /** 终点处沿最后一段方向的小三角（三个顶点）；少于两个点或最后一段长为 0 时为 null。 */
-    arrow: [number, number][] | null;
-  }[];
-};
-export declare function scatterLayout(series: readonly ScatterSeries[], frame: ScatterFrame, options?: {
-  xDomain?: readonly [number, number];
-  yDomain?: readonly [number, number];
-  arrowSize?: number;
-  /** 刻度大约几个（niceTicks 的目标数）；默认横 6 纵 5。图变矮、变窄时由调用方减少（use-chart-tier 的 chartTickCount）。 */
-  ticks?: {
-    x?: number;
-    y?: number;
-  };
-}): ScatterLayout;
-type ConnectedScatterProps = ChartViewProps & ChartStatusProps & {
-  series: readonly ScatterSeries[];
-  /** 整张图的读屏名。 */
-  label: string;
-  /** 两根轴的名字（画在轴旁）。 */
-  axes: {
-    x: string;
-    y: string;
-  };
-  formatX?: (value: number) => string;
-  formatY?: (value: number) => string;
-  /** 轴范围；不给取全体数据放宽 5%。 */
-  xDomain?: readonly [number, number];
-  yDomain?: readonly [number, number];
-  /** 没有悬停也没有聚焦时读数行写什么。 */
-  idle?: ReactNode;
-  /** Title of the empty state (no series with a point). Without it an empty chart shows only the grid. 空状态的标题。 */
-  emptyText?: string;
-  /**
-   * Opt in to the shared interactive legend (click hides a path, Alt plus click or a long press shows only one, more than seven fold into an expandable "Other").
-   * Without it the path names are listed statically as before. 给了就用共用图例；不给照旧是一排静态的名字。
-   */
-  legend?: ChartLegendLabels;
-  /** Where the shared legend goes: auto (default) right when wide, below when narrow. 图例位置。 */
-  legendPosition?: ChartLegendPosition;
-  /** Paths hidden at first (uncontrolled). 一开始隐去的轨迹。 */
-  defaultHidden?: readonly string[];
-  /** 'fill' takes the height of the container (give it a definite height) and drops parts as it gets short; default keeps the 16:9 frame. 填满外框。 */
-  height?: 'fill';
-  className?: string;
-};
-export declare function ConnectedScatter({ series, label, axes, formatX, formatY, xDomain, yDomain, idle, emptyText, emptyDescription, loading, loadingText, error, legend: legendLabels, legendPosition, defaultHidden, height, className, actionLabels, tableLabel, tableHead, onExport, onFullscreen, onCopyImage, source }: ConnectedScatterProps): import("react").JSX.Element;
-type QuantileLayer = {
-  /** 层号（1 起，越大因子值越高）。 */
-  rank: number;
-  label: string;
-  /** 累计收益序列，与横轴一一对应；null 与非有限数是缺口（按 gaps 画）。 */
-  points: readonly (number | null)[];
-};
-/** 一条序列最后一个有限的值；没有返回 NaN。 */
-export declare function lastFinite(values: readonly (number | null)[]): number;
-/** 分层按层号排好（不改入参）。 */
-export declare const sortLayers: (layers: readonly QuantileLayer[]) => QuantileLayer[];
-/** 单调：按层号排好后，期末累计收益严格递增（不是「基本递增」，卡写的是「一眼看出是否单调」）。少于两层、有缺值的不算单调。 */
-export declare function isMonotonic(layers: readonly QuantileLayer[]): boolean;
-/** 第 index 层（按层号排好后的序号）在 heat 档 0..4（--k-heat-1..5）上的档：最低层 0、最高层 4，中间等分取整；只有一层取最亮。 */
-export declare function layerLevel(index: number, count: number): number;
-/** 纵轴要盖住的范围：所有层与多空差的最低最高，并包进 0（0 线要在图里）。 */
-export declare function quantileRange(layers: readonly QuantileLayer[], longShort: readonly (number | null)[]): [number, number];
-type QuantileStat = {
-  key: string;
-  label: string;
+/** Texts of MatrixHeat (the package ships no text; the defaults are English). */
+type MatrixHeatLabels = {
+  /** Accessible name of the grid. */
+  grid: string;
+  /** Text written in an empty cell. */
+  empty: string;
+  /** Header of the row-name column (the corner). */
+  corner: string;
+  /** Names of the lines in the hover window. */
   value: string;
+  reason: string;
+  /** Accessible name of a column header button ("Sort rows by 11-26"). */
+  sortRows: (column: string) => string;
+  /** Accessible name of a row header button ("Sort columns by Board 3"). */
+  sortColumns: (row: string) => string;
+  /** Accessible text of one cell. */
+  cell: (row: string, column: string, text: string, reason: string | undefined) => string;
+  /** Ends of the legend. */
+  legend: {
+    low: string;
+    high: string;
+  };
+  /** Shown instead of the grid when there is no row or no column. */
+  none: string;
 };
-type QuantileLayersLabels = {
-  /** 整张图的读屏名。 */
-  chart: string;
-  actions: ChartActionsLabels;
-  /** 表格第一列（横轴）的表头。 */
-  x: string;
-  /** 层按钮那一排的读屏名。 */
-  layers: string;
-  /** 表格视图的读屏名。 */
-  table: string;
-  /** 单调性结论：通过与不通过各一个词（状态永不单靠颜色）。 */
-  monotonicPass: string;
-  monotonicFail: string;
-  /** 「单调性」这个项目的名字。 */
-  monotonic: string;
-  /** 分层太多不画线时写什么。 */
-  tooMany: string;
-};
-type QuantileLayersProps = ChartStatusProps & {
-  layers: readonly QuantileLayer[];
-  /** 多空差序列（最高层减最低层的累计收益）；null 是缺数据。 */
-  longShort: readonly (number | null)[];
-  longShortLabel: string;
-  labels: QuantileLayersLabels;
-  /** 数值怎么写（纵轴、提示、表格）。 */
-  /** 返回字符串原样写；返回 { value, unit } 时单位用次一级墨色渲染（§2.2）。 */
-  formatValue: (value: number) => ChartValueText;
-  /** 第几格写成什么（提示标题、表格行头）。 */
-  formatX: (index: number) => string;
-  /** 不给就按期末累计收益是否随层号严格递增算。 */
-  monotonic?: boolean;
-  /** 结论行的统计：多空年化、换手、样本……文字与数字都由调用方按口径写好。 */
-  stats: readonly QuantileStat[];
-  /** 来源一行（precision-instrument §2.2：每个数字能回答从哪来、什么时候）。 */
-  source?: ReactNode;
-  /** 图标题（卡：因子名 · 分层数 · 口径）。 */
-  title?: ReactNode;
-  /** 绘图区高度（px），默认 240；'fill' 填满外框（给外框定高），这时按外框高度三档让位。 */
-  height?: number | 'fill';
-  /** 提示窗：shared（默认）列各层与多空差；nearest 只给离指针最近的一条。 */
-  tooltipMode?: TooltipMode;
-  /** 缺数据（null）怎么画：'break'（默认）、'connect'、`{ maxGap: n }`。 */
-  gaps?: GapMode;
-  /** 联动组：同组的图共用十字线时刻。要 times。 */
-  linkGroup?: string | null;
-  /** 每一格的时刻（毫秒，升序，长度等于横轴格数）；联动要它。 */
-  times?: readonly number[];
-  onExport?: () => void;
-  onFullscreen?: () => void;
-  /** Copy-image handler (camera button; also give labels.actions.copyImage); receives this chart's figure for copyImage. */
-  onCopyImage?: (chart: HTMLElement) => void;
+export declare const defaultMatrixLabels: MatrixHeatLabels;
+type MatrixHeatProps = {
+  /** Column headers (the second dimension, e.g. trading days), in display order. */
+  columns: readonly MatrixHeatColumn[];
+  /** Rows (e.g. board levels, themes); each has one cell per column. */
+  rows: readonly MatrixHeatRow[];
+  /** sequential (default): a neutral ramp from low to high. diverging: up and down tones around 0. */
+  scale?: MatrixHeatScale;
+  /**
+   * Value range of the shading. Sequential: [lower, upper], default [0, largest value]; diverging: reaches max(|lower|, |upper|) either way, default the data range.
+   * 着色的值域；顺序色阶默认 [0, 最大值]，发散色阶按两端绝对值较大的一边对称取，默认取数据范围。
+   */
+  domain?: readonly [number, number];
+  /** How a value is written in the cell (default String); cell.text wins. */
+  formatValue?: (value: number) => string;
+  /** Current sort (controlled); null for the given order. */
+  sort?: MatrixHeatSort | null;
+  /** Initial sort when uncontrolled. */
+  defaultSort?: MatrixHeatSort | null;
+  /** Called when a header is clicked: gets the next sort (null cancels). Without sort and this, headers still sort on their own. */
+  onSortChange?: (next: MatrixHeatSort | null) => void;
+  /** Turn the header sorting off (headers become plain text). Default true. */
+  sortable?: boolean;
+  /** Selected cell (controlled); null for none. */
+  selected?: ThemeHeatPos | null;
+  /** A cell was picked with a click, Enter or Space: the row id, the column id and the cell's value (null if empty). */
+  onSelect?: (rowId: string, columnId: string, value: number | null) => void;
+  /** Texts; English defaults. */
+  labels?: Partial<MatrixHeatLabels>;
+  /** Extra class name on the root. */
   className?: string;
 };
-export declare function QuantileLayers({ layers, longShort, longShortLabel, labels, formatValue, formatX, monotonic, stats, source, title, height, tooltipMode, gaps, linkGroup, times, loading, loadingText, emptyText, emptyDescription, error, onExport, onFullscreen, onCopyImage, className }: QuantileLayersProps): import("react").JSX.Element;
+export declare function MatrixHeat({ columns, rows, scale, domain: domainProp, formatValue, sort: sortProp, defaultSort, onSortChange, sortable, selected, onSelect, labels: labelsProp, className }: MatrixHeatProps): import("react").JSX.Element;
+/** State of one attempt. */
+type AttemptStatus = 'queued' | 'running' | 'done' | 'failed';
+/** One attempt (parameter set) of the same task. */
+type Attempt = {
+  /** Stable key. */
+  id: string;
+  /** Attempt name, such as the parameter set. */
+  name: string;
+  /** One line on how this attempt differs (the parameters). */
+  approach?: string;
+  /** Queued, running, done or failed; defaults to queued. */
+  status?: AttemptStatus;
+  /** Progress 0..1 while running (or where a failed attempt stopped). */
+  progress?: number;
+  /** Current step while running (「第 3 / 8 年」). */
+  step?: string;
+  /** Score of a finished attempt. */
+  score?: number | null;
+  /** Outcome or error note. */
+  note?: string;
+  /** Wall time in milliseconds. */
+  took?: number;
+};
+/** 跑完、有有限分数的才算得上最优；并列取靠前的。没有就是 null。 */
+export declare function bestAttempt(attempts: readonly Attempt[], lowerIsBetter?: boolean): Attempt | null;
+/** 进度条长度（0..1）：跑完是 1；排队是 0；运行中与失败按 progress，越界夹住，没给是 0。 */
+export declare function attemptFill(attempt: Pick<Attempt, 'status' | 'progress'>): number;
+/** 各状态的个数（头里的「3 跑完 · 1 运行 · 1 失败」）。 */
+export declare function countAttempts(attempts: readonly Attempt[]): Record<AttemptStatus, number>;
+/** Texts of ParallelAttempts (the package ships no text). */
+type ParallelAttemptsLabels = {
+  /** Status words. */
+  status: Record<AttemptStatus, string>;
+  /** Tag on the best finished attempt (「最优」). */
+  best: string;
+  /** Label of the pick button (「用这组」); the accessible name also gets the attempt name and score. */
+  use: string;
+  /** Tag on the picked attempt (「已选」). */
+  picked: string;
+  /** Header counts (「3 跑完 · 1 运行」), built by the caller. */
+  counts: (counts: Record<AttemptStatus, number>) => string;
+  /** Text when there are no attempts. */
+  empty: string;
+};
+type ParallelAttemptsProps = Omit<ChartStatusProps, 'emptyText'> & {
+  /** Attempts in display order. */
+  attempts: readonly Attempt[];
+  /** Heading. */
+  title: ReactNode;
+  /** The shared task, such as the strategy and sample period. */
+  task?: ReactNode;
+  /** Accessible name of the attempt group. */
+  label: string;
+  /** Controlled pick; omit to pick the best finished attempt until the user picks another one. */
+  picked?: string | null;
+  /** Called with the attempt the user picks. */
+  onPick?: (attempt: Attempt) => void;
+  /** Smaller scores win. */
+  lowerIsBetter?: boolean;
+  /** How a score is written; defaults to String. */
+  formatScore?: (score: number) => string;
+  /** How a wall time in milliseconds is written; omit to hide times. */
+  formatTook?: (ms: number) => string;
+  /** Texts. */
+  labels: ParallelAttemptsLabels;
+  /** Source line under the list. */
+  source?: string;
+  /** Extra class name on the root. */
+  className?: string;
+};
+export declare function ParallelAttempts({ attempts, title, task, label, picked: pickedProp, onPick, lowerIsBetter, formatScore, formatTook, labels, source, loading, loadingText, error, emptyDescription, className }: ParallelAttemptsProps): import("react").JSX.Element;
 type ParamPoint = {
   id: string;
   x: number;
@@ -1280,230 +1443,6 @@ type ParamScatterProps = ChartViewProps & ChartStatusProps & {
   className?: string;
 };
 export declare function ParamScatter({ points, label, axes, valueName, formatX, formatY, formatValue, goal, ramp, bestLabel, jumpLabel, noValue, idle, selected, onSelect, extra, emptyText, emptyDescription, loading, loadingText, error, height, className, actionLabels, tableLabel, tableHead, onExport, onFullscreen, onCopyImage, source }: ParamScatterProps): import("react").JSX.Element;
-type ExcursionTrade = {
-  id: string;
-  /** 最终盈亏：金额与百分比（小数，0.03 即 3%）。 */
-  pnl: number;
-  pnlPct: number;
-  /** 持仓期间的最大浮亏（≤ 0）：金额与百分比。画图取绝对值，横轴向右是「亏得更深」。 */
-  mae: number;
-  maePct: number;
-  /** 持仓期间的最大浮盈（≥ 0）：金额与百分比。 */
-  mfe: number;
-  mfePct: number;
-};
-type ExcursionAxis = 'mae' | 'mfe';
-type ExcursionUnit = 'amount' | 'percent';
-type ExcursionKind = 'win' | 'loss' | 'flat';
-type ExcursionPoint = {
-  id: string;
-  index: number;
-  /** 横轴：偏移的大小（绝对值）。 */
-  x: number;
-  /** 纵轴：最终盈亏（带符号）。 */
-  y: number;
-  kind: ExcursionKind;
-};
-/** 取出一个轴与一种单位下的点；任何一个值不是有限数的那笔跳过。 */
-export declare function excursionPoints(trades: readonly ExcursionTrade[], axis: ExcursionAxis, unit: ExcursionUnit): ExcursionPoint[];
-type ExcursionSummary = {
-  count: number;
-  wins: number;
-  losses: number;
-  flats: number;
-  /** 赢单、亏单的平均偏移（横轴值）；那一侧没有单是 null。看 MAE 时亏单的均值远大于赢单，说明止损放得比赢单能承受的更宽。 */
-  meanWinX: number | null;
-  meanLossX: number | null;
-};
-export declare function summarizeExcursions(points: readonly ExcursionPoint[]): ExcursionSummary;
-/**
- * 纵轴定义域：把全部点包进去并留一点边，再按刻度步长向外取整（niceTicks 只取区间内的刻度，
- * 最高 / 最低的点会落在绘图区外，压到轴标题上）。返回的刻度全在定义域内，首尾刻度就是定义域两端。
- */
-export declare function outwardDomain(lo: number, hi: number, count?: number, pad?: number): {
-  domain: [number, number];
-  ticks: number[];
-};
-type MaeMfeScatterLabels = {
-  axisGroup: string;
-  mae: string;
-  mfe: string;
-  unitGroup: string;
-  amount: string;
-  percent: string;
-  /** 纵轴名：最终盈亏。 */
-  pnl: string;
-  win: string;
-  loss: string;
-  /** 汇总行：赢单 / 亏单的平均偏移，如「赢单平均」「亏单平均」。 */
-  meanWin: string;
-  meanLoss: string;
-  /** 没选点时读数区写什么。 */
-  idle: string;
-  /** Title of the empty state (no trades). 没有交易时的标题；不给时空图只有网格。 */
-  empty?: string;
-};
-type MaeMfeScatterProps = ChartViewProps & Omit<ChartStatusProps, 'emptyText'> & {
-  trades: readonly ExcursionTrade[];
-  /** 整张图的读屏名。 */
-  label: string;
-  /** 横轴看 MAE 还是 MFE；不给用内部状态（默认 mae）。 */
-  axis?: ExcursionAxis;
-  onAxisChange?: (axis: ExcursionAxis) => void;
-  /** 金额还是百分比；不给用内部状态（默认 percent）。 */
-  unit?: ExcursionUnit;
-  onUnitChange?: (unit: ExcursionUnit) => void;
-  /** 金额与百分比的写法（带币种、带正负号由调用方定）。参数是带符号的值；横轴传的是绝对值。 */
-  formatAmount: (value: number) => string;
-  formatPercent: (value: number) => string;
-  labels: MaeMfeScatterLabels;
-  /** Opt in to the shared legend for wins and losses (click hides one kind, Alt plus click or a long press shows only it). 给了就用共用图例。 */
-  legend?: ChartLegendLabels;
-  /** Where the shared legend goes. 图例位置。 */
-  legendPosition?: ChartLegendPosition;
-  /** 'fill' takes the height of the container and drops parts as it gets short. 填满外框。 */
-  height?: 'fill';
-  className?: string;
-};
-export declare function MaeMfeScatter({ trades, label, axis: axisProp, onAxisChange, unit: unitProp, onUnitChange, formatAmount, formatPercent, labels, actionLabels, tableLabel, tableHead, source, onExport, onFullscreen, onCopyImage, loading, loadingText, error, emptyDescription, legend: legendLabels, legendPosition, height, className }: MaeMfeScatterProps): import("react").JSX.Element;
-type UnderwaterChartLabels = {
-  /** 回撤的名字（图例、提示窗）。 */
-  drawdown: string;
-  /** 「最大回撤」。 */
-  maxDrawdown: string;
-  /** 「前高到谷底」。 */
-  fall: string;
-  /** 「恢复」（谷底回到前高用了多久）。 */
-  recovery: string;
-  /** 到末点还没回到前高时恢复一栏写什么，如「尚未恢复」。 */
-  notRecovered: string;
-  /** 整段都没有回撤时写什么，如「没有回撤」。 */
-  noDrawdown: string;
-};
-/** 传给 `points` 的点：drawdown 为 null 是这一刻没数（按 gaps 画，默认断开）。UnderwaterPoint 仍可直接传。 */
-type UnderwaterInputPoint = {
-  time: number;
-  drawdown: number | null;
-};
-type UnderwaterChartProps = ChartViewProps & ChartStatusProps & {
-  points: readonly UnderwaterInputPoint[];
-  /** 标题：一行只写名字。 */
-  title: string;
-  /** 整张图的读屏名。 */
-  label: string;
-  /** 横轴定义域 [起, 止]（毫秒）；与 EquityCurve 画同一段时间时两边用同一对值（或同一组点的首末时刻）。不给就取 points 的首末点。 */
-  xDomain?: readonly [number, number];
-  /** 横轴刻度：写法同 EquityCurve；不给就在定义域里均分 5 个，用 formatTime 写。 */
-  xTicks?: (start: number, end: number) => readonly {
-    time: number;
-    label: string;
-  }[];
-  formatTime: (time: number) => string;
-  /** 回撤的写法：参数是小数（-0.12），如「-12.0%」。纵轴刻度、读数、提示窗都用它。 */
-  formatPercent: (value: number) => string;
-  /** 时长的写法：参数是毫秒，如「12 天」。 */
-  formatDuration: (ms: number) => string;
-  labels: UnderwaterChartLabels;
-  /** 联动组（lib/link-group）：同组的图（如同一张时间轴上的 EquityCurve）共用十字线时刻，指针在一张上走，另一张同一时刻画线；null 或不给是不联动。 */
-  linkGroup?: string | null;
-  /** 缺数据（null）怎么画：'break'（默认）、'connect'、`{ maxGap: n }`。 */
-  gaps?: GapMode;
-  /** 绘图区高度（px），默认 120；'fill' 填满外框（给外框定高），这时按外框高度三档让位。 */
-  height?: number | 'fill';
-  className?: string;
-};
-export declare function UnderwaterChart({ points, title, label, xDomain, xTicks, formatTime, formatPercent, formatDuration, labels, linkGroup, gaps, height, loading, loadingText, emptyText, emptyDescription, error, actionLabels, tableLabel, tableHead, source, onExport, onFullscreen, onCopyImage, className }: UnderwaterChartProps): import("react").JSX.Element | null;
-type UnderwaterPoint = {
-  time: number;
-  /** 离此前高点的回撤，≤ 0，用小数（-0.12 即 -12%）；创新高时是 0。 */
-  drawdown: number;
-};
-type DrawdownSegment = {
-  /** 回撤开始前的高点（最后一个回撤为 0 的点；序列一上来就在水下则是第 0 点）。 */
-  peakIndex: number;
-  troughIndex: number;
-  /** 回到前高的第一个点；到序列结束还没回来是 null。 */
-  recoveryIndex: number | null;
-  /** 谷底的回撤（负数）。 */
-  depth: number;
-  /** 前高到谷底的毫秒数。 */
-  fallMs: number;
-  /** 谷底到恢复的毫秒数；没恢复是 null。 */
-  recoveryMs: number | null;
-  /** 画图用：这一段在横轴上覆盖到哪一点（恢复点，没恢复就到末点）。 */
-  endIndex: number;
-};
-/** 最大回撤段；整段都没有回撤（全是 0）返回 null。最深的有几处并列取最早的那处。 */
-export declare function maxDrawdownSegment(points: readonly UnderwaterPoint[]): DrawdownSegment | null;
-/** 在水下的点占全部点的比例（0..1）；没有点是 0。 */
-export declare const underwaterShare: (points: readonly UnderwaterPoint[]) => number;
-/** 一个收益样本：time 是这笔收益归属的时刻（毫秒），value 是小数（0.012 即 1.2%）。 */
-type ReturnSample = {
-  time: number;
-  value: number;
-};
-type PeriodUnit = 'month' | 'quarter' | 'week';
-type PeriodCell = {
-  /** 复利后的收益；这个周期没有样本时整格是 null（不是 0）。 */
-  value: number;
-  /** 落在这格里的样本数。 */
-  count: number;
-};
-type PeriodRow = {
-  /** 月、季按日历年；周按 ISO 周所属的年（1 月初可能属于上一年的第 52、53 周）。 */
-  year: number;
-  /** 下标是列：月 0..11、季 0..3、周 0..(列数-1)；没有样本是 null。 */
-  cells: (PeriodCell | null)[];
-  /** 这一年所有样本复利后的合计；整年没有样本不会有这一行。 */
-  total: number;
-};
-/** 一串收益复利成一个：(1+r₁)(1+r₂)… − 1。空串是 0。 */
-export declare const compound: (values: readonly number[]) => number;
-/** ISO 8601 周：周一为一周之首，含该年第一个周四的那周是第 1 周。返回 ISO 年与周序（1 起）。 */
-export declare function isoWeek(time: number, utcOffsetMinutes?: number): {
-  year: number;
-  week: number;
-};
-/** 把样本聚合成「年 × 周期」的行：年份升序，每格复利，行尾合计是该年全部样本复利。非有限数的样本跳过。周视图每行至少 52 列。 */
-export declare function aggregateReturns(samples: readonly ReturnSample[], unit: PeriodUnit, utcOffsetMinutes?: number): PeriodRow[];
-type PeriodReturnsLabels = {
-  unitGroup: string;
-  month: string;
-  quarter: string;
-  week: string;
-  /** 行头那一列的表头，如「年」。 */
-  year: string;
-  /** 行尾那一列的表头，如「全年」。 */
-  total: string;
-  /** 月、季的列头（12 个、4 个），周的列头是第几周（从 1 起）。 */
-  monthNames: readonly string[];
-  quarterNames: readonly string[];
-  weekName: (week: number) => string;
-  /** 没选格时读数区写什么。 */
-  idle: string;
-  /** 没有样本时写什么。 */
-  empty: string;
-};
-type PeriodReturnsTableProps = Omit<ChartStatusProps, 'emptyText'> & {
-  samples: readonly ReturnSample[];
-  /** 表的读屏名。 */
-  label: string;
-  /** 周期；不给用内部状态（默认 month）。 */
-  unit?: PeriodUnit;
-  onUnitChange?: (unit: PeriodUnit) => void;
-  /** 样本时刻所在时区相对 UTC 的分钟数（东八区 480）；默认 0。 */
-  utcOffsetMinutes?: number;
-  /** 小数收益的写法（0.0123 → 「+1.23%」）；调用方定位数与符号。 */
-  formatPercent: (value: number) => string;
-  /** 读数里一格的名字，如「2026 · 3 月」。 */
-  formatPeriod: (year: number, unit: PeriodUnit, column: number) => string;
-  /** 着色的上限（绝对值，小数）；不给取表里最大的格。固定它可以让几张表用同一把尺。 */
-  scaleLimit?: number;
-  labels: PeriodReturnsLabels;
-  source?: string;
-  className?: string;
-};
-export declare function PeriodReturnsTable({ samples, label, unit: unitProp, onUnitChange, utcOffsetMinutes, formatPercent, formatPeriod, scaleLimit, labels, source, loading, loadingText, error, emptyDescription, className }: PeriodReturnsTableProps): import("react").JSX.Element;
 type SurfacePoint = {
   id: string;
   /** 各参数的取值，键是参数 key。 */
@@ -1613,94 +1552,340 @@ type ParamSurfaceHeatmapProps = Omit<ChartStatusProps, 'emptyText'> & {
   className?: string;
 };
 export declare function ParamSurfaceHeatmap({ points, params, metrics, label, axes: axesProp, onAxesChange, metric: metricProp, onMetricChange, slice: sliceProp, onSliceChange, radius, spikeBelow, formatRatio, labels, source, loading, loadingText, error, emptyDescription, className }: ParamSurfaceHeatmapProps): import("react").JSX.Element;
-type WalkForwardMode = 'rolling' | 'anchored';
-type WalkForwardWindow = {
-  id: string;
-  /** 样本内区间 [start, end]（毫秒）。锚定模式里每个窗口的 start 相同，滚动模式里 start 随窗口后移。 */
-  inStart: number;
-  inEnd: number;
-  /** 样本外区间 [start, end]（毫秒）。 */
-  outStart: number;
-  outEnd: number;
-  /** 这个窗口样本内选出的参数（已格式化的文字，键是参数名）。 */
-  params: Readonly<Record<string, string>>;
-  /** 区间总收益（小数，0.08 即 8%）。 */
-  inReturn: number;
-  outReturn: number;
-  /** 这个窗口算不算通过：判据（如样本外盈利、回撤不超限）是调用方的策略，件不判。 */
-  passed: boolean;
+/** A history point: a label of the time (date text or timestamp) and the value (a valuation multiple, a spread, a ratio…); null is a missing value. */
+type PercentilePoint = {
+  time: string | number;
+  /** 值（比如估值倍数）；null（或不是有限数）是缺值：线在这里断开，不进分位。亏损的市盈率没有意义，调用方给 null。 */
+  value: number | null;
 };
-/** 区间总收益年化：(1+r)^(一年/区间长度) − 1。区间长度非正、收益 ≤ -100% 返回 null。 */
-export declare function annualize(totalReturn: number, spanMs: number): number | null;
-type WalkForwardSummary = {
-  windows: number;
-  passed: number;
-  /** 样本外收益为正的窗口占比（0..1）；没有窗口是 null。 */
-  profitableShare: number | null;
-  /** 各窗口样本内、样本外年化收益的平均。 */
-  inAnnualized: number | null;
-  outAnnualized: number | null;
-  /** 步进效率 = 样本外年化 / 样本内年化。样本内年化 ≤ 0 时没有意义，是 null。 */
-  efficiency: number | null;
-};
+/** 各分位线的值：{ p: 20, value }，次序同归一后的 percentiles；历史里没有有限值返回空。 */
+export declare function percentileLevels(points: readonly PercentilePoint[], percentiles?: readonly number[]): {
+  p: number;
+  value: number;
+}[];
 /**
- * 汇总。取各窗口年化的平均而不是把区间首尾相接再复利：锚定模式的样本内区间互相重叠，复利会把同一段行情算很多遍。
+ * 一个值在历史里的分位名次，0 到 100：历史里不大于它的点占的百分比（含它自己，所以最小值是 1/n × 100，不是 0；最大值是 100）。
+ * 历史里没有有限值返回 null。纯函数。
  */
-export declare function summarizeWindows(windows: readonly WalkForwardWindow[]): WalkForwardSummary;
-type WalkForwardMatrixLabels = {
-  modeGroup: string;
-  rolling: string;
-  anchored: string;
-  /** 表头。 */
-  window: string;
-  timeline: string;
-  inSample: string;
-  outSample: string;
-  params: string;
-  /** 样本外绩效那一列的表头，如「样本外收益」。 */
-  outPerformance: string;
-  result: string;
-  pass: string;
-  fail: string;
-  /** 汇总各项的名字。 */
-  windows: string;
-  passed: string;
-  profitable: string;
-  inAnnualized: string;
-  outAnnualized: string;
-  efficiency: string;
-  /** 汇总里算不出的项（如样本内年化不为正时的效率）写什么。 */
-  noValue: string;
-  /** 图例里「样本内 / 样本外」条的说明由 inSample / outSample 复用；没有窗口时写什么。 */
+export declare function percentileRank(points: readonly PercentilePoint[], value: number | null): number | null;
+/** Texts of PercentileBand (the package ships no text; the defaults are English). */
+type PercentileBandLabels = {
+  /** Shown when the history has no value. */
   empty: string;
+  /** A percentile level, e.g. "P20". */
+  percentile: (p: number) => string;
+  /** Current point label: the value and its percentile, e.g. "18.4 · P37". */
+  current: (value: string, rank: number) => string;
+  /** Names of the lines in the hover window. */
+  valueName: string;
+  rankName: string;
+  /** Accessible name of the plot: the chart name plus the current reading. */
+  plotAria: (label: string, summary: string) => string;
+  /** The sentence read for the current reading, e.g. "Now 18.4, at the 37th percentile of the history". */
+  summary: (value: string, rank: number) => string;
+  /** Written where a value is missing. */
+  missing: string;
 };
-type WalkForwardMatrixProps = {
-  /** 两种模式的窗口集；只给一种就不显示切换。 */
-  modes: Partial<Record<WalkForwardMode, readonly WalkForwardWindow[]>>;
-  /** 当前模式；不给用内部状态（默认有的第一个，锚定优先）。 */
-  mode?: WalkForwardMode;
-  onModeChange?: (mode: WalkForwardMode) => void;
-  /** 表的读屏名。 */
+export declare const defaultPercentileBandLabels: PercentileBandLabels;
+type PercentileBandProps = {
+  /** The history, oldest first. A missing value (null) breaks the line and is left out of the percentiles. */
+  points: readonly PercentilePoint[];
+  /** Accessible name of the whole chart (a full sentence, e.g. "CSI 300 PE history"). */
   label: string;
-  formatDate: (time: number) => string;
-  /** 小数收益的写法（0.0123 → 「+1.23%」）：样本外绩效与汇总里的年化。 */
-  formatPercent: (value: number) => string;
-  /** 占比与效率的写法（0.62 → 「62%」）。 */
-  formatRatio: (value: number) => string;
-  labels: WalkForwardMatrixLabels;
-  source?: string;
-  /**
-   * Loading: the table area shows a small loading marker after 200ms instead of rows (chart contract); the root gets aria-busy.
-   * 加载中：表格的位置换成 160px 高的框，200ms 后出加载标记（图表契约「三种状态」）。
-   */
-  loading?: boolean;
-  /** Text next to the loading marker. 加载标记旁的字。 */
-  loadingText?: string;
-  /** Error: wins over loading and empty; title, description, raw error and retry. 出错：盖住加载与空。 */
-  error?: ChartErrorInfo;
+  /** Percentile levels to draw, between 0 and 100 exclusive; 20 / 50 / 80 by default. */
+  percentiles?: readonly number[];
+  /** How a value is written (axis, labels, hover window); defaults to two decimals. */
+  formatValue?: (value: number) => string;
+  /** How a time is written on the axis and in the hover window; defaults to the text or number as given. */
+  formatTime?: (time: string | number) => string;
+  /** Plot height in px; 180 by default. */
+  height?: number;
+  /** Texts; English defaults. */
+  labels?: Partial<PercentileBandLabels>;
+  /** Extra class names. */
   className?: string;
 };
-export declare function WalkForwardMatrix({ modes, mode: modeProp, onModeChange, label, formatDate, formatPercent, formatRatio, labels, source, className, loading, loadingText, error }: WalkForwardMatrixProps): import("react").JSX.Element;
+export declare function PercentileBand({ points, label, percentiles, formatValue, formatTime, height, labels: labelsProp, className }: PercentileBandProps): import("react").JSX.Element;
+/** 一个收益样本：time 是这笔收益归属的时刻（毫秒），value 是小数（0.012 即 1.2%）。 */
+type ReturnSample = {
+  time: number;
+  value: number;
+};
+type PeriodUnit = 'month' | 'quarter' | 'week';
+type PeriodCell = {
+  /** 复利后的收益；这个周期没有样本时整格是 null（不是 0）。 */
+  value: number;
+  /** 落在这格里的样本数。 */
+  count: number;
+};
+type PeriodRow = {
+  /** 月、季按日历年；周按 ISO 周所属的年（1 月初可能属于上一年的第 52、53 周）。 */
+  year: number;
+  /** 下标是列：月 0..11、季 0..3、周 0..(列数-1)；没有样本是 null。 */
+  cells: (PeriodCell | null)[];
+  /** 这一年所有样本复利后的合计；整年没有样本不会有这一行。 */
+  total: number;
+};
+/** 一串收益复利成一个：(1+r₁)(1+r₂)… − 1。空串是 0。 */
+export declare const compound: (values: readonly number[]) => number;
+/** ISO 8601 周：周一为一周之首，含该年第一个周四的那周是第 1 周。返回 ISO 年与周序（1 起）。 */
+export declare function isoWeek(time: number, utcOffsetMinutes?: number): {
+  year: number;
+  week: number;
+};
+/** 把样本聚合成「年 × 周期」的行：年份升序，每格复利，行尾合计是该年全部样本复利。非有限数的样本跳过。周视图每行至少 52 列。 */
+export declare function aggregateReturns(samples: readonly ReturnSample[], unit: PeriodUnit, utcOffsetMinutes?: number): PeriodRow[];
+type PeriodReturnsLabels = {
+  unitGroup: string;
+  month: string;
+  quarter: string;
+  week: string;
+  /** 行头那一列的表头，如「年」。 */
+  year: string;
+  /** 行尾那一列的表头，如「全年」。 */
+  total: string;
+  /** 月、季的列头（12 个、4 个），周的列头是第几周（从 1 起）。 */
+  monthNames: readonly string[];
+  quarterNames: readonly string[];
+  weekName: (week: number) => string;
+  /** 没选格时读数区写什么。 */
+  idle: string;
+  /** 没有样本时写什么。 */
+  empty: string;
+};
+type PeriodReturnsTableProps = Omit<ChartStatusProps, 'emptyText'> & {
+  samples: readonly ReturnSample[];
+  /** 表的读屏名。 */
+  label: string;
+  /** 周期；不给用内部状态（默认 month）。 */
+  unit?: PeriodUnit;
+  onUnitChange?: (unit: PeriodUnit) => void;
+  /** 样本时刻所在时区相对 UTC 的分钟数（东八区 480）；默认 0。 */
+  utcOffsetMinutes?: number;
+  /** 小数收益的写法（0.0123 → 「+1.23%」）；调用方定位数与符号。 */
+  formatPercent: (value: number) => string;
+  /** 读数里一格的名字，如「2026 · 3 月」。 */
+  formatPeriod: (year: number, unit: PeriodUnit, column: number) => string;
+  /** 着色的上限（绝对值，小数）；不给取表里最大的格。固定它可以让几张表用同一把尺。 */
+  scaleLimit?: number;
+  labels: PeriodReturnsLabels;
+  source?: string;
+  className?: string;
+};
+export declare function PeriodReturnsTable({ samples, label, unit: unitProp, onUnitChange, utcOffsetMinutes, formatPercent, formatPeriod, scaleLimit, labels, source, loading, loadingText, error, emptyDescription, className }: PeriodReturnsTableProps): import("react").JSX.Element;
+type QuantileLayer = {
+  /** 层号（1 起，越大因子值越高）。 */
+  rank: number;
+  label: string;
+  /** 累计收益序列，与横轴一一对应；null 与非有限数是缺口（按 gaps 画）。 */
+  points: readonly (number | null)[];
+};
+/** 一条序列最后一个有限的值；没有返回 NaN。 */
+export declare function lastFinite(values: readonly (number | null)[]): number;
+/** 分层按层号排好（不改入参）。 */
+export declare const sortLayers: (layers: readonly QuantileLayer[]) => QuantileLayer[];
+/** 单调：按层号排好后，期末累计收益严格递增（不是「基本递增」，卡写的是「一眼看出是否单调」）。少于两层、有缺值的不算单调。 */
+export declare function isMonotonic(layers: readonly QuantileLayer[]): boolean;
+/** 第 index 层（按层号排好后的序号）在 heat 档 0..4（--k-heat-1..5）上的档：最低层 0、最高层 4，中间等分取整；只有一层取最亮。 */
+export declare function layerLevel(index: number, count: number): number;
+/** 纵轴要盖住的范围：所有层与多空差的最低最高，并包进 0（0 线要在图里）。 */
+export declare function quantileRange(layers: readonly QuantileLayer[], longShort: readonly (number | null)[]): [number, number];
+type QuantileStat = {
+  key: string;
+  label: string;
+  value: string;
+};
+type QuantileLayersLabels = {
+  /** 整张图的读屏名。 */
+  chart: string;
+  actions: ChartActionsLabels;
+  /** 表格第一列（横轴）的表头。 */
+  x: string;
+  /** 层按钮那一排的读屏名。 */
+  layers: string;
+  /** 表格视图的读屏名。 */
+  table: string;
+  /** 单调性结论：通过与不通过各一个词（状态永不单靠颜色）。 */
+  monotonicPass: string;
+  monotonicFail: string;
+  /** 「单调性」这个项目的名字。 */
+  monotonic: string;
+  /** 分层太多不画线时写什么。 */
+  tooMany: string;
+};
+type QuantileLayersProps = ChartStatusProps & {
+  layers: readonly QuantileLayer[];
+  /** 多空差序列（最高层减最低层的累计收益）；null 是缺数据。 */
+  longShort: readonly (number | null)[];
+  longShortLabel: string;
+  labels: QuantileLayersLabels;
+  /** 数值怎么写（纵轴、提示、表格）。 */
+  /** 返回字符串原样写；返回 { value, unit } 时单位用次一级墨色渲染（§2.2）。 */
+  formatValue: (value: number) => ChartValueText;
+  /** 第几格写成什么（提示标题、表格行头）。 */
+  formatX: (index: number) => string;
+  /** 不给就按期末累计收益是否随层号严格递增算。 */
+  monotonic?: boolean;
+  /** 结论行的统计：多空年化、换手、样本……文字与数字都由调用方按口径写好。 */
+  stats: readonly QuantileStat[];
+  /** 来源一行（precision-instrument §2.2：每个数字能回答从哪来、什么时候）。 */
+  source?: ReactNode;
+  /** 图标题（卡：因子名 · 分层数 · 口径）。 */
+  title?: ReactNode;
+  /** 绘图区高度（px），默认 240；'fill' 填满外框（给外框定高），这时按外框高度三档让位。 */
+  height?: number | 'fill';
+  /** 提示窗：shared（默认）列各层与多空差；nearest 只给离指针最近的一条。 */
+  tooltipMode?: TooltipMode;
+  /** 缺数据（null）怎么画：'break'（默认）、'connect'、`{ maxGap: n }`。 */
+  gaps?: GapMode;
+  /** 联动组：同组的图共用十字线时刻。要 times。 */
+  linkGroup?: string | null;
+  /** 每一格的时刻（毫秒，升序，长度等于横轴格数）；联动要它。 */
+  times?: readonly number[];
+  onExport?: () => void;
+  onFullscreen?: () => void;
+  /** Copy-image handler (camera button; also give labels.actions.copyImage); receives this chart's figure for copyImage. */
+  onCopyImage?: (chart: HTMLElement) => void;
+  className?: string;
+};
+export declare function QuantileLayers({ layers, longShort, longShortLabel, labels, formatValue, formatX, monotonic, stats, source, title, height, tooltipMode, gaps, linkGroup, times, loading, loadingText, emptyText, emptyDescription, error, onExport, onFullscreen, onCopyImage, className }: QuantileLayersProps): import("react").JSX.Element;
+/** 一根轴：读数 value 落在 [0, max]；null 是缺数。 */
+type RadarAxis = {
+  key: string;
+  label: string;
+  value: number | null;
+};
+type RadarPoint = {
+  x: number;
+  y: number;
+};
+/** 第 i 根轴（共 n 根）的角度：正上方是 −π/2，顺时针。 */
+export declare const radarAngle: (index: number, count: number) => number;
+/** 有限数才算有值。 */
+export declare const radarHasValue: (value: number | null | undefined) => value is number;
+/** 值 → [0, 1] 的半径比例；越界按边算。 */
+export declare const radarRatio: (value: number, max: number) => number;
+/** 第 i 根轴上、半径比例 ratio 处的点。 */
+export declare function radarPoint(index: number, count: number, ratio: number, cx: number, cy: number, r: number): RadarPoint;
+/**
+ * 一组读数连成的线：全部有值时是一个闭合多边形（closed）；有缺数时按环形顺序切成几段连续有值的轴，各自是一条折线，
+ * 只有一根轴的段是一个孤点（画点不画线）。每段的 indexes 是轴号，points 与之一一对应。
+ */
+type RadarShape = {
+  closed: boolean;
+  runs: {
+    indexes: number[];
+    points: RadarPoint[];
+  }[];
+};
+export declare function radarShape(values: readonly (number | null | undefined)[], max: number, cx: number, cy: number, r: number): RadarShape;
+/** 轴名的对齐：在右半边从左往右写，左半边从右往左写，上下两头居中。界线 0.3 是 cos 72°：五轴、六轴的上下顶点都落在居中那档。 */
+export declare function radarLabelAnchor(index: number, count: number): 'start' | 'middle' | 'end';
+type RadarTone = 'accent' | 'up' | 'down' | 'flat' | 'warn';
+type RadarChartProps = ChartStatusProps & Partial<ChartViewProps> & {
+  /** 轴，按顺序从正上方顺时针排；value 是 null 表示缺数。 */
+  axes: readonly RadarAxis[];
+  /** 整张图的读屏名。 */
+  label: string;
+  /** 刻度的上限，默认 100。 */
+  max?: number;
+  /** 画几圈刻度环（值），默认 max 的 25%、50%、75%、100%。 */
+  rings?: readonly number[];
+  /** 主多边形叫什么（图例与读数行，如「今日」）；给了 compare 才显示图例。 */
+  seriesLabel?: string;
+  /** 对照多边形：按轴的 key 取值，缺的轴不画点。 */
+  compare?: {
+    label: string;
+    values: Readonly<Record<string, number | null | undefined>>;
+  };
+  /** 读数怎么写，默认取整。 */
+  formatValue?: (value: number) => string;
+  /** 缺数的轴写什么，默认「—」。 */
+  missingText?: string;
+  /** 一根轴的整句（读屏名与读数行）；默认「轴名 读数」。 */
+  describe?: (axis: RadarAxis, compare: number | null) => string;
+  /** 中心插槽（如总分与档位）；窄格时放在条形读数上面。 */
+  center?: ReactNode;
+  /** 多边形的颜色，默认 accent（图的强调色）。 */
+  tone?: RadarTone;
+  /**
+   * Sentiment level 0–4 (as sentimentLevel gives): colours the polygon with the SentimentGauge band colour of that level and wins over tone (#433).
+   * 情绪档位 0–4（sentimentLevel 的结果）：多边形取 SentimentGauge 色带同一档的颜色，盖掉 tone；配 rings={SENTIMENT_RINGS} 让刻度环跟档边对齐。
+   */
+  level?: 0 | 1 | 2 | 3 | 4 | null;
+  /** 没有悬停也没有聚焦时读数行写什么；不给不留读数行。 */
+  idle?: ReactNode;
+  /** 图下的一句说明（如为什么没有叠对照）。 */
+  note?: ReactNode;
+  className?: string;
+};
+export declare function RadarChart({ axes, label, max, rings, seriesLabel, compare, formatValue, missingText, describe, center, tone, level, idle, note, className, actionLabels, tableLabel, tableHead, onExport, onFullscreen, onCopyImage, source, loading, loadingText, emptyText, emptyDescription, error }: RadarChartProps): import("react").JSX.Element;
+type RidgeGroup = {
+  id: string;
+  label: string;
+  values: readonly number[];
+};
+type RidgeStats = {
+  n: number;
+  mean: number;
+  median: number;
+  min: number;
+  max: number;
+};
+/** 一组数的个数、均值、中位数、范围（不是有限数的先丢掉）；空组的数都是 NaN。 */
+export declare function ridgeStats(values: readonly number[]): RidgeStats;
+/**
+ * Silverman 经验带宽：h = 0.9 · min(σ, IQR / 1.34) · n^(−1/5)（Silverman 1986，《Density Estimation for Statistics and Data Analysis》式 3.31）。
+ * σ 用样本标准差（n − 1），IQR 用 type 7 分位数。少于两个数或散布为 0（全相等）取不出来，返回 null，由调用方给兜底。
+ */
+export declare function silvermanBandwidth(values: readonly number[]): number | null;
+/** 高斯核密度估计：在 xs 各点上的密度（积分为 1）。 */
+export declare function gaussianKde(values: readonly number[], xs: readonly number[], bandwidth: number): number[];
+type Ridge = {
+  id: string;
+  stats: RidgeStats;
+  bandwidth: number;
+  /** 曲线上的点，x 是数据值，density 是密度。 */
+  xs: number[];
+  density: number[];
+};
+/**
+ * 各组的山脊。domain 不给时取全体数据的范围、两头各放宽 3 个带宽（高斯核在 3 个带宽外的尾巴小到可以不画）；
+ * 取不出带宽的组（少于两个数或全相等）用 fallbackBandwidth（调用方给；默认 domain 宽的 1/50，只管画出一个窄峰，取值待定）。
+ * 取样点数只影响曲线平滑度，不影响估计，默认 96 点（待定）。
+ */
+export declare function ridgelines(groups: readonly RidgeGroup[], options?: {
+  domain?: readonly [number, number];
+  bandwidth?: number;
+  points?: number;
+}): {
+  domain: [number, number];
+  ridges: Ridge[];
+  peak: number;
+};
+type RidgelineProps = ChartViewProps & ChartStatusProps & {
+  groups: readonly RidgeGroup[];
+  /** 整张图的读屏名。 */
+  label: string;
+  /** 一条的整句（读屏名与读数行）：由调用方按界面语言写。 */
+  describe: (group: RidgeGroup, stats: RidgeStats) => string;
+  /** 数值怎么写（横轴刻度）。 */
+  formatValue?: (value: number) => string;
+  /** 参照线的位置（如 0）；给了就画一条贯穿的虚线。 */
+  baseline?: number;
+  /** 横轴范围；不给取全体数据加两头各 3 个带宽。 */
+  domain?: readonly [number, number];
+  /** 核密度的带宽；不给每组用 Silverman 规则。 */
+  bandwidth?: number;
+  /** 一行的高（viewBox 单位）。 */
+  rowHeight?: number;
+  /** 最高的山峰是一行高的几倍：大于 1 山脊会叠进上一行（经典的 joyplot 形）。视觉取值，待定。 */
+  overlap?: number;
+  /** 没有悬停也没有聚焦时读数行写什么。 */
+  idle?: ReactNode;
+  className?: string;
+};
+export declare function Ridgeline({ groups, label, describe, formatValue, baseline, domain, bandwidth, rowHeight, overlap, idle, className, actionLabels, tableLabel, tableHead, onExport, onFullscreen, onCopyImage, source, loading, loadingText, emptyText, emptyDescription, error }: RidgelineProps): import("react").JSX.Element;
 type GateOp = 'gte' | 'gt' | 'lte' | 'lt';
 type GateCheck = {
   id: string;
@@ -1756,438 +1941,283 @@ type RobustnessGateProps = Omit<ChartStatusProps, 'emptyText'> & {
   className?: string;
 };
 export declare function RobustnessGate({ checks, label, labels, title, source, loading, loadingText, error, emptyDescription, className }: RobustnessGateProps): import("react").JSX.Element;
-/** One measured metric of an experiment. */
-type ExperimentMetric = {
-  /** Stable key, also the key into each variant's values. */
-  id: string;
-  /** Metric name shown in the switch. */
-  label: string;
-  /** How a value is written; defaults to String. */
-  format?: (value: number) => string;
-  /** Smaller values win (drawdown, slippage). */
-  lowerIsBetter?: boolean;
+type SeasonalPoint = {
+  /** Slot on the 366-day calendar: 0 is 1 January, 59 is 29 February, 60 is 1 March, 365 is 31 December. */
+  day: number;
+  /** Change from the year's base, in percent (1.5 means +1.5%). */
+  pct: number;
 };
-/** One variant (parameter set or strategy) of an experiment. */
-type ExperimentVariant = {
-  /** Stable key. */
-  id: string;
-  /** Short badge such as A, B, C. */
-  badge: string;
-  /** Variant name. */
-  name: string;
-  /** One value per metric id; null when the metric was not measured. */
-  values: Readonly<Record<string, number | null>>;
-  /** This variant is the baseline the others are compared with. */
-  control?: boolean;
-  /** Sample size behind the values (trades, days); omit when unknown. */
-  samples?: number;
-  /** Confidence that the difference to the baseline is real, 0..1; omit when not computed. */
-  confidence?: number;
+type SeasonalYear = {
+  /** Calendar year. */
+  year: number;
+  /** Points of the year by day, ascending. */
+  points: readonly SeasonalPoint[];
 };
-/** 基准：标了 control 的第一个；都没标就取第一个。没有变体时 null。 */
-export declare function baselineOf(variants: readonly ExperimentVariant[]): ExperimentVariant | null;
-/** 在这个指标上领先的变体（按方向取最大或最小，跳过没测出的）；并列取靠前的；都没测出是 null。 */
-export declare function leaderOf(variants: readonly ExperimentVariant[], metric: Pick<ExperimentMetric, 'id' | 'lowerIsBetter'>): ExperimentVariant | null;
+/** 传给 SeasonalChart 的一年：比 SeasonalYear 多允许缺数据，pct 为 null 是这一天没数（按 gaps 画，默认断开）。SeasonalYear 仍可直接传。 */
+type SeasonalInputYear = {
+  year: number;
+  points: readonly {
+    day: number;
+    pct: number | null;
+  }[];
+};
 /**
- * 相对基准的变化（小数，0.12 是 +12%）：(值 − 基准) ÷ |基准|。基准是 0、任一边没测出、或就是基准自己时 null（不写变化）。
- * 用绝对值做分母：基准是负数（亏损）时，往正方向走仍是正的变化。
+ * 按年切开并换成相对年初基准的涨跌幅：points 是从旧到新的 { time, value }；不是有限数的点跳过；同一天有几个点取最后一个（收盘）。
+ * 基准是上一年最后一天的收盘价；数据里没有上一年（或那个价是 0）时用这一年第一个价；基准是 0 时整年没法比，不要这一年。
+ * day 是 366 格日历的格（calendarDay）。按年份从早到晚。
  */
-export declare function relativeChange(value: number | null | undefined, base: number | null | undefined): number | null;
-/** Whether a change is an improvement for this metric. */
-type ChangeVerdict = 'better' | 'worse' | 'same';
-/** 变化是好是坏：越小越好的指标，变小才是好。null 或 0 是 same。 */
-export declare function changeVerdict(change: number | null, lowerIsBetter?: boolean): ChangeVerdict;
-/** Texts of ExperimentCard (the package ships no text). */
-type ExperimentCardLabels = {
-  /** Accessible name of the metric switch. */
-  metric: string;
-  /** Accessible name of the variant list. */
-  variants: string;
-  /** Small tag on the baseline row (「基准」). */
-  baseline: string;
-  /** Small tag on the row ahead on the current metric (「领先」). */
-  leader: string;
-  /** Tray text before anything is picked (「选一个胜者」). */
-  hint: string;
-  /** Tray text while a row is hovered (「预览 B：夏普 1.42」). */
-  preview: (variant: ExperimentVariant, value: string) => string;
-  /** Tray text once a winner is picked (「已选 B」). */
-  picked: (variant: ExperimentVariant) => string;
-  /** Label of the action button (「采用参数 B」). */
-  action: (variant: ExperimentVariant) => string;
-  /** Sample size text (「312 笔」). */
-  samples: (count: number) => string;
-  /** Confidence text (「置信 95%」). */
-  confidence: (confidence: number) => string;
-  /** Value text when a metric was not measured. */
-  missing: string;
-  /** Text when there are no variants. */
-  empty: string;
-};
-type ExperimentCardProps = {
-  /** Card title. */
-  title: ReactNode;
-  /** Accessible name of the card. */
-  label: string;
-  /** Variants in display order; the one marked control (or the first) is the baseline. */
-  variants: readonly ExperimentVariant[];
-  /** Metrics the variants were measured on. */
-  metrics: readonly ExperimentMetric[];
-  /** Controlled metric id. */
-  metric?: string;
-  /** Metric id shown first when uncontrolled; defaults to the first metric. */
-  defaultMetric?: string;
-  /** Called when the metric switch changes. */
-  onMetricChange?: (metricId: string) => void;
-  /** Controlled winner id; null when nothing is picked. */
-  winner?: string | null;
-  /** Winner id picked first when uncontrolled. */
-  defaultWinner?: string | null;
-  /** Called with the new winner id, or null when the pick is withdrawn. */
-  onWinnerChange?: (winnerId: string | null) => void;
-  /** Called when the action button of the picked winner is pressed; omit to show no button. */
-  onAction?: (variant: ExperimentVariant) => void;
-  /** Status tag next to the title, such as running or finished. */
-  status?: {
-    label: string;
-    tone: Severity;
-  };
-  /** Short note next to the status, such as the sample period. */
-  note?: ReactNode;
-  /** How the change against the baseline is written; defaults to a signed percent with one decimal. */
-  formatChange?: (change: number) => string;
-  /** Texts. */
-  labels: ExperimentCardLabels;
-  /** Source line under the card. */
-  source?: string;
-  /** Extra class name on the root. */
-  className?: string;
-};
-export declare function ExperimentCard({ title, label, variants, metrics, metric: metricProp, defaultMetric, onMetricChange, winner: winnerProp, defaultWinner, onWinnerChange, onAction, status, note, formatChange, labels, source, className }: ExperimentCardProps): import("react").JSX.Element;
-/** State of one attempt. */
-type AttemptStatus = 'queued' | 'running' | 'done' | 'failed';
-/** One attempt (parameter set) of the same task. */
-type Attempt = {
-  /** Stable key. */
-  id: string;
-  /** Attempt name, such as the parameter set. */
-  name: string;
-  /** One line on how this attempt differs (the parameters). */
-  approach?: string;
-  /** Queued, running, done or failed; defaults to queued. */
-  status?: AttemptStatus;
-  /** Progress 0..1 while running (or where a failed attempt stopped). */
-  progress?: number;
-  /** Current step while running (「第 3 / 8 年」). */
-  step?: string;
-  /** Score of a finished attempt. */
-  score?: number | null;
-  /** Outcome or error note. */
-  note?: string;
-  /** Wall time in milliseconds. */
-  took?: number;
-};
-/** 跑完、有有限分数的才算得上最优；并列取靠前的。没有就是 null。 */
-export declare function bestAttempt(attempts: readonly Attempt[], lowerIsBetter?: boolean): Attempt | null;
-/** 进度条长度（0..1）：跑完是 1；排队是 0；运行中与失败按 progress，越界夹住，没给是 0。 */
-export declare function attemptFill(attempt: Pick<Attempt, 'status' | 'progress'>): number;
-/** 各状态的个数（头里的「3 跑完 · 1 运行 · 1 失败」）。 */
-export declare function countAttempts(attempts: readonly Attempt[]): Record<AttemptStatus, number>;
-/** Texts of ParallelAttempts (the package ships no text). */
-type ParallelAttemptsLabels = {
-  /** Status words. */
-  status: Record<AttemptStatus, string>;
-  /** Tag on the best finished attempt (「最优」). */
-  best: string;
-  /** Label of the pick button (「用这组」); the accessible name also gets the attempt name and score. */
-  use: string;
-  /** Tag on the picked attempt (「已选」). */
-  picked: string;
-  /** Header counts (「3 跑完 · 1 运行」), built by the caller. */
-  counts: (counts: Record<AttemptStatus, number>) => string;
-  /** Text when there are no attempts. */
-  empty: string;
-};
-type ParallelAttemptsProps = Omit<ChartStatusProps, 'emptyText'> & {
-  /** Attempts in display order. */
-  attempts: readonly Attempt[];
-  /** Heading. */
-  title: ReactNode;
-  /** The shared task, such as the strategy and sample period. */
-  task?: ReactNode;
-  /** Accessible name of the attempt group. */
-  label: string;
-  /** Controlled pick; omit to pick the best finished attempt until the user picks another one. */
-  picked?: string | null;
-  /** Called with the attempt the user picks. */
-  onPick?: (attempt: Attempt) => void;
-  /** Smaller scores win. */
-  lowerIsBetter?: boolean;
-  /** How a score is written; defaults to String. */
-  formatScore?: (score: number) => string;
-  /** How a wall time in milliseconds is written; omit to hide times. */
-  formatTook?: (ms: number) => string;
-  /** Texts. */
-  labels: ParallelAttemptsLabels;
-  /** Source line under the list. */
-  source?: string;
-  /** Extra class name on the root. */
-  className?: string;
-};
-export declare function ParallelAttempts({ attempts, title, task, label, picked: pickedProp, onPick, lowerIsBetter, formatScore, formatTook, labels, source, loading, loadingText, error, emptyDescription, className }: ParallelAttemptsProps): import("react").JSX.Element;
-/** One row of ChangeSummary. */
-type ChangeItem = {
-  /** Stable key. */
-  id: string;
-  /** Metric name. */
-  label: string;
-  /** The change as text, written by the caller (「1.12 → 1.38」). */
-  change: string;
-  /** Whether the change is good, bad or neither; this picks the color, not the arrow. */
-  tone: 'good' | 'bad' | 'neutral';
-  /** Arrow direction of the value; omit for a flat arrow. */
-  direction?: 'up' | 'down';
-};
-type ChangeSummaryProps = {
-  /** Rows, at most about six. */
-  changes: readonly ChangeItem[];
-  /** Heading. */
-  title: ReactNode;
-  /** Small period text on the right of the heading (「11-16 → 11-22」). */
-  period?: ReactNode;
-  /** Icon in front of the heading; omit for none. */
-  icon?: ReactNode;
-  /** Text when there are no changes. */
-  empty?: string;
-  /** Extra class name on the root. */
-  className?: string;
-};
-export declare function ChangeSummary({ changes, title, period, icon, empty, className }: ChangeSummaryProps): import("react").JSX.Element;
-/** One line of KpiChart. */
-type KpiSeries = {
-  /** Stable key. */
-  key: string;
-  /** Line name in the legend and tooltip. */
-  label: string;
-  /** One value per point; null where the value is missing (the line breaks there). */
-  values: readonly (number | null)[];
-  /** CSS color; defaults to the series palette in order. */
-  color?: string;
-  /** How this line's values are written in the tooltip; defaults to the chart's format. */
-  format?: (value: number) => string;
-  /**
-   * Unit of the values (with scale 'shared'): the first unit goes on the left axis, the second on the right axis, lines of a third unit are not drawn
-   * and warned about in development. Lines without a unit share one. 纵轴单位：第一种左轴、第二种右轴、第三种起不画。
-   */
-  unit?: string;
-};
-/** shared: one y axis for all lines; normalized: each line scaled to its own min..max (units differ). */
-type KpiScale = 'shared' | 'normalized';
-/** 一条线压到 0..1：最低是 0、最高是 1；整条线一样高时放在 0.5；缺的点是 NaN（画线时断开）。 */
-export declare function normalizeValues(values: readonly (number | null)[]): number[];
-/** 纵轴区间：shared 取所有线的最低到最高；normalized 固定 [0, 1]。 */
-export declare function kpiRange(series: readonly KpiSeries[], scale: KpiScale): Domain;
-/** 横轴写字的点：第一个、中间、最后一个（照 affectUI KPI Chart：只标首、中、末三处，2026-11-23 读），去重。 */
-export declare function axisIndexes(count: number): number[];
-type KpiChartProps = {
-  /** Card title. */
-  title: string;
-  /** Accessible name of the chart. */
-  label: string;
-  /** Headline value, already formatted. */
-  value?: string;
-  /** Change against the previous period as a fraction (0.12 is +12%); omit to hide. */
-  delta?: number | null;
-  /** How the change is written; defaults to a signed percent with one decimal. */
-  formatDelta?: (delta: number) => string;
-  /** One label per point (dates); the axis writes the first, middle and last. */
-  labels: readonly string[];
-  /** Longer per-point headers for the tooltip; falls back to labels. */
-  tooltipLabels?: readonly string[];
-  /** Lines, about six at most. */
-  series: readonly KpiSeries[];
-  /** shared (default): one y axis; normalized: each line scaled to its own range, no y ticks. */
-  scale?: KpiScale;
-  /** How values are written on the axis and in the tooltip; a line's own format wins in the tooltip. */
-  format?: (value: number) => string;
-  /** Controlled point index; null when nothing is marked. */
-  index?: number | null;
-  /** Called when the marked point changes (pointer, arrows, Esc). */
-  onIndexChange?: (index: number | null) => void;
-  /** Point marked while nobody scrubs; defaults to the last point. */
-  defaultIndex?: number;
-  /** Title of the empty state, shown over the plot when there is nothing to draw. */
-  emptyText: string;
-  /** Second line of the empty state. */
-  emptyDescription?: string;
-  /**
-   * Loading: the grid stays, no line is drawn; the marker shows only after 200ms, so data that arrives sooner never flashes it.
-   * Set aria-busy on the figure at once.
-   */
-  loading?: boolean;
-  /** Text next to the loading marker; the marker alone when omitted. */
-  loadingText?: string;
-  /** Error: title, description, optional raw error and a retry button (shown when both retryLabel and onRetry are given). It wins over loading and empty. */
-  error?: {
-    title: string;
-    description?: string;
-    detail?: string;
-    retryLabel?: string;
-    onRetry?: () => void;
-  };
-  /**
-   * Opt in to the shared interactive legend (click hides a line, Alt plus click shows only one, more than seven fold into "Other", long names are cut in the middle).
-   * Without it the line names are listed statically as before. The texts are written by the caller.
-   */
-  legend?: ChartLegendLabels;
-  /** Where the shared legend goes: auto (default) puts it on the right when the chart is wide enough and below when narrow. */
-  legendPosition?: ChartLegendPosition;
-  /** Tooltip rows: shared (default) lists every line at that point; nearest lists only the line closest to the pointer. */
-  tooltipMode?: TooltipMode;
-  /** How missing values (null) are drawn: 'break' (default) leaves a gap, 'connect' joins across it, { maxGap: n } joins gaps of at most n points. */
-  gaps?: GapMode;
-  /**
-   * Link group (lib/link-group): charts in the same group share the crosshair time; the other charts draw the line and write the values at that time
-   * in their top-left readout, without a tooltip. Needs times. null or omitted: not linked.
-   */
-  linkGroup?: string | null;
-  /** One time (ms) per point, ascending; needed for linkGroup. */
-  times?: readonly number[];
-  /** Footer line, such as the source. */
-  footer?: string;
-  /** Plot height in pixels, or 'fill' to take the height of the container (give the container a definite height). */
-  height?: number | 'fill';
-  /** Extra class name on the root. */
-  className?: string;
-};
-export declare function KpiChart({ title, label, value, delta, formatDelta, labels, tooltipLabels, series, scale, format, index, onIndexChange, defaultIndex, emptyText, emptyDescription, loading, loadingText, error, legend: legendLabels, legendPosition, tooltipMode, gaps, linkGroup, times, footer, height, className }: KpiChartProps): import("react").JSX.Element;
-type FlowKind = 'flow' | 'revaluation';
-type FlowNode = {
-  id: string;
-  label: string;
-  /** 第几列（从 0 起）：全部节点都给才按它排；不全给就由 d3-sankey 按链路深度排。 */
-  column?: number;
-  /** 节点色（CSS 颜色）；不给用中性灰。 */
-  color?: string;
-};
-type FlowLink = {
-  /** 链路 id；不给用 `源>去>类型`。 */
-  id?: string;
-  source: string;
-  target: string;
+export declare function seasonalSeries(points: readonly {
+  time: number;
   value: number;
-  /** 默认 flow。 */
-  kind?: FlowKind;
-  /** 悬停框里多写一行说明。 */
-  note?: string;
+}[], offsetMs?: number): SeasonalYear[];
+type SeasonalChartLabels = {
+  /** Accessible name of the chart (it is a slider over the days when focused). */
+  chart: string;
+  /** Accessible name of the row of year toggles. */
+  legend: string;
+  /** Twelve month names for the axis and the readout title, written by the caller. */
+  months: readonly string[];
+  /** Text in place of the chart when there is no year with at least two points. */
+  empty: string;
+  /** Name of the folded legend entry for the years past the seventh, given how many there are (for example "Other (3)"); without it the legend does not fold. */
+  other?: (count: number) => string;
+  /** One line telling that Alt plus click shows only one year; read by screen readers on every year toggle. */
+  hint?: string;
+  /** Head of the month column in the table view; empty when omitted. */
+  month?: string;
 };
-type LaidNode = FlowNode & {
-  x0: number;
-  x1: number;
+type SeasonalChartProps = Omit<ChartStatusProps, 'emptyText'> & {
+  /** Years to overlay, each with its points by slot of the 366-day calendar (build them with seasonalSeries); a point's pct may be null where data is missing. */
+  years: readonly SeasonalInputYear[];
+  /** Year drawn bold; the latest year by default. */
+  highlight?: number;
+  /** Years hidden at first render (uncontrolled); the legend toggles them. */
+  defaultHidden?: readonly number[];
+  /** Years hidden (controlled): with it the caller owns the legend state and defaultHidden is ignored. */
+  hidden?: readonly number[];
+  /** Called with the new list of hidden years when the legend changes; the last visible year cannot be hidden. */
+  onHiddenChange?: (hidden: number[]) => void;
+  /** Height of the plot in pixels, 220 by default; 'fill' takes the height of the container (give it a definite height). */
+  height?: number | 'fill';
+  /** Where the legend goes: auto (default) puts it on the right when the chart is wide enough and below when narrow. */
+  legendPosition?: ChartLegendPosition;
+  /** Number of decimals of the percentages in the readout and table, 2 by default. */
+  digits?: number;
+  /** Texts for screen readers, month names and the empty state, written by the caller (required). */
+  labels: SeasonalChartLabels;
+  /** Names of the chart actions at the top right (table view, export, fullscreen); no actions when omitted. */
+  actionLabels?: ChartActionsLabels;
+  /** Accessible name of the table view (one row per month, one column per shown year); labels.chart when omitted. */
+  tableLabel?: string;
+  /** Export button of the chart actions; no button when omitted. */
+  onExport?: () => void;
+  /** Fullscreen button of the chart actions; no button when omitted. */
+  onFullscreen?: () => void;
+  /** Small line under the chart (source, how the change is measured), written by the caller. */
+  source?: string;
+  /** Readout rows: shared (default) lists every year on that day; nearest lists only the year closest to the pointer. */
+  tooltipMode?: TooltipMode;
+  /** How missing values (pct null) are drawn: 'break' (default), 'connect', or { maxGap: n } points. */
+  gaps?: GapMode;
+  /** Extra class name on the root. */
+  className?: string;
+};
+export declare function SeasonalChart({ years, highlight, defaultHidden, hidden: hiddenProp, onHiddenChange, height, legendPosition, digits, labels, source, actionLabels, tableLabel, onExport, onFullscreen, tooltipMode, gaps, loading, loadingText, emptyDescription, error, className }: SeasonalChartProps): import("react").JSX.Element;
+type SlopeItem = {
+  id: string;
+  label: string;
+  before: number;
+  after: number;
+};
+type SlopeMode = 'value' | 'rank';
+type SlopeRow = {
+  id: string;
+  /** 两端点的纵坐标（0 在最上）。 */
   y0: number;
   y1: number;
-  layer: number;
-  /** 只算交易流量。 */
-  flowIn: number;
-  flowOut: number;
-  revalIn: number;
-  revalOut: number;
-  /** 占总量的比例（交易流量，取流入流出较大者）；总量为 0 是 null。 */
-  share: number | null;
+  /** 两侧标签的纵坐标：从端点纵坐标挪开，互相之间至少隔 minGap。 */
+  label0: number;
+  label1: number;
+  /** 涨跌三态：value 模式看 after − before；rank 模式看名次是否上升（名次数字变小）。 */
+  tone: 'up' | 'down' | 'flat';
+  /** value 模式是 after − before；rank 模式是名次升了几位（正数是升）。 */
+  change: number;
 };
-type LaidLink = {
-  id: string;
-  source: string;
-  target: string;
-  kind: FlowKind;
-  value: number;
-  note?: string;
-  /** 带宽（排布单位）。 */
-  width: number;
-  /** 路径（中心线，笔宽 = width）。 */
-  d: string;
-  /** 占来源节点交易流出的比例；重估链路是 null。 */
-  shareOfSource: number | null;
-  /** 占总量的比例；重估链路是 null。 */
-  shareOfTotal: number | null;
-};
-type FlowLayout = {
-  ok: true;
-  nodes: LaidNode[];
-  links: LaidLink[];
-  /** 总量：没有交易流入的节点的交易流出之和（资金的起点）。 */
-  total: number;
-  /** 被丢掉的链路数（值不是正数、端点不存在）。 */
-  dropped: number;
-  columns: number;
-};
-type FlowLayoutFailure = {
-  ok: false;
-  reason: 'empty' | 'cycle';
-};
-type FlowLayoutOptions = {
-  width: number;
-  height: number;
-  top?: number;
-  bottom?: number;
-  nodeWidth?: number;
-  nodePadding?: number;
-  /** false 时重估链路整条不进排布（图上只剩交易流量）。 */
-  showRevaluation?: boolean;
-};
-export declare function layoutFlow(nodes: readonly FlowNode[], links: readonly FlowLink[], { width, height, top, bottom, nodeWidth, nodePadding, showRevaluation }: FlowLayoutOptions): FlowLayout | FlowLayoutFailure;
-/** 一个节点的上游（沿链路倒着走）与下游（顺着走）：节点与链路的 id 集合，含它自己。 */
-export declare function neighborhood(links: readonly Pick<LaidLink, 'id' | 'source' | 'target'>[], nodeId: string): {
-  nodes: Set<string>;
-  links: Set<string>;
-};
-/** 一条链路两端的节点（悬停链路时只亮它与两端，不连带整条上下游）。 */
-export declare function linkEnds(link: Pick<LaidLink, 'id' | 'source' | 'target'>): {
-  nodes: Set<string>;
-  links: Set<string>;
-};
+/** 名次：值大的排前，1 起；值相同按输入顺序（稳定）。 */
+export declare function ranks(values: readonly number[]): number[];
 /**
- * 键盘在节点间走：↑↓ 同一列里上一个 / 下一个（按纵向位置），←→ 去上一列 / 下一列里被链路连着的、纵向最近的节点；
- * Home / End 去第一个 / 最后一个节点。走不动或不是这些键返回 null。
+ * 标签防重叠：ys 是各标签想去的纵坐标（任意顺序），返回同顺序的结果；
+ * 保持上下次序，相邻至少隔 gap，整体落在 [lo, hi] 里。先自上而下推开，超出 hi 再自下而上拉回。装不下（gap 乘个数大于范围）时均匀铺满。
  */
-export declare function moveNode(nodes: readonly Pick<LaidNode, 'id' | 'layer' | 'y0' | 'y1'>[], links: readonly Pick<LaidLink, 'source' | 'target'>[], from: string, key: string): string | null;
-type FlowSankeyLabels = {
+export declare function spreadLabels(ys: readonly number[], gap: number, lo: number, hi: number): number[];
+/** 排版：纵轴在 [top, bottom]（SVG 坐标，top < bottom）。value 模式按全体值的最小到最大线性铺开，值大的在上；rank 模式名次按等距铺开，第 1 名在上。 */
+export declare function slopeLayout(items: readonly SlopeItem[], options: {
+  mode: SlopeMode;
+  top: number;
+  bottom: number;
+  labelGap: number;
+}): SlopeRow[];
+type SlopeChartProps = ChartViewProps & ChartStatusProps & {
+  items: readonly SlopeItem[];
   /** 整张图的读屏名。 */
-  chart: string;
-  /** 「交易流量」「价格重估」两种链路的名字（图例、读数、表格）。 */
-  flow: string;
-  revaluation: string;
-  /** 「显示价格重估」开关的字。 */
-  showRevaluation: string;
-  /** 读数里的行名。 */
-  amount: string;
-  shareOfSource: string;
-  shareOfTotal: string;
-  inflow: string;
-  outflow: string;
-  revalIn: string;
-  revalOut: string;
-  /** 没有可画的链路时写的字；有环时写的字。 */
-  empty: string;
-  cycle: string;
-};
-type FlowSankeyProps = ChartViewProps & ChartStatusProps & {
-  nodes: readonly FlowNode[];
-  links: readonly FlowLink[];
-  labels: FlowSankeyLabels;
-  /** 每一列顶上的标题（来源、通道、用途、受益方……）；不给不画。 */
-  columnLabels?: readonly string[];
-  /** 金额写成什么（含单位）。 */
+  label: string;
+  /** 两列的列头，如「调整前」「调整后」。 */
+  columns: {
+    before: string;
+    after: string;
+  };
+  /** 一条的整句（读屏名与读数行）。 */
+  describe: (item: SlopeItem, change: number) => string;
+  /** value：纵轴是数值；rank：纵轴是名次（第 1 名在上），线的涨跌看名次升降。 */
+  mode?: SlopeMode;
+  /** 数值怎么写（两侧标签）；rank 模式写名次，传「第 n 名」这类。 */
   formatValue?: (value: number) => string;
-  /** 占比（0.25）写成什么。 */
-  formatShare?: (ratio: number) => string;
-  /** 图高（viewBox 单位，宽固定 960，整体随容器缩放）。 */
+  /** 图高（viewBox 单位）；默认按条数每条 GAP 高、至少 160。 */
   height?: number;
+  onSelect?: (item: SlopeItem) => void;
+  idle?: ReactNode;
   className?: string;
-  /** 页脚小字，例「演示数据」。 */
-  badge?: ReactNode;
 };
-export declare function FlowSankey({ nodes, links, labels, columnLabels, formatValue, formatShare, height, className, badge, actionLabels, tableLabel, tableHead, source, onExport, onFullscreen, onCopyImage, loading, loadingText, emptyText, emptyDescription, error }: FlowSankeyProps): import("react").JSX.Element;
+export declare function SlopeChart({ items, label, columns, describe, mode, formatValue, height, onSelect, idle, className, actionLabels, tableLabel, tableHead, onExport, onFullscreen, onCopyImage, source, loading, loadingText, emptyText, emptyDescription, error }: SlopeChartProps): import("react").JSX.Element;
+/** Texts of ThemeHeatMatrix (the package ships no text). */
+type ThemeHeatMatrixLabels = {
+  /** Accessible name of the grid. 整张表的读屏名。 */
+  grid: string;
+  /** Header of the theme column (「题材」). 题材列的列头。 */
+  theme: string;
+  /** Rank text in a cell corner (「#3」). 格子右上角的名次写法。 */
+  rank: (rank: number) => string;
+  /** Accessible text of one cell (「机器人 11-18：涨停 6 只，第 1」). 一格的读屏句子。 */
+  cell: (row: ThemeHeatRow, date: string, count: number | null, rank: number | null) => string;
+  /** Legend ends (「少」「多」). 图例两端的字。 */
+  legend: {
+    low: string;
+    high: string;
+  };
+  /** Text when there are no rows. 没有题材时的字。 */
+  empty: string;
+};
+type ThemeHeatMatrixProps = Omit<ChartStatusProps, 'emptyText'> & {
+  /** Column headers, oldest first, already formatted (「11-12」). 列头日期，从旧到新，调用方写好。 */
+  dates: readonly string[];
+  /** Theme rows in the caller's order. 题材行，按调用方的次序。 */
+  rows: readonly ThemeHeatRow[];
+  /** Texts. */
+  labels: ThemeHeatMatrixLabels;
+  /** Selected cell (controlled); null for none. 选中的格子（受控）。 */
+  selected?: ThemeHeatPos | null;
+  /** Pick a cell with click, Enter or Space: gets the row and the day index (link the board list to it). 点格子或按 Enter / Space。 */
+  onSelect?: (row: ThemeHeatRow, col: number) => void;
+  /** Extra class name on the root. */
+  className?: string;
+};
+export declare function ThemeHeatMatrix({ dates, rows, labels, selected, onSelect, loading, loadingText, error, emptyDescription, className }: ThemeHeatMatrixProps): import("react").JSX.Element;
+type UnderwaterChartLabels = {
+  /** 回撤的名字（图例、提示窗）。 */
+  drawdown: string;
+  /** 「最大回撤」。 */
+  maxDrawdown: string;
+  /** 「前高到谷底」。 */
+  fall: string;
+  /** 「恢复」（谷底回到前高用了多久）。 */
+  recovery: string;
+  /** 到末点还没回到前高时恢复一栏写什么，如「尚未恢复」。 */
+  notRecovered: string;
+  /** 整段都没有回撤时写什么，如「没有回撤」。 */
+  noDrawdown: string;
+};
+/** 传给 `points` 的点：drawdown 为 null 是这一刻没数（按 gaps 画，默认断开）。UnderwaterPoint 仍可直接传。 */
+type UnderwaterInputPoint = {
+  time: number;
+  drawdown: number | null;
+};
+type UnderwaterChartProps = ChartViewProps & ChartStatusProps & {
+  points: readonly UnderwaterInputPoint[];
+  /** 标题：一行只写名字。 */
+  title: string;
+  /** 整张图的读屏名。 */
+  label: string;
+  /** 横轴定义域 [起, 止]（毫秒）；与 EquityCurve 画同一段时间时两边用同一对值（或同一组点的首末时刻）。不给就取 points 的首末点。 */
+  xDomain?: readonly [number, number];
+  /** 横轴刻度：写法同 EquityCurve；不给就在定义域里均分 5 个，用 formatTime 写。 */
+  xTicks?: (start: number, end: number) => readonly {
+    time: number;
+    label: string;
+  }[];
+  formatTime: (time: number) => string;
+  /** 回撤的写法：参数是小数（-0.12），如「-12.0%」。纵轴刻度、读数、提示窗都用它。 */
+  formatPercent: (value: number) => string;
+  /** 时长的写法：参数是毫秒，如「12 天」。 */
+  formatDuration: (ms: number) => string;
+  labels: UnderwaterChartLabels;
+  /** 联动组（lib/link-group）：同组的图（如同一张时间轴上的 EquityCurve）共用十字线时刻，指针在一张上走，另一张同一时刻画线；null 或不给是不联动。 */
+  linkGroup?: string | null;
+  /** 缺数据（null）怎么画：'break'（默认）、'connect'、`{ maxGap: n }`。 */
+  gaps?: GapMode;
+  /** 绘图区高度（px），默认 120；'fill' 填满外框（给外框定高），这时按外框高度三档让位。 */
+  height?: number | 'fill';
+  className?: string;
+};
+export declare function UnderwaterChart({ points, title, label, xDomain, xTicks, formatTime, formatPercent, formatDuration, labels, linkGroup, gaps, height, loading, loadingText, emptyText, emptyDescription, error, actionLabels, tableLabel, tableHead, source, onExport, onFullscreen, onCopyImage, className }: UnderwaterChartProps): import("react").JSX.Element | null;
+type UnderwaterPoint = {
+  time: number;
+  /** 离此前高点的回撤，≤ 0，用小数（-0.12 即 -12%）；创新高时是 0。 */
+  drawdown: number;
+};
+type DrawdownSegment = {
+  /** 回撤开始前的高点（最后一个回撤为 0 的点；序列一上来就在水下则是第 0 点）。 */
+  peakIndex: number;
+  troughIndex: number;
+  /** 回到前高的第一个点；到序列结束还没回来是 null。 */
+  recoveryIndex: number | null;
+  /** 谷底的回撤（负数）。 */
+  depth: number;
+  /** 前高到谷底的毫秒数。 */
+  fallMs: number;
+  /** 谷底到恢复的毫秒数；没恢复是 null。 */
+  recoveryMs: number | null;
+  /** 画图用：这一段在横轴上覆盖到哪一点（恢复点，没恢复就到末点）。 */
+  endIndex: number;
+};
+/** 最大回撤段；整段都没有回撤（全是 0）返回 null。最深的有几处并列取最早的那处。 */
+export declare function maxDrawdownSegment(points: readonly UnderwaterPoint[]): DrawdownSegment | null;
+/** 在水下的点占全部点的比例（0..1）；没有点是 0。 */
+export declare const underwaterShare: (points: readonly UnderwaterPoint[]) => number;
+type ValuationBandLabels = {
+  chart: string;
+  actions: ChartActionsLabels;
+  table: string;
+  /** 表格第一列（横轴）的表头。 */
+  x: string;
+  price: string;
+  /** 倍数的名字（PE、PB）。 */
+  multiple: string;
+  /** 一条带的名字（「P25 · 18.2x」）。 */
+  band: (q: number, level: number | null) => string;
+  /** 当前分位的读数（「当前分位 P63」）。 */
+  percentile: (p: number) => string;
+  /** 没有可用倍数时写什么。 */
+  empty: string;
+};
+type ValuationBandProps = {
+  prices: readonly (number | null)[];
+  /** 与 prices 同长的估值倍数序列（PE 或 PB）。 */
+  multiples: readonly (number | null)[];
+  /** 分位档（0..1，从低到高）；默认 10 / 25 / 50 / 75 / 90。 */
+  quantiles?: readonly number[];
+  labels: ValuationBandLabels;
+  formatPrice: (value: number) => ChartValueText;
+  formatMultiple: (value: number) => string;
+  formatX: (index: number) => string;
+  title?: ReactNode;
+  source?: ReactNode;
+  height?: number;
+  onExport?: () => void;
+  onFullscreen?: () => void;
+  onCopyImage?: (chart: HTMLElement) => void;
+  className?: string;
+};
+export declare function ValuationBand({ prices, multiples, quantiles, labels, formatPrice, formatMultiple, formatX, title, source, height, onExport, onFullscreen, onCopyImage, className }: ValuationBandProps): import("react").JSX.Element;
 type VintageRelease = {
   /** 发布时刻（毫秒时间戳，UTC）。 */
   at: number;
@@ -2285,121 +2315,92 @@ type VintageSeriesProps = ChartViewProps & Omit<ChartStatusProps, 'emptyText'> &
   className?: string;
 };
 export declare function VintageSeries({ observations, labels, formatPeriod, formatAt, formatValue, formatDelta, asOf, defaultMode, chartHeight, badge, linkGroup, loading, loadingText, emptyDescription, error, className, actionLabels, tableLabel, tableHead, source, onExport, onFullscreen, onCopyImage }: VintageSeriesProps): import("react").JSX.Element;
-type SeasonalPoint = {
-  /** Slot on the 366-day calendar: 0 is 1 January, 59 is 29 February, 60 is 1 March, 365 is 31 December. */
-  day: number;
-  /** Change from the year's base, in percent (1.5 means +1.5%). */
-  pct: number;
+type WalkForwardMode = 'rolling' | 'anchored';
+type WalkForwardWindow = {
+  id: string;
+  /** 样本内区间 [start, end]（毫秒）。锚定模式里每个窗口的 start 相同，滚动模式里 start 随窗口后移。 */
+  inStart: number;
+  inEnd: number;
+  /** 样本外区间 [start, end]（毫秒）。 */
+  outStart: number;
+  outEnd: number;
+  /** 这个窗口样本内选出的参数（已格式化的文字，键是参数名）。 */
+  params: Readonly<Record<string, string>>;
+  /** 区间总收益（小数，0.08 即 8%）。 */
+  inReturn: number;
+  outReturn: number;
+  /** 这个窗口算不算通过：判据（如样本外盈利、回撤不超限）是调用方的策略，件不判。 */
+  passed: boolean;
 };
-type SeasonalYear = {
-  /** Calendar year. */
-  year: number;
-  /** Points of the year by day, ascending. */
-  points: readonly SeasonalPoint[];
-};
-/** 传给 SeasonalChart 的一年：比 SeasonalYear 多允许缺数据，pct 为 null 是这一天没数（按 gaps 画，默认断开）。SeasonalYear 仍可直接传。 */
-type SeasonalInputYear = {
-  year: number;
-  points: readonly {
-    day: number;
-    pct: number | null;
-  }[];
+/** 区间总收益年化：(1+r)^(一年/区间长度) − 1。区间长度非正、收益 ≤ -100% 返回 null。 */
+export declare function annualize(totalReturn: number, spanMs: number): number | null;
+type WalkForwardSummary = {
+  windows: number;
+  passed: number;
+  /** 样本外收益为正的窗口占比（0..1）；没有窗口是 null。 */
+  profitableShare: number | null;
+  /** 各窗口样本内、样本外年化收益的平均。 */
+  inAnnualized: number | null;
+  outAnnualized: number | null;
+  /** 步进效率 = 样本外年化 / 样本内年化。样本内年化 ≤ 0 时没有意义，是 null。 */
+  efficiency: number | null;
 };
 /**
- * 按年切开并换成相对年初基准的涨跌幅：points 是从旧到新的 { time, value }；不是有限数的点跳过；同一天有几个点取最后一个（收盘）。
- * 基准是上一年最后一天的收盘价；数据里没有上一年（或那个价是 0）时用这一年第一个价；基准是 0 时整年没法比，不要这一年。
- * day 是 366 格日历的格（calendarDay）。按年份从早到晚。
+ * 汇总。取各窗口年化的平均而不是把区间首尾相接再复利：锚定模式的样本内区间互相重叠，复利会把同一段行情算很多遍。
  */
-export declare function seasonalSeries(points: readonly {
-  time: number;
-  value: number;
-}[], offsetMs?: number): SeasonalYear[];
-type SeasonalChartLabels = {
-  /** Accessible name of the chart (it is a slider over the days when focused). */
-  chart: string;
-  /** Accessible name of the row of year toggles. */
-  legend: string;
-  /** Twelve month names for the axis and the readout title, written by the caller. */
-  months: readonly string[];
-  /** Text in place of the chart when there is no year with at least two points. */
+export declare function summarizeWindows(windows: readonly WalkForwardWindow[]): WalkForwardSummary;
+type WalkForwardMatrixLabels = {
+  modeGroup: string;
+  rolling: string;
+  anchored: string;
+  /** 表头。 */
+  window: string;
+  timeline: string;
+  inSample: string;
+  outSample: string;
+  params: string;
+  /** 样本外绩效那一列的表头，如「样本外收益」。 */
+  outPerformance: string;
+  result: string;
+  pass: string;
+  fail: string;
+  /** 汇总各项的名字。 */
+  windows: string;
+  passed: string;
+  profitable: string;
+  inAnnualized: string;
+  outAnnualized: string;
+  efficiency: string;
+  /** 汇总里算不出的项（如样本内年化不为正时的效率）写什么。 */
+  noValue: string;
+  /** 图例里「样本内 / 样本外」条的说明由 inSample / outSample 复用；没有窗口时写什么。 */
   empty: string;
-  /** Name of the folded legend entry for the years past the seventh, given how many there are (for example "Other (3)"); without it the legend does not fold. */
-  other?: (count: number) => string;
-  /** One line telling that Alt plus click shows only one year; read by screen readers on every year toggle. */
-  hint?: string;
-  /** Head of the month column in the table view; empty when omitted. */
-  month?: string;
 };
-type SeasonalChartProps = Omit<ChartStatusProps, 'emptyText'> & {
-  /** Years to overlay, each with its points by slot of the 366-day calendar (build them with seasonalSeries); a point's pct may be null where data is missing. */
-  years: readonly SeasonalInputYear[];
-  /** Year drawn bold; the latest year by default. */
-  highlight?: number;
-  /** Years hidden at first render (uncontrolled); the legend toggles them. */
-  defaultHidden?: readonly number[];
-  /** Years hidden (controlled): with it the caller owns the legend state and defaultHidden is ignored. */
-  hidden?: readonly number[];
-  /** Called with the new list of hidden years when the legend changes; the last visible year cannot be hidden. */
-  onHiddenChange?: (hidden: number[]) => void;
-  /** Height of the plot in pixels, 220 by default; 'fill' takes the height of the container (give it a definite height). */
-  height?: number | 'fill';
-  /** Where the legend goes: auto (default) puts it on the right when the chart is wide enough and below when narrow. */
-  legendPosition?: ChartLegendPosition;
-  /** Number of decimals of the percentages in the readout and table, 2 by default. */
-  digits?: number;
-  /** Texts for screen readers, month names and the empty state, written by the caller (required). */
-  labels: SeasonalChartLabels;
-  /** Names of the chart actions at the top right (table view, export, fullscreen); no actions when omitted. */
-  actionLabels?: ChartActionsLabels;
-  /** Accessible name of the table view (one row per month, one column per shown year); labels.chart when omitted. */
-  tableLabel?: string;
-  /** Export button of the chart actions; no button when omitted. */
-  onExport?: () => void;
-  /** Fullscreen button of the chart actions; no button when omitted. */
-  onFullscreen?: () => void;
-  /** Small line under the chart (source, how the change is measured), written by the caller. */
+type WalkForwardMatrixProps = {
+  /** 两种模式的窗口集；只给一种就不显示切换。 */
+  modes: Partial<Record<WalkForwardMode, readonly WalkForwardWindow[]>>;
+  /** 当前模式；不给用内部状态（默认有的第一个，锚定优先）。 */
+  mode?: WalkForwardMode;
+  onModeChange?: (mode: WalkForwardMode) => void;
+  /** 表的读屏名。 */
+  label: string;
+  formatDate: (time: number) => string;
+  /** 小数收益的写法（0.0123 → 「+1.23%」）：样本外绩效与汇总里的年化。 */
+  formatPercent: (value: number) => string;
+  /** 占比与效率的写法（0.62 → 「62%」）。 */
+  formatRatio: (value: number) => string;
+  labels: WalkForwardMatrixLabels;
   source?: string;
-  /** Readout rows: shared (default) lists every year on that day; nearest lists only the year closest to the pointer. */
-  tooltipMode?: TooltipMode;
-  /** How missing values (pct null) are drawn: 'break' (default), 'connect', or { maxGap: n } points. */
-  gaps?: GapMode;
-  /** Extra class name on the root. */
+  /**
+   * Loading: the table area shows a small loading marker after 200ms instead of rows (chart contract); the root gets aria-busy.
+   * 加载中：表格的位置换成 160px 高的框，200ms 后出加载标记（图表契约「三种状态」）。
+   */
+  loading?: boolean;
+  /** Text next to the loading marker. 加载标记旁的字。 */
+  loadingText?: string;
+  /** Error: wins over loading and empty; title, description, raw error and retry. 出错：盖住加载与空。 */
+  error?: ChartErrorInfo;
   className?: string;
 };
-export declare function SeasonalChart({ years, highlight, defaultHidden, hidden: hiddenProp, onHiddenChange, height, legendPosition, digits, labels, source, actionLabels, tableLabel, onExport, onFullscreen, tooltipMode, gaps, loading, loadingText, emptyDescription, error, className }: SeasonalChartProps): import("react").JSX.Element;
-type ValuationBandLabels = {
-  chart: string;
-  actions: ChartActionsLabels;
-  table: string;
-  /** 表格第一列（横轴）的表头。 */
-  x: string;
-  price: string;
-  /** 倍数的名字（PE、PB）。 */
-  multiple: string;
-  /** 一条带的名字（「P25 · 18.2x」）。 */
-  band: (q: number, level: number | null) => string;
-  /** 当前分位的读数（「当前分位 P63」）。 */
-  percentile: (p: number) => string;
-  /** 没有可用倍数时写什么。 */
-  empty: string;
-};
-type ValuationBandProps = {
-  prices: readonly (number | null)[];
-  /** 与 prices 同长的估值倍数序列（PE 或 PB）。 */
-  multiples: readonly (number | null)[];
-  /** 分位档（0..1，从低到高）；默认 10 / 25 / 50 / 75 / 90。 */
-  quantiles?: readonly number[];
-  labels: ValuationBandLabels;
-  formatPrice: (value: number) => ChartValueText;
-  formatMultiple: (value: number) => string;
-  formatX: (index: number) => string;
-  title?: ReactNode;
-  source?: ReactNode;
-  height?: number;
-  onExport?: () => void;
-  onFullscreen?: () => void;
-  onCopyImage?: (chart: HTMLElement) => void;
-  className?: string;
-};
-export declare function ValuationBand({ prices, multiples, quantiles, labels, formatPrice, formatMultiple, formatX, title, source, height, onExport, onFullscreen, onCopyImage, className }: ValuationBandProps): import("react").JSX.Element;
+export declare function WalkForwardMatrix({ modes, mode: modeProp, onModeChange, label, formatDate, formatPercent, formatRatio, labels, source, className, loading, loadingText, error }: WalkForwardMatrixProps): import("react").JSX.Element;
 export { AUTO_SIZE, type Attempt, type AttemptStatus, BrushChart, type BrushChartProps, type BrushLabels, BrushStrip, type BrushStripProps, type BrushWindow, type CalendarCategory, type CalendarDay, type CalendarEvent, type CalendarHeatmapProps, type CalendarItem, type ChangeItem, type ChangeSummaryProps, ChangeText, type ChangeVerdict, type CompactFormat, type CompactNumber, CompanyProfile, type CompanyProfileFact, type CompanyProfileLabels, type CompanyProfileProps, type ConnectedScatterProps, ConsensusBlock, type ConsensusBlockProps, type ConsensusParty, type ConsensusState, type ConsensusVerdict, type CrossRateQuote, CrossRates, type CrossRatesLabels, type CrossRatesProps, type DecimalFieldLabels, type DecimalFieldProps, DistributionBars, type DistributionBarsProps, type DistributionBin, type DistributionTone, type DistributionTotals, type DividendEvent, type DownLadderLabels, type DrawdownSegment, type EarningsEvent, type EarningsLink, type EarningsSession, type EconomicCategory, type EconomicEvent, type EconomicImportance, EquityCurve, type EquityCurveInputPoint, type EquityCurveLabels, type EquityCurvePoint, type EquityCurveProps, type EventCalendarLabels, type EventCalendarProps, type ExcursionAxis, type ExcursionKind, type ExcursionPoint, type ExcursionSummary, type ExcursionTrade, type ExcursionUnit, type ExperimentCardLabels, type ExperimentCardProps, type ExperimentMetric, type ExperimentVariant, type FlowCellState, type FlowDivergenceGauge, type FlowDomGauge, type FlowGaugeData, FlowGauges, type FlowGaugesProps, type FlowKind, type FlowLayout, type FlowLayoutFailure, type FlowLayoutOptions, type FlowLink, type FlowNode, type FlowSankeyLabels, type FlowSankeyProps, type FlowSignedGauge, type GateCheck, type GateOp, type GateState, type GateSummary, type HeatmapColorBy, type HeatmapDisplayLabels, type HeatmapItem, type HeatmapScheme, type HeatmapSizeBy, type HeatmapTitleMode, type HeatmapValueMode, type HorizonChartProps, type HorizonRow, type IpoEvent, type KeyStatItem, KeyStats, type KeyStatsProps, type KpiChartProps, type KpiScale, type KpiSeries, type LadderBreadth, type LadderDirection, type LadderDownSummary, type LadderHistory, type LadderItem, type LadderLevel, type LadderStatus, type LaidLink, type LaidNode, type LegacyPeerItem, type LegacyWatchlistRow, type LimitLadderLabels, type LimitLadderProps, type MaeMfeScatterLabels, type MaeMfeScatterProps, type MarketHeatmapLabels, type MarketHeatmapProps, type MatrixHeatCell, type MatrixHeatColumn, type MatrixHeatLabels, type MatrixHeatProps, type MatrixHeatRow, type MatrixHeatScale, type MatrixHeatSort, Meter, type MeterDisplay, type MeterProps, type MeterTone, MetricCard, MetricCardGrid, type MetricCardGridProps, type MetricCardProps, type MetricChange, type MetricRange, type MetricStage, type MetricTrendTone, type ParallelAttemptsLabels, type ParallelAttemptsProps, type ParamPoint, type ParamRamp, type ParamScatterProps, type ParamSurfaceHeatmapProps, type ParamSurfaceLabels, PeerCards, type PeerCardsLabels, type PeerCardsProps, type PeerItem, type PercentileBandLabels, type PercentileBandProps, type PercentilePoint, type PerformanceItem, PerformanceStrip, type PerformanceStripProps, type PeriodCell, type PeriodReturnsLabels, type PeriodReturnsTableProps, type PeriodRow, type PeriodUnit, type PivotRow, type PivotTable, PnlText, type PriceFallback, type PriceFormat, type QuantileLayer, type QuantileLayersLabels, type QuantileLayersProps, type QuantileStat, type QuantityUnits, type RadarAxis, type RadarChartProps, type RadarPoint, type RadarShape, type RadarTone, type RatingGroup, type RatingLevel, type RatingRow, RatingText, type RatingTextProps, type RatingVerdict, RegimeBand, type RegimeBandProps, type RegimeColor, type RegimeSegment, type RegimeState, RegimeStrip, type RegimeStripProps, type ReturnSample, type RevisionStats, type RidgeGroup, type RidgeStats, type RidgelineProps, type RobustnessCheck, type RobustnessGateLabels, type RobustnessGateProps, type ScatterPoint, type ScatterSeries, type SeasonalChartLabels, type SeasonalChartProps, type SeasonalPoint, type SeasonalYear, type SizeFormat, type SlopeChartProps, type SlopeItem, type SlopeMode, type SlopeRow, SparkTile, type SparkTileProps, type SparkTileState, type SurfaceGoal, type SurfaceGrid, type SurfaceMetric, type SurfaceNeighborhood, type SurfaceParam, type SurfacePoint, SymbolInfo, type SymbolInfoProps, type SymbolInfoRange, type SymbolInfoStatus, SymbolOverview, type SymbolOverviewItem, type SymbolOverviewLabels, type SymbolOverviewProps, type SymbolOverviewRange, TechnicalRating, type TechnicalRatingLabels, type TechnicalRatingProps, type TechnicalRatingTimeframe, type ThemeHeatCell, type ThemeHeatMatrixLabels, type ThemeHeatMatrixProps, type ThemeHeatPos, type ThemeHeatRow, type Tone, type UnderwaterChartLabels, type UnderwaterChartProps, type UnderwaterPoint, type ValuationBandLabels, type ValuationBandProps, type VintageMode, type VintageObservation, type VintageRelease, type VintageRow, type VintageSeriesLabels, type VintageSeriesProps, type VintageStep, type WalkForwardMatrixLabels, type WalkForwardMatrixProps, type WalkForwardMode, type WalkForwardSummary, type WalkForwardWindow, Watchlist, type WatchlistLabels, type WatchlistProps, type WatchlistRow, type WatchlistSort, type WatchlistSortKey, changedTail, compactNumber, compactParts, countConsensus, decimalsOfTick, distributionBarHeight, distributionTotals, formatCompact, formatCompactNumber, formatCount, formatPercentChange, formatPerformance, formatPrice, formatQuantity, formatVolume, metricStageIndex, metricTrendTone, nextSort, sortRows, stepDecimal, toneOf };

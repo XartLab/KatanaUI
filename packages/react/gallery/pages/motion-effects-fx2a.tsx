@@ -465,11 +465,3 @@ export function TargetLockDemo() {
     </div>
   )
 }
-
-export const FX2A_DEMOS = {
-  'shockwave-ring': ShockwaveRingDemo,
-  'depth-ring': DepthRingDemo,
-  'fluid-gradient': FluidGradientDemo,
-  'book-card': BookCardDemo,
-  'target-lock': TargetLockDemo,
-} as const

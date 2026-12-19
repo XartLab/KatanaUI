@@ -482,7 +482,7 @@ function collectItems() {
   return items
 }
 
-/** 页数据（文档站的 PAGES）：说明与「哪一页覆盖哪些出口」只写在那里。node 直接载入 .ts（registry.ts 只有类型与常量，没有引入）。 */
+/** 页数据（文档站的 PAGES）：说明与「哪一页覆盖哪些出口」只写在那里。node 直接载入 .ts（registry.ts 引汇总表 gallery/docs/index.generated.ts，命令行入口先生成它）。 */
 async function loadPages() {
   const { PAGES } = await import(pathToFileURL(join(pkgDir, 'gallery/registry.ts')).href)
   return PAGES
@@ -599,6 +599,8 @@ export async function buildRegistry() {
 export const registryText = async () => `${JSON.stringify(await buildRegistry(), null, 2)}\n`
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const { genDocsIndex } = await import('./gen-docs-index.mjs')
+  genDocsIndex()
   const text = await registryText()
   const file = join(pkgDir, 'registry.json')
   if (process.argv.includes('--check')) {

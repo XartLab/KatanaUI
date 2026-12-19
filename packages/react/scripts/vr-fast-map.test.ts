@@ -37,10 +37,28 @@ describe('parseReexports', () => {
 })
 
 describe('parseDemoFiles', () => {
-  it('demos.tsx 的引入与页 id 对上', () => {
-    const source =
-      "import { SparklineDemo } from './pages/sparkline-gallery.tsx'\nconst DEMOS = {\n  sparkline: SparklineDemo,\n  'x-y': Missing,\n}"
-    expect(parseDemoFiles(source)).toEqual(new Map([['gallery/pages/sparkline-gallery.tsx', ['sparkline']]]))
+  it('预览文件引的 gallery 文件与它自己都对上页 id', () => {
+    const up = '../'.repeat(2)
+    const demos = [
+      {
+        path: 'gallery/docs/quant/sparkline.demo.tsx',
+        source: `export { SparklineDemo as default } from '${up}pages/sparkline-gallery.tsx'`,
+      },
+      {
+        path: 'gallery/docs/quant/limit-ladder.demo.tsx',
+        source: `import { A } from '${up}pages/quant.tsx'\nimport { B } from '${up}pages/chart-adopt-qt'\nconst Demo = () => null`,
+      },
+    ]
+    expect(parseDemoFiles(demos)).toEqual(
+      new Map([
+        ['gallery/docs/quant/sparkline.demo.tsx', ['sparkline']],
+        ['gallery/pages/sparkline-gallery.tsx', ['sparkline']],
+        ['gallery/docs/quant/limit-ladder.demo.tsx', ['limit-ladder']],
+        ['gallery/pages/quant.tsx', ['limit-ladder']],
+        ['gallery/pages/chart-adopt-qt.tsx', ['limit-ladder']],
+        ['gallery/pages/chart-adopt-qt.ts', ['limit-ladder']],
+      ]),
+    )
   })
 })
 
@@ -67,12 +85,16 @@ describe('selectPages', () => {
         `${P}src/katana/button.test.ts`,
         `${P}gallery/registry.ts`,
         `${P}gallery/guidance/forms.ts`,
+        `${P}gallery/docs/forms/button.ts`,
         'AGENTS.md',
         '.github/workflows/ci.yml',
       ],
       ctx,
     )
     expect(none).toEqual({ ids: [], shared: false, foundation: false, unmapped: [] })
+  })
+  it('页的预览文件 → 那一页', () => {
+    expect(selectPages([`${P}gallery/docs/quant/sparkline.demo.tsx`], ctx).ids).toEqual(['sparkline'])
   })
   it('认不出的文件按共用层，并列出来', () => {
     const result = selectPages([`${P}src/katana/orphan.tsx`], ctx)

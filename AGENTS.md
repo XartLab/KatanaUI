@@ -29,10 +29,10 @@ KatanaUI 是设计系统的**源头仓库**（2026-11-14 用户定，#2）：tok
 - **发包检查**（2026-12-11，#398，照 lightweight-charts 与 Vela）：公开接口快照 `api/`、使用方类型测试 `type-tests/`、包体积预算 `size-budget.json`、随包技能 `skills/` 与 `llms.txt`，fast 改到相关文件时并行跑。接口变了跑 `pnpm api` 更新快照随改动提交，删掉或改了的行多半是破坏性改动；体积超预算先查是不是误把大依赖打进来；新出口要自己在预算里加一项。随包技能是教 KATANAview 那边的 agent 用公开接口的，改了它讲到的接口就同一个 PR 改它，示例在 `type-tests/skill-examples.tsx` 里编译。
 - **内存泄漏** `pnpm memleak`（慢档，全量与 CI 跑）：面板类的新件（会被反复开关的）加进 `memleak/leaks.memleak.test.tsx`。
 - 快速模式查什么、预算怎么守、Vite+ 任务缓存与提交钩子、截图测试的范围与字体、浏览器版本：见文档站「开发接入」页（`packages/react/gallery/foundations-more.tsx` 的 `DevelopingPage`，「本地门禁与快速模式」「视觉回归」两节）。
-- **视觉回归（pixelgate，自研）**：改了视觉相关的件，汇报里附 `pnpm vr:fast` 的 changed 列表与 report 路径（`.pixelgate/report/index.html`），改了令牌 / theme 样式 / lib / primitives 这类共用层再跑一次全量 `pnpm vr`；预期的变化用 `pnpm vr:approve` 收为新基线并随代码提交。新组件要配组件截图，测试名等于文件名（lcd.tsx → 'lcd'），否则快速模式认不出、只能退回整页。云会话沙箱先跑 `out="$(bash .claude/skills/verify-katanaui/scripts/pw-setup.sh)" && eval "$out"` 装 chromium-1194。
+- **视觉回归（pixelgate，自研）**：改了视觉相关的件，汇报里附 `pnpm vr:fast` 的 changed 列表与 report 路径（`.pixelgate/report/index.html`），改了令牌 / theme 样式 / lib / primitives 这类共用层再跑一次全量 `pnpm vr`；预期的变化用 `pnpm vr:approve` 收为新基线并随代码提交。新组件要配组件截图，测试名等于文件名（lcd.tsx → 'lcd'），否则快速模式认不出、只能退回整页；新件的截图测试放自己的文件 `browser/<件名>.browser.test.tsx`，不往 `blocks`、`quant` 这类组文件末尾加（#461：并行 PR 都加在同一处就冲突）。云会话沙箱先跑 `out="$(bash .claude/skills/verify-katanaui/scripts/pw-setup.sh)" && eval "$out"` 装 chromium-1194。
 - 语法直接写最新的：tsconfig target/lib 都是 ESNext，`Object.groupBy`、`toSorted/findLast`、`using`、`Promise.withResolvers` 等直接用，不写兼容垫片。做对话框、浮层、进出场、滚动、表单、布局这类件时，可用 `npx -y modern-web-guidance@latest search "<要做的事>"` / `retrieve <guide-id>` 查平台原生写法（popover、dialog、View Transitions、field-sizing 等），交付前可跑 `npx -y modern-web-guidance@latest legacy-scan src`。
 
-**并行派发**（2026-11-18，G1–G6 一轮用了约 7 小时的教训）：这台机器 2 核 7G，同时最多 2 个 worker；worker 只跑 `pnpm fast`，不跑全量 e2e / vr。并行批次里 worker 不提交生成物（registry.json、props.generated.json、design-system/**、a2ui v1.json、tokens.css），合并后统一重新生成；单独一张、不与别的 PR 并行改同一批生成物的 PR 照常提交（一致性检查要求）。按文件边界切批，共享的 tokens.json、ui.css、registry.ts、index.ts 由编排者在合并时一次改；批次间先约定好新 token 名。
+**并行派发**（2026-11-18，G1–G6 一轮用了约 7 小时的教训）：这台机器 2 核 7G，同时最多 2 个 worker；worker 只跑 `pnpm fast`，不跑全量 e2e / vr。生成物不进 PR（#461）：`registry.json`、`gallery/props.generated.json`、`gallery/docs/index.generated.ts` 不提交，prepare 与 fast 自己生成；`design-system/**` 照旧提交，但只在发版时用 `pnpm ds:build` 统一生成，PR 里的 docs-check 只查能不能生成（`ds-build --dry`）。a2ui v1.json、tokens.css 仍随改动提交。按文件边界切批，共享的 tokens.json、ui.css 由编排者在合并时一次改；出口桶（`src/index.ts` 与各子路径的 `index.ts`）按 from 的路径排序，新出口插在自己的位置（`scripts/barrels.test.ts` 守着）；文档页一页一个文件：页数据与「怎么用」在 `gallery/docs/<分组>/<id>.ts`，预览在同目录的 `<id>.demo.tsx`（#461），并行加件不冲突；批次间先约定好新 token 名。
 几个会话共用一台机器时（2026-12-13）：每个会话的 e2e 各设一个 `E2E_PORT`（默认 5331 被占时 playwright 起不来）；派活前先 `gh api 'repos/XartLab/KatanaUI/pulls?state=all&per_page=20'` 看有没有别的会话已经在做同一张票（当天模块 2、#211、#272 都被两个会话各做了一遍）。
 
 ## 界面与动效
@@ -70,10 +70,10 @@ KatanaUI 是设计系统的**源头仓库**（2026-11-14 用户定，#2）：tok
 
 ## 发版
 
-还没有 npm（仓库私有，见 #2「发布与消费」）。发版就是在 main 上打标签 `vX.Y.Z`，同时改 `packages/*/package.json` 的 version；
+还没有 npm（仓库私有，见 #2「发布与消费」）。发版就是在 main 上打标签 `vX.Y.Z`，同时改 `packages/*/package.json` 的 version，打标签前跑 `pnpm ds:build`（会先重写属性表）把 `design-system/` 生成好、跑 `changelog.mjs` 把 `changes/` 并进更新日志，随发版提交（#461）；
 消费方写 `git+https://github.com/XartLab/KatanaUI.git#vX.Y.Z&path:packages/react`。破坏性改动在 PR 正文写清怎么改。
 
-**更新日志**（2026-12-11，#398，照 Vela）：用户看得到的改动在同一个 PR 里写进根目录 `CHANGELOG.md` 的 `[Unreleased]`；发过的版本那一段不再改，发版时把 `[Unreleased]` 改成版本号。写给用组件库的人看：能多做什么、哪里变了、要不要改调用，破坏性改动写「Breaking：改了什么、怎么改」；内部重构、测试、CI 不写。
+**更新日志**（2026-12-11，#398，照 Vela；2026-12-15 改成一改一个文件，#461）：用户看得到的改动在同一个 PR 里新建 `changes/<分支名或件名>.md`（第一行写 `Added` / `Changed` / `Fixed`，格式见 `changes/README.md`），不再直接改 `CHANGELOG.md`；发版时 `node packages/react/scripts/changelog.mjs vX.Y.Z` 把它们并进新版本段。写给用组件库的人看：能多做什么、哪里变了、要不要改调用，破坏性改动写「Breaking：改了什么、怎么改」；内部重构、测试、CI 不写。
 
 **按批发版**（2026-11-21 用户定，《人月神话》：团队之间的接口按版本走）：一批改动（用户点头的几件，或一天里给 KATANAview 用的组件 PR）合完打一个标签，不为每个 PR 打。KATANAview 只升到标签、一批升一次（它的 AGENTS.md「组件库已搬出」）；它被这边某个修复卡住时可以先升到提交号，下一批打标签时换回。改了 `dependencies` 的批次在发版说明里写明，KATANAview 那边要正常 `pnpm install` 重算锁文件。
 

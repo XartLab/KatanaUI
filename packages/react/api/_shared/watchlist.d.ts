@@ -21,10 +21,6 @@ export type FormatPrice = (value: number) => string;
 export declare const plainPrice: FormatPrice;
 /** Direction of a row: from change, falling back to changePct when change is not finite. */
 export declare function rowTone(row: Pick<QuoteRow, 'change' | 'changePct'>): Tone;
-/** @deprecated Use `Tone` from lib/tone.ts; same three values. */
-export type QuoteTone = Tone;
-/** 由一个涨跌数取三态；没有数或不是有限数当作持平。 */
-export declare const quoteTone: (change: number | null | undefined) => QuoteTone;
 /** 新旧两串价格文字从哪一位开始不同：返回不变的头与变了的尾（长度不同时，从长度分叉处起都算尾）。相同返回尾为空串。 */
 export declare function changedTail(prev: string, next: string): {
   head: string;
@@ -48,6 +44,10 @@ type Sortable = {
 };
 /** 排序后的新数组（不改入参）；没有排序规则时原顺序。不是有限数的排最后。 */
 export declare function sortRows<T extends Sortable>(rows: readonly T[], sort: WatchlistSort | null): T[];
+/** @deprecated Use `Tone` from lib/tone.ts; same three values. */
+export type QuoteTone = Tone;
+/** 由一个涨跌数取三态；没有数或不是有限数当作持平。 */
+export declare const quoteTone: (change: number | null | undefined) => QuoteTone;
 /** One watchlist row: the shared QuoteRow plus a flag and an optional logo. */
 export type WatchlistRow = QuoteRow & {
   /** Whether the row's flag is on. */

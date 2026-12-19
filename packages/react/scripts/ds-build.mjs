@@ -4,10 +4,11 @@
 //   tokens.json          ← @katana-ui/tokens 的 tokens.json（token 源头；ds-tokens.mjs：只留 Console 与 Graphite，补 contrast，过不了线的把比值写进 usage）
 //   README.md            ← ds/guidelines.md（手写的三节规则，原样复制，去掉开头的出处注释）
 //   components/bundle.css ← @katana-ui/tokens 的 tokens.css 加上 Tailwind 编出来的 ui.css（预览与产品共用的同一份样式）
-//   components/<Comp>/   ← 文档站的页数据（gallery/registry.ts 的 PAGES：说明、属性、组成、键盘）与页上的预览（gallery/demos.tsx）经 ds/render.tsx 渲染出的 README.md 与静态 preview.html；
+//   components/<Comp>/   ← 文档站的页数据（gallery/docs/** 汇成的 PAGES：说明、属性、组成、键盘）与页上的预览（gallery/demos.tsx）经 ds/render.tsx 渲染出的 README.md 与静态 preview.html；
 //                          每个页一个件，自有件（katana/）与量化件（quant/）都在里面，不再另写一份
 // 格式见 design-pipeline `skill/references/design-system-package.md`（2026-11-14 读，0.15.0-beta.1）。
 // 用法：node scripts/ds-build.mjs            重新生成
+//       node scripts/ds-build.mjs --dry      只生成不写盘，查能不能生成（docs-check 跑它；PR 不提交 design-system/，发版时统一生成，#461）
 //       node scripts/ds-build.mjs --check    只比对：生成的与已提交的不一样就退出 1（pnpm lint:ds 先跑它）
 import { createRequire } from 'node:module'
 import { mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
@@ -22,6 +23,9 @@ import { build, createServer, defaultClientConditions, defaultServerConditions }
 import { renderCover } from './ds-cover.mjs'
 import { declaredVars, hoistRawColours, referencedVars, runtimeVarsBlock } from './ds-css.mjs'
 import { buildDesignSystemTokens } from './ds-tokens.mjs'
+import { genDocsIndex } from './gen-docs-index.mjs'
+
+genDocsIndex()
 
 const here = dirname(fileURLToPath(import.meta.url))
 const pkg = resolve(here, '..')
@@ -147,7 +151,9 @@ function write(dir, files) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const files = await generate()
-  if (process.argv.includes('--check')) {
+  if (process.argv.includes('--dry')) {
+    console.log(`design-system/ 能生成（${files.size} 个文件，没写盘；发版时跑 ds:build 提交，#461）`)
+  } else if (process.argv.includes('--check')) {
     const stale = []
     const existing = listFiles(target)
     for (const [path, content] of files) {
