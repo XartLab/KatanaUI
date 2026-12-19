@@ -97,7 +97,9 @@ test('日历事件点：单独的 Calendar、DateRangePicker、TradingDatePicker
   await expect(rpop.locator('.k-cal-insight')).toContainText('11-27')
 
   const trading = await open(page, 'trading-date-picker')
-  await trading.getByRole('button', { name: '选交易日' }).last().click()
+  // 这页下面还有最坏情况那一组日历（#499），按行标题收到「事件点与洞察」那一行，不靠 .last()。
+  const events = trading.locator('.gal-row').filter({ has: page.locator('.gal-cap', { hasText: '事件点与洞察' }) })
+  await events.getByRole('button', { name: '选交易日' }).click()
   const tpop = page.locator('.k-tdp-pop')
   await expect(tpop.locator('[data-has-events]').first()).toBeVisible()
   await expect(tpop.locator('.k-cal-insight')).toBeVisible()

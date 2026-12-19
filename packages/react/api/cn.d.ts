@@ -976,6 +976,7 @@ type TradingRange = {
 };
 /**
  * 沿一个方向找下一个交易日（不含起点）：step 为 1 往后、-1 往前；超出 min / max 或扫了 maxScan 天（默认 40，比任何长假都长）没找到返回 null。
+ * 起点已经在范围外、又是往范围那边走（晚于 max 往前、早于 min 往后）时，从范围的那一端开始找：跳到范围里离它最近的交易日（#499）。
  */
 export declare function shiftTradingDay(date: string, calendar: TradingCalendar, step: 1 | -1, range?: TradingRange, maxScan?: number): string | null;
 /** 离 date 最近的、不晚于它的交易日（date 自己是交易日就是它）；往前找不到返回 null。 */
@@ -1411,7 +1412,7 @@ export declare function scrubIndex(clock: string | null | undefined): number | n
  * 越界夹到 0 到 240。
  */
 export declare function scrubClock(index: number, side?: 'low' | 'high'): string;
-/** 「现在」在轴上的位置：给了就按它（写不对按全天），没给就是全天（240）。 */
+/** 「现在」在轴上的位置：给了就按它，早于 09:30（竞价、盘前）是 0（还没有能选的分钟），15:00 之后或写不对按全天；没给就是全天（240）。 */
 export declare function scrubNow(now: string | null | undefined): number;
 /** 整理区间：两端按先后排好，夹在 0 到 now 之间（还没到的时刻选不了）。 */
 export declare function scrubRange(range: readonly [number, number], now: number): [number, number];
@@ -1437,10 +1438,11 @@ type ScrubBar = {
   index: number;
 };
 /**
- * 背景柱：每个点从它的时刻画到下一个点的时刻（最后一个画一分钟），高度按最高那根归一。
- * 时刻写不对或不在 09:30–15:00 的点丢掉，取不到的值不画，负数按绝对值。
+ * 背景柱：每个点从它的时刻画到下一个点的时刻（最后一个画一个常规间隔），高度按最高那根归一。
+ * 常规间隔是相邻两点间隔的中位数：停牌、断流整段没有点时，缺口前那根只画一个常规间隔，不一直拉到复牌（#499）。
+ * 给了 until（「现在」）时，最后一根不画过它。时刻写不对或不在 09:30–15:00 的点丢掉，取不到的值不画，负数按绝对值。
  */
-export declare function scrubBars(points: readonly ScrubPoint[]): ScrubBar[];
+export declare function scrubBars(points: readonly ScrubPoint[], until?: number): ScrubBar[];
 /** 轴下的刻度：每半小时一根，整点与 11:30/13:00 写字。位置是 0 到 1。 */
 export declare const SCRUB_TICKS: readonly {
   at: number;

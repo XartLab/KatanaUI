@@ -190,6 +190,8 @@ export type TradingDatePickerLabels = {
   placeholder: string
   /** 非交易日日期格的读屏补充，例「休市」。 */
   closed: string
+  /** min 到 max 之间一个交易日都没有（含 min 晚于 max）时日期按钮上的字；不给写「无可选交易日」。 */
+  empty?: string
 }
 
 export type FlowRaceLabels = {
@@ -250,6 +252,10 @@ export type RangeScrubberLabels = {
   metrics: Record<string, string>
   /** 「现在」之后那段斜纹的悬停提示。 */
   future: string
+  /** 给了背景柱却没有一个能画的值（空数组、整段取不到）时轨道里的字；不给写「暂无数据」。 */
+  empty?: string
+  /** 「现在」早于 09:30（竞价、盘前）时读数行的字；不给写「未开盘」。 */
+  beforeOpen?: string
 }
 
 export type AuctionBarLabels = {
@@ -271,6 +277,8 @@ export type ThresholdGapLabels = {
   gap: (percent: string) => string
   /** 越过阈值多少，例「超出 1.20%」。 */
   over: (percent: string) => string
+  /** 正好落在阈值上（超出不到 0.01 个百分点）时的说法，例「已达阈值」；不给就照 over 写「超出 0.00%」。 */
+  reached?: string
   /** 读屏里阈值与预警线的说法，例「阈值 20.00%」。 */
   threshold: (percent: string) => string
   warn: (percent: string) => string
@@ -536,6 +544,7 @@ export const cnLabelsZh: CnLabels & Required<Pick<CnLabels, 'formulaPanel' | 'li
     nextDay: '下一个交易日',
     placeholder: '选择交易日',
     closed: '休市',
+    empty: '无可选交易日',
   },
   flowRace: {
     region: '板块资金流向',
@@ -591,6 +600,8 @@ export const cnLabelsZh: CnLabels & Required<Pick<CnLabels, 'formulaPanel' | 'li
     metricGroup: '统计口径',
     metrics: { change: '涨幅', net: '净额', strength: '强度' },
     future: '还没到的时段',
+    empty: '暂无数据',
+    beforeOpen: '未开盘',
   },
   auctionBar: {
     pending: '未出结果',
@@ -601,6 +612,7 @@ export const cnLabelsZh: CnLabels & Required<Pick<CnLabels, 'formulaPanel' | 'li
     state: { watch: '监控中', near: '临近', triggered: '已触发', ended: '监管期结束' },
     gap: (percent) => `差 ${percent}`,
     over: (percent) => `超出 ${percent}`,
+    reached: '已达阈值',
     threshold: (percent) => `阈值 ${percent}`,
     warn: (percent) => `预警线 ${percent}`,
     unavailable: '暂无数据',

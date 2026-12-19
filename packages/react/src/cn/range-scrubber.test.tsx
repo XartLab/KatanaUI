@@ -68,7 +68,7 @@ describe('区间时间轴的纯函数', () => {
     expect(presetRange(60, 20)).toEqual([0, 20])
   })
 
-  it('scrubBars：每根画到下一个点，按最高那根归一；丢掉写不对与盘外的点，取不到的不画', () => {
+  it('scrubBars：每根画到下一个点（最后一根画一个常规间隔），按最高那根归一；丢掉写不对与盘外的点，取不到的不画', () => {
     const bars = scrubBars([
       { time: '09:35', value: 2e8 },
       { time: '09:30', value: 4e8 },
@@ -79,7 +79,8 @@ describe('区间时间轴的纯函数', () => {
     expect(bars.map((bar) => bar.index)).toEqual([0, 5, 15])
     expect(bars[0]).toEqual({ x0: 0, x1: 5 / 240, share: 1, index: 0 })
     expect(bars[1]!.share).toBe(0.5)
-    expect(bars[2]!.x1 - bars[2]!.x0).toBeCloseTo(1 / 240)
+    // 最后一根画一个常规间隔（相邻点间隔的中位数，这里 5 分钟），跟前面的柱一样宽（#499 以前画 1 分钟）。
+    expect(bars[2]!.x1 - bars[2]!.x0).toBeCloseTo(5 / 240)
   })
 
   it('刻度每半小时一根，整点与 11:30/13:00 是大刻度', () => {
@@ -138,5 +139,60 @@ describe('RangeScrubber 渲染', () => {
     expect(bare).not.toContain('快捷区间')
     expect(bare).not.toContain('统计口径')
     expect(bare).toContain('09:30–15:00 · 240 分钟')
+  })
+})
+
+// #499 最坏情况（break-ui）：现在早于开盘、停牌整段缺、背景柱给了却没有一个能画的值。
+describe('RangeScrubber 最坏情况', () => {
+  it('scrubNow：「现在」早于 09:30（竞价、盘前）是 0，不当成全天；15:00 之后是全天', () => {
+    expect(scrubNow('09:20')).toBe(0)
+    expect(scrubNow('08:05')).toBe(0)
+    expect(scrubNow('15:30')).toBe(240)
+  })
+
+  it('scrubBars：停牌整段缺点时，缺口前那根只画一个常规间隔，不一直拉到复牌', () => {
+    const points = [0, 5, 10, 15, 20, 25, 30, 60, 65, 70].map((index) => ({
+      time: scrubClock(index, 'low'),
+      value: 1e8,
+    }))
+    const bars = scrubBars(points)
+    const before = bars.find((bar) => bar.index === 30)!
+    expect((before.x1 - before.x0) * 240).toBeCloseTo(5)
+    // 跨午休不算缺口：11:25 那根画到 11:30（午休不占宽度）。
+    const lunch = scrubBars([115, 120, 125].map((index) => ({ time: scrubClock(index, 'low'), value: 1 })))
+    expect((lunch[0]!.x1 - lunch[0]!.x0) * 240).toBeCloseTo(5)
+    // 15:00 那个点画成最后一分钟，不伸出轴；给了「现在」，最后一根不画过它。
+    const close = scrubBars([{ time: '15:00', value: 1 }])[0]!
+    expect([close.x0 * 240, close.x1 * 240]).toEqual([239, 240])
+    const live = scrubBars(
+      [0, 5, 10].map((index) => ({ time: scrubClock(index), value: 1 })),
+      12,
+    )
+    expect(live[2]!.x1 * 240).toBe(12)
+  })
+
+  it('背景柱给了却没有一个能画的值（空数组、整天取不到）：轨道里写「暂无数据」；全是 0 是真的没成交，不写', () => {
+    const empty = (bars: { time: string; value: number | null }[]) =>
+      renderToStaticMarkup(<RangeScrubber bars={bars} />).includes('data-slot="range-scrubber-empty"')
+    expect(empty([])).toBe(true)
+    expect(
+      empty([
+        { time: '09:30', value: null },
+        { time: '09:31', value: Number.NaN },
+      ]),
+    ).toBe(true)
+    expect(empty([{ time: '09:30', value: 0 }])).toBe(false)
+    expect(empty([{ time: '09:30', value: 3e8 }])).toBe(false)
+    expect(renderToStaticMarkup(<RangeScrubber />)).not.toContain('range-scrubber-empty')
+    expect(renderToStaticMarkup(<RangeScrubber bars={[]} />)).toContain('暂无数据')
+  })
+
+  it('「现在」早于开盘：读数写「未开盘」，整条盖斜纹，快捷钮一个都不按下且不可点', () => {
+    const html = renderToStaticMarkup(<RangeScrubber now="09:20" presets={[5, 15]} />)
+    expect(html).toContain('未开盘')
+    expect(html).not.toContain('240 分钟')
+    expect(html).toMatch(/data-slot="range-scrubber-future"[^>]*left:0%/)
+    expect(html).not.toContain('aria-pressed="true"')
+    expect(html.match(/<button[^>]*disabled/g)?.length).toBe(2)
   })
 })
