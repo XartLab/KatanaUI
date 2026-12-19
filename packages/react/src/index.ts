@@ -968,6 +968,12 @@ export {
 export { AnimatedTags, type AnimatedTagsLabels, type AnimatedTagsProps } from './katana/animated-tags.tsx'
 export { ExposureSlider, type ExposureSliderProps } from './katana/exposure-slider.tsx'
 export { RulerSlider, type RulerSliderProps } from './katana/ruler-slider.tsx'
+export { SheetFrame, sheetNumber, type SheetFrameProps, type SheetFrameField } from './katana/sheet-frame.tsx'
+export { Dimension, type DimensionProps, type DimensionStop } from './katana/dimension.tsx'
+export { Leader, Leaders, type LeaderProps, type LeadersItem, type LeadersProps } from './katana/leader.tsx'
+export { layoutLeaders, type LeaderItem, type LeaderPlacement, type LeaderBounds } from './katana/leader-model.ts'
+export { ScaleBar, type ScaleBarProps } from './katana/scale-bar.tsx'
+export { HatchFill, type HatchFillProps } from './katana/hatch-fill.tsx'
 export { PowerOffSlide, type PowerOffSlideProps } from './katana/power-off-slide.tsx'
 export {
   AnimatedStepper,

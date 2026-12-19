@@ -140,6 +140,8 @@ type DataGridLabels = {
   collapseColumns: string;
   /** 行快捷操作按钮条的名字（屏幕阅读器念）。 */
   rowActions: string;
+  /** 作废行（isVoided）在行首读出的字，如「已作废」；可省，默认 Voided。 */
+  voided?: string;
   sortTitle: (column: {
     id: string;
     label: string;
@@ -332,6 +334,11 @@ type DataGridProps<Row extends object> = {
    * 正开着的那一行（左边一道强调色）。
    */
   isOpened?: (row: Row) => boolean;
+  /**
+   * Whether a row is voided (suspended, delisted, cancelled): the whole row is struck through and grayed, carries data-voided, and screen readers read labels.voided before it.
+   * 作废的行（停牌、退市、已撤销）：整行划掉并降灰，行上打 data-voided，读屏在行首读出 labels.voided。只改样子，照样能选、能点、能排序。
+   */
+  isVoided?: (row: Row) => boolean;
   /** Extra class name for a row. */
   rowClass?: (row: Row) => string | undefined;
   /**
@@ -583,7 +590,7 @@ type DataGridProps<Row extends object> = {
   /** Extra class names per part. */
   classNames?: Partial<Record<GridSlot, string>>;
 };
-export declare function DataGrid<Row extends object>({ columns, layout, rows, rowId, label, sort, onSortChange, sortRemovable, onLayoutChange, onResize, onResetColumns, onOpen, restoreRow, isOpened, rowClass, rowProps, renderSubRow, expanded, onExpandedChange, defaultExpanded, menu, rowActions, extrasFirst, menuTail, panelMenu, rowInfo, askText, exportName, onExport, foot, summary, presorted, rowTree, timeZone, sortLocale, collapseColumns, containerWidth, density, locale, hideHeader, headExtra, headEnd, autoRowHeight, ruled, selectable, selectionActions, interactive, fit, stretch, maxHeight, live, rowOrder, onRowOrderChange, rowSection, collapsedSections, defaultCollapsedSections, onSectionCollapsedChange, sectionSummary, sectionAggregates, onCursorChange, renderCards, view: viewProp, defaultView, onViewChange, viewLabels, classNames }: DataGridProps<Row>): import("react").JSX.Element;
+export declare function DataGrid<Row extends object>({ columns, layout, rows, rowId, label, sort, onSortChange, sortRemovable, onLayoutChange, onResize, onResetColumns, onOpen, restoreRow, isOpened, isVoided, rowClass, rowProps, renderSubRow, expanded, onExpandedChange, defaultExpanded, menu, rowActions, extrasFirst, menuTail, panelMenu, rowInfo, askText, exportName, onExport, foot, summary, presorted, rowTree, timeZone, sortLocale, collapseColumns, containerWidth, density, locale, hideHeader, headExtra, headEnd, autoRowHeight, ruled, selectable, selectionActions, interactive, fit, stretch, maxHeight, live, rowOrder, onRowOrderChange, rowSection, collapsedSections, defaultCollapsedSections, onSectionCollapsedChange, sectionSummary, sectionAggregates, onCursorChange, renderCards, view: viewProp, defaultView, onViewChange, viewLabels, classNames }: DataGridProps<Row>): import("react").JSX.Element;
 /**
  * Pure model of GroupedTable: split rows into groups, order the groups by a summary number, put the ungrouped rows in a trailing "other" group,
  * and flatten to the header-plus-rows list DataGrid's sections understand.

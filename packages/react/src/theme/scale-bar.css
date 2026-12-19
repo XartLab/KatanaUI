@@ -1,0 +1,22 @@
+/* SPDX-License-Identifier: MIT */
+/* 比例尺（katana/scale-bar.tsx）：实段填主字色，空段只描边；刻度与字用次级字色，字是 LCD 等宽、tabular；单位跟在终点数后、同字号同色。 */
+.k-scalebar-seg {
+  fill: none;
+  stroke: var(--k-content-primary-foreground);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.k-scalebar-seg[data-filled] {
+  fill: var(--k-content-primary-foreground);
+}
+.k-scalebar-tick {
+  stroke: var(--k-content-secondary-foreground);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.k-scalebar-label {
+  fill: var(--k-content-secondary-foreground);
+  font-family: var(--font-lcd);
+  font-size: var(--text-num-sm-size);
+  font-variant-numeric: tabular-nums;
+}

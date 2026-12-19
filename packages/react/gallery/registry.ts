@@ -8,6 +8,7 @@ import { FX2A_PAGES } from './fx2a-pages.ts'
 import { FX2B_PAGES } from './fx2b-pages.ts'
 import { FX3A_PAGES } from './fx3a-pages.ts'
 import { FX3B_PAGES } from './fx3b-pages.ts'
+import { SHEET_PAGES } from './sheet-pages.ts'
 
 export type GroupId =
   | 'forms'
@@ -4638,6 +4639,7 @@ export const PAGES: readonly DocPage[] = [
     states: [
       '无行：显示 emptyText 或空白，表头仍在。',
       '有选中行：一整行底色，Esc 清掉。',
+      '作废行（isVoided，#460）：行上 data-voided，整行降到次级字色、格内字 1px 划线，读屏在行首读 labels.voided；照样能选能点。',
       '有选中行且给了 selectionActions（#355）：表头原地换成选中栏「N 已选」（labels.selectedCount，默认复用 selectedRows）+ 批量操作 + 清除（labels.clearSelection），同高叠放，表体不动；清空后退回表头。',
       '键盘所在行：焦点环；排序列：表头带升降箭头。',
       '只读（interactive=false）：table 语义，表头不是按钮。',
@@ -11965,6 +11967,7 @@ export const PAGES: readonly DocPage[] = [
   ...FX2B_PAGES,
   ...FX3A_PAGES,
   ...FX3B_PAGES,
+  ...SHEET_PAGES,
   {
     id: 'aurora-curtain',
     group: 'motion',

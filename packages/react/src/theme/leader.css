@@ -1,0 +1,19 @@
+/* SPDX-License-Identifier: MIT */
+/* 引线（katana/leader.tsx）：线与锚点圆点用次级字色，标签用 LCD 等宽字、tabular 数字、主字色。线宽 1，不随 viewBox 缩放。 */
+.k-leader-line {
+  fill: none;
+  stroke: var(--k-content-secondary-foreground);
+  stroke-width: 1;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.k-leader-dot {
+  fill: var(--k-content-primary-foreground);
+  stroke: none;
+}
+.k-leader-label {
+  fill: var(--k-content-primary-foreground);
+  font-family: var(--font-lcd);
+  font-size: var(--text-caption-size);
+  font-variant-numeric: tabular-nums;
+}

@@ -228,3 +228,9 @@
 /* #224 万能框：面板、页签、作用域标签、接近度高亮、预览卡（加在最后，只追加）。 */
 @import './theme/proximity-highlight.css';
 @import './theme/omnibox.css';
+/* #460 图纸原语：外框、尺寸线、引线、比例尺、斜线填充。 */
+@import './theme/sheet-frame.css';
+@import './theme/dimension.css';
+@import './theme/leader.css';
+@import './theme/scale-bar.css';
+@import './theme/hatch-fill.css';

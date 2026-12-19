@@ -44,6 +44,10 @@ const INTERNAL = {
   'book-hinge': '书页铰链的姿态：翻开角、书脊折痕、投影与背面暗化，以及翻过 90° 后的居中平移量，BookCard 用。',
   'bubble-shape': '消息气泡的圆角、尾巴几何与弹出原点（尾尖），MessageBubble 用。',
   'card-exit-model': '卡片离场的四种方式与收高：离场后列表总高度守恒，CardExit 用。',
+  'svg-text-measure':
+    '量 SVG 文字的实际宽高（getBBox，字体加载完重量），量不到时按字形估算；Dimension、Leaders、ScaleBar 用。',
+  'leader-model':
+    '引线标签的排布 layoutLeaders：左右两列、列内竖排不相交、全在 bounds 里、与输入次序无关，Leaders 用。',
   'css-duration': '把元素上的时长令牌（--dur-*、--stagger）读成秒，JS 驱动的动效跟着主题与减少动态效果走。',
   'depth-ring-model': '环形卡片的等角分布、吸附到最近一张与随距离单调的模糊和变暗，DepthRing 用。',
   'dot-reveal-model': '点阵等待的环形相位与显影阈值（随时间单调下降、最后全亮），DotReveal 用。',

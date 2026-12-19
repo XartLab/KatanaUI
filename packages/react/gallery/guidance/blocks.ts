@@ -141,6 +141,7 @@ const blocks: GuidanceMap = {
       '选中栏的排布：计数在左（tabular-nums，至少留 6em 宽），批量操作与清除靠右；计数从 9 变 10 时按钮不动。批量操作用 Button size="sm" 加 h-5（20px），放得进 default 档 26px 的表头；删除类用 variant="danger"。',
       '选中栏与表头交叉淡入淡出：进场 --dur-hover / --ease-hover，栏从上方 2px 落到位（乘 --k-motion），退场 --dur-exit / --ease-exit；只动 opacity 与 translate，表体不动。',
       'Ctrl / ⌘+A 全选（表获得焦点时；宿主的键位表占了这个键就归宿主）。',
+      '作废行（#460：停牌、退市、已撤销）：isVoided(row) 为真的行打 data-voided，整行降到次级字色（content secondary，格子里自带的涨跌色、标签色一起降），每个格子的字 1px 划线、颜色同字色；只改样子，照样能选、能点、能排序。',
     ],
     avoid: [
       '几行静态数据，用 interactive=false 的只读表或 strategy-report 里的表。',
@@ -151,6 +152,7 @@ const blocks: GuidanceMap = {
     a11y: [
       '能滚、又没有可聚焦的排序钮时（#368），第一个 rowgroup 带 tabIndex（可交互表是 -1，不多一个 Tab 停靠，被点到就把焦点还给 grid；只读表是 0），axe 的 scrollable-region-focusable 认得出滚动区能用键盘到；键盘在 grid 上按方向键滚。',
       '可交互时是 grid，有子行时是 treegrid，只读是 table；行列号用 aria-rowindex / aria-rowcount。',
+      '作废行在第一格最前面有一段读屏专用的 labels.voided（宿主传「已作废」，默认 Voided），读屏读行时先读出它；划线与降灰对读屏无意义，不能只靠它们。',
       '键盘所在行用 aria-activedescendant，整张表只占一个 Tab 停靠点。',
       '排序列带 aria-sort；列宽拖柄是带名字的 separator。',
       '读屏名取自 label。',

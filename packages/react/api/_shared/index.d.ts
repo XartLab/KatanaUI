@@ -6323,6 +6323,152 @@ export type RulerSliderProps = {
   className?: string;
 };
 export declare function RulerSlider({ label, min, max, step, majorEvery, value, defaultValue, onValueChange, format, showIndicator, className }: RulerSliderProps): import("react").JSX.Element;
+type SheetFrameVariant = 'default' | 'double' | 'bare';
+type SheetFrameSize = 'default' | 'small' | 'large';
+export type SheetFrameField = {
+  /** 字段名（调用方的字，如「图号」）。 */
+  label: string;
+  /** 字段值；数字按等宽 tabular 排。 */
+  value: ReactNode;
+};
+export type SheetFrameProps = {
+  /** Sheet title; also the accessible name of the sheet. 标题（也是整张图纸的读屏名）。 */
+  title: ReactNode;
+  /** Line under the title (scale, units). 标题下的一行（比例、单位）。 */
+  subtitle?: ReactNode;
+  /** Fields on the right of the title block, one cell each, in display order. 标题栏右侧的字段，一格一项，次序即显示次序。 */
+  fields?: readonly SheetFrameField[];
+  /** Look: default one hairline border, double an extra inner line, bare no border. default 一道细边；double 外边内再一道（内缩 4px）；bare 不画边，只留对位标记与标题栏的分隔线。 */
+  variant?: SheetFrameVariant;
+  /** Padding and mark size: small, default or large. 内距与标记大小：small 12px、default 16px、large 24px。 */
+  size?: SheetFrameSize;
+  /** Body of the sheet. 正文。 */
+  children?: ReactNode;
+  /** Extra class name on the root. */
+  className?: string;
+};
+/** 页码「02 / 03」：补零到总页数的位数（至少两位）。不是正整数时原样写。 */
+export declare function sheetNumber(index: number, total: number): string;
+export declare function SheetFrame({ title, subtitle, fields, variant, size, children, className }: SheetFrameProps): import("react").JSX.Element;
+export type DimensionStop = 'tick' | 'arrow' | 'slash';
+export type DimensionProps = {
+  /** First measured point, in the user units of the parent SVG. 被量的第一个点（用户坐标）。 */
+  from: readonly [number, number];
+  /** Second measured point. 被量的第二个点。 */
+  to: readonly [number, number];
+  /** Measure the horizontal or the vertical distance. 量横向距离还是竖向距离。默认 horizontal。 */
+  orientation?: 'horizontal' | 'vertical';
+  /** Distance of the dimension line from the points; negative is above (horizontal) or left (vertical). 尺寸线离被量的点多远：横向时负数在上、正数在下；竖向时负数在左、正数在右。不为 0 时画两条界线。默认 0。 */
+  offset?: number;
+  /** The reading, formatted by the caller (number and unit); null draws a dash. 读数（调用方格式化好的数与单位）；null 画「—」。 */
+  label: string | null;
+  /** End stops: tick, arrow or slash. 两端的止挡：tick 垂直短线、arrow 实心箭头、slash 45° 斜线。默认 tick。 */
+  stop?: DimensionStop;
+  /** Accessible name; defaults to the label. 读屏名；省略用 label。 */
+  'aria-label'?: string;
+  /** Extra class name on the group. */
+  className?: string;
+};
+export declare function Dimension({ from, to, orientation, offset, label, stop, 'aria-label': ariaLabel, className }: DimensionProps): import("react").JSX.Element | null;
+type LeaderSide = 'left' | 'right';
+export type LeaderItem = {
+  /** 稳定且唯一的键。 */
+  id: string;
+  anchor: readonly [number, number];
+  /** 标签框的宽高（调用方量好的）。 */
+  width: number;
+  height: number;
+  /** 省略或 'auto'：锚点在 bounds 左半边放左侧，右半边放右侧。 */
+  side?: LeaderSide | 'auto';
+};
+export type LeaderBounds = {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+};
+export type LeaderPlacement = {
+  id: string;
+  /** 标签框左上角。hidden 时无意义。 */
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  side: LeaderSide;
+  /** 放不下（比 bounds 宽，或这一列已经排满）。 */
+  hidden: boolean;
+};
+type LeaderLayoutOptions = {
+  /** 标签框与锚点列之间、相邻标签框之间的空隙（px）。默认 8 与 4。 */
+  gap?: number;
+  spacing?: number;
+};
+export declare function layoutLeaders(items: readonly LeaderItem[], bounds: LeaderBounds, { gap, spacing }?: LeaderLayoutOptions): LeaderPlacement[];
+export type LeaderProps = {
+  /** Anchor point (a small filled dot). 锚点（实心小圆点）。 */
+  anchor: readonly [number, number];
+  /** Label end of the line; the label is written outward from here. 标签那一端：引线停在这一点，标签从这里往外写（at 在锚点右边就往右写，否则往左）。 */
+  at: readonly [number, number];
+  /** Label text; null draws a dash. 标签文字；null 画「—」。 */
+  label: string | null;
+  /** Accessible name; defaults to the label. 读屏名；省略用 label。 */
+  'aria-label'?: string;
+  /** Extra class name on the group. */
+  className?: string;
+};
+export declare function Leader({ anchor, at, label, 'aria-label': ariaLabel, className }: LeaderProps): import("react").JSX.Element | null;
+export type LeadersItem = {
+  /** 稳定且唯一的键。 */
+  id: string;
+  anchor: readonly [number, number];
+  label: string | null;
+  /** 标签放哪一侧；省略按锚点在 bounds 的左半边还是右半边。 */
+  side?: LeaderSide | 'auto';
+  'aria-label'?: string;
+};
+export type LeadersProps = {
+  /** The leaders; ids must be unique. 引线，id 要唯一。 */
+  items: readonly LeadersItem[];
+  /** Labels are kept inside this rectangle. 标签框只能放在这个矩形里（一般是绘图区或图纸正文）。 */
+  bounds: LeaderBounds;
+  /** Accessible name of the group. 这一组的读屏名。 */
+  'aria-label': string;
+  /** Gap to the anchors and spacing between labels. 标签与锚点列的空隙、标签之间的竖向间隔（px）；默认 12 与 4。 */
+  layout?: LeaderLayoutOptions;
+  /** Extra class name on the group. */
+  className?: string;
+};
+export declare function Leaders({ items, bounds, 'aria-label': ariaLabel, layout, className }: LeadersProps): import("react").JSX.Element;
+export type ScaleBarProps = {
+  /** Left edge of the bar, in user units. 条左上角 x（用户坐标）。 */
+  x: number;
+  /** Top edge of the bar. 条左上角 y。 */
+  y: number;
+  /** User units per unit of length. 每单位多少像素（用户坐标单位）。 */
+  pxPerUnit: number;
+  /** How many units the whole bar stands for. 条代表多少单位。 */
+  length: number;
+  /** Number of alternating segments; 4 by default. 分几段（黑白相间）。默认 4。 */
+  segments?: number;
+  /** Unit written after the last value. 单位（调用方给的字，如「mm」）。 */
+  unit?: string;
+  /** Formats a tick value. 刻度数怎么写；默认最多 6 位有效数字、不带千分位。 */
+  format?: (value: number) => string;
+  /** Accessible name, e.g. the range and unit. 读屏名（如「比例尺 0 到 40 mm」），由调用方写。 */
+  'aria-label': string;
+  /** Extra class name on the group. */
+  className?: string;
+};
+export declare function ScaleBar({ x, y, pxPerUnit, length, segments, unit, format, 'aria-label': ariaLabel, className }: ScaleBarProps): import("react").JSX.Element | null;
+export type HatchFillProps = {
+  /** Shapes to fill; give them no fill of their own. 要填的形状；不要给它们写 fill。 */
+  children: ReactNode;
+  /** Line angle in degrees from horizontal: 45, -45, 0 or 90. 线与水平方向的夹角（度，逆时针）：45 是「/」同 --hatch，-45 是「\」给相邻的第二种剖面，0 横线，90 竖线。默认 45。 */
+  angle?: 45 | -45 | 0 | 90;
+  /** Extra class name on the group. */
+  className?: string;
+};
+export declare function HatchFill({ children, angle, className }: HatchFillProps): import("react").JSX.Element;
 export type PowerOffSlideProps = {
   /** Text on the track, for example "Slide to close all". */
   label: string;

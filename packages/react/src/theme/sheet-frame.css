@@ -1,0 +1,130 @@
+/* SPDX-License-Identifier: MIT */
+/* 图纸外框（katana/sheet-frame.tsx）：对位标记在四角、正文、底边标题栏。颜色只读 characteristics；尺寸三档只改内距、标记大小与标题字号。
+   标记的中心压在外框的角上（往外伸出半个标记），所以外框四周要留至少半个标记的空。 */
+.k-sheet {
+  --sheet-pad: var(--space-4);
+  --sheet-mark: 12px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sheet-pad);
+  min-width: 0;
+  padding: var(--sheet-pad);
+  border: 1px solid var(--k-separable-primary-borderColor);
+  color: var(--k-content-primary-foreground);
+}
+.k-sheet[data-size='small'] {
+  --sheet-pad: var(--space-3);
+  --sheet-mark: 10px;
+}
+.k-sheet[data-size='large'] {
+  --sheet-pad: var(--space-6);
+  --sheet-mark: 16px;
+}
+.k-sheet[data-variant='double'] {
+  outline: 1px solid var(--k-separable-secondary-borderColor);
+  outline-offset: -5px;
+}
+.k-sheet[data-variant='bare'] {
+  border-color: transparent;
+}
+
+.k-sheet-mark {
+  position: absolute;
+  width: var(--sheet-mark);
+  height: var(--sheet-mark);
+  overflow: visible;
+  fill: none;
+  stroke: var(--k-content-secondary-foreground);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+.k-sheet-mark line,
+.k-sheet-mark circle {
+  vector-effect: non-scaling-stroke;
+}
+.k-sheet-mark[data-corner='tl'] {
+  top: calc(var(--sheet-mark) / -2 - 0.5px);
+  left: calc(var(--sheet-mark) / -2 - 0.5px);
+}
+.k-sheet-mark[data-corner='tr'] {
+  top: calc(var(--sheet-mark) / -2 - 0.5px);
+  right: calc(var(--sheet-mark) / -2 - 0.5px);
+}
+.k-sheet-mark[data-corner='bl'] {
+  bottom: calc(var(--sheet-mark) / -2 - 0.5px);
+  left: calc(var(--sheet-mark) / -2 - 0.5px);
+}
+.k-sheet-mark[data-corner='br'] {
+  right: calc(var(--sheet-mark) / -2 - 0.5px);
+  bottom: calc(var(--sheet-mark) / -2 - 0.5px);
+}
+
+.k-sheet-body {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* 标题栏：上面一道分隔线；标题在左（能折行），字段在右一格一项（放不下就整格换行，不截断数字）。 */
+.k-sheet-titleblock {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--k-separable-primary-borderColor);
+}
+.k-sheet-heading {
+  flex: 1 1 12em;
+  min-width: 0;
+}
+.k-sheet-title {
+  margin: 0;
+  font: var(--text-body);
+  font-family: var(--font-sans);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.k-sheet[data-size='large'] .k-sheet-title {
+  font: var(--text-title);
+  font-family: var(--font-sans);
+}
+.k-sheet-subtitle {
+  margin: var(--space-hair) 0 0;
+  font: var(--text-caption);
+  font-family: var(--font-sans);
+  color: var(--k-content-secondary-foreground);
+  overflow-wrap: anywhere;
+}
+.k-sheet-fields {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+}
+.k-sheet-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-hair);
+  padding: 0 var(--space-3);
+  border-left: 1px solid var(--k-separable-secondary-borderColor);
+}
+.k-sheet-field:last-child {
+  padding-right: 0;
+}
+.k-sheet-field dt {
+  font: var(--text-tag);
+  font-family: var(--font-sans);
+  letter-spacing: var(--text-tag-tracking);
+  color: var(--k-content-secondary-foreground);
+  white-space: nowrap;
+}
+.k-sheet-field dd {
+  margin: 0;
+  font: var(--text-data);
+  font-family: var(--font-lcd);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
