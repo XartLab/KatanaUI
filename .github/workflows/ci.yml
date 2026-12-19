@@ -13,6 +13,8 @@ on:
   pull_request:
   push:
     branches: [main]
+  # Run CI on any branch by hand (for example main on a new runner, to tell its results from a PR's).
+  workflow_dispatch:
 
 permissions:
   contents: read
