@@ -1,0 +1,45 @@
+/* SPDX-License-Identifier: MIT */
+/* ContributionBar（#484）：来自 KATANAview c094a44 board-strength.css 的 .kc-cb*（同一作者，MIT 收进来）。
+   一根 8px 高、2px 圆角的条，轨道 --k-container-track-background；段按 left / width 的百分比绝对定位（几何在 contribution-model.ts），
+   比 flex 排的好处是超满分时截短最后一段不会把后面的挤出去。段与段之间 1px 用容器底色隔开（--k-cb-gap，默认 --k-container-primary-background；
+   放在别的底上时在外层改这个变量），画成段左边缘内侧的 1px 阴影，不占长度，所以段宽像素比例 = 分值比例。
+   active：被看的那段照常，其余淡到 0.35。负贡献：从正贡献末端往回盖一段 45° 斜纹（2px 底色条纹、4px 一周期，盖掉一半），实心部分的长度就是净分。
+   超满分：条右端 2px 竖线（--k-content-primary-foreground，左边 1px 缝）；不用告警黄：它跟分类色里的 series-5 黄几乎一样，压在黄段上看不见。不加过渡：行情表会频繁刷新。 */
+.k-cb {
+  --k-cb-gap: var(--k-container-primary-background);
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 8px;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: var(--k-container-track-background);
+  cursor: default;
+}
+.k-cb-seg {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+.k-cb-seg + .k-cb-seg {
+  box-shadow: inset 1px 0 0 var(--k-cb-gap);
+}
+.k-cb-seg[data-state='dim'] {
+  opacity: 0.35;
+}
+.k-cb-deduct {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: repeating-linear-gradient(-45deg, var(--k-cb-gap) 0 2px, transparent 2px 4px);
+  box-shadow: inset 1px 0 0 var(--k-cb-gap);
+}
+.k-cb-over {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--k-content-primary-foreground);
+  box-shadow: -1px 0 0 var(--k-cb-gap);
+}

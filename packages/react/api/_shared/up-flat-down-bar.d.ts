@@ -3,7 +3,7 @@ import { ChartStatusProps, SeverityExt } from "./series-geometry.js";
 import { Tone } from "./index2.js";
 import { FormatPrice, QuoteRow, QuoteTone } from "./watchlist.js";
 import { SparkTileState } from "./spark-tile.js";
-import { AriaAttributes, ComponentProps, ReactNode } from "react";
+import { AriaAttributes, CSSProperties, ComponentProps, ReactNode } from "react";
 /** 涨跌幅：value 已经是百分数（1.5 就是 1.5%），写成「+1.50%」，涨跌色跟 data-updown。位数由调用方传。 */
 export declare function ChangeText({ value, digits, arrow, flash, ...rest }: {
   /** A percentage already (1.5 means 1.5%). */
@@ -541,4 +541,37 @@ export type CompanyProfileProps = {
   className?: string;
 };
 export declare function CompanyProfile({ name, facts, description, collapsedLines, defaultExpanded, source, labels, className }: CompanyProfileProps): import("react").JSX.Element;
+export type UpFlatDownCounts = {
+  up: number;
+  flat: number;
+  down: number;
+};
+/** Words for the accessible name (defaults are English). Shares are whole percents that add up to 100 (0 each when the total is 0). */
+export type UpFlatDownBarLabels = {
+  summary: (counts: UpFlatDownCounts, shares: UpFlatDownCounts) => string;
+  /** Puts `label` in front of the summary. */
+  named: (label: string, summary: string) => string;
+};
+export declare const defaultUpFlatDownBarLabels: UpFlatDownBarLabels;
+export type UpFlatDownBarProps = {
+  /** Number of rising members. */
+  up: number;
+  /** Number of unchanged members. */
+  flat: number;
+  /** Number of falling members. */
+  down: number;
+  /** Prefix of the accessible name (e.g. the board's name); the counts and shares follow. */
+  label?: string;
+  /** Words for the accessible name. */
+  labels?: Partial<UpFlatDownBarLabels>;
+  /** Hide from screen readers when the numbers are already written next to the bar. */
+  decorative?: boolean;
+  /** Extra class on the root element. */
+  className?: string;
+  /** Inline style on the root element. */
+  style?: CSSProperties;
+};
+/** Whole-percent shares that add up to exactly 100 (largest remainder); all 0 when the total is 0. */
+export declare function upFlatDownShares(counts: UpFlatDownCounts): UpFlatDownCounts;
+export declare function UpFlatDownBar({ up, flat, down, label, labels, decorative, className, style }: UpFlatDownBarProps): import("react").JSX.Element;
 export {};

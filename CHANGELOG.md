@@ -9,6 +9,9 @@
 
 ### Added
 
+- **分段贡献条 `ContributionBar`、拆解悬停卡 `BreakdownCard`、涨平跌三段条 `UpFlatDownBar`（#484，KATANAview 的 ContributionBar、LeaderCard 与 `.kc-bs-split` 搬进来）。** 前两件从 `@katana-ui/react/quant` 出，`UpFlatDownBar` 从 `@katana-ui/react/quotes`（`quant` 也再导出）出。`ContributionBar`：段长 = 贡献 ÷ 满分，`null` 不画不占长，`active` 高亮一段、其余变淡；读屏名带各段的数；给 `onActive` 后可聚焦，← → / Home / End 在段间走、Esc 回到整根；负贡献画成斜纹（实心部分 = 净分），超满分截在末端并在右端画一道竖线；配纯函数 `layoutContribution`、`describeContribution`。`BreakdownCard`：表头与每行的数都由你格式化好传进来，缺项给 `missing` 一整句；给 `anchor` 就自己贴着锚点放、避开视窗与固定栏，自己放就用 `placeBreakdownCard` 算 `left` / `top`。`UpFlatDownBar`：涨跌色跟 `data-updown`，全 0 只画空轨道，读屏名默认念三数与整数占比（`upFlatDownShares`），旁边写了数就给 `decorative`。所有文字都由你传，默认英文。KATANAview 换用后删掉应用里的 `.kc-cb*`、`.kc-bs-card*`、`.kc-bs-split`。
+- **跟涨跌色同屏时的分类色顺序 `TONE_SAFE_SERIES` / `assignToneSafeSeries`（`@katana-ui/react/quant`）。** 蓝 series-2、黄 series-5、紫 series-4、浅灰、青 series-6，第 6 个起折进 series-other；不用会被读成涨跌的 series-1 / 3 / 7。数值与理由在文档站「基础 → 颜色」。
+
 - **A 股选股。** `MiniKline` 与 `MiniKCardGrid` 共用 MA5/10/20、成交量柱和命中日标记。`FormulaPanel` 支持按组和名称搜索，`FormulaConditions` 可单独展示实际值、比较符、阈值和通过、失败、缺数三种结果。
 - **A 股复盘。** `LimitUpSealChart` 逐股展示折叠午休的封板时段。`ThemeCard` 可传首板与炸板家数，悬停或聚焦成员可读详情。`TurnoverForecast` 可传 `series` 拖动回看预测与昨日基准，省略时沿用原外推算法。
 - **梯队与跌停状态。** `LimitLadder` 的 `history.firstBoard` 传首板家数，`history.completeness` 传 0–1 比例。`direction="down"` 配 `DownLadderLabels` 展示连跌层级和 `ladderDownSummary` 汇总。`LimitStatus` 支持连续跌停、翘板和止跌。
