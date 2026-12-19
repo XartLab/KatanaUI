@@ -189,13 +189,15 @@ function ToggleGroupItem({
       )}
       {...props}
     >
-      {/* 工具条样式的选中块：画在选中那一项里，换项时 layoutId 让它从上一项滑过来（snappy）。 */}
+      {/* 工具条样式的选中块：画在选中那一项里，换项时 layoutId 让它从上一项滑过来（snappy）。
+          layoutDependency 只认选中值（#503）：改视口、容器换宽这类重渲染不量不播，选中块随 inset-0 直接落位，不从旧位置飞过来。 */}
       {!group.split && group.size === 'sm' && group.value === value && (
         <motion.span
           aria-hidden="true"
           data-slot="toggle-group-pill"
           className={cn('absolute inset-0 rounded-[var(--radius-control)] bg-(--seg-on-bg)', group.pillClassName)}
           layoutId={group.layoutId}
+          layoutDependency={group.value}
           transition={snappy}
         />
       )}

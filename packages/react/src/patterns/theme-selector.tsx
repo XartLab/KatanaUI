@@ -173,6 +173,7 @@ export function ThemeSelector({
               {active ? (
                 <motion.span
                   layoutId={ringId}
+                  layoutDependency={selected} // 只在换主题时滑；父级改宽、挪位的重渲染直接落位（#503）
                   data-slot="theme-selector-ring"
                   transition={snappy}
                   className="pointer-events-none absolute -inset-[4px] rounded-[calc(var(--radius-overlay)+3px)] border-2 border-ink"

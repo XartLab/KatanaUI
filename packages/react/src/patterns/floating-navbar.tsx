@@ -136,6 +136,7 @@ export function FloatingNavbar({
               {active ? (
                 <motion.span
                   layoutId={pill}
+                  layoutDependency={activeId} // 只在换项时滑；滚动收紧、容器改宽的重渲染直接落位（#503）
                   transition={snappy}
                   className="absolute inset-0 rounded-[var(--radius-pill)] bg-alpha-white-8"
                 />

@@ -38,6 +38,7 @@
 
 ### Fixed
 
+- **选中块不再在尺寸变化时乱飞（#503）。** `ToggleGroup`（`size="sm"`）、`Pagination`、`FloatingNavbar`、`ThemeSelector`、`AiArtifact`、`PixelBrushCanvas` 的选中底块只在换选中项时滑动；改视口、容器换宽或父级重渲染时直接贴在选中项上，不再出现「选中项黑字没底色、底色在别处滑」的一段。不用改调用。
 - `SeatTable` 修正同名机构的席位数与分类净额。跨榜复制同一条记录时请给两份记录传相同的 `Seat.id`，省略时只合并同一对象。
 - `DataGrid` 从卡片切回表格后会随容器宽度收放列，卡片排序菜单也遵守 `sortRemovable={false}`。
 

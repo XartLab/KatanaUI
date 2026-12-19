@@ -189,6 +189,7 @@ const forms: GuidanceMap = {
       '2 到 5 个短选项、互斥、各有名字：用分段，选项一直看得见，不藏进下拉。例：下单面板的保证金模式（全仓 / 逐仓，改错代价大）（kubai Vibe Design Tips 020）。',
       '例外：下单面板的计量方式（按金额 / 数量 / 风险）保持下拉：它嵌在数量框的标签位里，一行放不下分段；切换会清空数量，藏在一次点击后面反而合适。',
       '尺寸用 size：md（默认，设置页：有边框、按钮 24 高）与 sm（工具条：无边框、选中块滑动）。原来叫 variant="default | sm"，体检认定那是尺寸，改名 size；variant 留一个版本（G1，2026-11-18）。',
+      '选中块只在换项时滑，尺寸变化直接落位：sm 的选中块是 motion 的 layoutId 元素，layoutDependency 只认选中值，换项时从上一项滑过来（snappy）；改视口、容器换宽、父级重渲染时不量不播，选中块随 inset-0 跟着选中项一帧到位，不会出现「黑字没底色」的中途帧（#503）。Pagination、FloatingNavbar、ThemeSelector、AiArtifact、PixelBrushCanvas 的选中块同一做法。',
     ],
     avoid: ['选项多于五个用 Select。', '切换页面内容用 Tabs。'],
     a11y: [
