@@ -17,6 +17,8 @@ BreadthDial 上涨占比表盘、LimitUpWaterfall 涨停瀑布图（与 LimitUpT
 - `#/turnover-forecast` 外部序列初始 14:45 预测 1.26万亿，较昨天 +5.0%。拖到 10:30 后移出仍显示 1.32万亿，点回到最新恢复。Home 到样本不足，End 回最新。
 - `turnover` `#/turnover-forecast`：6,420.00亿，较昨日同时刻 +10.5%、+610.00亿，预测全天 1.31万亿，脚注「按昨日同时刻比外推 · 截至 10:42」；最坏情况里时间比法写「早盘偏高」、开盘前与取不到写「—」、窄 200px 折行。
 - `turnover-threshold` 预测门槛 `minElapsed`（默认 5 个交易分钟，#452）同时约束两种算法：给了时刻且走过不到 5 分钟（如 09:32），有没有昨日数都写「—」、`data-method` 不出；到 09:35 起有昨日数走同时刻比、没有走时间比。不给 `time`（#455）：昨日同时刻与昨日全天都有效时照旧按同时刻比出数（`today 200 / 昨同刻 100 / 昨全天 1000` → 预测 2000、`data-method="sameTime"`，脚注没有「截至」）；连昨日数也没有才写「—」。
+- `dist-narrow`（#512）`#/distribution-bars` 的 `[data-testid=dist-worst]`：210px 那张根上 `data-count-layout="stagger"`，柱顶家数奇偶档错开两行、两两不叠，「平」档写「—」；120px 那张 `data-count-layout="title"`，柱顶没有家数，悬停「跌停」那列 title 是「跌停 130」；两张汇总行都是「涨 2,063 / 平 0 / 跌 2,473」。
+- `pulse-fill`（#512）`#/market-pulse` 的 `[data-testid=market-pulse-worst]`：左边 210px 五个大数整项折成两行、跌停写「—」，分布柱柱区 52px；右边 210 × 460 的 `distHeight="fill"`，分布柱柱区拉到一百多 px、全景条不出格子。
 - `tiers` `#/auction-tier-filter`：五档药丸带强度格与只数，点一档表只剩那一档；点行展开 AuctionStep 大图，再点收起；超长档名截断。
 - `tiers-none` none 档（#452）：给了 `none` 就多一个「未评分」药丸（只数 = 没落档的行数）；只点它，表里只剩没落档的行（示例里是「示例己（停牌）」1 行）；它和别的档一起点是并集；清除后恢复全部。
 

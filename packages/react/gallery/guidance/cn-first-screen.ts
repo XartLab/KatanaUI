@@ -4,6 +4,19 @@
 import type { GuidanceMap } from './types'
 
 const cnFirstScreen: GuidanceMap = {
+  'market-pulse': {
+    aliases: ['市场全景条', '市场宽度', '首屏全景', 'Market pulse'],
+    use: [
+      '涨跌分布的柱区高用 distHeight（#512）：默认 52px；又高又窄的看板格子给 distHeight="fill"，分布柱吃掉全景条留给它的高，最矮 36px（家数一行 16px 加 20px 柱，KATANAview #2872 实测）。',
+      'distHeight="fill" 时全景条要有确定的高（它自己 height: 100%，跟着格子走）；宽时三块一行、这一行拉满，窄于 900px 分布柱在第二行、第二行吃掉剩余；外框再矮由 DistributionBars 的高度档让位（< 160 不画汇总行，< 50 只画柱）。',
+      '五个大数一行放不下（约 300px 以下的格子）时整项折到下一行，大数之间行距 2px，不叠成一串、不把「平盘」挤成竖排。',
+    ],
+    avoid: [
+      '不要在应用里用 !important 盖分布柱的柱区高：用 distHeight。',
+      '十一档以外的分布图不要塞进来：它只嵌 DistributionBars。',
+    ],
+    a11y: ['整条是 role="group"，读屏名走 labels.region；分布柱的读屏规则同 DistributionBars。'],
+  },
   'breadth-dial': {
     aliases: ['上涨占比', '涨跌比', '市场宽度表盘', 'Breadth dial', 'Advance decline gauge'],
     use: [

@@ -37,3 +37,57 @@ export function digitRoom(min: number, max: number, { decimals = 0, grouping = f
   // 位数随绝对值单调不减，所以区间里最宽的一定在某个端点。
   return Math.max(format.format(min).length, format.format(max).length)
 }
+
+export type LabelRowsInput = {
+  /** 等分的总宽（px）。 */
+  width: number
+  /** 列数。 */
+  columns: number
+  /** 列间空（px）。 */
+  gap: number
+  /** 每个标签的宽（px），取最宽的那个。 */
+  label: number
+  /** 标签分几行交替排：1 是一行；2 是奇偶列各占一行，同一行里相邻的标签隔一列。 */
+  rows: 1 | 2
+  /** 同一行相邻两个标签之间至少留的空（px）。 */
+  space: number
+}
+
+/** 一列与它顶上那个标签的横向位置（px，从外框左边量）。 */
+export type LabelSpan = { columnStart: number; columnEnd: number; labelStart: number; labelEnd: number }
+
+/**
+ * 等分成 columns 列、每列顶上一个宽 label 的标签时，各列与各标签的横向位置。纯函数，不碰 DOM。
+ * 标签在本列居中；rows = 2（错开两行）时两头的标签不探出外框：第一列左对齐、最后一列右对齐（与样式里两头列的 align-self 一致）。
+ * 列宽不是正数返回空数组。
+ */
+export function labelSpans({ width, columns, gap, label, rows }: Omit<LabelRowsInput, 'space'>): LabelSpan[] {
+  if (!(columns >= 1) || !(width > 0) || !(label >= 0)) return []
+  const column = (width - gap * (columns - 1)) / columns
+  if (!(column > 0)) return []
+  return Array.from({ length: columns }, (_, index) => {
+    const columnStart = index * (column + gap)
+    const centered = columnStart + column / 2 - label / 2
+    const labelStart = rows === 2 && columns > 1 ? Math.min(Math.max(centered, 0), width - label) : centered
+    return { columnStart, columnEnd: columnStart + column, labelStart, labelEnd: labelStart + label }
+  })
+}
+
+/**
+ * 等分成 columns 列、每列顶上一个居中标签时，标签放不放得下（同一行里相邻两个不挨上、也不叠）。纯函数，不碰 DOM。
+ * - 一行（rows = 1）：相邻两列的标签中心隔「列宽 + 列间空」，所以标签宽 ≤ 列宽 + 列间空 − space 就放得下；
+ *   两头的标签照样居中，最多探出外框 (列间空 − space) / 2，不另外收。
+ * - 两行交替（rows = 2）：同一行相邻的标签隔一列，中心距翻倍；两头的标签贴着外框排（见 labelSpans），
+ *   于是两头那一对比中间挤，要逐对比。标签比外框还宽当然放不下。
+ * 列宽不是正数（列太多、外框没量到）返回 false。
+ */
+export function labelsFit({ width, columns, gap, label, rows, space }: LabelRowsInput): boolean {
+  const spans = labelSpans({ width, columns, gap, label, rows })
+  if (spans.length === 0) return false
+  if (rows === 1) return label <= spans[0]!.columnEnd - spans[0]!.columnStart + gap - space
+  if (label > width) return false
+  for (let index = 0; index + rows < columns; index += 1) {
+    if (spans[index]!.labelEnd + space > spans[index + rows]!.labelStart) return false
+  }
+  return true
+}

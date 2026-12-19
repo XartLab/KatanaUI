@@ -8878,7 +8878,8 @@
         "@katana/chart-kit",
         "@katana/cn",
         "@katana/fill",
-        "@katana/gauge-bar"
+        "@katana/gauge-bar",
+        "@katana/room"
       ],
       "files": [
         {

@@ -40897,6 +40897,13 @@
           "description": "The change distribution on the right; leave it out to draw none."
         },
         {
+          "name": "distHeight",
+          "type": "number | 'fill'",
+          "required": false,
+          "default": "52",
+          "description": "Height of the distribution's bar area in px (the same as DistributionBars' height); 52 by default."
+        },
+        {
           "name": "labels",
           "type": "PulseLabels",
           "required": false,
@@ -40986,6 +40993,12 @@
           "type": "Pick<DistributionBarsProps, 'bins' | 'totals' | 'formatCount' | 'empty'>",
           "required": false,
           "description": "The change distribution on the right; leave it out to draw none."
+        },
+        {
+          "name": "distHeight",
+          "type": "number | 'fill'",
+          "required": false,
+          "description": "Height of the distribution's bar area in px (the same as DistributionBars' height); 52 by default."
         },
         {
           "name": "labels",
