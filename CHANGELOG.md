@@ -44,6 +44,8 @@
 - **选中块不再在尺寸变化时乱飞（#503）。** `ToggleGroup`（`size="sm"`）、`Pagination`、`FloatingNavbar`、`ThemeSelector`、`AiArtifact`、`PixelBrushCanvas` 的选中底块只在换选中项时滑动；改视口、容器换宽或父级重渲染时直接贴在选中项上，不再出现「选中项黑字没底色、底色在别处滑」的一段。不用改调用。
 - 滑块、刻度尺、数字输入、进度与读数类件的 `aria-valuenow` / `aria-valuemin` / `aria-valuemax` 一律写十进制：极小的浮点残差写 0、≥1e21 的数全写出来，不再出 `1e-17`、`1e+21` 这类科学计数法；传入 NaN、Infinity 时不写这个属性，不再写成 `NaN`。axe 不再报 aria-valid-attr-value。不用改调用。
 - `LimitUpWaterfall` 与 `limitUpWaterfall` 的在板家数不再超过票数（#465）。同一只票在同一分钟里炸板又回封，或封了又炸再封，现在按分钟末的状态只计一次：分钟末仍在板的不升不落、不出柱，封了又炸的计一封一炸。不用改调用。
+- **`TurnoverForecast` / `turnoverForecast` 不传 `time` 时又能出预测。** 上一处修复让开盘头几分钟不出预测时，把「没给时刻」也一并当成了空预测（`{ today: 200, yesterdaySameTime: 100, yesterdayTotal: 1000 }` 写成「—」）；现在没给时刻、昨日同一时刻与昨日全天有效就照旧按同时刻比法出数（上例 2000），`minElapsed` 只在给了时刻时才判，开盘头几分钟要由你在不传时刻时自己挡。没有昨日数又没有时刻仍写「—」。不用改调用。
+- **`NewsFeed` 胶囊带涨跌幅、超过 50 条虚拟滚动时，行不再被裁或压到下一行。** 预先算的行高跟实际画出来的一致：涨跌幅改用比例数字（原先的等宽数字比算的宽几 px，标题刚好卡边时少算一行）；容器窄到一排放不下胶囊时按胶囊折行算高。胶囊里的涨跌幅数字宽度会有一两 px 的变化，不用改调用。
 - `SeatTable` 修正同名机构的席位数与分类净额。跨榜复制同一条记录时请给两份记录传相同的 `Seat.id`，省略时只合并同一对象。
 - `DataGrid` 从卡片切回表格后会随容器宽度收放列，卡片排序菜单也遵守 `sortRemovable={false}`。
 

@@ -17,6 +17,8 @@ import { FlowGaugesUsage } from '../gallery/usage/FlowGaugesUsage.tsx'
 import { HypothesisLedgerUsage } from '../gallery/usage/HypothesisLedgerUsage.tsx'
 import { MeterUsage } from '../gallery/usage/MeterUsage.tsx'
 import { NewsFeedUsage } from '../gallery/usage/NewsFeedUsage.tsx'
+import { NEWS_LABELS, NEWS_NOW } from '../gallery/pages/blocks.tsx'
+import { NewsFeedChipsWorstCase } from '../gallery/pages/news-feed-worst.tsx'
 import { DocReaderUsage } from '../gallery/usage/DocReaderUsage.tsx'
 import { NewsReaderUsage } from '../gallery/usage/NewsReaderUsage.tsx'
 import { OrderBookUsage } from '../gallery/usage/OrderBookUsage.tsx'
@@ -224,7 +226,13 @@ const items: Record<string, React.ReactNode> = {
   'flow-gauges': <FlowGaugesUsage />,
   'hypothesis-ledger': <HypothesisLedgerUsage />,
   meter: <MeterUsage />,
-  'news-feed': <NewsFeedUsage />,
+  // 测试名照约定等于件的文件名（news-feed），改 news-feed.css / news-feed.tsx 时 fast 截得到：用法示例下面接胶囊带涨跌幅的最坏情况（#455）。
+  'news-feed': (
+    <>
+      <NewsFeedUsage />
+      <NewsFeedChipsWorstCase labels={NEWS_LABELS} now={NEWS_NOW} />
+    </>
+  ),
   'doc-reader': <DocReaderUsage />,
   'news-reader': <NewsReaderUsage />,
   'order-book': <OrderBookUsage />,

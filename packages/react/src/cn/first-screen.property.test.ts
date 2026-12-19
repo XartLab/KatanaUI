@@ -408,6 +408,28 @@ describe('外推预测', () => {
     expect(sessionProgress('13:00')).toBe(0.5)
   })
 
+  it('不传时刻：昨日数有效照旧用同时刻比法出数（#455）；没有昨日数才不出', () => {
+    expect(turnoverForecast({ today: 200, yesterdaySameTime: 100, yesterdayTotal: 1000 })).toEqual({
+      forecast: 2000,
+      ratio: 2,
+      diff: 100,
+      method: 'sameTime',
+      progress: null,
+    })
+    fc.assert(
+      fc.property(money, money, fc.double({ min: 0.05, max: 1, noNaN: true }), (today, total, part) => {
+        const same = total * part
+        const r = turnoverForecast({ today, yesterdaySameTime: same, yesterdayTotal: total, time: null })
+        expect(r.method).toBe('sameTime')
+        expect(Math.abs(r.forecast! - (total * today) / same) / r.forecast!).toBeLessThan(1e-9)
+      }),
+      params,
+    )
+    // 时间比法离不开进度：没有时刻也没有昨日数就算不出。
+    expect(turnoverForecast({ today: 200 }).forecast).toBeNull()
+    expect(turnoverForecast({ today: 200, yesterdaySameTime: 100 }).method).toBeNull()
+  })
+
   it('今日取不到、昨同刻 > 昨全天：没有预测', () => {
     expect(turnoverForecast({ today: null, time: '10:00' }).forecast).toBeNull()
     expect(
