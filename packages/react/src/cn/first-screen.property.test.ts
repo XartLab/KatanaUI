@@ -145,7 +145,43 @@ const eventArb: fc.Arbitrary<LimitUpEvent> = fc.record({
   kind: fc.constantFrom('seal' as const, 'break' as const),
 })
 
+// 挤在少数几分钟里的事件（含竞价并桶、午休并桶、同分钟不同秒）：让同一只票同一分钟里来回的情形在默认用例数下常出现（#465）。
+const denseEventArb: fc.Arbitrary<LimitUpEvent> = fc.record({
+  code: fc.constantFrom('a', 'b', 'c', 'd'),
+  time: fc.constantFrom(
+    '09:15:00',
+    '09:24:59',
+    '09:30:00',
+    '09:30:30',
+    '10:00:00',
+    '10:00:59',
+    '11:30:00',
+    '12:10:00',
+    '14:59:59',
+    '15:00:00',
+  ),
+  kind: fc.constantFrom('seal' as const, 'break' as const),
+})
+
 describe('涨停瀑布：累计与回落', () => {
+  // #465 的反例（seed 2115192189）：同一只票 11:30 炸板、同一分钟回封，另有一条 09:15 竞价封板（并进 09:30）。
+  // 只有一只票，任何一桶的浮柱顶与在板数都不能超过 1；11:30 那一分钟末仍在板，这一分钟不升不落、不出柱。
+  it('#465 反例：同分钟炸板再回封不把同一只票计两次', () => {
+    const result = limitUpWaterfall([
+      { code: 'd', time: '11:30:00', kind: 'break' },
+      { code: 'd', time: '11:30:00', kind: 'seal' },
+      { code: 'd', time: '09:15:00', kind: 'seal' },
+    ])
+    for (const b of result.buckets) {
+      expect(b.top).toBeLessThanOrEqual(1)
+      expect(b.after).toBeLessThanOrEqual(1)
+    }
+    expect(result.peak).toBe(1)
+    expect(result.total).toBe(1)
+    expect(result.buckets.map((b) => [b.key, b.before, b.after])).toEqual([['09:30', 0, 1]])
+    expect(result.ignored).toBe(2)
+  })
+
   it('逐桶守恒：after = before + 封 − 炸，下一桶 before = 上一桶 after；在板数在 [0, 票数] 里；收尾 = 独立数出的在板票数', () => {
     fc.assert(
       fc.property(fc.array(eventArb, { maxLength: 60 }), (events) => {
@@ -174,6 +210,75 @@ describe('涨停瀑布：累计与回落', () => {
         expect(result.sealed + result.broken + result.ignored).toBe(valid.length)
         expect(result.sealed - result.broken).toBe(result.total)
       }),
+      params,
+    )
+  })
+
+  // #465：桶前 / 桶后在板数等于独立状态机在分钟初 / 分钟末数出的家数；每只票在一桶里至多计一次（封板只算分钟初不在板的票，
+  // 炸板只算这一分钟在过板的票）；累计封板次数 ≥ 任一时刻的浮柱顶；不出不升不落的空柱。
+  it('每只票任一时刻至多计一次，累计封板 ≥ 浮柱顶 ≥ 在板家数', () => {
+    fc.assert(
+      fc.property(fc.array(fc.oneof(eventArb, denseEventArb), { maxLength: 80 }), (events) => {
+        const result = limitUpWaterfall(events)
+        const valid = events
+          .map((e, i) => ({ e, i, at: parseClock(e.time), bucket: waterfallBucketOf(parseClock(e.time)) }))
+          .filter((x) => x.bucket !== null)
+          .sort((a, b) => a.at! - b.at! || a.i - b.i)
+        // 某桶之前（不含）或之后（含）的在板集合：最后一个有效事件是封板的票。
+        const onAt = (minutes: number, inclusive: boolean) => {
+          const state = new Map<string, boolean>()
+          for (const { e, bucket } of valid) {
+            if (inclusive ? bucket! <= minutes : bucket! < minutes) state.set(e.code, e.kind === 'seal')
+          }
+          return new Set([...state].filter(([, on]) => on).map(([code]) => code))
+        }
+        const codes = new Set(events.map((e) => e.code))
+        let cumSealed = 0
+        for (const b of result.buckets) {
+          const start = onAt(b.minutes, false)
+          const end = onAt(b.minutes, true)
+          expect(b.before).toBe(start.size)
+          expect(b.after).toBe(end.size)
+          // 这一分钟有事件的票。一根柱里每只票至多占一格：柱顶 ≤ 分钟初在板 ∪ 这一分钟有事件的票。
+          const touched = new Set(valid.filter((x) => x.bucket === b.minutes).map((x) => x.e.code))
+          expect(b.top).toBeLessThanOrEqual(new Set([...start, ...touched]).size)
+          // 封板的票分钟初不在板、这一分钟有事件；炸板的票分钟末不在板、这一分钟有事件。
+          expect(b.sealed).toBeLessThanOrEqual([...touched].filter((c) => !start.has(c)).length)
+          expect(b.broken).toBeLessThanOrEqual([...touched].filter((c) => !end.has(c)).length)
+          expect(b.sealed).toBeGreaterThanOrEqual([...end].filter((c) => !start.has(c)).length)
+          expect(b.broken).toBeGreaterThanOrEqual([...start].filter((c) => !end.has(c)).length)
+          expect(b.broken).toBeLessThanOrEqual(b.top)
+          expect(b.sealed + b.broken).toBeGreaterThan(0)
+          cumSealed += b.sealed
+          expect(cumSealed).toBeGreaterThanOrEqual(b.top)
+          expect(b.top).toBeGreaterThanOrEqual(b.after)
+        }
+        expect(result.sealed).toBeGreaterThanOrEqual(result.peak)
+        expect(result.peak).toBeLessThanOrEqual(codes.size)
+        expect(result.ignored).toBeGreaterThanOrEqual(0)
+      }),
+      params,
+    )
+  })
+
+  it('同一分钟里炸板与回封谁先都照时刻走，分钟末在板就不出落柱', () => {
+    fc.assert(
+      fc.property(
+        fc.constantFrom('a', 'b', 'c'),
+        fc.integer({ min: 9 * 60 + 31, max: 14 * 60 + 59 }).filter((m) => m <= 11 * 60 + 29 || m >= 13 * 60),
+        fc.integer({ min: 0, max: 58 }),
+        (code, minute, s) => {
+          const at = (sec: number) => `${formatClock(minute)}:${String(sec).padStart(2, '0')}`
+          const result = limitUpWaterfall([
+            { code, time: '09:20:00', kind: 'seal' },
+            { code, time: at(s + 1), kind: 'seal' },
+            { code, time: at(s), kind: 'break' },
+          ])
+          expect(result.buckets.map((b) => b.key)).toEqual(['09:30'])
+          expect(result.total).toBe(1)
+          expect(result.peak).toBe(1)
+        },
+      ),
       params,
     )
   })
