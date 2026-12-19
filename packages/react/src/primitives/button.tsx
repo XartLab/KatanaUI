@@ -74,6 +74,16 @@ const spinnerClass = (size: ButtonSize, variant: string | null | undefined) =>
           : 'top-1/2 left-px size-2.5 -translate-y-1/2',
   )
 
+// 转圈出来时给它让位（#485，KATANAview#2862 的意见）：转圈在左内边距里，sm 内边 8px 放 7px 的环会贴住第一个字（间距 0），md 只隔 1px，
+// high 密度下 md 内边 8px 放 10px 的环还压字 3px。转圈出现时左内边距加多少、右内边距就减多少：宽度不变，字往右让一点，转圈与字至少隔 3px。
+// md：左 = max(内边, 1 + 10 + 3)；右 = 2 × 内边 − 左（medium 左 14 右 10，high 左 14 右 2，low 不动）。sm：左 11 右 5。链接按钮的转圈在字外侧，不动。
+const spinnerRoom = (size: ButtonSize, variant: string | null | undefined) =>
+  variant === 'link' || size === 'icon'
+    ? undefined
+    : size === 'sm'
+      ? 'pl-[11px] pr-[5px]'
+      : 'pl-[max(var(--k-spacing-200),14px)] pr-[min(var(--k-spacing-200),calc(2*var(--k-spacing-200)_-_14px))]'
+
 type ButtonEffect = 'magnetic' | 'dot-morph' | 'clip-corners'
 
 /**
@@ -189,6 +199,7 @@ function Button({
         buttonVariants({ variant, size }),
         // 转圈出了以后：图标按钮里原图标让位（占位不变），有字的按钮里图标位留空；字不动。
         spinner && '[&_svg]:invisible',
+        spinner && spinnerRoom(size, variant),
         className,
       )}
       onClick={(event) => {

@@ -80,6 +80,9 @@
 | [SentimentCycle 情绪周期（fill 撑满格子）](sentiment-cycle.md) | 还没有流程（手走）；断言在 `e2e/cn-pack.spec.ts` | 传 fill 撑满定高父容器、走势区高与 viewBox 一致、数据晚到后高度与阈值文字正确、分项小线图铺满一行、不传 fill 照旧 |
 | [FreshnessBadge 新鲜度徽标与 SequenceNav 序列导航](freshness.md) | 还没有流程（手走） | 五种状态、悬停与聚焦出详情卡、点击与 Enter 重取、每秒走格；序列前后切、到头 aria-disabled 不循环、最坏情况 |
 | [投研三件：财务报表表、同业对比表、估值带](research-fundamentals.md) | 还没有流程（手走） | 折叠科目、原值 / 同比 / 环比、更正标记；指标组页签、本公司置顶；估值带扫读与表格视图 |
+| [OpStatus 操作状态行](op-status.md) | 还没有流程（手走）；断言在 `browser/operations.browser.test.tsx` | 五种语气一样高、进行中细条、走一遍时下面不挪、完成不染绿、截断出全文、最坏情况 |
+| [InlineConfirm 就地确认](inline-confirm.md) | 还没有流程（手走）；断言在 `browser/operations.browser.test.tsx` | 点开测量高度展开、焦点落取消、Esc 取消、关上焦点回触发按钮、键盘直接到位、中英文与最坏情况 |
+| [BatchProgress 批量进度条](batch-progress.md) | 还没有流程（手走）；断言在 `browser/operations.browser.test.tsx` | 四态、数到 1000 条与按钮不挪、窄两行按钮不掉行、读屏名、最坏情况 |
 | [RatingPanel 技术评级三联](rating-panel.md) | `drive rating-panel` | 点周期与 ← / → + Enter 切周期、悬停与 Tab 聚焦出读数 |
 | [SymbolNote 品种备注](symbol-note.md) | `drive symbol-note` | 悬停预览、点击与 Enter 钉住、编辑后保存、存空就是删除、Esc 收起与放弃草稿 |
 | [SeasonalChart 季节性图](seasonal-chart.md) | `drive seasonal-chart` | 键盘读数（← / PageUp / End / Esc）、图例开关、表格视图、受控隐藏与最后一年关不掉、窄面板的布局 |

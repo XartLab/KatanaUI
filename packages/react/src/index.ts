@@ -1179,3 +1179,7 @@ export {
   type TemplateLibraryLabels,
   type TemplateLibraryProps,
 } from './patterns/template-library.tsx'
+// #485 操作反馈三件（来自 KATANAview 1083262，同一作者）：就地状态行、就地二次确认、带进度的批量操作条。
+export { OpStatus, type OpStatusProps, type OpStatusTone } from './patterns/op-status.tsx'
+export { InlineConfirm, type InlineConfirmProps } from './patterns/inline-confirm.tsx'
+export { BatchProgress, type BatchProgressProps } from './patterns/batch-progress.tsx'

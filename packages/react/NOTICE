@@ -172,3 +172,7 @@ This package is licensed under the MIT License (see LICENSE).
    只取功能：竞价扫描的结果表按行列出（竞价价、昨收、高开幅度、竞价量比），点行看这一只。我们的竞价表照这个功能用 DataGrid 的 auctionStep 列加 onOpen + renderSubRow 展开 AuctionStep 大图，
    竞价评分分档药丸（`src/cn/auction-tier-filter.tsx`、`auction-tier-model.ts`）与逐笔采样（`src/cn/auction-model.ts` 的 `sampleSteps`）是我们写的；样子不取它的，没有搬它的代码。
    Only the feature of TSP's AuctionScanCard (MIT) is followed (a per-row auction scan table that opens the stock on row click); no design or code is copied.
+21. KATANAview（同一作者，提交 1083262 的 `src/ui/OpStatus.tsx`、`src/ui/InlineConfirm.tsx`、`src/ui/BatchProgress.tsx` 与 `src/ui/ui.css` 的 `.k-opstatus`、`.k-confirm`、`.k-batch` 三段，2026-12-15，#485）
+   `src/patterns/op-status.tsx`、`inline-confirm.tsx`、`batch-progress.tsx` 与 `src/theme/` 同名的三份 css 搬自它们，照 #316 的先例以 MIT 收进本包；
+   收进来时改写成不认应用的通用件：颜色读 characteristics，状态行固定行高、确认块用 Collapsible 的测量高度并还焦点、批量计数按位数占位。
+   OpStatus, InlineConfirm and BatchProgress come from KATANAview commit 1083262 by the same authors, relicensed to MIT for this package (#485).

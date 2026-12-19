@@ -116,6 +116,46 @@ describe('忙碌：Button pending 在原位说，字与宽度不变', () => {
   test('长字：宽高差为 0，转圈在内边距里', () => busyKeepsGeometry('同步全部持仓与委托'))
 })
 
+/** 转圈右缘到第一个字左缘的距离（布局盒，不量旋转后的外接框）。 */
+function spinnerGap(button: HTMLElement) {
+  const spinner = q('[data-slot="button-spinner"]')
+  const text = [...button.childNodes].find((node) => node.nodeType === Node.TEXT_NODE)
+  if (!text) throw new Error('按钮里没有文字节点')
+  const range = document.createRange()
+  range.selectNodeContents(text)
+  const box = button.getBoundingClientRect()
+  const borderLeft = parseFloat(getComputedStyle(button).borderLeftWidth)
+  return range.getBoundingClientRect().left - (box.left + borderLeft + spinner.offsetLeft + spinner.offsetWidth)
+}
+
+// #485（KATANAview#2862 的意见）：sm 的内边距 8px、转圈 7px，转圈贴住第一个字（间距 0）；md 只有 1px，high 密度下 md 压字 3px。
+// 转圈出来时左右内边距此消彼长（宽度不变），转圈与字之间至少留 3px。
+/** 进入 pending 后转圈与字至少隔 3px，按钮宽高不变，右内边距没被挤没。 */
+async function spinnerKeepsGap(size: 'sm' | 'md', density?: 'high') {
+  const c = controlled(false, (pending) => (
+    <div data-density={density}>
+      <Button size={size} pending={pending}>
+        快速保存
+      </Button>
+    </div>
+  ))
+  await mount(c.node)
+  const button = q('[data-slot="button"]')
+  const before = rect(button)
+  c.set(true)
+  await wait(400)
+  expect(spinnerGap(button), '转圈右缘到字').toBeGreaterThanOrEqual(3)
+  expect(rect(button).width).toBe(before.width)
+  expect(rect(button).height).toBe(before.height)
+  expect(parseFloat(getComputedStyle(button).paddingRight), '右内边距没被挤没').toBeGreaterThanOrEqual(2)
+}
+
+describe('忙碌：转圈不贴字', () => {
+  test('sm：转圈与字至少隔 3px，宽高不变', () => spinnerKeepsGap('sm'))
+  test('md：转圈与字至少隔 3px，宽高不变', () => spinnerKeepsGap('md'))
+  test('md · high 密度：转圈与字至少隔 3px，宽高不变', () => spinnerKeepsGap('md', 'high'))
+})
+
 // #353：忙碌态统一用 Button 的 pending / spinIcon，字不换、宽度不变；圆钮滑块的忙碌字叠在滑轨上。
 describe('忙碌：各件进入 pending 前后宽高不变', () => {
   test('AwaySummary 动作进入 pending：按钮宽高不变', async () => {

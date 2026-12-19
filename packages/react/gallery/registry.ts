@@ -14315,6 +14315,103 @@ export const PAGES: readonly DocPage[] = [
       ['Enter / Space', '打开最近运行的这一行（回调运行 id）'],
     ],
   },
+  // #485 操作反馈三件（来自 KATANAview 1083262 的数据集操作与数据体检，同一作者，以 MIT 收进来）。
+  {
+    id: 'op-status',
+    group: 'feedback',
+    cardHeight: 150,
+    title: 'OpStatus 操作状态行',
+    summary:
+      '一个操作的就地状态行：一句话写进行到哪、做完的结果或失败原因；进行中且知道总数时下面一条 2px 细进度条。高 20px（caption 一行 16px + 2px 间隔 + 2px 条），五种语气一样高，空闲不给字也占着，按钮与下面的内容不跳。搬自 KATANAview 1083262 的 src/ui/OpStatus.tsx。',
+    exports: ['OpStatus'],
+    propParts: [
+      {
+        part: 'OpStatus',
+        note: '文字由调用方写好整句（「正在扩展 · 第 3 / 12 个月」），件只管排版与语气；progress 只在 tone 为 busy 且 total > 0 时画条，负数与 NaN 当 0，done > total 画满。label 是进度条的读屏名。',
+      },
+    ],
+    states: [
+      'idle：次级墨色（--k-content-secondary-foreground）；不给 text 时是空行，照样占 20px。',
+      'busy：主墨色；给了 progress 且 total > 0 时下面出 2px 条（neutral 填充，宽度变化走 Progress 的 --dur-snappy），没给就只有字。',
+      'ok：主墨色，不染绿——A 股红涨绿跌（data-updown="cn"）下绿色是跌，成功又是常态，字写「完成」就够；状态色不随 data-updown 对调。',
+      'warn：--k-status-warn-foreground，完成但有缺口这类。',
+      'danger：--k-status-danger-foreground，写失败原因与下一步（「60 秒后再试」）；红色在 cn 下也是涨色，所以字里一定写「失败」。',
+      '长文本一行截断加省略号，真被截断时才补 title（全文），放得下不冒提示；读屏读的是全文（role=status 里是整句）。',
+    ],
+    donts: [
+      '不要只靠颜色说好坏：每句都以「完成」「失败」这类词开头。',
+      '不要把它条件挂载（{msg && <OpStatus/>}）：挂着才占位，换语气才不挪位。',
+      '不要用它报要用户处理的错（填错的字段）：用 FieldError 放在出错的控件下面。',
+      '不要在里面放按钮：重试放在触发它的按钮旁边，状态行只说话。',
+    ],
+    composition:
+      'OpStatus（div[data-tone]）\n  文字（span role=status，单行截断）\n  Progress（2px，不在时 visibility: hidden）',
+    keys: [],
+  },
+  {
+    id: 'inline-confirm',
+    group: 'feedback',
+    cardHeight: 200,
+    title: 'InlineConfirm 就地确认',
+    summary:
+      '不开对话框的二次确认：在按钮下面展开一块，标题一句、影响逐条、末尾一句能不能恢复，最后「取消」「确认」。左边 2px 危险色细线，不加框。展开时焦点落在取消上，Esc 等于取消，关上后焦点回到打开前的按钮。搬自 KATANAview 1083262 的 src/ui/InlineConfirm.tsx。',
+    exports: ['InlineConfirm'],
+    propParts: [
+      {
+        part: 'InlineConfirm',
+        note: '一直挂着、切 open 才有测量高度的展开与收起（Collapsible 那一套）；条件挂载（{show && <InlineConfirm/>}）也行，只是直接出现。按钮文案、标题、条目都由调用方给，包里没有字。focusOnOpen 只给文档这类不是用户点开的展示关掉。',
+      },
+    ],
+    states: [
+      '展开：高度从 0 长到内容高（--dur-snappy），内容晚 40ms 淡入并从上方 4px 落到位；收起走 --dur-exit；键盘（Tab 到触发按钮按 Enter、在块里按 Esc 或 Enter）触发的直接到位。',
+      '左边 2px 细线 --k-status-danger-foreground，细线到字 12px；标题 data 档 600 主墨色，条目次级墨色、圆点列表、行距 2px，末句 caption 档 warn 色。',
+      '按钮：sm 档，取消在前（默认外观）、确认在后（danger）；窄了换行，左对齐。',
+      '超长标题、无空格的网址按字断行（overflow-wrap: anywhere），不截断：确认前每个字都要读得到。',
+    ],
+    donts: [
+      '不要用它确认能撤销的动作：直接做，再给一条带撤销的 Toast。',
+      '不要把确认按钮写成「确定」：写动作和数量（「清除 41,280 根」）。',
+      '不要在块里放输入框（要输入名字才能删的那种）：那是 AlertDialog。',
+      '确认之后的结果不要写在块里：块收起，结果交给旁边的 OpStatus 或 Toast。',
+    ],
+    composition:
+      'InlineConfirm（Collapsible 根，data-slot=inline-confirm）\n  CollapsibleContent（bare，测量高度）\n    div role=alertdialog（aria-labelledby 标题，aria-describedby 条目与末句）\n      标题（p）\n      影响（ul）\n      末句（p）\n      Button 取消 · Button 确认（danger）',
+    keys: [
+      ['（打开时）', '焦点落在「取消」上，误按 Enter 不会执行'],
+      ['Tab / Shift+Tab', '在取消与确认之间走'],
+      ['Esc', '取消（只关这一块，不往外冒）'],
+    ],
+  },
+  {
+    id: 'batch-progress',
+    group: 'feedback',
+    cardHeight: 120,
+    title: 'BatchProgress 批量进度条',
+    summary:
+      '带进度的批量操作：左边标题与「第几条 / 共几条」，中间细进度条，右边按钮，下面一行小结。计数是等宽数字、按总数的位数占位，9 → 10、999 → 1000 时进度条与按钮不挪。窄了自动折成两行。搬自 KATANAview 1083262 的 src/ui/BatchProgress.tsx。',
+    exports: ['BatchProgress'],
+    propParts: [
+      {
+        part: 'BatchProgress',
+        note: 'done 夹在 0 到 total，负数与 NaN 当 0；tone 只换进度条的填充色，好坏另写在 summary 里。progressLabel 同时是整组与进度条的读屏名。',
+      },
+    ],
+    states: [
+      '进行中：tone neutral（默认），计数「37 / 120」次级墨色、已完成那个数主墨色；进度条宽度变化走 Progress 的 --dur-snappy。',
+      '完成：默认留 neutral，小结写几条好了、几条没好（文档站的演示都这样）；tone ok 的绿条在 cn（红涨绿跌）下就是跌色，只在 intl 的界面里用。有失败时给 danger，小结写失败几条与原因。',
+      '计数占位：「第几条」与 n 个 0（n = total 的位数，lib/room 的 digitRoom）叠在同一格、右对齐，数字长一位时后面不动。',
+      '标题一行截断，真被截断时补 title；小结按字断行。',
+      '容器窄于 320px 时两行：标题独占一行，计数、条、按钮在下一行；按钮从不单独掉一行。宽时挤了先缩进度条（到 80px 为止），再轮到标题截断。',
+    ],
+    donts: [
+      '不要拿它表示单个操作：一个按钮等一次请求用 Button 的 pending，一步一步的单个操作用 OpStatus。',
+      '不要只给颜色：失败几条写进 summary。',
+      '不要在 summary 里每条都列出来：几条好、几条没好、原因一句；明细另开列表。',
+    ],
+    composition:
+      'BatchProgress（div role=group）\n  头一行\n    标题（span，单行截断）\n    计数（span：占位叠读数 / 总数）\n    Progress\n    actions（调用方的按钮）\n  小结（div role=status）',
+    keys: [],
+  },
 ]
 
 export const pageById = (id: string): DocPage | undefined => PAGES.find((page) => page.id === id)

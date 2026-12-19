@@ -1084,3 +1084,8 @@ body {
   border-radius: 50%;
   background: var(--accent);
 }
+/* #485 OpStatus 页：虚线标出件的外框，看五种语气（连不给字的空闲）一样高。 */
+.gal-op-outline {
+  outline: 1px dashed var(--k-separable-primary-borderColor);
+  outline-offset: 2px;
+}

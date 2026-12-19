@@ -12,6 +12,7 @@ const forms: GuidanceMap = {
       '尺寸只有 sm（26 高）与 md（30 高，默认）；size="icon" 是 28 的正方形，给只有图标的按钮。旧名 size="default" 等于 md，留一个版本（G1，2026-11-18）。',
       '颜色只读 characteristics（--k-actionable-*），是所有件迁移 token 的模板。',
       '按钮等一次请求（约 0.3 到 3 秒）用 pending：在按钮原地说，字与宽度不变；pending 满 300ms 才出转圈、出了至少留 500ms（useDelayedFlag，数值在 lib/delayed-flag.ts：PENDING_DELAY_MS、PENDING_MIN_MS），300ms 内结束的不出；不灰整页，不再叠别的加载指示。出处：kubai Vibe Design Tips 017。',
+      '转圈出来时给它让位（#485）：转圈在左内边距里，左内边距加多少右内边距就减多少，宽度不变、字往右让 2 到 3px，转圈与字至少隔 3px。sm 左 11 右 5；md 左 max(内边, 14px)、右 2 × 内边 − 左（medium 左 14 右 10，high 左 14 右 2，low 不动）。以前 sm 贴字、high 密度的 md 压字 3px，browser/state-geometry 守着。',
       '按钮自己的图标就是动作（刷新、同步）：加 spinIcon，按下立刻转那颗图标（不等 300ms、不另出转圈），至少转一整圈（640ms），停在整圈上。',
       '进行中的结果由调用方说：成功、失败用 toast 或行内状态（Button 不管），失败要用户处理的事留在原处并给重试。',
       'dot-morph 的点宽高固定 8 × 8，悬停只动 scaleY 到 2（--dur-snappy），按钮宽度与字的位置不变。',

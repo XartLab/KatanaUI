@@ -9,6 +9,7 @@
 
 ### Added
 
+- **操作反馈三件：`OpStatus`、`InlineConfirm`、`BatchProgress`（来自 KATANAview 的数据集操作与数据体检）。** `OpStatus` 是按钮下面的一行状态（进行到哪、结果、失败原因，进行中可带 2px 进度条），五种语气一样高、空闲也占位，下面的内容不跳，长句截断时悬停出全文。`InlineConfirm` 是不开对话框的二次确认：逐条写影响与末句，焦点落在「取消」，Esc 取消，关上后焦点回到触发按钮；一直挂着并切 `open` 时走与 `Collapsible` 同一套测量高度的展开。`BatchProgress` 是批量操作的标题、计数、进度条、按钮与小结，计数按总数位数占位、数字变宽时不挪，窄于 320px 时两行；`formatCount` 可加千分位。文字都由调用方给。KATANAview 里的 `src/ui/OpStatus.tsx` 等三个文件接口相同，可以直接改成从 `@katana-ui/react` 引。
 - **A 股选股。** `MiniKline` 与 `MiniKCardGrid` 共用 MA5/10/20、成交量柱和命中日标记。`FormulaPanel` 支持按组和名称搜索，`FormulaConditions` 可单独展示实际值、比较符、阈值和通过、失败、缺数三种结果。
 - **A 股复盘。** `LimitUpSealChart` 逐股展示折叠午休的封板时段。`ThemeCard` 可传首板与炸板家数，悬停或聚焦成员可读详情。`TurnoverForecast` 可传 `series` 拖动回看预测与昨日基准，省略时沿用原外推算法。
 - **梯队与跌停状态。** `LimitLadder` 的 `history.firstBoard` 传首板家数，`history.completeness` 传 0–1 比例。`direction="down"` 配 `DownLadderLabels` 展示连跌层级和 `ladderDownSummary` 汇总。`LimitStatus` 支持连续跌停、翘板和止跌。
@@ -38,6 +39,7 @@
 
 ### Fixed
 
+- **`Button` 进行中的转圈不再贴字。** `pending` 出转圈时左右内边距此消彼长，宽度不变，转圈与第一个字至少隔 3px（以前 `size="sm"` 贴字，`data-density="high"` 下 md 压字 3px）。不用改调用。
 - `SeatTable` 修正同名机构的席位数与分类净额。跨榜复制同一条记录时请给两份记录传相同的 `Seat.id`，省略时只合并同一对象。
 - `DataGrid` 从卡片切回表格后会随容器宽度收放列，卡片排序菜单也遵守 `sortRemovable={false}`。
 
