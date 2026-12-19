@@ -7,6 +7,8 @@
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-19
+
 ### Added
 
 - **`LimitUpSealChart` 与 `FormulaPanel` 有加载与出错状态。** 新可选 `loading`、`loadingText`、`error`（同 `LimitLadder`、`KpiChart` 的图表契约）：200ms 后出加载标记、根上 `aria-busy`；出错盖住加载与空，可给原始错误与重试。封板图的标题照留。
