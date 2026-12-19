@@ -48,6 +48,7 @@ import { SeriesHead } from './series-explorer-head.tsx'
 import { SeriesReconcile } from './series-explorer-reconcile.tsx'
 import { SeriesTable } from './series-explorer-table.tsx'
 import type { SeriesExplorerProps } from './series-explorer-types.ts'
+import { ariaNumber } from '../../lib/aria-number.ts'
 
 export type { SeriesExplorerColumn, SeriesExplorerLabels, SeriesExplorerProps } from './series-explorer-types.ts'
 
@@ -310,8 +311,8 @@ export function SeriesExplorer({
                 role="slider"
                 aria-label={labels.chart}
                 aria-valuemin={0}
-                aria-valuemax={Math.max(0, length - 1)}
-                aria-valuenow={markAt}
+                aria-valuemax={ariaNumber(Math.max(0, length - 1))}
+                aria-valuenow={ariaNumber(markAt)}
                 aria-valuetext={`${formatAt(shown[markAt]!.at)}  ${markValue === null ? '—' : formatValue(markValue)}`}
                 data-slot="series-chart"
                 {...scrub.props}

@@ -7,6 +7,7 @@ import { motion, useMotionValueEvent, useScroll, useFollowValue, useTransform, t
 import { useState, type RefObject } from 'react'
 import { cn } from '../lib/cn.ts'
 import { carry } from '../lib/motion.ts'
+import { ariaNumber } from '../lib/aria-number.ts'
 
 // 跟滚动走：接速度的 snappy 令牌曲线（原件整体是 damping 30、mass 0.4、stiffness 220 的弹簧，分段 0.25 秒 bounce 0.1，#415）。
 const SPRING = carry('snappy')
@@ -101,7 +102,7 @@ export function ScrollProgress({
     'aria-label': label,
     'aria-valuemin': 0,
     'aria-valuemax': 100,
-    'aria-valuenow': percent,
+    'aria-valuenow': ariaNumber(percent),
     'data-slot': 'scroll-progress',
     'data-variant': variant,
   }

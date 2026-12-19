@@ -8806,7 +8806,6 @@ button.k-news-title:hover, a.k-news-title:hover {
 }
 
 .k-news-chip-change {
-  font-variant-numeric: tabular-nums;
   font-weight: 500;
 }
 
@@ -34914,6 +34913,50 @@ th.k-xrates-head[scope="row"] {
   line-height: 16px;
 }
 
+.k-dist-probe {
+  white-space: nowrap;
+  visibility: hidden;
+  pointer-events: none;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 16px;
+  display: flex;
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.k-dist[data-count-layout="stagger"] .k-dist-count {
+  box-sizing: border-box;
+  height: 32px;
+  translate: 0 calc((1 - var(--lift, var(--fill, 0))) * var(--k-dist-h, 0px));
+}
+
+.k-dist-col[data-row="near"] .k-dist-count {
+  padding-top: 16px;
+}
+
+.k-dist-col[data-row="far"] .k-dist-count {
+  padding-bottom: 16px;
+}
+
+.k-dist[data-count-layout="stagger"] .k-dist-col[data-edge="start"] .k-dist-count {
+  align-self: flex-start;
+}
+
+.k-dist[data-count-layout="stagger"] .k-dist-col[data-edge="end"] .k-dist-count {
+  align-self: flex-end;
+}
+
+.k-dist-sr {
+  clip-path: inset(50%);
+  white-space: nowrap;
+  width: 1px;
+  height: 1px;
+  position: absolute;
+  overflow: hidden;
+}
+
 .k-dist-fill {
   width: 100%;
   height: var(--k-dist-h, 0px);
@@ -35501,7 +35544,8 @@ button.k-theme-open:focus-visible {
 }
 
 .k-pulse-counts {
-  gap: var(--space-5);
+  gap: 2px var(--space-5);
+  flex-wrap: wrap;
   margin: 0;
   display: flex;
 }
@@ -35623,6 +35667,33 @@ button.k-theme-open:focus-visible {
   margin: 0;
 }
 
+.k-pulse[data-dist="fill"] {
+  box-sizing: border-box;
+  grid-template-rows: auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-auto-rows: minmax(0, 1fr);
+  height: 100%;
+  min-height: 0;
+  display: grid;
+}
+
+.k-pulse[data-dist="fill"] > .k-pulse-dial, .k-pulse[data-dist="fill"] > .k-pulse-main {
+  align-self: center;
+}
+
+.k-pulse[data-dist="fill"] > .k-pulse-dist {
+  align-self: stretch;
+  min-height: 0;
+}
+
+.k-pulse[data-dist="fill"] .k-pulse-dist > .k-dist {
+  flex: 1 1 0;
+}
+
+.k-pulse[data-dist="fill"] .k-dist-plot {
+  min-height: 36px;
+}
+
 @container (max-width: 899px) {
   .k-pulse-main {
     flex-basis: calc(100% - 112px);
@@ -35630,6 +35701,10 @@ button.k-theme-open:focus-visible {
 
   .k-pulse-dist {
     margin-left: auto;
+  }
+
+  .k-pulse[data-dist="fill"] > .k-pulse-dist {
+    grid-area: 2 / 1 / auto / -1;
   }
 }
 
@@ -35639,7 +35714,7 @@ button.k-theme-open:focus-visible {
   }
 
   .k-pulse-counts {
-    gap: var(--space-3);
+    gap: 2px var(--space-3);
   }
 
   .k-pulse-count dd {
@@ -35653,6 +35728,10 @@ button.k-theme-open:focus-visible {
 
   .k-pulse-dist {
     width: 100%;
+  }
+
+  .k-pulse[data-dist="fill"] > .k-pulse-main {
+    grid-column: 1 / -1;
   }
 }
 
@@ -35972,6 +36051,10 @@ button.k-theme-open:focus-visible {
   text-overflow: ellipsis;
   white-space: nowrap;
   overflow: hidden;
+}
+
+.k-seals-rows {
+  display: contents;
 }
 
 .k-seals-row {
@@ -37993,6 +38076,10 @@ button.k-mink-card:focus-visible {
 .k-formula-rail {
   flex: 260px;
   min-width: 0;
+}
+
+.k-formula > .k-chart-frame {
+  flex: 100%;
 }
 
 .k-formula .k-lb-label {

@@ -60,6 +60,7 @@ import { LiveStatusBarDemo } from './live-readouts.tsx'
 import { STOCKS, STOCK_COLUMNS, STOCK_LAYOUT, type Stock } from './screener-data.tsx'
 import { ActionLog, Row, SAMPLE_MARK_SRC, demoSymbolActions } from './parts.tsx'
 import { NewsFeedServerDemo, NewsFeedSidebarDemo, NewsFeedTenThousandDemo } from './news-feed-server.tsx'
+import { NewsFeedChipsWorstCase } from './news-feed-worst.tsx'
 import { WatchlistOrderDemo } from './watchlist-order.tsx'
 import { DataGridSelectionDemo, DataGridSelectionWorstCase } from './data-grid-selection.tsx'
 
@@ -1352,6 +1353,12 @@ export function NewsFeedDemo() {
           symbolStyle="chips"
         />
       </div>
+      <p className="gal-note">
+        最坏情况（#455）：420px 窄容器、60 条（超过 50 条虚拟滚动）、A 股约定涨红跌绿；涨跌幅有正、负、零、四舍五入成
+        0.00%、停牌缺值「—」、不给、主板 ±10% 与创业板 ±20% 涨跌停，名字带 *ST
+        与超长中文简称。一排放不下两枚胶囊时胶囊折行，行高照算、不压到下一行。
+      </p>
+      <NewsFeedChipsWorstCase labels={NEWS_LABELS} now={NEWS_NOW} />
     </div>
   )
 }

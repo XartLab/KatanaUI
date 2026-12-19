@@ -11,6 +11,10 @@ export default defineConfig({
   optimizeDeps: { include: ['budoux'] },
   test: {
     include: ['memleak/**/*.memleak.test.tsx'],
+    // CI 上另写一份 JUnit（test-results/ 已被 .gitignore），自建机的 ci-pool 靠它认出每条测试的红绿与偶发失败；文件名按套件区分。
+    reporters: process.env.CI
+      ? ['default', ['junit', { outputFile: 'test-results/junit-react-memleak.xml' }]]
+      : ['default'],
     css: true,
     maxWorkers: 1,
     fileParallelism: false,

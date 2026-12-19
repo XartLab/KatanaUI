@@ -30,6 +30,7 @@ import {
   type StrategyAction,
   type StrategyStatus,
 } from './system-monitor-model.ts'
+import { ariaNumber } from '../../lib/aria-number.ts'
 
 // 交易系统监控（#36）：一眼看出系统是否正常。四块：顶上连接状态条（每个连接 / 交易所 API / 行情源 / 引擎一盏 StatusLED + 名称 + 延迟 + 最后心跳，异常的排前面）；
 // 策略实例表；延迟与错误率小图（MetricCard variant="tile"）；事件流（按严重程度着色，可按类别与严重程度筛）。急停放面板头，按住确认（HoldToConfirm）。
@@ -358,7 +359,7 @@ function StrategyRow({
               aria-label={labels.columns.quota}
               aria-valuemin={0}
               aria-valuemax={100}
-              aria-valuenow={Math.round(meterShare(s.quota, 1) * 100)}
+              aria-valuenow={ariaNumber(Math.round(meterShare(s.quota, 1) * 100))}
               aria-valuetext={labels.quotaUsed(Math.round(s.quota * 100))}
             >
               <span style={{ width: `${meterShare(s.quota, 1) * 100}%` }} />

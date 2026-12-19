@@ -16,6 +16,7 @@ import { ChartState } from '../../lib/chart/chart-kit/chart-state.tsx'
 import { chartStatus, type ChartStatusProps } from '../../lib/chart/chart-kit/chart-status.ts'
 import { spanVar } from '../../lib/fill.ts'
 import { depthHeights, signedSpan } from './flow-gauges-model.ts'
+import { ariaNumber } from '../../lib/aria-number.ts'
 
 /** 零轴居中的两个量：Market Pressure 与 Price Change，−100…+100。 */
 export type FlowSignedGauge = {
@@ -98,9 +99,9 @@ function Signed({ gauge, naText, estimateText }: { gauge: FlowSignedGauge; naTex
         className="k-flow-zero"
         role={span ? 'meter' : 'img'}
         aria-label={span ? gauge.title : `${gauge.title} ${naText}`}
-        aria-valuemin={span ? -100 : undefined}
-        aria-valuemax={span ? 100 : undefined}
-        aria-valuenow={span ? (gauge.value as number) : undefined}
+        aria-valuemin={ariaNumber(span ? -100 : undefined)}
+        aria-valuemax={ariaNumber(span ? 100 : undefined)}
+        aria-valuenow={ariaNumber(span ? (gauge.value as number) : undefined)}
         aria-valuetext={span ? gauge.valueText : undefined}
       >
         {span && (

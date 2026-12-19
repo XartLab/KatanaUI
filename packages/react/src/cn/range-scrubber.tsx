@@ -17,6 +17,7 @@ import {
   shiftRange,
   type ScrubPoint,
 } from './range-scrubber-model.ts'
+import { ariaNumber } from '../lib/aria-number.ts'
 
 // 区间时间轴（KatanaUI #11 第 6 项）：一条 09:30–15:00 的交易时段轴（午休不占宽度，中间一条竖虚线是 11:30/13:00），在上面拖出一个时段，调用方拿这个时段去算板块与个股的区间涨幅、净额、强度并排序。
 // 功能参照开盘啦「区间统计」（App Store 介绍与官网教程 kaipanla.com/article/42660、42661，2026-11-15 读：可拖动时间轴选区间、切换强度 / 涨幅 / 净额），
@@ -263,9 +264,9 @@ export function RangeScrubber({
               tabIndex={0}
               aria-label={labels[thumb]}
               aria-orientation="horizontal"
-              aria-valuemin={thumb === 'low' ? 0 : range[0]}
-              aria-valuemax={thumb === 'low' ? range[1] : top}
-              aria-valuenow={at}
+              aria-valuemin={ariaNumber(thumb === 'low' ? 0 : range[0])}
+              aria-valuemax={ariaNumber(thumb === 'low' ? range[1] : top)}
+              aria-valuenow={ariaNumber(at)}
               aria-valuetext={scrubClock(at, thumb)}
               style={{ left: pos(at) }}
               onKeyDown={onKey(thumb)}

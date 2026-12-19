@@ -20,14 +20,23 @@ test('逐股封板 · 午休两端重合，开过用虚线，炸板只有点', a
   await expect(rows.nth(2).locator('.k-seals-solid,.k-seals-gap')).toHaveCount(0)
   await expect(rows.nth(4)).toContainText('缺数据')
   await expect(rows.nth(4).locator('.k-seals-first')).toHaveCount(0)
+  // 整张图只占一个 Tab 站：↓ 走到下一行，Tab 直接离开时间轴。
+  await expect(rows.and(page.locator('[tabindex="0"]'))).toHaveCount(1)
   await rows.first().focus()
-  await page.keyboard.press('Tab')
+  await page.keyboard.press('ArrowDown')
+  await expect(rows.nth(1)).toBeFocused()
   await expect(
     page
       .getByText(/开板 2 次 · 封单额/)
       .filter({ visible: true })
       .first(),
   ).toBeVisible()
+  await page.keyboard.press('End')
+  await expect(rows.nth(4)).toBeFocused()
+  await page.keyboard.press('Tab')
+  await expect(page.getByTestId('seal-chart').locator('[data-slot="seal-row"]:focus')).toHaveCount(0)
+  await page.keyboard.press('Shift+Tab')
+  await expect(rows.nth(4)).toBeFocused()
 })
 
 test('题材卡 · 悬停和键盘查看，保留成员选择', async ({ page }) => {
@@ -53,6 +62,23 @@ test('题材卡 · 悬停和键盘查看，保留成员选择', async ({ page })
   await expect(
     page.locator('[data-slot="theme-member-detail"]').filter({ hasText: '停牌，暂无封板数据' }),
   ).toBeVisible()
+  // 无点击操作的成员行整块只占一个 Tab 站：↓ / Home 走行，Tab 再进来落在上次聚焦的那行。
+  const second = page.locator('[data-code="000098"] .k-theme-row')
+  await expect(second).toHaveAttribute('tabindex', '-1')
+  await page.keyboard.press('ArrowDown')
+  await expect(second).toBeFocused()
+  await expect(second).toHaveAttribute('tabindex', '0')
+  await expect(plain).toHaveAttribute('tabindex', '-1')
+  await page.keyboard.press('Home')
+  await expect(plain).toBeFocused()
+  await page.keyboard.press('End')
+  await expect(second).toBeFocused()
+  await page.keyboard.press('Shift+Tab')
+  await expect(second).not.toBeFocused()
+  await page.keyboard.press('Tab')
+  await expect(second).toBeFocused()
+  // 带 onSelectMember 的成员行仍是按钮，各自一个 Tab 站。
+  await expect(cards.locator('[data-slot="theme-card"] li button[tabindex="-1"]')).toHaveCount(0)
 })
 
 test('预测成交 · 拖动锁定、回最新、键盘缺值与昨日基准', async ({ page }) => {

@@ -101,6 +101,7 @@ export function Pagination({ page, totalPages, onPageChange, siblings = 1, label
                 {item === page ? (
                   <motion.span
                     layoutId={layoutId}
+                    layoutDependency={page} // 只在换页时滑；父级改宽、挪位的重渲染直接落位（#503）
                     transition={snappy}
                     className="absolute inset-0 rounded-[var(--radius-control)] border border-(color:--k-selectable-borderColor-selected) bg-(--k-selectable-subtle-background-selected)"
                   />

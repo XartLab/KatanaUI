@@ -30,7 +30,9 @@
 }
 .k-pulse-counts {
   display: flex;
-  gap: var(--space-5);
+  /* 五个大数一行放不下（210px 的格子）时整项折到下一行，不叠成「2,0632,473」、不把「平盘」挤成一字一行（#512 break-ui；KATANAview #2872 原先在应用里盖）。 */
+  flex-wrap: wrap;
+  gap: 2px var(--space-5);
   margin: 0;
 }
 .k-pulse-count {
@@ -131,6 +133,33 @@
   margin: 0;
   color: var(--ink-300);
 }
+/* 分布柱柱区填满（#512，distHeight='fill'）：全景条要有确定的高（height: 100% 跟着格子走）。换成网格排，三块的位置与宽窄跟上面的流式排一样，
+   只是分布柱那一格吃掉剩余的高：宽时三块一行、这一行拉满全高；窄于 900px 分布柱在第二行，第二行 1fr。柱区最矮 36px（家数一行 16px 加 20px 柱，
+   再矮柱子之间分不出高低，KATANAview #2872 实测）；外框再矮由 DistributionBars 的高度档让位。 */
+.k-pulse[data-dist='fill'] {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  /* 第一行（表盘与大数）按内容高；只有一行时（宽）它被拉满全高，分布柱掉到第二行时（窄）第二行吃掉剩余。 */
+  grid-template-rows: auto;
+  grid-auto-rows: minmax(0, 1fr);
+  box-sizing: border-box;
+  height: 100%;
+  min-height: 0;
+}
+.k-pulse[data-dist='fill'] > .k-pulse-dial,
+.k-pulse[data-dist='fill'] > .k-pulse-main {
+  align-self: center;
+}
+.k-pulse[data-dist='fill'] > .k-pulse-dist {
+  align-self: stretch;
+  min-height: 0;
+}
+.k-pulse[data-dist='fill'] .k-pulse-dist > .k-dist {
+  flex: 1 1 0;
+}
+.k-pulse[data-dist='fill'] .k-dist-plot {
+  min-height: 36px;
+}
 /* 容器窄于 900px：分布柱掉到第二行最右，不再挤压大数；窄于 520px：表盘收起，五个大数占满一行。 */
 @container (max-width: 899px) {
   .k-pulse-main {
@@ -139,13 +168,17 @@
   .k-pulse-dist {
     margin-left: auto;
   }
+  .k-pulse[data-dist='fill'] > .k-pulse-dist {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
 }
 @container (max-width: 519px) {
   .k-pulse-dial {
     display: none;
   }
   .k-pulse-counts {
-    gap: var(--space-3);
+    gap: 2px var(--space-3);
   }
   .k-pulse-count dd {
     font-size: 20px;
@@ -156,6 +189,9 @@
   }
   .k-pulse-dist {
     width: 100%;
+  }
+  .k-pulse[data-dist='fill'] > .k-pulse-main {
+    grid-column: 1 / -1;
   }
 }
 /* 大数下的昨日对照（#433，previous）：caption 一行，昨日的数与带号变化量，都用次要字色（家数的增减不上涨跌色）。 */

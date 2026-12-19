@@ -9,6 +9,9 @@
 
 ### Added
 
+- **`LimitUpSealChart` 与 `FormulaPanel` 有加载与出错状态。** 新可选 `loading`、`loadingText`、`error`（同 `LimitLadder`、`KpiChart` 的图表契约）：200ms 后出加载标记、根上 `aria-busy`；出错盖住加载与空，可给原始错误与重试。封板图的标题照留。
+- **窄格子里的涨跌分布（#512）。** `DistributionBars` 柱顶家数按实测列宽自动分三档：放得下照旧一行；放不下但隔一列放得下就奇偶档错开上下两行（家数那一行 16 → 32px：`height` 是数时件整体高出 16px、柱满高不减，只在列宽跨过阈值时变；`height="fill"` 时从柱区里扣，扣完柱满高不到 36px 就不写家数），取不到与 0 的档贴基线；再窄柱顶不写，每列悬停与读屏写「档名 家数」，汇总行照旧。210px、11 档的格子里不再挤成「130200」。`MarketPulse` 加 `distHeight`（`number | 'fill'`，默认 52 不变）：`'fill'` 时分布柱吃掉全景条留给它的高（全景条要有确定的高），最矮 36px；五个大数放不下一行时整项折行。KATANAview 里盖 `.k-dist-plot { height: auto !important }` 与 `--k-dist-h` 的覆盖可以删掉，改传 `distHeight="fill"`。不用改调用。
+
 - **A 股选股。** `MiniKline` 与 `MiniKCardGrid` 共用 MA5/10/20、成交量柱和命中日标记。`FormulaPanel` 支持按组和名称搜索，`FormulaConditions` 可单独展示实际值、比较符、阈值和通过、失败、缺数三种结果。
 - **A 股复盘。** `LimitUpSealChart` 逐股展示折叠午休的封板时段。`ThemeCard` 可传首板与炸板家数，悬停或聚焦成员可读详情。`TurnoverForecast` 可传 `series` 拖动回看预测与昨日基准，省略时沿用原外推算法。
 - **梯队与跌停状态。** `LimitLadder` 的 `history.firstBoard` 传首板家数，`history.completeness` 传 0–1 比例。`direction="down"` 配 `DownLadderLabels` 展示连跌层级和 `ladderDownSummary` 汇总。`LimitStatus` 支持连续跌停、翘板和止跌。
@@ -33,11 +36,18 @@
 
 ### Changed
 
+- **封板行、题材成员行、公式趋势线读屏能读了。** `LimitUpSealChart` 的行是列表项，读屏名「简称 · 状态」；`ThemeCard` 不可点的成员行读屏名「简称 · 时间」；`FormulaPanel` 的命中数趋势线只念区间，不再逐个念三十个历史值。调用方不用改。
+- **封板时间轴与题材成员只占一个 Tab 站。** `LimitUpSealChart` 的行、`ThemeCard` 不可点的成员行改成方向键走行（↑ ↓、Home / End），Tab 直接离开；以前每一行一个 Tab 站，八十只涨停就要按八十次。调用方不用改。
 - **`MarketPulse` 的表盘画三段。** 原来只画上涨一段，现在上涨、平盘、下跌铺满半圆（就是 `BreadthDial`），中间照旧写上涨占比；读屏名多了三个家数（`PulseLabels` 新加可选的 `breadthAria`，不给用 `shareAria`）。不用改调用。
 - **`DataGrid` 的 `auctionStep` 列与 `AuctionStepSpark` 按像素采样逐笔数据。** 两百个点的竞价在 64px 里不再挤成一团：每个像素留首、最低、最高、末四个点，起点、终点与极值都在。不用改调用。
 
 ### Fixed
 
+- **选中块不再在尺寸变化时乱飞（#503）。** `ToggleGroup`（`size="sm"`）、`Pagination`、`FloatingNavbar`、`ThemeSelector`、`AiArtifact`、`PixelBrushCanvas` 的选中底块只在换选中项时滑动；改视口、容器换宽或父级重渲染时直接贴在选中项上，不再出现「选中项黑字没底色、底色在别处滑」的一段。不用改调用。
+- 滑块、刻度尺、数字输入、进度与读数类件的 `aria-valuenow` / `aria-valuemin` / `aria-valuemax` 一律写十进制：极小的浮点残差写 0、≥1e21 的数全写出来，不再出 `1e-17`、`1e+21` 这类科学计数法；传入 NaN、Infinity 时不写这个属性，不再写成 `NaN`。axe 不再报 aria-valid-attr-value。不用改调用。
+- `LimitUpWaterfall` 与 `limitUpWaterfall` 的在板家数不再超过票数（#465）。同一只票在同一分钟里炸板又回封，或封了又炸再封，现在按分钟末的状态只计一次：分钟末仍在板的不升不落、不出柱，封了又炸的计一封一炸。不用改调用。
+- **`TurnoverForecast` / `turnoverForecast` 不传 `time` 时又能出预测。** 上一处修复让开盘头几分钟不出预测时，把「没给时刻」也一并当成了空预测（`{ today: 200, yesterdaySameTime: 100, yesterdayTotal: 1000 }` 写成「—」）；现在没给时刻、昨日同一时刻与昨日全天有效就照旧按同时刻比法出数（上例 2000），`minElapsed` 只在给了时刻时才判，开盘头几分钟要由你在不传时刻时自己挡。没有昨日数又没有时刻仍写「—」。不用改调用。
+- **`NewsFeed` 胶囊带涨跌幅、超过 50 条虚拟滚动时，行不再被裁或压到下一行。** 预先算的行高跟实际画出来的一致：涨跌幅改用比例数字（原先的等宽数字比算的宽几 px，标题刚好卡边时少算一行）；容器窄到一排放不下胶囊时按胶囊折行算高。胶囊里的涨跌幅数字宽度会有一两 px 的变化，不用改调用。
 - `SeatTable` 修正同名机构的席位数与分类净额。跨榜复制同一条记录时请给两份记录传相同的 `Seat.id`，省略时只合并同一对象。
 - `DataGrid` 从卡片切回表格后会随容器宽度收放列，卡片排序菜单也遵守 `sortRemovable={false}`。
 

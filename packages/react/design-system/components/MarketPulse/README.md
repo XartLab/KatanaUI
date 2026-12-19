@@ -18,6 +18,7 @@
 | `basis` | `ReactNode` | — | A caller-written note after the yesterday readings (the basis date, for example). |
 | `previous` | `Partial<MarketPulseCounts>` | — | Yesterday's five counts at the same moment (the caller decides the basis, e.g. |
 | `distribution` | `Pick<DistributionBarsProps, 'bins' \| 'totals' \| 'formatCount' \| 'empty'>` | — | The change distribution on the right; leave it out to draw none. |
+| `distHeight` | `number \| 'fill'` | `52` | Height of the distribution's bar area in px (the same as DistributionBars' height); 52 by default. |
 | `labels` | `PulseLabels` | `cnLabelsZh.pulse` | Text pack; the Simplified Chinese default is used when omitted. |
 | `className` | `string` | — | Extra class names. |
 
@@ -85,6 +86,8 @@ export function MarketPulseUsage() {
 - 读数取不到：写「—」，悬停写 reason（没给就写默认文案里的说明），不写 0。
 - 主力净流入带正负号，涨色 / 跌色跟 data-updown。
 - 给了 distribution 才在最右画分布柱；不给就不画。
+- distHeight（#512）：分布柱柱区高，默认 52；"fill" 时柱区填满全景条留给它的高（全景条要有确定的高），最矮 36px，再矮按图表高度档让位。
+- 窄格子（210px）：五个大数整项折行；分布柱柱顶家数按列宽一行、错开两行或不写（见 DistributionBars）。
 
 ## Don't
 

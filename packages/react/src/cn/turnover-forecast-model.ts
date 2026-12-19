@@ -91,11 +91,15 @@ export function turnoverForecast(input: TurnoverForecastInput): TurnoverForecast
   if (progress === 0) return { ...none, ratio, diff }
   if (progress === 1) return { forecast: today, ratio, diff, method: 'closed', progress }
   // 开盘头几分钟成交太少，两种算法都会把噪声放大：不到 minElapsed 分钟一律不出预测。
-  if (progress === null || progress * DAY_MINUTES < minElapsed) return { ...none, ratio, diff }
+  // 门槛只在知道时刻时能判。不给时刻（progress 为 null）时照 `time` 的约定退回同时刻比法，
+  // 不判门槛：调用方没给时刻，开盘头几分钟由它自己挡（#455，#452 把这条路误挡成了空预测）。
+  if (progress !== null && progress * DAY_MINUTES < minElapsed) return { ...none, ratio, diff }
   if (ratio !== null && positive(yesterdayTotal)) {
     // 昨日同一时刻比全天还大是数据错了：不外推。
     if (yesterdaySameTime! > yesterdayTotal) return { ...none, ratio, diff }
     return { forecast: yesterdayTotal * ratio, ratio, diff, method: 'sameTime', progress }
   }
+  // 时间比法要用进度，没有时刻算不出。
+  if (progress === null) return { ...none, ratio, diff }
   return { forecast: today / progress, ratio, diff, method: 'elapsed', progress }
 }

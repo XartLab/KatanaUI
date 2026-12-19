@@ -20,6 +20,8 @@ const TARGET_ROOT = '~/src/katana/ui'
  * 有页的件，说明读页数据（gallery/registry.ts 的 PAGES.summary），这里不写第二份。
  */
 const INTERNAL = {
+  'aria-number':
+    'aria-valuenow / min / max 写十进制（#506）：浮点残差写 0、大数展开、最多 10 位小数与 15 位有效数字，NaN 与 ±Infinity 不写属性；滑条、数字框、刷选条、量表等件共用，源码扫描测试守着只经它输出。',
   room: '占位模型（kubai 028，#319）：一个位置要放得下它会切到的每种状态，宽高取各状态的最大值（reserve）；页签选中加粗不变宽、滚动区留滚动条位置都按它算，配 fast-check 性质测试。',
   'stable-weight':
     '选中变粗不变宽（kubai 028）：文字外包一层，伪元素复写一份不可见的粗体字撑宽，页签切换时不推开旁边的项；读屏与 textContent 不变。',
@@ -194,6 +196,8 @@ const INTERNAL = {
   'slot-name': '把 UI SDK 部件自带的 data-slot 写回我们原来的名字（样式与调用方的选择器认它）。',
   'legacy-attrs':
     '把迁移前（Radix 时代）的 data-slot、data-state 与几个属性写回 UI SDK 部件（样式、测试与调用方的选择器认它们）。',
+  'roving-rows':
+    '只读行列表整块只占一个 Tab 站（roving tabindex）：当前行 tabIndex=0，↑ ↓ 走行，Home / End 到头尾、不环绕，上次聚焦的行是下次 Tab 进来的落脚处；题材成员与封板时间轴用。',
   'roving-keys': '方向键、Home / End 在一组部件里走：跳过禁用项、两头回绕（UI SDK 的部件默认不跳过禁用项）。',
   'matrix-orb-model': 'MatrixOrb 的纯数学：某状态下圆盘上一点在某一时刻的亮度。',
   'step-player-model': 'StepPlayer 的纯逻辑：一步放完后是前进、循环还是结束。',

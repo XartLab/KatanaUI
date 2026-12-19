@@ -2,7 +2,7 @@
 import { AUCTION_CANCEL_CUTOFF, AUCTION_FROM, AUCTION_TO, AuctionBarLabels, AuctionPoint, AuctionStepLabels, AuctionStepPoint, AuctionSummary, AuctionTierLabels, BOARD_LIMIT_PERCENT, BoardKind, BoardMarkLabels, BreadthDialLabels, CN_AXIS_MINUTES, CN_LATE_FROM, CN_SESSIONS, CnAmountSize, CnAmountUnits, CnLabels, CnPhase, CnSessionKey, FlowRaceLabels, FormulaPanelLabels, LIMIT_STATUS_ORDER, LimitStatusKey, LimitStatusLabels, LimitStatusValue, LimitUpSealChartLabels, LimitUpWaterfallLabels, MiniKCardLabels, MoveFeedLabels, PulseLabels, RangeScrubberLabels, SEAT_TAG_KINDS, Seat, SeatSide, SeatTableLabels, SeatTag, SeatTagKind, SeatTagTable, SentimentLabels, SessionLabels, StreakLabels, StreakValue, ThemeCardLabels, ThresholdGapLabels, ThresholdGapState, TimelineLabels, TradingDatePickerLabels, TurnoverForecastLabels, VolumeBar, amountTone, auctionSteps, auctionSummary, auctionX, boardKindOf, cnAxisPosition, cnLabelsZh, cnPhaseOf, cnTradingMinutesBetween, formatClock, formatCnAmount, limitStatusText, limitStatusTone, normalizeLimitStatus, normalizeStreak, parseClock, priceDomain, rankSeats, sampleSteps, seatKindNet, seatNet, seatTagKinds, seatTagOf, seatTotal, stepPath, streakLevel, streakSortKey, streakText, thresholdGap, thresholdState, volumeBars } from "./_shared/format.js";
 import { ReactNode } from "react";
 import { DistributionBarsProps } from "./_shared/distribution-bars.js";
-import { ChartStatusProps } from "./_shared/series-geometry.js";
+import { ChartErrorInfo, ChartStatusProps } from "./_shared/series-geometry.js";
 import { RegimeSegment, RegimeState } from "./_shared/regime-strip-model.js";
 import { CalendarEventProps } from "./_shared/calendar-events.js";
 /** 一个读数：数，或取不到（null / undefined），或带原因的数。 */
@@ -75,7 +75,10 @@ type ThemeMember = {
   code: string;
   /** Stock display name. */
   name: string;
-  /** First seal time in HH:mm or HH:mm:ss format. */
+  /**
+   * First seal time in HH:mm or HH:mm:ss; pass null when unknown and the row shows a dash.
+   * 涨停（首次封板）时刻，「09:36」；取不到传 null，行上写「—」。
+   */
   time?: string | null;
   /** Last seal time, if known. */
   lastSeal?: string | null;
@@ -307,6 +310,13 @@ type MarketPulseProps = {
    */
   distribution?: Pick<DistributionBarsProps, 'bins' | 'totals' | 'formatCount' | 'empty'>;
   /**
+   * Height of the distribution's bar area in px (the same as DistributionBars' height); 52 by default. 'fill' lets the bars take the height
+   * MarketPulse leaves them (give MarketPulse a definite height), never under 36px; shorter than that, the chart drops parts by its height tier.
+   * 涨跌分布的柱区高（px，与 DistributionBars 的 height 同义）；默认 52。'fill' 让柱区填满 MarketPulse 留给它的高（MarketPulse 要有确定的高），
+   * 最矮 36px；外框再矮按图表契约的高度档让位（< 160 不画汇总行，< 50 只画柱）。
+   */
+  distHeight?: number | 'fill';
+  /**
    * Text pack; the Simplified Chinese default is used when omitted.
    * 文案；不传用简体中文默认。
    */
@@ -318,7 +328,7 @@ type MarketPulseProps = {
 export declare function pulseShare(counts: MarketPulseCounts): number | null;
 /** 半圆表盘的弧：从左端到占比对应的点，占比 0 到 1。纯函数。 */
 export declare function dialArc(share: number): string;
-export declare function MarketPulse({ counts, readings, share, basis, previous, distribution, labels, className }: MarketPulseProps): import("react").JSX.Element;
+export declare function MarketPulse({ counts, readings, share, basis, previous, distribution, distHeight, labels, className }: MarketPulseProps): import("react").JSX.Element;
 type BreadthKey = 'rising' | 'flat' | 'falling';
 /** 上涨、平盘、下跌家数；各自是数或 { value, reason }。 */
 type BreadthCounts = Record<BreadthKey, CnValue>;
@@ -478,10 +488,19 @@ type LimitUpSealChartProps = {
   now?: string;
   /** Text pack. Defaults to Simplified Chinese. */
   labels?: LimitUpSealChartLabels;
+  /**
+   * Loading: the body shows a loading marker after 200ms (chart contract); the root gets aria-busy.
+   * 加载中：主体换成 160px 的框，200ms 后出加载标记（图表契约「三种状态」）。
+   */
+  loading?: boolean;
+  /** Text next to the loading marker. 加载标记旁的字。 */
+  loadingText?: string;
+  /** Error: wins over loading and empty; title, description, raw error and retry. 出错：盖住加载与空。 */
+  error?: ChartErrorInfo;
   /** Extra class names. */
   className?: string;
 };
-export declare function LimitUpSealChart({ rows, now, labels, className }: LimitUpSealChartProps): import("react").JSX.Element;
+export declare function LimitUpSealChart({ rows, now, labels, loading, loadingText, error, className }: LimitUpSealChartProps): import("react").JSX.Element;
 type ForecastMethod = 'sameTime' | 'elapsed' | 'closed';
 type TurnoverForecastInput = {
   /**
@@ -1253,6 +1272,15 @@ type FormulaPanelProps = {
   onValueChange: (id: string) => void;
   /** Panel and condition labels, in Simplified Chinese by default. */
   labels?: FormulaPanelLabels;
+  /**
+   * Loading: the body shows a loading marker after 200ms (chart contract); the root gets aria-busy.
+   * 加载中：主体换成 160px 的框，200ms 后出加载标记（图表契约「三种状态」）。
+   */
+  loading?: boolean;
+  /** Text next to the loading marker. 加载标记旁的字。 */
+  loadingText?: string;
+  /** Error: wins over loading and empty; title, description, raw error and retry. 出错：盖住加载与空。 */
+  error?: ChartErrorInfo;
   /** Extra class names. */
   className?: string;
 };
@@ -1263,7 +1291,7 @@ type FormulaConditionsProps = {
   labels?: FormulaPanelLabels;
 };
 export declare function FormulaConditions({ conditions, labels }: FormulaConditionsProps): import("react").JSX.Element;
-export declare function FormulaPanel({ items, value, onValueChange, labels, className }: FormulaPanelProps): import("react").JSX.Element;
+export declare function FormulaPanel({ items, value, onValueChange, labels, loading, loadingText, error, className }: FormulaPanelProps): import("react").JSX.Element;
 /** 异动类型的色调：涨 / 跌 / 量 / 板。涨跌跟 data-updown，量是中性强调，板是警示色。 */
 type MoveTone = 'up' | 'down' | 'volume' | 'board';
 /** 随包认识的异动类型与它们的色调；类型名（key）是稳定标识，写什么字由 labels.types 给。调用方也可以传自己的类型表。 */

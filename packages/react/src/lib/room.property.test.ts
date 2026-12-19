@@ -3,7 +3,7 @@
 // 期望值用 Intl.NumberFormat 的实际输出量，不经被测函数。用例数默认每条 300，FC_RUNS 覆盖；FC_SEED 复现失败。
 import fc from 'fast-check'
 import { describe, expect, it } from 'vite-plus/test'
-import { digitRoom, reserve } from './room.ts'
+import { digitRoom, labelsFit, reserve } from './room.ts'
 
 const RUNS = Number(process.env.FC_RUNS ?? 300)
 const SEED = process.env.FC_SEED === undefined ? undefined : Number(process.env.FC_SEED)
@@ -115,5 +115,71 @@ describe('占位模型：性质（fast-check）', () => {
   it('Intl 收不下的小数位数返回 0，不抛错', () => {
     expect(digitRoom(0, 1, { decimals: 101 })).toBe(0)
     expect(digitRoom(0, 1, { decimals: 1.5 })).toBe(0)
+  })
+
+  // labelsFit（#512）：等分列顶上的标签放不放得下。
+  const fitArb = fc.record({
+    width: fc.double({ min: 20, max: 1200, noNaN: true }),
+    columns: fc.integer({ min: 1, max: 15 }),
+    label: fc.double({ min: 1, max: 80, noNaN: true }),
+  })
+  const gap = 4
+  const space = 2
+
+  it('labelsFit 随外框单调：放得下的宽度再加宽也放得下（一行、两行都是）', () => {
+    fc.assert(
+      fc.property(fitArb, fc.double({ min: 0, max: 400, noNaN: true }), ({ width, columns, label }, extra) => {
+        for (const rows of [1, 2] as const) {
+          if (labelsFit({ width, columns, gap, label, rows, space })) {
+            expect(labelsFit({ width: width + extra, columns, gap, label, rows, space })).toBe(true)
+          }
+        }
+      }),
+      params,
+    )
+  })
+
+  it('labelsFit 一行放得下，错开两行也放得下（换档只会一路往窄走）', () => {
+    fc.assert(
+      fc.property(fitArb, ({ width, columns, label }) => {
+        if (columns >= 2 && labelsFit({ width, columns, gap, label, rows: 1, space })) {
+          expect(labelsFit({ width, columns, gap, label, rows: 2, space })).toBe(true)
+        }
+      }),
+      params,
+    )
+  })
+
+  it('labelsFit 说两行放得下时，按样式的排法摆出来，同一行任意两个标签都不叠、不出外框', () => {
+    fc.assert(
+      fc.property(fitArb, ({ width, columns, label }) => {
+        if (!labelsFit({ width, columns, gap, label, rows: 2, space })) return
+        // 独立摆一遍：第一列左对齐、最后一列右对齐、中间居中（与 .k-dist 的 data-edge 规则一致），不经被测函数的算术。
+        const column = (width - gap * (columns - 1)) / columns
+        const boxes = Array.from({ length: columns }, (_, index) => {
+          const start = index * (column + gap)
+          if (columns > 1 && index === 0) return [start, start + label]
+          if (columns > 1 && index === columns - 1) return [start + column - label, start + column]
+          return [start + column / 2 - label / 2, start + column / 2 + label / 2]
+        })
+        for (let a = 0; a < columns; a += 1) {
+          if (columns > 1) {
+            expect(boxes[a]![0]).toBeGreaterThanOrEqual(-1e-9)
+            expect(boxes[a]![1]).toBeLessThanOrEqual(width + 1e-9)
+          }
+          for (let b = a + 2; b < columns; b += 2) {
+            expect(boxes[a]![1] + space).toBeLessThanOrEqual(boxes[b]![0] + 1e-9)
+          }
+        }
+      }),
+      params,
+    )
+  })
+
+  it('labelsFit 的几个边界：列宽不是正数、标签比外框宽都放不下', () => {
+    expect(labelsFit({ width: 40, columns: 11, gap, label: 5, rows: 1, space })).toBe(false)
+    expect(labelsFit({ width: 0, columns: 3, gap, label: 5, rows: 1, space })).toBe(false)
+    expect(labelsFit({ width: 30, columns: 2, gap, label: 31, rows: 2, space })).toBe(false)
+    expect(labelsFit({ width: 300, columns: 11, gap, label: 25.6, rows: 1, space })).toBe(true)
   })
 })

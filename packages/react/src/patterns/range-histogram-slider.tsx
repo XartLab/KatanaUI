@@ -6,6 +6,7 @@
 import { useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
 import { seqColor } from '../lib/chart/chart-kit/series-colors.ts'
 import { moveThumb, nearestThumb, ratioOf, snapValue, stepValue, valueAt, type Thumb } from './range-histogram-model.ts'
+import { ariaNumber } from '../lib/aria-number.ts'
 
 // 箱的高度越高颜色越亮（数据浓度档 --k-heat-1..5，dataviz §2；seq 橙不给数据用，#50）：取 lib/chart 的 seqColor（0..4 档）。
 const SEQ_TOP = 4
@@ -157,9 +158,9 @@ export function RangeHistogramSlider({
               tabIndex={0}
               aria-label={labels[thumb]}
               aria-orientation="horizontal"
-              aria-valuemin={thumb === 'low' ? min : range[0]}
-              aria-valuemax={thumb === 'low' ? range[1] : max}
-              aria-valuenow={current}
+              aria-valuemin={ariaNumber(thumb === 'low' ? min : range[0])}
+              aria-valuemax={ariaNumber(thumb === 'low' ? range[1] : max)}
+              aria-valuenow={ariaNumber(current)}
               aria-valuetext={formatValue(current)}
               style={{ left: `${(thumb === 'low' ? lowRatio : highRatio) * 100}%` }}
               onKeyDown={onKey(thumb)}

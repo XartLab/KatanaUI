@@ -15,6 +15,9 @@ rows 按传入顺序展示，now 为数据截止时刻，默认收盘。小于 5
 | `rows` * | `readonly LimitUpSealRow[]` | — | One entry per stock in display order, with first and last seal times. |
 | `now` | `string` | — | Cutoff time in HH:mm format. |
 | `labels` | `LimitUpSealChartLabels` | `cnLabelsZh.limitUpSealChart` | Text pack. |
+| `loading` | `boolean` | — | Loading: the body shows a loading marker after 200ms (chart contract); the root gets aria-busy. |
+| `loadingText` | `string` | — | Text next to the loading marker. |
+| `error` | `ChartErrorInfo` | — | Error: wins over loading and empty; title, description, raw error and retry. |
 | `className` | `string` | — | Extra class names. |
 
 ### LimitUpSealRow
@@ -23,7 +26,7 @@ code 唯一，name 为简称，status 取 sealed、broken 或 null。time 是首
 
 | 属性 | 类型 | 默认 | 说明 |
 | --- | --- | --- | --- |
-| `time` | `string \| null` | — | First seal time in HH:mm or HH:mm:ss format. |
+| `time` | `string \| null` | — | First seal time in HH:mm or HH:mm:ss; pass null when unknown and the row shows a dash. |
 | `code` * | `string` | — | Unique stock code. |
 | `name` * | `string` | — | Stock display name. |
 | `lastSeal` | `string \| null` | — | Last seal time, if known. |

@@ -8,6 +8,7 @@
 import { useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react'
 import { fillVar } from '../lib/fill.ts'
 import { cn } from '../lib/cn.ts'
+import { ariaNumber } from '../lib/aria-number.ts'
 
 const PAGE_STEPS = 10
 
@@ -117,9 +118,9 @@ export function Scrubber({
         role="slider"
         tabIndex={0}
         aria-label={label}
-        aria-valuemin={min}
-        aria-valuemax={max}
-        aria-valuenow={value}
+        aria-valuemin={ariaNumber(min)}
+        aria-valuemax={ariaNumber(max)}
+        aria-valuenow={ariaNumber(value)}
         aria-valuetext={format(value)}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}

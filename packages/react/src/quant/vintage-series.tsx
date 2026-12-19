@@ -24,6 +24,7 @@ import {
   vintageExtent,
   type VintageObservation,
 } from './vintage-series-model.ts'
+import { ariaNumber } from '../lib/aria-number.ts'
 
 // 按发布时间画的宏观序列（point-in-time，框架第十节：别把后来修订的数当成当时已知）。横轴是统计期，一条线是「当时已知值」
 // （默认每期的首次发布值；给 asOf 就是截至那一刻已知的最后一次发布），一条是「最新修订值」；每次发布画一个点，同一期的几个点之间连一条细竖线，
@@ -282,8 +283,8 @@ export function VintageSeries({
           role="slider"
           aria-label={labels.chart}
           aria-valuemin={0}
-          aria-valuemax={Math.max(0, count - 1)}
-          aria-valuenow={active ?? count - 1}
+          aria-valuemax={ariaNumber(Math.max(0, count - 1))}
+          aria-valuenow={ariaNumber(active ?? count - 1)}
           aria-valuetext={(() => {
             const row = rows[active ?? count - 1]!
             const step = knownSteps[active ?? count - 1]

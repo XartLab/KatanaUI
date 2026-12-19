@@ -10,6 +10,7 @@ import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type Poin
 import { cn } from '../lib/cn.ts'
 import { focusRing } from '../lib/focus.ts'
 import { carry } from '../lib/motion.ts'
+import { ariaNumber } from '../lib/aria-number.ts'
 
 // 一格的宽（像素）：3px 的刻度加 10px 的缝，来自 SmoothUI exposure-slider。
 const NOTCH_WIDTH = 13
@@ -176,9 +177,9 @@ export function ExposureSlider({
         role="slider"
         tabIndex={0}
         aria-label={label}
-        aria-valuemin={min}
-        aria-valuemax={max}
-        aria-valuenow={current}
+        aria-valuemin={ariaNumber(min)}
+        aria-valuemax={ariaNumber(max)}
+        aria-valuenow={ariaNumber(current)}
         aria-valuetext={format(current)}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}

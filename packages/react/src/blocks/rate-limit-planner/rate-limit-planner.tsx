@@ -27,6 +27,7 @@ import {
   type PlanStatus,
   type PlannedRun,
 } from './rate-limit-model.ts'
+import { ariaNumber } from '../../lib/aria-number.ts'
 
 /** Texts of RateLimitPlanner (the package ships no text). */
 export type RateLimitPlannerLabels = {
@@ -240,9 +241,9 @@ export function RateLimitPlanner({
                     role="slider"
                     tabIndex={0}
                     aria-label={run.name}
-                    aria-valuemin={earliest}
-                    aria-valuemax={Math.max(earliest, span - run.duration)}
-                    aria-valuenow={run.start}
+                    aria-valuemin={ariaNumber(earliest)}
+                    aria-valuemax={ariaNumber(Math.max(earliest, span - run.duration))}
+                    aria-valuenow={ariaNumber(run.start)}
                     aria-valuetext={labels.run(run, formatTime(run.start), formatTime(end), formatRate(run.rate))}
                     aria-disabled={locked || !editable ? true : undefined}
                     data-locked={locked ? '' : undefined}

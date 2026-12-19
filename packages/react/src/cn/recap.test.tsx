@@ -5,6 +5,7 @@ import { LimitUpSealChart, sealSpan, type LimitUpSealRow } from './limit-up-seal
 import { TurnoverForecast } from './turnover-forecast.tsx'
 import { ThemeCard } from './theme-card.tsx'
 import { cnLabelsZh } from './labels.ts'
+import { FormulaPanel } from './formula-panel.tsx'
 
 const row: LimitUpSealRow = { code: '1', name: '甲', time: '10:00', status: 'sealed', openCount: 2, lastSeal: '13:05' }
 
@@ -68,4 +69,31 @@ test('外部序列按时刻排序，同刻以最后一条为准，缺预测处�
   )
   expect(html).toContain('1.40万亿')
   expect(html).toMatch(/<path d="M[^"L]+M/)
+})
+
+test('封板时间轴与题材成员只占一个 Tab 站（roving），不是每行一个', () => {
+  const rows = ['1', '2', '3'].map((code) => ({ ...row, code }))
+  const seals = renderToStaticMarkup(<LimitUpSealChart rows={rows} />)
+  expect(seals.match(/tabindex="0"/g)).toHaveLength(1)
+  expect(seals.match(/tabindex="-1"/g)).toHaveLength(2)
+  const members = rows.map(({ code, name }) => ({ code, name }))
+  const card = renderToStaticMarkup(<ThemeCard theme={{ key: 'a', name: '甲', members }} />)
+  expect(card.match(/data-roving-row=""[^>]*tabindex="0"|tabindex="0"[^>]*data-roving-row=""/g)).toHaveLength(1)
+})
+
+test('封板图与公式面板有加载与出错状态：出错盖住加载，标题留着', () => {
+  const error = { title: '加载失败', detail: 'GET /x 502' }
+  const sealLoading = renderToStaticMarkup(<LimitUpSealChart rows={[row]} loading />)
+  expect(sealLoading).toContain('aria-busy="true"')
+  expect(sealLoading).not.toContain('data-slot="seal-row"')
+  expect(sealLoading).toContain(cnLabelsZh.limitUpSealChart.region)
+  const sealError = renderToStaticMarkup(<LimitUpSealChart rows={[row]} loading error={error} />)
+  expect(sealError).toContain('加载失败')
+  expect(sealError).not.toContain('data-slot="seal-row"')
+  const none = () => {}
+  const panel = renderToStaticMarkup(<FormulaPanel items={[]} value={null} onValueChange={none} error={error} />)
+  expect(panel).toContain('加载失败')
+  expect(panel).not.toContain('type="search"')
+  const busy = renderToStaticMarkup(<FormulaPanel items={[]} value={null} onValueChange={none} loading />)
+  expect(busy).toContain('aria-busy="true"')
 })

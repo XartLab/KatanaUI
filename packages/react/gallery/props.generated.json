@@ -29429,6 +29429,24 @@
           "description": "Panel and condition labels, in Simplified Chinese by default."
         },
         {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Loading: the body shows a loading marker after 200ms (chart contract); the root gets aria-busy."
+        },
+        {
+          "name": "loadingText",
+          "type": "string",
+          "required": false,
+          "description": "Text next to the loading marker."
+        },
+        {
+          "name": "error",
+          "type": "ChartErrorInfo",
+          "required": false,
+          "description": "Error: wins over loading and empty; title, description, raw error and retry."
+        },
+        {
           "name": "className",
           "type": "string",
           "required": false,
@@ -29559,6 +29577,24 @@
           "type": "FormulaPanelLabels",
           "required": false,
           "description": "Panel and condition labels, in Simplified Chinese by default."
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Loading: the body shows a loading marker after 200ms (chart contract); the root gets aria-busy."
+        },
+        {
+          "name": "loadingText",
+          "type": "string",
+          "required": false,
+          "description": "Text next to the loading marker."
+        },
+        {
+          "name": "error",
+          "type": "ChartErrorInfo",
+          "required": false,
+          "description": "Error: wins over loading and empty; title, description, raw error and retry."
         },
         {
           "name": "className",
@@ -37607,6 +37643,24 @@
           "description": "Text pack."
         },
         {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Loading: the body shows a loading marker after 200ms (chart contract); the root gets aria-busy."
+        },
+        {
+          "name": "loadingText",
+          "type": "string",
+          "required": false,
+          "description": "Text next to the loading marker."
+        },
+        {
+          "name": "error",
+          "type": "ChartErrorInfo",
+          "required": false,
+          "description": "Error: wins over loading and empty; title, description, raw error and retry."
+        },
+        {
           "name": "className",
           "type": "string",
           "required": false,
@@ -37691,6 +37745,24 @@
           "description": "Text pack."
         },
         {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Loading: the body shows a loading marker after 200ms (chart contract); the root gets aria-busy."
+        },
+        {
+          "name": "loadingText",
+          "type": "string",
+          "required": false,
+          "description": "Text next to the loading marker."
+        },
+        {
+          "name": "error",
+          "type": "ChartErrorInfo",
+          "required": false,
+          "description": "Error: wins over loading and empty; title, description, raw error and retry."
+        },
+        {
           "name": "className",
           "type": "string",
           "required": false,
@@ -37706,7 +37778,7 @@
           "name": "time",
           "type": "string | null",
           "required": false,
-          "description": "First seal time in HH:mm or HH:mm:ss format."
+          "description": "First seal time in HH:mm or HH:mm:ss; pass null when unknown and the row shows a dash."
         },
         {
           "name": "code",
@@ -40897,6 +40969,13 @@
           "description": "The change distribution on the right; leave it out to draw none."
         },
         {
+          "name": "distHeight",
+          "type": "number | 'fill'",
+          "required": false,
+          "default": "52",
+          "description": "Height of the distribution's bar area in px (the same as DistributionBars' height); 52 by default."
+        },
+        {
           "name": "labels",
           "type": "PulseLabels",
           "required": false,
@@ -40986,6 +41065,12 @@
           "type": "Pick<DistributionBarsProps, 'bins' | 'totals' | 'formatCount' | 'empty'>",
           "required": false,
           "description": "The change distribution on the right; leave it out to draw none."
+        },
+        {
+          "name": "distHeight",
+          "type": "number | 'fill'",
+          "required": false,
+          "description": "Height of the distribution's bar area in px (the same as DistributionBars' height); 52 by default."
         },
         {
           "name": "labels",
@@ -78181,7 +78266,7 @@
           "name": "time",
           "type": "string | null",
           "required": false,
-          "description": "First seal time in HH:mm or HH:mm:ss format."
+          "description": "First seal time in HH:mm or HH:mm:ss; pass null when unknown and the row shows a dash."
         },
         {
           "name": "lastSeal",

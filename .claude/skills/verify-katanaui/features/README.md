@@ -53,7 +53,9 @@
 | [Toast 弹出提示](toast.md) | 还没有流程（手走） | 视口 polite、warn / danger 单条 alert、弹出与叠放、带倒计时环与「撤销」的动作 toast |
 | [加载状态：Loading 最短停留与 Button 进行中](loading.md) | 还没有流程（手走） | 骨架出了至少留 500ms、500ms 内到的不出骨架；按钮 300ms 后出转圈、至少留 500ms、宽度不变、进行中再按无效、刷新钮转整圈 |
 | [Tabs 页签](tabs.md) | `drive tabs` | 点页签换内容、底块跟随、方向键切换、禁用页签；线型底线滑动、内容带方向、方向键即时 |
+| [aria-value* 写十进制（#506）](aria-number.md) | 还没有流程（手走 + `browser/aria-number.browser.test.tsx`） | 属性不出科学计数法、残差写 0、大数展开、NaN 不写属性、普通值按键照常变 |
 | [基础件的键盘（UI SDK）](primitives-keyboard.md) | 还没有流程（手走） | Switch / MorphToggle 空格与回车都拨动、Accordion ↑↓ Home End 走标题并跳过禁用的、回车展开收起即时（不播过渡）、Collapsible 回车、Radio 与 ChipGroup 方向键、data-state 在 |
+| [选中块：换项才滑，尺寸变化直接落位](selected-pill.md) | 还没有流程（手走） | ToggleGroup sm、Pagination、FloatingNavbar、ThemeSelector、AiArtifact、PixelBrushCanvas：换项时选中块滑过去，收起目录 / 改视口后两帧内贴在选中项上 |
 | [TagCombobox 带标签的多选](tag-combobox.md) | `drive tag-combobox` | 点字段开、点两项成标签、打字过滤并加强命中字、空输入退格两次删标签、标签换行时弹层下移 |
 | [Tabs 页签](tabs.md) | `drive tabs` | 点页签换内容、底块跟随、方向键切换、禁用页签 |
 | [命令面板：行内说明与多步命令](command-palette.md) | `drive command-palette` | 行带说明与「2 步」徽标、进步骤页、勾选与全选三态、Backspace 退回、走完 onRun、焦点回触发钮 |
