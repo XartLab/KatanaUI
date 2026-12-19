@@ -38,6 +38,7 @@
 
 ### Fixed
 
+- **A 股件的最坏情况（break-ui）。** 写出来是 0 的数不再带负号、不再着跌色：`formatCnAmount` 舍入成 0 的写「0」（定了 `digits` 的照位数写），`amountTone`、`AuctionStep`、`AuctionStepSpark`、`MiniKCardGrid` 的涨跌方向按两位小数舍入后定，`ThresholdGap` 的偏离值先舍入再定号；浮点累加出的 −2.78e-17、带复权尾数的昨收算出的 −0.003% 都写 0。`AuctionBarCell` 量比写「1.00」就加亮。`ThresholdGap` 还差不到 0.01 个百分点写「差 <0.01%」、没触发的偏离值不进位到阈值、正好落在阈值上写「已达阈值」（新的可选文案 `labels.reached`），阈值不是正数时条是空轨、不画红线。`AuctionStep` 昨收不是正数当没给；只有一个点（含 09:25）的台阶、`IntradaySeries` 孤立的一分钟都画成 5px 圆点；`IntradaySeries` 没给 `format` 时不写浮点尾巴（0.1 + 0.2 写 0.3）。窄格里：`AuctionStep` 读数两组各自不断行、「09:20 起不可撤单」挪到图上方并截断，`ThresholdGap` 的名字与口径、`IntradaySeries` 的图例长名截成一行（悬停看全名）。不用改调用。
 - `SeatTable` 修正同名机构的席位数与分类净额。跨榜复制同一条记录时请给两份记录传相同的 `Seat.id`，省略时只合并同一对象。
 - `DataGrid` 从卡片切回表格后会随容器宽度收放列，卡片排序菜单也遵守 `sortRemovable={false}`。
 

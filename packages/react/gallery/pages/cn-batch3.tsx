@@ -12,6 +12,8 @@ import {
   type ScrubPoint,
 } from '../../src/cn/index.ts'
 
+import { FLOAT_NEGATIVE_ZERO, TEN_THOUSAND, WORST_LONG_NAME, WORST_ST_NAME, seeded } from './cn-worst-data.ts'
+
 // 开盘啦对照第三批（KatanaUI #11）的文档页演示。所有数据都是示例（页上写明）：板块、股票、金额、偏离值、阈值都是编的，不是行情也不是哪个板块的规则。
 
 // 示例的伪随机数：固定的线性同余，每次打开都一样。
@@ -115,14 +117,14 @@ export function RangeScrubberDemo() {
 }
 
 // 竞价量比条：示例竞价额（元），一列共用一把满刻度。
-type AuctionRow = { id: string; name: string; amount: number; previous: number | null; limitBid?: number }
+type AuctionRow = { id: string; name: string; amount: number | null; previous: number | null; limitBid?: number }
 const AUCTION_ROWS: readonly AuctionRow[] = [
   { id: 'a1', name: '示例科技', amount: 3.12e8, previous: 9.6e7, limitBid: 1.85e8 },
   { id: 'a2', name: '示例电子', amount: 1.46e8, previous: 1.02e8 },
   { id: 'a3', name: '示例股份', amount: 6.8e7, previous: 1.2e8 },
   { id: 'a4', name: '示例新材', amount: 2.2e8, previous: null, limitBid: 9e7 },
 ]
-const AUCTION_MAX = Math.max(...AUCTION_ROWS.flatMap((row) => [row.amount, row.previous ?? 0, row.limitBid ?? 0]))
+const AUCTION_MAX = Math.max(...AUCTION_ROWS.flatMap((row) => [row.amount ?? 0, row.previous ?? 0, row.limitBid ?? 0]))
 const AUCTION_COLUMNS: readonly GridColumn<AuctionRow>[] = [
   { id: 'name', type: 'text', value: (row) => row.name },
   { id: 'amount', type: 'cnAmount', value: (row) => row.amount },
@@ -165,6 +167,74 @@ export function AuctionBarCellDemo() {
       <div className="gal-wide" data-testid="auction-bar-pending" style={{ maxWidth: 220 }}>
         <AuctionBarCell amount={1.1e8} previous={8e7} time="09:22" />
       </div>
+      <AuctionBarCellWorst />
+    </>
+  )
+}
+
+// 竞价量比条的最坏情况（break-ui）：昨日几乎没成交（量比上千）、量比 0.9996（写出来是 1.00，就该按 ≥ 1 加亮）、
+// 今日为 0、昨日为 0、停牌两边都取不到、涨停委买比满刻度还大、负数（坏数据）；外加一万行的表（DataGrid 虚拟滚动）。
+const AUCTION_WORST: readonly AuctionRow[] = [
+  { id: 'w1', name: WORST_ST_NAME, amount: 3.12e8, previous: 1.2e5, limitBid: 9.9e9 },
+  { id: 'w2', name: '示例量比临界', amount: 9.996e7, previous: 1e8 },
+  { id: 'w3', name: WORST_LONG_NAME, amount: 0, previous: 6e7 },
+  { id: 'w4', name: '示例昨日为零', amount: 4.2e7, previous: 0 },
+  { id: 'w5', name: '示例停牌', amount: null, previous: null },
+  { id: 'w6', name: '示例坏数据', amount: -3e6, previous: 2e7, limitBid: -1 },
+]
+const AUCTION_WORST_MAX = 3.12e8
+const auctionWorstColumns = (max: number): readonly GridColumn<AuctionRow>[] => [
+  { id: 'name', type: 'text', value: (row) => row.name },
+  { id: 'amount', type: 'cnAmount', value: (row) => row.amount },
+  {
+    id: 'ratio',
+    type: 'custom',
+    text: (row) => auctionRatio(row.amount, row.previous)?.toFixed(2) ?? '—',
+    sort: (row) => auctionRatio(row.amount, row.previous) ?? undefined,
+    cell: (row) => <AuctionBarCell amount={row.amount} previous={row.previous} limitBid={row.limitBid} max={max} />,
+  },
+]
+const AUCTION_TEN_THOUSAND: readonly AuctionRow[] = (() => {
+  const next = seeded(29)
+  return Array.from({ length: TEN_THOUSAND }, (_, index) => ({
+    id: `t${index}`,
+    name: index % 11 === 0 ? WORST_ST_NAME : `示例${index}`,
+    amount: Math.round(next() * 3e8),
+    previous: index % 13 === 0 ? null : Math.round(next() * 2e8),
+  }))
+})()
+
+export function AuctionBarCellWorst() {
+  return (
+    <>
+      <p className="gal-note">
+        最坏情况：昨日几乎没成交（量比上千，格子不撑破）、量比 0.9996 写 1.00 并加亮、今日为 0、昨日为 0
+        写「—」、停牌两边都取不到、 涨停委买大过满刻度（封顶）、负数不画；下面是一万行的表，滚动不卡。
+      </p>
+      <div data-testid="auction-bar-cell-worst" style={{ display: 'grid', gap: 12, width: '100%', maxWidth: 460 }}>
+        <DataGrid
+          columns={auctionWorstColumns(AUCTION_WORST_MAX)}
+          layout={AUCTION_LAYOUT}
+          rows={AUCTION_WORST}
+          rowId={(row) => row.id}
+          label="示例竞价量比 · 最坏情况"
+          sort={null}
+          onSortChange={() => {}}
+          interactive={false}
+        />
+        <DataGrid
+          columns={auctionWorstColumns(3e8)}
+          layout={AUCTION_LAYOUT}
+          rows={AUCTION_TEN_THOUSAND}
+          rowId={(row) => row.id}
+          label="示例竞价量比 · 一万行"
+          sort={null}
+          onSortChange={() => {}}
+          interactive={false}
+          fit
+          maxHeight={160}
+        />
+      </div>
     </>
   )
 }
@@ -180,6 +250,36 @@ export function ThresholdGapDemo() {
         <ThresholdGap label="示例电子" value={19.96} threshold={20} warnAt={16} period="3 日累计偏离" />
         <ThresholdGap label="示例股份" value={-21.2} threshold={20} warnAt={16} period="3 日累计偏离" />
         <ThresholdGap label="示例新材" value={24.6} threshold={20} ended period="3 日累计偏离" note="监管期至 示例日" />
+      </div>
+      <ThresholdGapWorst />
+    </>
+  )
+}
+
+// 阈值差读数的最坏情况（break-ui）：*ST 长名配长口径、差 0.004 个百分点（写两位是 0.00，不能写「差 0.00%」）、
+// 正好在阈值上（写「已达阈值」）、浮点算出的「应该是 0」（不能写 -0.00%）、偏离取不到（停牌）、偏离远超阈值（新股）、阈值写错成 0。
+export function ThresholdGapWorst() {
+  return (
+    <>
+      <p className="gal-note">
+        最坏情况：*ST 长名配长口径、差不到 0.01 个百分点写「差 &lt;0.01%」、正好在阈值上写「已达阈值」、浮点算出的 0
+        不带负号、偏离取不到（停牌）、偏离 156%（条封顶）、阈值写错成 0（空轨，底行「暂无数据」）。
+      </p>
+      <div data-testid="threshold-gap-worst" style={{ maxWidth: 320, display: 'grid', gap: 14 }}>
+        <ThresholdGap
+          label={WORST_ST_NAME}
+          value={-11.87}
+          threshold={12}
+          warnAt={10}
+          period="连续 3 个交易日收盘价跌幅偏离值累计"
+          note="示例：风险警示股的阈值由调用方给"
+        />
+        <ThresholdGap label={WORST_LONG_NAME} value={19.996} threshold={20} warnAt={16} period="3 日累计偏离" />
+        <ThresholdGap label="示例正好" value={20} threshold={20} warnAt={16} period="3 日累计偏离" />
+        <ThresholdGap label="示例浮点" value={FLOAT_NEGATIVE_ZERO} threshold={20} warnAt={16} period="3 日累计偏离" />
+        <ThresholdGap label="示例停牌" value={null} threshold={20} warnAt={16} period="3 日累计偏离" />
+        <ThresholdGap label="N 示例新股" value={156.78} threshold={20} warnAt={16} period="3 日累计偏离" />
+        <ThresholdGap label="示例阈值缺" value={8.2} threshold={0} period="3 日累计偏离" />
       </div>
     </>
   )

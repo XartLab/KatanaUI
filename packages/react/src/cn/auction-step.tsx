@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+import { formatPercentChange } from '../lib/chart/format/change.ts'
 import { cn } from '../lib/cn.ts'
 import {
   AUCTION_CANCEL_CUTOFF,
@@ -6,10 +7,12 @@ import {
   auctionSummary,
   auctionX,
   priceDomain,
+  stepDot,
   stepPath,
   volumeBars,
   priceY,
   sampleSteps,
+  validPrevClose,
   type AuctionPoint,
 } from './auction-model.ts'
 import { formatCnAmount } from './format.ts'
@@ -71,7 +74,8 @@ export function AuctionStep({
   const volH = height - volTop
   const cutoff = auctionX(AUCTION_CANCEL_CUTOFF)
   const lastText = summary.last === null ? DASH : summary.last.toFixed(digits)
-  const changeText = summary.change === null ? DASH : `${summary.change > 0 ? '+' : ''}${summary.change.toFixed(2)}%`
+  // 舍入成 0 的写 0.00%（不写 -0.00%），号与 data-tone 同一个舍入。
+  const changeText = summary.change === null ? DASH : formatPercentChange(summary.change)
   return (
     <figure
       className={cn('k-auction', className)}
@@ -87,21 +91,26 @@ export function AuctionStep({
       ) : (
         <>
           <figcaption className="k-auction-read">
-            <span className="k-auction-cap">{labels.price}</span>
-            <strong className="k-auction-price" data-slot="auction-price">
-              {lastText}
-            </strong>
-            <span className="k-auction-change" data-slot="auction-change">
-              {changeText}
+            {/* 两组读数各自不断行，窄了整组换到下一行（break-ui：200px 时「撮合价」曾一字一行、「1,310 万」断在数与单位之间）。 */}
+            <span className="k-auction-group">
+              <span className="k-auction-cap">{labels.price}</span>
+              <strong className="k-auction-price" data-slot="auction-price">
+                {lastText}
+              </strong>
+              <span className="k-auction-change" data-slot="auction-change">
+                {changeText}
+              </span>
             </span>
-            <span className="k-auction-cap">{labels.volume}</span>
-            <span className="k-auction-vol" data-slot="auction-volume">
-              {formatCnAmount(summary.volume)}
+            <span className="k-auction-group">
+              <span className="k-auction-cap">{labels.volume}</span>
+              <span className="k-auction-vol" data-slot="auction-volume">
+                {formatCnAmount(summary.volume)}
+              </span>
             </span>
           </figcaption>
           <div className="k-auction-plot" style={{ height }}>
             <svg viewBox={`0 0 ${W} ${height}`} preserveAspectRatio="none" aria-hidden="true">
-              {typeof prevClose === 'number' && Number.isFinite(prevClose) && (
+              {validPrevClose(prevClose) && (
                 <line
                   className="k-auction-ref"
                   data-slot="auction-ref"
@@ -123,8 +132,9 @@ export function AuctionStep({
                 />
               ))}
               <path className="k-auction-line" data-slot="auction-line" d={stepPath(steps, domain, W, priceH)} />
+              <path className="k-auction-dot" data-slot="auction-dot" d={stepDot(steps, domain, W, priceH)} />
             </svg>
-            <span className="k-auction-cut-label" style={{ left: `${cutoff * 100}%` }}>
+            <span className="k-auction-cut-label" style={{ left: `${cutoff * 100}%` }} title={labels.axis.cancelCutoff}>
               {labels.axis.cancelCutoff}
             </span>
           </div>

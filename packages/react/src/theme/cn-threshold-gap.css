@@ -12,7 +12,27 @@
 .k-tg-name {
   color: var(--k-content-primary-foreground);
 }
+/* 长名与长口径（break-ui）：名字与口径各自一行截断（名字悬停看全名），口径先让；右边的偏离值不让位。 */
+.k-tg .k-meter-label {
+  display: flex;
+  min-width: 0;
+}
+.k-tg .k-meter-value {
+  flex: none;
+}
+.k-tg-name,
 .k-tg-period {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.k-tg-name {
+  flex: 0 1 auto;
+  min-width: 4em;
+}
+.k-tg-period {
+  flex: 0 100 auto;
   margin-left: var(--space-1);
   color: var(--ink-300);
 }

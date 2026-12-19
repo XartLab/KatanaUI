@@ -163,8 +163,33 @@ export function intradayPath(
   const y = (value: number) => (height - pad - ((value - domain[0]) / span) * (height - 2 * pad)).toFixed(2)
   return runs
     .map((run) =>
-      run.map((point, i) => `${i === 0 ? 'M' : 'L'}${(point.x * width).toFixed(2)},${y(point.value!)}`).join(''),
+      run.length === 1
+        ? // 孤立的一分钟（前后都缺，或全天只有一个点）：只有 M 的子路径什么都不画，画成一段 6 个单位的短横（配圆头线帽就是一个点）。
+          `M${Math.max(0, run[0]!.x * width - 3).toFixed(2)},${y(run[0]!.value!)}h6`
+        : run.map((point, i) => `${i === 0 ? 'M' : 'L'}${(point.x * width).toFixed(2)},${y(point.value!)}`).join(''),
     )
+    .join('')
+}
+
+/**
+ * 孤立的一分钟（前后都缺，或全天只有一个点）另画成圆点：每个点一段极短的子路径（M x,y h0.01），
+ * 配 `.k-isr-dot` 的粗线宽与圆头线帽就是一个圆点；viewBox 横纵缩放不等时 circle 会被压扁，这样画不会。纯函数。
+ */
+export function intradayDots(
+  runs: readonly (readonly IntradayPlotPoint[])[],
+  domain: Domain,
+  width: number,
+  height: number,
+  pad = 6,
+): string {
+  const span = domain[1] - domain[0] || 1
+  return runs
+    .filter((run) => run.length === 1)
+    .map((run) => {
+      const point = run[0]!
+      const y = height - pad - ((point.value! - domain[0]) / span) * (height - 2 * pad)
+      return `M${(point.x * width).toFixed(2)},${y.toFixed(2)}h0.01`
+    })
     .join('')
 }
 
