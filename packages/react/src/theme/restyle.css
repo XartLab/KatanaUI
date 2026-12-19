@@ -1,0 +1,9 @@
+/* SPDX-License-Identifier: MIT */
+/* 换主题的这一帧不播过渡（#460，lib/theme-restyle.ts 写 data-k-restyling）：颜色直接落到新主题。关键帧动画（转圈、跑马灯）照常。 */
+[data-k-restyling],
+[data-k-restyling] *,
+[data-k-restyling] *::before,
+[data-k-restyling] *::after {
+  transition-duration: 0s !important;
+  transition-delay: 0s !important;
+}

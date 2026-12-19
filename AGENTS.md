@@ -53,6 +53,14 @@ KatanaUI 是设计系统的**源头仓库**（2026-11-14 用户定，#2）：tok
 - 棘轮 `src/motion-ratchet.test.ts`（规则在 `packages/react/scripts/motion-ratchet.mjs` 文件头）：违规逐文件计数，只许比 `src/motion-baseline.json` 少；修掉的跑 `node scripts/motion-ratchet.mjs --lower` 一起提交；例外在那一行写 `motion-ok: 原因`。基线不手改调高。
 - 几何不变量 `browser/state-geometry.browser.test.tsx`：`test.fails` 是已知违反，修好的子票把它改成 `test`。验收分两份报：几何 / 时序（这些测试）与视觉手感（用户 2026-12-06）。
 
+**架构棘轮**（#461 M2，取法 ELY NSH UI 的分层与「相似件合并为 variant」）：`scripts/arch-ratchet.mjs` 守四项，逐项只许比 `scripts/arch-baseline.json` 少，新件四项都得是 0；fast 改了源码就跑它，全量在 `scripts/arch-ratchet.test.ts`。修掉的跑 `node scripts/arch-ratchet.mjs --lower`。
+- 分层：L0 `lib`、`theme`、`fonts`、src 根下的工具文件 → L1 `primitives`、`layout` → L2 `katana`、`motion`、`patterns` → L3 `quotes`、`quant`、`cn`、`ai`、`blocks`、`scenarios` → L4 `a2ui`、`labs`、出口桶。低层不引高层（`import type` 与动态 `import()` 也算）；L3 之间互引照常。新建顶层目录先在脚本的 `LAYERS` 里定层，不登记直接报错。
+- props：一个件的 props 表不超过 8 项。复杂件把细项收进分组对象（`columns`、`format`、`labels`、`slots` 这类），不往顶层平铺。
+- 外观不用布尔：`bare`、`fill`、`show*`、`hide*` 这类写成 `variant` 枚举（零值就是默认），尺寸最多三档。行为类布尔在脚本的 `BEHAVIOR` 里（`default`、`allow`、`auto`、`enable`、`disable`、`is` 开头的整类算行为）。
+- 相似件：两个件的渲染树指纹相似度 ≥ 0.45 就报，多半该合成一个件的 variant、原名做别名导出。
+- a2ui 与 labs 不查 props、外观布尔、相似件（a2ui 跟着 A2UI 协议，labs 是实验件），分层照查。
+- 基线只降不升。两种情况例外：确属不同的件、确属行为的布尔，在基线的 `allow` 里登记 `{ kind, key, why }`，原因不能空，审查时看；件改名或移动，在同一个 PR 里把基线里的旧 key 原样改成新 key，数不变。
+
 **Token**：新代码只读 characteristics（`--k-*`）与语义 token（`--pnl-up`、`--chart-grid`、`--shadow-overlay` 这类），不直接读色阶（`--bg-*`、`--ink-*`、`--signal-*`、`--alpha-white-*`）；阴影不写 rgba，用 `--shadow-*`；状态与涨跌的类型用 `src/lib/severity.ts`、`src/lib/tone.ts`（2026-11-18，G0）。改 token 改 `packages/tokens/src/tokens.json`（弹簧改 `motion.tokens.json`），跑 `pnpm tokens:sync`；改了文档站的页数据或件，跑 `pnpm ds:build`。生成文件不手改。
 
 ## 验收（2026-11-23 用户定，#143）

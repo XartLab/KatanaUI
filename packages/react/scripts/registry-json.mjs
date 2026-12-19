@@ -109,6 +109,8 @@ const INTERNAL = {
     '级联菜单的时间与几何（#250）：打开 220ms、安全窗口 1200ms、关闭 360ms 等具名常量，安全三角（三条边叉积同号）与保护带的纯函数。',
   'cascade-controller':
     '级联菜单的悬停控制器（#250）：在父菜单 Content 的捕获阶段接管子菜单的悬停开合、安全三角、1.2s 安全窗口与 360ms 关闭延时；下拉菜单与右键菜单共用。',
+  'theme-restyle':
+    '换主题不闪：根节点或子树的 data-theme / data-updown / data-density 一变，这一帧里过渡时长为 0（#460）。',
   'truncation-title':
     '真被截断时悬停出全文：installTruncationTitles() 装一个委托监听，只给真放不下的省略号文字补 title（#250）。',
   'flash-price': '最新价只闪变了的尾数（照 TradingView 自选栏）：Watchlist 与 QuoteTable 的价格格共用。',

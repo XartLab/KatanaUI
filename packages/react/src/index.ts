@@ -16,6 +16,7 @@ export type { LayoutTag, SpaceStep } from './layout/space.ts'
 export { Stack, type StackProps } from './layout/stack.tsx'
 export { Switcher, type SwitcherProps } from './layout/switcher.tsx'
 
+export { installThemeRestyle, RESTYLE_ATTRIBUTES, RESTYLING } from './lib/theme-restyle.ts'
 export { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from './primitives/accordion.tsx'
 export { Alert, AlertDescription, AlertTitle, alertVariants } from './primitives/alert.tsx'
 export {

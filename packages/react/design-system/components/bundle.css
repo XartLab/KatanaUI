@@ -5811,6 +5811,11 @@
   margin: 0;
 }
 
+[data-k-restyling], [data-k-restyling] *, [data-k-restyling] :before, [data-k-restyling] :after {
+  transition-duration: 0s !important;
+  transition-delay: 0s !important;
+}
+
 :where(.k-mat-card) {
   border: 1px solid var(--k-separable-tertiary-borderColor);
   border-radius: var(--radius-control);
