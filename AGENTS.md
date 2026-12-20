@@ -36,7 +36,7 @@ KatanaUI 是设计系统的**源头仓库**（2026-11-14 用户定，#2）：tok
 | 棘轮红了（motion / arch / design）、要改棘轮 | [docs/agents/ratchets.md](docs/agents/ratchets.md) |
 | 全量门禁、发包检查、视觉回归、多 worker 并行、云会话 | [docs/agents/gates.md](docs/agents/gates.md) |
 | 交 PR 的回执、审查、验收、关票 | [docs/agents/verification.md](docs/agents/verification.md) |
-| 打标签、更新日志、给 KATANAview 升版本 | [docs/agents/relase.md](docs/agents/relase.md) |
+| 打标签、更新日志、给 KATANAview 升版本 | [docs/agents/release.md](docs/agents/release.md) |
 
 **每次都会踩的几条**：云会话出的截图不收为基线（缺的写进 PR 正文，由 5090 出图）；棘轮基线只降不升；回执要贴最后一次改动之后的 `pnpm fast` 那一行；生成文件不手改。
 
