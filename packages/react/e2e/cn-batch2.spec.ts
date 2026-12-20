@@ -63,7 +63,7 @@ test('AuctionStep：读数、昨收参考线、台阶线没有斜线；涨着涨
 test('TradingDatePicker：前后按钮跳过周末，休市日点不了，选一天后回调收到它', async ({ page }) => {
   const area = await open(page, 'trading-date-picker')
   const picked = area.getByTestId('trading-date-picked')
-  const picker = area.locator('[data-slot="trading-date-picker"]')
+  const picker = area.locator('[data-slot="trading-date-picker"]').first()
   await expect(picked).toHaveText('已选：2026-11-20')
   // 周五的下一个交易日是下周一；周一的上一个交易日是上周五，不是周日。
   await picker.locator('[data-slot="trading-date-next"]').click()

@@ -135,7 +135,6 @@ export function AnimatedFileUpload({
       <motion.div
         role="button"
         tabIndex={disabled ? -1 : 0}
-        aria-label={labels.zone}
         aria-disabled={disabled || undefined}
         data-dragging={over ? '' : undefined}
         animate={{ scale: over ? 1.02 : 1 }}
@@ -162,6 +161,7 @@ export function AnimatedFileUpload({
           focusRing,
         )}
       >
+        <span className="sr-only">{labels.zone}</span>
         <motion.div
           animate={over ? { scale: 1.15, y: -4 } : { scale: 1, y: 0 }}
           transition={ICON_SPRING}

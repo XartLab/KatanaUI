@@ -114,7 +114,7 @@
   transition: background-color var(--dur-snappy) var(--ease-snappy);
 }
 .k-ard-ticks i[data-tick='lit'] {
-  background: var(--ard-tone);
+  background: color-mix(in oklab, var(--ard-tone) 80%, transparent);
 }
 .k-ard-ticks i[data-tick='current'] {
   background: var(--k-content-primary-foreground);
@@ -285,7 +285,7 @@
 }
 .k-ard-details dd > span {
   display: inline-flex;
-  color: var(--k-content-tertiary-foreground);
+  color: var(--k-content-secondary-foreground);
 }
 .k-ard-details dd svg {
   width: 14px;
@@ -466,5 +466,5 @@
   grid-area: chevron;
   width: 14px;
   height: 14px;
-  color: var(--k-content-tertiary-foreground);
+  color: var(--k-content-secondary-foreground);
 }

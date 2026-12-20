@@ -133,43 +133,43 @@
 }
 .k-mh-cell[data-tone='up'][data-seq='0'],
 .k-mh-legend i[data-tone='up'][data-seq='0'] {
-  --k-cell: color-mix(in srgb, var(--pnl-up) 12%, transparent);
+  --k-cell: color-mix(in srgb, var(--pnl-up) 10%, transparent);
 }
 .k-mh-cell[data-tone='up'][data-seq='1'],
 .k-mh-legend i[data-tone='up'][data-seq='1'] {
-  --k-cell: color-mix(in srgb, var(--pnl-up) 22%, transparent);
+  --k-cell: color-mix(in srgb, var(--pnl-up) 17%, transparent);
 }
 .k-mh-cell[data-tone='up'][data-seq='2'],
 .k-mh-legend i[data-tone='up'][data-seq='2'] {
-  --k-cell: color-mix(in srgb, var(--pnl-up) 34%, transparent);
+  --k-cell: color-mix(in srgb, var(--pnl-up) 25%, transparent);
 }
 .k-mh-cell[data-tone='up'][data-seq='3'],
 .k-mh-legend i[data-tone='up'][data-seq='3'] {
-  --k-cell: color-mix(in srgb, var(--pnl-up) 48%, transparent);
+  --k-cell: color-mix(in srgb, var(--pnl-up) 34%, transparent);
 }
 .k-mh-cell[data-tone='up'][data-seq='4'],
 .k-mh-legend i[data-tone='up'][data-seq='4'] {
-  --k-cell: color-mix(in srgb, var(--pnl-up) 64%, transparent);
+  --k-cell: color-mix(in srgb, var(--pnl-up) 44%, transparent);
 }
 .k-mh-cell[data-tone='down'][data-seq='0'],
 .k-mh-legend i[data-tone='down'][data-seq='0'] {
-  --k-cell: color-mix(in srgb, var(--pnl-down) 12%, transparent);
+  --k-cell: color-mix(in srgb, var(--pnl-down) 10%, transparent);
 }
 .k-mh-cell[data-tone='down'][data-seq='1'],
 .k-mh-legend i[data-tone='down'][data-seq='1'] {
-  --k-cell: color-mix(in srgb, var(--pnl-down) 22%, transparent);
+  --k-cell: color-mix(in srgb, var(--pnl-down) 17%, transparent);
 }
 .k-mh-cell[data-tone='down'][data-seq='2'],
 .k-mh-legend i[data-tone='down'][data-seq='2'] {
-  --k-cell: color-mix(in srgb, var(--pnl-down) 34%, transparent);
+  --k-cell: color-mix(in srgb, var(--pnl-down) 25%, transparent);
 }
 .k-mh-cell[data-tone='down'][data-seq='3'],
 .k-mh-legend i[data-tone='down'][data-seq='3'] {
-  --k-cell: color-mix(in srgb, var(--pnl-down) 48%, transparent);
+  --k-cell: color-mix(in srgb, var(--pnl-down) 34%, transparent);
 }
 .k-mh-cell[data-tone='down'][data-seq='4'],
 .k-mh-legend i[data-tone='down'][data-seq='4'] {
-  --k-cell: color-mix(in srgb, var(--pnl-down) 64%, transparent);
+  --k-cell: color-mix(in srgb, var(--pnl-down) 44%, transparent);
 }
 .k-mh-cell:is([data-seq='3'], [data-seq='4']):not([data-tone]) {
   color: var(--k-selectable-bold-foreground-selected);

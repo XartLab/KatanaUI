@@ -41,7 +41,7 @@
 }
 /* 没有备注（可编辑）：加号图标用最淡的灰；放在带 k-row-host 的行里时，行没悬停、没焦点就藏起来，免得每行一颗。 */
 .k-snote[data-empty] .k-snote-trigger {
-  color: var(--k-content-tertiary-foreground);
+  color: var(--k-content-secondary-foreground);
 }
 .k-row-host:not(:hover, :focus-within) .k-snote[data-empty] .k-snote-trigger[aria-expanded='false'] {
   opacity: 0;

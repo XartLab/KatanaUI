@@ -110,11 +110,13 @@ export function NewsRow({
                 key={symbol.code}
                 type="button"
                 className="k-news-symbol k-press"
-                aria-label={symbolStyle === 'stack' ? [symbol.code, change?.text].filter(Boolean).join(' ') : undefined}
                 title={symbolStyle === 'stack' ? stackName : undefined}
                 onClick={() => onSymbolSelect?.(symbol, item)}
               >
                 <SymbolMark symbol={symbol.code} name={symbol.name} size={symbolStyle === 'stack' ? 18 : 14} />
+                {symbolStyle === 'stack' ? (
+                  <span className="sr-only">{[symbol.code, change?.text].filter(Boolean).join(' ')}</span>
+                ) : null}
                 {symbolStyle === 'chips' ? <span>{symbol.code}</span> : null}
                 {symbolStyle === 'chips' && change ? (
                   <span className="k-news-chip-change" data-slot="news-symbol-change" data-tone={change.tone}>

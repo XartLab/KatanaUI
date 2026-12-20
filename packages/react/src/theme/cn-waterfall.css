@@ -112,7 +112,7 @@
 }
 .k-cnwf-dropped {
   margin-left: auto;
-  color: var(--k-content-tertiary-foreground);
+  color: var(--k-content-secondary-foreground);
 }
 .k-cnwf[data-tier='minimal'] .k-cnwf-head,
 .k-cnwf[data-tier='minimal'] .k-cnwf-readout,

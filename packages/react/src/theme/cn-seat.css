@@ -114,7 +114,7 @@
 .k-seat-table tr[data-dim] td,
 .k-seat-table tr[data-dim] td.k-seat-num[data-main],
 .k-seat-table tr[data-dim] .k-seat-net[data-tone] {
-  color: var(--k-content-tertiary-foreground);
+  color: var(--k-content-secondary-foreground);
 }
 .k-seat-table tr[data-dim] .k-cn-chip {
   opacity: 0.5;
