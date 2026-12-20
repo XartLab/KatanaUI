@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // 图表契约接入 1（#288）：十个时间序列类的件在各自文档页上补的示例——三种状态、提示框两种模式、缺数据、十字线联动（联动的一方写读数）、
 // 变矮三档、标注轨道的分类色、纵轴两种单位，以及每个件一组最坏情况（break-ui：长名字、20 条序列、整段缺数据、单个点、空、出错）。
-// 最坏情况做成文档页上的示例，不做开发开关（AGENTS.md「界面技能」的本仓库取舍）。数据全是演示数据：固定种子合成或写死的数，不是行情与回测。
+// 最坏情况做成文档页上的示例，不做开发开关（docs/agents/ui-motion.md「界面技能」的本仓库取舍）。数据全是演示数据：固定种子合成或写死的数，不是行情与回测。
 import { useState, type ReactNode } from 'react'
 import { ToggleGroup, ToggleGroupItem } from '../../src'
 import type { AnnotationEvent } from '../../src/lib/chart/chart-kit/annotation-track-model.ts'
