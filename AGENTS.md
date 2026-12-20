@@ -64,10 +64,11 @@ KatanaUI 是设计系统的**源头仓库**（2026-11-14 用户定，#2）：tok
 
 **Token**：新代码只读 characteristics（`--k-*`）与语义 token（`--pnl-up`、`--chart-grid`、`--shadow-overlay` 这类），不直接读色阶（`--bg-*`、`--ink-*`、`--signal-*`、`--alpha-white-*`）；阴影不写 rgba，用 `--shadow-*`；状态与涨跌的类型用 `src/lib/severity.ts`、`src/lib/tone.ts`（2026-11-18，G0）。改 token 改 `packages/tokens/src/tokens.json`（弹簧改 `motion.tokens.json`），跑 `pnpm tokens:sync`；改了文档站的页数据或件，跑 `pnpm ds:build`。生成文件不手改。
 
-**视觉棘轮**（#518，取法 Tern 的 design-rulebook：能机械判断的设计规则做成检查，不靠人再看）：`packages/react/scripts/design-ratchet.mjs` 数四类，逐文件计数，只许比 `src/design-baseline.json` 少，新文件必须是 0；fast 改了源码就跑（不到 1 秒），全量在 `src/design-ratchet.test.ts`。
+**视觉棘轮**（#518，取法 Tern 的 design-rulebook：能机械判断的设计规则做成检查，不靠人再看）：`packages/react/scripts/design-ratchet.mjs` 数六类，逐文件计数，只许比 `src/design-baseline.json` 少，新文件必须是 0；fast 改了源码就跑（不到 1 秒），全量在 `src/design-ratchet.test.ts`。
 - `scale` 直接读色阶（`var(--bg-N|--ink-N|--signal-*|--alpha-white-N)` 与 `bg-ink-2` 这类类名）：读 characteristics 与语义 token。
 - `shadow` 阴影里写死颜色：用 `var(--shadow-*)`。
 - `literal` 阴影之外的裸颜色（`#hex`、`rgb()`、`hsl()`）：去 `tokens.json` 找或加；`color-mix()` 拿令牌派生色不算。
+- `stripe` 圆角盒子上的彩色侧边条（`border-left: 3px solid`、`inset 2px 0 0`）、`caps` 全大写：取自 Tern 的「禁用写法」，层次靠字号与字重；方角整行的标记写 `design-ok`。
 - `nudge` 像素微调对齐（`top: 1px`、`mt-px`、`translateY(-1px)`）：靠盒子与基线对齐，一像素对不齐是量错了（diagnose-layout-shift）。
 - 修掉的跑 `node scripts/design-ratchet.mjs --lower` 一起提交；几何本身的偏移（角标、勾）在那一行写 `design-ok: 原因`。基线不手改调高。
 - Tern 里偏口味的禁令（侧边色条、文字按钮不做胶囊、不许大写）没有进检查：它们属于「已定的设计决定」，要用户定了再加。
