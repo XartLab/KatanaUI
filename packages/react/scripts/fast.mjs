@@ -163,6 +163,12 @@ const checkSteps = [
         },
       ]
     : []),
+  {
+    label: '文字对比度（算出来的，不开浏览器）',
+    cmd: process.execPath,
+    args: [join(root, 'scripts/contrast.mjs')],
+    hint: '跑 node scripts/contrast.mjs --fix 自动改；规则见该脚本文件头。',
+  },
   { label: '受影响的单测', cmd: 'pnpm', args: ['exec', 'vp', 'test', 'run', '--changed', base, '--passWithNoTests'] },
   // 架构棘轮读源码文本与属性表、不经 import 图，vitest --changed 挑不到它；改了源码或属性表就单跑（#461、#466）。
   // props / bool 用现算的属性表（--fresh-props，约 6 秒，与类型检查并行），不读可能没重新生成的 props.generated.json。

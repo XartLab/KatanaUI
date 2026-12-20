@@ -260,7 +260,7 @@ describe('标的胶囊的涨跌幅（#272）', () => {
         ]}
       />,
     )
-    expect(html).toContain('aria-label="600001 -1.00%"')
+    expect(html).toContain('<span class="sr-only">600001 -1.00%</span>')
     expect(html).not.toContain('news-symbol-change')
   })
 })

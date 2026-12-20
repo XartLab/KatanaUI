@@ -53,7 +53,7 @@
   cursor: default;
 }
 .k-dr-preset:disabled {
-  color: var(--k-content-tertiary-foreground);
+  color: var(--k-content-secondary-foreground);
   cursor: not-allowed;
   background: transparent;
 }

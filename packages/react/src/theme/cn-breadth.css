@@ -65,7 +65,7 @@
   inset: 52px 0 auto;
 }
 .k-breadth[data-unavailable] .k-breadth-share {
-  color: var(--k-content-tertiary-foreground);
+  color: var(--k-content-secondary-foreground);
 }
 .k-breadth-counts {
   display: flex;

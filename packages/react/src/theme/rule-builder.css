@@ -257,7 +257,7 @@ button.k-rb-status:focus-visible {
   border: 0;
   border-radius: var(--radius-md);
   background: transparent;
-  color: var(--k-content-tertiary-foreground);
+  color: var(--k-content-secondary-foreground);
 }
 .k-rb-handle {
   cursor: grab;
@@ -292,7 +292,7 @@ button.k-rb-status:focus-visible {
 }
 .k-rb-select-label {
   padding: 6px 8px 2px;
-  color: var(--k-content-tertiary-foreground);
+  color: var(--k-content-secondary-foreground);
   font: var(--text-caption) var(--font-sans-small);
 }
 .k-rb-numwrap {

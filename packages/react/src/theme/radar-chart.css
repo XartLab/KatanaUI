@@ -199,7 +199,7 @@
   text-align: right;
 }
 .k-radar-bars li[data-missing='true'] .k-radar-bar-value {
-  color: var(--k-content-tertiary-foreground);
+  color: var(--k-content-secondary-foreground);
 }
 .k-radar-sr {
   position: absolute;

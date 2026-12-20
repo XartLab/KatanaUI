@@ -60,7 +60,7 @@
 .k-ad-metric-icon {
   display: inline-grid;
   place-items: center;
-  color: var(--k-content-tertiary-foreground);
+  color: var(--k-content-secondary-foreground);
 }
 .k-ad-key-icon svg,
 .k-ad-metric-icon svg {
@@ -399,7 +399,7 @@
   outline-offset: -2px;
 }
 .k-ad-run-body > .k-ad-mark:first-child {
-  color: var(--k-content-tertiary-foreground);
+  color: var(--k-content-secondary-foreground);
 }
 .k-ad-run-actor {
   flex: 1 1 auto;
