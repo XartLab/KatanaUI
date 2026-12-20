@@ -342,8 +342,7 @@
 }
 /* 编号：亮字加一圈底色描边，压在任何格色上都读得出。 */
 .k-pixel-grow-n {
-  text-shadow:
-    0 0 1px var(--k-surface-sunken-background),
-    0 0 2px var(--k-surface-sunken-background),
-    0 0 2px var(--k-surface-sunken-background);
+  padding: 0 1px;
+  border-radius: var(--radius-sm);
+  background: var(--k-surface-sunken-background);
 }

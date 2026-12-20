@@ -203,7 +203,6 @@ export function AgentQueue({
         data-id={job.id}
         data-status={job.status}
         data-limited={left > 0 ? '' : undefined}
-        aria-label={parts.filter(Boolean).join('，')}
         aria-pressed={openId === job.id}
         aria-controls={detailsId}
         tabIndex={job.id === current ? 0 : -1}
@@ -213,8 +212,9 @@ export function AgentQueue({
       >
         <i className="k-aq-dot" aria-hidden="true" style={{ backgroundColor: tint[job.kind] }} />
         <span className="k-aq-job-name">{job.name}</span>
+        <span className="sr-only">{parts.slice(1).filter(Boolean).join('，')}</span>
         {job.priority === 'high' && job.status === 'queued' && <small className="k-aq-tag">{labels.high}</small>}
-        <span className="k-aq-job-meta" aria-hidden="true">
+        <span className="k-aq-job-meta">
           {job.status === 'queued' && formatDuration(Math.max(0, now - job.enqueued))}
           {job.status === 'running' &&
             (left > 0 ? labels.limited(formatDuration(left)) : formatDuration(Math.max(0, now - (job.started ?? now))))}

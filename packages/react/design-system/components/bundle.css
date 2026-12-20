@@ -12931,7 +12931,9 @@ button.k-sysmon-link-body:focus-visible {
 }
 
 .k-pixel-grow-n {
-  text-shadow: 0 0 1px var(--k-surface-sunken-background), 0 0 2px var(--k-surface-sunken-background), 0 0 2px var(--k-surface-sunken-background);
+  border-radius: var(--radius-sm);
+  background: var(--k-surface-sunken-background);
+  padding: 0 1px;
 }
 
 .k-cc {
