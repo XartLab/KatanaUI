@@ -343,6 +343,6 @@
 /* 编号：亮字加一圈底色描边，压在任何格色上都读得出。 */
 .k-pixel-grow-n {
   padding: 0 1px;
-  border-radius: 1px;
+  border-radius: var(--radius-sm);
   background: var(--k-surface-sunken-background);
 }
