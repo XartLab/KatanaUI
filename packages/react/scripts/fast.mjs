@@ -21,6 +21,7 @@ import {
   shotPlan,
 } from './shot-coverage.mjs'
 import { archRatchetNeeded } from './arch-ratchet.mjs'
+import { designRatchetNeeded } from './design-ratchet.mjs'
 
 const pkgDir = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const args = process.argv.slice(2)
@@ -179,6 +180,17 @@ const checkSteps = [
           cmd: process.execPath,
           args: ['scripts/arch-ratchet.mjs', '--fresh-props'],
           hint: '复杂件的细项收进分组对象，外观布尔改 variant，长得一样的件合成一个；规则见 scripts/arch-ratchet.mjs 文件头。',
+        },
+      ]
+    : []),
+  // 视觉棘轮也读源码文本（直读色阶、阴影里写死颜色、裸颜色、像素微调），不经 import 图；不到 1 秒，改了源码就跑。
+  ...(designRatchetNeeded(changed)
+    ? [
+        {
+          label: '视觉棘轮（色阶 · 阴影色 · 裸颜色 · 像素微调）',
+          cmd: process.execPath,
+          args: ['scripts/design-ratchet.mjs'],
+          hint: '读 characteristics 与语义 token，阴影用 var(--shadow-*)，对齐靠盒子；几何本身的偏移在那一行写 design-ok: 原因。规则见 scripts/design-ratchet.mjs 文件头。',
         },
       ]
     : []),
