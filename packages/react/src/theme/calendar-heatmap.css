@@ -189,7 +189,7 @@ button.k-heat-cell {
   position: absolute;
   top: 3px;
   left: 4px;
-  color: var(--k-content-body-foreground);
+  color: var(--k-content-primary-foreground);
   font: var(--text-num-sm) var(--chart-font-axis, var(--font-num-small));
 }
 .k-heat-num {

@@ -1027,7 +1027,7 @@ export function OrderTicket({
         />
       ) : null}
 
-      <dl data-slot="ticket-summary" aria-live="polite" className="m-0 mt-[3px] flex flex-col">
+      <div data-slot="ticket-summary" role="group" aria-live="polite" className="m-0 mt-[3px] flex flex-col">
         {levered && !closing ? (
           <div className="grid grid-cols-2 gap-x-3">
             {sides.map((side) => (
@@ -1070,7 +1070,7 @@ export function OrderTicket({
             account={account}
           />
         ) : null}
-      </dl>
+      </div>
 
       <div className="k-text-data mt-[10px] flex min-h-5 flex-wrap items-center gap-x-3 gap-y-1 font-normal text-ink-3 tabular-nums">
         <span data-slot="ticket-fee-rate" className="whitespace-nowrap">
@@ -1173,59 +1173,61 @@ function TicketDetails({
           {labels[side]}
         </span>
       ))}
-      {row('size', labels.size, 'ticket-size', (side) => ({
-        text: `${format.size(figures[side].sizing.contracts)} ${instrument.sizeUnit} ≈ ${figures[side].sizing.baseQuantity.toLocaleString(locale, { maximumFractionDigits: 6 })} ${instrument.base}`,
-      }))}
-      {row('fees', labels.fees, 'ticket-fees', (side) => ({
-        text: closing
-          ? `${format.money(figures[side].sizing.closeFee)} ${quote}`
-          : `${format.money(figures[side].sizing.openFee)} + ${format.money(figures[side].sizing.closeFee)} ${quote}`,
-      }))}
-      {closing
-        ? null
-        : row('cost', labels.cost, 'ticket-cost', (side) => ({
-            text: `${format.money(figures[side].sizing.cost)} ${quote}`,
-            strong: true,
-          }))}
-      {closing
-        ? null
-        : row(
-            'liq',
-            labels.liquidation,
-            'ticket-liquidation',
-            (side) => {
-              const { sizing, liquidationGap } = figures[side]
-              return sizing.liquidationPrice === undefined || liquidationGap === undefined
-                ? undefined
-                : { text: `${format.price(sizing.liquidationPrice)} (${format.percent(liquidationGap)})` }
-            },
-            labels.estimate,
-          )}
-      {closing
-        ? null
-        : row('breakeven', labels.breakeven, 'ticket-breakeven', (side) =>
-            figures[side].sizing.contracts > 0 ? { text: format.price(figures[side].sizing.breakeven) } : undefined,
-          )}
-      {row('tp', labels.takeProfit, 'ticket-tp-pnl', (side) => {
-        const exit = figures[side].sizing.takeProfit
-        return exit ? { text: `${format.signed(exit.pnl)} ${quote}`, tone: exit.pnl >= 0 ? 'up' : 'down' } : undefined
-      })}
-      {row('sl', labels.stopLoss, 'ticket-sl-pnl', (side) => {
-        const exit = figures[side].sizing.stopLoss
-        return exit ? { text: `${format.signed(exit.pnl)} ${quote}`, tone: exit.pnl >= 0 ? 'up' : 'down' } : undefined
-      })}
-      {row('rr', labels.rewardRisk, 'ticket-rr', (side) => {
-        const ratio = figures[side].sizing.rewardRisk
-        return ratio === undefined ? undefined : { text: `${ratio.toFixed(2)} : 1` }
-      })}
-      {account.position
-        ? row('avg', labels.averageAfter, 'ticket-average', (side) => {
-            const after = figures[side].sizing.after
-            return after && after.size > 0
-              ? { text: `${format.price(after.entryPrice)} · ${format.size(after.size)} ${instrument.sizeUnit}` }
-              : undefined
-          })
-        : null}
+      <dl className="contents">
+        {row('size', labels.size, 'ticket-size', (side) => ({
+          text: `${format.size(figures[side].sizing.contracts)} ${instrument.sizeUnit} ≈ ${figures[side].sizing.baseQuantity.toLocaleString(locale, { maximumFractionDigits: 6 })} ${instrument.base}`,
+        }))}
+        {row('fees', labels.fees, 'ticket-fees', (side) => ({
+          text: closing
+            ? `${format.money(figures[side].sizing.closeFee)} ${quote}`
+            : `${format.money(figures[side].sizing.openFee)} + ${format.money(figures[side].sizing.closeFee)} ${quote}`,
+        }))}
+        {closing
+          ? null
+          : row('cost', labels.cost, 'ticket-cost', (side) => ({
+              text: `${format.money(figures[side].sizing.cost)} ${quote}`,
+              strong: true,
+            }))}
+        {closing
+          ? null
+          : row(
+              'liq',
+              labels.liquidation,
+              'ticket-liquidation',
+              (side) => {
+                const { sizing, liquidationGap } = figures[side]
+                return sizing.liquidationPrice === undefined || liquidationGap === undefined
+                  ? undefined
+                  : { text: `${format.price(sizing.liquidationPrice)} (${format.percent(liquidationGap)})` }
+              },
+              labels.estimate,
+            )}
+        {closing
+          ? null
+          : row('breakeven', labels.breakeven, 'ticket-breakeven', (side) =>
+              figures[side].sizing.contracts > 0 ? { text: format.price(figures[side].sizing.breakeven) } : undefined,
+            )}
+        {row('tp', labels.takeProfit, 'ticket-tp-pnl', (side) => {
+          const exit = figures[side].sizing.takeProfit
+          return exit ? { text: `${format.signed(exit.pnl)} ${quote}`, tone: exit.pnl >= 0 ? 'up' : 'down' } : undefined
+        })}
+        {row('sl', labels.stopLoss, 'ticket-sl-pnl', (side) => {
+          const exit = figures[side].sizing.stopLoss
+          return exit ? { text: `${format.signed(exit.pnl)} ${quote}`, tone: exit.pnl >= 0 ? 'up' : 'down' } : undefined
+        })}
+        {row('rr', labels.rewardRisk, 'ticket-rr', (side) => {
+          const ratio = figures[side].sizing.rewardRisk
+          return ratio === undefined ? undefined : { text: `${ratio.toFixed(2)} : 1` }
+        })}
+        {account.position
+          ? row('avg', labels.averageAfter, 'ticket-average', (side) => {
+              const after = figures[side].sizing.after
+              return after && after.size > 0
+                ? { text: `${format.price(after.entryPrice)} · ${format.size(after.size)} ${instrument.sizeUnit}` }
+                : undefined
+            })
+          : null}
+      </dl>
     </div>
   )
 }
