@@ -1,13 +1,15 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: MIT
 // 视觉写法的棘轮（#518，取法 Tern 的 design-rulebook：把设计规则落成几秒跑完的检查，不靠人再看一遍）。
-// 数四类「绕过令牌 / 靠像素碰运气」的写法，逐文件计数，跟 src/design-baseline.json 比：只许少、不许多。照 motion-ratchet 的做法。
+// 数六类「绕过令牌 / 靠像素碰运气」的写法，逐文件计数，跟 src/design-baseline.json 比：只许少、不许多。照 motion-ratchet 的做法。
 //   scale    直接读色阶：var(--bg-N | --ink-N | --signal-* | --alpha-white-N)，或 Tailwind 的 bg-ink-2、text-signal-up、border-alpha-white-6 这类色阶类。
 //            新代码读 characteristics（--k-*）与语义 token（AGENTS.md「Token」一节）。
 //   shadow   阴影里写死颜色：box-shadow / drop-shadow / text-shadow / shadow-[…] 里的 rgba()、#hex、hsl()。阴影用 var(--shadow-*)。
 //   literal  阴影之外的裸颜色字面量：#rrggbb、rgb()/rgba()/hsl()/hsla()。要的颜色去 tokens.json 里找或加。
 //   nudge    像素微调对齐：top / margin-top / padding-top 写 1–3px、translateY(±1–2px)、vertical-align: ±Npx、Tailwind 的 mt-px、top-px、translate-y-[±1px]。
 //            对齐用盒子与基线（flex / grid / align-items / text-box-trim）；一个像素对不齐是量错了，不是该再挪一像素（diagnose-layout-shift）。
+//   stripe   圆角盒子上的彩色侧边条：border-left / right 2px 以上的实线、inset 2px 0 0 的阴影条（取自 Tern「Side stripes」一条；方角整行的标记与引用块竖线写 design-ok）。
+//   caps     text-transform: uppercase / Tailwind 的 uppercase：不用全大写撑层次，层次靠字号与字重。
 // 合理的例外（几何本身就是偏移：右上角的角标、复选框里的勾、第三方嵌入）在那一行或上一行写 `design-ok: 原因`，原因不能空；不计数。
 // 令牌的源头文件（packages/tokens、src/theme/tokens 一类生成物）不在 src 里，不扫；测试与 stories 不扫。
 // 用法：node scripts/design-ratchet.mjs          → 打印当前计数与基线的差
@@ -20,7 +22,7 @@ import { fileURLToPath } from 'node:url'
 const ROOT = fileURLToPath(new URL('../', import.meta.url))
 const SRC = join(ROOT, 'src')
 export const BASELINE_PATH = join(ROOT, 'src/design-baseline.json')
-export const KINDS = ['scale', 'shadow', 'literal', 'nudge']
+export const KINDS = ['scale', 'shadow', 'literal', 'nudge', 'stripe', 'caps']
 
 function walk(dir, out = []) {
   for (const name of readdirSync(dir)) {
@@ -63,16 +65,25 @@ export const NUDGE = [
   /vertical-align\s*:\s*-?\d+px/g,
 ]
 
+export const STRIPE = [
+  /(?<![\w-])border-(?:left|right|inline-start|inline-end)\s*:\s*(?:[2-9]|\d{2,})px\s+solid/g,
+  /inset\s+-?(?:[2-9]|\d{2,})px\s+0\s+0/g,
+  /(?<![\w-])border-[lr]-(?:[2-9]|\[[2-9]px\])(?![\w-])/g,
+]
+export const CAPS = [/text-transform\s*:\s*uppercase/g, /(?<![\w-])uppercase(?![\w-])/g]
+
 const hits = (line, re) => (line.match(re) ?? []).length
 
 /** 一段源码在四类上的处数；单测用它证明检查器自己能红。 */
 export function countText(text) {
   const lines = text.split('\n')
-  const out = { scale: 0, shadow: 0, literal: 0, nudge: 0 }
+  const out = { scale: 0, shadow: 0, literal: 0, nudge: 0, stripe: 0, caps: 0 }
   lines.forEach((line, i) => {
     if (isComment(line) || exempt(lines, i)) return
     for (const re of SCALE) out.scale += hits(line, re)
     for (const re of NUDGE) out.nudge += hits(line, re)
+    for (const re of STRIPE) out.stripe += hits(line, re)
+    for (const re of CAPS) out.caps += hits(line, re)
     const colors = hits(stripComments(line), COLOR_FN)
     if (colors === 0) return
     // 阴影声明可能折行：本行没写属性名就看上一行；var(--shadow-*) 的后备色不算。
