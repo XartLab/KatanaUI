@@ -246,17 +246,17 @@ export function InfoLine({
   className?: string
 }) {
   return (
-    <div
+    <dl
       className={cn(
-        'k-text-data flex h-[20.5px] items-baseline gap-1 font-normal whitespace-nowrap',
+        'm-0 k-text-data flex h-[20.5px] items-baseline gap-1 font-normal whitespace-nowrap',
         end && 'justify-end',
         className,
       )}
     >
-      <span className={cn('text-ink-3', dashed && dashedLabel)}>{label}</span>
-      <span data-slot={slot} data-side={side} className="tabular-nums text-ink">
+      <dt className={cn('text-ink-3', dashed && dashedLabel)}>{label}</dt>
+      <dd data-slot={slot} data-side={side} className="m-0 tabular-nums text-ink">
         {children}
-      </span>
-    </div>
+      </dd>
+    </dl>
   )
 }

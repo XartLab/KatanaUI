@@ -91,7 +91,8 @@ export function resolve1(name, over, base) {
 export function tokenProblems() {
   const { base, themes } = loadCss()
   const names = new Set([...Object.keys(base), ...Object.values(themes).flatMap((t) => Object.keys(t))])
-  const bgs = [...names].filter((n) => /^--k-(container|surface)-.*-background$/.test(n) && !/disabled/.test(n))
+  const bgs = [...names].filter((n) => (/^--k-(container|surface)-.*-background$/.test(n) && !/disabled/.test(n)) || /^--bg-\d+$/.test(n))
+  const overlays = [...names].filter((n) => /^--alpha-(white|black)-\d+$/.test(n))
   const out = []
   for (const [theme, over] of Object.entries(themes)) {
     for (const kind of TEXT) {
@@ -99,7 +100,16 @@ export function tokenProblems() {
       const fg = resolve1(fgName, over, base)
       const F = parseHex(fg?.value)
       if (!F) continue
-      const B = bgs.map((b) => parseHex(resolve1(b, over, base)?.value)).filter(Boolean)
+      const plain = bgs.map((b) => parseHex(resolve1(b, over, base)?.value)).filter(Boolean)
+      const B = [...plain]
+      const surfaces = bgs.filter((b) => /^--k-container-(primary|secondary)-background$/.test(b)).map((b) => parseHex(resolve1(b, over, base)?.value)).filter(Boolean)
+      for (const o of overlays) {
+        const m = resolve1(o, over, base)?.value.match(/^rgba\(\s*(\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\)$/)
+        if (!m) continue
+        const [r, g, b, a] = [+m[1], +m[2], +m[3], +m[4]]
+        if (a > 0.08) continue
+        for (const under of surfaces) B.push(under.map((v, i) => Math.round([r, g, b][i] * a + v * (1 - a))))
+      }
       const worst = Math.min(...B.map((b) => ratio(F, b)))
       if (worst < MIN) out.push({ theme, fgName, via: fg.name, value: fg.value, worst, bgs: B })
     }

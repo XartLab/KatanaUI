@@ -383,7 +383,7 @@
   --line-200: #363636;
   --ink-100: #e6e6e6;
   --ink-200: #b1b1b1;
-  --ink-300: #8a8a8a;
+  --ink-300: #949494;
   --ink-400: #464646;
   --status-neutral: #999999;
   --signal-orange: #ff6a1f;
@@ -543,7 +543,7 @@
   --line-200: #454d58;
   --ink-100: #dfe6ee;
   --ink-200: #b9c3ce;
-  --ink-300: #9ba6b2;
+  --ink-300: #a3adb8;
   --ink-400: #6c7684;
   --status-neutral: #aab5c1;
   --status-ok: #85c494;
@@ -19505,7 +19505,7 @@ button.k-heat-cell {
 }
 
 .k-heat-date {
-  color: var(--k-content-body-foreground);
+  color: var(--k-content-primary-foreground);
   font: var(--text-num-sm) var(--chart-font-axis, var(--font-num-small));
   position: absolute;
   top: 3px;
@@ -42861,7 +42861,7 @@ button.k-rb-status:focus-visible {
 }
 .gal-note {
   margin: 0;
-  color: var(--ink-300);
+  color: var(--k-content-secondary-foreground);
   font: var(--text-caption) var(--font-sans);
   line-height: round(nearest, 1.5em, 1px);
 }

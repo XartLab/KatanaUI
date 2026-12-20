@@ -288,61 +288,63 @@ export function DragRipple<T>({
   }
 
   return (
-    <div
-      aria-label={label}
-      className={cn('k-drag-ripple', className)}
-      data-dragging={drag ? '' : undefined}
-      data-orientation={orientation}
-      data-slot="drag-ripple"
-      ref={listRef}
-      role="list"
-      style={{ '--k-in-dr-gap': `${gap}px` } as CSSProperties}
-    >
-      {items.map((item, i) => {
-        const lifted = drag?.from === i
-        const shift = shifts?.[i]
-        return (
-          <div
-            aria-describedby={hintId}
-            className="k-drag-ripple-item"
-            data-lifted={lifted && drag ? (drag.pointer ? 'pointer' : 'keyboard') : undefined}
-            data-live-id={keys[i]}
-            key={keys[i]}
-            onBlur={() => {
-              if (lifted && drag?.pointer === null && !still) cancel(i)
-            }}
-            onKeyDown={(e) => onKeyDown(e, i)}
-            onPointerDown={(e) => onPointerDown(e, i)}
-            role="listitem"
-            style={
-              lifted && drag
-                ? liftStyle(drag)
-                : shift
-                  ? ({
-                      '--k-in-dr-shift': `${shift.offset - shift.ripple}px`,
-                      '--k-in-dr-ripple': `${shift.ripple}px`,
-                      '--k-in-dr-step': shift.step,
-                    } as CSSProperties)
-                  : undefined
-            }
-            tabIndex={still ? undefined : i === Math.min(focus, items.length - 1) ? 0 : -1}
-          >
-            {renderItem(item, i)}
-          </div>
-        )
-      })}
-      <span
-        aria-hidden="true"
-        className="k-drag-ripple-line"
-        data-shown={line === null ? undefined : ''}
-        style={drag ? ({ '--k-in-dr-line': `${line ?? lineHome(drag)}px` } as CSSProperties) : undefined}
-      />
-      <span className="sr-only" id={hintId}>
-        {texts.instructions}
-      </span>
+    <>
+      <div
+        aria-label={label}
+        className={cn('k-drag-ripple', className)}
+        data-dragging={drag ? '' : undefined}
+        data-orientation={orientation}
+        data-slot="drag-ripple"
+        ref={listRef}
+        role="list"
+        style={{ '--k-in-dr-gap': `${gap}px` } as CSSProperties}
+      >
+        {items.map((item, i) => {
+          const lifted = drag?.from === i
+          const shift = shifts?.[i]
+          return (
+            <div
+              aria-describedby={hintId}
+              className="k-drag-ripple-item"
+              data-lifted={lifted && drag ? (drag.pointer ? 'pointer' : 'keyboard') : undefined}
+              data-live-id={keys[i]}
+              key={keys[i]}
+              onBlur={() => {
+                if (lifted && drag?.pointer === null && !still) cancel(i)
+              }}
+              onKeyDown={(e) => onKeyDown(e, i)}
+              onPointerDown={(e) => onPointerDown(e, i)}
+              role="listitem"
+              style={
+                lifted && drag
+                  ? liftStyle(drag)
+                  : shift
+                    ? ({
+                        '--k-in-dr-shift': `${shift.offset - shift.ripple}px`,
+                        '--k-in-dr-ripple': `${shift.ripple}px`,
+                        '--k-in-dr-step': shift.step,
+                      } as CSSProperties)
+                    : undefined
+              }
+              tabIndex={still ? undefined : i === Math.min(focus, items.length - 1) ? 0 : -1}
+            >
+              {renderItem(item, i)}
+            </div>
+          )
+        })}
+        <span
+          aria-hidden="true"
+          className="k-drag-ripple-line"
+          data-shown={line === null ? undefined : ''}
+          style={drag ? ({ '--k-in-dr-line': `${line ?? lineHome(drag)}px` } as CSSProperties) : undefined}
+        />
+        <span className="sr-only" id={hintId}>
+          {texts.instructions}
+        </span>
+      </div>
       <span className="sr-only" role="status">
         {announce}
       </span>
-    </div>
+    </>
   )
 }
