@@ -101,6 +101,6 @@ describe('任务队列的渲染', () => {
     expect(html).toContain('1 个限流 · 超过背压')
     // a 排在 b 后面，所以有「提到最前」。
     expect(html).toContain('提到最前')
-    expect(html).toContain('aria-label="回补 600xxx，backfill，排队，第 2 位"')
+    expect(html).toContain('<span class="sr-only">backfill，排队，第 2 位</span>')
   })
 })

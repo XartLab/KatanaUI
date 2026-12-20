@@ -124,11 +124,11 @@ export function AgentRunList({
                   onClick={() => onOpen?.(item.id)}
                 >
                   <span className="k-arl-name">{item.name}</span>
+                  <span className="k-arl-subtitle">{item.subtitle}</span>
                   <span className="k-arl-state">
                     <i className="k-ard-lamp" aria-hidden="true" />
                     {labels.status[item.status]}
                   </span>
-                  <span className="k-arl-subtitle">{item.subtitle}</span>
                   <span className="k-arl-when">{item.when}</span>
                   <ChevronRightIcon className="k-arl-chevron" aria-hidden="true" />
                 </button>
