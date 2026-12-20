@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vite-plus/test'
 import { compare, countText, readBaseline, scan } from '../scripts/design-ratchet.mjs'
 
 // 视觉写法的棘轮：直读色阶、阴影里写死颜色、裸颜色字面量、像素微调对齐，逐文件计数，只许比 design-baseline.json 少。
-// 规则与豁免写法见 scripts/design-ratchet.mjs 文件头与 AGENTS.md「Token」一节。
+// 规则与豁免写法见 scripts/design-ratchet.mjs 文件头与 docs/agents/ratchets.md「视觉棘轮」。
 type Row = { kind: string; file: string; n: number; base: number }
 
 describe('视觉棘轮', () => {

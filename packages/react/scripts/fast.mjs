@@ -397,7 +397,7 @@ if (!has('--no-vr') && !has('--pages') && plan.covered)
   process.stdout.write('\n改动都在有组件截图的件上：跳过整页 vr:fast（--pages 强制跑；合并前全量 pnpm vr 会跑）。\n')
 else if (!has('--no-vr') && !has('--pages') && shared)
   process.stdout.write(
-    '\n共用层改动：快速模式已截代表件，整页回归跳过（#401）。合并前照 AGENTS.md 跑一次全量 pnpm vr（--pages 强制跑 vr:fast）。\n',
+    '\n共用层改动：快速模式已截代表件，整页回归跳过（#401）。合并前照 docs/agents/gates.md 跑一次全量 pnpm vr（--pages 强制跑 vr:fast）。\n',
   )
 else if (!has('--no-vr')) {
   noBaseline(`.pixelgate/baseline/desktop-${process.platform}`)

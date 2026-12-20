@@ -25,74 +25,20 @@ KatanaUI 是设计系统的**源头仓库**（2026-11-14 用户定，#2）：tok
 ## 门禁
 
 - **平时只跑快速模式**（2026-11-18 用户定：速度太慢）：改完跑 `pnpm fast`（根目录或 `packages/react`）。预算 60 秒，超过就算 bug：修最慢的那一步，不调大预算。
-- **全量**在一批改动合并前集中跑一次，CI（`.github/workflows/ci.yml`）也跑同样几项：`pnpm test`（`vp check` 有一条提示就不过、token 生成物与源头一致、设计系统产物与代码一致、单测）、`pnpm typecheck`、`pnpm build:site`；视觉回归全量 `pnpm vr`，e2e 全量 `pnpm test:e2e`。
-- **发包检查**（2026-12-11，#398，照 lightweight-charts 与 Vela）：公开接口快照 `api/`、使用方类型测试 `type-tests/`、包体积预算 `size-budget.json`、随包技能 `skills/` 与 `llms.txt`，fast 改到相关文件时并行跑。接口变了跑 `pnpm api` 更新快照随改动提交，删掉或改了的行多半是破坏性改动；体积超预算先查是不是误把大依赖打进来；新出口要自己在预算里加一项。随包技能是教 KATANAview 那边的 agent 用公开接口的，改了它讲到的接口就同一个 PR 改它，示例在 `type-tests/skill-examples.tsx` 里编译。
-- **内存泄漏** `pnpm memleak`（慢档，全量与 CI 跑）：面板类的新件（会被反复开关的）加进 `memleak/leaks.memleak.test.tsx`。
-- 快速模式查什么、预算怎么守、Vite+ 任务缓存与提交钩子、截图测试的范围与字体、浏览器版本：见文档站「开发接入」页（`packages/react/gallery/foundations-more.tsx` 的 `DevelopingPage`，「本地门禁与快速模式」「视觉回归」两节）。
-- **视觉回归（pixelgate，自研）**：改了视觉相关的件，汇报里附 `pnpm vr:fast` 的 changed 列表与 report 路径（`.pixelgate/report/index.html`），改了令牌 / theme 样式 / lib / primitives 这类共用层再跑一次全量 `pnpm vr`；预期的变化用 `pnpm vr:approve` 收为新基线并随代码提交。新组件要配组件截图，测试名等于文件名（lcd.tsx → 'lcd'），否则快速模式认不出、只能退回整页。云会话沙箱先跑 `out="$(bash .claude/skills/verify-katanaui/scripts/pw-setup.sh)" && eval "$out"` 装 chromium-1194。
-  - **云会话出的截图不能收为基线**（2026-12-15 踩过）：现象：云会话里 `pnpm vr` 全量 239 页 0 页对上，组件截图拿两个与改动无关、刚收过基线的文件跑也是 60 张红 58 张（差 1%–6%）。原因：云容器与 5090（CI 的 runner `au-5090-kui`）的渲染环境不同，基线是 5090 出的。做法：云会话里截图测试只用来看图（自己看 current 里的图对不对），不 `-u`、不 `vr:approve`、不把 current 拷进 baseline；缺的或要更新的基线写进 PR 正文，由 5090 那边（本地门禁或 CI 的 shots / visual）出图后收。
-- 语法直接写最新的：tsconfig target/lib 都是 ESNext，`Object.groupBy`、`toSorted/findLast`、`using`、`Promise.withResolvers` 等直接用，不写兼容垫片。做对话框、浮层、进出场、滚动、表单、布局这类件时，可用 `npx -y modern-web-guidance@latest search "<要做的事>"` / `retrieve <guide-id>` 查平台原生写法（popover、dialog、View Transitions、field-sizing 等），交付前可跑 `npx -y modern-web-guidance@latest legacy-scan src`。
-
-**并行派发**（2026-11-18，G1–G6 一轮用了约 7 小时的教训）：这台机器 2 核 7G，同时最多 2 个 worker；worker 只跑 `pnpm fast`，不跑全量 e2e / vr。并行批次里 worker 不提交生成物（registry.json、props.generated.json、design-system/**、a2ui v1.json、tokens.css），合并后统一重新生成；单独一张、不与别的 PR 并行改同一批生成物的 PR 照常提交（一致性检查要求）。按文件边界切批，共享的 tokens.json、ui.css、registry.ts、index.ts 由编排者在合并时一次改；批次间先约定好新 token 名。
-几个会话共用一台机器时（2026-12-13）：每个会话的 e2e 各设一个 `E2E_PORT`（默认 5331 被占时 playwright 起不来）；派活前先 `gh api 'repos/XartLab/KatanaUI/pulls?state=all&per_page=20'` 看有没有别的会话已经在做同一张票（当天模块 2、#211、#272 都被两个会话各做了一遍）。
-
-## 界面与动效
-
-**界面技能**（Emil Kowalski，MIT，`.claude/skills/`，出处见 `.claude/skills/THIRD-PARTY.md`；2026-12-02，#279）：做新件或改交互、动效时用。其中 prototype、review-animations、learn-taste、pick-ui-library、ask-emil 在上游标了不自动触发，要用就主动 Read 对应的 `SKILL.md`；派给 worker 的活，把要读的文件路径写进任务说明。本仓库的取舍（跟技能原文冲突时照这里）：
-- prototype 的几个版本放在文档站里不进导航的临时页，挑完删掉；每个版本都只用我们的 token。
-- 每个新件、每个改了数据展示的件，交付前都过一遍 break-ui（#279）。它的「最坏情况」数据不做成开发开关，做成该件文档页里的一个示例并配组件截图，让 pixelgate 一直守着。行情类的最坏情况要有：超长中文简称与带 `*ST` 前缀的名字、8 位以上小数的币价、负数与零、涨跌停、停牌缺值、空列表、一万行。
-- review-animations 结论是 Block 就修到 Approve。
-- learn-taste 提炼的规则不写 DESIGN.md：能用检查表达的做成 lint / token 限制 / 测试，其余照「设计决定写进文档站」写进对应的页；只对 agent 有用的写进本文件。
-- 数字、行情、表格这类高频刷新的面不加装饰动效；弹簧与时长只用 `motion.tokens.json` 里的，不照抄技能里的数值。
-
-**布局偏移**（kubai 028，#319）：状态切换时件抖动、挤开旁边的东西（选中变粗、位数变、滚动条出现），先读 `.claude/skills/diagnose-layout-shift/SKILL.md`：先量后改，改完用 `packages/react/scripts/state-room.mjs` 再量；占位的算术在 `src/lib/room.ts`。
-
-**动效与交互统一**（2026-12-10 用户定，#349）：全库一套手感，别家产品只参考「要有什么功能」，样子与动法照文档站「设计决策 · 状态切换」的四个样板（忙碌用 Button `pending`、报错就地不挪提交按钮、展开只用一套测量高度、可点的都有 `k-press*`）。
-- 动效参数只用令牌：CSS 写 `var(--dur-*) var(--ease-*)`，Tailwind 写 `duration-(--dur-hover) ease-(--ease-hover)`，motion/react 从 `src/lib/motion.ts` 取（snappy / gentle / settle / exit / hover / staggerDelay / SPIN_S / SHAKE_S）。不新加曲线。
-- 全部走令牌曲线，不用物理弹簧（用户 2026-12-12 定，#415）：motion 里不写 `type: 'spring'`、不用 `useSpring`，snappy / gentle / settle 是弹簧参数解析出的同一条 ease + 时长，四家引擎同轨、可定格可步进可审核。跟手、跟滚动与拖拽松手要接速度的用 `carry(名)`（`useFollowValue(源, carry('settle'))`、松手传 `velocity`）。棘轮 spring 一类守着，基线 0。
-- 棘轮 `src/motion-ratchet.test.ts`（规则在 `packages/react/scripts/motion-ratchet.mjs` 文件头）：违规逐文件计数，只许比 `src/motion-baseline.json` 少；修掉的跑 `node scripts/motion-ratchet.mjs --lower` 一起提交；例外在那一行写 `motion-ok: 原因`。基线不手改调高。
-- 几何不变量 `browser/state-geometry.browser.test.tsx`：`test.fails` 是已知违反，修好的子票把它改成 `test`。验收分两份报：几何 / 时序（这些测试）与视觉手感（用户 2026-12-06）。
-
-**架构棘轮**（#461 M2，取法 ELY NSH UI 的分层与「相似件合并为 variant」）：`scripts/arch-ratchet.mjs` 守四项，逐项只许比 `scripts/arch-baseline.json` 少，新件四项都得是 0；fast 改了源码就跑它，全量在 `scripts/arch-ratchet.test.ts`。修掉的跑 `node scripts/arch-ratchet.mjs --lower`。
-- 分层：L0 `lib`、`theme`、`fonts`、src 根下的工具文件 → L1 `primitives`、`layout` → L2 `katana`、`motion`、`patterns` → L3 `quotes`、`quant`、`cn`、`ai`、`blocks`、`scenarios` → L4 `a2ui`、`labs`、出口桶。低层不引高层（`import type` 与动态 `import()` 也算）；L3 之间互引照常。新建顶层目录先在脚本的 `LAYERS` 里定层，不登记直接报错。
-- props：一个件的 props 表不超过 8 项。复杂件把细项收进分组对象（`columns`、`format`、`labels`、`slots` 这类），不往顶层平铺。
-- 外观不用布尔：`bare`、`fill`、`show*`、`hide*` 这类写成 `variant` 枚举（零值就是默认），尺寸最多三档。行为类布尔在脚本的 `BEHAVIOR` 里（`default`、`allow`、`auto`、`enable`、`disable`、`is` 开头的整类算行为）。
-- 相似件：两个件的渲染树指纹相似度 ≥ 0.45 就报，多半该合成一个件的 variant、原名做别名导出。
-- a2ui 与 labs 不查 props、外观布尔、相似件（a2ui 跟着 A2UI 协议，labs 是实验件），分层照查。
-- 基线只降不升。两种情况例外：确属不同的件、确属行为的布尔，在基线的 `allow` 里登记 `{ kind, key, why }`，原因不能空，审查时看；件改名或移动，在同一个 PR 里把基线里的旧 key 原样改成新 key，数不变。
 
 **Token**：新代码只读 characteristics（`--k-*`）与语义 token（`--pnl-up`、`--chart-grid`、`--shadow-overlay` 这类），不直接读色阶（`--bg-*`、`--ink-*`、`--signal-*`、`--alpha-white-*`）；阴影不写 rgba，用 `--shadow-*`；状态与涨跌的类型用 `src/lib/severity.ts`、`src/lib/tone.ts`（2026-11-18，G0）。改 token 改 `packages/tokens/src/tokens.json`（弹簧改 `motion.tokens.json`），跑 `pnpm tokens:sync`；改了文档站的页数据或件，跑 `pnpm ds:build`。生成文件不手改。
 
-**视觉棘轮**（#518，取法 Tern 的 design-rulebook：能机械判断的设计规则做成检查，不靠人再看）：`packages/react/scripts/design-ratchet.mjs` 数四类，逐文件计数，只许比 `src/design-baseline.json` 少，新文件必须是 0；fast 改了源码就跑（不到 1 秒），全量在 `src/design-ratchet.test.ts`。
-- `scale` 直接读色阶（`var(--bg-N|--ink-N|--signal-*|--alpha-white-N)` 与 `bg-ink-2` 这类类名）：读 characteristics 与语义 token。
-- `shadow` 阴影里写死颜色：用 `var(--shadow-*)`。
-- `literal` 阴影之外的裸颜色（`#hex`、`rgb()`、`hsl()`）：去 `tokens.json` 找或加；`color-mix()` 拿令牌派生色不算。
-- `nudge` 像素微调对齐（`top: 1px`、`mt-px`、`translateY(-1px)`）：靠盒子与基线对齐，一像素对不齐是量错了（diagnose-layout-shift）。
-- 修掉的跑 `node scripts/design-ratchet.mjs --lower` 一起提交；几何本身的偏移（角标、勾）在那一行写 `design-ok: 原因`。基线不手改调高。
-- Tern 里偏口味的禁令（侧边色条、文字按钮不做胶囊、不许大写）没有进检查：它们属于「已定的设计决定」，要用户定了再加。
+## 按任务读（用到再读，不用全读）
 
-## 验收（2026-11-23 用户定，#143）
+| 做什么 | 读 |
+| --- | --- |
+| 做新件、改交互与动效、状态切换抖动、break-ui | [docs/agents/ui-motion.md](docs/agents/ui-motion.md) |
+| 棘轮红了（motion / arch / design）、要改棘轮 | [docs/agents/ratchets.md](docs/agents/ratchets.md) |
+| 全量门禁、发包检查、视觉回归、多 worker 并行、云会话 | [docs/agents/gates.md](docs/agents/gates.md) |
+| 交 PR 的回执、审查、验收、关票 | [docs/agents/verification.md](docs/agents/verification.md) |
+| 打标签、更新日志、给 KATANAview 升版本 | [docs/agents/release.md](docs/agents/release.md) |
 
-词的意思见 [GLOSSARY.md](GLOSSARY.md)：回执、审查、验收、功能地图、判据。做法照 pstack（Lauren Tan）的 `create-verification-skill` 与 `create-formal-verification-skill`。
-
-- **正向证明**（2026-12-11，#398，取自 Vela）：绿的门禁证明不了新能力。每个新能力要有一条「能力不在就会红」的检查；修 bug 先写一条在修之前会红的测试。新加的检查器自己要能红：判定写成纯函数配单测（`scripts/package-gates.test.ts`），要量的东西各有一条只漏那一样的对照（内存泄漏的三条对照）。
-- **探用户真看到的，不探元素在不在**（同上）：浏览器里的检查断言计算后的结果——主题里解析出的颜色、非空的包围盒、可见性、真点出来的数变化；`data-state=open` 但透明、节点在但跑出了主题变量的范围，这种都要能抓到。
-- **回执不算数**：执行者（人或 agent）交回的 PASS / ISSUES 只是自述，不能代替审查或验收。
-- **审查与验收分开**：审查是另一个会话读 diff 找缺陷，管代码好不好；验收是另一个会话照功能地图亲手驱动、按票里的判据逐条给证据（过 / 不过 / 没法验），管功能到没到。
-- **审查用 `.claude/agents/reviewer.md`（2026-12-10，#347）**：只读、只提问题，按放的位置与做法、范围、测试质量、简洁四项打分，再核对回执。审查跟 CI 并行跑，不拦合并（「门禁绿就合 + 抽查」不变），「需修改」的问题开修复 PR。审查用 Sonnet 或 Opus，不用 Haiku。出处：MergeReady-Bench（arXiv:2612.02506）测出测试通过的改动里一半多达不到合并标准，固定模型只加一个独立审查者，可合并率从 23% 到 49%。
-- **回执要指到最后一次改动之后的验证**：提交后在 `packages/react` 跑 `pnpm fast --base origin/main`，把末尾那行「回执：fast 通过 · patch …」原样贴进 PR 正文；patch 是 `git patch-id --stable`，rebase 不变、内容一改就变，审查者自己算一遍对照（思路出自组织内 Mouriya-Emma/skills 的 gh-contract；整套 `ghc` 要求 issue 照它的模板写，接不接等对照实验，见 #347）。改完没再跑就写「没验证」。
-- **验收不拦合并，只拦关票**：门禁过了照旧可以合（2026-11-14 那条不变）；票要等验收过了才关，验收没过就另开修复 PR。
-- **验证技能 `.claude/skills/verify-katanaui/`**：在真实浏览器里驱动文档站、留证据；新件或改了行为的件，同一个 PR 里补它在功能地图（`.claude/skills/verify-katanaui/features/`）里的那一份。
-- **形式化验证只挑最贵的承诺**：违背了会伤用户、测试又难覆盖的才做（第一个是订单簿合并档位，`.claude/skills/formal-tick-merge/`）。验证要能失败：故意改坏被保护的代码要变红。代码动了按技能里记的覆盖范围重跑，重新对齐后再推进同步提交。
-
-## 发版
-
-还没有 npm（仓库私有，见 #2「发布与消费」）。发版就是在 main 上打标签 `vX.Y.Z`，同时改 `packages/*/package.json` 的 version；
-消费方写 `git+https://github.com/XartLab/KatanaUI.git#vX.Y.Z&path:packages/react`。破坏性改动在 PR 正文写清怎么改。
-
-**更新日志**（2026-12-11，#398，照 Vela）：用户看得到的改动在同一个 PR 里写进根目录 `CHANGELOG.md` 的 `[Unreleased]`；发过的版本那一段不再改，发版时把 `[Unreleased]` 改成版本号。写给用组件库的人看：能多做什么、哪里变了、要不要改调用，破坏性改动写「Breaking：改了什么、怎么改」；内部重构、测试、CI 不写。
-
-**按批发版**（2026-11-21 用户定，《人月神话》：团队之间的接口按版本走）：一批改动（用户点头的几件，或一天里给 KATANAview 用的组件 PR）合完打一个标签，不为每个 PR 打。KATANAview 只升到标签、一批升一次（它的 AGENTS.md「组件库已搬出」）；它被这边某个修复卡住时可以先升到提交号，下一批打标签时换回。改了 `dependencies` 的批次在发版说明里写明，KATANAview 那边要正常 `pnpm install` 重算锁文件。
+**每次都会踩的几条**：云会话出的截图不收为基线（缺的写进 PR 正文，由 5090 出图）；棘轮基线只降不升；回执要贴最后一次改动之后的 `pnpm fast` 那一行；生成文件不手改。
 
 ## 提交
 

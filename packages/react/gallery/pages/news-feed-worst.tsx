@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// NewsFeed 胶囊带涨跌幅的最坏情况（#455，AGENTS.md「break-ui 的最坏情况做成文档页示例并配组件截图」）：
+// NewsFeed 胶囊带涨跌幅的最坏情况（#455，docs/agents/ui-motion.md「break-ui 的最坏情况做成文档页示例并配组件截图」）：
 // 420px 窄容器、chips + change、60 条（超过虚拟化阈值 50，行高由 news-feed-rows.ts 预先算），A 股约定 data-updown="cn"（涨红跌绿）。
 // 涨跌幅轮流取正、负、零、四舍五入成零、缺值（null 写「—」）、不给、主板 ±10% 与创业板 ±20% 涨跌停；名字带超长中文简称与 *ST。
 // 窄到一排放不下两枚胶囊时胶囊折行、标题列被挤窄，行高照算（browser/news-feed-rows.browser.test.tsx 量几何，组件截图 news-feed 守样子）。
