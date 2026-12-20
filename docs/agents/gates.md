@@ -12,3 +12,5 @@
 
 **并行派发**（2026-11-18，G1–G6 一轮用了约 7 小时的教训）：这台机器 2 核 7G，同时最多 2 个 worker；worker 只跑 `pnpm fast`，不跑全量 e2e / vr。并行批次里 worker 不提交生成物（registry.json、props.generated.json、design-system/**、a2ui v1.json、tokens.css），合并后统一重新生成；单独一张、不与别的 PR 并行改同一批生成物的 PR 照常提交（一致性检查要求）。按文件边界切批，共享的 tokens.json、ui.css、registry.ts、index.ts 由编排者在合并时一次改；批次间先约定好新 token 名。
 几个会话共用一台机器时（2026-12-13）：每个会话的 e2e 各设一个 `E2E_PORT`（默认 5331 被占时 playwright 起不来）；派活前先 `gh api 'repos/XartLab/KatanaUI/pulls?state=all&per_page=20'` 看有没有别的会话已经在做同一张票（当天模块 2、#211、#272 都被两个会话各做了一遍）。
+
+**CI 红了先分真假**（#522）：`pnpm ci:heal --pr <号>` 等那次 CI 跑完，逐个失败的 job 看日志：有断言失败、`N failed`、类型错误的是真失败，原样列证据；步骤失败却没有任何失败证据（测试没出汇总行就退出、runner 被关、被杀、磁盘满）的是中断，自动重跑，最多 3 轮。退出码 0 全绿，1 有真失败，2 中断重跑到上限仍红（查宿主内存、磁盘与并发 runner 数，不是代码）。别手点 Re-run 去碰运气。
