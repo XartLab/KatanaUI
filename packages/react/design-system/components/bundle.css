@@ -26966,6 +26966,12 @@ button.k-sm-head:focus-visible {
   background: var(--ard-tone);
 }
 
+@supports (color: color-mix(in lab, red, red)) {
+  .k-ard-ticks i[data-tick="lit"] {
+    background: var(--ds-c-15lylxx);
+  }
+}
+
 .k-ard-ticks i[data-tick="current"] {
   background: var(--k-content-primary-foreground);
   outline: 2px solid var(--ard-tone);
@@ -37653,7 +37659,7 @@ button.k-cntl-card:focus-visible {
 
 @supports (color: color-mix(in lab, red, red)) {
   .k-mh-cell[data-tone="up"][data-seq="0"], .k-mh-legend i[data-tone="up"][data-seq="0"] {
-    --k-cell: color-mix(in srgb, var(--pnl-up) 12%, transparent);
+    --k-cell: color-mix(in srgb, var(--pnl-up) 10%, transparent);
   }
 }
 
@@ -37663,7 +37669,7 @@ button.k-cntl-card:focus-visible {
 
 @supports (color: color-mix(in lab, red, red)) {
   .k-mh-cell[data-tone="up"][data-seq="1"], .k-mh-legend i[data-tone="up"][data-seq="1"] {
-    --k-cell: color-mix(in srgb, var(--pnl-up) 22%, transparent);
+    --k-cell: color-mix(in srgb, var(--pnl-up) 17%, transparent);
   }
 }
 
@@ -37673,7 +37679,7 @@ button.k-cntl-card:focus-visible {
 
 @supports (color: color-mix(in lab, red, red)) {
   .k-mh-cell[data-tone="up"][data-seq="2"], .k-mh-legend i[data-tone="up"][data-seq="2"] {
-    --k-cell: color-mix(in srgb, var(--pnl-up) 34%, transparent);
+    --k-cell: color-mix(in srgb, var(--pnl-up) 25%, transparent);
   }
 }
 
@@ -37683,7 +37689,7 @@ button.k-cntl-card:focus-visible {
 
 @supports (color: color-mix(in lab, red, red)) {
   .k-mh-cell[data-tone="up"][data-seq="3"], .k-mh-legend i[data-tone="up"][data-seq="3"] {
-    --k-cell: color-mix(in srgb, var(--pnl-up) 48%, transparent);
+    --k-cell: color-mix(in srgb, var(--pnl-up) 34%, transparent);
   }
 }
 
@@ -37693,7 +37699,7 @@ button.k-cntl-card:focus-visible {
 
 @supports (color: color-mix(in lab, red, red)) {
   .k-mh-cell[data-tone="up"][data-seq="4"], .k-mh-legend i[data-tone="up"][data-seq="4"] {
-    --k-cell: color-mix(in srgb, var(--pnl-up) 64%, transparent);
+    --k-cell: color-mix(in srgb, var(--pnl-up) 44%, transparent);
   }
 }
 
@@ -37703,7 +37709,7 @@ button.k-cntl-card:focus-visible {
 
 @supports (color: color-mix(in lab, red, red)) {
   .k-mh-cell[data-tone="down"][data-seq="0"], .k-mh-legend i[data-tone="down"][data-seq="0"] {
-    --k-cell: color-mix(in srgb, var(--pnl-down) 12%, transparent);
+    --k-cell: color-mix(in srgb, var(--pnl-down) 10%, transparent);
   }
 }
 
@@ -37713,7 +37719,7 @@ button.k-cntl-card:focus-visible {
 
 @supports (color: color-mix(in lab, red, red)) {
   .k-mh-cell[data-tone="down"][data-seq="1"], .k-mh-legend i[data-tone="down"][data-seq="1"] {
-    --k-cell: color-mix(in srgb, var(--pnl-down) 22%, transparent);
+    --k-cell: color-mix(in srgb, var(--pnl-down) 17%, transparent);
   }
 }
 
@@ -37723,7 +37729,7 @@ button.k-cntl-card:focus-visible {
 
 @supports (color: color-mix(in lab, red, red)) {
   .k-mh-cell[data-tone="down"][data-seq="2"], .k-mh-legend i[data-tone="down"][data-seq="2"] {
-    --k-cell: color-mix(in srgb, var(--pnl-down) 34%, transparent);
+    --k-cell: color-mix(in srgb, var(--pnl-down) 25%, transparent);
   }
 }
 
@@ -37733,7 +37739,7 @@ button.k-cntl-card:focus-visible {
 
 @supports (color: color-mix(in lab, red, red)) {
   .k-mh-cell[data-tone="down"][data-seq="3"], .k-mh-legend i[data-tone="down"][data-seq="3"] {
-    --k-cell: color-mix(in srgb, var(--pnl-down) 48%, transparent);
+    --k-cell: color-mix(in srgb, var(--pnl-down) 34%, transparent);
   }
 }
 
@@ -37743,7 +37749,7 @@ button.k-cntl-card:focus-visible {
 
 @supports (color: color-mix(in lab, red, red)) {
   .k-mh-cell[data-tone="down"][data-seq="4"], .k-mh-legend i[data-tone="down"][data-seq="4"] {
-    --k-cell: color-mix(in srgb, var(--pnl-down) 64%, transparent);
+    --k-cell: color-mix(in srgb, var(--pnl-down) 44%, transparent);
   }
 }
 
@@ -43206,6 +43212,7 @@ button.k-rb-status:focus-visible {
   --ds-c-vxdi04: color-mix(in srgb, var(--k-status-danger-foreground) 55%, transparent);
   --ds-c-1kkeir6: color-mix(in srgb, var(--k-content-secondary-foreground) 28%, transparent);
   --ds-c-1ou24lw: color-mix(in oklab, var(--ard-tone) 16%, transparent);
+  --ds-c-15lylxx: color-mix(in oklab, var(--ard-tone) 80%, transparent);
   --ds-c-7c79iv: color-mix(in oklab, var(--ard-tone) 55%, transparent);
   --ds-c-uumw93: color(from var(--div-pos-200) srgb clamp(0, calc((.44 - (.2126 * r + .7152 * g + .0722 * b)) * 1000), 1) clamp(0, calc((.44 - (.2126 * r + .7152 * g + .0722 * b)) * 1000), 1) clamp(0, calc((.44 - (.2126 * r + .7152 * g + .0722 * b)) * 1000), 1));
   --ds-c-vhsycv: color(from var(--div-neg-200) srgb clamp(0, calc((.44 - (.2126 * r + .7152 * g + .0722 * b)) * 1000), 1) clamp(0, calc((.44 - (.2126 * r + .7152 * g + .0722 * b)) * 1000), 1) clamp(0, calc((.44 - (.2126 * r + .7152 * g + .0722 * b)) * 1000), 1));
