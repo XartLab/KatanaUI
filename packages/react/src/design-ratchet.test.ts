@@ -45,7 +45,11 @@ describe('检查器自己能红：每一类的坏写法都数得出来，好写�
       'vertical-align: -2px',
       'className="translate-y-[1px]"',
     ],
-    stripe: ['border-left: 3px solid var(--k-accent);', 'box-shadow: inset 2px 0 0 var(--k-accent);', 'className="border-l-2"'],
+    stripe: [
+      'border-left: 3px solid var(--k-accent);',
+      'box-shadow: inset 2px 0 0 var(--k-accent);',
+      'className="border-l-2"',
+    ],
     caps: ['text-transform: uppercase;', 'className="text-xs uppercase"'],
   }
 
@@ -66,7 +70,11 @@ describe('检查器自己能红：每一类的坏写法都数得出来，好写�
       'background: color-mix(in srgb, var(--k-accent) 40%, transparent);',
       'top: 1px; /* design-ok: 右上角角标的几何偏移 */',
     ]
-    ok.push('border-left: 1px solid var(--k-separable-bold-borderColor);', 'text-transform: none;', 'border-left: 3px solid red; /* design-ok: 方角整行的标记 */')
+    ok.push(
+      'border-left: 1px solid var(--k-separable-bold-borderColor);',
+      'text-transform: none;',
+      'border-left: 3px solid red; /* design-ok: 方角整行的标记 */',
+    )
     for (const line of ok) expect(Object.values(countText(line)), line).toEqual([0, 0, 0, 0, 0, 0])
   })
 
