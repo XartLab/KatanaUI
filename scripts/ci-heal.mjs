@@ -8,7 +8,9 @@
 //   node scripts/ci-heal.mjs --run 50590767319   指定某次 run
 //   node scripts/ci-heal.mjs --branch main       某个分支的最新一次
 //   --repo XartLab/KatanaUI（默认）  --max-rounds 3  --dry（只判定不重跑）
-// 退出码：0 全绿（含重跑后转绿）；1 有真失败；2 中断重跑到上限仍红，多半是宿主资源，不是代码。
+// 退出码：0 全绿（含重跑后转绿）；1 有真失败；2 中断重跑到上限仍红，多半是宿主资源，不是代码；
+//         3 run 没跑成（被取消、被新提交替掉、要人批准等），既不算绿也没有可判的红 job。
+// 只看 CI 工作流（.github/workflows/ci.yml）的 run：pages.yml 也由 main 的推送触发，取「分支最新一次」会取到它（#523 评审）。
 import { execFileSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 
@@ -52,6 +54,30 @@ export function classify(log) {
   return { kind: 'infra', evidence: [sign ?? '步骤失败但日志里没有任何失败证据（测试没出汇总行就退出）'] }
 }
 
+const WORKFLOW = 'ci.yml'
+/** 要红的 job 结论：失败与超时（超时多半是被打断，交给 classify 判）。 */
+const RED = new Set(['failure', 'timed_out'])
+
+/** 取最新一次 CI run 的查询：只在 CI 工作流里找。 */
+export function runsQuery(repo, { headSha, branch } = {}) {
+  const q = new URLSearchParams({ per_page: '1' })
+  if (headSha) q.set('head_sha', headSha)
+  else if (branch) q.set('branch', branch)
+  else q.set('event', 'pull_request')
+  return `repos/${repo}/actions/workflows/${WORKFLOW}/runs?${q}`
+}
+
+/**
+ * 跑完的 run 与它的 job → 'green' | 'red' | 'unfinished'。
+ * 只有 run 结论是 success 才算绿；有失败或超时的 job 是红；其余（cancelled、action_required、stale…）是没跑成，不报全绿。
+ */
+export function verdictOf(run, jobs) {
+  if (run.conclusion === 'success') return { kind: 'green', red: [] }
+  const red = jobs.filter((j) => RED.has(j.conclusion))
+  if (red.length) return { kind: 'red', red }
+  return { kind: 'unfinished', red: [] }
+}
+
 const gh = (...args) => execFileSync('gh', ['api', ...args], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
 const json = (...args) => JSON.parse(gh(...args))
 const sleep = (s) => new Promise((r) => setTimeout(r, s * 1000))
@@ -61,12 +87,8 @@ async function main() {
   const repo = o.repo ?? 'XartLab/KatanaUI'
   let runId = o.run
   if (!runId) {
-    let q = `repos/${repo}/actions/runs?per_page=1&event=pull_request`
-    if (o.pr) {
-      const pr = json(`repos/${repo}/pulls/${o.pr}`)
-      q = `repos/${repo}/actions/runs?per_page=1&head_sha=${pr.head.sha}`
-    } else if (o.branch) q = `repos/${repo}/actions/runs?per_page=1&branch=${o.branch}`
-    const run = json(q).workflow_runs?.[0]
+    const headSha = o.pr ? json(`repos/${repo}/pulls/${o.pr}`).head.sha : undefined
+    const run = json(runsQuery(repo, { headSha, branch: o.branch })).workflow_runs?.[0]
     if (!run) return fail(1, '找不到 CI run')
     runId = run.id
   }
@@ -74,11 +96,12 @@ async function main() {
   for (let round = 1; ; round++) {
     const run = await settled(repo, runId)
     const jobs = json(`repos/${repo}/actions/runs/${runId}/jobs?per_page=100&filter=latest`).jobs
-    const red = jobs.filter((j) => j.conclusion === 'failure')
-    if (run.conclusion === 'success' || !red.length) {
+    const { kind, red } = verdictOf(run, jobs)
+    if (kind === 'green') {
       console.log(`✓ CI 全绿${round > 1 ? `（重跑 ${round - 1} 轮后）` : ''}`)
       return 0
     }
+    if (kind === 'unfinished') return fail(3, `run ${runId} 结论是 ${run.conclusion}，没有红的 job 可判，也不算全绿`)
     const verdicts = red.map((j) => ({ job: j, ...classify(gh(`repos/${repo}/actions/jobs/${j.id}/logs`)) }))
     const real = verdicts.filter((v) => v.kind === 'real')
     for (const v of verdicts) console.log(`${v.kind === 'real' ? '✗ 真失败' : '↻ 中断  '} ${v.job.name}：${v.evidence.join(' | ')}`)
@@ -114,7 +137,7 @@ function parse(argv) {
 }
 
 function fail(code, msg) {
-  console.log(`${code === 0 ? '·' : code === 2 ? '⚠' : '✗'} ${msg}`)
+  console.log(`${code === 0 ? '·' : code === 2 || code === 3 ? '⚠' : '✗'} ${msg}`)
   return code
 }
 

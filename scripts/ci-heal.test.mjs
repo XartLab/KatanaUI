@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { classify, clean } from './ci-heal.mjs'
+import { classify, clean, runsQuery, verdictOf } from './ci-heal.mjs'
 
 const pnpmEcho = ` [ELIFECYCLE] Test failed. See above for more details.
  Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
@@ -44,5 +44,28 @@ describe('ci-heal 判定', () => {
   it('「0 failed」不算失败证据；颜色码与时间戳先清掉', () => {
     assert.equal(classify('Tests  0 failed | 12 passed\nENOSPC').kind, 'infra')
     assert.equal(clean('2026-12-20T06:24:57.2514058Z \x1b[31mboom\x1b[0m'), 'boom')
+  })
+})
+
+describe('ci-heal 选 run 与定结论（#523 评审）', () => {
+  it('只在 CI 工作流里找，不会取到 pages.yml 的 run', () => {
+    assert.match(runsQuery('o/r', { branch: 'main' }), /^repos\/o\/r\/actions\/workflows\/ci\.yml\/runs\?.*branch=main/)
+    assert.match(runsQuery('o/r', { headSha: 'abc' }), /workflows\/ci\.yml\/runs\?.*head_sha=abc/)
+    assert.match(runsQuery('o/r'), /workflows\/ci\.yml\/runs\?.*event=pull_request/)
+  })
+
+  it('只有 run 结论 success 才算绿', () => {
+    assert.equal(verdictOf({ conclusion: 'success' }, []).kind, 'green')
+  })
+
+  it('被取消、没有红 job：没跑成，不报全绿', () => {
+    const jobs = [{ conclusion: 'success' }, { conclusion: 'cancelled' }]
+    assert.equal(verdictOf({ conclusion: 'cancelled' }, jobs).kind, 'unfinished')
+  })
+
+  it('超时的 job 算红，交给 classify 判', () => {
+    const v = verdictOf({ conclusion: 'timed_out' }, [{ name: 'e2e', conclusion: 'timed_out' }, { conclusion: 'success' }])
+    assert.equal(v.kind, 'red')
+    assert.deepEqual(v.red.map((j) => j.name), ['e2e'])
   })
 })
