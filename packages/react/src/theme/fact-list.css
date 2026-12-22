@@ -1,0 +1,56 @@
+/* SPDX-License-Identifier: MIT */
+/* 事实表（quotes/fact-list.tsx，#534；搬自 KATANAview #2980 的 .kc-rp-facts / .kc-rp-fact）：展开明细里「标签 + 等宽读数 + 时刻」一行一项，
+   auto-fill 每项最窄 150px；标签 caption 次级墨色、最窄 3.5em（读数对齐成一列），放不下时先收标签到 3.5em、再收读数，各自省略号截断，不压到下一项；读数 data 等宽带涨跌色；时刻 caption 等宽次级墨色。 */
+.k-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--space-hair) var(--space-3);
+  min-width: 0;
+  margin: 0;
+}
+.k-fact {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.k-fact > dt {
+  flex: 0 100 auto;
+  min-width: 3.5em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--k-content-secondary-foreground);
+  font: var(--text-caption) var(--font-sans);
+  white-space: nowrap;
+}
+.k-fact > dd {
+  display: flex;
+  /* 先收标签（dt 的收缩系数 100，收到 3.5em 为止），再收读数：读数比标签要紧。系数不能小于 1，不然剩下的负空间只分走一部分、照样溢出。 */
+  flex: 0 1 auto;
+  align-items: baseline;
+  gap: var(--space-1);
+  min-width: 0;
+  margin: 0;
+}
+.k-fact-value {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--k-content-primary-foreground);
+  font: var(--text-data) var(--font-num);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.k-fact[data-tone='up'] .k-fact-value {
+  color: var(--k-tone-up-foreground);
+}
+.k-fact[data-tone='down'] .k-fact-value {
+  color: var(--k-tone-down-foreground);
+}
+.k-fact-note {
+  flex: none;
+  color: var(--k-content-secondary-foreground);
+  font: var(--text-caption) var(--font-num);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}

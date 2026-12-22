@@ -1,7 +1,7 @@
 // 自动生成（scripts/api-report.mjs）：公开接口快照，不手改。接口变了跑 pnpm api 更新，并在 CHANGELOG 写给用户看的说明。
 import { ChartStatusProps, GapMode } from "./series-geometry.js";
 import "./rating-text.js";
-import { CompactFormat } from "./index2.js";
+import { CompactFormat, Tone } from "./index2.js";
 import { FormatPrice, QuoteRow, QuoteTone, WatchlistRow, WatchlistSort } from "./watchlist.js";
 import { MouseEvent, ReactNode } from "react";
 import { AssetClass } from "@katana-ui/logos";
@@ -593,6 +593,98 @@ export type MiniChartProps = ChartStatusProps & {
   className?: string;
 };
 export declare function MiniChart({ symbol, name, logoSrc, badge, price, unit, digits, formatPrice, change, values, times, domain, sessions, formatTime, baseline, interactive, look, chartHeight, live, onSelect, labels, className, gaps, loading, loadingText, emptyText, emptyDescription, error }: MiniChartProps): import("react").JSX.Element;
+/** One period of the day. */
+export type PeriodStripCell = {
+  /** Stable id; it is what value and onValueChange carry. */
+  id: string;
+  /** Period name, e.g. "Open". 段名（「开盘」）。 */
+  label: string;
+  /** Time range, e.g. "09:30–10:00"; hidden when the strip is narrower than 480px (still in description). 时间范围；条宽不到 480px 时收起。 */
+  range?: string;
+  /** Mini trend from old to new; null is a missing point and breaks the line. Fewer than two numbers draw no line. 迷你走势，从旧到新，null 是缺。 */
+  values?: readonly (number | null)[];
+  /** Baseline of the mini trend (the period's first price): above it is the up color, below it the down color. 基准（段首）。 */
+  baseline?: number | null;
+  /** The main reading, already formatted by the caller, e.g. "+0.25%". 主读数（调用方格式化好）。 */
+  value: string;
+  /** Direction of the reading; only the reading is colored. Defaults to flat. 读数的涨跌，只上在读数上。 */
+  tone?: Tone;
+  /** One word: the shape of the period, or "Not yet" / "No data". 一个词（形态，或「未到」「无数据」）。 */
+  word?: string;
+  /** Footnote, e.g. "Volume 30%"; omitted when empty. 脚注，空串不画。 */
+  foot?: string;
+  /** No reading (not reached yet, no data): the cell is dimmed, dashed and cannot be opened. 没有读数：调暗、虚线边、不能展开。 */
+  muted?: boolean;
+  /** Accessible name of the cell, a whole sentence. 读屏名（整句）。 */
+  description: string;
+};
+/** full draws every part; compact only the reading and the word (for strips stacked to compare, with period names in a header). */
+export type PeriodStripVariant = 'full' | 'compact';
+export type PeriodStripProps = {
+  /**
+   * The periods, left to right; they share the width equally.
+   * 几段，从左到右，等宽。
+   */
+  cells: readonly PeriodStripCell[];
+  /**
+   * The open cell's id (controlled); null when none is open.
+   * 展开着的那一格（受控）；null 是都没展开。
+   */
+  value?: string | null;
+  /**
+   * The open cell's id at first (uncontrolled). Defaults to null.
+   * 不受控时一开始展开哪一格，默认 null。
+   */
+  defaultValue?: string | null;
+  /**
+   * Called with the cell id when a cell is opened, or null when the open cell is clicked again.
+   * 点一格交出它的 id；再点开着的那一格交出 null。
+   */
+  onValueChange?: (value: string | null) => void;
+  /**
+   * Accessible name of the whole strip (role=group).
+   * 整条的读屏名（role=group）。
+   */
+  label: string;
+  /**
+   * full (default) draws the name, range, mini trend, reading, word and footnote; compact only the reading and the word.
+   * full（默认）画全；compact 只画读数与词（几条并排比时用，段名由调用方在表头写一次）。
+   */
+  variant?: PeriodStripVariant;
+  /** Extra class names on the root. */
+  className?: string;
+};
+/** A day cut into periods: each cell shows a name, a mini trend and a reading; click one to open its details below. */
+export declare function PeriodStrip({ cells, value, defaultValue, onValueChange, label, variant, className }: PeriodStripProps): import("react").JSX.Element;
+/** One fact: a label, a formatted reading and an optional note such as the time it happened. */
+export type FactItem = {
+  /** Stable id; defaults to the label. */
+  id?: string;
+  /** Label before the reading, e.g. "High". 标签（「最高」）。 */
+  label: string;
+  /** The reading, already formatted, e.g. "+1.25%". 读数（调用方格式化好）。 */
+  value: string;
+  /** Direction of the reading; only the reading is colored. Defaults to flat. 读数的涨跌。 */
+  tone?: Tone;
+  /** Small note after the reading, usually the time, e.g. "10:42". 读数后的小字，一般是时刻。 */
+  note?: string;
+};
+export type FactListProps = {
+  /**
+   * The facts in reading order.
+   * 几项，按阅读次序。
+   */
+  items: readonly FactItem[];
+  /**
+   * Accessible name of the list; omit when a heading next to it already names it.
+   * 读屏名；旁边已有标题时不用给。
+   */
+  label?: string;
+  /** Extra class names on the root. */
+  className?: string;
+};
+/** A compact definition list: label, monospace reading and an optional time, one fact per item. */
+export declare function FactList({ items, label, className }: FactListProps): import("react").JSX.Element;
 export declare const TREEMAP_W = 1000;
 export declare const TREEMAP_H = 600;
 /** 排布的尺寸与组头高；不给就是 1000 × 600 的排布单位与 28（旧调用方不变）。传实际像素就能按真实尺寸排、按像素判断格子够不够大。 */

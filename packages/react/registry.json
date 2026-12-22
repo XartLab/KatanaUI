@@ -374,6 +374,11 @@
           "target": "~/src/katana/ui/theme/experiment-card.css"
         },
         {
+          "path": "src/theme/fact-list.css",
+          "type": "registry:file",
+          "target": "~/src/katana/ui/theme/fact-list.css"
+        },
+        {
           "path": "src/theme/fallback-chain.css",
           "type": "registry:file",
           "target": "~/src/katana/ui/theme/fallback-chain.css"
@@ -707,6 +712,11 @@
           "path": "src/theme/period-returns-table.css",
           "type": "registry:file",
           "target": "~/src/katana/ui/theme/period-returns-table.css"
+        },
+        {
+          "path": "src/theme/period-strip.css",
+          "type": "registry:file",
+          "target": "~/src/katana/ui/theme/period-strip.css"
         },
         {
           "path": "src/theme/pill.css",
@@ -5984,6 +5994,23 @@
       ]
     },
     {
+      "name": "fact-list",
+      "type": "registry:component",
+      "title": "Fact List",
+      "description": "紧凑的定义列表：一项一行「标签 + 等宽读数 + 时刻」，auto-fill 每项最窄 150px。时段条展开后的明细这类地方用。搬自 KATANAview #2980 的 .kc-rp-fact。",
+      "registryDependencies": [
+        "@katana/cn",
+        "@katana/tone"
+      ],
+      "files": [
+        {
+          "path": "src/quotes/fact-list.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/quotes/fact-list.tsx"
+        }
+      ]
+    },
+    {
       "name": "flash-price",
       "type": "registry:component",
       "title": "Flash Price",
@@ -6194,6 +6221,24 @@
           "path": "src/quotes/performance-strip.tsx",
           "type": "registry:component",
           "target": "~/src/katana/ui/quotes/performance-strip.tsx"
+        }
+      ]
+    },
+    {
+      "name": "period-strip",
+      "type": "registry:component",
+      "title": "Period Strip",
+      "description": "一天切成几段，每段一小格：段名、时间范围、迷你走势（以段首为界上涨色下跌色）、主读数（涨跌色）、一个词、一行脚注；格子是按钮，点一格展开、再点收起，展开的内容由调用方画在条下面。不带数据与文案。搬自 KATANAview #2980（复盘四段条）。",
+      "registryDependencies": [
+        "@katana/cn",
+        "@katana/sparkline",
+        "@katana/tone"
+      ],
+      "files": [
+        {
+          "path": "src/quotes/period-strip.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/quotes/period-strip.tsx"
         }
       ]
     },

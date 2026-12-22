@@ -40,6 +40,9 @@ export {
   type SparklineVariant,
 } from './sparkline.tsx'
 export { MiniChart, type MiniChartProps } from './mini-chart.tsx'
+// 时段条（#534，搬自 KATANAview #2980）。
+export { PeriodStrip, type PeriodStripCell, type PeriodStripProps, type PeriodStripVariant } from './period-strip.tsx'
+export { FactList, type FactItem, type FactListProps } from './fact-list.tsx'
 export { GaugeBar, type GaugeBarClasses, type GaugeBarProps } from './gauge-bar.tsx'
 export { Treemap, type TreemapClasses, type TreemapProps } from './treemap.tsx'
 export {

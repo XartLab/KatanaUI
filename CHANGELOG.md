@@ -7,6 +7,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- **时段条 `PeriodStrip`（#534，从 KATANAview #2980 搬来，`@katana-ui/react/quotes`）。** 一天切成几段，每段一格：段名、时间范围、迷你走势、读数（涨跌色跟 `data-updown`）、一个词、一行脚注；点一格展开、再点收起（`value` / `defaultValue` / `onValueChange`），展开的内容由调用方画在条下面。没读数的格给 `muted`（虚线、不能展开），几条并排比用 `variant="compact"`；条宽不到 480px 收起时间范围，不到 360px 收紧内距。格子类型叫 `PeriodStripCell`（`quant` 里已有一个 `PeriodCell`）。另有事实表 `FactList`（同一出口）：展开明细里「标签 + 等宽读数 + 时刻」一行一项的 `<dl>`，项是 `{ label, value, tone?, note? }`；KATANAview 手写的 `.kc-rp-facts` / `.kc-rp-fact` 可以换成它。KATANAview 可以删掉 `src/ui/PeriodStrip.tsx` 与 `.kc-period-*`：`selected` / `onSelect` 改名 `value` / `onValueChange`，`compact` 改成 `variant="compact"`。
+
 ### Fixed
 
 - 文字对比度：Console、Paper、Dim 三个主题的次级文字略调亮或调深到 ≥ 4.5:1；15 处原先用第三级灰写的文字改用次级文字色；矩阵热力格的涨跌底色整体变浅，字读得清。
