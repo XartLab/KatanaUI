@@ -54,6 +54,7 @@ export type CandleShape = {
 /**
  * 蜡烛排进 width × height 的框：等宽等距，实体宽占一格的 (1 − gap)，价格落到纵轴。
  * 蜡烛太多时每格不到 1 个单位也照排（实体最窄 0.5）。
+ * domain 给了就用它定纵轴（CandleChart 要把均线也包进来，#536），不给按蜡烛的最低到最高上下各留 6%。
  */
 type CandleGeometry = { domain: [number, number]; shapes: CandleShape[] }
 
@@ -62,8 +63,9 @@ export function candleShapes(
   width: number,
   height: number,
   gap = 0.3,
+  fixedDomain?: [number, number],
 ): CandleGeometry | null {
-  const domain = candleDomain(candles)
+  const domain = candles.length === 0 ? null : (fixedDomain ?? candleDomain(candles))
   if (domain === null) return null
   const slot = width / candles.length
   const bodyWidth = Math.max(0.5, slot * (1 - gap))

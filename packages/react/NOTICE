@@ -172,3 +172,10 @@ This package is licensed under the MIT License (see LICENSE).
    只取功能：竞价扫描的结果表按行列出（竞价价、昨收、高开幅度、竞价量比），点行看这一只。我们的竞价表照这个功能用 DataGrid 的 auctionStep 列加 onOpen + renderSubRow 展开 AuctionStep 大图，
    竞价评分分档药丸（`src/cn/auction-tier-filter.tsx`、`auction-tier-model.ts`）与逐笔采样（`src/cn/auction-model.ts` 的 `sampleSteps`）是我们写的；样子不取它的，没有搬它的代码。
    Only the feature of TSP's AuctionScanCard (MIT) is followed (a per-row auction scan table that opens the stock on row click); no design or code is copied.
+21. KATANAview #2986（个股预览，KATANAview #2985）的 `src/ui/PreviewIntraday.tsx`、`src/ui/PreviewCandles.tsx`、`src/ui/use-box-width.ts` 与 `src/styles/stock-preview.css` 的 `.kc-pv-*`（读提交 5bc045a3），
+   以及 #2981（自选小图，KATANAview #2978）的 `packages/market/src/cn-minichart.ts`、`src/panels/watchlist/minichart-shape.ts`、`MiniIntraday.tsx`、`MiniDaily.tsx`（读提交 9b85b72b）：
+   作者是同一个项目，按 KatanaUI #536 以 MIT 收进本包：`src/cn/intraday-chart.tsx`、`intraday-chart-model.ts`（IntradayChart）与 `src/cn/candle-chart.tsx`、`candle-chart-model.ts`（CandleChart），
+   收进来时合成两个件两档（default 与 compact），改写成不认应用的通用件（数据与文案由调用方传，横轴复用本包 cn/session，颜色读语义 token）。宽度量法用本包已有的 `useElementWidth`，没有搬 `use-box-width.ts`。
+   口径对照 TSP（tick-stock-panel，MIT，2026-12-22 读提交 2fcd397 的 `frontend/src/components/EChartsIntraday.tsx`、`stock-analysis/AnalysisKChart.tsx`、`analysis-chart-model.ts`、`lib/chart-types.ts`）：
+   昨收基线、均价线、量柱按涨跌着色、一字板按前收定涨跌这几条口径一致；没有搬它的代码。M4 降采样出自 Jugel 等《M4: A Visualization-Oriented Time Series Data Aggregation》（VLDB 2014）。
+   IntradayChart and CandleChart come from KATANAview #2986 / #2981 by the same authors, relicensed to MIT for this package (#536); conventions cross-checked against TSP (MIT), no code copied.

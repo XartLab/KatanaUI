@@ -291,3 +291,21 @@ export {
   type IntradaySeriesLabels,
   type IntradaySeriesProps,
 } from './intraday-series.tsx'
+// 个股分时与日 K（#536，搬自 KATANAview #2986 的个股预览与 #2981 的自选小图）：两档，default 与表格行内的 compact。
+export {
+  IntradayChart,
+  type IntradayChartFormat,
+  type IntradayChartLabels,
+  type IntradayChartProps,
+  type IntradayLimits,
+  type IntradayMinute,
+  type IntradayVariant,
+} from './intraday-chart.tsx'
+export {
+  CandleChart,
+  type CandleBar,
+  type CandleChartFormat,
+  type CandleChartLabels,
+  type CandleChartProps,
+  type CandleVariant,
+} from './candle-chart.tsx'
