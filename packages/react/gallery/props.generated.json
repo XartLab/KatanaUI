@@ -10923,6 +10923,242 @@
         }
       ]
     },
+    "CandleBar": {
+      "kind": "type",
+      "source": "src/cn/candle-chart-model.ts",
+      "props": [
+        {
+          "name": "time",
+          "type": "string | number",
+          "required": true,
+          "description": "Date or time of the candle, written by format.date in the readout."
+        },
+        {
+          "name": "open",
+          "type": "number",
+          "required": true,
+          "description": "Opening price."
+        },
+        {
+          "name": "high",
+          "type": "number",
+          "required": true,
+          "description": "Highest price."
+        },
+        {
+          "name": "low",
+          "type": "number",
+          "required": true,
+          "description": "Lowest price."
+        },
+        {
+          "name": "close",
+          "type": "number",
+          "required": true,
+          "description": "Closing price."
+        },
+        {
+          "name": "volume",
+          "type": "number | null",
+          "required": false,
+          "description": "Volume; null or omitted draws no bar."
+        }
+      ]
+    },
+    "CandleChart": {
+      "kind": "component",
+      "source": "src/cn/candle-chart.tsx",
+      "props": [
+        {
+          "name": "candles",
+          "type": "readonly CandleBar[]",
+          "required": true,
+          "description": "Candles from oldest to newest; ones with a missing or non-finite price are dropped."
+        },
+        {
+          "name": "averages",
+          "type": "readonly number[]",
+          "required": false,
+          "default": "DEFAULT_AVERAGES",
+          "description": "Moving-average periods; [5, 10, 20] by default, [] for none."
+        },
+        {
+          "name": "count",
+          "type": "number",
+          "required": false,
+          "description": "Draw at most this many of the newest candles; by default as many as fit (at least 3px each)."
+        },
+        {
+          "name": "variant",
+          "type": "CandleVariant",
+          "required": false,
+          "default": "'default'",
+          "description": "default: averages, volume, high / low marks and the readout; compact: candles only, for a table row."
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "description": "Total height in px, legend included; 240 by default, 28 for compact."
+        },
+        {
+          "name": "format",
+          "type": "CandleChartFormat",
+          "required": false,
+          "description": "Number formats."
+        },
+        {
+          "name": "labels",
+          "type": "CandleChartLabels",
+          "required": true,
+          "description": "Texts."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class names."
+        }
+      ]
+    },
+    "CandleChartFormat": {
+      "kind": "type",
+      "source": "src/cn/candle-chart.tsx",
+      "props": [
+        {
+          "name": "price",
+          "type": "(value: number) => string",
+          "required": false,
+          "description": "Price text; defaults to formatPrice (up to 10 decimals)."
+        },
+        {
+          "name": "percent",
+          "type": "(value: number) => string",
+          "required": false,
+          "description": "Change against the previous close, given as a percentage; defaults to formatPercentChange."
+        },
+        {
+          "name": "volume",
+          "type": "(value: number) => string",
+          "required": false,
+          "description": "Volume text; defaults to formatVolume (K / M / B)."
+        },
+        {
+          "name": "date",
+          "type": "(time: string | number) => string",
+          "required": false,
+          "description": "Date text of a candle's time; defaults to String(time)."
+        }
+      ]
+    },
+    "CandleChartLabels": {
+      "kind": "type",
+      "source": "src/cn/candle-chart.tsx",
+      "props": [
+        {
+          "name": "chart",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name of the chart, a full sentence."
+        },
+        {
+          "name": "open",
+          "type": "string",
+          "required": true,
+          "description": "Readout row name of the opening price."
+        },
+        {
+          "name": "high",
+          "type": "string",
+          "required": true,
+          "description": "Readout row name of the highest price."
+        },
+        {
+          "name": "low",
+          "type": "string",
+          "required": true,
+          "description": "Readout row name of the lowest price."
+        },
+        {
+          "name": "close",
+          "type": "string",
+          "required": true,
+          "description": "Readout row name of the closing price and its change."
+        },
+        {
+          "name": "volume",
+          "type": "string",
+          "required": true,
+          "description": "Readout row name of the volume."
+        },
+        {
+          "name": "average",
+          "type": "(period: number) => string",
+          "required": true,
+          "description": "Name of an n-period moving average in the legend (\"MA5\")."
+        },
+        {
+          "name": "empty",
+          "type": "string",
+          "required": false,
+          "description": "Written when there is nothing to draw; omit to leave the plot blank."
+        }
+      ]
+    },
+    "CandleChartProps": {
+      "kind": "type",
+      "source": "src/cn/candle-chart.tsx",
+      "props": [
+        {
+          "name": "candles",
+          "type": "readonly CandleBar[]",
+          "required": true,
+          "description": "Candles from oldest to newest; ones with a missing or non-finite price are dropped."
+        },
+        {
+          "name": "averages",
+          "type": "readonly number[]",
+          "required": false,
+          "description": "Moving-average periods; [5, 10, 20] by default, [] for none."
+        },
+        {
+          "name": "count",
+          "type": "number",
+          "required": false,
+          "description": "Draw at most this many of the newest candles; by default as many as fit (at least 3px each)."
+        },
+        {
+          "name": "variant",
+          "type": "CandleVariant",
+          "required": false,
+          "description": "default: averages, volume, high / low marks and the readout; compact: candles only, for a table row."
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "description": "Total height in px, legend included; 240 by default, 28 for compact."
+        },
+        {
+          "name": "format",
+          "type": "CandleChartFormat",
+          "required": false,
+          "description": "Number formats."
+        },
+        {
+          "name": "labels",
+          "type": "CandleChartLabels",
+          "required": true,
+          "description": "Texts."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class names."
+        }
+      ]
+    },
     "CandleShape": {
       "kind": "type",
       "source": "src/cn/mini-k-model.ts",
@@ -10976,6 +11212,11 @@
           "description": ""
         }
       ]
+    },
+    "CandleVariant": {
+      "kind": "type",
+      "source": "src/cn/candle-chart-model.ts",
+      "props": []
     },
     "Card": {
       "kind": "component",
@@ -35312,6 +35553,229 @@
         }
       ]
     },
+    "IntradayChart": {
+      "kind": "component",
+      "source": "src/cn/intraday-chart.tsx",
+      "props": [
+        {
+          "name": "minutes",
+          "type": "readonly IntradayMinute[]",
+          "required": true,
+          "description": "Minutes of the day in any order; times not on the A-share session axis are dropped."
+        },
+        {
+          "name": "base",
+          "type": "number",
+          "required": true,
+          "description": "Previous close: the baseline and the centre of the symmetric price axis."
+        },
+        {
+          "name": "limits",
+          "type": "IntradayLimits | null",
+          "required": false,
+          "description": "Limit-up / limit-down prices: the axis then reaches at least to them and both lines are drawn."
+        },
+        {
+          "name": "variant",
+          "type": "IntradayVariant",
+          "required": false,
+          "default": "'default'",
+          "description": "default: readout, volume, edge prices and time ticks; compact: a 24–32px in-row chart without them."
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "description": "Total height in px, time ticks included; 240 by default, 28 for compact."
+        },
+        {
+          "name": "format",
+          "type": "IntradayChartFormat",
+          "required": false,
+          "description": "Number formats."
+        },
+        {
+          "name": "labels",
+          "type": "IntradayChartLabels",
+          "required": true,
+          "description": "Texts."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class names."
+        }
+      ]
+    },
+    "IntradayChartFormat": {
+      "kind": "type",
+      "source": "src/cn/intraday-chart.tsx",
+      "props": [
+        {
+          "name": "price",
+          "type": "(value: number) => string",
+          "required": false,
+          "description": "Price text; defaults to formatPrice (up to 10 decimals)."
+        },
+        {
+          "name": "percent",
+          "type": "(value: number) => string",
+          "required": false,
+          "description": "Change against the previous close, given as a percentage (1.5 is 1.5%); defaults to formatPercentChange."
+        },
+        {
+          "name": "volume",
+          "type": "(value: number) => string",
+          "required": false,
+          "description": "Volume text; defaults to formatVolume (K / M / B)."
+        },
+        {
+          "name": "time",
+          "type": "(time: string) => string",
+          "required": false,
+          "description": "Time text in the readout, given the minute's time string; defaults to the string itself."
+        }
+      ]
+    },
+    "IntradayChartLabels": {
+      "kind": "type",
+      "source": "src/cn/intraday-chart.tsx",
+      "props": [
+        {
+          "name": "chart",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name of the chart, a full sentence."
+        },
+        {
+          "name": "price",
+          "type": "string",
+          "required": true,
+          "description": "Readout row name of the price."
+        },
+        {
+          "name": "average",
+          "type": "string",
+          "required": true,
+          "description": "Readout row name of the average price."
+        },
+        {
+          "name": "volume",
+          "type": "string",
+          "required": true,
+          "description": "Readout row name of the volume."
+        },
+        {
+          "name": "empty",
+          "type": "string",
+          "required": false,
+          "description": "Written when there is nothing to draw; omit to leave the plot blank."
+        }
+      ]
+    },
+    "IntradayChartProps": {
+      "kind": "type",
+      "source": "src/cn/intraday-chart.tsx",
+      "props": [
+        {
+          "name": "minutes",
+          "type": "readonly IntradayMinute[]",
+          "required": true,
+          "description": "Minutes of the day in any order; times not on the A-share session axis are dropped."
+        },
+        {
+          "name": "base",
+          "type": "number",
+          "required": true,
+          "description": "Previous close: the baseline and the centre of the symmetric price axis."
+        },
+        {
+          "name": "limits",
+          "type": "IntradayLimits | null",
+          "required": false,
+          "description": "Limit-up / limit-down prices: the axis then reaches at least to them and both lines are drawn."
+        },
+        {
+          "name": "variant",
+          "type": "IntradayVariant",
+          "required": false,
+          "description": "default: readout, volume, edge prices and time ticks; compact: a 24–32px in-row chart without them."
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "description": "Total height in px, time ticks included; 240 by default, 28 for compact."
+        },
+        {
+          "name": "format",
+          "type": "IntradayChartFormat",
+          "required": false,
+          "description": "Number formats."
+        },
+        {
+          "name": "labels",
+          "type": "IntradayChartLabels",
+          "required": true,
+          "description": "Texts."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class names."
+        }
+      ]
+    },
+    "IntradayLimits": {
+      "kind": "type",
+      "source": "src/cn/intraday-chart-model.ts",
+      "props": [
+        {
+          "name": "up",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "down",
+          "type": "number",
+          "required": true,
+          "description": ""
+        }
+      ]
+    },
+    "IntradayMinute": {
+      "kind": "type",
+      "source": "src/cn/intraday-chart-model.ts",
+      "props": [
+        {
+          "name": "time",
+          "type": "string",
+          "required": true,
+          "description": "Clock time of the minute, \"09:31\" (seconds allowed: \"09:31:05\"); 09:15–09:25 are the call auction."
+        },
+        {
+          "name": "close",
+          "type": "number | null",
+          "required": true,
+          "description": "Last price of the minute; null (halt, missing) leaves a gap."
+        },
+        {
+          "name": "avg",
+          "type": "number | null",
+          "required": false,
+          "description": "Average price so far (VWAP); null or omitted draws no average there."
+        },
+        {
+          "name": "volume",
+          "type": "number | null",
+          "required": false,
+          "description": "Volume of the minute; null or omitted draws no bar."
+        }
+      ]
+    },
     "IntradayPlotPoint": {
       "kind": "type",
       "source": "src/cn/intraday-series-model.ts",
@@ -35554,6 +36018,11 @@
           "description": "Extra class names."
         }
       ]
+    },
+    "IntradayVariant": {
+      "kind": "type",
+      "source": "src/cn/intraday-chart-model.ts",
+      "props": []
     },
     "IpoEvent": {
       "kind": "type",

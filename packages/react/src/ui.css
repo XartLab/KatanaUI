@@ -187,6 +187,9 @@
 @import './theme/cn-date.css';
 @import './theme/cn-flow.css';
 @import './theme/cn-intraday.css';
+/* #536 个股分时与日 K（搬自 KATANAview #2986 / #2981）。 */
+@import './theme/intraday-chart.css';
+@import './theme/candle-chart.css';
 @import './theme/matrix-heat.css';
 @import './theme/percentile-band.css';
 @import './theme/cn-mini-k.css';
