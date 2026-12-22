@@ -133,6 +133,10 @@ const INTERNAL = {
     'A 股件包的时段轴（纯函数）：09:15–09:25 竞价、09:30–11:30、13:00–15:00，午休不占宽度；时刻解析、时段归类。',
   'cn-format':
     'A 股件包的金额写法 formatCnAmount（万 / 亿），从 quant-format 再导出（#158：compact 在中文下也用它，源码挪到下层）。',
+  'cn-intraday-chart-model':
+    '个股分时（IntradayChart，#536）的纯几何：A 股时段轴上落点、以昨收为轴心对称的纵轴、按基准分两边的面积、M4 降采样、量柱、刻度挑选与读数框换边。',
+  'cn-candle-chart-model':
+    '日 K（CandleChart，#536）的纯几何：放得下的最后一段蜡烛按整像素排、一字板按前收定涨跌、均线按全部历史算、区间最高最低标注与悬停落格。',
   'cn-labels': 'A 股件包的文案结构与随包的简体中文默认（cnLabelsZh），可整份换。',
   'cn-value': 'A 股件包的「取不到写 —」读数写法：数或 { value, reason }。',
   'cn-badge-model':

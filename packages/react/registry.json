@@ -124,6 +124,11 @@
           "target": "~/src/katana/ui/theme/calendar.css"
         },
         {
+          "path": "src/theme/candle-chart.css",
+          "type": "registry:file",
+          "target": "~/src/katana/ui/theme/candle-chart.css"
+        },
+        {
           "path": "src/theme/cell-type.css",
           "type": "registry:file",
           "target": "~/src/katana/ui/theme/cell-type.css"
@@ -492,6 +497,11 @@
           "path": "src/theme/inline-edit.css",
           "type": "registry:file",
           "target": "~/src/katana/ui/theme/inline-edit.css"
+        },
+        {
+          "path": "src/theme/intraday-chart.css",
+          "type": "registry:file",
+          "target": "~/src/katana/ui/theme/intraday-chart.css"
         },
         {
           "path": "src/theme/json-viewer.css",
@@ -10272,6 +10282,43 @@
       ]
     },
     {
+      "name": "cn-candle-chart-model",
+      "type": "registry:lib",
+      "title": "Cn Candle Chart Model",
+      "description": "日 K（CandleChart，#536）的纯几何：放得下的最后一段蜡烛按整像素排、一字板按前收定涨跌、均线按全部历史算、区间最高最低标注与悬停落格。",
+      "registryDependencies": [
+        "@katana/cn-mini-k-model"
+      ],
+      "files": [
+        {
+          "path": "src/cn/candle-chart-model.ts",
+          "type": "registry:lib",
+          "target": "~/src/katana/ui/cn/candle-chart-model.ts"
+        }
+      ]
+    },
+    {
+      "name": "cn-candle-chart",
+      "type": "registry:component",
+      "title": "Cn Candle Chart",
+      "description": "一只股票的日 K（#536，搬自 KATANAview #2986 个股预览的日 K 与 #2981 自选的日 K 小图）：蜡烛涨跌按收盘对开盘，一字板（开 = 收）按前一根收盘定；均线默认 5 / 10 / 20 日，按全部历史算；图上方一行写均线读数（悬停时写那一根的）；区间最高、最低价标在那一根的影线端外；底下量柱按蜡烛涨跌着色。整像素排：左沿取整、实体取奇数宽、影线在实体正中一列；根数多于放得下的（一万根）只画最后能放下的那些（每根至少 3px），count 可以再限。悬停或聚焦后 ← → 出竖线与读数框（日期、开高低收、相对前一根的涨跌幅、量）。variant=\"compact\" 是表格行内的一档：只画蜡烛。蜡烛的纵轴映射复用 cn 的 candleShapes。数据与文字都由调用方传。",
+      "registryDependencies": [
+        "@katana/chart-kit",
+        "@katana/cn",
+        "@katana/cn-candle-chart-model",
+        "@katana/cn-intraday-chart-model",
+        "@katana/quant-format",
+        "@katana/use-scrubber"
+      ],
+      "files": [
+        {
+          "path": "src/cn/candle-chart.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/cn/candle-chart.tsx"
+        }
+      ]
+    },
+    {
       "name": "cn-flow-race-model",
       "type": "registry:lib",
       "title": "Cn Flow Race Model",
@@ -10342,6 +10389,44 @@
           "path": "src/cn/formula-panel.tsx",
           "type": "registry:component",
           "target": "~/src/katana/ui/cn/formula-panel.tsx"
+        }
+      ]
+    },
+    {
+      "name": "cn-intraday-chart-model",
+      "type": "registry:lib",
+      "title": "Cn Intraday Chart Model",
+      "description": "永续合约的「交易数据」（OKX 永续页，XartLab/KatanaUI#245）：六张卡的网格，每张自己的标题、信息提示与周期按钮。持仓量及成交量（成交量柱在左轴、持仓量线在右轴，两轴共用一套网格）、资金费率（柱按正负着色，零线居中，周期近 7 / 14 天）、主动买卖量（买入在零线上、卖出镜像在零线下）、多空账户比与精英多空趋向（多空 100% 堆叠柱，加多空比折线在右轴）、合约基差（上面合约价与指数价两条线，下面基差柱）。数据按卡由调用方给（时间戳加数值的序列），缺哪张就显示那张的空态，不画假数；没有数的点留缺口，不当零画。周期可受控（period）也可不受控（defaultPeriod），切换只发 onPeriodChange(kind, period)，换数据是调用方的事。悬停或 ← → 扫读出悬停窗。卡可以单独用：DerivativesCard 一个 kind 一张。文字走 labels（必填，包里不带语言；演示用的简体中文那份在 gallery/usage/derivatives-labels-zh.ts）。",
+      "registryDependencies": [
+        "@katana/cn-intraday-series-model",
+        "@katana/cn-session",
+        "@katana/quant-format"
+      ],
+      "files": [
+        {
+          "path": "src/cn/intraday-chart-model.ts",
+          "type": "registry:lib",
+          "target": "~/src/katana/ui/cn/intraday-chart-model.ts"
+        }
+      ]
+    },
+    {
+      "name": "cn-intraday-chart",
+      "type": "registry:component",
+      "title": "Cn Intraday Chart",
+      "description": "一只股票一天的价格分时（#536，搬自 KATANAview #2986 个股预览的分时与 #2981 自选的分时小图，两处合成一个件）：昨收虚线做基准，纵轴以昨收为轴心上下对称（给了 limits 时至少到涨跌停，数据跑出带外跟着放大，不裁线）；价格线到基准之间的面积，基准以上涨色、以下跌色；均价线；底下逐分钟量柱按前一分钟涨跌着色；上下沿各留一条带写上沿价与涨幅、下沿价与跌幅，线不进带。横轴是 A 股时段轴（复用 IntradaySeries 的 cn/session：午休压成细缝，09:15–09:25 有竞价点才画竞价段），首尾刻度贴边、午休写成「11:30/13:00」。悬停或聚焦后 ← → 出竖线、吸附点与读数框，读数框在光标的另一半边。variant=\"compact\" 是表格行内的一档（24–32px）：不画刻度、量柱、上下沿的字，不能悬停，昨收线、涨跌停线、竞价段照画，价格线按末点相对昨收着色。按容器实际宽度出图（ResizeObserver），不拉伸 viewBox。数据与文字都由调用方传，包里没有文案。",
+      "registryDependencies": [
+        "@katana/chart-kit",
+        "@katana/cn",
+        "@katana/cn-intraday-chart-model",
+        "@katana/quant-format",
+        "@katana/use-scrubber"
+      ],
+      "files": [
+        {
+          "path": "src/cn/intraday-chart.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/cn/intraday-chart.tsx"
         }
       ]
     },
