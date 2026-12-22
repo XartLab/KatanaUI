@@ -137,7 +137,7 @@ import { FloatingWindowDemo } from './pages/floating-window.tsx'
 import { MotionPreferenceDemo } from './pages/motion-preference.tsx'
 import { HeatStripDemo } from './pages/heat-strip.tsx'
 import { KeyStatsDemo, PeerCardsDemo, PerformanceStripDemo, RangeBarTvDemo, WatchlistDemo } from './pages/overview.tsx'
-import { PeriodStripDemo } from './pages/period-strip.tsx'
+import { FactListDemo, PeriodStripDemo } from './pages/period-strip.tsx'
 import {
   CompanyProfileDemo,
   CrossRatesDemo,
@@ -539,6 +539,7 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
   'performance-strip': PerformanceStripDemo,
   // #534 搬自 KATANAview #2980。
   'period-strip': PeriodStripDemo,
+  'fact-list': FactListDemo,
   'peer-cards': PeerCardsDemo,
   'key-stats': KeyStatsDemo,
   'symbol-info': SymbolInfoDemo,

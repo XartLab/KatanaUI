@@ -108,6 +108,19 @@ const quotes: GuidanceMap = {
       '涨跌带三角与符号，不只靠颜色。',
     ],
   },
+  'fact-list': {
+    aliases: ['Definition list', 'Facts', 'Stat list', 'Detail rows', '明细', '事实表'],
+    use: [
+      '时段条展开后列这一段的几项事实：涨跌、最高（时刻）、最低（时刻）、回撤、成交占比。',
+      '读数与时刻由调用方格式化好，涨跌给 tone，只上在读数上。',
+    ],
+    avoid: ['要标题、大号数值、可点标签的三列卡用 key-stats。', '要排序、多列的用 data-grid。'],
+    a11y: [
+      '原生 dl：每项 div > dt + dd，读屏按「标签，读数，时刻」读。',
+      '旁边没有标题时给 label（aria-label）。',
+      '涨跌带符号（调用方写进 value），不只靠颜色。',
+    ],
+  },
   'period-strip': {
     aliases: ['Session strip', 'Intraday segments', 'Period breakdown', '分时段', '四段条', '复盘时段'],
     use: [

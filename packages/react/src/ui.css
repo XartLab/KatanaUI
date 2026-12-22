@@ -78,6 +78,7 @@
 @import './theme/heat-strip.css';
 /* #534 时段条（搬自 KATANAview #2980）。 */
 @import './theme/period-strip.css';
+@import './theme/fact-list.css';
 @import './theme/rating-gauge.css';
 @import './theme/rating-panel.css';
 @import './theme/symbol-note.css';

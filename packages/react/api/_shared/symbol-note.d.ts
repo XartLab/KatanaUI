@@ -656,6 +656,35 @@ export type PeriodStripProps = {
 };
 /** A day cut into periods: each cell shows a name, a mini trend and a reading; click one to open its details below. */
 export declare function PeriodStrip({ cells, value, defaultValue, onValueChange, label, variant, className }: PeriodStripProps): import("react").JSX.Element;
+/** One fact: a label, a formatted reading and an optional note such as the time it happened. */
+export type FactItem = {
+  /** Stable id; defaults to the label. */
+  id?: string;
+  /** Label before the reading, e.g. "High". 标签（「最高」）。 */
+  label: string;
+  /** The reading, already formatted, e.g. "+1.25%". 读数（调用方格式化好）。 */
+  value: string;
+  /** Direction of the reading; only the reading is colored. Defaults to flat. 读数的涨跌。 */
+  tone?: Tone;
+  /** Small note after the reading, usually the time, e.g. "10:42". 读数后的小字，一般是时刻。 */
+  note?: string;
+};
+export type FactListProps = {
+  /**
+   * The facts in reading order.
+   * 几项，按阅读次序。
+   */
+  items: readonly FactItem[];
+  /**
+   * Accessible name of the list; omit when a heading next to it already names it.
+   * 读屏名；旁边已有标题时不用给。
+   */
+  label?: string;
+  /** Extra class names on the root. */
+  className?: string;
+};
+/** A compact definition list: label, monospace reading and an optional time, one fact per item. */
+export declare function FactList({ items, label, className }: FactListProps): import("react").JSX.Element;
 export declare const TREEMAP_W = 1000;
 export declare const TREEMAP_H = 600;
 /** 排布的尺寸与组头高；不给就是 1000 × 600 的排布单位与 28（旧调用方不变）。传实际像素就能按真实尺寸排、按像素判断格子够不够大。 */

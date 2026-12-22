@@ -6897,6 +6897,29 @@ export const PAGES: readonly DocPage[] = [
     keys: [['Tab / Enter', '有 onSelect 时到卡上、触发']],
   },
   {
+    id: 'fact-list',
+    group: 'quotes',
+    cardHeight: 110,
+    title: 'FactList 事实表',
+    summary:
+      '紧凑的定义列表：一项一行「标签 + 等宽读数 + 时刻」，auto-fill 每项最窄 150px。时段条展开后的明细这类地方用。搬自 KATANAview #2980 的 .kc-rp-fact。',
+    exports: ['FactList'],
+    propParts: [
+      {
+        part: 'FactList',
+        note: 'items 每项 { id?, label, value, tone?, note? }：读数由调用方格式化好，tone 只给读数上色，note 一般写时刻。',
+      },
+    ],
+    states: [
+      '网格 repeat(auto-fill, minmax(150px, 1fr))，行距 2px、列距 12px；窄到 150px 以下每行一项。',
+      '标签 caption 11px 次级墨色、最窄 3.5em（读数对齐成一列）；读数 data 12px 等宽，涨跌色跟 data-updown；时刻 caption 等宽次级墨色。',
+      '读数放不下时省略号截断，标签与时刻不缩。',
+    ],
+    donts: ['不要拿它当大号指标卡：要标题与大号数值用 KeyStats。', '标签与时刻不上涨跌色。'],
+    composition: 'FactList（dl）\n  div.k-fact × n\n    dt（标签）\n    dd\n      读数 · 时刻',
+    keys: [],
+  },
+  {
     id: 'period-strip',
     group: 'quotes',
     cardHeight: 150,

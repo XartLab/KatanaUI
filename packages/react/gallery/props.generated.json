@@ -25241,6 +25241,90 @@
       "source": "src/katana/freshness-badge.tsx",
       "props": []
     },
+    "FactItem": {
+      "kind": "type",
+      "source": "src/quotes/fact-list.tsx",
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": false,
+          "description": "Stable id; defaults to the label."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Label before the reading, e.g."
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "description": "The reading, already formatted, e.g."
+        },
+        {
+          "name": "tone",
+          "type": "Tone",
+          "required": false,
+          "description": "Direction of the reading; only the reading is colored."
+        },
+        {
+          "name": "note",
+          "type": "string",
+          "required": false,
+          "description": "Small note after the reading, usually the time, e.g."
+        }
+      ]
+    },
+    "FactList": {
+      "kind": "component",
+      "source": "src/quotes/fact-list.tsx",
+      "props": [
+        {
+          "name": "items",
+          "type": "readonly FactItem[]",
+          "required": true,
+          "description": "The facts in reading order."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "description": "Accessible name of the list; omit when a heading next to it already names it."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class names on the root."
+        }
+      ]
+    },
+    "FactListProps": {
+      "kind": "type",
+      "source": "src/quotes/fact-list.tsx",
+      "props": [
+        {
+          "name": "items",
+          "type": "readonly FactItem[]",
+          "required": true,
+          "description": "The facts in reading order."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "description": "Accessible name of the list; omit when a heading next to it already names it."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class names on the root."
+        }
+      ]
+    },
     "FallbackAttempt": {
       "kind": "type",
       "source": "src/blocks/fallback-chain/fallback-model.ts",

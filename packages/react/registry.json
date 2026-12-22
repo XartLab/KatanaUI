@@ -374,6 +374,11 @@
           "target": "~/src/katana/ui/theme/experiment-card.css"
         },
         {
+          "path": "src/theme/fact-list.css",
+          "type": "registry:file",
+          "target": "~/src/katana/ui/theme/fact-list.css"
+        },
+        {
           "path": "src/theme/fallback-chain.css",
           "type": "registry:file",
           "target": "~/src/katana/ui/theme/fallback-chain.css"
@@ -5985,6 +5990,23 @@
           "path": "src/quotes/cross-rates.tsx",
           "type": "registry:component",
           "target": "~/src/katana/ui/quotes/cross-rates.tsx"
+        }
+      ]
+    },
+    {
+      "name": "fact-list",
+      "type": "registry:component",
+      "title": "Fact List",
+      "description": "紧凑的定义列表：一项一行「标签 + 等宽读数 + 时刻」，auto-fill 每项最窄 150px。时段条展开后的明细这类地方用。搬自 KATANAview #2980 的 .kc-rp-fact。",
+      "registryDependencies": [
+        "@katana/cn",
+        "@katana/tone"
+      ],
+      "files": [
+        {
+          "path": "src/quotes/fact-list.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/quotes/fact-list.tsx"
         }
       ]
     },

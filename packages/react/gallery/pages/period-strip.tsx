@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 import { useState, type ReactNode } from 'react'
-import { PeriodStrip, type PeriodStripCell } from '../../src/quotes'
+import { FactList, PeriodStrip, type FactItem, type PeriodStripCell } from '../../src/quotes'
 import { Row } from './parts.tsx'
 
 // #534 时段条的演示（搬自 KATANAview #2980 的复盘四段条）。点位、涨跌幅、词与脚注都是演示用的，不是真实行情。
@@ -111,6 +111,7 @@ function Strip({
     >
       <PeriodStrip cells={cells} label={label} variant={variant} value={open} onValueChange={setOpen} />
       {cell ? <p className="gal-note">展开：{cell.description}（展开的内容由调用方画在这里）</p> : null}
+      {cell && testId === 'period-main' ? <FactList items={FACTS} label={`${cell.label}明细`} /> : null}
     </div>
   )
 }
@@ -272,6 +273,51 @@ export function PeriodStripDemo() {
     <>
       <PeriodStripStatesDemo />
       <PeriodStripWorstDemo />
+    </>
+  )
+}
+
+const FACTS: readonly FactItem[] = [
+  { label: '涨跌', value: '+0.58%', tone: 'up' },
+  { label: '最高', value: '3118.42', note: '09:58' },
+  { label: '最低', value: '3099.10', note: '09:31' },
+  { label: '最大回撤', value: '-0.21%', tone: 'down', note: '09:44' },
+  { label: '成交占比', value: '31%' },
+  { label: '振幅', value: '0.62%' },
+]
+
+/** 事实表：时段条展开后的明细；最坏情况是超长标签、超长读数、零与缺值、窄到每行一项。 */
+export function FactListDemo() {
+  return (
+    <>
+      <Row name="展开的一段">
+        <div style={{ width: '100%', maxWidth: 640 }}>
+          <FactList items={FACTS} label="开盘 09:30–10:00 明细" />
+        </div>
+      </Row>
+      <Row name="红涨绿跌（data-updown=cn）">
+        <div data-updown="cn" style={{ width: '100%', maxWidth: 640 }}>
+          <FactList items={FACTS} label="红涨绿跌" />
+        </div>
+      </Row>
+      <Row name="最坏情况">
+        <div style={{ width: '100%', maxWidth: 640 }} data-testid="fact-worst">
+          <FactList
+            label="最坏情况"
+            items={[
+              { label: '*ST 退市整理期封单额占流通市值', value: '12345678901.23', tone: 'up', note: '14:59:59' },
+              { label: '零', value: '0.00%', tone: 'flat' },
+              { label: '负', value: '-99.99%', tone: 'down' },
+              { label: '缺值', value: '—', note: '停牌' },
+            ]}
+          />
+        </div>
+      </Row>
+      <Row name="窄 160px：每行一项">
+        <div style={{ width: 160 }}>
+          <FactList items={FACTS.slice(0, 3)} label="窄" />
+        </div>
+      </Row>
     </>
   )
 }

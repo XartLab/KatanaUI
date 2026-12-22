@@ -10,6 +10,7 @@ import { MarketBrowserUsage } from '../gallery/usage/MarketBrowserUsage.tsx'
 import { MetricCardUsage } from '../gallery/usage/MetricCardUsage.tsx'
 import { MiniChartUsage } from '../gallery/usage/MiniChartUsage.tsx'
 import { PeerCardsUsage } from '../gallery/usage/PeerCardsUsage.tsx'
+import { FactListUsage } from '../gallery/usage/FactListUsage.tsx'
 import { PeriodStripUsage } from '../gallery/usage/PeriodStripUsage.tsx'
 import { PerformanceStripUsage } from '../gallery/usage/PerformanceStripUsage.tsx'
 import { PnlTextUsage } from '../gallery/usage/PnlTextUsage.tsx'
@@ -46,6 +47,7 @@ const items: Record<string, React.ReactNode> = {
   'peer-cards': <PeerCardsUsage />,
   'performance-strip': <PerformanceStripUsage />,
   'period-strip': <PeriodStripUsage />,
+  'fact-list': <FactListUsage />,
   'pnl-text': <PnlTextUsage />,
   'price-tag': <PriceTagUsage />,
   'quote-card': <QuoteCardUsage />,

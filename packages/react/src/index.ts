@@ -638,6 +638,7 @@ export {
   type PeriodStripProps,
   type PeriodStripVariant,
 } from './quotes/period-strip.tsx'
+export { FactList, type FactItem, type FactListProps } from './quotes/fact-list.tsx'
 export {
   GaugeBar,
   type GaugeBarClasses,
