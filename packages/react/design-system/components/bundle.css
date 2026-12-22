@@ -41486,6 +41486,7 @@ button.k-tpl-body-text:focus-visible {
 
 .k-rule-tip-note {
   color: var(--k-content-body-foreground);
+  font: var(--text-caption) var(--font-sans);
 }
 
 .k-rule-tip-basis {
