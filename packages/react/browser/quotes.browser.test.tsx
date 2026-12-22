@@ -12,6 +12,8 @@ import { MiniChartUsage } from '../gallery/usage/MiniChartUsage.tsx'
 import { PeerCardsUsage } from '../gallery/usage/PeerCardsUsage.tsx'
 import { FactListUsage } from '../gallery/usage/FactListUsage.tsx'
 import { PeriodStripUsage } from '../gallery/usage/PeriodStripUsage.tsx'
+import { DAY, FactListWorstDemo, PeriodStripWorstDemo } from '../gallery/pages/period-strip.tsx'
+import { PeriodStrip } from '../src/quotes/period-strip.tsx'
 import { PerformanceStripUsage } from '../gallery/usage/PerformanceStripUsage.tsx'
 import { PnlTextUsage } from '../gallery/usage/PnlTextUsage.tsx'
 import { PriceTagUsage } from '../gallery/usage/PriceTagUsage.tsx'
@@ -187,4 +189,47 @@ describe('period-strip', () => {
     expect(cell('Close').getAttribute('aria-disabled')).toBe('true')
     expect(frame.querySelector('[data-state="open"]')).toBeNull()
   })
+})
+
+// #534 两件的最坏情况（文档页的最坏情况示例原样挂上）：时段条的超长 *ST 段名、-99.99%、零、只有一个点、缺值、8 段、240px、空列表，加一条 330px；
+// 事实表的超长标签与长读数带时刻（640px 与 160px 两种宽）、零、负、缺值。
+// 外层 describe 叫 worst，全名「worst > graphite > period-strip」，快速模式按「graphite > period-strip」认得出来。
+describe('worst', () => {
+  for (const theme of ['graphite', 'console'] as const) {
+    describe(theme, () => {
+      test('period-strip', async () => {
+        await page.viewport(960, 1800)
+        await mount(
+          <div style={{ width: 720, display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <PeriodStripWorstDemo />
+            <div style={{ width: 330, display: 'flex', flexDirection: 'column', gap: 6 }}>
+              <span className="gal-cap" style={{ width: 'auto' }}>
+                330px
+              </span>
+              <PeriodStrip cells={DAY} label="330px" />
+            </div>
+          </div>,
+          theme,
+        )
+        await new Promise((r) => setTimeout(r, 250))
+        await settled()
+        await expect(page.getByTestId('frame')).toMatchScreenshot(`${theme}-quotes-period-strip-worst`)
+      })
+      test('fact-list', async () => {
+        await page.viewport(960, 1800)
+        const frame = await mount(
+          <div style={{ width: 720, display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <FactListWorstDemo />
+          </div>,
+          theme,
+        )
+        await settled()
+        // 超长的那一项不压到下一项：每项的内容不超出自己的格子。
+        for (const item of frame.querySelectorAll<HTMLElement>('.k-fact')) {
+          expect(item.scrollWidth, item.textContent ?? '').toBeLessThanOrEqual(item.clientWidth + 1)
+        }
+        await expect(page.getByTestId('frame')).toMatchScreenshot(`${theme}-quotes-fact-list-worst`)
+      })
+    })
+  }
 })

@@ -297,7 +297,37 @@ const FACTS: readonly FactItem[] = [
   { label: '振幅', value: '0.62%' },
 ]
 
-/** 事实表：时段条展开后的明细；最坏情况是超长标签、超长读数、零与缺值、窄到每行一项。 */
+const WORST_FACTS: readonly FactItem[] = [
+  { label: '*ST 退市整理期封单额占流通市值', value: '12345678901.23', tone: 'up', note: '14:59:59' },
+  { label: '零', value: '0.00%', tone: 'flat' },
+  { label: '负', value: '-99.99%', tone: 'down' },
+  { label: '缺值', value: '—', note: '停牌' },
+]
+
+/** 事实表的最坏情况：超长标签、超长读数带时刻、零、负、缺值；窄容器里同一组数据每行一项。组件截图直接挂它。 */
+export function FactListWorstDemo() {
+  return (
+    <>
+      <Stacked name="最坏情况">
+        <div style={{ width: '100%', maxWidth: 640 }} data-testid="fact-worst">
+          <FactList label="最坏情况" items={WORST_FACTS} />
+        </div>
+      </Stacked>
+      <Stacked name="窄 160px：长标签、长读数带时刻">
+        <div style={{ width: 160 }} data-testid="fact-narrow-worst">
+          <FactList label="窄的最坏情况" items={WORST_FACTS} />
+        </div>
+      </Stacked>
+      <Stacked name="窄 160px：每行一项">
+        <div style={{ width: 160 }}>
+          <FactList items={FACTS.slice(0, 3)} label="窄" />
+        </div>
+      </Stacked>
+    </>
+  )
+}
+
+/** 事实表：时段条展开后的明细，再接最坏情况。 */
 export function FactListDemo() {
   return (
     <>
@@ -311,24 +341,7 @@ export function FactListDemo() {
           <FactList items={FACTS} label="红涨绿跌" />
         </div>
       </Stacked>
-      <Stacked name="最坏情况">
-        <div style={{ width: '100%', maxWidth: 640 }} data-testid="fact-worst">
-          <FactList
-            label="最坏情况"
-            items={[
-              { label: '*ST 退市整理期封单额占流通市值', value: '12345678901.23', tone: 'up', note: '14:59:59' },
-              { label: '零', value: '0.00%', tone: 'flat' },
-              { label: '负', value: '-99.99%', tone: 'down' },
-              { label: '缺值', value: '—', note: '停牌' },
-            ]}
-          />
-        </div>
-      </Stacked>
-      <Stacked name="窄 160px：每行一项">
-        <div style={{ width: 160 }}>
-          <FactList items={FACTS.slice(0, 3)} label="窄" />
-        </div>
-      </Stacked>
+      <FactListWorstDemo />
     </>
   )
 }
