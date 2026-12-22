@@ -1,10 +1,22 @@
 // SPDX-License-Identifier: MIT
-import type { CSSProperties } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import { Button, RuleTip, Tag, TierMark } from '../../src/index.ts'
-import { Cell, Row } from './parts.tsx'
+import { Cell } from './parts.tsx'
 
 // #537 分档信号条与规则提示卡的演示（搬自 KATANAview #2995 的竞价评分）。档名、档位色、规则与口径都是演示用的，不是真实的评分规则。
 // 档位色照应用里的做法：一个色相（这里是 info 蓝）跟三级墨色按 100% / 68% / 38% 混色，最低一档不混（用中性色），不用涨跌色。
+
+/** 示例的一行：说明写在件上方一行、左对齐（放左侧 84px 的小标列会折成两行、跟件顶边对不齐），件在下面横排换行。 */
+function Stacked({ name, children }: { name: string; children: ReactNode }) {
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 6, width: '100%' }}>
+      <span className="gal-cap" style={{ width: 'auto' }}>
+        {name}
+      </span>
+      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12, width: '100%' }}>{children}</div>
+    </div>
+  )
+}
 
 const TIER_COLOR = (mix: number) =>
   `color-mix(in srgb, var(--k-status-info-foreground) ${mix}%, var(--k-content-tertiary-foreground))`
@@ -23,25 +35,25 @@ const tierRow: CSSProperties = { display: 'inline-flex', alignItems: 'center', g
 export function TierMarkLevelsDemo() {
   return (
     <>
-      <Row name="五档与不分档（默认 currentColor）">
+      <Stacked name="五档与不分档（默认 currentColor）">
         {[4, 3, 2, 1, 0, null].map((level) => (
           <span key={level ?? 'none'} style={tierRow} data-testid={`tier-mark-${level ?? 'none'}`}>
             <TierMark level={level} />
             <span style={{ color: 'var(--k-content-secondary-foreground)' }}>{level ?? 'null'}</span>
           </span>
         ))}
-      </Row>
-      <Row name="按档给色，旁边写档名">
+      </Stacked>
+      <Stacked name="按档给色，旁边写档名">
         {TIERS.map((tier) => (
           <span key={tier.name} style={{ ...tierRow, color: tier.color }}>
             <TierMark level={tier.level} color={tier.color} />
             <span style={{ color: 'var(--k-content-body-foreground)' }}>{tier.name}</span>
           </span>
         ))}
-      </Row>
-      <Row name="单独出现：给 label">
+      </Stacked>
+      <Stacked name="单独出现：给 label">
         <TierMark level={3} color={TIER_COLOR(68)} label="较强（第 2 档，共 4 档）" />
-      </Row>
+      </Stacked>
     </>
   )
 }
@@ -49,7 +61,7 @@ export function TierMarkLevelsDemo() {
 /** 最坏情况：极多档位、越界的数、超长档名、窄格、跟大字号并排。 */
 export function TierMarkWorstDemo() {
   return (
-    <Row name="最坏情况">
+    <Stacked name="最坏情况">
       <Cell name="12 档、亮 7 格">
         <TierMark level={7} steps={12} color={TIER_COLOR(100)} />
       </Cell>
@@ -82,7 +94,7 @@ export function TierMarkWorstDemo() {
           一般关注
         </span>
       </Cell>
-    </Row>
+    </Stacked>
   )
 }
 
@@ -103,7 +115,7 @@ const LONG_EXPRESSION =
 export function RuleTipDemo() {
   return (
     <>
-      <Row name="放在 Tag 上（Tab 可到）">
+      <Stacked name="放在 Tag 上（Tab 可到）">
         <RuleTip
           name="高开放量"
           expression="open / prev_close > 1.02"
@@ -129,8 +141,8 @@ export function RuleTipDemo() {
             换手
           </Tag>
         </RuleTip>
-      </Row>
-      <Row name="放在按钮上">
+      </Stacked>
+      <Stacked name="放在按钮上">
         <RuleTip
           name="涨停回封"
           expression="limit_up_reseal_count >= 1"
@@ -140,7 +152,7 @@ export function RuleTipDemo() {
         >
           <Button size="sm">套用规则</Button>
         </RuleTip>
-      </Row>
+      </Stacked>
       <RuleTipWorstDemo />
     </>
   )
@@ -149,7 +161,7 @@ export function RuleTipDemo() {
 /** 最坏情况：超长中文规则名、*ST 前缀、空原文、靠右边沿（自动换边）。 */
 export function RuleTipWorstDemo() {
   return (
-    <Row name="最坏情况">
+    <Stacked name="最坏情况">
       <RuleTip
         name="*ST 风险警示与退市整理板块里竞价封单额占流通市值比例异常放大的个股观察规则"
         expression="name ~ '^\*?ST' && seal_amount / float_mv > 0.003"
@@ -161,13 +173,17 @@ export function RuleTipWorstDemo() {
         </Tag>
       </RuleTip>
       <RuleTip name="空原文" expression="">
-        <Tag tabIndex={0}>空</Tag>
+        <Tag tabIndex={0} data-testid="rule-tip-empty">
+          空
+        </Tag>
       </RuleTip>
       <span style={{ marginInlineStart: 'auto' }}>
         <RuleTip name="靠右边沿" expression="close > ma(close, 20)" note="右边放不下时卡往左移" side="right">
-          <Tag tabIndex={0}>右沿</Tag>
+          <Tag tabIndex={0} data-testid="rule-tip-edge">
+            右沿
+          </Tag>
         </RuleTip>
       </span>
-    </Row>
+    </Stacked>
   )
 }

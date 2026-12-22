@@ -25,6 +25,7 @@ import {
   type StepSelections,
 } from '../src/index.ts'
 import { RuleTip } from '../src/patterns/rule-tip.tsx'
+import { RuleTipWorstDemo } from '../gallery/pages/tier-rule.tsx'
 import { CommandSteps, DEFAULT_STEP_LABELS } from '../src/patterns/command-steps.tsx'
 import { EXAMPLE_EVENTS, EXAMPLE_INSIGHT } from '../gallery/research-calendar-data.ts'
 import { FileImportUsage } from '../gallery/usage/FileImportUsage.tsx'
@@ -386,3 +387,43 @@ for (const theme of ['graphite', 'console'] as const) {
       ))
   })
 }
+
+// #537 规则提示卡的最坏情况（文档页 RuleTipWorstDemo 原样挂上）：超长中文规则名带 *ST、空原文（只画名字一行）、靠右边沿换边。
+// 每种都真的悬停打开再截；卡在 portal 里，截的是框所在的那片页面像素，卡落在框里（框留了高度）。
+// 外层 describe 叫 worst，全名「worst > graphite > rule-tip」，快速模式按「graphite > rule-tip」认得出来。
+// 内容节点一直在页面里（隐藏着），只数看得见的：有尺寸、没被 hidden。
+const openCards = () =>
+  [...document.querySelectorAll<HTMLElement>('[data-slot="tooltip-content"].k-rule-tip')].filter(
+    (el) => !el.hidden && el.getBoundingClientRect().width > 0 && getComputedStyle(el).visibility !== 'hidden',
+  )
+describe('worst', () => {
+  for (const theme of ['graphite', 'console'] as const) {
+    describe(theme, () => {
+      test('rule-tip', async () => {
+        const frame = await mount(
+          <div style={{ width: 860, minHeight: 240 }}>
+            <RuleTipWorstDemo />
+          </div>,
+          theme,
+        )
+        for (const id of ['rule-tip-worst', 'rule-tip-empty', 'rule-tip-edge']) {
+          await userEvent.hover(document.body, { position: { x: 0, y: 0 }, force: true })
+          await expect.poll(() => openCards().length).toBe(0)
+          await userEvent.hover(frame.querySelector(`[data-testid="${id}"]`)!)
+          await expect.element(page.getByRole('tooltip')).toBeVisible()
+          await settle()
+          await settled()
+          const [card] = openCards()
+          expect(card, '只开了一张卡').toBeDefined()
+          const box = card!.getBoundingClientRect()
+          // 卡不出视窗（右沿那张要换边）。
+          expect(box.left).toBeGreaterThanOrEqual(0)
+          expect(box.right).toBeLessThanOrEqual(window.innerWidth)
+          if (id === 'rule-tip-empty') expect(card!.querySelector('.k-rule-tip-code')).toBeNull()
+          // soft：一张对不上也接着截下一种，三张一起报。
+          await expect.soft(page.getByTestId('frame')).toMatchScreenshot(`${theme}-${id}`)
+        }
+      })
+    })
+  }
+})
