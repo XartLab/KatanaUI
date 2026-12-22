@@ -1,9 +1,20 @@
 // SPDX-License-Identifier: MIT
 import { useState, type ReactNode } from 'react'
 import { FactList, PeriodStrip, type FactItem, type PeriodStripCell } from '../../src/quotes'
-import { Row } from './parts.tsx'
 
 // #534 时段条的演示（搬自 KATANAview #2980 的复盘四段条）。点位、涨跌幅、词与脚注都是演示用的，不是真实行情。
+
+/** 示例的一行：说明写在件上方一行、跟件左对齐（这页的说明较长，放左侧 84px 的小标列会折成两三行、跟件顶边对不齐）。 */
+function Stacked({ name, children }: { name: string; children: ReactNode }) {
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 6, width: '100%' }}>
+      <span className="gal-cap" style={{ width: 'auto' }}>
+        {name}
+      </span>
+      {children}
+    </div>
+  )
+}
 
 const ramp = (from: number, steps: readonly number[]) => steps.map((step) => from + step)
 
@@ -170,28 +181,28 @@ function Compare() {
 export function PeriodStripStatesDemo() {
   return (
     <>
-      <Row name="正常（点一格展开，再点收起）">
+      <Stacked name="正常（点一格展开，再点收起）">
         <Strip cells={DAY} label="上证指数分时段" start="open" testId="period-main" />
-      </Row>
-      <Row name="盘中：缺分钟、未到">
+      </Stacked>
+      <Stacked name="盘中：缺分钟、未到">
         <Strip cells={LIVE} label="盘中分时段" testId="period-live" />
-      </Row>
-      <Row name="compact：几条并排比">
+      </Stacked>
+      <Stacked name="compact：几条并排比">
         <Compare />
-      </Row>
-      <Row name="330px 窄格（收起时间范围、收紧内距）">
+      </Stacked>
+      <Stacked name="330px 窄格（收起时间范围、收紧内距）">
         <Strip cells={DAY} label="窄格分时段" width={330} testId="period-narrow" />
-      </Row>
-      <Row name="红涨绿跌（data-updown=cn）">
+      </Stacked>
+      <Stacked name="红涨绿跌（data-updown=cn）">
         <UpDown mode="cn">
           <PeriodStrip cells={DAY} label="红涨绿跌" />
         </UpDown>
-      </Row>
-      <Row name="绿涨红跌（data-updown=intl）">
+      </Stacked>
+      <Stacked name="绿涨红跌（data-updown=intl）">
         <UpDown mode="intl">
           <PeriodStrip cells={DAY} label="绿涨红跌" />
         </UpDown>
-      </Row>
+      </Stacked>
     </>
   )
 }
@@ -252,18 +263,18 @@ const MANY: readonly PeriodStripCell[] = Array.from({ length: 8 }, (_, index) =>
 export function PeriodStripWorstDemo() {
   return (
     <>
-      <Row name="最坏情况">
+      <Stacked name="最坏情况">
         <Strip cells={WORST} label="最坏情况" testId="period-worst" />
-      </Row>
-      <Row name="8 段">
+      </Stacked>
+      <Stacked name="8 段">
         <Strip cells={MANY} label="8 段" />
-      </Row>
-      <Row name="240px">
+      </Stacked>
+      <Stacked name="240px">
         <Strip cells={DAY} label="240px" width={240} />
-      </Row>
-      <Row name="空列表">
+      </Stacked>
+      <Stacked name="空列表">
         <Strip cells={[]} label="空列表" />
-      </Row>
+      </Stacked>
     </>
   )
 }
@@ -290,17 +301,17 @@ const FACTS: readonly FactItem[] = [
 export function FactListDemo() {
   return (
     <>
-      <Row name="展开的一段">
+      <Stacked name="展开的一段">
         <div style={{ width: '100%', maxWidth: 640 }}>
           <FactList items={FACTS} label="开盘 09:30–10:00 明细" />
         </div>
-      </Row>
-      <Row name="红涨绿跌（data-updown=cn）">
+      </Stacked>
+      <Stacked name="红涨绿跌（data-updown=cn）">
         <div data-updown="cn" style={{ width: '100%', maxWidth: 640 }}>
           <FactList items={FACTS} label="红涨绿跌" />
         </div>
-      </Row>
-      <Row name="最坏情况">
+      </Stacked>
+      <Stacked name="最坏情况">
         <div style={{ width: '100%', maxWidth: 640 }} data-testid="fact-worst">
           <FactList
             label="最坏情况"
@@ -312,12 +323,12 @@ export function FactListDemo() {
             ]}
           />
         </div>
-      </Row>
-      <Row name="窄 160px：每行一项">
+      </Stacked>
+      <Stacked name="窄 160px：每行一项">
         <div style={{ width: 160 }}>
           <FactList items={FACTS.slice(0, 3)} label="窄" />
         </div>
-      </Row>
+      </Stacked>
     </>
   )
 }
