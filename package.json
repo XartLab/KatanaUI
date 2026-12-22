@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "pnpm --filter @katana-ui/react dev",
     "check": "pnpm -r --workspace-concurrency=1 run check",
-    "test": "node scripts/check-agents-docs.mjs && pnpm -r --workspace-concurrency=1 run check && pnpm -r --workspace-concurrency=1 run test",
+    "test": "node scripts/check-agents-docs.mjs && node --test scripts/*.test.mjs && pnpm -r --workspace-concurrency=1 run check && pnpm -r --workspace-concurrency=1 run test",
+    "ci:heal": "node scripts/ci-heal.mjs",
     "check:agents": "node scripts/check-agents-docs.mjs",
     "explore": "pnpm --filter @katana-ui/react explore",
     "typecheck": "pnpm -r run typecheck",
