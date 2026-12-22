@@ -844,6 +844,34 @@ export const PAGES: readonly DocPage[] = [
     ],
   },
   {
+    id: 'tier-mark',
+    group: 'readouts',
+    cardHeight: 150,
+    title: 'TierMark 分档信号条',
+    summary:
+      '几格由低到高的竖条，亮几格就是第几档；不分档（数据不足）一格不亮、每格画虚线框。10 高，格宽 2px、格间 2px，4 格的高是 4 / 6 / 8 / 10。只是装饰，档名由调用方写在旁边。搬自 KATANAview #2995（竞价评分）。',
+    exports: ['TierMark'],
+    propParts: [
+      {
+        part: 'TierMark',
+        note: '只管画：档位到格数的映射（强 4、较强 3……）与档位色都留在调用方。level 超出 0–steps 按边界取、小数四舍五入，null 与 NaN 算不分档。',
+      },
+    ],
+    states: [
+      '亮格读 color（调用方给，默认 currentColor）；不亮的格是粗分隔线色（--k-separable-bold-borderColor）。',
+      '不分档（level 为 null）：每格透明底、1px 虚线框（三级墨色），跟「0 格」的最低一档分得开。',
+      '格高从 4px 线性升到 10px、取整到整像素：4 格是 4 / 6 / 8 / 10，12 格时相邻几格同高，最高一格总是 10。',
+      '没有动效：档位是读数，变了直接换。',
+    ],
+    donts: [
+      '不要单靠它说档位：旁边写档名，或单独出现时给 label。',
+      '档位色不用涨跌色：档位是强弱，不是涨跌；用一个色相的几档明度。',
+      '不要拿它画进度或连续数值：它是离散的几档，连续量用 GaugeBar 或 Meter。',
+    ],
+    composition: 'TierMark（span，aria-hidden；给 label 时 role=img）\n  格 × steps（span，亮的带 data-on）',
+    keys: [],
+  },
+  {
     id: 'lcd',
     group: 'readouts',
     cardHeight: 270,
@@ -10972,6 +11000,37 @@ export const PAGES: readonly DocPage[] = [
     keys: [
       ['Enter / Space', '在触发器上打开'],
       ['Esc', '关闭'],
+    ],
+  },
+  {
+    id: 'rule-tip',
+    group: 'overlays',
+    cardHeight: 120,
+    title: 'RuleTip 规则提示卡',
+    summary:
+      '悬停或键盘聚焦一个规则徽记，弹出一张几行的卡：名字（加粗）、规则原文（等宽，任意处折行，可原样贴进筛选）、出处或说明一句、口径小字。底座是 Tooltip（同一套 500ms 延时与择边），只把内容排成竖的几行，最宽 360px。搬自 KATANAview #2995（竞价评分）。',
+    exports: ['RuleTip'],
+    propParts: [
+      {
+        part: 'RuleTip',
+        note: 'children 是触发元素，经 TooltipTrigger asChild 合并上去，不多包一层；它要自带读屏名，且能聚焦（Tag 要加 tabIndex={0}）。note、basis 不给（或空串）就不画那一行。',
+      },
+    ],
+    states: [
+      '关闭：只有触发元素。',
+      '悬停停 500ms 或键盘聚焦立即出卡，默认在下方、左边对齐触发元素；放不下自动换边。',
+      '卡里四行纵向排、行距 2px、左对齐，层次是名字 > 原文 ≈ 说明 > 口径：名字 data 12px、600 字重、一级墨色；原文 caption 11px 等宽；说明 caption 11px 正文墨色；口径 caption 11px 次级墨色。说明不比原文大（用户审图 2026-12-22）。',
+      '卡带 k-tip 钩子类（应用的浏览器测试按它找提示框）。',
+    ],
+    donts: [
+      '一句话的提示用 Tooltip；卡里要放链接或按钮用 RichPopover 或 HoverCard（提示框不能聚焦）。',
+      '不要把规则只放在卡里：卡可以错过，规则名要在触发元素上。',
+    ],
+    composition:
+      'RuleTip\n  Tooltip\n    TooltipTrigger asChild（你的元素）\n    TooltipContent.k-tip.k-rule-tip\n      名字 · 原文（code） · 说明 · 口径',
+    keys: [
+      ['Tab', '聚焦触发元素时出卡'],
+      ['Esc', '收起'],
     ],
   },
   {

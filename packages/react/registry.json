@@ -849,6 +849,11 @@
           "target": "~/src/katana/ui/theme/rule-builder.css"
         },
         {
+          "path": "src/theme/rule-tip.css",
+          "type": "registry:file",
+          "target": "~/src/katana/ui/theme/rule-tip.css"
+        },
+        {
           "path": "src/theme/run-mode-badge.css",
           "type": "registry:file",
           "target": "~/src/katana/ui/theme/run-mode-badge.css"
@@ -1022,6 +1027,11 @@
           "path": "src/theme/ticker-tape.css",
           "type": "registry:file",
           "target": "~/src/katana/ui/theme/ticker-tape.css"
+        },
+        {
+          "path": "src/theme/tier-mark.css",
+          "type": "registry:file",
+          "target": "~/src/katana/ui/theme/tier-mark.css"
         },
         {
           "path": "src/theme/toolbar.css",
@@ -4589,6 +4599,22 @@
       ]
     },
     {
+      "name": "tier-mark",
+      "type": "registry:component",
+      "title": "Tier Mark",
+      "description": "几格由低到高的竖条，亮几格就是第几档；不分档（数据不足）一格不亮、每格画虚线框。10 高，格宽 2px、格间 2px，4 格的高是 4 / 6 / 8 / 10。只是装饰，档名由调用方写在旁边。搬自 KATANAview #2995（竞价评分）。",
+      "registryDependencies": [
+        "@katana/cn"
+      ],
+      "files": [
+        {
+          "path": "src/katana/tier-mark.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/katana/tier-mark.tsx"
+        }
+      ]
+    },
+    {
       "name": "toast-stack-model",
       "type": "registry:lib",
       "title": "Toast Stack Model",
@@ -5503,6 +5529,23 @@
           "path": "src/patterns/rich-popover.tsx",
           "type": "registry:component",
           "target": "~/src/katana/ui/patterns/rich-popover.tsx"
+        }
+      ]
+    },
+    {
+      "name": "rule-tip",
+      "type": "registry:component",
+      "title": "Rule Tip",
+      "description": "悬停或键盘聚焦一个规则徽记，弹出一张几行的卡：名字（加粗）、规则原文（等宽，任意处折行，可原样贴进筛选）、出处或说明一句、口径小字。底座是 Tooltip（同一套 500ms 延时与择边），只把内容排成竖的几行，最宽 360px。搬自 KATANAview #2995（竞价评分）。",
+      "registryDependencies": [
+        "@katana/cn",
+        "@katana/tooltip"
+      ],
+      "files": [
+        {
+          "path": "src/patterns/rule-tip.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/patterns/rule-tip.tsx"
         }
       ]
     },

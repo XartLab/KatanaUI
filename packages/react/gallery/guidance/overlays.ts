@@ -16,6 +16,20 @@ const overlays: GuidanceMap = {
       '离触发器 8px、离视窗四边与吸顶 / 吸底栏 ≥ 16px；打开时按偏好 side → 对面 → 两个侧轴选第一个放得下的（都放不下选可见面积最大的），偏了的沿边平移。arrow 打开后平移时箭头仍对准触发器中心（浮层避让，照 vibedesign 026，见「设计决策 · 浮层避让」）。',
     ],
   },
+  'rule-tip': {
+    aliases: ['Rule card', 'Rich tooltip', 'Formula tooltip', '规则徽记', '规则说明'],
+    use: [
+      '规则徽记、筛选标签上悬停看规则全文：名字、原文、出处、口径四样各占一行，原文等宽可原样复制进筛选。',
+      '延时同 Tooltip：悬停停 500ms 出，键盘聚焦立即出；默认在下方、左边对齐，放不下自动换边。',
+      '原文用 caption 字号等宽、任意处折行，卡最宽 360px（窄视窗时减去两边各 16px）。',
+    ],
+    avoid: ['一句话的名字或快捷键用 tooltip。', '卡里要点链接、按按钮用 rich-popover 或 hover-card。'],
+    a11y: [
+      '浮层是 role=tooltip，触发元素靠 aria-describedby 指向它；卡上的 aria-label 把四段用逗号连起来读，不把几段粘成一串。',
+      '触发元素自己要有读屏名并能聚焦：Tag 这种 span 要加 tabIndex={0}。',
+      '卡里的内容可以错过：规则名要在触发元素上。',
+    ],
+  },
   popover: {
     aliases: ['Popup', 'Dropdown panel', 'Floating panel', 'Flyout'],
     use: ['点开一小块可操作的内容（筛选项、设置）。', '菜单、选择器等需要同一块材质的浮层底座。'],

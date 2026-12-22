@@ -902,6 +902,42 @@ export declare function MultiSelect({ values, options, onValuesChange, empty, la
   /** Extra class name on the popup, for app styles and tests to find it. */
   contentClassName?: string;
 }): import("react").JSX.Element;
+export type RuleTipProps = {
+  /**
+   * Rule name, shown bold on the first line.
+   * 规则名，第一行加粗。
+   */
+  name: string;
+  /**
+   * The rule as written (a filter expression); monospace and wraps anywhere.
+   * 规则原文（筛选表达式），等宽，可在任意处折行。
+   */
+  expression: string;
+  /**
+   * Source or a one-line explanation, in secondary text; omitted when not given.
+   * 出处或一句说明（次级字色）；不给不画。
+   */
+  note?: string;
+  /**
+   * Basis in small print, e.g. "Rule score · not backtested"; omitted when not given.
+   * 口径小字（如「规则评分 · 未历史校准」）；不给不画。
+   */
+  basis?: string;
+  /**
+   * Which side the card opens on, bottom by default; it moves to another side when there is no room.
+   * 卡出在哪一边，默认下方；放不下时自动换边。
+   */
+  side?: 'top' | 'bottom' | 'left' | 'right';
+  /**
+   * The trigger (a tag, a badge, a button); the card's events are merged onto it, no wrapper is added. It needs its own accessible name.
+   * 触发元素（标签、徽记、按钮）；事件合并到它身上，不多包一层。它要自带读屏名。
+   */
+  children: ReactElement;
+  /** Extra class names on the card. */
+  className?: string;
+};
+/** A hover card for a rule badge: name, the rule's expression in monospace, a note and the basis in small print. */
+export declare function RuleTip({ name, expression, note, basis, side, children, className }: RuleTipProps): import("react").JSX.Element;
 export type ChipItem = {
   value: string;
   label: string;
@@ -1563,6 +1599,32 @@ export declare const NOW_TICK_MS = 1000;
  * 每隔 intervalMs 读一次「现在」，跳点落在 intervalMs 的整数倍上；标签页隐藏时停，回来马上走一格。clock 可以每次渲染都是新函数（不会重置计时）。
  */
 export declare function useNow(intervalMs?: number, clock?: () => number): number;
+export type TierMarkProps = {
+  /**
+   * How many bars are lit, from 0 to steps; null means the item is not tiered (no data): no bar is lit and every bar is dashed.
+   * 亮几格（0 到 steps）；null 是不分档（数据不足），一格不亮、每格画虚线框。超出范围的数按边界取。
+   */
+  level: number | null;
+  /**
+   * Total number of bars, 4 by default.
+   * 总格数，默认 4。
+   */
+  steps?: number;
+  /**
+   * Color of the lit bars, usually a CSS variable the caller sets per tier; currentColor by default.
+   * 亮格的颜色，一般是调用方按档给的 CSS 变量；默认 currentColor。
+   */
+  color?: string;
+  /**
+   * Accessible name. Without it the mark is decorative (aria-hidden) and the tier name must be in the text next to it.
+   * 读屏名。不给时件只是装饰（aria-hidden），档名由旁边的字给；给了改成 role=img。
+   */
+  label?: string;
+  /** Extra class names on the root. */
+  className?: string;
+};
+/** A few bars rising from low to high; the lit ones tell which tier an item is in. */
+export declare function TierMark({ level, steps, color, label, className }: TierMarkProps): import("react").JSX.Element;
 /** Size of a tag: sm is the micro superscript size, md the caption size. */
 export type TagSize = 'sm' | 'md';
 export type TagProps = ComponentProps<'span'> & {

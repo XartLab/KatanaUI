@@ -172,3 +172,6 @@ This package is licensed under the MIT License (see LICENSE).
    只取功能：竞价扫描的结果表按行列出（竞价价、昨收、高开幅度、竞价量比），点行看这一只。我们的竞价表照这个功能用 DataGrid 的 auctionStep 列加 onOpen + renderSubRow 展开 AuctionStep 大图，
    竞价评分分档药丸（`src/cn/auction-tier-filter.tsx`、`auction-tier-model.ts`）与逐笔采样（`src/cn/auction-model.ts` 的 `sampleSteps`）是我们写的；样子不取它的，没有搬它的代码。
    Only the feature of TSP's AuctionScanCard (MIT) is followed (a per-row auction scan table that opens the stock on row click); no design or code is copied.
+21. KATANAview #2995（竞价评分，KATANAview #2762）里先放在应用的两件：`src/analysis/adapters/AuctionTierMark.tsx`、`src/analysis/adapters/AuctionRuleTip.tsx` 与 `src/styles/auction-score.css` 的 `.kc-as-mark*`、`.kc-as-tip*`
+   作者是同一个项目，按 KatanaUI #537 以 MIT 收进本包：`src/katana/tier-mark.tsx`（TierMark）、`src/patterns/rule-tip.tsx`（RuleTip），收进来时改写成不认应用的通用件（档位映射、档位色与文案由调用方传，颜色读 characteristics）。
+   TierMark and RuleTip come from KATANAview #2995 by the same authors, relicensed to MIT for this package (#537).

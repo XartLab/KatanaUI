@@ -41437,6 +41437,63 @@ button.k-tpl-body-text:focus-visible {
   color: var(--k-content-secondary-foreground);
 }
 
+.k-tier-mark {
+  align-items: flex-end;
+  gap: var(--space-hair);
+  vertical-align: middle;
+  flex: none;
+  height: 10px;
+  display: inline-flex;
+}
+
+.k-tier-mark > span {
+  border-radius: var(--radius-sm);
+  background: var(--k-separable-bold-borderColor);
+  flex: none;
+  width: 2px;
+}
+
+.k-tier-mark > span[data-on] {
+  background: var(--k-tier-mark-on, currentColor);
+}
+
+.k-tier-mark[data-level="none"] > span {
+  outline: 1px dashed var(--k-content-tertiary-foreground);
+  outline-offset: -1px;
+  background: none;
+}
+
+[data-slot="tooltip-content"].k-rule-tip {
+  align-items: flex-start;
+  gap: var(--space-hair);
+  text-align: left;
+  flex-direction: column;
+  max-width: min(360px, 100vw - 32px);
+  display: flex;
+}
+
+.k-rule-tip-name {
+  color: var(--k-content-primary-foreground);
+  font-weight: 600;
+}
+
+.k-rule-tip-code {
+  max-width: 100%;
+  font: var(--text-caption) var(--font-mono);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.k-rule-tip-note {
+  color: var(--k-content-body-foreground);
+  font: var(--text-caption) var(--font-sans);
+}
+
+.k-rule-tip-basis {
+  color: var(--k-content-secondary-foreground);
+  font: var(--text-caption) var(--font-sans);
+}
+
 .k-code-chip {
   block-size: var(--k-code-chip-h, 24px);
   border-radius: var(--radius-control);
@@ -43368,6 +43425,7 @@ button.k-rb-status:focus-visible {
   --k-text-scale: initial;
   --k-threshold: initial;
   --k-ticker-duration: initial;
+  --k-tier-mark-on: initial;
   --k-tpl-level: initial;
   --k-trail-h: initial;
   --k-tw-depth: initial;

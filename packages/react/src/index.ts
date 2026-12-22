@@ -170,6 +170,8 @@ export {
 } from './primitives/toggle-group.tsx'
 export { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, tooltipContentClass } from './primitives/tooltip.tsx'
 export { MultiSelect } from './patterns/multi-select.tsx'
+// 规则提示卡（#537，搬自 KATANAview #2995）：Tooltip 底座上的多行卡。
+export { RuleTip, type RuleTipProps } from './patterns/rule-tip.tsx'
 export { ChipGroup, type ChipGroupLabels, type ChipGroupProps, type ChipItem } from './patterns/chip-group.tsx'
 export { FilterBar, type FilterBarLabels, type FilterBarProps } from './patterns/filter-bar.tsx'
 export {
@@ -311,6 +313,8 @@ export {
   type FreshnessState,
 } from './katana/freshness-badge.tsx'
 export { NOW_TICK_MS, useNow } from './lib/use-now.ts'
+// 分档信号条（#537，搬自 KATANAview #2995）。
+export { TierMark, type TierMarkProps } from './katana/tier-mark.tsx'
 // 状态语气（G0 定义在 lib/severity.ts，G3 起 Led、StatusIcon、Toast、Tag、Lcd 的 tone 用它）：只导出类型。
 export type { Severity, SeverityExt } from './lib/severity.ts'
 export { Tag, type TagProps, type TagSize } from './katana/tag.tsx'
