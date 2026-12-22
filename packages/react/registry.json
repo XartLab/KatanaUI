@@ -10287,7 +10287,8 @@
       "title": "Cn Candle Chart Model",
       "description": "日 K（CandleChart，#536）的纯几何：放得下的最后一段蜡烛按整像素排、一字板按前收定涨跌、均线按全部历史算、区间最高最低标注与悬停落格。",
       "registryDependencies": [
-        "@katana/cn-mini-k-model"
+        "@katana/cn-mini-k-model",
+        "@katana/tone"
       ],
       "files": [
         {
@@ -10400,7 +10401,8 @@
       "registryDependencies": [
         "@katana/cn-intraday-series-model",
         "@katana/cn-session",
-        "@katana/quant-format"
+        "@katana/quant-format",
+        "@katana/tone"
       ],
       "files": [
         {

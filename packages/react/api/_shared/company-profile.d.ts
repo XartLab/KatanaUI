@@ -1,6 +1,7 @@
 // 自动生成（scripts/api-report.mjs）：公开接口快照，不手改。接口变了跑 pnpm api 更新，并在 CHANGELOG 写给用户看的说明。
 import { ChartStatusProps, SeverityExt } from "./series-geometry.js";
-import { Tone } from "./index2.js";
+import "./index2.js";
+import { Tone } from "./tone.js";
 import { FormatPrice, QuoteRow, QuoteTone } from "./watchlist.js";
 import { SparkTileState } from "./spark-tile.js";
 import { AriaAttributes, ComponentProps, ReactNode } from "react";

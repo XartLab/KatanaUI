@@ -8,6 +8,7 @@
  * - 一字板（开 = 收）按前一根收盘定涨跌（TSP 的 isCandleBullish 同一规则），没有前一根是平。
  * - 根数多于放得下的（一万根）只画最后能放下的那些（默认每根至少 3px），均线按全部历史算，窗口最左边那根的 MA20 也是真的。
  */
+import type { Tone } from '../lib/tone.ts'
 import { candleShapes, validCandles, type Candle } from './mini-k-model.ts'
 
 /** One daily candle. 一根日 K。 */
@@ -27,7 +28,6 @@ export type CandleBar = {
 }
 
 export type CandleVariant = 'default' | 'compact'
-export type Tone = 'up' | 'down' | 'flat'
 
 /** 版面（像素）：均线读数一行、上下写区间最高最低价的带、量柱区占比、每根最窄与最宽。 */
 export const CANDLE_LAYOUT = {

@@ -24,7 +24,7 @@ import { CalendarEventProps } from "./calendar-events.js";
 import "./rating-text.js";
 import "./symbol-note.js";
 import "./watchlist.js";
-import { Tone } from "./index2.js";
+import { Tone } from "./tone.js";
 import { DotAgentProps, DotAgentProps as DotAgentProps$1, DotAgentStep, DotCountdownProps, DotCountdownProps as DotCountdownProps$1, DotFieldProps, DotFieldProps as DotFieldProps$1, DotIdenticonProps, DotIdenticonProps as DotIdenticonProps$1, DotNumberProps, DotNumberProps as DotNumberProps$1, DotStep, formatTimeLeft, useDotSequence } from "@katana-ui/dots/react";
 import { DOT_AGENT_STATES, DOT_AGENT_STATUSES, DOT_FIELD_PRESETS, DOT_FIELD_PRESET_NAMES, DOT_LAYOUTS, DOT_LOOKS, DOT_LOOK_NAMES, DOT_MORPHS, DOT_PATTERNS, DOT_PATTERN_NAMES, DOT_SHAPES, DOT_TONE_COLOR, DotAgentSpec, DotAgentStatus, DotCell, DotFieldConfig, DotFieldController, DotFieldOptions, DotFieldPreset, DotLattice, DotLayout, DotLookName, DotLookSpec, DotMorph, DotPattern, DotPreset, DotShape, DotStatus, DotStatusItem, DotTone, FieldInput, ImageToGridOptions, PatternDef, buildLattice, createDotField as createDotField$1, definePattern, ditherGrid, fromPresetJson, imageToGrid, pixelsToGray, resampleSeries, sampleField, toPresetJson } from "@katana-ui/dots";
 import { StorageLike } from "./use-persisted-state.js";

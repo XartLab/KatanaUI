@@ -5,6 +5,7 @@ import { DistributionBarsProps } from "./_shared/distribution-bars.js";
 import { ChartErrorInfo, ChartStatusProps } from "./_shared/series-geometry.js";
 import { RegimeSegment, RegimeState } from "./_shared/regime-strip-model.js";
 import { CalendarEventProps } from "./_shared/calendar-events.js";
+import "./_shared/tone.js";
 /** 一个读数：数，或取不到（null / undefined），或带原因的数。 */
 type CnValue = number | null | undefined | {
   value: number | null | undefined;

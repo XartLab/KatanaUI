@@ -8,6 +8,7 @@
  * 价格区上下各留一条写字的带（线不进带，字不被线压）。颜色不在这里，由 CSS 的 token 给。
  */
 import { formatPrice } from '../lib/chart/format/price.ts'
+import type { Tone } from '../lib/tone.ts'
 import { CN_SESSIONS, parseClock } from './session.ts'
 import {
   INTRADAY_SEAM,
@@ -36,8 +37,6 @@ export type IntradayMinute = {
 export type IntradayLimits = { up: number; down: number }
 
 export type IntradayVariant = 'default' | 'compact'
-
-export type Tone = 'up' | 'down' | 'flat'
 
 /** 一个落在轴上的点：x 是 0 到 1，tone 是相对前一个有价的点（第一个相对昨收），给量柱着色。 */
 export type IntradayPlaced = IntradayPlotPoint & {

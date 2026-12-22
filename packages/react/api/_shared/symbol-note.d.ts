@@ -2,6 +2,7 @@
 import { ChartStatusProps, GapMode } from "./series-geometry.js";
 import "./rating-text.js";
 import { CompactFormat } from "./index2.js";
+import "./tone.js";
 import { FormatPrice, QuoteRow, QuoteTone, WatchlistRow, WatchlistSort } from "./watchlist.js";
 import { MouseEvent, ReactNode } from "react";
 import { AssetClass } from "@katana-ui/logos";
