@@ -175,6 +175,18 @@ describe('竞价段与缺值', () => {
   it('09:30 前有价才有竞价段；竞价段与连续竞价的线断开', () => {
     expect(hasAuction(live)).toBe(true)
     expect(hasAuction(DAY)).toBe(false)
+  })
+  it('只有 09:15–09:25 的有价点才打开竞价段：08:00 这种轴外的点、09:26–09:29 的点、价为 null 的竞价点都不算，09:30 之后的点位置不变', () => {
+    for (const time of ['08:00', '09:14', '09:26', '09:29']) {
+      const minutes = [{ time, close: BASE }, ...DAY]
+      expect(hasAuction(minutes), time).toBe(false)
+      const shape = shapeOf(minutes)
+      expect(shape.auctionTo, time).toBeNull()
+      expect(shape.points[0]!.x, time).toBe(shapeOf(DAY).points[0]!.x)
+    }
+    expect(hasAuction([{ time: '09:20', close: null }, ...DAY])).toBe(false)
+    expect(hasAuction([{ time: '09:15', close: BASE }, ...DAY])).toBe(true)
+    expect(hasAuction([{ time: '09:25', close: BASE }, ...DAY])).toBe(true)
     const shape = shapeOf(live)
     expect(shape.auctionTo).toBeGreaterThan(0)
     expect(shape.line.match(/M/g)).toHaveLength(2)

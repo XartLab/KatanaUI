@@ -8,7 +8,7 @@
  * 价格区上下各留一条写字的带（线不进带，字不被线压）。颜色不在这里，由 CSS 的 token 给。
  */
 import { formatPrice } from '../lib/chart/format/price.ts'
-import { parseClock } from './session.ts'
+import { CN_SESSIONS, parseClock } from './session.ts'
 import {
   INTRADAY_SEAM,
   intradayMinutes,
@@ -52,6 +52,8 @@ export type IntradayPlaced = IntradayPlotPoint & {
 const finite = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value)
 /** 09:30：竞价段与连续竞价的分界（分钟）。 */
 const OPEN = 9 * 60 + 30
+/** 集合竞价段 09:15–09:25。 */
+const AUCTION = CN_SESSIONS.find((session) => session.key === 'auction')!
 
 /**
  * 默认的价格位数：数据里出现过的最多小数位（12.34 → 2，0.00001234 → 8），最多 8 位；浮点尾巴不算（8.08 + 0.08 = 8.160000000000002 算 2 位）。
@@ -82,9 +84,12 @@ export function percentFrom(value: number, base: number): number | null {
   return ((value - base) / Math.abs(base)) * 100
 }
 
-/** 有没有竞价段：09:30 之前有一个有价的点才画。 */
+/** 有没有竞价段：09:15–09:25（集合竞价段，取自 CN_SESSIONS）里有一个有价的点才画；08:00 这类轴外的点、09:26–09:29 的点反正会被丢掉，不算（KatanaUI#540 审查 P2）。 */
 export function hasAuction(minutes: readonly IntradayMinute[]): boolean {
-  return minutes.some((minute) => finite(minute.close) && (parseClock(minute.time) ?? Infinity) < OPEN)
+  return minutes.some((minute) => {
+    const at = parseClock(minute.time)
+    return finite(minute.close) && at !== null && at >= AUCTION.from && at <= AUCTION.to
+  })
 }
 
 /**
