@@ -62694,6 +62694,103 @@
         }
       ]
     },
+    "RuleTip": {
+      "kind": "component",
+      "source": "src/patterns/rule-tip.tsx",
+      "props": [
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "Rule name, shown bold on the first line."
+        },
+        {
+          "name": "expression",
+          "type": "string",
+          "required": true,
+          "description": "The rule as written (a filter expression); monospace and wraps anywhere."
+        },
+        {
+          "name": "note",
+          "type": "string",
+          "required": false,
+          "description": "Source or a one-line explanation, in secondary text; omitted when not given."
+        },
+        {
+          "name": "basis",
+          "type": "string",
+          "required": false,
+          "description": "Basis in small print, e.g."
+        },
+        {
+          "name": "side",
+          "type": "'top' | 'bottom' | 'left' | 'right'",
+          "required": false,
+          "default": "'bottom'",
+          "description": "Which side the card opens on, bottom by default; it moves to another side when there is no room."
+        },
+        {
+          "name": "children",
+          "type": "ReactElement",
+          "required": true,
+          "description": "The trigger (a tag, a badge, a button); the card's events are merged onto it, no wrapper is added."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class names on the card."
+        }
+      ]
+    },
+    "RuleTipProps": {
+      "kind": "type",
+      "source": "src/patterns/rule-tip.tsx",
+      "props": [
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "Rule name, shown bold on the first line."
+        },
+        {
+          "name": "expression",
+          "type": "string",
+          "required": true,
+          "description": "The rule as written (a filter expression); monospace and wraps anywhere."
+        },
+        {
+          "name": "note",
+          "type": "string",
+          "required": false,
+          "description": "Source or a one-line explanation, in secondary text; omitted when not given."
+        },
+        {
+          "name": "basis",
+          "type": "string",
+          "required": false,
+          "description": "Basis in small print, e.g."
+        },
+        {
+          "name": "side",
+          "type": "'top' | 'bottom' | 'left' | 'right'",
+          "required": false,
+          "description": "Which side the card opens on, bottom by default; it moves to another side when there is no room."
+        },
+        {
+          "name": "children",
+          "type": "ReactElement",
+          "required": true,
+          "description": "The trigger (a tag, a badge, a button); the card's events are merged onto it, no wrapper is added."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class names on the card."
+        }
+      ]
+    },
     "RuleValue": {
       "kind": "type",
       "source": "src/blocks/rule-builder/rule-model.ts",
@@ -78894,6 +78991,79 @@
           "type": "string",
           "required": false,
           "description": "Extra class name on the root."
+        }
+      ]
+    },
+    "TierMark": {
+      "kind": "component",
+      "source": "src/katana/tier-mark.tsx",
+      "props": [
+        {
+          "name": "level",
+          "type": "number | null",
+          "required": true,
+          "description": "How many bars are lit, from 0 to steps; null means the item is not tiered (no data): no bar is lit and every bar is dashed."
+        },
+        {
+          "name": "steps",
+          "type": "number",
+          "required": false,
+          "default": "4",
+          "description": "Total number of bars, 4 by default."
+        },
+        {
+          "name": "color",
+          "type": "string",
+          "required": false,
+          "description": "Color of the lit bars, usually a CSS variable the caller sets per tier; currentColor by default."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "description": "Accessible name."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class names on the root."
+        }
+      ]
+    },
+    "TierMarkProps": {
+      "kind": "type",
+      "source": "src/katana/tier-mark.tsx",
+      "props": [
+        {
+          "name": "level",
+          "type": "number | null",
+          "required": true,
+          "description": "How many bars are lit, from 0 to steps; null means the item is not tiered (no data): no bar is lit and every bar is dashed."
+        },
+        {
+          "name": "steps",
+          "type": "number",
+          "required": false,
+          "description": "Total number of bars, 4 by default."
+        },
+        {
+          "name": "color",
+          "type": "string",
+          "required": false,
+          "description": "Color of the lit bars, usually a CSS variable the caller sets per tier; currentColor by default."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "description": "Accessible name."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class names on the root."
         }
       ]
     },

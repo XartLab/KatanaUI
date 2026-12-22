@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // 组件截图：src/patterns 里的公开件。演示直接用 gallery/usage 里最小的一份；浮层件用 OpenFrame 摆成打开态，要点开的件在测试里点一下。
 import { beforeAll, describe, expect, test } from 'vite-plus/test'
-import { page } from 'vite-plus/test/browser'
+import { page, userEvent } from 'vite-plus/test/browser'
 import { PlayIcon } from 'lucide-react'
 import { useState } from 'react'
 import {
@@ -24,6 +24,7 @@ import {
   type PaletteStep,
   type StepSelections,
 } from '../src/index.ts'
+import { RuleTip } from '../src/patterns/rule-tip.tsx'
 import { CommandSteps, DEFAULT_STEP_LABELS } from '../src/patterns/command-steps.tsx'
 import { EXAMPLE_EVENTS, EXAMPLE_INSIGHT } from '../gallery/research-calendar-data.ts'
 import { FileImportUsage } from '../gallery/usage/FileImportUsage.tsx'
@@ -267,6 +268,27 @@ for (const theme of ['graphite', 'console'] as const) {
         </OpenFrame>,
         async () => {
           document.querySelector<HTMLButtonElement>('.shot-open button')!.click()
+        },
+      ))
+    // #537 规则提示卡：悬停徽记出四行卡（名字、超长原文折行、说明、口径），卡原地渲染进截图框。
+    test('rule-tip', () =>
+      shot(
+        'rule-tip',
+        <OpenFrame width={420} height={200}>
+          <RuleTip
+            name="Gap up on volume"
+            expression="open / prev_close > 1.02 && auction_volume / avg_volume_5d > 0.08 && !name.startsWith('*ST')"
+            note="From the auction screener preset"
+            basis="Rule score · not backtested"
+          >
+            <button type="button" data-testid="rule-badge">
+              R1
+            </button>
+          </RuleTip>
+        </OpenFrame>,
+        async () => {
+          await userEvent.hover(document.querySelector('[data-testid="rule-badge"]')!)
+          await expect.element(page.getByRole('tooltip')).toBeVisible()
         },
       ))
     test('shortcut-recorder', () => shot('shortcut-recorder', <ShortcutRecorderUsage />))

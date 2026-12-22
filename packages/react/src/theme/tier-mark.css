@@ -1,0 +1,27 @@
+/* SPDX-License-Identifier: MIT */
+/* 分档信号条（katana/tier-mark.tsx，#537；搬自 KATANAview #2995 的 .kc-as-mark*，颜色改读 characteristics）。
+   10 高、底边对齐；每格宽 2px、圆角 1px、格间 2px（--space-hair），格高由件按格数从 4px 线性升到 10px（4 格是 4 / 6 / 8 / 10）。
+   不亮的格是粗分隔线色（--k-separable-bold-borderColor），亮的格读 --k-tier-mark-on（调用方的 color，默认 currentColor）；
+   不分档时每格透明底、1px 虚线框（三级墨色，非文字用途），一眼跟「最低一档」分开。没有动效：档位是读数，变了就换。 */
+.k-tier-mark {
+  display: inline-flex;
+  flex: none;
+  align-items: flex-end;
+  gap: var(--space-hair);
+  height: 10px;
+  vertical-align: middle;
+}
+.k-tier-mark > span {
+  flex: none;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--k-separable-bold-borderColor);
+}
+.k-tier-mark > span[data-on] {
+  background: var(--k-tier-mark-on, currentColor);
+}
+.k-tier-mark[data-level='none'] > span {
+  background: transparent;
+  outline: 1px dashed var(--k-content-tertiary-foreground);
+  outline-offset: -1px;
+}

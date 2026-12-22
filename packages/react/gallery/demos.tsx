@@ -411,6 +411,7 @@ import {
   SystemStatusDemo,
 } from './pages/salt-gaps.tsx'
 import { FreshnessBadgeDemo, SequenceNavDemo } from './pages/freshness.tsx'
+import { RuleTipDemo, TierMarkDemo } from './pages/tier-rule.tsx'
 import { FX2A_DEMOS } from './pages/motion-effects-fx2a.tsx'
 import { FX2B_DEMOS } from './pages/motion-effects-fx2b.tsx'
 import { FX3A_DEMOS } from './pages/motion-effects-fx3a.tsx'
@@ -872,6 +873,9 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
   'system-status': SystemStatusDemo,
   'freshness-badge': FreshnessBadgeDemo,
   'sequence-nav': SequenceNavDemo,
+  // #537 搬自 KATANAview #2995。
+  'tier-mark': TierMarkDemo,
+  'rule-tip': RuleTipDemo,
   calendar: CalendarDemo,
   'list-box': ListBoxDemo,
   link: LinkDemo,
