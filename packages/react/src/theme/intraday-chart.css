@@ -95,18 +95,17 @@
 }
 
 /* compact：表格行内，价格线按末点相对昨收着色（涨、跌、压线），末点小一号。 */
-.k-intra[data-variant='compact'] .k-intra-line[data-tone='up'],
-.k-intra[data-variant='compact'] .k-intra-dot[data-tone='up'] {
+.k-intra[data-variant='compact'] .k-intra-line[data-tone='up'] {
   stroke: var(--pnl-up);
+}
+.k-intra[data-variant='compact'] .k-intra-dot[data-tone='up'] {
   fill: var(--pnl-up);
 }
-.k-intra[data-variant='compact'] .k-intra-line[data-tone='down'],
-.k-intra[data-variant='compact'] .k-intra-dot[data-tone='down'] {
+.k-intra[data-variant='compact'] .k-intra-line[data-tone='down'] {
   stroke: var(--pnl-down);
-  fill: var(--pnl-down);
 }
-.k-intra[data-variant='compact'] .k-intra-line {
-  fill: none;
+.k-intra[data-variant='compact'] .k-intra-dot[data-tone='down'] {
+  fill: var(--pnl-down);
 }
 
 /* 上下沿：上沿价与涨幅、下沿价与跌幅，各在一条 band 高的带里（线不进带）。 */

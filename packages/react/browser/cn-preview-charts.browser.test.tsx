@@ -233,6 +233,13 @@ describe('compact 放进 28px 的行', () => {
     expect(second!.querySelector('[data-slot="intraday-base"]')!.getBoundingClientRect().width).toBeGreaterThan(100)
     expect(second!.querySelectorAll('.k-intra-limit')).toHaveLength(2)
     expect(second!.querySelector('[data-slot="intraday-ticks"]')).toBeNull()
+    // 价格线只描边、按末点涨跌着色，不填色（第 4 轮看图：compact 的涨色规则连 fill 一起给了线，整块涨色填满）。
+    for (const chart of [first!, second!]) {
+      const line = chart.querySelector<SVGPathElement>('[data-slot="intraday-line"]')!
+      expect(getComputedStyle(line).fill).toBe('none')
+      const tone = line.dataset.tone === 'down' ? '--pnl-down' : '--pnl-up'
+      expect(near(rgbOf(getComputedStyle(line).stroke), tokenColor(chart, tone))).toBe(true)
+    }
   })
 })
 
