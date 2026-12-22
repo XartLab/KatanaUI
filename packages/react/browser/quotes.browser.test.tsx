@@ -10,6 +10,7 @@ import { MarketBrowserUsage } from '../gallery/usage/MarketBrowserUsage.tsx'
 import { MetricCardUsage } from '../gallery/usage/MetricCardUsage.tsx'
 import { MiniChartUsage } from '../gallery/usage/MiniChartUsage.tsx'
 import { PeerCardsUsage } from '../gallery/usage/PeerCardsUsage.tsx'
+import { PeriodStripUsage } from '../gallery/usage/PeriodStripUsage.tsx'
 import { PerformanceStripUsage } from '../gallery/usage/PerformanceStripUsage.tsx'
 import { PnlTextUsage } from '../gallery/usage/PnlTextUsage.tsx'
 import { PriceTagUsage } from '../gallery/usage/PriceTagUsage.tsx'
@@ -44,6 +45,7 @@ const items: Record<string, React.ReactNode> = {
   'mini-chart': <MiniChartUsage />,
   'peer-cards': <PeerCardsUsage />,
   'performance-strip': <PerformanceStripUsage />,
+  'period-strip': <PeriodStripUsage />,
   'pnl-text': <PnlTextUsage />,
   'price-tag': <PriceTagUsage />,
   'quote-card': <QuoteCardUsage />,
@@ -165,4 +167,22 @@ describe('logo-provider', () => {
       })
     })
   }
+})
+
+// #534 时段条：点一格展开、再点收起，没读数的格点了不动（行为，不截图）。
+describe('period-strip', () => {
+  test('click toggles', async () => {
+    const frame = await mount(<PeriodStripUsage />)
+    const cell = (name: string) => frame.querySelector<HTMLButtonElement>(`button[aria-label^="${name}"]`)!
+    expect(cell('Open').getAttribute('aria-expanded')).toBe('true')
+    cell('Morning').click()
+    await vi.waitFor(() => expect(cell('Morning').getAttribute('aria-expanded')).toBe('true'))
+    expect(cell('Open').getAttribute('aria-expanded')).toBe('false')
+    cell('Morning').click()
+    await vi.waitFor(() => expect(cell('Morning').getAttribute('aria-expanded')).toBe('false'))
+    cell('Close').click()
+    await new Promise((r) => setTimeout(r, 50))
+    expect(cell('Close').getAttribute('aria-disabled')).toBe('true')
+    expect(frame.querySelector('[data-state="open"]')).toBeNull()
+  })
 })

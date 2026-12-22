@@ -6897,6 +6897,41 @@ export const PAGES: readonly DocPage[] = [
     keys: [['Tab / Enter', '有 onSelect 时到卡上、触发']],
   },
   {
+    id: 'period-strip',
+    group: 'quotes',
+    cardHeight: 150,
+    title: 'PeriodStrip 时段条',
+    summary:
+      '一天切成几段，每段一小格：段名、时间范围、迷你走势（以段首为界上涨色下跌色）、主读数（涨跌色）、一个词、一行脚注；格子是按钮，点一格展开、再点收起，展开的内容由调用方画在条下面。不带数据与文案。搬自 KATANAview #2980（复盘四段条）。',
+    exports: ['PeriodStrip'],
+    propParts: [
+      {
+        part: 'PeriodStrip',
+        note: 'cells 的每格：id、label、value、description 必填；range、values、baseline、tone（默认 flat）、word、foot、muted 可选。展开的格受控（value / onValueChange）或不受控（defaultValue）。',
+      },
+    ],
+    states: [
+      '几格等宽（grid repeat(n, minmax(0, 1fr))），格间 4px；格子 1px 三级分隔线边、--radius-control 圆角、三级容器底。',
+      '悬停 selectable hover 底，按下 selectable active 底并下沉 2px（k-press-flat）；展开 selectable selected 底加一级分隔线边，aria-expanded=true。',
+      '没有读数（muted）：透明底、虚线边、默认箭头，读数改次级墨色，aria-disabled，点了不展开。',
+      '字号三级：段名、范围、词、脚注 caption 11px，读数 data 12px 等宽数字；涨跌色只上在读数上（--k-tone-*，跟 data-updown 走红涨或绿涨）。',
+      '迷你走势高 22px，宽跟格子；values 里的 null 让线断开不连；有效值不到两个或没有基准不画线，位置留空，读数不上移。',
+      '条宽 < 480px 收起时间范围（约 70px，不截半个时刻，读屏名里仍有）；< 360px 内距从 4px 8px 收到 4px（看板最窄格 330px）。',
+      'compact：只画读数与词，几条并排比时用，段名由调用方在表头写一次。',
+    ],
+    donts: [
+      '不要把读数做成动效（闪色、滚动数字）：复盘读数是定值。',
+      '词与段名不上涨跌色：颜色只表示读数的方向。',
+      '展开的内容不放在格子里：格子只是开关，明细画在条下面。',
+    ],
+    composition:
+      'PeriodStrip（div，容器查询的根）\n  div role=group\n    button.k-period-cell × n（aria-expanded / aria-disabled）\n      段名 · 时间范围\n      Sparkline（baseline）\n      读数\n      词\n      脚注',
+    keys: [
+      ['Tab', '在格子之间走（没读数的格也停，能读到「未到」）'],
+      ['Enter / Space', '展开或收起这一格'],
+    ],
+  },
+  {
     id: 'performance-strip',
     group: 'quotes',
     cardHeight: 150,

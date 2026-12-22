@@ -108,6 +108,22 @@ const quotes: GuidanceMap = {
       '涨跌带三角与符号，不只靠颜色。',
     ],
   },
+  'period-strip': {
+    aliases: ['Session strip', 'Intraday segments', 'Period breakdown', '分时段', '四段条', '复盘时段'],
+    use: [
+      '复盘里把一天切成开盘、上午、下午、尾盘几段，每段一格看涨跌与形态，点一格在条下面展开这一段的明细（事实表用 fact-list）。',
+      '盘中还没到的段给 muted 与「未到」，缺分钟的数据在 values 里写 null，线在那里断开。',
+      '几个指数并排比时用 variant="compact"，表头写一次段名，每条只写读数与词。',
+      '读数由调用方格式化好（「+0.58%」），涨跌给 tone；段首价给 baseline，迷你走势以它为界上涨色下跌色。',
+    ],
+    avoid: ['按周期（1 日到全部）看涨跌幅并切图表区间用 performance-strip。', '只要一条走势用 sparkline。'],
+    a11y: [
+      '整条是 role=group，读屏名取 label；每格是原生 button，读屏名取 description（整句，含时间范围，因为窄时范围会收起）。',
+      '展开的格 aria-expanded=true；没读数的格 aria-disabled（仍在 Tab 次序里，能读到「未到」），不用 disabled。',
+      '迷你走势对读屏隐藏，读数与词已在 description 里。',
+      '涨跌带符号（调用方写进 value），不只靠颜色。',
+    ],
+  },
   'performance-strip': {
     aliases: ['Performance row', 'Returns table', 'Period selector', 'Segmented stats'],
     use: ['品种页上按周期（1 日到全部）看涨跌幅。', '点一格同时切换图表区间。'],

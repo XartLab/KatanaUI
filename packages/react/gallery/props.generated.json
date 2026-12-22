@@ -52295,6 +52295,181 @@
         }
       ]
     },
+    "PeriodStrip": {
+      "kind": "component",
+      "source": "src/quotes/period-strip.tsx",
+      "props": [
+        {
+          "name": "cells",
+          "type": "readonly PeriodStripCell[]",
+          "required": true,
+          "description": "The periods, left to right; they share the width equally."
+        },
+        {
+          "name": "value",
+          "type": "string | null",
+          "required": false,
+          "description": "The open cell's id (controlled); null when none is open."
+        },
+        {
+          "name": "defaultValue",
+          "type": "string | null",
+          "required": false,
+          "default": "null",
+          "description": "The open cell's id at first (uncontrolled)."
+        },
+        {
+          "name": "onValueChange",
+          "type": "(value: string | null) => void",
+          "required": false,
+          "description": "Called with the cell id when a cell is opened, or null when the open cell is clicked again."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name of the whole strip (role=group)."
+        },
+        {
+          "name": "variant",
+          "type": "PeriodStripVariant",
+          "required": false,
+          "default": "'full'",
+          "description": "full (default) draws the name, range, mini trend, reading, word and footnote; compact only the reading and the word."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class names on the root."
+        }
+      ]
+    },
+    "PeriodStripCell": {
+      "kind": "type",
+      "source": "src/quotes/period-strip.tsx",
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "description": "Stable id; it is what value and onValueChange carry."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Period name, e.g."
+        },
+        {
+          "name": "range",
+          "type": "string",
+          "required": false,
+          "description": "Time range, e.g."
+        },
+        {
+          "name": "values",
+          "type": "readonly (number | null)[]",
+          "required": false,
+          "description": "Mini trend from old to new; null is a missing point and breaks the line."
+        },
+        {
+          "name": "baseline",
+          "type": "number | null",
+          "required": false,
+          "description": "Baseline of the mini trend (the period's first price): above it is the up color, below it the down color."
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "description": "The main reading, already formatted by the caller, e.g."
+        },
+        {
+          "name": "tone",
+          "type": "Tone",
+          "required": false,
+          "description": "Direction of the reading; only the reading is colored."
+        },
+        {
+          "name": "word",
+          "type": "string",
+          "required": false,
+          "description": "One word: the shape of the period, or \"Not yet\" / \"No data\"."
+        },
+        {
+          "name": "foot",
+          "type": "string",
+          "required": false,
+          "description": "Footnote, e.g."
+        },
+        {
+          "name": "muted",
+          "type": "boolean",
+          "required": false,
+          "description": "No reading (not reached yet, no data): the cell is dimmed, dashed and cannot be opened."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name of the cell, a whole sentence."
+        }
+      ]
+    },
+    "PeriodStripProps": {
+      "kind": "type",
+      "source": "src/quotes/period-strip.tsx",
+      "props": [
+        {
+          "name": "cells",
+          "type": "readonly PeriodStripCell[]",
+          "required": true,
+          "description": "The periods, left to right; they share the width equally."
+        },
+        {
+          "name": "value",
+          "type": "string | null",
+          "required": false,
+          "description": "The open cell's id (controlled); null when none is open."
+        },
+        {
+          "name": "defaultValue",
+          "type": "string | null",
+          "required": false,
+          "description": "The open cell's id at first (uncontrolled)."
+        },
+        {
+          "name": "onValueChange",
+          "type": "(value: string | null) => void",
+          "required": false,
+          "description": "Called with the cell id when a cell is opened, or null when the open cell is clicked again."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name of the whole strip (role=group)."
+        },
+        {
+          "name": "variant",
+          "type": "PeriodStripVariant",
+          "required": false,
+          "description": "full (default) draws the name, range, mini trend, reading, word and footnote; compact only the reading and the word."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class names on the root."
+        }
+      ]
+    },
+    "PeriodStripVariant": {
+      "kind": "type",
+      "source": "src/quotes/period-strip.tsx",
+      "props": []
+    },
     "PeriodUnit": {
       "kind": "type",
       "source": "src/quant/period-returns-model.ts",
