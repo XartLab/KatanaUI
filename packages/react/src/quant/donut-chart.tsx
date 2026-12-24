@@ -336,12 +336,16 @@ export function DonutChart({
             <svg
               viewBox={`0 0 ${size} ${size}`}
               aria-hidden="true"
-              onPointerMove={(event) => setPreview(hit(event))}
-              onPointerLeave={() => setPreview(null)}
-              onClick={(event) => {
-                const key = hit(event)
-                if (key !== null) select(selected === key ? null : key)
-              }}
+              {...(status.ready
+                ? {
+                    onPointerMove: (event: MouseEvent<SVGSVGElement>) => setPreview(hit(event)),
+                    onPointerLeave: () => setPreview(null),
+                    onClick: (event: MouseEvent<SVGSVGElement>) => {
+                      const key = hit(event)
+                      if (key !== null) select(selected === key ? null : key)
+                    },
+                  }
+                : {})}
             >
               {status.ready ? (
                 slices.map((slice) => {

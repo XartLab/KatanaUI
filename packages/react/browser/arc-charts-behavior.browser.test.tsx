@@ -227,6 +227,29 @@ describe('契约接线', () => {
   })
 })
 
+describe('donut-chart：评审修复（#551）', () => {
+  test('加载或出错时点占位环，不选中看不见的数据', async () => {
+    for (const status of [{ loading: true }, { error: { title: '错' } }]) {
+      const picked: (string | null)[] = []
+      await mount(
+        <div style={{ width: 640 }}>
+          <DonutChart
+            {...FILL}
+            layout={{}}
+            status={status}
+            selection={{ onActiveChange: (key) => picked.push(key) }}
+          />
+        </div>,
+      )
+      const svg = q<SVGSVGElement>('[data-slot="donut-ring"] svg')
+      const box = svg.getBoundingClientRect()
+      // 正上方、环带中间：有数据时这里是第一份 a。
+      await userEvent.click(svg, { position: { x: box.width / 2 + 4, y: 6 + 12 }, force: true })
+      expect(picked, JSON.stringify(status)).toEqual([])
+    }
+  })
+})
+
 describe('三种状态不改外框高度（有数据以后）', () => {
   const FRAMES = { loading: { loading: true }, empty: { emptyText: '空' }, error: { error: { title: '错' } } }
   const series = [
