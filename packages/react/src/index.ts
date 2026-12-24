@@ -467,6 +467,24 @@ export {
   type TagComboboxOption,
   type TagComboboxProps,
 } from './patterns/tag-combobox.tsx'
+// #545 从 Arc（MIT）搬来：复制按钮、状态点、用户菜单（可排序列表是 DragRipple 的抓手，labels.handle）。
+export { CopyButton, type CopyButtonLabels, type CopyButtonProps } from './katana/copy-button.tsx'
+export {
+  STATUS_DOT_MARKS,
+  StatusDot,
+  type StatusDotMark,
+  type StatusDotProps,
+  type StatusDotShape,
+  type StatusDotStatus,
+} from './katana/status-dot.tsx'
+export {
+  UserMenu,
+  type UserMenuItem,
+  type UserMenuProps,
+  type UserMenuSignOut,
+  type UserMenuSwitch,
+  type UserMenuUser,
+} from './patterns/user-menu.tsx'
 export { InlineEdit, type InlineEditLabels, type InlineEditProps } from './patterns/inline-edit.tsx'
 export { NotificationBell, type NotificationBellProps } from './katana/notification-bell.tsx'
 export { StatusIcon, type StatusIconStatus, type StatusIconTone } from './katana/status-icon.tsx'

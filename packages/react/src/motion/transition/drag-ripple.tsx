@@ -4,6 +4,9 @@
 // 松手：重排并用 useFlipList 从看到的位置弹到新位置（--dur-reorder / --ease-snappy）；Esc 或放到框外取消，全部弹回。
 // 键盘：空格拿起、方向键挪、空格放下、Esc 取消，aria-live 播报。数在 lib/drag-ripple-model.ts。
 // 拖拽的细节照 DataGrid 的 use-row-drag（阈值 4px、只认主键、行内的按钮与输入框上按下不起拖、触屏不起拖）。
+// 抓手（labels.handle，#545）：只从抓手起拖、触屏也能拖、抓手上按方向键直接挪一格。行为照 Arc reorderable-list
+//（https://github.com/kuratlielia/uiarc ，提交 f2e04c3，MIT，Copyright (c) 2026 Elia Kuratli），重排仍走这里的引擎。
+import { GripVerticalIcon } from 'lucide-react'
 import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
 import { cn } from '../../lib/cn.ts'
@@ -36,7 +39,14 @@ export type DragRippleLabels = {
   dropped: (item: string, position: number, total: number) => string
   /** Announced when a move is cancelled. */
   cancelled: (item: string, position: number, total: number) => string
+  /**
+   * Accessible name of an item's drag handle. When given, every item gets a handle: only it starts a drag (touch too),
+   * and the arrow keys on it move the item one place at once.
+   */
+  handle?: (item: string, position: number, total: number) => string
 }
+
+const HANDLE_INSTRUCTIONS = 'Drag, or press the arrow keys to move.'
 
 const DEFAULT_LABELS: DragRippleLabels = {
   instructions: 'Press Space to pick up, arrow keys to move, Space to drop, Escape to cancel.',
@@ -114,6 +124,8 @@ export function DragRipple<T>({
   className,
 }: DragRippleProps<T>) {
   const texts = { ...DEFAULT_LABELS, ...labels }
+  const handleName = texts.handle
+  const instructions = labels?.instructions ?? (handleName ? HANDLE_INSTRUCTIONS : texts.instructions)
   const vertical = orientation === 'vertical'
   const [own, setOwn] = useState<readonly T[]>(defaultValue ?? [])
   const items = value ?? own
@@ -143,7 +155,7 @@ export function DragRipple<T>({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- 只在定格参数变时重量
   }, [stillKey])
 
-  const commit = (from: number, k: number) => {
+  const commit = (from: number, k: number, say = texts.dropped) => {
     const next = reorder(items, from, k)
     // 先记下此刻看到的位置（含涟漪与跟手的位移），再在同一次提交里换顺序、去掉位移，FLIP 从看到的地方弹过去。
     flushSync(() => setTick((n) => n + 1))
@@ -154,10 +166,13 @@ export function DragRipple<T>({
       onValueChange?.(next)
       setDrag(null)
       setFocus(k)
-      setAnnounce(texts.dropped(nameOf(from), k + 1, items.length))
+      setAnnounce(say(nameOf(from), k + 1, items.length))
     })
     requestAnimationFrame(() => list?.removeAttribute('data-settling'))
-    return list?.querySelectorAll<HTMLElement>(':scope > [data-live-id]')[k]
+    const moved = list?.querySelectorAll<HTMLElement>(':scope > [data-live-id]')[k]
+    // 换顺序会挪 DOM 节点，焦点可能丢：抓手模式下还给挪动的那一项的抓手。
+    if (handleName) moved?.querySelector<HTMLElement>(':scope > [data-drag-handle]')?.focus()
+    return moved
   }
 
   const cancel = (from: number) => {
@@ -166,8 +181,8 @@ export function DragRipple<T>({
   }
 
   const onPointerDown = (event: React.PointerEvent<HTMLElement>, index: number) => {
-    if (still || event.button !== 0 || event.pointerType === 'touch') return
-    if ((event.target as HTMLElement).closest(NO_DRAG)) return
+    if (still || event.button !== 0) return
+    if (!handleName && (event.pointerType === 'touch' || (event.target as HTMLElement).closest(NO_DRAG))) return
     const list = listRef.current
     if (!list) return
     const pointerId = event.pointerId
@@ -269,6 +284,13 @@ export function DragRipple<T>({
     }
   }
 
+  const onHandleKeyDown = (event: KeyboardEvent<HTMLElement>, index: number) => {
+    if (still || drag || (event.key !== prevKey && event.key !== nextKey)) return
+    event.preventDefault()
+    const k = stepTarget(index, event.key === prevKey ? -1 : 1, items.length)
+    if (k !== index) commit(index, k, texts.moved)
+  }
+
   const shifts = drag ? dragShifts(drag.layout, drag.from, drag.k, amplitude) : null
   const line = drag ? linePosition(drag.layout, drag.from, drag.k) : null
   // 线没显示时停在被拖项原处：第一次出现只从这里滑到相邻的缝，不从列表开头滑过来。
@@ -293,6 +315,7 @@ export function DragRipple<T>({
         aria-label={label}
         className={cn('k-drag-ripple', className)}
         data-dragging={drag ? '' : undefined}
+        data-handles={handleName ? '' : undefined}
         data-orientation={orientation}
         data-slot="drag-ripple"
         ref={listRef}
@@ -304,7 +327,7 @@ export function DragRipple<T>({
           const shift = shifts?.[i]
           return (
             <div
-              aria-describedby={hintId}
+              aria-describedby={handleName ? undefined : hintId}
               className="k-drag-ripple-item"
               data-lifted={lifted && drag ? (drag.pointer ? 'pointer' : 'keyboard') : undefined}
               data-live-id={keys[i]}
@@ -312,8 +335,8 @@ export function DragRipple<T>({
               onBlur={() => {
                 if (lifted && drag?.pointer === null && !still) cancel(i)
               }}
-              onKeyDown={(e) => onKeyDown(e, i)}
-              onPointerDown={(e) => onPointerDown(e, i)}
+              onKeyDown={handleName ? undefined : (e) => onKeyDown(e, i)}
+              onPointerDown={handleName ? undefined : (e) => onPointerDown(e, i)}
               role="listitem"
               style={
                 lifted && drag
@@ -326,9 +349,26 @@ export function DragRipple<T>({
                       } as CSSProperties)
                     : undefined
               }
-              tabIndex={still ? undefined : i === Math.min(focus, items.length - 1) ? 0 : -1}
+              tabIndex={still || handleName ? undefined : i === Math.min(focus, items.length - 1) ? 0 : -1}
             >
-              {renderItem(item, i)}
+              {handleName ? (
+                <>
+                  <button
+                    aria-describedby={hintId}
+                    aria-label={handleName(nameOf(i), i + 1, items.length)}
+                    className="k-drag-ripple-handle k-press-flat"
+                    data-drag-handle=""
+                    onKeyDown={(e) => onHandleKeyDown(e, i)}
+                    onPointerDown={(e) => onPointerDown(e, i)}
+                    type="button"
+                  >
+                    <GripVerticalIcon aria-hidden="true" size={14} />
+                  </button>
+                  <div className="k-drag-ripple-body">{renderItem(item, i)}</div>
+                </>
+              ) : (
+                renderItem(item, i)
+              )}
             </div>
           )
         })}
@@ -339,7 +379,7 @@ export function DragRipple<T>({
           style={drag ? ({ '--k-in-dr-line': `${line ?? lineHome(drag)}px` } as CSSProperties) : undefined}
         />
         <span className="sr-only" id={hintId}>
-          {texts.instructions}
+          {instructions}
         </span>
       </div>
       <span className="sr-only" role="status">
