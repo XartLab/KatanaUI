@@ -85,6 +85,17 @@ describe('DonutChart', () => {
     expect(html).toMatch(/data-key="b"[^>]*fill="var\(--series-2\)"/)
   })
 
+  it('颜色按完整列表定：别的份折进「其他」或变成 0 都不换色', () => {
+    const fill = (values: number[]) => {
+      const items = values.map((value, i) => item(`k${i}`, value))
+      const html = renderToStaticMarkup(<DonutChart {...base} items={items} />)
+      return /data-key="k3"[^>]*fill="([^"]+)"/.exec(html)![1]
+    }
+    expect(fill([30, 30, 30, 30])).toBe('var(--series-4)')
+    expect(fill([30, 0, 1, 30])).toBe('var(--series-4)')
+    expect(fill([1, 1, 60, 60])).toBe('var(--series-4)')
+  })
+
   it('全是 0 盖空态，不画份', () => {
     const html = renderToStaticMarkup(
       <DonutChart {...base} items={[item('a', 0)]} status={{ emptyText: 'No holdings' }} />,

@@ -5,7 +5,7 @@ import { scrubKey } from '../lib/use-scrubber.ts'
 import { makePlot, PLOT_W } from '../lib/chart/series-geometry.ts'
 import { BarChart } from './bar-chart.tsx'
 import { LineChart } from './line-chart.tsx'
-import { barPaths, barRange, barSlot, fitAxisLabels, meanOf } from './xy-model.ts'
+import { barPaths, barRange, barSlot, fitAxisLabels, meanOf, sameHeight } from './xy-model.ts'
 
 const VIEW = {
   actionLabels: { group: 'actions', table: 'Table', exportCsv: 'CSV', fullscreen: 'Full' },
@@ -123,6 +123,55 @@ describe('LineChart', () => {
     )
     expect(empty).toContain('none')
     expect(empty).not.toContain('role="slider"')
+  })
+})
+
+describe('两根轴', () => {
+  const dual = [
+    { key: 'l', label: 'L', values: [100, 200, 300, 400], unit: '元' },
+    { key: 'r', label: 'R', values: [1, 2, 3, 6], unit: '%' },
+  ]
+  const thresholds = [{ kind: 'point' as const, key: 't', value: 250, label: 'T250' }]
+  const draw = (hidden: string[]) =>
+    renderToStaticMarkup(
+      <LineChart
+        label="l"
+        x={x}
+        view={VIEW}
+        series={dual}
+        plot={{ average: 'Mean', thresholds }}
+        legend={{ labels: { group: 'g' }, hidden }}
+      />,
+    )
+  const lineY = (html: string) =>
+    [...html.matchAll(/class="k-th-dash"[^>]*y1="([\d.]+)"/g)].map((hit) => Number(hit[1]))
+
+  it('左轴全隐：均值线在右轴序列的高度里，左轴刻度、单位与左轴的阈值都不画', () => {
+    const html = draw(['l'])
+    const ys = [...html.matchAll(/data-slot="xy-rtick" style="top:([\d.]+)px">([\d.]+)</g)]
+    const at = (value: number) => {
+      const [a, b] = [ys[0]!, ys.at(-1)!]
+      const t = (value - Number(a[2])) / (Number(b[2]) - Number(a[2]))
+      return Number(a[1]) + t * (Number(b[1]) - Number(a[1]))
+    }
+    expect(lineY(html)).toHaveLength(1)
+    expect(lineY(html)[0]).toBeCloseTo(at(3), -0.5)
+    expect(html).toContain('Mean 3')
+    expect(html).not.toContain('T250')
+    expect(html).not.toContain('plot-ytick')
+    expect(html).not.toMatch(/data-side="left"[^>]*xy-unit|xy-unit[^>]*data-side="left"/)
+  })
+
+  it('左轴在时：均值与阈值都按左轴', () => {
+    const html = draw([])
+    expect(lineY(html)).toHaveLength(2)
+    expect(lineY(html)[0]).toBeCloseTo(lineY(html)[1]!)
+    expect(html).toContain('Mean 250')
+  })
+
+  it('sameHeight：换轴不换高度', () => {
+    expect(sameHeight(3, [0, 6], [100, 300])).toBe(200)
+    expect(sameHeight(6, [0, 6], [100, 300])).toBe(300)
   })
 })
 

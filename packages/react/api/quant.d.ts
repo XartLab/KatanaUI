@@ -2408,7 +2408,7 @@ type LineSeries = KpiSeries & {
   variant?: 'solid' | 'dashed' | 'area';
 };
 /** One set of bars in BarChart; several sets stand side by side in each category. */
-type BarSeries = KpiSeries & {
+type BarSeries = Omit<KpiSeries, 'unit'> & {
   /** Diverging colours: 'sign' colours each bar by its own sign; a list gives the tone of each bar. Without it bars take the series colour. */
   tones?: 'sign' | readonly Tone[];
 };
@@ -2435,9 +2435,9 @@ type XyPlotOptions = {
   format?: (value: number) => string;
   /** shared (default) lists every series at the point; nearest only the one closest to the pointer. */
   tooltip?: TooltipMode;
-  /** Point and range thresholds from the chart contract, such as a target. */
+  /** Point and range thresholds from the chart contract, such as a target; values are in the unit of the left axis. */
   thresholds?: readonly ChartThresholdSpec[];
-  /** Name of a mean line across the first visible series, such as "Mean"; omit for no line. */
+  /** Name of a mean line across the first visible series, on that series' own axis, such as "Mean"; omit for no line. */
   average?: string;
 };
 type LinePlotOptions = XyPlotOptions & {

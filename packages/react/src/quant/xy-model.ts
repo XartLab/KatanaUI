@@ -13,7 +13,7 @@ export type LineSeries = KpiSeries & {
 }
 
 /** One set of bars in BarChart; several sets stand side by side in each category. */
-export type BarSeries = KpiSeries & {
+export type BarSeries = Omit<KpiSeries, 'unit'> & {
   /** Diverging colours: 'sign' colours each bar by its own sign; a list gives the tone of each bar. Without it bars take the series colour. */
   tones?: 'sign' | readonly Tone[]
 }
@@ -28,6 +28,12 @@ const finite = (value: number | null | undefined): value is number =>
 export function meanOf(values: readonly (number | null)[]): number | null {
   const nums = values.filter(finite)
   return nums.length === 0 ? null : nums.reduce((sum, value) => sum + value, 0) / nums.length
+}
+
+/** 一根轴上的值换成另一根轴上同一高度的值（右轴序列的均值线跟左轴的阈值一起排版）。 */
+export function sameHeight(value: number, from: Domain, to: Domain): number {
+  const span = from[1] - from[0] || 1
+  return clamp(to[0] + ((value - from[0]) / span) * (to[1] - to[0]), to[0], to[1])
 }
 
 /** 柱的纵轴区间：总从 0 起（柱长就是数，截断的轴会骗人）。 */

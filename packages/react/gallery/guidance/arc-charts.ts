@@ -46,7 +46,7 @@ const arcCharts: GuidanceMap = {
     aliases: ['Donut chart', 'Pie chart', 'Ring chart', '环形图', '饼图', '占比图'],
     use: [
       '几份占一个整体：持仓按行业、账户按币种。',
-      '占比不到 4% 或排在第 6 份之后的折进「其他」；labels.other 不给就不折。',
+      '占比不到 4% 或排在第 6 份之后的折进「其他」；labels.other 不给就不折，图例长过环时在框里滚。',
       '点图例隐去一份，合计与占比按剩下的重算，其余不换色。',
       '环从旧位置走到新位置用 settle 曲线；选中的一份沿中线滑出 4px，用 snappy。',
     ],

@@ -1,5 +1,8 @@
 /* SPDX-License-Identifier: MIT */
 /* LineChart 与 BarChart（#543）：外框、绘图区、轴用 kpi-chart.css 的 k-kpi-*，这里只有多出来的几样。 */
+.k-xy {
+  align-content: start;
+}
 .k-xy-group[data-dim] {
   opacity: 0.45;
 }

@@ -7,17 +7,19 @@ import { useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEve
 import { animate } from 'motion/react'
 import { ariaNumber } from '../lib/aria-number.ts'
 import { ChartActions } from '../lib/chart/chart-kit/chart-actions.tsx'
-import { ChartLegend, type ChartLegendLabels } from '../lib/chart/chart-kit/chart-legend.tsx'
+import { ChartLegend, ChartLegendLayout, type ChartLegendLabels } from '../lib/chart/chart-kit/chart-legend.tsx'
 import { ChartState } from '../lib/chart/chart-kit/chart-state.tsx'
 import { chartStatus, type ChartStatusProps } from '../lib/chart/chart-kit/chart-status.ts'
 import { ChartTable, type ChartViewProps } from '../lib/chart/chart-kit/chart-table.tsx'
 import { assignSeries } from '../lib/chart/chart-kit/series-colors.ts'
 import { chartTierParts, useChartTier, useElementSize } from '../lib/chart/chart-kit/use-chart-tier.ts'
+import { useHeldHeight } from '../lib/chart/chart-kit/use-held-height.ts'
 import { cn } from '../lib/cn.ts'
 import { useMotionReduced } from '../lib/motion-preference.tsx'
 import { settle } from '../lib/motion.ts'
+import { rovingKeys } from '../lib/roving-keys.ts'
 import { clamp } from '../lib/num.ts'
-import { fontFor, measureText } from '../lib/text-measure.ts'
+import { fontFor, measureNumeric } from '../lib/text-measure.ts'
 import {
   arcAt,
   DONUT_OTHER,
@@ -170,7 +172,7 @@ export function DonutChart({
   const inner = Math.max(outer * 0.4, outer - thickness)
 
   const slices = foldSlices(items, { groupBelow, maxSegments, otherLabel: labels.other })
-  const colors = assignSeries(slices.map((slice) => slice.key))
+  const colors = assignSeries(items.map((item) => item.key))
   const colorOf = (slice: DonutSlice) =>
     slice.color ?? (slice.key === DONUT_OTHER ? 'var(--series-other)' : colors[slice.key]!)
   const [ownHidden, setOwnHidden] = useState<readonly string[]>(selection.defaultHidden ?? NONE)
@@ -226,21 +228,12 @@ export function DonutChart({
     const key = (target as Element).closest<HTMLElement>('[data-slot="chart-legend-item"]')?.dataset.key
     return key !== undefined && !hidden.includes(key) ? key : null
   }
-  const onLegendKey = (event: KeyboardEvent<HTMLDivElement>) => {
-    const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[event.key]
-    if (step === undefined || event.altKey) return
-    const rows = [...event.currentTarget.querySelectorAll<HTMLElement>('[data-slot="chart-legend-item"]')]
-    const at = rows.indexOf(event.target as HTMLElement)
-    if (at < 0) return
-    event.preventDefault()
-    rows[(at + step + rows.length) % rows.length]!.focus()
-  }
-
   const value = writeValue(current ? current.value : total)
   const room = inner * 2 - 16
-  const natural = measureText(value, fontFor(400, VALUE_MAX, '--font-num'))
+  const natural = measureNumeric(value, fontFor(400, VALUE_MAX, '--font-num'))
   const valueSize = clamp(Math.floor((VALUE_MAX * room) / Math.max(natural, 1)), VALUE_MIN, VALUE_MAX)
-  const table = tableView && parts.actions
+  const table = tableView && parts.actions && status.ready
+  const held = useHeldHeight(root, status.ready)
   const at = current ? visible.indexOf(current) : 0
 
   return (
@@ -252,6 +245,7 @@ export function DonutChart({
       data-fill={fill ? '' : undefined}
       data-state={status.state ?? undefined}
       aria-busy={statusProps.loading || undefined}
+      style={fill ? undefined : { minHeight: held }}
     >
       {parts.actions && (
         <div className="k-dist-bar">
@@ -279,7 +273,47 @@ export function DonutChart({
             }))}
         />
       ) : (
-        <div className="k-donut-body">
+        <ChartLegendLayout
+          fill={fill}
+          legend={
+            status.ready && parts.legend ? (
+              <div
+                className="k-donut-legend"
+                style={fill ? undefined : { maxHeight: wanted }}
+                onPointerOver={(event) => setPreview(legendKey(event.target))}
+                onPointerLeave={() => setPreview(null)}
+                onFocus={(event) => setPreview(legendKey(event.target))}
+                onBlur={() => setPreview(null)}
+                onKeyDown={(event) =>
+                  rovingKeys(event.currentTarget, event, {
+                    items: (list) => [...list.querySelectorAll<HTMLElement>('[data-slot="chart-legend-item"]')],
+                    axis: 'both',
+                    onlyWhenDisabled: false,
+                  })
+                }
+              >
+                <ChartLegend
+                  swatch="square"
+                  items={slices.map((slice) => ({
+                    key: slice.key,
+                    label: slice.label,
+                    color: colorOf(slice),
+                    value: hidden.includes(slice.key)
+                      ? writeValue(slice.value)
+                      : `${writeValue(slice.value)} · ${writeShare(slice.value / total)}`,
+                  }))}
+                  hidden={hidden}
+                  onHiddenChange={(next) => {
+                    if (next.length >= slices.length) return
+                    setOwnHidden(next)
+                    selection.onHiddenChange?.(next)
+                  }}
+                  labels={labels.legend}
+                />
+              </div>
+            ) : null
+          }
+        >
           <div
             ref={ringBox}
             className="k-donut-ring"
@@ -352,37 +386,7 @@ export function DonutChart({
             )}
             <ChartState state={status.state} tier={tier} {...status.overlay} />
           </div>
-          {status.ready && parts.legend && (
-            <div
-              className="k-donut-legend"
-              onPointerOver={(event) => setPreview(legendKey(event.target))}
-              onPointerLeave={() => setPreview(null)}
-              onFocus={(event) => setPreview(legendKey(event.target))}
-              onBlur={() => setPreview(null)}
-              onKeyDown={onLegendKey}
-            >
-              <ChartLegend
-                swatch="square"
-                maxItems={slices.length}
-                items={slices.map((slice) => ({
-                  key: slice.key,
-                  label: slice.label,
-                  color: colorOf(slice),
-                  value: hidden.includes(slice.key)
-                    ? writeValue(slice.value)
-                    : `${writeValue(slice.value)} · ${writeShare(slice.value / total)}`,
-                }))}
-                hidden={hidden}
-                onHiddenChange={(next) => {
-                  if (next.length >= slices.length) return
-                  setOwnHidden(next)
-                  selection.onHiddenChange?.(next)
-                }}
-                labels={labels.legend}
-              />
-            </div>
-          )}
-        </div>
+        </ChartLegendLayout>
       )}
       {view.source !== undefined && tier !== 'minimal' && (
         <figcaption className="k-dist-source">{view.source}</figcaption>

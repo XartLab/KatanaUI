@@ -1,13 +1,14 @@
 // SPDX-License-Identifier: MIT
 // #543 LineChart、BarChart、DonutChart：组件截图（常规与最坏情况）、键盘与指针行为、几何。
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
+import { flushSync } from 'react-dom'
 import { describe, expect, test } from 'vite-plus/test'
 import { page, userEvent } from 'vite-plus/test/browser'
 import { BarChartWorst, DonutChartWorst, LineChartWorst } from '../gallery/pages/arc-charts.tsx'
 import { BarChartUsage } from '../gallery/usage/BarChartUsage.tsx'
 import { DonutChartUsage } from '../gallery/usage/DonutChartUsage.tsx'
 import { LineChartUsage } from '../gallery/usage/LineChartUsage.tsx'
-import { DonutChart, LineChart } from '../src/quant/index.ts'
+import { BarChart, DonutChart, LineChart } from '../src/quant/index.ts'
 import { mount } from './render.tsx'
 import { settled } from './settle.ts'
 
@@ -168,9 +169,130 @@ describe('行为', () => {
       const ring = figure.querySelector('[data-slot="donut-ring"]')!.getBoundingClientRect()
       const value = figure.querySelector('[data-slot="donut-value"]')!.getBoundingClientRect()
       expect(value.width).toBeLessThanOrEqual(ring.width - 2 * 30)
+      const text = figure.querySelector('[data-slot="donut-value"]')!
+      expect(text.scrollWidth, '数不能被省略号截断').toBeLessThanOrEqual(text.clientWidth)
       const right = figure.getBoundingClientRect().right
       for (const row of figure.querySelectorAll('[data-slot="chart-legend-item"]'))
         expect(row.getBoundingClientRect().right).toBeLessThanOrEqual(right + 1)
     }
   })
+})
+
+describe('契约接线', () => {
+  const x = { labels: ['a', 'b', 'c'], times: [1000, 2000, 3000], linkGroup: 'arc-test' }
+  const view = { ...FILL.view, tableXHead: '日期' }
+  const series = [{ key: 'a', label: '甲', values: [1, null, 3] }]
+  const thresholds = [{ kind: 'point' as const, key: 't', value: 2, label: '目标 2' }]
+
+  test('联动：折线上走，同组的柱状图画线并写读数，不出提示窗；离开都清掉', async () => {
+    await mount(
+      <div style={{ width: 640 }}>
+        <LineChart label="l" x={x} series={series} view={view} />
+        <BarChart label="b" x={x} series={[{ key: 'b', label: '乙', values: [5, 6, 7] }]} view={view} />
+      </div>,
+    )
+    const bar = q<HTMLElement>('[data-slot="bar-chart"]')
+    q<HTMLElement>('[data-slot="line-chart"] [data-slot="xy-main"]').focus()
+    await userEvent.keyboard('{Home}')
+    expect(bar.querySelector('[data-slot="crosshair-readout"]')!.textContent).toBe('a乙5')
+    expect(bar.querySelector('[data-slot="lcd-tooltip"]')).toBeNull()
+    await userEvent.keyboard('{Escape}')
+    expect(bar.querySelector('[data-slot="crosshair-readout"]')).toBeNull()
+  })
+
+  for (const [name, Chart] of [
+    ['line-chart', LineChart],
+    ['bar-chart', BarChart],
+  ] as const)
+    test(`${name}：阈值线落在值的高度；表格视图列出每一格，缺数写破折号；出错时盖住表格`, async () => {
+      const node = (error?: { title: string }) => (
+        <Chart label="t" x={x} series={series} plot={{ thresholds }} view={view} status={{ error }} />
+      )
+      let fail!: () => void
+      function Host() {
+        const [error, setError] = useState<{ title: string }>()
+        fail = () => setError({ title: '坏了' })
+        return wide(node(error))
+      }
+      await mount(<Host />)
+      const tick = all('.k-ck-ytick')
+        .find((el) => el.textContent === '2')!
+        .getBoundingClientRect()
+      const line = q('.k-th-dash').getBoundingClientRect()
+      expect(Math.abs(line.top - (tick.top + tick.height / 2))).toBeLessThanOrEqual(1.5)
+      await page.getByRole('button', { name: 't', exact: true }).click()
+      expect(all('tbody tr').map((row) => row.textContent)).toEqual(['a1', 'b—', 'c3'])
+      expect(q('[data-slot="xy-main"]')).toBeNull()
+      flushSync(() => fail())
+      expect(q('table')).toBeNull()
+      expect(q('[role="alert"]').textContent).toContain('坏了')
+    })
+
+  test('donut-chart：图例方向键与 Home / End 走项；不折叠时图例不高过环', async () => {
+    const items = Array.from({ length: 30 }, (_, i) => ({ key: `k${i}`, label: `份 ${i}`, value: 1 }))
+    for (const width of [640, 360]) {
+      await mount(
+        <div style={{ width }}>
+          <DonutChart {...FILL} layout={{}} items={items} />
+        </div>,
+      )
+      expect(q('.k-donut-legend').getBoundingClientRect().height).toBeLessThanOrEqual(208)
+    }
+    const rows = all('[data-slot="chart-legend-item"]')
+    rows[0]!.focus()
+    await userEvent.keyboard('{ArrowDown}')
+    expect(document.activeElement).toBe(rows[1])
+    await userEvent.keyboard('{End}')
+    expect(document.activeElement).toBe(rows.at(-1))
+    await userEvent.keyboard('{ArrowRight}')
+    expect(document.activeElement).toBe(rows[0])
+  })
+})
+
+describe('三种状态不改外框高度（有数据以后）', () => {
+  const FRAMES = { loading: { loading: true }, empty: { emptyText: '空' }, error: { error: { title: '错' } } }
+  const series = [
+    { key: 'a', label: '甲', values: [1, 2, 3], unit: '元' },
+    { key: 'b', label: '乙', values: [10, 30, 20], unit: '%' },
+  ]
+  for (const [width, place] of [
+    [640, '图例在右'],
+    [360, '图例在下'],
+  ] as const)
+    for (const kind of ['line', 'bar', 'donut'] as const)
+      test(`${kind}-chart · ${place}`, async () => {
+        const node = (phase?: keyof typeof FRAMES) => {
+          const status = phase ? FRAMES[phase] : undefined
+          const legend = { labels: { group: 'g' } }
+          const x = { labels: phase ? [] : ['1', '2', '3'] }
+          const view = { ...FILL.view, tableXHead: 'x' }
+          const bars = series.map(({ unit: _, ...bar }) => bar)
+          return (
+            <div style={{ width }}>
+              {kind === 'line' ? (
+                <LineChart label="l" x={x} series={phase ? [] : series} legend={legend} view={view} status={status} />
+              ) : kind === 'bar' ? (
+                <BarChart label="b" x={x} series={phase ? [] : bars} legend={legend} view={view} status={status} />
+              ) : (
+                <DonutChart {...FILL} layout={{}} items={phase ? [] : FILL.items} status={status} />
+              )}
+            </div>
+          )
+        }
+        let show!: (phase?: keyof typeof FRAMES) => void
+        function Host() {
+          const [phase, setPhase] = useState<keyof typeof FRAMES>()
+          show = setPhase
+          return node(phase)
+        }
+        await mount(<Host />)
+        await settled()
+        const height = () => q('figure').getBoundingClientRect().height
+        const before = height()
+        for (const phase of ['loading', 'empty', 'error'] as const) {
+          flushSync(() => show(phase))
+          await settled()
+          expect.soft(height(), phase).toBeCloseTo(before, 0)
+        }
+      })
 })

@@ -13,6 +13,7 @@ import { assignSeries } from '../lib/chart/chart-kit/series-colors.ts'
 import type { TooltipMode } from '../lib/chart/chart-kit/tooltip-rows.ts'
 import { chartTierParts, useChartTier } from '../lib/chart/chart-kit/use-chart-tier.ts'
 import { unitAxes, warnDroppedUnits, type GapMode } from '../lib/chart/series-geometry.ts'
+import { useHeldHeight } from '../lib/chart/chart-kit/use-held-height.ts'
 import { cn } from '../lib/cn.ts'
 import { hasKpiData, kpiCount } from './kpi-chart-model.ts'
 import { meanOf, type XySeries } from './xy-model.ts'
@@ -42,9 +43,9 @@ export type XyPlotOptions = {
   format?: (value: number) => string
   /** shared (default) lists every series at the point; nearest only the one closest to the pointer. */
   tooltip?: TooltipMode
-  /** Point and range thresholds from the chart contract, such as a target. */
+  /** Point and range thresholds from the chart contract, such as a target; values are in the unit of the left axis. */
   thresholds?: readonly ChartThresholdSpec[]
-  /** Name of a mean line across the first visible series, such as "Mean"; omit for no line. */
+  /** Name of a mean line across the first visible series, on that series' own axis, such as "Mean"; omit for no line. */
   average?: string
 }
 
@@ -114,23 +115,11 @@ export function XyChart({
   const hidden = legend ? (legend.hidden ?? ownHidden) : NONE
   const drawn = usable.filter((line) => !hidden.includes(line.key))
   const colors = assignSeries(series.map((line) => line.key))
-  const count = Math.max(kpiCount(series), 0)
+  const count = kpiCount(series)
   const status = chartStatus(statusProps, hasKpiData(drawn))
   const mean = average === undefined || !drawn[0] ? null : meanOf(drawn[0].values)
-  const thresholds: ChartThresholdSpec[] = [
-    ...(plot.thresholds ?? []),
-    ...(mean === null
-      ? []
-      : [
-          {
-            kind: 'point' as const,
-            key: '__mean',
-            value: mean,
-            label: `${average} ${(drawn[0]!.format ?? format)(mean)}`,
-          },
-        ]),
-  ]
-  const table = tableView && parts.actions
+  const table = tableView && parts.actions && status.ready
+  const held = useHeldHeight(root, status.ready)
 
   const body = (
     <XyPlot
@@ -145,7 +134,8 @@ export function XyChart({
       format={format}
       gaps={plot.gaps}
       tooltipMode={plot.tooltip}
-      thresholds={thresholds}
+      thresholds={plot.thresholds}
+      mean={mean === null ? undefined : { value: mean, label: `${average} ${(drawn[0]!.format ?? format)(mean)}` }}
       ticks="fit"
       cursor={{ ...x, page }}
       height={height}
@@ -164,6 +154,7 @@ export function XyChart({
       data-fill={fill ? '' : undefined}
       data-state={status.state ?? undefined}
       aria-busy={statusProps.loading || undefined}
+      style={fill ? undefined : { minHeight: held }}
     >
       {parts.actions && (
         <div className="k-dist-bar">

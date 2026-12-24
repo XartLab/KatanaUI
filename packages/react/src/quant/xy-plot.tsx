@@ -36,7 +36,7 @@ import {
   type Plot,
   type UnitAxes,
 } from '../lib/chart/series-geometry.ts'
-import { fontFor, measureText } from '../lib/text-measure.ts'
+import { fontFor, measureNumeric } from '../lib/text-measure.ts'
 import type { Tone } from '../lib/tone.ts'
 import {
   axisIndexes,
@@ -47,7 +47,7 @@ import {
   type KpiScale,
   type KpiSeries,
 } from './kpi-chart-model.ts'
-import { barPaths, barRange, barSlot, fitAxisLabels, type XySeries } from './xy-model.ts'
+import { barPaths, barRange, barSlot, fitAxisLabels, sameHeight, type XySeries } from './xy-model.ts'
 
 /** 纵向留白：线不贴上下边（series-geometry 默认也是 8）。 */
 const PAD = 8
@@ -84,7 +84,10 @@ export type XyPlotProps = {
   format: (value: number) => string
   gaps?: GapMode
   tooltipMode?: TooltipMode
+  /** 按左轴的单位。 */
   thresholds?: readonly ChartThresholdSpec[]
+  /** 第一条画出来的序列的均值线，跟着那条序列的轴。 */
+  mean?: { value: number; label: string }
   /** ends：横轴只写首、中、末；fit：放得下几个写几个。 */
   ticks?: 'ends' | 'fit'
   cursor: XyCursor
@@ -108,6 +111,7 @@ export function XyPlot({
   gaps,
   tooltipMode = 'shared',
   thresholds = [],
+  mean,
   ticks = 'ends',
   cursor,
   height,
@@ -155,7 +159,9 @@ export function XyPlot({
     })
   const leftLines = dual ? drawn.filter((line) => axes.side.get(line.key) === 'left') : drawn
   const rightLines = dual ? drawn.filter((line) => axes.side.get(line.key) === 'right') : []
-  const plot = plotOf(leftLines)
+  // 左轴的序列全隐去时没有左轴：网格跟右轴走，不拿空的 0–1 充数。
+  const leftGone = dual && leftLines.length === 0 && rightLines.length > 0
+  const plot = plotOf(leftGone ? rightLines : leftLines)
   const rightPlot = dual ? plotOf(rightLines) : null
   const plotFor = (line: KpiSeries) => (rightPlot && axes.side.get(line.key) === 'right' ? rightPlot : plot)
   const active = scrub.index
@@ -186,11 +192,19 @@ export function XyPlot({
   const tipRows = (at: number) => tooltipRows(tooltipMode, tipSeries, at, pointerY ?? 0, { format, yOf })
   const leftFormat = (dual ? leftLines[0]?.format : undefined) ?? format
   const rightFormat = rightLines[0]?.format ?? format
-  const marks = parts.annotations ? layoutThresholds(thresholds, plot, plotHeight) : []
+  const specs: ChartThresholdSpec[] = leftGone ? [] : [...thresholds]
+  if (mean && drawn[0])
+    specs.push({
+      kind: 'point',
+      key: '__mean',
+      value: sameHeight(mean.value, plotFor(drawn[0]).domain, plot.domain),
+      label: mean.label,
+    })
+  const marks = parts.annotations ? layoutThresholds(specs, plot, plotHeight) : []
   const textWidth = ticks === 'fit' && width > 0 ? axisTextWidth() : null
   // 纵轴字比默认留白宽（8 位小数的币价）时把留白撑开；横轴共用同一个变量，一起让。
   const gutter =
-    textWidth && parts.axes && hasData
+    textWidth && parts.axes && hasData && !leftGone
       ? Math.ceil(Math.max(0, ...plot.ticks.map((tick) => textWidth(leftFormat(tick.value))))) + GUTTER_PAD
       : 0
   const fitted =
@@ -261,7 +275,7 @@ export function XyPlot({
             ))}
           {ready && marks.length > 0 && <ChartThresholdMarks items={marks} />}
         </svg>
-        {parts.axes && hasData && scale === 'shared' && <PlotYAxis plot={plot} format={leftFormat} />}
+        {parts.axes && hasData && !leftGone && scale === 'shared' && <PlotYAxis plot={plot} format={leftFormat} />}
         {parts.axes && hasData && rightPlot && rightLines.length > 0 && (
           <div className="k-kpi-raxis" aria-hidden="true">
             {rightPlot.ticks.map((tick) => (
@@ -278,9 +292,11 @@ export function XyPlot({
         )}
         {parts.axes && hasData && dual && (
           <>
-            <span className="k-kpi-unit" data-side="left" data-slot={`${slot}-unit`}>
-              {axes.left}
-            </span>
+            {!leftGone && (
+              <span className="k-kpi-unit" data-side="left" data-slot={`${slot}-unit`}>
+                {axes.left}
+              </span>
+            )}
             <span className="k-kpi-unit" data-side="right" data-slot={`${slot}-unit`}>
               {axes.right}
             </span>
@@ -335,7 +351,7 @@ export function XyPlot({
         {ready && marks.length > 0 && <ChartThresholdLabels items={marks} />}
         <ChartState state={state} tier={tier} {...overlay} />
       </div>
-      {parts.axes && hasData && (
+      {parts.axes && (hasData || ticks === 'fit') && (
         <div className="k-plot-xaxis k-kpi-xaxis" aria-hidden="true">
           {fitted.length > 0
             ? fitted.map(({ index, left }) => (
@@ -358,10 +374,10 @@ export function XyPlot({
   )
 }
 
-/** 轴字的宽：字号 10px（--text-num-sm），字体同 .k-plot-xaxis；轴上是等宽数字，数字与连字符、小数点这些都按 0 的宽量（tnum 下它们一样宽）。 */
+/** 轴字的宽：字号 10px（--text-num-sm），字体同 .k-plot-xaxis。 */
 const axisTextWidth = () => {
   const font = fontFor(400, 10, '--font-num-small')
-  return (text: string) => measureText(text.replaceAll(/[\d.,:/+-]/g, '0'), font)
+  return (text: string) => measureNumeric(text, font)
 }
 
 function Line({
