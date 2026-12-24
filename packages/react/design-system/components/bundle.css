@@ -43106,7 +43106,7 @@ button.k-rb-status:focus-visible {
 }
 
 .k-sdot[data-shape="diamond"] .k-sdot-shape {
-  border-radius: 1.5px;
+  border-radius: calc(var(--radius-inner) / 3);
   rotate: 45deg;
   scale: .8;
 }

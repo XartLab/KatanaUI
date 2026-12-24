@@ -123,7 +123,7 @@ export function generate({ root = pkg, entries = ENTRIES } = {}) {
       const symbol = exported.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(exported) : exported
       const declaration = symbol.valueDeclaration ?? symbol.declarations?.[0]
       if (!declaration) continue
-      const source = toPosix(relative(root, declaration.getSourceFile().fileName))
+      const source = toPosix(relative(root, declaration.getSourceFile().fileName)).replace(/^.*\/node_modules\//, '')
       let kind = 'value'
       let props = []
       if (!(symbol.flags & ts.SymbolFlags.Value)) {

@@ -42828,7 +42828,7 @@
     },
     "Mention": {
       "kind": "type",
-      "source": "../../node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.25/node_modules/@ui-sdk/core/dist/foundation/text/text-editor.d.ts",
+      "source": "@ui-sdk/core/dist/foundation/text/text-editor.d.ts",
       "props": []
     },
     "MentionInput": {
@@ -43032,7 +43032,7 @@
     },
     "MentionValue": {
       "kind": "type",
-      "source": "../../node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.25/node_modules/@ui-sdk/core/dist/components/token-input/token-input-model.d.ts",
+      "source": "@ui-sdk/core/dist/components/token-input/token-input-model.d.ts",
       "props": []
     },
     "MenuCheckColumn": {
@@ -91005,12 +91005,12 @@
     },
     "mentionsFromText": {
       "kind": "function",
-      "source": "../../node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.25/node_modules/@ui-sdk/core/dist/components/token-input/token-input-model.d.ts",
+      "source": "@ui-sdk/core/dist/components/token-input/token-input-model.d.ts",
       "props": []
     },
     "mentionsToText": {
       "kind": "function",
-      "source": "../../node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.25/node_modules/@ui-sdk/core/dist/components/token-input/token-input-model.d.ts",
+      "source": "@ui-sdk/core/dist/components/token-input/token-input-model.d.ts",
       "props": []
     },
     "menuContainerClass": {
