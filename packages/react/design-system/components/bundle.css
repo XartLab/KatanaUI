@@ -19841,6 +19841,7 @@ button.k-hz-label:focus-visible {
 }
 
 .k-hz-axis {
+  background: var(--k-surface-base-background);
   height: 14px;
   margin-inline: calc(var(--k-hz-label-w, 56px) + 8px) calc(var(--k-hz-value-w, 64px) + 8px);
   color: var(--chart-axis);

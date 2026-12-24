@@ -146,6 +146,8 @@ button.k-hz-label:focus-visible {
 .k-hz-axis {
   position: relative;
   height: 14px;
+  /* 不透明的底：带是放大后裁出来的，裁掉的那截仍压在这一行的下面，axe 按几何算会当成字的底色。 */
+  background: var(--k-surface-base-background);
   margin-inline: calc(var(--k-hz-label-w, 56px) + 8px) calc(var(--k-hz-value-w, 64px) + 8px);
   color: var(--chart-axis);
   font: var(--text-num-sm) var(--chart-font-axis, var(--font-num-small));
