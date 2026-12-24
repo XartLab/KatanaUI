@@ -18,7 +18,9 @@ export type TerrainCamera = {
   /** 柱高的系数：0 压平，1 全高。 */
   lift: number
   zoom: number
-  /** 0 对准整张图，1 对准 at 那一点。 */
+  /**
+   * 0 对准整张图，1 对准 at 那一点。at 是离网格正中几列、几行，和柱高的份数（0–1）：不带宽高比，框的尺寸怎么变都还是那一格。
+   */
   focus: number
   at: Vec3
 }
@@ -75,6 +77,13 @@ export const cellCenter = (grid: TerrainGrid, row: number, col: number): Vec2 =>
   row + 0.5 - grid.rows / 2,
 ]
 
+/** 镜头对准某一格时的 at：格子正中，高到柱子的一半。 */
+export const aimAt = (grid: Pick<TerrainGrid, 'rows' | 'cols'>, row: number, col: number, share: number): Vec3 => [
+  col + 0.5 - grid.cols / 2,
+  row + 0.5 - grid.rows / 2,
+  share / 2,
+]
+
 export const peakHeight = (grid: TerrainGrid) => PEAK * Math.max(grid.cols * grid.aspect, grid.rows)
 
 export type TerrainPad = { left: number; right: number; top: number; bottom: number }
@@ -118,7 +127,7 @@ export function terrainProjector(
   const innerW = Math.max(1, width - pad.left - pad.right)
   const innerH = Math.max(1, height - pad.top - pad.bottom)
   const fit = Math.min(innerW / (x1 - x0), innerH / (y1 - y0))
-  const target = raw(...camera.at)
+  const target = raw(camera.at[0] * grid.aspect, camera.at[1], camera.at[2] * peakHeight(grid))
   const ax = mix((x0 + x1) / 2, target[0], camera.focus)
   const ay = mix((y0 + y1) / 2, target[1], camera.focus)
   const k = fit * camera.zoom
@@ -205,3 +214,24 @@ export const labelEdges = (camera: TerrainCamera): { u: 1 | -1; v: 1 | -1 } => (
   u: Math.sin(camera.yaw) > 1e-6 ? 1 : -1,
   v: Math.cos(camera.yaw) >= 0 ? 1 : -1,
 })
+
+export type Color = readonly [number, number, number]
+
+/** WCAG 相对亮度（sRGB 0–255）。 */
+export const relativeLuminance = (color: Color) => {
+  const [r, g, b] = color.map((v) => {
+    const c = v / 255
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+  }) as [number, number, number]
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b
+}
+
+export const contrast = (a: Color, b: Color) => {
+  const [hi, lo] = [relativeLuminance(a), relativeLuminance(b)].sort((x, y) => y - x) as [number, number]
+  return (hi + 0.05) / (lo + 0.05)
+}
+
+/** 几个候选字色里：第一个够 4.5:1 的；都不够就取对比最大的。黑白两个都在候选里时一定够。 */
+export const readableOn = <C extends Color>(background: Color, candidates: readonly C[]): C =>
+  candidates.find((c) => contrast(c, background) >= 4.5) ??
+  candidates.reduce((best, c) => (contrast(c, background) > contrast(best, background) ? c : best))

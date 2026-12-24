@@ -26,6 +26,7 @@ import { useMotionReduced } from '../lib/motion-preference.tsx'
 import { RESTYLE_ATTRIBUTES } from '../lib/theme-restyle.ts'
 import { MAX_DPR, resolveCssColors, type Rgb } from '../motion/shared.ts'
 import {
+  aimAt,
   cellAspect,
   cellCenter,
   FLY_ZOOM,
@@ -35,6 +36,7 @@ import {
   orbit,
   peakHeight,
   PLANE_CAMERA,
+  readableOn,
   TERRAIN_CAMERA,
   terrainBars,
   terrainProjector,
@@ -128,7 +130,8 @@ const LABEL_GAP = 8
 
 const blend = (a: Rgb, b: Rgb, t: number): Rgb => [0, 1, 2].map((i) => a[i]! + (b[i]! - a[i]!) * t) as Rgb
 const css = (c: Rgb) => `#${c.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('')}`
-const luminance = ([r, g, b]: Rgb) => (0.299 * r + 0.587 * g + 0.114 * b) / 255
+const BLACK: Rgb = [0, 0, 0]
+const WHITE: Rgb = [255, 255, 255]
 const same = (a: Pos | null, b: Pos | null) => a?.row === b?.row && a?.col === b?.col
 
 type Paint = {
@@ -218,7 +221,7 @@ function paint(
       const color = colorOf(row, col)
       const [x, y] = P.point(...cellCenter(grid, row, col), 0)
       const empty = heights[row * grid.cols + col]! <= 0
-      const face: Rgb = empty ? muted : luminance(color) > 0.5 ? [0, 0, 0] : [255, 255, 255]
+      const face = readableOn(color, empty ? [muted, WHITE, BLACK] : [WHITE, BLACK])
       context.fillStyle = css(face)
       context.fillText(text, x, y)
     }
@@ -606,15 +609,10 @@ function TerrainCanvas({
     }
     mounted.current = true
     if (!picked || view === 'plane') return fly(home)
-    const { width, height } = size.current
-    const grid = {
-      rows: rows.length,
-      cols: columns.length,
-      aspect: cellAspect(rows.length, columns.length, width, height),
-    }
     const now = camera.current.lift > 0 ? camera.current : home
-    const tall = (heights.current.get(key(picked.row, picked.col)) ?? 0) * peakHeight(grid)
-    fly({ ...now, lift: 1, zoom: FLY_ZOOM, focus: 1, at: [...cellCenter(grid, picked.row, picked.col), tall / 2] })
+    const share = heights.current.get(key(picked.row, picked.col)) ?? 0
+    const at = aimAt({ rows: rows.length, cols: columns.length }, picked.row, picked.col, share)
+    fly({ ...now, lift: 1, zoom: FLY_ZOOM, focus: 1, at })
     // oxlint-disable-next-line react-hooks/exhaustive-deps -- 只在视图或选中的格变了时飞
   }, [view, target])
 
@@ -654,6 +652,8 @@ function TerrainCanvas({
         drag.current = { x: event.clientX, y: event.clientY, from: camera.current, live: false }
       }}
       onPointerMove={(event) => {
+        // 按下后没拖够就移出去、在外面松开：这里收不到松开，回来时键已经不按着了，那次不算。
+        if (!(event.buttons & 1)) drag.current = null
         const start = drag.current
         if (start && view === 'terrain') {
           const [dx, dy] = [event.clientX - start.x, event.clientY - start.y]

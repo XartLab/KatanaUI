@@ -178,6 +178,16 @@ for (const theme of THEMES) {
       await page.keyboard.press('Escape')
       await expect.poll(pixels, { timeout: 4000 }).toBe(terrain)
 
+      // 在边上按下、没拖够就移出去松开，再不按键移回来：不能接着转。
+      await page.mouse.move(box.x + 1, box.y + box.height / 2)
+      await page.mouse.down()
+      await page.mouse.move(box.x - 8, box.y + box.height / 2)
+      await page.mouse.up()
+      await page.mouse.move(box.x + box.width * 0.6, box.y + box.height / 2, { steps: 5 })
+      await expect(reset).toHaveCount(0)
+      await page.mouse.move(2, 2)
+      await expect.poll(pixels, { timeout: 4000 }).toBe(terrain)
+
       // 键盘：先落在第一行最近一天，读数行念出来，回车选中，Esc 放开。
       await page.keyboard.press('ArrowRight')
       await expect(readout).toHaveText(/^机器人 12-18 \d+$/)

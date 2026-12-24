@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: MIT
 import { describe, expect, it } from 'vite-plus/test'
 import {
+  aimAt,
   cellAspect,
   cellCenter,
+  contrast,
   FLY_ZOOM,
   hitBar,
   labelEdges,
@@ -10,6 +12,7 @@ import {
   orbit,
   peakHeight,
   PLANE_CAMERA,
+  readableOn,
   TERRAIN_CAMERA,
   terrainBars,
   terrainProjector,
@@ -69,10 +72,21 @@ describe('HeatTerrain 的几何（#554）', () => {
   })
 
   it('点中的柱子推近后落在框的正中', () => {
-    const at = [...cellCenter(GRID, 1, 3), 0.8] as const
-    const [x, y] = project({ ...TERRAIN_CAMERA, zoom: FLY_ZOOM, focus: 1, at }).point(...at)
-    expect(x).toBeCloseTo(PAD.left + (W - PAD.left - PAD.right) / 2)
-    expect(y).toBeCloseTo(PAD.top + (H - PAD.top - PAD.bottom) / 2)
+    // 同一个 at，框的尺寸和格子宽高比变了也还对准那一格。
+    const camera = { ...TERRAIN_CAMERA, zoom: FLY_ZOOM, focus: 1, at: aimAt(GRID, 1, 3, 0.8) }
+    for (const [aspect, width] of [
+      [1, 300],
+      [1.6, W],
+      [3, 1200],
+    ] as const) {
+      const grid = { ...GRID, aspect }
+      const [x, y] = terrainProjector(grid, camera, width, H, PAD).point(
+        ...cellCenter(grid, 1, 3),
+        0.4 * peakHeight(grid),
+      )
+      expect(x).toBeCloseTo(PAD.left + (width - PAD.left - PAD.right) / 2)
+      expect(y).toBeCloseTo(PAD.top + (H - PAD.top - PAD.bottom) / 2)
+    }
   })
 
   it('拖动：倒的角度有上下限；过渡的两端就是两个镜头本身', () => {
@@ -80,6 +94,26 @@ describe('HeatTerrain 的几何（#554）', () => {
     expect(orbit(TERRAIN_CAMERA, 0, -9999).tilt).toBe(TILT_RANGE[1])
     expect(mixCamera(PLANE_CAMERA, TERRAIN_CAMERA, 0)).toEqual(PLANE_CAMERA)
     expect(mixCamera(PLANE_CAMERA, TERRAIN_CAMERA, 1)).toEqual(TERRAIN_CAMERA)
+  })
+
+  it('格内的字对底色至少 4.5:1：从地砖到最深，橙、涨红、跌绿三种颜色都查', () => {
+    const [white, black] = [
+      [255, 255, 255],
+      [0, 0, 0],
+    ] as const
+    for (const tone of [
+      [232, 90, 18],
+      [242, 96, 124],
+      [95, 174, 140],
+      [180, 35, 24],
+    ])
+      for (let t = 0; t <= 1; t += 0.05) {
+        const color = tone.map((v) => 16 + (v - 16) * t) as [number, number, number]
+        expect(contrast(readableOn(color, [white, black]), color)).toBeGreaterThanOrEqual(4.5)
+      }
+    // 默认主题最大值那一格（--series-1）：白字只有 3.56，要用黑字。
+    expect(contrast(white, [232, 90, 18])).toBeCloseTo(3.56, 1)
+    expect(readableOn([232, 90, 18], [white, black])).toBe(black)
   })
 
   it('行名列名标在近的那条边；格子宽高比夹在 1–3', () => {
