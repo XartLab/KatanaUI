@@ -394,6 +394,7 @@ import {
 } from './pages/cn-batch2.tsx'
 import { AuctionBarCellDemo, RangeScrubberDemo, ThresholdGapDemo } from './pages/cn-batch3.tsx'
 import { GroupedTableDemo, IntradaySeriesDemo, MatrixHeatDemo, PercentileBandDemo } from './pages/cn-batch4.tsx'
+import { HeatTerrainDemo } from './pages/heat-terrain.tsx'
 import {
   AuctionTierFilterDemo,
   BreadthDialDemo,
@@ -580,6 +581,7 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
   'auction-tier-filter': AuctionTierFilterDemo,
   'grouped-table': GroupedTableDemo,
   'matrix-heat': MatrixHeatDemo,
+  'heat-terrain': HeatTerrainDemo,
   'percentile-band': PercentileBandDemo,
   'mini-k-card-grid': MiniKCardGridDemo,
   'formula-panel': FormulaPanelDemo,

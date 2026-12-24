@@ -474,6 +474,11 @@
           "target": "~/src/katana/ui/theme/heat-strip.css"
         },
         {
+          "path": "src/theme/heat-terrain.css",
+          "type": "registry:file",
+          "target": "~/src/katana/ui/theme/heat-terrain.css"
+        },
+        {
           "path": "src/theme/hold-to-confirm.css",
           "type": "registry:file",
           "target": "~/src/katana/ui/theme/hold-to-confirm.css"
@@ -9140,6 +9145,45 @@
           "path": "src/quant/flow-sankey.tsx",
           "type": "registry:component",
           "target": "~/src/katana/ui/quant/flow-sankey.tsx"
+        }
+      ]
+    },
+    {
+      "name": "heat-terrain-model",
+      "type": "registry:component",
+      "title": "Heat Terrain Model",
+      "description": "HeatTerrain 的几何：镜头、装框、遮挡次序与命中，纯函数。",
+      "files": [
+        {
+          "path": "src/quant/heat-terrain-model.ts",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/quant/heat-terrain-model.ts"
+        }
+      ]
+    },
+    {
+      "name": "heat-terrain",
+      "type": "registry:component",
+      "title": "Heat Terrain",
+      "description": "行 × 列的一份计数，两种看法（#554）：平面是写着数的热力图，立体是能转的柱子地形。两者用同一个镜头，切换时压平或立起来。拖动转视角，点一根柱子推近并选中，悬停时同行同列留着、其余压暗。换数据时柱子从旧高度走到新高度。用在：题材 × 交易日的涨停只数、连板高度 × 交易日的只数。",
+      "dependencies": [
+        "motion@15.0.2"
+      ],
+      "registryDependencies": [
+        "@katana/chart-kit",
+        "@katana/cn",
+        "@katana/heat-terrain-model",
+        "@katana/matrix-heat-model",
+        "@katana/motion",
+        "@katana/motion-preference",
+        "@katana/motion-shared",
+        "@katana/theme-restyle"
+      ],
+      "files": [
+        {
+          "path": "src/quant/heat-terrain.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/quant/heat-terrain.tsx"
         }
       ]
     },

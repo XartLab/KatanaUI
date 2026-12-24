@@ -32993,6 +32993,188 @@
         }
       ]
     },
+    "HeatTerrain": {
+      "kind": "component",
+      "source": "src/quant/heat-terrain.tsx",
+      "props": [
+        {
+          "name": "columns",
+          "type": "readonly MatrixHeatColumn[]",
+          "required": true,
+          "description": "Column headers (e.g."
+        },
+        {
+          "name": "rows",
+          "type": "readonly MatrixHeatRow[]",
+          "required": true,
+          "description": "Rows (e.g."
+        },
+        {
+          "name": "view",
+          "type": "TerrainView",
+          "required": false,
+          "default": "'plane'",
+          "description": "plane (default): the flat heatmap."
+        },
+        {
+          "name": "selected",
+          "type": "HeatTerrainSelection | null",
+          "required": false,
+          "description": "Selected cell (controlled); null for none."
+        },
+        {
+          "name": "onSelect",
+          "type": "(cell: HeatTerrainSelection | null) => void",
+          "required": false,
+          "description": "A cell was picked or let go (null) with a click, Enter or Escape."
+        },
+        {
+          "name": "formatValue",
+          "type": "(value: number) => string",
+          "required": false,
+          "default": "String",
+          "description": "How a value is written (default String); cell.text wins."
+        },
+        {
+          "name": "labels",
+          "type": "Partial<HeatTerrainLabels>",
+          "required": false,
+          "description": "Texts; English defaults."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class name on the root; set the height here (default 320px)."
+        }
+      ]
+    },
+    "HeatTerrainLabels": {
+      "kind": "type",
+      "source": "src/quant/heat-terrain.tsx",
+      "props": [
+        {
+          "name": "chart",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name of the chart."
+        },
+        {
+          "name": "hint",
+          "type": "string",
+          "required": true,
+          "description": "How to operate it, read after the name."
+        },
+        {
+          "name": "reset",
+          "type": "string",
+          "required": true,
+          "description": "Button that puts the camera back."
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "description": "Name of the value in the hover window."
+        },
+        {
+          "name": "reason",
+          "type": "string",
+          "required": true,
+          "description": "Name of the reason in the hover window."
+        },
+        {
+          "name": "empty",
+          "type": "string",
+          "required": true,
+          "description": "Text of an empty cell."
+        },
+        {
+          "name": "legend",
+          "type": "{ low: string; high: string }",
+          "required": true,
+          "description": "Ends of the legend."
+        },
+        {
+          "name": "none",
+          "type": "string",
+          "required": true,
+          "description": "Shown when there is no row or no column."
+        }
+      ]
+    },
+    "HeatTerrainProps": {
+      "kind": "type",
+      "source": "src/quant/heat-terrain.tsx",
+      "props": [
+        {
+          "name": "columns",
+          "type": "readonly MatrixHeatColumn[]",
+          "required": true,
+          "description": "Column headers (e.g."
+        },
+        {
+          "name": "rows",
+          "type": "readonly MatrixHeatRow[]",
+          "required": true,
+          "description": "Rows (e.g."
+        },
+        {
+          "name": "view",
+          "type": "TerrainView",
+          "required": false,
+          "description": "plane (default): the flat heatmap."
+        },
+        {
+          "name": "selected",
+          "type": "HeatTerrainSelection | null",
+          "required": false,
+          "description": "Selected cell (controlled); null for none."
+        },
+        {
+          "name": "onSelect",
+          "type": "(cell: HeatTerrainSelection | null) => void",
+          "required": false,
+          "description": "A cell was picked or let go (null) with a click, Enter or Escape."
+        },
+        {
+          "name": "formatValue",
+          "type": "(value: number) => string",
+          "required": false,
+          "description": "How a value is written (default String); cell.text wins."
+        },
+        {
+          "name": "labels",
+          "type": "Partial<HeatTerrainLabels>",
+          "required": false,
+          "description": "Texts; English defaults."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class name on the root; set the height here (default 320px)."
+        }
+      ]
+    },
+    "HeatTerrainSelection": {
+      "kind": "type",
+      "source": "src/quant/heat-terrain.tsx",
+      "props": [
+        {
+          "name": "row",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "column",
+          "type": "string",
+          "required": true,
+          "description": ""
+        }
+      ]
+    },
     "HeatmapColorBy": {
       "kind": "type",
       "source": "src/quant/market-heatmap-types.ts",
@@ -77150,6 +77332,11 @@
       "source": "src/katana/mac-terminal.tsx",
       "props": []
     },
+    "TerrainView": {
+      "kind": "type",
+      "source": "src/quant/heat-terrain-model.ts",
+      "props": []
+    },
     "TextMorph": {
       "kind": "component",
       "source": "src/motion/text/text-morph.tsx",
@@ -87544,6 +87731,11 @@
     "defaultPercentileBandLabels": {
       "kind": "value",
       "source": "src/quant/percentile-band.tsx",
+      "props": []
+    },
+    "defaultTerrainLabels": {
+      "kind": "value",
+      "source": "src/quant/heat-terrain.tsx",
       "props": []
     },
     "definePattern": {
