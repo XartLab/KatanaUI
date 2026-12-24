@@ -34,6 +34,16 @@ describe('TimePicker 的时刻', () => {
     expect(nearestOption(options, '')).toBe('09:30')
     expect(nearestOption(timeOptions({ min: '21:00', max: '02:30', step: 30 }), '00:10')).toBe('00:00')
   })
+  it('时段外落到更近的一端，跨零点也一样', () => {
+    const night = timeOptions({ min: '21:00', max: '02:30', step: 30 })
+    expect(nearestOption(night, '03:00')).toBe('02:30')
+    expect(nearestOption(night, '11:00')).toBe('02:30')
+    expect(nearestOption(night, '12:00')).toBe('21:00')
+    expect(nearestOption(night, '20:59')).toBe('21:00')
+    const day = timeOptions({ min: '09:30', max: '15:00', step: 5 })
+    expect(nearestOption(day, '15:01')).toBe('15:00')
+    expect(nearestOption(day, '03:00')).toBe('09:30')
+  })
 })
 
 describe('ColorPicker 的颜色', () => {
@@ -43,7 +53,8 @@ describe('ColorPicker 的颜色', () => {
     expect(toHex('nope')).toBeNull()
   })
   it('四种写法来回一趟不丢色', () => {
-    for (const hex of ['#eebd30', '#5fae8c', '#f2607c', '#000000', '#ffffff80'])
+    const spread = Array.from({ length: 500 }, (_, i) => `#${((i * 33547) % 2 ** 24).toString(16).padStart(6, '0')}`)
+    for (const hex of ['#eebd30', '#5fae8c', '#f2607c', '#000000', '#ffffff80', ...spread])
       for (const format of ['srgb', 'hsl', 'oklch'] as const) expect(toHex(writeColor(hex, format)!)).toBe(hex)
   })
   it('存色放最前、去重、满了丢最后', () => {
@@ -90,6 +101,11 @@ describe('MentionInput 的来源', () => {
       value: '600519',
       label: '同名策略',
     })
+  })
+  it('类别写成中文直接报错：写进文本的提及读不回来', () => {
+    expect(() => triggersOf([{ ...symbols, type: '品种' }])).toThrow(/品种/)
+    expect(() => triggersOf([{ ...symbols, type: 'a:b' }])).toThrow()
+    expect(mentionsFromText('[@贵州茅台](品种:600519)')).toEqual(['[@贵州茅台](品种:600519)'])
   })
   it('有一类要查询时，其余数组照样按词过滤，空组不出标题', async () => {
     const remote: MentionSource = { type: 'symbol', label: '品种', items: async (q) => [{ id: q, label: `查到 ${q}` }] }

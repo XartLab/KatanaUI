@@ -45,7 +45,7 @@ export function inRange(time: string, range: TimeRange = {}): boolean {
   return (at >= from && at <= until) || (at + DAY >= from && at + DAY <= until)
 }
 
-/** 打开列表时先停在哪一格：正好在格上就是它，否则是它前面最近的一格；比第一格还早就第一格。 */
+/** 打开列表时先停在哪一格：正好在格上就是它，时段内不在格上是它前面最近的一格，时段外落到更近的一端。 */
 export function nearestOption(options: readonly string[], time: string | undefined): string | undefined {
   const at = toMinutes(time)
   if (at === null) return options[0]
@@ -53,6 +53,6 @@ export function nearestOption(options: readonly string[], time: string | undefin
   const offset = (value: number) => (value - first + DAY) % DAY
   const target = offset(at)
   const last = offset(toMinutes(options.at(-1)) ?? 0)
-  if (target > last && at < first) return options[0]
+  if (target > last) return DAY - target <= target - last ? options[0] : options.at(-1)
   return options.findLast((option) => offset(toMinutes(option) ?? 0) <= target) ?? options[0]
 }

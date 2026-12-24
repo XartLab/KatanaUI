@@ -29,6 +29,7 @@ import {
   type MentionInputLabels,
   type MentionSource,
 } from '../patterns/mention-input.tsx'
+import { triggerOf } from '../patterns/mention-input-model.ts'
 
 const MIN_ROWS = 1
 const MAX_ROWS = 8
@@ -155,7 +156,11 @@ export function AiPromptInput({
   const [rich, setRich] = useState(() => ({ text: draft, value: mentionsFromText(draft) }))
   if (mentions && rich.text !== draft) setRich({ text: draft, value: mentionsFromText(draft) })
   const length = mentions
-    ? rich.value.reduce((sum, part) => sum + (typeof part === 'string' ? part : part.label).length, 0)
+    ? rich.value.reduce(
+        (sum, part) =>
+          sum + (typeof part === 'string' ? part : triggerOf(mentions.sources, part.type) + part.label).length,
+        0,
+      )
     : draft.length
   const submit = () => {
     if (streaming) {

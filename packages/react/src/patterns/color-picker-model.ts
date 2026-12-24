@@ -9,7 +9,8 @@ export const FORMAT_NAMES: Record<ColorTextFormat, string> = { hex: 'Hex', srgb:
 /** 任何 CSS 颜色换一种写法；读不懂返回 null。 */
 export function writeColor(text: string, format: ColorTextFormat): string | null {
   const color = parseColor(text)
-  return color && formatColor(color, format, { precision: 4 })
+  // 6 位有效数字才来回不丢色：4 位时 OKLCH 约两成的颜色读回来差一级。
+  return color && formatColor(color, format, { precision: 6 })
 }
 
 /** 回调与存色一律用小写 hex（不透明 6 位，带透明 8 位）。 */

@@ -17,7 +17,7 @@ export type MentionItem = {
 }
 
 export type MentionSource = {
-  /** Kind of mention, such as symbol or strategy (letters, digits, _ and -). */
+  /** Kind of mention, such as symbol or strategy. ASCII letters, digits, _ and - only: the text form cannot be read back otherwise. */
   type: string
   /** Name of the kind; heads the group and is read with each mention. */
   label: string
@@ -57,7 +57,12 @@ function matches(item: MentionItem, query: string): boolean {
   return [label, ...keywords].some((word) => word.toLowerCase().includes(query.trim().toLowerCase()))
 }
 
+/** UI SDK 的文本写法 [@名字](类别:id) 里，类别只认这些字符；别的写得出去、读不回来。 */
+const TYPE = /^[\w-]+$/
+
 export function triggersOf(sources: readonly MentionSource[]): TriggerDefinition[] {
+  for (const { type } of sources)
+    if (!TYPE.test(type)) throw new TypeError(`MentionSource.type "${type}": use ASCII letters, digits, _ or -`)
   return Object.entries(Object.groupBy(sources, (source) => source.trigger ?? '@')).map(([char, list = []]) => ({
     char,
     // 中文句子里 @ 前面没有空格（「看看@贵州茅台」），不能要求词边界。
@@ -68,17 +73,19 @@ export function triggersOf(sources: readonly MentionSource[]): TriggerDefinition
       : async (query: string, { signal }: { signal: AbortSignal }) =>
           grouped(
             await Promise.all(
-              list.map(async (source) => ({
-                source,
-                items: isStatic(source)
-                  ? source.items.filter((item) => matches(item, query))
-                  : typeof source.items === 'function'
-                    ? await source.items(query, { signal })
-                    : [],
-              })),
+              list.map(async (source) => {
+                const { items } = source
+                return {
+                  source,
+                  items:
+                    typeof items === 'function'
+                      ? await items(query, { signal })
+                      : items.filter((item) => matches(item, query)),
+                }
+              }),
             ),
           ),
-    // 插入时 UI SDK 给的是重新拼的一项，只剩 value 与 label：类别与 id 从 value 里拆（类别里不许有冒号）。
+    // 插入时 UI SDK 给的是重新拼的一项，只剩 value 与 label：类别与 id 从 value 里拆（类别里没有冒号，见 TYPE）。
     insert: ({ value, label }) => {
       const at = value.indexOf(':')
       return { type: value.slice(0, at), value: value.slice(at + 1), label }

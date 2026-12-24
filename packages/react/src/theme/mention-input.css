@@ -28,7 +28,7 @@
   outline: var(--k-focused-outlineWidth) solid var(--k-focused-outlineColor);
   outline-offset: -2px;
 }
-.k-mention[data-disabled] {
+.k-mention[data-variant='field'][data-disabled] {
   opacity: 0.45;
 }
 .k-mention[data-disabled] > .k-mention-editor {

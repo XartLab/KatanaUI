@@ -10,6 +10,7 @@ import { MentionInputUsage } from '../gallery/usage/MentionInputUsage.tsx'
 import { SearchFieldUsage } from '../gallery/usage/SearchFieldUsage.tsx'
 import { TimePickerUsage } from '../gallery/usage/TimePickerUsage.tsx'
 import { ColorPickerDemo, MentionInputDemo, SearchFieldDemo, TimePickerDemo } from '../gallery/pages/arc-pickers.tsx'
+import { toHex } from '../src/patterns/color-picker-model.ts'
 import { mount } from './render.tsx'
 
 const settle = () => new Promise((r) => setTimeout(r, 900))
@@ -185,6 +186,35 @@ describe('ColorPicker', () => {
   })
 })
 
+test('ColorPicker 受控且调用方拒收新值：面板、输入框与色块都回到原色', async () => {
+  const change = vi.fn()
+  const labels = {
+    area: '面',
+    areaValue: (saturation: number, brightness: number) => `${saturation} ${brightness}`,
+    hue: '色相',
+    alpha: '透明',
+    input: '值',
+    format: (name: string) => `写法 ${name}`,
+    eyeDropper: '吸管',
+    swatches: '存色',
+    save: '存',
+  }
+  await mount(<ColorPicker label="锁定" value="#eebd30" onValueChange={change} labels={labels} />)
+  await page.getByRole('button', { name: '锁定 #eebd30' }).click()
+  const area = page.getByRole('slider', { name: '面' })
+  await expect.element(area).toHaveFocus()
+  await userEvent.keyboard('{ArrowLeft}{ArrowLeft}')
+  expect(change).toHaveBeenCalled()
+  await expect.element(area).toHaveAttribute('aria-valuetext', '80 93')
+  const input = page.getByRole('textbox', { name: '值' })
+  await input.fill('#5fae8c')
+  await userEvent.keyboard('{Enter}')
+  expect(change).toHaveBeenLastCalledWith('#5fae8c')
+  await expect.element(input).toHaveValue('#eebd30')
+  expect(el('[data-slot=color-picker-trigger]').textContent).toBe('#eebd30')
+  expect(toHex(getComputedStyle(el('.k-color')).getPropertyValue('--color-picker-color'))).toBe('#eebd30')
+})
+
 test('ColorPicker 存色拖动换位，松手不当成点选', async () => {
   await mount(<ColorPickerUsage />)
   await page.getByRole('button', { name: /MA20 line/ }).click()
@@ -296,6 +326,93 @@ describe('MentionInput', () => {
     await userEvent.keyboard('再来')
     await userEvent.keyboard('{Enter}')
     await expect.poll(() => submit.mock.lastCall?.[0]).toBe('再来')
+  })
+})
+
+describe('AiPromptInput 受控加 mentions', () => {
+  const sources = [
+    { type: 'symbol', label: '品种', items: [{ id: '600519.SH', label: '贵州茅台' }] },
+    { type: 'topic', label: '话题', trigger: '#', items: [{ id: 't1', label: '白酒' }] },
+  ]
+  const mentions = { sources, labels: { count: (n: number) => `${n} 个` } }
+  const labels = { send: '发送', stop: '停止' }
+  // 每个提及旁边有一段只给读屏的类别名，不算看得见的字。
+  const shown = () => {
+    const copy = el('.k-mention-editor').cloneNode(true) as HTMLElement
+    for (const token of copy.querySelectorAll('.k-mention-token'))
+      token.closest('[data-slot=token-input-host]')?.replaceChildren(token)
+    return (copy.textContent ?? '').replace(/[\u200b\ufeff]/g, '')
+  }
+  let write: (next: string) => void = () => {}
+  let draft = ''
+  function Host({ start = '', maxLength }: { start?: string; maxLength?: number }) {
+    const [value, setValue] = useState(start)
+    write = setValue
+    draft = value
+    return (
+      <div style={{ width: 400 }}>
+        <AiPromptInput
+          label="提问"
+          labels={labels}
+          mentions={mentions}
+          value={value}
+          onValueChange={setValue}
+          maxLength={maxLength}
+        />
+      </div>
+    )
+  }
+
+  test('预填的提及画成整块；外部改写、清空都跟着变', async () => {
+    await mount(<Host start="看看 [@贵州茅台](symbol:600519.SH) 走势" />)
+    await expect.poll(shown).toBe('看看 @贵州茅台 走势')
+    expect(document.querySelectorAll('.k-mention-token')).toHaveLength(1)
+    write('换成 [@白酒](topic:t1)')
+    await expect.poll(shown).toBe('换成 #白酒')
+    expect(document.querySelector('.k-mention-token')?.textContent).toBe('#白酒')
+    write('')
+    await expect.poll(shown).toMatch(/^\s*$/)
+    expect(document.querySelector('.k-mention-token')).toBeNull()
+    expect(document.querySelector('.k-mention-editor[data-empty]')).not.toBeNull()
+  })
+
+  test('在中间连续打字，光标不跳；提及还是那一块', async () => {
+    await mount(<Host start="[@贵州茅台](symbol:600519.SH) 走势" />)
+    await page.getByRole('textbox', { name: '提问' }).click()
+    await userEvent.keyboard('{Control>}{End}{/Control}{ArrowLeft}{ArrowLeft}')
+    await userEvent.keyboard('本周的')
+    await expect.poll(() => draft).toBe('[@贵州茅台](symbol:600519.SH) 本周的走势')
+    await userEvent.keyboard('{Control>}{Home}{/Control}{ArrowRight}')
+    await userEvent.keyboard('abc')
+    await expect.poll(() => draft).toBe('[@贵州茅台](symbol:600519.SH)abc 本周的走势')
+  })
+
+  test('字数按看得见的字算，触发字符也算，id 不算', async () => {
+    await mount(<Host start="[@贵州茅台](symbol:600519.SH) [@白酒](topic:t1)" maxLength={9} />)
+    const seen = shown().trimEnd()
+    expect(seen).toBe('@贵州茅台 #白酒')
+    expect(seen).toHaveLength(9)
+    await expect.element(page.getByText('9/9')).toBeVisible()
+  })
+
+  test('禁用只淡一层，跟不开 mentions 时一样', async () => {
+    const opacity = (node: HTMLElement | null) => {
+      let total = 1
+      for (let at = node; at; at = at.parentElement) total *= Number(getComputedStyle(at).opacity)
+      return total
+    }
+    await mount(
+      <div style={{ width: 400 }}>
+        <AiPromptInput label="开" labels={labels} mentions={mentions} disabled />
+        <AiPromptInput label="不开" labels={labels} disabled />
+        <MentionInput label="单独" sources={sources} labels={mentions.labels} disabled />
+      </div>,
+    )
+    const editors = document.querySelectorAll<HTMLElement>('.k-mention-editor')
+    const plain = opacity(el('textarea[aria-label="不开"]'))
+    expect(plain).toBeCloseTo(0.6, 5)
+    expect(opacity(editors[0]!)).toBeCloseTo(plain, 5)
+    expect(opacity(editors[1]!)).toBeCloseTo(0.45, 5)
   })
 })
 

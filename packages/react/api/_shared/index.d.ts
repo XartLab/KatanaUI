@@ -3091,8 +3091,6 @@ export type TimeRange = {
   /** Minutes between the listed times; 15 by default. */
   step?: number;
 };
-/** 从 min 起每隔 step 分钟一格，到 max 为止；max 早于 min 就是跨零点的时段。 */
-export declare function timeOptions(range?: TimeRange): string[];
 export type TimePickerLabels = {
   /** Accessible name of the clock button. */
   pick: string;
@@ -3175,7 +3173,7 @@ export type MentionItem = {
   keywords?: readonly string[];
 };
 export type MentionSource = {
-  /** Kind of mention, such as symbol or strategy (letters, digits, _ and -). */
+  /** Kind of mention, such as symbol or strategy. ASCII letters, digits, _ and - only: the text form cannot be read back otherwise. */
   type: string;
   /** Name of the kind; heads the group and is read with each mention. */
   label: string;

@@ -10,7 +10,7 @@
 ### Added
 
 - **`SearchField` 搜索框。** 放大镜、位置常驻的清除钮、Esc 先清空，`trailing` 放条数。新写的搜索框用它，不用再手拼 `Input type="search"`。
-- **`TimePicker` 时刻选择。** 逐段打字加按步长列出的时刻，`range` 可跨零点（夜盘）；值是 `HH:mm`。列时刻的纯函数 `timeOptions` 一并导出。
+- **`TimePicker` 时刻选择。** 逐段打字加按步长列出的时刻，`range` 可跨零点（夜盘）；值是 `HH:mm`。
 - **`ColorPicker` 取色。** 给图表线与指标配色：取色面、色相与不透明度、四种写法、吸管、与底色的对比度、可存可拖的颜色；回调一律给小写 hex。
 - **`MentionInput` @ 提及，`AiPromptInput` 加 `mentions`。** 打 @ 选品种、策略，提及是一整块、带 id。`AiPromptInput` 的草稿仍是字串，提及写成 `[@名字](类别:id)`，用 `mentionsFromText` 读回；不传 `mentions` 与原来一样。
 

@@ -2713,13 +2713,12 @@ export const PAGES: readonly DocPage[] = [
     title: 'TimePicker 时刻选择',
     summary:
       '只选时分：逐段打字的框加一个时钟钮，点开是按步长列出的时刻，当前值居中。范围可跨零点（夜盘）。框与 DateTimeInput 的时间段是同一套，列表是 ListBox。行为改自 Arc 免费仓库的 time-picker。',
-    exports: ['TimePicker', 'timeOptions'],
+    exports: ['TimePicker'],
     propParts: [
       {
         part: 'TimePicker',
         note: '值是 HH:mm 字符串，空串是没填完；range 是 { min, max, step }，max 早于 min 就是跨零点；locale 传 zh-CN 或 en-CA。其余 span 属性透传到根上。',
       },
-      { part: 'timeOptions', note: '按 range 列出时刻的纯函数，列表用的就是它。' },
     ],
     states: ['没填：两段显示占位。', '范围外：框边变危险色，值照样回调。', '列表打开：当前值那一格选中并居中。'],
     donts: ['不要拿它选时长：那是 DurationPicker。', '不要省掉时区说明：件里不写时区。'],
@@ -2778,7 +2777,7 @@ export const PAGES: readonly DocPage[] = [
     propParts: [
       {
         part: 'MentionInput',
-        note: 'sources 是 { type, label, trigger?, items }，items 给数组或查询函数；值是文字与提及交替的数组。onSubmit 给了，Enter 就是提交。其余 div 属性透传到根上。',
+        note: 'sources 是 { type, label, trigger?, items }，type 只用英文字母、数字、_ 与 -，items 给数组或查询函数；值是文字与提及交替的数组。onSubmit 给了，Enter 就是提交。其余 div 属性透传到根上。',
       },
       { part: 'mentionsToText', note: '值写成一段字，提及写成 [@名字](类别:id)。' },
       { part: 'mentionsFromText', note: '上面那段字读回成值。' },

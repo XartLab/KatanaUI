@@ -99,10 +99,10 @@ export function ColorPicker({
 }: ColorPickerProps) {
   const [format, setFormat] = useState<ColorTextFormat>('hex')
   const [text, setText] = useState(value ?? defaultValue)
-  const [seen, setSeen] = useState(value)
-  if (value !== undefined && value !== seen) {
-    setSeen(value)
-    if (!sameColor(value, text)) setText(writeColor(value, format) ?? value)
+  // 受控时以 value 为准：外面改了跟着变，外面拒收也退回原色。
+  if (value !== undefined && !sameColor(value, text)) {
+    const kept = writeColor(value, format) ?? value
+    if (kept !== text) setText(kept)
   }
   const panel = useRef<HTMLDivElement>(null)
   const dragged = useRef(false)
