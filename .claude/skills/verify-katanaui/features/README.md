@@ -58,6 +58,7 @@
 | [基础件的键盘（UI SDK）](primitives-keyboard.md) | 还没有流程（手走） | Switch / MorphToggle 空格与回车都拨动、Accordion ↑↓ Home End 走标题并跳过禁用的、回车展开收起即时（不播过渡）、Collapsible 回车、Radio 与 ChipGroup 方向键、data-state 在 |
 | [选中块：换项才滑，尺寸变化直接落位](selected-pill.md) | 还没有流程（手走） | ToggleGroup sm、Pagination、FloatingNavbar、ThemeSelector、AiArtifact、PixelBrushCanvas：换项时选中块滑过去，收起目录 / 改视口后两帧内贴在选中项上 |
 | [TagCombobox 带标签的多选](tag-combobox.md) | `drive tag-combobox` | 点字段开、点两项成标签、打字过滤并加强命中字、空输入退格两次删标签、标签换行时弹层下移 |
+| [搜索框、时刻、取色、@ 提及（#544）](arc-pickers.md) | 还没有流程（手走 + `browser/arc-pickers.browser.test.tsx`） | Esc 先清字、时刻列表居中与首尾相接、跨零点时段、取色面与四种写法、存色挪与删、@ 插入与整块删、AiPromptInput 发出带 id 的字 |
 | [Tabs 页签](tabs.md) | `drive tabs` | 点页签换内容、底块跟随、方向键切换、禁用页签 |
 | [命令面板：行内说明与多步命令](command-palette.md) | `drive command-palette` | 行带说明与「2 步」徽标、进步骤页、勾选与全选三态、Backspace 退回、走完 onRun、焦点回触发钮 |
 | [AgentRunDetail 运行详情与 AgentRunList](agent-run-detail.md) | `drive agent-run-detail`（列表手走） | 五种状态的刻度与动作钮、进度条语义、阻塞问题卡确认、完成后接着跑、详情与步骤键盘收起、运行列表点开 |
@@ -75,10 +76,12 @@
 | [ComponentCatalog menu 样式](component-catalog.md) | `drive component-catalog` | 分组折叠、点行添加、灰行点不动、悬停与聚焦出原因、推荐一组 |
 | [对照 Salt 补的七件](salt-gaps.md) | 还没有流程（手走） | Pill 改与删、SystemStatus 关闭、Calendar 选日与不可选日、ListBox 单选与多选、Link / Card / Panel 的样子 |
 | [IntradaySeries 盘中分钟线](intraday-series.md) | 还没有流程（手走） | 悬停读全部序列、午休缝、左右轴、昨日虚线、缺分钟断线、键盘走分钟、切序列 |
+| [状态点、复制按钮、用户菜单、带抓手的排序列表](arc-tools.md) | 还没有流程（手走 + `browser/arc-tools.browser.test.tsx`） | 换状态不挪旁边、复制成功与失败、菜单键盘与行内开关、退出等待、抓手拖动与方向键 |
 | [A 股首屏与竞价件](ashare-first-screen.md) | 还没有流程（手走） | 上涨占比三段、涨停瀑布与时间线联动、预测成交、竞价分档与点行看大图、最坏情况 |
 | [GroupedTable 分组表](grouped-table.md) | 还没有流程（手走） | 组头行数与汇总、组按汇总排序、「其他」在最后、收起、换分组维度、组内排序 |
 | [MatrixHeat 矩阵热力](matrix-heat.md) | 还没有流程（手走） | 悬停出值与原因、空格不着色、点表头给行 / 列排序、选中、键盘走格、发散色阶 |
 | [PercentileBand 分位带](percentile-band.md) | 还没有流程（手走） | 分位带与标注、当前点分位、悬停读值与分位、缺值断线 |
+| [LineChart、BarChart、DonutChart 通用图](arc-charts.md) | 还没有流程（手走）；断言在 `browser/arc-charts-behavior.browser.test.tsx` | 走点读数、图例显隐、断线、正负着色、环的选中与隐去、表格视图 |
 | [NewsFeed 新闻流](news-feed.md) | 还没有流程（手走） | 标题后的标签与来源数（悬停另见）、外部筛选、滚到底加载（加载中 / 出错重试 / 到底了）、分组小标题、bare 侧栏、1 万条虚拟滚动 |
 | [SentimentCycle 情绪周期（fill 撑满格子）](sentiment-cycle.md) | 还没有流程（手走）；断言在 `e2e/cn-pack.spec.ts` | 传 fill 撑满定高父容器、走势区高与 viewBox 一致、数据晚到后高度与阈值文字正确、分项小线图铺满一行、不传 fill 照旧 |
 | [FreshnessBadge 新鲜度徽标与 SequenceNav 序列导航](freshness.md) | 还没有流程（手走） | 五种状态、悬停与聚焦出详情卡、点击与 Enter 重取、每秒走格；序列前后切、到头 aria-disabled 不循环、最坏情况 |

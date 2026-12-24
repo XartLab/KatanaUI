@@ -4582,10 +4582,10 @@
           "description": "Extra controls on the left of the toolbar, such as a model picker."
         },
         {
-          "name": "className",
-          "type": "string",
+          "name": "mentions",
+          "type": "AiPromptMentions",
           "required": false,
-          "description": "Extra class name on the root."
+          "description": "Turns on @ mentions."
         }
       ]
     },
@@ -4708,10 +4708,28 @@
           "description": "Extra controls on the left of the toolbar, such as a model picker."
         },
         {
-          "name": "className",
-          "type": "string",
+          "name": "mentions",
+          "type": "AiPromptMentions",
           "required": false,
-          "description": "Extra class name on the root."
+          "description": "Turns on @ mentions."
+        }
+      ]
+    },
+    "AiPromptMentions": {
+      "kind": "type",
+      "source": "src/ai/ai-prompt-input.tsx",
+      "props": [
+        {
+          "name": "sources",
+          "type": "readonly MentionSource[]",
+          "required": true,
+          "description": "What can be mentioned with"
+        },
+        {
+          "name": "labels",
+          "type": "MentionInputLabels",
+          "required": true,
+          "description": "Texts of the suggestion list."
         }
       ]
     },
@@ -8477,6 +8495,156 @@
           "type": "Severity",
           "required": false,
           "description": "语气：风险标记（如 ST）给 warn 或 danger；不给是 neutral。"
+        }
+      ]
+    },
+    "BarChart": {
+      "kind": "component",
+      "source": "src/quant/bar-chart.tsx",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name of the chart."
+        },
+        {
+          "name": "x",
+          "type": "XyAxis",
+          "required": true,
+          "description": "X axis: labels, times, link group and the controlled point."
+        },
+        {
+          "name": "series",
+          "type": "readonly S[]",
+          "required": true,
+          "description": "Series in drawing order; null values are missing, not zero."
+        },
+        {
+          "name": "plot",
+          "type": "P",
+          "required": false,
+          "description": "Plot height, value format, tooltip mode, thresholds and mean line."
+        },
+        {
+          "name": "legend",
+          "type": "XyLegend",
+          "required": false,
+          "description": "Interactive legend; without it several series are listed statically."
+        },
+        {
+          "name": "status",
+          "type": "ChartStatusProps",
+          "required": false,
+          "description": "Loading, empty and error states."
+        },
+        {
+          "name": "view",
+          "type": "SeriesTableViewProps",
+          "required": true,
+          "description": "Table view (always present), export, full screen and source line."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class name on the root."
+        }
+      ]
+    },
+    "BarChartProps": {
+      "kind": "type",
+      "source": "src/quant/bar-chart.tsx",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name of the chart."
+        },
+        {
+          "name": "x",
+          "type": "XyAxis",
+          "required": true,
+          "description": "X axis: labels, times, link group and the controlled point."
+        },
+        {
+          "name": "series",
+          "type": "readonly S[]",
+          "required": true,
+          "description": "Series in drawing order; null values are missing, not zero."
+        },
+        {
+          "name": "plot",
+          "type": "P",
+          "required": false,
+          "description": "Plot height, value format, tooltip mode, thresholds and mean line."
+        },
+        {
+          "name": "legend",
+          "type": "XyLegend",
+          "required": false,
+          "description": "Interactive legend; without it several series are listed statically."
+        },
+        {
+          "name": "status",
+          "type": "ChartStatusProps",
+          "required": false,
+          "description": "Loading, empty and error states."
+        },
+        {
+          "name": "view",
+          "type": "SeriesTableViewProps",
+          "required": true,
+          "description": "Table view (always present), export, full screen and source line."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class name on the root."
+        }
+      ]
+    },
+    "BarSeries": {
+      "kind": "type",
+      "source": "src/quant/xy-model.ts",
+      "props": [
+        {
+          "name": "values",
+          "type": "readonly (number | null)[]",
+          "required": true,
+          "description": "One value per point; null where the value is missing (the line breaks there)."
+        },
+        {
+          "name": "key",
+          "type": "string",
+          "required": true,
+          "description": "Stable key."
+        },
+        {
+          "name": "color",
+          "type": "string",
+          "required": false,
+          "description": "CSS color; defaults to the series palette in order."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Line name in the legend and tooltip."
+        },
+        {
+          "name": "format",
+          "type": "(value: number) => string",
+          "required": false,
+          "description": "How this line's values are written in the tooltip; defaults to the chart's format."
+        },
+        {
+          "name": "tones",
+          "type": "'sign' | readonly Tone[]",
+          "required": false,
+          "description": "Diverging colours: 'sign' colours each bar by its own sign; a list gives the tone of each bar."
         }
       ]
     },
@@ -12642,6 +12810,182 @@
         }
       ]
     },
+    "ColorPicker": {
+      "kind": "component",
+      "source": "src/patterns/color-picker.tsx",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Name of the setting, such as \"MA20 line\"."
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": false,
+          "description": "Any CSS color (controlled)."
+        },
+        {
+          "name": "defaultValue",
+          "type": "string",
+          "required": false,
+          "default": "'#808080'",
+          "description": "Starting color (uncontrolled)."
+        },
+        {
+          "name": "onValueChange",
+          "type": "(hex: string) => void",
+          "required": false,
+          "description": "Called with a lowercase hex color, eight digits when it is translucent."
+        },
+        {
+          "name": "background",
+          "type": "string",
+          "required": false,
+          "description": "The color it will sit on; with it the panel shows the contrast ratio."
+        },
+        {
+          "name": "swatches",
+          "type": "readonly string[]",
+          "required": false,
+          "default": "[]",
+          "description": "Saved or preset colors under the sliders."
+        },
+        {
+          "name": "onSwatchesChange",
+          "type": "(swatches: string[]) => void",
+          "required": false,
+          "description": "Called with the new list after saving, removing or reordering; without it the row is a fixed set of presets."
+        },
+        {
+          "name": "labels",
+          "type": "ColorPickerLabels",
+          "required": true,
+          "description": "Texts of the panel (required)."
+        }
+      ]
+    },
+    "ColorPickerLabels": {
+      "kind": "type",
+      "source": "src/patterns/color-picker.tsx",
+      "props": [
+        {
+          "name": "area",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name of the area thumb."
+        },
+        {
+          "name": "areaValue",
+          "type": "(saturation: number, brightness: number) => string",
+          "required": true,
+          "description": "Value read on the area thumb, both in percent."
+        },
+        {
+          "name": "hue",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "alpha",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "input",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name of the text field."
+        },
+        {
+          "name": "format",
+          "type": "(name: string) => string",
+          "required": true,
+          "description": "Accessible name of the button that switches the notation."
+        },
+        {
+          "name": "eyeDropper",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "swatches",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name of the row of saved colors."
+        },
+        {
+          "name": "save",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name of the button that saves the current color."
+        },
+        {
+          "name": "contrast",
+          "type": "{ caption: string } & Record<ContrastGrade, string>",
+          "required": false,
+          "description": "Words for the contrast readout: a caption and one word per grade; needed with background."
+        }
+      ]
+    },
+    "ColorPickerProps": {
+      "kind": "type",
+      "source": "src/patterns/color-picker.tsx",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Name of the setting, such as \"MA20 line\"."
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": false,
+          "description": "Any CSS color (controlled)."
+        },
+        {
+          "name": "defaultValue",
+          "type": "string",
+          "required": false,
+          "description": "Starting color (uncontrolled)."
+        },
+        {
+          "name": "onValueChange",
+          "type": "(hex: string) => void",
+          "required": false,
+          "description": "Called with a lowercase hex color, eight digits when it is translucent."
+        },
+        {
+          "name": "background",
+          "type": "string",
+          "required": false,
+          "description": "The color it will sit on; with it the panel shows the contrast ratio."
+        },
+        {
+          "name": "swatches",
+          "type": "readonly string[]",
+          "required": false,
+          "description": "Saved or preset colors under the sliders."
+        },
+        {
+          "name": "onSwatchesChange",
+          "type": "(swatches: string[]) => void",
+          "required": false,
+          "description": "Called with the new list after saving, removing or reordering; without it the row is a fixed set of presets."
+        },
+        {
+          "name": "labels",
+          "type": "ColorPickerLabels",
+          "required": true,
+          "description": "Texts of the panel (required)."
+        }
+      ]
+    },
     "ColumnFormat": {
       "kind": "type",
       "source": "src/blocks/data-grid/columns.ts",
@@ -14945,6 +15289,133 @@
           "type": "number",
           "required": false,
           "description": "Drift speed multiplier; 1 moves the levels by one level spacing every 40 seconds."
+        }
+      ]
+    },
+    "ContrastGrade": {
+      "kind": "type",
+      "source": "src/patterns/color-picker-model.ts",
+      "props": []
+    },
+    "CopyButton": {
+      "kind": "component",
+      "source": "src/katana/copy-button.tsx",
+      "props": [
+        {
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "description": "The text written to the clipboard."
+        },
+        {
+          "name": "labels",
+          "type": "CopyButtonLabels",
+          "required": true,
+          "description": "Texts (required)."
+        },
+        {
+          "name": "variant",
+          "type": "'default' | 'ghost' | 'icon'",
+          "required": false,
+          "default": "'default'",
+          "description": "default is the bordered button, ghost has no surface, icon shows only the glyph."
+        },
+        {
+          "name": "size",
+          "type": "'sm' | 'md'",
+          "required": false,
+          "default": "'sm'",
+          "description": "Height of the text variants: md 30px, sm 26px (default)."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "description": "Disables the button."
+        },
+        {
+          "name": "onResult",
+          "type": "(result: CopyResult) => void",
+          "required": false,
+          "description": "Called with the outcome of every copy; pass it on to useCopyFeedback to show a toast with the reason."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class name on the button."
+        }
+      ]
+    },
+    "CopyButtonLabels": {
+      "kind": "type",
+      "source": "src/katana/copy-button.tsx",
+      "props": [
+        {
+          "name": "copy",
+          "type": "string",
+          "required": true,
+          "description": "The button text, and its accessible name."
+        },
+        {
+          "name": "copied",
+          "type": "string",
+          "required": true,
+          "description": "Shown and announced after a successful copy."
+        },
+        {
+          "name": "failed",
+          "type": "string",
+          "required": true,
+          "description": "Shown and announced when the clipboard refused."
+        }
+      ]
+    },
+    "CopyButtonProps": {
+      "kind": "type",
+      "source": "src/katana/copy-button.tsx",
+      "props": [
+        {
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "description": "The text written to the clipboard."
+        },
+        {
+          "name": "labels",
+          "type": "CopyButtonLabels",
+          "required": true,
+          "description": "Texts (required)."
+        },
+        {
+          "name": "variant",
+          "type": "'default' | 'ghost' | 'icon'",
+          "required": false,
+          "description": "default is the bordered button, ghost has no surface, icon shows only the glyph."
+        },
+        {
+          "name": "size",
+          "type": "'sm' | 'md'",
+          "required": false,
+          "description": "Height of the text variants: md 30px, sm 26px (default)."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "description": "Disables the button."
+        },
+        {
+          "name": "onResult",
+          "type": "(result: CopyResult) => void",
+          "required": false,
+          "description": "Called with the outcome of every copy; pass it on to useCopyFeedback to show a toast with the reason."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class name on the button."
         }
       ]
     },
@@ -21378,6 +21849,255 @@
         }
       ]
     },
+    "DonutChart": {
+      "kind": "component",
+      "source": "src/quant/donut-chart.tsx",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name of the chart."
+        },
+        {
+          "name": "items",
+          "type": "readonly DonutItem[]",
+          "required": true,
+          "description": "Parts of the whole, in ring order from the top clockwise."
+        },
+        {
+          "name": "labels",
+          "type": "DonutLabels",
+          "required": true,
+          "description": "Texts and number formats."
+        },
+        {
+          "name": "layout",
+          "type": "DonutLayout",
+          "required": false,
+          "default": "{}",
+          "description": "Size, thickness and folding of small parts."
+        },
+        {
+          "name": "selection",
+          "type": "DonutSelection",
+          "required": false,
+          "default": "{}",
+          "description": "Selected and hidden parts, controlled or not."
+        },
+        {
+          "name": "status",
+          "type": "ChartStatusProps",
+          "required": false,
+          "default": "{}",
+          "description": "Loading, empty and error states."
+        },
+        {
+          "name": "view",
+          "type": "ChartViewProps",
+          "required": true,
+          "description": "Table view (always present; tableHead is name, value, share), export, full screen and source line."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class name on the root."
+        }
+      ]
+    },
+    "DonutChartProps": {
+      "kind": "type",
+      "source": "src/quant/donut-chart.tsx",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name of the chart."
+        },
+        {
+          "name": "items",
+          "type": "readonly DonutItem[]",
+          "required": true,
+          "description": "Parts of the whole, in ring order from the top clockwise."
+        },
+        {
+          "name": "labels",
+          "type": "DonutLabels",
+          "required": true,
+          "description": "Texts and number formats."
+        },
+        {
+          "name": "layout",
+          "type": "DonutLayout",
+          "required": false,
+          "description": "Size, thickness and folding of small parts."
+        },
+        {
+          "name": "selection",
+          "type": "DonutSelection",
+          "required": false,
+          "description": "Selected and hidden parts, controlled or not."
+        },
+        {
+          "name": "status",
+          "type": "ChartStatusProps",
+          "required": false,
+          "description": "Loading, empty and error states."
+        },
+        {
+          "name": "view",
+          "type": "ChartViewProps",
+          "required": true,
+          "description": "Table view (always present; tableHead is name, value, share), export, full screen and source line."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class name on the root."
+        }
+      ]
+    },
+    "DonutItem": {
+      "kind": "type",
+      "source": "src/quant/donut-model.ts",
+      "props": [
+        {
+          "name": "key",
+          "type": "string",
+          "required": true,
+          "description": "Stable key."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Name in the legend, centre and table."
+        },
+        {
+          "name": "value",
+          "type": "number",
+          "required": true,
+          "description": "Size of the part; only positive finite values are drawn."
+        },
+        {
+          "name": "color",
+          "type": "string",
+          "required": false,
+          "description": "CSS color; defaults to the series palette in order."
+        }
+      ]
+    },
+    "DonutLabels": {
+      "kind": "type",
+      "source": "src/quant/donut-chart.tsx",
+      "props": [
+        {
+          "name": "total",
+          "type": "string",
+          "required": true,
+          "description": "Centre label at rest, above the total."
+        },
+        {
+          "name": "other",
+          "type": "string",
+          "required": false,
+          "description": "Name of the folded small parts; without it nothing is folded."
+        },
+        {
+          "name": "legend",
+          "type": "ChartLegendLabels",
+          "required": true,
+          "description": "Texts of the shared legend."
+        },
+        {
+          "name": "value",
+          "type": "(value: number) => string",
+          "required": false,
+          "description": "How a value is written."
+        },
+        {
+          "name": "share",
+          "type": "(share: number) => string",
+          "required": false,
+          "description": "How a share (0..1) is written; defaults to one decimal, such as 12.3%."
+        }
+      ]
+    },
+    "DonutLayout": {
+      "kind": "type",
+      "source": "src/quant/donut-chart.tsx",
+      "props": [
+        {
+          "name": "size",
+          "type": "number | 'fill'",
+          "required": false,
+          "description": "Diameter in pixels (default 208, shrinks in a narrow container), or 'fill' to follow the container's height."
+        },
+        {
+          "name": "thickness",
+          "type": "number",
+          "required": false,
+          "description": "Ring thickness in pixels (default 24)."
+        },
+        {
+          "name": "groupBelow",
+          "type": "number",
+          "required": false,
+          "description": "Parts below this share fold into \"other\" (default 0.04)."
+        },
+        {
+          "name": "maxSegments",
+          "type": "number",
+          "required": false,
+          "description": "Most segments drawn, counting \"other\" (default 6)."
+        }
+      ]
+    },
+    "DonutSelection": {
+      "kind": "type",
+      "source": "src/quant/donut-chart.tsx",
+      "props": [
+        {
+          "name": "active",
+          "type": "string | null",
+          "required": false,
+          "description": "Selected part, or null."
+        },
+        {
+          "name": "defaultActive",
+          "type": "string | null",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "onActiveChange",
+          "type": "(key: string | null) => void",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "hidden",
+          "type": "readonly string[]",
+          "required": false,
+          "description": "Hidden parts; the rest of the ring redistributes."
+        },
+        {
+          "name": "defaultHidden",
+          "type": "readonly string[]",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "onHiddenChange",
+          "type": "(hidden: string[]) => void",
+          "required": false,
+          "description": ""
+        }
+      ]
+    },
     "DotAgent": {
       "kind": "component",
       "source": "src/katana/dot-field.tsx",
@@ -21866,6 +22586,12 @@
           "type": "(item: string, position: number, total: number) => string",
           "required": true,
           "description": "Announced when a move is cancelled."
+        },
+        {
+          "name": "handle",
+          "type": "(item: string, position: number, total: number) => string",
+          "required": false,
+          "description": "Accessible name of an item's drag handle."
         }
       ]
     },
@@ -22340,7 +23066,15 @@
     "DropdownMenuRadioItem": {
       "kind": "component",
       "source": "src/primitives/dropdown-menu.tsx",
-      "props": []
+      "props": [
+        {
+          "name": "variant",
+          "type": "'default' | 'bare'",
+          "required": false,
+          "default": "'default'",
+          "description": "bare skips the row skin and the check column."
+        }
+      ]
     },
     "DropdownMenuSeparator": {
       "kind": "component",
@@ -36245,7 +36979,7 @@
           "name": "height",
           "type": "number | 'fill'",
           "required": false,
-          "default": "DEFAULT_HEIGHT",
+          "default": "DEFAULT_PLOT_HEIGHT",
           "description": "Plot height in pixels, or 'fill' to take the height of the container (give the container a definite height)."
         },
         {
@@ -38211,6 +38945,204 @@
           "type": "string",
           "required": false,
           "description": "Extra class names."
+        }
+      ]
+    },
+    "LineChart": {
+      "kind": "component",
+      "source": "src/quant/line-chart.tsx",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name of the chart."
+        },
+        {
+          "name": "x",
+          "type": "XyAxis",
+          "required": true,
+          "description": "X axis: labels, times, link group and the controlled point."
+        },
+        {
+          "name": "series",
+          "type": "readonly S[]",
+          "required": true,
+          "description": "Series in drawing order; null values are missing, not zero."
+        },
+        {
+          "name": "plot",
+          "type": "P",
+          "required": false,
+          "description": "Plot height, value format, tooltip mode, thresholds and mean line."
+        },
+        {
+          "name": "legend",
+          "type": "XyLegend",
+          "required": false,
+          "description": "Interactive legend; without it several series are listed statically."
+        },
+        {
+          "name": "status",
+          "type": "ChartStatusProps",
+          "required": false,
+          "description": "Loading, empty and error states."
+        },
+        {
+          "name": "view",
+          "type": "SeriesTableViewProps",
+          "required": true,
+          "description": "Table view (always present), export, full screen and source line."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class name on the root."
+        }
+      ]
+    },
+    "LineChartProps": {
+      "kind": "type",
+      "source": "src/quant/line-chart.tsx",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name of the chart."
+        },
+        {
+          "name": "x",
+          "type": "XyAxis",
+          "required": true,
+          "description": "X axis: labels, times, link group and the controlled point."
+        },
+        {
+          "name": "series",
+          "type": "readonly S[]",
+          "required": true,
+          "description": "Series in drawing order; null values are missing, not zero."
+        },
+        {
+          "name": "plot",
+          "type": "P",
+          "required": false,
+          "description": "Plot height, value format, tooltip mode, thresholds and mean line."
+        },
+        {
+          "name": "legend",
+          "type": "XyLegend",
+          "required": false,
+          "description": "Interactive legend; without it several series are listed statically."
+        },
+        {
+          "name": "status",
+          "type": "ChartStatusProps",
+          "required": false,
+          "description": "Loading, empty and error states."
+        },
+        {
+          "name": "view",
+          "type": "SeriesTableViewProps",
+          "required": true,
+          "description": "Table view (always present), export, full screen and source line."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class name on the root."
+        }
+      ]
+    },
+    "LinePlotOptions": {
+      "kind": "type",
+      "source": "src/quant/xy-chart.tsx",
+      "props": [
+        {
+          "name": "height",
+          "type": "number | 'fill'",
+          "required": false,
+          "description": "Plot height in pixels (default 160), or 'fill' to take the height of the container and drop parts as it gets short."
+        },
+        {
+          "name": "format",
+          "type": "(value: number) => string",
+          "required": false,
+          "description": "How values are written; a series' own format wins in the tooltip."
+        },
+        {
+          "name": "tooltip",
+          "type": "TooltipMode",
+          "required": false,
+          "description": "shared (default) lists every series at the point; nearest only the one closest to the pointer."
+        },
+        {
+          "name": "thresholds",
+          "type": "readonly ChartThresholdSpec[]",
+          "required": false,
+          "description": "Point and range thresholds from the chart contract, such as a target; values are in the unit of the left axis."
+        },
+        {
+          "name": "average",
+          "type": "string",
+          "required": false,
+          "description": "Name of a mean line across the first visible series, on that series' own axis, such as \"Mean\"; omit for no line."
+        },
+        {
+          "name": "gaps",
+          "type": "GapMode",
+          "required": false,
+          "description": "How missing values (null) are drawn: 'break' (default), 'connect' or { maxGap: n }."
+        }
+      ]
+    },
+    "LineSeries": {
+      "kind": "type",
+      "source": "src/quant/xy-model.ts",
+      "props": [
+        {
+          "name": "key",
+          "type": "string",
+          "required": true,
+          "description": "Stable key."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Line name in the legend and tooltip."
+        },
+        {
+          "name": "values",
+          "type": "readonly (number | null)[]",
+          "required": true,
+          "description": "One value per point; null where the value is missing (the line breaks there)."
+        },
+        {
+          "name": "color",
+          "type": "string",
+          "required": false,
+          "description": "CSS color; defaults to the series palette in order."
+        },
+        {
+          "name": "format",
+          "type": "(value: number) => string",
+          "required": false,
+          "description": "How this line's values are written in the tooltip; defaults to the chart's format."
+        },
+        {
+          "name": "unit",
+          "type": "string",
+          "required": false,
+          "description": "Unit of the values (with scale 'shared'): the first unit goes on the left axis, the second on the right axis, lines of a third unit are not drawn and warned about in development."
+        },
+        {
+          "name": "variant",
+          "type": "'solid' | 'dashed' | 'area'",
+          "required": false,
+          "description": "solid (default), dashed (a target or a previous period) or area (dot texture down to zero, or to the bottom when zero is off the axis)."
         }
       ]
     },
@@ -41892,6 +42824,215 @@
     "MeasuredSkeletonProps": {
       "kind": "type",
       "source": "src/katana/measured-skeleton.tsx",
+      "props": []
+    },
+    "Mention": {
+      "kind": "type",
+      "source": "@ui-sdk/core/dist/foundation/text/text-editor.d.ts",
+      "props": []
+    },
+    "MentionInput": {
+      "kind": "component",
+      "source": "src/patterns/mention-input.tsx",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name of the field."
+        },
+        {
+          "name": "value",
+          "type": "TokenInputValue",
+          "required": false,
+          "description": "Text and mentions in order (controlled)."
+        },
+        {
+          "name": "defaultValue",
+          "type": "TokenInputValue",
+          "required": false,
+          "description": "Starting text and mentions (uncontrolled)."
+        },
+        {
+          "name": "onValueChange",
+          "type": "(value: TokenInputValue) => void",
+          "required": false,
+          "description": "Called with the new value after typing, inserting or deleting."
+        },
+        {
+          "name": "onSubmit",
+          "type": "(value: TokenInputValue) => void",
+          "required": false,
+          "description": "Called on Enter; Shift+Enter starts a line."
+        },
+        {
+          "name": "sources",
+          "type": "readonly MentionSource[]",
+          "required": true,
+          "description": "What can be mentioned, by kind."
+        },
+        {
+          "name": "labels",
+          "type": "MentionInputLabels",
+          "required": true,
+          "description": "Texts: count (required), loading and empty."
+        },
+        {
+          "name": "variant",
+          "type": "'field' | 'bare'",
+          "required": false,
+          "default": "'field'",
+          "description": "field draws the input box; bare leaves the box to the container, such as AiPromptInput."
+        }
+      ]
+    },
+    "MentionInputLabels": {
+      "kind": "type",
+      "source": "src/patterns/mention-input.tsx",
+      "props": [
+        {
+          "name": "count",
+          "type": "(count: number) => string",
+          "required": true,
+          "description": "Announced as the list narrows, such as \"3 matches, up and down to choose\"."
+        },
+        {
+          "name": "loading",
+          "type": "string",
+          "required": false,
+          "description": "Announced while a search function is running."
+        },
+        {
+          "name": "empty",
+          "type": "string",
+          "required": false,
+          "description": "Shown when nothing matches; without it the list closes instead."
+        }
+      ]
+    },
+    "MentionInputProps": {
+      "kind": "type",
+      "source": "src/patterns/mention-input.tsx",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name of the field."
+        },
+        {
+          "name": "value",
+          "type": "TokenInputValue",
+          "required": false,
+          "description": "Text and mentions in order (controlled)."
+        },
+        {
+          "name": "defaultValue",
+          "type": "TokenInputValue",
+          "required": false,
+          "description": "Starting text and mentions (uncontrolled)."
+        },
+        {
+          "name": "onValueChange",
+          "type": "(value: TokenInputValue) => void",
+          "required": false,
+          "description": "Called with the new value after typing, inserting or deleting."
+        },
+        {
+          "name": "onSubmit",
+          "type": "(value: TokenInputValue) => void",
+          "required": false,
+          "description": "Called on Enter; Shift+Enter starts a line."
+        },
+        {
+          "name": "sources",
+          "type": "readonly MentionSource[]",
+          "required": true,
+          "description": "What can be mentioned, by kind."
+        },
+        {
+          "name": "labels",
+          "type": "MentionInputLabels",
+          "required": true,
+          "description": "Texts: count (required), loading and empty."
+        },
+        {
+          "name": "variant",
+          "type": "'field' | 'bare'",
+          "required": false,
+          "description": "field draws the input box; bare leaves the box to the container, such as AiPromptInput."
+        }
+      ]
+    },
+    "MentionItem": {
+      "kind": "type",
+      "source": "src/patterns/mention-input-model.ts",
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "description": "What the mention stands for, such as a symbol code or a strategy id."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "The text shown in the list and in the field."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "Secondary text at the right end of the row; also searched."
+        },
+        {
+          "name": "prefix",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Decorative node before the label."
+        },
+        {
+          "name": "keywords",
+          "type": "readonly string[]",
+          "required": false,
+          "description": "Extra words that match without showing, such as pinyin."
+        }
+      ]
+    },
+    "MentionSource": {
+      "kind": "type",
+      "source": "src/patterns/mention-input-model.ts",
+      "props": [
+        {
+          "name": "type",
+          "type": "string",
+          "required": true,
+          "description": "Kind of mention, such as symbol or strategy."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Name of the kind; heads the group and is read with each mention."
+        },
+        {
+          "name": "trigger",
+          "type": "string",
+          "required": false,
+          "description": "Character that opens the list; @ by default."
+        },
+        {
+          "name": "items",
+          "type": "readonly MentionItem[] | ((query: string, options: { signal: AbortSignal }) => Promise<readonly MentionItem[]>)",
+          "required": true,
+          "description": "The candidates, or a search function for long lists (its results are shown as they come)."
+        }
+      ]
+    },
+    "MentionValue": {
+      "kind": "type",
+      "source": "@ui-sdk/core/dist/components/token-input/token-input-model.d.ts",
       "props": []
     },
     "MenuCheckColumn": {
@@ -63521,6 +64662,11 @@
       "source": "src/cn/sentiment-levels.ts",
       "props": []
     },
+    "STATUS_DOT_MARKS": {
+      "kind": "value",
+      "source": "src/katana/status-dot.tsx",
+      "props": []
+    },
     "SavedView": {
       "kind": "type",
       "source": "src/lib/use-saved-views.ts",
@@ -64925,6 +66071,116 @@
       "kind": "type",
       "source": "src/motion/transition/sdf-blob-transition.tsx",
       "props": []
+    },
+    "SearchField": {
+      "kind": "component",
+      "source": "src/primitives/search-field.tsx",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name of the field; also the placeholder unless one is given."
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": false,
+          "description": "The query (controlled)."
+        },
+        {
+          "name": "defaultValue",
+          "type": "string",
+          "required": false,
+          "default": "''",
+          "description": "Starting query (uncontrolled)."
+        },
+        {
+          "name": "onValueChange",
+          "type": "(value: string) => void",
+          "required": false,
+          "description": "Called with the new query while typing and when it is cleared."
+        },
+        {
+          "name": "labels",
+          "type": "SearchFieldLabels",
+          "required": false,
+          "description": "Texts: clear."
+        },
+        {
+          "name": "size",
+          "type": "'sm' | 'md'",
+          "required": false,
+          "default": "'md'",
+          "description": "Height: md is 30px (the default), sm is 26px."
+        },
+        {
+          "name": "trailing",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Content before the clear button, such as a match count."
+        }
+      ]
+    },
+    "SearchFieldLabels": {
+      "kind": "type",
+      "source": "src/primitives/search-field.tsx",
+      "props": [
+        {
+          "name": "clear",
+          "type": "string",
+          "required": false,
+          "description": "Accessible name of the clear button; without it no button is drawn."
+        }
+      ]
+    },
+    "SearchFieldProps": {
+      "kind": "type",
+      "source": "src/primitives/search-field.tsx",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name of the field; also the placeholder unless one is given."
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": false,
+          "description": "The query (controlled)."
+        },
+        {
+          "name": "defaultValue",
+          "type": "string",
+          "required": false,
+          "description": "Starting query (uncontrolled)."
+        },
+        {
+          "name": "onValueChange",
+          "type": "(value: string) => void",
+          "required": false,
+          "description": "Called with the new query while typing and when it is cleared."
+        },
+        {
+          "name": "labels",
+          "type": "SearchFieldLabels",
+          "required": false,
+          "description": "Texts: clear."
+        },
+        {
+          "name": "size",
+          "type": "'sm' | 'md'",
+          "required": false,
+          "description": "Height: md is 30px (the default), sm is 26px."
+        },
+        {
+          "name": "trailing",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Content before the clear button, such as a match count."
+        }
+      ]
     },
     "SeasonalChart": {
       "kind": "component",
@@ -71285,6 +72541,134 @@
           "description": ""
         }
       ]
+    },
+    "StatusDot": {
+      "kind": "component",
+      "source": "src/katana/status-dot.tsx",
+      "props": [
+        {
+          "name": "status",
+          "type": "StatusDotStatus",
+          "required": true,
+          "description": "Preset that sets the color and the shape together."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Text of the status (required; the package ships no text)."
+        },
+        {
+          "name": "variant",
+          "type": "'text' | 'mark'",
+          "required": false,
+          "default": "'text'",
+          "description": "text (default) writes the label beside the mark; mark draws only the mark and keeps the label for screen readers."
+        },
+        {
+          "name": "size",
+          "type": "'sm' | 'md' | 'lg'",
+          "required": false,
+          "default": "'md'",
+          "description": "Mark size: sm 8px, md 10px (default), lg 12px."
+        },
+        {
+          "name": "mark",
+          "type": "StatusDotMark",
+          "required": false,
+          "default": "STATUS_DOT_MARKS[status]",
+          "description": "Color and shape for a status outside the presets; overrides the preset."
+        },
+        {
+          "name": "live",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Breathe a slow halo while the status is live; use it on one mark, not on every row."
+        },
+        {
+          "name": "reserve",
+          "type": "readonly string[]",
+          "required": false,
+          "description": "Other labels this mark can show; the widest one holds the room so a change moves nothing beside it."
+        }
+      ]
+    },
+    "StatusDotMark": {
+      "kind": "type",
+      "source": "src/katana/status-dot.tsx",
+      "props": [
+        {
+          "name": "tone",
+          "type": "Severity | 'info'",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "shape",
+          "type": "StatusDotShape",
+          "required": true,
+          "description": ""
+        }
+      ]
+    },
+    "StatusDotProps": {
+      "kind": "type",
+      "source": "src/katana/status-dot.tsx",
+      "props": [
+        {
+          "name": "status",
+          "type": "StatusDotStatus",
+          "required": true,
+          "description": "Preset that sets the color and the shape together."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Text of the status (required; the package ships no text)."
+        },
+        {
+          "name": "variant",
+          "type": "'text' | 'mark'",
+          "required": false,
+          "description": "text (default) writes the label beside the mark; mark draws only the mark and keeps the label for screen readers."
+        },
+        {
+          "name": "size",
+          "type": "'sm' | 'md' | 'lg'",
+          "required": false,
+          "description": "Mark size: sm 8px, md 10px (default), lg 12px."
+        },
+        {
+          "name": "mark",
+          "type": "StatusDotMark",
+          "required": false,
+          "description": "Color and shape for a status outside the presets; overrides the preset."
+        },
+        {
+          "name": "live",
+          "type": "boolean",
+          "required": false,
+          "description": "Breathe a slow halo while the status is live; use it on one mark, not on every row."
+        },
+        {
+          "name": "reserve",
+          "type": "readonly string[]",
+          "required": false,
+          "description": "Other labels this mark can show; the widest one holds the room so a change moves nothing beside it."
+        }
+      ]
+    },
+    "StatusDotShape": {
+      "kind": "type",
+      "source": "src/katana/status-dot.tsx",
+      "props": []
+    },
+    "StatusDotStatus": {
+      "kind": "type",
+      "source": "src/katana/status-dot.tsx",
+      "props": []
     },
     "StatusIcon": {
       "kind": "component",
@@ -79178,6 +80562,158 @@
         }
       ]
     },
+    "TimePicker": {
+      "kind": "component",
+      "source": "src/patterns/time-picker.tsx",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name of the field."
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": false,
+          "description": "The time as HH:mm, or an empty string while incomplete (controlled)."
+        },
+        {
+          "name": "defaultValue",
+          "type": "string",
+          "required": false,
+          "default": "''",
+          "description": "Starting time (uncontrolled)."
+        },
+        {
+          "name": "onValueChange",
+          "type": "(value: string) => void",
+          "required": false,
+          "description": "Called with the new time, or an empty string when a segment is cleared."
+        },
+        {
+          "name": "range",
+          "type": "TimeRange",
+          "required": false,
+          "description": "Bounds and spacing of the listed times; typed times outside the bounds are marked invalid."
+        },
+        {
+          "name": "size",
+          "type": "'sm' | 'md'",
+          "required": false,
+          "default": "'md'",
+          "description": "Height: md is 30px (the default), sm is 26px."
+        },
+        {
+          "name": "labels",
+          "type": "TimePickerLabels",
+          "required": true,
+          "description": "Texts: pick and list (required)."
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "required": true,
+          "description": "Locale for the segments: zh-CN or en-CA."
+        }
+      ]
+    },
+    "TimePickerLabels": {
+      "kind": "type",
+      "source": "src/patterns/time-picker.tsx",
+      "props": [
+        {
+          "name": "pick",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name of the clock button."
+        },
+        {
+          "name": "list",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name of the list of times."
+        }
+      ]
+    },
+    "TimePickerProps": {
+      "kind": "type",
+      "source": "src/patterns/time-picker.tsx",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name of the field."
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": false,
+          "description": "The time as HH:mm, or an empty string while incomplete (controlled)."
+        },
+        {
+          "name": "defaultValue",
+          "type": "string",
+          "required": false,
+          "description": "Starting time (uncontrolled)."
+        },
+        {
+          "name": "onValueChange",
+          "type": "(value: string) => void",
+          "required": false,
+          "description": "Called with the new time, or an empty string when a segment is cleared."
+        },
+        {
+          "name": "range",
+          "type": "TimeRange",
+          "required": false,
+          "description": "Bounds and spacing of the listed times; typed times outside the bounds are marked invalid."
+        },
+        {
+          "name": "size",
+          "type": "'sm' | 'md'",
+          "required": false,
+          "description": "Height: md is 30px (the default), sm is 26px."
+        },
+        {
+          "name": "labels",
+          "type": "TimePickerLabels",
+          "required": true,
+          "description": "Texts: pick and list (required)."
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "required": true,
+          "description": "Locale for the segments: zh-CN or en-CA."
+        }
+      ]
+    },
+    "TimeRange": {
+      "kind": "type",
+      "source": "src/patterns/time-picker-model.ts",
+      "props": [
+        {
+          "name": "min",
+          "type": "string",
+          "required": false,
+          "description": "Earliest time, HH:mm."
+        },
+        {
+          "name": "max",
+          "type": "string",
+          "required": false,
+          "description": "Latest time, HH:mm; earlier than min means the range runs past midnight."
+        },
+        {
+          "name": "step",
+          "type": "number",
+          "required": false,
+          "description": "Minutes between the listed times; 15 by default."
+        }
+      ]
+    },
     "TimelineEvent": {
       "kind": "type",
       "source": "src/blocks/event-timeline/event-timeline-model.ts",
@@ -83341,6 +84877,267 @@
           "type": "(index: number | null) => void",
           "required": false,
           "description": ""
+        },
+        {
+          "name": "page",
+          "type": "number",
+          "required": false,
+          "description": "给了就多认 ↑↓ 与 PageUp / PageDown，一页走这么多格；不给时这几个键照旧留给页面滚动。"
+        }
+      ]
+    },
+    "UserMenu": {
+      "kind": "component",
+      "source": "src/patterns/user-menu.tsx",
+      "props": [
+        {
+          "name": "user",
+          "type": "UserMenuUser",
+          "required": true,
+          "description": "Who is signed in."
+        },
+        {
+          "name": "items",
+          "type": "readonly UserMenuItem[]",
+          "required": false,
+          "default": "[]",
+          "description": "Account destinations; keep it to three or four."
+        },
+        {
+          "name": "switches",
+          "type": "readonly UserMenuSwitch[]",
+          "required": false,
+          "default": "[]",
+          "description": "Inline switches, such as theme and presence."
+        },
+        {
+          "name": "signOut",
+          "type": "UserMenuSignOut",
+          "required": false,
+          "description": "The sign-out row; leave it out to hide the row."
+        },
+        {
+          "name": "labels",
+          "type": "{ trigger: string; menu: string }",
+          "required": true,
+          "description": "Accessible names: trigger (include the name and the presence) and menu."
+        },
+        {
+          "name": "variant",
+          "type": "'avatar' | 'name'",
+          "required": false,
+          "default": "'avatar'",
+          "description": "avatar (default) shows only the photo; name adds the name and a chevron."
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "required": false,
+          "description": "Whether the menu is open (controlled)."
+        },
+        {
+          "name": "onOpenChange",
+          "type": "(open: boolean) => void",
+          "required": false,
+          "description": "Called when the menu opens or closes."
+        }
+      ]
+    },
+    "UserMenuItem": {
+      "kind": "type",
+      "source": "src/patterns/user-menu.tsx",
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "description": "Stable key."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Text of the row."
+        },
+        {
+          "name": "icon",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Icon before the text."
+        },
+        {
+          "name": "shortcut",
+          "type": "string",
+          "required": false,
+          "description": "Shortcut hint at the end of the row; the package does not bind it."
+        },
+        {
+          "name": "onSelect",
+          "type": "() => void",
+          "required": true,
+          "description": "Called when the row is chosen; the menu closes."
+        }
+      ]
+    },
+    "UserMenuProps": {
+      "kind": "type",
+      "source": "src/patterns/user-menu.tsx",
+      "props": [
+        {
+          "name": "user",
+          "type": "UserMenuUser",
+          "required": true,
+          "description": "Who is signed in."
+        },
+        {
+          "name": "items",
+          "type": "readonly UserMenuItem[]",
+          "required": false,
+          "description": "Account destinations; keep it to three or four."
+        },
+        {
+          "name": "switches",
+          "type": "readonly UserMenuSwitch[]",
+          "required": false,
+          "description": "Inline switches, such as theme and presence."
+        },
+        {
+          "name": "signOut",
+          "type": "UserMenuSignOut",
+          "required": false,
+          "description": "The sign-out row; leave it out to hide the row."
+        },
+        {
+          "name": "labels",
+          "type": "{ trigger: string; menu: string }",
+          "required": true,
+          "description": "Accessible names: trigger (include the name and the presence) and menu."
+        },
+        {
+          "name": "variant",
+          "type": "'avatar' | 'name'",
+          "required": false,
+          "description": "avatar (default) shows only the photo; name adds the name and a chevron."
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "required": false,
+          "description": "Whether the menu is open (controlled)."
+        },
+        {
+          "name": "onOpenChange",
+          "type": "(open: boolean) => void",
+          "required": false,
+          "description": "Called when the menu opens or closes."
+        }
+      ]
+    },
+    "UserMenuSignOut": {
+      "kind": "type",
+      "source": "src/patterns/user-menu.tsx",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Text of the row."
+        },
+        {
+          "name": "pendingLabel",
+          "type": "string",
+          "required": false,
+          "description": "Text while the returned promise is running, shown with the spinner after 300ms."
+        },
+        {
+          "name": "shortcut",
+          "type": "string",
+          "required": false,
+          "description": "Shortcut hint."
+        },
+        {
+          "name": "onSelect",
+          "type": "() => void | Promise<unknown>",
+          "required": true,
+          "description": "Return a promise to keep the menu open with progress until it settles; report a failure yourself."
+        }
+      ]
+    },
+    "UserMenuSwitch": {
+      "kind": "type",
+      "source": "src/patterns/user-menu.tsx",
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "description": "Stable key."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Name of the switch, written on the left."
+        },
+        {
+          "name": "icon",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Icon before the name."
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "description": "The chosen option."
+        },
+        {
+          "name": "options",
+          "type": "readonly { value: string; label: string; icon: ReactNode }[]",
+          "required": true,
+          "description": "Two to four options, each drawn as its icon; label is its accessible name and tooltip."
+        },
+        {
+          "name": "onValueChange",
+          "type": "(value: string) => void",
+          "required": true,
+          "description": "Called with the newly chosen value."
+        }
+      ]
+    },
+    "UserMenuUser": {
+      "kind": "type",
+      "source": "src/patterns/user-menu.tsx",
+      "props": [
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "Display name; its first character stands in for a missing photo."
+        },
+        {
+          "name": "detail",
+          "type": "string",
+          "required": false,
+          "description": "Second line: an email, an account number, a broker."
+        },
+        {
+          "name": "badge",
+          "type": "string",
+          "required": false,
+          "description": "Small tag after the name, such as a plan or \"paper\"."
+        },
+        {
+          "name": "avatarSrc",
+          "type": "string",
+          "required": false,
+          "description": "Photo URL."
+        },
+        {
+          "name": "status",
+          "type": "AvatarStatusValue",
+          "required": false,
+          "description": "Presence dot on the photo; say it in labels.trigger too."
         }
       ]
     },
@@ -86185,6 +87982,174 @@
           "type": "string",
           "required": false,
           "description": ""
+        }
+      ]
+    },
+    "XyAxis": {
+      "kind": "type",
+      "source": "src/quant/xy-chart.tsx",
+      "props": [
+        {
+          "name": "labels",
+          "type": "readonly string[]",
+          "required": true,
+          "description": "One short label per point; as many as fit are written, counted back from the latest."
+        },
+        {
+          "name": "titles",
+          "type": "readonly string[]",
+          "required": false,
+          "description": "Longer names for the tooltip and screen readers; falls back to labels."
+        },
+        {
+          "name": "times",
+          "type": "readonly number[]",
+          "required": false,
+          "description": "One time (ms) per point, ascending; needed for linkGroup."
+        },
+        {
+          "name": "linkGroup",
+          "type": "string | null",
+          "required": false,
+          "description": "Charts in the same link group share the crosshair time."
+        },
+        {
+          "name": "index",
+          "type": "number | null",
+          "required": false,
+          "description": "Controlled point index; null when nothing is marked."
+        },
+        {
+          "name": "onIndexChange",
+          "type": "(index: number | null) => void",
+          "required": false,
+          "description": "Called when the marked point changes (pointer, keys, Esc)."
+        }
+      ]
+    },
+    "XyChartProps": {
+      "kind": "type",
+      "source": "src/quant/xy-chart.tsx",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name of the chart."
+        },
+        {
+          "name": "x",
+          "type": "XyAxis",
+          "required": true,
+          "description": "X axis: labels, times, link group and the controlled point."
+        },
+        {
+          "name": "series",
+          "type": "readonly S[]",
+          "required": true,
+          "description": "Series in drawing order; null values are missing, not zero."
+        },
+        {
+          "name": "plot",
+          "type": "P",
+          "required": false,
+          "description": "Plot height, value format, tooltip mode, thresholds and mean line."
+        },
+        {
+          "name": "legend",
+          "type": "XyLegend",
+          "required": false,
+          "description": "Interactive legend; without it several series are listed statically."
+        },
+        {
+          "name": "status",
+          "type": "ChartStatusProps",
+          "required": false,
+          "description": "Loading, empty and error states."
+        },
+        {
+          "name": "view",
+          "type": "SeriesTableViewProps",
+          "required": true,
+          "description": "Table view (always present), export, full screen and source line."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class name on the root."
+        }
+      ]
+    },
+    "XyLegend": {
+      "kind": "type",
+      "source": "src/quant/xy-chart.tsx",
+      "props": [
+        {
+          "name": "labels",
+          "type": "ChartLegendLabels",
+          "required": true,
+          "description": "Texts, written by the caller."
+        },
+        {
+          "name": "position",
+          "type": "ChartLegendPosition",
+          "required": false,
+          "description": "auto (default) puts it on the right when wide enough and below when narrow."
+        },
+        {
+          "name": "hidden",
+          "type": "readonly string[]",
+          "required": false,
+          "description": "Controlled hidden series keys."
+        },
+        {
+          "name": "defaultHidden",
+          "type": "readonly string[]",
+          "required": false,
+          "description": "Series hidden at first (uncontrolled)."
+        },
+        {
+          "name": "onHiddenChange",
+          "type": "(hidden: string[]) => void",
+          "required": false,
+          "description": "Called with the new hidden keys; at least one series always stays."
+        }
+      ]
+    },
+    "XyPlotOptions": {
+      "kind": "type",
+      "source": "src/quant/xy-chart.tsx",
+      "props": [
+        {
+          "name": "height",
+          "type": "number | 'fill'",
+          "required": false,
+          "description": "Plot height in pixels (default 160), or 'fill' to take the height of the container and drop parts as it gets short."
+        },
+        {
+          "name": "format",
+          "type": "(value: number) => string",
+          "required": false,
+          "description": "How values are written; a series' own format wins in the tooltip."
+        },
+        {
+          "name": "tooltip",
+          "type": "TooltipMode",
+          "required": false,
+          "description": "shared (default) lists every series at the point; nearest only the one closest to the pointer."
+        },
+        {
+          "name": "thresholds",
+          "type": "readonly ChartThresholdSpec[]",
+          "required": false,
+          "description": "Point and range thresholds from the chart contract, such as a target; values are in the unit of the left axis."
+        },
+        {
+          "name": "average",
+          "type": "string",
+          "required": false,
+          "description": "Name of a mean line across the first visible series, on that series' own axis, such as \"Mean\"; omit for no line."
         }
       ]
     },
@@ -89038,6 +91003,16 @@
       "source": "src/lib/text-measure.ts",
       "props": []
     },
+    "mentionsFromText": {
+      "kind": "function",
+      "source": "@ui-sdk/core/dist/components/token-input/token-input-model.d.ts",
+      "props": []
+    },
+    "mentionsToText": {
+      "kind": "function",
+      "source": "@ui-sdk/core/dist/components/token-input/token-input-model.d.ts",
+      "props": []
+    },
     "menuContainerClass": {
       "kind": "value",
       "source": "src/primitives/menu-parts.tsx",
@@ -91787,6 +93762,12 @@
           "type": "(index: number | null) => void",
           "required": false,
           "description": ""
+        },
+        {
+          "name": "page",
+          "type": "number",
+          "required": false,
+          "description": "给了就多认 ↑↓ 与 PageUp / PageDown，一页走这么多格；不给时这几个键照旧留给页面滚动。"
         }
       ]
     },

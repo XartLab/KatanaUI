@@ -467,7 +467,41 @@ export {
   type TagComboboxOption,
   type TagComboboxProps,
 } from './patterns/tag-combobox.tsx'
+// #545 从 Arc（MIT）搬来：复制按钮、状态点、用户菜单（可排序列表是 DragRipple 的抓手，labels.handle）。
+export { CopyButton, type CopyButtonLabels, type CopyButtonProps } from './katana/copy-button.tsx'
+export {
+  STATUS_DOT_MARKS,
+  StatusDot,
+  type StatusDotMark,
+  type StatusDotProps,
+  type StatusDotShape,
+  type StatusDotStatus,
+} from './katana/status-dot.tsx'
+export {
+  UserMenu,
+  type UserMenuItem,
+  type UserMenuProps,
+  type UserMenuSignOut,
+  type UserMenuSwitch,
+  type UserMenuUser,
+} from './patterns/user-menu.tsx'
 export { InlineEdit, type InlineEditLabels, type InlineEditProps } from './patterns/inline-edit.tsx'
+export { SearchField, type SearchFieldLabels, type SearchFieldProps } from './primitives/search-field.tsx'
+export { TimePicker, type TimePickerLabels, type TimePickerProps } from './patterns/time-picker.tsx'
+export type { TimeRange } from './patterns/time-picker-model.ts'
+export { ColorPicker, type ColorPickerLabels, type ColorPickerProps } from './patterns/color-picker.tsx'
+export type { ContrastGrade } from './patterns/color-picker-model.ts'
+export {
+  MentionInput,
+  mentionsFromText,
+  mentionsToText,
+  type Mention,
+  type MentionInputLabels,
+  type MentionInputProps,
+  type MentionItem,
+  type MentionSource,
+  type MentionValue,
+} from './patterns/mention-input.tsx'
 export { NotificationBell, type NotificationBellProps } from './katana/notification-bell.tsx'
 export { StatusIcon, type StatusIconStatus, type StatusIconTone } from './katana/status-icon.tsx'
 export { AiStatus, type AiStatusProps, type AiStatusState, type AiStatusValue } from './katana/ai-status.tsx'
@@ -845,6 +879,7 @@ export {
   type AiPromptAttachment,
   type AiPromptInputLabels,
   type AiPromptInputProps,
+  type AiPromptMentions,
 } from './ai/ai-prompt-input.tsx'
 export { AiSuggestions, type AiSuggestion, type AiSuggestionsProps } from './ai/ai-suggestions.tsx'
 export { AiArtifact, type AiArtifactLabels, type AiArtifactPane, type AiArtifactProps } from './ai/ai-artifact.tsx'

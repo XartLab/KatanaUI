@@ -8,6 +8,7 @@ import { FX2A_PAGES } from './fx2a-pages.ts'
 import { FX2B_PAGES } from './fx2b-pages.ts'
 import { FX3A_PAGES } from './fx3a-pages.ts'
 import { FX3B_PAGES } from './fx3b-pages.ts'
+import { ARC_TOOLS_PAGES } from './arc-tools-pages.ts'
 
 export type GroupId =
   | 'forms'
@@ -2685,6 +2686,120 @@ export const PAGES: readonly DocPage[] = [
       ['Backspace', '输入框空着：第一次选中最后一个标签，第二次删掉它'],
       ['← →', '在标签间移选中；→ 过了最后一个回到输入框'],
       ['Delete', '删除选中的标签'],
+    ],
+  },
+  {
+    id: 'search-field',
+    group: 'forms',
+    cardHeight: 120,
+    title: 'SearchField 搜索框',
+    summary:
+      '统一的搜索框：放大镜在前，清除钮在后且位置常驻，Esc 先清空再放行。外框就是 InputGroup，高 30 或 26。改自 Arc 免费仓库的 search-field。',
+    exports: ['SearchField'],
+    propParts: [
+      {
+        part: 'SearchField',
+        note: 'value 受控或 defaultValue 非受控；labels.clear 不传就不画清除钮；trailing 放条数。其余 input 属性（placeholder、disabled、onKeyDown、ref）透传给输入框，className 在外框上。',
+      },
+    ],
+    states: ['空：占位写 label，清除钮透明但占着位。', '有字：清除钮淡入。', '禁用、只读：清除钮点不动。'],
+    donts: ['不要再手拼放大镜加 Input type=search：用这一件。', '不要把提交按钮放进来：过滤是边打边生效的。'],
+    composition: 'SearchField\n  InputGroup\n    svg（放大镜）\n    input type=search\n    trailing · button（清除）',
+    keys: [['Esc', '有字时清空；空着时交给外层（关弹层）']],
+  },
+  {
+    id: 'time-picker',
+    group: 'forms',
+    cardHeight: 120,
+    title: 'TimePicker 时刻选择',
+    summary:
+      '只选时分：逐段打字的框加一个时钟钮，点开是按步长列出的时刻，当前值居中。范围可跨零点（夜盘）。框与 DateTimeInput 的时间段是同一套，列表是 ListBox。行为改自 Arc 免费仓库的 time-picker。',
+    exports: ['TimePicker'],
+    propParts: [
+      {
+        part: 'TimePicker',
+        note: '值是 HH:mm 字符串，空串是没填完；range 是 { min, max, step }，max 早于 min 就是跨零点；locale 传 zh-CN 或 en-CA。其余 span 属性透传到根上。',
+      },
+    ],
+    states: ['没填：两段显示占位。', '范围外：框边变危险色，值照样回调。', '列表打开：当前值那一格选中并居中。'],
+    donts: ['不要拿它选时长：那是 DurationPicker。', '不要省掉时区说明：件里不写时区。'],
+    composition: 'TimePicker\n  TimeInput（时 分）\n  Popover\n    button（时钟）\n    ListBox（时刻）',
+    keys: [
+      ['0–9 / ↑ ↓', '在框里：当前段打字、加减'],
+      ['Alt + ↓', '在框里：打开列表'],
+      ['↑ ↓', '在列表里：上一格、下一格，首尾相接'],
+      ['Home / End', '在列表里：第一格、最后一格'],
+      ['Enter / Space', '选中并收起'],
+      ['Esc', '收起，不改值'],
+    ],
+  },
+  {
+    id: 'color-picker',
+    group: 'forms',
+    cardHeight: 120,
+    title: 'ColorPicker 取色',
+    summary:
+      '色块按钮点开一个面板：饱和度 × 明度面、色相与不透明度滑条、能认任何 CSS 颜色的输入框（Hex、RGB、HSL、OKLCH 轮换）、吸管、与图表底色的对比度、可存可拖的颜色。改自 Arc 免费仓库的 color-picker，行为底座是 UI SDK 的 ColorPicker。',
+    exports: ['ColorPicker'],
+    propParts: [
+      {
+        part: 'ColorPicker',
+        note: 'value 认任何 CSS 颜色，onValueChange 一律给小写 hex；background 与 labels.contrast 都给了才画对比度；onSwatchesChange 给了才能存、删、挪颜色。其余 button 属性（disabled、className、children）透传给触发按钮。',
+      },
+    ],
+    states: [
+      '按钮：色块加 hex；children 换掉 hex。',
+      '半透明：色块与滑条下面垫棋盘格，hex 写 8 位。',
+      '输入读不懂：回车或离开时退回原值。',
+      '当前颜色在存色里：那一格画选中圈。',
+    ],
+    donts: ['不要用它选涨跌色：那是主题的配色开关。', '不要拿回调里的 hex 拼透明度：8 位的后两位就是。'],
+    composition:
+      'ColorPicker\n  Popover\n    button（色块 + hex）\n    div（取色面 role=slider）\n    div（色相）· div（不透明度）\n    button（写法）· input · button（吸管）\n    p（对比度）\n    button（存色）· div role=listbox（颜色）',
+    keys: [
+      ['方向键', '把手走一步；Shift 十步'],
+      ['PageUp / PageDown', '走一成'],
+      ['Home / End', '到头'],
+      ['Enter', '输入框里：收下打的颜色'],
+      ['Esc', '输入框里有没收下的字：先退回；否则关面板'],
+      ['← →', '存色里：换一格'],
+      ['Alt + ← →', '存色里：把这一格往前、往后挪'],
+      ['Delete / Backspace', '存色里：删掉这一格'],
+    ],
+  },
+  {
+    id: 'mention-input',
+    group: 'forms',
+    cardHeight: 140,
+    title: 'MentionInput @ 提及',
+    summary:
+      '多行输入框，打 @ 在光标处开候选（品种、策略各成一组），选中后成为一整块带 id 的提及。AiPromptInput 传 mentions 就用它。行为照 Arc 免费仓库的 mention-input，底座是 UI SDK 的 TokenInput 与 TriggerMenu。',
+    exports: ['MentionInput', 'mentionsToText', 'mentionsFromText'],
+    propParts: [
+      {
+        part: 'MentionInput',
+        note: 'sources 是 { type, label, trigger?, items }，type 只用英文字母、数字、_ 与 -，items 给数组或查询函数；值是文字与提及交替的数组。onSubmit 给了，Enter 就是提交。其余 div 属性透传到根上。',
+      },
+      { part: 'mentionsToText', note: '值写成一段字，提及写成 [@名字](类别:id)。' },
+      { part: 'mentionsFromText', note: '上面那段字读回成值。' },
+    ],
+    states: [
+      '空：显示 placeholder。',
+      '候选打开：第一行高亮，命中的字加粗；没有匹配时写 labels.empty，不传就收起。',
+      '超过 8 行：框不再长高，里面滚。',
+      '禁用：整框半透明。',
+    ],
+    donts: ['不要把全市场几千个品种一次塞进数组：给查询函数。', '不要自己从文字里认名字：读值里的提及。'],
+    composition:
+      'MentionInput\n  div role=textbox（文字与提及）\n  div（候选弹层）\n    div role=listbox\n      div role=group（一类来源）\n        div role=option × n',
+    keys: [
+      ['@', '开候选；接着打字过滤（名字、代码、别名）'],
+      ['↑ ↓', '移动高亮，首尾相接'],
+      ['Enter / Tab', '插入高亮的那一个'],
+      ['Esc', '收起候选；Ctrl + Space 再打开'],
+      ['Backspace', '光标紧跟提及时：整块删掉'],
+      ['← →', '一下跨过整块提及'],
+      ['Enter', '候选关着：给了 onSubmit 就提交；Shift + Enter 换行'],
     ],
   },
   {
@@ -8700,6 +8815,102 @@ export const PAGES: readonly DocPage[] = [
     ],
   },
   {
+    id: 'line-chart',
+    group: 'quant',
+    cardHeight: 340,
+    title: 'LineChart 折线图',
+    summary:
+      '几条走势放一起比：实线、虚线（基准、目标）、点阵面三种画法，缺数断开。图例、提示窗、阈值、均值线、三种状态、变矮三档、十字线联动、表格视图照图表契约。绘图区跟 KpiChart 是同一份；功能与键位改自 Arc 的 line-chart（MIT）。',
+    exports: ['LineChart'],
+    propParts: [
+      {
+        part: 'LineChart',
+        note: '细项收在分组对象里：x（横轴字、时刻、联动、受控的点）、plot（高、写法、提示窗、阈值、均值、缺数）、legend、status、view。',
+      },
+    ],
+    states: [
+      '静止：每条线的最后一点有标记点。',
+      '扫读：十字线加提示窗，列这一点每条线的数；plot.tooltip="nearest" 只列离指针最近的一条。',
+      '缺数：线断开；两边都缺的单个点补圆点。',
+      '加载、空、出错盖在绘图区上，外框不变。',
+      'plot.height="fill"：外框 < 160px 不画图例与按钮，< 50px 只画线。',
+    ],
+    donts: ['不要把单位不同的线硬放一根轴：series.unit 最多两种，再多用 KpiChart 的 normalized。'],
+    composition:
+      'LineChart\n  静态图例 · ChartActions\n  绘图区（与 KpiChart 共用） · ChartLegend\n  表格视图（切换）\n  来源',
+    keys: [
+      ['← → / ↓ ↑', '上一点 / 下一点'],
+      ['Shift + 方向键', '一次三点'],
+      ['PageDown / PageUp', '往前 / 往后走六分之一'],
+      ['Home / End', '第一点 / 最后一点'],
+      ['Esc', '清掉扫读点'],
+    ],
+  },
+  {
+    id: 'bar-chart',
+    group: 'quant',
+    cardHeight: 560,
+    title: 'BarChart 柱状图',
+    summary:
+      '逐日比大小、盈亏分布、两三组并排。纵轴总从 0 起；柱可以按正负或逐根的色调用发散色。一万根也只画几条路径。图例、提示窗、均值线、三种状态、变矮三档、联动、表格视图照图表契约。功能与键位改自 Arc 的 bar-chart（MIT）。',
+    exports: ['BarChart'],
+    propParts: [
+      { part: 'BarChart', note: '分组对象同 LineChart；序列多一个 tones："sign" 按数的正负着色，数组逐根给。' },
+    ],
+    states: [
+      '静止：全部同色；给了 tones 用发散色（涨、跌、平）。',
+      '扫读：别的柱变淡，这一格保持原色，出提示窗。',
+      '0 与缺数都不画柱，提示窗里 0 写 0、缺数写「–」；非 0 的数至少画 1px。',
+      '加载、空、出错盖在绘图区上，外框不变。',
+      '变矮三档同 LineChart。',
+    ],
+    donts: ['不要用它画上千类没有次序的东西：排序后取前几名，其余进表。'],
+    composition:
+      'BarChart\n  静态图例 · ChartActions\n  绘图区（与 KpiChart 共用） · ChartLegend\n  表格视图（切换）\n  来源',
+    keys: [
+      ['← → / ↓ ↑', '上一根 / 下一根'],
+      ['Shift + 方向键', '一次三根'],
+      ['PageDown / PageUp', '往前 / 往后走七根'],
+      ['Home / End', '第一根 / 最后一根'],
+      ['Esc', '清掉扫读点'],
+    ],
+  },
+  {
+    id: 'donut-chart',
+    group: 'quant',
+    cardHeight: 320,
+    title: 'DonutChart 环形图',
+    summary:
+      '几份占一个整体：环、中心的合计、右边一行一份的图例（数与占比）。小份折进「其他」；隐去一份，环重新分。指到或用方向键走到一份，中心换成它的名字、数与占比；点一下选中。功能与键位改自 Arc 的 donut-chart（MIT）。',
+    exports: ['DonutChart'],
+    propParts: [
+      {
+        part: 'DonutChart',
+        note: '细项收在分组对象里：labels（文字与写法）、layout（大小、粗细、折叠）、selection（选中与隐去，可受控）、status、view。',
+      },
+    ],
+    states: [
+      '静止：中心写合计。',
+      '悬停或键盘走到一份：别的变淡，中心写这一份。',
+      '选中：这一份沿中线滑出 4px，再点一次或 Esc 取消。',
+      '隐去：这一份收成一点，合计与占比按剩下的重算；至少留一份。',
+      '中心的数按字宽缩字号（22 到 11px），再放不下出省略号。',
+      '内圆半径小于 44px 时中心只写数，不写名字与占比。',
+      '负数、0 与缺数不画；全都画不出来时盖空态。',
+      '图例左右还是上下照共用图例（容器 ≥ 560px 在右）；超过 7 项按 legend.other 折起，再长在自己框里滚；layout.size="fill" 时环跟外框高走，< 160px 只留环与中心。',
+    ],
+    donts: ['不要拿两个环并排比占比变化：用折线或并排柱。'],
+    composition:
+      'DonutChart\n  ChartActions\n  环（slider） · 中心读数 · 状态盖层\n  ChartLegend\n  表格视图（切换）\n  来源',
+    keys: [
+      ['→ / ↓', '下一份（顺时针，绕回）'],
+      ['← / ↑', '上一份'],
+      ['Home / End', '第一份 / 最后一份'],
+      ['Enter / 空格', '选中或取消'],
+      ['Esc', '清掉选中'],
+    ],
+  },
+  {
     id: 'param-scatter',
     group: 'quant',
     cardHeight: 800,
@@ -10090,7 +10301,8 @@ export const PAGES: readonly DocPage[] = [
       '附件：一排小标，可移除。',
     ],
     donts: ['别靠 placeholder 当读屏名：label 必传。', '不要在流式中禁用停止钮。'],
-    composition: 'AiPromptInput\n  ul（附件）\n  textarea\n  div（附件钮 + children + 计数 + 发送钮）',
+    composition:
+      'AiPromptInput\n  ul（附件）\n  textarea（给了 mentions 时是 MentionInput）\n  div（附件钮 + children + 计数 + 发送钮）',
     keys: [
       ['Enter', '发送（输入法选词中的回车不发送）'],
       ['Shift + Enter', '换行'],
@@ -11970,6 +12182,7 @@ export const PAGES: readonly DocPage[] = [
   ...FX2B_PAGES,
   ...FX3A_PAGES,
   ...FX3B_PAGES,
+  ...ARC_TOOLS_PAGES,
   {
     id: 'aurora-curtain',
     group: 'motion',

@@ -1,0 +1,18 @@
+/* SPDX-License-Identifier: MIT */
+/* LineChart 与 BarChart（#543）：外框、绘图区、轴用 kpi-chart.css 的 k-kpi-*，这里只有多出来的几样。 */
+.k-xy {
+  align-content: start;
+}
+.k-xy-group[data-dim] {
+  opacity: 0.45;
+}
+.k-kpi-line[data-dashed] {
+  stroke-dasharray: 4 4;
+}
+.k-xy > .k-dist-bar > .k-kpi-legend {
+  margin-right: auto;
+}
+/* 被缺口隔开的单个点：2px 看不见，画成 6px 的圆点。 */
+.k-xy [data-slot='xy-lone'] {
+  stroke-width: 6;
+}
