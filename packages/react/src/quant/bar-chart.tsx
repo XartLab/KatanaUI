@@ -14,7 +14,9 @@ export function BarChart({ series, ...rest }: BarChartProps) {
       {...rest}
       slot="bar-chart"
       page={Math.max(1, Math.min(7, kpiCount(series)))}
-      series={series.map((bar) => ({ ...bar, mark: 'bar' }))}
+      // 柱只有一根纵轴（#543 审查去掉了 unit）：类型上没有 unit，但 KpiSeries 这类带 unit 的对象照样能传进来，
+      // 这里丢掉它，不让 unitAxes 分出右轴（柱只按左轴画，右组会画出绘图区，#549 审查）。
+      series={series.map(({ unit: _, ...bar }: BarSeries & { unit?: string }) => ({ ...bar, mark: 'bar' }))}
     />
   )
 }

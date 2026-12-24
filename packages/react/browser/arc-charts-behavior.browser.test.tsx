@@ -233,12 +233,7 @@ describe('donut-chart：评审修复（#551）', () => {
       const picked: (string | null)[] = []
       await mount(
         <div style={{ width: 640 }}>
-          <DonutChart
-            {...FILL}
-            layout={{}}
-            status={status}
-            selection={{ onActiveChange: (key) => picked.push(key) }}
-          />
+          <DonutChart {...FILL} layout={{}} status={status} selection={{ onActiveChange: (key) => picked.push(key) }} />
         </div>,
       )
       const svg = q<SVGSVGElement>('[data-slot="donut-ring"] svg')
@@ -275,6 +270,30 @@ describe('donut-chart：评审修复（#551）', () => {
     await settled()
     expect(side()).toBeLessThan(200)
     await expect.poll(viewBox).toBeCloseTo(side(), 0)
+  })
+})
+
+describe('bar-chart：评审修复（#549）', () => {
+  test('序列对象里带着 unit（结构类型照样编译）也只画一根纵轴，柱不出绘图区', async () => {
+    // KpiSeries 能直接赋给 BarSeries（多出的 unit 不报错），调用方复用折线的序列时就会带进来。
+    const reused = [
+      { key: 'l', label: '左', values: [10, 10, 10], unit: '元' },
+      { key: 'r', label: '右', values: [1000, 1000, 1000], unit: '%' },
+    ]
+    await mount(
+      wide(
+        <BarChart label="b" x={{ labels: ['1', '2', '3'] }} series={reused} view={{ ...FILL.view, tableXHead: 'x' }} />,
+      ),
+    )
+    const area = q('[data-slot="xy-main"] svg').getBoundingClientRect()
+    const bars = all('[data-slot="xy-bars"]')
+    expect(bars.length).toBe(2)
+    for (const bar of bars) {
+      const box = bar.getBoundingClientRect()
+      expect(box.top, bar.dataset.key).toBeGreaterThanOrEqual(area.top - 1)
+      expect(box.bottom, bar.dataset.key).toBeLessThanOrEqual(area.bottom + 1)
+    }
+    expect(q('.k-kpi-raxis')).toBeNull()
   })
 })
 
