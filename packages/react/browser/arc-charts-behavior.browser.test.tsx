@@ -248,6 +248,34 @@ describe('donut-chart：评审修复（#551）', () => {
       expect(picked, JSON.stringify(status)).toEqual([])
     }
   })
+
+  test('切到表格视图再切回，环仍跟着外框量尺寸', async () => {
+    let resize!: (height: number) => void
+    function Host() {
+      const [height, setHeight] = useState(260)
+      resize = setHeight
+      return (
+        <div style={{ width: 640, height }}>
+          <DonutChart {...FILL} />
+        </div>
+      )
+    }
+    await mount(<Host />)
+    await settled()
+    const side = () => {
+      const box = q('[data-slot="donut-ring"]').getBoundingClientRect()
+      return Math.min(box.width, box.height)
+    }
+    const viewBox = () => Number(q('[data-slot="donut-ring"] svg').getAttribute('viewBox')!.split(' ')[2])
+    await page.getByRole('button', { name: 't', exact: true }).click()
+    expect(q('[data-slot="donut-ring"]')).toBeNull()
+    await page.getByRole('button', { name: 't', exact: true }).click()
+    await settled()
+    flushSync(() => resize(200))
+    await settled()
+    expect(side()).toBeLessThan(200)
+    await expect.poll(viewBox).toBeCloseTo(side(), 0)
+  })
 })
 
 describe('三种状态不改外框高度（有数据以后）', () => {
