@@ -58,6 +58,7 @@
 | [基础件的键盘（UI SDK）](primitives-keyboard.md) | 还没有流程（手走） | Switch / MorphToggle 空格与回车都拨动、Accordion ↑↓ Home End 走标题并跳过禁用的、回车展开收起即时（不播过渡）、Collapsible 回车、Radio 与 ChipGroup 方向键、data-state 在 |
 | [选中块：换项才滑，尺寸变化直接落位](selected-pill.md) | 还没有流程（手走） | ToggleGroup sm、Pagination、FloatingNavbar、ThemeSelector、AiArtifact、PixelBrushCanvas：换项时选中块滑过去，收起目录 / 改视口后两帧内贴在选中项上 |
 | [TagCombobox 带标签的多选](tag-combobox.md) | `drive tag-combobox` | 点字段开、点两项成标签、打字过滤并加强命中字、空输入退格两次删标签、标签换行时弹层下移 |
+| [搜索框、时刻、取色、@ 提及（#544）](arc-pickers.md) | 还没有流程（手走 + `browser/arc-pickers.browser.test.tsx`） | Esc 先清字、时刻列表居中与首尾相接、跨零点时段、取色面与四种写法、存色挪与删、@ 插入与整块删、AiPromptInput 发出带 id 的字 |
 | [Tabs 页签](tabs.md) | `drive tabs` | 点页签换内容、底块跟随、方向键切换、禁用页签 |
 | [命令面板：行内说明与多步命令](command-palette.md) | `drive command-palette` | 行带说明与「2 步」徽标、进步骤页、勾选与全选三态、Backspace 退回、走完 onRun、焦点回触发钮 |
 | [AgentRunDetail 运行详情与 AgentRunList](agent-run-detail.md) | `drive agent-run-detail`（列表手走） | 五种状态的刻度与动作钮、进度条语义、阻塞问题卡确认、完成后接着跑、详情与步骤键盘收起、运行列表点开 |

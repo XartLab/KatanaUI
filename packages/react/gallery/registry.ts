@@ -2688,6 +2688,120 @@ export const PAGES: readonly DocPage[] = [
     ],
   },
   {
+    id: 'search-field',
+    group: 'forms',
+    cardHeight: 120,
+    title: 'SearchField 搜索框',
+    summary:
+      '统一的搜索框：放大镜在前，清除钮在后且位置常驻，Esc 先清空再放行。外框就是 InputGroup，高 30 或 26。改自 Arc 免费仓库的 search-field。',
+    exports: ['SearchField'],
+    propParts: [
+      {
+        part: 'SearchField',
+        note: 'value 受控或 defaultValue 非受控；labels.clear 不传就不画清除钮；trailing 放条数。其余 input 属性（placeholder、disabled、onKeyDown、ref）透传给输入框，className 在外框上。',
+      },
+    ],
+    states: ['空：占位写 label，清除钮透明但占着位。', '有字：清除钮淡入。', '禁用、只读：清除钮点不动。'],
+    donts: ['不要再手拼放大镜加 Input type=search：用这一件。', '不要把提交按钮放进来：过滤是边打边生效的。'],
+    composition: 'SearchField\n  InputGroup\n    svg（放大镜）\n    input type=search\n    trailing · button（清除）',
+    keys: [['Esc', '有字时清空；空着时交给外层（关弹层）']],
+  },
+  {
+    id: 'time-picker',
+    group: 'forms',
+    cardHeight: 120,
+    title: 'TimePicker 时刻选择',
+    summary:
+      '只选时分：逐段打字的框加一个时钟钮，点开是按步长列出的时刻，当前值居中。范围可跨零点（夜盘）。框与 DateTimeInput 的时间段是同一套，列表是 ListBox。行为改自 Arc 免费仓库的 time-picker。',
+    exports: ['TimePicker'],
+    propParts: [
+      {
+        part: 'TimePicker',
+        note: '值是 HH:mm 字符串，空串是没填完；range 是 { min, max, step }，max 早于 min 就是跨零点；locale 传 zh-CN 或 en-CA。其余 span 属性透传到根上。',
+      },
+    ],
+    states: ['没填：两段显示占位。', '范围外：框边变危险色，值照样回调。', '列表打开：当前值那一格选中并居中。'],
+    donts: ['不要拿它选时长：那是 DurationPicker。', '不要省掉时区说明：件里不写时区。'],
+    composition: 'TimePicker\n  TimeInput（时 分）\n  Popover\n    button（时钟）\n    ListBox（时刻）',
+    keys: [
+      ['0–9 / ↑ ↓', '在框里：当前段打字、加减'],
+      ['Alt + ↓', '在框里：打开列表'],
+      ['↑ ↓', '在列表里：上一格、下一格，首尾相接'],
+      ['Home / End', '在列表里：第一格、最后一格'],
+      ['Enter / Space', '选中并收起'],
+      ['Esc', '收起，不改值'],
+    ],
+  },
+  {
+    id: 'color-picker',
+    group: 'forms',
+    cardHeight: 120,
+    title: 'ColorPicker 取色',
+    summary:
+      '色块按钮点开一个面板：饱和度 × 明度面、色相与不透明度滑条、能认任何 CSS 颜色的输入框（Hex、RGB、HSL、OKLCH 轮换）、吸管、与图表底色的对比度、可存可拖的颜色。改自 Arc 免费仓库的 color-picker，行为底座是 UI SDK 的 ColorPicker。',
+    exports: ['ColorPicker'],
+    propParts: [
+      {
+        part: 'ColorPicker',
+        note: 'value 认任何 CSS 颜色，onValueChange 一律给小写 hex；background 与 labels.contrast 都给了才画对比度；onSwatchesChange 给了才能存、删、挪颜色。其余 button 属性（disabled、className、children）透传给触发按钮。',
+      },
+    ],
+    states: [
+      '按钮：色块加 hex；children 换掉 hex。',
+      '半透明：色块与滑条下面垫棋盘格，hex 写 8 位。',
+      '输入读不懂：回车或离开时退回原值。',
+      '当前颜色在存色里：那一格画选中圈。',
+    ],
+    donts: ['不要用它选涨跌色：那是主题的配色开关。', '不要拿回调里的 hex 拼透明度：8 位的后两位就是。'],
+    composition:
+      'ColorPicker\n  Popover\n    button（色块 + hex）\n    div（取色面 role=slider）\n    div（色相）· div（不透明度）\n    button（写法）· input · button（吸管）\n    p（对比度）\n    button（存色）· div role=listbox（颜色）',
+    keys: [
+      ['方向键', '把手走一步；Shift 十步'],
+      ['PageUp / PageDown', '走一成'],
+      ['Home / End', '到头'],
+      ['Enter', '输入框里：收下打的颜色'],
+      ['Esc', '输入框里有没收下的字：先退回；否则关面板'],
+      ['← →', '存色里：换一格'],
+      ['Alt + ← →', '存色里：把这一格往前、往后挪'],
+      ['Delete / Backspace', '存色里：删掉这一格'],
+    ],
+  },
+  {
+    id: 'mention-input',
+    group: 'forms',
+    cardHeight: 140,
+    title: 'MentionInput @ 提及',
+    summary:
+      '多行输入框，打 @ 在光标处开候选（品种、策略各成一组），选中后成为一整块带 id 的提及。AiPromptInput 传 mentions 就用它。行为照 Arc 免费仓库的 mention-input，底座是 UI SDK 的 TokenInput 与 TriggerMenu。',
+    exports: ['MentionInput', 'mentionsToText', 'mentionsFromText'],
+    propParts: [
+      {
+        part: 'MentionInput',
+        note: 'sources 是 { type, label, trigger?, items }，type 只用英文字母、数字、_ 与 -，items 给数组或查询函数；值是文字与提及交替的数组。onSubmit 给了，Enter 就是提交。其余 div 属性透传到根上。',
+      },
+      { part: 'mentionsToText', note: '值写成一段字，提及写成 [@名字](类别:id)。' },
+      { part: 'mentionsFromText', note: '上面那段字读回成值。' },
+    ],
+    states: [
+      '空：显示 placeholder。',
+      '候选打开：第一行高亮，命中的字加粗；没有匹配时写 labels.empty，不传就收起。',
+      '超过 8 行：框不再长高，里面滚。',
+      '禁用：整框半透明。',
+    ],
+    donts: ['不要把全市场几千个品种一次塞进数组：给查询函数。', '不要自己从文字里认名字：读值里的提及。'],
+    composition:
+      'MentionInput\n  div role=textbox（文字与提及）\n  div（候选弹层）\n    div role=listbox\n      div role=group（一类来源）\n        div role=option × n',
+    keys: [
+      ['@', '开候选；接着打字过滤（名字、代码、别名）'],
+      ['↑ ↓', '移动高亮，首尾相接'],
+      ['Enter / Tab', '插入高亮的那一个'],
+      ['Esc', '收起候选；Ctrl + Space 再打开'],
+      ['Backspace', '光标紧跟提及时：整块删掉'],
+      ['← →', '一下跨过整块提及'],
+      ['Enter', '候选关着：给了 onSubmit 就提交；Shift + Enter 换行'],
+    ],
+  },
+  {
     id: 'separator',
     group: 'layout',
     cardHeight: 117,
@@ -10090,7 +10204,8 @@ export const PAGES: readonly DocPage[] = [
       '附件：一排小标，可移除。',
     ],
     donts: ['别靠 placeholder 当读屏名：label 必传。', '不要在流式中禁用停止钮。'],
-    composition: 'AiPromptInput\n  ul（附件）\n  textarea\n  div（附件钮 + children + 计数 + 发送钮）',
+    composition:
+      'AiPromptInput\n  ul（附件）\n  textarea（给了 mentions 时是 MentionInput）\n  div（附件钮 + children + 计数 + 发送钮）',
     keys: [
       ['Enter', '发送（输入法选词中的回车不发送）'],
       ['Shift + Enter', '换行'],

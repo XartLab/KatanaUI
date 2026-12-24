@@ -13,6 +13,7 @@ import {
   useRef,
   useState,
   type ChangeEvent,
+  type ComponentProps,
   type KeyboardEvent,
   type ReactNode,
 } from 'react'
@@ -21,6 +22,14 @@ import { cn } from '../lib/cn.ts'
 import { snappy } from '../lib/motion.ts'
 import { COUNTER_VISIBLE_RATIO, formatBytes, shouldSubmit } from './ai-prompt-model.ts'
 import { getAiStateAccentColor, type AiState } from './ai-core.ts'
+import {
+  MentionInput,
+  mentionsFromText,
+  mentionsToText,
+  type MentionInputLabels,
+  type MentionSource,
+} from '../patterns/mention-input.tsx'
+import { triggerOf } from '../patterns/mention-input-model.ts'
 
 const MIN_ROWS = 1
 const MAX_ROWS = 8
@@ -47,7 +56,14 @@ export type AiPromptInputLabels = {
   removeAttachment?: (name: string) => string
 }
 
-export type AiPromptInputProps = {
+export type AiPromptMentions = {
+  /** What can be mentioned with @, by kind. */
+  sources: readonly MentionSource[]
+  /** Texts of the suggestion list. */
+  labels: MentionInputLabels
+}
+
+export type AiPromptInputProps = Pick<ComponentProps<'div'>, 'className'> & {
   /**
    * Accessible name of the text field (required).
    * 输入框的读屏名（必填）。
@@ -79,8 +95,11 @@ export type AiPromptInputProps = {
   disabled?: boolean
   /** Extra controls on the left of the toolbar, such as a model picker. */
   children?: ReactNode
-  /** Extra class name on the root. */
-  className?: string
+  /**
+   * Turns on @ mentions. A mention is written into the draft as `[@label](type:id)`; read it back with mentionsFromText.
+   * 打开 @ 提及：草稿字串里一个提及写成 `[@名字](类别:id)`，用 mentionsFromText 读回结构。
+   */
+  mentions?: AiPromptMentions
 }
 
 export function AiPromptInput({
@@ -98,6 +117,7 @@ export function AiPromptInput({
   maxLength,
   disabled = false,
   children,
+  mentions,
   className,
 }: AiPromptInputProps) {
   const textarea = useRef<HTMLTextAreaElement>(null)
@@ -127,10 +147,21 @@ export function AiPromptInput({
     resize()
   }, [draft, resize])
 
-  const change = (event: ChangeEvent<HTMLTextAreaElement>) => {
-    if (!controlled) setInner(event.target.value)
-    onValueChange?.(event.target.value)
+  const write = (next: string) => {
+    if (!controlled) setInner(next)
+    onValueChange?.(next)
   }
+  const change = (event: ChangeEvent<HTMLTextAreaElement>) => write(event.target.value)
+  // 带提及的值留一份结构：每次从字串重新解析会换掉提及的 id，光标与撤销栈跟着丢。
+  const [rich, setRich] = useState(() => ({ text: draft, value: mentionsFromText(draft) }))
+  if (mentions && rich.text !== draft) setRich({ text: draft, value: mentionsFromText(draft) })
+  const length = mentions
+    ? rich.value.reduce(
+        (sum, part) =>
+          sum + (typeof part === 'string' ? part : triggerOf(mentions.sources, part.type) + part.label).length,
+        0,
+      )
+    : draft.length
   const submit = () => {
     if (streaming) {
       onStop?.()
@@ -146,8 +177,8 @@ export function AiPromptInput({
     submit()
   }
 
-  const counterVisible = maxLength !== undefined && draft.length >= maxLength * COUNTER_VISIBLE_RATIO
-  const overLimit = maxLength !== undefined && draft.length > maxLength
+  const counterVisible = maxLength !== undefined && length >= maxLength * COUNTER_VISIBLE_RATIO
+  const overLimit = maxLength !== undefined && length > maxLength
   const sendDisabled = disabled || !(canSubmit || streaming)
 
   return (
@@ -207,22 +238,43 @@ export function AiPromptInput({
           </motion.ul>
         ) : null}
       </AnimatePresence>
-      <textarea
-        ref={textarea}
-        aria-label={label}
-        data-slot="ai-prompt-textarea"
-        rows={MIN_ROWS}
-        value={draft}
-        disabled={disabled}
-        placeholder={placeholder}
-        onChange={change}
-        onKeyDown={keyDown}
-        onFocus={() => setFocused(true)}
-        onBlur={() => setFocused(false)}
-        // 高度由 CSS field-sizing: content 跟着内容长；上限 8 行 = 8lh + 上下内边距（pt-3 + pb-2 = 1.25rem），超出再滚。
-        style={{ maxHeight: `calc(${MAX_ROWS}lh + 1.25rem)` }}
-        className="k-text-body m-0 block [field-sizing:content] overflow-y-auto w-full resize-none rounded-none border-0 bg-transparent px-4 pt-3 pb-2 text-ink outline-0 placeholder:text-ink-3"
-      />
+      {mentions ? (
+        <MentionInput
+          variant="bare"
+          label={label}
+          sources={mentions.sources}
+          labels={mentions.labels}
+          value={rich.value}
+          onValueChange={(next) => {
+            const text = mentionsToText(next)
+            setRich({ text, value: next })
+            write(text)
+          }}
+          onSubmit={submit}
+          disabled={disabled}
+          placeholder={placeholder}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
+          className="px-2 pt-1.5 pb-0.5"
+        />
+      ) : (
+        <textarea
+          ref={textarea}
+          aria-label={label}
+          data-slot="ai-prompt-textarea"
+          rows={MIN_ROWS}
+          value={draft}
+          disabled={disabled}
+          placeholder={placeholder}
+          onChange={change}
+          onKeyDown={keyDown}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
+          // 高度由 CSS field-sizing: content 跟着内容长；上限 8 行 = 8lh + 上下内边距（pt-3 + pb-2 = 1.25rem），超出再滚。
+          style={{ maxHeight: `calc(${MAX_ROWS}lh + 1.25rem)` }}
+          className="k-text-body m-0 block [field-sizing:content] overflow-y-auto w-full resize-none rounded-none border-0 bg-transparent px-4 pt-3 pb-2 text-ink outline-0 placeholder:text-ink-3"
+        />
+      )}
       <div className="flex items-center justify-between gap-2 px-2 pb-2">
         <div className="flex min-w-0 items-center gap-1">
           {onAttach && labels.attach ? (
@@ -254,7 +306,7 @@ export function AiPromptInput({
                 exit={{ opacity: 0, y: 4 }}
                 transition={snappy}
               >
-                {draft.length}/{maxLength}
+                {length}/{maxLength}
               </motion.span>
             ) : null}
           </AnimatePresence>
