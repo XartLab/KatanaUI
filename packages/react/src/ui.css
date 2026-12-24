@@ -229,3 +229,7 @@
 /* #224 万能框：面板、页签、作用域标签、接近度高亮、预览卡（加在最后，只追加）。 */
 @import './theme/proximity-highlight.css';
 @import './theme/omnibox.css';
+/* #545 Arc 第 3 批：状态点、复制按钮、用户菜单（只追加）。 */
+@import './theme/status-dot.css';
+@import './theme/copy-button.css';
+@import './theme/user-menu.css';

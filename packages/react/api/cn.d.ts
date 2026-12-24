@@ -434,7 +434,19 @@ type Waterfall = {
 };
 /** 时刻（分钟数）归到哪一桶：09:15–09:30 → 09:30；午休 → 11:30；09:30–15:00 取整分钟；其余 null。纯函数。 */
 export declare function waterfallBucketOf(minutes: number | null): number | null;
-/** 把事件排成瀑布。同一时刻的事件照传进来的次序处理。纯函数。 */
+/**
+ * 把事件排成瀑布。纯函数。
+ *
+ * 次序：先按时刻（精确到秒）排，同一时刻照传进来的次序；每只票按这个次序走状态机，重复封板与没封过的炸板不计。
+ * 归桶（#465）：一根浮柱画成「先封后炸」（before → top → after），所以桶里每只票只按它在这一分钟的进出算一次，
+ * 不逐条事件加减——逐条加减时，同一只票在分钟初已在板、这一分钟里炸了又回封，会在 before 里算一次、在封板里又算一次，浮柱顶超过票数。
+ * - 封板：分钟初不在板、这一分钟里封上过（不管分钟末还在不在）。
+ * - 炸板：分钟初在板或这一分钟封上过、分钟末不在板。
+ * - 分钟初在板、分钟末也在板（中间炸了又回封）：这一分钟不升不落，那两条事件计进 ignored。
+ * 同一分钟里炸板与封板谁先，只按时刻与传入次序走状态机，柱子只看分钟末：A 股里同一分钟炸板又回封，该分钟收出来是在板，
+ * 跟分钟 K 线取分钟末收盘价一个意思；分钟以内的来回分时图看不出来，画两段会让一只票在同一根柱里占两格。
+ * TSP（tick-stock-panel 4fef00a，MIT）没有按分钟走封板 / 炸板状态机的实现，口径按 #446（PR，#434 的瀑布图）的状态机。
+ */
 export declare function limitUpWaterfall(events: readonly LimitUpEvent[] | null | undefined): Waterfall;
 /** 在板数的台阶线（viewBox 坐标）：每桶后的在板数一直保持到下一桶，最后一桶保持到 xEnd（现在或收盘）。纯函数。 */
 export declare function waterfallLevelPath(buckets: readonly WaterfallBucket[], x: (ratio: number) => number, y: (count: number) => number, xEnd?: number): string;
