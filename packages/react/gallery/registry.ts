@@ -4029,8 +4029,8 @@ export const PAGES: readonly DocPage[] = [
     cardHeight: 360,
     title: 'HorizonChart 地平线图',
     summary:
-      '十几个品种的日内收益叠成窄带，一屏看完：每行把正负值折成几条叠起来的带，颜色越深值越大，正负用发散色（涨跌色只给右边的数）。所有行共用一个扫读位置，指针所在的那一行出 LCD 窗；右上有表格视图。功能参照 Arc 的 Horizon chart。',
-    exports: ['HorizonChart'],
+      '十几个品种的日内收益叠成窄带，一屏看完：每行把正负值折成几条叠起来的带，颜色越深值越大，正负用发散色（涨跌色只给右边的数）。所有行共用一个扫读位置，行序变了行滑到新位置，指针所在的那一行出 LCD 窗；右上有表格视图。功能参照 Arc 的 Horizon chart。',
+    exports: ['HorizonChart', 'HorizonLegend'],
     props: [
       {
         part: 'HorizonChart',
@@ -4041,20 +4041,33 @@ export const PAGES: readonly DocPage[] = [
             type: 'ChartStatusProps',
             desc: '三种状态（图表契约），没有行时留 120px 的框。',
           },
-          { name: 'tooltipMode', type: "'nearest' | 'shared'", default: "'nearest'", desc: 'shared 一个窗列全部行。' },
+          {
+            name: 'tooltipMode',
+            type: "'nearest' | 'shared' | 'none'",
+            default: "'nearest'",
+            desc: 'shared 一个窗列全部行；none 不出窗（右边一列已经是全部行的读数）。',
+          },
           {
             name: 'gaps / linkGroup / times',
             type: 'GapMode / string | null / number[]',
             desc: '缺数据画法、联动组与每格时刻。',
           },
-          { name: 'rows', type: '{ key, label, values }[]', desc: '每行一个品种：名字与从旧到新的值（带正负）。' },
+          {
+            name: 'rows',
+            type: '{ key, label, values, selected?, onSelect? }[]',
+            desc: '每行一个品种：名字与从旧到新的值（带正负）。给了 onSelect 行名是按钮、点带也算，selected 给那一行描边。',
+          },
           { name: 'label', type: 'string', desc: '整张图的读屏名（必填）。' },
           {
             name: 'formatValue',
             type: '(value: number) => string',
             desc: '右边一列的值写成什么字，正负号由调用方定。',
           },
-          { name: 'formatX', type: '(index: number) => string', desc: '读数行写第几个点是什么时间；不给没有读数行。' },
+          {
+            name: 'formatX',
+            type: '(index: number) => string | HorizonAxis',
+            desc: '读数行写第几个点是什么时间；不给没有读数行。给 HorizonAxis 时另有刻度 ticks、时段断点 breaks、最新一格 now（盘中后面还没到）、受控扫读 index 与 onIndexChange、读数行放哪 readout。',
+          },
           {
             name: 'bands',
             type: 'number',
@@ -4079,7 +4092,7 @@ export const PAGES: readonly DocPage[] = [
     ],
     states: [
       '图表契约（#288）三种状态：loading 时网格照画、不画数据，超过 200ms 才出加载标记，根上 aria-busy；error 盖住一切，带说明、原始错误与重试钮；没数据时给了 emptyText 盖空态，不给照旧画空图。外框尺寸三种状态都不变。',
-      '图表契约（#288）：tooltipMode="shared" 在指针那一行出一个窗列全部行，nearest（默认，同以前）只给那一行；values 里的 null 让那一段带断开、右边一列写「—」；联动的一方不出窗，每行画线、右边一列就是那一刻的读数。行名中间截断（保留末 8 个字）。不接图例与变矮三档（高度由行数定）。',
+      '图表契约（#288）：tooltipMode="shared" 在指针那一行出一个窗列全部行，nearest（默认，同以前）只给那一行；values 里的 null 让那一段带断开、右边一列写「—」；联动的一方不出窗，每行画线、右边一列就是那一刻的读数。行名中间截断（保留末 8 个字，含汉字的留 3 个）。不接图例与变矮三档（高度由行数定）。',
       '默认：每行正值的带在基线上方叠起、负值的带同一基线叠起（发散色），右边写最新值。',
       '扫读：每行同一根竖线，右边一列写那一格的值，读数行写时间；指针所在的那一行出 LCD 窗。',
       '表格视图：一行一个横轴位置、一列一行序列。',

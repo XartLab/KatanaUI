@@ -19694,7 +19694,7 @@ button.k-heat-cell[data-active="true"] {
 }
 
 .k-hz-row {
-  grid-template-columns: 56px minmax(0, 1fr) 64px;
+  grid-template-columns: var(--k-hz-label-w, 56px) minmax(0, 1fr) var(--k-hz-value-w, 64px);
   align-items: center;
   gap: 8px;
   display: grid;
@@ -19722,20 +19722,24 @@ button.k-heat-cell[data-active="true"] {
   display: block;
 }
 
-.k-hz-band[data-sign="up"] {
-  fill: var(--div-pos-100);
-}
-
-.k-hz-band[data-sign="up"][data-outer="true"] {
+.k-hz-band[data-sign="up"], .k-hz-legend-ramp > [data-sign="up"] {
   fill: var(--div-pos-200);
+  background: var(--div-pos-200);
 }
 
-.k-hz-band[data-sign="down"] {
-  fill: var(--div-neg-100);
-}
-
-.k-hz-band[data-sign="down"][data-outer="true"] {
+.k-hz-band[data-sign="down"], .k-hz-legend-ramp > [data-sign="down"] {
   fill: var(--div-neg-200);
+  background: var(--div-neg-200);
+}
+
+.k-hz-band[data-sign="up"][data-outer="true"]:not([data-band="0"]), .k-hz-legend-ramp > [data-sign="up"][data-outer="true"] {
+  fill: var(--div-pos);
+  background: var(--div-pos);
+}
+
+.k-hz-band[data-sign="down"][data-outer="true"]:not([data-band="0"]), .k-hz-legend-ramp > [data-sign="down"][data-outer="true"] {
+  fill: var(--div-neg);
+  background: var(--div-neg);
 }
 
 .k-hz-value {
@@ -19769,6 +19773,87 @@ button.k-heat-cell[data-active="true"] {
 
 .k-hz-label-tail {
   flex: none;
+}
+
+button.k-hz-label {
+  text-align: start;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  padding: 0;
+}
+
+button.k-hz-label:focus-visible {
+  outline: 1px solid var(--focus-ring);
+  outline-offset: 1px;
+}
+
+.k-hz-row[data-pick] .k-hz-plot {
+  cursor: pointer;
+}
+
+.k-hz-row[data-hover] .k-hz-label, .k-hz-row[data-selected] .k-hz-label {
+  color: var(--k-content-primary-foreground);
+}
+
+.k-hz-row[data-selected] .k-hz-plot {
+  outline: 1px solid var(--focus-ring);
+}
+
+.k-hz-break {
+  background: var(--k-surface-base-background);
+  pointer-events: none;
+  width: 1px;
+  position: absolute;
+  inset-block: 0;
+}
+
+.k-hz-axis {
+  height: 14px;
+  margin-inline: calc(var(--k-hz-label-w, 56px) + 8px) calc(var(--k-hz-value-w, 64px) + 8px);
+  color: var(--chart-axis);
+  font: var(--text-num-sm) var(--chart-font-axis, var(--font-num-small));
+  font-variant-numeric: tabular-nums;
+  position: relative;
+}
+
+.k-hz-axis > span {
+  white-space: nowrap;
+  position: absolute;
+  translate: -50%;
+}
+
+.k-hz-axis > [data-end="start"] {
+  translate: 0;
+}
+
+.k-hz-axis > [data-end="end"] {
+  translate: -100%;
+}
+
+.k-hz-legend {
+  color: var(--k-content-secondary-foreground);
+  font: var(--text-caption) var(--font-sans-small);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  align-items: center;
+  gap: 8px;
+  display: inline-flex;
+}
+
+.k-hz-legend-ramp {
+  gap: 2px;
+  width: 132px;
+  display: flex;
+}
+
+.k-hz-legend-ramp > i {
+  flex: 1;
+  height: 8px;
+}
+
+.k-hz-legend-ramp > b {
+  width: 2px;
 }
 
 .k-sm {
@@ -43310,6 +43395,8 @@ button.k-rb-status:focus-visible {
   --k-grid-head-h: initial;
   --k-grid-hidden-right: initial;
   --k-grid-min: initial;
+  --k-hz-label-w: initial;
+  --k-hz-value-w: initial;
   --k-in-cc-k: initial;
   --k-in-cc-radius: initial;
   --k-in-cc-stroke: initial;

@@ -35,3 +35,22 @@ export function horizonMax(rows: readonly (readonly (number | null)[])[]): numbe
     for (const value of row) if (value !== null && Number.isFinite(value)) max = Math.max(max, Math.abs(value))
   return max
 }
+
+/** 值最小那一档的浓度。依据：2026-12-24 在 Graphite 底上看图定，再低就和底分不开（#552）。 */
+const FAINTEST = 0.5
+
+/**
+ * 第 k 条带的浓度（0 到 1）。最里一档（值最大）用全饱和的发散色，面积小、一眼看得到；其余几档用 -200，从 FAINTEST 到 1 均匀递进。
+ * 只有一档时用 -200 的实色。
+ */
+export function bandLevel(k: number, bands: number): number {
+  // 用 -200 的有 bands − 1 档，最后一档到实色；最里一档总是实色。
+  if (k >= bands - 1) return 1
+  return bands <= 2 ? FAINTEST : FAINTEST + ((1 - FAINTEST) * k) / (bands - 2)
+}
+
+/** 第 k 条带自己画多浓：它底下已经垫着前 k 条，只补差的那一截，叠好正好是 bandLevel(k)。 */
+export function bandOpacity(k: number, bands: number): number {
+  const under = k === 0 ? 0 : bandLevel(k - 1, bands)
+  return under >= 1 ? 1 : 1 - (1 - bandLevel(k, bands)) / (1 - under)
+}

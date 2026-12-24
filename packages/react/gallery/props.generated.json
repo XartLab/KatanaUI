@@ -33448,6 +33448,54 @@
         }
       ]
     },
+    "HorizonAxis": {
+      "kind": "type",
+      "source": "src/quant/horizon-chart.tsx",
+      "props": [
+        {
+          "name": "format",
+          "type": "(index: number) => string",
+          "required": true,
+          "description": "第几个点写成什么（读数行、LCD 窗的标题）。"
+        },
+        {
+          "name": "ticks",
+          "type": "readonly { index: number; label: string }[]",
+          "required": false,
+          "description": "刻度：哪几个点上写字。"
+        },
+        {
+          "name": "breaks",
+          "type": "readonly number[]",
+          "required": false,
+          "description": "时段断点：在这几个点上画一根竖线（A 股午休）。"
+        },
+        {
+          "name": "now",
+          "type": "number",
+          "required": false,
+          "description": "最新的一格：没扫读时右边一列写它。盘中后面的格子还没到时给；不给就是最后一格。"
+        },
+        {
+          "name": "index",
+          "type": "number | null",
+          "required": false,
+          "description": "受控的扫读格与回调：调用方要在图外写读数、或让游标自己走（重放）时用。"
+        },
+        {
+          "name": "onIndexChange",
+          "type": "(index: number | null) => void",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "readout",
+          "type": "'below' | 'hidden'",
+          "required": false,
+          "description": "读数行：below（默认）写在图下；hidden 只给读屏，调用方自己在图外写。"
+        }
+      ]
+    },
     "HorizonChart": {
       "kind": "component",
       "source": "src/quant/horizon-chart.tsx",
@@ -33544,9 +33592,9 @@
         },
         {
           "name": "formatX",
-          "type": "(index: number) => string",
+          "type": "((index: number) => string) | HorizonAxis",
           "required": false,
-          "description": "第几个点写成什么（读数行）；不给就没有读数行。"
+          "description": "第几个点写成什么（读数行）；不给就没有读数行。要刻度、断点、受控扫读时给 HorizonAxis。"
         },
         {
           "name": "bands",
@@ -33577,10 +33625,10 @@
         },
         {
           "name": "tooltipMode",
-          "type": "TooltipMode",
+          "type": "TooltipMode | 'none'",
           "required": false,
           "default": "'nearest'",
-          "description": "提示窗：nearest（默认）只给指针所在的那一行；shared 给这一格的全部行。"
+          "description": "提示窗：nearest（默认）只给指针所在的那一行；shared 给这一格的全部行；none 不出窗（右边一列已经是全部行的读数）。"
         },
         {
           "name": "gaps",
@@ -33705,9 +33753,9 @@
         },
         {
           "name": "formatX",
-          "type": "(index: number) => string",
+          "type": "((index: number) => string) | HorizonAxis",
           "required": false,
-          "description": "第几个点写成什么（读数行）；不给就没有读数行。"
+          "description": "第几个点写成什么（读数行）；不给就没有读数行。要刻度、断点、受控扫读时给 HorizonAxis。"
         },
         {
           "name": "bands",
@@ -33735,9 +33783,9 @@
         },
         {
           "name": "tooltipMode",
-          "type": "TooltipMode",
+          "type": "TooltipMode | 'none'",
           "required": false,
-          "description": "提示窗：nearest（默认）只给指针所在的那一行；shared 给这一格的全部行。"
+          "description": "提示窗：nearest（默认）只给指针所在的那一行；shared 给这一格的全部行；none 不出窗（右边一列已经是全部行的读数）。"
         },
         {
           "name": "gaps",
@@ -33756,6 +33804,79 @@
           "type": "readonly number[]",
           "required": false,
           "description": "每一格的时刻（毫秒，升序，长度等于最长的一行）；联动要它。"
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": ""
+        }
+      ]
+    },
+    "HorizonLegend": {
+      "kind": "component",
+      "source": "src/quant/horizon-chart.tsx",
+      "props": [
+        {
+          "name": "max",
+          "type": "number",
+          "required": true,
+          "description": "满刻度（同图的 max）。"
+        },
+        {
+          "name": "bands",
+          "type": "number",
+          "required": false,
+          "default": "HORIZON_BANDS",
+          "description": ""
+        },
+        {
+          "name": "formatValue",
+          "type": "(value: number) => string",
+          "required": true,
+          "description": "两端的数写成什么字。"
+        },
+        {
+          "name": "labels",
+          "type": "{ negative: string; positive: string }",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": ""
+        }
+      ]
+    },
+    "HorizonLegendProps": {
+      "kind": "type",
+      "source": "src/quant/horizon-chart.tsx",
+      "props": [
+        {
+          "name": "max",
+          "type": "number",
+          "required": true,
+          "description": "满刻度（同图的 max）。"
+        },
+        {
+          "name": "bands",
+          "type": "number",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "formatValue",
+          "type": "(value: number) => string",
+          "required": true,
+          "description": "两端的数写成什么字。"
+        },
+        {
+          "name": "labels",
+          "type": "{ negative: string; positive: string }",
+          "required": true,
+          "description": ""
         },
         {
           "name": "className",
@@ -33786,6 +33907,18 @@
           "type": "readonly (number | null)[]",
           "required": true,
           "description": ""
+        },
+        {
+          "name": "selected",
+          "type": "boolean",
+          "required": false,
+          "description": "选中的行：行底提亮、名字用主文字色；别的行不变。"
+        },
+        {
+          "name": "onSelect",
+          "type": "() => void",
+          "required": false,
+          "description": "给了，行名就是按钮，点带也算。"
         }
       ]
     },
