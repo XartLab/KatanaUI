@@ -235,6 +235,7 @@ import {
   SlopeChartDemo,
   UptimeBarsDemo,
 } from './pages/distribution.tsx'
+import { BarChartDemo, DonutChartDemo, LineChartDemo } from './pages/arc-charts.tsx'
 import { RadarChartDemo } from './pages/radar.tsx'
 import {
   CycleStatsDemo,
@@ -636,6 +637,9 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
   'parallel-attempts': ParallelAttemptsDemo,
   'change-summary': ChangeSummaryDemo,
   'kpi-chart': KpiChartDemo,
+  'line-chart': LineChartDemo,
+  'bar-chart': BarChartDemo,
+  'donut-chart': DonutChartDemo,
   'root-cause-tree': RootCauseTreeDemo,
   'trace-waterfall': TraceWaterfallDemo,
   'fallback-chain': FallbackChainDemo,

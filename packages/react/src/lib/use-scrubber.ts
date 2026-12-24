@@ -10,17 +10,29 @@ export type ScrubMode = 'point' | 'band'
 
 /**
  * 键盘走一步：返回新的选中格；null 是清掉；undefined 是这个键不归它管（调用方不要 preventDefault，Esc 才能继续往外冒给对话框）。
- * 纯函数。
+ * 给了 page 才认 ↑（下一格）↓（上一格）与 PageUp / PageDown（往后 / 往前 page 格），键位同 Arc 的 bar-chart、line-chart（#543）。纯函数。
  */
-export function scrubKey(index: number | null, count: number, key: string, shift: boolean): number | null | undefined {
+export function scrubKey(
+  index: number | null,
+  count: number,
+  key: string,
+  shift: boolean,
+  page?: number,
+): number | null | undefined {
   if (count <= 0) return undefined
   const last = count - 1
   if (key === 'Escape') return index === null ? undefined : null
   if (key === 'Home') return 0
   if (key === 'End') return last
-  if (key !== 'ArrowLeft' && key !== 'ArrowRight') return undefined
+  const one = shift ? SCRUB_BIG_STEP : 1
+  const steps: Record<string, number> = {
+    ArrowLeft: -one,
+    ArrowRight: one,
+    ...(page === undefined ? {} : { ArrowDown: -one, ArrowUp: one, PageDown: -page, PageUp: page }),
+  }
+  const step = steps[key]
+  if (step === undefined) return undefined
   if (index === null) return last
-  const step = (shift ? SCRUB_BIG_STEP : 1) * (key === 'ArrowLeft' ? -1 : 1)
   return Math.min(last, Math.max(0, index + step))
 }
 
@@ -41,9 +53,11 @@ export type UseScrubberOptions = {
   /** 受控：给了就以它为准（几张图共用一个选中格时，上层持有）。 */
   index?: number | null
   onIndexChange?: (index: number | null) => void
+  /** 给了就多认 ↑↓ 与 PageUp / PageDown，一页走这么多格；不给时这几个键照旧留给页面滚动。 */
+  page?: number
 }
 
-export function useScrubber({ count, mode = 'point', index: controlled, onIndexChange }: UseScrubberOptions) {
+export function useScrubber({ count, mode = 'point', index: controlled, onIndexChange, page }: UseScrubberOptions) {
   const [inner, setInner] = useState<number | null>(null)
   const raw = controlled !== undefined ? controlled : inner
   // 格数变少时选中格可能越界：渲染时就当没选中，不等 effect。
@@ -66,7 +80,7 @@ export function useScrubber({ count, mode = 'point', index: controlled, onIndexC
     tabIndex: 0,
     onKeyDown: (event: KeyboardEvent<Element>) => {
       if (event.altKey || event.ctrlKey || event.metaKey) return
-      const next = scrubKey(index, count, event.key, event.shiftKey)
+      const next = scrubKey(index, count, event.key, event.shiftKey, page)
       if (next === undefined) return
       event.preventDefault()
       set(next)
