@@ -106,7 +106,14 @@ export {
   type CalendarEvent,
   type CalendarHeatmapProps,
 } from './calendar-heatmap.tsx'
-export { HorizonChart, type HorizonChartProps, type HorizonRow } from './horizon-chart.tsx'
+export {
+  HorizonChart,
+  HorizonLegend,
+  type HorizonAxis,
+  type HorizonChartProps,
+  type HorizonLegendProps,
+  type HorizonRow,
+} from './horizon-chart.tsx'
 
 // 分布与关系类的图（#1918）：功能参照 Arc（uiarc.dev，2026-11-14 读），实现原创。
 export { Ridgeline, type RidgelineProps } from './ridgeline.tsx'

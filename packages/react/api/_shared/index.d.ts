@@ -1211,9 +1211,10 @@ export declare function useStatusFlash(status: string | null | undefined): {
  * ids 的顺序变了，让行用 FLIP（First-Last-Invert-Play）从旧位置平滑移到新位置，LIVE_REORDER_MS（240ms），缓动 --ease-snappy。
  * 子元素用 data-live-id 标识；没渲染的行（虚拟列表之外的）没有元素，跳过；新出现的行没有旧位置，也跳过（它走 useEnterMarks）。
  * 用 Web Animations API 的 element.animate，只动 transform，不改 DOM 顺序，也不占用元素的 className / style。
+ * layout（可选，如行高）跟 ids 一起变时不播、直接到位：行在变高，只挪位置会让挪动中的行互相盖住（#552）。
  * 每次提交都记一次各行的位置（行高变了也要有最新的「旧位置」），但只有 ids 变了才播。动画播到一半又被重排时，从当前看到的位置接着走。
  */
-export declare function useFlipList(containerRef: RefObject<HTMLElement | null>, ids: readonly string[]): void;
+export declare function useFlipList(containerRef: RefObject<HTMLElement | null>, ids: readonly string[], layout?: string | number): void;
 export type MotionPreferenceValue = 'full' | 'reduce' | 'system';
 /** motion/react 的 reducedMotion：full 不看系统（never），reduce 一律减少（always），system 跟系统（user）。纯函数。 */
 export declare const reducedMotionOf: (value: MotionPreferenceValue) => 'never' | 'always' | 'user';

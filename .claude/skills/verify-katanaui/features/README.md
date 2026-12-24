@@ -78,6 +78,7 @@
 | [A 股首屏与竞价件](ashare-first-screen.md) | 还没有流程（手走） | 上涨占比三段、涨停瀑布与时间线联动、预测成交、竞价分档与点行看大图、最坏情况 |
 | [GroupedTable 分组表](grouped-table.md) | 还没有流程（手走） | 组头行数与汇总、组按汇总排序、「其他」在最后、收起、换分组维度、组内排序 |
 | [MatrixHeat 矩阵热力](matrix-heat.md) | 还没有流程（手走） | 悬停出值与原因、空格不着色、点表头给行 / 列排序、选中、键盘走格、发散色阶 |
+| [HorizonChart 地平线图](horizon-chart.md) | 还没有流程（手走） | 全部行一起扫读、点选、换序、午休断点、缺值断线 |
 | [PercentileBand 分位带](percentile-band.md) | 还没有流程（手走） | 分位带与标注、当前点分位、悬停读值与分位、缺值断线 |
 | [NewsFeed 新闻流](news-feed.md) | 还没有流程（手走） | 标题后的标签与来源数（悬停另见）、外部筛选、滚到底加载（加载中 / 出错重试 / 到底了）、分组小标题、bare 侧栏、1 万条虚拟滚动 |
 | [SentimentCycle 情绪周期（fill 撑满格子）](sentiment-cycle.md) | 还没有流程（手走）；断言在 `e2e/cn-pack.spec.ts` | 传 fill 撑满定高父容器、走势区高与 viewBox 一致、数据晚到后高度与阈值文字正确、分项小线图铺满一行、不传 fill 照旧 |

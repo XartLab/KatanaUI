@@ -147,11 +147,11 @@ const quant: GuidanceMap = {
   'horizon-chart': {
     aliases: ['Horizon graph', 'Stacked band chart', 'Heat strip', 'Time series small multiples'],
     use: ['盘中十几个品种的收益叠成窄带，一屏对比。', '板块或因子的日内走势一览。'],
-    avoid: ['超过十来行用 small-multiples 或表。', '要读精确值时看右列读数，不要看颜色深浅。'],
+    avoid: ['超过四十行先筛再画。', '要读精确值时看右列读数，不要看颜色深浅。'],
     a11y: [
       '图有读屏名，扫读读数行用 aria-live 播报。',
       '每行右侧写最新值与扫读值，不靠颜色深浅。',
-      '此图没有表格视图。',
+      '右上有表格视图；行名给了 onSelect 就是按钮，报出选没选中。',
     ],
   },
   ridgeline: {

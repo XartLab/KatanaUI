@@ -352,7 +352,6 @@
   "similar": {
     "src/blocks/cost-waterfall/cost-waterfall.tsx ~ src/blocks/trace-waterfall/trace-waterfall.tsx": 1,
     "src/blocks/panel-tabs/panel-tabs.tsx ~ src/blocks/workspace-tabs/workspace-tabs.tsx": 1,
-    "src/blocks/small-multiples.tsx ~ src/quant/horizon-chart.tsx": 1,
     "src/katana/exposure-slider.tsx ~ src/katana/ruler-slider.tsx": 1,
     "src/quant/connected-scatter.tsx ~ src/quant/param-scatter.tsx": 1,
     "src/quant/ridgeline.tsx ~ src/quant/slope-chart.tsx": 1

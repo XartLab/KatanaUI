@@ -95,6 +95,13 @@ const LAYOUT_ALLOW: { file: string; property: string; reason: string }[] = [
   { file: 'treemap.css', property: 'width', reason: '同上' },
   { file: 'treemap.css', property: 'height', reason: '同上' },
   {
+    file: 'chart-kit.css',
+    property: 'left',
+    reason:
+      '图表十字线的滑动（用户 2026-12-24 定）：线、浮窗、当前点的位置是绘图区宽的百分比，translate 的百分比按自己的宽算，换算不了；都是绝对定位的叠层，不推动别的元素，只在指针换格时走 240ms',
+  },
+  { file: 'chart-kit.css', property: 'top', reason: '同上' },
+  {
     file: 'market-heatmap.css',
     property: 'left',
     reason: 'MarketHeatmap 的格子：位置与尺寸来自 treemap 布局，格里有文字；切分组时才动',
