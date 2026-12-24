@@ -17,7 +17,7 @@
 
 ## Driving it with kui.mjs
 
-前置：`$KUI doctor` 全 OK。目前没有流程脚本（手走），行为断言在 `packages/react/browser/arc-charts.browser.test.tsx`。
+前置：`$KUI doctor` 全 OK。目前没有流程脚本（手走），行为断言在 `packages/react/browser/arc-charts-behavior.browser.test.tsx`。
 
 - **折线键位。** 聚焦 `[data-gallery-line="main"] [data-slot="xy-main"]`，按 ← 落在最后一点（`aria-valuenow` 23），PageDown 到 19，Esc 后提示窗消失。
 - **断线。** 「停牌过的标的」那条 `[data-slot="xy-line"]` 的 `d` 里有 2 个 `M`。
