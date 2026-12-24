@@ -223,20 +223,22 @@ describe('UserMenu', () => {
   }
   const calls = () => onOpenChange.mock.calls.map(([open]) => open as boolean)
 
-  for (const outcome of ['resolve', 'reject'] as const)
-    test(`退出返回 Promise（${outcome}）：菜单留着、再按无效，结束后收起一次`, async () => {
-      const { gate, leave } = await leaving()
-      expect($('[role="menuitem"]').getAttribute('aria-busy')).toBe('true')
-      await expect.poll(() => $('[role="menuitem"]').textContent).toBe('正在退出')
-      expect(document.querySelector('.k-status-spin')).not.toBeNull()
-      await userEvent.click(page.getByRole('menuitem'))
-      expect(leave).toHaveBeenCalledTimes(1)
-      expect(isOpen()).toBe(true)
-      if (outcome === 'resolve') gate.resolve()
-      else gate.reject(new Error('no'))
-      await expect.poll(isOpen).toBe(false)
-      expect(calls()).toEqual([true, false])
-    })
+  const closesOnce = async (settle: (gate: PromiseWithResolvers<void>) => void) => {
+    const { gate, leave } = await leaving()
+    expect($('[role="menuitem"]').getAttribute('aria-busy')).toBe('true')
+    await expect.poll(() => $('[role="menuitem"]').textContent).toBe('正在退出')
+    expect(document.querySelector('.k-status-spin')).not.toBeNull()
+    await userEvent.click(page.getByRole('menuitem'))
+    expect(leave).toHaveBeenCalledTimes(1)
+    expect(isOpen()).toBe(true)
+    settle(gate)
+    await expect.poll(isOpen).toBe(false)
+    expect(calls()).toEqual([true, false])
+  }
+
+  test('退出成功：菜单留着、再按无效，结束后收起一次', () => closesOnce((gate) => gate.resolve()))
+
+  test('退出失败（reject）：同样只收起一次', () => closesOnce((gate) => gate.reject(new Error('no'))))
 
   test('很快就结束的退出：不出转圈，直接收起', async () => {
     const { gate } = await leaving()
