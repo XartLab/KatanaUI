@@ -14,6 +14,8 @@
 - **`UserMenu` 用户菜单。** 顶栏账户菜单：身份、去处、行内开关（主题、在线状态）、退出登录（可等 Promise）。
 - **`DropdownMenuRadioItem` 加 `variant="bare"`。** 同 `DropdownMenuCheckboxItem` 的 `bare`：不带行的皮肤与勾选列。
 - **`DragRipple` 可以带抓手。** 给 `labels.handle` 后每行出一个抓手：只从抓手起拖、触屏也能拖、抓手上按方向键挪一格、Home / End 挪到头尾。不给时不变。
+- **通用的折线、柱状、环形图（#543）。** `LineChart`（实线、虚线、点阵面，缺数断开）、`BarChart`（并排几组、按正负或逐根着色、均值线，纵轴总从 0 起）、`DonutChart`（小份折进「其他」、中心读数、点图例重新分环），都从 `@katana-ui/react/quant` 引，带图例、提示窗、三种状态、变矮三档与表格视图。要大号当前值与涨跌幅仍用 `KpiChart`。
+- `useScrubber` 加可选的 `page`：给了就多认 ↑↓ 与 PageUp / PageDown，一页走这么多格；不给照旧。
 
 ### Fixed
 

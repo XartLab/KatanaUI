@@ -117,6 +117,9 @@ This package is licensed under the MIT License (see LICENSE).
    2026-12-24（#545）另读 https://github.com/kuratlielia/uiarc 的 v2（`main` @ f2e04c3）与 v1（`v1` 分支 @ 25d6972），同一作者、同一许可证：
    `src/katana/status-dot.tsx`、`src/katana/copy-button.tsx`、`src/patterns/user-menu.tsx` 改自 v2 的 status-dot、copy-button、user-menu；
    `src/motion/transition/drag-ripple.tsx` 的抓手模式（labels.handle）行为照 v2 的 reorderable-list。样式与动效按我们的 token 重写。
+   仓库后来改名为 https://github.com/kuratlielia/uiarc （同一作者、同一 MIT）：v2 是 `main` @ f2e04c3，v1 是 `v1` 分支 @ 25d6972（2026-12-24 读，#543）。
+   `src/quant/line-chart.tsx`、`bar-chart.tsx`、`xy-chart.tsx`、`xy-model.ts`、`donut-chart.tsx`、`donut-model.ts` 的功能、键位、横轴字取舍、小份折叠与圆环几何改自它的 line-chart、bar-chart、donut-chart；
+   样式与动效按我们的 token 重写，弹簧、数字滚动与跟随系统减少动效的部分没有取。
    别处文件头写着「功能参照 Arc」的件（#1917、#1918、#1919）只学了它公开页面上的功能，没有取代码。许可证全文如下 / Full licence text:
 
    MIT License

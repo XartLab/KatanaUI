@@ -3779,8 +3779,10 @@ export type UseScrubberOptions = {
   /** 受控：给了就以它为准（几张图共用一个选中格时，上层持有）。 */
   index?: number | null;
   onIndexChange?: (index: number | null) => void;
+  /** 给了就多认 ↑↓ 与 PageUp / PageDown，一页走这么多格；不给时这几个键照旧留给页面滚动。 */
+  page?: number;
 };
-export declare function useScrubber({ count, mode, index: controlled, onIndexChange }: UseScrubberOptions): {
+export declare function useScrubber({ count, mode, index: controlled, onIndexChange, page }: UseScrubberOptions): {
   index: number | null;
   set: (next: number | null) => void;
   pointer: {

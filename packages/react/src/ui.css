@@ -110,6 +110,8 @@
 @import './theme/parallel-attempts.css';
 @import './theme/change-summary.css';
 @import './theme/kpi-chart.css';
+@import './theme/xy-chart.css';
+@import './theme/donut-chart.css';
 @import './theme/root-cause-tree.css';
 @import './theme/trace-waterfall.css';
 @import './theme/fallback-chain.css';

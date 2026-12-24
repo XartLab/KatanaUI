@@ -1,0 +1,136 @@
+/* SPDX-License-Identifier: MIT */
+/* DonutChart（#543）：环在左、图例在右一行一份；左右还是上下由共用的 ChartLegendLayout 定（560px）。选中的那份沿自己的中线滑出 4px。 */
+.k-donut {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  color: var(--k-content-body-foreground);
+  align-content: start;
+}
+.k-donut > .k-clegend-layout[data-position] > .k-clegend-box {
+  gap: var(--space-4);
+  align-items: center;
+}
+.k-donut > .k-clegend-layout[data-position] > .k-clegend-box > .k-clegend-plot {
+  flex: none;
+  max-width: 100%;
+}
+.k-donut-ring {
+  position: relative;
+  flex: none;
+  max-width: 100%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+.k-donut-ring:focus-visible {
+  outline: 1px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.k-donut-ring > svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.k-donut-slice {
+  transition:
+    opacity var(--dur-hover) var(--ease-hover),
+    translate calc(var(--dur-snappy) * var(--k-motion)) var(--ease-snappy);
+}
+.k-donut-slice[data-dim] {
+  opacity: 0.45;
+}
+.k-donut-slice[data-selected] {
+  translate: var(--k-donut-x) var(--k-donut-y);
+}
+.k-donut-track {
+  fill: none;
+  stroke: var(--chart-grid);
+}
+.k-donut-center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  justify-items: center;
+  translate: -50% -50%;
+  pointer-events: none;
+}
+.k-donut-center > span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.k-donut-name,
+.k-donut-share {
+  min-height: 16px;
+  color: var(--k-content-secondary-foreground);
+  font: var(--text-caption) var(--font-sans-small);
+  font-variant-numeric: tabular-nums;
+}
+.k-donut-value {
+  color: var(--k-content-primary-foreground);
+  font-family: var(--font-num);
+  line-height: 28px;
+  font-variant-numeric: tabular-nums;
+}
+.k-donut-legend {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow-y: auto;
+}
+.k-donut-legend > .k-clegend {
+  flex-direction: column;
+  flex-wrap: nowrap;
+}
+.k-donut-legend .k-clegend-item {
+  flex: none;
+  width: 100%;
+  max-width: 100%;
+}
+.k-donut-legend .k-clegend-value {
+  margin-left: auto;
+  padding-left: 8px;
+}
+/* 圈在滚动框里，焦点环画在里侧才不被裁掉。 */
+.k-donut-legend .k-clegend-item:focus-visible {
+  outline-offset: -2px;
+}
+@container (max-width: 559.98px) {
+  .k-donut-legend {
+    flex: none;
+    width: 100%;
+  }
+}
+/* 填满外框（layout.size='fill'）：环的边长跟外框剩下的高走。 */
+.k-donut[data-fill] {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.k-donut[data-fill] > .k-clegend-layout {
+  flex: 1 1 0;
+  min-height: 0;
+}
+.k-donut[data-fill] > .k-clegend-layout[data-position] > .k-clegend-box > .k-clegend-plot {
+  display: grid;
+  flex: 1 1 0;
+  place-items: center;
+  height: 100%;
+}
+.k-donut[data-fill] .k-donut-ring {
+  height: 100%;
+}
+.k-donut[data-fill] .k-donut-legend {
+  max-height: 100%;
+}
+@container (max-width: 559.98px) {
+  .k-donut[data-fill] .k-donut-legend {
+    max-height: 50%;
+  }
+}
