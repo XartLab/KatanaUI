@@ -52,6 +52,11 @@
   pointer-events: none;
   white-space: nowrap;
 }
+/* 浮窗是 LCD 深底，Paper 的正文字也是深色，叠在一起看不清：窗里的字改从 LCD 的字色取。 */
+[data-theme='paper'] .k-ck-tip {
+  --k-content-primary-foreground: var(--lcd-fg);
+  --k-content-secondary-foreground: color-mix(in srgb, var(--lcd-fg) 70%, var(--lcd-bg));
+}
 .k-ck-tip[data-side='left'] {
   transform: translateX(calc(-100% - 10px));
 }
