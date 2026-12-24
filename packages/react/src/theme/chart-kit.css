@@ -221,10 +221,6 @@
     top var(--dur-reorder) var(--ease-snappy),
     transform var(--dur-reorder) var(--ease-snappy);
 }
-.k-ql-cursor,
-.k-vb-cursor {
-  transition: transform var(--dur-reorder) var(--ease-snappy);
-}
 .k-plot-xaxis {
   position: relative;
   height: 14px;

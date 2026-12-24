@@ -9153,6 +9153,7 @@
         "@katana/cn",
         "@katana/horizon-model",
         "@katana/live",
+        "@katana/motion-preference",
         "@katana/series-geometry"
       ],
       "files": [

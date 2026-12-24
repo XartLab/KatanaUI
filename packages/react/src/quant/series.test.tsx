@@ -384,7 +384,7 @@ describe('地平线图分带', () => {
         {...view}
       />,
     )
-    expect(pick).toMatch(/<button[^>]*class="k-hz-label"[^>]*aria-pressed="true"/)
+    expect(pick).toMatch(/<button[^>]*class="k-hz-label k-press-flat"[^>]*aria-pressed="true"/)
     const legend = (bands: number) =>
       renderToStaticMarkup(
         <HorizonLegend max={5} bands={bands} formatValue={String} labels={{ negative: '出', positive: '进' }} />,

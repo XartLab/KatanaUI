@@ -17706,6 +17706,17 @@ button.k-quote-card.is-link:focus-visible {
   transform: translateX(10px);
 }
 
+[data-theme="paper"] .k-ck-tip {
+  --k-content-primary-foreground: var(--lcd-fg);
+  --k-content-secondary-foreground: var(--lcd-fg);
+}
+
+@supports (color: color-mix(in lab, red, red)) {
+  [data-theme="paper"] .k-ck-tip {
+    --k-content-secondary-foreground: color-mix(in srgb, var(--lcd-fg) 70%, var(--lcd-bg));
+  }
+}
+
 .k-ck-tip[data-side="left"] {
   transform: translateX(calc(-100% - 10px));
 }
@@ -17860,6 +17871,14 @@ button.k-quote-card.is-link:focus-visible {
   position: absolute;
   top: 0;
   bottom: 0;
+}
+
+.k-plot-cross, :is(.k-ck-end, .k-symov-dot):has( ~ .k-plot-cross) {
+  transition: left var(--dur-reorder) var(--ease-snappy), top var(--dur-reorder) var(--ease-snappy);
+}
+
+.k-ck-tip {
+  transition: left var(--dur-reorder) var(--ease-snappy), top var(--dur-reorder) var(--ease-snappy), transform var(--dur-reorder) var(--ease-snappy);
 }
 
 .k-plot-xaxis {
@@ -19780,14 +19799,12 @@ button.k-heat-cell[data-active="true"] {
   flex: none;
 }
 
-:root:not([data-motion="reduce"]) .k-hz-rows {
+.k-hz-rows[data-glide] {
   --dur-reorder: .333s;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  :root[data-motion="system"] .k-hz-rows {
-    --dur-reorder: 0s;
-  }
+.k-hz-rows[data-glide] :is(.k-plot-cross, .k-ck-tip) {
+  --dur-reorder: .24s;
 }
 
 button.k-hz-label {
@@ -19863,7 +19880,7 @@ button.k-hz-label:focus-visible {
 
 .k-hz-legend-ramp > i {
   height: 8px;
-  transition: flex-grow var(--dur-snappy) var(--ease-snappy), margin var(--dur-snappy) var(--ease-snappy), background-color var(--dur-snappy) var(--ease-snappy), opacity var(--dur-snappy) var(--ease-snappy);
+  transition: flex-grow var(--dur-snappy) var(--ease-snappy), background-color var(--dur-snappy) var(--ease-snappy), opacity var(--dur-snappy) var(--ease-snappy);
   flex: 1 1 0;
   margin-inline: 1px;
 }
@@ -21355,6 +21372,7 @@ button.k-sm-head:focus-visible {
 }
 
 .k-vb-cursor {
+  transition: transform var(--dur-reorder) var(--ease-snappy);
   stroke: var(--k-content-secondary-foreground);
   stroke-width: 1px;
   vector-effect: non-scaling-stroke;
@@ -28992,6 +29010,7 @@ button.k-sm-head:focus-visible {
 }
 
 .k-ql-cursor {
+  transition: transform var(--dur-reorder) var(--ease-snappy);
   stroke: var(--k-content-secondary-foreground);
   stroke-width: 1px;
   vector-effect: non-scaling-stroke;

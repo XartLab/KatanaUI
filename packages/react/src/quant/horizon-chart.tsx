@@ -18,6 +18,7 @@ import { splitLabel } from '../lib/chart/chart-kit/chart-legend-model.ts'
 import { tooltipRows, type TooltipMode } from '../lib/chart/chart-kit/tooltip-rows.ts'
 import { useChartCrosshair } from '../lib/chart/chart-kit/use-chart-crosshair.ts'
 import { useFlipList } from '../lib/live.ts'
+import { useMotionReduced } from '../lib/motion-preference.tsx'
 import { bandLevel, bandOpacity, horizonMax, HORIZON_BANDS } from './horizon-model.ts'
 import { ChartActions } from '../lib/chart/chart-kit/chart-actions.tsx'
 import { SeriesChartTable, type SeriesTableViewProps } from '../lib/chart/chart-kit/chart-table.tsx'
@@ -167,7 +168,7 @@ function RowName({ row, children }: { row: HorizonRow; children: ReactNode }) {
   return (
     <button
       type="button"
-      className="k-hz-label"
+      className="k-hz-label k-press-flat"
       title={row.label}
       aria-pressed={row.selected === true}
       onClick={row.onSelect}
@@ -215,6 +216,7 @@ export function HorizonChart({
   }
   // 行序变了，行滑到新位置（同自选表）：一眼看得出谁上去了、谁下来了。
   const list = useRef<HTMLDivElement>(null)
+  const reduced = useMotionReduced()
   useFlipList(
     list,
     rows.map((row) => row.key),
@@ -280,6 +282,7 @@ export function HorizonChart({
       <div
         ref={list}
         className="k-hz-rows"
+        data-glide={reduced ? undefined : ''}
         role="group"
         aria-label={label}
         hidden={tableView && ready}

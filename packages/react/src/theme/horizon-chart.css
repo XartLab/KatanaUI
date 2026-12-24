@@ -106,19 +106,13 @@
 .k-hz-label-tail {
   flex: none;
 }
-/* 换位跟带的变形同一拍（默认的 240ms 在二十行里跳得太快）；减少动态效果时照旧直接到位。 */
-:root:not([data-motion='reduce']) .k-hz-rows {
+/* 换位跟带的变形同一拍（默认的 240ms 在二十行里跳得太快）。减少动态效果时件不挂 data-glide，照令牌直接到位。 */
+.k-hz-rows[data-glide] {
   --dur-reorder: 333ms; /* 同 --dur-snappy；useFlipList 读的是毫秒数 */
 }
 /* 十字线与浮窗还是全库那一拍。 */
-:root:not([data-motion='reduce']) .k-hz-rows :is(.k-plot-cross, .k-ck-tip) {
+.k-hz-rows[data-glide] :is(.k-plot-cross, .k-ck-tip) {
   --dur-reorder: 240ms;
-}
-@media (prefers-reduced-motion: reduce) {
-  :root[data-motion='system'] .k-hz-rows,
-  :root[data-motion='system'] .k-hz-rows :is(.k-plot-cross, .k-ck-tip) {
-    --dur-reorder: 0ms;
-  }
 }
 /* 点选（#552）：名字是按钮；选中的行名字用主文字色加粗，指针所在的行只把名字提亮，带的颜色不动（颜色就是数）。 */
 button.k-hz-label {
@@ -188,7 +182,6 @@ button.k-hz-label:focus-visible {
   margin-inline: 1px;
   transition:
     flex-grow var(--dur-snappy) var(--ease-snappy),
-    margin var(--dur-snappy) var(--ease-snappy),
     background-color var(--dur-snappy) var(--ease-snappy),
     opacity var(--dur-snappy) var(--ease-snappy);
 }
