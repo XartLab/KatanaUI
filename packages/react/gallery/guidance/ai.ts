@@ -80,8 +80,12 @@ const ai: GuidanceMap = {
   },
   'ai-prompt-input': {
     aliases: ['Composer', 'Chat input', 'Prompt box', 'Message input'],
-    use: ['对话的输入区：多行、附件、发送、流式中停止。', '把模型选择、上下文用量放进 children 的工具栏。'],
-    avoid: ['单行的搜索框用 input。', '别靠 placeholder 当读屏名。'],
+    use: [
+      '对话的输入区：多行、附件、发送、流式中停止。',
+      '把模型选择、上下文用量放进 children 的工具栏。',
+      '要 @ 品种、@ 策略时传 mentions（#544）：草稿里提及写成 [@名字](类别:id)，字数按看得见的字算（@ 也算，id 不算）。',
+    ],
+    avoid: ['单行的搜索框用 SearchField。', '别靠 placeholder 当读屏名。'],
     a11y: ['文本框名字取 label，必传；发送钮名字在流式中变成「停止」。', '中文输入法选词时的回车不会发送。'],
   },
   'ai-suggestions': {

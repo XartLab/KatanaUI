@@ -16,9 +16,18 @@
 - **`DragRipple` 可以带抓手。** 给 `labels.handle` 后每行出一个抓手：只从抓手起拖、触屏也能拖、抓手上按方向键挪一格、Home / End 挪到头尾。不给时不变。
 - **通用的折线、柱状、环形图（#543）。** `LineChart`（实线、虚线、点阵面，缺数断开）、`BarChart`（并排几组、按正负或逐根着色、均值线，纵轴总从 0 起）、`DonutChart`（小份折进「其他」、中心读数、点图例重新分环），都从 `@katana-ui/react/quant` 引，带图例、提示窗、三种状态、变矮三档与表格视图。要大号当前值与涨跌幅仍用 `KpiChart`。
 - `useScrubber` 加可选的 `page`：给了就多认 ↑↓ 与 PageUp / PageDown，一页走这么多格；不给照旧。
+- **`SearchField` 搜索框。** 放大镜、位置常驻的清除钮、Esc 先清空，`trailing` 放条数。新写的搜索框用它，不用再手拼 `Input type="search"`。
+- **`TimePicker` 时刻选择。** 逐段打字加按步长列出的时刻，`range` 可跨零点（夜盘）；值是 `HH:mm`。
+- **`ColorPicker` 取色。** 给图表线与指标配色：取色面、色相与不透明度、四种写法、吸管、与底色的对比度、可存可拖的颜色；回调一律给小写 hex。
+- **`MentionInput` @ 提及，`AiPromptInput` 加 `mentions`。** 打 @ 选品种、策略，提及是一整块、带 id。`AiPromptInput` 的草稿仍是字串，提及写成 `[@名字](类别:id)`，用 `mentionsFromText` 读回；不传 `mentions` 与原来一样。
+
+### Changed
+
+- `TemplateLibrary` 的搜索框换成 `SearchField`，图标与字的位置差 1px 以内，不用改调用。
 
 ### Fixed
 
+- `DateTimeInput` 时刻没填时两段是空白，现在显示占位线。
 - 文字对比度：Console、Paper、Dim 三个主题的次级文字略调亮或调深到 ≥ 4.5:1；15 处原先用第三级灰写的文字改用次级文字色；矩阵热力格的涨跌底色整体变浅，字读得清。
 - 无障碍：新闻流股票胶囊与文件上传区的可访问名称现在包含屏幕上看得见的字。
 

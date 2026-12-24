@@ -177,6 +177,7 @@ import { AlertDemo, ProgressDemo, ToastDemo } from './pages/feedback.tsx'
 import { ToastStackDemo } from './pages/toast-stack.tsx'
 import { ComboboxDemo, CommandDemo } from './pages/pickers.tsx'
 import { TagComboboxDemo } from './pages/tag-combobox.tsx'
+import { ColorPickerDemo, MentionInputDemo, SearchFieldDemo, TimePickerDemo } from './pages/arc-pickers.tsx'
 import { EventTimelineDemo, JsonViewerDemo } from './pages/arc-controls.tsx'
 import {
   ChipGroupDemo,
@@ -497,6 +498,10 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
   command: CommandDemo,
   combobox: ComboboxDemo,
   'tag-combobox': TagComboboxDemo,
+  'search-field': SearchFieldDemo,
+  'time-picker': TimePickerDemo,
+  'color-picker': ColorPickerDemo,
+  'mention-input': MentionInputDemo,
   separator: SeparatorDemo,
   'scroll-area': ScrollAreaDemo,
   field: FieldDemo,

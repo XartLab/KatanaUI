@@ -24,6 +24,8 @@
 @import './theme/tag-input.css';
 @import './theme/tag-combobox.css';
 @import './theme/inline-edit.css';
+@import './theme/color-picker.css';
+@import './theme/mention-input.css';
 @import './theme/shortcut-recorder.css';
 @import './theme/shortcut-sheet.css';
 @import './theme/chip-group.css';

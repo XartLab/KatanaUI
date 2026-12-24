@@ -120,6 +120,9 @@ This package is licensed under the MIT License (see LICENSE).
    仓库后来改名为 https://github.com/kuratlielia/uiarc （同一作者、同一 MIT）：v2 是 `main` @ f2e04c3，v1 是 `v1` 分支 @ 25d6972（2026-12-24 读，#543）。
    `src/quant/line-chart.tsx`、`bar-chart.tsx`、`xy-chart.tsx`、`xy-model.ts`、`donut-chart.tsx`、`donut-model.ts` 的功能、键位、横轴字取舍、小份折叠与圆环几何改自它的 line-chart、bar-chart、donut-chart；
    样式与动效按我们的 token 重写，弹簧、数字滚动与跟随系统减少动效的部分没有取。
+   #544 起读它改名后的仓库 https://github.com/kuratlielia/uiarc （同一作者，MIT；v2 = `main` 提交 f2e04c3，v1 = `v1` 分支提交 25d6972，2026-12-24 读）：
+   `src/primitives/search-field.tsx`、`src/patterns/time-picker.tsx`、`color-picker.tsx`、`mention-input.tsx` 改自同名的 search-field、time-picker、color-picker、mention-input，
+   取行为、键位与部件划分；实现换成 UI SDK（见第 16 项）与本包的基础件，样式按我们的 token 写，没有搬它的 CSS。
    别处文件头写着「功能参照 Arc」的件（#1917、#1918、#1919）只学了它公开页面上的功能，没有取代码。许可证全文如下 / Full licence text:
 
    MIT License
