@@ -9,7 +9,7 @@
 
 ### Added
 
-- **`HorizonChart` 能当一天的板块轮动图用（#552）。** `formatX` 除了函数还能给 `HorizonAxis`：刻度、时段断点（A 股午休）、最新一格（盘中后面还没到的不算）、受控扫读、读数行只给读屏。行可以给 `selected` 与 `onSelect`；`tooltipMode` 多一个 `none`；行序变了行滑到新位置；名字与数值两列的宽用 `--k-hz-label-w`、`--k-hz-value-w` 改。新件 `HorizonLegend` 写出两端满刻度。不用改调用。
+- **`HorizonChart` 能当一天的板块轮动图用（#552）。** `formatX` 除了函数还能给 `HorizonAxis`：刻度、时段断点（A 股午休）、最新一格（盘中后面还没到的不算）、受控扫读、读数行只给读屏。行可以给 `selected` 与 `onSelect`；`tooltipMode` 多一个 `none`；行序变了行滑到新位置，换带数时色带折叠展开，换数据时形状连续变过去；`useFlipList` 多一个可选的 `layout`，行高跟着变时直接到位；名字与数值两列的宽用 `--k-hz-label-w`、`--k-hz-value-w` 改。新件 `HorizonLegend` 写出两端满刻度。不用改调用。
 
 ### Fixed
 

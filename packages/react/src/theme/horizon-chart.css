@@ -47,6 +47,15 @@
   height: 100%;
   clip-path: inset(0 round 2px);
 }
+/* 换带数是同一批层在折叠展开（transform），换数据是同一条线在变形（d），行的满刻度变了也走 d；都不闪不跳（#552）。 */
+.k-hz-band {
+  transform-origin: 0 100px;
+  transition:
+    transform var(--dur-snappy) var(--ease-snappy),
+    d var(--dur-snappy) var(--ease-snappy),
+    fill var(--dur-snappy) var(--ease-snappy),
+    fill-opacity var(--dur-snappy) var(--ease-snappy);
+}
 .k-hz-band[data-sign='up'],
 .k-hz-legend-ramp > [data-sign='up'] {
   fill: var(--div-pos-200);
@@ -58,12 +67,12 @@
   background: var(--div-neg-200);
 }
 /* 最里一档（值最大）全饱和：面积小，强的时段一眼看得到。只有一档时不用。 */
-.k-hz-band[data-sign='up'][data-outer='true']:not([data-band='0']),
+.k-hz-band[data-sign='up'][data-outer='true'],
 .k-hz-legend-ramp > [data-sign='up'][data-outer='true'] {
   fill: var(--div-pos);
   background: var(--div-pos);
 }
-.k-hz-band[data-sign='down'][data-outer='true']:not([data-band='0']),
+.k-hz-band[data-sign='down'][data-outer='true'],
 .k-hz-legend-ramp > [data-sign='down'][data-outer='true'] {
   fill: var(--div-neg);
   background: var(--div-neg);
@@ -96,6 +105,15 @@
 }
 .k-hz-label-tail {
   flex: none;
+}
+/* 换位跟带的变形同一拍（默认的 240ms 在二十行里跳得太快）；减少动态效果时照旧直接到位。 */
+:root:not([data-motion='reduce']) .k-hz-rows {
+  --dur-reorder: 333ms; /* 同 --dur-snappy；useFlipList 读的是毫秒数 */
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[data-motion='system'] .k-hz-rows {
+    --dur-reorder: 0ms;
+  }
 }
 /* 点选（#552）：名字是按钮；选中的行名字用主文字色加粗，指针所在的行只把名字提亮，带的颜色不动（颜色就是数）。 */
 button.k-hz-label {
@@ -154,14 +172,24 @@ button.k-hz-label:focus-visible {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+/* 换带数时色块伸缩、总宽不变，跟图里的带同一拍。 */
 .k-hz-legend-ramp {
   display: flex;
-  gap: 2px;
   width: 132px;
 }
 .k-hz-legend-ramp > i {
-  flex: 1;
+  flex: 1 1 0;
   height: 8px;
+  margin-inline: 1px;
+  transition:
+    flex-grow var(--dur-snappy) var(--ease-snappy),
+    margin var(--dur-snappy) var(--ease-snappy),
+    background-color var(--dur-snappy) var(--ease-snappy),
+    opacity var(--dur-snappy) var(--ease-snappy);
+}
+.k-hz-legend-ramp > [data-off] {
+  flex-grow: 0;
+  margin-inline: 0;
 }
 .k-hz-legend-ramp > b {
   width: 2px;

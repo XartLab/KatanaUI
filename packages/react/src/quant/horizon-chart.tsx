@@ -10,7 +10,7 @@
 // 2026-12-24（#552）：行序变了行滑到新位置（useFlipList）；值最小的一档以前几乎看不见，改成 -200 按 bandLevel 递进、值最大的一档全饱和；刻度、时段断点、受控扫读收在 HorizonAxis。
 // 交互再读 Arc Horizon chart 页面（uiarc.dev/components/blocks/horizon-chart，Pro，2026-12-24，只看页面，没取代码）。图例是单独的 HorizonLegend。
 // 不接共用图例（每行自己写名字）与变矮三档（高度由行数定，外框不定高）。
-import { memo, useRef, useState, type ReactNode } from 'react'
+import { memo, useMemo, useRef, useState, type ReactNode } from 'react'
 import { cn } from '../lib/cn.ts'
 import { ChartState } from '../lib/chart/chart-kit/chart-state.tsx'
 import { chartStatus, type ChartStatusProps } from '../lib/chart/chart-kit/chart-status.ts'
@@ -18,7 +18,7 @@ import { splitLabel } from '../lib/chart/chart-kit/chart-legend-model.ts'
 import { tooltipRows, type TooltipMode } from '../lib/chart/chart-kit/tooltip-rows.ts'
 import { useChartCrosshair } from '../lib/chart/chart-kit/use-chart-crosshair.ts'
 import { useFlipList } from '../lib/live.ts'
-import { bandLevel, bandOpacity, horizonBands, horizonMax, HORIZON_BANDS } from './horizon-model.ts'
+import { bandLevel, bandOpacity, horizonMax, HORIZON_BANDS } from './horizon-model.ts'
 import { ChartActions } from '../lib/chart/chart-kit/chart-actions.tsx'
 import { SeriesChartTable, type SeriesTableViewProps } from '../lib/chart/chart-kit/chart-table.tsx'
 import { LcdTooltip } from '../lib/chart/chart-kit/lcd-tooltip.tsx'
@@ -80,28 +80,42 @@ export type HorizonChartProps = SeriesTableViewProps &
     className?: string
   }
 
-const areaOf = (heights: readonly number[], height: number, missing: readonly boolean[], gaps?: GapMode): string => {
-  if (!heights.some((h) => h > 0)) return ''
+/** 带的路径画在 0 到 100 的高里（svg 竖向拉伸到行高），行高变了路径不用重算。 */
+const BAND_H = 100
+/** 至少画几层：带数在 1 到 4 之间切换时层数不变，折叠展开才是同一批层在动。 */
+const MIN_LAYERS = 4
+
+/**
+ * 一行一种符号的整块面积：满刻度正好顶到 BAND_H，不分带。分带是把同一块面积放大 bands 倍、第 k 层往下挪 k 个行高再裁（见 Bands），
+ * 所以换带数只改 transform，换数据只改 d，两样都能连续过渡。每一格都写出来（0 也写），点数一样时 d 才能插值。
+ */
+const areaOf = (
+  values: readonly (number | null)[],
+  sign: 1 | -1,
+  max: number,
+  missing: readonly boolean[],
+  gaps?: GapMode,
+): string => {
+  const heights = values.map((value) => (value === null || !(max > 0) ? 0 : Math.max(0, (value * sign) / max) || 0))
   // 只有一个点：这一格占满整行宽（同带的意思），画一块平的，不画成三角（#288 最坏情况里看到）。
   if (heights.length === 1) {
-    const y = (height - heights[0]! * height).toFixed(2)
-    return `M0,${y}L${PLOT_W},${y}L${PLOT_W},${height}L0,${height}Z`
+    const y = (BAND_H - heights[0]! * BAND_H).toFixed(2)
+    return `M0,${y}L${PLOT_W},${y}L${PLOT_W},${BAND_H}L0,${BAND_H}Z`
   }
-  // 有缺数据的行走 areaPath（按 gaps 断开）；没有的照旧手写（输出与以前逐字相同）。
-  if (missing.some(Boolean)) {
-    const plot = makePlot(heights.length, [0, 1], { height, exact: true, padTop: 0, padBottom: 0 })
+  if (heights.length === 0) return ''
+  const plot = makePlot(heights.length, [0, 1], { height: BAND_H, exact: true, padTop: 0, padBottom: 0 })
+  // 有缺数据的行走 areaPath（按 gaps 断开）。
+  if (missing.some(Boolean))
     return areaPath(
       heights.map((h, i) => (missing[i] ? null : h)),
       plot,
       0,
       gaps,
     )
-  }
-  const plot = makePlot(heights.length, [0, 1], { height, exact: true, padTop: 0, padBottom: 0 })
   const top = heights.map(
-    (h, i) => `${i === 0 ? 'M' : 'L'}${plot.xAt(i).toFixed(2)},${(height - h * height).toFixed(2)}`,
+    (h, i) => `${i === 0 ? 'M' : 'L'}${plot.xAt(i).toFixed(2)},${(BAND_H - h * BAND_H).toFixed(2)}`,
   )
-  return `${top.join('')}L${PLOT_W},${height}L0,${height}Z`
+  return `${top.join('')}L${PLOT_W},${BAND_H}L0,${BAND_H}Z`
 }
 
 /** 一行的带。单独 memo：扫读时每动一格整张图重画，带的路径（行数 × 带数 × 点数）不用跟着重算。 */
@@ -109,28 +123,34 @@ const Bands = memo(function Bands({
   values,
   ceiling,
   bands,
-  height,
   gaps,
 }: {
   values: readonly (number | null)[]
   ceiling: number
   bands: number
-  height: number
   gaps?: GapMode
 }) {
-  const heights = horizonBands(values, ceiling, bands)
-  const missing = values.map((value) => value === null || !Number.isFinite(value))
-  return (['positive', 'negative'] as const).flatMap((side) =>
-    heights[side].map((band, k) => (
+  // 路径只跟数据走，换带数时不重算（二十行、每行 241 格时那一下明显）。
+  const areas = useMemo(() => {
+    const missing = values.map((value) => value === null || !Number.isFinite(value))
+    return ([1, -1] as const).map((sign) => ({ sign, d: areaOf(values, sign, ceiling, missing, gaps) }))
+  }, [values, ceiling, gaps])
+  const layers = Array.from({ length: Math.max(MIN_LAYERS, bands) }, (_, k) => k)
+  return areas.flatMap(({ sign, d }) =>
+    layers.map((k) => (
       <path
-        key={`${side}${k}`}
+        key={`${sign}${k}`}
         className="k-hz-band"
         data-slot="horizon-band"
-        data-sign={side === 'positive' ? 'up' : 'down'}
+        data-sign={sign === 1 ? 'up' : 'down'}
         data-band={k}
-        data-outer={k === bands - 1 ? 'true' : undefined}
-        style={{ fillOpacity: bandOpacity(k, bands) }}
-        d={areaOf(band, height, missing, gaps)}
+        data-off={k >= bands ? '' : undefined}
+        data-outer={k === bands - 1 && bands > 1 ? 'true' : undefined}
+        style={{
+          fillOpacity: k >= bands ? 0 : bandOpacity(k, bands),
+          transform: `translateY(${k * BAND_H}px) scaleY(${bands})`,
+        }}
+        d={d}
       />
     )),
   )
@@ -198,6 +218,7 @@ export function HorizonChart({
   useFlipList(
     list,
     rows.map((row) => row.key),
+    rowHeight,
   )
   const [hoverRow, setHoverRow] = useState<string | null>(null)
   const [tableView, setTableView] = useState(false)
@@ -304,14 +325,8 @@ export function HorizonChart({
                   setHoverRow(null)
                 }}
               >
-                <svg viewBox={`0 0 ${PLOT_W} ${rowHeight}`} preserveAspectRatio="none" aria-hidden="true">
-                  <Bands
-                    values={ready ? row.values : NO_VALUES}
-                    ceiling={ceiling}
-                    bands={bands}
-                    height={rowHeight}
-                    gaps={gaps}
-                  />
+                <svg viewBox={`0 0 ${PLOT_W} ${BAND_H}`} preserveAspectRatio="none" aria-hidden="true">
+                  <Bands values={ready ? row.values : NO_VALUES} ceiling={ceiling} bands={bands} gaps={gaps} />
                 </svg>
                 {axis?.breaks?.map((i) => (
                   <span key={i} className="k-hz-break" data-slot="horizon-break" style={{ left: xOf(i) }} />
@@ -404,13 +419,14 @@ export type HorizonLegendProps = {
 
 /** 地平线图的图例：左负右正，越往外越深；两端写满刻度。换带数时外框不变。 */
 export function HorizonLegend({ max, bands = HORIZON_BANDS, formatValue, labels, className }: HorizonLegendProps) {
-  const steps = Array.from({ length: bands }, (_, k) => k)
+  const steps = Array.from({ length: Math.max(MIN_LAYERS, bands) }, (_, k) => k)
   const swatch = (sign: 'up' | 'down', k: number) => (
     <i
       key={`${sign}${k}`}
       data-sign={sign}
+      data-off={k >= bands ? '' : undefined}
       data-outer={bands > 1 && k === bands - 1 ? 'true' : undefined}
-      style={{ opacity: bandLevel(k, bands) }}
+      style={{ opacity: k >= bands ? 0 : bandLevel(k, bands) }}
     />
   )
   return (

@@ -158,17 +158,24 @@ function spotOf(el: Element, box: DOMRect, scroll: { left: number; top: number }
  * ids 的顺序变了，让行用 FLIP（First-Last-Invert-Play）从旧位置平滑移到新位置，LIVE_REORDER_MS（240ms），缓动 --ease-snappy。
  * 子元素用 data-live-id 标识；没渲染的行（虚拟列表之外的）没有元素，跳过；新出现的行没有旧位置，也跳过（它走 useEnterMarks）。
  * 用 Web Animations API 的 element.animate，只动 transform，不改 DOM 顺序，也不占用元素的 className / style。
+ * layout（可选，如行高）跟 ids 一起变时不播、直接到位：行在变高，只挪位置会让挪动中的行互相盖住（#552）。
  * 每次提交都记一次各行的位置（行高变了也要有最新的「旧位置」），但只有 ids 变了才播。动画播到一半又被重排时，从当前看到的位置接着走。
  */
-export function useFlipList(containerRef: RefObject<HTMLElement | null>, ids: readonly string[]): void {
+export function useFlipList(
+  containerRef: RefObject<HTMLElement | null>,
+  ids: readonly string[],
+  layout?: string | number,
+): void {
   const spots = useRef(new Map<string, Spot>())
   const animations = useRef(new Map<string, Animation>())
   const lastIds = useRef<readonly string[]>(ids)
+  const lastLayout = useRef(layout)
   useLayoutEffect(() => {
     const container = containerRef.current
     if (!container) return
-    const reordered = !sameIds(lastIds.current, ids)
+    const reordered = !sameIds(lastIds.current, ids) && lastLayout.current === layout
     lastIds.current = ids
+    lastLayout.current = layout
     const box = container.getBoundingClientRect()
     const scroll = { left: container.scrollLeft, top: container.scrollTop }
     const rows = [...container.querySelectorAll<HTMLElement>('[data-live-id]')]
