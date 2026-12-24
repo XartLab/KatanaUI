@@ -110,8 +110,13 @@
 :root:not([data-motion='reduce']) .k-hz-rows {
   --dur-reorder: 333ms; /* 同 --dur-snappy；useFlipList 读的是毫秒数 */
 }
+/* 十字线与浮窗还是全库那一拍。 */
+:root:not([data-motion='reduce']) .k-hz-rows :is(.k-plot-cross, .k-ck-tip) {
+  --dur-reorder: 240ms;
+}
 @media (prefers-reduced-motion: reduce) {
-  :root[data-motion='system'] .k-hz-rows {
+  :root[data-motion='system'] .k-hz-rows,
+  :root[data-motion='system'] .k-hz-rows :is(.k-plot-cross, .k-ck-tip) {
     --dur-reorder: 0ms;
   }
 }

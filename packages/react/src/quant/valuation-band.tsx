@@ -164,7 +164,16 @@ export function ValuationBand({
               />
             ))}
             <path className="k-vb-price" data-slot="valuation-band-price" d={linePath(price, plot)} />
-            {at !== null && <line className="k-vb-cursor" x1={plot.xAt(at)} x2={plot.xAt(at)} y1={0} y2={height} />}
+            {at !== null && (
+              <line
+                className="k-vb-cursor"
+                x1={0}
+                x2={0}
+                y1={0}
+                y2={height}
+                style={{ transform: `translateX(${plot.xAt(at)}px)` }}
+              />
+            )}
           </svg>
           <PlotYAxis plot={plot} format={formatPrice} />
           {spreadTails(

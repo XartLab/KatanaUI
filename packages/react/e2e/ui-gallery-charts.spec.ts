@@ -157,6 +157,56 @@ for (const theme of THEMES) {
       await expect.poll(() => gap('[data-slot="horizon-axis"] span:nth-child(2)')).toBeLessThan(1.5)
     })
 
+    test('十字线带点滑：跳一大步时线从旧位置滑过去，读数立刻换；浮窗换边后不出图；减少动态效果时直接到位', async ({
+      page,
+    }) => {
+      const demo = (await open(page, theme, 'brush-chart')).locator('[data-gallery-brush]')
+      const main = demo.locator('[data-slot="brush-main"]')
+      const cross = demo.locator('[data-slot="brush-cross"]')
+      const box = (await main.boundingBox())!
+      const to = (part: number) => page.mouse.move(box.x + box.width * part, box.y + box.height / 2)
+      // 逐帧记下线的位置（0–1），直到停稳。
+      const film = () =>
+        page.evaluate(
+          () =>
+            new Promise<number[]>((resolve) => {
+              const main = document.querySelector('[data-gallery-brush] [data-slot="brush-main"]')!
+              const seen: number[] = []
+              const started = performance.now()
+              const frame = () => {
+                const line = main.querySelector('[data-slot="brush-cross"]')!.getBoundingClientRect()
+                const plot = main.getBoundingClientRect()
+                seen.push((line.x - plot.x) / plot.width)
+                if (performance.now() - started < 600) requestAnimationFrame(frame)
+                else resolve(seen)
+              }
+              requestAnimationFrame(frame)
+            }),
+        )
+      const midway = (seen: number[]) => {
+        const [from, end] = [seen[0]!, seen.at(-1)!]
+        return seen.filter((x) => Math.abs(x - from) > 0.02 && Math.abs(x - end) > 0.02).length
+      }
+      await to(0.3)
+      await expect(cross).toBeVisible()
+      const before = await demo.locator('[data-slot="brush-readout"]').textContent()
+      const gliding = film()
+      await to(0.9)
+      await expect(demo.locator('[data-slot="brush-readout"]')).not.toHaveText(before!)
+      const seen = await gliding
+      expect(seen.at(-1)! - seen[0]!).toBeGreaterThan(0.4)
+      expect(midway(seen)).toBeGreaterThan(1)
+      const tip = demo.locator('[data-slot="lcd-tooltip"]')
+      await expect(tip).toHaveAttribute('data-side', 'left')
+      const placed = (await tip.boundingBox())!
+      expect(placed.x + placed.width).toBeLessThanOrEqual(box.x + box.width)
+
+      await page.evaluate(() => document.documentElement.setAttribute('data-motion', 'reduce'))
+      const still = film()
+      await to(0.3)
+      expect(midway(await still)).toBe(0)
+    })
+
     test('SmallMultiples：六格同步十字线、键盘扫读与 Esc；点标题触发 onSelect', async ({ page }) => {
       const sec = await open(page, theme, 'small-multiples')
       const demo = sec.locator('[data-gallery-multiples="each"]')
