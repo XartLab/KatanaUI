@@ -37798,6 +37798,89 @@ button.k-cntl-card:focus-visible {
   margin: 0;
 }
 
+.k-ht {
+  gap: var(--space-2);
+  min-width: 0;
+  height: 320px;
+  color: var(--k-content-primary-foreground);
+  flex-direction: column;
+  display: flex;
+}
+
+.k-ht-stage {
+  border-radius: var(--radius-md);
+  outline: none;
+  flex: 1;
+  min-height: 0;
+  position: relative;
+}
+
+.k-ht-stage:focus-visible {
+  outline: 1px solid var(--focus-ring);
+}
+
+.k-ht-canvas {
+  width: 100%;
+  height: 100%;
+  font: var(--text-num-sm) var(--font-num-small);
+  touch-action: pan-y;
+  position: absolute;
+  inset: 0;
+}
+
+.k-ht[data-view="terrain"] .k-ht-canvas {
+  cursor: grab;
+}
+
+.k-ht[data-view="terrain"] .k-ht-canvas[data-dragging] {
+  cursor: grabbing;
+}
+
+.k-ht-reset {
+  border-radius: var(--radius-md);
+  background: var(--k-surface-raised-background);
+  height: 24px;
+  color: var(--k-content-primary-foreground);
+  font: var(--text-caption) var(--font-sans);
+  cursor: pointer;
+  border: 0;
+  padding: 0 8px;
+  position: absolute;
+  top: 0;
+  right: 0;
+}
+
+.k-ht-reset:focus-visible {
+  outline: 1px solid var(--focus-ring);
+}
+
+.k-ht-legend {
+  color: var(--k-content-secondary-foreground);
+  font: var(--text-caption) var(--font-sans-small);
+  align-items: center;
+  gap: 6px;
+  display: flex;
+}
+
+.k-ht-legend > i {
+  border-radius: var(--radius-sm);
+  background: linear-gradient(to right, var(--k-ht-color, var(--series-1)), var(--k-ht-color, var(--series-1)));
+  width: 72px;
+  height: 6px;
+}
+
+@supports (color: color-mix(in lab, red, red)) {
+  .k-ht-legend > i {
+    background: linear-gradient(to right, var(--ds-c-aurx9d), var(--k-ht-color, var(--series-1)));
+  }
+}
+
+.k-ht-none {
+  color: var(--k-content-secondary-foreground);
+  font: var(--text-caption) var(--font-sans);
+  margin: auto;
+}
+
 .k-pcb {
   gap: var(--space-2);
   min-width: 0;
@@ -43240,6 +43323,7 @@ button.k-rb-status:focus-visible {
   --ds-c-1r5edp6: color-mix(in srgb, var(--pnl-up) 24%, transparent);
   --ds-c-qbul3h: color-mix(in srgb, var(--signal-amber) 12%, transparent);
   --ds-c-14h5ztb: color-mix(in srgb, var(--signal-amber) 50%, transparent);
+  --ds-c-aurx9d: color-mix(in srgb, var(--k-ht-color, var(--series-1)) 26%, var(--k-surface-base-background));
   --ds-c-3lkhn5: color-mix(in srgb, var(--k-content-primary-foreground) calc(5% + var(--k-pcb-step, 0) * 4%), transparent);
   --ds-c-1njgzbb: color-mix(in srgb, var(--k-content-primary-foreground) 12%, transparent);
   --ds-c-2xn4b5: #0009;
@@ -43310,6 +43394,7 @@ button.k-rb-status:focus-visible {
   --k-grid-head-h: initial;
   --k-grid-hidden-right: initial;
   --k-grid-min: initial;
+  --k-ht-color: initial;
   --k-in-cc-k: initial;
   --k-in-cc-radius: initial;
   --k-in-cc-stroke: initial;

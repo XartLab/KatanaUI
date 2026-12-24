@@ -121,6 +121,93 @@ for (const theme of THEMES) {
       await expect(demo.locator('[data-slot="horizon-row"]').first()).toBeHidden()
     })
 
+    test('HeatTerrain：平面与立体来回切，点柱子选中并推近，拖动后能复位；键盘走格与选中；减少动态效果时一帧到位', async ({
+      page,
+    }) => {
+      const sec = await open(page, theme, 'heat-terrain')
+      const demo = sec.locator('[data-gallery-terrain="themes"]')
+      const canvas = demo.locator('[data-slot="heat-terrain-canvas"]')
+      const reset = demo.locator('[data-slot="heat-terrain-reset"]')
+      const readout = demo.locator('[data-slot="heat-terrain-readout"]')
+      const picked = sec.getByTestId('terrain-picked')
+      const pixels = () => canvas.evaluate((node) => (node as HTMLCanvasElement).toDataURL())
+      /** 等画面停下来，返回停下时的那一帧。 */
+      const settled = async () => {
+        let last = await pixels()
+        await expect
+          .poll(async () => {
+            const before = last
+            last = await pixels()
+            return before === last
+          })
+          .toBe(true)
+        return last
+      }
+      await expect(canvas).toBeVisible()
+      const terrain = await settled()
+
+      // 切到平面再切回来：两边画的不一样，回来跟原来一模一样。
+      await sec.getByText('平面', { exact: true }).click()
+      await expect.poll(pixels).not.toBe(terrain)
+      expect(await settled()).not.toBe(terrain)
+      await sec.getByText('立体', { exact: true }).click()
+      await expect.poll(pixels, { timeout: 4000 }).toBe(terrain)
+
+      // 点一根柱子：选中、推近、出复位；再点同一处不保证是同一根（镜头动了），用复位放开。
+      const box = (await canvas.boundingBox())!
+      await page.mouse.click(box.x + box.width * 0.5, box.y + box.height * 0.5)
+      await expect(picked).not.toHaveText('选中：无')
+      await expect(reset).toBeVisible()
+      await reset.click()
+      await expect(picked).toHaveText('选中：无')
+      await expect(reset).toHaveCount(0)
+      await expect(demo.getByRole('group')).toBeFocused()
+      await page.mouse.move(2, 2)
+      await expect.poll(pixels, { timeout: 4000 }).toBe(terrain)
+
+      // 拖动转视角，不算点。
+      await page.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.5)
+      await page.mouse.down()
+      await page.mouse.move(box.x + box.width * 0.7, box.y + box.height * 0.5, { steps: 6 })
+      await page.mouse.up()
+      await expect(picked).toHaveText('选中：无')
+      await expect(reset).toBeVisible()
+      await page.mouse.move(2, 2)
+      expect(await settled()).not.toBe(terrain)
+      await demo.getByRole('group').focus()
+      await page.keyboard.press('Escape')
+      await expect.poll(pixels, { timeout: 4000 }).toBe(terrain)
+
+      // 在边上按下、没拖够就移出去松开，再不按键移回来：不能接着转。
+      await page.mouse.move(box.x + 1, box.y + box.height / 2)
+      await page.mouse.down()
+      await page.mouse.move(box.x - 8, box.y + box.height / 2)
+      await page.mouse.up()
+      await page.mouse.move(box.x + box.width * 0.6, box.y + box.height / 2, { steps: 5 })
+      await expect(reset).toHaveCount(0)
+      await page.mouse.move(2, 2)
+      await expect.poll(pixels, { timeout: 4000 }).toBe(terrain)
+
+      // 键盘：先落在第一行最近一天，读数行念出来，回车选中，Esc 放开。
+      await page.keyboard.press('ArrowRight')
+      await expect(readout).toHaveText(/^机器人 12-18 \d+$/)
+      await page.keyboard.press('ArrowDown')
+      await expect(readout).toHaveText(/^算力租赁 12-18 \d+$/)
+      await page.keyboard.press('Enter')
+      await expect(picked).toHaveText('选中：算力租赁 · 12-18')
+      await page.keyboard.press('Escape')
+      await expect(picked).toHaveText('选中：无')
+
+      // 减少动态效果：切视图后下一帧就是终点。
+      await page.evaluate(() => document.documentElement.setAttribute('data-motion', 'reduce'))
+      await settled()
+      await sec.getByText('平面', { exact: true }).click()
+      await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))))
+      const first = await pixels()
+      await page.waitForTimeout(400)
+      expect(await pixels()).toBe(first)
+    })
+
     test('SmallMultiples：六格同步十字线、键盘扫读与 Esc；点标题触发 onSelect', async ({ page }) => {
       const sec = await open(page, theme, 'small-multiples')
       const demo = sec.locator('[data-gallery-multiples="each"]')
