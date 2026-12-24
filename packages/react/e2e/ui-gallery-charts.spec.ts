@@ -121,6 +121,42 @@ for (const theme of THEMES) {
       await expect(demo.locator('[data-slot="horizon-row"]').first()).toBeHidden()
     })
 
+    test('HorizonChart 一天：点行名、点带、键盘回车都选中那一行；换排序行挪位、选中跟着走；刻度与午休线对得上', async ({
+      page,
+    }) => {
+      const demo = (await open(page, theme, 'horizon-chart')).locator('[data-gallery-horizon="session"]')
+      const rows = demo.locator('[data-slot="horizon-row"]')
+      await expect(rows).toHaveCount(6)
+      const picked = demo.locator('[data-slot="horizon-row"][data-selected]')
+      await expect(picked).toHaveCount(0)
+      // 点行名。
+      await demo.getByRole('button', { name: '示例医药' }).click()
+      await expect(picked).toHaveAttribute('data-row', '示例医药')
+      await expect(demo.getByRole('button', { name: '示例医药' })).toHaveAttribute('aria-pressed', 'true')
+      // 点带。
+      await demo.locator('[data-row="示例银行"] .k-hz-plot').click()
+      await expect(picked).toHaveCount(1)
+      await expect(picked).toHaveAttribute('data-row', '示例银行')
+      // 键盘。
+      await demo.getByRole('button', { name: '示例算力' }).focus()
+      await page.keyboard.press('Enter')
+      await expect(picked).toHaveAttribute('data-row', '示例算力')
+      // 换排序：次序变了，选中的还是它。
+      const order = () => rows.evaluateAll((nodes) => nodes.map((node) => node.getAttribute('data-row')))
+      const before = await order()
+      await demo.getByText('峰值', { exact: true }).click()
+      await expect.poll(order).not.toEqual(before)
+      await expect(picked).toHaveAttribute('data-row', '示例算力')
+      // 午休线在绘图区正中，11:30/13:00 的刻度字以它为中心。
+      const middle = async (selector: string) => {
+        const box = (await demo.locator(selector).first().boundingBox())!
+        return box.x + box.width / 2
+      }
+      const gap = async (selector: string) => Math.abs((await middle(selector)) - (await middle('.k-hz-plot')))
+      await expect.poll(() => gap('[data-slot="horizon-break"]')).toBeLessThan(1.5)
+      await expect.poll(() => gap('[data-slot="horizon-axis"] span:nth-child(2)')).toBeLessThan(1.5)
+    })
+
     test('SmallMultiples：六格同步十字线、键盘扫读与 Esc；点标题触发 onSelect', async ({ page }) => {
       const sec = await open(page, theme, 'small-multiples')
       const demo = sec.locator('[data-gallery-multiples="each"]')
