@@ -8700,6 +8700,102 @@ export const PAGES: readonly DocPage[] = [
     ],
   },
   {
+    id: 'line-chart',
+    group: 'quant',
+    cardHeight: 340,
+    title: 'LineChart 折线图',
+    summary:
+      '几条走势放一起比：实线、虚线（基准、目标）、点阵面三种画法，缺数断开。图例、提示窗、阈值、均值线、三种状态、变矮三档、十字线联动、表格视图照图表契约。绘图区跟 KpiChart 是同一份；功能与键位改自 Arc 的 line-chart（MIT）。',
+    exports: ['LineChart'],
+    propParts: [
+      {
+        part: 'LineChart',
+        note: '细项收在分组对象里：x（横轴字、时刻、联动、受控的点）、plot（高、写法、提示窗、阈值、均值、缺数）、legend、status、view。',
+      },
+    ],
+    states: [
+      '静止：每条线的最后一点有标记点。',
+      '扫读：十字线加提示窗，列这一点每条线的数；plot.tooltip="nearest" 只列离指针最近的一条。',
+      '缺数：线断开；两边都缺的单个点补圆点。',
+      '加载、空、出错盖在绘图区上，外框不变。',
+      'plot.height="fill"：外框 < 160px 不画图例与按钮，< 50px 只画线。',
+    ],
+    donts: ['不要把单位不同的线硬放一根轴：series.unit 最多两种，再多用 KpiChart 的 normalized。'],
+    composition:
+      'LineChart\n  静态图例 · ChartActions\n  绘图区（与 KpiChart 共用） · ChartLegend\n  表格视图（切换）\n  来源',
+    keys: [
+      ['← → / ↓ ↑', '上一点 / 下一点'],
+      ['Shift + 方向键', '一次三点'],
+      ['PageDown / PageUp', '往前 / 往后走六分之一'],
+      ['Home / End', '第一点 / 最后一点'],
+      ['Esc', '清掉扫读点'],
+    ],
+  },
+  {
+    id: 'bar-chart',
+    group: 'quant',
+    cardHeight: 560,
+    title: 'BarChart 柱状图',
+    summary:
+      '逐日比大小、盈亏分布、两三组并排。纵轴总从 0 起；柱可以按正负或逐根的色调用发散色。一万根也只画几条路径。图例、提示窗、均值线、三种状态、变矮三档、联动、表格视图照图表契约。功能与键位改自 Arc 的 bar-chart（MIT）。',
+    exports: ['BarChart'],
+    propParts: [
+      { part: 'BarChart', note: '分组对象同 LineChart；序列多一个 tones："sign" 按数的正负着色，数组逐根给。' },
+    ],
+    states: [
+      '静止：全部同色；给了 tones 用发散色（涨、跌、平）。',
+      '扫读：别的柱变淡，这一格保持原色，出提示窗。',
+      '0 与缺数都不画柱，提示窗里 0 写 0、缺数写「–」；非 0 的数至少画 1px。',
+      '加载、空、出错盖在绘图区上，外框不变。',
+      '变矮三档同 LineChart。',
+    ],
+    donts: ['不要用它画上千类没有次序的东西：排序后取前几名，其余进表。'],
+    composition:
+      'BarChart\n  静态图例 · ChartActions\n  绘图区（与 KpiChart 共用） · ChartLegend\n  表格视图（切换）\n  来源',
+    keys: [
+      ['← → / ↓ ↑', '上一根 / 下一根'],
+      ['Shift + 方向键', '一次三根'],
+      ['PageDown / PageUp', '往前 / 往后走七根'],
+      ['Home / End', '第一根 / 最后一根'],
+      ['Esc', '清掉扫读点'],
+    ],
+  },
+  {
+    id: 'donut-chart',
+    group: 'quant',
+    cardHeight: 320,
+    title: 'DonutChart 环形图',
+    summary:
+      '几份占一个整体：环、中心的合计、右边一行一份的图例（数与占比）。小份折进「其他」；隐去一份，环重新分。指到或用方向键走到一份，中心换成它的名字、数与占比；点一下选中。功能与键位改自 Arc 的 donut-chart（MIT）。',
+    exports: ['DonutChart'],
+    propParts: [
+      {
+        part: 'DonutChart',
+        note: '细项收在分组对象里：labels（文字与写法）、layout（大小、粗细、折叠）、selection（选中与隐去，可受控）、status、view。',
+      },
+    ],
+    states: [
+      '静止：中心写合计。',
+      '悬停或键盘走到一份：别的变淡，中心写这一份。',
+      '选中：这一份沿中线滑出 4px，再点一次或 Esc 取消。',
+      '隐去：这一份收成一点，合计与占比按剩下的重算；至少留一份。',
+      '中心的数按字宽缩字号（22 到 11px），再放不下出省略号。',
+      '内圆半径小于 44px 时中心只写数，不写名字与占比。',
+      '负数、0 与缺数不画；全都画不出来时盖空态。',
+      '容器窄于 420px 图例移到环下面；layout.size="fill" 时环跟外框高走，< 160px 只留环与中心。',
+    ],
+    donts: ['不要拿两个环并排比占比变化：用折线或并排柱。'],
+    composition:
+      'DonutChart\n  ChartActions\n  环（slider） · 中心读数 · 状态盖层\n  ChartLegend\n  表格视图（切换）\n  来源',
+    keys: [
+      ['→ / ↓', '下一份（顺时针，绕回）'],
+      ['← / ↑', '上一份'],
+      ['Home / End', '第一份 / 最后一份'],
+      ['Enter / 空格', '选中或取消'],
+      ['Esc', '清掉选中'],
+    ],
+  },
+  {
     id: 'param-scatter',
     group: 'quant',
     cardHeight: 800,

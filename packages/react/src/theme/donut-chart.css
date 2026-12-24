@@ -1,0 +1,125 @@
+/* SPDX-License-Identifier: MIT */
+/* DonutChart（#543）：环在左、图例在右一行一份；容器窄于 420px 时图例移到环下面。选中的那份沿自己的中线滑出 4px。 */
+.k-donut {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  color: var(--k-content-body-foreground);
+  container-type: inline-size;
+}
+.k-donut-body {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.k-donut-ring {
+  position: relative;
+  flex: none;
+  max-width: 100%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+.k-donut-ring:focus-visible {
+  outline: 1px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.k-donut-ring > svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.k-donut-slice {
+  transition:
+    opacity var(--dur-hover) var(--ease-hover),
+    translate calc(var(--dur-snappy) * var(--k-motion)) var(--ease-snappy);
+}
+.k-donut-slice[data-dim] {
+  opacity: 0.45;
+}
+.k-donut-slice[data-selected] {
+  translate: var(--k-donut-x) var(--k-donut-y);
+}
+.k-donut-track {
+  fill: none;
+  stroke: var(--chart-grid);
+}
+.k-donut-center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  justify-items: center;
+  translate: -50% -50%;
+  pointer-events: none;
+}
+.k-donut-center > span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.k-donut-name,
+.k-donut-share {
+  min-height: 16px;
+  color: var(--k-content-secondary-foreground);
+  font: var(--text-caption) var(--font-sans-small);
+  font-variant-numeric: tabular-nums;
+}
+.k-donut-value {
+  color: var(--k-content-primary-foreground);
+  font-family: var(--font-num);
+  line-height: 28px;
+  font-variant-numeric: tabular-nums;
+}
+.k-donut-legend {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.k-donut-legend > .k-clegend {
+  flex-direction: column;
+  flex-wrap: nowrap;
+}
+.k-donut-legend .k-clegend-item {
+  width: 100%;
+  max-width: 100%;
+}
+.k-donut-legend .k-clegend-value {
+  margin-left: auto;
+  padding-left: 8px;
+}
+@container (max-width: 419.98px) {
+  .k-donut:not([data-fill]) > .k-donut-body {
+    flex-direction: column;
+  }
+  .k-donut:not([data-fill]) .k-donut-legend {
+    flex: none;
+    width: 100%;
+  }
+}
+/* 填满外框（layout.size='fill'）：环的边长跟外框剩下的高走。 */
+.k-donut[data-fill] {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.k-donut[data-fill] > .k-donut-body {
+  flex: 1 1 0;
+  min-height: 0;
+}
+.k-donut[data-fill] .k-donut-ring {
+  height: 100%;
+  max-width: 60%;
+}
+.k-donut[data-fill]:not([data-tier='full']) .k-donut-body {
+  justify-content: center;
+}
+.k-donut[data-fill] .k-donut-legend {
+  max-height: 100%;
+  overflow-y: auto;
+}

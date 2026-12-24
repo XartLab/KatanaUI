@@ -114,6 +114,9 @@ This package is licensed under the MIT License (see LICENSE).
    行为与键位照它，样式、文案、动效按我们的 token 与 Precision Instrument §2.4 重写，文件头写 MIT 与出处。Arc 的 Pro 件（付费授权）没有用。
    `src/katana/ruler-slider.tsx`（#157）的带数字大刻度、点按滑到那一格、Shift + 方向键走一大格与点按 4px 的分界改自同一仓库的 ruler-slider；
    刻度、弹簧、拖动的手感取自本包的 ExposureSlider（改自 SmoothUI，见第 9 项），样式用我们的 token 重写。
+   仓库后来改名为 https://github.com/kuratlielia/uiarc （同一作者、同一 MIT）：v2 是 `main` @ f2e04c3，v1 是 `v1` 分支 @ 25d6972（2026-12-24 读，#543）。
+   `src/quant/line-chart.tsx`、`bar-chart.tsx`、`xy-chart.tsx`、`xy-model.ts`、`donut-chart.tsx`、`donut-model.ts` 的功能、键位、横轴字取舍、小份折叠与圆环几何改自它的 line-chart、bar-chart、donut-chart；
+   样式与动效按我们的 token 重写，弹簧、数字滚动与跟随系统减少动效的部分没有取。
    别处文件头写着「功能参照 Arc」的件（#1917、#1918、#1919）只学了它公开页面上的功能，没有取代码。许可证全文如下 / Full licence text:
 
    MIT License

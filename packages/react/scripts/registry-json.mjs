@@ -69,6 +69,11 @@ const INTERNAL = {
     '连续性的共用小件：键盘触发的展开、切换不播过渡（keyboardInstant 在宿主上挂 data-instant，指针按下摘掉），Accordion、Collapsible、Tabs 共用。',
   'trigger-morph':
     'DropdownMenuContent 的 morph：量触发按钮相对菜单的位移、缩放与圆角补偿写成变量，菜单从按钮本身长出来、收起缩回按钮（useTriggerMorph、morphVars）。',
+  'xy-plot':
+    '几条线或几组柱共用的绘图区（网格、轴、线、柱、阈值、十字线、提示窗、状态盖层），KpiChart、LineChart、BarChart 用。',
+  'xy-chart': 'LineChart 与 BarChart 共用的外壳：图例、均值线、表格视图、三种状态、变矮三档。',
+  'xy-model': 'LineChart 与 BarChart 的纯逻辑：柱的几何、从 0 起的区间、横轴字放得下几个、均值。',
+  'donut-model': 'DonutChart 的纯逻辑：小份折叠、环上的分段、圆环一段的路径、按角度找份、占比写法。',
   'label-fit': 'SVG 里名字放不下时的中间截断：量字宽，保留末尾几个字，前面截成省略号（山脊图、斜率图、分层图共用）。',
   'doc-reader-model':
     'DocReader 的纯逻辑：从块里抽目录、按关键词找命中块、把一段字切成命中与非命中的片段（不分大小写）。',

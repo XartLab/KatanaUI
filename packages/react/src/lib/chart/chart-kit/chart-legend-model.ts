@@ -31,7 +31,9 @@ export type LegendItem = {
   /** 图上被强调的那一条（如季节性图的当年，线也更粗）：图例里名字加粗，跟图对得上。 */
   emphasis?: boolean
   /** 这一项色块的形状，覆盖 ChartLegend 的 swatch（如 MAE/MFE 散点赢是圆、亏是方）。 */
-  swatch?: 'line' | 'square' | 'dot'
+  swatch?: 'line' | 'dash' | 'square' | 'dot'
+  /** 名字右边的读数（环形图的数与占比）：不截断、等宽数字，读屏名里接在名字后面。 */
+  value?: string
 }
 
 /** 图例里的一项：一条序列，或折在一起的「其他」。keys 是它管着的序列键。 */
