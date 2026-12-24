@@ -26,7 +26,7 @@ label 与 labels.send / labels.stop 必传；state 为 streaming 时发送钮是
 | `maxLength` | `number` | — | Shows a counter once the draft passes 80% of the limit; past it the counter turns red. |
 | `disabled` | `boolean` | `false` | Disables the field and its buttons. |
 | `children` | `ReactNode` | — | Extra controls on the left of the toolbar, such as a model picker. |
-| `className` | `string` | — | Extra class name on the root. |
+| `mentions` | `AiPromptMentions` | — | Turns on @ mentions. |
 
 ## Usage
 
@@ -63,7 +63,7 @@ export function AiPromptInputUsage() {
 ```
 AiPromptInput
   ul（附件）
-  textarea
+  textarea（给了 mentions 时是 MentionInput）
   div（附件钮 + children + 计数 + 发送钮）
 ```
 
