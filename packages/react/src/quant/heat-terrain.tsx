@@ -381,7 +381,9 @@ export function HeatTerrain({
             type="button"
             className="k-ht-reset k-press"
             data-slot="heat-terrain-reset"
-            onClick={() => {
+            onClick={(event) => {
+              // 按钮随后就没了，焦点还给图，键盘接着能用。
+              event.currentTarget.parentElement!.focus({ preventScroll: true })
               if (picked) pick(null)
               stage.current?.home()
             }}

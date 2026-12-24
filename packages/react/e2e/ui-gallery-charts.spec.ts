@@ -161,6 +161,7 @@ for (const theme of THEMES) {
       await reset.click()
       await expect(picked).toHaveText('选中：无')
       await expect(reset).toHaveCount(0)
+      await expect(demo.getByRole('group')).toBeFocused()
       await page.mouse.move(2, 2)
       await expect.poll(pixels, { timeout: 4000 }).toBe(terrain)
 
