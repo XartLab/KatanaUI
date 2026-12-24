@@ -179,7 +179,7 @@ const WATCHLIST = [
   { id: 'BTC', name: 'BTC / USDT 永续' },
 ]
 const HANDLE_LABELS: Partial<DragRippleLabels> = {
-  instructions: '拖动，或按上下方向键挪一格。',
+  instructions: '拖动，或按上下方向键挪一格，Home 与 End 挪到头尾。',
   handle: (item, p, n) => `挪动 ${item}，第 ${p} 位，共 ${n} 位`,
   lifted: (item, p, n) => `已拿起 ${item}，第 ${p} 位，共 ${n} 位`,
   moved: (item, p, n) => `${item} 挪到第 ${p} 位，共 ${n} 位`,

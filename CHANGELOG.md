@@ -12,7 +12,8 @@
 - **`StatusDot` 状态点。** 连接、策略运行、在线状态的小记号加字，五种状态的形状各不相同；`reserve` 占住最长的字，换状态时旁边不挪。
 - **`CopyButton` 复制按钮。** 在原地显示已复制或失败，宽度不变；`onResult` 可接 `CopyToast`。
 - **`UserMenu` 用户菜单。** 顶栏账户菜单：身份、去处、行内开关（主题、在线状态）、退出登录（可等 Promise）。
-- **`DragRipple` 可以带抓手。** 给 `labels.handle` 后每行出一个抓手：只从抓手起拖、触屏也能拖、抓手上按方向键挪一格。不给时不变。
+- **`DropdownMenuRadioItem` 加 `variant="bare"`。** 同 `DropdownMenuCheckboxItem` 的 `bare`：不带行的皮肤与勾选列。
+- **`DragRipple` 可以带抓手。** 给 `labels.handle` 后每行出一个抓手：只从抓手起拖、触屏也能拖、抓手上按方向键挪一格、Home / End 挪到头尾。不给时不变。
 
 ### Fixed
 

@@ -4,7 +4,7 @@
 // 松手：重排并用 useFlipList 从看到的位置弹到新位置（--dur-reorder / --ease-snappy）；Esc 或放到框外取消，全部弹回。
 // 键盘：空格拿起、方向键挪、空格放下、Esc 取消，aria-live 播报。数在 lib/drag-ripple-model.ts。
 // 拖拽的细节照 DataGrid 的 use-row-drag（阈值 4px、只认主键、行内的按钮与输入框上按下不起拖、触屏不起拖）。
-// 抓手（labels.handle，#545）：只从抓手起拖、触屏也能拖、抓手上按方向键直接挪一格。行为照 Arc reorderable-list
+// 抓手（labels.handle，#545）：只从抓手起拖、触屏也能拖、抓手上按方向键直接挪一格、Home / End 挪到头尾。行为照 Arc reorderable-list
 //（https://github.com/kuratlielia/uiarc ，提交 f2e04c3，MIT，Copyright (c) 2026 Elia Kuratli），重排仍走这里的引擎。
 import { GripVerticalIcon } from 'lucide-react'
 import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
@@ -41,12 +41,12 @@ export type DragRippleLabels = {
   cancelled: (item: string, position: number, total: number) => string
   /**
    * Accessible name of an item's drag handle. When given, every item gets a handle: only it starts a drag (touch too),
-   * and the arrow keys on it move the item one place at once.
+   * and on it the arrow keys move the item one place at once, Home and End to either end.
    */
   handle?: (item: string, position: number, total: number) => string
 }
 
-const HANDLE_INSTRUCTIONS = 'Drag, or press the arrow keys to move.'
+const HANDLE_INSTRUCTIONS = 'Drag, or press the arrow keys to move, Home or End to go to either end.'
 
 const DEFAULT_LABELS: DragRippleLabels = {
   instructions: 'Press Space to pick up, arrow keys to move, Space to drop, Escape to cancel.',
@@ -285,9 +285,11 @@ export function DragRipple<T>({
   }
 
   const onHandleKeyDown = (event: KeyboardEvent<HTMLElement>, index: number) => {
-    if (still || drag || (event.key !== prevKey && event.key !== nextKey)) return
+    const n = items.length
+    const delta = { [prevKey]: -1, [nextKey]: 1, Home: -n, End: n }[event.key]
+    if (still || drag || delta === undefined) return
     event.preventDefault()
-    const k = stepTarget(index, event.key === prevKey ? -1 : 1, items.length)
+    const k = stepTarget(index, delta, n)
     if (k !== index) commit(index, k, texts.moved)
   }
 

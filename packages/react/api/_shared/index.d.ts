@@ -510,7 +510,11 @@ declare function DropdownMenuCheckboxItem({ className, children, bare, ...props 
   bare?: boolean;
 }): import("react").JSX.Element;
 declare function DropdownMenuRadioGroup({ ...props }: ComponentProps<typeof DropdownMenu$1.RadioGroup>): import("react").JSX.Element;
-declare function DropdownMenuRadioItem({ className, children, ...props }: ComponentProps<typeof DropdownMenu$1.RadioItem>): import("react").JSX.Element;
+/** variant="bare"：同勾选项的 bare，不带皮肤也不带勾选列（一排图标里选一个）。 */
+declare function DropdownMenuRadioItem({ className, children, variant, ...props }: ComponentProps<typeof DropdownMenu$1.RadioItem> & {
+  /** bare skips the row skin and the check column. */
+  variant?: 'default' | 'bare';
+}): import("react").JSX.Element;
 declare function DropdownMenuLabel({ className, ...props }: ComponentProps<typeof DropdownMenu$1.Label>): import("react").JSX.Element;
 declare function DropdownMenuSeparator({ className, ...props }: ComponentProps<typeof DropdownMenu$1.Separator>): import("react").JSX.Element;
 declare function DropdownMenuShortcut({ ...props }: ComponentProps<'kbd'>): import("react").JSX.Element;
@@ -3154,7 +3158,7 @@ export type UserMenuSwitch = {
 export type UserMenuSignOut = {
   /** Text of the row. */
   label: string;
-  /** Text while the returned promise is running. */
+  /** Text while the returned promise is running, shown with the spinner after 300ms. */
   pendingLabel?: string;
   /** Shortcut hint. */
   shortcut?: string;
@@ -7748,7 +7752,7 @@ export type DragRippleLabels = {
   cancelled: (item: string, position: number, total: number) => string;
   /**
    * Accessible name of an item's drag handle. When given, every item gets a handle: only it starts a drag (touch too),
-   * and the arrow keys on it move the item one place at once.
+   * and on it the arrow keys move the item one place at once, Home and End to either end.
    */
   handle?: (item: string, position: number, total: number) => string;
 };

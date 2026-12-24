@@ -143,6 +143,3 @@
   outline: 2px solid var(--focus-ring);
   outline-offset: 1px;
 }
-.k-usermenu-spin {
-  animation: k-status-spin var(--dur-spin) linear infinite;
-}

@@ -36,7 +36,7 @@ export type CodeBlockLabels = {
 }
 
 function CopyButton({ code, labels, floating }: { code: string; labels: CodeBlockLabels; floating?: boolean }) {
-  const { state, times, copy } = useCopyState()
+  const { state, copy } = useCopyState({ ignoreFailure: true })
   const copied = state === 'copied'
   return (
     <button
@@ -53,7 +53,7 @@ function CopyButton({ code, labels, floating }: { code: string; labels: CodeBloc
         focusRing,
       )}
     >
-      <CopyGlyph state={copied ? 'copied' : 'idle'} times={times} />
+      <CopyGlyph state={copied ? 'copied' : 'idle'} times={0} />
     </button>
   )
 }

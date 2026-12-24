@@ -3,8 +3,8 @@
 // 结构与键位照 Arc：身份头、几个去处、行内分段（主题、在线状态）算一个停靠点、退出登录可等 Promise。
 // 菜单、头像、按钮用我们自己的件（DropdownMenu、Avatar、Button）。
 import { ChevronDownIcon, LoaderCircleIcon, LogOutIcon, UserIcon } from 'lucide-react'
-import { DropdownMenu as MenuPrimitive } from 'radix-ui'
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
+import { createDelayedFlag, PENDING_DELAY_MS, PENDING_MIN_MS } from '../lib/delayed-flag.ts'
 import { Avatar, type AvatarSize, type AvatarStatusValue } from '../primitives/avatar.tsx'
 import { Button } from '../primitives/button.tsx'
 import {
@@ -12,6 +12,7 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuShortcut,
   DropdownMenuTrigger,
@@ -63,7 +64,7 @@ export type UserMenuSwitch = {
 export type UserMenuSignOut = {
   /** Text of the row. */
   label: string
-  /** Text while the returned promise is running. */
+  /** Text while the returned promise is running, shown with the spinner after 300ms. */
   pendingLabel?: string
   /** Shortcut hint. */
   shortcut?: string
@@ -158,7 +159,8 @@ function Switch({ label, icon, value, options, onValueChange }: UserMenuSwitch) 
           <span className="k-usermenu-thumb" aria-hidden="true" style={{ '--k-in-um-index': index } as CSSProperties} />
         )}
         {options.map((option) => (
-          <MenuPrimitive.RadioItem
+          <DropdownMenuRadioItem
+            variant="bare"
             key={option.value}
             value={option.value}
             textValue={option.label}
@@ -170,7 +172,7 @@ function Switch({ label, icon, value, options, onValueChange }: UserMenuSwitch) 
             <span className="contents" aria-hidden="true">
               {option.icon}
             </span>
-          </MenuPrimitive.RadioItem>
+          </DropdownMenuRadioItem>
         ))}
       </DropdownMenuRadioGroup>
     </div>
@@ -190,7 +192,10 @@ export function UserMenu({
 }: UserMenuProps) {
   const [inner, setInner] = useState(false)
   const [leaving, setLeaving] = useState(false)
+  const [spinning, setSpinning] = useState(false)
   const running = useRef(false)
+  // 每次开合换一个号：退出结束时只收发起退出的那一次打开。
+  const opening = useRef(0)
   const fromEnd = useRef(false)
   const menuRef = useRef<HTMLDivElement>(null)
   const open = openProp ?? inner
@@ -208,6 +213,13 @@ export function UserMenu({
     return () => cancelAnimationFrame(frame)
   }, [open])
 
+  useEffect(
+    () => () => {
+      opening.current += 1
+    },
+    [open],
+  )
+
   const leave = (event: Event) => {
     if (running.current) {
       event.preventDefault()
@@ -216,12 +228,24 @@ export function UserMenu({
     const result = signOut?.onSelect()
     if (!(result instanceof Promise)) return
     event.preventDefault()
+    const from = opening.current
     running.current = true
     setLeaving(true)
-    const done = () => {
+    const finish = () => {
       running.current = false
       setLeaving(false)
-      setOpen(false)
+      if (opening.current === from) setOpen(false)
+    }
+    // 转圈满 300ms 才出，出了留够 500ms 再收菜单。
+    const flag = createDelayedFlag({ delay: PENDING_DELAY_MS, min: PENDING_MIN_MS }, (visible) => {
+      setSpinning(visible)
+      if (!visible) finish()
+    })
+    flag.set(true)
+    const done = () => {
+      const shown = flag.visible
+      flag.set(false)
+      if (!shown) finish()
     }
     result.then(done, done)
   }
@@ -289,10 +313,10 @@ export function UserMenu({
             <DropdownMenuItem aria-busy={leaving || undefined} onSelect={leave}>
               <MenuItemLabel className="min-w-0">
                 <MenuItemIcon>
-                  {leaving ? <LoaderCircleIcon className="k-usermenu-spin" /> : <LogOutIcon />}
+                  {spinning ? <LoaderCircleIcon className="k-status-spin" /> : <LogOutIcon />}
                 </MenuItemIcon>
                 <span className="k-usermenu-text">
-                  {leaving ? (signOut.pendingLabel ?? signOut.label) : signOut.label}
+                  {spinning ? (signOut.pendingLabel ?? signOut.label) : signOut.label}
                 </span>
               </MenuItemLabel>
               {signOut.shortcut ? <DropdownMenuShortcut>{signOut.shortcut}</DropdownMenuShortcut> : null}

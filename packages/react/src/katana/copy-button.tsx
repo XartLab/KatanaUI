@@ -11,8 +11,8 @@ const RESET_MS = 1800
 
 export type CopyState = 'idle' | 'copied' | 'failed'
 
-/** 复制后的状态，1.8 秒后回 idle；times 每次成功加一，连着复制时勾重画。 */
-export function useCopyState() {
+/** 复制后的状态，1.8 秒后回 idle；times 每次成功加一，连着复制时勾重画。ignoreFailure：没写进去时状态不变。 */
+export function useCopyState({ ignoreFailure = false }: { ignoreFailure?: boolean } = {}) {
   const [now, setNow] = useState<{ state: CopyState; times: number }>({ state: 'idle', times: 0 })
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const mounted = useRef(true)
@@ -23,14 +23,17 @@ export function useCopyState() {
       clearTimeout(timer.current)
     }
   }, [])
-  const copy = useCallback(async (text: string): Promise<CopyResult> => {
-    const result = await copyText(text)
-    if (!mounted.current) return result
-    clearTimeout(timer.current)
-    setNow((prev) => ({ state: result.status === 'copied' ? 'copied' : 'failed', times: prev.times + 1 }))
-    timer.current = setTimeout(() => setNow((prev) => ({ ...prev, state: 'idle' })), RESET_MS)
-    return result
-  }, [])
+  const copy = useCallback(
+    async (text: string): Promise<CopyResult> => {
+      const result = await copyText(text)
+      if (!mounted.current || (ignoreFailure && result.status !== 'copied')) return result
+      clearTimeout(timer.current)
+      setNow((prev) => ({ state: result.status === 'copied' ? 'copied' : 'failed', times: prev.times + 1 }))
+      timer.current = setTimeout(() => setNow((prev) => ({ ...prev, state: 'idle' })), RESET_MS)
+      return result
+    },
+    [ignoreFailure],
+  )
   return { ...now, copy }
 }
 

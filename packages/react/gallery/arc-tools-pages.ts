@@ -68,7 +68,7 @@ export const ARC_TOOLS_PAGES: readonly DocPage[] = [
     states: [
       'variant="avatar"：只有头像；"name"：头像、名字、箭头，开着时箭头转 180°。',
       '没有照片或照片加载失败：显示名字的第一个字。',
-      '退出中：图标换成转圈，字换成 pendingLabel，再按无效。',
+      '退出中：再按无效；满 300ms 图标换成转圈、字换成 pendingLabel，出了至少留 500ms。中途关掉再打开，退出结束时不会把新开的收掉。',
       '名字、邮箱、标签太长：各自截断，悬停看全文。',
     ],
     donts: [
