@@ -90,6 +90,9 @@ const INTERNAL = {
     'TagInput 的纯逻辑：草稿与粘贴的拆分（逗号、分号、换行、制表符）、判重（不分大小写）、校验与上限，以及键盘在标签之间怎么走。',
   'tag-combobox-model':
     'TagCombobox 的纯逻辑：过滤与命中位置（大小写、重音不分，几个词都要命中）、高亮项怎么走、键盘在标签、输入框与列表之间怎么走。',
+  'time-picker-model': 'TimePicker 的纯逻辑：按范围与步长列出时刻（可跨零点）、是否在范围内、打开列表时停在哪一格。',
+  'color-picker-model': 'ColorPicker 的纯逻辑：颜色写法转换、存色的增删挪、叠在底色上的对比度与分级。',
+  'mention-input-model': 'MentionInput 的纯逻辑：把几类来源按触发字符并成候选列表的 triggers。',
   'delayed-flag':
     '「晚出、出了就留够」的旗子：等了 delay 才出、出了至少留 min（Button 的 pending 与 Loading 的骨架共用），以及图标停在整圈上的 useSpinWholeTurns。',
   'scaled-decimal':

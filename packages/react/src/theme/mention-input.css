@@ -1,0 +1,101 @@
+/* SPDX-License-Identifier: MIT */
+/* MentionInput（patterns/mention-input.tsx）：框是输入框的皮（--k-editable-*），高度随内容长，8 行封顶再滚；提及是贴着字的一块底，不改行高。
+   列表是菜单的皮（k-pop），行里主文字在左、代码在右。 */
+.k-mention {
+  min-width: 0;
+}
+.k-mention-editor {
+  box-sizing: border-box;
+  max-height: calc(8lh + 12px);
+  padding: 6px 8px;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  color: var(--k-content-primary-foreground);
+  white-space: pre-wrap;
+  outline: 0;
+  cursor: text;
+}
+.k-mention[data-variant='field'] > .k-mention-editor {
+  border: 1px solid var(--k-editable-borderColor);
+  border-radius: var(--radius-control);
+  background: var(--k-editable-background);
+  transition: border-color var(--dur-hover) var(--ease-hover);
+}
+.k-mention[data-variant='field'] > .k-mention-editor:focus {
+  border-color: var(--k-editable-borderColor-active);
+}
+.k-mention[data-variant='field'] > .k-mention-editor:focus-visible {
+  outline: var(--k-focused-outlineWidth) solid var(--k-focused-outlineColor);
+  outline-offset: -2px;
+}
+.k-mention[data-disabled] {
+  opacity: 0.45;
+}
+.k-mention[data-disabled] > .k-mention-editor {
+  cursor: not-allowed;
+}
+.k-mention-editor[data-empty]::before {
+  float: left;
+  height: 0;
+  color: var(--k-content-secondary-foreground);
+  content: attr(aria-placeholder);
+  pointer-events: none;
+}
+.k-mention-token {
+  padding: 1px 4px;
+  border-radius: var(--radius-inner);
+  background: var(--k-actionable-background-hover);
+  color: var(--k-content-primary-foreground);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.k-mention-token[data-selected] {
+  box-shadow: 0 0 0 1px var(--k-focused-outlineColor);
+}
+.k-mention-pop {
+  width: 288px;
+  max-width: var(--available-width);
+  max-height: min(296px, var(--available-height));
+  transform-origin: var(--transform-origin);
+}
+.k-mention-pop[data-open] {
+  animation: kc-pop-in var(--dur-snappy) var(--ease-snappy) both;
+}
+.k-mention-pop[data-closed] {
+  animation: kc-pop-out var(--dur-exit) var(--ease-exit) both;
+}
+.k-mention-row {
+  justify-content: flex-start;
+}
+.k-mention-prefix {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+}
+.k-mention-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+}
+.k-mention-desc {
+  flex: 0 1 auto;
+  max-width: 45%;
+  overflow: hidden;
+  font: var(--text-caption) var(--font-sans-small);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+}
+.k-mention-empty {
+  padding: 8px;
+  color: var(--k-content-secondary-foreground);
+  font: var(--text-data) var(--font-sans);
+}
+.k-mention-empty:empty {
+  display: none;
+}

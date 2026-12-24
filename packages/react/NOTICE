@@ -114,6 +114,9 @@ This package is licensed under the MIT License (see LICENSE).
    行为与键位照它，样式、文案、动效按我们的 token 与 Precision Instrument §2.4 重写，文件头写 MIT 与出处。Arc 的 Pro 件（付费授权）没有用。
    `src/katana/ruler-slider.tsx`（#157）的带数字大刻度、点按滑到那一格、Shift + 方向键走一大格与点按 4px 的分界改自同一仓库的 ruler-slider；
    刻度、弹簧、拖动的手感取自本包的 ExposureSlider（改自 SmoothUI，见第 9 项），样式用我们的 token 重写。
+   #544 起读它改名后的仓库 https://github.com/kuratlielia/uiarc （同一作者，MIT；v2 = `main` 提交 f2e04c3，v1 = `v1` 分支提交 25d6972，2026-12-24 读）：
+   `src/primitives/search-field.tsx`、`src/patterns/time-picker.tsx`、`color-picker.tsx`、`mention-input.tsx` 改自同名的 search-field、time-picker、color-picker、mention-input，
+   取行为、键位与部件划分；实现换成 UI SDK（见第 16 项）与本包的基础件，样式按我们的 token 写，没有搬它的 CSS。
    别处文件头写着「功能参照 Arc」的件（#1917、#1918、#1919）只学了它公开页面上的功能，没有取代码。许可证全文如下 / Full licence text:
 
    MIT License

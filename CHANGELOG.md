@@ -7,8 +7,20 @@
 
 ## [Unreleased]
 
+### Added
+
+- **`SearchField` 搜索框。** 放大镜、位置常驻的清除钮、Esc 先清空，`trailing` 放条数。新写的搜索框用它，不用再手拼 `Input type="search"`。
+- **`TimePicker` 时刻选择。** 逐段打字加按步长列出的时刻，`range` 可跨零点（夜盘）；值是 `HH:mm`。列时刻的纯函数 `timeOptions` 一并导出。
+- **`ColorPicker` 取色。** 给图表线与指标配色：取色面、色相与不透明度、四种写法、吸管、与底色的对比度、可存可拖的颜色；回调一律给小写 hex。
+- **`MentionInput` @ 提及，`AiPromptInput` 加 `mentions`。** 打 @ 选品种、策略，提及是一整块、带 id。`AiPromptInput` 的草稿仍是字串，提及写成 `[@名字](类别:id)`，用 `mentionsFromText` 读回；不传 `mentions` 与原来一样。
+
+### Changed
+
+- `TemplateLibrary` 的搜索框换成 `SearchField`，图标与字的位置差 1px 以内，不用改调用。
+
 ### Fixed
 
+- `DateTimeInput` 时刻没填时两段是空白，现在显示占位线。
 - 文字对比度：Console、Paper、Dim 三个主题的次级文字略调亮或调深到 ≥ 4.5:1；15 处原先用第三级灰写的文字改用次级文字色；矩阵热力格的涨跌底色整体变浅，字读得清。
 - 无障碍：新闻流股票胶囊与文件上传区的可访问名称现在包含屏幕上看得见的字。
 
