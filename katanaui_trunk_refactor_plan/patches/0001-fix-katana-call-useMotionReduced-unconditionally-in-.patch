@@ -1,0 +1,56 @@
+From 47227277ebd86def1422436a567e05dffbb8ca1b Mon Sep 17 00:00:00 2001
+From: KatanaUI Refactor Bot <refactor@xartlab.local>
+Date: Sun, 27 Dec 2026 20:10:16 +0000
+Subject: [PATCH 01/15] fix(katana): call useMotionReduced unconditionally in
+ RollingText (#556)
+
+---
+ .../react/src/katana/rolling-text.test.tsx    | 20 +++++++++++++++++++
+ packages/react/src/katana/rolling-text.tsx    |  4 +++-
+ 2 files changed, 23 insertions(+), 1 deletion(-)
+ create mode 100644 packages/react/src/katana/rolling-text.test.tsx
+
+diff --git a/packages/react/src/katana/rolling-text.test.tsx b/packages/react/src/katana/rolling-text.test.tsx
+new file mode 100644
+index 00000000..5e458b55
+--- /dev/null
++++ b/packages/react/src/katana/rolling-text.test.tsx
+@@ -0,0 +1,20 @@
++// SPDX-License-Identifier: MIT
++import { render } from '@testing-library/react'
++import { describe, expect, it } from 'vite-plus/test'
++import { RollingText } from './rolling-text.tsx'
++
++describe('RollingText', () => {
++  it('toggles animate between false and true across rerenders without violating Rules of Hooks (#556)', () => {
++    const { rerender, container } = render(<RollingText text="100.00" value={100} animate={false} />)
++    expect(container.textContent).toBe('100.00')
++
++    rerender(<RollingText text="101.25" value={101.25} animate={true} />)
++    expect(container.textContent).toBe('101.25')
++
++    rerender(<RollingText text="99.80" value={99.8} animate={false} />)
++    expect(container.textContent).toBe('99.80')
++
++    rerender(<RollingText text="102.40" value={102.4} animate={true} />)
++    expect(container.textContent).toBe('102.40')
++  })
++})
+diff --git a/packages/react/src/katana/rolling-text.tsx b/packages/react/src/katana/rolling-text.tsx
+index 51c20860..01b96099 100644
+--- a/packages/react/src/katana/rolling-text.tsx
++++ b/packages/react/src/katana/rolling-text.tsx
+@@ -99,7 +99,9 @@ export function RollingText({
+   resize?: boolean
+ }) {
+   // 减少动态效果（MotionPreference / data-motion）时不滚、直接换字（motion.md §6）；默认 full 照旧滚。
+-  const animate = animateProp && !useMotionReduced()
++  // 无条件调用 Hook，避免 animate 在挂载后切换触发 React Hooks 数量不一致崩溃（#556）。
++  const motionReduced = useMotionReduced()
++  const animate = animateProp && !motionReduced
+   const [roll, setRoll] = useState<Roll>({
+     text,
+     value,
+-- 
+2.39.5
+

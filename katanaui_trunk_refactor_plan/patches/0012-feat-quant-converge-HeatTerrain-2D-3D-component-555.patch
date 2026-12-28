@@ -1,0 +1,2126 @@
+From 5a44d382c1b3e1e02ed850579c126ddbc96df563 Mon Sep 17 00:00:00 2001
+From: KatanaUI Refactor Bot <refactor@xartlab.local>
+Date: Sun, 27 Dec 2026 20:24:44 +0000
+Subject: [PATCH 12/15] feat(quant): converge HeatTerrain 2D/3D component
+ (#555)
+
+---
+ .../skills/verify-katanaui/features/README.md |   1 +
+ .../verify-katanaui/features/heat-terrain.md  |  31 +
+ packages/react/api/quant.d.ts                 |  49 +-
+ .../react/browser/cn-batch4.browser.test.tsx  |   2 +
+ .../components/HeatTerrain/README.md          |  91 +++
+ .../components/HeatTerrain/preview.html       |  10 +
+ packages/react/e2e/ui-gallery-charts.spec.ts  |  87 +++
+ packages/react/gallery/demos.tsx              |   2 +
+ packages/react/gallery/guidance/cn-batch4.ts  |  13 +
+ packages/react/gallery/pages/heat-terrain.tsx |  92 +++
+ packages/react/gallery/props.generated.json   | 192 +++++
+ packages/react/gallery/registry.ts            |  35 +
+ .../react/gallery/usage/HeatTerrainUsage.tsx  |  32 +
+ packages/react/registry.json                  |  44 ++
+ packages/react/scripts/registry-json.mjs      |   1 +
+ packages/react/size-budget.json               |   2 +-
+ .../src/quant/heat-terrain-model.test.ts      | 127 ++++
+ .../react/src/quant/heat-terrain-model.ts     | 237 ++++++
+ packages/react/src/quant/heat-terrain.tsx     | 695 ++++++++++++++++++
+ packages/react/src/quant/index.ts             |   9 +
+ packages/react/src/theme/heat-terrain.css     |  73 ++
+ packages/react/src/theming.test.ts            |   2 +
+ packages/react/src/ui.css                     |   1 +
+ 23 files changed, 1826 insertions(+), 2 deletions(-)
+ create mode 100644 .claude/skills/verify-katanaui/features/heat-terrain.md
+ create mode 100644 packages/react/design-system/components/HeatTerrain/README.md
+ create mode 100644 packages/react/design-system/components/HeatTerrain/preview.html
+ create mode 100644 packages/react/gallery/pages/heat-terrain.tsx
+ create mode 100644 packages/react/gallery/usage/HeatTerrainUsage.tsx
+ create mode 100644 packages/react/src/quant/heat-terrain-model.test.ts
+ create mode 100644 packages/react/src/quant/heat-terrain-model.ts
+ create mode 100644 packages/react/src/quant/heat-terrain.tsx
+ create mode 100644 packages/react/src/theme/heat-terrain.css
+
+diff --git a/.claude/skills/verify-katanaui/features/README.md b/.claude/skills/verify-katanaui/features/README.md
+index 7931aade..39c92286 100644
+--- a/.claude/skills/verify-katanaui/features/README.md
++++ b/.claude/skills/verify-katanaui/features/README.md
+@@ -78,6 +78,7 @@
+ | [IntradayChart 个股分时与 CandleChart 日 K](preview-charts.md) | 还没有流程（手走）；断言在 `browser/cn-preview-charts.browser.test.tsx` | 悬停读数框左右换边、键盘走读数、两套涨跌色、涨跌停线与竞价段、停牌断线与空态、compact 放进 28px 行、按容器宽度重画、最坏情况 |
+ | [A 股首屏与竞价件](ashare-first-screen.md) | 还没有流程（手走） | 上涨占比三段、涨停瀑布与时间线联动、预测成交、竞价分档与点行看大图、最坏情况 |
+ | [GroupedTable 分组表](grouped-table.md) | 还没有流程（手走） | 组头行数与汇总、组按汇总排序、「其他」在最后、收起、换分组维度、组内排序 |
++| [HeatTerrain 热力地形](heat-terrain.md) | 还没有流程（手走） | 平面 / 立体切换、拖动转视角、点柱子推近、复位、悬停读数、键盘 |
+ | [MatrixHeat 矩阵热力](matrix-heat.md) | 还没有流程（手走） | 悬停出值与原因、空格不着色、点表头给行 / 列排序、选中、键盘走格、发散色阶 |
+ | [PercentileBand 分位带](percentile-band.md) | 还没有流程（手走） | 分位带与标注、当前点分位、悬停读值与分位、缺值断线 |
+ | [NewsFeed 新闻流](news-feed.md) | 还没有流程（手走） | 标题后的标签与来源数（悬停另见）、外部筛选、滚到底加载（加载中 / 出错重试 / 到底了）、分组小标题、bare 侧栏、1 万条虚拟滚动 |
+diff --git a/.claude/skills/verify-katanaui/features/heat-terrain.md b/.claude/skills/verify-katanaui/features/heat-terrain.md
+new file mode 100644
+index 00000000..4cb98d16
+--- /dev/null
++++ b/.claude/skills/verify-katanaui/features/heat-terrain.md
+@@ -0,0 +1,31 @@
++# HeatTerrain 热力地形
++
++行 × 列的一份计数，平面热力图与立体柱子两种看法，同一个镜头。KatanaUI#554。
++
++## Sub-features
++
++- `switch` 「平面 / 立体」切换：柱子压平、镜头转正，或反过来；切回来跟原来一样。
++- `orbit` 立体里拖动转视角；不触发选中；右上角出「复位」。
++- `fly` 点一根柱子：描边、镜头推近，页上「选中」写行与列。
++- `reset` 点「复位」或按 Esc：放开选中，镜头回默认。
++- `hover` 悬停：同行同列留着、其余压暗，浮窗写「行 · 列」与值。
++- `data` 换数据：柱子从旧高度走到新高度。
++- `keyboard` 方向键走格，Enter 选中，Shift 加方向键转视角，+ / − 缩放。
++
++## How to get to it (user POV)
++
++文档站左侧目录「量化 → HeatTerrain 热力地形」，地址 `#/heat-terrain`。
++
++## Driving it with kui.mjs
++
++前置：`$KUI doctor` 全 OK。目前没有流程脚本（手走）；`e2e/ui-gallery-charts.spec.ts` 的「HeatTerrain」走了切换、点选、拖动、复位、键盘。
++画布 `[data-slot="heat-terrain-canvas"]`，读数 `[data-slot="heat-terrain-readout"]`，复位 `[data-slot="heat-terrain-reset"]`。
++
++- **切换。** 点「平面」：十列十二行铺满，「固态电池」一行 12-11 写「—」。
++- **点选。** 点中间一根柱子：「选中」不再是「无」，镜头推近，柱顶在框里。
++- **换数据。** 点「前两周」：柱子逐渐变高变矮，不闪空。
++
++## Gotchas
++
++- 画布里的字和柱子读屏读不到，旁边有一张 sr-only 表格。
++- 镜头动过以后同一个屏幕位置不一定是同一根柱子。
+diff --git a/packages/react/api/quant.d.ts b/packages/react/api/quant.d.ts
+index 91ccd033..6472fda6 100644
+--- a/packages/react/api/quant.d.ts
++++ b/packages/react/api/quant.d.ts
+@@ -544,6 +544,53 @@ type MatrixHeatProps = {
+   className?: string;
+ };
+ export declare function MatrixHeat({ columns, rows, scale, domain: domainProp, formatValue, sort: sortProp, defaultSort, onSortChange, sortable, selected, onSelect, labels: labelsProp, className }: MatrixHeatProps): import("react").JSX.Element;
++type TerrainView = 'plane' | 'terrain';
++/** Texts of HeatTerrain (the package ships no text; the defaults are English). */
++type HeatTerrainLabels = {
++  /** Accessible name of the chart. */
++  chart: string;
++  /** How to operate it, read after the name. */
++  hint: string;
++  /** Button that puts the camera back. */
++  reset: string;
++  /** Name of the value in the hover window. */
++  value: string;
++  /** Name of the reason in the hover window. */
++  reason: string;
++  /** Text of an empty cell. */
++  empty: string;
++  /** Ends of the legend. */
++  legend: {
++    low: string;
++    high: string;
++  };
++  /** Shown when there is no row or no column. */
++  none: string;
++};
++export declare const defaultTerrainLabels: HeatTerrainLabels;
++type HeatTerrainSelection = {
++  row: string;
++  column: string;
++};
++type HeatTerrainProps = {
++  /** Column headers (e.g. trading days), in display order. */
++  columns: readonly MatrixHeatColumn[];
++  /** Rows (e.g. themes); each has one cell per column. Values are counts, zero or more. */
++  rows: readonly MatrixHeatRow[];
++  /** plane (default): the flat heatmap. terrain: the raised bars. */
++  view?: TerrainView;
++  /** Selected cell (controlled); null for none. Leave it out to let the chart keep its own. */
++  selected?: HeatTerrainSelection | null;
++  /** A cell was picked or let go (null) with a click, Enter or Escape. */
++  onSelect?: (cell: HeatTerrainSelection | null) => void;
++  /** How a value is written (default String); cell.text wins. */
++  formatValue?: (value: number) => string;
++  /** Texts; English defaults. */
++  labels?: Partial<HeatTerrainLabels>;
++  /** Extra class name on the root; set the height here (default 320px). */
++  className?: string;
++};
++export declare function HeatTerrain({ columns, rows, view, selected, onSelect, formatValue, labels: labelsProp, className }: HeatTerrainProps): import("react").JSX.Element;
+ /** A history point: a label of the time (date text or timestamp) and the value (a valuation multiple, a spread, a ratio…); null is a missing value. */
+ type PercentilePoint = {
+   time: string | number;
+@@ -2403,4 +2450,4 @@ type ValuationBandProps = {
+   className?: string;
+ };
+ export declare function ValuationBand({ prices, multiples, quantiles, labels, formatPrice, formatMultiple, formatX, title, source, height, onExport, onFullscreen, onCopyImage, className }: ValuationBandProps): import("react").JSX.Element;
+-export { AUTO_SIZE, type Attempt, type AttemptStatus, BrushChart, type BrushChartProps, type BrushLabels, BrushStrip, type BrushStripProps, type BrushWindow, type CalendarCategory, type CalendarDay, type CalendarEvent, type CalendarHeatmapProps, type CalendarItem, type ChangeItem, type ChangeSummaryProps, ChangeText, type ChangeVerdict, type CompactFormat, type CompactNumber, CompanyProfile, type CompanyProfileFact, type CompanyProfileLabels, type CompanyProfileProps, type ConnectedScatterProps, ConsensusBlock, type ConsensusBlockProps, type ConsensusParty, type ConsensusState, type ConsensusVerdict, type CrossRateQuote, CrossRates, type CrossRatesLabels, type CrossRatesProps, type DecimalFieldLabels, type DecimalFieldProps, DistributionBars, type DistributionBarsProps, type DistributionBin, type DistributionTone, type DistributionTotals, type DividendEvent, type DownLadderLabels, type DrawdownSegment, type EarningsEvent, type EarningsLink, type EarningsSession, type EconomicCategory, type EconomicEvent, type EconomicImportance, EquityCurve, type EquityCurveInputPoint, type EquityCurveLabels, type EquityCurvePoint, type EquityCurveProps, type EventCalendarLabels, type EventCalendarProps, type ExcursionAxis, type ExcursionKind, type ExcursionPoint, type ExcursionSummary, type ExcursionTrade, type ExcursionUnit, type ExperimentCardLabels, type ExperimentCardProps, type ExperimentMetric, type ExperimentVariant, type FlowCellState, type FlowDivergenceGauge, type FlowDomGauge, type FlowGaugeData, FlowGauges, type FlowGaugesProps, type FlowKind, type FlowLayout, type FlowLayoutFailure, type FlowLayoutOptions, type FlowLink, type FlowNode, type FlowSankeyLabels, type FlowSankeyProps, type FlowSignedGauge, type GateCheck, type GateOp, type GateState, type GateSummary, type HeatmapColorBy, type HeatmapDisplayLabels, type HeatmapItem, type HeatmapScheme, type HeatmapSizeBy, type HeatmapTitleMode, type HeatmapValueMode, type HorizonChartProps, type HorizonRow, type IpoEvent, type KeyStatItem, KeyStats, type KeyStatsProps, type KpiChartProps, type KpiScale, type KpiSeries, type LadderBreadth, type LadderDirection, type LadderDownSummary, type LadderHistory, type LadderItem, type LadderLevel, type LadderStatus, type LaidLink, type LaidNode, type LegacyPeerItem, type LegacyWatchlistRow, type LimitLadderLabels, type LimitLadderProps, type MaeMfeScatterLabels, type MaeMfeScatterProps, type MarketHeatmapLabels, type MarketHeatmapProps, type MatrixHeatCell, type MatrixHeatColumn, type MatrixHeatLabels, type MatrixHeatProps, type MatrixHeatRow, type MatrixHeatScale, type MatrixHeatSort, Meter, type MeterDisplay, type MeterProps, type MeterTone, MetricCard, MetricCardGrid, type MetricCardGridProps, type MetricCardProps, type MetricChange, type MetricRange, type MetricStage, type MetricTrendTone, type ParallelAttemptsLabels, type ParallelAttemptsProps, type ParamPoint, type ParamRamp, type ParamScatterProps, type ParamSurfaceHeatmapProps, type ParamSurfaceLabels, PeerCards, type PeerCardsLabels, type PeerCardsProps, type PeerItem, type PercentileBandLabels, type PercentileBandProps, type PercentilePoint, type PerformanceItem, PerformanceStrip, type PerformanceStripProps, type PeriodCell, type PeriodReturnsLabels, type PeriodReturnsTableProps, type PeriodRow, type PeriodUnit, type PivotRow, type PivotTable, PnlText, type PriceFallback, type PriceFormat, type QuantileLayer, type QuantileLayersLabels, type QuantileLayersProps, type QuantileStat, type QuantityUnits, type RadarAxis, type RadarChartProps, type RadarPoint, type RadarShape, type RadarTone, type RatingGroup, type RatingLevel, type RatingRow, RatingText, type RatingTextProps, type RatingVerdict, RegimeBand, type RegimeBandProps, type RegimeColor, type RegimeSegment, type RegimeState, RegimeStrip, type RegimeStripProps, type ReturnSample, type RevisionStats, type RidgeGroup, type RidgeStats, type RidgelineProps, type RobustnessCheck, type RobustnessGateLabels, type RobustnessGateProps, type ScatterPoint, type ScatterSeries, type SeasonalChartLabels, type SeasonalChartProps, type SeasonalPoint, type SeasonalYear, type SizeFormat, type SlopeChartProps, type SlopeItem, type SlopeMode, type SlopeRow, SparkTile, type SparkTileProps, type SparkTileState, type SurfaceGoal, type SurfaceGrid, type SurfaceMetric, type SurfaceNeighborhood, type SurfaceParam, type SurfacePoint, SymbolInfo, type SymbolInfoProps, type SymbolInfoRange, type SymbolInfoStatus, SymbolOverview, type SymbolOverviewItem, type SymbolOverviewLabels, type SymbolOverviewProps, type SymbolOverviewRange, TechnicalRating, type TechnicalRatingLabels, type TechnicalRatingProps, type TechnicalRatingTimeframe, type ThemeHeatCell, type ThemeHeatMatrixLabels, type ThemeHeatMatrixProps, type ThemeHeatPos, type ThemeHeatRow, type Tone, type UnderwaterChartLabels, type UnderwaterChartProps, type UnderwaterPoint, type ValuationBandLabels, type ValuationBandProps, type VintageMode, type VintageObservation, type VintageRelease, type VintageRow, type VintageSeriesLabels, type VintageSeriesProps, type VintageStep, type WalkForwardMatrixLabels, type WalkForwardMatrixProps, type WalkForwardMode, type WalkForwardSummary, type WalkForwardWindow, Watchlist, type WatchlistLabels, type WatchlistProps, type WatchlistRow, type WatchlistSort, type WatchlistSortKey, changedTail, compactNumber, compactParts, countConsensus, decimalsOfTick, distributionBarHeight, distributionTotals, formatCompact, formatCompactNumber, formatCount, formatPercentChange, formatPerformance, formatPrice, formatQuantity, formatVolume, metricStageIndex, metricTrendTone, nextSort, sortRows, stepDecimal, toneOf };
++export { AUTO_SIZE, type Attempt, type AttemptStatus, BrushChart, type BrushChartProps, type BrushLabels, BrushStrip, type BrushStripProps, type BrushWindow, type CalendarCategory, type CalendarDay, type CalendarEvent, type CalendarHeatmapProps, type CalendarItem, type ChangeItem, type ChangeSummaryProps, ChangeText, type ChangeVerdict, type CompactFormat, type CompactNumber, CompanyProfile, type CompanyProfileFact, type CompanyProfileLabels, type CompanyProfileProps, type ConnectedScatterProps, ConsensusBlock, type ConsensusBlockProps, type ConsensusParty, type ConsensusState, type ConsensusVerdict, type CrossRateQuote, CrossRates, type CrossRatesLabels, type CrossRatesProps, type DecimalFieldLabels, type DecimalFieldProps, DistributionBars, type DistributionBarsProps, type DistributionBin, type DistributionTone, type DistributionTotals, type DividendEvent, type DownLadderLabels, type DrawdownSegment, type EarningsEvent, type EarningsLink, type EarningsSession, type EconomicCategory, type EconomicEvent, type EconomicImportance, EquityCurve, type EquityCurveInputPoint, type EquityCurveLabels, type EquityCurvePoint, type EquityCurveProps, type EventCalendarLabels, type EventCalendarProps, type ExcursionAxis, type ExcursionKind, type ExcursionPoint, type ExcursionSummary, type ExcursionTrade, type ExcursionUnit, type ExperimentCardLabels, type ExperimentCardProps, type ExperimentMetric, type ExperimentVariant, type FlowCellState, type FlowDivergenceGauge, type FlowDomGauge, type FlowGaugeData, FlowGauges, type FlowGaugesProps, type FlowKind, type FlowLayout, type FlowLayoutFailure, type FlowLayoutOptions, type FlowLink, type FlowNode, type FlowSankeyLabels, type FlowSankeyProps, type FlowSignedGauge, type GateCheck, type GateOp, type GateState, type GateSummary, type HeatTerrainLabels, type HeatTerrainProps, type HeatTerrainSelection, type HeatmapColorBy, type HeatmapDisplayLabels, type HeatmapItem, type HeatmapScheme, type HeatmapSizeBy, type HeatmapTitleMode, type HeatmapValueMode, type HorizonChartProps, type HorizonRow, type IpoEvent, type KeyStatItem, KeyStats, type KeyStatsProps, type KpiChartProps, type KpiScale, type KpiSeries, type LadderBreadth, type LadderDirection, type LadderDownSummary, type LadderHistory, type LadderItem, type LadderLevel, type LadderStatus, type LaidLink, type LaidNode, type LegacyPeerItem, type LegacyWatchlistRow, type LimitLadderLabels, type LimitLadderProps, type MaeMfeScatterLabels, type MaeMfeScatterProps, type MarketHeatmapLabels, type MarketHeatmapProps, type MatrixHeatCell, type MatrixHeatColumn, type MatrixHeatLabels, type MatrixHeatProps, type MatrixHeatRow, type MatrixHeatScale, type MatrixHeatSort, Meter, type MeterDisplay, type MeterProps, type MeterTone, MetricCard, MetricCardGrid, type MetricCardGridProps, type MetricCardProps, type MetricChange, type MetricRange, type MetricStage, type MetricTrendTone, type ParallelAttemptsLabels, type ParallelAttemptsProps, type ParamPoint, type ParamRamp, type ParamScatterProps, type ParamSurfaceHeatmapProps, type ParamSurfaceLabels, PeerCards, type PeerCardsLabels, type PeerCardsProps, type PeerItem, type PercentileBandLabels, type PercentileBandProps, type PercentilePoint, type PerformanceItem, PerformanceStrip, type PerformanceStripProps, type PeriodCell, type PeriodReturnsLabels, type PeriodReturnsTableProps, type PeriodRow, type PeriodUnit, type PivotRow, type PivotTable, PnlText, type PriceFallback, type PriceFormat, type QuantileLayer, type QuantileLayersLabels, type QuantileLayersProps, type QuantileStat, type QuantityUnits, type RadarAxis, type RadarChartProps, type RadarPoint, type RadarShape, type RadarTone, type RatingGroup, type RatingLevel, type RatingRow, RatingText, type RatingTextProps, type RatingVerdict, RegimeBand, type RegimeBandProps, type RegimeColor, type RegimeSegment, type RegimeState, RegimeStrip, type RegimeStripProps, type ReturnSample, type RevisionStats, type RidgeGroup, type RidgeStats, type RidgelineProps, type RobustnessCheck, type RobustnessGateLabels, type RobustnessGateProps, type ScatterPoint, type ScatterSeries, type SeasonalChartLabels, type SeasonalChartProps, type SeasonalPoint, type SeasonalYear, type SizeFormat, type SlopeChartProps, type SlopeItem, type SlopeMode, type SlopeRow, SparkTile, type SparkTileProps, type SparkTileState, type SurfaceGoal, type SurfaceGrid, type SurfaceMetric, type SurfaceNeighborhood, type SurfaceParam, type SurfacePoint, SymbolInfo, type SymbolInfoProps, type SymbolInfoRange, type SymbolInfoStatus, SymbolOverview, type SymbolOverviewItem, type SymbolOverviewLabels, type SymbolOverviewProps, type SymbolOverviewRange, TechnicalRating, type TechnicalRatingLabels, type TechnicalRatingProps, type TechnicalRatingTimeframe, type TerrainView, type ThemeHeatCell, type ThemeHeatMatrixLabels, type ThemeHeatMatrixProps, type ThemeHeatPos, type ThemeHeatRow, type Tone, type UnderwaterChartLabels, type UnderwaterChartProps, type UnderwaterPoint, type ValuationBandLabels, type ValuationBandProps, type VintageMode, type VintageObservation, type VintageRelease, type VintageRow, type VintageSeriesLabels, type VintageSeriesProps, type VintageStep, type WalkForwardMatrixLabels, type WalkForwardMatrixProps, type WalkForwardMode, type WalkForwardSummary, type WalkForwardWindow, Watchlist, type WatchlistLabels, type WatchlistProps, type WatchlistRow, type WatchlistSort, type WatchlistSortKey, changedTail, compactNumber, compactParts, countConsensus, decimalsOfTick, distributionBarHeight, distributionTotals, formatCompact, formatCompactNumber, formatCount, formatPercentChange, formatPerformance, formatPrice, formatQuantity, formatVolume, metricStageIndex, metricTrendTone, nextSort, sortRows, stepDecimal, toneOf };
+diff --git a/packages/react/browser/cn-batch4.browser.test.tsx b/packages/react/browser/cn-batch4.browser.test.tsx
+index 92028a73..dad8445e 100644
+--- a/packages/react/browser/cn-batch4.browser.test.tsx
++++ b/packages/react/browser/cn-batch4.browser.test.tsx
+@@ -5,6 +5,7 @@ import { afterAll, beforeAll, describe, expect, test } from 'vite-plus/test'
+ import { page } from 'vite-plus/test/browser'
+ import { GroupedTableUsage } from '../gallery/usage/GroupedTableUsage.tsx'
+ import { IntradaySeriesUsage } from '../gallery/usage/IntradaySeriesUsage.tsx'
++import { HeatTerrainUsage } from '../gallery/usage/HeatTerrainUsage.tsx'
+ import { MatrixHeatUsage } from '../gallery/usage/MatrixHeatUsage.tsx'
+ import { PercentileBandUsage } from '../gallery/usage/PercentileBandUsage.tsx'
+ import { DistributionBars, type DistributionBin } from '../src/quant/index.ts'
+@@ -45,6 +46,7 @@ const items: Record<string, React.ReactNode> = {
+   'intraday-series': <IntradaySeriesUsage />,
+   'grouped-table': <GroupedTableUsage />,
+   'matrix-heat': <MatrixHeatUsage />,
++  'heat-terrain': <HeatTerrainUsage />,
+   'percentile-band': <PercentileBandUsage />,
+ }
+ 
+diff --git a/packages/react/design-system/components/HeatTerrain/README.md b/packages/react/design-system/components/HeatTerrain/README.md
+new file mode 100644
+index 00000000..83adf074
+--- /dev/null
++++ b/packages/react/design-system/components/HeatTerrain/README.md
+@@ -0,0 +1,91 @@
++# HeatTerrain
++
++行 × 列的一份计数，两种看法（#554）：平面是写着数的热力图，立体是能转的柱子地形。两者用同一个镜头，切换时压平或立起来。拖动转视角，点一根柱子推近并选中，悬停时同行同列留着、其余压暗。换数据时柱子从旧高度走到新高度。用在：题材 × 交易日的涨停只数、连板高度 × 交易日的只数。
++
++## Provide
++
++`*` marks a required prop.
++
++### HeatTerrain
++
++columns、rows 的形状同 MatrixHeat；只收非负的计数，空格给 null。高度默认 320px，用 className 改。颜色用 --k-ht-color 改。
++
++| 属性 | 类型 | 默认 | 说明 |
++| --- | --- | --- | --- |
++| `columns` * | `readonly MatrixHeatColumn[]` | — | Column headers (e.g. |
++| `rows` * | `readonly MatrixHeatRow[]` | — | Rows (e.g. |
++| `view` | `TerrainView` | `'plane'` | plane (default): the flat heatmap. |
++| `selected` | `HeatTerrainSelection \| null` | — | Selected cell (controlled); null for none. |
++| `onSelect` | `(cell: HeatTerrainSelection \| null) => void` | — | A cell was picked or let go (null) with a click, Enter or Escape. |
++| `formatValue` | `(value: number) => string` | `String` | How a value is written (default String); cell.text wins. |
++| `labels` | `Partial<HeatTerrainLabels>` | — | Texts; English defaults. |
++| `className` | `string` | — | Extra class name on the root; set the height here (default 320px). |
++
++## Usage
++
++```tsx
++// SPDX-License-Identifier: MIT
++import { HeatTerrain, type MatrixHeatColumn, type MatrixHeatRow } from '@katana-ui/react/quant'
++
++// Example data: made up (limit-ups by theme and day), not market data.
++const COLUMNS: MatrixHeatColumn[] = ['11-20', '11-21', '11-24', '11-25', '11-26'].map((day) => ({
++  id: day,
++  label: day,
++}))
++const COUNTS: readonly (readonly [string, readonly (number | null)[]])[] = [
++  ['Robotics', [3, 6, 11, 14, 9]],
++  ['Compute', [8, 7, 4, 2, 3]],
++  ['Pharma', [0, 1, 1, 3, 5]],
++  ['Batteries', [2, 2, 0, null, 1]],
++  ['Consumer', [1, 0, 2, 2, 7]],
++  ['Shipping', [4, 1, 0, 0, 0]],
++]
++const ROWS: MatrixHeatRow[] = COUNTS.map(([label, counts]) => ({
++  id: label,
++  label,
++  cells: counts.map((value) => (value === null ? { value, reason: 'No data that day' } : { value })),
++}))
++
++export function HeatTerrainUsage() {
++  return (
++    <HeatTerrain
++      view="terrain"
++      columns={COLUMNS}
++      rows={ROWS}
++      labels={{ chart: 'Limit-ups by theme and day (example data)', value: 'Limit-ups' }}
++    />
++  )
++}
++```
++
++## States
++
++- 平面（plane，默认）：格子铺满，格内写数，放不下就不写。
++- 立体（terrain）：柱高按这张图里最大的值算；0 和空格是一块地砖。
++- 选中：描边；立体里镜头推近到 1.7 倍，再点一次、点空白或 Esc 放开。
++- 转过或推近过，右上角出「复位」。
++- 减少动态效果：镜头、柱高、压暗都直接到位。
++
++## Don't
++
++- 不要给有正负的量用：涨跌、净额用 MatrixHeat 的发散色阶。
++- 不要只给立体：近的柱子会挡住远的，要读准每个数时让人能切回平面。
++- 不要放几百行：先筛到前十几二十行。
++
++## Composition
++
++```
++HeatTerrain
++  画布（柱子 · 行名 · 列名）
++  浮窗 | 复位
++  图例：少 | 色带 | 多
++  读屏用的表格
++```
++
++## Keyboard
++
++- `← / → / ↑ / ↓`：在格子之间走
++- `Enter / Space`：选中这一格，再按一次放开
++- `Shift + 方向键`：转视角（立体）
++- `+ / −`：推近 / 拉远
++- `Esc`：放开选中，镜头复位
+diff --git a/packages/react/design-system/components/HeatTerrain/preview.html b/packages/react/design-system/components/HeatTerrain/preview.html
+new file mode 100644
+index 00000000..26c7cd1c
+--- /dev/null
++++ b/packages/react/design-system/components/HeatTerrain/preview.html
+@@ -0,0 +1,10 @@
++<!-- @dsCard group="Quant" height=520 -->
++<!-- SPDX-License-Identifier: MIT -->
++<!doctype html>
++<html lang="zh-CN">
++<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>HeatTerrain</title></head>
++<body style="margin:0;padding:var(--space-4);background:var(--bg-100);color:var(--ink-200);font:var(--text-body) var(--font-sans);display:flex;flex-direction:column;gap:var(--space-3)">
++<div class="gal-stack" style="width:100%;max-width:860px"><p class="gal-note">示例数据，不是行情。拖动转视角，点一根柱子推近，再点一次或按 Esc 回来。</p><div style="display:flex;gap:12px"><div data-size="md" class="inline-flex gap-0.5 box-border rounded-[var(--radius-control)] border border-(color:--k-selectable-groupBorderColor) bg-(--k-selectable-groupBackground) p-1" aria-label="看法" data-slot="toggle-group" role="group" data-orientation="horizontal"><button class="k-text-data relative inline-flex cursor-pointer items-center border-0 bg-transparent leading-none whitespace-nowrap text-(color:--k-content-body-foreground) enabled:hover:text-(color:--k-content-primary-foreground) disabled:cursor-not-allowed disabled:opacity-[0.28] data-[disabled]:cursor-not-allowed data-[disabled]:opacity-[0.28] data-pressed:enabled:hover:text-(--seg-on-ink) outline-0 focus-visible:outline-(length:--k-focused-outlineWidth) focus-visible:-outline-offset-2 focus-visible:outline-(color:--k-focused-outlineColor) h-6 rounded-[var(--radius-inner)] px-3 transition-[color,background-color] duration-(--dur-hover) ease-(--ease-hover) data-pressed:bg-(--seg-on-bg) data-pressed:font-bold data-pressed:text-(--seg-on-ink)" data-slot="toggle-group-item" type="button" tabindex="-1" aria-pressed="false" data-orientation="horizontal"><span data-slot="toggle-group-text" class="relative">平面</span></button><button class="k-text-data relative inline-flex cursor-pointer items-center border-0 bg-transparent leading-none whitespace-nowrap text-(color:--k-content-body-foreground) enabled:hover:text-(color:--k-content-primary-foreground) disabled:cursor-not-allowed disabled:opacity-[0.28] data-[disabled]:cursor-not-allowed data-[disabled]:opacity-[0.28] data-pressed:enabled:hover:text-(--seg-on-ink) outline-0 focus-visible:outline-(length:--k-focused-outlineWidth) focus-visible:-outline-offset-2 focus-visible:outline-(color:--k-focused-outlineColor) h-6 rounded-[var(--radius-inner)] px-3 transition-[color,background-color] duration-(--dur-hover) ease-(--ease-hover) data-pressed:bg-(--seg-on-bg) data-pressed:font-bold data-pressed:text-(--seg-on-ink)" data-slot="toggle-group-item" type="button" tabindex="0" aria-pressed="true" data-pressed="" data-orientation="horizontal"><span data-slot="toggle-group-text" class="relative">立体</span></button></div><div data-size="md" class="inline-flex gap-0.5 box-border rounded-[var(--radius-control)] border border-(color:--k-selectable-groupBorderColor) bg-(--k-selectable-groupBackground) p-1" aria-label="时段" data-slot="toggle-group" role="group" data-orientation="horizontal"><button class="k-text-data relative inline-flex cursor-pointer items-center border-0 bg-transparent leading-none whitespace-nowrap text-(color:--k-content-body-foreground) enabled:hover:text-(color:--k-content-primary-foreground) disabled:cursor-not-allowed disabled:opacity-[0.28] data-[disabled]:cursor-not-allowed data-[disabled]:opacity-[0.28] data-pressed:enabled:hover:text-(--seg-on-ink) outline-0 focus-visible:outline-(length:--k-focused-outlineWidth) focus-visible:-outline-offset-2 focus-visible:outline-(color:--k-focused-outlineColor) h-6 rounded-[var(--radius-inner)] px-3 transition-[color,background-color] duration-(--dur-hover) ease-(--ease-hover) data-pressed:bg-(--seg-on-bg) data-pressed:font-bold data-pressed:text-(--seg-on-ink)" data-slot="toggle-group-item" type="button" tabindex="0" aria-pressed="true" data-pressed="" data-orientation="horizontal"><span data-slot="toggle-group-text" class="relative">近两周</span></button><button class="k-text-data relative inline-flex cursor-pointer items-center border-0 bg-transparent leading-none whitespace-nowrap text-(color:--k-content-body-foreground) enabled:hover:text-(color:--k-content-primary-foreground) disabled:cursor-not-allowed disabled:opacity-[0.28] data-[disabled]:cursor-not-allowed data-[disabled]:opacity-[0.28] data-pressed:enabled:hover:text-(--seg-on-ink) outline-0 focus-visible:outline-(length:--k-focused-outlineWidth) focus-visible:-outline-offset-2 focus-visible:outline-(color:--k-focused-outlineColor) h-6 rounded-[var(--radius-inner)] px-3 transition-[color,background-color] duration-(--dur-hover) ease-(--ease-hover) data-pressed:bg-(--seg-on-bg) data-pressed:font-bold data-pressed:text-(--seg-on-ink)" data-slot="toggle-group-item" type="button" tabindex="-1" aria-pressed="false" data-orientation="horizontal"><span data-slot="toggle-group-text" class="relative">前两周</span></button></div></div><div data-gallery-terrain="themes" style="--k-ht-color:var(--pnl-up)" data-updown="cn"><div class="k-ht" data-slot="heat-terrain" data-view="terrain"><div class="k-ht-stage" role="group" tabindex="0" aria-label="题材涨停只数（示例数据）" aria-describedby="_R_3_"><canvas class="k-ht-canvas" data-slot="heat-terrain-canvas" aria-hidden="true"></canvas></div><span id="_R_3_" class="sr-only">方向键走格，回车选中，Shift 加方向键转视角，加减号缩放，Esc 复位。</span><span class="sr-only" aria-live="polite" data-slot="heat-terrain-readout"></span><table class="sr-only"><caption>题材涨停只数（示例数据）</caption><thead><tr><td></td><th scope="col">12-07</th><th scope="col">12-08</th><th scope="col">12-09</th><th scope="col">12-10</th><th scope="col">12-11</th><th scope="col">12-14</th><th scope="col">12-15</th><th scope="col">12-16</th><th scope="col">12-17</th><th scope="col">12-18</th></tr></thead><tbody><tr><th scope="row">机器人</th><td>4</td><td>8</td><td>8</td><td>4</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><th scope="row">算力租赁</th><td>0</td><td>1</td><td>4</td><td>10</td><td>15</td><td>15</td><td>10</td><td>4</td><td>1</td><td>0</td></tr><tr><th scope="row">创新药</th><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>3</td><td>7</td><td>9</td><td>9</td><td>7</td></tr><tr><th scope="row">固态电池</th><td>3</td><td>3</td><td>1</td><td>0</td><td>—</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><th scope="row">大消费</th><td>1</td><td>5</td><td>10</td><td>10</td><td>5</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><th scope="row">商业航天</th><td>0</td><td>0</td><td>0</td><td>1</td><td>3</td><td>4</td><td>4</td><td>3</td><td>1</td><td>0</td></tr><tr><th scope="row">低空经济</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>4</td><td>8</td><td>11</td><td>11</td></tr><tr><th scope="row">PCB</th><td>5</td><td>5</td><td>4</td><td>2</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><th scope="row">军工</th><td>0</td><td>1</td><td>6</td><td>11</td><td>11</td><td>6</td><td>1</td><td>0</td><td>0</td><td>0</td></tr><tr><th scope="row">可控核聚变</th><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>4</td><td>6</td><td>6</td><td>4</td><td>1</td></tr><tr><th scope="row">白酒</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>2</td><td>5</td><td>10</td><td>13</td></tr><tr><th scope="row">含超长名字的示例题材概念</th><td>6</td><td>7</td><td>7</td><td>6</td><td>3</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table><div class="k-ht-legend" aria-hidden="true"><span>少</span><i></i><span>多</span></div></div></div><p data-testid="terrain-picked">选中：无</p></div>
++
++</body>
++</html>
+diff --git a/packages/react/e2e/ui-gallery-charts.spec.ts b/packages/react/e2e/ui-gallery-charts.spec.ts
+index 0c4808d5..e495bf11 100644
+--- a/packages/react/e2e/ui-gallery-charts.spec.ts
++++ b/packages/react/e2e/ui-gallery-charts.spec.ts
+@@ -121,6 +121,93 @@ for (const theme of THEMES) {
+       await expect(demo.locator('[data-slot="horizon-row"]').first()).toBeHidden()
+     })
+ 
++    test('HeatTerrain：平面与立体来回切，点柱子选中并推近，拖动后能复位；键盘走格与选中；减少动态效果时一帧到位', async ({
++      page,
++    }) => {
++      const sec = await open(page, theme, 'heat-terrain')
++      const demo = sec.locator('[data-gallery-terrain="themes"]')
++      const canvas = demo.locator('[data-slot="heat-terrain-canvas"]')
++      const reset = demo.locator('[data-slot="heat-terrain-reset"]')
++      const readout = demo.locator('[data-slot="heat-terrain-readout"]')
++      const picked = sec.getByTestId('terrain-picked')
++      const pixels = () => canvas.evaluate((node) => (node as HTMLCanvasElement).toDataURL())
++      /** 等画面停下来，返回停下时的那一帧。 */
++      const settled = async () => {
++        let last = await pixels()
++        await expect
++          .poll(async () => {
++            const before = last
++            last = await pixels()
++            return before === last
++          })
++          .toBe(true)
++        return last
++      }
++      await expect(canvas).toBeVisible()
++      const terrain = await settled()
++
++      // 切到平面再切回来：两边画的不一样，回来跟原来一模一样。
++      await sec.getByText('平面', { exact: true }).click()
++      await expect.poll(pixels).not.toBe(terrain)
++      expect(await settled()).not.toBe(terrain)
++      await sec.getByText('立体', { exact: true }).click()
++      await expect.poll(pixels, { timeout: 4000 }).toBe(terrain)
++
++      // 点一根柱子：选中、推近、出复位；再点同一处不保证是同一根（镜头动了），用复位放开。
++      const box = (await canvas.boundingBox())!
++      await page.mouse.click(box.x + box.width * 0.5, box.y + box.height * 0.5)
++      await expect(picked).not.toHaveText('选中：无')
++      await expect(reset).toBeVisible()
++      await reset.click()
++      await expect(picked).toHaveText('选中：无')
++      await expect(reset).toHaveCount(0)
++      await expect(demo.getByRole('group')).toBeFocused()
++      await page.mouse.move(2, 2)
++      await expect.poll(pixels, { timeout: 4000 }).toBe(terrain)
++
++      // 拖动转视角，不算点。
++      await page.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.5)
++      await page.mouse.down()
++      await page.mouse.move(box.x + box.width * 0.7, box.y + box.height * 0.5, { steps: 6 })
++      await page.mouse.up()
++      await expect(picked).toHaveText('选中：无')
++      await expect(reset).toBeVisible()
++      await page.mouse.move(2, 2)
++      expect(await settled()).not.toBe(terrain)
++      await demo.getByRole('group').focus()
++      await page.keyboard.press('Escape')
++      await expect.poll(pixels, { timeout: 4000 }).toBe(terrain)
++
++      // 在边上按下、没拖够就移出去松开，再不按键移回来：不能接着转。
++      await page.mouse.move(box.x + 1, box.y + box.height / 2)
++      await page.mouse.down()
++      await page.mouse.move(box.x - 8, box.y + box.height / 2)
++      await page.mouse.up()
++      await page.mouse.move(box.x + box.width * 0.6, box.y + box.height / 2, { steps: 5 })
++      await expect(reset).toHaveCount(0)
++      await page.mouse.move(2, 2)
++      await expect.poll(pixels, { timeout: 4000 }).toBe(terrain)
++
++      // 键盘：先落在第一行最近一天，读数行念出来，回车选中，Esc 放开。
++      await page.keyboard.press('ArrowRight')
++      await expect(readout).toHaveText(/^机器人 12-18 \d+$/)
++      await page.keyboard.press('ArrowDown')
++      await expect(readout).toHaveText(/^算力租赁 12-18 \d+$/)
++      await page.keyboard.press('Enter')
++      await expect(picked).toHaveText('选中：算力租赁 · 12-18')
++      await page.keyboard.press('Escape')
++      await expect(picked).toHaveText('选中：无')
++
++      // 减少动态效果：切视图后下一帧就是终点。
++      await page.evaluate(() => document.documentElement.setAttribute('data-motion', 'reduce'))
++      await settled()
++      await sec.getByText('平面', { exact: true }).click()
++      await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))))
++      const first = await pixels()
++      await page.waitForTimeout(400)
++      expect(await pixels()).toBe(first)
++    })
++
+     test('SmallMultiples：六格同步十字线、键盘扫读与 Esc；点标题触发 onSelect', async ({ page }) => {
+       const sec = await open(page, theme, 'small-multiples')
+       const demo = sec.locator('[data-gallery-multiples="each"]')
+diff --git a/packages/react/gallery/demos.tsx b/packages/react/gallery/demos.tsx
+index f8e3f81a..0bcdc146 100644
+--- a/packages/react/gallery/demos.tsx
++++ b/packages/react/gallery/demos.tsx
+@@ -396,6 +396,7 @@ import {
+ import { AuctionBarCellDemo, RangeScrubberDemo, ThresholdGapDemo } from './pages/cn-batch3.tsx'
+ import { GroupedTableDemo, IntradaySeriesDemo, MatrixHeatDemo, PercentileBandDemo } from './pages/cn-batch4.tsx'
+ import { CandleChartDemo, IntradayChartDemo } from './pages/cn-preview-charts.tsx'
++import { HeatTerrainDemo } from './pages/heat-terrain.tsx'
+ import {
+   AuctionTierFilterDemo,
+   BreadthDialDemo,
+@@ -589,6 +590,7 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
+   'auction-tier-filter': AuctionTierFilterDemo,
+   'grouped-table': GroupedTableDemo,
+   'matrix-heat': MatrixHeatDemo,
++  'heat-terrain': HeatTerrainDemo,
+   'percentile-band': PercentileBandDemo,
+   'mini-k-card-grid': MiniKCardGridDemo,
+   'formula-panel': FormulaPanelDemo,
+diff --git a/packages/react/gallery/guidance/cn-batch4.ts b/packages/react/gallery/guidance/cn-batch4.ts
+index b13a78d6..bcf43d72 100644
+--- a/packages/react/gallery/guidance/cn-batch4.ts
++++ b/packages/react/gallery/guidance/cn-batch4.ts
+@@ -86,6 +86,19 @@ const cnBatch4: GuidanceMap = {
+       '文字对比度：顺序色阶 3–4 档换深色字；发散色阶封顶 64% 混透明。待浏览器 axe 实测。',
+     ],
+   },
++  'heat-terrain': {
++    aliases: ['热力地形', '3D 热力图', '立体热力图', '题材轮动', '梯队周期', 'Activity terrain', '3D heatmap'],
++    use: [
++      '想一眼看出哪一块冒头、哪天退下去：题材 × 交易日的涨停只数、连板高度 × 交易日的只数。',
++      '旁边放「平面 / 立体」的分段开关：立体看形状，平面读数。',
++    ],
++    avoid: ['只比一行或一列时用条形图。', '有正负的量用 MatrixHeat。', '小于 300px 宽的格子里用平面。'],
++    a11y: [
++      '画布外面是一个可聚焦的组，方向键走格，当前格由播报区读出行、列、值。',
++      '画布对读屏隐藏，旁边有一张同样内容的表格。',
++      '滚轮不拦，页面照常滚；触屏竖着划是滚页面，横着划转视角。',
++    ],
++  },
+   'percentile-band': {
+     aliases: ['历史分位', '估值分位', '市盈率分位', 'Percentile band', 'Valuation percentile'],
+     use: [
+diff --git a/packages/react/gallery/pages/heat-terrain.tsx b/packages/react/gallery/pages/heat-terrain.tsx
+new file mode 100644
+index 00000000..78af48f5
+--- /dev/null
++++ b/packages/react/gallery/pages/heat-terrain.tsx
+@@ -0,0 +1,92 @@
++// SPDX-License-Identifier: MIT
++import { useState, type CSSProperties } from 'react'
++import { ToggleGroup, ToggleGroupItem } from '../../src/index.ts'
++import {
++  HeatTerrain,
++  type HeatTerrainSelection,
++  type MatrixHeatColumn,
++  type MatrixHeatRow,
++  type TerrainView,
++} from '../../src/quant/index.ts'
++
++// 热力地形（KatanaUI #554）的文档页演示。数据是编的闭式公式，不是行情；文字由这里传。
++const DAYS: MatrixHeatColumn[] = [
++  '12-07',
++  '12-08',
++  '12-09',
++  '12-10',
++  '12-11',
++  '12-14',
++  '12-15',
++  '12-16',
++  '12-17',
++  '12-18',
++].map((day) => ({ id: day, label: day }))
++const THEMES = [
++  '机器人',
++  '算力租赁',
++  '创新药',
++  '固态电池',
++  '大消费',
++  '商业航天',
++  '低空经济',
++  'PCB',
++  '军工',
++  '可控核聚变',
++  '白酒',
++  '含超长名字的示例题材概念',
++]
++const LABELS = {
++  chart: '题材涨停只数（示例数据）',
++  hint: '方向键走格，回车选中，Shift 加方向键转视角，加减号缩放，Esc 复位。',
++  reset: '复位',
++  value: '涨停',
++  reason: '说明',
++  legend: { low: '少', high: '多' },
++  none: '没有数据',
++}
++/** 每个题材一座山：起势、见顶、退潮的日子各不相同；seed 换一批。 */
++const themeRows = (seed: number): MatrixHeatRow[] =>
++  THEMES.map((label, r) => ({
++    id: label,
++    label,
++    cells: DAYS.map((_, c) => {
++      if (r === 3 && c === 4) return { value: null, reason: '这天没取到' }
++      const top = 4 + ((r * 7 + seed * 5) % 13)
++      const day = ((r * 3 + seed * 2) % 11) - 0.5
++      return { value: Math.max(0, Math.round(top * Math.exp(-((c - day) ** 2) / (3 + (r % 4) * 2)) - 0.6)) }
++    }),
++  }))
++const SETS = { 近: themeRows(1), 前: themeRows(4) }
++
++export function HeatTerrainDemo() {
++  const [view, setView] = useState<TerrainView>('terrain')
++  const [set, setSet] = useState<keyof typeof SETS>('近')
++  const [picked, setPicked] = useState<HeatTerrainSelection | null>(null)
++  return (
++    <div className="gal-stack" style={{ width: '100%', maxWidth: 860 }}>
++      <p className="gal-note">示例数据，不是行情。拖动转视角，点一根柱子推近，再点一次或按 Esc 回来。</p>
++      <div style={{ display: 'flex', gap: 12 }}>
++        <ToggleGroup value={view} onValueChange={(next) => next && setView(next as TerrainView)} aria-label="看法">
++          <ToggleGroupItem value="plane">平面</ToggleGroupItem>
++          <ToggleGroupItem value="terrain">立体</ToggleGroupItem>
++        </ToggleGroup>
++        <ToggleGroup value={set} onValueChange={(next) => next && setSet(next as keyof typeof SETS)} aria-label="时段">
++          <ToggleGroupItem value="近">近两周</ToggleGroupItem>
++          <ToggleGroupItem value="前">前两周</ToggleGroupItem>
++        </ToggleGroup>
++      </div>
++      <div data-gallery-terrain="themes" style={{ '--k-ht-color': 'var(--pnl-up)' } as CSSProperties} data-updown="cn">
++        <HeatTerrain
++          view={view}
++          columns={DAYS}
++          rows={SETS[set]}
++          selected={picked}
++          onSelect={setPicked}
++          labels={LABELS}
++        />
++      </div>
++      <p data-testid="terrain-picked">选中：{picked ? `${picked.row} · ${picked.column}` : '无'}</p>
++    </div>
++  )
++}
+diff --git a/packages/react/gallery/props.generated.json b/packages/react/gallery/props.generated.json
+index 4a91cb0d..9bc8b65e 100644
+--- a/packages/react/gallery/props.generated.json
++++ b/packages/react/gallery/props.generated.json
+@@ -33318,6 +33318,188 @@
+         }
+       ]
+     },
++    "HeatTerrain": {
++      "kind": "component",
++      "source": "src/quant/heat-terrain.tsx",
++      "props": [
++        {
++          "name": "columns",
++          "type": "readonly MatrixHeatColumn[]",
++          "required": true,
++          "description": "Column headers (e.g."
++        },
++        {
++          "name": "rows",
++          "type": "readonly MatrixHeatRow[]",
++          "required": true,
++          "description": "Rows (e.g."
++        },
++        {
++          "name": "view",
++          "type": "TerrainView",
++          "required": false,
++          "default": "'plane'",
++          "description": "plane (default): the flat heatmap."
++        },
++        {
++          "name": "selected",
++          "type": "HeatTerrainSelection | null",
++          "required": false,
++          "description": "Selected cell (controlled); null for none."
++        },
++        {
++          "name": "onSelect",
++          "type": "(cell: HeatTerrainSelection | null) => void",
++          "required": false,
++          "description": "A cell was picked or let go (null) with a click, Enter or Escape."
++        },
++        {
++          "name": "formatValue",
++          "type": "(value: number) => string",
++          "required": false,
++          "default": "String",
++          "description": "How a value is written (default String); cell.text wins."
++        },
++        {
++          "name": "labels",
++          "type": "Partial<HeatTerrainLabels>",
++          "required": false,
++          "description": "Texts; English defaults."
++        },
++        {
++          "name": "className",
++          "type": "string",
++          "required": false,
++          "description": "Extra class name on the root; set the height here (default 320px)."
++        }
++      ]
++    },
++    "HeatTerrainLabels": {
++      "kind": "type",
++      "source": "src/quant/heat-terrain.tsx",
++      "props": [
++        {
++          "name": "chart",
++          "type": "string",
++          "required": true,
++          "description": "Accessible name of the chart."
++        },
++        {
++          "name": "hint",
++          "type": "string",
++          "required": true,
++          "description": "How to operate it, read after the name."
++        },
++        {
++          "name": "reset",
++          "type": "string",
++          "required": true,
++          "description": "Button that puts the camera back."
++        },
++        {
++          "name": "value",
++          "type": "string",
++          "required": true,
++          "description": "Name of the value in the hover window."
++        },
++        {
++          "name": "reason",
++          "type": "string",
++          "required": true,
++          "description": "Name of the reason in the hover window."
++        },
++        {
++          "name": "empty",
++          "type": "string",
++          "required": true,
++          "description": "Text of an empty cell."
++        },
++        {
++          "name": "legend",
++          "type": "{ low: string; high: string }",
++          "required": true,
++          "description": "Ends of the legend."
++        },
++        {
++          "name": "none",
++          "type": "string",
++          "required": true,
++          "description": "Shown when there is no row or no column."
++        }
++      ]
++    },
++    "HeatTerrainProps": {
++      "kind": "type",
++      "source": "src/quant/heat-terrain.tsx",
++      "props": [
++        {
++          "name": "columns",
++          "type": "readonly MatrixHeatColumn[]",
++          "required": true,
++          "description": "Column headers (e.g."
++        },
++        {
++          "name": "rows",
++          "type": "readonly MatrixHeatRow[]",
++          "required": true,
++          "description": "Rows (e.g."
++        },
++        {
++          "name": "view",
++          "type": "TerrainView",
++          "required": false,
++          "description": "plane (default): the flat heatmap."
++        },
++        {
++          "name": "selected",
++          "type": "HeatTerrainSelection | null",
++          "required": false,
++          "description": "Selected cell (controlled); null for none."
++        },
++        {
++          "name": "onSelect",
++          "type": "(cell: HeatTerrainSelection | null) => void",
++          "required": false,
++          "description": "A cell was picked or let go (null) with a click, Enter or Escape."
++        },
++        {
++          "name": "formatValue",
++          "type": "(value: number) => string",
++          "required": false,
++          "description": "How a value is written (default String); cell.text wins."
++        },
++        {
++          "name": "labels",
++          "type": "Partial<HeatTerrainLabels>",
++          "required": false,
++          "description": "Texts; English defaults."
++        },
++        {
++          "name": "className",
++          "type": "string",
++          "required": false,
++          "description": "Extra class name on the root; set the height here (default 320px)."
++        }
++      ]
++    },
++    "HeatTerrainSelection": {
++      "kind": "type",
++      "source": "src/quant/heat-terrain.tsx",
++      "props": [
++        {
++          "name": "row",
++          "type": "string",
++          "required": true,
++          "description": ""
++        },
++        {
++          "name": "column",
++          "type": "string",
++          "required": true,
++          "description": ""
++        }
++      ]
++    },
+     "HeatmapColorBy": {
+       "kind": "type",
+       "source": "src/quant/market-heatmap-types.ts",
+@@ -77975,6 +78157,11 @@
+       "source": "src/katana/mac-terminal.tsx",
+       "props": []
+     },
++    "TerrainView": {
++      "kind": "type",
++      "source": "src/quant/heat-terrain-model.ts",
++      "props": []
++    },
+     "TextMorph": {
+       "kind": "component",
+       "source": "src/motion/text/text-morph.tsx",
+@@ -88444,6 +88631,11 @@
+       "source": "src/quant/percentile-band.tsx",
+       "props": []
+     },
++    "defaultTerrainLabels": {
++      "kind": "value",
++      "source": "src/quant/heat-terrain.tsx",
++      "props": []
++    },
+     "definePattern": {
+       "kind": "function",
+       "source": "../dots/src/model.ts",
+diff --git a/packages/react/gallery/registry.ts b/packages/react/gallery/registry.ts
+index 93656287..dd835ec5 100644
+--- a/packages/react/gallery/registry.ts
++++ b/packages/react/gallery/registry.ts
+@@ -13699,6 +13699,41 @@ export const PAGES: readonly DocPage[] = [
+       ['Enter / Space', '选中这一格（onSelect）'],
+     ],
+   },
++  {
++    id: 'heat-terrain',
++    group: 'quant',
++    cardHeight: 520,
++    title: 'HeatTerrain 热力地形',
++    summary:
++      '行 × 列的一份计数，两种看法（#554）：平面是写着数的热力图，立体是能转的柱子地形。两者用同一个镜头，切换时压平或立起来。拖动转视角，点一根柱子推近并选中，悬停时同行同列留着、其余压暗。换数据时柱子从旧高度走到新高度。用在：题材 × 交易日的涨停只数、连板高度 × 交易日的只数。',
++    exports: ['HeatTerrain', 'defaultTerrainLabels'],
++    propParts: [
++      {
++        part: 'HeatTerrain',
++        note: 'columns、rows 的形状同 MatrixHeat；只收非负的计数，空格给 null。高度默认 320px，用 className 改。颜色用 --k-ht-color 改。',
++      },
++    ],
++    states: [
++      '平面（plane，默认）：格子铺满，格内写数，放不下就不写。',
++      '立体（terrain）：柱高按这张图里最大的值算；0 和空格是一块地砖。',
++      '选中：描边；立体里镜头推近到 1.7 倍，再点一次、点空白或 Esc 放开。',
++      '转过或推近过，右上角出「复位」。',
++      '减少动态效果：镜头、柱高、压暗都直接到位。',
++    ],
++    donts: [
++      '不要给有正负的量用：涨跌、净额用 MatrixHeat 的发散色阶。',
++      '不要只给立体：近的柱子会挡住远的，要读准每个数时让人能切回平面。',
++      '不要放几百行：先筛到前十几二十行。',
++    ],
++    composition: 'HeatTerrain\n  画布（柱子 · 行名 · 列名）\n  浮窗 | 复位\n  图例：少 | 色带 | 多\n  读屏用的表格',
++    keys: [
++      ['← / → / ↑ / ↓', '在格子之间走'],
++      ['Enter / Space', '选中这一格，再按一次放开'],
++      ['Shift + 方向键', '转视角（立体）'],
++      ['+ / −', '推近 / 拉远'],
++      ['Esc', '放开选中，镜头复位'],
++    ],
++  },
+   {
+     id: 'percentile-band',
+     group: 'quant',
+diff --git a/packages/react/gallery/usage/HeatTerrainUsage.tsx b/packages/react/gallery/usage/HeatTerrainUsage.tsx
+new file mode 100644
+index 00000000..93a894ed
+--- /dev/null
++++ b/packages/react/gallery/usage/HeatTerrainUsage.tsx
+@@ -0,0 +1,32 @@
++// SPDX-License-Identifier: MIT
++import { HeatTerrain, type MatrixHeatColumn, type MatrixHeatRow } from '../../src/quant'
++
++// Example data: made up (limit-ups by theme and day), not market data.
++const COLUMNS: MatrixHeatColumn[] = ['11-20', '11-21', '11-24', '11-25', '11-26'].map((day) => ({
++  id: day,
++  label: day,
++}))
++const COUNTS: readonly (readonly [string, readonly (number | null)[]])[] = [
++  ['Robotics', [3, 6, 11, 14, 9]],
++  ['Compute', [8, 7, 4, 2, 3]],
++  ['Pharma', [0, 1, 1, 3, 5]],
++  ['Batteries', [2, 2, 0, null, 1]],
++  ['Consumer', [1, 0, 2, 2, 7]],
++  ['Shipping', [4, 1, 0, 0, 0]],
++]
++const ROWS: MatrixHeatRow[] = COUNTS.map(([label, counts]) => ({
++  id: label,
++  label,
++  cells: counts.map((value) => (value === null ? { value, reason: 'No data that day' } : { value })),
++}))
++
++export function HeatTerrainUsage() {
++  return (
++    <HeatTerrain
++      view="terrain"
++      columns={COLUMNS}
++      rows={ROWS}
++      labels={{ chart: 'Limit-ups by theme and day (example data)', value: 'Limit-ups' }}
++    />
++  )
++}
+diff --git a/packages/react/registry.json b/packages/react/registry.json
+index a91541d6..15f98daa 100644
+--- a/packages/react/registry.json
++++ b/packages/react/registry.json
+@@ -483,6 +483,11 @@
+           "type": "registry:file",
+           "target": "~/src/katana/ui/theme/heat-strip.css"
+         },
++        {
++          "path": "src/theme/heat-terrain.css",
++          "type": "registry:file",
++          "target": "~/src/katana/ui/theme/heat-terrain.css"
++        },
+         {
+           "path": "src/theme/hold-to-confirm.css",
+           "type": "registry:file",
+@@ -9241,6 +9246,45 @@
+         }
+       ]
+     },
++    {
++      "name": "heat-terrain-model",
++      "type": "registry:component",
++      "title": "Heat Terrain Model",
++      "description": "HeatTerrain 的几何：镜头、装框、遮挡次序与命中，纯函数。",
++      "files": [
++        {
++          "path": "src/quant/heat-terrain-model.ts",
++          "type": "registry:component",
++          "target": "~/src/katana/ui/quant/heat-terrain-model.ts"
++        }
++      ]
++    },
++    {
++      "name": "heat-terrain",
++      "type": "registry:component",
++      "title": "Heat Terrain",
++      "description": "行 × 列的一份计数，两种看法（#554）：平面是写着数的热力图，立体是能转的柱子地形。两者用同一个镜头，切换时压平或立起来。拖动转视角，点一根柱子推近并选中，悬停时同行同列留着、其余压暗。换数据时柱子从旧高度走到新高度。用在：题材 × 交易日的涨停只数、连板高度 × 交易日的只数。",
++      "dependencies": [
++        "motion@15.0.2"
++      ],
++      "registryDependencies": [
++        "@katana/chart-kit",
++        "@katana/cn",
++        "@katana/heat-terrain-model",
++        "@katana/matrix-heat-model",
++        "@katana/motion",
++        "@katana/motion-preference",
++        "@katana/motion-shared",
++        "@katana/theme-restyle"
++      ],
++      "files": [
++        {
++          "path": "src/quant/heat-terrain.tsx",
++          "type": "registry:component",
++          "target": "~/src/katana/ui/quant/heat-terrain.tsx"
++        }
++      ]
++    },
+     {
+       "name": "horizon-chart",
+       "type": "registry:component",
+diff --git a/packages/react/scripts/registry-json.mjs b/packages/react/scripts/registry-json.mjs
+index 49701367..2b45acc7 100644
+--- a/packages/react/scripts/registry-json.mjs
++++ b/packages/react/scripts/registry-json.mjs
+@@ -20,6 +20,7 @@ const TARGET_ROOT = '~/src/katana/ui'
+  * 有页的件，说明读页数据（gallery/registry.ts 的 PAGES.summary），这里不写第二份。
+  */
+ const INTERNAL = {
++  'heat-terrain-model': 'HeatTerrain 的几何：镜头、装框、遮挡次序与命中，纯函数。',
+   'aria-number':
+     'aria-valuenow / min / max 写十进制（#506）：浮点残差写 0、大数展开、最多 10 位小数与 15 位有效数字，NaN 与 ±Infinity 不写属性；滑条、数字框、刷选条、量表等件共用，源码扫描测试守着只经它输出。',
+   room: '占位模型（kubai 028，#319）：一个位置要放得下它会切到的每种状态，宽高取各状态的最大值（reserve）；页签选中加粗不变宽、滚动区留滚动条位置都按它算，配 fast-check 性质测试。',
+diff --git a/packages/react/size-budget.json b/packages/react/size-budget.json
+index e889e021..3c4d8d15 100644
+--- a/packages/react/size-budget.json
++++ b/packages/react/size-budget.json
+@@ -7,7 +7,7 @@
+   "labs": 5632,
+   "motion": 2048,
+   "motion-driver": 6144,
+-  "quant": 141312,
++  "quant": 146432,
+   "quant-format": 2560,
+   "quotes": 65024,
+   "root": 296960,
+diff --git a/packages/react/src/quant/heat-terrain-model.test.ts b/packages/react/src/quant/heat-terrain-model.test.ts
+new file mode 100644
+index 00000000..acbd0fb3
+--- /dev/null
++++ b/packages/react/src/quant/heat-terrain-model.test.ts
+@@ -0,0 +1,127 @@
++// SPDX-License-Identifier: MIT
++import { describe, expect, it } from 'vite-plus/test'
++import {
++  aimAt,
++  cellAspect,
++  cellCenter,
++  contrast,
++  FLY_ZOOM,
++  hitBar,
++  labelEdges,
++  mixCamera,
++  orbit,
++  peakHeight,
++  PLANE_CAMERA,
++  readableOn,
++  TERRAIN_CAMERA,
++  terrainBars,
++  terrainProjector,
++  TILT_RANGE,
++  type TerrainCamera,
++} from './heat-terrain-model.ts'
++
++const GRID = { rows: 6, cols: 5, aspect: 1.6 }
++const [W, H] = [600, 320]
++const PAD = { left: 40, right: 40, top: 10, bottom: 24 }
++const flat = new Array<number>(30).fill(0)
++const full = new Array<number>(30).fill(1)
++const project = (camera: TerrainCamera) => terrainProjector(GRID, camera, W, H, PAD)
++const points = (camera: TerrainCamera, heights: number[]) =>
++  terrainBars(GRID, project(camera), heights).flatMap((bar) => bar.faces.flatMap((face) => face.points))
++
++describe('HeatTerrain 的几何（#554）', () => {
++  it('平面：格子横平竖直、一样大，次序是行从上到下、列从左到右', () => {
++    const bars = terrainBars(GRID, project(PLANE_CAMERA), full)
++    const box = (row: number, col: number) => bars.find((b) => b.row === row && b.col === col)!.faces.at(-1)!.points
++    const [a, b, c, d] = box(0, 0)
++    expect(a![1]).toBeCloseTo(b![1])
++    expect(b![0]).toBeCloseTo(c![0])
++    expect(c![0] - d![0]).toBeCloseTo(b![0] - a![0])
++    expect(box(0, 4)[0]![0]).toBeGreaterThan(box(0, 0)[0]![0])
++    expect(box(5, 0)[0]![1]).toBeGreaterThan(box(0, 0)[0]![1])
++    // 有数的格子压平后也只剩顶面看得见的大小：侧面没有面积。
++    for (const bar of bars) expect(bar.faces.filter((face) => face.kind !== 'top')).toHaveLength(0)
++  })
++
++  it('转到哪个角度，整张图连同最高的柱子都在框里', () => {
++    for (let yaw = -180; yaw <= 180; yaw += 20)
++      for (const tilt of TILT_RANGE)
++        for (const [x, y] of points({ ...TERRAIN_CAMERA, yaw: (yaw * Math.PI) / 180, tilt }, full)) {
++          expect(x).toBeGreaterThanOrEqual(PAD.left - 0.5)
++          expect(x).toBeLessThanOrEqual(W - PAD.right + 0.5)
++          expect(y).toBeGreaterThanOrEqual(PAD.top - 0.5)
++          expect(y).toBeLessThanOrEqual(H - PAD.bottom + 0.5)
++        }
++  })
++
++  it('近的后画：相邻两根高柱，点在交叠处命中的是近的那根', () => {
++    const bars = terrainBars(GRID, project(TERRAIN_CAMERA), full)
++    const P = project(TERRAIN_CAMERA)
++    for (let i = 1; i < bars.length; i += 1) {
++      const depth = (bar: { row: number; col: number }) => P.depth(...cellCenter(GRID, bar.row, bar.col))
++      expect(depth(bars[i]!)).toBeGreaterThanOrEqual(depth(bars[i - 1]!))
++    }
++    const front = cellCenter(GRID, 5, 2)
++    const at = P.point(front[0], front[1], peakHeight(GRID))
++    expect(hitBar(bars, ...at)).toMatchObject({ row: 5, col: 2 })
++    expect(hitBar(bars, 0, 0)).toBeNull()
++  })
++
++  it('没有值的格子只有一块地砖，没有侧面', () => {
++    for (const bar of terrainBars(GRID, project(TERRAIN_CAMERA), flat)) expect(bar.faces).toHaveLength(1)
++  })
++
++  it('点中的柱子推近后落在框的正中', () => {
++    // 同一个 at，框的尺寸和格子宽高比变了也还对准那一格。
++    const camera = { ...TERRAIN_CAMERA, zoom: FLY_ZOOM, focus: 1, at: aimAt(GRID, 1, 3, 0.8) }
++    for (const [aspect, width] of [
++      [1, 300],
++      [1.6, W],
++      [3, 1200],
++    ] as const) {
++      const grid = { ...GRID, aspect }
++      const [x, y] = terrainProjector(grid, camera, width, H, PAD).point(
++        ...cellCenter(grid, 1, 3),
++        0.4 * peakHeight(grid),
++      )
++      expect(x).toBeCloseTo(PAD.left + (width - PAD.left - PAD.right) / 2)
++      expect(y).toBeCloseTo(PAD.top + (H - PAD.top - PAD.bottom) / 2)
++    }
++  })
++
++  it('拖动：倒的角度有上下限；过渡的两端就是两个镜头本身', () => {
++    expect(orbit(TERRAIN_CAMERA, 0, 9999).tilt).toBe(TILT_RANGE[0])
++    expect(orbit(TERRAIN_CAMERA, 0, -9999).tilt).toBe(TILT_RANGE[1])
++    expect(mixCamera(PLANE_CAMERA, TERRAIN_CAMERA, 0)).toEqual(PLANE_CAMERA)
++    expect(mixCamera(PLANE_CAMERA, TERRAIN_CAMERA, 1)).toEqual(TERRAIN_CAMERA)
++  })
++
++  it('格内的字对底色至少 4.5:1：从地砖到最深，橙、涨红、跌绿三种颜色都查', () => {
++    const [white, black] = [
++      [255, 255, 255],
++      [0, 0, 0],
++    ] as const
++    for (const tone of [
++      [232, 90, 18],
++      [242, 96, 124],
++      [95, 174, 140],
++      [180, 35, 24],
++    ])
++      for (let t = 0; t <= 1; t += 0.05) {
++        const color = tone.map((v) => 16 + (v - 16) * t) as [number, number, number]
++        expect(contrast(readableOn(color, [white, black]), color)).toBeGreaterThanOrEqual(4.5)
++      }
++    // 默认主题最大值那一格（--series-1）：白字只有 3.56，要用黑字。
++    expect(contrast(white, [232, 90, 18])).toBeCloseTo(3.56, 1)
++    expect(readableOn([232, 90, 18], [white, black])).toBe(black)
++  })
++
++  it('行名列名标在近的那条边；格子宽高比夹在 1–3', () => {
++    expect(labelEdges(PLANE_CAMERA)).toEqual({ u: -1, v: 1 })
++    expect(labelEdges({ ...TERRAIN_CAMERA, yaw: Math.PI / 4 })).toEqual({ u: 1, v: 1 })
++    expect(labelEdges({ ...TERRAIN_CAMERA, yaw: Math.PI * 0.75 })).toEqual({ u: 1, v: -1 })
++    expect(cellAspect(30, 5, 900, 300)).toBe(3)
++    expect(cellAspect(5, 30, 300, 900)).toBe(1)
++    expect(cellAspect(0, 5, 300, 900)).toBe(1)
++  })
++})
+diff --git a/packages/react/src/quant/heat-terrain-model.ts b/packages/react/src/quant/heat-terrain-model.ts
+new file mode 100644
+index 00000000..0a339f1c
+--- /dev/null
++++ b/packages/react/src/quant/heat-terrain-model.ts
+@@ -0,0 +1,237 @@
++// SPDX-License-Identifier: MIT
++/**
++ * Pure geometry of HeatTerrain: one orbit camera for the flat heatmap and the raised terrain, fitted into its box, plus paint order and hit test.
++ * 平面热力图和立体地形的几何（#554）：一个绕着看的镜头，平面就是从正上方看、柱高压到 0。这里只有算术，不碰画布。
++ * 坐标：u 向右是列，v 向下是行（往眼前走），z 是柱高；格子的中心在整数加半格，原点在网格正中。
++ */
++
++export type Vec2 = readonly [number, number]
++export type Vec3 = readonly [number, number, number]
++
++export type TerrainView = 'plane' | 'terrain'
++
++export type TerrainCamera = {
++  /** 绕竖轴转多少（弧度）；0 是列横着排。 */
++  yaw: number
++  /** 从正上方往下倒多少（弧度）；0 是正俯视。 */
++  tilt: number
++  /** 柱高的系数：0 压平，1 全高。 */
++  lift: number
++  zoom: number
++  /**
++   * 0 对准整张图，1 对准 at 那一点。at 是离网格正中几列、几行，和柱高的份数（0–1）：不带宽高比，框的尺寸怎么变都还是那一格。
++   */
++  focus: number
++  at: Vec3
++}
++
++const rad = (degrees: number) => (degrees * Math.PI) / 180
++
++export const PLANE_CAMERA: TerrainCamera = { yaw: 0, tilt: 0, lift: 0, zoom: 1, focus: 0, at: [0, 0, 0] }
++/** 立体的默认视角：左转 32°、倒 52°，近处一条边斜着，前后几行都露得出来。 */
++export const TERRAIN_CAMERA: TerrainCamera = { yaw: rad(-32), tilt: rad(52), lift: 1, zoom: 1, focus: 0, at: [0, 0, 0] }
++/** 拖动时倒的范围：太平柱子叠成一条，太直就成了平面。 */
++export const TILT_RANGE = [rad(22), rad(76)] as const
++export const ZOOM_RANGE = [1, 3] as const
++/** 点一根柱子推近到几倍。 */
++export const FLY_ZOOM = 1.7
++/** 镜头离网格多远（以网格对角线计）：越小近大远小越明显。 */
++const DISTANCE = 2.6
++/** 格子之间的缝（占一格）。 */
++export const CELL_GAP = 0.1
++/** 最高的柱子有多高（占网格长边）。 */
++const PEAK = 0.24
++
++const mix = (a: number, b: number, t: number) => a + (b - a) * t
++
++export const mixCamera = (a: TerrainCamera, b: TerrainCamera, t: number): TerrainCamera => ({
++  yaw: mix(a.yaw, b.yaw, t),
++  tilt: mix(a.tilt, b.tilt, t),
++  lift: mix(a.lift, b.lift, t),
++  zoom: mix(a.zoom, b.zoom, t),
++  focus: mix(a.focus, b.focus, t),
++  at: [mix(a.at[0], b.at[0], t), mix(a.at[1], b.at[1], t), mix(a.at[2], b.at[2], t)],
++})
++
++/** 拖动 dx、dy 像素：横向转、纵向倒；倒的角度夹在 TILT_RANGE 里。 */
++export function orbit(camera: TerrainCamera, dx: number, dy: number): TerrainCamera {
++  const tilt = Math.min(TILT_RANGE[1], Math.max(TILT_RANGE[0], camera.tilt - dy * 0.006))
++  return { ...camera, yaw: camera.yaw - dx * 0.008, tilt }
++}
++
++export type TerrainGrid = {
++  rows: number
++  cols: number
++  /** 一格的宽是高的几倍：跟着框的形状走，平面铺得满。 */
++  aspect: number
++}
++
++/** 格子宽高比：让平面差不多铺满框；夹在 1–3，立体时柱子不成薄片。 */
++export function cellAspect(rows: number, cols: number, width: number, height: number): number {
++  if (!(rows > 0 && cols > 0 && width > 0 && height > 0)) return 1
++  return Math.min(3, Math.max(1, width / cols / (height / rows)))
++}
++
++export const cellCenter = (grid: TerrainGrid, row: number, col: number): Vec2 => [
++  (col + 0.5 - grid.cols / 2) * grid.aspect,
++  row + 0.5 - grid.rows / 2,
++]
++
++/** 镜头对准某一格时的 at：格子正中，高到柱子的一半。 */
++export const aimAt = (grid: Pick<TerrainGrid, 'rows' | 'cols'>, row: number, col: number, share: number): Vec3 => [
++  col + 0.5 - grid.cols / 2,
++  row + 0.5 - grid.rows / 2,
++  share / 2,
++]
++
++export const peakHeight = (grid: TerrainGrid) => PEAK * Math.max(grid.cols * grid.aspect, grid.rows)
++
++export type TerrainPad = { left: number; right: number; top: number; bottom: number }
++
++export type TerrainProjector = {
++  /** 屏幕上的点；z 用格子单位，lift 在里面乘。 */
++  point: (u: number, v: number, z: number) => [number, number]
++  /** 越大越靠近眼睛。 */
++  depth: (u: number, v: number) => number
++}
++
++/** 整张网格（含最高的柱子）装进 width × height 去掉 pad 的框里，再按 zoom 与 focus 推近。 */
++export function terrainProjector(
++  grid: TerrainGrid,
++  camera: TerrainCamera,
++  width: number,
++  height: number,
++  pad: TerrainPad,
++): TerrainProjector {
++  const [cy, sy, ct, st] = [Math.cos(camera.yaw), Math.sin(camera.yaw), Math.cos(camera.tilt), Math.sin(camera.tilt)]
++  const halfU = (grid.cols * grid.aspect) / 2
++  const halfV = grid.rows / 2
++  const far = DISTANCE * 2 * Math.hypot(halfU, halfV)
++  const raw = (u: number, v: number, z: number): [number, number] => {
++    const x = u * cy - v * sy
++    const y = u * sy + v * cy
++    const h = z * camera.lift
++    const scale = far / (far - (y * st + h * ct))
++    return [x * scale, (y * ct - h * st) * scale]
++  }
++  let [x0, y0, x1, y1] = [Infinity, Infinity, -Infinity, -Infinity]
++  for (const u of [-halfU, halfU])
++    for (const v of [-halfV, halfV])
++      for (const z of [0, peakHeight(grid)]) {
++        const [x, y] = raw(u, v, z)
++        x0 = Math.min(x0, x)
++        x1 = Math.max(x1, x)
++        y0 = Math.min(y0, y)
++        y1 = Math.max(y1, y)
++      }
++  const innerW = Math.max(1, width - pad.left - pad.right)
++  const innerH = Math.max(1, height - pad.top - pad.bottom)
++  const fit = Math.min(innerW / (x1 - x0), innerH / (y1 - y0))
++  const target = raw(camera.at[0] * grid.aspect, camera.at[1], camera.at[2] * peakHeight(grid))
++  const ax = mix((x0 + x1) / 2, target[0], camera.focus)
++  const ay = mix((y0 + y1) / 2, target[1], camera.focus)
++  const k = fit * camera.zoom
++  return {
++    point: (u, v, z) => {
++      const [x, y] = raw(u, v, z)
++      return [pad.left + innerW / 2 + (x - ax) * k, pad.top + innerH / 2 + (y - ay) * k]
++    },
++    depth: (u, v) => u * sy + v * cy,
++  }
++}
++
++export type TerrainFace = { kind: 'top' | 'u' | 'v'; points: [number, number][] }
++export type TerrainBar = { row: number; col: number; faces: TerrainFace[] }
++
++/** 有向面积：顺时针（屏幕 y 向下）为正。 */
++const area = (points: readonly Vec2[]) =>
++  points.reduce((sum, [x, y], i) => {
++    const [nx, ny] = points[(i + 1) % points.length]!
++    return sum + x * ny - nx * y
++  }, 0) / 2
++
++/** 全部柱子，从远到近（先画远的）；每根只出看得见的面，顶面在最后。heights 按行优先，单位是 0–1（占最高柱）。 */
++export function terrainBars(grid: TerrainGrid, P: TerrainProjector, heights: ArrayLike<number>): TerrainBar[] {
++  const peak = peakHeight(grid)
++  const hu = (grid.aspect - CELL_GAP) / 2
++  const hv = (1 - CELL_GAP) / 2
++  const bars: (TerrainBar & { order: number })[] = []
++  for (let row = 0; row < grid.rows; row += 1)
++    for (let col = 0; col < grid.cols; col += 1) {
++      const [u, v] = cellCenter(grid, row, col)
++      const z = (heights[row * grid.cols + col] ?? 0) * peak
++      const quad = (corners: [number, number, number][]) => corners.map((c) => P.point(...c))
++      const faces: TerrainFace[] = []
++      if (z > 1e-3) {
++        const c: Vec2[] = [
++          [u - hu, v - hv],
++          [u + hu, v - hv],
++          [u + hu, v + hv],
++          [u - hu, v + hv],
++        ]
++        c.forEach((from, i) => {
++          const to = c[(i + 1) % 4]!
++          const points = quad([
++            [...from, z],
++            [...to, z],
++            [...to, 0],
++            [...from, 0],
++          ])
++          // 近大远小时左右两侧露的面不一样，按投影后的转向逐面判，背面不画。
++          if (area(points) < -0.05) faces.push({ kind: i % 2 === 0 ? 'v' : 'u', points })
++        })
++      }
++      const top = quad([
++        [u - hu, v - hv, z],
++        [u + hu, v - hv, z],
++        [u + hu, v + hv, z],
++        [u - hu, v + hv, z],
++      ])
++      faces.push({ kind: 'top', points: top })
++      bars.push({ row, col, faces, order: P.depth(u, v) })
++    }
++  return bars.sort((a, b) => a.order - b.order)
++}
++
++/** 点在凸或凹多边形里（奇偶规则）。 */
++export function inside(points: readonly Vec2[], x: number, y: number): boolean {
++  let hit = false
++  for (let i = 0, j = points.length - 1; i < points.length; j = i, i += 1) {
++    const [xi, yi] = points[i]!
++    const [xj, yj] = points[j]!
++    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) hit = !hit
++  }
++  return hit
++}
++
++/** 指针下最靠前的那根柱子；没有是 null。 */
++export function hitBar(bars: readonly TerrainBar[], x: number, y: number): TerrainBar | null {
++  return bars.findLast((bar) => bar.faces.some((face) => inside(face.points, x, y))) ?? null
++}
++
++/** 标行名、列名的那条边：离眼睛近的一条；正对着时行名在左、列名在下。 */
++export const labelEdges = (camera: TerrainCamera): { u: 1 | -1; v: 1 | -1 } => ({
++  u: Math.sin(camera.yaw) > 1e-6 ? 1 : -1,
++  v: Math.cos(camera.yaw) >= 0 ? 1 : -1,
++})
++
++export type Color = readonly [number, number, number]
++
++/** WCAG 相对亮度（sRGB 0–255）。 */
++export const relativeLuminance = (color: Color) => {
++  const [r, g, b] = color.map((v) => {
++    const c = v / 255
++    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
++  }) as [number, number, number]
++  return 0.2126 * r + 0.7152 * g + 0.0722 * b
++}
++
++export const contrast = (a: Color, b: Color) => {
++  const [hi, lo] = [relativeLuminance(a), relativeLuminance(b)].sort((x, y) => y - x) as [number, number]
++  return (hi + 0.05) / (lo + 0.05)
++}
++
++/** 几个候选字色里：第一个够 4.5:1 的；都不够就取对比最大的。黑白两个都在候选里时一定够。 */
++export const readableOn = <C extends Color>(background: Color, candidates: readonly C[]): C =>
++  candidates.find((c) => contrast(c, background) >= 4.5) ??
++  candidates.reduce((best, c) => (contrast(c, background) > contrast(best, background) ? c : best))
+diff --git a/packages/react/src/quant/heat-terrain.tsx b/packages/react/src/quant/heat-terrain.tsx
+new file mode 100644
+index 00000000..00239255
+--- /dev/null
++++ b/packages/react/src/quant/heat-terrain.tsx
+@@ -0,0 +1,695 @@
++// SPDX-License-Identifier: MIT
++/**
++ * HeatTerrain: one rows-by-columns count matrix in two views that share a camera: a flat heatmap with the numbers in the cells, and a terrain of bars
++ * you can orbit, zoom into and flatten again.
++ * 热力地形（#554，用户 2026-12-24 定要 2D 与 2.5D）：行 × 列的一份计数，平面是写着数的热力图，立体是能转的柱子地形；两者一个镜头，切换时压平或立起来。
++ * 交互看过 Arc 的 Activity terrain 页面（没取代码），画法是我们自己的（heat-terrain-model.ts）。
++ * 拖动转视角；点一根柱子推近并选中，再点一次或 Esc 回来；悬停时同行同列留着、其余压暗。滚轮不拦，页面照常滚。
++ * 键盘：方向键走格，Enter / 空格选中，Shift 加方向键转视角，+ / − 缩放，Esc 复位。只收非负的计数；空格和 0 是一块地砖。
++ * 颜色取 --k-ht-color（默认 --series-1）。包里不带文字（labels 默认英文）、不带数据。
++ */
++import {
++  useEffect,
++  useId,
++  useImperativeHandle,
++  useRef,
++  useState,
++  type KeyboardEvent,
++  type PointerEvent,
++  type Ref,
++} from 'react'
++import { animate } from 'motion/react'
++import { LcdTooltip } from '../lib/chart/chart-kit/lcd-tooltip.tsx'
++import { cn } from '../lib/cn.ts'
++import { hover as hoverMotion, settle } from '../lib/motion.ts'
++import { useMotionReduced } from '../lib/motion-preference.tsx'
++import { RESTYLE_ATTRIBUTES } from '../lib/theme-restyle.ts'
++import { MAX_DPR, resolveCssColors, type Rgb } from '../motion/shared.ts'
++import {
++  aimAt,
++  cellAspect,
++  cellCenter,
++  FLY_ZOOM,
++  hitBar,
++  labelEdges,
++  mixCamera,
++  orbit,
++  peakHeight,
++  PLANE_CAMERA,
++  readableOn,
++  TERRAIN_CAMERA,
++  terrainBars,
++  terrainProjector,
++  ZOOM_RANGE,
++  type TerrainBar,
++  type TerrainCamera,
++  type TerrainGrid,
++  type TerrainView,
++} from './heat-terrain-model.ts'
++import { cellValue, type MatrixHeatColumn, type MatrixHeatRow } from './matrix-heat-model.ts'
++
++export type { TerrainView } from './heat-terrain-model.ts'
++
++/** Texts of HeatTerrain (the package ships no text; the defaults are English). */
++export type HeatTerrainLabels = {
++  /** Accessible name of the chart. */
++  chart: string
++  /** How to operate it, read after the name. */
++  hint: string
++  /** Button that puts the camera back. */
++  reset: string
++  /** Name of the value in the hover window. */
++  value: string
++  /** Name of the reason in the hover window. */
++  reason: string
++  /** Text of an empty cell. */
++  empty: string
++  /** Ends of the legend. */
++  legend: { low: string; high: string }
++  /** Shown when there is no row or no column. */
++  none: string
++}
++
++export const defaultTerrainLabels: HeatTerrainLabels = {
++  chart: 'Heat terrain',
++  hint: 'Arrow keys move between cells, Enter selects, Shift with arrow keys orbits, plus and minus zoom, Escape resets.',
++  reset: 'Reset view',
++  value: 'Value',
++  reason: 'Reason',
++  empty: '—',
++  legend: { low: 'Low', high: 'High' },
++  none: 'No data',
++}
++
++export type HeatTerrainSelection = { row: string; column: string }
++
++export type HeatTerrainProps = {
++  /** Column headers (e.g. trading days), in display order. */
++  columns: readonly MatrixHeatColumn[]
++  /** Rows (e.g. themes); each has one cell per column. Values are counts, zero or more. */
++  rows: readonly MatrixHeatRow[]
++  /** plane (default): the flat heatmap. terrain: the raised bars. */
++  view?: TerrainView
++  /** Selected cell (controlled); null for none. Leave it out to let the chart keep its own. */
++  selected?: HeatTerrainSelection | null
++  /** A cell was picked or let go (null) with a click, Enter or Escape. */
++  onSelect?: (cell: HeatTerrainSelection | null) => void
++  /** How a value is written (default String); cell.text wins. */
++  formatValue?: (value: number) => string
++  /** Texts; English defaults. */
++  labels?: Partial<HeatTerrainLabels>
++  /** Extra class name on the root; set the height here (default 320px). */
++  className?: string
++}
++
++type Pos = { row: number; col: number }
++
++const COLORS = [
++  'var(--k-ht-color, var(--series-1))',
++  '--k-surface-base-background',
++  '--k-content-primary-foreground',
++  '--k-content-secondary-foreground',
++]
++const FALLBACK: Rgb[] = [
++  [232, 90, 18],
++  [16, 16, 16],
++  [240, 240, 240],
++  [160, 160, 160],
++]
++/** 地砖：底色里掺一点前景，空格看得见又不抢。 */
++const TILE = 0.08
++/** 有数的格子最浅也有这么深，1 和 0 分得开。 */
++const LOW = 0.26
++/** 柱子两侧比顶面暗多少：同一盏灯从左上照下来。 */
++const SHADE = { top: 1, u: 0.62, v: 0.8 } as const
++/** 压暗到剩多少。 */
++const DIMMED = 0.42
++/** 走过这么多像素才算拖动，少于它是点。 */
++const DRAG_PX = 4
++const LABEL_GAP = 8
++
++const blend = (a: Rgb, b: Rgb, t: number): Rgb => [0, 1, 2].map((i) => a[i]! + (b[i]! - a[i]!) * t) as Rgb
++const css = (c: Rgb) => `#${c.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('')}`
++const BLACK: Rgb = [0, 0, 0]
++const WHITE: Rgb = [255, 255, 255]
++const same = (a: Pos | null, b: Pos | null) => a?.row === b?.row && a?.col === b?.col
++
++type Paint = {
++  grid: TerrainGrid
++  rows: readonly MatrixHeatRow[]
++  columns: readonly MatrixHeatColumn[]
++  texts: readonly string[]
++  camera: TerrainCamera
++  heights: Float32Array
++  hovered: Pos | null
++  picked: Pos | null
++  /** 0–1：压暗走到哪了。 */
++  dim: number
++}
++
++/** 超宽的名字截到 room 以内，带省略号。 */
++function clip(context: CanvasRenderingContext2D, label: string, room: number) {
++  let text = label
++  while (text.length > 2 && context.measureText(text).width > room + 1) text = `${text.replace(/…$/, '').slice(0, -1)}…`
++  return text
++}
++
++/** 画一帧，返回画了的柱子（命中用）和投影。 */
++function paint(
++  context: CanvasRenderingContext2D,
++  width: number,
++  height: number,
++  colors: Rgb[],
++  font: string,
++  scene: Paint,
++) {
++  const { grid, camera, heights, hovered, picked } = scene
++  const [tone, base, ink, muted] = colors as [Rgb, Rgb, Rgb, Rgb]
++  context.clearRect(0, 0, width, height)
++  context.font = font
++  const nameRoom = Math.min(width * 0.28, Math.max(...scene.rows.map((row) => context.measureText(row.label).width)))
++  // 行名那一侧留出行名的宽，另一侧只留半个列名；转过正面时两侧平滑对调。
++  const swap = Math.min(1, Math.max(0, Math.sin(camera.yaw) * 3))
++  const wide = nameRoom + LABEL_GAP + 4
++  const slim = 8 + 20 * camera.lift
++  const pad = {
++    left: wide + (slim - wide) * swap,
++    right: slim + (wide - slim) * swap,
++    top: 8,
++    bottom: 22 + 8 * camera.lift,
++  }
++  const P = terrainProjector(grid, camera, width, height, pad)
++  const bars = terrainBars(grid, P, heights)
++  const tile = blend(base, ink, TILE)
++  const lead = hovered ?? picked
++  const colorOf = (row: number, col: number) => {
++    const share = heights[row * grid.cols + col]!
++    const color = share > 0 ? blend(tile, tone, LOW + (1 - LOW) * share) : tile
++    const out = lead !== null && row !== lead.row && col !== lead.col
++    return out ? blend(color, base, (1 - DIMMED) * scene.dim) : color
++  }
++  context.lineJoin = 'round'
++  for (const bar of bars) {
++    const color = colorOf(bar.row, bar.col)
++    for (const face of bar.faces) {
++      context.beginPath()
++      face.points.forEach(([x, y], i) => (i ? context.lineTo(x, y) : context.moveTo(x, y)))
++      context.closePath()
++      context.fillStyle = css(blend([0, 0, 0], color, SHADE[face.kind]))
++      context.fill()
++    }
++    const marked = same(bar, hovered) || same(bar, picked)
++    if (marked) {
++      const top = bar.faces.at(-1)!.points
++      context.beginPath()
++      top.forEach(([x, y], i) => (i ? context.lineTo(x, y) : context.moveTo(x, y)))
++      context.closePath()
++      context.strokeStyle = css(ink)
++      context.lineWidth = 1.5
++      context.stroke()
++    }
++  }
++  // 平面写数，立起来的过程里淡掉。
++  if (camera.lift < 1) {
++    context.textAlign = 'center'
++    context.textBaseline = 'middle'
++    context.globalAlpha = (1 - camera.lift) ** 3
++    const cellW = Math.abs(P.point(grid.aspect, 0, 0)[0] - P.point(0, 0, 0)[0])
++    for (const { row, col } of bars) {
++      const text = scene.texts[row * grid.cols + col]!
++      if (context.measureText(text).width > cellW - 4) continue
++      const color = colorOf(row, col)
++      const [x, y] = P.point(...cellCenter(grid, row, col), 0)
++      const empty = heights[row * grid.cols + col]! <= 0
++      const face = readableOn(color, empty ? [muted, WHITE, BLACK] : [WHITE, BLACK])
++      context.fillStyle = css(face)
++      context.fillText(text, x, y)
++    }
++    context.globalAlpha = 1
++  }
++  // 行名、列名标在近的那条边外侧，跟着边的朝向靠左、靠右或居中；会叠的不写，指着的那一个总是写。
++  const edge = labelEdges(camera)
++  const halfU = (grid.cols * grid.aspect) / 2
++  const halfV = grid.rows / 2
++  const taken: [number, number, number, number][] = []
++  const middle = P.point(0, 0, 0)
++  const place = (names: readonly { label: string }[], lit: number | null, spot: (i: number) => [number, number]) => {
++    const [first, last] = [spot(-0.5), spot(names.length - 0.5)]
++    const along = Math.hypot(last[0] - first[0], last[1] - first[1]) || 1
++    let [nx, ny] = [(last[1] - first[1]) / along, (first[0] - last[0]) / along]
++    if (nx * (first[0] - middle[0]) + ny * (first[1] - middle[1]) < 0) [nx, ny] = [-nx, -ny]
++    const align = Math.abs(nx) < 0.45 ? 'center' : nx < 0 ? 'right' : 'left'
++    context.textAlign = align
++    context.textBaseline = 'middle'
++    const order = names.map((_, i) => i).sort((a, b) => Number(b === lit) - Number(a === lit))
++    for (const i of order) {
++      const text = clip(context, names[i]!.label, nameRoom)
++      const w = context.measureText(text).width
++      const at = spot(i)
++      const x = at[0] + nx * LABEL_GAP
++      const y = at[1] + ny * (LABEL_GAP + 5)
++      const x0 = align === 'right' ? x - w : align === 'left' ? x : x - w / 2
++      const box: [number, number, number, number] = [x0 - 3, y - 6, x0 + w + 3, y + 6]
++      if (taken.some((b) => box[0] < b[2] && b[0] < box[2] && box[1] < b[3] && b[1] < box[3])) continue
++      taken.push(box)
++      context.fillStyle = css(i === lit ? ink : muted)
++      context.fillText(text, x, y)
++    }
++  }
++  place(scene.rows, lead?.row ?? null, (i) => P.point(edge.u * halfU, i + 0.5 - halfV, 0))
++  place(scene.columns, lead?.col ?? null, (i) => P.point((i + 0.5) * grid.aspect - halfU, edge.v * halfV, 0))
++  return { bars, P }
++}
++
++const turned = (camera: TerrainCamera, home: TerrainCamera) =>
++  Math.abs(camera.yaw - home.yaw) > 0.01 || Math.abs(camera.tilt - home.tilt) > 0.01 || camera.zoom !== home.zoom
++
++type Stage = {
++  /** 键盘 / 复位按钮要的几个动作。 */
++  home: () => void
++  turn: (dx: number, dy: number) => void
++  zoom: (factor: number) => void
++}
++
++export function HeatTerrain({
++  columns,
++  rows,
++  view = 'plane',
++  selected,
++  onSelect,
++  formatValue = String,
++  labels: labelsProp,
++  className,
++}: HeatTerrainProps) {
++  const labels = { ...defaultTerrainLabels, ...labelsProp }
++  const hintId = useId()
++  const stage = useRef<Stage>(null)
++  const [own, setOwn] = useState<HeatTerrainSelection | null>(null)
++  const [cursor, setCursor] = useState<Pos | null>(null)
++  const [tip, setTip] = useState<{ x: number; y: number } | null>(null)
++  const [moved, setMoved] = useState(false)
++  const chosen = selected === undefined ? own : selected
++  const find = (cell: HeatTerrainSelection | null): Pos | null => {
++    if (!cell) return null
++    const row = rows.findIndex((r) => r.id === cell.row)
++    const col = columns.findIndex((c) => c.id === cell.column)
++    return row < 0 || col < 0 ? null : { row, col }
++  }
++  const picked = find(chosen)
++  const at = cursor && cursor.row < rows.length && cursor.col < columns.length ? cursor : null
++  const pick = (pos: Pos | null) => {
++    const next = pos && !same(pos, picked) ? { row: rows[pos.row]!.id, column: columns[pos.col]!.id } : null
++    if (selected === undefined) setOwn(next)
++    onSelect?.(next)
++  }
++  const textAt = (pos: Pos) => {
++    const cell = rows[pos.row]!.cells[pos.col]
++    const value = cellValue(cell)
++    return value === null ? labels.empty : (cell?.text ?? formatValue(value))
++  }
++
++  if (rows.length === 0 || columns.length === 0)
++    return (
++      <div className={cn('k-ht', className)} data-slot="heat-terrain" data-empty="true">
++        <p className="k-ht-none" role="status">
++          {labels.none}
++        </p>
++      </div>
++    )
++
++  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
++    if (event.altKey || event.ctrlKey || event.metaKey || event.target !== event.currentTarget) return
++    const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key]
++    if (step && event.shiftKey) stage.current?.turn(step[0]! * 24, step[1]! * 16)
++    else if (step) {
++      const from = at ?? picked
++      setCursor(
++        from
++          ? {
++              row: Math.min(rows.length - 1, Math.max(0, from.row + step[1]!)),
++              col: Math.min(columns.length - 1, Math.max(0, from.col + step[0]!)),
++            }
++          : { row: 0, col: columns.length - 1 },
++      )
++    } else if ((event.key === 'Enter' || event.key === ' ') && at) pick(at)
++    else if (event.key === '+' || event.key === '=') stage.current?.zoom(1.25)
++    else if (event.key === '-') stage.current?.zoom(0.8)
++    else if (event.key === 'Escape' && (at || picked || moved)) {
++      setCursor(null)
++      if (picked) pick(null)
++      stage.current?.home()
++    } else return
++    event.preventDefault()
++  }
++
++  const reason = at ? rows[at.row]!.cells[at.col]?.reason : undefined
++  return (
++    <div className={cn('k-ht', className)} data-slot="heat-terrain" data-view={view}>
++      <div
++        className="k-ht-stage"
++        role="group"
++        tabIndex={0}
++        aria-label={labels.chart}
++        aria-describedby={hintId}
++        onKeyDown={onKeyDown}
++        onBlur={() => setCursor(null)}
++      >
++        <TerrainCanvas
++          ref={stage}
++          rows={rows}
++          columns={columns}
++          texts={rows.flatMap((_, row) => columns.map((_c, col) => textAt({ row, col })))}
++          view={view}
++          hovered={at}
++          picked={picked}
++          onHover={setCursor}
++          onPick={pick}
++          onAnchor={(next) => setTip((prev) => (prev?.x === next?.x && prev?.y === next?.y ? prev : next))}
++          onMoved={setMoved}
++        />
++        {at && tip && (
++          <LcdTooltip
++            className="k-ht-tip"
++            style={{ left: tip.x, top: tip.y }}
++            side="auto"
++            title={`${rows[at.row]!.label} · ${columns[at.col]!.label}`}
++            rows={[
++              { key: 'value', label: labels.value, value: textAt(at) },
++              ...(reason ? [{ key: 'reason', label: labels.reason, value: reason }] : []),
++            ]}
++          />
++        )}
++        {moved && (
++          <button
++            type="button"
++            className="k-ht-reset k-press"
++            data-slot="heat-terrain-reset"
++            onClick={(event) => {
++              // 按钮随后就没了，焦点还给图，键盘接着能用。
++              event.currentTarget.parentElement!.focus({ preventScroll: true })
++              if (picked) pick(null)
++              stage.current?.home()
++            }}
++          >
++            {labels.reset}
++          </button>
++        )}
++      </div>
++      <span id={hintId} className="sr-only">
++        {labels.hint}
++      </span>
++      <span className="sr-only" aria-live="polite" data-slot="heat-terrain-readout">
++        {at ? `${rows[at.row]!.label} ${columns[at.col]!.label} ${textAt(at)}${reason ? ` ${reason}` : ''}` : ''}
++      </span>
++      <table className="sr-only">
++        <caption>{labels.chart}</caption>
++        <thead>
++          <tr>
++            <td />
++            {columns.map((column) => (
++              <th key={column.id} scope="col">
++                {column.label}
++              </th>
++            ))}
++          </tr>
++        </thead>
++        <tbody>
++          {rows.map((row, r) => (
++            <tr key={row.id}>
++              <th scope="row">{row.label}</th>
++              {columns.map((column, c) => (
++                <td key={column.id}>{textAt({ row: r, col: c })}</td>
++              ))}
++            </tr>
++          ))}
++        </tbody>
++      </table>
++      <div className="k-ht-legend" aria-hidden="true">
++        <span>{labels.legend.low}</span>
++        <i />
++        <span>{labels.legend.high}</span>
++      </div>
++    </div>
++  )
++}
++
++type CanvasProps = {
++  ref: Ref<Stage>
++  rows: readonly MatrixHeatRow[]
++  columns: readonly MatrixHeatColumn[]
++  texts: readonly string[]
++  view: TerrainView
++  hovered: Pos | null
++  picked: Pos | null
++  onHover: (pos: Pos | null) => void
++  /** 点到柱子外面给 null（放开选中）。 */
++  onPick: (pos: Pos | null) => void
++  /** 浮窗的锚点（px）；没有指着的格子是 null。 */
++  onAnchor: (point: { x: number; y: number } | null) => void
++  onMoved: (moved: boolean) => void
++}
++
++/** 画布和镜头：高频的东西（镜头、柱高、压暗）都在 ref 里，不进 React 状态。 */
++function TerrainCanvas({
++  ref,
++  rows,
++  columns,
++  texts,
++  view,
++  hovered,
++  picked,
++  onHover,
++  onPick,
++  onAnchor,
++  onMoved,
++}: CanvasProps) {
++  const canvasRef = useRef<HTMLCanvasElement>(null)
++  const reduced = useMotionReduced()
++  const home = view === 'plane' ? PLANE_CAMERA : TERRAIN_CAMERA
++  const camera = useRef(home)
++  const heights = useRef(new Map<string, number>())
++  const dim = useRef(0)
++  const size = useRef({ width: 0, height: 0 })
++  const colors = useRef<Rgb[]>(FALLBACK)
++  const bars = useRef<TerrainBar[]>([])
++  const flight = useRef<{ stop: () => void } | null>(null)
++  const drag = useRef<{ x: number; y: number; from: TerrainCamera; live: boolean } | null>(null)
++  const key = (row: number, col: number) => `${rows[row]!.id}\n${columns[col]!.id}`
++
++  const draw = () => {
++    const canvas = canvasRef.current
++    const context = canvas?.getContext('2d')
++    const { width, height } = size.current
++    if (!canvas || !context || !width || !height) return
++    const dpr = Math.min(MAX_DPR, window.devicePixelRatio || 1)
++    const [w, h] = [Math.round(width * dpr), Math.round(height * dpr)]
++    if (canvas.width !== w || canvas.height !== h) Object.assign(canvas, { width: w, height: h })
++    context.setTransform(dpr, 0, 0, dpr, 0, 0)
++    const grid = {
++      rows: rows.length,
++      cols: columns.length,
++      aspect: cellAspect(rows.length, columns.length, width, height),
++    }
++    const now = new Float32Array(grid.rows * grid.cols)
++    for (let r = 0; r < grid.rows; r += 1)
++      for (let c = 0; c < grid.cols; c += 1) now[r * grid.cols + c] = heights.current.get(key(r, c)) ?? 0
++    const style = getComputedStyle(canvas)
++    const painted = paint(
++      context,
++      width,
++      height,
++      colors.current,
++      `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`,
++      {
++        grid,
++        rows,
++        columns,
++        texts,
++        camera: camera.current,
++        heights: now,
++        hovered,
++        picked,
++        dim: dim.current,
++      },
++    )
++    bars.current = painted.bars
++    if (!hovered) return onAnchor(null)
++    const [u, v] = cellCenter(grid, hovered.row, hovered.col)
++    const z = now[hovered.row * grid.cols + hovered.col]! * peakHeight(grid)
++    const [x, y] = painted.P.point(u, v, z)
++    onAnchor({ x: Math.round(x), y: Math.round(y) })
++  }
++  const latest = useRef(draw)
++  useEffect(() => {
++    latest.current = draw
++    draw()
++  })
++
++  /** 0 → 1 走一段；减少动态效果时直接到位。 */
++  const run = (step: (t: number) => void, transition: typeof settle | typeof hoverMotion = settle) => {
++    if (reduced) {
++      step(1)
++      latest.current()
++      return { stop: () => {} }
++    }
++    return animate(0, 1, {
++      ...transition,
++      onUpdate: (t) => {
++        step(t)
++        latest.current()
++      },
++    })
++  }
++  const fly = (to: TerrainCamera, resting: TerrainCamera = home) => {
++    flight.current?.stop()
++    const from = camera.current
++    onMoved(turned(to, resting))
++    flight.current = run((t) => {
++      camera.current = t >= 1 ? to : mixCamera(from, to, t)
++    })
++  }
++
++  // 尺寸、主题。
++  useEffect(() => {
++    const canvas = canvasRef.current!
++    const recolor = () => {
++      colors.current = resolveCssColors(COLORS, canvas.parentElement!, FALLBACK)
++      latest.current()
++    }
++    const resize = new ResizeObserver(([entry]) => {
++      size.current = { width: entry!.contentRect.width, height: entry!.contentRect.height }
++      latest.current()
++    })
++    resize.observe(canvas)
++    const theme = new MutationObserver(recolor)
++    theme.observe(document.documentElement, {
++      attributes: true,
++      subtree: true,
++      attributeFilter: [...RESTYLE_ATTRIBUTES],
++    })
++    recolor()
++    void document.fonts?.ready.then(() => latest.current())
++    return () => {
++      resize.disconnect()
++      theme.disconnect()
++      flight.current?.stop()
++    }
++  }, [])
++
++  // 数变了：每格从看到的高度走到新高度；第一次直接是新高度。
++  const signature = rows
++    .map((row) => `${row.id}:${columns.map((column, c) => `${column.id}=${cellValue(row.cells[c])}`).join(',')}`)
++    .join(';')
++  useEffect(() => {
++    const peak = Math.max(1e-9, ...rows.flatMap((row) => row.cells.map((cell) => cellValue(cell) ?? 0)))
++    const from = heights.current
++    const to = new Map<string, number>()
++    rows.forEach((row, r) =>
++      columns.forEach((_, c) => to.set(key(r, c), Math.max(0, cellValue(row.cells[c]) ?? 0) / peak)),
++    )
++    if (from.size === 0) {
++      heights.current = to
++      latest.current()
++      return
++    }
++    const playing = run((t) => {
++      heights.current = new Map([...to].map(([id, h]) => [id, (from.get(id) ?? 0) + (h - (from.get(id) ?? 0)) * t]))
++    })
++    return () => playing.stop()
++    // oxlint-disable-next-line react-hooks/exhaustive-deps -- 只认内容变了没有，rows / columns 每次渲染可能是新数组
++  }, [signature])
++
++  // 换视图、换选中：镜头飞过去。立体里选中就推近，平面里只描边。
++  const mounted = useRef(false)
++  const target = picked && view === 'terrain' ? `${picked.row},${picked.col}` : ''
++  useEffect(() => {
++    if (!mounted.current && !target) {
++      mounted.current = true
++      return
++    }
++    mounted.current = true
++    if (!picked || view === 'plane') return fly(home)
++    const now = camera.current.lift > 0 ? camera.current : home
++    const share = heights.current.get(key(picked.row, picked.col)) ?? 0
++    const at = aimAt({ rows: rows.length, cols: columns.length }, picked.row, picked.col, share)
++    fly({ ...now, lift: 1, zoom: FLY_ZOOM, focus: 1, at })
++    // oxlint-disable-next-line react-hooks/exhaustive-deps -- 只在视图或选中的格变了时飞
++  }, [view, target])
++
++  const lit = hovered !== null || picked !== null
++  useEffect(() => {
++    const from = dim.current
++    const playing = run((t) => {
++      dim.current = from + (Number(lit) - from) * t
++    }, hoverMotion)
++    return () => playing.stop()
++    // oxlint-disable-next-line react-hooks/exhaustive-deps -- 只在亮灭变了时走一次
++  }, [lit])
++
++  useImperativeHandle(ref, () => ({
++    home: () => fly(home),
++    turn: (dx, dy) => {
++      if (view === 'terrain') fly(orbit(camera.current, dx, dy))
++    },
++    zoom: (factor) => {
++      const zoom = Math.min(ZOOM_RANGE[1], Math.max(ZOOM_RANGE[0], camera.current.zoom * factor))
++      fly({ ...camera.current, zoom, focus: zoom === 1 ? 0 : camera.current.focus })
++    },
++  }))
++
++  const under = (event: PointerEvent<HTMLCanvasElement>) => {
++    const box = event.currentTarget.getBoundingClientRect()
++    return hitBar(bars.current, event.clientX - box.left, event.clientY - box.top)
++  }
++  return (
++    <canvas
++      ref={canvasRef}
++      className="k-ht-canvas"
++      data-slot="heat-terrain-canvas"
++      aria-hidden="true"
++      onPointerDown={(event) => {
++        if (event.button !== 0) return
++        drag.current = { x: event.clientX, y: event.clientY, from: camera.current, live: false }
++      }}
++      onPointerMove={(event) => {
++        // 按下后没拖够就移出去、在外面松开：这里收不到松开，回来时键已经不按着了，那次不算。
++        if (!(event.buttons & 1)) drag.current = null
++        const start = drag.current
++        if (start && view === 'terrain') {
++          const [dx, dy] = [event.clientX - start.x, event.clientY - start.y]
++          if (!start.live && Math.hypot(dx, dy) < DRAG_PX) return
++          if (!start.live) {
++            start.live = true
++            flight.current?.stop()
++            start.from = camera.current
++            event.currentTarget.setPointerCapture(event.pointerId)
++            event.currentTarget.dataset.dragging = ''
++            onHover(null)
++          }
++          camera.current = orbit(start.from, dx, dy)
++          onMoved(turned(camera.current, home))
++          latest.current()
++          return
++        }
++        const bar = under(event)
++        if (!same(bar, hovered)) onHover(bar && { row: bar.row, col: bar.col })
++      }}
++      onPointerUp={(event) => {
++        const start = drag.current
++        drag.current = null
++        delete event.currentTarget.dataset.dragging
++        if (!start || start.live) return
++        const bar = under(event)
++        if (bar) onPick({ row: bar.row, col: bar.col })
++        else if (picked) onPick(null)
++      }}
++      onPointerCancel={(event) => {
++        drag.current = null
++        delete event.currentTarget.dataset.dragging
++      }}
++      onPointerLeave={() => {
++        if (!drag.current?.live) onHover(null)
++      }}
++    />
++  )
++}
+diff --git a/packages/react/src/quant/index.ts b/packages/react/src/quant/index.ts
+index 44e7d9cb..5ea739bb 100644
+--- a/packages/react/src/quant/index.ts
++++ b/packages/react/src/quant/index.ts
+@@ -55,6 +55,15 @@ export {
+   type MatrixHeatSort,
+ } from './matrix-heat.tsx'
+ export { matrixShade, nextMatrixSort, sortColumnsByRow, sortRowsByColumn } from './matrix-heat-model.ts'
++// 热力地形（#554）：行 × 列的计数，平面热力图与能转的立体柱子两种看法，同一个镜头。
++export {
++  HeatTerrain,
++  defaultTerrainLabels,
++  type HeatTerrainLabels,
++  type HeatTerrainProps,
++  type HeatTerrainSelection,
++  type TerrainView,
++} from './heat-terrain.tsx'
+ // 分位带（#260，原名 ValuationBand，跟投研件的 ValuationBand 区分开改名）：一条序列叠上它自己的历史分位带，当前点标分位。
+ export {
+   PercentileBand,
+diff --git a/packages/react/src/theme/heat-terrain.css b/packages/react/src/theme/heat-terrain.css
+new file mode 100644
+index 00000000..cdf5509c
+--- /dev/null
++++ b/packages/react/src/theme/heat-terrain.css
+@@ -0,0 +1,73 @@
++/* SPDX-License-Identifier: MIT */
++/* HeatTerrain 热力地形（#554）。颜色由画布从这里读：--k-ht-color 是最高那根的颜色，矮的往底色里掺；应用按含义改（A 股涨停只数用 --pnl-up）。 */
++.k-ht {
++  display: flex;
++  flex-direction: column;
++  gap: var(--space-2);
++  min-width: 0;
++  height: 320px;
++  color: var(--k-content-primary-foreground);
++}
++.k-ht-stage {
++  position: relative;
++  flex: 1;
++  min-height: 0;
++  border-radius: var(--radius-md);
++  outline: none;
++}
++.k-ht-stage:focus-visible {
++  outline: 1px solid var(--focus-ring);
++}
++.k-ht-canvas {
++  position: absolute;
++  inset: 0;
++  width: 100%;
++  height: 100%;
++  font: var(--text-num-sm) var(--font-num-small);
++  /* 竖着划仍是滚页面，横着划转视角。 */
++  touch-action: pan-y;
++}
++.k-ht[data-view='terrain'] .k-ht-canvas {
++  cursor: grab;
++}
++.k-ht[data-view='terrain'] .k-ht-canvas[data-dragging] {
++  cursor: grabbing;
++}
++.k-ht-reset {
++  position: absolute;
++  top: 0;
++  right: 0;
++  height: 24px;
++  padding: 0 8px;
++  border: 0;
++  border-radius: var(--radius-md);
++  background: var(--k-surface-raised-background);
++  color: var(--k-content-primary-foreground);
++  font: var(--text-caption) var(--font-sans);
++  cursor: pointer;
++}
++.k-ht-reset:focus-visible {
++  outline: 1px solid var(--focus-ring);
++}
++.k-ht-legend {
++  display: flex;
++  align-items: center;
++  gap: 6px;
++  color: var(--k-content-secondary-foreground);
++  font: var(--text-caption) var(--font-sans-small);
++}
++.k-ht-legend > i {
++  width: 72px;
++  height: 6px;
++  border-radius: var(--radius-sm);
++  background: linear-gradient(
++    to right,
++    color-mix(in srgb, var(--k-ht-color, var(--series-1)) 26%, var(--k-surface-base-background)),
++    var(--k-ht-color, var(--series-1))
++  );
++}
++.k-ht-none {
++  margin: auto;
++  color: var(--k-content-secondary-foreground);
++  font: var(--text-caption) var(--font-sans);
++}
+diff --git a/packages/react/src/theming.test.ts b/packages/react/src/theming.test.ts
+index 9c489b78..819484ef 100644
+--- a/packages/react/src/theming.test.ts
++++ b/packages/react/src/theming.test.ts
+@@ -11,6 +11,7 @@ import { describe, expect, it } from 'vite-plus/test'
+ const SRC = fileURLToPath(new URL('.', import.meta.url))
+ // --k-overlay-room：浮层避让（#422，theme/overlay-room.css）在弹层内容上转存的可用高度，运行时量出来的。
+ // --seg-color：情绪档位色（#433），theme/cn-sentiment.css 按 [data-sentiment-level] 在元素上就地定，换皮覆盖的是档位色 token，不是它。
++// --k-ht-color：热力地形最高那根的颜色（#554），调用方按含义在外层定（涨停只数用 --pnl-up），没定用 --series-1。
+ const RUNTIME = [
+   /^--radix-/,
+   /^--available-height$/,
+@@ -19,6 +20,7 @@ const RUNTIME = [
+   /^--k-in-/,
+   /^--tw-/,
+   /^--seg-color$/,
++  /^--k-ht-color$/,
+ ]
+ 
+ const walk = (dir: string): string[] =>
+diff --git a/packages/react/src/ui.css b/packages/react/src/ui.css
+index 34cd6e4e..cc9cfd74 100644
+--- a/packages/react/src/ui.css
++++ b/packages/react/src/ui.css
+@@ -194,6 +194,7 @@
+ @import './theme/intraday-chart.css';
+ @import './theme/candle-chart.css';
+ @import './theme/matrix-heat.css';
++@import './theme/heat-terrain.css';
+ @import './theme/percentile-band.css';
+ @import './theme/cn-mini-k.css';
+ @import './theme/cn-formula.css';
+-- 
+2.39.5
+

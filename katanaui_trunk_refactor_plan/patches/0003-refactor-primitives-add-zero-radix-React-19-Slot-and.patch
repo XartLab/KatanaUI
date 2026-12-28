@@ -1,0 +1,267 @@
+From 4b22fefc3afa29457005cdb305d7c66e4fe25f6b Mon Sep 17 00:00:00 2001
+From: KatanaUI Refactor Bot <refactor@xartlab.local>
+Date: Sun, 27 Dec 2026 20:11:02 +0000
+Subject: [PATCH 03/15] refactor(primitives): add zero-radix React 19 Slot and
+ eliminate radix-ui leaks in katana/blocks
+
+---
+ .../react/src/blocks/order-ticket-fields.tsx  | 14 ++---
+ .../src/blocks/rule-builder/rule-value.tsx    |  9 ++--
+ packages/react/src/index.ts                   |  2 +-
+ packages/react/src/katana/link.tsx            |  6 +--
+ packages/react/src/lib/slot.tsx               | 52 +++++++++++++++++++
+ packages/react/src/primitives/button.tsx      |  4 +-
+ packages/react/src/primitives/card.tsx        |  4 +-
+ packages/react/src/primitives/slider.tsx      |  7 ++-
+ 8 files changed, 77 insertions(+), 21 deletions(-)
+ create mode 100644 packages/react/src/lib/slot.tsx
+
+diff --git a/packages/react/src/blocks/order-ticket-fields.tsx b/packages/react/src/blocks/order-ticket-fields.tsx
+index 97e7c22a..b7c0d59f 100644
+--- a/packages/react/src/blocks/order-ticket-fields.tsx
++++ b/packages/react/src/blocks/order-ticket-fields.tsx
+@@ -4,7 +4,7 @@
+ // 颜色全落到我们的 token（Graphite），不取 OKX 的色值。只取「长什么样、怎么交互」，实现原创。
+ // 框底色由面板根上设的两个变量给（order-ticket.tsx）：--ticket-field: 框底；--ticket-field-hover: 悬停底。
+ import { ChevronDown, ChevronUp } from 'lucide-react'
+-import { Slider as SliderPrimitive } from 'radix-ui'
++import { SliderRange, SliderRoot, SliderThumb, SliderTrack } from '../primitives/slider.tsx'
+ import type { ReactNode } from 'react'
+ import { cn } from '../lib/cn.ts'
+ import { focusRing } from '../lib/focus.ts'
+@@ -171,7 +171,7 @@ export function PercentSlider({
+   const at = (percent: number) => `calc(${percent}% + ${(0.5 - percent / 100) * DOT}px)`
+   return (
+     <div data-slot="ticket-percent" className="flex flex-col">
+-      <SliderPrimitive.Root
++      <SliderRoot
+         value={[value]}
+         min={0}
+         max={100}
+@@ -180,9 +180,9 @@ export function PercentSlider({
+         onValueChange={([next]) => onValueChange(next ?? 0)}
+         className="relative flex h-[9px] w-full touch-none items-center select-none data-[disabled]:opacity-45"
+       >
+-        <SliderPrimitive.Track className="relative h-px w-full grow bg-(--k-separable-primary-borderColor)">
+-          <SliderPrimitive.Range className="absolute h-full bg-(--k-content-secondary-foreground)" />
+-        </SliderPrimitive.Track>
++        <SliderTrack className="relative h-px w-full grow bg-(--k-separable-primary-borderColor)">
++          <SliderRange className="absolute h-full bg-(--k-content-secondary-foreground)" />
++        </SliderTrack>
+         {STOPS.map((stop) => (
+           <span
+             key={stop}
+@@ -196,14 +196,14 @@ export function PercentSlider({
+             style={{ left: `calc(${at(stop)} - ${DOT / 2}px)` }}
+           />
+         ))}
+-        <SliderPrimitive.Thumb
++        <SliderThumb
+           aria-label={label}
+           className={cn(
+             'box-border block size-[9px] cursor-grab rounded-full border-2 border-ink bg-(--k-surface-base-background) active:cursor-grabbing',
+             focusRing,
+           )}
+         />
+-      </SliderPrimitive.Root>
++      </SliderRoot>
+       <div className="relative mt-[2px] h-4" aria-hidden="true">
+         {STOPS.map((stop) => (
+           <button
+diff --git a/packages/react/src/blocks/rule-builder/rule-value.tsx b/packages/react/src/blocks/rule-builder/rule-value.tsx
+index 2fc97805..48ab9143 100644
+--- a/packages/react/src/blocks/rule-builder/rule-value.tsx
++++ b/packages/react/src/blocks/rule-builder/rule-value.tsx
+@@ -4,7 +4,6 @@
+  * 只给 rule-builder.tsx 用，不进出口。没有任何文案：名字与说明都由 RuleBuilderLabels 传进来。
+  */
+ import { Link2, Plus, X } from 'lucide-react'
+-import { Select as SelectPrimitive } from 'radix-ui'
+ import { useState, type KeyboardEvent } from 'react'
+ import { Input } from '../../primitives/input.tsx'
+ import {
+@@ -16,7 +15,7 @@ import {
+   ComboboxList,
+ } from '../../patterns/combobox.tsx'
+ import { PopoverTrigger } from '../../primitives/popover.tsx'
+-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../primitives/select.tsx'
++import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from '../../primitives/select.tsx'
+ import { cn } from '../../lib/cn.ts'
+ import type { RuleBuilderLabels } from './rule-labels.ts'
+ import {
+@@ -83,14 +82,14 @@ export function RuleSelect({
+               </SelectItem>
+             ))
+           ) : (
+-            <SelectPrimitive.Group key={group}>
+-              <SelectPrimitive.Label className="k-rb-select-label">{group}</SelectPrimitive.Label>
++            <SelectGroup key={group}>
++              <SelectLabel className="k-rb-select-label">{group}</SelectLabel>
+               {items.map((item) => (
+                 <SelectItem key={item.value} value={item.value}>
+                   {item.label}
+                 </SelectItem>
+               ))}
+-            </SelectPrimitive.Group>
++            </SelectGroup>
+           ),
+         )}
+       </SelectContent>
+diff --git a/packages/react/src/index.ts b/packages/react/src/index.ts
+index 0d09d442..fef01103 100644
+--- a/packages/react/src/index.ts
++++ b/packages/react/src/index.ts
+@@ -166,7 +166,7 @@ export {
+   selectItemClass,
+   selectTriggerVariants,
+ } from './primitives/select.tsx'
+-export { Slider } from './primitives/slider.tsx'
++export { Slider, SliderRange, SliderRoot, SliderThumb, SliderTrack } from './primitives/slider.tsx'
+ export { Switch } from './primitives/switch.tsx'
+ export { Tabs, TabsContent, TabsList, TabsTrigger, tabsListVariants } from './primitives/tabs.tsx'
+ export {
+diff --git a/packages/react/src/katana/link.tsx b/packages/react/src/katana/link.tsx
+index 69f847cf..ce63a677 100644
+--- a/packages/react/src/katana/link.tsx
++++ b/packages/react/src/katana/link.tsx
+@@ -9,7 +9,7 @@
+  * 读屏另读 externalLabel（如「（在新窗口打开）」，文字由调用方给）。asChild 时把样子交给唯一的子元素（路由库的 Link），不加外链图标。
+  */
+ import { ExternalLink } from 'lucide-react'
+-import { Slot } from 'radix-ui'
++import { Slot } from '../lib/slot.tsx'
+ import type { ComponentProps } from 'react'
+ import { cn } from '../lib/cn.ts'
+ 
+@@ -39,9 +39,9 @@ export function Link({
+   const skin = cn('k-link', className)
+   if (asChild) {
+     return (
+-      <Slot.Root data-slot="link" data-tone={tone} className={skin} {...props}>
++      <Slot data-slot="link" data-tone={tone} className={skin} {...props}>
+         {children}
+-      </Slot.Root>
++      </Slot>
+     )
+   }
+   return (
+diff --git a/packages/react/src/lib/slot.tsx b/packages/react/src/lib/slot.tsx
+new file mode 100644
+index 00000000..ce2b28d5
+--- /dev/null
++++ b/packages/react/src/lib/slot.tsx
+@@ -0,0 +1,52 @@
++// SPDX-License-Identifier: MIT
++// 零 radix-ui 依赖的 React 19 Slot：用于 Button / Card / Link 等组件的 asChild 透传，
++// 复用 @ui-sdk/react/primitive 的 mergeProps 合并事件处理器与样式，并正确组合 React 19 ref。
++import { mergeProps } from '@ui-sdk/react/primitive'
++import {
++  Children,
++  cloneElement,
++  isValidElement,
++  type HTMLAttributes,
++  type ReactElement,
++  type ReactNode,
++  type Ref,
++} from 'react'
++
++function assignRef<T>(ref: Ref<T> | undefined, value: T | null) {
++  if (typeof ref === 'function') ref(value)
++  else if (ref && typeof ref === 'object') (ref as { current: T | null }).current = value
++}
++
++function composeRefs<T>(...refs: Array<Ref<T> | undefined>): Ref<T> | undefined {
++  const active = refs.filter(Boolean)
++  if (active.length === 0) return undefined
++  if (active.length === 1) return active[0]
++  return (node: T | null) => {
++    for (const ref of active) assignRef(ref, node)
++  }
++}
++
++export type SlotProps = HTMLAttributes<HTMLElement> & {
++  children?: ReactNode
++  ref?: Ref<HTMLElement>
++  [key: string]: unknown
++}
++
++/**
++ * 将宿主组件的 props、className、事件处理函数与 ref 无损合并到唯一的有效子元素上（替代 radix-ui Slot）。
++ */
++export function Slot({ children, ref, ...slotProps }: SlotProps) {
++  const child =
++    Children.count(children) === 1 && isValidElement(children)
++      ? (children as ReactElement<Record<string, unknown> & { ref?: Ref<HTMLElement> }>)
++      : null
++  if (!child) return null
++
++  const childRef = child.props.ref
++  const merged = mergeProps(slotProps, child.props)
++  const combinedRef = composeRefs(ref, childRef)
++  return cloneElement(child, {
++    ...merged,
++    ...(combinedRef ? { ref: combinedRef } : {}),
++  })
++}
+diff --git a/packages/react/src/primitives/button.tsx b/packages/react/src/primitives/button.tsx
+index 27bd2191..67f6960c 100644
+--- a/packages/react/src/primitives/button.tsx
++++ b/packages/react/src/primitives/button.tsx
+@@ -2,7 +2,7 @@
+ // 起步代码取自 shadcn/ui（https://ui.shadcn.com ，MIT，Copyright (c) 2023 shadcn），2026-11-11 用 `shadcn add` 生成（#1777），行为底座是 Radix；
+ // 拷进来以后归我们改：样子（尺寸、颜色、动效）按 OpenMarket 实测样式与我们的 token 重写（决策记录 0049）。
+ import { cva, type VariantProps } from 'class-variance-authority'
+-import { Slot } from 'radix-ui'
++import { Slot } from '../lib/slot.tsx'
+ import { animate } from 'motion/react'
+ import { useEffect, useRef, type ComponentProps, type Ref } from 'react'
+ import { cn } from '../lib/cn.ts'
+@@ -160,7 +160,7 @@ function Button({
+     spinIcon?: boolean
+   }) {
+   const size = buttonSizeOf(sizeProp)
+-  const Comp = asChild ? Slot.Root : 'button'
++  const Comp = asChild ? Slot : 'button'
+   const own = useRef<HTMLButtonElement | null>(null)
+   useMagnet(own, effect === 'magnetic', magnetStrength, magnetRadius)
+   const spinner = useDelayedFlag(pending && !spinIcon, PENDING_DELAY_MS, PENDING_MIN_MS)
+diff --git a/packages/react/src/primitives/card.tsx b/packages/react/src/primitives/card.tsx
+index e1160df0..6e8a5ed6 100644
+--- a/packages/react/src/primitives/card.tsx
++++ b/packages/react/src/primitives/card.tsx
+@@ -4,7 +4,7 @@
+ // 变体照 Salt Card（@salt-ds/core，Apache-2.0）：primary / secondary / tertiary 三档底色加 ghost（不画底与边）；可点的卡照 Salt 的 InteractableCard，
+ // 这里不另起一个件：interactive 加悬停提亮，配 asChild 让整张卡就是那个 a 或 button（键盘、读屏都是原生的）。只取结构，没有搬 Salt 的代码。
+ import { cva, type VariantProps } from 'class-variance-authority'
+-import { Slot } from 'radix-ui'
++import { Slot } from '../lib/slot.tsx'
+ import type { ComponentProps } from 'react'
+ import { cn } from '../lib/cn.ts'
+ import { focusRing } from '../lib/focus.ts'
+@@ -47,7 +47,7 @@ function Card({
+     /** Render the single child (an a or a button, so the whole card is one target) with the card skin. */
+     asChild?: boolean
+   }) {
+-  const Comp = asChild ? Slot.Root : 'div'
++  const Comp = asChild ? Slot : 'div'
+   return (
+     <Comp
+       data-slot="card"
+diff --git a/packages/react/src/primitives/slider.tsx b/packages/react/src/primitives/slider.tsx
+index 6b26d8df..83fef490 100644
+--- a/packages/react/src/primitives/slider.tsx
++++ b/packages/react/src/primitives/slider.tsx
+@@ -144,4 +144,9 @@ function Slider({
+   )
+ }
+ 
+-export { Slider }
++const SliderRoot = SliderPrimitive.Root
++const SliderTrack = SliderPrimitive.Track
++const SliderRange = SliderPrimitive.Range
++const SliderThumb = SliderPrimitive.Thumb
++
++export { Slider, SliderRange, SliderRoot, SliderThumb, SliderTrack }
+-- 
+2.39.5
+

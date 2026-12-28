@@ -1,0 +1,1054 @@
+From c35844947fee2f5bd6e25e2559ac5ca48ce14587 Mon Sep 17 00:00:00 2001
+From: KatanaUI Refactor Bot <refactor@xartlab.local>
+Date: Mon, 28 Dec 2026 09:57:58 +0000
+Subject: [PATCH] refactor(pilots): wire deterministic market charts and A2UI
+ surface reducer
+
+- Add pure-TS quotes/market-canvas-controller.ts unifying bounded tick/OHLC normalization,
+  finite viewport clamping, and throttled scrub announcements.
+- Migrate quotes/sparkline-shared.ts (4 -> 0) and quotes/sparkline-ascii.tsx (1 -> 0)
+  to SimulationRuntime viewport/clock/scheduler ports.
+- Add pure-TS a2ui/surface-reducer.ts enforcing 109-component catalog whitelist, bounded
+  out-of-order buffering, duplicate idempotency, acyclic forest checks, and atomic rollback.
+- Migrate all 4 live-clock A2UI streaming widgets (9 -> 0 ambient calls) and tighten
+  arch-baseline.json determinism ratchet (252 -> 238).
+---
+ packages/react/scripts/arch-baseline.json     |   6 -
+ .../a2ui/components/katana-decision-queue.tsx |  13 +-
+ .../components/katana-hypothesis-ledger.tsx   |  10 +-
+ .../src/a2ui/components/katana-news-feed.tsx  |   4 +-
+ .../a2ui/components/katana-system-monitor.tsx |   4 +-
+ packages/react/src/a2ui/index.ts              |  13 +
+ packages/react/src/a2ui/surface-reducer.ts    | 412 ++++++++++++++++++
+ .../src/quotes/market-canvas-controller.ts    | 313 +++++++++++++
+ packages/react/src/quotes/sparkline-ascii.tsx |  10 +-
+ packages/react/src/quotes/sparkline-shared.ts |  36 +-
+ 10 files changed, 783 insertions(+), 38 deletions(-)
+ create mode 100644 packages/react/src/a2ui/surface-reducer.ts
+ create mode 100644 packages/react/src/quotes/market-canvas-controller.ts
+
+diff --git a/packages/react/scripts/arch-baseline.json b/packages/react/scripts/arch-baseline.json
+index e4fcae14..0988fcc8 100644
+--- a/packages/react/scripts/arch-baseline.json
++++ b/packages/react/scripts/arch-baseline.json
+@@ -351,10 +351,6 @@
+   "cycles": {},
+   "barrel": {},
+   "determinism": {
+-    "src/a2ui/components/katana-decision-queue.tsx": 4,
+-    "src/a2ui/components/katana-hypothesis-ledger.tsx": 3,
+-    "src/a2ui/components/katana-news-feed.tsx": 1,
+-    "src/a2ui/components/katana-system-monitor.tsx": 1,
+     "src/ai/agent-avatar.tsx": 1,
+     "src/ai/ai-artifact.tsx": 1,
+     "src/ai/ai-conversation.tsx": 1,
+@@ -466,8 +462,6 @@
+     "src/quant/market-heatmap-hooks.ts": 4,
+     "src/quotes/company-profile.tsx": 1,
+     "src/quotes/peer-cards.tsx": 1,
+-    "src/quotes/sparkline-ascii.tsx": 1,
+-    "src/quotes/sparkline-shared.ts": 4,
+     "src/quotes/symbol-note.tsx": 2,
+     "src/quotes/ticker-tape.tsx": 1
+   }
+diff --git a/packages/react/src/a2ui/components/katana-decision-queue.tsx b/packages/react/src/a2ui/components/katana-decision-queue.tsx
+index 0cb64d5a..e4e2a7b6 100644
+--- a/packages/react/src/a2ui/components/katana-decision-queue.tsx
++++ b/packages/react/src/a2ui/components/katana-decision-queue.tsx
+@@ -7,6 +7,7 @@ import { CommonSchemas } from '@a2ui/web_core/v1_0'
+ import { useEffect, useMemo, useState } from 'react'
+ import { z } from 'zod'
+ import { mss } from '../../lib/date.ts'
++import { useSimulationRuntime } from '../../lib/runtime/context.tsx'
+ import { DecisionQueue, type DecisionItem, type DecisionQueueLabels } from '../../blocks/index.ts'
+ import { text } from '../blocks-support.ts'
+ import { Cell, SourceClicks, actionSchema, fill, httpsUrl, isoToMs, parseList, weightSchema } from '../support.tsx'
+@@ -157,12 +158,13 @@ export const KatanaDecisionQueueApi = {
+ 
+ /** 时钟：给了就按给的（固定），没给就用本机时间每秒走一格。 */
+ function useNow(fixed: number | undefined): number {
+-  const [tick, setTick] = useState(() => Date.now())
++  const runtime = useSimulationRuntime()
++  const [tick, setTick] = useState(() => runtime.clock.now())
+   useEffect(() => {
+     if (fixed !== undefined) return
+-    const timer = window.setInterval(() => setTick(Date.now()), 1000)
+-    return () => window.clearInterval(timer)
+-  }, [fixed])
++    const timer = runtime.scheduler.scheduleInterval(() => setTick(runtime.clock.now()), 1000)
++    return () => runtime.scheduler.cancelInterval(timer)
++  }, [fixed, runtime])
+   return fixed ?? tick
+ }
+ 
+@@ -200,7 +202,8 @@ function toItems(
+ export const KatanaDecisionQueue = createComponentImplementation(KatanaDecisionQueueApi, ({ props }) => {
+   const fixed = isoToMs(props.now)
+   const now = useNow(fixed)
+-  const { items, hrefs } = useMemo(() => toItems(props.items, fixed ?? Date.now()), [props.items, fixed])
++  const runtime = useSimulationRuntime()
++  const { items, hrefs } = useMemo(() => toItems(props.items, fixed ?? runtime.clock.now()), [props.items, fixed, runtime])
+   const labels = useMemo(() => decisionLabels(props.labels as QueueText), [props.labels])
+   const decide = (run: typeof props.onAccept) => (item: DecisionItem) =>
+     void run?.({ metadata: { extensions: { katanaDecision: { id: item.id } } } })
+diff --git a/packages/react/src/a2ui/components/katana-hypothesis-ledger.tsx b/packages/react/src/a2ui/components/katana-hypothesis-ledger.tsx
+index 109205d5..30ab854a 100644
+--- a/packages/react/src/a2ui/components/katana-hypothesis-ledger.tsx
++++ b/packages/react/src/a2ui/components/katana-hypothesis-ledger.tsx
+@@ -7,6 +7,7 @@ import { CommonSchemas } from '@a2ui/web_core/v1_0'
+ import { useEffect, useMemo, useState } from 'react'
+ import { z } from 'zod'
+ import { isoDate } from '../../lib/date.ts'
++import { useSimulationRuntime } from '../../lib/runtime/context.tsx'
+ import { HypothesisLedger, type Hypothesis, type HypothesisLedgerLabels } from '../../blocks/index.ts'
+ import { text } from '../blocks-support.ts'
+ import { Cell, SourceClicks, actionSchema, fill, httpsUrl, isoToMs, parseList, weightSchema } from '../support.tsx'
+@@ -158,12 +159,13 @@ export const KatanaHypothesisLedgerApi = {
+ } satisfies ComponentApi
+ 
+ function useNow(fixed: number | undefined): number {
+-  const [tick, setTick] = useState(() => Date.now())
++  const runtime = useSimulationRuntime()
++  const [tick, setTick] = useState(() => runtime.clock.now())
+   useEffect(() => {
+     if (fixed !== undefined) return
+-    const timer = window.setInterval(() => setTick(Date.now()), 60_000)
+-    return () => window.clearInterval(timer)
+-  }, [fixed])
++    const timer = runtime.scheduler.scheduleInterval(() => setTick(runtime.clock.now()), 60_000)
++    return () => runtime.scheduler.cancelInterval(timer)
++  }, [fixed, runtime])
+   return fixed ?? tick
+ }
+ 
+diff --git a/packages/react/src/a2ui/components/katana-news-feed.tsx b/packages/react/src/a2ui/components/katana-news-feed.tsx
+index 572da982..f12a0c74 100644
+--- a/packages/react/src/a2ui/components/katana-news-feed.tsx
++++ b/packages/react/src/a2ui/components/katana-news-feed.tsx
+@@ -7,6 +7,7 @@ import { CommonSchemas } from '@a2ui/web_core/v1_0'
+ import { useMemo } from 'react'
+ import { z } from 'zod'
+ import { NewsFeed, type NewsItem } from '../../blocks/index.ts'
++import { useSimulationRuntime } from '../../lib/runtime/context.tsx'
+ import { agoOf, agoShape, text, utcStamp, withExtension } from '../blocks-support.ts'
+ import { Cell, actionSchema, fill, httpsUrl, isoToMs, parseList, weightSchema } from '../support.tsx'
+ 
+@@ -91,6 +92,7 @@ export const KatanaNewsFeedApi = {
+ } satisfies ComponentApi
+ 
+ export const KatanaNewsFeed = createComponentImplementation(KatanaNewsFeedApi, ({ props }) => {
++  const runtime = useSimulationRuntime()
+   const fixed = isoToMs(props.now)
+   const hrefs = useMemo(() => new Map<string, string>(), [])
+   const items = useMemo(() => {
+@@ -126,7 +128,7 @@ export const KatanaNewsFeed = createComponentImplementation(KatanaNewsFeedApi, (
+         items={items}
+         channels={props.channels ?? []}
+         sources={props.sources ?? []}
+-        now={fixed ?? Date.now()}
++        now={fixed ?? runtime.clock.now()}
+         defaultLayout={props.layout}
+         // 不给 href、永远传 onSelect：标题是按钮，真实链接留在这里，只经 Action 交给宿主。
+         onSelect={(item) =>
+diff --git a/packages/react/src/a2ui/components/katana-system-monitor.tsx b/packages/react/src/a2ui/components/katana-system-monitor.tsx
+index 459ac9e6..1f906ffe 100644
+--- a/packages/react/src/a2ui/components/katana-system-monitor.tsx
++++ b/packages/react/src/a2ui/components/katana-system-monitor.tsx
+@@ -13,6 +13,7 @@ import {
+   type MonitorStrategy,
+   type SystemMonitorMetric,
+ } from '../../blocks/index.ts'
++import { useSimulationRuntime } from '../../lib/runtime/context.tsx'
+ import { agoOf, agoShape, text, withExtension } from '../blocks-support.ts'
+ import { Cell, actionSchema, fill, isoToMs, numberList, parseList, weightSchema } from '../support.tsx'
+ 
+@@ -177,6 +178,7 @@ export const KatanaSystemMonitorApi = {
+ } satisfies ComponentApi
+ 
+ export const KatanaSystemMonitor = createComponentImplementation(KatanaSystemMonitorApi, ({ props }) => {
++  const runtime = useSimulationRuntime()
+   const fixed = isoToMs(props.now)
+   const links = useMemo(
+     () =>
+@@ -249,7 +251,7 @@ export const KatanaSystemMonitor = createComponentImplementation(KatanaSystemMon
+         metrics={metrics}
+         events={events}
+         eventKinds={props.eventKinds ?? []}
+-        now={fixed ?? Date.now()}
++        now={fixed ?? runtime.clock.now()}
+         quotaWarnAt={props.quotaWarnAt}
+         onStrategyAction={
+           props.onStrategyAction
+diff --git a/packages/react/src/a2ui/index.ts b/packages/react/src/a2ui/index.ts
+index 6e4c2779..a93a6bd0 100644
+--- a/packages/react/src/a2ui/index.ts
++++ b/packages/react/src/a2ui/index.ts
+@@ -82,3 +82,16 @@ export { KatanaIntradayChart, KatanaIntradayChartApi } from './components/katana
+ export { KatanaCandleChart, KatanaCandleChartApi } from './components/katana-candle-chart.tsx'
+ export { KatanaHeatTerrain, KatanaHeatTerrainApi } from './components/katana-heat-terrain.tsx'
+ export { KatanaDonutChart, KatanaDonutChartApi } from './components/katana-donut-chart.tsx'
++export {
++  KATANA_A2UI_ALLOWED_COMPONENTS,
++  KATANA_A2UI_CATALOG_SET,
++  applySurfacePatch,
++  createSurfaceState,
++  isAcyclicForest,
++  type SurfaceApplyResult,
++  type SurfaceNode,
++  type SurfaceOp,
++  type SurfacePatch,
++  type SurfaceRejectReason,
++  type SurfaceState,
++} from './surface-reducer.ts'
+diff --git a/packages/react/src/a2ui/surface-reducer.ts b/packages/react/src/a2ui/surface-reducer.ts
+new file mode 100644
+index 00000000..8ebe1b62
+--- /dev/null
++++ b/packages/react/src/a2ui/surface-reducer.ts
+@@ -0,0 +1,412 @@
++// SPDX-License-Identifier: MIT
++// Pure TypeScript deterministic Agent-to-UI (A2UI) streaming surface reducer (zero React/DOM/@a2ui imports).
++// Enforces: catalog whitelist validation, bounded out-of-order patch buffering, duplicate patch idempotency,
++// acyclic parent-child component forest invariants, numeric payload sanitization, and atomic batch rollback.
++
++export const KATANA_A2UI_ALLOWED_COMPONENTS: readonly string[] = [
++  'Card',
++  'Column',
++  'Divider',
++  'KatanaAccordion',
++  'KatanaAiStatus',
++  'KatanaAlert',
++  'KatanaAttributionBars',
++  'KatanaBadgeGroup',
++  'KatanaBrushChart',
++  'KatanaButton',
++  'KatanaCalendarHeatmap',
++  'KatanaCandleChart',
++  'KatanaChangeText',
++  'KatanaCheckbox',
++  'KatanaChipGroup',
++  'KatanaCodeBlock',
++  'KatanaCombobox',
++  'KatanaCommand',
++  'KatanaCompanyProfile',
++  'KatanaCompsTable',
++  'KatanaConnectedScatter',
++  'KatanaConsensusBlock',
++  'KatanaCopyButton',
++  'KatanaDataGrid',
++  'KatanaDateRangePicker',
++  'KatanaDateTimeInput',
++  'KatanaDecimalField',
++  'KatanaDecisionQueue',
++  'KatanaDocReader',
++  'KatanaDonutChart',
++  'KatanaDurationPicker',
++  'KatanaEmptyState',
++  'KatanaEquityCurve',
++  'KatanaEstimateBadge',
++  'KatanaEventTimeline',
++  'KatanaFactList',
++  'KatanaFlowGauges',
++  'KatanaFlowSankey',
++  'KatanaGaugeBar',
++  'KatanaHeatTerrain',
++  'KatanaHorizonChart',
++  'KatanaHypothesisLedger',
++  'KatanaIntradayChart',
++  'KatanaJsonViewer',
++  'KatanaKeyStats',
++  'KatanaKpiChart',
++  'KatanaLcd',
++  'KatanaLed',
++  'KatanaLimitLadder',
++  'KatanaMarketHeatmap',
++  'KatanaMeter',
++  'KatanaMetricCard',
++  'KatanaMultiSelect',
++  'KatanaNewsFeed',
++  'KatanaNewsReader',
++  'KatanaNumberInput',
++  'KatanaPanelFrame',
++  'KatanaParamScatter',
++  'KatanaPasswordInput',
++  'KatanaPeerCards',
++  'KatanaPerformanceStrip',
++  'KatanaPeriodStrip',
++  'KatanaPnlText',
++  'KatanaPriceTag',
++  'KatanaProgress',
++  'KatanaQuantileLayers',
++  'KatanaQuoteCard',
++  'KatanaQuoteTable',
++  'KatanaRangeBar',
++  'KatanaRatingGauge',
++  'KatanaRatingText',
++  'KatanaRegimeStrip',
++  'KatanaRidgeline',
++  'KatanaRollingText',
++  'KatanaRuleTip',
++  'KatanaSeasonalChart',
++  'KatanaSelect',
++  'KatanaSeriesExplorer',
++  'KatanaSlider',
++  'KatanaSlopeChart',
++  'KatanaSmallMultiples',
++  'KatanaSparkTile',
++  'KatanaSparkline',
++  'KatanaSplitter',
++  'KatanaStatementTable',
++  'KatanaStatusBar',
++  'KatanaStatusDot',
++  'KatanaStatusIcon',
++  'KatanaStepPlayer',
++  'KatanaSwitch',
++  'KatanaSymbolMark',
++  'KatanaSystemMonitor',
++  'KatanaTaskList',
++  'KatanaTechnicalRating',
++  'KatanaTextField',
++  'KatanaTierMark',
++  'KatanaToast',
++  'KatanaToggleGroup',
++  'KatanaTransmissionChain',
++  'KatanaTreemap',
++  'KatanaUptimeBars',
++  'KatanaValuationBand',
++  'KatanaVintageSeries',
++  'KatanaWatchlist',
++  'KatanaWebSearch',
++  'List',
++  'Row',
++  'Tabs',
++  'Text',
++] as const
++
++export const KATANA_A2UI_CATALOG_SET: ReadonlySet<string> = new Set(KATANA_A2UI_ALLOWED_COMPONENTS)
++
++export type SurfaceNode = {
++  readonly id: string
++  readonly type: string
++  readonly parentId: string | null
++  readonly props: Readonly<Record<string, unknown>>
++}
++
++export type SurfaceOp =
++  | {
++      readonly kind: 'upsert'
++      readonly id: string
++      readonly type: string
++      readonly parentId: string | null
++      readonly props: Readonly<Record<string, unknown>>
++    }
++  | { readonly kind: 'remove'; readonly id: string }
++
++export type SurfacePatch = {
++  readonly patchId: string
++  readonly seq: number
++  readonly timestampMs?: number
++  readonly ops: readonly SurfaceOp[]
++}
++
++export type SurfaceRejectReason =
++  | 'unknown_component'
++  | 'dangling_parent'
++  | 'cycle_detected'
++  | 'empty_id'
++  | 'invalid_seq'
++  | 'buffer_overflow'
++
++export type SurfaceState = {
++  readonly surfaceId: string
++  readonly committedSeq: number
++  readonly nodes: ReadonlyMap<string, SurfaceNode>
++  readonly seenPatchIds: ReadonlySet<string>
++  readonly pendingOutOfOrder: ReadonlyMap<number, SurfacePatch>
++  readonly maxOutOfOrderBuffer: number
++  readonly appliedPatches: number
++  readonly duplicatePatchesIgnored: number
++  readonly bufferedOutOfOrderCount: number
++  readonly rolledBackBatches: number
++  readonly quarantinedComponents: number
++  readonly sanitizedNumericProps: number
++  readonly lastRejectReason: SurfaceRejectReason | null
++}
++
++export type SurfaceApplyResult = {
++  readonly state: SurfaceState
++  readonly status: 'applied' | 'duplicate' | 'buffered' | 'rolled_back'
++  readonly reason: SurfaceRejectReason | null
++}
++
++function sanitizeProps(raw: Readonly<Record<string, unknown>>): {
++  clean: Record<string, unknown>
++  sanitized: number
++} {
++  const clean: Record<string, unknown> = {}
++  let sanitized = 0
++  for (const [k, v] of Object.entries(raw)) {
++    if (typeof v === 'number' && !Number.isFinite(v)) {
++      clean[k] = null
++      sanitized += 1
++    } else {
++      clean[k] = v
++    }
++  }
++  return { clean, sanitized }
++}
++
++/** Verify that a component map forms a valid acyclic forest with zero dangling parent references. */
++export function isAcyclicForest(nodes: ReadonlyMap<string, SurfaceNode>): {
++  ok: boolean
++  reason: 'dangling_parent' | 'cycle_detected' | null
++} {
++  for (const node of nodes.values()) {
++    if (node.parentId !== null && !nodes.has(node.parentId)) {
++      return { ok: false, reason: 'dangling_parent' }
++    }
++  }
++  const state = new Map<string, 1 | 2>()
++  for (const id of nodes.keys()) {
++    if (state.get(id) === 2) continue
++    let cur: string | null = id
++    const path: string[] = []
++    while (cur !== null) {
++      const mark = state.get(cur)
++      if (mark === 1) return { ok: false, reason: 'cycle_detected' }
++      if (mark === 2) break
++      state.set(cur, 1)
++      path.push(cur)
++      cur = nodes.get(cur)?.parentId ?? null
++    }
++    for (const visited of path) state.set(visited, 2)
++  }
++  return { ok: true, reason: null }
++}
++
++export function createSurfaceState(options: {
++  surfaceId?: string
++  maxOutOfOrderBuffer?: number
++} = {}): SurfaceState {
++  return {
++    surfaceId: options.surfaceId ?? 'main',
++    committedSeq: 0,
++    nodes: new Map(),
++    seenPatchIds: new Set(),
++    pendingOutOfOrder: new Map(),
++    maxOutOfOrderBuffer: Math.max(1, Math.floor(options.maxOutOfOrderBuffer ?? 64)),
++    appliedPatches: 0,
++    duplicatePatchesIgnored: 0,
++    bufferedOutOfOrderCount: 0,
++    rolledBackBatches: 0,
++    quarantinedComponents: 0,
++    sanitizedNumericProps: 0,
++    lastRejectReason: null,
++  }
++}
++
++function tryCommitPatchAtomic(
++  state: SurfaceState,
++  patch: SurfacePatch,
++  catalog: ReadonlySet<string>,
++): { ok: true; nextNodes: Map<string, SurfaceNode>; sanitized: number } | { ok: false; reason: SurfaceRejectReason } {
++  const draft = new Map(state.nodes)
++  let sanitized = 0
++
++  for (const op of patch.ops) {
++    if (!op.id || !op.id.trim()) {
++      return { ok: false, reason: 'empty_id' }
++    }
++    if (op.kind === 'upsert') {
++      if (!catalog.has(op.type)) {
++        return { ok: false, reason: 'unknown_component' }
++      }
++      if (op.parentId === op.id) {
++        return { ok: false, reason: 'cycle_detected' }
++      }
++      const { clean, sanitized: s } = sanitizeProps(op.props)
++      sanitized += s
++      draft.set(op.id, {
++        id: op.id,
++        type: op.type,
++        parentId: op.parentId,
++        props: clean,
++      })
++    } else {
++      const toDelete = new Set<string>([op.id])
++      let grew = true
++      while (grew) {
++        grew = false
++        for (const [nid, node] of draft) {
++          if (!toDelete.has(nid) && node.parentId !== null && toDelete.has(node.parentId)) {
++            toDelete.add(nid)
++            grew = true
++          }
++        }
++      }
++      for (const id of toDelete) draft.delete(id)
++    }
++  }
++
++  const forestCheck = isAcyclicForest(draft)
++  if (!forestCheck.ok) {
++    return { ok: false, reason: forestCheck.reason! }
++  }
++  return { ok: true, nextNodes: draft, sanitized }
++}
++
++/**
++ * Apply one streaming A2UI patch with sequence ordering, bounded out-of-order buffering,
++ * duplicate idempotency, catalog whitelisting, forest acyclicity, and atomic rollback.
++ */
++export function applySurfacePatch(
++  state: SurfaceState,
++  patch: SurfacePatch,
++  catalog: ReadonlySet<string> = KATANA_A2UI_CATALOG_SET,
++): SurfaceApplyResult {
++  if (!Number.isInteger(patch.seq) || patch.seq <= 0) {
++    return {
++      state: { ...state, rolledBackBatches: state.rolledBackBatches + 1, lastRejectReason: 'invalid_seq' },
++      status: 'rolled_back',
++      reason: 'invalid_seq',
++    }
++  }
++
++  if (state.seenPatchIds.has(patch.patchId) || patch.seq <= state.committedSeq) {
++    return {
++      state: { ...state, duplicatePatchesIgnored: state.duplicatePatchesIgnored + 1 },
++      status: 'duplicate',
++      reason: null,
++    }
++  }
++
++  if (patch.seq > state.committedSeq + 1) {
++    if (state.pendingOutOfOrder.has(patch.seq)) {
++      return {
++        state: { ...state, duplicatePatchesIgnored: state.duplicatePatchesIgnored + 1 },
++        status: 'duplicate',
++        reason: null,
++      }
++    }
++    if (state.pendingOutOfOrder.size >= state.maxOutOfOrderBuffer) {
++      return {
++        state: { ...state, rolledBackBatches: state.rolledBackBatches + 1, lastRejectReason: 'buffer_overflow' },
++        status: 'rolled_back',
++        reason: 'buffer_overflow',
++      }
++    }
++    const nextPending = new Map(state.pendingOutOfOrder)
++    nextPending.set(patch.seq, patch)
++    return {
++      state: {
++        ...state,
++        pendingOutOfOrder: nextPending,
++        bufferedOutOfOrderCount: state.bufferedOutOfOrderCount + 1,
++      },
++      status: 'buffered',
++      reason: null,
++    }
++  }
++
++  const firstAttempt = tryCommitPatchAtomic(state, patch, catalog)
++  if (!firstAttempt.ok) {
++    return {
++      state: {
++        ...state,
++        rolledBackBatches: state.rolledBackBatches + 1,
++        quarantinedComponents:
++          state.quarantinedComponents + (firstAttempt.reason === 'unknown_component' ? 1 : 0),
++        lastRejectReason: firstAttempt.reason,
++      },
++      status: 'rolled_back',
++      reason: firstAttempt.reason,
++    }
++  }
++
++  const seenPatchIds = new Set(state.seenPatchIds)
++  seenPatchIds.add(patch.patchId)
++  const pendingOutOfOrder = new Map(state.pendingOutOfOrder)
++
++  let cur: SurfaceState = {
++    ...state,
++    committedSeq: patch.seq,
++    nodes: firstAttempt.nextNodes,
++    seenPatchIds,
++    pendingOutOfOrder,
++    appliedPatches: state.appliedPatches + 1,
++    sanitizedNumericProps: state.sanitizedNumericProps + firstAttempt.sanitized,
++    lastRejectReason: null,
++  }
++
++  while (cur.pendingOutOfOrder.has(cur.committedSeq + 1)) {
++    const nextSeq = cur.committedSeq + 1
++    const queued = cur.pendingOutOfOrder.get(nextSeq)!
++    const nextPending = new Map(cur.pendingOutOfOrder)
++    nextPending.delete(nextSeq)
++    if (cur.seenPatchIds.has(queued.patchId)) {
++      cur = {
++        ...cur,
++        pendingOutOfOrder: nextPending,
++        duplicatePatchesIgnored: cur.duplicatePatchesIgnored + 1,
++      }
++      continue
++    }
++    const attempt = tryCommitPatchAtomic(cur, queued, catalog)
++    if (!attempt.ok) {
++      cur = {
++        ...cur,
++        pendingOutOfOrder: nextPending,
++        rolledBackBatches: cur.rolledBackBatches + 1,
++        quarantinedComponents: cur.quarantinedComponents + (attempt.reason === 'unknown_component' ? 1 : 0),
++        lastRejectReason: attempt.reason,
++      }
++      break
++    }
++    const nextSeen = new Set(cur.seenPatchIds)
++    nextSeen.add(queued.patchId)
++    cur = {
++      ...cur,
++      committedSeq: nextSeq,
++      nodes: attempt.nextNodes,
++      seenPatchIds: nextSeen,
++      pendingOutOfOrder: nextPending,
++      appliedPatches: cur.appliedPatches + 1,
++      sanitizedNumericProps: cur.sanitizedNumericProps + attempt.sanitized,
++      lastRejectReason: null,
++    }
++  }
++
++  return { state: cur, status: 'applied', reason: null }
++}
+diff --git a/packages/react/src/quotes/market-canvas-controller.ts b/packages/react/src/quotes/market-canvas-controller.ts
+new file mode 100644
+index 00000000..3e80ba0c
+--- /dev/null
++++ b/packages/react/src/quotes/market-canvas-controller.ts
+@@ -0,0 +1,313 @@
++// SPDX-License-Identifier: MIT
++// Pure TypeScript deterministic market-geometry and frame-throttle controller for
++// Sparkline, CandleChart, and IntradayChart (zero React/DOM imports).
++// Enforces finite bounded SVG/canvas projection, OHLC ordering invariants, monotonic
++// tick ingestion, and F3/F5 fault resilience under pluggable SimulationRuntime ports.
++import { BROWSER_RUNTIME } from '../lib/runtime/browser-runtime.ts'
++import type { SimulationRuntime, TimerHandle, ViewportSize } from '../lib/runtime/ports.ts'
++
++export type MarketTick = {
++  readonly timeMs: number
++  readonly price: number
++  readonly volume?: number
++}
++
++export type RawOhlcBar = {
++  readonly timeMs: number
++  readonly open: number
++  readonly high: number
++  readonly low: number
++  readonly close: number
++  readonly volume?: number
++}
++
++export type NormalizedOhlcBar = {
++  readonly timeMs: number
++  readonly open: number
++  readonly high: number
++  readonly low: number
++  readonly close: number
++  readonly volume: number
++}
++
++export type ProjectedPoint = {
++  readonly x: number
++  readonly y: number
++  readonly timeMs: number
++  readonly price: number
++}
++
++export type ProjectedCandle = {
++  readonly x: number
++  readonly width: number
++  readonly openY: number
++  readonly closeY: number
++  readonly highY: number
++  readonly lowY: number
++  readonly bullish: boolean
++  readonly bar: NormalizedOhlcBar
++}
++
++export type MarketCanvasState = {
++  readonly maxPoints: number
++  readonly viewport: ViewportSize
++  readonly ticks: readonly MarketTick[]
++  readonly candles: readonly NormalizedOhlcBar[]
++  readonly projectedPoints: readonly ProjectedPoint[]
++  readonly projectedCandles: readonly ProjectedCandle[]
++  readonly svgPath: string
++  readonly rejectedPoisonTicks: number
++  readonly reorderedTicksHandled: number
++  readonly viewportFallbacks: number
++  readonly lastScrubLabel: string
++}
++
++const DEFAULT_WIDTH = 240
++const DEFAULT_HEIGHT = 64
++
++export function sanitizeViewport(size: ViewportSize | null, fallback: ViewportSize): { viewport: ViewportSize; fellBack: boolean } {
++  if (size && Number.isFinite(size.width) && size.width > 0 && Number.isFinite(size.height) && size.height > 0) {
++    return { viewport: { width: size.width, height: size.height }, fellBack: false }
++  }
++  const safeW = Number.isFinite(fallback.width) && fallback.width > 0 ? fallback.width : DEFAULT_WIDTH
++  const safeH = Number.isFinite(fallback.height) && fallback.height > 0 ? fallback.height : DEFAULT_HEIGHT
++  return { viewport: { width: safeW, height: safeH }, fellBack: true }
++}
++
++/**
++ * Normalize an adversarial OHLC bar so `low <= min(open, close) <= max(open, close) <= high`,
++ * `volume >= 0` and finite, and `timeMs` is finite. Returns `null` if core prices or time are non-finite/non-positive.
++ */
++export function normalizeOhlcBar(raw: RawOhlcBar): NormalizedOhlcBar | null {
++  if (!Number.isFinite(raw.timeMs)) return null
++  if (!Number.isFinite(raw.open) || !Number.isFinite(raw.close) || !(raw.open > 0) || !(raw.close > 0)) {
++    return null
++  }
++  const hiCand = Number.isFinite(raw.high) && raw.high > 0 ? raw.high : Math.max(raw.open, raw.close)
++  const loCand = Number.isFinite(raw.low) && raw.low > 0 ? raw.low : Math.min(raw.open, raw.close)
++  const high = Math.max(hiCand, loCand, raw.open, raw.close)
++  const low = Math.min(hiCand, loCand, raw.open, raw.close)
++  const volume = raw.volume !== undefined && Number.isFinite(raw.volume) && raw.volume >= 0 ? raw.volume : 0
++  return {
++    timeMs: raw.timeMs,
++    open: raw.open,
++    high,
++    low,
++    close: raw.close,
++    volume,
++  }
++}
++
++function clamp(v: number, lo: number, hi: number): number {
++  if (!Number.isFinite(v)) return lo
++  return Math.min(hi, Math.max(lo, v))
++}
++
++/** Project monotonic market ticks onto `[0, width] x [0, height]` with zero NaN/Infinity outputs. */
++export function projectMarketTicks(
++  ticks: readonly MarketTick[],
++  viewport: ViewportSize,
++): { points: ProjectedPoint[]; svgPath: string } {
++  const { viewport: vp } = sanitizeViewport(viewport, { width: DEFAULT_WIDTH, height: DEFAULT_HEIGHT })
++  if (ticks.length === 0) return { points: [], svgPath: '' }
++
++  let minP = Number.POSITIVE_INFINITY
++  let maxP = Number.NEGATIVE_INFINITY
++  for (const t of ticks) {
++    if (t.price < minP) minP = t.price
++    if (t.price > maxP) maxP = t.price
++  }
++  const spanP = maxP - minP
++  const n = ticks.length
++  const points: ProjectedPoint[] = ticks.map((t, i) => {
++    const x = n === 1 ? vp.width / 2 : clamp((i / (n - 1)) * vp.width, 0, vp.width)
++    const y = spanP <= 0 ? vp.height / 2 : clamp(((maxP - t.price) / spanP) * vp.height, 0, vp.height)
++    return { x, y, timeMs: t.timeMs, price: t.price }
++  })
++
++  const svgPath = points
++    .map((pt, idx) => `${idx === 0 ? 'M' : 'L'}${pt.x.toFixed(2)},${pt.y.toFixed(2)}`)
++    .join(' ')
++  return { points, svgPath }
++}
++
++/** Project normalized OHLC candles onto `[0, width] x [0, height]` preserving candle body/wick ordering. */
++export function projectCandleBars(
++  candles: readonly NormalizedOhlcBar[],
++  viewport: ViewportSize,
++): ProjectedCandle[] {
++  const { viewport: vp } = sanitizeViewport(viewport, { width: DEFAULT_WIDTH, height: DEFAULT_HEIGHT })
++  if (candles.length === 0) return []
++  let minP = Number.POSITIVE_INFINITY
++  let maxP = Number.NEGATIVE_INFINITY
++  for (const c of candles) {
++    if (c.low < minP) minP = c.low
++    if (c.high > maxP) maxP = c.high
++  }
++  const spanP = maxP - minP
++  const slotW = vp.width / candles.length
++  const bodyW = Math.max(1, slotW * 0.7)
++  const mapY = (price: number) => (spanP <= 0 ? vp.height / 2 : clamp(((maxP - price) / spanP) * vp.height, 0, vp.height))
++
++  return candles.map((bar, i) => ({
++    x: clamp((i + 0.5) * slotW, 0, vp.width),
++    width: Math.min(vp.width, bodyW),
++    openY: mapY(bar.open),
++    closeY: mapY(bar.close),
++    highY: mapY(bar.high),
++    lowY: mapY(bar.low),
++    bullish: bar.close >= bar.open,
++    bar,
++  }))
++}
++
++export function createMarketCanvasState(options: {
++  maxPoints?: number
++  viewport?: ViewportSize
++} = {}): MarketCanvasState {
++  const maxPoints = Math.max(2, Math.floor(options.maxPoints ?? 256))
++  const { viewport } = sanitizeViewport(options.viewport ?? null, { width: DEFAULT_WIDTH, height: DEFAULT_HEIGHT })
++  return {
++    maxPoints,
++    viewport,
++    ticks: [],
++    candles: [],
++    projectedPoints: [],
++    projectedCandles: [],
++    svgPath: '',
++    rejectedPoisonTicks: 0,
++    reorderedTicksHandled: 0,
++    viewportFallbacks: 0,
++    lastScrubLabel: '',
++  }
++}
++
++/** Ingest a market tick with F5 poison rejection, monotonic timestamp reconciliation, and ring-buffer bounding. */
++export function ingestMarketTick(state: MarketCanvasState, tick: MarketTick): MarketCanvasState {
++  if (!Number.isFinite(tick.timeMs) || !Number.isFinite(tick.price) || !(tick.price > 0)) {
++    return { ...state, rejectedPoisonTicks: state.rejectedPoisonTicks + 1 }
++  }
++  if (tick.volume !== undefined && (!Number.isFinite(tick.volume) || tick.volume < 0)) {
++    return { ...state, rejectedPoisonTicks: state.rejectedPoisonTicks + 1 }
++  }
++  let reordered = 0
++  const next = [...state.ticks]
++  const last = next.at(-1)
++  if (!last || tick.timeMs > last.timeMs) {
++    next.push(tick)
++  } else if (tick.timeMs === last.timeMs) {
++    next[next.length - 1] = tick
++  } else {
++    reordered = 1
++    const idx = next.findIndex((t) => t.timeMs >= tick.timeMs)
++    if (idx >= 0 && next[idx]!.timeMs === tick.timeMs) {
++      next[idx] = tick
++    } else if (idx >= 0) {
++      next.splice(idx, 0, tick)
++    } else {
++      next.push(tick)
++    }
++  }
++  const bounded = next.length > state.maxPoints ? next.slice(next.length - state.maxPoints) : next
++  const { points, svgPath } = projectMarketTicks(bounded, state.viewport)
++  return {
++    ...state,
++    ticks: bounded,
++    projectedPoints: points,
++    svgPath,
++    reorderedTicksHandled: state.reorderedTicksHandled + reordered,
++  }
++}
++
++/** Ingest an OHLC candle bar with ordering normalization, monotonic reconciliation, and ring-buffer bounding. */
++export function ingestCandleBar(state: MarketCanvasState, raw: RawOhlcBar): MarketCanvasState {
++  const bar = normalizeOhlcBar(raw)
++  if (!bar) {
++    return { ...state, rejectedPoisonTicks: state.rejectedPoisonTicks + 1 }
++  }
++  let reordered = 0
++  const next = [...state.candles]
++  const last = next.at(-1)
++  if (!last || bar.timeMs > last.timeMs) {
++    next.push(bar)
++  } else if (bar.timeMs === last.timeMs) {
++    next[next.length - 1] = bar
++  } else {
++    reordered = 1
++    const idx = next.findIndex((c) => c.timeMs >= bar.timeMs)
++    if (idx >= 0 && next[idx]!.timeMs === bar.timeMs) next[idx] = bar
++    else if (idx >= 0) next.splice(idx, 0, bar)
++    else next.push(bar)
++  }
++  const bounded = next.length > state.maxPoints ? next.slice(next.length - state.maxPoints) : next
++  const projectedCandles = projectCandleBars(bounded, state.viewport)
++  return {
++    ...state,
++    candles: bounded,
++    projectedCandles,
++    reorderedTicksHandled: state.reorderedTicksHandled + reordered,
++  }
++}
++
++export function resizeMarketCanvas(state: MarketCanvasState, size: ViewportSize | null): MarketCanvasState {
++  const { viewport, fellBack } = sanitizeViewport(size, state.viewport)
++  const { points, svgPath } = projectMarketTicks(state.ticks, viewport)
++  const projectedCandles = projectCandleBars(state.candles, viewport)
++  return {
++    ...state,
++    viewport,
++    projectedPoints: points,
++    projectedCandles,
++    svgPath,
++    viewportFallbacks: state.viewportFallbacks + (fellBack ? 1 : 0),
++  }
++}
++
++export type MarketCanvasController = {
++  getState(): MarketCanvasState
++  pushTick(tick: MarketTick): MarketCanvasState
++  pushCandle(bar: RawOhlcBar): MarketCanvasState
++  resize(size: ViewportSize | null): MarketCanvasState
++  /** Schedule throttled screen-reader scrub text via SimulationRuntime clock/scheduler ports. */
++  announceScrub(label: string, throttleMs?: number): void
++  dispose(): void
++}
++
++export function createMarketCanvasController(
++  initial: MarketCanvasState,
++  runtime: Pick<SimulationRuntime, 'clock' | 'scheduler'> = BROWSER_RUNTIME,
++): MarketCanvasController {
++  let state = initial
++  let lastAnnouncedAt = -1
++  let pendingTimer: TimerHandle | undefined
++
++  return {
++    getState: () => state,
++    pushTick(tick) {
++      state = ingestMarketTick(state, tick)
++      return state
++    },
++    pushCandle(bar) {
++      state = ingestCandleBar(state, bar)
++      return state
++    },
++    resize(size) {
++      state = resizeMarketCanvas(state, size)
++      return state
++    },
++    announceScrub(label, throttleMs = 300) {
++      runtime.scheduler.cancelTimeout(pendingTimer)
++      const now = runtime.clock.monotonicNow()
++      const wait = label === '' || lastAnnouncedAt < 0 ? 0 : Math.max(0, lastAnnouncedAt + throttleMs - now)
++      pendingTimer = runtime.scheduler.scheduleTimeout(() => {
++        pendingTimer = undefined
++        lastAnnouncedAt = runtime.clock.monotonicNow()
++        state = { ...state, lastScrubLabel: label }
++      }, wait)
++    },
++    dispose() {
++      runtime.scheduler.cancelTimeout(pendingTimer)
++      pendingTimer = undefined
++    },
++  }
++}
+diff --git a/packages/react/src/quotes/sparkline-ascii.tsx b/packages/react/src/quotes/sparkline-ascii.tsx
+index c3bcc1b7..c3cf5198 100644
+--- a/packages/react/src/quotes/sparkline-ascii.tsx
++++ b/packages/react/src/quotes/sparkline-ascii.tsx
+@@ -6,6 +6,7 @@
+ import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react'
+ import { lineGrowth } from '../lib/live-line.ts'
+ import { LIVE_REORDER_MS } from '../lib/live.ts'
++import { useSimulationRuntime } from '../lib/runtime/context.tsx'
+ import { fontFor, measureText } from '../lib/text-measure.ts'
+ import {
+   BLOCK_GLYPHS,
+@@ -56,6 +57,7 @@ function noiseGlyph(kind: 'blocks' | 'braille', seed: number): string {
+ }
+ 
+ export function SparkAscii({
++  const runtime = useSimulationRuntime()
+   values: rawValues,
+   label,
+   tone,
+@@ -153,16 +155,16 @@ export function SparkAscii({
+     if (!before || !lineGrowth(before, nums)) return
+     let frame = 0
+     setScramble(0)
+-    const timer = setInterval(() => {
++    const timer = runtime.scheduler.scheduleInterval(() => {
+       frame += 1
+       if (frame >= SCRAMBLE_FRAMES) {
+-        clearInterval(timer)
++        runtime.scheduler.cancelInterval(timer)
+         setScramble(null)
+       } else setScramble(frame)
+     }, LIVE_REORDER_MS / SCRAMBLE_FRAMES)
+-    return () => clearInterval(timer)
++    return () => runtime.scheduler.cancelInterval(timer)
+     // nums 是 useMemo 出来的，值变了才是新数组。
+-  }, [nums])
++  }, [nums, runtime])
+ 
+   // 盲文画风里空格、休市、基准也都用盲文字符（同一个回退字体，宽度一致才对得齐列）：空白 ⠀、休市 ⡇、基准 ⠤。
+   const braille = glyphs === 'braille'
+diff --git a/packages/react/src/quotes/sparkline-shared.ts b/packages/react/src/quotes/sparkline-shared.ts
+index a78c0c85..f8ee3ab5 100644
+--- a/packages/react/src/quotes/sparkline-shared.ts
++++ b/packages/react/src/quotes/sparkline-shared.ts
+@@ -1,13 +1,16 @@
+ // SPDX-License-Identifier: MIT
+-// 迷你图三种画风（default、instrument、ascii）共用的小工具：量容器、设备像素比、字体重算、读屏节流、时间轴时段。从 sparkline.tsx 原样搬出，行为没改。
++// 迷你图三种画风（default、instrument、ascii）共用的小工具：量容器、设备像素比、字体重算、读屏节流、时间轴时段。
++// 容器观察与节流定时器经 lib/runtime 端口注入，保证生产零开销与仿真确定性回放。
+ import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
+ import type { LinePoint } from '../lib/live-line.ts'
++import { useSimulationRuntime } from '../lib/runtime/context.tsx'
+ import { onTextMeasureReset } from '../lib/text-measure.ts'
+ import { timeSpans, type SparkSpan } from './sparkline-model.ts'
+ import type { SparklineProps } from './sparkline-types.ts'
+ 
+-/** 量 svg 在页面上的真实宽高（ResizeObserver）；量到之前用调用方给的或默认值。 */
++/** 量 svg 在页面上的真实宽高（经 SimulationRuntime.viewport）；量到之前用调用方给的或默认值。 */
+ export function useBox(ref: RefObject<Element | null>, fallbackW: number, fallbackH: number) {
++  const runtime = useSimulationRuntime()
+   const [box, setBox] = useState({ w: fallbackW, h: fallbackH })
+   useLayoutEffect(() => {
+     const el = ref.current
+@@ -16,16 +19,14 @@ export function useBox(ref: RefObject<Element | null>, fallbackW: number, fallba
+       if (!(w > 0 && h > 0)) return
+       setBox((prev) => (Math.abs(prev.w - w) < 0.01 && Math.abs(prev.h - h) < 0.01 ? prev : { w, h }))
+     }
+-    const rect = el.getBoundingClientRect()
+-    read(rect.width, rect.height)
+-    if (typeof ResizeObserver === 'undefined') return
+-    const observer = new ResizeObserver((entries) => {
+-      const size = entries[entries.length - 1]?.contentRect
+-      if (size) read(size.width, size.height)
+-    })
+-    observer.observe(el)
+-    return () => observer.disconnect()
+-  }, [ref])
++    const measured = runtime.viewport.measure(el)
++    if (measured) read(measured.width, measured.height)
++    else {
++      const rect = el.getBoundingClientRect()
++      read(rect.width, rect.height)
++    }
++    return runtime.viewport.observe(el, (size) => read(size.width, size.height))
++  }, [ref, runtime])
+   return box
+ }
+ 
+@@ -50,16 +51,17 @@ export function useTextEpoch(): number {
+ 
+ /** 读屏播报要节流：一直按住方向键时不一句一句念，停下 ms 后才更新。 */
+ export function useThrottledText(text: string, ms = 300): string {
++  const runtime = useSimulationRuntime()
+   const [shown, setShown] = useState('')
+   const last = useRef(0)
+   useEffect(() => {
+-    const wait = text === '' ? 0 : Math.max(0, last.current + ms - performance.now())
+-    const timer = setTimeout(() => {
+-      last.current = performance.now()
++    const wait = text === '' ? 0 : Math.max(0, last.current + ms - runtime.clock.monotonicNow())
++    const timer = runtime.scheduler.scheduleTimeout(() => {
++      last.current = runtime.clock.monotonicNow()
+       setShown(text)
+     }, wait)
+-    return () => clearTimeout(timer)
+-  }, [text, ms])
++    return () => runtime.scheduler.cancelTimeout(timer)
++  }, [text, ms, runtime])
+   return shown
+ }
+ 
+-- 
+2.39.5
+

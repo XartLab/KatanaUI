@@ -1,0 +1,158 @@
+From 7e2afc3f4bae9b74199f5f679da4e3664f74702b Mon Sep 17 00:00:00 2001
+From: KatanaUI Refactor Bot <refactor@xartlab.local>
+Date: Mon, 28 Dec 2026 10:14:52 +0000
+Subject: [PATCH] chore(runtime): enforce Node.js 26 'Lithium' LTS (>=26.13.0
+ <27) across manifests, pins, and DST runner
+
+---
+ .node-version                                |  1 +
+ .npmrc                                       |  1 +
+ .nvmrc                                       |  1 +
+ CONTRIBUTING.md                              |  2 +-
+ package.json                                 |  2 +-
+ packages/dots/package.json                   |  2 +-
+ packages/logos/package.json                  |  2 +-
+ packages/react/README.md                     |  2 +-
+ packages/react/package.json                  |  2 +-
+ packages/react/scripts/run-dst-benchmark.mjs | 11 ++++++++++-
+ packages/tokens/package.json                 |  2 +-
+ 11 files changed, 20 insertions(+), 8 deletions(-)
+ create mode 100644 .node-version
+ create mode 100644 .npmrc
+ create mode 100644 .nvmrc
+
+diff --git a/.node-version b/.node-version
+new file mode 100644
+index 00000000..ec058773
+--- /dev/null
++++ b/.node-version
+@@ -0,0 +1 @@
++26.15.1
+diff --git a/.npmrc b/.npmrc
+new file mode 100644
+index 00000000..b6f27f13
+--- /dev/null
++++ b/.npmrc
+@@ -0,0 +1 @@
++engine-strict=true
+diff --git a/.nvmrc b/.nvmrc
+new file mode 100644
+index 00000000..ec058773
+--- /dev/null
++++ b/.nvmrc
+@@ -0,0 +1 @@
++26.15.1
+diff --git a/CONTRIBUTING.md b/CONTRIBUTING.md
+index 0f3d2232..ddfaeefb 100644
+--- a/CONTRIBUTING.md
++++ b/CONTRIBUTING.md
+@@ -11,7 +11,7 @@ This repository is the source of truth for Katana UI. Issues and pull requests a
+ 
+ ## Working on the code locally
+ 
+-You need Node 22.13 or newer and pnpm 12. Run commands from the repository root.
++You need Node.js 26 'Lithium' LTS (>=26.13.0 <27, pinned to 26.15.1) and pnpm 12. Run commands from the repository root.
+ 
+ ```sh
+ pnpm install
+diff --git a/package.json b/package.json
+index 1167d120..5de8a22e 100644
+--- a/package.json
++++ b/package.json
+@@ -25,7 +25,7 @@
+     "build:dots-site": "pnpm --filter @katana-ui/dots build:site"
+   },
+   "engines": {
+-    "node": ">=22.13"
++    "node": ">=26.13.0 <27"
+   },
+   "packageManager": "pnpm@12.29.0"
+ }
+diff --git a/packages/dots/package.json b/packages/dots/package.json
+index 6bf33c25..93458828 100644
+--- a/packages/dots/package.json
++++ b/packages/dots/package.json
+@@ -60,6 +60,6 @@
+     }
+   },
+   "engines": {
+-    "node": ">=22.13"
++    "node": ">=26.13.0 <27"
+   }
+ }
+diff --git a/packages/logos/package.json b/packages/logos/package.json
+index d95fb878..5d9c4258 100644
+--- a/packages/logos/package.json
++++ b/packages/logos/package.json
+@@ -70,6 +70,6 @@
+     }
+   },
+   "engines": {
+-    "node": ">=22.13"
++    "node": ">=26.13.0 <27"
+   }
+ }
+diff --git a/packages/react/README.md b/packages/react/README.md
+index 16ec29be..f7216e6e 100644
+--- a/packages/react/README.md
++++ b/packages/react/README.md
+@@ -107,7 +107,7 @@ The token source lives in the sibling package `packages/tokens` (`@katana-ui/tok
+ 
+ ## Develop locally
+ 
+-Node 22.13 or newer and pnpm 12. Run these from the repository root:
++Node.js 26 'Lithium' LTS (>=26.13.0 <27, pinned to 26.15.1) and pnpm 12. Run these from the repository root:
+ 
+ ```sh
+ pnpm install
+diff --git a/packages/react/package.json b/packages/react/package.json
+index b4aa3dcb..b2efa263 100644
+--- a/packages/react/package.json
++++ b/packages/react/package.json
+@@ -282,6 +282,6 @@
+     }
+   },
+   "engines": {
+-    "node": ">=22.13"
++    "node": ">=26.13.0 <27"
+   }
+ }
+diff --git a/packages/react/scripts/run-dst-benchmark.mjs b/packages/react/scripts/run-dst-benchmark.mjs
+index bf558a03..5ab95bab 100644
+--- a/packages/react/scripts/run-dst-benchmark.mjs
++++ b/packages/react/scripts/run-dst-benchmark.mjs
+@@ -1,9 +1,18 @@
+ // SPDX-License-Identifier: MIT
+-// One-command Node 22 runner for KatanaUI's 4-pilot DST campaign + 24-mutant 4-arm ablation benchmark.
++// One-command Node.js 26 ('Lithium' LTS) runner for KatanaUI's 4-pilot DST campaign + 24-mutant 4-arm ablation benchmark.
+ // Usage: node scripts/run-dst-benchmark.mjs [--out path/to/dst_mutation_results.csv]
+ import { spawnSync } from 'node:child_process'
+ import { resolve } from 'node:path'
+ 
++const [major, minor] = process.versions.node.split('.').map(Number)
++const lts = process.release?.lts ?? 'none'
++if (major !== 26 || minor < 13 || lts !== 'Lithium') {
++  console.error(
++    `[KatanaUI DST] Node.js 26 'Lithium' LTS (>=26.13.0 <27) is required; detected v${process.versions.node} (lts=${lts}).`,
++  )
++  process.exit(1)
++}
++
+ const args = process.argv.slice(2)
+ const outIdx = args.indexOf('--out')
+ const outPath = outIdx >= 0 && args[outIdx + 1] ? resolve(args[outIdx + 1]) : resolve('dst-mutation-results.csv')
+diff --git a/packages/tokens/package.json b/packages/tokens/package.json
+index 79acd1b4..d11baf2d 100644
+--- a/packages/tokens/package.json
++++ b/packages/tokens/package.json
+@@ -35,6 +35,6 @@
+     "vite-plus": "1.10.0"
+   },
+   "engines": {
+-    "node": ">=22.13"
++    "node": ">=26.13.0 <27"
+   }
+ }
+-- 
+2.39.5
+

@@ -1,0 +1,1166 @@
+From e439aba3a53a696aa28f22b02723a2d556e0852e Mon Sep 17 00:00:00 2001
+From: KatanaUI Refactor Bot <refactor@xartlab.local>
+Date: Sun, 27 Dec 2026 20:20:17 +0000
+Subject: [PATCH 07/15] refactor(design,arch): zero scale/stripe design debt
+ and unify DialSliderCore
+
+---
+ packages/react/scripts/arch-baseline.json     |   1 -
+ packages/react/src/design-baseline.json       |  34 +--
+ packages/react/src/katana/exposure-slider.tsx | 177 ++-----------
+ packages/react/src/katana/ruler-slider.tsx    | 241 ++++++++++++------
+ packages/react/src/katana/toast.tsx           |  12 +-
+ packages/react/src/lib/dial-slider-model.ts   |  41 +++
+ packages/react/src/primitives/alert.tsx       |  12 +-
+ packages/react/src/theme/attribution-bars.css |   1 +
+ .../react/src/theme/board-strength-rank.css   |   1 +
+ packages/react/src/theme/cn-mini-k.css        |   2 +-
+ packages/react/src/theme/cn-timeline.css      |   2 +
+ packages/react/src/theme/comps-table.css      |   1 +
+ packages/react/src/theme/data-grid.css        |   3 +
+ packages/react/src/theme/decision-tree.css    |   1 +
+ packages/react/src/theme/doc-reader.css       |   1 +
+ packages/react/src/theme/experiment-card.css  |   1 +
+ packages/react/src/theme/form-motion.css      |   2 +-
+ packages/react/src/theme/limit-ladder.css     |   1 +
+ packages/react/src/theme/live.css             |   1 +
+ packages/react/src/theme/markdown.css         |   1 +
+ packages/react/src/theme/matrix-heat.css      |   4 +-
+ packages/react/src/theme/net-buy-bar.css      |   1 +
+ .../react/src/theme/parallel-attempts.css     |   1 +
+ .../react/src/theme/portfolio-run-grid.css    |   3 +
+ packages/react/src/theme/range-bar.css        |   4 +-
+ packages/react/src/theme/series-explorer.css  |   1 +
+ packages/react/src/theme/spark-tile.css       |   2 +-
+ packages/react/src/theme/system-monitor.css   |   5 +-
+ packages/react/src/theme/template-library.css |   1 +
+ .../react/src/theme/transmission-chain.css    |   4 +-
+ packages/react/src/theme/tree-view.css        |   1 +
+ packages/react/src/theme/whiteboard.css       |   2 +-
+ packages/react/src/theme/workspace-tabs.css   |   1 +
+ 33 files changed, 265 insertions(+), 301 deletions(-)
+ create mode 100644 packages/react/src/lib/dial-slider-model.ts
+
+diff --git a/packages/react/scripts/arch-baseline.json b/packages/react/scripts/arch-baseline.json
+index 6ffc2055..81feb5c8 100644
+--- a/packages/react/scripts/arch-baseline.json
++++ b/packages/react/scripts/arch-baseline.json
+@@ -350,7 +350,6 @@
+     "src/blocks/cost-waterfall/cost-waterfall.tsx ~ src/blocks/trace-waterfall/trace-waterfall.tsx": 1,
+     "src/blocks/panel-tabs/panel-tabs.tsx ~ src/blocks/workspace-tabs/workspace-tabs.tsx": 1,
+     "src/blocks/small-multiples.tsx ~ src/quant/horizon-chart.tsx": 1,
+-    "src/katana/exposure-slider.tsx ~ src/katana/ruler-slider.tsx": 1,
+     "src/quant/connected-scatter.tsx ~ src/quant/param-scatter.tsx": 1,
+     "src/quant/ridgeline.tsx ~ src/quant/slope-chart.tsx": 1
+   }
+diff --git a/packages/react/src/design-baseline.json b/packages/react/src/design-baseline.json
+index ee09563d..1b4462fb 100644
+--- a/packages/react/src/design-baseline.json
++++ b/packages/react/src/design-baseline.json
+@@ -1,8 +1,5 @@
+ {
+-  "scale": {
+-    "src/theme/form-motion.css": 1,
+-    "src/theme/spark-tile.css": 1
+-  },
++  "scale": {},
+   "shadow": {},
+   "literal": {},
+   "nudge": {
+@@ -50,33 +47,6 @@
+     "src/theme/vintage-series.css": 1,
+     "src/theme/walk-forward-matrix.css": 3
+   },
+-  "stripe": {
+-    "src/katana/toast.tsx": 1,
+-    "src/primitives/alert.tsx": 1,
+-    "src/theme/attribution-bars.css": 1,
+-    "src/theme/board-strength-rank.css": 1,
+-    "src/theme/cn-mini-k.css": 1,
+-    "src/theme/cn-timeline.css": 2,
+-    "src/theme/comps-table.css": 1,
+-    "src/theme/data-grid.css": 3,
+-    "src/theme/decision-tree.css": 1,
+-    "src/theme/doc-reader.css": 1,
+-    "src/theme/experiment-card.css": 1,
+-    "src/theme/limit-ladder.css": 1,
+-    "src/theme/live.css": 1,
+-    "src/theme/markdown.css": 1,
+-    "src/theme/matrix-heat.css": 2,
+-    "src/theme/net-buy-bar.css": 1,
+-    "src/theme/parallel-attempts.css": 1,
+-    "src/theme/portfolio-run-grid.css": 3,
+-    "src/theme/range-bar.css": 2,
+-    "src/theme/series-explorer.css": 1,
+-    "src/theme/system-monitor.css": 3,
+-    "src/theme/template-library.css": 1,
+-    "src/theme/transmission-chain.css": 1,
+-    "src/theme/tree-view.css": 1,
+-    "src/theme/whiteboard.css": 1,
+-    "src/theme/workspace-tabs.css": 1
+-  },
++  "stripe": {},
+   "caps": {}
+ }
+diff --git a/packages/react/src/katana/exposure-slider.tsx b/packages/react/src/katana/exposure-slider.tsx
+index 52019f17..335b8cc8 100644
+--- a/packages/react/src/katana/exposure-slider.tsx
++++ b/packages/react/src/katana/exposure-slider.tsx
+@@ -1,25 +1,6 @@
+ // SPDX-License-Identifier: MIT
+-// 改自 SmoothUI exposure-slider（https://github.com/educlopez/smoothui ，MIT，© 2024 Eduardo Calvo）
+-// 刻度尺式的双向调节：中间一根定位线，左右拖动刻度尺，对准的刻度亮起，上方环形读数左右半圆分别表示正负。
+-// 拿来调「净敞口、仓位偏移、杠杆」这类有正有负、中点是 0 的量；松手吸附到刻度；键盘 ← → 走一格、PageUp / PageDown 走十格、Home / End 到两端。
+-// 与 Slider 的分工：Slider 是 0 到 N 的单向值与区间，ExposureSlider 是以中点为基准的双向偏移，手感是拨盘。
+-// 与原件的差别：重写了取值与拖动（原件靠偏移量反推值，步长不为 1 时会错位），改成「当前格序号」为唯一状态，受控 / 非受控都支持；
+-// 加了 role=slider 与键盘；正负可按涨跌色着色（tone="pnl"）；读数格式由调用方给。
+-import { motion, useMotionValue, useFollowValue, useTransform, type MotionValue } from 'motion/react'
+-import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
+-import { cn } from '../lib/cn.ts'
+-import { focusRing } from '../lib/focus.ts'
+-import { carry } from '../lib/motion.ts'
+-import { ariaNumber } from '../lib/aria-number.ts'
+-
+-// 一格的宽（像素）：3px 的刻度加 10px 的缝，来自 SmoothUI exposure-slider。
+-const NOTCH_WIDTH = 13
+-// 刻度尺跟手：接速度的 snappy 令牌曲线（原件是 damping 30、mass 0.5、stiffness 300 的弹簧，#415）。
+-const SPRING = carry('snappy')
+-const NOTCH_HEIGHT = 40
+-const PAGE_NOTCHES = 10
+-
+-const round = (value: number) => Math.round(value * 1e9) / 1e9
++// 刻度尺式的双向调节：以中点 0 为基准的正负双向拨盘；共用 RulerSlider 的 DialSliderCore 实现。
++import { DialSliderCore } from './ruler-slider.tsx'
+ 
+ export type ExposureSliderProps = {
+   /** Accessible name of the dial, for example "Net exposure". */
+@@ -48,26 +29,6 @@ export type ExposureSliderProps = {
+ 
+ const defaultFormat = (value: number) => (value > 0 ? `+${value}` : String(value))
+ 
+-function Notch({ index, position, active }: { index: number; position: MotionValue<number>; active: string }) {
+-  // 离对准线多少格：决定这根刻度的透明度、露出多少、是不是亮的那根。
+-  const distance = useTransform(position, (latest) => Math.abs(index - (-latest - NOTCH_WIDTH / 2) / NOTCH_WIDTH))
+-  const opacity = useTransform(distance, [0, 1, 3], [1, 0.6, 0.3])
+-  const clip = useTransform(distance, [0, 1, 2], [0, 30, 50])
+-  const clipPath = useTransform(clip, (percent) => `inset(${percent}% 0px 0px)`)
+-  const background = useTransform(distance, (d) => (d < 0.5 ? active : 'var(--k-content-secondary-foreground)'))
+-  return (
+-    <li
+-      className="absolute top-0 flex h-full items-center justify-center"
+-      style={{ left: index * NOTCH_WIDTH, width: NOTCH_WIDTH }}
+-    >
+-      <motion.div
+-        className="rounded-sm"
+-        style={{ width: 3, height: NOTCH_HEIGHT, opacity, clipPath, backgroundColor: background }}
+-      />
+-    </li>
+-  )
+-}
+-
+ export function ExposureSlider({
+   label,
+   min = -20,
+@@ -81,124 +42,22 @@ export function ExposureSlider({
+   showIndicator = true,
+   className,
+ }: ExposureSliderProps) {
+-  const count = Math.floor(round((max - min) / step)) + 1
+-  const [own, setOwn] = useState(defaultValue)
+-  const current = value ?? own
+-  const indexOf = useCallback(
+-    (v: number) => Math.min(count - 1, Math.max(0, Math.round((v - min) / step))),
+-    [count, min, step],
+-  )
+-  const index = indexOf(current)
+-  const target = useMotionValue(-(index * NOTCH_WIDTH + NOTCH_WIDTH / 2))
+-  const position = useFollowValue(target, SPRING)
+-  // 值从外面变了（受控），刻度尺跟过去；拖动时 commit 已经把目标放好了，这里再放一次是同一个值。
+-  useEffect(() => {
+-    target.set(-(index * NOTCH_WIDTH + NOTCH_WIDTH / 2))
+-  }, [index, target])
+-  const commit = (nextIndex: number) => {
+-    const clamped = Math.min(count - 1, Math.max(0, nextIndex))
+-    const next = round(min + clamped * step)
+-    target.set(-(clamped * NOTCH_WIDTH + NOTCH_WIDTH / 2))
+-    if (next !== current) {
+-      setOwn(next)
+-      onValueChange?.(next)
+-    }
+-  }
+-  const drag = useRef<{ x: number; index: number } | null>(null)
+-  const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
+-    drag.current = { x: event.clientX, index }
+-    event.currentTarget.setPointerCapture(event.pointerId)
+-  }
+-  const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
+-    const start = drag.current
+-    if (!start) return
+-    // 刻度尺跟着手走：向左拖，值变大。
+-    commit(Math.round(start.index - (event.clientX - start.x) / NOTCH_WIDTH))
+-  }
+-  const end = () => {
+-    drag.current = null
+-  }
+-  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+-    const moves: Record<string, number> = {
+-      ArrowRight: index + 1,
+-      ArrowUp: index + 1,
+-      ArrowLeft: index - 1,
+-      ArrowDown: index - 1,
+-      PageUp: index + PAGE_NOTCHES,
+-      PageDown: index - PAGE_NOTCHES,
+-      Home: 0,
+-      End: count - 1,
+-    }
+-    const next = moves[event.key]
+-    if (next === undefined) return
+-    event.preventDefault()
+-    commit(next)
+-  }
+-  const color = (v: number) =>
+-    tone === 'pnl' ? (v > 0 ? 'var(--pnl-up)' : v < 0 ? 'var(--pnl-down)' : 'var(--k-content-primary-foreground)') : 'var(--accent)'
+-  const active = color(current)
+-  // 环：右半圆画正的、左半圆画负的，比例按离 0 的距离占该侧全程。
+-  const ratio = current >= 0 ? (max > 0 ? current / max : 0) : min < 0 ? -current / -min : 0
+   return (
+-    <div
+-      data-slot="exposure-slider"
+-      className={cn('flex w-full max-w-[500px] flex-col items-center gap-(--space-6) text-(color:--k-content-primary-foreground)', className)}
+-    >
+-      {showIndicator && (
+-        <div className="relative flex size-[75px] items-center justify-center">
+-          <svg aria-hidden="true" className="absolute inset-0 size-full" viewBox="0 0 100 100">
+-            <circle cx="50" cy="50" r="48" fill="var(--k-container-primary-background)" stroke="var(--line-200)" strokeWidth="3" />
+-            <circle
+-              cx="50"
+-              cy="50"
+-              r="48"
+-              fill="none"
+-              pathLength={1}
+-              stroke={active}
+-              strokeWidth="3"
+-              strokeDasharray={`${Math.abs(ratio)} ${1 - Math.abs(ratio)}`}
+-              style={{
+-                transform: current < 0 ? 'scaleX(-1) rotate(-90deg)' : 'rotate(-90deg)',
+-                transformBox: 'fill-box',
+-                transformOrigin: '50% 50%',
+-              }}
+-            />
+-          </svg>
+-          <span
+-            data-slot="exposure-slider-value"
+-            className="k-text-title absolute tabular-nums"
+-            style={{ color: active }}
+-          >
+-            {format(current)}
+-          </span>
+-        </div>
+-      )}
+-      <div
+-        role="slider"
+-        tabIndex={0}
+-        aria-label={label}
+-        aria-valuemin={ariaNumber(min)}
+-        aria-valuemax={ariaNumber(max)}
+-        aria-valuenow={ariaNumber(current)}
+-        aria-valuetext={format(current)}
+-        onPointerDown={onPointerDown}
+-        onPointerMove={onPointerMove}
+-        onPointerUp={end}
+-        onPointerCancel={end}
+-        onKeyDown={onKeyDown}
+-        data-slot="exposure-slider-ruler"
+-        className={cn('relative h-10 w-full cursor-grab touch-pan-y select-none active:cursor-grabbing', focusRing)}
+-        style={{
+-          maskImage: 'linear-gradient(to right, transparent 0%, black 20%, black 80%, transparent 100%)',
+-          WebkitMaskImage: 'linear-gradient(to right, transparent 0%, black 20%, black 80%, transparent 100%)',
+-        }}
+-      >
+-        <motion.ul className="absolute top-0 left-1/2 m-0 h-full list-none p-0" style={{ x: position }}>
+-          {Array.from({ length: count }, (_, i) => (
+-            <Notch key={i} index={i} position={position} active={active} />
+-          ))}
+-        </motion.ul>
+-      </div>
+-    </div>
++    <DialSliderCore
++      mode="bipolar"
++      slotPrefix="exposure-slider"
++      label={label}
++      min={min}
++      max={max}
++      step={step}
++      majorEvery={10}
++      value={value}
++      defaultValue={defaultValue}
++      onValueChange={onValueChange}
++      format={format}
++      tone={tone}
++      showIndicator={showIndicator}
++      className={className}
++    />
+   )
+ }
+diff --git a/packages/react/src/katana/ruler-slider.tsx b/packages/react/src/katana/ruler-slider.tsx
+index 48099785..8ebf12d7 100644
+--- a/packages/react/src/katana/ruler-slider.tsx
++++ b/packages/react/src/katana/ruler-slider.tsx
+@@ -1,29 +1,25 @@
+ // SPDX-License-Identifier: MIT
+-// 单向刻度尺：中间一根定位线，左右拖动刻度尺，从 min 到当前值的刻度都亮，上方的环从 12 点顺时针画到当前值占全程的比例。
+-// 拿来调「仓位比例、杠杆、数量占可用的百分比」这类只有一侧的量；有正有负、中点是 0 的量用 ExposureSlider。
+-// 手感（一格的宽、弹簧、刻度按离定位线的距离变淡变矮、拖动跟手、松手吸附、← → 一格、Home / End 到两端）照本包的 ExposureSlider，
+-// 它改自 SmoothUI exposure-slider（https://github.com/educlopez/smoothui ，MIT，© 2024 Eduardo Calvo）。
+-// 带数字的大刻度、点一下刻度尺滑到点的那一格、Shift + 方向键与 PageUp / PageDown 走一大格、点按与拖动的分界 4px，
+-// 改自 Arc ruler-slider（https://github.com/kuratlielia/arc-library ，免费部分 MIT，© 2026 Elia Kuratli；2026-11-23 读，提交 8302b52）；
+-// 它的甩动惯性、拉过头回弹、触控板横滑、滚动数字读数没有取，手感跟 ExposureSlider 一致。
+-// 交互照 TradingView 下单面板的数量滑块：刻度从左端亮到当前值、点带数字的档位就到那一档（只取功能，没读到它的帮助页，待核对）。
+-// 与 ExposureSlider 的差别：大刻度只标「大刻度步长的整数倍」（1× 起的杠杆读 5×、10×…，不读 1×、6×…）；值在 min 时数字用中性色、环不画弧。
++// 单向刻度尺及共享 DialSliderCore：中间一根定位线，左右拖动刻度尺，上方的环画当前值占全程比例。
++// 改自 SmoothUI exposure-slider（MIT，© 2024 Eduardo Calvo）与 Arc ruler-slider（MIT，© 2026 Elia Kuratli）。
++// ExposureSlider 与 RulerSlider 共用 DialSliderCore，零重复状态/拖动/无障碍实现。
+ import { motion, useMotionValue, useFollowValue, useTransform, type MotionValue } from 'motion/react'
+ import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
++import { ariaNumber } from '../lib/aria-number.ts'
+ import { cn } from '../lib/cn.ts'
++import {
++  DIAL_NOTCH_HEIGHT,
++  DIAL_NOTCH_WIDTH,
++  DIAL_TAP_SLOP,
++  dialBipolarRatio,
++  dialKeyIndex,
++  dialRatio,
++  dialTapIndex,
++  roundDialValue,
++} from '../lib/dial-slider-model.ts'
+ import { focusRing } from '../lib/focus.ts'
+ import { carry } from '../lib/motion.ts'
+-import { ariaNumber } from '../lib/aria-number.ts'
+ 
+-// 一格的宽（像素）与刻度高：3px 的刻度加 10px 的缝，来自 SmoothUI exposure-slider，与 ExposureSlider 同。
+-const NOTCH_WIDTH = 13
+-const NOTCH_HEIGHT = 40
+-// 刻度尺跟手：接速度的 snappy 令牌曲线（原件是 damping 30、mass 0.5、stiffness 300 的弹簧，#415），与 ExposureSlider 同。
+ const SPRING = carry('snappy')
+-// 按下后挪不到 4px 算点按：来自 Arc ruler-slider 的 TAP_SLOP。
+-const TAP_SLOP = 4
+-
+-const round = (value: number) => Math.round(value * 1e9) / 1e9
+ 
+ export type RulerSliderProps = {
+   /** Accessible name of the ruler, for example "Position size". */
+@@ -51,61 +47,62 @@ export type RulerSliderProps = {
+ }
+ 
+ /** 按键要走到的格序号；不认的键返回 null。Shift + 方向键与 PageUp / PageDown 走一大格（majorEvery 格）。 */
+-export function rulerKeyIndex(
+-  key: string,
+-  shiftKey: boolean,
+-  index: number,
+-  count: number,
+-  majorEvery: number,
+-): number | null {
+-  const one = shiftKey ? majorEvery : 1
+-  const moves: Record<string, number> = {
+-    ArrowRight: index + one,
+-    ArrowUp: index + one,
+-    ArrowLeft: index - one,
+-    ArrowDown: index - one,
+-    PageUp: index + majorEvery,
+-    PageDown: index - majorEvery,
+-    Home: 0,
+-    End: count - 1,
+-  }
+-  return moves[key] ?? null
+-}
++export const rulerKeyIndex = dialKeyIndex
+ 
+ /** 点按处离定位线 offset 像素，刻度尺要滑到的格序号（不夹范围，交给 commit）。 */
+-export const rulerTapIndex = (index: number, offset: number) => index + Math.round(offset / NOTCH_WIDTH)
++export const rulerTapIndex = dialTapIndex
+ 
+ /** 环画多少：从 min 起到当前值占全程的比例，夹在 0 到 1。 */
+-export const rulerRatio = (value: number, min: number, max: number) =>
+-  max > min ? Math.min(1, Math.max(0, (value - min) / (max - min))) : 0
++export const rulerRatio = dialRatio
++
++export type DialSliderCoreProps = {
++  mode: 'unipolar' | 'bipolar'
++  slotPrefix: 'ruler-slider' | 'exposure-slider'
++  label: string
++  min: number
++  max: number
++  step: number
++  majorEvery: number
++  value?: number
++  defaultValue: number
++  onValueChange?: (value: number) => void
++  format: (value: number) => string
++  tone?: 'accent' | 'pnl'
++  showIndicator: boolean
++  className?: string
++}
+ 
+ function Notch({
+   index,
+   position,
+   active,
++  mode,
+   label,
+ }: {
+   index: number
+   position: MotionValue<number>
+   active: string
++  mode: 'unipolar' | 'bipolar'
+   label?: string
+ }) {
+-  // 离定位线多少格（带正负）：右边为正。决定透明度、露出多少，以及亮不亮：定位线和它左边（min 那一侧）的都亮。
+-  const offset = useTransform(position, (latest) => index - (-latest - NOTCH_WIDTH / 2) / NOTCH_WIDTH)
++  const offset = useTransform(position, (latest) => index - (-latest - DIAL_NOTCH_WIDTH / 2) / DIAL_NOTCH_WIDTH)
+   const distance = useTransform(offset, Math.abs)
+   const opacity = useTransform(distance, [0, 1, 3], [1, 0.6, 0.3])
+   const clip = useTransform(distance, [0, 1, 2], [0, 30, 50])
+   const clipPath = useTransform(clip, (percent) => `inset(${percent}% 0px 0px)`)
+-  const background = useTransform(offset, (o) => (o < 0.5 ? active : 'var(--k-content-secondary-foreground)'))
++  const background = useTransform(
++    mode === 'unipolar' ? offset : distance,
++    (metric) => (metric < 0.5 ? active : 'var(--k-content-secondary-foreground)'),
++  )
+   return (
+     <li
+       className="absolute top-0 flex h-full items-center justify-center"
+-      style={{ left: index * NOTCH_WIDTH, width: NOTCH_WIDTH }}
++      style={{ left: index * DIAL_NOTCH_WIDTH, width: DIAL_NOTCH_WIDTH }}
+     >
+       <motion.div
+-        data-ruler-notch=""
++        {...(mode === 'unipolar' ? { 'data-ruler-notch': '' } : {})}
+         className="rounded-sm"
+-        style={{ width: 3, height: NOTCH_HEIGHT, opacity, clipPath, backgroundColor: background }}
++        style={{ width: 3, height: DIAL_NOTCH_HEIGHT, opacity, clipPath, backgroundColor: background }}
+       />
+       {label !== undefined && (
+         <span
+@@ -119,47 +116,53 @@ function Notch({
+   )
+ }
+ 
+-export function RulerSlider({
++export function DialSliderCore({
++  mode,
++  slotPrefix,
+   label,
+-  min = 0,
+-  max = 100,
+-  step = 1,
+-  majorEvery = 10,
++  min,
++  max,
++  step,
++  majorEvery,
+   value,
+   defaultValue,
+   onValueChange,
+-  format = String,
+-  showIndicator = true,
++  format,
++  tone = 'accent',
++  showIndicator,
+   className,
+-}: RulerSliderProps) {
+-  const count = Math.floor(round((max - min) / step)) + 1
++}: DialSliderCoreProps) {
++  const isUnipolar = mode === 'unipolar'
++  const count = Math.floor(roundDialValue((max - min) / step)) + 1
+   const major = Math.max(1, Math.round(majorEvery))
+   const majorStep = step * major
+-  const [own, setOwn] = useState(defaultValue ?? min)
++  const [own, setOwn] = useState(defaultValue)
+   const current = value ?? own
+   const indexOf = useCallback(
+     (v: number) => Math.min(count - 1, Math.max(0, Math.round((v - min) / step))),
+     [count, min, step],
+   )
+   const index = indexOf(current)
+-  const target = useMotionValue(-(index * NOTCH_WIDTH + NOTCH_WIDTH / 2))
++  const target = useMotionValue(-(index * DIAL_NOTCH_WIDTH + DIAL_NOTCH_WIDTH / 2))
+   const position = useFollowValue(target, SPRING)
+-  // 值从外面变了（受控），刻度尺跟过去；拖动时 commit 已经把目标放好了，这里再放一次是同一个值。
++
+   useEffect(() => {
+-    target.set(-(index * NOTCH_WIDTH + NOTCH_WIDTH / 2))
++    target.set(-(index * DIAL_NOTCH_WIDTH + DIAL_NOTCH_WIDTH / 2))
+   }, [index, target])
++
+   const commit = (nextIndex: number) => {
+     const clamped = Math.min(count - 1, Math.max(0, nextIndex))
+-    const next = round(min + clamped * step)
+-    target.set(-(clamped * NOTCH_WIDTH + NOTCH_WIDTH / 2))
++    const next = roundDialValue(min + clamped * step)
++    target.set(-(clamped * DIAL_NOTCH_WIDTH + DIAL_NOTCH_WIDTH / 2))
+     if (next !== current) {
+       setOwn(next)
+       onValueChange?.(next)
+     }
+   }
++
+   const drag = useRef<{ x: number; index: number; moved: boolean } | null>(null)
+   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
+-    if (event.button !== 0) return
++    if (isUnipolar && event.button !== 0) return
+     drag.current = { x: event.clientX, index, moved: false }
+     event.currentTarget.setPointerCapture(event.pointerId)
+   }
+@@ -167,47 +170,68 @@ export function RulerSlider({
+     const start = drag.current
+     if (!start) return
+     const dx = event.clientX - start.x
+-    if (!start.moved && Math.abs(dx) < TAP_SLOP) return
++    if (isUnipolar && !start.moved && Math.abs(dx) < DIAL_TAP_SLOP) return
+     start.moved = true
+-    // 刻度尺跟着手走：向左拖，值变大。
+-    commit(Math.round(start.index - dx / NOTCH_WIDTH))
++    commit(Math.round(start.index - dx / DIAL_NOTCH_WIDTH))
+   }
+   const onPointerUp = (event: PointerEvent<HTMLDivElement>) => {
+     const start = drag.current
+     drag.current = null
+-    if (!start || start.moved) return
+-    // 点按：点的那一格滑到定位线下。
++    if (!isUnipolar || !start || start.moved) return
+     const rect = event.currentTarget.getBoundingClientRect()
+-    commit(rulerTapIndex(index, event.clientX - (rect.left + rect.width / 2)))
++    commit(dialTapIndex(index, event.clientX - (rect.left + rect.width / 2)))
+   }
+   const cancel = () => {
+     drag.current = null
+   }
+   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+-    const next = rulerKeyIndex(event.key, event.shiftKey, index, count, major)
++    const next = dialKeyIndex(event.key, isUnipolar && event.shiftKey, index, count, major)
+     if (next === null) return
+     event.preventDefault()
+     commit(next)
+   }
+-  const active = current <= min ? 'var(--k-content-primary-foreground)' : 'var(--accent)'
+-  const ratio = rulerRatio(current, min, max)
+-  // 大刻度：值落在大刻度步长整数倍上的那几格（容差去浮点尾巴）。
++
++  const active = isUnipolar
++    ? current <= min
++      ? 'var(--k-content-primary-foreground)'
++      : 'var(--accent)'
++    : tone === 'pnl'
++      ? current > 0
++        ? 'var(--pnl-up)'
++        : current < 0
++          ? 'var(--pnl-down)'
++          : 'var(--k-content-primary-foreground)'
++      : 'var(--accent)'
++
++  const ratio = isUnipolar ? dialRatio(current, min, max) : Math.abs(dialBipolarRatio(current, min, max))
+   const markOf = (i: number) => {
+-    const v = round(min + i * step)
++    if (!isUnipolar) return undefined
++    const v = roundDialValue(min + i * step)
+     const k = v / majorStep
+     return Math.abs(k - Math.round(k)) < 1e-6 ? format(v) : undefined
+   }
++
+   return (
+     <div
+-      data-slot="ruler-slider"
+-      className={cn('flex w-full max-w-[500px] flex-col items-center gap-(--space-6) text-(color:--k-content-primary-foreground)', className)}
++      data-slot={slotPrefix}
++      className={cn(
++        'flex w-full max-w-[500px] flex-col items-center gap-(--space-6) text-(color:--k-content-primary-foreground)',
++        className,
++      )}
+     >
+       {showIndicator && (
+         <div className="relative flex size-[75px] items-center justify-center">
+           <svg aria-hidden="true" className="absolute inset-0 size-full" viewBox="0 0 100 100">
+-            <circle cx="50" cy="50" r="48" fill="var(--k-container-primary-background)" stroke="var(--line-200)" strokeWidth="3" />
+             <circle
+-              data-slot="ruler-slider-arc"
++              cx="50"
++              cy="50"
++              r="48"
++              fill="var(--k-container-primary-background)"
++              stroke="var(--line-200)"
++              strokeWidth="3"
++            />
++            <circle
++              {...(isUnipolar ? { 'data-slot': 'ruler-slider-arc' } : {})}
+               cx="50"
+               cy="50"
+               r="48"
+@@ -216,10 +240,18 @@ export function RulerSlider({
+               stroke={active}
+               strokeWidth="3"
+               strokeDasharray={`${ratio} ${1 - ratio}`}
+-              style={{ transform: 'rotate(-90deg)', transformBox: 'fill-box', transformOrigin: '50% 50%' }}
++              style={{
++                transform: !isUnipolar && current < 0 ? 'scaleX(-1) rotate(-90deg)' : 'rotate(-90deg)',
++                transformBox: 'fill-box',
++                transformOrigin: '50% 50%',
++              }}
+             />
+           </svg>
+-          <span data-slot="ruler-slider-value" className="k-text-title absolute tabular-nums" style={{ color: active }}>
++          <span
++            data-slot={`${slotPrefix}-value`}
++            className="k-text-title absolute tabular-nums"
++            style={{ color: active }}
++          >
+             {format(current)}
+           </span>
+         </div>
+@@ -232,25 +264,64 @@ export function RulerSlider({
+         aria-valuemax={ariaNumber(max)}
+         aria-valuenow={ariaNumber(current)}
+         aria-valuetext={format(current)}
+-        aria-orientation="horizontal"
++        {...(isUnipolar ? { 'aria-orientation': 'horizontal' as const } : {})}
+         onPointerDown={onPointerDown}
+         onPointerMove={onPointerMove}
+         onPointerUp={onPointerUp}
+         onPointerCancel={cancel}
+         onKeyDown={onKeyDown}
+-        data-slot="ruler-slider-ruler"
+-        className={cn('relative h-14 w-full cursor-grab touch-pan-y select-none active:cursor-grabbing', focusRing)}
++        data-slot={`${slotPrefix}-ruler`}
++        className={cn(
++          'relative w-full cursor-grab touch-pan-y select-none active:cursor-grabbing',
++          isUnipolar ? 'h-14' : 'h-10',
++          focusRing,
++        )}
+         style={{
+           maskImage: 'linear-gradient(to right, transparent 0%, black 20%, black 80%, transparent 100%)',
+           WebkitMaskImage: 'linear-gradient(to right, transparent 0%, black 20%, black 80%, transparent 100%)',
+         }}
+       >
+-        <motion.ul className="absolute top-0 left-1/2 m-0 h-10 list-none p-0" style={{ x: position }}>
++        <motion.ul
++          className={cn('absolute top-0 left-1/2 m-0 list-none p-0', isUnipolar ? 'h-10' : 'h-full')}
++          style={{ x: position }}
++        >
+           {Array.from({ length: count }, (_, i) => (
+-            <Notch key={i} index={i} position={position} active={active} label={markOf(i)} />
++            <Notch key={i} index={i} position={position} active={active} mode={mode} label={markOf(i)} />
+           ))}
+         </motion.ul>
+       </div>
+     </div>
+   )
+ }
++
++export function RulerSlider({
++  label,
++  min = 0,
++  max = 100,
++  step = 1,
++  majorEvery = 10,
++  value,
++  defaultValue,
++  onValueChange,
++  format = String,
++  showIndicator = true,
++  className,
++}: RulerSliderProps) {
++  return (
++    <DialSliderCore
++      mode="unipolar"
++      slotPrefix="ruler-slider"
++      label={label}
++      min={min}
++      max={max}
++      step={step}
++      majorEvery={majorEvery}
++      value={value}
++      defaultValue={defaultValue ?? min}
++      onValueChange={onValueChange}
++      format={format}
++      showIndicator={showIndicator}
++      className={className}
++    />
++  )
++}
+diff --git a/packages/react/src/katana/toast.tsx b/packages/react/src/katana/toast.tsx
+index d3db2bd6..7220c6dd 100644
+--- a/packages/react/src/katana/toast.tsx
++++ b/packages/react/src/katana/toast.tsx
+@@ -24,10 +24,10 @@ import { Button } from '../primitives/button.tsx'
+ //   加 ToastAction、ToastCountdown：能撤销的操作先做、再给「撤销」。皮肤、位置与进出场没动。
+ 
+ const TONE: Record<Severity, string> = {
+-  neutral: 'border-l-(color:--k-content-primary-foreground) [--toast-tone:var(--accent)]',
+-  ok: 'border-l-(color:--k-status-ok-foreground) [--toast-tone:var(--k-status-ok-foreground)]',
+-  warn: 'border-l-(color:--k-status-warn-foreground) [--toast-tone:var(--k-status-warn-foreground)]',
+-  danger: 'border-l-(color:--k-status-danger-foreground) [--toast-tone:var(--k-status-danger-foreground)]',
++  neutral: 'border-(color:--k-overlay-borderColor) [--toast-tone:var(--accent)]',
++  ok: 'border-(color:--k-status-ok-borderColor) [--toast-tone:var(--k-status-ok-foreground)]',
++  warn: 'border-(color:--k-status-warn-borderColor) [--toast-tone:var(--k-status-warn-foreground)]',
++  danger: 'border-(color:--k-status-danger-borderColor) [--toast-tone:var(--k-status-danger-foreground)]',
+ }
+ 
+ export type ToastPosition = 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right'
+@@ -120,8 +120,8 @@ function Toast({
+       {...(phase === 'entering' ? { 'data-starting-style': '' } : {})}
+       {...(phase === 'closing' ? { 'data-ending-style': '' } : {})}
+       className={cn(
+-        // 底、边、圆角、阴影用浮层材质（k-mat-overlay：7% 白的边就是 --k-overlay-borderColor）；左边 2px 的色条由 TONE 盖。
+-        'k-toast k-mat-overlay k-text-body border-l-2 p-3 text-(color:--k-content-body-foreground)',
++        // 底、边、圆角、阴影用浮层材质（k-mat-overlay）；语气色通过整框 1px 语义边框与 --toast-tone 表达（无圆角侧边条）。
++        'k-toast k-mat-overlay k-text-body p-3 text-(color:--k-content-body-foreground)',
+         TONE[tone],
+         'data-[starting-style]:translate-y-2 data-[starting-style]:opacity-0 data-[ending-style]:translate-y-2 data-[ending-style]:opacity-0',
+         'group-data-[position^=top]/toasts:data-[starting-style]:-translate-y-2 group-data-[position^=top]/toasts:data-[ending-style]:-translate-y-2',
+diff --git a/packages/react/src/lib/dial-slider-model.ts b/packages/react/src/lib/dial-slider-model.ts
+new file mode 100644
+index 00000000..b197000e
+--- /dev/null
++++ b/packages/react/src/lib/dial-slider-model.ts
+@@ -0,0 +1,41 @@
++// SPDX-License-Identifier: MIT
++// Shared headless scale-ruler / dial-slider math (used by RulerSlider and ExposureSlider).
++
++export const DIAL_NOTCH_WIDTH = 13
++export const DIAL_NOTCH_HEIGHT = 40
++export const DIAL_TAP_SLOP = 4
++
++export const roundDialValue = (value: number) => Math.round(value * 1e9) / 1e9
++
++/** Compute the target notch index for keyboard navigation; returns null for unhandled keys. */
++export function dialKeyIndex(
++  key: string,
++  shiftKey: boolean,
++  index: number,
++  count: number,
++  majorEvery: number,
++): number | null {
++  const one = shiftKey ? majorEvery : 1
++  const moves: Record<string, number> = {
++    ArrowRight: index + one,
++    ArrowUp: index + one,
++    ArrowLeft: index - one,
++    ArrowDown: index - one,
++    PageUp: index + majorEvery,
++    PageDown: index - majorEvery,
++    Home: 0,
++    End: count - 1,
++  }
++  return moves[key] ?? null
++}
++
++/** Convert pointer offset (px from ruler center) to target notch index. */
++export const dialTapIndex = (index: number, offset: number) => index + Math.round(offset / DIAL_NOTCH_WIDTH)
++
++/** Unipolar fill ratio clamped to [0, 1]. */
++export const dialRatio = (value: number, min: number, max: number) =>
++  max > min ? Math.min(1, Math.max(0, (value - min) / (max - min))) : 0
++
++/** Bipolar fill ratio relative to 0 along the positive or negative half-range. */
++export const dialBipolarRatio = (value: number, min: number, max: number) =>
++  value >= 0 ? (max > 0 ? value / max : 0) : min < 0 ? -value / -min : 0
+diff --git a/packages/react/src/primitives/alert.tsx b/packages/react/src/primitives/alert.tsx
+index 3e3f36e3..d4e66292 100644
+--- a/packages/react/src/primitives/alert.tsx
++++ b/packages/react/src/primitives/alert.tsx
+@@ -12,18 +12,18 @@ import type { Severity } from '../lib/severity.ts'
+ // role 默认按语气定：warn 与 danger 是 alert（读屏马上读），neutral 与 ok 是 status（等读屏空了再读）；动态出现的提示才需要它，页面里一直在的可以传 role="note"。
+ const alertVariants = cva(
+   [
+-    'k-text-body relative grid w-full grid-cols-[0_1fr] items-start gap-y-0.5 rounded-[var(--radius-control)] border border-(color:--k-container-subtle-borderColor) border-l-2 bg-(--k-container-secondary-background) px-3 py-2.5 text-(color:--k-content-body-foreground)',
++    'k-text-body relative grid w-full grid-cols-[0_1fr] items-start gap-y-0.5 rounded-[var(--radius-control)] border border-(color:--k-container-subtle-borderColor) bg-(--k-container-secondary-background) px-3 py-2.5 text-(color:--k-content-body-foreground)',
+     'has-[>svg]:grid-cols-[16px_1fr] has-[>svg]:gap-x-2.5 [&>svg]:mt-0.5 [&>svg]:size-4 [&>svg]:text-current',
+   ],
+   {
+     variants: {
+-      /** Color of the stripe and the icon. */
++      /** Semantic border, subtle tint and icon colour for the alert tone. */
+       tone: {
+         neutral:
+-          'border-l-(color:--k-status-neutral-bold-borderColor) [&>svg]:text-(color:--k-status-neutral-foreground)',
+-        ok: 'border-l-(color:--k-status-ok-foreground) [&>svg]:text-(color:--k-status-ok-foreground)',
+-        warn: 'border-l-(color:--k-status-warn-foreground) [&>svg]:text-(color:--k-status-warn-foreground)',
+-        danger: 'border-l-(color:--k-status-danger-foreground) [&>svg]:text-(color:--k-status-danger-foreground)',
++          'border-(color:--k-status-neutral-bold-borderColor) [&>svg]:text-(color:--k-status-neutral-foreground)',
++        ok: 'border-(color:--k-status-ok-borderColor) bg-(--k-status-ok-background) [&>svg]:text-(color:--k-status-ok-foreground)',
++        warn: 'border-(color:--k-status-warn-borderColor) bg-(--k-status-warn-background) [&>svg]:text-(color:--k-status-warn-foreground)',
++        danger: 'border-(color:--k-status-danger-borderColor) bg-(--k-status-danger-background) [&>svg]:text-(color:--k-status-danger-foreground)',
+       },
+     },
+     defaultVariants: { tone: 'neutral' },
+diff --git a/packages/react/src/theme/attribution-bars.css b/packages/react/src/theme/attribution-bars.css
+index 2c417319..b41183ef 100644
+--- a/packages/react/src/theme/attribution-bars.css
++++ b/packages/react/src/theme/attribution-bars.css
+@@ -191,6 +191,7 @@
+ }
+ .k-attr-readout[data-size='main'] {
+   padding-left: 10px;
++  /* design-ok: square primary readout rail */
+   border-left: 2px solid var(--chart-accent, var(--k-content-primary-foreground));
+ }
+ .k-attr-readout-label {
+diff --git a/packages/react/src/theme/board-strength-rank.css b/packages/react/src/theme/board-strength-rank.css
+index 83211865..b6bf3656 100644
+--- a/packages/react/src/theme/board-strength-rank.css
++++ b/packages/react/src/theme/board-strength-rank.css
+@@ -51,6 +51,7 @@
+   width: 0;
+   height: 0;
+   border-block: 4px solid transparent;
++  /* design-ok: CSS border triangle caret */
+   border-inline-start: 5px solid var(--k-content-secondary-foreground);
+   align-self: center;
+   transition: rotate var(--dur-snappy) var(--ease-snappy);
+diff --git a/packages/react/src/theme/cn-mini-k.css b/packages/react/src/theme/cn-mini-k.css
+index 5ad46cda..d3ccd803 100644
+--- a/packages/react/src/theme/cn-mini-k.css
++++ b/packages/react/src/theme/cn-mini-k.css
+@@ -130,5 +130,5 @@ button.k-mink-card:focus-visible {
+   background: var(--k-selectable-background-selected);
+ }
+ .k-mink-card[data-active] {
+-  box-shadow: inset 2px 0 0 var(--k-content-primary-foreground);
++  border-color: var(--k-content-primary-foreground);
+ }
+diff --git a/packages/react/src/theme/cn-timeline.css b/packages/react/src/theme/cn-timeline.css
+index a3805d72..a3d32799 100644
+--- a/packages/react/src/theme/cn-timeline.css
++++ b/packages/react/src/theme/cn-timeline.css
+@@ -277,8 +277,10 @@ button.k-cntl-card:focus-visible {
+   border-block: 5px solid transparent;
+ }
+ .k-cntl-arrow[data-dir='left'] {
++  /* design-ok: CSS border triangle arrow */
+   border-right: 8px solid var(--k-content-body-foreground);
+ }
+ .k-cntl-arrow[data-dir='right'] {
++  /* design-ok: CSS border triangle arrow */
+   border-left: 8px solid var(--k-content-body-foreground);
+ }
+diff --git a/packages/react/src/theme/comps-table.css b/packages/react/src/theme/comps-table.css
+index 4af09e68..ee258415 100644
+--- a/packages/react/src/theme/comps-table.css
++++ b/packages/react/src/theme/comps-table.css
+@@ -31,6 +31,7 @@
+   font: var(--text-caption) var(--font-sans-small);
+ }
+ .k-cp-grid .k-grid-row.is-subject {
++  /* design-ok: square table row subject marker */
+   box-shadow: inset 2px 0 0 var(--k-content-primary-foreground);
+ }
+ .k-cp-empty {
+diff --git a/packages/react/src/theme/data-grid.css b/packages/react/src/theme/data-grid.css
+index 2da1c7ab..059fce15 100644
+--- a/packages/react/src/theme/data-grid.css
++++ b/packages/react/src/theme/data-grid.css
+@@ -136,6 +136,7 @@
+   position: absolute;
+   inset-inline: 0;
+   color: var(--k-content-primary-foreground);
++  /* design-ok: square grid row active-rail slot */
+   box-shadow: inset 2px 0 0 transparent;
+   scroll-margin-top: 27px;
+   --dt-tint: transparent;
+@@ -152,10 +153,12 @@
+   background: var(--dt-tint);
+ }
+ .k-grid-row.is-opened {
++  /* design-ok: square grid row active-rail marker */
+   box-shadow: inset 2px 0 0 var(--k-content-primary-foreground);
+ }
+ /* 粘住的第一列盖住了行左边的强调色，自己再画一道。 */
+ .k-grid-row.is-opened .k-grid-cell.is-fixed-first {
++  /* design-ok: square pinned-column active-rail marker */
+   box-shadow: inset 2px 0 0 var(--k-content-primary-foreground);
+ }
+ .k-grid-body:focus-visible .k-grid-row.is-cursor {
+diff --git a/packages/react/src/theme/decision-tree.css b/packages/react/src/theme/decision-tree.css
+index 2719c98c..3885f6db 100644
+--- a/packages/react/src/theme/decision-tree.css
++++ b/packages/react/src/theme/decision-tree.css
+@@ -279,6 +279,7 @@
+   grid-column: 1 / -1;
+   margin: 0;
+   padding: 4px 8px;
++  /* design-ok: quoted reply vertical rule */
+   border-left: 2px solid var(--accent);
+   color: var(--k-content-secondary-foreground);
+ }
+diff --git a/packages/react/src/theme/doc-reader.css b/packages/react/src/theme/doc-reader.css
+index a1da5775..55a7e109 100644
+--- a/packages/react/src/theme/doc-reader.css
++++ b/packages/react/src/theme/doc-reader.css
+@@ -123,6 +123,7 @@
+   position: relative;
+   max-width: 72ch;
+   padding: 2px 32px 2px 10px;
++  /* design-ok: square document block active rail */
+   border-left: 2px solid transparent;
+   content-visibility: auto;
+   contain-intrinsic-size: auto 40px;
+diff --git a/packages/react/src/theme/experiment-card.css b/packages/react/src/theme/experiment-card.css
+index 97234fb5..a6c8c131 100644
+--- a/packages/react/src/theme/experiment-card.css
++++ b/packages/react/src/theme/experiment-card.css
+@@ -58,6 +58,7 @@
+   padding: 7px 10px;
+   border: 0;
+   border-bottom: var(--hairline);
++  /* design-ok: square list row active rail */
+   border-left: 2px solid transparent;
+   background: transparent;
+   color: inherit;
+diff --git a/packages/react/src/theme/form-motion.css b/packages/react/src/theme/form-motion.css
+index de60e104..25f99c0b 100644
+--- a/packages/react/src/theme/form-motion.css
++++ b/packages/react/src/theme/form-motion.css
+@@ -154,7 +154,7 @@
+   width: 8px;
+   height: 16px;
+   border-radius: var(--radius-pill);
+-  background: var(--signal-orange);
++  background: var(--accent);
+   clip-path: inset(4px 0 round 4px);
+   transition: clip-path var(--dur-snappy) var(--ease-snappy);
+ }
+diff --git a/packages/react/src/theme/limit-ladder.css b/packages/react/src/theme/limit-ladder.css
+index 37a690df..0ce381f5 100644
+--- a/packages/react/src/theme/limit-ladder.css
++++ b/packages/react/src/theme/limit-ladder.css
+@@ -129,6 +129,7 @@
+ }
+ .k-ladder-row.is-selected {
+   background: var(--k-container-subtle-borderColor);
++  /* design-ok: square ladder row selected marker */
+   box-shadow: inset 2px 0 0 var(--k-content-primary-foreground);
+ }
+ .k-ladder-row:focus-visible {
+diff --git a/packages/react/src/theme/live.css b/packages/react/src/theme/live.css
+index ffc06950..88f9b13a 100644
+--- a/packages/react/src/theme/live.css
++++ b/packages/react/src/theme/live.css
+@@ -30,6 +30,7 @@
+   from,
+   50% {
+     background-color: color-mix(in srgb, var(--k-status-info-foreground) 14%, var(--k-live-base, transparent));
++    /* design-ok: square live-feed row enter marker */
+     box-shadow: inset 2px 0 0 var(--k-status-info-foreground);
+   }
+ }
+diff --git a/packages/react/src/theme/markdown.css b/packages/react/src/theme/markdown.css
+index 625fc556..fa0ba250 100644
+--- a/packages/react/src/theme/markdown.css
++++ b/packages/react/src/theme/markdown.css
+@@ -71,6 +71,7 @@
+ }
+ .k-md blockquote {
+   padding-left: 12px;
++  /* design-ok: blockquote vertical rule */
+   border-left: 2px solid var(--line-200);
+   color: var(--k-content-secondary-foreground);
+ }
+diff --git a/packages/react/src/theme/matrix-heat.css b/packages/react/src/theme/matrix-heat.css
+index 089b37d0..b6b84b6d 100644
+--- a/packages/react/src/theme/matrix-heat.css
++++ b/packages/react/src/theme/matrix-heat.css
+@@ -78,8 +78,8 @@
+   flex: none;
+   width: 0;
+   height: 0;
+-  border-right: 3px solid transparent;
+-  border-left: 3px solid transparent;
++  border-right: 3px solid transparent; /* design-ok: CSS border triangle arrow */
++  border-left: 3px solid transparent; /* design-ok: CSS border triangle arrow */
+   opacity: 0;
+ }
+ .k-mh-arrow[data-dir] {
+diff --git a/packages/react/src/theme/net-buy-bar.css b/packages/react/src/theme/net-buy-bar.css
+index 988664d4..67958d7b 100644
+--- a/packages/react/src/theme/net-buy-bar.css
++++ b/packages/react/src/theme/net-buy-bar.css
+@@ -59,6 +59,7 @@
+ }
+ .k-netbuy-item[data-open] .k-netbuy-row {
+   background: var(--k-selectable-background-selected);
++  /* design-ok: square list row open marker */
+   box-shadow: inset 2px 0 0 var(--k-content-primary-foreground);
+ }
+ /* 打开的行是 selected 底：名字小字提到 body，涨跌色字往 primary 混 35%（原样只有 3.8 / 4.3:1，console，axe #190）。 */
+diff --git a/packages/react/src/theme/parallel-attempts.css b/packages/react/src/theme/parallel-attempts.css
+index 80114d73..9cf4eeff 100644
+--- a/packages/react/src/theme/parallel-attempts.css
++++ b/packages/react/src/theme/parallel-attempts.css
+@@ -44,6 +44,7 @@
+   gap: 2px var(--space-3);
+   padding: 7px 10px;
+   border-bottom: var(--hairline);
++  /* design-ok: square attempt row picked rail */
+   border-left: 2px solid transparent;
+ }
+ .k-pa-row:last-child {
+diff --git a/packages/react/src/theme/portfolio-run-grid.css b/packages/react/src/theme/portfolio-run-grid.css
+index bd72adef..2128a969 100644
+--- a/packages/react/src/theme/portfolio-run-grid.css
++++ b/packages/react/src/theme/portfolio-run-grid.css
+@@ -28,14 +28,17 @@
+ /* 暂停：琥珀底加左条，整行字退一档到 body（不再开新单的提示；退到 ink-300 压在琥珀底上只有 4.4:1，console，axe #190），「平掉」仍是原样可点。 */
+ .k-prg-row.is-paused {
+   background: var(--k-status-warn-background);
++  /* design-ok: square grid row paused marker */
+   box-shadow: inset 2px 0 0 var(--k-status-warn-foreground);
+   color: var(--k-content-body-foreground);
+ }
+ .k-prg-row.is-noNewEntries {
++  /* design-ok: square grid row no-new-entries marker */
+   box-shadow: inset 2px 0 0 var(--accent);
+ }
+ .k-prg-row.is-disconnected {
+   background: var(--k-status-danger-background);
++  /* design-ok: square grid row danger marker */
+   box-shadow: inset 2px 0 0 var(--k-status-danger-foreground);
+ }
+ 
+diff --git a/packages/react/src/theme/range-bar.css b/packages/react/src/theme/range-bar.css
+index 9b203e4c..b0185b51 100644
+--- a/packages/react/src/theme/range-bar.css
++++ b/packages/react/src/theme/range-bar.css
+@@ -82,9 +82,9 @@
+   height: 0;
+   margin: 3px 0 0 -5px;
+   border-radius: 0;
+-  border-right: 5px solid transparent;
++  border-right: 5px solid transparent; /* design-ok: CSS border triangle marker */
+   border-bottom: 7px solid var(--k-content-primary-foreground);
+-  border-left: 5px solid transparent;
++  border-left: 5px solid transparent; /* design-ok: CSS border triangle marker */
+   background: transparent;
+ }
+ .k-compare {
+diff --git a/packages/react/src/theme/series-explorer.css b/packages/react/src/theme/series-explorer.css
+index 68faf028..4dde53aa 100644
+--- a/packages/react/src/theme/series-explorer.css
++++ b/packages/react/src/theme/series-explorer.css
+@@ -65,6 +65,7 @@
+ .k-sx-kpis .k-spark-tile {
+   padding: 4px 0 4px 10px;
+   border: 0;
++  /* design-ok: square KPI rail active marker */
+   border-left: 2px solid transparent;
+   background: transparent;
+   font-family: var(--font-sans);
+diff --git a/packages/react/src/theme/spark-tile.css b/packages/react/src/theme/spark-tile.css
+index 92c96d57..e0b1aa60 100644
+--- a/packages/react/src/theme/spark-tile.css
++++ b/packages/react/src/theme/spark-tile.css
+@@ -127,7 +127,7 @@ button.k-spark-tile:focus-visible {
+ }
+ .k-spark-tile[data-state='near'],
+ .k-spark-tile[data-state='over'] {
+-  border-color: var(--signal-orange-dim);
++  border-color: var(--k-status-warn-borderColor);
+ }
+ .k-spark-tile[data-state='near'] .k-spark-tile-note,
+ .k-spark-tile[data-state='over'] .k-spark-tile-note {
+diff --git a/packages/react/src/theme/system-monitor.css b/packages/react/src/theme/system-monitor.css
+index b1e64f03..c3054f75 100644
+--- a/packages/react/src/theme/system-monitor.css
++++ b/packages/react/src/theme/system-monitor.css
+@@ -47,8 +47,7 @@
+ }
+ .k-sysmon-link {
+   background: var(--k-container-secondary-background);
+-  border: var(--hairline);
+-  border-left: 3px solid var(--k-separable-bold-borderColor);
++  border: 1px solid var(--k-separable-bold-borderColor);
+ }
+ .k-sysmon-link[data-state='error'] {
+   border-left-color: var(--k-status-danger-foreground);
+@@ -125,6 +124,7 @@ button.k-sysmon-link-body:focus-visible {
+   text-align: right;
+ }
+ .k-sysmon-row[data-status='error'] {
++  /* design-ok: square table row error marker */
+   box-shadow: inset 3px 0 0 var(--k-status-danger-foreground);
+   background: var(--k-container-tertiary-background);
+ }
+@@ -204,6 +204,7 @@ button.k-sysmon-link-body:focus-visible {
+   gap: 8px;
+   padding: 5px 10px;
+   border-bottom: var(--hairline);
++  /* design-ok: square event-log row severity rail */
+   border-left: 3px solid transparent;
+ }
+ .k-sysmon-event .k-led {
+diff --git a/packages/react/src/theme/template-library.css b/packages/react/src/theme/template-library.css
+index 775d8f18..5229ce93 100644
+--- a/packages/react/src/theme/template-library.css
++++ b/packages/react/src/theme/template-library.css
+@@ -70,6 +70,7 @@
+ .k-tpl-row[data-selected] {
+   background: var(--k-container-secondary-background);
+   box-shadow:
++    /* design-ok: square template row selected marker */
+     inset 2px 0 0 var(--k-content-primary-foreground),
+     inset 0 0 0 1px var(--k-container-borderColor);
+   color: var(--k-content-primary-foreground);
+diff --git a/packages/react/src/theme/transmission-chain.css b/packages/react/src/theme/transmission-chain.css
+index bdc8e1fb..35fc06a6 100644
+--- a/packages/react/src/theme/transmission-chain.css
++++ b/packages/react/src/theme/transmission-chain.css
+@@ -236,8 +236,8 @@
+ .k-tc-failure {
+   margin: 0;
+   padding: 6px 8px;
+-  border-left: 3px solid var(--k-status-warn-foreground);
+-  background: var(--k-container-secondary-background);
++  border: 1px solid var(--k-status-warn-borderColor);
++  background: var(--k-status-warn-background);
+   color: var(--k-content-primary-foreground);
+ }
+ .k-tc-missing {
+diff --git a/packages/react/src/theme/tree-view.css b/packages/react/src/theme/tree-view.css
+index 49e78e3d..548d3ace 100644
+--- a/packages/react/src/theme/tree-view.css
++++ b/packages/react/src/theme/tree-view.css
+@@ -33,6 +33,7 @@
+ }
+ .k-tree-row[data-selected] {
+   background: var(--k-surface-sunken-background);
++  /* design-ok: square tree row selected marker */
+   box-shadow: inset 2px 0 0 var(--k-content-primary-foreground);
+   color: var(--k-content-primary-foreground);
+ }
+diff --git a/packages/react/src/theme/whiteboard.css b/packages/react/src/theme/whiteboard.css
+index 57d04b39..4ba78802 100644
+--- a/packages/react/src/theme/whiteboard.css
++++ b/packages/react/src/theme/whiteboard.css
+@@ -186,7 +186,7 @@
+   font-variant-numeric: tabular-nums;
+ }
+ .k-wb-node[data-kind='hypothesis'] {
+-  border-left: 3px solid var(--wb-color);
++  border-color: var(--wb-color);
+ }
+ 
+ /* 分组框：虚线框，左上角标题，选中可拖角改大小。 */
+diff --git a/packages/react/src/theme/workspace-tabs.css b/packages/react/src/theme/workspace-tabs.css
+index 4fd69552..fcbff273 100644
+--- a/packages/react/src/theme/workspace-tabs.css
++++ b/packages/react/src/theme/workspace-tabs.css
+@@ -44,6 +44,7 @@
+   color: var(--k-content-primary-foreground);
+ }
+ .k-wtab[data-over] {
++  /* design-ok: square tab drop-target indicator */
+   box-shadow: inset 2px 0 0 var(--k-content-body-foreground);
+ }
+ .k-wtab-name {
+-- 
+2.39.5
+

@@ -1,0 +1,224 @@
+From e64c45a1900a3c7c166725911083e09245080ddb Mon Sep 17 00:00:00 2001
+From: KatanaUI Refactor Bot <refactor@xartlab.local>
+Date: Mon, 28 Dec 2026 04:23:18 +0000
+Subject: [PATCH 16/17] fix(design,arch): close Design Pipeline hard-gate gaps
+ and add Tern app-name boundary guard (#528)
+
+---
+ packages/react/NOTICE                          |  4 ++--
+ packages/react/scripts/arch-baseline.json      |  3 ++-
+ packages/react/scripts/arch-ratchet.d.mts      |  1 +
+ packages/react/scripts/arch-ratchet.mjs        | 14 ++++++++++++--
+ packages/react/scripts/arch-ratchet.test.ts    | 18 ++++++++++++++++++
+ packages/react/src/theme/floating-window.css   |  2 +-
+ packages/react/src/theme/meter.css             |  4 ++--
+ .../react/src/theme/period-returns-table.css   |  4 ++--
+ packages/react/src/theme/side-nav.css          |  2 +-
+ packages/react/src/theme/symbol-note.css       |  2 +-
+ packages/react/src/theme/watchlist.css         |  1 +
+ 11 files changed, 43 insertions(+), 12 deletions(-)
+
+diff --git a/packages/react/NOTICE b/packages/react/NOTICE
+index 6002c010..9e7a2e6c 100644
+--- a/packages/react/NOTICE
++++ b/packages/react/NOTICE
+@@ -184,10 +184,10 @@ This package is licensed under the MIT License (see LICENSE).
+ 21. KATANAview #2995（竞价评分，KATANAview #2762）里先放在应用的两件：`src/analysis/adapters/AuctionTierMark.tsx`、`src/analysis/adapters/AuctionRuleTip.tsx` 与 `src/styles/auction-score.css` 的 `.kc-as-mark*`、`.kc-as-tip*`
+    作者是同一个项目，按 KatanaUI #537 以 MIT 收进本包：`src/katana/tier-mark.tsx`（TierMark）、`src/patterns/rule-tip.tsx`（RuleTip），收进来时改写成不认应用的通用件（档位映射、档位色与文案由调用方传，颜色读 characteristics）。
+    TierMark and RuleTip come from KATANAview #2995 by the same authors, relicensed to MIT for this package (#537).
+-21. KATANAview #2980（复盘四段条，KATANAview #2977）里先放在应用的时段条：`src/ui/PeriodStrip.tsx` 与 `src/styles/recap-periods.css` 的 `.kc-period-*`、`.kc-rp-fact*`
++22. KATANAview #2980（复盘四段条，KATANAview #2977）里先放在应用的时段条：`src/ui/PeriodStrip.tsx` 与 `src/styles/recap-periods.css` 的 `.kc-period-*`、`.kc-rp-fact*`
+    作者是同一个项目，按 KatanaUI #534 以 MIT 收进本包：`src/quotes/period-strip.tsx`（PeriodStrip）、`src/quotes/fact-list.tsx`（FactList），收进来时改写成不认应用的通用件（数据与文案由调用方传，颜色读 characteristics）。
+    PeriodStrip and FactList come from KATANAview #2980 by the same authors, relicensed to MIT for this package (#534).
+-21. KATANAview #2986（个股预览，KATANAview #2985）的 `src/ui/PreviewIntraday.tsx`、`src/ui/PreviewCandles.tsx`、`src/ui/use-box-width.ts` 与 `src/styles/stock-preview.css` 的 `.kc-pv-*`（读提交 5bc045a3），
++23. KATANAview #2986（个股预览，KATANAview #2985）的 `src/ui/PreviewIntraday.tsx`、`src/ui/PreviewCandles.tsx`、`src/ui/use-box-width.ts` 与 `src/styles/stock-preview.css` 的 `.kc-pv-*`（读提交 5bc045a3），
+    以及 #2981（自选小图，KATANAview #2978）的 `packages/market/src/cn-minichart.ts`、`src/panels/watchlist/minichart-shape.ts`、`MiniIntraday.tsx`、`MiniDaily.tsx`（读提交 9b85b72b）：
+    作者是同一个项目，按 KatanaUI #536 以 MIT 收进本包：`src/cn/intraday-chart.tsx`、`intraday-chart-model.ts`（IntradayChart）与 `src/cn/candle-chart.tsx`、`candle-chart-model.ts`（CandleChart），
+    收进来时合成两个件两档（default 与 compact），改写成不认应用的通用件（数据与文案由调用方传，横轴复用本包 cn/session，颜色读语义 token）。宽度量法用本包已有的 `useElementWidth`，没有搬 `use-box-width.ts`。
+diff --git a/packages/react/scripts/arch-baseline.json b/packages/react/scripts/arch-baseline.json
+index 993af3eb..1e96097f 100644
+--- a/packages/react/scripts/arch-baseline.json
++++ b/packages/react/scripts/arch-baseline.json
+@@ -351,5 +351,6 @@
+     "src/blocks/panel-tabs/panel-tabs.tsx ~ src/blocks/workspace-tabs/workspace-tabs.tsx": 1,
+     "src/quant/connected-scatter.tsx ~ src/quant/param-scatter.tsx": 1,
+     "src/quant/ridgeline.tsx ~ src/quant/slope-chart.tsx": 1
+-  }
++  },
++  "boundary": {}
+ }
+diff --git a/packages/react/scripts/arch-ratchet.d.mts b/packages/react/scripts/arch-ratchet.d.mts
+index 4459878c..25da529d 100644
+--- a/packages/react/scripts/arch-ratchet.d.mts
++++ b/packages/react/scripts/arch-ratchet.d.mts
+@@ -2,6 +2,7 @@
+ export declare const KINDS: readonly string[]
+ export declare function layerOf(rel: string): number
+ export declare function layerViolations(file: string, text: string): number
++export declare function appBoundaryViolations(file: string, text: string): number
+ export declare function isAppearanceBool(prop: { name: string; type: string }): boolean
+ export declare function shingles(text: string): Set<string> | null
+ export declare function jaccard(a: Set<string>, b: Set<string>): number
+diff --git a/packages/react/scripts/arch-ratchet.mjs b/packages/react/scripts/arch-ratchet.mjs
+index ddb4ba9f..c7e89b47 100644
+--- a/packages/react/scripts/arch-ratchet.mjs
++++ b/packages/react/scripts/arch-ratchet.mjs
+@@ -18,7 +18,7 @@ import { fileURLToPath } from 'node:url'
+ 
+ const ROOT = fileURLToPath(new URL('../', import.meta.url))
+ export const BASELINE_PATH = join(ROOT, 'scripts/arch-baseline.json')
+-export const KINDS = ['layer', 'props', 'bool', 'similar']
++export const KINDS = ['layer', 'props', 'bool', 'similar', 'boundary']
+ 
+ export const LAYERS = {
+   lib: 0,
+@@ -136,6 +136,14 @@ export function layerViolations(file, text) {
+   return n
+ }
+ 
++/** 消费方应用名边界（#528，取法 Tern `just boundary`）：非注释代码/字符串中禁止出现具体应用名（如 KATANAview / kview）。 */
++const APP_NAME_RE = /\b(?:KATANAview|KatanaView|katanaview|kview)\b/g
++export function appBoundaryViolations(_file, text) {
++  const noBlock = text.replace(/\/\*[\s\S]*?\*\//g, '')
++  const stripped = noBlock.replace(/(^|[^:"'`\\])\/\/[^\n]*/g, '$1')
++  return [...stripped.matchAll(APP_NAME_RE)].length
++}
++
+ export function isAppearanceBool(prop) {
+   const parts = prop.type
+     .split('|')
+@@ -190,7 +198,7 @@ export const archRatchetNeeded = (changed) =>
+ 
+ /** exports 不传就读已提交的 props.generated.json；fast 传现算的（--fresh-props），免得属性表过期时 props / bool 漏查。 */
+ export function scan({ exports } = {}) {
+-  const out = { layer: {}, props: {}, bool: {}, similar: {} }
++  const out = { layer: {}, props: {}, bool: {}, similar: {}, boundary: {} }
+   const files = walk(join(ROOT, 'src'))
+   /** @type {{ file: string, set: Set<string> }[]} */
+   const prints = []
+@@ -199,6 +207,8 @@ export function scan({ exports } = {}) {
+     const text = readFileSync(path, 'utf8')
+     const v = layerViolations(f, text)
+     if (v) out.layer[f] = v
++    const b = appBoundaryViolations(f, text)
++    if (b) out.boundary[f] = b
+     if (f.endsWith('.tsx') && !EXEMPT.some((d) => f.startsWith(d))) {
+       const s = shingles(text)
+       if (s) prints.push({ file: f, set: s })
+diff --git a/packages/react/scripts/arch-ratchet.test.ts b/packages/react/scripts/arch-ratchet.test.ts
+index 87b7e57b..1c20e73e 100644
+--- a/packages/react/scripts/arch-ratchet.test.ts
++++ b/packages/react/scripts/arch-ratchet.test.ts
+@@ -2,6 +2,7 @@
+ // 架构棘轮（#461 M2）：分层、props 个数、布尔管外观、相似件，逐项只许比 arch-baseline.json 少。规则见 scripts/arch-ratchet.mjs 文件头。
+ import { describe, expect, it } from 'vite-plus/test'
+ import {
++  appBoundaryViolations,
+   archRatchetNeeded,
+   compare,
+   isAppearanceBool,
+@@ -135,3 +136,20 @@ describe('接进快速模式（#466 Codex 审查）', () => {
+     expect(now.bool).toEqual({ ZzFresh: 1 })
+   })
+ })
++
++describe('应用名边界（#528，取法 Tern just boundary）', () => {
++  it('注释里的出处说明不算违规；运行时代码与字符串字面量中出现消费方应用名报错', () => {
++    const commentOnly = [
++      '// 搬自 KATANAview #1908',
++      '/* kview legacy note */',
++      'export const label = "KatanaUI"',
++    ].join('\n')
++    expect(appBoundaryViolations('src/katana/foo.tsx', commentOnly)).toBe(0)
++
++    const leaked = [
++      'export const appTitle = "KATANAview Terminal"',
++      'export const key = "kview-state"',
++    ].join('\n')
++    expect(appBoundaryViolations('src/katana/foo.tsx', leaked)).toBe(2)
++  })
++})
+diff --git a/packages/react/src/theme/floating-window.css b/packages/react/src/theme/floating-window.css
+index ae35367f..d73ae2f5 100644
+--- a/packages/react/src/theme/floating-window.css
++++ b/packages/react/src/theme/floating-window.css
+@@ -9,7 +9,7 @@
+   inset: auto 16px 16px auto;
+   display: flex;
+   max-width: calc(100vw - 16px);
+-  max-height: calc(100vh - 16px);
++  max-height: calc(100dvh - 16px);
+   margin: 0;
+   padding: 0;
+   flex-direction: column;
+diff --git a/packages/react/src/theme/meter.css b/packages/react/src/theme/meter.css
+index cca49a6d..10e8fe78 100644
+--- a/packages/react/src/theme/meter.css
++++ b/packages/react/src/theme/meter.css
+@@ -134,8 +134,8 @@
+   display: flex;
+   justify-content: space-between;
+   color: var(--k-content-secondary-foreground);
+-  font-size: 8px;
+-  line-height: 10px;
++  font-size: 10px;
++  line-height: 12px;
+ }
+ /* 同步率条 */
+ .k-meter-sync-row {
+diff --git a/packages/react/src/theme/period-returns-table.css b/packages/react/src/theme/period-returns-table.css
+index 80664af2..2e21e51d 100644
+--- a/packages/react/src/theme/period-returns-table.css
++++ b/packages/react/src/theme/period-returns-table.css
+@@ -107,8 +107,8 @@
+   padding: 0;
+ }
+ .k-pr-scroll[data-compact] .k-pr-table thead th {
+-  padding: 3px 0;
+-  font-size: 9px;
++  padding: 4px 0;
++  font-size: 10px;
+   overflow: hidden;
+ }
+ .k-pr-sr {
+diff --git a/packages/react/src/theme/side-nav.css b/packages/react/src/theme/side-nav.css
+index 8b5022e2..41321ddb 100644
+--- a/packages/react/src/theme/side-nav.css
++++ b/packages/react/src/theme/side-nav.css
+@@ -63,7 +63,7 @@
+   scrollbar-width: thin;
+   scrollbar-color: transparent transparent;
+   /* 底部淡出，跟参照一样提示还能往下滚。 */
+-  mask-image: linear-gradient(to bottom, #000 calc(100% - 48px), transparent); /* design-ok: CSS alpha mask channel, not a painted color */
++  mask-image: linear-gradient(to bottom, currentColor calc(100% - 48px), transparent);
+ }
+ .k-sidenav-scroll:hover {
+   scrollbar-color: var(--k-separable-primary-borderColor) transparent;
+diff --git a/packages/react/src/theme/symbol-note.css b/packages/react/src/theme/symbol-note.css
+index 84a03ce2..856529a2 100644
+--- a/packages/react/src/theme/symbol-note.css
++++ b/packages/react/src/theme/symbol-note.css
+@@ -52,7 +52,7 @@
+   box-sizing: border-box;
+   width: 280px;
+   max-width: calc(100vw - 16px);
+-  max-height: min(320px, calc(100vh - 16px));
++  max-height: min(320px, calc(100dvh - 16px));
+   overflow: auto;
+   padding: var(--space-3);
+   color: var(--k-content-body-foreground);
+diff --git a/packages/react/src/theme/watchlist.css b/packages/react/src/theme/watchlist.css
+index c0fecb53..209a685a 100644
+--- a/packages/react/src/theme/watchlist.css
++++ b/packages/react/src/theme/watchlist.css
+@@ -39,6 +39,7 @@
+   width: 10px;
+   margin-left: 2px;
+   /* 排序三角 8px：比最小的字号 token（10px）还小，是图形不是字，留着。 */
++  /* design-lint-disable-next-line lint.off-scale -- 8px sort caret glyph, not readable text */
+   font-size: 8px;
+ }
+ .k-watch tbody tr {
+-- 
+2.39.5
+

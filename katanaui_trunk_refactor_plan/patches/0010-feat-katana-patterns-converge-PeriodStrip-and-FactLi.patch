@@ -1,0 +1,2278 @@
+From 0b5dbf6f39500fc0573dfe9ffd39b515265b8a90 Mon Sep 17 00:00:00 2001
+From: KatanaUI Refactor Bot <refactor@xartlab.local>
+Date: Sun, 27 Dec 2026 20:24:21 +0000
+Subject: [PATCH 10/15] feat(katana,patterns): converge PeriodStrip and
+ FactList (#539)
+
+---
+ .../skills/verify-katanaui/features/README.md |   1 +
+ .../verify-katanaui/features/period-strip.md  |  32 ++
+ packages/react/NOTICE                         |   3 +
+ packages/react/api/_shared/symbol-note.d.ts   |  94 ++++-
+ packages/react/api/quotes.d.ts                |   4 +-
+ .../react/browser/quotes.browser.test.tsx     |  67 ++++
+ .../components/FactList/README.md             |  60 +++
+ .../components/FactList/preview.html          |  10 +
+ .../components/PeriodStrip/README.md          | 122 ++++++
+ .../components/PeriodStrip/preview.html       |  10 +
+ .../react/design-system/components/bundle.css | 198 ++++++++++
+ packages/react/gallery/demos.tsx              |   4 +
+ packages/react/gallery/guidance/quotes.ts     |  29 ++
+ packages/react/gallery/pages/period-strip.tsx | 347 ++++++++++++++++++
+ packages/react/gallery/props.generated.json   | 259 +++++++++++++
+ packages/react/gallery/registry.ts            |  58 +++
+ .../react/gallery/usage/FactListUsage.tsx     |  17 +
+ .../react/gallery/usage/PeriodStripUsage.tsx  |  62 ++++
+ packages/react/registry.json                  |  45 +++
+ packages/react/src/index.ts                   |   8 +
+ packages/react/src/quotes/fact-list.test.tsx  |  32 ++
+ packages/react/src/quotes/fact-list.tsx       |  53 +++
+ packages/react/src/quotes/index.ts            |   3 +
+ .../react/src/quotes/period-strip.test.tsx    |  77 ++++
+ packages/react/src/quotes/period-strip.tsx    | 149 ++++++++
+ packages/react/src/theme/fact-list.css        |  56 +++
+ packages/react/src/theme/period-strip.css     | 126 +++++++
+ packages/react/src/ui.css                     |   3 +
+ 28 files changed, 1926 insertions(+), 3 deletions(-)
+ create mode 100644 .claude/skills/verify-katanaui/features/period-strip.md
+ create mode 100644 packages/react/design-system/components/FactList/README.md
+ create mode 100644 packages/react/design-system/components/FactList/preview.html
+ create mode 100644 packages/react/design-system/components/PeriodStrip/README.md
+ create mode 100644 packages/react/design-system/components/PeriodStrip/preview.html
+ create mode 100644 packages/react/gallery/pages/period-strip.tsx
+ create mode 100644 packages/react/gallery/usage/FactListUsage.tsx
+ create mode 100644 packages/react/gallery/usage/PeriodStripUsage.tsx
+ create mode 100644 packages/react/src/quotes/fact-list.test.tsx
+ create mode 100644 packages/react/src/quotes/fact-list.tsx
+ create mode 100644 packages/react/src/quotes/period-strip.test.tsx
+ create mode 100644 packages/react/src/quotes/period-strip.tsx
+ create mode 100644 packages/react/src/theme/fact-list.css
+ create mode 100644 packages/react/src/theme/period-strip.css
+
+diff --git a/.claude/skills/verify-katanaui/features/README.md b/.claude/skills/verify-katanaui/features/README.md
+index f026ea76..da346573 100644
+--- a/.claude/skills/verify-katanaui/features/README.md
++++ b/.claude/skills/verify-katanaui/features/README.md
+@@ -83,6 +83,7 @@
+ | [SentimentCycle 情绪周期（fill 撑满格子）](sentiment-cycle.md) | 还没有流程（手走）；断言在 `e2e/cn-pack.spec.ts` | 传 fill 撑满定高父容器、走势区高与 viewBox 一致、数据晚到后高度与阈值文字正确、分项小线图铺满一行、不传 fill 照旧 |
+ | [FreshnessBadge 新鲜度徽标与 SequenceNav 序列导航](freshness.md) | 还没有流程（手走） | 五种状态、悬停与聚焦出详情卡、点击与 Enter 重取、每秒走格；序列前后切、到头 aria-disabled 不循环、最坏情况 |
+ | [TierMark 分档信号条与 RuleTip 规则提示卡](tier-rule.md) | 还没有流程（手走） | 0–4 档与不分档虚线、按档给色、12 档与越界；悬停与 Tab 出规则卡、长原文折行、缺的行不画、Esc 收起、靠边换边 |
++| [PeriodStrip 时段条与 FactList 事实表](period-strip.md) | 还没有流程（手走） | 点一格展开再点收起、没读数的格不展开、键盘 Tab 与 Enter、缺分钟断线、compact 并排、480 / 360 窄格、两套涨跌色、最坏情况；事实表的涨跌色与时刻 |
+ | [投研三件：财务报表表、同业对比表、估值带](research-fundamentals.md) | 还没有流程（手走） | 折叠科目、原值 / 同比 / 环比、更正标记；指标组页签、本公司置顶；估值带扫读与表格视图 |
+ | [RatingPanel 技术评级三联](rating-panel.md) | `drive rating-panel` | 点周期与 ← / → + Enter 切周期、悬停与 Tab 聚焦出读数 |
+ | [SymbolNote 品种备注](symbol-note.md) | `drive symbol-note` | 悬停预览、点击与 Enter 钉住、编辑后保存、存空就是删除、Esc 收起与放弃草稿 |
+diff --git a/.claude/skills/verify-katanaui/features/period-strip.md b/.claude/skills/verify-katanaui/features/period-strip.md
+new file mode 100644
+index 00000000..8d376ff3
+--- /dev/null
++++ b/.claude/skills/verify-katanaui/features/period-strip.md
+@@ -0,0 +1,32 @@
++# PeriodStrip 时段条与 FactList 事实表
++
++时段条：一天切成几段，每段一格（段名、时间范围、迷你走势、读数、一个词、脚注），点一格展开、再点收起；没读数的格虚线、不能展开。搬自 KATANAview #2980（#534）。
++事实表：展开明细里「标签 + 等宽读数 + 时刻」一行一项（FactList，同一张票的第二件）。
++
++## Sub-features
++
++- `period-toggle` 「正常」一行默认展开开盘；点「上午」它变展开（aria-expanded=true、底更亮、边更亮），开盘收起；再点「上午」收起。
++- `period-muted` 「盘中」一行的下午、尾盘是虚线边、写「未到」，点了不展开；Tab 仍能停在上面，读屏名「下午，未到」。
++- `period-gap` 「盘中」的上午 values 里有 null：线在缺的地方断开，不连过去。
++- `period-keys` Tab 在格子之间走，Enter / Space 展开或收起，焦点环 2px。
++- `period-compact` 「compact」两条并排：只写读数与词，段名在表头一次。
++- `period-narrow` 330px 窄格：时间范围收起、内距收紧，读数不缩；240px 时脚注省略。
++- `period-updown` 「红涨绿跌」「绿涨红跌」两行读数与走势的颜色相反。
++- `period-worst` 超长 *ST 段名省略、-99.99%、零、只有一个点（不画线）、缺值、8 段、空列表。
++- `fact-list` 事实表每项标签、读数（涨跌色）、时刻；窄时每行一项。
++
++## How to get to it (user POV)
++
++- 文档站左侧目录「报价与行情 → PeriodStrip 时段条」，地址 `#/period-strip`；事实表 `#/fact-list`。
++
++## Driving it with kui.mjs
++
++前置：`$KUI doctor` 全 OK。还没有 `drive` 流程：`$KUI shot period-strip` 截图，交互用 Playwright：
++
++- `getByTestId('period-main')` 里 `button[aria-label^="上午"]` 点一下，`aria-expanded` 变 true，下面出「展开：上午……」一行。
++- `getByTestId('period-live')` 里第三个按钮 `aria-disabled="true"`，点了下面不出「展开」。
++- `getByTestId('period-narrow')` 里 `.k-period-range` 的计算样式 `display: none`。
++
++## Gotchas
++
++- 没读数的格用的是 aria-disabled 不是 disabled：Playwright 的 `click` 照样能点，断言要看点完状态没变。
+diff --git a/packages/react/NOTICE b/packages/react/NOTICE
+index f74e25b9..cd4d8085 100644
+--- a/packages/react/NOTICE
++++ b/packages/react/NOTICE
+@@ -175,3 +175,6 @@ This package is licensed under the MIT License (see LICENSE).
+ 21. KATANAview #2995（竞价评分，KATANAview #2762）里先放在应用的两件：`src/analysis/adapters/AuctionTierMark.tsx`、`src/analysis/adapters/AuctionRuleTip.tsx` 与 `src/styles/auction-score.css` 的 `.kc-as-mark*`、`.kc-as-tip*`
+    作者是同一个项目，按 KatanaUI #537 以 MIT 收进本包：`src/katana/tier-mark.tsx`（TierMark）、`src/patterns/rule-tip.tsx`（RuleTip），收进来时改写成不认应用的通用件（档位映射、档位色与文案由调用方传，颜色读 characteristics）。
+    TierMark and RuleTip come from KATANAview #2995 by the same authors, relicensed to MIT for this package (#537).
++21. KATANAview #2980（复盘四段条，KATANAview #2977）里先放在应用的时段条：`src/ui/PeriodStrip.tsx` 与 `src/styles/recap-periods.css` 的 `.kc-period-*`、`.kc-rp-fact*`
++   作者是同一个项目，按 KatanaUI #534 以 MIT 收进本包：`src/quotes/period-strip.tsx`（PeriodStrip）、`src/quotes/fact-list.tsx`（FactList），收进来时改写成不认应用的通用件（数据与文案由调用方传，颜色读 characteristics）。
++   PeriodStrip and FactList come from KATANAview #2980 by the same authors, relicensed to MIT for this package (#534).
+diff --git a/packages/react/api/_shared/symbol-note.d.ts b/packages/react/api/_shared/symbol-note.d.ts
+index f7cc505c..f4dae174 100644
+--- a/packages/react/api/_shared/symbol-note.d.ts
++++ b/packages/react/api/_shared/symbol-note.d.ts
+@@ -1,7 +1,7 @@
+ // 自动生成（scripts/api-report.mjs）：公开接口快照，不手改。接口变了跑 pnpm api 更新，并在 CHANGELOG 写给用户看的说明。
+ import { ChartStatusProps, GapMode } from "./series-geometry.js";
+ import "./rating-text.js";
+-import { CompactFormat } from "./index2.js";
++import { CompactFormat, Tone } from "./index2.js";
+ import { FormatPrice, QuoteRow, QuoteTone, WatchlistRow, WatchlistSort } from "./watchlist.js";
+ import { MouseEvent, ReactNode } from "react";
+ import { AssetClass } from "@katana-ui/logos";
+@@ -593,6 +593,98 @@ export type MiniChartProps = ChartStatusProps & {
+   className?: string;
+ };
+ export declare function MiniChart({ symbol, name, logoSrc, badge, price, unit, digits, formatPrice, change, values, times, domain, sessions, formatTime, baseline, interactive, look, chartHeight, live, onSelect, labels, className, gaps, loading, loadingText, emptyText, emptyDescription, error }: MiniChartProps): import("react").JSX.Element;
++/** One period of the day. */
++export type PeriodStripCell = {
++  /** Stable id; it is what value and onValueChange carry. */
++  id: string;
++  /** Period name, e.g. "Open". 段名（「开盘」）。 */
++  label: string;
++  /** Time range, e.g. "09:30–10:00"; hidden when the strip is narrower than 480px (still in description). 时间范围；条宽不到 480px 时收起。 */
++  range?: string;
++  /** Mini trend from old to new; null is a missing point and breaks the line. Fewer than two numbers draw no line. 迷你走势，从旧到新，null 是缺。 */
++  values?: readonly (number | null)[];
++  /** Baseline of the mini trend (the period's first price): above it is the up color, below it the down color. 基准（段首）。 */
++  baseline?: number | null;
++  /** The main reading, already formatted by the caller, e.g. "+0.25%". 主读数（调用方格式化好）。 */
++  value: string;
++  /** Direction of the reading; only the reading is colored. Defaults to flat. 读数的涨跌，只上在读数上。 */
++  tone?: Tone;
++  /** One word: the shape of the period, or "Not yet" / "No data". 一个词（形态，或「未到」「无数据」）。 */
++  word?: string;
++  /** Footnote, e.g. "Volume 30%"; omitted when empty. 脚注，空串不画。 */
++  foot?: string;
++  /** No reading (not reached yet, no data): the cell is dimmed, dashed and cannot be opened. 没有读数：调暗、虚线边、不能展开。 */
++  muted?: boolean;
++  /** Accessible name of the cell, a whole sentence. 读屏名（整句）。 */
++  description: string;
++};
++/** full draws every part; compact only the reading and the word (for strips stacked to compare, with period names in a header). */
++export type PeriodStripVariant = 'full' | 'compact';
++export type PeriodStripProps = {
++  /**
++   * The periods, left to right; they share the width equally.
++   * 几段，从左到右，等宽。
++   */
++  cells: readonly PeriodStripCell[];
++  /**
++   * The open cell's id (controlled); null when none is open.
++   * 展开着的那一格（受控）；null 是都没展开。
++   */
++  value?: string | null;
++  /**
++   * The open cell's id at first (uncontrolled). Defaults to null.
++   * 不受控时一开始展开哪一格，默认 null。
++   */
++  defaultValue?: string | null;
++  /**
++   * Called with the cell id when a cell is opened, or null when the open cell is clicked again.
++   * 点一格交出它的 id；再点开着的那一格交出 null。
++   */
++  onValueChange?: (value: string | null) => void;
++  /**
++   * Accessible name of the whole strip (role=group).
++   * 整条的读屏名（role=group）。
++   */
++  label: string;
++  /**
++   * full (default) draws the name, range, mini trend, reading, word and footnote; compact only the reading and the word.
++   * full（默认）画全；compact 只画读数与词（几条并排比时用，段名由调用方在表头写一次）。
++   */
++  variant?: PeriodStripVariant;
++  /** Extra class names on the root. */
++  className?: string;
++};
++/** A day cut into periods: each cell shows a name, a mini trend and a reading; click one to open its details below. */
++export declare function PeriodStrip({ cells, value, defaultValue, onValueChange, label, variant, className }: PeriodStripProps): import("react").JSX.Element;
++/** One fact: a label, a formatted reading and an optional note such as the time it happened. */
++export type FactItem = {
++  /** Stable id; defaults to the label. */
++  id?: string;
++  /** Label before the reading, e.g. "High". 标签（「最高」）。 */
++  label: string;
++  /** The reading, already formatted, e.g. "+1.25%". 读数（调用方格式化好）。 */
++  value: string;
++  /** Direction of the reading; only the reading is colored. Defaults to flat. 读数的涨跌。 */
++  tone?: Tone;
++  /** Small note after the reading, usually the time, e.g. "10:42". 读数后的小字，一般是时刻。 */
++  note?: string;
++};
++export type FactListProps = {
++  /**
++   * The facts in reading order.
++   * 几项，按阅读次序。
++   */
++  items: readonly FactItem[];
++  /**
++   * Accessible name of the list; omit when a heading next to it already names it.
++   * 读屏名；旁边已有标题时不用给。
++   */
++  label?: string;
++  /** Extra class names on the root. */
++  className?: string;
++};
++/** A compact definition list: label, monospace reading and an optional time, one fact per item. */
++export declare function FactList({ items, label, className }: FactListProps): import("react").JSX.Element;
+ export declare const TREEMAP_W = 1000;
+ export declare const TREEMAP_H = 600;
+ /** 排布的尺寸与组头高；不给就是 1000 × 600 的排布单位与 28（旧调用方不变）。传实际像素就能按真实尺寸排、按像素判断格子够不够大。 */
+diff --git a/packages/react/api/quotes.d.ts b/packages/react/api/quotes.d.ts
+index b035aeb4..7aec271f 100644
+--- a/packages/react/api/quotes.d.ts
++++ b/packages/react/api/quotes.d.ts
+@@ -1,8 +1,8 @@
+ // 自动生成（scripts/api-report.mjs）：公开接口快照，不手改。接口变了跑 pnpm api 更新，并在 CHANGELOG 写给用户看的说明。
+ import { RatingLevel, RatingText, RatingTextProps, RowAction, RowActionMenuItems, RowActions, RowActionsProps, RowContextMenu, RowContextMenuProps, SymbolMenuInput, symbolMenu } from "./_shared/rating-text.js";
+-import { CodeChip, CodeName, CompactValue, CompareBar, CompareBarProps, CompareBarSide, HEAT_LEVELS, HeatStrip, HeatStripProps, LegacyQuoteRow, MarketBrowser, MarketBrowserLabels, MarketBrowserProps, MarketCategory, MarketRow, MarketSort, MiniChart, MiniChartProps, ParsedSymbolList, PriceTag, PriceTagProps, QuoteCard, QuoteCardLabels, QuoteCardProps, QuoteGroup, QuoteStrip, QuoteStripProps, QuoteTable, QuoteTableLabels, QuoteTableProps, QuoteTableRow, RangeBar, RangeBarProps, RatingGauge, RatingGaugeProps, RatingPanel, RatingPanelGauge, RatingPanelLabels, RatingPanelProps, RatingPanelTimeframe, RatingPanelVerdict, SparkAxis, Sparkline, SparklineProps, SparklineVariant, SymbolListEntry, SymbolMark, SymbolMarkProps, SymbolNote, SymbolNoteLabels, SymbolNoteProps, TREEMAP_H, TREEMAP_W, TickerItem, TickerTape, TickerTapeLabels, TickerTapeProps, Treemap, TreemapBlock, TreemapCell, TreemapClasses, TreemapItem, TreemapLayoutOptions, TreemapProps, UnitValue, colorStep, filterMarketRows, formatSymbolList, heatLevel, heatMax, layoutTreemap, parseSymbolList, rangeShare, ratingAngle, ratingZone, sparkPoints, sparkTone, symbolMarkLetters } from "./_shared/symbol-note.js";
++import { CodeChip, CodeName, CompactValue, CompareBar, CompareBarProps, CompareBarSide, FactItem, FactList, FactListProps, HEAT_LEVELS, HeatStrip, HeatStripProps, LegacyQuoteRow, MarketBrowser, MarketBrowserLabels, MarketBrowserProps, MarketCategory, MarketRow, MarketSort, MiniChart, MiniChartProps, ParsedSymbolList, PeriodStrip, PeriodStripCell, PeriodStripProps, PeriodStripVariant, PriceTag, PriceTagProps, QuoteCard, QuoteCardLabels, QuoteCardProps, QuoteGroup, QuoteStrip, QuoteStripProps, QuoteTable, QuoteTableLabels, QuoteTableProps, QuoteTableRow, RangeBar, RangeBarProps, RatingGauge, RatingGaugeProps, RatingPanel, RatingPanelGauge, RatingPanelLabels, RatingPanelProps, RatingPanelTimeframe, RatingPanelVerdict, SparkAxis, Sparkline, SparklineProps, SparklineVariant, SymbolListEntry, SymbolMark, SymbolMarkProps, SymbolNote, SymbolNoteLabels, SymbolNoteProps, TREEMAP_H, TREEMAP_W, TickerItem, TickerTape, TickerTapeLabels, TickerTapeProps, Treemap, TreemapBlock, TreemapCell, TreemapClasses, TreemapItem, TreemapLayoutOptions, TreemapProps, UnitValue, colorStep, filterMarketRows, formatSymbolList, heatLevel, heatMax, layoutTreemap, parseSymbolList, rangeShare, ratingAngle, ratingZone, sparkPoints, sparkTone, symbolMarkLetters } from "./_shared/symbol-note.js";
+ import { FormatPrice, LegacyWatchlistRow, QuoteRow, QuoteTone, Watchlist, WatchlistLabels, WatchlistProps, WatchlistRow, WatchlistSort, WatchlistSortKey, changedTail, nextSort, plainPrice, quoteTone, rowTone, sortRows } from "./_shared/watchlist.js";
+ import { GaugeBar, GaugeBarClasses, GaugeBarProps } from "./_shared/gauge-bar.js";
+ import { ChangeText, CompanyProfile, CompanyProfileFact, CompanyProfileLabels, CompanyProfileProps, CrossRateQuote, CrossRates, CrossRatesLabels, CrossRatesProps, KeyStatItem, KeyStats, KeyStatsProps, LegacyPeerItem, MetricCard, MetricCardGrid, MetricCardGridProps, MetricCardProps, MetricChange, MetricRange, MetricStage, MetricTrendTone, PeerCards, PeerCardsLabels, PeerCardsProps, PeerItem, PerformanceItem, PerformanceStrip, PerformanceStripProps, PivotRow, PivotTable, PnlText, RatingGroup, RatingRow, RatingVerdict, SymbolInfo, SymbolInfoProps, SymbolInfoRange, SymbolInfoStatus, SymbolOverview, SymbolOverviewItem, SymbolOverviewLabels, SymbolOverviewProps, SymbolOverviewRange, TechnicalRating, TechnicalRatingLabels, TechnicalRatingProps, TechnicalRatingTimeframe, formatPerformance, metricStageIndex, metricTrendTone } from "./_shared/company-profile.js";
+ import { SparkTile, SparkTileProps, SparkTileState } from "./_shared/spark-tile.js";
+-export { ChangeText, CodeChip, CodeName, CompactValue, CompanyProfile, type CompanyProfileFact, type CompanyProfileLabels, type CompanyProfileProps, CompareBar, type CompareBarProps, type CompareBarSide, type CrossRateQuote, CrossRates, type CrossRatesLabels, type CrossRatesProps, type FormatPrice, GaugeBar, type GaugeBarClasses, type GaugeBarProps, HEAT_LEVELS, HeatStrip, type HeatStripProps, type KeyStatItem, KeyStats, type KeyStatsProps, type LegacyPeerItem, type LegacyQuoteRow, type LegacyWatchlistRow, MarketBrowser, type MarketBrowserLabels, type MarketBrowserProps, type MarketCategory, type MarketRow, type MarketSort, MetricCard, MetricCardGrid, type MetricCardGridProps, type MetricCardProps, type MetricChange, type MetricRange, type MetricStage, type MetricTrendTone, MiniChart, type MiniChartProps, type ParsedSymbolList, PeerCards, type PeerCardsLabels, type PeerCardsProps, type PeerItem, type PerformanceItem, PerformanceStrip, type PerformanceStripProps, type PivotRow, type PivotTable, PnlText, PriceTag, type PriceTagProps, QuoteCard, type QuoteCardLabels, type QuoteCardProps, type QuoteGroup, type QuoteRow, QuoteStrip, type QuoteStripProps, QuoteTable, type QuoteTableLabels, type QuoteTableProps, type QuoteTableRow, type QuoteTone, RangeBar, type RangeBarProps, RatingGauge, type RatingGaugeProps, type RatingGroup, type RatingLevel, RatingPanel, type RatingPanelGauge, type RatingPanelLabels, type RatingPanelProps, type RatingPanelTimeframe, type RatingPanelVerdict, type RatingRow, RatingText, type RatingTextProps, type RatingVerdict, type RowAction, RowActionMenuItems, RowActions, type RowActionsProps, RowContextMenu, type RowContextMenuProps, type SparkAxis, SparkTile, type SparkTileProps, type SparkTileState, Sparkline, type SparklineProps, type SparklineVariant, SymbolInfo, type SymbolInfoProps, type SymbolInfoRange, type SymbolInfoStatus, type SymbolListEntry, SymbolMark, type SymbolMarkProps, type SymbolMenuInput, SymbolNote, type SymbolNoteLabels, type SymbolNoteProps, SymbolOverview, type SymbolOverviewItem, type SymbolOverviewLabels, type SymbolOverviewProps, type SymbolOverviewRange, TREEMAP_H, TREEMAP_W, TechnicalRating, type TechnicalRatingLabels, type TechnicalRatingProps, type TechnicalRatingTimeframe, type TickerItem, TickerTape, type TickerTapeLabels, type TickerTapeProps, Treemap, type TreemapBlock, type TreemapCell, type TreemapClasses, type TreemapItem, type TreemapLayoutOptions, type TreemapProps, UnitValue, Watchlist, type WatchlistLabels, type WatchlistProps, type WatchlistRow, type WatchlistSort, type WatchlistSortKey, changedTail, colorStep, filterMarketRows, formatPerformance, formatSymbolList, heatLevel, heatMax, layoutTreemap, metricStageIndex, metricTrendTone, nextSort, parseSymbolList, plainPrice, quoteTone, rangeShare, ratingAngle, ratingZone, rowTone, sortRows, sparkPoints, sparkTone, symbolMarkLetters, symbolMenu };
++export { ChangeText, CodeChip, CodeName, CompactValue, CompanyProfile, type CompanyProfileFact, type CompanyProfileLabels, type CompanyProfileProps, CompareBar, type CompareBarProps, type CompareBarSide, type CrossRateQuote, CrossRates, type CrossRatesLabels, type CrossRatesProps, type FactItem, FactList, type FactListProps, type FormatPrice, GaugeBar, type GaugeBarClasses, type GaugeBarProps, HEAT_LEVELS, HeatStrip, type HeatStripProps, type KeyStatItem, KeyStats, type KeyStatsProps, type LegacyPeerItem, type LegacyQuoteRow, type LegacyWatchlistRow, MarketBrowser, type MarketBrowserLabels, type MarketBrowserProps, type MarketCategory, type MarketRow, type MarketSort, MetricCard, MetricCardGrid, type MetricCardGridProps, type MetricCardProps, type MetricChange, type MetricRange, type MetricStage, type MetricTrendTone, MiniChart, type MiniChartProps, type ParsedSymbolList, PeerCards, type PeerCardsLabels, type PeerCardsProps, type PeerItem, type PerformanceItem, PerformanceStrip, type PerformanceStripProps, PeriodStrip, type PeriodStripCell, type PeriodStripProps, type PeriodStripVariant, type PivotRow, type PivotTable, PnlText, PriceTag, type PriceTagProps, QuoteCard, type QuoteCardLabels, type QuoteCardProps, type QuoteGroup, type QuoteRow, QuoteStrip, type QuoteStripProps, QuoteTable, type QuoteTableLabels, type QuoteTableProps, type QuoteTableRow, type QuoteTone, RangeBar, type RangeBarProps, RatingGauge, type RatingGaugeProps, type RatingGroup, type RatingLevel, RatingPanel, type RatingPanelGauge, type RatingPanelLabels, type RatingPanelProps, type RatingPanelTimeframe, type RatingPanelVerdict, type RatingRow, RatingText, type RatingTextProps, type RatingVerdict, type RowAction, RowActionMenuItems, RowActions, type RowActionsProps, RowContextMenu, type RowContextMenuProps, type SparkAxis, SparkTile, type SparkTileProps, type SparkTileState, Sparkline, type SparklineProps, type SparklineVariant, SymbolInfo, type SymbolInfoProps, type SymbolInfoRange, type SymbolInfoStatus, type SymbolListEntry, SymbolMark, type SymbolMarkProps, type SymbolMenuInput, SymbolNote, type SymbolNoteLabels, type SymbolNoteProps, SymbolOverview, type SymbolOverviewItem, type SymbolOverviewLabels, type SymbolOverviewProps, type SymbolOverviewRange, TREEMAP_H, TREEMAP_W, TechnicalRating, type TechnicalRatingLabels, type TechnicalRatingProps, type TechnicalRatingTimeframe, type TickerItem, TickerTape, type TickerTapeLabels, type TickerTapeProps, Treemap, type TreemapBlock, type TreemapCell, type TreemapClasses, type TreemapItem, type TreemapLayoutOptions, type TreemapProps, UnitValue, Watchlist, type WatchlistLabels, type WatchlistProps, type WatchlistRow, type WatchlistSort, type WatchlistSortKey, changedTail, colorStep, filterMarketRows, formatPerformance, formatSymbolList, heatLevel, heatMax, layoutTreemap, metricStageIndex, metricTrendTone, nextSort, parseSymbolList, plainPrice, quoteTone, rangeShare, ratingAngle, ratingZone, rowTone, sortRows, sparkPoints, sparkTone, symbolMarkLetters, symbolMenu };
+diff --git a/packages/react/browser/quotes.browser.test.tsx b/packages/react/browser/quotes.browser.test.tsx
+index 1063bfde..21fad43e 100644
+--- a/packages/react/browser/quotes.browser.test.tsx
++++ b/packages/react/browser/quotes.browser.test.tsx
+@@ -10,6 +10,10 @@ import { MarketBrowserUsage } from '../gallery/usage/MarketBrowserUsage.tsx'
+ import { MetricCardUsage } from '../gallery/usage/MetricCardUsage.tsx'
+ import { MiniChartUsage } from '../gallery/usage/MiniChartUsage.tsx'
+ import { PeerCardsUsage } from '../gallery/usage/PeerCardsUsage.tsx'
++import { FactListUsage } from '../gallery/usage/FactListUsage.tsx'
++import { PeriodStripUsage } from '../gallery/usage/PeriodStripUsage.tsx'
++import { DAY, FactListWorstDemo, PeriodStripWorstDemo } from '../gallery/pages/period-strip.tsx'
++import { PeriodStrip } from '../src/quotes/period-strip.tsx'
+ import { PerformanceStripUsage } from '../gallery/usage/PerformanceStripUsage.tsx'
+ import { PnlTextUsage } from '../gallery/usage/PnlTextUsage.tsx'
+ import { PriceTagUsage } from '../gallery/usage/PriceTagUsage.tsx'
+@@ -44,6 +48,8 @@ const items: Record<string, React.ReactNode> = {
+   'mini-chart': <MiniChartUsage />,
+   'peer-cards': <PeerCardsUsage />,
+   'performance-strip': <PerformanceStripUsage />,
++  'period-strip': <PeriodStripUsage />,
++  'fact-list': <FactListUsage />,
+   'pnl-text': <PnlTextUsage />,
+   'price-tag': <PriceTagUsage />,
+   'quote-card': <QuoteCardUsage />,
+@@ -166,3 +172,64 @@ describe('logo-provider', () => {
+     })
+   }
+ })
++
++// #534 时段条：点一格展开、再点收起，没读数的格点了不动（行为，不截图）。
++describe('period-strip', () => {
++  test('click toggles', async () => {
++    const frame = await mount(<PeriodStripUsage />)
++    const cell = (name: string) => frame.querySelector<HTMLButtonElement>(`button[aria-label^="${name}"]`)!
++    expect(cell('Open').getAttribute('aria-expanded')).toBe('true')
++    cell('Morning').click()
++    await vi.waitFor(() => expect(cell('Morning').getAttribute('aria-expanded')).toBe('true'))
++    expect(cell('Open').getAttribute('aria-expanded')).toBe('false')
++    cell('Morning').click()
++    await vi.waitFor(() => expect(cell('Morning').getAttribute('aria-expanded')).toBe('false'))
++    cell('Close').click()
++    await new Promise((r) => setTimeout(r, 50))
++    expect(cell('Close').getAttribute('aria-disabled')).toBe('true')
++    expect(frame.querySelector('[data-state="open"]')).toBeNull()
++  })
++})
++
++// #534 两件的最坏情况（文档页的最坏情况示例原样挂上）：时段条的超长 *ST 段名、-99.99%、零、只有一个点、缺值、8 段、240px、空列表，加一条 330px；
++// 事实表的超长标签与长读数带时刻（640px 与 160px 两种宽）、零、负、缺值。
++// 外层 describe 叫 worst，全名「worst > graphite > period-strip」，快速模式按「graphite > period-strip」认得出来。
++describe('worst', () => {
++  for (const theme of ['graphite', 'console'] as const) {
++    describe(theme, () => {
++      test('period-strip', async () => {
++        await page.viewport(960, 1800)
++        await mount(
++          <div style={{ width: 720, display: 'flex', flexDirection: 'column', gap: 12 }}>
++            <PeriodStripWorstDemo />
++            <div style={{ width: 330, display: 'flex', flexDirection: 'column', gap: 6 }}>
++              <span className="gal-cap" style={{ width: 'auto' }}>
++                330px
++              </span>
++              <PeriodStrip cells={DAY} label="330px" />
++            </div>
++          </div>,
++          theme,
++        )
++        await new Promise((r) => setTimeout(r, 250))
++        await settled()
++        await expect(page.getByTestId('frame')).toMatchScreenshot(`${theme}-quotes-period-strip-worst`)
++      })
++      test('fact-list', async () => {
++        await page.viewport(960, 1800)
++        const frame = await mount(
++          <div style={{ width: 720, display: 'flex', flexDirection: 'column', gap: 12 }}>
++            <FactListWorstDemo />
++          </div>,
++          theme,
++        )
++        await settled()
++        // 超长的那一项不压到下一项：每项的内容不超出自己的格子。
++        for (const item of frame.querySelectorAll<HTMLElement>('.k-fact')) {
++          expect(item.scrollWidth, item.textContent ?? '').toBeLessThanOrEqual(item.clientWidth + 1)
++        }
++        await expect(page.getByTestId('frame')).toMatchScreenshot(`${theme}-quotes-fact-list-worst`)
++      })
++    })
++  }
++})
+diff --git a/packages/react/design-system/components/FactList/README.md b/packages/react/design-system/components/FactList/README.md
+new file mode 100644
+index 00000000..28d5fcbc
+--- /dev/null
++++ b/packages/react/design-system/components/FactList/README.md
+@@ -0,0 +1,60 @@
++# FactList
++
++紧凑的定义列表：一项一行「标签 + 等宽读数 + 时刻」，auto-fill 每项最窄 150px。时段条展开后的明细这类地方用。搬自 KATANAview #2980 的 .kc-rp-fact。
++
++## Provide
++
++`*` marks a required prop.
++
++### FactList
++
++items 每项 { id?, label, value, tone?, note? }：读数由调用方格式化好，tone 只给读数上色，note 一般写时刻。
++
++| 属性 | 类型 | 默认 | 说明 |
++| --- | --- | --- | --- |
++| `items` * | `readonly FactItem[]` | — | The facts in reading order. |
++| `label` | `string` | — | Accessible name of the list; omit when a heading next to it already names it. |
++| `className` | `string` | — | Extra class names on the root. |
++
++## Usage
++
++```tsx
++// SPDX-License-Identifier: MIT
++import { FactList } from '@katana-ui/react/quotes'
++
++export function FactListUsage() {
++  return (
++    <FactList
++      label="Open, 09:30 to 10:00"
++      items={[
++        { label: 'Change', value: '+0.58%', tone: 'up' },
++        { label: 'High', value: '3118.42', note: '09:58' },
++        { label: 'Low', value: '3099.10', note: '09:31' },
++        { label: 'Drawdown', value: '-0.21%', tone: 'down', note: '09:44' },
++        { label: 'Volume', value: '31%' },
++      ]}
++    />
++  )
++}
++```
++
++## States
++
++- 网格 repeat(auto-fill, minmax(150px, 1fr))，行距 2px、列距 12px；窄到 150px 以下每行一项。
++- 标签 caption 11px 次级墨色、最窄 3.5em（读数对齐成一列）；读数 data 12px 等宽，涨跌色跟 data-updown；时刻 caption 等宽次级墨色。
++- 读数放不下时省略号截断，标签与时刻不缩。
++
++## Don't
++
++- 不要拿它当大号指标卡：要标题与大号数值用 KeyStats。
++- 标签与时刻不上涨跌色。
++
++## Composition
++
++```
++FactList（dl）
++  div.k-fact × n
++    dt（标签）
++    dd
++      读数 · 时刻
++```
+diff --git a/packages/react/design-system/components/FactList/preview.html b/packages/react/design-system/components/FactList/preview.html
+new file mode 100644
+index 00000000..eb3bf30b
+--- /dev/null
++++ b/packages/react/design-system/components/FactList/preview.html
+@@ -0,0 +1,10 @@
++<!-- @dsCard group="Quotes" height=110 -->
++<!-- SPDX-License-Identifier: MIT -->
++<!doctype html>
++<html lang="zh-CN">
++<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>FactList</title></head>
++<body style="margin:0;padding:var(--space-4);background:var(--bg-100);color:var(--ink-200);font:var(--text-body) var(--font-sans);display:flex;flex-direction:column;gap:var(--space-3)">
++<div style="display:flex;flex-direction:column;align-items:flex-start;gap:6px;width:100%"><span class="gal-cap" style="width:auto">展开的一段</span><div style="width:100%;max-width:640px"><dl class="k-facts" data-slot="fact-list" aria-label="开盘 09:30–10:00 明细"><div class="k-fact" data-tone="up"><dt>涨跌</dt><dd><span class="k-fact-value">+0.58%</span></dd></div><div class="k-fact" data-tone="flat"><dt>最高</dt><dd><span class="k-fact-value">3118.42</span><span class="k-fact-note">09:58</span></dd></div><div class="k-fact" data-tone="flat"><dt>最低</dt><dd><span class="k-fact-value">3099.10</span><span class="k-fact-note">09:31</span></dd></div><div class="k-fact" data-tone="down"><dt>最大回撤</dt><dd><span class="k-fact-value">-0.21%</span><span class="k-fact-note">09:44</span></dd></div><div class="k-fact" data-tone="flat"><dt>成交占比</dt><dd><span class="k-fact-value">31%</span></dd></div><div class="k-fact" data-tone="flat"><dt>振幅</dt><dd><span class="k-fact-value">0.62%</span></dd></div></dl></div></div><div style="display:flex;flex-direction:column;align-items:flex-start;gap:6px;width:100%"><span class="gal-cap" style="width:auto">红涨绿跌（data-updown=cn）</span><div data-updown="cn" style="width:100%;max-width:640px"><dl class="k-facts" data-slot="fact-list" aria-label="红涨绿跌"><div class="k-fact" data-tone="up"><dt>涨跌</dt><dd><span class="k-fact-value">+0.58%</span></dd></div><div class="k-fact" data-tone="flat"><dt>最高</dt><dd><span class="k-fact-value">3118.42</span><span class="k-fact-note">09:58</span></dd></div><div class="k-fact" data-tone="flat"><dt>最低</dt><dd><span class="k-fact-value">3099.10</span><span class="k-fact-note">09:31</span></dd></div><div class="k-fact" data-tone="down"><dt>最大回撤</dt><dd><span class="k-fact-value">-0.21%</span><span class="k-fact-note">09:44</span></dd></div><div class="k-fact" data-tone="flat"><dt>成交占比</dt><dd><span class="k-fact-value">31%</span></dd></div><div class="k-fact" data-tone="flat"><dt>振幅</dt><dd><span class="k-fact-value">0.62%</span></dd></div></dl></div></div><div style="display:flex;flex-direction:column;align-items:flex-start;gap:6px;width:100%"><span class="gal-cap" style="width:auto">最坏情况</span><div style="width:100%;max-width:640px" data-testid="fact-worst"><dl class="k-facts" data-slot="fact-list" aria-label="最坏情况"><div class="k-fact" data-tone="up"><dt>*ST 退市整理期封单额占流通市值</dt><dd><span class="k-fact-value">12345678901.23</span><span class="k-fact-note">14:59:59</span></dd></div><div class="k-fact" data-tone="flat"><dt>零</dt><dd><span class="k-fact-value">0.00%</span></dd></div><div class="k-fact" data-tone="down"><dt>负</dt><dd><span class="k-fact-value">-99.99%</span></dd></div><div class="k-fact" data-tone="flat"><dt>缺值</dt><dd><span class="k-fact-value">—</span><span class="k-fact-note">停牌</span></dd></div></dl></div></div><div style="display:flex;flex-direction:column;align-items:flex-start;gap:6px;width:100%"><span class="gal-cap" style="width:auto">窄 160px：长标签、长读数带时刻</span><div style="width:160px" data-testid="fact-narrow-worst"><dl class="k-facts" data-slot="fact-list" aria-label="窄的最坏情况"><div class="k-fact" data-tone="up"><dt>*ST 退市整理期封单额占流通市值</dt><dd><span class="k-fact-value">12345678901.23</span><span class="k-fact-note">14:59:59</span></dd></div><div class="k-fact" data-tone="flat"><dt>零</dt><dd><span class="k-fact-value">0.00%</span></dd></div><div class="k-fact" data-tone="down"><dt>负</dt><dd><span class="k-fact-value">-99.99%</span></dd></div><div class="k-fact" data-tone="flat"><dt>缺值</dt><dd><span class="k-fact-value">—</span><span class="k-fact-note">停牌</span></dd></div></dl></div></div><div style="display:flex;flex-direction:column;align-items:flex-start;gap:6px;width:100%"><span class="gal-cap" style="width:auto">窄 160px：每行一项</span><div style="width:160px"><dl class="k-facts" data-slot="fact-list" aria-label="窄"><div class="k-fact" data-tone="up"><dt>涨跌</dt><dd><span class="k-fact-value">+0.58%</span></dd></div><div class="k-fact" data-tone="flat"><dt>最高</dt><dd><span class="k-fact-value">3118.42</span><span class="k-fact-note">09:58</span></dd></div><div class="k-fact" data-tone="flat"><dt>最低</dt><dd><span class="k-fact-value">3099.10</span><span class="k-fact-note">09:31</span></dd></div></dl></div></div>
++
++</body>
++</html>
+diff --git a/packages/react/design-system/components/PeriodStrip/README.md b/packages/react/design-system/components/PeriodStrip/README.md
+new file mode 100644
+index 00000000..1c0a1f6b
+--- /dev/null
++++ b/packages/react/design-system/components/PeriodStrip/README.md
+@@ -0,0 +1,122 @@
++# PeriodStrip
++
++一天切成几段，每段一小格：段名、时间范围、迷你走势（以段首为界上涨色下跌色）、主读数（涨跌色）、一个词、一行脚注；格子是按钮，点一格展开、再点收起，展开的内容由调用方画在条下面。不带数据与文案。搬自 KATANAview #2980（复盘四段条）。
++
++## Provide
++
++`*` marks a required prop.
++
++### PeriodStrip
++
++cells 的每格：id、label、value、description 必填；range、values、baseline、tone（默认 flat）、word、foot、muted 可选。展开的格受控（value / onValueChange）或不受控（defaultValue）。
++
++| 属性 | 类型 | 默认 | 说明 |
++| --- | --- | --- | --- |
++| `cells` * | `readonly PeriodStripCell[]` | — | The periods, left to right; they share the width equally. |
++| `value` | `string \| null` | — | The open cell's id (controlled); null when none is open. |
++| `defaultValue` | `string \| null` | `null` | The open cell's id at first (uncontrolled). |
++| `onValueChange` | `(value: string \| null) => void` | — | Called with the cell id when a cell is opened, or null when the open cell is clicked again. |
++| `label` * | `string` | — | Accessible name of the whole strip (role=group). |
++| `variant` | `PeriodStripVariant` | `'full'` | full (default) draws the name, range, mini trend, reading, word and footnote; compact only the reading and the word. |
++| `className` | `string` | — | Extra class names on the root. |
++
++## Usage
++
++```tsx
++// SPDX-License-Identifier: MIT
++import { useState } from 'react'
++import { PeriodStrip, type PeriodStripCell } from '@katana-ui/react/quotes'
++
++// Readings, words and sentences come from the caller; the strip only draws them.
++const CELLS: PeriodStripCell[] = [
++  {
++    id: 'open',
++    label: 'Open',
++    range: '09:30–10:00',
++    values: [3100, 3104, 3109, 3107, 3112, 3118],
++    baseline: 3100,
++    value: '+0.58%',
++    tone: 'up',
++    word: 'Rally',
++    foot: 'Volume 31%',
++    description: 'Open, 09:30 to 10:00, up 0.58%, rally, 31% of the volume',
++  },
++  {
++    id: 'morning',
++    label: 'Morning',
++    range: '10:00–11:30',
++    values: [3118, 3115, null, 3110, 3106, 3108],
++    baseline: 3118,
++    value: '-0.32%',
++    tone: 'down',
++    word: 'Fade',
++    foot: 'Volume 27%',
++    description: 'Morning, 10:00 to 11:30, down 0.32%, fade, some minutes missing',
++  },
++  {
++    id: 'afternoon',
++    label: 'Afternoon',
++    range: '13:00–14:30',
++    values: [3108, 3108, 3109, 3108],
++    baseline: 3108,
++    value: '0.00%',
++    tone: 'flat',
++    word: 'Flat',
++    foot: 'Volume 24%',
++    description: 'Afternoon, 13:00 to 14:30, unchanged',
++  },
++  {
++    id: 'close',
++    label: 'Close',
++    range: '14:30–15:00',
++    value: '—',
++    word: 'Not yet',
++    muted: true,
++    description: 'Close, 14:30 to 15:00, not reached yet',
++  },
++]
++
++export function PeriodStripUsage() {
++  const [open, setOpen] = useState<string | null>('open')
++  return (
++    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
++      <PeriodStrip cells={CELLS} value={open} onValueChange={setOpen} label="Today by period" />
++      {open ? <p style={{ margin: 0 }}>Details of {CELLS.find((cell) => cell.id === open)?.label} go here.</p> : null}
++    </div>
++  )
++}
++```
++
++## States
++
++- 几格等宽（grid repeat(n, minmax(0, 1fr))），格间 4px；格子 1px 三级分隔线边、--radius-control 圆角、三级容器底。
++- 悬停 selectable hover 底，按下 selectable active 底并下沉 2px（k-press-flat）；展开 selectable selected 底加一级分隔线边，aria-expanded=true。
++- 没有读数（muted）：透明底、虚线边、默认箭头，读数改次级墨色，aria-disabled，点了不展开。
++- 字号三级：段名、范围、词、脚注 caption 11px，读数 data 12px 等宽数字；涨跌色只上在读数上（--k-tone-*，跟 data-updown 走红涨或绿涨）。
++- 迷你走势高 22px，宽跟格子；values 里的 null 让线断开不连；有效值不到两个或没有基准不画线，位置留空，读数不上移。
++- 条宽 < 480px 收起时间范围（约 70px，不截半个时刻，读屏名里仍有）；< 360px 内距从 4px 8px 收到 4px（看板最窄格 330px）。
++- compact：只画读数与词，几条并排比时用，段名由调用方在表头写一次。
++
++## Don't
++
++- 不要把读数做成动效（闪色、滚动数字）：复盘读数是定值。
++- 词与段名不上涨跌色：颜色只表示读数的方向。
++- 展开的内容不放在格子里：格子只是开关，明细画在条下面。
++
++## Composition
++
++```
++PeriodStrip（div，容器查询的根）
++  div role=group
++    button.k-period-cell × n（aria-expanded / aria-disabled）
++      段名 · 时间范围
++      Sparkline（baseline）
++      读数
++      词
++      脚注
++```
++
++## Keyboard
++
++- `Tab`：在格子之间走（没读数的格也停，能读到「未到」）
++- `Enter / Space`：展开或收起这一格
+diff --git a/packages/react/design-system/components/PeriodStrip/preview.html b/packages/react/design-system/components/PeriodStrip/preview.html
+new file mode 100644
+index 00000000..900e2431
+--- /dev/null
++++ b/packages/react/design-system/components/PeriodStrip/preview.html
+@@ -0,0 +1,10 @@
++<!-- @dsCard group="Quotes" height=150 -->
++<!-- SPDX-License-Identifier: MIT -->
++<!doctype html>
++<html lang="zh-CN">
++<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>PeriodStrip</title></head>
++<body style="margin:0;padding:var(--space-4);background:var(--bg-100);color:var(--ink-200);font:var(--text-body) var(--font-sans);display:flex;flex-direction:column;gap:var(--space-3)">
++<div style="display:flex;flex-direction:column;align-items:flex-start;gap:6px;width:100%"><span class="gal-cap" style="width:auto">正常（点一格展开，再点收起）</span><div style="width:100%;max-width:640px;display:flex;flex-direction:column;gap:6px" data-testid="period-main"><div class="k-period" data-slot="period-strip" data-variant="full"><div class="k-period-strip" role="group" aria-label="上证指数分时段" style="--k-period-count:4"><button type="button" class="k-period-cell k-press-flat" data-tone="up" data-state="open" aria-expanded="true" aria-label="开盘 09:30 到 10:00，涨 0.58%，冲高，成交占全天 31%"><span class="k-period-head"><span class="k-period-name">开盘</span><span class="k-period-range">09:30–10:00</span></span><span class="k-period-spark" aria-hidden="true"><svg class="k-spark is-up" viewBox="0 0 200 22" role="img" aria-label="开盘 09:30 到 10:00，涨 0.58%，冲高，成交占全天 31%" data-variant="baseline" data-curve="linear"><defs><linearGradient id="ksR8m5u" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="3" y2="19.5"><stop class="k-spark-stop-a is-up" offset="0"></stop><stop class="k-spark-stop-b is-up" offset="1"></stop></linearGradient><linearGradient id="ksR8m5d" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="19" y2="19.5"><stop class="k-spark-stop-a is-down" offset="0"></stop><stop class="k-spark-stop-b is-down" offset="1"></stop></linearGradient><clipPath id="ksR8m5cu"><rect x="-2" y="-2" width="204" height="21.5"></rect></clipPath><clipPath id="ksR8m5cd"><rect x="-2" y="19.5" width="204" height="4.5"></rect></clipPath></defs><line class="k-spark-base" x1="0" x2="200" y1="19.5" y2="19.5"></line><g clip-path="url(#ksR8m5cu)" class="k-spark-up"><path class="k-spark-area" d="M2 19L41.4 15L80.8 11L120.2 13L159.6 8L199 3L199 19.5L2 19.5Z" fill="url(#ksR8m5u)"></path><path class="k-spark-line" d="M2 19L41.4 15L80.8 11L120.2 13L159.6 8L199 3" data-points="6"></path></g><g clip-path="url(#ksR8m5cd)" class="k-spark-down"><path class="k-spark-area" d="M2 19L41.4 15L80.8 11L120.2 13L159.6 8L199 3L199 19.5L2 19.5Z" fill="url(#ksR8m5d)"></path><path class="k-spark-line" d="M2 19L41.4 15L80.8 11L120.2 13L159.6 8L199 3"></path></g></svg></span><span class="k-period-value">+0.58%</span><span class="k-period-word">冲高</span><span class="k-period-foot">成交 31%</span></button><button type="button" class="k-period-cell k-press-flat" data-tone="down" data-state="closed" aria-expanded="false" aria-label="上午 10:00 到 11:30，跌 0.32%，回落，成交占全天 27%"><span class="k-period-head"><span class="k-period-name">上午</span><span class="k-period-range">10:00–11:30</span></span><span class="k-period-spark" aria-hidden="true"><svg class="k-spark is-down" viewBox="0 0 200 22" role="img" aria-label="上午 10:00 到 11:30，跌 0.32%，回落，成交占全天 27%" data-variant="baseline" data-curve="linear"><defs><linearGradient id="ksR965u" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="3" y2="3.5"><stop class="k-spark-stop-a is-up" offset="0"></stop><stop class="k-spark-stop-b is-up" offset="1"></stop></linearGradient><linearGradient id="ksR965d" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="19" y2="3.5"><stop class="k-spark-stop-a is-down" offset="0"></stop><stop class="k-spark-stop-b is-down" offset="1"></stop></linearGradient><clipPath id="ksR965cu"><rect x="-2" y="-2" width="204" height="5.5"></rect></clipPath><clipPath id="ksR965cd"><rect x="-2" y="3.5" width="204" height="20.5"></rect></clipPath></defs><line class="k-spark-base" x1="0" x2="200" y1="3.5" y2="3.5"></line><g clip-path="url(#ksR965cu)" class="k-spark-up"><path class="k-spark-area" d="M2 3L41.4 7L80.8 11L120.2 14L159.6 19L199 16L199 3.5L2 3.5Z" fill="url(#ksR965u)"></path><path class="k-spark-line" d="M2 3L41.4 7L80.8 11L120.2 14L159.6 19L199 16" data-points="6"></path></g><g clip-path="url(#ksR965cd)" class="k-spark-down"><path class="k-spark-area" d="M2 3L41.4 7L80.8 11L120.2 14L159.6 19L199 16L199 3.5L2 3.5Z" fill="url(#ksR965d)"></path><path class="k-spark-line" d="M2 3L41.4 7L80.8 11L120.2 14L159.6 19L199 16"></path></g></svg></span><span class="k-period-value">-0.32%</span><span class="k-period-word">回落</span><span class="k-period-foot">成交 27%</span></button><button type="button" class="k-period-cell k-press-flat" data-tone="flat" data-state="closed" aria-expanded="false" aria-label="下午 13:00 到 14:30，平，横盘，成交占全天 24%"><span class="k-period-head"><span class="k-period-name">下午</span><span class="k-period-range">13:00–14:30</span></span><span class="k-period-spark" aria-hidden="true"><svg class="k-spark is-flat" viewBox="0 0 200 22" role="img" aria-label="下午 13:00 到 14:30，平，横盘，成交占全天 24%" data-variant="baseline" data-curve="linear"><defs><linearGradient id="ksR9m5u" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="3" y2="8.5"><stop class="k-spark-stop-a is-up" offset="0"></stop><stop class="k-spark-stop-b is-up" offset="1"></stop></linearGradient><linearGradient id="ksR9m5d" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="19" y2="8.5"><stop class="k-spark-stop-a is-down" offset="0"></stop><stop class="k-spark-stop-b is-down" offset="1"></stop></linearGradient><clipPath id="ksR9m5cu"><rect x="-2" y="-2" width="204" height="10.5"></rect></clipPath><clipPath id="ksR9m5cd"><rect x="-2" y="8.5" width="204" height="15.5"></rect></clipPath></defs><line class="k-spark-base" x1="0" x2="200" y1="8.5" y2="8.5"></line><g clip-path="url(#ksR9m5cu)" class="k-spark-up"><path class="k-spark-area" d="M2 8L51.25 19L100.5 3L149.75 14L199 8L199 8.5L2 8.5Z" fill="url(#ksR9m5u)"></path><path class="k-spark-line" d="M2 8L51.25 19L100.5 3L149.75 14L199 8" data-points="5"></path></g><g clip-path="url(#ksR9m5cd)" class="k-spark-down"><path class="k-spark-area" d="M2 8L51.25 19L100.5 3L149.75 14L199 8L199 8.5L2 8.5Z" fill="url(#ksR9m5d)"></path><path class="k-spark-line" d="M2 8L51.25 19L100.5 3L149.75 14L199 8"></path></g></svg></span><span class="k-period-value">0.00%</span><span class="k-period-word">横盘</span><span class="k-period-foot">成交 24%</span></button><button type="button" class="k-period-cell k-press-flat" data-tone="up" data-state="closed" aria-expanded="false" aria-label="尾盘 14:30 到 15:00，涨 0.42%，拉升，成交占全天 18%"><span class="k-period-head"><span class="k-period-name">尾盘</span><span class="k-period-range">14:30–15:00</span></span><span class="k-period-spark" aria-hidden="true"><svg class="k-spark is-up" viewBox="0 0 200 22" role="img" aria-label="尾盘 14:30 到 15:00，涨 0.42%，拉升，成交占全天 18%" data-variant="baseline" data-curve="linear"><defs><linearGradient id="ksRa65u" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="3" y2="19.5"><stop class="k-spark-stop-a is-up" offset="0"></stop><stop class="k-spark-stop-b is-up" offset="1"></stop></linearGradient><linearGradient id="ksRa65d" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="19" y2="19.5"><stop class="k-spark-stop-a is-down" offset="0"></stop><stop class="k-spark-stop-b is-down" offset="1"></stop></linearGradient><clipPath id="ksRa65cu"><rect x="-2" y="-2" width="204" height="21.5"></rect></clipPath><clipPath id="ksRa65cd"><rect x="-2" y="19.5" width="204" height="4.5"></rect></clipPath></defs><line class="k-spark-base" x1="0" x2="200" y1="19.5" y2="19.5"></line><g clip-path="url(#ksRa65cu)" class="k-spark-up"><path class="k-spark-area" d="M2 19L67.67 15L133.33 10L199 3L199 19.5L2 19.5Z" fill="url(#ksRa65u)"></path><path class="k-spark-line" d="M2 19L67.67 15L133.33 10L199 3" data-points="4"></path></g><g clip-path="url(#ksRa65cd)" class="k-spark-down"><path class="k-spark-area" d="M2 19L67.67 15L133.33 10L199 3L199 19.5L2 19.5Z" fill="url(#ksRa65d)"></path><path class="k-spark-line" d="M2 19L67.67 15L133.33 10L199 3"></path></g></svg></span><span class="k-period-value">+0.42%</span><span class="k-period-word">拉升</span><span class="k-period-foot">成交 18%</span></button></div></div><p class="gal-note">展开：开盘 09:30 到 10:00，涨 0.58%，冲高，成交占全天 31%（展开的内容由调用方画在这里）</p><dl class="k-facts" data-slot="fact-list" aria-label="开盘明细"><div class="k-fact" data-tone="up"><dt>涨跌</dt><dd><span class="k-fact-value">+0.58%</span></dd></div><div class="k-fact" data-tone="flat"><dt>最高</dt><dd><span class="k-fact-value">3118.42</span><span class="k-fact-note">09:58</span></dd></div><div class="k-fact" data-tone="flat"><dt>最低</dt><dd><span class="k-fact-value">3099.10</span><span class="k-fact-note">09:31</span></dd></div><div class="k-fact" data-tone="down"><dt>最大回撤</dt><dd><span class="k-fact-value">-0.21%</span><span class="k-fact-note">09:44</span></dd></div><div class="k-fact" data-tone="flat"><dt>成交占比</dt><dd><span class="k-fact-value">31%</span></dd></div><div class="k-fact" data-tone="flat"><dt>振幅</dt><dd><span class="k-fact-value">0.62%</span></dd></div></dl></div></div><div style="display:flex;flex-direction:column;align-items:flex-start;gap:6px;width:100%"><span class="gal-cap" style="width:auto">盘中：缺分钟、未到</span><div style="width:100%;max-width:640px;display:flex;flex-direction:column;gap:6px" data-testid="period-live"><div class="k-period" data-slot="period-strip" data-variant="full"><div class="k-period-strip" role="group" aria-label="盘中分时段" style="--k-period-count:4"><button type="button" class="k-period-cell k-press-flat" data-tone="up" data-state="closed" aria-expanded="false" aria-label="开盘 09:30 到 10:00，涨 0.58%，冲高，成交占全天 31%"><span class="k-period-head"><span class="k-period-name">开盘</span><span class="k-period-range">09:30–10:00</span></span><span class="k-period-spark" aria-hidden="true"><svg class="k-spark is-up" viewBox="0 0 200 22" role="img" aria-label="开盘 09:30 到 10:00，涨 0.58%，冲高，成交占全天 31%" data-variant="baseline" data-curve="linear"><defs><linearGradient id="ksR8m9u" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="3" y2="19.5"><stop class="k-spark-stop-a is-up" offset="0"></stop><stop class="k-spark-stop-b is-up" offset="1"></stop></linearGradient><linearGradient id="ksR8m9d" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="19" y2="19.5"><stop class="k-spark-stop-a is-down" offset="0"></stop><stop class="k-spark-stop-b is-down" offset="1"></stop></linearGradient><clipPath id="ksR8m9cu"><rect x="-2" y="-2" width="204" height="21.5"></rect></clipPath><clipPath id="ksR8m9cd"><rect x="-2" y="19.5" width="204" height="4.5"></rect></clipPath></defs><line class="k-spark-base" x1="0" x2="200" y1="19.5" y2="19.5"></line><g clip-path="url(#ksR8m9cu)" class="k-spark-up"><path class="k-spark-area" d="M2 19L41.4 15L80.8 11L120.2 13L159.6 8L199 3L199 19.5L2 19.5Z" fill="url(#ksR8m9u)"></path><path class="k-spark-line" d="M2 19L41.4 15L80.8 11L120.2 13L159.6 8L199 3" data-points="6"></path></g><g clip-path="url(#ksR8m9cd)" class="k-spark-down"><path class="k-spark-area" d="M2 19L41.4 15L80.8 11L120.2 13L159.6 8L199 3L199 19.5L2 19.5Z" fill="url(#ksR8m9d)"></path><path class="k-spark-line" d="M2 19L41.4 15L80.8 11L120.2 13L159.6 8L199 3"></path></g></svg></span><span class="k-period-value">+0.58%</span><span class="k-period-word">冲高</span><span class="k-period-foot">成交 31%</span></button><button type="button" class="k-period-cell k-press-flat" data-tone="down" data-state="closed" aria-expanded="false" aria-label="上午，跌 0.32%，回落，缺 3 分钟的数据"><span class="k-period-head"><span class="k-period-name">上午</span><span class="k-period-range">10:00–11:30</span></span><span class="k-period-spark" aria-hidden="true"><svg class="k-spark is-down" viewBox="0 0 200 22" role="img" aria-label="上午，跌 0.32%，回落，缺 3 分钟的数据" data-variant="baseline" data-curve="linear"><defs><linearGradient id="ksR969u" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="3" y2="3.5"><stop class="k-spark-stop-a is-up" offset="0"></stop><stop class="k-spark-stop-b is-up" offset="1"></stop></linearGradient><linearGradient id="ksR969d" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="19" y2="3.5"><stop class="k-spark-stop-a is-down" offset="0"></stop><stop class="k-spark-stop-b is-down" offset="1"></stop></linearGradient><clipPath id="ksR969cu"><rect x="-2" y="-2" width="204" height="5.5"></rect></clipPath><clipPath id="ksR969cd"><rect x="-2" y="3.5" width="204" height="20.5"></rect></clipPath></defs><line class="k-spark-base" x1="0" x2="200" y1="3.5" y2="3.5"></line><g clip-path="url(#ksR969cu)" class="k-spark-up"><path class="k-spark-area" d="M2 3L30.14 6L30.14 3.5L2 3.5ZM114.57 14L142.71 19L142.71 3.5L114.57 3.5Z" fill="url(#ksR969u)"></path><path class="k-spark-line" d="M2 3L30.14 6M114.57 14L142.71 19" data-points="5"></path></g><g clip-path="url(#ksR969cd)" class="k-spark-down"><path class="k-spark-area" d="M2 3L30.14 6L30.14 3.5L2 3.5ZM114.57 14L142.71 19L142.71 3.5L114.57 3.5Z" fill="url(#ksR969d)"></path><path class="k-spark-line" d="M2 3L30.14 6M114.57 14L142.71 19"></path></g></svg></span><span class="k-period-value">-0.32%</span><span class="k-period-word">回落（缺 3 分钟）</span><span class="k-period-foot">成交 27%</span></button><button type="button" class="k-period-cell k-press-flat" data-tone="flat" data-state="muted" aria-disabled="true" aria-label="下午，未到"><span class="k-period-head"><span class="k-period-name">下午</span><span class="k-period-range">13:00–14:30</span></span><span class="k-period-spark" aria-hidden="true"></span><span class="k-period-value">—</span><span class="k-period-word">未到</span></button><button type="button" class="k-period-cell k-press-flat" data-tone="flat" data-state="muted" aria-disabled="true" aria-label="尾盘，未到"><span class="k-period-head"><span class="k-period-name">尾盘</span><span class="k-period-range">14:30–15:00</span></span><span class="k-period-spark" aria-hidden="true"></span><span class="k-period-value">—</span><span class="k-period-word">未到</span></button></div></div></div></div><div style="display:flex;flex-direction:column;align-items:flex-start;gap:6px;width:100%"><span class="gal-cap" style="width:auto">compact：几条并排比</span><div style="display:grid;grid-template-columns:max-content minmax(0, 1fr);gap:4px 8px;width:100%;max-width:640px"><span></span><div style="display:grid;grid-template-columns:repeat(4, minmax(0, 1fr));gap:4px"><span class="gal-note" style="padding-inline:8px">开盘</span><span class="gal-note" style="padding-inline:8px">上午</span><span class="gal-note" style="padding-inline:8px">下午</span><span class="gal-note" style="padding-inline:8px">尾盘</span></div><div style="display:contents"><span style="align-self:center">上证指数</span><div class="k-period" data-slot="period-strip" data-variant="compact"><div class="k-period-strip" role="group" aria-label="上证指数分时段" style="--k-period-count:4"><button type="button" class="k-period-cell k-press-flat" data-tone="up" data-state="closed" aria-expanded="false" aria-label="开盘 09:30 到 10:00，涨 0.58%，冲高，成交占全天 31%"><span class="k-period-value">+0.58%</span><span class="k-period-word">冲高</span></button><button type="button" class="k-period-cell k-press-flat" data-tone="down" data-state="closed" aria-expanded="false" aria-label="上午 10:00 到 11:30，跌 0.32%，回落，成交占全天 27%"><span class="k-period-value">-0.32%</span><span class="k-period-word">回落</span></button><button type="button" class="k-period-cell k-press-flat" data-tone="flat" data-state="closed" aria-expanded="false" aria-label="下午 13:00 到 14:30，平，横盘，成交占全天 24%"><span class="k-period-value">0.00%</span><span class="k-period-word">横盘</span></button><button type="button" class="k-period-cell k-press-flat" data-tone="up" data-state="closed" aria-expanded="false" aria-label="尾盘 14:30 到 15:00，涨 0.42%，拉升，成交占全天 18%"><span class="k-period-value">+0.42%</span><span class="k-period-word">拉升</span></button></div></div></div><div style="display:contents"><span style="align-self:center">创业板指</span><div class="k-period" data-slot="period-strip" data-variant="compact"><div class="k-period-strip" role="group" aria-label="创业板指分时段" style="--k-period-count:4"><button type="button" class="k-period-cell k-press-flat" data-tone="up" data-state="closed" aria-expanded="false" aria-label="开盘 09:30 到 10:00，涨 0.58%，冲高，成交占全天 31%"><span class="k-period-value">+1.12%</span><span class="k-period-word">冲高</span></button><button type="button" class="k-period-cell k-press-flat" data-tone="down" data-state="closed" aria-expanded="false" aria-label="上午 10:00 到 11:30，跌 0.32%，回落，成交占全天 27%"><span class="k-period-value">-0.85%</span><span class="k-period-word">跳水</span></button><button type="button" class="k-period-cell k-press-flat" data-tone="up" data-state="closed" aria-expanded="false" aria-label="下午 13:00 到 14:30，平，横盘，成交占全天 24%"><span class="k-period-value">+0.05%</span><span class="k-period-word">横盘</span></button><button type="button" class="k-period-cell k-press-flat" data-tone="down" data-state="closed" aria-expanded="false" aria-label="尾盘 14:30 到 15:00，涨 0.42%，拉升，成交占全天 18%"><span class="k-period-value">-0.20%</span><span class="k-period-word">回落</span></button></div></div></div></div></div><div style="display:flex;flex-direction:column;align-items:flex-start;gap:6px;width:100%"><span class="gal-cap" style="width:auto">330px 窄格（收起时间范围、收紧内距）</span><div style="width:330px;max-width:640px;display:flex;flex-direction:column;gap:6px" data-testid="period-narrow"><div class="k-period" data-slot="period-strip" data-variant="full"><div class="k-period-strip" role="group" aria-label="窄格分时段" style="--k-period-count:4"><button type="button" class="k-period-cell k-press-flat" data-tone="up" data-state="closed" aria-expanded="false" aria-label="开盘 09:30 到 10:00，涨 0.58%，冲高，成交占全天 31%"><span class="k-period-head"><span class="k-period-name">开盘</span><span class="k-period-range">09:30–10:00</span></span><span class="k-period-spark" aria-hidden="true"><svg class="k-spark is-up" viewBox="0 0 200 22" role="img" aria-label="开盘 09:30 到 10:00，涨 0.58%，冲高，成交占全天 31%" data-variant="baseline" data-curve="linear"><defs><linearGradient id="ksR8mhu" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="3" y2="19.5"><stop class="k-spark-stop-a is-up" offset="0"></stop><stop class="k-spark-stop-b is-up" offset="1"></stop></linearGradient><linearGradient id="ksR8mhd" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="19" y2="19.5"><stop class="k-spark-stop-a is-down" offset="0"></stop><stop class="k-spark-stop-b is-down" offset="1"></stop></linearGradient><clipPath id="ksR8mhcu"><rect x="-2" y="-2" width="204" height="21.5"></rect></clipPath><clipPath id="ksR8mhcd"><rect x="-2" y="19.5" width="204" height="4.5"></rect></clipPath></defs><line class="k-spark-base" x1="0" x2="200" y1="19.5" y2="19.5"></line><g clip-path="url(#ksR8mhcu)" class="k-spark-up"><path class="k-spark-area" d="M2 19L41.4 15L80.8 11L120.2 13L159.6 8L199 3L199 19.5L2 19.5Z" fill="url(#ksR8mhu)"></path><path class="k-spark-line" d="M2 19L41.4 15L80.8 11L120.2 13L159.6 8L199 3" data-points="6"></path></g><g clip-path="url(#ksR8mhcd)" class="k-spark-down"><path class="k-spark-area" d="M2 19L41.4 15L80.8 11L120.2 13L159.6 8L199 3L199 19.5L2 19.5Z" fill="url(#ksR8mhd)"></path><path class="k-spark-line" d="M2 19L41.4 15L80.8 11L120.2 13L159.6 8L199 3"></path></g></svg></span><span class="k-period-value">+0.58%</span><span class="k-period-word">冲高</span><span class="k-period-foot">成交 31%</span></button><button type="button" class="k-period-cell k-press-flat" data-tone="down" data-state="closed" aria-expanded="false" aria-label="上午 10:00 到 11:30，跌 0.32%，回落，成交占全天 27%"><span class="k-period-head"><span class="k-period-name">上午</span><span class="k-period-range">10:00–11:30</span></span><span class="k-period-spark" aria-hidden="true"><svg class="k-spark is-down" viewBox="0 0 200 22" role="img" aria-label="上午 10:00 到 11:30，跌 0.32%，回落，成交占全天 27%" data-variant="baseline" data-curve="linear"><defs><linearGradient id="ksR96hu" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="3" y2="3.5"><stop class="k-spark-stop-a is-up" offset="0"></stop><stop class="k-spark-stop-b is-up" offset="1"></stop></linearGradient><linearGradient id="ksR96hd" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="19" y2="3.5"><stop class="k-spark-stop-a is-down" offset="0"></stop><stop class="k-spark-stop-b is-down" offset="1"></stop></linearGradient><clipPath id="ksR96hcu"><rect x="-2" y="-2" width="204" height="5.5"></rect></clipPath><clipPath id="ksR96hcd"><rect x="-2" y="3.5" width="204" height="20.5"></rect></clipPath></defs><line class="k-spark-base" x1="0" x2="200" y1="3.5" y2="3.5"></line><g clip-path="url(#ksR96hcu)" class="k-spark-up"><path class="k-spark-area" d="M2 3L41.4 7L80.8 11L120.2 14L159.6 19L199 16L199 3.5L2 3.5Z" fill="url(#ksR96hu)"></path><path class="k-spark-line" d="M2 3L41.4 7L80.8 11L120.2 14L159.6 19L199 16" data-points="6"></path></g><g clip-path="url(#ksR96hcd)" class="k-spark-down"><path class="k-spark-area" d="M2 3L41.4 7L80.8 11L120.2 14L159.6 19L199 16L199 3.5L2 3.5Z" fill="url(#ksR96hd)"></path><path class="k-spark-line" d="M2 3L41.4 7L80.8 11L120.2 14L159.6 19L199 16"></path></g></svg></span><span class="k-period-value">-0.32%</span><span class="k-period-word">回落</span><span class="k-period-foot">成交 27%</span></button><button type="button" class="k-period-cell k-press-flat" data-tone="flat" data-state="closed" aria-expanded="false" aria-label="下午 13:00 到 14:30，平，横盘，成交占全天 24%"><span class="k-period-head"><span class="k-period-name">下午</span><span class="k-period-range">13:00–14:30</span></span><span class="k-period-spark" aria-hidden="true"><svg class="k-spark is-flat" viewBox="0 0 200 22" role="img" aria-label="下午 13:00 到 14:30，平，横盘，成交占全天 24%" data-variant="baseline" data-curve="linear"><defs><linearGradient id="ksR9mhu" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="3" y2="8.5"><stop class="k-spark-stop-a is-up" offset="0"></stop><stop class="k-spark-stop-b is-up" offset="1"></stop></linearGradient><linearGradient id="ksR9mhd" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="19" y2="8.5"><stop class="k-spark-stop-a is-down" offset="0"></stop><stop class="k-spark-stop-b is-down" offset="1"></stop></linearGradient><clipPath id="ksR9mhcu"><rect x="-2" y="-2" width="204" height="10.5"></rect></clipPath><clipPath id="ksR9mhcd"><rect x="-2" y="8.5" width="204" height="15.5"></rect></clipPath></defs><line class="k-spark-base" x1="0" x2="200" y1="8.5" y2="8.5"></line><g clip-path="url(#ksR9mhcu)" class="k-spark-up"><path class="k-spark-area" d="M2 8L51.25 19L100.5 3L149.75 14L199 8L199 8.5L2 8.5Z" fill="url(#ksR9mhu)"></path><path class="k-spark-line" d="M2 8L51.25 19L100.5 3L149.75 14L199 8" data-points="5"></path></g><g clip-path="url(#ksR9mhcd)" class="k-spark-down"><path class="k-spark-area" d="M2 8L51.25 19L100.5 3L149.75 14L199 8L199 8.5L2 8.5Z" fill="url(#ksR9mhd)"></path><path class="k-spark-line" d="M2 8L51.25 19L100.5 3L149.75 14L199 8"></path></g></svg></span><span class="k-period-value">0.00%</span><span class="k-period-word">横盘</span><span class="k-period-foot">成交 24%</span></button><button type="button" class="k-period-cell k-press-flat" data-tone="up" data-state="closed" aria-expanded="false" aria-label="尾盘 14:30 到 15:00，涨 0.42%，拉升，成交占全天 18%"><span class="k-period-head"><span class="k-period-name">尾盘</span><span class="k-period-range">14:30–15:00</span></span><span class="k-period-spark" aria-hidden="true"><svg class="k-spark is-up" viewBox="0 0 200 22" role="img" aria-label="尾盘 14:30 到 15:00，涨 0.42%，拉升，成交占全天 18%" data-variant="baseline" data-curve="linear"><defs><linearGradient id="ksRa6hu" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="3" y2="19.5"><stop class="k-spark-stop-a is-up" offset="0"></stop><stop class="k-spark-stop-b is-up" offset="1"></stop></linearGradient><linearGradient id="ksRa6hd" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="19" y2="19.5"><stop class="k-spark-stop-a is-down" offset="0"></stop><stop class="k-spark-stop-b is-down" offset="1"></stop></linearGradient><clipPath id="ksRa6hcu"><rect x="-2" y="-2" width="204" height="21.5"></rect></clipPath><clipPath id="ksRa6hcd"><rect x="-2" y="19.5" width="204" height="4.5"></rect></clipPath></defs><line class="k-spark-base" x1="0" x2="200" y1="19.5" y2="19.5"></line><g clip-path="url(#ksRa6hcu)" class="k-spark-up"><path class="k-spark-area" d="M2 19L67.67 15L133.33 10L199 3L199 19.5L2 19.5Z" fill="url(#ksRa6hu)"></path><path class="k-spark-line" d="M2 19L67.67 15L133.33 10L199 3" data-points="4"></path></g><g clip-path="url(#ksRa6hcd)" class="k-spark-down"><path class="k-spark-area" d="M2 19L67.67 15L133.33 10L199 3L199 19.5L2 19.5Z" fill="url(#ksRa6hd)"></path><path class="k-spark-line" d="M2 19L67.67 15L133.33 10L199 3"></path></g></svg></span><span class="k-period-value">+0.42%</span><span class="k-period-word">拉升</span><span class="k-period-foot">成交 18%</span></button></div></div></div></div><div style="display:flex;flex-direction:column;align-items:flex-start;gap:6px;width:100%"><span class="gal-cap" style="width:auto">红涨绿跌（data-updown=cn）</span><div data-updown="cn" style="width:100%;max-width:640px"><div class="k-period" data-slot="period-strip" data-variant="full"><div class="k-period-strip" role="group" aria-label="红涨绿跌" style="--k-period-count:4"><button type="button" class="k-period-cell k-press-flat" data-tone="up" data-state="closed" aria-expanded="false" aria-label="开盘 09:30 到 10:00，涨 0.58%，冲高，成交占全天 31%"><span class="k-period-head"><span class="k-period-name">开盘</span><span class="k-period-range">09:30–10:00</span></span><span class="k-period-spark" aria-hidden="true"><svg class="k-spark is-up" viewBox="0 0 200 22" role="img" aria-label="开盘 09:30 到 10:00，涨 0.58%，冲高，成交占全天 31%" data-variant="baseline" data-curve="linear"><defs><linearGradient id="ksR26lu" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="3" y2="19.5"><stop class="k-spark-stop-a is-up" offset="0"></stop><stop class="k-spark-stop-b is-up" offset="1"></stop></linearGradient><linearGradient id="ksR26ld" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="19" y2="19.5"><stop class="k-spark-stop-a is-down" offset="0"></stop><stop class="k-spark-stop-b is-down" offset="1"></stop></linearGradient><clipPath id="ksR26lcu"><rect x="-2" y="-2" width="204" height="21.5"></rect></clipPath><clipPath id="ksR26lcd"><rect x="-2" y="19.5" width="204" height="4.5"></rect></clipPath></defs><line class="k-spark-base" x1="0" x2="200" y1="19.5" y2="19.5"></line><g clip-path="url(#ksR26lcu)" class="k-spark-up"><path class="k-spark-area" d="M2 19L41.4 15L80.8 11L120.2 13L159.6 8L199 3L199 19.5L2 19.5Z" fill="url(#ksR26lu)"></path><path class="k-spark-line" d="M2 19L41.4 15L80.8 11L120.2 13L159.6 8L199 3" data-points="6"></path></g><g clip-path="url(#ksR26lcd)" class="k-spark-down"><path class="k-spark-area" d="M2 19L41.4 15L80.8 11L120.2 13L159.6 8L199 3L199 19.5L2 19.5Z" fill="url(#ksR26ld)"></path><path class="k-spark-line" d="M2 19L41.4 15L80.8 11L120.2 13L159.6 8L199 3"></path></g></svg></span><span class="k-period-value">+0.58%</span><span class="k-period-word">冲高</span><span class="k-period-foot">成交 31%</span></button><button type="button" class="k-period-cell k-press-flat" data-tone="down" data-state="closed" aria-expanded="false" aria-label="上午 10:00 到 11:30，跌 0.32%，回落，成交占全天 27%"><span class="k-period-head"><span class="k-period-name">上午</span><span class="k-period-range">10:00–11:30</span></span><span class="k-period-spark" aria-hidden="true"><svg class="k-spark is-down" viewBox="0 0 200 22" role="img" aria-label="上午 10:00 到 11:30，跌 0.32%，回落，成交占全天 27%" data-variant="baseline" data-curve="linear"><defs><linearGradient id="ksR2alu" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="3" y2="3.5"><stop class="k-spark-stop-a is-up" offset="0"></stop><stop class="k-spark-stop-b is-up" offset="1"></stop></linearGradient><linearGradient id="ksR2ald" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="19" y2="3.5"><stop class="k-spark-stop-a is-down" offset="0"></stop><stop class="k-spark-stop-b is-down" offset="1"></stop></linearGradient><clipPath id="ksR2alcu"><rect x="-2" y="-2" width="204" height="5.5"></rect></clipPath><clipPath id="ksR2alcd"><rect x="-2" y="3.5" width="204" height="20.5"></rect></clipPath></defs><line class="k-spark-base" x1="0" x2="200" y1="3.5" y2="3.5"></line><g clip-path="url(#ksR2alcu)" class="k-spark-up"><path class="k-spark-area" d="M2 3L41.4 7L80.8 11L120.2 14L159.6 19L199 16L199 3.5L2 3.5Z" fill="url(#ksR2alu)"></path><path class="k-spark-line" d="M2 3L41.4 7L80.8 11L120.2 14L159.6 19L199 16" data-points="6"></path></g><g clip-path="url(#ksR2alcd)" class="k-spark-down"><path class="k-spark-area" d="M2 3L41.4 7L80.8 11L120.2 14L159.6 19L199 16L199 3.5L2 3.5Z" fill="url(#ksR2ald)"></path><path class="k-spark-line" d="M2 3L41.4 7L80.8 11L120.2 14L159.6 19L199 16"></path></g></svg></span><span class="k-period-value">-0.32%</span><span class="k-period-word">回落</span><span class="k-period-foot">成交 27%</span></button><button type="button" class="k-period-cell k-press-flat" data-tone="flat" data-state="closed" aria-expanded="false" aria-label="下午 13:00 到 14:30，平，横盘，成交占全天 24%"><span class="k-period-head"><span class="k-period-name">下午</span><span class="k-period-range">13:00–14:30</span></span><span class="k-period-spark" aria-hidden="true"><svg class="k-spark is-flat" viewBox="0 0 200 22" role="img" aria-label="下午 13:00 到 14:30，平，横盘，成交占全天 24%" data-variant="baseline" data-curve="linear"><defs><linearGradient id="ksR2elu" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="3" y2="8.5"><stop class="k-spark-stop-a is-up" offset="0"></stop><stop class="k-spark-stop-b is-up" offset="1"></stop></linearGradient><linearGradient id="ksR2eld" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="19" y2="8.5"><stop class="k-spark-stop-a is-down" offset="0"></stop><stop class="k-spark-stop-b is-down" offset="1"></stop></linearGradient><clipPath id="ksR2elcu"><rect x="-2" y="-2" width="204" height="10.5"></rect></clipPath><clipPath id="ksR2elcd"><rect x="-2" y="8.5" width="204" height="15.5"></rect></clipPath></defs><line class="k-spark-base" x1="0" x2="200" y1="8.5" y2="8.5"></line><g clip-path="url(#ksR2elcu)" class="k-spark-up"><path class="k-spark-area" d="M2 8L51.25 19L100.5 3L149.75 14L199 8L199 8.5L2 8.5Z" fill="url(#ksR2elu)"></path><path class="k-spark-line" d="M2 8L51.25 19L100.5 3L149.75 14L199 8" data-points="5"></path></g><g clip-path="url(#ksR2elcd)" class="k-spark-down"><path class="k-spark-area" d="M2 8L51.25 19L100.5 3L149.75 14L199 8L199 8.5L2 8.5Z" fill="url(#ksR2eld)"></path><path class="k-spark-line" d="M2 8L51.25 19L100.5 3L149.75 14L199 8"></path></g></svg></span><span class="k-period-value">0.00%</span><span class="k-period-word">横盘</span><span class="k-period-foot">成交 24%</span></button><button type="button" class="k-period-cell k-press-flat" data-tone="up" data-state="closed" aria-expanded="false" aria-label="尾盘 14:30 到 15:00，涨 0.42%，拉升，成交占全天 18%"><span class="k-period-head"><span class="k-period-name">尾盘</span><span class="k-period-range">14:30–15:00</span></span><span class="k-period-spark" aria-hidden="true"><svg class="k-spark is-up" viewBox="0 0 200 22" role="img" aria-label="尾盘 14:30 到 15:00，涨 0.42%，拉升，成交占全天 18%" data-variant="baseline" data-curve="linear"><defs><linearGradient id="ksR2ilu" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="3" y2="19.5"><stop class="k-spark-stop-a is-up" offset="0"></stop><stop class="k-spark-stop-b is-up" offset="1"></stop></linearGradient><linearGradient id="ksR2ild" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="19" y2="19.5"><stop class="k-spark-stop-a is-down" offset="0"></stop><stop class="k-spark-stop-b is-down" offset="1"></stop></linearGradient><clipPath id="ksR2ilcu"><rect x="-2" y="-2" width="204" height="21.5"></rect></clipPath><clipPath id="ksR2ilcd"><rect x="-2" y="19.5" width="204" height="4.5"></rect></clipPath></defs><line class="k-spark-base" x1="0" x2="200" y1="19.5" y2="19.5"></line><g clip-path="url(#ksR2ilcu)" class="k-spark-up"><path class="k-spark-area" d="M2 19L67.67 15L133.33 10L199 3L199 19.5L2 19.5Z" fill="url(#ksR2ilu)"></path><path class="k-spark-line" d="M2 19L67.67 15L133.33 10L199 3" data-points="4"></path></g><g clip-path="url(#ksR2ilcd)" class="k-spark-down"><path class="k-spark-area" d="M2 19L67.67 15L133.33 10L199 3L199 19.5L2 19.5Z" fill="url(#ksR2ild)"></path><path class="k-spark-line" d="M2 19L67.67 15L133.33 10L199 3"></path></g></svg></span><span class="k-period-value">+0.42%</span><span class="k-period-word">拉升</span><span class="k-period-foot">成交 18%</span></button></div></div></div></div><div style="display:flex;flex-direction:column;align-items:flex-start;gap:6px;width:100%"><span class="gal-cap" style="width:auto">绿涨红跌（data-updown=intl）</span><div data-updown="intl" style="width:100%;max-width:640px"><div class="k-period" data-slot="period-strip" data-variant="full"><div class="k-period-strip" role="group" aria-label="绿涨红跌" style="--k-period-count:4"><button type="button" class="k-period-cell k-press-flat" data-tone="up" data-state="closed" aria-expanded="false" aria-label="开盘 09:30 到 10:00，涨 0.58%，冲高，成交占全天 31%"><span class="k-period-head"><span class="k-period-name">开盘</span><span class="k-period-range">09:30–10:00</span></span><span class="k-period-spark" aria-hidden="true"><svg class="k-spark is-up" viewBox="0 0 200 22" role="img" aria-label="开盘 09:30 到 10:00，涨 0.58%，冲高，成交占全天 31%" data-variant="baseline" data-curve="linear"><defs><linearGradient id="ksR26pu" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="3" y2="19.5"><stop class="k-spark-stop-a is-up" offset="0"></stop><stop class="k-spark-stop-b is-up" offset="1"></stop></linearGradient><linearGradient id="ksR26pd" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="19" y2="19.5"><stop class="k-spark-stop-a is-down" offset="0"></stop><stop class="k-spark-stop-b is-down" offset="1"></stop></linearGradient><clipPath id="ksR26pcu"><rect x="-2" y="-2" width="204" height="21.5"></rect></clipPath><clipPath id="ksR26pcd"><rect x="-2" y="19.5" width="204" height="4.5"></rect></clipPath></defs><line class="k-spark-base" x1="0" x2="200" y1="19.5" y2="19.5"></line><g clip-path="url(#ksR26pcu)" class="k-spark-up"><path class="k-spark-area" d="M2 19L41.4 15L80.8 11L120.2 13L159.6 8L199 3L199 19.5L2 19.5Z" fill="url(#ksR26pu)"></path><path class="k-spark-line" d="M2 19L41.4 15L80.8 11L120.2 13L159.6 8L199 3" data-points="6"></path></g><g clip-path="url(#ksR26pcd)" class="k-spark-down"><path class="k-spark-area" d="M2 19L41.4 15L80.8 11L120.2 13L159.6 8L199 3L199 19.5L2 19.5Z" fill="url(#ksR26pd)"></path><path class="k-spark-line" d="M2 19L41.4 15L80.8 11L120.2 13L159.6 8L199 3"></path></g></svg></span><span class="k-period-value">+0.58%</span><span class="k-period-word">冲高</span><span class="k-period-foot">成交 31%</span></button><button type="button" class="k-period-cell k-press-flat" data-tone="down" data-state="closed" aria-expanded="false" aria-label="上午 10:00 到 11:30，跌 0.32%，回落，成交占全天 27%"><span class="k-period-head"><span class="k-period-name">上午</span><span class="k-period-range">10:00–11:30</span></span><span class="k-period-spark" aria-hidden="true"><svg class="k-spark is-down" viewBox="0 0 200 22" role="img" aria-label="上午 10:00 到 11:30，跌 0.32%，回落，成交占全天 27%" data-variant="baseline" data-curve="linear"><defs><linearGradient id="ksR2apu" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="3" y2="3.5"><stop class="k-spark-stop-a is-up" offset="0"></stop><stop class="k-spark-stop-b is-up" offset="1"></stop></linearGradient><linearGradient id="ksR2apd" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="19" y2="3.5"><stop class="k-spark-stop-a is-down" offset="0"></stop><stop class="k-spark-stop-b is-down" offset="1"></stop></linearGradient><clipPath id="ksR2apcu"><rect x="-2" y="-2" width="204" height="5.5"></rect></clipPath><clipPath id="ksR2apcd"><rect x="-2" y="3.5" width="204" height="20.5"></rect></clipPath></defs><line class="k-spark-base" x1="0" x2="200" y1="3.5" y2="3.5"></line><g clip-path="url(#ksR2apcu)" class="k-spark-up"><path class="k-spark-area" d="M2 3L41.4 7L80.8 11L120.2 14L159.6 19L199 16L199 3.5L2 3.5Z" fill="url(#ksR2apu)"></path><path class="k-spark-line" d="M2 3L41.4 7L80.8 11L120.2 14L159.6 19L199 16" data-points="6"></path></g><g clip-path="url(#ksR2apcd)" class="k-spark-down"><path class="k-spark-area" d="M2 3L41.4 7L80.8 11L120.2 14L159.6 19L199 16L199 3.5L2 3.5Z" fill="url(#ksR2apd)"></path><path class="k-spark-line" d="M2 3L41.4 7L80.8 11L120.2 14L159.6 19L199 16"></path></g></svg></span><span class="k-period-value">-0.32%</span><span class="k-period-word">回落</span><span class="k-period-foot">成交 27%</span></button><button type="button" class="k-period-cell k-press-flat" data-tone="flat" data-state="closed" aria-expanded="false" aria-label="下午 13:00 到 14:30，平，横盘，成交占全天 24%"><span class="k-period-head"><span class="k-period-name">下午</span><span class="k-period-range">13:00–14:30</span></span><span class="k-period-spark" aria-hidden="true"><svg class="k-spark is-flat" viewBox="0 0 200 22" role="img" aria-label="下午 13:00 到 14:30，平，横盘，成交占全天 24%" data-variant="baseline" data-curve="linear"><defs><linearGradient id="ksR2epu" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="3" y2="8.5"><stop class="k-spark-stop-a is-up" offset="0"></stop><stop class="k-spark-stop-b is-up" offset="1"></stop></linearGradient><linearGradient id="ksR2epd" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="19" y2="8.5"><stop class="k-spark-stop-a is-down" offset="0"></stop><stop class="k-spark-stop-b is-down" offset="1"></stop></linearGradient><clipPath id="ksR2epcu"><rect x="-2" y="-2" width="204" height="10.5"></rect></clipPath><clipPath id="ksR2epcd"><rect x="-2" y="8.5" width="204" height="15.5"></rect></clipPath></defs><line class="k-spark-base" x1="0" x2="200" y1="8.5" y2="8.5"></line><g clip-path="url(#ksR2epcu)" class="k-spark-up"><path class="k-spark-area" d="M2 8L51.25 19L100.5 3L149.75 14L199 8L199 8.5L2 8.5Z" fill="url(#ksR2epu)"></path><path class="k-spark-line" d="M2 8L51.25 19L100.5 3L149.75 14L199 8" data-points="5"></path></g><g clip-path="url(#ksR2epcd)" class="k-spark-down"><path class="k-spark-area" d="M2 8L51.25 19L100.5 3L149.75 14L199 8L199 8.5L2 8.5Z" fill="url(#ksR2epd)"></path><path class="k-spark-line" d="M2 8L51.25 19L100.5 3L149.75 14L199 8"></path></g></svg></span><span class="k-period-value">0.00%</span><span class="k-period-word">横盘</span><span class="k-period-foot">成交 24%</span></button><button type="button" class="k-period-cell k-press-flat" data-tone="up" data-state="closed" aria-expanded="false" aria-label="尾盘 14:30 到 15:00，涨 0.42%，拉升，成交占全天 18%"><span class="k-period-head"><span class="k-period-name">尾盘</span><span class="k-period-range">14:30–15:00</span></span><span class="k-period-spark" aria-hidden="true"><svg class="k-spark is-up" viewBox="0 0 200 22" role="img" aria-label="尾盘 14:30 到 15:00，涨 0.42%，拉升，成交占全天 18%" data-variant="baseline" data-curve="linear"><defs><linearGradient id="ksR2ipu" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="3" y2="19.5"><stop class="k-spark-stop-a is-up" offset="0"></stop><stop class="k-spark-stop-b is-up" offset="1"></stop></linearGradient><linearGradient id="ksR2ipd" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="19" y2="19.5"><stop class="k-spark-stop-a is-down" offset="0"></stop><stop class="k-spark-stop-b is-down" offset="1"></stop></linearGradient><clipPath id="ksR2ipcu"><rect x="-2" y="-2" width="204" height="21.5"></rect></clipPath><clipPath id="ksR2ipcd"><rect x="-2" y="19.5" width="204" height="4.5"></rect></clipPath></defs><line class="k-spark-base" x1="0" x2="200" y1="19.5" y2="19.5"></line><g clip-path="url(#ksR2ipcu)" class="k-spark-up"><path class="k-spark-area" d="M2 19L67.67 15L133.33 10L199 3L199 19.5L2 19.5Z" fill="url(#ksR2ipu)"></path><path class="k-spark-line" d="M2 19L67.67 15L133.33 10L199 3" data-points="4"></path></g><g clip-path="url(#ksR2ipcd)" class="k-spark-down"><path class="k-spark-area" d="M2 19L67.67 15L133.33 10L199 3L199 19.5L2 19.5Z" fill="url(#ksR2ipd)"></path><path class="k-spark-line" d="M2 19L67.67 15L133.33 10L199 3"></path></g></svg></span><span class="k-period-value">+0.42%</span><span class="k-period-word">拉升</span><span class="k-period-foot">成交 18%</span></button></div></div></div></div><div style="display:flex;flex-direction:column;align-items:flex-start;gap:6px;width:100%"><span class="gal-cap" style="width:auto">最坏情况</span><div style="width:100%;max-width:640px;display:flex;flex-direction:column;gap:6px" data-testid="period-worst"><div class="k-period" data-slot="period-strip" data-variant="full"><div class="k-period-strip" role="group" aria-label="最坏情况" style="--k-period-count:4"><button type="button" class="k-period-cell k-press-flat" data-tone="down" data-state="closed" aria-expanded="false" aria-label="*ST 退市整理期集合竞价与开盘前三十分钟，跌 99.99%，跌停后停牌缺值"><span class="k-period-head"><span class="k-period-name">*ST 退市整理期集合竞价与开盘前三十分钟</span><span class="k-period-range">09:15–10:00</span></span><span class="k-period-spark" aria-hidden="true"><svg class="k-spark is-down" viewBox="0 0 200 22" role="img" aria-label="*ST 退市整理期集合竞价与开盘前三十分钟，跌 99.99%，跌停后停牌缺值" data-variant="baseline" data-curve="linear"><defs><linearGradient id="ksR8m6u" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="3" y2="3.5"><stop class="k-spark-stop-a is-up" offset="0"></stop><stop class="k-spark-stop-b is-up" offset="1"></stop></linearGradient><linearGradient id="ksR8m6d" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="19" y2="3.5"><stop class="k-spark-stop-a is-down" offset="0"></stop><stop class="k-spark-stop-b is-down" offset="1"></stop></linearGradient><clipPath id="ksR8m6cu"><rect x="-2" y="-2" width="204" height="5.5"></rect></clipPath><clipPath id="ksR8m6cd"><rect x="-2" y="3.5" width="204" height="20.5"></rect></clipPath></defs><line class="k-spark-base" x1="0" x2="200" y1="3.5" y2="3.5"></line><g clip-path="url(#ksR8m6cu)" class="k-spark-up"><path class="k-spark-area" d="" fill="url(#ksR8m6u)"></path><path class="k-spark-line" d="" data-points="2"></path></g><g clip-path="url(#ksR8m6cd)" class="k-spark-down"><path class="k-spark-area" d="" fill="url(#ksR8m6d)"></path><path class="k-spark-line" d=""></path></g></svg></span><span class="k-period-value">-99.99%</span><span class="k-period-word">跌停后停牌缺值（全天无成交）</span><span class="k-period-foot">成交 0.00% · 封单 12345678 手</span></button><button type="button" class="k-period-cell k-press-flat" data-tone="flat" data-state="closed" aria-expanded="false" aria-label="零，涨跌为零"><span class="k-period-head"><span class="k-period-name">零</span><span class="k-period-range">10:00–11:30</span></span><span class="k-period-spark" aria-hidden="true"><svg class="k-spark is-flat" viewBox="0 0 200 22" role="img" aria-label="零，涨跌为零" data-variant="baseline" data-curve="linear"><defs><linearGradient id="ksR966u" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="3" y2="11.5"><stop class="k-spark-stop-a is-up" offset="0"></stop><stop class="k-spark-stop-b is-up" offset="1"></stop></linearGradient><linearGradient id="ksR966d" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="19" y2="11.5"><stop class="k-spark-stop-a is-down" offset="0"></stop><stop class="k-spark-stop-b is-down" offset="1"></stop></linearGradient><clipPath id="ksR966cu"><rect x="-2" y="-2" width="204" height="13.5"></rect></clipPath><clipPath id="ksR966cd"><rect x="-2" y="11.5" width="204" height="12.5"></rect></clipPath></defs><line class="k-spark-base" x1="0" x2="200" y1="11.5" y2="11.5"></line><g clip-path="url(#ksR966cu)" class="k-spark-up"><path class="k-spark-area" d="M2 11L100.5 11L199 11L199 11.5L2 11.5Z" fill="url(#ksR966u)"></path><path class="k-spark-line" d="M2 11L100.5 11L199 11" data-points="3"></path></g><g clip-path="url(#ksR966cd)" class="k-spark-down"><path class="k-spark-area" d="M2 11L100.5 11L199 11L199 11.5L2 11.5Z" fill="url(#ksR966d)"></path><path class="k-spark-line" d="M2 11L100.5 11L199 11"></path></g></svg></span><span class="k-period-value">0.00%</span><span class="k-period-word"></span></button><button type="button" class="k-period-cell k-press-flat" data-tone="up" data-state="closed" aria-expanded="false" aria-label="只有一个点，涨 1234.56%"><span class="k-period-head"><span class="k-period-name">只有一个点</span></span><span class="k-period-spark" aria-hidden="true"></span><span class="k-period-value">+1234.56%</span><span class="k-period-word">涨停</span></button><button type="button" class="k-period-cell k-press-flat" data-tone="flat" data-state="muted" aria-disabled="true" aria-label="缺值，没有数据"><span class="k-period-head"><span class="k-period-name">缺值</span></span><span class="k-period-spark" aria-hidden="true"></span><span class="k-period-value">—</span><span class="k-period-word"></span></button></div></div></div></div><div style="display:flex;flex-direction:column;align-items:flex-start;gap:6px;width:100%"><span class="gal-cap" style="width:auto">8 段</span><div style="width:100%;max-width:640px;display:flex;flex-direction:column;gap:6px"><div class="k-period" data-slot="period-strip" data-variant="full"><div class="k-period-strip" role="group" aria-label="8 段" style="--k-period-count:8"><button type="button" class="k-period-cell k-press-flat" data-tone="down" data-state="closed" aria-expanded="false" aria-label="第 1 段"><span class="k-period-head"><span class="k-period-name">1 段</span><span class="k-period-range">9:00</span></span><span class="k-period-spark" aria-hidden="true"><svg class="k-spark is-up" viewBox="0 0 200 22" role="img" aria-label="第 1 段" data-variant="baseline" data-curve="linear"><defs><linearGradient id="ksRgmau" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="3" y2="19.5"><stop class="k-spark-stop-a is-up" offset="0"></stop><stop class="k-spark-stop-b is-up" offset="1"></stop></linearGradient><linearGradient id="ksRgmad" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="19" y2="19.5"><stop class="k-spark-stop-a is-down" offset="0"></stop><stop class="k-spark-stop-b is-down" offset="1"></stop></linearGradient><clipPath id="ksRgmacu"><rect x="-2" y="-2" width="204" height="21.5"></rect></clipPath><clipPath id="ksRgmacd"><rect x="-2" y="19.5" width="204" height="4.5"></rect></clipPath></defs><line class="k-spark-base" x1="0" x2="200" y1="19.5" y2="19.5"></line><g clip-path="url(#ksRgmacu)" class="k-spark-up"><path class="k-spark-area" d="M2 19L100.5 19L199 3L199 19.5L2 19.5Z" fill="url(#ksRgmau)"></path><path class="k-spark-line" d="M2 19L100.5 19L199 3" data-points="3"></path></g><g clip-path="url(#ksRgmacd)" class="k-spark-down"><path class="k-spark-area" d="M2 19L100.5 19L199 3L199 19.5L2 19.5Z" fill="url(#ksRgmad)"></path><path class="k-spark-line" d="M2 19L100.5 19L199 3"></path></g></svg></span><span class="k-period-value">-0.00%</span><span class="k-period-word">震荡</span><span class="k-period-foot">成交 12%</span></button><button type="button" class="k-period-cell k-press-flat" data-tone="up" data-state="closed" aria-expanded="false" aria-label="第 2 段"><span class="k-period-head"><span class="k-period-name">2 段</span><span class="k-period-range">9:30</span></span><span class="k-period-spark" aria-hidden="true"><svg class="k-spark is-up" viewBox="0 0 200 22" role="img" aria-label="第 2 段" data-variant="baseline" data-curve="linear"><defs><linearGradient id="ksRh6au" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="3" y2="19.5"><stop class="k-spark-stop-a is-up" offset="0"></stop><stop class="k-spark-stop-b is-up" offset="1"></stop></linearGradient><linearGradient id="ksRh6ad" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="19" y2="19.5"><stop class="k-spark-stop-a is-down" offset="0"></stop><stop class="k-spark-stop-b is-down" offset="1"></stop></linearGradient><clipPath id="ksRh6acu"><rect x="-2" y="-2" width="204" height="21.5"></rect></clipPath><clipPath id="ksRh6acd"><rect x="-2" y="19.5" width="204" height="4.5"></rect></clipPath></defs><line class="k-spark-base" x1="0" x2="200" y1="19.5" y2="19.5"></line><g clip-path="url(#ksRh6acu)" class="k-spark-up"><path class="k-spark-area" d="M2 19L100.5 3L199 9L199 19.5L2 19.5Z" fill="url(#ksRh6au)"></path><path class="k-spark-line" d="M2 19L100.5 3L199 9" data-points="3"></path></g><g clip-path="url(#ksRh6acd)" class="k-spark-down"><path class="k-spark-area" d="M2 19L100.5 3L199 9L199 19.5L2 19.5Z" fill="url(#ksRh6ad)"></path><path class="k-spark-line" d="M2 19L100.5 3L199 9"></path></g></svg></span><span class="k-period-value">+0.10%</span><span class="k-period-word">震荡</span><span class="k-period-foot">成交 13%</span></button><button type="button" class="k-period-cell k-press-flat" data-tone="up" data-state="closed" aria-expanded="false" aria-label="第 3 段"><span class="k-period-head"><span class="k-period-name">3 段</span><span class="k-period-range">10:00</span></span><span class="k-period-spark" aria-hidden="true"><svg class="k-spark is-down" viewBox="0 0 200 22" role="img" aria-label="第 3 段" data-variant="baseline" data-curve="linear"><defs><linearGradient id="ksRhmau" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="3" y2="13.5"><stop class="k-spark-stop-a is-up" offset="0"></stop><stop class="k-spark-stop-b is-up" offset="1"></stop></linearGradient><linearGradient id="ksRhmad" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="19" y2="13.5"><stop class="k-spark-stop-a is-down" offset="0"></stop><stop class="k-spark-stop-b is-down" offset="1"></stop></linearGradient><clipPath id="ksRhmacu"><rect x="-2" y="-2" width="204" height="15.5"></rect></clipPath><clipPath id="ksRhmacd"><rect x="-2" y="13.5" width="204" height="10.5"></rect></clipPath></defs><line class="k-spark-base" x1="0" x2="200" y1="13.5" y2="13.5"></line><g clip-path="url(#ksRhmacu)" class="k-spark-up"><path class="k-spark-area" d="M2 14L100.5 3L199 19L199 13.5L2 13.5Z" fill="url(#ksRhmau)"></path><path class="k-spark-line" d="M2 14L100.5 3L199 19" data-points="3"></path></g><g clip-path="url(#ksRhmacd)" class="k-spark-down"><path class="k-spark-area" d="M2 14L100.5 3L199 19L199 13.5L2 13.5Z" fill="url(#ksRhmad)"></path><path class="k-spark-line" d="M2 14L100.5 3L199 19"></path></g></svg></span><span class="k-period-value">+0.20%</span><span class="k-period-word">震荡</span><span class="k-period-foot">成交 14%</span></button><button type="button" class="k-period-cell k-press-flat" data-tone="down" data-state="closed" aria-expanded="false" aria-label="第 4 段"><span class="k-period-head"><span class="k-period-name">4 段</span><span class="k-period-range">10:30</span></span><span class="k-period-spark" aria-hidden="true"><svg class="k-spark is-down" viewBox="0 0 200 22" role="img" aria-label="第 4 段" data-variant="baseline" data-curve="linear"><defs><linearGradient id="ksRi6au" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="3" y2="4.5"><stop class="k-spark-stop-a is-up" offset="0"></stop><stop class="k-spark-stop-b is-up" offset="1"></stop></linearGradient><linearGradient id="ksRi6ad" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="19" y2="4.5"><stop class="k-spark-stop-a is-down" offset="0"></stop><stop class="k-spark-stop-b is-down" offset="1"></stop></linearGradient><clipPath id="ksRi6acu"><rect x="-2" y="-2" width="204" height="6.5"></rect></clipPath><clipPath id="ksRi6acd"><rect x="-2" y="4.5" width="204" height="19.5"></rect></clipPath></defs><line class="k-spark-base" x1="0" x2="200" y1="4.5" y2="4.5"></line><g clip-path="url(#ksRi6acu)" class="k-spark-up"><path class="k-spark-area" d="M2 5L100.5 3L199 19L199 4.5L2 4.5Z" fill="url(#ksRi6au)"></path><path class="k-spark-line" d="M2 5L100.5 3L199 19" data-points="3"></path></g><g clip-path="url(#ksRi6acd)" class="k-spark-down"><path class="k-spark-area" d="M2 5L100.5 3L199 19L199 4.5L2 4.5Z" fill="url(#ksRi6ad)"></path><path class="k-spark-line" d="M2 5L100.5 3L199 19"></path></g></svg></span><span class="k-period-value">-0.30%</span><span class="k-period-word">震荡</span><span class="k-period-foot">成交 15%</span></button><button type="button" class="k-period-cell k-press-flat" data-tone="up" data-state="closed" aria-expanded="false" aria-label="第 5 段"><span class="k-period-head"><span class="k-period-name">5 段</span><span class="k-period-range">11:00</span></span><span class="k-period-spark" aria-hidden="true"><svg class="k-spark is-down" viewBox="0 0 200 22" role="img" aria-label="第 5 段" data-variant="baseline" data-curve="linear"><defs><linearGradient id="ksRimau" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="3" y2="3.5"><stop class="k-spark-stop-a is-up" offset="0"></stop><stop class="k-spark-stop-b is-up" offset="1"></stop></linearGradient><linearGradient id="ksRimad" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="19" y2="3.5"><stop class="k-spark-stop-a is-down" offset="0"></stop><stop class="k-spark-stop-b is-down" offset="1"></stop></linearGradient><clipPath id="ksRimacu"><rect x="-2" y="-2" width="204" height="5.5"></rect></clipPath><clipPath id="ksRimacd"><rect x="-2" y="3.5" width="204" height="20.5"></rect></clipPath></defs><line class="k-spark-base" x1="0" x2="200" y1="3.5" y2="3.5"></line><g clip-path="url(#ksRimacu)" class="k-spark-up"><path class="k-spark-area" d="M2 3L100.5 19L199 17L199 3.5L2 3.5Z" fill="url(#ksRimau)"></path><path class="k-spark-line" d="M2 3L100.5 19L199 17" data-points="3"></path></g><g clip-path="url(#ksRimacd)" class="k-spark-down"><path class="k-spark-area" d="M2 3L100.5 19L199 17L199 3.5L2 3.5Z" fill="url(#ksRimad)"></path><path class="k-spark-line" d="M2 3L100.5 19L199 17"></path></g></svg></span><span class="k-period-value">+0.40%</span><span class="k-period-word">震荡</span><span class="k-period-foot">成交 16%</span></button><button type="button" class="k-period-cell k-press-flat" data-tone="up" data-state="closed" aria-expanded="false" aria-label="第 6 段"><span class="k-period-head"><span class="k-period-name">6 段</span><span class="k-period-range">11:30</span></span><span class="k-period-spark" aria-hidden="true"><svg class="k-spark is-up" viewBox="0 0 200 22" role="img" aria-label="第 6 段" data-variant="baseline" data-curve="linear"><defs><linearGradient id="ksRj6au" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="3" y2="6.5"><stop class="k-spark-stop-a is-up" offset="0"></stop><stop class="k-spark-stop-b is-up" offset="1"></stop></linearGradient><linearGradient id="ksRj6ad" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="19" y2="6.5"><stop class="k-spark-stop-a is-down" offset="0"></stop><stop class="k-spark-stop-b is-down" offset="1"></stop></linearGradient><clipPath id="ksRj6acu"><rect x="-2" y="-2" width="204" height="8.5"></rect></clipPath><clipPath id="ksRj6acd"><rect x="-2" y="6.5" width="204" height="17.5"></rect></clipPath></defs><line class="k-spark-base" x1="0" x2="200" y1="6.5" y2="6.5"></line><g clip-path="url(#ksRj6acu)" class="k-spark-up"><path class="k-spark-area" d="M2 7L100.5 19L199 3L199 6.5L2 6.5Z" fill="url(#ksRj6au)"></path><path class="k-spark-line" d="M2 7L100.5 19L199 3" data-points="3"></path></g><g clip-path="url(#ksRj6acd)" class="k-spark-down"><path class="k-spark-area" d="M2 7L100.5 19L199 3L199 6.5L2 6.5Z" fill="url(#ksRj6ad)"></path><path class="k-spark-line" d="M2 7L100.5 19L199 3"></path></g></svg></span><span class="k-period-value">+0.50%</span><span class="k-period-word">震荡</span><span class="k-period-foot">成交 17%</span></button><button type="button" class="k-period-cell k-press-flat" data-tone="down" data-state="closed" aria-expanded="false" aria-label="第 7 段"><span class="k-period-head"><span class="k-period-name">7 段</span><span class="k-period-range">12:00</span></span><span class="k-period-spark" aria-hidden="true"><svg class="k-spark is-up" viewBox="0 0 200 22" role="img" aria-label="第 7 段" data-variant="baseline" data-curve="linear"><defs><linearGradient id="ksRjmau" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="3" y2="15.5"><stop class="k-spark-stop-a is-up" offset="0"></stop><stop class="k-spark-stop-b is-up" offset="1"></stop></linearGradient><linearGradient id="ksRjmad" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="19" y2="15.5"><stop class="k-spark-stop-a is-down" offset="0"></stop><stop class="k-spark-stop-b is-down" offset="1"></stop></linearGradient><clipPath id="ksRjmacu"><rect x="-2" y="-2" width="204" height="17.5"></rect></clipPath><clipPath id="ksRjmacd"><rect x="-2" y="15.5" width="204" height="8.5"></rect></clipPath></defs><line class="k-spark-base" x1="0" x2="200" y1="15.5" y2="15.5"></line><g clip-path="url(#ksRjmacu)" class="k-spark-up"><path class="k-spark-area" d="M2 15L100.5 19L199 3L199 15.5L2 15.5Z" fill="url(#ksRjmau)"></path><path class="k-spark-line" d="M2 15L100.5 19L199 3" data-points="3"></path></g><g clip-path="url(#ksRjmacd)" class="k-spark-down"><path class="k-spark-area" d="M2 15L100.5 19L199 3L199 15.5L2 15.5Z" fill="url(#ksRjmad)"></path><path class="k-spark-line" d="M2 15L100.5 19L199 3"></path></g></svg></span><span class="k-period-value">-0.60%</span><span class="k-period-word">震荡</span><span class="k-period-foot">成交 18%</span></button><button type="button" class="k-period-cell k-press-flat" data-tone="up" data-state="closed" aria-expanded="false" aria-label="第 8 段"><span class="k-period-head"><span class="k-period-name">8 段</span><span class="k-period-range">12:30</span></span><span class="k-period-spark" aria-hidden="true"><svg class="k-spark is-up" viewBox="0 0 200 22" role="img" aria-label="第 8 段" data-variant="baseline" data-curve="linear"><defs><linearGradient id="ksRk6au" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="3" y2="19.5"><stop class="k-spark-stop-a is-up" offset="0"></stop><stop class="k-spark-stop-b is-up" offset="1"></stop></linearGradient><linearGradient id="ksRk6ad" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="19" y2="19.5"><stop class="k-spark-stop-a is-down" offset="0"></stop><stop class="k-spark-stop-b is-down" offset="1"></stop></linearGradient><clipPath id="ksRk6acu"><rect x="-2" y="-2" width="204" height="21.5"></rect></clipPath><clipPath id="ksRk6acd"><rect x="-2" y="19.5" width="204" height="4.5"></rect></clipPath></defs><line class="k-spark-base" x1="0" x2="200" y1="19.5" y2="19.5"></line><g clip-path="url(#ksRk6acu)" class="k-spark-up"><path class="k-spark-area" d="M2 19L100.5 5L199 3L199 19.5L2 19.5Z" fill="url(#ksRk6au)"></path><path class="k-spark-line" d="M2 19L100.5 5L199 3" data-points="3"></path></g><g clip-path="url(#ksRk6acd)" class="k-spark-down"><path class="k-spark-area" d="M2 19L100.5 5L199 3L199 19.5L2 19.5Z" fill="url(#ksRk6ad)"></path><path class="k-spark-line" d="M2 19L100.5 5L199 3"></path></g></svg></span><span class="k-period-value">+0.70%</span><span class="k-period-word">震荡</span><span class="k-period-foot">成交 19%</span></button></div></div></div></div><div style="display:flex;flex-direction:column;align-items:flex-start;gap:6px;width:100%"><span class="gal-cap" style="width:auto">240px</span><div style="width:240px;max-width:640px;display:flex;flex-direction:column;gap:6px"><div class="k-period" data-slot="period-strip" data-variant="full"><div class="k-period-strip" role="group" aria-label="240px" style="--k-period-count:4"><button type="button" class="k-period-cell k-press-flat" data-tone="up" data-state="closed" aria-expanded="false" aria-label="开盘 09:30 到 10:00，涨 0.58%，冲高，成交占全天 31%"><span class="k-period-head"><span class="k-period-name">开盘</span><span class="k-period-range">09:30–10:00</span></span><span class="k-period-spark" aria-hidden="true"><svg class="k-spark is-up" viewBox="0 0 200 22" role="img" aria-label="开盘 09:30 到 10:00，涨 0.58%，冲高，成交占全天 31%" data-variant="baseline" data-curve="linear"><defs><linearGradient id="ksR8meu" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="3" y2="19.5"><stop class="k-spark-stop-a is-up" offset="0"></stop><stop class="k-spark-stop-b is-up" offset="1"></stop></linearGradient><linearGradient id="ksR8med" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="19" y2="19.5"><stop class="k-spark-stop-a is-down" offset="0"></stop><stop class="k-spark-stop-b is-down" offset="1"></stop></linearGradient><clipPath id="ksR8mecu"><rect x="-2" y="-2" width="204" height="21.5"></rect></clipPath><clipPath id="ksR8mecd"><rect x="-2" y="19.5" width="204" height="4.5"></rect></clipPath></defs><line class="k-spark-base" x1="0" x2="200" y1="19.5" y2="19.5"></line><g clip-path="url(#ksR8mecu)" class="k-spark-up"><path class="k-spark-area" d="M2 19L41.4 15L80.8 11L120.2 13L159.6 8L199 3L199 19.5L2 19.5Z" fill="url(#ksR8meu)"></path><path class="k-spark-line" d="M2 19L41.4 15L80.8 11L120.2 13L159.6 8L199 3" data-points="6"></path></g><g clip-path="url(#ksR8mecd)" class="k-spark-down"><path class="k-spark-area" d="M2 19L41.4 15L80.8 11L120.2 13L159.6 8L199 3L199 19.5L2 19.5Z" fill="url(#ksR8med)"></path><path class="k-spark-line" d="M2 19L41.4 15L80.8 11L120.2 13L159.6 8L199 3"></path></g></svg></span><span class="k-period-value">+0.58%</span><span class="k-period-word">冲高</span><span class="k-period-foot">成交 31%</span></button><button type="button" class="k-period-cell k-press-flat" data-tone="down" data-state="closed" aria-expanded="false" aria-label="上午 10:00 到 11:30，跌 0.32%，回落，成交占全天 27%"><span class="k-period-head"><span class="k-period-name">上午</span><span class="k-period-range">10:00–11:30</span></span><span class="k-period-spark" aria-hidden="true"><svg class="k-spark is-down" viewBox="0 0 200 22" role="img" aria-label="上午 10:00 到 11:30，跌 0.32%，回落，成交占全天 27%" data-variant="baseline" data-curve="linear"><defs><linearGradient id="ksR96eu" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="3" y2="3.5"><stop class="k-spark-stop-a is-up" offset="0"></stop><stop class="k-spark-stop-b is-up" offset="1"></stop></linearGradient><linearGradient id="ksR96ed" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="19" y2="3.5"><stop class="k-spark-stop-a is-down" offset="0"></stop><stop class="k-spark-stop-b is-down" offset="1"></stop></linearGradient><clipPath id="ksR96ecu"><rect x="-2" y="-2" width="204" height="5.5"></rect></clipPath><clipPath id="ksR96ecd"><rect x="-2" y="3.5" width="204" height="20.5"></rect></clipPath></defs><line class="k-spark-base" x1="0" x2="200" y1="3.5" y2="3.5"></line><g clip-path="url(#ksR96ecu)" class="k-spark-up"><path class="k-spark-area" d="M2 3L41.4 7L80.8 11L120.2 14L159.6 19L199 16L199 3.5L2 3.5Z" fill="url(#ksR96eu)"></path><path class="k-spark-line" d="M2 3L41.4 7L80.8 11L120.2 14L159.6 19L199 16" data-points="6"></path></g><g clip-path="url(#ksR96ecd)" class="k-spark-down"><path class="k-spark-area" d="M2 3L41.4 7L80.8 11L120.2 14L159.6 19L199 16L199 3.5L2 3.5Z" fill="url(#ksR96ed)"></path><path class="k-spark-line" d="M2 3L41.4 7L80.8 11L120.2 14L159.6 19L199 16"></path></g></svg></span><span class="k-period-value">-0.32%</span><span class="k-period-word">回落</span><span class="k-period-foot">成交 27%</span></button><button type="button" class="k-period-cell k-press-flat" data-tone="flat" data-state="closed" aria-expanded="false" aria-label="下午 13:00 到 14:30，平，横盘，成交占全天 24%"><span class="k-period-head"><span class="k-period-name">下午</span><span class="k-period-range">13:00–14:30</span></span><span class="k-period-spark" aria-hidden="true"><svg class="k-spark is-flat" viewBox="0 0 200 22" role="img" aria-label="下午 13:00 到 14:30，平，横盘，成交占全天 24%" data-variant="baseline" data-curve="linear"><defs><linearGradient id="ksR9meu" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="3" y2="8.5"><stop class="k-spark-stop-a is-up" offset="0"></stop><stop class="k-spark-stop-b is-up" offset="1"></stop></linearGradient><linearGradient id="ksR9med" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="19" y2="8.5"><stop class="k-spark-stop-a is-down" offset="0"></stop><stop class="k-spark-stop-b is-down" offset="1"></stop></linearGradient><clipPath id="ksR9mecu"><rect x="-2" y="-2" width="204" height="10.5"></rect></clipPath><clipPath id="ksR9mecd"><rect x="-2" y="8.5" width="204" height="15.5"></rect></clipPath></defs><line class="k-spark-base" x1="0" x2="200" y1="8.5" y2="8.5"></line><g clip-path="url(#ksR9mecu)" class="k-spark-up"><path class="k-spark-area" d="M2 8L51.25 19L100.5 3L149.75 14L199 8L199 8.5L2 8.5Z" fill="url(#ksR9meu)"></path><path class="k-spark-line" d="M2 8L51.25 19L100.5 3L149.75 14L199 8" data-points="5"></path></g><g clip-path="url(#ksR9mecd)" class="k-spark-down"><path class="k-spark-area" d="M2 8L51.25 19L100.5 3L149.75 14L199 8L199 8.5L2 8.5Z" fill="url(#ksR9med)"></path><path class="k-spark-line" d="M2 8L51.25 19L100.5 3L149.75 14L199 8"></path></g></svg></span><span class="k-period-value">0.00%</span><span class="k-period-word">横盘</span><span class="k-period-foot">成交 24%</span></button><button type="button" class="k-period-cell k-press-flat" data-tone="up" data-state="closed" aria-expanded="false" aria-label="尾盘 14:30 到 15:00，涨 0.42%，拉升，成交占全天 18%"><span class="k-period-head"><span class="k-period-name">尾盘</span><span class="k-period-range">14:30–15:00</span></span><span class="k-period-spark" aria-hidden="true"><svg class="k-spark is-up" viewBox="0 0 200 22" role="img" aria-label="尾盘 14:30 到 15:00，涨 0.42%，拉升，成交占全天 18%" data-variant="baseline" data-curve="linear"><defs><linearGradient id="ksRa6eu" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="3" y2="19.5"><stop class="k-spark-stop-a is-up" offset="0"></stop><stop class="k-spark-stop-b is-up" offset="1"></stop></linearGradient><linearGradient id="ksRa6ed" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="19" y2="19.5"><stop class="k-spark-stop-a is-down" offset="0"></stop><stop class="k-spark-stop-b is-down" offset="1"></stop></linearGradient><clipPath id="ksRa6ecu"><rect x="-2" y="-2" width="204" height="21.5"></rect></clipPath><clipPath id="ksRa6ecd"><rect x="-2" y="19.5" width="204" height="4.5"></rect></clipPath></defs><line class="k-spark-base" x1="0" x2="200" y1="19.5" y2="19.5"></line><g clip-path="url(#ksRa6ecu)" class="k-spark-up"><path class="k-spark-area" d="M2 19L67.67 15L133.33 10L199 3L199 19.5L2 19.5Z" fill="url(#ksRa6eu)"></path><path class="k-spark-line" d="M2 19L67.67 15L133.33 10L199 3" data-points="4"></path></g><g clip-path="url(#ksRa6ecd)" class="k-spark-down"><path class="k-spark-area" d="M2 19L67.67 15L133.33 10L199 3L199 19.5L2 19.5Z" fill="url(#ksRa6ed)"></path><path class="k-spark-line" d="M2 19L67.67 15L133.33 10L199 3"></path></g></svg></span><span class="k-period-value">+0.42%</span><span class="k-period-word">拉升</span><span class="k-period-foot">成交 18%</span></button></div></div></div></div><div style="display:flex;flex-direction:column;align-items:flex-start;gap:6px;width:100%"><span class="gal-cap" style="width:auto">空列表</span><div style="width:100%;max-width:640px;display:flex;flex-direction:column;gap:6px"><div class="k-period" data-slot="period-strip" data-variant="full"><div class="k-period-strip" role="group" aria-label="空列表" style="--k-period-count:0"></div></div></div></div>
++
++</body>
++</html>
+diff --git a/packages/react/design-system/components/bundle.css b/packages/react/design-system/components/bundle.css
+index f6c0e08b..fb0e6382 100644
+--- a/packages/react/design-system/components/bundle.css
++++ b/packages/react/design-system/components/bundle.css
+@@ -16853,6 +16853,203 @@ button.k-quote-card.is-link:focus-visible {
+   inset: -3px 0 auto;
+ }
+ 
++.k-period {
++  min-width: 0;
++  container-type: inline-size;
++}
++
++.k-period-strip {
++  grid-template-columns: repeat(var(--k-period-count, 4), minmax(0, 1fr));
++  gap: var(--space-1);
++  min-width: 0;
++  display: grid;
++}
++
++.k-period-cell {
++  align-items: stretch;
++  gap: var(--space-hair);
++  min-width: 0;
++  padding: var(--space-1) var(--space-2);
++  border: 1px solid var(--k-separable-tertiary-borderColor);
++  border-radius: var(--radius-control);
++  background: var(--k-container-tertiary-background);
++  color: var(--k-content-secondary-foreground);
++  font: inherit;
++  text-align: left;
++  cursor: pointer;
++  outline: 0;
++  flex-direction: column;
++  margin: 0;
++  display: flex;
++}
++
++.k-period-cell:hover:not([aria-disabled="true"]) {
++  background: var(--k-selectable-background-hover);
++}
++
++.k-period-cell:active:not([aria-disabled="true"]) {
++  background: var(--k-selectable-background-active);
++}
++
++.k-period-cell:focus-visible {
++  outline: var(--k-focused-outlineWidth) solid var(--k-focused-outlineColor);
++  outline-offset: var(--k-focused-outlineOffset);
++}
++
++.k-period-cell[data-state="open"], .k-period-cell[data-state="open"]:hover {
++  border-color: var(--k-separable-primary-borderColor);
++  background: var(--k-selectable-background-selected);
++}
++
++.k-period-cell[data-state="muted"] {
++  cursor: default;
++  background: none;
++  border-style: dashed;
++}
++
++.k-period-head {
++  justify-content: space-between;
++  align-items: baseline;
++  gap: var(--space-1);
++  min-width: 0;
++  font: var(--text-caption) var(--font-sans);
++  display: flex;
++}
++
++.k-period-name {
++  color: var(--k-content-primary-foreground);
++  white-space: nowrap;
++  text-overflow: ellipsis;
++  overflow: hidden;
++}
++
++.k-period-range {
++  color: var(--k-content-secondary-foreground);
++  font-family: var(--font-num);
++  font-variant-numeric: tabular-nums;
++  white-space: nowrap;
++  flex: none;
++}
++
++.k-period-spark {
++  min-width: 0;
++  height: 22px;
++  display: block;
++}
++
++.k-period-spark > svg {
++  width: 100%;
++  height: 22px;
++  display: block;
++}
++
++.k-period-value {
++  color: var(--k-content-primary-foreground);
++  font: var(--text-data) var(--font-num);
++  font-variant-numeric: tabular-nums;
++  white-space: nowrap;
++  text-overflow: ellipsis;
++  overflow: hidden;
++}
++
++.k-period-cell[data-tone="up"] .k-period-value {
++  color: var(--k-tone-up-foreground);
++}
++
++.k-period-cell[data-tone="down"] .k-period-value {
++  color: var(--k-tone-down-foreground);
++}
++
++.k-period-cell[data-state="muted"] .k-period-value {
++  color: var(--k-content-secondary-foreground);
++}
++
++.k-period-word, .k-period-foot {
++  min-height: 16px;
++  color: var(--k-content-secondary-foreground);
++  font: var(--text-caption) var(--font-sans);
++  white-space: nowrap;
++  text-overflow: ellipsis;
++  overflow: hidden;
++}
++
++.k-period-foot {
++  font-family: var(--font-num);
++  font-variant-numeric: tabular-nums;
++}
++
++@container not (min-width: 480px) {
++  .k-period-range {
++    display: none;
++  }
++}
++
++@container not (min-width: 360px) {
++  .k-period-cell {
++    padding: var(--space-1);
++  }
++}
++
++.k-facts {
++  gap: var(--space-hair) var(--space-3);
++  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
++  min-width: 0;
++  margin: 0;
++  display: grid;
++}
++
++.k-fact {
++  align-items: baseline;
++  gap: var(--space-2);
++  min-width: 0;
++  display: flex;
++}
++
++.k-fact > dt {
++  text-overflow: ellipsis;
++  min-width: 3.5em;
++  color: var(--k-content-secondary-foreground);
++  font: var(--text-caption) var(--font-sans);
++  white-space: nowrap;
++  flex: 0 100 auto;
++  overflow: hidden;
++}
++
++.k-fact > dd {
++  align-items: baseline;
++  gap: var(--space-1);
++  flex: 0 auto;
++  min-width: 0;
++  margin: 0;
++  display: flex;
++}
++
++.k-fact-value {
++  min-width: 0;
++  color: var(--k-content-primary-foreground);
++  font: var(--text-data) var(--font-num);
++  font-variant-numeric: tabular-nums;
++  white-space: nowrap;
++  text-overflow: ellipsis;
++  overflow: hidden;
++}
++
++.k-fact[data-tone="up"] .k-fact-value {
++  color: var(--k-tone-up-foreground);
++}
++
++.k-fact[data-tone="down"] .k-fact-value {
++  color: var(--k-tone-down-foreground);
++}
++
++.k-fact-note {
++  color: var(--k-content-secondary-foreground);
++  font: var(--text-caption) var(--font-num);
++  font-variant-numeric: tabular-nums;
++  white-space: nowrap;
++  flex: none;
++}
++
+ .k-rating {
+   flex-direction: column;
+   align-items: center;
+@@ -43402,6 +43599,7 @@ button.k-rb-status:focus-visible {
+   --k-morph-sy: initial;
+   --k-morph-x: initial;
+   --k-morph-y: initial;
++  --k-period-count: initial;
+   --k-pr-cell-min: initial;
+   --k-pr-cols: initial;
+   --k-proximity-background: initial;
+diff --git a/packages/react/gallery/demos.tsx b/packages/react/gallery/demos.tsx
+index 6648ef04..a2efee69 100644
+--- a/packages/react/gallery/demos.tsx
++++ b/packages/react/gallery/demos.tsx
+@@ -137,6 +137,7 @@ import { FloatingWindowDemo } from './pages/floating-window.tsx'
+ import { MotionPreferenceDemo } from './pages/motion-preference.tsx'
+ import { HeatStripDemo } from './pages/heat-strip.tsx'
+ import { KeyStatsDemo, PeerCardsDemo, PerformanceStripDemo, RangeBarTvDemo, WatchlistDemo } from './pages/overview.tsx'
++import { FactListDemo, PeriodStripDemo } from './pages/period-strip.tsx'
+ import {
+   CompanyProfileDemo,
+   CrossRatesDemo,
+@@ -537,6 +538,9 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
+   'rating-text': RatingTextDemo,
+   'technical-rating': TechnicalRatingDemo,
+   'performance-strip': PerformanceStripDemo,
++  // #534 搬自 KATANAview #2980。
++  'period-strip': PeriodStripDemo,
++  'fact-list': FactListDemo,
+   'peer-cards': PeerCardsDemo,
+   'key-stats': KeyStatsDemo,
+   'symbol-info': SymbolInfoDemo,
+diff --git a/packages/react/gallery/guidance/quotes.ts b/packages/react/gallery/guidance/quotes.ts
+index 40c5d94c..e0bc5e3c 100644
+--- a/packages/react/gallery/guidance/quotes.ts
++++ b/packages/react/gallery/guidance/quotes.ts
+@@ -108,6 +108,35 @@ const quotes: GuidanceMap = {
+       '涨跌带三角与符号，不只靠颜色。',
+     ],
+   },
++  'fact-list': {
++    aliases: ['Definition list', 'Facts', 'Stat list', 'Detail rows', '明细', '事实表'],
++    use: [
++      '时段条展开后列这一段的几项事实：涨跌、最高（时刻）、最低（时刻）、回撤、成交占比。',
++      '读数与时刻由调用方格式化好，涨跌给 tone，只上在读数上。',
++    ],
++    avoid: ['要标题、大号数值、可点标签的三列卡用 key-stats。', '要排序、多列的用 data-grid。'],
++    a11y: [
++      '原生 dl：每项 div > dt + dd，读屏按「标签，读数，时刻」读。',
++      '旁边没有标题时给 label（aria-label）。',
++      '涨跌带符号（调用方写进 value），不只靠颜色。',
++    ],
++  },
++  'period-strip': {
++    aliases: ['Session strip', 'Intraday segments', 'Period breakdown', '分时段', '四段条', '复盘时段'],
++    use: [
++      '复盘里把一天切成开盘、上午、下午、尾盘几段，每段一格看涨跌与形态，点一格在条下面展开这一段的明细（事实表用 fact-list）。',
++      '盘中还没到的段给 muted 与「未到」，缺分钟的数据在 values 里写 null，线在那里断开。',
++      '几个指数并排比时用 variant="compact"，表头写一次段名，每条只写读数与词。',
++      '读数由调用方格式化好（「+0.58%」），涨跌给 tone；段首价给 baseline，迷你走势以它为界上涨色下跌色。',
++    ],
++    avoid: ['按周期（1 日到全部）看涨跌幅并切图表区间用 performance-strip。', '只要一条走势用 sparkline。'],
++    a11y: [
++      '整条是 role=group，读屏名取 label；每格是原生 button，读屏名取 description（整句，含时间范围，因为窄时范围会收起）。',
++      '展开的格 aria-expanded=true；没读数的格 aria-disabled（仍在 Tab 次序里，能读到「未到」），不用 disabled。',
++      '迷你走势对读屏隐藏，读数与词已在 description 里。',
++      '涨跌带符号（调用方写进 value），不只靠颜色。',
++    ],
++  },
+   'performance-strip': {
+     aliases: ['Performance row', 'Returns table', 'Period selector', 'Segmented stats'],
+     use: ['品种页上按周期（1 日到全部）看涨跌幅。', '点一格同时切换图表区间。'],
+diff --git a/packages/react/gallery/pages/period-strip.tsx b/packages/react/gallery/pages/period-strip.tsx
+new file mode 100644
+index 00000000..57b1a8b4
+--- /dev/null
++++ b/packages/react/gallery/pages/period-strip.tsx
+@@ -0,0 +1,347 @@
++// SPDX-License-Identifier: MIT
++import { useState, type ReactNode } from 'react'
++import { FactList, PeriodStrip, type FactItem, type PeriodStripCell } from '../../src/quotes'
++
++// #534 时段条的演示（搬自 KATANAview #2980 的复盘四段条）。点位、涨跌幅、词与脚注都是演示用的，不是真实行情。
++
++/** 示例的一行：说明写在件上方一行、跟件左对齐（这页的说明较长，放左侧 84px 的小标列会折成两三行、跟件顶边对不齐）。 */
++function Stacked({ name, children }: { name: string; children: ReactNode }) {
++  return (
++    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 6, width: '100%' }}>
++      <span className="gal-cap" style={{ width: 'auto' }}>
++        {name}
++      </span>
++      {children}
++    </div>
++  )
++}
++
++const ramp = (from: number, steps: readonly number[]) => steps.map((step) => from + step)
++
++export const DAY: readonly PeriodStripCell[] = [
++  {
++    id: 'open',
++    label: '开盘',
++    range: '09:30–10:00',
++    values: ramp(3100, [0, 4, 9, 7, 12, 18]),
++    baseline: 3100,
++    value: '+0.58%',
++    tone: 'up',
++    word: '冲高',
++    foot: '成交 31%',
++    description: '开盘 09:30 到 10:00，涨 0.58%，冲高，成交占全天 31%',
++  },
++  {
++    id: 'morning',
++    label: '上午',
++    range: '10:00–11:30',
++    values: [3118, 3115, 3112, 3110, 3106, 3108],
++    baseline: 3118,
++    value: '-0.32%',
++    tone: 'down',
++    word: '回落',
++    foot: '成交 27%',
++    description: '上午 10:00 到 11:30，跌 0.32%，回落，成交占全天 27%',
++  },
++  {
++    id: 'afternoon',
++    label: '下午',
++    range: '13:00–14:30',
++    values: [3108, 3106, 3109, 3107, 3108],
++    baseline: 3108,
++    value: '0.00%',
++    tone: 'flat',
++    word: '横盘',
++    foot: '成交 24%',
++    description: '下午 13:00 到 14:30，平，横盘，成交占全天 24%',
++  },
++  {
++    id: 'close',
++    label: '尾盘',
++    range: '14:30–15:00',
++    values: [3108, 3111, 3115, 3121],
++    baseline: 3108,
++    value: '+0.42%',
++    tone: 'up',
++    word: '拉升',
++    foot: '成交 18%',
++    description: '尾盘 14:30 到 15:00，涨 0.42%，拉升，成交占全天 18%',
++  },
++]
++
++/** 缺分钟（values 里有 null，线断开）与未到（muted）。 */
++const LIVE: readonly PeriodStripCell[] = [
++  DAY[0]!,
++  {
++    ...DAY[1]!,
++    values: [3118, 3116, null, null, 3110, 3106, null, 3108],
++    word: '回落（缺 3 分钟）',
++    description: '上午，跌 0.32%，回落，缺 3 分钟的数据',
++  },
++  {
++    id: 'afternoon',
++    label: '下午',
++    range: '13:00–14:30',
++    value: '—',
++    word: '未到',
++    muted: true,
++    description: '下午，未到',
++  },
++  {
++    id: 'close',
++    label: '尾盘',
++    range: '14:30–15:00',
++    value: '—',
++    word: '未到',
++    muted: true,
++    description: '尾盘，未到',
++  },
++]
++
++function Strip({
++  cells,
++  label,
++  variant,
++  start = null,
++  width,
++  testId,
++}: {
++  cells: readonly PeriodStripCell[]
++  label: string
++  variant?: 'full' | 'compact'
++  start?: string | null
++  width?: number
++  testId?: string
++}) {
++  const [open, setOpen] = useState<string | null>(start)
++  const cell = cells.find((item) => item.id === open)
++  return (
++    <div
++      style={{ width: width ?? '100%', maxWidth: 640, display: 'flex', flexDirection: 'column', gap: 6 }}
++      data-testid={testId}
++    >
++      <PeriodStrip cells={cells} label={label} variant={variant} value={open} onValueChange={setOpen} />
++      {cell ? <p className="gal-note">展开：{cell.description}（展开的内容由调用方画在这里）</p> : null}
++      {cell && testId === 'period-main' ? <FactList items={FACTS} label={`${cell.label}明细`} /> : null}
++    </div>
++  )
++}
++
++function UpDown({ mode, children }: { mode: 'cn' | 'intl'; children: ReactNode }) {
++  return (
++    <div data-updown={mode} style={{ width: '100%', maxWidth: 640 }}>
++      {children}
++    </div>
++  )
++}
++
++/** 几条并排比：表头写一次段名，每条 compact 只写读数与词。 */
++function Compare() {
++  const rows = [
++    { name: '上证指数', cells: DAY },
++    {
++      name: '创业板指',
++      cells: DAY.map((cell, index) => ({
++        ...cell,
++        id: `cy-${cell.id}`,
++        value: ['+1.12%', '-0.85%', '+0.05%', '-0.20%'][index]!,
++        tone: (['up', 'down', 'up', 'down'] as const)[index]!,
++        word: ['冲高', '跳水', '横盘', '回落'][index]!,
++      })),
++    },
++  ]
++  return (
++    <div
++      style={{
++        display: 'grid',
++        gridTemplateColumns: 'max-content minmax(0, 1fr)',
++        gap: '4px 8px',
++        width: '100%',
++        maxWidth: 640,
++      }}
++    >
++      <span />
++      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 4 }}>
++        {DAY.map((cell) => (
++          <span key={cell.id} className="gal-note" style={{ paddingInline: 8 }}>
++            {cell.label}
++          </span>
++        ))}
++      </div>
++      {rows.map((row) => (
++        <div key={row.name} style={{ display: 'contents' }}>
++          <span style={{ alignSelf: 'center' }}>{row.name}</span>
++          <PeriodStrip cells={row.cells} label={`${row.name}分时段`} variant="compact" />
++        </div>
++      ))}
++    </div>
++  )
++}
++
++export function PeriodStripStatesDemo() {
++  return (
++    <>
++      <Stacked name="正常（点一格展开，再点收起）">
++        <Strip cells={DAY} label="上证指数分时段" start="open" testId="period-main" />
++      </Stacked>
++      <Stacked name="盘中：缺分钟、未到">
++        <Strip cells={LIVE} label="盘中分时段" testId="period-live" />
++      </Stacked>
++      <Stacked name="compact：几条并排比">
++        <Compare />
++      </Stacked>
++      <Stacked name="330px 窄格（收起时间范围、收紧内距）">
++        <Strip cells={DAY} label="窄格分时段" width={330} testId="period-narrow" />
++      </Stacked>
++      <Stacked name="红涨绿跌（data-updown=cn）">
++        <UpDown mode="cn">
++          <PeriodStrip cells={DAY} label="红涨绿跌" />
++        </UpDown>
++      </Stacked>
++      <Stacked name="绿涨红跌（data-updown=intl）">
++        <UpDown mode="intl">
++          <PeriodStrip cells={DAY} label="绿涨红跌" />
++        </UpDown>
++      </Stacked>
++    </>
++  )
++}
++
++const WORST: readonly PeriodStripCell[] = [
++  {
++    id: 'w1',
++    label: '*ST 退市整理期集合竞价与开盘前三十分钟',
++    range: '09:15–10:00',
++    values: [1.23, null, null, null, null, 1.2],
++    baseline: 1.23,
++    value: '-99.99%',
++    tone: 'down',
++    word: '跌停后停牌缺值（全天无成交）',
++    foot: '成交 0.00% · 封单 12345678 手',
++    description: '*ST 退市整理期集合竞价与开盘前三十分钟，跌 99.99%，跌停后停牌缺值',
++  },
++  {
++    id: 'w2',
++    label: '零',
++    range: '10:00–11:30',
++    values: [0, 0, 0],
++    baseline: 0,
++    value: '0.00%',
++    tone: 'flat',
++    word: '',
++    foot: '',
++    description: '零，涨跌为零',
++  },
++  {
++    id: 'w3',
++    label: '只有一个点',
++    values: [12.5],
++    baseline: 12.5,
++    value: '+1234.56%',
++    tone: 'up',
++    word: '涨停',
++    foot: '',
++    description: '只有一个点，涨 1234.56%',
++  },
++  { id: 'w4', label: '缺值', value: '—', muted: true, description: '缺值，没有数据' },
++]
++
++const MANY: readonly PeriodStripCell[] = Array.from({ length: 8 }, (_, index) => ({
++  id: `m${index}`,
++  label: `${index + 1} 段`,
++  range: `${9 + Math.floor(index / 2)}:${index % 2 ? '30' : '00'}`,
++  values: [10, 10 + Math.sin(index), 10 + Math.cos(index)],
++  baseline: 10,
++  value: `${index % 3 === 0 ? '-' : '+'}0.${index}0%`,
++  tone: index % 3 === 0 ? ('down' as const) : ('up' as const),
++  word: '震荡',
++  foot: `成交 ${12 + index}%`,
++  description: `第 ${index + 1} 段`,
++}))
++
++/** 最坏情况：超长中文段名与 *ST、跌 99.99%、零、只有一个点、缺值、8 段、240px。 */
++export function PeriodStripWorstDemo() {
++  return (
++    <>
++      <Stacked name="最坏情况">
++        <Strip cells={WORST} label="最坏情况" testId="period-worst" />
++      </Stacked>
++      <Stacked name="8 段">
++        <Strip cells={MANY} label="8 段" />
++      </Stacked>
++      <Stacked name="240px">
++        <Strip cells={DAY} label="240px" width={240} />
++      </Stacked>
++      <Stacked name="空列表">
++        <Strip cells={[]} label="空列表" />
++      </Stacked>
++    </>
++  )
++}
++
++export function PeriodStripDemo() {
++  return (
++    <>
++      <PeriodStripStatesDemo />
++      <PeriodStripWorstDemo />
++    </>
++  )
++}
++
++const FACTS: readonly FactItem[] = [
++  { label: '涨跌', value: '+0.58%', tone: 'up' },
++  { label: '最高', value: '3118.42', note: '09:58' },
++  { label: '最低', value: '3099.10', note: '09:31' },
++  { label: '最大回撤', value: '-0.21%', tone: 'down', note: '09:44' },
++  { label: '成交占比', value: '31%' },
++  { label: '振幅', value: '0.62%' },
++]
++
++const WORST_FACTS: readonly FactItem[] = [
++  { label: '*ST 退市整理期封单额占流通市值', value: '12345678901.23', tone: 'up', note: '14:59:59' },
++  { label: '零', value: '0.00%', tone: 'flat' },
++  { label: '负', value: '-99.99%', tone: 'down' },
++  { label: '缺值', value: '—', note: '停牌' },
++]
++
++/** 事实表的最坏情况：超长标签、超长读数带时刻、零、负、缺值；窄容器里同一组数据每行一项。组件截图直接挂它。 */
++export function FactListWorstDemo() {
++  return (
++    <>
++      <Stacked name="最坏情况">
++        <div style={{ width: '100%', maxWidth: 640 }} data-testid="fact-worst">
++          <FactList label="最坏情况" items={WORST_FACTS} />
++        </div>
++      </Stacked>
++      <Stacked name="窄 160px：长标签、长读数带时刻">
++        <div style={{ width: 160 }} data-testid="fact-narrow-worst">
++          <FactList label="窄的最坏情况" items={WORST_FACTS} />
++        </div>
++      </Stacked>
++      <Stacked name="窄 160px：每行一项">
++        <div style={{ width: 160 }}>
++          <FactList items={FACTS.slice(0, 3)} label="窄" />
++        </div>
++      </Stacked>
++    </>
++  )
++}
++
++/** 事实表：时段条展开后的明细，再接最坏情况。 */
++export function FactListDemo() {
++  return (
++    <>
++      <Stacked name="展开的一段">
++        <div style={{ width: '100%', maxWidth: 640 }}>
++          <FactList items={FACTS} label="开盘 09:30–10:00 明细" />
++        </div>
++      </Stacked>
++      <Stacked name="红涨绿跌（data-updown=cn）">
++        <div data-updown="cn" style={{ width: '100%', maxWidth: 640 }}>
++          <FactList items={FACTS} label="红涨绿跌" />
++        </div>
++      </Stacked>
++      <FactListWorstDemo />
++    </>
++  )
++}
+diff --git a/packages/react/gallery/props.generated.json b/packages/react/gallery/props.generated.json
+index 1e598d09..338bfc65 100644
+--- a/packages/react/gallery/props.generated.json
++++ b/packages/react/gallery/props.generated.json
+@@ -25241,6 +25241,90 @@
+       "source": "src/katana/freshness-badge.tsx",
+       "props": []
+     },
++    "FactItem": {
++      "kind": "type",
++      "source": "src/quotes/fact-list.tsx",
++      "props": [
++        {
++          "name": "id",
++          "type": "string",
++          "required": false,
++          "description": "Stable id; defaults to the label."
++        },
++        {
++          "name": "label",
++          "type": "string",
++          "required": true,
++          "description": "Label before the reading, e.g."
++        },
++        {
++          "name": "value",
++          "type": "string",
++          "required": true,
++          "description": "The reading, already formatted, e.g."
++        },
++        {
++          "name": "tone",
++          "type": "Tone",
++          "required": false,
++          "description": "Direction of the reading; only the reading is colored."
++        },
++        {
++          "name": "note",
++          "type": "string",
++          "required": false,
++          "description": "Small note after the reading, usually the time, e.g."
++        }
++      ]
++    },
++    "FactList": {
++      "kind": "component",
++      "source": "src/quotes/fact-list.tsx",
++      "props": [
++        {
++          "name": "items",
++          "type": "readonly FactItem[]",
++          "required": true,
++          "description": "The facts in reading order."
++        },
++        {
++          "name": "label",
++          "type": "string",
++          "required": false,
++          "description": "Accessible name of the list; omit when a heading next to it already names it."
++        },
++        {
++          "name": "className",
++          "type": "string",
++          "required": false,
++          "description": "Extra class names on the root."
++        }
++      ]
++    },
++    "FactListProps": {
++      "kind": "type",
++      "source": "src/quotes/fact-list.tsx",
++      "props": [
++        {
++          "name": "items",
++          "type": "readonly FactItem[]",
++          "required": true,
++          "description": "The facts in reading order."
++        },
++        {
++          "name": "label",
++          "type": "string",
++          "required": false,
++          "description": "Accessible name of the list; omit when a heading next to it already names it."
++        },
++        {
++          "name": "className",
++          "type": "string",
++          "required": false,
++          "description": "Extra class names on the root."
++        }
++      ]
++    },
+     "FallbackAttempt": {
+       "kind": "type",
+       "source": "src/blocks/fallback-chain/fallback-model.ts",
+@@ -52295,6 +52379,181 @@
+         }
+       ]
+     },
++    "PeriodStrip": {
++      "kind": "component",
++      "source": "src/quotes/period-strip.tsx",
++      "props": [
++        {
++          "name": "cells",
++          "type": "readonly PeriodStripCell[]",
++          "required": true,
++          "description": "The periods, left to right; they share the width equally."
++        },
++        {
++          "name": "value",
++          "type": "string | null",
++          "required": false,
++          "description": "The open cell's id (controlled); null when none is open."
++        },
++        {
++          "name": "defaultValue",
++          "type": "string | null",
++          "required": false,
++          "default": "null",
++          "description": "The open cell's id at first (uncontrolled)."
++        },
++        {
++          "name": "onValueChange",
++          "type": "(value: string | null) => void",
++          "required": false,
++          "description": "Called with the cell id when a cell is opened, or null when the open cell is clicked again."
++        },
++        {
++          "name": "label",
++          "type": "string",
++          "required": true,
++          "description": "Accessible name of the whole strip (role=group)."
++        },
++        {
++          "name": "variant",
++          "type": "PeriodStripVariant",
++          "required": false,
++          "default": "'full'",
++          "description": "full (default) draws the name, range, mini trend, reading, word and footnote; compact only the reading and the word."
++        },
++        {
++          "name": "className",
++          "type": "string",
++          "required": false,
++          "description": "Extra class names on the root."
++        }
++      ]
++    },
++    "PeriodStripCell": {
++      "kind": "type",
++      "source": "src/quotes/period-strip.tsx",
++      "props": [
++        {
++          "name": "id",
++          "type": "string",
++          "required": true,
++          "description": "Stable id; it is what value and onValueChange carry."
++        },
++        {
++          "name": "label",
++          "type": "string",
++          "required": true,
++          "description": "Period name, e.g."
++        },
++        {
++          "name": "range",
++          "type": "string",
++          "required": false,
++          "description": "Time range, e.g."
++        },
++        {
++          "name": "values",
++          "type": "readonly (number | null)[]",
++          "required": false,
++          "description": "Mini trend from old to new; null is a missing point and breaks the line."
++        },
++        {
++          "name": "baseline",
++          "type": "number | null",
++          "required": false,
++          "description": "Baseline of the mini trend (the period's first price): above it is the up color, below it the down color."
++        },
++        {
++          "name": "value",
++          "type": "string",
++          "required": true,
++          "description": "The main reading, already formatted by the caller, e.g."
++        },
++        {
++          "name": "tone",
++          "type": "Tone",
++          "required": false,
++          "description": "Direction of the reading; only the reading is colored."
++        },
++        {
++          "name": "word",
++          "type": "string",
++          "required": false,
++          "description": "One word: the shape of the period, or \"Not yet\" / \"No data\"."
++        },
++        {
++          "name": "foot",
++          "type": "string",
++          "required": false,
++          "description": "Footnote, e.g."
++        },
++        {
++          "name": "muted",
++          "type": "boolean",
++          "required": false,
++          "description": "No reading (not reached yet, no data): the cell is dimmed, dashed and cannot be opened."
++        },
++        {
++          "name": "description",
++          "type": "string",
++          "required": true,
++          "description": "Accessible name of the cell, a whole sentence."
++        }
++      ]
++    },
++    "PeriodStripProps": {
++      "kind": "type",
++      "source": "src/quotes/period-strip.tsx",
++      "props": [
++        {
++          "name": "cells",
++          "type": "readonly PeriodStripCell[]",
++          "required": true,
++          "description": "The periods, left to right; they share the width equally."
++        },
++        {
++          "name": "value",
++          "type": "string | null",
++          "required": false,
++          "description": "The open cell's id (controlled); null when none is open."
++        },
++        {
++          "name": "defaultValue",
++          "type": "string | null",
++          "required": false,
++          "description": "The open cell's id at first (uncontrolled)."
++        },
++        {
++          "name": "onValueChange",
++          "type": "(value: string | null) => void",
++          "required": false,
++          "description": "Called with the cell id when a cell is opened, or null when the open cell is clicked again."
++        },
++        {
++          "name": "label",
++          "type": "string",
++          "required": true,
++          "description": "Accessible name of the whole strip (role=group)."
++        },
++        {
++          "name": "variant",
++          "type": "PeriodStripVariant",
++          "required": false,
++          "description": "full (default) draws the name, range, mini trend, reading, word and footnote; compact only the reading and the word."
++        },
++        {
++          "name": "className",
++          "type": "string",
++          "required": false,
++          "description": "Extra class names on the root."
++        }
++      ]
++    },
++    "PeriodStripVariant": {
++      "kind": "type",
++      "source": "src/quotes/period-strip.tsx",
++      "props": []
++    },
+     "PeriodUnit": {
+       "kind": "type",
+       "source": "src/quant/period-returns-model.ts",
+diff --git a/packages/react/gallery/registry.ts b/packages/react/gallery/registry.ts
+index eaefe3a9..de2fe7e2 100644
+--- a/packages/react/gallery/registry.ts
++++ b/packages/react/gallery/registry.ts
+@@ -6924,6 +6924,64 @@ export const PAGES: readonly DocPage[] = [
+       'QuoteCard\n  span（名字 · 代码）\n  span（价）\n  span（三角 · 涨跌 · 涨跌幅）\n  Sparkline\n  span（footer）\nQuoteStrip\n  div role=list\n    div role=listitem\n      QuoteCard size=sm',
+     keys: [['Tab / Enter', '有 onSelect 时到卡上、触发']],
+   },
++  {
++    id: 'fact-list',
++    group: 'quotes',
++    cardHeight: 110,
++    title: 'FactList 事实表',
++    summary:
++      '紧凑的定义列表：一项一行「标签 + 等宽读数 + 时刻」，auto-fill 每项最窄 150px。时段条展开后的明细这类地方用。搬自 KATANAview #2980 的 .kc-rp-fact。',
++    exports: ['FactList'],
++    propParts: [
++      {
++        part: 'FactList',
++        note: 'items 每项 { id?, label, value, tone?, note? }：读数由调用方格式化好，tone 只给读数上色，note 一般写时刻。',
++      },
++    ],
++    states: [
++      '网格 repeat(auto-fill, minmax(150px, 1fr))，行距 2px、列距 12px；窄到 150px 以下每行一项。',
++      '标签 caption 11px 次级墨色、最窄 3.5em（读数对齐成一列）；读数 data 12px 等宽，涨跌色跟 data-updown；时刻 caption 等宽次级墨色。',
++      '读数放不下时省略号截断，标签与时刻不缩。',
++    ],
++    donts: ['不要拿它当大号指标卡：要标题与大号数值用 KeyStats。', '标签与时刻不上涨跌色。'],
++    composition: 'FactList（dl）\n  div.k-fact × n\n    dt（标签）\n    dd\n      读数 · 时刻',
++    keys: [],
++  },
++  {
++    id: 'period-strip',
++    group: 'quotes',
++    cardHeight: 150,
++    title: 'PeriodStrip 时段条',
++    summary:
++      '一天切成几段，每段一小格：段名、时间范围、迷你走势（以段首为界上涨色下跌色）、主读数（涨跌色）、一个词、一行脚注；格子是按钮，点一格展开、再点收起，展开的内容由调用方画在条下面。不带数据与文案。搬自 KATANAview #2980（复盘四段条）。',
++    exports: ['PeriodStrip'],
++    propParts: [
++      {
++        part: 'PeriodStrip',
++        note: 'cells 的每格：id、label、value、description 必填；range、values、baseline、tone（默认 flat）、word、foot、muted 可选。展开的格受控（value / onValueChange）或不受控（defaultValue）。',
++      },
++    ],
++    states: [
++      '几格等宽（grid repeat(n, minmax(0, 1fr))），格间 4px；格子 1px 三级分隔线边、--radius-control 圆角、三级容器底。',
++      '悬停 selectable hover 底，按下 selectable active 底并下沉 2px（k-press-flat）；展开 selectable selected 底加一级分隔线边，aria-expanded=true。',
++      '没有读数（muted）：透明底、虚线边、默认箭头，读数改次级墨色，aria-disabled，点了不展开。',
++      '字号三级：段名、范围、词、脚注 caption 11px，读数 data 12px 等宽数字；涨跌色只上在读数上（--k-tone-*，跟 data-updown 走红涨或绿涨）。',
++      '迷你走势高 22px，宽跟格子；values 里的 null 让线断开不连；有效值不到两个或没有基准不画线，位置留空，读数不上移。',
++      '条宽 < 480px 收起时间范围（约 70px，不截半个时刻，读屏名里仍有）；< 360px 内距从 4px 8px 收到 4px（看板最窄格 330px）。',
++      'compact：只画读数与词，几条并排比时用，段名由调用方在表头写一次。',
++    ],
++    donts: [
++      '不要把读数做成动效（闪色、滚动数字）：复盘读数是定值。',
++      '词与段名不上涨跌色：颜色只表示读数的方向。',
++      '展开的内容不放在格子里：格子只是开关，明细画在条下面。',
++    ],
++    composition:
++      'PeriodStrip（div，容器查询的根）\n  div role=group\n    button.k-period-cell × n（aria-expanded / aria-disabled）\n      段名 · 时间范围\n      Sparkline（baseline）\n      读数\n      词\n      脚注',
++    keys: [
++      ['Tab', '在格子之间走（没读数的格也停，能读到「未到」）'],
++      ['Enter / Space', '展开或收起这一格'],
++    ],
++  },
+   {
+     id: 'performance-strip',
+     group: 'quotes',
+diff --git a/packages/react/gallery/usage/FactListUsage.tsx b/packages/react/gallery/usage/FactListUsage.tsx
+new file mode 100644
+index 00000000..f5048f50
+--- /dev/null
++++ b/packages/react/gallery/usage/FactListUsage.tsx
+@@ -0,0 +1,17 @@
++// SPDX-License-Identifier: MIT
++import { FactList } from '../../src/quotes'
++
++export function FactListUsage() {
++  return (
++    <FactList
++      label="Open, 09:30 to 10:00"
++      items={[
++        { label: 'Change', value: '+0.58%', tone: 'up' },
++        { label: 'High', value: '3118.42', note: '09:58' },
++        { label: 'Low', value: '3099.10', note: '09:31' },
++        { label: 'Drawdown', value: '-0.21%', tone: 'down', note: '09:44' },
++        { label: 'Volume', value: '31%' },
++      ]}
++    />
++  )
++}
+diff --git a/packages/react/gallery/usage/PeriodStripUsage.tsx b/packages/react/gallery/usage/PeriodStripUsage.tsx
+new file mode 100644
+index 00000000..b6cc0b04
+--- /dev/null
++++ b/packages/react/gallery/usage/PeriodStripUsage.tsx
+@@ -0,0 +1,62 @@
++// SPDX-License-Identifier: MIT
++import { useState } from 'react'
++import { PeriodStrip, type PeriodStripCell } from '../../src/quotes'
++
++// Readings, words and sentences come from the caller; the strip only draws them.
++const CELLS: PeriodStripCell[] = [
++  {
++    id: 'open',
++    label: 'Open',
++    range: '09:30–10:00',
++    values: [3100, 3104, 3109, 3107, 3112, 3118],
++    baseline: 3100,
++    value: '+0.58%',
++    tone: 'up',
++    word: 'Rally',
++    foot: 'Volume 31%',
++    description: 'Open, 09:30 to 10:00, up 0.58%, rally, 31% of the volume',
++  },
++  {
++    id: 'morning',
++    label: 'Morning',
++    range: '10:00–11:30',
++    values: [3118, 3115, null, 3110, 3106, 3108],
++    baseline: 3118,
++    value: '-0.32%',
++    tone: 'down',
++    word: 'Fade',
++    foot: 'Volume 27%',
++    description: 'Morning, 10:00 to 11:30, down 0.32%, fade, some minutes missing',
++  },
++  {
++    id: 'afternoon',
++    label: 'Afternoon',
++    range: '13:00–14:30',
++    values: [3108, 3108, 3109, 3108],
++    baseline: 3108,
++    value: '0.00%',
++    tone: 'flat',
++    word: 'Flat',
++    foot: 'Volume 24%',
++    description: 'Afternoon, 13:00 to 14:30, unchanged',
++  },
++  {
++    id: 'close',
++    label: 'Close',
++    range: '14:30–15:00',
++    value: '—',
++    word: 'Not yet',
++    muted: true,
++    description: 'Close, 14:30 to 15:00, not reached yet',
++  },
++]
++
++export function PeriodStripUsage() {
++  const [open, setOpen] = useState<string | null>('open')
++  return (
++    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
++      <PeriodStrip cells={CELLS} value={open} onValueChange={setOpen} label="Today by period" />
++      {open ? <p style={{ margin: 0 }}>Details of {CELLS.find((cell) => cell.id === open)?.label} go here.</p> : null}
++    </div>
++  )
++}
+diff --git a/packages/react/registry.json b/packages/react/registry.json
+index 0f187cbc..28dd57e7 100644
+--- a/packages/react/registry.json
++++ b/packages/react/registry.json
+@@ -373,6 +373,11 @@
+           "type": "registry:file",
+           "target": "~/src/katana/ui/theme/experiment-card.css"
+         },
++        {
++          "path": "src/theme/fact-list.css",
++          "type": "registry:file",
++          "target": "~/src/katana/ui/theme/fact-list.css"
++        },
+         {
+           "path": "src/theme/fallback-chain.css",
+           "type": "registry:file",
+@@ -708,6 +713,11 @@
+           "type": "registry:file",
+           "target": "~/src/katana/ui/theme/period-returns-table.css"
+         },
++        {
++          "path": "src/theme/period-strip.css",
++          "type": "registry:file",
++          "target": "~/src/katana/ui/theme/period-strip.css"
++        },
+         {
+           "path": "src/theme/pill.css",
+           "type": "registry:file",
+@@ -6026,6 +6036,23 @@
+         }
+       ]
+     },
++    {
++      "name": "fact-list",
++      "type": "registry:component",
++      "title": "Fact List",
++      "description": "紧凑的定义列表：一项一行「标签 + 等宽读数 + 时刻」，auto-fill 每项最窄 150px。时段条展开后的明细这类地方用。搬自 KATANAview #2980 的 .kc-rp-fact。",
++      "registryDependencies": [
++        "@katana/cn",
++        "@katana/tone"
++      ],
++      "files": [
++        {
++          "path": "src/quotes/fact-list.tsx",
++          "type": "registry:component",
++          "target": "~/src/katana/ui/quotes/fact-list.tsx"
++        }
++      ]
++    },
+     {
+       "name": "flash-price",
+       "type": "registry:component",
+@@ -6240,6 +6267,24 @@
+         }
+       ]
+     },
++    {
++      "name": "period-strip",
++      "type": "registry:component",
++      "title": "Period Strip",
++      "description": "一天切成几段，每段一小格：段名、时间范围、迷你走势（以段首为界上涨色下跌色）、主读数（涨跌色）、一个词、一行脚注；格子是按钮，点一格展开、再点收起，展开的内容由调用方画在条下面。不带数据与文案。搬自 KATANAview #2980（复盘四段条）。",
++      "registryDependencies": [
++        "@katana/cn",
++        "@katana/sparkline",
++        "@katana/tone"
++      ],
++      "files": [
++        {
++          "path": "src/quotes/period-strip.tsx",
++          "type": "registry:component",
++          "target": "~/src/katana/ui/quotes/period-strip.tsx"
++        }
++      ]
++    },
+     {
+       "name": "pnl-text",
+       "type": "registry:component",
+diff --git a/packages/react/src/index.ts b/packages/react/src/index.ts
+index 6df68b21..3aad0142 100644
+--- a/packages/react/src/index.ts
++++ b/packages/react/src/index.ts
+@@ -643,6 +643,14 @@ export {
+   type SparklineVariant,
+ } from './quotes/sparkline.tsx'
+ export { MiniChart, type MiniChartProps } from './quotes/mini-chart.tsx'
++// 时段条（#534，搬自 KATANAview #2980）。
++export {
++  PeriodStrip,
++  type PeriodStripCell,
++  type PeriodStripProps,
++  type PeriodStripVariant,
++} from './quotes/period-strip.tsx'
++export { FactList, type FactItem, type FactListProps } from './quotes/fact-list.tsx'
+ export {
+   GaugeBar,
+   type GaugeBarClasses,
+diff --git a/packages/react/src/quotes/fact-list.test.tsx b/packages/react/src/quotes/fact-list.test.tsx
+new file mode 100644
+index 00000000..ba092240
+--- /dev/null
++++ b/packages/react/src/quotes/fact-list.test.tsx
+@@ -0,0 +1,32 @@
++// SPDX-License-Identifier: MIT
++// #534 事实表：服务端渲染查 dl 结构（div > dt + dd）、涨跌写在 data-tone、没有 note 不画小字。
++import { renderToStaticMarkup } from 'react-dom/server'
++import { describe, expect, it } from 'vite-plus/test'
++import { FactList } from './fact-list.tsx'
++
++describe('FactList', () => {
++  it('每项 div > dt + dd，读数与时刻在 dd 里，涨跌写在 data-tone', () => {
++    const html = renderToStaticMarkup(
++      <FactList
++        label="Open details"
++        items={[
++          { label: 'High', value: '+1.25%', tone: 'up', note: '09:42' },
++          { label: 'Low', value: '-0.30%', tone: 'down' },
++          { label: 'Volume', value: '31%' },
++        ]}
++      />,
++    )
++    expect(html).toContain('<dl class="k-facts" data-slot="fact-list" aria-label="Open details">')
++    expect(html).toContain(
++      '<div class="k-fact" data-tone="up"><dt>High</dt><dd><span class="k-fact-value">+1.25%</span><span class="k-fact-note">09:42</span></dd></div>',
++    )
++    expect(html).toContain('data-tone="down"')
++    expect(html).toContain('data-tone="flat"')
++    expect(html.split('k-fact-note').length - 1).toBe(1)
++  })
++
++  it('没给 label 不写 aria-label；空列表是空的 dl', () => {
++    const html = renderToStaticMarkup(<FactList items={[]} />)
++    expect(html).toBe('<dl class="k-facts" data-slot="fact-list"></dl>')
++  })
++})
+diff --git a/packages/react/src/quotes/fact-list.tsx b/packages/react/src/quotes/fact-list.tsx
+new file mode 100644
+index 00000000..b49cca56
+--- /dev/null
++++ b/packages/react/src/quotes/fact-list.tsx
+@@ -0,0 +1,53 @@
++// SPDX-License-Identifier: MIT
++// 事实表（#534）：展开明细里「标签 + 等宽读数 + 时刻」一行一项的 <dl>（每项 div > dt + dd），auto-fill 每项最窄 150px。
++// 搬自 KATANAview #2980 的 recap-periods.css 的 .kc-rp-facts / .kc-rp-fact（应用里是手写的 dl，同一作者，按 KatanaUI #534 以 MIT 收进来）；
++// 收进来时改了：做成件，读数的涨跌给 tone（lib/tone，跟 data-updown 走），标签与时刻从三级墨色改次级墨色（#524 对比度），层次靠字号。
++// 跟 KeyStats 的分别：KeyStats 是带标题、大号数值的三列卡；这里是紧凑的一行一项，标签与读数同一行，读数旁可带时刻。皮肤在 ../theme/fact-list.css。
++import { cn } from '../lib/cn.ts'
++import type { Tone } from '../lib/tone.ts'
++
++/** One fact: a label, a formatted reading and an optional note such as the time it happened. */
++export type FactItem = {
++  /** Stable id; defaults to the label. */
++  id?: string
++  /** Label before the reading, e.g. "High". 标签（「最高」）。 */
++  label: string
++  /** The reading, already formatted, e.g. "+1.25%". 读数（调用方格式化好）。 */
++  value: string
++  /** Direction of the reading; only the reading is colored. Defaults to flat. 读数的涨跌。 */
++  tone?: Tone
++  /** Small note after the reading, usually the time, e.g. "10:42". 读数后的小字，一般是时刻。 */
++  note?: string
++}
++
++export type FactListProps = {
++  /**
++   * The facts in reading order.
++   * 几项，按阅读次序。
++   */
++  items: readonly FactItem[]
++  /**
++   * Accessible name of the list; omit when a heading next to it already names it.
++   * 读屏名；旁边已有标题时不用给。
++   */
++  label?: string
++  /** Extra class names on the root. */
++  className?: string
++}
++
++/** A compact definition list: label, monospace reading and an optional time, one fact per item. */
++export function FactList({ items, label, className }: FactListProps) {
++  return (
++    <dl className={cn('k-facts', className)} data-slot="fact-list" aria-label={label}>
++      {items.map((item) => (
++        <div key={item.id ?? item.label} className="k-fact" data-tone={item.tone ?? 'flat'}>
++          <dt>{item.label}</dt>
++          <dd>
++            <span className="k-fact-value">{item.value}</span>
++            {item.note ? <span className="k-fact-note">{item.note}</span> : null}
++          </dd>
++        </div>
++      ))}
++    </dl>
++  )
++}
+diff --git a/packages/react/src/quotes/index.ts b/packages/react/src/quotes/index.ts
+index cb5f3f3d..5edf6cc5 100644
+--- a/packages/react/src/quotes/index.ts
++++ b/packages/react/src/quotes/index.ts
+@@ -40,6 +40,9 @@ export {
+   type SparklineVariant,
+ } from './sparkline.tsx'
+ export { MiniChart, type MiniChartProps } from './mini-chart.tsx'
++// 时段条（#534，搬自 KATANAview #2980）。
++export { PeriodStrip, type PeriodStripCell, type PeriodStripProps, type PeriodStripVariant } from './period-strip.tsx'
++export { FactList, type FactItem, type FactListProps } from './fact-list.tsx'
+ export { GaugeBar, type GaugeBarClasses, type GaugeBarProps } from './gauge-bar.tsx'
+ export { Treemap, type TreemapClasses, type TreemapProps } from './treemap.tsx'
+ export {
+diff --git a/packages/react/src/quotes/period-strip.test.tsx b/packages/react/src/quotes/period-strip.test.tsx
+new file mode 100644
+index 00000000..cfa3c0df
+--- /dev/null
++++ b/packages/react/src/quotes/period-strip.test.tsx
+@@ -0,0 +1,77 @@
++// SPDX-License-Identifier: MIT
++// #534 时段条：服务端渲染查格数、展开态、没读数的格、compact 只画读数与词、迷你走势画不画（单测环境是 node，没有 DOM；点击在组件截图与文档站里走）。
++import { renderToStaticMarkup } from 'react-dom/server'
++import { describe, expect, it } from 'vite-plus/test'
++import { PeriodStrip, periodHasTrend, type PeriodStripCell } from './period-strip.tsx'
++
++const CELLS: PeriodStripCell[] = [
++  {
++    id: 'open',
++    label: 'Open',
++    range: '09:30–10:00',
++    values: [10, 10.1, null, 10.3],
++    baseline: 10,
++    value: '+3.00%',
++    tone: 'up',
++    word: 'Rally',
++    foot: 'Vol 30%',
++    description: 'Open, up 3.00%, rally',
++  },
++  { id: 'mid', label: 'Mid', value: '-0.40%', tone: 'down', word: 'Drift', foot: '', description: 'Mid, down 0.40%' },
++  { id: 'close', label: 'Close', value: '—', word: 'Not yet', muted: true, description: 'Close, not yet' },
++]
++
++const count = (html: string, needle: string) => html.split(needle).length - 1
++
++describe('PeriodStrip', () => {
++  it('一格一个按钮，整条是带名字的 group；格数写进 --k-period-count', () => {
++    const html = renderToStaticMarkup(<PeriodStrip cells={CELLS} label="Periods" />)
++    expect(html).toContain('role="group" aria-label="Periods"')
++    expect(count(html, '<button')).toBe(3)
++    expect(html).toContain('--k-period-count:3')
++    expect(html).toContain('aria-label="Open, up 3.00%, rally"')
++  })
++
++  it('value 是展开的那一格：aria-expanded 与 data-state=open；没读数的格 aria-disabled、不带 aria-expanded', () => {
++    const html = renderToStaticMarkup(<PeriodStrip cells={CELLS} label="Periods" value="open" />)
++    expect(html).toMatch(/data-state="open" aria-expanded="true"[^>]*aria-label="Open/)
++    expect(html).toMatch(/data-state="closed" aria-expanded="false"[^>]*aria-label="Mid/)
++    expect(html).toMatch(/data-state="muted" aria-disabled="true" aria-label="Close/)
++    // 没读数的格就算 value 指着它也不算展开。
++    expect(renderToStaticMarkup(<PeriodStrip cells={CELLS} label="P" value="close" />)).not.toContain(
++      'data-state="open"',
++    )
++  })
++
++  it('涨跌只写在 data-tone 上（读数着色），没给是 flat', () => {
++    const html = renderToStaticMarkup(<PeriodStrip cells={CELLS} label="P" />)
++    expect(html).toContain('data-tone="up"')
++    expect(html).toContain('data-tone="down"')
++    expect(html).toContain('data-tone="flat"')
++  })
++
++  it('full 画段名、范围、脚注；空脚注不画；compact 只画读数与词', () => {
++    const full = renderToStaticMarkup(<PeriodStrip cells={CELLS} label="P" />)
++    expect(full).toContain('>09:30–10:00</span>')
++    expect(count(full, 'k-period-foot')).toBe(1)
++    expect(count(full, 'k-period-spark')).toBe(3)
++    const compact = renderToStaticMarkup(<PeriodStrip cells={CELLS} label="P" variant="compact" />)
++    expect(compact).not.toContain('k-period-name')
++    expect(compact).not.toContain('k-period-spark')
++    expect(compact).not.toContain('k-period-foot')
++    expect(compact).toContain('>Rally</span>')
++    expect(compact).toContain('data-variant="compact"')
++  })
++
++  it('迷你走势要两个以上有效值且有基准', () => {
++    expect(periodHasTrend({ values: [1, null, 2], baseline: 1 })).toBe(true)
++    expect(periodHasTrend({ values: [1, null, null], baseline: 1 })).toBe(false)
++    expect(periodHasTrend({ values: [1, 2], baseline: null })).toBe(false)
++    expect(periodHasTrend({ values: [1, Number.NaN, 2], baseline: Number.NaN })).toBe(false)
++    expect(periodHasTrend({})).toBe(false)
++  })
++
++  it('空列表也是一个 group，不抛错', () => {
++    expect(renderToStaticMarkup(<PeriodStrip cells={[]} label="Empty" />)).toContain('aria-label="Empty"')
++  })
++})
+diff --git a/packages/react/src/quotes/period-strip.tsx b/packages/react/src/quotes/period-strip.tsx
+new file mode 100644
+index 00000000..c7724ec6
+--- /dev/null
++++ b/packages/react/src/quotes/period-strip.tsx
+@@ -0,0 +1,149 @@
++// SPDX-License-Identifier: MIT
++// 时段条（#534）：一天切成几段，每段一小格（段名、时间范围、迷你走势、主读数、一个词、一行脚注），格子是按钮，点一格展开（展开的内容由调用方画在条下面）。
++// 搬自 KATANAview #2980 的 src/ui/PeriodStrip.tsx 与 src/styles/recap-periods.css 的 .kc-period-*（同一作者，按 KatanaUI #534 以 MIT 收进来）；
++// 收进来时改了：选中按全库的约定叫 value / defaultValue / onValueChange（受控或不受控）；compact 布尔改成 variant 枚举；
++// 格子的字段除 id、label、value、description 外都可选；没有读数的格用 aria-disabled（仍能 Tab 到、读屏能读到「未到」），不用 disabled；
++// 颜色改读 characteristics 与 lib/tone（涨跌跟 data-updown 走），三级墨色不再当字色（#524 对比度），段名与脚注的层次靠字号。
++// 迷你走势用本层的 Sparkline：baseline 画法以段首为界，段首之上涨色、之下跌色；null 是缺的分钟，线在那里断开。
++// 读数是高频刷新的面，不加装饰动效；格子可点，按下照共用的 k-press-flat 下沉 2px。皮肤在 ../theme/period-strip.css。
++import { useState, type CSSProperties } from 'react'
++import { cn } from '../lib/cn.ts'
++import type { Tone } from '../lib/tone.ts'
++import { Sparkline } from './sparkline.tsx'
++
++/** One period of the day. */
++export type PeriodStripCell = {
++  /** Stable id; it is what value and onValueChange carry. */
++  id: string
++  /** Period name, e.g. "Open". 段名（「开盘」）。 */
++  label: string
++  /** Time range, e.g. "09:30–10:00"; hidden when the strip is narrower than 480px (still in description). 时间范围；条宽不到 480px 时收起。 */
++  range?: string
++  /** Mini trend from old to new; null is a missing point and breaks the line. Fewer than two numbers draw no line. 迷你走势，从旧到新，null 是缺。 */
++  values?: readonly (number | null)[]
++  /** Baseline of the mini trend (the period's first price): above it is the up color, below it the down color. 基准（段首）。 */
++  baseline?: number | null
++  /** The main reading, already formatted by the caller, e.g. "+0.25%". 主读数（调用方格式化好）。 */
++  value: string
++  /** Direction of the reading; only the reading is colored. Defaults to flat. 读数的涨跌，只上在读数上。 */
++  tone?: Tone
++  /** One word: the shape of the period, or "Not yet" / "No data". 一个词（形态，或「未到」「无数据」）。 */
++  word?: string
++  /** Footnote, e.g. "Volume 30%"; omitted when empty. 脚注，空串不画。 */
++  foot?: string
++  /** No reading (not reached yet, no data): the cell is dimmed, dashed and cannot be opened. 没有读数：调暗、虚线边、不能展开。 */
++  muted?: boolean
++  /** Accessible name of the cell, a whole sentence. 读屏名（整句）。 */
++  description: string
++}
++
++/** full draws every part; compact only the reading and the word (for strips stacked to compare, with period names in a header). */
++export type PeriodStripVariant = 'full' | 'compact'
++
++export type PeriodStripProps = {
++  /**
++   * The periods, left to right; they share the width equally.
++   * 几段，从左到右，等宽。
++   */
++  cells: readonly PeriodStripCell[]
++  /**
++   * The open cell's id (controlled); null when none is open.
++   * 展开着的那一格（受控）；null 是都没展开。
++   */
++  value?: string | null
++  /**
++   * The open cell's id at first (uncontrolled). Defaults to null.
++   * 不受控时一开始展开哪一格，默认 null。
++   */
++  defaultValue?: string | null
++  /**
++   * Called with the cell id when a cell is opened, or null when the open cell is clicked again.
++   * 点一格交出它的 id；再点开着的那一格交出 null。
++   */
++  onValueChange?: (value: string | null) => void
++  /**
++   * Accessible name of the whole strip (role=group).
++   * 整条的读屏名（role=group）。
++   */
++  label: string
++  /**
++   * full (default) draws the name, range, mini trend, reading, word and footnote; compact only the reading and the word.
++   * full（默认）画全；compact 只画读数与词（几条并排比时用，段名由调用方在表头写一次）。
++   */
++  variant?: PeriodStripVariant
++  /** Extra class names on the root. */
++  className?: string
++}
++
++/** 有效值（不是 null、是有限数）够两个、且有基准，才画迷你走势。纯函数。 */
++export function periodHasTrend(cell: Pick<PeriodStripCell, 'values' | 'baseline'>): boolean {
++  if (cell.baseline === null || cell.baseline === undefined || !Number.isFinite(cell.baseline)) return false
++  return (cell.values ?? []).filter((value) => value !== null && Number.isFinite(value)).length > 1
++}
++
++/** A day cut into periods: each cell shows a name, a mini trend and a reading; click one to open its details below. */
++export function PeriodStrip({
++  cells,
++  value,
++  defaultValue = null,
++  onValueChange,
++  label,
++  variant = 'full',
++  className,
++}: PeriodStripProps) {
++  const [inner, setInner] = useState<string | null>(defaultValue)
++  const open = value === undefined ? inner : value
++  const pick = (next: string | null) => {
++    if (value === undefined) setInner(next)
++    onValueChange?.(next)
++  }
++  const style = { '--k-period-count': cells.length } as CSSProperties
++  return (
++    <div className={cn('k-period', className)} data-slot="period-strip" data-variant={variant}>
++      <div className="k-period-strip" role="group" aria-label={label} style={style}>
++        {cells.map((cell) => {
++          const isOpen = !cell.muted && open === cell.id
++          return (
++            <button
++              key={cell.id}
++              type="button"
++              className="k-period-cell k-press-flat"
++              data-tone={cell.tone ?? 'flat'}
++              data-state={cell.muted ? 'muted' : isOpen ? 'open' : 'closed'}
++              aria-expanded={cell.muted ? undefined : isOpen}
++              aria-disabled={cell.muted || undefined}
++              aria-label={cell.description}
++              onClick={() => {
++                if (!cell.muted) pick(isOpen ? null : cell.id)
++              }}
++            >
++              {variant === 'full' ? (
++                <span className="k-period-head">
++                  <span className="k-period-name">{cell.label}</span>
++                  {cell.range ? <span className="k-period-range">{cell.range}</span> : null}
++                </span>
++              ) : null}
++              {variant === 'full' ? (
++                <span className="k-period-spark" aria-hidden="true">
++                  {periodHasTrend(cell) ? (
++                    <Sparkline
++                      values={cell.values ?? []}
++                      baseline={cell.baseline as number}
++                      variant="baseline"
++                      showLast={false}
++                      label={cell.description}
++                      height={22}
++                    />
++                  ) : null}
++                </span>
++              ) : null}
++              <span className="k-period-value">{cell.value}</span>
++              <span className="k-period-word">{cell.word}</span>
++              {variant === 'full' && cell.foot ? <span className="k-period-foot">{cell.foot}</span> : null}
++            </button>
++          )
++        })}
++      </div>
++    </div>
++  )
++}
+diff --git a/packages/react/src/theme/fact-list.css b/packages/react/src/theme/fact-list.css
+new file mode 100644
+index 00000000..212f0254
+--- /dev/null
++++ b/packages/react/src/theme/fact-list.css
+@@ -0,0 +1,56 @@
++/* SPDX-License-Identifier: MIT */
++/* 事实表（quotes/fact-list.tsx，#534；搬自 KATANAview #2980 的 .kc-rp-facts / .kc-rp-fact）：展开明细里「标签 + 等宽读数 + 时刻」一行一项，
++   auto-fill 每项最窄 150px；标签 caption 次级墨色、最窄 3.5em（读数对齐成一列），放不下时先收标签到 3.5em、再收读数，各自省略号截断，不压到下一项；读数 data 等宽带涨跌色；时刻 caption 等宽次级墨色。 */
++.k-facts {
++  display: grid;
++  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
++  gap: var(--space-hair) var(--space-3);
++  min-width: 0;
++  margin: 0;
++}
++.k-fact {
++  display: flex;
++  align-items: baseline;
++  gap: var(--space-2);
++  min-width: 0;
++}
++.k-fact > dt {
++  flex: 0 100 auto;
++  min-width: 3.5em;
++  overflow: hidden;
++  text-overflow: ellipsis;
++  color: var(--k-content-secondary-foreground);
++  font: var(--text-caption) var(--font-sans);
++  white-space: nowrap;
++}
++.k-fact > dd {
++  display: flex;
++  /* 先收标签（dt 的收缩系数 100，收到 3.5em 为止），再收读数：读数比标签要紧。系数不能小于 1，不然剩下的负空间只分走一部分、照样溢出。 */
++  flex: 0 1 auto;
++  align-items: baseline;
++  gap: var(--space-1);
++  min-width: 0;
++  margin: 0;
++}
++.k-fact-value {
++  min-width: 0;
++  overflow: hidden;
++  color: var(--k-content-primary-foreground);
++  font: var(--text-data) var(--font-num);
++  font-variant-numeric: tabular-nums;
++  white-space: nowrap;
++  text-overflow: ellipsis;
++}
++.k-fact[data-tone='up'] .k-fact-value {
++  color: var(--k-tone-up-foreground);
++}
++.k-fact[data-tone='down'] .k-fact-value {
++  color: var(--k-tone-down-foreground);
++}
++.k-fact-note {
++  flex: none;
++  color: var(--k-content-secondary-foreground);
++  font: var(--text-caption) var(--font-num);
++  font-variant-numeric: tabular-nums;
++  white-space: nowrap;
++}
+diff --git a/packages/react/src/theme/period-strip.css b/packages/react/src/theme/period-strip.css
+new file mode 100644
+index 00000000..4ac9df38
+--- /dev/null
++++ b/packages/react/src/theme/period-strip.css
+@@ -0,0 +1,126 @@
++/* SPDX-License-Identifier: MIT */
++/* 时段条（quotes/period-strip.tsx，#534；搬自 KATANAview #2980 的 .kc-period-*，颜色改读 characteristics）。
++   几格等宽（grid repeat(n, minmax(0, 1fr))，n 写在 --k-period-count），格间 --space-1。
++   格子：1px 三级分隔线边、--radius-control 圆角、三级容器底；悬停 selectable hover、按下 selectable active、展开 selectable selected 底加一级分隔线边；
++   键盘焦点 2px 焦点环。没有读数（muted）：透明底、虚线边、默认箭头，读数改次级墨色。
++   字号三级：段名、时间范围、词与脚注是 caption（11px），读数是 data（12px）等宽数字；涨跌色只上在读数上（--k-tone-*，跟 data-updown 走）。
++   三级墨色不当字色（#524 对比度）：段名一级墨色，范围、词、脚注次级墨色，层次靠字号与等宽字体。
++   容器查询（根是容器）：条宽 < 480px 收起时间范围（约 70px，放不下不截半个时刻，读屏名里仍有）；< 360px（看板最窄格 330px）收紧内距。 */
++.k-period {
++  container-type: inline-size;
++  min-width: 0;
++}
++.k-period-strip {
++  display: grid;
++  grid-template-columns: repeat(var(--k-period-count, 4), minmax(0, 1fr));
++  gap: var(--space-1);
++  min-width: 0;
++}
++.k-period-cell {
++  display: flex;
++  flex-direction: column;
++  align-items: stretch;
++  gap: var(--space-hair);
++  min-width: 0;
++  margin: 0;
++  padding: var(--space-1) var(--space-2);
++  border: 1px solid var(--k-separable-tertiary-borderColor);
++  border-radius: var(--radius-control);
++  background: var(--k-container-tertiary-background);
++  color: var(--k-content-secondary-foreground);
++  font: inherit;
++  text-align: left;
++  cursor: pointer;
++  outline: 0;
++}
++.k-period-cell:hover:not([aria-disabled='true']) {
++  background: var(--k-selectable-background-hover);
++}
++.k-period-cell:active:not([aria-disabled='true']) {
++  background: var(--k-selectable-background-active);
++}
++.k-period-cell:focus-visible {
++  outline: var(--k-focused-outlineWidth) solid var(--k-focused-outlineColor);
++  outline-offset: var(--k-focused-outlineOffset);
++}
++.k-period-cell[data-state='open'],
++.k-period-cell[data-state='open']:hover {
++  border-color: var(--k-separable-primary-borderColor);
++  background: var(--k-selectable-background-selected);
++}
++.k-period-cell[data-state='muted'] {
++  border-style: dashed;
++  background: transparent;
++  cursor: default;
++}
++.k-period-head {
++  display: flex;
++  align-items: baseline;
++  justify-content: space-between;
++  gap: var(--space-1);
++  min-width: 0;
++  font: var(--text-caption) var(--font-sans);
++}
++.k-period-name {
++  overflow: hidden;
++  color: var(--k-content-primary-foreground);
++  white-space: nowrap;
++  text-overflow: ellipsis;
++}
++.k-period-range {
++  flex: none;
++  color: var(--k-content-secondary-foreground);
++  font-family: var(--font-num);
++  font-variant-numeric: tabular-nums;
++  white-space: nowrap;
++}
++.k-period-spark {
++  display: block;
++  height: 22px;
++  min-width: 0;
++}
++.k-period-spark > svg {
++  display: block;
++  width: 100%;
++  height: 22px;
++}
++.k-period-value {
++  overflow: hidden;
++  color: var(--k-content-primary-foreground);
++  font: var(--text-data) var(--font-num);
++  font-variant-numeric: tabular-nums;
++  white-space: nowrap;
++  text-overflow: ellipsis;
++}
++.k-period-cell[data-tone='up'] .k-period-value {
++  color: var(--k-tone-up-foreground);
++}
++.k-period-cell[data-tone='down'] .k-period-value {
++  color: var(--k-tone-down-foreground);
++}
++.k-period-cell[data-state='muted'] .k-period-value {
++  color: var(--k-content-secondary-foreground);
++}
++.k-period-word,
++.k-period-foot {
++  overflow: hidden;
++  min-height: 16px;
++  color: var(--k-content-secondary-foreground);
++  font: var(--text-caption) var(--font-sans);
++  white-space: nowrap;
++  text-overflow: ellipsis;
++}
++.k-period-foot {
++  font-family: var(--font-num);
++  font-variant-numeric: tabular-nums;
++}
++@container (width < 480px) {
++  .k-period-range {
++    display: none;
++  }
++}
++@container (width < 360px) {
++  .k-period-cell {
++    padding: var(--space-1);
++  }
++}
+diff --git a/packages/react/src/ui.css b/packages/react/src/ui.css
+index 1b08d160..2043f5ad 100644
+--- a/packages/react/src/ui.css
++++ b/packages/react/src/ui.css
+@@ -76,6 +76,9 @@
+ @import './theme/quote-card.css';
+ @import './theme/range-bar.css';
+ @import './theme/heat-strip.css';
++/* #534 时段条（搬自 KATANAview #2980）。 */
++@import './theme/period-strip.css';
++@import './theme/fact-list.css';
+ @import './theme/rating-gauge.css';
+ @import './theme/rating-panel.css';
+ @import './theme/symbol-note.css';
+-- 
+2.39.5
+

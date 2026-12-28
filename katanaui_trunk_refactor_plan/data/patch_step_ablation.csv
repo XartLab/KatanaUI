@@ -1,0 +1,30 @@
+step,sha,commit_subject,files_changed,insertions,deletions,layer_violations,similar_pairs,radix_total,radix_outside_primitives,motion_violations,design_total,design_scale,design_shadow,design_literal,design_stripe,design_caps,design_nudge,cond_hooks,direct_deps,optional_peers,subpath_exports,component_tsx,test_files,dp_raw_color_css,dp_primitive_token,dp_hard_6a_100vh,dp_cjk_break_all,dp_sub10px_font
+0000,0a7c4963,修复 e2e a11y 扫描：dl 结构、DragRipple status、热力图对比度；contrast 脚本补算半透明底板并自动修 console/dim 次要文字色 (#5,0,0,0,5,6,11,3,42,975,791,2,40,35,35,72,1,24,3,16,542,1058,5,369,2,0,3
+0001,47227277,fix(katana): call useMotionReduced unconditionally in RollingText (#556),2,23,1,5,6,11,3,42,975,791,2,40,35,35,72,0,24,3,16,542,1059,5,369,2,0,3
+0002,01e5d8f5,fix(arch): resolve dialog top-layer portal (#542) and eliminate layer violations,9,267,125,3,6,11,3,42,975,791,2,40,35,35,72,0,24,3,16,543,1060,5,369,2,0,3
+0003,4b22fefc,refactor(primitives): add zero-radix React 19 Slot and eliminate radix-ui leaks in katana/,8,77,21,0,6,6,0,42,975,791,2,40,35,35,72,0,24,3,16,544,1060,5,369,2,0,3
+0004,eaaf8a0b,chore(arch): propagate top-layer portal container to menus and enforce radix-ui isolation,5,34,6,0,6,6,0,42,975,791,2,40,35,35,72,0,24,3,16,544,1060,5,369,2,0,3
+0005,947848bb,refactor(motion): eliminate all 42 hardcoded durations/easings and zero motion-baseline,19,42,67,0,6,6,0,0,975,791,2,40,35,35,72,0,24,3,16,544,1060,5,369,2,0,3
+0006,9fc8e5ef,refactor(design): migrate palette-scale leaks to semantic --k-* tokens and zero shadow/lit,159,737,922,0,6,6,0,0,109,2,0,0,35,0,72,0,24,3,16,544,1060,1,2,2,0,3
+0007,e439aba3,"refactor(design,arch): zero scale/stripe design debt and unify DialSliderCore",33,265,301,0,5,6,0,0,72,0,0,0,0,0,72,0,24,3,16,544,1060,1,0,2,0,3
+0008,0d737fe2,"feat(extend,arch): add @katana-ui/react/extend kit, layer sub-barrels, and optional heavy ",18,1547,10,0,5,6,0,0,72,0,0,0,0,0,72,0,19,8,25,545,1061,1,0,2,0,3
+0009,29c6783f,"feat(katana,patterns): converge TierMark and RuleTip (#538)",31,1233,4,0,5,6,0,0,72,0,0,0,0,0,72,0,19,8,25,547,1063,1,0,2,0,3
+0010,0b5dbf6f,"feat(katana,patterns): converge PeriodStrip and FactList (#539)",28,1926,3,0,5,6,0,0,72,0,0,0,0,0,72,0,19,8,25,549,1065,1,0,2,0,3
+0011,eff3ad2e,feat(quotes): converge IntradayChart and CandleChart (#540),42,4549,19,0,5,6,0,0,72,0,0,0,0,0,72,0,19,8,25,551,1068,1,0,2,0,3
+0012,5a44d382,feat(quant): converge HeatTerrain 2D/3D component (#555),23,1826,2,0,5,6,0,0,72,0,0,0,0,0,72,0,19,8,25,552,1069,1,0,2,0,3
+0013,970ae23b,"feat(quant): converge HorizonChart bands, discontinuities, and scrubbing (#553)",33,1101,159,0,4,6,0,0,72,0,0,0,0,0,72,0,19,8,25,552,1069,1,0,2,0,3
+0014,f1869077,"feat(react,quant,patterns): converge Arc alignment 3-in-1 bundle (#551, supersedes #548-#5",112,11775,478,0,4,6,0,0,72,0,0,0,0,0,72,0,19,8,25,564,1077,1,0,2,0,3
+0015,ebbd7e4f,"chore(ci,exports): converge ci-heal tooling (#523), sync layer sub-barrels, and zero E2E d",9,262,3,0,4,6,0,0,72,0,0,0,0,0,72,0,19,8,25,564,1077,1,0,2,0,3
+0016,e64c45a1,"fix(design,arch): close Design Pipeline hard-gate gaps and add Tern app-name boundary guar",11,43,12,0,4,6,0,0,72,0,0,0,0,0,72,0,19,8,25,564,1077,0,0,0,0,0
+0017,1f5422eb,"feat(layout,primitives,extend): close Every Layout (Box/Center/Cover/Frame/Imposter) and S",19,763,82,0,4,6,0,0,72,0,0,0,0,0,72,0,19,8,25,570,1079,0,0,0,0,0
+0018,11d4d055,"refactor(blocks,quant): extract shared shells to zero remaining similar component debt (4 -> 0)",13,976,667,0,0,6,0,0,72,0,0,0,0,0,72,0,19,8,25,574,1079,0,0,0,0,0
+0019,2d54c00e,"feat(layout,primitives,extend): add Salt DS parity BorderLayout, StaticList, Scrim, Text, and SemanticIconProvider (70/78)",16,815,17,0,0,6,0,0,72,0,0,0,0,0,72,0,19,8,25,579,1082,0,0,0,0,0
+0020,4e3ebdbf,feat(a2ui): expand A2UI v1.0 catalog by 10 domain/chart components (92 -> 102),13,666,0,0,0,6,0,0,72,0,0,0,0,0,72,0,19,8,25,589,1082,0,0,0,0,0
+0021,d82cec3b,"test(katana,quotes,blocks,primitives,quant): add SSR unit tests for untested UI sub-components and shared shells",8,245,3,0,0,6,0,0,72,0,0,0,0,0,72,0,19,8,25,589,1087,0,0,0,0,0
+0022,2ccd15c2,"refactor(arch,a2ui): break all 4 cyclic type dependencies, eliminate 44 root-barrel imports, and enforce cycles/barrel ratchets",60,486,431,0,0,6,0,0,72,0,0,0,0,0,72,0,19,8,25,589,1087,0,0,0,0,0
+0023,52a99d4a,"feat(runtime,arch): add pluggable DST kernel, property ledger, and determinism ratchet",13,1355,3,0,0,6,0,0,72,0,0,0,0,0,72,0,19,8,25,590,1088,26,0,0,0,1
+0024,3c2c070f,refactor(pilots): extract deterministic OrderTicket and DataGrid controllers,8,879,84,0,0,6,0,0,72,0,0,0,0,0,72,0,19,8,25,590,1088,26,0,0,0,1
+0025,c3584494,refactor(pilots): wire deterministic market charts and A2UI surface reducer,10,783,38,0,0,6,0,0,72,0,0,0,0,0,72,0,19,8,25,590,1088,26,0,0,0,1
+0026,0deb90e7,"test(dst): add 4-pilot DST suites, 24-mutant 4-arm ablation benchmark, and Bombadil bridge",7,1225,0,0,0,6,0,0,72,0,0,0,0,0,72,0,19,8,25,590,1094,26,0,0,0,1
+0027,7e2afc3f,"chore(runtime): enforce Node.js 26 'Lithium' LTS (>=26.13.0 <27) across manifests, pins, and DST runner",11,20,8,0,0,6,0,0,72,0,0,0,0,0,72,0,19,8,25,590,1094,26,0,0,0,1
+0028,b43cfa26,chore(tooling): bundle verification suite and pin Rust 1.101.0 fast-compile toolchain,8,1208,1,0,0,6,0,0,72,0,0,0,0,0,72,0,19,8,25,590,1094,26,0,0,0,1

@@ -1,0 +1,1016 @@
+From 2d54c00e1e00afe3431e3090555c6f107971364e Mon Sep 17 00:00:00 2001
+From: KatanaUI Refactor Bot <refactor@xartlab.local>
+Date: Mon, 28 Dec 2026 04:58:21 +0000
+Subject: [PATCH 19/21] feat(layout,primitives,extend): add Salt DS parity
+ BorderLayout, StaticList, Scrim, Text, and SemanticIconProvider (70/78)
+
+---
+ packages/react/docs/salt-map.json             |  40 +++--
+ .../react/src/extend/icon-provider.test.tsx   |  38 ++++
+ packages/react/src/extend/icon-provider.tsx   | 118 +++++++++++++
+ packages/react/src/extend/index.ts            |  10 ++
+ packages/react/src/index.ts                   |  39 ++++
+ .../react/src/layout/border-layout.test.tsx   |  36 ++++
+ packages/react/src/layout/border-layout.tsx   |  70 ++++++++
+ packages/react/src/layout/index.ts            |   8 +
+ packages/react/src/primitives/index.ts        |  21 +++
+ .../react/src/primitives/salt-parity.test.tsx |  52 ++++++
+ packages/react/src/primitives/scrim.tsx       |  64 +++++++
+ packages/react/src/primitives/static-list.tsx |  52 ++++++
+ packages/react/src/primitives/text.tsx        |  64 +++++++
+ packages/react/src/theme/layout.css           |  52 ++++++
+ packages/react/src/theme/salt-primitives.css  | 167 ++++++++++++++++++
+ packages/react/src/ui.css                     |   1 +
+ 16 files changed, 815 insertions(+), 17 deletions(-)
+ create mode 100644 packages/react/src/extend/icon-provider.test.tsx
+ create mode 100644 packages/react/src/extend/icon-provider.tsx
+ create mode 100644 packages/react/src/layout/border-layout.test.tsx
+ create mode 100644 packages/react/src/layout/border-layout.tsx
+ create mode 100644 packages/react/src/primitives/salt-parity.test.tsx
+ create mode 100644 packages/react/src/primitives/scrim.tsx
+ create mode 100644 packages/react/src/primitives/static-list.tsx
+ create mode 100644 packages/react/src/primitives/text.tsx
+ create mode 100644 packages/react/src/theme/salt-primitives.css
+
+diff --git a/packages/react/docs/salt-map.json b/packages/react/docs/salt-map.json
+index ddf0506a..b41831b5 100644
+--- a/packages/react/docs/salt-map.json
++++ b/packages/react/docs/salt-map.json
+@@ -248,9 +248,11 @@
+     {
+       "slug": "layouts/border-layout",
+       "name": "Border layout",
+-      "status": "没有",
+-      "pages": [],
+-      "note": "没有上、下、左、右、中五区的应用级布局件；排版原语只有 Stack、Cluster、Sidebar、Switcher、Grid、Reel。"
++      "status": "有",
++      "pages": [
++        "border-layout"
++      ],
++      "note": "BorderLayout 与 BorderItem（src/layout/border-layout.tsx）：上、下、左、右、中五区 CSS Grid 应用壳，间距走 spacing token，支持 north/south 吸顶或吸底。"
+     },
+     {
+       "slug": "layouts/flex-layout",
+@@ -458,12 +460,11 @@
+     {
+       "slug": "scrim",
+       "name": "Scrim",
+-      "status": "部分",
++      "status": "有",
+       "pages": [
+-        "dialog",
+-        "sheet"
++        "scrim"
+       ],
+-      "note": "遮罩画在对话框与抽屉里，没有可单独使用的 Scrim。"
++      "note": "Scrim（src/primitives/scrim.tsx）：独立全视口或局部容器遮罩原语，底色由语义背景 token 混合给出，支持 Escape 与点击关闭。"
+     },
+     {
+       "slug": "segmented-button-group",
+@@ -476,9 +477,12 @@
+     {
+       "slug": "semantic-icon-provider",
+       "name": "Semantic icon provider",
+-      "status": "没有",
+-      "pages": [],
+-      "note": "没有图标注册表，也没有按语义换图标的 Provider。"
++      "status": "有",
++      "pages": [
++        "semantic-icon-provider",
++        "katana-provider"
++      ],
++      "note": "SemanticIconProvider 与 useSemanticIcon（src/extend/icon-provider.tsx）：语义图标槽位提供器，支持嵌套覆盖、衔接 KatanaRegistry 与 Lucide 默认图标。"
+     },
+     {
+       "slug": "side-panel",
+@@ -536,9 +540,11 @@
+     {
+       "slug": "static-list",
+       "name": "Static list",
+-      "status": "没有",
+-      "pages": [],
+-      "note": "没有基础的静态列表件；现有的列表都带业务含义（任务清单、置顶列表、信息流）。"
++      "status": "有",
++      "pages": [
++        "static-list"
++      ],
++      "note": "StaticList 与 StaticListItem（src/primitives/static-list.tsx）：无交互语义列表原语，支持 ul/ol、hairline 分割线与三档密度。"
+     },
+     {
+       "slug": "status-indicator",
+@@ -603,12 +609,12 @@
+     {
+       "slug": "text",
+       "name": "Text",
+-      "status": "部分",
++      "status": "有",
+       "pages": [
+-        "emphasis",
+-        "emphasis-guide"
++        "text",
++        "emphasis"
+       ],
+-      "note": "字号由 EmphasisProvider 与 k-text-* 类给出，没有包一层的 Text 组件。"
++      "note": "Text（src/primitives/text.tsx）：语义排版原语，统一映射 title/body/data/caption/micro/mono 字阶、语义前景色、对齐与多行省略。"
+     },
+     {
+       "slug": "toast",
+diff --git a/packages/react/src/extend/icon-provider.test.tsx b/packages/react/src/extend/icon-provider.test.tsx
+new file mode 100644
+index 00000000..f8a66d1a
+--- /dev/null
++++ b/packages/react/src/extend/icon-provider.test.tsx
+@@ -0,0 +1,38 @@
++// SPDX-License-Identifier: MIT
++import { renderToStaticMarkup } from 'react-dom/server'
++import { describe, expect, it } from 'vitest'
++import { SemanticIconProvider, useSemanticIcon, type SemanticIconKey } from './icon-provider.tsx'
++import { KatanaProvider } from './provider.tsx'
++import { createKatanaRegistry } from './registry.ts'
++
++function Probe({ slot }: { slot: SemanticIconKey }) {
++  const Icon = useSemanticIcon(slot)
++  return <span data-probe={slot}>{Icon ? <Icon aria-hidden={true} /> : 'missing'}</span>
++}
++
++function CustomInfoIcon({ className }: { className?: string }) {
++  return <svg data-custom="info" className={className} />
++}
++
++function RegistrySearchIcon({ className }: { className?: string }) {
++  return <svg data-registry="search" className={className} />
++}
++
++describe('SemanticIconProvider', () => {
++  it('resolves built-in defaults, KatanaRegistry fallbacks, and nested provider overrides', () => {
++    const registry = createKatanaRegistry({ icons: { search: RegistrySearchIcon } })
++    const html = renderToStaticMarkup(
++      <KatanaProvider registry={registry}>
++        <SemanticIconProvider icons={{ info: CustomInfoIcon }}>
++          <Probe slot="info" />
++          <Probe slot="search" />
++          <Probe slot="close" />
++        </SemanticIconProvider>
++      </KatanaProvider>,
++    )
++    expect(html).toContain('data-custom="info"')
++    expect(html).toContain('data-registry="search"')
++    expect(html).toContain('data-probe="close"')
++    expect(html).toContain('<svg')
++  })
++})
+diff --git a/packages/react/src/extend/icon-provider.tsx b/packages/react/src/extend/icon-provider.tsx
+new file mode 100644
+index 00000000..8e650193
+--- /dev/null
++++ b/packages/react/src/extend/icon-provider.tsx
+@@ -0,0 +1,118 @@
++// SPDX-License-Identifier: MIT
++// SemanticIconProvider: Salt-parity semantic icon registry provider bridging built-in Lucide
++// defaults, nested provider overrides, and KatanaProvider's KatanaRegistry.
++import {
++  AlertTriangle,
++  Check,
++  CheckCircle2,
++  ChevronDown,
++  ChevronLeft,
++  ChevronRight,
++  ChevronUp,
++  Copy,
++  Ellipsis,
++  ExternalLink,
++  Filter,
++  Info,
++  Menu,
++  Pencil,
++  Plus,
++  RefreshCw,
++  Search,
++  Settings,
++  Trash2,
++  X,
++  XCircle,
++} from 'lucide-react'
++import { createContext, useContext, useMemo, type ReactNode } from 'react'
++import { useKatanaRegistry } from './provider.tsx'
++import type { KatanaIconComponent } from './registry.ts'
++
++export type BuiltinSemanticIconKey =
++  | 'info'
++  | 'success'
++  | 'warning'
++  | 'error'
++  | 'close'
++  | 'chevronUp'
++  | 'chevronDown'
++  | 'chevronLeft'
++  | 'chevronRight'
++  | 'search'
++  | 'filter'
++  | 'add'
++  | 'remove'
++  | 'edit'
++  | 'copy'
++  | 'check'
++  | 'external'
++  | 'refresh'
++  | 'settings'
++  | 'menu'
++  | 'more'
++
++export type SemanticIconKey = BuiltinSemanticIconKey | (string & {})
++export type SemanticIconMap = Partial<Record<SemanticIconKey, KatanaIconComponent>>
++
++/** Built-in default Lucide icons for standard semantic slots. */
++export const DEFAULT_SEMANTIC_ICONS: Readonly<Record<BuiltinSemanticIconKey, KatanaIconComponent>> =
++  Object.freeze({
++    info: Info,
++    success: CheckCircle2,
++    warning: AlertTriangle,
++    error: XCircle,
++    close: X,
++    chevronUp: ChevronUp,
++    chevronDown: ChevronDown,
++    chevronLeft: ChevronLeft,
++    chevronRight: ChevronRight,
++    search: Search,
++    filter: Filter,
++    add: Plus,
++    remove: Trash2,
++    edit: Pencil,
++    copy: Copy,
++    check: Check,
++    external: ExternalLink,
++    refresh: RefreshCw,
++    settings: Settings,
++    menu: Menu,
++    more: Ellipsis,
++  })
++
++const SemanticIconContext = createContext<SemanticIconMap>({})
++
++export type SemanticIconProviderProps = {
++  /** Partial or custom semantic icon map merged onto parent provider scopes. */
++  icons: SemanticIconMap
++  children: ReactNode
++}
++
++/**
++ * Provides semantic icon overrides to descendant components.
++ * Nested providers shallow-merge with outer SemanticIconProvider scopes.
++ */
++export function SemanticIconProvider({ icons, children }: SemanticIconProviderProps) {
++  const parent = useContext(SemanticIconContext)
++  const merged = useMemo<SemanticIconMap>(() => ({ ...parent, ...icons }), [parent, icons])
++  return <SemanticIconContext.Provider value={merged}>{children}</SemanticIconContext.Provider>
++}
++
++/** Resolve all semantic icon overrides registered in the active provider tree. */
++export function useSemanticIcons(): SemanticIconMap {
++  return useContext(SemanticIconContext)
++}
++
++/**
++ * Resolve a single semantic icon component by slot key.
++ * Precedence: SemanticIconProvider override -> KatanaRegistry icon -> DEFAULT_SEMANTIC_ICONS fallback.
++ */
++export function useSemanticIcon(key: SemanticIconKey): KatanaIconComponent | undefined {
++  const overrides = useContext(SemanticIconContext)
++  const registry = useKatanaRegistry()
++  const direct = overrides[key]
++  if (direct) return direct
++  const fromRegistry = registry.getIcon(key)
++  if (fromRegistry) return fromRegistry
++  return (DEFAULT_SEMANTIC_ICONS as Record<string, KatanaIconComponent | undefined>)[key]
++}
+diff --git a/packages/react/src/extend/index.ts b/packages/react/src/extend/index.ts
+index cd2bfed3..80c46ad1 100644
+--- a/packages/react/src/extend/index.ts
++++ b/packages/react/src/extend/index.ts
+@@ -43,3 +43,13 @@ export {
+   useOverlayContainer,
+   type OverlayContainerTarget,
+ } from '../lib/overlay.tsx'
++export {
++  DEFAULT_SEMANTIC_ICONS,
++  SemanticIconProvider,
++  useSemanticIcon,
++  useSemanticIcons,
++  type BuiltinSemanticIconKey,
++  type SemanticIconKey,
++  type SemanticIconMap,
++  type SemanticIconProviderProps,
++} from './icon-provider.tsx'
+diff --git a/packages/react/src/index.ts b/packages/react/src/index.ts
+index 1c8176c8..84dfaf27 100644
+--- a/packages/react/src/index.ts
++++ b/packages/react/src/index.ts
+@@ -1285,3 +1285,42 @@ export {
+   type SlotProps,
+   type SlottableProps,
+ } from './extend/index.ts'
++export {
++  BorderItem,
++  BorderLayout,
++  type BorderItemPosition,
++  type BorderItemProps,
++  type BorderItemSticky,
++  type BorderLayoutProps,
++} from './layout/border-layout.tsx'
++export { Scrim, type ScrimPlacement, type ScrimProps, type ScrimTone } from './primitives/scrim.tsx'
++export {
++  StaticList,
++  StaticListItem,
++  type StaticListDensity,
++  type StaticListDivider,
++  type StaticListElement,
++  type StaticListItemProps,
++  type StaticListItemTone,
++  type StaticListProps,
++} from './primitives/static-list.tsx'
++export {
++  Text,
++  type TextAlign,
++  type TextElement,
++  type TextProps,
++  type TextTone,
++  type TextTruncate,
++  type TextVariant,
++  type TextWeight,
++} from './primitives/text.tsx'
++export {
++  DEFAULT_SEMANTIC_ICONS,
++  SemanticIconProvider,
++  useSemanticIcon,
++  useSemanticIcons,
++  type BuiltinSemanticIconKey,
++  type SemanticIconKey,
++  type SemanticIconMap,
++  type SemanticIconProviderProps,
++} from './extend/icon-provider.tsx'
+diff --git a/packages/react/src/layout/border-layout.test.tsx b/packages/react/src/layout/border-layout.test.tsx
+new file mode 100644
+index 00000000..b8a92205
+--- /dev/null
++++ b/packages/react/src/layout/border-layout.test.tsx
+@@ -0,0 +1,36 @@
++// SPDX-License-Identifier: MIT
++import { renderToStaticMarkup } from 'react-dom/server'
++import { describe, expect, it } from 'vitest'
++import { BorderItem, BorderLayout } from './border-layout.tsx'
++
++describe('BorderLayout & BorderItem', () => {
++  it('renders five named grid regions with token gaps and sticky positioning', () => {
++    const html = renderToStaticMarkup(
++      <BorderLayout gap="space-2" columnGap="space-4">
++        <BorderItem position="north" sticky="top" as="header">
++          Header
++        </BorderItem>
++        <BorderItem position="west" as="aside">
++          Nav
++        </BorderItem>
++        <BorderItem position="center" as="main">
++          Main
++        </BorderItem>
++        <BorderItem position="east" as="aside">
++          Inspector
++        </BorderItem>
++        <BorderItem position="south" sticky="bottom" as="footer">
++          Status
++        </BorderItem>
++      </BorderLayout>,
++    )
++    expect(html).toContain('data-slot="border-layout"')
++    expect(html).toContain('--k-border-col-gap:var(--space-4)')
++    expect(html).toContain('--k-border-row-gap:var(--space-2)')
++    expect(html).toContain('data-position="north"')
++    expect(html).toContain('data-sticky="top"')
++    expect(html).toContain('data-position="center"')
++    expect(html).toContain('data-position="south"')
++    expect(html).toContain('data-sticky="bottom"')
++  })
++})
+diff --git a/packages/react/src/layout/border-layout.tsx b/packages/react/src/layout/border-layout.tsx
+new file mode 100644
+index 00000000..a3d0c59d
+--- /dev/null
++++ b/packages/react/src/layout/border-layout.tsx
+@@ -0,0 +1,70 @@
++// SPDX-License-Identifier: MIT
++// BorderLayout / BorderItem: five-region application shell (north, west, center, east, south).
++// Salt DS parity layout primitive implemented on native CSS Grid areas and KatanaUI spacing tokens.
++import type { CSSProperties, HTMLAttributes } from 'react'
++import { cn } from '../lib/cn.ts'
++import { spaceVar, type LayoutTag, type SpaceStep } from './space.ts'
++
++export type BorderItemPosition = 'north' | 'west' | 'center' | 'east' | 'south'
++export type BorderItemSticky = 'none' | 'top' | 'bottom'
++
++export type BorderLayoutProps = HTMLAttributes<HTMLElement> & {
++  /** Uniform gap between grid regions from the spacing token scale. */
++  gap?: SpaceStep
++  /** Optional column-axis gap override between west / center / east regions. */
++  columnGap?: SpaceStep
++  /** Optional row-axis gap override between north / middle / south regions. */
++  rowGap?: SpaceStep
++  /** Semantic HTML container element to render. */
++  as?: LayoutTag
++}
++
++export function BorderLayout({
++  gap = 'space-0',
++  columnGap,
++  rowGap,
++  as: Tag = 'div',
++  className,
++  style,
++  ...rest
++}: BorderLayoutProps) {
++  const vars: Record<string, string> = {
++    '--k-border-col-gap': spaceVar(columnGap ?? gap),
++    '--k-border-row-gap': spaceVar(rowGap ?? gap),
++  }
++  return (
++    <Tag
++      {...rest}
++      data-slot="border-layout"
++      className={cn('k-border-layout', className)}
++      style={{ ...style, ...vars } as CSSProperties}
++    />
++  )
++}
++
++export type BorderItemProps = HTMLAttributes<HTMLElement> & {
++  /** Named region inside BorderLayout. */
++  position: BorderItemPosition
++  /** Optional sticky edge pinning for north/south bars or side rails. */
++  sticky?: BorderItemSticky
++  /** Semantic HTML container element to render. */
++  as?: LayoutTag
++}
++
++export function BorderItem({
++  position,
++  sticky = 'none',
++  as: Tag = 'div',
++  className,
++  ...rest
++}: BorderItemProps) {
++  return (
++    <Tag
++      {...rest}
++      data-slot="border-item"
++      data-position={position}
++      data-sticky={sticky === 'none' ? undefined : sticky}
++      className={cn('k-border-item', className)}
++    />
++  )
++}
+diff --git a/packages/react/src/layout/index.ts b/packages/react/src/layout/index.ts
+index e62f353c..47cf2da4 100644
+--- a/packages/react/src/layout/index.ts
++++ b/packages/react/src/layout/index.ts
+@@ -1,5 +1,13 @@
+ // SPDX-License-Identifier: MIT
+ // Granular subpath barrel for @katana-ui/react/layout.
++export {
++  BorderItem,
++  BorderLayout,
++  type BorderItemPosition,
++  type BorderItemProps,
++  type BorderItemSticky,
++  type BorderLayoutProps,
++} from './border-layout.tsx'
+ export { Box, type BoxBorder, type BoxProps, type BoxSurface } from './box.tsx'
+ export { Center, type CenterAlign, type CenterProps } from './center.tsx'
+ export { Cluster, type ClusterProps } from './cluster.tsx'
+diff --git a/packages/react/src/primitives/index.ts b/packages/react/src/primitives/index.ts
+index bc5fabaa..48dd20f3 100644
+--- a/packages/react/src/primitives/index.ts
++++ b/packages/react/src/primitives/index.ts
+@@ -196,3 +196,24 @@ export { Pagination, buildPageRange, type PaginationLabels, type PaginationProps
+ export { SequenceNav, sequenceAt, type SequenceNavLabels, type SequenceNavProps } from './sequence-nav.tsx'
+ export { Slot, Slottable, type SlotProps, type SlottableProps } from '../lib/slot.tsx'
+ export { SkipLink, type SkipLinkProps } from './skip-link.tsx'
++export { Scrim, type ScrimPlacement, type ScrimProps, type ScrimTone } from './scrim.tsx'
++export {
++  StaticList,
++  StaticListItem,
++  type StaticListDensity,
++  type StaticListDivider,
++  type StaticListElement,
++  type StaticListItemProps,
++  type StaticListItemTone,
++  type StaticListProps,
++} from './static-list.tsx'
++export {
++  Text,
++  type TextAlign,
++  type TextElement,
++  type TextProps,
++  type TextTone,
++  type TextTruncate,
++  type TextVariant,
++  type TextWeight,
++} from './text.tsx'
+diff --git a/packages/react/src/primitives/salt-parity.test.tsx b/packages/react/src/primitives/salt-parity.test.tsx
+new file mode 100644
+index 00000000..30834f7d
+--- /dev/null
++++ b/packages/react/src/primitives/salt-parity.test.tsx
+@@ -0,0 +1,52 @@
++// SPDX-License-Identifier: MIT
++import { renderToStaticMarkup } from 'react-dom/server'
++import { describe, expect, it } from 'vitest'
++import { Scrim } from './scrim.tsx'
++import { StaticList, StaticListItem } from './static-list.tsx'
++import { Text } from './text.tsx'
++
++describe('Salt DS parity primitives (StaticList, Scrim, Text)', () => {
++  it('renders StaticList with density, divider, and muted item tone', () => {
++    const html = renderToStaticMarkup(
++      <StaticList as="ol" density="compact" divider="hairline">
++        <StaticListItem>Primary entry</StaticListItem>
++        <StaticListItem tone="muted">Secondary entry</StaticListItem>
++      </StaticList>,
++    )
++    expect(html).toContain('<ol')
++    expect(html).toContain('data-slot="static-list"')
++    expect(html).toContain('data-density="compact"')
++    expect(html).toContain('data-divider="hairline"')
++    expect(html).toContain('data-tone="muted"')
++  })
++
++  it('renders Scrim when open and omits markup when closed', () => {
++    const openHtml = renderToStaticMarkup(
++      <Scrim open placement="fixed" tone="strong" label="Loading workspace">
++        <span>Loading</span>
++      </Scrim>,
++    )
++    expect(openHtml).toContain('data-slot="scrim"')
++    expect(openHtml).toContain('data-placement="fixed"')
++    expect(openHtml).toContain('data-tone="strong"')
++    expect(openHtml).toContain('aria-label="Loading workspace"')
++
++    const closedHtml = renderToStaticMarkup(<Scrim open={false}>Hidden</Scrim>)
++    expect(closedHtml).toBe('')
++  })
++
++  it('renders Text with semantic variant, tone, alignment, weight, and truncation', () => {
++    const html = renderToStaticMarkup(
++      <Text as="h2" variant="title" tone="primary" align="center" weight="semibold" truncate="2">
++        Portfolio Summary
++      </Text>,
++    )
++    expect(html).toContain('<h2')
++    expect(html).toContain('data-slot="text"')
++    expect(html).toContain('data-variant="title"')
++    expect(html).toContain('data-tone="primary"')
++    expect(html).toContain('data-align="center"')
++    expect(html).toContain('data-weight="semibold"')
++    expect(html).toContain('data-truncate="2"')
++  })
++})
+diff --git a/packages/react/src/primitives/scrim.tsx b/packages/react/src/primitives/scrim.tsx
+new file mode 100644
+index 00000000..f737e278
+--- /dev/null
++++ b/packages/react/src/primitives/scrim.tsx
+@@ -0,0 +1,64 @@
++// SPDX-License-Identifier: MIT
++// Scrim: standalone backdrop veil for viewport or local container dimming (Salt DS parity).
++import type { HTMLAttributes, KeyboardEvent } from 'react'
++import { cn } from '../lib/cn.ts'
++
++export type ScrimPlacement = 'fixed' | 'container'
++export type ScrimTone = 'default' | 'subtle' | 'strong'
++
++export type ScrimProps = HTMLAttributes<HTMLDivElement> & {
++  /** Controls whether the scrim is rendered. */
++  open?: boolean
++  /** 'fixed' covers the viewport; 'container' covers the nearest positioned ancestor. */
++  placement?: ScrimPlacement
++  /** Backdrop opacity strength derived from semantic surface tokens. */
++  tone?: ScrimTone
++  /** Optional accessible label when the scrim hosts status or loading content. */
++  label?: string
++  /** Optional callback invoked when the scrim surface itself is clicked or Escape is pressed. */
++  onDismiss?: () => void
++}
++
++export function Scrim({
++  open = true,
++  placement = 'container',
++  tone = 'default',
++  label,
++  onDismiss,
++  className,
++  onClick,
++  onKeyDown,
++  children,
++  ...rest
++}: ScrimProps) {
++  if (!open) return null
++
++  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
++    onKeyDown?.(event)
++    if (!event.defaultPrevented && event.key === 'Escape' && onDismiss) {
++      event.preventDefault()
++      onDismiss()
++    }
++  }
++
++  return (
++    <div
++      {...rest}
++      role={label ? 'region' : undefined}
++      aria-label={label}
++      data-slot="scrim"
++      data-placement={placement}
++      data-tone={tone}
++      className={cn('k-scrim', className)}
++      onClick={(event) => {
++        onClick?.(event)
++        if (!event.defaultPrevented && event.target === event.currentTarget) {
++          onDismiss?.()
++        }
++      }}
++      onKeyDown={handleKeyDown}
++    >
++      {children}
++    </div>
++  )
++}
+diff --git a/packages/react/src/primitives/static-list.tsx b/packages/react/src/primitives/static-list.tsx
+new file mode 100644
+index 00000000..ff01d5f4
+--- /dev/null
++++ b/packages/react/src/primitives/static-list.tsx
+@@ -0,0 +1,52 @@
++// SPDX-License-Identifier: MIT
++// StaticList / StaticListItem: non-interactive semantic list primitive (Salt DS parity).
++import type { HTMLAttributes, LiHTMLAttributes } from 'react'
++import { cn } from '../lib/cn.ts'
++
++export type StaticListElement = 'ul' | 'ol'
++export type StaticListDivider = 'none' | 'hairline'
++export type StaticListDensity = 'compact' | 'default' | 'comfortable'
++export type StaticListItemTone = 'default' | 'muted'
++
++export type StaticListProps = HTMLAttributes<HTMLUListElement | HTMLOListElement> & {
++  /** Semantic list element to render ('ul' or 'ol'). */
++  as?: StaticListElement
++  /** Row separator style between adjacent list items. */
++  divider?: StaticListDivider
++  /** Vertical item padding scale. */
++  density?: StaticListDensity
++}
++
++export function StaticList({
++  as: Tag = 'ul',
++  divider = 'hairline',
++  density = 'default',
++  className,
++  ...rest
++}: StaticListProps) {
++  return (
++    <Tag
++      {...rest}
++      data-slot="static-list"
++      data-divider={divider}
++      data-density={density}
++      className={cn('k-static-list', className)}
++    />
++  )
++}
++
++export type StaticListItemProps = LiHTMLAttributes<HTMLLIElement> & {
++  /** Foreground emphasis tone for secondary/muted static items. */
++  tone?: StaticListItemTone
++}
++
++export function StaticListItem({ tone = 'default', className, ...rest }: StaticListItemProps) {
++  return (
++    <li
++      {...rest}
++      data-slot="static-list-item"
++      data-tone={tone}
++      className={cn('k-static-list-item', className)}
++    />
++  )
++}
+diff --git a/packages/react/src/primitives/text.tsx b/packages/react/src/primitives/text.tsx
+new file mode 100644
+index 00000000..eff5b2dd
+--- /dev/null
++++ b/packages/react/src/primitives/text.tsx
+@@ -0,0 +1,64 @@
++// SPDX-License-Identifier: MIT
++// Text: semantic typography primitive binding KatanaUI type scale and foreground tokens (Salt DS parity).
++import type { HTMLAttributes } from 'react'
++import { cn } from '../lib/cn.ts'
++
++export type TextElement =
++  | 'p'
++  | 'span'
++  | 'div'
++  | 'label'
++  | 'strong'
++  | 'small'
++  | 'code'
++  | 'h1'
++  | 'h2'
++  | 'h3'
++  | 'h4'
++  | 'h5'
++  | 'h6'
++
++export type TextVariant = 'title' | 'body' | 'data' | 'caption' | 'micro' | 'mono'
++export type TextTone = 'primary' | 'body' | 'secondary' | 'ok' | 'warn' | 'danger'
++export type TextAlign = 'start' | 'center' | 'end'
++export type TextTruncate = 'none' | 'single' | '2' | '3'
++export type TextWeight = 'regular' | 'medium' | 'semibold' | 'bold'
++
++export type TextProps = HTMLAttributes<HTMLElement> & {
++  /** Semantic HTML text element to render. */
++  as?: TextElement
++  /** Typography scale preset aligned with KatanaUI k-text-* tokens. */
++  variant?: TextVariant
++  /** Semantic foreground color token (never uses tertiary contrast token for readable text). */
++  tone?: TextTone
++  /** Horizontal text alignment. */
++  align?: TextAlign
++  /** Line-clamping / single-line ellipsis truncation mode. */
++  truncate?: TextTruncate
++  /** Optional font weight override. */
++  weight?: TextWeight
++}
++
++export function Text({
++  as: Tag = 'p',
++  variant = 'body',
++  tone = 'body',
++  align,
++  truncate = 'none',
++  weight,
++  className,
++  ...rest
++}: TextProps) {
++  return (
++    <Tag
++      {...rest}
++      data-slot="text"
++      data-variant={variant}
++      data-tone={tone}
++      data-align={align}
++      data-truncate={truncate === 'none' ? undefined : truncate}
++      data-weight={weight}
++      className={cn('k-text', className)}
++    />
++  )
++}
+diff --git a/packages/react/src/theme/layout.css b/packages/react/src/theme/layout.css
+index f55e8f3c..b5c9617b 100644
+--- a/packages/react/src/theme/layout.css
++++ b/packages/react/src/theme/layout.css
+@@ -204,3 +204,55 @@
+   max-inline-size: calc(100% - (var(--k-imposter-margin, var(--space-3)) * 2));
+   max-block-size: calc(100% - (var(--k-imposter-margin, var(--space-3)) * 2));
+ }
++
++/* BorderLayout / BorderItem (Salt DS five-region grid parity) */
++.k-border-layout {
++  display: grid;
++  grid-template-columns: auto minmax(0, 1fr) auto;
++  grid-template-rows: auto minmax(0, 1fr) auto;
++  grid-template-areas:
++    'north north north'
++    'west center east'
++    'south south south';
++  column-gap: var(--k-border-col-gap, var(--space-0));
++  row-gap: var(--k-border-row-gap, var(--space-0));
++  min-block-size: 0;
++  min-inline-size: 0;
++}
++
++.k-border-item {
++  min-block-size: 0;
++  min-inline-size: 0;
++}
++
++.k-border-item[data-position='north'] {
++  grid-area: north;
++}
++
++.k-border-item[data-position='west'] {
++  grid-area: west;
++}
++
++.k-border-item[data-position='center'] {
++  grid-area: center;
++}
++
++.k-border-item[data-position='east'] {
++  grid-area: east;
++}
++
++.k-border-item[data-position='south'] {
++  grid-area: south;
++}
++
++.k-border-item[data-sticky='top'] {
++  position: sticky;
++  inset-block-start: 0;
++  z-index: 10;
++}
++
++.k-border-item[data-sticky='bottom'] {
++  position: sticky;
++  inset-block-end: 0;
++  z-index: 10;
++}
+diff --git a/packages/react/src/theme/salt-primitives.css b/packages/react/src/theme/salt-primitives.css
+new file mode 100644
+index 00000000..82595f31
+--- /dev/null
++++ b/packages/react/src/theme/salt-primitives.css
+@@ -0,0 +1,167 @@
++/* SPDX-License-Identifier: MIT */
++/* Salt DS parity primitives: StaticList, Scrim, and Text — strictly semantic KatanaUI tokens. */
++
++.k-static-list {
++  margin: 0;
++  padding: 0;
++  list-style: none;
++  display: flex;
++  flex-direction: column;
++}
++
++.k-static-list-item {
++  padding-inline: var(--space-3);
++  padding-block: var(--space-2);
++  color: var(--k-content-body-foreground);
++  font: var(--text-body) var(--font-sans);
++}
++
++.k-static-list[data-density='compact'] > .k-static-list-item {
++  padding-inline: var(--space-2);
++  padding-block: var(--space-1);
++}
++
++.k-static-list[data-density='comfortable'] > .k-static-list-item {
++  padding-inline: var(--space-4);
++  padding-block: var(--space-3);
++}
++
++.k-static-list[data-divider='hairline'] > .k-static-list-item + .k-static-list-item {
++  border-block-start: 1px solid var(--k-container-borderColor);
++}
++
++.k-static-list-item[data-tone='muted'] {
++  color: var(--k-content-secondary-foreground);
++}
++
++.k-scrim {
++  inset: 0;
++  z-index: 30;
++  display: grid;
++  place-items: center;
++  background-color: color-mix(in oklch, var(--k-surface-sunken-background) 64%, transparent);
++}
++
++.k-scrim[data-placement='fixed'] {
++  position: fixed;
++  z-index: 40;
++}
++
++.k-scrim[data-placement='container'] {
++  position: absolute;
++}
++
++.k-scrim[data-tone='subtle'] {
++  background-color: color-mix(in oklch, var(--k-surface-sunken-background) 38%, transparent);
++}
++
++.k-scrim[data-tone='strong'] {
++  background-color: color-mix(in oklch, var(--k-surface-sunken-background) 82%, transparent);
++}
++
++.k-text {
++  margin: 0;
++  font-family: var(--font-sans);
++  font: var(--text-body) var(--font-sans);
++  color: var(--k-content-body-foreground);
++}
++
++.k-text[data-variant='title'] {
++  font-family: var(--font-sans);
++  font: var(--text-title) var(--font-sans);
++}
++
++.k-text[data-variant='data'] {
++  font-family: var(--font-sans);
++  font: var(--text-data) var(--font-sans);
++  font-variant-numeric: tabular-nums;
++}
++
++.k-text[data-variant='caption'] {
++  font-family: var(--font-sans-small);
++  font: var(--text-caption) var(--font-sans-small);
++}
++
++.k-text[data-variant='micro'] {
++  font-family: var(--font-sans);
++  font: var(--text-micro) var(--font-sans);
++  letter-spacing: var(--text-micro-tracking);
++}
++
++.k-text[data-variant='mono'] {
++  font-family: var(--font-mono);
++  font: var(--text-data) var(--font-mono);
++  font-variant-numeric: tabular-nums;
++}
++
++.k-text[data-tone='primary'] {
++  color: var(--k-content-primary-foreground);
++}
++
++.k-text[data-tone='body'] {
++  color: var(--k-content-body-foreground);
++}
++
++.k-text[data-tone='secondary'] {
++  color: var(--k-content-secondary-foreground);
++}
++
++.k-text[data-tone='ok'] {
++  color: var(--k-status-ok-foreground);
++}
++
++.k-text[data-tone='warn'] {
++  color: var(--k-status-warn-foreground);
++}
++
++.k-text[data-tone='danger'] {
++  color: var(--k-status-danger-foreground);
++}
++
++.k-text[data-align='start'] {
++  text-align: start;
++}
++
++.k-text[data-align='center'] {
++  text-align: center;
++}
++
++.k-text[data-align='end'] {
++  text-align: end;
++}
++
++.k-text[data-weight='regular'] {
++  font-weight: 400;
++}
++
++.k-text[data-weight='medium'] {
++  font-weight: 500;
++}
++
++.k-text[data-weight='semibold'] {
++  font-weight: 600;
++}
++
++.k-text[data-weight='bold'] {
++  font-weight: 700;
++}
++
++.k-text[data-truncate='single'] {
++  overflow: hidden;
++  text-overflow: ellipsis;
++  white-space: nowrap;
++}
++
++.k-text[data-truncate='2'] {
++  display: -webkit-box;
++  overflow: hidden;
++  -webkit-box-orient: vertical;
++  -webkit-line-clamp: 2;
++}
++
++.k-text[data-truncate='3'] {
++  display: -webkit-box;
++  overflow: hidden;
++  -webkit-box-orient: vertical;
++  -webkit-line-clamp: 3;
++}
+diff --git a/packages/react/src/ui.css b/packages/react/src/ui.css
+index 2c78d141..5a665feb 100644
+--- a/packages/react/src/ui.css
++++ b/packages/react/src/ui.css
+@@ -248,3 +248,4 @@
+ @import './theme/copy-button.css';
+ @import './theme/user-menu.css';
+ @import './theme/skip-link.css';
++@import './theme/salt-primitives.css';
+-- 
+2.39.5
+

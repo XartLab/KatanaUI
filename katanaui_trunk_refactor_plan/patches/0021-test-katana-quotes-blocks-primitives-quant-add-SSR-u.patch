@@ -1,0 +1,333 @@
+From d82cec3b4b75061c4d664a05c69b85b2ad9d6bc3 Mon Sep 17 00:00:00 2001
+From: KatanaUI Refactor Bot <refactor@xartlab.local>
+Date: Mon, 28 Dec 2026 05:02:49 +0000
+Subject: [PATCH 21/21] test(katana,quotes,blocks,primitives,quant): add SSR
+ unit tests for untested UI sub-components and shared shells
+
+---
+ .../react/src/blocks/blocks-subparts.test.tsx | 85 +++++++++++++++++++
+ .../react/src/extend/icon-provider.test.tsx   |  2 +-
+ .../react/src/katana/loading-wait.test.tsx    | 27 ++++++
+ .../react/src/layout/border-layout.test.tsx   |  2 +-
+ .../react/src/primitives/menu-parts.test.tsx  | 11 +++
+ .../react/src/primitives/salt-parity.test.tsx |  2 +-
+ .../react/src/quant/quant-subparts.test.tsx   | 75 ++++++++++++++++
+ .../react/src/quotes/quotes-subparts.test.tsx | 44 ++++++++++
+ 8 files changed, 245 insertions(+), 3 deletions(-)
+ create mode 100644 packages/react/src/blocks/blocks-subparts.test.tsx
+ create mode 100644 packages/react/src/katana/loading-wait.test.tsx
+ create mode 100644 packages/react/src/primitives/menu-parts.test.tsx
+ create mode 100644 packages/react/src/quant/quant-subparts.test.tsx
+ create mode 100644 packages/react/src/quotes/quotes-subparts.test.tsx
+
+diff --git a/packages/react/src/blocks/blocks-subparts.test.tsx b/packages/react/src/blocks/blocks-subparts.test.tsx
+new file mode 100644
+index 00000000..314c8f3e
+--- /dev/null
++++ b/packages/react/src/blocks/blocks-subparts.test.tsx
+@@ -0,0 +1,85 @@
++// SPDX-License-Identifier: MIT
++import { renderToStaticMarkup } from 'react-dom/server'
++import { describe, expect, it } from 'vite-plus/test'
++import { GridSectionRow } from './data-grid/grid-section-row.tsx'
++import { NewsFacets } from './news-feed/news-facets.tsx'
++import { parseAmount, ReadoutRow, SideSwitch, TicketField, ticketFormat, toTick } from './order-ticket-parts.tsx'
++import { TabStripOverflow } from './tab-strip-overflow.tsx'
++
++describe('Blocks sub-components', () => {
++  it('renders GridSectionRow with count, summary, and aggregate cells', () => {
++    const html = renderToStaticMarkup(
++      <GridSectionRow
++        heading="Crypto"
++        count={4}
++        summary="+2.4%"
++        collapsed={false}
++        onToggle={() => {}}
++        labels={{ collapse: 'Collapse', expand: 'Expand' }}
++        role="gridcell"
++        colSpan={3}
++        aggregates={[
++          { id: 'pnl', end: true, className: '', style: undefined, content: '+1,240' },
++        ]}
++        headSpan={2}
++      />,
++    )
++    expect(html).toContain('data-slot="grid-section-row"')
++    expect(html).toContain('aria-expanded="true"')
++    expect(html).toContain('Crypto')
++    expect(html).toContain('data-col="pnl"')
++  })
++
++  it('renders NewsFacets active filters and hidden facet add trigger', () => {
++    const html = renderToStaticMarkup(
++      <NewsFacets
++        facets={[
++          { key: 'source', label: 'Source', options: [{ value: 'reuters', label: 'Reuters' }] },
++          { key: 'topic', label: 'Topic', options: [{ value: 'macro', label: 'Macro' }] },
++        ]}
++        shown={['source']}
++        onShownChange={() => {}}
++        picked={{ source: ['reuters'] }}
++        onPickedChange={() => {}}
++        labels={{ group: 'Filters', add: 'Add filter', reset: 'Reset', remove: 'Remove', none: 'All' }}
++      />,
++    )
++    expect(html).toContain('data-slot="news-facets"')
++    expect(html).toContain('Source')
++    expect(html).toContain('Add filter')
++  })
++
++  it('formats ticket values and renders SideSwitch, TicketField, and ReadoutRow', () => {
++    const fmt = ticketFormat('en-US', 0.01, 0.001)
++    expect(fmt.price(12.3)).toBe('12.30')
++    expect(toTick(12.346, 0.01)).toBe('12.35')
++    expect(parseAmount('42.5')).toBe(42.5)
++    expect(Number.isNaN(parseAmount('abc'))).toBe(true)
++
++    const html = renderToStaticMarkup(
++      <div>
++        <SideSwitch side="buy" onSideChange={() => {}} buy="Buy" sell="Sell" label="Order side" />
++        <TicketField label="Price" unit="USDT" value="100.00" onValueChange={() => {}} slot="price" />
++        <dl>
++          <ReadoutRow label="Est. PnL" value="+$240.00" tone="up" note="est." slot="pnl" />
++        </dl>
++      </div>,
++    )
++    expect(html).toContain('data-slot="ticket-side"')
++    expect(html).toContain('data-slot="price"')
++    expect(html).toContain('data-slot="pnl"')
++  })
++
++  it('renders TabStripOverflow add button when no tabs are folded', () => {
++    const html = renderToStaticMarkup(
++      <TabStripOverflow
++        folded={[]}
++        onSelect={() => {}}
++        more={{ label: 'More tabs', className: 'k-more', align: 'end' }}
++        add={{ label: 'Add tab', className: 'k-add', slot: 'tabs-add', onClick: () => {} }}
++      />,
++    )
++    expect(html).toContain('data-slot="tabs-add"')
++    expect(html).toContain('k-press-flat')
++  })
++})
+diff --git a/packages/react/src/extend/icon-provider.test.tsx b/packages/react/src/extend/icon-provider.test.tsx
+index f8a66d1a..19218502 100644
+--- a/packages/react/src/extend/icon-provider.test.tsx
++++ b/packages/react/src/extend/icon-provider.test.tsx
+@@ -1,6 +1,6 @@
+ // SPDX-License-Identifier: MIT
+ import { renderToStaticMarkup } from 'react-dom/server'
+-import { describe, expect, it } from 'vitest'
++import { describe, expect, it } from 'vite-plus/test'
+ import { SemanticIconProvider, useSemanticIcon, type SemanticIconKey } from './icon-provider.tsx'
+ import { KatanaProvider } from './provider.tsx'
+ import { createKatanaRegistry } from './registry.ts'
+diff --git a/packages/react/src/katana/loading-wait.test.tsx b/packages/react/src/katana/loading-wait.test.tsx
+new file mode 100644
+index 00000000..e383e0be
+--- /dev/null
++++ b/packages/react/src/katana/loading-wait.test.tsx
+@@ -0,0 +1,27 @@
++// SPDX-License-Identifier: MIT
++import { renderToStaticMarkup } from 'react-dom/server'
++import { describe, expect, it } from 'vite-plus/test'
++import { LoadingWait } from './loading-wait.tsx'
++
++const LABELS = {
++  skeleton: 'Loading',
++  content: 'content',
++  noResponse: 'No response',
++  loadingLed: 'Loading',
++  retry: 'Retry',
++  loading: (name: string, source: string | null) => (source ? `Loading ${name} · ${source}` : `Loading ${name}`),
++  slow: (source: string | null) => (source ? `Still loading · ${source}` : 'Still loading'),
++  timeout: (source: string | null) => (source ? `Retry · ${source} timed out` : 'Retry · timed out'),
++}
++
++describe('LoadingWait', () => {
++  it('renders without flashing skeleton before the delay threshold on initial SSR', () => {
++    const html = renderToStaticMarkup(<LoadingWait labels={LABELS} what="orders" source="Binance" />)
++    expect(html).toBe('')
++  })
++
++  it('renders an empty fillable measurement container when fill is enabled', () => {
++    const html = renderToStaticMarkup(<LoadingWait labels={LABELS} fill what="orders" />)
++    expect(html).toContain('k-loading-area')
++  })
++})
+diff --git a/packages/react/src/layout/border-layout.test.tsx b/packages/react/src/layout/border-layout.test.tsx
+index b8a92205..86bfa470 100644
+--- a/packages/react/src/layout/border-layout.test.tsx
++++ b/packages/react/src/layout/border-layout.test.tsx
+@@ -1,6 +1,6 @@
+ // SPDX-License-Identifier: MIT
+ import { renderToStaticMarkup } from 'react-dom/server'
+-import { describe, expect, it } from 'vitest'
++import { describe, expect, it } from 'vite-plus/test'
+ import { BorderItem, BorderLayout } from './border-layout.tsx'
+ 
+ describe('BorderLayout & BorderItem', () => {
+diff --git a/packages/react/src/primitives/menu-parts.test.tsx b/packages/react/src/primitives/menu-parts.test.tsx
+new file mode 100644
+index 00000000..bd06c3d3
+--- /dev/null
++++ b/packages/react/src/primitives/menu-parts.test.tsx
+@@ -0,0 +1,11 @@
++// SPDX-License-Identifier: MIT
++import { describe, expect, it } from 'vite-plus/test'
++import { menuContainerClass, menuRowClass, menuSeparatorClass } from './menu-parts.tsx'
++
++describe('menu-parts class tokens', () => {
++  it('exposes non-empty container, row, and separator classes', () => {
++    expect(menuContainerClass.length).toBeGreaterThan(0)
++    expect(menuRowClass.length).toBeGreaterThan(0)
++    expect(menuSeparatorClass.length).toBeGreaterThan(0)
++  })
++})
+diff --git a/packages/react/src/primitives/salt-parity.test.tsx b/packages/react/src/primitives/salt-parity.test.tsx
+index 30834f7d..484653a1 100644
+--- a/packages/react/src/primitives/salt-parity.test.tsx
++++ b/packages/react/src/primitives/salt-parity.test.tsx
+@@ -1,6 +1,6 @@
+ // SPDX-License-Identifier: MIT
+ import { renderToStaticMarkup } from 'react-dom/server'
+-import { describe, expect, it } from 'vitest'
++import { describe, expect, it } from 'vite-plus/test'
+ import { Scrim } from './scrim.tsx'
+ import { StaticList, StaticListItem } from './static-list.tsx'
+ import { Text } from './text.tsx'
+diff --git a/packages/react/src/quant/quant-subparts.test.tsx b/packages/react/src/quant/quant-subparts.test.tsx
+new file mode 100644
+index 00000000..d7e9a737
+--- /dev/null
++++ b/packages/react/src/quant/quant-subparts.test.tsx
+@@ -0,0 +1,75 @@
++// SPDX-License-Identifier: MIT
++import { renderToStaticMarkup } from 'react-dom/server'
++import { describe, expect, it } from 'vite-plus/test'
++import { chartStatus } from '../lib/chart/chart-kit/chart-status.ts'
++import { QuantChartShell } from './quant-chart-shell.tsx'
++import { ScatterAxes } from './scatter-axes.tsx'
++
++describe('Quant shared shells (QuantChartShell, ScatterAxes)', () => {
++  it('renders QuantChartShell ready figure with chrome, svg child, readout, and source', () => {
++    const html = renderToStaticMarkup(
++      <QuantChartShell
++        config={{
++          className: 'k-demo',
++          slot: 'demo-chart',
++          label: 'Demo chart',
++          status: chartStatus({}, true),
++          actions: {
++            labels: { group: 'Tools', table: 'Table', exportCsv: 'Export', fullscreen: 'Fullscreen' },
++            tableView: false,
++            onTableView: () => {},
++          },
++          table: { slot: 'demo-table', label: 'Demo table', head: ['Name', 'Value'], rows: [] },
++          readoutClassName: 'k-demo-readout',
++          readout: 'Idle readout',
++          source: 'Simulated data',
++        }}
++      >
++        <svg viewBox="0 0 200 100">
++          <ScatterAxes
++            frame={{ width: 200, height: 100, left: 30, top: 10, right: 10, bottom: 20 }}
++            bottom={80}
++            axes={{ x: 'Vol', y: 'Ret' }}
++            ticks={{
++              x: [{ value: 10, at: 80 }],
++              y: [{ value: 5, at: 40 }],
++            }}
++            format={{ x: (v) => `${v}%`, y: (v) => `${v}%` }}
++            visibility={{ ticks: true, labels: true, titles: true }}
++          />
++        </svg>
++      </QuantChartShell>,
++    )
++    expect(html).toContain('data-slot="demo-chart"')
++    expect(html).toContain('k-scatter-tick')
++    expect(html).toContain('k-scatter-axis')
++    expect(html).toContain('Idle readout')
++    expect(html).toContain('Simulated data')
++  })
++
++  it('renders QuantChartShell covered state when loading', () => {
++    const html = renderToStaticMarkup(
++      <QuantChartShell
++        config={{
++          className: 'k-demo',
++          slot: 'demo-chart',
++          label: 'Demo chart',
++          loading: true,
++          status: chartStatus({ loading: true, loadingText: 'Loading chart' }, false),
++          actions: {
++            labels: { group: 'Tools', table: 'Table', exportCsv: 'Export', fullscreen: 'Fullscreen' },
++            tableView: false,
++            onTableView: () => {},
++          },
++          table: { slot: 'demo-table', label: 'Demo table', head: ['Name'], rows: [] },
++          readoutClassName: 'k-demo-readout',
++          readout: '',
++        }}
++      >
++        <svg />
++      </QuantChartShell>,
++    )
++    expect(html).toContain('data-state="loading"')
++    expect(html).toContain('aria-busy="true"')
++  })
++})
+diff --git a/packages/react/src/quotes/quotes-subparts.test.tsx b/packages/react/src/quotes/quotes-subparts.test.tsx
+new file mode 100644
+index 00000000..546b2409
+--- /dev/null
++++ b/packages/react/src/quotes/quotes-subparts.test.tsx
+@@ -0,0 +1,44 @@
++// SPDX-License-Identifier: MIT
++import { renderToStaticMarkup } from 'react-dom/server'
++import { describe, expect, it } from 'vite-plus/test'
++import { CodeChip, CodeName, CompactValue, UnitValue } from './cell-type.tsx'
++import { FlashPrice } from './flash-price.tsx'
++import { ReadoutValue } from './readout-value.tsx'
++
++describe('Quotes formatting and readout sub-components', () => {
++  it('renders CodeChip, CodeName, UnitValue, and CompactValue with em-dash fallback', () => {
++    const html = renderToStaticMarkup(
++      <div>
++        <CodeChip>BTC</CodeChip>
++        <CodeName>Bitcoin Perpetual</CodeName>
++        <UnitValue unit="USDT">64,250.50</UnitValue>
++        <CompactValue value={4_530_000_000} locale="en-US" unit="USD" />
++        <CompactValue value={null} locale="en-US" unit="USD" />
++      </div>,
++    )
++    expect(html).toContain('k-code-chip')
++    expect(html).toContain('BTC')
++    expect(html).toContain('k-code-name')
++    expect(html).toContain('k-num-unit')
++    expect(html).toContain('USDT')
++    expect(html).toContain('—')
++  })
++
++  it('renders FlashPrice with initial formatted price and slot', () => {
++    const html = renderToStaticMarkup(<FlashPrice value={102.35} text="102.35" />)
++    expect(html).toContain('data-slot="watch-last"')
++    expect(html).toContain('102.35')
++  })
++
++  it('renders ReadoutValue for empty, plain, and rolling states', () => {
++    const emptyHtml = renderToStaticMarkup(<ReadoutValue value={null} className="k-val" slot="metric-val" />)
++    expect(emptyHtml).toContain('is-empty')
++    expect(emptyHtml).toContain('—')
++
++    const valHtml = renderToStaticMarkup(
++      <ReadoutValue value="18.42" unit="%" className="k-val" slot="metric-val" />,
++    )
++    expect(valHtml).toContain('18.42')
++    expect(valHtml).toContain('<small>%</small>')
++  })
++})
+-- 
+2.39.5
+

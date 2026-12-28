@@ -1,0 +1,481 @@
+From 947848bb5f3e612c5010b3cc6e31123610fa2fd1 Mon Sep 17 00:00:00 2001
+From: KatanaUI Refactor Bot <refactor@xartlab.local>
+Date: Sun, 27 Dec 2026 20:13:41 +0000
+Subject: [PATCH 05/15] refactor(motion): eliminate all 42 hardcoded
+ durations/easings and zero motion-baseline
+
+---
+ packages/react/src/ai/ai-tool-call.tsx        |  6 ++--
+ .../react/src/katana/animated-stepper.tsx     |  4 +--
+ packages/react/src/katana/count-badge.tsx     |  4 +--
+ packages/react/src/katana/pinned-list.tsx     |  7 ++---
+ packages/react/src/katana/status-icon.tsx     |  4 +--
+ packages/react/src/katana/web-search.tsx      |  4 +--
+ packages/react/src/motion-baseline.json       | 28 ++-----------------
+ packages/react/src/patterns/dock.tsx          |  4 +--
+ .../react/src/patterns/expandable-cards.tsx   | 10 +++----
+ .../react/src/patterns/expandable-navbar.tsx  |  4 +--
+ packages/react/src/patterns/tag-input.tsx     |  2 +-
+ .../react/src/patterns/time-machine-stack.tsx |  4 +--
+ packages/react/src/theme/ai-status.css        |  2 +-
+ packages/react/src/theme/cn-theme-card.css    |  2 +-
+ packages/react/src/theme/continuity.css       |  4 +--
+ packages/react/src/theme/form-motion.css      |  2 +-
+ packages/react/src/theme/motion.css           |  4 +--
+ packages/react/src/theme/rolling-text.css     |  2 +-
+ packages/react/src/theme/sui-motion.css       | 12 ++++----
+ 19 files changed, 42 insertions(+), 67 deletions(-)
+
+diff --git a/packages/react/src/ai/ai-tool-call.tsx b/packages/react/src/ai/ai-tool-call.tsx
+index 723153f2..91d241cd 100644
+--- a/packages/react/src/ai/ai-tool-call.tsx
++++ b/packages/react/src/ai/ai-tool-call.tsx
+@@ -8,7 +8,7 @@ import { AnimatePresence, motion } from 'motion/react'
+ import { useState, type ReactNode } from 'react'
+ import { cn } from '../lib/cn.ts'
+ import { focusRing } from '../lib/focus.ts'
+-import { snappy } from '../lib/motion.ts'
++import { exit, snappy } from '../lib/motion.ts'
+ import { statusColor } from '../lib/severity.ts'
+ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '../primitives/collapsible.tsx'
+ 
+@@ -72,7 +72,7 @@ function StatusRing({ status }: { status: AiToolCallStatus }) {
+               strokeWidth={2.2}
+               initial={{ pathLength: 0 }}
+               animate={{ pathLength: 1, opacity: 1 }}
+-              exit={{ opacity: 0, transition: { duration: 0.1 } }}
++              exit={{ opacity: 0, transition: exit }}
+               transition={snappy}
+             />
+           ) : null}
+@@ -87,7 +87,7 @@ function StatusRing({ status }: { status: AiToolCallStatus }) {
+                   strokeWidth={2.2}
+                   initial={{ pathLength: 0 }}
+                   animate={{ pathLength: 1, opacity: 1 }}
+-                  exit={{ opacity: 0, transition: { duration: 0.1 } }}
++                  exit={{ opacity: 0, transition: exit }}
+                   transition={{ ...snappy, delay: index * 0.06 }}
+                 />
+               ))
+diff --git a/packages/react/src/katana/animated-stepper.tsx b/packages/react/src/katana/animated-stepper.tsx
+index f764b4d8..303032dc 100644
+--- a/packages/react/src/katana/animated-stepper.tsx
++++ b/packages/react/src/katana/animated-stepper.tsx
+@@ -8,7 +8,7 @@ import { AnimatePresence, motion } from 'motion/react'
+ import { useCallback, useId, useState, type KeyboardEvent, type ReactNode } from 'react'
+ import { cn } from '../lib/cn.ts'
+ import { focusRing } from '../lib/focus.ts'
+-import { snappy } from '../lib/motion.ts'
++import { gentle, snappy } from '../lib/motion.ts'
+ 
+ // 原件是 bounce 0.1、0.25 秒的弹簧，打钩 0.3 秒；都收归 snappy 令牌曲线（#415）。
+ const SPRING = snappy
+@@ -158,7 +158,7 @@ export function AnimatedStepper({
+                     aria-hidden="true"
+                     initial={{ opacity: 0.5, scale: 1 }}
+                     animate={{ opacity: 0, scale: 1.6 }}
+-                    transition={{ duration: 0.6, ease: [0.23, 1, 0.32, 1] }}
++                    transition={gentle}
+                     className="pointer-events-none absolute inset-0 rounded-full border-2 border-(--accent)"
+                   />
+                 )}
+diff --git a/packages/react/src/katana/count-badge.tsx b/packages/react/src/katana/count-badge.tsx
+index 23030904..94da42d4 100644
+--- a/packages/react/src/katana/count-badge.tsx
++++ b/packages/react/src/katana/count-badge.tsx
+@@ -6,7 +6,7 @@
+ import { AnimatePresence, motion } from 'motion/react'
+ import { useState, type ReactNode } from 'react'
+ import { cn } from '../lib/cn.ts'
+-import { snappy } from '../lib/motion.ts'
++import { exit, snappy } from '../lib/motion.ts'
+ import { badgeText } from './notification-bell.tsx'
+ 
+ export type CountBadgeStatus = 'online' | 'offline' | 'busy' | 'away'
+@@ -110,7 +110,7 @@ export function CountBadge({
+             data-variant={variant}
+             initial={{ opacity: 0, scale: 0.95 }}
+             animate={{ opacity: 1, scale: 1 }}
+-            exit={{ opacity: 0, scale: 0.95, transition: { duration: 0.15 } }}
++            exit={{ opacity: 0, scale: 0.95, transition: exit }}
+             transition={snappy}
+             className={cn(
+               'k-text-micro absolute flex items-center justify-center rounded-full text-surface-0 tabular-nums',
+diff --git a/packages/react/src/katana/pinned-list.tsx b/packages/react/src/katana/pinned-list.tsx
+index dfc3fafa..f45fba05 100644
+--- a/packages/react/src/katana/pinned-list.tsx
++++ b/packages/react/src/katana/pinned-list.tsx
+@@ -8,20 +8,19 @@ import { AnimatePresence, motion } from 'motion/react'
+ import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+ import { cn } from '../lib/cn.ts'
+ import { focusRing } from '../lib/focus.ts'
+-import { gentle, snappy } from '../lib/motion.ts'
++import { exit, gentle, snappy } from '../lib/motion.ts'
+ 
+ // 原件是 bounce 0.1 的弹簧（新行 0.25 秒、发射到钉区 0.4 秒、图钉 0.2 秒），收归令牌曲线（#415）：发射用 gentle，其余 snappy。
+ const ENTER_SPRING = snappy
+ const LAUNCH_SPRING = gentle
+ const PIN_SPRING = snappy
+-const EXIT_TRANSITION = { duration: 0.15, ease: [0.23, 1, 0.32, 1] as [number, number, number, number] }
++const EXIT_TRANSITION = exit
+ // 补位的行依次落定，不是一整块动：每行晚 0.025 秒，最多 0.1 秒。
+ const STAGGER_STEP = 0.025
+ const MAX_STAGGER = 0.1
+ // 落地的压一下：关键帧都不超过 1（超过 1 会被外层滚动容器切掉），两次衰减。
+ const POP_SCALE = [1, 0.985, 0.997, 1]
+ const POP_TIMES = [0, 0.3, 0.62, 1]
+-const POP_DURATION = 0.34
+ const POP_RESET_MS = 420
+ const PINNED_ROTATION = 45
+ const DEFAULT_MAX_PINNED = 5
+@@ -113,7 +112,7 @@ function Row({
+         aria-label={pinned ? labels.unpin(item.title) : labels.pin(item.title)}
+         initial={false}
+         animate={{ scale: just ? POP_SCALE : 1 }}
+-        transition={{ duration: POP_DURATION, ease: [0.23, 1, 0.32, 1], times: POP_TIMES }}
++        transition={{ ...snappy, times: POP_TIMES }}
+         onClick={() => {
+           if (!disabled) onToggle(item.id)
+         }}
+diff --git a/packages/react/src/katana/status-icon.tsx b/packages/react/src/katana/status-icon.tsx
+index dff9bea2..35681726 100644
+--- a/packages/react/src/katana/status-icon.tsx
++++ b/packages/react/src/katana/status-icon.tsx
+@@ -6,7 +6,7 @@
+ // 不学：它的 squircle 外框与 sonner 依赖（提示条的外壳是应用自己的 AlertToasts）。
+ import { AnimatePresence, motion } from 'motion/react'
+ import { cn } from '../lib/cn.ts'
+-import { snappy } from '../lib/motion.ts'
++import { snappy, staggerDelay } from '../lib/motion.ts'
+ import type { Severity } from '../lib/severity.ts'
+ 
+ // G3：语气改成 tone（lib/severity.ts 的 Severity 四档，加说明 info 与进行中 pending），颜色只读 --k-status-*；
+@@ -61,7 +61,7 @@ function Glyph({ glyph }: { glyph: Glyph }) {
+       return (
+         <>
+           <motion.path d="M7 7 17 17" {...draw} />
+-          <motion.path d="M17 7 7 17" {...draw} transition={{ ...draw.transition, delay: 0.06 }} />
++          <motion.path d="M17 7 7 17" {...draw} transition={{ ...draw.transition, delay: staggerDelay(2) }} />
+         </>
+       )
+     case 'warn':
+diff --git a/packages/react/src/katana/web-search.tsx b/packages/react/src/katana/web-search.tsx
+index 7bf634e4..adc37cdc 100644
+--- a/packages/react/src/katana/web-search.tsx
++++ b/packages/react/src/katana/web-search.tsx
+@@ -14,7 +14,7 @@ import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+ import { cn } from '../lib/cn.ts'
+ import { focusRing } from '../lib/focus.ts'
+ import { useHoverIntent } from '../lib/hover-intent.ts'
+-import { snappy } from '../lib/motion.ts'
++import { exit, snappy } from '../lib/motion.ts'
+ 
+ export type WebSource = {
+   id: string
+@@ -254,7 +254,7 @@ export function WebSearch({
+       className="m-0 list-none p-0"
+       initial={{ opacity: 0, y: 6, scale: 0.96 }}
+       animate={{ opacity: 1, y: 0, scale: 1 }}
+-      exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.12 } }}
++      exit={{ opacity: 0, scale: 0.96, transition: exit }}
+       transition={{ ...snappy, delay: Math.min(index, COLUMNS) * 0.04 }}
+     >
+       {child}
+diff --git a/packages/react/src/motion-baseline.json b/packages/react/src/motion-baseline.json
+index 28aacae2..2387b4ec 100644
+--- a/packages/react/src/motion-baseline.json
++++ b/packages/react/src/motion-baseline.json
+@@ -1,29 +1,7 @@
+ {
+-  "css": {
+-    "src/theme/ai-status.css": 3,
+-    "src/theme/cn-theme-card.css": 2,
+-    "src/theme/continuity.css": 2,
+-    "src/theme/form-motion.css": 1,
+-    "src/theme/motion.css": 2,
+-    "src/theme/rolling-text.css": 2,
+-    "src/theme/sui-motion.css": 6
+-  },
+-  "class": {
+-    "src/patterns/tag-input.tsx": 1
+-  },
+-  "js": {
+-    "src/ai/ai-tool-call.tsx": 2,
+-    "src/katana/animated-stepper.tsx": 2,
+-    "src/katana/count-badge.tsx": 1,
+-    "src/katana/pinned-list.tsx": 3,
+-    "src/katana/status-icon.tsx": 1,
+-    "src/katana/web-search.tsx": 1,
+-    "src/patterns/dock.tsx": 1,
+-    "src/patterns/expandable-cards.tsx": 6,
+-    "src/patterns/expandable-navbar.tsx": 2,
+-    "src/patterns/tag-input.tsx": 2,
+-    "src/patterns/time-machine-stack.tsx": 2
+-  },
++  "css": {},
++  "class": {},
++  "js": {},
+   "press": {},
+   "engine": {},
+   "spring": {}
+diff --git a/packages/react/src/patterns/dock.tsx b/packages/react/src/patterns/dock.tsx
+index a731a438..c5d0b212 100644
+--- a/packages/react/src/patterns/dock.tsx
++++ b/packages/react/src/patterns/dock.tsx
+@@ -4,7 +4,7 @@ import { animate, motion, useMotionValue, useFollowValue, useTransform, type Mot
+ import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+ import { cn } from '../lib/cn.ts'
+ import { focusRing } from '../lib/focus.ts'
+-import { carry } from '../lib/motion.ts'
++import { carry, gentle } from '../lib/motion.ts'
+ 
+ // 坞：一排图标，指针靠近时按距离放大（原件的升余弦衰减：贴着指针的最大、邻居跟着长、影响半径外回到原样）。
+ // 用在底部或侧边的工具坞（打开回测、新建策略、看板切换），不是主导航。我们做的简化：不做原件那套「积分布局」（让放大后整排仍居中、峰值钉在指针下），
+@@ -13,7 +13,7 @@ import { carry } from '../lib/motion.ts'
+ /** 跟指针的放大：接速度的 snappy 令牌曲线（原件是 0.18s 的弹簧，#415）。 */
+ const TRACK_SPRING = carry('snappy')
+ /** 原件的选中弹跳：往上跳 40% 再回落，带一次小回声（BOUNCE_PEAK / BOUNCE_ECHO / BOUNCE_TIMES）。 */
+-const BOUNCE = { y: [0, -0.4, 0, -0.13, 0], times: [0, 0.3, 0.58, 0.8, 1], duration: 0.6 }
++const BOUNCE = { y: [0, -0.4, 0, -0.13, 0], times: [0, 0.3, 0.58, 0.8, 1], ...gentle }
+ 
+ export type DockItem = {
+   id: string
+diff --git a/packages/react/src/patterns/expandable-cards.tsx b/packages/react/src/patterns/expandable-cards.tsx
+index 7db33d33..b34d10ef 100644
+--- a/packages/react/src/patterns/expandable-cards.tsx
++++ b/packages/react/src/patterns/expandable-cards.tsx
+@@ -3,15 +3,13 @@
+ import { AnimatePresence, motion } from 'motion/react'
+ import { useEffect, useRef, useState, type ReactNode } from 'react'
+ import { cn } from '../lib/cn.ts'
++import { hover, snappy, staggerDelay } from '../lib/motion.ts'
+ import { focusRing } from '../lib/focus.ts'
+ 
+ // 横排卡片，点一张它横向撑开、露出右边的详情，其余保持窄卡；再点收回。用于并排比较几个版本或方案（策略 v1 到 v4：窄卡是版本号与一个数，展开是改了什么）。
+ // 原件是图片卡（封面图 + 播放键 + 作者头像），换成「face 是窄卡的正面、detail 是展开出的右栏」两个槽，内容全由调用方放。
+ // 点整张卡正面用的是原件的 after 覆盖层做法（标题按钮的 ::after 铺满卡面，不用嵌套按钮）。展开的宽度与缓动照原件：200 到 500 · 0.25s · ease-out-quint，详情用模糊淡入。
+ 
+-/** 原件的缓出曲线（ease-out-quint）。 */
+-const EASE_OUT_QUINT = [0.23, 1, 0.32, 1] as const
+-
+ export type ExpandableCard = {
+   id: string
+   /** Name on the card face; it is the button that opens the card. */
+@@ -88,7 +86,7 @@ export function ExpandableCards({
+             data-card-id={card.id}
+             data-open={isOpen ? '' : undefined}
+             animate={{ width: isOpen ? expandedWidth : collapsedWidth }}
+-            transition={{ duration: 0.25, ease: EASE_OUT_QUINT }}
++            transition={snappy}
+             className="relative shrink-0 overflow-hidden rounded-[var(--radius-overlay)] border border-alpha-white-6 bg-surface-3"
+             style={{ height, scrollSnapAlign: 'start' }}
+           >
+@@ -115,14 +113,14 @@ export function ExpandableCards({
+                   initial={{ filter: 'blur(5px)', opacity: 0, width: 0 }}
+                   animate={{ filter: 'blur(0px)', opacity: 1, width: expandedWidth - collapsedWidth }}
+                   exit={{ filter: 'blur(5px)', opacity: 0, width: 0 }}
+-                  transition={{ duration: 0.25, ease: EASE_OUT_QUINT, opacity: { delay: 0.1, duration: 0.2 } }}
++                  transition={{ ...snappy, opacity: { ...hover, delay: staggerDelay(3) } }}
+                   className="absolute top-0 right-0 h-full border-l border-line bg-surface-2"
+                 >
+                   <motion.div
+                     initial={{ filter: 'blur(5px)', opacity: 0, x: 20 }}
+                     animate={{ filter: 'blur(0px)', opacity: 1, x: 0 }}
+                     exit={{ filter: 'blur(5px)', opacity: 0, x: 20 }}
+-                    transition={{ delay: 0.2, duration: 0.2, ease: EASE_OUT_QUINT }}
++                    transition={{ ...hover, delay: staggerDelay(6) }}
+                     className="k-text-body h-full overflow-y-auto p-4 text-ink-2"
+                   >
+                     {card.detail}
+diff --git a/packages/react/src/patterns/expandable-navbar.tsx b/packages/react/src/patterns/expandable-navbar.tsx
+index 091613cf..27a8fada 100644
+--- a/packages/react/src/patterns/expandable-navbar.tsx
++++ b/packages/react/src/patterns/expandable-navbar.tsx
+@@ -14,7 +14,7 @@ import {
+ } from 'react'
+ import { cn } from '../lib/cn.ts'
+ import { focusRing } from '../lib/focus.ts'
+-import { snappy } from '../lib/motion.ts'
++import { hover, snappy } from '../lib/motion.ts'
+ 
+ // 可展开导航条：一排入口，悬停或点击一个，条的下沿长出一块面板（高度用弹簧撑开）；在入口间移动时面板按方向横向交叉淡入，高度跟着内容变。
+ // 跟 NavigationMenu 的分工：NavigationMenu 是 Radix 的，面板浮在条外；这个面板长在条里面，把条撑高，适合「研究、策略、工具」这种带大块说明的顶栏。
+@@ -23,7 +23,7 @@ import { snappy } from '../lib/motion.ts'
+ /** 高度走 snappy 令牌曲线（原件是 bounce 0.08 · 0.3s 的弹簧，#415）；面板横移 16px、交叉淡入 0.2s easeInOutCubic 是原件的。 */
+ const HEIGHT_SPRING = snappy
+ const SLIDE = 16
+-const PANEL_TRANSITION = { duration: 0.2, ease: [0.645, 0.045, 0.355, 1] as [number, number, number, number] }
++const PANEL_TRANSITION = hover
+ 
+ export type ExpandableNavbarItem = {
+   id: string
+diff --git a/packages/react/src/patterns/tag-input.tsx b/packages/react/src/patterns/tag-input.tsx
+index 904168da..168cb76c 100644
+--- a/packages/react/src/patterns/tag-input.tsx
++++ b/packages/react/src/patterns/tag-input.tsx
+@@ -113,7 +113,7 @@ export function TagInput({
+   // 重复时让已有的那个跳一下（原件的 1 → 1.06 → 1）：Web Animations，不进状态、不重渲染。
+   const pulse = (tag: string) => {
+     const node = boxRef.current?.querySelector<HTMLElement>(`[data-tag="${CSS.escape(tag)}"]`)
+-    node?.animate?.([{ scale: 1 }, { scale: 1.06 }, { scale: 1 }], { duration: 240, easing: 'ease-in-out' })
++    if (node) animate(node, { scale: [1, 1.06, 1] }, snappy)
+   }
+ 
+   /** 收下一段文字（草稿或粘贴的）；有被拒的就把被拒的留在框里。 */
+diff --git a/packages/react/src/patterns/time-machine-stack.tsx b/packages/react/src/patterns/time-machine-stack.tsx
+index cf3f56fa..4c4f741e 100644
+--- a/packages/react/src/patterns/time-machine-stack.tsx
++++ b/packages/react/src/patterns/time-machine-stack.tsx
+@@ -13,7 +13,7 @@ import {
+ } from 'react'
+ import { cn } from '../lib/cn.ts'
+ import { focusRing } from '../lib/focus.ts'
+-import { snappy } from '../lib/motion.ts'
++import { exit, snappy } from '../lib/motion.ts'
+ 
+ // 时间机器叠层：一摞面板按深度（缩小、上移、往后推）排开，只有最前一张可读；滚轮、拖动、方向键往后翻，前一张飞过观众、后一张补上。
+ // 用来回看策略版本史：最前是当前版本，往后是更早的。深度只靠缩放、位移、z 轴与阴影，不靠透明度（半透明的面板不遮挡后面的，叠层就成了一堆幽灵，原件的话），
+@@ -27,7 +27,7 @@ const WHEEL_COOLDOWN_MS = 220
+ const DRAG_THRESHOLD = 48
+ /** 位移走 snappy 令牌曲线（原件是 bounce 0.1 · 0.25s 的弹簧，#415）；进出场的缓出曲线是原件的。 */
+ const SPRING = snappy
+-const EXIT = { duration: 0.25, ease: [0.23, 1, 0.32, 1] as const }
++const EXIT = exit
+ 
+ export type TimeMachineStackItem = {
+   id: string
+diff --git a/packages/react/src/theme/ai-status.css b/packages/react/src/theme/ai-status.css
+index 9cb7b3ea..33cfaced 100644
+--- a/packages/react/src/theme/ai-status.css
++++ b/packages/react/src/theme/ai-status.css
+@@ -89,7 +89,7 @@
+ 
+ /* 出错：叉出现时左右抖一下，不循环。 */
+ .k-ai-shake {
+-  animation: k-ai-shake 0.45s 0.1s ease-out both;
++  animation: k-ai-shake var(--dur-shake) var(--ease-hover) var(--dur-hover) both;
+ }
+ @keyframes k-ai-shake {
+   0%,
+diff --git a/packages/react/src/theme/cn-theme-card.css b/packages/react/src/theme/cn-theme-card.css
+index 7a824550..0563c26c 100644
+--- a/packages/react/src/theme/cn-theme-card.css
++++ b/packages/react/src/theme/cn-theme-card.css
+@@ -102,7 +102,7 @@
+   display: block;
+   height: 100%;
+   background: var(--k-content-secondary-foreground);
+-  transition: inline-size 180ms ease-out;
++  transition: inline-size var(--dur-reorder) var(--ease-hover);
+ }
+ .k-theme-catalyst-row {
+   display: flex;
+diff --git a/packages/react/src/theme/continuity.css b/packages/react/src/theme/continuity.css
+index 76259882..8977a5ed 100644
+--- a/packages/react/src/theme/continuity.css
++++ b/packages/react/src/theme/continuity.css
+@@ -94,10 +94,10 @@
+   animation: kc-morph-out var(--dur-exit) var(--ease-exit) both;
+ }
+ [data-slot='dropdown-menu-content'][data-morph][data-state='open'] > * {
+-  animation: kc-fade-in var(--dur-hover) var(--ease-hover) 70ms both;
++  animation: kc-fade-in var(--dur-hover) var(--ease-hover) calc(var(--stagger) * 2) both;
+ }
+ [data-slot='dropdown-menu-content'][data-morph][data-state='closed'] > * {
+-  animation: kc-morph-items-out 60ms var(--ease-exit) both;
++  animation: kc-morph-items-out calc(var(--dur-exit) / 2) var(--ease-exit) both;
+ }
+ /* 按钮让位：菜单开着、以及收回去的那 120ms 里都透明（属性由 trigger-morph.ts 在菜单卸载时才摘），菜单缩回原位的那一刻按钮正好出现。 */
+ [data-morph-source] {
+diff --git a/packages/react/src/theme/form-motion.css b/packages/react/src/theme/form-motion.css
+index 1676e950..de60e104 100644
+--- a/packages/react/src/theme/form-motion.css
++++ b/packages/react/src/theme/form-motion.css
+@@ -28,7 +28,7 @@
+   stroke-dashoffset: 0;
+ }
+ [data-slot='checkbox-indicator'] [data-slot='checkbox-mark'] path {
+-  animation: kc-mark-draw var(--dur-snappy) var(--ease-snappy) 40ms both;
++  animation: kc-mark-draw var(--dur-snappy) var(--ease-snappy) var(--stagger) both;
+ }
+ /* 勾选框的两种符号：已选画勾，半选画横杠，两条路径都在 DOM 里，按状态显示一条。 */
+ [data-slot='checkbox-indicator'][data-state='checked'] [data-mark='dash'],
+diff --git a/packages/react/src/theme/motion.css b/packages/react/src/theme/motion.css
+index 1bdeb98c..ae929197 100644
+--- a/packages/react/src/theme/motion.css
++++ b/packages/react/src/theme/motion.css
+@@ -175,8 +175,8 @@
+ }
+ :is([data-slot='accordion-content'], [data-slot='collapsible-content'], [data-slot='tree-group']) > * {
+   transition:
+-    opacity var(--dur-hover) var(--ease-hover) 40ms,
+-    translate var(--dur-snappy) var(--ease-snappy) 40ms;
++    opacity var(--dur-hover) var(--ease-hover) var(--stagger),
++    translate var(--dur-snappy) var(--ease-snappy) var(--stagger);
+ }
+ :is([data-slot='accordion-content'], [data-slot='collapsible-content'], [data-slot='tree-group']):is(
+     [data-starting-style],
+diff --git a/packages/react/src/theme/rolling-text.css b/packages/react/src/theme/rolling-text.css
+index f8bd0a9f..2b156c45 100644
+--- a/packages/react/src/theme/rolling-text.css
++++ b/packages/react/src/theme/rolling-text.css
+@@ -32,7 +32,7 @@
+ .k-roll-slot[data-from]::before {
+   display: inline-block;
+   /* 弹簧缓动（tokens 里 snappy 的 linear() 曲线）；转 1 格 140ms，每多一格加 20ms，最远 9 格 300ms：行情密时不拖。 */
+-  animation-duration: calc(120ms + 20ms * var(--roll-steps, 1));
++  animation-duration: calc(var(--dur-hover) + var(--stagger) * var(--roll-steps, 1));
+   animation-timing-function: var(--ease-snappy);
+   animation-fill-mode: both;
+   /* stagger：变了的位错开起转（个位先动）；没给 stagger 就是 0。 */
+diff --git a/packages/react/src/theme/sui-motion.css b/packages/react/src/theme/sui-motion.css
+index d1213466..5324f717 100644
+--- a/packages/react/src/theme/sui-motion.css
++++ b/packages/react/src/theme/sui-motion.css
+@@ -175,21 +175,21 @@
+ }
+ [data-slot='dialog-content']:not([data-bare])[data-open] > [data-slot='dialog-header'],
+ [data-slot='alert-dialog-content'][data-open] > [data-slot='alert-dialog-header'] {
+-  animation: kc-dialog-part-in var(--dur-snappy) var(--ease-snappy) 20ms both;
++  animation: kc-dialog-part-in var(--dur-snappy) var(--ease-snappy) var(--stagger) both;
+ }
+ [data-slot='dialog-content']:not([data-bare])[data-open] > [data-slot='dialog-body'],
+ [data-slot='alert-dialog-content'][data-open] > [data-slot='alert-dialog-body'] {
+-  animation: kc-dialog-part-in var(--dur-snappy) var(--ease-snappy) 60ms both;
++  animation: kc-dialog-part-in var(--dur-snappy) var(--ease-snappy) calc(var(--stagger) * 2) both;
+ }
+ [data-slot='dialog-content']:not([data-bare])[data-open] > [data-slot='dialog-footer'],
+ [data-slot='alert-dialog-content'][data-open] > [data-slot='alert-dialog-footer'] {
+-  animation: kc-dialog-part-in var(--dur-snappy) var(--ease-snappy) 100ms both;
++  animation: kc-dialog-part-in var(--dur-snappy) var(--ease-snappy) calc(var(--stagger) * 3) both;
+ }
+ 
+ /* 滚动条：出现 160ms 淡入、消失前等 160ms 再 120ms 淡出（SmoothUI scroll-area 的 delay-160 与 duration），悬停时变宽一档。 */
+ [data-slot='scroll-area-scrollbar'] {
+   opacity: 0;
+-  transition: opacity var(--dur-exit) var(--ease-exit) 160ms;
++  transition: opacity var(--dur-exit) var(--ease-exit) var(--dur-hover);
+ }
+ /* UI SDK 不卸载滚动条，显示与否是 data-visible；不可见时它不接指针。 */
+ [data-slot='scroll-area-scrollbar'][data-visible] {
+@@ -198,7 +198,7 @@
+ }
+ [data-slot='scroll-area-scrollbar'][data-orientation='vertical'] {
+   transition:
+-    opacity var(--dur-exit) var(--ease-exit) 160ms,
++    opacity var(--dur-exit) var(--ease-exit) var(--dur-hover),
+     width var(--dur-hover) var(--ease-hover);
+ }
+ [data-slot='scroll-area-scrollbar'][data-orientation='vertical']:hover {
+@@ -206,7 +206,7 @@
+ }
+ [data-slot='scroll-area-scrollbar'][data-orientation='horizontal'] {
+   transition:
+-    opacity var(--dur-exit) var(--ease-exit) 160ms,
++    opacity var(--dur-exit) var(--ease-exit) var(--dur-hover),
+     height var(--dur-hover) var(--ease-hover);
+ }
+ [data-slot='scroll-area-scrollbar'][data-visible][data-orientation] {
+-- 
+2.39.5
+

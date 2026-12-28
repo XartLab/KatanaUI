@@ -1,0 +1,798 @@
+From 4e3ebdbf1364043f5b6a9c2ddf19b2aed90e8aa5 Mon Sep 17 00:00:00 2001
+From: KatanaUI Refactor Bot <refactor@xartlab.local>
+Date: Mon, 28 Dec 2026 05:01:08 +0000
+Subject: [PATCH 20/21] feat(a2ui): expand A2UI v1.0 catalog by 10 domain/chart
+ components (92 -> 102)
+
+---
+ packages/react/src/a2ui/catalog.test.ts       | 85 +++++++++++++++++++
+ packages/react/src/a2ui/catalog.ts            | 20 +++++
+ .../a2ui/components/katana-candle-chart.tsx   | 74 ++++++++++++++++
+ .../a2ui/components/katana-copy-button.tsx    | 44 ++++++++++
+ .../a2ui/components/katana-donut-chart.tsx    | 83 ++++++++++++++++++
+ .../src/a2ui/components/katana-fact-list.tsx  | 40 +++++++++
+ .../a2ui/components/katana-heat-terrain.tsx   | 70 +++++++++++++++
+ .../a2ui/components/katana-intraday-chart.tsx | 66 ++++++++++++++
+ .../a2ui/components/katana-period-strip.tsx   | 61 +++++++++++++
+ .../src/a2ui/components/katana-rule-tip.tsx   | 35 ++++++++
+ .../src/a2ui/components/katana-status-dot.tsx | 38 +++++++++
+ .../src/a2ui/components/katana-tier-mark.tsx  | 40 +++++++++
+ packages/react/src/a2ui/index.ts              | 10 +++
+ 13 files changed, 666 insertions(+)
+ create mode 100644 packages/react/src/a2ui/components/katana-candle-chart.tsx
+ create mode 100644 packages/react/src/a2ui/components/katana-copy-button.tsx
+ create mode 100644 packages/react/src/a2ui/components/katana-donut-chart.tsx
+ create mode 100644 packages/react/src/a2ui/components/katana-fact-list.tsx
+ create mode 100644 packages/react/src/a2ui/components/katana-heat-terrain.tsx
+ create mode 100644 packages/react/src/a2ui/components/katana-intraday-chart.tsx
+ create mode 100644 packages/react/src/a2ui/components/katana-period-strip.tsx
+ create mode 100644 packages/react/src/a2ui/components/katana-rule-tip.tsx
+ create mode 100644 packages/react/src/a2ui/components/katana-status-dot.tsx
+ create mode 100644 packages/react/src/a2ui/components/katana-tier-mark.tsx
+
+diff --git a/packages/react/src/a2ui/catalog.test.ts b/packages/react/src/a2ui/catalog.test.ts
+index 06189782..d945f06d 100644
+--- a/packages/react/src/a2ui/catalog.test.ts
++++ b/packages/react/src/a2ui/catalog.test.ts
+@@ -850,6 +850,91 @@ const EXAMPLES: Record<string, Record<string, unknown>> = {
+     activeState: { '@path': '/regime/active' },
+     onSelect: { event: { name: 'regime.pick' } },
+   },
++  KatanaTierMark: { level: 3, steps: 4, label: 'Tier 3 of 4' },
++  KatanaRuleTip: {
++    triggerLabel: 'Momentum',
++    name: 'Momentum Filter',
++    expression: 'ret_20d > 0.05 && vol_ratio > 1.2',
++    note: 'Daily close screen',
++    basis: 'Rule score',
++  },
++  KatanaPeriodStrip: {
++    label: 'Intraday periods',
++    cells: [
++      {
++        id: 'open',
++        label: 'Open',
++        range: '09:30-10:00',
++        values: [100, 100.4, 100.8],
++        baseline: 100,
++        value: '+0.80%',
++        tone: 'up',
++        word: 'Rally',
++        description: 'Open session rose 0.80 percent.',
++      },
++    ],
++  },
++  KatanaFactList: {
++    label: 'Session facts',
++    items: [
++      { label: 'High', value: '101.20', tone: 'up', note: '10:15' },
++      { label: 'Low', value: '99.80', tone: 'down', note: '09:35' },
++    ],
++  },
++  KatanaStatusDot: { status: 'online', label: 'Connected', variant: 'text', size: 'md' },
++  KatanaCopyButton: {
++    value: 'BTCUSDT',
++    labels: { copy: 'Copy symbol', copied: 'Copied', failed: 'Copy failed' },
++  },
++  KatanaIntradayChart: {
++    base: 10.0,
++    minutes: [
++      { time: '09:30', close: 10.05, avg: 10.05, volume: 1200 },
++      { time: '09:31', close: 10.12, avg: 10.08, volume: 1500 },
++    ],
++    labels: {
++      chart: 'Intraday price for sample stock',
++      price: 'Price',
++      average: 'Average',
++      volume: 'Volume',
++    },
++  },
++  KatanaCandleChart: {
++    candles: [
++      { time: '2026-11-17', open: 10.0, high: 10.5, low: 9.8, close: 10.4, volume: 50000 },
++      { time: '2026-11-18', open: 10.4, high: 10.8, low: 10.2, close: 10.7, volume: 62000 },
++    ],
++    averages: [5, 10],
++    labels: {
++      chart: 'Daily candles for sample stock',
++      open: 'Open',
++      high: 'High',
++      low: 'Low',
++      close: 'Close',
++      volume: 'Volume',
++      averagePrefix: 'MA',
++    },
++  },
++  KatanaHeatTerrain: {
++    columns: [{ id: 'd1', label: 'Mon' }],
++    rows: [{ id: 'r1', label: 'AI', cells: [{ value: 12, text: '12' }] }],
++    view: 'plane',
++  },
++  KatanaDonutChart: {
++    label: 'Portfolio allocation',
++    items: [
++      { key: 'tech', label: 'Technology', value: 45 },
++      { key: 'fin', label: 'Financials', value: 30 },
++    ],
++    labels: {
++      total: 'Total',
++      other: 'Other',
++      legendGroup: 'Sector legend',
++    },
++    actionLabels: CHART_ACTIONS,
++    tableLabel: 'Allocation table',
++    tableHead: ['Sector', 'Weight', 'Share'],
++  }
+ }
+ 
+ describe('A2UI 目录', () => {
+diff --git a/packages/react/src/a2ui/catalog.ts b/packages/react/src/a2ui/catalog.ts
+index 9f235f9f..fa57057b 100644
+--- a/packages/react/src/a2ui/catalog.ts
++++ b/packages/react/src/a2ui/catalog.ts
+@@ -96,6 +96,16 @@ import { KatanaSeasonalChart } from './components/katana-seasonal-chart.tsx'
+ import { KatanaDocReader } from './components/katana-doc-reader.tsx'
+ import { KatanaFlowGauges } from './components/katana-flow-gauges.tsx'
+ import { KatanaRegimeStrip } from './components/katana-regime-strip.tsx'
++import { KatanaTierMark } from './components/katana-tier-mark.tsx'
++import { KatanaRuleTip } from './components/katana-rule-tip.tsx'
++import { KatanaPeriodStrip } from './components/katana-period-strip.tsx'
++import { KatanaFactList } from './components/katana-fact-list.tsx'
++import { KatanaStatusDot } from './components/katana-status-dot.tsx'
++import { KatanaCopyButton } from './components/katana-copy-button.tsx'
++import { KatanaIntradayChart } from './components/katana-intraday-chart.tsx'
++import { KatanaCandleChart } from './components/katana-candle-chart.tsx'
++import { KatanaHeatTerrain } from './components/katana-heat-terrain.tsx'
++import { KatanaDonutChart } from './components/katana-donut-chart.tsx'
+ 
+ /** 目录的 id：智能体在 createSurface 里写它，文档站把目录 JSON 发布在这个地址。 */
+ export const KATANA_CATALOG_ID = 'https://xartlab.github.io/KatanaUI/a2ui/katana/v1.json'
+@@ -209,6 +219,16 @@ export const KATANA_COMPONENTS: readonly ReactCatalogComponent[] = [
+   KatanaDocReader,
+   KatanaFlowGauges,
+   KatanaRegimeStrip,
++  KatanaTierMark,
++  KatanaRuleTip,
++  KatanaPeriodStrip,
++  KatanaFactList,
++  KatanaStatusDot,
++  KatanaCopyButton,
++  KatanaIntradayChart,
++  KatanaCandleChart,
++  KatanaHeatTerrain,
++  KatanaDonutChart,
+ ]
+ 
+ const functions = [...basicCatalog.functions.values()].filter((fn) => !EXCLUDED_FUNCTIONS.includes(fn.name))
+diff --git a/packages/react/src/a2ui/components/katana-candle-chart.tsx b/packages/react/src/a2ui/components/katana-candle-chart.tsx
+new file mode 100644
+index 00000000..0ac0df6c
+--- /dev/null
++++ b/packages/react/src/a2ui/components/katana-candle-chart.tsx
+@@ -0,0 +1,74 @@
++// SPDX-License-Identifier: MIT
++import { createComponentImplementation } from '@a2ui/react'
++import type { ComponentApi } from '@a2ui/web_core'
++import { z } from 'zod'
++import { CandleChart } from '../../cn/index.ts'
++import { listSchema, MAX_POINTS, parseCapped, text } from '../chart-support.ts'
++import { Cell, weightSchema } from '../support.tsx'
++
++const candleSchema = z
++  .object({
++    time: z.union([z.string(), z.number()]).describe('Date label or epoch timestamp for the candle.'),
++    open: z.number().describe('Opening price.'),
++    high: z.number().describe('Highest price.'),
++    low: z.number().describe('Lowest price.'),
++    close: z.number().describe('Closing price.'),
++    volume: z.number().nullable().describe('Optional bar volume.').optional(),
++  })
++  .strict()
++
++export const KatanaCandleChartApi = {
++  name: 'KatanaCandleChart',
++  schema: z
++    .object({
++      candles: listSchema(candleSchema, MAX_POINTS, 'OHLCV daily candles ordered from oldest to newest.'),
++      averages: z
++        .array(z.number().int().min(2).max(250))
++        .max(6)
++        .describe('Moving-average periods to overlay, for example [5, 10, 20].')
++        .optional(),
++      count: z.number().int().min(5).max(500).describe('Maximum number of most recent candles to display.').optional(),
++      variant: z
++        .enum(['default', 'compact'])
++        .describe('default shows moving averages, volume, and readout; compact draws candles only.')
++        .optional(),
++      height: z.number().int().min(20).max(720).describe('Total chart height in pixels.').optional(),
++      labels: z
++        .object({
++          chart: text('Accessible sentence naming the candlestick chart.'),
++          open: text('Readout label for open price.'),
++          high: text('Readout label for high price.'),
++          low: text('Readout label for low price.'),
++          close: text('Readout label for close price.'),
++          volume: text('Readout label for volume.'),
++          averagePrefix: text('Prefix before each moving average period, for example MA.'),
++          empty: z.string().min(1).describe('Optional message shown when no candles are available.').optional(),
++        })
++        .strict()
++        .describe('All visible labels for the candlestick chart.'),
++      weight: weightSchema,
++    })
++    .strict(),
++} satisfies ComponentApi
++
++export const KatanaCandleChart = createComponentImplementation(KatanaCandleChartApi, ({ props }) => (
++  <Cell weight={props.weight}>
++    <CandleChart
++      candles={parseCapped(candleSchema, props.candles, MAX_POINTS)}
++      averages={props.averages}
++      count={props.count}
++      variant={props.variant}
++      height={props.height}
++      labels={{
++        chart: props.labels.chart,
++        open: props.labels.open,
++        high: props.labels.high,
++        low: props.labels.low,
++        close: props.labels.close,
++        volume: props.labels.volume,
++        average: (period) => `${props.labels.averagePrefix}${period}`,
++        ...(props.labels.empty === undefined ? {} : { empty: props.labels.empty }),
++      }}
++    />
++  </Cell>
++))
+diff --git a/packages/react/src/a2ui/components/katana-copy-button.tsx b/packages/react/src/a2ui/components/katana-copy-button.tsx
+new file mode 100644
+index 00000000..5971f005
+--- /dev/null
++++ b/packages/react/src/a2ui/components/katana-copy-button.tsx
+@@ -0,0 +1,44 @@
++// SPDX-License-Identifier: MIT
++import { createComponentImplementation } from '@a2ui/react'
++import type { ComponentApi } from '@a2ui/web_core'
++import { CommonSchemas } from '@a2ui/web_core/v1_0'
++import { z } from 'zod'
++import { CopyButton } from '../../katana/index.ts'
++import { text } from '../chart-support.ts'
++import { Cell, weightSchema } from '../support.tsx'
++
++export const KatanaCopyButtonApi = {
++  name: 'KatanaCopyButton',
++  schema: z
++    .object({
++      value: CommonSchemas.DynamicString.describe('Text string written to the clipboard when pressed.'),
++      labels: z
++        .object({
++          copy: text('Idle button label and accessible name.'),
++          copied: text('Confirmation label announced after copying succeeds.'),
++          failed: text('Failure label announced when clipboard access is denied.'),
++        })
++        .strict()
++        .describe('All visible and screen-reader labels for copy states.'),
++      variant: z
++        .enum(['default', 'ghost', 'icon'])
++        .describe('Visual button style: default bordered, ghost, or icon-only.')
++        .optional(),
++      size: z.enum(['sm', 'md']).describe('Button height size: sm (default) or md.').optional(),
++      disabled: z.boolean().describe('Disable clipboard copy interaction when true.').optional(),
++      weight: weightSchema,
++    })
++    .strict(),
++} satisfies ComponentApi
++
++export const KatanaCopyButton = createComponentImplementation(KatanaCopyButtonApi, ({ props }) => (
++  <Cell weight={props.weight}>
++    <CopyButton
++      value={props.value ?? ''}
++      labels={props.labels}
++      variant={props.variant}
++      size={props.size}
++      disabled={props.disabled}
++    />
++  </Cell>
++))
+diff --git a/packages/react/src/a2ui/components/katana-donut-chart.tsx b/packages/react/src/a2ui/components/katana-donut-chart.tsx
+new file mode 100644
+index 00000000..3d334df1
+--- /dev/null
++++ b/packages/react/src/a2ui/components/katana-donut-chart.tsx
+@@ -0,0 +1,83 @@
++// SPDX-License-Identifier: MIT
++import { createComponentImplementation } from '@a2ui/react'
++import type { ComponentApi } from '@a2ui/web_core'
++import { useMemo } from 'react'
++import { z } from 'zod'
++import { DonutChart } from '../../quant/index.ts'
++import { formatSchema, listSchema, makeFormat, parseCapped, text, viewProps, viewShape } from '../chart-support.ts'
++import { Cell, fill, weightSchema } from '../support.tsx'
++
++const MAX_SLICES = 64
++
++const donutItemSchema = z
++  .object({
++    key: z.string().min(1).describe('Stable slice key.'),
++    label: text('Slice label shown in the legend, center readout, and table view.'),
++    value: z.number().positive().describe('Positive finite quantity for this slice.'),
++  })
++  .strict()
++
++export const KatanaDonutChartApi = {
++  name: 'KatanaDonutChart',
++  schema: z
++    .object({
++      label: text('Accessible name of the donut chart.'),
++      items: listSchema(donutItemSchema, MAX_SLICES, 'Parts of the whole ordered clockwise from top.'),
++      labels: z
++        .object({
++          total: text('Center label displayed above the total value at rest.'),
++          other: z.string().min(1).describe('Optional label for folded small slices.').optional(),
++          legendGroup: text('Accessible name of the interactive legend group.'),
++          legendOtherTemplate: z
++            .string()
++            .min(1)
++            .describe('Optional template with {count} for folded legend items, such as Other ({count}).')
++            .optional(),
++          legendHint: z.string().min(1).describe('Optional keyboard/pointer hint for soloing legend items.').optional(),
++        })
++        .strict()
++        .describe('All visible and accessible labels for the donut chart and legend.'),
++      valueFormat: formatSchema('How slice values and totals are formatted.').optional(),
++      layout: z
++        .object({
++          size: z
++            .union([z.number().int().min(80).max(600), z.literal('fill')])
++            .describe('Ring diameter in pixels, or fill to match container height.')
++            .optional(),
++          thickness: z.number().int().min(8).max(80).describe('Ring thickness in pixels.').optional(),
++          groupBelow: z.number().min(0).max(0.5).describe('Fold slices below this share (0..0.5) into other.').optional(),
++          maxSegments: z.number().int().min(2).max(20).describe('Maximum visible slices including other.').optional(),
++        })
++        .strict()
++        .describe('Optional ring size, thickness, and small-slice folding thresholds.')
++        .optional(),
++      ...viewShape,
++      weight: weightSchema,
++    })
++    .strict(),
++} satisfies ComponentApi
++
++export const KatanaDonutChart = createComponentImplementation(KatanaDonutChartApi, ({ props }) => {
++  const formatVal = useMemo(() => makeFormat(props.valueFormat), [props.valueFormat])
++  const otherTemplate = props.labels.legendOtherTemplate
++  return (
++    <Cell weight={props.weight}>
++      <DonutChart
++        label={props.label}
++        items={parseCapped(donutItemSchema, props.items, MAX_SLICES)}
++        labels={{
++          total: props.labels.total,
++          ...(props.labels.other === undefined ? {} : { other: props.labels.other }),
++          legend: {
++            group: props.labels.legendGroup,
++            ...(otherTemplate === undefined ? {} : { other: (count) => fill(otherTemplate, { count }) }),
++            ...(props.labels.legendHint === undefined ? {} : { hint: props.labels.legendHint }),
++          },
++          value: formatVal,
++        }}
++        layout={props.layout}
++        view={viewProps(props, props.label)}
++      />
++    </Cell>
++  )
++})
+diff --git a/packages/react/src/a2ui/components/katana-fact-list.tsx b/packages/react/src/a2ui/components/katana-fact-list.tsx
+new file mode 100644
+index 00000000..bf43885d
+--- /dev/null
++++ b/packages/react/src/a2ui/components/katana-fact-list.tsx
+@@ -0,0 +1,40 @@
++// SPDX-License-Identifier: MIT
++import { createComponentImplementation } from '@a2ui/react'
++import type { ComponentApi } from '@a2ui/web_core'
++import { z } from 'zod'
++import { FactList } from '../../quotes/index.ts'
++import { listSchema, parseCapped, text } from '../chart-support.ts'
++import { Cell, weightSchema } from '../support.tsx'
++
++const MAX_FACTS = 64
++
++const factItemSchema = z
++  .object({
++    id: z.string().min(1).describe('Optional stable identifier for the fact item.').optional(),
++    label: text('Fact label shown before the reading.'),
++    value: text('Pre-formatted reading value.'),
++    tone: z.enum(['up', 'down', 'flat']).describe('Optional directional color tone for the reading.').optional(),
++    note: z.string().describe('Optional small note after the reading, such as a timestamp.').optional(),
++  })
++  .strict()
++
++export const KatanaFactListApi = {
++  name: 'KatanaFactList',
++  schema: z
++    .object({
++      items: listSchema(factItemSchema, MAX_FACTS, 'Ordered list of key-value fact items.'),
++      label: z
++        .string()
++        .min(1)
++        .describe('Optional accessible name of the fact list when no adjacent heading names it.')
++        .optional(),
++      weight: weightSchema,
++    })
++    .strict(),
++} satisfies ComponentApi
++
++export const KatanaFactList = createComponentImplementation(KatanaFactListApi, ({ props }) => (
++  <Cell weight={props.weight}>
++    <FactList items={parseCapped(factItemSchema, props.items, MAX_FACTS)} label={props.label} />
++  </Cell>
++))
+diff --git a/packages/react/src/a2ui/components/katana-heat-terrain.tsx b/packages/react/src/a2ui/components/katana-heat-terrain.tsx
+new file mode 100644
+index 00000000..d933bbbf
+--- /dev/null
++++ b/packages/react/src/a2ui/components/katana-heat-terrain.tsx
+@@ -0,0 +1,70 @@
++// SPDX-License-Identifier: MIT
++import { createComponentImplementation } from '@a2ui/react'
++import type { ComponentApi } from '@a2ui/web_core'
++import { useMemo } from 'react'
++import { z } from 'zod'
++import { HeatTerrain } from '../../quant/index.ts'
++import { dispatch, formatSchema, listSchema, makeFormat, parseCapped, text } from '../chart-support.ts'
++import { actionSchema, Cell, weightSchema } from '../support.tsx'
++
++const MAX_DIM = 100
++
++const columnSchema = z
++  .object({
++    id: z.string().min(1).describe('Stable column identifier.'),
++    label: text('Column header text.'),
++  })
++  .strict()
++
++const cellSchema = z
++  .object({
++    value: z.number().nullable().describe('Numeric intensity value, or null for an empty cell.'),
++    text: z.string().describe('Optional formatted display text overriding formatValue.').optional(),
++    reason: z.string().describe('Optional explanation shown in the hover detail.').optional(),
++  })
++  .strict()
++
++const rowSchema = z
++  .object({
++    id: z.string().min(1).describe('Stable row identifier.'),
++    label: text('Row header text.'),
++    cells: z
++      .array(cellSchema.nullable())
++      .max(MAX_DIM)
++      .describe('One cell per column in column order; null indicates an empty cell.'),
++  })
++  .strict()
++
++export const KatanaHeatTerrainApi = {
++  name: 'KatanaHeatTerrain',
++  schema: z
++    .object({
++      columns: listSchema(columnSchema, MAX_DIM, 'Column headers in display order.'),
++      rows: listSchema(rowSchema, MAX_DIM, 'Matrix rows with per-column heat cells.'),
++      view: z
++        .enum(['plane', 'terrain'])
++        .describe('plane renders a flat 2D heatmap; terrain renders raised 3D bars.')
++        .optional(),
++      format: formatSchema('How numeric cell values are formatted when cell.text is omitted.').optional(),
++      onSelect: actionSchema(
++        'Dispatched when the user selects or clears a cell. metadata.extensions.katanaHeatTerrain carries {cell}.',
++      ).optional(),
++      weight: weightSchema,
++    })
++    .strict(),
++} satisfies ComponentApi
++
++export const KatanaHeatTerrain = createComponentImplementation(KatanaHeatTerrainApi, ({ props }) => {
++  const formatValue = useMemo(() => makeFormat(props.format), [props.format])
++  return (
++    <Cell weight={props.weight}>
++      <HeatTerrain
++        columns={parseCapped(columnSchema, props.columns, MAX_DIM)}
++        rows={parseCapped(rowSchema, props.rows, MAX_DIM)}
++        view={props.view}
++        formatValue={formatValue}
++        onSelect={props.onSelect ? (cell) => dispatch(props.onSelect, 'katanaHeatTerrain', { cell }) : undefined}
++      />
++    </Cell>
++  )
++})
+diff --git a/packages/react/src/a2ui/components/katana-intraday-chart.tsx b/packages/react/src/a2ui/components/katana-intraday-chart.tsx
+new file mode 100644
+index 00000000..75946967
+--- /dev/null
++++ b/packages/react/src/a2ui/components/katana-intraday-chart.tsx
+@@ -0,0 +1,66 @@
++// SPDX-License-Identifier: MIT
++import { createComponentImplementation } from '@a2ui/react'
++import type { ComponentApi } from '@a2ui/web_core'
++import { z } from 'zod'
++import { IntradayChart } from '../../cn/index.ts'
++import { listSchema, parseCapped, text } from '../chart-support.ts'
++import { Cell, weightSchema } from '../support.tsx'
++
++const MAX_MINUTES = 600
++
++const minuteSchema = z
++  .object({
++    time: z.string().min(4).describe('Clock time string such as 09:31 or 09:31:05.'),
++    close: z.number().nullable().describe('Last trade price for the minute, or null for a gap.'),
++    avg: z.number().nullable().describe('Optional running VWAP average price.').optional(),
++    volume: z.number().nullable().describe('Optional volume bar value for the minute.').optional(),
++  })
++  .strict()
++
++export const KatanaIntradayChartApi = {
++  name: 'KatanaIntradayChart',
++  schema: z
++    .object({
++      minutes: listSchema(minuteSchema, MAX_MINUTES, 'Per-minute intraday price, average, and volume observations.'),
++      base: z.number().describe('Previous close price used as the symmetric baseline.'),
++      limits: z
++        .object({
++          up: z.number().describe('Daily limit-up price.'),
++          down: z.number().describe('Daily limit-down price.'),
++        })
++        .strict()
++        .nullable()
++        .describe('Optional daily limit-up and limit-down bounds.')
++        .optional(),
++      variant: z
++        .enum(['default', 'compact'])
++        .describe('default shows full readout, volume, and time ticks; compact renders an inline row sparkline.')
++        .optional(),
++      height: z.number().int().min(20).max(720).describe('Total chart height in pixels.').optional(),
++      labels: z
++        .object({
++          chart: text('Accessible sentence naming the intraday chart.'),
++          price: text('Readout label for price.'),
++          average: text('Readout label for average price (VWAP).'),
++          volume: text('Readout label for volume.'),
++          empty: z.string().min(1).describe('Optional message shown when no minutes are available.').optional(),
++        })
++        .strict()
++        .describe('All visible labels for the intraday chart.'),
++      weight: weightSchema,
++    })
++    .strict(),
++} satisfies ComponentApi
++
++export const KatanaIntradayChart = createComponentImplementation(KatanaIntradayChartApi, ({ props }) => (
++  <Cell weight={props.weight}>
++    <IntradayChart
++      minutes={parseCapped(minuteSchema, props.minutes, MAX_MINUTES)}
++      base={props.base}
++      limits={props.limits}
++      variant={props.variant}
++      height={props.height}
++      labels={props.labels}
++    />
++  </Cell>
++))
+diff --git a/packages/react/src/a2ui/components/katana-period-strip.tsx b/packages/react/src/a2ui/components/katana-period-strip.tsx
+new file mode 100644
+index 00000000..d8770286
+--- /dev/null
++++ b/packages/react/src/a2ui/components/katana-period-strip.tsx
+@@ -0,0 +1,61 @@
++// SPDX-License-Identifier: MIT
++import { createComponentImplementation } from '@a2ui/react'
++import type { ComponentApi } from '@a2ui/web_core'
++import { z } from 'zod'
++import { PeriodStrip } from '../../quotes/index.ts'
++import { dispatch, listSchema, parseCapped, text } from '../chart-support.ts'
++import { actionSchema, Cell, weightSchema } from '../support.tsx'
++
++const MAX_PERIODS = 24
++const toneSchema = z.enum(['up', 'down', 'flat']).describe('Directional tone applied to the reading.')
++
++const periodCellSchema = z
++  .object({
++    id: z.string().min(1).describe('Stable period identifier.'),
++    label: text('Period name, for example Open or Midday.'),
++    range: z.string().describe('Optional clock range, for example 09:30-10:00.').optional(),
++    values: z
++      .array(z.number().nullable())
++      .max(240)
++      .describe('Optional mini trend series from oldest to newest; null breaks the line.')
++      .optional(),
++    baseline: z.number().nullable().describe('Optional baseline price for the mini trend.').optional(),
++    value: text('Pre-formatted main reading, for example +0.25%.'),
++    tone: toneSchema.optional(),
++    word: z.string().describe('Optional single-word shape summary.').optional(),
++    foot: z.string().describe('Optional footnote, for example Volume 30%.').optional(),
++    muted: z.boolean().describe('Set true when the period has not occurred yet or has no reading.').optional(),
++    description: text('Accessible summary sentence for screen readers.'),
++  })
++  .strict()
++
++export const KatanaPeriodStripApi = {
++  name: 'KatanaPeriodStrip',
++  schema: z
++    .object({
++      cells: listSchema(periodCellSchema, MAX_PERIODS, 'Ordered intraday or multi-period cells from left to right.'),
++      label: text('Accessible name of the period strip group.'),
++      variant: z
++        .enum(['full', 'compact'])
++        .describe('full draws all details; compact draws only the reading and summary word.')
++        .optional(),
++      defaultValue: z.string().nullable().describe('Initial expanded cell id, or null when none is open.').optional(),
++      onSelect: actionSchema(
++        'Dispatched when the user selects or closes a period cell. metadata.extensions.katanaPeriod carries {id}.',
++      ).optional(),
++      weight: weightSchema,
++    })
++    .strict(),
++} satisfies ComponentApi
++
++export const KatanaPeriodStrip = createComponentImplementation(KatanaPeriodStripApi, ({ props }) => (
++  <Cell weight={props.weight}>
++    <PeriodStrip
++      cells={parseCapped(periodCellSchema, props.cells, MAX_PERIODS)}
++      label={props.label}
++      variant={props.variant}
++      defaultValue={props.defaultValue}
++      onValueChange={props.onSelect ? (id) => dispatch(props.onSelect, 'katanaPeriod', { id }) : undefined}
++    />
++  </Cell>
++))
+diff --git a/packages/react/src/a2ui/components/katana-rule-tip.tsx b/packages/react/src/a2ui/components/katana-rule-tip.tsx
+new file mode 100644
+index 00000000..3081522f
+--- /dev/null
++++ b/packages/react/src/a2ui/components/katana-rule-tip.tsx
+@@ -0,0 +1,35 @@
++// SPDX-License-Identifier: MIT
++import { createComponentImplementation } from '@a2ui/react'
++import type { ComponentApi } from '@a2ui/web_core'
++import { z } from 'zod'
++import { RuleTip } from '../../patterns/index.ts'
++import { text } from '../chart-support.ts'
++import { Cell, weightSchema } from '../support.tsx'
++
++export const KatanaRuleTipApi = {
++  name: 'KatanaRuleTip',
++  schema: z
++    .object({
++      triggerLabel: text('Visible label and accessible name of the trigger badge that opens the rule explanation.'),
++      name: text('Rule title shown in bold on the first line of the card.'),
++      expression: text('Exact rule or filter expression shown in monospace.'),
++      note: z.string().min(1).describe('Optional short explanation or source note.').optional(),
++      basis: z.string().min(1).describe('Optional methodology basis footnote in small print.').optional(),
++      side: z
++        .enum(['top', 'bottom', 'left', 'right'])
++        .describe('Preferred side where the explanation card opens. Defaults to bottom.')
++        .optional(),
++      weight: weightSchema,
++    })
++    .strict(),
++} satisfies ComponentApi
++
++export const KatanaRuleTip = createComponentImplementation(KatanaRuleTipApi, ({ props }) => (
++  <Cell weight={props.weight}>
++    <RuleTip name={props.name} expression={props.expression} note={props.note} basis={props.basis} side={props.side}>
++      <button type="button" className="k-tag k-press-flat" aria-label={props.triggerLabel}>
++        {props.triggerLabel}
++      </button>
++    </RuleTip>
++  </Cell>
++))
+diff --git a/packages/react/src/a2ui/components/katana-status-dot.tsx b/packages/react/src/a2ui/components/katana-status-dot.tsx
+new file mode 100644
+index 00000000..c028e96a
+--- /dev/null
++++ b/packages/react/src/a2ui/components/katana-status-dot.tsx
+@@ -0,0 +1,38 @@
++// SPDX-License-Identifier: MIT
++import { createComponentImplementation } from '@a2ui/react'
++import type { ComponentApi } from '@a2ui/web_core'
++import { z } from 'zod'
++import { StatusDot } from '../../katana/index.ts'
++import { text } from '../chart-support.ts'
++import { Cell, weightSchema } from '../support.tsx'
++
++export const KatanaStatusDotApi = {
++  name: 'KatanaStatusDot',
++  schema: z
++    .object({
++      status: z
++        .enum(['online', 'busy', 'away', 'degraded', 'offline'])
++        .describe('Preset status combining color and non-color shape encoding.'),
++      label: text('Status text shown beside the dot or announced to screen readers.'),
++      variant: z
++        .enum(['text', 'mark'])
++        .describe('text displays the label beside the dot; mark renders only the dot with an accessible label.')
++        .optional(),
++      size: z.enum(['sm', 'md', 'lg']).describe('Visual mark size: sm, md (default), or lg.').optional(),
++      live: z.boolean().describe('Render a subtle live pulse halo when true.').optional(),
++      weight: weightSchema,
++    })
++    .strict(),
++} satisfies ComponentApi
++
++export const KatanaStatusDot = createComponentImplementation(KatanaStatusDotApi, ({ props }) => (
++  <Cell weight={props.weight}>
++    <StatusDot
++      status={props.status}
++      label={props.label}
++      variant={props.variant}
++      size={props.size}
++      live={props.live}
++    />
++  </Cell>
++))
+diff --git a/packages/react/src/a2ui/components/katana-tier-mark.tsx b/packages/react/src/a2ui/components/katana-tier-mark.tsx
+new file mode 100644
+index 00000000..1e4cadf2
+--- /dev/null
++++ b/packages/react/src/a2ui/components/katana-tier-mark.tsx
+@@ -0,0 +1,40 @@
++// SPDX-License-Identifier: MIT
++import { createComponentImplementation } from '@a2ui/react'
++import type { ComponentApi } from '@a2ui/web_core'
++import { z } from 'zod'
++import { TierMark } from '../../katana/index.ts'
++import { Cell, weightSchema } from '../support.tsx'
++
++export const KatanaTierMarkApi = {
++  name: 'KatanaTierMark',
++  schema: z
++    .object({
++      level: z
++        .number()
++        .int()
++        .min(0)
++        .max(10)
++        .nullable()
++        .describe('Number of lit bars from 0 to steps, or null when the item has no tier rating.'),
++      steps: z
++        .number()
++        .int()
++        .min(2)
++        .max(10)
++        .describe('Total number of bars in the tier mark. Defaults to 4.')
++        .optional(),
++      label: z
++        .string()
++        .min(1)
++        .describe('Accessible name of the tier mark; omit when adjacent text already states the tier.')
++        .optional(),
++      weight: weightSchema,
++    })
++    .strict(),
++} satisfies ComponentApi
++
++export const KatanaTierMark = createComponentImplementation(KatanaTierMarkApi, ({ props }) => (
++  <Cell weight={props.weight}>
++    <TierMark level={props.level} steps={props.steps} label={props.label} />
++  </Cell>
++))
+diff --git a/packages/react/src/a2ui/index.ts b/packages/react/src/a2ui/index.ts
+index 4e60ff7a..6e4c2779 100644
+--- a/packages/react/src/a2ui/index.ts
++++ b/packages/react/src/a2ui/index.ts
+@@ -72,3 +72,13 @@ export { KatanaSeasonalChart, KatanaSeasonalChartApi } from './components/katana
+ export { KatanaDocReader, KatanaDocReaderApi } from './components/katana-doc-reader.tsx'
+ export { KatanaFlowGauges, KatanaFlowGaugesApi } from './components/katana-flow-gauges.tsx'
+ export { KatanaRegimeStrip, KatanaRegimeStripApi } from './components/katana-regime-strip.tsx'
++export { KatanaTierMark, KatanaTierMarkApi } from './components/katana-tier-mark.tsx'
++export { KatanaRuleTip, KatanaRuleTipApi } from './components/katana-rule-tip.tsx'
++export { KatanaPeriodStrip, KatanaPeriodStripApi } from './components/katana-period-strip.tsx'
++export { KatanaFactList, KatanaFactListApi } from './components/katana-fact-list.tsx'
++export { KatanaStatusDot, KatanaStatusDotApi } from './components/katana-status-dot.tsx'
++export { KatanaCopyButton, KatanaCopyButtonApi } from './components/katana-copy-button.tsx'
++export { KatanaIntradayChart, KatanaIntradayChartApi } from './components/katana-intraday-chart.tsx'
++export { KatanaCandleChart, KatanaCandleChartApi } from './components/katana-candle-chart.tsx'
++export { KatanaHeatTerrain, KatanaHeatTerrainApi } from './components/katana-heat-terrain.tsx'
++export { KatanaDonutChart, KatanaDonutChartApi } from './components/katana-donut-chart.tsx'
+-- 
+2.39.5
+

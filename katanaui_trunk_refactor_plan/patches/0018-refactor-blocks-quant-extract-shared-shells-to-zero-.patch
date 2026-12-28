@@ -1,0 +1,1933 @@
+From 11d4d0558df9a22e1938aafa66a82f2c34ae0efc Mon Sep 17 00:00:00 2001
+From: KatanaUI Refactor Bot <refactor@xartlab.local>
+Date: Mon, 28 Dec 2026 04:55:47 +0000
+Subject: [PATCH 18/21] refactor(blocks,quant): extract shared shells to zero
+ remaining similar component debt (4 -> 0)
+
+---
+ packages/react/scripts/arch-baseline.json     |   7 +-
+ .../blocks/cost-waterfall/cost-waterfall.tsx  | 376 ++++++++----------
+ .../src/blocks/panel-tabs/panel-tabs.tsx      |  49 +--
+ .../react/src/blocks/tab-strip-overflow.tsx   |  70 ++++
+ .../trace-waterfall/trace-waterfall.tsx       | 320 +++++++--------
+ packages/react/src/blocks/waterfall-parts.tsx | 203 ++++++++++
+ .../blocks/workspace-tabs/workspace-tabs.tsx  |  48 +--
+ .../react/src/quant/connected-scatter.tsx     | 105 ++---
+ packages/react/src/quant/param-scatter.tsx    |  91 ++---
+ .../react/src/quant/quant-chart-shell.tsx     | 164 ++++++++
+ packages/react/src/quant/ridgeline.tsx        |  70 ++--
+ packages/react/src/quant/scatter-axes.tsx     |  66 +++
+ packages/react/src/quant/slope-chart.tsx      |  74 ++--
+ 13 files changed, 976 insertions(+), 667 deletions(-)
+ create mode 100644 packages/react/src/blocks/tab-strip-overflow.tsx
+ create mode 100644 packages/react/src/blocks/waterfall-parts.tsx
+ create mode 100644 packages/react/src/quant/quant-chart-shell.tsx
+ create mode 100644 packages/react/src/quant/scatter-axes.tsx
+
+diff --git a/packages/react/scripts/arch-baseline.json b/packages/react/scripts/arch-baseline.json
+index 1e96097f..d2d288e9 100644
+--- a/packages/react/scripts/arch-baseline.json
++++ b/packages/react/scripts/arch-baseline.json
+@@ -346,11 +346,6 @@
+     "Treemap": 1,
+     "TypewriterText": 1
+   },
+-  "similar": {
+-    "src/blocks/cost-waterfall/cost-waterfall.tsx ~ src/blocks/trace-waterfall/trace-waterfall.tsx": 1,
+-    "src/blocks/panel-tabs/panel-tabs.tsx ~ src/blocks/workspace-tabs/workspace-tabs.tsx": 1,
+-    "src/quant/connected-scatter.tsx ~ src/quant/param-scatter.tsx": 1,
+-    "src/quant/ridgeline.tsx ~ src/quant/slope-chart.tsx": 1
+-  },
++  "similar": {},
+   "boundary": {}
+ }
+diff --git a/packages/react/src/blocks/cost-waterfall/cost-waterfall.tsx b/packages/react/src/blocks/cost-waterfall/cost-waterfall.tsx
+index b617fe00..076435af 100644
+--- a/packages/react/src/blocks/cost-waterfall/cost-waterfall.tsx
++++ b/packages/react/src/blocks/cost-waterfall/cost-waterfall.tsx
+@@ -12,18 +12,11 @@
+  * 横轴是累计量不是时刻，不接十字线联动与标注轨道；种类色每行写了种类字，不另画图例；行是步骤不是序列，不设提示框模式（详情区是逐行读数）；
+  * 表随行数长高（maxHeight 封顶滚动），不设 fill，变矮三档不适用；没有缺值。
+  */
+-import { ChevronRightIcon } from 'lucide-react'
+-import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
+-import { cn } from '../../lib/cn.ts'
+-import { ChartState } from '../../lib/chart/chart-kit/chart-state.tsx'
++import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+ import { chartStatus, type ChartStatusProps } from '../../lib/chart/chart-kit/chart-status.ts'
+ import { assignSeries } from '../../lib/chart/chart-kit/series-colors.ts'
+-import {
+-  AxisThresholdLabels,
+-  AxisThresholdLines,
+-  axisThresholds,
+-  type AxisThreshold,
+-} from '../trace-waterfall/axis-threshold.tsx'
++import { axisThresholds, type AxisThreshold } from '../trace-waterfall/axis-threshold.tsx'
++import { WaterfallShell, type WaterfallRowDescriptor } from '../waterfall-parts.tsx'
+ import { Button } from '../../primitives/button.tsx'
+ import { ToggleGroup, ToggleGroupItem } from '../../primitives/toggle-group.tsx'
+ import { moveSpan } from '../trace-waterfall/trace-model.ts'
+@@ -236,212 +229,175 @@ export function CostWaterfall({
+     onModeChange?.(next)
+   }
+ 
+-  return (
+-    <section
+-      className={cn('k-cw', className)}
+-      data-slot="cost-waterfall"
+-      data-status={state}
+-      data-state={chart.covered ? (chart.state ?? undefined) : undefined}
+-      aria-busy={loading || undefined}
+-    >
+-      <header className="k-cw-head">
+-        <h4 className="k-cw-title">{title}</h4>
+-        {task !== undefined && <span className="k-cw-task">{task}</span>}
+-        {ready && (
+-          <span className="k-cw-run" data-slot="cost-run" data-status={state} aria-live="polite">
+-            {labels.run[state]} · {formatCost(totals.cost)} · {formatTokens(totals.tokensIn + totals.tokensOut)} ·{' '}
+-            {formatDuration(totals.duration)}
++  const rowItems: WaterfallRowDescriptor[] = (ready ? rows : []).map((row) => {
++    const step = row.step
++    const stepStatus = step.status ?? 'done'
++    const value = measure(row.totals, mode)
++    const name = [
++      step.name,
++      labels.kind[step.kind],
++      labels.status[stepStatus],
++      formatCost(row.totals.cost),
++      formatTokens(row.totals.tokensIn + row.totals.tokensOut),
++      formatDuration(row.totals.duration),
++      step.id === priciest?.id ? labels.priciest : null,
++    ]
++    return {
++      id: step.id,
++      depth: row.depth,
++      hasChildren: row.hasChildren,
++      expanded: row.expanded,
++      selected: openId === step.id,
++      tabIndex: step.id === current ? 0 : -1,
++      ariaLabel: name.filter(Boolean).join('，'),
++      status: stepStatus,
++      slot: 'cost-step',
++      extraData: {
++        'data-kind': step.kind,
++        'data-priciest': step.id === priciest?.id ? '' : undefined,
++      },
++      bar: {
++        className: 'k-cw-fill',
++        slot: 'cost-bar',
++        credit: row.to < row.from,
++        style: {
++          left: at(Math.min(row.from, row.to)),
++          width: `max(2px, calc(${at(Math.max(row.from, row.to))} - ${at(Math.min(row.from, row.to))}))`,
++          backgroundColor: stepStatus === 'failed' ? undefined : tint[step.kind],
++        },
++      },
++      labelContent: (
++        <>
++          <small className="k-cw-kind">{labels.kind[step.kind]}</small>
++          <span className="k-cw-name">{step.name}</span>
++          {step.model !== undefined && <span className="k-cw-model">{step.model}</span>}
++        </>
++      ),
++      trailingCells: (
++        <>
++          <span className="k-cw-num">{format(value)}</span>
++          <span className="k-cw-num">{formatDuration(row.totals.duration)}</span>
++          <span className="k-cw-num" data-wide="">
++            {formatTokens(row.totals.tokensIn)}
+           </span>
+-        )}
+-      </header>
+-      <div className="k-cw-bar">
+-        <ToggleGroup
+-          size="sm"
+-          aria-label={labels.mode}
+-          value={mode}
+-          onValueChange={(next) => setMode(next as CostMode)}
+-        >
+-          <ToggleGroupItem value="cost">{labels.cost}</ToggleGroupItem>
+-          <ToggleGroupItem value="tokens">{labels.tokens}</ToggleGroupItem>
+-        </ToggleGroup>
+-        {ready && priciest !== null && (
+-          <Button size="sm" variant="ghost" onClick={jump} data-slot="cost-priciest">
+-            {labels.priciest}
+-          </Button>
+-        )}
+-      </div>
+-      <div className="k-cw-grid">
+-        <div className="k-cw-cols" aria-hidden="true">
+-          <span>{labels.name}</span>
+-          <span className="k-cw-axis">
+-            {(ready ? ticks : []).map((tick, index) => (
+-              <i
+-                key={tick}
+-                style={{ left: at(tick) }}
+-                data-align={index === 0 ? 'start' : index === ticks.length - 1 ? 'end' : 'mid'}
+-              >
+-                {format(tick)}
+-              </i>
+-            ))}
++          <span className="k-cw-num" data-wide="">
++            {formatTokens(row.totals.tokensOut)}
+           </span>
+-          <span>{mode === 'cost' ? labels.cost : labels.tokens}</span>
+-          <span>{labels.time}</span>
+-          <span data-wide="">{labels.tokensIn}</span>
+-          <span data-wide="">{labels.tokensOut}</span>
+-        </div>
+-        {marks.some((item) => item.label !== undefined) && (
+-          <div className="k-cw-cols k-cw-throw" aria-hidden="true" data-slot="cost-thresholds">
+-            <span />
+-            <span className="k-th-vrail">
+-              <AxisThresholdLabels items={marks} />
+-            </span>
+-            <span />
+-            <span />
+-            <span data-wide="" />
+-            <span data-wide="" />
+-          </div>
+-        )}
+-        {!ready && (
+-          <div className="k-cw-frame" data-slot="cost-frame">
+-            <ChartState state={chart.state} tier="full" {...chart.overlay} />
++        </>
++      ),
++      itemRef: (node) => {
++        if (node) items.current.set(step.id, node)
++        else items.current.delete(step.id)
++      },
++      onFocus: () => setFocusId(step.id),
++      onClick: () => {
++        focus(step.id)
++        setOpen(openId === step.id ? null : step.id)
++      },
++      onKeyDown: (event) => onKeyDown(event, step.id),
++      onToggle: () => toggle(step.id),
++    }
++  })
++
++  return (
++    <WaterfallShell
++      config={{
++        prefix: 'cw',
++        className,
++        slot: 'cost-waterfall',
++        statusAttr: state,
++        stateAttr: chart.covered ? (chart.state ?? undefined) : undefined,
++        loading,
++        ready,
++        chart,
++        frameSlot: 'cost-frame',
++        thresholdSlot: 'cost-thresholds',
++        detailsId,
++        detailsLabel: labels.details,
++        detailsSlot: 'cost-details',
++        treeLabel: label,
++        treeStyle: maxHeight === undefined ? undefined : { maxHeight, overflowY: 'auto' },
++        header: (
++          <>
++            <h4 className="k-cw-title">{title}</h4>
++            {task !== undefined && <span className="k-cw-task">{task}</span>}
++            {ready && (
++              <span className="k-cw-run" data-slot="cost-run" data-status={state} aria-live="polite">
++                {labels.run[state]} · {formatCost(totals.cost)} · {formatTokens(totals.tokensIn + totals.tokensOut)} ·{' '}
++                {formatDuration(totals.duration)}
++              </span>
++            )}
++          </>
++        ),
++        toolbar: (
++          <div className="k-cw-bar">
++            <ToggleGroup
++              size="sm"
++              aria-label={labels.mode}
++              value={mode}
++              onValueChange={(next) => setMode(next as CostMode)}
++            >
++              <ToggleGroupItem value="cost">{labels.cost}</ToggleGroupItem>
++              <ToggleGroupItem value="tokens">{labels.tokens}</ToggleGroupItem>
++            </ToggleGroup>
++            {ready && priciest !== null && (
++              <Button size="sm" variant="ghost" onClick={jump} data-slot="cost-priciest">
++                {labels.priciest}
++              </Button>
++            )}
+           </div>
+-        )}
+-        <ul
+-          className="k-cw-tree"
+-          role="tree"
+-          aria-label={label}
+-          hidden={!ready}
+-          style={maxHeight === undefined ? undefined : { maxHeight, overflowY: 'auto' }}
+-        >
+-          {(ready ? rows : []).map((row) => {
+-            const step = row.step
+-            const stepStatus = step.status ?? 'done'
+-            const value = measure(row.totals, mode)
+-            const name = [
+-              step.name,
+-              labels.kind[step.kind],
+-              labels.status[stepStatus],
+-              formatCost(row.totals.cost),
+-              formatTokens(row.totals.tokensIn + row.totals.tokensOut),
+-              formatDuration(row.totals.duration),
+-              step.id === priciest?.id ? labels.priciest : null,
+-            ]
+-            return (
+-              <li
+-                key={step.id}
+-                ref={(node) => {
+-                  if (node) items.current.set(step.id, node)
+-                  else items.current.delete(step.id)
+-                }}
+-                role="treeitem"
+-                aria-level={row.depth + 1}
+-                aria-expanded={row.hasChildren ? row.expanded : undefined}
+-                aria-selected={openId === step.id}
+-                aria-controls={detailsId}
+-                aria-label={name.filter(Boolean).join('，')}
+-                tabIndex={step.id === current ? 0 : -1}
+-                className="k-cw-row"
+-                data-slot="cost-step"
+-                data-id={step.id}
+-                data-kind={step.kind}
+-                data-status={stepStatus}
+-                data-priciest={step.id === priciest?.id ? '' : undefined}
+-                style={{ '--k-cw-depth': row.depth } as CSSProperties}
+-                onFocus={() => setFocusId(step.id)}
+-                onClick={() => {
+-                  focus(step.id)
+-                  setOpen(openId === step.id ? null : step.id)
+-                }}
+-                onKeyDown={(event) => onKeyDown(event, step.id)}
+-              >
+-                <span className="k-cw-label">
+-                  {row.hasChildren ? (
+-                    <ChevronRightIcon
+-                      className="k-cw-fold"
+-                      data-open={row.expanded ? '' : undefined}
+-                      aria-hidden="true"
+-                      onClick={(event) => {
+-                        event.stopPropagation()
+-                        toggle(step.id)
+-                      }}
+-                    />
+-                  ) : (
+-                    <i className="k-cw-fold-gap" aria-hidden="true" />
+-                  )}
+-                  <small className="k-cw-kind">{labels.kind[step.kind]}</small>
+-                  <span className="k-cw-name">{step.name}</span>
+-                  {step.model !== undefined && <span className="k-cw-model">{step.model}</span>}
+-                </span>
+-                <span className="k-cw-track" aria-hidden="true">
+-                  {ticks.map((tick) => (
+-                    <b key={tick} className="k-cw-gridline" style={{ left: at(tick) }} />
+-                  ))}
+-                  <AxisThresholdLines items={marks} />
+-                  <i
+-                    className="k-cw-fill"
+-                    data-slot="cost-bar"
+-                    data-credit={row.to < row.from ? '' : undefined}
+-                    style={{
+-                      left: at(Math.min(row.from, row.to)),
+-                      width: `max(2px, calc(${at(Math.max(row.from, row.to))} - ${at(Math.min(row.from, row.to))}))`,
+-                      backgroundColor: stepStatus === 'failed' ? undefined : tint[step.kind],
+-                    }}
+-                  />
+-                </span>
+-                <span className="k-cw-num">{format(value)}</span>
+-                <span className="k-cw-num">{formatDuration(row.totals.duration)}</span>
+-                <span className="k-cw-num" data-wide="">
+-                  {formatTokens(row.totals.tokensIn)}
+-                </span>
+-                <span className="k-cw-num" data-wide="">
+-                  {formatTokens(row.totals.tokensOut)}
+-                </span>
+-              </li>
+-            )
+-          })}
+-        </ul>
+-      </div>
+-      <div
+-        id={detailsId}
+-        className="k-cw-details"
+-        role="region"
+-        aria-label={labels.details}
+-        data-slot="cost-details"
+-        onKeyDown={(event) => {
++        ),
++        nameHeader: labels.name,
++        trailingHeaders: (
++          <>
++            <span>{mode === 'cost' ? labels.cost : labels.tokens}</span>
++            <span>{labels.time}</span>
++            <span data-wide="">{labels.tokensIn}</span>
++            <span data-wide="">{labels.tokensOut}</span>
++          </>
++        ),
++        thresholdTrailingCount: 2,
++        thresholdWideTrailingCount: 2,
++        ticks,
++        position: at,
++        formatTick: format,
++        marks,
++        rows: rowItems,
++        onDetailsKeyDown: (event) => {
+           if (event.key !== 'Escape' || open === null) return
+           event.preventDefault()
+           setOpen(null)
+           focus(open.step.id)
+-        }}
+-      >
+-        {open !== null && (
+-          <>
+-            <p className="k-cw-details-head">
+-              {open.step.name} · {labels.kind[open.step.kind]} · {labels.status[open.step.status ?? 'done']} ·{' '}
+-              {formatCost(open.totals.cost)} · {formatDuration(open.totals.duration)}
+-            </p>
+-            {open.step.input !== undefined && (
+-              <div className="k-cw-io">
+-                <span>{labels.io[open.step.kind][0]}</span>
+-                {/* 长文本在自己的框里滚，框本身是一个 Tab 停点，键盘也能滚。 */}
+-                <pre tabIndex={0}>{open.step.input}</pre>
+-              </div>
+-            )}
+-            {open.step.output !== undefined && (
+-              <div className="k-cw-io">
+-                <span>{labels.io[open.step.kind][1]}</span>
+-                <pre tabIndex={0}>{open.step.output}</pre>
+-              </div>
+-            )}
+-            {open.step.error !== undefined && (
+-              <div className="k-cw-io" data-part="error">
+-                <span>{labels.error}</span>
+-                <pre tabIndex={0}>{open.step.error}</pre>
+-              </div>
+-            )}
+-          </>
+-        )}
+-      </div>
+-    </section>
++        },
++        details:
++          open !== null ? (
++            <>
++              <p className="k-cw-details-head">
++                {open.step.name} · {labels.kind[open.step.kind]} · {labels.status[open.step.status ?? 'done']} ·{' '}
++                {formatCost(open.totals.cost)} · {formatDuration(open.totals.duration)}
++              </p>
++              {open.step.input !== undefined && (
++                <div className="k-cw-io">
++                  <span>{labels.io[open.step.kind][0]}</span>
++                  {/* 长文本在自己的框里滚，框本身是一个 Tab 停点，键盘也能滚。 */}
++                  <pre tabIndex={0}>{open.step.input}</pre>
++                </div>
++              )}
++              {open.step.output !== undefined && (
++                <div className="k-cw-io">
++                  <span>{labels.io[open.step.kind][1]}</span>
++                  <pre tabIndex={0}>{open.step.output}</pre>
++                </div>
++              )}
++              {open.step.error !== undefined && (
++                <div className="k-cw-io" data-part="error">
++                  <span>{labels.error}</span>
++                  <pre tabIndex={0}>{open.step.error}</pre>
++                </div>
++              )}
++            </>
++          ) : null,
++      }}
++    />
+   )
+ }
+diff --git a/packages/react/src/blocks/panel-tabs/panel-tabs.tsx b/packages/react/src/blocks/panel-tabs/panel-tabs.tsx
+index 5c75c9c8..a3e854df 100644
+--- a/packages/react/src/blocks/panel-tabs/panel-tabs.tsx
++++ b/packages/react/src/blocks/panel-tabs/panel-tabs.tsx
+@@ -10,17 +10,12 @@
+ // 做法参照 Blender 的编辑器头（每个区域的头随编辑器类型换）与 VS Code 编辑器组标题栏上随编辑器换的动作；实现原创。
+ // 放不下的页签收进「…」下拉，当前页签始终可见（规则与 WorkspaceTabs 同一个纯函数）。键盘照 WAI-ARIA APG 的 Tabs（手动激活）：
+ // ← → Home End 移焦点，Enter / 空格切换，Delete 移除，Alt+← / → 挪位置。
+-import { Ellipsis, Plus, X } from 'lucide-react'
++import { X } from 'lucide-react'
+ import { useLayoutEffect, useRef, useState, type DragEvent, type KeyboardEvent, type ReactNode } from 'react'
+ import { cn } from '../../lib/cn.ts'
+ import { focusRingInset } from '../../lib/focus.ts'
+ import { fontFor, measureText } from '../../lib/text-measure.ts'
+-import {
+-  DropdownMenu,
+-  DropdownMenuContent,
+-  DropdownMenuItem,
+-  DropdownMenuTrigger,
+-} from '../../primitives/dropdown-menu.tsx'
++import { TabStripOverflow } from '../tab-strip-overflow.tsx'
+ import { visibleTabs } from '../workspace-tabs/workspace-tabs-model.ts'
+ 
+ /** The drag payload type set on dataTransfer, so a host drop zone can tell a panel tab from other drags. */
+@@ -332,31 +327,21 @@ export function PanelTabs({
+             )
+           })}
+         </div>
+-        {folded.length > 0 ? (
+-          <DropdownMenu>
+-            <DropdownMenuTrigger className={iconButton} aria-label={labels?.more} data-slot="panel-tabs-more">
+-              <Ellipsis aria-hidden="true" />
+-            </DropdownMenuTrigger>
+-            <DropdownMenuContent align="start">
+-              {folded.map((tab) => (
+-                <DropdownMenuItem key={tab.id} onSelect={() => onSelect(tab.id)}>
+-                  {tab.name}
+-                </DropdownMenuItem>
+-              ))}
+-            </DropdownMenuContent>
+-          </DropdownMenu>
+-        ) : null}
+-        {onAdd ? (
+-          <button
+-            type="button"
+-            className={cn('k-press-flat', iconButton)}
+-            aria-label={labels?.add}
+-            data-slot="panel-tabs-add"
+-            onClick={() => onAdd(activeTab?.kind)}
+-          >
+-            <Plus aria-hidden="true" />
+-          </button>
+-        ) : null}
++        <TabStripOverflow
++          folded={folded}
++          onSelect={onSelect}
++          more={{ label: labels?.more, className: iconButton, slot: 'panel-tabs-more', align: 'start' }}
++          add={
++            onAdd
++              ? {
++                  label: labels?.add,
++                  className: iconButton,
++                  slot: 'panel-tabs-add',
++                  onClick: () => onAdd(activeTab?.kind),
++                }
++              : undefined
++          }
++        />
+         {tools && !stacked ? toolsNode : null}
+         <div ref={aside} className="ml-auto flex shrink-0 items-center gap-0.5 pl-2">
+           {actions}
+diff --git a/packages/react/src/blocks/tab-strip-overflow.tsx b/packages/react/src/blocks/tab-strip-overflow.tsx
+new file mode 100644
+index 00000000..bc9dc64b
+--- /dev/null
++++ b/packages/react/src/blocks/tab-strip-overflow.tsx
+@@ -0,0 +1,70 @@
++// SPDX-License-Identifier: MIT
++import { Ellipsis, Plus } from 'lucide-react'
++import { cn } from '../lib/cn.ts'
++import {
++  DropdownMenu,
++  DropdownMenuContent,
++  DropdownMenuItem,
++  DropdownMenuTrigger,
++} from '../primitives/dropdown-menu.tsx'
++
++export type TabStripOverflowItem = {
++  id: string
++  name: string
++}
++
++export type TabStripOverflowMore = {
++  label?: string
++  className: string
++  slot?: string
++  align: 'start' | 'end'
++}
++
++export type TabStripOverflowAdd = {
++  label?: string
++  title?: string
++  className: string
++  slot?: string
++  onClick: () => void
++}
++
++export type TabStripOverflowProps = {
++  folded: readonly TabStripOverflowItem[]
++  onSelect: (id: string) => void
++  more: TabStripOverflowMore
++  add?: TabStripOverflowAdd
++}
++
++/** Shared overflow dropdown + trailing add/create button for PanelTabs and WorkspaceTabs. */
++export function TabStripOverflow({ folded, onSelect, more, add }: TabStripOverflowProps) {
++  return (
++    <>
++      {folded.length > 0 ? (
++        <DropdownMenu>
++          <DropdownMenuTrigger className={more.className} aria-label={more.label} data-slot={more.slot}>
++            <Ellipsis aria-hidden="true" />
++          </DropdownMenuTrigger>
++          <DropdownMenuContent align={more.align}>
++            {folded.map((item) => (
++              <DropdownMenuItem key={item.id} onSelect={() => onSelect(item.id)}>
++                {item.name}
++              </DropdownMenuItem>
++            ))}
++          </DropdownMenuContent>
++        </DropdownMenu>
++      ) : null}
++      {add ? (
++        <button
++          type="button"
++          className={cn('k-press-flat', add.className)}
++          aria-label={add.label}
++          title={add.title}
++          data-slot={add.slot}
++          onClick={add.onClick}
++        >
++          <Plus aria-hidden="true" />
++        </button>
++      ) : null}
++    </>
++  )
++}
+diff --git a/packages/react/src/blocks/trace-waterfall/trace-waterfall.tsx b/packages/react/src/blocks/trace-waterfall/trace-waterfall.tsx
+index d2022199..2e5a6938 100644
+--- a/packages/react/src/blocks/trace-waterfall/trace-waterfall.tsx
++++ b/packages/react/src/blocks/trace-waterfall/trace-waterfall.tsx
+@@ -11,13 +11,11 @@
+  * 横轴是请求开始后的毫秒数，不是时刻，不接十字线联动与标注轨道；行是 span 不是序列，不设图例与提示框模式（详情区就是逐行的读数）；
+  * 是一张随行数长高的表，不设 fill，变矮三档不适用；没有缺值（span 没结束是 running，画斜纹）。
+  */
+-import { ChevronRightIcon } from 'lucide-react'
+-import { useId, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
+-import { cn } from '../../lib/cn.ts'
+-import { ChartState } from '../../lib/chart/chart-kit/chart-state.tsx'
++import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+ import { chartStatus, type ChartStatusProps } from '../../lib/chart/chart-kit/chart-status.ts'
+ import { assignSeries } from '../../lib/chart/chart-kit/series-colors.ts'
+-import { AxisThresholdLabels, AxisThresholdLines, axisThresholds, type AxisThreshold } from './axis-threshold.tsx'
++import { WaterfallShell, type WaterfallRowDescriptor } from '../waterfall-parts.tsx'
++import { axisThresholds, type AxisThreshold } from './axis-threshold.tsx'
+ import {
+   moveSpan,
+   slowestSpan,
+@@ -180,183 +178,155 @@ export function TraceWaterfall({
+     else focus(move.focus)
+   }
+ 
++  const rowItems: WaterfallRowDescriptor[] = (status.ready ? rows : []).map((row) => {
++    const span = row.span
++    const spanStatus = span.status ?? 'done'
++    const end = spanEnd(span, now)
++    const took = end - span.start
++    const name = [
++      span.name,
++      kindName(span.kind),
++      labels.status[spanStatus],
++      formatMs(took),
++      span.metric,
++      span.id === slowest ? labels.slowest : null,
++    ]
++    return {
++      id: span.id,
++      depth: row.depth,
++      hasChildren: row.hasChildren,
++      expanded: row.expanded,
++      selected: openId === span.id,
++      tabIndex: span.id === current ? 0 : -1,
++      ariaLabel: name.filter(Boolean).join('，'),
++      status: spanStatus,
++      slot: 'trace-span',
++      extraData: {
++        'data-slowest': span.id === slowest ? '' : undefined,
++      },
++      bar: {
++        className: 'k-tw-bar',
++        slot: 'trace-bar',
++        style: {
++          left: percent(span.start, range),
++          width: `max(2px, ${percent(took, range)})`,
++          backgroundColor: spanStatus === 'failed' ? undefined : tint[span.kind],
++        },
++      },
++      labelContent: (
++        <>
++          <span className="k-tw-span-name" title={span.name}>
++            {span.name}
++          </span>
++          {span.detail !== undefined && <span className="k-tw-detail">{span.detail}</span>}
++          {span.id === slowest && <small className="k-tw-slow">{labels.slowest}</small>}
++        </>
++      ),
++      trailingCells: (
++        <>
++          <span className="k-tw-took">{formatMs(took)}</span>
++          <span className="k-tw-metric">{span.metric ?? ''}</span>
++        </>
++      ),
++      itemRef: (node) => {
++        if (node) items.current.set(span.id, node)
++        else items.current.delete(span.id)
++      },
++      onFocus: () => setFocusId(span.id),
++      onClick: () => {
++        focus(span.id)
++        setOpen(openId === span.id ? null : span.id)
++      },
++      onKeyDown: (event) => onKeyDown(event, span.id),
++      onToggle: () => toggle(span.id),
++    }
++  })
++
+   return (
+-    <section
+-      className={cn('k-tw', className)}
+-      data-slot="trace-waterfall"
+-      data-status={status.ready ? runStatus : undefined}
+-      data-state={status.state ?? undefined}
+-      aria-busy={loading || undefined}
+-    >
+-      <header className="k-tw-head">
+-        <h4 className="k-tw-title">{title}</h4>
+-        {status.ready && (
++    <WaterfallShell
++      config={{
++        prefix: 'tw',
++        className,
++        slot: 'trace-waterfall',
++        statusAttr: status.ready ? runStatus : undefined,
++        stateAttr: status.state ?? undefined,
++        loading,
++        ready: status.ready,
++        chart: status,
++        chartCoveredOnly: true,
++        frameSlot: 'trace-frame',
++        thresholdSlot: 'trace-thresholds',
++        detailsId,
++        detailsLabel: labels.details,
++        detailsSlot: 'trace-details',
++        treeLabel: label,
++        header: (
+           <>
+-            <span className="k-tw-name">{root.name}</span>
+-            <span className="k-tw-run" data-slot="trace-status" data-status={runStatus} aria-live="polite">
+-              {labels.status[runStatus]} · {formatMs(spanEnd(root, now) - root.start)}
+-            </span>
+-          </>
+-        )}
+-      </header>
+-      <div className="k-tw-grid">
+-        <div className="k-tw-cols" aria-hidden="true">
+-          <span>{labels.name}</span>
+-          <span className="k-tw-axis">
+-            {(status.ready ? ticks : []).map((tick, index) => (
+-              <i
+-                key={tick}
+-                style={{ left: percent(tick, range) }}
+-                data-align={index === 0 ? 'start' : index === ticks.length - 1 ? 'end' : 'mid'}
+-              >
+-                {formatMs(tick)}
+-              </i>
+-            ))}
+-          </span>
+-          <span>{labels.duration}</span>
+-          <span>{labels.metric}</span>
+-        </div>
+-        {marks.some((item) => item.label !== undefined) && (
+-          <div className="k-tw-cols k-tw-throw" aria-hidden="true" data-slot="trace-thresholds">
+-            <span />
+-            <span className="k-th-vrail">
+-              <AxisThresholdLabels items={marks} />
+-            </span>
+-            <span />
+-            <span />
+-          </div>
+-        )}
+-        {!status.ready && (
+-          <div className="k-tw-frame" data-slot="trace-frame">
+-            <ChartState state={status.covered ? status.state : null} tier="full" {...status.overlay} />
+-          </div>
+-        )}
+-        <ul className="k-tw-tree" role="tree" aria-label={label} hidden={!status.ready}>
+-          {(status.ready ? rows : []).map((row) => {
+-            const span = row.span
+-            const status = span.status ?? 'done'
+-            const end = spanEnd(span, now)
+-            const took = end - span.start
+-            const name = [
+-              span.name,
+-              kindName(span.kind),
+-              labels.status[status],
+-              formatMs(took),
+-              span.metric,
+-              span.id === slowest ? labels.slowest : null,
+-            ]
+-            return (
+-              <li
+-                key={span.id}
+-                ref={(node) => {
+-                  if (node) items.current.set(span.id, node)
+-                  else items.current.delete(span.id)
+-                }}
+-                role="treeitem"
+-                aria-level={row.depth + 1}
+-                aria-expanded={row.hasChildren ? row.expanded : undefined}
+-                aria-selected={openId === span.id}
+-                aria-controls={detailsId}
+-                aria-label={name.filter(Boolean).join('，')}
+-                tabIndex={span.id === current ? 0 : -1}
+-                className="k-tw-row"
+-                data-slot="trace-span"
+-                data-id={span.id}
+-                data-status={status}
+-                data-slowest={span.id === slowest ? '' : undefined}
+-                style={{ '--k-tw-depth': row.depth } as CSSProperties}
+-                onFocus={() => setFocusId(span.id)}
+-                onClick={() => {
+-                  focus(span.id)
+-                  setOpen(openId === span.id ? null : span.id)
+-                }}
+-                onKeyDown={(event) => onKeyDown(event, span.id)}
+-              >
+-                <span className="k-tw-label">
+-                  {row.hasChildren ? (
+-                    <ChevronRightIcon
+-                      className="k-tw-fold"
+-                      data-open={row.expanded ? '' : undefined}
+-                      aria-hidden="true"
+-                      onClick={(event) => {
+-                        event.stopPropagation()
+-                        toggle(span.id)
+-                      }}
+-                    />
+-                  ) : (
+-                    <i className="k-tw-fold-gap" aria-hidden="true" />
+-                  )}
+-                  <span className="k-tw-span-name" title={span.name}>
+-                    {span.name}
+-                  </span>
+-                  {span.detail !== undefined && <span className="k-tw-detail">{span.detail}</span>}
+-                  {span.id === slowest && <small className="k-tw-slow">{labels.slowest}</small>}
+-                </span>
+-                <span className="k-tw-track" aria-hidden="true">
+-                  {ticks.map((tick) => (
+-                    <b key={tick} className="k-tw-gridline" style={{ left: percent(tick, range) }} />
+-                  ))}
+-                  <AxisThresholdLines items={marks} />
+-                  {now !== undefined && runStatus === 'running' && (
+-                    <b className="k-tw-nowline" style={{ left: percent(now, range) }} />
+-                  )}
+-                  <i
+-                    className="k-tw-bar"
+-                    data-slot="trace-bar"
+-                    style={{
+-                      left: percent(span.start, range),
+-                      width: `max(2px, ${percent(took, range)})`,
+-                      backgroundColor: status === 'failed' ? undefined : tint[span.kind],
+-                    }}
+-                  />
++            <h4 className="k-tw-title">{title}</h4>
++            {status.ready && (
++              <>
++                <span className="k-tw-name">{root.name}</span>
++                <span className="k-tw-run" data-slot="trace-status" data-status={runStatus} aria-live="polite">
++                  {labels.status[runStatus]} · {formatMs(spanEnd(root, now) - root.start)}
+                 </span>
+-                <span className="k-tw-took">{formatMs(took)}</span>
+-                <span className="k-tw-metric">{span.metric ?? ''}</span>
+-              </li>
+-            )
+-          })}
+-        </ul>
+-      </div>
+-      <div id={detailsId} className="k-tw-details" role="region" aria-label={labels.details} data-slot="trace-details">
+-        {open !== null && (
+-          <dl>
+-            <div>
+-              <dt>{labels.name}</dt>
+-              <dd>
+-                {open.name} · {kindName(open.kind)}
+-              </dd>
+-            </div>
+-            <div>
+-              <dt>{labels.start}</dt>
+-              <dd>{formatMs(open.start)}</dd>
+-            </div>
+-            <div>
+-              <dt>{labels.duration}</dt>
+-              <dd>
+-                {formatMs(spanEnd(open, now) - open.start)} · {labels.status[open.status ?? 'done']}
+-              </dd>
+-            </div>
+-            {open.metric !== undefined && (
++              </>
++            )}
++          </>
++        ),
++        nameHeader: labels.name,
++        trailingHeaders: (
++          <>
++            <span>{labels.duration}</span>
++            <span>{labels.metric}</span>
++          </>
++        ),
++        thresholdTrailingCount: 2,
++        ticks,
++        position: (tick) => percent(tick, range),
++        formatTick: formatMs,
++        marks,
++        nowLineLeft: now !== undefined && runStatus === 'running' ? percent(now, range) : undefined,
++        rows: rowItems,
++        details:
++          open !== null ? (
++            <dl>
+               <div>
+-                <dt>{labels.metric}</dt>
+-                <dd>{open.metric}</dd>
++                <dt>{labels.name}</dt>
++                <dd>
++                  {open.name} · {kindName(open.kind)}
++                </dd>
+               </div>
+-            )}
+-            {open.detail !== undefined && (
+               <div>
+-                <dt>{labels.detail}</dt>
+-                <dd>{open.detail}</dd>
++                <dt>{labels.start}</dt>
++                <dd>{formatMs(open.start)}</dd>
+               </div>
+-            )}
+-            {open.error !== undefined && (
+-              <div data-part="error">
+-                <dt>{labels.error}</dt>
+-                <dd>{open.error}</dd>
++              <div>
++                <dt>{labels.duration}</dt>
++                <dd>
++                  {formatMs(spanEnd(open, now) - open.start)} · {labels.status[open.status ?? 'done']}
++                </dd>
+               </div>
+-            )}
+-          </dl>
+-        )}
+-      </div>
+-    </section>
++              {open.metric !== undefined && (
++                <div>
++                  <dt>{labels.metric}</dt>
++                  <dd>{open.metric}</dd>
++                </div>
++              )}
++              {open.detail !== undefined && (
++                <div>
++                  <dt>{labels.detail}</dt>
++                  <dd>{open.detail}</dd>
++                </div>
++              )}
++              {open.error !== undefined && (
++                <div data-part="error">
++                  <dt>{labels.error}</dt>
++                  <dd>{open.error}</dd>
++                </div>
++              )}
++            </dl>
++          ) : null,
++      }}
++    />
+   )
+ }
+diff --git a/packages/react/src/blocks/waterfall-parts.tsx b/packages/react/src/blocks/waterfall-parts.tsx
+new file mode 100644
+index 00000000..6550d8ed
+--- /dev/null
++++ b/packages/react/src/blocks/waterfall-parts.tsx
+@@ -0,0 +1,203 @@
++// SPDX-License-Identifier: MIT
++import { ChevronRightIcon } from 'lucide-react'
++import type { CSSProperties, KeyboardEvent, ReactNode } from 'react'
++import { cn } from '../lib/cn.ts'
++import { ChartState } from '../lib/chart/chart-kit/chart-state.tsx'
++import type { ChartStatus } from '../lib/chart/chart-kit/chart-status.ts'
++import {
++  AxisThresholdLabels,
++  AxisThresholdLines,
++  type AxisThresholdItem,
++} from './trace-waterfall/axis-threshold.tsx'
++
++export type WaterfallRowDescriptor = {
++  id: string
++  depth: number
++  hasChildren: boolean
++  expanded: boolean
++  selected: boolean
++  tabIndex: number
++  ariaLabel: string
++  status: string
++  slot: string
++  extraData?: Partial<Record<`data-${string}`, string>>
++  bar: {
++    className: string
++    slot: string
++    credit?: boolean
++    style: CSSProperties
++  }
++  labelContent: ReactNode
++  trailingCells: ReactNode
++  itemRef: (node: HTMLLIElement | null) => void
++  onFocus: () => void
++  onClick: () => void
++  onKeyDown: (event: KeyboardEvent<HTMLLIElement>) => void
++  onToggle: () => void
++}
++
++export type WaterfallShellConfig = {
++  prefix: 'cw' | 'tw'
++  className?: string
++  slot: string
++  statusAttr?: string
++  stateAttr?: string
++  loading?: boolean
++  ready: boolean
++  chart: ChartStatus
++  chartCoveredOnly?: boolean
++  frameSlot: string
++  thresholdSlot: string
++  detailsId: string
++  detailsLabel: string
++  detailsSlot: string
++  treeLabel: string
++  treeStyle?: CSSProperties
++  header: ReactNode
++  toolbar?: ReactNode
++  nameHeader: string
++  trailingHeaders: ReactNode
++  thresholdTrailingCount: number
++  thresholdWideTrailingCount?: number
++  ticks: readonly number[]
++  position: (tick: number) => string
++  formatTick: (tick: number) => string
++  marks: readonly AxisThresholdItem[]
++  nowLineLeft?: string
++  rows: readonly WaterfallRowDescriptor[]
++  details: ReactNode
++  onDetailsKeyDown?: (event: KeyboardEvent<HTMLDivElement>) => void
++}
++
++/** Shared structural shell for CostWaterfall and TraceWaterfall (section, axis header, tree rows, details region). */
++export function WaterfallShell({ config }: { config: WaterfallShellConfig }) {
++  const p = config.prefix
++  const depthVar = p === 'cw' ? '--k-cw-depth' : '--k-tw-depth'
++  const chartState = config.chartCoveredOnly
++    ? config.chart.covered
++      ? config.chart.state
++      : null
++    : config.chart.state
++
++  return (
++    <section
++      className={cn(`k-${p}`, config.className)}
++      data-slot={config.slot}
++      data-status={config.statusAttr}
++      data-state={config.stateAttr}
++      aria-busy={config.loading || undefined}
++    >
++      <header className={`k-${p}-head`}>{config.header}</header>
++      {config.toolbar}
++      <div className={`k-${p}-grid`}>
++        <div className={`k-${p}-cols`} aria-hidden="true">
++          <span>{config.nameHeader}</span>
++          <span className={`k-${p}-axis`}>
++            {(config.ready ? config.ticks : []).map((tick, index) => (
++              <i
++                key={tick}
++                style={{ left: config.position(tick) }}
++                data-align={index === 0 ? 'start' : index === config.ticks.length - 1 ? 'end' : 'mid'}
++              >
++                {config.formatTick(tick)}
++              </i>
++            ))}
++          </span>
++          {config.trailingHeaders}
++        </div>
++        {config.marks.some((item) => item.label !== undefined) && (
++          <div className={`k-${p}-cols k-${p}-throw`} aria-hidden="true" data-slot={config.thresholdSlot}>
++            <span />
++            <span className="k-th-vrail">
++              <AxisThresholdLabels items={config.marks} />
++            </span>
++            {Array.from({ length: config.thresholdTrailingCount }, (_, i) => (
++              <span key={`t${i}`} />
++            ))}
++            {Array.from({ length: config.thresholdWideTrailingCount ?? 0 }, (_, i) => (
++              <span key={`w${i}`} data-wide="" />
++            ))}
++          </div>
++        )}
++        {!config.ready && (
++          <div className={`k-${p}-frame`} data-slot={config.frameSlot}>
++            <ChartState state={chartState} tier="full" {...config.chart.overlay} />
++          </div>
++        )}
++        <ul
++          className={`k-${p}-tree`}
++          role="tree"
++          aria-label={config.treeLabel}
++          hidden={!config.ready}
++          style={config.treeStyle}
++        >
++          {(config.ready ? config.rows : []).map((row) => (
++            <li
++              key={row.id}
++              ref={row.itemRef}
++              role="treeitem"
++              aria-level={row.depth + 1}
++              aria-expanded={row.hasChildren ? row.expanded : undefined}
++              aria-selected={row.selected}
++              aria-controls={config.detailsId}
++              aria-label={row.ariaLabel}
++              tabIndex={row.tabIndex}
++              className={`k-${p}-row`}
++              data-slot={row.slot}
++              data-id={row.id}
++              data-status={row.status}
++              {...row.extraData}
++              style={{ [depthVar]: row.depth } as CSSProperties}
++              onFocus={row.onFocus}
++              onClick={row.onClick}
++              onKeyDown={row.onKeyDown}
++            >
++              <span className={`k-${p}-label`}>
++                {row.hasChildren ? (
++                  <ChevronRightIcon
++                    className={`k-${p}-fold`}
++                    data-open={row.expanded ? '' : undefined}
++                    aria-hidden="true"
++                    onClick={(event) => {
++                      event.stopPropagation()
++                      row.onToggle()
++                    }}
++                  />
++                ) : (
++                  <i className={`k-${p}-fold-gap`} aria-hidden="true" />
++                )}
++                {row.labelContent}
++              </span>
++              <span className={`k-${p}-track`} aria-hidden="true">
++                {config.ticks.map((tick) => (
++                  <b key={tick} className={`k-${p}-gridline`} style={{ left: config.position(tick) }} />
++                ))}
++                <AxisThresholdLines items={config.marks} />
++                {config.nowLineLeft !== undefined && (
++                  <b className={`k-${p}-nowline`} style={{ left: config.nowLineLeft }} />
++                )}
++                <i
++                  className={row.bar.className}
++                  data-slot={row.bar.slot}
++                  data-credit={row.bar.credit ? '' : undefined}
++                  style={row.bar.style}
++                />
++              </span>
++              {row.trailingCells}
++            </li>
++          ))}
++        </ul>
++      </div>
++      <div
++        id={config.detailsId}
++        className={`k-${p}-details`}
++        role="region"
++        aria-label={config.detailsLabel}
++        data-slot={config.detailsSlot}
++        onKeyDown={config.onDetailsKeyDown}
++      >
++        {config.details}
++      </div>
++    </section>
++  )
++}
+diff --git a/packages/react/src/blocks/workspace-tabs/workspace-tabs.tsx b/packages/react/src/blocks/workspace-tabs/workspace-tabs.tsx
+index 6ce14899..2fcd174e 100644
+--- a/packages/react/src/blocks/workspace-tabs/workspace-tabs.tsx
++++ b/packages/react/src/blocks/workspace-tabs/workspace-tabs.tsx
+@@ -1,14 +1,8 @@
+ // SPDX-License-Identifier: MIT
+-import { Ellipsis, Plus } from 'lucide-react'
+ import { useLayoutEffect, useRef, useState, type DragEvent, type KeyboardEvent } from 'react'
+ import { cn } from '../../lib/cn.ts'
+ import { fontFor, measureText } from '../../lib/text-measure.ts'
+-import {
+-  DropdownMenu,
+-  DropdownMenuContent,
+-  DropdownMenuItem,
+-  DropdownMenuTrigger,
+-} from '../../primitives/dropdown-menu.tsx'
++import { TabStripOverflow } from '../tab-strip-overflow.tsx'
+ import { visibleTabs } from './workspace-tabs-model.ts'
+ 
+ // 工作区标签条（#1901）：顶层的工作区切换，一个标签一个工作区。组件卡 WorkspaceTabs：当前标签凹陷、底部 2px 橙线用 snappy 弹簧从旧标签滑到新标签，
+@@ -246,31 +240,21 @@ export function WorkspaceTabs({
+         })}
+         {mark && <span className="k-wtabs-mark" aria-hidden="true" style={{ left: mark.left, width: mark.width }} />}
+       </div>
+-      {folded.length > 0 && (
+-        <DropdownMenu>
+-          <DropdownMenuTrigger className="k-wtabs-more" aria-label={moreLabel}>
+-            <Ellipsis aria-hidden="true" />
+-          </DropdownMenuTrigger>
+-          <DropdownMenuContent align="end">
+-            {folded.map((item) => (
+-              <DropdownMenuItem key={item.id} onSelect={() => onSelect(item.id)}>
+-                {item.name}
+-              </DropdownMenuItem>
+-            ))}
+-          </DropdownMenuContent>
+-        </DropdownMenu>
+-      )}
+-      {onCreate && (
+-        <button
+-          type="button"
+-          className="k-wtabs-create k-press-flat"
+-          aria-label={createLabel}
+-          title={createLabel}
+-          onClick={onCreate}
+-        >
+-          <Plus aria-hidden="true" />
+-        </button>
+-      )}
++      <TabStripOverflow
++        folded={folded}
++        onSelect={onSelect}
++        more={{ label: moreLabel, className: 'k-wtabs-more', align: 'end' }}
++        add={
++          onCreate
++            ? {
++                label: createLabel,
++                title: createLabel,
++                className: 'k-wtabs-create',
++                onClick: onCreate,
++              }
++            : undefined
++        }
++      />
+     </div>
+   )
+ }
+diff --git a/packages/react/src/quant/connected-scatter.tsx b/packages/react/src/quant/connected-scatter.tsx
+index 85255ed1..308408f6 100644
+--- a/packages/react/src/quant/connected-scatter.tsx
++++ b/packages/react/src/quant/connected-scatter.tsx
+@@ -8,7 +8,6 @@
+ // height='fill' 时外框定高，按 use-chart-tier 分三档（< 160 不画图例与右上角按钮，< 50 只画点与线），SVG 按像素画（chart-frame）。
+ import { useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
+ import { cn } from '../lib/cn.ts'
+-import { ChartActions } from '../lib/chart/chart-kit/chart-actions.tsx'
+ import { frameAxisTitles, frameTicks, tierFrame } from '../lib/chart/chart-kit/chart-frame.ts'
+ import {
+   ChartLegend,
+@@ -18,7 +17,9 @@ import {
+ } from '../lib/chart/chart-kit/chart-legend.tsx'
+ import { ChartState } from '../lib/chart/chart-kit/chart-state.tsx'
+ import { chartStatus, type ChartStatusProps } from '../lib/chart/chart-kit/chart-status.ts'
+-import { ChartTable, type ChartViewProps } from '../lib/chart/chart-kit/chart-table.tsx'
++import type { ChartViewProps } from '../lib/chart/chart-kit/chart-table.tsx'
++import { QuantChartChrome, QuantChartFooter } from './quant-chart-shell.tsx'
++import { ScatterAxes } from './scatter-axes.tsx'
+ import { LcdTooltip } from '../lib/chart/chart-kit/lcd-tooltip.tsx'
+ import { assignSeries, seqColor } from '../lib/chart/chart-kit/series-colors.ts'
+ import { chartTierParts, useChartTier, useElementSize } from '../lib/chart/chart-kit/use-chart-tier.ts'
+@@ -154,43 +155,14 @@ export function ConnectedScatter({
+         onKeyDown={onKey}
+         onMouseLeave={() => setHover(null)}
+       >
+-        {parts.axes &&
+-          layout.yTicks.map((tick) => (
+-            <g key={`y${tick.value}`} className="k-scatter-tick" data-axis="y">
+-              <line x1={frame.left} x2={frame.width - frame.right} y1={tick.at} y2={tick.at} />
+-              {ready && (
+-                <text x={frame.left - 8} y={tick.at} dy="0.35em" textAnchor="end">
+-                  {formatY(tick.value)}
+-                </text>
+-              )}
+-            </g>
+-          ))}
+-        {parts.axes &&
+-          layout.xTicks.map((tick) => (
+-            <g key={`x${tick.value}`} className="k-scatter-tick" data-axis="x">
+-              <line x1={tick.at} x2={tick.at} y1={frame.top} y2={bottom} />
+-              {ready && (
+-                <text x={tick.at} y={bottom + 16} textAnchor="middle">
+-                  {formatX(tick.value)}
+-                </text>
+-              )}
+-            </g>
+-          ))}
+-        {frameAxisTitles(tier) && (
+-          <>
+-            <text
+-              className="k-scatter-axis"
+-              x={(frame.left + frame.width - frame.right) / 2}
+-              y={frame.height - 4}
+-              textAnchor="middle"
+-            >
+-              {axes.x}
+-            </text>
+-            <text className="k-scatter-axis" x={frame.left} y={frame.top - 2} textAnchor="start">
+-              {axes.y}
+-            </text>
+-          </>
+-        )}
++        <ScatterAxes
++          frame={frame}
++          bottom={bottom}
++          axes={axes}
++          ticks={{ x: layout.xTicks, y: layout.yTicks }}
++          format={{ x: formatX, y: formatY }}
++          visibility={{ ticks: parts.axes, labels: ready, titles: frameAxisTitles(tier) }}
++        />
+         {drawn.map((item, s) => {
+           const mapped = layout.series[s]!
+           const n = item.points.length
+@@ -270,32 +242,29 @@ export function ConnectedScatter({
+       data-fill={fill ? '' : undefined}
+       aria-busy={loading || undefined}
+     >
+-      {parts.actions && (
+-        <div className="k-dist-bar">
+-          <ChartActions
+-            labels={actionLabels}
+-            tableView={tableView}
+-            onTableView={setTableView}
+-            onExport={onExport}
+-            onFullscreen={onFullscreen}
+-            onCopyImage={onCopyImage}
+-          />
+-        </div>
+-      )}
+-      {tableView && (
+-        <ChartTable
+-          slot="scatter-table"
+-          numeric={[2, 3]}
+-          label={tableLabel}
+-          head={tableHead}
+-          rows={series.flatMap((item) =>
++      <QuantChartChrome
++        showActions={parts.actions}
++        actions={{
++          labels: actionLabels,
++          tableView,
++          onTableView: setTableView,
++          onExport,
++          onFullscreen,
++          onCopyImage,
++        }}
++        table={{
++          slot: 'scatter-table',
++          numeric: [2, 3],
++          label: tableLabel,
++          head: tableHead,
++          rows: series.flatMap((item) =>
+             item.points.map((point, i) => ({
+               key: `${item.id}:${i}`,
+               cells: [item.label, point.label, formatX(point.x), formatY(point.y)],
+             })),
+-          )}
+-        />
+-      )}
++          ),
++        }}
++      />
+       {legendLabels ? (
+         <ChartLegendLayout position={legendPosition} legend={tableView ? null : legend} fill={fill}>
+           {plot}
+@@ -314,12 +283,14 @@ export function ConnectedScatter({
+           )}
+         </>
+       )}
+-      {tier !== 'minimal' && ready && (
+-        <output className="k-scatter-readout" hidden={tableView}>
+-          {active === null ? idle : activePoint?.label}
+-        </output>
+-      )}
+-      {source === undefined || tier === 'minimal' ? null : <p className="k-dist-source">{source}</p>}
++      <QuantChartFooter
++        readout={active === null ? idle : activePoint?.label}
++        readoutClassName="k-scatter-readout"
++        hidden={tableView}
++        source={source}
++        showReadout={tier !== 'minimal' && ready}
++        showSource={tier !== 'minimal'}
++      />
+     </figure>
+   )
+ }
+diff --git a/packages/react/src/quant/param-scatter.tsx b/packages/react/src/quant/param-scatter.tsx
+index 53ffd599..b500996c 100644
+--- a/packages/react/src/quant/param-scatter.tsx
++++ b/packages/react/src/quant/param-scatter.tsx
+@@ -1,12 +1,13 @@
+ // SPDX-License-Identifier: MIT
+ import { useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
+ import { cn } from '../lib/cn.ts'
+-import { ChartActions } from '../lib/chart/chart-kit/chart-actions.tsx'
+ import { frameAxisTitles, frameTicks, tierFrame } from '../lib/chart/chart-kit/chart-frame.ts'
+ import { ChartScaleLegend } from '../lib/chart/chart-kit/chart-scale-legend.tsx'
+ import { ChartState } from '../lib/chart/chart-kit/chart-state.tsx'
+ import { chartStatus, type ChartStatusProps } from '../lib/chart/chart-kit/chart-status.ts'
+-import { ChartTable, type ChartViewProps } from '../lib/chart/chart-kit/chart-table.tsx'
++import type { ChartViewProps } from '../lib/chart/chart-kit/chart-table.tsx'
++import { QuantChartChrome } from './quant-chart-shell.tsx'
++import { ScatterAxes } from './scatter-axes.tsx'
+ import { LcdTooltip } from '../lib/chart/chart-kit/lcd-tooltip.tsx'
+ import { chartTierParts, useChartTier, useElementSize } from '../lib/chart/chart-kit/use-chart-tier.ts'
+ import {
+@@ -177,25 +178,22 @@ export function ParamScatter({
+       data-fill={fill ? '' : undefined}
+       aria-busy={loading || undefined}
+     >
+-      {parts.actions && (
+-        <div className="k-dist-bar">
+-          <ChartActions
+-            labels={actionLabels}
+-            tableView={tableView}
+-            onTableView={setTableView}
+-            onExport={onExport}
+-            onFullscreen={onFullscreen}
+-            onCopyImage={onCopyImage}
+-          />
+-        </div>
+-      )}
+-      {tableView && (
+-        <ChartTable
+-          slot="param-scatter-table"
+-          numeric={[1, 2, 3]}
+-          label={tableLabel}
+-          head={tableHead}
+-          rows={points.map((p, i) => ({
++      <QuantChartChrome
++        showActions={parts.actions}
++        actions={{
++          labels: actionLabels,
++          tableView,
++          onTableView: setTableView,
++          onExport,
++          onFullscreen,
++          onCopyImage,
++        }}
++        table={{
++          slot: 'param-scatter-table',
++          numeric: [1, 2, 3],
++          label: tableLabel,
++          head: tableHead,
++          rows: points.map((p, i) => ({
+             key: p.id,
+             cells: [
+               i === best ? `${p.id} · ${bestLabel}` : p.id,
+@@ -203,9 +201,9 @@ export function ParamScatter({
+               formatY(p.y),
+               p.value === null ? noValue : formatValue(p.value),
+             ],
+-          }))}
+-        />
+-      )}
++          })),
++        }}
++      />
+       <div
+         ref={plotRef}
+         className="k-pscatter-plot"
+@@ -220,43 +218,14 @@ export function ParamScatter({
+           onKeyDown={move}
+           onPointerLeave={() => setHover(null)}
+         >
+-          {parts.axes &&
+-            layout.yTicks.map((tick) => (
+-              <g key={`y${tick.value}`} className="k-scatter-tick" data-axis="y">
+-                <line x1={frame.left} x2={frame.width - frame.right} y1={tick.at} y2={tick.at} />
+-                {ready && (
+-                  <text x={frame.left - 8} y={tick.at} dy="0.35em" textAnchor="end">
+-                    {formatY(tick.value)}
+-                  </text>
+-                )}
+-              </g>
+-            ))}
+-          {parts.axes &&
+-            layout.xTicks.map((tick) => (
+-              <g key={`x${tick.value}`} className="k-scatter-tick" data-axis="x">
+-                <line x1={tick.at} x2={tick.at} y1={frame.top} y2={bottom} />
+-                {ready && (
+-                  <text x={tick.at} y={bottom + 16} textAnchor="middle">
+-                    {formatX(tick.value)}
+-                  </text>
+-                )}
+-              </g>
+-            ))}
+-          {frameAxisTitles(tier) && (
+-            <>
+-              <text
+-                className="k-scatter-axis"
+-                x={(frame.left + frame.width - frame.right) / 2}
+-                y={frame.height - 4}
+-                textAnchor="middle"
+-              >
+-                {axes.x}
+-              </text>
+-              <text className="k-scatter-axis" x={frame.left} y={frame.top - 2} textAnchor="start">
+-                {axes.y}
+-              </text>
+-            </>
+-          )}
++          <ScatterAxes
++            frame={frame}
++            bottom={bottom}
++            axes={axes}
++            ticks={{ x: layout.xTicks, y: layout.yTicks }}
++            format={{ x: formatX, y: formatY }}
++            visibility={{ ticks: parts.axes, labels: ready, titles: frameAxisTitles(tier) }}
++          />
+           {drawn.map((p, i) => {
+             const at = layout.xy[i]!
+             const color =
+diff --git a/packages/react/src/quant/quant-chart-shell.tsx b/packages/react/src/quant/quant-chart-shell.tsx
+new file mode 100644
+index 00000000..034f1246
+--- /dev/null
++++ b/packages/react/src/quant/quant-chart-shell.tsx
+@@ -0,0 +1,164 @@
++// SPDX-License-Identifier: MIT
++import type { ReactNode } from 'react'
++import { ChartActions, type ChartActionsLabels } from '../lib/chart/chart-kit/chart-actions.tsx'
++import { ChartState } from '../lib/chart/chart-kit/chart-state.tsx'
++import type { ChartStatus } from '../lib/chart/chart-kit/chart-status.ts'
++import { ChartTable } from '../lib/chart/chart-kit/chart-table.tsx'
++
++export type QuantChartTableConfig = {
++  slot: string
++  numeric?: readonly number[]
++  label: string
++  head: readonly string[]
++  rows: readonly { key: string; cells: readonly ReactNode[] }[]
++}
++
++export type QuantChartActionsConfig = {
++  labels: ChartActionsLabels
++  tableView: boolean
++  onTableView: (on: boolean) => void
++  onExport?: () => void
++  onFullscreen?: () => void
++  onCopyImage?: (chart: HTMLElement) => void
++}
++
++/** Shared top action bar and accessible table-view toggle for quantitative charts. */
++export function QuantChartChrome({
++  showActions = true,
++  actions,
++  table,
++}: {
++  showActions?: boolean
++  actions: QuantChartActionsConfig
++  table: QuantChartTableConfig
++}) {
++  return (
++    <>
++      {showActions && (
++        <div className="k-dist-bar">
++          <ChartActions
++            labels={actions.labels}
++            tableView={actions.tableView}
++            onTableView={actions.onTableView}
++            onExport={actions.onExport}
++            onFullscreen={actions.onFullscreen}
++            onCopyImage={actions.onCopyImage}
++          />
++        </div>
++      )}
++      {actions.tableView && (
++        <ChartTable
++          slot={table.slot}
++          numeric={table.numeric}
++          label={table.label}
++          head={table.head}
++          rows={table.rows}
++        />
++      )}
++    </>
++  )
++}
++
++/** Shared covered-state figure shell for non-tier quantitative charts (loading / empty / error). */
++export function QuantChartCovered({
++  className,
++  slot,
++  label,
++  loading,
++  status,
++}: {
++  className: string
++  slot: string
++  label: string
++  loading?: boolean
++  status: ChartStatus
++}) {
++  return (
++    <figure
++      className={className}
++      data-slot={slot}
++      data-state={status.state ?? undefined}
++      aria-busy={loading || undefined}
++    >
++      <div className="k-chart-frame" aria-label={label} role="group">
++        <ChartState state={status.state} {...status.overlay} />
++      </div>
++    </figure>
++  )
++}
++
++/** Shared readout + provenance source footer for quantitative charts. */
++export function QuantChartFooter({
++  readout,
++  readoutClassName,
++  readoutSlot,
++  hidden,
++  source,
++  showReadout = true,
++  showSource = true,
++}: {
++  readout: ReactNode
++  readoutClassName: string
++  readoutSlot?: string
++  hidden?: boolean
++  source?: ReactNode
++  showReadout?: boolean
++  showSource?: boolean
++}) {
++  return (
++    <>
++      {showReadout && (
++        <output className={readoutClassName} data-slot={readoutSlot} hidden={hidden}>
++          {readout}
++        </output>
++      )}
++      {showSource && source !== undefined ? <p className="k-dist-source">{source}</p> : null}
++    </>
++  )
++}
++
++export type QuantChartShellConfig = {
++  className: string
++  slot: string
++  label: string
++  loading?: boolean
++  status: ChartStatus
++  actions: QuantChartActionsConfig
++  table: QuantChartTableConfig
++  readoutClassName: string
++  readout: ReactNode
++  source?: ReactNode
++}
++
++/** Unified figure wrapper (covered state, actions, table toggle, readout, source) for non-tier quant charts. */
++export function QuantChartShell({
++  config,
++  children,
++}: {
++  config: QuantChartShellConfig
++  children: ReactNode
++}) {
++  if (!config.status.ready && config.status.covered) {
++    return (
++      <QuantChartCovered
++        className={config.className}
++        slot={config.slot}
++        label={config.label}
++        loading={config.loading}
++        status={config.status}
++      />
++    )
++  }
++  return (
++    <figure className={config.className} data-slot={config.slot}>
++      <QuantChartChrome actions={config.actions} table={config.table} />
++      {children}
++      <QuantChartFooter
++        readout={config.readout}
++        readoutClassName={config.readoutClassName}
++        hidden={config.actions.tableView}
++        source={config.source}
++      />
++    </figure>
++  )
++}
+diff --git a/packages/react/src/quant/ridgeline.tsx b/packages/react/src/quant/ridgeline.tsx
+index 5f09b461..2503eabd 100644
+--- a/packages/react/src/quant/ridgeline.tsx
++++ b/packages/react/src/quant/ridgeline.tsx
+@@ -9,10 +9,9 @@
+ // 缺数据画法（是分布不是时间序列：非有限数本来就不进核密度）、十字线联动（横轴是数值不是时刻）。
+ import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+ import { linearScale, niceTicks } from '../lib/chart/chart-scale.ts'
+-import { ChartActions } from '../lib/chart/chart-kit/chart-actions.tsx'
+-import { ChartState } from '../lib/chart/chart-kit/chart-state.tsx'
+ import { chartStatus, type ChartStatusProps } from '../lib/chart/chart-kit/chart-status.ts'
+-import { ChartTable, type ChartViewProps } from '../lib/chart/chart-kit/chart-table.tsx'
++import type { ChartViewProps } from '../lib/chart/chart-kit/chart-table.tsx'
++import { QuantChartShell } from './quant-chart-shell.tsx'
+ import { DotFill, useDotId } from '../lib/chart/chart-kit/dot-fill.tsx'
+ import { seqColor } from '../lib/chart/chart-kit/series-colors.ts'
+ import { fontFor } from '../lib/text-measure.ts'
+@@ -112,40 +111,33 @@ export function Ridgeline({
+     refs.current[next]?.focus()
+   }
+ 
+-  if (!status.ready && status.covered)
+-    return (
+-      <figure
+-        className={`k-ridge${className ? ` ${className}` : ''}`}
+-        data-slot="ridgeline"
+-        data-state={status.state ?? undefined}
+-        aria-busy={loading || undefined}
+-      >
+-        <div className="k-chart-frame" aria-label={label} role="group">
+-          <ChartState state={status.state} {...status.overlay} />
+-        </div>
+-      </figure>
+-    )
+-
+   return (
+-    <figure className={`k-ridge${className ? ` ${className}` : ''}`} data-slot="ridgeline">
+-      <div className="k-dist-bar">
+-        <ChartActions
+-          labels={actionLabels}
+-          tableView={tableView}
+-          onTableView={setTableView}
+-          onExport={onExport}
+-          onFullscreen={onFullscreen}
+-          onCopyImage={onCopyImage}
+-        />
+-      </div>
+-      {tableView && (
+-        <ChartTable
+-          slot="ridgeline-table"
+-          label={tableLabel}
+-          head={tableHead}
+-          rows={groups.map((group, i) => ({ key: group.id, cells: [group.label, describe(group, ridges[i]!.stats)] }))}
+-        />
+-      )}
++    <QuantChartShell
++      config={{
++        className: `k-ridge${className ? ` ${className}` : ''}`,
++        slot: 'ridgeline',
++        label,
++        loading,
++        status,
++        actions: {
++          labels: actionLabels,
++          tableView,
++          onTableView: setTableView,
++          onExport,
++          onFullscreen,
++          onCopyImage,
++        },
++        table: {
++          slot: 'ridgeline-table',
++          label: tableLabel,
++          head: tableHead,
++          rows: groups.map((group, i) => ({ key: group.id, cells: [group.label, describe(group, ridges[i]!.stats)] })),
++        },
++        readoutClassName: 'k-ridge-readout',
++        readout: active === null ? idle : describe(groups[active]!, ridges[active]!.stats),
++        source,
++      }}
++    >
+       <svg
+         style={tableView ? { display: 'none' } : undefined}
+         className="k-ridge-svg"
+@@ -214,10 +206,6 @@ export function Ridgeline({
+           )
+         })}
+       </svg>
+-      <output className="k-ridge-readout" hidden={tableView}>
+-        {active === null ? idle : describe(groups[active]!, ridges[active]!.stats)}
+-      </output>
+-      {source === undefined ? null : <p className="k-dist-source">{source}</p>}
+-    </figure>
++    </QuantChartShell>
+   )
+ }
+diff --git a/packages/react/src/quant/scatter-axes.tsx b/packages/react/src/quant/scatter-axes.tsx
+new file mode 100644
+index 00000000..d3f05c05
+--- /dev/null
++++ b/packages/react/src/quant/scatter-axes.tsx
+@@ -0,0 +1,66 @@
++// SPDX-License-Identifier: MIT
++import type { ScatterFrame } from '../lib/chart/scatter-model.ts'
++
++export type ScatterTick = {
++  value: number
++  at: number
++}
++
++/** Shared SVG gridlines, tick labels, and axis titles for ConnectedScatter and ParamScatter. */
++export function ScatterAxes({
++  frame,
++  bottom,
++  axes,
++  ticks,
++  format,
++  visibility,
++}: {
++  frame: ScatterFrame
++  bottom: number
++  axes: { x: string; y: string }
++  ticks: { x: readonly ScatterTick[]; y: readonly ScatterTick[] }
++  format: { x: (value: number) => string; y: (value: number) => string }
++  visibility: { ticks: boolean; labels: boolean; titles: boolean }
++}) {
++  return (
++    <>
++      {visibility.ticks &&
++        ticks.y.map((tick) => (
++          <g key={`y${tick.value}`} className="k-scatter-tick" data-axis="y">
++            <line x1={frame.left} x2={frame.width - frame.right} y1={tick.at} y2={tick.at} />
++            {visibility.labels && (
++              <text x={frame.left - 8} y={tick.at} dy="0.35em" textAnchor="end">
++                {format.y(tick.value)}
++              </text>
++            )}
++          </g>
++        ))}
++      {visibility.ticks &&
++        ticks.x.map((tick) => (
++          <g key={`x${tick.value}`} className="k-scatter-tick" data-axis="x">
++            <line x1={tick.at} x2={tick.at} y1={frame.top} y2={bottom} />
++            {visibility.labels && (
++              <text x={tick.at} y={bottom + 16} textAnchor="middle">
++                {format.x(tick.value)}
++              </text>
++            )}
++          </g>
++        ))}
++      {visibility.titles && (
++        <>
++          <text
++            className="k-scatter-axis"
++            x={(frame.left + frame.width - frame.right) / 2}
++            y={frame.height - 4}
++            textAnchor="middle"
++          >
++            {axes.x}
++          </text>
++          <text className="k-scatter-axis" x={frame.left} y={frame.top - 2} textAnchor="start">
++            {axes.y}
++          </text>
++        </>
++      )}
++    </>
++  )
++}
+diff --git a/packages/react/src/quant/slope-chart.tsx b/packages/react/src/quant/slope-chart.tsx
+index 7024e8b8..63bc89fd 100644
+--- a/packages/react/src/quant/slope-chart.tsx
++++ b/packages/react/src/quant/slope-chart.tsx
+@@ -6,10 +6,9 @@
+ // 不接：图例（两侧直接写名字）、提示框模式（没有提示窗，读数行写整句）、变矮三档（图按宽度等比缩放，没有定高的外框）、
+ // 缺数据（只有前后两个值，少一个就画不出斜线：调用方不传这一项）、十字线联动（没有时间轴）。
+ import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+-import { ChartActions } from '../lib/chart/chart-kit/chart-actions.tsx'
+-import { ChartState } from '../lib/chart/chart-kit/chart-state.tsx'
+ import { chartStatus, type ChartStatusProps } from '../lib/chart/chart-kit/chart-status.ts'
+-import { ChartTable, type ChartViewProps } from '../lib/chart/chart-kit/chart-table.tsx'
++import type { ChartViewProps } from '../lib/chart/chart-kit/chart-table.tsx'
++import { QuantChartShell } from './quant-chart-shell.tsx'
+ import { fontFor, measureText } from '../lib/text-measure.ts'
+ import { truncateMiddle } from './label-fit.ts'
+ import { slopeLayout, type SlopeItem, type SlopeMode } from './slope-model.ts'
+@@ -125,44 +124,37 @@ export function SlopeChart({
+     )
+   }
+ 
+-  if (!status.ready && status.covered)
+-    return (
+-      <figure
+-        className={`k-slope${className ? ` ${className}` : ''}`}
+-        data-slot="slope-chart"
+-        data-state={status.state ?? undefined}
+-        aria-busy={loading || undefined}
+-      >
+-        <div className="k-chart-frame" aria-label={label} role="group">
+-          <ChartState state={status.state} {...status.overlay} />
+-        </div>
+-      </figure>
+-    )
+-
+   return (
+-    <figure className={`k-slope${className ? ` ${className}` : ''}`} data-slot="slope-chart">
+-      <div className="k-dist-bar">
+-        <ChartActions
+-          labels={actionLabels}
+-          tableView={tableView}
+-          onTableView={setTableView}
+-          onExport={onExport}
+-          onFullscreen={onFullscreen}
+-          onCopyImage={onCopyImage}
+-        />
+-      </div>
+-      {tableView && (
+-        <ChartTable
+-          slot="slope-table"
+-          numeric={[1, 2]}
+-          label={tableLabel}
+-          head={tableHead}
+-          rows={items.map((item, i) => ({
++    <QuantChartShell
++      config={{
++        className: `k-slope${className ? ` ${className}` : ''}`,
++        slot: 'slope-chart',
++        label,
++        loading,
++        status,
++        actions: {
++          labels: actionLabels,
++          tableView,
++          onTableView: setTableView,
++          onExport,
++          onFullscreen,
++          onCopyImage,
++        },
++        table: {
++          slot: 'slope-table',
++          numeric: [1, 2],
++          label: tableLabel,
++          head: tableHead,
++          rows: items.map((item, i) => ({
+             key: item.id,
+             cells: [item.label, formatValue(item.before), formatValue(item.after), describe(item, rows[i]!.change)],
+-          }))}
+-        />
+-      )}
++          })),
++        },
++        readoutClassName: 'k-slope-readout',
++        readout: active === null ? idle : describe(items[active]!, rows[active]!.change),
++        source,
++      }}
++    >
+       <svg
+         style={tableView ? { display: 'none' } : undefined}
+         className="k-slope-svg"
+@@ -220,10 +212,6 @@ export function SlopeChart({
+           </g>
+         )}
+       </svg>
+-      <output className="k-slope-readout" hidden={tableView}>
+-        {active === null ? idle : describe(items[active]!, rows[active]!.change)}
+-      </output>
+-      {source === undefined ? null : <p className="k-dist-source">{source}</p>}
+-    </figure>
++    </QuantChartShell>
+   )
+ }
+-- 
+2.39.5
+

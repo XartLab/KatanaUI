@@ -1,0 +1,1544 @@
+From 1f5422ebf530b7acacabca554e3a6e19f48828e4 Mon Sep 17 00:00:00 2001
+From: KatanaUI Refactor Bot <refactor@xartlab.local>
+Date: Mon, 28 Dec 2026 04:25:07 +0000
+Subject: [PATCH 17/17] feat(layout,primitives,extend): close Every Layout
+ (Box/Center/Cover/Frame/Imposter) and Salt DS (SkipLink, KatanaProvider
+ mode/breakpoints) parity gaps
+
+---
+ packages/react/NOTICE                         |   2 +-
+ packages/react/docs/salt-map.json             | 319 ++++++++++++++----
+ packages/react/src/extend/extend.test.tsx     |  16 +
+ packages/react/src/extend/index.ts            |   4 +
+ packages/react/src/extend/provider.tsx        |  51 ++-
+ packages/react/src/index.ts                   |  15 +
+ packages/react/src/layout/box.tsx             |  41 +++
+ packages/react/src/layout/center.tsx          |  45 +++
+ packages/react/src/layout/cover.tsx           |  43 +++
+ .../src/layout/every-layout-extra.test.tsx    |  64 ++++
+ packages/react/src/layout/frame.tsx           |  36 ++
+ packages/react/src/layout/imposter.tsx        |  41 +++
+ packages/react/src/layout/index.ts            |  10 +
+ packages/react/src/primitives/index.ts        |   1 +
+ .../react/src/primitives/skip-link.test.tsx   |  22 ++
+ packages/react/src/primitives/skip-link.tsx   |  20 ++
+ packages/react/src/theme/layout.css           |  85 +++++
+ packages/react/src/theme/skip-link.css        |  29 ++
+ packages/react/src/ui.css                     |   1 +
+ 19 files changed, 763 insertions(+), 82 deletions(-)
+ create mode 100644 packages/react/src/layout/box.tsx
+ create mode 100644 packages/react/src/layout/center.tsx
+ create mode 100644 packages/react/src/layout/cover.tsx
+ create mode 100644 packages/react/src/layout/every-layout-extra.test.tsx
+ create mode 100644 packages/react/src/layout/frame.tsx
+ create mode 100644 packages/react/src/layout/imposter.tsx
+ create mode 100644 packages/react/src/primitives/skip-link.test.tsx
+ create mode 100644 packages/react/src/primitives/skip-link.tsx
+ create mode 100644 packages/react/src/theme/skip-link.css
+
+diff --git a/packages/react/NOTICE b/packages/react/NOTICE
+index 9e7a2e6c..7ad6b033 100644
+--- a/packages/react/NOTICE
++++ b/packages/react/NOTICE
+@@ -97,7 +97,7 @@ This package is licensed under the MIT License (see LICENSE).
+    IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE
+    USE OR OTHER DEALINGS IN THE SOFTWARE.
+ 10. Every Layout（Heydon Pickering、Andy Bell，https://every-layout.dev/layouts/ ，2026-11-21 读 13 个排版原语的目录页）
+-   `src/layout/` 的 Stack、Cluster、Sidebar、Switcher、Grid、Reel 只借它们的模式（竖排加统一间距、换行的横排、一窄一宽、容器窄了整体竖排、等宽格、横向滚动条带）；
++   `src/layout/` 的 Stack、Cluster、Sidebar、Switcher、Grid、Reel、Box、Center、Cover、Frame、Imposter 只借它们的模式（竖排加统一间距、换行的横排、一窄一宽、容器窄了整体竖排、等宽格、横向滚动条带、内边距边框盒、行宽居中、满屏居中主区、固定宽高比裁剪盒、居中叠放浮层）；
+    站点没写明代码许可证，所以没有取它的任何代码、类名与文字，实现都是自己写的通用 flex / grid 规则。
+    Only the layout patterns of Every Layout are borrowed; none of its code, class names or text is used (the site states no code licence).
+ 
+diff --git a/packages/react/docs/salt-map.json b/packages/react/docs/salt-map.json
+index 0a1ff49d..ddf0506a 100644
+--- a/packages/react/docs/salt-map.json
++++ b/packages/react/docs/salt-map.json
+@@ -6,7 +6,9 @@
+       "slug": "accordion",
+       "name": "Accordion",
+       "status": "有",
+-      "pages": ["accordion"]
++      "pages": [
++        "accordion"
++      ]
+     },
+     {
+       "slug": "ag-grid-theme",
+@@ -19,86 +21,122 @@
+       "slug": "avatar",
+       "name": "Avatar",
+       "status": "有",
+-      "pages": ["avatar"]
++      "pages": [
++        "avatar"
++      ]
+     },
+     {
+       "slug": "avatar-group",
+       "name": "Avatar group",
+       "status": "有",
+-      "pages": ["avatar"],
++      "pages": [
++        "avatar"
++      ],
+       "note": "AvatarGroup 与 Avatar 同页：叠放、环形描边、超出折成 +N。"
+     },
+     {
+       "slug": "badge",
+       "name": "Badge",
+       "status": "有",
+-      "pages": ["count-badge"],
++      "pages": [
++        "count-badge"
++      ],
+       "note": "CountBadge：数字、纯点、状态点三种，贴在元素角上。"
+     },
+     {
+       "slug": "banner",
+       "name": "Banner",
+       "status": "有",
+-      "pages": ["alert"],
++      "pages": [
++        "alert"
++      ],
+       "note": "Salt 页上写明别名就是 Alert；Alert 是嵌在页面里的一条语气提示（neutral / ok / warn / danger）。"
+     },
+     {
+       "slug": "breadcrumbs",
+       "name": "Breadcrumbs",
+       "status": "有",
+-      "pages": ["breadcrumb"]
++      "pages": [
++        "breadcrumb"
++      ]
+     },
+     {
+       "slug": "button",
+       "name": "Button",
+       "status": "有",
+-      "pages": ["button"]
++      "pages": [
++        "button"
++      ]
+     },
+     {
+       "slug": "calendar",
+       "name": "Calendar",
+       "status": "有",
+-      "pages": ["calendar", "date-time-input", "date-range-picker"],
++      "pages": [
++        "calendar",
++        "date-time-input",
++        "date-range-picker"
++      ],
+       "note": "Calendar 单独摆在页上（#104 补）；日期框与区间选择器的弹层里是同一套日历。"
+     },
+     {
+       "slug": "card",
+       "name": "Card",
+       "status": "有",
+-      "pages": ["card", "metric-card", "glass-card", "expandable-cards"],
++      "pages": [
++        "card",
++        "metric-card",
++        "glass-card",
++        "expandable-cards"
++      ],
+       "note": "通用 Card（#104 补）：四档底色，interactive 加 asChild 就是 Salt 的 InteractableCard；另有指标卡、玻璃卡、可展开卡这些专用卡。"
+     },
+     {
+       "slug": "carousel",
+       "name": "Carousel",
+       "status": "部分",
+-      "pages": ["reel"],
++      "pages": [
++        "reel"
++      ],
+       "note": "Reel 能横向滚动，没有上一页 / 下一页按钮与分页点。"
+     },
+     {
+       "slug": "chart",
+       "name": "Chart",
+       "status": "有",
+-      "pages": ["equity-curve", "sparkline", "treemap", "brush-chart"],
++      "pages": [
++        "equity-curve",
++        "sparkline",
++        "treemap",
++        "brush-chart"
++      ],
+       "note": "图表按用途分件（权益曲线、迷你图、矩形树图、刷选条等），没有一个统一的 Chart 容器。"
+     },
+     {
+       "slug": "checkbox",
+       "name": "Checkbox",
+       "status": "有",
+-      "pages": ["checkbox", "checkbox-group"]
++      "pages": [
++        "checkbox",
++        "checkbox-group"
++      ]
+     },
+     {
+       "slug": "collapsible",
+       "name": "Collapsible",
+       "status": "有",
+-      "pages": ["collapsible"]
++      "pages": [
++        "collapsible"
++      ]
+     },
+     {
+       "slug": "combo-box",
+       "name": "Combo box",
+       "status": "有",
+-      "pages": ["combobox", "tag-combobox"],
++      "pages": [
++        "combobox",
++        "tag-combobox"
++      ],
+       "note": "Combobox 是单选与 Popover 加 cmdk 的老搭法；多选且要在框里看到已选的标签用 TagCombobox（#193）。"
+     },
+     {
+@@ -112,58 +150,76 @@
+       "slug": "date-input",
+       "name": "Date input",
+       "status": "有",
+-      "pages": ["date-time-input"],
++      "pages": [
++        "date-time-input"
++      ],
+       "note": "逐段打字的日期与时间框。"
+     },
+     {
+       "slug": "date-picker",
+       "name": "Date picker",
+       "status": "有",
+-      "pages": ["date-time-input"],
++      "pages": [
++        "date-time-input"
++      ],
+       "note": "日期框右边的日历按钮打开日历。"
+     },
+     {
+       "slug": "date-picker/range-date-picker",
+       "name": "Range date picker",
+       "status": "有",
+-      "pages": ["date-range-picker"],
++      "pages": [
++        "date-range-picker"
++      ],
+       "note": "起点终点两个框加双月日历与预设。"
+     },
+     {
+       "slug": "dialog",
+       "name": "Dialog",
+       "status": "有",
+-      "pages": ["dialog"]
++      "pages": [
++        "dialog"
++      ]
+     },
+     {
+       "slug": "divider",
+       "name": "Divider",
+       "status": "有",
+-      "pages": ["separator"]
++      "pages": [
++        "separator"
++      ]
+     },
+     {
+       "slug": "drawer",
+       "name": "Drawer",
+       "status": "有",
+-      "pages": ["sheet"]
++      "pages": [
++        "sheet"
++      ]
+     },
+     {
+       "slug": "dropdown",
+       "name": "Dropdown",
+       "status": "有",
+-      "pages": ["select"]
++      "pages": [
++        "select"
++      ]
+     },
+     {
+       "slug": "file-drop-zone",
+       "name": "File drop zone",
+       "status": "有",
+-      "pages": ["animated-file-upload"]
++      "pages": [
++        "animated-file-upload"
++      ]
+     },
+     {
+       "slug": "form-field",
+       "name": "Form field",
+       "status": "有",
+-      "pages": ["field"]
++      "pages": [
++        "field"
++      ]
+     },
+     {
+       "slug": "icon",
+@@ -176,13 +232,18 @@
+       "slug": "input",
+       "name": "Input",
+       "status": "有",
+-      "pages": ["input", "input-group"]
++      "pages": [
++        "input",
++        "input-group"
++      ]
+     },
+     {
+       "slug": "kbd",
+       "name": "Kbd",
+       "status": "有",
+-      "pages": ["kbd"]
++      "pages": [
++        "kbd"
++      ]
+     },
+     {
+       "slug": "layouts/border-layout",
+@@ -195,60 +256,79 @@
+       "slug": "layouts/flex-layout",
+       "name": "Flex layout",
+       "status": "有",
+-      "pages": ["stack", "cluster"],
++      "pages": [
++        "stack",
++        "cluster"
++      ],
+       "note": "Stack 管竖排，Cluster 管横排换行与对齐。"
+     },
+     {
+       "slug": "layouts/flow-layout",
+       "name": "Flow layout",
+       "status": "有",
+-      "pages": ["cluster"]
++      "pages": [
++        "cluster"
++      ]
+     },
+     {
+       "slug": "layouts/grid-layout",
+       "name": "Grid layout",
+       "status": "有",
+-      "pages": ["grid"]
++      "pages": [
++        "grid"
++      ]
+     },
+     {
+       "slug": "layouts/parent-child-layout",
+       "name": "Parent-child layout",
+       "status": "部分",
+-      "pages": ["sidebar"],
++      "pages": [
++        "sidebar"
++      ],
+       "note": "Sidebar 一窄一宽、放不下时上下叠，版面相同；没有「选中主项、右边出明细」的联动封装。"
+     },
+     {
+       "slug": "layouts/split-layout",
+       "name": "Split layout",
+       "status": "有",
+-      "pages": ["cluster"],
++      "pages": [
++        "cluster"
++      ],
+       "note": "Cluster 的 justify=between：首尾贴边。"
+     },
+     {
+       "slug": "layouts/stack-layout",
+       "name": "Stack layout",
+       "status": "有",
+-      "pages": ["stack"]
++      "pages": [
++        "stack"
++      ]
+     },
+     {
+       "slug": "link",
+       "name": "Link",
+       "status": "有",
+-      "pages": ["link"],
++      "pages": [
++        "link"
++      ],
+       "note": "Link（#104 补）：行内文字链接，下划线常在，external 带外链图标与读屏提示。"
+     },
+     {
+       "slug": "link-button",
+       "name": "Link button",
+       "status": "有",
+-      "pages": ["button"],
++      "pages": [
++        "button"
++      ],
+       "note": "Button variant=link 加 asChild 渲染成 a。"
+     },
+     {
+       "slug": "list-box",
+       "name": "List box",
+       "status": "有",
+-      "pages": ["list-box"],
++      "pages": [
++        "list-box"
++      ],
+       "note": "ListBox（#104 补）：常驻页面，单选或多选，分组对应 Salt 的 OptionGroup。"
+     },
+     {
+@@ -262,98 +342,136 @@
+       "slug": "mega-menu",
+       "name": "Mega menu",
+       "status": "部分",
+-      "pages": ["navigation-menu"],
++      "pages": [
++        "navigation-menu"
++      ],
+       "note": "NavigationMenu 的面板共用一个视口、按方向滑入；页上没有多列大面板的写法。"
+     },
+     {
+       "slug": "menu",
+       "name": "Menu",
+       "status": "有",
+-      "pages": ["dropdown-menu", "context-menu", "menubar"]
++      "pages": [
++        "dropdown-menu",
++        "context-menu",
++        "menubar"
++      ]
+     },
+     {
+       "slug": "multiline-input",
+       "name": "Multiline input",
+       "status": "有",
+-      "pages": ["textarea"]
++      "pages": [
++        "textarea"
++      ]
+     },
+     {
+       "slug": "navigation-item",
+       "name": "Navigation item",
+       "status": "有",
+-      "pages": ["side-nav"],
++      "pages": [
++        "side-nav"
++      ],
+       "note": "SideNav 的项：链接给 href，当前项由调用方传。"
+     },
+     {
+       "slug": "number-input",
+       "name": "Number input",
+       "status": "有",
+-      "pages": ["number-input", "decimal-field"]
++      "pages": [
++        "number-input",
++        "decimal-field"
++      ]
+     },
+     {
+       "slug": "overlay",
+       "name": "Overlay",
+       "status": "有",
+-      "pages": ["popover"]
++      "pages": [
++        "popover"
++      ]
+     },
+     {
+       "slug": "pagination",
+       "name": "Pagination",
+       "status": "有",
+-      "pages": ["pagination"]
++      "pages": [
++        "pagination"
++      ]
+     },
+     {
+       "slug": "panel",
+       "name": "Panel",
+       "status": "有",
+-      "pages": ["panel", "panel-frame"],
++      "pages": [
++        "panel",
++        "panel-frame"
++      ],
+       "note": "Panel（#104 补）是不带标题栏的纯容器；带标题栏的工作台面板壳是 PanelFrame。"
+     },
+     {
+       "slug": "pill",
+       "name": "Pill",
+       "status": "有",
+-      "pages": ["pill", "chip-group"],
++      "pages": [
++        "pill",
++        "chip-group"
++      ],
+       "note": "Pill（#104 补）：单个可点、可关；一整组开关芯片是 ChipGroup（对应 Salt 的 PillGroup 多选）。"
+     },
+     {
+       "slug": "progress",
+       "name": "Progress",
+       "status": "有",
+-      "pages": ["progress", "gauge-bar"]
++      "pages": [
++        "progress",
++        "gauge-bar"
++      ]
+     },
+     {
+       "slug": "radio-button",
+       "name": "Radio button",
+       "status": "有",
+-      "pages": ["radio-group"]
++      "pages": [
++        "radio-group"
++      ]
+     },
+     {
+       "slug": "rating",
+       "name": "Rating",
+       "status": "部分",
+-      "pages": ["rating-text", "rating-gauge"],
++      "pages": [
++        "rating-text",
++        "rating-gauge"
++      ],
+       "note": "只有评级的展示（文字与仪表），没有可点选的星级输入。"
+     },
+     {
+       "slug": "salt-provider",
+       "name": "Salt provider",
+-      "status": "部分",
+-      "pages": ["theme-selector", "emphasis"],
+-      "note": "有主题选择件与分量 EmphasisProvider；没有把主题、密度、模式一起提供的总 Provider。"
++      "status": "有",
++      "pages": [
++        "katana-provider"
++      ],
++      "note": "KatanaProvider（@katana-ui/react/extend）统一提供主题（theme）、密度（density）、色彩模式（mode）、分量（emphasis）、涨跌配色（pnlScheme）、响应式断点（breakpoints）、动效偏好（motion）、浮层挂载点（portalContainer）、本地化格式化器与插件注册表，支持嵌套合并。"
+     },
+     {
+       "slug": "scrim",
+       "name": "Scrim",
+       "status": "部分",
+-      "pages": ["dialog", "sheet"],
++      "pages": [
++        "dialog",
++        "sheet"
++      ],
+       "note": "遮罩画在对话框与抽屉里，没有可单独使用的 Scrim。"
+     },
+     {
+       "slug": "segmented-button-group",
+       "name": "Segmented button group",
+       "status": "有",
+-      "pages": ["toggle-group"]
++      "pages": [
++        "toggle-group"
++      ]
+     },
+     {
+       "slug": "semantic-icon-provider",
+@@ -366,39 +484,54 @@
+       "slug": "side-panel",
+       "name": "Side panel",
+       "status": "有",
+-      "pages": ["sheet"]
++      "pages": [
++        "sheet"
++      ]
+     },
+     {
+       "slug": "skip-link",
+       "name": "Skip link",
+-      "status": "没有",
+-      "pages": [],
+-      "note": "没有「跳到主内容」的跳转链接件。"
++      "status": "有",
++      "pages": [
++        "skip-link"
++      ],
++      "note": "SkipLink（src/primitives/skip-link.tsx）提供键盘聚焦可见的「跳到主内容」无障碍跳转链接，默认指向 #main-content。"
+     },
+     {
+       "slug": "slider",
+       "name": "Slider",
+       "status": "有",
+-      "pages": ["slider"]
++      "pages": [
++        "slider"
++      ]
+     },
+     {
+       "slug": "slider/range-slider",
+       "name": "Range slider",
+       "status": "有",
+-      "pages": ["slider", "range-histogram-slider"],
++      "pages": [
++        "slider",
++        "range-histogram-slider"
++      ],
+       "note": "Slider 传两个值就是区间。"
+     },
+     {
+       "slug": "spinner",
+       "name": "Spinner",
+       "status": "有",
+-      "pages": ["motion-loader", "grid-loader", "loading"]
++      "pages": [
++        "motion-loader",
++        "grid-loader",
++        "loading"
++      ]
+     },
+     {
+       "slug": "splitter",
+       "name": "Splitter",
+       "status": "有",
+-      "pages": ["splitter"]
++      "pages": [
++        "splitter"
++      ]
+     },
+     {
+       "slug": "static-list",
+@@ -411,101 +544,137 @@
+       "slug": "status-indicator",
+       "name": "Status indicator",
+       "status": "有",
+-      "pages": ["led", "status-icon"]
++      "pages": [
++        "led",
++        "status-icon"
++      ]
+     },
+     {
+       "slug": "stepper",
+       "name": "Stepper",
+       "status": "有",
+-      "pages": ["animated-stepper"]
++      "pages": [
++        "animated-stepper"
++      ]
+     },
+     {
+       "slug": "switch",
+       "name": "Switch",
+       "status": "有",
+-      "pages": ["switch"]
++      "pages": [
++        "switch"
++      ]
+     },
+     {
+       "slug": "system-status",
+       "name": "System status",
+       "status": "有",
+-      "pages": ["system-status"],
++      "pages": [
++        "system-status"
++      ],
+       "note": "SystemStatus（#104 补）：贴在应用顶上、可关的全站消息条；页内提示是 Alert。"
+     },
+     {
+       "slug": "table",
+       "name": "Table",
+       "status": "有",
+-      "pages": ["data-grid"]
++      "pages": [
++        "data-grid"
++      ]
+     },
+     {
+       "slug": "tabs",
+       "name": "Tabs",
+       "status": "有",
+-      "pages": ["tabs", "panel-tabs", "workspace-tabs"]
++      "pages": [
++        "tabs",
++        "panel-tabs",
++        "workspace-tabs"
++      ]
+     },
+     {
+       "slug": "tag",
+       "name": "Tag",
+       "status": "有",
+-      "pages": ["tag"]
++      "pages": [
++        "tag"
++      ]
+     },
+     {
+       "slug": "text",
+       "name": "Text",
+       "status": "部分",
+-      "pages": ["emphasis", "emphasis-guide"],
++      "pages": [
++        "emphasis",
++        "emphasis-guide"
++      ],
+       "note": "字号由 EmphasisProvider 与 k-text-* 类给出，没有包一层的 Text 组件。"
+     },
+     {
+       "slug": "toast",
+       "name": "Toast",
+       "status": "有",
+-      "pages": ["toast"]
++      "pages": [
++        "toast"
++      ]
+     },
+     {
+       "slug": "toggle-button",
+       "name": "Toggle button",
+       "status": "有",
+-      "pages": ["toggle"]
++      "pages": [
++        "toggle"
++      ]
+     },
+     {
+       "slug": "toggletip",
+       "name": "Toggletip",
+       "status": "有",
+-      "pages": ["rich-popover"],
++      "pages": [
++        "rich-popover"
++      ],
+       "note": "点触发器弹出的小卡，带标题、说明与主动作。"
+     },
+     {
+       "slug": "tokenized-input-next",
+       "name": "Tokenized input",
+       "status": "有",
+-      "pages": ["tag-input"],
++      "pages": [
++        "tag-input"
++      ],
+       "note": "TagInput（#156，改自 Arc）：输入框里打字成标签，Enter 或逗号收下，粘贴一串拆成几个；AnimatedTags 是从候选里挑。"
+     },
+     {
+       "slug": "toolbar",
+       "name": "Toolbar",
+       "status": "有",
+-      "pages": ["toolbar"]
++      "pages": [
++        "toolbar"
++      ]
+     },
+     {
+       "slug": "tooltip",
+       "name": "Tooltip",
+       "status": "有",
+-      "pages": ["tooltip"]
++      "pages": [
++        "tooltip"
++      ]
+     },
+     {
+       "slug": "tree",
+       "name": "Tree",
+       "status": "有",
+-      "pages": ["tree-view"]
++      "pages": [
++        "tree-view"
++      ]
+     },
+     {
+       "slug": "vertical-navigation",
+       "name": "Vertical navigation",
+       "status": "有",
+-      "pages": ["side-nav"]
++      "pages": [
++        "side-nav"
++      ]
+     }
+   ]
+ }
+diff --git a/packages/react/src/extend/extend.test.tsx b/packages/react/src/extend/extend.test.tsx
+index 2ae84b0a..1b613c42 100644
+--- a/packages/react/src/extend/extend.test.tsx
++++ b/packages/react/src/extend/extend.test.tsx
+@@ -7,6 +7,8 @@ import {
+   defineComponentSpec,
+   resolveGroupedOptions,
+   useKatanaConfig,
++  DEFAULT_KATANA_BREAKPOINTS,
++  useKatanaBreakpoints,
+   useKatanaRegistry,
+ } from './index.ts'
+ 
+@@ -81,4 +83,18 @@ describe('KatanaProvider & extend kit', () => {
+     )
+     expect(resolved).toEqual({ sortable: true, density: 'compact', pageSize: 100 })
+   })
++
++  it('propagates Salt-parity color mode and nested responsive breakpoints', () => {
++    function BreakpointProbe() {
++      const bp = useKatanaBreakpoints()
++      return <span>{`${bp.sm}/${bp.lg}/${bp.xl}`}</span>
++    }
++    const html = renderToStaticMarkup(
++      <KatanaProvider appearance={{ theme: 'console', density: 'compact', mode: 'dark' }} breakpoints={{ lg: 1366 }}>
++        <BreakpointProbe />
++      </KatanaProvider>,
++    )
++    expect(html).toContain('data-color-mode="dark"')
++    expect(html).toContain(`600/1366/${DEFAULT_KATANA_BREAKPOINTS.xl}`)
++  })
+ })
+diff --git a/packages/react/src/extend/index.ts b/packages/react/src/extend/index.ts
+index dbdfdbeb..cd2bfed3 100644
+--- a/packages/react/src/extend/index.ts
++++ b/packages/react/src/extend/index.ts
+@@ -1,11 +1,15 @@
+ // SPDX-License-Identifier: MIT
+ // Secondary-development and extension kit for @katana-ui/react.
+ export {
++  DEFAULT_KATANA_BREAKPOINTS,
+   KatanaProvider,
++  useKatanaBreakpoints,
+   useKatanaConfig,
+   useKatanaFormatters,
+   useKatanaRegistry,
+   type KatanaAppearance,
++  type KatanaBreakpoints,
++  type KatanaColorMode,
+   type KatanaConfigValue,
+   type KatanaDensity,
+   type KatanaEmphasis,
+diff --git a/packages/react/src/extend/provider.tsx b/packages/react/src/extend/provider.tsx
+index 4c091b08..6d6a36ed 100644
+--- a/packages/react/src/extend/provider.tsx
++++ b/packages/react/src/extend/provider.tsx
+@@ -1,6 +1,7 @@
+ // SPDX-License-Identifier: MIT
+-// Unified application root provider for KatanaUI: combines theme/density/emphasis/PnL-scheme
+-// attributes, MotionPreference, top-layer OverlayContainerProvider, locale/formatters, and KatanaRegistry.
++// Unified application root provider for KatanaUI: combines theme/density/mode/emphasis/PnL-scheme
++// attributes, Salt-parity responsive breakpoints, MotionPreference, top-layer OverlayContainerProvider,
++// locale/formatters, and KatanaRegistry.
+ import { createContext, useContext, useMemo, type ReactNode } from 'react'
+ import { MotionPreference, type MotionPreferenceValue } from '../lib/motion-preference.tsx'
+ import { OverlayContainerProvider, type OverlayContainerTarget } from '../lib/overlay.tsx'
+@@ -8,12 +9,31 @@ import { EMPTY_KATANA_REGISTRY, type KatanaRegistry } from './registry.ts'
+ 
+ export type KatanaThemeName = 'console' | 'dim' | 'light' | 'hc' | 'nord' | 'amber' | 'rose' | (string & {})
+ export type KatanaDensity = 'compact' | 'default' | 'comfortable'
++export type KatanaColorMode = 'light' | 'dark' | 'system'
+ export type KatanaEmphasis = 'standard' | 'restrained' | 'expressive'
+ export type KatanaPnlScheme = 'us' | 'cn'
+ 
++export type KatanaBreakpoints = {
++  xs: number
++  sm: number
++  md: number
++  lg: number
++  xl: number
++}
++
++/** Default responsive breakpoints in px (aligned with Salt DS core breakpoints). */
++export const DEFAULT_KATANA_BREAKPOINTS: Readonly<KatanaBreakpoints> = Object.freeze({
++  xs: 0,
++  sm: 600,
++  md: 960,
++  lg: 1280,
++  xl: 1920,
++})
++
+ export type KatanaAppearance = {
+   theme?: KatanaThemeName
+   density?: KatanaDensity
++  mode?: KatanaColorMode
+   emphasis?: KatanaEmphasis
+   pnlScheme?: KatanaPnlScheme
+ }
+@@ -27,6 +47,7 @@ export type KatanaFormatters = {
+ 
+ export type KatanaConfigValue = {
+   appearance: KatanaAppearance
++  breakpoints: Readonly<KatanaBreakpoints>
+   motion: MotionPreferenceValue
+   locale: string
+   formatters: Required<KatanaFormatters>
+@@ -48,6 +69,7 @@ const createDefaultFormatters = (locale: string): Required<KatanaFormatters> =>
+ 
+ const DEFAULT_CONFIG: KatanaConfigValue = {
+   appearance: {},
++  breakpoints: DEFAULT_KATANA_BREAKPOINTS,
+   motion: 'full',
+   locale: 'en-US',
+   formatters: createDefaultFormatters('en-US'),
+@@ -57,8 +79,10 @@ const DEFAULT_CONFIG: KatanaConfigValue = {
+ const KatanaConfigContext = createContext<KatanaConfigValue>(DEFAULT_CONFIG)
+ 
+ export type KatanaProviderProps = {
+-  /** Theme, density, emphasis, and PnL color scheme attributes written as data-* on the provider scope. */
++  /** Theme, density, color mode, emphasis, and PnL color scheme attributes written as data-* on the provider scope. */
+   appearance?: KatanaAppearance
++  /** Responsive breakpoint overrides in px (merged with outer provider / DEFAULT_KATANA_BREAKPOINTS). */
++  breakpoints?: Partial<KatanaBreakpoints>
+   /** Motion preference ('full' | 'reduce' | 'system') forwarded to MotionPreference. */
+   motion?: MotionPreferenceValue
+   /** Default portal mount target for overlays (e.g. a native <dialog> element or ref). */
+@@ -74,10 +98,11 @@ export type KatanaProviderProps = {
+ 
+ /**
+  * Root configuration and extension provider for KatanaUI applications.
+- * Supports nesting: inner providers merge appearance, formatters, and registries with outer scopes.
++ * Supports nesting: inner providers merge appearance, breakpoints, formatters, and registries with outer scopes.
+  */
+ export function KatanaProvider({
+   appearance,
++  breakpoints,
+   motion,
+   portalContainer,
+   locale,
+@@ -94,6 +119,9 @@ export function KatanaProvider({
+       ...parent.appearance,
+       ...appearance,
+     }
++    const mergedBreakpoints: Readonly<KatanaBreakpoints> = breakpoints
++      ? Object.freeze({ ...parent.breakpoints, ...breakpoints })
++      : parent.breakpoints
+     const baseFormatters =
+       resolvedLocale === parent.locale ? parent.formatters : createDefaultFormatters(resolvedLocale)
+     const mergedFormatters: Required<KatanaFormatters> = {
+@@ -103,15 +131,20 @@ export function KatanaProvider({
+     const mergedRegistry = registry ? parent.registry.extend(registry) : parent.registry
+     return {
+       appearance: mergedAppearance,
++      breakpoints: mergedBreakpoints,
+       motion: resolvedMotion,
+       locale: resolvedLocale,
+       formatters: mergedFormatters,
+       registry: mergedRegistry,
+     }
+-  }, [parent, appearance, resolvedMotion, resolvedLocale, formatters, registry])
++  }, [parent, appearance, breakpoints, resolvedMotion, resolvedLocale, formatters, registry])
+ 
+   const hasAppearanceAttrs = Boolean(
+-    appearance?.theme || appearance?.density || appearance?.emphasis || appearance?.pnlScheme,
++    appearance?.theme ||
++      appearance?.density ||
++      appearance?.mode ||
++      appearance?.emphasis ||
++      appearance?.pnlScheme,
+   )
+ 
+   let tree: ReactNode = (
+@@ -133,6 +166,7 @@ export function KatanaProvider({
+         style={{ display: 'contents' }}
+         {...(appearance?.theme ? { 'data-theme': appearance.theme } : {})}
+         {...(appearance?.density ? { 'data-density': appearance.density } : {})}
++        {...(appearance?.mode ? { 'data-color-mode': appearance.mode } : {})}
+         {...(appearance?.emphasis ? { 'data-emphasis': appearance.emphasis } : {})}
+         {...(appearance?.pnlScheme ? { 'data-pnl-scheme': appearance.pnlScheme } : {})}
+       >
+@@ -149,6 +183,11 @@ export function useKatanaConfig(): KatanaConfigValue {
+   return useContext(KatanaConfigContext)
+ }
+ 
++/** Read the active responsive breakpoints from KatanaProvider. */
++export function useKatanaBreakpoints(): Readonly<KatanaBreakpoints> {
++  return useContext(KatanaConfigContext).breakpoints
++}
++
+ /** Read the active locale-aware formatters from KatanaProvider. */
+ export function useKatanaFormatters(): Required<KatanaFormatters> {
+   return useContext(KatanaConfigContext).formatters
+diff --git a/packages/react/src/index.ts b/packages/react/src/index.ts
+index c8611224..1c8176c8 100644
+--- a/packages/react/src/index.ts
++++ b/packages/react/src/index.ts
+@@ -13,9 +13,19 @@ export {
+   useOverlayContainer,
+ } from './lib/overlay.tsx'
+ 
++export { Box, type BoxBorder, type BoxProps, type BoxSurface } from './layout/box.tsx'
++export { Center, type CenterAlign, type CenterProps } from './layout/center.tsx'
+ export { Cluster, type ClusterProps } from './layout/cluster.tsx'
++export { Cover, type CoverProps } from './layout/cover.tsx'
+ export { EmphasisProvider, useEmphasis, type Emphasis, type EmphasisProviderProps } from './layout/emphasis.tsx'
++export { Frame, type FrameFit, type FrameProps } from './layout/frame.tsx'
+ export { Grid, type GridProps } from './layout/grid.tsx'
++export {
++  Imposter,
++  type ImposterOverflow,
++  type ImposterPositioning,
++  type ImposterProps,
++} from './layout/imposter.tsx'
+ export { Reel, type ReelProps } from './layout/reel.tsx'
+ export { Sidebar, type SidebarProps } from './layout/sidebar.tsx'
+ export type { LayoutTag, SpaceStep } from './layout/space.ts'
+@@ -140,6 +150,7 @@ export { Input, inputVariants, type InputSize } from './primitives/input.tsx'
+ export { Progress } from './primitives/progress.tsx'
+ export { ScrollArea, ScrollBar } from './primitives/scroll-area.tsx'
+ export { Separator } from './primitives/separator.tsx'
++export { SkipLink, type SkipLinkProps } from './primitives/skip-link.tsx'
+ export {
+   Sheet,
+   SheetBody,
+@@ -1239,7 +1250,9 @@ export {
+ // 二次开发扩展套件（Provider、Registry、声明式 Spec、分组选项与零 Radix Slot）。
+ export {
+   EMPTY_KATANA_REGISTRY,
++  DEFAULT_KATANA_BREAKPOINTS,
+   KatanaProvider,
++  useKatanaBreakpoints,
+   Slot,
+   Slottable,
+   createKatanaRegistry,
+@@ -1249,6 +1262,8 @@ export {
+   useKatanaFormatters,
+   useKatanaRegistry,
+   type KatanaAppearance,
++  type KatanaBreakpoints,
++  type KatanaColorMode,
+   type KatanaCellRenderContext,
+   type KatanaCellRenderer,
+   type KatanaCommandItem,
+diff --git a/packages/react/src/layout/box.tsx b/packages/react/src/layout/box.tsx
+new file mode 100644
+index 00000000..72525766
+--- /dev/null
++++ b/packages/react/src/layout/box.tsx
+@@ -0,0 +1,41 @@
++// SPDX-License-Identifier: MIT
++// Box：内边距与可选边框/表面的基础容器原语。
++// 模式取自 Every Layout 的 Box（every-layout.dev/layouts/box；站点未声明代码许可证，仅借结构模式，代码自写）。
++import type { CSSProperties, HTMLAttributes } from 'react'
++import { cn } from '../lib/cn.ts'
++import { spaceVar, type LayoutTag, type SpaceStep } from './space.ts'
++
++export type BoxBorder = 'none' | 'subtle' | 'strong'
++export type BoxSurface = 'none' | 'primary' | 'secondary'
++
++export type BoxProps = HTMLAttributes<HTMLElement> & {
++  /** Uniform inner padding from the spacing token scale. */
++  padding?: SpaceStep
++  /** Border emphasis variant driven by semantic --k-container-* border tokens. */
++  border?: BoxBorder
++  /** Surface fill variant driven by semantic --k-container-* background tokens. */
++  surface?: BoxSurface
++  /** Semantic HTML container element to render. */
++  as?: LayoutTag
++}
++
++export function Box({
++  padding = 'space-3',
++  border = 'subtle',
++  surface = 'none',
++  as: Tag = 'div',
++  className,
++  style,
++  ...rest
++}: BoxProps) {
++  return (
++    <Tag
++      {...rest}
++      data-slot="box"
++      data-border={border}
++      data-surface={surface}
++      className={cn('k-box', className)}
++      style={{ ...style, '--k-box-pad': spaceVar(padding) } as CSSProperties}
++    />
++  )
++}
+diff --git a/packages/react/src/layout/center.tsx b/packages/react/src/layout/center.tsx
+new file mode 100644
+index 00000000..36287b03
+--- /dev/null
++++ b/packages/react/src/layout/center.tsx
+@@ -0,0 +1,45 @@
++// SPDX-License-Identifier: MIT
++// Center：按最大行宽水平居中的版心原语，可选内侧留白与内容居中。
++// 模式取自 Every Layout 的 Center（every-layout.dev/layouts/center；仅借结构模式，代码自写）。
++import type { CSSProperties, HTMLAttributes } from 'react'
++import { cn } from '../lib/cn.ts'
++import { spaceVar, type LayoutTag, type SpaceStep } from './space.ts'
++
++export type CenterAlign = 'start' | 'center'
++
++export type CenterProps = HTMLAttributes<HTMLElement> & {
++  /** Maximum inline measure (e.g. '65ch', '72rem'). */
++  measure?: string
++  /** Optional inline gutters from the spacing token scale. */
++  gutters?: SpaceStep
++  /** Horizontal alignment of children inside the centered column. */
++  align?: CenterAlign
++  /** Semantic HTML container element to render. */
++  as?: LayoutTag
++}
++
++export function Center({
++  measure = '65ch',
++  gutters,
++  align = 'start',
++  as: Tag = 'div',
++  className,
++  style,
++  ...rest
++}: CenterProps) {
++  return (
++    <Tag
++      {...rest}
++      data-slot="center"
++      data-align={align}
++      className={cn('k-center', className)}
++      style={
++        {
++          ...style,
++          '--k-measure': measure,
++          ...(gutters ? { '--k-gutters': spaceVar(gutters) } : {}),
++        } as CSSProperties
++      }
++    />
++  )
++}
+diff --git a/packages/react/src/layout/cover.tsx b/packages/react/src/layout/cover.tsx
+new file mode 100644
+index 00000000..ac89b289
+--- /dev/null
++++ b/packages/react/src/layout/cover.tsx
+@@ -0,0 +1,43 @@
++// SPDX-License-Identifier: MIT
++// Cover：垂直居中主区域（标有 data-principal）并在顶部/底部固定辅助区域的满屏/定高容器原语。
++// 模式取自 Every Layout 的 Cover（every-layout.dev/layouts/cover；仅借结构模式，代码自写）。
++import type { CSSProperties, HTMLAttributes } from 'react'
++import { cn } from '../lib/cn.ts'
++import { spaceVar, type LayoutTag, type SpaceStep } from './space.ts'
++
++export type CoverProps = HTMLAttributes<HTMLElement> & {
++  /** Minimum spacing between stacked sections from the spacing token scale. */
++  gap?: SpaceStep
++  /** Outer padding from the spacing token scale, or 'none' for flush edges. */
++  padding?: SpaceStep | 'none'
++  /** Minimum block height (defaults to '100dvh' to avoid mobile browser-chrome jump). */
++  minHeight?: string
++  /** Semantic HTML container element to render. */
++  as?: LayoutTag
++}
++
++export function Cover({
++  gap = 'space-4',
++  padding = 'space-4',
++  minHeight = '100dvh',
++  as: Tag = 'div',
++  className,
++  style,
++  ...rest
++}: CoverProps) {
++  return (
++    <Tag
++      {...rest}
++      data-slot="cover"
++      className={cn('k-cover', className)}
++      style={
++        {
++          ...style,
++          '--k-gap': spaceVar(gap),
++          '--k-cover-pad': padding === 'none' ? '0px' : spaceVar(padding),
++          '--k-cover-min-h': minHeight,
++        } as CSSProperties
++      }
++    />
++  )
++}
+diff --git a/packages/react/src/layout/every-layout-extra.test.tsx b/packages/react/src/layout/every-layout-extra.test.tsx
+new file mode 100644
+index 00000000..bcdb929f
+--- /dev/null
++++ b/packages/react/src/layout/every-layout-extra.test.tsx
+@@ -0,0 +1,64 @@
++// SPDX-License-Identifier: MIT
++import { readFileSync } from 'node:fs'
++import { renderToStaticMarkup } from 'react-dom/server'
++import { describe, expect, it } from 'vite-plus/test'
++import { Box } from './box.tsx'
++import { Center } from './center.tsx'
++import { Cover } from './cover.tsx'
++import { Frame } from './frame.tsx'
++import { Imposter } from './imposter.tsx'
++
++const layoutCss = readFileSync(new URL('../theme/layout.css', import.meta.url), 'utf8')
++
++describe('Every Layout 扩展原语（Box / Center / Cover / Frame / Imposter）', () => {
++  it('Box 写入间距令牌与语义边框/表面属性', () => {
++    const html = renderToStaticMarkup(
++      <Box as="section" padding="space-4" border="strong" surface="primary">
++        content
++      </Box>,
++    )
++    expect(html).toMatch(/^<section /)
++    expect(html).toContain('class="k-box"')
++    expect(html).toContain('data-border="strong"')
++    expect(html).toContain('data-surface="primary"')
++    expect(html).toContain('--k-box-pad:var(--space-4)')
++  })
++
++  it('Center 写入最大行宽与可选内侧留白', () => {
++    const html = renderToStaticMarkup(<Center measure="72ch" gutters="space-4" align="center" />)
++    expect(html).toContain('class="k-center"')
++    expect(html).toContain('data-align="center"')
++    expect(html).toContain('--k-measure:72ch')
++    expect(html).toContain('--k-gutters:var(--space-4)')
++  })
++
++  it('Cover 默认使用 100dvh 避免移动端视口跳动，并透传间距令牌', () => {
++    const html = renderToStaticMarkup(
++      <Cover gap="space-5" padding="space-3">
++        <div data-principal="">main</div>
++      </Cover>,
++    )
++    expect(html).toContain('class="k-cover"')
++    expect(html).toContain('--k-cover-min-h:100dvh')
++    expect(html).toContain('--k-gap:var(--space-5)')
++    expect(html).toContain('--k-cover-pad:var(--space-3)')
++  })
++
++  it('Frame 写入宽高比与媒体填充策略', () => {
++    const html = renderToStaticMarkup(<Frame ratio="4 / 3" fit="contain" />)
++    expect(html).toContain('class="k-frame"')
++    expect(html).toContain('data-fit="contain"')
++    expect(html).toContain('--k-ratio:4 / 3')
++  })
++
++  it('Imposter 支持 absolute/fixed 与 contained/breakout 变体', () => {
++    const html = renderToStaticMarkup(
++      <Imposter positioning="fixed" overflow="breakout" margin="space-4" />,
++    )
++    expect(html).toContain('class="k-imposter"')
++    expect(html).toContain('data-positioning="fixed"')
++    expect(html).toContain('data-overflow="breakout"')
++    expect(html).toContain('--k-imposter-margin:var(--space-4)')
++    expect(layoutCss).toContain('.k-imposter[data-positioning='fixed']')
++  })
++})
+diff --git a/packages/react/src/layout/frame.tsx b/packages/react/src/layout/frame.tsx
+new file mode 100644
+index 00000000..97dcbd85
+--- /dev/null
++++ b/packages/react/src/layout/frame.tsx
+@@ -0,0 +1,36 @@
++// SPDX-License-Identifier: MIT
++// Frame：按固定宽高比裁剪媒体、画布或图表容器的原语。
++// 模式取自 Every Layout 的 Frame（every-layout.dev/layouts/frame；仅借结构模式，代码自写）。
++import type { CSSProperties, HTMLAttributes } from 'react'
++import { cn } from '../lib/cn.ts'
++import type { LayoutTag } from './space.ts'
++
++export type FrameFit = 'cover' | 'contain'
++
++export type FrameProps = HTMLAttributes<HTMLElement> & {
++  /** CSS aspect-ratio expression (e.g. '16 / 9', '4 / 3', '1 / 1'). */
++  ratio?: string
++  /** Media fitting strategy for direct child img/video/canvas/svg elements. */
++  fit?: FrameFit
++  /** Semantic HTML container element to render. */
++  as?: LayoutTag
++}
++
++export function Frame({
++  ratio = '16 / 9',
++  fit = 'cover',
++  as: Tag = 'div',
++  className,
++  style,
++  ...rest
++}: FrameProps) {
++  return (
++    <Tag
++      {...rest}
++      data-slot="frame"
++      data-fit={fit}
++      className={cn('k-frame', className)}
++      style={{ ...style, '--k-ratio': ratio } as CSSProperties}
++    />
++  )
++}
+diff --git a/packages/react/src/layout/imposter.tsx b/packages/react/src/layout/imposter.tsx
+new file mode 100644
+index 00000000..ef15b69c
+--- /dev/null
++++ b/packages/react/src/layout/imposter.tsx
+@@ -0,0 +1,41 @@
++// SPDX-License-Identifier: MIT
++// Imposter：在参照容器或视口正中叠放浮层元素的定位原语。
++// 模式取自 Every Layout 的 Imposter（every-layout.dev/layouts/imposter；仅借结构模式，代码自写）。
++import type { CSSProperties, HTMLAttributes } from 'react'
++import { cn } from '../lib/cn.ts'
++import { spaceVar, type LayoutTag, type SpaceStep } from './space.ts'
++
++export type ImposterPositioning = 'absolute' | 'fixed'
++export type ImposterOverflow = 'contained' | 'breakout'
++
++export type ImposterProps = HTMLAttributes<HTMLElement> & {
++  /** Minimum edge clearance when contained inside its positioning context. */
++  margin?: SpaceStep
++  /** Positioning mode: relative to parent ('absolute') or viewport ('fixed'). */
++  positioning?: ImposterPositioning
++  /** Whether the imposter stays clamped inside its parent ('contained') or may overflow ('breakout'). */
++  overflow?: ImposterOverflow
++  /** Semantic HTML container element to render. */
++  as?: LayoutTag
++}
++
++export function Imposter({
++  margin = 'space-3',
++  positioning = 'absolute',
++  overflow = 'contained',
++  as: Tag = 'div',
++  className,
++  style,
++  ...rest
++}: ImposterProps) {
++  return (
++    <Tag
++      {...rest}
++      data-slot="imposter"
++      data-positioning={positioning}
++      data-overflow={overflow}
++      className={cn('k-imposter', className)}
++      style={{ ...style, '--k-imposter-margin': spaceVar(margin) } as CSSProperties}
++    />
++  )
++}
+diff --git a/packages/react/src/layout/index.ts b/packages/react/src/layout/index.ts
+index 332029cd..e62f353c 100644
+--- a/packages/react/src/layout/index.ts
++++ b/packages/react/src/layout/index.ts
+@@ -1,8 +1,18 @@
+ // SPDX-License-Identifier: MIT
+ // Granular subpath barrel for @katana-ui/react/layout.
++export { Box, type BoxBorder, type BoxProps, type BoxSurface } from './box.tsx'
++export { Center, type CenterAlign, type CenterProps } from './center.tsx'
+ export { Cluster, type ClusterProps } from './cluster.tsx'
++export { Cover, type CoverProps } from './cover.tsx'
+ export { EmphasisProvider, useEmphasis, type Emphasis, type EmphasisProviderProps } from './emphasis.tsx'
++export { Frame, type FrameFit, type FrameProps } from './frame.tsx'
+ export { Grid, type GridProps } from './grid.tsx'
++export {
++  Imposter,
++  type ImposterOverflow,
++  type ImposterPositioning,
++  type ImposterProps,
++} from './imposter.tsx'
+ export { Reel, type ReelProps } from './reel.tsx'
+ export { Sidebar, type SidebarProps } from './sidebar.tsx'
+ export type { LayoutTag, SpaceStep } from './space.ts'
+diff --git a/packages/react/src/primitives/index.ts b/packages/react/src/primitives/index.ts
+index 924c1fe3..bc5fabaa 100644
+--- a/packages/react/src/primitives/index.ts
++++ b/packages/react/src/primitives/index.ts
+@@ -195,3 +195,4 @@ export {
+ export { Pagination, buildPageRange, type PaginationLabels, type PaginationProps } from './pagination.tsx'
+ export { SequenceNav, sequenceAt, type SequenceNavLabels, type SequenceNavProps } from './sequence-nav.tsx'
+ export { Slot, Slottable, type SlotProps, type SlottableProps } from '../lib/slot.tsx'
++export { SkipLink, type SkipLinkProps } from './skip-link.tsx'
+diff --git a/packages/react/src/primitives/skip-link.test.tsx b/packages/react/src/primitives/skip-link.test.tsx
+new file mode 100644
+index 00000000..93f44bfe
+--- /dev/null
++++ b/packages/react/src/primitives/skip-link.test.tsx
+@@ -0,0 +1,22 @@
++// SPDX-License-Identifier: MIT
++import { renderToStaticMarkup } from 'react-dom/server'
++import { describe, expect, it } from 'vite-plus/test'
++import { SkipLink } from './skip-link.tsx'
++
++describe('SkipLink', () => {
++  it('默认指向 #main-content 并渲染语义锚点与 data-slot', () => {
++    const html = renderToStaticMarkup(<SkipLink>Skip to main content</SkipLink>)
++    expect(html).toBe('<a href="#main-content" data-slot="skip-link" class="k-skip-link">Skip to main content</a>')
++  })
++
++  it('支持自定义目标锚点与透传类名', () => {
++    const html = renderToStaticMarkup(
++      <SkipLink href="#workspace" className="custom-skip">
++        跳到主内容
++      </SkipLink>,
++    )
++    expect(html).toContain('href="#workspace"')
++    expect(html).toContain('class="k-skip-link custom-skip"')
++    expect(html).toContain('跳到主内容')
++  })
++})
+diff --git a/packages/react/src/primitives/skip-link.tsx b/packages/react/src/primitives/skip-link.tsx
+new file mode 100644
+index 00000000..65e2ce14
+--- /dev/null
++++ b/packages/react/src/primitives/skip-link.tsx
+@@ -0,0 +1,20 @@
++// SPDX-License-Identifier: MIT
++// SkipLink：键盘焦点到达时浮现的「跳到主内容」无障碍跳转链接。
++// 对照 Salt Design System 的 SkipLink（仅借 WAI-ARIA 键盘跳转结构与用法，代码与样式按本包 token 自写）。
++import type { AnchorHTMLAttributes, ReactNode } from 'react'
++import { cn } from '../lib/cn.ts'
++
++export type SkipLinkProps = AnchorHTMLAttributes<HTMLAnchorElement> & {
++  /** Target anchor ID in the document (e.g. '#main-content'). */
++  href?: string
++  /** Link label supplied by the caller (no hardcoded locale text in the library). */
++  children: ReactNode
++}
++
++export function SkipLink({ href = '#main-content', className, children, ...rest }: SkipLinkProps) {
++  return (
++    <a {...rest} href={href} data-slot="skip-link" className={cn('k-skip-link', className)}>
++      {children}
++    </a>
++  )
++}
+diff --git a/packages/react/src/theme/layout.css b/packages/react/src/theme/layout.css
+index a7734a82..f55e8f3c 100644
+--- a/packages/react/src/theme/layout.css
++++ b/packages/react/src/theme/layout.css
+@@ -119,3 +119,88 @@
+   outline: 2px solid var(--focus-ring);
+   outline-offset: 1px;
+ }
++
++/* Box（Every Layout）：内边距与可选语义边框/底色容器。 */
++.k-box {
++  box-sizing: border-box;
++  display: block;
++  padding: var(--k-box-pad, var(--space-3));
++}
++.k-box[data-border='subtle'] {
++  border: 1px solid var(--k-container-subtle-borderColor);
++}
++.k-box[data-border='strong'] {
++  border: 1px solid var(--k-container-primary-borderColor);
++}
++.k-box[data-surface='primary'] {
++  background: var(--k-container-primary-background);
++}
++.k-box[data-surface='secondary'] {
++  background: var(--k-container-secondary-background);
++}
++
++/* Center（Every Layout）：按行宽水平居中，可选内侧留白与内容居中。 */
++.k-center {
++  box-sizing: content-box;
++  margin-inline: auto;
++  max-inline-size: var(--k-measure, 65ch);
++  padding-inline: var(--k-gutters, 0px);
++}
++.k-center[data-align='center'] {
++  display: flex;
++  flex-direction: column;
++  align-items: center;
++}
++
++/* Cover（Every Layout）：定高/满屏垂直居中主元素（[data-principal]），首尾元素固定在上下。 */
++.k-cover {
++  box-sizing: border-box;
++  display: flex;
++  flex-direction: column;
++  min-block-size: var(--k-cover-min-h, 100dvh);
++  padding: var(--k-cover-pad, var(--space-4));
++  gap: var(--k-gap, var(--space-4));
++}
++.k-cover > [data-principal] {
++  margin-block: auto;
++}
++
++/* Frame（Every Layout）：固定宽高比媒体裁剪盒。 */
++.k-frame {
++  position: relative;
++  display: flex;
++  align-items: center;
++  justify-content: center;
++  overflow: hidden;
++  aspect-ratio: var(--k-ratio, 16 / 9);
++}
++.k-frame > img,
++.k-frame > video,
++.k-frame > canvas,
++.k-frame > svg {
++  inline-size: 100%;
++  block-size: 100%;
++  object-fit: cover;
++}
++.k-frame[data-fit='contain'] > img,
++.k-frame[data-fit='contain'] > video,
++.k-frame[data-fit='contain'] > canvas,
++.k-frame[data-fit='contain'] > svg {
++  object-fit: contain;
++}
++
++/* Imposter（Every Layout）：参照父容器或视口居中叠放的浮层盒。 */
++.k-imposter {
++  position: absolute;
++  inset-block-start: 50%;
++  inset-inline-start: 50%;
++  transform: translate(-50%, -50%);
++}
++.k-imposter[data-positioning='fixed'] {
++  position: fixed;
++}
++.k-imposter[data-overflow='contained'] {
++  overflow: auto;
++  max-inline-size: calc(100% - (var(--k-imposter-margin, var(--space-3)) * 2));
++  max-block-size: calc(100% - (var(--k-imposter-margin, var(--space-3)) * 2));
++}
+diff --git a/packages/react/src/theme/skip-link.css b/packages/react/src/theme/skip-link.css
+new file mode 100644
+index 00000000..d98d17b5
+--- /dev/null
++++ b/packages/react/src/theme/skip-link.css
+@@ -0,0 +1,29 @@
++/* SPDX-License-Identifier: MIT */
++/* SkipLink：视觉隐藏直到键盘聚焦（:focus-visible），聚焦时浮于左上角并读语义 token。 */
++.k-skip-link {
++  position: fixed;
++  inset-block-start: var(--space-3);
++  inset-inline-start: var(--space-3);
++  z-index: 9999;
++  padding: var(--space-2) var(--space-3);
++  border: 1px solid var(--k-focused-outlineColor);
++  border-radius: var(--radius-control);
++  background: var(--k-container-primary-background);
++  color: var(--k-content-primary-foreground);
++  box-shadow: var(--shadow-overlay);
++  font: var(--text-body) var(--font-sans);
++  text-decoration: none;
++  clip-path: inset(50%);
++  overflow: hidden;
++  white-space: nowrap;
++  width: 1px;
++  height: 1px;
++}
++.k-skip-link:focus-visible {
++  clip-path: none;
++  overflow: visible;
++  width: auto;
++  height: auto;
++  outline: 2px solid var(--k-focused-outlineColor);
++  outline-offset: 2px;
++}
+diff --git a/packages/react/src/ui.css b/packages/react/src/ui.css
+index 23b09d7c..2c78d141 100644
+--- a/packages/react/src/ui.css
++++ b/packages/react/src/ui.css
+@@ -247,3 +247,4 @@
+ @import './theme/status-dot.css';
+ @import './theme/copy-button.css';
+ @import './theme/user-menu.css';
++@import './theme/skip-link.css';
+-- 
+2.39.5
+

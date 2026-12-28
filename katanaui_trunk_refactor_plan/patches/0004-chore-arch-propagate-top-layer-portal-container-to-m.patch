@@ -1,0 +1,140 @@
+From eaaf8a0b0ecbfad1da851f4069dc7de76a99fd85 Mon Sep 17 00:00:00 2001
+From: KatanaUI Refactor Bot <refactor@xartlab.local>
+Date: Sun, 27 Dec 2026 20:11:02 +0000
+Subject: [PATCH 04/15] chore(arch): propagate top-layer portal container to
+ menus and enforce radix-ui isolation
+
+---
+ packages/react/scripts/arch-ratchet.mjs         |  9 ++++++++-
+ packages/react/scripts/arch-ratchet.test.ts     |  7 +++++++
+ packages/react/src/primitives/context-menu.tsx  | 11 +++++++++--
+ packages/react/src/primitives/dropdown-menu.tsx |  5 ++++-
+ packages/react/src/primitives/menubar.tsx       |  8 ++++++--
+ 5 files changed, 34 insertions(+), 6 deletions(-)
+
+diff --git a/packages/react/scripts/arch-ratchet.mjs b/packages/react/scripts/arch-ratchet.mjs
+index 0d39fbca..4f859feb 100644
+--- a/packages/react/scripts/arch-ratchet.mjs
++++ b/packages/react/scripts/arch-ratchet.mjs
+@@ -118,13 +118,20 @@ const stripComments = (text) => text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^
+ /** 低层引高层的次数：静态 import / export … from / import type / 动态 import() 都算（类型耦合也是往上依赖）。 */
+ export function layerViolations(file, text) {
+   const from = layerOf(file)
++  const stripped = stripComments(text)
+   let n = 0
+-  for (const m of stripComments(text).matchAll(/(?:\bfrom\s*|\bimport\s*\(?\s*)['"](\.{1,2}\/[^'"]+)['"]/g)) {
++  for (const m of stripped.matchAll(/(?:\bfrom\s*|\bimport\s*\(?\s*)['"](\.{1,2}\/[^'"]+)['"]/g)) {
+     const target = normalize(join(dirname(file), m[1]))
+       .split(sep)
+       .join('/')
+     if (target.startsWith('src/') && layerOf(target) > from) n++
+   }
++  // 行为底座隔离：仅 primitives 层（及 lib/radix-compat.tsx）允许直接引用 radix-ui，禁止 L2+ 业务/模式层绕过基础件直连。
++  if (!file.startsWith('src/primitives/') && file !== 'src/lib/radix-compat.tsx') {
++    for (const _ of stripped.matchAll(/(?:\bfrom\s*|\bimport\s*\(?\s*)['"](?:radix-ui|@radix-ui\/[^'"]+)['"]/g)) {
++      n++
++    }
++  }
+   return n
+ }
+ 
+diff --git a/packages/react/scripts/arch-ratchet.test.ts b/packages/react/scripts/arch-ratchet.test.ts
+index 99232b31..87b7e57b 100644
+--- a/packages/react/scripts/arch-ratchet.test.ts
++++ b/packages/react/scripts/arch-ratchet.test.ts
+@@ -56,6 +56,13 @@ describe('分层', () => {
+     ].join('\n')
+     expect(layerViolations('src/primitives/x.tsx', fine)).toBe(0)
+   })
++
++  it('L2+ 层禁止绕过 primitives 直接引用 radix-ui', () => {
++    const directRadix = "import { Select } from 'radix-ui'"
++    expect(layerViolations('src/blocks/foo.tsx', directRadix)).toBe(1)
++    expect(layerViolations('src/katana/bar.tsx', directRadix)).toBe(1)
++    expect(layerViolations('src/primitives/select.tsx', directRadix)).toBe(0)
++  })
+ })
+ 
+ describe('外观布尔', () => {
+diff --git a/packages/react/src/primitives/context-menu.tsx b/packages/react/src/primitives/context-menu.tsx
+index 36526f5e..7a25bd61 100644
+--- a/packages/react/src/primitives/context-menu.tsx
++++ b/packages/react/src/primitives/context-menu.tsx
+@@ -41,7 +41,14 @@ function ContextMenuPortal({ ...props }: ComponentProps<typeof ContextMenuPrimit
+   return <ContextMenuPrimitive.Portal data-slot="context-menu-portal" {...props} />
+ }
+ 
+-function ContextMenuContent({ className, ...props }: ComponentProps<typeof ContextMenuPrimitive.Content>) {
++function ContextMenuContent({
++  className,
++  container,
++  ...props
++}: ComponentProps<typeof ContextMenuPrimitive.Content> & {
++  /** Optional portal host (defaults to nearest open native <dialog>, OverlayContainerProvider, or document.body). */
++  container?: Element | DocumentFragment | null
++}) {
+   const { attach: roomRef, collisionPadding: roomPadding } = useOverlayRoom<HTMLDivElement>()
+   const cascade = useCascade(props, roomRef)
+   return (
+@@ -49,7 +56,7 @@ function ContextMenuContent({ className, ...props }: ComponentProps<typeof Conte
+     // 子元素要是上下文 Provider 就挂不上 ref，Presence 量不到动画、收起时当场卸载，退场动画从来没播过（连续性审查 2026-12-06 实测）。
+     <MenuKindContext value="context">
+       <CascadeContext value={cascade.controller}>
+-        <OverlayPortal portal={ContextMenuPrimitive.Portal}>
++        <OverlayPortal portal={ContextMenuPrimitive.Portal} container={container}>
+           <ContextMenuPrimitive.Content
+             data-slot="context-menu-content"
+             collisionPadding={roomPadding}
+diff --git a/packages/react/src/primitives/dropdown-menu.tsx b/packages/react/src/primitives/dropdown-menu.tsx
+index 4eb6f024..e2361f96 100644
+--- a/packages/react/src/primitives/dropdown-menu.tsx
++++ b/packages/react/src/primitives/dropdown-menu.tsx
+@@ -68,10 +68,13 @@ function DropdownMenuContent({
+   className,
+   sideOffset = MENU_SIDE_OFFSET,
+   morph = false,
++  container,
+   ...props
+ }: ComponentProps<typeof DropdownMenuPrimitive.Content> & {
+   /** Grow the menu out of its trigger button (covering it) and shrink it back on close, instead of popping up beside it. */
+   morph?: boolean
++  /** Optional portal host (defaults to nearest open native <dialog>, OverlayContainerProvider, or document.body). */
++  container?: Element | DocumentFragment | null
+ }) {
+   const shape = useTriggerMorph(morph)
+   const { attach: roomRef, collisionPadding: roomPadding } = useOverlayRoom<HTMLDivElement>(undefined, shape.ref)
+@@ -81,7 +84,7 @@ function DropdownMenuContent({
+     // 子元素要是上下文 Provider 就挂不上 ref，Presence 量不到动画、收起时当场卸载，退场动画从来没播过（连续性审查 2026-12-06 实测）。
+     <MenuKindContext value="dropdown">
+       <CascadeContext value={cascade.controller}>
+-        <OverlayPortal portal={DropdownMenuPrimitive.Portal}>
++        <OverlayPortal portal={DropdownMenuPrimitive.Portal} container={container}>
+           <DropdownMenuPrimitive.Content
+             data-slot="dropdown-menu-content"
+             data-morph={morph ? '' : undefined}
+diff --git a/packages/react/src/primitives/menubar.tsx b/packages/react/src/primitives/menubar.tsx
+index 346e212a..2eb951bf 100644
+--- a/packages/react/src/primitives/menubar.tsx
++++ b/packages/react/src/primitives/menubar.tsx
+@@ -68,12 +68,16 @@ function MenubarContent({
+   className,
+   sideOffset = MENU_SIDE_OFFSET,
+   align = 'start',
++  container,
+   ref,
+   ...props
+-}: ComponentProps<typeof MenubarPrimitive.Content>) {
++}: ComponentProps<typeof MenubarPrimitive.Content> & {
++  /** Optional portal host (defaults to nearest open native <dialog>, OverlayContainerProvider, or document.body). */
++  container?: Element | DocumentFragment | null
++}) {
+   const { attach: roomRef, collisionPadding: roomPadding } = useOverlayRoom<HTMLDivElement>(ref)
+   return (
+-    <OverlayPortal portal={MenubarPrimitive.Portal}>
++    <OverlayPortal portal={MenubarPrimitive.Portal} container={container}>
+       <MenubarPrimitive.Content
+         data-slot="menubar-content"
+         align={align}
+-- 
+2.39.5
+

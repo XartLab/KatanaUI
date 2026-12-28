@@ -1,0 +1,547 @@
+From 01e5d8f54543bf1fdc339f888af95de4ea53e9e8 Mon Sep 17 00:00:00 2001
+From: KatanaUI Refactor Bot <refactor@xartlab.local>
+Date: Sun, 27 Dec 2026 20:11:02 +0000
+Subject: [PATCH 02/15] fix(arch): resolve dialog top-layer portal (#542) and
+ eliminate layer violations
+
+---
+ packages/react/scripts/arch-baseline.json     |   5 +-
+ packages/react/src/index.ts                   |  10 +-
+ .../src/katana/animated-avatar-group.tsx      |   2 +-
+ packages/react/src/katana/symbol-mark.tsx     | 102 +++++++++++++++++
+ packages/react/src/lib/card-exit-model.ts     |   2 +-
+ packages/react/src/lib/overlay.test.tsx       |  46 ++++++++
+ packages/react/src/lib/overlay.tsx            |  93 +++++++++++++---
+ packages/react/src/primitives/select.tsx      |  29 ++++-
+ packages/react/src/quotes/symbol-mark.tsx     | 103 +-----------------
+ 9 files changed, 267 insertions(+), 125 deletions(-)
+ create mode 100644 packages/react/src/katana/symbol-mark.tsx
+ create mode 100644 packages/react/src/lib/overlay.test.tsx
+
+diff --git a/packages/react/scripts/arch-baseline.json b/packages/react/scripts/arch-baseline.json
+index 308a4017..6ffc2055 100644
+--- a/packages/react/scripts/arch-baseline.json
++++ b/packages/react/scripts/arch-baseline.json
+@@ -1,8 +1,5 @@
+ {
+-  "layer": {
+-    "src/katana/animated-avatar-group.tsx": 1,
+-    "src/lib/card-exit-model.ts": 1
+-  },
++  "layer": {},
+   "props": {
+     "AccountEquity": 13,
+     "AgentActivity": 12,
+diff --git a/packages/react/src/index.ts b/packages/react/src/index.ts
+index 0108955c..0d09d442 100644
+--- a/packages/react/src/index.ts
++++ b/packages/react/src/index.ts
+@@ -5,7 +5,13 @@
+ export { cn } from './lib/cn.ts'
+ export { focusRing, focusRingInset } from './lib/focus.ts'
+ export { useHoverOpen } from './lib/hover-open.ts'
+-export { InlineOverlays } from './lib/overlay.tsx'
++export {
++  InlineOverlays,
++  OverlayContainerProvider,
++  OverlayPortal,
++  useInlineOverlays,
++  useOverlayContainer,
++} from './lib/overlay.tsx'
+ 
+ export { Cluster, type ClusterProps } from './layout/cluster.tsx'
+ export { EmphasisProvider, useEmphasis, type Emphasis, type EmphasisProviderProps } from './layout/emphasis.tsx'
+@@ -152,7 +158,9 @@ export {
+   Select,
+   SelectArrow,
+   SelectContent,
++  SelectGroup,
+   SelectItem,
++  SelectLabel,
+   SelectTrigger,
+   SelectValue,
+   selectItemClass,
+diff --git a/packages/react/src/katana/animated-avatar-group.tsx b/packages/react/src/katana/animated-avatar-group.tsx
+index b105bba7..ee741321 100644
+--- a/packages/react/src/katana/animated-avatar-group.tsx
++++ b/packages/react/src/katana/animated-avatar-group.tsx
+@@ -6,7 +6,7 @@
+ import { motion } from 'motion/react'
+ import { useState } from 'react'
+ import { cn } from '../lib/cn.ts'
+-import { SymbolMark } from '../quotes/symbol-mark.tsx'
++import { SymbolMark } from './symbol-mark.tsx'
+ import { snappy } from '../lib/motion.ts'
+ 
+ // 原件是 bounce 0.1、0.25 秒的弹簧，收归 snappy 令牌曲线（#415）；每枚晚 0.03 秒依次展开。
+diff --git a/packages/react/src/katana/symbol-mark.tsx b/packages/react/src/katana/symbol-mark.tsx
+new file mode 100644
+index 00000000..f55a727c
+--- /dev/null
++++ b/packages/react/src/katana/symbol-mark.tsx
+@@ -0,0 +1,102 @@
++// SPDX-License-Identifier: MIT
++// 品种徽标：品种名前的小圆标（TradingView 的列表里每个品种前都有企业 / 币种标志）。有 src 显示圆形裁切的图片，加载失败退回字母；
++// 没有 src 就是字母圆标：底色中性（bg-400）、字 ink-200，不按代码随机上色（颜色是留给数据的）。
++// 退回思路照应用的 src/ui/AssetIcon.tsx（图标没有或加载不出来就退回字母块），不依赖应用：图片来源由调用方给——
++// 要么直接给 src，要么在外面包 @katana-ui/logos/react 的 LogoProvider（#94）：没 src 时按它配的来源逐个试候选，都失败退回字母。
++// 没有 LogoProvider 时行为与以前一样（只认 src）。
++// 字母用界面无衬线（--font-sans，照 TradingView 的字母圆标，2026-11-17 改），整数字号 12（直径 28 以上 16，在 symbol-mark.css 里按 data-size 取 token）、不加字距。
++// 尺寸统一 sm（18，行高 28 的一行）| md（28，卡片），2026-11-18；热力图格子、新闻芯片这类要别的直径的仍可传数。
++// 字母规则：代码先过 normalizeSymbol（@katana-ui/logos）去掉场所与计价币（600519.SH → 600519、BINANCE:BTCUSDT → BTC，#95），
++// 再取拉丁字母前 2 个（大写）；代码里没有字母（A 股的 600519、港股的 00700）取名称首字；都没有取代码首字符。
++import { type AssetClass, normalizeSymbol } from '@katana-ui/logos'
++import { useLogo } from '@katana-ui/logos/react'
++import { useState } from 'react'
++import { cn } from '../lib/cn.ts'
++
++export type SymbolMarkProps = {
++  /** Symbol code (BTCUSDT, 600519). */
++  symbol?: string
++  /** Deprecated: use symbol. @deprecated Use symbol. */
++  code?: string
++  /** Name: the accessible name, and the first character when the code has no letters. */
++  name?: string
++  /** Image URL; letters are drawn when it fails to load. When omitted, a surrounding LogoProvider is asked, then letters. */
++  src?: string
++  /** Venue (XSHG, XNAS, BINANCE), passed to the LogoProvider when the symbol does not carry one. */
++  venue?: string
++  /** Asset class, passed to the LogoProvider (crypto logos only match crypto). */
++  assetClass?: AssetClass
++  /** sm is 18px (a 28px row), md is 28px (cards); a number is a custom diameter in pixels. */
++  size?: 'sm' | 'md' | number
++  /** Extra class name on the root. */
++  className?: string
++}
++
++const DIAMETER = { sm: 18, md: 28 } as const
++
++/** 字母圆标上写什么（纯函数，单测用）。 */
++export function symbolMarkLetters(code: string, name?: string): string {
++  const latin = code.match(/[A-Za-z]/g)
++  if (latin) return latin.slice(0, 2).join('').toUpperCase()
++  // 按码点取首字（Array.from）：生僻汉字不被拆成半个；不处理组合 emoji（品种名里没有）。
++  const first = (text: string | undefined) => (text ? (Array.from(text.trim())[0] ?? '') : '')
++  return first(name) || first(code)
++}
++
++export function SymbolMark({
++  symbol,
++  code: legacyCode,
++  name,
++  src,
++  venue,
++  assetClass,
++  size = 'sm',
++  className,
++}: SymbolMarkProps) {
++  const code = symbol ?? legacyCode ?? ''
++  const diameter = typeof size === 'number' ? size : DIAMETER[size]
++  // 记下加载失败的那个地址：换了 src 自然重新尝试，不用在 effect 里重置。
++  const [failed, setFailed] = useState<string | null>(null)
++  const own = src !== undefined && src !== ''
++  // 给了 src 就只认它；没给才问 LogoProvider（没有 Provider 时 useLogo 什么都不给）。
++  const logo = useLogo(
++    own || !code
++      ? undefined
++      : {
++          symbol: code,
++          ...(venue ? { venue } : {}),
++          ...(assetClass ? { assetClass } : {}),
++          ...(name ? { name } : {}),
++        },
++  )
++  // 字母按规整后的代码取：带场所后缀的 A 股（600519.SH）不再写成「SH」。
++  const letters = symbolMarkLetters(
++    code ? normalizeSymbol(code, { ...(venue ? { venue } : {}), ...(assetClass ? { assetClass } : {}) }).code : code,
++    name,
++  )
++  const image = own ? src : logo.src
++  const showImage = image !== undefined && (!own || failed !== src)
++  return (
++    <span
++      className={cn('k-symbol-mark', className)}
++      data-slot="symbol-mark"
++      data-kind={showImage ? 'image' : 'letters'}
++      role="img"
++      aria-label={name ?? code}
++      data-size={diameter >= DIAMETER.md ? 'md' : 'sm'}
++      style={{ width: diameter, height: diameter }}
++    >
++      {showImage ? (
++        <img
++          src={image}
++          alt=""
++          draggable={false}
++          onError={own ? () => setFailed(src) : logo.onError}
++          {...(own ? {} : { onLoad: logo.onLoad })}
++        />
++      ) : (
++        <span aria-hidden="true">{letters}</span>
++      )}
++    </span>
++  )
++}
+diff --git a/packages/react/src/lib/card-exit-model.ts b/packages/react/src/lib/card-exit-model.ts
+index fc9e3538..e2898f5a 100644
+--- a/packages/react/src/lib/card-exit-model.ts
++++ b/packages/react/src/lib/card-exit-model.ts
+@@ -1,7 +1,7 @@
+ // SPDX-License-Identifier: MIT
+ // CardExit 的数：四种离场的每一帧（progress 0→1），邻居补位的布局（离场那张的高度与它下面的间距一起收到 0），碎裂的点阵。
+ // 组件的 CSS 终态从 exitFrame(·, 1) 来，定格帧（still）直接用这里的任意一帧，所以样子与单测是同一套数。
+-import { hash01 } from '../katana/dot-field-model.ts'
++import { hash01 } from '@katana-ui/dots'
+ 
+ export type CardExitVariant = 'shrink' | 'slide' | 'collapse' | 'shatter'
+ export const CARD_EXIT_VARIANTS: readonly CardExitVariant[] = ['shrink', 'slide', 'collapse', 'shatter']
+diff --git a/packages/react/src/lib/overlay.test.tsx b/packages/react/src/lib/overlay.test.tsx
+new file mode 100644
+index 00000000..20c11136
+--- /dev/null
++++ b/packages/react/src/lib/overlay.test.tsx
+@@ -0,0 +1,46 @@
++// SPDX-License-Identifier: MIT
++import { render } from '@testing-library/react'
++import { createPortal } from 'react-dom'
++import { describe, expect, it } from 'vite-plus/test'
++import { OverlayContainerProvider, OverlayPortal } from './overlay.tsx'
++
++function TestPortal({
++  container,
++  children,
++}: {
++  container?: Element | DocumentFragment | null
++  children?: React.ReactNode
++}) {
++  return createPortal(children, container ?? document.body)
++}
++
++describe('OverlayPortal (#542)', () => {
++  it('mounts inside the nearest open native <dialog> so top-layer dialogs do not occlude overlays', () => {
++    const { container } = render(
++      <dialog open data-testid="host-dialog">
++        <OverlayPortal portal={TestPortal}>
++          <div data-testid="popup-item">Option A</div>
++        </OverlayPortal>
++      </dialog>,
++    )
++    const dialog = container.querySelector('dialog[open]')!
++    expect(dialog.querySelector('[data-testid="popup-item"]')).not.toBeNull()
++  })
++
++  it('honors an explicit container override from OverlayContainerProvider', () => {
++    const customHost = document.createElement('div')
++    document.body.append(customHost)
++    try {
++      render(
++        <OverlayContainerProvider container={customHost}>
++          <OverlayPortal portal={TestPortal}>
++            <span data-testid="custom-popup">Custom</span>
++          </OverlayPortal>
++        </OverlayContainerProvider>,
++      )
++      expect(customHost.querySelector('[data-testid="custom-popup"]')).not.toBeNull()
++    } finally {
++      customHost.remove()
++    }
++  })
++})
+diff --git a/packages/react/src/lib/overlay.tsx b/packages/react/src/lib/overlay.tsx
+index 8fd0be37..3803666a 100644
+--- a/packages/react/src/lib/overlay.tsx
++++ b/packages/react/src/lib/overlay.tsx
+@@ -1,5 +1,12 @@
+ // SPDX-License-Identifier: MIT
+-import { createContext, useContext, type ComponentType, type ReactNode } from 'react'
++import {
++  createContext,
++  useContext,
++  useLayoutEffect,
++  useState,
++  type ComponentType,
++  type ReactNode,
++} from 'react'
+ import { useMotionPreferenceValue } from './motion-preference.tsx'
+ 
+ // UI SDK 的浮层渲染在顶层（top layer），不进 Portal。服务端渲染也能直接出标记，但静态预览里浮层默认是「关」的；
+@@ -7,6 +14,9 @@ import { useMotionPreferenceValue } from './motion-preference.tsx'
+ // 设计系统包的预览与组件截图靠它摆出「打开的样子」（#1862）。应用里不用。
+ const InlineContext = createContext(false)
+ 
++/** 允许消费方或 KatanaProvider 显式指定浮层 Portal 挂载容器（例如微前端根节点或自定义顶层宿主）。 */
++const OverlayContainerContext = createContext<Element | DocumentFragment | null | undefined>(undefined)
++
+ /** 渲染静态预览用：里面的浮层内容（Tooltip、Popover、Dialog、菜单、Select 的内容）原地渲染。 */
+ export function InlineOverlays({ children }: { children: ReactNode }) {
+   return <InlineContext value={true}>{children}</InlineContext>
+@@ -17,35 +27,88 @@ export function useInlineOverlays() {
+   return useContext(InlineContext)
+ }
+ 
+-/** 每一档一个挂到 body 上的容器（data-motion 写在容器上）；不在 MotionPreference 里时用 Radix 默认的 body。 */
+-const motionContainers = new Map<string, HTMLElement>()
+-function motionContainer(motion: string): HTMLElement | undefined {
+-  if (typeof document === 'undefined') return undefined
+-  let node = motionContainers.get(motion)
+-  if (!node || !node.isConnected) {
+-    node = document.createElement('div')
++/** 为子树内所有经 OverlayPortal 挂载的浮层提供默认容器。 */
++export function OverlayContainerProvider({
++  container,
++  children,
++}: {
++  container: Element | DocumentFragment | null | undefined
++  children: ReactNode
++}) {
++  return <OverlayContainerContext value={container}>{children}</OverlayContainerContext>
++}
++
++/** 读取当前上下文指定的浮层容器（未设置时返回 undefined）。 */
++export function useOverlayContainer() {
++  return useContext(OverlayContainerContext)
++}
++
++/** 每个宿主元素下每一档一个挂载容器（data-motion 写在容器上），避免污染 body 并在 <dialog open> 顶层内可见（#542）。 */
++const hostMotionContainers = new WeakMap<Element, Map<string, HTMLElement>>()
++function motionContainerIn(host: Element, motion: string): HTMLElement {
++  let byMotion = hostMotionContainers.get(host)
++  if (!byMotion) {
++    byMotion = new Map()
++    hostMotionContainers.set(host, byMotion)
++  }
++  let node = byMotion.get(motion)
++  if (!node || !node.isConnected || node.parentElement !== host) {
++    node = host.ownerDocument.createElement('div')
+     node.dataset.motion = motion
+     node.dataset.slot = 'overlay-motion'
+-    document.body.append(node)
+-    motionContainers.set(motion, node)
++    host.append(node)
++    byMotion.set(motion, node)
+   }
+   return node
+ }
+ 
++function nearestOpenDialog(node: Element | null): HTMLDialogElement | null {
++  if (!node) return null
++  const dialog = node.closest('dialog[open]')
++  return dialog instanceof HTMLDialogElement ? dialog : null
++}
++
+ /**
+  * 还留在 Radix 上的浮层（菜单、Select、导航菜单）的 Portal：平时就是 Radix 的 Portal，在 InlineOverlays 里原地渲染。
+- * 进了 Portal 就挂在 body 下，继承不到 MotionPreference 写在包装节点上的 data-motion：在最近的 MotionPreference 里时，
+- * 把 Portal 的 container 换成「这一档」的容器（body 下一个写了同值 data-motion 的 div），CSS 变量与 React 上下文一致（#327 审查）。
+- * 不能在 Portal 里多包一层元素：Radix 的 Presence 要直接量浮层内容的退场动画，多一层它量不到，退场时当场卸载（#333 审查）。
++ * 1) 优先跟随显式 container、OverlayContainerProvider 或最近的打开中原生 `<dialog open>`，防止被 showModal() 顶层遮挡（#542）。
++ * 2) 在最近的 MotionPreference 里时，把 Portal 的 container 换成宿主下写了同值 data-motion 的 div，CSS 变量与 React 上下文一致（#327 审查）。
++ * 3) 锚点元素放在 Portal 外部，不在 Portal 内多包一层元素：保证 Radix Presence 退场动画测量不受影响（#333 审查）。
+  */
+ export function OverlayPortal({
+   portal: Portal,
++  container,
+   children,
+ }: {
+   portal: ComponentType<{ children?: ReactNode; container?: Element | DocumentFragment | null }>
++  container?: Element | DocumentFragment | null
+   children: ReactNode
+ }) {
++  const inline = useContext(InlineContext)
++  const contextContainer = useContext(OverlayContainerContext)
+   const motion = useMotionPreferenceValue()
+-  if (useContext(InlineContext)) return <>{children}</>
+-  return motion === null ? <Portal>{children}</Portal> : <Portal container={motionContainer(motion)}>{children}</Portal>
++  const [anchor, setAnchor] = useState<HTMLSpanElement | null>(null)
++  const [dialogHost, setDialogHost] = useState<HTMLDialogElement | null>(null)
++
++  useLayoutEffect(() => {
++    setDialogHost(nearestOpenDialog(anchor))
++  }, [anchor])
++
++  if (inline) return <>{children}</>
++
++  const explicitHost = container ?? contextContainer ?? dialogHost
++  let target: Element | DocumentFragment | null | undefined = explicitHost
++  if (motion !== null && typeof document !== 'undefined') {
++    if (explicitHost instanceof Element) {
++      target = motionContainerIn(explicitHost, motion)
++    } else if (explicitHost == null) {
++      target = motionContainerIn(document.body, motion)
++    }
++  }
++
++  return (
++    <>
++      <span ref={setAnchor} hidden aria-hidden="true" data-slot="overlay-anchor" />
++      {target === undefined ? <Portal>{children}</Portal> : <Portal container={target}>{children}</Portal>}
++    </>
++  )
+ }
+diff --git a/packages/react/src/primitives/select.tsx b/packages/react/src/primitives/select.tsx
+index 95b0bf53..2779dab3 100644
+--- a/packages/react/src/primitives/select.tsx
++++ b/packages/react/src/primitives/select.tsx
+@@ -55,11 +55,20 @@ function SelectTrigger({ className, children, ...props }: ComponentProps<typeof
+ }
+ 
+ // 列表贴在触发器下面（popper 定位，离触发器 8px，#382），不是 Radix 默认的「盖住当前项」：改前 Base UI 也是 alignItemWithTrigger=false。
+-function SelectContent({ className, children, ref, ...props }: ComponentProps<typeof SelectPrimitive.Content>) {
++function SelectContent({
++  className,
++  children,
++  container,
++  ref,
++  ...props
++}: ComponentProps<typeof SelectPrimitive.Content> & {
++  /** Optional portal host (defaults to nearest open native <dialog>, OverlayContainerProvider, or document.body). */
++  container?: Element | DocumentFragment | null
++}) {
+   const { attach: roomRef, collisionPadding: roomPadding } = useOverlayRoom<HTMLDivElement>(ref)
+   const fade = useOverflowFade<HTMLDivElement>()
+   return (
+-    <OverlayPortal portal={SelectPrimitive.Portal}>
++    <OverlayPortal portal={SelectPrimitive.Portal} container={container}>
+       <SelectPrimitive.Content
+         data-slot="select-content"
+         position="popper"
+@@ -103,11 +112,27 @@ function SelectItem({
+   )
+ }
+ 
++function SelectGroup(props: ComponentProps<typeof SelectPrimitive.Group>) {
++  return <SelectPrimitive.Group data-slot="select-group" {...props} />
++}
++
++function SelectLabel({ className, ...props }: ComponentProps<typeof SelectPrimitive.Label>) {
++  return (
++    <SelectPrimitive.Label
++      data-slot="select-label"
++      className={cn('k-text-micro px-2 py-1 font-medium text-(color:--k-content-secondary-foreground)', className)}
++      {...props}
++    />
++  )
++}
++
+ export {
+   Select,
+   SelectArrow,
+   SelectContent,
++  SelectGroup,
+   SelectItem,
++  SelectLabel,
+   SelectTrigger,
+   SelectValue,
+   selectItemClass,
+diff --git a/packages/react/src/quotes/symbol-mark.tsx b/packages/react/src/quotes/symbol-mark.tsx
+index f55a727c..9818367e 100644
+--- a/packages/react/src/quotes/symbol-mark.tsx
++++ b/packages/react/src/quotes/symbol-mark.tsx
+@@ -1,102 +1,3 @@
+ // SPDX-License-Identifier: MIT
+-// 品种徽标：品种名前的小圆标（TradingView 的列表里每个品种前都有企业 / 币种标志）。有 src 显示圆形裁切的图片，加载失败退回字母；
+-// 没有 src 就是字母圆标：底色中性（bg-400）、字 ink-200，不按代码随机上色（颜色是留给数据的）。
+-// 退回思路照应用的 src/ui/AssetIcon.tsx（图标没有或加载不出来就退回字母块），不依赖应用：图片来源由调用方给——
+-// 要么直接给 src，要么在外面包 @katana-ui/logos/react 的 LogoProvider（#94）：没 src 时按它配的来源逐个试候选，都失败退回字母。
+-// 没有 LogoProvider 时行为与以前一样（只认 src）。
+-// 字母用界面无衬线（--font-sans，照 TradingView 的字母圆标，2026-11-17 改），整数字号 12（直径 28 以上 16，在 symbol-mark.css 里按 data-size 取 token）、不加字距。
+-// 尺寸统一 sm（18，行高 28 的一行）| md（28，卡片），2026-11-18；热力图格子、新闻芯片这类要别的直径的仍可传数。
+-// 字母规则：代码先过 normalizeSymbol（@katana-ui/logos）去掉场所与计价币（600519.SH → 600519、BINANCE:BTCUSDT → BTC，#95），
+-// 再取拉丁字母前 2 个（大写）；代码里没有字母（A 股的 600519、港股的 00700）取名称首字；都没有取代码首字符。
+-import { type AssetClass, normalizeSymbol } from '@katana-ui/logos'
+-import { useLogo } from '@katana-ui/logos/react'
+-import { useState } from 'react'
+-import { cn } from '../lib/cn.ts'
+-
+-export type SymbolMarkProps = {
+-  /** Symbol code (BTCUSDT, 600519). */
+-  symbol?: string
+-  /** Deprecated: use symbol. @deprecated Use symbol. */
+-  code?: string
+-  /** Name: the accessible name, and the first character when the code has no letters. */
+-  name?: string
+-  /** Image URL; letters are drawn when it fails to load. When omitted, a surrounding LogoProvider is asked, then letters. */
+-  src?: string
+-  /** Venue (XSHG, XNAS, BINANCE), passed to the LogoProvider when the symbol does not carry one. */
+-  venue?: string
+-  /** Asset class, passed to the LogoProvider (crypto logos only match crypto). */
+-  assetClass?: AssetClass
+-  /** sm is 18px (a 28px row), md is 28px (cards); a number is a custom diameter in pixels. */
+-  size?: 'sm' | 'md' | number
+-  /** Extra class name on the root. */
+-  className?: string
+-}
+-
+-const DIAMETER = { sm: 18, md: 28 } as const
+-
+-/** 字母圆标上写什么（纯函数，单测用）。 */
+-export function symbolMarkLetters(code: string, name?: string): string {
+-  const latin = code.match(/[A-Za-z]/g)
+-  if (latin) return latin.slice(0, 2).join('').toUpperCase()
+-  // 按码点取首字（Array.from）：生僻汉字不被拆成半个；不处理组合 emoji（品种名里没有）。
+-  const first = (text: string | undefined) => (text ? (Array.from(text.trim())[0] ?? '') : '')
+-  return first(name) || first(code)
+-}
+-
+-export function SymbolMark({
+-  symbol,
+-  code: legacyCode,
+-  name,
+-  src,
+-  venue,
+-  assetClass,
+-  size = 'sm',
+-  className,
+-}: SymbolMarkProps) {
+-  const code = symbol ?? legacyCode ?? ''
+-  const diameter = typeof size === 'number' ? size : DIAMETER[size]
+-  // 记下加载失败的那个地址：换了 src 自然重新尝试，不用在 effect 里重置。
+-  const [failed, setFailed] = useState<string | null>(null)
+-  const own = src !== undefined && src !== ''
+-  // 给了 src 就只认它；没给才问 LogoProvider（没有 Provider 时 useLogo 什么都不给）。
+-  const logo = useLogo(
+-    own || !code
+-      ? undefined
+-      : {
+-          symbol: code,
+-          ...(venue ? { venue } : {}),
+-          ...(assetClass ? { assetClass } : {}),
+-          ...(name ? { name } : {}),
+-        },
+-  )
+-  // 字母按规整后的代码取：带场所后缀的 A 股（600519.SH）不再写成「SH」。
+-  const letters = symbolMarkLetters(
+-    code ? normalizeSymbol(code, { ...(venue ? { venue } : {}), ...(assetClass ? { assetClass } : {}) }).code : code,
+-    name,
+-  )
+-  const image = own ? src : logo.src
+-  const showImage = image !== undefined && (!own || failed !== src)
+-  return (
+-    <span
+-      className={cn('k-symbol-mark', className)}
+-      data-slot="symbol-mark"
+-      data-kind={showImage ? 'image' : 'letters'}
+-      role="img"
+-      aria-label={name ?? code}
+-      data-size={diameter >= DIAMETER.md ? 'md' : 'sm'}
+-      style={{ width: diameter, height: diameter }}
+-    >
+-      {showImage ? (
+-        <img
+-          src={image}
+-          alt=""
+-          draggable={false}
+-          onError={own ? () => setFailed(src) : logo.onError}
+-          {...(own ? {} : { onLoad: logo.onLoad })}
+-        />
+-      ) : (
+-        <span aria-hidden="true">{letters}</span>
+-      )}
+-    </span>
+-  )
+-}
++// 品种徽标基元已下沉至 katana 层（L2）以消除 L2→L3 反向依赖；quotes 出口保持 100% 兼容重导出。
++export { SymbolMark, symbolMarkLetters, type SymbolMarkProps } from '../katana/symbol-mark.tsx'
+-- 
+2.39.5
+

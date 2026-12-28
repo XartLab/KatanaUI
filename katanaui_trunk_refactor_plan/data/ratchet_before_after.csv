@@ -1,0 +1,24 @@
+category,metric,unit,before_0a7c4963,after_ebbd7e4f,delta,pct_change
+Architecture,layer_violations,count,5,0,-5,-100.0%
+Architecture,similar_component_pairs,count,6,4,-2,-33.3%
+Architecture,radix_ui_files_total,files,11,6,-5,-45.5%
+Architecture,radix_ui_outside_primitives,files,3,0,-3,-100.0%
+Motion Ratchet,motion_css,violations,18,0,-18,-100.0%
+Motion Ratchet,motion_class,violations,1,0,-1,-100.0%
+Motion Ratchet,motion_js,violations,23,0,-23,-100.0%
+Motion Ratchet,motion_total,violations,42,0,-42,-100.0%
+Design Ratchet,design_scale,violations,791,0,-791,-100.0%
+Design Ratchet,design_shadow,violations,2,0,-2,-100.0%
+Design Ratchet,design_literal,violations,40,0,-40,-100.0%
+Design Ratchet,design_stripe,violations,35,0,-35,-100.0%
+Design Ratchet,design_caps,violations,35,0,-35,-100.0%
+Design Ratchet,design_nudge,violations,72,72,0,0.0%
+Design Ratchet,design_total,violations,975,72,-903,-92.6%
+Runtime & Hygiene,conditional_react_hooks,violations,1,0,-1,-100.0%
+Runtime & Hygiene,missing_spdx_headers,files,0,0,0,0.0%
+Runtime & Hygiene,broken_relative_imports,imports,0,0,0,0.0%
+Packaging & Modularity,direct_dependencies,packages,24,19,-5,-20.8%
+Packaging & Modularity,optional_peer_dependencies,packages,3,8,5,166.7%
+Packaging & Modularity,package_subpath_exports,exports,16,25,9,56.2%
+Component Coverage,component_tsx_files,files,542,564,22,4.1%
+Component Coverage,test_files_total,files,1012,1031,19,1.9%

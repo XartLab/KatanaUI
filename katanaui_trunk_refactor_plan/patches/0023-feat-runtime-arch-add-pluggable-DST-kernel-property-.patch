@@ -1,0 +1,1520 @@
+From 52a99d4a2fc2e4ee84e372d50303c6c3cfdde69e Mon Sep 17 00:00:00 2001
+From: KatanaUI Refactor Bot <refactor@xartlab.local>
+Date: Mon, 28 Dec 2026 09:52:41 +0000
+Subject: [PATCH] feat(runtime,arch): add pluggable DST kernel, property
+ ledger, and determinism ratchet
+
+- Add 5-port SimulationRuntime contract (Clock, Scheduler, Random, Viewport, Feed)
+  in src/lib/runtime/ with zero-overhead BROWSER_RUNTIME adapter and FoundationDB-style
+  deterministic SimRuntime (Mulberry32 PRNG, discrete-event scheduler, clock skew, F2 drops).
+- Add Antithesis-style Always/Sometimes PropertyLedger and 6-class ARP4761 FaultInjector.
+- Add L0 SimulationRuntimeProvider/useSimulationRuntime (re-exported via @katana-ui/react/extend).
+- Add `determinism` gate to scripts/arch-ratchet.mjs and lock legacy baseline in arch-baseline.json.
+---
+ packages/react/scripts/arch-baseline.json     | 127 +++++-
+ packages/react/scripts/arch-ratchet.d.mts     |   1 +
+ packages/react/scripts/arch-ratchet.mjs       |  17 +-
+ packages/react/scripts/arch-ratchet.test.ts   |  19 +
+ packages/react/src/extend/index.ts            |  37 ++
+ .../react/src/lib/runtime/browser-runtime.ts  | 165 ++++++++
+ packages/react/src/lib/runtime/context.tsx    |  27 ++
+ .../react/src/lib/runtime/fault-injector.ts   | 173 ++++++++
+ packages/react/src/lib/runtime/index.ts       |  47 +++
+ packages/react/src/lib/runtime/ports.ts       |  63 +++
+ .../react/src/lib/runtime/property-ledger.ts  | 186 +++++++++
+ .../react/src/lib/runtime/sim-runtime.test.ts | 113 ++++++
+ packages/react/src/lib/runtime/sim-runtime.ts | 383 ++++++++++++++++++
+ 13 files changed, 1355 insertions(+), 3 deletions(-)
+ create mode 100644 packages/react/src/lib/runtime/browser-runtime.ts
+ create mode 100644 packages/react/src/lib/runtime/context.tsx
+ create mode 100644 packages/react/src/lib/runtime/fault-injector.ts
+ create mode 100644 packages/react/src/lib/runtime/index.ts
+ create mode 100644 packages/react/src/lib/runtime/ports.ts
+ create mode 100644 packages/react/src/lib/runtime/property-ledger.ts
+ create mode 100644 packages/react/src/lib/runtime/sim-runtime.test.ts
+ create mode 100644 packages/react/src/lib/runtime/sim-runtime.ts
+
+diff --git a/packages/react/scripts/arch-baseline.json b/packages/react/scripts/arch-baseline.json
+index f508d8cd..669c0eda 100644
+--- a/packages/react/scripts/arch-baseline.json
++++ b/packages/react/scripts/arch-baseline.json
+@@ -349,5 +349,130 @@
+   "similar": {},
+   "boundary": {},
+   "cycles": {},
+-  "barrel": {}
++  "barrel": {},
++  "determinism": {
++    "src/a2ui/components/katana-decision-queue.tsx": 4,
++    "src/a2ui/components/katana-hypothesis-ledger.tsx": 3,
++    "src/a2ui/components/katana-news-feed.tsx": 1,
++    "src/a2ui/components/katana-system-monitor.tsx": 1,
++    "src/ai/agent-avatar.tsx": 1,
++    "src/ai/ai-artifact.tsx": 1,
++    "src/ai/ai-conversation.tsx": 1,
++    "src/ai/ai-message.tsx": 1,
++    "src/ai/ai-reasoning.tsx": 3,
++    "src/blocks/data-grid/data-grid.tsx": 5,
++    "src/blocks/data-grid/grid-cells.tsx": 1,
++    "src/blocks/data-grid/use-row-drag.ts": 3,
++    "src/blocks/event-timeline/event-timeline.tsx": 1,
++    "src/blocks/funding-rate/funding-rate.tsx": 3,
++    "src/blocks/news-feed/use-news-virtual.ts": 1,
++    "src/blocks/panel-tabs/panel-tabs.tsx": 2,
++    "src/blocks/status-bar/status-bar.tsx": 1,
++    "src/blocks/swap-panel.tsx": 1,
++    "src/blocks/symbol-galaxy/symbol-galaxy.tsx": 6,
++    "src/blocks/symbol-search/symbol-search.tsx": 2,
++    "src/blocks/transmission-chain/transmission-chain.tsx": 1,
++    "src/blocks/whiteboard/whiteboard.tsx": 1,
++    "src/blocks/workspace-tabs/workspace-tabs.tsx": 3,
++    "src/cn/limit-up-timeline.tsx": 1,
++    "src/cn/market-pulse.tsx": 1,
++    "src/katana/arcade-pixel.tsx": 3,
++    "src/katana/copy-button.tsx": 1,
++    "src/katana/copy-toast.tsx": 4,
++    "src/katana/dither-chart.tsx": 2,
++    "src/katana/freshness-badge.tsx": 1,
++    "src/katana/grid-loader.tsx": 1,
++    "src/katana/loading-gate.ts": 2,
++    "src/katana/loading-wait.tsx": 1,
++    "src/katana/mac-terminal.tsx": 2,
++    "src/katana/matrix-orb.tsx": 3,
++    "src/katana/page-preloader.tsx": 3,
++    "src/katana/pinned-list.tsx": 1,
++    "src/katana/power-off-slide.tsx": 1,
++    "src/katana/rolling-text.tsx": 1,
++    "src/katana/squircle.tsx": 1,
++    "src/katana/step-player.tsx": 3,
++    "src/katana/switchboard-card.tsx": 1,
++    "src/katana/toast-stack.tsx": 4,
++    "src/katana/web-search.tsx": 1,
++    "src/lib/chart/chart-kit/chart-legend.tsx": 1,
++    "src/lib/chart/chart-kit/lcd-tooltip.tsx": 1,
++    "src/lib/chart/chart-kit/use-chart-tier.ts": 2,
++    "src/lib/chart/chart-kit/use-element-width.ts": 1,
++    "src/lib/chart/chart-kit/use-held-height.ts": 1,
++    "src/lib/copy-image.ts": 1,
++    "src/lib/delayed-flag.ts": 7,
++    "src/lib/hover-intent.ts": 1,
++    "src/lib/hover-open.ts": 1,
++    "src/lib/live-line.ts": 3,
++    "src/lib/live.ts": 2,
++    "src/lib/motion-driver/clock.ts": 4,
++    "src/lib/overlay-room.ts": 4,
++    "src/lib/proximity-highlight.ts": 2,
++    "src/lib/theme-restyle.ts": 2,
++    "src/lib/use-now.ts": 1,
++    "src/lib/use-saved-views.ts": 2,
++    "src/lib/use-undo-stack.ts": 2,
++    "src/motion/background/aurora-curtain.tsx": 5,
++    "src/motion/background/chart-ground.tsx": 1,
++    "src/motion/background/contour-field.tsx": 1,
++    "src/motion/background/fluid-gradient.tsx": 1,
++    "src/motion/background/gravity-stars.tsx": 7,
++    "src/motion/background/liquid-metal.tsx": 9,
++    "src/motion/background/orb.tsx": 3,
++    "src/motion/background/pixel-flow-field.tsx": 7,
++    "src/motion/effect/border-beam.tsx": 4,
++    "src/motion/effect/cursor-image-trail.tsx": 5,
++    "src/motion/effect/dot-reveal.tsx": 1,
++    "src/motion/effect/drawing-cursor.tsx": 5,
++    "src/motion/effect/image-loading.tsx": 1,
++    "src/motion/effect/magnetic-field.tsx": 4,
++    "src/motion/effect/scroll-cards.tsx": 2,
++    "src/motion/effect/shockwave-ring.tsx": 1,
++    "src/motion/effect/svg-draw-on-scroll.tsx": 1,
++    "src/motion/effect/target-lock.tsx": 1,
++    "src/motion/media/ascii-render.tsx": 2,
++    "src/motion/surface/continuous-corners.tsx": 1,
++    "src/motion/surface/depth-ring.tsx": 1,
++    "src/motion/surface/gooey-popover.tsx": 2,
++    "src/motion/surface/liquid-glass.tsx": 1,
++    "src/motion/surface/message-bubble.tsx": 1,
++    "src/motion/text/gravity-letters.tsx": 6,
++    "src/motion/text/scramble-text.tsx": 4,
++    "src/motion/text/text-swap.tsx": 1,
++    "src/motion/text/typewriter-text.tsx": 3,
++    "src/motion/text/word-build.tsx": 3,
++    "src/motion/transition/card-exit.tsx": 1,
++    "src/motion/transition/drag-ripple.tsx": 1,
++    "src/motion/transition/shader-reveal/engine.ts": 9,
++    "src/motion/transition/slash-wipe.tsx": 1,
++    "src/patterns/color-picker.tsx": 2,
++    "src/patterns/date-parts.tsx": 1,
++    "src/patterns/delete-button.tsx": 1,
++    "src/patterns/expandable-navbar.tsx": 2,
++    "src/patterns/hold-to-confirm.tsx": 2,
++    "src/patterns/inline-edit.tsx": 1,
++    "src/patterns/multi-select.tsx": 1,
++    "src/patterns/omnibox/omnibox.tsx": 4,
++    "src/patterns/password-input.tsx": 1,
++    "src/patterns/refresh-control.tsx": 4,
++    "src/patterns/side-nav.tsx": 1,
++    "src/patterns/template-library.tsx": 1,
++    "src/patterns/time-machine-stack.tsx": 1,
++    "src/patterns/user-menu.tsx": 1,
++    "src/primitives/cascade-controller.ts": 6,
++    "src/primitives/field.tsx": 1,
++    "src/primitives/slider.tsx": 1,
++    "src/primitives/splitter.tsx": 1,
++    "src/primitives/tabs.tsx": 1,
++    "src/quant/distribution-bars.tsx": 1,
++    "src/quant/heat-terrain.tsx": 1,
++    "src/quant/market-heatmap-hooks.ts": 4,
++    "src/quotes/company-profile.tsx": 1,
++    "src/quotes/peer-cards.tsx": 1,
++    "src/quotes/sparkline-ascii.tsx": 1,
++    "src/quotes/sparkline-shared.ts": 4,
++    "src/quotes/symbol-note.tsx": 2,
++    "src/quotes/ticker-tape.tsx": 1
++  }
+ }
+diff --git a/packages/react/scripts/arch-ratchet.d.mts b/packages/react/scripts/arch-ratchet.d.mts
+index 8a5c3545..74add29e 100644
+--- a/packages/react/scripts/arch-ratchet.d.mts
++++ b/packages/react/scripts/arch-ratchet.d.mts
+@@ -4,6 +4,7 @@ export declare function layerOf(rel: string): number
+ export declare function layerViolations(file: string, text: string): number
+ export declare function appBoundaryViolations(file: string, text: string): number
+ export declare function rootBarrelViolations(file: string, text: string): number
++export declare function determinismViolations(file: string, text: string): number
+ export declare function findCycles(edges: Map<string, Set<string>>): Record<string, number>
+ export declare function isAppearanceBool(prop: { name: string; type: string }): boolean
+ export declare function shingles(text: string): Set<string> | null
+diff --git a/packages/react/scripts/arch-ratchet.mjs b/packages/react/scripts/arch-ratchet.mjs
+index 876078e6..11faf2fd 100644
+--- a/packages/react/scripts/arch-ratchet.mjs
++++ b/packages/react/scripts/arch-ratchet.mjs
+@@ -18,7 +18,7 @@ import { fileURLToPath } from 'node:url'
+ 
+ const ROOT = fileURLToPath(new URL('../', import.meta.url))
+ export const BASELINE_PATH = join(ROOT, 'scripts/arch-baseline.json')
+-export const KINDS = ['layer', 'props', 'bool', 'similar', 'boundary', 'cycles', 'barrel']
++export const KINDS = ['layer', 'props', 'bool', 'similar', 'boundary', 'cycles', 'barrel', 'determinism']
+ 
+ export const LAYERS = {
+   lib: 0,
+@@ -146,6 +146,17 @@ export function appBoundaryViolations(_file, text) {
+ 
+ 
+ /** 禁止内部源码反向导入出口大桶 src/index.ts（防止循环与间接耦合扩散；仅 src/index.ts 自身除外）。 */
++
++/** 确定性仿真门禁：禁止非适配层源码直接读取环境时钟/定时器/随机数/ResizeObserver，必须经 lib/runtime 端口注入。 */
++const DETERMINISM_RE =
++  /(?<![.\w$])(?:Date\.now|performance\.now|Math\.random|crypto\.randomUUID|crypto\.getRandomValues)\s*\(|(?<![.\w$])new\s+Date\s*\(\s*\)|(?<![.\w$])(?:(?:window|globalThis)\.)?(?:setTimeout|setInterval|requestAnimationFrame)\s*\(|(?<![.\w$])new\s+ResizeObserver\s*\(/g
++const DETERMINISM_EXEMPT = new Set(['src/lib/runtime/browser-runtime.ts'])
++export function determinismViolations(file, text) {
++  if (DETERMINISM_EXEMPT.has(file)) return 0
++  const stripped = stripComments(text)
++  return [...stripped.matchAll(DETERMINISM_RE)].length
++}
++
+ export function rootBarrelViolations(file, text) {
+   if (file === 'src/index.ts') return 0
+   const stripped = stripComments(text)
+@@ -267,7 +278,7 @@ export const archRatchetNeeded = (changed) =>
+ 
+ /** exports 不传就读已提交的 props.generated.json；fast 传现算的（--fresh-props），免得属性表过期时 props / bool 漏查。 */
+ export function scan({ exports } = {}) {
+-  const out = { layer: {}, props: {}, bool: {}, similar: {}, boundary: {}, cycles: {}, barrel: {} }
++  const out = { layer: {}, props: {}, bool: {}, similar: {}, boundary: {}, cycles: {}, barrel: {}, determinism: {} }
+   const files = walk(join(ROOT, 'src'))
+   const relFiles = files.map(rel)
+   const fileSet = new Set(relFiles)
+@@ -285,6 +296,8 @@ export function scan({ exports } = {}) {
+     if (b) out.boundary[f] = b
+     const rb = rootBarrelViolations(f, text)
+     if (rb) out.barrel[f] = rb
++    const det = determinismViolations(f, text)
++    if (det) out.determinism[f] = det
+     const stripped = stripComments(text)
+     for (const m of stripped.matchAll(/(?:\bfrom\s*|\bimport\s*\(?\s*)['"](\.{1,2}\/[^'"]+)['"]/g)) {
+       const target = resolveInternalEdge(f, m[1], fileSet)
+diff --git a/packages/react/scripts/arch-ratchet.test.ts b/packages/react/scripts/arch-ratchet.test.ts
+index 6af5de7d..83e2fb38 100644
+--- a/packages/react/scripts/arch-ratchet.test.ts
++++ b/packages/react/scripts/arch-ratchet.test.ts
+@@ -5,6 +5,7 @@ import {
+   appBoundaryViolations,
+   archRatchetNeeded,
+   compare,
++  determinismViolations,
+   findCycles,
+   isAppearanceBool,
+   jaccard,
+@@ -179,3 +180,21 @@ describe('零循环依赖与零根桶回流门禁', () => {
+     expect(rootBarrelViolations('src/index.ts', "export * from './primitives/index.ts'")).toBe(0)
+   })
+ })
++
++describe('确定性仿真门禁（FoundationDB 可插拔端口）', () => {
++  it('拦截环境时钟、定时器、随机数与 ResizeObserver；放行 browser-runtime 适配层与纯 epoch 格式化', () => {
++    const ambient = [
++      'const t = Date.now()',
++      'const d = new Date()',
++      'const p = performance.now()',
++      'const r = Math.random()',
++      'setTimeout(() => {}, 10)',
++      'requestAnimationFrame(() => {})',
++      'const ro = new ResizeObserver(() => {})',
++    ].join('\n')
++    expect(determinismViolations('src/blocks/foo.tsx', ambient)).toBe(7)
++    expect(determinismViolations('src/lib/runtime/browser-runtime.ts', ambient)).toBe(0)
++    const pureEpoch = 'export const fmt = (ms: number) => new Date(ms).toISOString()'
++    expect(determinismViolations('src/a2ui/blocks-support.ts', pureEpoch)).toBe(0)
++  })
++})
+diff --git a/packages/react/src/extend/index.ts b/packages/react/src/extend/index.ts
+index 80c46ad1..6dd065ad 100644
+--- a/packages/react/src/extend/index.ts
++++ b/packages/react/src/extend/index.ts
+@@ -53,3 +53,40 @@ export {
+   type SemanticIconMap,
+   type SemanticIconProviderProps,
+ } from './icon-provider.tsx'
++export {
++  ADVERSARIAL_FAULT_PROFILE,
++  BROWSER_RUNTIME,
++  FAULT_TAXONOMY,
++  SimulationRuntimeProvider,
++  ZERO_FAULT_PROFILE,
++  createFaultInjector,
++  createPropertyLedger,
++  createSeededRandom,
++  createSimRuntime,
++  mergeLedgerReports,
++  useSimulationRuntime,
++  type ClockPort,
++  type FaultClassId,
++  type FaultClassMetadata,
++  type FaultInjector,
++  type FaultProfile,
++  type FeedPort,
++  type FrameHandle,
++  type HazardSeverity,
++  type PropertyLedger,
++  type PropertyLedgerOptions,
++  type PropertyLedgerReport,
++  type PropertyStat,
++  type PropertyViolation,
++  type RandomPort,
++  type SchedulerPort,
++  type SimRuntime,
++  type SimRuntimeOptions,
++  type SimTraceEntry,
++  type SimulationRuntime,
++  type SimulationRuntimeProviderProps,
++  type TimerHandle,
++  type ViewportPort,
++  type ViewportSize,
++  type ViewportTarget,
++} from '../lib/runtime/index.ts'
+diff --git a/packages/react/src/lib/runtime/browser-runtime.ts b/packages/react/src/lib/runtime/browser-runtime.ts
+new file mode 100644
+index 00000000..9a247b8e
+--- /dev/null
++++ b/packages/react/src/lib/runtime/browser-runtime.ts
+@@ -0,0 +1,165 @@
++// SPDX-License-Identifier: MIT
++// Production zero-overhead runtime adapter delegating to ambient browser/Node APIs.
++// This file is the sole authorized boundary in @katana-ui/react for ambient wall-clock,
++// timer, rAF, Math.random, and ResizeObserver calls (enforced by scripts/arch-ratchet.mjs).
++import type {
++  ClockPort,
++  FeedPort,
++  FrameHandle,
++  RandomPort,
++  SchedulerPort,
++  SimulationRuntime,
++  TimerHandle,
++  ViewportPort,
++  ViewportSize,
++  ViewportTarget,
++} from './ports.ts'
++
++const browserClock: ClockPort = {
++  now: () => Date.now(),
++  monotonicNow: () => (typeof performance !== 'undefined' ? performance.now() : Date.now()),
++}
++
++const timerHandles = new Map<TimerHandle, ReturnType<typeof setTimeout>>()
++const intervalHandles = new Map<TimerHandle, ReturnType<typeof setInterval>>()
++const frameHandles = new Map<FrameHandle, number | ReturnType<typeof setTimeout>>()
++let nextBrowserHandle = 1
++
++const browserScheduler: SchedulerPort = {
++  scheduleTimeout(callback, delayMs) {
++    const id = nextBrowserHandle++
++    const raw = globalThis.setTimeout(() => {
++      timerHandles.delete(id)
++      callback()
++    }, delayMs)
++    timerHandles.set(id, raw)
++    return id
++  },
++  cancelTimeout(handle) {
++    if (handle === undefined) return
++    const raw = timerHandles.get(handle)
++    if (raw !== undefined) {
++      timerHandles.delete(handle)
++      globalThis.clearTimeout(raw)
++    }
++  },
++  scheduleInterval(callback, intervalMs) {
++    const id = nextBrowserHandle++
++    const raw = globalThis.setInterval(callback, intervalMs)
++    intervalHandles.set(id, raw)
++    return id
++  },
++  cancelInterval(handle) {
++    if (handle === undefined) return
++    const raw = intervalHandles.get(handle)
++    if (raw !== undefined) {
++      intervalHandles.delete(handle)
++      globalThis.clearInterval(raw)
++    }
++  },
++  requestFrame(callback) {
++    const id = nextBrowserHandle++
++    if (typeof globalThis.requestAnimationFrame === 'function') {
++      const raw = globalThis.requestAnimationFrame((ts) => {
++        frameHandles.delete(id)
++        callback(ts)
++      })
++      frameHandles.set(id, raw)
++    } else {
++      const raw = globalThis.setTimeout(() => {
++        frameHandles.delete(id)
++        callback(browserClock.monotonicNow())
++      }, 16)
++      frameHandles.set(id, raw)
++    }
++    return id
++  },
++  cancelFrame(handle) {
++    if (handle === undefined) return
++    const raw = frameHandles.get(handle)
++    if (raw === undefined) return
++    frameHandles.delete(handle)
++    if (typeof raw === 'number' && typeof globalThis.cancelAnimationFrame === 'function') {
++      globalThis.cancelAnimationFrame(raw)
++    } else {
++      globalThis.clearTimeout(raw as ReturnType<typeof setTimeout>)
++    }
++  },
++}
++
++let browserIdSeq = 0
++
++const browserRandom: RandomPort = {
++  nextFloat: () => Math.random(),
++  nextInt(min, max) {
++    const lo = Math.ceil(Math.min(min, max))
++    const hi = Math.floor(Math.max(min, max))
++    return lo + Math.floor(Math.random() * (hi - lo + 1))
++  },
++  nextId(prefix = 'id') {
++    browserIdSeq += 1
++    const suffix = Math.floor(Math.random() * 0x1_0000_0000)
++      .toString(16)
++      .padStart(8, '0')
++    return `${prefix}_${browserIdSeq}_${suffix}`
++  },
++}
++
++function isDomElement(target: ViewportTarget): target is Element {
++  return typeof Element !== 'undefined' && target instanceof Element
++}
++
++const browserViewport: ViewportPort = {
++  observe(target, onResize) {
++    if (!isDomElement(target) || typeof ResizeObserver === 'undefined') {
++      return () => {}
++    }
++    const observer = new ResizeObserver((entries) => {
++      const entry = entries[0]
++      if (!entry) return
++      const { width, height } = entry.contentRect
++      onResize({ width, height })
++    })
++    observer.observe(target)
++    return () => observer.disconnect()
++  },
++  measure(target): ViewportSize | null {
++    if (!isDomElement(target)) return null
++    const rect = target.getBoundingClientRect()
++    return { width: rect.width, height: rect.height }
++  },
++}
++
++function createInMemoryFeed(): FeedPort {
++  const listeners = new Map<string, Set<(payload: unknown) => void>>()
++  return {
++    subscribe<T>(channel: string, onMessage: (payload: T) => void) {
++      let set = listeners.get(channel)
++      if (!set) {
++        set = new Set()
++        listeners.set(channel, set)
++      }
++      const wrapped = onMessage as (payload: unknown) => void
++      set.add(wrapped)
++      return () => {
++        set?.delete(wrapped)
++        if (set && set.size === 0) listeners.delete(channel)
++      }
++    },
++    publish<T>(channel: string, payload: T) {
++      const set = listeners.get(channel)
++      if (!set) return
++      for (const fn of [...set]) fn(payload)
++    },
++  }
++}
++
++/** Singleton zero-overhead production runtime backed by standard browser/Node APIs. */
++export const BROWSER_RUNTIME: SimulationRuntime = Object.freeze({
++  mode: 'browser',
++  clock: browserClock,
++  scheduler: browserScheduler,
++  random: browserRandom,
++  viewport: browserViewport,
++  feed: createInMemoryFeed(),
++})
+diff --git a/packages/react/src/lib/runtime/context.tsx b/packages/react/src/lib/runtime/context.tsx
+new file mode 100644
+index 00000000..bde12f82
+--- /dev/null
++++ b/packages/react/src/lib/runtime/context.tsx
+@@ -0,0 +1,27 @@
++// SPDX-License-Identifier: MIT
++// L0 React context bridge for pluggable deterministic runtime injection.
++// Defaults to BROWSER_RUNTIME when no provider is mounted (100% backwards-compatible, SSR-safe).
++import { createContext, useContext, type ReactNode } from 'react'
++import { BROWSER_RUNTIME } from './browser-runtime.ts'
++import type { SimulationRuntime } from './ports.ts'
++
++const SimulationRuntimeContext = createContext<SimulationRuntime>(BROWSER_RUNTIME)
++
++export type SimulationRuntimeProviderProps = {
++  /** Custom runtime implementation (e.g. createSimRuntime() in DST, or BROWSER_RUNTIME in production). */
++  runtime: SimulationRuntime
++  children: ReactNode
++}
++
++/**
++ * Provides an explicit deterministic or production SimulationRuntime to descendant KatanaUI components.
++ * Zero-prop overhead for existing apps: omitting this provider uses the singleton BROWSER_RUNTIME.
++ */
++export function SimulationRuntimeProvider({ runtime, children }: SimulationRuntimeProviderProps) {
++  return <SimulationRuntimeContext.Provider value={runtime}>{children}</SimulationRuntimeContext.Provider>
++}
++
++/** Read the active SimulationRuntime (defaults to BROWSER_RUNTIME when unmounted in tests/SSR). */
++export function useSimulationRuntime(): SimulationRuntime {
++  return useContext(SimulationRuntimeContext)
++}
+diff --git a/packages/react/src/lib/runtime/fault-injector.ts b/packages/react/src/lib/runtime/fault-injector.ts
+new file mode 100644
+index 00000000..911225da
+--- /dev/null
++++ b/packages/react/src/lib/runtime/fault-injector.ts
+@@ -0,0 +1,173 @@
++// SPDX-License-Identifier: MIT
++// Six-class adversarial fault injector mapped to ARP4761 / Wall Street trading hazard classes.
++// Driven solely by SimRuntime's deterministic PRNG so every injected fault sequence is 100% replayable.
++import type { ViewportSize, ViewportTarget } from './ports.ts'
++import type { SimRuntime } from './sim-runtime.ts'
++
++export type FaultClassId =
++  | 'F1_CLOCK_ANOMALY'
++  | 'F2_FRAME_STARVATION'
++  | 'F3_VIEWPORT_COLLAPSE'
++  | 'F4_FEED_DISORDER'
++  | 'F5_NUMERIC_POISON'
++  | 'F6_REENTRANCY_BURST'
++
++/** ARP4761 / DO-178C hazard severity classification. */
++export type HazardSeverity = 'CAT' | 'HAZ' | 'MAJ' | 'MIN'
++
++export type FaultClassMetadata = {
++  readonly id: FaultClassId
++  readonly severity: HazardSeverity
++  readonly description: string
++}
++
++export const FAULT_TAXONOMY: Readonly<Record<FaultClassId, FaultClassMetadata>> = Object.freeze({
++  F1_CLOCK_ANOMALY: {
++    id: 'F1_CLOCK_ANOMALY',
++    severity: 'MAJ',
++    description: 'Backward NTP jump, forward leap, or stale wall-clock timestamp drift.',
++  },
++  F2_FRAME_STARVATION: {
++    id: 'F2_FRAME_STARVATION',
++    severity: 'MAJ',
++    description: 'Dropped animation frames or burst timer wakeups under main-thread saturation.',
++  },
++  F3_VIEWPORT_COLLAPSE: {
++    id: 'F3_VIEWPORT_COLLAPSE',
++    severity: 'MAJ',
++    description: 'Zero-width/zero-height collapse, negative/NaN dimensions, or rapid resize thrashing.',
++  },
++  F4_FEED_DISORDER: {
++    id: 'F4_FEED_DISORDER',
++    severity: 'HAZ',
++    description: 'Dropped, duplicated, delayed, or out-of-order market/A2UI stream frames.',
++  },
++  F5_NUMERIC_POISON: {
++    id: 'F5_NUMERIC_POISON',
++    severity: 'CAT',
++    description: 'NaN, +/-Infinity, negative price/size, inverted OHLC bounds, or zero tick size.',
++  },
++  F6_REENTRANCY_BURST: {
++    id: 'F6_REENTRANCY_BURST',
++    severity: 'CAT',
++    description: 'Duplicate order submit clicks during in-flight lock or mid-flight state mutation.',
++  },
++})
++
++export type FaultProfile = {
++  /** Probability [0, 1] of triggering each fault class when invoked. */
++  readonly clockAnomalyProb: number
++  readonly frameStarvationProb: number
++  readonly viewportCollapseProb: number
++  readonly feedDropProb: number
++  readonly feedDuplicateProb: number
++  readonly feedReorderProb: number
++  readonly numericPoisonProb: number
++  readonly reentrancyBurstProb: number
++}
++
++export const ZERO_FAULT_PROFILE: Readonly<FaultProfile> = Object.freeze({
++  clockAnomalyProb: 0,
++  frameStarvationProb: 0,
++  viewportCollapseProb: 0,
++  feedDropProb: 0,
++  feedDuplicateProb: 0,
++  feedReorderProb: 0,
++  numericPoisonProb: 0,
++  reentrancyBurstProb: 0,
++})
++
++export const ADVERSARIAL_FAULT_PROFILE: Readonly<FaultProfile> = Object.freeze({
++  clockAnomalyProb: 0.15,
++  frameStarvationProb: 0.15,
++  viewportCollapseProb: 0.2,
++  feedDropProb: 0.1,
++  feedDuplicateProb: 0.15,
++  feedReorderProb: 0.2,
++  numericPoisonProb: 0.15,
++  reentrancyBurstProb: 0.25,
++})
++
++export type FaultInjector = {
++  readonly profile: Readonly<FaultProfile>
++  /** Optionally inject a backward/forward wall-clock jump (F1). Returns applied delta ms. */
++  maybeSkewClock(): number
++  /** Optionally drop 1..4 upcoming animation frames (F2). Returns dropped frame count. */
++  maybeStarveFrames(): number
++  /** Optionally emit a degenerate viewport size (F3). Returns injected size or null. */
++  maybeCorruptViewport(target: ViewportTarget, nominal: ViewportSize): ViewportSize | null
++  /** Perturb an ordered stream of events with drop/duplicate/reorder faults (F4). */
++  perturbStream<T>(items: readonly T[]): T[]
++  /** Optionally replace a clean numeric value with a poison value (F5). */
++  maybePoisonNumber(clean: number): number
++  /** Decide whether to fire a re-entrancy burst (F6). */
++  shouldBurstReentrancy(): boolean
++}
++
++const POISON_VALUES: readonly number[] = [Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY, -0, -1e9, 0]
++
++export function createFaultInjector(sim: SimRuntime, profile: Partial<FaultProfile> = ADVERSARIAL_FAULT_PROFILE): FaultInjector {
++  const resolved: Readonly<FaultProfile> = Object.freeze({
++    ...ZERO_FAULT_PROFILE,
++    ...profile,
++  })
++  const rng = sim.forkRandom(0xfa017_001)
++
++  return {
++    profile: resolved,
++    maybeSkewClock() {
++      if (rng.nextFloat() >= resolved.clockAnomalyProb) return 0
++      const magnitude = rng.nextInt(500, 120_000)
++      const sign = rng.nextFloat() < 0.65 ? -1 : 1
++      const delta = sign * magnitude
++      sim.skewWallClock(delta)
++      return delta
++    },
++    maybeStarveFrames() {
++      if (rng.nextFloat() >= resolved.frameStarvationProb) return 0
++      const drops = rng.nextInt(1, 4)
++      sim.dropNextFrames(drops)
++      return drops
++    },
++    maybeCorruptViewport(target, nominal) {
++      if (rng.nextFloat() >= resolved.viewportCollapseProb) return null
++      const mode = rng.nextInt(0, 3)
++      const bad: ViewportSize =
++        mode === 0
++          ? { width: 0, height: 0 }
++          : mode === 1
++            ? { width: 0, height: nominal.height }
++            : mode === 2
++              ? { width: Number.NaN, height: Number.NaN }
++              : { width: -120, height: -40 }
++      sim.setViewportSize(target, bad)
++      return bad
++    },
++    perturbStream<T>(items: readonly T[]): T[] {
++      const out: T[] = []
++      for (const item of items) {
++        if (rng.nextFloat() < resolved.feedDropProb) continue
++        out.push(item)
++        if (rng.nextFloat() < resolved.feedDuplicateProb) out.push(item)
++      }
++      if (out.length >= 2) {
++        for (let i = 1; i < out.length; i++) {
++          if (rng.nextFloat() < resolved.feedReorderProb) {
++            const swapWith = rng.nextInt(Math.max(0, i - 3), i - 1)
++            const tmp = out[swapWith]!
++            out[swapWith] = out[i]!
++            out[i] = tmp
++          }
++        }
++      }
++      return out
++    },
++    maybePoisonNumber(clean) {
++      if (rng.nextFloat() >= resolved.numericPoisonProb) return clean
++      return POISON_VALUES[rng.nextInt(0, POISON_VALUES.length - 1)]!
++    },
++    shouldBurstReentrancy() {
++      return rng.nextFloat() < resolved.reentrancyBurstProb
++    },
++  }
++}
+diff --git a/packages/react/src/lib/runtime/index.ts b/packages/react/src/lib/runtime/index.ts
+new file mode 100644
+index 00000000..8791128d
+--- /dev/null
++++ b/packages/react/src/lib/runtime/index.ts
+@@ -0,0 +1,47 @@
++// SPDX-License-Identifier: MIT
++// Public entrypoint for KatanaUI's pluggable deterministic simulation runtime kernel.
++export { BROWSER_RUNTIME } from './browser-runtime.ts'
++export {
++  SimulationRuntimeProvider,
++  useSimulationRuntime,
++  type SimulationRuntimeProviderProps,
++} from './context.tsx'
++export {
++  ADVERSARIAL_FAULT_PROFILE,
++  FAULT_TAXONOMY,
++  ZERO_FAULT_PROFILE,
++  createFaultInjector,
++  type FaultClassId,
++  type FaultClassMetadata,
++  type FaultInjector,
++  type FaultProfile,
++  type HazardSeverity,
++} from './fault-injector.ts'
++export type {
++  ClockPort,
++  FeedPort,
++  FrameHandle,
++  RandomPort,
++  SchedulerPort,
++  SimulationRuntime,
++  TimerHandle,
++  ViewportPort,
++  ViewportSize,
++  ViewportTarget,
++} from './ports.ts'
++export {
++  createPropertyLedger,
++  mergeLedgerReports,
++  type PropertyLedger,
++  type PropertyLedgerOptions,
++  type PropertyLedgerReport,
++  type PropertyStat,
++  type PropertyViolation,
++} from './property-ledger.ts'
++export {
++  createSeededRandom,
++  createSimRuntime,
++  type SimRuntime,
++  type SimRuntimeOptions,
++  type SimTraceEntry,
++} from './sim-runtime.ts'
+diff --git a/packages/react/src/lib/runtime/ports.ts b/packages/react/src/lib/runtime/ports.ts
+new file mode 100644
+index 00000000..4c928979
+--- /dev/null
++++ b/packages/react/src/lib/runtime/ports.ts
+@@ -0,0 +1,63 @@
++// SPDX-License-Identifier: MIT
++// FoundationDB-style pluggable non-determinism ports for KatanaUI.
++// Pure TypeScript contract (zero React, zero DOM globals) enabling sub-millisecond
++// deterministic simulation testing (DST) alongside zero-overhead browser execution.
++
++export type TimerHandle = number
++export type FrameHandle = number
++
++export type ViewportSize = {
++  readonly width: number
++  readonly height: number
++}
++
++/** Opaque target handle for viewport measurement/observation (DOM Element in prod, string/object key in DST). */
++export type ViewportTarget = object | string
++
++export type ClockPort = {
++  /** Wall-clock timestamp in Unix epoch milliseconds (subject to NTP/clock skew in fault injection). */
++  now(): number
++  /** Monotonic high-resolution clock in milliseconds (never moves backward under normal operation). */
++  monotonicNow(): number
++}
++
++export type SchedulerPort = {
++  scheduleTimeout(callback: () => void, delayMs: number): TimerHandle
++  cancelTimeout(handle: TimerHandle | undefined): void
++  scheduleInterval(callback: () => void, intervalMs: number): TimerHandle
++  cancelInterval(handle: TimerHandle | undefined): void
++  requestFrame(callback: (timestampMs: number) => void): FrameHandle
++  cancelFrame(handle: FrameHandle | undefined): void
++}
++
++export type RandomPort = {
++  /** Deterministic pseudo-random float in [0, 1). */
++  nextFloat(): number
++  /** Deterministic pseudo-random integer in [min, max] inclusive. */
++  nextInt(min: number, max: number): number
++  /** Deterministic correlation/order identifier prefixed with `prefix`. */
++  nextId(prefix?: string): string
++}
++
++export type ViewportPort = {
++  /** Subscribe to viewport size updates for a target; returns an idempotent unsubscribe callback. */
++  observe(target: ViewportTarget, onResize: (size: ViewportSize) => void): () => void
++  /** Read the current known size of a target, or null if unavailable. */
++  measure(target: ViewportTarget): ViewportSize | null
++}
++
++export type FeedPort = {
++  /** Subscribe to typed messages on a named channel; returns an idempotent unsubscribe callback. */
++  subscribe<T>(channel: string, onMessage: (payload: T) => void): () => void
++  /** Publish a payload onto a named channel. */
++  publish<T>(channel: string, payload: T): void
++}
++
++export type SimulationRuntime = {
++  readonly mode: 'browser' | 'simulation'
++  readonly clock: ClockPort
++  readonly scheduler: SchedulerPort
++  readonly random: RandomPort
++  readonly viewport: ViewportPort
++  readonly feed: FeedPort
++}
+diff --git a/packages/react/src/lib/runtime/property-ledger.ts b/packages/react/src/lib/runtime/property-ledger.ts
+new file mode 100644
+index 00000000..6a1aaea1
+--- /dev/null
++++ b/packages/react/src/lib/runtime/property-ledger.ts
+@@ -0,0 +1,186 @@
++// SPDX-License-Identifier: MIT
++// Antithesis-style Always / Sometimes / Reachable property ledger for deterministic simulation.
++// Distinguishes safety invariants (Always: zero violations tolerated) from situation-coverage
++// liveness checks (Sometimes: must be reached >= 1 time across a simulation campaign to guard
++// against vacuous passing suites).
++
++export type PropertyViolation = {
++  readonly id: string
++  readonly step: number
++  readonly seed?: number
++  readonly detail?: string
++}
++
++export type PropertyStat = {
++  readonly id: string
++  readonly kind: 'always' | 'sometimes' | 'reachable'
++  readonly evaluations: number
++  readonly hits: number
++  readonly violations: number
++}
++
++export type PropertyLedgerReport = {
++  readonly ok: boolean
++  readonly alwaysViolations: readonly PropertyViolation[]
++  readonly unmetSometimes: readonly string[]
++  readonly stats: readonly PropertyStat[]
++  readonly sometimesCoveragePct: number
++}
++
++export type PropertyLedgerOptions = {
++  readonly seed?: number
++  /** If true, `always()` throws immediately on the first violation for fast fast-check shrinking. */
++  readonly failFast?: boolean
++}
++
++export type PropertyLedger = {
++  /** Advance logical step counter for violation diagnostics. */
++  setStep(step: number): void
++  /** Safety invariant: must hold on every evaluation. Returns `predicate`. */
++  always(id: string, predicate: boolean, detail?: string): boolean
++  /** Situation coverage assertion: must be true at least once during the campaign. Returns `condition`. */
++  sometimes(id: string, condition: boolean, detail?: string): boolean
++  /** Informational transition/state reachability counter. */
++  reachable(id: string, condition: boolean): boolean
++  /** Compile full structured report across all registered assertions. */
++  report(): PropertyLedgerReport
++  /** Throw a descriptive error if any Always invariant failed or any Sometimes assertion was never met. */
++  assertPassed(options?: { requireSometimes?: boolean }): PropertyLedgerReport
++}
++
++type MutableStat = {
++  readonly id: string
++  readonly kind: 'always' | 'sometimes' | 'reachable'
++  evaluations: number
++  hits: number
++  violations: number
++}
++
++export function createPropertyLedger(options: PropertyLedgerOptions = {}): PropertyLedger {
++  const stats = new Map<string, MutableStat>()
++  const violations: PropertyViolation[] = []
++  let currentStep = 0
++
++  const ensureStat = (id: string, kind: MutableStat['kind']): MutableStat => {
++    const key = `${kind}:${id}`
++    let entry = stats.get(key)
++    if (!entry) {
++      entry = { id, kind, evaluations: 0, hits: 0, violations: 0 }
++      stats.set(key, entry)
++    }
++    return entry
++  }
++
++  const report = (): PropertyLedgerReport => {
++    const list: PropertyStat[] = [...stats.values()].map((s) => ({
++      id: s.id,
++      kind: s.kind,
++      evaluations: s.evaluations,
++      hits: s.hits,
++      violations: s.violations,
++    }))
++    const sometimesList = list.filter((s) => s.kind === 'sometimes')
++    const unmetSometimes = sometimesList.filter((s) => s.hits === 0).map((s) => s.id)
++    const sometimesCoveragePct =
++      sometimesList.length === 0
++        ? 100
++        : Math.round(((sometimesList.length - unmetSometimes.length) / sometimesList.length) * 10000) / 100
++    return {
++      ok: violations.length === 0 && unmetSometimes.length === 0,
++      alwaysViolations: [...violations],
++      unmetSometimes,
++      stats: list,
++      sometimesCoveragePct,
++    }
++  }
++
++  return {
++    setStep(step) {
++      currentStep = step
++    },
++    always(id, predicate, detail) {
++      const stat = ensureStat(id, 'always')
++      stat.evaluations += 1
++      if (predicate) {
++        stat.hits += 1
++        return true
++      }
++      stat.violations += 1
++      const v: PropertyViolation = {
++        id,
++        step: currentStep,
++        ...(options.seed !== undefined ? { seed: options.seed } : {}),
++        ...(detail !== undefined ? { detail } : {}),
++      }
++      violations.push(v)
++      if (options.failFast) {
++        const seedTag = options.seed !== undefined ? ` seed=${options.seed}` : ''
++        throw new Error(`Always invariant violated [${id}] at step=${currentStep}${seedTag}${detail ? `: ${detail}` : ''}`)
++      }
++      return false
++    },
++    sometimes(id, condition) {
++      const stat = ensureStat(id, 'sometimes')
++      stat.evaluations += 1
++      if (condition) stat.hits += 1
++      return condition
++    },
++    reachable(id, condition) {
++      const stat = ensureStat(id, 'reachable')
++      stat.evaluations += 1
++      if (condition) stat.hits += 1
++      return condition
++    },
++    report,
++    assertPassed(assertOptions) {
++      const requireSometimes = assertOptions?.requireSometimes ?? true
++      const rep = report()
++      if (rep.alwaysViolations.length > 0) {
++        const first = rep.alwaysViolations[0]!
++        throw new Error(
++          `DST Always violation (${rep.alwaysViolations.length} total) — first: [${first.id}] step=${first.step}` +
++            (first.seed !== undefined ? ` seed=${first.seed}` : '') +
++            (first.detail ? ` (${first.detail})` : ''),
++        )
++      }
++      if (requireSometimes && rep.unmetSometimes.length > 0) {
++        throw new Error(`DST Sometimes coverage unmet (${rep.unmetSometimes.length}): ${rep.unmetSometimes.join(', ')}`)
++      }
++      return rep
++    },
++  }
++}
++
++/** Merge multiple per-seed ledger reports into a single campaign summary. */
++export function mergeLedgerReports(reports: readonly PropertyLedgerReport[]): PropertyLedgerReport {
++  const merged = new Map<string, MutableStat>()
++  const violations: PropertyViolation[] = []
++  for (const rep of reports) {
++    violations.push(...rep.alwaysViolations)
++    for (const s of rep.stats) {
++      const key = `${s.kind}:${s.id}`
++      const cur = merged.get(key)
++      if (!cur) {
++        merged.set(key, { ...s })
++      } else {
++        cur.evaluations += s.evaluations
++        cur.hits += s.hits
++        cur.violations += s.violations
++      }
++    }
++  }
++  const list: PropertyStat[] = [...merged.values()].map((s) => ({ ...s }))
++  const sometimesList = list.filter((s) => s.kind === 'sometimes')
++  const unmetSometimes = sometimesList.filter((s) => s.hits === 0).map((s) => s.id)
++  const sometimesCoveragePct =
++    sometimesList.length === 0
++      ? 100
++      : Math.round(((sometimesList.length - unmetSometimes.length) / sometimesList.length) * 10000) / 100
++  return {
++    ok: violations.length === 0 && unmetSometimes.length === 0,
++    alwaysViolations: violations,
++    unmetSometimes,
++    stats: list,
++    sometimesCoveragePct,
++  }
++}
+diff --git a/packages/react/src/lib/runtime/sim-runtime.test.ts b/packages/react/src/lib/runtime/sim-runtime.test.ts
+new file mode 100644
+index 00000000..44f6ebf3
+--- /dev/null
++++ b/packages/react/src/lib/runtime/sim-runtime.test.ts
+@@ -0,0 +1,113 @@
++// SPDX-License-Identifier: MIT
++import { describe, expect, it } from 'vite-plus/test'
++import {
++  ADVERSARIAL_FAULT_PROFILE,
++  createFaultInjector,
++  createPropertyLedger,
++  createSimRuntime,
++  mergeLedgerReports,
++} from './index.ts'
++
++function runScenario(seed: number): { log: string[]; digest: string } {
++  const sim = createSimRuntime({ seed, initialEpochMs: 1_767_225_600_000, frameIntervalMs: 16 })
++  const faults = createFaultInjector(sim, ADVERSARIAL_FAULT_PROFILE)
++  const log: string[] = []
++
++  const unsubFeed = sim.feed.subscribe<number>('ticks', (v) => {
++    log.push(`feed:${v}@${sim.clock.monotonicNow()}`)
++  })
++  const unsubView = sim.viewport.observe('main', (sz) => {
++    log.push(`vp:${sz.width}x${sz.height}@${sim.clock.monotonicNow()}`)
++  })
++
++  sim.scheduler.scheduleTimeout(() => log.push(`t1:${sim.random.nextId('ord')}`), 25)
++  const iv = sim.scheduler.scheduleInterval(() => log.push(`iv:${sim.clock.now()}`), 30)
++  sim.scheduler.requestFrame((ts) => log.push(`raf:${ts}`))
++
++  faults.maybeSkewClock()
++  faults.maybeStarveFrames()
++  faults.maybeCorruptViewport('main', { width: 800, height: 600 })
++
++  const perturbed = faults.perturbStream([1, 2, 3, 4, 5])
++  for (const x of perturbed) sim.feed.publish('ticks', faults.maybePoisonNumber(x))
++
++  sim.advanceBy(100)
++  sim.scheduler.cancelInterval(iv)
++  unsubFeed()
++  unsubView()
++  return { log, digest: sim.digest() }
++}
++
++describe('Pluggable SimulationRuntime', () => {
++  it('replays complex faulted histories bit-for-bit from a single seed', () => {
++    for (const seed of [1, 42, 1337, 0xdeadbeef]) {
++      const a = runScenario(seed)
++      const b = runScenario(seed)
++      expect(a.digest).toBe(b.digest)
++      expect(a.log).toEqual(b.log)
++    }
++    expect(runScenario(42).digest).not.toBe(runScenario(43).digest)
++  })
++
++  it('fires ties deterministically in insertion order and supports clock skew isolation', () => {
++    const sim = createSimRuntime({ seed: 7, initialEpochMs: 1_000_000 })
++    const order: string[] = []
++    sim.scheduler.scheduleTimeout(() => order.push('first'), 10)
++    sim.scheduler.scheduleTimeout(() => order.push('second'), 10)
++    sim.skewWallClock(-50_000)
++    expect(sim.clock.now()).toBe(950_000)
++    expect(sim.clock.monotonicNow()).toBe(0)
++    sim.advanceBy(10)
++    expect(order).toEqual(['first', 'second'])
++    expect(sim.clock.monotonicNow()).toBe(10)
++    expect(sim.clock.now()).toBe(950_010)
++  })
++
++  it('drops animation frames deterministically under F2 frame starvation', () => {
++    const sim = createSimRuntime({ seed: 9, frameIntervalMs: 16 })
++    const frames: number[] = []
++    sim.dropNextFrames(2)
++    sim.scheduler.requestFrame((ts) => frames.push(ts))
++    sim.flushFrame()
++    sim.scheduler.requestFrame((ts) => frames.push(ts))
++    sim.flushFrame()
++    sim.scheduler.requestFrame((ts) => frames.push(ts))
++    sim.flushFrame()
++    expect(frames).toEqual([48])
++  })
++})
++
++describe('Always / Sometimes PropertyLedger', () => {
++  it('passes when Always has 0 violations and all Sometimes situations are reached', () => {
++    const ledger = createPropertyLedger({ seed: 101 })
++    ledger.always('finite', true)
++    ledger.sometimes('edge_hit', false)
++    ledger.sometimes('edge_hit', true)
++    const rep = ledger.assertPassed()
++    expect(rep.ok).toBe(true)
++    expect(rep.sometimesCoveragePct).toBe(100)
++  })
++
++  it('fails vacuous campaigns when a Sometimes situation is never reached', () => {
++    const ledger = createPropertyLedger({ seed: 102 })
++    ledger.always('finite', true)
++    ledger.sometimes('rare_race', false)
++    expect(() => ledger.assertPassed()).toThrow(/Sometimes coverage unmet/)
++  })
++
++  it('merges multi-seed reports cleanly', () => {
++    const a = createPropertyLedger({ seed: 1 })
++    a.always('inv', true)
++    a.sometimes('s1', true)
++    a.sometimes('s2', false)
++
++    const b = createPropertyLedger({ seed: 2 })
++    b.always('inv', true)
++    b.sometimes('s1', false)
++    b.sometimes('s2', true)
++
++    const merged = mergeLedgerReports([a.report(), b.report()])
++    expect(merged.ok).toBe(true)
++    expect(merged.sometimesCoveragePct).toBe(100)
++  })
++})
+diff --git a/packages/react/src/lib/runtime/sim-runtime.ts b/packages/react/src/lib/runtime/sim-runtime.ts
+new file mode 100644
+index 00000000..f3f6955b
+--- /dev/null
++++ b/packages/react/src/lib/runtime/sim-runtime.ts
+@@ -0,0 +1,383 @@
++// SPDX-License-Identifier: MIT
++// Deterministic virtual runtime for FoundationDB-style single-seed simulation testing.
++// All time, timers, animation frames, PRNG draws, viewport resizes, and feed deliveries
++// are deterministically ordered and replayable bit-for-bit from a 32-bit integer seed.
++import type {
++  ClockPort,
++  FeedPort,
++  FrameHandle,
++  RandomPort,
++  SchedulerPort,
++  SimulationRuntime,
++  TimerHandle,
++  ViewportPort,
++  ViewportSize,
++  ViewportTarget,
++} from './ports.ts'
++
++export type SimRuntimeOptions = {
++  /** 32-bit deterministic PRNG seed (default: 0x9e3779b9). */
++  seed?: number
++  /** Initial wall-clock epoch in ms (default: 2026-01-01T00:00:00.000Z = 1767225600000). */
++  initialEpochMs?: number
++  /** Nominal animation frame period in ms (default: 16). */
++  frameIntervalMs?: number
++  /** Maximum recorded trace events retained for replay diagnostics (default: 2048). */
++  maxTraceEntries?: number
++}
++
++export type SimTraceEntry = {
++  readonly seq: number
++  readonly monotonicMs: number
++  readonly wallMs: number
++  readonly kind: 'timeout' | 'interval' | 'frame' | 'frame_dropped' | 'clock_skew' | 'viewport' | 'feed'
++  readonly detail: string
++}
++
++type ScheduledTask = {
++  readonly id: number
++  readonly kind: 'timeout' | 'interval' | 'frame'
++  readonly seq: number
++  fireAtMs: number
++  readonly intervalMs: number
++  readonly callback: (ts: number) => void
++  cancelled: boolean
++}
++
++export type SimRuntime = SimulationRuntime & {
++  readonly mode: 'simulation'
++  readonly seed: number
++  /** Advance virtual monotonic time by `deltaMs` (>= 0), firing all due tasks in deterministic order. */
++  advanceBy(deltaMs: number): number
++  /** Advance virtual monotonic time to `targetMonotonicMs`, firing due tasks in deterministic order. */
++  advanceTo(targetMonotonicMs: number): number
++  /** Execute the single next due task in the priority queue; returns false if the queue is empty. */
++  stepNext(): boolean
++  /** Advance by one nominal animation frame (`frameIntervalMs`) and flush due tasks. */
++  flushFrame(): number
++  /** Inject an abrupt wall-clock jump (positive or negative ms) without rewinding monotonic scheduling. */
++  skewWallClock(deltaMs: number): void
++  /** Configure how many upcoming animation frames are silently dropped (simulates frame starvation). */
++  dropNextFrames(count: number): void
++  /** Push a deterministic viewport resize notification to all observers of `target`. */
++  setViewportSize(target: ViewportTarget, size: ViewportSize): void
++  /** Number of active (non-cancelled) timers, intervals, and frame callbacks currently queued. */
++  pendingTaskCount(): number
++  /** Snapshot of recorded trace events for counterexample minimization and replay auditing. */
++  getTrace(): readonly SimTraceEntry[]
++  /** Deterministic 32-bit FNV-1a hex digest of runtime clocks, PRNG state, and trace history. */
++  digest(): string
++  /** Create an independent child PRNG seeded deterministically from this runtime and `salt`. */
++  forkRandom(salt: number): RandomPort
++}
++
++const DEFAULT_SEED = 0x9e3779b9
++const DEFAULT_EPOCH_MS = 1_767_225_600_000
++
++/** Mulberry32 deterministic PRNG: fast, stateless-external, exact 32-bit integer arithmetic. */
++export function createSeededRandom(seed: number): RandomPort & { readonly state: number } {
++  let state = seed >>> 0
++  let idSeq = 0
++
++  const nextUint32 = (): number => {
++    state = (state + 0x6d2b79f5) >>> 0
++    let t = Math.imul(state ^ (state >>> 15), 1 | state)
++    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
++    return (t ^ (t >>> 14)) >>> 0
++  }
++
++  return {
++    get state() {
++      return state
++    },
++    nextFloat() {
++      return nextUint32() / 4_294_967_296
++    },
++    nextInt(min, max) {
++      const lo = Math.ceil(Math.min(min, max))
++      const hi = Math.floor(Math.max(min, max))
++      if (hi <= lo) return lo
++      const span = hi - lo + 1
++      return lo + (nextUint32() % span)
++    },
++    nextId(prefix = 'sim') {
++      idSeq += 1
++      const token = nextUint32().toString(16).padStart(8, '0')
++      return `${prefix}_${idSeq}_${token}`
++    },
++  }
++}
++
++function fnv1aUpdate(hash: number, text: string): number {
++  let h = hash >>> 0
++  for (let i = 0; i < text.length; i++) {
++    h ^= text.charCodeAt(i)
++    h = Math.imul(h, 0x01000193) >>> 0
++  }
++  return h
++}
++
++export function createSimRuntime(options: SimRuntimeOptions = {}): SimRuntime {
++  const seed = (options.seed ?? DEFAULT_SEED) >>> 0
++  const initialEpochMs = options.initialEpochMs ?? DEFAULT_EPOCH_MS
++  const frameIntervalMs = Math.max(1, options.frameIntervalMs ?? 16)
++  const maxTraceEntries = Math.max(16, options.maxTraceEntries ?? 2048)
++
++  let monotonicMs = 0
++  let wallOffsetMs = 0
++  let nextHandle = 1
++  let nextSeq = 1
++  let droppedFramesRemaining = 0
++  let traceHash = 0x811c9dc5
++  let traceSeq = 0
++
++  const prng = createSeededRandom(seed)
++  const tasks = new Map<number, ScheduledTask>()
++  const trace: SimTraceEntry[] = []
++
++  const viewportSizes = new Map<ViewportTarget, ViewportSize>()
++  const viewportListeners = new Map<ViewportTarget, Set<(size: ViewportSize) => void>>()
++  const feedListeners = new Map<string, Set<(payload: unknown) => void>>()
++
++  const wallNow = (): number => initialEpochMs + monotonicMs + wallOffsetMs
++
++  const recordTrace = (kind: SimTraceEntry['kind'], detail: string): void => {
++    traceSeq += 1
++    const entry: SimTraceEntry = {
++      seq: traceSeq,
++      monotonicMs,
++      wallMs: wallNow(),
++      kind,
++      detail,
++    }
++    traceHash = fnv1aUpdate(traceHash, `${entry.seq}|${entry.monotonicMs}|${entry.wallMs}|${entry.kind}|${entry.detail};`)
++    if (trace.length >= maxTraceEntries) trace.shift()
++    trace.push(entry)
++  }
++
++  const pickNextTask = (): ScheduledTask | null => {
++    let best: ScheduledTask | null = null
++    for (const task of tasks.values()) {
++      if (task.cancelled) continue
++      if (
++        best === null ||
++        task.fireAtMs < best.fireAtMs ||
++        (task.fireAtMs === best.fireAtMs && task.seq < best.seq)
++      ) {
++        best = task
++      }
++    }
++    return best
++  }
++
++  const executeTask = (task: ScheduledTask): void => {
++    if (task.cancelled) return
++    monotonicMs = Math.max(monotonicMs, task.fireAtMs)
++
++    if (task.kind === 'frame') {
++      tasks.delete(task.id)
++      if (droppedFramesRemaining > 0) {
++        droppedFramesRemaining -= 1
++        recordTrace('frame_dropped', `frame#${task.id}`)
++        return
++      }
++      recordTrace('frame', `frame#${task.id}`)
++      task.callback(monotonicMs)
++      return
++    }
++
++    if (task.kind === 'timeout') {
++      tasks.delete(task.id)
++      recordTrace('timeout', `timer#${task.id}`)
++      task.callback(monotonicMs)
++      return
++    }
++
++    // Repeating interval: reschedule strictly before callback so clearInterval inside callback wins.
++    const nextFire = task.fireAtMs + Math.max(1, task.intervalMs)
++    task.fireAtMs = nextFire
++    recordTrace('interval', `interval#${task.id}`)
++    task.callback(monotonicMs)
++  }
++
++  const clock: ClockPort = {
++    now: () => wallNow(),
++    monotonicNow: () => monotonicMs,
++  }
++
++  const scheduler: SchedulerPort = {
++    scheduleTimeout(callback, delayMs) {
++      const id: TimerHandle = nextHandle++
++      const safeDelay = Number.isFinite(delayMs) ? Math.max(0, delayMs) : 0
++      tasks.set(id, {
++        id,
++        kind: 'timeout',
++        seq: nextSeq++,
++        fireAtMs: monotonicMs + safeDelay,
++        intervalMs: 0,
++        callback: () => callback(),
++        cancelled: false,
++      })
++      return id
++    },
++    cancelTimeout(handle) {
++      if (handle === undefined) return
++      const task = tasks.get(handle)
++      if (task && task.kind === 'timeout') {
++        task.cancelled = true
++        tasks.delete(handle)
++      }
++    },
++    scheduleInterval(callback, intervalMs) {
++      const id: TimerHandle = nextHandle++
++      const safeInterval = Number.isFinite(intervalMs) ? Math.max(1, intervalMs) : 1
++      tasks.set(id, {
++        id,
++        kind: 'interval',
++        seq: nextSeq++,
++        fireAtMs: monotonicMs + safeInterval,
++        intervalMs: safeInterval,
++        callback: () => callback(),
++        cancelled: false,
++      })
++      return id
++    },
++    cancelInterval(handle) {
++      if (handle === undefined) return
++      const task = tasks.get(handle)
++      if (task && task.kind === 'interval') {
++        task.cancelled = true
++        tasks.delete(handle)
++      }
++    },
++    requestFrame(callback) {
++      const id: FrameHandle = nextHandle++
++      tasks.set(id, {
++        id,
++        kind: 'frame',
++        seq: nextSeq++,
++        fireAtMs: monotonicMs + frameIntervalMs,
++        intervalMs: 0,
++        callback,
++        cancelled: false,
++      })
++      return id
++    },
++    cancelFrame(handle) {
++      if (handle === undefined) return
++      const task = tasks.get(handle)
++      if (task && task.kind === 'frame') {
++        task.cancelled = true
++        tasks.delete(handle)
++      }
++    },
++  }
++
++  const viewport: ViewportPort = {
++    observe(target, onResize) {
++      let set = viewportListeners.get(target)
++      if (!set) {
++        set = new Set()
++        viewportListeners.set(target, set)
++      }
++      set.add(onResize)
++      return () => {
++        set?.delete(onResize)
++        if (set && set.size === 0) viewportListeners.delete(target)
++      }
++    },
++    measure(target) {
++      return viewportSizes.get(target) ?? null
++    },
++  }
++
++  const feed: FeedPort = {
++    subscribe<T>(channel: string, onMessage: (payload: T) => void) {
++      let set = feedListeners.get(channel)
++      if (!set) {
++        set = new Set()
++        feedListeners.set(channel, set)
++      }
++      const wrapped = onMessage as (payload: unknown) => void
++      set.add(wrapped)
++      return () => {
++        set?.delete(wrapped)
++        if (set && set.size === 0) feedListeners.delete(channel)
++      }
++    },
++    publish<T>(channel: string, payload: T) {
++      recordTrace('feed', channel)
++      const set = feedListeners.get(channel)
++      if (!set) return
++      for (const fn of [...set]) fn(payload)
++    },
++  }
++
++  const advanceTo = (targetMonotonicMs: number): number => {
++    const bound = Number.isFinite(targetMonotonicMs) ? Math.max(monotonicMs, targetMonotonicMs) : monotonicMs
++    let executed = 0
++    while (true) {
++      const next = pickNextTask()
++      if (!next || next.fireAtMs > bound) break
++      executeTask(next)
++      executed += 1
++    }
++    monotonicMs = bound
++    return executed
++  }
++
++  return {
++    mode: 'simulation',
++    seed,
++    clock,
++    scheduler,
++    random: prng,
++    viewport,
++    feed,
++    advanceBy(deltaMs) {
++      const safe = Number.isFinite(deltaMs) ? Math.max(0, deltaMs) : 0
++      return advanceTo(monotonicMs + safe)
++    },
++    advanceTo,
++    stepNext() {
++      const next = pickNextTask()
++      if (!next) return false
++      executeTask(next)
++      return true
++    },
++    flushFrame() {
++      return advanceTo(monotonicMs + frameIntervalMs)
++    },
++    skewWallClock(deltaMs) {
++      if (!Number.isFinite(deltaMs)) return
++      wallOffsetMs += deltaMs
++      recordTrace('clock_skew', `${deltaMs >= 0 ? '+' : ''}${deltaMs}ms`)
++    },
++    dropNextFrames(count) {
++      droppedFramesRemaining = Math.max(0, Math.floor(count))
++    },
++    setViewportSize(target, size) {
++      viewportSizes.set(target, size)
++      recordTrace('viewport', `${size.width}x${size.height}`)
++      const set = viewportListeners.get(target)
++      if (!set) return
++      for (const cb of [...set]) cb(size)
++    },
++    pendingTaskCount() {
++      let count = 0
++      for (const task of tasks.values()) if (!task.cancelled) count += 1
++      return count
++    },
++    getTrace() {
++      return trace
++    },
++    digest() {
++      const finalHash = fnv1aUpdate(traceHash, `|m=${monotonicMs}|w=${wallNow()}|r=${prng.state}|p=${tasks.size}`)
++      return finalHash.toString(16).padStart(8, '0')
++    },
++    forkRandom(salt) {
++      const mixed = (seed ^ Math.imul((salt >>> 0) + 0x9e3779b9, 0x85ebca6b)) >>> 0
++      return createSeededRandom(mixed)
++    },
++  }
++}
+-- 
+2.39.5
+

@@ -1,0 +1,1266 @@
+From 3c2c070feba93b9882c77fef7bb3f30744b43839 Mon Sep 17 00:00:00 2001
+From: KatanaUI Refactor Bot <refactor@xartlab.local>
+Date: Mon, 28 Dec 2026 09:54:51 +0000
+Subject: [PATCH] refactor(pilots): extract deterministic OrderTicket and
+ DataGrid controllers
+
+- Route lib/delayed-flag.ts through SimulationRuntime clock/scheduler ports (7 -> 0 ambient calls).
+- Extract pure-TS 3-submachine blocks/order-ticket-machine.ts (Draft/Sizing, Exit TP/SL,
+  Submission/Interlock) and harden resolveExitPrice against non-finite/zero-tick poison.
+- Extract pure-TS blocks/data-grid/live-controller.ts (sequence-guarded deltas, stable tie-broken
+  sorting, selection reconciliation, safe viewport column-fit clamping).
+- Migrate all 9 ambient ResizeObserver/rAF/setTimeout calls in DataGrid to useSimulationRuntime()
+  and tighten arch-baseline.json determinism ratchet (268 -> 252).
+---
+ packages/react/scripts/arch-baseline.json     |   4 -
+ .../react/src/blocks/data-grid/data-grid.tsx  |  38 +-
+ .../react/src/blocks/data-grid/grid-cells.tsx |   8 +-
+ .../src/blocks/data-grid/live-controller.ts   | 231 +++++++
+ .../src/blocks/data-grid/use-row-drag.ts      |  20 +-
+ .../react/src/blocks/order-ticket-machine.ts  | 582 ++++++++++++++++++
+ packages/react/src/blocks/order-ticket.tsx    |  31 +-
+ packages/react/src/lib/delayed-flag.ts        |  49 +-
+ 8 files changed, 879 insertions(+), 84 deletions(-)
+ create mode 100644 packages/react/src/blocks/data-grid/live-controller.ts
+ create mode 100644 packages/react/src/blocks/order-ticket-machine.ts
+
+diff --git a/packages/react/scripts/arch-baseline.json b/packages/react/scripts/arch-baseline.json
+index 669c0eda..e4fcae14 100644
+--- a/packages/react/scripts/arch-baseline.json
++++ b/packages/react/scripts/arch-baseline.json
+@@ -360,9 +360,6 @@
+     "src/ai/ai-conversation.tsx": 1,
+     "src/ai/ai-message.tsx": 1,
+     "src/ai/ai-reasoning.tsx": 3,
+-    "src/blocks/data-grid/data-grid.tsx": 5,
+-    "src/blocks/data-grid/grid-cells.tsx": 1,
+-    "src/blocks/data-grid/use-row-drag.ts": 3,
+     "src/blocks/event-timeline/event-timeline.tsx": 1,
+     "src/blocks/funding-rate/funding-rate.tsx": 3,
+     "src/blocks/news-feed/use-news-virtual.ts": 1,
+@@ -401,7 +398,6 @@
+     "src/lib/chart/chart-kit/use-element-width.ts": 1,
+     "src/lib/chart/chart-kit/use-held-height.ts": 1,
+     "src/lib/copy-image.ts": 1,
+-    "src/lib/delayed-flag.ts": 7,
+     "src/lib/hover-intent.ts": 1,
+     "src/lib/hover-open.ts": 1,
+     "src/lib/live-line.ts": 3,
+diff --git a/packages/react/src/blocks/data-grid/data-grid.tsx b/packages/react/src/blocks/data-grid/data-grid.tsx
+index a685259e..5d9b802e 100644
+--- a/packages/react/src/blocks/data-grid/data-grid.tsx
++++ b/packages/react/src/blocks/data-grid/data-grid.tsx
+@@ -33,6 +33,7 @@ import {
+ import { cn } from '../../lib/cn.ts'
+ import { useEmphasis } from '../../layout/emphasis.tsx'
+ import { useEnterMarks, useFlipList } from '../../lib/live.ts'
++import { useSimulationRuntime } from '../../lib/runtime/context.tsx'
+ import { ContextMenu, ContextMenuContent, ContextMenuTrigger } from '../../primitives/context-menu.tsx'
+ import { RowActions } from '../../quotes/row-actions.tsx'
+ import { barExtent, defaultAlign, exportTable, resolveCell, resolveHeat, sortComparator } from './columns.ts'
+@@ -159,6 +160,7 @@ export function DataGrid<Row extends object>({
+   viewLabels,
+   classNames = {},
+ }: DataGridProps<Row>) {
++  const runtime = useSimulationRuntime()
+   const [ownView, setOwnView] = useState<GridView>(defaultView)
+   const view: GridView = renderCards ? (viewProp ?? ownView) : 'table'
+   const setView = (next: GridView) => {
+@@ -714,13 +716,11 @@ export function DataGrid<Row extends object>({
+   // 卡片视图卸载表格。切回来时所有观察器都要绑定到新节点。
+   useLayoutEffect(() => {
+     const node = scroller.current
+-    if (!selectionBar || !node || typeof ResizeObserver === 'undefined') return
++    if (!selectionBar || !node) return
+     const read = () => setScrollWidth(node.clientWidth)
+     read()
+-    const watch = new ResizeObserver(read)
+-    watch.observe(node)
+-    return () => watch.disconnect()
+-  }, [selectionBar, view])
++    return runtime.viewport.observe(node, read)
++  }, [selectionBar, view, runtime])
+   const selectionBox = useRef<HTMLDivElement>(null)
+   const clearSelection = () => setSelection({ ...selection, selected: new Set() })
+   // 键盘换的选择（↑↓、Ctrl+A、Esc、键盘按「清除」）选中栏直接到位，不做交叉淡入淡出（动效技能：键盘触发的不动；同 Collapsible 的 keyboardInstant）。
+@@ -745,30 +745,24 @@ export function DataGrid<Row extends object>({
+     if (!priorityOn || containerWidth !== undefined || !node) return
+     const read = () => setMeasuredWidth(node.clientWidth)
+     read()
+-    const watch = new ResizeObserver(read)
+-    watch.observe(node)
+-    return () => watch.disconnect()
+-  }, [priorityOn, containerWidth, view])
++    return runtime.viewport.observe(node, read)
++  }, [priorityOn, containerWidth, view, runtime])
+   const toggling = hiddenColumns > 0
+   useLayoutEffect(() => {
+     const node = toggleBox.current
+     if (!toggling || !node) return
+     const read = () => setToggleWidth(node.offsetWidth)
+     read()
+-    const watch = new ResizeObserver(read)
+-    watch.observe(node)
+-    return () => watch.disconnect()
+-  }, [toggling, view])
++    return runtime.viewport.observe(node, read)
++  }, [toggling, view, runtime])
+ 
+   const hasRowActions = rowActions !== undefined
+   useEffect(() => {
+     const node = scroller.current
+     if (!node || !hasRowActions) return
+     keepActionsInView(node)
+-    const watch = new ResizeObserver(() => keepActionsInView(node))
+-    watch.observe(node)
+-    return () => watch.disconnect()
+-  }, [hasRowActions, totalWidth, view])
++    return runtime.viewport.observe(node, () => keepActionsInView(node))
++  }, [hasRowActions, totalWidth, view, runtime])
+ 
+   useEffect(() => {
+     if (restoreRow != null && cursor === restoreRow) scroller.current?.parentElement?.focus({ preventScroll: true })
+@@ -782,7 +776,7 @@ export function DataGrid<Row extends object>({
+   // 没有排序钮时滚动区里一个能聚焦的都没有，就报。这时 rowgroup 给 tabIndex=-1（不多一个 Tab 停靠），真被点到聚焦时立刻把焦点还给 grid（activedescendant 与按键都在 grid 上）。
+   useEffect(() => {
+     const node = scroller.current
+-    if (!node || typeof ResizeObserver === 'undefined') return
++    if (!node) return
+     const grid = gridBody.current
+     const giveBack = (event: FocusEvent) => {
+       if (interactive && event.target === event.currentTarget) grid?.focus({ preventScroll: true })
+@@ -800,11 +794,11 @@ export function DataGrid<Row extends object>({
+       if (scrolls) stop.tabIndex = interactive ? -1 : 0
+       else stop.removeAttribute('tabindex')
+     }
+-    const observer = new ResizeObserver(sync)
+-    observer.observe(node)
+-    if (node.firstElementChild) observer.observe(node.firstElementChild)
++    const unsubNode = runtime.viewport.observe(node, sync)
++    const unsubChild = node.firstElementChild ? runtime.viewport.observe(node.firstElementChild, sync) : undefined
+     return () => {
+-      observer.disconnect()
++      unsubNode()
++      unsubChild?.()
+       stop?.removeEventListener('focus', giveBack)
+     }
+     // view：卡片视图卸掉整张表，切回来是新的滚动区与 rowgroup，要重新装（审查 #444 #447）。
+diff --git a/packages/react/src/blocks/data-grid/grid-cells.tsx b/packages/react/src/blocks/data-grid/grid-cells.tsx
+index fd870f60..e09b9e68 100644
+--- a/packages/react/src/blocks/data-grid/grid-cells.tsx
++++ b/packages/react/src/blocks/data-grid/grid-cells.tsx
+@@ -6,6 +6,7 @@
+ import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+ import { cn } from '../../lib/cn.ts'
+ import { useValueFlash } from '../../lib/live.ts'
++import { useSimulationRuntime } from '../../lib/runtime/context.tsx'
+ import { AuctionStepSpark } from '../../cn/auction-step.tsx'
+ import { BoardMark } from '../../cn/board-mark.tsx'
+ import { LimitStatus } from '../../cn/limit-status.tsx'
+@@ -216,6 +217,7 @@ const PILL_GAP = 4
+  * 先按 maxPills 截（服务端渲染与首帧就是这个数），挂载后量每枚的宽，按格子宽度再往下收；格子变宽变窄时重算。
+  */
+ function PillCell({ pills, max }: { pills: NonNullable<ResolvedCell['pills']>; max?: number }) {
++  const runtime = useSimulationRuntime()
+   const box = useRef<HTMLSpanElement | null>(null)
+   const cap = Math.min(pills.length, max ?? pills.length)
+   const [fit, setFit] = useState(cap)
+@@ -246,10 +248,8 @@ function PillCell({ pills, max }: { pills: NonNullable<ResolvedCell['pills']>; m
+       setFit(room > 0 ? count : cap)
+     }
+     measure()
+-    const observer = new ResizeObserver(measure)
+-    observer.observe(el)
+-    return () => observer.disconnect()
+-  }, [key, cap])
++    return runtime.viewport.observe(el, measure)
++  }, [key, cap, runtime])
+   const shown = Math.min(fit, cap)
+   const rest = pills.length - shown
+   return (
+diff --git a/packages/react/src/blocks/data-grid/live-controller.ts b/packages/react/src/blocks/data-grid/live-controller.ts
+new file mode 100644
+index 00000000..6e7978f0
+--- /dev/null
++++ b/packages/react/src/blocks/data-grid/live-controller.ts
+@@ -0,0 +1,231 @@
++// SPDX-License-Identifier: MIT
++// Pure TypeScript deterministic live-market DataGrid controller (zero React/DOM imports).
++// Manages sequence-guarded live tick merges, deterministic stable sorting with tie-breaking,
++// selection reconciliation across live row mutations, and safe viewport/column-width clamping.
++import type { ViewportSize } from '../../lib/runtime/ports.ts'
++import { compareDecimal, type SortSpec } from './model.ts'
++
++export type LiveGridRow = {
++  readonly id: string
++  readonly seq: number
++  readonly fields: Readonly<Record<string, number | string | null>>
++}
++
++export type LiveGridDelta =
++  | { readonly kind: 'upsert'; readonly row: LiveGridRow }
++  | { readonly kind: 'remove'; readonly id: string; readonly seq: number }
++
++export type LiveGridColumnDef = {
++  readonly id: string
++  readonly minWidth: number
++  readonly preferredWidth: number
++  readonly maxWidth?: number
++  readonly priority?: number
++}
++
++export type DataGridLiveState = {
++  readonly rowsById: ReadonlyMap<string, LiveGridRow>
++  readonly tombstones: ReadonlyMap<string, number>
++  readonly orderedIds: readonly string[]
++  readonly sort: SortSpec | null
++  readonly selectedIds: ReadonlySet<string>
++  readonly viewportWidth: number
++  readonly columnWidths: Readonly<Record<string, number>>
++  readonly visibleColumnIds: readonly string[]
++  readonly appliedDeltas: number
++  readonly staleDeltasDropped: number
++  readonly poisonedValuesSanitized: number
++  readonly viewportFallbacks: number
++}
++
++const DEFAULT_FALLBACK_WIDTH = 320
++const MIN_COLUMN_WIDTH = 32
++
++function sanitizeFieldMap(
++  fields: Readonly<Record<string, number | string | null>>,
++): { clean: Record<string, number | string | null>; poisoned: number } {
++  const clean: Record<string, number | string | null> = {}
++  let poisoned = 0
++  for (const [k, v] of Object.entries(fields)) {
++    if (typeof v === 'number' && !Number.isFinite(v)) {
++      clean[k] = null
++      poisoned += 1
++    } else {
++      clean[k] = v
++    }
++  }
++  return { clean, poisoned }
++}
++
++/** Safe viewport width resolver: clamps <= 0 or NaN/Infinity to deterministic fallback. */
++export function resolveSafeViewportWidth(size: ViewportSize | null, lastValidWidth: number): { width: number; fellBack: boolean } {
++  if (size && Number.isFinite(size.width) && size.width > 0) {
++    return { width: size.width, fellBack: false }
++  }
++  const fallback = Number.isFinite(lastValidWidth) && lastValidWidth > 0 ? lastValidWidth : DEFAULT_FALLBACK_WIDTH
++  return { width: fallback, fellBack: true }
++}
++
++/** Deterministically compute finite positive column widths and visible columns for a target viewport. */
++export function computeDeterministicColumnLayout(
++  columns: readonly LiveGridColumnDef[],
++  viewportWidth: number,
++): { columnWidths: Record<string, number>; visibleColumnIds: string[] } {
++  const safeWidth = Number.isFinite(viewportWidth) && viewportWidth > 0 ? viewportWidth : DEFAULT_FALLBACK_WIDTH
++  const widths: Record<string, number> = {}
++  for (const col of columns) {
++    const minW = Number.isFinite(col.minWidth) && col.minWidth > 0 ? Math.max(MIN_COLUMN_WIDTH, col.minWidth) : MIN_COLUMN_WIDTH
++    const prefW = Number.isFinite(col.preferredWidth) && col.preferredWidth > 0 ? col.preferredWidth : minW
++    const maxW = col.maxWidth !== undefined && Number.isFinite(col.maxWidth) && col.maxWidth >= minW ? col.maxWidth : 1024
++    widths[col.id] = Math.min(maxW, Math.max(minW, prefW))
++  }
++  // Select columns by ascending priority (1 = highest) until width budget is met; always keep at least 1 column.
++  const ranked = [...columns].sort((a, b) => (a.priority ?? 100) - (b.priority ?? 100) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
++  const kept = new Set<string>()
++  let used = 0
++  for (const col of ranked) {
++    const w = widths[col.id]!
++    if (kept.size === 0 || used + w <= safeWidth) {
++      kept.add(col.id)
++      used += w
++    }
++  }
++  const visibleColumnIds = columns.filter((c) => kept.has(c.id)).map((c) => c.id)
++  return { columnWidths: widths, visibleColumnIds }
++}
++
++/** Deterministic total ordering with canonical ID tie-breaker (guarantees total stability under live ticks). */
++export function computeDeterministicRowOrder(
++  rowsById: ReadonlyMap<string, LiveGridRow>,
++  sort: SortSpec | null,
++): string[] {
++  const list = [...rowsById.values()]
++  if (!sort) {
++    return list.map((r) => r.id).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))
++  }
++  const dir = sort.desc ? -1 : 1
++  list.sort((a, b) => {
++    const av = a.fields[sort.id] ?? null
++    const bv = b.fields[sort.id] ?? null
++    if (av === null && bv === null) return a.id < b.id ? -1 : a.id > b.id ? 1 : 0
++    if (av === null) return 1
++    if (bv === null) return -1
++    const cmp = compareDecimal(av, bv)
++    if (cmp !== 0) return cmp * dir
++    return a.id < b.id ? -1 : a.id > b.id ? 1 : 0
++  })
++  return list.map((r) => r.id)
++}
++
++export function createDataGridLiveState(
++  columns: readonly LiveGridColumnDef[],
++  initialRows: readonly LiveGridRow[] = [],
++  initialViewportWidth: number = 960,
++): DataGridLiveState {
++  const rowsById = new Map<string, LiveGridRow>()
++  let poisonedValuesSanitized = 0
++  for (const row of initialRows) {
++    const { clean, poisoned } = sanitizeFieldMap(row.fields)
++    poisonedValuesSanitized += poisoned
++    rowsById.set(row.id, { id: row.id, seq: row.seq, fields: clean })
++  }
++  const safeWidth = Number.isFinite(initialViewportWidth) && initialViewportWidth > 0 ? initialViewportWidth : DEFAULT_FALLBACK_WIDTH
++  const { columnWidths, visibleColumnIds } = computeDeterministicColumnLayout(columns, safeWidth)
++  return {
++    rowsById,
++    tombstones: new Map(),
++    orderedIds: computeDeterministicRowOrder(rowsById, null),
++    sort: null,
++    selectedIds: new Set(),
++    viewportWidth: safeWidth,
++    columnWidths,
++    visibleColumnIds,
++    appliedDeltas: 0,
++    staleDeltasDropped: 0,
++    poisonedValuesSanitized,
++    viewportFallbacks: 0,
++  }
++}
++
++export function applyLiveGridDelta(
++  state: DataGridLiveState,
++  delta: LiveGridDelta,
++): DataGridLiveState {
++  const rowsById = new Map(state.rowsById)
++  const tombstones = new Map(state.tombstones)
++  let appliedDeltas = state.appliedDeltas
++  let staleDeltasDropped = state.staleDeltasDropped
++  let poisonedValuesSanitized = state.poisonedValuesSanitized
++
++  if (delta.kind === 'upsert') {
++    const existing = rowsById.get(delta.row.id)
++    const deadSeq = tombstones.get(delta.row.id) ?? -1
++    const currentSeq = Math.max(existing?.seq ?? -1, deadSeq)
++    if (!Number.isFinite(delta.row.seq) || delta.row.seq <= currentSeq) {
++      return { ...state, staleDeltasDropped: staleDeltasDropped + 1 }
++    }
++    const { clean, poisoned } = sanitizeFieldMap(delta.row.fields)
++    poisonedValuesSanitized += poisoned
++    rowsById.set(delta.row.id, { id: delta.row.id, seq: delta.row.seq, fields: clean })
++    appliedDeltas += 1
++  } else {
++    const existing = rowsById.get(delta.id)
++    const deadSeq = tombstones.get(delta.id) ?? -1
++    const currentSeq = Math.max(existing?.seq ?? -1, deadSeq)
++    if (!Number.isFinite(delta.seq) || delta.seq < currentSeq) {
++      return { ...state, staleDeltasDropped: staleDeltasDropped + 1 }
++    }
++    rowsById.delete(delta.id)
++    tombstones.set(delta.id, delta.seq)
++    appliedDeltas += 1
++  }
++
++  const orderedIds = computeDeterministicRowOrder(rowsById, state.sort)
++  const selectedIds = new Set<string>()
++  for (const id of state.selectedIds) {
++    if (rowsById.has(id)) selectedIds.add(id)
++  }
++
++  return {
++    ...state,
++    rowsById,
++    tombstones,
++    orderedIds,
++    selectedIds,
++    appliedDeltas,
++    staleDeltasDropped,
++    poisonedValuesSanitized,
++  }
++}
++
++export function setLiveGridSort(state: DataGridLiveState, sort: SortSpec | null): DataGridLiveState {
++  return {
++    ...state,
++    sort,
++    orderedIds: computeDeterministicRowOrder(state.rowsById, sort),
++  }
++}
++
++export function setLiveGridSelection(state: DataGridLiveState, ids: readonly string[]): DataGridLiveState {
++  const selectedIds = new Set<string>()
++  for (const id of ids) {
++    if (state.rowsById.has(id)) selectedIds.add(id)
++  }
++  return { ...state, selectedIds }
++}
++
++export function resizeLiveGridViewport(
++  state: DataGridLiveState,
++  columns: readonly LiveGridColumnDef[],
++  size: ViewportSize | null,
++): DataGridLiveState {
++  const { width, fellBack } = resolveSafeViewportWidth(size, state.viewportWidth)
++  const { columnWidths, visibleColumnIds } = computeDeterministicColumnLayout(columns, width)
++  return {
++    ...state,
++    viewportWidth: width,
++    columnWidths,
++    visibleColumnIds,
++    viewportFallbacks: state.viewportFallbacks + (fellBack ? 1 : 0),
++  }
++}
+diff --git a/packages/react/src/blocks/data-grid/use-row-drag.ts b/packages/react/src/blocks/data-grid/use-row-drag.ts
+index e3c4c6d0..0935bb08 100644
+--- a/packages/react/src/blocks/data-grid/use-row-drag.ts
++++ b/packages/react/src/blocks/data-grid/use-row-drag.ts
+@@ -15,6 +15,8 @@ import {
+   type PointerEvent as ReactPointerEvent,
+   type RefObject,
+ } from 'react'
++import { useSimulationRuntime } from '../../lib/runtime/context.tsx'
++import type { FrameHandle, TimerHandle } from '../../lib/runtime/ports.ts'
+ 
+ /** 按下后挪多少像素才算拖（小于它是点击）。 */
+ export const DRAG_THRESHOLD = 4
+@@ -44,6 +46,11 @@ type Options = {
+ const NO_DRAG = 'button, a, input, select, textarea, [data-no-drag], [role="separator"]'
+ 
+ export function useRowDrag(options: Options) {
++  const runtime = useSimulationRuntime()
++  const runtimeRef = useRef(runtime)
++  useLayoutEffect(() => {
++    runtimeRef.current = runtime
++  })
+   const [drag, setDrag] = useState<RowDrag | null>(null)
+   const live = useRef(options)
+   // 拖动期间的监听器读最新的 props（行序、选择会跟着重画变）。
+@@ -66,7 +73,8 @@ export function useRowDrag(options: Options) {
+     let lastY = startY
+     let moving: string[] | null = null
+     let spot: DropSpot | null = null
+-    let frame = 0
++    let frame: FrameHandle | undefined
++    let clickTimer: TimerHandle | undefined
+     let lastTime = 0
+ 
+     const locate = () => {
+@@ -97,10 +105,11 @@ export function useRowDrag(options: Options) {
+         }
+       }
+       lastTime = time
+-      frame = requestAnimationFrame(tick)
++      frame = runtimeRef.current.scheduler.requestFrame(tick)
+     }
+     const end = () => {
+-      cancelAnimationFrame(frame)
++      runtimeRef.current.scheduler.cancelFrame(frame)
++      frame = undefined
+       document.removeEventListener('pointermove', onMove)
+       document.removeEventListener('pointerup', onUp)
+       document.removeEventListener('pointercancel', onCancelPointer)
+@@ -117,7 +126,7 @@ export function useRowDrag(options: Options) {
+         if (Math.abs(lastY - startY) < DRAG_THRESHOLD) return
+         moving = live.current.pickMoving(id)
+         live.current.scroller.current?.setPointerCapture(pointerId)
+-        frame = requestAnimationFrame(tick)
++        frame = runtimeRef.current.scheduler.requestFrame(tick)
+       }
+       e.preventDefault()
+       locate()
+@@ -126,7 +135,8 @@ export function useRowDrag(options: Options) {
+       if (e.pointerId !== pointerId) return
+       if (moving) {
+         clicked.current = true
+-        setTimeout(() => (clicked.current = false), 0)
++        runtimeRef.current.scheduler.cancelTimeout(clickTimer)
++        clickTimer = runtimeRef.current.scheduler.scheduleTimeout(() => (clicked.current = false), 0)
+         if (spot) live.current.onDrop(moving, spot.before)
+       }
+       end()
+diff --git a/packages/react/src/blocks/order-ticket-machine.ts b/packages/react/src/blocks/order-ticket-machine.ts
+new file mode 100644
+index 00000000..124a56a4
+--- /dev/null
++++ b/packages/react/src/blocks/order-ticket-machine.ts
+@@ -0,0 +1,582 @@
++// SPDX-License-Identifier: MIT
++// Pure TypeScript deterministic state machine for KatanaUI OrderTicket (zero React/DOM imports).
++// Decomposed into three orthogonal Moore/Mealy submachines (Draft & Sizing, Exit Strategy TP/SL,
++// Submission & Safety Interlock) driven by pluggable SimulationRuntime ports.
++import { BROWSER_RUNTIME } from '../lib/runtime/browser-runtime.ts'
++import type { SimulationRuntime, TimerHandle } from '../lib/runtime/ports.ts'
++import {
++  computeSizing,
++  contractsForCost,
++  type FeeRates,
++  type HeldPosition,
++  type InstrumentSpec,
++  type OrderSide,
++  type SizingIssue,
++  type SizingMode,
++  type SizingResult,
++} from './sizing-model.ts'
++
++export type TicketOrderType = 'limit' | 'market'
++export type TicketMarginMode = 'cross' | 'isolated'
++export type TicketOrderAction = 'open' | 'close'
++export type TicketExitUnit = 'price' | 'change' | 'roe' | 'pnl'
++export type TicketTriggerPriceType = 'last' | 'mark' | 'index'
++
++export type TicketInstrument = InstrumentSpec & {
++  readonly symbol: string
++  readonly base: string
++  readonly quote: string
++  readonly tickSize: number
++  readonly sizeUnit: string
++}
++
++export type TicketAccount = {
++  readonly available: number
++  readonly fees: FeeRates
++  readonly maintenanceMarginRate?: number
++  readonly position?: HeldPosition
++}
++
++export type TicketMarket = {
++  readonly last: number
++  readonly bid?: number
++  readonly ask?: number
++  readonly maxBuy?: number
++  readonly minSell?: number
++}
++
++export type TicketExitTemplate = {
++  readonly id: string
++  readonly name: string
++  readonly takeProfit?: number
++  readonly stopLoss?: number
++}
++
++export type TicketSubmitStatus = 'idle' | 'submitting'
++
++export type TicketSubmissionRecord = {
++  readonly clientOrderId: string
++  readonly submittedAtMs: number
++  readonly side: OrderSide
++  readonly type: TicketOrderType
++  readonly price?: number
++  readonly contracts: number
++  readonly leverage: number
++  readonly marginMode?: TicketMarginMode
++  readonly reduceOnly: boolean
++  readonly takeProfit?: number
++  readonly stopLoss?: number
++  readonly triggerPrice?: TicketTriggerPriceType
++  readonly sizing: SizingResult
++}
++
++export type TicketSideEvaluation = {
++  readonly side: OrderSide
++  readonly entryPrice: number
++  readonly sizing: SizingResult
++  readonly issue?: SizingIssue
++  readonly maxContracts: number
++  readonly takeProfit?: number
++  readonly stopLoss?: number
++  readonly canSubmit: boolean
++}
++
++export type OrderTicketMachineState = {
++  readonly action: TicketOrderAction
++  readonly type: TicketOrderType
++  readonly marginMode?: TicketMarginMode
++  readonly leverage: number
++  readonly maxLeverage: number
++  readonly priceText: string
++  readonly sizingMode: SizingMode
++  readonly amountText: string
++  readonly exitsEnabled: boolean
++  readonly takeProfitText: string
++  readonly stopLossText: string
++  readonly exitUnits: Readonly<Record<'tp' | 'sl', TicketExitUnit>>
++  readonly triggerPrice?: TicketTriggerPriceType
++  readonly locked: boolean
++  readonly lockedReason?: string
++  readonly includeCloseFee: boolean
++  readonly instrument: TicketInstrument
++  readonly account: TicketAccount
++  readonly market: TicketMarket
++  /** Orthogonal Submachine 3 (Submission & Interlock): prevents double-submit races. */
++  readonly submitStatus: TicketSubmitStatus
++  readonly activeSubmitSide: OrderSide | null
++  readonly pendingSpinnerVisible: boolean
++  readonly inFlightOrderId: string | null
++  readonly submittedCount: number
++  readonly blockedReentrancyCount: number
++  readonly blockedLockedCount: number
++  readonly lastSubmission: TicketSubmissionRecord | null
++}
++
++export type OrderTicketMachineEvent =
++  | { readonly kind: 'set_action'; readonly action: TicketOrderAction }
++  | { readonly kind: 'set_type'; readonly orderType: TicketOrderType }
++  | { readonly kind: 'set_margin_mode'; readonly marginMode: TicketMarginMode }
++  | { readonly kind: 'set_leverage'; readonly leverage: number }
++  | { readonly kind: 'set_price'; readonly text: string }
++  | { readonly kind: 'set_sizing_mode'; readonly mode: SizingMode }
++  | { readonly kind: 'set_amount'; readonly text: string }
++  | { readonly kind: 'set_exits_enabled'; readonly enabled: boolean }
++  | { readonly kind: 'set_exit_value'; readonly target: 'tp' | 'sl'; readonly text: string }
++  | { readonly kind: 'set_exit_unit'; readonly target: 'tp' | 'sl'; readonly unit: TicketExitUnit }
++  | { readonly kind: 'apply_exit_template'; readonly template: TicketExitTemplate | null }
++  | { readonly kind: 'set_locked'; readonly locked: boolean; readonly reason?: string }
++  | { readonly kind: 'update_market'; readonly market: TicketMarket }
++  | { readonly kind: 'update_account'; readonly account: TicketAccount }
++  | { readonly kind: 'submit'; readonly side: OrderSide }
++  | { readonly kind: 'settle_submit'; readonly clientOrderId: string; readonly accepted: boolean }
++
++export type OrderTicketStepOutcome = {
++  readonly state: OrderTicketMachineState
++  readonly emittedOrder: TicketSubmissionRecord | null
++  readonly rejectionReason: 'locked' | 'reentrancy' | 'invalid_order' | null
++}
++
++/** Parse finite positive numeric text; rejects NaN, +/-Infinity, negative, or malformed strings. */
++export function parseSafeTicketNumber(text: string): number {
++  const cleaned = text.trim().replaceAll(',', '')
++  if (!cleaned) return Number.NaN
++  const value = Number(cleaned)
++  return Number.isFinite(value) ? value : Number.NaN
++}
++
++/** Round a finite positive price to the instrument tick grid safely. */
++export function roundToSafeTick(price: number, tickSize: number): number {
++  if (!Number.isFinite(price) || !(price > 0) || !Number.isFinite(tickSize) || !(tickSize > 0)) {
++    return Number.NaN
++  }
++  const steps = Math.round(price / tickSize)
++  const rounded = steps * tickSize
++  return Number.isFinite(rounded) && rounded > 0 ? rounded : Number.NaN
++}
++
++/**
++ * Finite-safe TP/SL trigger price solver across all 4 ExitUnit modes (`price`, `change`, `roe`, `pnl`).
++ * Enforces strict finiteness and positive tick bounds so F5 numeric poison can never emit Infinity/NaN prices.
++ */
++export function resolveSafeExitPrice({
++  kind,
++  side,
++  value,
++  unit,
++  entry,
++  leverage,
++  contracts,
++  spec,
++  fees,
++}: {
++  kind: 'tp' | 'sl'
++  side: OrderSide
++  value: number
++  unit: TicketExitUnit
++  entry: number
++  leverage: number
++  contracts: number
++  spec: InstrumentSpec & { tickSize: number }
++  fees: FeeRates
++}): number {
++  if (!Number.isFinite(value) || value <= 0) return Number.NaN
++  if (!Number.isFinite(spec.tickSize) || !(spec.tickSize > 0)) return Number.NaN
++  if (unit === 'price') return Number.isFinite(value) && value > 0 ? value : Number.NaN
++  if (!Number.isFinite(entry) || !(entry > 0)) return Number.NaN
++  const safeLev = Number.isFinite(leverage) && leverage >= 1 ? leverage : 1
++  const sign = side === 'buy' ? 1 : -1
++  const away = kind === 'tp' ? 1 : -1
++  let price: number
++  if (unit === 'change' || unit === 'roe') {
++    const move = value / 100 / (unit === 'roe' ? safeLev : 1)
++    price = entry * (1 + sign * away * move)
++  } else {
++    const quantity = contracts * spec.contractValue
++    if (!Number.isFinite(quantity) || !(quantity > 0)) return Number.NaN
++    const denom = quantity * (sign - fees.close)
++    if (!Number.isFinite(denom) || denom === 0) return Number.NaN
++    const target = away * value
++    price = (target + sign * entry * quantity + entry * quantity * fees.open) / denom
++  }
++  return roundToSafeTick(price, spec.tickSize)
++}
++
++function sanitizeFinitePositive(n: number | undefined): number {
++  return n !== undefined && Number.isFinite(n) && n > 0 ? n : Number.NaN
++}
++
++/** Orthogonal Submachines 1 & 2 pure evaluation for one order side. */
++export function evaluateTicketSide(state: OrderTicketMachineState, side: OrderSide): TicketSideEvaluation {
++  const { instrument, account, market } = state
++  const marketCandidate = side === 'buy' ? (market.ask ?? market.last) : (market.bid ?? market.last)
++  const rawPrice = state.type === 'market' ? sanitizeFinitePositive(marketCandidate) : parseSafeTicketNumber(state.priceText)
++  const entryPrice =
++    state.type === 'limit' ? roundToSafeTick(rawPrice, instrument.tickSize) : sanitizeFinitePositive(rawPrice)
++
++  const parsedAmount = parseSafeTicketNumber(state.amountText)
++  const amount = Number.isFinite(parsedAmount) && parsedAmount > 0 ? parsedAmount : Number.NaN
++  const safeAvailable = Number.isFinite(account.available) && account.available >= 0 ? account.available : 0
++  const safeLeverage = Number.isFinite(state.leverage) && state.leverage >= 1 ? Math.min(state.leverage, Math.max(1, state.maxLeverage)) : 1
++  const closing = state.action === 'close'
++
++  // First pass sizing without exits to obtain contracts for `pnl` exit unit solving.
++  const baseSizing = computeSizing({
++    side,
++    price: entryPrice,
++    leverage: safeLeverage,
++    fees: account.fees,
++    includeCloseFee: state.includeCloseFee,
++    spec: instrument,
++    mode: state.sizingMode,
++    amount,
++    maintenanceMarginRate: state.maxLeverage > 1 ? account.maintenanceMarginRate : undefined,
++    available: closing ? undefined : safeAvailable,
++    position: account.position,
++  })
++
++  let resolvedTp: number | undefined
++  let resolvedSl: number | undefined
++  let exitDirectionInvalid = false
++
++  if (state.exitsEnabled && Number.isFinite(entryPrice) && entryPrice > 0) {
++    const rawTp = parseSafeTicketNumber(state.takeProfitText)
++    if (Number.isFinite(rawTp) && rawTp > 0) {
++      const tp = resolveSafeExitPrice({
++        kind: 'tp',
++        side,
++        value: rawTp,
++        unit: state.exitUnits.tp,
++        entry: entryPrice,
++        leverage: safeLeverage,
++        contracts: baseSizing.contracts,
++        spec: instrument,
++        fees: account.fees,
++      })
++      if (Number.isFinite(tp) && tp > 0) {
++        const validDir = side === 'buy' ? tp > entryPrice : tp < entryPrice
++        if (validDir) resolvedTp = tp
++        else exitDirectionInvalid = true
++      }
++    }
++
++    const rawSl = parseSafeTicketNumber(state.stopLossText)
++    if (Number.isFinite(rawSl) && rawSl > 0) {
++      const sl = resolveSafeExitPrice({
++        kind: 'sl',
++        side,
++        value: rawSl,
++        unit: state.exitUnits.sl,
++        entry: entryPrice,
++        leverage: safeLeverage,
++        contracts: baseSizing.contracts,
++        spec: instrument,
++        fees: account.fees,
++      })
++      if (Number.isFinite(sl) && sl > 0) {
++        const validDir = side === 'buy' ? sl < entryPrice : sl > entryPrice
++        if (validDir) resolvedSl = sl
++        else exitDirectionInvalid = true
++      }
++    }
++  }
++
++  const sizing = computeSizing({
++    side,
++    price: entryPrice,
++    leverage: safeLeverage,
++    fees: account.fees,
++    includeCloseFee: state.includeCloseFee,
++    spec: instrument,
++    mode: state.sizingMode,
++    amount,
++    takeProfit: resolvedTp,
++    stopLoss: resolvedSl,
++    maintenanceMarginRate: state.maxLeverage > 1 ? account.maintenanceMarginRate : undefined,
++    available: closing ? undefined : safeAvailable,
++    position: account.position,
++  })
++
++  const rawMax =
++    Number.isFinite(entryPrice) && entryPrice > 0
++      ? contractsForCost(safeAvailable, entryPrice, safeLeverage, account.fees, instrument, state.includeCloseFee)
++      : 0
++  const maxContracts = Number.isFinite(rawMax) && rawMax >= 0 ? rawMax : 0
++  const issue = sizing.issue === 'no-price' || sizing.issue === 'no-amount' ? undefined : sizing.issue
++
++  const canSubmit =
++    !state.locked &&
++    state.submitStatus === 'idle' &&
++    !exitDirectionInvalid &&
++    Number.isFinite(entryPrice) &&
++    entryPrice > 0 &&
++    Number.isFinite(sizing.contracts) &&
++    sizing.contracts > 0 &&
++    !sizing.issue &&
++    (closing || sizing.contracts <= maxContracts + 1e-9)
++
++  return {
++    side,
++    entryPrice,
++    sizing,
++    issue,
++    maxContracts,
++    takeProfit: resolvedTp,
++    stopLoss: resolvedSl,
++    canSubmit,
++  }
++}
++
++export function createInitialOrderTicketState(input: {
++  instrument: TicketInstrument
++  account: TicketAccount
++  market: TicketMarket
++  maxLeverage?: number
++  defaultLeverage?: number
++  marginMode?: TicketMarginMode
++  includeCloseFee?: boolean
++  locked?: boolean
++  lockedReason?: string
++}): OrderTicketMachineState {
++  const maxLeverage = Math.max(1, Number.isFinite(input.maxLeverage ?? 1) ? (input.maxLeverage ?? 1) : 1)
++  const leverage = Math.min(maxLeverage, Math.max(1, input.defaultLeverage ?? 1))
++  const initPrice = sanitizeFinitePositive(input.market.last)
++  return {
++    action: 'open',
++    type: 'limit',
++    marginMode: input.marginMode,
++    leverage,
++    maxLeverage,
++    priceText: Number.isFinite(initPrice) ? String(initPrice) : '',
++    sizingMode: 'quantity',
++    amountText: '',
++    exitsEnabled: false,
++    takeProfitText: '',
++    stopLossText: '',
++    exitUnits: { tp: 'price', sl: 'price' },
++    locked: Boolean(input.locked),
++    lockedReason: input.lockedReason,
++    includeCloseFee: input.includeCloseFee ?? true,
++    instrument: input.instrument,
++    account: input.account,
++    market: input.market,
++    submitStatus: 'idle',
++    activeSubmitSide: null,
++    pendingSpinnerVisible: false,
++    inFlightOrderId: null,
++    submittedCount: 0,
++    blockedReentrancyCount: 0,
++    blockedLockedCount: 0,
++    lastSubmission: null,
++  }
++}
++
++/** Pure deterministic transition function across all 3 orthogonal OrderTicket submachines. */
++export function stepOrderTicketState(
++  state: OrderTicketMachineState,
++  event: OrderTicketMachineEvent,
++  runtime: Pick<SimulationRuntime, 'clock' | 'random'> = BROWSER_RUNTIME,
++): OrderTicketStepOutcome {
++  switch (event.kind) {
++    case 'set_action':
++      return { state: { ...state, action: event.action }, emittedOrder: null, rejectionReason: null }
++    case 'set_type':
++      return { state: { ...state, type: event.orderType }, emittedOrder: null, rejectionReason: null }
++    case 'set_margin_mode':
++      return { state: { ...state, marginMode: event.marginMode }, emittedOrder: null, rejectionReason: null }
++    case 'set_leverage': {
++      const lev = Number.isFinite(event.leverage)
++        ? Math.min(Math.max(1, state.maxLeverage), Math.max(1, Math.round(event.leverage)))
++        : state.leverage
++      return { state: { ...state, leverage: lev }, emittedOrder: null, rejectionReason: null }
++    }
++    case 'set_price':
++      return { state: { ...state, priceText: event.text }, emittedOrder: null, rejectionReason: null }
++    case 'set_sizing_mode':
++      return { state: { ...state, sizingMode: event.mode }, emittedOrder: null, rejectionReason: null }
++    case 'set_amount':
++      return { state: { ...state, amountText: event.text }, emittedOrder: null, rejectionReason: null }
++    case 'set_exits_enabled':
++      return { state: { ...state, exitsEnabled: event.enabled }, emittedOrder: null, rejectionReason: null }
++    case 'set_exit_value':
++      return {
++        state:
++          event.target === 'tp'
++            ? { ...state, takeProfitText: event.text }
++            : { ...state, stopLossText: event.text },
++        emittedOrder: null,
++        rejectionReason: null,
++      }
++    case 'set_exit_unit':
++      return {
++        state: { ...state, exitUnits: { ...state.exitUnits, [event.target]: event.unit } },
++        emittedOrder: null,
++        rejectionReason: null,
++      }
++    case 'apply_exit_template': {
++      if (!event.template) {
++        return {
++          state: { ...state, takeProfitText: '', stopLossText: '' },
++          emittedOrder: null,
++          rejectionReason: null,
++        }
++      }
++      const tpPct =
++        event.template.takeProfit !== undefined && Number.isFinite(event.template.takeProfit) && event.template.takeProfit > 0
++          ? String(event.template.takeProfit * 100)
++          : ''
++      const slPct =
++        event.template.stopLoss !== undefined && Number.isFinite(event.template.stopLoss) && event.template.stopLoss > 0
++          ? String(event.template.stopLoss * 100)
++          : ''
++      return {
++        state: {
++          ...state,
++          exitsEnabled: Boolean(tpPct || slPct),
++          exitUnits: { tp: 'change', sl: 'change' },
++          takeProfitText: tpPct,
++          stopLossText: slPct,
++        },
++        emittedOrder: null,
++        rejectionReason: null,
++      }
++    }
++    case 'set_locked':
++      return {
++        state: { ...state, locked: event.locked, lockedReason: event.reason },
++        emittedOrder: null,
++        rejectionReason: null,
++      }
++    case 'update_market':
++      return { state: { ...state, market: event.market }, emittedOrder: null, rejectionReason: null }
++    case 'update_account':
++      return { state: { ...state, account: event.account }, emittedOrder: null, rejectionReason: null }
++    case 'submit': {
++      if (state.locked) {
++        return {
++          state: { ...state, blockedLockedCount: state.blockedLockedCount + 1 },
++          emittedOrder: null,
++          rejectionReason: 'locked',
++        }
++      }
++      if (state.submitStatus === 'submitting') {
++        return {
++          state: { ...state, blockedReentrancyCount: state.blockedReentrancyCount + 1 },
++          emittedOrder: null,
++          rejectionReason: 'reentrancy',
++        }
++      }
++      const evalSide = evaluateTicketSide(state, event.side)
++      if (!evalSide.canSubmit) {
++        return { state, emittedOrder: null, rejectionReason: 'invalid_order' }
++      }
++      const clientOrderId = runtime.random.nextId('ord')
++      const record: TicketSubmissionRecord = {
++        clientOrderId,
++        submittedAtMs: runtime.clock.monotonicNow(),
++        side: event.side,
++        type: state.type,
++        ...(state.type === 'limit' ? { price: evalSide.entryPrice } : {}),
++        contracts: evalSide.sizing.contracts,
++        leverage: state.leverage,
++        ...(state.marginMode ? { marginMode: state.marginMode } : {}),
++        reduceOnly: state.action === 'close',
++        ...(evalSide.takeProfit !== undefined ? { takeProfit: evalSide.takeProfit } : {}),
++        ...(evalSide.stopLoss !== undefined ? { stopLoss: evalSide.stopLoss } : {}),
++        ...(state.triggerPrice ? { triggerPrice: state.triggerPrice } : {}),
++        sizing: evalSide.sizing,
++      }
++      return {
++        state: {
++          ...state,
++          submitStatus: 'submitting',
++          activeSubmitSide: event.side,
++          inFlightOrderId: clientOrderId,
++          submittedCount: state.submittedCount + 1,
++          lastSubmission: record,
++        },
++        emittedOrder: record,
++        rejectionReason: null,
++      }
++    }
++    case 'settle_submit': {
++      if (state.submitStatus !== 'submitting' || state.inFlightOrderId !== event.clientOrderId) {
++        return { state, emittedOrder: null, rejectionReason: null }
++      }
++      return {
++        state: {
++          ...state,
++          submitStatus: 'idle',
++          activeSubmitSide: null,
++          inFlightOrderId: null,
++        },
++        emittedOrder: null,
++        rejectionReason: null,
++      }
++    }
++  }
++}
++
++export type OrderTicketController = {
++  getState(): OrderTicketMachineState
++  dispatch(event: OrderTicketMachineEvent): OrderTicketStepOutcome
++  evaluate(side: OrderSide): TicketSideEvaluation
++  dispose(): void
++}
++
++/**
++ * Stateful controller wrapping `stepOrderTicketState` with deterministic spinner timing
++ * (`300ms` delay / `500ms` minimum hold) driven strictly by `SimulationRuntime.scheduler`.
++ */
++export function createOrderTicketController(
++  initial: OrderTicketMachineState,
++  runtime: Pick<SimulationRuntime, 'clock' | 'scheduler' | 'random'> = BROWSER_RUNTIME,
++  spinnerTiming: { readonly delayMs: number; readonly minHoldMs: number } = { delayMs: 300, minHoldMs: 500 },
++): OrderTicketController {
++  let state = initial
++  let spinnerShownAt = 0
++  let showHandle: TimerHandle | undefined
++  let hideHandle: TimerHandle | undefined
++
++  const syncSpinner = (pending: boolean) => {
++    if (pending) {
++      runtime.scheduler.cancelTimeout(hideHandle)
++      hideHandle = undefined
++      if (state.pendingSpinnerVisible || showHandle !== undefined) return
++      showHandle = runtime.scheduler.scheduleTimeout(() => {
++        showHandle = undefined
++        spinnerShownAt = runtime.clock.monotonicNow()
++        state = { ...state, pendingSpinnerVisible: true }
++      }, spinnerTiming.delayMs)
++      return
++    }
++    runtime.scheduler.cancelTimeout(showHandle)
++    showHandle = undefined
++    if (!state.pendingSpinnerVisible || hideHandle !== undefined) return
++    const left = spinnerTiming.minHoldMs - (runtime.clock.monotonicNow() - spinnerShownAt)
++    if (left <= 0) {
++      state = { ...state, pendingSpinnerVisible: false }
++    } else {
++      hideHandle = runtime.scheduler.scheduleTimeout(() => {
++        hideHandle = undefined
++        state = { ...state, pendingSpinnerVisible: false }
++      }, left)
++    }
++  }
++
++  return {
++    getState: () => state,
++    dispatch(event) {
++      const outcome = stepOrderTicketState(state, event, runtime)
++      state = outcome.state
++      syncSpinner(state.submitStatus === 'submitting')
++      return outcome
++    },
++    evaluate: (side) => evaluateTicketSide(state, side),
++    dispose() {
++      runtime.scheduler.cancelTimeout(showHandle)
++      runtime.scheduler.cancelTimeout(hideHandle)
++      showHandle = undefined
++      hideHandle = undefined
++    },
++  }
++}
+diff --git a/packages/react/src/blocks/order-ticket.tsx b/packages/react/src/blocks/order-ticket.tsx
+index 53d09e40..c1f293d7 100644
+--- a/packages/react/src/blocks/order-ticket.tsx
++++ b/packages/react/src/blocks/order-ticket.tsx
+@@ -32,6 +32,7 @@ import { Switch } from '../primitives/switch.tsx'
+ import { Tabs, TabsContent, TabsList, TabsTrigger } from '../primitives/tabs.tsx'
+ import { ToggleGroup, ToggleGroupItem } from '../primitives/toggle-group.tsx'
+ import { BoxButton, BoxInput, BoxLabel, InfoLine, PercentSlider, dashedLabel } from './order-ticket-fields.tsx'
++import { resolveSafeExitPrice } from './order-ticket-machine.ts'
+ import { TicketField, parseAmount, ticketFormat, toTick } from './order-ticket-parts.tsx'
+ import {
+   computeSizing,
+@@ -185,17 +186,7 @@ type SideFigures = ReturnType<typeof figuresFor>
+  * 涨跌幅 = 入场价 ×（1 ± 幅度），收益率 = 涨跌幅 ÷ 杠杆，盈亏额解 exitPnl = ±金额（含开平两边手续费）。
+  * 多头止盈在上、止损在下，空头反过来。填不出（没数、没入场价、盈亏额时没张数）就是 NaN。
+  */
+-export function resolveExitPrice({
+-  kind,
+-  side,
+-  value,
+-  unit,
+-  entry,
+-  leverage,
+-  contracts,
+-  spec,
+-  fees,
+-}: {
++export function resolveExitPrice(input: {
+   kind: 'tp' | 'sl'
+   side: OrderSide
+   value: number
+@@ -206,23 +197,7 @@ export function resolveExitPrice({
+   spec: InstrumentSpec & { tickSize: number }
+   fees: FeeRates
+ }): number {
+-  if (!Number.isFinite(value) || value <= 0) return Number.NaN
+-  if (unit === 'price') return value
+-  if (!(entry > 0)) return Number.NaN
+-  const sign = side === 'buy' ? 1 : -1
+-  const away = kind === 'tp' ? 1 : -1
+-  let price: number
+-  if (unit === 'change' || unit === 'roe') {
+-    const move = value / 100 / (unit === 'roe' ? Math.max(leverage, 1) : 1)
+-    price = entry * (1 + sign * away * move)
+-  } else {
+-    const quantity = contracts * spec.contractValue
+-    if (!(quantity > 0)) return Number.NaN
+-    const target = away * value
+-    price = (target + sign * entry * quantity + entry * quantity * fees.open) / (quantity * (sign - fees.close))
+-  }
+-  if (!(price > 0)) return Number.NaN
+-  return Math.round(price / spec.tickSize) * spec.tickSize
++  return resolveSafeExitPrice(input)
+ }
+ 
+ function figuresFor(
+diff --git a/packages/react/src/lib/delayed-flag.ts b/packages/react/src/lib/delayed-flag.ts
+index f4b175bd..e2f704cf 100644
+--- a/packages/react/src/lib/delayed-flag.ts
++++ b/packages/react/src/lib/delayed-flag.ts
+@@ -1,8 +1,11 @@
+ // SPDX-License-Identifier: MIT
+ // 「晚出、出了就留够」的旗子：on 变真以后等 delay 毫秒才变真（快的等待不闪），变真以后至少留 min 毫秒才允许变假（出了不一闪而过）。
+ // 出处：kubai Vibe Design Tips 017「加载状态」规则 2：300ms 后才出现的，至少留 500ms，写一个 helper 到处用。
+-// 纯定时器逻辑，不碰 React：createDelayedFlag 给加载闸门（katana/loading-gate.ts）用，useDelayedFlag 给 Button 的 pending、MeasuredSkeleton 用；规则本身用假计时器测。
++// 经 lib/runtime 的 ClockPort / SchedulerPort 注入时间与定时器，生产走 BROWSER_RUNTIME，仿真走 SimRuntime（单调时钟免疫 NTP 墙钟回拨）。
+ import { useEffect, useRef, useState } from 'react'
++import { BROWSER_RUNTIME } from './runtime/browser-runtime.ts'
++import { useSimulationRuntime } from './runtime/context.tsx'
++import type { SimulationRuntime, TimerHandle } from './runtime/ports.ts'
+ 
+ /** 按钮进行中的转圈：等了多久才出（毫秒）。kubai 017：单个动作 0.3 到 3s，300ms 内不出单独的指示。 */
+ export const PENDING_DELAY_MS = 300
+@@ -10,6 +13,7 @@ export const PENDING_DELAY_MS = 300
+ export const PENDING_MIN_MS = 500
+ 
+ export type DelayedFlagOptions = { delay: number; min: number }
++export type DelayedFlagRuntime = Pick<SimulationRuntime, 'clock' | 'scheduler'>
+ 
+ export type DelayedFlag = {
+   /** 旗子现在的值（已经出了没有）。 */
+@@ -27,12 +31,13 @@ export type DelayedFlag = {
+ export function createDelayedFlag(
+   options: DelayedFlagOptions | (() => DelayedFlagOptions),
+   onChange: (visible: boolean) => void,
++  runtime: DelayedFlagRuntime = BROWSER_RUNTIME,
+ ): DelayedFlag {
+   const read = typeof options === 'function' ? options : () => options
+   let visible = false
+   let shownAt = 0
+-  let showTimer: ReturnType<typeof setTimeout> | undefined
+-  let hideTimer: ReturnType<typeof setTimeout> | undefined
++  let showTimer: TimerHandle | undefined
++  let hideTimer: TimerHandle | undefined
+   const change = (next: boolean) => {
+     if (visible === next) return
+     visible = next
+@@ -45,30 +50,30 @@ export function createDelayedFlag(
+     set(on) {
+       if (on) {
+         // 正等着收：取消，旗子一直留着；已经出了或已经在等出：什么也不做。
+-        clearTimeout(hideTimer)
++        runtime.scheduler.cancelTimeout(hideTimer)
+         hideTimer = undefined
+         if (visible || showTimer !== undefined) return
+-        showTimer = setTimeout(() => {
++        showTimer = runtime.scheduler.scheduleTimeout(() => {
+           showTimer = undefined
+-          shownAt = Date.now()
++          shownAt = runtime.clock.monotonicNow()
+           change(true)
+         }, read().delay)
+         return
+       }
+-      clearTimeout(showTimer)
++      runtime.scheduler.cancelTimeout(showTimer)
+       showTimer = undefined
+       if (!visible || hideTimer !== undefined) return
+-      const left = read().min - (Date.now() - shownAt)
++      const left = read().min - (runtime.clock.monotonicNow() - shownAt)
+       if (left <= 0) change(false)
+       else
+-        hideTimer = setTimeout(() => {
++        hideTimer = runtime.scheduler.scheduleTimeout(() => {
+           hideTimer = undefined
+           change(false)
+         }, left)
+     },
+     dispose() {
+-      clearTimeout(showTimer)
+-      clearTimeout(hideTimer)
++      runtime.scheduler.cancelTimeout(showTimer)
++      runtime.scheduler.cancelTimeout(hideTimer)
+       showTimer = undefined
+       hideTimer = undefined
+     },
+@@ -80,6 +85,7 @@ export function createDelayedFlag(
+  * 例：按钮转圈 useDelayedFlag(pending, 300, 500)。
+  */
+ export function useDelayedFlag(on: boolean, delay: number = PENDING_DELAY_MS, min: number = PENDING_MIN_MS): boolean {
++  const runtime = useSimulationRuntime()
+   const [visible, setVisible] = useState(false)
+   const latest = useRef<DelayedFlagOptions>({ delay, min })
+   const flag = useRef<DelayedFlag | null>(null)
+@@ -87,13 +93,13 @@ export function useDelayedFlag(on: boolean, delay: number = PENDING_DELAY_MS, mi
+     latest.current = { delay, min }
+   }, [delay, min])
+   useEffect(() => {
+-    const created = createDelayedFlag(() => latest.current, setVisible)
++    const created = createDelayedFlag(() => latest.current, setVisible, runtime)
+     flag.current = created
+     return () => {
+       created.dispose()
+       flag.current = null
+     }
+-  }, [])
++  }, [runtime])
+   useEffect(() => {
+     flag.current?.set(on)
+   }, [on])
+@@ -119,20 +125,21 @@ export const SPIN_TURN_MS = 640
+  * 返回值是「现在该不该转」，CSS 动画的周期要与 SPIN_TURN_MS 一致。
+  */
+ export function useSpinWholeTurns(on: boolean, turnMs: number = SPIN_TURN_MS): boolean {
++  const runtime = useSimulationRuntime()
+   const [spinning, setSpinning] = useState(on)
+-  const startedAt = useRef(0)
++  const startedAt = useRef<number | null>(null)
+   // 开始转：渲染时就判，第一帧就在转（不等 effect）。
+   if (on && !spinning) setSpinning(true)
+   useEffect(() => {
+     if (on) {
+-      startedAt.current = Date.now()
++      startedAt.current = runtime.clock.monotonicNow()
+       return
+     }
+-    if (!startedAt.current) return
+-    const wait = remainingToWholeTurn(Date.now() - startedAt.current, turnMs)
+-    startedAt.current = 0
+-    const timer = setTimeout(() => setSpinning(false), wait)
+-    return () => clearTimeout(timer)
+-  }, [on, turnMs])
++    if (startedAt.current === null) return
++    const wait = remainingToWholeTurn(runtime.clock.monotonicNow() - startedAt.current, turnMs)
++    startedAt.current = null
++    const timer = runtime.scheduler.scheduleTimeout(() => setSpinning(false), wait)
++    return () => runtime.scheduler.cancelTimeout(timer)
++  }, [on, turnMs, runtime])
+   return on || spinning
+ }
+-- 
+2.39.5
+

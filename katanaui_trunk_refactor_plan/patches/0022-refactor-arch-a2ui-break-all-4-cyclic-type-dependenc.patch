@@ -1,0 +1,1742 @@
+From 2ccd15c255fc0a1cb9399d8477299baf5acb7bb9 Mon Sep 17 00:00:00 2001
+From: KatanaUI Refactor Bot <refactor@xartlab.local>
+Date: Mon, 28 Dec 2026 05:38:54 +0000
+Subject: [PATCH] refactor(arch,a2ui): break all 4 cyclic type dependencies,
+ eliminate 44 root-barrel imports, and enforce cycles/barrel ratchets
+
+---
+ packages/react/scripts/arch-baseline.json     |   4 +-
+ packages/react/scripts/arch-ratchet.d.mts     |   2 +
+ packages/react/scripts/arch-ratchet.mjs       |  90 +++++++-
+ packages/react/scripts/arch-ratchet.test.ts   |  26 +++
+ .../src/a2ui/components/katana-accordion.tsx  |   3 +-
+ .../src/a2ui/components/katana-ai-status.tsx  |   3 +-
+ .../src/a2ui/components/katana-alert.tsx      |   3 +-
+ .../a2ui/components/katana-badge-group.tsx    |   3 +-
+ .../src/a2ui/components/katana-button.tsx     |   3 +-
+ .../src/a2ui/components/katana-checkbox.tsx   |   3 +-
+ .../src/a2ui/components/katana-chip-group.tsx |   3 +-
+ .../src/a2ui/components/katana-code-block.tsx |   3 +-
+ .../src/a2ui/components/katana-combobox.tsx   |  16 +-
+ .../src/a2ui/components/katana-command.tsx    |  11 +-
+ .../src/a2ui/components/katana-data-grid.tsx  |   3 +-
+ .../components/katana-date-range-picker.tsx   |   4 +-
+ .../components/katana-date-time-input.tsx     |   4 +-
+ .../a2ui/components/katana-decimal-field.tsx  |   3 +-
+ .../components/katana-duration-picker.tsx     |   4 +-
+ .../src/a2ui/components/katana-gauge-bar.tsx  |   3 +-
+ .../a2ui/components/katana-json-viewer.tsx    |   3 +-
+ .../react/src/a2ui/components/katana-lcd.tsx  |   3 +-
+ .../react/src/a2ui/components/katana-led.tsx  |   3 +-
+ .../a2ui/components/katana-limit-ladder.tsx   |   3 +-
+ .../a2ui/components/katana-multi-select.tsx   |   4 +-
+ .../a2ui/components/katana-number-input.tsx   |   4 +-
+ .../a2ui/components/katana-password-input.tsx |   4 +-
+ .../src/a2ui/components/katana-price-tag.tsx  |   3 +-
+ .../src/a2ui/components/katana-progress.tsx   |   3 +-
+ .../src/a2ui/components/katana-quote-card.tsx |   3 +-
+ .../src/a2ui/components/katana-range-bar.tsx  |   3 +-
+ .../a2ui/components/katana-rating-gauge.tsx   |   3 +-
+ .../a2ui/components/katana-rolling-text.tsx   |   3 +-
+ .../src/a2ui/components/katana-select.tsx     |  13 +-
+ .../src/a2ui/components/katana-slider.tsx     |   3 +-
+ .../src/a2ui/components/katana-sparkline.tsx  |   3 +-
+ .../src/a2ui/components/katana-splitter.tsx   |   3 +-
+ .../a2ui/components/katana-status-icon.tsx    |   3 +-
+ .../a2ui/components/katana-step-player.tsx    |   3 +-
+ .../src/a2ui/components/katana-switch.tsx     |   3 +-
+ .../a2ui/components/katana-symbol-mark.tsx    |   3 +-
+ .../src/a2ui/components/katana-task-list.tsx  |   3 +-
+ .../src/a2ui/components/katana-text-field.tsx |   3 +-
+ .../src/a2ui/components/katana-toast.tsx      |  13 +-
+ .../a2ui/components/katana-toggle-group.tsx   |   3 +-
+ .../src/a2ui/components/katana-treemap.tsx    |   3 +-
+ .../a2ui/components/katana-uptime-bars.tsx    |   3 +-
+ .../src/a2ui/components/katana-web-search.tsx |   3 +-
+ .../src/blocks/data-grid/data-grid-props.ts   |  30 ++-
+ .../react/src/blocks/data-grid/grid-view.tsx  |  31 +--
+ .../transmission-chain-detail.tsx             |   3 +-
+ .../transmission-chain-model.ts               |  34 ++-
+ .../transmission-chain/transmission-chain.tsx |  34 +--
+ .../react/src/quant/limit-ladder-model.ts     |  30 ++-
+ packages/react/src/quant/limit-ladder.tsx     |  38 +---
+ packages/react/src/quotes/sparkline-ascii.tsx |   2 +-
+ .../react/src/quotes/sparkline-instrument.tsx |   2 +-
+ packages/react/src/quotes/sparkline-shared.ts |   2 +-
+ packages/react/src/quotes/sparkline-types.ts  | 205 ++++++++++++++++++
+ packages/react/src/quotes/sparkline.tsx       | 205 +-----------------
+ 60 files changed, 486 insertions(+), 431 deletions(-)
+ create mode 100644 packages/react/src/quotes/sparkline-types.ts
+
+diff --git a/packages/react/scripts/arch-baseline.json b/packages/react/scripts/arch-baseline.json
+index d2d288e9..f508d8cd 100644
+--- a/packages/react/scripts/arch-baseline.json
++++ b/packages/react/scripts/arch-baseline.json
+@@ -347,5 +347,7 @@
+     "TypewriterText": 1
+   },
+   "similar": {},
+-  "boundary": {}
++  "boundary": {},
++  "cycles": {},
++  "barrel": {}
+ }
+diff --git a/packages/react/scripts/arch-ratchet.d.mts b/packages/react/scripts/arch-ratchet.d.mts
+index 25da529d..8a5c3545 100644
+--- a/packages/react/scripts/arch-ratchet.d.mts
++++ b/packages/react/scripts/arch-ratchet.d.mts
+@@ -3,6 +3,8 @@ export declare const KINDS: readonly string[]
+ export declare function layerOf(rel: string): number
+ export declare function layerViolations(file: string, text: string): number
+ export declare function appBoundaryViolations(file: string, text: string): number
++export declare function rootBarrelViolations(file: string, text: string): number
++export declare function findCycles(edges: Map<string, Set<string>>): Record<string, number>
+ export declare function isAppearanceBool(prop: { name: string; type: string }): boolean
+ export declare function shingles(text: string): Set<string> | null
+ export declare function jaccard(a: Set<string>, b: Set<string>): number
+diff --git a/packages/react/scripts/arch-ratchet.mjs b/packages/react/scripts/arch-ratchet.mjs
+index c7e89b47..876078e6 100644
+--- a/packages/react/scripts/arch-ratchet.mjs
++++ b/packages/react/scripts/arch-ratchet.mjs
+@@ -18,7 +18,7 @@ import { fileURLToPath } from 'node:url'
+ 
+ const ROOT = fileURLToPath(new URL('../', import.meta.url))
+ export const BASELINE_PATH = join(ROOT, 'scripts/arch-baseline.json')
+-export const KINDS = ['layer', 'props', 'bool', 'similar', 'boundary']
++export const KINDS = ['layer', 'props', 'bool', 'similar', 'boundary', 'cycles', 'barrel']
+ 
+ export const LAYERS = {
+   lib: 0,
+@@ -144,6 +144,75 @@ export function appBoundaryViolations(_file, text) {
+   return [...stripped.matchAll(APP_NAME_RE)].length
+ }
+ 
++
++/** 禁止内部源码反向导入出口大桶 src/index.ts（防止循环与间接耦合扩散；仅 src/index.ts 自身除外）。 */
++export function rootBarrelViolations(file, text) {
++  if (file === 'src/index.ts') return 0
++  const stripped = stripComments(text)
++  let n = 0
++  for (const m of stripped.matchAll(/(?:\bfrom\s*|\bimport\s*\(?\s*)['"](\.{1,2}\/[^'"]+)['"]/g)) {
++    const target = normalize(join(dirname(file), m[1]))
++      .split(sep)
++      .join('/')
++    if (target === 'src/index.ts' || target === 'src/index' || target === 'src') n++
++  }
++  return n
++}
++
++/** Tarjan 强连通分量检测内部循环依赖（SCC 大小 > 1 即成环，包括纯类型环）。 */
++export function findCycles(edges) {
++  const nodes = [...edges.keys()].toSorted()
++  let idx = 0
++  const index = new Map()
++  const lowlink = new Map()
++  const stack = []
++  const onStack = new Set()
++  const cycles = {}
++  const visit = (v) => {
++    index.set(v, idx)
++    lowlink.set(v, idx)
++    idx++
++    stack.push(v)
++    onStack.add(v)
++    for (const w of [...(edges.get(v) ?? [])].toSorted()) {
++      if (!edges.has(w)) continue
++      if (!index.has(w)) {
++        visit(w)
++        lowlink.set(v, Math.min(lowlink.get(v), lowlink.get(w)))
++      } else if (onStack.has(w)) {
++        lowlink.set(v, Math.min(lowlink.get(v), index.get(w)))
++      }
++    }
++    if (lowlink.get(v) === index.get(v)) {
++      const scc = []
++      while (true) {
++        const w = stack.pop()
++        onStack.delete(w)
++        scc.push(w)
++        if (w === v) break
++      }
++      if (scc.length > 1) cycles[scc.toSorted().join(' <-> ')] = scc.length
++    }
++  }
++  for (const v of nodes) if (!index.has(v)) visit(v)
++  return cycles
++}
++
++function resolveInternalEdge(file, spec, fileSet) {
++  const base = normalize(join(dirname(file), spec))
++    .split(sep)
++    .join('/')
++  const cands = [base]
++  if (/\.(?:tsx?|mjs|js)$/.test(base)) {
++    const stem = base.replace(/\.(?:tsx?|mjs|js)$/, '')
++    cands.push(`${stem}.ts`, `${stem}.tsx`)
++  } else {
++    cands.push(`${base}.ts`, `${base}.tsx`, `${base}/index.ts`, `${base}/index.tsx`)
++  }
++  for (const c of cands) if (fileSet.has(c)) return c
++  return null
++}
++
+ export function isAppearanceBool(prop) {
+   const parts = prop.type
+     .split('|')
+@@ -198,22 +267,35 @@ export const archRatchetNeeded = (changed) =>
+ 
+ /** exports 不传就读已提交的 props.generated.json；fast 传现算的（--fresh-props），免得属性表过期时 props / bool 漏查。 */
+ export function scan({ exports } = {}) {
+-  const out = { layer: {}, props: {}, bool: {}, similar: {}, boundary: {} }
++  const out = { layer: {}, props: {}, bool: {}, similar: {}, boundary: {}, cycles: {}, barrel: {} }
+   const files = walk(join(ROOT, 'src'))
++  const relFiles = files.map(rel)
++  const fileSet = new Set(relFiles)
++  /** @type {Map<string, Set<string>>} */
++  const edges = new Map(relFiles.map((f) => [f, new Set()]))
+   /** @type {{ file: string, set: Set<string> }[]} */
+   const prints = []
+-  for (const path of files) {
+-    const f = rel(path)
++  for (let i = 0; i < files.length; i++) {
++    const path = files[i]
++    const f = relFiles[i]
+     const text = readFileSync(path, 'utf8')
+     const v = layerViolations(f, text)
+     if (v) out.layer[f] = v
+     const b = appBoundaryViolations(f, text)
+     if (b) out.boundary[f] = b
++    const rb = rootBarrelViolations(f, text)
++    if (rb) out.barrel[f] = rb
++    const stripped = stripComments(text)
++    for (const m of stripped.matchAll(/(?:\bfrom\s*|\bimport\s*\(?\s*)['"](\.{1,2}\/[^'"]+)['"]/g)) {
++      const target = resolveInternalEdge(f, m[1], fileSet)
++      if (target && target !== f) edges.get(f).add(target)
++    }
+     if (f.endsWith('.tsx') && !EXEMPT.some((d) => f.startsWith(d))) {
+       const s = shingles(text)
+       if (s) prints.push({ file: f, set: s })
+     }
+   }
++  out.cycles = findCycles(edges)
+   for (let i = 0; i < prints.length; i++)
+     for (let j = i + 1; j < prints.length; j++) {
+       const a = prints[i]
+diff --git a/packages/react/scripts/arch-ratchet.test.ts b/packages/react/scripts/arch-ratchet.test.ts
+index 1c20e73e..6af5de7d 100644
+--- a/packages/react/scripts/arch-ratchet.test.ts
++++ b/packages/react/scripts/arch-ratchet.test.ts
+@@ -5,11 +5,13 @@ import {
+   appBoundaryViolations,
+   archRatchetNeeded,
+   compare,
++  findCycles,
+   isAppearanceBool,
+   jaccard,
+   layerOf,
+   layerViolations,
+   readBaseline,
++  rootBarrelViolations,
+   scan,
+   shingles,
+ } from './arch-ratchet.mjs'
+@@ -153,3 +155,27 @@ describe('应用名边界（#528，取法 Tern just boundary）', () => {
+     expect(appBoundaryViolations('src/katana/foo.tsx', leaked)).toBe(2)
+   })
+ })
++
++describe('零循环依赖与零根桶回流门禁', () => {
++  it('Tarjan SCC 检测内部循环依赖，无环图返回空对象', () => {
++    const dag = new Map([
++      ['src/a.ts', new Set(['src/b.ts'])],
++      ['src/b.ts', new Set(['src/c.ts'])],
++      ['src/c.ts', new Set()],
++    ])
++    expect(findCycles(dag)).toEqual({})
++
++    const cyclic = new Map([
++      ['src/a.ts', new Set(['src/b.ts'])],
++      ['src/b.ts', new Set(['src/a.ts'])],
++      ['src/c.ts', new Set(['src/a.ts'])],
++    ])
++    expect(findCycles(cyclic)).toEqual({ 'src/a.ts <-> src/b.ts': 2 })
++  })
++
++  it('禁止内部模块反向导入出口大桶 src/index.ts', () => {
++    expect(rootBarrelViolations('src/a2ui/components/foo.tsx', "import { Button } from '../../index.ts'")).toBe(1)
++    expect(rootBarrelViolations('src/a2ui/components/foo.tsx', "import { Button } from '../../primitives/index.ts'")).toBe(0)
++    expect(rootBarrelViolations('src/index.ts', "export * from './primitives/index.ts'")).toBe(0)
++  })
++})
+diff --git a/packages/react/src/a2ui/components/katana-accordion.tsx b/packages/react/src/a2ui/components/katana-accordion.tsx
+index e6f20da8..52070b62 100644
+--- a/packages/react/src/a2ui/components/katana-accordion.tsx
++++ b/packages/react/src/a2ui/components/katana-accordion.tsx
+@@ -4,8 +4,7 @@ import { createComponentImplementation } from '@a2ui/react'
+ import type { ComponentApi } from '@a2ui/web_core'
+ import { CommonSchemas } from '@a2ui/web_core/v1_0'
+ import { z } from 'zod'
+-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '../../index.ts'
+-import { Cell, weightSchema } from '../support.tsx'
++import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '../../primitives/index.ts'import { Cell, weightSchema } from '../support.tsx'
+ 
+ export const KatanaAccordionApi = {
+   name: 'KatanaAccordion',
+diff --git a/packages/react/src/a2ui/components/katana-ai-status.tsx b/packages/react/src/a2ui/components/katana-ai-status.tsx
+index 3f1a0000..905af5e9 100644
+--- a/packages/react/src/a2ui/components/katana-ai-status.tsx
++++ b/packages/react/src/a2ui/components/katana-ai-status.tsx
+@@ -4,8 +4,7 @@ import { createComponentImplementation } from '@a2ui/react'
+ import type { ComponentApi } from '@a2ui/web_core'
+ import { CommonSchemas } from '@a2ui/web_core/v1_0'
+ import { z } from 'zod'
+-import { AiStatus } from '../../index.ts'
+-import { Cell, weightSchema } from '../support.tsx'
++import { AiStatus } from '../../katana/index.ts'import { Cell, weightSchema } from '../support.tsx'
+ 
+ export const KatanaAiStatusApi = {
+   name: 'KatanaAiStatus',
+diff --git a/packages/react/src/a2ui/components/katana-alert.tsx b/packages/react/src/a2ui/components/katana-alert.tsx
+index 0a022554..cf517265 100644
+--- a/packages/react/src/a2ui/components/katana-alert.tsx
++++ b/packages/react/src/a2ui/components/katana-alert.tsx
+@@ -4,8 +4,7 @@ import { createComponentImplementation } from '@a2ui/react'
+ import type { ComponentApi } from '@a2ui/web_core'
+ import { CommonSchemas } from '@a2ui/web_core/v1_0'
+ import { z } from 'zod'
+-import { Alert, AlertDescription, AlertTitle } from '../../index.ts'
+-import { Cell, weightSchema } from '../support.tsx'
++import { Alert, AlertDescription, AlertTitle } from '../../primitives/index.ts'import { Cell, weightSchema } from '../support.tsx'
+ 
+ export const KatanaAlertApi = {
+   name: 'KatanaAlert',
+diff --git a/packages/react/src/a2ui/components/katana-badge-group.tsx b/packages/react/src/a2ui/components/katana-badge-group.tsx
+index 07fccfd4..0c8a802c 100644
+--- a/packages/react/src/a2ui/components/katana-badge-group.tsx
++++ b/packages/react/src/a2ui/components/katana-badge-group.tsx
+@@ -4,8 +4,7 @@ import { createComponentImplementation } from '@a2ui/react'
+ import type { ComponentApi } from '@a2ui/web_core'
+ import { CommonSchemas } from '@a2ui/web_core/v1_0'
+ import { z } from 'zod'
+-import { BadgeGroup } from '../../index.ts'
+-import { Cell, parseList, weightSchema } from '../support.tsx'
++import { BadgeGroup } from '../../katana/index.ts'import { Cell, parseList, weightSchema } from '../support.tsx'
+ 
+ const itemSchema = z
+   .object({
+diff --git a/packages/react/src/a2ui/components/katana-button.tsx b/packages/react/src/a2ui/components/katana-button.tsx
+index 40b3a4a9..203ecf44 100644
+--- a/packages/react/src/a2ui/components/katana-button.tsx
++++ b/packages/react/src/a2ui/components/katana-button.tsx
+@@ -4,8 +4,7 @@ import { createComponentImplementation } from '@a2ui/react'
+ import type { ComponentApi } from '@a2ui/web_core'
+ import { CommonSchemas } from '@a2ui/web_core/v1_0'
+ import { z } from 'zod'
+-import { Button } from '../../index.ts'
+-import { Cell, actionSchema, weightSchema } from '../support.tsx'
++import { Button } from '../../primitives/index.ts'import { Cell, actionSchema, weightSchema } from '../support.tsx'
+ 
+ export const KatanaButtonApi = {
+   name: 'KatanaButton',
+diff --git a/packages/react/src/a2ui/components/katana-checkbox.tsx b/packages/react/src/a2ui/components/katana-checkbox.tsx
+index 774d9a04..71c928a7 100644
+--- a/packages/react/src/a2ui/components/katana-checkbox.tsx
++++ b/packages/react/src/a2ui/components/katana-checkbox.tsx
+@@ -4,8 +4,7 @@ import { createComponentImplementation } from '@a2ui/react'
+ import type { ComponentApi } from '@a2ui/web_core'
+ import { CommonSchemas } from '@a2ui/web_core/v1_0'
+ import { z } from 'zod'
+-import { Checkbox, Field, FieldLabel, useFieldControl } from '../../index.ts'
+-import { Cell, weightSchema } from '../support.tsx'
++import { Checkbox, Field, FieldLabel, useFieldControl } from '../../primitives/index.ts'import { Cell, weightSchema } from '../support.tsx'
+ 
+ export const KatanaCheckboxApi = {
+   name: 'KatanaCheckbox',
+diff --git a/packages/react/src/a2ui/components/katana-chip-group.tsx b/packages/react/src/a2ui/components/katana-chip-group.tsx
+index 4d549ddc..1a4f5d72 100644
+--- a/packages/react/src/a2ui/components/katana-chip-group.tsx
++++ b/packages/react/src/a2ui/components/katana-chip-group.tsx
+@@ -4,8 +4,7 @@ import { createComponentImplementation } from '@a2ui/react'
+ import type { ComponentApi } from '@a2ui/web_core'
+ import { CommonSchemas } from '@a2ui/web_core/v1_0'
+ import { z } from 'zod'
+-import { ChipGroup } from '../../index.ts'
+-import { Cell, weightSchema } from '../support.tsx'
++import { ChipGroup } from '../../patterns/index.ts'import { Cell, weightSchema } from '../support.tsx'
+ 
+ export const KatanaChipGroupApi = {
+   name: 'KatanaChipGroup',
+diff --git a/packages/react/src/a2ui/components/katana-code-block.tsx b/packages/react/src/a2ui/components/katana-code-block.tsx
+index b40b80a4..2dc129e1 100644
+--- a/packages/react/src/a2ui/components/katana-code-block.tsx
++++ b/packages/react/src/a2ui/components/katana-code-block.tsx
+@@ -4,8 +4,7 @@ import { createComponentImplementation } from '@a2ui/react'
+ import type { ComponentApi } from '@a2ui/web_core'
+ import { CommonSchemas } from '@a2ui/web_core/v1_0'
+ import { z } from 'zod'
+-import { CodeBlock } from '../../index.ts'
+-import { Cell, weightSchema } from '../support.tsx'
++import { CodeBlock } from '../../katana/index.ts'import { Cell, weightSchema } from '../support.tsx'
+ 
+ export const KatanaCodeBlockApi = {
+   name: 'KatanaCodeBlock',
+diff --git a/packages/react/src/a2ui/components/katana-combobox.tsx b/packages/react/src/a2ui/components/katana-combobox.tsx
+index b917a10c..4c4daf89 100644
+--- a/packages/react/src/a2ui/components/katana-combobox.tsx
++++ b/packages/react/src/a2ui/components/katana-combobox.tsx
+@@ -5,20 +5,8 @@ import type { ComponentApi } from '@a2ui/web_core'
+ import { CommonSchemas } from '@a2ui/web_core/v1_0'
+ import { useState } from 'react'
+ import { z } from 'zod'
+-import {
+-  Combobox,
+-  ComboboxContent,
+-  ComboboxEmpty,
+-  ComboboxInput,
+-  ComboboxItem,
+-  ComboboxList,
+-  ComboboxTrigger,
+-  Field,
+-  FieldError,
+-  FieldLabel,
+-  useFieldControl,
+-} from '../../index.ts'
+-import { Cell, weightSchema } from '../support.tsx'
++import { Combobox, ComboboxContent, ComboboxEmpty, ComboboxInput, ComboboxItem, ComboboxList, ComboboxTrigger } from '../../patterns/index.ts'
++import { Field, FieldError, FieldLabel, useFieldControl } from '../../primitives/index.ts'import { Cell, weightSchema } from '../support.tsx'
+ 
+ export const KatanaComboboxApi = {
+   name: 'KatanaCombobox',
+diff --git a/packages/react/src/a2ui/components/katana-command.tsx b/packages/react/src/a2ui/components/katana-command.tsx
+index 0796b999..d2321109 100644
+--- a/packages/react/src/a2ui/components/katana-command.tsx
++++ b/packages/react/src/a2ui/components/katana-command.tsx
+@@ -5,16 +5,7 @@ import type { ComponentApi } from '@a2ui/web_core'
+ import { CommonSchemas } from '@a2ui/web_core/v1_0'
+ import { useMemo } from 'react'
+ import { z } from 'zod'
+-import {
+-  Command,
+-  CommandEmpty,
+-  CommandGroup,
+-  CommandInput,
+-  CommandItem,
+-  CommandList,
+-  CommandShortcut,
+-} from '../../index.ts'
+-import { Cell, actionSchema, parseList, weightSchema } from '../support.tsx'
++import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandShortcut } from '../../primitives/index.ts'import { Cell, actionSchema, parseList, weightSchema } from '../support.tsx'
+ 
+ const itemSchema = z
+   .object({
+diff --git a/packages/react/src/a2ui/components/katana-data-grid.tsx b/packages/react/src/a2ui/components/katana-data-grid.tsx
+index cef69a4b..fdda5438 100644
+--- a/packages/react/src/a2ui/components/katana-data-grid.tsx
++++ b/packages/react/src/a2ui/components/katana-data-grid.tsx
+@@ -14,8 +14,7 @@ import {
+   type GridColumn,
+   type GridColumnLayout,
+ } from '../../blocks/index.ts'
+-import type { RowAction } from '../../index.ts'
+-import { text, withExtension } from '../blocks-support.ts'
++import type { RowAction } from '../../quotes/index.ts'import { text, withExtension } from '../blocks-support.ts'
+ import { Cell, actionSchema, fill, isoToMs, weightSchema } from '../support.tsx'
+ 
+ /** 行数上限：再多的行由智能体分页，别一次塞进数据模型。 */
+diff --git a/packages/react/src/a2ui/components/katana-date-range-picker.tsx b/packages/react/src/a2ui/components/katana-date-range-picker.tsx
+index f5db1587..0acd5813 100644
+--- a/packages/react/src/a2ui/components/katana-date-range-picker.tsx
++++ b/packages/react/src/a2ui/components/katana-date-range-picker.tsx
+@@ -4,8 +4,8 @@ import { createComponentImplementation } from '@a2ui/react'
+ import type { ComponentApi } from '@a2ui/web_core'
+ import { CommonSchemas } from '@a2ui/web_core/v1_0'
+ import { z } from 'zod'
+-import { DateRangePicker, Field, FieldLabel } from '../../index.ts'
+-import { Cell, weightSchema } from '../support.tsx'
++import { DateRangePicker } from '../../patterns/index.ts'
++import { Field, FieldLabel } from '../../primitives/index.ts'import { Cell, weightSchema } from '../support.tsx'
+ 
+ const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "A day as 'YYYY-MM-DD'.")
+ 
+diff --git a/packages/react/src/a2ui/components/katana-date-time-input.tsx b/packages/react/src/a2ui/components/katana-date-time-input.tsx
+index bba50948..f28104e7 100644
+--- a/packages/react/src/a2ui/components/katana-date-time-input.tsx
++++ b/packages/react/src/a2ui/components/katana-date-time-input.tsx
+@@ -4,8 +4,8 @@ import { createComponentImplementation } from '@a2ui/react'
+ import type { ComponentApi } from '@a2ui/web_core'
+ import { CommonSchemas } from '@a2ui/web_core/v1_0'
+ import { z } from 'zod'
+-import { DateTimeInput, Field, FieldLabel } from '../../index.ts'
+-import { Cell, fill, joinIso, splitIso, weightSchema } from '../support.tsx'
++import { DateTimeInput } from '../../patterns/index.ts'
++import { Field, FieldLabel } from '../../primitives/index.ts'import { Cell, fill, joinIso, splitIso, weightSchema } from '../support.tsx'
+ 
+ export const KatanaDateTimeInputApi = {
+   name: 'KatanaDateTimeInput',
+diff --git a/packages/react/src/a2ui/components/katana-decimal-field.tsx b/packages/react/src/a2ui/components/katana-decimal-field.tsx
+index 15411cc5..8c3d3a97 100644
+--- a/packages/react/src/a2ui/components/katana-decimal-field.tsx
++++ b/packages/react/src/a2ui/components/katana-decimal-field.tsx
+@@ -4,8 +4,7 @@ import { createComponentImplementation } from '@a2ui/react'
+ import type { ComponentApi } from '@a2ui/web_core'
+ import { CommonSchemas } from '@a2ui/web_core/v1_0'
+ import { z } from 'zod'
+-import { Field, FieldError, FieldLabel } from '../../index.ts'
+-import { DecimalField } from '../../quant/index.ts'
++import { Field, FieldError, FieldLabel } from '../../primitives/index.ts'import { DecimalField } from '../../quant/index.ts'
+ import { Cell, weightSchema } from '../support.tsx'
+ 
+ const decimal = z.string().regex(/^\d+(\.\d+)?$/, 'A plain decimal such as "0.01".')
+diff --git a/packages/react/src/a2ui/components/katana-duration-picker.tsx b/packages/react/src/a2ui/components/katana-duration-picker.tsx
+index a1ad265b..d7e73f02 100644
+--- a/packages/react/src/a2ui/components/katana-duration-picker.tsx
++++ b/packages/react/src/a2ui/components/katana-duration-picker.tsx
+@@ -4,8 +4,8 @@ import { createComponentImplementation } from '@a2ui/react'
+ import type { ComponentApi } from '@a2ui/web_core'
+ import { CommonSchemas } from '@a2ui/web_core/v1_0'
+ import { z } from 'zod'
+-import { DurationPicker, Field, FieldLabel } from '../../index.ts'
+-import { Cell, weightSchema } from '../support.tsx'
++import { DurationPicker } from '../../patterns/index.ts'
++import { Field, FieldLabel } from '../../primitives/index.ts'import { Cell, weightSchema } from '../support.tsx'
+ 
+ export const KatanaDurationPickerApi = {
+   name: 'KatanaDurationPicker',
+diff --git a/packages/react/src/a2ui/components/katana-gauge-bar.tsx b/packages/react/src/a2ui/components/katana-gauge-bar.tsx
+index 31455df2..a09f6820 100644
+--- a/packages/react/src/a2ui/components/katana-gauge-bar.tsx
++++ b/packages/react/src/a2ui/components/katana-gauge-bar.tsx
+@@ -4,8 +4,7 @@ import { createComponentImplementation } from '@a2ui/react'
+ import type { ComponentApi } from '@a2ui/web_core'
+ import { CommonSchemas } from '@a2ui/web_core/v1_0'
+ import { z } from 'zod'
+-import { GaugeBar } from '../../index.ts'
+-import { Cell, weightSchema } from '../support.tsx'
++import { GaugeBar } from '../../quotes/index.ts'import { Cell, weightSchema } from '../support.tsx'
+ 
+ export const KatanaGaugeBarApi = {
+   name: 'KatanaGaugeBar',
+diff --git a/packages/react/src/a2ui/components/katana-json-viewer.tsx b/packages/react/src/a2ui/components/katana-json-viewer.tsx
+index 3eaa615b..cee5ea95 100644
+--- a/packages/react/src/a2ui/components/katana-json-viewer.tsx
++++ b/packages/react/src/a2ui/components/katana-json-viewer.tsx
+@@ -5,8 +5,7 @@ import type { ComponentApi } from '@a2ui/web_core'
+ import { CommonSchemas } from '@a2ui/web_core/v1_0'
+ import { useMemo } from 'react'
+ import { z } from 'zod'
+-import { JsonViewer, type JsonViewerLabels } from '../../index.ts'
+-import { Cell, fill, weightSchema } from '../support.tsx'
++import { JsonViewer, type JsonViewerLabels } from '../../katana/index.ts'import { Cell, fill, weightSchema } from '../support.tsx'
+ 
+ export const KatanaJsonViewerApi = {
+   name: 'KatanaJsonViewer',
+diff --git a/packages/react/src/a2ui/components/katana-lcd.tsx b/packages/react/src/a2ui/components/katana-lcd.tsx
+index 30eedceb..db471e42 100644
+--- a/packages/react/src/a2ui/components/katana-lcd.tsx
++++ b/packages/react/src/a2ui/components/katana-lcd.tsx
+@@ -4,8 +4,7 @@ import { createComponentImplementation } from '@a2ui/react'
+ import type { ComponentApi } from '@a2ui/web_core'
+ import { CommonSchemas } from '@a2ui/web_core/v1_0'
+ import { z } from 'zod'
+-import { Lcd } from '../../index.ts'
+-import { Cell, weightSchema } from '../support.tsx'
++import { Lcd } from '../../katana/index.ts'import { Cell, weightSchema } from '../support.tsx'
+ 
+ const TONES = ['neutral', 'ok', 'warn', 'danger', 'up', 'down', 'flat', 'accent'] as const
+ 
+diff --git a/packages/react/src/a2ui/components/katana-led.tsx b/packages/react/src/a2ui/components/katana-led.tsx
+index 2a7886b1..32260d10 100644
+--- a/packages/react/src/a2ui/components/katana-led.tsx
++++ b/packages/react/src/a2ui/components/katana-led.tsx
+@@ -4,8 +4,7 @@ import { createComponentImplementation } from '@a2ui/react'
+ import type { ComponentApi } from '@a2ui/web_core'
+ import { CommonSchemas } from '@a2ui/web_core/v1_0'
+ import { z } from 'zod'
+-import { Led } from '../../index.ts'
+-import { Cell, weightSchema } from '../support.tsx'
++import { Led } from '../../katana/index.ts'import { Cell, weightSchema } from '../support.tsx'
+ 
+ const TONES = ['off', 'neutral', 'accent', 'ok', 'warn', 'danger'] as const
+ const GROUPS = ['A', 'B', 'C', 'D'] as const
+diff --git a/packages/react/src/a2ui/components/katana-limit-ladder.tsx b/packages/react/src/a2ui/components/katana-limit-ladder.tsx
+index 533aa2d4..2500cae8 100644
+--- a/packages/react/src/a2ui/components/katana-limit-ladder.tsx
++++ b/packages/react/src/a2ui/components/katana-limit-ladder.tsx
+@@ -5,8 +5,7 @@ import type { ComponentApi } from '@a2ui/web_core'
+ import { CommonSchemas } from '@a2ui/web_core/v1_0'
+ import { useMemo, useState } from 'react'
+ import { z } from 'zod'
+-import type { RowAction } from '../../index.ts'
+-import { LimitLadder, type LadderLevel } from '../../quant/index.ts'
++import type { RowAction } from '../../quotes/index.ts'import { LimitLadder, type LadderLevel } from '../../quant/index.ts'
+ import { text, withExtension } from '../blocks-support.ts'
+ import { Cell, actionSchema, fill, parseList, weightSchema } from '../support.tsx'
+ 
+diff --git a/packages/react/src/a2ui/components/katana-multi-select.tsx b/packages/react/src/a2ui/components/katana-multi-select.tsx
+index 90a15f46..c7297d08 100644
+--- a/packages/react/src/a2ui/components/katana-multi-select.tsx
++++ b/packages/react/src/a2ui/components/katana-multi-select.tsx
+@@ -4,8 +4,8 @@ import { createComponentImplementation } from '@a2ui/react'
+ import type { ComponentApi } from '@a2ui/web_core'
+ import { CommonSchemas } from '@a2ui/web_core/v1_0'
+ import { z } from 'zod'
+-import { Field, FieldLabel, MultiSelect } from '../../index.ts'
+-import { Cell, weightSchema } from '../support.tsx'
++import { MultiSelect } from '../../patterns/index.ts'
++import { Field, FieldLabel } from '../../primitives/index.ts'import { Cell, weightSchema } from '../support.tsx'
+ 
+ export const KatanaMultiSelectApi = {
+   name: 'KatanaMultiSelect',
+diff --git a/packages/react/src/a2ui/components/katana-number-input.tsx b/packages/react/src/a2ui/components/katana-number-input.tsx
+index be07b60b..2d1f7efd 100644
+--- a/packages/react/src/a2ui/components/katana-number-input.tsx
++++ b/packages/react/src/a2ui/components/katana-number-input.tsx
+@@ -4,8 +4,8 @@ import { createComponentImplementation } from '@a2ui/react'
+ import type { ComponentApi } from '@a2ui/web_core'
+ import { CommonSchemas } from '@a2ui/web_core/v1_0'
+ import { z } from 'zod'
+-import { Field, FieldError, FieldLabel, NumberInput } from '../../index.ts'
+-import { Cell, weightSchema } from '../support.tsx'
++import { NumberInput } from '../../patterns/index.ts'
++import { Field, FieldError, FieldLabel } from '../../primitives/index.ts'import { Cell, weightSchema } from '../support.tsx'
+ 
+ export const KatanaNumberInputApi = {
+   name: 'KatanaNumberInput',
+diff --git a/packages/react/src/a2ui/components/katana-password-input.tsx b/packages/react/src/a2ui/components/katana-password-input.tsx
+index 8634753f..95ada57a 100644
+--- a/packages/react/src/a2ui/components/katana-password-input.tsx
++++ b/packages/react/src/a2ui/components/katana-password-input.tsx
+@@ -6,8 +6,8 @@ import type { ComponentApi } from '@a2ui/web_core'
+ import { CommonSchemas } from '@a2ui/web_core/v1_0'
+ import { useEffect, useRef, useState } from 'react'
+ import { z } from 'zod'
+-import { Field, FieldError, FieldLabel, PasswordInput, useFieldControl } from '../../index.ts'
+-import { Cell, weightSchema } from '../support.tsx'
++import { PasswordInput } from '../../patterns/index.ts'
++import { Field, FieldError, FieldLabel, useFieldControl } from '../../primitives/index.ts'import { Cell, weightSchema } from '../support.tsx'
+ 
+ export const KatanaPasswordInputApi = {
+   name: 'KatanaPasswordInput',
+diff --git a/packages/react/src/a2ui/components/katana-price-tag.tsx b/packages/react/src/a2ui/components/katana-price-tag.tsx
+index eae7a012..70a6ac89 100644
+--- a/packages/react/src/a2ui/components/katana-price-tag.tsx
++++ b/packages/react/src/a2ui/components/katana-price-tag.tsx
+@@ -4,8 +4,7 @@ import { createComponentImplementation } from '@a2ui/react'
+ import type { ComponentApi } from '@a2ui/web_core'
+ import { CommonSchemas } from '@a2ui/web_core/v1_0'
+ import { z } from 'zod'
+-import { PriceTag } from '../../index.ts'
+-import { Cell, weightSchema } from '../support.tsx'
++import { PriceTag } from '../../quotes/index.ts'import { Cell, weightSchema } from '../support.tsx'
+ 
+ export const KatanaPriceTagApi = {
+   name: 'KatanaPriceTag',
+diff --git a/packages/react/src/a2ui/components/katana-progress.tsx b/packages/react/src/a2ui/components/katana-progress.tsx
+index 70293eea..21079a24 100644
+--- a/packages/react/src/a2ui/components/katana-progress.tsx
++++ b/packages/react/src/a2ui/components/katana-progress.tsx
+@@ -4,8 +4,7 @@ import { createComponentImplementation } from '@a2ui/react'
+ import type { ComponentApi } from '@a2ui/web_core'
+ import { CommonSchemas } from '@a2ui/web_core/v1_0'
+ import { z } from 'zod'
+-import { Progress } from '../../index.ts'
+-import { Cell, weightSchema } from '../support.tsx'
++import { Progress } from '../../primitives/index.ts'import { Cell, weightSchema } from '../support.tsx'
+ 
+ const TONES = ['neutral', 'ok', 'warn', 'danger'] as const
+ 
+diff --git a/packages/react/src/a2ui/components/katana-quote-card.tsx b/packages/react/src/a2ui/components/katana-quote-card.tsx
+index 4467ac9f..739b2b9d 100644
+--- a/packages/react/src/a2ui/components/katana-quote-card.tsx
++++ b/packages/react/src/a2ui/components/katana-quote-card.tsx
+@@ -5,8 +5,7 @@ import { createComponentImplementation } from '@a2ui/react'
+ import type { ComponentApi } from '@a2ui/web_core'
+ import { CommonSchemas } from '@a2ui/web_core/v1_0'
+ import { z } from 'zod'
+-import { QuoteCard } from '../../index.ts'
+-import { Cell, actionSchema, numberList, numberListSchema, weightSchema } from '../support.tsx'
++import { QuoteCard } from '../../quotes/index.ts'import { Cell, actionSchema, numberList, numberListSchema, weightSchema } from '../support.tsx'
+ 
+ export const KatanaQuoteCardApi = {
+   name: 'KatanaQuoteCard',
+diff --git a/packages/react/src/a2ui/components/katana-range-bar.tsx b/packages/react/src/a2ui/components/katana-range-bar.tsx
+index d985156f..4358bcf1 100644
+--- a/packages/react/src/a2ui/components/katana-range-bar.tsx
++++ b/packages/react/src/a2ui/components/katana-range-bar.tsx
+@@ -5,8 +5,7 @@ import type { ComponentApi } from '@a2ui/web_core'
+ import { CommonSchemas } from '@a2ui/web_core/v1_0'
+ import { useMemo } from 'react'
+ import { z } from 'zod'
+-import { RangeBar } from '../../index.ts'
+-import { Cell, weightSchema } from '../support.tsx'
++import { RangeBar } from '../../quotes/index.ts'import { Cell, weightSchema } from '../support.tsx'
+ 
+ export const KatanaRangeBarApi = {
+   name: 'KatanaRangeBar',
+diff --git a/packages/react/src/a2ui/components/katana-rating-gauge.tsx b/packages/react/src/a2ui/components/katana-rating-gauge.tsx
+index 8fea6ce9..28e9f1aa 100644
+--- a/packages/react/src/a2ui/components/katana-rating-gauge.tsx
++++ b/packages/react/src/a2ui/components/katana-rating-gauge.tsx
+@@ -4,8 +4,7 @@ import { createComponentImplementation } from '@a2ui/react'
+ import type { ComponentApi } from '@a2ui/web_core'
+ import { CommonSchemas } from '@a2ui/web_core/v1_0'
+ import { z } from 'zod'
+-import { RatingGauge } from '../../index.ts'
+-import { Cell, weightSchema } from '../support.tsx'
++import { RatingGauge } from '../../quotes/index.ts'import { Cell, weightSchema } from '../support.tsx'
+ 
+ export const KatanaRatingGaugeApi = {
+   name: 'KatanaRatingGauge',
+diff --git a/packages/react/src/a2ui/components/katana-rolling-text.tsx b/packages/react/src/a2ui/components/katana-rolling-text.tsx
+index 4d7608a3..b3441b6f 100644
+--- a/packages/react/src/a2ui/components/katana-rolling-text.tsx
++++ b/packages/react/src/a2ui/components/katana-rolling-text.tsx
+@@ -4,8 +4,7 @@ import { createComponentImplementation } from '@a2ui/react'
+ import type { ComponentApi } from '@a2ui/web_core'
+ import { CommonSchemas } from '@a2ui/web_core/v1_0'
+ import { z } from 'zod'
+-import { RollingText } from '../../index.ts'
+-import { Cell, weightSchema } from '../support.tsx'
++import { RollingText } from '../../katana/index.ts'import { Cell, weightSchema } from '../support.tsx'
+ 
+ export const KatanaRollingTextApi = {
+   name: 'KatanaRollingText',
+diff --git a/packages/react/src/a2ui/components/katana-select.tsx b/packages/react/src/a2ui/components/katana-select.tsx
+index e2e4344b..9461d440 100644
+--- a/packages/react/src/a2ui/components/katana-select.tsx
++++ b/packages/react/src/a2ui/components/katana-select.tsx
+@@ -4,18 +4,7 @@ import { createComponentImplementation } from '@a2ui/react'
+ import type { ComponentApi } from '@a2ui/web_core'
+ import { CommonSchemas } from '@a2ui/web_core/v1_0'
+ import { z } from 'zod'
+-import {
+-  Field,
+-  FieldError,
+-  FieldLabel,
+-  Select,
+-  SelectContent,
+-  SelectItem,
+-  SelectTrigger,
+-  SelectValue,
+-  useFieldControl,
+-} from '../../index.ts'
+-import { Cell, weightSchema } from '../support.tsx'
++import { Field, FieldError, FieldLabel, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, useFieldControl } from '../../primitives/index.ts'import { Cell, weightSchema } from '../support.tsx'
+ 
+ export const KatanaSelectApi = {
+   name: 'KatanaSelect',
+diff --git a/packages/react/src/a2ui/components/katana-slider.tsx b/packages/react/src/a2ui/components/katana-slider.tsx
+index 5f556329..e865cc3f 100644
+--- a/packages/react/src/a2ui/components/katana-slider.tsx
++++ b/packages/react/src/a2ui/components/katana-slider.tsx
+@@ -4,8 +4,7 @@ import { createComponentImplementation } from '@a2ui/react'
+ import type { ComponentApi } from '@a2ui/web_core'
+ import { CommonSchemas } from '@a2ui/web_core/v1_0'
+ import { z } from 'zod'
+-import { Field, FieldLabel, Slider } from '../../index.ts'
+-import { Cell, weightSchema } from '../support.tsx'
++import { Field, FieldLabel, Slider } from '../../primitives/index.ts'import { Cell, weightSchema } from '../support.tsx'
+ 
+ export const KatanaSliderApi = {
+   name: 'KatanaSlider',
+diff --git a/packages/react/src/a2ui/components/katana-sparkline.tsx b/packages/react/src/a2ui/components/katana-sparkline.tsx
+index f800f213..49f42c29 100644
+--- a/packages/react/src/a2ui/components/katana-sparkline.tsx
++++ b/packages/react/src/a2ui/components/katana-sparkline.tsx
+@@ -4,8 +4,7 @@ import { createComponentImplementation } from '@a2ui/react'
+ import type { ComponentApi } from '@a2ui/web_core'
+ import { CommonSchemas } from '@a2ui/web_core/v1_0'
+ import { z } from 'zod'
+-import { Sparkline } from '../../index.ts'
+-import { Cell, numberList, numberListSchema, weightSchema } from '../support.tsx'
++import { Sparkline } from '../../quotes/index.ts'import { Cell, numberList, numberListSchema, weightSchema } from '../support.tsx'
+ 
+ export const KatanaSparklineApi = {
+   name: 'KatanaSparkline',
+diff --git a/packages/react/src/a2ui/components/katana-splitter.tsx b/packages/react/src/a2ui/components/katana-splitter.tsx
+index 30f2e003..260ec656 100644
+--- a/packages/react/src/a2ui/components/katana-splitter.tsx
++++ b/packages/react/src/a2ui/components/katana-splitter.tsx
+@@ -5,8 +5,7 @@ import type { ComponentApi } from '@a2ui/web_core'
+ import { CommonSchemas } from '@a2ui/web_core/v1_0'
+ import { useState } from 'react'
+ import { z } from 'zod'
+-import { Splitter } from '../../index.ts'
+-import { text } from '../blocks-support.ts'
++import { Splitter } from '../../primitives/index.ts'import { text } from '../blocks-support.ts'
+ import { Cell, fill, weightSchema } from '../support.tsx'
+ 
+ export const KatanaSplitterApi = {
+diff --git a/packages/react/src/a2ui/components/katana-status-icon.tsx b/packages/react/src/a2ui/components/katana-status-icon.tsx
+index 517662a2..6141b0c8 100644
+--- a/packages/react/src/a2ui/components/katana-status-icon.tsx
++++ b/packages/react/src/a2ui/components/katana-status-icon.tsx
+@@ -4,8 +4,7 @@ import { createComponentImplementation } from '@a2ui/react'
+ import type { ComponentApi } from '@a2ui/web_core'
+ import { CommonSchemas } from '@a2ui/web_core/v1_0'
+ import { z } from 'zod'
+-import { StatusIcon } from '../../index.ts'
+-import { Cell, weightSchema } from '../support.tsx'
++import { StatusIcon } from '../../katana/index.ts'import { Cell, weightSchema } from '../support.tsx'
+ 
+ const TONES = ['ok', 'warn', 'danger', 'neutral', 'info', 'pending'] as const
+ 
+diff --git a/packages/react/src/a2ui/components/katana-step-player.tsx b/packages/react/src/a2ui/components/katana-step-player.tsx
+index 6ca752d5..9e763fe5 100644
+--- a/packages/react/src/a2ui/components/katana-step-player.tsx
++++ b/packages/react/src/a2ui/components/katana-step-player.tsx
+@@ -3,8 +3,7 @@
+ import { createComponentImplementation } from '@a2ui/react'
+ import type { ComponentApi } from '@a2ui/web_core'
+ import { z } from 'zod'
+-import { StepPlayer } from '../../index.ts'
+-import { text, withExtension } from '../blocks-support.ts'
++import { StepPlayer } from '../../katana/index.ts'import { text, withExtension } from '../blocks-support.ts'
+ import { Cell, actionSchema, fill, weightSchema } from '../support.tsx'
+ 
+ export const KatanaStepPlayerApi = {
+diff --git a/packages/react/src/a2ui/components/katana-switch.tsx b/packages/react/src/a2ui/components/katana-switch.tsx
+index 3a17715b..cf514e41 100644
+--- a/packages/react/src/a2ui/components/katana-switch.tsx
++++ b/packages/react/src/a2ui/components/katana-switch.tsx
+@@ -4,8 +4,7 @@ import { createComponentImplementation } from '@a2ui/react'
+ import type { ComponentApi } from '@a2ui/web_core'
+ import { CommonSchemas } from '@a2ui/web_core/v1_0'
+ import { z } from 'zod'
+-import { Field, FieldLabel, Switch, useFieldControl } from '../../index.ts'
+-import { Cell, weightSchema } from '../support.tsx'
++import { Field, FieldLabel, Switch, useFieldControl } from '../../primitives/index.ts'import { Cell, weightSchema } from '../support.tsx'
+ 
+ export const KatanaSwitchApi = {
+   name: 'KatanaSwitch',
+diff --git a/packages/react/src/a2ui/components/katana-symbol-mark.tsx b/packages/react/src/a2ui/components/katana-symbol-mark.tsx
+index f49732da..4a9f4c14 100644
+--- a/packages/react/src/a2ui/components/katana-symbol-mark.tsx
++++ b/packages/react/src/a2ui/components/katana-symbol-mark.tsx
+@@ -4,8 +4,7 @@ import { createComponentImplementation } from '@a2ui/react'
+ import type { ComponentApi } from '@a2ui/web_core'
+ import { CommonSchemas } from '@a2ui/web_core/v1_0'
+ import { z } from 'zod'
+-import { SymbolMark } from '../../index.ts'
+-import { Cell, weightSchema } from '../support.tsx'
++import { SymbolMark } from '../../quotes/index.ts'import { Cell, weightSchema } from '../support.tsx'
+ 
+ export const KatanaSymbolMarkApi = {
+   name: 'KatanaSymbolMark',
+diff --git a/packages/react/src/a2ui/components/katana-task-list.tsx b/packages/react/src/a2ui/components/katana-task-list.tsx
+index 6b8547bb..57a89521 100644
+--- a/packages/react/src/a2ui/components/katana-task-list.tsx
++++ b/packages/react/src/a2ui/components/katana-task-list.tsx
+@@ -6,8 +6,7 @@ import type { ComponentApi } from '@a2ui/web_core'
+ import { CommonSchemas } from '@a2ui/web_core/v1_0'
+ import { useEffect, useMemo, useState } from 'react'
+ import { z } from 'zod'
+-import { TaskList, type Task } from '../../index.ts'
+-import { withExtension } from '../blocks-support.ts'
++import { TaskList, type Task } from '../../patterns/index.ts'import { withExtension } from '../blocks-support.ts'
+ import { Cell, actionSchema, fill, parseList, weightSchema } from '../support.tsx'
+ 
+ const taskSchema = z
+diff --git a/packages/react/src/a2ui/components/katana-text-field.tsx b/packages/react/src/a2ui/components/katana-text-field.tsx
+index aae44254..892d05f3 100644
+--- a/packages/react/src/a2ui/components/katana-text-field.tsx
++++ b/packages/react/src/a2ui/components/katana-text-field.tsx
+@@ -4,8 +4,7 @@ import { createComponentImplementation } from '@a2ui/react'
+ import type { ComponentApi } from '@a2ui/web_core'
+ import { CommonSchemas } from '@a2ui/web_core/v1_0'
+ import { z } from 'zod'
+-import { Field, FieldError, FieldLabel, Input, useFieldControl } from '../../index.ts'
+-import { Cell, weightSchema } from '../support.tsx'
++import { Field, FieldError, FieldLabel, Input, useFieldControl } from '../../primitives/index.ts'import { Cell, weightSchema } from '../support.tsx'
+ 
+ export const KatanaTextFieldApi = {
+   name: 'KatanaTextField',
+diff --git a/packages/react/src/a2ui/components/katana-toast.tsx b/packages/react/src/a2ui/components/katana-toast.tsx
+index e62c4a96..f637fcd3 100644
+--- a/packages/react/src/a2ui/components/katana-toast.tsx
++++ b/packages/react/src/a2ui/components/katana-toast.tsx
+@@ -6,17 +6,8 @@ import type { ComponentApi } from '@a2ui/web_core'
+ import { CommonSchemas } from '@a2ui/web_core/v1_0'
+ import { createContext, useContext, useEffect, useRef, useState } from 'react'
+ import { z } from 'zod'
+-import {
+-  Toast,
+-  ToastClose,
+-  ToastContent,
+-  ToastDescription,
+-  ToastIcon,
+-  ToastText,
+-  ToastTitle,
+-  type Severity,
+-} from '../../index.ts'
+-import { Cell, actionSchema, weightSchema } from '../support.tsx'
++import { Toast, ToastClose, ToastContent, ToastDescription, ToastIcon, ToastText, ToastTitle } from '../../katana/index.ts'
++import type { Severity } from '../../lib/severity.ts'import { Cell, actionSchema, weightSchema } from '../support.tsx'
+ 
+ export type KatanaToastRequest = { title: string; description?: string; tone?: Severity }
+ 
+diff --git a/packages/react/src/a2ui/components/katana-toggle-group.tsx b/packages/react/src/a2ui/components/katana-toggle-group.tsx
+index 3b016ced..37a9164c 100644
+--- a/packages/react/src/a2ui/components/katana-toggle-group.tsx
++++ b/packages/react/src/a2ui/components/katana-toggle-group.tsx
+@@ -4,8 +4,7 @@ import { createComponentImplementation } from '@a2ui/react'
+ import type { ComponentApi } from '@a2ui/web_core'
+ import { CommonSchemas } from '@a2ui/web_core/v1_0'
+ import { z } from 'zod'
+-import { ToggleGroup, ToggleGroupItem } from '../../index.ts'
+-import { Cell, weightSchema } from '../support.tsx'
++import { ToggleGroup, ToggleGroupItem } from '../../primitives/index.ts'import { Cell, weightSchema } from '../support.tsx'
+ 
+ export const KatanaToggleGroupApi = {
+   name: 'KatanaToggleGroup',
+diff --git a/packages/react/src/a2ui/components/katana-treemap.tsx b/packages/react/src/a2ui/components/katana-treemap.tsx
+index 2da1b0ec..64936c6d 100644
+--- a/packages/react/src/a2ui/components/katana-treemap.tsx
++++ b/packages/react/src/a2ui/components/katana-treemap.tsx
+@@ -5,8 +5,7 @@ import { createComponentImplementation } from '@a2ui/react'
+ import type { ComponentApi } from '@a2ui/web_core'
+ import { useMemo } from 'react'
+ import { z } from 'zod'
+-import { Treemap, layoutTreemap, type TreemapItem } from '../../index.ts'
+-import { MAX_ITEMS, dispatch, listSchema, parseCapped, text } from '../chart-support.ts'
++import { Treemap, layoutTreemap, type TreemapItem } from '../../quotes/index.ts'import { MAX_ITEMS, dispatch, listSchema, parseCapped, text } from '../chart-support.ts'
+ import { Cell, actionSchema, weightSchema } from '../support.tsx'
+ 
+ const itemSchema = z
+diff --git a/packages/react/src/a2ui/components/katana-uptime-bars.tsx b/packages/react/src/a2ui/components/katana-uptime-bars.tsx
+index 9d0bb75b..1a2f5caa 100644
+--- a/packages/react/src/a2ui/components/katana-uptime-bars.tsx
++++ b/packages/react/src/a2ui/components/katana-uptime-bars.tsx
+@@ -5,8 +5,7 @@ import { createComponentImplementation } from '@a2ui/react'
+ import type { ComponentApi } from '@a2ui/web_core'
+ import { useMemo } from 'react'
+ import { z } from 'zod'
+-import { UptimeBars } from '../../index.ts'
+-import { dispatch, listSchema, parseCapped, text, viewProps, viewShape } from '../chart-support.ts'
++import { UptimeBars } from '../../blocks/index.ts'import { dispatch, listSchema, parseCapped, text, viewProps, viewShape } from '../chart-support.ts'
+ import { Cell, actionSchema, weightSchema } from '../support.tsx'
+ 
+ const MAX_CELLS = 1000
+diff --git a/packages/react/src/a2ui/components/katana-web-search.tsx b/packages/react/src/a2ui/components/katana-web-search.tsx
+index 45d95582..938f9346 100644
+--- a/packages/react/src/a2ui/components/katana-web-search.tsx
++++ b/packages/react/src/a2ui/components/katana-web-search.tsx
+@@ -5,8 +5,7 @@ import type { ComponentApi } from '@a2ui/web_core'
+ import { CommonSchemas } from '@a2ui/web_core/v1_0'
+ import { useMemo } from 'react'
+ import { z } from 'zod'
+-import { WebSearch, type WebSource } from '../../index.ts'
+-import { Cell, actionSchema, fill, parseList, weightSchema } from '../support.tsx'
++import { WebSearch, type WebSource } from '../../katana/index.ts'import { Cell, actionSchema, fill, parseList, weightSchema } from '../support.tsx'
+ 
+ const sourceSchema = z
+   .object({
+diff --git a/packages/react/src/blocks/data-grid/data-grid-props.ts b/packages/react/src/blocks/data-grid/data-grid-props.ts
+index f4a70b4b..b219a14f 100644
+--- a/packages/react/src/blocks/data-grid/data-grid-props.ts
++++ b/packages/react/src/blocks/data-grid/data-grid-props.ts
+@@ -7,7 +7,6 @@ import type { ReactNode } from 'react'
+ import type { RowAction } from '../../quotes/row-actions.tsx'
+ import type { GridColumn } from './columns.ts'
+ import type { GridSummary } from './grid-summary-row.tsx'
+-import type { GridCardsContext, GridView, GridViewLabels } from './grid-view.tsx'
+ import type { GridMenuEntry } from './host.tsx'
+ import type { SortSpec } from './model.ts'
+ 
+@@ -31,6 +30,35 @@ export type GridColumnLayout = {
+  * comfortable（#90，照 TradingView 选股器）给整页的表（选股器、持仓、报告）：格内左右 12、首列左 20、正文 14px、表头 13px、行间横线；
+  * compact / default 留给面板里的密表（自选栏、盘口），三档原值不变（KATANAview 在用）。
+  */
++export type GridView = 'table' | 'cards'
++
++/** What renderCards gets: the same selection, cursor and click handling as the table rows. */
++export type GridCardsContext = {
++  /** 选中的行 id（跟表格视图同一份）。 */
++  selected: ReadonlySet<string>
++  /** 键盘所在的行（打开的那一行）。 */
++  cursor: string | null
++  /**
++   * Pick a card like clicking a row: plain click selects it and opens it (onOpen), Shift picks a range, Ctrl / Cmd toggles.
++   * 点卡片等于点行：普通点选中并打开（onOpen，调用方在右边出大 K 线），Shift 选一段，Ctrl / Cmd 加减。
++   */
++  pick: (id: string, modifiers?: { shiftKey?: boolean; ctrlKey?: boolean; metaKey?: boolean }) => void
++}
++
++/** Texts of the view bar; English defaults. */
++export type GridViewLabels = {
++  /** 视图切换组的读屏名。 */
++  view?: string
++  table?: string
++  cards?: string
++  /** 卡片视图里排序下拉的读屏名。 */
++  sortBy?: string
++  /** 不排时下拉里的字。 */
++  unsorted?: string
++  ascending?: string
++  descending?: string
++}
++
+ export type GridDensity = 'compact' | 'default' | 'relaxed' | 'comfortable'
+ /** 各档行高（像素）。 */
+ export const ROW_HEIGHTS: Readonly<Record<GridDensity, number>> = {
+diff --git a/packages/react/src/blocks/data-grid/grid-view.tsx b/packages/react/src/blocks/data-grid/grid-view.tsx
+index 62814615..e9d19c55 100644
+--- a/packages/react/src/blocks/data-grid/grid-view.tsx
++++ b/packages/react/src/blocks/data-grid/grid-view.tsx
+@@ -3,41 +3,14 @@ import { ArrowDown, ArrowUp, LayoutGrid, Rows3 } from 'lucide-react'
+ import type { ReactNode } from 'react'
+ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../primitives/select.tsx'
+ import { ToggleGroup, ToggleGroupItem } from '../../primitives/toggle-group.tsx'
+-import type { GridColumnLayout } from './data-grid-props.ts'
++import type { GridCardsContext, GridColumnLayout, GridView, GridViewLabels } from './data-grid-props.ts'
+ import type { SortSpec } from './model.ts'
+ 
+ // 表格 / 卡片视图切换（#435，收掉 #175 的「表格 / 小图视图切换」；功能取自复盘吧选股结果 Z93 与 TSP S07，样子是我们的）。
+ // 卡片怎么画由调用方给（renderCards，A 股选股结果用 MiniKCardGrid），表只管：同一份行（排好序、筛好的）、同一份选择与所在行、同一个排序。
+ // 卡片视图没有表头，排序挪到视图条上：一个列下拉加一个升 / 降钮，改的是同一个 sort（调用方的 onSortChange）。
+ 
+-export type GridView = 'table' | 'cards'
+-
+-/** What renderCards gets: the same selection, cursor and click handling as the table rows. */
+-export type GridCardsContext = {
+-  /** 选中的行 id（跟表格视图同一份）。 */
+-  selected: ReadonlySet<string>
+-  /** 键盘所在的行（打开的那一行）。 */
+-  cursor: string | null
+-  /**
+-   * Pick a card like clicking a row: plain click selects it and opens it (onOpen), Shift picks a range, Ctrl / Cmd toggles.
+-   * 点卡片等于点行：普通点选中并打开（onOpen，调用方在右边出大 K 线），Shift 选一段，Ctrl / Cmd 加减。
+-   */
+-  pick: (id: string, modifiers?: { shiftKey?: boolean; ctrlKey?: boolean; metaKey?: boolean }) => void
+-}
+-
+-/** Texts of the view bar; English defaults. */
+-export type GridViewLabels = {
+-  /** 视图切换组的读屏名。 */
+-  view?: string
+-  table?: string
+-  cards?: string
+-  /** 卡片视图里排序下拉的读屏名。 */
+-  sortBy?: string
+-  /** 不排时下拉里的字。 */
+-  unsorted?: string
+-  ascending?: string
+-  descending?: string
+-}
++export type { GridCardsContext, GridView, GridViewLabels } from './data-grid-props.ts'
+ 
+ export const DEFAULT_VIEW_LABELS: Required<GridViewLabels> = {
+   view: 'View',
+diff --git a/packages/react/src/blocks/transmission-chain/transmission-chain-detail.tsx b/packages/react/src/blocks/transmission-chain/transmission-chain-detail.tsx
+index fce5f190..5c3168af 100644
+--- a/packages/react/src/blocks/transmission-chain/transmission-chain-detail.tsx
++++ b/packages/react/src/blocks/transmission-chain/transmission-chain-detail.tsx
+@@ -6,8 +6,7 @@
+ import { Check, CircleDashed, Contrast, ExternalLink, X } from 'lucide-react'
+ import type { ReactNode } from 'react'
+ import type { HypothesisEvidence } from '../hypothesis-ledger/hypothesis-ledger-model.ts'
+-import type { TransmissionChainLabels } from './transmission-chain.tsx'
+-import { evidenceCounts, type ChainEdge, type ChainNode, type ChainStatus } from './transmission-chain-model.ts'
++import { evidenceCounts, type ChainEdge, type ChainNode, type ChainStatus, type TransmissionChainLabels } from './transmission-chain-model.ts'
+ 
+ /** 状态的图标：不只靠颜色。 */
+ export const STATUS_ICON: Record<ChainStatus, typeof Check> = {
+diff --git a/packages/react/src/blocks/transmission-chain/transmission-chain-model.ts b/packages/react/src/blocks/transmission-chain/transmission-chain-model.ts
+index 0835c029..3f43202a 100644
+--- a/packages/react/src/blocks/transmission-chain/transmission-chain-model.ts
++++ b/packages/react/src/blocks/transmission-chain/transmission-chain-model.ts
+@@ -1,6 +1,6 @@
+ // SPDX-License-Identifier: MIT
+ import { Graph, layout } from '@dagrejs/dagre'
+-import type { HypothesisEvidence } from '../hypothesis-ledger/hypothesis-ledger-model.ts'
++import type { EvidenceKind, HypothesisEvidence } from '../hypothesis-ledger/hypothesis-ledger-model.ts'
+ import { clamp } from '../../lib/num.ts'
+ 
+ // 传导链图的纯函数：布局（dagre，MIT，https://github.com/dagrejs/dagre ，2026-11-15 读其类型定义：Graph 支持多重边与 acyclicer，
+@@ -33,6 +33,38 @@ export type ChainEdge = {
+ 
+ export type ChainDirection = 'LR' | 'TB'
+ 
++export type TransmissionChainLabels = {
++  /** 整个件的读屏名。 */
++  chain: string
++  /** 没有节点时写的字。 */
++  notConnected: string
++  status: Record<ChainStatus, string>
++  stance: Record<HypothesisEvidence['stance'], string>
++  kind: Record<EvidenceKind, string>
++  /** 图例标题与右侧各区标题。 */
++  legend: string
++  evidence: string
++  noEvidence: string
++  failureCondition: string
++  /** 没写失败条件时的提示。 */
++  noFailureCondition: string
++  feedback: string
++  upstream: string
++  downstream: string
++  none: string
++  /** 右侧什么都没选时的提示。 */
++  pickHint: string
++  /** 证据计数写在边的标签上：「支 3 反 1」。 */
++  counts: (support: number, oppose: number) => string
++  /** 证据发布时间的写法。 */
++  date: (at: number) => string
++  /** 边的读屏名：「A 到 B」。 */
++  edgeName: (from: string, to: string) => string
++  zoomIn: string
++  zoomOut: string
++  fit: string
++}
++
+ export const NODE_WIDTH = 168
+ export const NODE_HEIGHT = 48
+ const LABEL_HEIGHT = 22
+diff --git a/packages/react/src/blocks/transmission-chain/transmission-chain.tsx b/packages/react/src/blocks/transmission-chain/transmission-chain.tsx
+index 0b777130..4bef0f3a 100644
+--- a/packages/react/src/blocks/transmission-chain/transmission-chain.tsx
++++ b/packages/react/src/blocks/transmission-chain/transmission-chain.tsx
+@@ -21,9 +21,9 @@ import {
+   type ChainEdge,
+   type ChainNode,
+   type ChainStatus,
++  type TransmissionChainLabels,
+   type View,
+ } from './transmission-chain-model.ts'
+-import type { EvidenceKind, HypothesisEvidence } from '../hypothesis-ledger/hypothesis-ledger-model.ts'
+ import { fontFor, measureText, truncateText } from '../../lib/text-measure.ts'
+ import { EdgeDetail, NodeDetail, STATUS_ICON } from './transmission-chain-detail.tsx'
+ 
+@@ -33,37 +33,7 @@ import { EdgeDetail, NodeDetail, STATUS_ICON } from './transmission-chain-detail
+ // 状态色：支持 = 涨色（--pnl-up）、反对 = 跌色（--pnl-down）、部分 = 琥珀、未检验 = 灰虚线；橙色不画数据，不用蓝。
+ // 件只画、只回调：节点、边、证据与全部文字由调用方传，件不认识任何应用或研究框架。没有节点写 labels.notConnected，不补样本。
+ 
+-export type TransmissionChainLabels = {
+-  /** 整个件的读屏名。 */
+-  chain: string
+-  /** 没有节点时写的字。 */
+-  notConnected: string
+-  status: Record<ChainStatus, string>
+-  stance: Record<HypothesisEvidence['stance'], string>
+-  kind: Record<EvidenceKind, string>
+-  /** 图例标题与右侧各区标题。 */
+-  legend: string
+-  evidence: string
+-  noEvidence: string
+-  failureCondition: string
+-  /** 没写失败条件时的提示。 */
+-  noFailureCondition: string
+-  feedback: string
+-  upstream: string
+-  downstream: string
+-  none: string
+-  /** 右侧什么都没选时的提示。 */
+-  pickHint: string
+-  /** 证据计数写在边的标签上：「支 3 反 1」。 */
+-  counts: (support: number, oppose: number) => string
+-  /** 证据发布时间的写法。 */
+-  date: (at: number) => string
+-  /** 边的读屏名：「A 到 B」。 */
+-  edgeName: (from: string, to: string) => string
+-  zoomIn: string
+-  zoomOut: string
+-  fit: string
+-}
++export type { TransmissionChainLabels } from './transmission-chain-model.ts'
+ 
+ export type ChainSelection = { kind: 'edge' | 'node'; id: string } | null
+ 
+diff --git a/packages/react/src/quant/limit-ladder-model.ts b/packages/react/src/quant/limit-ladder-model.ts
+index 2f4ae30b..608c6c6b 100644
+--- a/packages/react/src/quant/limit-ladder-model.ts
++++ b/packages/react/src/quant/limit-ladder-model.ts
+@@ -6,7 +6,35 @@
+  * 只数封住的票（status 'sealed'，相当于 TSP 的收盘连板数）；完整度 = 2 到高度之间有票的档数 ÷（高度 − 1），高度小于 3 时没有意义给 null。
+  * 只取口径，实现在这里重写。
+  */
+-import type { LadderLevel } from './limit-ladder.tsx'
++
++export type LadderDirection = 'up' | 'down'
++type BoardStatus = 'sealed' | 'broken' | 'down' | 'none'
++export type LadderStatus = BoardStatus | 'priedOpen' | 'stopped'
++
++export type LadderItem = {
++  code: string
++  name: string
++  /** 涨跌幅，已经是百分数（10 就是 +10%）。 */
++  change: number
++  /** 首次封板的时刻，调用方写好（「09:31」）；没封过不给。 */
++  firstSeal?: string
++  /** 封单额（元）。 */
++  sealAmount?: number
++  /** 开板次数。 */
++  opens?: number
++  industry?: string
++  /** 品种徽标的图片地址；不给就画字母圆标。 */
++  logo?: string
++  status: LadderStatus
++}
++
++export type LadderLevel = {
++  /** 涨停方向为板位，跌停方向为调用方给的连续跌停天数。 */
++  board: number
++  /** 晋级 [已晋级只数, 候选只数]：昨天低一档的票里今天封到这一档的。不给就不画晋级率。 */
++  promoted?: [number, number]
++  items: readonly LadderItem[]
++}
+ 
+ export type LadderBreadth = {
+   /** 首板（1 板）封住的只数。 */
+diff --git a/packages/react/src/quant/limit-ladder.tsx b/packages/react/src/quant/limit-ladder.tsx
+index 4a010bd9..77f61773 100644
+--- a/packages/react/src/quant/limit-ladder.tsx
++++ b/packages/react/src/quant/limit-ladder.tsx
+@@ -10,7 +10,15 @@ import { SymbolMark } from '../quotes/symbol-mark.tsx'
+ import { ChangeText } from '../quotes/change-text.tsx'
+ import { CompactValue } from '../quotes/cell-type.tsx'
+ import { historyPercentile } from '../cn/sentiment-levels.ts'
+-import { ladderBreadth, ladderDownSummary, type LadderDownSummary } from './limit-ladder-model.ts'
++import {
++  ladderBreadth,
++  ladderDownSummary,
++  type LadderDirection,
++  type LadderDownSummary,
++  type LadderItem,
++  type LadderLevel,
++  type LadderStatus,
++} from './limit-ladder-model.ts'
+ 
+ // 连板天梯（#12）：顶上一行汇总读数，下面按板位从高到低分层，层头写板位、只数与晋级率，层里列个股；炸板、跌停、没涨停的票文字淡显、状态胶囊保持全亮。
+ // 画法参照 KATANAview 的「涨停梯队」（分组列表 + 晋级条 + 状态标签，用户在看板截图里看过），只取结构与版式，实现在这里重写。
+@@ -22,9 +30,7 @@ import { ladderBreadth, ladderDownSummary, type LadderDownSummary } from './limi
+ // 封单额（#92）：按 locale 缩写（zh-CN 是 万 / 亿，en-US 是 K / M / B）；中文缩写自带量级，不再挂币种（用户 2026-11-18 定），
+ // 只有非中文时才把 labels.sealUnit 写成次要色小字（跟 DataGrid 的单位同一份，quotes/cell-type.tsx）；行高照旧 30。
+ 
+-export type LadderDirection = 'up' | 'down'
+-type BoardStatus = 'sealed' | 'broken' | 'down' | 'none'
+-export type LadderStatus = BoardStatus | 'priedOpen' | 'stopped'
++export type { LadderDirection, LadderItem, LadderLevel, LadderStatus } from './limit-ladder-model.ts'
+ 
+ /** 不含今天，各项独立取有效样本。晋级率为百分数，完整度直接传 ladderBreadth 的比例。 */
+ export type LadderHistory = {
+@@ -35,30 +41,6 @@ export type LadderHistory = {
+   completeness?: readonly (number | null)[]
+ }
+ 
+-export type LadderItem = {
+-  code: string
+-  name: string
+-  /** 涨跌幅，已经是百分数（10 就是 +10%）。 */
+-  change: number
+-  /** 首次封板的时刻，调用方写好（「09:31」）；没封过不给。 */
+-  firstSeal?: string
+-  /** 封单额（元）。 */
+-  sealAmount?: number
+-  /** 开板次数。 */
+-  opens?: number
+-  industry?: string
+-  /** 品种徽标的图片地址；不给就画字母圆标。 */
+-  logo?: string
+-  status: LadderStatus
+-}
+-
+-export type LadderLevel = {
+-  /** 涨停方向为板位，跌停方向为调用方给的连续跌停天数。 */
+-  board: number
+-  /** 晋级 [已晋级只数, 候选只数]：昨天低一档的票里今天封到这一档的。不给就不画晋级率。 */
+-  promoted?: [number, number]
+-  items: readonly LadderItem[]
+-}
+ 
+ export type LimitLadderLabels = {
+   /** 层号旁的单位（「板」）。 */
+diff --git a/packages/react/src/quotes/sparkline-ascii.tsx b/packages/react/src/quotes/sparkline-ascii.tsx
+index 69fe8334..c3bcc1b7 100644
+--- a/packages/react/src/quotes/sparkline-ascii.tsx
++++ b/packages/react/src/quotes/sparkline-ascii.tsx
+@@ -24,7 +24,7 @@ import {
+   type SparkValue,
+ } from './sparkline-model.ts'
+ import { isStamps, resolveSpans, useBox, useTextEpoch, useThrottledText } from './sparkline-shared.ts'
+-import type { SparklineProps } from './sparkline.tsx'
++import type { SparklineProps } from './sparkline-types.ts'
+ 
+ const W = 200
+ const H = 36
+diff --git a/packages/react/src/quotes/sparkline-instrument.tsx b/packages/react/src/quotes/sparkline-instrument.tsx
+index 81e575e9..ee28cc00 100644
+--- a/packages/react/src/quotes/sparkline-instrument.tsx
++++ b/packages/react/src/quotes/sparkline-instrument.tsx
+@@ -53,7 +53,7 @@ import {
+   useTextEpoch,
+   useThrottledText,
+ } from './sparkline-shared.ts'
+-import type { SparklineProps } from './sparkline.tsx'
++import type { SparklineProps } from './sparkline-types.ts'
+ 
+ const W = 200
+ const H = 36
+diff --git a/packages/react/src/quotes/sparkline-shared.ts b/packages/react/src/quotes/sparkline-shared.ts
+index 378432ac..a78c0c85 100644
+--- a/packages/react/src/quotes/sparkline-shared.ts
++++ b/packages/react/src/quotes/sparkline-shared.ts
+@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 're
+ import type { LinePoint } from '../lib/live-line.ts'
+ import { onTextMeasureReset } from '../lib/text-measure.ts'
+ import { timeSpans, type SparkSpan } from './sparkline-model.ts'
+-import type { SparklineProps } from './sparkline.tsx'
++import type { SparklineProps } from './sparkline-types.ts'
+ 
+ /** 量 svg 在页面上的真实宽高（ResizeObserver）；量到之前用调用方给的或默认值。 */
+ export function useBox(ref: RefObject<Element | null>, fallbackW: number, fallbackH: number) {
+diff --git a/packages/react/src/quotes/sparkline-types.ts b/packages/react/src/quotes/sparkline-types.ts
+new file mode 100644
+index 00000000..b4cc862c
+--- /dev/null
++++ b/packages/react/src/quotes/sparkline-types.ts
+@@ -0,0 +1,205 @@
++// SPDX-License-Identifier: MIT
++// Sparkline public prop and option types (extracted to break sparkline <-> shared/ascii/instrument type cycle).
++import type { ChartStatusProps } from '../lib/chart/chart-kit/chart-status.ts'
++import type { GapMode } from '../lib/chart/series-geometry.ts'
++import type { QuoteTone } from './quote-tone.ts'
++import type { SparkCurve, SparkValue } from './sparkline-model.ts'
++
++/** default is the market-panel look; instrument is the research-sheet look; ascii draws the trend with terminal glyphs. */
++export type SparklineLook = 'default' | 'instrument' | 'ascii'
++
++export type SparklineVariant = 'area' | 'line' | 'baseline' | 'bars' | 'winloss'
++
++export type SparkAxis = {
++  /** Price ticks on the right: true for 4, or the number of ticks; spread evenly from the lowest to the highest. */
++  price?: boolean | number
++  /** Time ticks at the bottom: true picks an interval that fits, or the interval in minutes. */
++  time?: boolean | number
++  /** Turns a price into tick text (also the text of the last-price tag); defaults to format, then the plain number. */
++  formatPrice?: (value: number) => string
++  /** Turns a timestamp into time tick text; defaults to the time line of formatTime. */
++  formatTick?: (time: number) => string
++}
++
++export type SparklineProps = ChartStatusProps & {
++  /**
++   * How gaps (null) in values are drawn: break (default, the line stops), connect (bridged straight across), or { maxGap: n } (bridged only when at most n points are missing). The hover readout still shows no value at a gap.
++   * 缺数据的画法（图表契约）：break 断开（默认）、connect 连过去、{ maxGap: n } 缺不超过 n 个点才连；悬停读数在缺的点上仍没有值。
++   */
++  gaps?: GapMode
++  /**
++   * The values from oldest to newest; null or NaN breaks the line, and fewer than two valid values draws a dash.
++   * 从旧到新；null、NaN 是断点（线与面积在那里断开），有效值少于两个画「—」。
++   */
++  values: readonly SparkValue[]
++  /**
++   * Accessible name as a whole sentence, including how "no data" is said; written by the caller in the UI language (required).
++   * 读屏名（整句，含「没有数据」的说法）：由调用方按界面语言写。
++   */
++  label: string
++  /**
++   * Color tone; follows the last value against the baseline, or the first-to-last change without one, when omitted.
++   * 不给：有基准按最后值对基准，没基准按头尾涨跌。
++   */
++  tone?: QuoteTone
++  /**
++   * Drawing style: area (line with a gradient below, the default), line, baseline (up color above the baseline and down color below), bars, or winloss (Tufte win/loss cells).
++   * 画法：area 线加线下渐变（默认）、line 只一根线、baseline 基准上涨色下跌色、bars 细柱、winloss 胜负格。
++   */
++  variant?: SparklineVariant
++  /**
++   * Reference value such as the previous close; draws a dashed line, and splits colors in baseline and bars (winloss defaults to 0, bars to the first value).
++   * 基准（如昨收、开盘）：画一条虚线；baseline 与 bars 以它分涨跌色，winloss 不给按 0、bars 不给按第一个值。
++   */
++  baseline?: number
++  /**
++   * Whether to draw a dot with a hollow ring at the latest value (default true for area, line and baseline); the ring pulses once when the value changes.
++   * 最新值处画实心点加常驻空心环，值变化时光晕脉动一次（area、line、baseline 默认 true；矮于 28px 不画环）。
++   */
++  showLast?: boolean
++  /**
++   * Latest value text shown at the right end, already formatted by the caller; the line leaves room for it.
++   * 右端的最新值文字（调用方格式化好）；线会给它让出位置。
++   */
++  lastLabel?: string
++  /**
++   * Mark the highest and lowest values with a small dot each.
++   * 最高与最低各画一个小点。
++   */
++  showExtremes?: boolean
++  /**
++   * Texts for the highest and the lowest dots, in that order, already formatted by the caller; placed left or right of the dot to stay inside.
++   * 最高、最低两个点旁的字（顺序是 [最高, 最低]，调用方格式化好）；自动放左或放右，不出界。
++   */
++  extremeLabels?: readonly [string, string]
++  /**
++   * Show a vertical line, a snapped dot and a readout box beside the cursor on hover, and walk the points with the arrow keys; keep it off for one chart per table row.
++   * 悬停出一根竖线、吸附圆点与紧挨光标的读数框，键盘左右键走点；表格里一行一个时不要开。
++   */
++  interactive?: boolean
++  /**
++   * Turns a value into its readout text; defaults to the plain number. Written by the caller so the unit and locale are its own.
++   * 把值写成读数文字（默认是原数）；单位与区域格式由调用方定。
++   */
++  format?: (value: number, index: number) => string
++  /**
++   * Time of each value, one to one with values: millisecond timestamps place points by time (see domain and sessions), or texts shown under the value in the readout.
++   * 每个值对应的时间：毫秒时间戳时按时间定横坐标（见 domain、sessions）；文字时只在读数里写在值下面，不影响位置。
++   */
++  times?: readonly string[] | readonly number[]
++  /**
++   * The whole time span of the x axis in milliseconds (such as a trading day); the line stops at the last point and the rest stays empty. Needs numeric times; without it the span is the first to the last time.
++   * 横轴覆盖的整个时段（毫秒，如一个交易日）：线只画到最后一个点，右边留空；要数字 times 才生效，不给就取第一个到最后一个时间。
++   */
++  domain?: readonly [start: number, end: number]
++  /**
++   * Trading sessions in milliseconds (such as morning and afternoon); the gaps between them are squeezed out of the x axis and the line breaks there. Defaults to one session covering the domain.
++   * 交易时段（毫秒，如上午、下午）：时段之间的休市在横轴上压缩掉，线在那里断开；不给整个 domain 是一段。
++   */
++  sessions?: readonly (readonly [start: number, end: number])[]
++  /**
++   * Turns a timestamp into the date and time lines of the readout (and the time ticks); written by the caller so language and time zone are its own. Without it a timestamped readout shows only the value.
++   * 把时间戳写成读数里的日期与时间两行（时间刻度也用它的 time）；语言与时区由调用方定。不给时只显示数值。
++   */
++  formatTime?: (time: number) => { date: string; time: string }
++  /**
++   * Price ticks on the right and time ticks at the bottom, for large charts only (ignored below 60px high). price is on/off or the number of ticks (default 4); time is on/off or the interval in minutes, and needs numeric times plus formatTick or formatTime.
++   * 右侧价格刻度与底部时间刻度，大图用（高度低于 60px 忽略）：price 是开关或档数（默认 4）；time 是开关或间隔分钟数，要数字 times 加 formatTick 或 formatTime。
++   */
++  axis?: SparkAxis
++  /**
++   * Draw the latest value as a filled tag on the right axis, in the up or down color with the matching text color.
++   * 最新价价签：右轴上一个涨跌色实底小框，写最新价（用 axis.formatPrice 或 format 写成文字）。
++   */
++  lastTag?: boolean
++  /**
++   * Called with the hovered or keyboard-selected index, or null when it leaves.
++   * 悬停或键盘选中的下标，离开时是 null。
++   */
++  onHover?: (index: number | null) => void
++  /**
++   * Volume for each value, drawn as thin bars in the bottom quarter without covering the line.
++   * 每个值的成交量：底部四分之一高度画细柱，不压线。
++   */
++  volumes?: readonly SparkValue[]
++  /**
++   * Volume bar color: neutral (default) or follow the price change with the up and down colors.
++   * 量柱着色：neutral（默认）或跟价格涨跌用涨跌色。
++   */
++  volumeTone?: 'neutral' | 'updown'
++  /**
++   * Curve between points: linear (default) or monotone (smooth, never overshooting the data).
++   * 点间曲线：linear（默认）或 monotone（单调三次插值，不过冲）。
++   */
++  curve?: SparkCurve
++  /**
++   * Width in pixels used before the container has been measured (server render, first frame); default 200.
++   * 还没量到容器宽度时用的宽（服务端渲染、首帧），默认 200。
++   */
++  width?: number
++  /**
++   * Height in pixels used before the container has been measured; default 36.
++   * 还没量到容器高度时用的高，默认 36。
++   */
++  height?: number
++  /**
++   * Extra class name on the svg, written before is-<tone>.
++   * 加在 svg 上，写在 is-<tone> 之前。
++   */
++  className?: string
++  /**
++   * Extra class name on the dash shown when there is no data.
++   * 没数据时那个「—」的额外类名。
++   */
++  emptyClassName?: string
++  /**
++   * Overall look: default (market panel, unchanged), instrument (research sheet: hairline neutral ink, one signal color, graticule, corner marks, projection) or ascii (terminal glyphs). instrument and ascii draw one line and ignore variant, volumes and lastTag colors.
++   * 画风：default 行情面板（不变）、instrument 精密仪器档案页、ascii 终端字形；后两种只画一条线，忽略 variant 与 volumes。
++   */
++  look?: SparklineLook
++  /**
++   * The one signal color of the instrument look, as a CSS color; default var(--accent). Used only for the end dot and the annotation.
++   * instrument 的唯一信号色（CSS 颜色），默认 var(--accent)，只用在末端点与批注。
++   */
++  signal?: string
++  /**
++   * instrument only (height 80 and up): draw the distribution of the values on the right, sharing the vertical axis, with a line at the current value.
++   * instrument：在右侧画这列值的分布（共享纵轴），当前值处有一道横线；高度 80 以上才画。
++   */
++  projection?: boolean
++  /**
++   * How the projection is estimated: kde (default, Gaussian kernel with Silverman bandwidth) or histogram.
++   * 投影谱怎么估：kde（默认，高斯核、Silverman 带宽）或 histogram（直方图）。
++   */
++  projectionMode?: 'kde' | 'histogram'
++  /**
++   * instrument only: one analyst note on a point, a hand-drawn circle around values[index] plus a sentence in the signal color; text is written by the caller.
++   * instrument：一条研究员批注，在第 index 个点画手绘圈并写一句话（信号色），文字由调用方写。
++   */
++  annotation?: { index: number; text: string }
++  /**
++   * instrument only: a sheet header (top left) and a SOURCES footer (bottom left), both already written by the caller; left out when the chart is lower than 80px.
++   * instrument：左上的档案编号与左下的来源行，调用方写好；高度低于 80 时省略。
++   */
++  meta?: { id?: string; source?: string }
++  /**
++   * instrument only: draw a small registration cross at the center of the plot.
++   * instrument：在图中心画一个小十字准星（套准标记）。
++   */
++  reticle?: boolean
++  /**
++   * ascii only: block glyphs (one of ▁▂▃▄▅▆▇█ per column, more rows when tall) or braille dots (2 x 4 per character, continuous line). Default blocks.
++   * ascii：blocks 块字符（每列一个 ▁▂▃▄▅▆▇█，高了多行）或 braille 盲文点阵（每字符 2×4 点，连续折线），默认 blocks。
++   */
++  glyphs?: 'blocks' | 'braille'
++  /**
++   * ascii only: mono (default, --font-mono) or dot (the --font-dot pixel font).
++   * ascii：字体 mono（默认，--font-mono）或 dot（--font-dot 点阵字体）。
++   */
++  font?: 'mono' | 'dot'
++  /**
++   * ascii only: number of text rows; defaults to as many 12px rows as fit the height.
++   * ascii：字符行数，默认按高度放得下几行 12px 的行。
++   */
++  rows?: number
++}
+diff --git a/packages/react/src/quotes/sparkline.tsx b/packages/react/src/quotes/sparkline.tsx
+index 01605b75..19762ccb 100644
+--- a/packages/react/src/quotes/sparkline.tsx
++++ b/packages/react/src/quotes/sparkline.tsx
+@@ -17,8 +17,7 @@ import {
+   type PointerEvent,
+ } from 'react'
+ import { ChartState } from '../lib/chart/chart-kit/chart-state.tsx'
+-import { chartStatus, type ChartStatusProps } from '../lib/chart/chart-kit/chart-status.ts'
+-import type { GapMode } from '../lib/chart/series-geometry.ts'
++import { chartStatus } from '../lib/chart/chart-kit/chart-status.ts'
+ import { useLineExtend, type LineFollower, type LinePoint } from '../lib/live-line.ts'
+ import { useValueFlash } from '../lib/live.ts'
+ import { fontFor, measureText } from '../lib/text-measure.ts'
+@@ -56,8 +55,6 @@ import {
+   winLossCells,
+   xAt,
+   yAt,
+-  type SparkCurve,
+-  type SparkValue,
+ } from './sparkline-model.ts'
+ import { quoteTone, type QuoteTone } from './quote-tone.ts'
+ import { SparkAscii } from './sparkline-ascii.tsx'
+@@ -73,6 +70,7 @@ import {
+   useTextEpoch,
+   useThrottledText,
+ } from './sparkline-shared.ts'
++import type { SparklineProps } from './sparkline-types.ts'
+ 
+ const W = 200
+ const H = 36
+@@ -116,204 +114,7 @@ export const pointsText = (coords: readonly LinePoint[]): string =>
+ export const sparkTone = (values: readonly number[]): QuoteTone =>
+   values.length > 1 ? quoteTone(values[values.length - 1]! - values[0]!) : 'flat'
+ 
+-/** default is the market-panel look; instrument is the research-sheet look; ascii draws the trend with terminal glyphs. */
+-export type SparklineLook = 'default' | 'instrument' | 'ascii'
+-
+-export type SparklineVariant = 'area' | 'line' | 'baseline' | 'bars' | 'winloss'
+-
+-export type SparkAxis = {
+-  /** Price ticks on the right: true for 4, or the number of ticks; spread evenly from the lowest to the highest. */
+-  price?: boolean | number
+-  /** Time ticks at the bottom: true picks an interval that fits, or the interval in minutes. */
+-  time?: boolean | number
+-  /** Turns a price into tick text (also the text of the last-price tag); defaults to format, then the plain number. */
+-  formatPrice?: (value: number) => string
+-  /** Turns a timestamp into time tick text; defaults to the time line of formatTime. */
+-  formatTick?: (time: number) => string
+-}
+-
+-export type SparklineProps = ChartStatusProps & {
+-  /**
+-   * How gaps (null) in values are drawn: break (default, the line stops), connect (bridged straight across), or { maxGap: n } (bridged only when at most n points are missing). The hover readout still shows no value at a gap.
+-   * 缺数据的画法（图表契约）：break 断开（默认）、connect 连过去、{ maxGap: n } 缺不超过 n 个点才连；悬停读数在缺的点上仍没有值。
+-   */
+-  gaps?: GapMode
+-  /**
+-   * The values from oldest to newest; null or NaN breaks the line, and fewer than two valid values draws a dash.
+-   * 从旧到新；null、NaN 是断点（线与面积在那里断开），有效值少于两个画「—」。
+-   */
+-  values: readonly SparkValue[]
+-  /**
+-   * Accessible name as a whole sentence, including how "no data" is said; written by the caller in the UI language (required).
+-   * 读屏名（整句，含「没有数据」的说法）：由调用方按界面语言写。
+-   */
+-  label: string
+-  /**
+-   * Color tone; follows the last value against the baseline, or the first-to-last change without one, when omitted.
+-   * 不给：有基准按最后值对基准，没基准按头尾涨跌。
+-   */
+-  tone?: QuoteTone
+-  /**
+-   * Drawing style: area (line with a gradient below, the default), line, baseline (up color above the baseline and down color below), bars, or winloss (Tufte win/loss cells).
+-   * 画法：area 线加线下渐变（默认）、line 只一根线、baseline 基准上涨色下跌色、bars 细柱、winloss 胜负格。
+-   */
+-  variant?: SparklineVariant
+-  /**
+-   * Reference value such as the previous close; draws a dashed line, and splits colors in baseline and bars (winloss defaults to 0, bars to the first value).
+-   * 基准（如昨收、开盘）：画一条虚线；baseline 与 bars 以它分涨跌色，winloss 不给按 0、bars 不给按第一个值。
+-   */
+-  baseline?: number
+-  /**
+-   * Whether to draw a dot with a hollow ring at the latest value (default true for area, line and baseline); the ring pulses once when the value changes.
+-   * 最新值处画实心点加常驻空心环，值变化时光晕脉动一次（area、line、baseline 默认 true；矮于 28px 不画环）。
+-   */
+-  showLast?: boolean
+-  /**
+-   * Latest value text shown at the right end, already formatted by the caller; the line leaves room for it.
+-   * 右端的最新值文字（调用方格式化好）；线会给它让出位置。
+-   */
+-  lastLabel?: string
+-  /**
+-   * Mark the highest and lowest values with a small dot each.
+-   * 最高与最低各画一个小点。
+-   */
+-  showExtremes?: boolean
+-  /**
+-   * Texts for the highest and the lowest dots, in that order, already formatted by the caller; placed left or right of the dot to stay inside.
+-   * 最高、最低两个点旁的字（顺序是 [最高, 最低]，调用方格式化好）；自动放左或放右，不出界。
+-   */
+-  extremeLabels?: readonly [string, string]
+-  /**
+-   * Show a vertical line, a snapped dot and a readout box beside the cursor on hover, and walk the points with the arrow keys; keep it off for one chart per table row.
+-   * 悬停出一根竖线、吸附圆点与紧挨光标的读数框，键盘左右键走点；表格里一行一个时不要开。
+-   */
+-  interactive?: boolean
+-  /**
+-   * Turns a value into its readout text; defaults to the plain number. Written by the caller so the unit and locale are its own.
+-   * 把值写成读数文字（默认是原数）；单位与区域格式由调用方定。
+-   */
+-  format?: (value: number, index: number) => string
+-  /**
+-   * Time of each value, one to one with values: millisecond timestamps place points by time (see domain and sessions), or texts shown under the value in the readout.
+-   * 每个值对应的时间：毫秒时间戳时按时间定横坐标（见 domain、sessions）；文字时只在读数里写在值下面，不影响位置。
+-   */
+-  times?: readonly string[] | readonly number[]
+-  /**
+-   * The whole time span of the x axis in milliseconds (such as a trading day); the line stops at the last point and the rest stays empty. Needs numeric times; without it the span is the first to the last time.
+-   * 横轴覆盖的整个时段（毫秒，如一个交易日）：线只画到最后一个点，右边留空；要数字 times 才生效，不给就取第一个到最后一个时间。
+-   */
+-  domain?: readonly [start: number, end: number]
+-  /**
+-   * Trading sessions in milliseconds (such as morning and afternoon); the gaps between them are squeezed out of the x axis and the line breaks there. Defaults to one session covering the domain.
+-   * 交易时段（毫秒，如上午、下午）：时段之间的休市在横轴上压缩掉，线在那里断开；不给整个 domain 是一段。
+-   */
+-  sessions?: readonly (readonly [start: number, end: number])[]
+-  /**
+-   * Turns a timestamp into the date and time lines of the readout (and the time ticks); written by the caller so language and time zone are its own. Without it a timestamped readout shows only the value.
+-   * 把时间戳写成读数里的日期与时间两行（时间刻度也用它的 time）；语言与时区由调用方定。不给时只显示数值。
+-   */
+-  formatTime?: (time: number) => { date: string; time: string }
+-  /**
+-   * Price ticks on the right and time ticks at the bottom, for large charts only (ignored below 60px high). price is on/off or the number of ticks (default 4); time is on/off or the interval in minutes, and needs numeric times plus formatTick or formatTime.
+-   * 右侧价格刻度与底部时间刻度，大图用（高度低于 60px 忽略）：price 是开关或档数（默认 4）；time 是开关或间隔分钟数，要数字 times 加 formatTick 或 formatTime。
+-   */
+-  axis?: SparkAxis
+-  /**
+-   * Draw the latest value as a filled tag on the right axis, in the up or down color with the matching text color.
+-   * 最新价价签：右轴上一个涨跌色实底小框，写最新价（用 axis.formatPrice 或 format 写成文字）。
+-   */
+-  lastTag?: boolean
+-  /**
+-   * Called with the hovered or keyboard-selected index, or null when it leaves.
+-   * 悬停或键盘选中的下标，离开时是 null。
+-   */
+-  onHover?: (index: number | null) => void
+-  /**
+-   * Volume for each value, drawn as thin bars in the bottom quarter without covering the line.
+-   * 每个值的成交量：底部四分之一高度画细柱，不压线。
+-   */
+-  volumes?: readonly SparkValue[]
+-  /**
+-   * Volume bar color: neutral (default) or follow the price change with the up and down colors.
+-   * 量柱着色：neutral（默认）或跟价格涨跌用涨跌色。
+-   */
+-  volumeTone?: 'neutral' | 'updown'
+-  /**
+-   * Curve between points: linear (default) or monotone (smooth, never overshooting the data).
+-   * 点间曲线：linear（默认）或 monotone（单调三次插值，不过冲）。
+-   */
+-  curve?: SparkCurve
+-  /**
+-   * Width in pixels used before the container has been measured (server render, first frame); default 200.
+-   * 还没量到容器宽度时用的宽（服务端渲染、首帧），默认 200。
+-   */
+-  width?: number
+-  /**
+-   * Height in pixels used before the container has been measured; default 36.
+-   * 还没量到容器高度时用的高，默认 36。
+-   */
+-  height?: number
+-  /**
+-   * Extra class name on the svg, written before is-<tone>.
+-   * 加在 svg 上，写在 is-<tone> 之前。
+-   */
+-  className?: string
+-  /**
+-   * Extra class name on the dash shown when there is no data.
+-   * 没数据时那个「—」的额外类名。
+-   */
+-  emptyClassName?: string
+-  /**
+-   * Overall look: default (market panel, unchanged), instrument (research sheet: hairline neutral ink, one signal color, graticule, corner marks, projection) or ascii (terminal glyphs). instrument and ascii draw one line and ignore variant, volumes and lastTag colors.
+-   * 画风：default 行情面板（不变）、instrument 精密仪器档案页、ascii 终端字形；后两种只画一条线，忽略 variant 与 volumes。
+-   */
+-  look?: SparklineLook
+-  /**
+-   * The one signal color of the instrument look, as a CSS color; default var(--accent). Used only for the end dot and the annotation.
+-   * instrument 的唯一信号色（CSS 颜色），默认 var(--accent)，只用在末端点与批注。
+-   */
+-  signal?: string
+-  /**
+-   * instrument only (height 80 and up): draw the distribution of the values on the right, sharing the vertical axis, with a line at the current value.
+-   * instrument：在右侧画这列值的分布（共享纵轴），当前值处有一道横线；高度 80 以上才画。
+-   */
+-  projection?: boolean
+-  /**
+-   * How the projection is estimated: kde (default, Gaussian kernel with Silverman bandwidth) or histogram.
+-   * 投影谱怎么估：kde（默认，高斯核、Silverman 带宽）或 histogram（直方图）。
+-   */
+-  projectionMode?: 'kde' | 'histogram'
+-  /**
+-   * instrument only: one analyst note on a point, a hand-drawn circle around values[index] plus a sentence in the signal color; text is written by the caller.
+-   * instrument：一条研究员批注，在第 index 个点画手绘圈并写一句话（信号色），文字由调用方写。
+-   */
+-  annotation?: { index: number; text: string }
+-  /**
+-   * instrument only: a sheet header (top left) and a SOURCES footer (bottom left), both already written by the caller; left out when the chart is lower than 80px.
+-   * instrument：左上的档案编号与左下的来源行，调用方写好；高度低于 80 时省略。
+-   */
+-  meta?: { id?: string; source?: string }
+-  /**
+-   * instrument only: draw a small registration cross at the center of the plot.
+-   * instrument：在图中心画一个小十字准星（套准标记）。
+-   */
+-  reticle?: boolean
+-  /**
+-   * ascii only: block glyphs (one of ▁▂▃▄▅▆▇█ per column, more rows when tall) or braille dots (2 x 4 per character, continuous line). Default blocks.
+-   * ascii：blocks 块字符（每列一个 ▁▂▃▄▅▆▇█，高了多行）或 braille 盲文点阵（每字符 2×4 点，连续折线），默认 blocks。
+-   */
+-  glyphs?: 'blocks' | 'braille'
+-  /**
+-   * ascii only: mono (default, --font-mono) or dot (the --font-dot pixel font).
+-   * ascii：字体 mono（默认，--font-mono）或 dot（--font-dot 点阵字体）。
+-   */
+-  font?: 'mono' | 'dot'
+-  /**
+-   * ascii only: number of text rows; defaults to as many 12px rows as fit the height.
+-   * ascii：字符行数，默认按高度放得下几行 12px 的行。
+-   */
+-  rows?: number
+-}
++export type { SparkAxis, SparklineLook, SparklineProps, SparklineVariant } from './sparkline-types.ts'
+ 
+ /**
+  * 小图的状态框（#294）：加载、空（给了 emptyText）、出错时，不画线，在走势的位置留一块跟图一样高的框，盖一层 mini 的状态（ChartState size="mini"）：
+-- 
+2.39.5
+

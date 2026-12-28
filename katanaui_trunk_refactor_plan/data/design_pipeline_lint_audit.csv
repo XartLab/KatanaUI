@@ -1,0 +1,9 @@
+rule_id,baseline_0a7c4963,phase1_ebbd7e4f,phase2_1f5422eb,delta_total,pct_change_total
+lint.raw-color (CSS),5,1,0,-5,-100.0
+lint.primitive-token (CSS+TSX),369,0,0,-369,-100.0
+lint.off-scale.spacing (CSS),69,72,71,2,2.9
+lint.off-scale.radius (CSS),0,0,0,0,0.0
+"lint.off-scale.fontSize (CSS, unsuppressed)",3,3,0,-3,-100.0
+anti-slop.6a (100vh mobile jump),2,2,0,-2,-100.0
+"anti-slop.75 (sub-10px readable text, unsuppressed)",3,3,0,-3,-100.0
+cjk.word-break-break-all (CSS+TSX),0,0,0,0,0.0

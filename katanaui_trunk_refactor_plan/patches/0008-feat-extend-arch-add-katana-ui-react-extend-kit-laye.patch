@@ -1,0 +1,1792 @@
+From 0d737fe2cb4263a3a9b90045ad3e70a0798910c9 Mon Sep 17 00:00:00 2001
+From: KatanaUI Refactor Bot <refactor@xartlab.local>
+Date: Sun, 27 Dec 2026 20:22:37 +0000
+Subject: [PATCH 08/15] feat(extend,arch): add @katana-ui/react/extend kit,
+ layer sub-barrels, and optional heavy peers
+
+---
+ packages/react/package.json                   |  75 +++++-
+ packages/react/scripts/arch-ratchet.mjs       |   1 +
+ packages/react/scripts/registry-json.mjs      |  17 +-
+ packages/react/src/ai/index.ts                |  90 +++++++
+ packages/react/src/blocks/whiteboard/index.ts |  21 ++
+ packages/react/src/extend/extend.test.tsx     |  84 ++++++
+ packages/react/src/extend/index.ts            |  41 +++
+ packages/react/src/extend/options.ts          |  27 ++
+ packages/react/src/extend/provider.tsx        | 160 ++++++++++++
+ packages/react/src/extend/registry.ts         |  95 +++++++
+ packages/react/src/extend/spec.ts             |  56 ++++
+ packages/react/src/index.ts                   |  35 +++
+ packages/react/src/katana/index.ts            | 241 ++++++++++++++++++
+ packages/react/src/layout/index.ts            |  10 +
+ packages/react/src/lib/slot-entry.ts          |   2 +
+ packages/react/src/motion/index.ts            | 188 ++++++++++++++
+ packages/react/src/patterns/index.ts          | 218 ++++++++++++++++
+ packages/react/src/primitives/index.ts        | 196 ++++++++++++++
+ 18 files changed, 1547 insertions(+), 10 deletions(-)
+ create mode 100644 packages/react/src/ai/index.ts
+ create mode 100644 packages/react/src/blocks/whiteboard/index.ts
+ create mode 100644 packages/react/src/extend/extend.test.tsx
+ create mode 100644 packages/react/src/extend/index.ts
+ create mode 100644 packages/react/src/extend/options.ts
+ create mode 100644 packages/react/src/extend/provider.tsx
+ create mode 100644 packages/react/src/extend/registry.ts
+ create mode 100644 packages/react/src/extend/spec.ts
+ create mode 100644 packages/react/src/katana/index.ts
+ create mode 100644 packages/react/src/layout/index.ts
+ create mode 100644 packages/react/src/lib/slot-entry.ts
+ create mode 100644 packages/react/src/motion/index.ts
+ create mode 100644 packages/react/src/patterns/index.ts
+ create mode 100644 packages/react/src/primitives/index.ts
+
+diff --git a/packages/react/package.json b/packages/react/package.json
+index 5ebac9b9..b4aa3dcb 100644
+--- a/packages/react/package.json
++++ b/packages/react/package.json
+@@ -89,6 +89,51 @@
+       "types": "./lib/labs/index.d.ts",
+       "source": "./src/labs/index.ts",
+       "default": "./lib/labs/index.js"
++    },
++    "./extend": {
++      "types": "./lib/extend/index.d.ts",
++      "source": "./src/extend/index.ts",
++      "default": "./lib/extend/index.js"
++    },
++    "./slot": {
++      "types": "./lib/lib/slot-entry.d.ts",
++      "source": "./src/lib/slot-entry.ts",
++      "default": "./lib/lib/slot-entry.js"
++    },
++    "./primitives": {
++      "types": "./lib/primitives/index.d.ts",
++      "source": "./src/primitives/index.ts",
++      "default": "./lib/primitives/index.js"
++    },
++    "./layout": {
++      "types": "./lib/layout/index.d.ts",
++      "source": "./src/layout/index.ts",
++      "default": "./lib/layout/index.js"
++    },
++    "./katana": {
++      "types": "./lib/katana/index.d.ts",
++      "source": "./src/katana/index.ts",
++      "default": "./lib/katana/index.js"
++    },
++    "./patterns": {
++      "types": "./lib/patterns/index.d.ts",
++      "source": "./src/patterns/index.ts",
++      "default": "./lib/patterns/index.js"
++    },
++    "./ai": {
++      "types": "./lib/ai/index.d.ts",
++      "source": "./src/ai/index.ts",
++      "default": "./lib/ai/index.js"
++    },
++    "./motion-fx": {
++      "types": "./lib/motion/index.d.ts",
++      "source": "./src/motion/index.ts",
++      "default": "./lib/motion/index.js"
++    },
++    "./whiteboard": {
++      "types": "./lib/blocks/whiteboard/index.d.ts",
++      "source": "./src/blocks/whiteboard/index.ts",
++      "default": "./lib/blocks/whiteboard/index.js"
+     }
+   },
+   "scripts": {
+@@ -123,13 +168,10 @@
+     "@chenglou/pretext": "1.0.0",
+     "@dagrejs/dagre": "3.1.5",
+     "@internationalized/date": "3.12.4",
+-    "@lottiefiles/dotlottie-web": "0.83.2",
+     "@tanstack/react-table": "9.3.1",
+     "@tanstack/react-virtual": "3.14.34",
+     "@ui-sdk/core": "0.1.0-beta.25",
+     "@ui-sdk/react": "0.1.0-beta.25",
+-    "@xyflow/react": "13.1.0",
+-    "animejs": "5.0.1",
+     "bignumber.js": "11.1.5",
+     "class-variance-authority": "0.7.1",
+     "cmdk": "1.1.1",
+@@ -137,9 +179,7 @@
+     "d3-hierarchy": "3.1.3",
+     "d3-sankey": "0.12.3",
+     "github-slugger": "2.0.0",
+-    "gsap": "3.15.1",
+     "lucide-react": "1.90.0",
+-    "markdown-it": "15.0.3",
+     "motion": "15.0.2",
+     "radix-ui": "1.8.4",
+     "skullet": "0.0.3",
+@@ -171,6 +211,7 @@
+     "@katana-ui/dots": "0.8.0",
+     "@katana-ui/logos": "0.8.0",
+     "@katana-ui/tokens": "0.8.0",
++    "@lottiefiles/dotlottie-web": "0.83.2",
+     "@playwright/test": "1.56.1",
+     "@tailwindcss/vite": "4.3.5",
+     "@types/d3-hierarchy": "3.1.7",
+@@ -179,11 +220,15 @@
+     "@types/react": "19.3.3",
+     "@types/react-dom": "19.3.0",
+     "@vitest/browser-playwright": "5.1.2",
++    "@xyflow/react": "13.1.0",
+     "ajv": "8.20.0",
++    "animejs": "5.0.1",
+     "axe-core": "4.14.1",
+     "budoux": "0.10.5",
+     "fast-check": "4.11.0",
++    "gsap": "3.15.1",
+     "happo": "7.11.0",
++    "markdown-it": "15.0.3",
+     "pixelgate-cli": "0.2.0",
+     "playwright": "1.56.1",
+     "react": "19.3.1",
+@@ -201,6 +246,11 @@
+     "@katana-ui/dots": "0.8.0",
+     "@katana-ui/logos": "0.8.0",
+     "@katana-ui/tokens": "0.8.0",
++    "@lottiefiles/dotlottie-web": "0.83.2",
++    "@xyflow/react": "13.1.0",
++    "animejs": "5.0.1",
++    "gsap": "3.15.1",
++    "markdown-it": "15.0.3",
+     "react": "^19.3.1",
+     "react-dom": "^19.3.1",
+     "zod": "3.25.76"
+@@ -212,6 +262,21 @@
+     "@a2ui/web_core": {
+       "optional": true
+     },
++    "@lottiefiles/dotlottie-web": {
++      "optional": true
++    },
++    "@xyflow/react": {
++      "optional": true
++    },
++    "animejs": {
++      "optional": true
++    },
++    "gsap": {
++      "optional": true
++    },
++    "markdown-it": {
++      "optional": true
++    },
+     "zod": {
+       "optional": true
+     }
+diff --git a/packages/react/scripts/arch-ratchet.mjs b/packages/react/scripts/arch-ratchet.mjs
+index 4f859feb..ddb4ba9f 100644
+--- a/packages/react/scripts/arch-ratchet.mjs
++++ b/packages/react/scripts/arch-ratchet.mjs
+@@ -26,6 +26,7 @@ export const LAYERS = {
+   fonts: 0,
+   primitives: 1,
+   layout: 1,
++  extend: 1,
+   katana: 2,
+   motion: 2,
+   patterns: 2,
+diff --git a/packages/react/scripts/registry-json.mjs b/packages/react/scripts/registry-json.mjs
+index 1b3fe4f8..e189360d 100644
+--- a/packages/react/scripts/registry-json.mjs
++++ b/packages/react/scripts/registry-json.mjs
+@@ -307,17 +307,24 @@ function collectItems() {
+       .filter((f) => f.endsWith('.ts') && !/\.test\./.test(f))
+       .map((f) => `src/lib/chart/format/${f}`),
+   )
+-  byFile('src/primitives', 'registry:ui')
++  add(
++    'katana-extend',
++    'registry:lib',
++    listDir('src/extend')
++      .filter((f) => isCode(f) && f !== 'index.ts')
++      .map((f) => `src/extend/${f}`),
++  )
++  byFile('src/primitives', 'registry:ui', (f) => isCode(f) && f !== 'index.ts')
+   // layout/：排版原语（#115）与分量。带 JSX 的是 component，间距刻度（纯函数与类型）是 lib。
+-  for (const f of listDir('src/layout').filter(isCode)) {
++  for (const f of listDir('src/layout').filter((f) => isCode(f) && f !== 'index.ts')) {
+     add(f.replace(/\.[^.]+$/, ''), f.endsWith('.tsx') ? 'registry:component' : 'registry:lib', [`src/layout/${f}`])
+   }
+   // katana/ 自有的件：带 JSX 的是 component，纯函数（解析、计时）是 lib。
+-  for (const f of listDir('src/katana').filter(isCode)) {
++  for (const f of listDir('src/katana').filter((f) => isCode(f) && f !== 'index.ts')) {
+     add(f.replace(/\.[^.]+$/, ''), f.endsWith('.tsx') ? 'registry:component' : 'registry:lib', [`src/katana/${f}`])
+   }
+   // patterns/ 同 katana/：带 JSX 的是 component，纯函数（模型、目录数据）是 lib。
+-  for (const f of listDir('src/patterns').filter(isCode)) {
++  for (const f of listDir('src/patterns').filter((f) => isCode(f) && f !== 'index.ts')) {
+     add(f.replace(/\.[^.]+$/, ''), f.endsWith('.tsx') ? 'registry:component' : 'registry:lib', [`src/patterns/${f}`])
+   }
+   // #224 万能框：patterns/ 下的子目录，组件与它的纯函数合成一项一起装。
+@@ -332,7 +339,7 @@ function collectItems() {
+   for (const f of listDir('src/quotes').filter((f) => isCode(f) && f !== 'index.ts'))
+     add(f.replace(/\.[^.]+$/, ''), f.endsWith('.tsx') ? 'registry:component' : 'registry:lib', [`src/quotes/${f}`])
+   // AI 对话类件（改自 SmoothUI）：一文件一项，带 JSX 的是 component，纯函数（切词、计数、种子散列）与状态约定是 lib。
+-  for (const f of listDir('src/ai').filter(isCode))
++  for (const f of listDir('src/ai').filter((f) => isCode(f) && f !== 'index.ts'))
+     add(f.replace(/\.[^.]+$/, ''), f.endsWith('.tsx') ? 'registry:component' : 'registry:lib', [`src/ai/${f}`])
+   // 文字动效（改自 SmoothUI）：一文件一项，带 JSX 的是 component，纯函数（切分、物理）是 lib。
+   for (const f of listDir('src/motion/text').filter(isCode))
+diff --git a/packages/react/src/ai/index.ts b/packages/react/src/ai/index.ts
+new file mode 100644
+index 00000000..cbac05a1
+--- /dev/null
++++ b/packages/react/src/ai/index.ts
+@@ -0,0 +1,90 @@
++// SPDX-License-Identifier: MIT
++// Granular subpath barrel for @katana-ui/react/ai.
++export type { AiState } from './ai-core.ts'
++export { AiReasoning, type AiReasoningLabels, type AiReasoningProps } from './ai-reasoning.tsx'
++export { AiToolCall, type AiToolCallLabels, type AiToolCallProps, type AiToolCallStatus } from './ai-tool-call.tsx'
++export { AiDiff, type AiDiffLabels, type AiDiffLine, type AiDiffLineKind, type AiDiffProps } from './ai-diff.tsx'
++export { AiApproval, type AiApprovalFact, type AiApprovalOption, type AiApprovalProps } from './ai-approval.tsx'
++export { AiContextMeter, type AiContextBreakdownItem, type AiContextMeterProps } from './ai-context-meter.tsx'
++export { AiMessage, type AiMessageAuthor, type AiMessageLabels, type AiMessageProps } from './ai-message.tsx'
++export { AiResponse, type AiResponseCitation, type AiResponseProps } from './ai-response.tsx'
++export { PlanVsActual, type PlanVsActualLabels, type PlanVsActualProps } from './plan-vs-actual.tsx'
++export {
++  planDomain,
++  planShift,
++  projectPlan,
++  type PlanStep,
++  type StepProjection,
++  type StepState,
++} from './plan-actual-model.ts'
++export { AgentRecap, type AgentRecapLabels, type AgentRecapProps, type RecapAction } from './agent-recap.tsx'
++export { AwaySummary, type AwaySummaryLabels, type AwaySummaryProps } from './away-summary.tsx'
++export { recapBuckets, recapCounts, recapLanes, recapOrder, type RecapEvent, type RecapKind } from './recap-model.ts'
++export {
++  RunningNow,
++  runningCounts,
++  type RunningNowLabels,
++  type RunningNowProps,
++  type RunningTask,
++  type RunningTaskState,
++} from './running-now.tsx'
++export { AgentLanes, type AgentLanesLabels, type AgentLanesProps } from './agent-lanes.tsx'
++export {
++  agentTag,
++  blockSpan,
++  handoffLinks,
++  type LaneAgent,
++  type LaneTask,
++  type LaneTaskStatus,
++} from './lanes-model.ts'
++export { FanOutGrid, type FanOutGridLabels, type FanOutGridProps } from './fan-out-grid.tsx'
++export { fanCounts, fanEta, fanProgress, type FanTask, type FanTaskStatus } from './fan-out-model.ts'
++export {
++  SmartRecommendation,
++  clampSignal,
++  type RecommendationOption,
++  type SmartRecommendationLabels,
++  type SmartRecommendationProps,
++} from './smart-recommendation.tsx'
++export {
++  DecisionTree,
++  type Decision,
++  type DecisionChoice,
++  type DecisionEffect,
++  type DecisionOption,
++  type DecisionTreeLabels,
++  type DecisionTreeProps,
++} from './decision-tree.tsx'
++export {
++  Markdown,
++  docHeadings,
++  markdownSlot,
++  renderDoc,
++  renderMarkdown,
++  type MarkdownHeading,
++  type MarkdownLabels,
++  type MarkdownProps,
++} from './markdown.tsx'
++export { AiConversation, type AiConversationProps } from './ai-conversation.tsx'
++export {
++  AiPromptInput,
++  type AiPromptAttachment,
++  type AiPromptInputLabels,
++  type AiPromptInputProps,
++} from './ai-prompt-input.tsx'
++export { AiSuggestions, type AiSuggestion, type AiSuggestionsProps } from './ai-suggestions.tsx'
++export { AiArtifact, type AiArtifactLabels, type AiArtifactPane, type AiArtifactProps } from './ai-artifact.tsx'
++export {
++  AiBranch,
++  AiBranchMessages,
++  AiBranchNext,
++  AiBranchPage,
++  AiBranchPrevious,
++  AiBranchSelector,
++  type AiBranchMessagesProps,
++  type AiBranchPageProps,
++  type AiBranchProps,
++  type AiBranchSelectorProps,
++} from './ai-branch.tsx'
++export { AiTaskList, type AiTask, type AiTaskListProps, type AiTaskStatus } from './ai-task-list.tsx'
++export { AgentAvatar, type AgentAvatarProps } from './agent-avatar.tsx'
+diff --git a/packages/react/src/blocks/whiteboard/index.ts b/packages/react/src/blocks/whiteboard/index.ts
+new file mode 100644
+index 00000000..5d2f0dc1
+--- /dev/null
++++ b/packages/react/src/blocks/whiteboard/index.ts
+@@ -0,0 +1,21 @@
++// SPDX-License-Identifier: MIT
++// Standalone subpath barrel for @katana-ui/react/whiteboard (isolates optional @xyflow/react peer dependency).
++export { Whiteboard, type WhiteboardLabels, type WhiteboardProps } from './whiteboard.tsx'
++export {
++  copySelection,
++  getDownstream,
++  layoutWhiteboard,
++  pasteClip,
++  removeItems,
++  snapToGuides,
++  type WhiteboardCardNode,
++  type WhiteboardDirection,
++  type WhiteboardDoc,
++  type WhiteboardEdge,
++  type WhiteboardGroupNode,
++  type WhiteboardHypothesisNode,
++  type WhiteboardMetricNode,
++  type WhiteboardNode,
++  type WhiteboardNodeType,
++  type WhiteboardNoteNode,
++} from './whiteboard-model.ts'
+diff --git a/packages/react/src/extend/extend.test.tsx b/packages/react/src/extend/extend.test.tsx
+new file mode 100644
+index 00000000..2ae84b0a
+--- /dev/null
++++ b/packages/react/src/extend/extend.test.tsx
+@@ -0,0 +1,84 @@
++// SPDX-License-Identifier: MIT
++import { renderToStaticMarkup } from 'react-dom/server'
++import { describe, expect, it } from 'vitest'
++import {
++  KatanaProvider,
++  createKatanaRegistry,
++  defineComponentSpec,
++  resolveGroupedOptions,
++  useKatanaConfig,
++  useKatanaRegistry,
++} from './index.ts'
++
++describe('KatanaProvider & extend kit', () => {
++  it('renders scoped appearance data attributes and passes config to descendants', () => {
++    function Probe() {
++      const cfg = useKatanaConfig()
++      return (
++        <span data-locale={cfg.locale} data-theme-read={cfg.appearance.theme}>
++          {cfg.formatters.percent(0.125, 1)}
++        </span>
++      )
++    }
++    const html = renderToStaticMarkup(
++      <KatanaProvider
++        appearance={{ theme: 'dim', density: 'compact', emphasis: 'restrained', pnlScheme: 'cn' }}
++        motion="reduce"
++        locale="en-US"
++      >
++        <Probe />
++      </KatanaProvider>,
++    )
++    expect(html).toContain('data-theme="dim"')
++    expect(html).toContain('data-density="compact"')
++    expect(html).toContain('data-emphasis="restrained"')
++    expect(html).toContain('data-pnl-scheme="cn"')
++    expect(html).toContain('data-motion="reduce"')
++    expect(html).toContain('12.5%')
++  })
++
++  it('merges nested KatanaRegistry extensions without mutating the parent', () => {
++    const base = createKatanaRegistry({
++      cells: { badge: ({ value }) => <span>{String(value)}</span> },
++      commands: [{ id: 'a', label: 'A', priority: 1, getItems: () => [] }],
++    })
++    const child = base.extend({
++      commands: [{ id: 'b', label: 'B', priority: 10, getItems: () => [] }],
++    })
++    expect(base.commands.map((c) => c.id)).toEqual(['a'])
++    expect(child.commands.map((c) => c.id)).toEqual(['b', 'a'])
++    expect(child.getCell('badge')).toBeDefined()
++
++    function RegistryProbe() {
++      const reg = useKatanaRegistry()
++      return <span>{reg.commands.map((c) => c.id).join(',')}</span>
++    }
++    const html = renderToStaticMarkup(
++      <KatanaProvider registry={base}>
++        <KatanaProvider registry={child}>
++          <RegistryProbe />
++        </KatanaProvider>
++      </KatanaProvider>,
++    )
++    expect(html).toContain('b,a')
++  })
++
++  it('freezes declarative specs and resolves grouped + legacy flat options deterministically', () => {
++    const spec = defineComponentSpec({
++      id: 'order-ticket',
++      name: 'OrderTicket',
++      layer: 'blocks',
++      subpath: '@katana-ui/react/blocks',
++      description: 'Trading order entry ticket',
++    })
++    expect(spec.status).toBe('stable')
++    expect(Object.isFrozen(spec)).toBe(true)
++
++    const resolved = resolveGroupedOptions(
++      { sortable: true, density: 'default', pageSize: 50 },
++      { density: 'compact', pageSize: 25 },
++      { pageSize: 100, density: undefined },
++    )
++    expect(resolved).toEqual({ sortable: true, density: 'compact', pageSize: 100 })
++  })
++})
+diff --git a/packages/react/src/extend/index.ts b/packages/react/src/extend/index.ts
+new file mode 100644
+index 00000000..dbdfdbeb
+--- /dev/null
++++ b/packages/react/src/extend/index.ts
+@@ -0,0 +1,41 @@
++// SPDX-License-Identifier: MIT
++// Secondary-development and extension kit for @katana-ui/react.
++export {
++  KatanaProvider,
++  useKatanaConfig,
++  useKatanaFormatters,
++  useKatanaRegistry,
++  type KatanaAppearance,
++  type KatanaConfigValue,
++  type KatanaDensity,
++  type KatanaEmphasis,
++  type KatanaFormatters,
++  type KatanaPnlScheme,
++  type KatanaProviderProps,
++  type KatanaThemeName,
++} from './provider.tsx'
++export {
++  EMPTY_KATANA_REGISTRY,
++  createKatanaRegistry,
++  type KatanaCellRenderContext,
++  type KatanaCellRenderer,
++  type KatanaCommandItem,
++  type KatanaCommandSource,
++  type KatanaIconComponent,
++  type KatanaRegistry,
++  type KatanaRegistrySeed,
++  type KatanaWidgetDefinition,
++} from './registry.ts'
++export {
++  defineComponentSpec,
++  type KatanaComponentSpec,
++  type KatanaComponentStatus,
++  type KatanaLayerName,
++} from './spec.ts'
++export { resolveGroupedOptions } from './options.ts'
++export { Slot, Slottable, type SlotProps, type SlottableProps } from '../lib/slot.tsx'
++export {
++  OverlayContainerProvider,
++  useOverlayContainer,
++  type OverlayContainerTarget,
++} from '../lib/overlay.tsx'
+diff --git a/packages/react/src/extend/options.ts b/packages/react/src/extend/options.ts
+new file mode 100644
+index 00000000..3722ebad
+--- /dev/null
++++ b/packages/react/src/extend/options.ts
+@@ -0,0 +1,27 @@
++// SPDX-License-Identifier: MIT
++// Ergonomic grouped-options merger for complex components (DataGrid, OrderTicket, Sparkline, Omnibox):
++// allows forward-looking grouped option objects (`options`, `features`, `labels`, `slots`)
++// while remaining 100% backward-compatible with legacy flat props.
++
++/**
++ * Merge defaults, grouped options, and legacy flat overrides with deterministic precedence:
++ * `defaults < grouped < explicit legacy flat props (non-undefined)`.
++ */
++export function resolveGroupedOptions<T extends Record<string, unknown>>(
++  defaults: T,
++  grouped?: Partial<T>,
++  legacyFlat?: Partial<T>,
++): T {
++  const merged = { ...defaults } as Record<string, unknown>
++  if (grouped) {
++    for (const [key, value] of Object.entries(grouped)) {
++      if (value !== undefined) merged[key] = value
++    }
++  }
++  if (legacyFlat) {
++    for (const [key, value] of Object.entries(legacyFlat)) {
++      if (value !== undefined) merged[key] = value
++    }
++  }
++  return merged as T
++}
+diff --git a/packages/react/src/extend/provider.tsx b/packages/react/src/extend/provider.tsx
+new file mode 100644
+index 00000000..4c091b08
+--- /dev/null
++++ b/packages/react/src/extend/provider.tsx
+@@ -0,0 +1,160 @@
++// SPDX-License-Identifier: MIT
++// Unified application root provider for KatanaUI: combines theme/density/emphasis/PnL-scheme
++// attributes, MotionPreference, top-layer OverlayContainerProvider, locale/formatters, and KatanaRegistry.
++import { createContext, useContext, useMemo, type ReactNode } from 'react'
++import { MotionPreference, type MotionPreferenceValue } from '../lib/motion-preference.tsx'
++import { OverlayContainerProvider, type OverlayContainerTarget } from '../lib/overlay.tsx'
++import { EMPTY_KATANA_REGISTRY, type KatanaRegistry } from './registry.ts'
++
++export type KatanaThemeName = 'console' | 'dim' | 'light' | 'hc' | 'nord' | 'amber' | 'rose' | (string & {})
++export type KatanaDensity = 'compact' | 'default' | 'comfortable'
++export type KatanaEmphasis = 'standard' | 'restrained' | 'expressive'
++export type KatanaPnlScheme = 'us' | 'cn'
++
++export type KatanaAppearance = {
++  theme?: KatanaThemeName
++  density?: KatanaDensity
++  emphasis?: KatanaEmphasis
++  pnlScheme?: KatanaPnlScheme
++}
++
++export type KatanaFormatters = {
++  number?: (value: number, options?: Intl.NumberFormatOptions) => string
++  percent?: (value: number, digits?: number) => string
++  currency?: (value: number, currency?: string) => string
++  date?: (value: Date | number | string, options?: Intl.DateTimeFormatOptions) => string
++}
++
++export type KatanaConfigValue = {
++  appearance: KatanaAppearance
++  motion: MotionPreferenceValue
++  locale: string
++  formatters: Required<KatanaFormatters>
++  registry: KatanaRegistry
++}
++
++const createDefaultFormatters = (locale: string): Required<KatanaFormatters> => ({
++  number: (value, options) => new Intl.NumberFormat(locale, options).format(value),
++  percent: (value, digits = 2) =>
++    new Intl.NumberFormat(locale, {
++      style: 'percent',
++      minimumFractionDigits: digits,
++      maximumFractionDigits: digits,
++    }).format(value),
++  currency: (value, currency = 'USD') =>
++    new Intl.NumberFormat(locale, { style: 'currency', currency }).format(value),
++  date: (value, options) => new Intl.DateTimeFormat(locale, options).format(new Date(value)),
++})
++
++const DEFAULT_CONFIG: KatanaConfigValue = {
++  appearance: {},
++  motion: 'full',
++  locale: 'en-US',
++  formatters: createDefaultFormatters('en-US'),
++  registry: EMPTY_KATANA_REGISTRY,
++}
++
++const KatanaConfigContext = createContext<KatanaConfigValue>(DEFAULT_CONFIG)
++
++export type KatanaProviderProps = {
++  /** Theme, density, emphasis, and PnL color scheme attributes written as data-* on the provider scope. */
++  appearance?: KatanaAppearance
++  /** Motion preference ('full' | 'reduce' | 'system') forwarded to MotionPreference. */
++  motion?: MotionPreferenceValue
++  /** Default portal mount target for overlays (e.g. a native <dialog> element or ref). */
++  portalContainer?: OverlayContainerTarget
++  /** BCP-47 locale tag used by default formatters. */
++  locale?: string
++  /** Custom formatter overrides inherited by descendant components. */
++  formatters?: KatanaFormatters
++  /** Extensible registry for custom cells, command sources, widgets, and icon overrides. */
++  registry?: KatanaRegistry
++  children: ReactNode
++}
++
++/**
++ * Root configuration and extension provider for KatanaUI applications.
++ * Supports nesting: inner providers merge appearance, formatters, and registries with outer scopes.
++ */
++export function KatanaProvider({
++  appearance,
++  motion,
++  portalContainer,
++  locale,
++  formatters,
++  registry,
++  children,
++}: KatanaProviderProps) {
++  const parent = useContext(KatanaConfigContext)
++  const resolvedLocale = locale ?? parent.locale
++  const resolvedMotion = motion ?? parent.motion
++
++  const value = useMemo<KatanaConfigValue>(() => {
++    const mergedAppearance: KatanaAppearance = {
++      ...parent.appearance,
++      ...appearance,
++    }
++    const baseFormatters =
++      resolvedLocale === parent.locale ? parent.formatters : createDefaultFormatters(resolvedLocale)
++    const mergedFormatters: Required<KatanaFormatters> = {
++      ...baseFormatters,
++      ...formatters,
++    }
++    const mergedRegistry = registry ? parent.registry.extend(registry) : parent.registry
++    return {
++      appearance: mergedAppearance,
++      motion: resolvedMotion,
++      locale: resolvedLocale,
++      formatters: mergedFormatters,
++      registry: mergedRegistry,
++    }
++  }, [parent, appearance, resolvedMotion, resolvedLocale, formatters, registry])
++
++  const hasAppearanceAttrs = Boolean(
++    appearance?.theme || appearance?.density || appearance?.emphasis || appearance?.pnlScheme,
++  )
++
++  let tree: ReactNode = (
++    <KatanaConfigContext.Provider value={value}>{children}</KatanaConfigContext.Provider>
++  )
++
++  if (portalContainer !== undefined) {
++    tree = <OverlayContainerProvider value={portalContainer}>{tree}</OverlayContainerProvider>
++  }
++
++  if (motion !== undefined) {
++    tree = <MotionPreference value={motion}>{tree}</MotionPreference>
++  }
++
++  if (hasAppearanceAttrs) {
++    tree = (
++      <div
++        data-slot="katana-provider"
++        style={{ display: 'contents' }}
++        {...(appearance?.theme ? { 'data-theme': appearance.theme } : {})}
++        {...(appearance?.density ? { 'data-density': appearance.density } : {})}
++        {...(appearance?.emphasis ? { 'data-emphasis': appearance.emphasis } : {})}
++        {...(appearance?.pnlScheme ? { 'data-pnl-scheme': appearance.pnlScheme } : {})}
++      >
++        {tree}
++      </div>
++    )
++  }
++
++  return tree
++}
++
++/** Read the active KatanaUI provider configuration (SSR-safe without a provider). */
++export function useKatanaConfig(): KatanaConfigValue {
++  return useContext(KatanaConfigContext)
++}
++
++/** Read the active locale-aware formatters from KatanaProvider. */
++export function useKatanaFormatters(): Required<KatanaFormatters> {
++  return useContext(KatanaConfigContext).formatters
++}
++
++/** Read the active extensible plugin registry from KatanaProvider. */
++export function useKatanaRegistry(): KatanaRegistry {
++  return useContext(KatanaConfigContext).registry
++}
+diff --git a/packages/react/src/extend/registry.ts b/packages/react/src/extend/registry.ts
+new file mode 100644
+index 00000000..803f17a9
+--- /dev/null
++++ b/packages/react/src/extend/registry.ts
+@@ -0,0 +1,95 @@
++// SPDX-License-Identifier: MIT
++// Extensible typed plugin registry for secondary development: register custom DataGrid cells,
++// Omnibox command providers, dashboard/A2UI widgets, and named icon overrides without forking KatanaUI.
++import type { ComponentType, ReactNode } from 'react'
++
++export type KatanaIconComponent = ComponentType<{
++  className?: string
++  'aria-hidden'?: boolean
++}>
++
++export type KatanaCellRenderContext<TRow = Record<string, unknown>, TValue = unknown> = {
++  value: TValue
++  row: TRow
++  columnId: string
++  rowIndex: number
++}
++
++export type KatanaCellRenderer<TRow = Record<string, unknown>, TValue = unknown> = (
++  ctx: KatanaCellRenderContext<TRow, TValue>,
++) => ReactNode
++
++export type KatanaCommandItem = {
++  id: string
++  label: string
++  category?: string
++  keywords?: readonly string[]
++  hint?: string
++  onSelect: () => void
++}
++
++export type KatanaCommandSource = {
++  id: string
++  label: string
++  priority?: number
++  getItems: (query: string) => readonly KatanaCommandItem[] | Promise<readonly KatanaCommandItem[]>
++}
++
++export type KatanaWidgetDefinition<TProps = Record<string, unknown>> = {
++  id: string
++  title: string
++  category?: string
++  a2uiType?: string
++  component: ComponentType<TProps>
++}
++
++export type KatanaRegistrySeed = {
++  cells?: Record<string, KatanaCellRenderer<Record<string, unknown>, unknown>>
++  commands?: readonly KatanaCommandSource[]
++  widgets?: Record<string, KatanaWidgetDefinition<Record<string, unknown>>>
++  icons?: Record<string, KatanaIconComponent>
++}
++
++export type KatanaRegistry = {
++  readonly cells: Readonly<Record<string, KatanaCellRenderer>>
++  readonly commands: readonly KatanaCommandSource[]
++  readonly widgets: Readonly<Record<string, KatanaWidgetDefinition>>
++  readonly icons: Readonly<Record<string, KatanaIconComponent>>
++  getCell: (kind: string) => KatanaCellRenderer | undefined
++  getWidget: (id: string) => KatanaWidgetDefinition | undefined
++  getIcon: (name: string) => KatanaIconComponent | undefined
++  extend: (patch: KatanaRegistrySeed) => KatanaRegistry
++}
++
++/** Create an immutable, composable plugin registry for extending KatanaUI components. */
++export function createKatanaRegistry(seed: KatanaRegistrySeed = {}): KatanaRegistry {
++  const cells: Record<string, KatanaCellRenderer> = { ...(seed.cells ?? {}) }
++  const widgets: Record<string, KatanaWidgetDefinition> = { ...(seed.widgets ?? {}) }
++  const icons: Record<string, KatanaIconComponent> = { ...(seed.icons ?? {}) }
++  const commands: KatanaCommandSource[] = [...(seed.commands ?? [])].sort(
++    (a, b) => (b.priority ?? 0) - (a.priority ?? 0),
++  )
++
++  return {
++    cells,
++    commands,
++    widgets,
++    icons,
++    getCell: (kind) => cells[kind],
++    getWidget: (id) => widgets[id],
++    getIcon: (name) => icons[name],
++    extend(patch) {
++      const mergedCommands = new Map<string, KatanaCommandSource>()
++      for (const src of commands) mergedCommands.set(src.id, src)
++      for (const src of patch.commands ?? []) mergedCommands.set(src.id, src)
++      return createKatanaRegistry({
++        cells: { ...cells, ...(patch.cells ?? {}) },
++        widgets: { ...widgets, ...(patch.widgets ?? {}) },
++        icons: { ...icons, ...(patch.icons ?? {}) },
++        commands: [...mergedCommands.values()],
++      })
++    },
++  }
++}
++
++export const EMPTY_KATANA_REGISTRY: KatanaRegistry = createKatanaRegistry()
+diff --git a/packages/react/src/extend/spec.ts b/packages/react/src/extend/spec.ts
+new file mode 100644
+index 00000000..56f6743e
+--- /dev/null
++++ b/packages/react/src/extend/spec.ts
+@@ -0,0 +1,56 @@
++// SPDX-License-Identifier: MIT
++// Declarative single-source component specification contract (#461/#462 direction):
++// downstream apps and internal generators can describe component metadata, layer, slots,
++// token dependencies, and A2UI mapping in one typed object.
++
++export type KatanaLayerName =
++  | 'lib'
++  | 'primitives'
++  | 'layout'
++  | 'extend'
++  | 'katana'
++  | 'motion'
++  | 'patterns'
++  | 'quotes'
++  | 'quant'
++  | 'cn'
++  | 'ai'
++  | 'blocks'
++  | 'scenarios'
++  | 'a2ui'
++  | 'labs'
++
++export type KatanaComponentStatus = 'stable' | 'beta' | 'experimental' | 'deprecated'
++
++export type KatanaComponentSpec = {
++  /** Kebab-case registry identifier, e.g. 'order-ticket'. */
++  readonly id: string
++  /** Exported React component symbol name, e.g. 'OrderTicket'. */
++  readonly name: string
++  /** Architectural layer enforced by scripts/arch-ratchet.mjs. */
++  readonly layer: KatanaLayerName
++  /** Primary package subpath export, e.g. '@katana-ui/react/blocks'. */
++  readonly subpath: string
++  /** Concise human- and agent-readable summary. */
++  readonly description: string
++  /** Data-slot names exposed for styling and testing hooks. */
++  readonly slots?: readonly string[]
++  /** Semantic CSS custom properties (--k-*, --dur-*, --ease-*) consumed by this component. */
++  readonly tokens?: readonly string[]
++  /** Optional A2UI protocol catalog type name if agent-renderable. */
++  readonly a2uiType?: string
++  /** Keyboard / ARIA landmarks or roles guaranteed by the component. */
++  readonly a11y?: readonly string[]
++  /** Lifecycle stability status. */
++  readonly status?: KatanaComponentStatus
++}
++
++/** Validate and freeze a declarative KatanaUI component specification. */
++export function defineComponentSpec<const T extends KatanaComponentSpec>(spec: T): Readonly<T> {
++  if (!spec.id.trim()) throw new Error('KatanaComponentSpec requires a non-empty id')
++  if (!spec.name.trim()) throw new Error('KatanaComponentSpec requires a non-empty name')
++  return Object.freeze({
++    status: 'stable',
++    ...spec,
++  })
++}
+diff --git a/packages/react/src/index.ts b/packages/react/src/index.ts
+index fef01103..11823d2b 100644
+--- a/packages/react/src/index.ts
++++ b/packages/react/src/index.ts
+@@ -1188,3 +1188,38 @@ export {
+   type TemplateLibraryLabels,
+   type TemplateLibraryProps,
+ } from './patterns/template-library.tsx'
++
++// 二次开发扩展套件（Provider、Registry、声明式 Spec、分组选项与零 Radix Slot）。
++export {
++  EMPTY_KATANA_REGISTRY,
++  KatanaProvider,
++  Slot,
++  Slottable,
++  createKatanaRegistry,
++  defineComponentSpec,
++  resolveGroupedOptions,
++  useKatanaConfig,
++  useKatanaFormatters,
++  useKatanaRegistry,
++  type KatanaAppearance,
++  type KatanaCellRenderContext,
++  type KatanaCellRenderer,
++  type KatanaCommandItem,
++  type KatanaCommandSource,
++  type KatanaComponentSpec,
++  type KatanaComponentStatus,
++  type KatanaConfigValue,
++  type KatanaDensity,
++  type KatanaEmphasis,
++  type KatanaFormatters,
++  type KatanaIconComponent,
++  type KatanaLayerName,
++  type KatanaPnlScheme,
++  type KatanaProviderProps,
++  type KatanaRegistry,
++  type KatanaRegistrySeed,
++  type KatanaThemeName,
++  type KatanaWidgetDefinition,
++  type SlotProps,
++  type SlottableProps,
++} from './extend/index.ts'
+diff --git a/packages/react/src/katana/index.ts b/packages/react/src/katana/index.ts
+new file mode 100644
+index 00000000..eeac471b
+--- /dev/null
++++ b/packages/react/src/katana/index.ts
+@@ -0,0 +1,241 @@
++// SPDX-License-Identifier: MIT
++// Granular subpath barrel for @katana-ui/react/katana.
++export { DotMatrix, DOT_PITCH, DOT_SIZE } from './dot-matrix.tsx'
++export { ARCADE_SPRITES, ArcadePixel, type ArcadePixelAnimate, type ArcadePixelProps } from './arcade-pixel.tsx'
++export { Lcd, type LcdTone } from './lcd.tsx'
++export { Led, LINK_GROUPS, type LedState, type LinkGroup } from './led.tsx'
++export {
++  FreshnessBadge,
++  FRESHNESS_STATES,
++  freshnessTone,
++  type FreshnessBadgeProps,
++  type FreshnessDetail,
++  type FreshnessState,
++} from './freshness-badge.tsx'
++export { Tag, type TagProps, type TagSize } from './tag.tsx'
++export { Pill, type PillProps, type PillSize } from './pill.tsx'
++export { SystemStatus, type SystemStatusProps, type SystemStatusTone } from './system-status.tsx'
++export { Link, type LinkProps } from './link.tsx'
++export { Panel, type PanelProps } from './panel.tsx'
++export { Kbd } from './kbd.tsx'
++export {
++  countFlags,
++  FlagFilter,
++  FlagGlyph,
++  FlagMark,
++  setFlagIn,
++  useFlags,
++  type FlagDef,
++  type FlagFilterProps,
++  type FlagGlyphProps,
++  type FlagMap,
++  type FlagMarkProps,
++  type FlagMenuItem,
++  type Flags,
++  type UseFlagsOptions,
++} from './flag-mark.tsx'
++export {
++  LinkGroupPicker,
++  joinLinkGroup,
++  type LinkGroupPickerLabels,
++  type LinkGroupPickerProps,
++} from './link-group-picker.tsx'
++export { BadgeGroup, type BadgeItem } from './badge.tsx'
++export { RollingText, rollSlots, rollStrip } from './rolling-text.tsx'
++export { Scrubber, scrubSnap, scrubValueAt, type ScrubberProps } from './scrubber.tsx'
++export { Skeleton } from './skeleton.tsx'
++export {
++  MeasuredSkeleton,
++  type MeasuredSkeletonDataProps,
++  type MeasuredSkeletonPlainProps,
++  type MeasuredSkeletonProps,
++} from './measured-skeleton.tsx'
++export {
++  TOAST_EXIT_MS,
++  Toast,
++  ToastAction,
++  ToastClear,
++  ToastClose,
++  ToastContent,
++  ToastCountdown,
++  ToastDescription,
++  ToastIcon,
++  ToastText,
++  ToastTitle,
++  ToastViewport,
++  type ToastPhase,
++  type ToastPosition,
++} from './toast.tsx'
++export {
++  ToastStack,
++  type ToastStackAction,
++  type ToastStackHandle,
++  type ToastStackItem,
++  type ToastStackLabels,
++  type ToastStackProps,
++  type ToastStackResult,
++} from './toast-stack.tsx'
++export {
++  CopyToast,
++  useCopyFeedback,
++  type CopyToastItem,
++  type CopyToastLabels,
++  type CopyToastProps,
++} from './copy-toast.tsx'
++export { Loading, LoadingBoundary, type LoadingProps } from './loading.tsx'
++export { LoadingView, type LoadingLabels, type LoadingTexts } from './loading-view.tsx'
++export { LOADING_TIMEOUT_MS, type LoadingPhase } from './loading-gate.ts'
++export { NotificationBell, type NotificationBellProps } from './notification-bell.tsx'
++export { StatusIcon, type StatusIconStatus, type StatusIconTone } from './status-icon.tsx'
++export { AiStatus, type AiStatusProps, type AiStatusState, type AiStatusValue } from './ai-status.tsx'
++export { MatrixOrb, type MatrixOrbProps } from './matrix-orb.tsx'
++export {
++  DotAgent,
++  DotCountdown,
++  DotField,
++  DotIdenticon,
++  DotNumber,
++  formatTimeLeft,
++  useDotSequence,
++  type DotAgentProps,
++  type DotAgentStep,
++  type DotCountdownProps,
++  type DotIdenticonProps,
++  type DotNumberProps,
++  type DotFieldProps,
++  type DotStep,
++} from './dot-field.tsx'
++export {
++  buildLattice,
++  createDotField,
++  definePattern,
++  ditherGrid,
++  imageToGrid,
++  pixelsToGray,
++  resampleSeries,
++  fromPresetJson,
++  sampleField,
++  toPresetJson,
++  DOT_FIELD_PRESETS,
++  DOT_FIELD_PRESET_NAMES,
++  DOT_AGENT_STATES,
++  DOT_AGENT_STATUSES,
++  DOT_LAYOUTS,
++  DOT_MORPHS,
++  DOT_LOOK_NAMES,
++  DOT_LOOKS,
++  DOT_PATTERNS,
++  DOT_PATTERN_NAMES,
++  DOT_SHAPES,
++  DOT_TONE_COLOR,
++  type DotCell,
++  type DotFieldConfig,
++  type DotFieldPreset,
++  type DotLattice,
++  type DotAgentSpec,
++  type DotAgentStatus,
++  type DotLayout,
++  type DotMorph,
++  type DotLookName,
++  type DotLookSpec,
++  type DotPattern,
++  type DotShape,
++  type DotStatus,
++  type DotStatusItem,
++  type ImageToGridOptions,
++  type DotTone,
++  type DotFieldController,
++  type DotFieldOptions,
++  type DotPreset,
++  type FieldInput,
++  type PatternDef,
++} from './dot-field-model.ts'
++export type { OrbState } from './matrix-orb-model.ts'
++export {
++  StepPlayer,
++  type StepPlayerLabels,
++  type StepPlayerProps,
++  type StepPlayerSize,
++  type StepPlayerStep,
++} from './step-player.tsx'
++export { CodeBlock, type CodeBlockLabels, type CodeBlockProps } from './code-block.tsx'
++export { JsonViewer, type JsonViewerLabels, type JsonViewerProps } from './json-viewer.tsx'
++export {
++  WebSearch,
++  WebSearchCitation,
++  type WebSearchProps,
++  type WebSearchCitationProps,
++  type WebSearchLabels,
++  type WebSearchStatus,
++  type WebSource,
++} from './web-search.tsx'
++export {
++  MacTerminal,
++  type MacTerminalLabels,
++  type MacTerminalProps,
++  type TerminalLine,
++  type TerminalLineType,
++} from './mac-terminal.tsx'
++export { AnimatedList, type AnimatedListItem, type AnimatedListProps } from './animated-list.tsx'
++export { InfiniteSlider, type InfiniteSliderProps } from './infinite-slider.tsx'
++export { DynamicIsland, type DynamicIslandProps } from './dynamic-island.tsx'
++export { PinnedList, type PinnedListItem, type PinnedListLabels, type PinnedListProps } from './pinned-list.tsx'
++export {
++  AnimatedAvatarGroup,
++  type AnimatedAvatarGroupItem,
++  type AnimatedAvatarGroupProps,
++} from './animated-avatar-group.tsx'
++export { HoverExpand, type HoverExpandItem, type HoverExpandProps } from './hover-expand.tsx'
++export {
++  DitherChart,
++  DITHER_CHART_VARIANTS,
++  type DitherChartMatrixOrder,
++  type DitherChartPoint,
++  type DitherChartProps,
++  type DitherChartSeries,
++  type DitherChartVariant,
++} from './dither-chart.tsx'
++export {
++  CountBadge,
++  type CountBadgePosition,
++  type CountBadgeProps,
++  type CountBadgeStatus,
++} from './count-badge.tsx'
++export {
++  SwitchboardCard,
++  litIndexes,
++  type SwitchboardCardProps,
++  type SwitchboardLight,
++} from './switchboard-card.tsx'
++export { AnimatedTags, type AnimatedTagsLabels, type AnimatedTagsProps } from './animated-tags.tsx'
++export { ExposureSlider, type ExposureSliderProps } from './exposure-slider.tsx'
++export { RulerSlider, type RulerSliderProps } from './ruler-slider.tsx'
++export { PowerOffSlide, type PowerOffSlideProps } from './power-off-slide.tsx'
++export {
++  AnimatedStepper,
++  type AnimatedStepperLabels,
++  type AnimatedStepperProps,
++  type AnimatedStepperStep,
++} from './animated-stepper.tsx'
++export { Squircle, squirclePath, type SquircleProps } from './squircle.tsx'
++export {
++  GridLoader,
++  GRID_LOADER_PATTERNS,
++  type GridLoaderPattern,
++  type GridLoaderProps,
++  type GridMatrix,
++} from './grid-loader.tsx'
++export {
++  MotionLoader,
++  MOTION_LOADER_VARIANTS,
++  type MotionLoaderProps,
++  type MotionLoaderVariant,
++} from './motion-loader.tsx'
++export {
++  PagePreloader,
++  PAGE_PRELOADER_VARIANTS,
++  preloaderExitMs,
++  type PagePreloaderProps,
++  type PagePreloaderVariant,
++} from './page-preloader.tsx'
++export { ScrollProgress, type ScrollProgressProps } from './scroll-progress.tsx'
+diff --git a/packages/react/src/layout/index.ts b/packages/react/src/layout/index.ts
+new file mode 100644
+index 00000000..332029cd
+--- /dev/null
++++ b/packages/react/src/layout/index.ts
+@@ -0,0 +1,10 @@
++// SPDX-License-Identifier: MIT
++// Granular subpath barrel for @katana-ui/react/layout.
++export { Cluster, type ClusterProps } from './cluster.tsx'
++export { EmphasisProvider, useEmphasis, type Emphasis, type EmphasisProviderProps } from './emphasis.tsx'
++export { Grid, type GridProps } from './grid.tsx'
++export { Reel, type ReelProps } from './reel.tsx'
++export { Sidebar, type SidebarProps } from './sidebar.tsx'
++export type { LayoutTag, SpaceStep } from './space.ts'
++export { Stack, type StackProps } from './stack.tsx'
++export { Switcher, type SwitcherProps } from './switcher.tsx'
+diff --git a/packages/react/src/lib/slot-entry.ts b/packages/react/src/lib/slot-entry.ts
+new file mode 100644
+index 00000000..d13e953f
+--- /dev/null
++++ b/packages/react/src/lib/slot-entry.ts
+@@ -0,0 +1,2 @@
++// SPDX-License-Identifier: MIT
++export { Slot, Slottable, type SlotProps, type SlottableProps } from './slot.tsx'
+diff --git a/packages/react/src/motion/index.ts b/packages/react/src/motion/index.ts
+new file mode 100644
+index 00000000..eb766171
+--- /dev/null
++++ b/packages/react/src/motion/index.ts
+@@ -0,0 +1,188 @@
++// SPDX-License-Identifier: MIT
++// Granular subpath barrel for @katana-ui/react/motion-fx.
++export {
++  TEXT_REVEAL_EASES,
++  TEXT_REVEAL_PRESETS,
++  TextReveal,
++  type TextRevealBy,
++  type TextRevealEase,
++  type TextRevealFrom,
++  type TextRevealOrder,
++  type TextRevealPreset,
++  type TextRevealProps,
++} from './text/text-reveal.tsx'
++export { TextSwap, type TextSwapProps, type TextSwapVariant } from './text/text-swap.tsx'
++export { WordBuild, type WordBuildFrom, type WordBuildProps } from './text/word-build.tsx'
++export { TypewriterText, type TypewriterTextProps } from './text/typewriter-text.tsx'
++export {
++  ScrambleText,
++  scrambleFrame,
++  type ScrambleSettle,
++  type ScrambleTextProps,
++  type ScrambleTrigger,
++} from './text/scramble-text.tsx'
++export { SegmentCounter, type SegmentCounterProps, type SegmentTransition } from './text/segment-counter.tsx'
++export { GeometricTitle, type GeometricTitleProps, type GeometricTitleReveal } from './text/geometric-title.tsx'
++export {
++  TextMorph,
++  morphTokens,
++  type TextMorphAlign,
++  type TextMorphMode,
++  type TextMorphProps,
++  type TextMorphTag,
++} from './text/text-morph.tsx'
++export { ShineText, type ShineTextProps } from './text/shine-text.tsx'
++export { WaveText, type WaveTextProps } from './text/wave-text.tsx'
++export { ScrollRevealParagraph, type ScrollRevealParagraphProps } from './text/scroll-reveal-paragraph.tsx'
++export {
++  KineticTypeScroll,
++  type KineticTypeScrollAlign,
++  type KineticTypeScrollProps,
++  type ScrollOffsetTuple,
++} from './text/kinetic-type-scroll.tsx'
++export {
++  PerspectiveText3D,
++  splitDepthSegments,
++  type PerspectiveText3DProps,
++  type PerspectiveTextDriver,
++  type PerspectiveTextSplit,
++} from './text/perspective-text-3d.tsx'
++export { GravityLetters, type GravityLettersProps, type GravityLettersTrigger } from './text/gravity-letters.tsx'
++export {
++  RansomNote,
++  createSeededRandom,
++  ransomScraps,
++  type RansomNoteAnimate,
++  type RansomNoteProps,
++} from './text/ransom-note.tsx'
++export { MorphIcon, MORPH_ICON_VARIANTS, type MorphIconVariant } from './icon/morph-icon.tsx'
++export {
++  FolderReveal,
++  type FolderRevealItem,
++  type FolderRevealProps,
++  type FolderTone,
++} from './surface/folder-reveal.tsx'
++export { GlassCard, type GlassCardProps } from './surface/glass-card.tsx'
++export { GlowHoverCard, type GlowHoverCardProps } from './surface/glow-hover-card.tsx'
++export { GooeyPopover, type GooeyPopoverProps } from './surface/gooey-popover.tsx'
++export { MorphSurface, type MorphSurfaceProps } from './surface/morph-surface.tsx'
++export { TiltCard, type TiltCardProps } from './surface/tilt-card.tsx'
++export {
++  ShaderReveal,
++  type ShaderRevealProps,
++  type ShaderRevealVariant,
++} from './transition/shader-reveal/shader-reveal.tsx'
++export {
++  SdfBlobTransition,
++  type SdfBlobTransitionProps,
++  type SdfBlobVariant,
++} from './transition/sdf-blob-transition.tsx'
++export {
++  ApertureBlurTransition,
++  type ApertureBlurTransitionProps,
++} from './transition/aperture-blur-transition.tsx'
++export { ChromaBlurTransition, type ChromaBlurTransitionProps } from './transition/chroma-blur-transition.tsx'
++export { SlashWipe, type SlashWipeProps } from './transition/slash-wipe.tsx'
++export { AuroraCurtain, type AuroraCurtainProps, type AuroraDirection } from './background/aurora-curtain.tsx'
++export { GravityStars, type GravityStarsProps } from './background/gravity-stars.tsx'
++export { LiquidMetal, type LiquidMetalProps, type LiquidMetalVariant } from './background/liquid-metal.tsx'
++export { Orb, type OrbProps } from './background/orb.tsx'
++export {
++  PixelFlowField,
++  type PixelFlowFieldProps,
++  type PixelFlowFieldShape,
++} from './background/pixel-flow-field.tsx'
++export { ContourField, type ContourFieldProps } from './background/contour-field.tsx'
++export { ChartGround, type ChartGroundProps } from './background/chart-ground.tsx'
++export {
++  FluidGradient,
++  FLUID_PRESETS,
++  type FluidGradientProps,
++  type FluidPreset,
++} from './background/fluid-gradient.tsx'
++export { ShockwaveRing, type ShockwaveRingProps } from './effect/shockwave-ring.tsx'
++export { TargetLock, type TargetLockProps } from './effect/target-lock.tsx'
++export { ScrollCards, type ScrollCardsProps } from './effect/scroll-cards.tsx'
++export { DotReveal, type DotRevealProps, type DotRevealStill } from './effect/dot-reveal.tsx'
++export { PixelGrow, type PixelGrowProps } from './effect/pixel-grow.tsx'
++export {
++  ContinuousCorners,
++  type ContinuousCornersProps,
++  type ContinuousCornersRender,
++} from './surface/continuous-corners.tsx'
++export { LiquidGlass, type LiquidGlassProps, type LiquidGlassLens } from './surface/liquid-glass.tsx'
++export { DepthRing, type DepthRingProps, type DepthRingFacing } from './surface/depth-ring.tsx'
++export { BookCard, type BookCardProps, type BookCardHinge } from './surface/book-card.tsx'
++export { MessageBubble, type MessageBubbleProps, type MessageBubbleMaterial } from './surface/message-bubble.tsx'
++export { TactilePress, type TactilePressProps } from './surface/tactile-press.tsx'
++export {
++  IconMotionCard,
++  type IconMotionCardProps,
++  type IconMotionCardVariant,
++  type IconMotionCardDraw,
++} from './surface/icon-motion-card.tsx'
++export { CardExit, type CardExitProps } from './transition/card-exit.tsx'
++export { BorderBeam, type BorderBeamProps, type BorderBeamRadius } from './effect/border-beam.tsx'
++export {
++  CursorImageTrail,
++  type CursorImageTrailProps,
++  type CursorTrailImage,
++} from './effect/cursor-image-trail.tsx'
++export { DrawingCursor, type DrawingCursorHandle, type DrawingCursorProps } from './effect/drawing-cursor.tsx'
++export { EmbossSurface, type EmbossSurfaceProps, type EmbossSurfaceVariant } from './effect/emboss-surface.tsx'
++export {
++  HolographicFoil,
++  type HolographicFoilPattern,
++  type HolographicFoilProps,
++} from './effect/holographic-foil.tsx'
++export {
++  MagneticField,
++  type MagneticFieldItem,
++  type MagneticFieldMode,
++  type MagneticFieldProps,
++} from './effect/magnetic-field.tsx'
++export {
++  ParallaxLayers,
++  type ParallaxDirection,
++  type ParallaxLayer,
++  type ParallaxLayersProps,
++} from './effect/parallax-layers.tsx'
++export {
++  ProgressiveBlur,
++  type ProgressiveBlurDirection,
++  type ProgressiveBlurProps,
++} from './effect/progressive-blur.tsx'
++export {
++  ScrollImageReveal,
++  type ScrollImageRevealDirection,
++  type ScrollImageRevealMask,
++  type ScrollImageRevealProps,
++} from './effect/scroll-image-reveal.tsx'
++export {
++  SvgClipMask,
++  type SvgClipMaskAnimate,
++  type SvgClipMaskProps,
++  type SvgClipMaskShape,
++} from './effect/svg-clip-mask.tsx'
++export { SvgDrawOnScroll, type SvgDrawOnScrollProps } from './effect/svg-draw-on-scroll.tsx'
++export {
++  AsciiRender,
++  type AsciiColorMode,
++  type AsciiRenderProps,
++  type AsciiRenderSource,
++} from './media/ascii-render.tsx'
++export { DitherImage, type DitherAlgorithm, type DitherImageProps } from './media/dither-image.tsx'
++export {
++  PixelBrushCanvas,
++  type PixelBrushCanvasBrush,
++  type PixelBrushCanvasHandle,
++  type PixelBrushCanvasLabels,
++  type PixelBrushCanvasProps,
++} from './media/pixel-brush-canvas.tsx'
++export {
++  DragRipple,
++  type DragRippleProps,
++  type DragRippleLabels,
++  type DragRippleOrientation,
++} from './transition/drag-ripple.tsx'
++export { ImageLoading, type ImageLoadingProps, type ImageLoadingStill } from './effect/image-loading.tsx'
+diff --git a/packages/react/src/patterns/index.ts b/packages/react/src/patterns/index.ts
+new file mode 100644
+index 00000000..e28d616a
+--- /dev/null
++++ b/packages/react/src/patterns/index.ts
+@@ -0,0 +1,218 @@
++// SPDX-License-Identifier: MIT
++// Granular subpath barrel for @katana-ui/react/patterns.
++export { MultiSelect } from './multi-select.tsx'
++export { ChipGroup, type ChipGroupLabels, type ChipGroupProps, type ChipItem } from './chip-group.tsx'
++export { FilterBar, type FilterBarLabels, type FilterBarProps } from './filter-bar.tsx'
++export {
++  DEFAULT_RENDERING,
++  RENDERING_LABELS_ZH,
++  RenderingSettings,
++  applyRendering,
++  readRendering,
++  type RenderingSettingsLabels,
++  type RenderingSettingsProps,
++  type RenderingSettingsValue,
++} from './rendering-settings.tsx'
++export {
++  DEFAULT_FONTS,
++  FONT_CATALOG,
++  fontVariables,
++  fontsFor,
++  type FontChoice,
++  type FontKind,
++  type FontOption,
++  type FontRole,
++} from './font-catalog.ts'
++export {
++  SideNav,
++  type SideNavGroup,
++  type SideNavItem,
++  type SideNavLabels,
++  type SideNavProps,
++} from './side-nav.tsx'
++export {
++  ViewSwitcher,
++  type ViewOption,
++  type ViewSwitcherLabels,
++  type ViewSwitcherProps,
++} from './view-switcher.tsx'
++export {
++  applyFilters,
++  conditionText,
++  matchCondition,
++  type FilterCondition,
++  type FilterField,
++  type FilterOperator,
++  type FilterPreset,
++} from './filter-bar-model.ts'
++export {
++  DateRangePicker,
++  type DateRangeApplyLabels,
++  type DateRangeLabels,
++  type DateRangePickerProps,
++} from './date-range-picker.tsx'
++export type { DateRange, RangePreset, WeekStart } from './date-range-model.ts'
++export { TreeView, type TreeNode, type TreeViewProps } from './tree-view.tsx'
++export { ListBox, type ListBoxGroup, type ListBoxOption, type ListBoxProps } from './list-box.tsx'
++export { Calendar, type CalendarLabels, type CalendarProps } from './calendar.tsx'
++export {
++  Combobox,
++  ComboboxContent,
++  ComboboxEmpty,
++  ComboboxGroup,
++  ComboboxInput,
++  ComboboxItem,
++  ComboboxList,
++  ComboboxTrigger,
++} from './combobox.tsx'
++export {
++  ShortcutRecorder,
++  type ShortcutRecorderLabels,
++  type ShortcutRecorderProps,
++} from './shortcut-recorder.tsx'
++export {
++  createHotkeyRegistry,
++  HotkeysProvider,
++  useHotkeyEntries,
++  useHotkeyRegistry,
++  useHotkeys,
++  type HotkeyBinding,
++  type HotkeyRegistry,
++} from './hotkeys.tsx'
++export {
++  comboKeys,
++  comboOfEvent,
++  detectPlatform,
++  findConflicts,
++  GLOBAL_SCOPE,
++  isEditableTarget,
++  normalizeCombo,
++  partLabelFor,
++  type HotkeyConflict,
++  type HotkeyEntry,
++  type HotkeyPlatform,
++} from './hotkeys-model.ts'
++export { ShortcutSheet, type ShortcutSheetLabels, type ShortcutSheetProps } from './shortcut-sheet.tsx'
++export { undoHotkeyBindings, useUndoHotkeys, type UndoHotkeysOptions } from './use-undo-hotkeys.ts'
++export {
++  CommandPalette,
++  pushRecent,
++  recentCommands,
++  type CommandPaletteLabels,
++  type CommandPaletteProps,
++  type PaletteCommand,
++} from './command-palette.tsx'
++export type {
++  CommandStepsLabels,
++  PaletteChecklistStep,
++  PaletteCustomStep,
++  PaletteStep,
++} from './command-steps.tsx'
++export type { PaletteOption, StepSelections } from './command-steps-model.ts'
++export { NumberInput, type NumberInputProps } from './number-input.tsx'
++export { DateTimeInput, type DateTimeInputProps, type DateTimeLabels } from './date-time-input.tsx'
++export { PasswordInput, type PasswordInputLabels, type PasswordInputProps } from './password-input.tsx'
++export { DeleteButton, type DeleteButtonLabels, type DeleteButtonProps } from './delete-button.tsx'
++export { HoldToConfirm, type HoldToConfirmLabels, type HoldToConfirmProps } from './hold-to-confirm.tsx'
++export {
++  SplitButton,
++  type SplitButtonAction,
++  type SplitButtonLabels,
++  type SplitButtonProps,
++} from './split-button.tsx'
++export { TagInput, type TagInputLabels, type TagInputProps } from './tag-input.tsx'
++export {
++  TagCombobox,
++  type TagComboboxLabels,
++  type TagComboboxOption,
++  type TagComboboxProps,
++} from './tag-combobox.tsx'
++export { InlineEdit, type InlineEditLabels, type InlineEditProps } from './inline-edit.tsx'
++export {
++  ThemeSelector,
++  type ThemeOption,
++  type ThemePalette,
++  type ThemeSelectorProps,
++} from './theme-selector.tsx'
++export { TaskList, type Task, type TaskListLabels, type TaskListProps } from './task-list.tsx'
++export {
++  DurationPicker,
++  type DurationPickerLabels,
++  type DurationPickerProps,
++  type DurationValue,
++} from './duration-picker.tsx'
++export {
++  RefreshControl,
++  formatRefreshClock,
++  formatRemaining,
++  useAutoRefresh,
++  type RefreshControlLabels,
++  type RefreshControlProps,
++  type RefreshOption,
++  type UseAutoRefreshOptions,
++} from './refresh-control.tsx'
++export {
++  RangeHistogramSlider,
++  type RangeHistogramSliderLabels,
++  type RangeHistogramSliderProps,
++} from './range-histogram-slider.tsx'
++export { histogramBins } from './range-histogram-model.ts'
++export {
++  AnimatedFileUpload,
++  formatBytes,
++  type AnimatedFileUploadProps,
++  type FileUploadLabels,
++} from './animated-file-upload.tsx'
++export { Dock, falloff, type DockItem, type DockProps } from './dock.tsx'
++export { ExpandableCards, type ExpandableCard, type ExpandableCardsProps } from './expandable-cards.tsx'
++export {
++  ExpandableNavbar,
++  type ExpandableNavbarItem,
++  type ExpandableNavbarProps,
++} from './expandable-navbar.tsx'
++export { FileTree, type FileTreeItem, type FileTreeProps } from './file-tree.tsx'
++export { FloatingNavbar, type FloatingNavbarItem, type FloatingNavbarProps } from './floating-navbar.tsx'
++export { RichPopover, type RichPopoverProps } from './rich-popover.tsx'
++export {
++  TimeMachineStack,
++  type TimeMachineStackItem,
++  type TimeMachineStackProps,
++} from './time-machine-stack.tsx'
++export {
++  Omnibox,
++  OmniboxDialog,
++  type OmniboxDialogProps,
++  type OmniboxLabels,
++  type OmniboxProps,
++  type OmniboxQuery,
++  type OmniboxSelectInfo,
++} from './omnibox/omnibox.tsx'
++export {
++  createIntentDetector,
++  detectIntent,
++  type IntentOptions,
++  type OmniboxCategory,
++  type OmniboxItem,
++  type OmniboxKind,
++} from './omnibox/omnibox-model.ts'
++export type {
++  CalendarDayEvent,
++  CalendarEventProps,
++  CalendarEventSource,
++  CalendarInsight,
++} from './calendar-events.tsx'
++export {
++  FileImport,
++  type FileImportLabels,
++  type FileImportProps,
++  type ImportItem,
++  type ImportSource,
++  type ImportStatus,
++} from './file-import.tsx'
++export {
++  TemplateLibrary,
++  type TemplateEntry,
++  type TemplateGroup,
++  type TemplateLibraryLabels,
++  type TemplateLibraryProps,
++} from './template-library.tsx'
+diff --git a/packages/react/src/primitives/index.ts b/packages/react/src/primitives/index.ts
+new file mode 100644
+index 00000000..fbb8fcd3
+--- /dev/null
++++ b/packages/react/src/primitives/index.ts
+@@ -0,0 +1,196 @@
++// SPDX-License-Identifier: MIT
++// Granular subpath barrel for @katana-ui/react/primitives.
++export { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from './accordion.tsx'
++export { Alert, AlertDescription, AlertTitle, alertVariants } from './alert.tsx'
++export {
++  AlertDialog,
++  AlertDialogAction,
++  AlertDialogBody,
++  AlertDialogCancel,
++  AlertDialogContent,
++  AlertDialogDescription,
++  AlertDialogFooter,
++  AlertDialogHeader,
++  AlertDialogOverlay,
++  AlertDialogPortal,
++  AlertDialogTitle,
++  AlertDialogTrigger,
++} from './alert-dialog.tsx'
++export { Button, buttonVariants, type ButtonSize } from './button.tsx'
++export {
++  Card,
++  CardAction,
++  CardContent,
++  CardDescription,
++  CardFooter,
++  CardHeader,
++  CardTitle,
++  cardVariants,
++} from './card.tsx'
++export { Checkbox } from './checkbox.tsx'
++export {
++  Command,
++  CommandDialog,
++  CommandEmpty,
++  CommandGroup,
++  CommandInput,
++  CommandItem,
++  CommandList,
++  CommandSeparator,
++  CommandShortcut,
++} from './command.tsx'
++export { menuContainerClass, menuRowClass, menuSeparatorClass } from './menu-parts.tsx'
++export {
++  ContextMenu,
++  ContextMenuCheckboxItem,
++  ContextMenuContent,
++  ContextMenuGroup,
++  ContextMenuItem,
++  ContextMenuLabel,
++  ContextMenuPortal,
++  ContextMenuRadioGroup,
++  ContextMenuRadioItem,
++  ContextMenuSeparator,
++  ContextMenuShortcut,
++  ContextMenuSub,
++  ContextMenuSubContent,
++  ContextMenuSubTrigger,
++  ContextMenuTrigger,
++} from './context-menu.tsx'
++export {
++  Dialog,
++  DialogBody,
++  DialogClose,
++  DialogContent,
++  DialogDescription,
++  DialogFooter,
++  DialogHeader,
++  DialogOverlay,
++  DialogPortal,
++  DialogTitle,
++  DialogTrigger,
++} from './dialog.tsx'
++export {
++  DropdownMenu,
++  DropdownMenuCheckboxItem,
++  DropdownMenuContent,
++  DropdownMenuGroup,
++  DropdownMenuItem,
++  DropdownMenuLabel,
++  DropdownMenuPortal,
++  DropdownMenuRadioGroup,
++  DropdownMenuRadioItem,
++  DropdownMenuSeparator,
++  DropdownMenuShortcut,
++  DropdownMenuSub,
++  DropdownMenuSubContent,
++  DropdownMenuSubTrigger,
++  DropdownMenuTrigger,
++} from './dropdown-menu.tsx'
++export {
++  Field,
++  FieldContent,
++  FieldDescription,
++  FieldError,
++  FieldGroup,
++  FieldLabel,
++  FieldLegend,
++  FieldSeparator,
++  FieldSet,
++  useFieldControl,
++} from './field.tsx'
++export { HoverCard, HoverCardContent, HoverCardTrigger } from './hover-card.tsx'
++export { Label } from './label.tsx'
++export { useMenuParts } from './menu-any.tsx'
++export { MenuCheckColumn, MenuItemHint, MenuItemIcon, MenuItemLabel } from './menu-parts.tsx'
++export {
++  Popover,
++  PopoverAnchor,
++  PopoverClose,
++  PopoverContent,
++  PopoverDescription,
++  PopoverHeader,
++  PopoverTitle,
++  PopoverTrigger,
++} from './popover.tsx'
++export { Input, inputVariants, type InputSize } from './input.tsx'
++export { Progress } from './progress.tsx'
++export { ScrollArea, ScrollBar } from './scroll-area.tsx'
++export { Separator } from './separator.tsx'
++export {
++  Sheet,
++  SheetBody,
++  SheetClose,
++  SheetContent,
++  SheetDescription,
++  SheetFooter,
++  SheetHeader,
++  SheetOverlay,
++  SheetPortal,
++  SheetTitle,
++  SheetTrigger,
++  sheetVariants,
++} from './sheet.tsx'
++export {
++  Select,
++  SelectArrow,
++  SelectContent,
++  SelectGroup,
++  SelectItem,
++  SelectLabel,
++  SelectTrigger,
++  SelectValue,
++  selectItemClass,
++  selectTriggerVariants,
++} from './select.tsx'
++export { Slider, SliderRange, SliderRoot, SliderThumb, SliderTrack } from './slider.tsx'
++export { Switch } from './switch.tsx'
++export { Tabs, TabsContent, TabsList, TabsTrigger, tabsListVariants } from './tabs.tsx'
++export {
++  ToggleGroup,
++  ToggleGroupItem,
++  toggleGroupVariants,
++  toggleItemVariants,
++  type ToggleGroupSize,
++} from './toggle-group.tsx'
++export { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, tooltipContentClass } from './tooltip.tsx'
++export { Splitter, type SplitterProps } from './splitter.tsx'
++export { clampSplitRatio, DEFAULT_SNAP_POINTS, snapSplitRatio, splitKeyRatio } from './splitter-model.ts'
++export { Textarea } from './textarea.tsx'
++export { RadioGroup, RadioGroupItem } from './radio-group.tsx'
++export { Toggle } from './toggle.tsx'
++export { CheckboxGroup, CheckboxGroupItem } from './checkbox-group.tsx'
++export { InputGroup, InputGroupAddon, InputGroupText } from './input-group.tsx'
++export { OtpField } from './otp-field.tsx'
++export { MorphToggle } from './morph-toggle.tsx'
++export {
++  Avatar,
++  AvatarGroup,
++  useAvatarSize,
++  type AvatarGroupProps,
++  type AvatarProps,
++  type AvatarSize,
++  type AvatarStatusValue,
++} from './avatar.tsx'
++export { Breadcrumb, type BreadcrumbItem, type BreadcrumbProps } from './breadcrumb.tsx'
++export { Collapsible, CollapsibleContent, CollapsibleTrigger } from './collapsible.tsx'
++export {
++  Menubar,
++  MenubarContent,
++  MenubarItem,
++  MenubarMenu,
++  MenubarSeparator,
++  MenubarTrigger,
++} from './menubar.tsx'
++export {
++  NavigationMenu,
++  NavigationMenuContent,
++  NavigationMenuItem,
++  NavigationMenuLink,
++  NavigationMenuList,
++  NavigationMenuTrigger,
++  navigationMenuTriggerClass,
++} from './navigation-menu.tsx'
++export { Pagination, buildPageRange, type PaginationLabels, type PaginationProps } from './pagination.tsx'
++export { SequenceNav, sequenceAt, type SequenceNavLabels, type SequenceNavProps } from './sequence-nav.tsx'
++export { Slot, Slottable, type SlotProps, type SlottableProps } from '../lib/slot.tsx'
+-- 
+2.39.5
+

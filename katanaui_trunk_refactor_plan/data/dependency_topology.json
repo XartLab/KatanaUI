@@ -1,0 +1,172 @@
+{
+  "baseline_commit": "0a7c4963",
+  "refactored_commit": "ebbd7e4f",
+  "verified_tree_sha": "c0eab0017a45313a1647992e81e8e3cd44223c4c",
+  "before": {
+    "dependencies": [
+      "@chenglou/pretext",
+      "@dagrejs/dagre",
+      "@internationalized/date",
+      "@lottiefiles/dotlottie-web",
+      "@tanstack/react-table",
+      "@tanstack/react-virtual",
+      "@ui-sdk/core",
+      "@ui-sdk/react",
+      "@xyflow/react",
+      "animejs",
+      "bignumber.js",
+      "class-variance-authority",
+      "cmdk",
+      "cn",
+      "d3-hierarchy",
+      "d3-sankey",
+      "github-slugger",
+      "gsap",
+      "lucide-react",
+      "markdown-it",
+      "motion",
+      "radix-ui",
+      "skullet",
+      "tailwindcss"
+    ],
+    "optional_peers": [
+      "@a2ui/react",
+      "@a2ui/web_core",
+      "zod"
+    ],
+    "exports": [
+      ".",
+      "./a2ui",
+      "./a2ui.css",
+      "./blocks",
+      "./cn",
+      "./fonts.css",
+      "./labs",
+      "./motion",
+      "./motion-driver",
+      "./quant",
+      "./quant/format",
+      "./quotes",
+      "./scenarios",
+      "./tokens.css",
+      "./tokens.json",
+      "./ui.css"
+    ]
+  },
+  "after": {
+    "dependencies": [
+      "@chenglou/pretext",
+      "@dagrejs/dagre",
+      "@internationalized/date",
+      "@tanstack/react-table",
+      "@tanstack/react-virtual",
+      "@ui-sdk/core",
+      "@ui-sdk/react",
+      "bignumber.js",
+      "class-variance-authority",
+      "cmdk",
+      "cn",
+      "d3-hierarchy",
+      "d3-sankey",
+      "github-slugger",
+      "lucide-react",
+      "motion",
+      "radix-ui",
+      "skullet",
+      "tailwindcss"
+    ],
+    "optional_peers": [
+      "@a2ui/react",
+      "@a2ui/web_core",
+      "@lottiefiles/dotlottie-web",
+      "@xyflow/react",
+      "animejs",
+      "gsap",
+      "markdown-it",
+      "zod"
+    ],
+    "exports": [
+      ".",
+      "./a2ui",
+      "./a2ui.css",
+      "./ai",
+      "./blocks",
+      "./cn",
+      "./extend",
+      "./fonts.css",
+      "./katana",
+      "./labs",
+      "./layout",
+      "./motion",
+      "./motion-driver",
+      "./motion-fx",
+      "./patterns",
+      "./primitives",
+      "./quant",
+      "./quant/format",
+      "./quotes",
+      "./scenarios",
+      "./slot",
+      "./tokens.css",
+      "./tokens.json",
+      "./ui.css",
+      "./whiteboard"
+    ],
+    "moved_to_optional_peers": [
+      "gsap",
+      "animejs",
+      "@lottiefiles/dotlottie-web",
+      "@xyflow/react",
+      "markdown-it"
+    ],
+    "added_subpath_exports": [
+      "./ai",
+      "./extend",
+      "./katana",
+      "./layout",
+      "./motion-fx",
+      "./patterns",
+      "./primitives",
+      "./slot",
+      "./whiteboard"
+    ],
+    "remaining_radix_files": [
+      "src/primitives/context-menu.tsx",
+      "src/primitives/dropdown-menu.tsx",
+      "src/primitives/menubar.tsx",
+      "src/primitives/navigation-menu.tsx",
+      "src/primitives/select.tsx",
+      "src/primitives/slider.tsx"
+    ],
+    "layers": {
+      "L0": [
+        "lib",
+        "theme",
+        "fonts"
+      ],
+      "L1": [
+        "primitives",
+        "layout",
+        "extend"
+      ],
+      "L2": [
+        "katana",
+        "motion",
+        "patterns"
+      ],
+      "L3": [
+        "quotes",
+        "quant",
+        "cn",
+        "ai",
+        "blocks",
+        "scenarios"
+      ],
+      "L4": [
+        "a2ui",
+        "labs",
+        "index.ts"
+      ]
+    }
+  }
+}
