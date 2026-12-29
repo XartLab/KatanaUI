@@ -28,7 +28,7 @@ type Known = {
 const knownList = known as readonly Known[]
 
 // 清单只许减：条目数不许超过现在的数；修好一条就删一条并把这个数调小。
-const KNOWN_CAP = 4
+const KNOWN_CAP = 3
 base('已知清单只减不增', () => {
   expect(knownList.length).toBeLessThanOrEqual(KNOWN_CAP)
 })
@@ -54,6 +54,8 @@ const settle = (page: Page) =>
     Promise.all(
       document
         .getAnimations()
+        // 滚动驱动的动画只跟着滚动走，不滚就永远不结束，等它会一直挂到超时。
+        .filter((animation) => animation.timeline === document.timeline)
         .filter((animation) => animation.effect?.getComputedTiming().endTime !== Infinity)
         .map((animation) => animation.finished.catch(() => undefined)),
     ),
