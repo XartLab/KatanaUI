@@ -66,8 +66,8 @@
   --theme-heat-0: color-mix(in srgb, var(--k-content-primary-foreground) 10%, transparent);
   --theme-heat-1: color-mix(in srgb, var(--k-content-primary-foreground) 20%, transparent);
   --theme-heat-2: color-mix(in srgb, var(--k-content-primary-foreground) 34%, transparent);
-  --theme-heat-3: color-mix(in srgb, var(--k-content-primary-foreground) 52%, transparent);
-  --theme-heat-4: color-mix(in srgb, var(--k-content-primary-foreground) 74%, transparent);
+  --theme-heat-3: color-mix(in srgb, var(--k-content-primary-foreground) 64%, transparent);
+  --theme-heat-4: color-mix(in srgb, var(--k-content-primary-foreground) 80%, transparent);
 }
 .k-theme-heat-cell[data-seq='0'] {
   --k-cell: var(--theme-heat-0);

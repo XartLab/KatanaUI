@@ -18,13 +18,13 @@
   color: var(--k-content-primary-foreground);
 }
 .k-mheat[data-scheme='classic'] {
-  --mheat-0: color-mix(in srgb, var(--pnl-down) 100%, var(--k-surface-sunken-background));
-  --mheat-1: color-mix(in srgb, var(--pnl-down) 70%, var(--k-surface-sunken-background));
-  --mheat-2: color-mix(in srgb, var(--pnl-down) 42%, var(--k-surface-sunken-background));
+  --mheat-0: color-mix(in srgb, var(--pnl-down-area) 100%, var(--k-surface-sunken-background));
+  --mheat-1: color-mix(in srgb, var(--pnl-down-area) 66%, var(--k-surface-sunken-background));
+  --mheat-2: color-mix(in srgb, var(--pnl-down-area) 42%, var(--k-surface-sunken-background));
   --mheat-3: color-mix(in srgb, var(--k-content-secondary-foreground) 30%, var(--k-surface-sunken-background));
-  --mheat-4: color-mix(in srgb, var(--pnl-up) 42%, var(--k-surface-sunken-background));
-  --mheat-5: color-mix(in srgb, var(--pnl-up) 70%, var(--k-surface-sunken-background));
-  --mheat-6: color-mix(in srgb, var(--pnl-up) 100%, var(--k-surface-sunken-background));
+  --mheat-4: color-mix(in srgb, var(--pnl-up-area) 42%, var(--k-surface-sunken-background));
+  --mheat-5: color-mix(in srgb, var(--pnl-up-area) 60%, var(--k-surface-sunken-background));
+  --mheat-6: color-mix(in srgb, var(--pnl-up-area) 100%, var(--k-surface-sunken-background));
   --mheat-na: color-mix(in srgb, var(--k-content-secondary-foreground) 12%, var(--k-surface-sunken-background));
 }
 .k-mheat[data-scheme='mono'] {

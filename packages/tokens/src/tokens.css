@@ -21,13 +21,13 @@
   --signal-amber: #eebd30;
   --signal-green: #089981;
   --signal-red: #f23645;
-  --signal-blue: #2962ff;
+  --signal-blue: #5b9cf6;
   --link-a: var(--signal-blue);
   --link-b: var(--signal-red);
   --link-c: var(--signal-green);
   --link-d: var(--signal-amber);
-  --pnl-up: var(--signal-green);
-  --pnl-down: var(--signal-red);
+  --pnl-up: var(--status-ok);
+  --pnl-down: var(--status-danger);
   --pnl-up-area: #089981;
   --pnl-down-area: #f23645;
   --led-off: var(--line-100);
@@ -49,7 +49,7 @@
   --seq-500: #ff6a1f;
   --seq-600: #ffa26b;
   --div-neg: var(--pnl-down);
-  --div-mid: var(--line-200);
+  --div-mid: #2e2e2e;
   --div-pos: var(--pnl-up);
   --div-neg-safe: #3c86d8;
   --div-pos-safe: #e85a12;
@@ -292,9 +292,9 @@
   --k-heat-0: color-mix(in srgb, var(--ink-100) 6%, transparent);
   --k-heat-1: color-mix(in srgb, var(--ink-100) 16%, transparent);
   --k-heat-2: color-mix(in srgb, var(--ink-100) 30%, transparent);
-  --k-heat-3: color-mix(in srgb, var(--ink-100) 50%, transparent);
-  --k-heat-4: color-mix(in srgb, var(--ink-100) 64%, transparent);
-  --k-heat-5: color-mix(in srgb, var(--ink-100) 84%, transparent);
+  --k-heat-3: color-mix(in srgb, var(--ink-100) 64%, transparent);
+  --k-heat-4: color-mix(in srgb, var(--ink-100) 74%, transparent);
+  --k-heat-5: color-mix(in srgb, var(--ink-100) 88%, transparent);
   --k-heat-fg-low: var(--ink-100);
   --k-heat-fg-high: var(--bg-000);
   --k-overlay-shadow: var(--shadow-overlay);
@@ -394,8 +394,11 @@
   --signal-red: #ff5a5a;
   --signal-blue: #4fa3ff;
   --link-a: var(--signal-orange);
+  --pnl-up: var(--signal-green);
+  --pnl-down: var(--signal-red);
   --pnl-up-area: #69aa77;
   --pnl-down-area: #cf4e5c;
+  --div-mid: var(--line-200);
   --div-neg-200: #b84646;
   --div-neg-100: #5a2b2b;
   --div-pos-100: #2a4a30;
@@ -442,6 +445,9 @@
   --signal-orange: #d14e0a;
   --signal-orange-dim: #f1c9b2;
   --signal-amber: #9a6e00;
+  --signal-blue: #2962ff;
+  --pnl-up: var(--signal-green);
+  --pnl-down: var(--signal-red);
   --series-1: #c24a0c;
   --series-2: #2a6fc0;
   --series-3: #2f8a3e;
@@ -455,6 +461,7 @@
   --seq-400: #cf7232;
   --seq-500: #b0540f;
   --seq-600: #7d3a0a;
+  --div-mid: var(--line-200);
   --div-neg-safe: #2a6fc0;
   --div-pos-safe: #c24a0c;
   --div-neg-200: #d98a84;
@@ -531,8 +538,11 @@
   --signal-red: #f2607c;
   --signal-blue: #6cb2ff;
   --link-a: var(--signal-orange);
+  --pnl-up: var(--signal-green);
+  --pnl-down: var(--signal-red);
   --pnl-up-area: #69aa77;
   --pnl-down-area: #cf4e5c;
+  --div-mid: var(--line-200);
   --bid: #3c86d8;
   --ask: #e85a12;
   --chart-grid: #131a26;
@@ -566,8 +576,11 @@
   --signal-red: #f07c83;
   --signal-blue: #5b9be6;
   --link-a: var(--signal-orange);
+  --pnl-up: var(--signal-green);
+  --pnl-down: var(--signal-red);
   --pnl-up-area: #69aa77;
   --pnl-down-area: #cf4e5c;
+  --div-mid: var(--line-200);
   --bid: #3c86d8;
   --ask: #e85a12;
   --chart-grid: #2c323b;
@@ -599,8 +612,11 @@
   --signal-red: #ff5c7a;
   --signal-blue: #6ab8ff;
   --link-a: var(--signal-orange);
+  --pnl-up: var(--signal-green);
+  --pnl-down: var(--signal-red);
   --pnl-up-area: #69aa77;
   --pnl-down-area: #cf4e5c;
+  --div-mid: var(--line-200);
   --bid: #3c86d8;
   --ask: #e85a12;
   --chart-grid: #2a2a2a;
@@ -633,8 +649,11 @@
   --signal-red: #f2607c;
   --signal-blue: #5aa9ff;
   --link-a: var(--signal-orange);
+  --pnl-up: var(--signal-green);
+  --pnl-down: var(--signal-red);
   --pnl-up-area: #69aa77;
   --pnl-down-area: #cf4e5c;
+  --div-mid: var(--line-200);
   --bid: #3c86d8;
   --ask: #e85a12;
   --chart-grid: #1f1f1f;
@@ -723,8 +742,8 @@
 }
 :root[data-updown='cn'],
 :root [data-updown='cn'] {
-  --pnl-up: var(--signal-red);
-  --pnl-down: var(--signal-green);
+  --pnl-up: var(--status-danger);
+  --pnl-down: var(--status-ok);
   --pnl-up-area: #f23645;
   --pnl-down-area: #089981;
   --div-neg-100: #1f3a30;
@@ -739,8 +758,8 @@
   --k-tone-down-background: var(--pnl-down-area);
 }
 :root [data-updown='intl'] {
-  --pnl-up: var(--signal-green);
-  --pnl-down: var(--signal-red);
+  --pnl-up: var(--status-ok);
+  --pnl-down: var(--status-danger);
   --pnl-up-area: #089981;
   --pnl-down-area: #f23645;
   --div-neg-100: #4d2629;

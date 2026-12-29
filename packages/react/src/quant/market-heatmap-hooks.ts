@@ -71,14 +71,14 @@ export function useDrillFocus(figure: RefObject<HTMLElement | null>, drill: stri
 
 /** 字色按底色亮度现算黑白，写成容器上的 --mheat-ink-0…6；换主题、涨跌色互换时重读。 */
 export function useInkContrast(figure: RefObject<HTMLElement | null>, scheme: HeatmapScheme) {
-  // 字色按底色亮度现算黑白：读图例七块色的真实底色，在 bg-000（深字）与 ink-100（浅字）里挑对比度高的，写成容器上的变量 --mheat-ink-0…6；
+  // 字色按底色亮度现算黑白：读图例七块色的真实底色，在 bg-100（深字）与 ink-100（浅字）里挑对比度高的，写成容器上的变量 --mheat-ink-0…6；
   // 换主题、涨跌色互换（data-theme、data-updown，后者可在任意子树上切，所以连根下面的变化也听）时重读。
   useLayoutEffect(() => {
     const root = figure.current
     if (!root) return
     const apply = () => {
       const style = getComputedStyle(root)
-      const dark = luminanceOf(style.getPropertyValue('--k-surface-sunken-background'))
+      const dark = luminanceOf(style.getPropertyValue('--k-surface-base-background'))
       const light = luminanceOf(style.getPropertyValue('--k-content-primary-foreground'))
       if (dark === null || light === null) return
       for (const swatch of root.querySelectorAll<HTMLElement>('[data-slot="heatmap-swatch"]')) {
@@ -88,7 +88,7 @@ export function useInkContrast(figure: RefObject<HTMLElement | null>, scheme: He
         const withLight = (light + 0.05) / (base + 0.05)
         root.style.setProperty(
           `--mheat-ink-${Number(swatch.dataset.step) + 3}`,
-          withDark > withLight ? 'var(--k-surface-sunken-background)' : 'var(--k-content-primary-foreground)',
+          withDark > withLight ? 'var(--k-surface-base-background)' : 'var(--k-content-primary-foreground)',
         )
       }
     }

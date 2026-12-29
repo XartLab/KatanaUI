@@ -75,24 +75,24 @@ th.k-xrates-head[scope='row'] {
   text-align: center;
 }
 .k-xrates .is-step-3 {
-  --xrates-cell: color-mix(in srgb, var(--pnl-down) 100%, var(--k-surface-sunken-background));
+  --xrates-cell: color-mix(in srgb, var(--pnl-down-area) 100%, var(--k-surface-sunken-background));
 }
 .k-xrates .is-step-2 {
-  --xrates-cell: color-mix(in srgb, var(--pnl-down) 70%, var(--k-surface-sunken-background));
+  --xrates-cell: color-mix(in srgb, var(--pnl-down-area) 66%, var(--k-surface-sunken-background));
 }
 .k-xrates .is-step-1 {
-  --xrates-cell: color-mix(in srgb, var(--pnl-down) 42%, var(--k-surface-sunken-background));
+  --xrates-cell: color-mix(in srgb, var(--pnl-down-area) 42%, var(--k-surface-sunken-background));
 }
 .k-xrates .is-step0,
 .k-xrates .is-stepna {
   --xrates-cell: color-mix(in srgb, var(--k-content-secondary-foreground) 30%, var(--k-surface-sunken-background));
 }
 .k-xrates .is-step1 {
-  --xrates-cell: color-mix(in srgb, var(--pnl-up) 42%, var(--k-surface-sunken-background));
+  --xrates-cell: color-mix(in srgb, var(--pnl-up-area) 42%, var(--k-surface-sunken-background));
 }
 .k-xrates .is-step2 {
-  --xrates-cell: color-mix(in srgb, var(--pnl-up) 70%, var(--k-surface-sunken-background));
+  --xrates-cell: color-mix(in srgb, var(--pnl-up-area) 60%, var(--k-surface-sunken-background));
 }
 .k-xrates .is-step3 {
-  --xrates-cell: color-mix(in srgb, var(--pnl-up) 100%, var(--k-surface-sunken-background));
+  --xrates-cell: color-mix(in srgb, var(--pnl-up-area) 100%, var(--k-surface-sunken-background));
 }

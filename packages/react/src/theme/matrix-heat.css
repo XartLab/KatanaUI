@@ -125,11 +125,11 @@
 }
 .k-mh-cell[data-seq='3'],
 .k-mh-legend i[data-seq='3'] {
-  --k-cell: color-mix(in srgb, var(--k-content-primary-foreground) 52%, transparent);
+  --k-cell: color-mix(in srgb, var(--k-content-primary-foreground) 64%, transparent);
 }
 .k-mh-cell[data-seq='4'],
 .k-mh-legend i[data-seq='4'] {
-  --k-cell: color-mix(in srgb, var(--k-content-primary-foreground) 74%, transparent);
+  --k-cell: color-mix(in srgb, var(--k-content-primary-foreground) 80%, transparent);
 }
 .k-mh-cell[data-tone='up'][data-seq='0'],
 .k-mh-legend i[data-tone='up'][data-seq='0'] {
