@@ -484,7 +484,7 @@ import { EquityCurve } from '@katana-ui/react/quant'`}
           ],
           [
             '全量在哪跑',
-            'CI 上并行：单测、组件截图、整页回归、e2e（切 4 片）各一个 job；runner 由仓库变量 KATANAUI_RUNNER 指到自建机，没设用 GitHub 托管机。本地只在必要时跑全量',
+            'CI 上并行：单测、组件截图、整页回归、e2e（切 4 片）各一个 job；全部跑在 GitHub 托管的 ubuntu-latest 上，浏览器类 job 在 Playwright 官方镜像里。本地只在必要时跑全量',
           ],
           ['看什么', '只看报告（.pixelgate/report/index.html）里 changed 的图，并排、滑块、红色标出变化的像素'],
           ['确认是预期改动', <>{code('pnpm vr:approve')} 收为新基线，连同代码一起提交；不预期就改代码</>],
