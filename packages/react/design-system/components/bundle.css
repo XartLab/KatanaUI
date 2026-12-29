@@ -12395,7 +12395,7 @@ button.k-sysmon-link-body:focus-visible {
 .k-depth-ring-card {
   border: 1px solid var(--k-container-border);
   border-radius: var(--radius-control);
-  background: var(--k-surface-raised-background);
+  background: var(--k-surface-overlay-background);
   color: var(--k-content-primary-foreground);
   will-change: transform, filter;
   position: absolute;
@@ -12504,7 +12504,7 @@ button.k-sysmon-link-body:focus-visible {
 }
 
 .k-book-card-front {
-  background: var(--k-surface-raised-background);
+  background: var(--k-surface-overlay-background);
   color: var(--k-content-primary-foreground);
 }
 
@@ -43114,7 +43114,7 @@ button.k-rb-status:focus-visible {
 /* 排版原语与分量页（#115）的预览：色块、可拖宽的框、三档并排的小标题、决策表、四条规则的小样。只用 token。 */
 .gal-block {
   padding: var(--space-dense) var(--space-3);
-  background: var(--bg-300);
+  background: var(--bg-400);
   color: var(--ink-200);
   font: var(--text-caption) var(--font-sans);
 }

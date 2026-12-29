@@ -33,7 +33,7 @@
   overflow: hidden;
   border: 1px solid var(--k-container-border);
   border-radius: var(--radius-control);
-  background: var(--k-surface-raised-background);
+  background: var(--k-surface-overlay-background);
   color: var(--k-content-primary-foreground);
   will-change: transform, filter;
 }
@@ -132,7 +132,7 @@
   backface-visibility: hidden;
 }
 .k-book-card-front {
-  background: var(--k-surface-raised-background);
+  background: var(--k-surface-overlay-background);
   color: var(--k-content-primary-foreground);
 }
 /* 封面靠书脊那一侧的一条书脊带，合上时也看得出是本书。 */
