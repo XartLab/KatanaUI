@@ -205,11 +205,8 @@ function ConfirmFlow({ copy, testId }: { copy: typeof CONFIRM_EN; testId: string
       </Button>
       <InlineConfirm
         open={open}
-        title={copy.title}
-        items={copy.items}
-        note={copy.note}
-        confirmLabel={copy.confirmLabel}
-        cancelLabel={copy.cancelLabel}
+        content={{ title: copy.title, items: copy.items, note: copy.note }}
+        labels={{ confirmLabel: copy.confirmLabel, cancelLabel: copy.cancelLabel }}
         onCancel={() => setOpen(false)}
         onConfirm={() => {
           setOpen(false)
@@ -226,11 +223,8 @@ function StaticConfirm({ copy, width = WIDTH }: { copy: typeof CONFIRM_EN; width
     <div style={{ width }}>
       <InlineConfirm
         focusOnOpen={false}
-        title={copy.title}
-        items={copy.items}
-        note={copy.note}
-        confirmLabel={copy.confirmLabel}
-        cancelLabel={copy.cancelLabel}
+        content={{ title: copy.title, items: copy.items, note: copy.note }}
+        labels={{ confirmLabel: copy.confirmLabel, cancelLabel: copy.cancelLabel }}
         onCancel={() => {}}
         onConfirm={() => {}}
       />
@@ -246,17 +240,19 @@ export function InlineConfirmWorstDemo() {
         <div style={{ width: WIDTH }}>
           <InlineConfirm
             focusOnOpen={false}
-            title="清除「上海证券交易所科创板 *ST 风险警示与退市整理板块全部成分股 · 逐笔成交与十档盘口」的全部本地数据？"
-            items={[
-              'wss://feed.example.invalid/level2/sz/stream?channel=3&retry=17&window=2025-01-01T00:00:00Z',
-              ...Array.from(
-                { length: 19 },
-                (_, i) => `第 ${i + 2} 个交易日：删掉 ${(1234 * (i + 2)).toLocaleString('en-US')} 笔`,
-              ),
-            ]}
-            note="清除后不能恢复；正在用它的回测会在下次打开时提示重新取数。"
-            confirmLabel="清除全部 10,000 个品种的数据"
-            cancelLabel="取消"
+            content={{
+              title:
+                '清除「上海证券交易所科创板 *ST 风险警示与退市整理板块全部成分股 · 逐笔成交与十档盘口」的全部本地数据？',
+              items: [
+                'wss://feed.example.invalid/level2/sz/stream?channel=3&retry=17&window=2025-01-01T00:00:00Z',
+                ...Array.from(
+                  { length: 19 },
+                  (_, i) => `第 ${i + 2} 个交易日：删掉 ${(1234 * (i + 2)).toLocaleString('en-US')} 笔`,
+                ),
+              ],
+              note: '清除后不能恢复；正在用它的回测会在下次打开时提示重新取数。',
+            }}
+            labels={{ confirmLabel: '清除全部 10,000 个品种的数据', cancelLabel: '取消' }}
             onCancel={() => {}}
             onConfirm={() => {}}
           />
@@ -266,10 +262,8 @@ export function InlineConfirmWorstDemo() {
         <div style={{ width: WIDTH }}>
           <InlineConfirm
             focusOnOpen={false}
-            title="Reset column widths?"
-            items={[]}
-            confirmLabel="Reset"
-            cancelLabel="Cancel"
+            content={{ title: 'Reset column widths?', items: [] }}
+            labels={{ confirmLabel: 'Reset', cancelLabel: 'Cancel' }}
             onCancel={() => {}}
             onConfirm={() => {}}
           />

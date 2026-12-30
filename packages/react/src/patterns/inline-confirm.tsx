@@ -6,6 +6,7 @@
 import { useId, useLayoutEffect, useRef, type KeyboardEvent, type ReactNode } from 'react'
 import { cn } from '../lib/cn.ts'
 import { keyboardInstant } from '../lib/continuity.ts'
+import { isImeKey } from '../lib/ime.ts'
 import { Button } from '../primitives/button.tsx'
 import { Collapsible, CollapsibleContent } from '../primitives/collapsible.tsx'
 
@@ -13,16 +14,10 @@ const HOST = '[data-inline-confirm]'
 const instant = keyboardInstant(HOST)
 
 export type InlineConfirmProps = {
-  /** One sentence naming what will happen. Also the accessible name of the block. */
-  title: ReactNode
-  /** What it affects, one item per line. */
-  items: readonly ReactNode[]
-  /** A closing sentence, usually whether it can be undone. */
-  note?: ReactNode
-  /** Text of the confirm button (the destructive action). */
-  confirmLabel: string
-  /** Text of the cancel button; it takes focus when the block opens. */
-  cancelLabel: string
+  /** What the block says: `title` is one sentence naming what will happen (also the accessible name of the block), `items` what it affects, one per line, `note` a closing sentence, usually whether it can be undone. */
+  content: { title: ReactNode; items: readonly ReactNode[]; note?: ReactNode }
+  /** Text of the two buttons: `confirmLabel` the destructive action, `cancelLabel` the one that takes focus when the block opens. */
+  labels: { confirmLabel: string; cancelLabel: string }
   /** Called when the confirm button is pressed. */
   onConfirm: () => void
   /** Called when the cancel button is pressed or Escape is pressed inside the block. */
@@ -48,11 +43,8 @@ export type InlineConfirmProps = {
  * 就地的二次确认：不开对话框，在按钮下面展开一块，标题、逐条影响、末尾一句，最后「取消」「确认」。展开时焦点落在取消上，Esc 等于取消，关上后焦点还回打开前的地方。
  */
 function InlineConfirm({
-  title,
-  items,
-  note,
-  confirmLabel,
-  cancelLabel,
+  content: { title, items, note },
+  labels: { confirmLabel, cancelLabel },
   onConfirm,
   onCancel,
   open = true,
@@ -91,7 +83,7 @@ function InlineConfirm({
   }, [open, focusOnOpen])
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key !== 'Escape' || event.nativeEvent.isComposing) return
+    if (event.key !== 'Escape' || isImeKey(event)) return
     // 只收自己的 Esc：外层的浮层、面板不要跟着关。
     event.preventDefault()
     event.stopPropagation()

@@ -355,5 +355,12 @@
     "src/katana/exposure-slider.tsx ~ src/katana/ruler-slider.tsx": 1,
     "src/quant/connected-scatter.tsx ~ src/quant/param-scatter.tsx": 1,
     "src/quant/ridgeline.tsx ~ src/quant/slope-chart.tsx": 1
-  }
+  },
+  "allow": [
+    {
+      "kind": "bool",
+      "key": "InlineConfirm",
+      "why": "focusOnOpen 管焦点移动（打开时把焦点落到 Cancel、关上还回原处），是行为不是外观"
+    }
+  ]
 }

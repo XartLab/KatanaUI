@@ -12,11 +12,12 @@ export function InlineConfirmUsage() {
       </Button>
       <InlineConfirm
         open={open}
-        title="Clear “CSI 300 · 1m bars”?"
-        items={['Deletes 41,280 bars (2025-01 to 2025-12)', 'Backtests that use it will need a re-fetch']}
-        note="This cannot be undone."
-        confirmLabel="Clear 41,280 bars"
-        cancelLabel="Cancel"
+        content={{
+          title: 'Clear “CSI 300 · 1m bars”?',
+          items: ['Deletes 41,280 bars (2025-01 to 2025-12)', 'Backtests that use it will need a re-fetch'],
+          note: 'This cannot be undone.',
+        }}
+        labels={{ confirmLabel: 'Clear 41,280 bars', cancelLabel: 'Cancel' }}
         onCancel={() => setOpen(false)}
         onConfirm={() => setOpen(false)}
       />

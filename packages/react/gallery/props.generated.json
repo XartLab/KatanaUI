@@ -37216,34 +37216,16 @@
       "source": "src/patterns/inline-confirm.tsx",
       "props": [
         {
-          "name": "title",
-          "type": "ReactNode",
+          "name": "content",
+          "type": "{ title: ReactNode; items: readonly ReactNode[]; note?: ReactNode }",
           "required": true,
-          "description": "One sentence naming what will happen."
+          "description": "What the block says: `title` is one sentence naming what will happen (also the accessible name of the block), `items` what it affects, one per line, `note` a closing sentence, usually whether it can be undone."
         },
         {
-          "name": "items",
-          "type": "readonly ReactNode[]",
+          "name": "labels",
+          "type": "{ confirmLabel: string; cancelLabel: string }",
           "required": true,
-          "description": "What it affects, one item per line."
-        },
-        {
-          "name": "note",
-          "type": "ReactNode",
-          "required": false,
-          "description": "A closing sentence, usually whether it can be undone."
-        },
-        {
-          "name": "confirmLabel",
-          "type": "string",
-          "required": true,
-          "description": "Text of the confirm button (the destructive action)."
-        },
-        {
-          "name": "cancelLabel",
-          "type": "string",
-          "required": true,
-          "description": "Text of the cancel button; it takes focus when the block opens."
+          "description": "Text of the two buttons: `confirmLabel` the destructive action, `cancelLabel` the one that takes focus when the block opens."
         },
         {
           "name": "onConfirm",
@@ -37284,34 +37266,16 @@
       "source": "src/patterns/inline-confirm.tsx",
       "props": [
         {
-          "name": "title",
-          "type": "ReactNode",
+          "name": "content",
+          "type": "{ title: ReactNode; items: readonly ReactNode[]; note?: ReactNode }",
           "required": true,
-          "description": "One sentence naming what will happen."
+          "description": "What the block says: `title` is one sentence naming what will happen (also the accessible name of the block), `items` what it affects, one per line, `note` a closing sentence, usually whether it can be undone."
         },
         {
-          "name": "items",
-          "type": "readonly ReactNode[]",
+          "name": "labels",
+          "type": "{ confirmLabel: string; cancelLabel: string }",
           "required": true,
-          "description": "What it affects, one item per line."
-        },
-        {
-          "name": "note",
-          "type": "ReactNode",
-          "required": false,
-          "description": "A closing sentence, usually whether it can be undone."
-        },
-        {
-          "name": "confirmLabel",
-          "type": "string",
-          "required": true,
-          "description": "Text of the confirm button (the destructive action)."
-        },
-        {
-          "name": "cancelLabel",
-          "type": "string",
-          "required": true,
-          "description": "Text of the cancel button; it takes focus when the block opens."
+          "description": "Text of the two buttons: `confirmLabel` the destructive action, `cancelLabel` the one that takes focus when the block opens."
         },
         {
           "name": "onConfirm",
