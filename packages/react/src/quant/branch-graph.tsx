@@ -40,13 +40,18 @@ function BranchCard({ node, anchor }: { node: BranchGraphNode; anchor: HTMLEleme
     const place = () => {
       const room = availableRoom({ width: win.innerWidth, height: win.innerHeight }, collisionPaddingOf(insets))
       const row = anchor.getBoundingClientRect()
+      // 锚点已是视口坐标，挂到 body 的固定定位层仍会继承页面 zoom。
+      const zoom = card.currentCSSZoom || 1
+      card.hidden = row.bottom <= room.top || row.top >= room.bottom
+      if (card.hidden) return
+      card.style.maxWidth = 'min(24rem, ' + (room.right - room.left) / zoom + 'px)'
+      card.style.maxHeight = (room.bottom - room.top) / zoom + 'px'
       const rect = card.getBoundingClientRect()
       const x = row.left + (row.width - rect.width) / 2
       const y = row.bottom + OVERLAY_OFFSET
       const top = y + rect.height <= room.bottom ? y : row.top - OVERLAY_OFFSET - rect.height
-      card.style.left = Math.max(room.left, Math.min(x, room.right - rect.width)) + 'px'
-      card.style.top = Math.max(room.top, Math.min(top, room.bottom - rect.height)) + 'px'
-      card.hidden = row.bottom <= room.top || row.top >= room.bottom
+      card.style.left = Math.max(room.left, Math.min(x, room.right - rect.width)) / zoom + 'px'
+      card.style.top = Math.max(room.top, Math.min(top, room.bottom - rect.height)) / zoom + 'px'
     }
     place()
     win.addEventListener('resize', place)

@@ -6,6 +6,8 @@ import {
   EVENT_KINDS,
   clock,
   clusterMarkers,
+  markerRows,
+  timelineTicks,
   dayKey,
   dayMinuteToTime,
   reviewSession,
@@ -64,6 +66,8 @@ export type EventTimelineProps = {
   label: string
   /** 选中一个事件（点击；聚合标记给其中最早的一条）：调用方去定位回放与高亮对应面板。 */
   onSelect?: (event: TimelineEvent) => void
+  /** 外部成交表与时间轴共用的定位。省略时由时间轴保留上一次选择。 */
+  selectedId?: string | null
   /** @deprecated Use `onSelect`; kept for one version. */
   onPick?: (event: TimelineEvent) => void
   /** 拖选一段轴松手后给出起止时刻。 */
@@ -80,7 +84,7 @@ export type EventTimelineProps = {
 }
 
 /** 轴左右两侧留给边缘标签的空白（px），与 css 的 .k-tl-track 的 margin 一致。 */
-const TRACK_MARGIN = 40
+const TRACK_MARGIN = 28
 
 const SHAPES: Record<EventKind, ReactNode> = {
   anomaly: <circle cx="5" cy="5" r="4" />,
@@ -133,7 +137,7 @@ function Lane({
   const review = typeof props.onBrush === 'object'
   const session = review ? reviewSession(day, timeZone, props.session, range) : props.session
   const onSelect = props.onSelect ?? props.onPick
-  const markers = clusterMarkers(
+  const clustered = clusterMarkers(
     events.filter((e) => active.has(e.kind)),
     timeZone,
     session,
@@ -144,6 +148,8 @@ function Lane({
   const [brush, setBrush] = useState<{ a: number; b: number } | null>(null)
   const trackRef = useRef<HTMLDivElement | null>(null)
   const [trackWidth, setTrackWidth] = useState(600)
+  const markers = markerRows(clustered, trackWidth)
+  const ticks = timelineTicks(session, trackWidth, review, timeZone)
   const observer = useRef<ResizeObserver | null>(null)
   const setTrack = useCallback((el: HTMLDivElement | null) => {
     trackRef.current = el
@@ -180,16 +186,22 @@ function Lane({
   }
   const open = markers.find((m) => m.key === hover)
   const nowPx = nowX === null ? null : nowX * trackWidth
+  const reserved = (level: number, extra: number): [number, number][] => [
+    ...(nowPx === null ? [] : [[nowPx - 4, nowPx + extra] as [number, number]]),
+    ...markers
+      .filter((m) => m.level === level)
+      .map((m): [number, number] => [m.x * trackWidth - 12, m.x * trackWidth + 12]),
+  ]
   const placement = placeLabels(
     markers.map((m) => ({
       key: m.key,
       center: m.x * trackWidth,
-      width: m.events.length > 1 ? 0 : estimateLabelWidth(m.events[0]!.label),
+      width: m.level || m.events.length > 1 ? 0 : estimateLabelWidth(m.events[0]!.label),
       badge: m.events.length > 1 ? 16 : undefined,
     })),
     {
-      up: nowPx === null ? [] : [[nowPx - 2, nowPx + 6 + estimateLabelWidth(labels.now)]],
-      down: nowPx === null ? [] : [[nowPx - 2, nowPx + 2]],
+      up: reserved(-1, 6 + estimateLabelWidth(labels.now)),
+      down: reserved(1, 3),
     },
     [-TRACK_MARGIN, trackWidth + TRACK_MARGIN],
   )
@@ -209,6 +221,11 @@ function Lane({
         onLostPointerCapture={(e) => e.isPrimary && setBrush(null)}
         onPointerCancel={(e) => e.isPrimary && setBrush(null)}
       >
+        {ticks.map((tick) => (
+          <span className="k-tl-tick" key={tick.x} style={{ left: tick.x * 100 + '%' }} aria-hidden="true">
+            {tick.label}
+          </span>
+        ))}
         <div className="k-tl-axis" aria-hidden="true" />
         {gapBands(session).map((band) => (
           <div
@@ -241,6 +258,8 @@ function Lane({
         {markers.map((marker) => {
           const first = marker.events[0]!
           const many = marker.events.length > 1
+          const selected = marker.events.findIndex((e) => e.id === props.selectedId)
+          const next = marker.events[(selected + 1) % marker.events.length]!
           const name = many
             ? labels.cluster(marker.events.length)
             : `${clock(first.at, timeZone).slice(0, 5)} ${first.label}`
@@ -253,6 +272,8 @@ function Lane({
                 'k-tl-marker',
                 marker.events.some((e) => fresh.has(e.id)) && 'k-live-enter',
               )}
+              aria-current={selected >= 0 || undefined}
+              data-level={marker.level}
               data-kind={marker.kind}
               data-side={placement.get(marker.key) ?? undefined}
               style={{ left: `${marker.x * 100}%` }}
@@ -261,7 +282,7 @@ function Lane({
               onPointerLeave={() => setHover((h) => (h === marker.key ? null : h))}
               onFocus={() => setHover(marker.key)}
               onBlur={() => setHover((h) => (h === marker.key ? null : h))}
-              onClick={() => onSelect?.(first)}
+              onClick={() => onSelect?.(next)}
             >
               <Glyph kind={marker.kind} side={sideOf(marker.events)} />
               {many ? (
@@ -275,7 +296,11 @@ function Lane({
           )
         })}
         {open && (
-          <div className="k-tl-tip" role="tooltip" style={{ left: `clamp(88px, ${open.x * 100}%, calc(100% - 88px))` }}>
+          <div
+            className="k-tl-tip"
+            role="tooltip"
+            style={{ left: `clamp(min(124px,50%), ${open.x * 100}%, max(50%,calc(100% - 124px)))` }}
+          >
             {open.events.slice(0, 6).map((e) => (
               <div key={e.id} className="k-tl-tip-row">
                 <span className="k-tl-tip-time">
@@ -316,7 +341,8 @@ function TimelineBody(props: EventTimelineProps) {
   const { timeZone, labels, label, scope, className } = props
   const review = typeof props.onBrush === 'object' ? props.onBrush : undefined
   const [range, setRange] = useState<ReviewRange>()
-  const [current, setCurrent] = useState<string>()
+  const [picked, setCurrent] = useState<string>()
+  const current = props.selectedId === undefined ? picked : props.selectedId
   const events = range ? props.events.filter((e) => e.at >= range.from && e.at <= range.to) : props.events
   const pick = (e: TimelineEvent) => {
     setCurrent(e.id)
@@ -375,6 +401,70 @@ function TimelineBody(props: EventTimelineProps) {
           {table ? labels.showTimeline : labels.showTable}
         </button>
       </div>
+      <div id={id} className="k-tl-body">
+        {visible.length === 0 ? (
+          <p className="k-tl-empty" role="status">
+            {labels.empty}
+          </p>
+        ) : table ? (
+          <table className="k-tl-table">
+            <thead>
+              <tr>
+                <th>{labels.time}</th>
+                <th>{labels.kind}</th>
+                <th>{labels.content}</th>
+                <th>{labels.ref}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {/* js/copying-array-methods：toSorted 替代「展开复制再 sort」。 */}
+              {visible
+                .toSorted((a, b) => a.at - b.at)
+                .map((e) => (
+                  <tr
+                    key={e.id}
+                    aria-current={current === e.id || undefined}
+                    className={fresh.has(e.id) ? 'k-live-enter' : undefined}
+                  >
+                    <td className="k-tl-num">
+                      {dayKey(e.at, timeZone)} {clock(e.at, timeZone)}
+                    </td>
+                    <td>{labels.kinds[e.kind]}</td>
+                    <td>
+                      {review || props.onSelect || props.onPick ? (
+                        <button type="button" className="k-tl-view k-press" onClick={() => pick(e)}>
+                          {e.label}
+                        </button>
+                      ) : (
+                        e.label
+                      )}
+                    </td>
+                    <td className="k-tl-num">{[e.symbol, e.account, e.ref].filter(Boolean).join(' · ')}</td>
+                  </tr>
+                ))}
+            </tbody>
+          </table>
+        ) : (
+          days.map((day) => (
+            <div key={day} className="k-tl-day">
+              {days.length > 1 && (
+                <h3 className="k-tl-head">
+                  {labels.day(day, visible.filter((e) => dayKey(e.at, timeZone) === day).length)}
+                </h3>
+              )}
+              <Lane
+                day={day}
+                events={events.filter((e) => dayKey(e.at, timeZone) === day)}
+                range={range}
+                onBrush={typeof props.onBrush === 'function' ? props.onBrush : review ? brush : undefined}
+                props={{ ...props, selectedId: current, onSelect: pick }}
+                active={active}
+                fresh={fresh}
+              />
+            </div>
+          ))
+        )}
+      </div>
       {review && (
         <div className="k-tl-top" data-slot="review-controls">
           {range && (
@@ -403,9 +493,11 @@ function TimelineBody(props: EventTimelineProps) {
           >
             {review.previous}
           </button>
-          <span className="k-tl-num">
-            {index + 1} / {ordered.length}
-          </span>
+          {index >= 0 && (
+            <span className="k-tl-num">
+              {index + 1} / {ordered.length}
+            </span>
+          )}
           <button
             className="k-tl-view k-press"
             type="button"
@@ -421,70 +513,6 @@ function TimelineBody(props: EventTimelineProps) {
           )}
         </div>
       )}
-      <div id={id} className="k-tl-body">
-        {events.length === 0 || (review && visible.length === 0) ? (
-          <p className="k-tl-empty" role="status">
-            {labels.empty}
-          </p>
-        ) : table ? (
-          <table className="k-tl-table">
-            <thead>
-              <tr>
-                <th>{labels.time}</th>
-                <th>{labels.kind}</th>
-                <th>{labels.content}</th>
-                <th>{labels.ref}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {/* js/copying-array-methods：toSorted 替代「展开复制再 sort」。 */}
-              {visible
-                .toSorted((a, b) => a.at - b.at)
-                .map((e) => (
-                  <tr
-                    key={e.id}
-                    aria-current={review && current === e.id ? true : undefined}
-                    className={fresh.has(e.id) ? 'k-live-enter' : undefined}
-                  >
-                    <td className="k-tl-num">
-                      {dayKey(e.at, timeZone)} {clock(e.at, timeZone)}
-                    </td>
-                    <td>{labels.kinds[e.kind]}</td>
-                    <td>
-                      {review ? (
-                        <button type="button" className="k-tl-view k-press" onClick={() => pick(e)}>
-                          {e.label}
-                        </button>
-                      ) : (
-                        e.label
-                      )}
-                    </td>
-                    <td className="k-tl-num">{[e.symbol, e.account, e.ref].filter(Boolean).join(' · ')}</td>
-                  </tr>
-                ))}
-            </tbody>
-          </table>
-        ) : (
-          days.map((day) => (
-            <div key={day} className="k-tl-day">
-              {days.length > 1 && (
-                <h3 className="k-tl-head">
-                  {labels.day(day, events.filter((e) => dayKey(e.at, timeZone) === day).length)}
-                </h3>
-              )}
-              <Lane
-                day={day}
-                events={events.filter((e) => dayKey(e.at, timeZone) === day)}
-                range={range}
-                onBrush={typeof props.onBrush === 'function' ? props.onBrush : review ? brush : undefined}
-                props={review ? { ...props, onSelect: pick } : props}
-                active={active}
-                fresh={fresh}
-              />
-            </div>
-          ))
-        )}
-      </div>
     </div>
   )
 }

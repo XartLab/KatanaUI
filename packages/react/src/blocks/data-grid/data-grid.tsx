@@ -106,6 +106,7 @@ export function DataGrid<Row extends object>({
   onResetColumns,
   onOpen,
   restoreRow,
+  revealRow,
   isOpened,
   rowClass,
   rowProps,
@@ -851,6 +852,12 @@ export function DataGrid<Row extends object>({
     if (cursor !== null) virtualizer.scrollToIndex(itemIndexOf(cursor), { align: 'auto' })
     // oxlint-disable-next-line react/exhaustive-deps
   }, [cursor])
+
+  // 外部图表只请求滚动。选中仍由调用方的 isOpened 表达，不把键盘焦点从图表抢走。
+  const revealIndex = revealRow == null ? -1 : itemIndexOf(revealRow)
+  useEffect(() => {
+    if (revealIndex >= 0) virtualizer.scrollToIndex(revealIndex, { align: 'auto' })
+  }, [revealIndex, virtualizer])
 
   const menuEntries = interactive
     ? gridMenuEntries<Row>({

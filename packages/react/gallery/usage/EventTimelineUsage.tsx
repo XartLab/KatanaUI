@@ -78,7 +78,7 @@ const MULTI_DAY: readonly TimelineEvent[] = [
 ]
 
 const TIMELINE_LABELS: EventTimelineLabels = {
-  kinds: { anomaly: '异动', notice: '公告', fill: '成交', alert: '警报', run: 'run' },
+  kinds: { anomaly: '异动', notice: '公告', fill: '成交', alert: '警报', run: '运行' },
   now: '现在',
   count: (n) => `${n} 条`,
   cluster: (n) => `${n} 个事件`,
@@ -99,7 +99,7 @@ export function EventTimelineUsage() {
   return (
     <>
       <span className="gal-cap" style={{ width: '100%' }}>
-        单日 · 现在 · 可点可拖选
+        单日事件
       </span>
       <div style={{ width: 640 }}>
         <EventTimeline
@@ -123,7 +123,7 @@ export function EventTimelineUsage() {
       {picked && <output data-gallery-timeline>{picked}</output>}
 
       <span className="gal-cap" style={{ width: '100%' }}>
-        跨日 · 一天一行
+        跨日回顾
       </span>
       <div style={{ width: 640 }}>
         <EventTimeline

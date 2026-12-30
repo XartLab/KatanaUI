@@ -6,6 +6,8 @@ import {
   brushSeconds,
   clock,
   clusterMarkers,
+  markerRows,
+  timelineTicks,
   dayKey,
   dayMinuteToTime,
   fractionToMinute,
@@ -189,4 +191,30 @@ describe('事件复盘区间', () => {
     expect(markers).toHaveLength(2)
     expect(markers[1]!.x - markers[0]!.x).toBeCloseTo(1 / 25)
   })
+})
+
+it('不同交易时段共享刻度，窄屏标出午休两端，交易日末端显示 24:00', () => {
+  const zone = 'Asia/Shanghai'
+  const ticks = timelineTicks(reviewSession('2026-11-13', zone, CN), 240, true, zone)
+  expect(ticks.map((t) => t.label)).toEqual(['09:30', '11:30 / 13:00', '15:00'])
+  expect(timelineTicks([[0, 1440]], 480, false, zone).at(-1)?.label).toBe('24:00')
+  expect(timelineTicks([], 200, false, zone)).toEqual([])
+  expect(timelineTicks([[575, 575.5]], 200, false, zone).at(-1)?.label).toBe('09:35:30')
+})
+
+it('窄轴错开命中区，再密集也不丢失同价同刻的原始编号，原数组不改变', () => {
+  const events = Array.from({ length: 12 }, (_, i): TimelineEvent => ({
+    id: String(i),
+    at: at('2026-11-13T01:30:00Z') + i * 60_000,
+    kind: 'fill',
+    label: String(i),
+  }))
+  const marks = clusterMarkers(events, 'Asia/Shanghai', CN)
+  const result = markerRows(marks, 254)
+  expect(new Set(result.map((m) => m.level)).size).toBe(3)
+  expect(result.flatMap((m) => m.events)).toEqual(events)
+  expect(marks.every((m) => m.events.length === 1)).toBe(true)
+  for (const [i, m] of result.entries())
+    for (const prev of result.slice(0, i))
+      if (prev.level === m.level) expect((m.x - prev.x) * 254).toBeGreaterThanOrEqual(24)
 })

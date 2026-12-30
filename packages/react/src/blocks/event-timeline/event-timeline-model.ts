@@ -188,6 +188,61 @@ export function clusterMarkers(
   }
 }
 
+/** 保持横坐标，邻近事件上下错开。三层都放不下时仅合并相邻项，保留逐笔顺序与编号。 */
+export function markerRows(markers: readonly Marker[], width: number) {
+  const last = new Map<number, number>()
+  const result: (Marker & { level: number })[] = []
+  for (const marker of markers) {
+    const x = marker.x * width
+    const level = [0, -1, 1].find((n) => x - (last.get(n) ?? -Infinity) >= 25)
+    if (level === undefined) {
+      const prev = result.at(-1)!
+      prev.events = [...prev.events, ...marker.events]
+      prev.kind = PRIORITY.find((k) => prev.events.some((e) => e.kind === k)) ?? prev.kind
+      continue
+    }
+    last.set(level, x)
+    result.push({ ...marker, level })
+  }
+  return result
+}
+
+/** 休市压缩后两侧的时刻写在一起，不能把午休画成正常交易时间。 */
+export function timelineTicks(session: SessionMinutes, width: number, elapsed: boolean, zone: string) {
+  const start = session[0]?.[0]
+  const end = session.at(-1)?.[1]
+  if (start === undefined || end === undefined || end <= start) return []
+  const seconds = end - start < 5
+  const label = (minute: number) => {
+    if (!elapsed && minute === 1440) return '24:00'
+    const time = clock(Math.round(minute * 60000), elapsed ? zone : 'UTC')
+    if (minute === end && time === '00:00:00') return '24:00'
+    return seconds ? time : time.slice(0, 5)
+  }
+  const ticks = [{ x: 0, label: label(start) }]
+  const gaps = gapBands(session)
+  const step = seconds ? 72 : 54
+  let right = step / 2
+  const add = (x: number, text: string, span: number) => {
+    const center = x * width
+    if (center - span / 2 < right || center + span / 2 > width - step / 2) return
+    ticks.push({ x, label: text })
+    right = center + span / 2
+  }
+  for (const [i, [a, b]] of session.entries()) {
+    const x = (minute: number) => minuteToFraction(minute, session)
+    const gap = gaps[i]
+    const next = session[i + 1]
+    const spaces = Math.max(1, Math.min(4, Math.floor(((x(b) - x(a)) * width) / (step * 1.5))))
+    for (let n = 1; n < spaces; n++) {
+      const at = a + ((b - a) * n) / spaces
+      add(x(at), label(at), step)
+    }
+    if (gap && next) add((gap.from + gap.to) / 2, label(b) + ' / ' + label(next[0]), step * 2)
+  }
+  return [...ticks, { x: 1, label: label(end) }]
+}
+
 export type LabelSide = 'up' | 'down'
 
 export type LabelItem = {
@@ -205,7 +260,7 @@ export const LABEL_GAP = 6
 
 /** 9px 标签的宽度：用 pretext 量真实字宽（2026-11-17），不再按汉字 9、其余 6 估；量不了的环境（单测、SSR）里 measureText 自己退回估计。 */
 export function estimateLabelWidth(text: string): number {
-  return Math.ceil(measureText(text, fontFor(400, 9, '--font-sans')))
+  return Math.ceil(measureText(text, fontFor(400, 12, '--font-sans')))
 }
 
 /**

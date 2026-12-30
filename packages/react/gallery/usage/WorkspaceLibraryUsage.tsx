@@ -120,6 +120,7 @@ const panels: WorkspaceEntry[] = [
   },
 ]
 export function WorkspaceLibraryUsage() {
+  const [showCase, setShowCase] = useState(false)
   const [mode, setMode] = useState('templates')
   const [items, setItems] = useState(templates)
   const [added, setAdded] = useState<string[]>([])
@@ -165,6 +166,31 @@ export function WorkspaceLibraryUsage() {
       <span role="status" className="gal-note">
         {result || '示例工作区 · 收藏和最近使用只保留在当前示例中'}
       </span>
+      <details onToggle={(e) => setShowCase(e.currentTarget.open)}>
+        <summary>窄屏与长模板名</summary>
+        {showCase && <WorkspaceLibraryWorst />}
+      </details>
+    </div>
+  )
+}
+
+export function WorkspaceLibraryWorst() {
+  const [chosen, setChosen] = useState('')
+  const items = Array.from({ length: 24 }, (_, i) => ({
+    ...templates[i % templates.length]!,
+    id: 'plan-' + i,
+    name: '多策略执行复盘与跨市场归因 · 账户组 ' + (i + 1),
+    description: '成交、费用和目标权重 · execution-review-multimarket-20261231-' + i,
+  }))
+  return (
+    <div style={{ width: '100%', maxWidth: 360 }}>
+      <WorkspaceLibrary
+        items={items}
+        categories={categories}
+        labels={labels}
+        onApply={(item) => setChosen(item.name)}
+      />
+      {chosen && <output>{chosen}</output>}
     </div>
   )
 }

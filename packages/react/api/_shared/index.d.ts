@@ -1211,7 +1211,8 @@ export declare function useStatusFlash(status: string | null | undefined): {
  * ids 的顺序变了，让行用 FLIP（First-Last-Invert-Play）从旧位置平滑移到新位置，LIVE_REORDER_MS（240ms），缓动 --ease-snappy。
  * 子元素用 data-live-id 标识；没渲染的行（虚拟列表之外的）没有元素，跳过；新出现的行没有旧位置，也跳过（它走 useEnterMarks）。
  * 用 Web Animations API 的 element.animate，只动 transform，不改 DOM 顺序，也不占用元素的 className / style。
- * 每次提交都记一次各行的位置（行高变了也要有最新的「旧位置」），但只有 ids 变了才播。动画播到一半又被重排时，从当前看到的位置接着走。
+ * 旧位置在顺序要变的那次渲染里量：这时 DOM 还没动，量到的就是眼前看到的（播到一半的行带着它此刻的位移，所以接着走不跳），
+ * 顺序没变的提交一次都不量。以前每次提交都量，刚写完 DOM 就读，逼浏览器当场重算（切页时每张表一次）。
  */
 export declare function useFlipList(containerRef: RefObject<HTMLElement | null>, ids: readonly string[]): void;
 export type MotionPreferenceValue = 'full' | 'reduce' | 'system';

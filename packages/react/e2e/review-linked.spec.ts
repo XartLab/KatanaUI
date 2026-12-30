@@ -136,3 +136,139 @@ for (const [width, height, scale, theme] of [
     }
   })
 }
+
+test('联动回归 · 期权跨行悬停不覆盖键盘扩选，拖动仍可重新选区', async ({ page }) => {
+  const area = await demo(page, 'options-surface')
+  const cells = area.getByRole('gridcell')
+  const note = area.locator('p.gal-note').first()
+  await cells.nth(12).focus()
+  await page.keyboard.press('Shift+ArrowRight')
+  await cells.nth(30).hover()
+  await page.keyboard.press('Enter')
+  await expect(note).toContainText('12/31 · 190 / 195')
+  await page.keyboard.press('Shift+ArrowRight')
+  await page.keyboard.press('Space')
+  await expect(note).toContainText('12/31 · 190 / 200')
+  await cells.nth(14).dragTo(cells.nth(18))
+  await expect(note).toContainText('12/31 · 200 / 220')
+})
+
+test('联动回归 · 分布柱鼠标停留时只显示键盘焦点所在柱的读数', async ({ page }) => {
+  const area = await demo(page, 'distribution-bars')
+  const cols = area.locator('.k-dist-col[tabindex]')
+  await cols.first().hover()
+  await cols.first().focus()
+  await page.keyboard.press('ArrowRight')
+  const readouts = await cols.evaluateAll((items) =>
+    items.flatMap((item) => {
+      const tip = item.querySelector('.k-dist-sr')
+      return tip && getComputedStyle(tip).clipPath === 'none' && tip.getBoundingClientRect().width > 5
+        ? [item.matches(':focus-visible')]
+        : []
+    }),
+  )
+  expect(readouts).toEqual([true])
+})
+
+test('联动回归 · 洞察图移出预览后回车仍定位键盘选中的时刻', async ({ page }) => {
+  const area = await demo(page, 'ai-insight-card')
+  const plot = area.locator('[data-slot=insight-plot]').first()
+  const output = area.locator('div > output').last()
+  await plot.press('End')
+  await plot.press('Enter')
+  const last = await output.innerText()
+  await plot.press('Home')
+  await plot.press('ArrowRight')
+  await plot.press('Enter')
+  const second = await output.innerText()
+  expect(last).not.toBe(second)
+  const box = (await plot.boundingBox())!
+  await page.mouse.move(box.x + box.width - 2, box.y + box.height / 2)
+  await page.mouse.move(2, 2)
+  await page.keyboard.press('Enter')
+  await expect(output).toHaveText(second)
+})
+
+test('联动回归 · 表格的外层缩放叠加 CSS zoom 后列宽仍跟手', async ({ page }) => {
+  for (const [zoom, transform] of [
+    [1, 1.5],
+    [1.25, 1.25],
+  ] as const) {
+    await page.goto('about:blank')
+    const grid = (await demo(page, 'data-grid')).getByTestId('grid-columns')
+    await grid.evaluate(
+      (el, [z, t]) => {
+        el.style.zoom = String(z)
+        el.style.transform = 'scale(' + t + ')'
+        el.style.transformOrigin = 'left top'
+      },
+      [zoom, transform],
+    )
+    const handle = grid.locator('.k-grid-resize').first()
+    await handle.scrollIntoViewIfNeeded()
+    const b = (await handle.boundingBox())!
+    await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2)
+    await page.mouse.down()
+    await page.mouse.move(b.x + b.width / 2 + 48, b.y + b.height / 2, { steps: 6 })
+    await page.mouse.up()
+    await expect.poll(async () => Math.abs((await handle.boundingBox())!.x - b.x - 48)).toBeLessThan(1.5)
+  }
+})
+
+test('联动回归 · 分支提示随页面缩放，始终贴近节点且不出屏', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 })
+  for (const zoom of [1.25, 1.75]) {
+    const area = await demo(page, 'branch-graph')
+    await page.evaluate((k) => {
+      document.body.style.zoom = String(k)
+    }, zoom)
+    const row = area.locator('.k-branch-row').nth(1)
+    await row.evaluate((el) => el.scrollIntoView({ block: 'center' }))
+    const b = (await row.boundingBox())!
+    await page.mouse.move(b.x + 35, b.y + b.height / 2)
+    const card = page.locator('.k-branch-card').first()
+    await expect(card).toBeVisible()
+    await expect
+      .poll(async () => {
+        const q = (await card.boundingBox())!
+        return (
+          q.x >= 0 &&
+          q.y >= 0 &&
+          q.x + q.width <= 1281 &&
+          q.y + q.height <= 901 &&
+          Math.min(Math.abs(q.y - b.y - b.height), Math.abs(b.y - q.y - q.height)) < 22
+        )
+      })
+      .toBe(true)
+    await page.mouse.move(1, 1)
+  }
+})
+
+test('联动回归 · 旭日图的读屏表不撑破可见区域', async ({ page }) => {
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 880 })
+    const area = await demo(page, 'sunburst')
+    const chart = area.locator('.k-sunburst').first()
+    await expect(chart.getByRole('table')).toHaveCount(1)
+    expect(await chart.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1)
+  }
+})
+
+test('联动回归 · 窄屏时间轴有时间刻度，按钮够大，同一分钟内可以逐笔定位', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  const tl = (await demo(page, 'event-timeline')).locator('.k-tl').first()
+  await expect(tl.locator('.k-tl-track')).toContainText('09:30')
+  await expect(tl.locator('.k-tl-track')).toContainText('15:00')
+  const sizes = await tl
+    .locator('button:visible')
+    .evaluateAll((items) => items.map((el) => el.getBoundingClientRect().height))
+  expect(Math.min(...sizes)).toBeGreaterThanOrEqual(24)
+  expect(await tl.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1)
+  await tl.getByText('下一条').click()
+  await expect(tl).toContainText('回购进展公告')
+  await tl.getByText('表格', { exact: true }).click()
+  await expect(tl.locator('tbody tr')).toHaveCount(11)
+  await tl.getByText('买入 200 @ 201.30').click()
+  await tl.getByText('下一条').click()
+  await expect(tl.locator('tr[aria-current=true]')).toContainText('FILL-0232')
+})

@@ -140,6 +140,8 @@ export type DataGridProps<Row extends object> = {
    * 从详情返回时把键盘所在的行放回它（WCAG 2.4.3）；只在挂上来那一刻管用。
    */
   restoreRow?: string | null
+  /** Bring the linked row into view without changing the keyboard cursor, selection or focus. */
+  revealRow?: string | null
   /**
    * Whether a row is the one currently open (an accent stripe on its left).
    * 正开着的那一行（左边一道强调色）。

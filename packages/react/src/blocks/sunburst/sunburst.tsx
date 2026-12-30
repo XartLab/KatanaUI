@@ -244,18 +244,20 @@ export function Sunburst({
           ))}
         </div>
       </div>
-      <table aria-label={label} className="k-sunburst-data">
-        <tbody>
-          {all.flatMap(function row(b): React.ReactNode[] {
-            return [
-              <tr key={b.node.id}>
-                <td>{describe(b)}</td>
-              </tr>,
-              ...b.children.flatMap(row),
-            ]
-          })}
-        </tbody>
-      </table>
+      <div className="k-sunburst-data">
+        <table aria-label={label}>
+          <tbody>
+            {all.flatMap(function row(b): React.ReactNode[] {
+              return [
+                <tr key={b.node.id}>
+                  <td>{describe(b)}</td>
+                </tr>,
+                ...b.children.flatMap(row),
+              ]
+            })}
+          </tbody>
+        </table>
+      </div>
     </section>
   )
 }

@@ -176,7 +176,7 @@
   outline: 1px solid var(--k-content-primary-foreground);
   outline-offset: -1px;
 }
-.k-dist-col:not([title]):hover .k-dist-sr,
+.k-dist-plot:not(:has(.k-dist-col:focus-visible)) .k-dist-col:not([title]):hover .k-dist-sr,
 .k-dist-col:focus-visible .k-dist-sr {
   inset: 0 0 auto;
   width: auto;
@@ -190,9 +190,6 @@
   text-align: center;
   background: var(--k-surface-overlay-background);
   color: var(--k-content-primary-foreground);
-}
-.k-dist-plot:has(.k-dist-col:hover) .k-dist-col:not(:hover) .k-dist-sr {
-  clip-path: inset(50%);
 }
 
 .k-dist[data-scale='axis'] {

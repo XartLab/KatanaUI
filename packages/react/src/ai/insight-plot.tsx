@@ -19,13 +19,15 @@ export function InsightPlot({
   onPoint: AiInsightCardProps['onPoint']
 }) {
   const [hover, setHover] = useState<number | null>(null)
+  const [cursor, setCursor] = useState<number | null>(null)
   const { points, format = String } = metric
   const values = points.flatMap((p) => [p.value, p.reference]).filter(finite)
   if (!values.length) return <p>{empty}</p>
   const plot = makePlot(points.length, extent(values), { height: H, padTop: 20, padBottom: 20, exact: true })
   const x = (index: number) => (plot.xAt(index) * 100) / PLOT_W + '%'
   const y = (value: number) => (plot.yAt(value) * 100) / H + '%'
-  const i = hover ?? (active !== null ? drivers[active]?.point : null)
+  const focused = cursor === null ? null : Math.min(cursor, points.length - 1)
+  const i = hover ?? focused ?? (active !== null ? drivers[active]?.point : null)
   const current = i == null ? undefined : points[i]
   const describe = (index: number) => {
     const p = points[index]!
@@ -56,29 +58,33 @@ export function InsightPlot({
         onPointerLeave={() => setHover(null)}
         onClick={(e) => {
           const index = pointAt(e.currentTarget, e.clientX)
+          setCursor(index)
           if (finite(points[index]?.value)) onPoint?.(index)
         }}
         onFocus={(e) => {
-          if (e.currentTarget.matches(':focus-visible')) setHover(0)
+          if (e.currentTarget.matches(':focus-visible')) setCursor(0)
         }}
-        onBlur={() => setHover(null)}
+        onBlur={() => {
+          setHover(null)
+          setCursor(null)
+        }}
         onKeyDown={(e) => {
-          const here = hover ?? 0
+          const here = focused ?? hover ?? 0
           switch (e.key) {
             case 'ArrowLeft':
-              setHover(Math.max(0, here - 1))
+              setCursor(Math.max(0, here - 1))
               break
             case 'ArrowRight':
-              setHover(Math.min(points.length - 1, here + 1))
+              setCursor(Math.min(points.length - 1, here + 1))
               break
             case 'Home':
-              setHover(0)
+              setCursor(0)
               break
             case 'End':
-              setHover(points.length - 1)
+              setCursor(points.length - 1)
               break
             case 'Escape':
-              setHover(null)
+              setCursor(null)
               break
             case 'Enter':
             case ' ':
@@ -87,6 +93,7 @@ export function InsightPlot({
             default:
               return
           }
+          setHover(null)
           e.preventDefault()
           e.stopPropagation()
         }}

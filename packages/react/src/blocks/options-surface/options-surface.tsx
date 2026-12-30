@@ -128,24 +128,37 @@ export function OptionsSurface({ heading, expiries, strikes, modes, labels, insp
                                   '%, transparent)'
                                 : 'var(--k-heat-0)',
                           }}
+                          onFocus={() => {
+                            setPicked((previous) =>
+                              previous.row === y && previous.end === x ? previous : { row: y, start: x, end: x },
+                            )
+                          }}
                           onPointerDown={(e) => {
-                            if (e.button !== 0) return
+                            if (e.button !== 0 || !e.isPrimary) return
                             if (e.currentTarget.hasPointerCapture(e.pointerId))
                               e.currentTarget.releasePointerCapture(e.pointerId)
                             drag.current = { row: y, start: x, end: x }
                             setPicked(drag.current)
                           }}
                           onPointerEnter={(e) => {
+                            if (!e.isPrimary) return
                             if (e.buttons === 0) {
                               drag.current = null
-                              setPicked({ row: y, start: x, end: x })
+                              if (!e.currentTarget.closest('[role=grid]')?.matches(':focus-within'))
+                                setPicked({ row: y, start: x, end: x })
                             } else if (drag.current) setPicked({ ...drag.current, end: x })
                           }}
-                          onPointerUp={() => {
+                          onPointerUp={(e) => {
+                            if (!e.isPrimary || e.button !== 0) return
                             const from = drag.current
                             drag.current = null
+                            if (!from) return
+                            setPicked({ ...from, end: x })
+                            e.currentTarget
+                              .closest('[role=grid]')
+                              ?.querySelectorAll('button')
+                              [from.row * strikes.length + x]?.focus()
                             if (
-                              from &&
                               Number.isFinite(mode.values[from.row]?.[from.start]) &&
                               Number.isFinite(mode.values[from.row]?.[x])
                             )

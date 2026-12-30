@@ -100,7 +100,9 @@ export function useColumnSizing<Row>({
     resizing.current = true
     const startX = event.clientX
     const target = event.currentTarget
-    const zoom = target.currentCSSZoom || 1
+    // clientX 在屏幕坐标系里，手柄还可能处在带 transform 的工作台里。
+    const zoom =
+      (target.offsetWidth && target.getBoundingClientRect().width / target.offsetWidth) || target.currentCSSZoom || 1
     target.setPointerCapture(event.pointerId)
     let latest = width
     const move = (next: globalThis.PointerEvent) => {

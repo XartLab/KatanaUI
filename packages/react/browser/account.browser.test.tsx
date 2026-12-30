@@ -5,10 +5,10 @@ import { page } from 'vite-plus/test/browser'
 import { AccountEquityUsage } from '../gallery/usage/AccountEquityUsage.tsx'
 import { FUNDING_HISTORY, FUNDING_LABELS } from '../gallery/usage/FundingRateUsage.tsx'
 import { FundingRate } from '../src/blocks'
-import { NotificationCenterUsage } from '../gallery/usage/NotificationCenterUsage.tsx'
-import { WorkspaceLibraryUsage } from '../gallery/usage/WorkspaceLibraryUsage.tsx'
+import { NotificationCenterUsage, NotificationCenterWorst } from '../gallery/usage/NotificationCenterUsage.tsx'
+import { WorkspaceLibraryUsage, WorkspaceLibraryWorst } from '../gallery/usage/WorkspaceLibraryUsage.tsx'
 import { PeriodPickerUsage } from '../gallery/usage/PeriodPickerUsage.tsx'
-import { OptionsSurfaceUsage } from '../gallery/usage/OptionsSurfaceUsage.tsx'
+import { OptionsSurfaceUsage, OptionsSurfaceWorst } from '../gallery/usage/OptionsSurfaceUsage.tsx'
 import { LatencyDistributionUsage } from '../gallery/usage/LatencyDistributionUsage.tsx'
 import { SunburstUsage } from '../gallery/usage/SunburstUsage.tsx'
 import { StreamgraphUsage } from '../gallery/usage/StreamgraphUsage.tsx'
@@ -39,9 +39,12 @@ const items: Record<string, React.ReactNode> = {
     </div>
   ),
   'options-chain': <OptionsChainUsage />,
+  'notification-center-worst': <NotificationCenterWorst />,
   'notification-center': <NotificationCenterUsage />,
+  'workspace-library-worst': <WorkspaceLibraryWorst />,
   'workspace-library': <WorkspaceLibraryUsage />,
   'period-picker': <PeriodPickerUsage />,
+  'options-surface-worst': <OptionsSurfaceWorst />,
   'options-surface': <OptionsSurfaceUsage />,
   'latency-distribution': <LatencyDistributionUsage />,
   sunburst: <SunburstUsage />,

@@ -59,6 +59,7 @@ const modes = ['当日', '变化', '相对估值'].map((label, m) => ({
 }))
 
 export function OptionsSurfaceUsage() {
+  const [showCase, setShowCase] = useState(false)
   const [selection, setSelection] = useState('横拖组合价差，或按 Shift + 左右键扩选')
   return (
     <div className="gal-stack" style={{ width: '100%', maxWidth: 670 }}>
@@ -109,6 +110,36 @@ export function OptionsSurfaceUsage() {
         }}
       />
       <p className="gal-note">模拟数据 · {selection}</p>
+      <details onToggle={(e) => setShowCase(e.currentTarget.open)}>
+        <summary>缺失报价与宽行权价表</summary>
+        {showCase && <OptionsSurfaceWorst />}
+      </details>
+    </div>
+  )
+}
+
+export function OptionsSurfaceWorst() {
+  const labels = { grid: '多期限报价', mode: '曲面指标', payoff: '到期损益', empty: '未收到期权报价' }
+  const levels = Array.from({ length: 64 }, (_, i) => String(10000 + 100 * i))
+  const dates = ['2026-12-31', '2027-01-08', '2027-01-15', '2027-02-19']
+  const values = dates.map((_, row) =>
+    levels.map((_, col) => (row === 1 || col % 5 === 0 ? null : (col - 32) * (row + 1))),
+  )
+  const inspect = ({ row, end }: { row: number; end: number }) => ({
+    payoff: [],
+    summary: dates[row] + ' · ' + levels[end],
+  })
+  return (
+    <div className="gal-stack" style={{ width: '100%', maxWidth: 360 }}>
+      <OptionsSurface heading="报价" labels={labels} modes={[]} expiries={[]} strikes={[]} inspect={inspect} />
+      <OptionsSurface
+        heading="指数期权 · 64 档行权价"
+        labels={labels}
+        strikes={levels}
+        expiries={dates}
+        modes={[{ label: '变化', values, format: (v) => v + ' 点' }]}
+        inspect={inspect}
+      />
     </div>
   )
 }
