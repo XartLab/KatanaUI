@@ -189,3 +189,6 @@ This package is licensed under the MIT License (see LICENSE).
    口径对照 TSP（tick-stock-panel，MIT，2026-12-22 读提交 2fcd397 的 `frontend/src/components/EChartsIntraday.tsx`、`stock-analysis/AnalysisKChart.tsx`、`analysis-chart-model.ts`、`lib/chart-types.ts`）：
    昨收基线、均价线、量柱按涨跌着色、一字板按前收定涨跌这几条口径一致；没有搬它的代码。M4 降采样出自 Jugel 等《M4: A Visualization-Oriented Time Series Data Aggregation》（VLDB 2014）。
    IntradayChart and CandleChart come from KATANAview #2986 / #2981 by the same authors, relicensed to MIT for this package (#536); conventions cross-checked against TSP (MIT), no code copied.
+21. KATANAview #2980（复盘四段条，KATANAview #2977）里先放在应用的时段条：`src/ui/PeriodStrip.tsx` 与 `src/styles/recap-periods.css` 的 `.kc-period-*`、`.kc-rp-fact*`
+   作者是同一个项目，按 KatanaUI #534 以 MIT 收进本包：`src/quotes/period-strip.tsx`（PeriodStrip）、`src/quotes/fact-list.tsx`（FactList），收进来时改写成不认应用的通用件（数据与文案由调用方传，颜色读 characteristics）。
+   PeriodStrip and FactList come from KATANAview #2980 by the same authors, relicensed to MIT for this package (#534).

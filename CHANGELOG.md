@@ -50,6 +50,9 @@
 
 - **个股分时 `IntradayChart` 与日 K `CandleChart`（#536，从 KATANAview #2986 的个股预览与 #2981 的自选小图搬来，`@katana-ui/react/cn`）。** 分时：昨收虚线、以昨收为轴心对称的纵轴（给 `limits` 时至少到涨跌停）、基准上下两色的面积、均价线、逐分钟量柱、上下沿写价与涨跌幅，横轴是 A 股时段（午休压缩、有 09:15–09:25 的点就画竞价段）。日 K：蜡烛（一字板按前收定涨跌）、均线默认 5 / 10 / 20（按全部历史算）、均线读数行、区间最高最低价、量柱；根数多时只画放得下的最后一段。两件悬停或聚焦后 ← → 出读数框（框在光标的另一半边），按容器实际宽度出图；`variant="compact"` 给表格行内（24–32px，不悬停、不写刻度）。数据与文字都由调用方传（`labels` 必填），`format` 有不带文字的默认。KATANAview 升版后可以删掉 `src/ui/PreviewIntraday.tsx`、`PreviewCandles.tsx`，自选的「分时 / 日 K 小图」列换成 `variant="compact"`。
 - `candleShapes`（cn）多一个可选参数 `domain`：给了就按它定纵轴（把均线也包进来），不给照旧。
+### Added
+
+- **时段条 `PeriodStrip`（#534，从 KATANAview #2980 搬来，`@katana-ui/react/quotes`）。** 一天切成几段，每段一格：段名、时间范围、迷你走势、读数（涨跌色跟 `data-updown`）、一个词、一行脚注；点一格展开、再点收起（`value` / `defaultValue` / `onValueChange`），展开的内容由调用方画在条下面。没读数的格给 `muted`（虚线、不能展开），几条并排比用 `variant="compact"`；条宽不到 480px 收起时间范围，不到 360px 收紧内距。格子类型叫 `PeriodStripCell`（`quant` 里已有一个 `PeriodCell`）。另有事实表 `FactList`（同一出口）：展开明细里「标签 + 等宽读数 + 时刻」一行一项的 `<dl>`，项是 `{ label, value, tone?, note? }`；KATANAview 手写的 `.kc-rp-facts` / `.kc-rp-fact` 可以换成它。KATANAview 可以删掉 `src/ui/PeriodStrip.tsx` 与 `.kc-period-*`：`selected` / `onSelect` 改名 `value` / `onValueChange`，`compact` 改成 `variant="compact"`。
 
 ### Fixed
 
