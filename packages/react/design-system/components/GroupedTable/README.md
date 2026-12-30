@@ -20,6 +20,7 @@ DataGrid 加上分组（#260），不另造表：按 groupBy 把行分进组，�
 | `interactive` | `boolean` | — | Interactive (default true): rows can be clicked, selected and moved with the keyboard, with a context menu. |
 | `locale` | `string` | — | Locale of compact numbers (K/M/B/T for en-US, CJK myriad units for zh-CN) and date columns; a column's format.locale wins. |
 | `layout` * | `readonly GridColumnLayout[]` | — | How the columns are laid out: order, visibility, width and header text; stored by the caller. |
+| `density` | `GridDensity` | — | Row height tier: compact, default, relaxed for dense panel tables; comfortable (40px rows, 14px text, ruled) for full-page tables. |
 | `onExport` | `(csv: string, fileName: string) => void` | — | Called with the CSV text and file name; without it there is no export item. |
 | `foot` | `ReactNode` | — | A line of text under the table. |
 | `onSortChange` | `(next: SortSpec \| null) => void` | — | Without it sorting is off and headers are plain text, not buttons. |
@@ -34,7 +35,6 @@ DataGrid 加上分组（#260），不另造表：按 groupBy 把行分进组，�
 | `sortLocale` | `string` | — | Locale for sorting text columns (Intl.Collator); follows the runtime when omitted. |
 | `collapseColumns` | `boolean` | — | Priority columns (default true): at standard and hero emphasis, when the visible columns do not fit the container, the lowest-priority columns (GridColumn.priority; undeclared ones count up in declaration order) are collapsed and a "+N cols" capsule appears at the right end of the header; clicking it switches to horizontal scrolling with every column. |
 | `containerWidth` | `number` | — | Container width in px for the priority columns; measured with a ResizeObserver when omitted. |
-| `density` | `GridDensity` | — | Row height tier: compact, default, relaxed for dense panel tables; comfortable (40px rows, 14px text, ruled) for full-page tables. |
 | `hideHeader` | `boolean` | — | Do not draw the header (a two-column metrics table, say). |
 | `headExtra` | `(columnId: string) => ReactNode` | — | Extra content after the sort button in each column head (a search icon on the Symbol head, say): given per column id, null for none. |
 | `headEnd` | `ReactNode` | — | Content at the far right of the header (the "+ add column" button, wired to ColumnPicker); floats over the header end and takes no column. |

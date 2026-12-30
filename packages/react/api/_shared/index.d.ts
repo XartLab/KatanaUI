@@ -6839,6 +6839,137 @@ export interface ChartGroundProps {
   tilt?: number;
 }
 export declare const ChartGround: ({ children, className, fov, paused, pitch, speed, subdivisions, tilt }: ChartGroundProps) => import("react").JSX.Element;
+type Vec = readonly [number, number];
+export interface Vortex {
+  /** 中心。 */
+  center: Vec;
+  /** 环量符号与大小：正为屏幕上顺时针（y 向下），负为逆时针。 */
+  circulation: number;
+  /** 核半径：核内速度随半径线性增长，中心为 0。 */
+  core: number;
+  /** 下洗外流强度：核边缘处的径向速度。 */
+  outflow: number;
+}
+export interface Flight {
+  /** 地面上的投影点（旋翼对中点）。 */
+  mid: Vec;
+  /** 航向单位向量。 */
+  heading: Vec;
+  /** 0 在地面，1 在巡航高度。 */
+  altitude: number;
+  /** 旋翼转速 0..1。 */
+  strength: number;
+  /** 发动机舱前倾 0（悬停）..1（巡航）。 */
+  tilt: number;
+  /** 拆层 0..1。 */
+  explode: number;
+}
+export interface WindFrame {
+  time: number;
+  width: number;
+  height: number;
+  flight: Flight;
+  /** Distance between the two rotor hubs, px. */
+  rotorSpan: number;
+  vortices: readonly Vortex[];
+}
+export interface WindFieldProps {
+  /** Foreground content, painted above the field. */
+  children?: ReactNode;
+  /** Extra classes for the positioned wrapper. */
+  className?: string;
+  /**
+   * Colours as CSS colours or custom property names: strand root, strand tip, water.
+   * Defaults to the chart grid line colour, the tertiary foreground and the sunken surface.
+   * An optional fourth colour paints the flower heads (see `flowers`).
+   */
+  colors?: readonly [string, string, string] | readonly [string, string, string, string];
+  /** Share of strands (0–1) that carry a flower head in the fourth colour. */
+  flowers?: number;
+  /** Called after every drawn frame with the flight and rotor state, to sync an overlay such as the aircraft. */
+  onFrame?: (frame: WindFrame) => void;
+  /** Strands per 100 px²; the total is capped at 100,000. */
+  density?: number;
+  /** Strand length in px before the depth taper. */
+  length?: number;
+  /** Freezes the wind on the current frame. */
+  paused?: boolean;
+  /** Draw the counter-rotating rotor pair sweeping a figure eight. */
+  rotors?: boolean;
+  /** Layout seed: the same seed and size always plant the same strands. */
+  seed?: number;
+  /** Time multiplier; 1 runs one full loop every 16 seconds. */
+  speed?: number;
+  /** Draw the frame at this time (seconds) instead of running: for docs and screenshots. */
+  still?: {
+    time: number;
+  };
+  /** Cut a winding stream through the field; the rotors raise ripples on it. */
+  stream?: boolean;
+  /** Ambient wind speed in px/s, blowing left to right with travelling gusts. */
+  wind?: number;
+}
+export declare const WindField: ({ children, className, colors, density, flowers, length, onFrame, paused, rotors, seed, speed, still, stream, wind }: WindFieldProps) => import("react").JSX.Element;
+/** 一层：字符行，`.` 和空格透明，其余字符是调色板的键。 */
+export type SliceLayer = readonly string[];
+export interface SlicePose {
+  /** 朝向（弧度，0 朝右）。 */
+  angle: number;
+  /** 每个像素多少 CSS px。 */
+  scale: number;
+  /** 合拢时相邻两层在屏幕上的间距（px）。默认等于 scale。 */
+  spacing?: number;
+  /** 拆层 0..1。 */
+  explode?: number;
+  /** 拆满时每层额外拉开的距离（px）。默认 4 × scale。 */
+  explodeGap?: number;
+  /** 整体抬高（px），影子不跟着抬。 */
+  lift?: number;
+  /** 拆层时不动的那一层（其余层以它为中心上下拉开）。默认 0：只往上拉。 */
+  explodePivot?: number;
+}
+/** 第 i 层（0 在最下）相对落点的屏幕位移（只在 y 上，向上为负）。 */
+export declare function sliceLayerOffset(i: number, pose: SlicePose): number;
+/** 局部像素格坐标（以外接框中心为原点）在落点 at 处、按姿态转到屏幕上第 i 层的位置。 */
+export declare function sliceToScreen(local: readonly [number, number], i: number, pose: SlicePose, at: readonly [number, number]): readonly [number, number];
+export interface PreparedSlices {
+  layers: HTMLCanvasElement[];
+  /** 每层的轮廓（外缘一圈像素），拆层时叠上去，让每一片看得出是一片。 */
+  outlines: HTMLCanvasElement[];
+  /** 所有层叠在一起的剪影（黑），画影子用。 */
+  silhouette: HTMLCanvasElement;
+  width: number;
+  height: number;
+}
+/** 按调色板（CSS 颜色或自定义属性名）把切片画成离屏画布；颜色从 host 上解析。 */
+export declare function prepareSlices(layers: readonly SliceLayer[], palette: Readonly<Record<string, string>>, host?: HTMLElement, outline?: string): PreparedSlices;
+/** 在 at（落点，CSS px）画整叠：从下往上，每层画 fillCopies 份填缝。 */
+export declare function drawSliceStack(ctx: CanvasRenderingContext2D, prepared: PreparedSlices, pose: SlicePose, at: readonly [number, number]): void;
+/** 在落点画剪影影子（不随 lift 抬高），透明度 alpha。 */
+export declare function drawSliceShadow(ctx: CanvasRenderingContext2D, prepared: PreparedSlices, pose: SlicePose, at: readonly [number, number], alpha: number): void;
+export interface SliceStackProps {
+  /** Slices from bottom to top; each is rows of characters, `.` or space is empty. */
+  layers: readonly SliceLayer[];
+  /** Character → CSS colour or custom property name. */
+  palette: Readonly<Record<string, string>>;
+  /** Facing in radians (0 points right). */
+  angle?: number;
+  /** CSS px per pixel. */
+  scale?: number;
+  /** 0 stacked, 1 fully pulled apart. */
+  explode?: number;
+  /** Extra px between layers when fully exploded; defaults to 4 × scale. */
+  explodeGap?: number;
+  /** Draw a soft silhouette shadow under the stack. */
+  shadow?: boolean;
+  /** Extra classes for the canvas. */
+  className?: string;
+  /** Inline styles merged over the computed canvas size. */
+  style?: CSSProperties;
+  /** Accessible name; without it the drawing is decorative. */
+  label?: string;
+}
+export declare const SliceStack: ({ angle, className, explode, explodeGap, label, layers, palette, scale, shadow, style }: SliceStackProps) => import("react").JSX.Element;
 type FluidToken = `--${string}`;
 /** 调色预设：只用表面色和一个强调色；涨跌、告警这些状态色有含义，不拿来当装饰。 */
 export declare const FLUID_PRESETS: {
