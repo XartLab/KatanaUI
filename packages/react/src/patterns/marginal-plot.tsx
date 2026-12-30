@@ -251,6 +251,7 @@ export function MarginalPlot({
         {ready
           ? contours.map((c) => (
               <path key={c.level} d={c.d} style={{ stroke: HEAT_STROKES[Math.round(c.share * 3)] }} />
+            ))
           : null}
       </svg>
     ),
