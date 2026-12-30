@@ -282,7 +282,9 @@ const strokes = () =>
   Object.fromEntries(
     all<SVGPathElement>('[data-slot="seasonal-line"]').map((line) => [line.dataset.year, line.style.stroke]),
   )
-const pressed = (name: string) => page.getByRole('button', { name, exact: true }).element().getAttribute('aria-pressed')
+// 图例项的名字是「年份 +涨跌幅」，按年份开头认
+const legend = (year: string) => page.getByRole('button', { name: new RegExp(`^${year}`) })
+const pressed = (year: string) => legend(year).element().getAttribute('aria-pressed')
 const withAlt = async (act: () => Promise<unknown>) => {
   await userEvent.keyboard('{Alt>}')
   try {
@@ -302,26 +304,26 @@ describe('behavior', () => {
     const before = strokes()
     expect(Object.keys(before)).toHaveLength(5)
 
-    await page.getByRole('button', { name: '2022', exact: true }).click()
+    await legend('2022').click()
     expect(pressed('2022')).toBe('false')
     const afterHide = strokes()
     expect(afterHide['2022']).toBeUndefined()
     for (const year of ['2020', '2021', '2023', '2024']) expect(afterHide[year]).toBe(before[year])
 
-    await page.getByRole('button', { name: '2022', exact: true }).click()
+    await legend('2022').click()
     expect(strokes()).toEqual(before)
 
-    await withAlt(() => page.getByRole('button', { name: '2023', exact: true }).click())
+    await withAlt(() => legend('2023').click())
     expect(Object.keys(strokes())).toEqual(['2023'])
     expect(strokes()['2023']).toBe(before['2023'])
     expect(pressed('2023')).toBe('true')
     expect(pressed('2020')).toBe('false')
     // 再 Alt 加点同一项：全部回来。
-    await withAlt(() => page.getByRole('button', { name: '2023', exact: true }).click())
+    await withAlt(() => legend('2023').click())
     expect(strokes()).toEqual(before)
 
     // 键盘：Tab 到图例的第一个按钮（绘图区是 slider，先走到它），空格切换，Alt 加 Enter 只看这一项。
-    const first = page.getByRole('button', { name: '2020', exact: true }).element() as HTMLElement
+    const first = legend('2020').element() as HTMLElement
     first.focus()
     await userEvent.keyboard(' ')
     expect(pressed('2020')).toBe('false')
@@ -332,9 +334,8 @@ describe('behavior', () => {
     await userEvent.keyboard('{Alt>}{Enter}{/Alt}')
     expect(strokes()).toEqual(before)
     // 至少留一年：把其余四年一个个关掉，最后一个关不掉。
-    for (const year of ['2021', '2022', '2023', '2024'])
-      await page.getByRole('button', { name: year, exact: true }).click()
-    await page.getByRole('button', { name: '2020', exact: true }).click()
+    for (const year of ['2021', '2022', '2023', '2024']) await legend(year).click()
+    await legend('2020').click()
     expect(Object.keys(strokes())).toEqual(['2020'])
   })
 

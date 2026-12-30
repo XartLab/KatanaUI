@@ -168,6 +168,7 @@ function Slot({
       data-exiting={exiting ? '' : undefined}
       data-still={p !== undefined ? '' : undefined}
       data-variant={variant}
+      aria-disabled={exiting || p !== undefined || undefined}
       inert={exiting || undefined}
       ref={ref}
       style={style}

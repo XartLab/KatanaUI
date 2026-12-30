@@ -109,7 +109,9 @@ describe('窄柱下的家数（#512）', () => {
     // 取不到的那档（「平」，写「—」）贴着基线，不被顶到高处。
     const idle = cols.findIndex((col) => col.dataset.key === 'w5')
     expect(cols[idle]!.dataset.row).toBe('near')
-    expect(Math.abs(texts[idle]!.bottom - [...bottoms][0]!)).toBeLessThan(2)
+    // 量件的盒子，不量字形：字形框的上下沿随系统字体变（托管机上离基线 2px，#566）。
+    const idleCount = cols[idle]!.querySelector('.k-dist-count')!
+    expect(Math.abs(idleCount.getBoundingClientRect().bottom - [...bottoms][0]!)).toBeLessThan(1)
   })
 
   // 审查 P2（#513）：formatCount 写出非等宽的字（「1万家」）时，字数多的（「9999」）不一定更宽。最宽家数要按实测宽挑，
