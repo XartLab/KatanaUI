@@ -185,7 +185,7 @@ describe('UpFlatDownBar', () => {
     expect(empty).not.toContain('k-ufd-seg')
   })
   it('decorative：对读屏隐藏', () => {
-    const html = renderToStaticMarkup(<UpFlatDownBar up={1} flat={0} down={1} decorative />)
+    const html = renderToStaticMarkup(<UpFlatDownBar up={1} flat={0} down={1} variant="decorative" />)
     expect(html).toContain('aria-hidden="true"')
     expect(html).not.toContain('role="img"')
   })

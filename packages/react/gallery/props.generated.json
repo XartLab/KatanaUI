@@ -87850,10 +87850,11 @@
           "description": "Words for the accessible name."
         },
         {
-          "name": "decorative",
-          "type": "boolean",
+          "name": "variant",
+          "type": "'data' | 'decorative'",
           "required": false,
-          "description": "Hide from screen readers when the numbers are already written next to the bar."
+          "default": "'data'",
+          "description": "`data` (default) is read by screen readers as an image named by `label` and the counts; `decorative` hides it from screen readers when the numbers are already written next to the bar."
         },
         {
           "name": "className",
@@ -87922,10 +87923,10 @@
           "description": "Words for the accessible name."
         },
         {
-          "name": "decorative",
-          "type": "boolean",
+          "name": "variant",
+          "type": "'data' | 'decorative'",
           "required": false,
-          "description": "Hide from screen readers when the numbers are already written next to the bar."
+          "description": "`data` (default) is read by screen readers as an image named by `label` and the counts; `decorative` hides it from screen readers when the numbers are already written next to the bar."
         },
         {
           "name": "className",

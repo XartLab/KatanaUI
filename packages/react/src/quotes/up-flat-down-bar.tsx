@@ -3,7 +3,7 @@
 // 来自 KATANAview c094a44 src/analysis/adapters/BoardStrengthView.tsx 两榜每行的 .kc-bs-split 与 board-strength.css（同一作者，按 KatanaUI #316 的先例以 MIT 收进来）。
 // 收进来时改了：
 //   - 颜色读 characteristics 的涨跌色调（--k-tone-up / down / flat-foreground，lib/tone.ts），跟着 data-updown 换红绿；原件直接读 --pnl-* 与 --ink-400；
-//   - 原件 aria-hidden，读屏什么都听不到；这里默认 role="img"，读屏名带三个数与占比（文字由 labels 写，默认英文）；旁边已经写了数的地方给 decorative 关掉；
+//   - 原件 aria-hidden，读屏什么都听不到；这里默认 role="img"，读屏名带三个数与占比（文字由 labels 写，默认英文）；旁边已经写了数的地方传 variant="decorative" 关掉；
 //   - 三个数都是 0（或不是有限数、负数）时只画空轨道，不除以 0；占比四舍五入到整数并保证三项加起来 100（最大余数法），读屏不会念出 99% 或 101%。
 // 不加动效：行情表会频繁刷新。皮肤在 ../theme/up-flat-down-bar.css。
 import type { CSSProperties } from 'react'
@@ -35,8 +35,8 @@ export type UpFlatDownBarProps = {
   label?: string
   /** Words for the accessible name. */
   labels?: Partial<UpFlatDownBarLabels>
-  /** Hide from screen readers when the numbers are already written next to the bar. */
-  decorative?: boolean
+  /** `data` (default) is read by screen readers as an image named by `label` and the counts; `decorative` hides it from screen readers when the numbers are already written next to the bar. */
+  variant?: 'data' | 'decorative'
   /** Extra class on the root element. */
   className?: string
   /** Inline style on the root element. */
@@ -65,7 +65,17 @@ export function upFlatDownShares(counts: UpFlatDownCounts): UpFlatDownCounts {
 
 const SEGMENTS: readonly Tone[] = ['up', 'flat', 'down']
 
-export function UpFlatDownBar({ up, flat, down, label, labels, decorative, className, style }: UpFlatDownBarProps) {
+export function UpFlatDownBar({
+  up,
+  flat,
+  down,
+  label,
+  labels,
+  variant = 'data',
+  className,
+  style,
+}: UpFlatDownBarProps) {
+  const decorative = variant === 'decorative'
   const counts = { up: count(up), flat: count(flat), down: count(down) }
   const total = counts.up + counts.flat + counts.down
   const shares = upFlatDownShares(counts)

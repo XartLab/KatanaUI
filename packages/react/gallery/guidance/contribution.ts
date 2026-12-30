@@ -56,7 +56,7 @@ const contribution: GuidanceMap = {
     avoid: ['要看涨跌幅的分档分布用 DistributionBars；要看涨跌家数随时间变用 IntradaySeries。'],
     a11y: [
       '默认 role="img"，读屏名念三个数与整数占比（最大余数法，加起来正好 100）；label 放在最前（labels.named 拼）。',
-      '旁边已经写了涨跌家数时给 decorative（aria-hidden），不让读屏念两遍。',
+      '旁边已经写了涨跌家数时传 variant="decorative"（aria-hidden），不让读屏念两遍。',
       '颜色不是唯一的信息：涨平跌的次序固定（左涨、中平、右跌），读屏名里有数。',
     ],
   },
