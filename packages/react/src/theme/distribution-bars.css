@@ -98,7 +98,8 @@
   white-space: nowrap;
 }
 .k-dist-fill {
-  display: block;
+  display: flex;
+  flex-direction: column-reverse;
   width: 100%;
   height: var(--k-dist-h, 0px);
   background: var(--ink-400);

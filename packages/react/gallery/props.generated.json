@@ -20558,10 +20558,16 @@
           "description": "The count in this bin; null means no number (no bar, a dash above)."
         },
         {
+          "name": "segments",
+          "type": "readonly { value: number; color: string }[]",
+          "required": false,
+          "description": "Bottom-up composition, normalized within the bin."
+        },
+        {
           "name": "tone",
           "type": "DistributionTone",
           "required": true,
-          "description": "Semantic tone of the bar; the totals line groups by it."
+          "description": ""
         }
       ]
     },
@@ -72829,6 +72835,12 @@
           "description": ""
         },
         {
+          "name": "compact",
+          "type": "boolean",
+          "required": false,
+          "description": "Thin rings and a legend for a dashboard with adjacent charts."
+        },
+        {
           "name": "nodes",
           "type": "readonly SunburstNode[]",
           "required": true,
@@ -72912,6 +72924,12 @@
           "type": "string",
           "required": true,
           "description": ""
+        },
+        {
+          "name": "compact",
+          "type": "boolean",
+          "required": false,
+          "description": "Thin rings and a legend for a dashboard with adjacent charts."
         },
         {
           "name": "nodes",

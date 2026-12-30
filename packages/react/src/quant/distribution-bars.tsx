@@ -45,6 +45,8 @@ export type DistributionBin = {
    * Semantic tone of the bar; the totals line groups by it.
    * 柱的色调；汇总按它分组。
    */
+  /** Bottom-up composition, normalized within the bin. Supply the breakdown in title. */
+  segments?: readonly { value: number; color: string }[]
   tone: DistributionTone
 }
 
@@ -487,7 +489,13 @@ export function DistributionBars({
                     {spoken}
                   </span>
                 )}
-                <i className="k-dist-fill" />
+                <i className="k-dist-fill">
+                  {bin.segments?.map(({ value, color }, i) =>
+                    Number.isFinite(value) && value > 0 ? (
+                      <span key={i} style={{ flexGrow: value, backgroundColor: color }} />
+                    ) : null,
+                  )}
+                </i>
               </div>
             )
           })}

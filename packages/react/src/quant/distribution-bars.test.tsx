@@ -222,3 +222,22 @@ describe('DistributionBars', () => {
     expect(html).not.toContain('k-dist-sr')
   })
 })
+
+it('分时成交柱按组成着色，忽略无效权重', () => {
+  const html = renderToStaticMarkup(
+    <DistributionBars
+      label="Volume"
+      bins={[
+        {
+          ...BINS[0]!,
+          segments: [
+            { value: 2, color: 'var(--series-2)' },
+            { value: NaN, color: 'invalid' },
+          ],
+        },
+      ]}
+    />,
+  )
+  expect(html).toContain('flex-grow:2;background-color:var(--series-2)')
+  expect(html).not.toContain('invalid')
+})

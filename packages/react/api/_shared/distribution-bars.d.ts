@@ -30,6 +30,11 @@ export type DistributionBin = {
    * Semantic tone of the bar; the totals line groups by it.
    * 柱的色调；汇总按它分组。
    */
+  /** Bottom-up composition, normalized within the bin. Supply the breakdown in title. */
+  segments?: readonly {
+    value: number;
+    color: string;
+  }[];
   tone: DistributionTone;
 };
 /** 汇总行里涨 / 平 / 跌各叫什么（由调用方写）；没写的那一项不出现。数是各档按色调（up / muted / down）加起来的家数。 */

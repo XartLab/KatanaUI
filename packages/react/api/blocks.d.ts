@@ -6954,13 +6954,15 @@ type SunburstNode = {
 type SunburstProps = {
   label: string;
   empty: string;
+  /** Thin rings and a legend for a dashboard with adjacent charts. */
+  compact?: boolean;
   nodes: readonly SunburstNode[];
   selected: string | null;
   onSelect: (id: string | null) => void;
   format?: (value: number) => string;
 };
 /** Hierarchy navigation inspired by https://uiarc.dev/components/sunburst. */
-export declare function Sunburst({ nodes, selected, onSelect, label, empty, format }: SunburstProps): import("react").JSX.Element;
+export declare function Sunburst({ nodes, selected, onSelect, label, empty, compact, format }: SunburstProps): import("react").JSX.Element;
 type LatencyDistributionProps = {
   label: string;
   rows: readonly {

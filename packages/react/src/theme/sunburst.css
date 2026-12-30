@@ -111,3 +111,36 @@
   text-align: end;
   color: var(--k-content-secondary-foreground);
 }
+
+.k-sunburst[data-compact] {
+  flex-flow: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.k-sunburst[data-compact] .k-sunburst-plot {
+  width: 100%;
+  flex: none;
+}
+.k-sunburst[data-compact] .k-sunburst-info {
+  flex: none;
+  max-width: 100%;
+}
+.k-sunburst[data-compact] output {
+  position: absolute;
+  clip-path: inset(50%);
+  height: 1px;
+  width: 1px;
+}
+.k-sunburst[data-compact] nav {
+  display: none;
+}
+.k-sunburst[data-compact] .k-sunburst-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  max-height: 5rem;
+}
+.k-sunburst[data-compact] .k-sunburst-list button {
+  font-size: var(--text-caption-size);
+  padding-block: var(--space-1);
+}

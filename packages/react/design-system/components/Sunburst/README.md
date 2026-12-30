@@ -14,6 +14,7 @@
 | --- | --- | --- | --- |
 | `label` * | `string` | — |  |
 | `empty` * | `string` | — |  |
+| `compact` | `boolean` | — | Thin rings and a legend for a dashboard with adjacent charts. |
 | `nodes` * | `readonly SunburstNode[]` | — |  |
 | `selected` * | `string \| null` | — |  |
 | `onSelect` * | `(id: string \| null) => void` | — |  |

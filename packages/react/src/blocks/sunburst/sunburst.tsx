@@ -15,6 +15,8 @@ export type SunburstNode = {
 export type SunburstProps = {
   label: string
   empty: string
+  /** Thin rings and a legend for a dashboard with adjacent charts. */
+  compact?: boolean
   nodes: readonly SunburstNode[]
   selected: string | null
   onSelect: (id: string | null) => void
@@ -61,7 +63,7 @@ function ring(inner: number, outer: number, a: number, b: number) {
 const series = (i: number) => 'var(--series-' + ((i % 7) + 1) + ')'
 
 /** Hierarchy navigation inspired by https://uiarc.dev/components/sunburst. */
-export function Sunburst({ nodes, selected, onSelect, label, empty, format = String }: SunburstProps) {
+export function Sunburst({ nodes, selected, onSelect, label, empty, compact, format = String }: SunburstProps) {
   const uid = useId()
   const plot = useRef<HTMLDivElement>(null)
   const [hover, setHover] = useState<string | null>(null)
@@ -72,7 +74,8 @@ export function Sunburst({ nodes, selected, onSelect, label, empty, format = Str
   const visible = parents.at(-1)?.children ?? all
   const total = visible.reduce((sum, b) => sum + b.weight, 0)
   if (!total || !Number.isFinite(total)) return <div role="status">{empty}</div>
-  const step = 62 / visible.reduce((d, b) => Math.max(d, b.depth), 1)
+  const hole = compact ? 70 : 37
+  const step = (99 - hole) / visible.reduce((d, b) => Math.max(d, b.depth), 1)
   const cursor = trail(visible, hover)
   const focus = cursor.at(-1) ?? active
   const choose = (id: string | null) => {
@@ -119,14 +122,16 @@ export function Sunburst({ nodes, selected, onSelect, label, empty, format = Str
     return rows.map((b, i) => {
       const a = at
       at += (b.weight / sum) * (end - start)
-      const inner = 37 + step * depth
+      const inner = hole + step * depth
       const color = b.node.color ?? inherited ?? series(i)
       const radius = inner + step / 2
       const mid = (a + at) / 2
       const flip = Math.cos(mid) < 0
       const length = radius * (at - a)
       const fits =
-        step > 10 && length > Array.from(b.node.label).reduce((w, c) => w + (c.charCodeAt(0) > 255 ? 8 : 5), 6)
+        !compact &&
+        step > 10 &&
+        length > Array.from(b.node.label).reduce((w, c) => w + (c.charCodeAt(0) > 255 ? 8 : 5), 6)
       const id = prefix + '-' + i
       const startAngle = flip ? at : a
       const arc = (angle: number) => 'A' + radius + ',' + radius + ' 0 0 ' + (flip ? 0 : 1) + ' ' + point(radius, angle)
@@ -162,6 +167,7 @@ export function Sunburst({ nodes, selected, onSelect, label, empty, format = Str
   return (
     <section
       className="k-sunburst"
+      data-compact={compact || undefined}
       aria-label={label}
       onKeyDown={(e) => {
         if ((e.key === 'Escape' || e.key === 'Backspace') && active) {
@@ -193,8 +199,8 @@ export function Sunburst({ nodes, selected, onSelect, label, empty, format = Str
           {sectors(visible, 0, Math.PI * 2, total, 0)}
         </svg>
         <button type="button" disabled={!active} onClick={back} aria-label={path.at(-2)?.node.label ?? label}>
-          <span>{focus?.node.label ?? label}</span>
-          <b>{format(focus?.weight ?? total)}</b>
+          <span>{focus?.node.label ?? (compact ? null : label)}</span>
+          {(!compact || focus) && <b>{format(focus?.weight ?? total)}</b>}
         </button>
       </div>
       <div className="k-sunburst-info">
@@ -224,6 +230,7 @@ export function Sunburst({ nodes, selected, onSelect, label, empty, format = Str
             <button
               type="button"
               className="k-press"
+              title={compact ? describe(b) : undefined}
               key={b.node.id}
               aria-pressed={selected === b.node.id}
               onFocus={() => setHover(b.node.id)}
@@ -234,9 +241,13 @@ export function Sunburst({ nodes, selected, onSelect, label, empty, format = Str
             >
               <i style={{ background: b.node.color ?? series(i) }} />
               <span>{b.node.label}</span>
-              <b>{format(b.weight)}</b>
-              <span>{share(b.weight, total)}</span>
-              {b.node.detail && <span>{b.node.detail}</span>}
+              {!compact && (
+                <>
+                  <b>{format(b.weight)}</b>
+                  <span>{share(b.weight, total)}</span>
+                  {b.node.detail && <span>{b.node.detail}</span>}
+                </>
+              )}
             </button>
           ))}
         </div>

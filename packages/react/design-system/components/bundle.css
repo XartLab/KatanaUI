@@ -35035,7 +35035,8 @@ th.k-xrates-head[scope="row"] {
   transform-origin: bottom;
   scale: 1 var(--fill, 0);
   transition: scale var(--dur-snappy) var(--ease-snappy);
-  display: block;
+  flex-direction: column-reverse;
+  display: flex;
 }
 
 .k-dist-col[data-tone="up"] .k-dist-fill {
@@ -42876,6 +42877,45 @@ button.k-rb-status:focus-visible {
   text-align: end;
   min-width: 6ch;
   color: var(--k-content-secondary-foreground);
+}
+
+.k-sunburst[data-compact] {
+  gap: var(--space-1);
+  flex-flow: column;
+  min-width: 0;
+}
+
+.k-sunburst[data-compact] .k-sunburst-plot {
+  flex: none;
+  width: 100%;
+}
+
+.k-sunburst[data-compact] .k-sunburst-info {
+  flex: none;
+  max-width: 100%;
+}
+
+.k-sunburst[data-compact] output {
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  position: absolute;
+}
+
+.k-sunburst[data-compact] nav {
+  display: none;
+}
+
+.k-sunburst[data-compact] .k-sunburst-list {
+  flex-wrap: wrap;
+  justify-content: center;
+  max-height: 5rem;
+  display: flex;
+}
+
+.k-sunburst[data-compact] .k-sunburst-list button {
+  font-size: var(--text-caption-size);
+  padding-block: var(--space-1);
 }
 
 .k-latency {
