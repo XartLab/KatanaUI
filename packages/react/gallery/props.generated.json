@@ -73937,24 +73937,10 @@
           "description": "Colors the value as a price change (follows `data-updown`)."
         },
         {
-          "name": "rows",
-          "type": "readonly SourcedNumberRow[]",
+          "name": "details",
+          "type": "{ rows?: readonly SourcedNumberRow[]; notes?: readonly string[]; footer?: ReactNode }",
           "required": false,
-          "default": "[]",
-          "description": "\"Label: value\" lines: report period, filing date, unit, basis…"
-        },
-        {
-          "name": "notes",
-          "type": "readonly string[]",
-          "required": false,
-          "default": "[]",
-          "description": "Sentences under the lines: why the value is missing, caveats."
-        },
-        {
-          "name": "footer",
-          "type": "ReactNode",
-          "required": false,
-          "description": "Small line at the bottom, e.g."
+          "description": "Everything under the heading: `rows` are \"label: value\" lines (report period, filing date, unit, basis…), `notes` sentences under the lines (why the value is missing, caveats), `footer` a small line at the bottom (e.g."
         },
         {
           "name": "id",
@@ -73999,22 +73985,10 @@
           "description": "Colors the value as a price change (follows `data-updown`)."
         },
         {
-          "name": "rows",
-          "type": "readonly SourcedNumberRow[]",
+          "name": "details",
+          "type": "{ rows?: readonly SourcedNumberRow[]; notes?: readonly string[]; footer?: ReactNode }",
           "required": false,
-          "description": "\"Label: value\" lines: report period, filing date, unit, basis…"
-        },
-        {
-          "name": "notes",
-          "type": "readonly string[]",
-          "required": false,
-          "description": "Sentences under the lines: why the value is missing, caveats."
-        },
-        {
-          "name": "footer",
-          "type": "ReactNode",
-          "required": false,
-          "description": "Small line at the bottom, e.g."
+          "description": "Everything under the heading: `rows` are \"label: value\" lines (report period, filing date, unit, basis…), `notes` sentences under the lines (why the value is missing, caveats), `footer` a small line at the bottom (e.g."
         },
         {
           "name": "id",

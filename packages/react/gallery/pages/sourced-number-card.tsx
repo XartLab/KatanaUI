@@ -297,7 +297,11 @@ export function SourcedNumberTable({ updown }: { updown: 'cn' | 'intl' }) {
             onPointerEnter={() => clearTimeout(timer.current)}
             onPointerLeave={() => later(null, HOVER_CLOSE_MS)}
           >
-            <SourcedNumberCard id="numcard-demo" {...card} footer={at?.keyboard ? KEYS_HINT : '键盘：Tab 到格上'} />
+            <SourcedNumberCard
+              id="numcard-demo"
+              {...card}
+              details={{ footer: at?.keyboard ? KEYS_HINT : '键盘：Tab 到格上' }}
+            />
           </PopoverContent>
         )}
       </Popover>

@@ -25,12 +25,8 @@ export type SourcedNumberCardProps = {
   value: string
   /** Colors the value as a price change (follows `data-updown`). Leave it out to keep the value uncolored. */
   tone?: Tone
-  /** "Label: value" lines: report period, filing date, unit, basis… */
-  rows?: readonly SourcedNumberRow[]
-  /** Sentences under the lines: why the value is missing, caveats. */
-  notes?: readonly string[]
-  /** Small line at the bottom, e.g. how to move between cells with the keyboard. */
-  footer?: ReactNode
+  /** Everything under the heading: `rows` are "label: value" lines (report period, filing date, unit, basis…), `notes` sentences under the lines (why the value is missing, caveats), `footer` a small line at the bottom (e.g. how to move between cells with the keyboard). */
+  details?: { rows?: readonly SourcedNumberRow[]; notes?: readonly string[]; footer?: ReactNode }
   /** Id for `aria-describedby` on the cell the card describes. */
   id?: string
   /** Extra class on the root element. */
@@ -40,17 +36,8 @@ export type SourcedNumberCardProps = {
 }
 
 /** Hover card for one number in a table: name and value, where it comes from, and notes. Layout only; open it in your own popover. */
-export function SourcedNumberCard({
-  name,
-  value,
-  tone,
-  rows = [],
-  notes = [],
-  footer,
-  id,
-  className,
-  style,
-}: SourcedNumberCardProps) {
+export function SourcedNumberCard({ name, value, tone, details, id, className, style }: SourcedNumberCardProps) {
+  const { rows = [], notes = [], footer } = details ?? {}
   return (
     <div id={id} className={cn('k-numcard', className)} data-slot="sourced-number-card" style={style}>
       <dl className="k-numcard-head">

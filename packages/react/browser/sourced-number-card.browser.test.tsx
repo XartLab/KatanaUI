@@ -35,10 +35,12 @@ describe('SourcedNumberCard', () => {
         <SourcedNumberCard
           name="P/E (TTM)"
           value="23.41"
-          rows={[
-            ['Period', '2026 Q3'],
-            ['Basis', 'a\nb'],
-          ]}
+          details={{
+            rows: [
+              ['Period', '2026 Q3'],
+              ['Basis', 'a\nb'],
+            ],
+          }}
         />
         <SourcedNumberCard name="Bare" value="—" />
       </>,
@@ -61,7 +63,7 @@ describe('SourcedNumberCard', () => {
   })
 
   test('值一格里的 \\n 换成多行；值等宽数字', async () => {
-    await mount(<SourcedNumberCard name="Basis" value="1" rows={[['Basis', 'one\ntwo\nthree']]} />)
+    await mount(<SourcedNumberCard name="Basis" value="1" details={{ rows: [['Basis', 'one\ntwo\nthree']] }} />)
     const dd = document.querySelector<HTMLElement>('.k-numcard-row dd')!
     const line = parseFloat(css(dd).lineHeight)
     expect(box(dd).height).toBeCloseTo(line * 3, 0)
@@ -142,7 +144,7 @@ function Open({ material }: { material?: 'glass' | 'solid' }) {
           <span>12.34</span>
         </PopoverAnchor>
         <PopoverContent variant="bare" material={material} className="k-mat-overlay" data-testid="pop">
-          <SourcedNumberCard name="P/E" value="12.34" rows={[['Period', '2026 Q3']]} />
+          <SourcedNumberCard name="P/E" value="12.34" details={{ rows: [['Period', '2026 Q3']] }} />
         </PopoverContent>
       </Popover>
     </div>

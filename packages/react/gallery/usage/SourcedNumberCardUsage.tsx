@@ -29,12 +29,14 @@ export function SourcedNumberCardUsage() {
           id="pe-card"
           name="P/E (TTM)"
           value="23.41"
-          rows={[
-            ['Period', '2026 Q3'],
-            ['Filed', '2026-10-30'],
-            ['Basis', 'Price ÷ trailing 12-month EPS\nexcluding one-off items'],
-          ]}
-          notes={['EPS comes from the latest quarterly report; the price is the last close.']}
+          details={{
+            rows: [
+              ['Period', '2026 Q3'],
+              ['Filed', '2026-10-30'],
+              ['Basis', 'Price ÷ trailing 12-month EPS\nexcluding one-off items'],
+            ],
+            notes: ['EPS comes from the latest quarterly report; the price is the last close.'],
+          }}
         />
       </PopoverContent>
     </Popover>
