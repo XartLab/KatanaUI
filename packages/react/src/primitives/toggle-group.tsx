@@ -4,9 +4,10 @@
 import { cva } from 'class-variance-authority'
 import { motion } from 'motion/react'
 import { Toggle as ToggleItem, ToggleGroup as ToggleGroupRoot } from '@ui-sdk/react/toggle'
-import { createContext, useContext, useId, type ComponentProps, type ReactNode } from 'react'
+import { createContext, useContext, useId, useRef, type ComponentProps, type ReactNode, type RefObject } from 'react'
 import { cn } from '../lib/cn.ts'
 import { focusRing, focusRingInset } from '../lib/focus.ts'
+import { useLeaveQuietly } from '../lib/leave-quietly.ts'
 import { snappy } from '../lib/motion.ts'
 import { slotName, type SlotOverride } from '../lib/slot-name.ts'
 
@@ -67,6 +68,7 @@ const Context = createContext<{
   split: boolean
   fullWidth: boolean
   layoutId: string
+  pillRef?: RefObject<HTMLSpanElement | null>
   value: string | null
   /** The content. */
   children?: ReactNode
@@ -130,6 +132,8 @@ function ToggleGroup({
   }) {
   const size: ToggleGroupSize = sizeProp ?? (variant === 'sm' ? 'sm' : 'md')
   const layoutId = useId()
+  const pillRef = useRef<HTMLSpanElement>(null)
+  useLeaveQuietly(pillRef)
   return (
     <ToggleGroupRoot
       multiple
@@ -148,7 +152,9 @@ function ToggleGroup({
       )}
       {...props}
     >
-      <Context.Provider value={{ size, split, fullWidth: !!fullWidth, layoutId, value, pillClassName, textClassName }}>
+      <Context.Provider
+        value={{ size, split, fullWidth: !!fullWidth, layoutId, pillRef, value, pillClassName, textClassName }}
+      >
         {children}
       </Context.Provider>
     </ToggleGroupRoot>
@@ -193,6 +199,7 @@ function ToggleGroupItem({
           layoutDependency 只认选中值（#503）：改视口、容器换宽这类重渲染不量不播，选中块随 inset-0 直接落位，不从旧位置飞过来。 */}
       {!group.split && group.size === 'sm' && group.value === value && (
         <motion.span
+          ref={group.pillRef}
           aria-hidden="true"
           data-slot="toggle-group-pill"
           className={cn('absolute inset-0 rounded-[var(--radius-control)] bg-(--seg-on-bg)', group.pillClassName)}

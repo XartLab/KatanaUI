@@ -437,6 +437,17 @@ export function ToastStack({
   const expanded = expandedProp ?? (hover || keyboardFocus || touchOpen)
   const paused = pausedProp || hidden || hover || keyboardFocus || touchOpen || expandedProp === true
 
+  // 指针底下的钮被换掉（点「撤销」）又马上移开时，浏览器不给叠层发 pointerleave，会一直当指针还在、提示永远不收：
+  // 指针进到叠层外的任何东西就算走开了。
+  useEffect(() => {
+    if (!hover) return
+    const away = (event: PointerEvent) => {
+      if (!region.current?.contains(event.target as Node)) setHover(false)
+    }
+    document.addEventListener('pointerover', away)
+    return () => document.removeEventListener('pointerover', away)
+  }, [hover])
+
   // 条目清空时把指针与触屏的展开状态放掉：最后一条被鼠标点掉后区域高度成 0，指针不动就不会发 pointerleave，
   // 悬停状态会一直留着，下一条新提示一进来就处在展开与暂停里。（渲染期调整状态，不用 effect。）
   const [hadItems, setHadItems] = useState(list.length > 0)

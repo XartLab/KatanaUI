@@ -1433,6 +1433,22 @@
       ]
     },
     {
+      "name": "leave-quietly",
+      "type": "registry:lib",
+      "title": "Leave Quietly",
+      "description": "带 layoutId 的滑块随整组一起拆掉时不量位置：免得切页时逼浏览器把整页当场重算；换选中项照旧滑。",
+      "dependencies": [
+        "motion@15.0.2"
+      ],
+      "files": [
+        {
+          "path": "src/lib/leave-quietly.ts",
+          "type": "registry:lib",
+          "target": "~/src/katana/ui/lib/leave-quietly.ts"
+        }
+      ]
+    },
+    {
       "name": "legacy-attrs",
       "type": "registry:lib",
       "title": "Legacy Attrs",
@@ -1525,6 +1541,9 @@
       "type": "registry:lib",
       "title": "Live",
       "description": "数据在动时的四个钩子，照行情终端（TradingView、Bloomberg、同花顺）的做法：useValueFlash 数值变了给涨 / 跌方向（闪 600ms，同一格 1 秒内最多一次）；useEnterMarks 认出新来的条目（高亮 1200ms）；useFlipList 顺序变了让行平滑换位（FLIP，240ms）；useStatusFlash 状态变了给一次性的闪（炸板这类用警示色）。皮肤是 ui.css 里的 .k-live-flash / .k-live-enter / .k-live-alert，涨跌色跟「涨跌颜色」设置走；时长是 token --dur-flash / --dur-enter / --dur-reorder。RollingText、MarketHeatmap、Watchlist 已经走这一层。",
+      "registryDependencies": [
+        "@katana/css-duration"
+      ],
       "files": [
         {
           "path": "src/lib/live.ts",
@@ -1639,8 +1658,8 @@
       "title": "Radix Compat",
       "description": "浮层的 Radix 写法兼容层：asChild、onOpenAutoFocus / onCloseAutoFocus、onEscapeKeyDown 等翻成 UI SDK 的 render、initialFocus / finalFocus、onOpenChange。",
       "dependencies": [
-        "@ui-sdk/core@0.1.0-beta.25",
-        "@ui-sdk/react@0.1.0-beta.25"
+        "@ui-sdk/core@0.1.0-beta.26",
+        "@ui-sdk/react@0.1.0-beta.26"
       ],
       "files": [
         {
@@ -2378,8 +2397,8 @@
       "title": "Accordion",
       "description": "一组可展开收起的标题与内容；展开时高度从 0 长出来。",
       "dependencies": [
-        "@ui-sdk/core@0.1.0-beta.25",
-        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.26",
+        "@ui-sdk/react@0.1.0-beta.26",
         "lucide-react@1.90.0"
       ],
       "registryDependencies": [
@@ -2403,8 +2422,8 @@
       "title": "Alert Dialog",
       "description": "要用户明确选一个才关的对话框：平仓、撤单、删除这类不能撤回的事。点背板不关，打开时焦点落在「取消」，Esc 关掉（不点任何钮）；样子同 Dialog，Console 下边粗一档。",
       "dependencies": [
-        "@ui-sdk/core@0.1.0-beta.25",
-        "@ui-sdk/react@0.1.0-beta.25"
+        "@ui-sdk/core@0.1.0-beta.26",
+        "@ui-sdk/react@0.1.0-beta.26"
       ],
       "registryDependencies": [
         "@katana/button",
@@ -2447,8 +2466,8 @@
       "title": "Avatar",
       "description": "圆形头像：图片没到或失败时显示缩写，右下角可挂在线状态点，AvatarGroup 叠放并把多出的折成 +N；三档尺寸 24 / 32 / 40。",
       "dependencies": [
-        "@ui-sdk/core@0.1.0-beta.25",
-        "@ui-sdk/react@0.1.0-beta.25"
+        "@ui-sdk/core@0.1.0-beta.26",
+        "@ui-sdk/react@0.1.0-beta.26"
       ],
       "registryDependencies": [
         "@katana/cn"
@@ -2580,8 +2599,8 @@
       "title": "Checkbox",
       "description": "14px 凹陷方框；选中后中心一块 6px 方块，框换亮中性底，符号弹进来。半选画 2px 横杠。可选 indicator=\"check\"：一笔写出来的勾（改自 SmoothUI，MIT）。",
       "dependencies": [
-        "@ui-sdk/core@0.1.0-beta.25",
-        "@ui-sdk/react@0.1.0-beta.25"
+        "@ui-sdk/core@0.1.0-beta.26",
+        "@ui-sdk/react@0.1.0-beta.26"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -2602,8 +2621,8 @@
       "title": "Collapsible",
       "description": "一个标题行加一块可收起的内容；内容高度从 0 长出来，箭头翻过来。成组、同时只开一项的用 Accordion。",
       "dependencies": [
-        "@ui-sdk/core@0.1.0-beta.25",
-        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.26",
+        "@ui-sdk/react@0.1.0-beta.26",
         "lucide-react@1.90.0"
       ],
       "registryDependencies": [
@@ -2672,8 +2691,8 @@
       "title": "Dialog",
       "description": "模态对话框，560 宽，从下方升起。由代码打开（没有触发器）的对话框，关闭后焦点回到打开前的元素。",
       "dependencies": [
-        "@ui-sdk/core@0.1.0-beta.25",
-        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.26",
+        "@ui-sdk/react@0.1.0-beta.26",
         "lucide-react@1.90.0"
       ],
       "registryDependencies": [
@@ -2743,8 +2762,8 @@
       "title": "Hover Card",
       "description": "指针停在触发器上（或键盘焦点到了它）弹出的一小块补充信息，跟弹层同一块材质；延迟用 Radix 默认（700ms 开、300ms 关）。卡里不放必须操作的东西。",
       "dependencies": [
-        "@ui-sdk/core@0.1.0-beta.25",
-        "@ui-sdk/react@0.1.0-beta.25"
+        "@ui-sdk/core@0.1.0-beta.26",
+        "@ui-sdk/react@0.1.0-beta.26"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -2801,8 +2820,8 @@
       "title": "Label",
       "description": "标签加控件加说明加错误排成一组，并把它们的 ARIA 关联好：标签点一下聚焦控件，说明与错误进控件的 aria-describedby，出错时 aria-invalid、错误条 role=alert。可选 shakeOnInvalid：变成无效的那一刻整组抖一下（改自 SmoothUI form，MIT）。",
       "dependencies": [
-        "@ui-sdk/core@0.1.0-beta.25",
-        "@ui-sdk/react@0.1.0-beta.25"
+        "@ui-sdk/core@0.1.0-beta.26",
+        "@ui-sdk/react@0.1.0-beta.26"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -2899,8 +2918,8 @@
       "title": "Morph Toggle",
       "description": "带仪式感的单个开关：圆钮滑动时形状跟着变（方块变圆），或钮里两个图标转着换。底座是 UI SDK Switch，尺寸与颜色同 Switch。改自 SmoothUI（MIT）。",
       "dependencies": [
-        "@ui-sdk/core@0.1.0-beta.25",
-        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.26",
+        "@ui-sdk/react@0.1.0-beta.26",
         "motion@15.0.2"
       ],
       "registryDependencies": [
@@ -2982,8 +3001,8 @@
       "title": "Popover",
       "description": "点触发器打开的一块浮层，跟菜单同一块材质；三种皮肤：panel（带内边的面板）、menu（菜单容器）、bare（只给定位）。",
       "dependencies": [
-        "@ui-sdk/core@0.1.0-beta.25",
-        "@ui-sdk/react@0.1.0-beta.25"
+        "@ui-sdk/core@0.1.0-beta.26",
+        "@ui-sdk/react@0.1.0-beta.26"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -3007,8 +3026,8 @@
       "title": "Progress",
       "description": "4 高的细条，填充走 snappy 弹簧滑到新位置；不知道进度（不给 value）是一块来回滑的不确定条。",
       "dependencies": [
-        "@ui-sdk/core@0.1.0-beta.25",
-        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.26",
+        "@ui-sdk/react@0.1.0-beta.26",
         "class-variance-authority@0.7.1"
       ],
       "registryDependencies": [
@@ -3031,8 +3050,8 @@
       "title": "Radio Group",
       "description": "一组互斥的单选钮：14px 凹陷圆框，选中后框换亮中性，中心一颗深色点从小弹到位。方向键在选项间移动并选中。改自 SmoothUI（MIT）。",
       "dependencies": [
-        "@ui-sdk/core@0.1.0-beta.25",
-        "@ui-sdk/react@0.1.0-beta.25"
+        "@ui-sdk/core@0.1.0-beta.26",
+        "@ui-sdk/react@0.1.0-beta.26"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -3053,8 +3072,8 @@
       "title": "Scroll Area",
       "description": "UI SDK ScrollArea 的自绘滚动条，4px 宽，平时不出现，指针到了这一块才出一条淡线（18% 墨色，指到滚动条上 32%）。调用方要给它一个确定的高。",
       "dependencies": [
-        "@ui-sdk/core@0.1.0-beta.25",
-        "@ui-sdk/react@0.1.0-beta.25"
+        "@ui-sdk/core@0.1.0-beta.26",
+        "@ui-sdk/react@0.1.0-beta.26"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -3098,8 +3117,8 @@
       "title": "Separator",
       "description": "1px 的线，取 line 色（跟菜单里的分隔线一条白线）；默认只是装饰，读屏不报。",
       "dependencies": [
-        "@ui-sdk/core@0.1.0-beta.25",
-        "@ui-sdk/react@0.1.0-beta.25"
+        "@ui-sdk/core@0.1.0-beta.26",
+        "@ui-sdk/react@0.1.0-beta.26"
       ],
       "registryDependencies": [
         "@katana/cn"
@@ -3139,8 +3158,8 @@
       "title": "Sheet",
       "description": "贴着窗口一边滑出来的面板，行为同对话框（Radix Dialog）：Esc 关、焦点锁在里面、点背板关、关了焦点回打开前拿着它的元素。左右宽 360，上下最高半屏。",
       "dependencies": [
-        "@ui-sdk/core@0.1.0-beta.25",
-        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.26",
+        "@ui-sdk/react@0.1.0-beta.26",
         "class-variance-authority@0.7.1",
         "lucide-react@1.90.0"
       ],
@@ -3218,8 +3237,8 @@
       "title": "Switch",
       "description": "34 × 18 的轨道画在 40 × 28 的布局盒里；开时轨道换强调色，圆钮挪过去。",
       "dependencies": [
-        "@ui-sdk/core@0.1.0-beta.25",
-        "@ui-sdk/react@0.1.0-beta.25"
+        "@ui-sdk/core@0.1.0-beta.26",
+        "@ui-sdk/react@0.1.0-beta.26"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -3240,8 +3259,8 @@
       "title": "Tabs",
       "description": "页签的选中块是一块跟着滑的底（弹簧）；default 是药丸底，line 是下划线。",
       "dependencies": [
-        "@ui-sdk/core@0.1.0-beta.25",
-        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.26",
+        "@ui-sdk/react@0.1.0-beta.26",
         "class-variance-authority@0.7.1"
       ],
       "registryDependencies": [
@@ -3284,14 +3303,15 @@
       "title": "Toggle Group",
       "description": "一组互斥的按钮，选中块是一块跟着滑的底（弹簧）。default 是设置页样式，sm 是工具条样式。",
       "dependencies": [
-        "@ui-sdk/core@0.1.0-beta.25",
-        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.26",
+        "@ui-sdk/react@0.1.0-beta.26",
         "class-variance-authority@0.7.1",
         "motion@15.0.2"
       ],
       "registryDependencies": [
         "@katana/cn",
         "@katana/focus",
+        "@katana/leave-quietly",
         "@katana/motion",
         "@katana/slot-name"
       ],
@@ -3309,8 +3329,8 @@
       "title": "Toggle",
       "description": "单个按下即开的按钮（aria-pressed）：外形是 Button，开时换分段选中的底与字；按下跟 Button 一样下沉 2px、顶边高光消失。改自 SmoothUI（MIT）。",
       "dependencies": [
-        "@ui-sdk/core@0.1.0-beta.25",
-        "@ui-sdk/react@0.1.0-beta.25"
+        "@ui-sdk/core@0.1.0-beta.26",
+        "@ui-sdk/react@0.1.0-beta.26"
       ],
       "registryDependencies": [
         "@katana/button",
@@ -3331,8 +3351,8 @@
       "title": "Tooltip",
       "description": "悬停或聚焦时出现的短说明，从触发处轻升；悬停停 500ms 才出，出了以后 400ms 内移到邻居立即出。",
       "dependencies": [
-        "@ui-sdk/core@0.1.0-beta.25",
-        "@ui-sdk/react@0.1.0-beta.25"
+        "@ui-sdk/core@0.1.0-beta.26",
+        "@ui-sdk/react@0.1.0-beta.26"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -3965,8 +3985,8 @@
       "title": "Json Viewer",
       "description": "只读的 JSON 树：对象与数组可折叠，叶子按类型上色，上面一个查找框，命中的键名与值高亮、祖先自动展开。原始消息、Agent 调用结果、连接调试用它。功能参照 Arc，实现原创。",
       "dependencies": [
-        "@ui-sdk/core@0.1.0-beta.25",
-        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.26",
+        "@ui-sdk/react@0.1.0-beta.26",
         "lucide-react@1.90.0"
       ],
       "registryDependencies": [
@@ -4756,8 +4776,8 @@
       "title": "Chip Group",
       "description": "分面筛选用的一排可开关小标签：多选或单选，可带命中数与清除钮。筛选器、自选分组的快速过滤用它。功能参照 Arc，实现原创。",
       "dependencies": [
-        "@ui-sdk/core@0.1.0-beta.25",
-        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.26",
+        "@ui-sdk/react@0.1.0-beta.26",
         "lucide-react@1.90.0"
       ],
       "registryDependencies": [
@@ -4856,8 +4876,8 @@
       "title": "Date Parts",
       "description": "Calendar、DateTimeInput、DateRangePicker、TradingDatePicker 共用的月历头与格、分段输入的段（UI SDK 上的薄封装）。",
       "dependencies": [
-        "@ui-sdk/core@0.1.0-beta.25",
-        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.26",
+        "@ui-sdk/react@0.1.0-beta.26",
         "lucide-react@1.90.0"
       ],
       "registryDependencies": [
@@ -4894,8 +4914,8 @@
       "title": "Date Range Picker",
       "description": "起点—终点两个可逐段打字的日期框，右边的日历按钮打开双月日历，左边一列预设：今天、本周、本月、年初至今，不在预设里的显示「自定义」。回放、台账、报告的区间用它。有两种提交方式：immediate 点完终点就生效，apply 先挑再应用（脚上有状态字与「清除 / 应用」）。功能参照 Arc，实现原创；先挑再应用的交互借自 Jamie Merrill 的 Date range picker。",
       "dependencies": [
-        "@ui-sdk/core@0.1.0-beta.25",
-        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.26",
+        "@ui-sdk/react@0.1.0-beta.26",
         "lucide-react@1.90.0"
       ],
       "registryDependencies": [
@@ -4920,8 +4940,8 @@
       "title": "Date Time Input",
       "description": "可以逐段打字的「年-月-日」与「时:分」，日期框右边的日历按钮打开日历；不随浏览器语言变格式。",
       "dependencies": [
-        "@ui-sdk/core@0.1.0-beta.25",
-        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.26",
+        "@ui-sdk/react@0.1.0-beta.26",
         "lucide-react@1.90.0"
       ],
       "registryDependencies": [
@@ -5282,8 +5302,8 @@
       "title": "List Box",
       "description": "常驻页面的选项列表（listbox 角色）：单选或多选、可分组、每项可带图标、第二行说明与右端数值，选中的项右端出对勾。项高 28、圆角 --radius-inner，bordered 时外面一圈 container 的边与底；maxHeight 之后自己滚。行为底座是 UI SDK 的 Listbox。",
       "dependencies": [
-        "@ui-sdk/core@0.1.0-beta.25",
-        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.26",
+        "@ui-sdk/react@0.1.0-beta.26",
         "lucide-react@1.90.0"
       ],
       "registryDependencies": [
@@ -5487,8 +5507,8 @@
       "title": "Rich Popover",
       "description": "点触发器弹出的一张小卡：标题（可带外链）、一段说明、一枚元信息小标和一个主动作，带小尖角；入场是模糊加缩放一起收敛。品种悬停预览用 HoverCard，需要带动作、要点开的用它。",
       "dependencies": [
-        "@ui-sdk/core@0.1.0-beta.25",
-        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.26",
+        "@ui-sdk/react@0.1.0-beta.26",
         "lucide-react@1.90.0"
       ],
       "registryDependencies": [
@@ -5730,8 +5750,8 @@
       "title": "Template Library",
       "description": "左边可搜索、分组（我的 / 内置）的模板树，右边详情：标题与正文就地编辑（点即编辑，Esc 取消，⌘↵ 保存）、元信息、复制、「使用模板」。量化里放策略模板、提示词模板、回测配置模板。树是 UI SDK 的 Tree：↑↓ 走、→ 展开、← 收起、Enter 选中；搜索按标题过滤，命中的字高亮，命中的分支自动展开。内置分组只读，只能复制或使用。交互借自 Jamie Merrill 的「保存模板」「Inline editing」。",
       "dependencies": [
-        "@ui-sdk/core@0.1.0-beta.25",
-        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.26",
+        "@ui-sdk/react@0.1.0-beta.26",
         "lucide-react@1.90.0"
       ],
       "registryDependencies": [
@@ -5813,8 +5833,8 @@
       "title": "Tree View",
       "description": "可展开收起的层级列表：数据集目录、品种分类树用它。方向键走、→ 展开、← 收起，单选或多选，展开与选中都可受控。功能参照 Arc，实现原创。",
       "dependencies": [
-        "@ui-sdk/core@0.1.0-beta.25",
-        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.26",
+        "@ui-sdk/react@0.1.0-beta.26",
         "lucide-react@1.90.0"
       ],
       "registryDependencies": [
