@@ -419,6 +419,11 @@ import { FX3B_DEMOS } from './pages/motion-effects-fx3b.tsx'
 import { RuleBuilderDemo } from './pages/rule-builder.tsx'
 
 /** 每一页的实时预览，键是 registry.ts 里的页 id（registry.test.ts 核对两边一一对应）。 */
+import { NotificationCenterUsage } from './usage/NotificationCenterUsage.tsx'
+import { WorkspaceLibraryUsage } from './usage/WorkspaceLibraryUsage.tsx'
+import { PeriodPickerUsage } from './usage/PeriodPickerUsage.tsx'
+import { OptionsSurfaceUsage } from './usage/OptionsSurfaceUsage.tsx'
+import { StreamgraphUsage } from './usage/StreamgraphUsage.tsx'
 export const DEMOS: Readonly<Record<string, ComponentType>> = {
   button: ButtonDemo,
   'layout-rules': LayoutRulesDemo,
@@ -476,6 +481,7 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
   'symbol-mark': SymbolMarkDemo,
   'number-input': NumberInputDemo,
   'date-time-input': DateTimeInputDemo,
+  'period-picker': PeriodPickerUsage,
   'date-range-picker': DateRangePickerDemo,
   skeleton: SkeletonDemo,
   loading: LoadingDemo,
@@ -523,6 +529,8 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
   'account-equity': AccountEquityDemo,
   'funding-rate': FundingRateDemo,
   'derivatives-board': DerivativesBoardDemo,
+  'options-surface': OptionsSurfaceUsage,
+  streamgraph: StreamgraphUsage,
   'options-chain': OptionsChainDemo,
   'order-book': OrderBookDemo,
   'depth-chart': () => (
@@ -821,6 +829,8 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
   'order-ticket': OrderTicketDemo,
   'position-calculator': PositionCalculatorUsage,
   'panel-tabs': PanelTabsUsage,
+  'notification-center': NotificationCenterUsage,
+  'workspace-library': WorkspaceLibraryUsage,
   'component-catalog': ComponentCatalogDemo,
   'strategy-launcher': StrategyLauncherDemo,
   'floating-window': FloatingWindowDemo,

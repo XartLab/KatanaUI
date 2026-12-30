@@ -2,6 +2,8 @@
 import { describe, expect, it } from 'vite-plus/test'
 import {
   GAP_FRACTION,
+  reviewSession,
+  brushSeconds,
   clock,
   clusterMarkers,
   dayKey,
@@ -155,5 +157,36 @@ describe('placeLabels 标签避让', () => {
     expect(estimateLabelWidth('上破')).toBeGreaterThan(estimateLabelWidth('上'))
     expect(estimateLabelWidth('上破')).toBeGreaterThan(estimateLabelWidth('ab'))
     expect(Number.isInteger(estimateLabelWidth('RUN 2e52'))).toBe(true)
+  })
+})
+
+describe('事件复盘区间', () => {
+  it('反拖保留末秒部分成交，放大后只留相交的交易段', () => {
+    const from = at('2026-11-13T02:00:00Z'),
+      to = at('2026-11-13T05:30:00Z')
+    const range = brushSeconds(to + 123, from + 400)
+    expect(range).toEqual({ from, to: to + 999 })
+    const session = reviewSession('2026-11-13', 'Asia/Shanghai', CN, range)
+    expect(session).toEqual([
+      [from / 60000, at('2026-11-13T03:30:00Z') / 60000],
+      [at('2026-11-13T05:00:00Z') / 60000, (to + 999) / 60000],
+    ])
+  })
+  it('回拨时两次 01:30 各有位置，夏令时起止日分别是 23 与 25 小时', () => {
+    const zone = 'America/New_York'
+    const full: SessionMinutes = [[0, 1440]]
+    const fall = reviewSession('2026-11-01', zone, full)
+    const spring = reviewSession('2026-03-08', zone, full)
+    expect(fall[0]![1] - fall[0]![0]).toBe(1500)
+    expect(spring[0]![1] - spring[0]![0]).toBe(1380)
+    const events: TimelineEvent[] = ['05', '06'].map((h) => ({
+      id: h,
+      label: h,
+      kind: 'fill',
+      at: at('2026-11-01T' + h + ':30:00Z'),
+    }))
+    const markers = clusterMarkers(events, zone, fall, 60, true)
+    expect(markers).toHaveLength(2)
+    expect(markers[1]!.x - markers[0]!.x).toBeCloseTo(1 / 25)
   })
 })

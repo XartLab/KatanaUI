@@ -61,6 +61,35 @@ const account: GuidanceMap = {
       '序列靠图例的字与悬停窗的字区分，涨跌不只靠颜色；空态是 role=status。',
     ],
   },
+  'notification-center': {
+    aliases: ['收件箱', '通知中心', '未读'],
+    use: ['交互参考 UIArc Notification center。宿主传入日期或来源分组、时间文字和读状态。'],
+    avoid: ['不在浏览时自动确认风险提醒。'],
+    a11y: ['读状态用操作名称和圆点共同表示，全部读完由状态区播报。'],
+  },
+  'workspace-library': {
+    aliases: ['工作区模板', '面板目录', '模板收藏'],
+    use: [
+      '参考 UIArc Filter toolbar 和 Command palette。搜索覆盖名称、分组、说明、代码与模板内的工具。',
+      '卡片按真实布局的坐标绘制。推荐顺序由宿主提供，精选跳过已收藏项。',
+    ],
+    avoid: ['不在组件里另建存档。编辑提示词等文本模板用 TemplateLibrary。'],
+    a11y: ['斜杠返回搜索，方向键移动，收藏星可独立聚焦。'],
+  },
+  'options-surface': {
+    aliases: ['期权波动率曲面', 'OptionsSurface'],
+    use: [
+      '到期日按行、行权价按列。参考 Elia Kuratli 的期权矩阵，选中两腿时联动展示调用方给出的净成本、风险指标与到期损益。',
+    ],
+    avoid: ['不要把预览当作下单。缺值显示破折号，不触发选中。'],
+    a11y: ['方向键走格，Shift + 左右键扩选，回车或空格确认。'],
+  },
+  streamgraph: {
+    aliases: ['流图', 'Streamgraph'],
+    use: ['参考 UIArc Streamgraph，居中堆叠各系列。切换图例时保留时间轴，按可见系列重新计算高度。'],
+    avoid: ['只传非负贡献值。比较绝对总量时用 zero 基线。'],
+    a11y: ['滑条用左右键读数，图例用空格切换。'],
+  },
   'options-chain': {
     aliases: ['Option chain', 'T-quote', 'T 型报价', '期权链'],
     use: [

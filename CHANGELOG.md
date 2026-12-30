@@ -7,8 +7,17 @@
 
 ## [Unreleased]
 
+### Added
+
+- EventTimeline 拖动时预览时间与条数，松开后可放大选区并联动表格和逐条导航。DataGrid 可在表头全选当前数据行，按 Shift 配合上下键、Home、End 扩选或缩选。DistributionBars 在窄格可用键盘逐档读数。
+- 新增 NotificationCenter，支持分组、未读筛选、展开详情和批量标记。
+- 新增 WorkspaceLibrary，模板支持工具名搜索、分组、收藏和布局缩略图，面板可先预览再加入工作区。
+- 新增 PeriodPicker 与 KatanaPeriodPicker，按财报频率选择起止期，支持 A2UI 数据绑定。
+- 新增 OptionsSurface 期权曲面，支持横拖选价差并联动损益与风险指标。新增 Streamgraph 流图，支持切换系列和键盘逐点读数。原有期权链无需改动。
+
 ### Fixed
 
+- DataGrid 在 CSS 缩放下拖列宽跟随指针，取消拖动保留原宽。
 - 文字对比度：Console、Paper、Dim 三个主题的次级文字略调亮或调深到 ≥ 4.5:1；15 处原先用第三级灰写的文字改用次级文字色；矩阵热力格的涨跌底色整体变浅，字读得清。
 - 无障碍：新闻流股票胶囊与文件上传区的可访问名称现在包含屏幕上看得见的字。
 

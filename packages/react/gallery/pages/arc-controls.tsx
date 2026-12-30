@@ -438,7 +438,6 @@ function timelineStep(state: LiveTimeline, rng: Rng, tick: number): LiveTimeline
 export function EventTimelineDemo() {
   const live = useLiveTicker<LiveTimeline>({ now: cst(D1, '14:30'), events: [] }, timelineStep, { intervalMs: 3000 })
   const [picked, setPicked] = useState<string | null>(null)
-  const [brushed, setBrushed] = useState<string | null>(null)
   return (
     <>
       <Row>
@@ -458,13 +457,16 @@ export function EventTimelineDemo() {
             scope="300750 · 账户 A、B"
             labels={TIMELINE_LABELS}
             onSelect={(event) => setPicked(event.id)}
-            onBrush={({ from, to }) =>
-              setBrushed(`${new Date(from).toISOString().slice(11, 16)}–${new Date(to).toISOString().slice(11, 16)}`)
-            }
+            review={{
+              scopeKey: D1,
+              onRangeChange: () => setPicked(null),
+              reset: '还原时段',
+              previous: '上一条',
+              next: '下一条',
+            }}
           />
         </div>
         {picked && <output data-gallery-timeline>{picked}</output>}
-        {brushed && <output data-gallery-brush>{brushed}</output>}
       </Row>
       <Row>
         <span className="gal-cap" style={{ width: '100%' }}>

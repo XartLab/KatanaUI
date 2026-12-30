@@ -62,13 +62,39 @@ export function minuteOfDay(at: number, timeZone: string): number {
   return h * 60 + m + s / 60
 }
 
-/** 某一天（YYYY-MM-DD）的某一分钟在时区里是哪一刻。不处理夏令时切换日（A 股与大多数品种无夏令时，待核对）。 */
-export function dayMinuteToTime(day: string, minute: number, timeZone: string): number {
-  const noon = Date.parse(`${day}T12:00:00Z`)
-  let offset = minuteOfDay(noon, timeZone) - 720
-  if (offset > 720) offset -= 1440
-  if (offset < -720) offset += 1440
-  return Date.parse(`${day}T00:00:00Z`) + (minute - offset) * 60_000
+/** 从时区内的日历日和分钟还原时刻。重复的钟点按区间两端分别取早、晚偏移。 */
+export function dayMinuteToTime(
+  day: string,
+  minute: number,
+  timeZone: string,
+  edge: 'start' | 'end' = 'start',
+): number {
+  const local = Date.parse(day + 'T00:00:00Z') + Math.round(minute * 60000)
+  const offset = (at: number) =>
+    Date.parse(dayKey(at, timeZone) + 'T' + clock(at, timeZone) + 'Z') - Math.floor(at / 1000) * 1000
+  const a = local - offset(local - 86400000)
+  const b = local - offset(local + 86400000)
+  if (a === b) return a
+  const valid = [a, b].filter((t) => t + offset(t) === local)
+  // 跳时缺失的钟点向后平移一个时差。
+  if (!valid.length) return Math.max(a, b)
+  return edge === 'start' ? Math.min(...valid) : Math.max(...valid)
+}
+
+export type ReviewRange = { from: number; to: number }
+
+/** 使用实际经过的分钟数，避免秋季回拨把两个同名分钟的成交聚到一起。 */
+export function reviewSession(day: string, zone: string, session: SessionMinutes, range?: ReviewRange): SessionMinutes {
+  const periods: SessionMinutes = session.map(([a, b]) => [
+    Math.max(dayMinuteToTime(day, a, zone), range?.from ?? -Infinity) / 60000,
+    Math.min(dayMinuteToTime(day, b, zone, 'end'), range?.to ?? Infinity) / 60000,
+  ])
+  return periods.filter(([a, b]) => b > a)
+}
+
+/** 末秒的全部部分成交都要保留，反向拖选等价。 */
+export function brushSeconds(a: number, b: number): ReviewRange {
+  return { from: Math.floor(Math.min(a, b) / 1000) * 1000, to: Math.floor(Math.max(a, b) / 1000) * 1000 + 999 }
 }
 
 /** 当天的分钟 → 轴上的位置 0..1；时段外的钳到最近的边，空档里按比例落在压缩带内。 */
@@ -134,20 +160,22 @@ export function clusterMarkers(
   timeZone: string,
   session: SessionMinutes,
   max = MAX_MARKERS,
+  elapsed = false,
 ): Marker[] {
   // 与 modern-web-guidance js/copying-array-methods：toSorted 直接返回排好的新数组，不必先展开复制再原地排。
+  const position = (at: number) => (elapsed ? at / 60000 : minuteOfDay(at, timeZone))
   const sorted = events.toSorted((a, b) => a.at - b.at)
   for (let bucket = 1; ; bucket *= 2) {
     const buckets = new Map<number, TimelineEvent[]>()
     for (const event of sorted) {
-      const slot = Math.floor(minuteOfDay(event.at, timeZone) / bucket)
+      const slot = Math.floor(position(event.at) / bucket)
       const list = buckets.get(slot)
       if (list) list.push(event)
       else buckets.set(slot, [event])
     }
     if (buckets.size <= max || bucket > 1440) {
       return [...buckets.entries()].map(([slot, list]) => {
-        const minutes = list.map((e) => minuteOfDay(e.at, timeZone))
+        const minutes = list.map((e) => position(e.at))
         const mean = minutes.reduce((a, b) => a + b, 0) / minutes.length
         return {
           key: `${bucket}:${slot}`,

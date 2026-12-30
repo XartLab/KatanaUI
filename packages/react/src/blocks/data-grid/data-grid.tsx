@@ -39,6 +39,7 @@ import { barExtent, defaultAlign, exportTable, resolveCell, resolveHeat, sortCom
 import { HEAD_HEIGHTS, HEAD_SUB_EXTRA, ROW_HEIGHTS, type DataGridProps } from './data-grid-props.ts'
 import { CellBody, FLASH_TYPES, FlashCell, keepActionsInView } from './grid-cells.tsx'
 import { GridHead } from './grid-head.tsx'
+import { Checkbox } from '../../primitives/checkbox.tsx'
 import { GridSelectionBar } from './grid-selection-bar.tsx'
 import { GridSummaryRow, summaryCells } from './grid-summary-row.tsx'
 import { ToneText } from '../../quotes/tone-text.tsx'
@@ -137,6 +138,7 @@ export function DataGrid<Row extends object>({
   autoRowHeight,
   ruled = density === 'comfortable',
   selectable = true,
+  selectAllLabel,
   selectionActions,
   interactive = true,
   fit,
@@ -521,6 +523,16 @@ export function DataGrid<Row extends object>({
   const open = (row: Row) => onOpen?.(row)
   const ask = (target: Row[]) => host?.askAgent?.(askText?.(target) ?? null)
   const canAsk = askText !== undefined && host?.askAgent !== undefined
+  const dataKeys = selectAllLabel && sectionIds.size ? order.filter((id) => !isSection(id)) : order
+  function selectVisible() {
+    if (!dataKeys.length) return
+    setPicked(true)
+    setSelection({
+      selected: new Set(dataKeys),
+      anchor: dataKeys[0]!,
+      cursor: cursor && dataKeys.includes(cursor) ? cursor : dataKeys[0]!,
+    })
+  }
   const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
     if (!interactive || event.target !== event.currentTarget) return
     setSelectedByKey(true)
@@ -564,8 +576,7 @@ export function DataGrid<Row extends object>({
       order.length > 0
     ) {
       event.preventDefault()
-      setPicked(true)
-      setSelection({ selected: new Set(order), anchor: order[0]!, cursor: cursor ?? order[0]! })
+      selectVisible()
       return
     }
     // 其余的键是选行与导航：带 Alt、Ctrl、⌘ 的不是。
@@ -577,8 +588,16 @@ export function DataGrid<Row extends object>({
       event.preventDefault()
       const next = moveCursor(order, cursor, step)
       if (next === null) return
-      setPicked(false)
-      setSelection({ selected: new Set(selectable ? [next] : []), anchor: next, cursor: next })
+      const extend = selectable && event.shiftKey
+      setPicked(extend)
+      if (extend) {
+        const span = clickSelection(order, selection, next, { range: true, toggle: false })
+        setSelection(
+          sectionIds.size ? { ...span, selected: new Set([...span.selected].filter((id) => !isSection(id))) } : span,
+        )
+      } else {
+        setSelection({ selected: new Set(selectable ? [next] : []), anchor: next, cursor: next })
+      }
       virtualizer.scrollToIndex(itemIndexOf(next), { align: 'auto' })
       return
     }
@@ -731,6 +750,22 @@ export function DataGrid<Row extends object>({
     const bar = selectionBox.current
     if (bar && bar.contains(document.activeElement)) scroller.current?.parentElement?.focus({ preventScroll: true })
   }, [selecting])
+  const checkedCount = selectAllLabel ? dataKeys.reduce((n, id) => n + Number(selection.selected.has(id)), 0) : 0
+  const allBox =
+    selectAllLabel && interactive && selectable ? (
+      <Checkbox
+        className="k-grid-all"
+        aria-label={selectAllLabel}
+        indicator="check"
+        disabled={!dataKeys.length}
+        checked={checkedCount === 0 ? false : checkedCount === dataKeys.length ? true : 'indeterminate'}
+        onCheckedChange={(next) => {
+          if (next === true) selectVisible()
+          else clearSelection()
+          scroller.current?.parentElement?.focus({ preventScroll: true })
+        }}
+      />
+    ) : null
   const onSelectionKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key !== 'Escape') return
     event.preventDefault()
@@ -903,7 +938,16 @@ export function DataGrid<Row extends object>({
               stickClass={stickClass}
               stickStyle={stickStyle}
               resizing={resizing}
-              headExtra={headExtra}
+              headExtra={
+                allBox
+                  ? (id) => (
+                      <>
+                        {id === visibleColumns[0]?.id && !selecting ? allBox : null}
+                        {headExtra?.(id)}
+                      </>
+                    )
+                  : headExtra
+              }
               headEnd={toggling ? undefined : headTail}
               onLayoutChange={onLayoutChange}
               onResize={onResize}
@@ -1159,7 +1203,12 @@ export function DataGrid<Row extends object>({
             ref={selectionBox}
             open={selecting}
             countText={texts.selectedCount(heldSelection.size)}
-            actions={heldSelection.size > 0 ? selectionActions(heldSelection) : null}
+            actions={
+              <>
+                {selecting ? allBox : null}
+                {heldSelection.size > 0 ? selectionActions(heldSelection) : null}
+              </>
+            }
             clearLabel={texts.clearSelection}
             height={headHeight}
             width={scrollWidth}

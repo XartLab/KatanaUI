@@ -654,6 +654,11 @@
           "target": "~/src/katana/ui/theme/options-chain.css"
         },
         {
+          "path": "src/theme/options-surface.css",
+          "type": "registry:file",
+          "target": "~/src/katana/ui/theme/options-surface.css"
+        },
+        {
           "path": "src/theme/order-book.css",
           "type": "registry:file",
           "target": "~/src/katana/ui/theme/order-book.css"
@@ -1097,6 +1102,11 @@
           "path": "src/theme/whiteboard.css",
           "type": "registry:file",
           "target": "~/src/katana/ui/theme/whiteboard.css"
+        },
+        {
+          "path": "src/theme/workspace-library.css",
+          "type": "registry:file",
+          "target": "~/src/katana/ui/theme/workspace-library.css"
         },
         {
           "path": "src/theme/workspace-tabs.css",
@@ -5402,6 +5412,23 @@
           "path": "src/patterns/password-input.tsx",
           "type": "registry:component",
           "target": "~/src/katana/ui/patterns/password-input.tsx"
+        }
+      ]
+    },
+    {
+      "name": "period-picker",
+      "type": "registry:component",
+      "title": "Period Picker",
+      "description": "在报表工具条选择年度、单季或滚动十二个月及起止财期。切换频率时取该组完整区间，起止交叉时收为刚选的一期。",
+      "registryDependencies": [
+        "@katana/select",
+        "@katana/toggle-group"
+      ],
+      "files": [
+        {
+          "path": "src/patterns/period-picker.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/patterns/period-picker.tsx"
         }
       ]
     },
@@ -9930,6 +9957,19 @@
       ]
     },
     {
+      "name": "streamgraph",
+      "type": "registry:component",
+      "title": "Streamgraph",
+      "description": "参考 UIArc Streamgraph，居中堆叠各系列。切换图例时保留时间轴，按可见系列重新计算高度。",
+      "files": [
+        {
+          "path": "src/quant/streamgraph.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/quant/streamgraph.tsx"
+        }
+      ]
+    },
+    {
       "name": "theme-heat-matrix",
       "type": "registry:component",
       "title": "Theme Heat Matrix",
@@ -11805,6 +11845,52 @@
       ]
     },
     {
+      "name": "workspace-library",
+      "type": "registry:component",
+      "title": "Workspace Library",
+      "description": "在模板里搜工具名，按类别与收藏筛选，用分格坐标画缩略图。面板目录传 preview 后先选中预览，再确认添加。分类数按当前搜索结果算。",
+      "dependencies": [
+        "lucide-react@1.90.0"
+      ],
+      "registryDependencies": [
+        "@katana/button",
+        "@katana/component-catalog",
+        "@katana/input",
+        "@katana/select",
+        "@katana/toggle-group"
+      ],
+      "files": [
+        {
+          "path": "src/blocks/workspace-library/workspace-library-model.ts",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/blocks/workspace-library/workspace-library-model.ts"
+        },
+        {
+          "path": "src/blocks/workspace-library/workspace-library.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/blocks/workspace-library/workspace-library.tsx"
+        }
+      ]
+    },
+    {
+      "name": "notification-center",
+      "type": "registry:component",
+      "title": "Notification Center",
+      "description": "按宿主分组展示通知，筛选未读，展开详情，单条或批量标记已读。展开与已读互相独立。",
+      "registryDependencies": [
+        "@katana/button",
+        "@katana/collapsible",
+        "@katana/toggle-group"
+      ],
+      "files": [
+        {
+          "path": "src/blocks/notification-center/notification-center.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/blocks/notification-center/notification-center.tsx"
+        }
+      ]
+    },
+    {
       "name": "sentiment-cycle",
       "type": "registry:component",
       "title": "Sentiment Cycle",
@@ -12106,6 +12192,22 @@
           "path": "src/blocks/options-chain/options-model.ts",
           "type": "registry:component",
           "target": "~/src/katana/ui/blocks/options-chain/options-model.ts"
+        }
+      ]
+    },
+    {
+      "name": "options-surface",
+      "type": "registry:component",
+      "title": "Options Surface",
+      "description": "到期日按行、行权价按列。参考 Elia Kuratli 的期权矩阵，选中两腿时联动展示调用方给出的净成本、风险指标与到期损益。",
+      "registryDependencies": [
+        "@katana/toggle-group"
+      ],
+      "files": [
+        {
+          "path": "src/blocks/options-surface/options-surface.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/blocks/options-surface/options-surface.tsx"
         }
       ]
     },

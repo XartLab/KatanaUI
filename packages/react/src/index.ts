@@ -1180,3 +1180,9 @@ export {
   type TemplateLibraryLabels,
   type TemplateLibraryProps,
 } from './patterns/template-library.tsx'
+export {
+  PeriodPicker,
+  type PeriodPickerProps,
+  type FiscalFrequency,
+  type FiscalRange,
+} from './patterns/period-picker.tsx'

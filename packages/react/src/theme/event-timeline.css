@@ -162,6 +162,19 @@
   font: 600 9px var(--font-num);
   white-space: nowrap;
 }
+.k-tl-preview {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  translate: -50% 0;
+  z-index: 2;
+  pointer-events: none;
+  white-space: nowrap;
+  padding: 2px 6px;
+  border-radius: var(--radius-sm);
+  background: var(--k-surface-sunken-background);
+  box-shadow: var(--recess);
+}
 .k-tl-brush {
   position: absolute;
   top: 8px;
@@ -285,4 +298,29 @@
   padding: 16px 0;
   color: var(--k-content-secondary-foreground);
   text-align: center;
+}
+
+.k-tl [data-slot='review-controls'] {
+  font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+}
+.k-tl-view:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.k-tl-table tr[aria-current='true'] {
+  background: var(--k-heat-1);
+}
+.k-tl-table .k-tl-view {
+  height: auto;
+  max-width: 100%;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.k-tl .k-tl-body:has(.k-tl-table) {
+  overflow-x: auto;
+}
+.k-tl .k-tl-kinds {
+  flex-wrap: wrap;
 }

@@ -137,10 +137,11 @@ const blocks: GuidanceMap = {
       '报告类的原生表（SeriesExplorer 表格视图、HypothesisLedger 观察表、StrategyReport 指标表、图的表格视图）给 <table> 加 .k-table-comfortable，跟 comfortable 档同一套数（--k-table-*：行 40、表头 48、格内 12、首列左 20、正文 14px、表头 13px 次要色、行间 1px 横线）；字折行时行跟着长。',
       '整页表的数字用 sans 加 tabular-nums，不用 --font-num 的等宽字（TradingView 选股器同样做法，用户 2026-11-18 定）；报告类原生表随 #92 从 --font-num 换成 sans。',
       '排序箭头常驻占位：没排序的列 visibility: hidden，切换排序时列名不左右挪。',
+      '传 selectAllLabel 后首列表头显示勾选框。半选时再点可选全，选中栏里可直接取消全选。按当前排序与过滤后的行选择，跳过分组标题。',
       '批量操作（#355）：给 selectionActions(selected) 返回按钮；有意多选时（选了 2 行以上，或 Ctrl / ⌘ 点、Shift 连选、Ctrl+A；普通点一行与 ↑↓ 是导航，不出栏）表头原地换成选中栏「N 已选」+ 批量操作 + 清除，与表头同高、绝对定位叠在表头上，表体不下移、列宽不变；没有表头、selectable 或 interactive 为 false 时不出栏。',
       '选中栏的排布：计数在左（tabular-nums，至少留 6em 宽），批量操作与清除靠右；计数从 9 变 10 时按钮不动。批量操作用 Button size="sm" 加 h-5（20px），放得进 default 档 26px 的表头；删除类用 variant="danger"。',
       '选中栏与表头交叉淡入淡出：进场 --dur-hover / --ease-hover，栏从上方 2px 落到位（乘 --k-motion），退场 --dur-exit / --ease-exit；只动 opacity 与 translate，表体不动。',
-      'Ctrl / ⌘+A 全选（表获得焦点时；宿主的键位表占了这个键就归宿主）。',
+      'Shift 配合上下键、Home、End 可从锚点扩选或缩选。Ctrl / ⌘+A 全选（表获得焦点时；宿主的键位表占了这个键就归宿主）。',
     ],
     avoid: [
       '几行静态数据，用 interactive=false 的只读表或 strategy-report 里的表。',
@@ -504,7 +505,8 @@ const blocks: GuidanceMap = {
     aliases: ['Timeline', 'Activity log', 'Session timeline', 'Audit trail'],
     use: [
       '按交易时段排下委托、成交等事件，看先后与聚集。',
-      '想拖选一段，或切到表格逐条核对。',
+      '按住拖动时预览时间和条数，松开后提交选区。传 review 启用放大。拖选后计数、表格和上一条、下一条只看区间内的事件，末秒的成交全部保留。换日期、品种或实例时更新 scopeKey，还原时 onRangeChange 收到 null。',
+      '不传 review 时，拖选仍只回调 onBrush。',
       '新事件进来时对应标记（表格里是那一行）高亮 1.2 秒；「现在」线跟着传入的 now 走，调用方定时更新它。',
     ],
     avoid: ['要看行情或逐笔成交，用 data-grid。', '要读文字的消息流，用 news-feed。'],

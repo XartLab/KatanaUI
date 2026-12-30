@@ -429,6 +429,8 @@ function collectItems() {
       // 面板页签组与添加组件的目录（2026-11-19）。
       'panel-tabs',
       'component-catalog',
+      'workspace-library',
+      'notification-center',
       // #11 A 股面板：情绪周期、涨停原因分组、板块强度、龙虎榜净买，各一个子目录（组件与它的纯函数一起装）。
       'sentiment-cycle',
       'reason-group-list',
@@ -442,6 +444,7 @@ function collectItems() {
       // #245 交易数据看板：六张卡、画法与纯函数在一个子目录里。
       'derivatives',
       'options-chain',
+      'options-surface',
       // #104 盘口三件：订单簿、深度图、成交明细，各一个子目录（组件与它的纯函数一起装；深度图用订单簿的档位合并）。
       'order-book',
       'depth-chart',

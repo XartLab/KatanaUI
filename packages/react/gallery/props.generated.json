@@ -16794,6 +16794,12 @@
           "description": "When false, clicking a row neither selects nor opens it and there is no hover tint; only keyboard movement and expanding remain (for tables of mostly buttons)."
         },
         {
+          "name": "selectAllLabel",
+          "type": "string",
+          "required": false,
+          "description": "Accessible name for the optional select-all checkbox."
+        },
+        {
           "name": "selectionActions",
           "type": "(selected: ReadonlySet<string>) => ReactNode",
           "required": false,
@@ -17359,6 +17365,12 @@
           "type": "boolean",
           "required": false,
           "description": "When false, clicking a row neither selects nor opens it and there is no hover tint; only keyboard movement and expanding remain (for tables of mostly buttons)."
+        },
+        {
+          "name": "selectAllLabel",
+          "type": "string",
+          "required": false,
+          "description": "Accessible name for the optional select-all checkbox."
         },
         {
           "name": "selectionActions",
@@ -24052,6 +24064,12 @@
           "description": "拖选一段轴松手后给出起止时刻。"
         },
         {
+          "name": "review",
+          "type": "{ scopeKey: string reset: string previous: string next: string onRangeChange?: (range: ReviewRange | null) => void }",
+          "required": false,
+          "description": "Optional linked review."
+        },
+        {
           "name": "className",
           "type": "string",
           "required": false,
@@ -24212,6 +24230,12 @@
           "type": "(range: { from: number; to: number }) => void",
           "required": false,
           "description": "拖选一段轴松手后给出起止时刻。"
+        },
+        {
+          "name": "review",
+          "type": "{ scopeKey: string reset: string previous: string next: string onRangeChange?: (range: ReviewRange | null) => void }",
+          "required": false,
+          "description": "Optional linked review."
         },
         {
           "name": "className",
@@ -26662,6 +26686,35 @@
         },
         {
           "name": "value",
+          "type": "string",
+          "required": true,
+          "description": ""
+        }
+      ]
+    },
+    "FiscalFrequency": {
+      "kind": "type",
+      "source": "src/patterns/period-picker.tsx",
+      "props": []
+    },
+    "FiscalRange": {
+      "kind": "type",
+      "source": "src/patterns/period-picker.tsx",
+      "props": [
+        {
+          "name": "frequency",
+          "type": "FiscalFrequency",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "start",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "end",
           "type": "string",
           "required": true,
           "description": ""
@@ -32268,6 +32321,12 @@
           "description": "When false, clicking a row neither selects nor opens it and there is no hover tint; only keyboard movement and expanding remain (for tables of mostly buttons)."
         },
         {
+          "name": "selectAllLabel",
+          "type": "string",
+          "required": false,
+          "description": "Accessible name for the optional select-all checkbox."
+        },
+        {
           "name": "selectionActions",
           "type": "(selected: ReadonlySet<string>) => ReactNode",
           "required": false,
@@ -32645,6 +32704,12 @@
           "type": "boolean",
           "required": false,
           "description": "When false, clicking a row neither selects nor opens it and there is no hover tint; only keyboard movement and expanding remain (for tables of mostly buttons)."
+        },
+        {
+          "name": "selectAllLabel",
+          "type": "string",
+          "required": false,
+          "description": "Accessible name for the optional select-all checkbox."
         },
         {
           "name": "selectionActions",
@@ -45907,6 +45972,90 @@
         }
       ]
     },
+    "NotificationCenter": {
+      "kind": "component",
+      "source": "src/blocks/notification-center/notification-center.tsx",
+      "props": [
+        {
+          "name": "groups",
+          "type": "readonly { id: string; label: string; items: readonly NotificationItem[] }[]",
+          "required": true,
+          "description": "Ordered groups with stable, globally unique notification IDs."
+        },
+        {
+          "name": "labels",
+          "type": "Record<'filter' | 'all' | 'unread' | 'readAll' | 'markRead' | 'markUnread' | 'empty' | 'caughtUp', string>",
+          "required": true,
+          "description": "Localized filter labels, actions and empty states."
+        },
+        {
+          "name": "onReadChange",
+          "type": "(ids: readonly string[], read: boolean) => void",
+          "required": true,
+          "description": "Persist one or more explicit changes."
+        }
+      ]
+    },
+    "NotificationCenterProps": {
+      "kind": "type",
+      "source": "src/blocks/notification-center/notification-center.tsx",
+      "props": [
+        {
+          "name": "groups",
+          "type": "readonly { id: string; label: string; items: readonly NotificationItem[] }[]",
+          "required": true,
+          "description": "Ordered groups with stable, globally unique notification IDs."
+        },
+        {
+          "name": "labels",
+          "type": "Record<'filter' | 'all' | 'unread' | 'readAll' | 'markRead' | 'markUnread' | 'empty' | 'caughtUp', string>",
+          "required": true,
+          "description": "Localized filter labels, actions and empty states."
+        },
+        {
+          "name": "onReadChange",
+          "type": "(ids: readonly string[], read: boolean) => void",
+          "required": true,
+          "description": "Persist one or more explicit changes."
+        }
+      ]
+    },
+    "NotificationItem": {
+      "kind": "type",
+      "source": "src/blocks/notification-center/notification-center.tsx",
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "time",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "read",
+          "type": "boolean",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "detail",
+          "type": "ReactNode",
+          "required": true,
+          "description": ""
+        }
+      ]
+    },
     "NumberInput": {
       "kind": "component",
       "source": "src/patterns/number-input.tsx",
@@ -47291,6 +47440,102 @@
           "type": "string",
           "required": false,
           "description": "Extra class name on the root."
+        }
+      ]
+    },
+    "OptionsSurface": {
+      "kind": "component",
+      "source": "src/blocks/options-surface/options-surface.tsx",
+      "props": [
+        {
+          "name": "heading",
+          "type": "ReactNode",
+          "required": true,
+          "description": "Instrument and spot quote."
+        },
+        {
+          "name": "expiries",
+          "type": "readonly string[]",
+          "required": true,
+          "description": "Unique expiry labels in row order."
+        },
+        {
+          "name": "strikes",
+          "type": "readonly string[]",
+          "required": true,
+          "description": "Unique strike labels in column order."
+        },
+        {
+          "name": "modes",
+          "type": "readonly { label: string values: readonly (readonly (number | null)[])[] format: (value: number) => string }[]",
+          "required": true,
+          "description": "Named metrics with expiry-by-strike values and a formatter."
+        },
+        {
+          "name": "labels",
+          "type": "{ grid: string; mode: string; payoff: string; empty: string }",
+          "required": true,
+          "description": "Localized grid, mode, payoff and empty labels."
+        },
+        {
+          "name": "inspect",
+          "type": "(selection: SurfaceSelection) => { payoff: readonly number[]; summary: ReactNode }",
+          "required": true,
+          "description": "Returns one payoff per strike and a summary for the previewed legs."
+        },
+        {
+          "name": "onSelect",
+          "type": "(selection: SurfaceSelection) => void",
+          "required": false,
+          "description": "Confirms a valid selection on release, Enter or Space."
+        }
+      ]
+    },
+    "OptionsSurfaceProps": {
+      "kind": "type",
+      "source": "src/blocks/options-surface/options-surface.tsx",
+      "props": [
+        {
+          "name": "heading",
+          "type": "ReactNode",
+          "required": true,
+          "description": "Instrument and spot quote."
+        },
+        {
+          "name": "expiries",
+          "type": "readonly string[]",
+          "required": true,
+          "description": "Unique expiry labels in row order."
+        },
+        {
+          "name": "strikes",
+          "type": "readonly string[]",
+          "required": true,
+          "description": "Unique strike labels in column order."
+        },
+        {
+          "name": "modes",
+          "type": "readonly { label: string values: readonly (readonly (number | null)[])[] format: (value: number) => string }[]",
+          "required": true,
+          "description": "Named metrics with expiry-by-strike values and a formatter."
+        },
+        {
+          "name": "labels",
+          "type": "{ grid: string; mode: string; payoff: string; empty: string }",
+          "required": true,
+          "description": "Localized grid, mode, payoff and empty labels."
+        },
+        {
+          "name": "inspect",
+          "type": "(selection: SurfaceSelection) => { payoff: readonly number[]; summary: ReactNode }",
+          "required": true,
+          "description": "Returns one payoff per strike and a summary for the previewed legs."
+        },
+        {
+          "name": "onSelect",
+          "type": "(selection: SurfaceSelection) => void",
+          "required": false,
+          "description": "Confirms a valid selection on release, Enter or Space."
         }
       ]
     },
@@ -52002,6 +52247,66 @@
           "type": "number",
           "required": true,
           "description": "落在这格里的样本数。"
+        }
+      ]
+    },
+    "PeriodPicker": {
+      "kind": "component",
+      "source": "src/patterns/period-picker.tsx",
+      "props": [
+        {
+          "name": "periods",
+          "type": "Record<FiscalFrequency, readonly { id: string; label: string }[]>",
+          "required": true,
+          "description": "Available reporting periods by frequency, oldest first with unique nonempty IDs."
+        },
+        {
+          "name": "value",
+          "type": "FiscalRange",
+          "required": true,
+          "description": "Controlled inclusive range."
+        },
+        {
+          "name": "onValueChange",
+          "type": "(range: FiscalRange) => void",
+          "required": true,
+          "description": "Emits both endpoints together."
+        },
+        {
+          "name": "labels",
+          "type": "Record<FiscalFrequency | 'frequency' | 'start' | 'end' | 'empty', string>",
+          "required": true,
+          "description": "Localized frequency names, control labels and empty message."
+        }
+      ]
+    },
+    "PeriodPickerProps": {
+      "kind": "type",
+      "source": "src/patterns/period-picker.tsx",
+      "props": [
+        {
+          "name": "periods",
+          "type": "Record<FiscalFrequency, readonly { id: string; label: string }[]>",
+          "required": true,
+          "description": "Available reporting periods by frequency, oldest first with unique nonempty IDs."
+        },
+        {
+          "name": "value",
+          "type": "FiscalRange",
+          "required": true,
+          "description": "Controlled inclusive range."
+        },
+        {
+          "name": "onValueChange",
+          "type": "(range: FiscalRange) => void",
+          "required": true,
+          "description": "Emits both endpoints together."
+        },
+        {
+          "name": "labels",
+          "type": "Record<FiscalFrequency | 'frequency' | 'start' | 'end' | 'empty', string>",
+          "required": true,
+          "description": "Localized frequency names, control labels and empty message."
         }
       ]
     },
@@ -72368,6 +72673,92 @@
         }
       ]
     },
+    "Streamgraph": {
+      "kind": "component",
+      "source": "src/quant/streamgraph.tsx",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Accessible chart title."
+        },
+        {
+          "name": "ticks",
+          "type": "readonly string[]",
+          "required": true,
+          "description": "Shared time labels, at least two."
+        },
+        {
+          "name": "series",
+          "type": "readonly { name: string; values: readonly number[]; color?: string }[]",
+          "required": true,
+          "description": "Uniquely named layers with one nonnegative amount per tick."
+        },
+        {
+          "name": "offset",
+          "type": "'center' | 'zero'",
+          "required": false,
+          "default": "'center'",
+          "description": "Center the stream or stack from zero."
+        },
+        {
+          "name": "format",
+          "type": "(value: number) => string",
+          "required": false,
+          "default": "String",
+          "description": "Format a single layer value."
+        },
+        {
+          "name": "empty",
+          "type": "string",
+          "required": true,
+          "description": "Message for missing series or an incomplete time axis."
+        }
+      ]
+    },
+    "StreamgraphProps": {
+      "kind": "type",
+      "source": "src/quant/streamgraph.tsx",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Accessible chart title."
+        },
+        {
+          "name": "ticks",
+          "type": "readonly string[]",
+          "required": true,
+          "description": "Shared time labels, at least two."
+        },
+        {
+          "name": "series",
+          "type": "readonly { name: string; values: readonly number[]; color?: string }[]",
+          "required": true,
+          "description": "Uniquely named layers with one nonnegative amount per tick."
+        },
+        {
+          "name": "offset",
+          "type": "'center' | 'zero'",
+          "required": false,
+          "description": "Center the stream or stack from zero."
+        },
+        {
+          "name": "format",
+          "type": "(value: number) => string",
+          "required": false,
+          "description": "Format a single layer value."
+        },
+        {
+          "name": "empty",
+          "type": "string",
+          "required": true,
+          "description": "Message for missing series or an incomplete time axis."
+        }
+      ]
+    },
     "SummaryAggregate": {
       "kind": "type",
       "source": "src/blocks/data-grid/grid-summary-row.tsx",
@@ -72524,6 +72915,30 @@
           "type": "Readonly<Record<string, number | null>>",
           "required": true,
           "description": "各项指标；没跑出结果或不适用是 null。键是指标 key。"
+        }
+      ]
+    },
+    "SurfaceSelection": {
+      "kind": "type",
+      "source": "src/blocks/options-surface/options-surface.tsx",
+      "props": [
+        {
+          "name": "row",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "start",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "end",
+          "type": "number",
+          "required": true,
+          "description": ""
         }
       ]
     },
@@ -85999,6 +86414,233 @@
           "description": "Overrides the delay between one word and the next, in milliseconds."
         }
       ]
+    },
+    "WorkspaceEntry": {
+      "kind": "type",
+      "source": "src/blocks/workspace-library/workspace-library-model.ts",
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "category",
+          "type": "string",
+          "required": true,
+          "description": "Id of one of the categories."
+        },
+        {
+          "name": "kind",
+          "type": "CatalogKind",
+          "required": false,
+          "description": "Which stock thumbnail to draw when no thumbnail node is given."
+        },
+        {
+          "name": "keywords",
+          "type": "readonly string[]",
+          "required": false,
+          "description": "Extra words the search matches (aliases, English names)."
+        },
+        {
+          "name": "inUse",
+          "type": "boolean",
+          "required": false,
+          "description": "Already placed in the workspace: drawn with a tick."
+        },
+        {
+          "name": "unavailable",
+          "type": "string",
+          "required": false,
+          "description": "Why it cannot be added here (no data for this market, say); drawn greyed with this as its hint."
+        },
+        {
+          "name": "recommended",
+          "type": "boolean",
+          "required": false,
+          "description": "Fits what the user is looking at now; listed first under the recommended heading."
+        },
+        {
+          "name": "pairsWith",
+          "type": "readonly string[]",
+          "required": false,
+          "description": "Kinds of component this one goes well beside (an order book beside a chart); recommended when the context is one of them."
+        },
+        {
+          "name": "code",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "market",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "tools",
+          "type": "readonly string[]",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "cells",
+          "type": "readonly { x: number; y: number; width: number; height: number; label: string }[]",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "favorite",
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "lastUsed",
+          "type": "number",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "updated",
+          "type": "number",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "created",
+          "type": "number",
+          "required": false,
+          "description": ""
+        }
+      ]
+    },
+    "WorkspaceLibrary": {
+      "kind": "component",
+      "source": "src/blocks/workspace-library/workspace-library.tsx",
+      "props": [
+        {
+          "name": "items",
+          "type": "readonly WorkspaceEntry[]",
+          "required": true,
+          "description": "Templates or panels in recommended order, keyed by stable IDs."
+        },
+        {
+          "name": "categories",
+          "type": "readonly CatalogCategory[]",
+          "required": true,
+          "description": "Filter labels in display order."
+        },
+        {
+          "name": "labels",
+          "type": "Labels",
+          "required": true,
+          "description": "All visible labels and accessible control names."
+        },
+        {
+          "name": "onApply",
+          "type": "(item: WorkspaceEntry) => void",
+          "required": true,
+          "description": "Called only on explicit activation."
+        },
+        {
+          "name": "onFavorite",
+          "type": "(id: string, favorite: boolean) => void",
+          "required": false,
+          "description": "Toggle a saved template in the host store."
+        },
+        {
+          "name": "preview",
+          "type": "(item: WorkspaceEntry) => ReactNode",
+          "required": false,
+          "description": "Render the selected panel before adding it."
+        },
+        {
+          "name": "formatTime",
+          "type": "(time: number) => string",
+          "required": false,
+          "description": "Format the host timestamp for list rows."
+        },
+        {
+          "name": "onDismiss",
+          "type": "() => void",
+          "required": false,
+          "description": "Close the containing dialog on Escape."
+        }
+      ]
+    },
+    "WorkspaceLibraryProps": {
+      "kind": "type",
+      "source": "src/blocks/workspace-library/workspace-library.tsx",
+      "props": [
+        {
+          "name": "items",
+          "type": "readonly WorkspaceEntry[]",
+          "required": true,
+          "description": "Templates or panels in recommended order, keyed by stable IDs."
+        },
+        {
+          "name": "categories",
+          "type": "readonly CatalogCategory[]",
+          "required": true,
+          "description": "Filter labels in display order."
+        },
+        {
+          "name": "labels",
+          "type": "Labels",
+          "required": true,
+          "description": "All visible labels and accessible control names."
+        },
+        {
+          "name": "onApply",
+          "type": "(item: WorkspaceEntry) => void",
+          "required": true,
+          "description": "Called only on explicit activation."
+        },
+        {
+          "name": "onFavorite",
+          "type": "(id: string, favorite: boolean) => void",
+          "required": false,
+          "description": "Toggle a saved template in the host store."
+        },
+        {
+          "name": "preview",
+          "type": "(item: WorkspaceEntry) => ReactNode",
+          "required": false,
+          "description": "Render the selected panel before adding it."
+        },
+        {
+          "name": "formatTime",
+          "type": "(time: number) => string",
+          "required": false,
+          "description": "Format the host timestamp for list rows."
+        },
+        {
+          "name": "onDismiss",
+          "type": "() => void",
+          "required": false,
+          "description": "Close the containing dialog on Escape."
+        }
+      ]
+    },
+    "WorkspaceOrder": {
+      "kind": "type",
+      "source": "src/blocks/workspace-library/workspace-library-model.ts",
+      "props": []
     },
     "WorkspaceTab": {
       "kind": "type",

@@ -4,6 +4,8 @@
    放不下上下叠；lines 给的两行总是上下叠。
    颜色只用语义色调映到 token：涨 --pnl-up、跌 --pnl-down、弱 --ink-400、强调 --ink-100（Graphite 的中性亮，不用橙）。 */
 .k-dist {
+  width: 100%;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -166,4 +168,27 @@
 .k-dist-empty {
   margin: 0;
   color: var(--ink-300);
+}
+
+/* 窄档共用柱区内一行读数，不让首尾两档的文字探出图外。 */
+.k-dist-col[tabindex]:is(:hover, :focus-visible) {
+  outline: 1px solid var(--k-content-primary-foreground);
+  outline-offset: -1px;
+}
+.k-dist-col:is(:hover, :focus-visible) .k-dist-sr {
+  inset: 0 0 auto;
+  width: auto;
+  height: auto;
+  clip-path: none;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: center;
+  background: var(--k-surface-overlay-background);
+  color: var(--k-content-primary-foreground);
+}
+.k-dist-plot:has(.k-dist-col:hover) .k-dist-col:not(:hover) .k-dist-sr {
+  clip-path: inset(50%);
 }

@@ -302,6 +302,8 @@ export type DataGridProps<Row extends object> = {
    * false：点行不选、不打开，没有悬停底色，只留键盘移动与展开（行里主要是按钮的表）。默认 true。
    */
   selectable?: boolean
+  /** Accessible name for the optional select-all checkbox. Selects visible data rows, excluding section headings. */
+  selectAllLabel?: string
   /**
    * Bulk actions for the selected rows (#355): when given and the user makes a deliberate multi-selection (2+ rows, or Ctrl/⌘-click, Shift-range, Ctrl+A; a plain click or ↑↓ is navigation and does not show it), a selection bar ("N selected", these actions, Clear) cross-fades in over the header, same height, without moving the body. Receives the selected row ids (the same ids rowId returns). Needs a header and selectable rows.
    * 选中行的批量操作（#355）：给了它、且用户有意多选时（选 2 行以上，或 Ctrl / ⌘ 点、Shift 连选、Ctrl+A；普通点一行与 ↑↓ 是导航，不出栏），表头原地换成选中栏（「N 已选」+ 这里返回的操作 + 清除），与表头同高、叠放交叉淡入，表体不下移、列宽不变。

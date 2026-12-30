@@ -53,7 +53,7 @@ export function DataGridSelectionDemo() {
   return (
     <>
       <p className="gal-note">
-        多选与批量操作（#355，示例数据）：点一行选中，Shift / Ctrl 点选多行，表获得焦点时 Ctrl+A 全选；表头原地换成「N
+        多选与批量操作（#355，示例数据）：点一行选中，Shift / Ctrl 点选多行，表头勾选或 Ctrl+A 全选；表头原地换成「N
         已选」、红色的撤单与清除，表体不下移。Esc 清空选择、选中栏退回表头。撤掉的行从表里删掉，删光了点「复原」。
       </p>
       <div data-testid="grid-selection" style={{ display: 'flex', height: 260, width: '100%', maxWidth: 460 }}>
@@ -64,6 +64,7 @@ export function DataGridSelectionDemo() {
             rows={rows}
             rowId={(row) => row.id}
             label="委托"
+            selectAllLabel="全选当前委托"
             selectionActions={(selected) => (
               <Button
                 variant="danger"

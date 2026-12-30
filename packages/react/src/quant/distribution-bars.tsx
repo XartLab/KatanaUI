@@ -318,7 +318,8 @@ function useTextWidths(ref: RefObject<HTMLElement | null>, key: string): Record<
     const read = () => {
       const next: Record<string, number> = {}
       for (const child of node.children)
-        next[(child as HTMLElement).dataset.text ?? ''] = child.getBoundingClientRect().width
+        next[(child as HTMLElement).dataset.text ?? ''] =
+          Number.parseFloat(getComputedStyle(child).width) || (child as HTMLElement).offsetWidth
       setWidths((previous) => {
         const keys = Object.keys(next)
         const same = keys.length === Object.keys(previous).length && keys.every((text) => previous[text] === next[text])
@@ -366,6 +367,7 @@ export function DistributionBars({
   const textWidths = useTextWidths(probeRef, distinctTexts.join('\u0000'))
   const widths = countTexts.map((text) => textWidths[text] ?? 0)
   const labelWidth = widths.length === 0 ? 0 : Math.max(...widths)
+  const [focusBin, setFocusBin] = useState(0)
   const [countLayout, setCountLayout] = useState<DistributionCountLayout>('row')
   useIsomorphicLayoutEffect(() => {
     setCountLayout((previous) => nextDistributionCountLayout(previous, plotSize.width, bins.length, labelWidth))
@@ -445,7 +447,7 @@ export function DistributionBars({
           bins.map((bin, index) => {
             const slot = slots[index]
             // title 摆法：悬停与读屏都写「档名 家数」；另外两种家数就在柱顶，悬停照旧只写档名。
-            const spoken = parts.axes && layout === 'title' ? binCountTitle(bin, formatCount) : undefined
+            const spoken = !showCounts ? binCountTitle(bin, formatCount) : undefined
             return (
               <div
                 key={bin.key}
@@ -453,7 +455,23 @@ export function DistributionBars({
                 data-slot="distribution-bin"
                 data-key={bin.key}
                 data-tone={bin.tone}
-                title={spoken ?? binTitle(bin)}
+                title={spoken ? undefined : binTitle(bin)}
+                role={spoken ? 'group' : undefined}
+                aria-label={spoken}
+                tabIndex={spoken ? (index === Math.min(focusBin, last) ? 0 : -1) : undefined}
+                onFocus={spoken ? () => setFocusBin(index) : undefined}
+                onKeyDown={
+                  spoken
+                    ? (e) => {
+                        const next = (
+                          { Home: 0, End: last, ArrowLeft: index - 1, ArrowRight: index + 1 } as Record<string, number>
+                        )[e.key]
+                        if (next === undefined) return
+                        e.preventDefault()
+                        plotRef.current?.querySelectorAll<HTMLElement>('[data-slot=distribution-bin]')[next]?.focus()
+                      }
+                    : undefined
+                }
                 style={{
                   ...fillVar(fills[index]!),
                   ...(slot ? ({ '--lift': Math.round(slot.lift * 10000) / 10000 } as CSSProperties) : {}),
@@ -464,7 +482,11 @@ export function DistributionBars({
                 {showCounts && (
                   <span className="k-dist-count">{bin.count === null ? '—' : formatCount(bin.count)}</span>
                 )}
-                {spoken !== undefined && <span className="k-dist-sr">{spoken}</span>}
+                {spoken !== undefined && (
+                  <span className="k-dist-sr" aria-hidden="true">
+                    {spoken}
+                  </span>
+                )}
                 <i className="k-dist-fill" />
               </div>
             )

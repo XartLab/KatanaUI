@@ -1410,6 +1410,313 @@ export declare const KatanaDecimalFieldApi: {
   }>;
 };
 export declare const KatanaDecimalField: import("@a2ui/react").ReactComponentImplementation<z.ZodTypeAny>;
+export declare const KatanaPeriodPickerApi: {
+  name: string;
+  schema: z.ZodObject<{
+    periods: z.ZodObject<{
+      fy: z.ZodArray<z.ZodObject<{
+        id: z.ZodString;
+        label: z.ZodString;
+      }, "strict", z.ZodTypeAny, {
+        id: string;
+        label: string;
+      }, {
+        id: string;
+        label: string;
+      }>, "many">;
+      q: z.ZodArray<z.ZodObject<{
+        id: z.ZodString;
+        label: z.ZodString;
+      }, "strict", z.ZodTypeAny, {
+        id: string;
+        label: string;
+      }, {
+        id: string;
+        label: string;
+      }>, "many">;
+      ttm: z.ZodArray<z.ZodObject<{
+        id: z.ZodString;
+        label: z.ZodString;
+      }, "strict", z.ZodTypeAny, {
+        id: string;
+        label: string;
+      }, {
+        id: string;
+        label: string;
+      }>, "many">;
+    }, "strict", z.ZodTypeAny, {
+      fy: {
+        id: string;
+        label: string;
+      }[];
+      q: {
+        id: string;
+        label: string;
+      }[];
+      ttm: {
+        id: string;
+        label: string;
+      }[];
+    }, {
+      fy: {
+        id: string;
+        label: string;
+      }[];
+      q: {
+        id: string;
+        label: string;
+      }[];
+      ttm: {
+        id: string;
+        label: string;
+      }[];
+    }>;
+    frequency: z.ZodUnion<[z.ZodString, z.ZodEffects<z.ZodObject<{
+      '@path': z.ZodOptional<z.ZodString>;
+      path: z.ZodOptional<z.ZodString>;
+    }, "strip", z.ZodTypeAny, {
+      path?: string | undefined;
+      '@path'?: string | undefined;
+    }, {
+      path?: string | undefined;
+      '@path'?: string | undefined;
+    }>, {
+      path?: string | undefined;
+      '@path'?: string | undefined;
+    }, {
+      path?: string | undefined;
+      '@path'?: string | undefined;
+    }>, z.ZodIntersection<z.ZodRecord<z.ZodString, z.ZodAny>, z.ZodIntersection<z.ZodEffects<z.ZodObject<{
+      '@call': z.ZodOptional<z.ZodString>;
+      call: z.ZodOptional<z.ZodString>;
+      catalogId: z.ZodOptional<z.ZodString>;
+    }, "strip", z.ZodTypeAny, {
+      call?: string | undefined;
+      '@call'?: string | undefined;
+      catalogId?: string | undefined;
+    }, {
+      call?: string | undefined;
+      '@call'?: string | undefined;
+      catalogId?: string | undefined;
+    }>, {
+      call?: string | undefined;
+      '@call'?: string | undefined;
+      catalogId?: string | undefined;
+    }, {
+      call?: string | undefined;
+      '@call'?: string | undefined;
+      catalogId?: string | undefined;
+    }>, z.ZodAny>>]>;
+    start: z.ZodUnion<[z.ZodString, z.ZodEffects<z.ZodObject<{
+      '@path': z.ZodOptional<z.ZodString>;
+      path: z.ZodOptional<z.ZodString>;
+    }, "strip", z.ZodTypeAny, {
+      path?: string | undefined;
+      '@path'?: string | undefined;
+    }, {
+      path?: string | undefined;
+      '@path'?: string | undefined;
+    }>, {
+      path?: string | undefined;
+      '@path'?: string | undefined;
+    }, {
+      path?: string | undefined;
+      '@path'?: string | undefined;
+    }>, z.ZodIntersection<z.ZodRecord<z.ZodString, z.ZodAny>, z.ZodIntersection<z.ZodEffects<z.ZodObject<{
+      '@call': z.ZodOptional<z.ZodString>;
+      call: z.ZodOptional<z.ZodString>;
+      catalogId: z.ZodOptional<z.ZodString>;
+    }, "strip", z.ZodTypeAny, {
+      call?: string | undefined;
+      '@call'?: string | undefined;
+      catalogId?: string | undefined;
+    }, {
+      call?: string | undefined;
+      '@call'?: string | undefined;
+      catalogId?: string | undefined;
+    }>, {
+      call?: string | undefined;
+      '@call'?: string | undefined;
+      catalogId?: string | undefined;
+    }, {
+      call?: string | undefined;
+      '@call'?: string | undefined;
+      catalogId?: string | undefined;
+    }>, z.ZodAny>>]>;
+    end: z.ZodUnion<[z.ZodString, z.ZodEffects<z.ZodObject<{
+      '@path': z.ZodOptional<z.ZodString>;
+      path: z.ZodOptional<z.ZodString>;
+    }, "strip", z.ZodTypeAny, {
+      path?: string | undefined;
+      '@path'?: string | undefined;
+    }, {
+      path?: string | undefined;
+      '@path'?: string | undefined;
+    }>, {
+      path?: string | undefined;
+      '@path'?: string | undefined;
+    }, {
+      path?: string | undefined;
+      '@path'?: string | undefined;
+    }>, z.ZodIntersection<z.ZodRecord<z.ZodString, z.ZodAny>, z.ZodIntersection<z.ZodEffects<z.ZodObject<{
+      '@call': z.ZodOptional<z.ZodString>;
+      call: z.ZodOptional<z.ZodString>;
+      catalogId: z.ZodOptional<z.ZodString>;
+    }, "strip", z.ZodTypeAny, {
+      call?: string | undefined;
+      '@call'?: string | undefined;
+      catalogId?: string | undefined;
+    }, {
+      call?: string | undefined;
+      '@call'?: string | undefined;
+      catalogId?: string | undefined;
+    }>, {
+      call?: string | undefined;
+      '@call'?: string | undefined;
+      catalogId?: string | undefined;
+    }, {
+      call?: string | undefined;
+      '@call'?: string | undefined;
+      catalogId?: string | undefined;
+    }>, z.ZodAny>>]>;
+    labels: z.ZodObject<{
+      frequency: z.ZodString;
+      start: z.ZodString;
+      end: z.ZodString;
+      empty: z.ZodString;
+      fy: z.ZodString;
+      q: z.ZodString;
+      ttm: z.ZodString;
+    }, "strict", z.ZodTypeAny, {
+      frequency: string;
+      start: string;
+      end: string;
+      empty: string;
+      fy: string;
+      q: string;
+      ttm: string;
+    }, {
+      frequency: string;
+      start: string;
+      end: string;
+      empty: string;
+      fy: string;
+      q: string;
+      ttm: string;
+    }>;
+    '@checks': z.ZodOptional<z.ZodArray<z.ZodObject<{
+      condition: z.ZodUnion<[z.ZodEffects<z.ZodObject<{
+        '@path': z.ZodOptional<z.ZodString>;
+        path: z.ZodOptional<z.ZodString>;
+      }, "strip", z.ZodTypeAny, {
+        path?: string | undefined;
+        '@path'?: string | undefined;
+      }, {
+        path?: string | undefined;
+        '@path'?: string | undefined;
+      }>, {
+        path?: string | undefined;
+        '@path'?: string | undefined;
+      }, {
+        path?: string | undefined;
+        '@path'?: string | undefined;
+      }>, z.ZodIntersection<z.ZodRecord<z.ZodString, z.ZodAny>, z.ZodIntersection<z.ZodEffects<z.ZodObject<{
+        '@call': z.ZodOptional<z.ZodString>;
+        call: z.ZodOptional<z.ZodString>;
+        catalogId: z.ZodOptional<z.ZodString>;
+      }, "strip", z.ZodTypeAny, {
+        call?: string | undefined;
+        '@call'?: string | undefined;
+        catalogId?: string | undefined;
+      }, {
+        call?: string | undefined;
+        '@call'?: string | undefined;
+        catalogId?: string | undefined;
+      }>, {
+        call?: string | undefined;
+        '@call'?: string | undefined;
+        catalogId?: string | undefined;
+      }, {
+        call?: string | undefined;
+        '@call'?: string | undefined;
+        catalogId?: string | undefined;
+      }>, z.ZodAny>>]>;
+      message: z.ZodOptional<z.ZodString>;
+    }, "strict", z.ZodTypeAny, {
+      message?: string | undefined;
+      condition?: any;
+    }, {
+      message?: string | undefined;
+      condition?: any;
+    }>, "many">>;
+    weight: z.ZodOptional<z.ZodNumber>;
+  }, "strict", z.ZodTypeAny, {
+    periods: {
+      fy: {
+        id: string;
+        label: string;
+      }[];
+      q: {
+        id: string;
+        label: string;
+      }[];
+      ttm: {
+        id: string;
+        label: string;
+      }[];
+    };
+    frequency?: any;
+    start?: any;
+    end?: any;
+    labels: {
+      frequency: string;
+      start: string;
+      end: string;
+      empty: string;
+      fy: string;
+      q: string;
+      ttm: string;
+    };
+    '@checks'?: {
+      message?: string | undefined;
+      condition?: any;
+    }[] | undefined;
+    weight?: number | undefined;
+  }, {
+    periods: {
+      fy: {
+        id: string;
+        label: string;
+      }[];
+      q: {
+        id: string;
+        label: string;
+      }[];
+      ttm: {
+        id: string;
+        label: string;
+      }[];
+    };
+    frequency?: any;
+    start?: any;
+    end?: any;
+    labels: {
+      frequency: string;
+      start: string;
+      end: string;
+      empty: string;
+      fy: string;
+      q: string;
+      ttm: string;
+    };
+    '@checks'?: {
+      message?: string | undefined;
+      condition?: any;
+    }[] | undefined;
+    weight?: number | undefined;
+  }>;
+};
+export declare const KatanaPeriodPicker: import("@a2ui/react").ReactComponentImplementation<z.ZodTypeAny>;
 export declare const KatanaDateRangePickerApi: {
   name: string;
   schema: z.ZodObject<{

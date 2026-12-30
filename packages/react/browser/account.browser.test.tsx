@@ -5,6 +5,11 @@ import { page } from 'vite-plus/test/browser'
 import { AccountEquityUsage } from '../gallery/usage/AccountEquityUsage.tsx'
 import { FUNDING_HISTORY, FUNDING_LABELS } from '../gallery/usage/FundingRateUsage.tsx'
 import { FundingRate } from '../src/blocks'
+import { NotificationCenterUsage } from '../gallery/usage/NotificationCenterUsage.tsx'
+import { WorkspaceLibraryUsage } from '../gallery/usage/WorkspaceLibraryUsage.tsx'
+import { PeriodPickerUsage } from '../gallery/usage/PeriodPickerUsage.tsx'
+import { OptionsSurfaceUsage } from '../gallery/usage/OptionsSurfaceUsage.tsx'
+import { StreamgraphUsage } from '../gallery/usage/StreamgraphUsage.tsx'
 import { OptionsChainUsage } from '../gallery/usage/OptionsChainUsage.tsx'
 import { OrdersTableUsage } from '../gallery/usage/OrdersTableUsage.tsx'
 import { PositionsTableUsage } from '../gallery/usage/PositionsTableUsage.tsx'
@@ -32,6 +37,11 @@ const items: Record<string, React.ReactNode> = {
     </div>
   ),
   'options-chain': <OptionsChainUsage />,
+  'notification-center': <NotificationCenterUsage />,
+  'workspace-library': <WorkspaceLibraryUsage />,
+  'period-picker': <PeriodPickerUsage />,
+  'options-surface': <OptionsSurfaceUsage />,
+  streamgraph: <StreamgraphUsage />,
 }
 
 for (const theme of ['graphite', 'console'] as const) {

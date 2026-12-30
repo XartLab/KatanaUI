@@ -84,7 +84,7 @@
   background: var(--k-separable-tertiary-borderColor);
   content: '';
 }
-.k-grid-col button,
+.k-grid-col button:where(:not(.k-grid-all)),
 .k-grid-head-text {
   display: flex;
   flex: 1;
@@ -102,15 +102,15 @@
   white-space: nowrap;
   cursor: pointer;
 }
-.k-grid-col.is-end button,
+.k-grid-col.is-end button:where(:not(.k-grid-all)),
 .k-grid-col.is-end .k-grid-head-text {
   justify-content: flex-end;
 }
-.k-grid-col button:hover,
-.k-grid-col button.is-sorted {
+.k-grid-col button:where(:not(.k-grid-all)):hover,
+.k-grid-col button:where(:not(.k-grid-all)).is-sorted {
   color: var(--k-content-primary-foreground);
 }
-.k-grid-col button.is-sorted {
+.k-grid-col button:where(:not(.k-grid-all)).is-sorted {
   /* 排序列亮一档（主前景色）并加到 500，照 TradingView 选股器（#90，原来 600）。 */
   font-weight: 500;
 }
@@ -438,7 +438,7 @@
   --k-grid-head-line: 14px;
   --k-grid-head-block: 26px;
 }
-.k-grid-head.has-sub .k-grid-col button,
+.k-grid-head.has-sub .k-grid-col button:where(:not(.k-grid-all)),
 .k-grid-head.has-sub .k-grid-head-text {
   align-items: flex-start;
   padding-top: calc((var(--k-grid-head-h) - var(--k-grid-head-block)) / 2);
@@ -698,13 +698,13 @@
 .k-grid[data-density='comfortable'] .k-grid-row {
   scroll-margin-top: 49px;
 }
-.k-grid[data-density='comfortable'] .k-grid-col button,
+.k-grid[data-density='comfortable'] .k-grid-col button:where(:not(.k-grid-all)),
 .k-grid[data-density='comfortable'] .k-grid-head-text {
   padding: 0 var(--k-table-cell-x);
   font-weight: var(--k-table-weight);
   font-size: var(--k-table-head-size);
 }
-.k-grid[data-density='comfortable'] .k-grid-col button.is-sorted {
+.k-grid[data-density='comfortable'] .k-grid-col button:where(:not(.k-grid-all)).is-sorted {
   font-weight: calc(500 + var(--k-weight-adjust, 0));
 }
 .k-grid[data-density='comfortable'] .k-grid-row > .k-grid-cell:first-child,
@@ -875,4 +875,11 @@
   min-height: 0;
   overflow: auto;
   padding: var(--space-2) 0;
+}
+
+.k-grid-all {
+  margin-inline: var(--space-2);
+}
+.k-grid-col > .k-grid-all {
+  order: -1;
 }

@@ -786,3 +786,13 @@ export {
   type AgentTone,
   type AgentTrigger,
 } from './agent-drawer/agent-drawer-model.ts'
+export { OptionsSurface, type OptionsSurfaceProps, type SurfaceSelection } from './options-surface/options-surface.tsx'
+
+export { WorkspaceLibrary, type WorkspaceLibraryProps } from './workspace-library/workspace-library.tsx'
+export type { WorkspaceEntry, WorkspaceOrder } from './workspace-library/workspace-library-model.ts'
+
+export {
+  NotificationCenter,
+  type NotificationItem,
+  type NotificationCenterProps,
+} from './notification-center/notification-center.tsx'

@@ -27,6 +27,7 @@ export function DataGridUsage() {
       rows={ROWS}
       rowId={(row) => row.id}
       label="Positions"
+      selectAllLabel="Select all positions"
       sort={sort}
       onSortChange={setSort}
       // 选中 1 行以上时表头原地换成「N selected」+ 批量操作 + Clear
