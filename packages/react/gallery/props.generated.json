@@ -72915,38 +72915,17 @@
           "description": "Character → CSS colour or custom property name."
         },
         {
-          "name": "angle",
-          "type": "number",
+          "name": "pose",
+          "type": "{ angle?: number; scale?: number; explode?: number; explodeGap?: number }",
           "required": false,
-          "default": "0",
-          "description": "Facing in radians (0 points right)."
+          "description": "The pose: `angle` facing in radians (0 points right), `scale` CSS px per pixel, `explode` 0 stacked to 1 fully pulled apart, `explodeGap` extra px between layers when fully exploded (defaults to 4 × scale)."
         },
         {
-          "name": "scale",
-          "type": "number",
+          "name": "variant",
+          "type": "'shadow' | 'flat'",
           "required": false,
-          "default": "4",
-          "description": "CSS px per pixel."
-        },
-        {
-          "name": "explode",
-          "type": "number",
-          "required": false,
-          "default": "0",
-          "description": "0 stacked, 1 fully pulled apart."
-        },
-        {
-          "name": "explodeGap",
-          "type": "number",
-          "required": false,
-          "description": "Extra px between layers when fully exploded; defaults to 4 × scale."
-        },
-        {
-          "name": "shadow",
-          "type": "boolean",
-          "required": false,
-          "default": "true",
-          "description": "Draw a soft silhouette shadow under the stack."
+          "default": "'shadow'",
+          "description": "`shadow` (default) draws a soft silhouette shadow under the stack; `flat` does not."
         },
         {
           "name": "className",
@@ -72985,34 +72964,16 @@
           "description": "Character → CSS colour or custom property name."
         },
         {
-          "name": "angle",
-          "type": "number",
+          "name": "pose",
+          "type": "{ angle?: number; scale?: number; explode?: number; explodeGap?: number }",
           "required": false,
-          "description": "Facing in radians (0 points right)."
+          "description": "The pose: `angle` facing in radians (0 points right), `scale` CSS px per pixel, `explode` 0 stacked to 1 fully pulled apart, `explodeGap` extra px between layers when fully exploded (defaults to 4 × scale)."
         },
         {
-          "name": "scale",
-          "type": "number",
+          "name": "variant",
+          "type": "'shadow' | 'flat'",
           "required": false,
-          "description": "CSS px per pixel."
-        },
-        {
-          "name": "explode",
-          "type": "number",
-          "required": false,
-          "description": "0 stacked, 1 fully pulled apart."
-        },
-        {
-          "name": "explodeGap",
-          "type": "number",
-          "required": false,
-          "description": "Extra px between layers when fully exploded; defaults to 4 × scale."
-        },
-        {
-          "name": "shadow",
-          "type": "boolean",
-          "required": false,
-          "description": "Draw a soft silhouette shadow under the stack."
+          "description": "`shadow` (default) draws a soft silhouette shadow under the stack; `flat` does not."
         },
         {
           "name": "className",

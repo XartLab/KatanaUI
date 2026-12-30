@@ -1091,36 +1091,28 @@ export function SliceStackDemo() {
         <Scene name="合拢" height={320}>
           <div style={{ display: 'grid', placeItems: 'center', height: '100%' }}>
             <SliceStack
-              angle={angle}
+              pose={{ angle: angle, scale: 2.4, explodeGap: 6 }}
               label="倾转旋翼机"
               layers={TILTROTOR}
               palette={TILTROTOR_PALETTE}
-              scale={2.4}
-              explodeGap={6}
             />
           </div>
         </Scene>
         <Scene name={`explode = ${explode.toFixed(2)}`} height={320}>
           <div style={{ display: 'grid', placeItems: 'center', height: '100%' }}>
             <SliceStack
-              angle={angle}
-              explode={explode}
+              pose={{ angle: angle, scale: 2.4, explode: explode, explodeGap: 6 }}
               layers={TILTROTOR}
               palette={TILTROTOR_PALETTE}
-              scale={2.4}
-              explodeGap={6}
             />
           </div>
         </Scene>
         <Scene name="explode = 1 · 拆满" height={320}>
           <div style={{ display: 'grid', placeItems: 'center', height: '100%' }}>
             <SliceStack
-              angle={angle}
-              explode={1}
+              pose={{ angle: angle, scale: 2.4, explode: 1, explodeGap: 6 }}
               layers={TILTROTOR}
               palette={TILTROTOR_PALETTE}
-              scale={2.4}
-              explodeGap={6}
             />
           </div>
         </Scene>

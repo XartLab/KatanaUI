@@ -143,16 +143,10 @@ export interface SliceStackProps {
   layers: readonly SliceLayer[]
   /** Character → CSS colour or custom property name. */
   palette: Readonly<Record<string, string>>
-  /** Facing in radians (0 points right). */
-  angle?: number
-  /** CSS px per pixel. */
-  scale?: number
-  /** 0 stacked, 1 fully pulled apart. */
-  explode?: number
-  /** Extra px between layers when fully exploded; defaults to 4 × scale. */
-  explodeGap?: number
-  /** Draw a soft silhouette shadow under the stack. */
-  shadow?: boolean
+  /** The pose: `angle` facing in radians (0 points right), `scale` CSS px per pixel, `explode` 0 stacked to 1 fully pulled apart, `explodeGap` extra px between layers when fully exploded (defaults to 4 × scale). */
+  pose?: { angle?: number; scale?: number; explode?: number; explodeGap?: number }
+  /** `shadow` (default) draws a soft silhouette shadow under the stack; `flat` does not. */
+  variant?: 'shadow' | 'flat'
   /** Extra classes for the canvas. */
   className?: string
   /** Inline styles merged over the computed canvas size. */
@@ -161,18 +155,9 @@ export interface SliceStackProps {
   label?: string
 }
 
-export const SliceStack = ({
-  angle = 0,
-  className,
-  explode = 0,
-  explodeGap,
-  label,
-  layers,
-  palette,
-  scale = 4,
-  shadow = true,
-  style,
-}: SliceStackProps) => {
+export const SliceStack = ({ className, label, layers, palette, pose, variant = 'shadow', style }: SliceStackProps) => {
+  const { angle = 0, explode = 0, explodeGap, scale = 4 } = pose ?? {}
+  const shadow = variant === 'shadow'
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const paletteKey = JSON.stringify(palette)
   const { width, height } = sliceSize(layers)
