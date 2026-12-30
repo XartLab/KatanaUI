@@ -298,7 +298,7 @@
     "MessageBubble": 2,
     "MiniKCardGrid": 2,
     "MiniKline": 3,
-    "MoveFeed": 2,
+    "MoveFeed": 1,
     "NumberInput": 1,
     "OrderTicket": 3,
     "OrdersTable": 1,

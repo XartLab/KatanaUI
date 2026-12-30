@@ -40,7 +40,7 @@
   translate: none;
 }
 .k-inline-confirm {
-  transition: translate var(--dur-snappy) var(--ease-snappy) 40ms;
+  transition: translate var(--dur-snappy) var(--ease-snappy) calc(var(--stagger) * 4 / 3); /* 晚 40ms：--stagger 30ms × 4/3，与折叠那一套同一拍；减少动态效果时 --stagger 为 0。 */
 }
 [data-slot='inline-confirm']
   > [data-slot='collapsible-content']:is([data-starting-style], [data-ending-style])

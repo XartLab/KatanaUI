@@ -74,9 +74,8 @@
 .k-rs-empty {
   /* 给了背景柱却没有能画的值：轨道正中写一行空态，不画残段。 */
   position: absolute;
-  top: 0;
-  bottom: 2px;
-  left: 0;
+  /* 与柱子区同一个盒子（.k-rs-bars 的 inset），正中即柱子区正中，不靠像素微调。 */
+  inset: 4px 0 0;
   display: flex;
   align-items: center;
   justify-content: center;

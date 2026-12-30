@@ -4,7 +4,7 @@
    1px --k-separable-bold-borderColor、--shadow-tooltip、--radius-sm。
    表：项名列靠左，四个数字列等宽数字（--font-num + tabular-nums）右对齐，列头跟着右对齐；项名超过 10em 省略号截断。
    当前段那一行 --k-selectable-background-selected，字换主文字色；缺的项那一行原因写在告警色里（--k-status-warn-foreground），
-   项名不压暗（三级、二级文字色在浮层底上对比度不到 4.5，axe 报过），缺项靠整句原因与空心色块区分。表头、总分、注释也用正文色 --k-content-body-foreground：Console 的二级色 #898989 在 #232323 上只有 4.49。没有进出场动画：它跟着指针换段，要即时。 */
+   项名不压暗（三级、二级文字色在浮层底上对比度不到 4.5，axe 报过），缺项靠整句原因与空心色块区分。表头、总分、注释也用正文色 --k-content-body-foreground：Console 的二级色在浮层底上只有 4.49。没有进出场动画：它跟着指针换段，要即时。 */
 .k-bdc {
   position: fixed;
   z-index: 50;

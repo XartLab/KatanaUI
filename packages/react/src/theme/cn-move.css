@@ -57,17 +57,17 @@
   display: none;
 }
 .k-move-filter[data-fade-end] {
-  mask-image: linear-gradient(to right, #000 calc(100% - var(--k-move-fade)), transparent);
+  mask-image: linear-gradient(to right, black calc(100% - var(--k-move-fade)), transparent);
 }
 .k-move-filter[data-fade-start] {
-  mask-image: linear-gradient(to right, transparent, #000 var(--k-move-fade));
+  mask-image: linear-gradient(to right, transparent, black var(--k-move-fade));
 }
 .k-move-filter[data-fade-start][data-fade-end] {
   mask-image: linear-gradient(
     to right,
     transparent,
-    #000 var(--k-move-fade),
-    #000 calc(100% - var(--k-move-fade)),
+    black var(--k-move-fade),
+    black calc(100% - var(--k-move-fade)),
     transparent
   );
 }
@@ -358,13 +358,13 @@ button.k-move-row:focus-visible {
     mask-image: none;
   }
   .k-move-filter[data-fade-bottom] {
-    mask-image: linear-gradient(to bottom, #000 calc(100% - 8px), transparent);
+    mask-image: linear-gradient(to bottom, black calc(100% - 8px), transparent);
   }
   .k-move-filter[data-fade-top] {
-    mask-image: linear-gradient(to bottom, transparent, #000 8px);
+    mask-image: linear-gradient(to bottom, transparent, black 8px);
   }
   .k-move-filter[data-fade-top][data-fade-bottom] {
-    mask-image: linear-gradient(to bottom, transparent, #000 8px, #000 calc(100% - 8px), transparent);
+    mask-image: linear-gradient(to bottom, transparent, black 8px, black calc(100% - 8px), transparent);
   }
   /* 焦点环收进胶囊里，不被滚动区裁掉。 */
   .k-move-chip:focus-visible {
