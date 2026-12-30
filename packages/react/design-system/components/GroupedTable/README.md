@@ -27,6 +27,7 @@ DataGrid 加上分组（#260），不另造表：按 groupBy 把行分进组，�
 | `sortRemovable` | `boolean` | — | When false the third click goes back to ascending (a table with a default sort cannot be unsorted). |
 | `onLayoutChange` | `(next: GridColumnLayout[]) => void` | — | Layout changed (column menu pin / hide / move, header drag reorder): gets the whole new layout; the caller stores it. |
 | `onResetColumns` | `() => void` | — | Reset columns (menu item and shortcut): the caller puts order, visibility, width and sort back to defaults. |
+| `isVoided` | `(row: Row) => boolean` | — | Whether a row is voided (suspended, delisted, cancelled): the whole row is struck through and grayed, carries data-voided, and screen readers read labels.voided before it. |
 | `extrasFirst` | `boolean` | — | Put the items from menu before the standard ones (copy, export, reset columns) instead of after. |
 | `menuTail` | `() => readonly GridMenuEntry[]` | — | Items placed after the standard ones when extrasFirst is set. |
 | `panelMenu` | `() => readonly GridMenuEntry[]` | — | Items added to the menu when the click lands on empty space. |

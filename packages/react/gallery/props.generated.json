@@ -8672,6 +8672,128 @@
         }
       ]
     },
+    "BatchProgress": {
+      "kind": "component",
+      "source": "src/patterns/batch-progress.tsx",
+      "props": [
+        {
+          "name": "title",
+          "type": "ReactNode",
+          "required": true,
+          "description": "What the batch does, one short line."
+        },
+        {
+          "name": "done",
+          "type": "number",
+          "required": true,
+          "description": "Items finished so far."
+        },
+        {
+          "name": "total",
+          "type": "number",
+          "required": true,
+          "description": "Items in the batch."
+        },
+        {
+          "name": "tone",
+          "type": "Severity",
+          "required": false,
+          "default": "'neutral'",
+          "description": "Fill color of the bar (default neutral)."
+        },
+        {
+          "name": "summary",
+          "type": "ReactNode",
+          "required": false,
+          "description": "One line under the bar: how many succeeded and failed, written by you."
+        },
+        {
+          "name": "actions",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Buttons at the end of the row (pause, cancel, retry)."
+        },
+        {
+          "name": "progressLabel",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name of the group and of the progress bar."
+        },
+        {
+          "name": "formatCount",
+          "type": "(value: number) => string",
+          "required": false,
+          "default": "String",
+          "description": "Writes a count (done and total), e.g."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class on the root."
+        }
+      ]
+    },
+    "BatchProgressProps": {
+      "kind": "type",
+      "source": "src/patterns/batch-progress.tsx",
+      "props": [
+        {
+          "name": "title",
+          "type": "ReactNode",
+          "required": true,
+          "description": "What the batch does, one short line."
+        },
+        {
+          "name": "done",
+          "type": "number",
+          "required": true,
+          "description": "Items finished so far."
+        },
+        {
+          "name": "total",
+          "type": "number",
+          "required": true,
+          "description": "Items in the batch."
+        },
+        {
+          "name": "tone",
+          "type": "Severity",
+          "required": false,
+          "description": "Fill color of the bar (default neutral)."
+        },
+        {
+          "name": "summary",
+          "type": "ReactNode",
+          "required": false,
+          "description": "One line under the bar: how many succeeded and failed, written by you."
+        },
+        {
+          "name": "actions",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Buttons at the end of the row (pause, cancel, retry)."
+        },
+        {
+          "name": "progressLabel",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name of the group and of the progress bar."
+        },
+        {
+          "name": "formatCount",
+          "type": "(value: number) => string",
+          "required": false,
+          "description": "Writes a count (done and total), e.g."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class on the root."
+        }
+      ]
+    },
     "BoardKind": {
       "kind": "type",
       "source": "src/cn/labels.ts",
@@ -9649,6 +9771,242 @@
       "kind": "type",
       "source": "src/cn/breadth-model.ts",
       "props": []
+    },
+    "BreakdownCard": {
+      "kind": "component",
+      "source": "src/quant/breakdown-card.tsx",
+      "props": [
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": "Heading on the left, e.g."
+        },
+        {
+          "name": "summary",
+          "type": "string",
+          "required": true,
+          "description": "Heading on the right, e.g."
+        },
+        {
+          "name": "rows",
+          "type": "readonly BreakdownRow[]",
+          "required": true,
+          "description": "Rows in the bar's order."
+        },
+        {
+          "name": "active",
+          "type": "string | null",
+          "required": false,
+          "default": "null",
+          "description": "Key of the row to highlight (the segment under the pointer or keyboard)."
+        },
+        {
+          "name": "note",
+          "type": "string",
+          "required": false,
+          "description": "Footnote under the table."
+        },
+        {
+          "name": "heads",
+          "type": "BreakdownValues",
+          "required": true,
+          "description": "Column headings for the four number columns."
+        },
+        {
+          "name": "anchor",
+          "type": "Element | null",
+          "required": false,
+          "description": "Element to sit next to: the card measures it and itself and places itself with `placeBreakdownCard` (fixed, 16 px inside the viewport)."
+        },
+        {
+          "name": "side",
+          "type": "Side",
+          "required": false,
+          "default": "'bottom'",
+          "description": "Preferred side of the anchor when `anchor` is given."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": false,
+          "description": "Id for `aria-describedby` on the bar."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class on the root element."
+        },
+        {
+          "name": "style",
+          "type": "CSSProperties",
+          "required": false,
+          "description": "Inline style on the root element."
+        }
+      ]
+    },
+    "BreakdownCardPlacement": {
+      "kind": "type",
+      "source": "src/quant/breakdown-card-model.ts",
+      "props": [
+        {
+          "name": "left",
+          "type": "number",
+          "required": true,
+          "description": "Viewport x of the card's left edge (for `position: fixed`)."
+        },
+        {
+          "name": "top",
+          "type": "number",
+          "required": true,
+          "description": "Viewport y of the card's top edge."
+        },
+        {
+          "name": "side",
+          "type": "Side",
+          "required": true,
+          "description": "Which side of the anchor the card ended up on."
+        }
+      ]
+    },
+    "BreakdownCardProps": {
+      "kind": "type",
+      "source": "src/quant/breakdown-card.tsx",
+      "props": [
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": "Heading on the left, e.g."
+        },
+        {
+          "name": "summary",
+          "type": "string",
+          "required": true,
+          "description": "Heading on the right, e.g."
+        },
+        {
+          "name": "rows",
+          "type": "readonly BreakdownRow[]",
+          "required": true,
+          "description": "Rows in the bar's order."
+        },
+        {
+          "name": "active",
+          "type": "string | null",
+          "required": false,
+          "description": "Key of the row to highlight (the segment under the pointer or keyboard)."
+        },
+        {
+          "name": "note",
+          "type": "string",
+          "required": false,
+          "description": "Footnote under the table."
+        },
+        {
+          "name": "heads",
+          "type": "BreakdownValues",
+          "required": true,
+          "description": "Column headings for the four number columns."
+        },
+        {
+          "name": "anchor",
+          "type": "Element | null",
+          "required": false,
+          "description": "Element to sit next to: the card measures it and itself and places itself with `placeBreakdownCard` (fixed, 16 px inside the viewport)."
+        },
+        {
+          "name": "side",
+          "type": "Side",
+          "required": false,
+          "description": "Preferred side of the anchor when `anchor` is given."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": false,
+          "description": "Id for `aria-describedby` on the bar."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class on the root element."
+        },
+        {
+          "name": "style",
+          "type": "CSSProperties",
+          "required": false,
+          "description": "Inline style on the root element."
+        }
+      ]
+    },
+    "BreakdownRow": {
+      "kind": "type",
+      "source": "src/quant/breakdown-card.tsx",
+      "props": [
+        {
+          "name": "key",
+          "type": "string",
+          "required": true,
+          "description": "Same key as the bar's part: the row whose key equals `active` is highlighted."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Item name."
+        },
+        {
+          "name": "color",
+          "type": "string",
+          "required": true,
+          "description": "Swatch color, the same as the bar's segment."
+        },
+        {
+          "name": "value",
+          "type": "BreakdownValues",
+          "required": false,
+          "description": "The numbers; ignored when `missing` is given."
+        },
+        {
+          "name": "missing",
+          "type": "string",
+          "required": false,
+          "description": "The whole text of a missing row (e.g."
+        }
+      ]
+    },
+    "BreakdownValues": {
+      "kind": "type",
+      "source": "src/quant/breakdown-card.tsx",
+      "props": [
+        {
+          "name": "raw",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "score",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "weight",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "contribution",
+          "type": "string",
+          "required": true,
+          "description": ""
+        }
+      ]
     },
     "BrushChart": {
       "kind": "component",
@@ -13706,6 +14064,12 @@
           "description": "Skin of the popup."
         },
         {
+          "name": "material",
+          "type": "OverlayMaterial",
+          "required": false,
+          "description": "Surface: `glass` follows the theme; `solid` is opaque with no blur (data cards over tables)."
+        },
+        {
           "name": "children",
           "type": "ReactNode",
           "required": false,
@@ -15538,6 +15902,284 @@
       "source": "src/patterns/color-picker-model.ts",
       "props": []
     },
+    "ContributionBar": {
+      "kind": "component",
+      "source": "src/quant/contribution-bar.tsx",
+      "props": [
+        {
+          "name": "parts",
+          "type": "readonly ContributionPart[]",
+          "required": true,
+          "description": "Items in drawing order; each segment's length is its value divided by `max`."
+        },
+        {
+          "name": "max",
+          "type": "number",
+          "required": true,
+          "description": "Full score: the whole bar's length in points."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "The bar's accessible name (e.g."
+        },
+        {
+          "name": "active",
+          "type": "string | null",
+          "required": false,
+          "default": "null",
+          "description": "Key of the segment being looked at: it stays solid and the others dim."
+        },
+        {
+          "name": "onActive",
+          "type": "(key: string | null, target: HTMLElement | null) => void",
+          "required": false,
+          "description": "Called when the pointer moves onto a segment or off the bar, and on keyboard focus and arrow keys; the target is the segment or the bar (null when leaving)."
+        },
+        {
+          "name": "labels",
+          "type": "Partial<ContributionBarLabels>",
+          "required": false,
+          "description": "Words for the accessible name and the live readout (defaults are English)."
+        },
+        {
+          "name": "formatValue",
+          "type": "(value: number) => string",
+          "required": false,
+          "default": "formatContribution",
+          "description": "Formats points in the accessible name; one decimal by default."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class on the root element."
+        },
+        {
+          "name": "style",
+          "type": "CSSProperties",
+          "required": false,
+          "description": "Inline style on the root element."
+        }
+      ]
+    },
+    "ContributionBarLabels": {
+      "kind": "type",
+      "source": "src/quant/contribution-model.ts",
+      "props": [
+        {
+          "name": "part",
+          "type": "(label: string, value: string) => string",
+          "required": true,
+          "description": "One item that has a value: name and formatted points."
+        },
+        {
+          "name": "missing",
+          "type": "(label: string) => string",
+          "required": true,
+          "description": "One missing item."
+        },
+        {
+          "name": "join",
+          "type": "(label: string, items: readonly string[]) => string",
+          "required": true,
+          "description": "Joins the whole bar's name and the items."
+        }
+      ]
+    },
+    "ContributionBarProps": {
+      "kind": "type",
+      "source": "src/quant/contribution-bar.tsx",
+      "props": [
+        {
+          "name": "parts",
+          "type": "readonly ContributionPart[]",
+          "required": true,
+          "description": "Items in drawing order; each segment's length is its value divided by `max`."
+        },
+        {
+          "name": "max",
+          "type": "number",
+          "required": true,
+          "description": "Full score: the whole bar's length in points."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "The bar's accessible name (e.g."
+        },
+        {
+          "name": "active",
+          "type": "string | null",
+          "required": false,
+          "description": "Key of the segment being looked at: it stays solid and the others dim."
+        },
+        {
+          "name": "onActive",
+          "type": "(key: string | null, target: HTMLElement | null) => void",
+          "required": false,
+          "description": "Called when the pointer moves onto a segment or off the bar, and on keyboard focus and arrow keys; the target is the segment or the bar (null when leaving)."
+        },
+        {
+          "name": "labels",
+          "type": "Partial<ContributionBarLabels>",
+          "required": false,
+          "description": "Words for the accessible name and the live readout (defaults are English)."
+        },
+        {
+          "name": "formatValue",
+          "type": "(value: number) => string",
+          "required": false,
+          "description": "Formats points in the accessible name; one decimal by default."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class on the root element."
+        },
+        {
+          "name": "style",
+          "type": "CSSProperties",
+          "required": false,
+          "description": "Inline style on the root element."
+        }
+      ]
+    },
+    "ContributionLayout": {
+      "kind": "type",
+      "source": "src/quant/contribution-model.ts",
+      "props": [
+        {
+          "name": "segments",
+          "type": "ContributionSegment[]",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "positive",
+          "type": "number",
+          "required": true,
+          "description": "Sum of the positive, finite values (what the colored segments add up to before clipping)."
+        },
+        {
+          "name": "deduction",
+          "type": "number",
+          "required": true,
+          "description": "Sum of the negative values, as a positive number (0 when none)."
+        },
+        {
+          "name": "net",
+          "type": "number",
+          "required": true,
+          "description": "Net score: positive − deduction."
+        },
+        {
+          "name": "overflow",
+          "type": "boolean",
+          "required": true,
+          "description": "The positive sum is over the full score: the bar is full and the rest is cut off."
+        },
+        {
+          "name": "deducted",
+          "type": "{ start: number; width: number } | null",
+          "required": true,
+          "description": "The hatched part that the negatives take back, 0–1 of the bar; `null` when there are no negatives."
+        },
+        {
+          "name": "missing",
+          "type": "string[]",
+          "required": true,
+          "description": "Keys of missing parts (null or not finite)."
+        },
+        {
+          "name": "hidden",
+          "type": "string[]",
+          "required": true,
+          "description": "Keys of parts that are on the bar's data but have no drawn length (zero, negative, or past the end)."
+        }
+      ]
+    },
+    "ContributionPart": {
+      "kind": "type",
+      "source": "src/quant/contribution-model.ts",
+      "props": [
+        {
+          "name": "key",
+          "type": "string",
+          "required": true,
+          "description": "Stable key; also what `active` and `onActive` speak."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Name read by screen readers and shown by callers next to the bar."
+        },
+        {
+          "name": "value",
+          "type": "number | null",
+          "required": true,
+          "description": "Points this item contributes; `null` (or a non-finite number) means missing: not drawn, takes no length."
+        },
+        {
+          "name": "color",
+          "type": "string",
+          "required": true,
+          "description": "Segment color, a CSS value (use tokens: `var(--series-2)`, or `TONE_SAFE_SERIES`)."
+        }
+      ]
+    },
+    "ContributionSegment": {
+      "kind": "type",
+      "source": "src/quant/contribution-model.ts",
+      "props": [
+        {
+          "name": "key",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "color",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "value",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "start",
+          "type": "number",
+          "required": true,
+          "description": "Where the segment starts, 0–1 of the bar."
+        },
+        {
+          "name": "width",
+          "type": "number",
+          "required": true,
+          "description": "Drawn length, 0–1 of the bar (cut at the end of the bar when the total is over the full score)."
+        },
+        {
+          "name": "clipped",
+          "type": "boolean",
+          "required": true,
+          "description": "The segment was cut short by the end of the bar."
+        }
+      ]
+    },
     "CopyButton": {
       "kind": "component",
       "source": "src/katana/copy-button.tsx",
@@ -17315,6 +17957,12 @@
           "description": "Whether a row is the one currently open (an accent stripe on its left)."
         },
         {
+          "name": "isVoided",
+          "type": "(row: Row) => boolean",
+          "required": false,
+          "description": "Whether a row is voided (suspended, delisted, cancelled): the whole row is struck through and grayed, carries data-voided, and screen readers read labels.voided before it."
+        },
+        {
           "name": "rowClass",
           "type": "(row: Row) => string | undefined",
           "required": false,
@@ -17749,6 +18397,12 @@
           "description": "行快捷操作按钮条的名字（屏幕阅读器念）。"
         },
         {
+          "name": "voided",
+          "type": "string",
+          "required": false,
+          "description": "作废行（isVoided）在行首读出的字，如「已作废」；可省，默认 Voided。"
+        },
+        {
           "name": "sortTitle",
           "type": "(column: { id: string; label: string }) => string",
           "required": true,
@@ -17885,6 +18539,12 @@
           "type": "(row: Row) => boolean",
           "required": false,
           "description": "Whether a row is the one currently open (an accent stripe on its left)."
+        },
+        {
+          "name": "isVoided",
+          "type": "(row: Row) => boolean",
+          "required": false,
+          "description": "Whether a row is voided (suspended, delisted, cancelled): the whole row is struck through and grayed, carries data-voided, and screen readers read labels.voided before it."
         },
         {
           "name": "rowClass",
@@ -18263,6 +18923,12 @@
           "type": "string",
           "required": true,
           "description": "行快捷操作按钮条的名字（屏幕阅读器念）。"
+        },
+        {
+          "name": "voided",
+          "type": "string",
+          "required": false,
+          "description": "作废行（isVoided）在行首读出的字，如「已作废」；可省，默认 Voided。"
         },
         {
           "name": "sortTitle",
@@ -21086,6 +21752,122 @@
           "description": "The content."
         }
       ]
+    },
+    "Dimension": {
+      "kind": "component",
+      "source": "src/katana/dimension.tsx",
+      "props": [
+        {
+          "name": "from",
+          "type": "readonly [number, number]",
+          "required": true,
+          "description": "First measured point, in the user units of the parent SVG."
+        },
+        {
+          "name": "to",
+          "type": "readonly [number, number]",
+          "required": true,
+          "description": "Second measured point."
+        },
+        {
+          "name": "orientation",
+          "type": "'horizontal' | 'vertical'",
+          "required": false,
+          "default": "'horizontal'",
+          "description": "Measure the horizontal or the vertical distance."
+        },
+        {
+          "name": "offset",
+          "type": "number",
+          "required": false,
+          "default": "0",
+          "description": "Distance of the dimension line from the points; negative is above (horizontal) or left (vertical)."
+        },
+        {
+          "name": "label",
+          "type": "string | null",
+          "required": true,
+          "description": "The reading, formatted by the caller (number and unit); null draws a dash."
+        },
+        {
+          "name": "stop",
+          "type": "DimensionStop",
+          "required": false,
+          "default": "'tick'",
+          "description": "End stops: tick, arrow or slash."
+        },
+        {
+          "name": "aria-label",
+          "type": "string",
+          "required": false,
+          "description": "Accessible name; defaults to the label."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class name on the group."
+        }
+      ]
+    },
+    "DimensionProps": {
+      "kind": "type",
+      "source": "src/katana/dimension.tsx",
+      "props": [
+        {
+          "name": "from",
+          "type": "readonly [number, number]",
+          "required": true,
+          "description": "First measured point, in the user units of the parent SVG."
+        },
+        {
+          "name": "to",
+          "type": "readonly [number, number]",
+          "required": true,
+          "description": "Second measured point."
+        },
+        {
+          "name": "orientation",
+          "type": "'horizontal' | 'vertical'",
+          "required": false,
+          "description": "Measure the horizontal or the vertical distance."
+        },
+        {
+          "name": "offset",
+          "type": "number",
+          "required": false,
+          "description": "Distance of the dimension line from the points; negative is above (horizontal) or left (vertical)."
+        },
+        {
+          "name": "label",
+          "type": "string | null",
+          "required": true,
+          "description": "The reading, formatted by the caller (number and unit); null draws a dash."
+        },
+        {
+          "name": "stop",
+          "type": "DimensionStop",
+          "required": false,
+          "description": "End stops: tick, arrow or slash."
+        },
+        {
+          "name": "aria-label",
+          "type": "string",
+          "required": false,
+          "description": "Accessible name; defaults to the label."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class name on the group."
+        }
+      ]
+    },
+    "DimensionStop": {
+      "kind": "type",
+      "source": "src/katana/dimension.tsx",
+      "props": []
     },
     "DistributionBars": {
       "kind": "component",
@@ -30533,7 +31315,7 @@
           "name": "loading",
           "type": "boolean",
           "required": false,
-          "description": "Loading: the body shows a loading marker after 200ms (chart contract); the root gets aria-busy."
+          "description": "Loading: a loading marker covers the body after 200ms (chart contract); the root gets aria-busy."
         },
         {
           "name": "loadingText",
@@ -30683,7 +31465,7 @@
           "name": "loading",
           "type": "boolean",
           "required": false,
-          "description": "Loading: the body shows a loading marker after 200ms (chart contract); the root gets aria-busy."
+          "description": "Loading: a loading marker covers the body after 200ms (chart contract); the root gets aria-busy."
         },
         {
           "name": "loadingText",
@@ -33285,6 +34067,12 @@
           "description": "Reset columns (menu item and shortcut): the caller puts order, visibility, width and sort back to defaults."
         },
         {
+          "name": "isVoided",
+          "type": "(row: Row) => boolean",
+          "required": false,
+          "description": "Whether a row is voided (suspended, delisted, cancelled): the whole row is struck through and grayed, carries data-voided, and screen readers read labels.voided before it."
+        },
+        {
           "name": "extrasFirst",
           "type": "boolean",
           "required": false,
@@ -33664,6 +34452,12 @@
           "description": "Reset columns (menu item and shortcut): the caller puts order, visibility, width and sort back to defaults."
         },
         {
+          "name": "isVoided",
+          "type": "(row: Row) => boolean",
+          "required": false,
+          "description": "Whether a row is voided (suspended, delisted, cancelled): the whole row is struck through and grayed, carries data-voided, and screen readers read labels.voided before it."
+        },
+        {
           "name": "extrasFirst",
           "type": "boolean",
           "required": false,
@@ -33956,6 +34750,55 @@
       "kind": "value",
       "source": "src/quotes/heat-strip.tsx",
       "props": []
+    },
+    "HatchFill": {
+      "kind": "component",
+      "source": "src/katana/hatch-fill.tsx",
+      "props": [
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true,
+          "description": "Shapes to fill; give them no fill of their own."
+        },
+        {
+          "name": "angle",
+          "type": "45 | -45 | 0 | 90",
+          "required": false,
+          "default": "45",
+          "description": "Line angle in degrees from horizontal: 45, -45, 0 or 90."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class name on the group."
+        }
+      ]
+    },
+    "HatchFillProps": {
+      "kind": "type",
+      "source": "src/katana/hatch-fill.tsx",
+      "props": [
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true,
+          "description": "Shapes to fill; give them no fill of their own."
+        },
+        {
+          "name": "angle",
+          "type": "45 | -45 | 0 | 90",
+          "required": false,
+          "description": "Line angle in degrees from horizontal: 45, -45, 0 or 90."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class name on the group."
+        }
+      ]
     },
     "HeatStrip": {
       "kind": "component",
@@ -35413,7 +36256,15 @@
     "HoverCardContent": {
       "kind": "component",
       "source": "src/primitives/hover-card.tsx",
-      "props": []
+      "props": [
+        {
+          "name": "material",
+          "type": "OverlayMaterial",
+          "required": false,
+          "default": "'glass'",
+          "description": "Surface: `glass` follows the theme; `solid` is opaque with no blur (data cards over tables)."
+        }
+      ]
     },
     "HoverCardTrigger": {
       "kind": "component",
@@ -36431,6 +37282,140 @@
           "type": "string",
           "required": false,
           "description": "Extra class name on the clipping box; give it the height for the vertical direction."
+        }
+      ]
+    },
+    "InlineConfirm": {
+      "kind": "component",
+      "source": "src/patterns/inline-confirm.tsx",
+      "props": [
+        {
+          "name": "title",
+          "type": "ReactNode",
+          "required": true,
+          "description": "One sentence naming what will happen."
+        },
+        {
+          "name": "items",
+          "type": "readonly ReactNode[]",
+          "required": true,
+          "description": "What it affects, one item per line."
+        },
+        {
+          "name": "note",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A closing sentence, usually whether it can be undone."
+        },
+        {
+          "name": "confirmLabel",
+          "type": "string",
+          "required": true,
+          "description": "Text of the confirm button (the destructive action)."
+        },
+        {
+          "name": "cancelLabel",
+          "type": "string",
+          "required": true,
+          "description": "Text of the cancel button; it takes focus when the block opens."
+        },
+        {
+          "name": "onConfirm",
+          "type": "() => void",
+          "required": true,
+          "description": "Called when the confirm button is pressed."
+        },
+        {
+          "name": "onCancel",
+          "type": "() => void",
+          "required": true,
+          "description": "Called when the cancel button is pressed or Escape is pressed inside the block."
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Whether the block is shown (default true)."
+        },
+        {
+          "name": "focusOnOpen",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Move focus to Cancel when the block opens, and give it back when it closes (default true)."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class on the block."
+        }
+      ]
+    },
+    "InlineConfirmProps": {
+      "kind": "type",
+      "source": "src/patterns/inline-confirm.tsx",
+      "props": [
+        {
+          "name": "title",
+          "type": "ReactNode",
+          "required": true,
+          "description": "One sentence naming what will happen."
+        },
+        {
+          "name": "items",
+          "type": "readonly ReactNode[]",
+          "required": true,
+          "description": "What it affects, one item per line."
+        },
+        {
+          "name": "note",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A closing sentence, usually whether it can be undone."
+        },
+        {
+          "name": "confirmLabel",
+          "type": "string",
+          "required": true,
+          "description": "Text of the confirm button (the destructive action)."
+        },
+        {
+          "name": "cancelLabel",
+          "type": "string",
+          "required": true,
+          "description": "Text of the cancel button; it takes focus when the block opens."
+        },
+        {
+          "name": "onConfirm",
+          "type": "() => void",
+          "required": true,
+          "description": "Called when the confirm button is pressed."
+        },
+        {
+          "name": "onCancel",
+          "type": "() => void",
+          "required": true,
+          "description": "Called when the cancel button is pressed or Escape is pressed inside the block."
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "required": false,
+          "description": "Whether the block is shown (default true)."
+        },
+        {
+          "name": "focusOnOpen",
+          "type": "boolean",
+          "required": false,
+          "description": "Move focus to Cancel when the block opens, and give it back when it closes (default true)."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class on the block."
         }
       ]
     },
@@ -38732,6 +39717,300 @@
       "source": "src/katana/lcd.tsx",
       "props": []
     },
+    "Leader": {
+      "kind": "component",
+      "source": "src/katana/leader.tsx",
+      "props": [
+        {
+          "name": "anchor",
+          "type": "readonly [number, number]",
+          "required": true,
+          "description": "Anchor point (a small filled dot)."
+        },
+        {
+          "name": "at",
+          "type": "readonly [number, number]",
+          "required": true,
+          "description": "Label end of the line; the label is written outward from here."
+        },
+        {
+          "name": "label",
+          "type": "string | null",
+          "required": true,
+          "description": "Label text; null draws a dash."
+        },
+        {
+          "name": "aria-label",
+          "type": "string",
+          "required": false,
+          "description": "Accessible name; defaults to the label."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class name on the group."
+        }
+      ]
+    },
+    "LeaderBounds": {
+      "kind": "type",
+      "source": "src/katana/leader-model.ts",
+      "props": [
+        {
+          "name": "x",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "y",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "width",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": true,
+          "description": ""
+        }
+      ]
+    },
+    "LeaderItem": {
+      "kind": "type",
+      "source": "src/katana/leader-model.ts",
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "description": "稳定且唯一的键。"
+        },
+        {
+          "name": "anchor",
+          "type": "readonly [number, number]",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "width",
+          "type": "number",
+          "required": true,
+          "description": "标签框的宽高（调用方量好的）。"
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "side",
+          "type": "LeaderSide | 'auto'",
+          "required": false,
+          "description": "省略或 'auto'：锚点在 bounds 左半边放左侧，右半边放右侧。"
+        }
+      ]
+    },
+    "LeaderPlacement": {
+      "kind": "type",
+      "source": "src/katana/leader-model.ts",
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "x",
+          "type": "number",
+          "required": true,
+          "description": "标签框左上角。hidden 时无意义。"
+        },
+        {
+          "name": "y",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "width",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "side",
+          "type": "LeaderSide",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "hidden",
+          "type": "boolean",
+          "required": true,
+          "description": "放不下（比 bounds 宽，或这一列已经排满）。"
+        }
+      ]
+    },
+    "LeaderProps": {
+      "kind": "type",
+      "source": "src/katana/leader.tsx",
+      "props": [
+        {
+          "name": "anchor",
+          "type": "readonly [number, number]",
+          "required": true,
+          "description": "Anchor point (a small filled dot)."
+        },
+        {
+          "name": "at",
+          "type": "readonly [number, number]",
+          "required": true,
+          "description": "Label end of the line; the label is written outward from here."
+        },
+        {
+          "name": "label",
+          "type": "string | null",
+          "required": true,
+          "description": "Label text; null draws a dash."
+        },
+        {
+          "name": "aria-label",
+          "type": "string",
+          "required": false,
+          "description": "Accessible name; defaults to the label."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class name on the group."
+        }
+      ]
+    },
+    "Leaders": {
+      "kind": "component",
+      "source": "src/katana/leader.tsx",
+      "props": [
+        {
+          "name": "items",
+          "type": "readonly LeadersItem[]",
+          "required": true,
+          "description": "The leaders; ids must be unique."
+        },
+        {
+          "name": "bounds",
+          "type": "LeaderBounds",
+          "required": true,
+          "description": "Labels are kept inside this rectangle."
+        },
+        {
+          "name": "aria-label",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name of the group."
+        },
+        {
+          "name": "layout",
+          "type": "LeaderLayoutOptions",
+          "required": false,
+          "description": "Gap to the anchors and spacing between labels."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class name on the group."
+        }
+      ]
+    },
+    "LeadersItem": {
+      "kind": "type",
+      "source": "src/katana/leader.tsx",
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "description": "稳定且唯一的键。"
+        },
+        {
+          "name": "anchor",
+          "type": "readonly [number, number]",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "label",
+          "type": "string | null",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "side",
+          "type": "LeaderSide | 'auto'",
+          "required": false,
+          "description": "标签放哪一侧；省略按锚点在 bounds 的左半边还是右半边。"
+        },
+        {
+          "name": "aria-label",
+          "type": "string",
+          "required": false,
+          "description": ""
+        }
+      ]
+    },
+    "LeadersProps": {
+      "kind": "type",
+      "source": "src/katana/leader.tsx",
+      "props": [
+        {
+          "name": "items",
+          "type": "readonly LeadersItem[]",
+          "required": true,
+          "description": "The leaders; ids must be unique."
+        },
+        {
+          "name": "bounds",
+          "type": "LeaderBounds",
+          "required": true,
+          "description": "Labels are kept inside this rectangle."
+        },
+        {
+          "name": "aria-label",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name of the group."
+        },
+        {
+          "name": "layout",
+          "type": "LeaderLayoutOptions",
+          "required": false,
+          "description": "Gap to the anchors and spacing between labels."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class name on the group."
+        }
+      ]
+    },
     "Led": {
       "kind": "component",
       "source": "src/katana/led.tsx",
@@ -39290,7 +40569,7 @@
           "name": "loading",
           "type": "boolean",
           "required": false,
-          "description": "Loading: the body shows a loading marker after 200ms (chart contract); the root gets aria-busy."
+          "description": "Loading: a loading marker covers the body after 200ms (chart contract); the root gets aria-busy."
         },
         {
           "name": "loadingText",
@@ -39392,7 +40671,7 @@
           "name": "loading",
           "type": "boolean",
           "required": false,
-          "description": "Loading: the body shows a loading marker after 200ms (chart contract); the root gets aria-busy."
+          "description": "Loading: a loading marker covers the body after 200ms (chart contract); the root gets aria-busy."
         },
         {
           "name": "loadingText",
@@ -42006,6 +43285,240 @@
           "description": "Which way is riskier: `higher` (default) or `lower`."
         }
       ]
+    },
+    "MarginalData": {
+      "kind": "type",
+      "source": "src/patterns/marginal-plot-model.ts",
+      "props": [
+        {
+          "name": "z",
+          "type": "readonly (readonly number[])[]",
+          "required": true,
+          "description": "行主序：z[行][列]；行是 y，列是 x。行长不齐时短的补缺值。"
+        },
+        {
+          "name": "x",
+          "type": "readonly number[]",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "y",
+          "type": "readonly number[]",
+          "required": false,
+          "description": ""
+        }
+      ]
+    },
+    "MarginalPlot": {
+      "kind": "component",
+      "source": "src/patterns/marginal-plot.tsx",
+      "props": [
+        {
+          "name": "data",
+          "type": "MarginalData",
+          "required": true,
+          "description": "Row-major grid z[row][col] with optional axis ticks; NaN marks a missing cell."
+        },
+        {
+          "name": "view",
+          "type": "MarginalView",
+          "required": false,
+          "default": "'raster'",
+          "description": "Initial view: raster cells or contour lines; the toggle switches it in place."
+        },
+        {
+          "name": "reduce",
+          "type": "MarginalReduce",
+          "required": false,
+          "default": "'sum'",
+          "description": "How the projections aggregate along each axis."
+        },
+        {
+          "name": "size",
+          "type": "MarginalSize",
+          "required": false,
+          "default": "'default'",
+          "description": "Plot height and strip thickness."
+        },
+        {
+          "name": "levels",
+          "type": "number | readonly number[]",
+          "required": false,
+          "description": "Contour levels: a count spread evenly, or explicit values."
+        },
+        {
+          "name": "labels",
+          "type": "MarginalPlotLabels",
+          "required": true,
+          "description": "All text and number formatting."
+        },
+        {
+          "name": "status",
+          "type": "ChartStatusProps",
+          "required": false,
+          "description": "Loading, empty and error states of the chart contract."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class name on the root."
+        }
+      ]
+    },
+    "MarginalPlotLabels": {
+      "kind": "type",
+      "source": "src/patterns/marginal-plot.tsx",
+      "props": [
+        {
+          "name": "plot",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name of the plot."
+        },
+        {
+          "name": "x",
+          "type": "string",
+          "required": true,
+          "description": "Axis names."
+        },
+        {
+          "name": "y",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "description": "Name of the cell value."
+        },
+        {
+          "name": "xProjection",
+          "type": "string",
+          "required": true,
+          "description": "Names of the top (along x) and left (along y) projections."
+        },
+        {
+          "name": "yProjection",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "view",
+          "type": "string",
+          "required": true,
+          "description": "View toggle: group name and the two items."
+        },
+        {
+          "name": "raster",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "contour",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "missing",
+          "type": "string",
+          "required": true,
+          "description": "Text for a missing value."
+        },
+        {
+          "name": "formatX",
+          "type": "(value: number) => string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "formatY",
+          "type": "(value: number) => string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "formatValue",
+          "type": "(value: number) => string",
+          "required": false,
+          "description": ""
+        }
+      ]
+    },
+    "MarginalPlotProps": {
+      "kind": "type",
+      "source": "src/patterns/marginal-plot.tsx",
+      "props": [
+        {
+          "name": "data",
+          "type": "MarginalData",
+          "required": true,
+          "description": "Row-major grid z[row][col] with optional axis ticks; NaN marks a missing cell."
+        },
+        {
+          "name": "view",
+          "type": "MarginalView",
+          "required": false,
+          "description": "Initial view: raster cells or contour lines; the toggle switches it in place."
+        },
+        {
+          "name": "reduce",
+          "type": "MarginalReduce",
+          "required": false,
+          "description": "How the projections aggregate along each axis."
+        },
+        {
+          "name": "size",
+          "type": "MarginalSize",
+          "required": false,
+          "description": "Plot height and strip thickness."
+        },
+        {
+          "name": "levels",
+          "type": "number | readonly number[]",
+          "required": false,
+          "description": "Contour levels: a count spread evenly, or explicit values."
+        },
+        {
+          "name": "labels",
+          "type": "MarginalPlotLabels",
+          "required": true,
+          "description": "All text and number formatting."
+        },
+        {
+          "name": "status",
+          "type": "ChartStatusProps",
+          "required": false,
+          "description": "Loading, empty and error states of the chart contract."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class name on the root."
+        }
+      ]
+    },
+    "MarginalReduce": {
+      "kind": "type",
+      "source": "src/patterns/marginal-plot-model.ts",
+      "props": []
+    },
+    "MarginalSize": {
+      "kind": "type",
+      "source": "src/patterns/marginal-plot-model.ts",
+      "props": []
+    },
+    "MarginalView": {
+      "kind": "type",
+      "source": "src/patterns/marginal-plot-model.ts",
+      "props": []
     },
     "Markdown": {
       "kind": "component",
@@ -49174,6 +50687,83 @@
         }
       ]
     },
+    "OpStatus": {
+      "kind": "component",
+      "source": "src/patterns/op-status.tsx",
+      "props": [
+        {
+          "name": "tone",
+          "type": "OpStatusTone",
+          "required": true,
+          "description": "Where the operation is: idle, busy, ok, warn or danger."
+        },
+        {
+          "name": "text",
+          "type": "string",
+          "required": false,
+          "description": "One sentence: how far it got, the result, or why it failed."
+        },
+        {
+          "name": "progress",
+          "type": "{ done: number; total: number }",
+          "required": false,
+          "description": "Steps done and total."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name of the progress bar."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class on the root."
+        }
+      ]
+    },
+    "OpStatusProps": {
+      "kind": "type",
+      "source": "src/patterns/op-status.tsx",
+      "props": [
+        {
+          "name": "tone",
+          "type": "OpStatusTone",
+          "required": true,
+          "description": "Where the operation is: idle, busy, ok, warn or danger."
+        },
+        {
+          "name": "text",
+          "type": "string",
+          "required": false,
+          "description": "One sentence: how far it got, the result, or why it failed."
+        },
+        {
+          "name": "progress",
+          "type": "{ done: number; total: number }",
+          "required": false,
+          "description": "Steps done and total."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name of the progress bar."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class on the root."
+        }
+      ]
+    },
+    "OpStatusTone": {
+      "kind": "type",
+      "source": "src/patterns/op-status.tsx",
+      "props": []
+    },
     "OpenInterestVolumePoint": {
       "kind": "type",
       "source": "src/blocks/derivatives/derivatives-model.ts",
@@ -51221,6 +52811,11 @@
           "description": "Show the danger border and set aria-invalid."
         }
       ]
+    },
+    "OverlayMaterial": {
+      "kind": "type",
+      "source": "src/primitives/popover.tsx",
+      "props": []
     },
     "PAGE_PRELOADER_VARIANTS": {
       "kind": "value",
@@ -56216,6 +57811,13 @@
           "description": "Skin of the popup."
         },
         {
+          "name": "material",
+          "type": "OverlayMaterial",
+          "required": false,
+          "default": "'glass'",
+          "description": "Surface: `glass` follows the theme; `solid` is opaque with no blur (data cards over tables)."
+        },
+        {
           "name": "children",
           "type": "ReactNode",
           "required": false,
@@ -59960,6 +61562,18 @@
           "type": "string",
           "required": true,
           "description": "「现在」之后那段斜纹的悬停提示。"
+        },
+        {
+          "name": "empty",
+          "type": "string",
+          "required": false,
+          "description": "给了背景柱却没有一个能画的值（空数组、整段取不到）时轨道里的字；不给写「暂无数据」。"
+        },
+        {
+          "name": "beforeOpen",
+          "type": "string",
+          "required": false,
+          "description": "「现在」早于 09:30（竞价、盘前）时读数行的字；不给写「未开盘」。"
         }
       ]
     },
@@ -66048,6 +67662,128 @@
         }
       ]
     },
+    "ScaleBar": {
+      "kind": "component",
+      "source": "src/katana/scale-bar.tsx",
+      "props": [
+        {
+          "name": "x",
+          "type": "number",
+          "required": true,
+          "description": "Left edge of the bar, in user units."
+        },
+        {
+          "name": "y",
+          "type": "number",
+          "required": true,
+          "description": "Top edge of the bar."
+        },
+        {
+          "name": "pxPerUnit",
+          "type": "number",
+          "required": true,
+          "description": "User units per unit of length."
+        },
+        {
+          "name": "length",
+          "type": "number",
+          "required": true,
+          "description": "How many units the whole bar stands for."
+        },
+        {
+          "name": "segments",
+          "type": "number",
+          "required": false,
+          "default": "4",
+          "description": "Number of alternating segments; 4 by default."
+        },
+        {
+          "name": "unit",
+          "type": "string",
+          "required": false,
+          "description": "Unit written after the last value."
+        },
+        {
+          "name": "format",
+          "type": "(value: number) => string",
+          "required": false,
+          "default": "defaultFormat",
+          "description": "Formats a tick value."
+        },
+        {
+          "name": "aria-label",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name, e.g."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class name on the group."
+        }
+      ]
+    },
+    "ScaleBarProps": {
+      "kind": "type",
+      "source": "src/katana/scale-bar.tsx",
+      "props": [
+        {
+          "name": "x",
+          "type": "number",
+          "required": true,
+          "description": "Left edge of the bar, in user units."
+        },
+        {
+          "name": "y",
+          "type": "number",
+          "required": true,
+          "description": "Top edge of the bar."
+        },
+        {
+          "name": "pxPerUnit",
+          "type": "number",
+          "required": true,
+          "description": "User units per unit of length."
+        },
+        {
+          "name": "length",
+          "type": "number",
+          "required": true,
+          "description": "How many units the whole bar stands for."
+        },
+        {
+          "name": "segments",
+          "type": "number",
+          "required": false,
+          "description": "Number of alternating segments; 4 by default."
+        },
+        {
+          "name": "unit",
+          "type": "string",
+          "required": false,
+          "description": "Unit written after the last value."
+        },
+        {
+          "name": "format",
+          "type": "(value: number) => string",
+          "required": false,
+          "description": "Formats a tick value."
+        },
+        {
+          "name": "aria-label",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name, e.g."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class name on the group."
+        }
+      ]
+    },
     "ScatterPoint": {
       "kind": "type",
       "source": "src/lib/chart/scatter-model.ts",
@@ -69897,6 +71633,123 @@
       "source": "src/primitives/sheet.tsx",
       "props": []
     },
+    "SheetFrame": {
+      "kind": "component",
+      "source": "src/katana/sheet-frame.tsx",
+      "props": [
+        {
+          "name": "title",
+          "type": "ReactNode",
+          "required": true,
+          "description": "Sheet title; also the accessible name of the sheet."
+        },
+        {
+          "name": "subtitle",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Line under the title (scale, units)."
+        },
+        {
+          "name": "fields",
+          "type": "readonly SheetFrameField[]",
+          "required": false,
+          "default": "[]",
+          "description": "Fields on the right of the title block, one cell each, in display order."
+        },
+        {
+          "name": "variant",
+          "type": "SheetFrameVariant",
+          "required": false,
+          "default": "'default'",
+          "description": "Look: default one hairline border, double an extra inner line, bare no border."
+        },
+        {
+          "name": "size",
+          "type": "SheetFrameSize",
+          "required": false,
+          "default": "'default'",
+          "description": "Padding and mark size: small, default or large."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Body of the sheet."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class name on the root."
+        }
+      ]
+    },
+    "SheetFrameField": {
+      "kind": "type",
+      "source": "src/katana/sheet-frame.tsx",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "字段名（调用方的字，如「图号」）。"
+        },
+        {
+          "name": "value",
+          "type": "ReactNode",
+          "required": true,
+          "description": "字段值；数字按等宽 tabular 排。"
+        }
+      ]
+    },
+    "SheetFrameProps": {
+      "kind": "type",
+      "source": "src/katana/sheet-frame.tsx",
+      "props": [
+        {
+          "name": "title",
+          "type": "ReactNode",
+          "required": true,
+          "description": "Sheet title; also the accessible name of the sheet."
+        },
+        {
+          "name": "subtitle",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Line under the title (scale, units)."
+        },
+        {
+          "name": "fields",
+          "type": "readonly SheetFrameField[]",
+          "required": false,
+          "description": "Fields on the right of the title block, one cell each, in display order."
+        },
+        {
+          "name": "variant",
+          "type": "SheetFrameVariant",
+          "required": false,
+          "description": "Look: default one hairline border, double an extra inner line, bare no border."
+        },
+        {
+          "name": "size",
+          "type": "SheetFrameSize",
+          "required": false,
+          "description": "Padding and mark size: small, default or large."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Body of the sheet."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class name on the root."
+        }
+      ]
+    },
     "SheetHeader": {
       "kind": "component",
       "source": "src/primitives/sheet.tsx",
@@ -72235,6 +74088,133 @@
           "description": ""
         }
       ]
+    },
+    "SourcedNumberCard": {
+      "kind": "component",
+      "source": "src/katana/sourced-number-card.tsx",
+      "props": [
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "What the number is, e.g."
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "description": "The number as text the caller has formatted, e.g."
+        },
+        {
+          "name": "tone",
+          "type": "Tone",
+          "required": false,
+          "description": "Colors the value as a price change (follows `data-updown`)."
+        },
+        {
+          "name": "rows",
+          "type": "readonly SourcedNumberRow[]",
+          "required": false,
+          "default": "[]",
+          "description": "\"Label: value\" lines: report period, filing date, unit, basis…"
+        },
+        {
+          "name": "notes",
+          "type": "readonly string[]",
+          "required": false,
+          "default": "[]",
+          "description": "Sentences under the lines: why the value is missing, caveats."
+        },
+        {
+          "name": "footer",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Small line at the bottom, e.g."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": false,
+          "description": "Id for `aria-describedby` on the cell the card describes."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class on the root element."
+        },
+        {
+          "name": "style",
+          "type": "CSSProperties",
+          "required": false,
+          "description": "Inline style on the root element."
+        }
+      ]
+    },
+    "SourcedNumberCardProps": {
+      "kind": "type",
+      "source": "src/katana/sourced-number-card.tsx",
+      "props": [
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "What the number is, e.g."
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "description": "The number as text the caller has formatted, e.g."
+        },
+        {
+          "name": "tone",
+          "type": "Tone",
+          "required": false,
+          "description": "Colors the value as a price change (follows `data-updown`)."
+        },
+        {
+          "name": "rows",
+          "type": "readonly SourcedNumberRow[]",
+          "required": false,
+          "description": "\"Label: value\" lines: report period, filing date, unit, basis…"
+        },
+        {
+          "name": "notes",
+          "type": "readonly string[]",
+          "required": false,
+          "description": "Sentences under the lines: why the value is missing, caveats."
+        },
+        {
+          "name": "footer",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Small line at the bottom, e.g."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": false,
+          "description": "Id for `aria-describedby` on the cell the card describes."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class on the root element."
+        },
+        {
+          "name": "style",
+          "type": "CSSProperties",
+          "required": false,
+          "description": "Inline style on the root element."
+        }
+      ]
+    },
+    "SourcedNumberRow": {
+      "kind": "type",
+      "source": "src/katana/sourced-number-card.tsx",
+      "props": []
     },
     "SpaceStep": {
       "kind": "type",
@@ -78356,6 +80336,11 @@
       "source": "src/katana/toast.tsx",
       "props": []
     },
+    "TONE_SAFE_SERIES": {
+      "kind": "value",
+      "source": "src/lib/chart/chart-kit/series-colors.ts",
+      "props": []
+    },
     "TREEMAP_H": {
       "kind": "value",
       "source": "src/quotes/treemap-model.ts",
@@ -81540,6 +83525,12 @@
           "description": "越过阈值多少，例「超出 1.20%」。"
         },
         {
+          "name": "reached",
+          "type": "string",
+          "required": false,
+          "description": "正好落在阈值上（超出不到 0.01 个百分点）时的说法，例「已达阈值」；不给就照 over 写「超出 0.00%」。"
+        },
+        {
           "name": "threshold",
           "type": "(percent: string) => string",
           "required": true,
@@ -84183,6 +86174,12 @@
           "type": "string",
           "required": true,
           "description": "非交易日日期格的读屏补充，例「休市」。"
+        },
+        {
+          "name": "empty",
+          "type": "string",
+          "required": false,
+          "description": "min 到 max 之间一个交易日都没有（含 min 晚于 max）时日期按钮上的字；不给写「无可选交易日」。"
         }
       ]
     },
@@ -86068,6 +88065,156 @@
           "name": "className",
           "type": "string",
           "required": false,
+          "description": ""
+        }
+      ]
+    },
+    "UpFlatDownBar": {
+      "kind": "component",
+      "source": "src/quotes/up-flat-down-bar.tsx",
+      "props": [
+        {
+          "name": "up",
+          "type": "number",
+          "required": true,
+          "description": "Number of rising members."
+        },
+        {
+          "name": "flat",
+          "type": "number",
+          "required": true,
+          "description": "Number of unchanged members."
+        },
+        {
+          "name": "down",
+          "type": "number",
+          "required": true,
+          "description": "Number of falling members."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "description": "Prefix of the accessible name (e.g."
+        },
+        {
+          "name": "labels",
+          "type": "Partial<UpFlatDownBarLabels>",
+          "required": false,
+          "description": "Words for the accessible name."
+        },
+        {
+          "name": "decorative",
+          "type": "boolean",
+          "required": false,
+          "description": "Hide from screen readers when the numbers are already written next to the bar."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class on the root element."
+        },
+        {
+          "name": "style",
+          "type": "CSSProperties",
+          "required": false,
+          "description": "Inline style on the root element."
+        }
+      ]
+    },
+    "UpFlatDownBarLabels": {
+      "kind": "type",
+      "source": "src/quotes/up-flat-down-bar.tsx",
+      "props": [
+        {
+          "name": "summary",
+          "type": "(counts: UpFlatDownCounts, shares: UpFlatDownCounts) => string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "named",
+          "type": "(label: string, summary: string) => string",
+          "required": true,
+          "description": "Puts `label` in front of the summary."
+        }
+      ]
+    },
+    "UpFlatDownBarProps": {
+      "kind": "type",
+      "source": "src/quotes/up-flat-down-bar.tsx",
+      "props": [
+        {
+          "name": "up",
+          "type": "number",
+          "required": true,
+          "description": "Number of rising members."
+        },
+        {
+          "name": "flat",
+          "type": "number",
+          "required": true,
+          "description": "Number of unchanged members."
+        },
+        {
+          "name": "down",
+          "type": "number",
+          "required": true,
+          "description": "Number of falling members."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "description": "Prefix of the accessible name (e.g."
+        },
+        {
+          "name": "labels",
+          "type": "Partial<UpFlatDownBarLabels>",
+          "required": false,
+          "description": "Words for the accessible name."
+        },
+        {
+          "name": "decorative",
+          "type": "boolean",
+          "required": false,
+          "description": "Hide from screen readers when the numbers are already written next to the bar."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class on the root element."
+        },
+        {
+          "name": "style",
+          "type": "CSSProperties",
+          "required": false,
+          "description": "Inline style on the root element."
+        }
+      ]
+    },
+    "UpFlatDownCounts": {
+      "kind": "type",
+      "source": "src/quotes/up-flat-down-bar.tsx",
+      "props": [
+        {
+          "name": "up",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "flat",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "down",
+          "type": "number",
+          "required": true,
           "description": ""
         }
       ]
@@ -90281,6 +92428,11 @@
       "source": "src/blocks/data-grid/row-order-model.ts",
       "props": []
     },
+    "assignToneSafeSeries": {
+      "kind": "function",
+      "source": "src/lib/chart/chart-kit/series-colors.ts",
+      "props": []
+    },
     "atmStrike": {
       "kind": "function",
       "source": "src/blocks/options-chain/options-model.ts",
@@ -91416,6 +93568,11 @@
       "source": "src/lib/chart/format/price.ts",
       "props": []
     },
+    "defaultContributionBarLabels": {
+      "kind": "value",
+      "source": "src/quant/contribution-model.ts",
+      "props": []
+    },
     "defaultIntradayLabels": {
       "kind": "value",
       "source": "src/cn/intraday-series.tsx",
@@ -91434,6 +93591,11 @@
     "defaultTerrainLabels": {
       "kind": "value",
       "source": "src/quant/heat-terrain.tsx",
+      "props": []
+    },
+    "defaultUpFlatDownBarLabels": {
+      "kind": "value",
+      "source": "src/quotes/up-flat-down-bar.tsx",
       "props": []
     },
     "definePattern": {
@@ -91455,6 +93617,30 @@
       "kind": "function",
       "source": "src/blocks/agent-queue/queue-model.ts",
       "props": []
+    },
+    "describeContribution": {
+      "kind": "function",
+      "source": "src/quant/contribution-model.ts",
+      "props": [
+        {
+          "name": "part",
+          "type": "(label: string, value: string) => string",
+          "required": true,
+          "description": "One item that has a value: name and formatted points."
+        },
+        {
+          "name": "missing",
+          "type": "(label: string) => string",
+          "required": true,
+          "description": "One missing item."
+        },
+        {
+          "name": "join",
+          "type": "(label: string, items: readonly string[]) => string",
+          "required": true,
+          "description": "Joins the whole bar's name and the items."
+        }
+      ]
     },
     "detectIntent": {
       "kind": "function",
@@ -92023,6 +94209,11 @@
     "formatCompactNumber": {
       "kind": "function",
       "source": "src/lib/chart/format/compact.ts",
+      "props": []
+    },
+    "formatContribution": {
+      "kind": "function",
+      "source": "src/quant/contribution-model.ts",
       "props": []
     },
     "formatCount": {
@@ -92691,6 +94882,11 @@
       "source": "src/quant/quantile-model.ts",
       "props": []
     },
+    "layoutContribution": {
+      "kind": "function",
+      "source": "src/quant/contribution-model.ts",
+      "props": []
+    },
     "layoutFlow": {
       "kind": "function",
       "source": "src/quant/flow-sankey-model.ts",
@@ -92769,6 +94965,48 @@
         },
         {
           "name": "scale",
+          "type": "number",
+          "required": false,
+          "description": ""
+        }
+      ]
+    },
+    "layoutLeaders": {
+      "kind": "function",
+      "source": "src/katana/leader-model.ts",
+      "props": [
+        {
+          "name": "x",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "y",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "width",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "gap",
+          "type": "number",
+          "required": false,
+          "description": "标签框与锚点列之间、相邻标签框之间的空隙（px）。默认 8 与 4。"
+        },
+        {
+          "name": "spacing",
           "type": "number",
           "required": false,
           "description": ""
@@ -93467,6 +95705,72 @@
       "kind": "function",
       "source": "../dots/src/image.ts",
       "props": []
+    },
+    "placeBreakdownCard": {
+      "kind": "function",
+      "source": "src/quant/breakdown-card-model.ts",
+      "props": [
+        {
+          "name": "top",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "left",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "right",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "bottom",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "width",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "width",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "top",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "bottom",
+          "type": "number",
+          "required": true,
+          "description": ""
+        }
+      ]
     },
     "plainPrice": {
       "kind": "function",
@@ -94366,6 +96670,11 @@
     "sharesOfLevels": {
       "kind": "function",
       "source": "src/cn/sentiment-levels.ts",
+      "props": []
+    },
+    "sheetNumber": {
+      "kind": "function",
+      "source": "src/katana/sheet-frame.tsx",
       "props": []
     },
     "sheetVariants": {
@@ -95640,6 +97949,30 @@
           "type": "number",
           "required": true,
           "description": "Average entry price."
+        }
+      ]
+    },
+    "upFlatDownShares": {
+      "kind": "function",
+      "source": "src/quotes/up-flat-down-bar.tsx",
+      "props": [
+        {
+          "name": "up",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "flat",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "down",
+          "type": "number",
+          "required": true,
+          "description": ""
         }
       ]
     },

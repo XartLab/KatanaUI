@@ -99,9 +99,19 @@
           "target": "~/src/katana/ui/theme/badge.css"
         },
         {
+          "path": "src/theme/batch-progress.css",
+          "type": "registry:file",
+          "target": "~/src/katana/ui/theme/batch-progress.css"
+        },
+        {
           "path": "src/theme/board-strength-rank.css",
           "type": "registry:file",
           "target": "~/src/katana/ui/theme/board-strength-rank.css"
+        },
+        {
+          "path": "src/theme/breakdown-card.css",
+          "type": "registry:file",
+          "target": "~/src/katana/ui/theme/breakdown-card.css"
         },
         {
           "path": "src/theme/brush-chart.css",
@@ -299,6 +309,11 @@
           "target": "~/src/katana/ui/theme/continuity.css"
         },
         {
+          "path": "src/theme/contribution-bar.css",
+          "type": "registry:file",
+          "target": "~/src/katana/ui/theme/contribution-bar.css"
+        },
+        {
           "path": "src/theme/copy-button.css",
           "type": "registry:file",
           "target": "~/src/katana/ui/theme/copy-button.css"
@@ -352,6 +367,11 @@
           "path": "src/theme/dialog.css",
           "type": "registry:file",
           "target": "~/src/katana/ui/theme/dialog.css"
+        },
+        {
+          "path": "src/theme/dimension.css",
+          "type": "registry:file",
+          "target": "~/src/katana/ui/theme/dimension.css"
         },
         {
           "path": "src/theme/distribution-bars.css",
@@ -494,6 +514,11 @@
           "target": "~/src/katana/ui/theme/graphite.css"
         },
         {
+          "path": "src/theme/hatch-fill.css",
+          "type": "registry:file",
+          "target": "~/src/katana/ui/theme/hatch-fill.css"
+        },
+        {
           "path": "src/theme/heat-strip.css",
           "type": "registry:file",
           "target": "~/src/katana/ui/theme/heat-strip.css"
@@ -517,6 +542,11 @@
           "path": "src/theme/hypothesis-ledger.css",
           "type": "registry:file",
           "target": "~/src/katana/ui/theme/hypothesis-ledger.css"
+        },
+        {
+          "path": "src/theme/inline-confirm.css",
+          "type": "registry:file",
+          "target": "~/src/katana/ui/theme/inline-confirm.css"
         },
         {
           "path": "src/theme/inline-edit.css",
@@ -559,6 +589,11 @@
           "target": "~/src/katana/ui/theme/lcd.css"
         },
         {
+          "path": "src/theme/leader.css",
+          "type": "registry:file",
+          "target": "~/src/katana/ui/theme/leader.css"
+        },
+        {
           "path": "src/theme/led.css",
           "type": "registry:file",
           "target": "~/src/katana/ui/theme/led.css"
@@ -597,6 +632,11 @@
           "path": "src/theme/mae-mfe-scatter.css",
           "type": "registry:file",
           "target": "~/src/katana/ui/theme/mae-mfe-scatter.css"
+        },
+        {
+          "path": "src/theme/marginal-plot.css",
+          "type": "registry:file",
+          "target": "~/src/katana/ui/theme/marginal-plot.css"
         },
         {
           "path": "src/theme/markdown.css",
@@ -687,6 +727,11 @@
           "path": "src/theme/omnibox.css",
           "type": "registry:file",
           "target": "~/src/katana/ui/theme/omnibox.css"
+        },
+        {
+          "path": "src/theme/op-status.css",
+          "type": "registry:file",
+          "target": "~/src/katana/ui/theme/op-status.css"
         },
         {
           "path": "src/theme/options-chain.css",
@@ -909,6 +954,11 @@
           "target": "~/src/katana/ui/theme/running-now.css"
         },
         {
+          "path": "src/theme/scale-bar.css",
+          "type": "registry:file",
+          "target": "~/src/katana/ui/theme/scale-bar.css"
+        },
+        {
           "path": "src/theme/scheduled-runs.css",
           "type": "registry:file",
           "target": "~/src/katana/ui/theme/scheduled-runs.css"
@@ -934,6 +984,11 @@
           "target": "~/src/katana/ui/theme/series-explorer.css"
         },
         {
+          "path": "src/theme/sheet-frame.css",
+          "type": "registry:file",
+          "target": "~/src/katana/ui/theme/sheet-frame.css"
+        },
+        {
           "path": "src/theme/shortcut-recorder.css",
           "type": "registry:file",
           "target": "~/src/katana/ui/theme/shortcut-recorder.css"
@@ -957,6 +1012,11 @@
           "path": "src/theme/small-multiples.css",
           "type": "registry:file",
           "target": "~/src/katana/ui/theme/small-multiples.css"
+        },
+        {
+          "path": "src/theme/sourced-number-card.css",
+          "type": "registry:file",
+          "target": "~/src/katana/ui/theme/sourced-number-card.css"
         },
         {
           "path": "src/theme/spark-tile.css",
@@ -1122,6 +1182,11 @@
           "path": "src/theme/underwater-chart.css",
           "type": "registry:file",
           "target": "~/src/katana/ui/theme/underwater-chart.css"
+        },
+        {
+          "path": "src/theme/up-flat-down-bar.css",
+          "type": "registry:file",
+          "target": "~/src/katana/ui/theme/up-flat-down-bar.css"
         },
         {
           "path": "src/theme/uptime-bars.css",
@@ -2090,6 +2155,22 @@
       ]
     },
     {
+      "name": "use-title-when-truncated",
+      "type": "registry:lib",
+      "title": "Use Title When Truncated",
+      "description": "单个省略号元素的「真被截断时补 title」：useTitleWhenTruncated() 每次渲染后与尺寸变化时量一次（#485，OpStatus、BatchProgress 用）。",
+      "registryDependencies": [
+        "@katana/truncation-title"
+      ],
+      "files": [
+        {
+          "path": "src/lib/use-title-when-truncated.ts",
+          "type": "registry:lib",
+          "target": "~/src/katana/ui/lib/use-title-when-truncated.ts"
+        }
+      ]
+    },
+    {
       "name": "use-type-to-search",
       "type": "registry:lib",
       "title": "Use Type To Search",
@@ -2200,7 +2281,7 @@
       "name": "chart-kit",
       "type": "registry:component",
       "title": "Chart Kit",
-      "description": "图表共用底座：配色分配（series / seq / div）、点阵纹理、LCD tooltip、末点、轴与网格、图右上三件（表格视图、导出、全屏）。",
+      "description": "一根横条的全长对应满分，每段长 = 这一项贡献的分 ÷ 满分，段首尾相接，所以条的长度就是总分（#484，来自 KATANAview #2856 龙头分的 6 段拆解）。缺的项（value 为 null，或 NaN、Infinity）不画段、也不占长度，缺什么写在旁边或拆解卡里。段与段之间 1px 用容器底色隔开（画成段左缘内侧的阴影，不占长度：段宽像素比例 = 分值比例）。active 给一段：那段照常，其余淡到 0.35。负贡献不画成段（长度不能是负的），合计后从正贡献的末端往回盖一段 45° 斜纹，实心部分的长度 = 净分；超满分时截在末端（越过的那段截短、后面的不画），右端一道 2px 主文字色竖线（不用告警黄：跟 series-5 黄段分不开）。分类色用 TONE_SAFE_SERIES（蓝、黄、紫、浅灰、青，再多折进「其他」灰）：series-1 橙红、series-3 绿、series-7 玫红会被读成涨跌，series-6 青在 Graphite 离铬绿太近排最后。不加动效：行情表频繁刷新。",
       "dependencies": [
         "@tanstack/react-virtual@3.14.34",
         "lucide-react@1.90.0"
@@ -2863,6 +2944,7 @@
       "registryDependencies": [
         "@katana/cn",
         "@katana/overlay-room",
+        "@katana/popover",
         "@katana/radix-compat"
       ],
       "files": [
@@ -3880,6 +3962,23 @@
       ]
     },
     {
+      "name": "dimension",
+      "type": "registry:component",
+      "title": "Dimension",
+      "description": "工程图的尺寸标注，画在调用方的 <svg> 里：两点之间水平或竖直的一段，两端止挡（tick 垂直短线 8px、arrow 7×5 实心箭头、slash 45° 斜线），offset 不为 0 时从两点各引一条界线（离点 2px 起、越过尺寸线 3px）。读数在中间把线截断，两侧各留 4px：读数宽度在 layout effect 里用 getBBox 量（字体加载完再量一次），不按字数猜；两端之间放不下「读数 + 8 + 两个止挡」时读数挪到线外（横向在右端外、竖向在上端外），线不断开。读数是 LCD 等宽字、11px、tabular 数字；缺值画「—」。",
+      "registryDependencies": [
+        "@katana/cn",
+        "@katana/svg-text-measure"
+      ],
+      "files": [
+        {
+          "path": "src/katana/dimension.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/katana/dimension.tsx"
+        }
+      ]
+    },
+    {
       "name": "dither-chart",
       "type": "registry:component",
       "title": "Dither Chart",
@@ -4063,6 +4162,23 @@
       ]
     },
     {
+      "name": "hatch-fill",
+      "type": "registry:component",
+      "title": "Hatch Fill",
+      "description": "把 children 里的任意 SVG 形状（rect、path、polygon）填成剖面线，节奏同 token --hatch：1px 线、6px 周期、45°（「/」），线色默认分隔线 tertiary（与 --hatch 同色），--hatch-fill-color 可覆盖；angle 给 -45（「\\」）区分相邻的第二种剖面，0 横线、90 竖线。线的 display 读 --chart-fill-hatch（与 DotFill 的纹理开关同一个变量），缺省显示。纯装饰，对读屏隐藏。",
+      "registryDependencies": [
+        "@katana/chart-kit",
+        "@katana/cn"
+      ],
+      "files": [
+        {
+          "path": "src/katana/hatch-fill.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/katana/hatch-fill.tsx"
+        }
+      ]
+    },
+    {
       "name": "hover-expand",
       "type": "registry:component",
       "title": "Hover Expand",
@@ -4165,6 +4281,37 @@
           "path": "src/katana/lcd.tsx",
           "type": "registry:component",
           "target": "~/src/katana/ui/katana/lcd.tsx"
+        }
+      ]
+    },
+    {
+      "name": "leader-model",
+      "type": "registry:lib",
+      "title": "Leader Model",
+      "description": "从锚点（r=2 实心圆点）拉一条折线到标签：先斜到「肩」，再平 8px 到标签，标签离线端 4px。Leader 是一条，标签那一端由调用方给（在锚点右边就往右写，否则往左）；Leaders 是一组：量每个标签的宽高（getBBox），交给纯函数 layoutLeaders 排开——左右各一列（左列右对齐到左侧锚点最左 x − 12，右列左对齐到右侧锚点最右 x + 12），两列横向会相交时退成一列；列内按标签中线对锚点排序，前推、后推各一遍，相邻间隔 4px。标签框两两不相交、全在 bounds 里，总高放不下的按排序靠后的先藏，个数写在 data-overflow 上。",
+      "files": [
+        {
+          "path": "src/katana/leader-model.ts",
+          "type": "registry:lib",
+          "target": "~/src/katana/ui/katana/leader-model.ts"
+        }
+      ]
+    },
+    {
+      "name": "leader",
+      "type": "registry:component",
+      "title": "Leader",
+      "description": "从锚点（r=2 实心圆点）拉一条折线到标签：先斜到「肩」，再平 8px 到标签，标签离线端 4px。Leader 是一条，标签那一端由调用方给（在锚点右边就往右写，否则往左）；Leaders 是一组：量每个标签的宽高（getBBox），交给纯函数 layoutLeaders 排开——左右各一列（左列右对齐到左侧锚点最左 x − 12，右列左对齐到右侧锚点最右 x + 12），两列横向会相交时退成一列；列内按标签中线对锚点排序，前推、后推各一遍，相邻间隔 4px。标签框两两不相交、全在 bounds 里，总高放不下的按排序靠后的先藏，个数写在 data-overflow 上。",
+      "registryDependencies": [
+        "@katana/cn",
+        "@katana/leader-model",
+        "@katana/svg-text-measure"
+      ],
+      "files": [
+        {
+          "path": "src/katana/leader.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/katana/leader.tsx"
         }
       ]
     },
@@ -4560,6 +4707,23 @@
       ]
     },
     {
+      "name": "scale-bar",
+      "type": "registry:component",
+      "title": "Scale Bar",
+      "description": "一条 4px 高的分段条，黑白相间（实段填主字色，空段只描边），刻度短线 3px，刻度字在下方：条长 = length × pxPerUnit。刻度字的宽是量出来的：起点字靠左、终点字（连单位）靠右、中间居中；中间每隔几个写一个，使相邻写字的刻度至少隔 1.5 个最宽的字加 8px，离终点字不到 8px 的不写；整条短到放不下起点字与终点字时只写终点。字是 LCD 等宽、10px、tabular，次级字色，单位跟在终点数后。",
+      "registryDependencies": [
+        "@katana/cn",
+        "@katana/svg-text-measure"
+      ],
+      "files": [
+        {
+          "path": "src/katana/scale-bar.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/katana/scale-bar.tsx"
+        }
+      ]
+    },
+    {
       "name": "scroll-progress",
       "type": "registry:component",
       "title": "Scroll Progress",
@@ -4599,6 +4763,22 @@
       ]
     },
     {
+      "name": "sheet-frame",
+      "type": "registry:component",
+      "title": "Sheet Frame",
+      "description": "页面级的图纸外框：四角十字对位标记（十字加 r=3 的圆，中心压在外框角上），正文槽，底边标题栏——标题与副标题在左，字段（图号、页码、文件号……）在右一格一项，值用 LCD 等宽字、tabular 数字。外观只由 variant 定（default 一道细边、double 内缩 5px 再一道、bare 不画边），尺寸三档只改内距与标记：small 12 / 10px、default 16 / 12px、large 24 / 16px（标题换 title 字号）。文字全由调用方传，页码用 sheetNumber(2, 3) 得「02 / 03」。",
+      "registryDependencies": [
+        "@katana/cn"
+      ],
+      "files": [
+        {
+          "path": "src/katana/sheet-frame.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/katana/sheet-frame.tsx"
+        }
+      ]
+    },
+    {
       "name": "skeleton",
       "type": "registry:component",
       "title": "Skeleton",
@@ -4611,6 +4791,23 @@
           "path": "src/katana/skeleton.tsx",
           "type": "registry:component",
           "target": "~/src/katana/ui/katana/skeleton.tsx"
+        }
+      ]
+    },
+    {
+      "name": "sourced-number-card",
+      "type": "registry:component",
+      "title": "Sourced Number Card",
+      "description": "表格里一个数的悬停卡：上面一行名字（左）与值（右，等宽数字），下面几行「名：值」写报告期、公告日、单位、口径，再几句补充写为什么是空、还有哪些提醒，卡底一行小字写键盘怎么用。卡只管样子，开关、定位、悬停延时由调用方定；放进 PopoverContent（variant=\"bare\"、material=\"solid\"、className=\"k-mat-overlay\"），一张表共用一张卡。搬自 KATANAview #2854（自选的财务列）。",
+      "registryDependencies": [
+        "@katana/cn",
+        "@katana/tone"
+      ],
+      "files": [
+        {
+          "path": "src/katana/sourced-number-card.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/katana/sourced-number-card.tsx"
         }
       ]
     },
@@ -4708,6 +4905,19 @@
           "path": "src/katana/step-player.tsx",
           "type": "registry:component",
           "target": "~/src/katana/ui/katana/step-player.tsx"
+        }
+      ]
+    },
+    {
+      "name": "svg-text-measure",
+      "type": "registry:lib",
+      "title": "Svg Text Measure",
+      "description": "量 SVG 文字的实际宽高（getBBox，字体加载完重量），量不到时按字形估算；Dimension、Leaders、ScaleBar 用。",
+      "files": [
+        {
+          "path": "src/katana/svg-text-measure.ts",
+          "type": "registry:lib",
+          "target": "~/src/katana/ui/katana/svg-text-measure.ts"
         }
       ]
     },
@@ -4885,6 +5095,26 @@
           "path": "src/patterns/animated-file-upload.tsx",
           "type": "registry:component",
           "target": "~/src/katana/ui/patterns/animated-file-upload.tsx"
+        }
+      ]
+    },
+    {
+      "name": "batch-progress",
+      "type": "registry:component",
+      "title": "Batch Progress",
+      "description": "带进度的批量操作：左边标题与「第几条 / 共几条」，中间细进度条，右边按钮，下面一行小结。计数是等宽数字、按总数的位数占位，9 → 10、999 → 1000 时进度条与按钮不挪。窄了自动折成两行。搬自 KATANAview 1083262 的 src/ui/BatchProgress.tsx。",
+      "registryDependencies": [
+        "@katana/cn",
+        "@katana/progress",
+        "@katana/room",
+        "@katana/severity",
+        "@katana/use-title-when-truncated"
+      ],
+      "files": [
+        {
+          "path": "src/patterns/batch-progress.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/patterns/batch-progress.tsx"
         }
       ]
     },
@@ -5493,6 +5723,25 @@
       ]
     },
     {
+      "name": "inline-confirm",
+      "type": "registry:component",
+      "title": "Inline Confirm",
+      "description": "不开对话框的二次确认：在按钮下面展开一块，标题一句、影响逐条、末尾一句能不能恢复，最后「取消」「确认」。左边 2px 危险色细线，不加框。展开时焦点落在取消上，Esc 等于取消，关上后焦点回到打开前的按钮。搬自 KATANAview 1083262 的 src/ui/InlineConfirm.tsx。",
+      "registryDependencies": [
+        "@katana/button",
+        "@katana/cn",
+        "@katana/collapsible",
+        "@katana/continuity"
+      ],
+      "files": [
+        {
+          "path": "src/patterns/inline-confirm.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/patterns/inline-confirm.tsx"
+        }
+      ]
+    },
+    {
       "name": "inline-edit",
       "type": "registry:component",
       "title": "Inline Edit",
@@ -5530,6 +5779,60 @@
           "path": "src/patterns/list-box.tsx",
           "type": "registry:component",
           "target": "~/src/katana/ui/patterns/list-box.tsx"
+        }
+      ]
+    },
+    {
+      "name": "marginal-plot-draw",
+      "type": "registry:lib",
+      "title": "Marginal Plot Draw",
+      "description": "MarginalPlot 的绘制：格子画成一格一像素的图再放大到画布，等高线经 contour-math 每条等级一条 path，投影条合成一条 path。",
+      "registryDependencies": [
+        "@katana/contour-math",
+        "@katana/marginal-plot-model"
+      ],
+      "files": [
+        {
+          "path": "src/patterns/marginal-plot-draw.ts",
+          "type": "registry:lib",
+          "target": "~/src/katana/ui/patterns/marginal-plot-draw.ts"
+        }
+      ]
+    },
+    {
+      "name": "marginal-plot-model",
+      "type": "registry:lib",
+      "title": "Marginal Plot Model",
+      "description": "MarginalPlot 的纯逻辑：二维格按 bin 聚合（和、有效数、最大三份，三种投影降采样前后不变）、两条边缘投影、排版、十字准线几何与键盘走格，配 fast-check 性质测试。",
+      "registryDependencies": [
+        "@katana/use-scrubber"
+      ],
+      "files": [
+        {
+          "path": "src/patterns/marginal-plot-model.ts",
+          "type": "registry:lib",
+          "target": "~/src/katana/ui/patterns/marginal-plot-model.ts"
+        }
+      ]
+    },
+    {
+      "name": "marginal-plot",
+      "type": "registry:component",
+      "title": "Marginal Plot",
+      "description": "一张二维格（热力格或等高线）加两条一维投影：顶部是沿 y 聚合的每一列，左侧是沿 x 聚合的每一行，十字准线在三块里联动。像二维谱图页：主图是二维数据，边上各挂一条沿轴聚合的曲线。聚合方式 sum / mean / max；格子与等高线一键切换，准线位置不丢。格多于主图像素时按 bin 聚合，格子画在画布上、等高线每条等级一条 path，不为每格一个节点。版式取自二维谱图页与 NSH UI 的图纸语法（只学语法），实现原创。",
+      "registryDependencies": [
+        "@katana/chart-kit",
+        "@katana/cn",
+        "@katana/focus",
+        "@katana/marginal-plot-draw",
+        "@katana/marginal-plot-model",
+        "@katana/toggle-group"
+      ],
+      "files": [
+        {
+          "path": "src/patterns/marginal-plot.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/patterns/marginal-plot.tsx"
         }
       ]
     },
@@ -5641,6 +5944,24 @@
           "path": "src/patterns/number-input.tsx",
           "type": "registry:component",
           "target": "~/src/katana/ui/patterns/number-input.tsx"
+        }
+      ]
+    },
+    {
+      "name": "op-status",
+      "type": "registry:component",
+      "title": "Op Status",
+      "description": "一个操作的就地状态行：一句话写进行到哪、做完的结果或失败原因；进行中且知道总数时下面一条 2px 细进度条。高 20px（caption 一行 16px + 2px 间隔 + 2px 条），五种语气一样高，空闲不给字也占着，按钮与下面的内容不跳。搬自 KATANAview 1083262 的 src/ui/OpStatus.tsx。",
+      "registryDependencies": [
+        "@katana/cn",
+        "@katana/progress",
+        "@katana/use-title-when-truncated"
+      ],
+      "files": [
+        {
+          "path": "src/patterns/op-status.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/patterns/op-status.tsx"
         }
       ]
     },
@@ -7173,6 +7494,23 @@
           "path": "src/quotes/treemap.tsx",
           "type": "registry:component",
           "target": "~/src/katana/ui/quotes/treemap.tsx"
+        }
+      ]
+    },
+    {
+      "name": "up-flat-down-bar",
+      "type": "registry:component",
+      "title": "Up Flat Down Bar",
+      "description": "一根 4px 高、2px 圆角的细条，从左到右按家数占比画涨、平、跌（#484，来自 KATANAview #2856 两榜每行的上涨占比条）。涨跌两段用 --k-tone-up / down-foreground，跟着 data-updown 换红绿；平盘是中性的 --k-tone-flat-foreground；轨道 --k-container-track-background。三个数都是 0（全部停牌）只画空轨道。默认 role=\"img\"，读屏名念三个数与整数占比（最大余数法，三项加起来正好 100），文字由 labels 写；旁边已经写了数时给 decorative。",
+      "registryDependencies": [
+        "@katana/cn",
+        "@katana/tone"
+      ],
+      "files": [
+        {
+          "path": "src/quotes/up-flat-down-bar.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/quotes/up-flat-down-bar.tsx"
         }
       ]
     },
@@ -9202,6 +9540,40 @@
       ]
     },
     {
+      "name": "breakdown-card-model",
+      "type": "registry:component",
+      "title": "Breakdown Card Model",
+      "description": "一项得分是怎么来的（#484，来自 KATANAview #2856 的 LeaderCard）：标题行左边名字、右边总分与口径；一张「项 / 原值 / 分 / 权重 / 贡献」的小表，行首色块跟贡献条同色，当前段那一行高亮；缺的项整行写调用方给的那句（如「缺，不进分：数据源没有量比」），告警色，色块空心；卡底一行注释。数字列等宽数字、右对齐，项名超过 10em 省略号截断。固定定位、不接指针；给 anchor（一个元素）就自己量、用 placeBreakdownCard 贴着它放（默认下方 8px，放不下翻面，再平移回视窗四边 16px 以内），不给就照 style 的 left / top。数与文字都由调用方算好传进来。",
+      "registryDependencies": [
+        "@katana/overlay-room"
+      ],
+      "files": [
+        {
+          "path": "src/quant/breakdown-card-model.ts",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/quant/breakdown-card-model.ts"
+        }
+      ]
+    },
+    {
+      "name": "breakdown-card",
+      "type": "registry:component",
+      "title": "Breakdown Card",
+      "description": "一项得分是怎么来的（#484，来自 KATANAview #2856 的 LeaderCard）：标题行左边名字、右边总分与口径；一张「项 / 原值 / 分 / 权重 / 贡献」的小表，行首色块跟贡献条同色，当前段那一行高亮；缺的项整行写调用方给的那句（如「缺，不进分：数据源没有量比」），告警色，色块空心；卡底一行注释。数字列等宽数字、右对齐，项名超过 10em 省略号截断。固定定位、不接指针；给 anchor（一个元素）就自己量、用 placeBreakdownCard 贴着它放（默认下方 8px，放不下翻面，再平移回视窗四边 16px 以内），不给就照 style 的 left / top。数与文字都由调用方算好传进来。",
+      "registryDependencies": [
+        "@katana/breakdown-card-model",
+        "@katana/cn",
+        "@katana/overlay-room"
+      ],
+      "files": [
+        {
+          "path": "src/quant/breakdown-card.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/quant/breakdown-card.tsx"
+        }
+      ]
+    },
+    {
       "name": "brush-chart",
       "type": "registry:component",
       "title": "Brush Chart",
@@ -9325,6 +9697,37 @@
           "path": "src/quant/connected-scatter.tsx",
           "type": "registry:component",
           "target": "~/src/katana/ui/quant/connected-scatter.tsx"
+        }
+      ]
+    },
+    {
+      "name": "contribution-bar",
+      "type": "registry:component",
+      "title": "Contribution Bar",
+      "description": "一根横条的全长对应满分，每段长 = 这一项贡献的分 ÷ 满分，段首尾相接，所以条的长度就是总分（#484，来自 KATANAview #2856 龙头分的 6 段拆解）。缺的项（value 为 null，或 NaN、Infinity）不画段、也不占长度，缺什么写在旁边或拆解卡里。段与段之间 1px 用容器底色隔开（画成段左缘内侧的阴影，不占长度：段宽像素比例 = 分值比例）。active 给一段：那段照常，其余淡到 0.35。负贡献不画成段（长度不能是负的），合计后从正贡献的末端往回盖一段 45° 斜纹，实心部分的长度 = 净分；超满分时截在末端（越过的那段截短、后面的不画），右端一道 2px 主文字色竖线（不用告警黄：跟 series-5 黄段分不开）。分类色用 TONE_SAFE_SERIES（蓝、黄、紫、浅灰、青，再多折进「其他」灰）：series-1 橙红、series-3 绿、series-7 玫红会被读成涨跌，series-6 青在 Graphite 离铬绿太近排最后。不加动效：行情表频繁刷新。",
+      "registryDependencies": [
+        "@katana/cn",
+        "@katana/contribution-model",
+        "@katana/focus"
+      ],
+      "files": [
+        {
+          "path": "src/quant/contribution-bar.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/quant/contribution-bar.tsx"
+        }
+      ]
+    },
+    {
+      "name": "contribution-model",
+      "type": "registry:component",
+      "title": "Contribution Model",
+      "description": "一根横条的全长对应满分，每段长 = 这一项贡献的分 ÷ 满分，段首尾相接，所以条的长度就是总分（#484，来自 KATANAview #2856 龙头分的 6 段拆解）。缺的项（value 为 null，或 NaN、Infinity）不画段、也不占长度，缺什么写在旁边或拆解卡里。段与段之间 1px 用容器底色隔开（画成段左缘内侧的阴影，不占长度：段宽像素比例 = 分值比例）。active 给一段：那段照常，其余淡到 0.35。负贡献不画成段（长度不能是负的），合计后从正贡献的末端往回盖一段 45° 斜纹，实心部分的长度 = 净分；超满分时截在末端（越过的那段截短、后面的不画），右端一道 2px 主文字色竖线（不用告警黄：跟 series-5 黄段分不开）。分类色用 TONE_SAFE_SERIES（蓝、黄、紫、浅灰、青，再多折进「其他」灰）：series-1 橙红、series-3 绿、series-7 玫红会被读成涨跌，series-6 青在 Graphite 离铬绿太近排最后。不加动效：行情表频繁刷新。",
+      "files": [
+        {
+          "path": "src/quant/contribution-model.ts",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/quant/contribution-model.ts"
         }
       ]
     },
@@ -10751,7 +11154,8 @@
       "title": "Cn Auction Model",
       "description": "09:15–09:25 集合竞价的撮合价画成台阶（价格在两个时刻之间不变，到下一个时刻才跳），台阶下是匹配量柱；09:20 起不可撤单画一条竖的虚分界，昨收给了就画横的虚参考线，台阶按最新撮合价对昨收着涨跌色（跟 data-updown，没有昨收不着色）；上方读数是最新撮合价、相对昨收的涨跌幅与匹配量。横轴只有这十分钟。同一套台阶还有迷你版 AuctionStepSpark，DataGrid 的 auctionStep 列类型用它（可按相对昨收的涨跌幅排序）。点由调用方给，不带行情。",
       "registryDependencies": [
-        "@katana/cn-session"
+        "@katana/cn-session",
+        "@katana/quant-format"
       ],
       "files": [
         {
@@ -10771,7 +11175,8 @@
         "@katana/cn-auction-model",
         "@katana/cn-format",
         "@katana/cn-labels",
-        "@katana/cn-value"
+        "@katana/cn-value",
+        "@katana/quant-format"
       ],
       "files": [
         {
@@ -11232,7 +11637,8 @@
         "@katana/cn",
         "@katana/cn-labels",
         "@katana/cn-mini-k-model",
-        "@katana/cn-value"
+        "@katana/cn-value",
+        "@katana/quant-format"
       ],
       "files": [
         {
@@ -11340,6 +11746,9 @@
       "type": "registry:lib",
       "title": "Cn Seat Model",
       "description": "一只票上榜当日的买入前五与卖出前五席位，左右并排（容器窄于 560px 上下排）：每行名次、席位名、游资标签（调用方给）、买入额、卖出额、净额（万 / 亿写法，净额正涨负跌跟 data-updown），每侧一行合计，表下一行写买入合计与卖出合计之差。席位清单与金额由调用方给，件只按买入额 / 卖出额取前几名（默认 5）、算净额与合计；取不到写「—」，不写 0。多只票上榜的横向总览用 NetBuyBar。",
+      "registryDependencies": [
+        "@katana/quant-format"
+      ],
       "files": [
         {
           "path": "src/cn/seat-model.ts",
