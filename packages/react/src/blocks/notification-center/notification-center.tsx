@@ -20,7 +20,10 @@ export function NotificationCenter({ groups, labels, onReadChange }: Notificatio
   const unread = groups.flatMap((group) => group.items.filter((item) => !item.read).map((item) => item.id))
   const empty = groups.every((group) => !group.items.length)
   return (
-    <section data-slot="notification-center" className="k-text-body flex min-w-0 flex-col gap-3 text-ink">
+    <section
+      data-slot="notification-center"
+      className="k-text-body flex min-w-0 flex-col gap-3 text-(color:--k-content-body-foreground)"
+    >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <ToggleGroup
           size="sm"
@@ -40,7 +43,7 @@ export function NotificationCenter({ groups, labels, onReadChange }: Notificatio
         </Button>
       </div>
       {empty || (onlyUnread && !unread.length) ? (
-        <p role="status" className="k-text-caption text-ink-2">
+        <p role="status" className="k-text-caption text-(color:--k-content-secondary-foreground)">
           {empty ? labels.empty : labels.caughtUp}
         </p>
       ) : null}
@@ -49,11 +52,15 @@ export function NotificationCenter({ groups, labels, onReadChange }: Notificatio
         if (!items.length) return null
         return (
           <section key={group.id} aria-label={group.label}>
-            <h3 className="k-text-caption m-0 py-2 font-normal text-ink-2">
+            <h3 className="k-text-caption m-0 py-2 font-normal text-(color:--k-content-secondary-foreground)">
               {group.label} · {items.length}
             </h3>
             {items.map((item) => (
-              <div key={item.id} className="flex items-start gap-2 border-t border-line py-1" data-read={item.read}>
+              <div
+                key={item.id}
+                className="flex items-start gap-2 border-t border-(color:--k-separable-tertiary-borderColor) py-1"
+                data-read={item.read}
+              >
                 <div className="min-w-0 flex-1">
                   <Collapsible>
                     <CollapsibleTrigger>
@@ -64,7 +71,11 @@ export function NotificationCenter({ groups, labels, onReadChange }: Notificatio
                           style={{ visibility: item.read ? 'hidden' : 'visible' }}
                         />
                         <span
-                          className={item.read ? 'truncate text-ink-2' : 'truncate font-semibold'}
+                          className={
+                            item.read
+                              ? 'truncate text-(color:--k-content-secondary-foreground)'
+                              : 'truncate font-semibold'
+                          }
                           title={item.title}
                         >
                           {item.title}
@@ -72,11 +83,15 @@ export function NotificationCenter({ groups, labels, onReadChange }: Notificatio
                       </span>
                     </CollapsibleTrigger>
                     <CollapsibleContent>
-                      <div className="k-text-caption py-2 text-ink-2 wrap-anywhere">{item.detail}</div>
+                      <div className="k-text-caption py-2 text-(color:--k-content-secondary-foreground) wrap-anywhere">
+                        {item.detail}
+                      </div>
                     </CollapsibleContent>
                   </Collapsible>
                 </div>
-                <span className="k-text-caption shrink-0 self-start py-1 text-ink-2">{item.time}</span>
+                <span className="k-text-caption shrink-0 self-start py-1 text-(color:--k-content-secondary-foreground)">
+                  {item.time}
+                </span>
                 <Button
                   size="sm"
                   variant="ghost"
