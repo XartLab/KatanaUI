@@ -17062,10 +17062,10 @@
         },
         {
           "name": "variant",
-          "type": "'dot' | 'count' | 'status'",
+          "type": "'dot' | 'count' | 'status' | 'inline'",
           "required": false,
           "default": "'dot'",
-          "description": "dot is a plain dot, count shows the number, status shows a coloured dot."
+          "description": "dot is a plain dot, count shows the number on a corner, status shows a coloured dot, inline shows the number in neutral flow (after text, not on a corner)."
         },
         {
           "name": "count",
@@ -17093,7 +17093,7 @@
           "type": "CountBadgeStatus",
           "required": false,
           "default": "'online'",
-          "description": "Which colour the status variant uses."
+          "description": "Which colour the badge uses: the status variant's dot colour, or the inline variant's tint (neutral is the muted grey; anything else is the accent)."
         },
         {
           "name": "ping",
@@ -17107,12 +17107,12 @@
           "type": "CountBadgePosition",
           "required": false,
           "default": "'top-right'",
-          "description": "Which corner of the children the badge sits on."
+          "description": "Which corner of the children the badge sits on (not used by inline)."
         },
         {
           "name": "label",
           "type": "string",
-          "required": true,
+          "required": false,
           "description": "Accessible name of the badge, for example \"3 unread alerts\"; required when the badge carries meaning."
         },
         {
@@ -17140,9 +17140,9 @@
         },
         {
           "name": "variant",
-          "type": "'dot' | 'count' | 'status'",
+          "type": "'dot' | 'count' | 'status' | 'inline'",
           "required": false,
-          "description": "dot is a plain dot, count shows the number, status shows a coloured dot."
+          "description": "dot is a plain dot, count shows the number on a corner, status shows a coloured dot, inline shows the number in neutral flow (after text, not on a corner)."
         },
         {
           "name": "count",
@@ -17166,7 +17166,7 @@
           "name": "status",
           "type": "CountBadgeStatus",
           "required": false,
-          "description": "Which colour the status variant uses."
+          "description": "Which colour the badge uses: the status variant's dot colour, or the inline variant's tint (neutral is the muted grey; anything else is the accent)."
         },
         {
           "name": "ping",
@@ -17178,12 +17178,12 @@
           "name": "position",
           "type": "CountBadgePosition",
           "required": false,
-          "description": "Which corner of the children the badge sits on."
+          "description": "Which corner of the children the badge sits on (not used by inline)."
         },
         {
           "name": "label",
           "type": "string",
-          "required": true,
+          "required": false,
           "description": "Accessible name of the badge, for example \"3 unread alerts\"; required when the badge carries meaning."
         },
         {
@@ -38312,6 +38312,30 @@
           "type": "string",
           "required": false,
           "description": "数值下面的徽标（如 MEGA CAP）。"
+        },
+        {
+          "name": "sub",
+          "type": "ReactNode",
+          "required": false,
+          "description": "数值后的副行节点（可放已上色的盈亏文字等）；网格排法画在数值下一行，行内排法跟在数值后同一行。"
+        },
+        {
+          "name": "pressed",
+          "type": "boolean",
+          "required": false,
+          "description": "给了就是可切换项：标签画成带 aria-pressed 的钮（按下描边在整项上）；不给照旧（只跟随顶层 onSelect 或纯文字）。"
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "description": "可切换项禁用的样子：钮不可点。"
+        },
+        {
+          "name": "onPress",
+          "type": "() => void",
+          "required": false,
+          "description": "可切换项的点击回调；与顶层 onSelect 并存时本项优先走 onPress。"
         }
       ]
     },
@@ -38355,6 +38379,13 @@
           "required": false,
           "default": "3",
           "description": "Number of grid columns, 3 by default."
+        },
+        {
+          "name": "layout",
+          "type": "'grid' | 'inline'",
+          "required": false,
+          "default": "'grid'",
+          "description": "grid 是原来的标题加网格；inline 是一行紧凑排法（标签在数值左、副行在数值后），标题只给读屏（section 的 aria-label 照旧）。"
         },
         {
           "name": "className",
@@ -38403,6 +38434,12 @@
           "type": "number",
           "required": false,
           "description": "Number of grid columns, 3 by default."
+        },
+        {
+          "name": "layout",
+          "type": "'grid' | 'inline'",
+          "required": false,
+          "description": "grid 是原来的标题加网格；inline 是一行紧凑排法（标签在数值左、副行在数值后），标题只给读屏（section 的 aria-label 照旧）。"
         },
         {
           "name": "className",
@@ -46882,6 +46919,12 @@
           "type": "MiniKCardLabels",
           "required": false,
           "description": "Chart and screening date labels, in Simplified Chinese by default."
+        },
+        {
+          "name": "frame",
+          "type": "{ /** viewBox 宽（像素）；外面用 CSS 定实际大小时按此比例拉伸。 */ width?: number /** viewBox 高（像素）。 */ height?: number /** 按位置标命中：candles 的下标（0 起），优先于 hitTime；越界不标。 */ hitIndex?: number /** 整句读屏名（调用方按界面语言写，含名前缀、根数与命中日）；给了盖过 labels 拼的名字。 */ label?: string /** 不足两根时的空态（节点）；给了且不足两根就画它（默认一根照画、空了画 labels.noCandles）。 */ emptyText?: ReactNode }",
+          "required": false,
+          "description": "Standalone chart frame: custom viewBox size, highlight by position, a whole-sentence accessible name, and a custom under-two-candles empty state."
         }
       ]
     },
@@ -46924,6 +46967,12 @@
           "type": "MiniKCardLabels",
           "required": false,
           "description": "Chart and screening date labels, in Simplified Chinese by default."
+        },
+        {
+          "name": "frame",
+          "type": "{ /** viewBox 宽（像素）；外面用 CSS 定实际大小时按此比例拉伸。 */ width?: number /** viewBox 高（像素）。 */ height?: number /** 按位置标命中：candles 的下标（0 起），优先于 hitTime；越界不标。 */ hitIndex?: number /** 整句读屏名（调用方按界面语言写，含名前缀、根数与命中日）；给了盖过 labels 拼的名字。 */ label?: string /** 不足两根时的空态（节点）；给了且不足两根就画它（默认一根照画、空了画 labels.noCandles）。 */ emptyText?: ReactNode }",
+          "required": false,
+          "description": "Standalone chart frame: custom viewBox size, highlight by position, a whole-sentence accessible name, and a custom under-two-candles empty state."
         }
       ]
     },

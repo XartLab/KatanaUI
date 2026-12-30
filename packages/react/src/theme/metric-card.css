@@ -61,6 +61,21 @@
 .k-metric-value.is-empty {
   color: var(--k-content-secondary-foreground);
 }
+.k-metric-value.is-up {
+  color: var(--pnl-up);
+}
+.k-metric-value.is-down {
+  color: var(--pnl-down);
+}
+.k-metric-note {
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: var(--radius-pill);
+  background: var(--k-status-neutral-background);
+  color: var(--k-content-secondary-foreground);
+  font: 500 10px/16px var(--font-sans);
+  white-space: nowrap;
+}
 .k-metric-changes {
   display: flex;
   flex-wrap: wrap;

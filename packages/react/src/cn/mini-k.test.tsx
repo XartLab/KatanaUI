@@ -94,6 +94,41 @@ describe('MiniKline', () => {
     expect(renderToStaticMarkup(<MiniKline movingAverages candles={candles.slice(1)} />)).not.toContain(line)
     expect(renderToStaticMarkup(<MiniKline movingAverages candles={candles} />)).toContain(line)
   })
+  it('frame 定宽高：viewBox 用自定尺寸，影线不随拉伸变粗，量柱按新高度画', () => {
+    const candles = UP.map((c, i) => ({ ...c, volume: 100 * (i + 1) }))
+    const html = renderToStaticMarkup(<MiniKline candles={candles} volume frame={{ width: 300, height: 120 }} />)
+    expect(html).toContain('viewBox="0 0 300 120"')
+    expect(html).toContain('preserveAspectRatio="none"')
+    expect(html).toContain('vector-effect="non-scaling-stroke"')
+    // 量区占四分之一高（120→30），最大量柱高 28，底边贴图底 120。
+    expect(html).toContain('data-slot="mini-k-volume"')
+    expect(html).toContain('y="92"')
+  })
+
+  it('frame 按位置标命中：hitIndex 不靠 time，整句读屏名盖过拼的名字，均线照画', () => {
+    const candles = Array.from({ length: 25 }, (_, i) => ({ ...UP[i % 3]!, volume: 10 }))
+    const html = renderToStaticMarkup(
+      <MiniKline
+        candles={candles}
+        movingAverages
+        frame={{ width: 300, height: 120, hitIndex: 24, label: '示例甲最近 25 根日 K，命中日 2026-12-30' }}
+      />,
+    )
+    expect(html).toContain('data-slot="mini-k-hit" x="288"')
+    expect(html).toContain('aria-label="示例甲最近 25 根日 K，命中日 2026-12-30"')
+    expect(html).toContain('data-ma="20"')
+  })
+
+  it('frame 不足两根的空态可定：画自定义节点；不给 frame 一根照画、零根画默认字', () => {
+    const one = renderToStaticMarkup(<MiniKline candles={UP.slice(0, 1)} frame={{ emptyText: '—' }} />)
+    expect(one).toContain('mini-k-none')
+    expect(one).toContain('>—<')
+    const zero = renderToStaticMarkup(<MiniKline candles={[]} frame={{ emptyText: '—' }} />)
+    expect(zero).toContain('>—<')
+    const drawn = renderToStaticMarkup(<MiniKline candles={UP.slice(0, 1)} />)
+    expect(drawn).toContain('mini-k-chart')
+    expect(drawn).toContain('viewBox="0 0 120 56"')
+  })
 })
 
 describe('MiniKCardGrid', () => {

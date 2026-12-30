@@ -1973,13 +1973,18 @@ export const PAGES: readonly DocPage[] = [
           },
           {
             name: 'trendTone',
-            type: "'direction' | 'neutral' | 'inverse'",
-            desc: '走势线着色：direction 头尾涨跌（默认）；neutral 中性灰白（恐惧贪婪、情绪分这类没有好坏方向的）；inverse 涨是坏（如 VIX），涨取跌色。',
+            type: "'direction' | 'neutral' | 'inverse' | 'signed'",
+            desc: '走势线着色：direction 头尾涨跌（默认）；neutral 中性灰白（恐惧贪婪、情绪分这类没有好坏方向的）；inverse 涨是坏（如 VIX），涨取跌色；signed 线同 direction，另当前数值按自身正负上色（卡片专用）。',
           },
           {
             name: 'labels',
-            type: '{ range?, spark }',
-            desc: '分段控件与走势线的读屏名（整句；旧名 rangeLabel / sparkLabel）。',
+            type: '{ range?, spark, labelTitle?, missingReason? }',
+            desc: '分段控件与走势线的读屏名（整句；旧名 rangeLabel / sparkLabel）；labelTitle 是标题悬停的口径，missingReason 是缺值时「— 原因」的字兼数值格 title。',
+          },
+          {
+            name: 'note',
+            type: 'ReactNode',
+            desc: '标签旁的小标（卡片画在标题后，可自带 title 说明口径；瓦片画在变化旁）。',
           },
           {
             name: 'stages / current',
@@ -7221,10 +7226,27 @@ export const PAGES: readonly DocPage[] = [
             desc: '给了标题与标签就变成按钮，带「›」（onSelect 旧名 onItem）。',
           },
           { name: 'columns', type: 'number', default: '3', desc: '列数。' },
+          {
+            name: 'layout',
+            type: "'grid' | 'inline'",
+            default: "'grid'",
+            desc: 'inline 是一行紧凑排法（标签在左、副行在数值后），标题只给读屏。',
+          },
+          {
+            name: 'items[].sub / pressed / disabled / onPress',
+            type: 'ReactNode / boolean / callbacks',
+            desc: 'sub 是数值后的副行（可放上色节点）；给了 pressed 或 onPress 该项就是可切换钮（aria-pressed），disabled 禁用它。',
+          },
         ],
       },
     ],
-    states: ['没给 onSelect：标签是普通文字，没有「›」。', '没有值：数值位写「—」。', '数值变了：闪一次涨跌色。'],
+    states: [
+      '没给 onSelect：标签是普通文字，没有「›」。',
+      'layout="inline"：一行紧凑，标题只给读屏（aria-label 照旧）。',
+      '可切换项：标签钮带 aria-pressed，按下描边在整项上；disabled 时不可点。',
+      '没有值：数值位写「—」。',
+      '数值变了：闪一次涨跌色。',
+    ],
     donts: ['不要在件里格式化数值；由调用方传。', '徽标不要用彩色。'],
     composition: 'KeyStats section\n  h3 标题（›）\n  dl 网格\n    div（dt 标签 › · dd 数值 · 单位 · 徽标）',
     keys: [['Tab / Enter', '给了回调时到标题、标签上、触发']],
@@ -11834,14 +11856,21 @@ export const PAGES: readonly DocPage[] = [
       '贴在任何元素角上的角标：点、数字、状态点三种；数字变了按增减方向上下滚，0 时淡出，超过上限写「99+」；可选向外扩散的一圈。与 NotificationBell 的分工：铃是「铃 + 未读数」一个整件，CountBadge 是通用的、贴在头像、标签页、图标按钮上的那一颗。',
     exports: ['CountBadge'],
     propParts: [
-      { part: 'CountBadge', note: 'label 必填且要带数字（「3 条未读」），变了会播报；不给 children 就只画角标。' },
+      {
+        part: 'CountBadge',
+        note: 'label 要带数字（「3 条未读」），变了会播报；不给 label 是纯装饰（aria-hidden、不播报）。inline 是跟在文字后的行内数字（不定位角上、不画占位），status="neutral" 用中性灰调。',
+      },
     ],
     states: [
       'count：数字，0 时淡出（showZero 保留）；增减时数字上下滚。',
       'dot：纯点，ping 时外扩一圈。',
       'status：online 绿、away 琥珀、busy 红、offline 灰，带底色描边。',
+      'inline：行内数字，跟在文字后排；status="neutral" 中性灰，其余用强调色。',
     ],
-    donts: ['不要只用颜色传状态：label 里写出状态词。', '不要在同一个元素上叠两颗角标。'],
+    donts: [
+      '不要只用颜色传状态：承载数时 label 里写出状态词；纯装饰时把数写进宿主元素的读屏名。',
+      '不要在同一个元素上叠两颗角标。',
+    ],
     composition:
       'CountBadge\n  span\n    children\n    motion.span（role=status）\n      span（数字）\n      span（ping）',
     keys: [],
@@ -13319,7 +13348,10 @@ export const PAGES: readonly DocPage[] = [
     ],
     propParts: [
       { part: 'MiniKCardGrid', note: '渲染一个 ul；每张卡一个 li。' },
-      { part: 'MiniKline', note: '共用迷你 K 线。表格 custom 列用 inline 固定 18px 高。' },
+      {
+        part: 'MiniKline',
+        note: '共用迷你 K 线。表格 custom 列用 inline 固定 18px 高。frame 给独立小图：width/height 定 viewBox（线宽不变）、hitIndex 按位置标命中、label 是整句读屏名、emptyText 是不足两根时的空态。',
+      },
       { part: 'MiniKItem', note: '一只票：code、name、candles（从旧到新），可选 price 与 change（百分数）。' },
       { part: 'Candle', note: '一根蜡烛含 open、high、low、close，可选 time、volume。hitTime 匹配 time。' },
       {

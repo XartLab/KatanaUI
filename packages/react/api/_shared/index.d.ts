@@ -6654,30 +6654,30 @@ export type DitherChartProps = {
   className?: string;
 };
 export declare function DitherChart({ data, description, variant, width, height, pixelSize, matrix, palette, animate, className }: DitherChartProps): import("react").JSX.Element;
-export type CountBadgeStatus = 'online' | 'offline' | 'busy' | 'away';
+export type CountBadgeStatus = 'online' | 'offline' | 'busy' | 'away' | 'neutral';
 export type CountBadgePosition = 'top-right' | 'top-left' | 'bottom-right' | 'bottom-left';
 export type CountBadgeProps = {
   /** The thing the badge sits on; omit to draw the badge alone. */
   children?: ReactNode;
-  /** dot is a plain dot, count shows the number, status shows a coloured dot. */
-  variant?: 'dot' | 'count' | 'status';
+  /** dot is a plain dot, count shows the number on a corner, status shows a coloured dot, inline shows the number in neutral flow (after text, not on a corner). */
+  variant?: 'dot' | 'count' | 'status' | 'inline';
   /** The number for the count variant; 0 hides the badge unless showZero. */
   count?: number;
   /** Highest number written in full; above it the badge reads "<max>+". */
   max?: number;
   /** Keep the badge on screen when the count is 0. */
   showZero?: boolean;
-  /** Which colour the status variant uses. */
+  /** Which colour the badge uses: the status variant's dot colour, or the inline variant's tint (neutral is the muted grey; anything else is the accent). */
   status?: CountBadgeStatus;
   /** Send an expanding ring out of the badge to draw the eye. */
   ping?: boolean;
-  /** Which corner of the children the badge sits on. */
+  /** Which corner of the children the badge sits on (not used by inline). */
   position?: CountBadgePosition;
   /**
    * Accessible name of the badge, for example "3 unread alerts"; required when the badge carries meaning.
-   * 读屏名，要带数字（「3 条未读提醒」）；变了会播报。
+   * 读屏名，要带数字（「3 条未读提醒」）；变了会播报。不给就是纯装饰：只画数，aria-hidden、不播报，数字由调用方写进别处的读屏名里。
    */
-  label: string;
+  label?: string;
   /** Extra class name on the badge. */
   className?: string;
 };

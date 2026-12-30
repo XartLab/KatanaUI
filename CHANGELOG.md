@@ -28,6 +28,10 @@
 - **`TimePicker` 时刻选择。** 逐段打字加按步长列出的时刻，`range` 可跨零点（夜盘）；值是 `HH:mm`。
 - **`ColorPicker` 取色。** 给图表线与指标配色：取色面、色相与不透明度、四种写法、吸管、与底色的对比度、可存可拖的颜色；回调一律给小写 hex。
 - **`MentionInput` @ 提及，`AiPromptInput` 加 `mentions`。** 打 @ 选品种、策略，提及是一整块、带 id。`AiPromptInput` 的草稿仍是字串，提及写成 `[@名字](类别:id)`，用 `mentionsFromText` 读回；不传 `mentions` 与原来一样。
+- **`CountBadge` 加行内数字与纯装饰形态。** `variant="inline"` 把数字画在文字后（不贴角、不占位），`status="neutral"` 是中性灰调；`label` 可不给——不给时只画数（`aria-hidden`、不播报），数由宿主元素的读屏名承载。给了 `label` 的旧调用照旧播报，不用改。
+- **`KeyStats` 加一行紧凑排法、逐项可切换与副行节点。** `layout="inline"` 是一行排法（标签在数值左、副行在数值后、标题只给读屏）；单项可给 `pressed`/`disabled`/`onPress` 变成可切换钮（`aria-pressed`，与顶层 `onSelect` 并存时本项优先），`sub` 可放节点（能放上色文字）。不给这些时与原来一样，不用改调用。
+- **`MetricCard` 卡片补数值上色、标签口径、缺值原因与小标。** `trendTone="signed"` 时当前数值按正负上涨跌色（走势线同 `direction`）；`labels.labelTitle` 写在标题的 `title` 上，`labels.missingReason` 缺值时画「— 原因」并作数值格 `title`；`note` 在卡片上画在标题旁（原先只在瓦片画）。不给时与原来一样，不用改调用。
+- **`MiniKline` 加独立小图的 `frame`。** `frame.width/height` 定 viewBox（拉伸时线宽不变）、`frame.hitIndex` 按位置标命中（不靠 `time`）、`frame.label` 给整句读屏名、`frame.emptyText` 定不足两根时的空态；均线与量柱照画。不给 `frame` 时与原来一样（120×56、`labels` 拼名、一根照画），不用改调用。
 
 ### Changed
 

@@ -25,7 +25,7 @@
 
 ### MiniKline
 
-共用迷你 K 线。表格 custom 列用 inline 固定 18px 高。
+共用迷你 K 线。表格 custom 列用 inline 固定 18px 高。frame 给独立小图：width/height 定 viewBox（线宽不变）、hitIndex 按位置标命中、label 是整句读屏名、emptyText 是不足两根时的空态。
 
 | 属性 | 类型 | 默认 | 说明 |
 | --- | --- | --- | --- |
@@ -35,6 +35,7 @@
 | `volume` | `boolean` | — | Show volume bars below prices. |
 | `inline` | `boolean` | — | Use a fixed height for inline table cells. |
 | `labels` | `MiniKCardLabels` | — | Chart and screening date labels, in Simplified Chinese by default. |
+| `frame` | `{ /** viewBox 宽（像素）；外面用 CSS 定实际大小时按此比例拉伸。 */ width?: number /** viewBox 高（像素）。 */ height?: number /** 按位置标命中：candles 的下标（0 起），优先于 hitTime；越界不标。 */ hitIndex?: number /** 整句读屏名（调用方按界面语言写，含名前缀、根数与命中日）；给了盖过 labels 拼的名字。 */ label?: string /** 不足两根时的空态（节点）；给了且不足两根就画它（默认一根照画、空了画 labels.noCandles）。 */ emptyText?: ReactNode }` | — | Standalone chart frame: custom viewBox size, highlight by position, a whole-sentence accessible name, and a custom under-two-candles empty state. |
 
 ### MiniKItem
 
