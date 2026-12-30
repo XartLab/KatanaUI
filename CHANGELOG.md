@@ -29,6 +29,7 @@
 - **`ColorPicker` 取色。** 给图表线与指标配色：取色面、色相与不透明度、四种写法、吸管、与底色的对比度、可存可拖的颜色；回调一律给小写 hex。
 - **`MentionInput` @ 提及，`AiPromptInput` 加 `mentions`。** 打 @ 选品种、策略，提及是一整块、带 id。`AiPromptInput` 的草稿仍是字串，提及写成 `[@名字](类别:id)`，用 `mentionsFromText` 读回；不传 `mentions` 与原来一样。
 - **`CountBadge` 加行内数字与纯装饰形态。** `variant="inline"` 把数字画在文字后（不贴角、不占位），`status="neutral"` 是中性灰调；`label` 可不给——不给时只画数（`aria-hidden`、不播报），数由宿主元素的读屏名承载。给了 `label` 的旧调用照旧播报，不用改。
+- **`KeyStats` 加一行紧凑排法、逐项可切换与副行节点。** `layout="inline"` 是一行排法（标签在数值左、副行在数值后、标题只给读屏）；单项可给 `pressed`/`disabled`/`onPress` 变成可切换钮（`aria-pressed`，与顶层 `onSelect` 并存时本项优先），`sub` 可放节点（能放上色文字）。不给这些时与原来一样，不用改调用。
 
 ### Changed
 
