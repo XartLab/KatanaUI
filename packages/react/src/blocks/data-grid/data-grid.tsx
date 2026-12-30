@@ -105,8 +105,7 @@ export function DataGrid<Row extends object>({
   onResetColumns,
   onOpen,
   restoreRow,
-  isOpened,
-  isVoided,
+  rowState,
   rowClass,
   rowProps,
   renderSubRow,
@@ -160,6 +159,7 @@ export function DataGrid<Row extends object>({
   viewLabels,
   classNames = {},
 }: DataGridProps<Row>) {
+  const { isOpened, isVoided } = rowState ?? {}
   const [ownView, setOwnView] = useState<GridView>(defaultView)
   const view: GridView = renderCards ? (viewProp ?? ownView) : 'table'
   const setView = (next: GridView) => {

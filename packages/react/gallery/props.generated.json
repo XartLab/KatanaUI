@@ -17871,16 +17871,10 @@
           "description": "Row to put keyboard focus back on when returning from a detail view (WCAG 2.4.3); only works at mount."
         },
         {
-          "name": "isOpened",
-          "type": "(row: Row) => boolean",
+          "name": "rowState",
+          "type": "{ isOpened?: (row: Row) => boolean; isVoided?: (row: Row) => boolean }",
           "required": false,
-          "description": "Whether a row is the one currently open (an accent stripe on its left)."
-        },
-        {
-          "name": "isVoided",
-          "type": "(row: Row) => boolean",
-          "required": false,
-          "description": "Whether a row is voided (suspended, delisted, cancelled): the whole row is struck through and grayed, carries data-voided, and screen readers read labels.voided before it."
+          "description": "Row state predicates: `isOpened` marks the row currently open (an accent stripe on its left); `isVoided` marks a voided row (suspended, delisted, cancelled): the whole row is struck through and grayed, carries data-voided, and screen readers read labels.voided before it."
         },
         {
           "name": "rowClass",
@@ -18455,16 +18449,10 @@
           "description": "Row to put keyboard focus back on when returning from a detail view (WCAG 2.4.3); only works at mount."
         },
         {
-          "name": "isOpened",
-          "type": "(row: Row) => boolean",
+          "name": "rowState",
+          "type": "{ isOpened?: (row: Row) => boolean; isVoided?: (row: Row) => boolean }",
           "required": false,
-          "description": "Whether a row is the one currently open (an accent stripe on its left)."
-        },
-        {
-          "name": "isVoided",
-          "type": "(row: Row) => boolean",
-          "required": false,
-          "description": "Whether a row is voided (suspended, delisted, cancelled): the whole row is struck through and grayed, carries data-voided, and screen readers read labels.voided before it."
+          "description": "Row state predicates: `isOpened` marks the row currently open (an accent stripe on its left); `isVoided` marks a voided row (suspended, delisted, cancelled): the whole row is struck through and grayed, carries data-voided, and screen readers read labels.voided before it."
         },
         {
           "name": "rowClass",
@@ -33981,12 +33969,6 @@
           "description": "Reset columns (menu item and shortcut): the caller puts order, visibility, width and sort back to defaults."
         },
         {
-          "name": "isVoided",
-          "type": "(row: Row) => boolean",
-          "required": false,
-          "description": "Whether a row is voided (suspended, delisted, cancelled): the whole row is struck through and grayed, carries data-voided, and screen readers read labels.voided before it."
-        },
-        {
           "name": "extrasFirst",
           "type": "boolean",
           "required": false,
@@ -34210,10 +34192,10 @@
           "description": "What a plain click on a row does (never called for a group header)."
         },
         {
-          "name": "isOpened",
-          "type": "(row: Row) => boolean",
+          "name": "rowState",
+          "type": "{ isOpened?: (row: Row) => boolean; isVoided?: (row: Row) => boolean }",
           "required": false,
-          "description": "Whether a row is the one currently open."
+          "description": "Row state predicates (see DataGrid.rowState): which row is open, which rows are voided."
         },
         {
           "name": "rowClass",
@@ -34364,12 +34346,6 @@
           "type": "() => void",
           "required": false,
           "description": "Reset columns (menu item and shortcut): the caller puts order, visibility, width and sort back to defaults."
-        },
-        {
-          "name": "isVoided",
-          "type": "(row: Row) => boolean",
-          "required": false,
-          "description": "Whether a row is voided (suspended, delisted, cancelled): the whole row is struck through and grayed, carries data-voided, and screen readers read labels.voided before it."
         },
         {
           "name": "extrasFirst",
@@ -34594,10 +34570,10 @@
           "description": "What a plain click on a row does (never called for a group header)."
         },
         {
-          "name": "isOpened",
-          "type": "(row: Row) => boolean",
+          "name": "rowState",
+          "type": "{ isOpened?: (row: Row) => boolean; isVoided?: (row: Row) => boolean }",
           "required": false,
-          "description": "Whether a row is the one currently open."
+          "description": "Row state predicates (see DataGrid.rowState): which row is open, which rows are voided."
         },
         {
           "name": "rowClass",

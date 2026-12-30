@@ -51,8 +51,7 @@ export function VoidedGridExample() {
           rows={PARTS}
           rowId={(row) => row.id}
           label="工件清单"
-          isVoided={(row) => row.voided}
-          isOpened={(row) => row.id === opened}
+          rowState={{ isOpened: (row) => row.id === opened, isVoided: (row) => row.voided }}
           onOpen={(row) => setOpened(row.id)}
           collapseColumns={false}
           fit
@@ -67,7 +66,7 @@ export function DataGridVoidedDemo() {
   return (
     <>
       <p className="gal-note">
-        作废行（isVoided，#460）：p2、p4 整行降灰并划掉，涨跌色一起降；读屏在行首读出
+        作废行（rowState.isVoided，#460）：p2、p4 整行降灰并划掉，涨跌色一起降；读屏在行首读出
         labels.voided（这里传「已作废」）。p4 是最坏情况：超长中文名、缺数量、五位负数；p2
         同时是打开的行。示例数据是工件清单，不是行情。
       </p>

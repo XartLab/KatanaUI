@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 // DataGrid 作废行（#460）：断言用户真看到的——计算后的划线、比正常行淡的字色（含涨跌色的格子），行上的 data-voided，
-// 读屏读到的行名以 labels.voided 开头。去掉 isVoided 的接线或样式，这里会红。
+// 读屏读到的行名以 labels.voided 开头。去掉 rowState.isVoided 的接线或样式，这里会红。
 import { describe, expect, test } from 'vite-plus/test'
 import { page } from 'vite-plus/test/browser'
 import { VoidedGridExample } from '../gallery/pages/data-grid-voided.tsx'
