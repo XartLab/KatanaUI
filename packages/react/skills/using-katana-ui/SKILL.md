@@ -123,8 +123,7 @@ const items: MoveItem[] = [
 
 <MoveFeed
   items={items}
-  merge
-  timeFormat="relative"
+  display={{ merge: true, timeFormat: "relative" }}
   height="fill"
   labels={{ ...cnLabelsZh.moveFeed, extra: (price, item) => (item.type === 'priceAlert' ? `成交 ${price}` : price) }}
   onSelect={(item, row) => markRead(row.ids)}

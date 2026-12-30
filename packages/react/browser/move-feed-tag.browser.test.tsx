@@ -183,7 +183,7 @@ const FEED: MoveItem[] = [
 
 const feedAt = (width: number, extra: Partial<React.ComponentProps<typeof MoveFeed>> = {}) => (
   <div style={{ width }} data-testid="host">
-    <MoveFeed items={FEED} merge onSelect={() => {}} {...extra} />
+    <MoveFeed items={FEED} display={{ merge: true }} onSelect={() => {}} {...extra} />
   </div>
 )
 const all = (sel: string) => [...document.querySelectorAll<HTMLElement>(sel)]
@@ -430,9 +430,7 @@ for (const theme of ['graphite', 'console'] as const) {
           <div style={{ width: 280, height: 360 }}>
             <MoveFeed
               items={WORST_MOVES}
-              merge
-              timeFormat="relative"
-              now={WORST_NOW}
+              display={{ merge: true, timeFormat: 'relative', now: WORST_NOW }}
               height="fill"
               labels={MOVE_LABELS_EN}
             />
@@ -489,7 +487,7 @@ for (const theme of ['graphite', 'console'] as const) {
               >
                 push
               </button>
-              <MoveFeed items={items} merge />
+              <MoveFeed items={items} display={{ merge: true }} />
             </div>
           )
         }
@@ -523,7 +521,7 @@ for (const theme of ['graphite', 'console'] as const) {
             ])
           return (
             <div style={{ width: 640 }}>
-              <MoveFeed items={items} merge />
+              <MoveFeed items={items} display={{ merge: true }} />
             </div>
           )
         }

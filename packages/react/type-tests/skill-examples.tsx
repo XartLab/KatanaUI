@@ -136,8 +136,7 @@ export function Feed() {
       <Tag tone="up">{t('limitUp')}</Tag>
       <MoveFeed
         items={items}
-        merge
-        timeFormat="relative"
+        display={{ merge: true, timeFormat: 'relative' }}
         height="fill"
         labels={{
           ...cnLabelsZh.moveFeed,

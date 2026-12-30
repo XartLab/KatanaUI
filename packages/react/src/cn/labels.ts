@@ -243,9 +243,9 @@ export type MoveFeedLabels = {
    */
   row?: (time: string, name: string, type: string, value: string) => string
   unavailable: string
-  /** 相对时间（timeFormat="relative"，#468）：刚刚、N 分钟前、N 小时前。缺省时照旧写钟点。 */
+  /** 相对时间（display.timeFormat = 'relative'，#468）：刚刚、N 分钟前、N 小时前。缺省时照旧写钟点。 */
   ago?: { now: string; minutes: (count: number) => string; hours: (count: number) => string }
-  /** 合并行（merge，#468）的悬停提示，例「09:31:05 起，最近一次 10:02:11，共 3 次」；钟点已写成 HH:MM:SS。 */
+  /** 合并行（display.merge，#468）的悬停提示，例「09:31:05 起，最近一次 10:02:11，共 3 次」；钟点已写成 HH:MM:SS。 */
   merged?: (first: string, last: string, count: number) => string
   /** 合并次数的读屏字，例「共 3 次」；行上写 ×3。缺省读「×3」。 */
   times?: (count: number) => string

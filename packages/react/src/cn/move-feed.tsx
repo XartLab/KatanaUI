@@ -105,20 +105,14 @@ export type MoveFeedProps = {
    */
   selectedId?: string | null
   /**
-   * Merge moves of the same symbol and type into one row that shows the latest one and ×N; off by default.
-   * 同一品种同一类型合成一行（行上是最近一次，写 ×N，悬停看起止与次数）；默认不合。
+   * How the rows are drawn: `merge` merges moves of the same symbol and type into one row that shows the latest
+   * one and ×N (off by default); `timeFormat` is how the time column is written — `clock` HH:MM:SS (default) or
+   * `relative` just now / N min / N h ago from `item.at` (words from `labels.ago`), with the clock time on hover;
+   * `now` is "now" (epoch ms) for relative time (omitted: the feed reads the clock every 15 s itself);
+   * `framed` draws its own background and border (default true; false when it sits inside a panel).
+   * 合并计次、时间写钟点还是相对时间、相对时间的「现在」、要不要自己画底色描边。
    */
-  merge?: boolean
-  /**
-   * How the time column is written: `clock` is HH:MM:SS (default), `relative` is just now / N min / N h ago from `item.at` (words from `labels.ago`), with the clock time on hover.
-   * 时间一栏写钟点（默认）或相对时间（要 item.at 与 labels.ago，悬停看钟点）。
-   */
-  timeFormat?: 'clock' | 'relative'
-  /**
-   * "Now" (epoch ms) for relative time. Omitted: the feed reads the clock every 15 s itself.
-   * 相对时间的「现在」；不给时件自己每 15 秒读一次钟。
-   */
-  now?: number
+  display?: { merge?: boolean; timeFormat?: 'clock' | 'relative'; now?: number; framed?: boolean }
   /**
    * The most rows drawn; 200 by default.
    * 最多画几行；默认 200。
@@ -129,11 +123,6 @@ export type MoveFeedProps = {
    * 列表高度（px，默认 320），超出滚动；'fill' 撑满定高的外框。
    */
   height?: number | 'fill'
-  /**
-   * Draw its own background and border (default true); false when it sits inside a panel.
-   * 画自己的底色与描边（默认画）；放进面板时传 false，不套卡。
-   */
-  framed?: boolean
   /**
    * Text pack; the Simplified Chinese default is used when omitted.
    * 文案；不传用简体中文默认。
@@ -160,15 +149,13 @@ export function MoveFeed({
   onOnlyCurrentChange,
   onSelect,
   selectedId = null,
-  merge = false,
-  timeFormat = 'clock',
-  now,
+  display,
   limit = 200,
   height = 320,
-  framed = true,
   labels = cnLabelsZh.moveFeed,
   className,
 }: MoveFeedProps) {
+  const { merge = false, timeFormat = 'clock', now, framed = true } = display ?? {}
   const [selectedState, setSelectedState] = useState<readonly string[]>(defaultSelectedTypes)
   const selected = selectedProp ?? selectedState
   const labelOf = (type: string) => types?.find((def) => def.key === type)?.label ?? labels.types[type] ?? type

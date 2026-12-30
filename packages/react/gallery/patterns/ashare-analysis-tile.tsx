@@ -335,7 +335,7 @@ function MovesTile() {
           <MoveFeed
             items={MOVES}
             types={MOVE_TYPES}
-            framed={false}
+            display={{ framed: false }}
             height={220}
             selectedId={picked}
             onSelect={(item) => setPicked(item.id)}
@@ -402,7 +402,7 @@ const pattern: Pattern = {
     { page: 'sidebar', role: '一宽两窄的排布：主线占宽的一侧，放不下整体上下叠' },
   ],
   rules: [
-    '结构：一格一个 PanelFrame，标题写「对象」、对象位写数据时点（「12-05 收盘」「14:21」）；格里的件传 framed={false}，不卡片套卡片。',
+    '结构：一格一个 PanelFrame，标题写「对象」、对象位写数据时点（「12-05 收盘」「14:21」）；格里的件传 display={{ framed: false }}，不卡片套卡片。',
     '排布：Sidebar 一宽一窄，窄栏 320px，宽的一侧不足五成就整体上下叠；格间距 space-3（12px）。主线表窄于约 460px 时先收强度、再收热力条与涨停（DataGrid 列优先级，表头出「+N cols」），名次、主线、涨跌幅留到最后。',
     '读数三档字号：主角数 --text-display-dense 36px（一格只有一个，情绪分；用 EmphasisProvider hero 打开）、次要读数 --text-title 15px（大面、大肉、压力高度）、其余 --text-data 12px / --text-caption 11px。',
     '口径收起来：评分怎么算、指标定义放进标题栏右侧 ⓘ 的 Popover，格里只写数；需要提醒「未校准」这类限制时写进 Popover 第一句。',

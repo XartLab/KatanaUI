@@ -280,7 +280,7 @@ describe('MoveFeed', () => {
     const plain = renderToStaticMarkup(<MoveFeed items={SEAL} />)
     expect(plain.match(/data-slot="move-row"/g)).toHaveLength(5)
     expect(plain).not.toContain('move-count')
-    const html = renderToStaticMarkup(<MoveFeed items={SEAL} merge onSelect={() => {}} />)
+    const html = renderToStaticMarkup(<MoveFeed items={SEAL} display={{ merge: true }} onSelect={() => {}} />)
     expect(html.match(/data-slot="move-row"/g)).toHaveLength(3)
     expect(html).toMatch(/data-id="s2"[^>]*data-count="3"/)
     expect(html).toContain('<span aria-hidden="true">×3</span><span class="sr-only">共 3 次</span>')
@@ -293,7 +293,9 @@ describe('MoveFeed', () => {
   })
 
   it('#468 selectedId：合并行里任何一条的 id 都算联动的那一行', () => {
-    const html = renderToStaticMarkup(<MoveFeed items={SEAL} merge onSelect={() => {}} selectedId="s1" />)
+    const html = renderToStaticMarkup(
+      <MoveFeed items={SEAL} display={{ merge: true }} onSelect={() => {}} selectedId="s1" />,
+    )
     expect(html).toMatch(/data-id="s2"[^>]*data-selected="true"/)
     expect(html.match(/aria-pressed="true"/g)?.length).toBeGreaterThanOrEqual(2) // 「全部」筛选 + 这一行
   })
@@ -309,17 +311,21 @@ describe('MoveFeed', () => {
   })
 
   it('#468 相对时间：按 at 与 now 写刚刚 / 分钟 / 小时，悬停与 dateTime 是绝对时刻；没 at 或没 labels.ago 写钟点', () => {
-    const html = renderToStaticMarkup(<MoveFeed items={SEAL} timeFormat="relative" now={T0 + 40 * MIN + 30_000} />)
+    const html = renderToStaticMarkup(
+      <MoveFeed items={SEAL} display={{ timeFormat: 'relative', now: T0 + 40 * MIN + 30_000 }} />,
+    )
     expect(html).toMatch(/data-id="s2"[\s\S]*?title="10:10:00"[\s\S]*?<time[^>]*>刚刚</)
     expect(html).toMatch(/data-id="s5"[\s\S]*?<time[^>]*dateTime="2026-12-15T01:35:00.000Z"[^>]*>35 分钟前</)
-    const later = renderToStaticMarkup(<MoveFeed items={SEAL} timeFormat="relative" now={T0 + 3 * 60 * MIN} />)
+    const later = renderToStaticMarkup(
+      <MoveFeed items={SEAL} display={{ timeFormat: 'relative', now: T0 + 3 * 60 * MIN }} />,
+    )
     expect(later).toContain('>2 小时前<')
-    const noAt = renderToStaticMarkup(<MoveFeed items={ITEMS} timeFormat="relative" now={T0} />)
+    const noAt = renderToStaticMarkup(<MoveFeed items={ITEMS} display={{ timeFormat: 'relative', now: T0 }} />)
     expect(noAt).toContain('>10:02:30<')
     const { ago: _omit, ...labels } = cnLabelsZh.moveFeed
-    expect(renderToStaticMarkup(<MoveFeed items={SEAL} timeFormat="relative" now={T0} labels={labels} />)).toContain(
-      '>10:10:00<',
-    )
+    expect(
+      renderToStaticMarkup(<MoveFeed items={SEAL} display={{ timeFormat: 'relative', now: T0 }} labels={labels} />),
+    ).toContain('>10:10:00<')
   })
 
   it('#468 主值与附值：附值写价格、不带方向；告警写条件（detail）与 info 徽记，附值走 labels.extra', () => {

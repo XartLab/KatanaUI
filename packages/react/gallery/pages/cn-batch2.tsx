@@ -848,9 +848,7 @@ function MonitorFeedDemo() {
       >
         <MoveFeed
           items={items}
-          merge={merge}
-          timeFormat={relative ? 'relative' : 'clock'}
-          now={MONITOR_NOW}
+          display={{ merge: merge, timeFormat: relative ? 'relative' : 'clock', now: MONITOR_NOW }}
           height="fill"
           labels={MONITOR_LABELS}
           selectedId={items.find((item) => item.name === picked)?.id ?? null}
@@ -918,7 +916,7 @@ export function MoveFeedDemo() {
       </div>
       <p className="gal-note">
         看板「监控通知」（#468，搬自 KATANAview #2849）：merge 把同一只票同一类事件合成一行写 ×N（悬停看起止与次数），
-        timeFormat=&quot;relative&quot; 写「刚刚 / N
+        display.timeFormat=&quot;relative&quot; 写「刚刚 / N
         分钟前」（悬停看钟点），未读行有点、名称加粗（点行标已读由调用方做），height=&quot;fill&quot; 撑满定高的格子。
         切宽度看三档：不到 420px 收起价格，不到 300px 折成两行、收起代码、筛选折行；框右下角也能拖。「现在」定在 10:11。
       </p>

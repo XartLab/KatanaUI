@@ -118,9 +118,7 @@ export function MoveFeedWorstCase() {
       <div style={{ width: 640, height: 300 }} data-testid="move-feed-worst-640">
         <MoveFeed
           items={WORST_MOVES}
-          merge
-          timeFormat="relative"
-          now={WORST_NOW}
+          display={{ merge: true, timeFormat: 'relative', now: WORST_NOW }}
           height="fill"
           labels={ZH}
           onSelect={() => {}}
@@ -130,9 +128,7 @@ export function MoveFeedWorstCase() {
         <div style={{ width: 280, height: 360 }} data-testid="move-feed-worst-280">
           <MoveFeed
             items={WORST_MOVES}
-            merge
-            timeFormat="relative"
-            now={WORST_NOW}
+            display={{ merge: true, timeFormat: 'relative', now: WORST_NOW }}
             height="fill"
             labels={MOVE_LABELS_EN}
             onSelect={() => {}}
@@ -143,7 +139,7 @@ export function MoveFeedWorstCase() {
         </div>
       </div>
       <div style={{ width: 640 }} data-testid="move-feed-worst-10k">
-        <MoveFeed items={TEN_THOUSAND} merge height={120} labels={ZH} />
+        <MoveFeed items={TEN_THOUSAND} display={{ merge: true }} height={120} labels={ZH} />
       </div>
     </div>
   )

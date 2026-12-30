@@ -47543,24 +47543,10 @@
           "description": "The id of the move currently linked elsewhere; the row holding it is highlighted (any of its merged ids matches)."
         },
         {
-          "name": "merge",
-          "type": "boolean",
+          "name": "display",
+          "type": "{ merge?: boolean; timeFormat?: 'clock' | 'relative'; now?: number; framed?: boolean }",
           "required": false,
-          "default": "false",
-          "description": "Merge moves of the same symbol and type into one row that shows the latest one and ×N; off by default."
-        },
-        {
-          "name": "timeFormat",
-          "type": "'clock' | 'relative'",
-          "required": false,
-          "default": "'clock'",
-          "description": "How the time column is written: `clock` is HH:MM:SS (default), `relative` is just now / N min / N h ago from `item.at` (words from `labels.ago`), with the clock time on hover."
-        },
-        {
-          "name": "now",
-          "type": "number",
-          "required": false,
-          "description": "\"Now\" (epoch ms) for relative time."
+          "description": "How the rows are drawn: `merge` merges moves of the same symbol and type into one row that shows the latest one and ×N (off by default); `timeFormat` is how the time column is written — `clock` HH:MM:SS (default) or `relative` just now / N min / N h ago from `item.at` (words from `labels.ago`), with the clock time on hover; `now` is \"now\" (epoch ms) for relative time (omitted: the feed reads the clock every 15 s itself); `framed` draws its own background and border (default true; false when it sits inside a panel)."
         },
         {
           "name": "limit",
@@ -47575,13 +47561,6 @@
           "required": false,
           "default": "320",
           "description": "Height of the scrolling list in px (default 320), or 'fill' to take the height of the container (give it a definite height)."
-        },
-        {
-          "name": "framed",
-          "type": "boolean",
-          "required": false,
-          "default": "true",
-          "description": "Draw its own background and border (default true); false when it sits inside a panel."
         },
         {
           "name": "labels",
@@ -47666,13 +47645,13 @@
           "name": "ago",
           "type": "{ now: string; minutes: (count: number) => string; hours: (count: number) => string }",
           "required": false,
-          "description": "相对时间（timeFormat=\"relative\"，#468）：刚刚、N 分钟前、N 小时前。缺省时照旧写钟点。"
+          "description": "相对时间（display.timeFormat = 'relative'，#468）：刚刚、N 分钟前、N 小时前。缺省时照旧写钟点。"
         },
         {
           "name": "merged",
           "type": "(first: string, last: string, count: number) => string",
           "required": false,
-          "description": "合并行（merge，#468）的悬停提示，例「09:31:05 起，最近一次 10:02:11，共 3 次」；钟点已写成 HH:MM:SS。"
+          "description": "合并行（display.merge，#468）的悬停提示，例「09:31:05 起，最近一次 10:02:11，共 3 次」；钟点已写成 HH:MM:SS。"
         },
         {
           "name": "times",
@@ -47765,22 +47744,10 @@
           "description": "The id of the move currently linked elsewhere; the row holding it is highlighted (any of its merged ids matches)."
         },
         {
-          "name": "merge",
-          "type": "boolean",
+          "name": "display",
+          "type": "{ merge?: boolean; timeFormat?: 'clock' | 'relative'; now?: number; framed?: boolean }",
           "required": false,
-          "description": "Merge moves of the same symbol and type into one row that shows the latest one and ×N; off by default."
-        },
-        {
-          "name": "timeFormat",
-          "type": "'clock' | 'relative'",
-          "required": false,
-          "description": "How the time column is written: `clock` is HH:MM:SS (default), `relative` is just now / N min / N h ago from `item.at` (words from `labels.ago`), with the clock time on hover."
-        },
-        {
-          "name": "now",
-          "type": "number",
-          "required": false,
-          "description": "\"Now\" (epoch ms) for relative time."
+          "description": "How the rows are drawn: `merge` merges moves of the same symbol and type into one row that shows the latest one and ×N (off by default); `timeFormat` is how the time column is written — `clock` HH:MM:SS (default) or `relative` just now / N min / N h ago from `item.at` (words from `labels.ago`), with the clock time on hover; `now` is \"now\" (epoch ms) for relative time (omitted: the feed reads the clock every 15 s itself); `framed` draws its own background and border (default true; false when it sits inside a panel)."
         },
         {
           "name": "limit",
@@ -47793,12 +47760,6 @@
           "type": "number | 'fill'",
           "required": false,
           "description": "Height of the scrolling list in px (default 320), or 'fill' to take the height of the container (give it a definite height)."
-        },
-        {
-          "name": "framed",
-          "type": "boolean",
-          "required": false,
-          "description": "Draw its own background and border (default true); false when it sits inside a panel."
         },
         {
           "name": "labels",
