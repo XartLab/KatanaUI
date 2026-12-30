@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+import { seriesColor } from '../lib/chart/chart-kit/series-colors.ts'
 // Branch graph interaction reference: https://uiarc.dev/components/branch-graph
 import { MOTION_TOKENS, STAGGER_MAX } from '../lib/motion-driver/tokens.ts'
 
@@ -29,7 +30,7 @@ export type BranchLink = {
 }
 
 export function branchColor(node: BranchGraphNode) {
-  return node.color ?? `var(--series-${1 + (Math.abs(Math.trunc(node.lane) || 0) % 7)})`
+  return node.color ?? seriesColor(Math.abs(Math.trunc(node.lane) || 0))
 }
 
 export function branchLayout(input: readonly BranchGraphNode[], size = 44) {

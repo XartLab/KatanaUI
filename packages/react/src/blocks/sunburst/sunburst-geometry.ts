@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+import { seriesColor } from '../../lib/chart/chart-kit/series-colors.ts'
 import type { SunburstNode } from './sunburst.tsx'
 
 export type Branch = { node: SunburstNode; weight: number; depth: number; children: Branch[] }
@@ -7,8 +8,6 @@ const TAU = Math.PI * 2
 const HOLE = 37
 const OUTER = 99
 const clamp = (n: number) => Math.min(1, Math.max(0, n))
-
-export const series = (i: number) => 'var(--series-' + ((i % 7) + 1) + ')'
 
 export function sunburstLayout(all: Branch[], focus?: Branch) {
   const visible = focus?.children ?? all
@@ -22,7 +21,7 @@ export function sunburstLayout(all: Branch[], focus?: Branch) {
     let angle = start
     rows.forEach((branch, i) => {
       const id = branch.node.id
-      const color = branch.node.color ?? inherited ?? series(i)
+      const color = branch.node.color ?? inherited ?? seriesColor(i)
       const next = i === rows.length - 1 ? end : angle + (branch.weight / sum) * (end - start)
       const inner = HOLE + step * depth
       if (showing) {

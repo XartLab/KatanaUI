@@ -13,6 +13,7 @@ const SERIES = [
 ] as const
 
 const SERIES_OTHER = 'var(--series-other)'
+export const seriesColor = (index: number): string => SERIES[index] ?? SERIES_OTHER
 /** 有名字的序列最多这么多条；再多的折进「其他」（dataviz §2、EquityCurve 卡：超过 7 条折进「其他」或拆小多图）。 */
 
 /**
@@ -20,7 +21,7 @@ const SERIES_OTHER = 'var(--series-other)'
  * 传完整列表而不是筛选后的列表：筛选后幸存的序列不重新上色。
  */
 export function assignSeries(keys: readonly string[]): Record<string, string> {
-  return Object.fromEntries(keys.map((key, index) => [key, SERIES[index] ?? SERIES_OTHER]))
+  return Object.fromEntries(keys.map((key, index) => [key, seriesColor(index)]))
 }
 
 const SEQ = ['var(--k-heat-1)', 'var(--k-heat-2)', 'var(--k-heat-3)', 'var(--k-heat-4)', 'var(--k-heat-5)'] as const

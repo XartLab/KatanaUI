@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+import { seriesColor } from '../lib/chart/chart-kit/series-colors.ts'
 import { useMemo, useState } from 'react'
 
 export type StreamgraphProps = {
@@ -54,7 +55,7 @@ export function Streamgraph({ label, ticks, series, offset = 'center', format = 
   }, [series, ticks, hidden, offset])
   if (ticks.length < 2 || !series.length) return <p role="status">{empty}</p>
   const at = Math.max(0, Math.min(cursor ?? ticks.length - 1, ticks.length - 1))
-  const color = (i: number) => series[i].color ?? 'var(--series-' + ((i % 7) + 1) + ')'
+  const color = (i: number) => series[i].color ?? seriesColor(i)
   const read = (i: number) => {
     const n = series[i].values[at]
     return Number.isFinite(n) && n >= 0 ? format(n) : '—'

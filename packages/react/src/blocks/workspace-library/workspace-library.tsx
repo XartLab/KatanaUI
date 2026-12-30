@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 import { useRef, useState, type ReactNode } from 'react'
+import { isImeKey } from '../../lib/ime.ts'
 import { Star, LayoutGrid, List, Shuffle } from 'lucide-react'
 import { Button } from '../../primitives/button.tsx'
 import { Input } from '../../primitives/input.tsx'
@@ -111,7 +112,7 @@ export function WorkspaceLibrary({
       className="k-wlib"
       data-slot="workspace-library"
       onKeyDown={(e) => {
-        if (e.defaultPrevented || e.nativeEvent.isComposing || e.altKey || e.metaKey || e.ctrlKey) return
+        if (e.defaultPrevented || isImeKey(e) || e.altKey || e.metaKey || e.ctrlKey) return
         const target = e.target as HTMLElement
         if (target.closest('[data-preview], [role=listbox], [role=option]')) return
         if (e.key === 'Escape') {

@@ -220,7 +220,11 @@ export function Beeswarm({
             side="auto"
             title={activeLabel}
             className="k-beeswarm-tip"
-            style={{ left: active.x, top: clamp(active.y, 0, Math.max(0, height - 32 - 18 * metrics.length)) }}
+            style={{
+              left: active.x,
+              top: 0,
+              translate: `0 ${clamp(active.y, 0, Math.max(0, height - 32 - 18 * metrics.length))}px`,
+            }}
             rows={[current, ...metrics.filter((m) => m.key !== metric)].map((m) => ({
               key: m.key,
               label: m.label,

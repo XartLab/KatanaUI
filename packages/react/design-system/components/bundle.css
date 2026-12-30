@@ -43600,7 +43600,7 @@ button.k-rb-status:focus-visible {
 }
 
 .k-beeswarm-plot:not(:focus-visible) .k-beeswarm-tip {
-  transition: left var(--dur-hover) var(--ease-hover), top var(--dur-hover) var(--ease-hover);
+  transition: translate var(--dur-hover) var(--ease-hover);
 }
 
 .k-beeswarm-data {

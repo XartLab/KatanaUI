@@ -13,45 +13,37 @@ import { SortableTableUsage } from '../gallery/usage/SortableTableUsage'
 import { mount } from './render'
 import { settled } from './settle'
 
-const samples = {
-  'ai-insight-card': AiInsightCardUsage,
-  'data-link': DataLinkUsage,
-  beeswarm: BeeswarmUsage,
-  'agent-handoffs': AgentHandoffsUsage,
-  'branch-graph': BranchGraphUsage,
-  'comparison-matrix': ComparisonMatrixUsage,
-  'sortable-table': SortableTableUsage,
+const items: Record<string, React.ReactNode> = {
+  'ai-insight-card': <AiInsightCardUsage />,
+  'data-link': <DataLinkUsage />,
+  beeswarm: <BeeswarmUsage />,
+  'agent-handoffs': <AgentHandoffsUsage />,
+  'branch-graph': <BranchGraphUsage />,
+  'comparison-matrix': <ComparisonMatrixUsage />,
+  'sortable-table': <SortableTableUsage />,
+  'ai-insight-card-narrow': <AnalyticsExample id="ai-insight-card" mode="mixed" />,
+  'data-link-narrow': <AnalyticsExample id="data-link" mode="large" />,
+  'beeswarm-narrow': <AnalyticsExample id="beeswarm" mode="mixed" />,
+  'agent-handoffs-narrow': <AnalyticsExample id="agent-handoffs" mode="mixed" />,
+  'branch-graph-narrow': <AnalyticsExample id="branch-graph" mode="mixed" />,
+  'comparison-matrix-narrow': <AnalyticsExample id="comparison-matrix" mode="mixed" />,
+  'sortable-table-narrow': <AnalyticsExample id="sortable-table" mode="mixed" />,
+  'sunburst-narrow': <AnalyticsExample id="sunburst" mode="mixed" />,
 }
 for (const theme of ['graphite', 'console'] as const) {
   describe(theme, () => {
-    for (const [id, Demo] of Object.entries(samples)) {
-      test(id, async () => {
-        await page.viewport(1000, 1100)
+    for (const [name, node] of Object.entries(items)) {
+      test(name, async () => {
+        const narrow = name.endsWith('-narrow')
+        await page.viewport(narrow ? 400 : 1000, narrow ? 980 : 1100)
         await mount(
           <MotionPreference value="reduce">
-            <div style={{ width: 720 }}>
-              <Demo />
-            </div>
+            <div style={{ width: narrow ? 330 : 720 }}>{node}</div>
           </MotionPreference>,
           theme,
         )
         await settled()
-        await expect(page.getByTestId('frame')).toMatchScreenshot(theme + '-analytics-' + id)
-      })
-    }
-    for (const id of [...Object.keys(samples), 'sunburst']) {
-      test(id + '-narrow', async () => {
-        await page.viewport(400, 980)
-        await mount(
-          <MotionPreference value="reduce">
-            <div style={{ width: 330 }}>
-              <AnalyticsExample id={id} mode={id === 'data-link' ? 'large' : 'mixed'} />
-            </div>
-          </MotionPreference>,
-          theme,
-        )
-        await settled()
-        await expect(page.getByTestId('frame')).toMatchScreenshot(theme + '-analytics-' + id + '-narrow')
+        await expect(page.getByTestId('frame')).toMatchScreenshot(theme + '-analytics-' + name)
       })
     }
   })
