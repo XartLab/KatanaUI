@@ -116,9 +116,6 @@
 .k-seat-table tr[data-dim] .k-seat-net[data-tone] {
   color: var(--k-content-secondary-foreground);
 }
-.k-seat-table tr[data-dim] .k-cn-chip {
-  opacity: 0.5;
-}
 .k-seat-name .k-cn-chip {
   display: inline-block;
   max-width: 6em;
