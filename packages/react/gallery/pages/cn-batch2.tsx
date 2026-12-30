@@ -21,6 +21,14 @@ import {
   type SeatTagKind,
   type SeatTagTable,
 } from '../../src/cn/index.ts'
+import {
+  FLOAT_NEGATIVE_ZERO,
+  TEN_THOUSAND,
+  WORST_LONG_NAME,
+  WORST_SHORT_NAME,
+  WORST_ST_NAME,
+  seeded,
+} from './cn-worst-data.ts'
 import { Row } from './parts.tsx'
 import { TradingEventsRow } from './research-calendar.tsx'
 
@@ -166,6 +174,7 @@ export function AuctionStepDemo() {
           <AuctionStep points={[]} />
         </div>
       </Row>
+      <AuctionStepWorst />
       <p className="gal-note">DataGrid 的列类型 auctionStep（迷你台阶，可按相对昨收的涨跌幅排序）：</p>
       <div data-testid="auction-grid" style={{ display: 'flex', width: '100%', maxWidth: 300, height: 130 }}>
         <DataGrid
@@ -179,6 +188,70 @@ export function AuctionStepDemo() {
           interactive={false}
           fit
         />
+      </div>
+    </>
+  )
+}
+
+// 竞价台阶的最坏情况（break-ui）：创业板一字涨停（+20%）、主板 *ST 竞价跌停（−10%）、昨收带复权尾数算出的「应该是平」、
+// 昨收为 0、价格全取不到（停牌）、只有一个点、逐笔三秒一个点（200 个点）挤进 200px。
+const AUCTION_LIMIT_UP: readonly AuctionPoint[] = [
+  { time: '09:15', price: 30.0, volume: 8.6e6 },
+  { time: '09:20', price: 30.0, volume: 1.12e7 },
+  { time: '09:25', price: 30.0, volume: 1.31e7 },
+]
+const AUCTION_ST_DOWN: readonly AuctionPoint[] = [
+  { time: '09:15', price: 1.29, volume: 3.2e5 },
+  { time: '09:18', price: 1.2, volume: 9.1e5 },
+  { time: '09:25', price: 1.17, volume: 2.4e6 },
+]
+// 昨收带复权尾数（10.0003），撮合价 10.00：涨跌幅 −0.003% 写出来是 0.00%，读数不带号、不着色。
+const AUCTION_FLAT_FLOAT: readonly AuctionPoint[] = [
+  { time: '09:15', price: 10.02, volume: 400 },
+  { time: '09:25', price: 10, volume: 900 },
+]
+const AUCTION_HALTED: readonly AuctionPoint[] = [
+  { time: '09:15', price: null, volume: null },
+  { time: '09:25', price: null, volume: null },
+]
+const AUCTION_TICKS: readonly AuctionPoint[] = (() => {
+  const next = seeded(5)
+  const points: AuctionPoint[] = []
+  let price = 18.6
+  for (let second = 0; second <= 600; second += 3) {
+    price = Math.max(17, Math.min(20.46, price + (next() - 0.48) * 0.08))
+    const minute = 9 * 60 + 15 + Math.floor(second / 60)
+    const time = `0${Math.floor(minute / 60)}:${String(minute % 60).padStart(2, '0')}:${String(second % 60).padStart(2, '0')}`
+    points.push({ time, price: Number(price.toFixed(2)), volume: Math.round(1e4 + second * 900 * next()) })
+  }
+  return points
+})()
+
+export function AuctionStepWorst() {
+  return (
+    <>
+      <p className="gal-note">
+        最坏情况：创业板一字涨停（+20%）、主板 *ST 竞价跌停（−10%）、浮点算出的「应该是平」写 0.00% 不着色、昨收为
+        0（不算涨跌、不着色）、价格全取不到（停牌）、只有一个点、逐笔 200 个点挤进 200px。
+      </p>
+      <div
+        data-testid="auction-step-worst"
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fill, 200px)',
+          width: '100%',
+          maxWidth: 860,
+          gap: 12,
+        }}
+      >
+        <AuctionStep points={AUCTION_LIMIT_UP} prevClose={25} />
+        <AuctionStep points={AUCTION_ST_DOWN} prevClose={1.3} />
+        <AuctionStep points={AUCTION_FLAT_FLOAT} prevClose={10.0003} />
+        <AuctionStep points={AUCTION_POINTS} prevClose={0} />
+        <AuctionStep points={AUCTION_HALTED} prevClose={10} />
+        <AuctionStep points={AUCTION_POINTS.slice(-1)} prevClose={10} />
+        <AuctionStep points={AUCTION_TICKS} prevClose={18.6} />
+        <AuctionStep points={AUCTION_TICKS} prevClose={18.6} digits={3} height={48} />
       </div>
     </>
   )
@@ -199,7 +272,8 @@ export function TradingDatePickerDemo() {
         示例日历：周末与 10 月 1–8 日休市（编的，不是交易所日历）。休市的日子灰着点不了；两侧按钮跳到上一个 /
         下一个交易日； 能选的范围是 2026-01-05 到 2026-11-27。
       </p>
-      <Row>
+      {/* 一页有好几个日历（下面还有事件点那一行），e2e 按这个 testid 收到这一个示例上。 */}
+      <div className="gal-row" data-testid="trading-date-main">
         <TradingDatePicker
           value={date}
           onValueChange={setDate}
@@ -208,8 +282,80 @@ export function TradingDatePickerDemo() {
           max="2026-11-27"
         />
         <span data-testid="trading-date-picked">已选：{date ?? '—'}</span>
-      </Row>
+      </div>
       <TradingEventsRow />
+      <TradingDatePickerWorst />
+    </>
+  )
+}
+
+// 交易日选择的最坏情况（break-ui）：示例日历在周末之外另有三段长假（编的，不是交易所公告）：
+// 国庆 2026-10-01–10-08、元旦 2027-01-01、春节 2027-02-06–02-17（连同周末休 12 天）。
+const WORST_HOLIDAYS = new Set([
+  ...['01', '02', '05', '06', '07', '08'].map((day) => `2026-10-${day}`),
+  '2027-01-01',
+  ...['08', '09', '10', '11', '12', '15', '16', '17'].map((day) => `2027-02-${day}`),
+])
+const worstCalendar = (date: string) => {
+  const weekday = new Date(`${date}T00:00:00Z`).getUTCDay()
+  return weekday !== 0 && weekday !== 6 && !WORST_HOLIDAYS.has(date)
+}
+
+function WorstPicker({
+  caption,
+  start,
+  min,
+  max,
+  width,
+}: {
+  caption: string
+  start: string | null
+  min?: string
+  max?: string
+  width?: number
+}) {
+  const [date, setDate] = useState<string | null>(start)
+  return (
+    <div
+      style={{ display: 'grid', gap: 4, alignContent: 'start', justifyItems: 'start', width }}
+      data-caption={caption}
+    >
+      <span className="gal-cap" style={{ width: 'auto' }}>
+        {caption}
+      </span>
+      <TradingDatePicker value={date} onValueChange={setDate} calendar={worstCalendar} min={min} max={max} />
+    </div>
+  )
+}
+
+export function TradingDatePickerWorst() {
+  return (
+    <>
+      <p className="gal-note">
+        最坏情况（示例日历：周末、国庆 10-01–10-08、元旦、春节 2027-02-06–02-17 休市，编的）：长假前后、跨年、月末、
+        选中的日子休市或在范围外、范围只有一天、范围里没有交易日、最小日期晚于最大日期、窄栏。
+      </p>
+      <div
+        data-testid="trading-date-picker-worst"
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))',
+          gap: 12,
+          width: '100%',
+        }}
+      >
+        <WorstPicker caption="国庆前一天（下一个是 10-09）" start="2026-09-30" />
+        <WorstPicker caption="春节前一天（下一个是 02-18）" start="2027-02-05" />
+        <WorstPicker caption="跨年（下一个是 2027-01-04）" start="2026-12-31" />
+        <WorstPicker caption="月末（下一个是 12-01）" start="2026-11-30" />
+        <WorstPicker caption="选中的日子休市（国庆中间）" start="2026-10-03" />
+        <WorstPicker caption="选中的日子在范围外（晚于 max）" start="2026-12-31" min="2026-11-02" max="2026-11-27" />
+        <WorstPicker caption="范围只有一天" start="2026-11-20" min="2026-11-20" max="2026-11-20" />
+        <WorstPicker caption="范围里没有交易日（整段国庆）" start={null} min="2026-10-01" max="2026-10-08" />
+        <WorstPicker caption="最小日期晚于最大日期" start={null} min="2026-12-01" max="2026-11-01" />
+        <WorstPicker caption="窄栏 160px，还没选" start={null} width={160} />
+        <WorstPicker caption="窄栏 160px，已选" start="2026-11-20" width={160} />
+      </div>
     </>
   )
 }
@@ -254,6 +400,79 @@ export function FlowRaceDemo() {
       <p className="gal-note">窄容器（480px）：</p>
       <div className="gal-wide" data-testid="flow-race-narrow" style={{ maxWidth: 480 }}>
         <FlowRace series={FLOW_SERIES} />
+      </div>
+      <FlowRaceWorst />
+    </>
+  )
+}
+
+// 资金多线图的最坏情况（break-ui）：十个板块（默认只画前 8）、超长板块名、过千亿的流入与流出、浮点累加出的「应该是 0」、
+// 全天是 0、停牌一样整条取不到、午后才有数、逐笔 3 秒一个点（4,800 个点）；外加空列表。
+const FLOW_TICK_TIMES: readonly string[] = (() => {
+  const times: string[] = []
+  for (let second = (9 * 60 + 30) * 60; second <= 15 * 60 * 60; second += 3) {
+    const minute = Math.floor(second / 60)
+    if (minute > 11 * 60 + 30 && minute < 13 * 60) continue
+    times.push(`${clock(minute)}:${String(second % 60).padStart(2, '0')}`)
+  }
+  return times
+})()
+const FLOW_WORST: readonly FlowSeries[] = [
+  {
+    key: 'w-big',
+    name: WORST_LONG_NAME,
+    points: FLOW_TIMES.map((time, index) => ({ time, value: Math.round(1.32e11 * (index / FLOW_TIMES.length)) })),
+  },
+  {
+    key: 'w-out',
+    name: WORST_ST_NAME,
+    points: FLOW_TIMES.map((time, index) => ({ time, value: Math.round(-9.87e10 * (index / FLOW_TIMES.length)) })),
+  },
+  {
+    key: 'w-float',
+    name: '示例浮点误差',
+    points: FLOW_TIMES.map((time, index) => ({
+      time,
+      value: index === FLOW_TIMES.length - 1 ? FLOAT_NEGATIVE_ZERO : 4e9 * Math.sin(index / 3),
+    })),
+  },
+  { key: 'w-zero', name: '示例全天为零', points: FLOW_TIMES.map((time) => ({ time, value: 0 })) },
+  { key: 'w-halt', name: '示例停牌', points: FLOW_TIMES.map((time) => ({ time, value: null })) },
+  {
+    key: 'w-pm',
+    name: WORST_SHORT_NAME,
+    points: FLOW_TIMES.map((time, index) => ({
+      time,
+      value: time < '13:00' ? null : 2.1e9 * (index / FLOW_TIMES.length),
+    })),
+  },
+  {
+    key: 'w-ticks',
+    name: '示例逐笔',
+    points: (() => {
+      const next = seeded(17)
+      let value = 0
+      return FLOW_TICK_TIMES.map((time) => ({ time, value: (value += (next() - 0.5) * 6e7) }))
+    })(),
+  },
+  ...['甲', '乙', '丙'].map((tail, offset) =>
+    flowSeries(`w-f${offset}`, `示例尾部${tail}`, 30 + offset * 5, offset, -0.2),
+  ),
+]
+
+export function FlowRaceWorst() {
+  return (
+    <>
+      <p className="gal-note">
+        最坏情况：十个板块（默认只画前 8）、超长名与 *ST 名截断（悬停看全名）、过千亿的流入与流出、浮点算出的「应该是
+        0」写 0 不带号、全天为零、停牌整条取不到排最后、午后才有数、逐笔 4,800 个点；窄到 360px；空列表。
+      </p>
+      <div data-testid="flow-race-worst" style={{ display: 'grid', gap: 12, width: '100%', maxWidth: 820 }}>
+        <FlowRace series={FLOW_WORST} />
+        <div style={{ maxWidth: 360 }}>
+          <FlowRace series={FLOW_WORST} limit={4} height={160} />
+        </div>
+        <FlowRace series={[]} height={80} />
       </div>
     </>
   )
@@ -337,9 +556,67 @@ export function MiniKCardGridDemo() {
         点行，右边出这只票的大图（大图由调用方画）。 最坏情况：*ST 前缀、超长简称、涨跌停、停牌缺值、没有 K 线。
       </p>
       <PickedViewsDemo />
+      <MiniKCardGridWorst />
     </>
   )
 }
+
+// 选股卡片的最坏情况（break-ui）：*ST 长名、一个字的名字、创业板涨停 +20%、主板 *ST 跌停 −10%、北交所 +30%、
+// 浮点算出的「应该是平」、停牌（没有价、没有 K 线）；8 位小数的币价（digits 由调用方给）；空列表；一万只（不画卡，只量）。
+const MINI_K_WORST: readonly MiniKItem[] = [
+  { code: '600901', name: WORST_ST_NAME, candles: makeCandles(101, 30, 3.2, -0.01), price: 2.07, change: -10 },
+  { code: '300902', name: WORST_LONG_NAME, candles: makeCandles(103, 30, 18, 0.012), price: 36.6, change: 20 },
+  { code: '920903', name: WORST_SHORT_NAME, candles: makeCandles(107, 30, 9, 0.02), price: 12.35, change: 30 },
+  {
+    code: '000904',
+    name: '示例浮点平盘',
+    candles: makeCandles(109, 30, 10, 0),
+    price: 10,
+    change: FLOAT_NEGATIVE_ZERO,
+  },
+  { code: '600905', name: '示例停牌', candles: [], price: null, change: null },
+]
+const MINI_K_COIN: readonly MiniKItem[] = [
+  {
+    code: 'PEPE-USDT',
+    name: 'PEPE-USDT',
+    // makeCandles 有 1 元的下限，币价只有十万分之一：按 12.34 造好再整体缩到 1e-6。
+    candles: makeCandles(113, 30, 12.345678, 0.004).map((candle) => ({
+      ...candle,
+      open: candle.open / 1e6,
+      high: candle.high / 1e6,
+      low: candle.low / 1e6,
+      close: candle.close / 1e6,
+    })),
+    price: 0.0000123456789,
+  },
+]
+
+export function MiniKCardGridWorst() {
+  return (
+    <>
+      <p className="gal-note">
+        最坏情况：*ST 长名与长简称截断（悬停看全名）、一个字的名字、涨停 +20% / +30%、*ST 跌停
+        −10%、浮点算出的「应该是平」写 0.00% 不着色、停牌没有价也没有 K 线；8 位小数的币价（digits=8）；空列表。
+      </p>
+      <div data-testid="mini-k-card-grid-worst" style={{ display: 'grid', gap: 12, width: '100%', maxWidth: 760 }}>
+        <MiniKCardGrid items={MINI_K_WORST} columns={3} movingAverages volume />
+        <div style={{ maxWidth: 260 }}>
+          <MiniKCardGrid items={MINI_K_COIN} columns={2} digits={8} />
+        </div>
+        <MiniKCardGrid items={[]} />
+      </div>
+    </>
+  )
+}
+
+/** 一万只的卡片（不进截图）：给浏览器里量渲染时长用；用到时才造。 */
+export const miniKTenThousand = (): MiniKItem[] =>
+  Array.from({ length: TEN_THOUSAND }, (_, index) => ({
+    code: String(600000 + index),
+    name: index % 7 === 0 ? WORST_ST_NAME : `示例${index}`,
+    candles: makeCandles(index + 1, 30, 10 + (index % 50), ((index % 9) - 4) / 1000),
+  }))
 
 type PickRow = MiniKItem & { price: number | null; change: number | null }
 const PICK_ROWS: readonly PickRow[] = [

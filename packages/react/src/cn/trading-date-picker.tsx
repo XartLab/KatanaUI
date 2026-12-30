@@ -6,7 +6,7 @@ import { MonthCalendar, useCalendarFocus } from '../patterns/date-parts.tsx'
 import type { CalendarEventProps } from '../patterns/calendar-events.tsx'
 import { Popover, PopoverContent, PopoverTrigger } from '../primitives/popover.tsx'
 import { cnLabelsZh, type TradingDatePickerLabels } from './labels.ts'
-import { shiftTradingDay, tradingDayTest, type TradingCalendar } from './trading-date-model.ts'
+import { hasTradingDay, shiftTradingDay, tradingDayTest, type TradingCalendar } from './trading-date-model.ts'
 
 // 交易日选择（#110，复盘页的日期切换）：只能选交易日。左右两个按钮跳到上一个 / 下一个交易日（跳过周末与休市），中间的按钮打开日历，休市的日子灰着点不了。
 // 交易日历由调用方传（一组 YYYY-MM-DD 或判定函数），包里不带日历数据，也不读时钟。日历外观沿用 DateTimeInput 的 .k-cal（行为底座是 UI SDK 的 Calendar，#263 从 react-aria 换来：键盘、读屏都是它的）。
@@ -70,8 +70,18 @@ export function TradingDatePicker({
   const previous = value === null ? null : shiftTradingDay(value, calendar, -1, { min, max })
   const next = value === null ? null : shiftTradingDay(value, calendar, 1, { min, max })
   const closed = value !== null && !isTrading(value)
+  // 选中的日子在 min / max 之外（调用方给的旧值、范围收窄了）：跟休市一样划掉，前后键从范围那一端跳回来（#499）。
+  const outside = value !== null && ((min !== undefined && value < min) || (max !== undefined && value > max))
+  // 范围里一个交易日都没有（整段长假、min 晚于 max）：日期按钮禁用并写明，不打开一个全灰、焦点无处可落的日历（#499）。
+  const empty = !hasTradingDay(calendar, { min: min || undefined, max: max || undefined })
   return (
-    <span className={cn('k-tdp', className)} data-slot="trading-date-picker" data-closed={closed || undefined}>
+    <span
+      className={cn('k-tdp', className)}
+      data-slot="trading-date-picker"
+      data-closed={closed || undefined}
+      data-outside={outside || undefined}
+      data-empty={empty || undefined}
+    >
       <button
         type="button"
         className="k-tdp-step k-press-flat"
@@ -83,10 +93,15 @@ export function TradingDatePicker({
         <ChevronLeft size={14} aria-hidden />
       </button>
       <Popover open={open} onOpenChange={setOpen}>
-        <PopoverTrigger className="k-tdp-pick" aria-label={labels.pick} data-slot="trading-date-trigger">
+        <PopoverTrigger
+          className="k-tdp-pick"
+          aria-label={labels.pick}
+          data-slot="trading-date-trigger"
+          disabled={empty}
+        >
           <CalendarDays size={14} aria-hidden />
           <span className="k-tdp-value" data-slot="trading-date-value">
-            {value ?? labels.placeholder}
+            {value ?? (empty ? (labels.empty ?? '无可选交易日') : labels.placeholder)}
           </span>
         </PopoverTrigger>
         <PopoverContent

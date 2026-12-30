@@ -24,7 +24,7 @@ const trimZeros = (text: string) => (text.includes('.') ? text.replace(/\.?0+$/,
 
 /**
  * 金额写成万 / 亿 / 万亿：≥1 万亿写「x.xx万亿」（两位小数，跟亿档一致，#260），≥1 亿写「x.xx亿」（两位小数），≥1 万写「x万」（不到 100 万保留一位小数，去掉多余的 0；100 万以上取整），否则原样（千分位）。
- * 取不到（null、NaN）写「—」，不写 0。负数带 -，`signed` 给正数带 +。进位后到了下一档的写下一档（9999.6 万 → 1.00 亿；9999.999 亿 → 1.00 万亿）。
+ * 取不到（null、NaN）写「—」，不写 0。负数带 -，`signed` 给正数带 +；舍入成 0 的写「0」不带号（不写 -0.00，定了 digits 的写那么多位）。进位后到了下一档的写下一档（9999.6 万 → 1.00 亿；9999.999 亿 → 1.00 万亿）。
  * 万亿档的界线是 1e12：9.99e11 仍写「9,990.00亿」。
  */
 export function formatCnAmount(
@@ -33,11 +33,18 @@ export function formatCnAmount(
   units: CnAmountUnits = DEFAULT_UNITS,
 ): string {
   if (value === null || value === undefined || !Number.isFinite(value)) return '—'
-  const sign = value < 0 ? '-' : signed && value > 0 ? '+' : ''
-  const size = Math.abs(value)
+  const body = amountBody(Math.abs(value), abbreviate, digits, units)
+  // 舍入成 0 的（浮点累加出的 −2.78e-17、−0.004）写「0」、不带号：不能是「-0.00」「+0.00」，也跟整数 0 写法一样；
+  // 调用方定了 digits 的照它的位数写（0.00）。
+  if (!/[1-9]/.test(body)) return digits === undefined ? '0' : body
+  return `${value < 0 ? '-' : signed && value > 0 ? '+' : ''}${body}`
+}
+
+/** 不带号的绝对值写法（formatCnAmount 的主体）。 */
+function amountBody(size: number, abbreviate: boolean, digits: number | undefined, units: CnAmountUnits): string {
   if (!abbreviate || size < WAN) {
     const places = digits ?? (Number.isInteger(size) ? 0 : 2)
-    return `${sign}${withCommas(size.toFixed(places))}`
+    return withCommas(size.toFixed(places))
   }
   const wan = size / WAN
   const places = digits ?? (wan < 100 ? 1 : 0)
@@ -46,10 +53,10 @@ export function formatCnAmount(
     const yiPlaces = digits ?? 2
     // 亿的写法进位后到了 10000 亿，就是 1 万亿。
     if (size >= WAN_YI || Number((size / YI).toFixed(yiPlaces)) >= 1e4) {
-      return `${sign}${withCommas((size / WAN_YI).toFixed(yiPlaces))}${units.wanyi ?? '万亿'}`
+      return `${withCommas((size / WAN_YI).toFixed(yiPlaces))}${units.wanyi ?? '万亿'}`
     }
-    return `${sign}${withCommas((size / YI).toFixed(yiPlaces))}${units.yi}`
+    return `${withCommas((size / YI).toFixed(yiPlaces))}${units.yi}`
   }
   const text = withCommas(wan.toFixed(places))
-  return `${sign}${digits === undefined ? trimZeros(text) : text}${units.wan}`
+  return `${digits === undefined ? trimZeros(text) : text}${units.wan}`
 }

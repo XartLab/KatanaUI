@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+import { toneOf } from '../lib/chart/format/change.ts'
 import type { CSSProperties } from 'react'
 import { cn } from '../lib/cn.ts'
 import { cnLabelsZh, type MiniKCardLabels } from './labels.ts'
@@ -209,7 +210,8 @@ export function MiniKCardGrid({
         const price = item.price === undefined ? (candles[candles.length - 1]?.close ?? null) : item.price
         const priceText = price === null || !Number.isFinite(price) ? DASH : price.toFixed(digits)
         const changeLabel = changeText(change)
-        const tone = change === null || change === 0 ? 'flat' : change > 0 ? 'up' : 'down'
+        // 方向跟写出来的两位小数走：浮点算出的 −2.78e-17 写 0.00%，卡片就不着跌色。
+        const tone = toneOf(change, 2)
         const body = (
           <>
             <span className="k-mink-head">

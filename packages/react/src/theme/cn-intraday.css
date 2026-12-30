@@ -23,6 +23,15 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+}
+/* 长序列名（板块全称、*ST 长名）在图例里截成一行（悬停看全名），最新读数不让位（break-ui）。 */
+.k-isr-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .k-isr-key {
   display: inline-block;
@@ -50,6 +59,7 @@
   align-items: center;
 }
 .k-isr-latest {
+  flex: none;
   color: var(--k-content-primary-foreground);
   font-weight: 600;
 }
@@ -74,8 +84,17 @@
 .k-isr-line {
   fill: none;
   stroke: var(--k-isr-color);
+  stroke-linecap: round;
   stroke-linejoin: round;
   stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+/* 孤立的一分钟：零长度子路径配圆头线帽，画成 5px 的圆点（跟 AuctionStep 的单点同一个做法）。 */
+.k-isr-dot {
+  fill: none;
+  stroke: var(--k-isr-color);
+  stroke-linecap: round;
+  stroke-width: 5;
   vector-effect: non-scaling-stroke;
 }
 .k-isr-line[data-dashed] {
