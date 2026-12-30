@@ -38,6 +38,24 @@ const readouts: GuidanceMap = {
       '读数不进 aria-live：每秒变一次，读屏会读个不停。',
     ],
   },
+  'tier-mark': {
+    aliases: ['Signal bars', 'Level bars', 'Strength meter', 'Tier indicator', '信号格', '强度格', '分档'],
+    use: [
+      '表格行、分组标题前标「第几档」：强 4 格、较强 3 格、一般 2 格、偏弱 1 格；数据不足给 null 画虚线。',
+      '8px 的色块上同一色相不同明度的前两档几乎分不出（KATANAview #2995 第一轮走查），格数把次序直接说出来，不只靠颜色深浅。',
+      '档位色由调用方给：一个色相跟三级墨色按 100% / 68% / 38% 混色（color-mix），最低一档用次级墨色；不用涨跌色。',
+      '格数默认 4，可给 steps；5 档以上相邻几格会同高（格高取整到整像素），档太多时考虑改写数字。',
+    ],
+    avoid: [
+      '连续数值或进度用 gauge-bar、meter。',
+      '可点的分档筛选用 cn 的 AuctionTierFilter（药丸前的强度格是它自己的）。',
+    ],
+    a11y: [
+      '默认 aria-hidden：档名由旁边的字、悬停或整行的读屏名给出。',
+      '旁边没有字、单独出现时传 label，件改成 role=img 带读屏名（「较强，第 2 档，共 4 档」）。',
+      '不只靠颜色：亮几格就是第几档，不分档另有虚线框。',
+    ],
+  },
   lcd: {
     aliases: ['Stat', 'Metric', 'Readout', 'Display value'],
     use: [

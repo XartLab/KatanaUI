@@ -89,6 +89,7 @@
 | [SentimentCycle 情绪周期（fill 撑满格子）](sentiment-cycle.md) | 还没有流程（手走）；断言在 `e2e/cn-pack.spec.ts` | 传 fill 撑满定高父容器、走势区高与 viewBox 一致、数据晚到后高度与阈值文字正确、分项小线图铺满一行、不传 fill 照旧 |
 | [FreshnessBadge 新鲜度徽标与 SequenceNav 序列导航](freshness.md) | 还没有流程（手走） | 五种状态、悬停与聚焦出详情卡、点击与 Enter 重取、每秒走格；序列前后切、到头 aria-disabled 不循环、最坏情况 |
 | [PeriodStrip 时段条与 FactList 事实表](period-strip.md) | 还没有流程（手走） | 点一格展开再点收起、没读数的格不展开、键盘 Tab 与 Enter、缺分钟断线、compact 并排、480 / 360 窄格、两套涨跌色、最坏情况；事实表的涨跌色与时刻 |
+| [TierMark 分档信号条与 RuleTip 规则提示卡](tier-rule.md) | 还没有流程（手走） | 0–4 档与不分档虚线、按档给色、12 档与越界；悬停与 Tab 出规则卡、长原文折行、缺的行不画、Esc 收起、靠边换边 |
 | [投研三件：财务报表表、同业对比表、估值带](research-fundamentals.md) | 还没有流程（手走） | 折叠科目、原值 / 同比 / 环比、更正标记；指标组页签、本公司置顶；估值带扫读与表格视图 |
 | [RatingPanel 技术评级三联](rating-panel.md) | `drive rating-panel` | 点周期与 ← / → + Enter 切周期、悬停与 Tab 聚焦出读数 |
 | [SymbolNote 品种备注](symbol-note.md) | `drive symbol-note` | 悬停预览、点击与 Enter 钉住、编辑后保存、存空就是删除、Esc 收起与放弃草稿 |
