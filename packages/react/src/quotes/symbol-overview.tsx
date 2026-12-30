@@ -3,7 +3,7 @@
 // 功能参照 TradingView 小组件 Symbol Overview（tradingview.com/widget-docs/widgets/charts/symbol-overview，2026-11-23 读：页面写「最新报价加一张简单走势」；
 // 它的 Indices overview 与 Comparison chart 两个演示页的配置里有 symbols（几只品种）、dateRanges（1d、1m、3m、12m、60m、all）、chartType（area / line）、
 // scaleMode（Normal / Percentage：百分比口径比几只品种）、changeMode（price-and-percent）、hideMarketStatus、hideSymbolLogo，悬停出浮动读数）。
-// 几只品种在页面上是页签还是列表，演示页没写，待核对；我们用页签（Tabs，一页一只，键盘照 Radix 的左右键）。只取功能，不嵌、不抄代码与样式值；不用 TradingView 蓝。
+// 几只品种在页面上是页签还是列表，演示页没写，待核对；我们用页签（Tabs，一页一只，键盘照 Radix 的左右键）。只取功能，不嵌、不抄代码与样式值；不用强调蓝 accent。
 // 我们的做法：price 口径只画选中的那只（面积或折线）；percent 口径把所有品种按相对各自起点的涨跌幅叠在一张图上，选中的那条加粗，页签上的色块兼作图例。
 // 区间按钮只回调，数据由调用方按区间换（件不切数据）。坐标、网格、读数复用 lib/chart（series-geometry、chart-kit 的 LCD 读数、配色 assignSeries），
 // 键位同 useScrubber（←→ 逐点，Shift 三点，Home / End，Esc 清除）。文字全由调用方传。

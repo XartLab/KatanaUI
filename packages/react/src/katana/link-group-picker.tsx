@@ -3,7 +3,7 @@
  * Link group picker for a panel title bar (TradingView symbol linking): a small dot button that opens the group menu.
  * 联动组选择件（#150）：放在件的标题栏里的一个小按钮，点开列出 A–D 四组与「不联动」，选中的那项打勾，每组行尾写这组现在的品种。
  * 出处：TradingView 的符号联动（帮助中心 Symbol syncing between tabs，2026-11-23 读：给几个标签页设同一个颜色标签就联动）。只学交互，实现原创。
- * 按钮里是联动灯（Led 的组色，token link-a…d；不联动是一圈 3:1 的空环，同 PanelFrameHeader 的色点），不用 TradingView 蓝。
+ * 按钮里是联动灯（Led 的组色，token link-a…d；不联动是一圈 3:1 的空环，同 PanelFrameHeader 的色点），四组色都不用强调蓝 accent（须互相区分）。
  * 联动的状态在 lib/link-group 的联动表里（#22 的 useLinkHub，没有 Provider 时是默认那张）：菜单读表里每组的品种；进组时把件现在的品种、周期、
  * 可见区间交给表里还没设过的字段（joinLinkGroup），件进空组不跳回 initial。件不存组：value 与 onValueChange 由调用方接（同 useLinkGroup 的 group 参数）。
  */

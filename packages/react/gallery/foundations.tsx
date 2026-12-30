@@ -147,6 +147,19 @@ function ColorPage() {
         调色层（palette）：Console、Graphite、Paper
         三套主题各一份值。组件不直接读这一层，读「语义特征」；预览按页头当前的主题画。
       </p>
+      <h2>TradingView 网页版配色（2026-12-29，用户定）</h2>
+      <ul className="gal-list">
+        <li>
+          Graphite 与 Paper 的底色、分隔线、文字、蓝色强调、红绿涨跌照 TradingView 网页版图表页；取值 2026-12-29 在
+          tradingview.com/chart 深浅色实测，次要字与状态字为过对比度门禁略调亮或调深。
+        </li>
+        <li>
+          强调色 accent 在这两套主题走 signal-blue（Paper 是 #2962ff，Graphite 为深底可读取 #5b9cf6）；实心 accent
+          底上的字取 <code>--accent-ink</code>，每套主题对 accent 都 ≥ 4.5:1（检查在 scripts/contrast.mjs 的 PAIRS
+          里逐主题量）。
+        </li>
+        <li>Console 保留原来的品牌橙与中性灰，不在这次换色范围里。</li>
+      </ul>
       <h2>不用泥土色（2026-12-10，用户定）</h2>
       <ul className="gal-list">
         <li>
@@ -257,8 +270,8 @@ function DensityPage() {
 /** 中性 Tag 字色的对比度（bg-000 / 100 / 200 / 300 / 400；#205，算法：字色对「面」与「面 + 5% 底」取低）。 */
 const NEUTRAL_CONTRAST: readonly (readonly [string, string, string, string, string])[] = [
   ['Console', '#898989', '5.12 / 4.71 / 4.60 / 4.33 / 3.88', '#999999', '6.29 / 5.79 / 5.65 / 5.31 / 4.77'],
-  ['Graphite', '#a0a0a0', '7.44 / 7.08 / 6.72 / 6.25 / 5.40', '#a0a0a0（不变）', '同左'],
-  ['Paper', '#6a655a', '3.66 / 4.13 / 4.41 / 4.64 / 4.97', '#59544a', '4.75 / 5.36 / 5.72 / 6.02 / 6.45'],
+  ['Graphite', '#a0a0a0', '7.44 / 7.08 / 6.72 / 6.25 / 5.40', '#9c9c9c', '5.01 / 7.09 / 6.27 / 7.09 / 6.02'],
+  ['Paper', '#6a655a', '3.66 / 4.13 / 4.41 / 4.64 / 4.97', '#636363', '4.52 / 5.38 / 5.11 / 5.38 / 5.38'],
   ['Midnight', '#94a0b3', '7.06 / 6.77 / 6.38 / 5.91 / 5.20', '#94a0b3（不变）', '同左'],
   ['Dim', '#98a3b0', '5.69 / 5.27 / 4.85 / 4.46 / 3.79', '#aab5c1', '7.00 / 6.48 / 5.97 / 5.48 / 4.66'],
   ['High contrast', '#cfcfcf', '12.50 / 12.50 / 11.59 / 10.83 / 9.54', '#cfcfcf（不变）', '同左'],
@@ -268,9 +281,9 @@ const NEUTRAL_CONTRAST: readonly (readonly [string, string, string, string, stri
 // 状态色字（#217）：Paper、Dim、Crimson 的 signal-* 落在 Tag 的 10% 底上不到 4.5:1，各自单独取 status-ok / warn / danger。
 // 五格是 bg-000 / 100 / 200 / 300 / 400 上填充与描边两种里较低的。
 const STATUS_CONTRAST: readonly (readonly [string, string, string, string, string, string])[] = [
-  ['Paper', 'ok', '#1e7d2c', '3.26 / 3.66 / 3.90 / 4.09 / 4.37', '#176122', '4.64 / 5.21 / 5.54 / 5.83 / 6.22'],
-  ['Paper', 'warn', '#9a6e00', '2.89 / 3.24 / 3.45 / 3.62 / 3.87', '#6f4f00', '4.61 / 5.18 / 5.51 / 5.79 / 6.19'],
-  ['Paper', 'danger', '#b3281f', '3.94 / 4.43 / 4.71 / 4.95 / 5.29', '#9f241c', '4.62 / 5.19 / 5.52 / 5.80 / 6.20'],
+  ['Paper', 'ok', '#1e7d2c', '3.26 / 3.66 / 3.90 / 4.09 / 4.37', '#176122', '5.49 / 6.49 / 6.18 / 6.49 / 6.49'],
+  ['Paper', 'warn', '#9a6e00', '2.89 / 3.24 / 3.45 / 3.62 / 3.87', '#6f4f00', '5.46 / 6.45 / 6.14 / 6.45 / 6.45'],
+  ['Paper', 'danger', '#b3281f', '3.94 / 4.43 / 4.71 / 4.95 / 5.29', '#9f241c', '5.46 / 6.46 / 6.15 / 6.46 / 6.46'],
   ['Dim', 'ok', '#62b375', '5.57 / 5.17 / 4.79 / 4.41 / 3.79', '#85c494', '6.79 / 6.30 / 5.82 / 5.36 / 4.60'],
   ['Dim', 'danger', '#f07c83', '5.43 / 5.05 / 4.68 / 4.32 / 3.71', '#f49ea3', '6.79 / 6.30 / 5.83 / 5.37 / 4.60'],
   ['Crimson', 'danger', '#f2607c', '6.20 / 5.37 / 5.15 / 4.88 / 4.32', '#f36c86', '6.68 / 5.76 / 5.52 / 5.22 / 4.62'],
@@ -314,6 +327,10 @@ function CharacteristicsPage() {
           之间，层次不变，七套主题所有面都不低于 4.5:1。
         </li>
         <li>同一变量的别的件（Alert 图标、Meter、状态图标、系统状态条）在这三套主题下一起变；别的主题没有改。</li>
+        <li>
+          2026-12-29 换 TradingView 配色后，Graphite 与 Paper 的中性字跟新的 ink-300 走（#9c9c9c /
+          #636363），下表这两行的「现在」按新值与新底重算。
+        </li>
       </ul>
       <table className="gal-fd-table">
         <thead>
@@ -356,6 +373,7 @@ function CharacteristicsPage() {
           新值沿原色往黑（Paper）或往白（Dim、Crimson）靠到刚好过线，色相不变；信号灯、图表与涨跌色仍读
           signal-*，不受影响。
         </li>
+        <li>2026-12-29 换 TradingView 配色后，Paper 三行的「现在」色值没变，下表的对比度按新底重算。</li>
       </ul>
       <table className="gal-fd-table">
         <thead>

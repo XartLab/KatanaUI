@@ -18,6 +18,7 @@
   --signal-orange: #d97757;
   --signal-orange-dim: #533429;
   --accent: var(--signal-blue);
+  --accent-ink: var(--bg-000);
   --signal-amber: #eebd30;
   --signal-green: #089981;
   --signal-red: #f23645;
@@ -444,6 +445,7 @@
   --status-danger: #9f241c;
   --signal-orange: #d14e0a;
   --signal-orange-dim: #f1c9b2;
+  --accent-ink: var(--bg-100);
   --signal-amber: #9a6e00;
   --signal-blue: #2962ff;
   --pnl-up: var(--signal-green);

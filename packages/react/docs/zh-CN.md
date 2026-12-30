@@ -48,7 +48,7 @@ tokens → theme → lib → layout → primitives → katana → patterns → q
 
 ### 对照 TradingView 小组件补缺的第二批（#147，KATANAview #1884）
 
-功能参照 TradingView 小组件（tradingview.com/widget-docs，2026-11-23 读：各页只有一两句说明，演示页的配置给了参数名；具体排布页面没写的标「待核对」），只取给用户看什么、怎么交互，不嵌、不抄代码；皮肤用 Graphite token，不用 TradingView 蓝。数与文字都由调用方传，包里不带语言与数据源。
+功能参照 TradingView 小组件（tradingview.com/widget-docs，2026-11-23 读：各页只有一两句说明，演示页的配置给了参数名；具体排布页面没写的标「待核对」），只取给用户看什么、怎么交互，不嵌、不抄代码；皮肤用 Graphite token（2026-12-29 起照 TradingView 网页版图表页配色）。数与文字都由调用方传，包里不带语言与数据源。
 
 | 件 | 层 | 对 TV | 用途 |
 | --- | --- | --- | --- |

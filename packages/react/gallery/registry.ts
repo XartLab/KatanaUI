@@ -789,7 +789,7 @@ export const PAGES: readonly DocPage[] = [
     donts: [
       '不要拿它当装饰：只表达真实状态。',
       '不要单靠颜色说话，旁边要有文字或读屏名。',
-      '联动组 A-D 的颜色取自 Graphite 信号色（赭、粉红、绿、琥珀），不含蓝：设计决定不用 TradingView 蓝。',
+      '联动组 A-D 的颜色取自 Graphite 信号色（赭、粉红、绿、琥珀），四组互相区分、都不用强调蓝 accent。',
     ],
     composition: 'Led',
     keys: [],
@@ -5296,7 +5296,7 @@ export const PAGES: readonly DocPage[] = [
     ],
     donts: [
       '不要在包里写搜索逻辑或行情：onQuery 由调用方给，排序也是。',
-      '不要用颜色单独标命中段：已经用字重区分了，别再加 TradingView 蓝或品牌橙。',
+      '不要用颜色单独标命中段：已经用字重区分了，别再加 accent 蓝或品牌橙。',
       '不要在输入框、文本域里挂 useTypeToSearch：它本来就跳过可编辑元素，挂了也不响应。',
       '不要拿它做命令面板：命令搜索用 CommandDialog。',
     ],
@@ -7375,7 +7375,7 @@ export const PAGES: readonly DocPage[] = [
     cardHeight: 230,
     title: 'RatingPanel 技术评级三联',
     summary:
-      '摆动指标、汇总、均线三个评级仪表并排（每个就是一个 RatingGauge，分界与指针照 rating-gauge-model），汇总居中放大；上方是调用方给的周期切换（如 1m、5m、15m、1h、4h、1D、1W、1M），每个仪表下写卖出 / 中性 / 买入的个数；悬停或 Tab 到一个仪表，名字那一行换成读数（带正负号两位小数的分数与档位词）。版式照 TradingView 品种页 Technicals 顶部的三个仪表，只取布局与交互；颜色走 Graphite 涨跌色与中性灰，不用 TradingView 蓝。只画不算：分数、个数、档位名都由调用方传。要明细表与枢轴点用 TechnicalRating。',
+      '摆动指标、汇总、均线三个评级仪表并排（每个就是一个 RatingGauge，分界与指针照 rating-gauge-model），汇总居中放大；上方是调用方给的周期切换（如 1m、5m、15m、1h、4h、1D、1W、1M），每个仪表下写卖出 / 中性 / 买入的个数；悬停或 Tab 到一个仪表，名字那一行换成读数（带正负号两位小数的分数与档位词）。版式照 TradingView 品种页 Technicals 顶部的三个仪表，只取布局与交互；颜色走涨跌色与中性灰，不用强调蓝 accent。只画不算：分数、个数、档位名都由调用方传。要明细表与枢轴点用 TechnicalRating。',
     exports: ['RatingPanel'],
     propParts: [
       {

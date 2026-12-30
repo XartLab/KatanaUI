@@ -20,6 +20,7 @@
   --signal-orange: #d97757;
   --signal-orange-dim: #533429;
   --accent: var(--signal-blue);
+  --accent-ink: var(--bg-000);
   --signal-amber: #eebd30;
   --signal-green: #089981;
   --signal-red: #f23645;
@@ -446,6 +447,7 @@
   --status-danger: #9f241c;
   --signal-orange: #d14e0a;
   --signal-orange-dim: #f1c9b2;
+  --accent-ink: var(--bg-100);
   --signal-amber: #9a6e00;
   --signal-blue: #2962ff;
   --pnl-up: var(--signal-green);
@@ -3929,6 +3931,10 @@
   color: var(--accent);
 }
 
+.text-\(--accent-ink\) {
+  color: var(--accent-ink);
+}
+
 .text-\(--cb-accent\) {
   color: var(--cb-accent);
 }
@@ -4073,10 +4079,6 @@
 
 .text-ink-3 {
   color: var(--k-content-secondary-foreground);
-}
-
-.text-surface-0 {
-  color: var(--k-surface-sunken-background);
 }
 
 .text-transparent {
@@ -12572,7 +12574,7 @@ button.k-sysmon-link-body:focus-visible {
 .k-target-lock-tag {
   z-index: 1;
   background: var(--accent);
-  color: var(--k-surface-base-background);
+  color: var(--accent-ink);
   font: 600 10px/16px var(--font-mono, ui-monospace, monospace);
   letter-spacing: .08em;
   pointer-events: none;
@@ -40415,7 +40417,7 @@ button.k-consensus-hash:focus-visible {
 .k-run-mode[data-mode="live"] {
   border-color: var(--accent);
   background: var(--accent);
-  color: var(--bg-000);
+  color: var(--accent-ink);
   box-shadow: 0 0 0 2px var(--accent);
   font-weight: 700;
 }

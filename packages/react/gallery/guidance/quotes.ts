@@ -253,7 +253,7 @@ const quotes: GuidanceMap = {
     avoid: [
       '只有一个分数用 rating-gauge。',
       '只写评级文字用 rating-text。',
-      '不要拿 TradingView 蓝或橙色给仪表上色：两端是涨跌色，中段中性灰。',
+      '不要拿强调蓝 accent 或橙色给仪表上色：两端是涨跌色，中段中性灰。',
     ],
     a11y: [
       '每个仪表是 role=meter、tabindex=0：读屏名取 label，aria-valuetext 是「档位, 分数; 卖出 n, 中性 n, 买入 n」整句。',
