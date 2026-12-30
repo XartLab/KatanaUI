@@ -17068,10 +17068,10 @@
         },
         {
           "name": "variant",
-          "type": "'dot' | 'count' | 'status'",
+          "type": "'dot' | 'count' | 'status' | 'inline'",
           "required": false,
           "default": "'dot'",
-          "description": "dot is a plain dot, count shows the number, status shows a coloured dot."
+          "description": "dot is a plain dot, count shows the number on a corner, status shows a coloured dot, inline shows the number in neutral flow (after text, not on a corner)."
         },
         {
           "name": "count",
@@ -17099,7 +17099,7 @@
           "type": "CountBadgeStatus",
           "required": false,
           "default": "'online'",
-          "description": "Which colour the status variant uses."
+          "description": "Which colour the badge uses: the status variant's dot colour, or the inline variant's tint (neutral is the muted grey; anything else is the accent)."
         },
         {
           "name": "ping",
@@ -17113,12 +17113,12 @@
           "type": "CountBadgePosition",
           "required": false,
           "default": "'top-right'",
-          "description": "Which corner of the children the badge sits on."
+          "description": "Which corner of the children the badge sits on (not used by inline)."
         },
         {
           "name": "label",
           "type": "string",
-          "required": true,
+          "required": false,
           "description": "Accessible name of the badge, for example \"3 unread alerts\"; required when the badge carries meaning."
         },
         {
@@ -17146,9 +17146,9 @@
         },
         {
           "name": "variant",
-          "type": "'dot' | 'count' | 'status'",
+          "type": "'dot' | 'count' | 'status' | 'inline'",
           "required": false,
-          "description": "dot is a plain dot, count shows the number, status shows a coloured dot."
+          "description": "dot is a plain dot, count shows the number on a corner, status shows a coloured dot, inline shows the number in neutral flow (after text, not on a corner)."
         },
         {
           "name": "count",
@@ -17172,7 +17172,7 @@
           "name": "status",
           "type": "CountBadgeStatus",
           "required": false,
-          "description": "Which colour the status variant uses."
+          "description": "Which colour the badge uses: the status variant's dot colour, or the inline variant's tint (neutral is the muted grey; anything else is the accent)."
         },
         {
           "name": "ping",
@@ -17184,12 +17184,12 @@
           "name": "position",
           "type": "CountBadgePosition",
           "required": false,
-          "description": "Which corner of the children the badge sits on."
+          "description": "Which corner of the children the badge sits on (not used by inline)."
         },
         {
           "name": "label",
           "type": "string",
-          "required": true,
+          "required": false,
           "description": "Accessible name of the badge, for example \"3 unread alerts\"; required when the badge carries meaning."
         },
         {

@@ -28,6 +28,7 @@
 - **`TimePicker` 时刻选择。** 逐段打字加按步长列出的时刻，`range` 可跨零点（夜盘）；值是 `HH:mm`。
 - **`ColorPicker` 取色。** 给图表线与指标配色：取色面、色相与不透明度、四种写法、吸管、与底色的对比度、可存可拖的颜色；回调一律给小写 hex。
 - **`MentionInput` @ 提及，`AiPromptInput` 加 `mentions`。** 打 @ 选品种、策略，提及是一整块、带 id。`AiPromptInput` 的草稿仍是字串，提及写成 `[@名字](类别:id)`，用 `mentionsFromText` 读回；不传 `mentions` 与原来一样。
+- **`CountBadge` 加行内数字与纯装饰形态。** `variant="inline"` 把数字画在文字后（不贴角、不占位），`status="neutral"` 是中性灰调；`label` 可不给——不给时只画数（`aria-hidden`、不播报），数由宿主元素的读屏名承载。给了 `label` 的旧调用照旧播报，不用改。
 
 ### Changed
 
