@@ -58,17 +58,25 @@ const rect = (el: Element) => {
 const frame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 /** 逐帧采样 read()，直到 ms 毫秒。 */
-async function sample(read: () => number, ms: number) {
+async function sample(read: () => number, ms: number, times: number[] = []) {
   const out: number[] = []
   const end = performance.now() + ms
   while (performance.now() < end) {
     out.push(read())
+    times.push(performance.now())
     await frame()
   }
   return out
 }
 /** 相邻两帧的最大跳变。 */
 const maxStep = (xs: number[]) => xs.slice(1).reduce((m, x, i) => Math.max(m, Math.abs(x - xs[i]!)), 0)
+
+/** 相邻两次采样的最大跳变，按 60 帧折算：CI 机器掉一帧时两次隔 33ms，走两帧的路不算跳。 */
+const maxStepPerFrame = (xs: number[], times: number[]) =>
+  xs.slice(1).reduce((m, x, i) => {
+    const frames = Math.max(1, (times[i + 1]! - times[i]!) / (1000 / 60))
+    return Math.max(m, Math.abs(x - xs[i]!) / frames)
+  }, 0)
 
 /** 把组件内部的 setState 交给测试（一个 setter 一个用例）；在 effect 里交出去，渲染里不碰外面的变量。 */
 function controlled<T>(initial: T, render: (value: T) => ReactNode) {
@@ -517,19 +525,21 @@ describe('展开：一套测量高度，可中途掉头', () => {
     // 两次点击都用页内的 click()：userEvent 的往返在沙箱里要上百毫秒，等它落地时 snappy 可能已经走完，测的就不是「半途掉头」了（#367 查出的偶发红）。
     // 页内 click() 没有 pointerdown / keydown，不碰 data-instant，仍是鼠标那条有过渡的路。掉头点不按固定时刻，按量到的高度：走到 20%–80% 就掉头。
     trigger.click()
+    const times: number[] = []
     const opening: number[] = []
     const deadline = performance.now() + 1000
     while (performance.now() < deadline) {
       await frame()
       const h = height()
       opening.push(h)
+      times.push(performance.now())
       if (h >= 40 && h <= 160) break
     }
     const atTurn = opening.at(-1)!
     expect(atTurn, '展开中途能停在 20%–80%').toBeGreaterThanOrEqual(40)
     expect(atTurn).toBeLessThanOrEqual(160)
     trigger.click()
-    const closing = await sample(height, 500)
+    const closing = await sample(height, 500, times)
     // 量三件事：掉头后第一帧接着当前高度（没冲到满高、也没塌成 0）；此后单调回落；全程没有单帧跳变。
     expect(Math.abs(closing[0]! - atTurn), '掉头的第一帧接着当前高度').toBeLessThanOrEqual(40)
     expect(closing[0], '掉头后没冲到满高').toBeLessThan(200)
@@ -538,7 +548,7 @@ describe('展开：一套测量高度，可中途掉头', () => {
       closing.every((h, i) => i === 0 || h <= closing[i - 1]! + 0.5),
       '掉头后单调回落',
     ).toBe(true)
-    expect(maxStep([...opening, ...closing]), '没有单帧跳变').toBeLessThanOrEqual(60)
+    expect(maxStepPerFrame([...opening, ...closing], times), '没有单帧跳变').toBeLessThanOrEqual(60)
     expect(closing.at(-1)).toBe(0)
   })
 
