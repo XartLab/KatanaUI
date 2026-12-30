@@ -410,3 +410,26 @@ export {
   type DonutSelection,
 } from './donut-chart.tsx'
 export type { DonutItem } from './donut-model.ts'
+// 分段贡献条与拆解悬停卡（KatanaUI #484，来自 KATANAview c094a44 的 ContributionBar 与 LeaderCard，同一作者以 MIT 收进来）；分类色跟涨跌色放在一起时的取色顺序。
+export { ContributionBar, type ContributionBarProps } from './contribution-bar.tsx'
+export {
+  defaultContributionBarLabels,
+  describeContribution,
+  formatContribution,
+  layoutContribution,
+  type ContributionBarLabels,
+  type ContributionLayout,
+  type ContributionPart,
+  type ContributionSegment,
+} from './contribution-model.ts'
+export { BreakdownCard, type BreakdownCardProps, type BreakdownRow, type BreakdownValues } from './breakdown-card.tsx'
+export { placeBreakdownCard, type BreakdownCardPlacement } from './breakdown-card-model.ts'
+export { TONE_SAFE_SERIES, assignToneSafeSeries } from '../lib/chart/chart-kit/series-colors.ts'
+export {
+  UpFlatDownBar,
+  defaultUpFlatDownBarLabels,
+  upFlatDownShares,
+  type UpFlatDownBarLabels,
+  type UpFlatDownBarProps,
+  type UpFlatDownCounts,
+} from '../quotes/up-flat-down-bar.tsx'

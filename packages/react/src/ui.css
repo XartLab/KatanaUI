@@ -253,3 +253,7 @@
 @import './theme/op-status.css';
 @import './theme/inline-confirm.css';
 @import './theme/batch-progress.css';
+/* #484 分段贡献条、拆解悬停卡、涨平跌三段条（只追加）。 */
+@import './theme/contribution-bar.css';
+@import './theme/breakdown-card.css';
+@import './theme/up-flat-down-bar.css';

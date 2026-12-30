@@ -171,6 +171,9 @@ This package is licensed under the MIT License (see LICENSE).
    SourcedNumberCard（#469）搬自 KATANAview 提交 59f47056（PR #2854）的 `src/ui/SourcedNumberCard.tsx` 与 `src/ui/ui.css` 的 `.kc-numcard*`，
    同一作者，照 #316 的先例以 MIT 收进本包，收进来时改写成不认应用的通用件。
    SourcedNumberCard comes from KATANAview commit 59f47056 (PR #2854) by the same authors, relicensed to MIT for this package (#469, following #316).
+   ContributionBar、BreakdownCard、UpFlatDownBar（#484）搬自 KATANAview 提交 c094a44 的 `src/analysis/adapters/ContributionBar.tsx`、`BoardStrengthView.tsx`（LeaderCard、`.kc-bs-split`）
+   与 `src/styles/board-strength.css`（`.kc-cb*`、`.kc-bs-card*`、`.kc-bs-split`），同一作者，照 #316 的先例以 MIT 收进本包，收进来时改写成不认应用的通用件。
+   ContributionBar, BreakdownCard and UpFlatDownBar come from KATANAview commit c094a44 by the same authors, relicensed to MIT for this package (#484, following #316).
 19. design-pipeline（https://github.com/XartLab/design-pipeline ，MIT，Copyright (c) 2026；同组织仓库，2026-12-10 读提交 039d5e9，#376；分支 feat/455-endfield-ui-kit 读提交 d65bff7，#384）
    `src/lib/lettering-engine.ts` 是它的 `skill/tools/template-bank/lettering.cjs`（几何工业字引擎：字形骨架、成对字距、加粗与切角算法、参数与取值范围）逐行移植成 TypeScript，
    输出与原版逐字一致（`src/lib/lettering-engine.test.ts` 对账）；`src/katana/lettering.tsx` 的版式照它 `examples/arknights-endfield-ui-kit` 的做法，样式按本包的 token 重写，没有搬它的 CSS。

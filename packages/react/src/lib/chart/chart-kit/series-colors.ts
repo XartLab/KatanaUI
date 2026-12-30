@@ -23,6 +23,28 @@ export function assignSeries(keys: readonly string[]): Record<string, string> {
   return Object.fromEntries(keys.map((key, index) => [key, SERIES[index] ?? SERIES_OTHER]))
 }
 
+/**
+ * 跟涨跌色放在一起时的分类色顺序（KatanaUI #484，KATANAview #2857 审阅）：红涨绿跌、绿涨红跌两种设置下都不会被读成涨跌。
+ * 量法：OKLab 距离，跟三套主题（Graphite、Console、Paper）里的涨跌色（signal-red / signal-green）比，取最近的那个。
+ * series-1 橙红（离红 0.07–0.10）、series-7 玫红（0.06–0.09）、series-3 绿（离绿 0.04–0.13）不用；
+ * 留下的按「离涨跌色最近距离」与「前后两色彼此分得开」排：蓝 series-2（≥ 0.19）、黄 series-5（≥ 0.147）、紫 series-4（≥ 0.21）、
+ * 浅灰 --k-content-body-foreground（≥ 0.18）；青 series-6 排第 5：Console、Paper 里离绿 ≥ 0.18，但 Graphite 离铬绿 #5fae8c 只有 0.092
+ * （色相差 50°，跟 series-3 的 0.083 差不多），不到五类别用它。第 6 个起一律 series-other（深灰，≥ 0.18），当「其他」。
+ * 平盘灰 --k-tone-flat-foreground 不在里面：那是「平」的意思。数值与理由也写在文档站「基础 → 颜色」页。
+ */
+export const TONE_SAFE_SERIES = [
+  'var(--series-2)',
+  'var(--series-5)',
+  'var(--series-4)',
+  'var(--k-content-body-foreground)',
+  'var(--series-6)',
+] as const
+
+/** 跟 assignSeries 一样按完整列表的次序分色，但只用 TONE_SAFE_SERIES：第 6 个起折进 series-other。 */
+export function assignToneSafeSeries(keys: readonly string[]): Record<string, string> {
+  return Object.fromEntries(keys.map((key, index) => [key, TONE_SAFE_SERIES[index] ?? SERIES_OTHER]))
+}
+
 const SEQ = ['var(--k-heat-1)', 'var(--k-heat-2)', 'var(--k-heat-3)', 'var(--k-heat-4)', 'var(--k-heat-5)'] as const
 
 /** 大小的顺序档（暗到亮，中性灰浓度）：level 0..4 对应 --k-heat-1..5，越界取两端。品牌橙的 seq-* 不给数据用（#50）。 */

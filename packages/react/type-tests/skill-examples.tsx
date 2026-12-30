@@ -3,7 +3,16 @@
 import { useState } from 'react'
 import { EmphasisProvider, MotionPreference, useLinkGroup, type QuoteRow } from '@katana-ui/react'
 import { carry, snappy, gentle, settle, exit, hover } from '@katana-ui/react/motion'
-import { EquityCurve, MarketHeatmap, RadarChart, formatPrice } from '@katana-ui/react/quant'
+import { createPortal } from 'react-dom'
+import {
+  BreakdownCard,
+  ContributionBar,
+  EquityCurve,
+  MarketHeatmap,
+  RadarChart,
+  assignToneSafeSeries,
+  formatPrice,
+} from '@katana-ui/react/quant'
 import { formatPrice as pureFormat } from '@katana-ui/react/quant/format'
 import { DataGrid, DerivativesBoard, NewsFeed, OrderBook, Whiteboard, type GridColumn } from '@katana-ui/react/blocks'
 import { PriceTag, QuoteTable, Sparkline, SymbolMark, Treemap, Watchlist } from '@katana-ui/react/quotes'
@@ -41,6 +50,52 @@ export function Grid() {
         />
       </MotionPreference>
     </EmphasisProvider>
+  )
+}
+
+// skills/using-katana-ui/SKILL.md「Charts」：分段贡献条加拆解卡（#484）。
+export function ScoreBreakdown() {
+  const colors = assignToneSafeSeries(['momentum', 'turnover'])
+  const [hover, setHover] = useState<{ key: string | null; el: HTMLElement } | null>(null)
+  const heads = { raw: t('Raw'), score: t('Score'), weight: t('Weight'), contribution: t('Contribution') }
+  return (
+    <>
+      <ContributionBar
+        parts={[
+          { key: 'momentum', label: t('Momentum'), value: 28.8, color: colors.momentum! },
+          { key: 'turnover', label: t('Turnover'), value: null, color: colors.turnover! },
+        ]}
+        max={100}
+        label={t('Score 29, from 1 of 2 items')}
+        active={hover?.key ?? null}
+        onActive={(key, el) => setHover(el ? { key, el } : null)}
+      />
+      {hover &&
+        createPortal(
+          <BreakdownCard
+            title="600000"
+            summary={t('Score 29')}
+            heads={heads}
+            active={hover.key}
+            anchor={hover.el}
+            rows={[
+              {
+                key: 'momentum',
+                label: t('Momentum'),
+                color: colors.momentum!,
+                value: { raw: '+9.98%', score: '96', weight: '30%', contribution: '28.8' },
+              },
+              {
+                key: 'turnover',
+                label: t('Turnover'),
+                color: colors.turnover!,
+                missing: t('Missing, not scored: no data'),
+              },
+            ]}
+          />,
+          document.body,
+        )}
+    </>
   )
 }
 

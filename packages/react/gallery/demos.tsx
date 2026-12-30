@@ -423,6 +423,7 @@ import { FX2B_DEMOS } from './pages/motion-effects-fx2b.tsx'
 import { FX3A_DEMOS } from './pages/motion-effects-fx3a.tsx'
 import { FX3B_DEMOS } from './pages/motion-effects-fx3b.tsx'
 import { ARC_TOOLS_DEMOS } from './pages/arc-tools.tsx'
+import { BreakdownCardDemo, ContributionBarDemo, UpFlatDownBarDemo } from './pages/contribution.tsx'
 
 import { RuleBuilderDemo } from './pages/rule-builder.tsx'
 import { BatchProgressDemo, InlineConfirmDemo, OpStatusDemo } from './pages/operations.tsx'
@@ -717,6 +718,9 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
   ...FX3A_DEMOS,
   ...FX3B_DEMOS,
   ...ARC_TOOLS_DEMOS,
+  'contribution-bar': ContributionBarDemo,
+  'breakdown-card': BreakdownCardDemo,
+  'up-flat-down-bar': UpFlatDownBarDemo,
   'cursor-image-trail': CursorImageTrailDemo,
   'drawing-cursor': DrawingCursorDemo,
   'emboss-surface': EmbossSurfaceDemo,

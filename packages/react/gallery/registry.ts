@@ -10,6 +10,7 @@ import { FX3A_PAGES } from './fx3a-pages.ts'
 import { FX3B_PAGES } from './fx3b-pages.ts'
 import { ARC_TOOLS_PAGES } from './arc-tools-pages.ts'
 import { SOURCED_NUMBER_PAGES } from './sourced-number-pages.ts'
+import { CONTRIBUTION_PAGES } from './contribution-pages.ts'
 
 export type GroupId =
   | 'forms'
@@ -14881,6 +14882,7 @@ export const PAGES: readonly DocPage[] = [
       'BatchProgress（div role=group）\n  头一行\n    标题（span，单行截断）\n    计数（span：占位叠读数 / 总数）\n    Progress\n    actions（调用方的按钮）\n  小结（div role=status）',
     keys: [],
   },
+  ...CONTRIBUTION_PAGES,
 ]
 
 export const pageById = (id: string): DocPage | undefined => PAGES.find((page) => page.id === id)
