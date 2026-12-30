@@ -105,7 +105,7 @@ export function TradingDatePicker({
           </span>
         </PopoverTrigger>
         <PopoverContent
-          variant="menu"
+          appearance={{ variant: 'menu' }}
           side="bottom"
           align="start"
           sideOffset={4}

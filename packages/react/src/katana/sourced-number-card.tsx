@@ -7,7 +7,7 @@
 //   - 值可以带语气 tone（涨跌色跟 data-updown 走），不给就不染色：带方向的值染不染、怎么染由调用方定；
 //   - 头一行的值不截不缩：值太宽时整块换到下一行、靠右；名字过长折行（overflow-wrap: anywhere）；
 //   - 「名」一栏最宽 10em（窄卡上 40%），再长就在栏里折行，不再把「值」一栏挤没（原件是 max-content）；
-//   - 实色底不再由应用写选择器去盖：PopoverContent / HoverCardContent 的 material="solid"（见 theme/materials.css）；
+//   - 实色底不再由应用写选择器去盖：PopoverContent / HoverCardContent 的 appearance.material="solid"（见 theme/materials.css）；
 //     装着这张卡的弹层入场用 --dur-hover（theme/sourced-number-card.css 的 :has 规则），调用方不用再设 --k-in-dur；
 //   - 字色只读 characteristics，两主题下对卡底的对比度都 ≥ 4.5（browser/sourced-number-card.browser.test.tsx 守着）。
 // 只管样子，不管开关、定位与悬停延时：放在调用方的弹层里（KATANAview 用 Popover 锚在格上，一张表共用一张卡）。皮肤在 ../theme/sourced-number-card.css。

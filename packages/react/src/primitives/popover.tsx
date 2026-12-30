@@ -146,8 +146,7 @@ function PopoverContent({
   className,
   align = 'center',
   sideOffset = OVERLAY_OFFSET,
-  variant = 'panel',
-  material = 'glass',
+  appearance,
   onEscapeKeyDown,
   onPointerDownOutside,
   onFocusOutside,
@@ -166,13 +165,15 @@ function PopoverContent({
   'render' | 'children' | 'initialFocus' | 'finalFocus' | 'keepMounted' | 'inline' | 'anchor'
 > &
   PopoverCompat & {
-    /** Skin of the popup. */
-    variant?: keyof typeof skin
-    /** Surface: `glass` follows the theme; `solid` is opaque with no blur (data cards over tables). */
-    material?: OverlayMaterial
+    /**
+     * How the popup looks: `variant` is its skin (`panel` default, `menu`, `bare`); `material` is its surface —
+     * `glass` follows the theme, `solid` always draws the opaque overlay fill with no blur (data cards over tables).
+     */
+    appearance?: { variant?: keyof typeof skin; material?: OverlayMaterial }
     /** The content. */
     children?: ReactNode
   }) {
+  const { variant = 'panel', material = 'glass' } = appearance ?? {}
   const handlers = useContext(HandlersContext)
   useRegisterHandlers(handlers, { onEscapeKeyDown, onPointerDownOutside, onFocusOutside, onInteractOutside })
   const { attach, initialFocus, finalFocus } = useFocusCompat({ onOpenAutoFocus, onCloseAutoFocus })

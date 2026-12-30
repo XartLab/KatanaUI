@@ -220,7 +220,7 @@ export function StatusBar({
               <PopoverTrigger className="k-status-more" aria-label={moreLabel}>
                 <Ellipsis aria-hidden="true" />
               </PopoverTrigger>
-              <PopoverContent variant="menu" side="top" align="end" className="k-status-pop">
+              <PopoverContent appearance={{ variant: 'menu' }} side="top" align="end" className="k-status-pop">
                 {hiddenItems.map((item) => (
                   <Segment key={item.id} item={item} />
                 ))}

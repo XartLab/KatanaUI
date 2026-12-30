@@ -17,8 +17,7 @@ export function SourcedNumberCardUsage() {
         23.41
       </PopoverTrigger>
       <PopoverContent
-        variant="bare"
-        material="solid"
+        appearance={{ variant: 'bare', material: 'solid' }}
         className="k-mat-overlay"
         role="tooltip"
         side="bottom"

@@ -122,7 +122,7 @@ export function TimePicker({
           <Clock size={14} aria-hidden="true" />
         </PopoverTrigger>
         <PopoverContent
-          variant="menu"
+          appearance={{ variant: 'menu' }}
           align="end"
           sideOffset={4}
           aria-label={labels.list}

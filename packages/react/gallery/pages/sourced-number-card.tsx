@@ -19,7 +19,7 @@ const CAP: CSSProperties = {
   font: 'var(--text-caption) var(--font-sans)',
 }
 
-/** 静态摆一张卡：外面套浮层材质（k-mat-overlay，实色），跟 material="solid" 的弹层一个样。 */
+/** 静态摆一张卡：外面套浮层材质（k-mat-overlay，实色），跟 appearance.material="solid" 的弹层一个样。 */
 export function StaticCard({ caption, ...props }: SourcedNumberCardProps & { caption: string }) {
   return (
     <figure style={{ ...COL, margin: 0, minWidth: 0, maxWidth: '100%' }}>
@@ -286,8 +286,7 @@ export function SourcedNumberTable({ updown }: { updown: 'cn' | 'intl' }) {
         {card && (
           <PopoverContent
             role="tooltip"
-            variant="bare"
-            material="solid"
+            appearance={{ variant: 'bare', material: 'solid' }}
             className="k-mat-overlay"
             side="bottom"
             align="end"
