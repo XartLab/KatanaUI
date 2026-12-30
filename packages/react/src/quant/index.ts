@@ -55,6 +55,15 @@ export {
   type MatrixHeatSort,
 } from './matrix-heat.tsx'
 export { matrixShade, nextMatrixSort, sortColumnsByRow, sortRowsByColumn } from './matrix-heat-model.ts'
+// 热力地形（#554）：行 × 列的计数，平面热力图与能转的立体柱子两种看法，同一个镜头。
+export {
+  HeatTerrain,
+  defaultTerrainLabels,
+  type HeatTerrainLabels,
+  type HeatTerrainProps,
+  type HeatTerrainSelection,
+  type TerrainView,
+} from './heat-terrain.tsx'
 // 分位带（#260，原名 ValuationBand，跟投研件的 ValuationBand 区分开改名）：一条序列叠上它自己的历史分位带，当前点标分位。
 export {
   PercentileBand,

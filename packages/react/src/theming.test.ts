@@ -11,6 +11,7 @@ import { describe, expect, it } from 'vite-plus/test'
 const SRC = fileURLToPath(new URL('.', import.meta.url))
 // --k-overlay-room：浮层避让（#422，theme/overlay-room.css）在弹层内容上转存的可用高度，运行时量出来的。
 // --seg-color：情绪档位色（#433），theme/cn-sentiment.css 按 [data-sentiment-level] 在元素上就地定，换皮覆盖的是档位色 token，不是它。
+// --k-ht-color：热力地形最高那根的颜色（#554），调用方按含义在外层定（涨停只数用 --pnl-up），没定用 --series-1。
 const RUNTIME = [
   /^--radix-/,
   /^--available-height$/,
@@ -19,6 +20,7 @@ const RUNTIME = [
   /^--k-in-/,
   /^--tw-/,
   /^--seg-color$/,
+  /^--k-ht-color$/,
 ]
 
 const walk = (dir: string): string[] =>

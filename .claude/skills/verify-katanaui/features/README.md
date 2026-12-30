@@ -79,6 +79,7 @@
 | [状态点、复制按钮、用户菜单、带抓手的排序列表](arc-tools.md) | 还没有流程（手走 + `browser/arc-tools.browser.test.tsx`） | 换状态不挪旁边、复制成功与失败、菜单键盘与行内开关、退出等待、抓手拖动与方向键 |
 | [A 股首屏与竞价件](ashare-first-screen.md) | 还没有流程（手走） | 上涨占比三段、涨停瀑布与时间线联动、预测成交、竞价分档与点行看大图、最坏情况 |
 | [GroupedTable 分组表](grouped-table.md) | 还没有流程（手走） | 组头行数与汇总、组按汇总排序、「其他」在最后、收起、换分组维度、组内排序 |
+| [HeatTerrain 热力地形](heat-terrain.md) | 还没有流程（手走） | 平面 / 立体切换、拖动转视角、点柱子推近、复位、悬停读数、键盘 |
 | [MatrixHeat 矩阵热力](matrix-heat.md) | 还没有流程（手走） | 悬停出值与原因、空格不着色、点表头给行 / 列排序、选中、键盘走格、发散色阶 |
 | [PercentileBand 分位带](percentile-band.md) | 还没有流程（手走） | 分位带与标注、当前点分位、悬停读值与分位、缺值断线 |
 | [LineChart、BarChart、DonutChart 通用图](arc-charts.md) | 还没有流程（手走）；断言在 `browser/arc-charts-behavior.browser.test.tsx` | 走点读数、图例显隐、断线、正负着色、环的选中与隐去、表格视图 |

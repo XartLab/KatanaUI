@@ -32,6 +32,9 @@
 ### Changed
 
 - `TemplateLibrary` 的搜索框换成 `SearchField`，图标与字的位置差 1px 以内，不用改调用。
+### Added
+
+- **新件 `HeatTerrain` 热力地形（#554）。** 行 × 列的一份计数，平面是写着数的热力图，立体是能转、能推近的柱子地形，来回切换是同一个镜头压平或立起来。颜色用 `--k-ht-color` 改。
 
 ### Fixed
 
