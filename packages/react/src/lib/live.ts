@@ -149,62 +149,65 @@ export function useStatusFlash(status: string | null | undefined): { flash: bool
 /** 一行相对容器内容区的位置（含滚动量）：容器滚了不算行动了。 */
 type Spot = { left: number; top: number }
 
-function spotOf(el: Element, box: DOMRect, scroll: { left: number; top: number }): Spot {
-  const rect = el.getBoundingClientRect()
-  return { left: rect.left - box.left + scroll.left, top: rect.top - box.top + scroll.top }
+const rowsIn = (container: HTMLElement) => [...container.querySelectorAll<HTMLElement>('[data-live-id]')]
+
+function spotsIn(container: HTMLElement): Map<string, Spot> {
+  const box = container.getBoundingClientRect()
+  const { scrollLeft, scrollTop } = container
+  const spots = new Map<string, Spot>()
+  for (const row of rowsIn(container)) {
+    const rect = row.getBoundingClientRect()
+    spots.set(row.dataset.liveId!, { left: rect.left - box.left + scrollLeft, top: rect.top - box.top + scrollTop })
+  }
+  return spots
 }
 
 /**
  * ids 的顺序变了，让行用 FLIP（First-Last-Invert-Play）从旧位置平滑移到新位置，LIVE_REORDER_MS（240ms），缓动 --ease-snappy。
  * 子元素用 data-live-id 标识；没渲染的行（虚拟列表之外的）没有元素，跳过；新出现的行没有旧位置，也跳过（它走 useEnterMarks）。
  * 用 Web Animations API 的 element.animate，只动 transform，不改 DOM 顺序，也不占用元素的 className / style。
- * 每次提交都记一次各行的位置（行高变了也要有最新的「旧位置」），但只有 ids 变了才播。动画播到一半又被重排时，从当前看到的位置接着走。
+ * 旧位置在顺序要变的那次渲染里量：这时 DOM 还没动，量到的就是眼前看到的（播到一半的行带着它此刻的位移，所以接着走不跳），
+ * 顺序没变的提交一次都不量。以前每次提交都量，刚写完 DOM 就读，逼浏览器当场重算（切页时每张表一次）。
  */
 export function useFlipList(containerRef: RefObject<HTMLElement | null>, ids: readonly string[]): void {
-  const spots = useRef(new Map<string, Spot>())
   const animations = useRef(new Map<string, Animation>())
   const lastIds = useRef<readonly string[]>(ids)
+  const before = useRef<Map<string, Spot> | null>(null)
+  // 只读 DOM、不改；渲染重跑或被丢掉都无妨，下次照样重量。
+  // oxlint-disable-next-line react/refs -- 提交以后旧位置就没了，只能在渲染里量；它不影响渲染结果
+  if (!sameIds(lastIds.current, ids)) before.current = containerRef.current ? spotsIn(containerRef.current) : null
   useLayoutEffect(() => {
-    const container = containerRef.current
-    if (!container) return
-    const reordered = !sameIds(lastIds.current, ids)
+    if (sameIds(lastIds.current, ids)) return
     lastIds.current = ids
-    const box = container.getBoundingClientRect()
-    const scroll = { left: container.scrollLeft, top: container.scrollTop }
-    const rows = [...container.querySelectorAll<HTMLElement>('[data-live-id]')]
-    // 先量带着位移动画的位置，再取消动画量真正的新位置；两者之差就是还在播的那几行此刻的位移。
-    const seen = new Map<string, Spot>()
-    for (const row of rows) seen.set(row.dataset.liveId!, spotOf(row, box, scroll))
-    const running = new Set(animations.current.keys())
+    const container = containerRef.current
+    const from = before.current
+    before.current = null
+    if (!container) return
     for (const animation of animations.current.values()) animation.cancel()
     animations.current.clear()
-    const now = new Map<string, Spot>()
-    for (const row of rows) now.set(row.dataset.liveId!, spotOf(row, box, scroll))
+    if (!from?.size) return
     // 时长读容器上的 --dur-reorder（不是常量）：减少动态效果（data-motion，tokens.css 的 data-motion 块）把它改成 0s，这时直接到位不播。
     const style = getComputedStyle(container)
     const reorderMs = parseFloat(style.getPropertyValue('--dur-reorder'))
     const duration = Number.isFinite(reorderMs) ? reorderMs : LIVE_REORDER_MS
-    if (reordered && duration > 0) {
-      const easing = style.getPropertyValue('--ease-snappy').trim() || 'ease-out'
-      for (const row of rows) {
-        const id = row.dataset.liveId!
-        const to = now.get(id)!
-        const old = spots.current.get(id)
-        if (!old) continue
-        // 接着走：上一轮还没播完的行，起点是旧位置再加上它此刻的位移，看上去不跳。
-        const shift = running.has(id) ? seen.get(id)! : to
-        const dx = old.left - to.left + (shift.left - to.left)
-        const dy = old.top - to.top + (shift.top - to.top)
-        if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) continue
-        if (typeof row.animate !== 'function') continue
-        const animation = row.animate(
-          [{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'translate(0, 0)' }],
-          { duration, easing },
-        )
-        animation.addEventListener('finish', () => animations.current.delete(id))
-        animations.current.set(id, animation)
-      }
+    if (duration <= 0) return
+    const easing = style.getPropertyValue('--ease-snappy').trim() || 'ease-out'
+    const to = spotsIn(container)
+    for (const row of rowsIn(container)) {
+      const id = row.dataset.liveId!
+      const old = from.get(id)
+      const now = to.get(id)
+      if (!old || !now) continue
+      const dx = old.left - now.left
+      const dy = old.top - now.top
+      if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) continue
+      if (typeof row.animate !== 'function') continue
+      const animation = row.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'translate(0, 0)' }], {
+        duration,
+        easing,
+      })
+      animation.addEventListener('finish', () => animations.current.delete(id))
+      animations.current.set(id, animation)
     }
-    spots.current = now
   })
 }

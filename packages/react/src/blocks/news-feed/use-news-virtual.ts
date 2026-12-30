@@ -6,6 +6,7 @@
  */
 import { defaultRangeExtractor, useVirtualizer } from '@tanstack/react-virtual'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type DependencyList, type RefObject } from 'react'
+import { flushSync } from 'react-dom'
 import { onTextMeasureReset } from '../../lib/text-measure.ts'
 import type { NewsEntry, NewsItem } from './news-feed-model.ts'
 import { GROUP_ROW_HEIGHT, listRowHeight, readRowFonts, type RowFonts, type RowInput } from './news-feed-rows.ts'
@@ -52,10 +53,17 @@ export function useNewsVirtual({ scroller, virtual, visible, entries, shown, sel
   useLayoutEffect(() => {
     const el = scroller.current
     if (!virtual || !el) return
-    setFonts(readRowFonts(el))
-    setWidth(el.clientWidth)
-    // 用 clientWidth（不含滚动条）而不是 contentRect：行宽就是它。
-    const observer = new ResizeObserver(() => setWidth(el.clientWidth))
+    // 字体与宽度等浏览器排完版再读：观察一开始就会报一次，赶在画出来之前。在这里直接读，会逼它把刚挂上的整页当场算一遍。
+    let first = true
+    const observer = new ResizeObserver(() => {
+      // 用 clientWidth（不含滚动条）而不是 contentRect：行宽就是它。
+      if (!first) return setWidth(el.clientWidth)
+      first = false
+      flushSync(() => {
+        setFonts(readRowFonts(el))
+        setWidth(el.clientWidth)
+      })
+    })
     observer.observe(el)
     return () => observer.disconnect()
   }, [virtual, epoch, scroller])

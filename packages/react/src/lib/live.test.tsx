@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-import { act, createElement, type ReactNode } from 'react'
+import { act, createElement, type ReactNode, useLayoutEffect } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 import tokens from '../tokens-json.ts'
@@ -192,6 +192,7 @@ describe('useFlipList', () => {
   // 假容器：行按当前顺序从上往下排，每行 20 高；animate 记下参数。
   function fakeList() {
     let order: string[] = []
+    let reads = 0
     const calls: { id: string; keyframes: Keyframe[]; duration: number; easing: string }[] = []
     const rows = new Map<string, HTMLElement>()
     const rowOf = (id: string) => {
@@ -212,14 +213,22 @@ describe('useFlipList', () => {
     const container = {
       scrollLeft: 0,
       scrollTop: 0,
-      getBoundingClientRect: () => ({ left: 0, top: 0 }) as DOMRect,
+      getBoundingClientRect: () => {
+        reads++
+        return { left: 0, top: 0 } as DOMRect
+      },
       querySelectorAll: () => order.map(rowOf),
     } as unknown as HTMLElement
+    const ref = { current: container }
     return {
-      ref: { current: container },
       calls,
-      setOrder: (next: string[]) => {
-        order = next
+      reads: () => reads,
+      /** 跟真的一样：渲染时 DOM 还是旧顺序，提交时才换成新的。z 是没渲染出来的行。 */
+      hook: (p: { ids: string[] }) => {
+        useLayoutEffect(() => {
+          order = p.ids.filter((id) => id !== 'z')
+        })
+        useFlipList(ref, p.ids)
       },
     }
   }
@@ -230,10 +239,8 @@ describe('useFlipList', () => {
 
   it('首次渲染不播；顺序变了，挪了位置的行从旧位置播到新位置，240ms，缓动取 --ease-snappy', () => {
     const list = fakeList()
-    list.setOrder(['a', 'b', 'c'])
-    const view = mount((p: { ids: string[] }) => useFlipList(list.ref, p.ids), { ids: ['a', 'b', 'c'] })
+    const view = mount(list.hook, { ids: ['a', 'b', 'c'] })
     expect(list.calls).toEqual([])
-    list.setOrder(['c', 'a', 'b'])
     view.render({ ids: ['c', 'a', 'b'] })
     const byId = Object.fromEntries(list.calls.map((c) => [c.id, c]))
     expect(Object.keys(byId).sort()).toEqual(['a', 'b', 'c'])
@@ -248,20 +255,25 @@ describe('useFlipList', () => {
 
   it('顺序没变不播；没挪的行不播；新来的行没有旧位置，跳过', () => {
     const list = fakeList()
-    list.setOrder(['a', 'b'])
-    const view = mount((p: { ids: string[] }) => useFlipList(list.ref, p.ids), { ids: ['a', 'b'] })
+    const view = mount(list.hook, { ids: ['a', 'b'] })
     view.render({ ids: ['a', 'b'] })
     expect(list.calls).toEqual([])
-    list.setOrder(['a', 'b', 'n'])
     view.render({ ids: ['a', 'b', 'n'] })
     expect(list.calls).toEqual([])
   })
 
+  it('首次渲染、顺序没变的提交不量位置：刚写完 DOM 就读，会逼浏览器当场重算', () => {
+    const list = fakeList()
+    const view = mount(list.hook, { ids: ['a', 'b'] })
+    view.render({ ids: ['a', 'b'] })
+    expect(list.reads()).toBe(0)
+    view.render({ ids: ['b', 'a'] })
+    expect(list.reads()).toBe(2)
+  })
+
   it('没渲染的行（不在 DOM 里）跳过，不报错', () => {
     const list = fakeList()
-    list.setOrder(['a', 'b', 'c'])
-    const view = mount((p: { ids: string[] }) => useFlipList(list.ref, p.ids), { ids: ['a', 'b', 'c', 'z'] })
-    list.setOrder(['b', 'a', 'c'])
+    const view = mount(list.hook, { ids: ['a', 'b', 'c', 'z'] })
     view.render({ ids: ['z', 'b', 'a', 'c'] })
     expect(list.calls.map((c) => c.id).sort()).toEqual(['a', 'b'])
   })
