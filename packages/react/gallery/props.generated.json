@@ -67581,24 +67581,10 @@
           "description": "How many units the whole bar stands for."
         },
         {
-          "name": "segments",
-          "type": "number",
+          "name": "ticks",
+          "type": "{ segments?: number; unit?: string; format?: (value: number) => string }",
           "required": false,
-          "default": "4",
-          "description": "Number of alternating segments; 4 by default."
-        },
-        {
-          "name": "unit",
-          "type": "string",
-          "required": false,
-          "description": "Unit written after the last value."
-        },
-        {
-          "name": "format",
-          "type": "(value: number) => string",
-          "required": false,
-          "default": "defaultFormat",
-          "description": "Formats a tick value."
+          "description": "The ticks: `segments` alternating segments (4 by default), `unit` written after the last value (the caller's word, e.g."
         },
         {
           "name": "aria-label",
@@ -67643,22 +67629,10 @@
           "description": "How many units the whole bar stands for."
         },
         {
-          "name": "segments",
-          "type": "number",
+          "name": "ticks",
+          "type": "{ segments?: number; unit?: string; format?: (value: number) => string }",
           "required": false,
-          "description": "Number of alternating segments; 4 by default."
-        },
-        {
-          "name": "unit",
-          "type": "string",
-          "required": false,
-          "description": "Unit written after the last value."
-        },
-        {
-          "name": "format",
-          "type": "(value: number) => string",
-          "required": false,
-          "description": "Formats a tick value."
+          "description": "The ticks: `segments` alternating segments (4 by default), `unit` written after the last value (the caller's word, e.g."
         },
         {
           "name": "aria-label",

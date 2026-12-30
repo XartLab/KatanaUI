@@ -14,12 +14,8 @@ export type ScaleBarProps = {
   pxPerUnit: number
   /** How many units the whole bar stands for. 条代表多少单位。 */
   length: number
-  /** Number of alternating segments; 4 by default. 分几段（黑白相间）。默认 4。 */
-  segments?: number
-  /** Unit written after the last value. 单位（调用方给的字，如「mm」）。 */
-  unit?: string
-  /** Formats a tick value. 刻度数怎么写；默认最多 6 位有效数字、不带千分位。 */
-  format?: (value: number) => string
+  /** The ticks: `segments` alternating segments (4 by default), `unit` written after the last value (the caller's word, e.g. "mm"), `format` how a tick value is written (default at most 6 significant digits, no thousands separator). 分段、单位与刻度数格式。 */
+  ticks?: { segments?: number; unit?: string; format?: (value: number) => string }
   /** Accessible name, e.g. the range and unit. 读屏名（如「比例尺 0 到 40 mm」），由调用方写。 */
   'aria-label': string
   /** Extra class name on the group. */
@@ -32,17 +28,8 @@ const LABEL_GAP = 8
 
 const defaultFormat = (value: number) => String(Number(value.toPrecision(6)))
 
-export function ScaleBar({
-  x,
-  y,
-  pxPerUnit,
-  length,
-  segments = 4,
-  unit,
-  format = defaultFormat,
-  'aria-label': ariaLabel,
-  className,
-}: ScaleBarProps) {
+export function ScaleBar({ x, y, pxPerUnit, length, ticks, 'aria-label': ariaLabel, className }: ScaleBarProps) {
+  const { segments = 4, unit, format = defaultFormat } = ticks ?? {}
   const ref = useRef<SVGGElement>(null)
   const count = Math.floor(segments)
   const valid = [x, y, pxPerUnit, length].every(Number.isFinite) && pxPerUnit > 0 && length > 0 && count >= 1

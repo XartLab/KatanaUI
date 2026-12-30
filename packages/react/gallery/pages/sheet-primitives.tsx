@@ -34,7 +34,7 @@ function PartDrawing() {
       <Dimension from={[60, 50]} to={[220, 50]} offset={-20} label="80.00 mm" />
       <Dimension from={[220, 50]} to={[220, 140]} orientation="vertical" offset={20} label="45.00" />
       <Leader anchor={[158, 80]} at={[270, 40]} label="Ø 22 通孔" />
-      <ScaleBar x={60} y={172} pxPerUnit={2} length={40} unit="mm" aria-label="比例尺 0 到 40 mm" />
+      <ScaleBar x={60} y={172} pxPerUnit={2} length={40} ticks={{ unit: 'mm' }} aria-label="比例尺 0 到 40 mm" />
     </svg>
   )
 }
@@ -228,8 +228,15 @@ export function ScaleBarExample() {
     90,
     '比例尺示例',
     <>
-      <ScaleBar x={10} y={10} pxPerUnit={4} length={80} unit="mm" aria-label="比例尺 0 到 80 mm" />
-      <ScaleBar x={10} y={50} pxPerUnit={0.32} length={1000} segments={5} unit="m" aria-label="比例尺 0 到 1000 m" />
+      <ScaleBar x={10} y={10} pxPerUnit={4} length={80} ticks={{ unit: 'mm' }} aria-label="比例尺 0 到 80 mm" />
+      <ScaleBar
+        x={10}
+        y={50}
+        pxPerUnit={0.32}
+        length={1000}
+        ticks={{ segments: 5, unit: 'm' }}
+        aria-label="比例尺 0 到 1000 m"
+      />
     </>,
   )
 }
@@ -247,19 +254,24 @@ export function ScaleBarWorstCase() {
         170,
         '比例尺最坏情况',
         <>
-          <ScaleBar x={10} y={10} pxPerUnit={1.2} length={100} segments={10} unit="mm" aria-label="十段" />
+          <ScaleBar x={10} y={10} pxPerUnit={1.2} length={100} ticks={{ segments: 10, unit: 'mm' }} aria-label="十段" />
           <ScaleBar
             x={10}
             y={50}
             pxPerUnit={0.000025}
             length={12_000_000}
-            segments={4}
-            unit="公里"
+            ticks={{ segments: 4, unit: '公里' }}
             aria-label="超长数字"
           />
-          <ScaleBar x={10} y={90} pxPerUnit={2000} length={0.125} segments={5} unit="μm" aria-label="小数" />
-          <ScaleBar x={10} y={130} pxPerUnit={1.5} length={30} segments={1} unit="mm" aria-label="一段" />
-          <ScaleBar x={200} y={130} pxPerUnit={-1} length={30} aria-label="不画" />
+          <ScaleBar
+            x={10}
+            y={90}
+            pxPerUnit={2000}
+            length={0.125}
+            ticks={{ segments: 5, unit: 'μm' }}
+            aria-label="小数"
+          />
+          <ScaleBar x={10} y={130} pxPerUnit={1.5} length={30} ticks={{ segments: 1, unit: 'mm' }} aria-label="一段" />
         </>,
       )}
     </div>
