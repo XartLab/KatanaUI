@@ -90,6 +90,8 @@ export type MarginalPlotProps = {
 const SSR_WIDTH = 480
 const X_TICK_GAP = 72
 const Y_TICK_GAP = 28
+/** 等高线描边：按等级份额取 --k-heat-2…5（share 0..1 → 档 0..3）。写成字面量数组，主题检查才数得出完整的变量名。 */
+const HEAT_STROKES = ['var(--k-heat-2)', 'var(--k-heat-3)', 'var(--k-heat-4)', 'var(--k-heat-5)'] as const
 /** 横轴刻度离右端不到这么多 px 就右对齐，不伸出外框。 */
 const X_EDGE = 24
 const auto = (v: number) => String(Number(v.toPrecision(4)))
@@ -248,8 +250,7 @@ export function MarginalPlot({
       <svg className="k-mplot-contour" data-slot="marginal-plot-contour" width={plotW} height={plotH}>
         {ready
           ? contours.map((c) => (
-              <path key={c.level} d={c.d} style={{ stroke: `var(--k-heat-${2 + Math.round(c.share * 3)})` }} />
-            ))
+              <path key={c.level} d={c.d} style={{ stroke: HEAT_STROKES[Math.round(c.share * 3)] }} />
           : null}
       </svg>
     ),

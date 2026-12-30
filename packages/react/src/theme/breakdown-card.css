@@ -82,7 +82,7 @@
   flex: none;
   width: 8px;
   height: 8px;
-  border-radius: 1px;
+  border-radius: var(--radius-sm);
   background: currentColor;
 }
 .k-bdc-label {
