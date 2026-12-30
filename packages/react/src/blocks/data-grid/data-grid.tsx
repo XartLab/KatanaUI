@@ -430,7 +430,8 @@ export function DataGrid<Row extends object>({
     .join(' ')
   // 标了 fixed 的列横向滚动时粘在左边：靠前的固定列挨着排，每列的 left 是它前面固定列的宽度之和。
   const stuck = new Map<string, number>()
-  for (let at = 0, left = 0; at < visibleColumns.length; at++) {
+  let left = 0
+  for (let at = 0; at < visibleColumns.length; at++) {
     const column = visibleColumns[at]
     if (!layoutOf.get(column.id)?.fixed) continue
     stuck.set(column.id, left)
@@ -468,12 +469,26 @@ export function DataGrid<Row extends object>({
       }
     })
   }
+  // 操作列在最右边时随视口移动。给固定首列和收列按钮留位，手动移到中间或隐藏时尊重原布局。
+  const lastColumn = visibleColumns.at(-1)
+  const stickyEnd =
+    lastColumn &&
+    !compact &&
+    byId.get(lastColumn.id)?.stickyEnd &&
+    !stuck.has(lastColumn.id) &&
+    totalWidth + toggleReserve > viewportWidth &&
+    viewportWidth > left + lastColumn.getSize() + toggleReserve
+      ? lastColumn.id
+      : undefined
   const stuckIds = visibleColumns.filter((column) => stuck.has(column.id)).map((column) => column.id)
   const stickClass = (columnId: string) =>
-    stuck.has(columnId)
-      ? ` is-fixed${columnId === stuckIds[0] ? ' is-fixed-first' : ''}${columnId === stuckIds.at(-1) ? ' is-fixed-last' : ''}`
-      : ''
-  const stickStyle = (columnId: string) => (stuck.has(columnId) ? { left: stuck.get(columnId) } : undefined)
+    stickyEnd === columnId
+      ? ' is-fixed is-fixed-end'
+      : stuck.has(columnId)
+        ? ` is-fixed${columnId === stuckIds[0] ? ' is-fixed-first' : ''}${columnId === stuckIds.at(-1) ? ' is-fixed-last' : ''}`
+        : ''
+  const stickStyle = (columnId: string) =>
+    stickyEnd === columnId ? { right: toggleReserve } : stuck.has(columnId) ? { left: stuck.get(columnId) } : undefined
 
   const targetRows = (): Row[] => {
     const picked = modelRows.filter((row) => selection.selected.has(row.id))

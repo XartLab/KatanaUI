@@ -15557,7 +15557,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "fy, q or ttm. Bind to /params/period/frequency."
@@ -15572,7 +15572,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "First period ID, inclusive. Bind to /params/period/start."
@@ -15587,7 +15587,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "Last period ID, inclusive. Bind to /params/period/end."

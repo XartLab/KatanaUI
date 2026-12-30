@@ -14,6 +14,7 @@
   --status-neutral: var(--ink-300);
   --status-ok: #22ab94;
   --status-warn: var(--signal-amber);
+  --action-danger: var(--signal-red);
   --status-danger: #fa6772;
   --status-info: var(--signal-blue);
   --signal-orange: #d97757;
@@ -240,7 +241,7 @@
   --k-actionable-negative-borderColor: color-mix(in srgb, var(--signal-red) 30%, transparent);
   --k-actionable-negative-background-hover: color-mix(in srgb, var(--signal-red) 8%, transparent);
   --k-actionable-negative-background-active: color-mix(in srgb, var(--signal-red) 14%, transparent);
-  --k-actionable-negative-foreground: var(--status-danger);
+  --k-actionable-negative-foreground: var(--action-danger);
   --k-content-primary-foreground: var(--ink-100);
   --k-content-secondary-foreground: var(--ink-300);
   --k-separable-primary-borderColor: var(--alpha-white-13);
@@ -445,6 +446,7 @@
   --ink-400: #9c9c9c;
   --status-ok: #176122;
   --status-warn: #6f4f00;
+  --action-danger: var(--status-danger);
   --status-danger: #9f241c;
   --status-info: #16509f;
   --signal-orange: #d14e0a;

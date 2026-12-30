@@ -19,7 +19,7 @@
 - ComparisonMatrix 可以聚焦列和只看差异。SortableTable 支持数值排序与键盘多选，Sunburst 下钻时保留层级过渡。
 - DistributionBars 的 bins 除了数组也收 { items, countPosition, brush }，可把柱顶数字换成共用刻度。搭配 blocks 的 useDistributionBrush 可单击、拖选或按 Shift 与方向键扩选，并用 Esc 清除范围。原有调用保持不变。
 - 用 EventTimeline 的 selectedId 和 DataGrid 的 revealRow 可从成交表定位时间轴，也能从时间轴滚到对应行，保留键盘焦点。同一时刻的事件可以逐个查看。
-- EventTimeline 拖动时预览时间与条数，松开后可放大选区并联动表格和逐条导航。DataGrid 用 keepVisible 保留操作列，可在表头全选当前数据行，按 Shift 配合上下键、Home、End 扩选或缩选。DistributionBars 在窄格可用键盘逐档读数。
+- EventTimeline 拖动时预览时间与条数，松开后可放大选区并联动表格和逐条导航。DataGrid 用 keepVisible 保留操作列，末列加 stickyEnd 可在横向滚动时固定在右侧。可在表头全选当前数据行，按 Shift 配合上下键、Home、End 扩选或缩选。DistributionBars 在窄格可用键盘逐档读数。
 - 新增 NotificationCenter，支持分组、未读筛选、展开详情和批量标记。
 - 新增 WorkspaceLibrary，模板支持工具名搜索、分组、收藏和布局缩略图，面板可先预览再加入工作区。
 - 新增 PeriodPicker 与 KatanaPeriodPicker，按财报频率选择起止期，支持 A2UI 数据绑定。

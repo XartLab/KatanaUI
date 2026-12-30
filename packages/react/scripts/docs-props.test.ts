@@ -22,7 +22,7 @@ describe('属性声明的包边界', () => {
   it('包内安装和 pnpm 链接的导出来源一致', () => {
     const src = '@ui-sdk/core/dist/editor.d.ts'
     expect(sourcePath('node_modules/' + src)).toBe(src)
-    expect(sourcePath('../../node_modules/.pnpm/ui/node_modules/' + src)).toBe(src)
+    expect(sourcePath('C:/repo/node_modules/.pnpm/ui/node_modules/' + src)).toBe(src)
     expect(sourcePath('src/not_node_modules/foo.ts')).toBe('src/not_node_modules/foo.ts')
   })
 

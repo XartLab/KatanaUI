@@ -195,6 +195,8 @@ export type GridColumn<Row> = {
   priority?: number
   /** Keep this visible column when space runs out, without pinning it to the left. */
   keepVisible?: boolean
+  /** Keep the last visible column at the right edge when scrolling. Combine with keepVisible for row actions. */
+  stickyEnd?: boolean
   /** 这一列是行的标题（指标表的第一列）：这一格读作 rowheader，屏幕阅读器念「指标名：值」。 */
   rowHeader?: boolean
 }

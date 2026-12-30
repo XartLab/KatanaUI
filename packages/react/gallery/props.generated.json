@@ -34242,6 +34242,12 @@
           "description": "Keep this visible column when space runs out, without pinning it to the left."
         },
         {
+          "name": "stickyEnd",
+          "type": "boolean",
+          "required": false,
+          "description": "Keep the last visible column at the right edge when scrolling."
+        },
+        {
           "name": "rowHeader",
           "type": "boolean",
           "required": false,
