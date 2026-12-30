@@ -177,6 +177,7 @@ import { AlertDemo, ProgressDemo, ToastDemo } from './pages/feedback.tsx'
 import { ToastStackDemo } from './pages/toast-stack.tsx'
 import { ComboboxDemo, CommandDemo } from './pages/pickers.tsx'
 import { TagComboboxDemo } from './pages/tag-combobox.tsx'
+import { ColorPickerDemo, MentionInputDemo, SearchFieldDemo, TimePickerDemo } from './pages/arc-pickers.tsx'
 import { EventTimelineDemo, JsonViewerDemo } from './pages/arc-controls.tsx'
 import {
   ChipGroupDemo,
@@ -235,6 +236,7 @@ import {
   SlopeChartDemo,
   UptimeBarsDemo,
 } from './pages/distribution.tsx'
+import { BarChartDemo, DonutChartDemo, LineChartDemo } from './pages/arc-charts.tsx'
 import { RadarChartDemo } from './pages/radar.tsx'
 import {
   CycleStatsDemo,
@@ -415,6 +417,7 @@ import { FX2A_DEMOS } from './pages/motion-effects-fx2a.tsx'
 import { FX2B_DEMOS } from './pages/motion-effects-fx2b.tsx'
 import { FX3A_DEMOS } from './pages/motion-effects-fx3a.tsx'
 import { FX3B_DEMOS } from './pages/motion-effects-fx3b.tsx'
+import { ARC_TOOLS_DEMOS } from './pages/arc-tools.tsx'
 
 import { RuleBuilderDemo } from './pages/rule-builder.tsx'
 
@@ -495,6 +498,10 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
   command: CommandDemo,
   combobox: ComboboxDemo,
   'tag-combobox': TagComboboxDemo,
+  'search-field': SearchFieldDemo,
+  'time-picker': TimePickerDemo,
+  'color-picker': ColorPickerDemo,
+  'mention-input': MentionInputDemo,
   separator: SeparatorDemo,
   'scroll-area': ScrollAreaDemo,
   field: FieldDemo,
@@ -636,6 +643,9 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
   'parallel-attempts': ParallelAttemptsDemo,
   'change-summary': ChangeSummaryDemo,
   'kpi-chart': KpiChartDemo,
+  'line-chart': LineChartDemo,
+  'bar-chart': BarChartDemo,
+  'donut-chart': DonutChartDemo,
   'root-cause-tree': RootCauseTreeDemo,
   'trace-waterfall': TraceWaterfallDemo,
   'fallback-chain': FallbackChainDemo,
@@ -693,6 +703,7 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
   ...FX2B_DEMOS,
   ...FX3A_DEMOS,
   ...FX3B_DEMOS,
+  ...ARC_TOOLS_DEMOS,
   'cursor-image-trail': CursorImageTrailDemo,
   'drawing-cursor': DrawingCursorDemo,
   'emboss-surface': EmbossSurfaceDemo,

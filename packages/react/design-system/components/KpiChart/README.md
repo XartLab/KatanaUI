@@ -37,7 +37,7 @@
 | `linkGroup` | `string \| null` | `null` | Link group (lib/link-group): charts in the same group share the crosshair time; the other charts draw the line and write the values at that time in their top-left readout, without a tooltip. |
 | `times` | `readonly number[]` | — | One time (ms) per point, ascending; needed for linkGroup. |
 | `footer` | `string` | — | Footer line, such as the source. |
-| `height` | `number \| 'fill'` | `DEFAULT_HEIGHT` | Plot height in pixels, or 'fill' to take the height of the container (give the container a definite height). |
+| `height` | `number \| 'fill'` | `DEFAULT_PLOT_HEIGHT` | Plot height in pixels, or 'fill' to take the height of the container (give the container a definite height). |
 | `className` | `string` | — | Extra class name on the root. |
 
 ### axisIndexes

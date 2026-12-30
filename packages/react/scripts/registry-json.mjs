@@ -69,6 +69,11 @@ const INTERNAL = {
     '连续性的共用小件：键盘触发的展开、切换不播过渡（keyboardInstant 在宿主上挂 data-instant，指针按下摘掉），Accordion、Collapsible、Tabs 共用。',
   'trigger-morph':
     'DropdownMenuContent 的 morph：量触发按钮相对菜单的位移、缩放与圆角补偿写成变量，菜单从按钮本身长出来、收起缩回按钮（useTriggerMorph、morphVars）。',
+  'xy-plot':
+    '几条线或几组柱共用的绘图区（网格、轴、线、柱、阈值、十字线、提示窗、状态盖层），KpiChart、LineChart、BarChart 用。',
+  'xy-chart': 'LineChart 与 BarChart 共用的外壳：图例、均值线、表格视图、三种状态、变矮三档。',
+  'xy-model': 'LineChart 与 BarChart 的纯逻辑：柱的几何、从 0 起的区间、横轴字放得下几个、均值。',
+  'donut-model': 'DonutChart 的纯逻辑：小份折叠、环上的分段、圆环一段的路径、按角度找份、占比写法。',
   'label-fit': 'SVG 里名字放不下时的中间截断：量字宽，保留末尾几个字，前面截成省略号（山脊图、斜率图、分层图共用）。',
   'doc-reader-model':
     'DocReader 的纯逻辑：从块里抽目录、按关键词找命中块、把一段字切成命中与非命中的片段（不分大小写）。',
@@ -90,6 +95,9 @@ const INTERNAL = {
     'TagInput 的纯逻辑：草稿与粘贴的拆分（逗号、分号、换行、制表符）、判重（不分大小写）、校验与上限，以及键盘在标签之间怎么走。',
   'tag-combobox-model':
     'TagCombobox 的纯逻辑：过滤与命中位置（大小写、重音不分，几个词都要命中）、高亮项怎么走、键盘在标签、输入框与列表之间怎么走。',
+  'time-picker-model': 'TimePicker 的纯逻辑：按范围与步长列出时刻（可跨零点）、是否在范围内、打开列表时停在哪一格。',
+  'color-picker-model': 'ColorPicker 的纯逻辑：颜色写法转换、存色的增删挪、叠在底色上的对比度与分级。',
+  'mention-input-model': 'MentionInput 的纯逻辑：把几类来源按触发字符并成候选列表的 triggers。',
   'delayed-flag':
     '「晚出、出了就留够」的旗子：等了 delay 才出、出了至少留 min（Button 的 pending 与 Loading 的骨架共用），以及图标停在整圈上的 useSpinWholeTurns。',
   'scaled-decimal':

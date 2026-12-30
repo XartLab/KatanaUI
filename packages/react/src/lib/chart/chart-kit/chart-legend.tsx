@@ -90,6 +90,7 @@ export function ChartLegend({
   const all = items.map((item) => item.key)
   const entries = expandLegend(items, maxItems, labels.other, expanded)
   const shapeOf = new Map(items.map((item) => [item.key, item.swatch]))
+  const valueOf = new Map(items.map((item) => [item.key, item.value]))
   const toggle = (entry: LegendEntry) => onHiddenChange(toggleEntry(all, hidden, entry.keys))
   const solo = (entry: LegendEntry) => onHiddenChange(soloEntry(all, hidden, entry.keys))
   const press = useLongPress(solo)
@@ -108,6 +109,7 @@ export function ChartLegend({
         const full = entry.members ? `${entry.label}: ${entry.members.join(', ')}` : entry.label
         const other = entry.kind === 'other'
         const shape = entry.kind === 'series' ? shapeOf.get(entry.id) : undefined
+        const value = entry.kind === 'series' ? valueOf.get(entry.id) : undefined
         return (
           <button
             key={entry.id}
@@ -116,7 +118,7 @@ export function ChartLegend({
             // 「其他」是展开钮，不是开关：读屏报 expanded，不报 pressed；它的色块仍按被折序列合起来的显隐画。
             aria-pressed={other ? undefined : state === 'on' ? true : state === 'off' ? false : 'mixed'}
             aria-expanded={other ? expanded : undefined}
-            aria-label={entry.label}
+            aria-label={value === undefined ? entry.label : `${entry.label} ${value}`}
             aria-describedby={labels.hint === undefined || other ? undefined : hintId}
             data-slot="chart-legend-item"
             data-key={entry.id}
@@ -159,6 +161,11 @@ export function ChartLegend({
                 </span>
               )}
             </span>
+            {value === undefined ? null : (
+              <span className="k-clegend-value" aria-hidden="true">
+                {value}
+              </span>
+            )}
             {other ? <ChevronDownIcon className="k-clegend-chevron" size={12} aria-hidden="true" /> : null}
           </button>
         )

@@ -45,6 +45,8 @@ export type UseChartCrosshairOptions = {
   /** 受控的选中格（同 useScrubber；图自己有 hover 状态时传进来）。 */
   index?: number | null
   onIndexChange?: (index: number | null) => void
+  /** 同 useScrubber 的 page。 */
+  page?: number
 }
 
 export type ChartCrosshair = {
@@ -64,6 +66,7 @@ export function useChartCrosshair({
   mode,
   index,
   onIndexChange,
+  page,
 }: UseChartCrosshairOptions): ChartCrosshair {
   const [shared] = useLinkGroup(group, { fields: FIELDS })
   const hub = useLinkHub()
@@ -79,6 +82,7 @@ export function useChartCrosshair({
     count: times.length,
     mode,
     index,
+    page,
     onIndexChange: (next) => {
       publish(next)
       onIndexChange?.(next)

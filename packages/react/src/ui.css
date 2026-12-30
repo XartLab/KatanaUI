@@ -24,6 +24,8 @@
 @import './theme/tag-input.css';
 @import './theme/tag-combobox.css';
 @import './theme/inline-edit.css';
+@import './theme/color-picker.css';
+@import './theme/mention-input.css';
 @import './theme/shortcut-recorder.css';
 @import './theme/shortcut-sheet.css';
 @import './theme/chip-group.css';
@@ -110,6 +112,8 @@
 @import './theme/parallel-attempts.css';
 @import './theme/change-summary.css';
 @import './theme/kpi-chart.css';
+@import './theme/xy-chart.css';
+@import './theme/donut-chart.css';
 @import './theme/root-cause-tree.css';
 @import './theme/trace-waterfall.css';
 @import './theme/fallback-chain.css';
@@ -229,3 +233,7 @@
 /* #224 万能框：面板、页签、作用域标签、接近度高亮、预览卡（加在最后，只追加）。 */
 @import './theme/proximity-highlight.css';
 @import './theme/omnibox.css';
+/* #545 Arc 第 3 批：状态点、复制按钮、用户菜单（只追加）。 */
+@import './theme/status-dot.css';
+@import './theme/copy-button.css';
+@import './theme/user-menu.css';

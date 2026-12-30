@@ -8,14 +8,12 @@
 // 词法切分是自己写的小切分器（code-highlight.ts），没有加 prism 之类的依赖。
 // G3：复制钮的两句读屏名收进 labels（copy / copied，体检 §4 统一 labels），旧的 copyLabel / copiedLabel 留一个版本作兼容；
 //   注释色从 ink-4 提到 ink-3（ink-4 压在深底上只有 1.95:1，a11y 已知违规里那条），默认强调色读 --accent，悬停底读 --k-actionable-background-hover。
-import { AnimatePresence, motion } from 'motion/react'
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { useMemo, type CSSProperties } from 'react'
 import { cn } from '../lib/cn.ts'
 import { focusRing } from '../lib/focus.ts'
-import { snappy } from '../lib/motion.ts'
 import { highlight } from './code-highlight.ts'
+import { CopyGlyph, useCopyState } from './copy-button.tsx'
 
-const COPIED_MS = 1800
 /** 字体族写成行内样式：k-text-* 是 font 简写，会带上无衬线体，类名里的 font-* 排不过它。 */
 const MONO: CSSProperties = { fontFamily: 'var(--font-mono)' }
 
@@ -29,15 +27,6 @@ export function gutterWidth(lines: number): number {
   return String(Math.max(1, lines)).length
 }
 
-async function writeClipboard(text: string): Promise<boolean> {
-  try {
-    await navigator.clipboard.writeText(text)
-    return true
-  } catch {
-    return false
-  }
-}
-
 /** Accessible names of the copy button (the package ships no text). */
 export type CodeBlockLabels = {
   /** The copy button. */
@@ -47,22 +36,15 @@ export type CodeBlockLabels = {
 }
 
 function CopyButton({ code, labels, floating }: { code: string; labels: CodeBlockLabels; floating?: boolean }) {
-  const [copied, setCopied] = useState(false)
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
-  useEffect(() => () => clearTimeout(timer.current), [])
-  const copy = async () => {
-    if (!(await writeClipboard(code))) return
-    setCopied(true)
-    clearTimeout(timer.current)
-    timer.current = setTimeout(() => setCopied(false), COPIED_MS)
-  }
+  const { state, copy } = useCopyState({ ignoreFailure: true })
+  const copied = state === 'copied'
   return (
     <button
       type="button"
       data-slot="code-block-copy"
       data-copied={copied || undefined}
       aria-label={copied ? labels.copied : labels.copy}
-      onClick={copy}
+      onClick={() => void copy(code)}
       className={cn(
         'relative grid size-7 flex-none cursor-pointer place-items-center rounded-[var(--radius-control)] text-ink-3',
         'k-press-flat hover:bg-(--k-actionable-background-hover) hover:text-ink',
@@ -71,41 +53,7 @@ function CopyButton({ code, labels, floating }: { code: string; labels: CodeBloc
         focusRing,
       )}
     >
-      <AnimatePresence initial={false} mode="popLayout">
-        <motion.span
-          key={copied ? 'done' : 'copy'}
-          className="grid place-items-center"
-          initial={{ scale: 0.5, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          exit={{ scale: 0.5, opacity: 0 }}
-          transition={snappy}
-        >
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 24 24"
-            className="size-[15px]"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={2}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            {copied ? (
-              <motion.path
-                d="M5 12.5 10 17.5 19 7"
-                initial={{ pathLength: 0 }}
-                animate={{ pathLength: 1 }}
-                transition={snappy}
-              />
-            ) : (
-              <>
-                <rect x={9} y={9} width={11} height={11} rx={2} />
-                <path d="M5 15V6a2 2 0 0 1 2-2h8" />
-              </>
-            )}
-          </svg>
-        </motion.span>
-      </AnimatePresence>
+      <CopyGlyph state={copied ? 'copied' : 'idle'} times={0} />
     </button>
   )
 }

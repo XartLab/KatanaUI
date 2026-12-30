@@ -1,0 +1,163 @@
+/* SPDX-License-Identifier: MIT */
+/* ColorPicker（patterns/color-picker.tsx）：面与滑条的渐变由 UI SDK 写在 --color-area-background、--color-slider-background，这里只给尺寸。
+   把手是双圈（外深内浅），压在任何颜色上都看得见；透明底是两档灰的棋盘格。 */
+.k-color {
+  --k-color-checker: repeating-conic-gradient(
+      var(--k-content-tertiary-foreground) 0 25%,
+      var(--k-content-secondary-foreground) 0 50%
+    )
+    0 0 / 8px 8px;
+  display: inline-flex;
+}
+.k-color-chip {
+  background: linear-gradient(var(--color-picker-color), var(--color-picker-color)), var(--k-color-checker);
+  box-shadow: inset 0 0 0 1px var(--k-editable-borderColor-active);
+}
+.k-color-dot {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: var(--radius-inner);
+}
+[data-slot='popover-content'].k-color-pop {
+  width: 256px;
+}
+.k-color-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.k-color-area {
+  height: 144px;
+  border-radius: var(--radius-control);
+  background: var(--color-area-background);
+  cursor: crosshair;
+}
+.k-color-track {
+  height: 10px;
+  margin-inline: 7px;
+  cursor: pointer;
+}
+.k-color-track::before {
+  position: absolute;
+  inset: 0 -7px;
+  border-radius: var(--radius-pill);
+  background: var(--color-slider-background), var(--k-color-checker);
+  content: '';
+}
+.k-color-thumb {
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  translate: -50% -50%;
+  border: 2px solid var(--k-content-primary-foreground);
+  border-radius: 50%;
+  outline: 1px solid var(--k-surface-sunken-background);
+  cursor: grab;
+}
+.k-color-area > .k-color-thumb {
+  background: var(--color-picker-color);
+}
+.k-color-track > .k-color-thumb {
+  top: 50%;
+}
+.k-color-thumb:active {
+  cursor: grabbing;
+}
+.k-color-thumb:focus-visible {
+  outline: var(--k-focused-outlineWidth) solid var(--k-focused-outlineColor);
+}
+.k-color-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.k-color-format {
+  flex: none;
+  width: 56px;
+}
+.k-color-input {
+  flex: 1;
+  box-sizing: border-box;
+  min-width: 0;
+  height: 26px;
+  padding: 0 6px;
+  border: 1px solid var(--k-editable-borderColor);
+  border-radius: var(--radius-control);
+  background: var(--k-editable-background);
+  color: var(--k-content-primary-foreground);
+  font: var(--text-data) var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+.k-color-input:focus {
+  border-color: var(--k-editable-borderColor-active);
+}
+.k-color-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--k-content-secondary-foreground);
+  cursor: pointer;
+  transition: background-color var(--dur-hover) var(--ease-hover);
+}
+.k-color-icon:hover {
+  background: var(--k-actionable-subtle-background-hover);
+  color: var(--k-content-primary-foreground);
+}
+.k-color-icon[data-unsupported] {
+  display: none;
+}
+.k-color :is(.k-color-input, .k-color-icon, .k-color-swatch):focus-visible {
+  outline: var(--k-focused-outlineWidth) solid var(--k-focused-outlineColor);
+  outline-offset: -2px;
+}
+.k-color-contrast {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--k-content-secondary-foreground);
+  font: var(--text-data) var(--font-sans);
+}
+.k-color-contrast b {
+  margin-left: auto;
+  color: var(--k-content-primary-foreground);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+.k-color-sample {
+  padding: 2px 6px;
+  border: 1px solid var(--k-editable-borderColor);
+  border-radius: var(--radius-inner);
+  color: var(--color-picker-color); /* contrast-ok: 就是要看这个颜色读不读得清 */
+}
+.k-color-contrast[data-grade='fail'] .k-color-grade {
+  color: var(--k-status-danger-foreground);
+}
+.k-color-swatches {
+  display: flex;
+  flex: 1;
+  gap: 4px;
+  min-width: 0;
+}
+.k-color-swatch {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-inner);
+  cursor: pointer;
+}
+.k-color-swatch[data-selected] {
+  box-shadow:
+    inset 0 0 0 2px var(--k-content-primary-foreground),
+    inset 0 0 0 3px var(--k-surface-sunken-background);
+}

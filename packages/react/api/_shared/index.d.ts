@@ -25,6 +25,8 @@ import "./rating-text.js";
 import "./symbol-note.js";
 import "./watchlist.js";
 import { Tone } from "./index2.js";
+import { Avatar as Avatar$1 } from "@ui-sdk/react/avatar";
+import { Token as Mention, TokenInputValue, TokenInputValue as MentionValue, fromText as mentionsFromText, toText as mentionsToText } from "@ui-sdk/react/token-input";
 import { DotAgentProps, DotAgentProps as DotAgentProps$1, DotAgentStep, DotCountdownProps, DotCountdownProps as DotCountdownProps$1, DotFieldProps, DotFieldProps as DotFieldProps$1, DotIdenticonProps, DotIdenticonProps as DotIdenticonProps$1, DotNumberProps, DotNumberProps as DotNumberProps$1, DotStep, formatTimeLeft, useDotSequence } from "@katana-ui/dots/react";
 import { DOT_AGENT_STATES, DOT_AGENT_STATUSES, DOT_FIELD_PRESETS, DOT_FIELD_PRESET_NAMES, DOT_LAYOUTS, DOT_LOOKS, DOT_LOOK_NAMES, DOT_MORPHS, DOT_PATTERNS, DOT_PATTERN_NAMES, DOT_SHAPES, DOT_TONE_COLOR, DotAgentSpec, DotAgentStatus, DotCell, DotFieldConfig, DotFieldController, DotFieldOptions, DotFieldPreset, DotLattice, DotLayout, DotLookName, DotLookSpec, DotMorph, DotPattern, DotPreset, DotShape, DotStatus, DotStatusItem, DotTone, FieldInput, ImageToGridOptions, PatternDef, buildLattice, createDotField as createDotField$1, definePattern, ditherGrid, fromPresetJson, imageToGrid, pixelsToGray, resampleSeries, sampleField, toPresetJson } from "@katana-ui/dots";
 import { StorageLike } from "./use-persisted-state.js";
@@ -32,7 +34,6 @@ import "./gauge-bar.js";
 import "./tokens.js";
 import { useScroll } from "motion/react";
 import { Radio, RadioGroup as RadioGroup$1 } from "@ui-sdk/react/radio";
-import { Avatar as Avatar$1 } from "@ui-sdk/react/avatar";
 import { Collapsible as Collapsible$1, CollapsiblePanel, CollapsibleTrigger as CollapsibleTrigger$1 } from "@ui-sdk/react/collapsible";
 /** 拼类名，后写的 Tailwind 类盖住前面冲突的（调用方传 className 能改样式）。 */
 export declare const cn: CnFunction;
@@ -510,7 +511,11 @@ declare function DropdownMenuCheckboxItem({ className, children, bare, ...props 
   bare?: boolean;
 }): import("react").JSX.Element;
 declare function DropdownMenuRadioGroup({ ...props }: ComponentProps<typeof DropdownMenu$1.RadioGroup>): import("react").JSX.Element;
-declare function DropdownMenuRadioItem({ className, children, ...props }: ComponentProps<typeof DropdownMenu$1.RadioItem>): import("react").JSX.Element;
+/** variant="bare"：同勾选项的 bare，不带皮肤也不带勾选列（一排图标里选一个）。 */
+declare function DropdownMenuRadioItem({ className, children, variant, ...props }: ComponentProps<typeof DropdownMenu$1.RadioItem> & {
+  /** bare skips the row skin and the check column. */
+  variant?: 'default' | 'bare';
+}): import("react").JSX.Element;
 declare function DropdownMenuLabel({ className, ...props }: ComponentProps<typeof DropdownMenu$1.Label>): import("react").JSX.Element;
 declare function DropdownMenuSeparator({ className, ...props }: ComponentProps<typeof DropdownMenu$1.Separator>): import("react").JSX.Element;
 declare function DropdownMenuShortcut({ ...props }: ComponentProps<'kbd'>): import("react").JSX.Element;
@@ -3021,6 +3026,169 @@ export type TagComboboxProps = {
 };
 /** A field that holds the picked options as removable tags and filters a list while you type. */
 export declare function TagCombobox({ label, options, value, defaultValue, onValueChange, placeholder, labels, defaultOpen, onOpenChange, disabled, id, className, contentClassName, ref }: TagComboboxProps): import("react").JSX.Element;
+/** Texts of CopyButton (the package ships no text). */
+export type CopyButtonLabels = {
+  /** The button text, and its accessible name. */
+  copy: string;
+  /** Shown and announced after a successful copy. */
+  copied: string;
+  /** Shown and announced when the clipboard refused. */
+  failed: string;
+};
+export type CopyButtonProps = {
+  /** The text written to the clipboard. */
+  value: string;
+  /** Texts (required). */
+  labels: CopyButtonLabels;
+  /** default is the bordered button, ghost has no surface, icon shows only the glyph. */
+  variant?: 'default' | 'ghost' | 'icon';
+  /** Height of the text variants: md 30px, sm 26px (default). */
+  size?: 'sm' | 'md';
+  /** Disables the button. */
+  disabled?: boolean;
+  /** Called with the outcome of every copy; pass it on to useCopyFeedback to show a toast with the reason. */
+  onResult?: (result: CopyResult) => void;
+  /** Extra class name on the button. */
+  className?: string;
+};
+/** Copies a text and says in place whether it worked, without changing size. */
+export declare function CopyButton({ value, labels, variant, size, disabled, onResult, className }: CopyButtonProps): import("react").JSX.Element;
+export type StatusDotStatus = 'online' | 'busy' | 'away' | 'degraded' | 'offline';
+/** dot is filled, ring hollow, bar carries a minus, moon is a crescent, diamond a turned square. */
+export type StatusDotShape = 'dot' | 'ring' | 'bar' | 'moon' | 'diamond';
+export type StatusDotMark = {
+  tone: Severity | 'info';
+  shape: StatusDotShape;
+};
+export declare const STATUS_DOT_MARKS: Record<StatusDotStatus, StatusDotMark>;
+export type StatusDotProps = Omit<ComponentProps<'span'>, 'children'> & {
+  /** Preset that sets the color and the shape together. */
+  status: StatusDotStatus;
+  /** Text of the status (required; the package ships no text). */
+  label: string;
+  /** text (default) writes the label beside the mark; mark draws only the mark and keeps the label for screen readers. */
+  variant?: 'text' | 'mark';
+  /** Mark size: sm 8px, md 10px (default), lg 12px. */
+  size?: 'sm' | 'md' | 'lg';
+  /** Color and shape for a status outside the presets; overrides the preset. */
+  mark?: StatusDotMark;
+  /** Breathe a slow halo while the status is live; use it on one mark, not on every row. */
+  live?: boolean;
+  /** Other labels this mark can show; the widest one holds the room so a change moves nothing beside it. */
+  reserve?: readonly string[];
+};
+/** A status mark whose shape changes along with its color, with its label. */
+export declare function StatusDot({ status, label, variant, size, mark, live, reserve, className, ...props }: StatusDotProps): import("react").JSX.Element;
+export type AvatarSize = 'sm' | 'md' | 'lg';
+export type AvatarStatusValue = 'online' | 'away' | 'busy' | 'offline';
+export type AvatarProps = Omit<ComponentProps<typeof Avatar$1>, 'children'> & {
+  /** Image URL; leave it out to show only the fallback. */
+  src?: string;
+  /** Alt text of the image and the accessible name (required). */
+  alt: string;
+  /** Shown while the image loads or when it fails, usually initials. */
+  fallback: ReactNode;
+  /** Diameter: sm 24, md 32, lg 40. */
+  size?: AvatarSize;
+  /** Presence dot at the bottom right. */
+  status?: AvatarStatusValue;
+  /** Spoken name of the presence dot (required when status is set). */
+  statusLabel?: string;
+};
+export declare function Avatar({ src, alt, fallback, size, status, statusLabel, className, ...props }: AvatarProps): import("react").JSX.Element;
+export type AvatarGroupProps = {
+  /** The avatars. */
+  children: ReactNode;
+  /** What screen readers call the group (required). */
+  label: string;
+  /** Show at most this many, then a +N chip. */
+  max?: number;
+  /** Size for every avatar inside. */
+  size?: AvatarSize;
+  /** Spoken name of the +N chip, e.g. count 3 becomes "3 more" (required when max is set). */
+  overflowLabel?: (count: number) => string;
+  /** Extra classes for the root element. */
+  className?: string;
+};
+export declare function AvatarGroup({ children, label, max, size, overflowLabel, className }: AvatarGroupProps): import("react").JSX.Element;
+/** Size of the nearest avatar, for custom parts placed inside one. */
+export declare const useAvatarSize: () => AvatarSize;
+export type UserMenuUser = {
+  /** Display name; its first character stands in for a missing photo. */
+  name: string;
+  /** Second line: an email, an account number, a broker. */
+  detail?: string;
+  /** Small tag after the name, such as a plan or "paper". */
+  badge?: string;
+  /** Photo URL. */
+  avatarSrc?: string;
+  /** Presence dot on the photo; say it in labels.trigger too. */
+  status?: AvatarStatusValue;
+};
+export type UserMenuItem = {
+  /** Stable key. */
+  id: string;
+  /** Text of the row. */
+  label: string;
+  /** Icon before the text. */
+  icon?: ReactNode;
+  /** Shortcut hint at the end of the row; the package does not bind it. */
+  shortcut?: string;
+  /** Called when the row is chosen; the menu closes. */
+  onSelect: () => void;
+};
+/** An inline switch in the menu (theme, presence): choosing keeps the menu open. */
+export type UserMenuSwitch = {
+  /** Stable key. */
+  id: string;
+  /** Name of the switch, written on the left. */
+  label: string;
+  /** Icon before the name. */
+  icon?: ReactNode;
+  /** The chosen option. */
+  value: string;
+  /** Two to four options, each drawn as its icon; label is its accessible name and tooltip. */
+  options: readonly {
+    value: string;
+    label: string;
+    icon: ReactNode;
+  }[];
+  /** Called with the newly chosen value. */
+  onValueChange: (value: string) => void;
+};
+export type UserMenuSignOut = {
+  /** Text of the row. */
+  label: string;
+  /** Text while the returned promise is running, shown with the spinner after 300ms. */
+  pendingLabel?: string;
+  /** Shortcut hint. */
+  shortcut?: string;
+  /** Return a promise to keep the menu open with progress until it settles; report a failure yourself. */
+  onSelect: () => void | Promise<unknown>;
+};
+export type UserMenuProps = {
+  /** Who is signed in. */
+  user: UserMenuUser;
+  /** Account destinations; keep it to three or four. */
+  items?: readonly UserMenuItem[];
+  /** Inline switches, such as theme and presence. */
+  switches?: readonly UserMenuSwitch[];
+  /** The sign-out row; leave it out to hide the row. */
+  signOut?: UserMenuSignOut;
+  /** Accessible names: trigger (include the name and the presence) and menu. */
+  labels: {
+    trigger: string;
+    menu: string;
+  };
+  /** avatar (default) shows only the photo; name adds the name and a chevron. */
+  variant?: 'avatar' | 'name';
+  /** Whether the menu is open (controlled). */
+  open?: boolean;
+  /** Called when the menu opens or closes. */
+  onOpenChange?: (open: boolean) => void;
+};
+/** The account menu behind a photo in the top bar: identity, destinations, inline switches, sign out. */
+export declare function UserMenu({ user, items, switches, signOut, labels, variant, open: openProp, onOpenChange }: UserMenuProps): import("react").JSX.Element;
 /** Texts of InlineEdit (the package ships no text). */
 export type InlineEditLabels = {
   /** Read after the value on the text, for example "Activate to edit". */
@@ -3060,6 +3228,157 @@ export type InlineEditProps = {
 };
 /** Click-to-edit text for short names: the text turns into a field in place, Enter saves, Escape rolls back. */
 export declare function InlineEdit({ value, onSave, label, validate, placeholder, as: Tag, disabled, labels, className }: InlineEditProps): import("react").JSX.Element;
+export type SearchFieldLabels = {
+  /** Accessible name of the clear button; without it no button is drawn. */
+  clear?: string;
+};
+export type SearchFieldProps = Omit<ComponentProps<'input'>, 'type' | 'size' | 'value' | 'defaultValue' | 'onChange' | 'children'> & {
+  /** Accessible name of the field; also the placeholder unless one is given. */
+  label: string;
+  /** The query (controlled). */
+  value?: string;
+  /** Starting query (uncontrolled). */
+  defaultValue?: string;
+  /** Called with the new query while typing and when it is cleared. */
+  onValueChange?: (value: string) => void;
+  /** Texts: clear. */
+  labels?: SearchFieldLabels;
+  /** Height: md is 30px (the default), sm is 26px. */
+  size?: 'sm' | 'md';
+  /** Content before the clear button, such as a match count. */
+  trailing?: ReactNode;
+};
+/** Search box with a magnifier, a clear button in a reserved slot, and Escape to clear. */
+export declare function SearchField({ label, value, defaultValue, onValueChange, labels, size, trailing, className, onKeyDown, ref, ...props }: SearchFieldProps): import("react").JSX.Element;
+export type TimeRange = {
+  /** Earliest time, HH:mm. */
+  min?: string;
+  /** Latest time, HH:mm; earlier than min means the range runs past midnight. */
+  max?: string;
+  /** Minutes between the listed times; 15 by default. */
+  step?: number;
+};
+export type TimePickerLabels = {
+  /** Accessible name of the clock button. */
+  pick: string;
+  /** Accessible name of the list of times. */
+  list: string;
+};
+export type TimePickerProps = Omit<ComponentProps<'span'>, 'defaultValue' | 'onChange' | 'children'> & Pick<ComponentProps<'button'>, 'disabled'> & {
+  /** Accessible name of the field. */
+  label: string;
+  /** The time as HH:mm, or an empty string while incomplete (controlled). */
+  value?: string;
+  /** Starting time (uncontrolled). */
+  defaultValue?: string;
+  /** Called with the new time, or an empty string when a segment is cleared. */
+  onValueChange?: (value: string) => void;
+  /** Bounds and spacing of the listed times; typed times outside the bounds are marked invalid. */
+  range?: TimeRange;
+  /** Height: md is 30px (the default), sm is 26px. */
+  size?: 'sm' | 'md';
+  /** Texts: pick and list (required). */
+  labels: TimePickerLabels;
+  /** Locale for the segments: zh-CN or en-CA. */
+  locale: string;
+};
+/** 24-hour time field typed segment by segment, with a list of times at a fixed step. */
+export declare function TimePicker({ label, value, defaultValue, onValueChange, range, size, labels, locale, disabled, className, onKeyDown, ...props }: TimePickerProps): import("react").JSX.Element;
+export type ContrastGrade = 'AAA' | 'AA' | 'large' | 'fail';
+export type ColorPickerLabels = {
+  /** Accessible name of the area thumb. */
+  area: string;
+  /** Value read on the area thumb, both in percent. */
+  areaValue: (saturation: number, brightness: number) => string;
+  hue: string;
+  alpha: string;
+  /** Accessible name of the text field. */
+  input: string;
+  /** Accessible name of the button that switches the notation. */
+  format: (name: string) => string;
+  eyeDropper: string;
+  /** Accessible name of the row of saved colors. */
+  swatches: string;
+  /** Accessible name of the button that saves the current color. */
+  save: string;
+  /** Words for the contrast readout: a caption and one word per grade; needed with background. */
+  contrast?: {
+    caption: string;
+  } & Record<ContrastGrade, string>;
+};
+export type ColorPickerProps = Omit<ComponentProps<'button'>, 'value' | 'defaultValue' | 'onChange' | 'type'> & {
+  /** Name of the setting, such as "MA20 line". */
+  label: string;
+  /** Any CSS color (controlled). */
+  value?: string;
+  /** Starting color (uncontrolled). */
+  defaultValue?: string;
+  /** Called with a lowercase hex color, eight digits when it is translucent. */
+  onValueChange?: (hex: string) => void;
+  /** The color it will sit on; with it the panel shows the contrast ratio. */
+  background?: string;
+  /** Saved or preset colors under the sliders. */
+  swatches?: readonly string[];
+  /** Called with the new list after saving, removing or reordering; without it the row is a fixed set of presets. */
+  onSwatchesChange?: (swatches: string[]) => void;
+  /** Texts of the panel (required). */
+  labels: ColorPickerLabels;
+};
+/** Color button that opens a panel: area, hue and opacity sliders, a text field in four notations, contrast and saved colors. */
+export declare function ColorPicker({ label, value, defaultValue, // design-ok: 没给初值时的中性灰，是数据不是皮肤
+  onValueChange, background, swatches: given, onSwatchesChange, labels, disabled, className, children, ...props }: ColorPickerProps): import("react").JSX.Element;
+export type MentionItem = {
+  /** What the mention stands for, such as a symbol code or a strategy id. */
+  id: string;
+  /** The text shown in the list and in the field. */
+  label: string;
+  /** Secondary text at the right end of the row; also searched. */
+  description?: string;
+  /** Decorative node before the label. */
+  prefix?: ReactNode;
+  /** Extra words that match without showing, such as pinyin. */
+  keywords?: readonly string[];
+};
+export type MentionSource = {
+  /** Kind of mention, such as symbol or strategy. ASCII letters, digits, _ and - only: the text form cannot be read back otherwise. */
+  type: string;
+  /** Name of the kind; heads the group and is read with each mention. */
+  label: string;
+  /** Character that opens the list; @ by default. */
+  trigger?: string;
+  /** The candidates, or a search function for long lists (its results are shown as they come). */
+  items: readonly MentionItem[] | ((query: string, options: {
+    signal: AbortSignal;
+  }) => Promise<readonly MentionItem[]>);
+};
+export type MentionInputLabels = {
+  /** Announced as the list narrows, such as "3 matches, up and down to choose". */
+  count: (count: number) => string;
+  /** Announced while a search function is running. */
+  loading?: string;
+  /** Shown when nothing matches; without it the list closes instead. */
+  empty?: string;
+};
+export type MentionInputProps = Omit<ComponentProps<'div'>, 'defaultValue' | 'onChange' | 'onSubmit' | 'children'> & Pick<ComponentProps<'textarea'>, 'disabled' | 'placeholder' | 'name'> & {
+  /** Accessible name of the field. */
+  label: string;
+  /** Text and mentions in order (controlled). */
+  value?: TokenInputValue;
+  /** Starting text and mentions (uncontrolled). */
+  defaultValue?: TokenInputValue;
+  /** Called with the new value after typing, inserting or deleting. */
+  onValueChange?: (value: TokenInputValue) => void;
+  /** Called on Enter; Shift+Enter starts a line. Without it Enter starts a line, or submits the form around the field. */
+  onSubmit?: (value: TokenInputValue) => void;
+  /** What can be mentioned, by kind. */
+  sources: readonly MentionSource[];
+  /** Texts: count (required), loading and empty. */
+  labels: MentionInputLabels;
+  /** field draws the input box; bare leaves the box to the container, such as AiPromptInput. */
+  variant?: 'field' | 'bare';
+};
+/** Multi-line text field where typing @ inserts symbols, strategies and other references as whole pieces. */
+export declare function MentionInput({ label, value, defaultValue, onValueChange, onSubmit, sources, labels, variant, disabled, placeholder, name, className, ...props }: MentionInputProps): import("react").JSX.Element;
 export type NotificationBellProps = Omit<ComponentProps<'button'>, 'children' | 'aria-label'> & {
   /** Unread count; a non-finite number counts as 0. */
   count?: number;
@@ -3612,8 +3931,10 @@ export type UseScrubberOptions = {
   /** 受控：给了就以它为准（几张图共用一个选中格时，上层持有）。 */
   index?: number | null;
   onIndexChange?: (index: number | null) => void;
+  /** 给了就多认 ↑↓ 与 PageUp / PageDown，一页走这么多格；不给时这几个键照旧留给页面滚动。 */
+  page?: number;
 };
-export declare function useScrubber({ count, mode, index: controlled, onIndexChange }: UseScrubberOptions): {
+export declare function useScrubber({ count, mode, index: controlled, onIndexChange, page }: UseScrubberOptions): {
   index: number | null;
   set: (next: number | null) => void;
   pointer: {
@@ -5296,7 +5617,13 @@ export type AiPromptInputLabels = {
   /** 移除某个附件钮的读屏名，如「移除 报告.pdf」。 */
   removeAttachment?: (name: string) => string;
 };
-export type AiPromptInputProps = {
+export type AiPromptMentions = {
+  /** What can be mentioned with @, by kind. */
+  sources: readonly MentionSource[];
+  /** Texts of the suggestion list. */
+  labels: MentionInputLabels;
+};
+export type AiPromptInputProps = Pick<ComponentProps<'div'>, 'className'> & {
   /**
    * Accessible name of the text field (required).
    * 输入框的读屏名（必填）。
@@ -5328,10 +5655,13 @@ export type AiPromptInputProps = {
   disabled?: boolean;
   /** Extra controls on the left of the toolbar, such as a model picker. */
   children?: ReactNode;
-  /** Extra class name on the root. */
-  className?: string;
+  /**
+   * Turns on @ mentions. A mention is written into the draft as `[@label](type:id)`; read it back with mentionsFromText.
+   * 打开 @ 提及：草稿字串里一个提及写成 `[@名字](类别:id)`，用 mentionsFromText 读回结构。
+   */
+  mentions?: AiPromptMentions;
 };
-export declare function AiPromptInput({ label, labels, placeholder, state, onSubmit, onStop, value, onValueChange, attachments, onAttach, onRemoveAttachment, maxLength, disabled, children, className }: AiPromptInputProps): import("react").JSX.Element;
+export declare function AiPromptInput({ label, labels, placeholder, state, onSubmit, onStop, value, onValueChange, attachments, onAttach, onRemoveAttachment, maxLength, disabled, children, mentions, className }: AiPromptInputProps): import("react").JSX.Element;
 export type AiSuggestion = {
   id: string;
   label: string;
@@ -5442,40 +5772,6 @@ export type AgentAvatarProps = {
   className?: string;
 };
 export declare function AgentAvatar({ seed, label, size, animated, className }: AgentAvatarProps): import("react").JSX.Element;
-export type AvatarSize = 'sm' | 'md' | 'lg';
-export type AvatarStatusValue = 'online' | 'away' | 'busy' | 'offline';
-export type AvatarProps = Omit<ComponentProps<typeof Avatar$1>, 'children'> & {
-  /** Image URL; leave it out to show only the fallback. */
-  src?: string;
-  /** Alt text of the image and the accessible name (required). */
-  alt: string;
-  /** Shown while the image loads or when it fails, usually initials. */
-  fallback: ReactNode;
-  /** Diameter: sm 24, md 32, lg 40. */
-  size?: AvatarSize;
-  /** Presence dot at the bottom right. */
-  status?: AvatarStatusValue;
-  /** Spoken name of the presence dot (required when status is set). */
-  statusLabel?: string;
-};
-export declare function Avatar({ src, alt, fallback, size, status, statusLabel, className, ...props }: AvatarProps): import("react").JSX.Element;
-export type AvatarGroupProps = {
-  /** The avatars. */
-  children: ReactNode;
-  /** What screen readers call the group (required). */
-  label: string;
-  /** Show at most this many, then a +N chip. */
-  max?: number;
-  /** Size for every avatar inside. */
-  size?: AvatarSize;
-  /** Spoken name of the +N chip, e.g. count 3 becomes "3 more" (required when max is set). */
-  overflowLabel?: (count: number) => string;
-  /** Extra classes for the root element. */
-  className?: string;
-};
-export declare function AvatarGroup({ children, label, max, size, overflowLabel, className }: AvatarGroupProps): import("react").JSX.Element;
-/** Size of the nearest avatar, for custom parts placed inside one. */
-export declare const useAvatarSize: () => AvatarSize;
 export type BreadcrumbItem = {
   /** What is shown for this step. */
   label: ReactNode;
@@ -7617,6 +7913,11 @@ export type DragRippleLabels = {
   dropped: (item: string, position: number, total: number) => string;
   /** Announced when a move is cancelled. */
   cancelled: (item: string, position: number, total: number) => string;
+  /**
+   * Accessible name of an item's drag handle. When given, every item gets a handle: only it starts a drag (touch too),
+   * and on it the arrow keys move the item one place at once, Home and End to either end.
+   */
+  handle?: (item: string, position: number, total: number) => string;
 };
 export type DragRippleProps<T> = {
   /** The items in order (controlled). */
@@ -8088,4 +8389,4 @@ export type TemplateLibraryProps = {
 };
 /** Searchable grouped template tree with a detail pane; see the file comment. */
 export declare function TemplateLibrary({ groups, value, defaultValue, onValueChange, onSave, onUse, onCopy, onCopyError, onSaveError, onDuplicate, labels, className }: TemplateLibraryProps): import("react").JSX.Element;
-export { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Alert, AlertDescription, AlertDialog, AlertDialogAction, AlertDialogBody, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogOverlay, AlertDialogPortal, AlertDialogTitle, AlertDialogTrigger, AlertTitle, Button, type ButtonSize, Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, Checkbox, CheckboxGroup, CheckboxGroupItem, Collapsible, CollapsibleContent, CollapsibleTrigger, Combobox, ComboboxContent, ComboboxEmpty, ComboboxGroup, ComboboxInput, ComboboxItem, ComboboxList, ComboboxTrigger, Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator, CommandShortcut, ContextMenu, ContextMenuCheckboxItem, ContextMenuContent, ContextMenuGroup, ContextMenuItem, ContextMenuLabel, ContextMenuPortal, ContextMenuRadioGroup, ContextMenuRadioItem, ContextMenuSeparator, ContextMenuShortcut, ContextMenuSub, ContextMenuSubContent, ContextMenuSubTrigger, ContextMenuTrigger, DOT_AGENT_STATES, DOT_AGENT_STATUSES, DOT_FIELD_PRESETS, DOT_FIELD_PRESET_NAMES, DOT_LAYOUTS, DOT_LOOKS, DOT_LOOK_NAMES, DOT_MORPHS, DOT_PATTERNS, DOT_PATTERN_NAMES, DOT_SHAPES, DOT_TONE_COLOR, Dialog, DialogBody, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, type DotAgentProps, type DotAgentSpec, type DotAgentStatus, type DotAgentStep, type DotCell, type DotCountdownProps, type DotFieldConfig, type DotFieldController, type DotFieldOptions, type DotFieldPreset, type DotFieldProps, type DotIdenticonProps, type DotLattice, type DotLayout, type DotLookName, type DotLookSpec, type DotMorph, type DotNumberProps, type DotPattern, type DotPreset, type DotShape, type DotStatus, type DotStatusItem, type DotStep, type DotTone, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuPortal, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, Field, FieldContent, FieldDescription, FieldError, FieldGroup, type FieldInput, FieldLabel, FieldLegend, FieldSeparator, FieldSet, HoverCard, HoverCardContent, HoverCardTrigger, type ImageToGridOptions, Input, InputGroup, InputGroupAddon, InputGroupText, type InputSize, Label, Menubar, MenubarContent, MenubarItem, MenubarMenu, MenubarSeparator, MenubarTrigger, MorphToggle, NavigationMenu, NavigationMenuContent, NavigationMenuItem, NavigationMenuLink, NavigationMenuList, NavigationMenuTrigger, OtpField, type PatternDef, Popover, PopoverAnchor, PopoverClose, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle, PopoverTrigger, Progress, RadioGroup, RadioGroupItem, ScrollArea, ScrollBar, Select, SelectArrow, SelectContent, SelectItem, SelectTrigger, SelectValue, Separator, Sheet, SheetBody, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetOverlay, SheetPortal, SheetTitle, SheetTrigger, Slider, Switch, Tabs, TabsContent, TabsList, TabsTrigger, Textarea, Toast, ToastAction, ToastClear, ToastClose, ToastContent, ToastCountdown, ToastDescription, ToastIcon, ToastText, ToastTitle, ToastViewport, Toggle, ToggleGroup, ToggleGroupItem, type ToggleGroupSize, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, alertVariants, buildLattice, buttonVariants, cardVariants, definePattern, ditherGrid, formatTimeLeft, fromPresetJson, imageToGrid, inputVariants, pixelsToGray, resampleSeries, sampleField, selectItemClass, selectTriggerVariants, sheetVariants, tabsListVariants, toPresetJson, toggleGroupVariants, toggleItemVariants, tooltipContentClass, triggerClass, useDotSequence, useFieldControl };
+export { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Alert, AlertDescription, AlertDialog, AlertDialogAction, AlertDialogBody, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogOverlay, AlertDialogPortal, AlertDialogTitle, AlertDialogTrigger, AlertTitle, Button, type ButtonSize, Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, Checkbox, CheckboxGroup, CheckboxGroupItem, Collapsible, CollapsibleContent, CollapsibleTrigger, Combobox, ComboboxContent, ComboboxEmpty, ComboboxGroup, ComboboxInput, ComboboxItem, ComboboxList, ComboboxTrigger, Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator, CommandShortcut, ContextMenu, ContextMenuCheckboxItem, ContextMenuContent, ContextMenuGroup, ContextMenuItem, ContextMenuLabel, ContextMenuPortal, ContextMenuRadioGroup, ContextMenuRadioItem, ContextMenuSeparator, ContextMenuShortcut, ContextMenuSub, ContextMenuSubContent, ContextMenuSubTrigger, ContextMenuTrigger, DOT_AGENT_STATES, DOT_AGENT_STATUSES, DOT_FIELD_PRESETS, DOT_FIELD_PRESET_NAMES, DOT_LAYOUTS, DOT_LOOKS, DOT_LOOK_NAMES, DOT_MORPHS, DOT_PATTERNS, DOT_PATTERN_NAMES, DOT_SHAPES, DOT_TONE_COLOR, Dialog, DialogBody, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, type DotAgentProps, type DotAgentSpec, type DotAgentStatus, type DotAgentStep, type DotCell, type DotCountdownProps, type DotFieldConfig, type DotFieldController, type DotFieldOptions, type DotFieldPreset, type DotFieldProps, type DotIdenticonProps, type DotLattice, type DotLayout, type DotLookName, type DotLookSpec, type DotMorph, type DotNumberProps, type DotPattern, type DotPreset, type DotShape, type DotStatus, type DotStatusItem, type DotStep, type DotTone, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuPortal, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, Field, FieldContent, FieldDescription, FieldError, FieldGroup, type FieldInput, FieldLabel, FieldLegend, FieldSeparator, FieldSet, HoverCard, HoverCardContent, HoverCardTrigger, type ImageToGridOptions, Input, InputGroup, InputGroupAddon, InputGroupText, type InputSize, Label, type Mention, type MentionValue, Menubar, MenubarContent, MenubarItem, MenubarMenu, MenubarSeparator, MenubarTrigger, MorphToggle, NavigationMenu, NavigationMenuContent, NavigationMenuItem, NavigationMenuLink, NavigationMenuList, NavigationMenuTrigger, OtpField, type PatternDef, Popover, PopoverAnchor, PopoverClose, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle, PopoverTrigger, Progress, RadioGroup, RadioGroupItem, ScrollArea, ScrollBar, Select, SelectArrow, SelectContent, SelectItem, SelectTrigger, SelectValue, Separator, Sheet, SheetBody, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetOverlay, SheetPortal, SheetTitle, SheetTrigger, Slider, Switch, Tabs, TabsContent, TabsList, TabsTrigger, Textarea, Toast, ToastAction, ToastClear, ToastClose, ToastContent, ToastCountdown, ToastDescription, ToastIcon, ToastText, ToastTitle, ToastViewport, Toggle, ToggleGroup, ToggleGroupItem, type ToggleGroupSize, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, alertVariants, buildLattice, buttonVariants, cardVariants, definePattern, ditherGrid, formatTimeLeft, fromPresetJson, imageToGrid, inputVariants, mentionsFromText, mentionsToText, pixelsToGray, resampleSeries, sampleField, selectItemClass, selectTriggerVariants, sheetVariants, tabsListVariants, toPresetJson, toggleGroupVariants, toggleItemVariants, tooltipContentClass, triggerClass, useDotSequence, useFieldControl };

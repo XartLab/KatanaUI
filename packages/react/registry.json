@@ -264,6 +264,11 @@
           "target": "~/src/katana/ui/theme/cn.css"
         },
         {
+          "path": "src/theme/color-picker.css",
+          "type": "registry:file",
+          "target": "~/src/katana/ui/theme/color-picker.css"
+        },
+        {
           "path": "src/theme/company-profile.css",
           "type": "registry:file",
           "target": "~/src/katana/ui/theme/company-profile.css"
@@ -287,6 +292,11 @@
           "path": "src/theme/continuity.css",
           "type": "registry:file",
           "target": "~/src/katana/ui/theme/continuity.css"
+        },
+        {
+          "path": "src/theme/copy-button.css",
+          "type": "registry:file",
+          "target": "~/src/katana/ui/theme/copy-button.css"
         },
         {
           "path": "src/theme/cost-waterfall.css",
@@ -347,6 +357,11 @@
           "path": "src/theme/doc-reader.css",
           "type": "registry:file",
           "target": "~/src/katana/ui/theme/doc-reader.css"
+        },
+        {
+          "path": "src/theme/donut-chart.css",
+          "type": "registry:file",
+          "target": "~/src/katana/ui/theme/donut-chart.css"
         },
         {
           "path": "src/theme/empty-state.css",
@@ -592,6 +607,11 @@
           "path": "src/theme/matrix-heat.css",
           "type": "registry:file",
           "target": "~/src/katana/ui/theme/matrix-heat.css"
+        },
+        {
+          "path": "src/theme/mention-input.css",
+          "type": "registry:file",
+          "target": "~/src/katana/ui/theme/mention-input.css"
         },
         {
           "path": "src/theme/menu.css",
@@ -939,6 +959,11 @@
           "target": "~/src/katana/ui/theme/status-bar.css"
         },
         {
+          "path": "src/theme/status-dot.css",
+          "type": "registry:file",
+          "target": "~/src/katana/ui/theme/status-dot.css"
+        },
+        {
           "path": "src/theme/strategy-launcher.css",
           "type": "registry:file",
           "target": "~/src/katana/ui/theme/strategy-launcher.css"
@@ -1069,6 +1094,11 @@
           "target": "~/src/katana/ui/theme/uptime-bars.css"
         },
         {
+          "path": "src/theme/user-menu.css",
+          "type": "registry:file",
+          "target": "~/src/katana/ui/theme/user-menu.css"
+        },
+        {
           "path": "src/theme/valuation-band.css",
           "type": "registry:file",
           "target": "~/src/katana/ui/theme/valuation-band.css"
@@ -1102,6 +1132,11 @@
           "path": "src/theme/workspace-tabs.css",
           "type": "registry:file",
           "target": "~/src/katana/ui/theme/workspace-tabs.css"
+        },
+        {
+          "path": "src/theme/xy-chart.css",
+          "type": "registry:file",
+          "target": "~/src/katana/ui/theme/xy-chart.css"
         }
       ]
     },
@@ -2222,6 +2257,11 @@
           "path": "src/lib/chart/chart-kit/use-element-width.ts",
           "type": "registry:component",
           "target": "~/src/katana/ui/lib/chart/chart-kit/use-element-width.ts"
+        },
+        {
+          "path": "src/lib/chart/chart-kit/use-held-height.ts",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/lib/chart/chart-kit/use-held-height.ts"
         }
       ]
     },
@@ -3069,6 +3109,30 @@
       ]
     },
     {
+      "name": "search-field",
+      "type": "registry:ui",
+      "title": "Search Field",
+      "description": "统一的搜索框：放大镜在前，清除钮在后且位置常驻，Esc 先清空再放行。外框就是 InputGroup，高 30 或 26。改自 Arc 免费仓库的 search-field。",
+      "dependencies": [
+        "lucide-react@1.90.0"
+      ],
+      "registryDependencies": [
+        "@katana/cn",
+        "@katana/focus",
+        "@katana/ime",
+        "@katana/input",
+        "@katana/input-group",
+        "@katana/scroll-dismiss"
+      ],
+      "files": [
+        {
+          "path": "src/primitives/search-field.tsx",
+          "type": "registry:ui",
+          "target": "~/src/katana/ui/primitives/search-field.tsx"
+        }
+      ]
+    },
+    {
       "name": "select",
       "type": "registry:ui",
       "title": "Select",
@@ -3651,14 +3715,11 @@
       "type": "registry:component",
       "title": "Code Block",
       "description": "带文件名头、行号、一键复制的代码块；配色由一个强调色混出来（关键字取强调色，字符串、数字、函数是它与正文色的不同比例，注释灰），两个主题自动跟着换。词法切分是自己写的，不加依赖。学自 rare-ui。",
-      "dependencies": [
-        "motion@15.0.2"
-      ],
       "registryDependencies": [
         "@katana/cn",
         "@katana/code-highlight",
-        "@katana/focus",
-        "@katana/motion"
+        "@katana/copy-button",
+        "@katana/focus"
       ],
       "files": [
         {
@@ -3678,6 +3739,27 @@
           "path": "src/katana/code-highlight.ts",
           "type": "registry:lib",
           "target": "~/src/katana/ui/katana/code-highlight.ts"
+        }
+      ]
+    },
+    {
+      "name": "copy-button",
+      "type": "registry:component",
+      "title": "Copy Button",
+      "description": "复制代码、订单号、直链的按钮。成功时图标画成勾、字换成「已复制」，1.8 秒后复原；失败时换成警示图标。按钮宽度全程不变。改自 Arc copy-button（MIT）。",
+      "dependencies": [
+        "motion@15.0.2"
+      ],
+      "registryDependencies": [
+        "@katana/button",
+        "@katana/copy-image",
+        "@katana/motion"
+      ],
+      "files": [
+        {
+          "path": "src/katana/copy-button.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/katana/copy-button.tsx"
         }
       ]
     },
@@ -4476,6 +4558,27 @@
       ]
     },
     {
+      "name": "status-dot",
+      "type": "registry:component",
+      "title": "Status Dot",
+      "description": "连接、策略运行、在线状态的一枚小记号加一段字。五种状态各有自己的形状：实心、横杠、月牙、菱形、空心，不单靠颜色。换状态时形状原地变过去。改自 Arc status-dot（MIT）。",
+      "dependencies": [
+        "motion@15.0.2"
+      ],
+      "registryDependencies": [
+        "@katana/cn",
+        "@katana/motion",
+        "@katana/severity"
+      ],
+      "files": [
+        {
+          "path": "src/katana/status-dot.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/katana/status-dot.tsx"
+        }
+      ]
+    },
+    {
       "name": "status-icon",
       "type": "registry:component",
       "title": "Status Icon",
@@ -4770,6 +4873,49 @@
           "path": "src/patterns/chip-group.tsx",
           "type": "registry:component",
           "target": "~/src/katana/ui/patterns/chip-group.tsx"
+        }
+      ]
+    },
+    {
+      "name": "color-picker-model",
+      "type": "registry:lib",
+      "title": "Color Picker Model",
+      "description": "ColorPicker 的纯逻辑：颜色写法转换、存色的增删挪、叠在底色上的对比度与分级。",
+      "dependencies": [
+        "@ui-sdk/core@0.1.0-beta.25",
+        "@ui-sdk/react@0.1.0-beta.25"
+      ],
+      "files": [
+        {
+          "path": "src/patterns/color-picker-model.ts",
+          "type": "registry:lib",
+          "target": "~/src/katana/ui/patterns/color-picker-model.ts"
+        }
+      ]
+    },
+    {
+      "name": "color-picker",
+      "type": "registry:component",
+      "title": "Color Picker",
+      "description": "色块按钮点开一个面板：饱和度 × 明度面、色相与不透明度滑条、能认任何 CSS 颜色的输入框（Hex、RGB、HSL、OKLCH 轮换）、吸管、与图表底色的对比度、可存可拖的颜色。改自 Arc 免费仓库的 color-picker，行为底座是 UI SDK 的 ColorPicker。",
+      "dependencies": [
+        "@ui-sdk/core@0.1.0-beta.25",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "lucide-react@1.90.0",
+        "motion@15.0.2"
+      ],
+      "registryDependencies": [
+        "@katana/button",
+        "@katana/cn",
+        "@katana/color-picker-model",
+        "@katana/motion",
+        "@katana/popover"
+      ],
+      "files": [
+        {
+          "path": "src/patterns/color-picker.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/patterns/color-picker.tsx"
         }
       ]
     },
@@ -5298,6 +5444,48 @@
       ]
     },
     {
+      "name": "mention-input-model",
+      "type": "registry:lib",
+      "title": "Mention Input Model",
+      "description": "MentionInput 的纯逻辑：把几类来源按触发字符并成候选列表的 triggers。",
+      "dependencies": [
+        "@ui-sdk/core@0.1.0-beta.25",
+        "@ui-sdk/react@0.1.0-beta.25"
+      ],
+      "files": [
+        {
+          "path": "src/patterns/mention-input-model.ts",
+          "type": "registry:lib",
+          "target": "~/src/katana/ui/patterns/mention-input-model.ts"
+        }
+      ]
+    },
+    {
+      "name": "mention-input",
+      "type": "registry:component",
+      "title": "Mention Input",
+      "description": "多行输入框，打 @ 在光标处开候选（品种、策略各成一组），选中后成为一整块带 id 的提及。AiPromptInput 传 mentions 就用它。行为照 Arc 免费仓库的 mention-input，底座是 UI SDK 的 TokenInput 与 TriggerMenu。",
+      "dependencies": [
+        "@ui-sdk/core@0.1.0-beta.25",
+        "@ui-sdk/react@0.1.0-beta.25"
+      ],
+      "registryDependencies": [
+        "@katana/cn",
+        "@katana/mention-input-model",
+        "@katana/menu-parts",
+        "@katana/overlay-room",
+        "@katana/tag-combobox",
+        "@katana/tag-combobox-model"
+      ],
+      "files": [
+        {
+          "path": "src/patterns/mention-input.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/patterns/mention-input.tsx"
+        }
+      ]
+    },
+    {
       "name": "multi-select",
       "type": "registry:component",
       "title": "Multi Select",
@@ -5740,7 +5928,7 @@
         "@katana/continuity",
         "@katana/ime",
         "@katana/inline-edit",
-        "@katana/input",
+        "@katana/search-field",
         "@katana/template-library-model"
       ],
       "files": [
@@ -5808,6 +5996,44 @@
       ]
     },
     {
+      "name": "time-picker-model",
+      "type": "registry:lib",
+      "title": "Time Picker Model",
+      "description": "TimePicker 的纯逻辑：按范围与步长列出时刻（可跨零点）、是否在范围内、打开列表时停在哪一格。",
+      "files": [
+        {
+          "path": "src/patterns/time-picker-model.ts",
+          "type": "registry:lib",
+          "target": "~/src/katana/ui/patterns/time-picker-model.ts"
+        }
+      ]
+    },
+    {
+      "name": "time-picker",
+      "type": "registry:component",
+      "title": "Time Picker",
+      "description": "只选时分：逐段打字的框加一个时钟钮，点开是按步长列出的时刻，当前值居中。范围可跨零点（夜盘）。框与 DateTimeInput 的时间段是同一套，列表是 ListBox。行为改自 Arc 免费仓库的 time-picker。",
+      "dependencies": [
+        "@ui-sdk/core@0.1.0-beta.25",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "lucide-react@1.90.0"
+      ],
+      "registryDependencies": [
+        "@katana/cn",
+        "@katana/date-parts",
+        "@katana/list-box",
+        "@katana/popover",
+        "@katana/time-picker-model"
+      ],
+      "files": [
+        {
+          "path": "src/patterns/time-picker.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/patterns/time-picker.tsx"
+        }
+      ]
+    },
+    {
       "name": "tree-view",
       "type": "registry:component",
       "title": "Tree View",
@@ -5844,6 +6070,29 @@
           "path": "src/patterns/use-undo-hotkeys.ts",
           "type": "registry:lib",
           "target": "~/src/katana/ui/patterns/use-undo-hotkeys.ts"
+        }
+      ]
+    },
+    {
+      "name": "user-menu",
+      "type": "registry:component",
+      "title": "User Menu",
+      "description": "顶栏头像背后的账户菜单：身份、几个去处、行内开关（主题、在线状态）、退出登录。行内开关选了不收菜单。退出登录返回 Promise 时，菜单等它结束再收。改自 Arc user-menu（MIT）。",
+      "dependencies": [
+        "lucide-react@1.90.0"
+      ],
+      "registryDependencies": [
+        "@katana/avatar",
+        "@katana/button",
+        "@katana/delayed-flag",
+        "@katana/dropdown-menu",
+        "@katana/menu-parts"
+      ],
+      "files": [
+        {
+          "path": "src/patterns/user-menu.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/patterns/user-menu.tsx"
         }
       ]
     },
@@ -7103,6 +7352,8 @@
         "@katana/ai-prompt-model",
         "@katana/button",
         "@katana/cn",
+        "@katana/mention-input",
+        "@katana/mention-input-model",
         "@katana/motion"
       ],
       "files": [
@@ -7868,6 +8119,9 @@
       "type": "registry:component",
       "title": "Drag Ripple",
       "description": "可拖拽重排的一列（竖排）或一行（横排），做法照 vibedesign.tips 005。按住挪过 4px 起拖：被拖项跟手，竖排往旁边让 16px 并缩到 0.9，横排往上抬自身高度的 0.6；原槽位收起，后面的项前移「它到下一项」的距离。落点 = 剩下各项原来的中线有几条在被拖项中心之前；落点线 2px、文字色 15%，从中间长出来，换缝时滑过去，落回原处不画。线两侧的项涟漪让位：离线第 n 项位移 A × 0.7^n（A 默认 8px，图标用 10），线前的往前、线后的往后，晚 n 个 --stagger，--dur-snappy / --ease-snappy（令牌）。松手：只挪被拖项，其余用 FLIP 从看到的位置弹到新位置（--dur-reorder / --ease-snappy）；Esc 或放到框外（四周放宽一个交叉轴长度）取消，全部弹回。",
+      "dependencies": [
+        "lucide-react@1.90.0"
+      ],
       "registryDependencies": [
         "@katana/cn",
         "@katana/drag-ripple-model",
@@ -8750,6 +9004,24 @@
       ]
     },
     {
+      "name": "bar-chart",
+      "type": "registry:component",
+      "title": "Bar Chart",
+      "description": "逐日比大小、盈亏分布、两三组并排。纵轴总从 0 起；柱可以按正负或逐根的色调用发散色。一万根也只画几条路径。图例、提示窗、均值线、三种状态、变矮三档、联动、表格视图照图表契约。功能与键位改自 Arc 的 bar-chart（MIT）。",
+      "registryDependencies": [
+        "@katana/kpi-chart-model",
+        "@katana/xy-chart",
+        "@katana/xy-model"
+      ],
+      "files": [
+        {
+          "path": "src/quant/bar-chart.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/quant/bar-chart.tsx"
+        }
+      ]
+    },
+    {
       "name": "brush-chart",
       "type": "registry:component",
       "title": "Brush Chart",
@@ -8917,6 +9189,46 @@
           "path": "src/quant/distribution-bars.tsx",
           "type": "registry:component",
           "target": "~/src/katana/ui/quant/distribution-bars.tsx"
+        }
+      ]
+    },
+    {
+      "name": "donut-chart",
+      "type": "registry:component",
+      "title": "Donut Chart",
+      "description": "几份占一个整体：环、中心的合计、右边一行一份的图例（数与占比）。小份折进「其他」；隐去一份，环重新分。指到或用方向键走到一份，中心换成它的名字、数与占比；点一下选中。功能与键位改自 Arc 的 donut-chart（MIT）。",
+      "dependencies": [
+        "motion@15.0.2"
+      ],
+      "registryDependencies": [
+        "@katana/aria-number",
+        "@katana/chart-kit",
+        "@katana/cn",
+        "@katana/donut-model",
+        "@katana/motion",
+        "@katana/motion-preference",
+        "@katana/num",
+        "@katana/roving-keys",
+        "@katana/text-measure"
+      ],
+      "files": [
+        {
+          "path": "src/quant/donut-chart.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/quant/donut-chart.tsx"
+        }
+      ]
+    },
+    {
+      "name": "donut-model",
+      "type": "registry:component",
+      "title": "Donut Model",
+      "description": "DonutChart 的纯逻辑：小份折叠、环上的分段、圆环一段的路径、按角度找份、占比写法。",
+      "files": [
+        {
+          "path": "src/quant/donut-model.ts",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/quant/donut-model.ts"
         }
       ]
     },
@@ -9197,12 +9509,12 @@
       "title": "Kpi Chart",
       "description": "大号当前值、较上期的变化（涨跌色），下面几条线并看（权益、回撤、夏普）：图例、首中末三处横轴字、提示窗跟着指针或方向键走，写这一点每条线的真值。两种纵轴：shared 同一单位共用一根轴（有刻度）；normalized 各自按最低到最高压到同一高度（单位不同的线并看，不画刻度）。扫读用 useScrubber，比例尺用 series-geometry，提示窗是 LcdTooltip，不另写一套（#1917 的分工）。线 2px 不填面、不用涨跌色。没有数据时盖一块空态（emptyText）。图表契约（#282）：三种状态 loading / empty / error、外框变矮按档让位、提示窗的行来自 tooltip-rows。功能参照 affectUI 的 KPI Chart（affectui.com/components/kpi-chart，2026-11-23 读；Pro 件，页上没写许可证：只读说明、实现原创，不装它的 registry）；normalized 纵轴是我们加的。演示数据是固定种子合成的。",
       "registryDependencies": [
-        "@katana/aria-number",
         "@katana/chart-kit",
         "@katana/cn",
         "@katana/kpi-chart-model",
         "@katana/series-geometry",
-        "@katana/tone"
+        "@katana/tone",
+        "@katana/xy-plot"
       ],
       "files": [
         {
@@ -9267,6 +9579,24 @@
           "path": "src/quant/limit-ladder.tsx",
           "type": "registry:component",
           "target": "~/src/katana/ui/quant/limit-ladder.tsx"
+        }
+      ]
+    },
+    {
+      "name": "line-chart",
+      "type": "registry:component",
+      "title": "Line Chart",
+      "description": "几条走势放一起比：实线、虚线（基准、目标）、点阵面三种画法，缺数断开。图例、提示窗、阈值、均值线、三种状态、变矮三档、十字线联动、表格视图照图表契约。绘图区跟 KpiChart 是同一份；功能与键位改自 Arc 的 line-chart（MIT）。",
+      "registryDependencies": [
+        "@katana/kpi-chart-model",
+        "@katana/xy-chart",
+        "@katana/xy-model"
+      ],
+      "files": [
+        {
+          "path": "src/quant/line-chart.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/quant/line-chart.tsx"
         }
       ]
     },
@@ -10093,6 +10423,68 @@
           "path": "src/quant/walk-forward-model.ts",
           "type": "registry:component",
           "target": "~/src/katana/ui/quant/walk-forward-model.ts"
+        }
+      ]
+    },
+    {
+      "name": "xy-chart",
+      "type": "registry:component",
+      "title": "Xy Chart",
+      "description": "LineChart 与 BarChart 共用的外壳：图例、均值线、表格视图、三种状态、变矮三档。",
+      "registryDependencies": [
+        "@katana/chart-kit",
+        "@katana/cn",
+        "@katana/kpi-chart-model",
+        "@katana/series-geometry",
+        "@katana/xy-model",
+        "@katana/xy-plot"
+      ],
+      "files": [
+        {
+          "path": "src/quant/xy-chart.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/quant/xy-chart.tsx"
+        }
+      ]
+    },
+    {
+      "name": "xy-model",
+      "type": "registry:component",
+      "title": "Xy Model",
+      "description": "LineChart 与 BarChart 的纯逻辑：柱的几何、从 0 起的区间、横轴字放得下几个、均值。",
+      "registryDependencies": [
+        "@katana/kpi-chart-model",
+        "@katana/num",
+        "@katana/series-geometry",
+        "@katana/tone"
+      ],
+      "files": [
+        {
+          "path": "src/quant/xy-model.ts",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/quant/xy-model.ts"
+        }
+      ]
+    },
+    {
+      "name": "xy-plot",
+      "type": "registry:component",
+      "title": "Xy Plot",
+      "description": "几条线或几组柱共用的绘图区（网格、轴、线、柱、阈值、十字线、提示窗、状态盖层），KpiChart、LineChart、BarChart 用。",
+      "registryDependencies": [
+        "@katana/aria-number",
+        "@katana/chart-kit",
+        "@katana/kpi-chart-model",
+        "@katana/series-geometry",
+        "@katana/text-measure",
+        "@katana/tone",
+        "@katana/xy-model"
+      ],
+      "files": [
+        {
+          "path": "src/quant/xy-plot.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/quant/xy-plot.tsx"
         }
       ]
     },
