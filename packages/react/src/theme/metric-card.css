@@ -74,7 +74,6 @@
   background: var(--k-status-neutral-background);
   color: var(--k-content-secondary-foreground);
   font: 500 10px/16px var(--font-sans);
-  vertical-align: 2px;
   white-space: nowrap;
 }
 .k-metric-changes {

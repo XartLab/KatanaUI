@@ -132,8 +132,8 @@ export type MetricRange = {
   /** Values of this range, oldest to newest; null is a gap; fewer than two values draws a dash. */
   values: readonly (number | null)[];
 };
-/** 走势线着色：direction 头尾涨跌（涨绿跌红）；neutral 中性灰白线（恐惧贪婪这类没有好坏方向的）；inverse 涨是坏（如 VIX），涨取跌色、跌取涨色。 */
-export type MetricTrendTone = 'direction' | 'neutral' | 'inverse';
+/** 走势线着色：direction 头尾涨跌（涨绿跌红）；neutral 中性灰白线（恐惧贪婪这类没有好坏方向的）；inverse 涨是坏（如 VIX），涨取跌色、跌取涨色；signed 线同 direction，另当前数值按自身正负上色（卡片专用）。 */
+export type MetricTrendTone = 'direction' | 'neutral' | 'inverse' | 'signed';
 /** 走势线的三态色：按 trendTone 与这一段的头尾。纯函数。 */
 export declare function metricTrendTone(trend: MetricTrendTone, values: readonly (number | null)[]): QuoteTone;
 export type MetricStage = {
@@ -149,6 +149,10 @@ type MetricCardLabels = {
   range?: string;
   /** Accessible name of the trend line, a whole sentence. */
   spark: string;
+  /** Card: 标题悬停全名与口径，写在标题的 title 上。 */
+  labelTitle?: string;
+  /** Card: 缺值时写在破折号后（「— 原因」），同时作数值格的 title；不给仍只画破折号。 */
+  missingReason?: string;
 };
 export type MetricCardProps = AriaAttributes & Partial<Record<`data-${string}`, string>> & {
   /** card is the full metric card; tile is the compact KPI tile (formerly SparkTile). */
@@ -315,6 +319,14 @@ export type KeyStatItem = {
   unit?: string;
   /** 数值下面的徽标（如 MEGA CAP）。 */
   badge?: string;
+  /** 数值后的副行节点（可放已上色的盈亏文字等）；网格排法画在数值下一行，行内排法跟在数值后同一行。 */
+  sub?: ReactNode;
+  /** 给了就是可切换项：标签画成带 aria-pressed 的钮（按下描边在整项上）；不给照旧（只跟随顶层 onSelect 或纯文字）。 */
+  pressed?: boolean;
+  /** 可切换项禁用的样子：钮不可点。 */
+  disabled?: boolean;
+  /** 可切换项的点击回调；与顶层 onSelect 并存时本项优先走 onPress。 */
+  onPress?: () => void;
 };
 export type KeyStatsProps = {
   /** Section title (also the accessible name). */
@@ -329,10 +341,12 @@ export type KeyStatsProps = {
   onItem?: (item: KeyStatItem) => void;
   /** Number of grid columns, 3 by default. */
   columns?: number;
+  /** grid 是原来的标题加网格；inline 是一行紧凑排法（标签在数值左、副行在数值后），标题只给读屏（section 的 aria-label 照旧）。 */
+  layout?: 'grid' | 'inline';
   /** Extra class name on the root. */
   className?: string;
 };
-export declare function KeyStats({ title, items, onTitle, onSelect, onItem: legacyOnItem, columns, className }: KeyStatsProps): import("react").JSX.Element;
+export declare function KeyStats({ title, items, onTitle, onSelect, onItem: legacyOnItem, columns, layout, className }: KeyStatsProps): import("react").JSX.Element;
 export type SymbolInfoRange = {
   /** Stable id of the range (day, 52w). */
   id: string;

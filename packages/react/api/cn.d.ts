@@ -1246,6 +1246,25 @@ type MiniKlineProps = {
   inline?: boolean;
   /** Chart and screening date labels, in Simplified Chinese by default. */
   labels?: MiniKCardLabels;
+  /**
+   * Standalone chart frame: custom viewBox size, highlight by position, a whole-sentence
+   * accessible name, and a custom under-two-candles empty state. Omit to keep the original
+   * 120×56 chart with the labels-pack name.
+   * 独立小图的画框：自定宽高（viewBox，preserveAspectRatio 拉伸、线宽不变）、按位置标命中、
+   * 整句读屏名、不足两根时的空态。四项都可选；不给 frame 与原来一模一样。
+   */
+  frame?: {
+    /** viewBox 宽（像素）；外面用 CSS 定实际大小时按此比例拉伸。 */
+    width?: number;
+    /** viewBox 高（像素）。 */
+    height?: number;
+    /** 按位置标命中：candles 的下标（0 起），优先于 hitTime；越界不标。 */
+    hitIndex?: number;
+    /** 整句读屏名（调用方按界面语言写，含名前缀、根数与命中日）；给了盖过 labels 拼的名字。 */
+    label?: string;
+    /** 不足两根时的空态（节点）；给了且不足两根就画它（默认一根照画、空了画 labels.noCandles）。 */
+    emptyText?: ReactNode;
+  };
 };
 export declare function MiniKline(props: MiniKlineProps): import("react").JSX.Element;
 export declare function MiniKCardGrid({ items, columns, movingAverages, volume, onSelect, digits, labels, selected, activeCode, className }: MiniKCardGridProps): import("react").JSX.Element;

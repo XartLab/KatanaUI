@@ -14,6 +14,8 @@
 | `items` | `KeyStatItem[]` | — | { id（旧名 key）, label, value?, unit?, badge? }；没有值画「—」。 |
 | `onTitle / onSelect` | `callbacks` | — | 给了标题与标签就变成按钮，带「›」（onSelect 旧名 onItem）。 |
 | `columns` | `number` | `3` | 列数。 |
+| `layout` | `'grid' \| 'inline'` | `'grid'` | inline 是一行紧凑排法（标签在左、副行在数值后），标题只给读屏。 |
+| `items[].sub / pressed / disabled / onPress` | `ReactNode / boolean / callbacks` | — | sub 是数值后的副行（可放上色节点）；给了 pressed 或 onPress 该项就是可切换钮（aria-pressed），disabled 禁用它。 |
 
 ## Usage
 
@@ -43,6 +45,8 @@ export function KeyStatsUsage() {
 ## States
 
 - 没给 onSelect：标签是普通文字，没有「›」。
+- layout="inline"：一行紧凑，标题只给读屏（aria-label 照旧）。
+- 可切换项：标签钮带 aria-pressed，按下描边在整项上；disabled 时不可点。
 - 没有值：数值位写「—」。
 - 数值变了：闪一次涨跌色。
 

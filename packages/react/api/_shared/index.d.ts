@@ -1263,7 +1263,8 @@ export declare function useStatusFlash(status: string | null | undefined): {
  * 子元素用 data-live-id 标识；没渲染的行（虚拟列表之外的）没有元素，跳过；新出现的行没有旧位置，也跳过（它走 useEnterMarks）。
  * 用 Web Animations API 的 element.animate，只动 transform，不改 DOM 顺序，也不占用元素的 className / style。
  * layout（可选，如行高）跟 ids 一起变时不播、直接到位：行在变高，只挪位置会让挪动中的行互相盖住（#552）。
- * 每次提交都记一次各行的位置（行高变了也要有最新的「旧位置」），但只有 ids 变了才播。动画播到一半又被重排时，从当前看到的位置接着走。
+ * 旧位置在顺序要变的那次渲染里量：这时 DOM 还没动，量到的就是眼前看到的（播到一半的行带着它此刻的位移，所以接着走不跳），
+ * 顺序没变的提交一次都不量。以前每次提交都量，刚写完 DOM 就读，逼浏览器当场重算（切页时每张表一次）。
  */
 export declare function useFlipList(containerRef: RefObject<HTMLElement | null>, ids: readonly string[], layout?: string | number): void;
 export type MotionPreferenceValue = 'full' | 'reduce' | 'system';
@@ -6649,30 +6650,30 @@ export type DitherChartProps = {
   className?: string;
 };
 export declare function DitherChart({ data, description, variant, width, height, pixelSize, matrix, palette, animate, className }: DitherChartProps): import("react").JSX.Element;
-export type CountBadgeStatus = 'online' | 'offline' | 'busy' | 'away';
+export type CountBadgeStatus = 'online' | 'offline' | 'busy' | 'away' | 'neutral';
 export type CountBadgePosition = 'top-right' | 'top-left' | 'bottom-right' | 'bottom-left';
 export type CountBadgeProps = {
   /** The thing the badge sits on; omit to draw the badge alone. */
   children?: ReactNode;
-  /** dot is a plain dot, count shows the number, status shows a coloured dot. */
-  variant?: 'dot' | 'count' | 'status';
+  /** dot is a plain dot, count shows the number on a corner, status shows a coloured dot, inline shows the number in neutral flow (after text, not on a corner). */
+  variant?: 'dot' | 'count' | 'status' | 'inline';
   /** The number for the count variant; 0 hides the badge unless showZero. */
   count?: number;
   /** Highest number written in full; above it the badge reads "<max>+". */
   max?: number;
   /** Keep the badge on screen when the count is 0. */
   showZero?: boolean;
-  /** Which colour the status variant uses. */
+  /** Which colour the badge uses: the status variant's dot colour, or the inline variant's tint (neutral is the muted grey; anything else is the accent). */
   status?: CountBadgeStatus;
   /** Send an expanding ring out of the badge to draw the eye. */
   ping?: boolean;
-  /** Which corner of the children the badge sits on. */
+  /** Which corner of the children the badge sits on (not used by inline). */
   position?: CountBadgePosition;
   /**
    * Accessible name of the badge, for example "3 unread alerts"; required when the badge carries meaning.
-   * 读屏名，要带数字（「3 条未读提醒」）；变了会播报。
+   * 读屏名，要带数字（「3 条未读提醒」）；变了会播报。不给就是纯装饰：只画数，aria-hidden、不播报，数字由调用方写进别处的读屏名里。
    */
-  label: string;
+  label?: string;
   /** Extra class name on the badge. */
   className?: string;
 };
@@ -8894,10 +8895,11 @@ export type BatchProgressProps = {
   total: number;
   /** Fill color of the bar (default neutral). Say good or bad in the summary text too, not only by color. */
   tone?: Severity;
-  /** One line under the bar: how many succeeded and failed, written by you. */
-  summary?: ReactNode;
-  /** Buttons at the end of the row (pause, cancel, retry). */
-  actions?: ReactNode;
+  /** Extra lines in the row: `summary` is one line under the bar (how many succeeded and failed, written by you), `actions` are the buttons at the end of the row (pause, cancel, retry). */
+  slots?: {
+    summary?: ReactNode;
+    actions?: ReactNode;
+  };
   /** Accessible name of the group and of the progress bar. */
   progressLabel: string;
   /** Writes a count (done and total), e.g. with a thousands separator. Default is the plain number. */
@@ -8910,5 +8912,5 @@ export type BatchProgressProps = {
  * and a summary line under it. The count reserves room for the widest number, so the bar and buttons never move as it counts up.
  * 带进度的批量操作条：左边标题与「第几条 / 共几条」，中间细进度条，右边按钮；下面一行小结。计数按总数的位数占位，数字变宽时后面不挪。
  */
-declare function BatchProgress({ title, done, total, tone, summary, actions, progressLabel, formatCount, className }: BatchProgressProps): import("react").JSX.Element;
+declare function BatchProgress({ title, done, total, tone, slots, progressLabel, formatCount, className }: BatchProgressProps): import("react").JSX.Element;
 export { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Alert, AlertDescription, AlertDialog, AlertDialogAction, AlertDialogBody, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogOverlay, AlertDialogPortal, AlertDialogTitle, AlertDialogTrigger, AlertTitle, BatchProgress, Button, type ButtonSize, Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, Checkbox, CheckboxGroup, CheckboxGroupItem, Collapsible, CollapsibleContent, CollapsibleTrigger, Combobox, ComboboxContent, ComboboxEmpty, ComboboxGroup, ComboboxInput, ComboboxItem, ComboboxList, ComboboxTrigger, Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator, CommandShortcut, ContextMenu, ContextMenuCheckboxItem, ContextMenuContent, ContextMenuGroup, ContextMenuItem, ContextMenuLabel, ContextMenuPortal, ContextMenuRadioGroup, ContextMenuRadioItem, ContextMenuSeparator, ContextMenuShortcut, ContextMenuSub, ContextMenuSubContent, ContextMenuSubTrigger, ContextMenuTrigger, DOT_AGENT_STATES, DOT_AGENT_STATUSES, DOT_FIELD_PRESETS, DOT_FIELD_PRESET_NAMES, DOT_LAYOUTS, DOT_LOOKS, DOT_LOOK_NAMES, DOT_MORPHS, DOT_PATTERNS, DOT_PATTERN_NAMES, DOT_SHAPES, DOT_TONE_COLOR, Dialog, DialogBody, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, type DotAgentProps, type DotAgentSpec, type DotAgentStatus, type DotAgentStep, type DotCell, type DotCountdownProps, type DotFieldConfig, type DotFieldController, type DotFieldOptions, type DotFieldPreset, type DotFieldProps, type DotIdenticonProps, type DotLattice, type DotLayout, type DotLookName, type DotLookSpec, type DotMorph, type DotNumberProps, type DotPattern, type DotPreset, type DotShape, type DotStatus, type DotStatusItem, type DotStep, type DotTone, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuPortal, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, Field, FieldContent, FieldDescription, FieldError, FieldGroup, type FieldInput, FieldLabel, FieldLegend, FieldSeparator, FieldSet, HoverCard, HoverCardContent, HoverCardTrigger, type ImageToGridOptions, InlineConfirm, Input, InputGroup, InputGroupAddon, InputGroupText, type InputSize, Label, type Mention, type MentionValue, Menubar, MenubarContent, MenubarItem, MenubarMenu, MenubarSeparator, MenubarTrigger, MorphToggle, NavigationMenu, NavigationMenuContent, NavigationMenuItem, NavigationMenuLink, NavigationMenuList, NavigationMenuTrigger, OpStatus, OtpField, type OverlayMaterial, type PatternDef, Popover, PopoverAnchor, PopoverClose, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle, PopoverTrigger, Progress, RadioGroup, RadioGroupItem, ScrollArea, ScrollBar, Select, SelectArrow, SelectContent, SelectItem, SelectTrigger, SelectValue, Separator, Sheet, SheetBody, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetOverlay, SheetPortal, SheetTitle, SheetTrigger, Slider, Switch, Tabs, TabsContent, TabsList, TabsTrigger, Textarea, Toast, ToastAction, ToastClear, ToastClose, ToastContent, ToastCountdown, ToastDescription, ToastIcon, ToastText, ToastTitle, ToastViewport, Toggle, ToggleGroup, ToggleGroupItem, type ToggleGroupSize, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, alertVariants, buildLattice, buttonVariants, cardVariants, definePattern, ditherGrid, formatTimeLeft, fromPresetJson, imageToGrid, inputVariants, mentionsFromText, mentionsToText, pixelsToGray, resampleSeries, sampleField, selectItemClass, selectTriggerVariants, sheetVariants, tabsListVariants, toPresetJson, toggleGroupVariants, toggleItemVariants, tooltipContentClass, triggerClass, useDotSequence, useFieldControl };
