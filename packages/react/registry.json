@@ -8947,7 +8947,8 @@
         "@katana/cn",
         "@katana/fill",
         "@katana/gauge-bar",
-        "@katana/room"
+        "@katana/room",
+        "@katana/use-scrubber"
       ],
       "files": [
         {
@@ -13094,6 +13095,23 @@
           "path": "src/blocks/swap-panel.tsx",
           "type": "registry:component",
           "target": "~/src/katana/ui/blocks/swap-panel.tsx"
+        }
+      ]
+    },
+    {
+      "name": "use-distribution-brush",
+      "type": "registry:component",
+      "title": "Use Distribution Brush",
+      "description": "给 DistributionBars 提供拖选、方向键扩选与清空操作，松开时返回左闭右开的列区间。",
+      "registryDependencies": [
+        "@katana/brush-model",
+        "@katana/use-scrubber"
+      ],
+      "files": [
+        {
+          "path": "src/blocks/use-distribution-brush.ts",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/blocks/use-distribution-brush.ts"
         }
       ]
     }

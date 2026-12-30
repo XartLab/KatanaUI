@@ -9,6 +9,7 @@
 
 ### Added
 
+- DistributionBars 可用 countPosition="axis" 将柱顶数字换成共用刻度。搭配 blocks 的 useDistributionBrush 可单击、拖选或按 Shift 与方向键扩选，并用 Esc 清除范围。原有调用保持不变。
 - EventTimeline 拖动时预览时间与条数，松开后可放大选区并联动表格和逐条导航。DataGrid 用 keepVisible 保留操作列，可在表头全选当前数据行，按 Shift 配合上下键、Home、End 扩选或缩选。DistributionBars 在窄格可用键盘逐档读数。
 - 新增 NotificationCenter，支持分组、未读筛选、展开详情和批量标记。
 - 新增 WorkspaceLibrary，模板支持工具名搜索、分组、收藏和布局缩略图，面板可先预览再加入工作区。

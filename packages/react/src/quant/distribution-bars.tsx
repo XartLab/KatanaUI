@@ -7,7 +7,18 @@
 // < 160 不画汇总行，< 50 只画柱（不写家数与档名）。柱只有一种色调的意思（涨跌平），没有可开关的类别，不用图例；柱顶已写家数，不另加提示框。
 // 窄柱下的家数（#512）：按实测列宽与最宽家数的实测宽分三档（distributionCountLayout）——放得下一行照旧；隔一列放得下就奇偶档错开上下两行
 // （家数那一行 16 → 32px；定高时件整体高 16px、柱满高不减，height='fill' 时从柱区里扣、扣完不到 36px 就不写家数；柱仍从同一条基线起，家数照旧跟柱顶走）；再窄柱顶不写，每列的悬停与读屏名写「档名 家数」，汇总行照旧。
-import { useLayoutEffect, useEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react'
+import {
+  useLayoutEffect,
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+  type RefObject,
+  type HTMLAttributes,
+  type KeyboardEvent,
+} from 'react'
+import { scrubKey } from '../lib/use-scrubber.ts'
 import { fillVar } from '../lib/fill.ts'
 import { cn } from '../lib/cn.ts'
 import { labelSpans, labelsFit, type LabelSpan } from '../lib/room.ts'
@@ -59,6 +70,10 @@ export type DistributionBarsProps = Omit<ChartStatusProps, 'emptyText'> & {
    * 各档，按显示次序（常见 9 或 11 档）；边界与档名由调用方定。
    */
   bins: readonly DistributionBin[]
+  /** 默认在柱顶写数。axis 在左侧共用刻度，悬停及聚焦时读完整数值。 */
+  countPosition?: 'top' | 'axis'
+  /** 接入 @katana-ui/react/blocks 的 useDistributionBrush，可点击、拖选或用 Shift 加方向键扩选。 */
+  brush?: (index: number) => HTMLAttributes<HTMLDivElement>
   /**
    * Screen-reader name of the whole chart (a full sentence).
    * 整张图的读屏名（整句）。
@@ -275,27 +290,22 @@ export function distributionFill(count: number | null, max: number, height: numb
 
 /** 一档的档名：lines 总是上下两行；字符串区间在区间符后断开，一行放得下就一行；其余原样（最多两行，超出再省略）。 */
 function BinLabel({ bin }: { bin: DistributionBin }) {
-  const title = binTitle(bin)
-  if (bin.lines) {
-    return (
-      <span className="k-dist-label" data-slot="distribution-label" data-lines="2" title={title}>
-        <span className="k-dist-part">{bin.lines[0]}</span>
-        <span className="k-dist-part">{bin.lines[1]}</span>
-      </span>
-    )
-  }
-  const parts = splitRangeLabel(bin.label)
-  if (parts) {
-    return (
-      <span className="k-dist-label" data-slot="distribution-label" data-wrap="range" title={title}>
-        <span className="k-dist-part">{parts[0]}</span>
-        <span className="k-dist-part">{parts[1]}</span>
-      </span>
-    )
-  }
+  const parts = bin.lines ?? splitRangeLabel(bin.label)
   return (
-    <span className="k-dist-label" data-slot="distribution-label" title={title}>
-      {bin.label}
+    <span
+      className="k-dist-label"
+      data-slot="distribution-label"
+      data-lines={bin.lines ? '2' : undefined}
+      data-wrap={!bin.lines && parts ? 'range' : undefined}
+      title={binTitle(bin)}
+    >
+      {parts
+        ? parts.map((item, i) => (
+            <span key={i} className="k-dist-part">
+              {item}
+            </span>
+          ))
+        : bin.label}
     </span>
   )
 }
@@ -343,6 +353,8 @@ const STAGGER_FILL_MIN_ROOM = 36
 
 export function DistributionBars({
   bins,
+  countPosition = 'top',
+  brush,
   label,
   totals,
   formatCount = defaultFormat,
@@ -369,6 +381,12 @@ export function DistributionBars({
   const textWidths = useTextWidths(probeRef, distinctTexts.join('\u0000'))
   const widths = countTexts.map((text) => textWidths[text] ?? 0)
   const labelWidth = widths.length === 0 ? 0 : Math.max(...widths)
+  function navigate(e: KeyboardEvent<HTMLDivElement>, index: number) {
+    const next = scrubKey(index, bins.length, e.key, false)
+    if (next == null) return
+    e.preventDefault()
+    plotRef.current?.querySelectorAll<HTMLElement>('[data-slot=distribution-bin]')[next]?.focus()
+  }
   const [focusBin, setFocusBin] = useState(0)
   const [countLayout, setCountLayout] = useState<DistributionCountLayout>('row')
   useIsomorphicLayoutEffect(() => {
@@ -395,7 +413,8 @@ export function DistributionBars({
   // 这是有意的高度变化，只在列宽跨过阈值时发生（换档有滞回，见 nextDistributionCountLayout），家数位数变了不会来回跳。
   // 填满（'fill'）时外框的高由调用方定，只能从柱区里扣；扣完柱满高不到 STAGGER_FILL_MIN_ROOM 就让位成柱顶不写家数（悬停与读屏照旧有「档名 家数」）。
   const layout: DistributionCountLayout =
-    countLayout === 'stagger' && fill && measuredPlot - COUNT_ROWS.stagger < STAGGER_FILL_MIN_ROOM
+    countPosition === 'axis' ||
+    (countLayout === 'stagger' && fill && measuredPlot - COUNT_ROWS.stagger < STAGGER_FILL_MIN_ROOM)
       ? 'title'
       : countLayout
   // minimal 档没有家数那一行，柱占满柱区；title 摆法柱顶不写家数，也不留那一行。
@@ -404,13 +423,13 @@ export function DistributionBars({
   const staggered = layout === 'stagger' && parts.axes
   const plotHeight = fill ? measuredPlot : height + (staggered ? COUNT_ROWS.stagger - COUNT_ROW : 0)
   const max = filled.length === 0 ? 0 : Math.max(...filled.map((bin) => bin.count!))
+  const scale =
+    countPosition === 'axis' && parts.axes && max > 0 ? (plotHeight < 100 ? [4, 2, 0] : [4, 3, 2, 1, 0]) : null
   const sums = distributionTotals(bins)
   const ready = state === null
   const room = Math.max(1, plotHeight - countRow)
   const last = bins.length - 1
-  const fills = bins.map((bin) =>
-    bin.count === null || bin.count <= 0 || max <= 0 ? 0 : Math.max(1, Math.round((bin.count / max) * room)) / room,
-  )
+  const fills = bins.map((bin) => distributionFill(bin.count, max, room + COUNT_ROW))
   const slots = staggered
     ? staggerLifts(
         fills,
@@ -428,10 +447,18 @@ export function DistributionBars({
       data-tier={tier}
       data-fill={fill ? '' : undefined}
       data-count-layout={parts.axes ? layout : undefined}
+      data-scale={scale && ready ? 'axis' : undefined}
       role="group"
       aria-label={label}
       aria-busy={loading || undefined}
     >
+      {scale && ready && (
+        <div className="k-dist-scale" data-slot="distribution-scale" aria-hidden="true">
+          {scale.map((tick) => (
+            <span key={tick}>{formatCount((max * tick) / 4)}</span>
+          ))}
+        </div>
+      )}
       <div
         ref={plotRef}
         className="k-dist-plot"
@@ -449,7 +476,7 @@ export function DistributionBars({
           bins.map((bin, index) => {
             const slot = slots[index]
             // title 摆法：悬停与读屏都写「档名 家数」；另外两种家数就在柱顶，悬停照旧只写档名。
-            const spoken = !showCounts ? binCountTitle(bin, formatCount) : undefined
+            const spoken = !showCounts || brush ? binCountTitle(bin, formatCount) : undefined
             return (
               <div
                 key={bin.key}
@@ -457,23 +484,13 @@ export function DistributionBars({
                 data-slot="distribution-bin"
                 data-key={bin.key}
                 data-tone={bin.tone}
-                title={spoken ? undefined : binTitle(bin)}
+                title={spoken !== undefined ? undefined : binTitle(bin)}
                 role={spoken ? 'group' : undefined}
                 aria-label={spoken}
-                tabIndex={spoken ? (index === Math.min(focusBin, last) ? 0 : -1) : undefined}
-                onFocus={spoken ? () => setFocusBin(index) : undefined}
-                onKeyDown={
-                  spoken
-                    ? (e) => {
-                        const next = (
-                          { Home: 0, End: last, ArrowLeft: index - 1, ArrowRight: index + 1 } as Record<string, number>
-                        )[e.key]
-                        if (next === undefined) return
-                        e.preventDefault()
-                        plotRef.current?.querySelectorAll<HTMLElement>('[data-slot=distribution-bin]')[next]?.focus()
-                      }
-                    : undefined
-                }
+                tabIndex={spoken !== undefined ? (index === Math.min(focusBin, last) ? 0 : -1) : undefined}
+                onFocus={spoken !== undefined ? () => setFocusBin(index) : undefined}
+                onKeyDown={spoken !== undefined ? (e) => navigate(e, index) : undefined}
+                {...brush?.(index)}
                 style={{
                   ...fillVar(fills[index]!),
                   ...(slot ? ({ '--lift': Math.round(slot.lift * 10000) / 10000 } as CSSProperties) : {}),

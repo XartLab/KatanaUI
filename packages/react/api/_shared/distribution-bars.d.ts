@@ -1,5 +1,5 @@
 // 自动生成（scripts/api-report.mjs）：公开接口快照，不手改。接口变了跑 pnpm api 更新，并在 CHANGELOG 写给用户看的说明。
-import { ReactNode } from "react";
+import { HTMLAttributes, ReactNode } from "react";
 import { ChartStatusProps } from "./series-geometry.js";
 import { GaugeTone } from "./gauge-bar.js";
 export type DistributionTone = GaugeTone;
@@ -45,6 +45,10 @@ export type DistributionBarsProps = Omit<ChartStatusProps, 'emptyText'> & {
    * 各档，按显示次序（常见 9 或 11 档）；边界与档名由调用方定。
    */
   bins: readonly DistributionBin[];
+  /** 默认在柱顶写数。axis 在左侧共用刻度，悬停及聚焦时读完整数值。 */
+  countPosition?: 'top' | 'axis';
+  /** 接入 @katana-ui/react/blocks 的 useDistributionBrush，可点击、拖选或用 Shift 加方向键扩选。 */
+  brush?: (index: number) => HTMLAttributes<HTMLDivElement>;
   /**
    * Screen-reader name of the whole chart (a full sentence).
    * 整张图的读屏名（整句）。
@@ -77,4 +81,4 @@ export type DistributionBarsProps = Omit<ChartStatusProps, 'emptyText'> & {
 export declare function distributionTotals(bins: readonly DistributionBin[]): Record<'up' | 'muted' | 'down', number>;
 /** 柱高（px）：家数占最大档的比例乘以柱区高度（扣掉柱顶那一行）；有家数的至少 1px，没有的 0。纯函数。 */
 export declare function distributionBarHeight(count: number | null, max: number, height: number): number;
-export declare function DistributionBars({ bins, label, totals, formatCount, empty, height, loading, loadingText, error, emptyDescription, className }: DistributionBarsProps): import("react").JSX.Element;
+export declare function DistributionBars({ bins, countPosition, brush, label, totals, formatCount, empty, height, loading, loadingText, error, emptyDescription, className }: DistributionBarsProps): import("react").JSX.Element;

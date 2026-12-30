@@ -20411,6 +20411,19 @@
           "description": "The bins in display order (9 or 11 are typical); edges and names are the caller's."
         },
         {
+          "name": "countPosition",
+          "type": "'top' | 'axis'",
+          "required": false,
+          "default": "'top'",
+          "description": "默认在柱顶写数。axis 在左侧共用刻度，悬停及聚焦时读完整数值。"
+        },
+        {
+          "name": "brush",
+          "type": "(index: number) => HTMLAttributes<HTMLDivElement>",
+          "required": false,
+          "description": "接入"
+        },
+        {
           "name": "label",
           "type": "string",
           "required": true,
@@ -20484,6 +20497,18 @@
           "type": "readonly DistributionBin[]",
           "required": true,
           "description": "The bins in display order (9 or 11 are typical); edges and names are the caller's."
+        },
+        {
+          "name": "countPosition",
+          "type": "'top' | 'axis'",
+          "required": false,
+          "description": "默认在柱顶写数。axis 在左侧共用刻度，悬停及聚焦时读完整数值。"
+        },
+        {
+          "name": "brush",
+          "type": "(index: number) => HTMLAttributes<HTMLDivElement>",
+          "required": false,
+          "description": "接入"
         },
         {
           "name": "label",
@@ -92300,6 +92325,11 @@
           "description": ""
         }
       ]
+    },
+    "useDistributionBrush": {
+      "kind": "function",
+      "source": "src/blocks/use-distribution-brush.ts",
+      "props": []
     },
     "useDotSequence": {
       "kind": "function",
