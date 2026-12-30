@@ -42748,6 +42748,107 @@ button.k-rb-status:focus-visible {
   min-width: 5ch;
 }
 
+.k-sunburst {
+  align-items: center;
+  gap: var(--space-4);
+  min-width: 0;
+  color: var(--k-content-primary-foreground);
+  font: var(--text-data) var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  flex-wrap: wrap;
+  display: flex;
+}
+
+.k-sunburst-plot {
+  flex: 11rem;
+  min-width: 0;
+  max-width: 16rem;
+  margin: auto;
+  position: relative;
+}
+
+.k-sunburst svg {
+  width: 100%;
+  display: block;
+}
+
+.k-sunburst path {
+  stroke: var(--k-container-secondary-background);
+  stroke-width: 1px;
+  cursor: pointer;
+}
+
+.k-sunburst button {
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  padding: var(--space-1);
+  overflow-wrap: anywhere;
+  background: none;
+  border: none;
+}
+
+.k-sunburst button:disabled {
+  cursor: default;
+}
+
+.k-sunburst-plot button {
+  align-content: center;
+  display: grid;
+  position: absolute;
+  inset: 31%;
+  overflow: hidden;
+}
+
+.k-sunburst-plot :is(span, b) {
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.k-sunburst-info {
+  gap: var(--space-2);
+  flex: 2 15rem;
+  min-width: 0;
+  display: grid;
+}
+
+.k-sunburst output {
+  color: var(--k-content-secondary-foreground);
+  overflow-wrap: anywhere;
+}
+
+.k-sunburst-list {
+  max-height: 12rem;
+  display: grid;
+  overflow: auto;
+}
+
+.k-sunburst-list button {
+  gap: var(--space-2);
+  text-align: start;
+  padding: var(--space-2);
+  border-radius: var(--radius-sm);
+  align-items: center;
+  display: flex;
+}
+
+.k-sunburst-list b {
+  margin-inline-start: auto;
+}
+
+.k-sunburst-list i {
+  width: var(--space-2);
+  height: var(--space-2);
+  border-radius: var(--radius-sm);
+  flex: none;
+}
+
+.k-sunburst button:is(:hover, :focus-visible, [aria-pressed="true"]):enabled {
+  background: var(--k-container-secondary-background);
+  text-decoration: underline;
+}
+
 .k-wlib {
   gap: var(--space-3);
   color: var(--k-content-primary-foreground);

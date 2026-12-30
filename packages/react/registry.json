@@ -959,6 +959,11 @@
           "target": "~/src/katana/ui/theme/sui-motion.css"
         },
         {
+          "path": "src/theme/sunburst.css",
+          "type": "registry:file",
+          "target": "~/src/katana/ui/theme/sunburst.css"
+        },
+        {
           "path": "src/theme/symbol-galaxy.css",
           "type": "registry:file",
           "target": "~/src/katana/ui/theme/symbol-galaxy.css"
@@ -11869,6 +11874,19 @@
           "path": "src/blocks/workspace-library/workspace-library.tsx",
           "type": "registry:component",
           "target": "~/src/katana/ui/blocks/workspace-library/workspace-library.tsx"
+        }
+      ]
+    },
+    {
+      "name": "sunburst",
+      "type": "registry:component",
+      "title": "Sunburst",
+      "description": "参考 UIArc Sunburst，按非负金额逐层分解，点扇区或图例同步筛选，点圆心返回。",
+      "files": [
+        {
+          "path": "src/blocks/sunburst/sunburst.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/blocks/sunburst/sunburst.tsx"
         }
       ]
     },

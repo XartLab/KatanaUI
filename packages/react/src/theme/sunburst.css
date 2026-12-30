@@ -1,0 +1,87 @@
+/* SPDX-License-Identifier: MIT */
+.k-sunburst {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+  min-width: 0;
+  color: var(--k-content-primary-foreground);
+  font: var(--text-data) var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+.k-sunburst-plot {
+  position: relative;
+  flex: 1 1 11rem;
+  max-width: 16rem;
+  margin: auto;
+  min-width: 0;
+}
+.k-sunburst svg {
+  display: block;
+  width: 100%;
+}
+.k-sunburst path {
+  stroke: var(--k-container-secondary-background);
+  stroke-width: 1;
+  cursor: pointer;
+}
+.k-sunburst button {
+  color: inherit;
+  font: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: var(--space-1);
+  overflow-wrap: anywhere;
+}
+.k-sunburst button:disabled {
+  cursor: default;
+}
+.k-sunburst-plot button {
+  position: absolute;
+  inset: 31%;
+  display: grid;
+  align-content: center;
+  overflow: hidden;
+}
+.k-sunburst-plot :is(span, b) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.k-sunburst-info {
+  flex: 2 1 15rem;
+  min-width: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+.k-sunburst output {
+  color: var(--k-content-secondary-foreground);
+  overflow-wrap: anywhere;
+}
+.k-sunburst-list {
+  display: grid;
+  max-height: 12rem;
+  overflow: auto;
+}
+.k-sunburst-list button {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  text-align: start;
+  padding: var(--space-2);
+  border-radius: var(--radius-sm);
+}
+.k-sunburst-list b {
+  margin-inline-start: auto;
+}
+.k-sunburst-list i {
+  flex: none;
+  width: var(--space-2);
+  height: var(--space-2);
+  border-radius: var(--radius-sm);
+}
+.k-sunburst button:is(:hover, :focus-visible, [aria-pressed='true']):enabled {
+  background: var(--k-container-secondary-background);
+  text-decoration: underline;
+}

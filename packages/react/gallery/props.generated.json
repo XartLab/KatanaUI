@@ -31502,6 +31502,12 @@
           "description": "列优先级（#122）：standard 与 hero 分量下容器放不下全部可见列时，数大的先收起，表头右端出「+N 列」胶囊，点了切成横向滚动、显示全部。"
         },
         {
+          "name": "keepVisible",
+          "type": "boolean",
+          "required": false,
+          "description": "Keep this visible column when space runs out, without pinning it to the left."
+        },
+        {
           "name": "rowHeader",
           "type": "boolean",
           "required": false,
@@ -72732,6 +72738,133 @@
       "kind": "type",
       "source": "src/blocks/data-grid/grid-summary-row.tsx",
       "props": []
+    },
+    "Sunburst": {
+      "kind": "component",
+      "source": "src/blocks/sunburst/sunburst.tsx",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "empty",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "nodes",
+          "type": "readonly SunburstNode[]",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "selected",
+          "type": "string | null",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "onSelect",
+          "type": "(id: string | null) => void",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "format",
+          "type": "(value: number) => string",
+          "required": false,
+          "default": "String",
+          "description": ""
+        }
+      ]
+    },
+    "SunburstNode": {
+      "kind": "type",
+      "source": "src/blocks/sunburst/sunburst.tsx",
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "description": "Unique across the tree."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "value",
+          "type": "number",
+          "required": false,
+          "description": "Non-negative leaf weight."
+        },
+        {
+          "name": "children",
+          "type": "readonly SunburstNode[]",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "detail",
+          "type": "string",
+          "required": false,
+          "description": "Secondary reading, e.g."
+        },
+        {
+          "name": "color",
+          "type": "string",
+          "required": false,
+          "description": ""
+        }
+      ]
+    },
+    "SunburstProps": {
+      "kind": "type",
+      "source": "src/blocks/sunburst/sunburst.tsx",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "empty",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "nodes",
+          "type": "readonly SunburstNode[]",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "selected",
+          "type": "string | null",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "onSelect",
+          "type": "(id: string | null) => void",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "format",
+          "type": "(value: number) => string",
+          "required": false,
+          "description": ""
+        }
+      ]
     },
     "SurfaceGoal": {
       "kind": "type",

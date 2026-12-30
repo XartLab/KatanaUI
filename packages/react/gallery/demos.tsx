@@ -423,6 +423,7 @@ import { NotificationCenterUsage } from './usage/NotificationCenterUsage.tsx'
 import { WorkspaceLibraryUsage } from './usage/WorkspaceLibraryUsage.tsx'
 import { PeriodPickerUsage } from './usage/PeriodPickerUsage.tsx'
 import { OptionsSurfaceUsage } from './usage/OptionsSurfaceUsage.tsx'
+import { SunburstUsage } from './usage/SunburstUsage.tsx'
 import { StreamgraphUsage } from './usage/StreamgraphUsage.tsx'
 export const DEMOS: Readonly<Record<string, ComponentType>> = {
   button: ButtonDemo,
@@ -530,6 +531,7 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
   'funding-rate': FundingRateDemo,
   'derivatives-board': DerivativesBoardDemo,
   'options-surface': OptionsSurfaceUsage,
+  sunburst: SunburstUsage,
   streamgraph: StreamgraphUsage,
   'options-chain': OptionsChainDemo,
   'order-book': OrderBookDemo,

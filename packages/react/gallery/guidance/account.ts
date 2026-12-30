@@ -84,6 +84,12 @@ const account: GuidanceMap = {
     avoid: ['不要把预览当作下单。缺值显示破折号，不触发选中。'],
     a11y: ['方向键走格，Shift + 左右键扩选，回车或空格确认。'],
   },
+  sunburst: {
+    aliases: ['旭日图', 'Sunburst'],
+    use: ['参考 UIArc Sunburst，按非负金额逐层分解，点扇区或图例同步筛选，点圆心返回。'],
+    avoid: ['扇区只表示非负份额，正负偏差用标注。'],
+    a11y: ['用 Tab 定位图例，回车下钻，Esc 返回上层。'],
+  },
   streamgraph: {
     aliases: ['流图', 'Streamgraph'],
     use: ['参考 UIArc Streamgraph，居中堆叠各系列。切换图例时保留时间轴，按可见系列重新计算高度。'],

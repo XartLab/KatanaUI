@@ -796,3 +796,4 @@ export {
   type NotificationItem,
   type NotificationCenterProps,
 } from './notification-center/notification-center.tsx'
+export { Sunburst, type SunburstNode, type SunburstProps } from './sunburst/sunburst.tsx'

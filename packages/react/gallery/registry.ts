@@ -14007,6 +14007,24 @@ export const PAGES: readonly DocPage[] = [
     keys: [['键盘', '方向键走格，Shift + 左右键扩选，回车或空格确认。']],
   },
   {
+    id: 'sunburst',
+    group: 'blocks',
+    cardHeight: 520,
+    title: 'Sunburst 旭日图',
+    summary: '参考 UIArc Sunburst，按非负金额逐层分解，点扇区或图例同步筛选，点圆心返回。',
+    exports: ['Sunburst'],
+    propParts: [
+      {
+        part: 'Sunburst',
+        note: '参考 UIArc Sunburst，按非负金额逐层分解，点扇区或图例同步筛选，点圆心返回。',
+      },
+    ],
+    states: ['用 Tab 定位图例，回车下钻，Esc 返回上层。', '空数据展示调用方提供的空态。'],
+    donts: ['扇区只表示非负份额，正负偏差用标注。'],
+    composition: 'Sunburst\n  旭日图与联动读数',
+    keys: [['键盘', '用 Tab 定位图例，回车下钻，Esc 返回上层。']],
+  },
+  {
     id: 'streamgraph',
     group: 'quant',
     cardHeight: 520,

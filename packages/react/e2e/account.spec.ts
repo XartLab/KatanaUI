@@ -207,3 +207,16 @@ test('通知中心：展开不改已读，筛选后单条和批量标记', async
   await expect(area.getByText('已读完所有通知')).toBeVisible()
   await expect(area.getByText('全部标为已读')).toBeDisabled()
 })
+
+test('旭日图：选交易所，下钻到品种，按 Esc 回到上层', async ({ page }) => {
+  const area = await open(page, 'sunburst')
+  await area.getByRole('button', { name: /OKX 54,000/ }).click()
+  const btc = area.getByRole('button', { name: /BTC 36,500/ })
+  await btc.focus()
+  await btc.press('Enter')
+  await expect(btc).toHaveAttribute('aria-pressed', 'true')
+  await btc.press('Escape')
+  await expect(btc).toHaveAttribute('aria-pressed', 'false')
+  await btc.press('Escape')
+  await expect(area.getByRole('button', { name: /Bybit 11,000/ })).toBeVisible()
+})

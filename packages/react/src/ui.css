@@ -230,5 +230,6 @@
 @import './theme/proximity-highlight.css';
 @import './theme/omnibox.css';
 @import './theme/options-surface.css';
+@import './theme/sunburst.css';
 
 @import './theme/workspace-library.css';
