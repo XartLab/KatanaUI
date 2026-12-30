@@ -167,6 +167,7 @@ This package is licensed under the MIT License (see LICENSE).
    `src/lib/ground-camera.ts`（`camera.cjs` 的针孔相机投影与视线，`parts/terrain.cjs` 的可见地面范围，`parts/grid.cjs` 的方格线位置）、
    `src/lib/segment-glyphs.ts`（`segments.cjs` 的七段字形表与段的几何；十四段表是我们加的）；线宽、格距、密度、没亮段透明度等数取自 `templates/texture.ef-contour-field`、
    `texture.ef-chart-ground`、`type.ef-segment-counter`、`type.ef-geometric-title` 的 spec.md 与 manifest.json。
+   选择器代价检查 `scripts/selector-cost.cjs` 是它的 `skill/tools/design-lint/selector-cost.cjs`，原样复制（XartLab/design-pipeline#571，MIT）。
    The lettering engine and the contour, camera, grid and seven-segment maths are TypeScript ports of design-pipeline's template bank (MIT, same organisation), checked output-for-output against the originals.
 20. tick-stock-panel（TSP，https://github.com/shy3130/tick-stock-panel ，MIT，Copyright (c) 2026 tick-stock-panel contributors；2026-12-13 读提交 f7d48054 的 `frontend/src/custom/auction-scan/AuctionScanCard.tsx`，#434）
    只取功能：竞价扫描的结果表按行列出（竞价价、昨收、高开幅度、竞价量比），点行看这一只。我们的竞价表照这个功能用 DataGrid 的 auctionStep 列加 onOpen + renderSubRow 展开 AuctionStep 大图，

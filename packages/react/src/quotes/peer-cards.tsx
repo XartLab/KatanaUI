@@ -99,8 +99,18 @@ export function PeerCards({
     observer.observe(el)
     return () => observer.disconnect()
   }, [measure, items.length])
-  const page = (dir: -1 | 1) =>
-    rail.current?.scrollBy({ left: dir * rail.current.clientWidth * 0.8, behavior: 'smooth' })
+  // 正在滚去的位置：连着点时从它接着算；从滚到一半的地方算，连点几下也走不远、到不了头。
+  const goal = useRef<number | null>(null)
+  const settle = () => {
+    goal.current = null
+  }
+  const page = (dir: -1 | 1) => {
+    const el = rail.current
+    if (!el) return
+    const to = (goal.current ?? el.scrollLeft) + dir * el.clientWidth * 0.8
+    goal.current = Math.min(Math.max(to, 0), el.scrollWidth - el.clientWidth)
+    el.scrollTo({ left: goal.current, behavior: 'smooth' })
+  }
 
   return (
     <div className={cn('k-peers', className)} data-slot="peer-cards">
@@ -129,7 +139,16 @@ export function PeerCards({
           ›
         </button>
       </div>
-      <div ref={rail} className="k-peers-rail" role="list" aria-label={labels.list} onScroll={measure}>
+      <div
+        ref={rail}
+        className="k-peers-rail"
+        role="list"
+        aria-label={labels.list}
+        onScroll={measure}
+        onScrollEnd={settle}
+        onWheel={settle}
+        onPointerDown={settle}
+      >
         {cards.map((item) => (
           <div key={item.id} className="k-peers-card" role="listitem" data-slot="peer-card" data-key={item.id}>
             <button type="button" className="k-peers-main k-press" onClick={() => onSelect?.(item)}>
