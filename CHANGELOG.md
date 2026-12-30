@@ -83,6 +83,16 @@
 - **边缘投影图 `MarginalPlot`（#460 M2，从根出口 `@katana-ui/react` 出）。** 一张二维格（`data.z` 行主序，可带 `x`、`y` 刻度，NaN 是缺值）加顶部、左侧两条沿轴聚合的投影，十字准线三块联动，选中的那一列、那一行在投影上高亮并写值；`view` 选格子或等高线（件里一键切换，准线不丢），`reduce` 选 sum / mean / max，`size` 三档，`levels` 给等高线条数或具体值，`status` 走图表的加载 / 空 / 出错。方向键移准线、Shift 大步、Enter 钉住、Esc 取消，读屏播报坐标、格值与两条投影值。格多于主图像素时按 bin 聚合，画在画布上，500 × 500 也不为每格建节点。文字与格式化都在 `labels` 里。
 - **图纸原语（#460）：`SheetFrame`、`Dimension`、`Leader` / `Leaders`、`ScaleBar`、`HatchFill`，从根出口出。** `SheetFrame` 是页面级外框：四角对位标记、正文槽、底边标题栏（标题、副标题，图号 / 页码 / 文件号这类字段由你传名字与值，`sheetNumber(2, 3)` 写「02 / 03」），`variant` 三种、`size` 三档。后四件画在你自己的 `<svg>` 坐标系里（图表或图纸都行）：`Dimension` 尺寸线，读数量宽后把线截断、放不下时挪到线外；`Leaders` 一组引线，标签按纯函数 `layoutLeaders(items, bounds)` 排开，互不重叠、不出界，放不下的不画；`ScaleBar` 按「每单位像素」画分段比例尺；`HatchFill` 把任意形状填成剖面线（节奏同 `--hatch`）。读数一律等宽 tabular，缺值画「—」，包里不带文案。
 - **`DataGrid` 作废行。** 新加 `isVoided(row)`：为真的行整行降灰、字划线，行上带 `data-voided`，读屏在行首读 `labels.voided`（宿主传「已作废」，默认 Voided）。只改样子，照样能选、能点、能排序；不传时不变。
+- **`MoveFeed` 能当看板的监控格用（#468，从 KATANAview 的「监控通知」格搬回）。** 都是可选项，不传时只有样子变（见 Changed）：
+  - `merge`：同一品种同一类型合成一行，名称后写 ×N，行上是最近一次的数值与时刻，悬停写「几点起，最近一次几点，共 N 次」（`labels.merged`）。
+  - `timeFormat="relative"`：时间写「刚刚 / N 分钟前 / N 小时前」（`labels.ago`，条目要给 `at` 毫秒），悬停看钟点；`now` 不给时件自己每 15 秒读一次钟。
+  - `MoveItem.unread`：未读点（读屏名 `labels.unread`）与加粗的名称；`onSelect(item, row)` 多给整行，`row.ids` 是合进来的全部 id，拿去标已读。
+  - `height="fill"`：撑满定高的格子。按宽度自动分档：不到 420px 收起价格，不到 300px 折成两行、收起代码、筛选折行。
+  - 主值与附值分开：`MoveItem.price` 是附值（不上色，可用 `labels.extra` 加「成交」这类字），`detail` 让主值写字（告警的条件，不上涨跌色，方向色只给涨跌幅）。
+  - 新的随包类型 `resealed`（回封）、`sectorSurge`（板块异动）、`priceAlert`（价格告警，info 色，不染涨跌）；纯函数 `mergeMoves`、`ageOf`、`moveMain`、`movePrice`、`moveMoment`、`moveSubject`。
+- **`Tag` 加涨跌语气与最大宽度。** `tone="up" | "down"` 读涨跌色、跟最近的 `data-updown` 换红涨绿跌或绿涨红跌；`tone="info"` 给告警这类不是方向的标记；`maxWidth` 超出截断加省略号，纯文本的全名进 `title`。导出类型 `TagTone`。
+- **Breaking**　`MoveTone` 多了 `'alert'`：对它做穷举映射的代码要补一项。
+- **`MoveFeedLabels.row` 不再用（@deprecated，下个版本删）。** 行的读屏名改成取行上看得见的字、次序跟看到的一样（WCAG 2.5.3）；传了也不报错。
 
 - **A 股选股。** `MiniKline` 与 `MiniKCardGrid` 共用 MA5/10/20、成交量柱和命中日标记。`FormulaPanel` 支持按组和名称搜索，`FormulaConditions` 可单独展示实际值、比较符、阈值和通过、失败、缺数三种结果。
 - **A 股复盘。** `LimitUpSealChart` 逐股展示折叠午休的封板时段。`ThemeCard` 可传首板与炸板家数，悬停或聚焦成员可读详情。`TurnoverForecast` 可传 `series` 拖动回看预测与昨日基准，省略时沿用原外推算法。
@@ -110,6 +120,7 @@
 
 - **封板行、题材成员行、公式趋势线读屏能读了。** `LimitUpSealChart` 的行是列表项，读屏名「简称 · 状态」；`ThemeCard` 不可点的成员行读屏名「简称 · 时间」；`FormulaPanel` 的命中数趋势线只念区间，不再逐个念三十个历史值。调用方不用改。
 - **封板时间轴与题材成员只占一个 Tab 站。** `LimitUpSealChart` 的行、`ThemeCard` 不可点的成员行改成方向键走行（↑ ↓、Home / End），Tab 直接离开；以前每一行一个 Tab 站，八十只涨停就要按八十次。调用方不用改。
+- **`MoveFeed` 的行换了排法。** 原来是「时间 · 名称 · 类型胶囊 · 数值」，现在是「类型徽记（`Tag`）· 名称 · 主值 · 附值 · 时间」，五列在所有行上对齐；类型胶囊换成 `Tag`（量是 neutral、板是 warn），新行进来只闪一下底色，不再淡入下滑。`MoveFeed` 的宽度跟父级，别放进收缩到内容的 inline-flex。不用改调用。
 - **`MarketPulse` 的表盘画三段。** 原来只画上涨一段，现在上涨、平盘、下跌铺满半圆（就是 `BreadthDial`），中间照旧写上涨占比；读屏名多了三个家数（`PulseLabels` 新加可选的 `breadthAria`，不给用 `shareAria`）。不用改调用。
 - **`DataGrid` 的 `auctionStep` 列与 `AuctionStepSpark` 按像素采样逐笔数据。** 两百个点的竞价在 64px 里不再挤成一团：每个像素留首、最低、最高、末四个点，起点、终点与极值都在。不用改调用。
 - **`LimitUpTimeline` 一站先摆 8 张小卡（#501）。** 同一分钟封板的票超过 8 只时，余下的收进站底「+n 只」按钮（`aria-expanded`），点开看全部、再点「收起」；汇总与时段图例照数全部的票。一万只的时间线不再一次画上万张卡（渲染加排版约 1150ms → 约 400ms）。`TimelineLabels` 加可选的 `moreCards`、`lessCards`（不给写「+n」「−」，简体中文默认「+n 只」「收起」）。不用改调用。
@@ -124,6 +135,7 @@
 - **A 股件的最坏情况（break-ui）。** 写出来是 0 的数不再带负号、不再着跌色：`formatCnAmount` 舍入成 0 的写「0」（定了 `digits` 的照位数写），`amountTone`、`AuctionStep`、`AuctionStepSpark`、`MiniKCardGrid` 的涨跌方向按两位小数舍入后定，`ThresholdGap` 的偏离值先舍入再定号；浮点累加出的 −2.78e-17、带复权尾数的昨收算出的 −0.003% 都写 0。`AuctionBarCell` 量比写「1.00」就加亮。`ThresholdGap` 还差不到 0.01 个百分点写「差 <0.01%」、没触发的偏离值不进位到阈值、正好落在阈值上写「已达阈值」（新的可选文案 `labels.reached`），阈值不是正数时条是空轨、不画红线。`AuctionStep` 昨收不是正数当没给；只有一个点（含 09:25）的台阶、`IntradaySeries` 孤立的一分钟都画成 5px 圆点；`IntradaySeries` 没给 `format` 时不写浮点尾巴（0.1 + 0.2 写 0.3）。窄格里：`AuctionStep` 读数两组各自不断行、「09:20 起不可撤单」挪到图上方并截断，`ThresholdGap` 的名字与口径、`IntradaySeries` 的图例长名截成一行（悬停看全名）。不用改调用。
 - **`RangeScrubber` 与 `TradingDatePicker` 的最坏情况（break-ui，#499）。** `RangeScrubber`：「现在」早于 09:30 不再当成全天，读数写「未开盘」、快捷钮不可点；停牌整段缺点时缺口前那根柱不再一直拉到复牌（每根最多画一个常规间隔，最后一根不画过「现在」，`scrubBars` 多一个可选参数 `until`）；背景柱给了却没有能画的值时写「暂无数据」（新的可选文案 `labels.empty`、`labels.beforeOpen`）；只有一根柱也看得见；240px 窄栏里快捷钮不越出件。`TradingDatePicker`：选中的日子在 `min` / `max` 之外时划掉显示，前后按钮能跳回范围里（原先往回的按钮是灰的）；范围里没有交易日或 `min` 晚于 `max` 时日期按钮禁用并写「无可选交易日」（新的可选文案 `labels.empty`）；窄栏里日期与占位字不再折成两行。不用改调用。
 - **`Button` 进行中的转圈不再贴字。** `pending` 出转圈时左右内边距此消彼长，宽度不变，转圈与第一个字至少隔 3px（以前 `size="sm"` 贴字，`data-density="high"` 下 md 压字 3px）。不用改调用。
+- **Paper、Dim 主题的 info 状态色过 4.5:1。** `--k-status-info-*` 改读新的 `status-info`（Paper `#16509f`、Dim `#8bbaf0`，其余同 `signal-blue`）；提示类 Tag、状态灯的蓝在这两套主题上深 / 浅一档。新的 `--pnl-up-text` / `--pnl-down-text` 是涨跌色的小字版（就是各主题的 `status-ok` / `status-danger`，跟 `data-updown` 互换），`Tag` 的 up / down 用它。不用改调用。
 - `SeatTable` 修正同名机构的席位数与分类净额。跨榜复制同一条记录时请给两份记录传相同的 `Seat.id`，省略时只合并同一对象。
 - `DataGrid` 从卡片切回表格后会随容器宽度收放列，卡片排序菜单也遵守 `sortRemovable={false}`。
 

@@ -24,6 +24,8 @@ const INTERNAL = {
   'aria-number':
     'aria-valuenow / min / max 写十进制（#506）：浮点残差写 0、大数展开、最多 10 位小数与 15 位有效数字，NaN 与 ±Infinity 不写属性；滑条、数字框、刷选条、量表等件共用，源码扫描测试守着只经它输出。',
   room: '占位模型（kubai 028，#319）：一个位置要放得下它会切到的每种状态，宽高取各状态的最大值（reserve）；页签选中加粗不变宽、滚动区留滚动条位置都按它算，配 fast-check 性质测试。',
+  'use-overflow-edges':
+    '横向滚动条哪一侧还有被截的内容（#468，搬自 KATANAview #2849）：滚动、容器或内容变宽窄时重算，给被截的那一侧加渐隐；判定是纯函数 overflowEdges，一像素余量。',
   'stable-weight':
     '选中变粗不变宽（kubai 028）：文字外包一层，伪元素复写一份不可见的粗体字撑宽，页签切换时不推开旁边的项；读屏与 textContent 不变。',
   'dots-wiring':

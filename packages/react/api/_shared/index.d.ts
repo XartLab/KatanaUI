@@ -1561,16 +1561,27 @@ export declare const NOW_TICK_MS = 1000;
 export declare function useNow(intervalMs?: number, clock?: () => number): number;
 /** Size of a tag: sm is the micro superscript size, md the caption size. */
 export type TagSize = 'sm' | 'md';
+/**
+ * Tone of a tag: a status (neutral, ok, warn, danger, info) or a price direction (up, down). Direction tones follow `data-updown`.
+ * 状态语气或涨跌语气；涨跌跟着 data-updown 换色。告警、提示这类不是方向的标记用状态语气，不用 up / down。
+ */
+export type TagTone = Severity | 'info' | 'up' | 'down';
 export type TagProps = ComponentProps<'span'> & {
-  /** Tone of the text, and of the fill or the edge: neutral (default), ok, warn or danger. */
-  tone?: Severity;
+  /** Tone of the text, and of the fill or the edge: neutral (default), ok, warn, danger, info, or the direction tones up and down. */
+  tone?: TagTone;
   /** sm is micro text with line height 1 (marks after a symbol name); md is caption text (inline marks). Defaults to md. */
   size?: TagSize;
   /** Draw a 1px edge in the text color on a transparent fill instead of a tinted fill. */
   outlined?: boolean;
+  /**
+   * Widest the tag may get (px number or any CSS length, e.g. `'7em'`); longer text is cut with an ellipsis and, when the
+   * children are plain text, the full text goes into `title` (unless you give one).
+   * 最大宽度；超出截断，字是纯文本时全名进 title（自己给了 title 用自己的）。
+   */
+  maxWidth?: number | string;
 };
 /** A small inline label: the text says what it is; color only repeats the tone. */
-export declare function Tag({ tone, size, outlined, className, ...props }: TagProps): import("react").JSX.Element;
+export declare function Tag({ tone, size, outlined, maxWidth, className, style, title, children, ...props }: TagProps): import("react").JSX.Element;
 /** Size of a pill: md is 24px tall (default), sm 20px. */
 export type PillSize = 'sm' | 'md';
 export type PillProps = Omit<ComponentProps<'button'>, 'children'> & {
