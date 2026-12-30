@@ -77,7 +77,7 @@ describe('StatusDot', () => {
       dot: [whole, 'none', 'none', '50%', true],
       bar: ['64% 20%, 0 0, 100% 100%', 'none', 'none', '50%', true],
       moon: ['0 20%, 78% 78%, 100% 100%', 'none', 'none', '50%', true],
-      diamond: [whole, '45deg', '0.8', '1.5px', true],
+      diamond: [whole, '45deg', '0.8', '1.33333px', true],
       ring: [whole, 'none', 'none', '50%', false],
     })
   })

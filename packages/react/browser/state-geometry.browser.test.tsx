@@ -342,10 +342,11 @@ describe('列表补位：一条收起，剩下的平滑补上', () => {
     const start = rect(second).top
     c.set('closing')
     setTimeout(() => c.set('gone'), TOAST_EXIT_MS)
-    const tops = [start, ...(await sample(() => rect(second).top, TOAST_EXIT_MS + 300))]
+    const times = [performance.now()]
+    const tops = [start, ...(await sample(() => rect(second).top, TOAST_EXIT_MS + 300, times))]
     const end = tops.at(-1)!
     expect(start - end, '第二条补到第一条的位置').toBeGreaterThan(30)
-    expect(maxStep(tops), '没有单帧跳变').toBeLessThanOrEqual(12)
+    expect(maxStepPerFrame(tops, times), '没有单帧跳变').toBeLessThanOrEqual(12)
   })
 })
 
