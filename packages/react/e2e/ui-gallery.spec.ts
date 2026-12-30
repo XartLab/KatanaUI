@@ -3116,7 +3116,16 @@ for (const theme of THEMES) {
       const sizes = await cells.evaluateAll((nodes) =>
         nodes.map((n) => {
           const r = n.getBoundingClientRect()
-          return { w: r.width, h: r.height, text: n.querySelector('.k-mheat-code')?.textContent ?? '' }
+          const code = n.querySelector<HTMLElement>('.k-mheat-code')
+          const bounds = code?.getBoundingClientRect()
+          return {
+            w: r.width,
+            h: r.height,
+            text: code?.textContent ?? '',
+            fits:
+              !code ||
+              (code.scrollWidth <= code.clientWidth && bounds!.left >= r.left - 0.5 && bounds!.right <= r.right + 0.5),
+          }
         }),
       )
       const small = sizes.filter((c) => c.w < 40 || c.h < 24)
@@ -3126,7 +3135,8 @@ for (const theme of THEMES) {
       expect(small.every((c) => c.text === '')).toBe(true)
       expect(large.every((c) => c.text !== '')).toBe(true)
       // 写出来的代码不被截断：有字的格子都放得下它。
-      expect(sizes.filter((c) => c.text !== '').every((c) => c.w >= c.text.length * 7 + 8)).toBe(true)
+      // 用实际字体排版后的边界检查整段代码，等宽估计识别不出宽字形的截断。
+      expect(sizes.filter((c) => c.text !== '' && !c.fits)).toEqual([])
       // 悬停出卡片：代码、价格、两个着色指标、大小指标。
       await big.hover()
       const card = map.locator('[data-slot="heatmap-card"]')
@@ -5504,6 +5514,7 @@ for (const theme of THEMES) {
     await more.click()
     await expect(page.locator('.k-status-pop').getByText('QUIET')).toBeVisible()
     await page.keyboard.press('Escape')
+    await expect(page.locator('.k-status-pop')).toHaveCount(0)
     // 条里放得下的项都没溢出条
     const box = (await bar.boundingBox())!
     for (const shown of await bar.locator('.k-status-item:not(.k-status-ruler *)').all()) {
@@ -7665,7 +7676,13 @@ test('复制用法：剪贴板里是那个例子文件的源码（引包名）�
   await expect(page.getByRole('tooltip').or(page.locator('[data-slot="tooltip-content"]')).first()).toHaveText('已复制')
   const text = await page.evaluate(() => navigator.clipboard.readText())
   const file = readFileSync('gallery/usage/ButtonUsage.tsx', 'utf8')
-  expect(text).toBe(file.replace(/'\.\.\/\.\.\/src\/index'/, "'@katana-ui/react'").trimEnd())
+  // Windows 剪贴板会将 LF 转成 CRLF，仍逐字核对示例源码。
+  expect(text.replaceAll('\r\n', '\n')).toBe(
+    file
+      .replaceAll('\r\n', '\n')
+      .replace(/'\.\.\/\.\.\/src\/index'/, "'@katana-ui/react'")
+      .trimEnd(),
+  )
   expect(text).toContain("import { Button } from '@katana-ui/react'")
   expect(text).not.toMatch(/\.\.\/\.\.\/src/)
   await expect(copy).not.toHaveAttribute('data-copied', '', { timeout: 6000 })

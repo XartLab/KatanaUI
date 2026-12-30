@@ -140,8 +140,6 @@ export type DataGridProps<Row extends object> = {
    * 从详情返回时把键盘所在的行放回它（WCAG 2.4.3）；只在挂上来那一刻管用。
    */
   restoreRow?: string | null
-  /** Bring the linked row into view without changing the keyboard cursor, selection or focus. */
-  revealRow?: string | null
   /**
    * Row state predicates: `isOpened` marks the row currently open (an accent stripe on its left);
    * `isVoided` marks a voided row (suspended, delisted, cancelled): the whole row is struck through and
@@ -149,7 +147,12 @@ export type DataGridProps<Row extends object> = {
    * voided rows still select, open and sort.
    * 行状态：isOpened 是正开着的那一行（左边一道强调色）；isVoided 是作废的行（停牌、退市、已撤销：整行划掉降灰、打 data-voided、读屏在行首读 labels.voided，只改样子，照样能选、能点、能排序）。
    */
-  rowState?: { isOpened?: (row: Row) => boolean; isVoided?: (row: Row) => boolean }
+  rowState?: {
+    isOpened?: (row: Row) => boolean
+    isVoided?: (row: Row) => boolean
+    /** Bring a linked row into view without moving keyboard focus, selection or cursor. */
+    revealRow?: string | null
+  }
   /** Extra class name for a row. */
   rowClass?: (row: Row) => string | undefined
   /**

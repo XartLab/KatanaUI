@@ -48,12 +48,11 @@ export function LatencyDistribution({
             key={id}
             type="button"
             title={name + ' · ' + details}
-            aria-label={name + ' ' + readout}
             aria-description={details}
             disabled={!onSelect}
             onClick={() => onSelect?.(id)}
           >
-            <span>{name}</span>
+            <span>{name} </span>
             {values.length ? (
               <svg aria-hidden="true" viewBox="0 0 200 24" preserveAspectRatio="none">
                 <path stroke="currentColor" d={'M' + lo + ' 12H' + hi + 'M' + lo + ' 6v12M' + hi + ' 6v12'} />

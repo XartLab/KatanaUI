@@ -25,8 +25,7 @@
 | `onResetColumns` | `() => void` | — | Reset columns (menu item and shortcut): the caller puts order, visibility, width and sort back to defaults. |
 | `onOpen` | `(row: Row) => void` | — | What a plain click on a row does. |
 | `restoreRow` | `string \| null` | — | Row to put keyboard focus back on when returning from a detail view (WCAG 2.4.3); only works at mount. |
-| `revealRow` | `string \| null` | — | Bring the linked row into view without changing the keyboard cursor, selection or focus. |
-| `rowState` | `{ isOpened?: (row: Row) => boolean; isVoided?: (row: Row) => boolean }` | — | Row state predicates: `isOpened` marks the row currently open (an accent stripe on its left); `isVoided` marks a voided row (suspended, delisted, cancelled): the whole row is struck through and grayed, carries data-voided, and screen readers read labels.voided before it. |
+| `rowState` | `{ isOpened?: (row: Row) => boolean isVoided?: (row: Row) => boolean /** Bring a linked row into view without moving keyboard focus, selection or cursor. */ revealRow?: string \| null }` | — | Row state predicates: `isOpened` marks the row currently open (an accent stripe on its left); `isVoided` marks a voided row (suspended, delisted, cancelled): the whole row is struck through and grayed, carries data-voided, and screen readers read labels.voided before it. |
 | `rowClass` | `(row: Row) => string \| undefined` | — | Extra class name for a row. |
 | `rowActions` | `(row: Row) => readonly RowAction[]` | — | Row quick actions (usually the result of symbolMenu(...)): hovering or keyboard-focusing a row floats the first few icon buttons at its right end; the whole list also leads the context menu when it opens on a single row. |
 | `rowProps` | `(row: Row) => GridRowProps \| undefined` | — | Extra attributes for a row (class name, tooltip, data-*, aria-*), so state and test hooks need no wrapper. |

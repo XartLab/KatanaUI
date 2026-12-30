@@ -242,7 +242,7 @@
   --k-actionable-negative-borderColor: color-mix(in srgb, var(--signal-red) 30%, transparent);
   --k-actionable-negative-background-hover: color-mix(in srgb, var(--signal-red) 8%, transparent);
   --k-actionable-negative-background-active: color-mix(in srgb, var(--signal-red) 14%, transparent);
-  --k-actionable-negative-foreground: var(--signal-red);
+  --k-actionable-negative-foreground: var(--status-danger);
   --k-content-primary-foreground: var(--ink-100);
   --k-content-secondary-foreground: var(--ink-300);
   --k-separable-primary-borderColor: var(--alpha-white-13);
@@ -14513,6 +14513,7 @@ button.k-sysmon-link-body:focus-visible {
 
 .k-grid.is-fit {
   flex: none;
+  max-width: 100%;
 }
 
 .k-grid-body {

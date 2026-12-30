@@ -66,8 +66,6 @@ export type EventTimelineProps = {
   label: string
   /** 选中一个事件（点击；聚合标记给其中最早的一条）：调用方去定位回放与高亮对应面板。 */
   onSelect?: (event: TimelineEvent) => void
-  /** 外部成交表与时间轴共用的定位。省略时由时间轴保留上一次选择。 */
-  selectedId?: string | null
   /** @deprecated Use `onSelect`; kept for one version. */
   onPick?: (event: TimelineEvent) => void
   /** 拖选一段轴松手后给出起止时刻。 */
@@ -75,6 +73,8 @@ export type EventTimelineProps = {
     | ((range: ReviewRange) => void)
     | {
         scopeKey: string
+        /** 外部成交表与时间轴共用的定位。省略时保留上一次选择。 */
+        selectedId?: string | null
         reset: string
         previous: string
         next: string
@@ -128,7 +128,7 @@ function Lane({
   onBrush?: (range: ReviewRange) => void
   range?: ReviewRange
   events: readonly TimelineEvent[]
-  props: EventTimelineProps
+  props: EventTimelineProps & { selectedId?: string | null }
   active: ReadonlySet<EventKind>
   /** 刚到的事件 id（高亮 1.2 秒）。 */
   fresh: ReadonlySet<string>
@@ -342,7 +342,7 @@ function TimelineBody(props: EventTimelineProps) {
   const review = typeof props.onBrush === 'object' ? props.onBrush : undefined
   const [range, setRange] = useState<ReviewRange>()
   const [picked, setCurrent] = useState<string>()
-  const current = props.selectedId === undefined ? picked : props.selectedId
+  const current = review?.selectedId === undefined ? picked : review.selectedId
   const events = range ? props.events.filter((e) => e.at >= range.from && e.at <= range.to) : props.events
   const pick = (e: TimelineEvent) => {
     setCurrent(e.id)

@@ -27,6 +27,9 @@ export const ENTRIES = [
 /** 路径统一成正斜杠：TS 的 fileName 在 Windows 上是 `C:/…`，path.resolve 出的包根是 `C:\\…`，直接比前缀永远不等（#59）。 */
 export const toPosix = (path) => path.replaceAll('\\', '/')
 
+// 安装路径既可能以 node_modules 开头，也可能经过 pnpm 的嵌套目录。
+export const sourcePath = (file) => toPosix(file).replace(/^(?:.*\/)?node_modules\//, '')
+
 const squash = (text) => text.replace(/\s+/g, ' ').trim()
 
 /** JSDoc 的第一句：到第一个句末标点（后面是空白或结尾）为止；没有就取整段。 */
@@ -123,7 +126,7 @@ export function generate({ root = pkg, entries = ENTRIES } = {}) {
       const symbol = exported.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(exported) : exported
       const declaration = symbol.valueDeclaration ?? symbol.declarations?.[0]
       if (!declaration) continue
-      const source = toPosix(relative(root, declaration.getSourceFile().fileName)).replace(/^.*\/node_modules\//, '')
+      const source = sourcePath(relative(root, declaration.getSourceFile().fileName))
       let kind = 'value'
       let props = []
       if (!(symbol.flags & ts.SymbolFlags.Value)) {

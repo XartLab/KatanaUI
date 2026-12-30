@@ -18682,14 +18682,8 @@
           "description": "Row to put keyboard focus back on when returning from a detail view (WCAG 2.4.3); only works at mount."
         },
         {
-          "name": "revealRow",
-          "type": "string | null",
-          "required": false,
-          "description": "Bring the linked row into view without changing the keyboard cursor, selection or focus."
-        },
-        {
           "name": "rowState",
-          "type": "{ isOpened?: (row: Row) => boolean; isVoided?: (row: Row) => boolean }",
+          "type": "{ isOpened?: (row: Row) => boolean isVoided?: (row: Row) => boolean /** Bring a linked row into view without moving keyboard focus, selection or cursor. */ revealRow?: string | null }",
           "required": false,
           "description": "Row state predicates: `isOpened` marks the row currently open (an accent stripe on its left); `isVoided` marks a voided row (suspended, delisted, cancelled): the whole row is struck through and grayed, carries data-voided, and screen readers read labels.voided before it."
         },
@@ -19266,14 +19260,8 @@
           "description": "Row to put keyboard focus back on when returning from a detail view (WCAG 2.4.3); only works at mount."
         },
         {
-          "name": "revealRow",
-          "type": "string | null",
-          "required": false,
-          "description": "Bring the linked row into view without changing the keyboard cursor, selection or focus."
-        },
-        {
           "name": "rowState",
-          "type": "{ isOpened?: (row: Row) => boolean; isVoided?: (row: Row) => boolean }",
+          "type": "{ isOpened?: (row: Row) => boolean isVoided?: (row: Row) => boolean /** Bring a linked row into view without moving keyboard focus, selection or cursor. */ revealRow?: string | null }",
           "required": false,
           "description": "Row state predicates: `isOpened` marks the row currently open (an accent stripe on its left); `isVoided` marks a voided row (suspended, delisted, cancelled): the whole row is struck through and grayed, carries data-voided, and screen readers read labels.voided before it."
         },
@@ -26660,12 +26648,6 @@
           "description": "选中一个事件（点击；聚合标记给其中最早的一条）：调用方去定位回放与高亮对应面板。"
         },
         {
-          "name": "selectedId",
-          "type": "string | null",
-          "required": false,
-          "description": "外部成交表与时间轴共用的定位。省略时由时间轴保留上一次选择。"
-        },
-        {
           "name": "onPick",
           "type": "(event: TimelineEvent) => void",
           "required": false,
@@ -26673,7 +26655,7 @@
         },
         {
           "name": "onBrush",
-          "type": "| ((range: ReviewRange) => void) | { scopeKey: string reset: string previous: string next: string onRangeChange?: (range: ReviewRange | null) => void }",
+          "type": "| ((range: ReviewRange) => void) | { scopeKey: string /** 外部成交表与时间轴共用的定位。省略时保留上一次选择。 */ selectedId?: string | null reset: string previous: string next: string onRangeChange?: (range: ReviewRange | null) => void }",
           "required": false,
           "description": "拖选一段轴松手后给出起止时刻。"
         },
@@ -26828,12 +26810,6 @@
           "description": "选中一个事件（点击；聚合标记给其中最早的一条）：调用方去定位回放与高亮对应面板。"
         },
         {
-          "name": "selectedId",
-          "type": "string | null",
-          "required": false,
-          "description": "外部成交表与时间轴共用的定位。省略时由时间轴保留上一次选择。"
-        },
-        {
           "name": "onPick",
           "type": "(event: TimelineEvent) => void",
           "required": false,
@@ -26841,7 +26817,7 @@
         },
         {
           "name": "onBrush",
-          "type": "| ((range: ReviewRange) => void) | { scopeKey: string reset: string previous: string next: string onRangeChange?: (range: ReviewRange | null) => void }",
+          "type": "| ((range: ReviewRange) => void) | { scopeKey: string /** 外部成交表与时间轴共用的定位。省略时保留上一次选择。 */ selectedId?: string | null reset: string previous: string next: string onRangeChange?: (range: ReviewRange | null) => void }",
           "required": false,
           "description": "拖选一段轴松手后给出起止时刻。"
         },
@@ -34971,12 +34947,6 @@
           "description": "Reset columns (menu item and shortcut): the caller puts order, visibility, width and sort back to defaults."
         },
         {
-          "name": "revealRow",
-          "type": "string | null",
-          "required": false,
-          "description": "Bring the linked row into view without changing the keyboard cursor, selection or focus."
-        },
-        {
           "name": "extrasFirst",
           "type": "boolean",
           "required": false,
@@ -35354,12 +35324,6 @@
           "type": "() => void",
           "required": false,
           "description": "Reset columns (menu item and shortcut): the caller puts order, visibility, width and sort back to defaults."
-        },
-        {
-          "name": "revealRow",
-          "type": "string | null",
-          "required": false,
-          "description": "Bring the linked row into view without changing the keyboard cursor, selection or focus."
         },
         {
           "name": "extrasFirst",
@@ -46457,7 +46421,7 @@
     },
     "Mention": {
       "kind": "type",
-      "source": "node_modules/@ui-sdk/core/dist/foundation/text/text-editor.d.ts",
+      "source": "@ui-sdk/core/dist/foundation/text/text-editor.d.ts",
       "props": []
     },
     "MentionInput": {
@@ -46661,7 +46625,7 @@
     },
     "MentionValue": {
       "kind": "type",
-      "source": "node_modules/@ui-sdk/core/dist/components/token-input/token-input-model.d.ts",
+      "source": "@ui-sdk/core/dist/components/token-input/token-input-model.d.ts",
       "props": []
     },
     "MenuCheckColumn": {
@@ -97378,12 +97342,12 @@
     },
     "mentionsFromText": {
       "kind": "function",
-      "source": "node_modules/@ui-sdk/core/dist/components/token-input/token-input-model.d.ts",
+      "source": "@ui-sdk/core/dist/components/token-input/token-input-model.d.ts",
       "props": []
     },
     "mentionsToText": {
       "kind": "function",
-      "source": "node_modules/@ui-sdk/core/dist/components/token-input/token-input-model.d.ts",
+      "source": "@ui-sdk/core/dist/components/token-input/token-input-model.d.ts",
       "props": []
     },
     "menuContainerClass": {

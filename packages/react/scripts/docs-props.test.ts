@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, wr
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vite-plus/test'
-import { COMMENT, ENTRIES, generate, inPackage, main, render, toPosix } from './docs-props.mjs'
+import { COMMENT, ENTRIES, generate, inPackage, main, render, sourcePath, toPosix } from './docs-props.mjs'
 
 describe('属性声明的包边界', () => {
   it.each([
@@ -17,6 +17,13 @@ describe('属性声明的包边界', () => {
     ['C:\\repo\\react', 'C:\\repo\\react\\src\\node_modules\\radix-ui\\index.d.ts', false],
   ])('包根 %s 与声明 %s 的归属为 %s', (root, fileName, expected) => {
     expect(inPackage({ fileName }, root)).toBe(expected)
+  })
+
+  it('包内安装和 pnpm 链接的导出来源一致', () => {
+    const src = '@ui-sdk/core/dist/editor.d.ts'
+    expect(sourcePath('node_modules/' + src)).toBe(src)
+    expect(sourcePath('../../node_modules/.pnpm/ui/node_modules/' + src)).toBe(src)
+    expect(sourcePath('src/not_node_modules/foo.ts')).toBe('src/not_node_modules/foo.ts')
   })
 
   it('toPosix 只换分隔符', () => {

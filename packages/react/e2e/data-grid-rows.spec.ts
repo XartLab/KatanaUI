@@ -91,10 +91,10 @@ test('data-grid 旗标：点旗插上、右键换色、按旗过滤', async ({ p
   await expect(flag).toHaveAttribute('data-flag', 'amber')
 
   const filter = demo(page).getByRole('group', { name: 'Filter by flag' })
-  await filter.getByRole('button', { name: 'Watch (1)' }).click()
+  await filter.getByRole('button', { name: 'Watch 1', exact: true }).click()
   await expect(demo(page).locator('.k-grid-row')).toHaveCount(1)
   await expect(demo(page).locator('.k-grid-row').first()).toHaveAttribute('data-row', 'ETHUSDT')
-  await filter.getByRole('button', { name: 'Watch (1)' }).click()
+  await filter.getByRole('button', { name: 'Watch 1', exact: true }).click()
   await expect(demo(page).locator('.k-grid-row')).toHaveCount(8)
 })
 

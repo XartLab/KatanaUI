@@ -10749,6 +10749,7 @@
         "@katana/market-heatmap-types",
         "@katana/quant-format",
         "@katana/row-actions",
+        "@katana/sparkline-shared",
         "@katana/treemap-model"
       ],
       "files": [

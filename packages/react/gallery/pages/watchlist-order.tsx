@@ -110,7 +110,15 @@ export function WatchlistOrderDemo() {
           if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false)
         }}
       >
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingBottom: 6 }}>
+        <div
+          style={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            paddingBottom: 6,
+          }}
+        >
           <FlagFilter flags={flags} label="Filter by flag" showEmpty />
           <span className="gal-note" data-testid="grid-order-value" style={{ margin: 0 }}>
             {rowOrder.order.filter((id) => !isSection(id)).join(' ')}

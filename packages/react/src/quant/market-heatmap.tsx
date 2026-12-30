@@ -9,6 +9,7 @@ import { layoutTreemap, type TreemapBlock } from '../quotes/treemap-model.ts'
 import { formatPrice } from '../lib/chart/format/index.ts'
 import { formatMetric, neighbour, niceUnit, stepOf, type Direction } from './market-heatmap-model.ts'
 import { HeatmapCard, type Hover } from './market-heatmap-card.tsx'
+import { getComputedStyleSafe, useTextEpoch } from '../quotes/sparkline-shared.ts'
 import { HeatmapCell } from './market-heatmap-cell.tsx'
 import { useCellFlip, useDrillFocus, useInkContrast, usePlotBox, useTurnFlash } from './market-heatmap-hooks.ts'
 import { HeatmapLegend } from './market-heatmap-legend.tsx'
@@ -97,6 +98,8 @@ export function MarketHeatmap({
   const showGroups = hasGroups && grouped
 
   const box = usePlotBox(plot)
+  useTextEpoch()
+  const textScale = Number(getComputedStyleSafe('--k-text-scale')) || 1
 
   const values = useMemo(() => items.map((item) => (color ? item.value[color.key] : null)), [items, color])
   const unit = color?.step ?? niceUnit(values)
@@ -370,6 +373,7 @@ export function MarketHeatmap({
                   return (
                     <HeatmapCell
                       key={item.symbol}
+                      textScale={textScale}
                       cell={cell}
                       size={size}
                       color={color}

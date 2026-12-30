@@ -245,7 +245,7 @@ export function FlagFilter({ flags, label, itemLabel, showEmpty, className }: Fl
             type="button"
             className="k-flag-filter-item k-press-flat"
             aria-pressed={pressed}
-            aria-label={itemLabel ? itemLabel(flag, count) : `${flag.label} (${count})`}
+            aria-label={itemLabel ? itemLabel(flag, count) : flag.label + ' ' + count}
             title={itemLabel ? itemLabel(flag, count) : `${flag.label} (${count})`}
             onClick={() => flags.setFilter(pressed ? null : flag.id)}
           >
