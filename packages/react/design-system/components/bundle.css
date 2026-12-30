@@ -35118,7 +35118,7 @@ th.k-xrates-head[scope="row"] {
   outline-offset: -1px;
 }
 
-.k-dist-col:is(:hover, :focus-visible) .k-dist-sr {
+.k-dist-col:not([title]):hover .k-dist-sr, .k-dist-col:focus-visible .k-dist-sr {
   clip-path: none;
   z-index: 1;
   pointer-events: none;

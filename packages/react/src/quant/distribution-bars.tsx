@@ -487,7 +487,7 @@ export function DistributionBars({
                 data-slot="distribution-bin"
                 data-key={bin.key}
                 data-tone={bin.tone}
-                title={spoken !== undefined ? undefined : binTitle(bin)}
+                title={brush || countPosition === 'axis' ? undefined : (spoken ?? binTitle(bin))}
                 role={spoken ? 'group' : undefined}
                 aria-label={spoken}
                 tabIndex={spoken !== undefined ? (index === Math.min(focusBin, last) ? 0 : -1) : undefined}

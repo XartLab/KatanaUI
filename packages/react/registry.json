@@ -9009,6 +9009,7 @@
       "title": "Branch Graph Model",
       "description": "解析父节点、分支轨道与连接曲线。",
       "registryDependencies": [
+        "@katana/chart-kit",
         "@katana/motion-driver"
       ],
       "files": [
@@ -10245,6 +10246,9 @@
       "type": "registry:component",
       "title": "Streamgraph",
       "description": "参考 UIArc Streamgraph，居中堆叠各系列。切换图例时保留时间轴，按可见系列重新计算高度。",
+      "registryDependencies": [
+        "@katana/chart-kit"
+      ],
       "files": [
         {
           "path": "src/quant/streamgraph.tsx",
@@ -12139,6 +12143,7 @@
       "registryDependencies": [
         "@katana/button",
         "@katana/component-catalog",
+        "@katana/ime",
         "@katana/input",
         "@katana/select",
         "@katana/toggle-group"
@@ -12175,6 +12180,7 @@
       "title": "Sunburst",
       "description": "参考 UIArc Sunburst，按非负金额逐层分解，点扇区或图例同步筛选，点圆心返回。",
       "registryDependencies": [
+        "@katana/chart-kit",
         "@katana/motion-driver",
         "@katana/motion-preference",
         "@katana/rolling-text"

@@ -176,7 +176,8 @@
   outline: 1px solid var(--k-content-primary-foreground);
   outline-offset: -1px;
 }
-.k-dist-col:is(:hover, :focus-visible) .k-dist-sr {
+.k-dist-col:not([title]):hover .k-dist-sr,
+.k-dist-col:focus-visible .k-dist-sr {
   inset: 0 0 auto;
   width: auto;
   height: auto;
