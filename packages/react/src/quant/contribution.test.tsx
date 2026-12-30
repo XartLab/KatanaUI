@@ -123,12 +123,14 @@ describe('BreakdownCard 结构', () => {
       <BreakdownCard
         title="T"
         summary="S"
-        heads={heads}
+        table={{
+          rows: [
+            { key: 'a', label: 'A', color: 'red', value: { raw: '1', score: '2', weight: '3%', contribution: '4' } },
+            { key: 'b', label: 'B', color: 'blue', missing: 'Missing: no data' },
+          ],
+          heads: heads,
+        }}
         active="a"
-        rows={[
-          { key: 'a', label: 'A', color: 'red', value: { raw: '1', score: '2', weight: '3%', contribution: '4' } },
-          { key: 'b', label: 'B', color: 'blue', missing: 'Missing: no data' },
-        ]}
         note="N"
       />,
     )

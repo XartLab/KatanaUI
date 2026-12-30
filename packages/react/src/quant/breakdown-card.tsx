@@ -36,23 +36,20 @@ export type BreakdownCardProps = {
   title: string
   /** Heading on the right, e.g. "Score 72 · from 5/6 items". */
   summary: string
-  /** Rows in the bar's order. */
-  rows: readonly BreakdownRow[]
+  /** The table: rows in the bar's order, and column headings for the four number columns. */
+  table: { rows: readonly BreakdownRow[]; heads: BreakdownValues }
   /** Key of the row to highlight (the segment under the pointer or keyboard). */
   active?: string | null
   /** Footnote under the table. */
   note?: string
-  /** Column headings for the four number columns. */
-  heads: BreakdownValues
-  /** Element to sit next to: the card measures it and itself and places itself with `placeBreakdownCard` (fixed, 16 px inside the viewport). */
-  anchor?: Element | null
-  /** Preferred side of the anchor when `anchor` is given. */
-  side?: Side
-  /** Id for `aria-describedby` on the bar. */
-  id?: string
+  /**
+   * Where to sit: `anchor` is the element to sit next to (the card measures it and itself and places itself with
+   * `placeBreakdownCard`, fixed, 16 px inside the viewport), `side` the preferred side of the anchor, `id` for
+   * `aria-describedby` on the bar. Without `anchor`, give `left` / `top` through `style`.
+   */
+  placement?: { anchor?: Element | null; side?: Side; id?: string }
   /** Extra class on the root element. */
   className?: string
-  /** Position and size; without `anchor` the card is `position: fixed` and the caller gives `left` / `top` here. */
   /** Inline style on the root element. */
   style?: CSSProperties
 }
@@ -60,16 +57,14 @@ export type BreakdownCardProps = {
 export function BreakdownCard({
   title,
   summary,
-  rows,
+  table: { rows, heads },
   active = null,
   note,
-  heads,
-  anchor,
-  side = 'bottom',
-  id,
+  placement,
   className,
   style,
 }: BreakdownCardProps) {
+  const { anchor = null, side = 'bottom', id } = placement ?? {}
   const ref = useRef<HTMLDivElement>(null)
   const [placed, setPlaced] = useState<{ left: number; top: number; side: Side } | null>(null)
   // 吸顶 / 吸底的固定栏（data-overlay-inset）也要让开，跟库里别的浮层一样（lib/overlay-room，#382）。

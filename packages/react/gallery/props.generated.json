@@ -9777,10 +9777,10 @@
           "description": "Heading on the right, e.g."
         },
         {
-          "name": "rows",
-          "type": "readonly BreakdownRow[]",
+          "name": "table",
+          "type": "{ rows: readonly BreakdownRow[]; heads: BreakdownValues }",
           "required": true,
-          "description": "Rows in the bar's order."
+          "description": "The table: rows in the bar's order, and column headings for the four number columns."
         },
         {
           "name": "active",
@@ -9796,29 +9796,10 @@
           "description": "Footnote under the table."
         },
         {
-          "name": "heads",
-          "type": "BreakdownValues",
-          "required": true,
-          "description": "Column headings for the four number columns."
-        },
-        {
-          "name": "anchor",
-          "type": "Element | null",
+          "name": "placement",
+          "type": "{ anchor?: Element | null; side?: Side; id?: string }",
           "required": false,
-          "description": "Element to sit next to: the card measures it and itself and places itself with `placeBreakdownCard` (fixed, 16 px inside the viewport)."
-        },
-        {
-          "name": "side",
-          "type": "Side",
-          "required": false,
-          "default": "'bottom'",
-          "description": "Preferred side of the anchor when `anchor` is given."
-        },
-        {
-          "name": "id",
-          "type": "string",
-          "required": false,
-          "description": "Id for `aria-describedby` on the bar."
+          "description": "Where to sit: `anchor` is the element to sit next to (the card measures it and itself and places itself with `placeBreakdownCard`, fixed, 16 px inside the viewport), `side` the preferred side of the anchor, `id` for `aria-describedby` on the bar."
         },
         {
           "name": "className",
@@ -9875,10 +9856,10 @@
           "description": "Heading on the right, e.g."
         },
         {
-          "name": "rows",
-          "type": "readonly BreakdownRow[]",
+          "name": "table",
+          "type": "{ rows: readonly BreakdownRow[]; heads: BreakdownValues }",
           "required": true,
-          "description": "Rows in the bar's order."
+          "description": "The table: rows in the bar's order, and column headings for the four number columns."
         },
         {
           "name": "active",
@@ -9893,28 +9874,10 @@
           "description": "Footnote under the table."
         },
         {
-          "name": "heads",
-          "type": "BreakdownValues",
-          "required": true,
-          "description": "Column headings for the four number columns."
-        },
-        {
-          "name": "anchor",
-          "type": "Element | null",
+          "name": "placement",
+          "type": "{ anchor?: Element | null; side?: Side; id?: string }",
           "required": false,
-          "description": "Element to sit next to: the card measures it and itself and places itself with `placeBreakdownCard` (fixed, 16 px inside the viewport)."
-        },
-        {
-          "name": "side",
-          "type": "Side",
-          "required": false,
-          "description": "Preferred side of the anchor when `anchor` is given."
-        },
-        {
-          "name": "id",
-          "type": "string",
-          "required": false,
-          "description": "Id for `aria-describedby` on the bar."
+          "description": "Where to sit: `anchor` is the element to sit next to (the card measures it and itself and places itself with `placeBreakdownCard`, fixed, 16 px inside the viewport), `side` the preferred side of the anchor, `id` for `aria-describedby` on the bar."
         },
         {
           "name": "className",

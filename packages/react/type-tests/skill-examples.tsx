@@ -77,23 +77,25 @@ export function ScoreBreakdown() {
           <BreakdownCard
             title="600000"
             summary={t('Score 29')}
-            heads={heads}
+            table={{
+              rows: [
+                {
+                  key: 'momentum',
+                  label: t('Momentum'),
+                  color: colors.momentum!,
+                  value: { raw: '+9.98%', score: '96', weight: '30%', contribution: '28.8' },
+                },
+                {
+                  key: 'turnover',
+                  label: t('Turnover'),
+                  color: colors.turnover!,
+                  missing: t('Missing, not scored: no data'),
+                },
+              ],
+              heads: heads,
+            }}
             active={hover.key}
-            anchor={hover.el}
-            rows={[
-              {
-                key: 'momentum',
-                label: t('Momentum'),
-                color: colors.momentum!,
-                value: { raw: '+9.98%', score: '96', weight: '30%', contribution: '28.8' },
-              },
-              {
-                key: 'turnover',
-                label: t('Turnover'),
-                color: colors.turnover!,
-                missing: t('Missing, not scored: no data'),
-              },
-            ]}
+            placement={{ anchor: hover.el }}
           />,
           document.body,
         )}

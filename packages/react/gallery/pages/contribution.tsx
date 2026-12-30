@@ -122,11 +122,10 @@ function LinkedRows({ stocks }: { stocks: readonly DemoStock[] }) {
             <BreakdownCard
               title={current.name}
               summary={summaryOf(current)}
-              heads={HEADS}
-              rows={rows}
+              table={{ rows: rows, heads: HEADS }}
               active={hover.key}
               note={noteOf(current)}
-              anchor={hover.target}
+              placement={{ anchor: hover.target }}
             />,
             document.body,
           )
@@ -203,42 +202,44 @@ export function BreakdownWorstCase() {
     <BreakdownCard
       title="*ST 华铁（退市整理期）超长名称示例股份有限公司"
       summary="龙头分 51.5 · 按 4/6 项算"
-      heads={HEADS}
+      table={{
+        rows: [
+          {
+            key: 'a',
+            label: '近二十个交易日主力资金净流入占流通市值比例',
+            color: SAFE[0]!,
+            value: { raw: '+12.34567891%', score: '100', weight: '35%', contribution: '34.5' },
+          },
+          {
+            key: 'b',
+            label: '换手',
+            color: SAFE[1]!,
+            value: { raw: '42.18%', score: '70', weight: '30%', contribution: '21.0' },
+          },
+          {
+            key: 'c',
+            label: '情绪',
+            color: SAFE[2]!,
+            value: { raw: '−3.2', score: '−50', weight: '25%', contribution: '−12.5' },
+          },
+          {
+            key: 'd',
+            label: '市值',
+            color: SAFE[3]!,
+            value: { raw: '1.2 万亿', score: '80', weight: '10%', contribution: '8.0' },
+          },
+          {
+            key: 'e',
+            label: '量比',
+            color: SAFE[4]!,
+            missing: '缺，不进分：数据源没有量比，停牌期间也取不到，复牌后第二个交易日才有',
+          },
+          { key: 'f', label: '连板', color: 'var(--series-other)', missing: '缺，不进分：涨停池没取到' },
+        ],
+        heads: HEADS,
+      }}
       active="c"
       style={{ position: 'static' }}
-      rows={[
-        {
-          key: 'a',
-          label: '近二十个交易日主力资金净流入占流通市值比例',
-          color: SAFE[0]!,
-          value: { raw: '+12.34567891%', score: '100', weight: '35%', contribution: '34.5' },
-        },
-        {
-          key: 'b',
-          label: '换手',
-          color: SAFE[1]!,
-          value: { raw: '42.18%', score: '70', weight: '30%', contribution: '21.0' },
-        },
-        {
-          key: 'c',
-          label: '情绪',
-          color: SAFE[2]!,
-          value: { raw: '−3.2', score: '−50', weight: '25%', contribution: '−12.5' },
-        },
-        {
-          key: 'd',
-          label: '市值',
-          color: SAFE[3]!,
-          value: { raw: '1.2 万亿', score: '80', weight: '10%', contribution: '8.0' },
-        },
-        {
-          key: 'e',
-          label: '量比',
-          color: SAFE[4]!,
-          missing: '缺，不进分：数据源没有量比，停牌期间也取不到，复牌后第二个交易日才有',
-        },
-        { key: 'f', label: '连板', color: 'var(--series-other)', missing: '缺，不进分：涨停池没取到' },
-      ]}
       note="缺的项不进分，权重在有值的 4 项之间重新分配；负贡献照写负数，条上画成斜纹。"
     />
   )
@@ -323,8 +324,7 @@ export function BreakdownCardDemo() {
         <BreakdownCard
           title={stock!.name}
           summary={summaryOf(stock!)}
-          heads={HEADS}
-          rows={rows}
+          table={{ rows: rows, heads: HEADS }}
           active="turnover"
           note={noteOf(stock!)}
           style={{ position: 'static' }}
@@ -332,8 +332,7 @@ export function BreakdownCardDemo() {
         <BreakdownCard
           title={STOCKS[2]!.name}
           summary={summaryOf(STOCKS[2]!)}
-          heads={HEADS}
-          rows={contributionOf(STOCKS[2]!).map(({ row }) => row)}
+          table={{ rows: contributionOf(STOCKS[2]!).map(({ row }) => row), heads: HEADS }}
           note={noteOf(STOCKS[2]!)}
           style={{ position: 'static' }}
         />
