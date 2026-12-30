@@ -8050,6 +8050,7 @@
       ],
       "registryDependencies": [
         "@katana/cn",
+        "@katana/css-duration",
         "@katana/motion",
         "@katana/motion-driver",
         "@katana/motion-preference",
@@ -9688,6 +9689,7 @@
       "title": "Market Heatmap Hooks",
       "description": "MarketHeatmap 的副作用钩子：量绘图区尺寸、放大返回的焦点、按底色现算字色、格子位置的弹簧过渡、涨跌翻向时闪一下。",
       "registryDependencies": [
+        "@katana/css-duration",
         "@katana/live",
         "@katana/market-heatmap-types",
         "@katana/treemap-model"
