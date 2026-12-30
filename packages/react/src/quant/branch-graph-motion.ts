@@ -31,7 +31,7 @@ export function useBranchMotion(root: RefObject<HTMLDivElement | null>, layout: 
         const dy = point.y - model.points.get(id)!.y
         if (time === 0 || previous?.y !== point.y) rows[i].style.transform = dy ? `translateY(${dy}px)` : ''
         if (time === 0 || previous?.opacity !== point.opacity) {
-          rows[i].style.opacity = String(point.opacity)
+          // 只让轨迹节点渐显。行文字在整个回放中都保持主题的对比度。
           dots[i].style.opacity = String(point.opacity)
         }
         if (time === 0 || previous?.x !== point.x || previous.y !== point.y || previous.opacity !== point.opacity) {

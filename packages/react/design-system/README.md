@@ -1,6 +1,3 @@
-<!-- 设计系统包 README 的手写部分（ds-build.mjs 原样复制进 design-system/README.md，不带这段注释）。
-出处（2026-11-14 读）：AGENTS.md「产品底线」与「代码规则」；design/katana-console/project/ 的 readability.md §2 §3 §4、states.md、icons.md、dataviz.md、markets.md、gamefeel.md；
-packages/ui 的 README 与 ADR 0049。改规则先改这些出处，再改这里；这里是给下一个 Agent 读的祈使句摘要，不是新规矩。 -->
 KATANA Console 的组件库：给量化与交易界面用的深色控制台风格组件，Radix 做行为底座，Tailwind v4 写样式，颜色、字体、间距、动效全部取自 token。涨跌色可以互换（红涨绿跌），行情的格式化由调用方传参。
 
 ## 内容基本法

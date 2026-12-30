@@ -42,6 +42,7 @@ export function LatencyDistribution({
         const text = values.length ? values.map(format).join(' · ') : empty
         return (
           <button
+            className="k-press-flat"
             key={id}
             type="button"
             title={text}

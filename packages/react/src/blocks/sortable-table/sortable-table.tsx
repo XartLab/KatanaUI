@@ -221,6 +221,7 @@ export function SortableTable<Row extends object>({
                       column.label
                     ) : (
                       <button
+                        className="k-press-flat"
                         type="button"
                         data-sort-key={column.key}
                         onClick={() => chooseSort(column.key)}
@@ -297,7 +298,7 @@ export function SortableTable<Row extends object>({
         {sortedColumn && <span className="k-sortable-sr">{labelSort(sortedColumn.label, sort?.direction)} </span>}
         <RollingText text={summary} value={count} animate />
         {!compact && selection && count > 0 && (
-          <button type="button" onClick={() => changeSelection([])}>
+          <button className="k-press-flat" type="button" onClick={() => changeSelection([])}>
             {selection.clearLabel ?? 'Clear'}
           </button>
         )}

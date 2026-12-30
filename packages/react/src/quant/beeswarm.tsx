@@ -140,6 +140,7 @@ export function Beeswarm({
           {legend &&
             categories.map(({ key, label: name }) => (
               <button
+                className="k-press-flat"
                 type="button"
                 key={key}
                 aria-pressed={!hidden.includes(key)}
