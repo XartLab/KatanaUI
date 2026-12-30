@@ -120,7 +120,11 @@ describe('overflowFade：哪一头渐隐', () => {
     expect(overflowFade({ scrollTop: 300, scrollHeight: 500, clientHeight: 200 })).toEqual({ top: true, bottom: false })
   })
 
-  it('任意尺寸：没溢出就都不出；溢出时至少有一头出；顶与底不会同时没有', () => {
+  it('只溢出 2px、正滚在中间：两头各藏 1px，都在容差里，哪头都不出', () => {
+    expect(overflowFade({ scrollTop: 1, scrollHeight: 42, clientHeight: 40 })).toEqual({ top: false, bottom: false })
+  })
+
+  it('任意尺寸：没溢出就都不出；溢出超过两倍容差时至少有一头出', () => {
     fc.assert(
       fc.property(
         fc.integer({ min: 40, max: 800 }),
@@ -131,7 +135,8 @@ describe('overflowFade：哪一头渐隐', () => {
           const scrollTop = Math.round((scrollHeight - clientHeight) * at)
           const out = overflowFade({ scrollTop, scrollHeight, clientHeight })
           if (extra <= 1) expect(out).toEqual({ top: false, bottom: false })
-          else expect(out.top || out.bottom).toBe(true)
+          // 两头各有 1px 容差：溢出不超过 2px 时，可以两头都不出（上一条用例）。
+          if (extra > 2) expect(out.top || out.bottom).toBe(true)
           expect(out.top).toBe(extra > 1 && scrollTop > 1)
           expect(out.bottom).toBe(extra > 1 && scrollTop + clientHeight < scrollHeight - 1)
         },

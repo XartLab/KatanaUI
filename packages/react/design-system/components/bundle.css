@@ -37001,10 +37001,6 @@ button.k-cntl-card:focus-visible {
   color: var(--k-content-secondary-foreground);
 }
 
-.k-seat-table tr[data-dim] .k-cn-chip {
-  opacity: .5;
-}
-
 .k-seat-name .k-cn-chip {
   text-overflow: ellipsis;
   max-width: 6em;

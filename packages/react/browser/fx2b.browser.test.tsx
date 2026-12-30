@@ -107,6 +107,8 @@ describe('fx2b 截图', () => {
           await shot(
             'scroll-cards',
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+              {/* 景深卡带模糊，又有 will-change:transform 时，字的栅格化结果随页面之前画过什么而变（#566）：截图时关掉。 */}
+              <style>{'[data-mode="depth"] .k-scroll-card { will-change: auto }'}</style>
               {(['stack', 'fan', 'depth', 'carousel'] as const).map((mode) => (
                 <ScrollCards cardWidth={120} height={150} key={mode} label={mode} mode={mode} still={0.5}>
                   {[1, 2, 3, 4].map((n) => (

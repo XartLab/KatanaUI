@@ -296,7 +296,8 @@ export function DragRipple<T>({
         data-orientation={orientation}
         data-slot="drag-ripple"
         ref={listRef}
-        role="list"
+        // 空的时候不能叫 list：list 里必须有 listitem（axe aria-required-children）。
+        role={items.length ? 'list' : 'group'}
         style={{ '--k-in-dr-gap': `${gap}px` } as CSSProperties}
       >
         {items.map((item, i) => {

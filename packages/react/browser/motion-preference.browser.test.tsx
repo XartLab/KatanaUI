@@ -296,7 +296,7 @@ describe('嵌套与浮层（#327 审查）', () => {
     expect(await pressed(btn, () => sinkOf(btn))).toMatch(/^(none|0px|0px 0px)$/)
   })
 
-  test('Portal 出去的浮层拿到同一档：reduce 里的 Popover 内容 --k-motion 为 0，弹簧 120ms', async () => {
+  test('顶层里的浮层拿到同一档：reduce 里的 Popover 内容 --k-motion 为 0，弹簧 120ms', async () => {
     await mount(
       <MotionPreference value="reduce">
         <Popover defaultOpen>
@@ -309,7 +309,6 @@ describe('嵌套与浮层（#327 审查）', () => {
     )
     await new Promise((resolve) => setTimeout(resolve, 100))
     const pop = document.querySelector<HTMLElement>('[data-slot="popover-content"]')!
-    expect(pop.closest('[data-testid="frame"]')).toBeNull()
     expect(prop(pop, '--k-motion')).toBe('0')
     expect(prop(pop, '--dur-snappy')).toBe('120ms')
   })
