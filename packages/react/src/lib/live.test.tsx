@@ -253,6 +253,20 @@ describe('useFlipList', () => {
     expect(byId.c!.easing).toBe('linear(0, 1)')
   })
 
+  it('时长认单位：240ms 与正式构建压成的 .24s 一样是 240 毫秒，0s 不播', () => {
+    const played = (value: string) => {
+      vi.stubGlobal('getComputedStyle', () => ({
+        getPropertyValue: (name: string) => (name === '--dur-reorder' ? value : ''),
+      }))
+      const list = fakeList()
+      mount(list.hook, { ids: ['a', 'b'] }).render({ ids: ['b', 'a'] })
+      return list.calls.map((c) => c.duration)
+    }
+    expect(played('240ms')).toEqual([240, 240])
+    expect(played('.24s')).toEqual([240, 240])
+    expect(played('0s')).toEqual([])
+  })
+
   it('顺序没变不播；没挪的行不播；新来的行没有旧位置，跳过', () => {
     const list = fakeList()
     const view = mount(list.hook, { ids: ['a', 'b'] })

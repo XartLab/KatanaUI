@@ -6,6 +6,7 @@
 // 状态都在渲染里按「上一次看到的」推导（照 React 文档的「渲染时调整状态」），不走 effect，避免先闪一帧旧样子；effect 只管到点清标记。
 
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
+import { cssSeconds } from './css-duration.ts'
 
 /** 数值闪烁的时长；对应 --dur-flash。 */
 export const LIVE_FLASH_MS = 600
@@ -187,11 +188,10 @@ export function useFlipList(containerRef: RefObject<HTMLElement | null>, ids: re
     animations.current.clear()
     if (!from?.size) return
     // 时长读容器上的 --dur-reorder（不是常量）：减少动态效果（data-motion，tokens.css 的 data-motion 块）把它改成 0s，这时直接到位不播。
-    const style = getComputedStyle(container)
-    const reorderMs = parseFloat(style.getPropertyValue('--dur-reorder'))
-    const duration = Number.isFinite(reorderMs) ? reorderMs : LIVE_REORDER_MS
+    // 正式构建把 240ms 压成 .24s，得认单位：只取数字会变成 0.24 毫秒，等于没播。
+    const duration = cssSeconds(container, '--dur-reorder', LIVE_REORDER_MS / 1000) * 1000
     if (duration <= 0) return
-    const easing = style.getPropertyValue('--ease-snappy').trim() || 'ease-out'
+    const easing = getComputedStyle(container).getPropertyValue('--ease-snappy').trim() || 'ease-out'
     const to = spotsIn(container)
     for (const row of rowsIn(container)) {
       const id = row.dataset.liveId!
