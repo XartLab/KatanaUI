@@ -9,10 +9,12 @@
 //     before a `*` or bare tag. Every element walks up its ancestors and runs the whole list at each step.
 // The second has a rewrite that selects the same elements with the same specificity: ask for the attribute
 // first (`:where([data-slot]):is(…)`), so a step without it is dropped after one test.
-// Measured cost of both: design-pipeline, openspec/changes/lint-selector-cost/design.md.
+// Measured cost of both: openspec/changes/lint-selector-cost/design.md.
 
-const STATE = /:(?:hover|focus-within|focus-visible|active)(?![\w-])/
-const SNAP = /(?<![\w-])scroll-snap-type\s*:(?!\s*none\b)[^;{}]+;?/g
+const STATE = /:(?:hover|focus|focus-within|focus-visible|active)(?![\w-])/
+// Only where a declaration can start, and never the prelude of a nested rule.
+const SNAP = /(?<=(?:^|[{};])\s*)scroll-snap-type\s*:(?!\s*none\b)[^;{}]+(?:;|(?=\})|$)/g
+const STRING = /"(?:\\[^]|[^"\\])*"|'(?:\\[^]|[^'\\])*'/g
 const SUBSTRING = /^\[\s*([\w-]+)\s*[\^*$]=[^\]]*\]$/
 
 function splitTop(text, isBreak) {
@@ -214,7 +216,7 @@ function check(css) {
 
 // The declaration goes with its line when it has the line to itself.
 const snaps = (css) =>
-  [...css.matchAll(SNAP)].map((m) => {
+  [...css.replace(STRING, (text) => ' '.repeat(text.length)).matchAll(SNAP)].map((m) => {
     const end = m.index + m[0].length,
       lead = /\n[ \t]*$/.exec(css.slice(0, m.index))
     return {
