@@ -185,7 +185,13 @@ export function Sunburst({
             )
           })}
         </svg>
-        <button type="button" disabled={!active} onClick={back} aria-label={path.at(-2)?.node.label ?? label}>
+        <button
+          type="button"
+          disabled={!active}
+          onClick={back}
+          aria-label={(focus?.node.label ?? label) + ' ' + reading}
+          aria-description={active ? '← ' + (path.at(-2)?.node.label ?? label) : undefined}
+        >
           <span title={focus?.node.label ?? label}>{focus?.node.label ?? label}</span>
           <b title={reading} data-long={reading.length > 7 || undefined}>
             <span hidden={cursor.length > 0}>

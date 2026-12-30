@@ -243,11 +243,11 @@
   transition: scale var(--dur-hover) var(--ease-hover);
 }
 .k-tl-marker:focus-visible .k-tl-glyph {
-  scale: 1.2;
+  scale: calc(1 + 0.2 * var(--k-motion, 1));
 }
 @media (hover: hover) and (pointer: fine) {
   .k-tl-marker:hover .k-tl-glyph {
-    scale: 1.2;
+    scale: calc(1 + 0.2 * var(--k-motion, 1));
   }
 }
 .k-tl-label {
@@ -381,11 +381,4 @@
   white-space: nowrap;
   text-overflow: ellipsis;
   overflow: hidden;
-}
-@media (prefers-reduced-motion: reduce) {
-  .k-tl-marker .k-tl-glyph,
-  .k-tl-kind,
-  .k-tl-view {
-    transition: none;
-  }
 }

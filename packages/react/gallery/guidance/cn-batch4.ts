@@ -4,16 +4,46 @@
 import type { GuidanceMap } from './types'
 
 const cnBatch4: GuidanceMap = {
+  'intraday-chart': {
+    aliases: ['分时图', '个股分时', '分时小图', 'Intraday price chart', 'Price minute chart'],
+    use: [
+      '个股预览、详情、自选表格里看一只股票今天怎么走：价、均价、量，相对昨收涨了还是跌了。',
+      '自选、选股结果这类表格的「分时」列用 variant="compact"，行高 28px 时给 height 24；同一列都给 limits，行与行的纵轴都是涨跌停对称，幅度可比。',
+      '盘中只给到现在的分钟，线停在那里、右边留空；有 09:15–09:25 的竞价点就会画竞价段。',
+    ],
+    avoid: ['多条指标序列（涨停数、炸板率）用 intraday-series。', '要缩放、画线、叠指标的主图用图表包。'],
+    a11y: [
+      'default：整件 role=group，读屏名是 labels.chart；绘图区可聚焦，读屏名是「名字 价 最新价 涨跌幅」，← → 走读数，读数经 aria-live 读出。',
+      'compact：role=img，读屏名就是那一整句，不进 Tab 次序（行里已有可聚焦的行）。',
+      '涨跌不只靠颜色：读数里的涨跌幅带正负号。',
+    ],
+  },
+  'candle-chart': {
+    aliases: ['日 K', 'K 线', '蜡烛图', 'Candlestick chart', 'OHLC chart', 'Daily candles'],
+    use: [
+      '个股预览、详情里看近几十到一百多个交易日的走势、均线与量；给全部历史也行，只画放得下的最后一段，均线仍按全部历史算。',
+      '表格的「日 K」列用 variant="compact" 加 count（20 或 60）。',
+    ],
+    avoid: ['要缩放、拖动、叠指标的主图用图表包。', '多只股票的小卡网格用 mini-k-card-grid。'],
+    a11y: [
+      'default：整件 role=group；绘图区可聚焦，← → 一根一根读开高低收与涨跌幅，经 aria-live 读出。',
+      'compact：role=img，读屏名是「名字 收 最新收盘 涨跌幅」。',
+      '涨跌不只靠颜色：读数的涨跌幅带正负号。',
+    ],
+  },
   'intraday-series': {
     aliases: ['分时图', '盘中走势', '分钟线', 'Intraday chart', 'Minute series'],
     use: [
       '盘中看一天里某个指标怎么走：涨停数、炸板率、涨跌家数、成交额；多条一起看，单位不同分左右轴。',
       '叠「昨日同时段」虚线对照今天快了还是慢了；量能用柱（kind: bar）。',
       '一分钟线缺一分钟就留空；5 分钟线给 gapMinutes=5，不然每个点都是孤点。',
+      '涨跌幅序列的 format 用 formatPercentChange：自己 toFixed 会把浮点算出的 0 写成「-0.00%」。没给 format 时按 12 位有效数字写（0.1 + 0.2 写 0.3）。',
+      '孤立的一分钟（前后都缺，或全天只有一个点）画成 5px 圆点（零长度子路径配圆头线帽，横纵缩放不等也不变形），不会消失。',
+      '图例里的长序列名截成一行（悬停看全名），最新读数不让位。',
     ],
     avoid: [
       '日以上的序列用 SeriesExplorer 或 BrushChart。',
-      '单只股票的价格分时（带均价线、成交量副图）不是它的活：它不带均价线与昨收基线。',
+      '单只股票的价格分时（带均价线、成交量副图）用 intraday-chart。',
       '不要塞超过 7 条序列：颜色只有 series-1..7，再多的折进「其他」或拆成小多图。',
     ],
     a11y: [
@@ -57,6 +87,19 @@ const cnBatch4: GuidanceMap = {
       '每格的读屏句子由 labels.cell 写，带值与原因；格内的字 aria-hidden，不重复读。',
       '列头、行头是按钮，排序后 aria-sort 写 ascending / descending，带小箭头；不只靠颜色看大小，格内有数字。',
       '文字对比度：顺序色阶 3–4 档换深色字；发散色阶封顶 64% 混透明。待浏览器 axe 实测。',
+    ],
+  },
+  'heat-terrain': {
+    aliases: ['热力地形', '3D 热力图', '立体热力图', '题材轮动', '梯队周期', 'Activity terrain', '3D heatmap'],
+    use: [
+      '想一眼看出哪一块冒头、哪天退下去：题材 × 交易日的涨停只数、连板高度 × 交易日的只数。',
+      '旁边放「平面 / 立体」的分段开关：立体看形状，平面读数。',
+    ],
+    avoid: ['只比一行或一列时用条形图。', '有正负的量用 MatrixHeat。', '小于 300px 宽的格子里用平面。'],
+    a11y: [
+      '画布外面是一个可聚焦的组，方向键走格，当前格由播报区读出行、列、值。',
+      '画布对读屏隐藏，旁边有一张同样内容的表格。',
+      '滚轮不拦，页面照常滚；触屏竖着划是滚页面，横着划转视角。',
     ],
   },
   'percentile-band': {

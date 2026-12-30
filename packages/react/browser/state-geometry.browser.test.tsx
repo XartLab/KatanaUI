@@ -58,17 +58,25 @@ const rect = (el: Element) => {
 const frame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 /** 逐帧采样 read()，直到 ms 毫秒。 */
-async function sample(read: () => number, ms: number) {
+async function sample(read: () => number, ms: number, times: number[] = []) {
   const out: number[] = []
   const end = performance.now() + ms
   while (performance.now() < end) {
     out.push(read())
+    times.push(performance.now())
     await frame()
   }
   return out
 }
 /** 相邻两帧的最大跳变。 */
 const maxStep = (xs: number[]) => xs.slice(1).reduce((m, x, i) => Math.max(m, Math.abs(x - xs[i]!)), 0)
+
+/** 相邻两次采样的最大跳变，按 60 帧折算：CI 机器掉一帧时两次隔 33ms，走两帧的路不算跳。 */
+const maxStepPerFrame = (xs: number[], times: number[]) =>
+  xs.slice(1).reduce((m, x, i) => {
+    const frames = Math.max(1, (times[i + 1]! - times[i]!) / (1000 / 60))
+    return Math.max(m, Math.abs(x - xs[i]!) / frames)
+  }, 0)
 
 /** 把组件内部的 setState 交给测试（一个 setter 一个用例）；在 effect 里交出去，渲染里不碰外面的变量。 */
 function controlled<T>(initial: T, render: (value: T) => ReactNode) {
@@ -114,6 +122,46 @@ async function busyKeepsGeometry(label: string) {
 describe('忙碌：Button pending 在原位说，字与宽度不变', () => {
   test('短字：宽高差为 0，转圈在内边距里', () => busyKeepsGeometry('保存草稿'))
   test('长字：宽高差为 0，转圈在内边距里', () => busyKeepsGeometry('同步全部持仓与委托'))
+})
+
+/** 转圈右缘到第一个字左缘的距离（布局盒，不量旋转后的外接框）。 */
+function spinnerGap(button: HTMLElement) {
+  const spinner = q('[data-slot="button-spinner"]')
+  const text = [...button.childNodes].find((node) => node.nodeType === Node.TEXT_NODE)
+  if (!text) throw new Error('按钮里没有文字节点')
+  const range = document.createRange()
+  range.selectNodeContents(text)
+  const box = button.getBoundingClientRect()
+  const borderLeft = parseFloat(getComputedStyle(button).borderLeftWidth)
+  return range.getBoundingClientRect().left - (box.left + borderLeft + spinner.offsetLeft + spinner.offsetWidth)
+}
+
+// #485（KATANAview#2862 的意见）：sm 的内边距 8px、转圈 7px，转圈贴住第一个字（间距 0）；md 只有 1px，high 密度下 md 压字 3px。
+// 转圈出来时左右内边距此消彼长（宽度不变），转圈与字之间至少留 3px。
+/** 进入 pending 后转圈与字至少隔 3px，按钮宽高不变，右内边距没被挤没。 */
+async function spinnerKeepsGap(size: 'sm' | 'md', density?: 'high') {
+  const c = controlled(false, (pending) => (
+    <div data-density={density}>
+      <Button size={size} pending={pending}>
+        快速保存
+      </Button>
+    </div>
+  ))
+  await mount(c.node)
+  const button = q('[data-slot="button"]')
+  const before = rect(button)
+  c.set(true)
+  await wait(400)
+  expect(spinnerGap(button), '转圈右缘到字').toBeGreaterThanOrEqual(3)
+  expect(rect(button).width).toBe(before.width)
+  expect(rect(button).height).toBe(before.height)
+  expect(parseFloat(getComputedStyle(button).paddingRight), '右内边距没被挤没').toBeGreaterThanOrEqual(2)
+}
+
+describe('忙碌：转圈不贴字', () => {
+  test('sm：转圈与字至少隔 3px，宽高不变', () => spinnerKeepsGap('sm'))
+  test('md：转圈与字至少隔 3px，宽高不变', () => spinnerKeepsGap('md'))
+  test('md · high 密度：转圈与字至少隔 3px，宽高不变', () => spinnerKeepsGap('md', 'high'))
 })
 
 // #353：忙碌态统一用 Button 的 pending / spinIcon，字不换、宽度不变；圆钮滑块的忙碌字叠在滑轨上。
@@ -294,10 +342,11 @@ describe('列表补位：一条收起，剩下的平滑补上', () => {
     const start = rect(second).top
     c.set('closing')
     setTimeout(() => c.set('gone'), TOAST_EXIT_MS)
-    const tops = [start, ...(await sample(() => rect(second).top, TOAST_EXIT_MS + 300))]
+    const times = [performance.now()]
+    const tops = [start, ...(await sample(() => rect(second).top, TOAST_EXIT_MS + 300, times))]
     const end = tops.at(-1)!
     expect(start - end, '第二条补到第一条的位置').toBeGreaterThan(30)
-    expect(maxStep(tops), '没有单帧跳变').toBeLessThanOrEqual(12)
+    expect(maxStepPerFrame(tops, times), '没有单帧跳变').toBeLessThanOrEqual(12)
   })
 })
 
@@ -477,19 +526,21 @@ describe('展开：一套测量高度，可中途掉头', () => {
     // 两次点击都用页内的 click()：userEvent 的往返在沙箱里要上百毫秒，等它落地时 snappy 可能已经走完，测的就不是「半途掉头」了（#367 查出的偶发红）。
     // 页内 click() 没有 pointerdown / keydown，不碰 data-instant，仍是鼠标那条有过渡的路。掉头点不按固定时刻，按量到的高度：走到 20%–80% 就掉头。
     trigger.click()
+    const times: number[] = []
     const opening: number[] = []
     const deadline = performance.now() + 1000
     while (performance.now() < deadline) {
       await frame()
       const h = height()
       opening.push(h)
+      times.push(performance.now())
       if (h >= 40 && h <= 160) break
     }
     const atTurn = opening.at(-1)!
     expect(atTurn, '展开中途能停在 20%–80%').toBeGreaterThanOrEqual(40)
     expect(atTurn).toBeLessThanOrEqual(160)
     trigger.click()
-    const closing = await sample(height, 500)
+    const closing = await sample(height, 500, times)
     // 量三件事：掉头后第一帧接着当前高度（没冲到满高、也没塌成 0）；此后单调回落；全程没有单帧跳变。
     expect(Math.abs(closing[0]! - atTurn), '掉头的第一帧接着当前高度').toBeLessThanOrEqual(40)
     expect(closing[0], '掉头后没冲到满高').toBeLessThan(200)
@@ -498,7 +549,7 @@ describe('展开：一套测量高度，可中途掉头', () => {
       closing.every((h, i) => i === 0 || h <= closing[i - 1]! + 0.5),
       '掉头后单调回落',
     ).toBe(true)
-    expect(maxStep([...opening, ...closing]), '没有单帧跳变').toBeLessThanOrEqual(60)
+    expect(maxStepPerFrame([...opening, ...closing], times), '没有单帧跳变').toBeLessThanOrEqual(60)
     expect(closing.at(-1)).toBe(0)
   })
 

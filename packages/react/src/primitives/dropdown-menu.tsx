@@ -166,21 +166,32 @@ function DropdownMenuRadioGroup({ ...props }: ComponentProps<typeof DropdownMenu
   return <DropdownMenuPrimitive.RadioGroup data-slot="dropdown-menu-radio-group" {...props} />
 }
 
+/** variant="bare"：同勾选项的 bare，不带皮肤也不带勾选列（一排图标里选一个）。 */
 function DropdownMenuRadioItem({
   className,
   children,
+  variant = 'default',
   ...props
-}: ComponentProps<typeof DropdownMenuPrimitive.RadioItem>) {
+}: ComponentProps<typeof DropdownMenuPrimitive.RadioItem> & {
+  /** bare skips the row skin and the check column. */
+  variant?: 'default' | 'bare'
+}) {
   return (
     <DropdownMenuPrimitive.RadioItem
       data-slot="dropdown-menu-radio-item"
-      className={cn(menuCheckRowClass, className)}
+      className={cn(variant === 'default' && menuCheckRowClass, className)}
       {...props}
     >
-      <MenuCheckColumn>
-        <DropdownMenuPrimitive.ItemIndicator>✓</DropdownMenuPrimitive.ItemIndicator>
-      </MenuCheckColumn>
-      {children}
+      {variant === 'bare' ? (
+        children
+      ) : (
+        <>
+          <MenuCheckColumn>
+            <DropdownMenuPrimitive.ItemIndicator>✓</DropdownMenuPrimitive.ItemIndicator>
+          </MenuCheckColumn>
+          {children}
+        </>
+      )}
     </DropdownMenuPrimitive.RadioItem>
   )
 }

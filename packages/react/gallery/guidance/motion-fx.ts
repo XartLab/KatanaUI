@@ -120,6 +120,31 @@ const motionFx: GuidanceMap = {
     avoid: ['线的疏密不表示任何数据。', '一屏不要放多个在跑的：每帧要重切 9 条等级。'],
     a11y: ['画布 aria-hidden；减少动态效果时只画相位 0 的一帧；paused 定格；屏外与标签页隐藏时停。'],
   },
+  'wind-field': {
+    aliases: ['wind-field', 'Grass field', 'Rotor downwash', 'Wind vortex', '风场', '草地'],
+    use: [
+      '封面、空状态、加载页的底：默认底风 26px/s，旋翼间距 120px、环量 220px/s、核半径 46px（飞高时到 1.5 倍）、下洗外流 80px/s。',
+      '一个周期 16 秒：0–1 秒原地起转（转速 0→1）、1–2.2 秒爬升、2.2–11.6 秒横向 8 字（中段舱前倾到 0.85）、12.2–14.6 秒悬停拆层、14.8–16 秒降落停转；打到地面的下洗 = 转速 ×（1 − 0.35 × 高度）×（1 − 0.4 × 前倾）。',
+      '水波只在涡旋到了水上才起：涡心离河道中线不超过半宽为满，往外一个核半径内降到 0。',
+      'onFrame 每帧回传飞行状态与旋翼间距，叠加层（如演示里的旋翼机）在里面同步画：旋翼毂正在两个风眼上方。',
+      '花：flowers 是带花的草的比例（默认 0.04），只在传了第四个颜色时画。',
+      '草长 12px（远处按纵深缩到 75%），朝向偏右 0.18 rad、散布 ±0.35 rad；根宽 1.4px，梢收到 25%；颜色从根色（--k-chart-grid-borderColor）到梢色（--k-content-tertiary-foreground）按 s 插值。',
+      '水波：波长 14px、外扩 28px/s、振幅按 e^(-r/50) 衰减；28 × 16 是 14 的整数倍，所以水波也 16 秒回到起点。',
+      '要固定画面用 still={ time }；截图与测试都用它。',
+    ],
+    avoid: ['草的朝向、疏密不表示任何数据。', '一屏不要放多个在跑的；密度 30（约 9 万根）只放一个。'],
+    a11y: ['画布 aria-hidden；减少动态效果画 t = 0 的一帧；paused 定格；屏外与标签页隐藏时停。'],
+  },
+  'slice-stack': {
+    aliases: ['slice-stack', 'Sprite stacking', 'Voxel slices', 'Exploded view', '切片叠层', '拆层'],
+    use: [
+      '合拢间距默认等于 scale（演示的旋翼机用 0.9 × scale），拆满时每层再拉开 explodeGap（默认 4 × scale）。',
+      '每层明暗从最下 0.62 线性到最上 1；影子是所有层的剪影，落在落点、不随 lift 抬高，透明度由调用方给。',
+      '要跟别的动效同步，在对方的帧回调里调 drawSliceStack；挂件（桨叶、灯）按 sliceToScreen(局部格, 层, 姿态, 落点) 算位置。',
+    ],
+    avoid: ['不要用它表示数据。', '不要开平滑缩放：像素风就是硬边。'],
+    a11y: ['装饰时 aria-hidden；传 label 时是 role=img。'],
+  },
   'chart-ground': {
     aliases: ['chart-ground', 'Perspective grid', 'Synthwave grid', 'Graph paper'],
     use: [

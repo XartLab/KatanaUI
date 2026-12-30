@@ -111,7 +111,7 @@ function usePressOnMount(press: 'all' | 'first') {
 function WorstGrid({ rows, width, press }: { rows: readonly Order[]; width: number; press: 'all' | 'first' }) {
   const box = usePressOnMount(press)
   return (
-    <div ref={box} style={{ display: 'flex', height: 150, width }}>
+    <div ref={box} style={{ display: 'flex', height: 150, width, maxWidth: '100%' }}>
       <DataGrid
         columns={COLUMNS}
         layout={LAYOUT}

@@ -1721,8 +1721,8 @@ for (const theme of THEMES) {
       // .on（:134-137）橙底 + glow-orange；.ok（:138-141）绿底 + 0 0 6px 同色。
       await expect(led('状态 accent')).toHaveCSS('background-color', await token(page, '--accent'))
       await expect(led('状态 accent')).toHaveCSS('box-shadow', await resolved(page, 'box-shadow', 'var(--glow-orange)'))
-      await expect(led('状态 ok')).toHaveCSS('background-color', await token(page, '--signal-green'))
-      await expect(led('状态 danger')).toHaveCSS('background-color', await token(page, '--signal-red'))
+      await expect(led('状态 ok')).toHaveCSS('background-color', await token(page, '--status-ok'))
+      await expect(led('状态 danger')).toHaveCSS('background-color', await token(page, '--status-danger'))
       // .link-a（:158-161）、.sm（:174-177）、.hollow（:178-182）。
       await expect(led('联动组 A')).toHaveCSS('background-color', await token(page, '--link-a'))
       await expect(led('小灯')).toHaveCSS('width', '6px')
@@ -1759,7 +1759,7 @@ for (const theme of THEMES) {
       )
       await expect(lcd.locator('.k-lcd').filter({ hasText: 'FOCUS' }).locator('.v')).toHaveCSS(
         'color',
-        await token(page, '--signal-orange'),
+        await token(page, '--accent'),
       )
       await expect(lcd.locator('.k-lcd').filter({ hasText: 'WARN' }).locator('.v')).toHaveCSS(
         'color',
@@ -2327,7 +2327,7 @@ for (const theme of THEMES) {
       // 刻度：五个刻度字，弱势的指针是红色。
       const gauges = meters.getByTestId('meter-gauges').locator('.k-meter')
       await expect(gauges.nth(0).locator('.k-meter-ticks span')).toHaveText(['0', '25', '50', '75', '100'])
-      await expect.poll(() => bg(gauges.nth(1).locator('.k-meter-pin'))).toBe(await token(page, '--signal-red'))
+      await expect.poll(() => bg(gauges.nth(1).locator('.k-meter-pin'))).toBe(await token(page, '--status-danger'))
       await expect.poll(() => bg(gauges.nth(0).locator('.k-meter-pin'))).toBe(await token(page, '--ink-100'))
       // sync：右侧大百分比，字比条上的数大得多；评估点刻度画在最右。
       const sync = meters.getByTestId('meter-sync').locator('.k-meter').first()
@@ -2445,7 +2445,7 @@ for (const theme of THEMES) {
       await expect(gate.locator('.k-consensus-lamp')).toBeVisible()
       const verdict = blocked.locator('.k-consensus-verdict')
       await expect(verdict).toHaveText('不可推进')
-      await expect.poll(() => color(verdict)).toBe(await token(page, '--signal-red'))
+      await expect.poll(() => color(verdict)).toBe(await token(page, '--status-danger'))
       await expect(blocked.locator('.k-consensus-summary')).toContainText('1 通过 · 0 接近 · 1 未过 · 1 未填')
       await expect(blocked.locator('.k-consensus-hash')).toHaveText('—')
       await expect(blocked.locator('.k-consensus-party[data-state="unknown"]')).toContainText('未返回')
@@ -2947,9 +2947,9 @@ for (const theme of THEMES) {
       // A 股件：本页根上是 data-updown="cn"（红涨绿跌，评审 #78），封住是红、跌停是绿。
       await expect(page.locator('html')).toHaveAttribute('data-updown', 'cn')
       expect(await labelColor('600002')).toBe(await tokenColor('--pnl-up'))
-      expect(await labelColor('600002')).toBe(await tokenColor('--signal-red'))
+      expect(await labelColor('600002')).toBe(await tokenColor('--status-danger'))
       expect(await labelColor('603007')).toBe(await tokenColor('--pnl-down'))
-      expect(await labelColor('603007')).toBe(await tokenColor('--signal-green'))
+      expect(await labelColor('603007')).toBe(await tokenColor('--status-ok'))
       expect(await labelColor('000003')).toBe(await tokenColor('--signal-amber'))
       // 选中行左侧 2px 强调条；点另一行，条跟着走。
       const shadow = (code: string) =>
@@ -3693,8 +3693,8 @@ for (const theme of THEMES) {
       await expect(area.getByTestId('alert-danger')).toHaveAttribute('role', 'alert')
       const danger = area.getByTestId('alert-danger')
       await expect(danger).toHaveCSS('border-left-width', '2px')
-      await expect(danger).toHaveCSS('border-left-color', await token(page, '--signal-red'))
-      await expect(area.getByTestId('alert-ok')).toHaveCSS('border-left-color', await token(page, '--signal-green'))
+      await expect(danger).toHaveCSS('border-left-color', await token(page, '--status-danger'))
+      await expect(area.getByTestId('alert-ok')).toHaveCSS('border-left-color', await token(page, '--status-ok'))
       await expect(area.getByTestId('alert-warn')).toHaveCSS('border-left-color', await token(page, '--signal-amber'))
       // 有图标的那条：svg 在标题左边（x 更小），16px 见方。
       const icon = (await danger.locator('svg').boundingBox())!
@@ -3721,7 +3721,7 @@ for (const theme of THEMES) {
       await expect.poll(fraction).toBe(0.5)
       await expect(area.getByTestId('progress-ok').locator('[data-slot=progress-indicator]')).toHaveCSS(
         'background-color',
-        await token(page, '--signal-green'),
+        await token(page, '--status-ok'),
       )
       const indeterminate = area.getByTestId('progress-indeterminate')
       await expect(indeterminate).not.toHaveAttribute('aria-valuenow', /.*/)
@@ -3963,7 +3963,7 @@ for (const theme of THEMES) {
         'aria-describedby',
         new RegExp(`(^| )${await description.getAttribute('id')}( |$)`),
       )
-      await expect(label).toHaveCSS('color', await token(page, '--signal-red'))
+      await expect(label).toHaveCSS('color', await token(page, '--status-danger'))
       expect(normal).not.toBe(await label.evaluate((el) => getComputedStyle(el).color))
       // 横向的字段：点标签勾上/取消勾选框。
       const box = area.getByRole('checkbox')
@@ -4150,7 +4150,7 @@ for (const theme of THEMES) {
       const dot = bells.nth(2).locator('[data-slot="notification-bell-badge"]')
       await expect(dot).toHaveText('')
       await expect.poll(async () => (await dot.boundingBox())?.width).toBe(8)
-      await expect(badge).toHaveCSS('background-color', await token(page, '--signal-orange'))
+      await expect(badge).toHaveCSS('background-color', await token(page, '--accent'))
     })
 
     test('状态图标：五种各有名字与颜色；进行中的弧在转；换到成功时对勾一笔画出来（中途取样）', async ({ page }) => {
@@ -4255,7 +4255,7 @@ for (const theme of THEMES) {
       await expect(row.locator('[data-glyph="error"] path')).toHaveCSS('animation-name', 'k-ai-shake')
       await expect(row.locator('[data-slot="ai-status-icon"] > span').last()).toHaveCSS(
         'color',
-        await token(page, '--signal-red'),
+        await token(page, '--status-danger'),
       )
       // 检索：带细节。
       await area.getByRole('button', { name: 'searching', exact: true }).click()
@@ -4295,7 +4295,7 @@ for (const theme of THEMES) {
       await expect.poll(async () => (await read()).total).toBeGreaterThan(2000)
       const idle = await read()
       expect(idle.best).toBe(255)
-      const want = await rgba(page, await token(page, '--signal-orange'))
+      const want = await rgba(page, await token(page, '--accent'))
       expect(idle.rgb.every((v, i) => Math.abs(v - (want[i] as number)) <= 3)).toBe(true)
       expect(Math.abs(idle.skew)).toBeLessThan(0.03)
       // 在动：隔一会儿画面不一样。
@@ -4335,7 +4335,7 @@ for (const theme of THEMES) {
       const ratio = await page.evaluate(() => window.devicePixelRatio)
       // KATANA：6 个字 * 6 列 - 1 = 35 列，每格 6px 加 1px 间隔，宽 35 * 7 - 1 = 244。
       await expect.poll(() => canvas.evaluate((el: HTMLCanvasElement) => el.width)).toBe(Math.round(244 * ratio))
-      const want = await rgba(page, await token(page, '--signal-orange'))
+      const want = await rgba(page, await token(page, '--accent'))
       const lit = () =>
         canvas.evaluate((el: HTMLCanvasElement, rgb) => {
           const data = el.getContext('2d')!.getImageData(0, 0, el.width, el.height).data
@@ -4452,7 +4452,7 @@ for (const theme of THEMES) {
       const keyword = block.locator('[data-token="keyword"]').first()
       const orange = await page.evaluate(() => {
         const probe = document.createElement('i')
-        probe.style.color = 'var(--signal-orange)'
+        probe.style.color = 'var(--accent)'
         document.body.append(probe)
         const color = getComputedStyle(probe).color
         probe.remove()
@@ -5146,10 +5146,10 @@ for (const theme of THEMES) {
       // 示例 A 涨 3.1%：封顶的涨色；示例 D 跌 2.9%：深跌色。
       await expect
         .poll(() => paint(cells.filter({ hasText: '+3.10%' }), 'backgroundColor'))
-        .toEqual(await swatch(page, 'color-mix(in srgb, var(--pnl-up) 100%, var(--bg-000))'))
+        .toEqual(await swatch(page, 'color-mix(in srgb, var(--pnl-up-area) 100%, var(--bg-000))'))
       await expect
         .poll(() => paint(cells.filter({ hasText: '-2.90%' }), 'backgroundColor'))
-        .toEqual(await swatch(page, 'color-mix(in srgb, var(--pnl-down) 100%, var(--bg-000))'))
+        .toEqual(await swatch(page, 'color-mix(in srgb, var(--pnl-down-area) 100%, var(--bg-000))'))
       await expect(map.locator('.k-treemap-legend li')).toHaveCount(7)
       await map.getByRole('button', { name: '板块二' }).click()
       await expect(cells).toHaveCount(2)
@@ -5352,12 +5352,12 @@ test('文档站默认就是 Graphite：不带 ?theme= 时页面底色与内容�
 }) => {
   await page.goto('/#/button')
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'graphite')
-  // Graphite 的 bg-000 = #000000、bg-100 = #070707；Console 的 bg-100 是 #141311，默认要是 Console 就会红。
+  // Graphite 的 bg-000 = #222222、bg-100 = #000000；Console 的 bg-100 是 #141311，默认要是 Console 就会红。
   // 目录栏现在直接贴着页面底（透明），bg-100 落在右边的内容面板上。
-  await expect(page.locator('html')).toHaveCSS('background-color', 'rgb(0, 0, 0)')
+  await expect(page.locator('html')).toHaveCSS('background-color', 'rgb(34, 34, 34)')
   await expect(page.getByRole('navigation', { name: '文档目录' })).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
-  await expect(page.locator('.gal-main')).toHaveCSS('background-color', 'rgb(7, 7, 7)')
-  expect(await token(page, '--bg-100')).toBe('rgb(7, 7, 7)')
+  await expect(page.locator('.gal-main')).toHaveCSS('background-color', 'rgb(0, 0, 0)')
+  expect(await token(page, '--bg-100')).toBe('rgb(0, 0, 0)')
 })
 
 test('目录：按类分组；直接打开 #/<件名>；点链接换页、后退回上一页；没有的页写原因', async ({ page }) => {
@@ -6311,9 +6311,9 @@ for (const theme of THEMES) {
     await expect(links.nth(1)).toContainText('策略引擎')
     await expect(links.nth(1)).toContainText('310 ms')
     await expect(links.nth(3)).toContainText('心跳 1 秒前')
-    await expect.poll(() => bg(links.nth(0).locator('.k-led'))).toBe(await token(page, '--signal-red'))
+    await expect.poll(() => bg(links.nth(0).locator('.k-led'))).toBe(await token(page, '--status-danger'))
     await expect.poll(() => bg(links.nth(1).locator('.k-led'))).toBe(await token(page, '--signal-amber'))
-    await expect.poll(() => bg(links.nth(3).locator('.k-led'))).toBe(await token(page, '--signal-green'))
+    await expect.poll(() => bg(links.nth(3).locator('.k-led'))).toBe(await token(page, '--status-ok'))
     // 策略表：出错的最前，左边是红边，出错说明可见；每行有状态字。
     const rows = frame.locator('.k-sysmon-row')
     await expect(rows).toHaveCount(4)
@@ -6327,7 +6327,7 @@ for (const theme of THEMES) {
     // 额度条：93% 越过 90% 预警线，琥珀；42% 绿；长度跟占用成比例。
     const fillOf = (row: Locator) => row.locator('.k-sysmon-quota-track > span')
     await expect.poll(() => bg(fillOf(rows.first()))).toBe(await token(page, '--signal-amber'))
-    await expect.poll(() => bg(fillOf(rows.nth(1)))).toBe(await token(page, '--signal-green'))
+    await expect.poll(() => bg(fillOf(rows.nth(1)))).toBe(await token(page, '--status-ok'))
     const trackBox = (await rows.nth(1).locator('.k-sysmon-quota-track').boundingBox())!
     const fillBox = (await fillOf(rows.nth(1)).boundingBox())!
     expect(fillBox.width / trackBox.width).toBeGreaterThan(0.38)
@@ -6350,7 +6350,7 @@ for (const theme of THEMES) {
     await expect(events).toHaveCount(6)
     await expect(events.first()).toContainText('委托被拒')
     await expect(events.first().locator('time')).toHaveText('20 秒前')
-    await expect(events.first()).toHaveCSS('border-left-color', await token(page, '--signal-red'))
+    await expect(events.first()).toHaveCSS('border-left-color', await token(page, '--status-danger'))
     await expect(events.nth(3)).toHaveCSS('border-left-color', await token(page, '--signal-amber'))
     await frame.getByRole('button', { name: '错误' }).click()
     await expect(events).toHaveCount(2)
@@ -6551,8 +6551,8 @@ for (const theme of THEMES) {
     await expect(evidence.nth(2).locator('.k-hl-stance')).toHaveText('反对')
     // 支持与反对不单靠颜色（有字），颜色也不同。
     const dot = (n: Locator) => n.locator('.k-hl-stance i').evaluate((e) => getComputedStyle(e).backgroundColor)
-    expect(await dot(evidence.nth(0))).toBe(await token(page, '--signal-green'))
-    expect(await dot(evidence.nth(2))).toBe(await token(page, '--signal-red'))
+    expect(await dot(evidence.nth(0))).toBe(await token(page, '--status-ok'))
+    expect(await dot(evidence.nth(2))).toBe(await token(page, '--status-danger'))
     await expect(body.locator('.k-hl-asset')).toContainText('先进制造主题篮子')
     await item('h1').locator('.k-hl-row').click()
     await expect(frame.locator('.k-hl-body')).toHaveCount(0)
@@ -8320,7 +8320,7 @@ for (const theme of THEMES) {
       await expect.poll(() => group.evaluate((el) => getComputedStyle(el).borderTopColor)).not.toBe(before)
       const bad = area.locator('[data-slot="input-group"]').nth(3)
       await expect(bad.getByRole('textbox')).toHaveAttribute('aria-invalid', 'true')
-      expect(await bad.evaluate((el) => getComputedStyle(el).borderTopColor)).toBe(await token(page, '--signal-red'))
+      expect(await bad.evaluate((el) => getComputedStyle(el).borderTopColor)).toBe(await token(page, '--status-danger'))
     })
 
     test('OtpField：输入字翻进格里，外框滑到下一格（带分组间隔），填满回调，错码标红，退格回退，掩码显示点', async ({
@@ -8357,7 +8357,7 @@ for (const theme of THEMES) {
       await page.keyboard.type('00')
       await expect(area.locator('[data-gallery-otp-result]')).toHaveText('验证码错误')
       await expect(input).toHaveAttribute('aria-invalid', 'true')
-      await expect(slots.first()).toHaveCSS('border-top-color', await token(page, '--signal-red'))
+      await expect(slots.first()).toHaveCSS('border-top-color', await token(page, '--status-danger'))
       await area.getByRole('button', { name: '重来' }).click()
       await input.click()
       await page.keyboard.type('246810')
@@ -8450,7 +8450,7 @@ for (const theme of THEMES) {
       await expect(box).toHaveValue('突破前高\n回踩确认')
       await expect(area.getByRole('textbox', { name: '备注 错误' })).toHaveCSS(
         'border-top-color',
-        await token(page, '--signal-red'),
+        await token(page, '--status-danger'),
       )
     })
 
@@ -10103,6 +10103,8 @@ const MOTION_FX_IDS = [
   'dither-image',
   'pixel-brush-canvas',
   'contour-field',
+  'wind-field',
+  'slice-stack',
   'chart-ground',
   'segment-counter',
   'geometric-title',

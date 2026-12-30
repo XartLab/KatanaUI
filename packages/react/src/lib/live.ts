@@ -167,17 +167,25 @@ function spotsIn(container: HTMLElement): Map<string, Spot> {
  * ids 的顺序变了，让行用 FLIP（First-Last-Invert-Play）从旧位置平滑移到新位置，LIVE_REORDER_MS（240ms），缓动 --ease-snappy。
  * 子元素用 data-live-id 标识；没渲染的行（虚拟列表之外的）没有元素，跳过；新出现的行没有旧位置，也跳过（它走 useEnterMarks）。
  * 用 Web Animations API 的 element.animate，只动 transform，不改 DOM 顺序，也不占用元素的 className / style。
+ * layout（可选，如行高）跟 ids 一起变时不播、直接到位：行在变高，只挪位置会让挪动中的行互相盖住（#552）。
  * 旧位置在顺序要变的那次渲染里量：这时 DOM 还没动，量到的就是眼前看到的（播到一半的行带着它此刻的位移，所以接着走不跳），
  * 顺序没变的提交一次都不量。以前每次提交都量，刚写完 DOM 就读，逼浏览器当场重算（切页时每张表一次）。
  */
-export function useFlipList(containerRef: RefObject<HTMLElement | null>, ids: readonly string[]): void {
+export function useFlipList(
+  containerRef: RefObject<HTMLElement | null>,
+  ids: readonly string[],
+  layout?: string | number,
+): void {
   const animations = useRef(new Map<string, Animation>())
   const lastIds = useRef<readonly string[]>(ids)
+  const lastLayout = useRef(layout)
   const before = useRef<Map<string, Spot> | null>(null)
   // 只读 DOM、不改；渲染重跑或被丢掉都无妨，下次照样重量。
   // oxlint-disable-next-line react/refs -- 提交以后旧位置就没了，只能在渲染里量；它不影响渲染结果
   if (!sameIds(lastIds.current, ids)) before.current = containerRef.current ? spotsIn(containerRef.current) : null
   useLayoutEffect(() => {
+    const sameLayout = lastLayout.current === layout
+    lastLayout.current = layout
     if (sameIds(lastIds.current, ids)) return
     lastIds.current = ids
     const container = containerRef.current
@@ -186,7 +194,7 @@ export function useFlipList(containerRef: RefObject<HTMLElement | null>, ids: re
     if (!container) return
     for (const animation of animations.current.values()) animation.cancel()
     animations.current.clear()
-    if (!from?.size) return
+    if (!sameLayout || !from?.size) return
     // 时长读容器上的 --dur-reorder（不是常量）：减少动态效果（data-motion，tokens.css 的 data-motion 块）把它改成 0s，这时直接到位不播。
     // 正式构建把 240ms 压成 .24s，得认单位：只取数字会变成 0.24 毫秒，等于没播。
     const duration = cssSeconds(container, '--dur-reorder', LIVE_REORDER_MS / 1000) * 1000

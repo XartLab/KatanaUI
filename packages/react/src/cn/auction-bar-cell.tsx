@@ -60,6 +60,7 @@ export function AuctionBarCell({
   const ratio = auctionRatio(amount, previous)
   const shares = auctionBarShares(amount, previous, limitBid, max)
   const ratioText = ratio === null ? '—' : ratio.toFixed(2)
+  // 加亮按写出来的两位小数判：0.9996 写「1.00」就加亮，字与亮不打架。
   const aria = labels.aria({
     amount: formatCnAmount(amount),
     previous: formatCnAmount(previous),
@@ -90,7 +91,7 @@ export function AuctionBarCell({
       <span
         className="k-abc-text"
         data-slot="auction-bar-text"
-        data-above={(!pending && ratio !== null && ratio >= 1) || undefined}
+        data-above={(!pending && ratio !== null && Number(ratioText) >= 1) || undefined}
         aria-hidden="true"
       >
         {pending ? labels.pending : ratioText}

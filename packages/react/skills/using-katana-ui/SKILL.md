@@ -45,7 +45,10 @@ Never import from `src/` or `lib/` paths inside the package.
 - **Values are controlled the same way everywhere.** `value` / `defaultValue` / `onValueChange`. Do not look for `onChange` or `selected`.
 - **Numbers are numbers.** Prices, changes and quantities are `number` (some grid columns also accept decimal strings). Format with `formatPrice(value, { precision })` or `{ tick }` — pass the instrument's tick (A-shares 0.01, crypto 1e-8) instead of hard-coding decimals.
 - **Percentages are in percent units.** `changePct: 1.5` means 1.5 %, not 0.015.
-- **Up/down colour follows the theme**, not a hard-coded red or green. Read `--k-tone-up-foreground` / `--k-tone-down-foreground` if you draw your own.
+- **Up/down colour follows the theme**, not a hard-coded red or green. Read `--k-tone-up-foreground` / `--k-tone-down-foreground` if you draw your own; for small text on a tinted chip use `--pnl-up-text` / `--pnl-down-text` (they pass 4.5:1 in every theme).
+- **Direction marks vs status marks.** A badge that says which way something moved (limit-up, dive) is `<Tag tone="up" | "down">` and follows `data-updown`; an alert or note is a status tone (`info`, `warn`), never up/down. Give `maxWidth` when the text comes from translations: `<Tag tone="info" maxWidth="7em">{t('priceAlert')}</Tag>`.
+
+- **Operation feedback is in place, not in a dialog.** One button waiting on one request: `Button` `pending`. A longer operation: keep an `OpStatus` mounted under the button (`tone`, `text`, optional `progress`) so the layout never jumps. A destructive step: `InlineConfirm` under the button, kept mounted and toggled with `open`. Many items at once: `BatchProgress` with the outcome written in `summary`.
 
 ## Themes, density, emphasis
 
@@ -121,11 +124,68 @@ set({ symbol: 'ETHUSDT' })
 
 Subscribe only to the fields you use — the crosshair changes on every pointer move. Pass `null` as the group to unlink. Charts take a `linkGroup` prop and join on their own.
 
+## Event feeds
+
+`MoveFeed` (from `@katana-ui/react/cn`) lists intraday moves and alerts, newest first. You push the items; it never fetches or polls. For a dashboard tile:
+
+```tsx
+import { MoveFeed, cnLabelsZh, type MoveItem } from '@katana-ui/react/cn'
+
+const items: MoveItem[] = [
+  { id: 'e1', time: '09:55:03', at: 1765763703000, name: '示例甲', code: '605990', type: 'sealUp', value: 9.98, price: 10.99, unread: true },
+  { id: 'e2', time: '09:58:00', at: 1765763880000, name: '示例丙', type: 'priceAlert', detail: '上穿 12.30', price: 12.31 },
+]
+
+<MoveFeed
+  items={items}
+  display={{ merge: true, timeFormat: "relative" }}
+  height="fill"
+  labels={{ ...cnLabelsZh.moveFeed, extra: (price, item) => (item.type === 'priceAlert' ? `成交 ${price}` : price) }}
+  onSelect={(item, row) => markRead(row.ids)}
+/>
+```
+
+- `merge` folds the same symbol and type into one row with ×N. `onSelect` gets the whole row; mark all of `row.ids` read yourself.
+- `value` is the main figure; only a percent change is coloured up/down. `detail` replaces it with text (an alert's condition) and is never coloured; `price` is the secondary figure, hidden under 420 px.
+- Put it in a sized block or grid cell: it switches layout by its own width (under 300 px it folds each row onto two lines).
+
 ## Charts
 
 - Give a chart either a fixed `height` or `height="fill"` inside a sized container. With `fill` the chart drops parts as it gets shorter: under 160 px no legend, annotations or corner buttons; under 50 px only the data.
 - Thresholds (`thresholds`), event tracks (`annotations`) and gaps (`gaps: 'break' | 'connect' | { maxGap }`) are props on the series charts; do not draw them on top yourself.
 - Missing values are `null`, never `0` or `NaN` — a zero is a real value.
+- Category colours on a screen that also shows up/down (factor scores, score breakdowns): `assignToneSafeSeries(keys)` from `@katana-ui/react/quant`. `--series-1`, `--series-3` and `--series-7` read as up or down in one of the two conventions.
+- Score breakdowns: `ContributionBar` (segment length = points ÷ `max`, `null` = missing) with `BreakdownCard` on hover. Pass the target from `onActive` as the card's `placement.anchor` and render the card in a portal; the card keeps itself inside the viewport. Advance/decline counts: `UpFlatDownBar` (follows `data-updown`).
+
+```tsx
+const colors = assignToneSafeSeries(['momentum', 'turnover'])
+const [hover, setHover] = useState<{ key: string | null; el: HTMLElement } | null>(null)
+const heads = { raw: t('Raw'), score: t('Score'), weight: t('Weight'), contribution: t('Contribution') }
+
+<ContributionBar
+  parts={[
+    { key: 'momentum', label: t('Momentum'), value: 28.8, color: colors.momentum! },
+    { key: 'turnover', label: t('Turnover'), value: null, color: colors.turnover! },
+  ]}
+  max={100}
+  text={{ label: t('Score 29, from 1 of 2 items') }}
+  active={hover?.key ?? null}
+  onActive={(key, el) => setHover(el ? { key, el } : null)}
+/>
+{hover && createPortal(
+  <BreakdownCard
+    title="600000" summary={t('Score 29')} active={hover.key} placement={{ anchor: hover.el }}
+    table={{
+      heads,
+      rows: [
+        { key: 'momentum', label: t('Momentum'), color: colors.momentum!, value: { raw: '+9.98%', score: '96', weight: '30%', contribution: '28.8' } },
+        { key: 'turnover', label: t('Turnover'), color: colors.turnover!, missing: t('Missing, not scored: no data') },
+      ],
+    }}
+  />,
+  document.body,
+)}
+```
 
 ## Before you ship a screen
 

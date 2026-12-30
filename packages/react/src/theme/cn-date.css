@@ -26,11 +26,25 @@
   font: inherit;
 }
 .k-tdp-step {
+  flex: none;
   padding: 0 var(--space-1);
   color: var(--ink-200);
 }
+/* 窄栏（#499）：日期与占位字不折行、不截断（日期要比对），图标与两个按钮不被压扁；件按内容宽（约 160px），比它还窄的容器里整件溢出，不一字一行。 */
+.k-tdp-pick > svg {
+  flex: none;
+}
+.k-tdp-value {
+  flex: none;
+  white-space: nowrap;
+}
+.k-tdp-pick:disabled {
+  /* 「无可选交易日」要读得出来：次级前景，不用更淡的 tertiary（日历里不可选的格用它）。 */
+  color: var(--k-content-secondary-foreground);
+  cursor: default;
+}
 .k-tdp-step:hover:not(:disabled),
-.k-tdp-pick:hover,
+.k-tdp-pick:hover:not(:disabled),
 .k-tdp-pick[aria-expanded='true'] {
   background: var(--alpha-white-8);
 }
@@ -43,8 +57,8 @@
   outline: 2px solid var(--focus-ring);
   outline-offset: -2px;
 }
-.k-tdp[data-closed] .k-tdp-value {
-  color: var(--ink-300);
+.k-tdp:is([data-closed], [data-outside]) .k-tdp-value {
+  color: var(--k-content-secondary-foreground);
   text-decoration: line-through;
 }
 .k-tdp-pop .k-cal-cell[data-unavailable] {

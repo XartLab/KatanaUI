@@ -2,7 +2,7 @@
 import { CnFunction } from "cn";
 import { CSSProperties, ComponentProps, ElementType, HTMLAttributes, KeyboardEvent as KeyboardEvent$1, PointerEvent as PointerEvent$1, ReactElement, ReactNode, Ref, RefObject } from "react";
 import { Accordion as Accordion$1, AccordionItem as AccordionItem$1, AccordionPanel, AccordionTrigger as AccordionTrigger$1 } from "@ui-sdk/react/accordion";
-import { Severity, SeverityExt } from "./series-geometry.js";
+import { ChartStatusProps, Severity, SeverityExt } from "./series-geometry.js";
 import { AlertDialog as AlertDialog$1, AlertDialogBackdrop, AlertDialogContent as AlertDialogContent$1, AlertDialogDescription as AlertDialogDescription$1, AlertDialogTitle as AlertDialogTitle$1, AlertDialogTrigger as AlertDialogTrigger$1 } from "@ui-sdk/react/alert-dialog";
 import { VariantProps } from "class-variance-authority";
 import { Checkbox as Checkbox$1 } from "@ui-sdk/react/checkbox";
@@ -24,7 +24,9 @@ import { CalendarEventProps } from "./calendar-events.js";
 import "./rating-text.js";
 import "./symbol-note.js";
 import "./watchlist.js";
-import { Tone } from "./index2.js";
+import { Tone } from "./tone.js";
+import { Avatar as Avatar$1 } from "@ui-sdk/react/avatar";
+import { Token as Mention, TokenInputValue, TokenInputValue as MentionValue, fromText as mentionsFromText, toText as mentionsToText } from "@ui-sdk/react/token-input";
 import { DotAgentProps, DotAgentProps as DotAgentProps$1, DotAgentStep, DotCountdownProps, DotCountdownProps as DotCountdownProps$1, DotFieldProps, DotFieldProps as DotFieldProps$1, DotIdenticonProps, DotIdenticonProps as DotIdenticonProps$1, DotNumberProps, DotNumberProps as DotNumberProps$1, DotStep, formatTimeLeft, useDotSequence } from "@katana-ui/dots/react";
 import { DOT_AGENT_STATES, DOT_AGENT_STATUSES, DOT_FIELD_PRESETS, DOT_FIELD_PRESET_NAMES, DOT_LAYOUTS, DOT_LOOKS, DOT_LOOK_NAMES, DOT_MORPHS, DOT_PATTERNS, DOT_PATTERN_NAMES, DOT_SHAPES, DOT_TONE_COLOR, DotAgentSpec, DotAgentStatus, DotCell, DotFieldConfig, DotFieldController, DotFieldOptions, DotFieldPreset, DotLattice, DotLayout, DotLookName, DotLookSpec, DotMorph, DotPattern, DotPreset, DotShape, DotStatus, DotStatusItem, DotTone, FieldInput, ImageToGridOptions, PatternDef, buildLattice, createDotField as createDotField$1, definePattern, ditherGrid, fromPresetJson, imageToGrid, pixelsToGray, resampleSeries, sampleField, toPresetJson } from "@katana-ui/dots";
 import { StorageLike } from "./use-persisted-state.js";
@@ -32,7 +34,6 @@ import "./gauge-bar.js";
 import "./tokens.js";
 import { useScroll } from "motion/react";
 import { Radio, RadioGroup as RadioGroup$1 } from "@ui-sdk/react/radio";
-import { Avatar as Avatar$1 } from "@ui-sdk/react/avatar";
 import { Collapsible as Collapsible$1, CollapsiblePanel, CollapsibleTrigger as CollapsibleTrigger$1 } from "@ui-sdk/react/collapsible";
 /** 拼类名，后写的 Tailwind 类盖住前面冲突的（调用方传 className 能改样式）。 */
 export declare const cn: CnFunction;
@@ -510,7 +511,11 @@ declare function DropdownMenuCheckboxItem({ className, children, bare, ...props 
   bare?: boolean;
 }): import("react").JSX.Element;
 declare function DropdownMenuRadioGroup({ ...props }: ComponentProps<typeof DropdownMenu$1.RadioGroup>): import("react").JSX.Element;
-declare function DropdownMenuRadioItem({ className, children, ...props }: ComponentProps<typeof DropdownMenu$1.RadioItem>): import("react").JSX.Element;
+/** variant="bare"：同勾选项的 bare，不带皮肤也不带勾选列（一排图标里选一个）。 */
+declare function DropdownMenuRadioItem({ className, children, variant, ...props }: ComponentProps<typeof DropdownMenu$1.RadioItem> & {
+  /** bare skips the row skin and the check column. */
+  variant?: 'default' | 'bare';
+}): import("react").JSX.Element;
 declare function DropdownMenuLabel({ className, ...props }: ComponentProps<typeof DropdownMenu$1.Label>): import("react").JSX.Element;
 declare function DropdownMenuSeparator({ className, ...props }: ComponentProps<typeof DropdownMenu$1.Separator>): import("react").JSX.Element;
 declare function DropdownMenuShortcut({ ...props }: ComponentProps<'kbd'>): import("react").JSX.Element;
@@ -565,41 +570,6 @@ declare function FieldError({ className, id, children, reserve, ...props }: Comp
 }): import("react").JSX.Element;
 /** 字段之间的分隔线；有 children 时线中间写一小段字（「或」之类，调用方给）。 */
 declare function FieldSeparator({ children, className, ...props }: ComponentProps<'div'>): import("react").JSX.Element;
-declare function HoverCard({ openDelay, closeDelay, ...props }: Omit<ComponentProps<typeof HoverCard$1>, 'delay' | 'closeDelay'> & {
-  /** Milliseconds the pointer rests before it opens. */
-  openDelay?: number;
-  /** Milliseconds before it closes once the pointer leaves. */
-  closeDelay?: number;
-}): import("react").JSX.Element;
-declare function HoverCardTrigger({ asChild, children, ...props }: Omit<ComponentProps<typeof HoverCardTrigger$1>, 'render' | 'children'> & {
-  /** Merge the trigger's props onto its only child. */
-  asChild?: boolean;
-  /** The content. */
-  children?: ReactNode;
-}): import("react").JSX.Element;
-declare function HoverCardContent({ className, align, sideOffset, ref, ...props }: Omit<ComponentProps<typeof HoverCardContent$1>, 'render'>): import("react").JSX.Element;
-declare const dropdown: {
-  readonly Item: typeof DropdownMenuItem;
-  readonly CheckboxItem: typeof DropdownMenuCheckboxItem;
-  readonly Separator: typeof DropdownMenuSeparator;
-  readonly Label: typeof DropdownMenuLabel;
-  readonly Group: typeof DropdownMenuGroup;
-  readonly Sub: typeof DropdownMenuSub;
-  readonly SubTrigger: typeof DropdownMenuSubTrigger;
-  readonly SubContent: typeof DropdownMenuSubContent;
-};
-declare const context: {
-  readonly Item: typeof ContextMenuItem;
-  readonly CheckboxItem: typeof ContextMenuCheckboxItem;
-  readonly Separator: typeof ContextMenuSeparator;
-  readonly Label: typeof ContextMenuLabel;
-  readonly Group: typeof ContextMenuGroup;
-  readonly Sub: typeof ContextMenuSub;
-  readonly SubTrigger: typeof ContextMenuSubTrigger;
-  readonly SubContent: typeof ContextMenuSubContent;
-};
-/** 当前菜单（下拉或右键）对应的一套项零件：数据驱动的菜单渲染（MenuEntries、面板目录）在两种菜单里共用同一份代码。 */
-export declare function useMenuParts(): typeof dropdown | typeof context;
 declare function Popover({ open: openProp, defaultOpen, onOpenChange, closeOnScroll, modal, children }: {
   /** Whether the popover is open (controlled). */
   open?: boolean;
@@ -631,6 +601,11 @@ declare const skin: {
   readonly menu: "k-pop k-fade k-mat-overlay k-text-body z-50 max-h-[var(--radix-popper-available-height,var(--available-height))] min-w-[180px] overflow-x-hidden overflow-y-auto p-1.5 leading-none text-(color:--k-content-body-foreground) outline-0";
   readonly bare: 'z-50 outline-0';
 };
+/**
+ * Surface of a popover or hover card: `glass` follows the theme (Graphite draws translucent blurred glass, Console a solid fill);
+ * `solid` always draws the opaque overlay fill with no blur, for data cards over tables where numbers would show through.
+ */
+type OverlayMaterial = 'glass' | 'solid';
 /** Radix 式的内容口子（见 lib/radix-compat.tsx），加两个 Radix Popper 的选项：不再起作用，留着是为了调用方不用改。 */
 type PopoverCompat = CompatContent & {
   /** Hide while the anchor is scrolled under a sticky bar or out of view (only matters with closeOnScroll off); on by default. */
@@ -638,9 +613,15 @@ type PopoverCompat = CompatContent & {
   /** Whether the popover flips to stay on screen; always on. */
   avoidCollisions?: boolean;
 };
-declare function PopoverContent({ className, align, sideOffset, variant, onEscapeKeyDown, onPointerDownOutside, onFocusOutside, onInteractOutside, onOpenAutoFocus, onCloseAutoFocus, forceMount, asChild, hideWhenDetached, avoidCollisions: _avoidCollisions, children, ref, ...props }: Omit<ComponentProps<typeof PopoverContent$1>, 'render' | 'children' | 'initialFocus' | 'finalFocus' | 'keepMounted' | 'inline' | 'anchor'> & PopoverCompat & {
-  /** Skin of the popup. */
-  variant?: keyof typeof skin;
+declare function PopoverContent({ className, align, sideOffset, appearance, onEscapeKeyDown, onPointerDownOutside, onFocusOutside, onInteractOutside, onOpenAutoFocus, onCloseAutoFocus, forceMount, asChild, hideWhenDetached, avoidCollisions: _avoidCollisions, children, ref, ...props }: Omit<ComponentProps<typeof PopoverContent$1>, 'render' | 'children' | 'initialFocus' | 'finalFocus' | 'keepMounted' | 'inline' | 'anchor'> & PopoverCompat & {
+  /**
+   * How the popup looks: `variant` is its skin (`panel` default, `menu`, `bare`); `material` is its surface —
+   * `glass` follows the theme, `solid` always draws the opaque overlay fill with no blur (data cards over tables).
+   */
+  appearance?: {
+    variant?: keyof typeof skin;
+    material?: OverlayMaterial;
+  };
   /** The content. */
   children?: ReactNode;
 }): import("react").JSX.Element;
@@ -650,6 +631,44 @@ declare function PopoverAnchor({ asChild, children, ref, ...props }: ComponentPr
 declare function PopoverHeader({ className, ...props }: ComponentProps<'div'>): import("react").JSX.Element;
 declare function PopoverTitle({ className, ...props }: ComponentProps<'div'>): import("react").JSX.Element;
 declare function PopoverDescription({ className, ...props }: ComponentProps<'p'>): import("react").JSX.Element;
+declare function HoverCard({ openDelay, closeDelay, ...props }: Omit<ComponentProps<typeof HoverCard$1>, 'delay' | 'closeDelay'> & {
+  /** Milliseconds the pointer rests before it opens. */
+  openDelay?: number;
+  /** Milliseconds before it closes once the pointer leaves. */
+  closeDelay?: number;
+}): import("react").JSX.Element;
+declare function HoverCardTrigger({ asChild, children, ...props }: Omit<ComponentProps<typeof HoverCardTrigger$1>, 'render' | 'children'> & {
+  /** Merge the trigger's props onto its only child. */
+  asChild?: boolean;
+  /** The content. */
+  children?: ReactNode;
+}): import("react").JSX.Element;
+declare function HoverCardContent({ className, align, sideOffset, material, ref, ...props }: Omit<ComponentProps<typeof HoverCardContent$1>, 'render'> & {
+  /** Surface: `glass` follows the theme; `solid` is opaque with no blur (data cards over tables). */
+  material?: OverlayMaterial;
+}): import("react").JSX.Element;
+declare const dropdown: {
+  readonly Item: typeof DropdownMenuItem;
+  readonly CheckboxItem: typeof DropdownMenuCheckboxItem;
+  readonly Separator: typeof DropdownMenuSeparator;
+  readonly Label: typeof DropdownMenuLabel;
+  readonly Group: typeof DropdownMenuGroup;
+  readonly Sub: typeof DropdownMenuSub;
+  readonly SubTrigger: typeof DropdownMenuSubTrigger;
+  readonly SubContent: typeof DropdownMenuSubContent;
+};
+declare const context: {
+  readonly Item: typeof ContextMenuItem;
+  readonly CheckboxItem: typeof ContextMenuCheckboxItem;
+  readonly Separator: typeof ContextMenuSeparator;
+  readonly Label: typeof ContextMenuLabel;
+  readonly Group: typeof ContextMenuGroup;
+  readonly Sub: typeof ContextMenuSub;
+  readonly SubTrigger: typeof ContextMenuSubTrigger;
+  readonly SubContent: typeof ContextMenuSubContent;
+};
+/** 当前菜单（下拉或右键）对应的一套项零件：数据驱动的菜单渲染（MenuEntries、面板目录）在两种菜单里共用同一份代码。 */
+export declare function useMenuParts(): typeof dropdown | typeof context;
 declare const inputVariants: (props?: ({
   size?: "md" | "sm" | null | undefined;
   multiline?: boolean | null | undefined;
@@ -902,6 +921,42 @@ export declare function MultiSelect({ values, options, onValuesChange, empty, la
   /** Extra class name on the popup, for app styles and tests to find it. */
   contentClassName?: string;
 }): import("react").JSX.Element;
+export type RuleTipProps = {
+  /**
+   * Rule name, shown bold on the first line.
+   * 规则名，第一行加粗。
+   */
+  name: string;
+  /**
+   * The rule as written (a filter expression); monospace and wraps anywhere.
+   * 规则原文（筛选表达式），等宽，可在任意处折行。
+   */
+  expression: string;
+  /**
+   * Source or a one-line explanation, in secondary text; omitted when not given.
+   * 出处或一句说明（次级字色）；不给不画。
+   */
+  note?: string;
+  /**
+   * Basis in small print, e.g. "Rule score · not backtested"; omitted when not given.
+   * 口径小字（如「规则评分 · 未历史校准」）；不给不画。
+   */
+  basis?: string;
+  /**
+   * Which side the card opens on, bottom by default; it moves to another side when there is no room.
+   * 卡出在哪一边，默认下方；放不下时自动换边。
+   */
+  side?: 'top' | 'bottom' | 'left' | 'right';
+  /**
+   * The trigger (a tag, a badge, a button); the card's events are merged onto it, no wrapper is added. It needs its own accessible name.
+   * 触发元素（标签、徽记、按钮）；事件合并到它身上，不多包一层。它要自带读屏名。
+   */
+  children: ReactElement;
+  /** Extra class names on the card. */
+  className?: string;
+};
+/** A hover card for a rule badge: name, the rule's expression in monospace, a note and the basis in small print. */
+export declare function RuleTip({ name, expression, note, basis, side, children, className }: RuleTipProps): import("react").JSX.Element;
 export type ChipItem = {
   value: string;
   label: string;
@@ -1211,10 +1266,11 @@ export declare function useStatusFlash(status: string | null | undefined): {
  * ids 的顺序变了，让行用 FLIP（First-Last-Invert-Play）从旧位置平滑移到新位置，LIVE_REORDER_MS（240ms），缓动 --ease-snappy。
  * 子元素用 data-live-id 标识；没渲染的行（虚拟列表之外的）没有元素，跳过；新出现的行没有旧位置，也跳过（它走 useEnterMarks）。
  * 用 Web Animations API 的 element.animate，只动 transform，不改 DOM 顺序，也不占用元素的 className / style。
+ * layout（可选，如行高）跟 ids 一起变时不播、直接到位：行在变高，只挪位置会让挪动中的行互相盖住（#552）。
  * 旧位置在顺序要变的那次渲染里量：这时 DOM 还没动，量到的就是眼前看到的（播到一半的行带着它此刻的位移，所以接着走不跳），
  * 顺序没变的提交一次都不量。以前每次提交都量，刚写完 DOM 就读，逼浏览器当场重算（切页时每张表一次）。
  */
-export declare function useFlipList(containerRef: RefObject<HTMLElement | null>, ids: readonly string[]): void;
+export declare function useFlipList(containerRef: RefObject<HTMLElement | null>, ids: readonly string[], layout?: string | number): void;
 export type MotionPreferenceValue = 'full' | 'reduce' | 'system';
 /** motion/react 的 reducedMotion：full 不看系统（never），reduce 一律减少（always），system 跟系统（user）。纯函数。 */
 export declare const reducedMotionOf: (value: MotionPreferenceValue) => 'never' | 'always' | 'user';
@@ -1564,18 +1620,79 @@ export declare const NOW_TICK_MS = 1000;
  * 每隔 intervalMs 读一次「现在」，跳点落在 intervalMs 的整数倍上；标签页隐藏时停，回来马上走一格。clock 可以每次渲染都是新函数（不会重置计时）。
  */
 export declare function useNow(intervalMs?: number, clock?: () => number): number;
+export type TierMarkProps = {
+  /**
+   * How many bars are lit, from 0 to steps; null means the item is not tiered (no data): no bar is lit and every bar is dashed.
+   * 亮几格（0 到 steps）；null 是不分档（数据不足），一格不亮、每格画虚线框。超出范围的数按边界取。
+   */
+  level: number | null;
+  /**
+   * Total number of bars, 4 by default.
+   * 总格数，默认 4。
+   */
+  steps?: number;
+  /**
+   * Color of the lit bars, usually a CSS variable the caller sets per tier; currentColor by default.
+   * 亮格的颜色，一般是调用方按档给的 CSS 变量；默认 currentColor。
+   */
+  color?: string;
+  /**
+   * Accessible name. Without it the mark is decorative (aria-hidden) and the tier name must be in the text next to it.
+   * 读屏名。不给时件只是装饰（aria-hidden），档名由旁边的字给；给了改成 role=img。
+   */
+  label?: string;
+  /** Extra class names on the root. */
+  className?: string;
+};
+/** A few bars rising from low to high; the lit ones tell which tier an item is in. */
+export declare function TierMark({ level, steps, color, label, className }: TierMarkProps): import("react").JSX.Element;
+/** One "label: value" line under the heading. `value` may hold line breaks ("\n"); each becomes its own line. */
+export type SourcedNumberRow = readonly [label: string, value: string];
+export type SourcedNumberCardProps = {
+  /** What the number is, e.g. "P/E (TTM)". Wraps when long. */
+  name: string;
+  /** The number as text the caller has formatted, e.g. "23.41" or "—" when missing. Never truncated. */
+  value: string;
+  /** Colors the value as a price change (follows `data-updown`). Leave it out to keep the value uncolored. */
+  tone?: Tone;
+  /** Everything under the heading: `rows` are "label: value" lines (report period, filing date, unit, basis…), `notes` sentences under the lines (why the value is missing, caveats), `footer` a small line at the bottom (e.g. how to move between cells with the keyboard). */
+  details?: {
+    rows?: readonly SourcedNumberRow[];
+    notes?: readonly string[];
+    footer?: ReactNode;
+  };
+  /** Id for `aria-describedby` on the cell the card describes. */
+  id?: string;
+  /** Extra class on the root element. */
+  className?: string;
+  /** Inline style on the root element. */
+  style?: CSSProperties;
+};
+/** Hover card for one number in a table: name and value, where it comes from, and notes. Layout only; open it in your own popover. */
+export declare function SourcedNumberCard({ name, value, tone, details, id, className, style }: SourcedNumberCardProps): import("react").JSX.Element;
 /** Size of a tag: sm is the micro superscript size, md the caption size. */
 export type TagSize = 'sm' | 'md';
+/**
+ * Tone of a tag: a status (neutral, ok, warn, danger, info) or a price direction (up, down). Direction tones follow `data-updown`.
+ * 状态语气或涨跌语气；涨跌跟着 data-updown 换色。告警、提示这类不是方向的标记用状态语气，不用 up / down。
+ */
+export type TagTone = Severity | 'info' | 'up' | 'down';
 export type TagProps = ComponentProps<'span'> & {
-  /** Tone of the text, and of the fill or the edge: neutral (default), ok, warn or danger. */
-  tone?: Severity;
+  /** Tone of the text, and of the fill or the edge: neutral (default), ok, warn, danger, info, or the direction tones up and down. */
+  tone?: TagTone;
   /** sm is micro text with line height 1 (marks after a symbol name); md is caption text (inline marks). Defaults to md. */
   size?: TagSize;
   /** Draw a 1px edge in the text color on a transparent fill instead of a tinted fill. */
   outlined?: boolean;
+  /**
+   * Widest the tag may get (px number or any CSS length, e.g. `'7em'`); longer text is cut with an ellipsis and, when the
+   * children are plain text, the full text goes into `title` (unless you give one).
+   * 最大宽度；超出截断，字是纯文本时全名进 title（自己给了 title 用自己的）。
+   */
+  maxWidth?: number | string;
 };
 /** A small inline label: the text says what it is; color only repeats the tone. */
-export declare function Tag({ tone, size, outlined, className, ...props }: TagProps): import("react").JSX.Element;
+export declare function Tag({ tone, size, outlined, maxWidth, className, style, title, children, ...props }: TagProps): import("react").JSX.Element;
 /** Size of a pill: md is 24px tall (default), sm 20px. */
 export type PillSize = 'sm' | 'md';
 export type PillProps = Omit<ComponentProps<'button'>, 'children'> & {
@@ -2979,6 +3096,169 @@ export type TagComboboxProps = {
 };
 /** A field that holds the picked options as removable tags and filters a list while you type. */
 export declare function TagCombobox({ label, options, value, defaultValue, onValueChange, placeholder, labels, defaultOpen, onOpenChange, disabled, id, className, contentClassName, ref }: TagComboboxProps): import("react").JSX.Element;
+/** Texts of CopyButton (the package ships no text). */
+export type CopyButtonLabels = {
+  /** The button text, and its accessible name. */
+  copy: string;
+  /** Shown and announced after a successful copy. */
+  copied: string;
+  /** Shown and announced when the clipboard refused. */
+  failed: string;
+};
+export type CopyButtonProps = {
+  /** The text written to the clipboard. */
+  value: string;
+  /** Texts (required). */
+  labels: CopyButtonLabels;
+  /** default is the bordered button, ghost has no surface, icon shows only the glyph. */
+  variant?: 'default' | 'ghost' | 'icon';
+  /** Height of the text variants: md 30px, sm 26px (default). */
+  size?: 'sm' | 'md';
+  /** Disables the button. */
+  disabled?: boolean;
+  /** Called with the outcome of every copy; pass it on to useCopyFeedback to show a toast with the reason. */
+  onResult?: (result: CopyResult) => void;
+  /** Extra class name on the button. */
+  className?: string;
+};
+/** Copies a text and says in place whether it worked, without changing size. */
+export declare function CopyButton({ value, labels, variant, size, disabled, onResult, className }: CopyButtonProps): import("react").JSX.Element;
+export type StatusDotStatus = 'online' | 'busy' | 'away' | 'degraded' | 'offline';
+/** dot is filled, ring hollow, bar carries a minus, moon is a crescent, diamond a turned square. */
+export type StatusDotShape = 'dot' | 'ring' | 'bar' | 'moon' | 'diamond';
+export type StatusDotMark = {
+  tone: Severity | 'info';
+  shape: StatusDotShape;
+};
+export declare const STATUS_DOT_MARKS: Record<StatusDotStatus, StatusDotMark>;
+export type StatusDotProps = Omit<ComponentProps<'span'>, 'children'> & {
+  /** Preset that sets the color and the shape together. */
+  status: StatusDotStatus;
+  /** Text of the status (required; the package ships no text). */
+  label: string;
+  /** text (default) writes the label beside the mark; mark draws only the mark and keeps the label for screen readers. */
+  variant?: 'text' | 'mark';
+  /** Mark size: sm 8px, md 10px (default), lg 12px. */
+  size?: 'sm' | 'md' | 'lg';
+  /** Color and shape for a status outside the presets; overrides the preset. */
+  mark?: StatusDotMark;
+  /** Breathe a slow halo while the status is live; use it on one mark, not on every row. */
+  live?: boolean;
+  /** Other labels this mark can show; the widest one holds the room so a change moves nothing beside it. */
+  reserve?: readonly string[];
+};
+/** A status mark whose shape changes along with its color, with its label. */
+export declare function StatusDot({ status, label, variant, size, mark, live, reserve, className, ...props }: StatusDotProps): import("react").JSX.Element;
+export type AvatarSize = 'sm' | 'md' | 'lg';
+export type AvatarStatusValue = 'online' | 'away' | 'busy' | 'offline';
+export type AvatarProps = Omit<ComponentProps<typeof Avatar$1>, 'children'> & {
+  /** Image URL; leave it out to show only the fallback. */
+  src?: string;
+  /** Alt text of the image and the accessible name (required). */
+  alt: string;
+  /** Shown while the image loads or when it fails, usually initials. */
+  fallback: ReactNode;
+  /** Diameter: sm 24, md 32, lg 40. */
+  size?: AvatarSize;
+  /** Presence dot at the bottom right. */
+  status?: AvatarStatusValue;
+  /** Spoken name of the presence dot (required when status is set). */
+  statusLabel?: string;
+};
+export declare function Avatar({ src, alt, fallback, size, status, statusLabel, className, ...props }: AvatarProps): import("react").JSX.Element;
+export type AvatarGroupProps = {
+  /** The avatars. */
+  children: ReactNode;
+  /** What screen readers call the group (required). */
+  label: string;
+  /** Show at most this many, then a +N chip. */
+  max?: number;
+  /** Size for every avatar inside. */
+  size?: AvatarSize;
+  /** Spoken name of the +N chip, e.g. count 3 becomes "3 more" (required when max is set). */
+  overflowLabel?: (count: number) => string;
+  /** Extra classes for the root element. */
+  className?: string;
+};
+export declare function AvatarGroup({ children, label, max, size, overflowLabel, className }: AvatarGroupProps): import("react").JSX.Element;
+/** Size of the nearest avatar, for custom parts placed inside one. */
+export declare const useAvatarSize: () => AvatarSize;
+export type UserMenuUser = {
+  /** Display name; its first character stands in for a missing photo. */
+  name: string;
+  /** Second line: an email, an account number, a broker. */
+  detail?: string;
+  /** Small tag after the name, such as a plan or "paper". */
+  badge?: string;
+  /** Photo URL. */
+  avatarSrc?: string;
+  /** Presence dot on the photo; say it in labels.trigger too. */
+  status?: AvatarStatusValue;
+};
+export type UserMenuItem = {
+  /** Stable key. */
+  id: string;
+  /** Text of the row. */
+  label: string;
+  /** Icon before the text. */
+  icon?: ReactNode;
+  /** Shortcut hint at the end of the row; the package does not bind it. */
+  shortcut?: string;
+  /** Called when the row is chosen; the menu closes. */
+  onSelect: () => void;
+};
+/** An inline switch in the menu (theme, presence): choosing keeps the menu open. */
+export type UserMenuSwitch = {
+  /** Stable key. */
+  id: string;
+  /** Name of the switch, written on the left. */
+  label: string;
+  /** Icon before the name. */
+  icon?: ReactNode;
+  /** The chosen option. */
+  value: string;
+  /** Two to four options, each drawn as its icon; label is its accessible name and tooltip. */
+  options: readonly {
+    value: string;
+    label: string;
+    icon: ReactNode;
+  }[];
+  /** Called with the newly chosen value. */
+  onValueChange: (value: string) => void;
+};
+export type UserMenuSignOut = {
+  /** Text of the row. */
+  label: string;
+  /** Text while the returned promise is running, shown with the spinner after 300ms. */
+  pendingLabel?: string;
+  /** Shortcut hint. */
+  shortcut?: string;
+  /** Return a promise to keep the menu open with progress until it settles; report a failure yourself. */
+  onSelect: () => void | Promise<unknown>;
+};
+export type UserMenuProps = {
+  /** Who is signed in. */
+  user: UserMenuUser;
+  /** Account destinations; keep it to three or four. */
+  items?: readonly UserMenuItem[];
+  /** Inline switches, such as theme and presence. */
+  switches?: readonly UserMenuSwitch[];
+  /** The sign-out row; leave it out to hide the row. */
+  signOut?: UserMenuSignOut;
+  /** Accessible names: trigger (include the name and the presence) and menu. */
+  labels: {
+    trigger: string;
+    menu: string;
+  };
+  /** avatar (default) shows only the photo; name adds the name and a chevron. */
+  variant?: 'avatar' | 'name';
+  /** Whether the menu is open (controlled). */
+  open?: boolean;
+  /** Called when the menu opens or closes. */
+  onOpenChange?: (open: boolean) => void;
+};
+/** The account menu behind a photo in the top bar: identity, destinations, inline switches, sign out. */
+export declare function UserMenu({ user, items, switches, signOut, labels, variant, open: openProp, onOpenChange }: UserMenuProps): import("react").JSX.Element;
 /** Texts of InlineEdit (the package ships no text). */
 export type InlineEditLabels = {
   /** Read after the value on the text, for example "Activate to edit". */
@@ -3018,6 +3298,157 @@ export type InlineEditProps = {
 };
 /** Click-to-edit text for short names: the text turns into a field in place, Enter saves, Escape rolls back. */
 export declare function InlineEdit({ value, onSave, label, validate, placeholder, as: Tag, disabled, labels, className }: InlineEditProps): import("react").JSX.Element;
+export type SearchFieldLabels = {
+  /** Accessible name of the clear button; without it no button is drawn. */
+  clear?: string;
+};
+export type SearchFieldProps = Omit<ComponentProps<'input'>, 'type' | 'size' | 'value' | 'defaultValue' | 'onChange' | 'children'> & {
+  /** Accessible name of the field; also the placeholder unless one is given. */
+  label: string;
+  /** The query (controlled). */
+  value?: string;
+  /** Starting query (uncontrolled). */
+  defaultValue?: string;
+  /** Called with the new query while typing and when it is cleared. */
+  onValueChange?: (value: string) => void;
+  /** Texts: clear. */
+  labels?: SearchFieldLabels;
+  /** Height: md is 30px (the default), sm is 26px. */
+  size?: 'sm' | 'md';
+  /** Content before the clear button, such as a match count. */
+  trailing?: ReactNode;
+};
+/** Search box with a magnifier, a clear button in a reserved slot, and Escape to clear. */
+export declare function SearchField({ label, value, defaultValue, onValueChange, labels, size, trailing, className, onKeyDown, ref, ...props }: SearchFieldProps): import("react").JSX.Element;
+export type TimeRange = {
+  /** Earliest time, HH:mm. */
+  min?: string;
+  /** Latest time, HH:mm; earlier than min means the range runs past midnight. */
+  max?: string;
+  /** Minutes between the listed times; 15 by default. */
+  step?: number;
+};
+export type TimePickerLabels = {
+  /** Accessible name of the clock button. */
+  pick: string;
+  /** Accessible name of the list of times. */
+  list: string;
+};
+export type TimePickerProps = Omit<ComponentProps<'span'>, 'defaultValue' | 'onChange' | 'children'> & Pick<ComponentProps<'button'>, 'disabled'> & {
+  /** Accessible name of the field. */
+  label: string;
+  /** The time as HH:mm, or an empty string while incomplete (controlled). */
+  value?: string;
+  /** Starting time (uncontrolled). */
+  defaultValue?: string;
+  /** Called with the new time, or an empty string when a segment is cleared. */
+  onValueChange?: (value: string) => void;
+  /** Bounds and spacing of the listed times; typed times outside the bounds are marked invalid. */
+  range?: TimeRange;
+  /** Height: md is 30px (the default), sm is 26px. */
+  size?: 'sm' | 'md';
+  /** Texts: pick and list (required). */
+  labels: TimePickerLabels;
+  /** Locale for the segments: zh-CN or en-CA. */
+  locale: string;
+};
+/** 24-hour time field typed segment by segment, with a list of times at a fixed step. */
+export declare function TimePicker({ label, value, defaultValue, onValueChange, range, size, labels, locale, disabled, className, onKeyDown, ...props }: TimePickerProps): import("react").JSX.Element;
+export type ContrastGrade = 'AAA' | 'AA' | 'large' | 'fail';
+export type ColorPickerLabels = {
+  /** Accessible name of the area thumb. */
+  area: string;
+  /** Value read on the area thumb, both in percent. */
+  areaValue: (saturation: number, brightness: number) => string;
+  hue: string;
+  alpha: string;
+  /** Accessible name of the text field. */
+  input: string;
+  /** Accessible name of the button that switches the notation. */
+  format: (name: string) => string;
+  eyeDropper: string;
+  /** Accessible name of the row of saved colors. */
+  swatches: string;
+  /** Accessible name of the button that saves the current color. */
+  save: string;
+  /** Words for the contrast readout: a caption and one word per grade; needed with background. */
+  contrast?: {
+    caption: string;
+  } & Record<ContrastGrade, string>;
+};
+export type ColorPickerProps = Omit<ComponentProps<'button'>, 'value' | 'defaultValue' | 'onChange' | 'type'> & {
+  /** Name of the setting, such as "MA20 line". */
+  label: string;
+  /** Any CSS color (controlled). */
+  value?: string;
+  /** Starting color (uncontrolled). */
+  defaultValue?: string;
+  /** Called with a lowercase hex color, eight digits when it is translucent. */
+  onValueChange?: (hex: string) => void;
+  /** The color it will sit on; with it the panel shows the contrast ratio. */
+  background?: string;
+  /** Saved or preset colors under the sliders. */
+  swatches?: readonly string[];
+  /** Called with the new list after saving, removing or reordering; without it the row is a fixed set of presets. */
+  onSwatchesChange?: (swatches: string[]) => void;
+  /** Texts of the panel (required). */
+  labels: ColorPickerLabels;
+};
+/** Color button that opens a panel: area, hue and opacity sliders, a text field in four notations, contrast and saved colors. */
+export declare function ColorPicker({ label, value, defaultValue, // design-ok: 没给初值时的中性灰，是数据不是皮肤
+  onValueChange, background, swatches: given, onSwatchesChange, labels, disabled, className, children, ...props }: ColorPickerProps): import("react").JSX.Element;
+export type MentionItem = {
+  /** What the mention stands for, such as a symbol code or a strategy id. */
+  id: string;
+  /** The text shown in the list and in the field. */
+  label: string;
+  /** Secondary text at the right end of the row; also searched. */
+  description?: string;
+  /** Decorative node before the label. */
+  prefix?: ReactNode;
+  /** Extra words that match without showing, such as pinyin. */
+  keywords?: readonly string[];
+};
+export type MentionSource = {
+  /** Kind of mention, such as symbol or strategy. ASCII letters, digits, _ and - only: the text form cannot be read back otherwise. */
+  type: string;
+  /** Name of the kind; heads the group and is read with each mention. */
+  label: string;
+  /** Character that opens the list; @ by default. */
+  trigger?: string;
+  /** The candidates, or a search function for long lists (its results are shown as they come). */
+  items: readonly MentionItem[] | ((query: string, options: {
+    signal: AbortSignal;
+  }) => Promise<readonly MentionItem[]>);
+};
+export type MentionInputLabels = {
+  /** Announced as the list narrows, such as "3 matches, up and down to choose". */
+  count: (count: number) => string;
+  /** Announced while a search function is running. */
+  loading?: string;
+  /** Shown when nothing matches; without it the list closes instead. */
+  empty?: string;
+};
+export type MentionInputProps = Omit<ComponentProps<'div'>, 'defaultValue' | 'onChange' | 'onSubmit' | 'children'> & Pick<ComponentProps<'textarea'>, 'disabled' | 'placeholder' | 'name'> & {
+  /** Accessible name of the field. */
+  label: string;
+  /** Text and mentions in order (controlled). */
+  value?: TokenInputValue;
+  /** Starting text and mentions (uncontrolled). */
+  defaultValue?: TokenInputValue;
+  /** Called with the new value after typing, inserting or deleting. */
+  onValueChange?: (value: TokenInputValue) => void;
+  /** Called on Enter; Shift+Enter starts a line. Without it Enter starts a line, or submits the form around the field. */
+  onSubmit?: (value: TokenInputValue) => void;
+  /** What can be mentioned, by kind. */
+  sources: readonly MentionSource[];
+  /** Texts: count (required), loading and empty. */
+  labels: MentionInputLabels;
+  /** field draws the input box; bare leaves the box to the container, such as AiPromptInput. */
+  variant?: 'field' | 'bare';
+};
+/** Multi-line text field where typing @ inserts symbols, strategies and other references as whole pieces. */
+export declare function MentionInput({ label, value, defaultValue, onValueChange, onSubmit, sources, labels, variant, disabled, placeholder, name, className, ...props }: MentionInputProps): import("react").JSX.Element;
 export type NotificationBellProps = Omit<ComponentProps<'button'>, 'children' | 'aria-label'> & {
   /** Unread count; a non-finite number counts as 0. */
   count?: number;
@@ -3570,8 +4001,10 @@ export type UseScrubberOptions = {
   /** 受控：给了就以它为准（几张图共用一个选中格时，上层持有）。 */
   index?: number | null;
   onIndexChange?: (index: number | null) => void;
+  /** 给了就多认 ↑↓ 与 PageUp / PageDown，一页走这么多格；不给时这几个键照旧留给页面滚动。 */
+  page?: number;
 };
-export declare function useScrubber({ count, mode, index: controlled, onIndexChange }: UseScrubberOptions): {
+export declare function useScrubber({ count, mode, index: controlled, onIndexChange, page }: UseScrubberOptions): {
   index: number | null;
   set: (next: number | null) => void;
   pointer: {
@@ -3714,6 +4147,55 @@ export type RangeHistogramSliderProps = {
 export declare function RangeHistogramSlider({ counts, min, max, step, value, defaultValue, onValueChange, formatValue, labels, label, describe, className }: RangeHistogramSliderProps): import("react").JSX.Element;
 /** 把一列数分进 bins 个等宽的箱（[min, max]，最后一箱含 max）；不是有限数或在范围外的丢掉。 */
 export declare function histogramBins(values: readonly number[], min: number, max: number, bins: number): number[];
+export type MarginalReduce = 'sum' | 'mean' | 'max';
+export type MarginalView = 'raster' | 'contour';
+export type MarginalSize = 'default' | 'small' | 'large';
+export type MarginalData = {
+  /** 行主序：z[行][列]；行是 y，列是 x。行长不齐时短的补缺值。 */
+  z: readonly (readonly number[])[];
+  x?: readonly number[];
+  y?: readonly number[];
+};
+export type MarginalPlotLabels = {
+  /** Accessible name of the plot. 主图的读屏名。 */
+  plot: string;
+  /** Axis names. 横轴、纵轴的名字。 */
+  x: string;
+  y: string;
+  /** Name of the cell value. 格值的名字。 */
+  value: string;
+  /** Names of the top (along x) and left (along y) projections. 顶部、左侧投影的名字。 */
+  xProjection: string;
+  yProjection: string;
+  /** View toggle: group name and the two items. 视图切换：组的读屏名与两个钮的字。 */
+  view: string;
+  raster: string;
+  contour: string;
+  /** Text for a missing value. 缺值写什么。 */
+  missing: string;
+  formatX?: (value: number) => string;
+  formatY?: (value: number) => string;
+  formatValue?: (value: number) => string;
+};
+export type MarginalPlotProps = {
+  /** Row-major grid z[row][col] with optional axis ticks; NaN marks a missing cell. 行主序的格与可选的轴刻度；NaN 是缺值。 */
+  data: MarginalData;
+  /** Initial view: raster cells or contour lines; the toggle switches it in place. 起始视图：格子或等高线，件里的开关就地切换。 */
+  view?: MarginalView;
+  /** How the projections aggregate along each axis. 投影沿轴怎么聚合。 */
+  reduce?: MarginalReduce;
+  /** Plot height and strip thickness. 主图高与投影厚三档。 */
+  size?: MarginalSize;
+  /** Contour levels: a count spread evenly, or explicit values. 等高线：条数（均匀分布）或具体的值。 */
+  levels?: number | readonly number[];
+  /** All text and number formatting. 文字与格式化。 */
+  labels: MarginalPlotLabels;
+  /** Loading, empty and error states of the chart contract. 图表契约的三种状态。 */
+  status?: ChartStatusProps;
+  /** Extra class name on the root. */
+  className?: string;
+};
+export declare function MarginalPlot({ data, view: initialView, reduce, size, levels, labels, status, className }: MarginalPlotProps): import("react").JSX.Element;
 type StaggerOrder = 'forward' | 'center' | 'edges';
 export type TextRevealBy = 'all' | 'line' | 'word' | 'char';
 /** 文字从哪一侧来：bottom 是从下方升上来，top 是从上方落下来；none 原地不动只淡入。 */
@@ -5254,7 +5736,13 @@ export type AiPromptInputLabels = {
   /** 移除某个附件钮的读屏名，如「移除 报告.pdf」。 */
   removeAttachment?: (name: string) => string;
 };
-export type AiPromptInputProps = {
+export type AiPromptMentions = {
+  /** What can be mentioned with @, by kind. */
+  sources: readonly MentionSource[];
+  /** Texts of the suggestion list. */
+  labels: MentionInputLabels;
+};
+export type AiPromptInputProps = Pick<ComponentProps<'div'>, 'className'> & {
   /**
    * Accessible name of the text field (required).
    * 输入框的读屏名（必填）。
@@ -5286,10 +5774,13 @@ export type AiPromptInputProps = {
   disabled?: boolean;
   /** Extra controls on the left of the toolbar, such as a model picker. */
   children?: ReactNode;
-  /** Extra class name on the root. */
-  className?: string;
+  /**
+   * Turns on @ mentions. A mention is written into the draft as `[@label](type:id)`; read it back with mentionsFromText.
+   * 打开 @ 提及：草稿字串里一个提及写成 `[@名字](类别:id)`，用 mentionsFromText 读回结构。
+   */
+  mentions?: AiPromptMentions;
 };
-export declare function AiPromptInput({ label, labels, placeholder, state, onSubmit, onStop, value, onValueChange, attachments, onAttach, onRemoveAttachment, maxLength, disabled, children, className }: AiPromptInputProps): import("react").JSX.Element;
+export declare function AiPromptInput({ label, labels, placeholder, state, onSubmit, onStop, value, onValueChange, attachments, onAttach, onRemoveAttachment, maxLength, disabled, children, mentions, className }: AiPromptInputProps): import("react").JSX.Element;
 export type AiSuggestion = {
   id: string;
   label: string;
@@ -5400,40 +5891,6 @@ export type AgentAvatarProps = {
   className?: string;
 };
 export declare function AgentAvatar({ seed, label, size, animated, className }: AgentAvatarProps): import("react").JSX.Element;
-export type AvatarSize = 'sm' | 'md' | 'lg';
-export type AvatarStatusValue = 'online' | 'away' | 'busy' | 'offline';
-export type AvatarProps = Omit<ComponentProps<typeof Avatar$1>, 'children'> & {
-  /** Image URL; leave it out to show only the fallback. */
-  src?: string;
-  /** Alt text of the image and the accessible name (required). */
-  alt: string;
-  /** Shown while the image loads or when it fails, usually initials. */
-  fallback: ReactNode;
-  /** Diameter: sm 24, md 32, lg 40. */
-  size?: AvatarSize;
-  /** Presence dot at the bottom right. */
-  status?: AvatarStatusValue;
-  /** Spoken name of the presence dot (required when status is set). */
-  statusLabel?: string;
-};
-export declare function Avatar({ src, alt, fallback, size, status, statusLabel, className, ...props }: AvatarProps): import("react").JSX.Element;
-export type AvatarGroupProps = {
-  /** The avatars. */
-  children: ReactNode;
-  /** What screen readers call the group (required). */
-  label: string;
-  /** Show at most this many, then a +N chip. */
-  max?: number;
-  /** Size for every avatar inside. */
-  size?: AvatarSize;
-  /** Spoken name of the +N chip, e.g. count 3 becomes "3 more" (required when max is set). */
-  overflowLabel?: (count: number) => string;
-  /** Extra classes for the root element. */
-  className?: string;
-};
-export declare function AvatarGroup({ children, label, max, size, overflowLabel, className }: AvatarGroupProps): import("react").JSX.Element;
-/** Size of the nearest avatar, for custom parts placed inside one. */
-export declare const useAvatarSize: () => AvatarSize;
 export type BreadcrumbItem = {
   /** What is shown for this step. */
   label: ReactNode;
@@ -6154,30 +6611,30 @@ export type DitherChartProps = {
   className?: string;
 };
 export declare function DitherChart({ data, description, variant, width, height, pixelSize, matrix, palette, animate, className }: DitherChartProps): import("react").JSX.Element;
-export type CountBadgeStatus = 'online' | 'offline' | 'busy' | 'away';
+export type CountBadgeStatus = 'online' | 'offline' | 'busy' | 'away' | 'neutral';
 export type CountBadgePosition = 'top-right' | 'top-left' | 'bottom-right' | 'bottom-left';
 export type CountBadgeProps = {
   /** The thing the badge sits on; omit to draw the badge alone. */
   children?: ReactNode;
-  /** dot is a plain dot, count shows the number, status shows a coloured dot. */
-  variant?: 'dot' | 'count' | 'status';
+  /** dot is a plain dot, count shows the number on a corner, status shows a coloured dot, inline shows the number in neutral flow (after text, not on a corner). */
+  variant?: 'dot' | 'count' | 'status' | 'inline';
   /** The number for the count variant; 0 hides the badge unless showZero. */
   count?: number;
   /** Highest number written in full; above it the badge reads "<max>+". */
   max?: number;
   /** Keep the badge on screen when the count is 0. */
   showZero?: boolean;
-  /** Which colour the status variant uses. */
+  /** Which colour the badge uses: the status variant's dot colour, or the inline variant's tint (neutral is the muted grey; anything else is the accent). */
   status?: CountBadgeStatus;
   /** Send an expanding ring out of the badge to draw the eye. */
   ping?: boolean;
-  /** Which corner of the children the badge sits on. */
+  /** Which corner of the children the badge sits on (not used by inline). */
   position?: CountBadgePosition;
   /**
    * Accessible name of the badge, for example "3 unread alerts"; required when the badge carries meaning.
-   * 读屏名，要带数字（「3 条未读提醒」）；变了会播报。
+   * 读屏名，要带数字（「3 条未读提醒」）；变了会播报。不给就是纯装饰：只画数，aria-hidden、不播报，数字由调用方写进别处的读屏名里。
    */
-  label: string;
+  label?: string;
   /** Extra class name on the badge. */
   className?: string;
 };
@@ -6285,6 +6742,152 @@ export type RulerSliderProps = {
   className?: string;
 };
 export declare function RulerSlider({ label, min, max, step, majorEvery, value, defaultValue, onValueChange, format, showIndicator, className }: RulerSliderProps): import("react").JSX.Element;
+type SheetFrameVariant = 'default' | 'double' | 'bare';
+type SheetFrameSize = 'default' | 'small' | 'large';
+export type SheetFrameField = {
+  /** 字段名（调用方的字，如「图号」）。 */
+  label: string;
+  /** 字段值；数字按等宽 tabular 排。 */
+  value: ReactNode;
+};
+export type SheetFrameProps = {
+  /** Sheet title; also the accessible name of the sheet. 标题（也是整张图纸的读屏名）。 */
+  title: ReactNode;
+  /** Line under the title (scale, units). 标题下的一行（比例、单位）。 */
+  subtitle?: ReactNode;
+  /** Fields on the right of the title block, one cell each, in display order. 标题栏右侧的字段，一格一项，次序即显示次序。 */
+  fields?: readonly SheetFrameField[];
+  /** Look: default one hairline border, double an extra inner line, bare no border. default 一道细边；double 外边内再一道（内缩 4px）；bare 不画边，只留对位标记与标题栏的分隔线。 */
+  variant?: SheetFrameVariant;
+  /** Padding and mark size: small, default or large. 内距与标记大小：small 12px、default 16px、large 24px。 */
+  size?: SheetFrameSize;
+  /** Body of the sheet. 正文。 */
+  children?: ReactNode;
+  /** Extra class name on the root. */
+  className?: string;
+};
+/** 页码「02 / 03」：补零到总页数的位数（至少两位）。不是正整数时原样写。 */
+export declare function sheetNumber(index: number, total: number): string;
+export declare function SheetFrame({ title, subtitle, fields, variant, size, children, className }: SheetFrameProps): import("react").JSX.Element;
+export type DimensionStop = 'tick' | 'arrow' | 'slash';
+export type DimensionProps = {
+  /** First measured point, in the user units of the parent SVG. 被量的第一个点（用户坐标）。 */
+  from: readonly [number, number];
+  /** Second measured point. 被量的第二个点。 */
+  to: readonly [number, number];
+  /** Measure the horizontal or the vertical distance. 量横向距离还是竖向距离。默认 horizontal。 */
+  orientation?: 'horizontal' | 'vertical';
+  /** Distance of the dimension line from the points; negative is above (horizontal) or left (vertical). 尺寸线离被量的点多远：横向时负数在上、正数在下；竖向时负数在左、正数在右。不为 0 时画两条界线。默认 0。 */
+  offset?: number;
+  /** The reading, formatted by the caller (number and unit); null draws a dash. 读数（调用方格式化好的数与单位）；null 画「—」。 */
+  label: string | null;
+  /** End stops: tick, arrow or slash. 两端的止挡：tick 垂直短线、arrow 实心箭头、slash 45° 斜线。默认 tick。 */
+  stop?: DimensionStop;
+  /** Accessible name; defaults to the label. 读屏名；省略用 label。 */
+  'aria-label'?: string;
+  /** Extra class name on the group. */
+  className?: string;
+};
+export declare function Dimension({ from, to, orientation, offset, label, stop, 'aria-label': ariaLabel, className }: DimensionProps): import("react").JSX.Element | null;
+type LeaderSide = 'left' | 'right';
+export type LeaderItem = {
+  /** 稳定且唯一的键。 */
+  id: string;
+  anchor: readonly [number, number];
+  /** 标签框的宽高（调用方量好的）。 */
+  width: number;
+  height: number;
+  /** 省略或 'auto'：锚点在 bounds 左半边放左侧，右半边放右侧。 */
+  side?: LeaderSide | 'auto';
+};
+export type LeaderBounds = {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+};
+export type LeaderPlacement = {
+  id: string;
+  /** 标签框左上角。hidden 时无意义。 */
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  side: LeaderSide;
+  /** 放不下（比 bounds 宽，或这一列已经排满）。 */
+  hidden: boolean;
+};
+type LeaderLayoutOptions = {
+  /** 标签框与锚点列之间、相邻标签框之间的空隙（px）。默认 8 与 4。 */
+  gap?: number;
+  spacing?: number;
+};
+export declare function layoutLeaders(items: readonly LeaderItem[], bounds: LeaderBounds, { gap, spacing }?: LeaderLayoutOptions): LeaderPlacement[];
+export type LeaderProps = {
+  /** Anchor point (a small filled dot). 锚点（实心小圆点）。 */
+  anchor: readonly [number, number];
+  /** Label end of the line; the label is written outward from here. 标签那一端：引线停在这一点，标签从这里往外写（at 在锚点右边就往右写，否则往左）。 */
+  at: readonly [number, number];
+  /** Label text; null draws a dash. 标签文字；null 画「—」。 */
+  label: string | null;
+  /** Accessible name; defaults to the label. 读屏名；省略用 label。 */
+  'aria-label'?: string;
+  /** Extra class name on the group. */
+  className?: string;
+};
+export declare function Leader({ anchor, at, label, 'aria-label': ariaLabel, className }: LeaderProps): import("react").JSX.Element | null;
+export type LeadersItem = {
+  /** 稳定且唯一的键。 */
+  id: string;
+  anchor: readonly [number, number];
+  label: string | null;
+  /** 标签放哪一侧；省略按锚点在 bounds 的左半边还是右半边。 */
+  side?: LeaderSide | 'auto';
+  'aria-label'?: string;
+};
+export type LeadersProps = {
+  /** The leaders; ids must be unique. 引线，id 要唯一。 */
+  items: readonly LeadersItem[];
+  /** Labels are kept inside this rectangle. 标签框只能放在这个矩形里（一般是绘图区或图纸正文）。 */
+  bounds: LeaderBounds;
+  /** Accessible name of the group. 这一组的读屏名。 */
+  'aria-label': string;
+  /** Gap to the anchors and spacing between labels. 标签与锚点列的空隙、标签之间的竖向间隔（px）；默认 12 与 4。 */
+  layout?: LeaderLayoutOptions;
+  /** Extra class name on the group. */
+  className?: string;
+};
+export declare function Leaders({ items, bounds, 'aria-label': ariaLabel, layout, className }: LeadersProps): import("react").JSX.Element;
+export type ScaleBarProps = {
+  /** Left edge of the bar, in user units. 条左上角 x（用户坐标）。 */
+  x: number;
+  /** Top edge of the bar. 条左上角 y。 */
+  y: number;
+  /** User units per unit of length. 每单位多少像素（用户坐标单位）。 */
+  pxPerUnit: number;
+  /** How many units the whole bar stands for. 条代表多少单位。 */
+  length: number;
+  /** The ticks: `segments` alternating segments (4 by default), `unit` written after the last value (the caller's word, e.g. "mm"), `format` how a tick value is written (default at most 6 significant digits, no thousands separator). 分段、单位与刻度数格式。 */
+  ticks?: {
+    segments?: number;
+    unit?: string;
+    format?: (value: number) => string;
+  };
+  /** Accessible name, e.g. the range and unit. 读屏名（如「比例尺 0 到 40 mm」），由调用方写。 */
+  'aria-label': string;
+  /** Extra class name on the group. */
+  className?: string;
+};
+export declare function ScaleBar({ x, y, pxPerUnit, length, ticks, 'aria-label': ariaLabel, className }: ScaleBarProps): import("react").JSX.Element | null;
+export type HatchFillProps = {
+  /** Shapes to fill; give them no fill of their own. 要填的形状；不要给它们写 fill。 */
+  children: ReactNode;
+  /** Line angle in degrees from horizontal: 45, -45, 0 or 90. 线与水平方向的夹角（度，逆时针）：45 是「/」同 --hatch，-45 是「\」给相邻的第二种剖面，0 横线，90 竖线。默认 45。 */
+  angle?: 45 | -45 | 0 | 90;
+  /** Extra class name on the group. */
+  className?: string;
+};
+export declare function HatchFill({ children, angle, className }: HatchFillProps): import("react").JSX.Element;
 export type PowerOffSlideProps = {
   /** Text on the track, for example "Slide to close all". */
   label: string;
@@ -6801,6 +7404,143 @@ export interface ChartGroundProps {
   tilt?: number;
 }
 export declare const ChartGround: ({ children, className, fov, paused, pitch, speed, subdivisions, tilt }: ChartGroundProps) => import("react").JSX.Element;
+type Vec = readonly [number, number];
+export interface Vortex {
+  /** 中心。 */
+  center: Vec;
+  /** 环量符号与大小：正为屏幕上顺时针（y 向下），负为逆时针。 */
+  circulation: number;
+  /** 核半径：核内速度随半径线性增长，中心为 0。 */
+  core: number;
+  /** 下洗外流强度：核边缘处的径向速度。 */
+  outflow: number;
+}
+export interface Flight {
+  /** 地面上的投影点（旋翼对中点）。 */
+  mid: Vec;
+  /** 航向单位向量。 */
+  heading: Vec;
+  /** 0 在地面，1 在巡航高度。 */
+  altitude: number;
+  /** 旋翼转速 0..1。 */
+  strength: number;
+  /** 发动机舱前倾 0（悬停）..1（巡航）。 */
+  tilt: number;
+  /** 拆层 0..1。 */
+  explode: number;
+}
+export interface WindFrame {
+  time: number;
+  width: number;
+  height: number;
+  flight: Flight;
+  /** Distance between the two rotor hubs, px. */
+  rotorSpan: number;
+  vortices: readonly Vortex[];
+}
+export interface WindFieldProps {
+  /** Foreground content, painted above the field. */
+  children?: ReactNode;
+  /** Extra classes for the positioned wrapper. */
+  className?: string;
+  /**
+   * Colours as CSS colours or custom property names: strand root, strand tip, water.
+   * Defaults to the chart grid line colour, the tertiary foreground and the sunken surface.
+   * An optional fourth colour paints the flower heads (see `flowers`).
+   */
+  colors?: readonly [string, string, string] | readonly [string, string, string, string];
+  /**
+   * The scene: `density` strands per 100 px² (total capped at 100,000), `length` strand length in px before the
+   * depth taper, `seed` layout seed (same seed and size plant the same strands), `speed` time multiplier
+   * (1 runs one full loop every 16 seconds), `wind` ambient wind speed in px/s blowing left to right with
+   * travelling gusts.
+   */
+  scene?: {
+    density?: number;
+    length?: number;
+    seed?: number;
+    speed?: number;
+    wind?: number;
+  };
+  /**
+   * What's drawn over the strands: `flowers` share of strands (0–1) that carry a flower head in the fourth
+   * colour, `rotors` the counter-rotating rotor pair sweeping a figure eight, `stream` a winding stream cut
+   * through the field (the rotors raise ripples on it).
+   */
+  features?: {
+    flowers?: number;
+    rotors?: boolean;
+    stream?: boolean;
+  };
+  /** Called after every drawn frame with the flight and rotor state, to sync an overlay such as the aircraft. */
+  onFrame?: (frame: WindFrame) => void;
+  /** Freezes the wind on the current frame. */
+  paused?: boolean;
+  /** Draw the frame at this time (seconds) instead of running: for docs and screenshots. */
+  still?: {
+    time: number;
+  };
+}
+export declare const WindField: ({ children, className, colors, features, onFrame, paused, scene, still }: WindFieldProps) => import("react").JSX.Element;
+/** 一层：字符行，`.` 和空格透明，其余字符是调色板的键。 */
+export type SliceLayer = readonly string[];
+export interface SlicePose {
+  /** 朝向（弧度，0 朝右）。 */
+  angle: number;
+  /** 每个像素多少 CSS px。 */
+  scale: number;
+  /** 合拢时相邻两层在屏幕上的间距（px）。默认等于 scale。 */
+  spacing?: number;
+  /** 拆层 0..1。 */
+  explode?: number;
+  /** 拆满时每层额外拉开的距离（px）。默认 4 × scale。 */
+  explodeGap?: number;
+  /** 整体抬高（px），影子不跟着抬。 */
+  lift?: number;
+  /** 拆层时不动的那一层（其余层以它为中心上下拉开）。默认 0：只往上拉。 */
+  explodePivot?: number;
+}
+/** 第 i 层（0 在最下）相对落点的屏幕位移（只在 y 上，向上为负）。 */
+export declare function sliceLayerOffset(i: number, pose: SlicePose): number;
+/** 局部像素格坐标（以外接框中心为原点）在落点 at 处、按姿态转到屏幕上第 i 层的位置。 */
+export declare function sliceToScreen(local: readonly [number, number], i: number, pose: SlicePose, at: readonly [number, number]): readonly [number, number];
+export interface PreparedSlices {
+  layers: HTMLCanvasElement[];
+  /** 每层的轮廓（外缘一圈像素），拆层时叠上去，让每一片看得出是一片。 */
+  outlines: HTMLCanvasElement[];
+  /** 所有层叠在一起的剪影（黑），画影子用。 */
+  silhouette: HTMLCanvasElement;
+  width: number;
+  height: number;
+}
+/** 按调色板（CSS 颜色或自定义属性名）把切片画成离屏画布；颜色从 host 上解析。 */
+export declare function prepareSlices(layers: readonly SliceLayer[], palette: Readonly<Record<string, string>>, host?: HTMLElement, outline?: string): PreparedSlices;
+/** 在 at（落点，CSS px）画整叠：从下往上，每层画 fillCopies 份填缝。 */
+export declare function drawSliceStack(ctx: CanvasRenderingContext2D, prepared: PreparedSlices, pose: SlicePose, at: readonly [number, number]): void;
+/** 在落点画剪影影子（不随 lift 抬高），透明度 alpha。 */
+export declare function drawSliceShadow(ctx: CanvasRenderingContext2D, prepared: PreparedSlices, pose: SlicePose, at: readonly [number, number], alpha: number): void;
+export interface SliceStackProps {
+  /** Slices from bottom to top; each is rows of characters, `.` or space is empty. */
+  layers: readonly SliceLayer[];
+  /** Character → CSS colour or custom property name. */
+  palette: Readonly<Record<string, string>>;
+  /** The pose: `angle` facing in radians (0 points right), `scale` CSS px per pixel, `explode` 0 stacked to 1 fully pulled apart, `explodeGap` extra px between layers when fully exploded (defaults to 4 × scale). */
+  pose?: {
+    angle?: number;
+    scale?: number;
+    explode?: number;
+    explodeGap?: number;
+  };
+  /** `shadow` (default) draws a soft silhouette shadow under the stack; `flat` does not. */
+  variant?: 'shadow' | 'flat';
+  /** Extra classes for the canvas. */
+  className?: string;
+  /** Inline styles merged over the computed canvas size. */
+  style?: CSSProperties;
+  /** Accessible name; without it the drawing is decorative. */
+  label?: string;
+}
+export declare const SliceStack: ({ className, label, layers, palette, pose, variant, style }: SliceStackProps) => import("react").JSX.Element;
 type FluidToken = `--${string}`;
 /** 调色预设：只用表面色和一个强调色；涨跌、告警这些状态色有含义，不拿来当装饰。 */
 export declare const FLUID_PRESETS: {
@@ -7575,6 +8315,11 @@ export type DragRippleLabels = {
   dropped: (item: string, position: number, total: number) => string;
   /** Announced when a move is cancelled. */
   cancelled: (item: string, position: number, total: number) => string;
+  /**
+   * Accessible name of an item's drag handle. When given, every item gets a handle: only it starts a drag (touch too),
+   * and on it the arrow keys move the item one place at once, Home and End to either end.
+   */
+  handle?: (item: string, position: number, total: number) => string;
 };
 export type DragRippleProps<T> = {
   /** The items in order (controlled). */
@@ -8067,4 +8812,94 @@ export type PeriodPickerProps = {
   labels: Record<FiscalFrequency | 'frequency' | 'start' | 'end' | 'empty', string>;
 };
 export declare function PeriodPicker({ periods, value, onValueChange, labels }: PeriodPickerProps): import("react").JSX.Element;
-export { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Alert, AlertDescription, AlertDialog, AlertDialogAction, AlertDialogBody, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogOverlay, AlertDialogPortal, AlertDialogTitle, AlertDialogTrigger, AlertTitle, Button, type ButtonSize, Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, Checkbox, CheckboxGroup, CheckboxGroupItem, Collapsible, CollapsibleContent, CollapsibleTrigger, Combobox, ComboboxContent, ComboboxEmpty, ComboboxGroup, ComboboxInput, ComboboxItem, ComboboxList, ComboboxTrigger, Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator, CommandShortcut, ContextMenu, ContextMenuCheckboxItem, ContextMenuContent, ContextMenuGroup, ContextMenuItem, ContextMenuLabel, ContextMenuPortal, ContextMenuRadioGroup, ContextMenuRadioItem, ContextMenuSeparator, ContextMenuShortcut, ContextMenuSub, ContextMenuSubContent, ContextMenuSubTrigger, ContextMenuTrigger, DOT_AGENT_STATES, DOT_AGENT_STATUSES, DOT_FIELD_PRESETS, DOT_FIELD_PRESET_NAMES, DOT_LAYOUTS, DOT_LOOKS, DOT_LOOK_NAMES, DOT_MORPHS, DOT_PATTERNS, DOT_PATTERN_NAMES, DOT_SHAPES, DOT_TONE_COLOR, Dialog, DialogBody, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, type DotAgentProps, type DotAgentSpec, type DotAgentStatus, type DotAgentStep, type DotCell, type DotCountdownProps, type DotFieldConfig, type DotFieldController, type DotFieldOptions, type DotFieldPreset, type DotFieldProps, type DotIdenticonProps, type DotLattice, type DotLayout, type DotLookName, type DotLookSpec, type DotMorph, type DotNumberProps, type DotPattern, type DotPreset, type DotShape, type DotStatus, type DotStatusItem, type DotStep, type DotTone, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuPortal, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, Field, FieldContent, FieldDescription, FieldError, FieldGroup, type FieldInput, FieldLabel, FieldLegend, FieldSeparator, FieldSet, HoverCard, HoverCardContent, HoverCardTrigger, type ImageToGridOptions, Input, InputGroup, InputGroupAddon, InputGroupText, type InputSize, Label, Menubar, MenubarContent, MenubarItem, MenubarMenu, MenubarSeparator, MenubarTrigger, MorphToggle, NavigationMenu, NavigationMenuContent, NavigationMenuItem, NavigationMenuLink, NavigationMenuList, NavigationMenuTrigger, OtpField, type PatternDef, Popover, PopoverAnchor, PopoverClose, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle, PopoverTrigger, Progress, RadioGroup, RadioGroupItem, ScrollArea, ScrollBar, Select, SelectArrow, SelectContent, SelectItem, SelectTrigger, SelectValue, Separator, Sheet, SheetBody, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetOverlay, SheetPortal, SheetTitle, SheetTrigger, Slider, Switch, Tabs, TabsContent, TabsList, TabsTrigger, Textarea, Toast, ToastAction, ToastClear, ToastClose, ToastContent, ToastCountdown, ToastDescription, ToastIcon, ToastText, ToastTitle, ToastViewport, Toggle, ToggleGroup, ToggleGroupItem, type ToggleGroupSize, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, alertVariants, buildLattice, buttonVariants, cardVariants, definePattern, ditherGrid, formatTimeLeft, fromPresetJson, imageToGrid, inputVariants, pixelsToGray, resampleSeries, sampleField, selectItemClass, selectTriggerVariants, sheetVariants, tabsListVariants, toPresetJson, toggleGroupVariants, toggleItemVariants, tooltipContentClass, triggerClass, useDotSequence, useFieldControl };
+/** Tone of an operation status line: idle, busy (running), ok (done), warn, danger (failed). */
+export type OpStatusTone = 'idle' | 'busy' | 'ok' | 'warn' | 'danger';
+export type OpStatusProps = {
+  /** Where the operation is: idle, busy, ok, warn or danger. Drives the text color; the words carry the meaning. */
+  tone: OpStatusTone;
+  /**
+   * One sentence: how far it got, the result, or why it failed. May be omitted when idle; the line keeps its height either way.
+   * A long sentence is cut with an ellipsis and the full text shows on hover (title) only when it is actually cut.
+   */
+  text?: string;
+  /** Steps done and total. A thin bar is drawn under the text when tone is busy and total is above 0. */
+  progress?: {
+    done: number;
+    total: number;
+  };
+  /** Accessible name of the progress bar. */
+  label: string;
+  /** Extra class on the root. */
+  className?: string;
+};
+/**
+ * The in-place status line of one operation: a sentence saying how far it got, the result, or why it failed,
+ * with a 2px progress bar under it while it runs and the total is known. The line has the same height in every tone,
+ * so buttons and content around it never move when a status appears or clears.
+ * 操作的就地状态行：一句话写进行到哪、结果或失败原因；进行中且知道总数时下面一条 2px 细进度条。五种语气下高度相同（字一行加进度条一行，进度条不在时也留着），旁边的按钮与下面的内容不跳。
+ */
+declare function OpStatus({ tone, text, progress, label, className }: OpStatusProps): import("react").JSX.Element;
+export type InlineConfirmProps = {
+  /** What the block says: `title` is one sentence naming what will happen (also the accessible name of the block), `items` what it affects, one per line, `note` a closing sentence, usually whether it can be undone. */
+  content: {
+    title: ReactNode;
+    items: readonly ReactNode[];
+    note?: ReactNode;
+  };
+  /** Text of the two buttons: `confirmLabel` the destructive action, `cancelLabel` the one that takes focus when the block opens. */
+  labels: {
+    confirmLabel: string;
+    cancelLabel: string;
+  };
+  /** Called when the confirm button is pressed. */
+  onConfirm: () => void;
+  /** Called when the cancel button is pressed or Escape is pressed inside the block. */
+  onCancel: () => void;
+  /**
+   * Whether the block is shown (default true). Keep the component mounted and toggle this to get the measured
+   * height expand and collapse; mounting it already open shows it without animation.
+   */
+  open?: boolean;
+  /**
+   * Move focus to Cancel when the block opens, and give it back when it closes (default true).
+   * Turn off only for a block shown open without a user action, such as a documentation page.
+   */
+  focusOnOpen?: boolean;
+  /** Extra class on the block. */
+  className?: string;
+};
+/**
+ * An in-place second confirmation: instead of a dialog, a block expands under the button with a title,
+ * the affected items one per line and a closing note, then Cancel and Confirm. Focus lands on Cancel so a stray
+ * Enter does nothing; Escape cancels; when it closes, focus goes back to where it was before it opened.
+ * 就地的二次确认：不开对话框，在按钮下面展开一块，标题、逐条影响、末尾一句，最后「取消」「确认」。展开时焦点落在取消上，Esc 等于取消，关上后焦点还回打开前的地方。
+ */
+declare function InlineConfirm({ content: { title, items, note }, labels: { confirmLabel, cancelLabel }, onConfirm, onCancel, open, focusOnOpen, className }: InlineConfirmProps): import("react").JSX.Element;
+export type BatchProgressProps = {
+  /** What the batch does, one short line. The bar shrinks to its minimum first; only then is the title cut with an ellipsis. */
+  title: ReactNode;
+  /** Items finished so far. Clamped to 0..total. */
+  done: number;
+  /** Items in the batch. Negative or not a number counts as 0. */
+  total: number;
+  /** Fill color of the bar (default neutral). Say good or bad in the summary text too, not only by color. */
+  tone?: Severity;
+  /** Extra lines in the row: `summary` is one line under the bar (how many succeeded and failed, written by you), `actions` are the buttons at the end of the row (pause, cancel, retry). */
+  slots?: {
+    summary?: ReactNode;
+    actions?: ReactNode;
+  };
+  /** Accessible name of the group and of the progress bar. */
+  progressLabel: string;
+  /** Writes a count (done and total), e.g. with a thousands separator. Default is the plain number. */
+  formatCount?: (value: number) => string;
+  /** Extra class on the root. */
+  className?: string;
+};
+/**
+ * A batch operation with progress: title and "done / total" on the left, a thin bar in the middle, buttons on the right,
+ * and a summary line under it. The count reserves room for the widest number, so the bar and buttons never move as it counts up.
+ * 带进度的批量操作条：左边标题与「第几条 / 共几条」，中间细进度条，右边按钮；下面一行小结。计数按总数的位数占位，数字变宽时后面不挪。
+ */
+declare function BatchProgress({ title, done, total, tone, slots, progressLabel, formatCount, className }: BatchProgressProps): import("react").JSX.Element;
+export { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Alert, AlertDescription, AlertDialog, AlertDialogAction, AlertDialogBody, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogOverlay, AlertDialogPortal, AlertDialogTitle, AlertDialogTrigger, AlertTitle, BatchProgress, Button, type ButtonSize, Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, Checkbox, CheckboxGroup, CheckboxGroupItem, Collapsible, CollapsibleContent, CollapsibleTrigger, Combobox, ComboboxContent, ComboboxEmpty, ComboboxGroup, ComboboxInput, ComboboxItem, ComboboxList, ComboboxTrigger, Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator, CommandShortcut, ContextMenu, ContextMenuCheckboxItem, ContextMenuContent, ContextMenuGroup, ContextMenuItem, ContextMenuLabel, ContextMenuPortal, ContextMenuRadioGroup, ContextMenuRadioItem, ContextMenuSeparator, ContextMenuShortcut, ContextMenuSub, ContextMenuSubContent, ContextMenuSubTrigger, ContextMenuTrigger, DOT_AGENT_STATES, DOT_AGENT_STATUSES, DOT_FIELD_PRESETS, DOT_FIELD_PRESET_NAMES, DOT_LAYOUTS, DOT_LOOKS, DOT_LOOK_NAMES, DOT_MORPHS, DOT_PATTERNS, DOT_PATTERN_NAMES, DOT_SHAPES, DOT_TONE_COLOR, Dialog, DialogBody, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, type DotAgentProps, type DotAgentSpec, type DotAgentStatus, type DotAgentStep, type DotCell, type DotCountdownProps, type DotFieldConfig, type DotFieldController, type DotFieldOptions, type DotFieldPreset, type DotFieldProps, type DotIdenticonProps, type DotLattice, type DotLayout, type DotLookName, type DotLookSpec, type DotMorph, type DotNumberProps, type DotPattern, type DotPreset, type DotShape, type DotStatus, type DotStatusItem, type DotStep, type DotTone, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuPortal, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, Field, FieldContent, FieldDescription, FieldError, FieldGroup, type FieldInput, FieldLabel, FieldLegend, FieldSeparator, FieldSet, HoverCard, HoverCardContent, HoverCardTrigger, type ImageToGridOptions, InlineConfirm, Input, InputGroup, InputGroupAddon, InputGroupText, type InputSize, Label, type Mention, type MentionValue, Menubar, MenubarContent, MenubarItem, MenubarMenu, MenubarSeparator, MenubarTrigger, MorphToggle, NavigationMenu, NavigationMenuContent, NavigationMenuItem, NavigationMenuLink, NavigationMenuList, NavigationMenuTrigger, OpStatus, OtpField, type OverlayMaterial, type PatternDef, Popover, PopoverAnchor, PopoverClose, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle, PopoverTrigger, Progress, RadioGroup, RadioGroupItem, ScrollArea, ScrollBar, Select, SelectArrow, SelectContent, SelectItem, SelectTrigger, SelectValue, Separator, Sheet, SheetBody, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetOverlay, SheetPortal, SheetTitle, SheetTrigger, Slider, Switch, Tabs, TabsContent, TabsList, TabsTrigger, Textarea, Toast, ToastAction, ToastClear, ToastClose, ToastContent, ToastCountdown, ToastDescription, ToastIcon, ToastText, ToastTitle, ToastViewport, Toggle, ToggleGroup, ToggleGroupItem, type ToggleGroupSize, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, alertVariants, buildLattice, buttonVariants, cardVariants, definePattern, ditherGrid, formatTimeLeft, fromPresetJson, imageToGrid, inputVariants, mentionsFromText, mentionsToText, pixelsToGray, resampleSeries, sampleField, selectItemClass, selectTriggerVariants, sheetVariants, tabsListVariants, toPresetJson, toggleGroupVariants, toggleItemVariants, tooltipContentClass, triggerClass, useDotSequence, useFieldControl };

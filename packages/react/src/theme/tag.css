@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: MIT */
-/* Tag（katana/tag.tsx）：小标签的底座。颜色只读 --k-status-*（Severity 四档），尺寸两档，填充或描边。
+/* Tag（katana/tag.tsx）：小标签的底座。颜色只读 characteristics：状态语气读 --k-status-*（Severity 四档加 info），涨跌语气读 --pnl-up-text / --pnl-down-text
+   （#468，跟最近的 data-updown 换红绿；底是字色 10%），尺寸两档，填充或描边。
    md 的数值等于改前的 .k-estimate（左右 --k-spacing-100，默认密度 6px、caption 500、圆角 radius-sm、1px 边），sm 等于改前的 .k-badge（micro 档、行高 1），
    换底座不改它们的样子；sm 填充时多一层 neutral 的底（4% 白）与左右 2px（--space-hair），跟 TradingView 列表里品种名后的小标一样是一块小底，不是裸字。 */
 .k-tag {
@@ -24,6 +25,26 @@
 .k-tag[data-tone='danger'] {
   --k-tag-fg: var(--k-status-danger-foreground);
   --k-tag-bg: var(--k-status-danger-background);
+}
+.k-tag[data-tone='info'] {
+  --k-tag-fg: var(--k-status-info-foreground);
+  --k-tag-bg: var(--k-status-info-background);
+}
+/* 涨跌语气读涨跌色的小字版 --pnl-up-text / --pnl-down-text：就是各主题的 status-ok / status-danger（同色相过 4.5:1 的版本，#217），
+   跟 data-updown 互换；Graphite、Console 上与 --pnl-up / --pnl-down 同色，Paper、Dim 上深（浅）一档。底 10%，同状态语气。 */
+.k-tag[data-tone='up'] {
+  --k-tag-fg: var(--pnl-up-text);
+  --k-tag-bg: color-mix(in srgb, var(--pnl-up-text) 10%, transparent);
+}
+.k-tag[data-tone='down'] {
+  --k-tag-fg: var(--pnl-down-text);
+  --k-tag-bg: color-mix(in srgb, var(--pnl-down-text) 10%, transparent);
+}
+/* 最大宽度（maxWidth）：超出截断加省略号。用 clip 不用 hidden：overflow: hidden 的行内块基线落到底边，跟旁边的字对不齐；clip 不是滚动容器，基线照旧。 */
+.k-tag[data-capped] {
+  overflow: clip;
+  text-overflow: ellipsis;
+  vertical-align: baseline;
 }
 .k-tag[data-outlined] {
   background: transparent;

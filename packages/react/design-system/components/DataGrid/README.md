@@ -25,7 +25,8 @@
 | `onResetColumns` | `() => void` | — | Reset columns (menu item and shortcut): the caller puts order, visibility, width and sort back to defaults. |
 | `onOpen` | `(row: Row) => void` | — | What a plain click on a row does. |
 | `restoreRow` | `string \| null` | — | Row to put keyboard focus back on when returning from a detail view (WCAG 2.4.3); only works at mount. |
-| `isOpened` | `(row: Row) => boolean` | — | Whether a row is the one currently open (an accent stripe on its left). |
+| `revealRow` | `string \| null` | — | Bring the linked row into view without changing the keyboard cursor, selection or focus. |
+| `rowState` | `{ isOpened?: (row: Row) => boolean; isVoided?: (row: Row) => boolean }` | — | Row state predicates: `isOpened` marks the row currently open (an accent stripe on its left); `isVoided` marks a voided row (suspended, delisted, cancelled): the whole row is struck through and grayed, carries data-voided, and screen readers read labels.voided before it. |
 | `rowClass` | `(row: Row) => string \| undefined` | — | Extra class name for a row. |
 | `rowActions` | `(row: Row) => readonly RowAction[]` | — | Row quick actions (usually the result of symbolMenu(...)): hovering or keyboard-focusing a row floats the first few icon buttons at its right end; the whole list also leads the context menu when it opens on a single row. |
 | `rowProps` | `(row: Row) => GridRowProps \| undefined` | — | Extra attributes for a row (class name, tooltip, data-*, aria-*), so state and test hooks need no wrapper. |
@@ -187,6 +188,7 @@ export function DataGridUsage() {
 
 - 无行：显示 emptyText 或空白，表头仍在。
 - 有选中行：一整行底色，Esc 清掉。
+- 作废行（rowState.isVoided，#460）：行上 data-voided，整行降到次级字色、格内字 1px 划线，读屏在行首读 labels.voided；照样能选能点。
 - 有选中行且给了 selectionActions（#355）：表头原地换成选中栏「N 已选」（labels.selectedCount，默认复用 selectedRows）+ 批量操作 + 清除（labels.clearSelection），同高叠放，表体不动；清空后退回表头。
 - 键盘所在行：焦点环；排序列：表头带升降箭头。
 - 只读（interactive=false）：table 语义，表头不是按钮。

@@ -55,6 +55,15 @@ export {
   type MatrixHeatSort,
 } from './matrix-heat.tsx'
 export { matrixShade, nextMatrixSort, sortColumnsByRow, sortRowsByColumn } from './matrix-heat-model.ts'
+// 热力地形（#554）：行 × 列的计数，平面热力图与能转的立体柱子两种看法，同一个镜头。
+export {
+  HeatTerrain,
+  defaultTerrainLabels,
+  type HeatTerrainLabels,
+  type HeatTerrainProps,
+  type HeatTerrainSelection,
+  type TerrainView,
+} from './heat-terrain.tsx'
 // 分位带（#260，原名 ValuationBand，跟投研件的 ValuationBand 区分开改名）：一条序列叠上它自己的历史分位带，当前点标分位。
 export {
   PercentileBand,
@@ -106,7 +115,14 @@ export {
   type CalendarEvent,
   type CalendarHeatmapProps,
 } from './calendar-heatmap.tsx'
-export { HorizonChart, type HorizonChartProps, type HorizonRow } from './horizon-chart.tsx'
+export {
+  HorizonChart,
+  HorizonLegend,
+  type HorizonAxis,
+  type HorizonChartProps,
+  type HorizonLegendProps,
+  type HorizonRow,
+} from './horizon-chart.tsx'
 
 // 分布与关系类的图（#1918）：功能参照 Arc（uiarc.dev，2026-11-14 读），实现原创。
 export { Ridgeline, type RidgelineProps } from './ridgeline.tsx'
@@ -391,3 +407,39 @@ export {
 } from './beeswarm.tsx'
 export { BranchGraph, type BranchGraphProps, type BranchGraphNode } from './branch-graph.tsx'
 export { AgentHandoffs, type AgentHandoffsProps, type HandoffAgent, type Handoff } from './agent-handoffs.tsx'
+// 通用折线、柱状、环形图（#543）：功能照 Arc，绘图区与 KpiChart 共用。
+export { LineChart, type LineChartProps } from './line-chart.tsx'
+export { BarChart, type BarChartProps } from './bar-chart.tsx'
+export type { LinePlotOptions, XyAxis, XyChartProps, XyLegend, XyPlotOptions } from './xy-chart.tsx'
+export type { BarSeries, LineSeries } from './xy-model.ts'
+export {
+  DonutChart,
+  type DonutChartProps,
+  type DonutLabels,
+  type DonutLayout,
+  type DonutSelection,
+} from './donut-chart.tsx'
+export type { DonutItem } from './donut-model.ts'
+// 分段贡献条与拆解悬停卡（KatanaUI #484，来自 KATANAview c094a44 的 ContributionBar 与 LeaderCard，同一作者以 MIT 收进来）；分类色跟涨跌色放在一起时的取色顺序。
+export { ContributionBar, type ContributionBarProps } from './contribution-bar.tsx'
+export {
+  defaultContributionBarLabels,
+  describeContribution,
+  formatContribution,
+  layoutContribution,
+  type ContributionBarLabels,
+  type ContributionLayout,
+  type ContributionPart,
+  type ContributionSegment,
+} from './contribution-model.ts'
+export { BreakdownCard, type BreakdownCardProps, type BreakdownRow, type BreakdownValues } from './breakdown-card.tsx'
+export { placeBreakdownCard, type BreakdownCardPlacement } from './breakdown-card-model.ts'
+export { TONE_SAFE_SERIES, assignToneSafeSeries } from '../lib/chart/chart-kit/series-colors.ts'
+export {
+  UpFlatDownBar,
+  defaultUpFlatDownBarLabels,
+  upFlatDownShares,
+  type UpFlatDownBarLabels,
+  type UpFlatDownBarProps,
+  type UpFlatDownCounts,
+} from '../quotes/up-flat-down-bar.tsx'

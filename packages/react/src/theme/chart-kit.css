@@ -52,6 +52,11 @@
   pointer-events: none;
   white-space: nowrap;
 }
+/* 浮窗是 LCD 深底，Paper 的正文字也是深色，叠在一起看不清：窗里的字改从 LCD 的字色取。 */
+[data-theme='paper'] .k-ck-tip {
+  --k-content-primary-foreground: var(--lcd-fg);
+  --k-content-secondary-foreground: color-mix(in srgb, var(--lcd-fg) 70%, var(--lcd-bg));
+}
 .k-ck-tip[data-side='left'] {
   transform: translateX(calc(-100% - 10px));
 }
@@ -200,6 +205,21 @@
   width: 1px;
   background: var(--chart-crosshair);
   pointer-events: none;
+}
+/* 十字线滑到下一格（用户 2026-12-24 定：带点滑）：线、浮窗、当前点同一拍，120ms 走到 95%、240ms 停，不回弹。
+   第一次出现不滑（transition 只在值变时播）；读数不等动画，立刻换。K 线图是画布，不在此列。 */
+.k-plot-cross,
+:is(.k-ck-end, .k-symov-dot):has(~ .k-plot-cross) {
+  transition:
+    left var(--dur-reorder) var(--ease-snappy),
+    top var(--dur-reorder) var(--ease-snappy);
+}
+.k-ck-tip {
+  /* 换边（光标左 / 右）也滑过去，不跳。 */
+  transition:
+    left var(--dur-reorder) var(--ease-snappy),
+    top var(--dur-reorder) var(--ease-snappy),
+    transform var(--dur-reorder) var(--ease-snappy);
 }
 .k-plot-xaxis {
   position: relative;

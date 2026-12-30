@@ -147,6 +147,19 @@ function ColorPage() {
         调色层（palette）：Console、Graphite、Paper
         三套主题各一份值。组件不直接读这一层，读「语义特征」；预览按页头当前的主题画。
       </p>
+      <h2>TradingView 网页版配色（2026-12-29，用户定）</h2>
+      <ul className="gal-list">
+        <li>
+          Graphite 与 Paper 的底色、分隔线、文字、蓝色强调、红绿涨跌照 TradingView 网页版图表页；取值 2026-12-29 在
+          tradingview.com/chart 深浅色实测，次要字与状态字为过对比度门禁略调亮或调深。
+        </li>
+        <li>
+          强调色 accent 在这两套主题走 signal-blue（Paper 是 #2962ff，Graphite 为深底可读取 #5b9cf6）；实心 accent
+          底上的字取 <code>--accent-ink</code>，每套主题对 accent 都 ≥ 4.5:1（检查在 scripts/contrast.mjs 的 PAIRS
+          里逐主题量）。
+        </li>
+        <li>Console 保留原来的品牌橙与中性灰，不在这次换色范围里。</li>
+      </ul>
       <h2>不用泥土色（2026-12-10，用户定）</h2>
       <ul className="gal-list">
         <li>
@@ -159,6 +172,63 @@ function ColorPage() {
           5 色 series-5 从 #b5841a 换成 #daaa02（0.76 0.155 88）。
         </li>
         <li>Paper 的 #9a6e00 是亮底上为对比度压暗的金色，这次没动；High contrast 与 Console 的黄本来就是亮黄。</li>
+      </ul>
+      <h2>分类色跟涨跌色放在一起（#484）</h2>
+      <p className="gal-lede">
+        贡献条、因子拆解这类「分类」颜色常跟涨跌放在同一张表里。量法：OKLab 距离，跟 Graphite、Console、Paper
+        三套的涨跌色（signal-red / signal-green）比，取最近的那个；三套里最小值低于 0.14
+        的不当前几位的分类色（青是例外，见下表第 5 行）。红涨绿跌、绿涨红跌只是换位置，两种约定一样算。 代码里是{' '}
+        <code>TONE_SAFE_SERIES</code> / <code>assignToneSafeSeries</code>（<code>@katana-ui/react/quant</code>）。
+      </p>
+      <table className="gal-fd-table" data-testid="tone-safe-series">
+        <thead>
+          <tr>
+            <th>次序</th>
+            <th>token</th>
+            <th>离涨跌色最近（Graphite / Console / Paper）</th>
+            <th>为什么</th>
+          </tr>
+        </thead>
+        <tbody>
+          {(
+            [
+              ['1', 'series-2', '0.19 / 0.31 / 0.24', '蓝，三套里都离红绿最远的有彩色之一。'],
+              ['2', 'series-5', '0.18 / 0.16 / 0.15', '黄，跟蓝相邻对比最大；Paper 里的压暗金离红 0.147，刚过线。'],
+              ['3', 'series-4', '0.21 / 0.26 / 0.26', '紫，跟前两色都分得开。'],
+              [
+                '4',
+                'k-content-body-foreground',
+                '0.18 / 0.18 / 0.22',
+                '浅灰（正文字色），没有色相，不会被读成涨跌；不用平盘灰 --k-tone-flat-foreground，那是「平」。',
+              ],
+              [
+                '5',
+                'series-6',
+                '0.09 / 0.21 / 0.18',
+                '青：Console、Paper 里离绿够远，但 Graphite 离铬绿 #5fae8c 只有 0.092（色相差 50°），所以排最后，不到五类别不用它。',
+              ],
+              ['6+', 'series-other', '0.18 / 0.36 / 0.24', '深灰，第 6 个起都折进它，当「其他」。'],
+            ] as const
+          ).map(([order, name, distance, why]) => (
+            <tr key={name}>
+              <td className="gal-fd-preview">
+                {swatch(name)} {order}
+              </td>
+              <td>
+                <code>--{name}</code>
+              </td>
+              <td>{distance}</td>
+              <td className="gal-fd-usage">{why}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <ul className="gal-list">
+        <li>
+          不用：series-1 橙红（离红 0.07–0.10）、series-7 玫红（0.06–0.09）、series-3 绿（离绿
+          0.04–0.13）。它们在普通折线图里照常按 series-1..7 的顺序用，只有跟涨跌色同屏时换这套顺序。
+        </li>
+        <li>按完整的类别列表分色（缺了某一类，其余的颜色不变），跟 assignSeries 的规则一样。</li>
       </ul>
       {[...groups].map(([key, rows]) => (
         <section key={key}>
@@ -257,8 +327,8 @@ function DensityPage() {
 /** 中性 Tag 字色的对比度（bg-000 / 100 / 200 / 300 / 400；#205，算法：字色对「面」与「面 + 5% 底」取低）。 */
 const NEUTRAL_CONTRAST: readonly (readonly [string, string, string, string, string])[] = [
   ['Console', '#898989', '5.12 / 4.71 / 4.60 / 4.33 / 3.88', '#999999', '6.29 / 5.79 / 5.65 / 5.31 / 4.77'],
-  ['Graphite', '#a0a0a0', '7.44 / 7.08 / 6.72 / 6.25 / 5.40', '#a0a0a0（不变）', '同左'],
-  ['Paper', '#6a655a', '3.66 / 4.13 / 4.41 / 4.64 / 4.97', '#59544a', '4.75 / 5.36 / 5.72 / 6.02 / 6.45'],
+  ['Graphite', '#a0a0a0', '7.44 / 7.08 / 6.72 / 6.25 / 5.40', '#9c9c9c', '5.01 / 7.09 / 6.27 / 7.09 / 6.02'],
+  ['Paper', '#6a655a', '3.66 / 4.13 / 4.41 / 4.64 / 4.97', '#636363', '4.52 / 5.38 / 5.11 / 5.38 / 5.38'],
   ['Midnight', '#94a0b3', '7.06 / 6.77 / 6.38 / 5.91 / 5.20', '#94a0b3（不变）', '同左'],
   ['Dim', '#98a3b0', '5.69 / 5.27 / 4.85 / 4.46 / 3.79', '#aab5c1', '7.00 / 6.48 / 5.97 / 5.48 / 4.66'],
   ['High contrast', '#cfcfcf', '12.50 / 12.50 / 11.59 / 10.83 / 9.54', '#cfcfcf（不变）', '同左'],
@@ -268,12 +338,15 @@ const NEUTRAL_CONTRAST: readonly (readonly [string, string, string, string, stri
 // 状态色字（#217）：Paper、Dim、Crimson 的 signal-* 落在 Tag 的 10% 底上不到 4.5:1，各自单独取 status-ok / warn / danger。
 // 五格是 bg-000 / 100 / 200 / 300 / 400 上填充与描边两种里较低的。
 const STATUS_CONTRAST: readonly (readonly [string, string, string, string, string, string])[] = [
-  ['Paper', 'ok', '#1e7d2c', '3.26 / 3.66 / 3.90 / 4.09 / 4.37', '#176122', '4.64 / 5.21 / 5.54 / 5.83 / 6.22'],
-  ['Paper', 'warn', '#9a6e00', '2.89 / 3.24 / 3.45 / 3.62 / 3.87', '#6f4f00', '4.61 / 5.18 / 5.51 / 5.79 / 6.19'],
-  ['Paper', 'danger', '#b3281f', '3.94 / 4.43 / 4.71 / 4.95 / 5.29', '#9f241c', '4.62 / 5.19 / 5.52 / 5.80 / 6.20'],
+  ['Paper', 'ok', '#1e7d2c', '3.26 / 3.66 / 3.90 / 4.09 / 4.37', '#176122', '5.49 / 6.49 / 6.18 / 6.49 / 6.49'],
+  ['Paper', 'warn', '#9a6e00', '2.89 / 3.24 / 3.45 / 3.62 / 3.87', '#6f4f00', '5.46 / 6.45 / 6.14 / 6.45 / 6.45'],
+  ['Paper', 'danger', '#b3281f', '3.94 / 4.43 / 4.71 / 4.95 / 5.29', '#9f241c', '5.46 / 6.46 / 6.15 / 6.46 / 6.46'],
   ['Dim', 'ok', '#62b375', '5.57 / 5.17 / 4.79 / 4.41 / 3.79', '#85c494', '6.79 / 6.30 / 5.82 / 5.36 / 4.60'],
   ['Dim', 'danger', '#f07c83', '5.43 / 5.05 / 4.68 / 4.32 / 3.71', '#f49ea3', '6.79 / 6.30 / 5.83 / 5.37 / 4.60'],
   ['Crimson', 'danger', '#f2607c', '6.20 / 5.37 / 5.15 / 4.88 / 4.32', '#f36c86', '6.68 / 5.76 / 5.52 / 5.22 / 4.62'],
+  // #468：info 补上（Tag 的 info 语气给告警用），Paper、Dim 同样单独取值。
+  ['Paper', 'info', '#1a5fbf', '3.78 / 4.25 / 4.51 / 4.75 / 5.07', '#16509f', '4.77 / 5.36 / 5.70 / 6.00 / 6.41'],
+  ['Dim', 'info', '#5b9be6', '4.99 / 4.64 / 4.29 / 3.96 / 3.40', '#8bbaf0', '6.82 / 6.32 / 5.84 / 5.38 / 4.61'],
 ]
 
 function CharacteristicsPage() {
@@ -314,6 +387,10 @@ function CharacteristicsPage() {
           之间，层次不变，七套主题所有面都不低于 4.5:1。
         </li>
         <li>同一变量的别的件（Alert 图标、Meter、状态图标、系统状态条）在这三套主题下一起变；别的主题没有改。</li>
+        <li>
+          2026-12-29 换 TradingView 配色后，Graphite 与 Paper 的中性字跟新的 ink-300 走（#9c9c9c /
+          #636363），下表这两行的「现在」按新值与新底重算。
+        </li>
       </ul>
       <table className="gal-fd-table">
         <thead>
@@ -349,13 +426,19 @@ function CharacteristicsPage() {
           signal。
         </li>
         <li>
-          七套主题 × 四种语气 × bg-000 到 bg-400（含 bg-400 浮层）× 填充与描边，字对底都不低于 4.5:1；令牌包的检查
+          七套主题 × 五种语气 × bg-000 到 bg-400（含 bg-400 浮层）× 填充与描边，字对底都不低于 4.5:1；令牌包的检查
           （status-contrast.test.ts）逐格量，任何一格不到就红。
         </li>
         <li>
           新值沿原色往黑（Paper）或往白（Dim、Crimson）靠到刚好过线，色相不变；信号灯、图表与涨跌色仍读
           signal-*，不受影响。
         </li>
+        <li>
+          #468 补了 info（status-info，Tag 的 info 语气给告警用，Paper #16509f、Dim
+          #8bbaf0），检查从四种语气扩到五种。Tag 的涨跌语气 up / down 读 --pnl-up-text / --pnl-down-text：就是 status-ok
+          / status-danger，跟 data-updown 互换；画图与大数字照旧读 --pnl-up / --pnl-down。
+        </li>
+        <li>2026-12-29 换 TradingView 配色后，Paper 三行的「现在」色值没变，下表的对比度按新底重算。</li>
       </ul>
       <table className="gal-fd-table">
         <thead>

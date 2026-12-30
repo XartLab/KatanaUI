@@ -102,7 +102,7 @@ export type TagComboboxProps = {
 }
 
 /** 文字按命中区间切开，命中的字加强（data-hit）。 */
-function Highlighted({ text, ranges }: { text: string; ranges: readonly MatchRange[] }) {
+export function Highlighted({ text, ranges }: { text: string; ranges: readonly MatchRange[] }) {
   if (ranges.length === 0) return text
   return splitByRanges(text, ranges).map((part, at) =>
     part.hit ? (

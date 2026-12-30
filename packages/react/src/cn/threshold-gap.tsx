@@ -20,7 +20,18 @@ const TONES: Record<ThresholdGapState, Severity> = {
 }
 
 const percent = (value: number) => `${value.toFixed(2)}%`
-const signedPercent = (value: number) => `${value > 0 ? '+' : value < 0 ? '-' : ''}${percent(Math.abs(value))}`
+// 号跟写出来的两位小数走：浮点算出的 −2.78e-17 写 0.00%，不写 -0.00%。
+const signedPercent = (value: number) => {
+  const at = Number(value.toFixed(2))
+  return `${at > 0 ? '+' : at < 0 ? '-' : ''}${percent(Math.abs(at))}`
+}
+// 还没触发的偏离值不进位到阈值：19.996 对 20 写 +19.99%（向零截），免得读数说「到了」、档位说「没到」。
+const shownValue = (value: number, threshold: number, triggered: boolean) =>
+  !triggered && Math.abs(Number(value.toFixed(2))) >= threshold
+    ? Math.trunc(Number((value * 100).toFixed(6))) / 100
+    : value
+// 还差不到 0.01 个百分点：写「<0.01%」，不写「差 0.00%」。
+const gapPercent = (gap: number) => (gap < 0.005 ? '<0.01%' : percent(gap))
 
 export type ThresholdGapProps = {
   /**
@@ -82,18 +93,32 @@ export function ThresholdGap({
   const gap = thresholdGap(value, threshold)
   const known = value !== null && Number.isFinite(value)
   const size = known ? Math.abs(value) : 0
+  // 阈值给错（不是正数）时不画红线：不然整条按已触发上色，跟「暂无数据」打架。
+  const validThreshold = Number.isFinite(threshold) && threshold > 0
+  const valueText = !known
+    ? labels.unavailable
+    : signedPercent(validThreshold ? shownValue(value, threshold, state === 'triggered') : value)
   const gapText =
     state === null || gap === null
       ? labels.unavailable
       : state === 'ended'
         ? null
         : gap > 0
-          ? labels.gap(percent(gap))
-          : labels.over(percent(-gap))
+          ? labels.gap(gapPercent(gap))
+          : -gap < 0.005 && labels.reached !== undefined
+            ? // 正好落在阈值上：写「已达阈值」，不写「超出 0.00%」。
+              labels.reached
+            : labels.over(percent(-gap))
   const name = (
     <>
-      <span className="k-tg-name">{label}</span>
-      {period !== undefined && <span className="k-tg-period">{period}</span>}
+      <span className="k-tg-name" title={typeof label === 'string' ? label : undefined}>
+        {label}
+      </span>
+      {period !== undefined && (
+        <span className="k-tg-period" title={typeof period === 'string' ? period : undefined}>
+          {period}
+        </span>
+      )}
     </>
   )
   return (
@@ -104,7 +129,7 @@ export function ThresholdGap({
           label={name}
           value={size}
           max={Math.max(size, threshold)}
-          valueText={known ? signedPercent(value) : labels.unavailable}
+          valueText={valueText}
           tone="off"
           mark={threshold}
           markLabel={labels.threshold(percent(threshold))}
@@ -112,14 +137,15 @@ export function ThresholdGap({
       ) : (
         <Meter
           label={name}
-          value={size}
-          valueText={known ? signedPercent(value) : labels.unavailable}
+          // 阈值给错时整条是空轨（跟停牌一样）：没有阈值，长度没有参照，画出来的一截没有意义。
+          value={validThreshold ? size : 0}
+          valueText={valueText}
           tone="off"
-          warnAt={warnAt}
-          hardAt={threshold}
+          warnAt={validThreshold ? warnAt : undefined}
+          hardAt={validThreshold ? threshold : undefined}
           limitLabels={{
-            warn: warnAt === undefined ? undefined : labels.warn(percent(warnAt)),
-            hard: labels.threshold(percent(threshold)),
+            warn: warnAt === undefined || !validThreshold ? undefined : labels.warn(percent(warnAt)),
+            hard: validThreshold ? labels.threshold(percent(threshold)) : undefined,
           }}
         />
       )}

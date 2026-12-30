@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // 技术评级三联（#150）：摆动指标、汇总、均线三个 RatingGauge 并排，汇总居中放大；上方周期切换，每个仪表下写卖出 / 中性 / 买入的个数，
 // 悬停或键盘聚焦到一个仪表时浮出读数（分数与档位）。版式照 TradingView 品种页 Technicals 顶部的三个仪表（只取布局与交互，不嵌、不抄），
-// 颜色走 Graphite 涨跌色与中性灰，不用 TradingView 蓝。只画不算：分数、个数、档位名、周期都由调用方传。
+// 颜色走涨跌色与中性灰，不用强调蓝 accent。只画不算：分数、个数、档位名、周期都由调用方传。
 // 跟 TechnicalRating 的分工：那件是整页（明细表、枢轴点），这件只要三个仪表，放侧栏、报价头下面这种窄处。
 import type { ReactNode } from 'react'
 import { cn } from '../lib/cn.ts'

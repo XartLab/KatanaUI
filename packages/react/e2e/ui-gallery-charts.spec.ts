@@ -121,6 +121,179 @@ for (const theme of THEMES) {
       await expect(demo.locator('[data-slot="horizon-row"]').first()).toBeHidden()
     })
 
+    test('HeatTerrain：平面与立体来回切，点柱子选中并推近，拖动后能复位；键盘走格与选中；减少动态效果时一帧到位', async ({
+      page,
+    }) => {
+      const sec = await open(page, theme, 'heat-terrain')
+      const demo = sec.locator('[data-gallery-terrain="themes"]')
+      const canvas = demo.locator('[data-slot="heat-terrain-canvas"]')
+      const reset = demo.locator('[data-slot="heat-terrain-reset"]')
+      const readout = demo.locator('[data-slot="heat-terrain-readout"]')
+      const picked = sec.getByTestId('terrain-picked')
+      const pixels = () => canvas.evaluate((node) => (node as HTMLCanvasElement).toDataURL())
+      /** 等画面停下来，返回停下时的那一帧。 */
+      const settled = async () => {
+        let last = await pixels()
+        await expect
+          .poll(async () => {
+            const before = last
+            last = await pixels()
+            return before === last
+          })
+          .toBe(true)
+        return last
+      }
+      await expect(canvas).toBeVisible()
+      const terrain = await settled()
+
+      // 切到平面再切回来：两边画的不一样，回来跟原来一模一样。
+      await sec.getByText('平面', { exact: true }).click()
+      await expect.poll(pixels).not.toBe(terrain)
+      expect(await settled()).not.toBe(terrain)
+      await sec.getByText('立体', { exact: true }).click()
+      await expect.poll(pixels, { timeout: 4000 }).toBe(terrain)
+
+      // 点一根柱子：选中、推近、出复位；再点同一处不保证是同一根（镜头动了），用复位放开。
+      const box = (await canvas.boundingBox())!
+      await page.mouse.click(box.x + box.width * 0.5, box.y + box.height * 0.5)
+      await expect(picked).not.toHaveText('选中：无')
+      await expect(reset).toBeVisible()
+      await reset.click()
+      await expect(picked).toHaveText('选中：无')
+      await expect(reset).toHaveCount(0)
+      await expect(demo.getByRole('group')).toBeFocused()
+      await page.mouse.move(2, 2)
+      await expect.poll(pixels, { timeout: 4000 }).toBe(terrain)
+
+      // 拖动转视角，不算点。
+      await page.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.5)
+      await page.mouse.down()
+      await page.mouse.move(box.x + box.width * 0.7, box.y + box.height * 0.5, { steps: 6 })
+      await page.mouse.up()
+      await expect(picked).toHaveText('选中：无')
+      await expect(reset).toBeVisible()
+      await page.mouse.move(2, 2)
+      expect(await settled()).not.toBe(terrain)
+      await demo.getByRole('group').focus()
+      await page.keyboard.press('Escape')
+      await expect.poll(pixels, { timeout: 4000 }).toBe(terrain)
+
+      // 在边上按下、没拖够就移出去松开，再不按键移回来：不能接着转。
+      await page.mouse.move(box.x + 1, box.y + box.height / 2)
+      await page.mouse.down()
+      await page.mouse.move(box.x - 8, box.y + box.height / 2)
+      await page.mouse.up()
+      await page.mouse.move(box.x + box.width * 0.6, box.y + box.height / 2, { steps: 5 })
+      await expect(reset).toHaveCount(0)
+      await page.mouse.move(2, 2)
+      await expect.poll(pixels, { timeout: 4000 }).toBe(terrain)
+
+      // 键盘：先落在第一行最近一天，读数行念出来，回车选中，Esc 放开。
+      await page.keyboard.press('ArrowRight')
+      await expect(readout).toHaveText(/^机器人 12-18 \d+$/)
+      await page.keyboard.press('ArrowDown')
+      await expect(readout).toHaveText(/^算力租赁 12-18 \d+$/)
+      await page.keyboard.press('Enter')
+      await expect(picked).toHaveText('选中：算力租赁 · 12-18')
+      await page.keyboard.press('Escape')
+      await expect(picked).toHaveText('选中：无')
+
+      // 减少动态效果：切视图后下一帧就是终点。
+      await page.evaluate(() => document.documentElement.setAttribute('data-motion', 'reduce'))
+      await settled()
+      await sec.getByText('平面', { exact: true }).click()
+      await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))))
+      const first = await pixels()
+      await page.waitForTimeout(400)
+      expect(await pixels()).toBe(first)
+    })
+
+    test('HorizonChart 一天：点行名、点带、键盘回车都选中那一行；换排序行挪位、选中跟着走；刻度与午休线对得上', async ({
+      page,
+    }) => {
+      const demo = (await open(page, theme, 'horizon-chart')).locator('[data-gallery-horizon="session"]')
+      const rows = demo.locator('[data-slot="horizon-row"]')
+      await expect(rows).toHaveCount(6)
+      const picked = demo.locator('[data-slot="horizon-row"][data-selected]')
+      await expect(picked).toHaveCount(0)
+      // 点行名。
+      await demo.getByRole('button', { name: '示例医药' }).click()
+      await expect(picked).toHaveAttribute('data-row', '示例医药')
+      await expect(demo.getByRole('button', { name: '示例医药' })).toHaveAttribute('aria-pressed', 'true')
+      // 点带。
+      await demo.locator('[data-row="示例银行"] .k-hz-plot').click()
+      await expect(picked).toHaveCount(1)
+      await expect(picked).toHaveAttribute('data-row', '示例银行')
+      // 键盘。
+      await demo.getByRole('button', { name: '示例算力' }).focus()
+      await page.keyboard.press('Enter')
+      await expect(picked).toHaveAttribute('data-row', '示例算力')
+      // 换排序：次序变了，选中的还是它。
+      const order = () => rows.evaluateAll((nodes) => nodes.map((node) => node.getAttribute('data-row')))
+      const before = await order()
+      await demo.getByText('峰值', { exact: true }).click()
+      await expect.poll(order).not.toEqual(before)
+      await expect(picked).toHaveAttribute('data-row', '示例算力')
+      // 午休线在绘图区正中，11:30/13:00 的刻度字以它为中心。
+      const middle = async (selector: string) => {
+        const box = (await demo.locator(selector).first().boundingBox())!
+        return box.x + box.width / 2
+      }
+      const gap = async (selector: string) => Math.abs((await middle(selector)) - (await middle('.k-hz-plot')))
+      await expect.poll(() => gap('[data-slot="horizon-break"]')).toBeLessThan(1.5)
+      await expect.poll(() => gap('[data-slot="horizon-axis"] span:nth-child(2)')).toBeLessThan(1.5)
+    })
+
+    test('十字线带点滑：跳一大步时线从旧位置滑过去，读数立刻换；浮窗换边后不出图；减少动态效果时直接到位', async ({
+      page,
+    }) => {
+      const demo = (await open(page, theme, 'brush-chart')).locator('[data-gallery-brush]')
+      const main = demo.locator('[data-slot="brush-main"]')
+      const cross = demo.locator('[data-slot="brush-cross"]')
+      const box = (await main.boundingBox())!
+      const to = (part: number) => page.mouse.move(box.x + box.width * part, box.y + box.height / 2)
+      // 逐帧记下线的位置（0–1），直到停稳。
+      const film = () =>
+        page.evaluate(
+          () =>
+            new Promise<number[]>((resolve) => {
+              const main = document.querySelector('[data-gallery-brush] [data-slot="brush-main"]')!
+              const seen: number[] = []
+              const started = performance.now()
+              const frame = () => {
+                const line = main.querySelector('[data-slot="brush-cross"]')!.getBoundingClientRect()
+                const plot = main.getBoundingClientRect()
+                seen.push((line.x - plot.x) / plot.width)
+                if (performance.now() - started < 600) requestAnimationFrame(frame)
+                else resolve(seen)
+              }
+              requestAnimationFrame(frame)
+            }),
+        )
+      const midway = (seen: number[]) => {
+        const [from, end] = [seen[0]!, seen.at(-1)!]
+        return seen.filter((x) => Math.abs(x - from) > 0.02 && Math.abs(x - end) > 0.02).length
+      }
+      await to(0.3)
+      await expect(cross).toBeVisible()
+      const before = await demo.locator('[data-slot="brush-readout"]').textContent()
+      const gliding = film()
+      await to(0.9)
+      await expect(demo.locator('[data-slot="brush-readout"]')).not.toHaveText(before!)
+      const seen = await gliding
+      expect(seen.at(-1)! - seen[0]!).toBeGreaterThan(0.4)
+      expect(midway(seen)).toBeGreaterThan(1)
+      const tip = demo.locator('[data-slot="lcd-tooltip"]')
+      await expect(tip).toHaveAttribute('data-side', 'left')
+      const placed = (await tip.boundingBox())!
+      expect(placed.x + placed.width).toBeLessThanOrEqual(box.x + box.width)
+
+      await page.evaluate(() => document.documentElement.setAttribute('data-motion', 'reduce'))
+      const still = film()
+      await to(0.3)
+      expect(midway(await still)).toBe(0)
+    })
+
     test('SmallMultiples：六格同步十字线、键盘扫读与 Esc；点标题触发 onSelect', async ({ page }) => {
       const sec = await open(page, theme, 'small-multiples')
       const demo = sec.locator('[data-gallery-multiples="each"]')

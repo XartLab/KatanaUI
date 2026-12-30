@@ -15,7 +15,7 @@ KatanaUI 是设计系统的**源头仓库**（2026-11-14 用户定，#2）：tok
 
 ## 已定的设计决定（要改先问用户）
 
-- 默认主题是 Graphite（用户 2026-11-14 定，KATANAview #1775；`tokens.css` 的 `:root` 就是 Graphite，Console 是 `data-theme="console"` 的覆盖块）。Graphite 是中性色纯灰，信号色是油画颜料色（镉黄 `#eebd30`、铬绿 `#5fae8c`、玫瑰茜红 `#f2607c`）；Console 留作可切主题。不用土黄、泥土色这类发闷的暖黄（用户 2026-12-10：「这个泥土黄色咱以后不要了」）：Console 的底与灰阶也是中性灰。不用 TradingView 蓝，不用暖白配高亮黄。
+- 默认主题是 Graphite（用户 2026-11-14 定，KATANAview #1775；`tokens.css` 的 `:root` 就是 Graphite，Console 是 `data-theme="console"` 的覆盖块）。Graphite 与 Paper 的底色、分隔线、文字、蓝色强调、红绿涨跌照 TradingView 网页版图表页（用户 2026-12-29 定：「我们是要 TradingView 网页版现在的配色和风格」；取值当天实测）；次要字与状态字为过对比度门禁略调亮或调深；Console 留作可切主题。不用土黄、泥土色这类发闷的暖黄（用户 2026-12-10：「这个泥土黄色咱以后不要了」）：Console 的底与灰阶也是中性灰。不用暖白配高亮黄。
 - 组件的样子以 KATANAview 工作台现在的样式为准；Salt 学 token 结构（原值 → 调色 → 语义特征）、密度、文档组织，Salt 是 Apache-2.0，能照搬的实现可以照搬，写出处。
 - **行为层换成 UI SDK 只换交互行为（2026-11-27 用户定，#263；2026-11-28 用户定：不将就 UI SDK 默认）**：外观、`data-*` 属性（`data-slot`、`data-state` 等的名字与取值）、动画（时长、首屏是否播、fill-mode）、焦点环与键盘手感，以迁移前的 KatanaUI 为准；UI SDK 默认与之不同的，改成我们的，做不到的停下报告。
 - **不跟系统的「减少动态效果」（2026-12-06 用户定，#230）**：默认 `full`，组件里不读 `prefers-reduced-motion`、不用 motion/react 的 `useReducedMotion`、不写 `@media (prefers-reduced-motion)`。要减少动效走产品自己的开关 `MotionPreference`（`data-motion`：`full` / `reduce` / `system`）：CSS 读 `--k-motion` 与 `--dur-*`，JS 用 `useMotionReduced()`，引擎件走动效驱动层；只有 `lib/motion-preference.tsx`、`lib/motion-driver/reduced.ts` 与令牌里的 `data-motion='system'` 块读系统设置。`src/lib/motion-preference.test.ts` 扫源码守着。
@@ -45,6 +45,14 @@ KatanaUI 是设计系统的**源头仓库**（2026-11-14 用户定，#2）：tok
 - review-animations 结论是 Block 就修到 Approve。
 - learn-taste 提炼的规则不写 DESIGN.md：能用检查表达的做成 lint / token 限制 / 测试，其余照「设计决定写进文档站」写进对应的页；只对 agent 有用的写进本文件。
 - 数字、行情、表格这类高频刷新的面不加装饰动效；弹簧与时长只用 `motion.tokens.json` 里的，不照抄技能里的数值。
+
+**Interfaces 技能**（Jakub Krehel，MIT，`.claude/skills/`，出处见 `THIRD-PARTY.md`；2026-12-15 用户要求接入）：`better-interface` 是枢纽，按领域分给 `better-*`；另有四个只能点名的工作台。跟 Emil 的技能重叠时 Emil 的为主，这一套补它缺的那部分：
+- **break**：给 break-ui 补「挑轴」。先照 `break/scenarios.md` 只留组件真接收的那几条轴（定死的文案不测超长，输入框不测条数），写下留了哪些、丢了哪些和理由，再按上面 break-ui 的规矩做成文档页示例加截图；不建临时路由。每处坏掉的写明归哪个 `better-*` 管。
+- **state-machine**：一个件按产品状态逐个过（加载、空、报错、一条、很多条、停牌缺值、权限）。状态从代码已有的分支里找，数据从件自己的入口喂（props，其次 mock provider）；设计稿有、代码走不到的列为缺失，不为了演示加分支。页面放文档站不进导航的临时页，做完删。
+- **variant**：配合 prototype 用，挑一条主轴（结构、密度、强调、字号、语气）让几个版本各占一个位置；每个版本先过 `better-interface` 的升级条件那条底线。
+- **viewport-audit**：查文档站与组件在各宽度下：宽度取项目断点前后 1px 和布局变化处，分「坏了」（看不到、点不到）与「别扭」（能用但人会注意到），只用约束修（换行、封顶、可收缩、自带滚动、挪断点），要改设计的列出来交用户。截图写到 `.pixelgate/` 之外的临时目录，不进仓库。
+- **interface-review**：审 PR 时用，见下面「验收」里审查那条。
+- 跟本仓库冲突时照本仓库：不跟系统「减少动态效果」（上面 #230），时长曲线只用令牌，颜色只读 `--k-*` 与语义 token。
 
 **布局偏移**（kubai 028，#319）：状态切换时件抖动、挤开旁边的东西（选中变粗、位数变、滚动条出现），先读 `.claude/skills/diagnose-layout-shift/SKILL.md`：先量后改，改完用 `packages/react/scripts/state-room.mjs` 再量；占位的算术在 `src/lib/room.ts`。
 
@@ -81,7 +89,7 @@ KatanaUI 是设计系统的**源头仓库**（2026-11-14 用户定，#2）：tok
 - **探用户真看到的，不探元素在不在**（同上）：浏览器里的检查断言计算后的结果——主题里解析出的颜色、非空的包围盒、可见性、真点出来的数变化；`data-state=open` 但透明、节点在但跑出了主题变量的范围，这种都要能抓到。
 - **回执不算数**：执行者（人或 agent）交回的 PASS / ISSUES 只是自述，不能代替审查或验收。
 - **审查与验收分开**：审查是另一个会话读 diff 找缺陷，管代码好不好；验收是另一个会话照功能地图亲手驱动、按票里的判据逐条给证据（过 / 不过 / 没法验），管功能到没到。
-- **审查用 `.claude/agents/reviewer.md`（2026-12-10，#347）**：只读、只提问题，按放的位置与做法、范围、测试质量、简洁四项打分，再核对回执。审查跟 CI 并行跑，不拦合并（「门禁绿就合 + 抽查」不变），「需修改」的问题开修复 PR。审查用 Sonnet 或 Opus，不用 Haiku。出处：MergeReady-Bench（arXiv:2612.02506）测出测试通过的改动里一半多达不到合并标准，固定模型只加一个独立审查者，可合并率从 23% 到 49%。
+- **审查用 `.claude/agents/reviewer.md`（2026-12-10，#347）**：只读、只提问题，按放的位置与做法、范围、测试质量、简洁四项打分，再核对回执；每条问题标引入 / 退化 / 原有，并读删掉的行（做法取自 interface-review，本仓库的删除信号表在 reviewer.md）。审查跟 CI 并行跑，不拦合并（「门禁绿就合 + 抽查」不变），「需修改」的问题开修复 PR。审查用 Sonnet 或 Opus，不用 Haiku。出处：MergeReady-Bench（arXiv:2612.02506）测出测试通过的改动里一半多达不到合并标准，固定模型只加一个独立审查者，可合并率从 23% 到 49%。
 - **回执要指到最后一次改动之后的验证**：提交后在 `packages/react` 跑 `pnpm fast --base origin/main`，把末尾那行「回执：fast 通过 · patch …」原样贴进 PR 正文；patch 是 `git patch-id --stable`，rebase 不变、内容一改就变，审查者自己算一遍对照（思路出自组织内 Mouriya-Emma/skills 的 gh-contract；整套 `ghc` 要求 issue 照它的模板写，接不接等对照实验，见 #347）。改完没再跑就写「没验证」。
 - **验收不拦合并，只拦关票**：门禁过了照旧可以合（2026-11-14 那条不变）；票要等验收过了才关，验收没过就另开修复 PR。
 - **验证技能 `.claude/skills/verify-katanaui/`**：在真实浏览器里驱动文档站、留证据；新件或改了行为的件，同一个 PR 里补它在功能地图（`.claude/skills/verify-katanaui/features/`）里的那一份。

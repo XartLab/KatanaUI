@@ -4,7 +4,7 @@
 // 字对它所在的底都要 ≥ 4.5:1（WCAG 1.4.3）。纯函数，按 token 源头解析引用与 color-mix，不开浏览器。
 
 export const MIN_CONTRAST = 4.5
-export const TONES = ['neutral', 'ok', 'warn', 'danger'] as const
+export const TONES = ['neutral', 'ok', 'warn', 'danger', 'info'] as const
 export const SURFACES = ['bg-000', 'bg-100', 'bg-200', 'bg-300', 'bg-400'] as const
 
 type Token = { name: string; value?: unknown }

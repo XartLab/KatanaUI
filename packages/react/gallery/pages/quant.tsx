@@ -1798,6 +1798,32 @@ export function MetricCardDemo() {
                 />
               </MetricCardGrid>
             </section>
+            <section data-testid="metric-financial">
+              <p className="gal-note">财务卡式：数值按正负上色，标签带口径，小标与缺值原因</p>
+              <MetricCardGrid label="财务卡式" minWidth={200}>
+                <MetricCard
+                  label="净利同比"
+                  value="+12.34%"
+                  trendTone="signed"
+                  labels={{ spark: '净利同比走势', labelTitle: '归母净利润同比：本期对上年同期' }}
+                />
+                <MetricCard
+                  label="营收同比"
+                  value="-3.20%"
+                  trendTone="signed"
+                  labels={{ spark: '营收同比走势', labelTitle: '营业总收入同比：本期对上年同期' }}
+                />
+                <MetricCard
+                  label="每股收益"
+                  value="1.23"
+                  unit="元"
+                  trendTone="signed"
+                  note={<span title="按归母净利润 ÷ 总股本推算">推算</span>}
+                  labels={{ spark: '每股收益走势', labelTitle: '每股收益：归母净利润 ÷ 总股本' }}
+                />
+                <MetricCard label="市盈率" value={null} labels={{ spark: '市盈率走势', missingReason: '尚未公布' }} />
+              </MetricCardGrid>
+            </section>
             <section data-testid="metric-live">
               <LiveMetricCardDemo />
             </section>

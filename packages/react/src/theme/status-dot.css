@@ -1,0 +1,134 @@
+/* SPDX-License-Identifier: MIT */
+/* StatusDot（katana/status-dot.tsx）。形状照 Arc status-dot（MIT，f2e04c3）：同一个盒子换参数，换状态是变形不是换图。 */
+.k-sdot {
+  --k-in-sd-size: 10px;
+  --k-in-sd-stroke: 1.5px;
+  --k-in-sd-color: var(--k-status-neutral-foreground);
+  display: inline-flex;
+  min-width: 0;
+  max-width: 100%;
+  align-items: start;
+  gap: 8px;
+  color: var(--k-content-body-foreground);
+  font: var(--text-data) var(--font-sans);
+  vertical-align: middle;
+}
+.k-sdot[data-size='sm'] {
+  --k-in-sd-size: 8px;
+  --k-in-sd-stroke: 1.25px;
+  gap: 6px;
+  font: var(--text-caption) var(--font-sans);
+}
+.k-sdot[data-size='lg'] {
+  --k-in-sd-size: 12px;
+  --k-in-sd-stroke: 1.75px;
+}
+.k-sdot[data-tone='ok'] {
+  --k-in-sd-color: var(--k-status-ok-foreground);
+}
+.k-sdot[data-tone='warn'] {
+  --k-in-sd-color: var(--k-status-warn-foreground);
+}
+.k-sdot[data-tone='danger'] {
+  --k-in-sd-color: var(--k-status-danger-foreground);
+}
+.k-sdot[data-tone='info'] {
+  --k-in-sd-color: var(--k-status-info-foreground);
+}
+.k-sdot-mark {
+  position: relative;
+  width: var(--k-in-sd-size);
+  height: var(--k-in-sd-size);
+  flex: none;
+  margin-block: calc((1lh - var(--k-in-sd-size)) / 2);
+}
+/* 三层遮罩相减：整块减去横杠（busy）或左上的圆（away），平时两块缺口大小是 0。 */
+.k-sdot-shape {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  border: var(--k-in-sd-stroke) solid var(--k-in-sd-color);
+  border-radius: 50%;
+  background: var(--k-in-sd-color);
+  mask-image:
+    linear-gradient(black, black), radial-gradient(closest-side, black 96%, transparent), linear-gradient(black, black);
+  mask-repeat: no-repeat;
+  mask-position:
+    center,
+    -100% -100%,
+    center;
+  mask-size:
+    0 20%,
+    0 0,
+    100% 100%;
+  mask-composite: exclude;
+  transition:
+    background-color var(--dur-hover) var(--ease-hover),
+    border-color var(--dur-hover) var(--ease-hover),
+    border-radius var(--dur-snappy) var(--ease-snappy),
+    rotate var(--dur-snappy) var(--ease-snappy),
+    scale var(--dur-snappy) var(--ease-snappy),
+    mask-size var(--dur-snappy) var(--ease-snappy);
+}
+.k-sdot[data-shape='ring'] .k-sdot-shape {
+  background: transparent;
+}
+.k-sdot[data-shape='diamond'] .k-sdot-shape {
+  border-radius: calc(var(--radius-inner) / 3);
+  rotate: 45deg;
+  scale: 0.8;
+}
+.k-sdot[data-shape='bar'] .k-sdot-shape {
+  mask-size:
+    64% 20%,
+    0 0,
+    100% 100%;
+}
+.k-sdot[data-shape='moon'] .k-sdot-shape {
+  mask-size:
+    0 20%,
+    78% 78%,
+    100% 100%;
+}
+.k-sdot-halo {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--k-in-sd-color);
+  opacity: 0;
+  pointer-events: none;
+}
+.k-sdot[data-live] .k-sdot-halo {
+  /* motion-ok: 在线的光圈，循环在跑；减少动态效果时由 --k-motion 归零 */
+  animation: k-sdot-breathe 2800ms var(--ease-hover) infinite;
+}
+@keyframes k-sdot-breathe {
+  0% {
+    opacity: calc(0.42 * var(--k-motion));
+    transform: scale(1);
+  }
+  65%,
+  100% {
+    opacity: 0;
+    transform: scale(2.6);
+  }
+}
+.k-sdot-label {
+  position: relative;
+  display: inline-grid;
+  min-width: 0;
+}
+.k-sdot-text {
+  grid-area: 1 / 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.k-sdot-room {
+  height: 0;
+  grid-area: 1 / 1;
+  overflow: hidden;
+  visibility: hidden;
+}
+.k-sdot-room::after {
+  content: attr(data-text);
+}

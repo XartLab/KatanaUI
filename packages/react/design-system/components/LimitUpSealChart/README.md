@@ -15,7 +15,7 @@ rows 按传入顺序展示，now 为数据截止时刻，默认收盘。小于 5
 | `rows` * | `readonly LimitUpSealRow[]` | — | One entry per stock in display order, with first and last seal times. |
 | `now` | `string` | — | Cutoff time in HH:mm format. |
 | `labels` | `LimitUpSealChartLabels` | `cnLabelsZh.limitUpSealChart` | Text pack. |
-| `loading` | `boolean` | — | Loading: the body shows a loading marker after 200ms (chart contract); the root gets aria-busy. |
+| `loading` | `boolean` | — | Loading: a loading marker covers the body after 200ms (chart contract); the root gets aria-busy. |
 | `loadingText` | `string` | — | Text next to the loading marker. |
 | `error` | `ChartErrorInfo` | — | Error: wins over loading and empty; title, description, raw error and retry. |
 | `className` | `string` | — | Extra class names. |

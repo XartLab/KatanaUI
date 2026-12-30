@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vite-plus/test'
 import {
   addDays,
   dayMs,
+  hasTradingDay,
   latestTradingDayOnOrBefore,
   shiftTradingDay,
   tradingDayTest,
@@ -68,5 +69,48 @@ describe('TradingDatePicker', () => {
     expect(
       renderToStaticMarkup(<TradingDatePicker value={null} onValueChange={() => {}} calendar={calendar} />),
     ).toContain('选择交易日')
+  })
+})
+
+// #499 最坏情况（break-ui）：选中的日子在范围外、范围里没有交易日、最小日期晚于最大日期。
+describe('TradingDatePicker 最坏情况', () => {
+  it('shiftTradingDay：起点在范围外时，往范围那边跳到范围里离它最近的交易日', () => {
+    expect(shiftTradingDay('2026-12-31', calendar, -1, { max: '2026-11-27' })).toBe('2026-11-27')
+    expect(shiftTradingDay('2026-11-29', calendar, -1, { max: '2026-11-28' })).toBe('2026-11-27')
+    expect(shiftTradingDay('2026-01-01', calendar, 1, { min: '2026-11-21' })).toBe('2026-11-23')
+    // 往范围外那边跳还是没有。
+    expect(shiftTradingDay('2026-12-31', calendar, 1, { max: '2026-11-27' })).toBeNull()
+  })
+
+  it('hasTradingDay：范围里一个交易日都没有、或最小日期晚于最大日期时是 false；只给一端当有', () => {
+    expect(hasTradingDay(calendar, { min: '2026-10-01', max: '2026-10-08' })).toBe(false)
+    expect(hasTradingDay(calendar, { min: '2026-12-01', max: '2026-11-01' })).toBe(false)
+    expect(hasTradingDay(calendar, { min: '2026-11-20', max: '2026-11-20' })).toBe(true)
+    expect(hasTradingDay(calendar, { min: '2026-11-21', max: '2026-11-22' })).toBe(false)
+    expect(hasTradingDay(calendar, { max: '2026-11-22' })).toBe(true)
+    expect(hasTradingDay(calendar, {})).toBe(true)
+  })
+
+  it('选中的日子在 max 之后：标 data-outside，「上一个交易日」可用（跳回 max 以内）', () => {
+    const html = renderToStaticMarkup(
+      <TradingDatePicker value="2026-12-31" onValueChange={() => {}} calendar={calendar} max="2026-11-27" />,
+    )
+    expect(html).toContain('data-outside="true"')
+    expect(html).not.toMatch(/data-slot="trading-date-prev"[^>]*disabled/)
+    expect(html).toMatch(/data-slot="trading-date-next"[^>]*disabled/)
+  })
+
+  it('范围里没有交易日、或 min 晚于 max：日期按钮禁用并写「无可选交易日」，不打开一个全灰的日历', () => {
+    for (const [min, max] of [
+      ['2026-10-01', '2026-10-08'],
+      ['2026-12-01', '2026-11-01'],
+    ]) {
+      const html = renderToStaticMarkup(
+        <TradingDatePicker value={null} onValueChange={() => {}} calendar={calendar} min={min} max={max} />,
+      )
+      expect(html).toContain('无可选交易日')
+      expect(html).toMatch(/data-slot="trading-date-trigger"[^>]*disabled/)
+      expect(html).toContain('data-empty="true"')
+    }
   })
 })

@@ -2,6 +2,7 @@
 import { cn } from '../lib/cn.ts'
 import { formatCnAmount } from './format.ts'
 import { cnLabelsZh, type LimitStatusLabels } from './labels.ts'
+import { unsignedZero } from './value.ts'
 import { limitStatusName, limitStatusTone, normalizeLimitStatus, type LimitStatusValue } from './badge-model.ts'
 
 // 涨停状态胶囊（#110）：封板 / 炸板 / 回封 / 跌停 / 一字 / 竞价涨停，可带封单额。色调：涨停一族涨色（跟 data-updown）、炸板警示、跌停跌色；
@@ -36,7 +37,8 @@ export function LimitStatus({ status, labels = cnLabelsZh.limitStatus, className
       </span>
     )
   }
-  const amount = value.sealAmount === null ? null : formatCnAmount(value.sealAmount)
+  // 舍入成 0 的封单额（浮点 0、-0）写 0，不写「-0.00」（#501）。
+  const amount = value.sealAmount === null ? null : unsignedZero(formatCnAmount(value.sealAmount))
   return (
     <span
       className={cn('k-cn-chip k-cn-limit', className)}

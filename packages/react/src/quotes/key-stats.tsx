@@ -19,6 +19,14 @@ export type KeyStatItem = {
   unit?: string
   /** 数值下面的徽标（如 MEGA CAP）。 */
   badge?: string
+  /** 数值后的副行节点（可放已上色的盈亏文字等）；网格排法画在数值下一行，行内排法跟在数值后同一行。 */
+  sub?: ReactNode
+  /** 给了就是可切换项：标签画成带 aria-pressed 的钮（按下描边在整项上）；不给照旧（只跟随顶层 onSelect 或纯文字）。 */
+  pressed?: boolean
+  /** 可切换项禁用的样子：钮不可点。 */
+  disabled?: boolean
+  /** 可切换项的点击回调；与顶层 onSelect 并存时本项优先走 onPress。 */
+  onPress?: () => void
 }
 
 export type KeyStatsProps = {
@@ -34,6 +42,8 @@ export type KeyStatsProps = {
   onItem?: (item: KeyStatItem) => void
   /** Number of grid columns, 3 by default. */
   columns?: number
+  /** grid 是原来的标题加网格；inline 是一行紧凑排法（标签在数值左、副行在数值后），标题只给读屏（section 的 aria-label 照旧）。 */
+  layout?: 'grid' | 'inline'
   /** Extra class name on the root. */
   className?: string
 }
@@ -53,13 +63,19 @@ export function KeyStats({
   onSelect,
   onItem: legacyOnItem,
   columns = 3,
+  layout = 'grid',
   className,
 }: KeyStatsProps) {
   const onItem = onSelect ?? legacyOnItem
   return (
-    <section className={cn('k-keystats', className)} data-slot="key-stats" aria-label={title}>
-      <h3 className="k-keystats-title">
-        {onTitle ? (
+    <section
+      className={cn('k-keystats', layout === 'inline' && 'k-keystats-inline', className)}
+      data-slot="key-stats"
+      data-layout={layout}
+      aria-label={title}
+    >
+      <h3 className={cn('k-keystats-title', layout === 'inline' && 'sr-only')}>
+        {onTitle && layout === 'grid' ? (
           <button className="k-press-flat" type="button" onClick={onTitle}>
             {title}
             <Chevron />
@@ -68,11 +84,30 @@ export function KeyStats({
           title
         )}
       </h3>
-      <dl className="k-keystats-grid" style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}>
+      <dl
+        className={cn(layout === 'inline' ? 'k-keystats-row' : 'k-keystats-grid')}
+        style={layout === 'inline' ? undefined : { gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}
+      >
         {items.map((item) => (
-          <div key={idOf(item)} className="k-keystats-item" data-slot="key-stat" data-key={idOf(item)}>
+          <div
+            key={idOf(item)}
+            className="k-keystats-item"
+            data-slot="key-stat"
+            data-key={idOf(item)}
+            data-pressed={item.pressed}
+          >
             <dt>
-              {onItem ? (
+              {item.pressed !== undefined || item.onPress ? (
+                <button
+                  className="k-press-flat"
+                  type="button"
+                  aria-pressed={item.pressed ?? false}
+                  disabled={item.disabled}
+                  onClick={item.onPress}
+                >
+                  {item.label}
+                </button>
+              ) : onItem ? (
                 <button className="k-press-flat" type="button" onClick={() => onItem(item)}>
                   {item.label}
                   <Chevron />
@@ -91,6 +126,7 @@ export function KeyStats({
               </span>
               {item.unit ? <small>{item.unit}</small> : null}
               {item.badge ? <span className="k-keystats-badge">{item.badge}</span> : null}
+              {item.sub ? <span className="k-keystats-sub">{item.sub}</span> : null}
             </dd>
           </div>
         ))}

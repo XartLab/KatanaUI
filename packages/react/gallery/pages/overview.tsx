@@ -4,6 +4,7 @@ import {
   KeyStats,
   PeerCards,
   PerformanceStrip,
+  PnlText,
   Watchlist,
   type PeerItem,
   type WatchlistRow,
@@ -95,6 +96,7 @@ export function PeerCardsDemo() {
 
 export function KeyStatsDemo() {
   const [log, setLog] = useState('')
+  const [ddOn, setDdOn] = useState(false)
   return (
     <>
       <Row name="三列">
@@ -115,6 +117,37 @@ export function KeyStatsDemo() {
         </div>
         <output data-gallery-picked>{log}</output>
       </Row>
+      <Row name="一行紧凑（标题只给读屏）">
+        <div className="gal-wide" data-gallery-keystats-inline style={{ maxWidth: 760 }}>
+          <KeyStats
+            title="策略关键指标"
+            layout="inline"
+            items={[
+              {
+                id: 'net',
+                label: '净利润',
+                value: '12.30万',
+                sub: <PnlText value={12.3}>+12.30%</PnlText>,
+              },
+              { id: 'win', label: '胜率', value: '55.6%', sub: '28 胜 / 22 负' },
+              { id: 'pf', label: '盈亏比', value: '1.86' },
+              {
+                id: 'dd',
+                label: '最大回撤',
+                value: '-8.20%',
+                sub: <PnlText value={-8.2}>-4.10万</PnlText>,
+                pressed: ddOn,
+                onPress: () => setDdOn((v) => !v),
+              },
+              { id: 'sharpe', label: '夏普', value: '—', pressed: false, disabled: true },
+            ]}
+          />
+        </div>
+      </Row>
+      <p className="gal-note">
+        一行紧凑排法：标签在数值左、副行（可放上色节点）在数值后；标题只给读屏；「最大回撤」是可切换项（按下
+        aria-pressed），「夏普」禁用。同一排法在窄容器里折行。
+      </p>
       <p className="gal-note">{SAMPLE}。徽标是中性灰胶囊；没有值写「—」。</p>
       <LiveKeyStatsDemo />
     </>

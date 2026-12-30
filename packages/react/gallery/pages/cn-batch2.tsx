@@ -21,7 +21,16 @@ import {
   type SeatTagKind,
   type SeatTagTable,
 } from '../../src/cn/index.ts'
+import {
+  FLOAT_NEGATIVE_ZERO,
+  TEN_THOUSAND,
+  WORST_LONG_NAME,
+  WORST_SHORT_NAME,
+  WORST_ST_NAME,
+  seeded,
+} from './cn-worst-data.ts'
 import { Row } from './parts.tsx'
+import { MoveFeedWorstCase } from '../usage/MoveFeedWorstCase.tsx'
 import { TradingEventsRow } from './research-calendar.tsx'
 
 // A 股件包第 2 批（#110）的文档页演示。所有数据都是示例（页上写明）：席位、股票、价格、金额都是编的，不是行情。
@@ -166,6 +175,7 @@ export function AuctionStepDemo() {
           <AuctionStep points={[]} />
         </div>
       </Row>
+      <AuctionStepWorst />
       <p className="gal-note">DataGrid 的列类型 auctionStep（迷你台阶，可按相对昨收的涨跌幅排序）：</p>
       <div data-testid="auction-grid" style={{ display: 'flex', width: '100%', maxWidth: 300, height: 130 }}>
         <DataGrid
@@ -179,6 +189,70 @@ export function AuctionStepDemo() {
           interactive={false}
           fit
         />
+      </div>
+    </>
+  )
+}
+
+// 竞价台阶的最坏情况（break-ui）：创业板一字涨停（+20%）、主板 *ST 竞价跌停（−10%）、昨收带复权尾数算出的「应该是平」、
+// 昨收为 0、价格全取不到（停牌）、只有一个点、逐笔三秒一个点（200 个点）挤进 200px。
+const AUCTION_LIMIT_UP: readonly AuctionPoint[] = [
+  { time: '09:15', price: 30.0, volume: 8.6e6 },
+  { time: '09:20', price: 30.0, volume: 1.12e7 },
+  { time: '09:25', price: 30.0, volume: 1.31e7 },
+]
+const AUCTION_ST_DOWN: readonly AuctionPoint[] = [
+  { time: '09:15', price: 1.29, volume: 3.2e5 },
+  { time: '09:18', price: 1.2, volume: 9.1e5 },
+  { time: '09:25', price: 1.17, volume: 2.4e6 },
+]
+// 昨收带复权尾数（10.0003），撮合价 10.00：涨跌幅 −0.003% 写出来是 0.00%，读数不带号、不着色。
+const AUCTION_FLAT_FLOAT: readonly AuctionPoint[] = [
+  { time: '09:15', price: 10.02, volume: 400 },
+  { time: '09:25', price: 10, volume: 900 },
+]
+const AUCTION_HALTED: readonly AuctionPoint[] = [
+  { time: '09:15', price: null, volume: null },
+  { time: '09:25', price: null, volume: null },
+]
+const AUCTION_TICKS: readonly AuctionPoint[] = (() => {
+  const next = seeded(5)
+  const points: AuctionPoint[] = []
+  let price = 18.6
+  for (let second = 0; second <= 600; second += 3) {
+    price = Math.max(17, Math.min(20.46, price + (next() - 0.48) * 0.08))
+    const minute = 9 * 60 + 15 + Math.floor(second / 60)
+    const time = `0${Math.floor(minute / 60)}:${String(minute % 60).padStart(2, '0')}:${String(second % 60).padStart(2, '0')}`
+    points.push({ time, price: Number(price.toFixed(2)), volume: Math.round(1e4 + second * 900 * next()) })
+  }
+  return points
+})()
+
+export function AuctionStepWorst() {
+  return (
+    <>
+      <p className="gal-note">
+        最坏情况：创业板一字涨停（+20%）、主板 *ST 竞价跌停（−10%）、浮点算出的「应该是平」写 0.00% 不着色、昨收为
+        0（不算涨跌、不着色）、价格全取不到（停牌）、只有一个点、逐笔 200 个点挤进 200px。
+      </p>
+      <div
+        data-testid="auction-step-worst"
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fill, 200px)',
+          width: '100%',
+          maxWidth: 860,
+          gap: 12,
+        }}
+      >
+        <AuctionStep points={AUCTION_LIMIT_UP} prevClose={25} />
+        <AuctionStep points={AUCTION_ST_DOWN} prevClose={1.3} />
+        <AuctionStep points={AUCTION_FLAT_FLOAT} prevClose={10.0003} />
+        <AuctionStep points={AUCTION_POINTS} prevClose={0} />
+        <AuctionStep points={AUCTION_HALTED} prevClose={10} />
+        <AuctionStep points={AUCTION_POINTS.slice(-1)} prevClose={10} />
+        <AuctionStep points={AUCTION_TICKS} prevClose={18.6} />
+        <AuctionStep points={AUCTION_TICKS} prevClose={18.6} digits={3} height={48} />
       </div>
     </>
   )
@@ -199,7 +273,8 @@ export function TradingDatePickerDemo() {
         示例日历：周末与 10 月 1–8 日休市（编的，不是交易所日历）。休市的日子灰着点不了；两侧按钮跳到上一个 /
         下一个交易日； 能选的范围是 2026-01-05 到 2026-11-27。
       </p>
-      <Row>
+      {/* 一页有好几个日历（下面还有事件点那一行），e2e 按这个 testid 收到这一个示例上。 */}
+      <div className="gal-row" data-testid="trading-date-main">
         <TradingDatePicker
           value={date}
           onValueChange={setDate}
@@ -208,8 +283,80 @@ export function TradingDatePickerDemo() {
           max="2026-11-27"
         />
         <span data-testid="trading-date-picked">已选：{date ?? '—'}</span>
-      </Row>
+      </div>
       <TradingEventsRow />
+      <TradingDatePickerWorst />
+    </>
+  )
+}
+
+// 交易日选择的最坏情况（break-ui）：示例日历在周末之外另有三段长假（编的，不是交易所公告）：
+// 国庆 2026-10-01–10-08、元旦 2027-01-01、春节 2027-02-06–02-17（连同周末休 12 天）。
+const WORST_HOLIDAYS = new Set([
+  ...['01', '02', '05', '06', '07', '08'].map((day) => `2026-10-${day}`),
+  '2027-01-01',
+  ...['08', '09', '10', '11', '12', '15', '16', '17'].map((day) => `2027-02-${day}`),
+])
+const worstCalendar = (date: string) => {
+  const weekday = new Date(`${date}T00:00:00Z`).getUTCDay()
+  return weekday !== 0 && weekday !== 6 && !WORST_HOLIDAYS.has(date)
+}
+
+function WorstPicker({
+  caption,
+  start,
+  min,
+  max,
+  width,
+}: {
+  caption: string
+  start: string | null
+  min?: string
+  max?: string
+  width?: number
+}) {
+  const [date, setDate] = useState<string | null>(start)
+  return (
+    <div
+      style={{ display: 'grid', gap: 4, alignContent: 'start', justifyItems: 'start', width }}
+      data-caption={caption}
+    >
+      <span className="gal-cap" style={{ width: 'auto' }}>
+        {caption}
+      </span>
+      <TradingDatePicker value={date} onValueChange={setDate} calendar={worstCalendar} min={min} max={max} />
+    </div>
+  )
+}
+
+export function TradingDatePickerWorst() {
+  return (
+    <>
+      <p className="gal-note">
+        最坏情况（示例日历：周末、国庆 10-01–10-08、元旦、春节 2027-02-06–02-17 休市，编的）：长假前后、跨年、月末、
+        选中的日子休市或在范围外、范围只有一天、范围里没有交易日、最小日期晚于最大日期、窄栏。
+      </p>
+      <div
+        data-testid="trading-date-picker-worst"
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))',
+          gap: 12,
+          width: '100%',
+        }}
+      >
+        <WorstPicker caption="国庆前一天（下一个是 10-09）" start="2026-09-30" />
+        <WorstPicker caption="春节前一天（下一个是 02-18）" start="2027-02-05" />
+        <WorstPicker caption="跨年（下一个是 2027-01-04）" start="2026-12-31" />
+        <WorstPicker caption="月末（下一个是 12-01）" start="2026-11-30" />
+        <WorstPicker caption="选中的日子休市（国庆中间）" start="2026-10-03" />
+        <WorstPicker caption="选中的日子在范围外（晚于 max）" start="2026-12-31" min="2026-11-02" max="2026-11-27" />
+        <WorstPicker caption="范围只有一天" start="2026-11-20" min="2026-11-20" max="2026-11-20" />
+        <WorstPicker caption="范围里没有交易日（整段国庆）" start={null} min="2026-10-01" max="2026-10-08" />
+        <WorstPicker caption="最小日期晚于最大日期" start={null} min="2026-12-01" max="2026-11-01" />
+        <WorstPicker caption="窄栏 160px，还没选" start={null} width={160} />
+        <WorstPicker caption="窄栏 160px，已选" start="2026-11-20" width={160} />
+      </div>
     </>
   )
 }
@@ -254,6 +401,79 @@ export function FlowRaceDemo() {
       <p className="gal-note">窄容器（480px）：</p>
       <div className="gal-wide" data-testid="flow-race-narrow" style={{ maxWidth: 480 }}>
         <FlowRace series={FLOW_SERIES} />
+      </div>
+      <FlowRaceWorst />
+    </>
+  )
+}
+
+// 资金多线图的最坏情况（break-ui）：十个板块（默认只画前 8）、超长板块名、过千亿的流入与流出、浮点累加出的「应该是 0」、
+// 全天是 0、停牌一样整条取不到、午后才有数、逐笔 3 秒一个点（4,800 个点）；外加空列表。
+const FLOW_TICK_TIMES: readonly string[] = (() => {
+  const times: string[] = []
+  for (let second = (9 * 60 + 30) * 60; second <= 15 * 60 * 60; second += 3) {
+    const minute = Math.floor(second / 60)
+    if (minute > 11 * 60 + 30 && minute < 13 * 60) continue
+    times.push(`${clock(minute)}:${String(second % 60).padStart(2, '0')}`)
+  }
+  return times
+})()
+const FLOW_WORST: readonly FlowSeries[] = [
+  {
+    key: 'w-big',
+    name: WORST_LONG_NAME,
+    points: FLOW_TIMES.map((time, index) => ({ time, value: Math.round(1.32e11 * (index / FLOW_TIMES.length)) })),
+  },
+  {
+    key: 'w-out',
+    name: WORST_ST_NAME,
+    points: FLOW_TIMES.map((time, index) => ({ time, value: Math.round(-9.87e10 * (index / FLOW_TIMES.length)) })),
+  },
+  {
+    key: 'w-float',
+    name: '示例浮点误差',
+    points: FLOW_TIMES.map((time, index) => ({
+      time,
+      value: index === FLOW_TIMES.length - 1 ? FLOAT_NEGATIVE_ZERO : 4e9 * Math.sin(index / 3),
+    })),
+  },
+  { key: 'w-zero', name: '示例全天为零', points: FLOW_TIMES.map((time) => ({ time, value: 0 })) },
+  { key: 'w-halt', name: '示例停牌', points: FLOW_TIMES.map((time) => ({ time, value: null })) },
+  {
+    key: 'w-pm',
+    name: WORST_SHORT_NAME,
+    points: FLOW_TIMES.map((time, index) => ({
+      time,
+      value: time < '13:00' ? null : 2.1e9 * (index / FLOW_TIMES.length),
+    })),
+  },
+  {
+    key: 'w-ticks',
+    name: '示例逐笔',
+    points: (() => {
+      const next = seeded(17)
+      let value = 0
+      return FLOW_TICK_TIMES.map((time) => ({ time, value: (value += (next() - 0.5) * 6e7) }))
+    })(),
+  },
+  ...['甲', '乙', '丙'].map((tail, offset) =>
+    flowSeries(`w-f${offset}`, `示例尾部${tail}`, 30 + offset * 5, offset, -0.2),
+  ),
+]
+
+export function FlowRaceWorst() {
+  return (
+    <>
+      <p className="gal-note">
+        最坏情况：十个板块（默认只画前 8）、超长名与 *ST 名截断（悬停看全名）、过千亿的流入与流出、浮点算出的「应该是
+        0」写 0 不带号、全天为零、停牌整条取不到排最后、午后才有数、逐笔 4,800 个点；窄到 360px；空列表。
+      </p>
+      <div data-testid="flow-race-worst" style={{ display: 'grid', gap: 12, width: '100%', maxWidth: 820 }}>
+        <FlowRace series={FLOW_WORST} />
+        <div style={{ maxWidth: 360 }}>
+          <FlowRace series={FLOW_WORST} limit={4} height={160} />
+        </div>
+        <FlowRace series={[]} height={80} />
       </div>
     </>
   )
@@ -330,6 +550,26 @@ export function MiniKCardGridDemo() {
           onSelect={(item) => setPicked(`${item.code} ${item.name}`)}
         />
       </div>
+      <Row name="独立小图（frame）">
+        <span data-testid="mini-k-frame" style={{ display: 'inline-flex', flexDirection: 'column', gap: 4 }}>
+          <MiniKline
+            candles={MINI_K_ITEMS[0]!.candles}
+            movingAverages
+            volume
+            frame={{
+              width: 300,
+              height: 120,
+              hitIndex: MINI_K_ITEMS[0]!.candles.length - 1,
+              label: `${MINI_K_ITEMS[0]!.name}最近 ${MINI_K_ITEMS[0]!.candles.length} 根日 K，命中日是最后一根`,
+            }}
+          />
+          <span className="gal-note">300×120．均线与量柱照画，命中按位置标（最后一根），读屏名整句。</span>
+        </span>
+        <span data-testid="mini-k-frame-empty" style={{ display: 'inline-flex', flexDirection: 'column', gap: 4 }}>
+          <MiniKline candles={MINI_K_ITEMS[0]!.candles.slice(0, 1)} frame={{ emptyText: '—' }} />
+          <span className="gal-note">不足两根画自定义空态。</span>
+        </span>
+      </Row>
       <p className="gal-note">
         选股结果的表格 / 卡片切换（#435，收掉 #175）：同一张
         DataGrid，表头右端切视图；卡片视图没有表头，排序挪到视图条上（列下拉 + 升降钮），
@@ -337,9 +577,67 @@ export function MiniKCardGridDemo() {
         点行，右边出这只票的大图（大图由调用方画）。 最坏情况：*ST 前缀、超长简称、涨跌停、停牌缺值、没有 K 线。
       </p>
       <PickedViewsDemo />
+      <MiniKCardGridWorst />
     </>
   )
 }
+
+// 选股卡片的最坏情况（break-ui）：*ST 长名、一个字的名字、创业板涨停 +20%、主板 *ST 跌停 −10%、北交所 +30%、
+// 浮点算出的「应该是平」、停牌（没有价、没有 K 线）；8 位小数的币价（digits 由调用方给）；空列表；一万只（不画卡，只量）。
+const MINI_K_WORST: readonly MiniKItem[] = [
+  { code: '600901', name: WORST_ST_NAME, candles: makeCandles(101, 30, 3.2, -0.01), price: 2.07, change: -10 },
+  { code: '300902', name: WORST_LONG_NAME, candles: makeCandles(103, 30, 18, 0.012), price: 36.6, change: 20 },
+  { code: '920903', name: WORST_SHORT_NAME, candles: makeCandles(107, 30, 9, 0.02), price: 12.35, change: 30 },
+  {
+    code: '000904',
+    name: '示例浮点平盘',
+    candles: makeCandles(109, 30, 10, 0),
+    price: 10,
+    change: FLOAT_NEGATIVE_ZERO,
+  },
+  { code: '600905', name: '示例停牌', candles: [], price: null, change: null },
+]
+const MINI_K_COIN: readonly MiniKItem[] = [
+  {
+    code: 'PEPE-USDT',
+    name: 'PEPE-USDT',
+    // makeCandles 有 1 元的下限，币价只有十万分之一：按 12.34 造好再整体缩到 1e-6。
+    candles: makeCandles(113, 30, 12.345678, 0.004).map((candle) => ({
+      ...candle,
+      open: candle.open / 1e6,
+      high: candle.high / 1e6,
+      low: candle.low / 1e6,
+      close: candle.close / 1e6,
+    })),
+    price: 0.0000123456789,
+  },
+]
+
+export function MiniKCardGridWorst() {
+  return (
+    <>
+      <p className="gal-note">
+        最坏情况：*ST 长名与长简称截断（悬停看全名）、一个字的名字、涨停 +20% / +30%、*ST 跌停
+        −10%、浮点算出的「应该是平」写 0.00% 不着色、停牌没有价也没有 K 线；8 位小数的币价（digits=8）；空列表。
+      </p>
+      <div data-testid="mini-k-card-grid-worst" style={{ display: 'grid', gap: 12, width: '100%', maxWidth: 760 }}>
+        <MiniKCardGrid items={MINI_K_WORST} columns={3} movingAverages volume />
+        <div style={{ maxWidth: 260 }}>
+          <MiniKCardGrid items={MINI_K_COIN} columns={2} digits={8} />
+        </div>
+        <MiniKCardGrid items={[]} />
+      </div>
+    </>
+  )
+}
+
+/** 一万只的卡片（不进截图）：给浏览器里量渲染时长用；用到时才造。 */
+export const miniKTenThousand = (): MiniKItem[] =>
+  Array.from({ length: TEN_THOUSAND }, (_, index) => ({
+    code: String(600000 + index),
+    name: index % 7 === 0 ? WORST_ST_NAME : `示例${index}`,
+    candles: makeCandles(index + 1, 30, 10 + (index % 50), ((index % 9) - 4) / 1000),
+  }))
 
 type PickRow = MiniKItem & { price: number | null; change: number | null }
 const PICK_ROWS: readonly PickRow[] = [
@@ -477,6 +775,116 @@ const COIN_LABELS: MoveFeedLabels = {
   onlyCurrent: '当前币对',
 }
 
+// 看板「监控通知」的用法（#468，搬自 KATANAview #2849）：合并计次、相对时间、未读点、撑满高度、按宽度分档。
+// 「现在」定在 10:11（演示不走钟，截图稳定）；股票、价格、告警都是编的。
+const MONITOR_NOW = Date.UTC(2026, 11, 15, 2, 11)
+const mon = (id: string, time: string, rest: Omit<MoveItem, 'id' | 'time' | 'at'>): MoveItem => {
+  const [h, m, sec] = time.split(':').map(Number) as [number, number, number]
+  return { id, time, at: Date.UTC(2026, 11, 15, h - 8, m, sec), ...rest }
+}
+const MONITOR: readonly MoveItem[] = [
+  mon('p1', '09:40:12', { name: '示例甲', code: '605990', type: 'sealUp', value: 10.0, price: 11.0 }),
+  mon('p2', '09:55:03', { name: '示例甲', code: '605990', type: 'sealUp', value: 9.98, price: 10.99, unread: true }),
+  mon('p3', '10:02:41', { name: '示例甲', code: '605990', type: 'openUp', value: 8.7, price: 10.88, unread: true }),
+  mon('p4', '10:10:30', { name: '示例甲', code: '605990', type: 'resealed', value: 9.99, price: 10.99, unread: true }),
+  mon('p5', '09:35:20', { name: '示例乙', code: '309790', type: 'rocket', value: 6.5, price: 23.41 }),
+  mon('p6', '09:58:00', {
+    name: '示例丙',
+    type: 'priceAlert',
+    detail: '上穿 12.30',
+    price: 12.31,
+    unread: true,
+  }),
+  mon('p7', '10:06:15', { name: '示例板块', code: 'BK0475', type: 'sectorSurge', value: 3.42 }),
+  mon('p8', '08:58:02', { name: '示例丁', code: '600104', type: 'dive', value: -4.6, price: 7.12 }),
+]
+const MONITOR_LABELS: MoveFeedLabels = {
+  ...cnLabelsZh.moveFeed,
+  region: '监控通知',
+  extra: (price, item) => (item.type === 'priceAlert' ? `成交 ${price}` : price),
+}
+const WIDTHS = [
+  { id: 'wide', label: '宽 640', width: 640 },
+  { id: 'mid', label: '中 380', width: 380 },
+  { id: 'narrow', label: '窄 280', width: 280 },
+] as const
+
+function MonitorFeedDemo() {
+  const [items, setItems] = useState<readonly MoveItem[]>(MONITOR)
+  const [width, setWidth] = useState(640)
+  const [updown, setUpdown] = useState<'intl' | 'cn'>('cn')
+  const [merge, setMerge] = useState(true)
+  const [relative, setRelative] = useState(true)
+  const [picked, setPicked] = useState<string | null>(null)
+  // 再来一次「示例乙 火箭发射」：合并时那一行 ×N 加一、移到顶上并闪一下。
+  const repeat = () =>
+    setItems((current) => [
+      ...current,
+      { ...MONITOR[4]!, id: `p5-${current.length}`, time: '10:11:00', at: MONITOR_NOW, unread: true, value: 7.1 },
+    ])
+  return (
+    <>
+      <Row>
+        {WIDTHS.map((option) => (
+          <Button
+            key={option.id}
+            size="sm"
+            variant={width === option.width ? 'primary' : 'default'}
+            aria-pressed={width === option.width}
+            data-testid={`monitor-width-${option.id}`}
+            onClick={() => setWidth(option.width)}
+          >
+            {option.label}
+          </Button>
+        ))}
+        <Button
+          size="sm"
+          aria-pressed={updown === 'cn'}
+          data-testid="monitor-updown"
+          onClick={() => setUpdown((now) => (now === 'cn' ? 'intl' : 'cn'))}
+        >
+          {updown === 'cn' ? '红涨绿跌' : '绿涨红跌'}
+        </Button>
+        <Button size="sm" aria-pressed={merge} data-testid="monitor-merge" onClick={() => setMerge((on) => !on)}>
+          合并计次{merge ? '：开' : '：关'}
+        </Button>
+        <Button
+          size="sm"
+          aria-pressed={relative}
+          data-testid="monitor-relative"
+          onClick={() => setRelative((on) => !on)}
+        >
+          {relative ? '相对时间' : '钟点'}
+        </Button>
+        <Button size="sm" data-testid="monitor-repeat" onClick={repeat}>
+          示例乙再来一次
+        </Button>
+        <span data-testid="monitor-picked">联动：{picked ?? '—'}</span>
+      </Row>
+      <div
+        data-testid="move-feed-monitor"
+        data-updown={updown}
+        style={{ width, height: 300, resize: 'horizontal', overflow: 'hidden', maxWidth: '100%' }}
+      >
+        <MoveFeed
+          items={items}
+          display={{ merge: merge, timeFormat: relative ? 'relative' : 'clock', now: MONITOR_NOW }}
+          height="fill"
+          labels={MONITOR_LABELS}
+          selectedId={items.find((item) => item.name === picked)?.id ?? null}
+          onSelect={(item, row) => {
+            setPicked(item.name)
+            // 点行标已读：合并行里的几条一起标（row.ids）。件只负责画，已读状态在调用方。
+            setItems((current) =>
+              current.map((entry) => (row.ids.includes(entry.id) ? { ...entry, unread: false } : entry)),
+            )
+          }}
+        />
+      </div>
+    </>
+  )
+}
+
 export function MoveFeedDemo() {
   const [symbol, setSymbol] = useState('BTC-USDT-SWAP')
   const [items, setItems] = useState<readonly MoveItem[]>(MOVES)
@@ -525,6 +933,20 @@ export function MoveFeedDemo() {
       </Row>
       <div className="gal-wide" data-testid="move-feed-crypto" style={{ maxWidth: 560 }}>
         <MoveFeed items={COIN_MOVES} types={COIN_TYPES} currentSymbol={symbol} labels={COIN_LABELS} />
+      </div>
+      <p className="gal-note">
+        看板「监控通知」（#468，搬自 KATANAview #2849）：merge 把同一只票同一类事件合成一行写 ×N（悬停看起止与次数），
+        display.timeFormat=&quot;relative&quot; 写「刚刚 / N
+        分钟前」（悬停看钟点），未读行有点、名称加粗（点行标已读由调用方做），height=&quot;fill&quot; 撑满定高的格子。
+        切宽度看三档：不到 420px 收起价格，不到 300px 折成两行、收起代码、筛选折行；框右下角也能拖。「现在」定在 10:11。
+      </p>
+      <MonitorFeedDemo />
+      <p className="gal-note">
+        最坏情况（break-ui）：超长简称、*ST / N / C 前缀、同一只票同一类 999 次、零与缺值、±10% / ±20% / ±30%、8
+        位小数的币价、 英文长类型名（右边 280px 那份用英文文案）、空列表、一万条（只画 limit 行）。数据都是编的。
+      </p>
+      <div style={{ overflowX: 'auto' }}>
+        <MoveFeedWorstCase />
       </div>
     </>
   )

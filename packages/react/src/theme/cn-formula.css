@@ -6,13 +6,25 @@
   color: var(--k-content-body-foreground);
   font: var(--text-data) var(--font-sans);
   overflow-wrap: anywhere;
+  position: relative;
 }
 .k-formula-rail {
   flex: 1 1 260px;
   min-width: 0;
 }
-.k-formula > .k-chart-frame {
-  flex: 1 1 100%;
+/* 空、加载、出错（#474）：状态层（ChartState）盖住搜索框以下的列表与详情，搜索框留在原处。
+   盖着时列表与详情照占位、不可见，刷新时外框不跳；一个公式都没有时列表区高 160px（同图表的状态框 .k-chart-frame），三态一样高。
+   盖层从 26px 起，即 Input size="sm" 的高度；不接指针，状态层的内容框（重试钮）自己接。 */
+.k-formula-body[data-empty] {
+  min-height: 160px;
+}
+.k-formula[data-covered] :is(.k-formula-body, .k-formula-detail) {
+  visibility: hidden;
+}
+.k-formula-cover {
+  position: absolute;
+  inset: 26px 0 0;
+  pointer-events: none;
 }
 .k-formula .k-lb-label {
   white-space: normal;

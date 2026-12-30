@@ -13,7 +13,7 @@ import {
 } from '../../src/blocks'
 import { Button, Sheet, SheetContent, SheetDescription, SheetTitle } from '../../src/index'
 
-// Agent 列表不新建件：DataGrid 的 custom 列画「触发」（图标加字），onOpen 点开一行，isOpened 标出开着的那行，行点开右边抽屉（Sheet 里放 AgentDrawer）。
+// Agent 列表不新建件：DataGrid 的 custom 列画「触发」（图标加字），onOpen 点开一行，rowState.isOpened 标出开着的那行，行点开右边抽屉（Sheet 里放 AgentDrawer）。
 // 示例数据：四个量化 Agent，次数与时间都是手写的演示值；时钟固定在 NOW。
 const NOW = Date.parse('2026-11-23T09:00:00Z')
 type Agent = {
@@ -149,7 +149,7 @@ export function AgentTableUsage() {
           label="Agent"
           density="comfortable"
           onOpen={(row) => setOpenId(row.id)}
-          isOpened={(row) => row.id === openId}
+          rowState={{ isOpened: (row) => row.id === openId }}
         />
       </div>
       <Sheet open={agent !== undefined} onOpenChange={(open) => !open && setOpenId(null)}>

@@ -6,9 +6,10 @@ import { ChartErrorInfo, ChartStatusProps, Domain, GapMode, Severity, SeverityEx
 import { SparkTileProps } from "./_shared/spark-tile.js";
 import { ChartActionsLabels, ChartViewProps, SeriesTableViewProps } from "./_shared/chart-table.js";
 import { AnnotationTrackProps, BrushLabels, BrushWindow, ChartLegendLabels, ChartThresholdSpec, ConsensusBlock, ConsensusBlockProps, ConsensusParty, ConsensusState, ConsensusVerdict, EquityCurveLabels, FlowCellState, FlowDivergenceGauge, FlowDomGauge, FlowGaugeData, FlowGauges, FlowGaugesLabels, FlowGaugesProps, FlowSignedGauge, LcdTooltipRow, Meter, MeterDisplay, MeterProps, MeterTone, RegimeBand, RegimeBandProps, RegimeStrip, RegimeStripLabels, RegimeStripProps, countConsensus } from "./_shared/consensus-block.js";
-import { Tone } from "./_shared/index2.js";
+import { Tone } from "./_shared/tone.js";
 import { StorageLike } from "./_shared/use-persisted-state.js";
 import { RegimeColor, RegimeSegment, RegimeState } from "./_shared/regime-strip-model.js";
+import "./_shared/index2.js";
 /** 聚合：内置五种加计数；也可以给函数（拿到这一列的有效数值与全部行，返回数或 null）。 */
 type SummaryAggregate<Row> = 'sum' | 'avg' | 'min' | 'max' | 'median' | 'count' | ((values: readonly number[], rows: readonly Row[]) => number | null);
 /** 一列怎么汇总：聚合函数，可选自己写字（盖掉列类型的写法）。 */
@@ -140,6 +141,8 @@ type DataGridLabels = {
   collapseColumns: string;
   /** 行快捷操作按钮条的名字（屏幕阅读器念）。 */
   rowActions: string;
+  /** 作废行（isVoided）在行首读出的字，如「已作废」；可省，默认 Voided。 */
+  voided?: string;
   sortTitle: (column: {
     id: string;
     label: string;
@@ -330,10 +333,16 @@ type DataGridProps<Row extends object> = {
   /** Bring the linked row into view without changing the keyboard cursor, selection or focus. */
   revealRow?: string | null;
   /**
-   * Whether a row is the one currently open (an accent stripe on its left).
-   * 正开着的那一行（左边一道强调色）。
+   * Row state predicates: `isOpened` marks the row currently open (an accent stripe on its left);
+   * `isVoided` marks a voided row (suspended, delisted, cancelled): the whole row is struck through and
+   * grayed, carries data-voided, and screen readers read labels.voided before it. Appearance only —
+   * voided rows still select, open and sort.
+   * 行状态：isOpened 是正开着的那一行（左边一道强调色）；isVoided 是作废的行（停牌、退市、已撤销：整行划掉降灰、打 data-voided、读屏在行首读 labels.voided，只改样子，照样能选、能点、能排序）。
    */
-  isOpened?: (row: Row) => boolean;
+  rowState?: {
+    isOpened?: (row: Row) => boolean;
+    isVoided?: (row: Row) => boolean;
+  };
   /** Extra class name for a row. */
   rowClass?: (row: Row) => string | undefined;
   /**
@@ -587,7 +596,7 @@ type DataGridProps<Row extends object> = {
   /** Extra class names per part. */
   classNames?: Partial<Record<GridSlot, string>>;
 };
-export declare function DataGrid<Row extends object>({ columns, layout, rows, rowId, label, sort, onSortChange, sortRemovable, onLayoutChange, onResize, onResetColumns, onOpen, restoreRow, revealRow, isOpened, rowClass, rowProps, renderSubRow, expanded, onExpandedChange, defaultExpanded, menu, rowActions, extrasFirst, menuTail, panelMenu, rowInfo, askText, exportName, onExport, foot, summary, presorted, rowTree, timeZone, sortLocale, collapseColumns, containerWidth, density, locale, hideHeader, headExtra, headEnd, autoRowHeight, ruled, selectable: selectionMode, selectionActions, interactive, fit, stretch, maxHeight, live, rowOrder, onRowOrderChange, rowSection, collapsedSections, defaultCollapsedSections, onSectionCollapsedChange, sectionSummary, sectionAggregates, onCursorChange, renderCards, view: viewProp, defaultView, onViewChange, viewLabels, classNames }: DataGridProps<Row>): import("react").JSX.Element;
+export declare function DataGrid<Row extends object>({ columns, layout, rows, rowId, label, sort, onSortChange, sortRemovable, onLayoutChange, onResize, onResetColumns, onOpen, restoreRow, revealRow, rowState, rowClass, rowProps, renderSubRow, expanded, onExpandedChange, defaultExpanded, menu, rowActions, extrasFirst, menuTail, panelMenu, rowInfo, askText, exportName, onExport, foot, summary, presorted, rowTree, timeZone, sortLocale, collapseColumns, containerWidth, density, locale, hideHeader, headExtra, headEnd, autoRowHeight, ruled, selectable: selectionMode, selectionActions, interactive, fit, stretch, maxHeight, live, rowOrder, onRowOrderChange, rowSection, collapsedSections, defaultCollapsedSections, onSectionCollapsedChange, sectionSummary, sectionAggregates, onCursorChange, renderCards, view: viewProp, defaultView, onViewChange, viewLabels, classNames }: DataGridProps<Row>): import("react").JSX.Element;
 /**
  * Pure model of GroupedTable: split rows into groups, order the groups by a summary number, put the ungrouped rows in a trailing "other" group,
  * and flatten to the header-plus-rows list DataGrid's sections understand.
@@ -636,7 +645,7 @@ export declare function countPassed<Row>(rows: readonly Row[], passed: (row: Row
   k: number;
   n: number;
 };
-type RowProps = 'columns' | 'rows' | 'rowId' | 'onOpen' | 'restoreRow' | 'isOpened' | 'rowClass' | 'rowProps' | 'rowActions' | 'renderSubRow' | 'menu' | 'askText' | 'rowInfo' | 'summary' | 'sectionAggregates' | 'expanded' | 'onExpandedChange' | 'defaultExpanded' | 'rowTree' | 'rowOrder' | 'onRowOrderChange' | 'presorted' | 'rowSection' | 'sectionSummary' | 'collapsedSections' | 'defaultCollapsedSections' | 'onSectionCollapsedChange';
+type RowProps = 'columns' | 'rows' | 'rowId' | 'onOpen' | 'restoreRow' | 'rowState' | 'rowClass' | 'rowProps' | 'rowActions' | 'renderSubRow' | 'menu' | 'askText' | 'rowInfo' | 'summary' | 'sectionAggregates' | 'expanded' | 'onExpandedChange' | 'defaultExpanded' | 'rowTree' | 'rowOrder' | 'onRowOrderChange' | 'presorted' | 'rowSection' | 'sectionSummary' | 'collapsedSections' | 'defaultCollapsedSections' | 'onSectionCollapsedChange';
 type GroupedTableProps<Row extends object> = Omit<DataGridProps<Item<Row>>, RowProps> & {
   /** Column definitions, a module-level constant (same as DataGrid). 列的定义，模块级常量。 */
   columns: readonly GridColumn<Row>[];
@@ -677,8 +686,11 @@ type GroupedTableProps<Row extends object> = Omit<DataGridProps<Item<Row>>, RowP
   summary?: readonly GridSummary<Row>[];
   /** What a plain click on a row does (never called for a group header). 点一行做的事（组头不会触发）。 */
   onOpen?: (row: Row) => void;
-  /** Whether a row is the one currently open. */
-  isOpened?: (row: Row) => boolean;
+  /** Row state predicates (see DataGrid.rowState): which row is open, which rows are voided. */
+  rowState?: {
+    isOpened?: (row: Row) => boolean;
+    isVoided?: (row: Row) => boolean;
+  };
   /** Extra class name for a row. */
   rowClass?: (row: Row) => string | undefined;
   /** Extra attributes for a row. */
@@ -705,7 +717,7 @@ type GroupedTableProps<Row extends object> = Omit<DataGridProps<Item<Row>>, RowP
 };
 /** The row type inside the DataGrid: a data row or a synthetic group header. */
 type Item<Row> = GroupedItem<Row>;
-export declare function GroupedTable<Row extends object>({ columns, rows, rowId, groupBy, groupHeading, otherLabel, groupMetric, groupOrder, groupSummary, groupAggregates, summary, onOpen, isOpened, rowClass, rowProps, rowActions, renderSubRow, menu, askText, rowInfo, collapsed, defaultCollapsed, onCollapsedChange, ...grid }: GroupedTableProps<Row>): import("react").JSX.Element;
+export declare function GroupedTable<Row extends object>({ columns, rows, rowId, groupBy, groupHeading, otherLabel, groupMetric, groupOrder, groupSummary, groupAggregates, summary, onOpen, rowState, rowClass, rowProps, rowActions, renderSubRow, menu, askText, rowInfo, collapsed, defaultCollapsed, onCollapsedChange, ...grid }: GroupedTableProps<Row>): import("react").JSX.Element;
 type ColumnSet = {
   id: string;
   label: string;

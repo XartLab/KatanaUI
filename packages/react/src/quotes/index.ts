@@ -40,6 +40,9 @@ export {
   type SparklineVariant,
 } from './sparkline.tsx'
 export { MiniChart, type MiniChartProps } from './mini-chart.tsx'
+// 时段条（#534，搬自 KATANAview #2980）。
+export { PeriodStrip, type PeriodStripCell, type PeriodStripProps, type PeriodStripVariant } from './period-strip.tsx'
+export { FactList, type FactItem, type FactListProps } from './fact-list.tsx'
 export { GaugeBar, type GaugeBarClasses, type GaugeBarProps } from './gauge-bar.tsx'
 export { Treemap, type TreemapClasses, type TreemapProps } from './treemap.tsx'
 export {
@@ -150,3 +153,12 @@ export {
   type CompanyProfileLabels,
   type CompanyProfileProps,
 } from './company-profile.tsx'
+// 涨 / 平 / 跌三段占比条（KatanaUI #484，来自 KATANAview c094a44 的 .kc-bs-split，同一作者以 MIT 收进来）。
+export {
+  UpFlatDownBar,
+  defaultUpFlatDownBarLabels,
+  upFlatDownShares,
+  type UpFlatDownBarLabels,
+  type UpFlatDownBarProps,
+  type UpFlatDownCounts,
+} from './up-flat-down-bar.tsx'

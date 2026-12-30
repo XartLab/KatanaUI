@@ -15,8 +15,9 @@
 | `changePct / changes` | `number / MetricChange[]` | — | changePct 一个变化（百分数）；changes 多个：{ id, label, value（百分数，null 写 —） }，涨跌色带箭头。 |
 | `series / ranges` | `number[] / MetricRange[]` | — | series 一段走势；ranges 多段：{ id, label, values }（从旧到新），多于一段时出分段控件。 |
 | `range / defaultRange / onRangeChange` | `string / string / (key) => void` | — | 当前段；不给就内部管。 |
-| `trendTone` | `'direction' \| 'neutral' \| 'inverse'` | — | 走势线着色：direction 头尾涨跌（默认）；neutral 中性灰白（恐惧贪婪、情绪分这类没有好坏方向的）；inverse 涨是坏（如 VIX），涨取跌色。 |
-| `labels` | `{ range?, spark }` | — | 分段控件与走势线的读屏名（整句；旧名 rangeLabel / sparkLabel）。 |
+| `trendTone` | `'direction' \| 'neutral' \| 'inverse' \| 'signed'` | — | 走势线着色：direction 头尾涨跌（默认）；neutral 中性灰白（恐惧贪婪、情绪分这类没有好坏方向的）；inverse 涨是坏（如 VIX），涨取跌色；signed 线同 direction，另当前数值按自身正负上色（卡片专用）。 |
+| `labels` | `{ range?, spark, labelTitle?, missingReason? }` | — | 分段控件与走势线的读屏名（整句；旧名 rangeLabel / sparkLabel）；labelTitle 是标题悬停的口径，missingReason 是缺值时「— 原因」的字兼数值格 title。 |
+| `note` | `ReactNode` | — | 标签旁的小标（卡片画在标题后，可自带 title 说明口径；瓦片画在变化旁）。 |
 | `stages / current` | `MetricStage[] / number` | — | 阶段带：{ label, from, to } 从低到高，current 是当前值；所在档全亮、其余 35%，带上一根竖线标当前，下面写档名。 |
 | `source / updatedAt` | `ReactNode` | — | 来源与更新时间，底部一行。 |
 

@@ -1,0 +1,29 @@
+/* SPDX-License-Identifier: MIT */
+/* CopyButton（katana/copy-button.tsx）：三个词叠在同一格，按最长的占宽，换词时按钮不变宽（照 Arc copy-button，MIT，f2e04c3）。 */
+.k-copy-glyph {
+  position: relative;
+  display: grid;
+  width: 15px;
+  height: 15px;
+  flex: none;
+  place-items: center;
+}
+.k-copy-glyph[data-state='copied'] {
+  color: var(--k-status-ok-foreground);
+}
+.k-copy-glyph[data-state='failed'] {
+  color: var(--k-status-danger-foreground);
+}
+.k-copy-label {
+  display: inline-grid;
+  min-width: 0;
+  justify-items: start;
+}
+.k-copy-label > span {
+  grid-area: 1 / 1;
+  opacity: 0;
+  transition: opacity var(--dur-hover) var(--ease-hover);
+}
+.k-copy-label > [data-shown] {
+  opacity: 1;
+}

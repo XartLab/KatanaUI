@@ -2,7 +2,7 @@
 // 品种搜索（#77 第 1 条，#22「品种搜索」）：输入框 + 市场分段 + 结果列表；空查询时先列最近搜索。
 // 功能参照 TradingView 图表的品种搜索（2026-11-18 在图上实测：打字即开、框里字转大写、分段 All / Stocks / Funds / Futures / Crypto / Indices…、
 // 每行 logo + 代码（命中部分高亮）+ 名称与类型标签 + 右侧交易所、↑↓ 走行、回车开图、Esc 关；帮助中心 Symbol search tips，2026-11-15 读）。
-// 只学「有哪些部分、键盘怎么走」，实现原创；样子照我们的 token：不用 TradingView 蓝，命中段只靠字重与亮度区分。
+// 只学「有哪些部分、键盘怎么走」，实现原创；样子照我们的 token：不用强调蓝 accent，命中段只靠字重与亮度区分。
 // 底座是 primitives/command（cmdk）：焦点一直在输入框，↑↓ 移高亮、回车选中、读屏的 combobox / listbox / option 都是它的。过滤关掉（shouldFilter={false}），
 // 搜什么、怎么排由调用方的 onQuery 定（可以异步，换词时上一次的 AbortSignal 会 abort）；组件不带行情。
 import { useCallback, useEffect, useEffectEvent, useId, useMemo, useRef, useState, type ReactNode } from 'react'

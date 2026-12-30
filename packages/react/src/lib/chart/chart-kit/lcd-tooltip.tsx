@@ -26,6 +26,14 @@ export type LcdTooltipProps = {
   side?: 'right' | 'left' | 'auto'
 }
 
+/** 锚点的目标位置（px）。气泡是滑过去的，量 offsetLeft 拿到的是半路的位置，换边会慢一拍，所以从 left 直接算。 */
+export function anchorX(left: CSSProperties['left'], width: number): number | null {
+  if (typeof left === 'number') return left
+  const parsed = /^(-?[\d.]+)(%|px)$/.exec(left ?? '')
+  if (!parsed) return null
+  return parsed[2] === '%' ? (Number(parsed[1]) * width) / 100 : Number(parsed[1])
+}
+
 export function LcdTooltip({ title, rows, style, className, side = 'right' }: LcdTooltipProps) {
   const ref = useRef<HTMLDivElement>(null)
   // 锚点在绘图区里的 px 位置、绘图区宽与气泡宽；变了才更新（在绘制前改完，不闪）。
@@ -36,7 +44,11 @@ export function LcdTooltip({ title, rows, style, className, side = 'right' }: Lc
     const parent = el?.offsetParent
     if (side !== 'auto' || !el || !parent) return
     const measure = () => {
-      const next = { x: el.offsetLeft, width: parent.clientWidth, bubble: el.offsetWidth }
+      const next = {
+        x: anchorX(left, parent.clientWidth) ?? el.offsetLeft,
+        width: parent.clientWidth,
+        bubble: el.offsetWidth,
+      }
       setBox((prev) =>
         prev && prev.x === next.x && prev.width === next.width && prev.bubble === next.bubble ? prev : next,
       )

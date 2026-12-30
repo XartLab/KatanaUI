@@ -4,7 +4,7 @@
 import type { CSSProperties, FocusEvent, KeyboardEvent } from 'react'
 import { cn } from '../lib/cn.ts'
 import { formatVolume } from '../lib/chart/format/index.ts'
-import { fontFor, measureText } from '../lib/text-measure.ts'
+import { fitsWidth, fontFor } from '../lib/text-measure.ts'
 import { SymbolMark } from '../quotes/symbol-mark.tsx'
 import type { TreemapCell } from '../quotes/treemap-model.ts'
 import { formatMetric } from './market-heatmap-model.ts'
@@ -32,9 +32,6 @@ const MIN_SMALL_W = 20
 const MIN_SMALL_H = 20
 const NAME_W = 120
 const NAME_H = 110
-
-/** 格内代码 / 名字的真实宽度（像素，12px 半粗体数据字）：用 pretext 量，不再按每字 7.4 估（2026-11-17）。 */
-const textWidth = (text: string) => measureText(text, fontFor(600, 12, '--font-num'))
 
 export type HeatmapCellProps = {
   cell: TreemapCell<HeatmapEntry>
@@ -83,7 +80,9 @@ export function HeatmapCell({
   const w = cell.x1 - cell.x0
   const h = cell.y1 - cell.y0
   const showCode =
-    w >= Math.max(MIN_CODE_W, textWidth(titleMode === 'name' ? item.name : item.symbol) + CODE_PAD_W) && h >= MIN_CODE_H
+    w >= MIN_CODE_W &&
+    h >= MIN_CODE_H &&
+    fitsWidth(titleMode === 'name' ? item.name : item.symbol, fontFor(600, 12, '--font-num'), w - CODE_PAD_W)
   const showValue = showCode && h >= MIN_VALUE_H
   const logo = showCode && showLogo ? LOGO_TIERS.find((tier) => w >= tier.w && h >= tier.h) : undefined
   const logoOnly = !showCode && showLogo && w >= MIN_SMALL_W && h >= MIN_SMALL_H

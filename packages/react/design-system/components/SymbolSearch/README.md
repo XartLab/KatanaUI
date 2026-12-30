@@ -160,7 +160,7 @@ export function SymbolSearchUsage() {
 ## Don't
 
 - 不要在包里写搜索逻辑或行情：onQuery 由调用方给，排序也是。
-- 不要用颜色单独标命中段：已经用字重区分了，别再加 TradingView 蓝或品牌橙。
+- 不要用颜色单独标命中段：已经用字重区分了，别再加 accent 蓝或品牌橙。
 - 不要在输入框、文本域里挂 useTypeToSearch：它本来就跳过可编辑元素，挂了也不响应。
 - 不要拿它做命令面板：命令搜索用 CommandDialog。
 

@@ -1,0 +1,187 @@
+/* SPDX-License-Identifier: MIT */
+/* IntradayChart 个股分时图（#536，搬自 KATANAview #2986 的 .kc-pv-intraday 与 #2981 的 .kc-mini）：按容器实际像素画，线宽与字不随拉伸变形。
+   涨跌色只走 --pnl-up / --pnl-down（跟 data-updown 换红涨或绿涨）；价格线中性色（compact 按末点相对昨收着色），均价线 series-5，昨收虚线 chart-bench。
+   行情面一秒刷几次：不加任何过渡与动效。 */
+.k-intra {
+  /* 宽度不由里面的 svg 撑：svg 按量到的宽画，件的最小宽是 0，放进 grid / flex / 表格格子都跟着格子走（第 1 轮看图：1fr 两栏被 480px 的初值撑破）。 */
+  contain: inline-size;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  color: var(--k-content-secondary-foreground);
+  font: var(--text-num-sm) var(--font-num-small);
+  font-variant-numeric: tabular-nums;
+}
+.k-intra-plot {
+  position: relative;
+  flex: none;
+  touch-action: pan-y;
+}
+.k-intra-plot:focus-visible {
+  outline: var(--k-focused-outlineWidth) solid var(--k-focused-outlineColor);
+  outline-offset: 2px;
+}
+.k-intra-svg {
+  display: block;
+  overflow: visible;
+}
+.k-intra-grid {
+  stroke: var(--chart-grid);
+  stroke-width: 1;
+}
+.k-intra-seam,
+.k-intra-auction {
+  fill: var(--k-container-tertiary-background);
+}
+.k-intra-base {
+  stroke: var(--chart-bench);
+  stroke-dasharray: 3 3;
+  stroke-width: 1;
+}
+.k-intra-limit {
+  stroke-dasharray: 2 3;
+  stroke-width: 1;
+}
+.k-intra-limit[data-tone='up'] {
+  stroke: color-mix(in srgb, var(--pnl-up) 55%, transparent);
+}
+.k-intra-limit[data-tone='down'] {
+  stroke: color-mix(in srgb, var(--pnl-down) 55%, transparent);
+}
+.k-intra-area {
+  stroke: none;
+}
+.k-intra-area[data-tone='up'] {
+  fill: color-mix(in srgb, var(--pnl-up) 14%, transparent);
+}
+.k-intra-area[data-tone='down'] {
+  fill: color-mix(in srgb, var(--pnl-down) 14%, transparent);
+}
+.k-intra-line {
+  fill: none;
+  stroke: var(--k-content-primary-foreground);
+  stroke-linejoin: round;
+  stroke-width: 1.25;
+}
+.k-intra-avg {
+  fill: none;
+  stroke: var(--series-5);
+  stroke-linejoin: round;
+  stroke-width: 1;
+}
+.k-intra-dot {
+  fill: var(--k-content-primary-foreground);
+}
+.k-intra-hover {
+  fill: var(--k-content-primary-foreground);
+  stroke: var(--k-surface-raised-background);
+  stroke-width: 1.5;
+}
+.k-intra-vol[data-tone='up'] {
+  fill: color-mix(in srgb, var(--pnl-up) 60%, transparent);
+}
+.k-intra-vol[data-tone='down'] {
+  fill: color-mix(in srgb, var(--pnl-down) 60%, transparent);
+}
+.k-intra-vol[data-tone='flat'] {
+  fill: color-mix(in srgb, var(--k-tone-flat-foreground) 60%, transparent);
+}
+.k-intra-cross {
+  stroke: var(--chart-crosshair);
+  stroke-dasharray: 2 2;
+  stroke-width: 1;
+}
+
+/* compact：表格行内，价格线按末点相对昨收着色（涨、跌、压线），末点小一号。 */
+.k-intra[data-variant='compact'] .k-intra-line[data-tone='up'] {
+  stroke: var(--pnl-up);
+}
+.k-intra[data-variant='compact'] .k-intra-dot[data-tone='up'] {
+  fill: var(--pnl-up);
+}
+.k-intra[data-variant='compact'] .k-intra-line[data-tone='down'] {
+  stroke: var(--pnl-down);
+}
+.k-intra[data-variant='compact'] .k-intra-dot[data-tone='down'] {
+  fill: var(--pnl-down);
+}
+
+/* 上下沿：上沿价与涨幅、下沿价与跌幅，各在一条 band 高的带里（线不进带）。 */
+.k-intra-edge {
+  position: absolute;
+  right: 4px;
+  left: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.k-intra-edge b {
+  font-weight: 500;
+}
+.k-intra-edge[data-tone='up'] {
+  color: var(--k-tone-up-foreground);
+}
+.k-intra-edge[data-tone='down'] {
+  color: var(--k-tone-down-foreground);
+}
+.k-intra-tone[data-tone='up'] {
+  color: var(--k-tone-up-foreground);
+}
+.k-intra-tone[data-tone='down'] {
+  color: var(--k-tone-down-foreground);
+}
+.k-intra-ticks {
+  position: relative;
+  flex: none;
+  color: var(--chart-axis);
+}
+.k-intra-ticks > span {
+  position: absolute;
+  top: 0;
+  display: flex;
+  align-items: center;
+  height: 100%;
+  translate: -50% 0;
+  white-space: nowrap;
+}
+.k-intra-ticks > span[data-edge='start'] {
+  translate: 0 0;
+}
+.k-intra-ticks > span[data-edge='end'] {
+  translate: -100% 0;
+}
+.k-intra-empty {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  color: var(--k-content-secondary-foreground);
+  font: var(--text-caption) var(--font-sans);
+}
+
+/* 读数框最宽到绘图区的一半（减去离边的 10px 与一点空）：窄图里（240px、超长读数名）框也只占光标的另一半边，不盖住光标；
+   放不下时先截名字（省略号），数照写全（第 3 轮看图：240px 里框占了 200px，把光标也盖住了）。 */
+.k-intra-readout {
+  max-width: calc(50% - 14px);
+}
+.k-intra-readout .k-ck-tip-row {
+  min-width: 0;
+}
+.k-intra-readout .k-ck-tip-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.k-intra-readout .k-ck-tip-value {
+  flex: none;
+  white-space: nowrap;
+}

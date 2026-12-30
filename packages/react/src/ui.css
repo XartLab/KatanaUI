@@ -24,6 +24,8 @@
 @import './theme/tag-input.css';
 @import './theme/tag-combobox.css';
 @import './theme/inline-edit.css';
+@import './theme/color-picker.css';
+@import './theme/mention-input.css';
 @import './theme/shortcut-recorder.css';
 @import './theme/shortcut-sheet.css';
 @import './theme/chip-group.css';
@@ -76,6 +78,9 @@
 @import './theme/quote-card.css';
 @import './theme/range-bar.css';
 @import './theme/heat-strip.css';
+/* #534 时段条（搬自 KATANAview #2980）。 */
+@import './theme/period-strip.css';
+@import './theme/fact-list.css';
 @import './theme/rating-gauge.css';
 @import './theme/rating-panel.css';
 @import './theme/symbol-note.css';
@@ -110,6 +115,8 @@
 @import './theme/parallel-attempts.css';
 @import './theme/change-summary.css';
 @import './theme/kpi-chart.css';
+@import './theme/xy-chart.css';
+@import './theme/donut-chart.css';
 @import './theme/root-cause-tree.css';
 @import './theme/trace-waterfall.css';
 @import './theme/fallback-chain.css';
@@ -130,6 +137,7 @@
 @import './theme/agent-drawer.css';
 @import './theme/uptime-bars.css';
 @import './theme/range-histogram-slider.css';
+@import './theme/marginal-plot.css';
 @import './theme/ridgeline.css';
 @import './theme/slope-chart.css';
 @import './theme/radar-chart.css';
@@ -187,7 +195,11 @@
 @import './theme/cn-date.css';
 @import './theme/cn-flow.css';
 @import './theme/cn-intraday.css';
+/* #536 个股分时与日 K（搬自 KATANAview #2986 / #2981）。 */
+@import './theme/intraday-chart.css';
+@import './theme/candle-chart.css';
 @import './theme/matrix-heat.css';
+@import './theme/heat-terrain.css';
 @import './theme/percentile-band.css';
 @import './theme/cn-mini-k.css';
 @import './theme/cn-formula.css';
@@ -221,6 +233,11 @@
 @import './theme/link.css';
 /* #316 新鲜度徽标（搬自 KATANAview #2722）。 */
 @import './theme/freshness-badge.css';
+/* #537 分档信号条与规则提示卡（搬自 KATANAview #2995）。 */
+@import './theme/tier-mark.css';
+@import './theme/rule-tip.css';
+/* #469 带出处的数字卡（搬自 KATANAview #2854）。 */
+@import './theme/sourced-number-card.css';
 /* 表格格内排版与整页表的数值（#92）：排在各件样式之后，报告类原生表同权重时以它为准。 */
 @import './theme/cell-type.css';
 /* 按下的共用规格（k-press / k-press-flat / k-press-host）排在最后：压过各件 css 里旧的 transition 写法。 */
@@ -240,3 +257,21 @@
 @import './theme/latency-distribution.css';
 
 @import './theme/workspace-library.css';
+/* #545 Arc 第 3 批：状态点、复制按钮、用户菜单（只追加）。 */
+@import './theme/status-dot.css';
+@import './theme/copy-button.css';
+@import './theme/user-menu.css';
+/* #485 操作反馈三件（来自 KATANAview 1083262）：就地状态行、就地二次确认、带进度的批量操作条（只追加）。 */
+@import './theme/op-status.css';
+@import './theme/inline-confirm.css';
+@import './theme/batch-progress.css';
+/* #484 分段贡献条、拆解悬停卡、涨平跌三段条（只追加）。 */
+@import './theme/contribution-bar.css';
+@import './theme/breakdown-card.css';
+@import './theme/up-flat-down-bar.css';
+/* #460 图纸原语：外框、尺寸线、引线、比例尺、斜线填充。 */
+@import './theme/sheet-frame.css';
+@import './theme/dimension.css';
+@import './theme/leader.css';
+@import './theme/scale-bar.css';
+@import './theme/hatch-fill.css';

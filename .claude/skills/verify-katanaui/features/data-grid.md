@@ -45,6 +45,8 @@
 - **能滚的表不多一个 Tab 停靠、方向键能滚（#368）。** 文档站没有「可交互、能滚、无排序钮」的现成示例，照 `browser/data-grid-a11y.browser.test.tsx` 的挂法（60 行、`maxHeight={180}`）：从表前一个可聚焦元素按 Tab，`document.activeElement` 是 `[data-slot="data-grid-body"]`；`[role="rowgroup"]` 的 `tabindex` 是 `-1`，Tab 不会停在它上面。再按 Tab：2026-12-13 在 Chromium 141 实测会先停在 `.k-grid-scroll` 上、第三下才出表（见 Gotchas），判这一条时记「过 / 不过」都要写明浏览器版本。点第 3 行：焦点仍在 grid 上；按 20 次 ↓：`.k-grid-scroll` 的 `scrollTop > 0`，焦点仍在 grid。`axe.run(document.body, { runOnly: ['scrollable-region-focusable', 'aria-required-children'] })` 没有违反项。
 - **禁选卡片（#451）。** 照 `browser/grid-views.browser.test.tsx` 的 `Harness selectable={false}`（文档站 `#/mini-k-card-grid` 的示例是可选的，不能拿来走这一条）：点「卡片」，点「示例甲」那张卡：页上没有 `aria-pressed="true"` 的卡，`onOpen` 没被调用（测试里 `[data-testid="opened"]` 为空）；点「表格」，没有 `.k-grid-row.is-selected`。对照：同一个 Harness 不传 `selectable` 时点同一张卡，卡变 `aria-pressed="true"`、打开示例甲。
 - **无表头往返切视图后仍能进表（#451）。** 照同一文件里 `External` 的挂法（`hideHeader`、`maxHeight={40}`、受控 `view`）：点「换视图」两次（表格 → 卡片 → 表格）。`.k-grid-scroll` 的 `scrollHeight > clientHeight`；第一个 `[role="rowgroup"]` 带 `tabindex`；从「换视图」钮按 Tab，焦点落进表（grid 或 rowgroup），按 ↓ 有反应；axe `scrollable-region-focusable` 没有违反项。修之前（滚动区 effect 不跟 `view` 重装）切回来的新 rowgroup 没有 `tabindex`，axe 报。
+- `#/formula-panel` 读屏：左栏每项的趋势线 `role="img"`，名称是一句区间「命中数 最小–最大」（首屏前三项读「命中数 6–18」「命中数 0–9」「命中数 4–12」），不逐个念历史；趋势全是空值时写「命中数 —」。由 `browser/cn-recap-a11y.browser.test.tsx` 守着（30 个点读「命中数 10–39」）。
+- `#/formula-panel` 空、加载与出错：页下一排三张，三张都留着搜索框；空那张居中写「暂无公式」，加载那张根带 `aria-busy="true"`、200ms 后出「载入公式」；出错那张写「公式加载失败」、原始错误与「重试」，状态层铺满搜索框以下（宽 600 的容器里宽大于 500px、高大于 150px）。三张外框一样高（宽 360 时都是 186px，差不超 0.5px，#474）。
 - **证据。** `$KUI drive data-grid`：七步七张截图，`grid-priority-collapsed.aria.yml` 是收起时那张表的 ARIA 快照。
 
 ## Gotchas

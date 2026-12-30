@@ -5,8 +5,8 @@ import { CalendarHeatmap } from './calendar-heatmap.tsx'
 import { addDays, calendarGrid, calendarKey, calendarTone, isoWeek, monthGrid } from './calendar-model.ts'
 import { BrushChart } from './brush-chart.tsx'
 import { centerWindow, clampWindow, moveWindow, resizeWindow } from '../lib/chart/brush-model.ts'
-import { HorizonChart } from './horizon-chart.tsx'
-import { horizonBands, horizonMax } from './horizon-model.ts'
+import { HorizonChart, HorizonLegend } from './horizon-chart.tsx'
+import { bandLevel, bandOpacity, horizonMax } from './horizon-model.ts'
 import { areaPath, extent, linePath, makePlot, niceTicks, PLOT_W } from '../lib/chart/series-geometry.ts'
 
 // #1917：时间序列与盈亏的件的几何与结构（纯函数）。拖拽、悬停、键盘与画出来的像素在 e2e/ui-gallery.spec.ts 里用真浏览器验。
@@ -288,18 +288,27 @@ describe('日历热力图', () => {
 })
 
 describe('地平线图分带', () => {
-  it('每条带装自己那一截：2.5 在 unit 为 1 的三条带里是 [1, 1, 0.5]，负数镜像到负的一套', () => {
-    const out = horizonBands([2.5, -1.5, 0], 3, 3)
-    expect(out.positive.map((band) => band[0])).toEqual([1, 1, 0.5])
-    expect(out.negative.map((band) => band[1])).toEqual([1, 0.5, 0])
-    expect(out.positive.map((band) => band[1])).toEqual([0, 0, 0])
-    expect(out.negative.map((band) => band[0])).toEqual([0, 0, 0])
-  })
-
-  it('超过满刻度的按满高画，非有限数与 0 是空；满刻度为 0 全空', () => {
-    expect(horizonBands([10], 3, 3).positive.map((band) => band[0])).toEqual([1, 1, 1])
-    expect(horizonBands([Number.NaN, 0], 3, 3).positive.flat()).toEqual([0, 0, 0, 0, 0, 0])
-    expect(horizonBands([1, -1], 0, 3).negative.flat()).toEqual([0, 0, 0, 0, 0, 0])
+  it('折带：每层是同一块面积，放大 bands 倍、第 k 层往下挪 k 个行高；换带数只改这个，层数与 d 都不变（#552）', () => {
+    const rows = [{ key: 'a', label: 'A', values: [2.5, -1.5, 0, 9] }]
+    const view = { actionLabels: ACTIONS, tableLabel: '表', tableXHead: '点' }
+    const draw = (bands: number) => {
+      const html = renderToStaticMarkup(
+        <HorizonChart rows={rows} label="示例" formatValue={String} max={3} bands={bands} {...view} />,
+      )
+      return [...html.matchAll(/<path[^>]*data-slot="horizon-band"[^>]*>/g)].map(([tag]) => ({
+        d: / d="([^"]*)"/.exec(tag)![1]!,
+        style: /style="([^"]*)"/.exec(tag)![1]!,
+      }))
+    }
+    const [three, one] = [draw(3), draw(1)]
+    expect(three).toHaveLength(8)
+    expect(one.map((layer) => layer.d)).toEqual(three.map((layer) => layer.d))
+    expect(three[1]!.style).toContain('translateY(100px) scaleY(3)')
+    expect(three[3]!.style).toContain('fill-opacity:0')
+    expect(one[0]!.style).toContain('translateY(0px) scaleY(1)')
+    // 2.5 / 3 与 9 / 3（超过满刻度，画出框外由 svg 裁掉）；负数在另一种符号那块里。
+    expect(three[0]!.d).toMatch(/^M0\.00,16\.67L[\d.]+,100\.00L[\d.]+,100\.00L[\d.]+,-200\.00L/)
+    expect(three[4]!.d).toMatch(/^M0\.00,100\.00L[\d.]+,50\.00L/)
   })
 
   it('共用的满刻度是所有行 |值| 的最大值', () => {
@@ -312,22 +321,76 @@ describe('地平线图分带', () => {
     expect(horizonMax([])).toBe(0)
   })
 
-  it('渲染：每行 2 乘 带数 条带路径，共用满刻度时小行的高带是空路径，各自满刻度时填满', () => {
+  it('渲染：每行两种符号各四层；共用满刻度时小行矮，各自满刻度时顶满', () => {
     const rows = [
       { key: 'a', label: 'A', values: [0, 3, -3, 1] },
       { key: 'b', label: 'B', values: [0, 1, -1, 0.5] },
     ]
     const view = { actionLabels: ACTIONS, tableLabel: '表', tableXHead: '点' }
     const shared = renderToStaticMarkup(<HorizonChart rows={rows} label="示例" formatValue={String} {...view} />)
-    expect(shared.match(/data-slot="horizon-band"/g)).toHaveLength(12)
-    expect(shared).toMatch(/data-row="b"[\s\S]*data-band="2"(?: data-outer="true")? style="[^"]*" d=""/)
+    expect(shared.match(/data-slot="horizon-band"/g)).toHaveLength(16)
     const own = renderToStaticMarkup(
       <HorizonChart rows={rows} label="示例" formatValue={String} scale="row" {...view} />,
     )
-    expect(own.match(/ d=""/g)?.length ?? 0).toBeLessThan(shared.match(/ d=""/g)!.length)
+    // B 的 1：共用满刻度（3）时顶到三分之一，各自满刻度时顶满。
+    const rowB = (html: string) => html.slice(html.indexOf('data-row="b"'))
+    expect(rowB(shared)).toContain(',66.67L')
+    expect(rowB(own)).toContain(',0.00L')
     expect(shared).toContain('data-tone="up"')
     expect(shared).toContain('data-action="table" aria-pressed="false"')
     expect(shared).not.toContain('data-slot="horizon-table"')
     expect(shared).not.toContain('data-slot="lcd-tooltip"')
+  })
+
+  it('浓度：最小一档也看得清、逐档不减、最里一档实色；叠好的结果正好是 bandLevel（#552）', () => {
+    for (const bands of [1, 2, 3, 4, 6]) {
+      let seen = 0
+      for (let k = 0; k < bands; k += 1) {
+        const alpha = bandOpacity(k, bands)
+        seen = seen + (1 - seen) * alpha
+        expect(seen).toBeCloseTo(bandLevel(k, bands), 10)
+        expect(bandLevel(k, bands)).toBeGreaterThanOrEqual(k === 0 ? 0.5 : bandLevel(k - 1, bands))
+      }
+      expect(bandLevel(bands - 1, bands)).toBe(1)
+    }
+  })
+
+  it('横轴细项：now 之后没到的格子不算最新；刻度、断点照画；readout hidden 只给读屏；受控扫读读那一格（#552）', () => {
+    const rows = [{ key: 'a', label: 'A', values: [1, 2, null, null] }]
+    const view = { actionLabels: ACTIONS, tableLabel: '表', tableXHead: '点' }
+    const axis = { format: (i: number) => `t${i}`, ticks: [{ index: 0, label: '开盘' }], breaks: [2], now: 1 }
+    const draw = (formatX: Parameters<typeof HorizonChart>[0]['formatX']) =>
+      renderToStaticMarkup(<HorizonChart rows={rows} label="示例" formatValue={String} formatX={formatX} {...view} />)
+    const latest = draw(axis)
+    expect(latest).toMatch(/data-slot="horizon-value"[^>]*>2</)
+    expect(latest).toContain('开盘')
+    expect(latest).toContain('data-slot="horizon-break"')
+    expect(draw((i) => `t${i}`)).toMatch(/data-slot="horizon-value"[^>]*>—</)
+    const at = draw({ ...axis, index: 0, readout: 'hidden' })
+    expect(at).toMatch(/data-slot="horizon-value"[^>]*>1</)
+    expect(at).toMatch(/class="[^"]*sr-only[^"]*"[^>]*>t0</)
+  })
+
+  it('点选：给了 onSelect 行名是按钮并报出选中；没给是普通的字。图例写两端满刻度，换带数只多色块（#552）', () => {
+    const view = { actionLabels: ACTIONS, tableLabel: '表', tableXHead: '点' }
+    const row = { key: 'a', label: 'A', values: [1, 2] }
+    const plain = renderToStaticMarkup(<HorizonChart rows={[row]} label="示例" formatValue={String} {...view} />)
+    expect(plain).not.toContain('aria-pressed="true"')
+    const pick = renderToStaticMarkup(
+      <HorizonChart
+        rows={[{ ...row, selected: true, onSelect: () => undefined }]}
+        label="示例"
+        formatValue={String}
+        {...view}
+      />,
+    )
+    expect(pick).toMatch(/<button[^>]*class="k-hz-label k-press-flat"[^>]*aria-pressed="true"/)
+    const legend = (bands: number) =>
+      renderToStaticMarkup(
+        <HorizonLegend max={5} bands={bands} formatValue={String} labels={{ negative: '出', positive: '进' }} />,
+      )
+    expect(legend(3)).toContain('-5')
+    expect(legend(3).match(/<i (?![^>]*data-off)/g)).toHaveLength(6)
+    expect(legend(4).match(/<i (?![^>]*data-off)/g)).toHaveLength(8)
   })
 })

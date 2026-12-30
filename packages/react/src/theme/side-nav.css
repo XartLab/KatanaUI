@@ -108,7 +108,7 @@
   align-items: center;
   padding: 6px 8px 6px 20px;
   border-radius: var(--radius-overlay);
-  color: color-mix(in srgb, var(--k-content-primary-foreground) 50%, transparent);
+  color: color-mix(in srgb, var(--k-content-primary-foreground) 55%, transparent);
   font: calc(400 + var(--k-weight-adjust, 0)) round(nearest, calc(14px * var(--k-text-scale, 1)), 1px) /
     round(nearest, calc(20px * var(--k-text-scale, 1)), 1px) var(--font-sans);
   overflow: hidden;

@@ -26,6 +26,7 @@ DataGrid 加上分组（#260），不另造表：按 groupBy 把行分进组，�
 | `sortRemovable` | `boolean` | — | When false the third click goes back to ascending (a table with a default sort cannot be unsorted). |
 | `onLayoutChange` | `(next: GridColumnLayout[]) => void` | — | Layout changed (column menu pin / hide / move, header drag reorder): gets the whole new layout; the caller stores it. |
 | `onResetColumns` | `() => void` | — | Reset columns (menu item and shortcut): the caller puts order, visibility, width and sort back to defaults. |
+| `revealRow` | `string \| null` | — | Bring the linked row into view without changing the keyboard cursor, selection or focus. |
 | `extrasFirst` | `boolean` | — | Put the items from menu before the standard ones (copy, export, reset columns) instead of after. |
 | `menuTail` | `() => readonly GridMenuEntry[]` | — | Items placed after the standard ones when extrasFirst is set. |
 | `panelMenu` | `() => readonly GridMenuEntry[]` | — | Items added to the menu when the click lands on empty space. |
@@ -63,7 +64,7 @@ DataGrid 加上分组（#260），不另造表：按 groupBy 把行分进组，�
 | `groupAggregates` | `GridSummary<Row>['columns']` | — | Per-group aggregates drawn in the header row under their columns (same aggregates as summary: sum, avg, min, max, median, count or a function); the first visible column keeps the heading. |
 | `summary` | `readonly GridSummary<Row>[]` | — | Foot summary rows over the data rows (headers excluded). |
 | `onOpen` | `(row: Row) => void` | — | What a plain click on a row does (never called for a group header). |
-| `isOpened` | `(row: Row) => boolean` | — | Whether a row is the one currently open. |
+| `rowState` | `{ isOpened?: (row: Row) => boolean; isVoided?: (row: Row) => boolean }` | — | Row state predicates (see DataGrid.rowState): which row is open, which rows are voided. |
 | `rowClass` | `(row: Row) => string \| undefined` | — | Extra class name for a row. |
 | `rowProps` | `DataGridProps<Row>['rowProps']` | — | Extra attributes for a row. |
 | `rowActions` | `DataGridProps<Row>['rowActions']` | — | Row quick actions (see DataGrid.rowActions). |
@@ -119,7 +120,7 @@ const LAYOUT: GridColumnLayout[] = [
 
 export function GroupedTableUsage() {
   return (
-    <div style={{ width: 460 }}>
+    <div style={{ width: 460, maxWidth: '100%' }}>
       <GroupedTable
         label="Limit-up ladder (example data)"
         columns={COLUMNS}

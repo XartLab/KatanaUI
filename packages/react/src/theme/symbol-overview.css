@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: MIT */
 /* 多品种走势卡 SymbolOverview（#147，KATANAview #1884：对 TradingView 的 Symbol Overview 小组件）。颜色只用 token：线色取 series-*（由 assignSeries 分配，写在行内），
-   网格、轴、十字线、零线、读数复用 chart-kit.css；页签选中用中性灰底，不用 TradingView 蓝。动效只用三条弹簧的 CSS 形式（--dur-* / --ease-*）。 */
+   网格、轴、十字线、零线、读数复用 chart-kit.css；页签选中用中性灰底，不用强调蓝 accent。动效只用三条弹簧的 CSS 形式（--dur-* / --ease-*）。 */
 
 .k-symov {
   display: flex;

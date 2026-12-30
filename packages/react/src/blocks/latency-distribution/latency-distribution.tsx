@@ -40,13 +40,16 @@ export function LatencyDistribution({
         const values = samples.length ? [0, 0.25, 0.5, 0.75, 1].map((q) => quantile(samples, q)) : []
         const [lo, q1, median, q3, hi] = values.map(x)
         const text = values.length ? values.map(format).join(' · ') : empty
+        const readout = values.length ? format(values[2]) : empty
+        const details = text + ' (n=' + samples.length + ')'
         return (
           <button
             className="k-press-flat"
             key={id}
             type="button"
-            title={text}
-            aria-label={name + ' · ' + text + ' (n=' + samples.length + ')'}
+            title={name + ' · ' + details}
+            aria-label={name + ' ' + readout}
+            aria-description={details}
             disabled={!onSelect}
             onClick={() => onSelect?.(id)}
           >
@@ -68,7 +71,7 @@ export function LatencyDistribution({
             ) : (
               <span />
             )}
-            <b>{values.length ? format(values[2]) : empty}</b>
+            <b>{readout}</b>
           </button>
         )
       })}

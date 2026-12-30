@@ -260,7 +260,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "The text on the button."
@@ -295,7 +295,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "When true the button cannot be pressed."
@@ -343,7 +343,7 @@
               "properties": {
                 "functionCall": {
                   "$ref": "common_types.json#/$defs/FunctionCall",
-                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
                 }
               },
               "required": [
@@ -391,7 +391,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "The field label shown above the input."
@@ -406,7 +406,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "The text in the field. Bind it to the data model with {\"@path\": \"/form/x\"} so the user input is written back."
@@ -421,7 +421,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "Hint text shown while the field is empty."
@@ -446,7 +446,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "When true the field cannot be edited."
@@ -486,7 +486,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "The field label shown above the select."
@@ -525,7 +525,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "The value of the chosen option. Bind it to the data model with {\"@path\": \"/form/x\"} so the choice is written back."
@@ -540,7 +540,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "Text shown while nothing is chosen."
@@ -555,7 +555,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "When true the select cannot be changed."
@@ -596,7 +596,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "The text next to the switch."
@@ -611,7 +611,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "Whether the switch is on. Bind it to the data model with {\"@path\": \"/form/x\"} so the choice is written back."
@@ -626,7 +626,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "When true the switch cannot be toggled."
@@ -667,7 +667,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "The slider label. Also its accessible name."
@@ -697,7 +697,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "The current value. Bind it to the data model with {\"@path\": \"/form/x\"} so the user choice is written back."
@@ -712,7 +712,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "When true the slider cannot be moved."
@@ -754,7 +754,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "The field label shown above the input."
@@ -769,7 +769,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "The chosen moment as ISO 8601: 'YYYY-MM-DD', or 'YYYY-MM-DDTHH:mm' when enableTime is true. Empty string when nothing is chosen. Bind it to the data model so the user choice is written back."
@@ -872,7 +872,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "The text to show, already formatted: currency, decimals and sign are yours to write (for example \"+1,240.50 USDT\")."
@@ -887,7 +887,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "The raw profit or loss. Only its sign matters: it decides green or red and the arrow. Zero is shown neutral."
@@ -934,7 +934,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "The metric name shown above the number."
@@ -949,7 +949,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "The current value, already formatted as text. Use an empty string when there is no data."
@@ -964,7 +964,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "A small unit written after the value (for example \"bp\" or \"%\")."
@@ -1043,7 +1043,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "Where the number comes from, shown on the bottom line."
@@ -1058,7 +1058,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "When the number was last updated, as text written by you, shown on the bottom line."
@@ -1091,7 +1091,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "The change as a percentage already: 1.5 means +1.50%."
@@ -1149,7 +1149,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "Accessible name of the chart as a whole sentence, including what to say when there is no data."
@@ -1383,7 +1383,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "The current time, ISO 8601, used for countdowns and expiry. Omit to use the clock of the device."
@@ -1600,7 +1600,7 @@
               "properties": {
                 "functionCall": {
                   "$ref": "common_types.json#/$defs/FunctionCall",
-                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
                 }
               },
               "required": [
@@ -1655,7 +1655,7 @@
               "properties": {
                 "functionCall": {
                   "$ref": "common_types.json#/$defs/FunctionCall",
-                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
                 }
               },
               "required": [
@@ -1710,7 +1710,7 @@
               "properties": {
                 "functionCall": {
                   "$ref": "common_types.json#/$defs/FunctionCall",
-                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
                 }
               },
               "required": [
@@ -1765,7 +1765,7 @@
               "properties": {
                 "functionCall": {
                   "$ref": "common_types.json#/$defs/FunctionCall",
-                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
                 }
               },
               "required": [
@@ -1950,7 +1950,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "The current time, ISO 8601, used for deadlines. Omit to use the clock of the device."
@@ -2197,7 +2197,7 @@
               "properties": {
                 "functionCall": {
                   "$ref": "common_types.json#/$defs/FunctionCall",
-                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
                 }
               },
               "required": [
@@ -2255,7 +2255,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "The status text, for example \"Reading the filing\"."
@@ -2270,7 +2270,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "A second, quieter line of detail."
@@ -2285,7 +2285,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "Seconds since the step began; shown only while the status is in progress."
@@ -2366,7 +2366,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "The status text on the pill, for example \"Searched 6 sources\"."
@@ -2435,7 +2435,7 @@
               "properties": {
                 "functionCall": {
                   "$ref": "common_types.json#/$defs/FunctionCall",
-                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
                 }
               },
               "required": [
@@ -2476,7 +2476,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "Accessible name of the table, read by screen readers."
@@ -2787,7 +2787,7 @@
                     "properties": {
                       "functionCall": {
                         "$ref": "common_types.json#/$defs/FunctionCall",
-                        "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                        "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
                       }
                     },
                     "required": [
@@ -2853,7 +2853,7 @@
               "properties": {
                 "functionCall": {
                   "$ref": "common_types.json#/$defs/FunctionCall",
-                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
                 }
               },
               "required": [
@@ -3028,7 +3028,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "The current time, ISO 8601, used for relative times. Omit to use the clock of the device."
@@ -3189,7 +3189,7 @@
               "properties": {
                 "functionCall": {
                   "$ref": "common_types.json#/$defs/FunctionCall",
-                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
                 }
               },
               "required": [
@@ -3231,7 +3231,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "The headline."
@@ -3246,7 +3246,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "The name of the source."
@@ -3261,7 +3261,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "A written meta line, for example \"7 min ago · Reuters · 2 min read\"."
@@ -3386,7 +3386,7 @@
               "properties": {
                 "functionCall": {
                   "$ref": "common_types.json#/$defs/FunctionCall",
-                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
                 }
               },
               "required": [
@@ -3441,7 +3441,7 @@
               "properties": {
                 "functionCall": {
                   "$ref": "common_types.json#/$defs/FunctionCall",
-                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
                 }
               },
               "required": [
@@ -3496,7 +3496,7 @@
               "properties": {
                 "functionCall": {
                   "$ref": "common_types.json#/$defs/FunctionCall",
-                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
                 }
               },
               "required": [
@@ -3551,7 +3551,7 @@
               "properties": {
                 "functionCall": {
                   "$ref": "common_types.json#/$defs/FunctionCall",
-                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
                 }
               },
               "required": [
@@ -3682,7 +3682,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "The current time, ISO 8601. Draws a line at it. Omit for no line."
@@ -3697,7 +3697,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "A line at the top left naming what the timeline covers, for example an instrument and an account."
@@ -3712,7 +3712,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "Accessible name of the whole timeline."
@@ -3859,7 +3859,7 @@
               "properties": {
                 "functionCall": {
                   "$ref": "common_types.json#/$defs/FunctionCall",
-                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
                 }
               },
               "required": [
@@ -3914,7 +3914,7 @@
               "properties": {
                 "functionCall": {
                   "$ref": "common_types.json#/$defs/FunctionCall",
-                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
                 }
               },
               "required": [
@@ -4158,7 +4158,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "Accessible name of the bar."
@@ -4220,7 +4220,7 @@
               "properties": {
                 "functionCall": {
                   "$ref": "common_types.json#/$defs/FunctionCall",
-                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
                 }
               },
               "required": [
@@ -4584,7 +4584,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "The current time, ISO 8601, used for relative times. Omit to use the clock of the device."
@@ -4877,7 +4877,7 @@
               "properties": {
                 "functionCall": {
                   "$ref": "common_types.json#/$defs/FunctionCall",
-                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
                 }
               },
               "required": [
@@ -4932,7 +4932,7 @@
               "properties": {
                 "functionCall": {
                   "$ref": "common_types.json#/$defs/FunctionCall",
-                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
                 }
               },
               "required": [
@@ -4987,7 +4987,7 @@
               "properties": {
                 "functionCall": {
                   "$ref": "common_types.json#/$defs/FunctionCall",
-                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
                 }
               },
               "required": [
@@ -5031,7 +5031,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "The title, for example \"No positions\"."
@@ -5046,7 +5046,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "A small dot-matrix tag above the title, for example NO DATA."
@@ -5061,7 +5061,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "A line or two under the title saying why it is empty and what to do."
@@ -5159,7 +5159,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "Accessible name of the list."
@@ -5226,7 +5226,7 @@
               "properties": {
                 "functionCall": {
                   "$ref": "common_types.json#/$defs/FunctionCall",
-                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
                 }
               },
               "required": [
@@ -5373,7 +5373,7 @@
               "properties": {
                 "functionCall": {
                   "$ref": "common_types.json#/$defs/FunctionCall",
-                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
                 }
               },
               "required": [
@@ -5428,7 +5428,7 @@
               "properties": {
                 "functionCall": {
                   "$ref": "common_types.json#/$defs/FunctionCall",
-                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
                 }
               },
               "required": [
@@ -5472,7 +5472,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "Accessible name of the whole block."
@@ -5487,7 +5487,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "What is being checked, for example \"Order · Account A · Buy 300750 x 2,000\"."
@@ -5559,7 +5559,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "The conclusion in words, for example \"Ready to submit\"."
@@ -5574,7 +5574,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "The count line beside the conclusion, for example \"2 passed · 1 near limit\"."
@@ -5589,7 +5589,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "Parameter hash of the check. Omit while it is not ready."
@@ -5681,7 +5681,7 @@
               "properties": {
                 "functionCall": {
                   "$ref": "common_types.json#/$defs/FunctionCall",
-                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
                 }
               },
               "required": [
@@ -5973,7 +5973,7 @@
                     "properties": {
                       "functionCall": {
                         "$ref": "common_types.json#/$defs/FunctionCall",
-                        "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                        "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
                       }
                     },
                     "required": [
@@ -6039,7 +6039,7 @@
               "properties": {
                 "functionCall": {
                   "$ref": "common_types.json#/$defs/FunctionCall",
-                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
                 }
               },
               "required": [
@@ -6268,7 +6268,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "A disclaimer line under the table."
@@ -6400,7 +6400,7 @@
               "properties": {
                 "functionCall": {
                   "$ref": "common_types.json#/$defs/FunctionCall",
-                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
                 }
               },
               "required": [
@@ -6577,7 +6577,7 @@
               "properties": {
                 "functionCall": {
                   "$ref": "common_types.json#/$defs/FunctionCall",
-                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
                 }
               },
               "required": [
@@ -6632,7 +6632,7 @@
               "properties": {
                 "functionCall": {
                   "$ref": "common_types.json#/$defs/FunctionCall",
-                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
                 }
               },
               "required": [
@@ -6841,7 +6841,7 @@
               "properties": {
                 "functionCall": {
                   "$ref": "common_types.json#/$defs/FunctionCall",
-                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
                 }
               },
               "required": [
@@ -6896,7 +6896,7 @@
               "properties": {
                 "functionCall": {
                   "$ref": "common_types.json#/$defs/FunctionCall",
-                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
                 }
               },
               "required": [
@@ -6946,7 +6946,7 @@
                   },
                   {
                     "$ref": "common_types.json#/$defs/FunctionCall",
-                    "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                    "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
                   }
                 ],
                 "description": "The text of the header row."
@@ -7002,7 +7002,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "The panel title, shown in the title bar."
@@ -7017,7 +7017,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "What the panel is about right now, for example an instrument or a filter, in small monospace text after the title."
@@ -7248,7 +7248,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "Accessible name of the dividing line, read by screen readers."
@@ -7299,7 +7299,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "A short heading. The tone must also be readable from the words, not only from the color."
@@ -7314,7 +7314,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "The detail text."
@@ -7649,7 +7649,7 @@
               "properties": {
                 "functionCall": {
                   "$ref": "common_types.json#/$defs/FunctionCall",
-                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
                 }
               },
               "required": [
@@ -7704,7 +7704,7 @@
               "properties": {
                 "functionCall": {
                   "$ref": "common_types.json#/$defs/FunctionCall",
-                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
                 }
               },
               "required": [
@@ -7759,7 +7759,7 @@
               "properties": {
                 "functionCall": {
                   "$ref": "common_types.json#/$defs/FunctionCall",
-                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
                 }
               },
               "required": [
@@ -7814,7 +7814,7 @@
               "properties": {
                 "functionCall": {
                   "$ref": "common_types.json#/$defs/FunctionCall",
-                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
                 }
               },
               "required": [
@@ -8377,7 +8377,7 @@
               "properties": {
                 "functionCall": {
                   "$ref": "common_types.json#/$defs/FunctionCall",
-                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
                 }
               },
               "required": [
@@ -8432,7 +8432,7 @@
               "properties": {
                 "functionCall": {
                   "$ref": "common_types.json#/$defs/FunctionCall",
-                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
                 }
               },
               "required": [
@@ -8607,7 +8607,7 @@
               "properties": {
                 "functionCall": {
                   "$ref": "common_types.json#/$defs/FunctionCall",
-                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
                 }
               },
               "required": [
@@ -8709,7 +8709,7 @@
               "properties": {
                 "functionCall": {
                   "$ref": "common_types.json#/$defs/FunctionCall",
-                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
                 }
               },
               "required": [
@@ -8764,7 +8764,7 @@
               "properties": {
                 "functionCall": {
                   "$ref": "common_types.json#/$defs/FunctionCall",
-                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
                 }
               },
               "required": [
@@ -8996,7 +8996,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "Key of the row to highlight, for example the instrument the user is looking at."
@@ -9141,7 +9141,7 @@
               "properties": {
                 "functionCall": {
                   "$ref": "common_types.json#/$defs/FunctionCall",
-                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
                 }
               },
               "required": [
@@ -9196,7 +9196,7 @@
               "properties": {
                 "functionCall": {
                   "$ref": "common_types.json#/$defs/FunctionCall",
-                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
                 }
               },
               "required": [
@@ -9251,7 +9251,7 @@
               "properties": {
                 "functionCall": {
                   "$ref": "common_types.json#/$defs/FunctionCall",
-                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
                 }
               },
               "required": [
@@ -9396,7 +9396,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "Today, YYYY-MM-DD: outlined; later days are not colored."
@@ -9626,7 +9626,7 @@
               "properties": {
                 "functionCall": {
                   "$ref": "common_types.json#/$defs/FunctionCall",
-                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
                 }
               },
               "required": [
@@ -9681,7 +9681,7 @@
               "properties": {
                 "functionCall": {
                   "$ref": "common_types.json#/$defs/FunctionCall",
-                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
                 }
               },
               "required": [
@@ -9736,7 +9736,7 @@
               "properties": {
                 "functionCall": {
                   "$ref": "common_types.json#/$defs/FunctionCall",
-                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
                 }
               },
               "required": [
@@ -9972,7 +9972,7 @@
               "properties": {
                 "functionCall": {
                   "$ref": "common_types.json#/$defs/FunctionCall",
-                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
                 }
               },
               "required": [
@@ -10027,7 +10027,7 @@
               "properties": {
                 "functionCall": {
                   "$ref": "common_types.json#/$defs/FunctionCall",
-                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
                 }
               },
               "required": [
@@ -10203,7 +10203,7 @@
               "properties": {
                 "functionCall": {
                   "$ref": "common_types.json#/$defs/FunctionCall",
-                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
                 }
               },
               "required": [
@@ -10268,7 +10268,7 @@
               "properties": {
                 "functionCall": {
                   "$ref": "common_types.json#/$defs/FunctionCall",
-                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
                 }
               },
               "required": [
@@ -10374,7 +10374,7 @@
               "properties": {
                 "functionCall": {
                   "$ref": "common_types.json#/$defs/FunctionCall",
-                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
                 }
               },
               "required": [
@@ -10429,7 +10429,7 @@
               "properties": {
                 "functionCall": {
                   "$ref": "common_types.json#/$defs/FunctionCall",
-                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
                 }
               },
               "required": [
@@ -10588,7 +10588,7 @@
               "properties": {
                 "functionCall": {
                   "$ref": "common_types.json#/$defs/FunctionCall",
-                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
                 }
               },
               "required": [
@@ -10643,7 +10643,7 @@
               "properties": {
                 "functionCall": {
                   "$ref": "common_types.json#/$defs/FunctionCall",
-                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
                 }
               },
               "required": [
@@ -10917,7 +10917,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "Code of the instrument to mark as chosen."
@@ -11168,7 +11168,7 @@
               "properties": {
                 "functionCall": {
                   "$ref": "common_types.json#/$defs/FunctionCall",
-                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
                 }
               },
               "required": [
@@ -11223,7 +11223,7 @@
               "properties": {
                 "functionCall": {
                   "$ref": "common_types.json#/$defs/FunctionCall",
-                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
                 }
               },
               "required": [
@@ -11581,7 +11581,7 @@
               "properties": {
                 "functionCall": {
                   "$ref": "common_types.json#/$defs/FunctionCall",
-                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
                 }
               },
               "required": [
@@ -11636,7 +11636,7 @@
               "properties": {
                 "functionCall": {
                   "$ref": "common_types.json#/$defs/FunctionCall",
-                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
                 }
               },
               "required": [
@@ -11897,7 +11897,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "Id of the chosen point. Bind it to write the choice back."
@@ -11996,7 +11996,7 @@
               "properties": {
                 "functionCall": {
                   "$ref": "common_types.json#/$defs/FunctionCall",
-                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
                 }
               },
               "required": [
@@ -12051,7 +12051,7 @@
               "properties": {
                 "functionCall": {
                   "$ref": "common_types.json#/$defs/FunctionCall",
-                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
                 }
               },
               "required": [
@@ -12106,7 +12106,7 @@
               "properties": {
                 "functionCall": {
                   "$ref": "common_types.json#/$defs/FunctionCall",
-                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
                 }
               },
               "required": [
@@ -12394,7 +12394,7 @@
               "properties": {
                 "functionCall": {
                   "$ref": "common_types.json#/$defs/FunctionCall",
-                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
                 }
               },
               "required": [
@@ -12449,7 +12449,7 @@
               "properties": {
                 "functionCall": {
                   "$ref": "common_types.json#/$defs/FunctionCall",
-                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
                 }
               },
               "required": [
@@ -12504,7 +12504,7 @@
               "properties": {
                 "functionCall": {
                   "$ref": "common_types.json#/$defs/FunctionCall",
-                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
                 }
               },
               "required": [
@@ -12747,7 +12747,7 @@
               "properties": {
                 "functionCall": {
                   "$ref": "common_types.json#/$defs/FunctionCall",
-                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
                 }
               },
               "required": [
@@ -12802,7 +12802,7 @@
               "properties": {
                 "functionCall": {
                   "$ref": "common_types.json#/$defs/FunctionCall",
-                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
                 }
               },
               "required": [
@@ -13108,7 +13108,7 @@
               "properties": {
                 "functionCall": {
                   "$ref": "common_types.json#/$defs/FunctionCall",
-                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
                 }
               },
               "required": [
@@ -13163,7 +13163,7 @@
               "properties": {
                 "functionCall": {
                   "$ref": "common_types.json#/$defs/FunctionCall",
-                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
                 }
               },
               "required": [
@@ -13471,7 +13471,7 @@
               "properties": {
                 "functionCall": {
                   "$ref": "common_types.json#/$defs/FunctionCall",
-                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
                 }
               },
               "required": [
@@ -13526,7 +13526,7 @@
               "properties": {
                 "functionCall": {
                   "$ref": "common_types.json#/$defs/FunctionCall",
-                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
                 }
               },
               "required": [
@@ -13908,7 +13908,7 @@
               "properties": {
                 "functionCall": {
                   "$ref": "common_types.json#/$defs/FunctionCall",
-                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
                 }
               },
               "required": [
@@ -13963,7 +13963,7 @@
               "properties": {
                 "functionCall": {
                   "$ref": "common_types.json#/$defs/FunctionCall",
-                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
                 }
               },
               "required": [
@@ -14188,7 +14188,7 @@
               "properties": {
                 "functionCall": {
                   "$ref": "common_types.json#/$defs/FunctionCall",
-                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
                 }
               },
               "required": [
@@ -14243,7 +14243,7 @@
               "properties": {
                 "functionCall": {
                   "$ref": "common_types.json#/$defs/FunctionCall",
-                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
                 }
               },
               "required": [
@@ -14298,7 +14298,7 @@
               "properties": {
                 "functionCall": {
                   "$ref": "common_types.json#/$defs/FunctionCall",
-                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
                 }
               },
               "required": [
@@ -14746,7 +14746,7 @@
               "properties": {
                 "functionCall": {
                   "$ref": "common_types.json#/$defs/FunctionCall",
-                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
                 }
               },
               "required": [
@@ -14801,7 +14801,7 @@
               "properties": {
                 "functionCall": {
                   "$ref": "common_types.json#/$defs/FunctionCall",
-                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
                 }
               },
               "required": [
@@ -14842,7 +14842,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "The text next to the checkbox."
@@ -14857,7 +14857,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "Whether the box is checked. Bind it to the data model with {\"@path\": \"/form/x\"} so the choice is written back."
@@ -14872,7 +14872,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "When true the checkbox cannot be toggled."
@@ -14913,7 +14913,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "Accessible name of the whole group. Not shown on screen."
@@ -14952,7 +14952,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "The value of the chosen segment; an empty string means none is chosen. Bind it to the data model with {\"@path\": \"/form/x\"} so the choice is written back."
@@ -14995,7 +14995,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "The field label shown above the select. Also its accessible name."
@@ -15037,7 +15037,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "The values of the chosen options. Bind it to the data model with {\"@path\": \"/form/x\"} so the choice is written back as an array."
@@ -15052,7 +15052,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "Text on the trigger while nothing is chosen."
@@ -15092,7 +15092,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "Accessible name of the whole group. Not shown on screen."
@@ -15143,7 +15143,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "The values of the chips that are on. Bind it to the data model with {\"@path\": \"/filters\"} so the choice is written back as an array."
@@ -15197,7 +15197,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "The field label shown above the box. Also its accessible name."
@@ -15212,7 +15212,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "The current number. Bind it to the data model with {\"@path\": \"/form/x\"} so the user input is written back."
@@ -15241,7 +15241,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "A unit suffix inside the box, read together with the value."
@@ -15260,7 +15260,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "Text shown in place of the sentinel value autoValue."
@@ -15284,7 +15284,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "When true the box cannot be changed."
@@ -15325,7 +15325,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "The field label shown above the box. Also its accessible name."
@@ -15340,7 +15340,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "The decimal as a string, for example \"101.25\". It never goes through a floating-point number. Bind it to the data model with {\"@path\": \"/order/price\"} so the input is written back."
@@ -15365,7 +15365,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "A unit suffix inside the box, not clickable."
@@ -15380,7 +15380,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "Hint text shown while the box is empty."
@@ -15422,7 +15422,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "When true the box cannot be changed."
@@ -15437,7 +15437,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "When true the text can be selected and copied but not changed."
@@ -15668,7 +15668,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "The field label shown above the picker."
@@ -15683,7 +15683,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "First day of the range as 'YYYY-MM-DD', inclusive; empty string when nothing is chosen. Bind it, for example {\"@path\": \"/range/start\"}, so the choice is written back."
@@ -15698,7 +15698,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "Last day of the range as 'YYYY-MM-DD', inclusive; empty string when nothing is chosen. Bind it, for example {\"@path\": \"/range/end\"}, so the choice is written back."
@@ -15713,7 +15713,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "Today as 'YYYY-MM-DD' in the time zone you want shown. The presets (today, this week, this month, year to date) count up to it; the component never reads the clock. May be bound to the data model."
@@ -15854,7 +15854,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "The field label shown above the picker."
@@ -15869,7 +15869,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "Whole hours. Bind it, for example {\"@path\": \"/ttl/hours\"}, so the input is written back."
@@ -15884,7 +15884,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "Whole minutes. Bind it, for example {\"@path\": \"/ttl/minutes\"}, so the input is written back."
@@ -15950,7 +15950,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "When true the picker cannot be edited."
@@ -15985,7 +15985,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "The field label shown above the trigger. Also the accessible name of the search box."
@@ -16031,7 +16031,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "The value of the chosen option. Bind it to the data model with {\"@path\": \"/form/x\"} so the choice is written back."
@@ -16046,7 +16046,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "Text on the trigger while nothing is chosen."
@@ -16061,7 +16061,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "Hint text in the search box."
@@ -16076,7 +16076,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "Text shown when the search matches no option."
@@ -16091,7 +16091,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "When true the combobox cannot be opened."
@@ -16136,7 +16136,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "The field label shown above the input."
@@ -16180,7 +16180,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "Hint text shown while the box is empty."
@@ -16195,7 +16195,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "When true the box cannot be edited."
@@ -16237,7 +16237,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "A short notification heading. Write what happened in the words, not only in a color."
@@ -16252,7 +16252,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "The detail text."
@@ -16277,7 +16277,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "Accessible name of the close button. Used only when the host has no toast of its own and the notice is drawn in place."
@@ -16325,7 +16325,7 @@
               "properties": {
                 "functionCall": {
                   "$ref": "common_types.json#/$defs/FunctionCall",
-                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
                 }
               },
               "required": [
@@ -16365,7 +16365,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "The source text. It is only displayed, with syntax coloring: it is never executed and never interpreted as HTML."
@@ -16385,7 +16385,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "A file name shown in the header."
@@ -16470,7 +16470,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "The value to inspect: any JSON, written inline or bound with {\"@path\": \"/raw\"} to the data model. It is only displayed."
@@ -16485,7 +16485,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "Accessible name of the whole tree."
@@ -16561,7 +16561,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "The instrument code, for example \"BTCUSDT\" or \"600519\". The letters on the mark come from it."
@@ -16576,7 +16576,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "The instrument name. It is the accessible name, and gives the letter when the code has no Latin letters."
@@ -16626,7 +16626,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "Accessible name of the search box and the list."
@@ -16690,7 +16690,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "Hint text in the search box."
@@ -16705,7 +16705,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "Text shown when the search matches no command."
@@ -16753,7 +16753,7 @@
               "properties": {
                 "functionCall": {
                   "$ref": "common_types.json#/$defs/FunctionCall",
-                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
                 }
               },
               "required": [
@@ -16869,7 +16869,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "Accessible name that says what the light stands for and its state, as a whole phrase (for example \"Market feed: connected\")."
@@ -16924,7 +16924,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "The small dot-matrix label above the number."
@@ -16939,7 +16939,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "The reading, already formatted as text. Use an empty string when there is no data and a dash is shown."
@@ -16975,7 +16975,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "A small line under the number (unit, basis). Do not put a second value here."
@@ -17016,7 +17016,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "The whole string to show, already formatted, including thousands separators and the decimal point."
@@ -17031,7 +17031,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "The same number as a raw value. Only used to decide whether the digits roll up or down when it changes."
@@ -17088,7 +17088,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "Accessible name stating the status. Send an empty string when text next to the icon already says it; the icon is then decorative."
@@ -17121,7 +17121,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "Accessible name of the bar as a phrase (for example \"Backtest progress\")."
@@ -17136,7 +17136,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "Progress from 0 to max. Omit it for the indeterminate state, a bar that slides back and forth."
@@ -17191,7 +17191,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "The name shown above the bar. Also its accessible name."
@@ -17206,7 +17206,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "The current value, from 0 to max. Out of range sticks to the edge."
@@ -17227,7 +17227,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "The reading shown beside the bar, already formatted by you. Omit it to show the rounded percentage of full scale."
@@ -17269,7 +17269,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "A marker line in the same unit as value (a limit or an evaluation point). Used by bar and sync."
@@ -17284,7 +17284,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "What the marker line is, for screen readers (for example \"limit\"). Required when mark is given."
@@ -17335,7 +17335,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "The name of the rating shown after the icon (for example \"Strong buy\")."
@@ -17368,7 +17368,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "The text on the badge (for example \"Estimated\")."
@@ -17383,7 +17383,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "A hover hint that summarizes the rule behind the estimate."
@@ -17415,7 +17415,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "Symbol name or code. Only price and change are shown when omitted."
@@ -17430,7 +17430,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "The latest price."
@@ -17445,7 +17445,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "The change as a percentage already: 1.5 means +1.50%. Its sign sets the color and a triangle; omit to hide."
@@ -17467,7 +17467,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "The whole sentence screen readers read, including the direction. The visible text is read when omitted."
@@ -17499,7 +17499,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "Name of the symbol."
@@ -17514,7 +17514,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "Code of the symbol, shown small beside the name."
@@ -17529,7 +17529,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "The latest price."
@@ -17544,7 +17544,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "The change amount in price units; its sign sets the color and the triangle."
@@ -17559,7 +17559,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "The change as a percentage already: 1.5 means +1.50%."
@@ -17650,7 +17650,7 @@
               "properties": {
                 "functionCall": {
                   "$ref": "common_types.json#/$defs/FunctionCall",
-                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
                 }
               },
               "required": [
@@ -17690,7 +17690,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "The name of the measure."
@@ -17705,7 +17705,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "The number, already formatted. When the number could not be fetched write the reason here and set unavailable."
@@ -17720,7 +17720,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "True when the number could not be fetched: the text is drawn in a muted color."
@@ -17735,7 +17735,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "Where the number sits between the minimum and the maximum, from 0 to 1 (out of range sticks to the ends). Omit to draw no fill."
@@ -17750,7 +17750,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "A short level word shown after the number (for example \"Elevated\")."
@@ -17765,7 +17765,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "A line of explanation under the bar: how the number is derived."
@@ -17798,7 +17798,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "From -1 (strong sell) to +1 (strong buy), split into five equal zones. Out of range sticks to the ends."
@@ -17823,7 +17823,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "Accessible name of the gauge (for example \"Technical rating\")."
@@ -17838,7 +17838,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "Optional text under the level word, for example the counts of sell, neutral and buy signals."
@@ -17872,7 +17872,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "The lowest value. No marker is drawn when high is not greater than low."
@@ -17887,7 +17887,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "The highest value."
@@ -17902,7 +17902,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "The current value. It sticks to the edge when outside the range."
@@ -17917,7 +17917,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "Accessible name of the bar (for example \"Day range\")."
@@ -17932,7 +17932,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "A visible title above the track. Omit for none."
@@ -17947,7 +17947,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "Small caption above the low end (for example \"Low\")."
@@ -17962,7 +17962,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "Small caption above the high end (for example \"High\")."
@@ -18011,7 +18011,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "The small dot-matrix label of the metric."
@@ -18026,7 +18026,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "The current value, already formatted. Use an empty string when there is no data."
@@ -18041,7 +18041,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "A small unit written after the value."
@@ -18092,7 +18092,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "A threshold in the same unit as the series, drawn as an amber dashed line."
@@ -18123,7 +18123,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "The change as a percentage already: 1.5 means +1.50%."
@@ -18138,7 +18138,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "A small line next to the change (for example \"today\", \"near the limit\")."
@@ -18186,7 +18186,7 @@
               "properties": {
                 "functionCall": {
                   "$ref": "common_types.json#/$defs/FunctionCall",
-                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
                 }
               },
               "required": [
@@ -18228,7 +18228,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "The heading of the block. Also its accessible name."
@@ -18325,7 +18325,7 @@
               "properties": {
                 "functionCall": {
                   "$ref": "common_types.json#/$defs/FunctionCall",
-                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
                 }
               },
               "required": [
@@ -18380,7 +18380,7 @@
               "properties": {
                 "functionCall": {
                   "$ref": "common_types.json#/$defs/FunctionCall",
-                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
                 }
               },
               "required": [
@@ -18458,7 +18458,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "Accessible name of the strip (for example \"Performance by period\")."
@@ -18473,7 +18473,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "The id of the selected period. Bind it to the data model with {\"@path\": \"/range\"} so the choice is written back."
@@ -18528,7 +18528,7 @@
               "properties": {
                 "functionCall": {
                   "$ref": "common_types.json#/$defs/FunctionCall",
-                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
                 }
               },
               "required": [
@@ -18692,7 +18692,7 @@
               "properties": {
                 "functionCall": {
                   "$ref": "common_types.json#/$defs/FunctionCall",
-                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
                 }
               },
               "required": [
@@ -18747,7 +18747,7 @@
               "properties": {
                 "functionCall": {
                   "$ref": "common_types.json#/$defs/FunctionCall",
-                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
                 }
               },
               "required": [
@@ -18802,7 +18802,7 @@
               "properties": {
                 "functionCall": {
                   "$ref": "common_types.json#/$defs/FunctionCall",
-                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
                 }
               },
               "required": [
@@ -19574,7 +19574,7 @@
               "properties": {
                 "functionCall": {
                   "$ref": "common_types.json#/$defs/FunctionCall",
-                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
                 }
               },
               "required": [
@@ -19629,7 +19629,7 @@
               "properties": {
                 "functionCall": {
                   "$ref": "common_types.json#/$defs/FunctionCall",
-                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
                 }
               },
               "required": [
@@ -20224,7 +20224,7 @@
               "properties": {
                 "functionCall": {
                   "$ref": "common_types.json#/$defs/FunctionCall",
-                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
                 }
               },
               "required": [
@@ -20507,7 +20507,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "Accessible name of the whole row."
@@ -20641,7 +20641,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "Accessible name of the band as a whole sentence."
@@ -20656,7 +20656,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "A heading beside the legend (for example \"HMM, 4 states\")."
@@ -20671,7 +20671,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "The id of the state the market is in now. It is marked in the legend."
@@ -20704,7 +20704,7 @@
             },
             {
               "$ref": "common_types.json#/$defs/FunctionCall",
-              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+              "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
             }
           ],
           "description": "The id of the highlighted state; the others fade. Bind it with {\"@path\": \"/regime/active\"} so a press on the legend is written back. Empty means none."
@@ -20752,7 +20752,7 @@
               "properties": {
                 "functionCall": {
                   "$ref": "common_types.json#/$defs/FunctionCall",
-                  "description": "Invokes a named function, combining common function properties with the catalog function definition."
+                  "description": "Invokes a named function, either a reserved system function (such as @index) or a catalog/agent function validated against its resolved catalog."
                 }
               },
               "required": [
@@ -20839,7 +20839,7 @@
     },
     "length": {
       "type": "object",
-      "description": "Checks string length constraints.",
+      "description": "Checks string or array length constraints.",
       "returnType": "validationResult",
       "properties": {
         "@call": {
@@ -20849,7 +20849,21 @@
           "type": "object",
           "properties": {
             "value": {
-              "$ref": "common_types.json#/$defs/DynamicString"
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "array"
+                },
+                {
+                  "$ref": "common_types.json#/$defs/DataBinding"
+                },
+                {
+                  "$ref": "common_types.json#/$defs/FunctionCall"
+                }
+              ],
+              "description": "The string or array whose length to check."
             },
             "min": {
               "type": "integer",
@@ -21092,7 +21106,7 @@
     },
     "pluralize": {
       "type": "object",
-      "description": "Returns a localized string based on the Common Locale Data Repository (CLDR) plural category of the count (zero, one, two, few, many, other). Requires an 'other' fallback. For English, just use 'one' and 'other'.",
+      "description": "Returns a localized string based on the count. Explicit 'zero' (when value is 0), 'one' (when value is 1), and 'two' (when value is 2) arguments take precedence when provided; otherwise resolves the Common Locale Data Repository (CLDR) plural category (zero, one, two, few, many, other). Requires an 'other' fallback. For English, just use 'one' and 'other'.",
       "returnType": "string",
       "properties": {
         "@call": {

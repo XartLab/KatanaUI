@@ -1,9 +1,10 @@
 // 自动生成（scripts/api-report.mjs）：公开接口快照，不手改。接口变了跑 pnpm api 更新，并在 CHANGELOG 写给用户看的说明。
 import { ChartStatusProps, SeverityExt } from "./series-geometry.js";
-import { Tone } from "./index2.js";
+import "./index2.js";
+import { Tone } from "./tone.js";
 import { FormatPrice, QuoteRow, QuoteTone } from "./watchlist.js";
 import { SparkTileState } from "./spark-tile.js";
-import { AriaAttributes, ComponentProps, ReactNode } from "react";
+import { AriaAttributes, CSSProperties, ComponentProps, ReactNode } from "react";
 /** 涨跌幅：value 已经是百分数（1.5 就是 1.5%），写成「+1.50%」，涨跌色跟 data-updown。位数由调用方传。 */
 export declare function ChangeText({ value, digits, arrow, flash, ...rest }: {
   /** A percentage already (1.5 means 1.5%). */
@@ -131,8 +132,8 @@ export type MetricRange = {
   /** Values of this range, oldest to newest; null is a gap; fewer than two values draws a dash. */
   values: readonly (number | null)[];
 };
-/** 走势线着色：direction 头尾涨跌（涨绿跌红）；neutral 中性灰白线（恐惧贪婪这类没有好坏方向的）；inverse 涨是坏（如 VIX），涨取跌色、跌取涨色。 */
-export type MetricTrendTone = 'direction' | 'neutral' | 'inverse';
+/** 走势线着色：direction 头尾涨跌（涨绿跌红）；neutral 中性灰白线（恐惧贪婪这类没有好坏方向的）；inverse 涨是坏（如 VIX），涨取跌色、跌取涨色；signed 线同 direction，另当前数值按自身正负上色（卡片专用）。 */
+export type MetricTrendTone = 'direction' | 'neutral' | 'inverse' | 'signed';
 /** 走势线的三态色：按 trendTone 与这一段的头尾。纯函数。 */
 export declare function metricTrendTone(trend: MetricTrendTone, values: readonly (number | null)[]): QuoteTone;
 export type MetricStage = {
@@ -148,6 +149,10 @@ type MetricCardLabels = {
   range?: string;
   /** Accessible name of the trend line, a whole sentence. */
   spark: string;
+  /** Card: 标题悬停全名与口径，写在标题的 title 上。 */
+  labelTitle?: string;
+  /** Card: 缺值时写在破折号后（「— 原因」），同时作数值格的 title；不给仍只画破折号。 */
+  missingReason?: string;
 };
 export type MetricCardProps = AriaAttributes & Partial<Record<`data-${string}`, string>> & {
   /** card is the full metric card; tile is the compact KPI tile (formerly SparkTile). */
@@ -314,6 +319,14 @@ export type KeyStatItem = {
   unit?: string;
   /** 数值下面的徽标（如 MEGA CAP）。 */
   badge?: string;
+  /** 数值后的副行节点（可放已上色的盈亏文字等）；网格排法画在数值下一行，行内排法跟在数值后同一行。 */
+  sub?: ReactNode;
+  /** 给了就是可切换项：标签画成带 aria-pressed 的钮（按下描边在整项上）；不给照旧（只跟随顶层 onSelect 或纯文字）。 */
+  pressed?: boolean;
+  /** 可切换项禁用的样子：钮不可点。 */
+  disabled?: boolean;
+  /** 可切换项的点击回调；与顶层 onSelect 并存时本项优先走 onPress。 */
+  onPress?: () => void;
 };
 export type KeyStatsProps = {
   /** Section title (also the accessible name). */
@@ -328,10 +341,12 @@ export type KeyStatsProps = {
   onItem?: (item: KeyStatItem) => void;
   /** Number of grid columns, 3 by default. */
   columns?: number;
+  /** grid 是原来的标题加网格；inline 是一行紧凑排法（标签在数值左、副行在数值后），标题只给读屏（section 的 aria-label 照旧）。 */
+  layout?: 'grid' | 'inline';
   /** Extra class name on the root. */
   className?: string;
 };
-export declare function KeyStats({ title, items, onTitle, onSelect, onItem: legacyOnItem, columns, className }: KeyStatsProps): import("react").JSX.Element;
+export declare function KeyStats({ title, items, onTitle, onSelect, onItem: legacyOnItem, columns, layout, className }: KeyStatsProps): import("react").JSX.Element;
 export type SymbolInfoRange = {
   /** Stable id of the range (day, 52w). */
   id: string;
@@ -541,4 +556,37 @@ export type CompanyProfileProps = {
   className?: string;
 };
 export declare function CompanyProfile({ name, facts, description, collapsedLines, defaultExpanded, source, labels, className }: CompanyProfileProps): import("react").JSX.Element;
+export type UpFlatDownCounts = {
+  up: number;
+  flat: number;
+  down: number;
+};
+/** Words for the accessible name (defaults are English). Shares are whole percents that add up to 100 (0 each when the total is 0). */
+export type UpFlatDownBarLabels = {
+  summary: (counts: UpFlatDownCounts, shares: UpFlatDownCounts) => string;
+  /** Puts `label` in front of the summary. */
+  named: (label: string, summary: string) => string;
+};
+export declare const defaultUpFlatDownBarLabels: UpFlatDownBarLabels;
+export type UpFlatDownBarProps = {
+  /** Number of rising members. */
+  up: number;
+  /** Number of unchanged members. */
+  flat: number;
+  /** Number of falling members. */
+  down: number;
+  /** Prefix of the accessible name (e.g. the board's name); the counts and shares follow. */
+  label?: string;
+  /** Words for the accessible name. */
+  labels?: Partial<UpFlatDownBarLabels>;
+  /** `data` (default) is read by screen readers as an image named by `label` and the counts; `decorative` hides it from screen readers when the numbers are already written next to the bar. */
+  variant?: 'data' | 'decorative';
+  /** Extra class on the root element. */
+  className?: string;
+  /** Inline style on the root element. */
+  style?: CSSProperties;
+};
+/** Whole-percent shares that add up to exactly 100 (largest remainder); all 0 when the total is 0. */
+export declare function upFlatDownShares(counts: UpFlatDownCounts): UpFlatDownCounts;
+export declare function UpFlatDownBar({ up, flat, down, label, labels, variant, className, style }: UpFlatDownBarProps): import("react").JSX.Element;
 export {};
