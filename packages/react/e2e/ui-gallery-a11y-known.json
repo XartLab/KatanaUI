@@ -1,10 +1,5 @@
 [
   {
-    "page": "sparkline",
-    "rule": "color-contrast",
-    "reason": "ASCII / braille 迷你图里没点亮的点阵格（.is-dim）故意用 ink-4 画底纹（约 2:1），是图形不是要读的字；整张图有 role=img 与读屏名。要改成非文字的底纹另开票"
-  },
-  {
     "page": "word-build",
     "rule": "color-contrast",
     "timing": true,

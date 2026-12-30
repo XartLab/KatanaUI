@@ -147,7 +147,7 @@ const RING_CARDS = ['Aurora', 'Basalt', 'Cirrus', 'Delta', 'Ember', 'Fjord', 'Gl
 function RingCardBody({ name, i }: { name: string; i: number }) {
   return (
     <div style={{ height: '100%', padding: 12, display: 'grid', alignContent: 'space-between' }}>
-      <span className="k-text-caption" style={{ color: 'var(--k-content-tertiary-foreground)' }}>
+      <span className="k-text-caption" style={{ color: 'var(--k-content-secondary-foreground)' }}>
         {String(i + 1).padStart(2, '0')}
       </span>
       <strong className="k-text-title">{name}</strong>

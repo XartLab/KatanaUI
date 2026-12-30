@@ -59,6 +59,8 @@ const clampUnit = (value: number) => Math.min(1, Math.max(0, value))
 
 const DrawPath = ({ d, progress, range, stroke, strokeWidth }: DrawPathProps) => {
   const pathLength = useTransform(progress, range, [0, 1])
+  // 缺口默认是 1 - pathLength，下一段虚线正好从路径末端起头，圆头线帽会在终点冒出一个点（#566）。写成动值 motion 才认。
+  const pathSpacing = useMotionValue(1)
 
   return (
     <motion.path
@@ -68,7 +70,7 @@ const DrawPath = ({ d, progress, range, stroke, strokeWidth }: DrawPathProps) =>
       stroke={stroke}
       strokeLinecap="round"
       strokeWidth={strokeWidth}
-      style={{ pathLength }}
+      style={{ pathLength, pathSpacing }}
     />
   )
 }

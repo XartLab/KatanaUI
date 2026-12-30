@@ -307,7 +307,7 @@ describe('页签：底线滑过去，内容带方向进来，方向键即时', (
     expect(document.querySelectorAll('[data-slot="tabs-line"]')).toHaveLength(1)
     const from = line.getBoundingClientRect()
     expect(Math.abs(from.left - a!.getBoundingClientRect().left)).toBeLessThan(1)
-    await userEvent.click(b!)
+    await userEvent.click(page.getByRole('tab', { name: '周线' }))
     await frame()
     freeze(line, 0.4)
     const mid = line.getBoundingClientRect().left
@@ -337,7 +337,7 @@ describe('页签：底线滑过去，内容带方向进来，方向键即时', (
     const [, b] = document.querySelectorAll<HTMLElement>('[role="tab"]')
     expect(b!.dataset.slot).toBe('period-tab')
     await expect.poll(() => document.querySelectorAll('[data-slot="tabs-line"]').length).toBe(1)
-    await userEvent.click(b!)
+    await userEvent.click(page.getByRole('tab', { name: '周线' }))
     finishAll()
     await expect
       .poll(() => Math.abs(q('[data-slot="tabs-line"]').getBoundingClientRect().left - b!.getBoundingClientRect().left))
@@ -346,13 +346,13 @@ describe('页签：底线滑过去，内容带方向进来，方向键即时', (
 
   test('往右的页签走，新内容从右边滑进来；往左从左边；方向键切换不播', async () => {
     await mount(<Line />)
-    const [a, b] = document.querySelectorAll<HTMLElement>('[role="tab"]')
-    await userEvent.click(b!)
+    const [a] = document.querySelectorAll<HTMLElement>('[role="tab"]')
+    await userEvent.click(page.getByRole('tab', { name: '周线' }))
     const right = q('[data-slot="tabs-content"][data-state="active"]')
     expect(getComputedStyle(right).animationName).toBe('kc-tab-in')
     expect(getComputedStyle(right).getPropertyValue('--k-tab-x').trim()).toBe('8px')
     finishAll()
-    await userEvent.click(a!)
+    await userEvent.click(page.getByRole('tab', { name: '日线' }))
     const left = q('[data-slot="tabs-content"][data-state="active"]')
     expect(getComputedStyle(left).getPropertyValue('--k-tab-x').trim()).toBe('-8px')
     finishAll()

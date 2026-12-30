@@ -3,7 +3,7 @@
 // 通知岛：一个胶囊，内容换了它就弹着变成新内容的大小（成交回报、炸板提醒、连接状态）；旧内容模糊淡出、新内容从略小处模糊淡入。
 // 与原件的差别：原件内置的天气、来电、音乐播放器都是营销演示，这里只留「胶囊 + 内容切换」这一层，内容全由调用方给（children + view 键）；
 // 颜色换成 token（底 --bg-000、线 --line-200）；读屏名必填，内容换了作为礼貌播报（aria-live）。
-import { motion } from 'motion/react'
+import { AnimatePresence, motion } from 'motion/react'
 import type { ReactNode } from 'react'
 import { cn } from '../lib/cn.ts'
 import { snappy } from '../lib/motion.ts'
@@ -42,14 +42,17 @@ export function DynamicIsland({ view, children, label, className }: DynamicIslan
         style={{ borderRadius: ISLAND_RADIUS }}
         transition={spring}
       >
-        <motion.div
-          key={view}
-          initial={{ opacity: 0, scale: 0.9, filter: 'blur(5px)' }}
-          animate={{ opacity: 1, scale: 1, filter: 'blur(0px)', transition: { delay: CONTENT_DELAY } }}
-          transition={spring}
-        >
-          {children}
-        </motion.div>
+        {/* 第一次出现直接显示，只有换内容才淡入：否则挂上的头几百毫秒胶囊是空的。 */}
+        <AnimatePresence initial={false} mode="popLayout">
+          <motion.div
+            key={view}
+            initial={{ opacity: 0, scale: 0.9, filter: 'blur(5px)' }}
+            animate={{ opacity: 1, scale: 1, filter: 'blur(0px)', transition: { delay: CONTENT_DELAY } }}
+            transition={spring}
+          >
+            {children}
+          </motion.div>
+        </AnimatePresence>
       </motion.div>
     </div>
   )

@@ -22,6 +22,7 @@ import {
 } from './shot-coverage.mjs'
 import { archRatchetNeeded } from './arch-ratchet.mjs'
 import { designRatchetNeeded } from './design-ratchet.mjs'
+import { selectorCostNeeded } from './selector-cost-lint.mjs'
 
 const pkgDir = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const args = process.argv.slice(2)
@@ -191,6 +192,17 @@ const checkSteps = [
           cmd: process.execPath,
           args: ['scripts/design-ratchet.mjs'],
           hint: '读 characteristics 与语义 token，阴影用 var(--shadow-*)，对齐靠盒子；几何本身的偏移在那一行写 design-ok: 原因。规则见 scripts/design-ratchet.mjs 文件头。',
+        },
+      ]
+    : []),
+  // 选择器代价也读样式文本，不到 1 秒，改了样式就跑。
+  ...(selectorCostNeeded(changed)
+    ? [
+        {
+          label: '选择器代价（整页重算 · 默认吸附）',
+          cmd: process.execPath,
+          args: ['scripts/selector-cost-lint.mjs'],
+          hint: '跑 node scripts/selector-cost-lint.mjs --fix 自动改；剩下的给元素一个类名，写在选择器最后一段。规则见该脚本文件头。',
         },
       ]
     : []),

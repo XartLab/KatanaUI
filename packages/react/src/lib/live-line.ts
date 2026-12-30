@@ -37,6 +37,26 @@ export function lerpPoints(from: readonly LinePoint[], to: readonly LinePoint[],
   })
 }
 
+/**
+ * 同一次提交里只真读一次，后面的用记住的值；提交完就忘，换主题后读到新的。
+ * 一屏几十条走势线一起来新点时，每条「读样式、写属性」轮着来，每读一次浏览器就得把刚写的重算一遍。
+ */
+export function oncePerCommit<T>(): (read: () => T) => T {
+  let held: { value: T } | null = null
+  return (read) => {
+    if (held === null) {
+      held = { value: read() }
+      queueMicrotask(() => {
+        held = null
+      })
+    }
+    return held.value
+  }
+}
+
+/** 缓动 token 挂在根上，各条线读到的是同一个值。 */
+const snappyEase = oncePerCommit<string>()
+
 /** 把 CSS 的 linear(0, 0.05, …, 1) 缓动读成函数（等间距的停靠点，之间线性）：JS 要跟 --ease-snappy 同一条曲线，不另写一条。读不出来就线性。纯函数。 */
 export function easeOf(css: string): (t: number) => number {
   const stops = [...css.matchAll(/-?\d*\.?\d+/g)].map((m) => Number(m[0]))
@@ -84,7 +104,7 @@ export function useLineExtend(
       shown.current = coords
       return
     }
-    const ease = easeOf(getComputedStyle(el).getPropertyValue('--ease-snappy'))
+    const ease = easeOf(snappyEase(() => getComputedStyle(el).getPropertyValue('--ease-snappy')))
     const started = performance.now()
     el.setAttribute('data-extending', '')
     el.setAttribute(attr, format(from))
