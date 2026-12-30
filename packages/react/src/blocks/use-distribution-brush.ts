@@ -4,7 +4,7 @@ import { useRef, useState, type HTMLAttributes, type PointerEvent } from 'react'
 import { scrubIndexAt, scrubKey } from '../lib/use-scrubber.ts'
 import type { BrushWindow } from '../lib/chart/brush-model.ts'
 
-/** 与 DistributionBars 的 brush 配套，返回每一档的事件和选中状态。下标左闭右开，null 表示不限制。 */
+/** 与 DistributionBars 的 bins.brush 配套，返回每一档的事件和选中状态。下标左闭右开，null 表示不限制。 */
 export function useDistributionBrush(
   bins: readonly { key: string }[],
   value: BrushWindow | null,

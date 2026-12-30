@@ -152,35 +152,41 @@
   overflow: hidden;
 }
 @container k-sortable (width < 620px) {
-  .k-sortable[data-variant='full'] :is(table, thead, tbody) {
+  .k-sortable[data-variant='full']:not([data-wide]) tbody td:not([data-numeric]) {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    padding-block: var(--space-1);
+  }
+
+  .k-sortable[data-wide][data-variant='full'] :is(table, thead, tbody) {
     display: block;
   }
-  .k-sortable[data-variant='full'] thead tr {
+  .k-sortable[data-wide][data-variant='full'] thead tr {
     display: flex;
     overflow-x: auto;
   }
-  .k-sortable[data-variant='full'] th {
+  .k-sortable[data-wide][data-variant='full'] th {
     display: flex;
     align-items: center;
     flex: none;
   }
-  .k-sortable[data-variant='full'] th.k-sortable-check {
+  .k-sortable[data-wide][data-variant='full'] th.k-sortable-check {
     position: sticky;
     inset-inline-start: 0;
     background: var(--k-container-primary-background);
     z-index: 1;
   }
-  .k-sortable[data-variant='full'] tbody tr {
+  .k-sortable[data-wide][data-variant='full'] tbody tr {
     display: grid;
     grid-template-rows: repeat(2, auto);
     grid-auto-flow: column;
     grid-auto-columns: minmax(0, 1fr);
     border-bottom: 1px solid var(--k-separable-secondary-borderColor);
   }
-  .k-sortable[data-mode='multiple'][data-variant='full'] tbody tr {
+  .k-sortable[data-wide][data-mode='multiple'][data-variant='full'] tbody tr {
     grid-template-columns: max-content;
   }
-  .k-sortable[data-variant='full'] tbody td {
+  .k-sortable[data-wide][data-variant='full'] tbody td {
     box-sizing: border-box;
     align-content: center;
     white-space: normal;
@@ -189,10 +195,10 @@
     min-height: var(--space-8);
     border-bottom: none;
   }
-  .k-sortable[data-variant='full'] tbody :is(.k-sortable-check, .k-sortable-empty) {
+  .k-sortable[data-wide][data-variant='full'] tbody :is(.k-sortable-check, .k-sortable-empty) {
     grid-row: span 2;
   }
-  .k-sortable[data-variant='full'] tbody td[data-label]::before {
+  .k-sortable[data-wide][data-variant='full'] tbody td[data-label]::before {
     display: block;
     content: attr(data-label);
     color: var(--k-content-secondary-foreground);

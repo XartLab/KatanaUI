@@ -12,11 +12,11 @@
 
 | 属性 | 类型 | 默认 | 说明 |
 | --- | --- | --- | --- |
-| `label` * | `string` | — |  |
-| `rows` * | `readonly { id: string; label: string; samples: readonly number[] }[]` | — |  |
-| `empty` * | `string` | — |  |
-| `format` | `(value: number) => string` | `(v) => v.toFixed(1) + ' ms'` |  |
-| `onSelect` | `(id: string) => void` | — |  |
+| `label` * | `string` | — | Accessible heading for the shared scale. |
+| `rows` * | `readonly { id: string; label: string; samples: readonly number[] }[]` | — | Per-source samples in milliseconds. |
+| `empty` * | `string` | — | Explanation for a row without valid samples. |
+| `format` | `(value: number) => string` | `(v) => v.toFixed(1) + ' ms'` | Format the five-number summary and the median. |
+| `onSelect` | `(id: string) => void` | — | Select the source by id. |
 
 ## Usage
 

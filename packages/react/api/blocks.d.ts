@@ -6940,7 +6940,7 @@ type NotificationCenterProps = {
 };
 /** 只展示和标记已读，不改告警的确认、静音或处置状态。 */
 export declare function NotificationCenter({ groups, labels, onReadChange }: NotificationCenterProps): import("react").JSX.Element;
-/** 与 DistributionBars 的 brush 配套，返回每一档的事件和选中状态。下标左闭右开，null 表示不限制。 */
+/** 与 DistributionBars 的 bins.brush 配套，返回每一档的事件和选中状态。下标左闭右开，null 表示不限制。 */
 export declare function useDistributionBrush(bins: readonly {
   key: string;
 }[], value: BrushWindow | null, onValueChange: (value: BrushWindow | null) => void): (index: number) => HTMLAttributes<HTMLDivElement>;
@@ -6961,7 +6961,7 @@ type SunburstProps = {
   /** Message shown when the series has no positive weight. */
   empty: string;
   /** Compact legend for a dashboard with adjacent charts. */
-  compact?: boolean;
+  variant?: 'standard' | 'compact';
   /** Fit labels to the available arc. Compact charts omit them unless explicitly enabled. */
   labels?: 'auto' | 'none';
   /** Non-negative values grouped by stable parent and child ids. */
@@ -6974,7 +6974,7 @@ type SunburstProps = {
   format?: (value: number) => string;
 };
 /** Hierarchy navigation inspired by https://uiarc.dev/components/sunburst. */
-export declare function Sunburst({ nodes, selected, onSelect, label, empty, compact, labels, format }: SunburstProps): import("react").JSX.Element;
+export declare function Sunburst({ nodes, selected, onSelect, label, empty, variant, labels, format }: SunburstProps): import("react").JSX.Element;
 type LatencyDistributionProps = {
   /** Accessible heading for the shared scale. */
   label: string;

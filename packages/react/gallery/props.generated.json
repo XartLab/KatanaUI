@@ -21343,22 +21343,9 @@
         },
         {
           "name": "bins",
-          "type": "readonly DistributionBin[]",
+          "type": "| readonly DistributionBin[] | { items: readonly DistributionBin[] /** Show counts above each bar or use a shared axis and inspect on hover or focus. */ countPosition?: 'top' | 'axis' /** Bind useDistributionBrush for pointer and keyboard range selection. */ brush?: (index: number) => HTMLAttributes<HTMLDivElement> }",
           "required": true,
           "description": "The bins in display order (9 or 11 are typical); edges and names are the caller's."
-        },
-        {
-          "name": "countPosition",
-          "type": "'top' | 'axis'",
-          "required": false,
-          "default": "'top'",
-          "description": "Show counts above each bar or use a shared axis and inspect on hover or focus."
-        },
-        {
-          "name": "brush",
-          "type": "(index: number) => HTMLAttributes<HTMLDivElement>",
-          "required": false,
-          "description": "Bind useDistributionBrush for pointer and keyboard range selection."
         },
         {
           "name": "label",
@@ -21431,21 +21418,9 @@
         },
         {
           "name": "bins",
-          "type": "readonly DistributionBin[]",
+          "type": "| readonly DistributionBin[] | { items: readonly DistributionBin[] /** Show counts above each bar or use a shared axis and inspect on hover or focus. */ countPosition?: 'top' | 'axis' /** Bind useDistributionBrush for pointer and keyboard range selection. */ brush?: (index: number) => HTMLAttributes<HTMLDivElement> }",
           "required": true,
           "description": "The bins in display order (9 or 11 are typical); edges and names are the caller's."
-        },
-        {
-          "name": "countPosition",
-          "type": "'top' | 'axis'",
-          "required": false,
-          "description": "Show counts above each bar or use a shared axis and inspect on hover or focus."
-        },
-        {
-          "name": "brush",
-          "type": "(index: number) => HTMLAttributes<HTMLDivElement>",
-          "required": false,
-          "description": "Bind useDistributionBrush for pointer and keyboard range selection."
         },
         {
           "name": "label",
@@ -74213,16 +74188,17 @@
           "description": "Message shown when the series has no positive weight."
         },
         {
-          "name": "compact",
-          "type": "boolean",
+          "name": "variant",
+          "type": "'standard' | 'compact'",
           "required": false,
+          "default": "'standard'",
           "description": "Compact legend for a dashboard with adjacent charts."
         },
         {
           "name": "labels",
           "type": "'auto' | 'none'",
           "required": false,
-          "default": "compact ? 'none' : 'auto'",
+          "default": "variant === 'compact' ? 'none' : 'auto'",
           "description": "Fit labels to the available arc."
         },
         {
@@ -74311,8 +74287,8 @@
           "description": "Message shown when the series has no positive weight."
         },
         {
-          "name": "compact",
-          "type": "boolean",
+          "name": "variant",
+          "type": "'standard' | 'compact'",
           "required": false,
           "description": "Compact legend for a dashboard with adjacent charts."
         },

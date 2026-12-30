@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 import { phrased } from './phrased'
+import { AnalyticsExamples } from './analytics-examples'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import {
   CodeBlock,
@@ -224,6 +225,7 @@ function DocBody({ page }: { page: DocPage }) {
               </ReviewRegion>
             ) : null}
           </section>
+          <AnalyticsExamples key={page.id} id={page.id} />
           <UsageSection page={page} />
         </TabsContent>
         <TabsContent value="usage">

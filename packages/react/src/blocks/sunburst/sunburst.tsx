@@ -21,7 +21,7 @@ export type SunburstProps = {
   /** Message shown when the series has no positive weight. */
   empty: string
   /** Compact legend for a dashboard with adjacent charts. */
-  compact?: boolean
+  variant?: 'standard' | 'compact'
   /** Fit labels to the available arc. Compact charts omit them unless explicitly enabled. */
   labels?: 'auto' | 'none'
   /** Non-negative values grouped by stable parent and child ids. */
@@ -69,10 +69,11 @@ export function Sunburst({
   onSelect,
   label,
   empty,
-  compact,
-  labels = compact ? 'none' : 'auto',
+  variant = 'standard',
+  labels = variant === 'compact' ? 'none' : 'auto',
   format = String,
 }: SunburstProps) {
+  const compact = variant === 'compact'
   const uid = useId()
   const plot = useRef<HTMLDivElement>(null)
   const [hover, setHover] = useState<string | null>(null)

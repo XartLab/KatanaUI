@@ -246,7 +246,7 @@ it('分时成交柱按组成着色，忽略无效权重', () => {
 it('侧轴显示刻度，受控的左闭右开区间同步列状态，不重复写柱顶数字', () => {
   function Example() {
     const brush = useDistributionBrush(BINS, [1, 3], () => {})
-    return <DistributionBars bins={BINS} label="成交额" countPosition="axis" brush={brush} />
+    return <DistributionBars bins={{ items: BINS, countPosition: 'axis', brush }} label="成交额" />
   }
   const html = renderToStaticMarkup(<Example />)
   expect(html).toContain('data-slot="distribution-scale"')

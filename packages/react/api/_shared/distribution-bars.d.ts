@@ -44,11 +44,13 @@ export type DistributionBarsProps = Omit<ChartStatusProps, 'emptyText'> & {
    * The bins in display order (9 or 11 are typical); edges and names are the caller's.
    * 各档，按显示次序（常见 9 或 11 档）；边界与档名由调用方定。
    */
-  bins: readonly DistributionBin[];
-  /** Show counts above each bar or use a shared axis and inspect on hover or focus. */
-  countPosition?: 'top' | 'axis';
-  /** Bind useDistributionBrush for pointer and keyboard range selection. */
-  brush?: (index: number) => HTMLAttributes<HTMLDivElement>;
+  bins: readonly DistributionBin[] | {
+    items: readonly DistributionBin[];
+    /** Show counts above each bar or use a shared axis and inspect on hover or focus. */
+    countPosition?: 'top' | 'axis';
+    /** Bind useDistributionBrush for pointer and keyboard range selection. */
+    brush?: (index: number) => HTMLAttributes<HTMLDivElement>;
+  };
   /**
    * Screen-reader name of the whole chart (a full sentence).
    * 整张图的读屏名（整句）。
@@ -81,4 +83,4 @@ export type DistributionBarsProps = Omit<ChartStatusProps, 'emptyText'> & {
 export declare function distributionTotals(bins: readonly DistributionBin[]): Record<'up' | 'muted' | 'down', number>;
 /** 柱高（px）：家数占最大档的比例乘以柱区高度（扣掉柱顶那一行）；有家数的至少 1px，没有的 0。纯函数。 */
 export declare function distributionBarHeight(count: number | null, max: number, height: number): number;
-export declare function DistributionBars({ bins, countPosition, brush, label, totals, formatCount, empty, height, loading, loadingText, error, emptyDescription, className }: DistributionBarsProps): import("react").JSX.Element;
+export declare function DistributionBars({ bins: input, label, totals, formatCount, empty, height, loading, loadingText, error, emptyDescription, className }: DistributionBarsProps): import("react").JSX.Element;

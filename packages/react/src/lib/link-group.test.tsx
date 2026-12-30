@@ -147,6 +147,12 @@ describe('useLinkGroup', () => {
     expect(views.table!.bind(records).visible()).toEqual([records[1]])
     expect(views.table!.rows(records, {}, ['fill'])).toHaveLength(2)
     expect(views.other!.bind(records).visible()).toHaveLength(3)
+    act(() => views.chart!.bind([{ symbol: 'A' }]).onSelect({ symbol: 'A' }))
+    expect(views.table!.bind(records).visible()).toEqual(records.slice(0, 2))
+    act(() => views.table!.pick(records[1]!))
+    act(() => views.chart!.pick({ instrument_id: 'A', client_order_id: '1' }))
+    expect(views.table!.state).toMatchObject({ symbol: 'A', order: '1', fill: undefined })
+    expect(views.table!.bind(records).visible()).toEqual(records.slice(0, 2))
     for (const name of ['local', 'chart']) {
       act(() => {
         views[name]!.pick({ symbol: 'B' })

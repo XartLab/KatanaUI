@@ -25,14 +25,14 @@ it('按有效叶子合计，单支仍画整圆，选择后只列下层', () => {
 })
 
 it('同屏紧凑布局保留键盘入口与完整读数，环上不重复文字', () => {
-  const html = renderToStaticMarkup(<Sunburst {...props} compact />)
+  const html = renderToStaticMarkup(<Sunburst {...props} variant="compact" />)
   expect(html).toContain('data-compact="true"')
   expect(html).toContain('Venue · 4 · 100.0%')
   expect(html).not.toContain('<textPath')
 })
 
 it('紧凑图中心始终显示名称和真实合计，按需在排得下的扇区显示弧形标签', () => {
-  const html = renderToStaticMarkup(<Sunburst {...props} compact labels="auto" />)
+  const html = renderToStaticMarkup(<Sunburst {...props} variant="compact" labels="auto" />)
   expect(html).toContain('title="Total">Total</span>')
   expect(html).toContain('<b title="4"')
   expect(html).toContain('<textPath')
@@ -46,7 +46,7 @@ it('紧凑图中心始终显示名称和真实合计，按需在排得下的扇�
         { id: 'n', value: 1, label: 'Tiny' },
         { id: 'full', value: 1000, label: 'Large' },
       ]}
-      compact
+      variant="compact"
       labels="auto"
     />,
   )

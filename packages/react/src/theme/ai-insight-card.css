@@ -141,7 +141,7 @@
 }
 .k-insight-plot > output {
   position: absolute;
-  top: -4px;
+  inset-block-start: 0;
   inset-inline-end: 0;
   z-index: 2;
   padding: 2px 6px;
@@ -163,7 +163,7 @@
 }
 .k-insight-answer > [role='status'] > svg {
   flex: none;
-  margin-top: 2px;
+  block-size: 1lh;
   color: var(--k-insight-color);
 }
 .k-insight-answer > ol {
@@ -233,6 +233,13 @@
   color: var(--k-insight-color);
 }
 @container k-insight (max-width:400px) {
+  .k-insight-answer li span + span,
+  .k-insight-axis > span,
+  .k-insight > header > div,
+  .k-insight-answer [role='status'] > span {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
   .k-insight-key {
     flex-basis: 100%;
     margin-inline: 0;

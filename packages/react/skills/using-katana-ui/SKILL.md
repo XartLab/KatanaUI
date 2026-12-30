@@ -108,7 +108,7 @@ const choose = fills.onSelect
 const reset = link.clear
 ```
 
-An unambiguous column like `instrument_id` or `symbol` supplies the symbol automatically. Supply `{ symbol: 'ticker' }` as the second argument of `bind` to resolve aliases, or `{ symbol: '' }` to disable that field. Missing identifiers never match an active filter.
+An unambiguous column like `instrument_id` or `symbol` supplies the symbol automatically. Supply `{ symbol: 'ticker' }` as the second argument of `bind` to resolve aliases, or `{ symbol: '' }` to disable that field. Missing identifiers never match an active filter. Both `choose(row)` and `link.pick({ symbol: '600000.XSHG' })` return to the selected row’s level, even if the symbol is unchanged. A symbol selection clears an individual order or fill.
 Use `link.select({ brush: { field: 'latency', from: 10, to: 20 } })` to include both endpoints. Render the source chart with `fills.visible(['brush'])` so the user can resize the selection. A time `range` excludes its end.
 
 

@@ -14044,7 +14044,7 @@ export const PAGES: readonly DocPage[] = [
   {
     id: 'data-link',
     group: 'blocks',
-    cardHeight: 370,
+    cardHeight: 768,
     title: 'useDataLink 数据联动',
     summary:
       '把同一业务范围内的图和表放进同组。bind 自动辨认账户、策略、场所、品种、订单、成交、板块、交易日和时间。异名列只需在数据源声明一次。',

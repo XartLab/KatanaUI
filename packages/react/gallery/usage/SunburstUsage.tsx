@@ -91,7 +91,7 @@ export function SunburstUsage() {
         label="全部场所"
         empty="暂无成交"
         labels="auto"
-        compact={compact}
+        variant={compact ? 'compact' : 'standard'}
         nodes={isStock ? stocks : spot}
         selected={selected}
         onSelect={setSelected}

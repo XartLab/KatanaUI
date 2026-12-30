@@ -130,6 +130,12 @@ export function nextDataSelection(current: DataSelection, patch: DataSelection):
 export function useDataLink(group: string | null) {
   const [state, set] = useLinkGroup(group, { fields })
   const select = (patch: DataSelection) => set((current) => nextDataSelection(current, patch))
+  function choose({ time: _, ...ids }: DataPoint) {
+    // 同一品种也可以从成交返回汇总。选中一行的粒度由这行决定，select 仍然只修改给定字段。
+    const depth = hierarchy.findLastIndex((key) => ids[key] !== undefined)
+    if (depth >= 0) for (const key of hierarchy.slice(depth + 1)) ids[key] = undefined
+    select(ids)
+  }
   return {
     state,
     select,
@@ -138,15 +144,11 @@ export function useDataLink(group: string | null) {
       return {
         ...dataset,
         visible: (except?: readonly (keyof DataSelection)[]) => dataset.rows(state, except),
-        onSelect: (row: T) => {
-          const { time: _, ...ids } = dataset.point(row)
-          select(ids)
-        },
+        onSelect: (row: T) => choose(dataset.point(row)),
       }
     },
     pick(row: object, schema?: DataFields) {
-      const { time: _, ...ids } = dataPoint(row, schema)
-      select(ids)
+      choose(dataPoint(row, schema))
     },
     rows<T extends object>(
       rows: readonly T[],

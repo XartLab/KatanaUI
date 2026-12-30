@@ -181,6 +181,7 @@ export function SortableTable<Row extends object>({
       className={cn('k-sortable', presentation.className)}
       data-variant={compact ? 'compact' : 'full'}
       data-mode={selection?.mode}
+      data-wide={columns.length > 3 || undefined}
       data-reduced={reduced || undefined}
       onKeyDown={onKeyDown}
       onClickCapture={(event) => {

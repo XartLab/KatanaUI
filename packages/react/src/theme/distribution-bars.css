@@ -208,7 +208,7 @@
   align-items: end;
   justify-content: space-between;
   padding-inline-end: var(--space-1);
-  color: var(--ink-300);
+  color: var(--k-content-secondary-foreground);
 }
 .k-dist-scale span {
   line-height: 0;

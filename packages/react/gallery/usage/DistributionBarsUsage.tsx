@@ -15,9 +15,7 @@ export function DistributionBarsUsage() {
   return (
     <DistributionBars
       label="Change distribution"
-      bins={bins}
-      brush={brush}
-      countPosition="axis"
+      bins={{ items: bins, brush, countPosition: 'axis' }}
       totals={{ up: 'Up', muted: 'Flat', down: 'Down' }}
     />
   )

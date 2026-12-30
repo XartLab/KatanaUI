@@ -69,11 +69,15 @@ export type DistributionBarsProps = Omit<ChartStatusProps, 'emptyText'> & {
    * The bins in display order (9 or 11 are typical); edges and names are the caller's.
    * 各档，按显示次序（常见 9 或 11 档）；边界与档名由调用方定。
    */
-  bins: readonly DistributionBin[]
-  /** Show counts above each bar or use a shared axis and inspect on hover or focus. */
-  countPosition?: 'top' | 'axis'
-  /** Bind useDistributionBrush for pointer and keyboard range selection. */
-  brush?: (index: number) => HTMLAttributes<HTMLDivElement>
+  bins:
+    | readonly DistributionBin[]
+    | {
+        items: readonly DistributionBin[]
+        /** Show counts above each bar or use a shared axis and inspect on hover or focus. */
+        countPosition?: 'top' | 'axis'
+        /** Bind useDistributionBrush for pointer and keyboard range selection. */
+        brush?: (index: number) => HTMLAttributes<HTMLDivElement>
+      }
   /**
    * Screen-reader name of the whole chart (a full sentence).
    * 整张图的读屏名（整句）。
@@ -352,9 +356,7 @@ const COUNT_ROWS: Record<DistributionCountLayout, number> = { row: COUNT_ROW, st
 const STAGGER_FILL_MIN_ROOM = 36
 
 export function DistributionBars({
-  bins,
-  countPosition = 'top',
-  brush,
+  bins: input,
   label,
   totals,
   formatCount = defaultFormat,
@@ -366,6 +368,7 @@ export function DistributionBars({
   emptyDescription,
   className,
 }: DistributionBarsProps) {
+  const { items: bins, countPosition = 'top', brush } = 'items' in input ? input : { items: input }
   const root = useRef<HTMLDivElement>(null)
   const plotRef = useRef<HTMLDivElement>(null)
   const probeRef = useRef<HTMLSpanElement>(null)
