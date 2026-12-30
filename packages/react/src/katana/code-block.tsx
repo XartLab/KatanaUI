@@ -181,7 +181,7 @@ export function CodeBlock({
                   {row + 1}
                 </span>
               ) : null}
-              <code className="pr-3">
+              <code className="pr-3" style={MONO}>
                 {line.map((token, at) => (
                   <span key={at} data-token={token.type} className={TOKEN_CLASS[token.type]}>
                     {token.text}
