@@ -1973,13 +1973,18 @@ export const PAGES: readonly DocPage[] = [
           },
           {
             name: 'trendTone',
-            type: "'direction' | 'neutral' | 'inverse'",
-            desc: '走势线着色：direction 头尾涨跌（默认）；neutral 中性灰白（恐惧贪婪、情绪分这类没有好坏方向的）；inverse 涨是坏（如 VIX），涨取跌色。',
+            type: "'direction' | 'neutral' | 'inverse' | 'signed'",
+            desc: '走势线着色：direction 头尾涨跌（默认）；neutral 中性灰白（恐惧贪婪、情绪分这类没有好坏方向的）；inverse 涨是坏（如 VIX），涨取跌色；signed 线同 direction，另当前数值按自身正负上色（卡片专用）。',
           },
           {
             name: 'labels',
-            type: '{ range?, spark }',
-            desc: '分段控件与走势线的读屏名（整句；旧名 rangeLabel / sparkLabel）。',
+            type: '{ range?, spark, labelTitle?, missingReason? }',
+            desc: '分段控件与走势线的读屏名（整句；旧名 rangeLabel / sparkLabel）；labelTitle 是标题悬停的口径，missingReason 是缺值时「— 原因」的字兼数值格 title。',
+          },
+          {
+            name: 'note',
+            type: 'ReactNode',
+            desc: '标签旁的小标（卡片画在标题后，可自带 title 说明口径；瓦片画在变化旁）。',
           },
           {
             name: 'stages / current',

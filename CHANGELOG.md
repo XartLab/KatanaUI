@@ -30,6 +30,7 @@
 - **`MentionInput` @ 提及，`AiPromptInput` 加 `mentions`。** 打 @ 选品种、策略，提及是一整块、带 id。`AiPromptInput` 的草稿仍是字串，提及写成 `[@名字](类别:id)`，用 `mentionsFromText` 读回；不传 `mentions` 与原来一样。
 - **`CountBadge` 加行内数字与纯装饰形态。** `variant="inline"` 把数字画在文字后（不贴角、不占位），`status="neutral"` 是中性灰调；`label` 可不给——不给时只画数（`aria-hidden`、不播报），数由宿主元素的读屏名承载。给了 `label` 的旧调用照旧播报，不用改。
 - **`KeyStats` 加一行紧凑排法、逐项可切换与副行节点。** `layout="inline"` 是一行排法（标签在数值左、副行在数值后、标题只给读屏）；单项可给 `pressed`/`disabled`/`onPress` 变成可切换钮（`aria-pressed`，与顶层 `onSelect` 并存时本项优先），`sub` 可放节点（能放上色文字）。不给这些时与原来一样，不用改调用。
+- **`MetricCard` 卡片补数值上色、标签口径、缺值原因与小标。** `trendTone="signed"` 时当前数值按正负上涨跌色（走势线同 `direction`）；`labels.labelTitle` 写在标题的 `title` 上，`labels.missingReason` 缺值时画「— 原因」并作数值格 `title`；`note` 在卡片上画在标题旁（原先只在瓦片画）。不给时与原来一样，不用改调用。
 
 ### Changed
 
