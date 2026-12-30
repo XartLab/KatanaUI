@@ -147,7 +147,7 @@ export function AnimatedStepper({
                   'k-text-data relative flex size-8 shrink-0 items-center justify-center rounded-full border-2 font-medium tabular-nums',
                   focusRing,
                   isActive || done
-                    ? 'border-(--accent) bg-(--accent) text-surface-0'
+                    ? 'border-(--accent) bg-(--accent) text-(--accent-ink)'
                     : 'border-line-strong bg-surface-0 text-ink-3',
                   allowClickNavigation ? 'cursor-pointer' : 'cursor-default',
                 )}

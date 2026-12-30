@@ -63,6 +63,7 @@ describe('「在跑」的颜色跟别的状态分得开（#211）', () => {
   }
 
   it('对照：旧的强调橙跟失败红在绿色弱下分不开（这条检查自己能红）', () => {
-    expect(deltaE(resolve('accent'), resolve('k-status-danger-foreground'), 'deutan')).toBeLessThan(0.15)
+    // 当时的两个色值（#211）。
+    expect(deltaE('#d97757', '#f2607c', 'deutan')).toBeLessThan(0.15)
   })
 })

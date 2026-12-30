@@ -15,7 +15,7 @@ KatanaUI 是设计系统的**源头仓库**（2026-11-14 用户定，#2）：tok
 
 ## 已定的设计决定（要改先问用户）
 
-- 默认主题是 Graphite（用户 2026-11-14 定，KATANAview #1775；`tokens.css` 的 `:root` 就是 Graphite，Console 是 `data-theme="console"` 的覆盖块）。Graphite 是中性色纯灰，信号色是油画颜料色（镉黄 `#eebd30`、铬绿 `#5fae8c`、玫瑰茜红 `#f2607c`）；Console 留作可切主题。不用土黄、泥土色这类发闷的暖黄（用户 2026-12-10：「这个泥土黄色咱以后不要了」）：Console 的底与灰阶也是中性灰。不用 TradingView 蓝，不用暖白配高亮黄。
+- 默认主题是 Graphite（用户 2026-11-14 定，KATANAview #1775；`tokens.css` 的 `:root` 就是 Graphite，Console 是 `data-theme="console"` 的覆盖块）。Graphite 与 Paper 的底色、分隔线、文字、蓝色强调、红绿涨跌照 TradingView 网页版图表页（用户 2026-12-29 定：「我们是要 TradingView 网页版现在的配色和风格」；取值当天实测）；次要字与状态字为过对比度门禁略调亮或调深；Console 留作可切主题。不用土黄、泥土色这类发闷的暖黄（用户 2026-12-10：「这个泥土黄色咱以后不要了」）：Console 的底与灰阶也是中性灰。不用暖白配高亮黄。
 - 组件的样子以 KATANAview 工作台现在的样式为准；Salt 学 token 结构（原值 → 调色 → 语义特征）、密度、文档组织，Salt 是 Apache-2.0，能照搬的实现可以照搬，写出处。
 - **行为层换成 UI SDK 只换交互行为（2026-11-27 用户定，#263；2026-11-28 用户定：不将就 UI SDK 默认）**：外观、`data-*` 属性（`data-slot`、`data-state` 等的名字与取值）、动画（时长、首屏是否播、fill-mode）、焦点环与键盘手感，以迁移前的 KatanaUI 为准；UI SDK 默认与之不同的，改成我们的，做不到的停下报告。
 - **不跟系统的「减少动态效果」（2026-12-06 用户定，#230）**：默认 `full`，组件里不读 `prefers-reduced-motion`、不用 motion/react 的 `useReducedMotion`、不写 `@media (prefers-reduced-motion)`。要减少动效走产品自己的开关 `MotionPreference`（`data-motion`：`full` / `reduce` / `system`）：CSS 读 `--k-motion` 与 `--dur-*`，JS 用 `useMotionReduced()`，引擎件走动效驱动层；只有 `lib/motion-preference.tsx`、`lib/motion-driver/reduced.ts` 与令牌里的 `data-motion='system'` 块读系统设置。`src/lib/motion-preference.test.ts` 扫源码守着。

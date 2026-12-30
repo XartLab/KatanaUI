@@ -14,12 +14,14 @@ const find = (group: 'color' | 'shadow', name: string): Token =>
   tokens[group].tokens.find((token: Token) => token.name === name)
 
 describe('语义别名', () => {
-  it('accent 在每个主题里都指向 signal-orange，没有新色值', () => {
+  // Graphite 与 Paper 照 TradingView 网页版用蓝（用户 2026-12-29）；其余主题仍是橙。
+  it('accent 在每个主题里都指向一个信号色，没有新色值', () => {
     const accent = find('color', 'accent').value as Record<string, string>
     const themes = (tokens.color.themes as { id: string }[]).map((theme) => theme.id)
     expect(Object.keys(accent).sort()).toEqual([...themes].sort())
-    for (const theme of themes) expect(accent[theme]).toBe('{signal-orange}')
-    expect(css).toContain('--accent: var(--signal-orange);')
+    for (const theme of themes)
+      expect(accent[theme]).toBe(theme === 'graphite' || theme === 'paper' ? '{signal-blue}' : '{signal-orange}')
+    expect(css).toContain('--accent: var(--signal-blue);')
   })
 
   it('side-buy / side-sell 是 fill-buy / fill-sell 的别名，跟涨跌色是两个名字', () => {

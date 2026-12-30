@@ -117,7 +117,8 @@ export function CountBadge({
             exit={{ opacity: 0, scale: 0.95, transition: { duration: 0.15 } }}
             transition={snappy}
             className={cn(
-              'k-text-micro flex items-center justify-center rounded-full text-surface-0 tabular-nums',
+              'k-text-micro flex items-center justify-center rounded-full tabular-nums',
+              !neutral && 'text-(--accent-ink)',
               variant === 'inline' ? 'relative' : cn('absolute', POSITION[position]),
               size,
               variant === 'status' && 'ring-2 ring-(--bg-000)',

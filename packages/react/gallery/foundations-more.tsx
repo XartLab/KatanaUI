@@ -1054,6 +1054,10 @@ function ModesPage() {
       />
       <ul className="gal-list">
         <li>新主题 = 以 Graphite 为底、只改底色、灰阶、线与信号色；阴影、圆角、材质跟底主题走。</li>
+        <li>
+          Graphite 与 Paper 照 TradingView 网页版图表页的配色（2026-12-29 用户定，细则见「颜色」页）；Console
+          保留品牌橙。
+        </li>
         <li>每套主题都过对比度：正文灰（ink-300）与涨跌色在面板底（bg-300）上 ≥ 4.5:1。</li>
         <li>加主题只改 tokens.json 的 color.themes 与各 token 的值，生成脚本与文档站自动跟上。</li>
         <li>
@@ -1603,7 +1607,7 @@ const MATERIALS = [
 // 写成字符串而不是 JSX 文字：JSX 里换行会变成一个空格，中文中间会多出空格。
 const MATERIAL_THEME_RULES = [
   '状态色盖在材质上：调用处加一个描边色的工具类就行（AiPromptInput 聚焦时 border-ink-4，Toast 左边 2px 色条是 border-l-2 加 TONE 色），不另起一套材质。',
-  'Graphite（默认主题）下，Popover、下拉与右键菜单、Menubar、Select、HoverCard、对话框另由 graphite.css 按 data-slot 与 k-pop 换成玻璃：底 --glass-bg（72% 不透明的 #202020）、边 --glass-edge（10% 白）、模糊 --glass-blur（24px、饱和 1.7），阴影是顶部 1px 内高光加 --glass-shadow（#131）。',
+  'Graphite（默认主题）下，Popover、下拉与右键菜单、Menubar、Select、HoverCard、对话框另由 graphite.css 按 data-slot 与 k-pop 换成玻璃：底 --glass-bg（96% 不透明的 #131313）、边 --glass-edge（10% 白）、模糊 --glass-blur（24px、饱和 1.7），阴影是顶部 1px 内高光加 --glass-shadow（#131）。',
   'k-mat-overlay 自己是实色：用它但不在那份选择器里的 RichPopover、Toast、AiContextMeter 明细、WebSearch 预览、NavigationMenu 面板，在 Graphite 下仍是实色。',
   'Graphite 下 --hairline 换成 line-100 的 70%（#131），面板的描边比 Console 淡。',
 ]
