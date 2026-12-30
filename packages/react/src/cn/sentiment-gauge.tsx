@@ -4,7 +4,7 @@ import { useEmphasis } from '../layout/emphasis.tsx'
 import { cn } from '../lib/cn.ts'
 import { cnLabelsZh, type SentimentLabels } from './labels.ts'
 import { deltaTone, sentimentLevel } from './sentiment-levels.ts'
-import { DASH, readCnValue, type CnValue } from './value.ts'
+import { DASH, isWrittenZero, readCnValue, unsignedZero, writeCount, type CnValue } from './value.ts'
 
 export { sentimentLevel }
 
@@ -117,7 +117,7 @@ export type SentimentGaugeProps = {
 const ROWS = ['limitUp', 'limitDown', 'sealRate', 'broken'] as const
 
 const writeStat = (key: (typeof ROWS)[number], value: number | null) =>
-  value === null ? DASH : key === 'sealRate' ? `${value.toFixed(1)}%` : value.toLocaleString('en-US')
+  value === null ? DASH : key === 'sealRate' ? `${unsignedZero(value.toFixed(1))}%` : writeCount(value)
 
 export function SentimentGauge({
   score,
@@ -138,10 +138,11 @@ export function SentimentGauge({
       ? [{ ...day, at: Math.min(100, Math.max(0, day.score)), age: (history?.length ?? 0) - 1 - index }]
       : [],
   )
-  const level = sentimentLevel(score)
-  const clamped = level === null ? null : Math.min(100, Math.max(0, score as number))
+  // 档位、标记都跟写出来的整数分走：19.6 写「20」就落在低迷，不再一边写 20 一边说冰点（#501）。越界按边算（-12 写 0、150 写 100）。
+  const shown = sentimentLevel(score) === null ? null : Math.round(Math.min(100, Math.max(0, score as number)))
+  const level = sentimentLevel(shown)
   const levelName = level === null ? DASH : labels.levels[level]
-  const scoreText = clamped === null ? DASH : String(Math.round(clamped))
+  const scoreText = shown === null ? DASH : String(shown)
   return (
     <section
       className={cn('k-sentiment', className)}
@@ -157,7 +158,7 @@ export function SentimentGauge({
           data-slot="sentiment-score"
           role="img"
           aria-label={labels.scoreAria(scoreText, levelName)}
-          title={clamped === null ? (reason ?? labels.unavailable) : undefined}
+          title={shown === null ? (reason ?? labels.unavailable) : undefined}
         >
           {scoreText}
         </b>
@@ -188,7 +189,7 @@ export function SentimentGauge({
             data-current={index === level ? 'true' : undefined}
           />
         ))}
-        {clamped !== null && <i className="k-sentiment-marker" style={{ left: `${clamped}%` }} />}
+        {shown !== null && <i className="k-sentiment-marker" style={{ left: `${shown}%` }} />}
       </div>
       <div className="k-sentiment-names" aria-hidden="true">
         {labels.levels.map((name) => (
@@ -212,7 +213,10 @@ export function SentimentGauge({
                     </span>
                   )}
                   {item.change !== undefined && (
-                    <b data-tone={deltaTone(item.change.value)} data-slot="sentiment-readout-change">
+                    <b
+                      data-tone={isWrittenZero(item.change.text) ? undefined : deltaTone(item.change.value)}
+                      data-slot="sentiment-readout-change"
+                    >
                       {item.change.text}
                     </b>
                   )}

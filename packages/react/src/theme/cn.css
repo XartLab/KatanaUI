@@ -61,9 +61,11 @@
 .k-cn-limit[data-status='auctionLimit'] {
   font-weight: 500;
 }
+/* 封单额与状态同色、不降透明度：0.85 透明度下涨停底上只有 4.49:1，过不了 AA 4.5（#501 break-ui 的 a11y 扫出）。
+   层次靠胶囊里的位置与等宽数字，不靠变淡。 */
 .k-cn-limit-amount {
   color: inherit;
-  opacity: 0.85;
+  font-variant-numeric: tabular-nums;
 }
 .k-cn-board {
   background: none;
