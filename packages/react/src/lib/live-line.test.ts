@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 import { describe, expect, it } from 'vite-plus/test'
-import { easeOf, lerpPoints, lineGrowth, padPoints } from './live-line.ts'
+import { easeOf, lerpPoints, lineGrowth, oncePerCommit, padPoints } from './live-line.ts'
 import { parseReadout } from './live-readout.tsx'
 
 describe('走势线延伸的纯函数', () => {
@@ -42,6 +42,15 @@ describe('走势线延伸的纯函数', () => {
       [5, 10],
       [15, 20],
     ])
+  })
+
+  it('oncePerCommit：一次提交里几十条线只读一次样式，下一次重新读', async () => {
+    const once = oncePerCommit<number>()
+    let reads = 0
+    const read = () => ++reads
+    expect([once(read), once(read), once(read)]).toEqual([1, 1, 1])
+    await Promise.resolve()
+    expect(once(read)).toBe(2)
   })
 
   it('easeOf 读 linear() 缓动：端点 0 与 1，中间按停靠点线性；读不出来就线性', () => {
