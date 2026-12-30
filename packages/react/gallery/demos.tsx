@@ -397,6 +397,7 @@ import {
 import { AuctionBarCellDemo, RangeScrubberDemo, ThresholdGapDemo } from './pages/cn-batch3.tsx'
 import { GroupedTableDemo, IntradaySeriesDemo, MatrixHeatDemo, PercentileBandDemo } from './pages/cn-batch4.tsx'
 import { HeatTerrainDemo } from './pages/heat-terrain.tsx'
+import { CandleChartDemo, IntradayChartDemo } from './pages/cn-preview-charts.tsx'
 import {
   AuctionTierFilterDemo,
   BreadthDialDemo,
@@ -581,6 +582,9 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
   'auction-bar-cell': AuctionBarCellDemo,
   'threshold-gap': ThresholdGapDemo,
   'intraday-series': IntradaySeriesDemo,
+  // #536 搬自 KATANAview #2986 / #2981。
+  'intraday-chart': IntradayChartDemo,
+  'candle-chart': CandleChartDemo,
   'breadth-dial': BreadthDialDemo,
   'limit-up-waterfall': LimitUpWaterfallDemo,
   'limit-up-seal-chart': LimitUpSealChartDemo,

@@ -1,4 +1,5 @@
 // 自动生成（scripts/api-report.mjs）：公开接口快照，不手改。接口变了跑 pnpm api 更新，并在 CHANGELOG 写给用户看的说明。
+import { Tone } from "./tone.js";
 export type CompactFormat = {
   /**
    * BCP 47 locale that picks the abbreviations (en-US: K/M/B/T, zh-CN: CJK myriad units); defaults to en-US.
@@ -20,13 +21,6 @@ export type CompactNumber = {
 export declare function compactNumber(value: number, { locale, digits }?: CompactFormat): CompactNumber;
 /** 缩写成一串字：K/M/B/T 与数字之间空一格（4.53 T）；zh 就是 formatCnAmount 的字（1.23亿）。 */
 export declare function formatCompactNumber(value: number, format?: CompactFormat): string;
-/**
- * Price-change direction shared by quote, change and calendar components.
- * 涨跌三态的唯一定义（G0，体检 §1：quant/format 的 Tone、katana 的 QuoteTone、event-calendar 的 EconomicTone 取值相同，合一放这里）。
- * 颜色走 characteristics 的 --k-tone-*（跟着主题与 data-updown 换红绿）；方向怎么从数里取由各自的函数定（toneOf 先舍入，quoteTone 不舍入）。
- */
-/** Direction of a change: up, down or flat (zero, missing or not finite). */
-export type Tone = 'up' | 'down' | 'flat';
 /** 方向：舍入到 digits 位之后大于 0 是涨，小于 0 是跌，其余（含不是有限数）是平。字符串里的「−」（U+2212）当负号。 */
 export declare function toneOf(value: number | string | null | undefined, digits?: number): Tone;
 /** 涨跌幅（已经是百分数，1.5 就是 1.5%）：正数带 +，负数带 -，舍入成零不带号。 */

@@ -9,9 +9,11 @@ import { createRoot } from 'react-dom/client'
 import { flushSync } from 'react-dom'
 import { describe, expect, test } from 'vite-plus/test'
 import { cdp } from 'vite-plus/test/browser'
+import { CandleChartUsage } from '../gallery/usage/CandleChartUsage.tsx'
 import { DataGridUsage } from '../gallery/usage/DataGridUsage.tsx'
 import { EquityCurveUsage } from '../gallery/usage/EquityCurveUsage.tsx'
 import { FormulaPanelUsage } from '../gallery/usage/FormulaPanelUsage.tsx'
+import { IntradayChartUsage } from '../gallery/usage/IntradayChartUsage.tsx'
 import { OrderBookUsage } from '../gallery/usage/OrderBookUsage.tsx'
 import { WhiteboardUsage } from '../gallery/usage/WhiteboardUsage.tsx'
 import { judge, type Sample } from './judge.ts'
@@ -109,6 +111,9 @@ describe('内存泄漏', () => {
     ['formula-panel', () => <FormulaPanelUsage />],
     ['order-book', () => <OrderBookUsage />],
     ['whiteboard', () => <WhiteboardUsage />],
+    // #536：个股预览翻页、自选表格滚动时反复挂卸，每个都挂着 ResizeObserver 与指针监听。
+    ['intraday-chart', () => <IntradayChartUsage />],
+    ['candle-chart', () => <CandleChartUsage />],
   ]
   for (const [name, node] of cases)
     test(name, async () => {

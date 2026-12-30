@@ -4,6 +4,33 @@
 import type { GuidanceMap } from './types'
 
 const cnBatch4: GuidanceMap = {
+  'intraday-chart': {
+    aliases: ['分时图', '个股分时', '分时小图', 'Intraday price chart', 'Price minute chart'],
+    use: [
+      '个股预览、详情、自选表格里看一只股票今天怎么走：价、均价、量，相对昨收涨了还是跌了。',
+      '自选、选股结果这类表格的「分时」列用 variant="compact"，行高 28px 时给 height 24；同一列都给 limits，行与行的纵轴都是涨跌停对称，幅度可比。',
+      '盘中只给到现在的分钟，线停在那里、右边留空；有 09:15–09:25 的竞价点就会画竞价段。',
+    ],
+    avoid: ['多条指标序列（涨停数、炸板率）用 intraday-series。', '要缩放、画线、叠指标的主图用图表包。'],
+    a11y: [
+      'default：整件 role=group，读屏名是 labels.chart；绘图区可聚焦，读屏名是「名字 价 最新价 涨跌幅」，← → 走读数，读数经 aria-live 读出。',
+      'compact：role=img，读屏名就是那一整句，不进 Tab 次序（行里已有可聚焦的行）。',
+      '涨跌不只靠颜色：读数里的涨跌幅带正负号。',
+    ],
+  },
+  'candle-chart': {
+    aliases: ['日 K', 'K 线', '蜡烛图', 'Candlestick chart', 'OHLC chart', 'Daily candles'],
+    use: [
+      '个股预览、详情里看近几十到一百多个交易日的走势、均线与量；给全部历史也行，只画放得下的最后一段，均线仍按全部历史算。',
+      '表格的「日 K」列用 variant="compact" 加 count（20 或 60）。',
+    ],
+    avoid: ['要缩放、拖动、叠指标的主图用图表包。', '多只股票的小卡网格用 mini-k-card-grid。'],
+    a11y: [
+      'default：整件 role=group；绘图区可聚焦，← → 一根一根读开高低收与涨跌幅，经 aria-live 读出。',
+      'compact：role=img，读屏名是「名字 收 最新收盘 涨跌幅」。',
+      '涨跌不只靠颜色：读数的涨跌幅带正负号。',
+    ],
+  },
   'intraday-series': {
     aliases: ['分时图', '盘中走势', '分钟线', 'Intraday chart', 'Minute series'],
     use: [
@@ -13,7 +40,7 @@ const cnBatch4: GuidanceMap = {
     ],
     avoid: [
       '日以上的序列用 SeriesExplorer 或 BrushChart。',
-      '单只股票的价格分时（带均价线、成交量副图）不是它的活：它不带均价线与昨收基线。',
+      '单只股票的价格分时（带均价线、成交量副图）用 intraday-chart。',
       '不要塞超过 7 条序列：颜色只有 series-1..7，再多的折进「其他」或拆成小多图。',
     ],
     a11y: [

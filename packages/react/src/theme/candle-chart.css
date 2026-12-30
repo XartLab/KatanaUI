@@ -1,0 +1,145 @@
+/* SPDX-License-Identifier: MIT */
+/* CandleChart 日 K 图（#536，搬自 KATANAview #2986 的 .kc-pv-candles 与 #2981 的 .kc-mini-candle）：整像素排，crispEdges，线宽与字不随拉伸变形。
+   涨跌色只走 --pnl-up / --pnl-down（跟 data-updown 换）；平（一字板压前收、十字星）用平色；均线色由件写进 --k-candle-ma（series-2 / 5 / 4，避开红绿）。
+   行情面一秒刷几次：不加任何过渡与动效。 */
+.k-candle {
+  /* 宽度不由里面的 svg 撑：svg 按量到的宽画，件的最小宽是 0，放进 grid / flex / 表格格子都跟着格子走（第 1 轮看图：1fr 两栏被 480px 的初值撑破）。 */
+  contain: inline-size;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  color: var(--k-content-secondary-foreground);
+  font: var(--text-num-sm) var(--font-num-small);
+  font-variant-numeric: tabular-nums;
+}
+.k-candle-legend {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+  overflow: hidden;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.k-candle-legend > span {
+  color: var(--k-candle-ma);
+}
+.k-candle-legend b {
+  font-weight: 500;
+}
+.k-candle-plot {
+  position: relative;
+  flex: none;
+  touch-action: pan-y;
+}
+.k-candle-plot:focus-visible {
+  outline: var(--k-focused-outlineWidth) solid var(--k-focused-outlineColor);
+  outline-offset: 2px;
+}
+.k-candle-svg {
+  display: block;
+  overflow: visible;
+}
+.k-candle-grid {
+  stroke: var(--chart-grid);
+  stroke-width: 1;
+}
+.k-candle-bar line {
+  stroke-width: 1;
+}
+.k-candle-bar[data-tone='up'] line {
+  stroke: var(--pnl-up);
+}
+.k-candle-bar[data-tone='up'] rect {
+  fill: var(--pnl-up);
+}
+.k-candle-bar[data-tone='down'] line {
+  stroke: var(--pnl-down);
+}
+.k-candle-bar[data-tone='down'] rect {
+  fill: var(--pnl-down);
+}
+.k-candle-bar[data-tone='flat'] line {
+  stroke: var(--k-tone-flat-foreground);
+}
+.k-candle-bar[data-tone='flat'] rect {
+  fill: var(--k-tone-flat-foreground);
+}
+.k-candle-ma {
+  fill: none;
+  stroke: var(--k-candle-ma);
+  stroke-linejoin: round;
+  stroke-width: 1;
+}
+/* 量柱 45%：日 K 的柱宽（最宽 11px）比分时的 1px 柱重得多，60% 时量柱区压过蜡烛（第 1 轮看图）。 */
+.k-candle-vol[data-tone='up'] {
+  fill: color-mix(in srgb, var(--pnl-up) 45%, transparent);
+}
+.k-candle-vol[data-tone='down'] {
+  fill: color-mix(in srgb, var(--pnl-down) 45%, transparent);
+}
+.k-candle-vol[data-tone='flat'] {
+  fill: color-mix(in srgb, var(--k-tone-flat-foreground) 45%, transparent);
+}
+.k-candle-cross {
+  stroke: var(--chart-crosshair);
+  stroke-dasharray: 2 2;
+  stroke-width: 1;
+}
+/* 区间最高最低价：贴着影线端，字在影线端之外（最高往上、最低往下），左半边往右写、右半边往左写。 */
+.k-candle-extreme {
+  position: absolute;
+  color: var(--k-content-secondary-foreground);
+  pointer-events: none;
+  white-space: nowrap;
+}
+.k-candle-extreme[data-extreme='high'] {
+  translate: 3px -100%;
+}
+.k-candle-extreme[data-extreme='low'] {
+  translate: 3px 0;
+}
+.k-candle-extreme[data-extreme='high'][data-align='end'] {
+  translate: calc(-100% - 3px) -100%;
+}
+.k-candle-extreme[data-extreme='low'][data-align='end'] {
+  translate: calc(-100% - 3px) 0;
+}
+.k-candle-tone[data-tone='up'] {
+  color: var(--k-tone-up-foreground);
+}
+.k-candle-tone[data-tone='down'] {
+  color: var(--k-tone-down-foreground);
+}
+.k-candle-empty {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  color: var(--k-content-secondary-foreground);
+  font: var(--text-caption) var(--font-sans);
+}
+
+/* 读数框最宽到绘图区的一半：窄图里框只占光标的另一半边；放不下先截名字，数照写全（同分时，第 3 轮看图）。 */
+.k-candle-readout {
+  max-width: calc(50% - 14px);
+}
+.k-candle-readout .k-ck-tip-row {
+  min-width: 0;
+}
+.k-candle-readout .k-ck-tip-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.k-candle-readout .k-ck-tip-value {
+  flex: none;
+  white-space: nowrap;
+}
