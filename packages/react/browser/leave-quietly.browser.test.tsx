@@ -7,7 +7,7 @@ import { mount } from './render.tsx'
 
 type Step = 'a' | 'b' | null
 
-test.each([false, true])('拆掉整组不量滑块，换选中项量（严格模式 %s）', async (strict) => {
+async function switchThenLeave(strict: boolean) {
   const handle: { set?: (step: Step) => void } = {}
   function Host() {
     const [value, setValue] = useState<Step>('a')
@@ -48,4 +48,7 @@ test.each([false, true])('拆掉整组不量滑块，换选中项量（严格模
   } finally {
     spy.mockRestore()
   }
-})
+}
+
+test('拆掉整组不量滑块，换选中项量', () => switchThenLeave(false))
+test('严格模式下也一样', () => switchThenLeave(true))
