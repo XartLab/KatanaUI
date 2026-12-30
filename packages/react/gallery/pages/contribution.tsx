@@ -93,7 +93,13 @@ function BarRow({
       <span style={NAME} title={name}>
         {name}
       </span>
-      <ContributionBar parts={parts} max={max} label={label} labels={BAR_LABELS} active={active} onActive={onActive} />
+      <ContributionBar
+        parts={parts}
+        max={max}
+        text={{ label: label, labels: BAR_LABELS }}
+        active={active}
+        onActive={onActive}
+      />
       <span style={NUM}>{score}</span>
     </div>
   )
@@ -295,8 +301,7 @@ export function ContributionBarDemo() {
             key={stock.name}
             parts={contributionOf(stock).map(({ part }) => part)}
             max={100}
-            label={`${stock.name}的${summaryOf(stock)}`}
-            labels={BAR_LABELS}
+            text={{ label: `${stock.name}的${summaryOf(stock)}`, labels: BAR_LABELS }}
           />
         ))}
       </div>

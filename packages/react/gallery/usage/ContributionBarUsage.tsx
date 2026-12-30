@@ -19,7 +19,7 @@ export function ContributionBarUsage() {
       <ContributionBar
         parts={PARTS}
         max={100}
-        label="Leader score 65, from 4 of 5 items"
+        text={{ label: 'Leader score 65, from 4 of 5 items' }}
         active={active}
         onActive={(key) => setActive(key)}
       />

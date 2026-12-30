@@ -15870,10 +15870,10 @@
           "description": "Full score: the whole bar's length in points."
         },
         {
-          "name": "label",
-          "type": "string",
+          "name": "text",
+          "type": "{ label: string labels?: Partial<ContributionBarLabels> formatValue?: (value: number) => string }",
           "required": true,
-          "description": "The bar's accessible name (e.g."
+          "description": "The bar's words: `label` is the accessible name (e.g."
         },
         {
           "name": "active",
@@ -15887,19 +15887,6 @@
           "type": "(key: string | null, target: HTMLElement | null) => void",
           "required": false,
           "description": "Called when the pointer moves onto a segment or off the bar, and on keyboard focus and arrow keys; the target is the segment or the bar (null when leaving)."
-        },
-        {
-          "name": "labels",
-          "type": "Partial<ContributionBarLabels>",
-          "required": false,
-          "description": "Words for the accessible name and the live readout (defaults are English)."
-        },
-        {
-          "name": "formatValue",
-          "type": "(value: number) => string",
-          "required": false,
-          "default": "formatContribution",
-          "description": "Formats points in the accessible name; one decimal by default."
         },
         {
           "name": "className",
@@ -15956,10 +15943,10 @@
           "description": "Full score: the whole bar's length in points."
         },
         {
-          "name": "label",
-          "type": "string",
+          "name": "text",
+          "type": "{ label: string labels?: Partial<ContributionBarLabels> formatValue?: (value: number) => string }",
           "required": true,
-          "description": "The bar's accessible name (e.g."
+          "description": "The bar's words: `label` is the accessible name (e.g."
         },
         {
           "name": "active",
@@ -15972,18 +15959,6 @@
           "type": "(key: string | null, target: HTMLElement | null) => void",
           "required": false,
           "description": "Called when the pointer moves onto a segment or off the bar, and on keyboard focus and arrow keys; the target is the segment or the bar (null when leaving)."
-        },
-        {
-          "name": "labels",
-          "type": "Partial<ContributionBarLabels>",
-          "required": false,
-          "description": "Words for the accessible name and the live readout (defaults are English)."
-        },
-        {
-          "name": "formatValue",
-          "type": "(value: number) => string",
-          "required": false,
-          "description": "Formats points in the accessible name; one decimal by default."
         },
         {
           "name": "className",

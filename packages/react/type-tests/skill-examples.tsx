@@ -68,7 +68,7 @@ export function ScoreBreakdown() {
           { key: 'turnover', label: t('Turnover'), value: null, color: colors.turnover! },
         ]}
         max={100}
-        label={t('Score 29, from 1 of 2 items')}
+        text={{ label: t('Score 29, from 1 of 2 items') }}
         active={hover?.key ?? null}
         onActive={(key, el) => setHover(el ? { key, el } : null)}
       />

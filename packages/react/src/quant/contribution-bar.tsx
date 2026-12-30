@@ -26,16 +26,16 @@ export type ContributionBarProps = {
   parts: readonly ContributionPart[]
   /** Full score: the whole bar's length in points. */
   max: number
-  /** The bar's accessible name (e.g. "Leader score 72, from 5 of 6 items"); the items and their points are appended. */
-  label: string
+  /** The bar's words: `label` is the accessible name (e.g. "Leader score 72, from 5 of 6 items"; the items and their points are appended), `labels` the words for the accessible name and the live readout (defaults are English), `formatValue` formats points in the accessible name (one decimal by default). */
+  text: {
+    label: string
+    labels?: Partial<ContributionBarLabels>
+    formatValue?: (value: number) => string
+  }
   /** Key of the segment being looked at: it stays solid and the others dim. `null` or unknown keys dim nothing. */
   active?: string | null
   /** Called when the pointer moves onto a segment or off the bar, and on keyboard focus and arrow keys; the target is the segment or the bar (null when leaving). Giving it makes the bar focusable. */
   onActive?: (key: string | null, target: HTMLElement | null) => void
-  /** Words for the accessible name and the live readout (defaults are English). */
-  labels?: Partial<ContributionBarLabels>
-  /** Formats points in the accessible name; one decimal by default. */
-  formatValue?: (value: number) => string
   /** Extra class on the root element. */
   className?: string
   /** Inline style on the root element. */
@@ -47,11 +47,9 @@ const pct = (fraction: number) => `${fraction * 100}%`
 export function ContributionBar({
   parts,
   max,
-  label,
+  text: { label, labels, formatValue = formatContribution },
   active = null,
   onActive,
-  labels,
-  formatValue = formatContribution,
   className,
   style,
 }: ContributionBarProps) {

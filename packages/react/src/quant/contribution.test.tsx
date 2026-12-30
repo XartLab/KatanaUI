@@ -87,13 +87,13 @@ describe('describeContribution', () => {
 
 describe('ContributionBar 结构', () => {
   it('有 onActive 才可聚焦；role=img 的名字里有各段的数', () => {
-    const html = renderToStaticMarkup(<ContributionBar parts={[part('a', 20)]} max={100} label="S" />)
+    const html = renderToStaticMarkup(<ContributionBar parts={[part('a', 20)]} max={100} text={{ label: 'S' }} />)
     expect(html).toContain('role="img"')
     expect(html).toContain('aria-label="S: A 20"')
     expect(html).not.toContain('tabindex')
     expect(html).not.toContain('aria-live')
     const live = renderToStaticMarkup(
-      <ContributionBar parts={[part('a', 20)]} max={100} label="S" onActive={() => undefined} />,
+      <ContributionBar parts={[part('a', 20)]} max={100} text={{ label: 'S' }} onActive={() => undefined} />,
     )
     expect(live).toContain('tabindex="0"')
     expect(live).toContain('aria-live="polite"')
@@ -101,17 +101,19 @@ describe('ContributionBar 结构', () => {
 
   it('active：那段 data-state=active，其余 dim；不认识的 key 不让谁变淡', () => {
     const parts = [part('a', 20), part('b', 30)]
-    const html = renderToStaticMarkup(<ContributionBar parts={parts} max={100} label="S" active="b" />)
+    const html = renderToStaticMarkup(<ContributionBar parts={parts} max={100} text={{ label: 'S' }} active="b" />)
     expect(html).toMatch(/data-key="a" data-state="dim"/)
     expect(html).toMatch(/data-key="b" data-state="active"/)
-    const none = renderToStaticMarkup(<ContributionBar parts={parts} max={100} label="S" active="zzz" />)
+    const none = renderToStaticMarkup(<ContributionBar parts={parts} max={100} text={{ label: 'S' }} active="zzz" />)
     expect(none).not.toContain('data-state')
   })
 
   it('超满分有末端标记，负贡献有斜纹', () => {
-    const over = renderToStaticMarkup(<ContributionBar parts={[part('a', 120)]} max={100} label="S" />)
+    const over = renderToStaticMarkup(<ContributionBar parts={[part('a', 120)]} max={100} text={{ label: 'S' }} />)
     expect(over).toContain('data-slot="contribution-overflow"')
-    const neg = renderToStaticMarkup(<ContributionBar parts={[part('a', 50), part('b', -10)]} max={100} label="S" />)
+    const neg = renderToStaticMarkup(
+      <ContributionBar parts={[part('a', 50), part('b', -10)]} max={100} text={{ label: 'S' }} />,
+    )
     expect(neg).toContain('data-slot="contribution-deduction"')
   })
 })
