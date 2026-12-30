@@ -1,0 +1,140 @@
+/* SPDX-License-Identifier: MIT */
+/* MarginalPlot（#460 M2）：块的位置由 marginalLayout 算好写进 style，这里只管样子。
+   格色在画布上（--k-heat-1…5 解析成实色），等高线描边读 --k-heat-2…5；投影条 heat-2，选中的那一根 heat-5；准线点线读 --k-chart-crosshair-borderColor。
+   准线与读数高频刷新，不加动效；只有视图切换的两层交叉淡入（--dur-gentle / --ease-gentle）。 */
+.k-mplot {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+}
+.k-mplot-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.k-mplot-readout {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 18px;
+}
+.k-mplot-readout .k-xread {
+  top: 0;
+  left: 0;
+  max-width: 100%;
+}
+.k-mplot-frame {
+  position: relative;
+  max-width: 100%;
+}
+.k-mplot-frame > * {
+  position: absolute;
+}
+.k-mplot-corner {
+  display: flex;
+  align-items: flex-end;
+  padding: 0 6px 4px 0;
+}
+.k-mplot-yname,
+.k-mplot-xname {
+  overflow: hidden;
+  color: var(--k-chart-axis-foreground);
+  font: var(--text-caption) var(--font-sans-small);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.k-mplot-yname {
+  min-width: 0;
+}
+.k-mplot-xname {
+  margin-top: 0;
+  margin-bottom: 0;
+  text-align: center;
+}
+.k-mplot-strip {
+  overflow: visible;
+}
+.k-mplot-bars {
+  fill: var(--k-heat-2);
+}
+.k-mplot-bar-on {
+  fill: var(--k-heat-5);
+}
+.k-mplot-strip-value {
+  fill: var(--k-content-primary-foreground);
+  font: var(--text-num-sm) var(--font-num-small);
+  font-variant-numeric: tabular-nums;
+  paint-order: stroke;
+  stroke: var(--k-surface-base-background);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+.k-mplot-cross {
+  stroke: var(--k-chart-crosshair-borderColor);
+  stroke-dasharray: 2 2;
+  stroke-width: 1;
+  shape-rendering: crispEdges;
+  pointer-events: none;
+}
+.k-mplot-axis {
+  pointer-events: none;
+  color: var(--k-chart-axis-foreground);
+  font: var(--text-num-sm) var(--font-num-small);
+  font-variant-numeric: tabular-nums;
+}
+.k-mplot-axis > span {
+  position: absolute;
+  white-space: nowrap;
+}
+.k-mplot-axis[data-axis='y'] > span {
+  right: 6px;
+  translate: 0 round(nearest, -50%, 1px);
+}
+.k-mplot-axis[data-axis='x'] > span {
+  top: 4px;
+  translate: round(nearest, -50%, 1px) 0;
+}
+.k-mplot-axis[data-axis='x'] > span[data-edge='end'] {
+  translate: -100% 0;
+}
+.k-mplot-plot {
+  box-shadow: inset 0 0 0 1px var(--k-chart-grid-borderColor);
+  cursor: crosshair;
+  touch-action: none;
+}
+.k-mplot-raster,
+.k-mplot-contour,
+.k-mplot-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.k-mplot-raster,
+.k-mplot-contour {
+  transition: opacity var(--dur-gentle) var(--ease-gentle);
+}
+.k-mplot-contour {
+  opacity: 0;
+  fill: none;
+  stroke-width: 1;
+}
+.k-mplot[data-view='contour'] .k-mplot-contour {
+  opacity: 1;
+}
+.k-mplot[data-view='contour'] .k-mplot-plot:not([data-flat]) .k-mplot-raster {
+  opacity: 0;
+}
+.k-mplot-cell {
+  fill: none;
+  stroke: var(--k-content-primary-foreground);
+  stroke-width: 1;
+  shape-rendering: crispEdges;
+}
+.k-mplot-plot:not([data-pinned]) .k-mplot-cell {
+  stroke-opacity: 0.5;
+}

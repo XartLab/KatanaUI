@@ -11,6 +11,7 @@ import { FX3B_PAGES } from './fx3b-pages.ts'
 import { ARC_TOOLS_PAGES } from './arc-tools-pages.ts'
 import { SOURCED_NUMBER_PAGES } from './sourced-number-pages.ts'
 import { CONTRIBUTION_PAGES } from './contribution-pages.ts'
+import { MARGINAL_PLOT_PAGES } from './marginal-plot-page.ts'
 
 export type GroupId =
   | 'forms'
@@ -12356,6 +12357,7 @@ export const PAGES: readonly DocPage[] = [
   ...FX3A_PAGES,
   ...FX3B_PAGES,
   ...ARC_TOOLS_PAGES,
+  ...MARGINAL_PLOT_PAGES,
   {
     id: 'aurora-curtain',
     group: 'motion',

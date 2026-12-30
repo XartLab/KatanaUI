@@ -2,7 +2,7 @@
 import { CnFunction } from "cn";
 import { CSSProperties, ComponentProps, ElementType, HTMLAttributes, KeyboardEvent as KeyboardEvent$1, PointerEvent as PointerEvent$1, ReactElement, ReactNode, Ref, RefObject } from "react";
 import { Accordion as Accordion$1, AccordionItem as AccordionItem$1, AccordionPanel, AccordionTrigger as AccordionTrigger$1 } from "@ui-sdk/react/accordion";
-import { Severity, SeverityExt } from "./series-geometry.js";
+import { ChartStatusProps, Severity, SeverityExt } from "./series-geometry.js";
 import { AlertDialog as AlertDialog$1, AlertDialogBackdrop, AlertDialogContent as AlertDialogContent$1, AlertDialogDescription as AlertDialogDescription$1, AlertDialogTitle as AlertDialogTitle$1, AlertDialogTrigger as AlertDialogTrigger$1 } from "@ui-sdk/react/alert-dialog";
 import { VariantProps } from "class-variance-authority";
 import { Checkbox as Checkbox$1 } from "@ui-sdk/react/checkbox";
@@ -3752,6 +3752,55 @@ export type RangeHistogramSliderProps = {
 export declare function RangeHistogramSlider({ counts, min, max, step, value, defaultValue, onValueChange, formatValue, labels, label, describe, className }: RangeHistogramSliderProps): import("react").JSX.Element;
 /** 把一列数分进 bins 个等宽的箱（[min, max]，最后一箱含 max）；不是有限数或在范围外的丢掉。 */
 export declare function histogramBins(values: readonly number[], min: number, max: number, bins: number): number[];
+export type MarginalReduce = 'sum' | 'mean' | 'max';
+export type MarginalView = 'raster' | 'contour';
+export type MarginalSize = 'default' | 'small' | 'large';
+export type MarginalData = {
+  /** 行主序：z[行][列]；行是 y，列是 x。行长不齐时短的补缺值。 */
+  z: readonly (readonly number[])[];
+  x?: readonly number[];
+  y?: readonly number[];
+};
+export type MarginalPlotLabels = {
+  /** Accessible name of the plot. 主图的读屏名。 */
+  plot: string;
+  /** Axis names. 横轴、纵轴的名字。 */
+  x: string;
+  y: string;
+  /** Name of the cell value. 格值的名字。 */
+  value: string;
+  /** Names of the top (along x) and left (along y) projections. 顶部、左侧投影的名字。 */
+  xProjection: string;
+  yProjection: string;
+  /** View toggle: group name and the two items. 视图切换：组的读屏名与两个钮的字。 */
+  view: string;
+  raster: string;
+  contour: string;
+  /** Text for a missing value. 缺值写什么。 */
+  missing: string;
+  formatX?: (value: number) => string;
+  formatY?: (value: number) => string;
+  formatValue?: (value: number) => string;
+};
+export type MarginalPlotProps = {
+  /** Row-major grid z[row][col] with optional axis ticks; NaN marks a missing cell. 行主序的格与可选的轴刻度；NaN 是缺值。 */
+  data: MarginalData;
+  /** Initial view: raster cells or contour lines; the toggle switches it in place. 起始视图：格子或等高线，件里的开关就地切换。 */
+  view?: MarginalView;
+  /** How the projections aggregate along each axis. 投影沿轴怎么聚合。 */
+  reduce?: MarginalReduce;
+  /** Plot height and strip thickness. 主图高与投影厚三档。 */
+  size?: MarginalSize;
+  /** Contour levels: a count spread evenly, or explicit values. 等高线：条数（均匀分布）或具体的值。 */
+  levels?: number | readonly number[];
+  /** All text and number formatting. 文字与格式化。 */
+  labels: MarginalPlotLabels;
+  /** Loading, empty and error states of the chart contract. 图表契约的三种状态。 */
+  status?: ChartStatusProps;
+  /** Extra class name on the root. */
+  className?: string;
+};
+export declare function MarginalPlot({ data, view: initialView, reduce, size, levels, labels, status, className }: MarginalPlotProps): import("react").JSX.Element;
 type StaggerOrder = 'forward' | 'center' | 'edges';
 export type TextRevealBy = 'all' | 'line' | 'word' | 'char';
 /** 文字从哪一侧来：bottom 是从下方升上来，top 是从上方落下来；none 原地不动只淡入。 */

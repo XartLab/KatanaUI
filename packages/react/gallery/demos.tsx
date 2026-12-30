@@ -426,6 +426,7 @@ import { FX3A_DEMOS } from './pages/motion-effects-fx3a.tsx'
 import { FX3B_DEMOS } from './pages/motion-effects-fx3b.tsx'
 import { ARC_TOOLS_DEMOS } from './pages/arc-tools.tsx'
 import { BreakdownCardDemo, ContributionBarDemo, UpFlatDownBarDemo } from './pages/contribution.tsx'
+import { MarginalPlotDemo } from './pages/marginal-plot.tsx'
 
 import { RuleBuilderDemo } from './pages/rule-builder.tsx'
 import { BatchProgressDemo, InlineConfirmDemo, OpStatusDemo } from './pages/operations.tsx'
@@ -824,6 +825,7 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
   'row-actions': RowActionsDemo,
   'uptime-bars': UptimeBarsDemo,
   'range-histogram-slider': RangeHistogramSliderDemo,
+  'marginal-plot': MarginalPlotDemo,
   ridgeline: RidgelineDemo,
   'quantile-layers': QuantileLayersDemo,
   'slope-chart': SlopeChartDemo,

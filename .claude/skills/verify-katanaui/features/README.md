@@ -85,6 +85,7 @@
 | [HeatTerrain 热力地形](heat-terrain.md) | 还没有流程（手走） | 平面 / 立体切换、拖动转视角、点柱子推近、复位、悬停读数、键盘 |
 | [MatrixHeat 矩阵热力](matrix-heat.md) | 还没有流程（手走） | 悬停出值与原因、空格不着色、点表头给行 / 列排序、选中、键盘走格、发散色阶 |
 | [HorizonChart 地平线图](horizon-chart.md) | 还没有流程（手走） | 全部行一起扫读、点选、换序、午休断点、缺值断线 |
+| [MarginalPlot 边缘投影图](marginal-plot.md) | 还没有流程（手走） | 准线三块联动、投影高亮与读数、钉住、格子 / 等高线切换不丢准线、最坏情况 |
 | [PercentileBand 分位带](percentile-band.md) | 还没有流程（手走） | 分位带与标注、当前点分位、悬停读值与分位、缺值断线 |
 | [LineChart、BarChart、DonutChart 通用图](arc-charts.md) | 还没有流程（手走）；断言在 `browser/arc-charts-behavior.browser.test.tsx` | 走点读数、图例显隐、断线、正负着色、环的选中与隐去、表格视图 |
 | [NewsFeed 新闻流](news-feed.md) | 还没有流程（手走） | 标题后的标签与来源数（悬停另见）、外部筛选、滚到底加载（加载中 / 出错重试 / 到底了）、分组小标题、bare 侧栏、1 万条虚拟滚动 |

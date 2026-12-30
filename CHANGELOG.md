@@ -80,6 +80,7 @@
 
 - **风场草地 `WindField`。** 一片定向草丝被底风和一对反向旋转的旋翼涡吹弯，旋翼对 16 秒走一圈 8 字，掠过河道时水面起同心波；默认约每 100 px² 3 根，`density` 可加到 10 万根。`still={{ time }}` 定格到某一秒，`rotors`、`stream`、`wind`、`colors`、`flowers` 可调，`onFrame` 每帧回传飞行状态好叠加别的画面；需要 WebGL2，没有时只留 `children`。
 - **切片叠层 `SliceStack`。** 俯视像素切片从下往上叠出体积，`explode` 把层拉开看结构；`prepareSlices` + `drawSliceStack` / `drawSliceShadow` 能画进任意 2D 画布，`sliceToScreen` 算挂件位置。文档站的风场页用它画了一架倾转旋翼机，跟风眼同步、悬停时拆层。
+- **边缘投影图 `MarginalPlot`（#460 M2，从根出口 `@katana-ui/react` 出）。** 一张二维格（`data.z` 行主序，可带 `x`、`y` 刻度，NaN 是缺值）加顶部、左侧两条沿轴聚合的投影，十字准线三块联动，选中的那一列、那一行在投影上高亮并写值；`view` 选格子或等高线（件里一键切换，准线不丢），`reduce` 选 sum / mean / max，`size` 三档，`levels` 给等高线条数或具体值，`status` 走图表的加载 / 空 / 出错。方向键移准线、Shift 大步、Enter 钉住、Esc 取消，读屏播报坐标、格值与两条投影值。格多于主图像素时按 bin 聚合，画在画布上，500 × 500 也不为每格建节点。文字与格式化都在 `labels` 里。
 - **A 股选股。** `MiniKline` 与 `MiniKCardGrid` 共用 MA5/10/20、成交量柱和命中日标记。`FormulaPanel` 支持按组和名称搜索，`FormulaConditions` 可单独展示实际值、比较符、阈值和通过、失败、缺数三种结果。
 - **A 股复盘。** `LimitUpSealChart` 逐股展示折叠午休的封板时段。`ThemeCard` 可传首板与炸板家数，悬停或聚焦成员可读详情。`TurnoverForecast` 可传 `series` 拖动回看预测与昨日基准，省略时沿用原外推算法。
 - **梯队与跌停状态。** `LimitLadder` 的 `history.firstBoard` 传首板家数，`history.completeness` 传 0–1 比例。`direction="down"` 配 `DownLadderLabels` 展示连跌层级和 `ladderDownSummary` 汇总。`LimitStatus` 支持连续跌停、翘板和止跌。
