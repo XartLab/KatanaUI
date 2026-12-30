@@ -12,6 +12,7 @@ import { ARC_TOOLS_PAGES } from './arc-tools-pages.ts'
 import { SOURCED_NUMBER_PAGES } from './sourced-number-pages.ts'
 import { CONTRIBUTION_PAGES } from './contribution-pages.ts'
 import { MARGINAL_PLOT_PAGES } from './marginal-plot-page.ts'
+import { SHEET_PAGES } from './sheet-pages.ts'
 
 export type GroupId =
   | 'forms'
@@ -4802,6 +4803,7 @@ export const PAGES: readonly DocPage[] = [
     states: [
       '无行：显示 emptyText 或空白，表头仍在。',
       '有选中行：一整行底色，Esc 清掉。',
+      '作废行（isVoided，#460）：行上 data-voided，整行降到次级字色、格内字 1px 划线，读屏在行首读 labels.voided；照样能选能点。',
       '有选中行且给了 selectionActions（#355）：表头原地换成选中栏「N 已选」（labels.selectedCount，默认复用 selectedRows）+ 批量操作 + 清除（labels.clearSelection），同高叠放，表体不动；清空后退回表头。',
       '键盘所在行：焦点环；排序列：表头带升降箭头。',
       '只读（interactive=false）：table 语义，表头不是按钮。',
@@ -12358,6 +12360,7 @@ export const PAGES: readonly DocPage[] = [
   ...FX3B_PAGES,
   ...ARC_TOOLS_PAGES,
   ...MARGINAL_PLOT_PAGES,
+  ...SHEET_PAGES,
   {
     id: 'aurora-curtain',
     group: 'motion',

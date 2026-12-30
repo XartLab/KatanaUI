@@ -258,3 +258,9 @@
 @import './theme/contribution-bar.css';
 @import './theme/breakdown-card.css';
 @import './theme/up-flat-down-bar.css';
+/* #460 图纸原语：外框、尺寸线、引线、比例尺、斜线填充。 */
+@import './theme/sheet-frame.css';
+@import './theme/dimension.css';
+@import './theme/leader.css';
+@import './theme/scale-bar.css';
+@import './theme/hatch-fill.css';

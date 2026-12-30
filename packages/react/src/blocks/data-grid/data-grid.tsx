@@ -106,6 +106,7 @@ export function DataGrid<Row extends object>({
   onOpen,
   restoreRow,
   isOpened,
+  isVoided,
   rowClass,
   rowProps,
   renderSubRow,
@@ -949,6 +950,7 @@ export function DataGrid<Row extends object>({
               const { className: extraClass, ...attributes } = extra ?? {}
               const expandable = renderSubRow !== undefined && hasSubRow(row.original)
               const section = isSection(row.id) ? sectionOf(row.original) : null
+              const voided = section === null && isVoided?.(row.original) === true
               return (
                 <div
                   {...attributes}
@@ -958,6 +960,7 @@ export function DataGrid<Row extends object>({
                   data-index={measure ? item.index : undefined}
                   data-row={row.id}
                   data-live-id={live ? row.id : undefined}
+                  data-voided={voided ? '' : undefined}
                   role="row"
                   aria-rowindex={item.index + 2 - (noHeader ? 1 : 0)}
                   aria-selected={interactive && selectable ? selected : undefined}
@@ -1017,13 +1020,14 @@ export function DataGrid<Row extends object>({
                     />
                   )}
                   {section === null &&
-                    row.getVisibleCells().map((cell) => {
+                    row.getVisibleCells().map((cell, cellIndex) => {
                       const column = byId.get(cell.column.id)!
                       const resolved = resolveCell(column, row.original, env)
                       const fill = column.fill?.(row.original)
                       const heat = resolveHeat(column, row.original)
                       const body = (
                         <>
+                          {voided && cellIndex === 0 && <span className="sr-only">{`${texts.voided} `}</span>}
                           {column.cell ? (
                             column.cell(row.original)
                           ) : column.render ? (

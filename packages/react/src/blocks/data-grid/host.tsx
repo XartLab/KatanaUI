@@ -51,6 +51,8 @@ export type DataGridLabels = {
   collapseColumns: string
   /** 行快捷操作按钮条的名字（屏幕阅读器念）。 */
   rowActions: string
+  /** 作废行（isVoided）在行首读出的字，如「已作废」；可省，默认 Voided。 */
+  voided?: string
   sortTitle: (column: { id: string; label: string }) => string
   resizeLabel: (column: { id: string; label: string }) => string
   /** 选了几行（多于一行时读出来）；给对象而不是数，宿主的复数写法好跟原来的文案对上。 */
@@ -195,6 +197,7 @@ export function resolveLabels(host: DataGridHost | undefined) {
     sections: { ...DEFAULT_LABELS.sections, ...given?.sections },
     selectedCount: selectedCountOf(given),
     clearSelection: given?.clearSelection ?? 'Clear',
+    voided: given?.voided ?? 'Voided',
   }
 }
 
