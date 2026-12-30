@@ -331,15 +331,16 @@ type DataGridProps<Row extends object> = {
    */
   restoreRow?: string | null;
   /**
-   * Whether a row is the one currently open (an accent stripe on its left).
-   * 正开着的那一行（左边一道强调色）。
+   * Row state predicates: `isOpened` marks the row currently open (an accent stripe on its left);
+   * `isVoided` marks a voided row (suspended, delisted, cancelled): the whole row is struck through and
+   * grayed, carries data-voided, and screen readers read labels.voided before it. Appearance only —
+   * voided rows still select, open and sort.
+   * 行状态：isOpened 是正开着的那一行（左边一道强调色）；isVoided 是作废的行（停牌、退市、已撤销：整行划掉降灰、打 data-voided、读屏在行首读 labels.voided，只改样子，照样能选、能点、能排序）。
    */
-  isOpened?: (row: Row) => boolean;
-  /**
-   * Whether a row is voided (suspended, delisted, cancelled): the whole row is struck through and grayed, carries data-voided, and screen readers read labels.voided before it.
-   * 作废的行（停牌、退市、已撤销）：整行划掉并降灰，行上打 data-voided，读屏在行首读出 labels.voided。只改样子，照样能选、能点、能排序。
-   */
-  isVoided?: (row: Row) => boolean;
+  rowState?: {
+    isOpened?: (row: Row) => boolean;
+    isVoided?: (row: Row) => boolean;
+  };
   /** Extra class name for a row. */
   rowClass?: (row: Row) => string | undefined;
   /**
@@ -591,7 +592,7 @@ type DataGridProps<Row extends object> = {
   /** Extra class names per part. */
   classNames?: Partial<Record<GridSlot, string>>;
 };
-export declare function DataGrid<Row extends object>({ columns, layout, rows, rowId, label, sort, onSortChange, sortRemovable, onLayoutChange, onResize, onResetColumns, onOpen, restoreRow, isOpened, isVoided, rowClass, rowProps, renderSubRow, expanded, onExpandedChange, defaultExpanded, menu, rowActions, extrasFirst, menuTail, panelMenu, rowInfo, askText, exportName, onExport, foot, summary, presorted, rowTree, timeZone, sortLocale, collapseColumns, containerWidth, density, locale, hideHeader, headExtra, headEnd, autoRowHeight, ruled, selectable, selectionActions, interactive, fit, stretch, maxHeight, live, rowOrder, onRowOrderChange, rowSection, collapsedSections, defaultCollapsedSections, onSectionCollapsedChange, sectionSummary, sectionAggregates, onCursorChange, renderCards, view: viewProp, defaultView, onViewChange, viewLabels, classNames }: DataGridProps<Row>): import("react").JSX.Element;
+export declare function DataGrid<Row extends object>({ columns, layout, rows, rowId, label, sort, onSortChange, sortRemovable, onLayoutChange, onResize, onResetColumns, onOpen, restoreRow, rowState, rowClass, rowProps, renderSubRow, expanded, onExpandedChange, defaultExpanded, menu, rowActions, extrasFirst, menuTail, panelMenu, rowInfo, askText, exportName, onExport, foot, summary, presorted, rowTree, timeZone, sortLocale, collapseColumns, containerWidth, density, locale, hideHeader, headExtra, headEnd, autoRowHeight, ruled, selectable, selectionActions, interactive, fit, stretch, maxHeight, live, rowOrder, onRowOrderChange, rowSection, collapsedSections, defaultCollapsedSections, onSectionCollapsedChange, sectionSummary, sectionAggregates, onCursorChange, renderCards, view: viewProp, defaultView, onViewChange, viewLabels, classNames }: DataGridProps<Row>): import("react").JSX.Element;
 /**
  * Pure model of GroupedTable: split rows into groups, order the groups by a summary number, put the ungrouped rows in a trailing "other" group,
  * and flatten to the header-plus-rows list DataGrid's sections understand.
@@ -640,7 +641,7 @@ export declare function countPassed<Row>(rows: readonly Row[], passed: (row: Row
   k: number;
   n: number;
 };
-type RowProps = 'columns' | 'rows' | 'rowId' | 'onOpen' | 'restoreRow' | 'isOpened' | 'rowClass' | 'rowProps' | 'rowActions' | 'renderSubRow' | 'menu' | 'askText' | 'rowInfo' | 'summary' | 'sectionAggregates' | 'expanded' | 'onExpandedChange' | 'defaultExpanded' | 'rowTree' | 'rowOrder' | 'onRowOrderChange' | 'presorted' | 'rowSection' | 'sectionSummary' | 'collapsedSections' | 'defaultCollapsedSections' | 'onSectionCollapsedChange';
+type RowProps = 'columns' | 'rows' | 'rowId' | 'onOpen' | 'restoreRow' | 'rowState' | 'rowClass' | 'rowProps' | 'rowActions' | 'renderSubRow' | 'menu' | 'askText' | 'rowInfo' | 'summary' | 'sectionAggregates' | 'expanded' | 'onExpandedChange' | 'defaultExpanded' | 'rowTree' | 'rowOrder' | 'onRowOrderChange' | 'presorted' | 'rowSection' | 'sectionSummary' | 'collapsedSections' | 'defaultCollapsedSections' | 'onSectionCollapsedChange';
 type GroupedTableProps<Row extends object> = Omit<DataGridProps<Item<Row>>, RowProps> & {
   /** Column definitions, a module-level constant (same as DataGrid). 列的定义，模块级常量。 */
   columns: readonly GridColumn<Row>[];
@@ -681,8 +682,11 @@ type GroupedTableProps<Row extends object> = Omit<DataGridProps<Item<Row>>, RowP
   summary?: readonly GridSummary<Row>[];
   /** What a plain click on a row does (never called for a group header). 点一行做的事（组头不会触发）。 */
   onOpen?: (row: Row) => void;
-  /** Whether a row is the one currently open. */
-  isOpened?: (row: Row) => boolean;
+  /** Row state predicates (see DataGrid.rowState): which row is open, which rows are voided. */
+  rowState?: {
+    isOpened?: (row: Row) => boolean;
+    isVoided?: (row: Row) => boolean;
+  };
   /** Extra class name for a row. */
   rowClass?: (row: Row) => string | undefined;
   /** Extra attributes for a row. */
@@ -709,7 +713,7 @@ type GroupedTableProps<Row extends object> = Omit<DataGridProps<Item<Row>>, RowP
 };
 /** The row type inside the DataGrid: a data row or a synthetic group header. */
 type Item<Row> = GroupedItem<Row>;
-export declare function GroupedTable<Row extends object>({ columns, rows, rowId, groupBy, groupHeading, otherLabel, groupMetric, groupOrder, groupSummary, groupAggregates, summary, onOpen, isOpened, rowClass, rowProps, rowActions, renderSubRow, menu, askText, rowInfo, collapsed, defaultCollapsed, onCollapsedChange, ...grid }: GroupedTableProps<Row>): import("react").JSX.Element;
+export declare function GroupedTable<Row extends object>({ columns, rows, rowId, groupBy, groupHeading, otherLabel, groupMetric, groupOrder, groupSummary, groupAggregates, summary, onOpen, rowState, rowClass, rowProps, rowActions, renderSubRow, menu, askText, rowInfo, collapsed, defaultCollapsed, onCollapsedChange, ...grid }: GroupedTableProps<Row>): import("react").JSX.Element;
 type ColumnSet = {
   id: string;
   label: string;

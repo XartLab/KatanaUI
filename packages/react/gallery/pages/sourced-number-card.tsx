@@ -41,35 +41,41 @@ export function SourcedNumberCardKinds() {
         caption="空值：值写「—」，补充里说为什么空"
         name="市盈率（TTM）"
         value="—"
-        rows={[
-          ['报告期', '2026 三季报'],
-          ['公告日', '2026-10-30'],
-        ]}
-        notes={['近四个季度净利润合计为负，市盈率没有意义，不显示。']}
-        footer={KEYS_HINT}
+        details={{
+          rows: [
+            ['报告期', '2026 三季报'],
+            ['公告日', '2026-10-30'],
+          ],
+          notes: ['近四个季度净利润合计为负，市盈率没有意义，不显示。'],
+          footer: KEYS_HINT,
+        }}
       />
       <StaticCard
         caption="带补充：几行出处，再几句提醒"
         name="营业收入同比"
         value="+12.84%"
-        rows={[
-          ['报告期', '2026 三季报（累计）'],
-          ['公告日', '2026-10-28'],
-          ['单位', '%'],
-        ]}
-        notes={['上年同期数按追溯调整后的口径。', '含并表子公司，三季度新并入一家。']}
-        footer={KEYS_HINT}
+        details={{
+          rows: [
+            ['报告期', '2026 三季报（累计）'],
+            ['公告日', '2026-10-28'],
+            ['单位', '%'],
+          ],
+          notes: ['上年同期数按追溯调整后的口径。', '含并表子公司，三季度新并入一家。'],
+          footer: KEYS_HINT,
+        }}
       />
       <StaticCard
         caption="长口径折行：一格多行（\n）与超长名栏"
         name="扣非归母净利润"
         value="3.27 亿"
-        rows={[
-          ['报告期', '2026 三季报'],
-          ['口径', '归属于母公司股东的净利润\n扣除非经常性损益\n近四个季度滚动合计（TTM）'],
-          ['归属于母公司股东的非经常性损益合计', '−0.41 亿'],
-        ]}
-        footer={KEYS_HINT}
+        details={{
+          rows: [
+            ['报告期', '2026 三季报'],
+            ['口径', '归属于母公司股东的净利润\n扣除非经常性损益\n近四个季度滚动合计（TTM）'],
+            ['归属于母公司股东的非经常性损益合计', '−0.41 亿'],
+          ],
+          footer: KEYS_HINT,
+        }}
       />
     </div>
   )
@@ -84,15 +90,27 @@ export function SourcedNumberCardTones({ updown }: { updown: 'cn' | 'intl' }) {
   const convention = updown === 'cn' ? '红涨绿跌' : '绿涨红跌'
   return (
     <div style={WRAP} data-updown={updown}>
-      <StaticCard caption={`上涨 tone=up（${convention}）`} name="20 日涨跌幅" value="+18.62%" tone="up" rows={rows} />
+      <StaticCard
+        caption={`上涨 tone=up（${convention}）`}
+        name="20 日涨跌幅"
+        value="+18.62%"
+        tone="up"
+        details={{ rows: rows }}
+      />
       <StaticCard
         caption={`下跌 tone=down（${convention}）`}
         name="20 日涨跌幅"
         value="−7.05%"
         tone="down"
-        rows={rows}
+        details={{ rows: rows }}
       />
-      <StaticCard caption={`零 tone=flat（${convention}）`} name="20 日涨跌幅" value="0.00%" tone="flat" rows={rows} />
+      <StaticCard
+        caption={`零 tone=flat（${convention}）`}
+        name="20 日涨跌幅"
+        value="0.00%"
+        tone="flat"
+        details={{ rows: rows }}
+      />
     </div>
   )
 }
@@ -121,12 +139,14 @@ export function SourcedNumberCardWorst() {
         name="*ST 华夏幸福基业控股（退市整理期）· 归属于母公司股东的扣除非经常性损益后的净利润"
         value="−1,234,567,890.12345678 元"
         tone="down"
-        rows={MANY_ROWS}
-        notes={[
-          '公司已进入退市整理期，最后交易日 2026-12-31；整理期内涨跌幅限制 10%，数据可能不完整。',
-          '出处：https://exchange-filings.example.invalid/disclosure/2026/10/30/000000_2026Q3_annual_report_revision_3.pdf',
-        ]}
-        footer={KEYS_HINT}
+        details={{
+          rows: MANY_ROWS,
+          notes: [
+            '公司已进入退市整理期，最后交易日 2026-12-31；整理期内涨跌幅限制 10%，数据可能不完整。',
+            '出处：https://exchange-filings.example.invalid/disclosure/2026/10/30/000000_2026Q3_annual_report_revision_3.pdf',
+          ],
+          footer: KEYS_HINT,
+        }}
       />
       <StaticCard caption="停牌缺值、只有名与值" name="*ST 某" value="—" />
       <StaticCard
@@ -134,7 +154,7 @@ export function SourcedNumberCardWorst() {
         name="资金费率"
         value="0.00000000%"
         tone="flat"
-        rows={[['结算', '每 8 小时']]}
+        details={{ rows: [['结算', '每 8 小时']] }}
       />
     </div>
   )
@@ -160,26 +180,32 @@ function cardOf(stock: Stock, column: Column): SourcedNumberCardProps {
       name: `${stock.name} · ${COLUMN_NAME.change}`,
       value: stock.change,
       tone: stock.tone,
-      rows: [
-        ['基准', '昨收'],
-        ['更新于', '2026-12-16 15:00:03'],
-      ],
+      details: {
+        rows: [
+          ['基准', '昨收'],
+          ['更新于', '2026-12-16 15:00:03'],
+        ],
+      },
     }
   if (column === 'pe' && stock.pe === '—')
     return {
       name: `${stock.name} · ${COLUMN_NAME.pe}`,
       value: '—',
-      rows: [['报告期', '2026 三季报']],
-      notes: ['近四个季度净利润合计为负，市盈率没有意义。'],
+      details: {
+        rows: [['报告期', '2026 三季报']],
+        notes: ['近四个季度净利润合计为负，市盈率没有意义。'],
+      },
     }
   return {
     name: `${stock.name} · ${COLUMN_NAME[column]}`,
     value: stock[column],
-    rows: [
-      ['报告期', '2026 三季报'],
-      ['公告日', '2026-10-30'],
-      ['口径', column === 'pe' ? '收盘价 ÷ 近四季每股收益\n扣非' : '累计同比，追溯调整后'],
-    ],
+    details: {
+      rows: [
+        ['报告期', '2026 三季报'],
+        ['公告日', '2026-10-30'],
+        ['口径', column === 'pe' ? '收盘价 ÷ 近四季每股收益\n扣非' : '累计同比，追溯调整后'],
+      ],
+    },
   }
 }
 

@@ -613,11 +613,15 @@ type PopoverCompat = CompatContent & {
   /** Whether the popover flips to stay on screen; always on. */
   avoidCollisions?: boolean;
 };
-declare function PopoverContent({ className, align, sideOffset, variant, material, onEscapeKeyDown, onPointerDownOutside, onFocusOutside, onInteractOutside, onOpenAutoFocus, onCloseAutoFocus, forceMount, asChild, hideWhenDetached, avoidCollisions: _avoidCollisions, children, ref, ...props }: Omit<ComponentProps<typeof PopoverContent$1>, 'render' | 'children' | 'initialFocus' | 'finalFocus' | 'keepMounted' | 'inline' | 'anchor'> & PopoverCompat & {
-  /** Skin of the popup. */
-  variant?: keyof typeof skin;
-  /** Surface: `glass` follows the theme; `solid` is opaque with no blur (data cards over tables). */
-  material?: OverlayMaterial;
+declare function PopoverContent({ className, align, sideOffset, appearance, onEscapeKeyDown, onPointerDownOutside, onFocusOutside, onInteractOutside, onOpenAutoFocus, onCloseAutoFocus, forceMount, asChild, hideWhenDetached, avoidCollisions: _avoidCollisions, children, ref, ...props }: Omit<ComponentProps<typeof PopoverContent$1>, 'render' | 'children' | 'initialFocus' | 'finalFocus' | 'keepMounted' | 'inline' | 'anchor'> & PopoverCompat & {
+  /**
+   * How the popup looks: `variant` is its skin (`panel` default, `menu`, `bare`); `material` is its surface —
+   * `glass` follows the theme, `solid` always draws the opaque overlay fill with no blur (data cards over tables).
+   */
+  appearance?: {
+    variant?: keyof typeof skin;
+    material?: OverlayMaterial;
+  };
   /** The content. */
   children?: ReactNode;
 }): import("react").JSX.Element;
@@ -1263,7 +1267,8 @@ export declare function useStatusFlash(status: string | null | undefined): {
  * 子元素用 data-live-id 标识；没渲染的行（虚拟列表之外的）没有元素，跳过；新出现的行没有旧位置，也跳过（它走 useEnterMarks）。
  * 用 Web Animations API 的 element.animate，只动 transform，不改 DOM 顺序，也不占用元素的 className / style。
  * layout（可选，如行高）跟 ids 一起变时不播、直接到位：行在变高，只挪位置会让挪动中的行互相盖住（#552）。
- * 每次提交都记一次各行的位置（行高变了也要有最新的「旧位置」），但只有 ids 变了才播。动画播到一半又被重排时，从当前看到的位置接着走。
+ * 旧位置在顺序要变的那次渲染里量：这时 DOM 还没动，量到的就是眼前看到的（播到一半的行带着它此刻的位移，所以接着走不跳），
+ * 顺序没变的提交一次都不量。以前每次提交都量，刚写完 DOM 就读，逼浏览器当场重算（切页时每张表一次）。
  */
 export declare function useFlipList(containerRef: RefObject<HTMLElement | null>, ids: readonly string[], layout?: string | number): void;
 export type MotionPreferenceValue = 'full' | 'reduce' | 'system';
@@ -1650,12 +1655,12 @@ export type SourcedNumberCardProps = {
   value: string;
   /** Colors the value as a price change (follows `data-updown`). Leave it out to keep the value uncolored. */
   tone?: Tone;
-  /** "Label: value" lines: report period, filing date, unit, basis… */
-  rows?: readonly SourcedNumberRow[];
-  /** Sentences under the lines: why the value is missing, caveats. */
-  notes?: readonly string[];
-  /** Small line at the bottom, e.g. how to move between cells with the keyboard. */
-  footer?: ReactNode;
+  /** Everything under the heading: `rows` are "label: value" lines (report period, filing date, unit, basis…), `notes` sentences under the lines (why the value is missing, caveats), `footer` a small line at the bottom (e.g. how to move between cells with the keyboard). */
+  details?: {
+    rows?: readonly SourcedNumberRow[];
+    notes?: readonly string[];
+    footer?: ReactNode;
+  };
   /** Id for `aria-describedby` on the cell the card describes. */
   id?: string;
   /** Extra class on the root element. */
@@ -1664,7 +1669,7 @@ export type SourcedNumberCardProps = {
   style?: CSSProperties;
 };
 /** Hover card for one number in a table: name and value, where it comes from, and notes. Layout only; open it in your own popover. */
-export declare function SourcedNumberCard({ name, value, tone, rows, notes, footer, id, className, style }: SourcedNumberCardProps): import("react").JSX.Element;
+export declare function SourcedNumberCard({ name, value, tone, details, id, className, style }: SourcedNumberCardProps): import("react").JSX.Element;
 /** Size of a tag: sm is the micro superscript size, md the caption size. */
 export type TagSize = 'sm' | 'md';
 /**
@@ -6905,18 +6910,18 @@ export type ScaleBarProps = {
   pxPerUnit: number;
   /** How many units the whole bar stands for. 条代表多少单位。 */
   length: number;
-  /** Number of alternating segments; 4 by default. 分几段（黑白相间）。默认 4。 */
-  segments?: number;
-  /** Unit written after the last value. 单位（调用方给的字，如「mm」）。 */
-  unit?: string;
-  /** Formats a tick value. 刻度数怎么写；默认最多 6 位有效数字、不带千分位。 */
-  format?: (value: number) => string;
+  /** The ticks: `segments` alternating segments (4 by default), `unit` written after the last value (the caller's word, e.g. "mm"), `format` how a tick value is written (default at most 6 significant digits, no thousands separator). 分段、单位与刻度数格式。 */
+  ticks?: {
+    segments?: number;
+    unit?: string;
+    format?: (value: number) => string;
+  };
   /** Accessible name, e.g. the range and unit. 读屏名（如「比例尺 0 到 40 mm」），由调用方写。 */
   'aria-label': string;
   /** Extra class name on the group. */
   className?: string;
 };
-export declare function ScaleBar({ x, y, pxPerUnit, length, segments, unit, format, 'aria-label': ariaLabel, className }: ScaleBarProps): import("react").JSX.Element | null;
+export declare function ScaleBar({ x, y, pxPerUnit, length, ticks, 'aria-label': ariaLabel, className }: ScaleBarProps): import("react").JSX.Element | null;
 export type HatchFillProps = {
   /** Shapes to fill; give them no fill of their own. 要填的形状；不要给它们写 fill。 */
   children: ReactNode;
@@ -7487,32 +7492,39 @@ export interface WindFieldProps {
    * An optional fourth colour paints the flower heads (see `flowers`).
    */
   colors?: readonly [string, string, string] | readonly [string, string, string, string];
-  /** Share of strands (0–1) that carry a flower head in the fourth colour. */
-  flowers?: number;
+  /**
+   * The scene: `density` strands per 100 px² (total capped at 100,000), `length` strand length in px before the
+   * depth taper, `seed` layout seed (same seed and size plant the same strands), `speed` time multiplier
+   * (1 runs one full loop every 16 seconds), `wind` ambient wind speed in px/s blowing left to right with
+   * travelling gusts.
+   */
+  scene?: {
+    density?: number;
+    length?: number;
+    seed?: number;
+    speed?: number;
+    wind?: number;
+  };
+  /**
+   * What's drawn over the strands: `flowers` share of strands (0–1) that carry a flower head in the fourth
+   * colour, `rotors` the counter-rotating rotor pair sweeping a figure eight, `stream` a winding stream cut
+   * through the field (the rotors raise ripples on it).
+   */
+  features?: {
+    flowers?: number;
+    rotors?: boolean;
+    stream?: boolean;
+  };
   /** Called after every drawn frame with the flight and rotor state, to sync an overlay such as the aircraft. */
   onFrame?: (frame: WindFrame) => void;
-  /** Strands per 100 px²; the total is capped at 100,000. */
-  density?: number;
-  /** Strand length in px before the depth taper. */
-  length?: number;
   /** Freezes the wind on the current frame. */
   paused?: boolean;
-  /** Draw the counter-rotating rotor pair sweeping a figure eight. */
-  rotors?: boolean;
-  /** Layout seed: the same seed and size always plant the same strands. */
-  seed?: number;
-  /** Time multiplier; 1 runs one full loop every 16 seconds. */
-  speed?: number;
   /** Draw the frame at this time (seconds) instead of running: for docs and screenshots. */
   still?: {
     time: number;
   };
-  /** Cut a winding stream through the field; the rotors raise ripples on it. */
-  stream?: boolean;
-  /** Ambient wind speed in px/s, blowing left to right with travelling gusts. */
-  wind?: number;
 }
-export declare const WindField: ({ children, className, colors, density, flowers, length, onFrame, paused, rotors, seed, speed, still, stream, wind }: WindFieldProps) => import("react").JSX.Element;
+export declare const WindField: ({ children, className, colors, features, onFrame, paused, scene, still }: WindFieldProps) => import("react").JSX.Element;
 /** 一层：字符行，`.` 和空格透明，其余字符是调色板的键。 */
 export type SliceLayer = readonly string[];
 export interface SlicePose {
@@ -7555,16 +7567,15 @@ export interface SliceStackProps {
   layers: readonly SliceLayer[];
   /** Character → CSS colour or custom property name. */
   palette: Readonly<Record<string, string>>;
-  /** Facing in radians (0 points right). */
-  angle?: number;
-  /** CSS px per pixel. */
-  scale?: number;
-  /** 0 stacked, 1 fully pulled apart. */
-  explode?: number;
-  /** Extra px between layers when fully exploded; defaults to 4 × scale. */
-  explodeGap?: number;
-  /** Draw a soft silhouette shadow under the stack. */
-  shadow?: boolean;
+  /** The pose: `angle` facing in radians (0 points right), `scale` CSS px per pixel, `explode` 0 stacked to 1 fully pulled apart, `explodeGap` extra px between layers when fully exploded (defaults to 4 × scale). */
+  pose?: {
+    angle?: number;
+    scale?: number;
+    explode?: number;
+    explodeGap?: number;
+  };
+  /** `shadow` (default) draws a soft silhouette shadow under the stack; `flat` does not. */
+  variant?: 'shadow' | 'flat';
   /** Extra classes for the canvas. */
   className?: string;
   /** Inline styles merged over the computed canvas size. */
@@ -7572,7 +7583,7 @@ export interface SliceStackProps {
   /** Accessible name; without it the drawing is decorative. */
   label?: string;
 }
-export declare const SliceStack: ({ angle, className, explode, explodeGap, label, layers, palette, scale, shadow, style }: SliceStackProps) => import("react").JSX.Element;
+export declare const SliceStack: ({ className, label, layers, palette, pose, variant, style }: SliceStackProps) => import("react").JSX.Element;
 type FluidToken = `--${string}`;
 /** 调色预设：只用表面色和一个强调色；涨跌、告警这些状态色有含义，不拿来当装饰。 */
 export declare const FLUID_PRESETS: {
@@ -8851,16 +8862,17 @@ export type OpStatusProps = {
  */
 declare function OpStatus({ tone, text, progress, label, className }: OpStatusProps): import("react").JSX.Element;
 export type InlineConfirmProps = {
-  /** One sentence naming what will happen. Also the accessible name of the block. */
-  title: ReactNode;
-  /** What it affects, one item per line. */
-  items: readonly ReactNode[];
-  /** A closing sentence, usually whether it can be undone. */
-  note?: ReactNode;
-  /** Text of the confirm button (the destructive action). */
-  confirmLabel: string;
-  /** Text of the cancel button; it takes focus when the block opens. */
-  cancelLabel: string;
+  /** What the block says: `title` is one sentence naming what will happen (also the accessible name of the block), `items` what it affects, one per line, `note` a closing sentence, usually whether it can be undone. */
+  content: {
+    title: ReactNode;
+    items: readonly ReactNode[];
+    note?: ReactNode;
+  };
+  /** Text of the two buttons: `confirmLabel` the destructive action, `cancelLabel` the one that takes focus when the block opens. */
+  labels: {
+    confirmLabel: string;
+    cancelLabel: string;
+  };
   /** Called when the confirm button is pressed. */
   onConfirm: () => void;
   /** Called when the cancel button is pressed or Escape is pressed inside the block. */
@@ -8884,7 +8896,7 @@ export type InlineConfirmProps = {
  * Enter does nothing; Escape cancels; when it closes, focus goes back to where it was before it opened.
  * 就地的二次确认：不开对话框，在按钮下面展开一块，标题、逐条影响、末尾一句，最后「取消」「确认」。展开时焦点落在取消上，Esc 等于取消，关上后焦点还回打开前的地方。
  */
-declare function InlineConfirm({ title, items, note, confirmLabel, cancelLabel, onConfirm, onCancel, open, focusOnOpen, className }: InlineConfirmProps): import("react").JSX.Element;
+declare function InlineConfirm({ content: { title, items, note }, labels: { confirmLabel, cancelLabel }, onConfirm, onCancel, open, focusOnOpen, className }: InlineConfirmProps): import("react").JSX.Element;
 export type BatchProgressProps = {
   /** What the batch does, one short line. The bar shrinks to its minimum first; only then is the title cut with an ellipsis. */
   title: ReactNode;
@@ -8894,10 +8906,11 @@ export type BatchProgressProps = {
   total: number;
   /** Fill color of the bar (default neutral). Say good or bad in the summary text too, not only by color. */
   tone?: Severity;
-  /** One line under the bar: how many succeeded and failed, written by you. */
-  summary?: ReactNode;
-  /** Buttons at the end of the row (pause, cancel, retry). */
-  actions?: ReactNode;
+  /** Extra lines in the row: `summary` is one line under the bar (how many succeeded and failed, written by you), `actions` are the buttons at the end of the row (pause, cancel, retry). */
+  slots?: {
+    summary?: ReactNode;
+    actions?: ReactNode;
+  };
   /** Accessible name of the group and of the progress bar. */
   progressLabel: string;
   /** Writes a count (done and total), e.g. with a thousands separator. Default is the plain number. */
@@ -8910,5 +8923,5 @@ export type BatchProgressProps = {
  * and a summary line under it. The count reserves room for the widest number, so the bar and buttons never move as it counts up.
  * 带进度的批量操作条：左边标题与「第几条 / 共几条」，中间细进度条，右边按钮；下面一行小结。计数按总数的位数占位，数字变宽时后面不挪。
  */
-declare function BatchProgress({ title, done, total, tone, summary, actions, progressLabel, formatCount, className }: BatchProgressProps): import("react").JSX.Element;
+declare function BatchProgress({ title, done, total, tone, slots, progressLabel, formatCount, className }: BatchProgressProps): import("react").JSX.Element;
 export { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Alert, AlertDescription, AlertDialog, AlertDialogAction, AlertDialogBody, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogOverlay, AlertDialogPortal, AlertDialogTitle, AlertDialogTrigger, AlertTitle, BatchProgress, Button, type ButtonSize, Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, Checkbox, CheckboxGroup, CheckboxGroupItem, Collapsible, CollapsibleContent, CollapsibleTrigger, Combobox, ComboboxContent, ComboboxEmpty, ComboboxGroup, ComboboxInput, ComboboxItem, ComboboxList, ComboboxTrigger, Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator, CommandShortcut, ContextMenu, ContextMenuCheckboxItem, ContextMenuContent, ContextMenuGroup, ContextMenuItem, ContextMenuLabel, ContextMenuPortal, ContextMenuRadioGroup, ContextMenuRadioItem, ContextMenuSeparator, ContextMenuShortcut, ContextMenuSub, ContextMenuSubContent, ContextMenuSubTrigger, ContextMenuTrigger, DOT_AGENT_STATES, DOT_AGENT_STATUSES, DOT_FIELD_PRESETS, DOT_FIELD_PRESET_NAMES, DOT_LAYOUTS, DOT_LOOKS, DOT_LOOK_NAMES, DOT_MORPHS, DOT_PATTERNS, DOT_PATTERN_NAMES, DOT_SHAPES, DOT_TONE_COLOR, Dialog, DialogBody, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, type DotAgentProps, type DotAgentSpec, type DotAgentStatus, type DotAgentStep, type DotCell, type DotCountdownProps, type DotFieldConfig, type DotFieldController, type DotFieldOptions, type DotFieldPreset, type DotFieldProps, type DotIdenticonProps, type DotLattice, type DotLayout, type DotLookName, type DotLookSpec, type DotMorph, type DotNumberProps, type DotPattern, type DotPreset, type DotShape, type DotStatus, type DotStatusItem, type DotStep, type DotTone, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuPortal, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, Field, FieldContent, FieldDescription, FieldError, FieldGroup, type FieldInput, FieldLabel, FieldLegend, FieldSeparator, FieldSet, HoverCard, HoverCardContent, HoverCardTrigger, type ImageToGridOptions, InlineConfirm, Input, InputGroup, InputGroupAddon, InputGroupText, type InputSize, Label, type Mention, type MentionValue, Menubar, MenubarContent, MenubarItem, MenubarMenu, MenubarSeparator, MenubarTrigger, MorphToggle, NavigationMenu, NavigationMenuContent, NavigationMenuItem, NavigationMenuLink, NavigationMenuList, NavigationMenuTrigger, OpStatus, OtpField, type OverlayMaterial, type PatternDef, Popover, PopoverAnchor, PopoverClose, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle, PopoverTrigger, Progress, RadioGroup, RadioGroupItem, ScrollArea, ScrollBar, Select, SelectArrow, SelectContent, SelectItem, SelectTrigger, SelectValue, Separator, Sheet, SheetBody, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetOverlay, SheetPortal, SheetTitle, SheetTrigger, Slider, Switch, Tabs, TabsContent, TabsList, TabsTrigger, Textarea, Toast, ToastAction, ToastClear, ToastClose, ToastContent, ToastCountdown, ToastDescription, ToastIcon, ToastText, ToastTitle, ToastViewport, Toggle, ToggleGroup, ToggleGroupItem, type ToggleGroupSize, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, alertVariants, buildLattice, buttonVariants, cardVariants, definePattern, ditherGrid, formatTimeLeft, fromPresetJson, imageToGrid, inputVariants, mentionsFromText, mentionsToText, pixelsToGray, resampleSeries, sampleField, selectItemClass, selectTriggerVariants, sheetVariants, tabsListVariants, toPresetJson, toggleGroupVariants, toggleItemVariants, tooltipContentClass, triggerClass, useDotSequence, useFieldControl };

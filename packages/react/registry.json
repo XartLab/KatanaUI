@@ -5222,8 +5222,8 @@
       "title": "Color Picker Model",
       "description": "ColorPicker 的纯逻辑：颜色写法转换、存色的增删挪、叠在底色上的对比度与分级。",
       "dependencies": [
-        "@ui-sdk/core@0.1.0-beta.25",
-        "@ui-sdk/react@0.1.0-beta.25"
+        "@ui-sdk/core@0.1.0-beta.26",
+        "@ui-sdk/react@0.1.0-beta.26"
       ],
       "files": [
         {
@@ -5239,8 +5239,8 @@
       "title": "Color Picker",
       "description": "色块按钮点开一个面板：饱和度 × 明度面、色相与不透明度滑条、能认任何 CSS 颜色的输入框（Hex、RGB、HSL、OKLCH 轮换）、吸管、与图表底色的对比度、可存可拖的颜色。改自 Arc 免费仓库的 color-picker，行为底座是 UI SDK 的 ColorPicker。",
       "dependencies": [
-        "@ui-sdk/core@0.1.0-beta.25",
-        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.26",
+        "@ui-sdk/react@0.1.0-beta.26",
         "lucide-react@1.90.0",
         "motion@15.0.2"
       ],
@@ -5751,7 +5751,8 @@
         "@katana/button",
         "@katana/cn",
         "@katana/collapsible",
-        "@katana/continuity"
+        "@katana/continuity",
+        "@katana/ime"
       ],
       "files": [
         {
@@ -5862,8 +5863,8 @@
       "title": "Mention Input Model",
       "description": "MentionInput 的纯逻辑：把几类来源按触发字符并成候选列表的 triggers。",
       "dependencies": [
-        "@ui-sdk/core@0.1.0-beta.25",
-        "@ui-sdk/react@0.1.0-beta.25"
+        "@ui-sdk/core@0.1.0-beta.26",
+        "@ui-sdk/react@0.1.0-beta.26"
       ],
       "files": [
         {
@@ -5879,8 +5880,8 @@
       "title": "Mention Input",
       "description": "多行输入框，打 @ 在光标处开候选（品种、策略各成一组），选中后成为一整块带 id 的提及。AiPromptInput 传 mentions 就用它。行为照 Arc 免费仓库的 mention-input，底座是 UI SDK 的 TokenInput 与 TriggerMenu。",
       "dependencies": [
-        "@ui-sdk/core@0.1.0-beta.25",
-        "@ui-sdk/react@0.1.0-beta.25"
+        "@ui-sdk/core@0.1.0-beta.26",
+        "@ui-sdk/react@0.1.0-beta.26"
       ],
       "registryDependencies": [
         "@katana/cn",
@@ -6462,8 +6463,8 @@
       "title": "Time Picker",
       "description": "只选时分：逐段打字的框加一个时钟钮，点开是按步长列出的时刻，当前值居中。范围可跨零点（夜盘）。框与 DateTimeInput 的时间段是同一套，列表是 ListBox。行为改自 Arc 免费仓库的 time-picker。",
       "dependencies": [
-        "@ui-sdk/core@0.1.0-beta.25",
-        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.26",
+        "@ui-sdk/react@0.1.0-beta.26",
         "lucide-react@1.90.0"
       ],
       "registryDependencies": [
@@ -8661,6 +8662,7 @@
       ],
       "registryDependencies": [
         "@katana/cn",
+        "@katana/css-duration",
         "@katana/motion",
         "@katana/motion-driver",
         "@katana/motion-preference",
@@ -10330,6 +10332,7 @@
       "title": "Market Heatmap Hooks",
       "description": "MarketHeatmap 的副作用钩子：量绘图区尺寸、放大返回的焦点、按底色现算字色、格子位置的弹簧过渡、涨跌翻向时闪一下。",
       "registryDependencies": [
+        "@katana/css-duration",
         "@katana/live",
         "@katana/market-heatmap-types",
         "@katana/treemap-model"

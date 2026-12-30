@@ -35,8 +35,7 @@
 | `asChild` | `boolean` | — | Merge the content's props onto its only child. |
 | `hideWhenDetached` | `boolean` | `true` | Hide while the anchor is scrolled under a sticky bar or out of view (only matters with closeOnScroll off); on by default. |
 | `avoidCollisions` | `boolean` | — | Whether the popover flips to stay on screen; always on. |
-| `variant` | `keyof typeof skin` | `'panel'` | Skin of the popup. |
-| `material` | `OverlayMaterial` | `'glass'` | Surface: `glass` follows the theme; `solid` is opaque with no blur (data cards over tables). |
+| `appearance` | `{ variant?: keyof typeof skin; material?: OverlayMaterial }` | — | How the popup looks: `variant` is its skin (`panel` default, `menu`, `bare`); `material` is its surface — `glass` follows the theme, `solid` always draws the opaque overlay fill with no blur (data cards over tables). |
 | `children` | `ReactNode` | — | The content. |
 
 ### PopoverTrigger / PopoverAnchor / PopoverClose

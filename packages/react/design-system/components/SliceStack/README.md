@@ -12,11 +12,8 @@
 | --- | --- | --- | --- |
 | `layers` * | `readonly SliceLayer[]` | — | Slices from bottom to top; each is rows of characters, `.` or space is empty. |
 | `palette` * | `Readonly<Record<string, string>>` | — | Character → CSS colour or custom property name. |
-| `angle` | `number` | `0` | Facing in radians (0 points right). |
-| `scale` | `number` | `4` | CSS px per pixel. |
-| `explode` | `number` | `0` | 0 stacked, 1 fully pulled apart. |
-| `explodeGap` | `number` | — | Extra px between layers when fully exploded; defaults to 4 × scale. |
-| `shadow` | `boolean` | `true` | Draw a soft silhouette shadow under the stack. |
+| `pose` | `{ angle?: number; scale?: number; explode?: number; explodeGap?: number }` | — | The pose: `angle` facing in radians (0 points right), `scale` CSS px per pixel, `explode` 0 stacked to 1 fully pulled apart, `explodeGap` extra px between layers when fully exploded (defaults to 4 × scale). |
+| `variant` | `'shadow' \| 'flat'` | `'shadow'` | `shadow` (default) draws a soft silhouette shadow under the stack; `flat` does not. |
 | `className` | `string` | — | Extra classes for the canvas. |
 | `style` | `CSSProperties` | — | Inline styles merged over the computed canvas size. |
 | `label` | `string` | — | Accessible name; without it the drawing is decorative. |
@@ -31,8 +28,12 @@ import { TILTROTOR, TILTROTOR_PALETTE } from '../assets/tiltrotor.ts'
 export function SliceStackUsage() {
   return (
     <div style={{ display: 'flex', gap: 16, alignItems: 'end' }}>
-      <SliceStack angle={-0.5} label="Tiltrotor" layers={TILTROTOR} palette={TILTROTOR_PALETTE} scale={2} />
-      <SliceStack angle={-0.5} explode={1} explodeGap={5} layers={TILTROTOR} palette={TILTROTOR_PALETTE} scale={2} />
+      <SliceStack pose={{ angle: -0.5, scale: 2 }} label="Tiltrotor" layers={TILTROTOR} palette={TILTROTOR_PALETTE} />
+      <SliceStack
+        pose={{ angle: -0.5, scale: 2, explode: 1, explodeGap: 5 }}
+        layers={TILTROTOR}
+        palette={TILTROTOR_PALETTE}
+      />
     </div>
   )
 }

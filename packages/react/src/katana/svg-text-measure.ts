@@ -10,7 +10,8 @@ export type TextBox = { width: number; height: number }
 /** 量不到时的估算：拉丁字与数字按 0.62em，CJK 与全角按 1em，行高 1.3em。区段端点写 \u 转义：字面字形大半生僻，混在源码里会冒充正文的字被截图字体对账误报。 */
 export function estimateTextBox(text: string, fontSize = 11): TextBox {
   let em = 0
-  for (const ch of text) em += /[\u1100-\u11FF\u2E80-\uA4CF\uAC00-\uD7AF\uF900-\uFAFF\uFE30-\uFE4F\uFF00-\uFFEF]/u.test(ch) ? 1 : 0.62
+  for (const ch of text)
+    em += /[\u1100-\u11FF\u2E80-\uA4CF\uAC00-\uD7AF\uF900-\uFAFF\uFE30-\uFE4F\uFF00-\uFFEF]/u.test(ch) ? 1 : 0.62
   return { width: em * fontSize, height: fontSize * 1.3 }
 }
 

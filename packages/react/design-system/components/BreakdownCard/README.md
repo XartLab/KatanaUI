@@ -12,13 +12,10 @@
 | --- | --- | --- | --- |
 | `title` * | `string` | — | Heading on the left, e.g. |
 | `summary` * | `string` | — | Heading on the right, e.g. |
-| `rows` * | `readonly BreakdownRow[]` | — | Rows in the bar's order. |
+| `table` * | `{ rows: readonly BreakdownRow[]; heads: BreakdownValues }` | — | The table: rows in the bar's order, and column headings for the four number columns. |
 | `active` | `string \| null` | `null` | Key of the row to highlight (the segment under the pointer or keyboard). |
 | `note` | `string` | — | Footnote under the table. |
-| `heads` * | `BreakdownValues` | — | Column headings for the four number columns. |
-| `anchor` | `Element \| null` | — | Element to sit next to: the card measures it and itself and places itself with `placeBreakdownCard` (fixed, 16 px inside the viewport). |
-| `side` | `Side` | `'bottom'` | Preferred side of the anchor when `anchor` is given. |
-| `id` | `string` | — | Id for `aria-describedby` on the bar. |
+| `placement` | `{ anchor?: Element \| null; side?: Side; id?: string }` | — | Where to sit: `anchor` is the element to sit next to (the card measures it and itself and places itself with `placeBreakdownCard`, fixed, 16 px inside the viewport), `side` the preferred side of the anchor, `id` for `aria-describedby` on the bar. |
 | `className` | `string` | — | Extra class on the root element. |
 | `style` | `CSSProperties` | — | Inline style on the root element. |
 
@@ -38,24 +35,31 @@ export function BreakdownCardUsage() {
     <BreakdownCard
       title="Example Tech"
       summary="Score 65 · from 4/5 items"
-      heads={{ raw: 'Raw', score: 'Score', weight: 'Weight', contribution: 'Contrib' }}
+      table={{
+        rows: [
+          {
+            key: 'momentum',
+            label: 'Momentum',
+            color: 'var(--series-2)',
+            value: { raw: '+9.98%', score: '96', weight: '30%', contribution: '28.8' },
+          },
+          {
+            key: 'turnover',
+            label: 'Turnover',
+            color: 'var(--series-5)',
+            value: { raw: '18.42%', score: '82', weight: '15%', contribution: '12.3' },
+          },
+          {
+            key: 'volume',
+            label: 'Volume ratio',
+            color: 'var(--series-other)',
+            missing: 'Missing, not scored: no data',
+          },
+        ],
+        heads: { raw: 'Raw', score: 'Score', weight: 'Weight', contribution: 'Contrib' },
+      }}
       active="turnover"
       style={{ position: 'static' }}
-      rows={[
-        {
-          key: 'momentum',
-          label: 'Momentum',
-          color: 'var(--series-2)',
-          value: { raw: '+9.98%', score: '96', weight: '30%', contribution: '28.8' },
-        },
-        {
-          key: 'turnover',
-          label: 'Turnover',
-          color: 'var(--series-5)',
-          value: { raw: '18.42%', score: '82', weight: '15%', contribution: '12.3' },
-        },
-        { key: 'volume', label: 'Volume ratio', color: 'var(--series-other)', missing: 'Missing, not scored: no data' },
-      ]}
       note="Missing items are not scored; their weight is spread over the others."
     />
   )

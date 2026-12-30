@@ -219,11 +219,12 @@ describe('OpStatus', () => {
 
 describe('InlineConfirm', () => {
   const props = {
-    title: 'Clear dataset?',
-    items: ['Deletes 41,280 bars'],
-    note: 'This cannot be undone.',
-    confirmLabel: 'Clear 41,280 bars',
-    cancelLabel: 'Cancel',
+    content: {
+      title: 'Clear dataset?',
+      items: ['Deletes 41,280 bars'],
+      note: 'This cannot be undone.',
+    },
+    labels: { confirmLabel: 'Clear 41,280 bars', cancelLabel: 'Cancel' },
   }
 
   test('展开时焦点落在「取消」上；读屏名取标题（标题是节点也行）', async () => {
@@ -231,11 +232,15 @@ describe('InlineConfirm', () => {
       <div style={{ width: 300 }}>
         <InlineConfirm
           {...props}
-          title={
-            <>
-              Clear <b>CSI 300</b>?
-            </>
-          }
+          content={{
+            title: (
+              <>
+                Clear <b>CSI 300</b>?
+              </>
+            ),
+            items: ['Deletes 41,280 bars'],
+            note: 'This cannot be undone.',
+          }}
           onConfirm={() => {}}
           onCancel={() => {}}
         />
@@ -353,7 +358,7 @@ describe('BatchProgress', () => {
           done={done}
           total={1000}
           progressLabel="Progress"
-          actions={<Button size="sm">Pause</Button>}
+          slots={{ actions: <Button size="sm">Pause</Button> }}
         />
       </div>
     ))
@@ -395,8 +400,7 @@ describe('BatchProgress', () => {
           total={120}
           tone="danger"
           progressLabel={title}
-          summary="108 ok · 12 failed"
-          actions={<Button size="sm">Retry 12</Button>}
+          slots={{ summary: '108 ok · 12 failed', actions: <Button size="sm">Retry 12</Button> }}
         />
       </div>
     )
@@ -454,7 +458,7 @@ describe('BatchProgress', () => {
           done={37}
           total={120}
           progressLabel="Progress"
-          actions={<Button size="sm">Pause</Button>}
+          slots={{ actions: <Button size="sm">Pause</Button> }}
         />
       </div>,
     )

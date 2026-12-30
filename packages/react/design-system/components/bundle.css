@@ -40046,21 +40046,21 @@ button.k-mink-card:focus-visible {
 }
 
 .k-move-filter[data-fade-end] {
-  -webkit-mask-image: linear-gradient(to right, var(--ds-c-yj0hg8) calc(100% - var(--k-move-fade)), transparent);
-  -webkit-mask-image: linear-gradient(to right, var(--ds-c-yj0hg8) calc(100% - var(--k-move-fade)), transparent);
-  mask-image: linear-gradient(to right, var(--ds-c-yj0hg8) calc(100% - var(--k-move-fade)), transparent);
+  -webkit-mask-image: linear-gradient(to right, black calc(100% - var(--k-move-fade)), transparent);
+  -webkit-mask-image: linear-gradient(to right, black calc(100% - var(--k-move-fade)), transparent);
+  mask-image: linear-gradient(to right, black calc(100% - var(--k-move-fade)), transparent);
 }
 
 .k-move-filter[data-fade-start] {
-  -webkit-mask-image: linear-gradient(to right, transparent, var(--ds-c-yj0hg8) var(--k-move-fade));
-  -webkit-mask-image: linear-gradient(to right, transparent, var(--ds-c-yj0hg8) var(--k-move-fade));
-  mask-image: linear-gradient(to right, transparent, var(--ds-c-yj0hg8) var(--k-move-fade));
+  -webkit-mask-image: linear-gradient(to right, transparent, black var(--k-move-fade));
+  -webkit-mask-image: linear-gradient(to right, transparent, black var(--k-move-fade));
+  mask-image: linear-gradient(to right, transparent, black var(--k-move-fade));
 }
 
 .k-move-filter[data-fade-start][data-fade-end] {
-  -webkit-mask-image: linear-gradient(to right, transparent, var(--ds-c-yj0hg8) var(--k-move-fade), var(--ds-c-yj0hg8) calc(100% - var(--k-move-fade)), transparent);
-  -webkit-mask-image: linear-gradient(to right, transparent, var(--ds-c-yj0hg8) var(--k-move-fade), var(--ds-c-yj0hg8) calc(100% - var(--k-move-fade)), transparent);
-  mask-image: linear-gradient(to right, transparent, var(--ds-c-yj0hg8) var(--k-move-fade), var(--ds-c-yj0hg8) calc(100% - var(--k-move-fade)), transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, black var(--k-move-fade), black calc(100% - var(--k-move-fade)), transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, black var(--k-move-fade), black calc(100% - var(--k-move-fade)), transparent);
+  mask-image: linear-gradient(to right, transparent, black var(--k-move-fade), black calc(100% - var(--k-move-fade)), transparent);
 }
 
 .k-move-chips {
@@ -40528,9 +40528,7 @@ button.k-move-row:hover {
   align-items: center;
   display: flex;
   position: absolute;
-  top: 0;
-  bottom: 2px;
-  left: 0;
+  inset: 4px 0 0;
 }
 
 .k-rs-empty > span {
@@ -45132,7 +45130,7 @@ button.k-rb-status:focus-visible {
 }
 
 .k-inline-confirm {
-  transition: translate var(--dur-snappy) var(--ease-snappy) 40ms;
+  transition: translate var(--dur-snappy) var(--ease-snappy) calc(var(--stagger) * 4 / 3);
 }
 
 [data-slot="inline-confirm"] > [data-slot="collapsible-content"]:is([data-starting-style], [data-ending-style]) .k-inline-confirm {
@@ -45357,8 +45355,8 @@ button.k-rb-status:focus-visible {
 }
 
 .k-bdc-swatch {
+  border-radius: var(--radius-sm);
   background: currentColor;
-  border-radius: 1px;
   flex: none;
   width: 8px;
   height: 8px;

@@ -143,7 +143,11 @@ function Open({ material }: { material?: 'glass' | 'solid' }) {
         <PopoverAnchor asChild>
           <span>12.34</span>
         </PopoverAnchor>
-        <PopoverContent variant="bare" material={material} className="k-mat-overlay" data-testid="pop">
+        <PopoverContent
+          appearance={{ variant: 'bare', material: material }}
+          className="k-mat-overlay"
+          data-testid="pop"
+        >
           <SourcedNumberCard name="P/E" value="12.34" details={{ rows: [['Period', '2026 Q3']] }} />
         </PopoverContent>
       </Popover>
@@ -186,7 +190,7 @@ describe('材质与入场', () => {
           <PopoverAnchor asChild>
             <span>x</span>
           </PopoverAnchor>
-          <PopoverContent variant="bare" data-testid="plain">
+          <PopoverContent appearance={{ variant: 'bare' }} data-testid="plain">
             <span>plain</span>
           </PopoverContent>
         </Popover>

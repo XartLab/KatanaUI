@@ -15,7 +15,7 @@
 | `down` * | `number` | — | Number of falling members. |
 | `label` | `string` | — | Prefix of the accessible name (e.g. |
 | `labels` | `Partial<UpFlatDownBarLabels>` | — | Words for the accessible name. |
-| `decorative` | `boolean` | — | Hide from screen readers when the numbers are already written next to the bar. |
+| `variant` | `'data' \| 'decorative'` | `'data'` | `data` (default) is read by screen readers as an image named by `label` and the counts; `decorative` hides it from screen readers when the numbers are already written next to the bar. |
 | `className` | `string` | — | Extra class on the root element. |
 | `style` | `CSSProperties` | — | Inline style on the root element. |
 

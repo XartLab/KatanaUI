@@ -31,7 +31,7 @@ describe('ContributionBar', () => {
   test('段宽像素 = 分 ÷ 满分 × 条宽，缺项不占长，段首尾相接', async () => {
     await mount(
       <div style={{ width: 300 }}>
-        <ContributionBar parts={parts([20, null, 30, 50])} max={200} label="Score" />
+        <ContributionBar parts={parts([20, null, 30, 50])} max={200} text={{ label: 'Score' }} />
       </div>,
     )
     const bar = document.querySelector('[data-slot="contribution-bar"]')!
@@ -50,7 +50,7 @@ describe('ContributionBar', () => {
   test('段的颜色在主题里解析成实色；第二段起左缘 1px 缝是容器底色', async () => {
     await mount(
       <div style={{ width: 200 }}>
-        <ContributionBar parts={parts([40, 40])} max={100} label="Score" />
+        <ContributionBar parts={parts([40, 40])} max={100} text={{ label: 'Score' }} />
       </div>,
     )
     const [a, b] = [...document.querySelectorAll<HTMLElement>('.k-cb-seg')]
@@ -65,7 +65,7 @@ describe('ContributionBar', () => {
   test('active：其余段 opacity 0.35，那段不变', async () => {
     await mount(
       <div style={{ width: 200 }}>
-        <ContributionBar parts={parts([20, 30, 10])} max={100} label="Score" active="k1" />
+        <ContributionBar parts={parts([20, 30, 10])} max={100} text={{ label: 'Score' }} active="k1" />
       </div>,
     )
     const opacity = [...document.querySelectorAll('.k-cb-seg')].map((s) => css(s).opacity)
@@ -75,8 +75,8 @@ describe('ContributionBar', () => {
   test('超满分：段截在末端，右端竖线在条内可见；负贡献：斜纹盖在净分到正贡献末端之间', async () => {
     await mount(
       <div style={{ width: 200, display: 'grid', gap: 8 }}>
-        <ContributionBar parts={parts([80, 60])} max={100} label="Over" />
-        <ContributionBar parts={parts([50, -20, 10])} max={100} label="Neg" />
+        <ContributionBar parts={parts([80, 60])} max={100} text={{ label: 'Over' }} />
+        <ContributionBar parts={parts([50, -20, 10])} max={100} text={{ label: 'Neg' }} />
       </div>,
     )
     const [over, neg] = [...document.querySelectorAll('[data-slot="contribution-bar"]')]
@@ -101,7 +101,7 @@ describe('ContributionBar', () => {
           <ContributionBar
             parts={parts([20, null, 30, 10])}
             max={100}
-            label="Score"
+            text={{ label: 'Score' }}
             active={active}
             onActive={(key, target) => {
               setActive(key)
@@ -142,7 +142,7 @@ describe('ContributionBar', () => {
         <ContributionBar
           parts={parts([25, 25])}
           max={100}
-          label="Score"
+          text={{ label: 'Score' }}
           onActive={(key, target) => calls.push([key, target !== null])}
         />
       </div>,
@@ -282,9 +282,8 @@ function BreakdownCardUsageAnchored({ anchor }: { anchor: Element }) {
     <BreakdownCard
       title="Example"
       summary="Score 87"
-      heads={{ raw: 'Raw', score: 'Score', weight: 'Weight', contribution: 'Contrib' }}
-      rows={rows}
-      anchor={anchor}
+      table={{ rows: rows, heads: { raw: 'Raw', score: 'Score', weight: 'Weight', contribution: 'Contrib' } }}
+      placement={{ anchor: anchor }}
     />
   )
 }
@@ -342,7 +341,7 @@ const items: Record<string, React.ReactNode> = {
           key={stock.name}
           parts={contributionOf(stock).map(({ part }) => part)}
           max={100}
-          label={stock.name}
+          text={{ label: stock.name }}
           active={i === 0 ? 'turnover' : null}
         />
       ))}

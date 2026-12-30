@@ -13,17 +13,11 @@
 | `children` | `ReactNode` | — | Foreground content, painted above the field. |
 | `className` | `string` | — | Extra classes for the positioned wrapper. |
 | `colors` | `readonly [string, string, string] \| readonly [string, string, string, string]` | `DEFAULT_COLORS` | Colours as CSS colours or custom property names: strand root, strand tip, water. |
-| `flowers` | `number` | `0.04` | Share of strands (0–1) that carry a flower head in the fourth colour. |
+| `scene` | `{ density?: number; length?: number; seed?: number; speed?: number; wind?: number }` | — | The scene: `density` strands per 100 px² (total capped at 100,000), `length` strand length in px before the depth taper, `seed` layout seed (same seed and size plant the same strands), `speed` time multiplier (1 runs one full loop every 16 seconds), `wind` ambient wind speed in px/s blowing left to right with travelling gusts. |
+| `features` | `{ flowers?: number; rotors?: boolean; stream?: boolean }` | — | What's drawn over the strands: `flowers` share of strands (0–1) that carry a flower head in the fourth colour, `rotors` the counter-rotating rotor pair sweeping a figure eight, `stream` a winding stream cut through the field (the rotors raise ripples on it). |
 | `onFrame` | `(frame: WindFrame) => void` | — | Called after every drawn frame with the flight and rotor state, to sync an overlay such as the aircraft. |
-| `density` | `number` | `3` | Strands per 100 px²; the total is capped at 100,000. |
-| `length` | `number` | `12` | Strand length in px before the depth taper. |
 | `paused` | `boolean` | `false` | Freezes the wind on the current frame. |
-| `rotors` | `boolean` | `true` | Draw the counter-rotating rotor pair sweeping a figure eight. |
-| `seed` | `number` | `1` | Layout seed: the same seed and size always plant the same strands. |
-| `speed` | `number` | `1` | Time multiplier; 1 runs one full loop every 16 seconds. |
 | `still` | `{ time: number }` | — | Draw the frame at this time (seconds) instead of running: for docs and screenshots. |
-| `stream` | `boolean` | `true` | Cut a winding stream through the field; the rotors raise ripples on it. |
-| `wind` | `number` | `26` | Ambient wind speed in px/s, blowing left to right with travelling gusts. |
 
 ## Usage
 
@@ -34,7 +28,7 @@ import { WindField } from '@katana-ui/react'
 export function WindFieldUsage() {
   return (
     <div style={{ position: 'relative', height: 200, border: '1px solid var(--line-100)' }}>
-      <WindField className="h-full w-full" seed={3} still={{ time: 0.8 }}>
+      <WindField className="h-full w-full" scene={{ seed: 3 }} still={{ time: 0.8 }}>
         <div style={{ padding: 16 }}>Downwash 02</div>
       </WindField>
     </div>

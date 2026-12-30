@@ -7,7 +7,13 @@ import { DEFAULT_LEVELS, rampShare, stripScale } from './marginal-plot-model.ts'
 export type Rgba = readonly [number, number, number, number]
 export type Palette = { stops: readonly Rgba[]; hatch: string }
 
-const HEAT_STOPS = ['var(--k-heat-1)', 'var(--k-heat-2)', 'var(--k-heat-3)', 'var(--k-heat-4)', 'var(--k-heat-5)'] as const
+const HEAT_STOPS = [
+  'var(--k-heat-1)',
+  'var(--k-heat-2)',
+  'var(--k-heat-3)',
+  'var(--k-heat-4)',
+  'var(--k-heat-5)',
+] as const
 
 /** 把一个 CSS 颜色（可含 var()）解析成 RGBA 0–255：探针元素取计算色，再在 1×1 画布上读像素。 */
 function toRgba(css: string, probe: HTMLElement, pixel: CanvasRenderingContext2D): Rgba {

@@ -63,7 +63,7 @@ export function BoardStrengthRankUsage() {
 
 - 名次变化：升 --k-tone-up、降 --k-tone-down（跟 data-updown），持平与新上榜次要灰；文字带 ▲ / ▼，不只靠颜色。
 - 强度线颜色按头尾涨跌（Sparkline 默认），少于两个点写「—」。
-- 选中：selected 那一行左侧强调条（DataGrid 的 isOpened）。
+- 选中：selected 那一行左侧强调条（DataGrid 的 rowState.isOpened）。
 - limit：只显示前 n 名。
 - trend="heat"：走势列换成行内热力条（HeatStrip，格宽 5px、12px 高），所有行共用一个刻度上限（heatMax，不给取所有行的最大），行与行可比；悬停一格写 labels.heatCell。
 - renderDetail：行首 ▸，点行或 → 展开当日成员这类明细，再点或 ← 收起；高度 0 ↔ 内容高走 snappy 弹簧，收起播完才拆子行，▸ 同一条弹簧转 90°；明细底色退一档。

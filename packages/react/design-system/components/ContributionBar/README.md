@@ -12,11 +12,9 @@
 | --- | --- | --- | --- |
 | `parts` * | `readonly ContributionPart[]` | — | Items in drawing order; each segment's length is its value divided by `max`. |
 | `max` * | `number` | — | Full score: the whole bar's length in points. |
-| `label` * | `string` | — | The bar's accessible name (e.g. |
+| `text` * | `{ label: string labels?: Partial<ContributionBarLabels> formatValue?: (value: number) => string }` | — | The bar's words: `label` is the accessible name (e.g. |
 | `active` | `string \| null` | `null` | Key of the segment being looked at: it stays solid and the others dim. |
 | `onActive` | `(key: string \| null, target: HTMLElement \| null) => void` | — | Called when the pointer moves onto a segment or off the bar, and on keyboard focus and arrow keys; the target is the segment or the bar (null when leaving). |
-| `labels` | `Partial<ContributionBarLabels>` | — | Words for the accessible name and the live readout (defaults are English). |
-| `formatValue` | `(value: number) => string` | `formatContribution` | Formats points in the accessible name; one decimal by default. |
 | `className` | `string` | — | Extra class on the root element. |
 | `style` | `CSSProperties` | — | Inline style on the root element. |
 
@@ -56,7 +54,7 @@ export function ContributionBarUsage() {
       <ContributionBar
         parts={PARTS}
         max={100}
-        label="Leader score 65, from 4 of 5 items"
+        text={{ label: 'Leader score 65, from 4 of 5 items' }}
         active={active}
         onActive={(key) => setActive(key)}
       />

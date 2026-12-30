@@ -16,9 +16,7 @@ x / y 是条左上角；pxPerUnit 每单位多少像素；length 代表多少单
 | `y` * | `number` | — | Top edge of the bar. |
 | `pxPerUnit` * | `number` | — | User units per unit of length. |
 | `length` * | `number` | — | How many units the whole bar stands for. |
-| `segments` | `number` | `4` | Number of alternating segments; 4 by default. |
-| `unit` | `string` | — | Unit written after the last value. |
-| `format` | `(value: number) => string` | `defaultFormat` | Formats a tick value. |
+| `ticks` | `{ segments?: number; unit?: string; format?: (value: number) => string }` | — | The ticks: `segments` alternating segments (4 by default), `unit` written after the last value (the caller's word, e.g. |
 | `aria-label` * | `string` | — | Accessible name, e.g. |
 | `className` | `string` | — | Extra class name on the group. |
 
@@ -31,7 +29,7 @@ import { ScaleBar } from '@katana-ui/react'
 export function ScaleBarUsage() {
   return (
     <svg width={260} height={30} viewBox="0 0 260 30" role="img" aria-label="Scale bar example">
-      <ScaleBar x={10} y={6} pxPerUnit={3} length={80} unit="mm" aria-label="Scale 0 to 80 mm" />
+      <ScaleBar x={10} y={6} pxPerUnit={3} length={80} ticks={{ unit: 'mm' }} aria-label="Scale 0 to 80 mm" />
     </svg>
   )
 }

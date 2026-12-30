@@ -23,12 +23,9 @@
 | `onOnlyCurrentChange` | `(onlyCurrent: boolean) => void` | — | Called with the new state of the switch. |
 | `onSelect` | `(item: MoveItem, row: MoveRow) => void` | — | Called when a row is picked, with the row's latest move and the row (all merged ids, to mark them read); without it the rows are plain. |
 | `selectedId` | `string \| null` | `null` | The id of the move currently linked elsewhere; the row holding it is highlighted (any of its merged ids matches). |
-| `merge` | `boolean` | `false` | Merge moves of the same symbol and type into one row that shows the latest one and ×N; off by default. |
-| `timeFormat` | `'clock' \| 'relative'` | `'clock'` | How the time column is written: `clock` is HH:MM:SS (default), `relative` is just now / N min / N h ago from `item.at` (words from `labels.ago`), with the clock time on hover. |
-| `now` | `number` | — | "Now" (epoch ms) for relative time. |
+| `display` | `{ merge?: boolean; timeFormat?: 'clock' \| 'relative'; now?: number; framed?: boolean }` | — | How the rows are drawn: `merge` merges moves of the same symbol and type into one row that shows the latest one and ×N (off by default); `timeFormat` is how the time column is written — `clock` HH:MM:SS (default) or `relative` just now / N min / N h ago from `item.at` (words from `labels.ago`), with the clock time on hover; `now` is "now" (epoch ms) for relative time (omitted: the feed reads the clock every 15 s itself); `framed` draws its own background and border (default true; false when it sits inside a panel). |
 | `limit` | `number` | `200` | The most rows drawn; 200 by default. |
 | `height` | `number \| 'fill'` | `320` | Height of the scrolling list in px (default 320), or 'fill' to take the height of the container (give it a definite height). |
-| `framed` | `boolean` | `true` | Draw its own background and border (default true); false when it sits inside a panel. |
 | `labels` | `MoveFeedLabels` | `cnLabelsZh.moveFeed` | Text pack; the Simplified Chinese default is used when omitted. |
 | `className` | `string` | — | Extra class names. |
 

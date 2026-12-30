@@ -15,9 +15,7 @@ rows 的值里写 \n 就在格里换行；value 给格式化好的字，缺值�
 | `name` * | `string` | — | What the number is, e.g. |
 | `value` * | `string` | — | The number as text the caller has formatted, e.g. |
 | `tone` | `Tone` | — | Colors the value as a price change (follows `data-updown`). |
-| `rows` | `readonly SourcedNumberRow[]` | `[]` | "Label: value" lines: report period, filing date, unit, basis… |
-| `notes` | `readonly string[]` | `[]` | Sentences under the lines: why the value is missing, caveats. |
-| `footer` | `ReactNode` | — | Small line at the bottom, e.g. |
+| `details` | `{ rows?: readonly SourcedNumberRow[]; notes?: readonly string[]; footer?: ReactNode }` | — | Everything under the heading: `rows` are "label: value" lines (report period, filing date, unit, basis…), `notes` sentences under the lines (why the value is missing, caveats), `footer` a small line at the bottom (e.g. |
 | `id` | `string` | — | Id for `aria-describedby` on the cell the card describes. |
 | `className` | `string` | — | Extra class on the root element. |
 | `style` | `CSSProperties` | — | Inline style on the root element. |
@@ -44,8 +42,7 @@ export function SourcedNumberCardUsage() {
         23.41
       </PopoverTrigger>
       <PopoverContent
-        variant="bare"
-        material="solid"
+        appearance={{ variant: 'bare', material: 'solid' }}
         className="k-mat-overlay"
         role="tooltip"
         side="bottom"
@@ -56,12 +53,14 @@ export function SourcedNumberCardUsage() {
           id="pe-card"
           name="P/E (TTM)"
           value="23.41"
-          rows={[
-            ['Period', '2026 Q3'],
-            ['Filed', '2026-10-30'],
-            ['Basis', 'Price ÷ trailing 12-month EPS\nexcluding one-off items'],
-          ]}
-          notes={['EPS comes from the latest quarterly report; the price is the last close.']}
+          details={{
+            rows: [
+              ['Period', '2026 Q3'],
+              ['Filed', '2026-10-30'],
+              ['Basis', 'Price ÷ trailing 12-month EPS\nexcluding one-off items'],
+            ],
+            notes: ['EPS comes from the latest quarterly report; the price is the last close.'],
+          }}
         />
       </PopoverContent>
     </Popover>

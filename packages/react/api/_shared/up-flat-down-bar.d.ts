@@ -565,8 +565,8 @@ export type UpFlatDownBarProps = {
   label?: string;
   /** Words for the accessible name. */
   labels?: Partial<UpFlatDownBarLabels>;
-  /** Hide from screen readers when the numbers are already written next to the bar. */
-  decorative?: boolean;
+  /** `data` (default) is read by screen readers as an image named by `label` and the counts; `decorative` hides it from screen readers when the numbers are already written next to the bar. */
+  variant?: 'data' | 'decorative';
   /** Extra class on the root element. */
   className?: string;
   /** Inline style on the root element. */
@@ -574,5 +574,5 @@ export type UpFlatDownBarProps = {
 };
 /** Whole-percent shares that add up to exactly 100 (largest remainder); all 0 when the total is 0. */
 export declare function upFlatDownShares(counts: UpFlatDownCounts): UpFlatDownCounts;
-export declare function UpFlatDownBar({ up, flat, down, label, labels, decorative, className, style }: UpFlatDownBarProps): import("react").JSX.Element;
+export declare function UpFlatDownBar({ up, flat, down, label, labels, variant, className, style }: UpFlatDownBarProps): import("react").JSX.Element;
 export {};

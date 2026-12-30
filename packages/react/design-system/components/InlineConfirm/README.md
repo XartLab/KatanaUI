@@ -12,11 +12,8 @@
 
 | 属性 | 类型 | 默认 | 说明 |
 | --- | --- | --- | --- |
-| `title` * | `ReactNode` | — | One sentence naming what will happen. |
-| `items` * | `readonly ReactNode[]` | — | What it affects, one item per line. |
-| `note` | `ReactNode` | — | A closing sentence, usually whether it can be undone. |
-| `confirmLabel` * | `string` | — | Text of the confirm button (the destructive action). |
-| `cancelLabel` * | `string` | — | Text of the cancel button; it takes focus when the block opens. |
+| `content` * | `{ title: ReactNode; items: readonly ReactNode[]; note?: ReactNode }` | — | What the block says: `title` is one sentence naming what will happen (also the accessible name of the block), `items` what it affects, one per line, `note` a closing sentence, usually whether it can be undone. |
+| `labels` * | `{ confirmLabel: string; cancelLabel: string }` | — | Text of the two buttons: `confirmLabel` the destructive action, `cancelLabel` the one that takes focus when the block opens. |
 | `onConfirm` * | `() => void` | — | Called when the confirm button is pressed. |
 | `onCancel` * | `() => void` | — | Called when the cancel button is pressed or Escape is pressed inside the block. |
 | `open` | `boolean` | `true` | Whether the block is shown (default true). |
@@ -40,11 +37,12 @@ export function InlineConfirmUsage() {
       </Button>
       <InlineConfirm
         open={open}
-        title="Clear “CSI 300 · 1m bars”?"
-        items={['Deletes 41,280 bars (2025-01 to 2025-12)', 'Backtests that use it will need a re-fetch']}
-        note="This cannot be undone."
-        confirmLabel="Clear 41,280 bars"
-        cancelLabel="Cancel"
+        content={{
+          title: 'Clear “CSI 300 · 1m bars”?',
+          items: ['Deletes 41,280 bars (2025-01 to 2025-12)', 'Backtests that use it will need a re-fetch'],
+          note: 'This cannot be undone.',
+        }}
+        labels={{ confirmLabel: 'Clear 41,280 bars', cancelLabel: 'Cancel' }}
         onCancel={() => setOpen(false)}
         onConfirm={() => setOpen(false)}
       />

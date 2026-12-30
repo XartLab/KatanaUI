@@ -20,14 +20,12 @@ DataGrid 加上分组（#260），不另造表：按 groupBy 把行分进组，�
 | `interactive` | `boolean` | — | Interactive (default true): rows can be clicked, selected and moved with the keyboard, with a context menu. |
 | `locale` | `string` | — | Locale of compact numbers (K/M/B/T for en-US, CJK myriad units for zh-CN) and date columns; a column's format.locale wins. |
 | `layout` * | `readonly GridColumnLayout[]` | — | How the columns are laid out: order, visibility, width and header text; stored by the caller. |
-| `density` | `GridDensity` | — | Row height tier: compact, default, relaxed for dense panel tables; comfortable (40px rows, 14px text, ruled) for full-page tables. |
 | `onExport` | `(csv: string, fileName: string) => void` | — | Called with the CSV text and file name; without it there is no export item. |
 | `foot` | `ReactNode` | — | A line of text under the table. |
 | `onSortChange` | `(next: SortSpec \| null) => void` | — | Without it sorting is off and headers are plain text, not buttons. |
 | `sortRemovable` | `boolean` | — | When false the third click goes back to ascending (a table with a default sort cannot be unsorted). |
 | `onLayoutChange` | `(next: GridColumnLayout[]) => void` | — | Layout changed (column menu pin / hide / move, header drag reorder): gets the whole new layout; the caller stores it. |
 | `onResetColumns` | `() => void` | — | Reset columns (menu item and shortcut): the caller puts order, visibility, width and sort back to defaults. |
-| `isVoided` | `(row: Row) => boolean` | — | Whether a row is voided (suspended, delisted, cancelled): the whole row is struck through and grayed, carries data-voided, and screen readers read labels.voided before it. |
 | `extrasFirst` | `boolean` | — | Put the items from menu before the standard ones (copy, export, reset columns) instead of after. |
 | `menuTail` | `() => readonly GridMenuEntry[]` | — | Items placed after the standard ones when extrasFirst is set. |
 | `panelMenu` | `() => readonly GridMenuEntry[]` | — | Items added to the menu when the click lands on empty space. |
@@ -36,6 +34,7 @@ DataGrid 加上分组（#260），不另造表：按 groupBy 把行分进组，�
 | `sortLocale` | `string` | — | Locale for sorting text columns (Intl.Collator); follows the runtime when omitted. |
 | `collapseColumns` | `boolean` | — | Priority columns (default true): at standard and hero emphasis, when the visible columns do not fit the container, the lowest-priority columns (GridColumn.priority; undeclared ones count up in declaration order) are collapsed and a "+N cols" capsule appears at the right end of the header; clicking it switches to horizontal scrolling with every column. |
 | `containerWidth` | `number` | — | Container width in px for the priority columns; measured with a ResizeObserver when omitted. |
+| `density` | `GridDensity` | — | Row height tier: compact, default, relaxed for dense panel tables; comfortable (40px rows, 14px text, ruled) for full-page tables. |
 | `hideHeader` | `boolean` | — | Do not draw the header (a two-column metrics table, say). |
 | `headExtra` | `(columnId: string) => ReactNode` | — | Extra content after the sort button in each column head (a search icon on the Symbol head, say): given per column id, null for none. |
 | `headEnd` | `ReactNode` | — | Content at the far right of the header (the "+ add column" button, wired to ColumnPicker); floats over the header end and takes no column. |
@@ -64,7 +63,7 @@ DataGrid 加上分组（#260），不另造表：按 groupBy 把行分进组，�
 | `groupAggregates` | `GridSummary<Row>['columns']` | — | Per-group aggregates drawn in the header row under their columns (same aggregates as summary: sum, avg, min, max, median, count or a function); the first visible column keeps the heading. |
 | `summary` | `readonly GridSummary<Row>[]` | — | Foot summary rows over the data rows (headers excluded). |
 | `onOpen` | `(row: Row) => void` | — | What a plain click on a row does (never called for a group header). |
-| `isOpened` | `(row: Row) => boolean` | — | Whether a row is the one currently open. |
+| `rowState` | `{ isOpened?: (row: Row) => boolean; isVoided?: (row: Row) => boolean }` | — | Row state predicates (see DataGrid.rowState): which row is open, which rows are voided. |
 | `rowClass` | `(row: Row) => string \| undefined` | — | Extra class name for a row. |
 | `rowProps` | `DataGridProps<Row>['rowProps']` | — | Extra attributes for a row. |
 | `rowActions` | `DataGridProps<Row>['rowActions']` | — | Row quick actions (see DataGrid.rowActions). |

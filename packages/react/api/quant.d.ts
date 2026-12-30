@@ -2695,22 +2695,22 @@ type ContributionBarProps = {
   parts: readonly ContributionPart[];
   /** Full score: the whole bar's length in points. */
   max: number;
-  /** The bar's accessible name (e.g. "Leader score 72, from 5 of 6 items"); the items and their points are appended. */
-  label: string;
+  /** The bar's words: `label` is the accessible name (e.g. "Leader score 72, from 5 of 6 items"; the items and their points are appended), `labels` the words for the accessible name and the live readout (defaults are English), `formatValue` formats points in the accessible name (one decimal by default). */
+  text: {
+    label: string;
+    labels?: Partial<ContributionBarLabels>;
+    formatValue?: (value: number) => string;
+  };
   /** Key of the segment being looked at: it stays solid and the others dim. `null` or unknown keys dim nothing. */
   active?: string | null;
   /** Called when the pointer moves onto a segment or off the bar, and on keyboard focus and arrow keys; the target is the segment or the bar (null when leaving). Giving it makes the bar focusable. */
   onActive?: (key: string | null, target: HTMLElement | null) => void;
-  /** Words for the accessible name and the live readout (defaults are English). */
-  labels?: Partial<ContributionBarLabels>;
-  /** Formats points in the accessible name; one decimal by default. */
-  formatValue?: (value: number) => string;
   /** Extra class on the root element. */
   className?: string;
   /** Inline style on the root element. */
   style?: CSSProperties;
 };
-export declare function ContributionBar({ parts, max, label, active, onActive, labels, formatValue, className, style }: ContributionBarProps): import("react").JSX.Element;
+export declare function ContributionBar({ parts, max, text: { label, labels, formatValue }, active, onActive, className, style }: ContributionBarProps): import("react").JSX.Element;
 /** 固定栏占去的高度：顶上多少、底下多少（px）。 */
 type OverlayInsets = {
   readonly top: number;
@@ -2748,27 +2748,31 @@ type BreakdownCardProps = {
   title: string;
   /** Heading on the right, e.g. "Score 72 · from 5/6 items". */
   summary: string;
-  /** Rows in the bar's order. */
-  rows: readonly BreakdownRow[];
+  /** The table: rows in the bar's order, and column headings for the four number columns. */
+  table: {
+    rows: readonly BreakdownRow[];
+    heads: BreakdownValues;
+  };
   /** Key of the row to highlight (the segment under the pointer or keyboard). */
   active?: string | null;
   /** Footnote under the table. */
   note?: string;
-  /** Column headings for the four number columns. */
-  heads: BreakdownValues;
-  /** Element to sit next to: the card measures it and itself and places itself with `placeBreakdownCard` (fixed, 16 px inside the viewport). */
-  anchor?: Element | null;
-  /** Preferred side of the anchor when `anchor` is given. */
-  side?: Side;
-  /** Id for `aria-describedby` on the bar. */
-  id?: string;
+  /**
+   * Where to sit: `anchor` is the element to sit next to (the card measures it and itself and places itself with
+   * `placeBreakdownCard`, fixed, 16 px inside the viewport), `side` the preferred side of the anchor, `id` for
+   * `aria-describedby` on the bar. Without `anchor`, give `left` / `top` through `style`.
+   */
+  placement?: {
+    anchor?: Element | null;
+    side?: Side;
+    id?: string;
+  };
   /** Extra class on the root element. */
   className?: string;
-  /** Position and size; without `anchor` the card is `position: fixed` and the caller gives `left` / `top` here. */
   /** Inline style on the root element. */
   style?: CSSProperties;
 };
-export declare function BreakdownCard({ title, summary, rows, active, note, heads, anchor, side, id, className, style }: BreakdownCardProps): import("react").JSX.Element;
+export declare function BreakdownCard({ title, summary, table: { rows, heads }, active, note, placement, className, style }: BreakdownCardProps): import("react").JSX.Element;
 type BreakdownCardPlacement = {
   /** Viewport x of the card's left edge (for `position: fixed`). */
   left: number;

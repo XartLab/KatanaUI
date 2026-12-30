@@ -16,8 +16,7 @@ done 夹在 0 到 total，负数与 NaN 当 0；tone 只换进度条的填充色
 | `done` * | `number` | — | Items finished so far. |
 | `total` * | `number` | — | Items in the batch. |
 | `tone` | `Severity` | `'neutral'` | Fill color of the bar (default neutral). |
-| `summary` | `ReactNode` | — | One line under the bar: how many succeeded and failed, written by you. |
-| `actions` | `ReactNode` | — | Buttons at the end of the row (pause, cancel, retry). |
+| `slots` | `{ summary?: ReactNode; actions?: ReactNode }` | — | Extra lines in the row: `summary` is one line under the bar (how many succeeded and failed, written by you), `actions` are the buttons at the end of the row (pause, cancel, retry). |
 | `progressLabel` * | `string` | — | Accessible name of the group and of the progress bar. |
 | `formatCount` | `(value: number) => string` | `String` | Writes a count (done and total), e.g. |
 | `className` | `string` | — | Extra class on the root. |
@@ -36,8 +35,7 @@ export function BatchProgressUsage() {
         title="Re-fetch stale symbols"
         done={37}
         total={120}
-        summary="35 ok · 2 failed"
-        actions={<Button size="sm">Pause</Button>}
+        slots={{ summary: '35 ok · 2 failed', actions: <Button size="sm">Pause</Button> }}
         progressLabel="Re-fetch progress"
       />
     </div>
