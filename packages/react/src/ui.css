@@ -231,6 +231,12 @@
 @import './theme/omnibox.css';
 @import './theme/options-surface.css';
 @import './theme/sunburst.css';
+@import './theme/branch-graph.css';
+@import './theme/agent-handoffs.css';
+@import './theme/beeswarm.css';
+@import './theme/ai-insight-card.css';
+@import './theme/comparison-matrix.css';
+@import './theme/sortable-table.css';
 @import './theme/latency-distribution.css';
 
 @import './theme/workspace-library.css';

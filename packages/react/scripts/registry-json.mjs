@@ -20,6 +20,15 @@ const TARGET_ROOT = '~/src/katana/ui'
  * 有页的件，说明读页数据（gallery/registry.ts 的 PAGES.summary），这里不写第二份。
  */
 const INTERNAL = {
+  'insight-plot': '指标洞察的双序列走势、焦点读数与编号标注。',
+  'agent-handoffs-field': '按时间轨道绘制前向和返回路径，遵守减少动态效果设置。',
+  'agent-handoffs-model': '换算交接时间、进度、节点和键盘步进位置。',
+  'beeswarm-controls': '蜂群图的点选、区间选择、键盘移动和图例开关。',
+  'beeswarm-model': '蜂群图的数轴、分组、防碰撞定位和相邻点查找。',
+  'beeswarm-motion': '蜂群图在不同指标和分组之间按记录编号过渡。',
+  'branch-graph-model': '解析父节点、分支轨道与连接曲线。',
+  'branch-graph-motion': '按节点编号连接前后两帧的分支与轨道。',
+
   'aria-number':
     'aria-valuenow / min / max 写十进制（#506）：浮点残差写 0、大数展开、最多 10 位小数与 15 位有效数字，NaN 与 ±Infinity 不写属性；滑条、数字框、刷选条、量表等件共用，源码扫描测试守着只经它输出。',
   room: '占位模型（kubai 028，#319）：一个位置要放得下它会切到的每种状态，宽高取各状态的最大值（reserve）；页签选中加粗不变宽、滚动区留滚动条位置都按它算，配 fast-check 性质测试。',
@@ -433,6 +442,8 @@ function collectItems() {
       'workspace-library',
       'latency-distribution',
       'sunburst',
+      'sortable-table',
+      'comparison-matrix',
       'notification-center',
       // #11 A 股面板：情绪周期、涨停原因分组、板块强度、龙虎榜净买，各一个子目录（组件与它的纯函数一起装）。
       'sentiment-cycle',

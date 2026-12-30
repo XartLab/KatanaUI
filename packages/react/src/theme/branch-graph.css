@@ -1,0 +1,159 @@
+/* SPDX-License-Identifier: MIT */
+/* 模型给轨道和行同一套像素坐标。行内文字只截断，完整值保留在卡片及选项名。 */
+.k-branch-graph {
+  box-sizing: border-box;
+  min-width: 0;
+  width: 100%;
+  overflow: auto;
+  container: k-branch / inline-size;
+  font: var(--text-data) var(--font-sans);
+  color: var(--k-content-body-foreground);
+  background: var(--k-container-primary-background);
+  border: 1px solid var(--k-separable-tertiary-borderColor);
+  border-radius: var(--radius-overlay);
+}
+.k-branch-empty {
+  padding: var(--space-4);
+  text-align: center;
+  color: var(--k-content-secondary-foreground);
+}
+.k-branch-list {
+  position: relative;
+  isolation: isolate;
+  min-width: calc(var(--branch-width) + 8rem);
+  outline: none;
+}
+.k-branch-tracks {
+  position: absolute;
+  inset: 0 auto auto 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: visible;
+}
+.k-branch-gap {
+  fill: var(--k-container-primary-background);
+}
+.k-branch-row {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  height: var(--branch-height);
+  gap: var(--space-3);
+  padding-inline: var(--branch-width) var(--space-5);
+  border-radius: var(--radius-inner);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.k-branch-row > svg {
+  flex: none;
+  color: var(--k-content-secondary-foreground);
+}
+.k-branch-row > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.k-branch-row:hover,
+.k-branch-row[data-inspected] {
+  background: var(--k-selectable-background-hover);
+}
+.k-branch-row[aria-selected='true'] {
+  background: var(--k-selectable-background-selected);
+  color: var(--k-content-primary-foreground);
+}
+.k-branch-list:focus-visible .k-branch-row[data-active] {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+}
+.k-branch-label {
+  flex: 1 1 5rem;
+  font-weight: 500;
+}
+.k-branch-tag {
+  max-width: 35%;
+  padding: var(--space-hair) var(--space-2);
+  font: var(--text-caption) var(--font-sans-small);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--branch-color) 13%, transparent);
+  color: color-mix(in srgb, var(--branch-color) 75%, var(--k-content-primary-foreground));
+}
+.k-branch-value,
+.k-branch-detail,
+.k-branch-time {
+  text-align: end;
+  font: var(--text-caption) var(--font-num-small);
+  font-variant-numeric: tabular-nums;
+  color: var(--k-content-secondary-foreground);
+}
+.k-branch-detail {
+  flex: 0 1 7rem;
+  font-family: var(--font-sans-small);
+}
+.k-branch-time {
+  flex: 0 1 6rem;
+}
+.k-branch-value {
+  flex: 0 1 6.5rem;
+  color: var(--k-content-body-foreground);
+}
+.k-branch-row[aria-selected='true'] :is(.k-branch-time, .k-branch-detail) {
+  color: var(--k-content-body-foreground);
+}
+.k-branch-card {
+  position: fixed;
+  z-index: 60;
+  pointer-events: none;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(24rem, 100vw - 2rem);
+  max-height: calc(100vh - 2rem);
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  padding: var(--space-3);
+  border-radius: var(--radius-overlay);
+  border: 1px solid var(--k-container-borderColor);
+  color: var(--k-content-primary-foreground);
+  background: var(--k-surface-overlay-background);
+  box-shadow: var(--shadow-overlay);
+  font: var(--text-data) var(--font-sans);
+}
+.k-branch-card p {
+  margin: var(--space-2) 0 0;
+  color: var(--k-content-body-foreground);
+  white-space: pre-line;
+}
+.k-branch-card > div:not(:empty) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  color: var(--k-content-secondary-foreground);
+  font: var(--text-caption) var(--font-sans-small);
+  font-variant-numeric: tabular-nums;
+}
+.k-branch-card .k-branch-tag {
+  max-width: 100%;
+}
+@container k-branch (width < 720px) {
+  .k-branch-time {
+    display: none;
+  }
+}
+@container k-branch (width < 560px) {
+  .k-branch-detail {
+    display: none;
+  }
+  .k-branch-row {
+    gap: var(--space-2);
+    padding-inline-end: var(--space-3);
+  }
+}
+@container k-branch (width < 400px) {
+  .k-branch-value {
+    display: none;
+  }
+  .k-branch-tag {
+    max-width: 42%;
+  }
+}

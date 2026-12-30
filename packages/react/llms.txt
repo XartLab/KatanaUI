@@ -10,6 +10,7 @@ Import `@katana-ui/react/tokens.css`, then `@katana-ui/react/ui.css` (last). Ent
 
 - [using-katana-ui](skills/using-katana-ui/SKILL.md): imports and CSS order, themes and density, the labels / value
   conventions, tokens, quote rows, DataGrid, link groups and charts.
+- For linked charts, tables and AiInsightCard use `useDataLink` with one group per interaction. Bind rows once, then pass `visible()` and `onSelect` to views. See [Linked widgets](skills/using-katana-ui/SKILL.md#linked-widgets).
 
 ## API reference
 

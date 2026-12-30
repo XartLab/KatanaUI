@@ -1186,3 +1186,21 @@ export {
   type FiscalFrequency,
   type FiscalRange,
 } from './patterns/period-picker.tsx'
+export {
+  bindData,
+  dataField,
+  dataPoint,
+  linkedRows,
+  nextDataSelection,
+  useDataLink,
+  type DataPoint,
+  type DataFields,
+  type DataSelection,
+} from './lib/data-link.ts'
+export {
+  AiInsightCard,
+  type AiInsightCardProps,
+  type InsightMetric,
+  type InsightDriver,
+  type MetricInsight,
+} from './ai/ai-insight-card.tsx'

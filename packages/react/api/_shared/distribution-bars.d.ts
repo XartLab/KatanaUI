@@ -45,9 +45,9 @@ export type DistributionBarsProps = Omit<ChartStatusProps, 'emptyText'> & {
    * 各档，按显示次序（常见 9 或 11 档）；边界与档名由调用方定。
    */
   bins: readonly DistributionBin[];
-  /** 默认在柱顶写数。axis 在左侧共用刻度，悬停及聚焦时读完整数值。 */
+  /** Show counts above each bar or use a shared axis and inspect on hover or focus. */
   countPosition?: 'top' | 'axis';
-  /** 接入 @katana-ui/react/blocks 的 useDistributionBrush，可点击、拖选或用 Shift 加方向键扩选。 */
+  /** Bind useDistributionBrush for pointer and keyboard range selection. */
   brush?: (index: number) => HTMLAttributes<HTMLDivElement>;
   /**
    * Screen-reader name of the whole chart (a full sentence).

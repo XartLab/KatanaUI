@@ -9,6 +9,9 @@
 
 ### Added
 
+- useDataLink 在同组表格、图表和洞察卡之间共享选中项，自动识别账户、策略、品种和成交等常见列。可映射异名列、框选数值与时间，切换上级时清空原有下钻。
+- AiInsightCard 将读数、对照曲线、变动贡献和追问放在一起，支持流式解读与停止。Beeswarm 可切换分组并框选单笔，BranchGraph 和 AgentHandoffs 可查看分支与回放交接。
+- ComparisonMatrix 可以聚焦列和只看差异。SortableTable 支持数值排序与键盘多选，Sunburst 下钻时保留层级过渡。
 - DistributionBars 可用 countPosition="axis" 将柱顶数字换成共用刻度。搭配 blocks 的 useDistributionBrush 可单击、拖选或按 Shift 与方向键扩选，并用 Esc 清除范围。原有调用保持不变。
 - EventTimeline 拖动时预览时间与条数，松开后可放大选区并联动表格和逐条导航。DataGrid 用 keepVisible 保留操作列，可在表头全选当前数据行，按 Shift 配合上下键、Home、End 扩选或缩选。DistributionBars 在窄格可用键盘逐档读数。
 - 新增 NotificationCenter，支持分组、未读筛选、展开详情和批量标记。

@@ -1594,6 +1594,114 @@
         }
       ]
     },
+    "AgentHandoffs": {
+      "kind": "component",
+      "source": "src/quant/agent-handoffs.tsx",
+      "props": [
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": "Visible heading and accessible name."
+        },
+        {
+          "name": "agents",
+          "type": "readonly HandoffAgent[]",
+          "required": true,
+          "description": "Nodes in reading order."
+        },
+        {
+          "name": "handoffs",
+          "type": "readonly Handoff[]",
+          "required": true,
+          "description": "Ordered transfers between distinct nodes."
+        },
+        {
+          "name": "labels",
+          "type": "{ play: string; pause: string; replay: string; seek: string; empty?: string }",
+          "required": true,
+          "description": "Accessible control names and optional empty-state text."
+        },
+        {
+          "name": "playback",
+          "type": "{ time?: number defaultTime?: number onTimeChange?: (seconds: number) => void duration?: number speed?: number formatTime?: (seconds: number) => string formatValue?: (value: number) => string }",
+          "required": false,
+          "description": "Time values use original seconds."
+        },
+        {
+          "name": "onSelect",
+          "type": "(index: number, handoff: Handoff) => void",
+          "required": false,
+          "description": "User committed a step with the rail or keyboard."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Additional class for the root element."
+        },
+        {
+          "name": "style",
+          "type": "CSSProperties",
+          "required": false,
+          "description": "Additional styles for the root element."
+        }
+      ]
+    },
+    "AgentHandoffsProps": {
+      "kind": "type",
+      "source": "src/quant/agent-handoffs.tsx",
+      "props": [
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": "Visible heading and accessible name."
+        },
+        {
+          "name": "agents",
+          "type": "readonly HandoffAgent[]",
+          "required": true,
+          "description": "Nodes in reading order."
+        },
+        {
+          "name": "handoffs",
+          "type": "readonly Handoff[]",
+          "required": true,
+          "description": "Ordered transfers between distinct nodes."
+        },
+        {
+          "name": "labels",
+          "type": "{ play: string; pause: string; replay: string; seek: string; empty?: string }",
+          "required": true,
+          "description": "Accessible control names and optional empty-state text."
+        },
+        {
+          "name": "playback",
+          "type": "{ time?: number defaultTime?: number onTimeChange?: (seconds: number) => void duration?: number speed?: number formatTime?: (seconds: number) => string formatValue?: (value: number) => string }",
+          "required": false,
+          "description": "Time values use original seconds."
+        },
+        {
+          "name": "onSelect",
+          "type": "(index: number, handoff: Handoff) => void",
+          "required": false,
+          "description": "User committed a step with the rail or keyboard."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Additional class for the root element."
+        },
+        {
+          "name": "style",
+          "type": "CSSProperties",
+          "required": false,
+          "description": "Additional styles for the root element."
+        }
+      ]
+    },
     "AgentLanes": {
       "kind": "component",
       "source": "src/ai/agent-lanes.tsx",
@@ -4288,6 +4396,114 @@
           "type": "string",
           "required": false,
           "description": "Extra class name on the root."
+        }
+      ]
+    },
+    "AiInsightCard": {
+      "kind": "component",
+      "source": "src/ai/ai-insight-card.tsx",
+      "props": [
+        {
+          "name": "metric",
+          "type": "InsightMetric",
+          "required": true,
+          "description": "Current metric with a stable data revision and optional comparison series."
+        },
+        {
+          "name": "labels",
+          "type": "{ explain: string; stop: string; retry: string; error: string; loading: string; empty: string }",
+          "required": true,
+          "description": "Localized action, progress, error and empty labels."
+        },
+        {
+          "name": "insight",
+          "type": "MetricInsight",
+          "required": false,
+          "description": "Initial summary and ranked contributions for this revision."
+        },
+        {
+          "name": "explain",
+          "type": "(request: { metric: InsightMetric followUp?: string signal: AbortSignal }) => Promise<MetricInsight> | MetricInsight | AsyncIterable<MetricInsight>",
+          "required": false,
+          "description": "Generate an explanation for the selected metric."
+        },
+        {
+          "name": "followUps",
+          "type": "readonly { id: string; label: string }[]",
+          "required": false,
+          "description": "Additional questions passed to the explanation provider by id."
+        },
+        {
+          "name": "onSelect",
+          "type": "(driver: InsightDriver) => void",
+          "required": false,
+          "description": "Open the record behind a ranked contribution."
+        },
+        {
+          "name": "onPoint",
+          "type": "(index: number) => void",
+          "required": false,
+          "description": "Select a non-empty point by its position in the series."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Additional class for the root element."
+        }
+      ]
+    },
+    "AiInsightCardProps": {
+      "kind": "type",
+      "source": "src/ai/ai-insight-card.tsx",
+      "props": [
+        {
+          "name": "metric",
+          "type": "InsightMetric",
+          "required": true,
+          "description": "Current metric with a stable data revision and optional comparison series."
+        },
+        {
+          "name": "labels",
+          "type": "{ explain: string; stop: string; retry: string; error: string; loading: string; empty: string }",
+          "required": true,
+          "description": "Localized action, progress, error and empty labels."
+        },
+        {
+          "name": "insight",
+          "type": "MetricInsight",
+          "required": false,
+          "description": "Initial summary and ranked contributions for this revision."
+        },
+        {
+          "name": "explain",
+          "type": "(request: { metric: InsightMetric followUp?: string signal: AbortSignal }) => Promise<MetricInsight> | MetricInsight | AsyncIterable<MetricInsight>",
+          "required": false,
+          "description": "Generate an explanation for the selected metric."
+        },
+        {
+          "name": "followUps",
+          "type": "readonly { id: string; label: string }[]",
+          "required": false,
+          "description": "Additional questions passed to the explanation provider by id."
+        },
+        {
+          "name": "onSelect",
+          "type": "(driver: InsightDriver) => void",
+          "required": false,
+          "description": "Open the record behind a ranked contribution."
+        },
+        {
+          "name": "onPoint",
+          "type": "(index: number) => void",
+          "required": false,
+          "description": "Select a non-empty point by its position in the series."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Additional class for the root element."
         }
       ]
     },
@@ -8504,6 +8720,212 @@
         }
       ]
     },
+    "Beeswarm": {
+      "kind": "component",
+      "source": "src/quant/beeswarm.tsx",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name for the plot and data table."
+        },
+        {
+          "name": "data",
+          "type": "readonly BeeswarmDatum[]",
+          "required": true,
+          "description": "Each observation needs a stable, unique id."
+        },
+        {
+          "name": "metrics",
+          "type": "readonly BeeswarmMetric[]",
+          "required": true,
+          "description": "Choose a numeric measure and its value and tick formatters."
+        },
+        {
+          "name": "metric",
+          "type": "string",
+          "required": true,
+          "description": "Active metric key."
+        },
+        {
+          "name": "categories",
+          "type": "readonly BeeswarmCategory[]",
+          "required": true,
+          "description": "Colors are assigned from the full category order."
+        },
+        {
+          "name": "grouping",
+          "type": "SwarmGrouping",
+          "required": false,
+          "description": "Split into rows with a common value axis."
+        },
+        {
+          "name": "presentation",
+          "type": "{ /** Height of the plot in pixels, excluding the optional legend and summary. */ height?: number variant?: 'compact' | 'full' legend?: 'hidden' | 'visible' emptyLabel?: string summarize?: (items: BeeswarmDatum[], brushed: boolean) => string className?: string }",
+          "required": false,
+          "default": "{}",
+          "description": "Configure the plot height, legend, empty label and summary."
+        },
+        {
+          "name": "interaction",
+          "type": "SwarmInteraction",
+          "required": false,
+          "default": "{}",
+          "description": "Pass brush: null to clear a controlled selection."
+        }
+      ]
+    },
+    "BeeswarmCategory": {
+      "kind": "type",
+      "source": "src/quant/beeswarm-model.ts",
+      "props": [
+        {
+          "name": "key",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "color",
+          "type": "string",
+          "required": false,
+          "description": ""
+        }
+      ]
+    },
+    "BeeswarmDatum": {
+      "kind": "type",
+      "source": "src/quant/beeswarm-model.ts",
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "description": "Stable across metric, group and data changes."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "category",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "values",
+          "type": "Readonly<Record<string, number>>",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "groups",
+          "type": "Readonly<Record<string, string>>",
+          "required": false,
+          "description": ""
+        }
+      ]
+    },
+    "BeeswarmMetric": {
+      "kind": "type",
+      "source": "src/quant/beeswarm-model.ts",
+      "props": [
+        {
+          "name": "key",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "scale",
+          "type": "'linear' | 'log'",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "format",
+          "type": "(value: number) => string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "formatTick",
+          "type": "(value: number) => string",
+          "required": false,
+          "description": ""
+        }
+      ]
+    },
+    "BeeswarmProps": {
+      "kind": "type",
+      "source": "src/quant/beeswarm.tsx",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name for the plot and data table."
+        },
+        {
+          "name": "data",
+          "type": "readonly BeeswarmDatum[]",
+          "required": true,
+          "description": "Each observation needs a stable, unique id."
+        },
+        {
+          "name": "metrics",
+          "type": "readonly BeeswarmMetric[]",
+          "required": true,
+          "description": "Choose a numeric measure and its value and tick formatters."
+        },
+        {
+          "name": "metric",
+          "type": "string",
+          "required": true,
+          "description": "Active metric key."
+        },
+        {
+          "name": "categories",
+          "type": "readonly BeeswarmCategory[]",
+          "required": true,
+          "description": "Colors are assigned from the full category order."
+        },
+        {
+          "name": "grouping",
+          "type": "SwarmGrouping",
+          "required": false,
+          "description": "Split into rows with a common value axis."
+        },
+        {
+          "name": "presentation",
+          "type": "{ /** Height of the plot in pixels, excluding the optional legend and summary. */ height?: number variant?: 'compact' | 'full' legend?: 'hidden' | 'visible' emptyLabel?: string summarize?: (items: BeeswarmDatum[], brushed: boolean) => string className?: string }",
+          "required": false,
+          "description": "Configure the plot height, legend, empty label and summary."
+        },
+        {
+          "name": "interaction",
+          "type": "SwarmInteraction",
+          "required": false,
+          "description": "Pass brush: null to clear a controlled selection."
+        }
+      ]
+    },
     "BoardKind": {
       "kind": "type",
       "source": "src/cn/labels.ts",
@@ -9241,6 +9663,181 @@
       "kind": "type",
       "source": "src/motion/effect/border-beam.tsx",
       "props": []
+    },
+    "BranchGraph": {
+      "kind": "component",
+      "source": "src/quant/branch-graph.tsx",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name for the event list."
+        },
+        {
+          "name": "nodes",
+          "type": "readonly BranchGraphNode[]",
+          "required": true,
+          "description": "In display order, normally newest first."
+        },
+        {
+          "name": "selectedId",
+          "type": "string | null",
+          "required": false,
+          "description": "Omit for local selection."
+        },
+        {
+          "name": "onSelect",
+          "type": "(id: string) => void",
+          "required": false,
+          "description": "Open a node by its stable id."
+        },
+        {
+          "name": "empty",
+          "type": "string",
+          "required": false,
+          "description": "Message shown when there are no nodes."
+        },
+        {
+          "name": "rowHeight",
+          "type": "number",
+          "required": false,
+          "description": "Row height in CSS pixels."
+        },
+        {
+          "name": "enableAnimation",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Turn off graph transitions locally."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Additional class for the root element."
+        }
+      ]
+    },
+    "BranchGraphNode": {
+      "kind": "type",
+      "source": "src/quant/branch-graph-model.ts",
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "description": "Stable across inserts, merges and moves."
+        },
+        {
+          "name": "parentIds",
+          "type": "readonly string[]",
+          "required": true,
+          "description": "Direct parents, not the preceding rows."
+        },
+        {
+          "name": "lane",
+          "type": "number",
+          "required": true,
+          "description": "Zero-based lane."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "tag",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "color",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "detail",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "time",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": ""
+        }
+      ]
+    },
+    "BranchGraphProps": {
+      "kind": "type",
+      "source": "src/quant/branch-graph.tsx",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name for the event list."
+        },
+        {
+          "name": "nodes",
+          "type": "readonly BranchGraphNode[]",
+          "required": true,
+          "description": "In display order, normally newest first."
+        },
+        {
+          "name": "selectedId",
+          "type": "string | null",
+          "required": false,
+          "description": "Omit for local selection."
+        },
+        {
+          "name": "onSelect",
+          "type": "(id: string) => void",
+          "required": false,
+          "description": "Open a node by its stable id."
+        },
+        {
+          "name": "empty",
+          "type": "string",
+          "required": false,
+          "description": "Message shown when there are no nodes."
+        },
+        {
+          "name": "rowHeight",
+          "type": "number",
+          "required": false,
+          "description": "Row height in CSS pixels."
+        },
+        {
+          "name": "enableAnimation",
+          "type": "boolean",
+          "required": false,
+          "description": "Turn off graph transitions locally."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Additional class for the root element."
+        }
+      ]
     },
     "Breadcrumb": {
       "kind": "component",
@@ -13819,6 +14416,215 @@
         }
       ]
     },
+    "ComparisonColumn": {
+      "kind": "type",
+      "source": "src/blocks/comparison-matrix/comparison-model.ts",
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "hint",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Optional supporting line and header action."
+        },
+        {
+          "name": "action",
+          "type": "ReactNode",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "featured",
+          "type": "boolean",
+          "required": false,
+          "description": "Initial selection when no explicit column is supplied."
+        }
+      ]
+    },
+    "ComparisonGroup": {
+      "kind": "type",
+      "source": "src/blocks/comparison-matrix/comparison-model.ts",
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "rows",
+          "type": "readonly ComparisonRow[]",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "defaultOpen",
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        }
+      ]
+    },
+    "ComparisonMatrix": {
+      "kind": "component",
+      "source": "src/blocks/comparison-matrix/comparison-matrix.tsx",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name of the comparison table and narrow column picker."
+        },
+        {
+          "name": "labels",
+          "type": "{ feature: string; differences: string; empty: string; included?: string; excluded?: string }",
+          "required": true,
+          "description": "Row-heading column, differences switch, empty state and optional Boolean readouts."
+        },
+        {
+          "name": "columns",
+          "type": "readonly ComparisonColumn[]",
+          "required": true,
+          "description": "Two to five alternatives in reading order."
+        },
+        {
+          "name": "groups",
+          "type": "readonly ComparisonGroup[]",
+          "required": true,
+          "description": "Collapsible row groups."
+        },
+        {
+          "name": "format",
+          "type": "(value: ComparisonValue, columnId: string, row: ComparisonRow, group: ComparisonGroup) => ReactNode",
+          "required": false,
+          "description": "Format a raw value without changing how differences are calculated."
+        },
+        {
+          "name": "selection",
+          "type": "{ column?: string defaultColumn?: string row?: string | null group?: string onColumnChange?: (id: string) => void }",
+          "required": false,
+          "description": "Pin a column or highlight an external row."
+        },
+        {
+          "name": "onSelect",
+          "type": "(rowId: string, columnId: string, groupId: string) => void",
+          "required": false,
+          "description": "A cell supplies its column."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Additional class for the root element."
+        }
+      ]
+    },
+    "ComparisonMatrixProps": {
+      "kind": "type",
+      "source": "src/blocks/comparison-matrix/comparison-matrix.tsx",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name of the comparison table and narrow column picker."
+        },
+        {
+          "name": "labels",
+          "type": "{ feature: string; differences: string; empty: string; included?: string; excluded?: string }",
+          "required": true,
+          "description": "Row-heading column, differences switch, empty state and optional Boolean readouts."
+        },
+        {
+          "name": "columns",
+          "type": "readonly ComparisonColumn[]",
+          "required": true,
+          "description": "Two to five alternatives in reading order."
+        },
+        {
+          "name": "groups",
+          "type": "readonly ComparisonGroup[]",
+          "required": true,
+          "description": "Collapsible row groups."
+        },
+        {
+          "name": "format",
+          "type": "(value: ComparisonValue, columnId: string, row: ComparisonRow, group: ComparisonGroup) => ReactNode",
+          "required": false,
+          "description": "Format a raw value without changing how differences are calculated."
+        },
+        {
+          "name": "selection",
+          "type": "{ column?: string defaultColumn?: string row?: string | null group?: string onColumnChange?: (id: string) => void }",
+          "required": false,
+          "description": "Pin a column or highlight an external row."
+        },
+        {
+          "name": "onSelect",
+          "type": "(rowId: string, columnId: string, groupId: string) => void",
+          "required": false,
+          "description": "A cell supplies its column."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Additional class for the root element."
+        }
+      ]
+    },
+    "ComparisonRow": {
+      "kind": "type",
+      "source": "src/blocks/comparison-matrix/comparison-model.ts",
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "hint",
+          "type": "ReactNode",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "values",
+          "type": "Readonly<Record<string, ComparisonValue>>",
+          "required": true,
+          "description": "Unformatted values keyed by column id."
+        }
+      ]
+    },
+    "ComparisonValue": {
+      "kind": "type",
+      "source": "src/blocks/comparison-matrix/comparison-model.ts",
+      "props": []
+    },
     "ComponentCatalog": {
       "kind": "component",
       "source": "src/blocks/component-catalog/component-catalog.tsx",
@@ -16512,6 +17318,11 @@
       "source": "../dots/src/model.ts",
       "props": []
     },
+    "DataFields": {
+      "kind": "type",
+      "source": "src/lib/data-link.ts",
+      "props": []
+    },
     "DataGrid": {
       "kind": "component",
       "source": "src/blocks/data-grid/data-grid.tsx",
@@ -17599,6 +18410,132 @@
           "type": "{ sortAsc: string sortDesc: string clearSort: string pin: string unpin: string hide: string moveLeft: string moveRight: string /** 「适应内容」：这一列宽度设成列头与数据里最宽的字（可省，省略用英文默认）。 */ fitContent?: string /** 「全部列适应内容」（可省，省略用英文默认）。 */ fitAll?: string /** 菜单的读屏名。 */ label: (column: { id: string; label: string }) => string }",
           "required": true,
           "description": "列头右键菜单的项（#27）。"
+        }
+      ]
+    },
+    "DataPoint": {
+      "kind": "type",
+      "source": "src/lib/data-link.ts",
+      "props": [
+        {
+          "name": "symbol",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "fill",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "order",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "account",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "strategy",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "venue",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "sector",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "tradeDate",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "time",
+          "type": "number | null",
+          "required": false,
+          "description": ""
+        }
+      ]
+    },
+    "DataSelection": {
+      "kind": "type",
+      "source": "src/lib/data-link.ts",
+      "props": [
+        {
+          "name": "symbol",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "fill",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "order",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "range",
+          "type": "{ from: number; to: number } | null",
+          "required": false,
+          "description": "可见的时间区间（毫秒）。"
+        },
+        {
+          "name": "account",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "strategy",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "venue",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "sector",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "tradeDate",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "brush",
+          "type": "{ field: string; from: number; to: number } | null",
+          "required": false,
+          "description": "数值框选含两端；同一组一次只选一个指标。"
         }
       ]
     },
@@ -20415,13 +21352,13 @@
           "type": "'top' | 'axis'",
           "required": false,
           "default": "'top'",
-          "description": "默认在柱顶写数。axis 在左侧共用刻度，悬停及聚焦时读完整数值。"
+          "description": "Show counts above each bar or use a shared axis and inspect on hover or focus."
         },
         {
           "name": "brush",
           "type": "(index: number) => HTMLAttributes<HTMLDivElement>",
           "required": false,
-          "description": "接入"
+          "description": "Bind useDistributionBrush for pointer and keyboard range selection."
         },
         {
           "name": "label",
@@ -20502,13 +21439,13 @@
           "name": "countPosition",
           "type": "'top' | 'axis'",
           "required": false,
-          "description": "默认在柱顶写数。axis 在左侧共用刻度，悬停及聚焦时读完整数值。"
+          "description": "Show counts above each bar or use a shared axis and inspect on hover or focus."
         },
         {
           "name": "brush",
           "type": "(index: number) => HTMLAttributes<HTMLDivElement>",
           "required": false,
-          "description": "接入"
+          "description": "Bind useDistributionBrush for pointer and keyboard range selection."
         },
         {
           "name": "label",
@@ -32922,6 +33859,84 @@
       "source": "src/quotes/heat-strip.tsx",
       "props": []
     },
+    "Handoff": {
+      "kind": "type",
+      "source": "src/quant/agent-handoffs.tsx",
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": false,
+          "description": "Stable identity for retaining the step across updates to a live trace."
+        },
+        {
+          "name": "from",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "to",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "note",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "seconds",
+          "type": "number",
+          "required": true,
+          "description": "Original duration, in seconds."
+        },
+        {
+          "name": "value",
+          "type": "number",
+          "required": true,
+          "description": "Amount carried by this step."
+        },
+        {
+          "name": "unit",
+          "type": "string",
+          "required": false,
+          "description": ""
+        }
+      ]
+    },
+    "HandoffAgent": {
+      "kind": "type",
+      "source": "src/quant/agent-handoffs.tsx",
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "mark",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A caller-owned mark takes precedence over the animated dot glyph."
+        },
+        {
+          "name": "glyph",
+          "type": "'merge' | 'orbit' | 'grid' | 'pulse'",
+          "required": false,
+          "description": ""
+        }
+      ]
+    },
     "HeatStrip": {
       "kind": "component",
       "source": "src/quotes/heat-strip.tsx",
@@ -35336,6 +36351,102 @@
       "source": "src/primitives/input.tsx",
       "props": []
     },
+    "InsightDriver": {
+      "kind": "type",
+      "source": "src/ai/ai-insight-card.tsx",
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "amount",
+          "type": "number",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "point",
+          "type": "number",
+          "required": false,
+          "description": ""
+        }
+      ]
+    },
+    "InsightMetric": {
+      "kind": "type",
+      "source": "src/ai/ai-insight-card.tsx",
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "description": "Include the account, period, filters and data revision."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "period",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "comparison",
+          "type": "{ label: string; value: string; tone?: 'good' | 'bad' | 'neutral' }",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "series",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "reference",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "points",
+          "type": "readonly { label: string; value: number | null; reference?: number | null }[]",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "format",
+          "type": "(value: number) => string",
+          "required": false,
+          "description": ""
+        }
+      ]
+    },
     "InstrumentSpec": {
       "kind": "type",
       "source": "src/blocks/sizing-model.ts",
@@ -37109,32 +38220,32 @@
           "name": "label",
           "type": "string",
           "required": true,
-          "description": ""
+          "description": "Accessible heading for the shared scale."
         },
         {
           "name": "rows",
           "type": "readonly { id: string; label: string; samples: readonly number[] }[]",
           "required": true,
-          "description": ""
+          "description": "Per-source samples in milliseconds."
         },
         {
           "name": "empty",
           "type": "string",
           "required": true,
-          "description": ""
+          "description": "Explanation for a row without valid samples."
         },
         {
           "name": "format",
           "type": "(value: number) => string",
           "required": false,
           "default": "(v) => v.toFixed(1) + ' ms'",
-          "description": ""
+          "description": "Format the five-number summary and the median."
         },
         {
           "name": "onSelect",
           "type": "(id: string) => void",
           "required": false,
-          "description": ""
+          "description": "Select the source by id."
         }
       ]
     },
@@ -37146,31 +38257,31 @@
           "name": "label",
           "type": "string",
           "required": true,
-          "description": ""
+          "description": "Accessible heading for the shared scale."
         },
         {
           "name": "rows",
           "type": "readonly { id: string; label: string; samples: readonly number[] }[]",
           "required": true,
-          "description": ""
+          "description": "Per-source samples in milliseconds."
         },
         {
           "name": "empty",
           "type": "string",
           "required": true,
-          "description": ""
+          "description": "Explanation for a row without valid samples."
         },
         {
           "name": "format",
           "type": "(value: number) => string",
           "required": false,
-          "description": ""
+          "description": "Format the five-number summary and the median."
         },
         {
           "name": "onSelect",
           "type": "(id: string) => void",
           "required": false,
-          "description": ""
+          "description": "Select the source by id."
         }
       ]
     },
@@ -38515,6 +39626,48 @@
       "source": "src/lib/link-group.tsx",
       "props": [
         {
+          "name": "account",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "strategy",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "venue",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "order",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "fill",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "sector",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "tradeDate",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
           "name": "symbol",
           "type": "string",
           "required": false,
@@ -38537,6 +39690,12 @@
           "type": "{ from: number; to: number } | null",
           "required": false,
           "description": "可见的时间区间（毫秒）。"
+        },
+        {
+          "name": "brush",
+          "type": "{ field: string; from: number; to: number } | null",
+          "required": false,
+          "description": "数值框选含两端；同一组一次只选一个指标。"
         }
       ]
     },
@@ -42913,6 +44072,30 @@
           "type": "number | null",
           "required": true,
           "description": "Change as a percentage (1.5 means 1.5%); null writes an em dash."
+        }
+      ]
+    },
+    "MetricInsight": {
+      "kind": "type",
+      "source": "src/ai/ai-insight-card.tsx",
+      "props": [
+        {
+          "name": "summary",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "drivers",
+          "type": "readonly InsightDriver[]",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "source",
+          "type": "string",
+          "required": false,
+          "description": ""
         }
       ]
     },
@@ -69813,6 +70996,176 @@
         }
       ]
     },
+    "SortableTable": {
+      "kind": "component",
+      "source": "src/blocks/sortable-table/sortable-table.tsx",
+      "props": [
+        {
+          "name": "rows",
+          "type": "readonly Row[]",
+          "required": true,
+          "description": "Source records in their original order."
+        },
+        {
+          "name": "columns",
+          "type": "readonly SortableTableColumn<Row>[]",
+          "required": true,
+          "description": "Columns, value accessors and display formats."
+        },
+        {
+          "name": "rowKey",
+          "type": "keyof Row | ((row: Row) => string)",
+          "required": true,
+          "description": "Stable key independent of the displayed row index."
+        },
+        {
+          "name": "caption",
+          "type": "string",
+          "required": true,
+          "description": "Accessible table title."
+        },
+        {
+          "name": "sorting",
+          "type": "{ sort?: SortableTableSort | null defaultSort?: SortableTableSort | null onSortChange?: (sort: SortableTableSort) => void locale?: string sortLabel?: (label: string, direction?: 'asc' | 'desc') => string }",
+          "required": false,
+          "default": "{}",
+          "description": "Initial or controlled ordering, locale and accessible sort descriptions."
+        },
+        {
+          "name": "selection",
+          "type": "{ mode: 'single' | 'multiple' selectedKeys?: readonly string[] defaultSelectedKeys?: readonly string[] onSelectionChange?: (keys: string[]) => void rowLabel?: (row: Row) => string selectAllLabel?: string clearLabel?: string }",
+          "required": false,
+          "description": "Single or multiple selection by stable keys."
+        },
+        {
+          "name": "presentation",
+          "type": "{ variant?: 'compact' | 'full' className?: string emptyMessage?: string summarize?: (selected: number, total: number) => string }",
+          "required": false,
+          "default": "{}",
+          "description": "Table density, summary and empty state."
+        }
+      ]
+    },
+    "SortableTableColumn": {
+      "kind": "type",
+      "source": "src/blocks/sortable-table/model.ts",
+      "props": [
+        {
+          "name": "key",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "value",
+          "type": "(row: Row) => unknown",
+          "required": false,
+          "description": "Raw sortable value."
+        },
+        {
+          "name": "render",
+          "type": "(row: Row) => ReactNode",
+          "required": false,
+          "description": "Custom display only, never used to infer order."
+        },
+        {
+          "name": "numeric",
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "sortable",
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "width",
+          "type": "string | number",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": ""
+        }
+      ]
+    },
+    "SortableTableProps": {
+      "kind": "type",
+      "source": "src/blocks/sortable-table/sortable-table.tsx",
+      "props": [
+        {
+          "name": "rows",
+          "type": "readonly Row[]",
+          "required": true,
+          "description": "Source records in their original order."
+        },
+        {
+          "name": "columns",
+          "type": "readonly SortableTableColumn<Row>[]",
+          "required": true,
+          "description": "Columns, value accessors and display formats."
+        },
+        {
+          "name": "rowKey",
+          "type": "keyof Row | ((row: Row) => string)",
+          "required": true,
+          "description": "Stable key independent of the displayed row index."
+        },
+        {
+          "name": "caption",
+          "type": "string",
+          "required": true,
+          "description": "Accessible table title."
+        },
+        {
+          "name": "sorting",
+          "type": "{ sort?: SortableTableSort | null defaultSort?: SortableTableSort | null onSortChange?: (sort: SortableTableSort) => void locale?: string sortLabel?: (label: string, direction?: 'asc' | 'desc') => string }",
+          "required": false,
+          "description": "Initial or controlled ordering, locale and accessible sort descriptions."
+        },
+        {
+          "name": "selection",
+          "type": "{ mode: 'single' | 'multiple' selectedKeys?: readonly string[] defaultSelectedKeys?: readonly string[] onSelectionChange?: (keys: string[]) => void rowLabel?: (row: Row) => string selectAllLabel?: string clearLabel?: string }",
+          "required": false,
+          "description": "Single or multiple selection by stable keys."
+        },
+        {
+          "name": "presentation",
+          "type": "{ variant?: 'compact' | 'full' className?: string emptyMessage?: string summarize?: (selected: number, total: number) => string }",
+          "required": false,
+          "description": "Table density, summary and empty state."
+        }
+      ]
+    },
+    "SortableTableSort": {
+      "kind": "type",
+      "source": "src/blocks/sortable-table/model.ts",
+      "props": [
+        {
+          "name": "key",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "direction",
+          "type": "'asc' | 'desc'",
+          "required": true,
+          "description": ""
+        }
+      ]
+    },
     "SpaceStep": {
       "kind": "type",
       "source": "src/layout/space.ts",
@@ -72851,44 +74204,51 @@
           "name": "label",
           "type": "string",
           "required": true,
-          "description": ""
+          "description": "Accessible name and identifier for the root total."
         },
         {
           "name": "empty",
           "type": "string",
           "required": true,
-          "description": ""
+          "description": "Message shown when the series has no positive weight."
         },
         {
           "name": "compact",
           "type": "boolean",
           "required": false,
-          "description": "Thin rings and a legend for a dashboard with adjacent charts."
+          "description": "Compact legend for a dashboard with adjacent charts."
+        },
+        {
+          "name": "labels",
+          "type": "'auto' | 'none'",
+          "required": false,
+          "default": "compact ? 'none' : 'auto'",
+          "description": "Fit labels to the available arc."
         },
         {
           "name": "nodes",
           "type": "readonly SunburstNode[]",
           "required": true,
-          "description": ""
+          "description": "Non-negative values grouped by stable parent and child ids."
         },
         {
           "name": "selected",
           "type": "string | null",
           "required": true,
-          "description": ""
+          "description": "Active node, or null for the full series."
         },
         {
           "name": "onSelect",
           "type": "(id: string | null) => void",
           "required": true,
-          "description": ""
+          "description": "Choose a node or return to its parent."
         },
         {
           "name": "format",
           "type": "(value: number) => string",
           "required": false,
           "default": "String",
-          "description": ""
+          "description": "Format chart values and the compact center total."
         }
       ]
     },
@@ -72942,43 +74302,49 @@
           "name": "label",
           "type": "string",
           "required": true,
-          "description": ""
+          "description": "Accessible name and identifier for the root total."
         },
         {
           "name": "empty",
           "type": "string",
           "required": true,
-          "description": ""
+          "description": "Message shown when the series has no positive weight."
         },
         {
           "name": "compact",
           "type": "boolean",
           "required": false,
-          "description": "Thin rings and a legend for a dashboard with adjacent charts."
+          "description": "Compact legend for a dashboard with adjacent charts."
+        },
+        {
+          "name": "labels",
+          "type": "'auto' | 'none'",
+          "required": false,
+          "description": "Fit labels to the available arc."
         },
         {
           "name": "nodes",
           "type": "readonly SunburstNode[]",
           "required": true,
-          "description": ""
+          "description": "Non-negative values grouped by stable parent and child ids."
         },
         {
           "name": "selected",
           "type": "string | null",
           "required": true,
-          "description": ""
+          "description": "Active node, or null for the full series."
         },
         {
           "name": "onSelect",
           "type": "(id: string | null) => void",
           "required": true,
-          "description": ""
+          "description": "Choose a node or return to its parent."
         },
         {
           "name": "format",
           "type": "(value: number) => string",
           "required": false,
-          "description": ""
+          "description": "Format chart values and the compact center total."
         }
       ]
     },
@@ -87381,6 +88747,11 @@
       "source": "src/quant/param-scatter-model.ts",
       "props": []
     },
+    "bindData": {
+      "kind": "function",
+      "source": "src/lib/data-link.ts",
+      "props": []
+    },
     "blockSpan": {
       "kind": "function",
       "source": "src/ai/lanes-model.ts",
@@ -88381,6 +89752,16 @@
       "source": "src/blocks/agent-run-detail/run-model.ts",
       "props": []
     },
+    "dataField": {
+      "kind": "function",
+      "source": "src/lib/data-link.ts",
+      "props": []
+    },
+    "dataPoint": {
+      "kind": "function",
+      "source": "src/lib/data-link.ts",
+      "props": []
+    },
     "decimalsOfTick": {
       "kind": "function",
       "source": "src/lib/chart/format/price.ts",
@@ -89350,6 +90731,48 @@
           "description": "订阅一组；回调拿到这次改了哪些字段。"
         },
         {
+          "name": "account",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "strategy",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "venue",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "order",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "fill",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "sector",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "tradeDate",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
           "name": "symbol",
           "type": "string",
           "required": false,
@@ -89372,6 +90795,12 @@
           "type": "{ from: number; to: number } | null",
           "required": false,
           "description": "可见的时间区间（毫秒）。"
+        },
+        {
+          "name": "brush",
+          "type": "{ field: string; from: number; to: number } | null",
+          "required": false,
+          "description": "数值框选含两端；同一组一次只选一个指标。"
         }
       ]
     },
@@ -89724,6 +91153,72 @@
         }
       ]
     },
+    "linkedRows": {
+      "kind": "function",
+      "source": "src/lib/data-link.ts",
+      "props": [
+        {
+          "name": "symbol",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "fill",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "order",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "range",
+          "type": "{ from: number; to: number } | null",
+          "required": false,
+          "description": "可见的时间区间（毫秒）。"
+        },
+        {
+          "name": "account",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "strategy",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "venue",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "sector",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "tradeDate",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "brush",
+          "type": "{ field: string; from: number; to: number } | null",
+          "required": false,
+          "description": "数值框选含两端；同一组一次只选一个指标。"
+        }
+      ]
+    },
     "liquidationDistance": {
       "kind": "function",
       "source": "src/blocks/positions-table/positions-model.ts",
@@ -90052,6 +91547,132 @@
       "kind": "function",
       "source": "src/quant/flow-sankey-model.ts",
       "props": []
+    },
+    "nextDataSelection": {
+      "kind": "function",
+      "source": "src/lib/data-link.ts",
+      "props": [
+        {
+          "name": "symbol",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "fill",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "order",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "range",
+          "type": "{ from: number; to: number } | null",
+          "required": false,
+          "description": "可见的时间区间（毫秒）。"
+        },
+        {
+          "name": "account",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "strategy",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "venue",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "sector",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "tradeDate",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "brush",
+          "type": "{ field: string; from: number; to: number } | null",
+          "required": false,
+          "description": "数值框选含两端；同一组一次只选一个指标。"
+        },
+        {
+          "name": "symbol",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "fill",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "order",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "range",
+          "type": "{ from: number; to: number } | null",
+          "required": false,
+          "description": "可见的时间区间（毫秒）。"
+        },
+        {
+          "name": "account",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "strategy",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "venue",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "sector",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "tradeDate",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "brush",
+          "type": "{ field: string; from: number; to: number } | null",
+          "required": false,
+          "description": "数值框选含两端；同一组一次只选一个指标。"
+        }
+      ]
     },
     "nextMatrixSort": {
       "kind": "function",
@@ -92325,6 +93946,11 @@
           "description": ""
         }
       ]
+    },
+    "useDataLink": {
+      "kind": "function",
+      "source": "src/lib/data-link.ts",
+      "props": []
     },
     "useDistributionBrush": {
       "kind": "function",

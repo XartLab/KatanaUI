@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // 随包技能 skills/using-katana-ui/SKILL.md 里的示例，原样编译一遍：技能教的写法在接口变了之后还对不对（#398，照 Vela 的「typecheck their examples」）。
 import { useState } from 'react'
-import { EmphasisProvider, MotionPreference, useLinkGroup, type QuoteRow } from '@katana-ui/react'
+import { EmphasisProvider, MotionPreference, useDataLink, useLinkGroup, type QuoteRow } from '@katana-ui/react'
 import { carry, snappy, gentle, settle, exit, hover } from '@katana-ui/react/motion'
 import { EquityCurve, MarketHeatmap, RadarChart, formatPrice } from '@katana-ui/react/quant'
 import { formatPrice as pureFormat } from '@katana-ui/react/quant/format'
@@ -12,6 +12,15 @@ import { scenario } from '@katana-ui/react/scenarios'
 const t = (key: string) => key
 const row: QuoteRow = { id: 'btc', symbol: 'BTCUSDT', name: 'Bitcoin', last: 97000.5, change: 120, changePct: 0.12 }
 const rows = [row]
+
+export function useLinkedFills() {
+  const link = useDataLink('review')
+  const fills = link.bind([{ account_id: 'SIM1', instrument_id: '600000.XSHG', trade_id: 'F1', latency: 12 }])
+  const visible = fills.visible()
+  const choose = fills.onSelect
+  const reset = link.clear
+  return { visible, choose, reset }
+}
 
 export function Grid() {
   const columns: GridColumn<QuoteRow>[] = [

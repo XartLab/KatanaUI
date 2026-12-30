@@ -1,10 +1,15 @@
 // SPDX-License-Identifier: MIT
 // Talos Analytics, brochure p.13: horizontal dealer round trip distributions, on one shared scale.
 export type LatencyDistributionProps = {
+  /** Accessible heading for the shared scale. */
   label: string
+  /** Per-source samples in milliseconds. Negative or non-finite values are ignored. */
   rows: readonly { id: string; label: string; samples: readonly number[] }[]
+  /** Explanation for a row without valid samples. */
   empty: string
+  /** Format the five-number summary and the median. */
   format?: (value: number) => string
+  /** Select the source by id. */
   onSelect?: (id: string) => void
 }
 

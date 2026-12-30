@@ -1,0 +1,140 @@
+/* SPDX-License-Identifier: MIT */
+.k-beeswarm {
+  min-width: 0;
+  margin: 0;
+  color: var(--k-content-primary-foreground);
+  font: var(--text-data) var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+.k-beeswarm figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--space-5);
+  row-gap: var(--space-1);
+  margin-bottom: var(--space-3);
+}
+.k-beeswarm figcaption button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  min-height: var(--space-8);
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.k-beeswarm figcaption button:is(:hover, :focus-visible) span:first-of-type,
+.k-beeswarm figcaption button[aria-pressed='false'] span:first-of-type {
+  text-decoration: underline;
+}
+.k-beeswarm figcaption button[aria-pressed='false'] span:first-of-type {
+  text-decoration: line-through;
+}
+.k-beeswarm figcaption button[aria-pressed='false'] i {
+  opacity: 0.25;
+}
+.k-beeswarm figcaption i {
+  flex: none;
+  width: var(--space-2);
+  height: var(--space-2);
+  border-radius: 50%;
+}
+.k-beeswarm figcaption span:first-of-type,
+.k-beeswarm-row,
+.k-beeswarm-tip .k-ck-tip-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.k-beeswarm figcaption span:last-child,
+.k-beeswarm output,
+.k-beeswarm-row {
+  color: var(--k-content-secondary-foreground);
+}
+.k-beeswarm output {
+  margin-inline-start: auto;
+  overflow-wrap: anywhere;
+}
+.k-beeswarm[data-variant='compact'] figcaption {
+  margin-bottom: var(--space-1);
+  column-gap: var(--space-3);
+  font: var(--text-caption) var(--font-sans-small);
+}
+.k-beeswarm[data-variant='compact'] figcaption button {
+  min-height: var(--space-6);
+}
+.k-beeswarm-plot {
+  position: relative;
+  min-width: 0;
+  cursor: crosshair;
+  touch-action: pan-y;
+  user-select: none;
+}
+.k-beeswarm-plot:focus-visible,
+.k-beeswarm figcaption button:focus-visible {
+  outline: 1px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.k-beeswarm-plot > svg {
+  display: block;
+  pointer-events: none;
+}
+.k-beeswarm-plot text {
+  fill: var(--chart-axis);
+  font: var(--text-caption) var(--chart-font-axis, var(--font-num-small));
+  dominant-baseline: central;
+}
+.k-beeswarm-row {
+  position: absolute;
+  box-sizing: border-box;
+  padding-inline-end: var(--space-1);
+  text-align: end;
+  translate: 0 -50%;
+  inset-inline-start: 0;
+  font: var(--text-caption) var(--font-sans-small);
+  pointer-events: none;
+}
+.k-beeswarm-base {
+  stroke: var(--k-separable-tertiary-borderColor);
+}
+.k-beeswarm-plot circle {
+  transition: opacity var(--dur-hover) var(--ease-hover);
+}
+.k-beeswarm-plot[data-dragging] circle {
+  transition: none;
+}
+.k-beeswarm-plot circle[data-dim] {
+  opacity: 0.16;
+}
+.k-beeswarm-plot circle[data-active] {
+  stroke-width: 5;
+  stroke-opacity: 0.45;
+  paint-order: stroke;
+}
+.k-beeswarm-brush {
+  fill: var(--k-status-info-foreground);
+  fill-opacity: 0.09;
+  stroke: var(--k-status-info-foreground);
+  stroke-opacity: 0.6;
+}
+.k-beeswarm-tip {
+  box-sizing: border-box;
+  max-width: min(75%, 24rem);
+}
+.k-beeswarm-plot:not(:focus-visible) .k-beeswarm-tip {
+  transition:
+    left var(--dur-hover) var(--ease-hover),
+    top var(--dur-hover) var(--ease-hover);
+}
+.k-beeswarm-data {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}

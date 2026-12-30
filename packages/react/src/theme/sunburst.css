@@ -11,6 +11,7 @@
 }
 .k-sunburst-plot {
   position: relative;
+  container-type: inline-size;
   flex: 1 1 11rem;
   max-width: 16rem;
   margin: auto;
@@ -39,12 +40,30 @@
 }
 .k-sunburst-plot button {
   position: absolute;
-  inset: 33%;
+  inset: 35% 33%;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: center;
+  gap: var(--space-hair);
   overflow: hidden;
+  padding: 0;
+  opacity: 1;
+  color: var(--k-content-primary-foreground);
 }
-.k-sunburst-plot :is(span, b) {
+.k-sunburst-plot button > span {
+  font: var(--text-caption) var(--font-sans-small);
+  color: var(--k-content-secondary-foreground);
+}
+.k-sunburst-plot button > b {
+  font: 600 clamp(var(--text-data-size), 7cqw, 1.5rem) / 1.15 var(--font-num);
+}
+.k-sunburst-plot button > b[data-long] {
+  font-size: clamp(var(--text-micro-size), 5.2cqw, 1rem);
+}
+.k-sunburst-plot .k-live-flash[data-flash] {
+  animation: none;
+}
+.k-sunburst-plot button > :is(span, b) {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -94,6 +113,9 @@
   stroke: var(--k-container-secondary-background);
   stroke-width: 1.8;
   stroke-linejoin: round;
+}
+.k-sunburst[data-compact] svg text {
+  font-size: 9px;
 }
 .k-sunburst-data {
   position: absolute;

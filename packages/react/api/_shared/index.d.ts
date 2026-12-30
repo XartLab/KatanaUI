@@ -19,7 +19,7 @@ import { Switch as Switch$1 } from "@ui-sdk/react/switch";
 import { Tabs as Tabs$1, TabsList as TabsList$1, TabsPanel, TabsTab } from "@ui-sdk/react/tabs";
 import { Toggle as Toggle$1, ToggleGroup as ToggleGroup$1 } from "@ui-sdk/react/toggle";
 import { Tooltip as Tooltip$1, TooltipContent as TooltipContent$1, TooltipTrigger as TooltipTrigger$1 } from "@ui-sdk/react/tooltip";
-import { LinkGroup } from "./uptime-bars.js";
+import { LinkGroup, LinkGroupState, LinkHub } from "./ai-insight-card.js";
 import { CalendarEventProps } from "./calendar-events.js";
 import "./rating-text.js";
 import "./symbol-note.js";
@@ -1753,49 +1753,6 @@ export type FlagFilterProps = {
 };
 /** 按旗过滤：一排旗标按钮，按下的那面是当前过滤，再点取消（照 TradingView 自选表上方的旗标按钮）。 */
 export declare function FlagFilter({ flags, label, itemLabel, showEmpty, className }: FlagFilterProps): import("react").JSX.Element | null;
-/** 一组共用的状态；没设过的字段是 undefined。 */
-export type LinkGroupState = {
-  symbol?: string;
-  /** 周期（调用方的写法：1、5、60、1D……）。 */
-  interval?: string;
-  /** 十字线所在的时刻（毫秒）；null 是指针不在任何一张图上。 */
-  crosshairTime?: number | null;
-  /** 可见的时间区间（毫秒）。 */
-  range?: {
-    from: number;
-    to: number;
-  } | null;
-};
-export type LinkField = keyof LinkGroupState;
-/** 全部字段（订阅的默认值）。 */
-export declare const LINK_FIELDS: readonly LinkField[];
-export type LinkHub = {
-  /** 一组现在的状态（没人设过是空对象）。 */
-  get: (group: string) => LinkGroupState;
-  /** 改一组的几个字段；值没变的字段不算改，什么都没变不通知。 */
-  set: (group: string, patch: Partial<LinkGroupState>) => void;
-  /** 只取几个字段：这几个字段没变时返回同一个对象（给 useSyncExternalStore）。 */
-  select: (group: string, fields: readonly LinkField[]) => LinkGroupState;
-  /** 订阅一组；回调拿到这次改了哪些字段。 */
-  subscribe: (group: string, listener: (changed: readonly LinkField[]) => void) => () => void;
-};
-/** 建一张联动表（测试、多窗口、要隔开两套联动时用）。 */
-export declare function createLinkHub(initial?: Readonly<Record<string, LinkGroupState>>): LinkHub;
-/** 给子树一张联动表；不包也行，用默认的（整个应用一张）。 */
-export declare function LinkGroupProvider({ hub, children }: {
-  hub: LinkHub;
-  children?: ReactNode;
-}): import("react").JSX.Element;
-/** 当前的联动表（没有 Provider 时是默认的那张）。 */
-export declare const useLinkHub: () => LinkHub;
-/**
- * 读写一个联动组：返回 [状态, 改]。group 为 null 时不联动，状态只在这个件里（initial 起头）。
- * 联动时组里没设过的字段取 initial（件自己的默认品种、周期）；fields 只订阅这几个字段，别的字段变了不重画。
- */
-export declare function useLinkGroup(group: string | null, { fields, initial }?: {
-  fields?: readonly LinkField[];
-  initial?: LinkGroupState;
-}): [LinkGroupState, (patch: Partial<LinkGroupState>) => void];
 /** Texts of LinkGroupPicker (the package ships no text). */
 export type LinkGroupPickerLabels = {
   /**
