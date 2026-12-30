@@ -58,6 +58,7 @@
 - **分档信号条 `TierMark` 与规则提示卡 `RuleTip`（#537，从 KATANAview #2995 搬来）。** `TierMark` 用几格由低到高的竖条说「第几档」：`level` 亮几格（0 到 `steps`，默认 4 格），`null` 是不分档、每格画虚线；亮格颜色给 `color`（默认 `currentColor`），默认是装饰，单独出现时给 `label`。`RuleTip` 包在规则徽记外面，悬停或聚焦弹出几行的卡：`name`、等宽的 `expression`、可选的 `note` 与 `basis`；卡带 `k-tip` 类。KATANAview 可以删掉 `AuctionTierMark.tsx`、`AuctionRuleTip.tsx` 与 `.kc-as-mark*`、`.kc-as-tip*`，档位到格数的映射与档位色留在应用里传进来。
 - 正式构建里，自选、报价表、数据表、连板天梯重新排序时，行会滑到新位置；以前动画太短，看上去是直接跳过去。
 - 动效关掉后，市场热力图换位和放大不再照播动画。
+- 正式构建里，自选、报价表、数据表、连板天梯重新排序时，行会滑到新位置；以前动画太短，看上去是直接跳过去。
 
 ### Fixed
 
