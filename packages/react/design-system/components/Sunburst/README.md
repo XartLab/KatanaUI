@@ -65,7 +65,7 @@ export function SunburstUsage() {
 
 ## States
 
-- 用 Tab 定位图例，回车下钻，Esc 返回上层。
+- 方向键切换同级和父子节点，回车或空格下钻，Esc 或退格返回。
 - 空数据展示调用方提供的空态。
 
 ## Don't
@@ -81,4 +81,4 @@ Sunburst
 
 ## Keyboard
 
-- `键盘`：用 Tab 定位图例，回车下钻，Esc 返回上层。
+- `键盘`：方向键切换同级和父子节点，回车或空格下钻，Esc 或退格返回。

@@ -430,6 +430,7 @@ function collectItems() {
       'panel-tabs',
       'component-catalog',
       'workspace-library',
+      'latency-distribution',
       'sunburst',
       'notification-center',
       // #11 A 股面板：情绪周期、涨停原因分组、板块强度、龙虎榜净买，各一个子目录（组件与它的纯函数一起装）。

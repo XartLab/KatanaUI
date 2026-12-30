@@ -514,6 +514,11 @@
           "target": "~/src/katana/ui/theme/kpi-chart.css"
         },
         {
+          "path": "src/theme/latency-distribution.css",
+          "type": "registry:file",
+          "target": "~/src/katana/ui/theme/latency-distribution.css"
+        },
+        {
           "path": "src/theme/layout.css",
           "type": "registry:file",
           "target": "~/src/katana/ui/theme/layout.css"
@@ -11874,6 +11879,19 @@
           "path": "src/blocks/workspace-library/workspace-library.tsx",
           "type": "registry:component",
           "target": "~/src/katana/ui/blocks/workspace-library/workspace-library.tsx"
+        }
+      ]
+    },
+    {
+      "name": "latency-distribution",
+      "type": "registry:component",
+      "title": "Latency Distribution",
+      "description": "按场所比较回报耗时，箱体用四分位数，须线到最小值和最大值。",
+      "files": [
+        {
+          "path": "src/blocks/latency-distribution/latency-distribution.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/blocks/latency-distribution/latency-distribution.tsx"
         }
       ]
     },

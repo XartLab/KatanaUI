@@ -16,9 +16,9 @@ const nodes = [
 const props = { label: 'Total', empty: 'No data', nodes, onSelect: () => {}, selected: null }
 it('按有效叶子合计，单支仍画整圆，选择后只列下层', () => {
   const html = renderToStaticMarkup(<Sunburst {...props} />)
-  expect(html.match(/<path /g)).toHaveLength(2)
+  expect(html.match(/<path d=/g)).toHaveLength(2)
   expect(html).toContain('Venue · 4 · 100.0%')
   expect(html).not.toContain('Bad')
-  expect(renderToStaticMarkup(<Sunburst {...props} selected="v" />).match(/<path /g)).toHaveLength(1)
+  expect(renderToStaticMarkup(<Sunburst {...props} selected="v" />).match(/<path d=/g)).toHaveLength(1)
   expect(renderToStaticMarkup(<Sunburst {...props} nodes={[]} />)).toContain('No data')
 })

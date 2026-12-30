@@ -84,11 +84,17 @@ const account: GuidanceMap = {
     avoid: ['不要把预览当作下单。缺值显示破折号，不触发选中。'],
     a11y: ['方向键走格，Shift + 左右键扩选，回车或空格确认。'],
   },
+  'latency-distribution': {
+    aliases: ['回报耗时分布', 'LatencyDistribution'],
+    use: ['参考 Talos 手册第 13 页，比较同一阶段的回报耗时。'],
+    avoid: ['不要混合成交和确认耗时。'],
+    a11y: ['图中行按次序读出五个分位点和样本数。'],
+  },
   sunburst: {
     aliases: ['旭日图', 'Sunburst'],
     use: ['参考 UIArc Sunburst，按非负金额逐层分解，点扇区或图例同步筛选，点圆心返回。'],
     avoid: ['扇区只表示非负份额，正负偏差用标注。'],
-    a11y: ['用 Tab 定位图例，回车下钻，Esc 返回上层。'],
+    a11y: ['方向键切换同级和父子节点，回车或空格下钻，Esc 或退格返回。'],
   },
   streamgraph: {
     aliases: ['流图', 'Streamgraph'],

@@ -231,5 +231,6 @@
 @import './theme/omnibox.css';
 @import './theme/options-surface.css';
 @import './theme/sunburst.css';
+@import './theme/latency-distribution.css';
 
 @import './theme/workspace-library.css';

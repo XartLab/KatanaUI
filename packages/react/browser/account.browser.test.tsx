@@ -9,6 +9,7 @@ import { NotificationCenterUsage } from '../gallery/usage/NotificationCenterUsag
 import { WorkspaceLibraryUsage } from '../gallery/usage/WorkspaceLibraryUsage.tsx'
 import { PeriodPickerUsage } from '../gallery/usage/PeriodPickerUsage.tsx'
 import { OptionsSurfaceUsage } from '../gallery/usage/OptionsSurfaceUsage.tsx'
+import { LatencyDistributionUsage } from '../gallery/usage/LatencyDistributionUsage.tsx'
 import { SunburstUsage } from '../gallery/usage/SunburstUsage.tsx'
 import { StreamgraphUsage } from '../gallery/usage/StreamgraphUsage.tsx'
 import { OptionsChainUsage } from '../gallery/usage/OptionsChainUsage.tsx'
@@ -42,6 +43,7 @@ const items: Record<string, React.ReactNode> = {
   'workspace-library': <WorkspaceLibraryUsage />,
   'period-picker': <PeriodPickerUsage />,
   'options-surface': <OptionsSurfaceUsage />,
+  'latency-distribution': <LatencyDistributionUsage />,
   sunburst: <SunburstUsage />,
   streamgraph: <StreamgraphUsage />,
 }

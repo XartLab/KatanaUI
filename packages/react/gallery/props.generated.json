@@ -37070,6 +37070,79 @@
       "source": "src/ai/lanes-model.ts",
       "props": []
     },
+    "LatencyDistribution": {
+      "kind": "component",
+      "source": "src/blocks/latency-distribution/latency-distribution.tsx",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "rows",
+          "type": "readonly { id: string; label: string; samples: readonly number[] }[]",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "empty",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "format",
+          "type": "(value: number) => string",
+          "required": false,
+          "default": "(v) => v.toFixed(1) + ' ms'",
+          "description": ""
+        },
+        {
+          "name": "onSelect",
+          "type": "(id: string) => void",
+          "required": false,
+          "description": ""
+        }
+      ]
+    },
+    "LatencyDistributionProps": {
+      "kind": "type",
+      "source": "src/blocks/latency-distribution/latency-distribution.tsx",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "rows",
+          "type": "readonly { id: string; label: string; samples: readonly number[] }[]",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "empty",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "format",
+          "type": "(value: number) => string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "onSelect",
+          "type": "(id: string) => void",
+          "required": false,
+          "description": ""
+        }
+      ]
+    },
     "LayoutTag": {
       "kind": "type",
       "source": "src/layout/space.ts",

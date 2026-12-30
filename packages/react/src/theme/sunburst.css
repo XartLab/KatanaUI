@@ -39,7 +39,7 @@
 }
 .k-sunburst-plot button {
   position: absolute;
-  inset: 31%;
+  inset: 33%;
   display: grid;
   align-content: center;
   overflow: hidden;
@@ -84,4 +84,30 @@
 .k-sunburst button:is(:hover, :focus-visible, [aria-pressed='true']):enabled {
   background: var(--k-container-secondary-background);
   text-decoration: underline;
+}
+
+.k-sunburst svg text {
+  pointer-events: none;
+  font: 7px var(--font-sans);
+  fill: var(--k-content-primary-foreground);
+  paint-order: stroke;
+  stroke: var(--k-container-secondary-background);
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+.k-sunburst-data {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.k-sunburst-plot:focus-visible {
+  outline: solid 1px var(--k-status-info-foreground);
+  border-radius: 50%;
+}
+.k-sunburst-list button > b + span {
+  min-width: 6ch;
+  text-align: end;
+  color: var(--k-content-secondary-foreground);
 }

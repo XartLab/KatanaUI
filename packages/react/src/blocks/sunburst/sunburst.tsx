@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-import { useRef, useState } from 'react'
+import { useId, useRef, useState } from 'react'
 
 export type SunburstNode = {
   /** Unique across the tree. */
@@ -62,7 +62,8 @@ const series = (i: number) => 'var(--series-' + ((i % 7) + 1) + ')'
 
 /** Hierarchy navigation inspired by https://uiarc.dev/components/sunburst. */
 export function Sunburst({ nodes, selected, onSelect, label, empty, format = String }: SunburstProps) {
-  const root = useRef<HTMLButtonElement>(null)
+  const uid = useId()
+  const plot = useRef<HTMLDivElement>(null)
   const [hover, setHover] = useState<string | null>(null)
   const all = weigh(nodes)
   const path = trail(all, selected)
@@ -71,18 +72,40 @@ export function Sunburst({ nodes, selected, onSelect, label, empty, format = Str
   const visible = parents.at(-1)?.children ?? all
   const total = visible.reduce((sum, b) => sum + b.weight, 0)
   if (!total || !Number.isFinite(total)) return <div role="status">{empty}</div>
-  const step = 52 / visible.reduce((d, b) => Math.max(d, b.depth), 1)
-  const focus = trail(visible, hover).at(-1) ?? active
+  const step = 62 / visible.reduce((d, b) => Math.max(d, b.depth), 1)
+  const cursor = trail(visible, hover)
+  const focus = cursor.at(-1) ?? active
   const choose = (id: string | null) => {
     setHover(null)
-    if (id !== null && trail(all, id).at(-1)?.children.length) root.current?.focus({ preventScroll: true })
+    if (id !== null && trail(all, id).at(-1)?.children.length) plot.current?.focus({ preventScroll: true })
     onSelect(id)
   }
   const back = () => choose(path.at(-2)?.node.id ?? null)
-  const describe = (b: Branch) =>
-    [b.node.label, format(b.weight), ((b.weight / total) * 100).toFixed(1) + '%', b.node.detail]
+  const share = (weight: number, sum: number) => ((100 * weight) / sum).toFixed(1) + '%'
+  const describe = (b: Branch) => {
+    const items = trail(all, b.node.id)
+    const denominator = items.at(-2)?.weight ?? all.reduce((sum, item) => sum + item.weight, 0)
+    return [
+      items.map((item) => item.node.label).join(' / '),
+      format(b.weight),
+      share(b.weight, denominator),
+      b.node.detail,
+    ]
       .filter(Boolean)
       .join(' · ')
+  }
+  function stepCursor(key: string) {
+    const siblings = cursor.at(-2)?.children ?? visible
+    const here = cursor.at(-1) ?? visible[0]
+    const i = siblings.indexOf(here)
+    if (key === 'Enter' || key === ' ') choose(here.node.id)
+    else if (key === 'ArrowDown') setHover((here.children[0] ?? here).node.id)
+    else if (key === 'ArrowUp') setHover((cursor.at(-2) ?? here).node.id)
+    else if (key === 'ArrowRight' || key === 'ArrowLeft')
+      setHover(siblings[(i + (key === 'ArrowRight' ? 1 : -1) + siblings.length) % siblings.length].node.id)
+    else return false
+    return true
+  }
   function sectors(
     rows: Branch[],
     start: number,
@@ -90,13 +113,23 @@ export function Sunburst({ nodes, selected, onSelect, label, empty, format = Str
     sum: number,
     depth: number,
     inherited?: string,
+    prefix = uid,
   ): React.ReactNode {
     let at = start
     return rows.map((b, i) => {
       const a = at
       at += (b.weight / sum) * (end - start)
-      const inner = 46 + step * depth
+      const inner = 37 + step * depth
       const color = b.node.color ?? inherited ?? series(i)
+      const radius = inner + step / 2
+      const mid = (a + at) / 2
+      const flip = Math.cos(mid) < 0
+      const length = radius * (at - a)
+      const fits =
+        step > 10 && length > Array.from(b.node.label).reduce((w, c) => w + (c.charCodeAt(0) > 255 ? 8 : 5), 6)
+      const id = prefix + '-' + i
+      const startAngle = flip ? at : a
+      const arc = (angle: number) => 'A' + radius + ',' + radius + ' 0 0 ' + (flip ? 0 : 1) + ' ' + point(radius, angle)
       return (
         <g key={b.node.id}>
           <path
@@ -109,7 +142,19 @@ export function Sunburst({ nodes, selected, onSelect, label, empty, format = Str
           >
             <title>{describe(b)}</title>
           </path>
-          {b.children.length > 0 && sectors(b.children, a, at, b.weight, depth + 1, color)}
+          {fits && (
+            <>
+              <defs>
+                <path id={id} d={'M' + point(radius, startAngle) + arc(mid) + arc(flip ? a : at)} />
+              </defs>
+              <text textAnchor="middle" dy="0.34em">
+                <textPath href={'#' + id} startOffset="50%">
+                  {b.node.label}
+                </textPath>
+              </text>
+            </>
+          )}
+          {b.children.length > 0 && sectors(b.children, a, at, b.weight, depth + 1, color, id)}
         </g>
       )
     })
@@ -119,37 +164,61 @@ export function Sunburst({ nodes, selected, onSelect, label, empty, format = Str
       className="k-sunburst"
       aria-label={label}
       onKeyDown={(e) => {
-        if (e.key === 'Escape' && active) {
+        if ((e.key === 'Escape' || e.key === 'Backspace') && active) {
+          e.preventDefault()
           e.stopPropagation()
           back()
         }
       }}
     >
-      <div className="k-sunburst-plot">
+      <div
+        className="k-sunburst-plot"
+        ref={plot}
+        role="group"
+        aria-label={label}
+        aria-describedby={uid}
+        tabIndex={0}
+        onFocus={(e) => {
+          if (e.target === e.currentTarget) setHover(visible[0].node.id)
+        }}
+        onBlur={() => setHover(null)}
+        onKeyDown={(e) => {
+          if (e.target === e.currentTarget && stepCursor(e.key)) {
+            e.preventDefault()
+            e.stopPropagation()
+          }
+        }}
+      >
         <svg viewBox="-100 -100 200 200" aria-hidden="true">
           {sectors(visible, 0, Math.PI * 2, total, 0)}
         </svg>
         <button type="button" disabled={!active} onClick={back} aria-label={path.at(-2)?.node.label ?? label}>
           <span>{focus?.node.label ?? label}</span>
-          <b>{focus ? ((focus.weight / total) * 100).toFixed(1) + '%' : format(total)}</b>
+          <b>{format(focus?.weight ?? total)}</b>
         </button>
       </div>
       <div className="k-sunburst-info">
-        <div>
-          <button ref={root} type="button" onClick={() => choose(null)}>
+        <nav aria-label={label}>
+          <button aria-current={parents.length ? 'false' : 'page'} type="button" onClick={() => choose(null)}>
             {label}
           </button>
           {parents.map((b) => (
             <span key={b.node.id}>
               {' '}
               /{' '}
-              <button type="button" onClick={() => choose(b.node.id)}>
+              <button
+                type="button"
+                aria-current={b === parents.at(-1) ? 'page' : undefined}
+                onClick={() => choose(b.node.id)}
+              >
                 {b.node.label}
               </button>
             </span>
           ))}
-        </div>
-        <output>{focus ? describe(focus) : format(total)}</output>
+        </nav>
+        <output id={uid} aria-live="polite">
+          {focus ? describe(focus) : format(total)}
+        </output>
         <div className="k-sunburst-list">
           {visible.map((b, i) => (
             <button
@@ -166,11 +235,24 @@ export function Sunburst({ nodes, selected, onSelect, label, empty, format = Str
               <i style={{ background: b.node.color ?? series(i) }} />
               <span>{b.node.label}</span>
               <b>{format(b.weight)}</b>
+              <span>{share(b.weight, total)}</span>
               {b.node.detail && <span>{b.node.detail}</span>}
             </button>
           ))}
         </div>
       </div>
+      <table aria-label={label} className="k-sunburst-data">
+        <tbody>
+          {all.flatMap(function row(b): React.ReactNode[] {
+            return [
+              <tr key={b.node.id}>
+                <td>{describe(b)}</td>
+              </tr>,
+              ...b.children.flatMap(row),
+            ]
+          })}
+        </tbody>
+      </table>
     </section>
   )
 }

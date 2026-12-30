@@ -797,3 +797,4 @@ export {
   type NotificationCenterProps,
 } from './notification-center/notification-center.tsx'
 export { Sunburst, type SunburstNode, type SunburstProps } from './sunburst/sunburst.tsx'
+export { LatencyDistribution, type LatencyDistributionProps } from './latency-distribution/latency-distribution.tsx'
