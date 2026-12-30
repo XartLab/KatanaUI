@@ -266,7 +266,7 @@ export function DateRangePicker({
           <CalendarDays size={14} aria-hidden />
         </PopoverTrigger>
         <PopoverContent
-          variant="menu"
+          appearance={{ variant: 'menu' }}
           side="bottom"
           align="start"
           sideOffset={4}

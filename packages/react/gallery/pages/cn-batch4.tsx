@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { GroupedTable, countPassed, type GridColumn, type GridColumnLayout } from '../../src/blocks/index.ts'
 import { IntradaySeries, formatCnAmount } from '../../src/cn/index.ts'
 import { ToggleGroup, ToggleGroupItem } from '../../src/index.ts'
+import { formatPercentChange } from '../../src/lib/chart/format/index.ts'
 import {
   MatrixHeat,
   PercentileBand,
@@ -12,6 +13,7 @@ import {
   type PercentilePoint,
 } from '../../src/quant/index.ts'
 import { minuteSeries, tradingClocks } from '../usage/intraday-demo-data.ts'
+import { FLOAT_NEGATIVE_ZERO, WORST_LONG_NAME, WORST_ST_NAME } from './cn-worst-data.ts'
 
 // A 股件包第 3 批（KatanaUI #260）的文档页演示。所有数据都是示例（页上写明）：股票、金额、晋级率、估值都是编的闭式公式，不是行情。文字由这里传（包里没有语言）。
 
@@ -106,7 +108,52 @@ export function IntradaySeriesDemo() {
       <div data-testid="intraday-empty">
         <IntradaySeries series={[]} height={80} label="空态示例" labels={{ empty: '暂无分钟数据' }} />
       </div>
+      <IntradaySeriesWorst />
     </div>
+  )
+}
+
+// 分时多序列的最坏情况（break-ui）：超长序列名与 *ST 名、四条序列挤一行图例、全天为零、只有一个点、
+// 浮点算出的 0.1 + 0.2（没给 format 时轴与读数不能写出 0.30000000000000004）、8 位以上小数、负数、
+// 最新一分钟是浮点算出的「应该是 0」、停牌一整条取不到；窄到 320px。
+const WORST_RATE = CLOCKS.map((time, index) => ({
+  time,
+  value: index === CLOCKS.length - 1 ? FLOAT_NEGATIVE_ZERO : Math.sin(index / 20) * 0.8 - 0.3,
+}))
+const WORST_TINY = CLOCKS.map((time, index) => ({ time, value: 0.1 + 0.2 * ((index % 3) / 2) }))
+
+export function IntradaySeriesWorst() {
+  const series = [
+    {
+      key: 'long',
+      name: `${WORST_LONG_NAME} · 分钟涨跌幅`,
+      points: WORST_RATE,
+      // 涨跌幅用 formatPercentChange：最新一分钟是浮点的 0，写 0.00% 不写 -0.00%（自己 toFixed 会写出负零）。
+      format: (value: number) => formatPercentChange(value),
+    },
+    { key: 'st', name: WORST_ST_NAME, points: CLOCKS.map((time) => ({ time, value: null })) },
+    { key: 'zero', name: '示例全天为零', points: CLOCKS.map((time) => ({ time, value: 0 })) },
+    { key: 'one', name: '示例一个点', points: [{ time: '14:57', value: 3 }] },
+  ]
+  return (
+    <>
+      <p className="gal-note">
+        最坏情况：超长序列名与 *ST 名、四条序列挤一行图例、停牌一整条取不到、全天为零、只有一个点、最新值是浮点算出的
+        「应该是 0」；没给 format 的序列读数与轴不写出浮点尾巴（0.1 + 0.2）与 8 位以上小数；窄到 320px。
+      </p>
+      <div data-testid="intraday-series-worst" style={{ display: 'grid', gap: 12, width: '100%', maxWidth: 820 }}>
+        <IntradaySeries label="最坏情况示例" height={140} series={series} labels={{ empty: '暂无分钟数据' }} />
+        <IntradaySeries
+          label="没给 format 的小数"
+          height={100}
+          series={[{ key: 'tiny', name: '示例小数', points: WORST_TINY }]}
+          labels={{ empty: '暂无分钟数据' }}
+        />
+        <div style={{ maxWidth: 320 }}>
+          <IntradaySeries label="窄容器" height={100} series={series} labels={{ empty: '暂无分钟数据' }} />
+        </div>
+      </div>
+    </>
   )
 }
 

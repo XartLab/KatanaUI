@@ -63,7 +63,7 @@ DataGrid 加上分组（#260），不另造表：按 groupBy 把行分进组，�
 | `groupAggregates` | `GridSummary<Row>['columns']` | — | Per-group aggregates drawn in the header row under their columns (same aggregates as summary: sum, avg, min, max, median, count or a function); the first visible column keeps the heading. |
 | `summary` | `readonly GridSummary<Row>[]` | — | Foot summary rows over the data rows (headers excluded). |
 | `onOpen` | `(row: Row) => void` | — | What a plain click on a row does (never called for a group header). |
-| `isOpened` | `(row: Row) => boolean` | — | Whether a row is the one currently open. |
+| `rowState` | `{ isOpened?: (row: Row) => boolean; isVoided?: (row: Row) => boolean }` | — | Row state predicates (see DataGrid.rowState): which row is open, which rows are voided. |
 | `rowClass` | `(row: Row) => string \| undefined` | — | Extra class name for a row. |
 | `rowProps` | `DataGridProps<Row>['rowProps']` | — | Extra attributes for a row. |
 | `rowActions` | `DataGridProps<Row>['rowActions']` | — | Row quick actions (see DataGrid.rowActions). |

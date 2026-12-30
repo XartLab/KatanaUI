@@ -35,7 +35,7 @@ Popover 加 Command 拼出来：触发器跟单选下拉一个样，打开后焦
 | `asChild` | `boolean` | — | Merge the content's props onto its only child. |
 | `hideWhenDetached` | `boolean` | — | Hide while the anchor is scrolled under a sticky bar or out of view (only matters with closeOnScroll off); on by default. |
 | `avoidCollisions` | `boolean` | — | Whether the popover flips to stay on screen; always on. |
-| `variant` | `keyof typeof skin` | — | Skin of the popup. |
+| `appearance` | `{ variant?: keyof typeof skin; material?: OverlayMaterial }` | — | How the popup looks: `variant` is its skin (`panel` default, `menu`, `bare`); `material` is its surface — `glass` follows the theme, `solid` always draws the opaque overlay fill with no blur (data cards over tables). |
 | `children` | `ReactNode` | — | The content. |
 | `label` * | `string` | — | Accessible name of the search box and the list (required: cmdk names the combobox and the listbox with it). |
 | `commandProps` | `ComponentProps<typeof Command>` | — | Props passed to the Command inside (for example shouldFilter: false to rank on your own). |

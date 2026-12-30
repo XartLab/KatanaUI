@@ -18,6 +18,7 @@ export const FX3B_PAGES: readonly DocPage[] = [
       },
     ],
     states: [
+      '抓手（给了 labels.handle）：每行左边一个抓手，只有它能起拖，触屏也能拖；行自带底与边，行里的按钮照常点。自选、面板、指标的顺序用这种。行为照 Arc reorderable-list（MIT）。',
       '静止：每项可聚焦（一个 Tab 停点，方向键在项之间走），指针是抓手。',
       '拿起（data-lifted=pointer / keyboard）：被拖项浮起跟手；键盘拿起时停在落点线上，挪动走 --dur-snappy。',
       '涟漪：落点线两侧的项按 A × 0.7^n 让开，近的先动；落点就是原处时没有线、没有涟漪。',
@@ -28,7 +29,7 @@ export const FX3B_PAGES: readonly DocPage[] = [
     donts: [
       '不要用在会自己按数值排序的表上（行情、排行榜）：排序列开着时挪不动，用 DataGrid 的行序。',
       '项里不要放整块可点区域：按下就起拖，单击会被吃掉；可点的部分用 button。',
-      '触屏不起拖（会抢走滚动），触屏上要重排就提供上移 / 下移按钮。',
+      '没有抓手时触屏不起拖（会抢走滚动），触屏上要重排就给 labels.handle。',
     ],
     composition:
       'DragRipple（div[role=list]，aria-label=label）\n  div.k-drag-ripple-item[role=listitem] × 项（tabIndex 轮转）\n    renderItem(项)\n  span.k-drag-ripple-line（aria-hidden，落点线）\n  span.sr-only（键盘说明，aria-describedby）\n  span.sr-only[role=status]（播报）',
@@ -38,6 +39,8 @@ export const FX3B_PAGES: readonly DocPage[] = [
       ['Home / End', '到第一个 / 最后一个'],
       ['Enter', '拿起后放下'],
       ['Esc', '取消，放回原处'],
+      ['抓手上 ↑ / ↓（横排 ← / →）', '直接挪一格，焦点留在这个抓手上；上面几个键只用于没有抓手的列表'],
+      ['抓手上 Home / End', '直接挪到第一位 / 最后一位'],
     ],
   },
   {

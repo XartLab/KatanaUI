@@ -312,7 +312,16 @@ export function QuantileLayers({
                 ))}
               </>
             )}
-            {at !== null && <line className="k-ql-cursor" x1={plot.xAt(at)} x2={plot.xAt(at)} y1={0} y2={H} />}
+            {at !== null && (
+              <line
+                className="k-ql-cursor"
+                x1={0}
+                x2={0}
+                y1={0}
+                y2={H}
+                style={{ transform: `translateX(${plot.xAt(at)}px)` }}
+              />
+            )}
             {at === null && linked && linkedIndex !== null && parts.axes && (
               <line
                 className="k-ql-cursor"

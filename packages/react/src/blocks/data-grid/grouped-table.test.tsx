@@ -180,7 +180,7 @@ describe('GroupedTable', () => {
 
   it('回调只给数据行：onCollapsedChange 与 onOpen 不会收到合成的组头', () => {
     // 服务端渲染没有点击；这里只确认带上回调不改变结构，真实点击见浏览器测试与文档站页。
-    const html = render({ onOpen: () => {}, onCollapsedChange: () => {}, isOpened: () => false })
+    const html = render({ onOpen: () => {}, onCollapsedChange: () => {}, rowState: { isOpened: () => false } })
     expect(html).toContain('aria-expanded="true"')
   })
 })

@@ -9,7 +9,7 @@ import { DecimalFieldUsage } from '../gallery/usage/DecimalFieldUsage.tsx'
 import { EquityCurveUsage } from '../gallery/usage/EquityCurveUsage.tsx'
 import { EventCalendarUsage } from '../gallery/usage/EventCalendarUsage.tsx'
 import { FlowSankeyUsage } from '../gallery/usage/FlowSankeyUsage.tsx'
-import { HorizonChartUsage } from '../gallery/usage/HorizonChartUsage.tsx'
+import { HorizonChartUsage, HorizonSessionUsage } from '../gallery/usage/HorizonChartUsage.tsx'
 import { DownLadderDemo, UpLadderDemo } from '../gallery/pages/ashare-sentiment.tsx'
 import { MarketHeatmapUsage } from '../gallery/usage/MarketHeatmapUsage.tsx'
 import { ParamScatterUsage } from '../gallery/usage/ParamScatterUsage.tsx'
@@ -39,7 +39,12 @@ const items: Record<string, React.ReactNode> = {
   'equity-curve': <EquityCurveUsage />,
   'event-calendar': <EventCalendarUsage />,
   'flow-sankey': <FlowSankeyUsage />,
-  'horizon-chart': <HorizonChartUsage />,
+  'horizon-chart': (
+    <>
+      <HorizonChartUsage />
+      <HorizonSessionUsage />
+    </>
+  ),
   'limit-ladder': (
     <>
       <UpLadderDemo />

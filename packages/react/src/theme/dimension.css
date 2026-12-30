@@ -1,0 +1,20 @@
+/* SPDX-License-Identifier: MIT */
+/* 尺寸线（katana/dimension.tsx）：线、界线、止挡用次级字色，读数用 LCD 等宽字、tabular 数字、主字色。线宽 1，不随 viewBox 缩放。 */
+.k-dim-line,
+.k-dim-ext,
+.k-dim-stop {
+  fill: none;
+  stroke: var(--k-content-secondary-foreground);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.k-dim-arrow {
+  fill: var(--k-content-secondary-foreground);
+  stroke: none;
+}
+.k-dim-label {
+  fill: var(--k-content-primary-foreground);
+  font-family: var(--font-lcd);
+  font-size: var(--text-caption-size);
+  font-variant-numeric: tabular-nums;
+}

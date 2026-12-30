@@ -298,7 +298,7 @@
     "MessageBubble": 2,
     "MiniKCardGrid": 2,
     "MiniKline": 3,
-    "MoveFeed": 2,
+    "MoveFeed": 1,
     "NumberInput": 1,
     "OrderTicket": 3,
     "OrdersTable": 1,
@@ -352,9 +352,15 @@
   "similar": {
     "src/blocks/cost-waterfall/cost-waterfall.tsx ~ src/blocks/trace-waterfall/trace-waterfall.tsx": 1,
     "src/blocks/panel-tabs/panel-tabs.tsx ~ src/blocks/workspace-tabs/workspace-tabs.tsx": 1,
-    "src/blocks/small-multiples.tsx ~ src/quant/horizon-chart.tsx": 1,
     "src/katana/exposure-slider.tsx ~ src/katana/ruler-slider.tsx": 1,
     "src/quant/connected-scatter.tsx ~ src/quant/param-scatter.tsx": 1,
     "src/quant/ridgeline.tsx ~ src/quant/slope-chart.tsx": 1
-  }
+  },
+  "allow": [
+    {
+      "kind": "bool",
+      "key": "InlineConfirm",
+      "why": "focusOnOpen 管焦点移动（打开时把焦点落到 Cancel、关上还回原处），是行为不是外观"
+    }
+  ]
 }

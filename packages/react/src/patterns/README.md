@@ -11,3 +11,4 @@
 - 值回调一律 `value / defaultValue / onValueChange`，多选的值是 `string[]`；文案一律 `labels?: XxxLabels`，包里不带语言。改名时旧名留一个版本，类型上标 `@deprecated`、运行时映射到新名。
 - 纯函数放同名的 `*-model.ts`（registry 里是 `registry:lib`），带单测。
 - 每件一个 css，放 `src/theme/<件名>.css`（number-input、date-time、date-range、chip-group、filter-bar、view-switcher、shortcut-recorder、hold-to-confirm、range-histogram-slider、rendering），只读 `--k-*` 与语义 token。
+- 操作反馈（#485，来自 KATANAview 1083262，同一作者）：op-status（就地状态行）、inline-confirm（就地二次确认，底座 Collapsible）、batch-progress（批量进度条）。

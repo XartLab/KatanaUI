@@ -1,0 +1,145 @@
+/* SPDX-License-Identifier: MIT */
+/* UserMenu（patterns/user-menu.tsx）：宽 248px 与行内分段的摆法照 Arc user-menu（MIT，f2e04c3），行与容器是共用的菜单皮肤。 */
+.k-usermenu-trigger {
+  max-width: 100%;
+  padding-inline: 3px;
+  border-radius: var(--radius-pill);
+}
+.k-usermenu-trigger[data-variant='name'] {
+  padding-inline-end: 8px;
+}
+.k-usermenu-trigger[data-state='open'] {
+  background: var(--k-actionable-background-active);
+}
+.k-usermenu-trigger > svg {
+  transition: rotate var(--dur-snappy) var(--ease-snappy);
+}
+.k-usermenu-trigger[data-state='open'] > svg {
+  rotate: 180deg;
+}
+.k-usermenu-face {
+  display: inline-flex;
+  flex: none;
+}
+.k-usermenu-name {
+  min-width: 0;
+  max-width: 176px;
+  overflow: hidden;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+}
+.k-usermenu {
+  --k-in-um-pad: 8px;
+  width: 248px;
+  max-width: calc(100vw - 24px);
+}
+/* 左右内距跟菜单行走：Graphite 的行是 12px（graphite.css）。 */
+:root:is(:not([data-theme]), [data-theme='graphite']) .k-usermenu {
+  --k-in-um-pad: var(--space-3);
+}
+.k-usermenu-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px var(--k-in-um-pad);
+}
+.k-usermenu-id {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  gap: 2px;
+  line-height: 1.4;
+}
+.k-usermenu-line {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+}
+.k-usermenu-line > strong,
+.k-usermenu-id > small,
+.k-usermenu-text,
+.k-usermenu-badge {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.k-usermenu-line > strong {
+  color: var(--k-content-primary-foreground);
+  font-weight: 500;
+}
+.k-usermenu-text {
+  line-height: 1.4;
+}
+.k-usermenu-id > small {
+  color: var(--k-content-secondary-foreground);
+  font-size: var(--text-caption-size);
+}
+.k-usermenu-badge {
+  max-width: 50%;
+  flex: 0 1 auto;
+  padding: 0 5px;
+  border: 1px solid var(--k-container-borderColor);
+  border-radius: var(--radius-md);
+  color: var(--k-content-body-foreground);
+  font-size: var(--text-caption-size);
+}
+.k-usermenu-switch {
+  display: flex;
+  height: 34px;
+  align-items: center;
+  gap: 12px;
+  padding: 0 var(--k-in-um-pad);
+}
+.k-usermenu-switch > .k-pop-label {
+  min-width: 0;
+}
+.k-usermenu-cells {
+  position: relative;
+  display: grid;
+  flex: none;
+  grid-auto-columns: 28px;
+  grid-auto-flow: column;
+  padding: 2px;
+  border-radius: var(--radius-control);
+  background: var(--k-selectable-subtle-groupBackground);
+}
+.k-usermenu-thumb {
+  position: absolute;
+  inset: 2px auto 2px 2px;
+  width: 28px;
+  border-radius: var(--radius-inner);
+  background: var(--seg-on-bg);
+  translate: calc(var(--k-in-um-index) * 100%) 0;
+  transition: translate var(--dur-snappy) var(--ease-snappy);
+}
+.k-usermenu-cell {
+  position: relative;
+  display: grid;
+  height: 22px;
+  place-items: center;
+  border-radius: var(--radius-inner);
+  color: var(--k-content-secondary-foreground);
+  cursor: pointer;
+  outline: none;
+  transition: color var(--dur-hover) var(--ease-hover);
+}
+.k-usermenu-cell svg {
+  width: 14px;
+  height: 14px;
+}
+.k-usermenu-cell[data-highlighted] {
+  color: var(--k-content-primary-foreground);
+}
+.k-usermenu-cell[aria-checked='true'] {
+  color: var(--seg-on-ink);
+}
+/* 选中底是浅色，彩色记号在上面看不清：选中的那格只留形状。 */
+.k-usermenu-cell[aria-checked='true'] .k-sdot {
+  --k-in-sd-color: var(--seg-on-ink);
+}
+.k-usermenu-cell:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+}

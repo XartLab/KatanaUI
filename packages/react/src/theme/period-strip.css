@@ -1,0 +1,126 @@
+/* SPDX-License-Identifier: MIT */
+/* 时段条（quotes/period-strip.tsx，#534；搬自 KATANAview #2980 的 .kc-period-*，颜色改读 characteristics）。
+   几格等宽（grid repeat(n, minmax(0, 1fr))，n 写在 --k-period-count），格间 --space-1。
+   格子：1px 三级分隔线边、--radius-control 圆角、三级容器底；悬停 selectable hover、按下 selectable active、展开 selectable selected 底加一级分隔线边；
+   键盘焦点 2px 焦点环。没有读数（muted）：透明底、虚线边、默认箭头，读数改次级墨色。
+   字号三级：段名、时间范围、词与脚注是 caption（11px），读数是 data（12px）等宽数字；涨跌色只上在读数上（--k-tone-*，跟 data-updown 走）。
+   三级墨色不当字色（#524 对比度）：段名一级墨色，范围、词、脚注次级墨色，层次靠字号与等宽字体。
+   容器查询（根是容器）：条宽 < 480px 收起时间范围（约 70px，放不下不截半个时刻，读屏名里仍有）；< 360px（看板最窄格 330px）收紧内距。 */
+.k-period {
+  container-type: inline-size;
+  min-width: 0;
+}
+.k-period-strip {
+  display: grid;
+  grid-template-columns: repeat(var(--k-period-count, 4), minmax(0, 1fr));
+  gap: var(--space-1);
+  min-width: 0;
+}
+.k-period-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-hair);
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--k-separable-tertiary-borderColor);
+  border-radius: var(--radius-control);
+  background: var(--k-container-tertiary-background);
+  color: var(--k-content-secondary-foreground);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  outline: 0;
+}
+.k-period-cell:hover:not([aria-disabled='true']) {
+  background: var(--k-selectable-background-hover);
+}
+.k-period-cell:active:not([aria-disabled='true']) {
+  background: var(--k-selectable-background-active);
+}
+.k-period-cell:focus-visible {
+  outline: var(--k-focused-outlineWidth) solid var(--k-focused-outlineColor);
+  outline-offset: var(--k-focused-outlineOffset);
+}
+.k-period-cell[data-state='open'],
+.k-period-cell[data-state='open']:hover {
+  border-color: var(--k-separable-primary-borderColor);
+  background: var(--k-selectable-background-selected);
+}
+.k-period-cell[data-state='muted'] {
+  border-style: dashed;
+  background: transparent;
+  cursor: default;
+}
+.k-period-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-1);
+  min-width: 0;
+  font: var(--text-caption) var(--font-sans);
+}
+.k-period-name {
+  overflow: hidden;
+  color: var(--k-content-primary-foreground);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.k-period-range {
+  flex: none;
+  color: var(--k-content-secondary-foreground);
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.k-period-spark {
+  display: block;
+  height: 22px;
+  min-width: 0;
+}
+.k-period-spark > svg {
+  display: block;
+  width: 100%;
+  height: 22px;
+}
+.k-period-value {
+  overflow: hidden;
+  color: var(--k-content-primary-foreground);
+  font: var(--text-data) var(--font-num);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.k-period-cell[data-tone='up'] .k-period-value {
+  color: var(--k-tone-up-foreground);
+}
+.k-period-cell[data-tone='down'] .k-period-value {
+  color: var(--k-tone-down-foreground);
+}
+.k-period-cell[data-state='muted'] .k-period-value {
+  color: var(--k-content-secondary-foreground);
+}
+.k-period-word,
+.k-period-foot {
+  overflow: hidden;
+  min-height: 16px;
+  color: var(--k-content-secondary-foreground);
+  font: var(--text-caption) var(--font-sans);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.k-period-foot {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+}
+@container (width < 480px) {
+  .k-period-range {
+    display: none;
+  }
+}
+@container (width < 360px) {
+  .k-period-cell {
+    padding: var(--space-1);
+  }
+}

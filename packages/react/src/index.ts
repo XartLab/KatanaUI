@@ -129,6 +129,7 @@ export {
   PopoverHeader,
   PopoverTitle,
   PopoverTrigger,
+  type OverlayMaterial,
 } from './primitives/popover.tsx'
 export { Input, inputVariants, type InputSize } from './primitives/input.tsx'
 export { Progress } from './primitives/progress.tsx'
@@ -170,6 +171,8 @@ export {
 } from './primitives/toggle-group.tsx'
 export { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, tooltipContentClass } from './primitives/tooltip.tsx'
 export { MultiSelect } from './patterns/multi-select.tsx'
+// 规则提示卡（#537，搬自 KATANAview #2995）：Tooltip 底座上的多行卡。
+export { RuleTip, type RuleTipProps } from './patterns/rule-tip.tsx'
 export { ChipGroup, type ChipGroupLabels, type ChipGroupProps, type ChipItem } from './patterns/chip-group.tsx'
 export { FilterBar, type FilterBarLabels, type FilterBarProps } from './patterns/filter-bar.tsx'
 export {
@@ -311,9 +314,12 @@ export {
   type FreshnessState,
 } from './katana/freshness-badge.tsx'
 export { NOW_TICK_MS, useNow } from './lib/use-now.ts'
+// 分档信号条（#537，搬自 KATANAview #2995）。
+export { TierMark, type TierMarkProps } from './katana/tier-mark.tsx'
+export { SourcedNumberCard, type SourcedNumberCardProps, type SourcedNumberRow } from './katana/sourced-number-card.tsx'
 // 状态语气（G0 定义在 lib/severity.ts，G3 起 Led、StatusIcon、Toast、Tag、Lcd 的 tone 用它）：只导出类型。
 export type { Severity, SeverityExt } from './lib/severity.ts'
-export { Tag, type TagProps, type TagSize } from './katana/tag.tsx'
+export { Tag, type TagProps, type TagSize, type TagTone } from './katana/tag.tsx'
 // #104 对照 Salt 补的四件：可关的单个胶囊、全站系统消息条、行内文字链接、纯容器面板。
 export { Pill, type PillProps, type PillSize } from './katana/pill.tsx'
 export { SystemStatus, type SystemStatusProps, type SystemStatusTone } from './katana/system-status.tsx'
@@ -467,7 +473,41 @@ export {
   type TagComboboxOption,
   type TagComboboxProps,
 } from './patterns/tag-combobox.tsx'
+// #545 从 Arc（MIT）搬来：复制按钮、状态点、用户菜单（可排序列表是 DragRipple 的抓手，labels.handle）。
+export { CopyButton, type CopyButtonLabels, type CopyButtonProps } from './katana/copy-button.tsx'
+export {
+  STATUS_DOT_MARKS,
+  StatusDot,
+  type StatusDotMark,
+  type StatusDotProps,
+  type StatusDotShape,
+  type StatusDotStatus,
+} from './katana/status-dot.tsx'
+export {
+  UserMenu,
+  type UserMenuItem,
+  type UserMenuProps,
+  type UserMenuSignOut,
+  type UserMenuSwitch,
+  type UserMenuUser,
+} from './patterns/user-menu.tsx'
 export { InlineEdit, type InlineEditLabels, type InlineEditProps } from './patterns/inline-edit.tsx'
+export { SearchField, type SearchFieldLabels, type SearchFieldProps } from './primitives/search-field.tsx'
+export { TimePicker, type TimePickerLabels, type TimePickerProps } from './patterns/time-picker.tsx'
+export type { TimeRange } from './patterns/time-picker-model.ts'
+export { ColorPicker, type ColorPickerLabels, type ColorPickerProps } from './patterns/color-picker.tsx'
+export type { ContrastGrade } from './patterns/color-picker-model.ts'
+export {
+  MentionInput,
+  mentionsFromText,
+  mentionsToText,
+  type Mention,
+  type MentionInputLabels,
+  type MentionInputProps,
+  type MentionItem,
+  type MentionSource,
+  type MentionValue,
+} from './patterns/mention-input.tsx'
 export { NotificationBell, type NotificationBellProps } from './katana/notification-bell.tsx'
 export { StatusIcon, type StatusIconStatus, type StatusIconTone } from './katana/status-icon.tsx'
 export { AiStatus, type AiStatusProps, type AiStatusState, type AiStatusValue } from './katana/ai-status.tsx'
@@ -631,6 +671,14 @@ export {
   type SparklineVariant,
 } from './quotes/sparkline.tsx'
 export { MiniChart, type MiniChartProps } from './quotes/mini-chart.tsx'
+// 时段条（#534，搬自 KATANAview #2980）。
+export {
+  PeriodStrip,
+  type PeriodStripCell,
+  type PeriodStripProps,
+  type PeriodStripVariant,
+} from './quotes/period-strip.tsx'
+export { FactList, type FactItem, type FactListProps } from './quotes/fact-list.tsx'
 export {
   GaugeBar,
   type GaugeBarClasses,
@@ -704,6 +752,15 @@ export {
   type RangeHistogramSliderProps,
 } from './patterns/range-histogram-slider.tsx'
 export { histogramBins } from './patterns/range-histogram-model.ts'
+export {
+  MarginalPlot,
+  type MarginalData,
+  type MarginalPlotLabels,
+  type MarginalPlotProps,
+  type MarginalReduce,
+  type MarginalSize,
+  type MarginalView,
+} from './patterns/marginal-plot.tsx'
 
 // 文字动效（改自 SmoothUI，MIT；各文件头写明出处与归并关系）。
 export {
@@ -845,6 +902,7 @@ export {
   type AiPromptAttachment,
   type AiPromptInputLabels,
   type AiPromptInputProps,
+  type AiPromptMentions,
 } from './ai/ai-prompt-input.tsx'
 export { AiSuggestions, type AiSuggestion, type AiSuggestionsProps } from './ai/ai-suggestions.tsx'
 export { AiArtifact, type AiArtifactLabels, type AiArtifactPane, type AiArtifactProps } from './ai/ai-artifact.tsx'
@@ -969,6 +1027,12 @@ export {
 export { AnimatedTags, type AnimatedTagsLabels, type AnimatedTagsProps } from './katana/animated-tags.tsx'
 export { ExposureSlider, type ExposureSliderProps } from './katana/exposure-slider.tsx'
 export { RulerSlider, type RulerSliderProps } from './katana/ruler-slider.tsx'
+export { SheetFrame, sheetNumber, type SheetFrameProps, type SheetFrameField } from './katana/sheet-frame.tsx'
+export { Dimension, type DimensionProps, type DimensionStop } from './katana/dimension.tsx'
+export { Leader, Leaders, type LeaderProps, type LeadersItem, type LeadersProps } from './katana/leader.tsx'
+export { layoutLeaders, type LeaderItem, type LeaderPlacement, type LeaderBounds } from './katana/leader-model.ts'
+export { ScaleBar, type ScaleBarProps } from './katana/scale-bar.tsx'
+export { HatchFill, type HatchFillProps } from './katana/hatch-fill.tsx'
 export { PowerOffSlide, type PowerOffSlideProps } from './katana/power-off-slide.tsx'
 export {
   AnimatedStepper,
@@ -1028,6 +1092,20 @@ export {
 // 数学质感（#384，数学移植自 XartLab/design-pipeline 的模板库，MIT，NOTICE 第 18 条）。
 export { ContourField, type ContourFieldProps } from './motion/background/contour-field.tsx'
 export { ChartGround, type ChartGroundProps } from './motion/background/chart-ground.tsx'
+// 风场草地（#470）。
+export { WindField, type WindFieldProps, type WindFrame } from './motion/background/wind-field.tsx'
+export type { Flight, Vortex } from './lib/wind-model.ts'
+export {
+  SliceStack,
+  drawSliceShadow,
+  drawSliceStack,
+  prepareSlices,
+  type PreparedSlices,
+  type SliceLayer,
+  type SlicePose,
+  type SliceStackProps,
+} from './motion/effect/slice-stack.tsx'
+export { sliceLayerOffset, sliceToScreen } from './lib/slice-model.ts'
 // 拓展 fx 第二批（#387）。
 export {
   FluidGradient,
@@ -1180,3 +1258,7 @@ export {
   type TemplateLibraryLabels,
   type TemplateLibraryProps,
 } from './patterns/template-library.tsx'
+// #485 操作反馈三件（来自 KATANAview 1083262，同一作者）：就地状态行、就地二次确认、带进度的批量操作条。
+export { OpStatus, type OpStatusProps, type OpStatusTone } from './patterns/op-status.tsx'
+export { InlineConfirm, type InlineConfirmProps } from './patterns/inline-confirm.tsx'
+export { BatchProgress, type BatchProgressProps } from './patterns/batch-progress.tsx'

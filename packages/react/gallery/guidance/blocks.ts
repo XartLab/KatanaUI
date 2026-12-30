@@ -85,7 +85,7 @@ const blocks: GuidanceMap = {
       '组 id 用面板头色点的 LinkGroup（A–D），面板头的 Led 画同一个颜色，用户一眼看出谁跟谁一组；null 是不联动（面板头画熄灭的环）。',
       '写的一方只写自己改了的字段：自选写 symbol，图的周期分段写 interval，十字线 pointermove 写 crosshairTime、离开写 null，拖动可见区间写 range。',
       '读的一方 fields 只订阅要的：自选只要 symbol，图要全部。DataGrid 的 onCursorChange 接 set({ symbol })，就是「上下键在自选里走，联动的图跟着换」（TradingView 自选的空格 / 上下键，对齐表 L836）。',
-      '四组 A–D，颜色是 token link-a…d：A 赭（signal-orange）、B 玫瑰茜红、C 铬绿、D 土黄，取自 Graphite 信号色（2026-11-15 用户定），不用 TradingView 蓝，也不为更多组造新色。',
+      '四组 A–D，颜色是 token link-a…d：A 赭（signal-orange）、B 玫瑰茜红、C 铬绿、D 土黄，取自 Graphite 信号色（2026-11-15 用户定），四组都不用强调蓝 accent，也不为更多组造新色。',
       '让用户自己换组用 LinkGroupPicker（#150，照 TradingView 符号联动，帮助中心 Symbol syncing between tabs，2026-11-23 读）：放在标题栏最左，即 PanelFrameHeader 静态色点的位置；22×22 透明按钮、8px 联动灯、圆角 4；悬停与菜单开着各深一档底色（--k-actionable-subtle-*）。',
       '选组件的菜单最窄 140px：A–D 四项在上，分隔线下是「不联动」；当前那项打勾；每组行尾用小字写联动表里这组现在的品种，进组前就看得到会换成什么。',
       '从选组件进组走 joinLinkGroup：进有品种的组，件改看组的；进空组，组取这件现在的品种、周期、可见区间（经 hub.set），件不跳回 initial；十字线时刻不交。不联动时件回到自己记的状态（useLinkGroup 的规则）。帮助中心没写进组、离组的细节，是我们定的，待在 TradingView 里实看核对。',
@@ -141,6 +141,7 @@ const blocks: GuidanceMap = {
       '选中栏的排布：计数在左（tabular-nums，至少留 6em 宽），批量操作与清除靠右；计数从 9 变 10 时按钮不动。批量操作用 Button size="sm" 加 h-5（20px），放得进 default 档 26px 的表头；删除类用 variant="danger"。',
       '选中栏与表头交叉淡入淡出：进场 --dur-hover / --ease-hover，栏从上方 2px 落到位（乘 --k-motion），退场 --dur-exit / --ease-exit；只动 opacity 与 translate，表体不动。',
       'Ctrl / ⌘+A 全选（表获得焦点时；宿主的键位表占了这个键就归宿主）。',
+      '作废行（#460：停牌、退市、已撤销）：rowState.isVoided(row) 为真的行打 data-voided，整行降到次级字色（content secondary，格子里自带的涨跌色、标签色一起降），每个格子的字 1px 划线、颜色同字色；只改样子，照样能选、能点、能排序。',
     ],
     avoid: [
       '几行静态数据，用 interactive=false 的只读表或 strategy-report 里的表。',
@@ -151,6 +152,7 @@ const blocks: GuidanceMap = {
     a11y: [
       '能滚、又没有可聚焦的排序钮时（#368），第一个 rowgroup 带 tabIndex（可交互表是 -1，不多一个 Tab 停靠，被点到就把焦点还给 grid；只读表是 0），axe 的 scrollable-region-focusable 认得出滚动区能用键盘到；键盘在 grid 上按方向键滚。',
       '可交互时是 grid，有子行时是 treegrid，只读是 table；行列号用 aria-rowindex / aria-rowcount。',
+      '作废行在第一格最前面有一段读屏专用的 labels.voided（宿主传「已作废」，默认 Voided），读屏读行时先读出它；划线与降灰对读屏无意义，不能只靠它们。',
       '键盘所在行用 aria-activedescendant，整张表只占一个 Tab 停靠点。',
       '排序列带 aria-sort；列宽拖柄是带名字的 separator。',
       '读屏名取自 label。',

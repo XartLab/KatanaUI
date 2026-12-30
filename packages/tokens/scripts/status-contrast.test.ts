@@ -21,6 +21,17 @@ const summary = (rows: ReturnType<typeof statusContrasts>) =>
   failing(rows).map((row) => `${row.theme} ${row.tone} ${row.variant} ${row.surface} ${row.ratio.toFixed(2)}`)
 
 describe('状态 Tag 的字色对比度（#217）', () => {
+  it('涨跌的小字版（Tag 的 up / down，#468）就是各主题的 status-ok / status-danger：对比度由下面的状态 Tag 检查一并守着', () => {
+    for (const { id: theme } of source.color.themes) {
+      expect(resolveColor(source, 'pnl-up-text', theme), theme).toEqual(
+        resolveColor(source, 'k-status-ok-foreground', theme),
+      )
+      expect(resolveColor(source, 'pnl-down-text', theme), theme).toEqual(
+        resolveColor(source, 'k-status-danger-foreground', theme),
+      )
+    }
+  })
+
   it('量得对：黑白 21:1，同色 1:1，color-mix 与引用解析得出', () => {
     const black = { r: 0, g: 0, b: 0, a: 1 }
     const white = { r: 255, g: 255, b: 255, a: 1 }
@@ -46,6 +57,8 @@ describe('状态 Tag 的字色对比度（#217）', () => {
       ['paper', { 'status-ok': 'green', 'status-warn': 'amber', 'status-danger': 'red' }],
       ['dim', { 'status-ok': 'green', 'status-danger': 'red' }],
       ['crimson', { 'status-danger': 'red' }],
+      ['paper', { 'status-info': 'blue' }],
+      ['dim', { 'status-info': 'blue' }],
     ] as const) {
       const copy = structuredClone(source)
       const palette = (copy.color as unknown as { tokens: { name: string; value: Record<string, string> }[] }).tokens

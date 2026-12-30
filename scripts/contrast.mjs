@@ -5,6 +5,7 @@
 //         不够的，把它指向的色阶在该主题里沿明度推到刚好够，写回 tokens.json 再同步 tokens.css。
 //   用法：tertiary 是「非文字」档（点、线、底纹），不到 4.5，所以 CSS 里不许拿它当 `color:`；
 //         改成 secondary。确属装饰的在那一行写 `contrast-ok: 原因`。
+//   配对：实心强调底上的字 --accent-ink 对 --accent，每个主题里都要 ≥ 4.5（PAIRS）；底不是容器与表面，上面那条量不到它。
 // 用法：node scripts/contrast.mjs（只查）｜ --fix（改完重算）。退出码 0 过 / 1 有违规。
 import { execFileSync } from 'node:child_process'
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
@@ -62,10 +63,10 @@ export function nudge(fg, bgs) {
 }
 
 // ---- 令牌 ----
-export function loadCss() {
-  const css = readFileSync(TOKENS_CSS, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+export function loadCss(css = readFileSync(TOKENS_CSS, 'utf8')) {
+  const text = css.replace(/\/\*[\s\S]*?\*\//g, '')
   const base = {}, themes = {}
-  for (const m of css.matchAll(/(?:^|\n)([^{}\n@][^{}]*)\{([^{}]*)\}/g)) {
+  for (const m of text.matchAll(/(?:^|\n)([^{}\n@][^{}]*)\{([^{}]*)\}/g)) {
     const sel = m[1].trim()
     const t = sel.match(/^:root\[data-theme='([a-z]+)'\]$/)
     const target = t ? (themes[t[1]] ??= {}) : sel === ':root' || sel === ":root, [data-density='medium']" ? base : null
@@ -88,8 +89,11 @@ export function resolve1(name, over, base) {
   return null
 }
 
-export function tokenProblems() {
-  const { base, themes } = loadCss()
+/** 固定配对：[前景, 底]，每个主题里前景对底都要 ≥ MIN。 */
+export const PAIRS = [['--accent-ink', '--accent']]
+
+export function tokenProblems(css) {
+  const { base, themes } = loadCss(css)
   const names = new Set([...Object.keys(base), ...Object.values(themes).flatMap((t) => Object.keys(t))])
   const bgs = [...names].filter((n) => (/^--k-(container|surface)-.*-background$/.test(n) && !/disabled/.test(n)) || /^--bg-\d+$/.test(n))
   const overlays = [...names].filter((n) => /^--alpha-(white|black)-\d+$/.test(n))
@@ -113,7 +117,16 @@ export function tokenProblems() {
       const worst = Math.min(...B.map((b) => ratio(F, b)))
       if (worst < MIN) out.push({ theme, fgName, via: fg.name, value: fg.value, worst, bgs: B })
     }
-  }
+    for (const [fgName, bgName] of PAIRS) {
+      const fg = resolve1(fgName, over, base)
+      const F = parseHex(fg?.value)
+      const B = parseHex(resolve1(bgName, over, base)?.value)
+      if (!F || !B) continue
+      const worst = ratio(F, B)
+      // via 写前景自己，不写它别名指向的色阶：--fix 不该为了字去推页面底色（accent-ink 多半是 bg-000 的别名），改不了就只报。
+      if (worst < MIN) out.push({ theme, fgName, via: fgName, value: fg.value, worst, bgs: [B] })
+    }
+}
   return out
 }
 

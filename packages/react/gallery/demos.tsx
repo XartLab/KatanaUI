@@ -51,6 +51,8 @@ import {
   BorderBeamDemo,
   ChartGroundDemo,
   ContourFieldDemo,
+  WindFieldDemo,
+  SliceStackDemo,
   GeometricTitleDemo,
   SegmentCounterDemo,
   SlashWipeDemo,
@@ -137,6 +139,7 @@ import { FloatingWindowDemo } from './pages/floating-window.tsx'
 import { MotionPreferenceDemo } from './pages/motion-preference.tsx'
 import { HeatStripDemo } from './pages/heat-strip.tsx'
 import { KeyStatsDemo, PeerCardsDemo, PerformanceStripDemo, RangeBarTvDemo, WatchlistDemo } from './pages/overview.tsx'
+import { FactListDemo, PeriodStripDemo } from './pages/period-strip.tsx'
 import {
   CompanyProfileDemo,
   CrossRatesDemo,
@@ -177,6 +180,7 @@ import { AlertDemo, ProgressDemo, ToastDemo } from './pages/feedback.tsx'
 import { ToastStackDemo } from './pages/toast-stack.tsx'
 import { ComboboxDemo, CommandDemo } from './pages/pickers.tsx'
 import { TagComboboxDemo } from './pages/tag-combobox.tsx'
+import { ColorPickerDemo, MentionInputDemo, SearchFieldDemo, TimePickerDemo } from './pages/arc-pickers.tsx'
 import { EventTimelineDemo, JsonViewerDemo } from './pages/arc-controls.tsx'
 import {
   ChipGroupDemo,
@@ -235,6 +239,7 @@ import {
   SlopeChartDemo,
   UptimeBarsDemo,
 } from './pages/distribution.tsx'
+import { BarChartDemo, DonutChartDemo, LineChartDemo } from './pages/arc-charts.tsx'
 import { RadarChartDemo } from './pages/radar.tsx'
 import {
   CycleStatsDemo,
@@ -394,6 +399,8 @@ import {
 } from './pages/cn-batch2.tsx'
 import { AuctionBarCellDemo, RangeScrubberDemo, ThresholdGapDemo } from './pages/cn-batch3.tsx'
 import { GroupedTableDemo, IntradaySeriesDemo, MatrixHeatDemo, PercentileBandDemo } from './pages/cn-batch4.tsx'
+import { HeatTerrainDemo } from './pages/heat-terrain.tsx'
+import { CandleChartDemo, IntradayChartDemo } from './pages/cn-preview-charts.tsx'
 import {
   AuctionTierFilterDemo,
   BreadthDialDemo,
@@ -411,12 +418,19 @@ import {
   SystemStatusDemo,
 } from './pages/salt-gaps.tsx'
 import { FreshnessBadgeDemo, SequenceNavDemo } from './pages/freshness.tsx'
+import { RuleTipDemo, TierMarkDemo } from './pages/tier-rule.tsx'
+import { SourcedNumberCardDemo } from './pages/sourced-number-card.tsx'
 import { FX2A_DEMOS } from './pages/motion-effects-fx2a.tsx'
 import { FX2B_DEMOS } from './pages/motion-effects-fx2b.tsx'
 import { FX3A_DEMOS } from './pages/motion-effects-fx3a.tsx'
 import { FX3B_DEMOS } from './pages/motion-effects-fx3b.tsx'
+import { ARC_TOOLS_DEMOS } from './pages/arc-tools.tsx'
+import { BreakdownCardDemo, ContributionBarDemo, UpFlatDownBarDemo } from './pages/contribution.tsx'
+import { MarginalPlotDemo } from './pages/marginal-plot.tsx'
+import { SHEET_DEMOS } from './pages/sheet-primitives.tsx'
 
 import { RuleBuilderDemo } from './pages/rule-builder.tsx'
+import { BatchProgressDemo, InlineConfirmDemo, OpStatusDemo } from './pages/operations.tsx'
 
 /** 每一页的实时预览，键是 registry.ts 里的页 id（registry.test.ts 核对两边一一对应）。 */
 export const DEMOS: Readonly<Record<string, ComponentType>> = {
@@ -495,6 +509,10 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
   command: CommandDemo,
   combobox: ComboboxDemo,
   'tag-combobox': TagComboboxDemo,
+  'search-field': SearchFieldDemo,
+  'time-picker': TimePickerDemo,
+  'color-picker': ColorPickerDemo,
+  'mention-input': MentionInputDemo,
   separator: SeparatorDemo,
   'scroll-area': ScrollAreaDemo,
   field: FieldDemo,
@@ -536,6 +554,9 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
   'rating-text': RatingTextDemo,
   'technical-rating': TechnicalRatingDemo,
   'performance-strip': PerformanceStripDemo,
+  // #534 搬自 KATANAview #2980。
+  'period-strip': PeriodStripDemo,
+  'fact-list': FactListDemo,
   'peer-cards': PeerCardsDemo,
   'key-stats': KeyStatsDemo,
   'symbol-info': SymbolInfoDemo,
@@ -573,6 +594,9 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
   'auction-bar-cell': AuctionBarCellDemo,
   'threshold-gap': ThresholdGapDemo,
   'intraday-series': IntradaySeriesDemo,
+  // #536 搬自 KATANAview #2986 / #2981。
+  'intraday-chart': IntradayChartDemo,
+  'candle-chart': CandleChartDemo,
   'breadth-dial': BreadthDialDemo,
   'limit-up-waterfall': LimitUpWaterfallDemo,
   'limit-up-seal-chart': LimitUpSealChartDemo,
@@ -580,6 +604,7 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
   'auction-tier-filter': AuctionTierFilterDemo,
   'grouped-table': GroupedTableDemo,
   'matrix-heat': MatrixHeatDemo,
+  'heat-terrain': HeatTerrainDemo,
   'percentile-band': PercentileBandDemo,
   'mini-k-card-grid': MiniKCardGridDemo,
   'formula-panel': FormulaPanelDemo,
@@ -636,6 +661,9 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
   'parallel-attempts': ParallelAttemptsDemo,
   'change-summary': ChangeSummaryDemo,
   'kpi-chart': KpiChartDemo,
+  'line-chart': LineChartDemo,
+  'bar-chart': BarChartDemo,
+  'donut-chart': DonutChartDemo,
   'root-cause-tree': RootCauseTreeDemo,
   'trace-waterfall': TraceWaterfallDemo,
   'fallback-chain': FallbackChainDemo,
@@ -685,6 +713,8 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
   'pixel-flow-field': PixelFlowFieldDemo,
   'border-beam': BorderBeamDemo,
   'contour-field': ContourFieldDemo,
+  'wind-field': WindFieldDemo,
+  'slice-stack': SliceStackDemo,
   'chart-ground': ChartGroundDemo,
   'segment-counter': SegmentCounterDemo,
   'geometric-title': GeometricTitleDemo,
@@ -693,6 +723,11 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
   ...FX2B_DEMOS,
   ...FX3A_DEMOS,
   ...FX3B_DEMOS,
+  ...ARC_TOOLS_DEMOS,
+  'contribution-bar': ContributionBarDemo,
+  'breakdown-card': BreakdownCardDemo,
+  'up-flat-down-bar': UpFlatDownBarDemo,
+  ...SHEET_DEMOS,
   'cursor-image-trail': CursorImageTrailDemo,
   'drawing-cursor': DrawingCursorDemo,
   'emboss-surface': EmbossSurfaceDemo,
@@ -792,6 +827,7 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
   'row-actions': RowActionsDemo,
   'uptime-bars': UptimeBarsDemo,
   'range-histogram-slider': RangeHistogramSliderDemo,
+  'marginal-plot': MarginalPlotDemo,
   ridgeline: RidgelineDemo,
   'quantile-layers': QuantileLayersDemo,
   'slope-chart': SlopeChartDemo,
@@ -871,7 +907,11 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
   pill: PillDemo,
   'system-status': SystemStatusDemo,
   'freshness-badge': FreshnessBadgeDemo,
+  'sourced-number-card': SourcedNumberCardDemo,
   'sequence-nav': SequenceNavDemo,
+  // #537 搬自 KATANAview #2995。
+  'tier-mark': TierMarkDemo,
+  'rule-tip': RuleTipDemo,
   calendar: CalendarDemo,
   'list-box': ListBoxDemo,
   link: LinkDemo,
@@ -880,6 +920,10 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
   'rule-builder': RuleBuilderDemo,
   // KatanaUI #225：Agent 档案抽屉。
   'agent-drawer': AgentDrawerDemo,
+  // #485 操作反馈三件。
+  'op-status': OpStatusDemo,
+  'inline-confirm': InlineConfirmDemo,
+  'batch-progress': BatchProgressDemo,
 }
 
 /**

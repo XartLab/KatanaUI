@@ -2,7 +2,7 @@
 /* 图上的阈值（#283，lib/chart/chart-kit/chart-threshold.tsx）：颜色是 lib/severity 经 --th-color 给的状态色。
    点阈值：1px 虚线，悬停变实线（实线叠在虚线上，淡入 --dur-hover；虚线不能直接过渡成实线）；右端标数值。
    区间阈值：纹理带（点阵或斜线，读 chart-kit.css 的 --chart-fill-dot / --chart-fill-hatch）加上下沿各一条细边，不用实色面。
-   十字线与悬停读数是高频刷新的面，这里不加过渡；只有「虚线变实线」这一处，且只在能悬停的设备上。 */
+   悬停读数是高频刷新的面，这里不加过渡（十字线的滑动在 chart-kit.css）；只有「虚线变实线」这一处，且只在能悬停的设备上。 */
 .k-th-dash,
 .k-th-solid,
 .k-th-hit,

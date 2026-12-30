@@ -1,0 +1,31 @@
+/* SPDX-License-Identifier: MIT */
+/* 规则提示卡（patterns/rule-tip.tsx，#537；搬自 KATANAview #2995 的 .kc-as-tip*，颜色改读 characteristics）。
+   提示框底座是一行横排（inline-flex、居中），这里改成竖排左对齐：行距 2px（--space-hair），最宽 360px。
+   层次：名字（data 12px、600 字重、一级墨色）> 原文（caption 11px 等宽、任意处折行，长表达式不撑出卡）≈ 说明（caption 11px、正文墨色）> 口径（caption 11px、次级墨色）。
+   加上 data-slot 压过底座的工具类。 */
+[data-slot='tooltip-content'].k-rule-tip {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-hair);
+  max-width: min(360px, calc(100vw - 32px));
+  text-align: left;
+}
+.k-rule-tip-name {
+  color: var(--k-content-primary-foreground);
+  font-weight: 600;
+}
+.k-rule-tip-code {
+  max-width: 100%;
+  font: var(--text-caption) var(--font-mono);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.k-rule-tip-note {
+  color: var(--k-content-body-foreground);
+  font: var(--text-caption) var(--font-sans);
+}
+.k-rule-tip-basis {
+  color: var(--k-content-secondary-foreground);
+  font: var(--text-caption) var(--font-sans);
+}

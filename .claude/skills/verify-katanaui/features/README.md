@@ -45,8 +45,10 @@
 | [换主题不闪](theme-restyle.md) | `drive theme-restyle` | 页头换主题：颜色在换的那一帧落定、两帧后过渡恢复、关键帧动画照常转 |
 | [审核时间轴](motion-review.md) | 暂无 kui 流程（Playwright 直接驱动） | 开关与 `?devtools=1`、拖动、回拖重建、逐帧、慢放倍率、未接驱动层的提示 |
 | [A 股分析格子](ashare-analysis-tile.md) | `drive ashare-analysis-tile` | 主线展开 / 收起（弹簧）、页签重排、异动胶囊按下与筛选、涨跌配色切换 |
+| [A 股件的最坏情况示例（第 3 批）](ashare-worst-case-3.md) | 还没有流程（手走） | StreakBadge、LimitStatus、BoardMark、MarketPulse、LimitUpTimeline、SentimentGauge 的负零不着色、取不到写「—」、认不出的代码、档边舍入、窄栏不一字一行、一万只按站收起 |
 | [DataGrid 数据表](data-grid.md) | `drive data-grid` | 点表头排序（升 / 降 / 取消）、窄容器按优先级收列与「+N cols」展开收起 |
 | [OrderTicket 下单面板](order-ticket.md) | `drive order-ticket` | 两栏算数、改杠杆、超可用报错、止盈止损模板、按风险算张数、开仓与平仓 |
+| [MoveFeed 异动时间流（看板监控格，#468）](move-feed.md) | `drive move-feed` | 合并计次与悬停起止、相对时间、未读点与点行标已读、三档宽度、主值随涨跌约定换色而附值不变、筛选渐隐与窄格折行、新行闪一下、最坏情况不越界 |
 | [DerivativesBoard 交易数据看板与加密异动](derivatives-board.md) | 还没有流程（手走） | 六张卡的周期按钮、悬停与键盘扫读、信息提示、空态，MoveFeed 的「只看当前品种」与 5 分钟涨幅 / 跌幅 |
 | [弹出层](overlays.md) | `drive overlays` | Popover 与 Dialog 的点开、Esc 关、点外面关、焦点回到触发处；「滚动即关」：页面滚就关、侧栏滚不关、滚过后再开不关；连续性：弹层朝向触发器、触发器按住、菜单退场、morph、抽屉开着舞台后退 |
 | [订单簿](orderbook.md) | `drive orderbook` | 买卖 / 只看买 / 只看卖三种模式、按 tick 合并档位、点一行给回调、占比相加恰好 100 |
@@ -58,6 +60,7 @@
 | [基础件的键盘（UI SDK）](primitives-keyboard.md) | 还没有流程（手走） | Switch / MorphToggle 空格与回车都拨动、Accordion ↑↓ Home End 走标题并跳过禁用的、回车展开收起即时（不播过渡）、Collapsible 回车、Radio 与 ChipGroup 方向键、data-state 在 |
 | [选中块：换项才滑，尺寸变化直接落位](selected-pill.md) | 还没有流程（手走） | ToggleGroup sm、Pagination、FloatingNavbar、ThemeSelector、AiArtifact、PixelBrushCanvas：换项时选中块滑过去，收起目录 / 改视口后两帧内贴在选中项上 |
 | [TagCombobox 带标签的多选](tag-combobox.md) | `drive tag-combobox` | 点字段开、点两项成标签、打字过滤并加强命中字、空输入退格两次删标签、标签换行时弹层下移 |
+| [搜索框、时刻、取色、@ 提及（#544）](arc-pickers.md) | 还没有流程（手走 + `browser/arc-pickers.browser.test.tsx`） | Esc 先清字、时刻列表居中与首尾相接、跨零点时段、取色面与四种写法、存色挪与删、@ 插入与整块删、AiPromptInput 发出带 id 的字 |
 | [Tabs 页签](tabs.md) | `drive tabs` | 点页签换内容、底块跟随、方向键切换、禁用页签 |
 | [命令面板：行内说明与多步命令](command-palette.md) | `drive command-palette` | 行带说明与「2 步」徽标、进步骤页、勾选与全选三态、Backspace 退回、走完 onRun、焦点回触发钮 |
 | [AgentRunDetail 运行详情与 AgentRunList](agent-run-detail.md) | `drive agent-run-detail`（列表手走） | 五种状态的刻度与动作钮、进度条语义、阻塞问题卡确认、完成后接着跑、详情与步骤键盘收起、运行列表点开 |
@@ -75,17 +78,34 @@
 | [ComponentCatalog menu 样式](component-catalog.md) | `drive component-catalog` | 分组折叠、点行添加、灰行点不动、悬停与聚焦出原因、推荐一组 |
 | [对照 Salt 补的七件](salt-gaps.md) | 还没有流程（手走） | Pill 改与删、SystemStatus 关闭、Calendar 选日与不可选日、ListBox 单选与多选、Link / Card / Panel 的样子 |
 | [IntradaySeries 盘中分钟线](intraday-series.md) | 还没有流程（手走） | 悬停读全部序列、午休缝、左右轴、昨日虚线、缺分钟断线、键盘走分钟、切序列 |
+| [状态点、复制按钮、用户菜单、带抓手的排序列表](arc-tools.md) | 还没有流程（手走 + `browser/arc-tools.browser.test.tsx`） | 换状态不挪旁边、复制成功与失败、菜单键盘与行内开关、退出等待、抓手拖动与方向键 |
+| [IntradayChart 个股分时与 CandleChart 日 K](preview-charts.md) | 还没有流程（手走）；断言在 `browser/cn-preview-charts.browser.test.tsx` | 悬停读数框左右换边、键盘走读数、两套涨跌色、涨跌停线与竞价段、停牌断线与空态、compact 放进 28px 行、按容器宽度重画、最坏情况 |
+| [A 股件的最坏情况示例](ashare-worst-case.md) | 还没有流程（手走） | FlowRace、AuctionStep、MiniKCardGrid、AuctionBarCell、ThresholdGap、IntradaySeries 的长名截断、负零不着色、临界舍入、单点看得见、一万行虚拟滚动；RangeScrubber 的未开盘、停牌留空、空态、窄栏；TradingDatePicker 的长假跨年、范围外跳回、空范围、窄栏 |
 | [A 股首屏与竞价件](ashare-first-screen.md) | 还没有流程（手走） | 上涨占比三段、涨停瀑布与时间线联动、预测成交、竞价分档与点行看大图、最坏情况 |
 | [GroupedTable 分组表](grouped-table.md) | 还没有流程（手走） | 组头行数与汇总、组按汇总排序、「其他」在最后、收起、换分组维度、组内排序 |
+| [HeatTerrain 热力地形](heat-terrain.md) | 还没有流程（手走） | 平面 / 立体切换、拖动转视角、点柱子推近、复位、悬停读数、键盘 |
 | [MatrixHeat 矩阵热力](matrix-heat.md) | 还没有流程（手走） | 悬停出值与原因、空格不着色、点表头给行 / 列排序、选中、键盘走格、发散色阶 |
+| [HorizonChart 地平线图](horizon-chart.md) | 还没有流程（手走） | 全部行一起扫读、点选、换序、午休断点、缺值断线 |
+| [MarginalPlot 边缘投影图](marginal-plot.md) | 还没有流程（手走） | 准线三块联动、投影高亮与读数、钉住、格子 / 等高线切换不丢准线、最坏情况 |
 | [PercentileBand 分位带](percentile-band.md) | 还没有流程（手走） | 分位带与标注、当前点分位、悬停读值与分位、缺值断线 |
+| [LineChart、BarChart、DonutChart 通用图](arc-charts.md) | 还没有流程（手走）；断言在 `browser/arc-charts-behavior.browser.test.tsx` | 走点读数、图例显隐、断线、正负着色、环的选中与隐去、表格视图 |
 | [NewsFeed 新闻流](news-feed.md) | 还没有流程（手走） | 标题后的标签与来源数（悬停另见）、外部筛选、滚到底加载（加载中 / 出错重试 / 到底了）、分组小标题、bare 侧栏、1 万条虚拟滚动 |
 | [SentimentCycle 情绪周期（fill 撑满格子）](sentiment-cycle.md) | 还没有流程（手走）；断言在 `e2e/cn-pack.spec.ts` | 传 fill 撑满定高父容器、走势区高与 viewBox 一致、数据晚到后高度与阈值文字正确、分项小线图铺满一行、不传 fill 照旧 |
 | [FreshnessBadge 新鲜度徽标与 SequenceNav 序列导航](freshness.md) | 还没有流程（手走） | 五种状态、悬停与聚焦出详情卡、点击与 Enter 重取、每秒走格；序列前后切、到头 aria-disabled 不循环、最坏情况 |
+| [PeriodStrip 时段条与 FactList 事实表](period-strip.md) | 还没有流程（手走） | 点一格展开再点收起、没读数的格不展开、键盘 Tab 与 Enter、缺分钟断线、compact 并排、480 / 360 窄格、两套涨跌色、最坏情况；事实表的涨跌色与时刻 |
+| [TierMark 分档信号条与 RuleTip 规则提示卡](tier-rule.md) | 还没有流程（手走） | 0–4 档与不分档虚线、按档给色、12 档与越界；悬停与 Tab 出规则卡、长原文折行、缺的行不画、Esc 收起、靠边换边 |
+| [SourcedNumberCard 带出处的数字卡](sourced-number-card.md) | 还没有流程（手走） | 悬停与键盘开卡、换格、实色底不透、入场 120ms、涨跌约定切换、长口径折行、最坏情况 |
 | [投研三件：财务报表表、同业对比表、估值带](research-fundamentals.md) | 还没有流程（手走） | 折叠科目、原值 / 同比 / 环比、更正标记；指标组页签、本公司置顶；估值带扫读与表格视图 |
+| [OpStatus 操作状态行](op-status.md) | 还没有流程（手走）；断言在 `browser/operations.browser.test.tsx` | 五种语气一样高、进行中细条、走一遍时下面不挪、完成不染绿、截断出全文、最坏情况 |
+| [InlineConfirm 就地确认](inline-confirm.md) | 还没有流程（手走）；断言在 `browser/operations.browser.test.tsx` | 点开测量高度展开、焦点落取消、Esc 取消、关上焦点回触发按钮、键盘直接到位、中英文与最坏情况 |
+| [BatchProgress 批量进度条](batch-progress.md) | 还没有流程（手走）；断言在 `browser/operations.browser.test.tsx` | 四态、数到 1000 条与按钮不挪、窄两行按钮不掉行、读屏名、最坏情况 |
 | [RatingPanel 技术评级三联](rating-panel.md) | `drive rating-panel` | 点周期与 ← / → + Enter 切周期、悬停与 Tab 聚焦出读数 |
 | [SymbolNote 品种备注](symbol-note.md) | `drive symbol-note` | 悬停预览、点击与 Enter 钉住、编辑后保存、存空就是删除、Esc 收起与放弃草稿 |
 | [SeasonalChart 季节性图](seasonal-chart.md) | `drive seasonal-chart` | 键盘读数（← / PageUp / End / Esc）、图例开关、表格视图、受控隐藏与最后一年关不掉、窄面板的布局 |
+| [ContributionBar 分段贡献条（#484）](contribution-bar.md) | 还没有流程（手走） | 段宽 = 分 ÷ 满分、缺项不占长、不撞涨跌色的分类色、悬停与键盘联动拆解卡、负贡献斜纹与超满分竖线、最坏情况 |
+| [BreakdownCard 拆解悬停卡（#484）](breakdown-card.md) | 还没有流程（手走） | 数字列等宽右对齐、当前行高亮、缺项原因跨列告警色、卡宽跟着表走、贴着锚点避开视窗与固定栏 |
+| [UpFlatDownBar 涨平跌三段条（#484）](up-flat-down-bar.md) | 还没有流程（手走） | 按占比画、data-updown 切换涨跌色互换、全 0 空轨道、读屏念三数与占比 |
+| [图纸原语与作废行（#460）](sheet-primitives.md) | 还没有流程（`shot` 加手量） | 图纸外框与标题栏、尺寸线截断与挪到线外、引线避让与藏起、比例尺刻度字、斜线填充；DataGrid 作废行的划线、降灰与读屏名 |
 
 ## 待补
 

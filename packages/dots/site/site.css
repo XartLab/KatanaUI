@@ -120,7 +120,7 @@ kbd {
 .dz-btn[data-primary] {
   background: var(--accent);
   border-color: var(--accent);
-  color: var(--k-surface-base-background);
+  color: var(--accent-ink);
   font-weight: 600;
 }
 .dz-btn:focus-visible,

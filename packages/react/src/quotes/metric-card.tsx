@@ -10,7 +10,9 @@
 import { createContext, useContext, useState, type AriaAttributes, type ReactNode } from 'react'
 import type { ChartStatusProps } from '../lib/chart/chart-kit/chart-status.ts'
 import { fillVar } from '../lib/fill.ts'
+import { toneOf } from '../lib/chart/format/change.ts'
 import { cn } from '../lib/cn.ts'
+import { parseReadout } from '../lib/live-readout.tsx'
 import { ToggleGroup, ToggleGroupItem } from '../primitives/toggle-group.tsx'
 import { ChangeText } from './change-text.tsx'
 import { MetricTile, type SparkTileState } from './metric-tile.tsx'
@@ -42,8 +44,8 @@ export type MetricRange = {
 
 const rangeId = (r: { id?: string; key?: string; label: string }) => r.id ?? r.key ?? r.label
 
-/** 走势线着色：direction 头尾涨跌（涨绿跌红）；neutral 中性灰白线（恐惧贪婪这类没有好坏方向的）；inverse 涨是坏（如 VIX），涨取跌色、跌取涨色。 */
-export type MetricTrendTone = 'direction' | 'neutral' | 'inverse'
+/** 走势线着色：direction 头尾涨跌（涨绿跌红）；neutral 中性灰白线（恐惧贪婪这类没有好坏方向的）；inverse 涨是坏（如 VIX），涨取跌色、跌取涨色；signed 线同 direction，另当前数值按自身正负上色（卡片专用）。 */
+export type MetricTrendTone = 'direction' | 'neutral' | 'inverse' | 'signed'
 
 const FLIP: Record<QuoteTone, QuoteTone> = { up: 'down', down: 'up', flat: 'flat' }
 
@@ -77,6 +79,10 @@ export type MetricCardLabels = {
   range?: string
   /** Accessible name of the trend line, a whole sentence. */
   spark: string
+  /** Card: 标题悬停全名与口径，写在标题的 title 上。 */
+  labelTitle?: string
+  /** Card: 缺值时写在破折号后（「— 原因」），同时作数值格的 title；不给仍只画破折号。 */
+  missingReason?: string
 }
 
 export type MetricCardProps = AriaAttributes &
@@ -247,11 +253,15 @@ export function MetricCard({
   const key = shared?.range ?? range ?? inner
   const shown = ranges?.find((r) => rangeId(r) === key) ?? ranges?.[0]
   const tone: MetricTrendTone = trendTone === 'series' || trendTone === undefined ? 'direction' : trendTone
+  const valueTone = trendTone === 'signed' && value !== null ? toneOf(parseReadout(value)) : null
   const allChanges = changes ?? (changePct === undefined ? undefined : [{ id: 'change', label: '', value: changePct }])
   return (
     <article {...rest} className={cn('k-metric', className)} data-slot="metric-card" aria-label={heading}>
       <header className="k-metric-head">
-        <h3 className="k-metric-title">{heading}</h3>
+        <h3 className="k-metric-title" title={labels?.labelTitle}>
+          {heading}
+          {note ? <span className="k-metric-note">{note}</span> : null}
+        </h3>
         {!shared && ranges && ranges.length > 1 ? (
           <ToggleGroup
             size="sm"
@@ -271,7 +281,19 @@ export function MetricCard({
           </ToggleGroup>
         ) : null}
       </header>
-      <ReadoutValue as="div" className="k-metric-value" slot="metric-value" value={value} unit={unit} />
+      {value === null && labels?.missingReason ? (
+        <div className="k-metric-value is-empty" data-slot="metric-value" title={labels.missingReason}>
+          — {labels.missingReason}
+        </div>
+      ) : (
+        <ReadoutValue
+          as="div"
+          className={cn('k-metric-value', valueTone === 'up' && 'is-up', valueTone === 'down' && 'is-down')}
+          slot="metric-value"
+          value={value}
+          unit={unit}
+        />
+      )}
       {allChanges && allChanges.length > 0 ? (
         <dl className="k-metric-changes" data-slot="metric-changes">
           {allChanges.map((c) => (

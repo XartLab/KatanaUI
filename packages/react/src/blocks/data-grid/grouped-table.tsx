@@ -29,7 +29,7 @@ type RowProps =
   | 'rowId'
   | 'onOpen'
   | 'restoreRow'
-  | 'isOpened'
+  | 'rowState'
   | 'rowClass'
   | 'rowProps'
   | 'rowActions'
@@ -92,8 +92,8 @@ export type GroupedTableProps<Row extends object> = Omit<DataGridProps<Item<Row>
   summary?: readonly GridSummary<Row>[]
   /** What a plain click on a row does (never called for a group header). 点一行做的事（组头不会触发）。 */
   onOpen?: (row: Row) => void
-  /** Whether a row is the one currently open. */
-  isOpened?: (row: Row) => boolean
+  /** Row state predicates (see DataGrid.rowState): which row is open, which rows are voided. */
+  rowState?: { isOpened?: (row: Row) => boolean; isVoided?: (row: Row) => boolean }
   /** Extra class name for a row. */
   rowClass?: (row: Row) => string | undefined
   /** Extra attributes for a row. */
@@ -196,7 +196,7 @@ export function GroupedTable<Row extends object>({
   groupAggregates,
   summary,
   onOpen,
-  isOpened,
+  rowState,
   rowClass,
   rowProps,
   rowActions,
@@ -247,7 +247,10 @@ export function GroupedTable<Row extends object>({
           : undefined
       }
       onOpen={onOpen ? (item) => item.kind === 'row' && onOpen(item.row) : undefined}
-      isOpened={isOpened ? (item) => item.kind === 'row' && isOpened(item.row) : undefined}
+      rowState={{
+        isOpened: rowState?.isOpened ? (item) => item.kind === 'row' && rowState.isOpened!(item.row) : undefined,
+        isVoided: rowState?.isVoided ? (item) => item.kind === 'row' && rowState.isVoided!(item.row) : undefined,
+      }}
       rowClass={rowClass ? (item) => (item.kind === 'row' ? rowClass(item.row) : undefined) : undefined}
       rowProps={rowProps ? (item) => (item.kind === 'row' ? rowProps(item.row) : undefined) : undefined}
       rowActions={rowActions ? (item) => (item.kind === 'row' ? rowActions(item.row) : []) : undefined}

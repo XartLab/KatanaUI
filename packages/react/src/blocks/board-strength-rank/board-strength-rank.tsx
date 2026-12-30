@@ -262,7 +262,7 @@ export function BoardStrengthRank({
         label={labels.list}
         presorted
         rowProps={(line) => ({ 'data-board': line.id, 'data-rank': line.rank })}
-        isOpened={(line) => line.id === selected}
+        rowState={{ isOpened: (line) => line.id === selected }}
         onOpen={(line) => {
           toggle(line.id, !open.has(line.id), byKey.current)
           onSelect?.(line)

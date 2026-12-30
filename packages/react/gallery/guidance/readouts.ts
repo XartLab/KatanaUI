@@ -38,6 +38,24 @@ const readouts: GuidanceMap = {
       '读数不进 aria-live：每秒变一次，读屏会读个不停。',
     ],
   },
+  'tier-mark': {
+    aliases: ['Signal bars', 'Level bars', 'Strength meter', 'Tier indicator', '信号格', '强度格', '分档'],
+    use: [
+      '表格行、分组标题前标「第几档」：强 4 格、较强 3 格、一般 2 格、偏弱 1 格；数据不足给 null 画虚线。',
+      '8px 的色块上同一色相不同明度的前两档几乎分不出（KATANAview #2995 第一轮走查），格数把次序直接说出来，不只靠颜色深浅。',
+      '档位色由调用方给：一个色相跟三级墨色按 100% / 68% / 38% 混色（color-mix），最低一档用次级墨色；不用涨跌色。',
+      '格数默认 4，可给 steps；5 档以上相邻几格会同高（格高取整到整像素），档太多时考虑改写数字。',
+    ],
+    avoid: [
+      '连续数值或进度用 gauge-bar、meter。',
+      '可点的分档筛选用 cn 的 AuctionTierFilter（药丸前的强度格是它自己的）。',
+    ],
+    a11y: [
+      '默认 aria-hidden：档名由旁边的字、悬停或整行的读屏名给出。',
+      '旁边没有字、单独出现时传 label，件改成 role=img 带读屏名（「较强，第 2 档，共 4 档」）。',
+      '不只靠颜色：亮几格就是第几档，不分档另有虚线框。',
+    ],
+  },
   lcd: {
     aliases: ['Stat', 'Metric', 'Readout', 'Display value'],
     use: [
@@ -88,7 +106,9 @@ const readouts: GuidanceMap = {
     aliases: ['Pill', 'Label', 'Chip', 'Lozenge', 'Badge'],
     use: [
       '行内的一个小标记：延迟、估算、停牌、已成交。',
-      '语气只有四种（Severity）：neutral、ok、warn、danger；要强调又不想用底色时用 outlined。',
+      '状态语气五种：neutral、ok、warn、danger、info；要强调又不想用底色时用 outlined。',
+      '涨跌语气 up / down 给方向事件（涨停、炸板、5 分钟涨幅），颜色跟最近的 data-updown；告警、提示不是方向，用 info，不用 up / down。',
+      '类型名有长有短（英文的 Price alert、Resealed 比中文长）：给 maxWidth（MoveFeed 用 7em），超出截断，全名在 title 里。',
       'sm 给品种名后的上标（BadgeGroup 就是它），md 给正文与表格里的标记。',
     ],
     avoid: [
@@ -99,6 +119,7 @@ const readouts: GuidanceMap = {
     a11y: [
       '只是 span，没有角色；读屏读它的字。只放单字时给 role=img 与 aria-label 写全称（BadgeGroup 的做法）。',
       '语气靠字说清，颜色只是重复；各语气的字色在自己的底上过 4.5:1。',
+      '截断时 title 带全名；读屏读的是 span 里的全文，不受截断影响。',
     ],
   },
   kbd: {

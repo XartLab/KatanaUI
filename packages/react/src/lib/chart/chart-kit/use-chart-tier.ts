@@ -5,7 +5,7 @@
 // 那一页没写图例与右上角按钮在这几档怎么办；「50–160px 一并不画图例与右上角按钮」是 #281 里我们自己定的，跟标注轨道同一档让位。只取规则，不取它的代码。
 // 量的是「调用方给定的外框高度」（最外层那个盒子），不是绘图区：绘图区的高度随图例、轴出没而变，量它会反过来改自己的档（抖）。
 // 自己撑开外框的图（外框高度 = 图例 + 绘图区 + 轴）也不会来回翻：让位只会让外框更矮，矮了还落在同一档或更低档，不会升回去。
-import { useEffect, useLayoutEffect, useState, type RefObject } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
 
 /** 外框高度 ≥ 这个值（px）：全画（图区、轴、标注轨道、图例、右上角按钮）。取自 Dynatrace，见文件头。 */
 export const CHART_TIER_FULL_MIN = 160
@@ -100,14 +100,22 @@ export function useElementHeight(ref: RefObject<Element | null>, fallback = 0): 
   return height
 }
 
-/** 量一个元素的内容盒宽高（px），随 ResizeObserver 更新；没有 ResizeObserver 时一直是 fallback。按值比较，宽高都没变不重渲染。 */
+/**
+ * 量一个元素的内容盒宽高（px），随 ResizeObserver 更新；没有 ResizeObserver 时一直是 fallback。按值比较，宽高都没变不重渲染。
+ * 每次渲染后核对 ref 指到的节点：节点换了（如切到表格视图再切回，被量的盒子卸了又挂上）就改观察新节点（#551 审查）；
+ * ref 对象本身不变，只靠 [ref] 做依赖会一直观察已卸下的旧节点。
+ */
 export function useElementSize(
   ref: RefObject<Element | null>,
   fallback: { width: number; height: number } = { width: 0, height: 0 },
 ): { width: number; height: number } {
   const [size, setSize] = useState(fallback)
+  const watched = useRef<{ node: Element; observer: ResizeObserver } | null>(null)
   useIsomorphicLayoutEffect(() => {
     const node = ref.current
+    if (watched.current?.node === node) return
+    watched.current?.observer.disconnect()
+    watched.current = null
     if (!node || typeof ResizeObserver === 'undefined') return
     const read = (width: number, height: number) =>
       setSize((previous) => (previous.width === width && previous.height === height ? previous : { width, height }))
@@ -118,8 +126,15 @@ export function useElementSize(
       if (entry) read(entry.contentRect.width, entry.contentRect.height)
     })
     observer.observe(node)
-    return () => observer.disconnect()
-  }, [ref])
+    watched.current = { node, observer }
+  })
+  useIsomorphicLayoutEffect(
+    () => () => {
+      watched.current?.observer.disconnect()
+      watched.current = null
+    },
+    [],
+  )
   return size
 }
 

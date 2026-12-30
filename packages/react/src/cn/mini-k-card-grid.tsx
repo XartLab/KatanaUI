@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
-import type { CSSProperties } from 'react'
+import { toneOf } from '../lib/chart/format/change.ts'
+import type { CSSProperties, ReactNode } from 'react'
 import { cn } from '../lib/cn.ts'
 import { cnLabelsZh, type MiniKCardLabels } from './labels.ts'
 import {
@@ -92,21 +93,51 @@ export type MiniKlineProps = {
   inline?: boolean
   /** Chart and screening date labels, in Simplified Chinese by default. */
   labels?: MiniKCardLabels
+  /**
+   * Standalone chart frame: custom viewBox size, highlight by position, a whole-sentence
+   * accessible name, and a custom under-two-candles empty state. Omit to keep the original
+   * 120×56 chart with the labels-pack name.
+   * 独立小图的画框：自定宽高（viewBox，preserveAspectRatio 拉伸、线宽不变）、按位置标命中、
+   * 整句读屏名、不足两根时的空态。四项都可选；不给 frame 与原来一模一样。
+   */
+  frame?: {
+    /** viewBox 宽（像素）；外面用 CSS 定实际大小时按此比例拉伸。 */
+    width?: number
+    /** viewBox 高（像素）。 */
+    height?: number
+    /** 按位置标命中：candles 的下标（0 起），优先于 hitTime；越界不标。 */
+    hitIndex?: number
+    /** 整句读屏名（调用方按界面语言写，含名前缀、根数与命中日）；给了盖过 labels 拼的名字。 */
+    label?: string
+    /** 不足两根时的空态（节点）；给了且不足两根就画它（默认一根照画、空了画 labels.noCandles）。 */
+    emptyText?: ReactNode
+  }
 }
 
 export function MiniKline(props: MiniKlineProps) {
   return <MiniK {...props} candles={validCandles(props.candles)} />
 }
 
-function MiniK({ candles, labels = cnLabelsZh.miniK, hitTime, movingAverages, volume, inline }: MiniKlineProps) {
+function MiniK({ candles, labels = cnLabelsZh.miniK, hitTime, movingAverages, volume, inline, frame }: MiniKlineProps) {
+  const width = frame?.width && frame.width > 0 ? frame.width : W
+  const fullHeight = frame?.height && frame.height > 0 ? frame.height : H
+  const sized = width !== W || fullHeight !== H
+  if (frame && frame.emptyText !== undefined && candles.length < 2) {
+    return (
+      <span className="k-mink-none" data-inline={inline || undefined} data-slot="mini-k-none">
+        {frame.emptyText}
+      </span>
+    )
+  }
   let peak = 0
   if (volume) {
     for (const { volume: value } of candles) {
       if (value != null && Number.isFinite(value) && value > peak) peak = value
     }
   }
-  const height = peak ? H - 14 : H
-  const geometry = candleShapes(candles, W, height)
+  const reserve = peak ? Math.round(fullHeight * 0.25) : 0
+  const height = fullHeight - reserve
+  const geometry = candleShapes(candles, width, height)
   if (geometry === null) {
     return (
       <span className="k-mink-none" data-inline={inline || undefined} data-slot="mini-k-none">
@@ -114,18 +145,23 @@ function MiniK({ candles, labels = cnLabelsZh.miniK, hitTime, movingAverages, vo
       </span>
     )
   }
-  const hit = hitTime ? candles.findIndex((c) => c.time === hitTime) : -1
-  const slot = W / candles.length
+  const hitByIndex =
+    frame?.hitIndex !== undefined && frame.hitIndex >= 0 && frame.hitIndex < candles.length ? frame.hitIndex : -1
+  const hit = hitByIndex >= 0 ? hitByIndex : hitTime ? candles.findIndex((c) => c.time === hitTime) : -1
+  const slot = width / candles.length
   return (
     <svg
       className="k-mink-chart"
       data-slot="mini-k-chart"
       data-inline={inline || undefined}
-      preserveAspectRatio={inline ? 'none' : undefined}
-      viewBox={`0 0 ${W} ${H}`}
+      preserveAspectRatio={inline || sized ? 'none' : undefined}
+      viewBox={`0 0 ${width} ${fullHeight}`}
       role="img"
       aria-label={
-        hit < 0 ? labels.chart(candles.length) : `${labels.chart(candles.length)} ${labels.hit?.(hitTime!) ?? hitTime}`
+        frame?.label ??
+        (hit < 0
+          ? labels.chart(candles.length)
+          : `${labels.chart(candles.length)} ${labels.hit?.(hitTime!) ?? hitTime}`)
       }
     >
       {hit >= 0 && (
@@ -133,22 +169,28 @@ function MiniK({ candles, labels = cnLabelsZh.miniK, hitTime, movingAverages, vo
           data-slot="mini-k-hit"
           x={hit * slot}
           width={slot}
-          height={H}
+          height={fullHeight}
           fill="var(--k-selectable-bold-background)"
         />
       )}
       {geometry.shapes.map((shape, index) => {
         const value = candles[index]!.volume
-        const bar = peak && value != null && Number.isFinite(value) && value > 0 ? 12 * (value / peak) : 0
+        const bar = peak && value != null && Number.isFinite(value) && value > 0 ? (reserve - 2) * (value / peak) : 0
         return (
           <g key={index} className="k-mink-candle" data-tone={shape.tone}>
-            <line x1={shape.wickX} x2={shape.wickX} y1={shape.wickTop} y2={shape.wickBottom} />
+            <line
+              x1={shape.wickX}
+              x2={shape.wickX}
+              y1={shape.wickTop}
+              y2={shape.wickBottom}
+              vectorEffect={sized ? 'non-scaling-stroke' : undefined}
+            />
             <rect x={shape.bodyX} y={shape.bodyTop} width={shape.bodyWidth} height={shape.bodyHeight} />
             {bar > 0 && (
               <rect
                 data-slot="mini-k-volume"
                 x={shape.bodyX}
-                y={H - bar}
+                y={fullHeight - bar}
                 width={shape.bodyWidth}
                 height={bar}
                 opacity={0.7}
@@ -209,7 +251,8 @@ export function MiniKCardGrid({
         const price = item.price === undefined ? (candles[candles.length - 1]?.close ?? null) : item.price
         const priceText = price === null || !Number.isFinite(price) ? DASH : price.toFixed(digits)
         const changeLabel = changeText(change)
-        const tone = change === null || change === 0 ? 'flat' : change > 0 ? 'up' : 'down'
+        // 方向跟写出来的两位小数走：浮点算出的 −2.78e-17 写 0.00%，卡片就不着跌色。
+        const tone = toneOf(change, 2)
         const body = (
           <>
             <span className="k-mink-head">

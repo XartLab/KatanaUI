@@ -52,7 +52,7 @@ export declare function seatTagKinds(seats: readonly Seat[], table?: SeatTagTabl
  * 没有该类席位、或该类席位净额全取不到，是 null。
  */
 export declare function seatKindNet(seats: readonly Seat[], kind: SeatTagKind, table?: SeatTagTable): number | null;
-/** 金额的方向：正涨、负跌、零或取不到是 flat。 */
+/** 金额的方向：按两位小数舍入之后正涨、负跌，零（含浮点累加出的 −2.78e-17）或取不到是 flat；跟 formatCnAmount 写出来的号一致。 */
 export declare const amountTone: (value: number | null) => 'up' | 'down' | 'flat';
 export type CnSessionKey = 'auction' | 'morning' | 'afternoon';
 /** 一天里的交易时段，时刻是自 0 点起的分钟数。次序就是时间轴上的次序。 */
@@ -89,6 +89,127 @@ export declare function thresholdGap(value: number | null | undefined, threshold
  * 偏离值取不到返回 null（不猜）。
  */
 export declare function thresholdState(value: number | null | undefined, threshold: number, warnAt?: number, ended?: boolean): ThresholdGapState | null;
+/**
+ * 异动类型的色调：涨 / 跌 / 量 / 板 / 告警。涨跌跟 data-updown，量是中性，板是警示色；
+ * 告警（价格告警这类条件触发）用状态语气 info，不染涨跌色：跟涨停、炸板这类方向事件混在一起时读得出它是告警（KATANAview #2849 设计评审）。
+ */
+export type MoveTone = 'up' | 'down' | 'volume' | 'board' | 'alert';
+/** 随包认识的异动类型与它们的色调；类型名（key）是稳定标识，写什么字由 labels.types 给。调用方也可以传自己的类型表。 */
+export declare const MOVE_TYPE_TONES: Readonly<Record<string, MoveTone>>;
+/** 调用方自定的异动类型：key、显示的字与色调。盖掉随包的同名类型。 */
+export type MoveTypeDef = {
+  /** Stable key of the move type. */
+  key: string;
+  /** Text written on the capsule. */
+  label: string;
+  /** Up, down, volume, board or alert. */
+  tone: MoveTone;
+};
+export type MoveItem = {
+  /** Stable id; new rows are told from old ones by it. */
+  id: string;
+  /** Time of the move ("09:31" or "09:31:05"); one that cannot be read sinks to the bottom. */
+  time: string;
+  /** Stock name. */
+  name: string;
+  /** Stock code. */
+  code?: string;
+  /**
+   * Symbol the row belongs to (`BTC-USDT-SWAP`), compared with `currentSymbol` when only the current symbol is shown.
+   * Falls back to `code`, then `name`. 这一行属于哪个品种；不给就用 code，再不给用 name。
+   */
+  symbol?: string;
+  /** Key of the move type. */
+  type: string;
+  /** The figure; a dash when missing. */
+  value?: number | null;
+  /** How the figure is written: percent (signed, with direction colour), amount (wan / yi) or price; percent by default. */
+  unit?: 'percent' | 'amount' | 'price';
+  /**
+   * Epoch ms of the move. Needed for relative time; when given it also orders the feed (give it on all items or none).
+   * 发生时刻（毫秒）。相对时间要它；给了也按它排（要么都给，要么都不给）。
+   */
+  at?: number;
+  /**
+   * Main text in place of `value`, e.g. an alert's condition (「上穿 12.30」). Never coloured: direction colour is only for a percent change.
+   * 主值写字而不写数（告警的条件）；不上涨跌色（#486 评审：告警用状态语气，方向色只给涨跌幅）。
+   */
+  detail?: string;
+  /**
+   * Secondary figure: the price (an alert's fill price). Never coloured; hidden when the feed is narrower than 420px.
+   * 附值：价格（告警的成交价）；不上色，feed 不到 420px 宽时收起。
+   */
+  price?: number | null;
+  /** Not read yet: the row gets a dot and a bold name. The caller marks it read (e.g. in onSelect). 未读。 */
+  unread?: boolean;
+};
+/** 一个类型的色调：先看调用方的类型表，再看随包的，都不认识按 volume（中性）。 */
+export declare function moveTone(type: string, defs?: readonly MoveTypeDef[]): MoveTone;
+/** 时刻写成「HH:MM:SS」（只有分钟的补 :00）；写不对原样返回。 */
+export declare function clockText(time: string): string;
+/** 排序用的时刻：给了 at 用 at；否则用钟点（折成当天的毫秒）；都读不出是 -1（沉底）。 */
+export declare function moveMoment(item: Pick<MoveItem, 'time' | 'at'>): number;
+/** 按时间从新到旧排；同一时刻后传入的在上（新来的从顶上进）；时刻写不对的沉到底。不改原数组。 */
+export declare function sortFeed(items: readonly MoveItem[]): MoveItem[];
+/** 一行属于哪个品种：symbol，没有就 code，再没有就 name；不分大小写、前后空白不计。 */
+export declare const moveSubject: (item: Pick<MoveItem, 'symbol' | 'code' | 'name'>) => string;
+/** 只留属于 symbol 的行（不分大小写、前后空白不计）；symbol 为空时不筛，原样给出。一行属于哪个品种看 symbol，没有就看 code，再没有就看 name。 */
+export declare function filterBySymbol(items: readonly MoveItem[], symbol: string | null | undefined): MoveItem[];
+/** 按选中的类型筛；一个都没选是全部。 */
+export declare function filterMoves(items: readonly MoveItem[], selected: readonly string[]): MoveItem[];
+/** 各类型的条数：先按随包类型表与调用方类型表的次序，再按首次出现的次序；没出现的不列。 */
+export declare function typeCounts(items: readonly MoveItem[], defs?: readonly MoveTypeDef[]): {
+  type: string;
+  count: number;
+}[];
+/** 切换一个类型的选中状态；返回新的选中表（保持点选次序）。 */
+export declare function toggleType(selected: readonly string[], type: string): string[];
+/** 数值的字与方向：取不到写「—」、方向 flat；percent 带正负号。 */
+export declare function moveValue(item: Pick<MoveItem, 'value' | 'unit'>): {
+  text: string;
+  direction: 'up' | 'down' | 'flat';
+};
+/**
+ * 这一轮新出现的 id（上一轮没有的）；上一轮是 null（首次渲染）时没有新的。
+ * 合并时拿行上最近一次的 id 来比：合并行又来了一次也算新（KATANAview #2849 按行 id 比，合并行再来一次不提示，这里补上）。
+ */
+export declare function freshIds(previous: ReadonlySet<string> | null, items: readonly MoveItem[]): Set<string>;
+/** 流里的一行：一条异动，或同一品种同一类型合起来的几条。 */
+export type MoveRow = {
+  /** Stable key of the row: the item id, or `type|subject` when merged. 行的稳定键。 */
+  key: string;
+  /** The latest move of the row; its value, price and time are shown. 最近一次。 */
+  item: MoveItem;
+  /** The earliest move of the row (the same as `item` when count is 1). 最早一次。 */
+  first: MoveItem;
+  /** How many moves the row stands for. 几次。 */
+  count: number;
+  /** Ids of all moves in the row, newest first. 合进这一行的全部 id，新的在前。 */
+  ids: readonly string[];
+  /** Any of them unread. 其中有没读的。 */
+  unread: boolean;
+};
+/**
+ * 排成行，新的在上：merge 时同一品种（moveSubject）同一类型合成一行，行上是最近一次的条目，记最早一次、次数、全部 id 与有没有未读；
+ * 行的次序按最近一次排（同 sortFeed：同一刻后传入的在上）。不 merge 时一条一行。不改原数组。
+ */
+export declare function mergeMoves(items: readonly MoveItem[], merge?: boolean): MoveRow[];
+/** 相对时间（字由 labels 写，这里不碰语言）：不到一分钟是「刚刚」，一小时内按分钟，再往上按小时。 */
+export type MoveAge = {
+  unit: 'now';
+} | {
+  unit: 'm' | 'h';
+  value: number;
+};
+/** 距今多久；事件比「现在」还晚（服务与页面的钟差一点）也算刚刚。 */
+export declare function ageOf(at: number, now: number): MoveAge;
+/** 主值的字与方向：给了 detail 写 detail、方向一律 flat（字不上涨跌色）；否则同 moveValue（只有百分数有方向）。 */
+export declare function moveMain(item: Pick<MoveItem, 'value' | 'unit' | 'detail'>): {
+  text: string;
+  direction: 'up' | 'down' | 'flat';
+};
+/** 附值（价格）的写法：千分位，至少两位小数，最多八位（币价）；取不到是 null（不画，也不写「—」占位）。 */
+export declare function movePrice(price: number | null | undefined): string | null;
 export type StreakLabels = {
   /** 首板。 */
   first: string;
@@ -217,6 +338,10 @@ export type TimelineLabels = {
   station: (time: string, count: number) => string;
   /** 没有封板时刻的票数提示，例「3 只没有封板时刻」。 */
   noTime: (count: number) => string;
+  /** 一站的票超过 8 张时，展开余下的按钮字，例「+32 只」；不给写「+32」（#501）。 */
+  moreCards?: (count: number) => string;
+  /** 展开后收起的按钮字，例「收起」；不给写「−」。 */
+  lessCards?: string;
   empty: string;
   unavailable: string;
 };
@@ -293,6 +418,8 @@ export type TradingDatePickerLabels = {
   placeholder: string;
   /** 非交易日日期格的读屏补充，例「休市」。 */
   closed: string;
+  /** min 到 max 之间一个交易日都没有（含 min 晚于 max）时日期按钮上的字；不给写「无可选交易日」。 */
+  empty?: string;
 };
 export type FlowRaceLabels = {
   region: string;
@@ -334,9 +461,26 @@ export type MoveFeedLabels = {
   /** 顶上的汇总，例「共 120 条」。 */
   summary: (count: number) => string;
   empty: string;
-  /** 一行的读屏名，例「09:31:05 机器人 火箭发射 +3.2%」。 */
-  row: (time: string, name: string, type: string, value: string) => string;
+  /**
+   * @deprecated #468 起不再用：行的读屏名取行上看得见的字（类型、未读、名称、代码、次数、主值、附值、时间），跟看到的次序一致
+   * （WCAG 2.5.3 label in name，axe label-content-name-mismatch）；合并的起止与钟点在 title 里，读作说明。留一个版本后删。
+   */
+  row?: (time: string, name: string, type: string, value: string) => string;
   unavailable: string;
+  /** 相对时间（display.timeFormat = 'relative'，#468）：刚刚、N 分钟前、N 小时前。缺省时照旧写钟点。 */
+  ago?: {
+    now: string;
+    minutes: (count: number) => string;
+    hours: (count: number) => string;
+  };
+  /** 合并行（display.merge，#468）的悬停提示，例「09:31:05 起，最近一次 10:02:11，共 3 次」；钟点已写成 HH:MM:SS。 */
+  merged?: (first: string, last: string, count: number) => string;
+  /** 合并次数的读屏字，例「共 3 次」；行上写 ×3。缺省读「×3」。 */
+  times?: (count: number) => string;
+  /** 未读点（#468）的读屏名，例「未读」；缺省时点照画，读屏不读它。 */
+  unread?: string;
+  /** 附值（价格）的写法，例告警写「成交 12.30」；price 已按千分位、两到八位小数写好。缺省原样写。 */
+  extra?: (price: string, item: MoveItem) => string;
 };
 export type RangeScrubberLabels = {
   region: string;
@@ -353,6 +497,10 @@ export type RangeScrubberLabels = {
   metrics: Record<string, string>;
   /** 「现在」之后那段斜纹的悬停提示。 */
   future: string;
+  /** 给了背景柱却没有一个能画的值（空数组、整段取不到）时轨道里的字；不给写「暂无数据」。 */
+  empty?: string;
+  /** 「现在」早于 09:30（竞价、盘前）时读数行的字；不给写「未开盘」。 */
+  beforeOpen?: string;
 };
 export type AuctionBarLabels = {
   /** 09:25 之前格里写的字。 */
@@ -372,6 +520,8 @@ export type ThresholdGapLabels = {
   gap: (percent: string) => string;
   /** 越过阈值多少，例「超出 1.20%」。 */
   over: (percent: string) => string;
+  /** 正好落在阈值上（超出不到 0.01 个百分点）时的说法，例「已达阈值」；不给就照 over 写「超出 0.00%」。 */
+  reached?: string;
   /** 读屏里阈值与预警线的说法，例「阈值 20.00%」。 */
   threshold: (percent: string) => string;
   warn: (percent: string) => string;
@@ -533,7 +683,10 @@ export declare function normalizeLimitStatus(input: LimitStatusValue | null | un
 export declare function limitStatusText(input: LimitStatusValue | null | undefined, labels: LimitStatusLabels): string;
 /** 各板块的涨跌幅限制（%）：主板 10，ST 5，创业板与科创板 20，北交所 30。 */
 export declare const BOARD_LIMIT_PERCENT: Readonly<Record<BoardKind, number>>;
-/** 从代码（与名称）判断板块：ST（名称以 ST 或 *ST 开头）优先；300 / 301 / 302 创业板，688 / 689 科创板，4 / 8 开头与 920 北交所，其余当主板。认不出（不是六位数字）返回 null。 */
+/**
+ * 从代码（与名称）判断板块：ST（名称以 ST、*ST 或全角 ＊ST 开头）优先；300 / 301 / 302 创业板，688 / 689 科创板，4 / 8 开头与 920 北交所，其余当主板。
+ * 认不出返回 null：代码里要有一段正好六位、前后不连着别的数字（八位的期权代码 10004568 不从中间截六位当主板，#501）。
+ */
 export declare function boardKindOf(code: string | null | undefined, name?: string | null): BoardKind | null;
 /** 竞价开始 / 结束 / 起不可撤单（自 0 点起的分钟数）。 */
 export declare const AUCTION_FROM: number;
@@ -564,7 +717,7 @@ export declare function auctionSteps(points: readonly AuctionPoint[] | null | un
 export declare function priceDomain(steps: readonly AuctionStepPoint[], prevClose?: number | null): [number, number] | null;
 /**
  * 台阶折线：先横后竖（M x0 y0 H x1 V y1 …），价格在时刻之间不变，到下一个时刻才跳；最后一段停在最后一个点（不往右延伸，没到的时刻不画）。
- * 一个点也画一小段横线，免得整条线消失。
+ * 一个点也画一小段横线（在右边缘就往左画），免得整条线消失。
  */
 export declare function stepPath(steps: readonly AuctionStepPoint[], domain: readonly [number, number], width: number, height: number): string;
 export type VolumeBar = {
@@ -582,7 +735,7 @@ export type AuctionSummary = {
   volume: number | null;
   tone: 'up' | 'down' | 'flat';
 };
-/** 读数：最新撮合价、相对昨收的涨跌幅、匹配量与方向（没有昨收就是 flat，不猜）。 */
+/** 读数：最新撮合价、相对昨收的涨跌幅、匹配量与方向（没有昨收就是 flat，不猜；舍入到两位是 0 也是 flat）。 */
 export declare function auctionSummary(steps: readonly AuctionStepPoint[], prevClose?: number | null): AuctionSummary;
 /**
  * 迷你台阶的采样（#434）：一格表格只有几十个像素，逐笔（约 3 秒一个点）的竞价有两百个点，画不下也没必要。
@@ -604,7 +757,7 @@ export type CnAmountUnits = {
 };
 /**
  * 金额写成万 / 亿 / 万亿：≥1 万亿写「x.xx万亿」（两位小数，跟亿档一致，#260），≥1 亿写「x.xx亿」（两位小数），≥1 万写「x万」（不到 100 万保留一位小数，去掉多余的 0；100 万以上取整），否则原样（千分位）。
- * 取不到（null、NaN）写「—」，不写 0。负数带 -，`signed` 给正数带 +。进位后到了下一档的写下一档（9999.6 万 → 1.00 亿；9999.999 亿 → 1.00 万亿）。
+ * 取不到（null、NaN）写「—」，不写 0。负数带 -，`signed` 给正数带 +；舍入成 0 的写「0」不带号（不写 -0.00，定了 digits 的写那么多位）。进位后到了下一档的写下一档（9999.6 万 → 1.00 亿；9999.999 亿 → 1.00 万亿）。
  * 万亿档的界线是 1e12：9.99e11 仍写「9,990.00亿」。
  */
 export declare function formatCnAmount(value: number | null | undefined, { abbreviate, digits, signed }?: CnAmountSize, units?: CnAmountUnits): string;

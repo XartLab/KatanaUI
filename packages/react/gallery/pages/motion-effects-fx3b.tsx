@@ -18,6 +18,7 @@ import {
 } from '../../src/index.ts'
 import { LiveToggle } from '../LiveToggle.tsx'
 import { useLiveEnabled } from '../live-sim.ts'
+import { HandleListDemo } from './arc-tools.tsx'
 import { Cell, Row } from './parts.tsx'
 import { DOT_REVEAL_PICTURE } from './motion-effects-fx2b.tsx'
 
@@ -147,6 +148,11 @@ export function DragRippleDemo() {
         </Cell>
       </div>
       <div style={GRID}>
+        <Cell name="抓手（labels.handle）：行里的按钮照常点，触屏也能拖">
+          <div style={FRAME}>
+            <HandleListDemo />
+          </div>
+        </Cell>
         <Cell name="定格：拿起第 2 项、落点 4（still）">
           <div style={FRAME}>
             <DragRipple getKey={(s) => s} label="定格" renderItem={card} still={{ from: 1, to: 4 }} value={LETTERS} />

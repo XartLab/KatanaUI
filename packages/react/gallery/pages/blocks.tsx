@@ -63,6 +63,7 @@ import { NewsFeedServerDemo, NewsFeedSidebarDemo, NewsFeedTenThousandDemo } from
 import { NewsFeedChipsWorstCase } from './news-feed-worst.tsx'
 import { WatchlistOrderDemo } from './watchlist-order.tsx'
 import { DataGridSelectionDemo, DataGridSelectionWorstCase } from './data-grid-selection.tsx'
+import { DataGridVoidedDemo } from './data-grid-voided.tsx'
 
 // 积木层（@katana-ui/react/blocks，#1869）的演示。表里的数据都是写死的示例数据，不是行情。
 
@@ -717,6 +718,7 @@ export function DataGridDemo() {
       <DensityDemo />
       <DataGridSelectionDemo />
       <DataGridSelectionWorstCase />
+      <DataGridVoidedDemo />
     </>
   )
 }

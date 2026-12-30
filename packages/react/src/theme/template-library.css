@@ -20,20 +20,6 @@
   border-right: 1px solid var(--k-separable-secondary-borderColor);
   min-width: 0;
 }
-.k-tpl-search {
-  position: relative;
-}
-.k-tpl-search-icon {
-  position: absolute;
-  top: 50%;
-  left: 8px;
-  translate: 0 -50%;
-  color: var(--k-content-secondary-foreground);
-  pointer-events: none;
-}
-.k-tpl-search .k-tpl-search-input {
-  padding-left: 28px;
-}
 .k-tpl-tree {
   display: flex;
   flex-direction: column;

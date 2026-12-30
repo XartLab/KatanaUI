@@ -7,6 +7,7 @@ import { FRESHNESS_STATES, FreshnessBadge } from '../src/katana/freshness-badge.
 import { Kbd } from '../src/katana/kbd.tsx'
 import { Led } from '../src/katana/led.tsx'
 import { Tag } from '../src/katana/tag.tsx'
+import { TierMark } from '../src/katana/tier-mark.tsx'
 import { mount } from './render.tsx'
 
 for (const theme of ['graphite', 'console'] as const) {
@@ -22,13 +23,16 @@ for (const theme of ['graphite', 'console'] as const) {
     test('tag', async () => {
       await mount(
         <>
-          {(['neutral', 'ok', 'warn', 'danger'] as const).map((tone) => (
+          {(['neutral', 'ok', 'warn', 'danger', 'info', 'up', 'down'] as const).map((tone) => (
             <Tag key={tone} tone={tone}>
               {tone}
             </Tag>
           ))}
           <Tag tone="warn" outlined size="sm">
             est
+          </Tag>
+          <Tag tone="info" maxWidth="7em">
+            Price alert triggered
           </Tag>
         </>,
         theme,
@@ -70,6 +74,21 @@ for (const theme of ['graphite', 'console'] as const) {
         theme,
       )
       await expect(page.getByTestId('frame')).toMatchScreenshot(`${theme}-freshness-badge`)
+    })
+    // #537 分档信号条：0–4 档、不分档（虚线）、自定颜色（按档的单色相明度）、12 格的极多档位。
+    test('tier-mark', async () => {
+      await mount(
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12, color: 'var(--k-content-secondary-foreground)' }}>
+          {[4, 3, 2, 1, 0].map((level) => (
+            <TierMark key={level} level={level} />
+          ))}
+          <TierMark level={null} />
+          <TierMark level={3} color="var(--k-status-info-foreground)" />
+          <TierMark level={7} steps={12} color="var(--k-chart-accent-foreground)" />
+        </div>,
+        theme,
+      )
+      await expect(page.getByTestId('frame')).toMatchScreenshot(`${theme}-tier-mark`)
     })
     test('button', async () => {
       await mount(

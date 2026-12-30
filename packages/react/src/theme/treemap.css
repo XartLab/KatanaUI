@@ -99,24 +99,24 @@
   text-align: center;
 }
 .k-treemap .is-step-3 {
-  --treemap-cell: color-mix(in srgb, var(--pnl-down) 100%, var(--k-surface-sunken-background));
+  --treemap-cell: color-mix(in srgb, var(--pnl-down-area) 100%, var(--k-surface-sunken-background));
 }
 .k-treemap .is-step-2 {
-  --treemap-cell: color-mix(in srgb, var(--pnl-down) 70%, var(--k-surface-sunken-background));
+  --treemap-cell: color-mix(in srgb, var(--pnl-down-area) 66%, var(--k-surface-sunken-background));
 }
 .k-treemap .is-step-1 {
-  --treemap-cell: color-mix(in srgb, var(--pnl-down) 42%, var(--k-surface-sunken-background));
+  --treemap-cell: color-mix(in srgb, var(--pnl-down-area) 42%, var(--k-surface-sunken-background));
 }
 .k-treemap .is-step0,
 .k-treemap .is-stepna {
   --treemap-cell: color-mix(in srgb, var(--k-content-secondary-foreground) 30%, var(--k-surface-sunken-background));
 }
 .k-treemap .is-step1 {
-  --treemap-cell: color-mix(in srgb, var(--pnl-up) 42%, var(--k-surface-sunken-background));
+  --treemap-cell: color-mix(in srgb, var(--pnl-up-area) 42%, var(--k-surface-sunken-background));
 }
 .k-treemap .is-step2 {
-  --treemap-cell: color-mix(in srgb, var(--pnl-up) 70%, var(--k-surface-sunken-background));
+  --treemap-cell: color-mix(in srgb, var(--pnl-up-area) 60%, var(--k-surface-sunken-background));
 }
 .k-treemap .is-step3 {
-  --treemap-cell: color-mix(in srgb, var(--pnl-up) 100%, var(--k-surface-sunken-background));
+  --treemap-cell: color-mix(in srgb, var(--pnl-up-area) 100%, var(--k-surface-sunken-background));
 }

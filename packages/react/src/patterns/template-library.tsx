@@ -9,13 +9,13 @@
  * Enter、Esc、⌘↵ 一律先判输入法组字（isComposing 或 keyCode 229），组字时的回车是选字，不是保存。
  * 保存是调用方的事（onSave 返回 Promise 时，reject 会退回旧值并提示）；内置分组 readOnly，不能改，只能复制或使用。文字全由 labels 给；件里不读时钟。
  */
-import { Check, ChevronRight, CircleAlert, Copy, CopyPlus, Search } from 'lucide-react'
+import { Check, ChevronRight, CircleAlert, Copy, CopyPlus } from 'lucide-react'
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
 import { Tree, TreeGroup, TreeItem, TreeItemIndicator, TreeItemLabel } from '@ui-sdk/react/tree'
 import { cn } from '../lib/cn.ts'
 import { keyboardInstant } from '../lib/continuity.ts'
 import { Button } from '../primitives/button.tsx'
-import { Input } from '../primitives/input.tsx'
+import { SearchField } from '../primitives/search-field.tsx'
 import { InlineEdit, type InlineEditLabels } from './inline-edit.tsx'
 import {
   ancestorIds,
@@ -416,32 +416,11 @@ export function TemplateLibrary({
     setSearchOpen(null)
     setQuery(next)
   }
-  const onSearchKey = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (isImeKey(event)) return
-    if (event.key === 'Escape' && query) {
-      event.preventDefault()
-      event.stopPropagation()
-      changeQuery('')
-    }
-  }
 
   return (
     <div className={cn('k-tpl', className)} data-slot="template-library" role="group" aria-label={labels.library}>
       <div className="k-tpl-side">
-        <div className="k-tpl-search">
-          <Search size={14} aria-hidden className="k-tpl-search-icon" />
-          <Input
-            type="search"
-            aria-label={labels.search}
-            placeholder={labels.search}
-            autoComplete="off"
-            spellCheck={false}
-            value={query}
-            onChange={(event) => changeQuery(event.currentTarget.value)}
-            onKeyDown={onSearchKey}
-            className="k-tpl-search-input"
-          />
-        </div>
+        <SearchField label={labels.search} value={query} onValueChange={changeQuery} />
         <span className="sr-only" role="status">
           {searching ? labels.results(count) : ''}
         </span>

@@ -4,6 +4,7 @@ import type { SeatTagKind } from './seat-model.ts'
 // `cnLabelsZh` 是随包的简体中文默认；调用方可以整份换（别的语言、别的措辞），也可以只换其中一段（每个件只读自己那一段）。
 import type { CnPhase } from './session.ts'
 import type { ThresholdGapState } from './threshold-gap-model.ts'
+import type { MoveItem } from './move-feed-model.ts'
 
 export type StreakLabels = {
   /** 首板。 */
@@ -124,6 +125,10 @@ export type TimelineLabels = {
   station: (time: string, count: number) => string
   /** 没有封板时刻的票数提示，例「3 只没有封板时刻」。 */
   noTime: (count: number) => string
+  /** 一站的票超过 8 张时，展开余下的按钮字，例「+32 只」；不给写「+32」（#501）。 */
+  moreCards?: (count: number) => string
+  /** 展开后收起的按钮字，例「收起」；不给写「−」。 */
+  lessCards?: string
   empty: string
   unavailable: string
 }
@@ -190,6 +195,8 @@ export type TradingDatePickerLabels = {
   placeholder: string
   /** 非交易日日期格的读屏补充，例「休市」。 */
   closed: string
+  /** min 到 max 之间一个交易日都没有（含 min 晚于 max）时日期按钮上的字；不给写「无可选交易日」。 */
+  empty?: string
 }
 
 export type FlowRaceLabels = {
@@ -230,9 +237,22 @@ export type MoveFeedLabels = {
   /** 顶上的汇总，例「共 120 条」。 */
   summary: (count: number) => string
   empty: string
-  /** 一行的读屏名，例「09:31:05 机器人 火箭发射 +3.2%」。 */
-  row: (time: string, name: string, type: string, value: string) => string
+  /**
+   * @deprecated #468 起不再用：行的读屏名取行上看得见的字（类型、未读、名称、代码、次数、主值、附值、时间），跟看到的次序一致
+   * （WCAG 2.5.3 label in name，axe label-content-name-mismatch）；合并的起止与钟点在 title 里，读作说明。留一个版本后删。
+   */
+  row?: (time: string, name: string, type: string, value: string) => string
   unavailable: string
+  /** 相对时间（display.timeFormat = 'relative'，#468）：刚刚、N 分钟前、N 小时前。缺省时照旧写钟点。 */
+  ago?: { now: string; minutes: (count: number) => string; hours: (count: number) => string }
+  /** 合并行（display.merge，#468）的悬停提示，例「09:31:05 起，最近一次 10:02:11，共 3 次」；钟点已写成 HH:MM:SS。 */
+  merged?: (first: string, last: string, count: number) => string
+  /** 合并次数的读屏字，例「共 3 次」；行上写 ×3。缺省读「×3」。 */
+  times?: (count: number) => string
+  /** 未读点（#468）的读屏名，例「未读」；缺省时点照画，读屏不读它。 */
+  unread?: string
+  /** 附值（价格）的写法，例告警写「成交 12.30」；price 已按千分位、两到八位小数写好。缺省原样写。 */
+  extra?: (price: string, item: MoveItem) => string
 }
 
 export type RangeScrubberLabels = {
@@ -250,6 +270,10 @@ export type RangeScrubberLabels = {
   metrics: Record<string, string>
   /** 「现在」之后那段斜纹的悬停提示。 */
   future: string
+  /** 给了背景柱却没有一个能画的值（空数组、整段取不到）时轨道里的字；不给写「暂无数据」。 */
+  empty?: string
+  /** 「现在」早于 09:30（竞价、盘前）时读数行的字；不给写「未开盘」。 */
+  beforeOpen?: string
 }
 
 export type AuctionBarLabels = {
@@ -271,6 +295,8 @@ export type ThresholdGapLabels = {
   gap: (percent: string) => string
   /** 越过阈值多少，例「超出 1.20%」。 */
   over: (percent: string) => string
+  /** 正好落在阈值上（超出不到 0.01 个百分点）时的说法，例「已达阈值」；不给就照 over 写「超出 0.00%」。 */
+  reached?: string
   /** 读屏里阈值与预警线的说法，例「阈值 20.00%」。 */
   threshold: (percent: string) => string
   warn: (percent: string) => string
@@ -490,6 +516,8 @@ export const cnLabelsZh: CnLabels & Required<Pick<CnLabels, 'formulaPanel' | 'li
     towardsLater: '越来越晚',
     station: (time, count) => `${time}，${count} 只涨停`,
     noTime: (count) => `${count} 只没有封板时刻，未上轴`,
+    moreCards: (count) => `+${count} 只`,
+    lessCards: '收起',
     empty: '暂无涨停',
     unavailable: '暂无数据',
   },
@@ -536,6 +564,7 @@ export const cnLabelsZh: CnLabels & Required<Pick<CnLabels, 'formulaPanel' | 'li
     nextDay: '下一个交易日',
     placeholder: '选择交易日',
     closed: '休市',
+    empty: '无可选交易日',
   },
   flowRace: {
     region: '板块资金流向',
@@ -574,12 +603,19 @@ export const cnLabelsZh: CnLabels & Required<Pick<CnLabels, 'formulaPanel' | 'li
       openDown: '打开跌停板',
       rise5m: '5 分钟涨幅',
       fall5m: '5 分钟跌幅',
+      resealed: '回封',
+      sectorSurge: '板块异动',
+      priceAlert: '价格告警',
     },
     typeChip: (name, count) => `${name} ${count}`,
     summary: (count) => `共 ${count} 条`,
     empty: '暂无异动',
     row: (time, name, type, value) => `${time} ${name} ${type} ${value}`,
     unavailable: '暂无数据',
+    ago: { now: '刚刚', minutes: (count) => `${count} 分钟前`, hours: (count) => `${count} 小时前` },
+    merged: (first, last, count) => `${first} 起，最近一次 ${last}，共 ${count} 次`,
+    times: (count) => `共 ${count} 次`,
+    unread: '未读',
   },
   rangeScrubber: {
     region: '区间时间轴',
@@ -591,6 +627,8 @@ export const cnLabelsZh: CnLabels & Required<Pick<CnLabels, 'formulaPanel' | 'li
     metricGroup: '统计口径',
     metrics: { change: '涨幅', net: '净额', strength: '强度' },
     future: '还没到的时段',
+    empty: '暂无数据',
+    beforeOpen: '未开盘',
   },
   auctionBar: {
     pending: '未出结果',
@@ -601,6 +639,7 @@ export const cnLabelsZh: CnLabels & Required<Pick<CnLabels, 'formulaPanel' | 'li
     state: { watch: '监控中', near: '临近', triggered: '已触发', ended: '监管期结束' },
     gap: (percent) => `差 ${percent}`,
     over: (percent) => `超出 ${percent}`,
+    reached: '已达阈值',
     threshold: (percent) => `阈值 ${percent}`,
     warn: (percent) => `预警线 ${percent}`,
     unavailable: '暂无数据',

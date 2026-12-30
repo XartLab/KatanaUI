@@ -111,6 +111,9 @@ export function measureText(text: string, font: string, letterSpacing = 0): numb
   }
 }
 
+/** 等宽数字（tnum）写的数有多宽：数字、小数点、逗号、正负号都按 0 量，canvas 自己不认 tnum，直接量会偏窄。 */
+export const measureNumeric = (text: string, font: string) => measureText(text.replaceAll(/[\d.,:/+-]/g, '0'), font)
+
 /** 放不放得下：留 2px 余量（系统字体量出来的是估计值）。 */
 export const fitsWidth = (text: string, font: string, maxWidth: number) => measureText(text, font) <= maxWidth - 2
 

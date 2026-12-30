@@ -25,6 +25,15 @@
   box-shadow: var(--k-overlay-shadow);
 }
 
+/* 浮层的实色材质（#469，PopoverContent / HoverCardContent 的 material="solid"）：数据卡压在一表格数字上时，Graphite 的玻璃（72% 不透明 + 模糊）
+   会让下面的数透上来、跟卡里的字混在一起。这里只在元素自己身上换掉玻璃的两个变量：底色换成浮层面的实色（--k-surface-overlay-background），
+   去掉模糊；边、顶部内高光、阴影照玻璃不动。不改选择器的优先级（:where，0），应用不用再写选择器去盖主题；Console 本来就是实色，不受影响。
+   跟系统的「减少透明度」（data-transparency='reduced'）是同一个结果，只是按件选。 */
+:where([data-slot='popover-content'][data-material='solid'], [data-slot='hover-card-content'][data-material='solid']) {
+  --glass-bg: var(--k-surface-overlay-background);
+  --glass-blur: none;
+}
+
 /* 连续曲率（kubai Vibe Design Tips 004，2026-11-27，#251）：只给 ≥ 8px 的面（浮层、悬停卡、对话框、抽屉、8px 的块），渐进增强。
    border-radius 照旧写在上面，Chrome / Edge 139+ 把圆弧换成 superellipse(1.25)；Safari、Firefox 不认 corner-shape，整块跳过，仍是圆弧。
    2 到 6px 的控件不加（看不出差别，还多算一层）；胶囊与圆（--radius-pill、50%）保持 round，不会被它改成方的。

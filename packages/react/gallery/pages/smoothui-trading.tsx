@@ -476,6 +476,20 @@ export function CountBadgeDemo() {
           </Button>
         </CountBadge>
       </Row>
+      <Row name="行内（跟在文字后）">
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+          待办事项
+          <CountBadge variant="inline" count={count} />
+        </span>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+          已静音提醒
+          <CountBadge variant="inline" count={count} status="neutral" />
+        </span>
+      </Row>
+      <p className="gal-note">
+        行内角标不给 label：纯装饰（aria-hidden、不播报），数字由调用方写进按钮的读屏名；status=&quot;neutral&quot;
+        是中性灰调，其余用强调色。
+      </p>
       <Row name="点与状态">
         <CountBadge variant="dot" ping label="有新信号">
           <Button aria-label="信号">

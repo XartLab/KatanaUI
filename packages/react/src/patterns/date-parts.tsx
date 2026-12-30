@@ -225,7 +225,7 @@ export function renderSegments(segments: readonly Segment[], Part: typeof DateIn
           render={(props) => (
             <input
               {...(props as ComponentProps<'input'>)}
-              placeholder={placeholderOf(segment)}
+              placeholder={placeholderOf(segment) ?? (props as ComponentProps<'input'>).placeholder}
               aria-label={groupLabel ? `${segment.label}, ${groupLabel}` : props['aria-label']}
             />
           )}

@@ -20,9 +20,12 @@ const TARGET_ROOT = '~/src/katana/ui'
  * 有页的件，说明读页数据（gallery/registry.ts 的 PAGES.summary），这里不写第二份。
  */
 const INTERNAL = {
+  'heat-terrain-model': 'HeatTerrain 的几何：镜头、装框、遮挡次序与命中，纯函数。',
   'aria-number':
     'aria-valuenow / min / max 写十进制（#506）：浮点残差写 0、大数展开、最多 10 位小数与 15 位有效数字，NaN 与 ±Infinity 不写属性；滑条、数字框、刷选条、量表等件共用，源码扫描测试守着只经它输出。',
   room: '占位模型（kubai 028，#319）：一个位置要放得下它会切到的每种状态，宽高取各状态的最大值（reserve）；页签选中加粗不变宽、滚动区留滚动条位置都按它算，配 fast-check 性质测试。',
+  'use-overflow-edges':
+    '横向滚动条哪一侧还有被截的内容（#468，搬自 KATANAview #2849）：滚动、容器或内容变宽窄时重算，给被截的那一侧加渐隐；判定是纯函数 overflowEdges，一像素余量。',
   'stable-weight':
     '选中变粗不变宽（kubai 028）：文字外包一层，伪元素复写一份不可见的粗体字撑宽，页签切换时不推开旁边的项；读屏与 textContent 不变。',
   'dots-wiring':
@@ -45,7 +48,15 @@ const INTERNAL = {
     '像素生长的顺序：8 邻接广度优先的步数、同一步按角度、不连通块的接续，以及按步数升的五声音阶，PixelGrow 用。',
   'book-hinge': '书页铰链的姿态：翻开角、书脊折痕、投影与背面暗化，以及翻过 90° 后的居中平移量，BookCard 用。',
   'bubble-shape': '消息气泡的圆角、尾巴几何与弹出原点（尾尖），MessageBubble 用。',
+  'marginal-plot-model':
+    'MarginalPlot 的纯逻辑：二维格按 bin 聚合（和、有效数、最大三份，三种投影降采样前后不变）、两条边缘投影、排版、十字准线几何与键盘走格，配 fast-check 性质测试。',
+  'marginal-plot-draw':
+    'MarginalPlot 的绘制：格子画成一格一像素的图再放大到画布，等高线经 contour-math 每条等级一条 path，投影条合成一条 path。',
   'card-exit-model': '卡片离场的四种方式与收高：离场后列表总高度守恒，CardExit 用。',
+  'svg-text-measure':
+    '量 SVG 文字的实际宽高（getBBox，字体加载完重量），量不到时按字形估算；Dimension、Leaders、ScaleBar 用。',
+  'leader-model':
+    '引线标签的排布 layoutLeaders：左右两列、列内竖排不相交、全在 bounds 里、与输入次序无关，Leaders 用。',
   'css-duration': '把元素上的时长令牌（--dur-*、--stagger）读成秒，JS 驱动的动效跟着主题与减少动态效果走。',
   'depth-ring-model': '环形卡片的等角分布、吸附到最近一张与随距离单调的模糊和变暗，DepthRing 用。',
   'dot-reveal-model': '点阵等待的环形相位与显影阈值（随时间单调下降、最后全亮），DotReveal 用。',
@@ -57,6 +68,8 @@ const INTERNAL = {
   'tactile-light': '拟物按压的光向、投影与按下位移（位移等于阴影高度差），TactilePress 用。',
   'target-lock-model': '四角括号收拢到目标框与扫描光柱的帧数，TargetLock 用。',
   'contour-math': '带种子的梯度噪声高度场与行进方块等高线（移植自 design-pipeline 的 contours.cjs），ContourField 用。',
+  'slice-model': '切片叠层的数学：层的屏幕位移、拆层、填缝份数、层明暗、局部格到屏幕，SliceStack 用。',
+  'wind-model': '风场草地的数学：底风加一对反向旋转的 Rankine 涡、草丝布局与弯折、风场网格、水面同心波，WindField 用。',
   'ground-camera': '针孔相机投影、可见地面范围与方格线位置（移植自 design-pipeline 的 camera.cjs），ChartGround 用。',
   'segment-glyphs':
     '七段与十四段的段表、段几何与变值差异段（七段移植自 design-pipeline 的 segments.cjs），SegmentCounter 用。',
@@ -69,6 +82,11 @@ const INTERNAL = {
     '连续性的共用小件：键盘触发的展开、切换不播过渡（keyboardInstant 在宿主上挂 data-instant，指针按下摘掉），Accordion、Collapsible、Tabs 共用。',
   'trigger-morph':
     'DropdownMenuContent 的 morph：量触发按钮相对菜单的位移、缩放与圆角补偿写成变量，菜单从按钮本身长出来、收起缩回按钮（useTriggerMorph、morphVars）。',
+  'xy-plot':
+    '几条线或几组柱共用的绘图区（网格、轴、线、柱、阈值、十字线、提示窗、状态盖层），KpiChart、LineChart、BarChart 用。',
+  'xy-chart': 'LineChart 与 BarChart 共用的外壳：图例、均值线、表格视图、三种状态、变矮三档。',
+  'xy-model': 'LineChart 与 BarChart 的纯逻辑：柱的几何、从 0 起的区间、横轴字放得下几个、均值。',
+  'donut-model': 'DonutChart 的纯逻辑：小份折叠、环上的分段、圆环一段的路径、按角度找份、占比写法。',
   'label-fit': 'SVG 里名字放不下时的中间截断：量字宽，保留末尾几个字，前面截成省略号（山脊图、斜率图、分层图共用）。',
   'doc-reader-model':
     'DocReader 的纯逻辑：从块里抽目录、按关键词找命中块、把一段字切成命中与非命中的片段（不分大小写）。',
@@ -90,6 +108,9 @@ const INTERNAL = {
     'TagInput 的纯逻辑：草稿与粘贴的拆分（逗号、分号、换行、制表符）、判重（不分大小写）、校验与上限，以及键盘在标签之间怎么走。',
   'tag-combobox-model':
     'TagCombobox 的纯逻辑：过滤与命中位置（大小写、重音不分，几个词都要命中）、高亮项怎么走、键盘在标签、输入框与列表之间怎么走。',
+  'time-picker-model': 'TimePicker 的纯逻辑：按范围与步长列出时刻（可跨零点）、是否在范围内、打开列表时停在哪一格。',
+  'color-picker-model': 'ColorPicker 的纯逻辑：颜色写法转换、存色的增删挪、叠在底色上的对比度与分级。',
+  'mention-input-model': 'MentionInput 的纯逻辑：把几类来源按触发字符并成候选列表的 triggers。',
   'delayed-flag':
     '「晚出、出了就留够」的旗子：等了 delay 才出、出了至少留 min（Button 的 pending 与 Loading 的骨架共用），以及图标停在整圈上的 useSpinWholeTurns。',
   'scaled-decimal':
@@ -113,6 +134,8 @@ const INTERNAL = {
     '换主题不闪：根节点或子树的 data-theme / data-updown / data-density 一变，这一帧里过渡时长为 0（#460）。',
   'truncation-title':
     '真被截断时悬停出全文：installTruncationTitles() 装一个委托监听，只给真放不下的省略号文字补 title（#250）。',
+  'use-title-when-truncated':
+    '单个省略号元素的「真被截断时补 title」：useTitleWhenTruncated() 每次渲染后与尺寸变化时量一次（#485，OpStatus、BatchProgress 用）。',
   'flash-price': '最新价只闪变了的尾数（照 TradingView 自选栏）：Watchlist 与 QuoteTable 的价格格共用。',
   'cell-type':
     '表格的格内排版（#92）：代码芯片 CodeChip、全称 CodeName、单位小字 UnitValue、按 locale 缩写的 CompactValue；DataGrid、QuoteTable、Watchlist、LimitLadder、EventCalendar 共用，样式在 theme/cell-type.css。',
@@ -133,6 +156,10 @@ const INTERNAL = {
     'A 股件包的时段轴（纯函数）：09:15–09:25 竞价、09:30–11:30、13:00–15:00，午休不占宽度；时刻解析、时段归类。',
   'cn-format':
     'A 股件包的金额写法 formatCnAmount（万 / 亿），从 quant-format 再导出（#158：compact 在中文下也用它，源码挪到下层）。',
+  'cn-intraday-chart-model':
+    '个股分时（IntradayChart，#536）的纯几何：A 股时段轴上落点、以昨收为轴心对称的纵轴、按基准分两边的面积、M4 降采样、量柱、刻度挑选与读数框换边。',
+  'cn-candle-chart-model':
+    '日 K（CandleChart，#536）的纯几何：放得下的最后一段蜡烛按整像素排、一字板按前收定涨跌、均线按全部历史算、区间最高最低标注与悬停落格。',
   'cn-labels': 'A 股件包的文案结构与随包的简体中文默认（cnLabelsZh），可整份换。',
   'cn-value': 'A 股件包的「取不到写 —」读数写法：数或 { value, reason }。',
   'cn-badge-model':
