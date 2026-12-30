@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: MIT
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { cn } from '../lib/cn.ts'
 import { ListBox, type ListBoxGroup } from '../patterns/list-box.tsx'
 import { Input } from '../primitives/input.tsx'
 import { ChartState } from '../lib/chart/chart-kit/chart-state.tsx'
+import { chartStatus, type ChartErrorInfo } from '../lib/chart/chart-kit/chart-status.ts'
+import { ChartState } from '../lib/chart/chart-kit/chart-state.tsx'
+import { useChartTier } from '../lib/chart/chart-kit/use-chart-tier.ts'
 import { chartStatus, type ChartErrorInfo } from '../lib/chart/chart-kit/chart-status.ts'
 import { Sparkline } from '../quotes/sparkline.tsx'
 import { cnLabelsZh, type FormulaPanelLabels } from './labels.ts'
@@ -55,6 +58,16 @@ export type FormulaPanelProps = {
   /**
    * Loading: the body shows a loading marker after 200ms (chart contract); the root gets aria-busy.
    * 加载中：主体换成 160px 的框，200ms 后出加载标记（图表契约「三种状态」）。
+   */
+  loading?: boolean
+  /** Text next to the loading marker. 加载标记旁的字。 */
+  loadingText?: string
+  /** Error: wins over loading and empty; title, description, raw error and retry. 出错：盖住加载与空。 */
+  error?: ChartErrorInfo
+  /**
+   * Loading: a loading marker covers the body after 200ms (chart contract); the root gets aria-busy.
+   * Keep passing the previous data while refreshing so the frame keeps its height.
+   * 加载中：状态层盖住主体，200ms 后出加载标记（图表契约「三种状态」）；没有数据时主体高 160px，刷新时照传旧数据，外框不跳。
    */
   loading?: boolean
   /** Text next to the loading marker. 加载标记旁的字。 */
@@ -122,6 +135,10 @@ export function FormulaPanel({
   className,
 }: FormulaPanelProps) {
   const [query, setQuery] = useState('')
+  // 状态层按盖住的那块的高度选档：有公式但搜不到时只剩「没有匹配」一行（约 40px），默认 full 档的标题与重试钮
+  // 上下排会被裁掉，minimal 档把两者排成一行（Codex 审 #496）。
+  const cover = useRef<HTMLDivElement>(null)
+  const tier = useChartTier(cover)
   const term = query.trim().toLowerCase()
   const selected = items.find((item) => item.id === value)
   const groups = new Map<string, ListBoxGroup['options'][number][]>()
@@ -168,8 +185,17 @@ export function FormulaPanel({
       </div>
     )
   }
+  // 空、加载与出错盖住搜索框以下（#474）：搜索框一直在原处，刷新时焦点与已输的字不丢（报错就地，不挪控件）。
+  // 列表与详情照挂着、只是看不见，外框高度不变；一个公式都没有时列表区高 160px，空、加载、出错三态一样高。
+  // 有公式但搜不到仍是列表自己的「没有匹配」。
+  const status = chartStatus({ loading, loadingText, error, emptyText: labels.empty }, items.length > 0)
   return (
-    <div className={cn('k-formula', className)} data-slot="formula-panel">
+    <div
+      className={cn('k-formula', className)}
+      data-slot="formula-panel"
+      data-covered={status.covered || undefined}
+      aria-busy={loading || undefined}
+    >
       <div className="k-formula-rail">
         <Input
           size="sm"
@@ -179,16 +205,18 @@ export function FormulaPanel({
           value={query}
           onChange={(event) => setQuery(event.target.value)}
         />
-        <ListBox
-          label={labels.list}
-          maxHeight={320}
-          items={Array.from(groups, ([title, options]) => ({ id: title, title, options }))}
-          value={value === null ? [] : [value]}
-          onValueChange={([id]) => {
-            if (id !== undefined) onValueChange(id)
-          }}
-          emptyLabel={items.length ? labels.noMatch : labels.empty}
-        />
+        <div className="k-formula-body" data-empty={items.length === 0 || undefined}>
+          <ListBox
+            label={labels.list}
+            maxHeight={320}
+            items={Array.from(groups, ([title, options]) => ({ id: title, title, options }))}
+            value={value === null ? [] : [value]}
+            onValueChange={([id]) => {
+              if (id !== undefined) onValueChange(id)
+            }}
+            emptyLabel={items.length ? labels.noMatch : labels.empty}
+          />
+        </div>
       </div>
       {selected && (
         <section className="k-formula-detail" aria-label={selected.name}>
@@ -197,6 +225,9 @@ export function FormulaPanel({
           <FormulaConditions conditions={selected.conditions} labels={labels} />
         </section>
       )}
+      <div className="k-formula-cover" ref={cover}>
+        <ChartState state={status.state} tier={tier} {...status.overlay} />
+      </div>
     </div>
   )
 }

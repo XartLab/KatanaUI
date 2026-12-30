@@ -36053,6 +36053,10 @@ button.k-theme-open:focus-visible {
   overflow: hidden;
 }
 
+.k-seals-rows {
+  display: contents;
+}
+
 .k-seals-row {
   --seal-color: var(--pnl-up);
 }
