@@ -137,8 +137,7 @@ export function DataGrid<Row extends object>({
   headEnd,
   autoRowHeight,
   ruled = density === 'comfortable',
-  selectable = true,
-  selectAllLabel,
+  selectable: selectionMode = true,
   selectionActions,
   interactive = true,
   fit,
@@ -179,6 +178,8 @@ export function DataGrid<Row extends object>({
       (viewToggle ?? headEnd)
     )
   const host = useDataGridHost()
+  const selectable = selectionMode !== false
+  const selectAllLabel = typeof selectionMode === 'object' ? selectionMode.selectAllLabel : undefined
   const texts = resolveLabels(host)
   // 分量（#115）：compact 不出表头、只留排好序之后的前几行；hero 字上一档（样子在 data-grid.css）；密度（行高）仍由 density 管。
   const emphasis = useEmphasis()
@@ -250,7 +251,7 @@ export function DataGrid<Row extends object>({
               id: column.id,
               width: column.width,
               priority: priorityOf(byId.get(column.id)?.priority, declared),
-              fixed: column.fixed,
+              fixed: column.fixed || byId.get(column.id)?.keepVisible,
             }
           }),
         viewportWidth,

@@ -64,7 +64,7 @@ export function DataGridSelectionDemo() {
             rows={rows}
             rowId={(row) => row.id}
             label="委托"
-            selectAllLabel="全选当前委托"
+            selectable={{ selectAllLabel: '全选当前委托' }}
             selectionActions={(selected) => (
               <Button
                 variant="danger"

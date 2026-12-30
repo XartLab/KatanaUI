@@ -56,8 +56,7 @@
 | `headEnd` | `ReactNode` | — | Content at the far right of the header (the "+ add column" button, wired to ColumnPicker); floats over the header end and takes no column. |
 | `autoRowHeight` | `boolean` | — | Row height follows the content (multi-line cells, buttons in rows): the density height is a minimum and the measured height wins; cell text may wrap. |
 | `ruled` | `boolean` | `density === 'comfortable'` | Draw a thin rule between rows; on by default for density comfortable. |
-| `selectable` | `boolean` | `true` | When false, clicking a row neither selects nor opens it and there is no hover tint; only keyboard movement and expanding remain (for tables of mostly buttons). |
-| `selectAllLabel` | `string` | — | Accessible name for the optional select-all checkbox. |
+| `selectable` | `boolean \| { selectAllLabel: string }` | `true` | When false, clicking a row neither selects nor opens it and there is no hover tint; only keyboard movement and expanding remain (for tables of mostly buttons). |
 | `selectionActions` | `(selected: ReadonlySet<string>) => ReactNode` | — | Bulk actions for the selected rows (#355): when given and the user makes a deliberate multi-selection (2+ rows, or Ctrl/⌘-click, Shift-range, Ctrl+A; a plain click or ↑↓ is navigation and does not show it), a selection bar ("N selected", these actions, Clear) cross-fades in over the header, same height, without moving the body. |
 | `interactive` | `boolean` | `true` | Interactive (default true): rows can be clicked, selected and moved with the keyboard, with a context menu. |
 | `stretch` | `boolean` | — | Treat column widths as proportions: when the container is wider than the sum, the extra space is shared by width ratio; by default widths are fixed pixels. |
@@ -170,7 +169,7 @@ export function DataGridUsage() {
       rows={ROWS}
       rowId={(row) => row.id}
       label="Positions"
-      selectAllLabel="Select all positions"
+      selectable={{ selectAllLabel: 'Select all positions' }}
       sort={sort}
       onSortChange={setSort}
       // 选中 1 行以上时表头原地换成「N selected」+ 批量操作 + Clear

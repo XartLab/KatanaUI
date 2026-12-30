@@ -9,7 +9,7 @@
 
 ### Added
 
-- EventTimeline 拖动时预览时间与条数，松开后可放大选区并联动表格和逐条导航。DataGrid 可在表头全选当前数据行，按 Shift 配合上下键、Home、End 扩选或缩选。DistributionBars 在窄格可用键盘逐档读数。
+- EventTimeline 拖动时预览时间与条数，松开后可放大选区并联动表格和逐条导航。DataGrid 用 keepVisible 保留操作列，可在表头全选当前数据行，按 Shift 配合上下键、Home、End 扩选或缩选。DistributionBars 在窄格可用键盘逐档读数。
 - 新增 NotificationCenter，支持分组、未读筛选、展开详情和批量标记。
 - 新增 WorkspaceLibrary，模板支持工具名搜索、分组、收藏和布局缩略图，面板可先预览再加入工作区。
 - 新增 PeriodPicker 与 KatanaPeriodPicker，按财报频率选择起止期，支持 A2UI 数据绑定。

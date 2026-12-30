@@ -91,6 +91,13 @@ const heads = (html: string) => [...html.matchAll(/role="columnheader" data-col=
 const cells = (html: string) => [...new Set([...html.matchAll(/role="gridcell" data-col="([^"]+)"/g)].map((m) => m[1]))]
 
 describe('DataGrid 的列优先级', () => {
+  it('窄格保留最后的操作列，不把它固定在左侧', () => {
+    const columns = specs({}).map((column) => ({ ...column, keepVisible: column.id === 'c7' }))
+    const html = render({ columns, containerWidth: 140 + COLUMNS_TOGGLE_RESERVE })
+    expect(heads(html)).toEqual(['c0', 'c7'])
+    expect(cells(html)).toEqual(['c0', 'c7'])
+    expect(html).not.toContain('is-fixed')
+  })
   it('8 列、容器只够 4 列：出 4 列加「+4 cols」，表上记着收了几列', () => {
     const html = render({ containerWidth: FOUR })
     expect(heads(html)).toEqual(['c0', 'c1', 'c2', 'c3'])

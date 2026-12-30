@@ -457,7 +457,7 @@ export function EventTimelineDemo() {
             scope="300750 · 账户 A、B"
             labels={TIMELINE_LABELS}
             onSelect={(event) => setPicked(event.id)}
-            review={{
+            onBrush={{
               scopeKey: D1,
               onRangeChange: () => setPicked(null),
               reset: '还原时段',

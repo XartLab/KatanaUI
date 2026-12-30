@@ -491,9 +491,9 @@ type DataGridProps<Row extends object> = {
    * When false, clicking a row neither selects nor opens it and there is no hover tint; only keyboard movement and expanding remain (for tables of mostly buttons). Default true.
    * false：点行不选、不打开，没有悬停底色，只留键盘移动与展开（行里主要是按钮的表）。默认 true。
    */
-  selectable?: boolean;
-  /** Accessible name for the optional select-all checkbox. Selects visible data rows, excluding section headings. */
-  selectAllLabel?: string;
+  selectable?: boolean | {
+    selectAllLabel: string;
+  };
   /**
    * Bulk actions for the selected rows (#355): when given and the user makes a deliberate multi-selection (2+ rows, or Ctrl/⌘-click, Shift-range, Ctrl+A; a plain click or ↑↓ is navigation and does not show it), a selection bar ("N selected", these actions, Clear) cross-fades in over the header, same height, without moving the body. Receives the selected row ids (the same ids rowId returns). Needs a header and selectable rows.
    * 选中行的批量操作（#355）：给了它、且用户有意多选时（选 2 行以上，或 Ctrl / ⌘ 点、Shift 连选、Ctrl+A；普通点一行与 ↑↓ 是导航，不出栏），表头原地换成选中栏（「N 已选」+ 这里返回的操作 + 清除），与表头同高、叠放交叉淡入，表体不下移、列宽不变。
@@ -585,7 +585,7 @@ type DataGridProps<Row extends object> = {
   /** Extra class names per part. */
   classNames?: Partial<Record<GridSlot, string>>;
 };
-export declare function DataGrid<Row extends object>({ columns, layout, rows, rowId, label, sort, onSortChange, sortRemovable, onLayoutChange, onResize, onResetColumns, onOpen, restoreRow, isOpened, rowClass, rowProps, renderSubRow, expanded, onExpandedChange, defaultExpanded, menu, rowActions, extrasFirst, menuTail, panelMenu, rowInfo, askText, exportName, onExport, foot, summary, presorted, rowTree, timeZone, sortLocale, collapseColumns, containerWidth, density, locale, hideHeader, headExtra, headEnd, autoRowHeight, ruled, selectable, selectAllLabel, selectionActions, interactive, fit, stretch, maxHeight, live, rowOrder, onRowOrderChange, rowSection, collapsedSections, defaultCollapsedSections, onSectionCollapsedChange, sectionSummary, sectionAggregates, onCursorChange, renderCards, view: viewProp, defaultView, onViewChange, viewLabels, classNames }: DataGridProps<Row>): import("react").JSX.Element;
+export declare function DataGrid<Row extends object>({ columns, layout, rows, rowId, label, sort, onSortChange, sortRemovable, onLayoutChange, onResize, onResetColumns, onOpen, restoreRow, isOpened, rowClass, rowProps, renderSubRow, expanded, onExpandedChange, defaultExpanded, menu, rowActions, extrasFirst, menuTail, panelMenu, rowInfo, askText, exportName, onExport, foot, summary, presorted, rowTree, timeZone, sortLocale, collapseColumns, containerWidth, density, locale, hideHeader, headExtra, headEnd, autoRowHeight, ruled, selectable: selectionMode, selectionActions, interactive, fit, stretch, maxHeight, live, rowOrder, onRowOrderChange, rowSection, collapsedSections, defaultCollapsedSections, onSectionCollapsedChange, sectionSummary, sectionAggregates, onCursorChange, renderCards, view: viewProp, defaultView, onViewChange, viewLabels, classNames }: DataGridProps<Row>): import("react").JSX.Element;
 /**
  * Pure model of GroupedTable: split rows into groups, order the groups by a summary number, put the ungrouped rows in a trailing "other" group,
  * and flatten to the header-plus-rows list DataGrid's sections understand.
@@ -911,12 +911,7 @@ type EventTimelineProps = {
   /** @deprecated Use `onSelect`; kept for one version. */
   onPick?: (event: TimelineEvent) => void;
   /** 拖选一段轴松手后给出起止时刻。 */
-  onBrush?: (range: {
-    from: number;
-    to: number;
-  }) => void;
-  /** Optional linked review. Change scopeKey when the instrument, date or run changes. */
-  review?: {
+  onBrush?: ((range: ReviewRange) => void) | {
     scopeKey: string;
     reset: string;
     previous: string;

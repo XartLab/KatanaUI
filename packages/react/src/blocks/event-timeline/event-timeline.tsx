@@ -67,15 +67,15 @@ export type EventTimelineProps = {
   /** @deprecated Use `onSelect`; kept for one version. */
   onPick?: (event: TimelineEvent) => void
   /** 拖选一段轴松手后给出起止时刻。 */
-  onBrush?: (range: { from: number; to: number }) => void
-  /** Optional linked review. Change scopeKey when the instrument, date or run changes. */
-  review?: {
-    scopeKey: string
-    reset: string
-    previous: string
-    next: string
-    onRangeChange?: (range: ReviewRange | null) => void
-  }
+  onBrush?:
+    | ((range: ReviewRange) => void)
+    | {
+        scopeKey: string
+        reset: string
+        previous: string
+        next: string
+        onRangeChange?: (range: ReviewRange | null) => void
+      }
   className?: string
 }
 
@@ -113,6 +113,7 @@ function sideOf(events: readonly TimelineEvent[]): 'buy' | 'sell' | undefined {
 
 function Lane({
   day,
+  onBrush,
   range,
   events,
   props,
@@ -120,6 +121,7 @@ function Lane({
   fresh,
 }: {
   day: string
+  onBrush?: (range: ReviewRange) => void
   range?: ReviewRange
   events: readonly TimelineEvent[]
   props: EventTimelineProps
@@ -127,15 +129,16 @@ function Lane({
   /** 刚到的事件 id（高亮 1.2 秒）。 */
   fresh: ReadonlySet<string>
 }) {
-  const { timeZone, now, labels, onBrush } = props
-  const session = props.review ? reviewSession(day, timeZone, props.session, range) : props.session
+  const { timeZone, now, labels } = props
+  const review = typeof props.onBrush === 'object'
+  const session = review ? reviewSession(day, timeZone, props.session, range) : props.session
   const onSelect = props.onSelect ?? props.onPick
   const markers = clusterMarkers(
     events.filter((e) => active.has(e.kind)),
     timeZone,
     session,
     undefined,
-    Boolean(props.review),
+    Boolean(review),
   )
   const [hover, setHover] = useState<string | null>(null)
   const [brush, setBrush] = useState<{ a: number; b: number } | null>(null)
@@ -152,7 +155,7 @@ function Lane({
   }, [])
   const nowX =
     now !== undefined && dayKey(now, timeZone) === day && (!range || (now >= range.from && now <= range.to))
-      ? minuteToFraction(props.review ? now / 60000 : minuteOfDay(now, timeZone), session)
+      ? minuteToFraction(review ? now / 60000 : minuteOfDay(now, timeZone), session)
       : null
   const frac = (e: PointerEvent) => {
     const box = trackRef.current!.getBoundingClientRect()
@@ -161,12 +164,12 @@ function Lane({
   const brushRange = (start: number, end: number) => {
     if (Math.abs(start - end) <= 0.01) return
     const at = (x: number) =>
-      props.review
+      review
         ? Math.round(fractionToMinute(x, session) * 60000)
         : dayMinuteToTime(day, fractionToMinute(x, session), timeZone)
     const from = at(Math.min(start, end))
     const to = at(Math.max(start, end))
-    if (to > from) return props.review ? brushSeconds(from, to) : { from, to }
+    if (to > from) return review ? brushSeconds(from, to) : { from, to }
   }
   const preview = brush && brushRange(brush.a, brush.b)
   const finishBrush = (event: PointerEvent) => {
@@ -297,11 +300,21 @@ function Lane({
 }
 
 export function EventTimeline(props: EventTimelineProps) {
-  return <TimelineBody key={JSON.stringify([props.review?.scopeKey, props.timeZone, props.session])} {...props} />
+  return (
+    <TimelineBody
+      key={JSON.stringify([
+        typeof props.onBrush === 'object' ? props.onBrush.scopeKey : null,
+        props.timeZone,
+        props.session,
+      ])}
+      {...props}
+    />
+  )
 }
 
 function TimelineBody(props: EventTimelineProps) {
-  const { timeZone, labels, label, scope, className, review } = props
+  const { timeZone, labels, label, scope, className } = props
+  const review = typeof props.onBrush === 'object' ? props.onBrush : undefined
   const [range, setRange] = useState<ReviewRange>()
   const [current, setCurrent] = useState<string>()
   const events = range ? props.events.filter((e) => e.at >= range.from && e.at <= range.to) : props.events
@@ -313,7 +326,6 @@ function TimelineBody(props: EventTimelineProps) {
     setRange(r)
     setCurrent(undefined)
     review?.onRangeChange?.(r)
-    props.onBrush?.(r)
   }
 
   const [active, setActive] = useState<ReadonlySet<EventKind>>(() => new Set(EVENT_KINDS))
@@ -464,7 +476,8 @@ function TimelineBody(props: EventTimelineProps) {
                 day={day}
                 events={events.filter((e) => dayKey(e.at, timeZone) === day)}
                 range={range}
-                props={review ? { ...props, onSelect: pick, onBrush: brush } : props}
+                onBrush={typeof props.onBrush === 'function' ? props.onBrush : review ? brush : undefined}
+                props={review ? { ...props, onSelect: pick } : props}
                 active={active}
                 fresh={fresh}
               />

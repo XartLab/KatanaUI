@@ -16788,16 +16788,10 @@
         },
         {
           "name": "selectable",
-          "type": "boolean",
+          "type": "boolean | { selectAllLabel: string }",
           "required": false,
           "default": "true",
           "description": "When false, clicking a row neither selects nor opens it and there is no hover tint; only keyboard movement and expanding remain (for tables of mostly buttons)."
-        },
-        {
-          "name": "selectAllLabel",
-          "type": "string",
-          "required": false,
-          "description": "Accessible name for the optional select-all checkbox."
         },
         {
           "name": "selectionActions",
@@ -17362,15 +17356,9 @@
         },
         {
           "name": "selectable",
-          "type": "boolean",
+          "type": "boolean | { selectAllLabel: string }",
           "required": false,
           "description": "When false, clicking a row neither selects nor opens it and there is no hover tint; only keyboard movement and expanding remain (for tables of mostly buttons)."
-        },
-        {
-          "name": "selectAllLabel",
-          "type": "string",
-          "required": false,
-          "description": "Accessible name for the optional select-all checkbox."
         },
         {
           "name": "selectionActions",
@@ -24059,15 +24047,9 @@
         },
         {
           "name": "onBrush",
-          "type": "(range: { from: number; to: number }) => void",
+          "type": "| ((range: ReviewRange) => void) | { scopeKey: string reset: string previous: string next: string onRangeChange?: (range: ReviewRange | null) => void }",
           "required": false,
           "description": "拖选一段轴松手后给出起止时刻。"
-        },
-        {
-          "name": "review",
-          "type": "{ scopeKey: string reset: string previous: string next: string onRangeChange?: (range: ReviewRange | null) => void }",
-          "required": false,
-          "description": "Optional linked review."
         },
         {
           "name": "className",
@@ -24227,15 +24209,9 @@
         },
         {
           "name": "onBrush",
-          "type": "(range: { from: number; to: number }) => void",
+          "type": "| ((range: ReviewRange) => void) | { scopeKey: string reset: string previous: string next: string onRangeChange?: (range: ReviewRange | null) => void }",
           "required": false,
           "description": "拖选一段轴松手后给出起止时刻。"
-        },
-        {
-          "name": "review",
-          "type": "{ scopeKey: string reset: string previous: string next: string onRangeChange?: (range: ReviewRange | null) => void }",
-          "required": false,
-          "description": "Optional linked review."
         },
         {
           "name": "className",
@@ -32316,15 +32292,9 @@
         },
         {
           "name": "selectable",
-          "type": "boolean",
+          "type": "boolean | { selectAllLabel: string }",
           "required": false,
           "description": "When false, clicking a row neither selects nor opens it and there is no hover tint; only keyboard movement and expanding remain (for tables of mostly buttons)."
-        },
-        {
-          "name": "selectAllLabel",
-          "type": "string",
-          "required": false,
-          "description": "Accessible name for the optional select-all checkbox."
         },
         {
           "name": "selectionActions",
@@ -32701,15 +32671,9 @@
         },
         {
           "name": "selectable",
-          "type": "boolean",
+          "type": "boolean | { selectAllLabel: string }",
           "required": false,
           "description": "When false, clicking a row neither selects nor opens it and there is no hover tint; only keyboard movement and expanding remain (for tables of mostly buttons)."
-        },
-        {
-          "name": "selectAllLabel",
-          "type": "string",
-          "required": false,
-          "description": "Accessible name for the optional select-all checkbox."
         },
         {
           "name": "selectionActions",
