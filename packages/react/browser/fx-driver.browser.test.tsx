@@ -154,26 +154,10 @@ describe('按帧画的件：订时钟的 tick', () => {
     ))
 
   test('wind-field：定格不动；走半个周期画面变、走满一个周期回到起点（16 秒 ÷ speed 10）；减少动态效果画 t = 0', () =>
-    periodic(
-      'wind-field',
-      (speed) => (
-        <WindField seed={3} speed={speed}>
-          {fill}
-        </WindField>
-      ),
-      10,
-    ))
+    periodic('wind-field', (speed) => <WindField scene={{ seed: 3, speed: speed }}>{fill}</WindField>, 10))
 
   test('wind-field：speed 0 时时钟走了画面也不动', async () => {
-    const frame = await mount(
-      box(
-        200,
-        120,
-        <WindField seed={3} speed={0}>
-          {fill}
-        </WindField>,
-      ),
-    )
+    const frame = await mount(box(200, 120, <WindField scene={{ seed: 3, speed: 0 }}>{fill}</WindField>))
     await realFrames()
     const canvas = canvasOf(frame, 'wind-field')
     const p0 = pixels(canvas)
@@ -187,7 +171,7 @@ describe('按帧画的件：订时钟的 tick', () => {
       const [seed, setSeed] = useState(1)
       reseed = setSeed
       return (
-        <WindField seed={seed} still={{ time: 2 }}>
+        <WindField scene={{ seed: seed }} still={{ time: 2 }}>
           {fill}
         </WindField>
       )
@@ -241,13 +225,9 @@ describe('按帧画的件：订时钟的 tick', () => {
           H,
           <WindField
             colors={['#ffffff', '#ffffff', '#000000']}
-            density={options.density}
-            length={options.length}
-            rotors={false}
-            seed={options.seed}
+            scene={{ density: options.density, length: options.length, seed: options.seed, wind: wind }}
+            features={{ rotors: false, stream: false }}
             still={{ time: t }}
-            stream={false}
-            wind={wind}
           >
             <div style={{ width: W, height: H }} />
           </WindField>,

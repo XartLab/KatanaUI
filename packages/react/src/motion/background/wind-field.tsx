@@ -53,28 +53,25 @@ export interface WindFieldProps {
    * An optional fourth colour paints the flower heads (see `flowers`).
    */
   colors?: readonly [string, string, string] | readonly [string, string, string, string]
-  /** Share of strands (0–1) that carry a flower head in the fourth colour. */
-  flowers?: number
+  /**
+   * The scene: `density` strands per 100 px² (total capped at 100,000), `length` strand length in px before the
+   * depth taper, `seed` layout seed (same seed and size plant the same strands), `speed` time multiplier
+   * (1 runs one full loop every 16 seconds), `wind` ambient wind speed in px/s blowing left to right with
+   * travelling gusts.
+   */
+  scene?: { density?: number; length?: number; seed?: number; speed?: number; wind?: number }
+  /**
+   * What's drawn over the strands: `flowers` share of strands (0–1) that carry a flower head in the fourth
+   * colour, `rotors` the counter-rotating rotor pair sweeping a figure eight, `stream` a winding stream cut
+   * through the field (the rotors raise ripples on it).
+   */
+  features?: { flowers?: number; rotors?: boolean; stream?: boolean }
   /** Called after every drawn frame with the flight and rotor state, to sync an overlay such as the aircraft. */
   onFrame?: (frame: WindFrame) => void
-  /** Strands per 100 px²; the total is capped at 100,000. */
-  density?: number
-  /** Strand length in px before the depth taper. */
-  length?: number
   /** Freezes the wind on the current frame. */
   paused?: boolean
-  /** Draw the counter-rotating rotor pair sweeping a figure eight. */
-  rotors?: boolean
-  /** Layout seed: the same seed and size always plant the same strands. */
-  seed?: number
-  /** Time multiplier; 1 runs one full loop every 16 seconds. */
-  speed?: number
   /** Draw the frame at this time (seconds) instead of running: for docs and screenshots. */
   still?: { time: number }
-  /** Cut a winding stream through the field; the rotors raise ripples on it. */
-  stream?: boolean
-  /** Ambient wind speed in px/s, blowing left to right with travelling gusts. */
-  wind?: number
 }
 
 const DEFAULT_COLORS = [
@@ -202,18 +199,14 @@ export const WindField = ({
   children,
   className,
   colors = DEFAULT_COLORS,
-  density = 3,
-  flowers = 0.04,
-  length = 12,
+  features,
   onFrame,
   paused = false,
-  rotors = true,
-  seed = 1,
-  speed = 1,
+  scene,
   still,
-  stream = true,
-  wind = 26,
 }: WindFieldProps) => {
+  const { flowers = 0.04, rotors = true, stream = true } = features ?? {}
+  const { density = 3, length = 12, seed = 1, speed = 1, wind = 26 } = scene ?? {}
   const hostRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const reduced = useMotionReduced()

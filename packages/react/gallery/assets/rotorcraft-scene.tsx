@@ -150,10 +150,10 @@ export function RotorcraftScene({
       <WindField
         className="absolute inset-0"
         colors={MEADOW}
-        flowers={0.05}
+        features={{ flowers: 0.05 }}
         onFrame={onFrame}
         paused={paused}
-        seed={5}
+        scene={{ seed: 5 }}
         still={still}
       >
         <span />

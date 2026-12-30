@@ -1027,26 +1027,31 @@ export function WindFieldDemo() {
         <span className="gal-note">两个旋翼反向旋转，16 秒走完一圈 8 字；过河道时水面起同心波。</span>
       </Row>
       <Scene name={dense ? '密度 30 · 约 9 万根' : '默认：底风 26px/s · 一对旋翼 · 河道'} height={340}>
-        <WindField className="gal-fx-fill" density={dense ? 30 : 3} paused={paused} seed={seed} />
+        <WindField className="gal-fx-fill" scene={{ density: dense ? 30 : 3, seed: seed }} paused={paused} />
       </Scene>
       <div style={SCENE_GRID}>
         <Scene name="rotors=false · 只有底风与阵风">
-          <WindField className="gal-fx-fill" paused={paused} rotors={false} seed={seed} stream={false} />
+          <WindField
+            className="gal-fx-fill"
+            paused={paused}
+            features={{ rotors: false, stream: false }}
+            scene={{ seed: seed }}
+          />
         </Scene>
         <Scene name="梢色取 --accent">
           <WindField
             className="gal-fx-fill"
             colors={['--k-chart-grid-borderColor', '--accent', '--k-surface-sunken-background']}
             paused={paused}
-            seed={seed}
+            scene={{ seed: seed }}
           />
         </Scene>
         <Scene name="still={{ time: 4 }}：定格在第 4 秒">
-          <WindField className="gal-fx-fill" seed={seed} still={{ time: 4 }} />
+          <WindField className="gal-fx-fill" scene={{ seed: seed }} still={{ time: 4 }} />
         </Scene>
         <Scene name="减少动态效果：t = 0 的一帧">
           <MotionPreference value="reduce">
-            <WindField className="gal-fx-fill" seed={seed} />
+            <WindField className="gal-fx-fill" scene={{ seed: seed }} />
           </MotionPreference>
         </Scene>
       </div>
