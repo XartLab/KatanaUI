@@ -72,6 +72,8 @@
 - **窄格子里的涨跌分布（#512）。** `DistributionBars` 柱顶家数按实测列宽自动分三档：放得下照旧一行；放不下但隔一列放得下就奇偶档错开上下两行（家数那一行 16 → 32px：`height` 是数时件整体高出 16px、柱满高不减，只在列宽跨过阈值时变；`height="fill"` 时从柱区里扣，扣完柱满高不到 36px 就不写家数），取不到与 0 的档贴基线；再窄柱顶不写，每列悬停与读屏写「档名 家数」，汇总行照旧。210px、11 档的格子里不再挤成「130200」。`MarketPulse` 加 `distHeight`（`number | 'fill'`，默认 52 不变）：`'fill'` 时分布柱吃掉全景条留给它的高（全景条要有确定的高），最矮 36px；五个大数放不下一行时整项折行。KATANAview 里盖 `.k-dist-plot { height: auto !important }` 与 `--k-dist-h` 的覆盖可以删掉，改传 `distHeight="fill"`。不用改调用。
 
 - **换主题不闪：`installThemeRestyle()`。** 应用启动时调一次；之后根节点或任意子树的 `data-theme`、`data-updown`、`data-density` 一变，这一帧里所有 CSS 过渡时长为 0，颜色直接落到新主题，下一帧恢复（关键帧动画照常）。不调的话行为不变。
+- **带出处的数字卡 `SourcedNumberCard`（#469，KATANAview #2854 的同名件搬进来）。** 表格里一个数的悬停卡：名字与值（等宽数字）、几行「名：值」（`rows` 的值里写 `\n` 换行）、`notes` 补充、`footer` 键盘提示；带方向的值给 `tone`，不给就不染色。只管样子，放进你自己的 `PopoverContent`（`variant="bare" material="solid" className="k-mat-overlay"`），入场自动是 120ms。KATANAview 换用后删掉 `src/ui/SourcedNumberCard.tsx` 与 `ui.css` 里的 `.kc-numcard*`。
+- **浮层的实色材质 `material="solid"`（`PopoverContent`、`HoverCardContent`，类型 `OverlayMaterial`）。** Graphite 下不透、不模糊，边与阴影照旧；数据卡压在表格上时用它，不用再写选择器盖主题的玻璃。默认 `glass` 不变。
 - **A 股选股。** `MiniKline` 与 `MiniKCardGrid` 共用 MA5/10/20、成交量柱和命中日标记。`FormulaPanel` 支持按组和名称搜索，`FormulaConditions` 可单独展示实际值、比较符、阈值和通过、失败、缺数三种结果。
 - **A 股复盘。** `LimitUpSealChart` 逐股展示折叠午休的封板时段。`ThemeCard` 可传首板与炸板家数，悬停或聚焦成员可读详情。`TurnoverForecast` 可传 `series` 拖动回看预测与昨日基准，省略时沿用原外推算法。
 - **梯队与跌停状态。** `LimitLadder` 的 `history.firstBoard` 传首板家数，`history.completeness` 传 0–1 比例。`direction="down"` 配 `DownLadderLabels` 展示连跌层级和 `ladderDownSummary` 汇总。`LimitStatus` 支持连续跌停、翘板和止跌。

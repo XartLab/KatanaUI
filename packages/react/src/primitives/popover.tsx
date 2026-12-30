@@ -128,6 +128,12 @@ const skin = {
   bare: 'z-50 outline-0',
 } as const
 
+/**
+ * Surface of a popover or hover card: `glass` follows the theme (Graphite draws translucent blurred glass, Console a solid fill);
+ * `solid` always draws the opaque overlay fill with no blur, for data cards over tables where numbers would show through.
+ */
+type OverlayMaterial = 'glass' | 'solid'
+
 /** Radix 式的内容口子（见 lib/radix-compat.tsx），加两个 Radix Popper 的选项：不再起作用，留着是为了调用方不用改。 */
 type PopoverCompat = CompatContent & {
   /** Hide while the anchor is scrolled under a sticky bar or out of view (only matters with closeOnScroll off); on by default. */
@@ -141,6 +147,7 @@ function PopoverContent({
   align = 'center',
   sideOffset = OVERLAY_OFFSET,
   variant = 'panel',
+  material = 'glass',
   onEscapeKeyDown,
   onPointerDownOutside,
   onFocusOutside,
@@ -161,6 +168,8 @@ function PopoverContent({
   PopoverCompat & {
     /** Skin of the popup. */
     variant?: keyof typeof skin
+    /** Surface: `glass` follows the theme; `solid` is opaque with no blur (data cards over tables). */
+    material?: OverlayMaterial
     /** The content. */
     children?: ReactNode
   }) {
@@ -176,6 +185,8 @@ function PopoverContent({
     <PopoverPanel
       ref={room.attach}
       data-variant={variant}
+      // 材质（#469）：只在 solid 时写属性，默认的 DOM 不变；规则在 theme/materials.css（换掉 Graphite 玻璃的底色变量、去掉模糊）。
+      data-material={material === 'solid' ? 'solid' : undefined}
       align={align}
       sideOffset={sideOffset}
       collisionPadding={room.edge}
@@ -237,4 +248,5 @@ export {
   PopoverHeader,
   PopoverTitle,
   PopoverDescription,
+  type OverlayMaterial,
 }

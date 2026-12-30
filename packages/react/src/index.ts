@@ -129,6 +129,7 @@ export {
   PopoverHeader,
   PopoverTitle,
   PopoverTrigger,
+  type OverlayMaterial,
 } from './primitives/popover.tsx'
 export { Input, inputVariants, type InputSize } from './primitives/input.tsx'
 export { Progress } from './primitives/progress.tsx'
@@ -315,6 +316,7 @@ export {
 export { NOW_TICK_MS, useNow } from './lib/use-now.ts'
 // 分档信号条（#537，搬自 KATANAview #2995）。
 export { TierMark, type TierMarkProps } from './katana/tier-mark.tsx'
+export { SourcedNumberCard, type SourcedNumberCardProps, type SourcedNumberRow } from './katana/sourced-number-card.tsx'
 // 状态语气（G0 定义在 lib/severity.ts，G3 起 Led、StatusIcon、Toast、Tag、Lcd 的 tone 用它）：只导出类型。
 export type { Severity, SeverityExt } from './lib/severity.ts'
 export { Tag, type TagProps, type TagSize } from './katana/tag.tsx'

@@ -9,6 +9,7 @@ import { FX2B_PAGES } from './fx2b-pages.ts'
 import { FX3A_PAGES } from './fx3a-pages.ts'
 import { FX3B_PAGES } from './fx3b-pages.ts'
 import { ARC_TOOLS_PAGES } from './arc-tools-pages.ts'
+import { SOURCED_NUMBER_PAGES } from './sourced-number-pages.ts'
 
 export type GroupId =
   | 'forms'
@@ -14782,6 +14783,7 @@ export const PAGES: readonly DocPage[] = [
       ['Enter / Space', '打开最近运行的这一行（回调运行 id）'],
     ],
   },
+  ...SOURCED_NUMBER_PAGES,
 ]
 
 export const pageById = (id: string): DocPage | undefined => PAGES.find((page) => page.id === id)

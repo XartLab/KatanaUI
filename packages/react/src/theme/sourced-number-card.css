@@ -1,0 +1,109 @@
+/* SPDX-License-Identifier: MIT */
+/* 带出处的数字卡（katana/sourced-number-card.tsx，#469；搬自 KATANAview 59f47056 src/ui/ui.css 的 .kc-numcard*，同一作者以 MIT 收进来）。
+   宽度定死 360（换格时卡不忽宽忽窄），窄屏让出 16px；名字左、值右（等宽数字），下面「名：值」两栏，补充小一档、淡一档，块与块之间靠细线和留白，不加框。
+   卡自己不画底：放在弹层里，材质由弹层给（数据卡用 material="solid"，见 materials.css）。字色只读 characteristics。
+   次一级的字（名字、行名、补充、卡底小字）用正文色 --k-content-body-foreground，不用原件的二级色：Console 的二级色 #898989 对浮层底 #232323 只有 4.49，
+   不到 4.5（跟 BreakdownCard #484 同一个处理）；层次靠值的字重 600 与主文字色。 */
+.k-numcard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  box-sizing: border-box;
+  width: 360px;
+  /* 放进比 360 窄的容器（窄栏、文档站的窄预览）时跟着容器缩；在弹层里 100% 就是卡自己的宽，只剩视窗那一条起作用。 */
+  max-width: min(100%, calc(100vw - 16px));
+  padding: var(--space-2) var(--space-3);
+  color: var(--k-content-primary-foreground);
+  text-align: left;
+}
+.k-numcard dl,
+.k-numcard dd {
+  margin: 0;
+}
+/* 头一行：名字占剩下的宽、过长折行；值不截不缩，放不下时整块换到下一行、靠右（数不截断）。 */
+.k-numcard-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 var(--space-3);
+}
+.k-numcard-name {
+  /* 名字至少留 12em：值很长时整块换到下一行，不把名字挤成四五行的窄条。 */
+  flex: 1 1 12em;
+  min-width: 0;
+  color: var(--k-content-body-foreground);
+  font: var(--text-caption) var(--font-sans);
+  overflow-wrap: anywhere;
+}
+.k-numcard-value {
+  flex: none;
+  max-width: 100%;
+  color: var(--k-content-primary-foreground);
+  font: var(--text-data) var(--font-sans);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+/* 换到下一行时也靠右：选择器要压过上面 .k-numcard dd 的 margin: 0（0,1,1）。 */
+.k-numcard-head > .k-numcard-value {
+  margin-inline-start: auto;
+}
+.k-numcard-value[data-tone='up'] {
+  color: var(--k-tone-up-foreground);
+}
+.k-numcard-value[data-tone='down'] {
+  color: var(--k-tone-down-foreground);
+}
+/* 平（零、不变）不读 --k-tone-flat-foreground：Console 里它是 #898989，对卡底 #232323 只有 4.49；用正文色，跟主文字色的值仍分得开。 */
+.k-numcard-value[data-tone='flat'] {
+  color: var(--k-content-body-foreground);
+}
+/* 「名：值」两栏：名一栏最宽 10em（窄卡上 40%），再长在栏里折行，不把值挤没；不取 40%：一条长名会把所有短名（报告期）跟值拉开一大截。值一格可多行（\n 换行，pre-line）。 */
+.k-numcard-rows {
+  display: grid;
+  /* 字号写在栏上：10em 按 caption（11px）算，= 110px，不跟外面的正文字号走。 */
+  font: var(--text-caption) var(--font-sans);
+  grid-template-columns: fit-content(min(40%, 10em)) minmax(0, 1fr);
+  gap: var(--space-1) var(--space-2);
+}
+.k-numcard-row {
+  display: contents;
+}
+.k-numcard-row dt {
+  color: var(--k-content-body-foreground);
+  font: var(--text-caption) var(--font-sans);
+  overflow-wrap: anywhere;
+}
+.k-numcard-row dd {
+  color: var(--k-content-primary-foreground);
+  font: var(--text-caption) var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.k-numcard-notes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: var(--space-2) 0 0;
+  border-top: var(--hairline);
+  list-style: none;
+  color: var(--k-content-body-foreground);
+  font: var(--text-caption) var(--font-sans);
+  overflow-wrap: anywhere;
+}
+.k-numcard-foot {
+  color: var(--k-content-body-foreground);
+  font: var(--text-micro) var(--font-sans);
+  letter-spacing: var(--text-micro-tracking);
+}
+/* 装着这张卡的弹层、悬停卡入场用悬停档的时长（120ms）：默认的 gentle（497ms）/ snappy（333ms）在悬停卡上太慢，淡入那半秒里下面的数会透上来（KATANAview #2854 审查）。
+   曲线不动，只换时长；调用方不用自己设 --k-in-dur。 */
+:is([data-slot='popover-content'], [data-slot='hover-card-content'])[data-open]:has(
+    > [data-slot='sourced-number-card']
+  ) {
+  --k-in-dur: var(--dur-hover);
+  animation-duration: var(--dur-hover);
+}
