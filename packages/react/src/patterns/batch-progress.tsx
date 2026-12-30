@@ -18,10 +18,8 @@ export type BatchProgressProps = {
   total: number
   /** Fill color of the bar (default neutral). Say good or bad in the summary text too, not only by color. */
   tone?: Severity
-  /** One line under the bar: how many succeeded and failed, written by you. */
-  summary?: ReactNode
-  /** Buttons at the end of the row (pause, cancel, retry). */
-  actions?: ReactNode
+  /** Extra lines in the row: `summary` is one line under the bar (how many succeeded and failed, written by you), `actions` are the buttons at the end of the row (pause, cancel, retry). */
+  slots?: { summary?: ReactNode; actions?: ReactNode }
   /** Accessible name of the group and of the progress bar. */
   progressLabel: string
   /** Writes a count (done and total), e.g. with a thousands separator. Default is the plain number. */
@@ -43,12 +41,12 @@ function BatchProgress({
   done,
   total,
   tone = 'neutral',
-  summary,
-  actions,
+  slots,
   progressLabel,
   formatCount = String,
   className,
 }: BatchProgressProps) {
+  const { summary, actions } = slots ?? {}
   const all = count(total)
   const finished = Math.min(all, count(done))
   // 「第几条」在 0 到 total 之间走：读数随位数单调变宽，最宽的是 total 本身。占位取 formatCount(total) 把数字换成 0

@@ -8702,16 +8702,10 @@
           "description": "Fill color of the bar (default neutral)."
         },
         {
-          "name": "summary",
-          "type": "ReactNode",
+          "name": "slots",
+          "type": "{ summary?: ReactNode; actions?: ReactNode }",
           "required": false,
-          "description": "One line under the bar: how many succeeded and failed, written by you."
-        },
-        {
-          "name": "actions",
-          "type": "ReactNode",
-          "required": false,
-          "description": "Buttons at the end of the row (pause, cancel, retry)."
+          "description": "Extra lines in the row: `summary` is one line under the bar (how many succeeded and failed, written by you), `actions` are the buttons at the end of the row (pause, cancel, retry)."
         },
         {
           "name": "progressLabel",
@@ -8763,16 +8757,10 @@
           "description": "Fill color of the bar (default neutral)."
         },
         {
-          "name": "summary",
-          "type": "ReactNode",
+          "name": "slots",
+          "type": "{ summary?: ReactNode; actions?: ReactNode }",
           "required": false,
-          "description": "One line under the bar: how many succeeded and failed, written by you."
-        },
-        {
-          "name": "actions",
-          "type": "ReactNode",
-          "required": false,
-          "description": "Buttons at the end of the row (pause, cancel, retry)."
+          "description": "Extra lines in the row: `summary` is one line under the bar (how many succeeded and failed, written by you), `actions` are the buttons at the end of the row (pause, cancel, retry)."
         },
         {
           "name": "progressLabel",

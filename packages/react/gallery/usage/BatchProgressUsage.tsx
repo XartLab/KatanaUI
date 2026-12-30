@@ -9,8 +9,7 @@ export function BatchProgressUsage() {
         title="Re-fetch stale symbols"
         done={37}
         total={120}
-        summary="35 ok · 2 failed"
-        actions={<Button size="sm">Pause</Button>}
+        slots={{ summary: '35 ok · 2 failed', actions: <Button size="sm">Pause</Button> }}
         progressLabel="Re-fetch progress"
       />
     </div>

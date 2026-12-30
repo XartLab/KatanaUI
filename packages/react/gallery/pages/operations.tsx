@@ -318,7 +318,7 @@ function BatchStates() {
             done={0}
             total={120}
             progressLabel={BATCH_LABEL}
-            actions={<Button size="sm">Start</Button>}
+            slots={{ actions: <Button size="sm">Start</Button> }}
           />
         </Fixed>
         <Fixed name="busy" width={360}>
@@ -327,8 +327,7 @@ function BatchStates() {
             done={37}
             total={120}
             progressLabel={BATCH_LABEL}
-            summary="35 ok · 2 failed"
-            actions={<Button size="sm">Pause</Button>}
+            slots={{ summary: '35 ok · 2 failed', actions: <Button size="sm">Pause</Button> }}
           />
         </Fixed>
         <Fixed name="ok" width={360}>
@@ -337,7 +336,7 @@ function BatchStates() {
             done={120}
             total={120}
             progressLabel={BATCH_LABEL}
-            summary="All 120 re-fetched"
+            slots={{ summary: 'All 120 re-fetched' }}
           />
         </Fixed>
         <Fixed name="danger" width={360}>
@@ -347,8 +346,7 @@ function BatchStates() {
             total={120}
             tone="danger"
             progressLabel={BATCH_LABEL}
-            summary="108 ok · 12 failed: source returned 429"
-            actions={<Button size="sm">Retry 12</Button>}
+            slots={{ summary: '108 ok · 12 failed: source returned 429', actions: <Button size="sm">Retry 12</Button> }}
           />
         </Fixed>
       </Row>
@@ -359,7 +357,7 @@ function BatchStates() {
             done={0}
             total={120}
             progressLabel="重取进度"
-            actions={<Button size="sm">开始</Button>}
+            slots={{ actions: <Button size="sm">开始</Button> }}
           />
         </Fixed>
         <Fixed name="busy" width={360}>
@@ -368,8 +366,7 @@ function BatchStates() {
             done={37}
             total={120}
             progressLabel="重取进度"
-            summary="35 条好了 · 2 条没好"
-            actions={<Button size="sm">暂停</Button>}
+            slots={{ summary: '35 条好了 · 2 条没好', actions: <Button size="sm">暂停</Button> }}
           />
         </Fixed>
         <Fixed name="ok" width={360}>
@@ -378,7 +375,7 @@ function BatchStates() {
             done={120}
             total={120}
             progressLabel="重取进度"
-            summary="120 条都好了"
+            slots={{ summary: '120 条都好了' }}
           />
         </Fixed>
         <Fixed name="danger" width={360}>
@@ -388,8 +385,10 @@ function BatchStates() {
             total={120}
             tone="danger"
             progressLabel="重取进度"
-            summary="108 条好了 · 12 条没好：数据源返回 429"
-            actions={<Button size="sm">重试 12 条</Button>}
+            slots={{
+              summary: '108 条好了 · 12 条没好：数据源返回 429',
+              actions: <Button size="sm">重试 12 条</Button>,
+            }}
           />
         </Fixed>
       </Row>
@@ -425,12 +424,14 @@ function BatchFlow() {
           done={done}
           total={1000}
           progressLabel={BATCH_LABEL}
-          summary={`${done} ok · 0 failed`}
-          actions={
-            <Button size="sm" onClick={toggle}>
-              {running ? 'Pause' : 'Run'}
-            </Button>
-          }
+          slots={{
+            summary: `${done} ok · 0 failed`,
+            actions: (
+              <Button size="sm" onClick={toggle}>
+                {running ? 'Pause' : 'Run'}
+              </Button>
+            ),
+          }}
         />
       </div>
     </Row>
@@ -447,8 +448,10 @@ export function BatchProgressWorstDemo() {
           done={3}
           total={58}
           progressLabel="重取进度"
-          summary="3 条好了 · 0 条没好 · 正在等第三备用线路的数据源回应，预计还要十七分钟，期间可以离开这一页"
-          actions={<Button size="sm">暂停</Button>}
+          slots={{
+            summary: '3 条好了 · 0 条没好 · 正在等第三备用线路的数据源回应，预计还要十七分钟，期间可以离开这一页',
+            actions: <Button size="sm">暂停</Button>,
+          }}
         />
       </Fixed>
       <Fixed name="超长无空格英文" width={360}>
@@ -457,17 +460,10 @@ export function BatchProgressWorstDemo() {
           done={3}
           total={58}
           progressLabel={BATCH_LABEL}
-          summary="upstream_timeout:wss://feed.example.invalid/level2/sz/stream?channel=3&retry=17&window=2025"
+          slots={{
+            summary: 'upstream_timeout:wss://feed.example.invalid/level2/sz/stream?channel=3&retry=17&window=2025',
+          }}
         />
-      </Fixed>
-      <Fixed name="total = 0" width={360}>
-        <BatchProgress title="Nothing to re-fetch" done={0} total={0} progressLabel={BATCH_LABEL} />
-      </Fixed>
-      <Fixed name="done > total：夹到 total" width={360}>
-        <BatchProgress title="Re-fetch stale symbols" done={130} total={120} progressLabel={BATCH_LABEL} />
-      </Fixed>
-      <Fixed name="负数：当 0" width={360}>
-        <BatchProgress title="Re-fetch stale symbols" done={-5} total={-1} progressLabel={BATCH_LABEL} />
       </Fixed>
       <Fixed name="一万条" width={360}>
         <BatchProgress
@@ -476,8 +472,7 @@ export function BatchProgressWorstDemo() {
           total={10000}
           formatCount={(n) => n.toLocaleString('en-US')}
           progressLabel={BATCH_LABEL}
-          summary="9,998 ok · 1 failed"
-          actions={<Button size="sm">Pause</Button>}
+          slots={{ summary: '9,998 ok · 1 failed', actions: <Button size="sm">Pause</Button> }}
         />
       </Fixed>
       <Fixed name={`窄（${NARROW + 40}px）`} width={NARROW + 40}>
@@ -486,8 +481,7 @@ export function BatchProgressWorstDemo() {
           done={37}
           total={120}
           progressLabel={BATCH_LABEL}
-          summary="35 ok · 2 failed"
-          actions={<Button size="sm">Pause</Button>}
+          slots={{ summary: '35 ok · 2 failed', actions: <Button size="sm">Pause</Button> }}
         />
       </Fixed>
     </Row>
