@@ -529,7 +529,7 @@ export function EquityCurve({
                     lineValues.slice(Math.max(0, markedIndex - 8), markedIndex + 1).map((value) => plot.yAt(value)),
                     plotH,
                   )}
-                  // 跟着最新点时末点随线滑到新位置（和线的延伸同一档时长）；悬停看历史时不滑，免得拖影。
+                  // 跟着最新点时末点随线滑到新位置（和线的延伸同一档时长）；悬停时跟十字线一起滑，过渡在 chart-kit.css。
                   style={
                     active === null
                       ? {

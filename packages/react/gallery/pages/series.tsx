@@ -2,6 +2,7 @@
 import { AttributionBarsContract, SmallMultiplesContract, SeriesExplorerContract } from './chart-adopt-bl.tsx'
 import { CalendarContract } from './chart-adopt'
 import { BrushChartContract, EquityCurveContract, HorizonChartContract } from './chart-adopt-ts.tsx'
+import { HorizonSessionUsage } from '../usage/HorizonChartUsage.tsx'
 import { useState } from 'react'
 import { useScrubber } from '../../src/index.ts'
 import {
@@ -382,6 +383,9 @@ export function HorizonChartDemo() {
         三条带：颜色越深值越大，正负用发散色（涨跌色只给右边的数）；共用刻度时行与行可比，各自刻度只看形状。指针所在的那一行出
         LCD 窗。
       </p>
+      <Row name="A 股一天：午休断点、盘中未到的时段、点选与换序">
+        <HorizonSessionUsage />
+      </Row>
       <HorizonChartContract />
     </>
   )

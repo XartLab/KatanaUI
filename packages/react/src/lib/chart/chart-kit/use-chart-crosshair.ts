@@ -2,7 +2,7 @@
 // 十字线与联动（#283，图表契约「十字线与联动」）：建在 lib/use-scrubber 与 lib/link-group 上。
 // 指针（或键盘）在这张图上走，就把那一格的时刻写进联动组的 crosshairTime；同组的别的图订阅它，在同一时刻画线；指针离开写 null。
 // 只订阅 crosshairTime 一个字段：品种、周期、区间变了这张图不重画。group 为 null 时不联动，行为同单用 useScrubber。
-// 手感照 SmallMultiples 与 K 线图：十字线不加过渡动效（高频刷新），跟着指针直接走；联动的一方只画线，不出提示窗。
+// 手感：十字线带一点滑（用户 2026-12-24 定，过渡写在 chart-kit.css），读数立刻换；联动的一方只画线，不出提示窗。
 // 联动的一方在自己的读数位写那一刻的数值（#288，照 TradingView 多窗格同步十字线：每格更新自己图例上的读数，不出浮窗）：钩子给出 linkedIndex，
 // 是这张图里离联动时刻最近的那一格；时刻落在这张图的首末格之外是 null（不读数，线照旧按 time 画或不画）。
 import { useEffect, useRef } from 'react'

@@ -76,6 +76,7 @@
   opacity: 0.4;
 }
 .k-ql-cursor {
+  transition: transform var(--dur-reorder) var(--ease-snappy);
   stroke: var(--k-content-secondary-foreground);
   stroke-width: 1;
   vector-effect: non-scaling-stroke;
