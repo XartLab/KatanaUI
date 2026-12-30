@@ -5,6 +5,7 @@
 import { animate } from 'motion/react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { cn } from '../../lib/cn.ts'
+import { cssSeconds } from '../../lib/css-duration.ts'
 import { hover } from '../../lib/motion.ts'
 import { connectMotion } from '../../lib/motion-driver/motion-engine.ts'
 import { useMotionReduced } from '../../lib/motion-preference.tsx'
@@ -30,14 +31,10 @@ export type SlashWipeProps = {
 }
 
 const DEFAULT_BANDS = 6
-const MS_PER_SECOND = 1000
 
 /** --dur-gentle（每段的时长）读成秒；读不到用 lib/motion 的 hover 时长。 */
 function phaseSeconds(host: HTMLElement): number {
-  const raw = getComputedStyle(host).getPropertyValue('--dur-gentle').trim()
-  const value = Number.parseFloat(raw)
-  if (!Number.isFinite(value)) return hover.duration
-  return raw.endsWith('ms') ? value / MS_PER_SECOND : value
+  return cssSeconds(host, '--dur-gentle', hover.duration)
 }
 
 export function SlashWipe({

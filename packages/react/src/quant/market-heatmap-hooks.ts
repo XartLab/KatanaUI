@@ -2,6 +2,7 @@
 // MarketHeatmap 的几个副作用钩子：量绘图区尺寸、放大与返回时焦点跟着走、按底色现算字色、格子位置的弹簧过渡、涨跌翻向时闪一下。
 // 从 market-heatmap.tsx 拆出（G5），行为不变。
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
+import { cssSeconds } from '../lib/css-duration.ts'
 import { LIVE_FLASH_GAP_MS, LIVE_FLASH_MS } from '../lib/live.ts'
 import type { TreemapCell } from '../quotes/treemap-model.ts'
 import type { HeatmapColorBy, HeatmapEntry, HeatmapScheme } from './market-heatmap-types.ts'
@@ -12,7 +13,6 @@ import type { HeatmapColorBy, HeatmapEntry, HeatmapScheme } from './market-heatm
 const FLASH_MS = LIVE_FLASH_MS
 
 type Rect = { l: number; t: number; w: number; h: number }
-const cssMs = (value: string, fallback: number) => (value.trim().endsWith('ms') ? parseFloat(value) : fallback)
 
 /** 底色的相对亮度（WCAG），画一个 1 像素的画布把任何写法的颜色（color-mix 解出来的也行）读成 sRGB。 */
 function luminanceOf(css: string): number | null {
@@ -128,7 +128,7 @@ export function useCellFlip(
       const drilled = lastDrill.current !== drill
       const name = drilled ? 'gentle' : 'snappy'
       const easing = style.getPropertyValue(`--ease-${name}`).trim() || 'ease-out'
-      const duration = cssMs(style.getPropertyValue(`--dur-${name}`), drilled ? 497 : 333)
+      const duration = cssSeconds(root, `--dur-${name}`, drilled ? 0.497 : 0.333) * 1000
       for (const el of root.querySelectorAll<HTMLElement>('[data-slot="heatmap-cell"]')) {
         const code = el.dataset.code ?? ''
         const to = next.get(code)
