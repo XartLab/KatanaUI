@@ -122,6 +122,8 @@ const INTERNAL = {
     '换主题不闪：根节点或子树的 data-theme / data-updown / data-density 一变，这一帧里过渡时长为 0（#460）。',
   'truncation-title':
     '真被截断时悬停出全文：installTruncationTitles() 装一个委托监听，只给真放不下的省略号文字补 title（#250）。',
+  'use-title-when-truncated':
+    '单个省略号元素的「真被截断时补 title」：useTitleWhenTruncated() 每次渲染后与尺寸变化时量一次（#485，OpStatus、BatchProgress 用）。',
   'flash-price': '最新价只闪变了的尾数（照 TradingView 自选栏）：Watchlist 与 QuoteTable 的价格格共用。',
   'cell-type':
     '表格的格内排版（#92）：代码芯片 CodeChip、全称 CodeName、单位小字 UnitValue、按 locale 缩写的 CompactValue；DataGrid、QuoteTable、Watchlist、LimitLadder、EventCalendar 共用，样式在 theme/cell-type.css。',

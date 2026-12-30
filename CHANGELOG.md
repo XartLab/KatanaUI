@@ -74,6 +74,7 @@
 - **换主题不闪：`installThemeRestyle()`。** 应用启动时调一次；之后根节点或任意子树的 `data-theme`、`data-updown`、`data-density` 一变，这一帧里所有 CSS 过渡时长为 0，颜色直接落到新主题，下一帧恢复（关键帧动画照常）。不调的话行为不变。
 - **带出处的数字卡 `SourcedNumberCard`（#469，KATANAview #2854 的同名件搬进来）。** 表格里一个数的悬停卡：名字与值（等宽数字）、几行「名：值」（`rows` 的值里写 `\n` 换行）、`notes` 补充、`footer` 键盘提示；带方向的值给 `tone`，不给就不染色。只管样子，放进你自己的 `PopoverContent`（`variant="bare" material="solid" className="k-mat-overlay"`），入场自动是 120ms。KATANAview 换用后删掉 `src/ui/SourcedNumberCard.tsx` 与 `ui.css` 里的 `.kc-numcard*`。
 - **浮层的实色材质 `material="solid"`（`PopoverContent`、`HoverCardContent`，类型 `OverlayMaterial`）。** Graphite 下不透、不模糊，边与阴影照旧；数据卡压在表格上时用它，不用再写选择器盖主题的玻璃。默认 `glass` 不变。
+- **操作反馈三件：`OpStatus`、`InlineConfirm`、`BatchProgress`（来自 KATANAview 的数据集操作与数据体检）。** `OpStatus` 是按钮下面的一行状态（进行到哪、结果、失败原因，进行中可带 2px 进度条），五种语气一样高、空闲也占位，下面的内容不跳，长句截断时悬停出全文。`InlineConfirm` 是不开对话框的二次确认：逐条写影响与末句，焦点落在「取消」，Esc 取消，关上后焦点回到触发按钮；一直挂着并切 `open` 时走与 `Collapsible` 同一套测量高度的展开。`BatchProgress` 是批量操作的标题、计数、进度条、按钮与小结，计数按总数位数占位、数字变宽时不挪，窄于 320px 时两行；`formatCount` 可加千分位。文字都由调用方给。KATANAview 里的 `src/ui/OpStatus.tsx` 等三个文件接口相同，可以直接改成从 `@katana-ui/react` 引。
 - **A 股选股。** `MiniKline` 与 `MiniKCardGrid` 共用 MA5/10/20、成交量柱和命中日标记。`FormulaPanel` 支持按组和名称搜索，`FormulaConditions` 可单独展示实际值、比较符、阈值和通过、失败、缺数三种结果。
 - **A 股复盘。** `LimitUpSealChart` 逐股展示折叠午休的封板时段。`ThemeCard` 可传首板与炸板家数，悬停或聚焦成员可读详情。`TurnoverForecast` 可传 `series` 拖动回看预测与昨日基准，省略时沿用原外推算法。
 - **梯队与跌停状态。** `LimitLadder` 的 `history.firstBoard` 传首板家数，`history.completeness` 传 0–1 比例。`direction="down"` 配 `DownLadderLabels` 展示连跌层级和 `ladderDownSummary` 汇总。`LimitStatus` 支持连续跌停、翘板和止跌。
@@ -113,6 +114,7 @@
 - **`NewsFeed` 胶囊带涨跌幅、超过 50 条虚拟滚动时，行不再被裁或压到下一行。** 预先算的行高跟实际画出来的一致：涨跌幅改用比例数字（原先的等宽数字比算的宽几 px，标题刚好卡边时少算一行）；容器窄到一排放不下胶囊时按胶囊折行算高。胶囊里的涨跌幅数字宽度会有一两 px 的变化，不用改调用。
 - **A 股件的最坏情况（break-ui）。** 写出来是 0 的数不再带负号、不再着跌色：`formatCnAmount` 舍入成 0 的写「0」（定了 `digits` 的照位数写），`amountTone`、`AuctionStep`、`AuctionStepSpark`、`MiniKCardGrid` 的涨跌方向按两位小数舍入后定，`ThresholdGap` 的偏离值先舍入再定号；浮点累加出的 −2.78e-17、带复权尾数的昨收算出的 −0.003% 都写 0。`AuctionBarCell` 量比写「1.00」就加亮。`ThresholdGap` 还差不到 0.01 个百分点写「差 <0.01%」、没触发的偏离值不进位到阈值、正好落在阈值上写「已达阈值」（新的可选文案 `labels.reached`），阈值不是正数时条是空轨、不画红线。`AuctionStep` 昨收不是正数当没给；只有一个点（含 09:25）的台阶、`IntradaySeries` 孤立的一分钟都画成 5px 圆点；`IntradaySeries` 没给 `format` 时不写浮点尾巴（0.1 + 0.2 写 0.3）。窄格里：`AuctionStep` 读数两组各自不断行、「09:20 起不可撤单」挪到图上方并截断，`ThresholdGap` 的名字与口径、`IntradaySeries` 的图例长名截成一行（悬停看全名）。不用改调用。
 - **`RangeScrubber` 与 `TradingDatePicker` 的最坏情况（break-ui，#499）。** `RangeScrubber`：「现在」早于 09:30 不再当成全天，读数写「未开盘」、快捷钮不可点；停牌整段缺点时缺口前那根柱不再一直拉到复牌（每根最多画一个常规间隔，最后一根不画过「现在」，`scrubBars` 多一个可选参数 `until`）；背景柱给了却没有能画的值时写「暂无数据」（新的可选文案 `labels.empty`、`labels.beforeOpen`）；只有一根柱也看得见；240px 窄栏里快捷钮不越出件。`TradingDatePicker`：选中的日子在 `min` / `max` 之外时划掉显示，前后按钮能跳回范围里（原先往回的按钮是灰的）；范围里没有交易日或 `min` 晚于 `max` 时日期按钮禁用并写「无可选交易日」（新的可选文案 `labels.empty`）；窄栏里日期与占位字不再折成两行。不用改调用。
+- **`Button` 进行中的转圈不再贴字。** `pending` 出转圈时左右内边距此消彼长，宽度不变，转圈与第一个字至少隔 3px（以前 `size="sm"` 贴字，`data-density="high"` 下 md 压字 3px）。不用改调用。
 - `SeatTable` 修正同名机构的席位数与分类净额。跨榜复制同一条记录时请给两份记录传相同的 `Seat.id`，省略时只合并同一对象。
 - `DataGrid` 从卡片切回表格后会随容器宽度收放列，卡片排序菜单也遵守 `sortRemovable={false}`。
 

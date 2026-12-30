@@ -425,6 +425,7 @@ import { FX3B_DEMOS } from './pages/motion-effects-fx3b.tsx'
 import { ARC_TOOLS_DEMOS } from './pages/arc-tools.tsx'
 
 import { RuleBuilderDemo } from './pages/rule-builder.tsx'
+import { BatchProgressDemo, InlineConfirmDemo, OpStatusDemo } from './pages/operations.tsx'
 
 /** 每一页的实时预览，键是 registry.ts 里的页 id（registry.test.ts 核对两边一一对应）。 */
 export const DEMOS: Readonly<Record<string, ComponentType>> = {
@@ -907,6 +908,10 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
   'rule-builder': RuleBuilderDemo,
   // KatanaUI #225：Agent 档案抽屉。
   'agent-drawer': AgentDrawerDemo,
+  // #485 操作反馈三件。
+  'op-status': OpStatusDemo,
+  'inline-confirm': InlineConfirmDemo,
+  'batch-progress': BatchProgressDemo,
 }
 
 /**
