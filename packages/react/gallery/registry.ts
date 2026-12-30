@@ -13348,7 +13348,10 @@ export const PAGES: readonly DocPage[] = [
     ],
     propParts: [
       { part: 'MiniKCardGrid', note: '渲染一个 ul；每张卡一个 li。' },
-      { part: 'MiniKline', note: '共用迷你 K 线。表格 custom 列用 inline 固定 18px 高。' },
+      {
+        part: 'MiniKline',
+        note: '共用迷你 K 线。表格 custom 列用 inline 固定 18px 高。frame 给独立小图：width/height 定 viewBox（线宽不变）、hitIndex 按位置标命中、label 是整句读屏名、emptyText 是不足两根时的空态。',
+      },
       { part: 'MiniKItem', note: '一只票：code、name、candles（从旧到新），可选 price 与 change（百分数）。' },
       { part: 'Candle', note: '一根蜡烛含 open、high、low、close，可选 time、volume。hitTime 匹配 time。' },
       {

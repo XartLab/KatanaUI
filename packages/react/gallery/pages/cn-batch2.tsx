@@ -550,6 +550,26 @@ export function MiniKCardGridDemo() {
           onSelect={(item) => setPicked(`${item.code} ${item.name}`)}
         />
       </div>
+      <Row name="独立小图（frame）">
+        <span data-testid="mini-k-frame" style={{ display: 'inline-flex', flexDirection: 'column', gap: 4 }}>
+          <MiniKline
+            candles={MINI_K_ITEMS[0]!.candles}
+            movingAverages
+            volume
+            frame={{
+              width: 300,
+              height: 120,
+              hitIndex: MINI_K_ITEMS[0]!.candles.length - 1,
+              label: `${MINI_K_ITEMS[0]!.name}最近 ${MINI_K_ITEMS[0]!.candles.length} 根日 K，命中日是最后一根`,
+            }}
+          />
+          <span className="gal-note">300×120．均线与量柱照画，命中按位置标（最后一根），读屏名整句。</span>
+        </span>
+        <span data-testid="mini-k-frame-empty" style={{ display: 'inline-flex', flexDirection: 'column', gap: 4 }}>
+          <MiniKline candles={MINI_K_ITEMS[0]!.candles.slice(0, 1)} frame={{ emptyText: '—' }} />
+          <span className="gal-note">不足两根画自定义空态。</span>
+        </span>
+      </Row>
       <p className="gal-note">
         选股结果的表格 / 卡片切换（#435，收掉 #175）：同一张
         DataGrid，表头右端切视图；卡片视图没有表头，排序挪到视图条上（列下拉 + 升降钮），
