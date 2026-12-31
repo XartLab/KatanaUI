@@ -109,3 +109,12 @@ it('分量 compact：代码不带交易所后缀，悬停看全的；不画上�
   expect(html).not.toContain('ladder-summary')
   expect(html).toContain('role="option"')
 })
+
+it('那一刻没有涨幅（NaN）写横线，不写 NaN%', () => {
+  const levels: LadderLevel[] = [
+    { board: 2, items: [{ code: '600001', name: '示例科技', change: Number.NaN, status: 'sealed' }] },
+  ]
+  const html = renderToStaticMarkup(<LimitLadder levels={levels} labels={labels} />)
+  expect(html).not.toContain('NaN')
+  expect(html).toMatch(/k-ladder-num">—</)
+})

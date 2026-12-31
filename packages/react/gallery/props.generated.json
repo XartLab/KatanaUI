@@ -40405,7 +40405,7 @@
           "name": "change",
           "type": "number",
           "required": true,
-          "description": "涨跌幅，已经是百分数（10 就是 +10%）。"
+          "description": "涨跌幅，已经是百分数（10 就是 +10%）；没有就传 NaN，画横线。"
         },
         {
           "name": "firstSeal",

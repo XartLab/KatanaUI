@@ -39,7 +39,7 @@ export type LadderHistory = {
 export type LadderItem = {
   code: string
   name: string
-  /** 涨跌幅，已经是百分数（10 就是 +10%）。 */
+  /** 涨跌幅，已经是百分数（10 就是 +10%）；没有就传 NaN，画横线。 */
   change: number
   /** 首次封板的时刻，调用方写好（「09:31」）；没封过不给。 */
   firstSeal?: string
@@ -204,7 +204,12 @@ function LadderRow({
         </span>
         {lead === 'code' && item.note && <span className="k-ladder-sub">{item.note}</span>}
       </span>
-      <ChangeText className="k-ladder-num" value={item.change} flash />
+      {/* 那一刻没有涨幅（回看历史时刻）传 NaN：写横线，不写「NaN%」。 */}
+      {Number.isFinite(item.change) ? (
+        <ChangeText className="k-ladder-num" value={item.change} flash />
+      ) : (
+        <span className="k-ladder-num">{DASH}</span>
+      )}
       <span className="k-ladder-num">{item.firstSeal ?? DASH}</span>
       <span
         key={`seal-${seal.key}`}

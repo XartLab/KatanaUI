@@ -150,18 +150,21 @@
   transform: translateX(-100%);
 }
 /* 小格子：外面那格已经有框，这里不再画框。只有读数时读数和轴排在一行，有快捷钮时轴折到下一行；刻度字不写，起止时刻在读数里。
-   左右和下面留半个把手，把手在两端时不被切。 */
+   左右和下面留半个把手，把手在两端时不被切；选区的框封上顶边，上面留一点空，不贴着格头像被切掉。 */
 .k-rs[data-emphasis='compact'] {
   flex-flow: row wrap;
   align-items: center;
   gap: var(--space-1) var(--space-4);
-  padding: 0 8px 8px;
+  padding: 4px 8px 8px;
   background: none;
   border: 0;
 }
 .k-rs[data-emphasis='compact'] .k-rs-track {
   flex: 1 1 160px;
   height: 20px;
+}
+.k-rs[data-emphasis='compact'] .k-rs-span {
+  border-top: 1px solid var(--k-content-primary-foreground);
 }
 .k-rs[data-emphasis='compact'] .k-rs-ticks {
   display: none;

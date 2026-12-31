@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Scrubber 的演示：回测时间轴擦洗、下单数量拖动。数据是演示用的闭式曲线，不是真实回测或行情。
 import { useState } from 'react'
-import { RollingText, Scrubber } from '../../src/index.ts'
+import { EmphasisProvider, RollingText, Scrubber } from '../../src/index.ts'
 import { Row } from './parts.tsx'
 
 const BARS = 120
@@ -54,6 +54,22 @@ export function ScrubberDemo() {
         <output data-gallery-scrub-notional>
           <RollingText text={money(notional)} value={notional} animate />
         </output>
+      </Row>
+      <Row name="小格子（分量 compact）">
+        <div style={{ width: 240 }}>
+          <EmphasisProvider value="compact">
+            <Scrubber
+              label="回看到"
+              min={0}
+              max={BARS - 1}
+              step={1}
+              ticks={0}
+              value={bar}
+              onValueChange={setBar}
+              format={dayLabel}
+            />
+          </EmphasisProvider>
+        </div>
       </Row>
       <p className="gal-note">
         在条上按下并左右拖动，或聚焦后按 ← → 走一步、Shift 或 PageUp / PageDown 走十步、Home / End 到两端。

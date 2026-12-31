@@ -9,6 +9,7 @@ import { useRef, useState, type CSSProperties, type KeyboardEvent, type PointerE
 import { fillVar } from '../lib/fill.ts'
 import { cn } from '../lib/cn.ts'
 import { ariaNumber } from '../lib/aria-number.ts'
+import { useEmphasis } from '../layout/emphasis.tsx'
 
 const PAGE_STEPS = 10
 
@@ -67,6 +68,8 @@ export function Scrubber({
   const [dragging, setDragging] = useState(false)
   const value = controlled ?? inner
   const range = max - min
+  // 分量 compact：读数写在左边，条收成一根细线加圆把手，跟 RangeScrubber 的紧凑版一个样子；名字只给读屏。
+  const compact = useEmphasis() === 'compact'
   const percent = range > 0 ? ((value - min) / range) * 100 : 0
 
   const commit = (next: number) => {
@@ -110,8 +113,19 @@ export function Scrubber({
     commit(next)
   }
 
+  const readout = (
+    <span className="k-scrubber-value" data-slot="scrubber-value">
+      {format(value)}
+    </span>
+  )
   return (
-    <div className={cn('k-scrubber', className)} data-slot="scrubber" data-dragging={dragging ? '' : undefined}>
+    <div
+      className={cn('k-scrubber', className)}
+      data-slot="scrubber"
+      data-emphasis={compact ? 'compact' : undefined}
+      data-dragging={dragging ? '' : undefined}
+    >
+      {compact && readout}
       <div
         ref={track}
         className="k-scrubber-track"
@@ -137,10 +151,8 @@ export function Scrubber({
           </div>
         )}
         <div className="k-scrubber-thumb" aria-hidden="true" style={fillVar(percent / 100)} />
-        <span className="k-scrubber-label">{label}</span>
-        <span className="k-scrubber-value" data-slot="scrubber-value">
-          {format(value)}
-        </span>
+        {!compact && <span className="k-scrubber-label">{label}</span>}
+        {!compact && readout}
       </div>
     </div>
   )
