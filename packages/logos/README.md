@@ -7,6 +7,7 @@ One place to resolve logos for symbols, companies, coins and venues. Code plus l
   - `web3icons()` (`@katana-ui/logos/web3icons`): coins and exchanges from [`@web3icons/core`](https://github.com/0xa3k5/web3icons) (MIT, 1,790 coins and 30 exchanges). Each SVG is a dynamic import, so the bundler splits it into its own chunk and only loads it when shown.
   - `selfHosted({ baseUrl, pattern })`: the app's own directory, named `{code}.{mic}.svg` then `{code}.svg` (`600519.XSHG.svg`), `crypto/{code}.svg`, `venues/{venue}.svg`.
   - `urlTemplate({ template, params })`: any logo service or CDN, for example Logo.dev: `https://img.logo.dev/ticker/{code}?token={token}`. The key comes from the app; this package never holds one.
+  - `drawn({ draw })`: draws a badge on the spot for a stock no other source has; put it last. Pass `companyMark` from [`@xartlab/company-marks`](https://github.com/XartLab/company-marks) (MIT, original drawings by industry, no trademarks). The query's `name` and `industry` choose the object.
 - **Logo-service presets** (URLs and requests only; the app supplies the key):
   - `companiesLogo({ token })`: companieslogo.com API. Shanghai `600519.SS`, Shenzhen `000001.SZ`, Hong Kong `0700.HK`, US bare tickers; Beijing (BJSE) is not supported yet. The API returns JSON, so the candidate is a loader. Its terms allow downloading and self-hosting, so prefer the CLI.
   - `logoDev({ token })`: Logo.dev. With a domain, `img.logo.dev/{domain}` (works worldwide, including A-shares); US stocks also get `img.logo.dev/ticker/{code}` (NYSE / NASDAQ only).

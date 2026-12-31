@@ -1,7 +1,15 @@
 // SPDX-License-Identifier: MIT
 import { describe, expect, it } from 'vite-plus/test'
 import { LogoCache, svgDataUrl } from './cache.ts'
-import { fillTemplate, type LogoCandidate, resolveLogo, selfHosted, selfHostedPath, urlTemplate } from './resolve.ts'
+import {
+  drawn,
+  fillTemplate,
+  type LogoCandidate,
+  resolveLogo,
+  selfHosted,
+  selfHostedPath,
+  urlTemplate,
+} from './resolve.ts'
 import { WEB3ICONS_COUNTS, hasWeb3Token, web3ExchangeId, web3icons } from './web3icons.ts'
 
 const urls = (c: LogoCandidate[]) => c.map((x) => (typeof x.source === 'string' ? x.source : `<load ${x.key}>`))
@@ -33,6 +41,26 @@ describe('解析', () => {
     // 不带场所的 AAPL 类别是 unknown：web3icons 不拿币标配它，徽标服务也不收（它只收 stock）。
     expect(urls(resolveLogo({ symbol: 'AAPL' }, providers))).toEqual(['/logos/AAPL.svg'])
     expect(urls(resolveLogo({ symbol: 'META' }, providers))).toEqual(['/logos/META.svg'])
+  })
+
+  it('自己画：只给股票画，排在最后；代码、场所、名称、行业都传给画图函数', () => {
+    const seen: unknown[] = []
+    const list = [
+      selfHosted({ baseUrl: '/logos' }),
+      drawn({
+        draw: (company) => {
+          seen.push(company)
+          return '<svg/>'
+        },
+      }),
+    ]
+    const stock = urls(resolveLogo({ symbol: 'sh600519', name: '贵州茅台', industry: '酒' }, list))
+    expect(stock.at(-1)).toBe(svgDataUrl('<svg/>'))
+    expect(stock[0]).toBe('/logos/600519.XSHG.svg')
+    expect(seen).toEqual([{ code: '600519', venue: 'XSHG', name: '贵州茅台', industry: '酒' }])
+    expect(urls(resolveLogo({ symbol: 'BTCUSDT' }, list))).toEqual(['/logos/crypto/BTC.svg'])
+    expect(urls(resolveLogo({ symbol: 'META' }, list))).toEqual(['/logos/META.svg'])
+    expect(seen).toHaveLength(1)
   })
 
   it('交易所：kind venue 走 web3icons 的交易所标与自托管的 venues/', () => {
