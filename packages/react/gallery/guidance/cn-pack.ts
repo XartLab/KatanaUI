@@ -57,6 +57,16 @@ const cnPack: GuidanceMap = {
       '表的键盘照 DataGrid：上下键走行，Enter 打开。',
     ],
   },
+  'two-way-rank': {
+    aliases: ['资金流入流出', '两边对排', 'Butterfly ranking', 'Tornado chart'],
+    use: ['同时看两头最大的几个：板块资金流出与流入、买方与卖方。', '放进矮而窄的看板格子，200px 宽也看得清名字和数。'],
+    avoid: ['一列里一条零轴用 attribution-bars。', '要看钱从哪流到哪用 flow-sankey。'],
+    a11y: [
+      '两边各是一个有名字的 region，行是 button，选中状态带 aria-pressed。',
+      '方向写在标题里，不只靠颜色与左右。',
+      '条是装饰，读屏只读名字、第二个读数与数值。',
+    ],
+  },
   'net-buy-bar': {
     aliases: ['龙虎榜', 'Dragon tiger list', 'Top traders', '席位'],
     use: ['盘后看上榜个股的净买方向与大小，点开看买卖前五席位。', '机构席位一眼分出来（「机构」标签）。'],

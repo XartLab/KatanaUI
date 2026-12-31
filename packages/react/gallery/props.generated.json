@@ -40438,6 +40438,12 @@
           "description": "品种徽标的图片地址；不给就画字母圆标。"
         },
         {
+          "name": "note",
+          "type": "string",
+          "required": false,
+          "description": "名称后面的短注（「4 天 3 板」「竞价」），次要色；调用方写好。"
+        },
+        {
           "name": "status",
           "type": "LadderStatus",
           "required": true,
@@ -89139,6 +89145,168 @@
         }
       ]
     },
+    "TwoWayRank": {
+      "kind": "component",
+      "source": "src/quant/two-way-rank.tsx",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name of the whole figure."
+        },
+        {
+          "name": "left",
+          "type": "TwoWayRankSide",
+          "required": true,
+          "description": "The left side: title, tone and items in display order."
+        },
+        {
+          "name": "right",
+          "type": "TwoWayRankSide",
+          "required": true,
+          "description": "The right side."
+        },
+        {
+          "name": "formatValue",
+          "type": "(value: number) => string",
+          "required": true,
+          "description": "Turns a value into its text."
+        },
+        {
+          "name": "selected",
+          "type": "string | null",
+          "required": false,
+          "description": "The selected row id."
+        },
+        {
+          "name": "onSelect",
+          "type": "(item: TwoWayRankItem, side: 'left' | 'right') => void",
+          "required": false,
+          "description": "Called with the row and its side; rows are plain text without it."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class name on the root."
+        }
+      ]
+    },
+    "TwoWayRankItem": {
+      "kind": "type",
+      "source": "src/quant/two-way-rank.tsx",
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "value",
+          "type": "number",
+          "required": true,
+          "description": "Size of the bar; the sign is ignored because the side already says the direction."
+        },
+        {
+          "name": "note",
+          "type": "{ text: string; tone?: 'up' | 'down' }",
+          "required": false,
+          "description": "Short second reading, such as the price change, with its own tone."
+        },
+        {
+          "name": "rest",
+          "type": "boolean",
+          "required": false,
+          "description": "A remainder row (\"12 others\"): shown, not clickable, and left out of the scale."
+        }
+      ]
+    },
+    "TwoWayRankProps": {
+      "kind": "type",
+      "source": "src/quant/two-way-rank.tsx",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name of the whole figure."
+        },
+        {
+          "name": "left",
+          "type": "TwoWayRankSide",
+          "required": true,
+          "description": "The left side: title, tone and items in display order."
+        },
+        {
+          "name": "right",
+          "type": "TwoWayRankSide",
+          "required": true,
+          "description": "The right side."
+        },
+        {
+          "name": "formatValue",
+          "type": "(value: number) => string",
+          "required": true,
+          "description": "Turns a value into its text."
+        },
+        {
+          "name": "selected",
+          "type": "string | null",
+          "required": false,
+          "description": "The selected row id."
+        },
+        {
+          "name": "onSelect",
+          "type": "(item: TwoWayRankItem, side: 'left' | 'right') => void",
+          "required": false,
+          "description": "Called with the row and its side; rows are plain text without it."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Extra class name on the root."
+        }
+      ]
+    },
+    "TwoWayRankSide": {
+      "kind": "type",
+      "source": "src/quant/two-way-rank.tsx",
+      "props": [
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "tone",
+          "type": "'up' | 'down'",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "items",
+          "type": "readonly TwoWayRankItem[]",
+          "required": true,
+          "description": ""
+        },
+        {
+          "name": "empty",
+          "type": "string",
+          "required": true,
+          "description": ""
+        }
+      ]
+    },
     "TypeToSearchOptions": {
       "kind": "type",
       "source": "src/lib/use-type-to-search.ts",
@@ -99955,6 +100123,16 @@
           "description": "Trading minutes that must have passed before any projection (same-time or elapsed) is given; 5 by default."
         }
       ]
+    },
+    "twoWayMax": {
+      "kind": "function",
+      "source": "src/quant/two-way-rank.tsx",
+      "props": []
+    },
+    "twoWayShare": {
+      "kind": "function",
+      "source": "src/quant/two-way-rank.tsx",
+      "props": []
     },
     "typeCounts": {
       "kind": "function",

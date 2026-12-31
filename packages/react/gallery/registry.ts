@@ -1830,6 +1830,37 @@ export const PAGES: readonly DocPage[] = [
     ],
   },
   {
+    id: 'two-way-rank',
+    group: 'quant',
+    cardHeight: 220,
+    title: 'TwoWayRank 两边对排的名次表',
+    summary:
+      '两份名次面对面排（流出 / 流入、卖 / 买）：条从中间往两边长，两边同一个刻度，长短直接能比；一行是名字、第二个短读数（如涨跌幅）与数值，行高 22px。',
+    exports: ['TwoWayRank', 'twoWayMax', 'twoWayShare'],
+    propParts: [
+      {
+        part: 'TwoWayRank',
+        note: '一边是 TwoWayRankSide（标题、色调、排好次序的行、空的时候写什么），行是 TwoWayRankItem。',
+      },
+    ],
+    states: [
+      '颜色：tone 是 up 或 down，取 --k-tone-up / --k-tone-down 的字色混 22% 当条底，字用主文字色。',
+      '选中：选中底色加左侧 2px 竖条，aria-pressed 报状态；不给 onSelect 时是普通文字。',
+      '合并行（rest）：次要字色，不能点、不画条、不进刻度。',
+      '窄于 400px 收起第二个读数；名字超出省略，悬停看全名。',
+      '一边空：写这一边的 empty。',
+    ],
+    donts: [
+      '不要一边传正一边传负来表示方向：方向由在哪一边说。',
+      '不要把几百行全传进来：取前几名，剩下的合成一行 rest。',
+    ],
+    composition: 'TwoWayRank\n  左 section：标题 · 列表（条 | 名字 | 第二个读数 | 数值）\n  右 section（同上）',
+    keys: [
+      ['Tab', '在行间移动'],
+      ['Enter / Space', '选中这一行'],
+    ],
+  },
+  {
     id: 'net-buy-bar',
     group: 'quant',
     cardHeight: 400,
@@ -14320,7 +14351,7 @@ export const PAGES: readonly DocPage[] = [
     cardHeight: 1520,
     title: 'Emphasis 分量',
     summary:
-      '分量：同一个组件放在看板顶上当主角、放在中间当正文、放在边栏当一行，该画成什么样。三档：hero（主角：大数用 display 档，配迷你线；一个区里最多一处）、standard（正文，默认：完整的表、图、列表，数据用 data 档）、compact（一行：标签加读数并排，表只留前几行且不出表头，列表一行一条）。用 EmphasisProvider 包一层，里面的件各自读 useEmphasis()，往下继承，里层盖住外层。分量只改字号档、显示多少、要不要表头；不改颜色，不改密度（密度仍由 data-density 管）。现在认分量的：QuoteCard、PriceTag、GaugeBar、DataGrid、NewsFeed；别的件照 standard 画。',
+      '分量：同一个组件放在看板顶上当主角、放在中间当正文、放在边栏当一行，该画成什么样。三档：hero（主角：大数用 display 档，配迷你线；一个区里最多一处）、standard（正文，默认：完整的表、图、列表，数据用 data 档）、compact（一行：标签加读数并排，表只留前几行且不出表头，列表一行一条）。用 EmphasisProvider 包一层，里面的件各自读 useEmphasis()，往下继承，里层盖住外层。分量只改字号档、显示多少、要不要表头；不改颜色，不改密度（密度仍由 data-density 管）。现在认分量的：QuoteCard、PriceTag、GaugeBar、DataGrid、NewsFeed、LimitLadder、RangeScrubber、TurnoverForecast（后三个只认 compact，给看板小格子用）；别的件照 standard 画。',
     exports: ['EmphasisProvider', 'useEmphasis'],
     propParts: [
       { part: 'EmphasisProvider', note: '只渲染 context，不渲染元素。' },

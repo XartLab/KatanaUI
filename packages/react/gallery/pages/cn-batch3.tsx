@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+import { EmphasisProvider } from '../../src/layout/emphasis.tsx'
 import { useState } from 'react'
 import { DataGrid, type GridColumn, type GridColumnLayout } from '../../src/blocks/index.ts'
 import {
@@ -111,6 +112,9 @@ export function RangeScrubberDemo() {
       <p className="gal-note">窄容器（480px），没给快捷钮与口径，全天：</p>
       <div className="gal-wide" data-testid="range-scrubber-narrow" style={{ maxWidth: 480 }}>
         <RangeScrubber defaultValue={['10:00', '14:00']} />
+        <EmphasisProvider value="compact">
+          <RangeScrubber defaultValue={['10:00', '14:00']} />
+        </EmphasisProvider>
       </div>
       <RangeScrubberWorst />
     </>
@@ -150,6 +154,9 @@ function WorstScrubber({ caption, ...props }: { caption: string } & Parameters<t
         {caption}
       </span>
       <RangeScrubber presets={WORST_SCRUB_PRESETS} metrics={WORST_SCRUB_METRICS} {...props} />
+      <EmphasisProvider value="compact">
+        <RangeScrubber {...props} />
+      </EmphasisProvider>
     </div>
   )
 }

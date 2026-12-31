@@ -28,6 +28,7 @@ import { ValuationBandUsage } from '../gallery/usage/ValuationBandUsage.tsx'
 import { RobustnessGateUsage } from '../gallery/usage/RobustnessGateUsage.tsx'
 import { UnderwaterChartUsage } from '../gallery/usage/UnderwaterChartUsage.tsx'
 import { WalkForwardMatrixUsage } from '../gallery/usage/WalkForwardMatrixUsage.tsx'
+import { LadderTileUsage, TwoWayRankUsage, TwoWayRankWorst } from '../gallery/usage/TwoWayRankUsage.tsx'
 import { mount } from './render.tsx'
 import { settled } from './settle.ts'
 
@@ -49,6 +50,8 @@ const items: Record<string, React.ReactNode> = {
     <>
       <UpLadderDemo />
       <DownLadderDemo />
+      <LadderTileUsage />
+      <LadderTileUsage width={300} />
     </>
   ),
   'market-heatmap': <MarketHeatmapUsage />,
@@ -68,11 +71,17 @@ const items: Record<string, React.ReactNode> = {
   'seasonal-chart': <SeasonalChartUsage />,
   'slope-chart': <SlopeChartUsage />,
   'vintage-series': <VintageSeriesUsage />,
+  'two-way-rank': (
+    <>
+      <TwoWayRankUsage />
+      <TwoWayRankWorst />
+    </>
+  ),
 }
 
 const settle: Record<string, number> = { 'page-preloader': 1500 }
 // A 股件按 A 股的涨跌约定截：根上 data-updown="cn"（红涨绿跌，照 #78 的 cn-pack），截完还原。
-const cnUpdown = new Set(['limit-ladder'])
+const cnUpdown = new Set(['limit-ladder', 'two-way-rank'])
 
 // Freeze the clock (Date only, so timers still run): today/relative-time cells must not drift between days.
 beforeAll(() => {
@@ -171,3 +180,19 @@ async function seasonalChecks(theme: 'graphite' | 'console') {
   expect(months.length).toBeLessThan(12)
   await expect(page.getByTestId('frame')).toMatchScreenshot(`${theme}-quant-seasonal-chart-narrow`)
 }
+
+test('TwoWayRank：点一行选中，再点取消；合并行不能点', async () => {
+  await page.viewport(960, 800)
+  await mount(
+    <div style={{ width: 480 }}>
+      <TwoWayRankUsage />
+    </div>,
+  )
+  const out = page.getByRole('button', { name: /示例白酒/ })
+  await userEvent.click(out)
+  await expect.element(out).toHaveAttribute('aria-pressed', 'true')
+  await expect.element(page.getByRole('button', { name: /示例网络安全/ })).toHaveAttribute('aria-pressed', 'false')
+  await userEvent.click(out)
+  await expect.element(out).toHaveAttribute('aria-pressed', 'false')
+  expect(page.getByRole('button', { name: /其他/ }).elements()).toHaveLength(0)
+})

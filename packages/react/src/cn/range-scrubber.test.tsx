@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 import { renderToStaticMarkup } from 'react-dom/server'
+import { EmphasisProvider } from '../layout/emphasis.tsx'
 import { describe, expect, it } from 'vite-plus/test'
 import { RangeScrubber } from './range-scrubber.tsx'
 import {
@@ -195,4 +196,15 @@ describe('RangeScrubber 最坏情况', () => {
     expect(html).not.toContain('aria-pressed="true"')
     expect(html.match(/<button[^>]*disabled/g)?.length).toBe(2)
   })
+})
+
+it('分量 compact 标在根上，标准时不标', () => {
+  expect(renderToStaticMarkup(<RangeScrubber />)).not.toContain('data-emphasis')
+  expect(
+    renderToStaticMarkup(
+      <EmphasisProvider value="compact">
+        <RangeScrubber />
+      </EmphasisProvider>,
+    ),
+  ).toContain('data-emphasis="compact"')
 })

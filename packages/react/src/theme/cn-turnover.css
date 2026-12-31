@@ -108,3 +108,26 @@
 .k-cnturn-controls button:focus-visible {
   outline: 2px solid var(--focus-ring);
 }
+/* 小格子：铺满给的高度，曲线占剩下的高（最矮 28px），对比与说明排一行；没在回看时不画「回到最新」。 */
+.k-cnturn[data-emphasis='compact'] {
+  display: grid;
+  grid-template: auto minmax(28px, 1fr) auto / auto minmax(0, 1fr);
+  flex: 1 1 auto;
+  gap: var(--space-1) var(--space-3);
+  min-height: 0;
+}
+.k-cnturn[data-emphasis='compact'] .k-cnturn-history {
+  display: contents;
+}
+.k-cnturn[data-emphasis='compact'] .k-cnturn-plot {
+  position: relative;
+  grid-column: 1 / -1;
+}
+.k-cnturn[data-emphasis='compact'] .k-cnturn-plot svg {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+}
+.k-cnturn[data-emphasis='compact'] .k-cnturn-controls button[data-idle] {
+  display: none;
+}

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 import { renderToStaticMarkup } from 'react-dom/server'
+import { EmphasisProvider } from '../layout/emphasis.tsx'
 import { expect, test } from 'vite-plus/test'
 import { LimitUpSealChart, sealSpan, type LimitUpSealRow } from './limit-up-seal-chart.tsx'
 import { TurnoverForecast } from './turnover-forecast.tsx'
@@ -118,4 +119,18 @@ test('封板图与公式面板：空态走同一个状态层，出错带重试�
   expect(panelEmpty).toContain('type="search"')
   const panelBusy = renderToStaticMarkup(<FormulaPanel items={[]} value={null} onValueChange={none} loading />)
   expect(panelBusy).toContain('type="search"')
+})
+
+test('预测成交：序列没给昨日同时刻就不画那一段；停在最新时「回到最新」标成空闲', () => {
+  const point = { time: '10:30', today: 4e11, forecast: 1.2e12 }
+  const without = renderToStaticMarkup(
+    <EmphasisProvider value="compact">
+      <TurnoverForecast series={[point]} />
+    </EmphasisProvider>,
+  )
+  expect(without).not.toContain('turnover-versus')
+  expect(without).toContain('data-emphasis="compact"')
+  expect(without).toContain('data-idle="true"')
+  const given = renderToStaticMarkup(<TurnoverForecast series={[{ ...point, yesterdaySameTime: 3e11 }]} />)
+  expect(given).toContain('turnover-versus')
 })

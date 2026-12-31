@@ -17,11 +17,13 @@ import { CommandPaletteDemo, HotkeysDemo, ShortcutSheetDemo } from './pages/hotk
 import {
   BoardStrengthRankDemo,
   NetBuyBarDemo,
+  TwoWayRankDemo,
   ReasonGroupListDemo,
   SentimentCycleDemo,
   ThemeHeatMatrixDemo,
   FormulaPanelDemo,
 } from './pages/cn-pack.tsx'
+import { LadderTileUsage } from './usage/TwoWayRankUsage.tsx'
 import { FlagMarkDemo } from './pages/watchlist-order.tsx'
 import { FileImportDemo, TemplateLibraryDemo } from './pages/research-calendar.tsx'
 import { InlineEditDemo, SplitButtonDemo, TagInputDemo } from './pages/arc-inputs.tsx'
@@ -538,6 +540,7 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
     <>
       <LimitLadderDemo />
       <LadderBreadthDemo />
+      <LadderTileUsage />
       <LimitLadderContract />
     </>
   ),
@@ -551,6 +554,7 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
   'reason-group-list': ReasonGroupListDemo,
   'board-strength-rank': BoardStrengthRankDemo,
   'net-buy-bar': NetBuyBarDemo,
+  'two-way-rank': TwoWayRankDemo,
   'positions-table': PositionsTableDemo,
   'orders-table': OrdersTableDemo,
   'account-equity': AccountEquityDemo,

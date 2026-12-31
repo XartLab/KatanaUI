@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { cn } from '../lib/cn.ts'
+import { useEmphasis } from '../layout/emphasis.tsx'
 import { ToggleGroup, ToggleGroupItem } from '../primitives/toggle-group.tsx'
 import { moveThumb, nearestThumb, stepValue, type Thumb } from '../patterns/range-histogram-model.ts'
 import { FLOW_MINUTES } from './flow-race-model.ts'
@@ -104,6 +105,8 @@ export function RangeScrubber({
   labels = cnLabelsZh.rangeScrubber,
   className,
 }: RangeScrubberProps) {
+  // 分量 compact：不带框和刻度字，矮轴跟读数排一行（有快捷钮时折行），给小格子用。
+  const compact = useEmphasis() === 'compact'
   const top = scrubNow(now)
   // 不受控时的初始区间按挂载时的「现在」定；盘前（top 为 0）还没有能选的分钟，先记成 null（没选过），
   // 等「现在」进了交易时段再按 defaultValue 或开盘到现在定下来（渲染中调整状态，只发生一次）。之后用户拖过的区间不再被「现在」覆盖。
@@ -186,7 +189,12 @@ export function RangeScrubber({
   const to = scrubClock(range[1], 'high')
 
   return (
-    <section className={cn('k-rs', className)} data-slot="range-scrubber" aria-label={labels.region}>
+    <section
+      className={cn('k-rs', className)}
+      data-slot="range-scrubber"
+      data-emphasis={compact ? 'compact' : undefined}
+      aria-label={labels.region}
+    >
       <div className="k-rs-head">
         <output className="k-rs-readout" data-slot="range-scrubber-readout">
           {beforeOpen ? (labels.beforeOpen ?? '未开盘') : labels.span(from, to, range[1] - range[0])}

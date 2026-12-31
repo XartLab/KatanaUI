@@ -19,6 +19,7 @@ import {
 import { ThemeHeatMatrix, type ThemeHeatPos } from '../../src/quant/index.ts'
 import { BOARDS } from '../usage/BoardStrengthRankUsage.tsx'
 import { DRAGON_ITEMS } from '../usage/NetBuyBarUsage.tsx'
+import { TwoWayRankUsage, TwoWayRankWorst } from '../usage/TwoWayRankUsage.tsx'
 import { REASON_GROUPS } from '../usage/ReasonGroupListUsage.tsx'
 import { SENTIMENT_DAYS, SENTIMENT_METRICS, SENTIMENT_STAGES } from '../usage/SentimentCycleUsage.tsx'
 import { HEAT_DATES, HEAT_ROWS } from '../usage/ThemeHeatMatrixUsage.tsx'
@@ -290,6 +291,19 @@ function BoardStrengthRankLimit() {
         empty: '没有板块数据',
       }}
     />
+  )
+}
+
+export function TwoWayRankDemo() {
+  useCnUpdown()
+  return (
+    <div className="gal-stack" style={{ width: '100%', maxWidth: 560 }}>
+      <p className="gal-note">
+        {NOTE} 两边同一个刻度；「其他」不能点，也不进刻度。下面是超长、一边空、一行、200px 宽。
+      </p>
+      <TwoWayRankUsage />
+      <TwoWayRankWorst />
+    </div>
   )
 }
 
