@@ -12,6 +12,8 @@
 .k-theme-cell {
   display: flex;
   min-width: 0;
+  /* 宿主把不相关的卡变暗、再亮回来时渐变。 */
+  transition: opacity var(--dur-hover) var(--ease-hover);
 }
 .k-theme-card {
   display: flex;

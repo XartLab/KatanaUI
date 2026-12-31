@@ -36968,6 +36968,7 @@ th.k-xrates-head[scope="row"] {
 
 .k-theme-cell {
   min-width: 0;
+  transition: opacity var(--dur-hover) var(--ease-hover);
   display: flex;
 }
 
