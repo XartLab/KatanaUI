@@ -81,6 +81,11 @@ describe('SearchField', () => {
       <div style={{ width: 240 }}>
         <SearchField variant="ghost" label="列表搜索" labels={{ clear: '清空' }} />
         <div role="listbox" aria-label="候选">
+          <div style={{ display: 'none' }}>
+            <div role="option" tabIndex={-1}>
+              祖先隐藏项
+            </div>
+          </div>
           <div role="option" tabIndex={-1} aria-disabled="true">
             停牌项
           </div>
@@ -89,6 +94,9 @@ describe('SearchField', () => {
           </div>
           <div role="option" tabIndex={-1}>
             最后项
+          </div>
+          <div role="option" tabIndex={-1} style={{ visibility: 'hidden' }}>
+            不可见尾项
           </div>
         </div>
       </div>,

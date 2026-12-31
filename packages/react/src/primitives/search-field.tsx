@@ -47,9 +47,18 @@ export type SearchFieldProps = Omit<
 const ARIA_ITEM_SELECTOR = '[role="option"], [role="menuitem"], [role="treeitem"]'
 const FALLBACK_ITEM_SELECTOR = '[role="row"][tabindex], button, a[href], [tabindex]'
 
+const isVisiblyFocusable = (node: HTMLElement): boolean => {
+  if (typeof node.checkVisibility === 'function') {
+    return node.checkVisibility({ checkVisibilityCSS: true, contentVisibilityAuto: true })
+  }
+  const style = getComputedStyle(node)
+  return style.display !== 'none' && style.visibility !== 'hidden' && style.visibility !== 'collapse'
+}
+
 const isUsableItem = (node: HTMLElement, allowNegativeTabIndex: boolean): boolean => {
   if (node.matches(':disabled') || node.getAttribute('aria-disabled') === 'true') return false
   if (node.hasAttribute('hidden') || node.closest('[hidden], [inert], [aria-hidden="true"]')) return false
+  if (!isVisiblyFocusable(node)) return false
   const tabIndexAttr = node.getAttribute('tabindex')
   if (allowNegativeTabIndex) return node.tabIndex >= 0 || tabIndexAttr !== null
   return tabIndexAttr !== '-1' && node.tabIndex >= 0
