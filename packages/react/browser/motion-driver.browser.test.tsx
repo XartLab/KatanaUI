@@ -274,9 +274,10 @@ describe('motion 定格后继续接上时间（#415）', () => {
       const started = performance.now()
       clock.auto()
       await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
-      const x1 = readFrame(box).x
-      const wall = performance.now() - started
       clock.manual()
+      const wall = performance.now() - started
+      // 定格后再读：motion 与时钟停在同一刻。先读再定格，中间机器一忙两边就差一截（#566）。
+      const x1 = readFrame(box).x
       // 时钟只走了这两帧的墙上时间，motion 画出来的跟模型在时钟时间上对得上：没有补上定格的那段墙上时间。
       expect(clock.now() - before, `第 ${round} 轮：时钟走的不超过真实过去的时间`).toBeLessThanOrEqual(wall + 1)
       expect(x1, `第 ${round} 轮：继续后接着走`).toBeGreaterThan(x0)
@@ -284,6 +285,24 @@ describe('motion 定格后继续接上时间（#415）', () => {
       await new Promise((r) => setTimeout(r, 400))
       expect(readFrame(box).x, `第 ${round} 轮：再定格也停得住`).toBe(x1)
     }
+    controls.stop()
+  })
+})
+
+describe('机器忙的时候再定格（#566）', () => {
+  test('最后一帧之后主线程卡了 200ms 才定格：新开始的 motion 动画第一步只走一帧，不把卡住的时间补上', async () => {
+    clock.auto()
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
+    const until = performance.now() + 200
+    while (performance.now() < until);
+    clock.manual()
+    const frame = await mount(<div style={{ width: 20, height: 20 }} />)
+    const box = frame.firstElementChild as HTMLElement
+    const controls = motionAnimate(box, { x: 100 }, settle)
+    const token = MOTION_TOKENS.settle
+    const samples = traceTrajectory(clock, () => readFrame(box), token.ms + 3 * FRAME_MS)
+    const bad = compareTrajectory(samples, (t) => ({ x: 100 * token.ease(clamp01(t / token.ms)) }))
+    expect(bad, report(bad)).toEqual([])
     controls.stop()
   })
 })

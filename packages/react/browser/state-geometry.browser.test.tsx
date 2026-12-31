@@ -341,12 +341,24 @@ describe('列表补位：一条收起，剩下的平滑补上', () => {
     const second = q('[data-testid="second"]')
     const start = rect(second).top
     c.set('closing')
-    setTimeout(() => c.set('gone'), TOAST_EXIT_MS)
-    const times = [performance.now()]
-    const tops = [start, ...(await sample(() => rect(second).top, TOAST_EXIT_MS + 300, times))]
+    // 把收起的过渡停住，按 60 帧一帧一帧推着量：墙上时间采样时，读数的时刻与画面那一帧的时刻对不上，机器一忙就算出假的跳变（#566）。
+    const first = q('[data-testid="first"]')
+    await expect.poll(() => first.hasAttribute('data-collapsing')).toBe(true)
+    const folding = first.getAnimations()
+    expect(folding.length, '收起是过渡，不是直接摘掉').toBeGreaterThan(0)
+    for (const animation of folding) animation.pause()
+    const tops = [start]
+    for (let t = 0; t <= TOAST_EXIT_MS + 1000 / 60; t += 1000 / 60) {
+      for (const animation of folding) animation.currentTime = t
+      tops.push(rect(second).top)
+    }
+    // 到时间摘掉节点：这一下也不许跳。
+    c.set('gone')
+    await expect.poll(() => document.querySelector('[data-testid="first"]')).toBeNull()
+    tops.push(rect(second).top)
     const end = tops.at(-1)!
     expect(start - end, '第二条补到第一条的位置').toBeGreaterThan(30)
-    expect(maxStepPerFrame(tops, times), '没有单帧跳变').toBeLessThanOrEqual(12)
+    expect(maxStep(tops), '没有单帧跳变').toBeLessThanOrEqual(12)
   })
 })
 
