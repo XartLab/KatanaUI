@@ -14518,6 +14518,10 @@ button.k-sysmon-link-body:focus-visible {
   max-width: 100%;
 }
 
+.k-grid.is-fit[data-columns-hidden] {
+  width: 100%;
+}
+
 .k-grid-body {
   outline: none;
   flex-direction: column;

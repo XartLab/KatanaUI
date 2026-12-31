@@ -124,3 +124,16 @@ test('列优先级：窄容器收起低优先级的列，「+N cols」点开显�
   await expect(toggle).toHaveCount(0)
   expect(await names(demo)).toHaveLength(8)
 })
+
+test('自适应表在宽屏缩窄后再放宽，主力净买列自动恢复', async ({ page }) => {
+  await open(page)
+  const sector = page.getByTestId('grid-ashare')
+  const net = heads(sector).filter({ hasText: '主力净买' })
+  await page.setViewportSize({ width: 1440, height: 960 })
+  await expect(net).toBeVisible()
+  await page.setViewportSize({ width: 390, height: 844 })
+  await expect(net).toHaveCount(0)
+  await page.setViewportSize({ width: 1440, height: 960 })
+  await expect(net).toBeVisible()
+  await expect(heads(sector)).toHaveCount(4)
+})

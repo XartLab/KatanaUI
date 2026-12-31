@@ -115,3 +115,20 @@ describe('数据联动', () => {
     expect(nextDataSelection(patch, { range: { from: 20, to: 1 } })).toBe(patch)
   })
 })
+
+it('执行方式与时段、场所取交集，不从订单类型猜测。换策略清理方式，换方式清理订单', () => {
+  const rows = [
+    { venue: 'A', execution_method: 'one', time: 5 },
+    { venue: 'B', execution_method: 'one', time: 5 },
+    { venue: 'A', execution_method: 'two', time: 5 },
+    { venue: 'A', time: 5, type: 'one' },
+  ]
+  const scope = { strategy: 's1', venue: 'A', range: { from: 5, to: 6 }, order: 'X', fill: 'Y' }
+  const next = nextDataSelection(scope, { executionMethod: 'one' })
+  expect(linkedRows(rows, next)).toEqual([rows[0]])
+  expect(next.order).toBeUndefined()
+  expect(next.fill).toBeUndefined()
+  expect(nextDataSelection(next, { strategy: 's2' }).executionMethod).toBeUndefined()
+  expect(nextDataSelection(next, { venue: 'B' }).executionMethod).toBe('one')
+  expect(dataPoint({ algoMethod: 'three' })).toEqual({ executionMethod: 'three' })
+})

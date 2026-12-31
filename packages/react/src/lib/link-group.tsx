@@ -15,6 +15,7 @@ export type LinkGroupState = {
   venue?: string
   order?: string
   fill?: string
+  executionMethod?: string
   sector?: string
   tradeDate?: string
   symbol?: string
@@ -42,6 +43,7 @@ export const LINK_FIELDS: readonly LinkField[] = [
   'venue',
   'order',
   'fill',
+  'executionMethod',
   'sector',
   'tradeDate',
 ]

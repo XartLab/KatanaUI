@@ -19740,6 +19740,12 @@
           "description": ""
         },
         {
+          "name": "executionMethod",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
           "name": "sector",
           "type": "string",
           "required": false,
@@ -19801,6 +19807,12 @@
         },
         {
           "name": "venue",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "executionMethod",
           "type": "string",
           "required": false,
           "description": ""
@@ -42650,6 +42662,12 @@
         },
         {
           "name": "fill",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "executionMethod",
           "type": "string",
           "required": false,
           "description": ""
@@ -96672,6 +96690,12 @@
           "description": ""
         },
         {
+          "name": "executionMethod",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
           "name": "sector",
           "type": "string",
           "required": false,
@@ -97158,6 +97182,12 @@
           "description": ""
         },
         {
+          "name": "executionMethod",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
           "name": "sector",
           "type": "string",
           "required": false,
@@ -97639,6 +97669,12 @@
           "description": ""
         },
         {
+          "name": "executionMethod",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
           "name": "sector",
           "type": "string",
           "required": false,
@@ -97694,6 +97730,12 @@
         },
         {
           "name": "venue",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "executionMethod",
           "type": "string",
           "required": false,
           "description": ""

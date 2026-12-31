@@ -72,6 +72,7 @@ export type LinkGroupState = {
   venue?: string;
   order?: string;
   fill?: string;
+  executionMethod?: string;
   sector?: string;
   tradeDate?: string;
   symbol?: string;
@@ -632,8 +633,8 @@ export type UptimeBarsProps = ChartViewProps & ChartStatusProps & {
   className?: string;
 };
 export declare function UptimeBars({ cells, label, statusLabels, availability, actionLabels, tableLabel, tableHead, onExport, onFullscreen, onCopyImage, source, range, idle, onSelect, loading, loadingText, emptyText, emptyDescription, error, className }: UptimeBarsProps): import("react").JSX.Element;
-declare const dimensions: readonly ["account", "strategy", "venue", "symbol", "order", "fill", "sector", "tradeDate"];
-declare const fields: readonly ["account", "strategy", "venue", "symbol", "order", "fill", "sector", "tradeDate", "range", "brush"];
+declare const dimensions: readonly ["account", "strategy", "venue", "symbol", "order", "fill", "executionMethod", "sector", "tradeDate"];
+declare const fields: readonly ["account", "strategy", "venue", "symbol", "order", "fill", "executionMethod", "sector", "tradeDate", "range", "brush"];
 type Dimension = (typeof dimensions)[number];
 export type DataSelection = Pick<LinkGroupState, (typeof fields)[number]>;
 export type DataPoint = Pick<DataSelection, Dimension> & {
@@ -644,7 +645,7 @@ export type DataFields = Partial<Record<keyof DataPoint, string>>;
 export declare function dataField(rows: readonly object[], dimension: keyof DataPoint): string | undefined;
 /** 一张表只解析一次列名。冲突列不按行猜；数据源可声明异名列，传空字符串关闭该维度。 */
 export declare function bindData<T extends object>(rows: readonly T[], schema?: DataFields): {
-  columns: Partial<Record<"account" | "fill" | "order" | "sector" | "strategy" | "symbol" | "time" | "tradeDate" | "venue", string>>;
+  columns: Partial<Record<"account" | "executionMethod" | "fill" | "order" | "sector" | "strategy" | "symbol" | "time" | "tradeDate" | "venue", string>>;
   point: (row: T) => DataPoint;
   rows: (selection: DataSelection, except?: readonly (keyof DataSelection)[]) => T[];
 };
@@ -660,7 +661,7 @@ export declare function useDataLink(group: string | null): {
   state: LinkGroupState;
   select: (patch: DataSelection) => void;
   bind<T extends object>(rows: readonly T[], schema?: DataFields): {
-    columns: Partial<Record<"account" | "fill" | "order" | "sector" | "strategy" | "symbol" | "time" | "tradeDate" | "venue", string>>;
+    columns: Partial<Record<"account" | "executionMethod" | "fill" | "order" | "sector" | "strategy" | "symbol" | "time" | "tradeDate" | "venue", string>>;
     point: (row: T) => DataPoint;
     rows: (selection: DataSelection, except?: readonly (keyof DataSelection)[]) => T[];
     visible: (except?: readonly (keyof DataSelection)[]) => T[];

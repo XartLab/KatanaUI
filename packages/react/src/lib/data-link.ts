@@ -3,7 +3,7 @@ import { useLinkGroup, type LinkGroupState } from './link-group.tsx'
 
 // 组件只声明数据的坐标，不相互持有引用。层级从左向右收窄，改父项时一次性清掉旧下钻。
 const hierarchy = ['account', 'strategy', 'venue', 'symbol', 'order', 'fill'] as const
-const dimensions = [...hierarchy, 'sector', 'tradeDate'] as const
+const dimensions = [...hierarchy, 'executionMethod', 'sector', 'tradeDate'] as const
 const fields = [...dimensions, 'range', 'brush'] as const
 type Dimension = (typeof dimensions)[number]
 export type DataSelection = Pick<LinkGroupState, (typeof fields)[number]>
@@ -18,6 +18,7 @@ const names: Record<keyof DataPoint, readonly string[]> = {
   symbol: ['symbol', 'instrument', 'instrumentId', 'instrument_id'],
   order: ['orderId', 'clientOrderId', 'client_order_id'],
   fill: ['fillId', 'tradeId', 'trade_id', 'execId'],
+  executionMethod: ['executionMethod', 'execution_method', 'algoMethod'],
   sector: ['sector'],
   tradeDate: ['tradeDate', 'trade_date'],
   time: ['time', 'tsEvent', 'ts_event'],
@@ -97,6 +98,7 @@ export function nextDataSelection(current: DataSelection, patch: DataSelection):
   const level = hierarchy.findIndex((key) => Object.hasOwn(patch, key) && patch[key] !== current[key])
   if (level !== -1) for (const key of hierarchy.slice(level + 1)) next[key] = undefined
   if (level === 0 || level === 1) {
+    next.executionMethod = undefined
     next.range = null
     next.brush = null
   }
@@ -113,7 +115,7 @@ export function nextDataSelection(current: DataSelection, patch: DataSelection):
       return current
     next.brush = b ?? null
   }
-  if ('brush' in patch || 'range' in patch || 'tradeDate' in patch || 'sector' in patch) {
+  if ('brush' in patch || 'range' in patch || 'tradeDate' in patch || 'sector' in patch || 'executionMethod' in patch) {
     next.order = undefined
     next.fill = undefined
   }

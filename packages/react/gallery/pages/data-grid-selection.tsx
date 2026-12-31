@@ -121,8 +121,8 @@ function WorstGrid({ rows, width, press }: { rows: readonly Order[]; width: numb
         sort={null}
         onSortChange={() => {}}
         selectionActions={() => (
-          <Button variant="danger" size="sm" className="h-5 px-2">
-            {LONG_ACTION}
+          <Button variant="danger" size="sm" title={LONG_ACTION} className="h-5 min-w-0 px-2">
+            <span className="truncate">{LONG_ACTION}</span>
           </Button>
         )}
       />
@@ -134,7 +134,11 @@ function WorstGrid({ rows, width, press }: { rows: readonly Order[]; width: numb
 export function DataGridSelectionWorstCase() {
   return (
     <DataGridHostProvider value={HOST}>
-      <div className="gal-stack" data-testid="grid-selection-worst" style={{ gap: 12, minWidth: 0, maxWidth: '100%' }}>
+      <div
+        className="gal-stack"
+        data-testid="grid-selection-worst"
+        style={{ gap: 12, minWidth: 0, width: '100%', maxWidth: 460 }}
+      >
         <p className="gal-note">最坏情况（演示数据）：一万行全选、超长批量操作名放进 320px 宽的表、只有 1 行。</p>
         <WorstGrid rows={MANY} width={460} press="all" />
         <WorstGrid rows={MANY.slice(0, 40)} width={320} press="first" />

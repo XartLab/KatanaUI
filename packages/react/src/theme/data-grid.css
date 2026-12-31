@@ -14,6 +14,10 @@
   flex: none;
   max-width: 100%;
 }
+/* 收列后用可用宽度重新测量，避免被剩余列的固有宽度锁住。 */
+.k-grid.is-fit[data-columns-hidden] {
+  width: 100%;
+}
 .k-grid-body {
   display: flex;
   flex: 1;

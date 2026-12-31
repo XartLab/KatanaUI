@@ -931,7 +931,7 @@ export function DataGrid<Row extends object>({
       <div
         ref={scroller}
         className={cn('k-grid-scroll', classNames.scroll)}
-        style={fit && maxHeight !== undefined ? { maxHeight } : undefined}
+        style={fit ? (maxHeight === undefined ? { scrollbarGutter: 'auto' } : { maxHeight }) : undefined}
         // 横向滚开了才给固定列不透明的底和右边的分隔线（样式在 data-grid.css）；直接改属性，不为它重画整张表。
         onScroll={(event) => {
           event.currentTarget.toggleAttribute('data-scrolled', event.currentTarget.scrollLeft > 0)
