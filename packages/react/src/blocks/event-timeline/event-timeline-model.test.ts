@@ -14,6 +14,7 @@ import {
   clusterMarkers,
   markerRows,
   timelineTicks,
+  timelineTipLayout,
   dayKey,
   dayMinuteToTime,
   fractionToMinute,
@@ -31,6 +32,48 @@ const CN: SessionMinutes = [
   [570, 690],
   [780, 900],
 ]
+
+describe('事件标记浮层', () => {
+  const viewport = { width: 1024, height: 768 }
+  const noBars = { top: 0, bottom: 0 }
+  const size = { width: 248, height: 52 }
+
+  it('1024 × 768 靠底的 RUN 不再从 748 延伸到 800，滚动后按新锚点择边', () => {
+    const run = { left: 436, right: 460, top: 700, bottom: 724 }
+    const layout = timelineTipLayout(run, viewport, noBars)!
+    const tip = layout.place(size)
+    expect(tip.side).toBe('top')
+    expect(tip.top + size.height).toBeLessThan(run.top)
+    expect(tip.left + size.width / 2).toBe(448)
+    const moved = timelineTipLayout({ ...run, top: 300, bottom: 324 }, viewport, noBars)!
+    expect(moved.place(size).side).toBe('bottom')
+    expect(timelineTipLayout(run, { width: 1024, height: 920 }, noBars)!.place(size).side).toBe('bottom')
+  })
+
+  it('窄屏贴边仍能放下，先扣固定栏，再用换行后的高度避免越界', () => {
+    const partial = { left: -4, right: 20, top: 64, bottom: 88 }
+    const layout = timelineTipLayout(partial, { width: 220, height: 280 }, { top: 48, bottom: 40 })!
+    expect([layout.maxWidth, layout.maxHeight]).toEqual([188, 160])
+    const tip = layout.place({ width: layout.maxWidth, height: 124 })
+    expect(tip.left).toBe(16)
+    expect(tip.top).toBeGreaterThanOrEqual(64)
+    expect(tip.top + 124).toBeLessThanOrEqual(224)
+  })
+
+  it('锚点被固定栏完全盖住、滚出视口或面板折叠时不漂留提示', () => {
+    const bars = { top: 48, bottom: 40 }
+    const anchor = { left: 100, right: 124, top: 24, bottom: 48 }
+    for (const box of [
+      anchor,
+      { ...anchor, top: 728, bottom: 752 },
+      { ...anchor, left: 1024, right: 1048, top: 200, bottom: 224 },
+      { ...anchor, top: 200, bottom: 200 },
+    ]) {
+      expect(timelineTipLayout(box, viewport, bars)).toBeNull()
+    }
+    expect(timelineTipLayout({ ...anchor, bottom: 49 }, viewport, bars)).not.toBeNull()
+  })
+})
 
 describe('dayKey / clock / minuteOfDay', () => {
   it('同一刻在不同时区落在不同的天', () => {

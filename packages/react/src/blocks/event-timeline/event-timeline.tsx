@@ -1,9 +1,19 @@
 // SPDX-License-Identifier: MIT
-import { useCallback, useEffect, useId, useRef, useState, type PointerEvent, type ReactNode } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type PointerEvent,
+  type ReactNode,
+} from 'react'
 import { cn } from '../../lib/cn.ts'
 import { useItemLink } from '../../lib/data-link.ts'
 import { useDataLinkConfig } from '../../lib/link-group.tsx'
 import { useEnterMarks } from '../../lib/live.ts'
+import { useOverlayInsets } from '../../lib/overlay-room.ts'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -17,6 +27,7 @@ import {
   clusterMarkers,
   markerRows,
   timelineTicks,
+  timelineTipLayout,
   dayKey,
   dayMinuteToTime,
   reviewSession,
@@ -126,6 +137,72 @@ function sideOf(events: readonly TimelineEvent[]): 'buy' | 'sell' | undefined {
   return sides.size === 1 ? [...sides][0] : undefined
 }
 
+// 手动顶层沿用当前面板的主题，也不会被滚动容器裁掉。只有正在看的标记需要监听布局。
+function TimelineTip({ anchor, children }: { anchor: HTMLButtonElement; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const insets = useOverlayInsets(anchor)
+  useLayoutEffect(() => {
+    const tip = ref.current
+    const view = anchor.ownerDocument.defaultView
+    if (!tip || !view || !anchor.isConnected) return
+    const root = anchor.ownerDocument.documentElement
+    let clipped = false
+    const place = () => {
+      const layout =
+        !clipped &&
+        anchor.isConnected &&
+        timelineTipLayout(
+          anchor.getBoundingClientRect(),
+          { width: root.clientWidth, height: root.clientHeight },
+          insets,
+        )
+      if (!layout) {
+        tip.style.display = 'none'
+        return
+      }
+      tip.style.display = ''
+      tip.style.maxWidth = layout.maxWidth + 'px'
+      tip.style.maxHeight = layout.maxHeight + 'px'
+      const { left, top } = layout.place({ width: tip.offsetWidth, height: tip.offsetHeight })
+      tip.style.left = left + 'px'
+      tip.style.top = top + 'px'
+    }
+    tip.showPopover()
+    place()
+    const resize = new ResizeObserver(place)
+    resize.observe(tip)
+    resize.observe(anchor)
+    if (anchor.parentElement) resize.observe(anchor.parentElement)
+    // 标记可能完全滚出了面板，但坐标仍在浏览器视口里。
+    const visibility = new IntersectionObserver((entries) => {
+      const box = entries.at(-1)?.intersectionRect
+      clipped = !box || !box.width || !box.height
+      place()
+    })
+    visibility.observe(anchor)
+    view.addEventListener('scroll', place, { capture: true, passive: true })
+    view.addEventListener('resize', place)
+    return () => {
+      view.removeEventListener('scroll', place, { capture: true })
+      view.removeEventListener('resize', place)
+      resize.disconnect()
+      visibility.disconnect()
+      if (tip.matches(':popover-open')) tip.hidePopover()
+    }
+  }, [anchor, insets])
+  return (
+    <div
+      ref={ref}
+      className="k-tl-tip"
+      role="tooltip"
+      popover="manual"
+      style={{ position: 'fixed', inset: 'auto', margin: 0, translate: 'none', minWidth: 0 }}
+    >
+      {children}
+    </div>
+  )
+}
+
 function Lane({
   day,
   onBrush,
@@ -156,7 +233,7 @@ function Lane({
     undefined,
     elapsed,
   )
-  const [hover, setHover] = useState<string | null>(null)
+  const [hover, setHover] = useState<{ key: string; anchor: HTMLButtonElement } | null>(null)
   const [brush, setBrush] = useState<{ a: number; b: number } | null>(null)
   const trackRef = useRef<HTMLDivElement | null>(null)
   const [trackWidth, setTrackWidth] = useState(600)
@@ -201,7 +278,7 @@ function Lane({
     setBrush(null)
     if (result) onBrush?.(result)
   }
-  const open = markers.find((m) => m.key === hover)
+  const open = markers.find((m) => m.key === hover?.key)
   const nowPx = nowX === null ? null : nowX * trackWidth
   const reserved = (level: number, extra: number): [number, number][] => [
     ...(nowPx === null ? [] : [[nowPx - 4, nowPx + extra] as [number, number]]),
@@ -304,10 +381,10 @@ function Lane({
               data-side={placement.get(marker.key) ?? undefined}
               style={{ left: `${marker.x * 100}%` }}
               aria-label={`${labels.kinds[marker.kind]} ${name}`}
-              onPointerEnter={() => setHover(marker.key)}
-              onPointerLeave={() => setHover((h) => (h === marker.key ? null : h))}
-              onFocus={() => setHover(marker.key)}
-              onBlur={() => setHover((h) => (h === marker.key ? null : h))}
+              onPointerEnter={(e) => setHover({ key: marker.key, anchor: e.currentTarget })}
+              onPointerLeave={() => setHover((h) => (h?.key === marker.key ? null : h))}
+              onFocus={(e) => setHover({ key: marker.key, anchor: e.currentTarget })}
+              onBlur={() => setHover((h) => (h?.key === marker.key ? null : h))}
               onClick={choose ? undefined : () => onSelect?.(next)}
             >
               <Glyph kind={marker.kind} side={sideOf(marker.events)} />
@@ -339,12 +416,8 @@ function Lane({
             </DropdownMenu>
           )
         })}
-        {open && (
-          <div
-            className="k-tl-tip"
-            role="tooltip"
-            style={{ left: `clamp(min(124px,50%), ${open.x * 100}%, max(50%,calc(100% - 124px)))` }}
-          >
+        {open && hover && (
+          <TimelineTip anchor={hover.anchor}>
             {open.events.slice(0, 6).map((e) => (
               <div key={e.id} className="k-tl-tip-row">
                 <span className="k-tl-tip-time">
@@ -361,7 +434,7 @@ function Lane({
               </div>
             ))}
             {open.events.length > 6 && <div className="k-tl-tip-more">+{open.events.length - 6}</div>}
-          </div>
+          </TimelineTip>
         )}
       </div>
     </div>

@@ -43,9 +43,9 @@ EXPLORE_EXIT_ON_VIOLATION=1 pnpm explore
 | `chartsShareGroupState` | `link-group` 的同组图表共享品种、周期和游标，自选只影响同组品种 |
 | `timelineReviewMatchesRows` | `event-timeline` 的区间正序，表格行数、事件总数和当前行序号一致 |
 | `themeInSync` | 文档站外壳的主题和根节点的 `data-theme` 一致 |
-| `noBrokenText` | 活的演示区里不出现 `NaN`、`undefined`、`[object Object]`，代码块除外 |
+| `noBrokenText` | 活的演示区里不出现 `NaN`、`undefined`、`[object Object]`，代码块、示例说明与输入标签除外 |
 | `noHorizontalOverflow` | 没有哪个件把整页撑出横向滚动 |
-| `overlaysInViewport` | 显示中的浮层（popover、menu、listbox、tooltip、dialog）整个落在视口内 |
+| `overlaysInViewport` | 显示中的浮层（popover、menu、弹出式 listbox、悬浮 tooltip、dialog）整个落在视口内。正文里的常驻图表列表和静态示例卡随文档滚动 |
 | `escapeClosesOverlay` | 有浮层时按 Escape，下一步至少少一层；tooltip 不算，因为文档站有常开的演示 |
 
 动作方面：侧栏换页的比重压低，主要在件上点击、按键盘（方向键、Home/End、Enter、空格、Escape、Tab）、在演示区里拖拽（覆盖滑块、分隔条、刷选、图表平移），再加上输入、滚动、前进后退。

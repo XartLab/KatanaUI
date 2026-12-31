@@ -6,6 +6,7 @@
 import { always, eventually, next, now } from '@antithesishq/bombadil'
 import { actions, extract, weighted, type ActionTemplate } from '@antithesishq/bombadil/browser'
 import { isAction } from '@antithesishq/bombadil/actions'
+import { isOverlay } from './linked-state.ts'
 import { exampleClicks, exampleDrags, exampleScroll } from './linked-actions.ts'
 import { a2uiIssue, chartIssue, gridIssue, timelineIssue, tradeIssue } from './linked-views.ts'
 import { clicks, inputs, lastAction, navigation, scroll } from '@antithesishq/bombadil/browser/defaults/actions'
@@ -64,7 +65,8 @@ const brokenText = extract((state) => {
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
       const text = node.textContent ?? ''
       if (!bad.test(text)) continue
-      if (node.parentElement?.closest('pre, code, kbd')) continue
+      // 文档的最坏输入标签会写 NaN、undefined；仍检查同一格里的实际组件输出。
+      if (node.parentElement?.closest('pre, code, kbd, .gal-note, .gal-cap')) continue
       return text.trim().slice(0, 120)
     }
   }
@@ -88,8 +90,12 @@ const overlays = extract((state) => {
     if (element.closest('.gal-side')) continue
     // 正在退场的（data-state="closed"）不算：无头 Chrome 里退场动画可能停住，Radix 就一直挂着它。
     if (element.closest('[data-state="closed"]')) continue
+    const role = element.getAttribute('role') ?? element.tagName.toLowerCase()
+    const style = state.window.getComputedStyle(element)
+    if (style.visibility !== 'visible') continue
+    if (!isOverlay(role, style.position, !!element.closest('[popover],[data-radix-popper-content-wrapper]'))) continue
     out.push({
-      role: element.getAttribute('role') ?? element.tagName.toLowerCase(),
+      role,
       left: rect.left,
       top: rect.top,
       right: rect.right,
@@ -182,10 +188,12 @@ function clickX(action: ActionTemplate): number | null {
   const x = action.Click.point.x
   return typeof x === 'number' ? x : null
 }
+// 指定组件时不让“下一页”导航带走整段探索。无指定入口的全站探索照常跨页。
+const targeted = extract(({ window }) => new URL(window.location.href).searchParams.has('explore'))
 const localClicks = clicks.filter((action) => {
   if (!isAction(action, 'Click')) return false
   const href = action.Click.fingerprint.href
-  return !href || href.startsWith('#')
+  return !href || (!targeted.current && href.startsWith('#'))
 })
 const navClicks = localClicks.filter((action) => {
   const x = clickX(action)
@@ -236,6 +244,6 @@ export const docsSiteActions = weighted([
   [40, drags],
   [60, inputs],
   [30, scroll],
-  [5, navigation],
+  [5, navigation.filter(() => !targeted.current)],
   [1, 'Wait'],
 ])

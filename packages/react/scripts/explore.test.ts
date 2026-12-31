@@ -4,6 +4,7 @@ import {
   chartsConsistent,
   fillsConsistent,
   gridConsistent,
+  isOverlay,
   timelineConsistent,
   tradesConsistent,
 } from '../bombadil/linked-state.ts'
@@ -112,4 +113,13 @@ it('A2UI 校验分支、交接和洞察项的成交标识、可见点及宿主�
   expect(fillsConsistent({ ...state, drivers: ['F1'] })).toBe(false)
   expect(fillsConsistent({ ...state, handoffs: [] })).toBe(false)
   expect(fillsConsistent({ ...state, receipt: receipt('SIM-A') })).toBe(false)
+})
+
+it('随文档滚动的图内列表和示例卡不属于浮层，悬停提示和弹出列表仍检查视口', () => {
+  expect(isOverlay('listbox', 'relative', false)).toBe(false)
+  expect(isOverlay('tooltip', 'static', false)).toBe(false)
+  expect(isOverlay('tooltip', 'fixed', false)).toBe(true)
+  expect(isOverlay('listbox', 'absolute', false)).toBe(true)
+  expect(isOverlay('listbox', 'static', true)).toBe(true)
+  expect(isOverlay('dialog', 'static', false)).toBe(true)
 })

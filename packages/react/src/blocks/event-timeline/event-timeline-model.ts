@@ -5,7 +5,32 @@
 
 import type { DataPoint, DataSelection } from '../../lib/data-link.ts'
 import { dayKeyIn } from '../../lib/date.ts'
+import {
+  anchorDetached,
+  availableRoom,
+  collisionPaddingOf,
+  roomHeight,
+  type Box,
+  type OverlayInsets,
+} from '../../lib/overlay-room.ts'
 import { fontFor, measureText } from '../../lib/text-measure.ts'
+import { placeBreakdownCard } from '../../quant/breakdown-card-model.ts'
+
+// 先把长文本限制在去掉固定栏后的范围里，再用换行后的实测高度择边。
+// 判断锚点是否还看得见时不扣安全边距，贴着视窗边缘的事件也能读。
+export function timelineTipLayout(anchor: Box, viewport: { width: number; height: number }, insets: OverlayInsets) {
+  const visible = availableRoom(viewport, collisionPaddingOf(insets, 0))
+  if (anchor.right <= anchor.left || anchor.bottom <= anchor.top || anchorDetached(anchor, visible)) return null
+  const room = availableRoom(viewport, collisionPaddingOf(insets))
+  const maxWidth = room.right - room.left
+  const maxHeight = roomHeight(room)
+  if (maxWidth <= 0 || maxHeight <= 0) return null
+  return {
+    maxWidth,
+    maxHeight,
+    place: (size: { width: number; height: number }) => placeBreakdownCard(anchor, size, viewport, 'bottom', insets),
+  }
+}
 
 /** 类别：异动 / 公告 / 成交 / 警报 / run；形状与状态色见 event-timeline.css。 */
 export type EventKind = 'anomaly' | 'notice' | 'fill' | 'alert' | 'run'

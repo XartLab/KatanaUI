@@ -114,3 +114,8 @@ export function fillsConsistent({ graph, drivers, handoffs, visible, active, rec
     return false
   }
 }
+
+// 页内选择列表与静态讲解卡都有 ARIA 角色，但随正文滚动。弹出式列表和提示仍需在视口内。
+export function isOverlay(role: string, position: string, portal: boolean) {
+  return portal || (role !== 'listbox' && role !== 'tooltip') || position === 'absolute' || position === 'fixed'
+}
