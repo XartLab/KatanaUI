@@ -53,13 +53,20 @@ function trail(nodes: Branch[], id: string | null): Branch[] {
   return []
 }
 
-function sunburstView(nodes: readonly SunburstNode[], selected: string | null) {
+function sunburstView(nodes: readonly SunburstNode[], selected: string | null, thin: boolean) {
   const all = weigh(nodes)
   const path = trail(all, selected)
   const active = path.at(-1)
   const parents = active && !active.children.length ? path.slice(0, -1) : path
   const zoom = parents.at(-1)
-  return { all, path, active, parents, visible: zoom?.children ?? all, layout: sunburstLayout(all, zoom) }
+  return {
+    all,
+    path,
+    active,
+    parents,
+    visible: zoom?.children ?? all,
+    layout: sunburstLayout(all, zoom, thin ? 69 : undefined),
+  }
 }
 
 /** Hierarchy navigation inspired by https://uiarc.dev/components/sunburst. */
@@ -78,8 +85,8 @@ export function Sunburst({
   const plot = useRef<HTMLDivElement>(null)
   const [hover, setHover] = useState<string | null>(null)
   const { all, path, active, parents, visible, layout } = useMemo(
-    () => sunburstView(nodes, selected),
-    [nodes, selected],
+    () => sunburstView(nodes, selected, compact && labels === 'none'),
+    [nodes, selected, compact, labels],
   )
   useSunburstMotion(plot, layout, compact)
   const top = layout.sectors.filter((sector) => sector.depth === 0)

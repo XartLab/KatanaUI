@@ -25,7 +25,7 @@ export function useSunburstMotion(plot: RefObject<HTMLDivElement | null>, layout
     }
     const token = MOTION_TOKENS.gentle
     const from = live.current
-    const duration = reduced ? 0 : from?.focus === layout.focus ? from.remaining : token.ms
+    const duration = reduced || (compact && !from) ? 0 : from?.focus === layout.focus ? from.remaining : token.ms
     const groups = root.querySelectorAll<SVGGElement>('[data-sunburst-sector]')
     const paths = new Map<string, SVGPathElement>()
     const labels = new Map<string, { curve: SVGPathElement; text: SVGTextElement }>()
