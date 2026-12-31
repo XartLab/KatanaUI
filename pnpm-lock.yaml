@@ -191,7 +191,7 @@ importers:
   packages/dots:
     devDependencies:
       '@katana-ui/tokens':
-        specifier: 0.8.0
+        specifier: 0.9.0
         version: link:../tokens
       '@types/node':
         specifier: 26.6.12
@@ -394,13 +394,13 @@ importers:
         specifier: 5.3.1
         version: 5.3.1
       '@katana-ui/dots':
-        specifier: 0.8.0
+        specifier: 0.9.0
         version: link:../dots
       '@katana-ui/logos':
-        specifier: 0.8.0
+        specifier: 0.9.0
         version: link:../logos
       '@katana-ui/tokens':
-        specifier: 0.8.0
+        specifier: 0.9.0
         version: link:../tokens
       '@playwright/test':
         specifier: 1.56.1
