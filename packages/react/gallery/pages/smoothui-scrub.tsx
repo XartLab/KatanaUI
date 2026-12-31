@@ -59,7 +59,7 @@ export function ScrubberDemo() {
         <div style={{ width: 240 }}>
           <EmphasisProvider value="compact">
             <Scrubber
-              label="回看到"
+              label="小格子回看"
               min={0}
               max={BARS - 1}
               step={1}
