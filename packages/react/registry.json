@@ -13062,7 +13062,6 @@
       "title": "Event Timeline",
       "description": "发现区的统一事件流（公告、告警、成交、数据源事件）：按显示时区的自然日分组，新的在前，每条一个钟点、一个按类型上色的圆点、标题加来源标签与说明。对设计稿的 EventTimeline 卡。功能参照 Arc，实现原创。",
       "registryDependencies": [
-        "@katana/breakdown-card-model",
         "@katana/cn",
         "@katana/data-link",
         "@katana/date",

@@ -5,7 +5,7 @@ import { Tone } from "./_shared/tone.js";
 import { RatingLevel, RatingText, RatingTextProps, RowAction } from "./_shared/rating-text.js";
 import { ChartErrorInfo, ChartStatusProps, Domain, GapMode, Severity } from "./_shared/series-geometry.js";
 import { AUTO_SIZE, CompactFormat, CompactNumber, PriceFallback, PriceFormat, QuantityUnits, SizeFormat, compactNumber, compactParts, decimalsOfTick, formatCompact, formatCompactNumber, formatCount, formatPercentChange, formatPrice, formatQuantity, formatVolume, stepDecimal, toneOf } from "./_shared/index2.js";
-import { BrushChart, BrushChartProps, BrushLabels, BrushStrip, BrushStripProps, BrushWindow, ChartLegendLabels, ChartLegendPosition, ChartThresholdSpec, ConsensusBlock, ConsensusBlockProps, ConsensusParty, ConsensusState, ConsensusVerdict, EquityCurve, EquityCurveInputPoint, EquityCurveLabels, EquityCurvePoint, EquityCurveProps, FlowCellState, FlowDivergenceGauge, FlowDomGauge, FlowGaugeData, FlowGauges, FlowGaugesProps, FlowSignedGauge, Meter, MeterDisplay, MeterProps, MeterTone, RegimeBand, RegimeBandProps, RegimeStrip, RegimeStripProps, TooltipMode, countConsensus } from "./_shared/consensus-block.js";
+import { Box, BrushChart, BrushChartProps, BrushLabels, BrushStrip, BrushStripProps, BrushWindow, ChartLegendLabels, ChartLegendPosition, ChartThresholdSpec, ConsensusBlock, ConsensusBlockProps, ConsensusParty, ConsensusState, ConsensusVerdict, EquityCurve, EquityCurveInputPoint, EquityCurveLabels, EquityCurvePoint, EquityCurveProps, FlowCellState, FlowDivergenceGauge, FlowDomGauge, FlowGaugeData, FlowGauges, FlowGaugesProps, FlowSignedGauge, Meter, MeterDisplay, MeterProps, MeterTone, OverlayInsets, RegimeBand, RegimeBandProps, RegimeStrip, RegimeStripProps, Side, TooltipMode, countConsensus } from "./_shared/overlay-room.js";
 import { ChartActionsLabels, ChartValueText, ChartViewProps, DataPoint, SeriesTableViewProps } from "./_shared/data-link.js";
 import { SparkTile, SparkTileProps, SparkTileState } from "./_shared/spark-tile.js";
 import { DistributionBars, DistributionBarsProps, DistributionBin, DistributionTone, DistributionTotals, distributionBarHeight, distributionTotals } from "./_shared/distribution-bars.js";
@@ -2888,18 +2888,6 @@ type ContributionBarProps = {
   style?: CSSProperties;
 };
 export declare function ContributionBar({ parts, max, text: { label, labels, formatValue }, active, onActive, className, style }: ContributionBarProps): import("react").JSX.Element;
-/** 固定栏占去的高度：顶上多少、底下多少（px）。 */
-type OverlayInsets = {
-  readonly top: number;
-  readonly bottom: number;
-};
-type Side = 'top' | 'bottom' | 'left' | 'right';
-type Box = {
-  readonly top: number;
-  readonly left: number;
-  readonly right: number;
-  readonly bottom: number;
-};
 /** The four number columns, as text the caller has already formatted. */
 type BreakdownValues = {
   raw: string;

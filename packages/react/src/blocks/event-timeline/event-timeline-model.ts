@@ -9,12 +9,12 @@ import {
   anchorDetached,
   availableRoom,
   collisionPaddingOf,
+  placeInRoom,
   roomHeight,
   type Box,
   type OverlayInsets,
 } from '../../lib/overlay-room.ts'
 import { fontFor, measureText } from '../../lib/text-measure.ts'
-import { placeBreakdownCard } from '../../quant/breakdown-card-model.ts'
 
 // 先把长文本限制在去掉固定栏后的范围里，再用换行后的实测高度择边。
 // 判断锚点是否还看得见时不扣安全边距，贴着视窗边缘的事件也能读。
@@ -28,7 +28,7 @@ export function timelineTipLayout(anchor: Box, viewport: { width: number; height
   return {
     maxWidth,
     maxHeight,
-    place: (size: { width: number; height: number }) => placeBreakdownCard(anchor, size, viewport, 'bottom', insets),
+    place: (size: { width: number; height: number }) => placeInRoom(anchor, size, room),
   }
 }
 
