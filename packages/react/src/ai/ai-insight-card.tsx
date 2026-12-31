@@ -207,6 +207,7 @@ function InsightSession({
                   <button
                     type="button"
                     className="k-press"
+                    data-id={driver.id}
                     aria-pressed={driverLink.enabled ? driverLink.selected === driver : undefined}
                     onClick={() => {
                       driverLink.pick(driver)

@@ -342,6 +342,7 @@ export function AgentHandoffs({
                 aria-hidden="true"
                 key={leg.item.id ?? leg.index}
                 className="k-ah-slice"
+                data-id={leg.item.id}
                 data-selected={leg === selected || undefined}
                 data-phase={i < shown.index ? 'past' : i === shown.index ? 'current' : 'future'}
                 data-return={leg.from > leg.to}

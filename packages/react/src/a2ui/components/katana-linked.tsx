@@ -7,28 +7,12 @@ import { AiInsightCard } from '../../ai/ai-insight-card.tsx'
 import { AgentHandoffs } from '../../quant/agent-handoffs.tsx'
 import { Beeswarm } from '../../quant/beeswarm.tsx'
 import { BranchGraph } from '../../quant/branch-graph.tsx'
-import { withExtension } from '../blocks-support.ts'
+import { linkSchema as link, withExtension } from '../blocks-support.ts'
 import { listSchema, text } from '../chart-support.ts'
 import { actionSchema, Cell, parseList, weightSchema } from '../support.tsx'
 
 const limit = 1000
 const id = z.string().min(1)
-const link = z
-  .object({
-    account: id.optional(),
-    strategy: id.optional(),
-    venue: id.optional(),
-    symbol: id.optional(),
-    order: id.optional(),
-    fill: id.optional(),
-    executionMethod: id.optional(),
-    sector: id.optional(),
-    tradeDate: id.optional(),
-    time: z.number().finite().optional(),
-  })
-  .strict()
-  .describe('Stable shared coordinates, including account, order and fill. Time is epoch milliseconds.')
-  .optional()
 const row = z.object({ id, link, label: id }).strict()
 const shared = {
   label: text('Accessible chart name.'),

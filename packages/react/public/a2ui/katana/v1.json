@@ -2863,7 +2863,7 @@
               "description": "Executes a renderer or agent-side function."
             }
           ],
-          "description": "Dispatched when the user clicks a row of a selectable table. metadata.extensions.katanaRow carries {rowId}. The host receives the action and decides what to do; the component itself does nothing else."
+          "description": "Click or Enter on a selectable row returns metadata.extensions.katanaRow with {rowId}. A valid explicit row.link also returns katanaItem with {id, link}. The host receives the action and decides what to do; the component itself does nothing else."
         },
         "weight": {
           "type": "number",

@@ -15,7 +15,7 @@ import {
   type GridColumnLayout,
 } from '../../blocks/index.ts'
 import type { RowAction } from '../../index.ts'
-import { text, withExtension } from '../blocks-support.ts'
+import { linkSchema, text, withExtension } from '../blocks-support.ts'
 import { Cell, actionSchema, fill, isoToMs, weightSchema } from '../support.tsx'
 
 /** 行数上限：再多的行由智能体分页，别一次塞进数据模型。 */
@@ -177,7 +177,7 @@ export const KatanaDataGridApi = {
         .describe('Quick actions for a row, shown on hover and in the context menu. Only for a selectable table.')
         .optional(),
       onRowClick: actionSchema(
-        'Dispatched when the user clicks a row of a selectable table. metadata.extensions.katanaRow carries {rowId}.',
+        'Click or Enter on a selectable row returns metadata.extensions.katanaRow with {rowId}. A valid explicit row.link also returns katanaItem with {id, link}.',
       ).optional(),
       weight: weightSchema,
     })
@@ -253,6 +253,14 @@ function rowsOf(value: unknown): Row[] {
   return rows
 }
 
+// 保留原有行回执。只有通过校验的显式联动坐标可以送回宿主，不能拷贝整行。
+function rowReceipt(row: Row, key?: string) {
+  const link = linkSchema.safeParse(row.link)
+  const katanaRow = { rowId: row.id, ...(key === undefined ? {} : { key }) }
+  if (!link.success || !link.data) return withExtension('katanaRow', katanaRow)
+  return { metadata: { extensions: { katanaRow, katanaItem: { id: row.id, link: link.data } } } }
+}
+
 type RowActionProp = { key: string; label: string; action?: (extra?: unknown) => unknown }
 
 export const KatanaDataGrid = createComponentImplementation(KatanaDataGridApi, ({ props }) => {
@@ -286,18 +294,14 @@ export const KatanaDataGrid = createComponentImplementation(KatanaDataGridApi, (
       interactive={interactive}
       fit
       maxHeight={props.maxHeight ?? 360}
-      onOpen={
-        interactive && props.onRowClick
-          ? (row) => void props.onRowClick?.(withExtension('katanaRow', { rowId: row.id }))
-          : undefined
-      }
+      onOpen={interactive && props.onRowClick ? (row) => void props.onRowClick?.(rowReceipt(row)) : undefined}
       rowActions={
         interactive && actions.length > 0
           ? (row): readonly RowAction[] =>
               actions.map((item) => ({
                 key: item.key,
                 label: item.label,
-                onSelect: () => void item.action?.(withExtension('katanaRow', { rowId: row.id, key: item.key })),
+                onSelect: () => void item.action?.(rowReceipt(row, item.key)),
               }))
           : undefined
       }

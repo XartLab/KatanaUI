@@ -85,20 +85,29 @@ type Fills = {
   graph: string[]
   drivers: string[]
   handoffs: string[]
+  grid: string[]
   visible: string[]
   active: string[]
   receipt: string
 }
-export function fillsConsistent({ graph, drivers, handoffs, visible, active, receipt }: Fills) {
-  if (graph.length > 1 || drivers.length !== graph.length || handoffs.length !== graph.length) return false
+export function fillsConsistent({ graph, drivers, handoffs, grid, visible, active, receipt }: Fills) {
+  if (
+    graph.length > 1 ||
+    drivers.length !== graph.length ||
+    handoffs.length !== graph.length ||
+    grid.length !== graph.length
+  )
+    return false
   const id = graph[0]
   if (!id) return graph.length === 0
-  if (drivers[0] !== id || handoffs[0] !== id) return false
+  if (drivers[0] !== id || handoffs[0] !== id || grid[0] !== id) return false
   if (visible.includes(id) && !active.includes(id)) return false
   // 只核对带 link 的 selectFill。点母单或别的 surface 后，宿主输出可被替换。
   if (!receipt.startsWith('{')) return true
   try {
-    const item = JSON.parse(receipt)?.extensions?.katanaItem
+    const extensions = JSON.parse(receipt)?.extensions
+    if (extensions?.katanaRow && extensions.katanaRow.rowId !== id) return false
+    const item = extensions?.katanaItem
     if (item?.id === 'order') return true
     const link = item?.link
     return (

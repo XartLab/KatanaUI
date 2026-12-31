@@ -103,6 +103,7 @@ it('A2UI 校验分支、交接和洞察项的成交标识、可见点及宿主�
     graph: ['F2'],
     drivers: ['F2'],
     handoffs: ['F2'],
+    grid: ['F2'],
     visible: ['F1', 'F2'],
     active: ['F2', 'F1'],
     receipt: receipt('SIM-B'),
@@ -112,6 +113,10 @@ it('A2UI 校验分支、交接和洞察项的成交标识、可见点及宿主�
   expect(fillsConsistent({ ...state, active: ['F1'] })).toBe(false)
   expect(fillsConsistent({ ...state, drivers: ['F1'] })).toBe(false)
   expect(fillsConsistent({ ...state, handoffs: [] })).toBe(false)
+  expect(fillsConsistent({ ...state, grid: ['F1'] })).toBe(false)
+  const row = JSON.parse(receipt('SIM-B'))
+  row.extensions.katanaRow = { rowId: 'F1' }
+  expect(fillsConsistent({ ...state, receipt: JSON.stringify(row) })).toBe(false)
   expect(fillsConsistent({ ...state, receipt: receipt('SIM-A') })).toBe(false)
 })
 

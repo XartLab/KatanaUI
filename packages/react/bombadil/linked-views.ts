@@ -91,17 +91,16 @@ export function a2uiIssue(doc: Document) {
   const root = doc.querySelector('[data-testid=a2ui-linked]')
   if (!root?.closest('details[open]')) return null
   const graph = graphSelection(root)
-  const drivers = [...root.querySelectorAll('[data-slot=ai-insight-card] li button[aria-pressed=true]')].map((button) =>
-    fillId(text(button)),
-  )
-  const handoffs = [...root.querySelectorAll('[data-slot=agent-handoffs] .k-ah-slice')].flatMap((step, index) =>
-    step.hasAttribute('data-selected') ? ['F' + (index + 1)] : [],
+  const ids = (nodes: Element[]) => nodes.map((node) => node.getAttribute('data-id') ?? '')
+  const drivers = ids([...root.querySelectorAll('[data-slot=ai-insight-card] li button[aria-pressed=true]')])
+  const handoffs = ids([...root.querySelectorAll('[data-slot=agent-handoffs] .k-ah-slice[data-selected]')])
+  const grid = [...root.querySelectorAll('[data-slot=data-grid] [data-row][aria-current=true]')].map(
+    (row) => row.getAttribute('data-row') ?? '',
   )
   const points = [...root.querySelectorAll('[data-slot=beeswarm] circle[data-id]')]
-  const ids = (dots: Element[]) => dots.map((dot) => dot.getAttribute('data-id') ?? '')
   const visible = ids(points.filter((dot) => Number(dot.getAttribute('r')) > 0))
   const active = ids(points.filter((dot) => dot.hasAttribute('data-active')))
   const receipt = text(doc.querySelector('[data-testid=a2ui-selection]'))
-  const state = { graph, drivers, handoffs, visible, active, receipt }
+  const state = { graph, drivers, handoffs, grid, visible, active, receipt }
   return fillsConsistent(state) ? null : JSON.stringify(state)
 }
