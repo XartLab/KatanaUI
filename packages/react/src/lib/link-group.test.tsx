@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-import { useDataLink } from './data-link.ts'
+import { bindData, useDataLink, useItemLink } from './data-link.ts'
 import { act, createElement, useEffect, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
@@ -165,6 +165,51 @@ describe('useLinkGroup', () => {
     expect(views.local!.bind(records).visible()).toHaveLength(1)
     act(() => root.unmount())
   })
+  it('同毫秒的成交在两个账户和场所重号时仍可逐笔定位，换账户清空下钻', () => {
+    const fills = [
+      { account_id: 'SIM1', exchange: 'XSHG', trade_id: 'F1', ts_event: 500 },
+      { account_id: 'SIM1', exchange: 'XSHE', trade_id: 'F1', ts_event: 500 },
+      { account_id: 'SIM2', exchange: 'XSHE', trade_id: 'F1', ts_event: 500 },
+      { account_id: 'SIM2', exchange: 'XSHE', trade_id: 'F2', ts_event: 500 },
+    ]
+    const root = testRoot()
+    const hub = createLinkHub()
+    const dataset = bindData(fills)
+    const marks = fills.map((row, index) => ({ id: String(index), link: dataset.point(row) }))
+    let chart!: ReturnType<typeof useItemLink<(typeof marks)[number]>>
+    let table!: ReturnType<typeof useItemLink<(typeof fills)[number]>>
+    function Probe() {
+      const a = useItemLink('paper', marks)
+      const b = useItemLink('paper', fills)
+      useEffect(() => {
+        chart = a
+        table = b
+      })
+      return null
+    }
+    act(() =>
+      root.render(
+        <LinkGroupProvider hub={hub}>
+          <Probe />
+        </LinkGroupProvider>,
+      ),
+    )
+    for (const [i, mark] of marks.entries()) {
+      act(() => chart.pick(mark))
+      expect(table.selected).toBe(fills[i])
+      expect(table.siblings()).toEqual(
+        fills.filter((f) => f.account_id === fills[i]!.account_id && f.exchange === fills[i]!.exchange),
+      )
+    }
+    act(() => table.pick(fills[2]!))
+    expect(chart.selected).toBe(marks[2])
+    act(() => chart.select({ account: 'SIM1' }))
+    expect(table.selected).toBeUndefined()
+    expect(table.siblings()).toEqual(fills.slice(0, 2))
+    expect(hub.get('live')).toEqual({})
+    act(() => root.unmount())
+  })
+
   it('group 为 null 不联动：改的只是自己', () => {
     const hub = createLinkHub()
     const { out, unmount } = mount(hub, [{ group: null }, { group: 'A' }])

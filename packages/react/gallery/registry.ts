@@ -14627,10 +14627,13 @@ export const PAGES: readonly DocPage[] = [
     group: 'blocks',
     cardHeight: 768,
     title: 'useDataLink 数据联动',
-    summary:
-      '把同一业务范围内的图和表放进同组。bind 自动辨认账户、策略、场所、品种、订单、成交、板块、交易日和时间。异名列只需在数据源声明一次。',
+    summary: '给图表、时序、分支、回放和洞察传同一个 dataLink 组名。表格自动识别业务列，图上只需保留每个点的原始坐标。',
     exports: ['useDataLink', 'bindData', 'dataField', 'dataPoint', 'linkedRows', 'nextDataSelection'],
     propParts: [
+      {
+        part: 'dataLink',
+        note: 'SortableTable、AiInsightCard、Beeswarm、EventTimeline、BranchGraph 和 AgentHandoffs 共用。传组名，或传 { group, fields } 指定异名列。派生节点可用 link: dataset.point(row)。',
+      },
       {
         part: 'useDataLink(group)',
         note: '同组共享选择，传 null 则只在本件生效。返回的 bind(rows, fields?) 提供 onSelect(row) 和 visible(except?)，clear() 清除全部选择。',

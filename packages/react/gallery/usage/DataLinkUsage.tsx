@@ -1,12 +1,15 @@
 // SPDX-License-Identifier: MIT
 import { useState } from 'react'
-import { Button, createLinkHub, LinkGroupProvider, useDataLink } from '../../src/index'
-import { AiInsightCard, SortableTable } from '../../src/blocks'
+import { bindData, Button, createLinkHub, LinkGroupProvider, useDataLink } from '../../src/index'
+import { AiInsightCard, EventTimeline, SortableTable } from '../../src/blocks'
+import { AgentHandoffs, Beeswarm, BranchGraph } from '../../src/quant'
+import { TIMELINE_LABELS } from './EventTimelineUsage'
 
+const start = Date.parse('2026-11-13T09:43:00+08:00')
 const fills = [
-  { account_id: 'SIM1', instrument_id: '600000.XSHG', trade_id: 'F1', qty: 400 },
-  { account_id: 'SIM1', instrument_id: '000001.XSHE', trade_id: 'F2', qty: 200 },
-  { account_id: 'SIM1', instrument_id: '600000.XSHG', trade_id: 'F3', qty: 300 },
+  { account_id: 'SIM1', instrument_id: '600000.XSHG', trade_id: 'F1', qty: 400, ts_event: start },
+  { account_id: 'SIM1', instrument_id: '000001.XSHE', trade_id: 'F2', qty: 200, ts_event: start },
+  { account_id: 'SIM1', instrument_id: '600000.XSHG', trade_id: 'F3', qty: 300, ts_event: start + 1200000 },
 ]
 const instruments = [
   { account: 'SIM1', symbol: '600000.XSHG' },
@@ -39,13 +42,14 @@ function Overview() {
   for (const row of rows) {
     total += row.qty
     quantities.set(row.instrument_id, (quantities.get(row.instrument_id) ?? 0) + row.qty)
-    points.push({ label: row.trade_id, value: total })
+    points.push({ label: row.trade_id, value: total, link: data.point(row) })
   }
   const drivers = [...quantities]
     .sort((a, b) => b[1] - a[1])
     .map(([id, amount]) => ({
       id,
       label: id,
+      link: { symbol: id },
       amount,
       value: amount + ' 股',
       point: rows.findLastIndex((row) => row.instrument_id === id),
@@ -69,8 +73,7 @@ function Overview() {
         points,
       }}
       insight={{ summary: rows.length + ' 笔成交，涉及 ' + quantities.size + ' 个品种。', drivers }}
-      onPoint={(i) => data.onSelect(rows[i]!)}
-      onSelect={(item) => link.pick({ symbol: item.id })}
+      dataLink="trading"
     />
   )
 }
@@ -81,19 +84,11 @@ function Trades() {
   const shown = dataset.visible(['fill'])
   return (
     <SortableTable
-      rows={shown}
+      rows={fills}
+      dataLink="trading"
       rowKey="trade_id"
       caption="模拟成交"
-      selection={{
-        mode: 'single',
-        clearLabel: '清除单笔',
-        selectedKeys: link.state.fill ? [link.state.fill] : [],
-        onSelectionChange: (keys) => {
-          const row = shown.find((item) => item.trade_id === keys[0])
-          if (row) dataset.onSelect(row)
-          else link.select({ fill: undefined })
-        },
-      }}
+      selection={{ mode: 'single', clearLabel: '清除单笔' }}
       columns={[
         { key: 'trade_id', label: '成交号' },
         { key: 'instrument_id', label: '品种' },
@@ -106,7 +101,80 @@ function Trades() {
     />
   )
 }
-export function DataLinkUsage() {
+// 每种图只描述自己的数据。共享的坐标取自同一份成交回报，组件之间没有成对的回调。
+const dataset = bindData(fills)
+const events = fills.map((row) => ({
+  id: row.trade_id,
+  link: dataset.point(row),
+  at: row.ts_event,
+  kind: 'fill' as const,
+  side: 'buy' as const,
+  label: row.trade_id + ' · ' + row.instrument_id + ' · ' + row.qty + ' 股',
+  ref: row.trade_id,
+}))
+function ExecutionViews() {
+  return (
+    <>
+      <EventTimeline
+        label="成交时序"
+        events={events}
+        labels={TIMELINE_LABELS}
+        timeZone="Asia/Shanghai"
+        session={[[570, 690]]}
+        dataLink="trading"
+        onBrush={{ scopeKey: 'SIM1', previous: '上一笔', next: '下一笔', reset: '全部时段' }}
+      />
+      <Beeswarm
+        label="成交量分布"
+        dataLink="trading"
+        metric="qty"
+        metrics={[{ key: 'qty', label: '股数' }]}
+        categories={[{ key: 'fill', label: '模拟成交' }]}
+        data={events.map(({ id, link, label }, i) => ({
+          id,
+          link,
+          label,
+          category: 'fill',
+          values: { qty: fills[i]!.qty },
+        }))}
+        presentation={{ height: 120, legend: 'hidden' }}
+      />
+      <BranchGraph
+        dataLink="trading"
+        label="策略成交分支"
+        rowHeight={32}
+        nodes={[
+          ...events
+            .map(({ id, label, link }, i) => ({ id, label, link, lane: (i % 2) + 1, parentIds: ['SIM1'] }))
+            .reverse(),
+          { id: 'SIM1', label: 'SIM1', lane: 0, link: { account: 'SIM1' }, parentIds: [] },
+        ]}
+      />
+      <AgentHandoffs
+        dataLink="trading"
+        title="成交回报"
+        agents={[
+          { id: 'market', name: '场所' },
+          { id: 'book', name: '台账' },
+        ]}
+        handoffs={events.map(({ id, label, link, at }, i) => ({
+          id,
+          link,
+          from: 'market',
+          to: 'book',
+          note: label,
+          seconds: (at - (events[i - 1]?.at ?? at)) / 1000,
+          value: fills[i]!.qty,
+          unit: '股',
+        }))}
+        playback={{ duration: 5 }}
+        labels={{ play: '播放', pause: '暂停', replay: '重播', seek: '回报时间' }}
+      />
+    </>
+  )
+}
+
+export function DataLinkUsage({ execution = false }: { execution?: boolean } = {}) {
   const [hub] = useState(() => createLinkHub())
   return (
     <LinkGroupProvider hub={hub}>
@@ -114,6 +182,7 @@ export function DataLinkUsage() {
         <Instruments />
         <Overview />
         <Trades />
+        {execution && <ExecutionViews />}
       </div>
     </LinkGroupProvider>
   )

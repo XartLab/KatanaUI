@@ -1,8 +1,14 @@
 // SPDX-License-Identifier: MIT
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vite-plus/test'
+import { createLinkHub, LinkGroupProvider } from '../../lib/link-group.tsx'
+import { EventTimeline, type EventTimelineLabels } from './event-timeline.tsx'
 import {
   GAP_FRACTION,
   reviewSession,
+  linkedRange,
+  reviewRange,
   brushSeconds,
   clock,
   clusterMarkers,
@@ -162,7 +168,77 @@ describe('placeLabels 标签避让', () => {
   })
 })
 
+it('外部成交定位到聚合点内对应成员，受控编号（包括清空）优先，窗口右端的事件不计入', () => {
+  const time = at('2026-11-13T01:30:00Z')
+  const events: TimelineEvent[] = [0, 1, 2].map((i) => ({
+    id: 'e' + i,
+    kind: 'fill',
+    label: '成交' + i,
+    at: time + i,
+    link: { fill: 'f' + i },
+  }))
+  const labels: EventTimelineLabels = {
+    kinds: { fill: '成交', alert: '警报', anomaly: '异动', notice: '公告', run: '运行' },
+    now: '现在',
+    count: (n) => '共' + n + '笔',
+    cluster: (n) => '聚合' + n + '笔',
+    buy: '买',
+    sell: '卖',
+    time: '时间',
+    kind: '类别',
+    content: '内容',
+    ref: '关联',
+    showTable: '表格',
+    showTimeline: '时间轴',
+    day: (day) => day,
+    empty: '空',
+  }
+  const hub = createLinkHub({ orders: { fill: 'f1', range: { from: time, to: time + 2 } } })
+  const html = (selectedId?: string | null) =>
+    renderToStaticMarkup(
+      createElement(
+        LinkGroupProvider,
+        { hub },
+        createElement(EventTimeline, {
+          events,
+          dataLink: 'orders',
+          timeZone: 'Asia/Shanghai',
+          session: CN,
+          labels,
+          label: '复盘',
+          onBrush: { scopeKey: 'today', selectedId, reset: '还原', previous: '上一笔', next: '下一笔' },
+        }),
+      ),
+    )
+  expect(html()).toContain('data-event-id="e1"')
+  expect(html()).toContain('聚合2笔')
+  expect(html('e0')).toContain('data-event-id="e0"')
+  expect(html(null)).not.toContain('aria-current="true"')
+  hub.set('orders', { range: null, fill: 'f2' })
+  expect(html()).toContain('data-event-id="e2"')
+  expect(html()).toContain('共3笔')
+  expect(html()).not.toContain('data-slot="review-window"')
+})
+
 describe('事件复盘区间', () => {
+  it('复盘给末毫秒，联动给下一毫秒，反向拖选和跨午夜都保留最后一笔', () => {
+    const midnight = at('2026-11-14T00:00:00Z')
+    const range = brushSeconds(midnight + 230, midnight - 30)
+    const linked = linkedRange(range)
+    expect(linked).toEqual({ from: midnight - 1000, to: midnight + 1000 })
+    expect(reviewRange(linked)).toEqual(range)
+    expect(linkedRange({ from: midnight - 2, to: midnight })).toEqual({ from: midnight - 2, to: midnight + 1 })
+  })
+  it('跨组件窗口保留毫秒精度，单毫秒仍有一个终点，清除后不保留上次选择', () => {
+    const window = { from: 1234, to: 1235 }
+    expect(reviewRange(window)).toEqual({ from: 1234, to: 1234 })
+    expect(linkedRange(reviewRange(window)!)).toEqual(window)
+    expect(reviewSession('1970-01-01', 'UTC', [[0, 1440]], reviewRange(window))).toEqual([[1234 / 60000, 1235 / 60000]])
+    expect(reviewRange(null)).toBeUndefined()
+    expect(reviewRange(undefined)).toBeUndefined()
+    expect(reviewRange({ from: 2000, to: 2000 })).toBeUndefined()
+    expect(reviewRange({ from: Number.NaN, to: 2000 })).toBeUndefined()
+  })
   it('反拖保留末秒部分成交，放大后只留相交的交易段', () => {
     const from = at('2026-11-13T02:00:00Z'),
       to = at('2026-11-13T05:30:00Z')

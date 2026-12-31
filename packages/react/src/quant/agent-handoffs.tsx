@@ -11,6 +11,7 @@ import {
 } from 'react'
 import { PauseIcon, PlayIcon, RotateCcwIcon } from 'lucide-react'
 import { ariaNumber, setAriaNumber } from '../lib/aria-number.ts'
+import { useItemLink, type DataLinkConfig, type DataPoint } from '../lib/data-link.ts'
 import { useMotionReduced } from '../lib/motion-preference.tsx'
 import { useMotionFrames } from '../lib/use-motion-frames.ts'
 import { useOnScreen } from '../motion/shared.ts'
@@ -36,6 +37,8 @@ export type HandoffAgent = {
 export type Handoff = {
   /** Stable identity for retaining the step across updates to a live trace. */
   id?: string
+  /** Coordinates shared with linked views. */
+  link?: DataPoint
   from: string
   to: string
   note: string
@@ -53,6 +56,8 @@ export type AgentHandoffsProps = {
   agents: readonly HandoffAgent[]
   /** Ordered transfers between distinct nodes. */
   handoffs: readonly Handoff[]
+  /** Link manually selected steps. An explicit playback time takes precedence. */
+  dataLink?: DataLinkConfig
   /** Accessible control names and optional empty-state text. */
   labels: { play: string; pause: string; replay: string; seek: string; empty?: string }
   /** Time values use original seconds. Set duration to fit the trace to a presentation in wall-clock seconds, or speed for original seconds per second (default 14). */
@@ -103,6 +108,7 @@ function Glyph({ shape }: { shape: keyof typeof patterns }) {
 export function AgentHandoffs({
   agents,
   handoffs,
+  dataLink,
   labels,
   title,
   playback,
@@ -123,12 +129,18 @@ export function AgentHandoffs({
     () => handoffTimeline(agents, handoffs, duration, speed),
     [agents, handoffs, duration, speed],
   )
+  const items = useMemo(() => timeline.legs.map((step) => step.item), [timeline])
+  const linked = useItemLink(dataLink, items)
+  // 直接定位步骤，不能用秒数反查：多个回报可能在同一个时刻。
+  const selected =
+    time === undefined && linked.selected ? timeline.legs.find((leg) => leg.item === linked.selected) : undefined
+  const target = selected?.item.id ?? selected?.index
   const draw = useHandoffField(canvas, timeline, reduced)
   const [playing, setPlaying] = useState(false)
-  const [progress, setProgress] = useState(() => handoffProgress(timeline, time ?? defaultTime))
+  const [progress, setProgress] = useState(() => selected?.at ?? handoffProgress(timeline, time ?? defaultTime))
   const shown = handoffAt(timeline, progress)
   const cursor = useRef(shown)
-  const previous = useRef({ timeline, time })
+  const previous = useRef({ timeline, time, target })
   const emitted = useRef<number | undefined>(undefined)
   const done = shown.progress >= 1
   const current = shown.leg
@@ -167,19 +179,24 @@ export function AgentHandoffs({
   useLayoutEffect(() => {
     const prior = previous.current
     let next = cursor.current.progress
-    if (time !== undefined && time !== prior.time && time !== emitted.current) next = handoffProgress(timeline, time)
+    const follow = time === undefined && target !== prior.target
+    if (follow) {
+      // 本件刚提交的拖动保留落点。外部切换或清除只移动本地游标，不再发布。
+      if (!selected || selected !== cursor.current.leg) next = selected?.at ?? handoffProgress(timeline, defaultTime)
+    } else if (time !== undefined && time !== prior.time && time !== emitted.current)
+      next = handoffProgress(timeline, time)
     else if (timeline !== prior.timeline)
       next = cursor.current.leg
         ? retainHandoff(timeline, cursor.current)
         : handoffProgress(timeline, time ?? defaultTime)
     if (time !== prior.time) emitted.current = undefined
-    previous.current = { timeline, time }
+    previous.current = { timeline, time, target }
     const point = handoffAt(timeline, next)
     cursor.current = point
     const finished = point.progress >= 1
     if (point.index !== shown.index || finished !== done) setProgress(point.progress)
-    if (playing && (!point.leg || finished)) setPlaying(false)
-  }, [timeline, time, defaultTime, shown.index, done, playing])
+    if (playing && (follow || !point.leg || finished)) setPlaying(false)
+  }, [timeline, time, defaultTime, shown.index, done, playing, selected, target])
 
   // 数据刷新和主题切换可能替换画布或文字节点，重新绘制当前位置，不在这里触发状态更新。
   useLayoutEffect(() => {
@@ -215,7 +232,9 @@ export function AgentHandoffs({
   }
   function select() {
     const leg = cursor.current.leg
-    if (leg) onSelect?.(leg.index, leg.item)
+    if (!leg) return
+    if (linked.enabled) linked.pick(leg.item)
+    onSelect?.(leg.index, leg.item)
   }
   function scrub(event: PointerEvent<HTMLDivElement>) {
     if (pointer.current !== event.pointerId) return
@@ -326,6 +345,7 @@ export function AgentHandoffs({
                 aria-hidden="true"
                 key={leg.item.id ?? leg.index}
                 className="k-ah-slice"
+                data-selected={leg === selected || undefined}
                 data-phase={i < shown.index ? 'past' : i === shown.index ? 'current' : 'future'}
                 data-return={leg.from > leg.to}
                 style={{ left: leg.at * 100 + '%', width: (leg.until - leg.at) * 100 + '%' }}

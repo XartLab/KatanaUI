@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 import { useState } from 'react'
+import { DataLinkUsage } from './usage/DataLinkUsage'
 import { ToggleGroup, ToggleGroupItem, linkedRows } from '../src/index'
 import { AiInsightCard, ComparisonMatrix, SortableTable, Sunburst } from '../src/blocks'
 import { AgentHandoffs, Beeswarm, BranchGraph } from '../src/quant'
@@ -29,6 +30,7 @@ const pct = (n: number) => (n * 100).toFixed(2) + '%'
 export function AnalyticsExample({ id, mode = 'mixed' }: { id: string; mode?: string }) {
   const rows = mode === 'empty' ? [] : mode === 'one' ? samples.slice(1, 2) : samples
   const [selected, setSelected] = useState<string | null>(null)
+  if (id === 'data-link' && mode === 'execution') return <DataLinkUsage execution />
   if (id === 'data-link' && mode === 'large') {
     // 让联动先筛明细，避免把一万行 DOM 塞进预览。
     const trades = Array.from({ length: 10000 }, (_, i) => ({
@@ -200,6 +202,7 @@ export function AnalyticsExamples({ id }: { id: string }) {
             <ToggleGroupItem value="one">一笔</ToggleGroupItem>
             <ToggleGroupItem value="empty">空数据</ToggleGroupItem>
             {id === 'data-link' && <ToggleGroupItem value="large">一万笔</ToggleGroupItem>}
+            {id === 'data-link' && <ToggleGroupItem value="execution">成交联动</ToggleGroupItem>}
           </ToggleGroup>
           <div className="gal-usage-live" data-case={mode}>
             <AnalyticsExample key={mode} id={id} mode={mode} />

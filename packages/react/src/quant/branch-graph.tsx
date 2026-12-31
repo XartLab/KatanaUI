@@ -3,6 +3,7 @@ import { GitMergeIcon } from 'lucide-react'
 import { useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { cn } from '../lib/cn.ts'
+import { useItemLink, type DataLinkConfig } from '../lib/data-link.ts'
 import { availableRoom, collisionPaddingOf, OVERLAY_OFFSET, useOverlayInsets } from '../lib/overlay-room.ts'
 import { branchColor, branchLayout, branchPath, type BranchGraphNode } from './branch-graph-model.ts'
 import { useBranchMotion } from './branch-graph-motion.ts'
@@ -14,7 +15,9 @@ export type BranchGraphProps = {
   label: string
   /** In display order, normally newest first. Each node has a unique id. */
   nodes: readonly BranchGraphNode[]
-  /** Omit for local selection. Null explicitly clears controlled selection. */
+  /** Link node selections to other views in the same group. */
+  dataLink?: DataLinkConfig
+  /** Overrides linked and local selection. Null explicitly clears controlled selection. */
   selectedId?: string | null
   /** Open a node by its stable id. */
   onSelect?: (id: string) => void
@@ -85,6 +88,7 @@ function BranchCard({ node, anchor }: { node: BranchGraphNode; anchor: HTMLEleme
 export function BranchGraph({
   label,
   nodes,
+  dataLink,
   selectedId,
   onSelect,
   empty,
@@ -93,16 +97,33 @@ export function BranchGraph({
   className,
 }: BranchGraphProps) {
   const layout = useMemo(() => branchLayout(nodes, rowHeight), [nodes, rowHeight])
+  const linked = useItemLink(dataLink, layout.nodes)
   const root = useRef<HTMLDivElement>(null)
   const uid = useId()
   const [chosen, setChosen] = useState<string | null>(null)
-  const [cursor, setCursor] = useState<string | null>(null)
+  const [cursor, setCursor] = useState<{ id: string; selection: string | null } | null>(null)
   const [inspection, setInspection] = useState<Inspection | null>(null)
   const touch = useRef(false)
-  const current = selectedId === undefined ? chosen : selectedId
-  const index = layout.indexes.get(cursor ?? '') ?? layout.indexes.get(current ?? '') ?? 0
-  const inspecting = inspection && layout.nodes[layout.indexes.get(inspection.id) ?? -1]
+  const current = selectedId !== undefined ? selectedId : linked.enabled ? (linked.selected?.id ?? null) : chosen
+  // 外部选中变化后，键盘从新节点继续。悬停和方向键只预览，不提交选择。
+  const focus = linked.enabled && cursor?.selection !== current ? null : cursor?.id
+  const selectedIndex = layout.indexes.get(current ?? '')
+  const index = layout.indexes.get(focus ?? '') ?? selectedIndex ?? 0
+  const inspecting =
+    inspection && (!linked.enabled || inspection.mode === 'pointer' || inspection.id === focus)
+      ? layout.nodes[layout.indexes.get(inspection.id) ?? -1]
+      : undefined
   useBranchMotion(root, layout, enableAnimation)
+
+  useLayoutEffect(() => {
+    const viewport = root.current?.parentElement
+    if (!linked.enabled || selectedIndex == null || !viewport || !viewport.clientHeight) return
+    const top = layout.pad + selectedIndex * layout.rowHeight
+    const bottom = top + layout.rowHeight
+    if (top < viewport.scrollTop) viewport.scrollTo({ top })
+    else if (bottom > viewport.scrollTop + viewport.clientHeight)
+      viewport.scrollTo({ top: bottom - viewport.clientHeight })
+  }, [linked.enabled, selectedIndex, layout.pad, layout.rowHeight])
 
   useLayoutEffect(() => {
     if (!inspection || inspection.mode !== 'touch') return
@@ -114,16 +135,17 @@ export function BranchGraph({
     return () => doc.removeEventListener('pointerdown', outside, true)
   }, [inspection])
 
-  const choose = (id: string) => {
-    setCursor(id)
-    if (selectedId === undefined) setChosen(id)
-    onSelect?.(id)
+  const choose = (node: BranchGraphNode) => {
+    setCursor({ id: node.id, selection: node.id })
+    if (linked.enabled) linked.pick(node)
+    else if (selectedId === undefined) setChosen(node.id)
+    onSelect?.(node.id)
   }
   const inspect = (at: number) => {
     const anchor = root.current?.querySelectorAll<HTMLElement>('[role="option"]')[at]
     if (!anchor) return
     const id = layout.nodes[at].id
-    setCursor(id)
+    setCursor({ id, selection: current })
     anchor.scrollIntoView?.({ block: 'nearest', inline: 'nearest' })
     setInspection({ id, anchor, mode: 'keyboard' })
   }
@@ -145,7 +167,7 @@ export function BranchGraph({
         break
       case 'Enter':
       case ' ':
-        choose(layout.nodes[index].id)
+        choose(layout.nodes[index])
         break
       case 'Escape':
         if (!inspection) return
@@ -256,7 +278,7 @@ export function BranchGraph({
                   touch.current = event.pointerType === 'touch'
                 }}
                 onClick={(event) => {
-                  choose(id)
+                  choose(node)
                   if (touch.current) setInspection({ id, anchor: event.currentTarget, mode: 'touch' })
                   touch.current = false
                 }}

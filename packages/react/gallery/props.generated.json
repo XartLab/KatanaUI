@@ -1617,6 +1617,12 @@
           "description": "Ordered transfers between distinct nodes."
         },
         {
+          "name": "dataLink",
+          "type": "DataLinkConfig",
+          "required": false,
+          "description": "Link manually selected steps."
+        },
+        {
           "name": "labels",
           "type": "{ play: string; pause: string; replay: string; seek: string; empty?: string }",
           "required": true,
@@ -1669,6 +1675,12 @@
           "type": "readonly Handoff[]",
           "required": true,
           "description": "Ordered transfers between distinct nodes."
+        },
+        {
+          "name": "dataLink",
+          "type": "DataLinkConfig",
+          "required": false,
+          "description": "Link manually selected steps."
         },
         {
           "name": "labels",
@@ -4404,6 +4416,12 @@
       "source": "src/ai/ai-insight-card.tsx",
       "props": [
         {
+          "name": "dataLink",
+          "type": "DataLinkConfig",
+          "required": false,
+          "description": "Share metric points and driver selections without triggering a new explanation."
+        },
+        {
           "name": "metric",
           "type": "InsightMetric",
           "required": true,
@@ -4457,6 +4475,12 @@
       "kind": "type",
       "source": "src/ai/ai-insight-card.tsx",
       "props": [
+        {
+          "name": "dataLink",
+          "type": "DataLinkConfig",
+          "required": false,
+          "description": "Share metric points and driver selections without triggering a new explanation."
+        },
         {
           "name": "metric",
           "type": "InsightMetric",
@@ -9003,6 +9027,12 @@
       "source": "src/quant/beeswarm.tsx",
       "props": [
         {
+          "name": "dataLink",
+          "type": "DataLinkConfig",
+          "required": false,
+          "description": "Share dot selection and numeric brushes with this group."
+        },
+        {
           "name": "label",
           "type": "string",
           "required": true,
@@ -9083,6 +9113,12 @@
       "source": "src/quant/beeswarm-model.ts",
       "props": [
         {
+          "name": "link",
+          "type": "DataPoint",
+          "required": false,
+          "description": "Shared identifiers for the observation."
+        },
+        {
           "name": "id",
           "type": "string",
           "required": true,
@@ -9154,6 +9190,12 @@
       "kind": "type",
       "source": "src/quant/beeswarm.tsx",
       "props": [
+        {
+          "name": "dataLink",
+          "type": "DataLinkConfig",
+          "required": false,
+          "description": "Share dot selection and numeric brushes with this group."
+        },
         {
           "name": "label",
           "type": "string",
@@ -9959,10 +10001,16 @@
           "description": "In display order, normally newest first."
         },
         {
+          "name": "dataLink",
+          "type": "DataLinkConfig",
+          "required": false,
+          "description": "Link node selections to other views in the same group."
+        },
+        {
           "name": "selectedId",
           "type": "string | null",
           "required": false,
-          "description": "Omit for local selection."
+          "description": "Overrides linked and local selection."
         },
         {
           "name": "onSelect",
@@ -10006,6 +10054,12 @@
           "type": "string",
           "required": true,
           "description": "Stable across inserts, merges and moves."
+        },
+        {
+          "name": "link",
+          "type": "DataPoint",
+          "required": false,
+          "description": "Coordinates shared with linked views."
         },
         {
           "name": "parentIds",
@@ -10080,10 +10134,16 @@
           "description": "In display order, normally newest first."
         },
         {
+          "name": "dataLink",
+          "type": "DataLinkConfig",
+          "required": false,
+          "description": "Link node selections to other views in the same group."
+        },
+        {
           "name": "selectedId",
           "type": "string | null",
           "required": false,
-          "description": "Omit for local selection."
+          "description": "Overrides linked and local selection."
         },
         {
           "name": "onSelect",
@@ -19699,6 +19759,11 @@
         }
       ]
     },
+    "DataLinkConfig": {
+      "kind": "type",
+      "source": "src/lib/data-link.ts",
+      "props": []
+    },
     "DataPoint": {
       "kind": "type",
       "source": "src/lib/data-link.ts",
@@ -26618,6 +26683,12 @@
           "description": ""
         },
         {
+          "name": "dataLink",
+          "type": "DataLinkConfig",
+          "required": false,
+          "description": "与其他数据视图共用选择和时间窗。未传时保持独立。"
+        },
+        {
           "name": "timeZone",
           "type": "string",
           "required": true,
@@ -26657,7 +26728,7 @@
           "name": "onSelect",
           "type": "(event: TimelineEvent) => void",
           "required": false,
-          "description": "选中一个事件（点击；聚合标记给其中最早的一条）：调用方去定位回放与高亮对应面板。"
+          "description": "选中一个事件。独立模式点击聚合标记轮换，联动模式可从聚合标记中直接选一笔。"
         },
         {
           "name": "onPick",
@@ -26669,7 +26740,7 @@
           "name": "onBrush",
           "type": "| ((range: ReviewRange) => void) | { scopeKey: string /** 外部成交表与时间轴共用的定位。省略时保留上一次选择。 */ selectedId?: string | null reset: string previous: string next: string onRangeChange?: (range: ReviewRange | null) => void }",
           "required": false,
-          "description": "拖选一段轴松手后给出起止时刻。"
+          "description": "拖选一段轴松手后给出起止毫秒，包含终点。"
         },
         {
           "name": "className",
@@ -26780,6 +26851,12 @@
           "description": ""
         },
         {
+          "name": "dataLink",
+          "type": "DataLinkConfig",
+          "required": false,
+          "description": "与其他数据视图共用选择和时间窗。未传时保持独立。"
+        },
+        {
           "name": "timeZone",
           "type": "string",
           "required": true,
@@ -26819,7 +26896,7 @@
           "name": "onSelect",
           "type": "(event: TimelineEvent) => void",
           "required": false,
-          "description": "选中一个事件（点击；聚合标记给其中最早的一条）：调用方去定位回放与高亮对应面板。"
+          "description": "选中一个事件。独立模式点击聚合标记轮换，联动模式可从聚合标记中直接选一笔。"
         },
         {
           "name": "onPick",
@@ -26831,7 +26908,7 @@
           "name": "onBrush",
           "type": "| ((range: ReviewRange) => void) | { scopeKey: string /** 外部成交表与时间轴共用的定位。省略时保留上一次选择。 */ selectedId?: string | null reset: string previous: string next: string onRangeChange?: (range: ReviewRange | null) => void }",
           "required": false,
-          "description": "拖选一段轴松手后给出起止时刻。"
+          "description": "拖选一段轴松手后给出起止毫秒，包含终点。"
         },
         {
           "name": "className",
@@ -35654,6 +35731,12 @@
           "description": "Stable identity for retaining the step across updates to a live trace."
         },
         {
+          "name": "link",
+          "type": "DataPoint",
+          "required": false,
+          "description": "Coordinates shared with linked views."
+        },
+        {
           "name": "from",
           "type": "string",
           "required": true,
@@ -38610,6 +38693,12 @@
       "source": "src/ai/ai-insight-card.tsx",
       "props": [
         {
+          "name": "link",
+          "type": "DataPoint",
+          "required": false,
+          "description": ""
+        },
+        {
           "name": "id",
           "type": "string",
           "required": true,
@@ -38689,7 +38778,7 @@
         },
         {
           "name": "points",
-          "type": "readonly { label: string; value: number | null; reference?: number | null }[]",
+          "type": "readonly { link?: DataPoint; label: string; value: number | null; reference?: number | null }[]",
           "required": true,
           "description": ""
         },
@@ -75452,6 +75541,12 @@
       "source": "src/blocks/sortable-table/sortable-table.tsx",
       "props": [
         {
+          "name": "dataLink",
+          "type": "DataLinkConfig",
+          "required": false,
+          "description": "Link single selection and show rows inside the shared filters."
+        },
+        {
           "name": "rows",
           "type": "readonly Row[]",
           "required": true,
@@ -75555,6 +75650,12 @@
       "kind": "type",
       "source": "src/blocks/sortable-table/sortable-table.tsx",
       "props": [
+        {
+          "name": "dataLink",
+          "type": "DataLinkConfig",
+          "required": false,
+          "description": "Link single selection and show rows inside the shared filters."
+        },
         {
           "name": "rows",
           "type": "readonly Row[]",
@@ -86120,6 +86221,12 @@
           "type": "string",
           "required": true,
           "description": "稳定的 id（React key 与选中回调用）。"
+        },
+        {
+          "name": "link",
+          "type": "DataPoint",
+          "required": false,
+          "description": "与订单、成交等视图共享的坐标。未给 time 时使用 at。"
         },
         {
           "name": "at",

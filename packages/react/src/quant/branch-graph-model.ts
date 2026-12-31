@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+import type { DataPoint } from '../lib/data-link.ts'
 import { seriesColor } from '../lib/chart/chart-kit/series-colors.ts'
 // Branch graph interaction reference: https://uiarc.dev/components/branch-graph
 import { MOTION_TOKENS, STAGGER_MAX } from '../lib/motion-driver/tokens.ts'
@@ -6,6 +7,8 @@ import { MOTION_TOKENS, STAGGER_MAX } from '../lib/motion-driver/tokens.ts'
 export type BranchGraphNode = {
   /** Stable across inserts, merges and moves. */
   id: string
+  /** Coordinates shared with linked views. */
+  link?: DataPoint
   /** Direct parents, not the preceding rows. Missing parents stay outside this view. */
   parentIds: readonly string[]
   /** Zero-based lane. Several events may share a lane. */

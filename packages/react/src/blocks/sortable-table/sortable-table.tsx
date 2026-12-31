@@ -3,6 +3,7 @@ import { ArrowDownIcon } from 'lucide-react'
 import { memo, useMemo, useRef, useState, type KeyboardEvent, type RefObject } from 'react'
 import { RollingText } from '../../katana/rolling-text.tsx'
 import { cn } from '../../lib/cn.ts'
+import { useItemLink, type DataLinkConfig } from '../../lib/data-link.ts'
 import { useFlipList } from '../../lib/live.ts'
 import { useMotionReduced } from '../../lib/motion-preference.tsx'
 import { Checkbox } from '../../primitives/checkbox.tsx'
@@ -19,6 +20,8 @@ import {
 export type { SortableTableColumn, SortableTableSort } from './model.ts'
 
 export type SortableTableProps<Row extends object> = {
+  /** Link single selection and show rows inside the shared filters. Multiple selection stays local. */
+  dataLink?: DataLinkConfig
   /** Source records in their original order. */
   rows: readonly Row[]
   /** Columns, value accessors and display formats. */
@@ -88,14 +91,18 @@ const nativeControl = 'a, button, input, select, textarea, [contenteditable], [r
 
 /** Native sortable table with stable row motion and optional controlled single or multiple selection. */
 export function SortableTable<Row extends object>({
-  rows,
+  rows: allRows,
+  dataLink,
   columns,
   rowKey,
   caption,
   sorting = {},
-  selection,
+  selection: supplied,
   presentation = {},
 }: SortableTableProps<Row>) {
+  const linked = useItemLink(dataLink, allRows)
+  const rows = linked.siblings()
+  const selection: SortableTableProps<Row>['selection'] = supplied ?? (linked.enabled ? { mode: 'single' } : undefined)
   const scroller = useRef<HTMLDivElement>(null)
   const anchor = useRef<string | null>(null)
   const shift = useRef(false)
@@ -108,11 +115,13 @@ export function SortableTable<Row extends object>({
     () => sortTableRows(rows, columns, sort, sorting.locale),
     [rows, columns, sort, sorting.locale],
   )
-  const order = sorted.map((row) => (typeof rowKey === 'function' ? rowKey(row) : String(row[rowKey])))
+  const keyFor = (row: Row) => (typeof rowKey === 'function' ? rowKey(row) : String(row[rowKey]))
+  const order = sorted.map(keyFor)
   const numeric = new Set(columns.filter((col) => numericColumn(col, rows)).map((col) => col.key))
   const multiple = selection?.mode === 'multiple'
   const compact = presentation.variant === 'compact'
-  const keys = selection?.selectedKeys ?? localKeys
+  const auto = linked.enabled && !multiple
+  const keys = selection?.selectedKeys ?? (auto ? (linked.selected ? [keyFor(linked.selected)] : []) : localKeys)
   const selected = new Set(selection ? (multiple ? keys : keys.slice(0, 1)) : [])
   const count = order.filter((id) => selected.has(id)).length
   const summary =
@@ -127,7 +136,11 @@ export function SortableTable<Row extends object>({
 
   function changeSelection(next: string[], from: string | null = null) {
     anchor.current = from
-    if (selection?.selectedKeys === undefined) setLocalKeys(next)
+    if (auto) {
+      const row = sorted[order.indexOf(next[0] ?? '')]
+      if (next.length && row) linked.pick(row)
+      else if (!next.length) linked.release()
+    } else if (selection?.selectedKeys === undefined) setLocalKeys(next)
     selection?.onSelectionChange?.(next)
   }
 
