@@ -12,6 +12,7 @@
 // 合理的例外（在「跑」的转圈、刻意的装饰节奏、指针跟随）在那一行或上一行写 `motion-ok: 原因`，原因不能空；不计数。
 // 用法：node scripts/motion-ratchet.mjs          → 打印当前计数与基线的差
 //       node scripts/motion-ratchet.mjs --lower  → 把基线降到当前值（只降不升；新文件不进基线，必须为 0）
+import { isCuviiSource } from './cuvii-source.mjs'
 import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -126,6 +127,7 @@ export function scan() {
     const file = relative(ROOT, path).replaceAll('\\', '/')
     if (SOURCES.has(file) || file.startsWith(DRIVER_DIR)) continue
     const text = readFileSync(path, 'utf8')
+    if (isCuviiSource(file, text)) continue
     const add = (kind, n) => {
       if (n > 0) counts[kind][file] = n
     }

@@ -53,6 +53,15 @@ const motionFx: GuidanceMap = {
     avoid: ['不要在行情区用。'],
     a11y: ['画布 aria-hidden，不挡指针。', '过半换内容。'],
   },
+  'signal-motion': {
+    aliases: ['signal-motion', 'Cuvii', 'FUI'],
+    use: [
+      '适合首次连接或模块就绪时的短暂提示。通过 React key 重播。',
+      '源码取自 Cuvii LABS Motion（https://labs.cuvii.dev/volume/motion），原设计为 Jerry Liu 的 FUI Field Guide。',
+    ],
+    avoid: ['部分效果含闪烁，只在低频场景单次播放。'],
+    a11y: ['装饰层不读屏，状态另用文字表达。减少动效时只显示末帧。'],
+  },
   'chroma-blur-transition': {
     aliases: ['chroma-blur-transition'],
     use: ['整页或整块视图的切换：更柔更慢，1 秒出头。'],

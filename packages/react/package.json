@@ -122,6 +122,7 @@
   "dependencies": {
     "@chenglou/pretext": "1.0.0",
     "@dagrejs/dagre": "3.1.5",
+    "@gsap/react": "2.1.2",
     "@internationalized/date": "3.12.4",
     "@lottiefiles/dotlottie-web": "0.83.2",
     "@tanstack/react-table": "9.3.8",

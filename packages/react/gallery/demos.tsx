@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+import { SignalMotionUsage } from './usage/SignalMotionUsage.tsx'
 import {
   DepthMarkersContract,
   GaugeBarContract,
@@ -731,6 +732,7 @@ export const DEMOS: Readonly<Record<string, ComponentType>> = {
   'shader-reveal': ShaderRevealDemo,
   'sdf-blob-transition': SdfBlobTransitionDemo,
   'aperture-blur-transition': ApertureBlurTransitionDemo,
+  'signal-motion': SignalMotionUsage,
   'chroma-blur-transition': ChromaBlurTransitionDemo,
   'aurora-curtain': AuroraCurtainDemo,
   'gravity-stars': GravityStarsDemo,

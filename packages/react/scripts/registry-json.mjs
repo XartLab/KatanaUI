@@ -384,8 +384,18 @@ function collectItems() {
       .filter(isCode)
       .map((f) => `src/motion/transition/shader-reveal/${f}`),
   )
+  // 帧数据随信号动效一起分发，运行时再按需加载。
+  add('signal-motion', 'registry:component', [
+    'src/motion/effect/signal-motion.tsx',
+    'src/motion/effect/signal-frames.tsx',
+    ...listDir('src/motion/effect/cuvii')
+      .filter(isCode)
+      .map((f) => 'src/motion/effect/cuvii/' + f),
+  ])
   for (const dir of ['transition', 'background', 'effect', 'media', 'icon', 'surface'])
-    for (const f of listDir(`src/motion/${dir}`).filter((f) => isCode(f) && f.endsWith('.tsx')))
+    for (const f of listDir(`src/motion/${dir}`).filter(
+      (f) => isCode(f) && f.endsWith('.tsx') && f !== 'signal-motion.tsx' && f !== 'signal-frames.tsx',
+    ))
       add(f.replace(/\.[^.]+$/, ''), 'registry:component', [`src/motion/${dir}/${f}`])
   if (existsSync(join(pkgDir, 'src/quant'))) {
     byFile('src/quant', 'registry:component', (f) => isCode(f) && f !== 'index.ts')

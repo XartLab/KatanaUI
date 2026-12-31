@@ -208,3 +208,9 @@ This package is licensed under the MIT License (see LICENSE).
    `src/patterns/op-status.tsx`、`inline-confirm.tsx`、`batch-progress.tsx` 与 `src/theme/` 同名的三份 css 搬自它们，照 #316 的先例以 MIT 收进本包；
    收进来时改写成不认应用的通用件：颜色读 characteristics，状态行固定行高、确认块用 Collapsible 的测量高度并还焦点、批量计数按位数占位。
    OpStatus, InlineConfirm and BatchProgress come from KATANAview commit 1083262 by the same authors, relicensed to MIT for this package (#485).
+
+SignalMotion (src/motion/effect/signal-frames.tsx)
+Adapted from Cuvii LABS, Motion — https://labs.cuvii.dev/volume/motion
+Original motion concepts by Jerry Liu, FUI Field Guide (BEEP BOOP and BLIP BLIP).
+Author's permission on the source page: “Copy the code. Modify it. Use it freely.”
+Original COPY sources preserved verbatim in src/motion/effect/cuvii/.

@@ -8689,6 +8689,121 @@
       ]
     },
     {
+      "name": "signal-motion",
+      "type": "registry:component",
+      "title": "Signal Motion",
+      "description": "18 种一次性入场动效，最后合成一个方块。选一个名称预览，再点一次重播。",
+      "dependencies": [
+        "@gsap/react@2.1.2",
+        "gsap@3.15.1"
+      ],
+      "registryDependencies": [
+        "@katana/motion-preference"
+      ],
+      "files": [
+        {
+          "path": "src/motion/effect/signal-motion.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/motion/effect/signal-motion.tsx"
+        },
+        {
+          "path": "src/motion/effect/signal-frames.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/motion/effect/signal-frames.tsx"
+        },
+        {
+          "path": "src/motion/effect/cuvii/blinky.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/motion/effect/cuvii/blinky.tsx"
+        },
+        {
+          "path": "src/motion/effect/cuvii/blippity-on.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/motion/effect/cuvii/blippity-on.tsx"
+        },
+        {
+          "path": "src/motion/effect/cuvii/build-on.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/motion/effect/cuvii/build-on.tsx"
+        },
+        {
+          "path": "src/motion/effect/cuvii/chroma-wipe.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/motion/effect/cuvii/chroma-wipe.tsx"
+        },
+        {
+          "path": "src/motion/effect/cuvii/color-flash.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/motion/effect/cuvii/color-flash.tsx"
+        },
+        {
+          "path": "src/motion/effect/cuvii/crash-n-blink.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/motion/effect/cuvii/crash-n-blink.tsx"
+        },
+        {
+          "path": "src/motion/effect/cuvii/glitch.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/motion/effect/cuvii/glitch.tsx"
+        },
+        {
+          "path": "src/motion/effect/cuvii/portal.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/motion/effect/cuvii/portal.tsx"
+        },
+        {
+          "path": "src/motion/effect/cuvii/scale-n-blink.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/motion/effect/cuvii/scale-n-blink.tsx"
+        },
+        {
+          "path": "src/motion/effect/cuvii/scanner.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/motion/effect/cuvii/scanner.tsx"
+        },
+        {
+          "path": "src/motion/effect/cuvii/shuffle.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/motion/effect/cuvii/shuffle.tsx"
+        },
+        {
+          "path": "src/motion/effect/cuvii/slice-in.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/motion/effect/cuvii/slice-in.tsx"
+        },
+        {
+          "path": "src/motion/effect/cuvii/slide-n-blink.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/motion/effect/cuvii/slide-n-blink.tsx"
+        },
+        {
+          "path": "src/motion/effect/cuvii/stroke-n-fade.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/motion/effect/cuvii/stroke-n-fade.tsx"
+        },
+        {
+          "path": "src/motion/effect/cuvii/stroke-n-fill.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/motion/effect/cuvii/stroke-n-fill.tsx"
+        },
+        {
+          "path": "src/motion/effect/cuvii/total-recall.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/motion/effect/cuvii/total-recall.tsx"
+        },
+        {
+          "path": "src/motion/effect/cuvii/trail.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/motion/effect/cuvii/trail.tsx"
+        },
+        {
+          "path": "src/motion/effect/cuvii/voltron.tsx",
+          "type": "registry:component",
+          "target": "~/src/katana/ui/motion/effect/cuvii/voltron.tsx"
+        }
+      ]
+    },
+    {
       "name": "aperture-blur-transition",
       "type": "registry:component",
       "title": "Aperture Blur Transition",

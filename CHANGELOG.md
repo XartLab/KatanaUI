@@ -7,6 +7,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- 新增 SignalMotion，提供 18 种单次播放的信号动效，切换 variant 或修改 React key 可重播。
+
 ### Fixed
 
 - 窄表放宽后自动恢复优先级列。内容自适应高度且无滚动上限的表不再为竖向滚动条预留空位。
