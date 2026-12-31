@@ -9,6 +9,8 @@
 
 ### Added
 
+- `SearchField` 补齐列表首行样式（`variant="ghost"`，默认 `outline`）、大号高度（`size="lg"`，36px；原有 `sm` 26px、`md` 30px 不变）、回车提交（`onSubmit`）与 ↑ / ↓ 进入下方列表（优先按 `aria-controls`，`ghost` 紧邻列表时自动定位）；禁用时整框统一衰减，空白 `labels.clear` 不画清除钮。原有调用无需改动。
+
 - 新增 TwoWayRank 两边对着排的名次表：左右各一份（流出对流入、跌幅对涨幅），两边共用一个刻度，可点选一行。
 - LimitLadder、RangeScrubber、TurnoverForecast 认 `EmphasisProvider value="compact"`，在看板小格子里画紧凑版：连板天梯名称在前、行高 24px、不画上面的读数；区间时间轴不带框、跟读数排一行；预测成交铺满给的高度。不包就照旧。LimitLadder 的个股可带 note（「6 天 4 板」）。
 - Scrubber 也认 `EmphasisProvider value="compact"`：读数在左、一条细线、一个圆把手，只占一行。

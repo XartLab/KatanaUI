@@ -3358,7 +3358,7 @@
       "name": "search-field",
       "type": "registry:ui",
       "title": "Search Field",
-      "description": "统一的搜索框：放大镜在前，清除钮在后且位置常驻，Esc 先清空再放行。外框就是 InputGroup，高 30 或 26。改自 Arc 免费仓库的 search-field。",
+      "description": "统一的搜索框：支持独立框（outline）与列表首行（ghost）两种样子、sm/md/lg 三档高度（26/30/36px），带常驻占位清除钮、Esc 清空、Enter 提交与 ↑↓ 进入下方列表。改自 Arc search-field 与 ELY 0016 SearchField。",
       "dependencies": [
         "lucide-react@1.97.0"
       ],

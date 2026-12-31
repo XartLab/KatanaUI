@@ -70591,30 +70591,36 @@
           "description": "The query (controlled)."
         },
         {
-          "name": "defaultValue",
-          "type": "string",
-          "required": false,
-          "default": "''",
-          "description": "Starting query (uncontrolled)."
-        },
-        {
           "name": "onValueChange",
           "type": "(value: string) => void",
           "required": false,
           "description": "Called with the new query while typing and when it is cleared."
         },
         {
+          "name": "onSubmit",
+          "type": "(value: string) => void",
+          "required": false,
+          "description": "Called on Enter with the current query; ignored during IME composition or when disabled/readOnly."
+        },
+        {
+          "name": "variant",
+          "type": "SearchFieldVariant",
+          "required": false,
+          "default": "'outline'",
+          "description": "Look: outline is a standalone field box (default); ghost is a flush first row over a hairline border."
+        },
+        {
+          "name": "size",
+          "type": "SearchFieldSize",
+          "required": false,
+          "default": "'md'",
+          "description": "Height: sm is 26px, md is 30px (the default), lg is 36px."
+        },
+        {
           "name": "labels",
           "type": "SearchFieldLabels",
           "required": false,
           "description": "Texts: clear."
-        },
-        {
-          "name": "size",
-          "type": "'sm' | 'md'",
-          "required": false,
-          "default": "'md'",
-          "description": "Height: md is 30px (the default), sm is 26px."
         },
         {
           "name": "trailing",
@@ -70632,7 +70638,7 @@
           "name": "clear",
           "type": "string",
           "required": false,
-          "description": "Accessible name of the clear button; without it no button is drawn."
+          "description": "Accessible name of the clear button; without a non-empty string no button is drawn."
         }
       ]
     },
@@ -70653,16 +70659,28 @@
           "description": "The query (controlled)."
         },
         {
-          "name": "defaultValue",
-          "type": "string",
-          "required": false,
-          "description": "Starting query (uncontrolled)."
-        },
-        {
           "name": "onValueChange",
           "type": "(value: string) => void",
           "required": false,
           "description": "Called with the new query while typing and when it is cleared."
+        },
+        {
+          "name": "onSubmit",
+          "type": "(value: string) => void",
+          "required": false,
+          "description": "Called on Enter with the current query; ignored during IME composition or when disabled/readOnly."
+        },
+        {
+          "name": "variant",
+          "type": "SearchFieldVariant",
+          "required": false,
+          "description": "Look: outline is a standalone field box (default); ghost is a flush first row over a hairline border."
+        },
+        {
+          "name": "size",
+          "type": "SearchFieldSize",
+          "required": false,
+          "description": "Height: sm is 26px, md is 30px (the default), lg is 36px."
         },
         {
           "name": "labels",
@@ -70671,18 +70689,22 @@
           "description": "Texts: clear."
         },
         {
-          "name": "size",
-          "type": "'sm' | 'md'",
-          "required": false,
-          "description": "Height: md is 30px (the default), sm is 26px."
-        },
-        {
           "name": "trailing",
           "type": "ReactNode",
           "required": false,
           "description": "Content before the clear button, such as a match count."
         }
       ]
+    },
+    "SearchFieldSize": {
+      "kind": "type",
+      "source": "src/primitives/search-field.tsx",
+      "props": []
+    },
+    "SearchFieldVariant": {
+      "kind": "type",
+      "source": "src/primitives/search-field.tsx",
+      "props": []
     },
     "SeasonalChart": {
       "kind": "component",

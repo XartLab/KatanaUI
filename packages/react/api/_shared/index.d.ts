@@ -3298,28 +3298,34 @@ export type InlineEditProps = {
 };
 /** Click-to-edit text for short names: the text turns into a field in place, Enter saves, Escape rolls back. */
 export declare function InlineEdit({ value, onSave, label, validate, placeholder, as: Tag, disabled, labels, className }: InlineEditProps): import("react").JSX.Element;
+/** Visual style of SearchField: standalone box or flush first row of a list. */
+export type SearchFieldVariant = 'outline' | 'ghost';
+/** Height of SearchField: sm is 26px, md is 30px (default), lg is 36px. */
+export type SearchFieldSize = 'sm' | 'md' | 'lg';
 export type SearchFieldLabels = {
-  /** Accessible name of the clear button; without it no button is drawn. */
+  /** Accessible name of the clear button; without a non-empty string no button is drawn. */
   clear?: string;
 };
-export type SearchFieldProps = Omit<ComponentProps<'input'>, 'type' | 'size' | 'value' | 'defaultValue' | 'onChange' | 'children'> & {
+export type SearchFieldProps = Omit<ComponentProps<'input'>, 'type' | 'size' | 'value' | 'onChange' | 'onSubmit' | 'children'> & {
   /** Accessible name of the field; also the placeholder unless one is given. */
   label: string;
   /** The query (controlled). */
   value?: string;
-  /** Starting query (uncontrolled). */
-  defaultValue?: string;
   /** Called with the new query while typing and when it is cleared. */
   onValueChange?: (value: string) => void;
+  /** Called on Enter with the current query; ignored during IME composition or when disabled/readOnly. */
+  onSubmit?: (value: string) => void;
+  /** Look: outline is a standalone field box (default); ghost is a flush first row over a hairline border. */
+  variant?: SearchFieldVariant;
+  /** Height: sm is 26px, md is 30px (the default), lg is 36px. */
+  size?: SearchFieldSize;
   /** Texts: clear. */
   labels?: SearchFieldLabels;
-  /** Height: md is 30px (the default), sm is 26px. */
-  size?: 'sm' | 'md';
   /** Content before the clear button, such as a match count. */
   trailing?: ReactNode;
 };
-/** Search box with a magnifier, a clear button in a reserved slot, and Escape to clear. */
-export declare function SearchField({ label, value, defaultValue, onValueChange, labels, size, trailing, className, onKeyDown, ref, ...props }: SearchFieldProps): import("react").JSX.Element;
+/** Search box with outline/ghost looks, three heights, clear button, Escape to clear, Enter submit, and Arrow keys into the list below. */
+export declare function SearchField({ label, value, defaultValue, onValueChange, onSubmit, variant, size, labels, trailing, className, onKeyDown, ref, ...props }: SearchFieldProps): import("react").JSX.Element;
 export type TimeRange = {
   /** Earliest time, HH:mm. */
   min?: string;
