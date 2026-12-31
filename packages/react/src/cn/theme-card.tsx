@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+import type { ReactNode } from 'react'
 import { cn } from '../lib/cn.ts'
 import { useRovingRows } from '../lib/roving-rows.ts'
 import { HoverCard, HoverCardContent, HoverCardTrigger } from '../primitives/hover-card.tsx'
@@ -21,6 +22,8 @@ export type ThemeMember = {
   code: string
   /** Stock display name. */
   name: string
+  /** Decorative mark before the name, for example the company logo. */
+  mark?: ReactNode
   /**
    * First seal time in HH:mm or HH:mm:ss; pass null when unknown and the row shows a dash.
    * 涨停（首次封板）时刻，「09:36」；取不到传 null，行上写「—」。
@@ -314,7 +317,10 @@ export function ThemeCard({
             const body = (
               <>
                 <span className="k-theme-time">{clockText(member.time)}</span>
-                <span className="k-theme-member-name">{member.name}</span>
+                <span className="k-theme-member-name">
+                  {member.mark}
+                  {member.name}
+                </span>
                 {hasSpark && (
                   <Sparkline
                     values={member.spark ?? []}

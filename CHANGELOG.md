@@ -15,6 +15,7 @@
 
 ### Added
 
+- 题材卡的成员可带 mark，在名字前放公司 logo。
 - 执行分析可按 executionMethod 联动图表、台账与成交明细。切换策略时清除旧的执行方式。
 - useDataLink 在同组表格、图表和洞察卡之间共享选中项，自动识别账户、策略、品种和成交等常见列。可映射异名列、框选数值与时间，切换上级时清空原有下钻。
 - AiInsightCard 将读数、对照曲线、变动贡献和追问放在一起，支持流式解读与停止。Beeswarm 可切换分组并框选单笔，BranchGraph 和 AgentHandoffs 可查看分支与回放交接。

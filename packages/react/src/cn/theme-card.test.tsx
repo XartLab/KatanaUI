@@ -17,6 +17,15 @@ const PCB: ThemeCardData = {
 }
 
 describe('ThemeCard', () => {
+  it('成员的 mark 画在名字前；没给的不画', () => {
+    const [first, ...rest] = PCB.members
+    const html = renderToStaticMarkup(
+      <ThemeCard theme={{ ...PCB, members: [{ ...first, mark: <img src="/a.svg" alt="" /> }, ...rest] }} />,
+    )
+    expect(html.match(/<img/g)).toHaveLength(1)
+    expect(html).toContain('<img src="/a.svg" alt=""/>示例甲')
+  })
+
   it('卡头：序号 01、题材名、「3涨停」「2板」两枚胶囊（涨停数不给就数成员，最高板取成员里的）', () => {
     const html = renderToStaticMarkup(<ThemeCard theme={PCB} index={1} />)
     expect(html).toContain('<span class="k-theme-index">01</span>')

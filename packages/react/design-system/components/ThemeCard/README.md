@@ -61,6 +61,7 @@
 | --- | --- | --- | --- |
 | `code` * | `string` | — | Unique stock code. |
 | `name` * | `string` | — | Stock display name. |
+| `mark` | `ReactNode` | — | Decorative mark before the name, for example the company logo. |
 | `time` | `string \| null` | — | First seal time in HH:mm or HH:mm:ss; pass null when unknown and the row shows a dash. |
 | `lastSeal` | `string \| null` | — | Last seal time, if known. |
 | `openCount` | `number \| null` | — | Number of breaks. |
