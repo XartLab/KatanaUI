@@ -7124,6 +7124,124 @@ export type SdfBlobTransitionProps = Omit<ShaderTransitionStageProps, 'spec' | '
 export declare function SdfBlobTransition({ variant, ...props }: SdfBlobTransitionProps): import("react").JSX.Element;
 export type ApertureBlurTransitionProps = Omit<ShaderTransitionStageProps, 'spec' | 'variantIndex'>;
 export declare function ApertureBlurTransition(props: ApertureBlurTransitionProps): import("react").JSX.Element;
+type BlinkyEffectProps = {
+  className?: string;
+  style?: CSSProperties;
+};
+declare function BlinkyEffect({ className, style }: BlinkyEffectProps): import("react").JSX.Element;
+type GlitchEffectProps = {
+  className?: string;
+  style?: CSSProperties;
+};
+declare function GlitchEffect({ className, style }: GlitchEffectProps): import("react").JSX.Element;
+type TrailEffectProps = {
+  className?: string;
+  style?: CSSProperties;
+};
+declare function TrailEffect({ className, style }: TrailEffectProps): import("react").JSX.Element;
+type StrokeNFillEffectProps = {
+  className?: string;
+  style?: CSSProperties;
+};
+declare function StrokeNFillEffect({ className, style }: StrokeNFillEffectProps): import("react").JSX.Element;
+type ShuffleEffectProps = {
+  className?: string;
+  style?: CSSProperties;
+};
+declare function ShuffleEffect({ className, style }: ShuffleEffectProps): import("react").JSX.Element;
+type CrashNBlinkEffectProps = {
+  className?: string;
+  style?: CSSProperties;
+};
+declare function CrashNBlinkEffect({ className, style }: CrashNBlinkEffectProps): import("react").JSX.Element;
+type SlideNBlinkEffectProps = {
+  className?: string;
+  style?: CSSProperties;
+};
+declare function SlideNBlinkEffect({ className, style }: SlideNBlinkEffectProps): import("react").JSX.Element;
+type ColorFlashEffectProps = {
+  className?: string;
+  style?: CSSProperties;
+};
+declare function ColorFlashEffect({ className, style }: ColorFlashEffectProps): import("react").JSX.Element;
+type BuildOnEffectProps = {
+  className?: string;
+  style?: CSSProperties;
+};
+declare function BuildOnEffect({ className, style }: BuildOnEffectProps): import("react").JSX.Element;
+type ScaleNBlinkEffectProps = {
+  className?: string;
+  style?: CSSProperties;
+};
+declare function ScaleNBlinkEffect({ className, style }: ScaleNBlinkEffectProps): import("react").JSX.Element;
+type StrokeNFadeEffectProps = {
+  className?: string;
+  style?: CSSProperties;
+};
+declare function StrokeNFadeEffect({ className, style }: StrokeNFadeEffectProps): import("react").JSX.Element;
+type ScannerEffectProps = {
+  className?: string;
+  style?: CSSProperties;
+};
+declare function ScannerEffect({ className, style }: ScannerEffectProps): import("react").JSX.Element;
+type TotalRecallEffectProps = {
+  className?: string;
+  style?: CSSProperties;
+};
+declare function TotalRecallEffect({ className, style }: TotalRecallEffectProps): import("react").JSX.Element;
+type SliceInEffectProps = {
+  className?: string;
+  style?: CSSProperties;
+};
+declare function SliceInEffect({ className, style }: SliceInEffectProps): import("react").JSX.Element;
+type VoltronEffectProps = {
+  className?: string;
+  style?: CSSProperties;
+};
+declare function VoltronEffect({ className, style }: VoltronEffectProps): import("react").JSX.Element;
+type PortalEffectProps = {
+  className?: string;
+  style?: CSSProperties;
+};
+declare function PortalEffect({ className, style }: PortalEffectProps): import("react").JSX.Element;
+type ChromaWipeEffectProps = {
+  className?: string;
+  style?: CSSProperties;
+};
+declare function ChromaWipeEffect({ className, style }: ChromaWipeEffectProps): import("react").JSX.Element;
+type BlippityOnEffectProps = {
+  className?: string;
+  style?: CSSProperties;
+};
+declare function BlippityOnEffect({ className, style }: BlippityOnEffectProps): import("react").JSX.Element;
+declare const signalEffects: {
+  blinky: typeof BlinkyEffect;
+  glitch: typeof GlitchEffect;
+  trail: typeof TrailEffect;
+  'stroke-n-fill': typeof StrokeNFillEffect;
+  shuffle: typeof ShuffleEffect;
+  'crash-n-blink': typeof CrashNBlinkEffect;
+  'slide-n-blink': typeof SlideNBlinkEffect;
+  'color-flash': typeof ColorFlashEffect;
+  'build-on': typeof BuildOnEffect;
+  'scale-n-blink': typeof ScaleNBlinkEffect;
+  'stroke-n-fade': typeof StrokeNFadeEffect;
+  scanner: typeof ScannerEffect;
+  'total-recall': typeof TotalRecallEffect;
+  'slice-in': typeof SliceInEffect;
+  voltron: typeof VoltronEffect;
+  portal: typeof PortalEffect;
+  'chroma-wipe': typeof ChromaWipeEffect;
+  'blippity-on': typeof BlippityOnEffect;
+};
+export type SignalMotionProps = {
+  /** Signal sequence to play once on mount or change. */
+  variant?: keyof typeof signalEffects;
+  /** Class applied to the outer frame. */
+  className?: string;
+};
+/** Decorative signal that resolves to a solid square. Change the React key to replay. */
+export declare function SignalMotion({ variant, className }: SignalMotionProps): import("react").JSX.Element;
 export type ChromaBlurTransitionProps = Omit<ShaderTransitionStageProps, 'spec' | 'variantIndex'>;
 export declare function ChromaBlurTransition(props: ChromaBlurTransitionProps): import("react").JSX.Element;
 type SlashDirection = 'right' | 'left';

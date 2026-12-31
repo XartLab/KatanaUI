@@ -10368,3 +10368,17 @@ for (const theme of THEMES) {
     await expect(tabs.locator('[aria-selected="true"]')).toHaveCount(0)
   })
 }
+
+test('信号动效：切换并重播全部 18 种效果', async ({ page }) => {
+  await open(page, THEMES[0], 'signal-motion')
+  const demo = section(page, 'signal-motion')
+  const buttons = demo.locator('button[aria-pressed]')
+  await expect(buttons).toHaveCount(18)
+  for (const button of await buttons.all()) {
+    await button.click()
+    await expect(demo.locator('[data-slot="signal-motion"]')).toHaveAttribute(
+      'data-variant',
+      (await button.textContent())!.trim(),
+    )
+  }
+})

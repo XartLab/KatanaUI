@@ -43,8 +43,12 @@ export const handWritten = (code: string): string[] => {
     .replace(/\/\/.*$/gm, '')
     .split('\n')
   const ok = (i: number) => /ime-ok:\s*\S/.test(raw[i] ?? '') || /ime-ok:\s*\S/.test(raw[i - 1] ?? '')
+  // 描边关键帧的起点可能是 229，只认整行都是数字帧数据的写法。
+  const strokeFrame = /^\s*\{ at: \d+, start: \d+, length: \d+ \},\s*$/
   return bare.flatMap((line, i) =>
-    /\.isComposing\b|\bkeyCode\s*[!=]==|[!=]==\s*229|\b229\b/.test(line) && !ok(i) ? [`${i + 1}: ${line.trim()}`] : [],
+    /\.isComposing\b|\bkeyCode\s*[!=]==|[!=]==\s*229|\b229\b/.test(line) && !ok(i) && !strokeFrame.test(line)
+      ? [`${i + 1}: ${line.trim()}`]
+      : [],
   )
 }
 
@@ -60,6 +64,7 @@ describe('不许再手写输入法判断', () => {
       expect(handWritten(bad), bad).not.toEqual([])
     expect(handWritten('if (isImeKey(event)) return\n// isComposing 或 keyCode 229 见 lib/ime.ts')).toEqual([])
     expect(handWritten('// ime-ok: InputEvent 的组字，不是按键\nif (!e.isComposing) x()')).toEqual([])
+    expect(handWritten('  { at: 600, start: 229, length: 222 },')).toEqual([])
     expect(handWritten('type K = { isComposing?: boolean; keyCode?: number }')).toEqual([])
   })
 

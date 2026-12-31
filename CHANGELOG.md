@@ -7,6 +7,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- 新增 SignalMotion，提供 18 种单次播放的信号动效，切换 variant 或修改 React key 可重播。
+
 ### Fixed
 
 - LimitLadder、DataGrid、TwoWayRank 可点的行按下时底色亮一档、不位移；DataGrid 正开着的行（rowState.isOpened）除了左边强调条也加底色。

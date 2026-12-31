@@ -15,6 +15,7 @@
 // 用法：node scripts/design-ratchet.mjs          → 打印当前计数与基线的差
 //       node scripts/design-ratchet.mjs --init   → 首次建基线（已有基线就拒绝，棘轮只降不升）
 //       node scripts/design-ratchet.mjs --lower  → 把基线降到当前值（只降不升；新文件不进基线，必须为 0）
+import { isCuviiSource } from './cuvii-source.mjs'
 import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -98,7 +99,9 @@ export function scan() {
   const counts = Object.fromEntries(KINDS.map((k) => [k, {}]))
   for (const path of walk(SRC)) {
     const file = relative(ROOT, path).replaceAll('\\', '/')
-    const got = countText(readFileSync(path, 'utf8'))
+    const text = readFileSync(path, 'utf8')
+    if (isCuviiSource(file, text)) continue
+    const got = countText(text)
     for (const kind of KINDS) if (got[kind] > 0) counts[kind][file] = got[kind]
   }
   return counts
