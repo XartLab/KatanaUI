@@ -158,7 +158,23 @@
   background: var(--dt-tint);
 }
 .k-grid-row.is-opened {
+  --dt-tint: var(--k-selectable-background-active);
+  background: var(--dt-tint);
   box-shadow: inset 2px 0 0 var(--k-content-primary-foreground);
+}
+/* 正开着的行指上去不退回悬停的浅底：一直亮着。 */
+.k-grid-row.is-interactive.is-opened:hover {
+  --dt-tint: var(--k-selectable-background-active);
+  background: var(--dt-tint);
+}
+/* 按下：底色比悬停亮一档，不位移、不过渡；选中、打开的行再亮一档。 */
+.k-grid-row.is-interactive:active {
+  --dt-tint: var(--k-selectable-background-active);
+  background: var(--dt-tint);
+}
+.k-grid-row.is-interactive:is(.is-selected, .is-opened):active {
+  --dt-tint: color-mix(in srgb, var(--k-content-primary-foreground) 16%, transparent);
+  background: var(--dt-tint);
 }
 /* 粘住的第一列盖住了行左边的强调色，自己再画一道。 */
 .k-grid-row.is-opened .k-grid-cell.is-fixed-first {

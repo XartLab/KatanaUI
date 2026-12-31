@@ -33,6 +33,15 @@ export {
   type LimitLadderLabels,
   type LimitLadderProps,
 } from './limit-ladder.tsx'
+// 两边对着排的名次表（流出 / 流入、卖 / 买）。
+export {
+  TwoWayRank,
+  twoWayMax,
+  twoWayShare,
+  type TwoWayRankItem,
+  type TwoWayRankProps,
+  type TwoWayRankSide,
+} from './two-way-rank.tsx'
 // 题材热度矩阵（#11，开盘啦对照）：分档与 CalendarHeatmap 的换手视图同一条，颜色是中性浓度（不用品牌橙）。
 export {
   ThemeHeatMatrix,

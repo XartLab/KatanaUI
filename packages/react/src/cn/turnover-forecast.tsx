@@ -4,6 +4,7 @@ import { scrubKey } from '../lib/use-scrubber.ts'
 import { intradayX } from './intraday-series-model.ts'
 import { CN_SESSIONS, parseClock } from './session.ts'
 import { cn } from '../lib/cn.ts'
+import { useEmphasis } from '../layout/emphasis.tsx'
 import { formatCnAmount } from './format.ts'
 import { cnLabelsZh, type TurnoverForecastLabels } from './labels.ts'
 import { turnoverComparison, turnoverForecast, type TurnoverForecastInput } from './turnover-forecast-model.ts'
@@ -27,6 +28,9 @@ export type TurnoverForecastPoint = {
   /** Model description or reason for a missing forecast. */
   note?: string
 }
+
+/** 点多过这个数就只画选中的那个：每分钟一个点时圆点连成一条粗线（600 宽的图里间距不到 10）。 */
+const DOTS = 60
 
 export type TurnoverForecastProps = Omit<TurnoverForecastInput, 'today'> & {
   /** Cumulative turnover in yuan when no series is provided. */
@@ -87,6 +91,8 @@ export function TurnoverForecast({
   yesterdayTotal,
   ...input
 }: TurnoverForecastProps) {
+  // 分量 compact：铺满给的高度，曲线占剩下的高，对比和说明排一行，给小格子用。
+  const compact = useEmphasis() === 'compact'
   const plot = useMemo(
     () => (series === undefined ? null : historyPlot(series, yesterdayTotal)),
     [series, yesterdayTotal],
@@ -129,6 +135,8 @@ export function TurnoverForecast({
   }
   const change = result.ratio === null ? null : result.ratio - 1
   const tone = change === null || change === 0 ? undefined : change > 0 ? 'up' : 'down'
+  // 序列里一个点都没给昨日同时刻：调用方没有这份数，整段不画，不留一个一直是「—」的读数。
+  const compared = series === undefined || series.some((p) => p.yesterdaySameTime !== undefined)
   const scale = Math.max(result.forecast ?? 0, valid(yesterdayTotal) ? yesterdayTotal : 0)
   const fill = scale > 0 && valid(today) ? Math.min(1, today / scale) : 0
   const mark = scale > 0 && valid(yesterdayTotal) ? yesterdayTotal / scale : null
@@ -137,6 +145,7 @@ export function TurnoverForecast({
     <section
       className={cn('k-cnturn', className)}
       data-slot="turnover-forecast"
+      data-emphasis={compact ? 'compact' : undefined}
       data-method={result.method ?? undefined}
       aria-label={labels.region}
     >
@@ -145,11 +154,13 @@ export function TurnoverForecast({
         <b className="k-cnturn-today" data-slot="turnover-today">
           {formatCnAmount(valid(today) ? today : null)}
         </b>
-        <span className="k-cnturn-vs" data-slot="turnover-versus" data-tone={tone}>
-          <span className="k-cnturn-cap">{labels.versus}</span>
-          <span>{change === null ? DASH : pct(change)}</span>
-          {result.diff !== null && <span>{formatCnAmount(result.diff, { signed: true })}</span>}
-        </span>
+        {compared && (
+          <span className="k-cnturn-vs" data-slot="turnover-versus" data-tone={tone}>
+            <span className="k-cnturn-cap">{labels.versus}</span>
+            <span>{change === null ? DASH : pct(change)}</span>
+            {result.diff !== null && <span>{formatCnAmount(result.diff, { signed: true })}</span>}
+          </span>
+        )}
       </div>
       <div className="k-cnturn-side">
         <span className="k-cnturn-cap">{labels.forecast}</span>
@@ -218,7 +229,8 @@ export function TurnoverForecast({
               <path d={plot.path} fill="none" stroke="currentColor" strokeWidth="2" vectorEffect="non-scaling-stroke" />
               {points.map(
                 (p) =>
-                  p.top !== null && (
+                  p.top !== null &&
+                  (p === point || points.length <= DOTS) && (
                     <circle key={p.at} cx={p.x} cy={p.top} r={p === point ? 4 : 1.5} fill="currentColor" />
                   ),
               )}
@@ -235,7 +247,7 @@ export function TurnoverForecast({
             <span>
               {labels.versusTotal ?? cnLabelsZh.turnoverForecast.versusTotal} {versus === null ? DASH : pct(versus)}
             </span>
-            <button type="button" className="k-press-flat" onClick={latest}>
+            <button type="button" className="k-press-flat" data-idle={active === null || undefined} onClick={latest}>
               {labels.latest ?? cnLabelsZh.turnoverForecast.latest}
             </button>
           </div>

@@ -2835,7 +2835,9 @@ for (const theme of THEMES) {
       await open(page, theme, 'limit-ladder')
       const ladder = section(page, 'limit-ladder')
       const log = ladder.getByTestId('row-action-log')
-      const row = mainOf(ladder, '[data-slot="ladder-row"]').first()
+      // 页上还有一张紧凑版示例：只对着标准那张。
+      const standard = '.k-ladder:not([data-emphasis]) [data-slot="ladder-row"]'
+      const row = mainOf(ladder, standard).first()
       const strip = row.locator('[data-slot="row-actions"]')
       const opacity = (locator: Locator) => locator.evaluate((el) => Number(getComputedStyle(el).opacity))
       await page.mouse.move(0, 0)
@@ -2849,7 +2851,7 @@ for (const theme of THEMES) {
       await expect(log).toContainText('Copy code · ')
       // 焦点在行上：按钮可见；菜单键开菜单。
       await page.mouse.move(0, 0)
-      const tabbable = mainOf(ladder, '[data-slot="ladder-row"][tabindex="0"]')
+      const tabbable = mainOf(ladder, `${standard}[tabindex="0"]`)
       await tabbable.focus()
       await page.keyboard.press('Shift+Tab')
       await page.keyboard.press('Tab')
@@ -2871,7 +2873,7 @@ for (const theme of THEMES) {
 
     test('量化：连板天梯——层按板位从高到低，晋级率，炸板行文字淡显，选中行左侧有强调条', async ({ page }) => {
       await open(page, theme, 'limit-ladder')
-      const ladder = mainOf(section(page, 'limit-ladder'), '[data-slot="limit-ladder"]')
+      const ladder = mainOf(section(page, 'limit-ladder'), '[data-slot="limit-ladder"]:not([data-emphasis])')
       await expect(ladder).toBeVisible()
       const boards = await ladder.locator('[data-slot="ladder-board"]').allTextContents()
       // 层号是粗体无衬线，不是点阵字。
@@ -7395,7 +7397,7 @@ for (const theme of THEMES) {
     await open(page, theme, 'limit-ladder')
     const area = section(page, 'limit-ladder')
     await expect(area.getByRole('button', { name: '暂停' })).toHaveAttribute('aria-pressed', 'true')
-    await expect(mainOf(area, '[data-slot="ladder-row"]')).toHaveCount(10)
+    await expect(mainOf(area, '.k-ladder:not([data-emphasis]) [data-slot="ladder-row"]')).toHaveCount(10)
     const seen = await page.evaluate(async () => {
       const root = document.querySelector('[data-gallery="limit-ladder"] [data-slot="limit-ladder"]')!
       const rows = () => [...root.querySelectorAll<HTMLElement>('[data-slot="ladder-row"]')]

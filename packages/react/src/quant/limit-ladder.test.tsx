@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 import { renderToStaticMarkup } from 'react-dom/server'
+import { EmphasisProvider } from '../layout/emphasis.tsx'
 import { expect, it } from 'vite-plus/test'
 import { LimitLadder, type LadderItem, type LadderLevel, type LimitLadderLabels } from './limit-ladder.tsx'
 import { ladderDownSummary } from './limit-ladder-model.ts'
@@ -78,4 +79,42 @@ it('按状态分开数，撬开多次只计一家，翘板和止跌不抬高最�
       { board: 2, items: [{ ...stock, status: 'down', opens: 3 }, { ...stock, status: 'down' }, stock] },
     ]),
   ).toEqual({ down: 2, highest: 2, opened: 1, priedOpen: 1, stopped: 1 })
+})
+
+it('分量 compact：名称在前、后面跟短注，没有短注跟代码；标准时代码在前', () => {
+  const item: LadderItem = { code: '600001', name: '示例科技', note: '4 天 3 板', change: 10, status: 'sealed' }
+  const levels: LadderLevel[] = [{ board: 3, items: [item, { ...item, code: '600002', note: undefined }] }]
+  const named = renderToStaticMarkup(
+    <EmphasisProvider value="compact">
+      <LimitLadder levels={levels} labels={labels} />
+    </EmphasisProvider>,
+  )
+  expect(named).toContain('data-emphasis="compact"')
+  expect(named).toMatch(/k-ladder-symbol"[^>]*>示例科技<.*?k-ladder-sub"[^>]*>4 天 3 板</)
+  expect(named).toMatch(/k-ladder-sub"[^>]*>600002</)
+  const coded = renderToStaticMarkup(<LimitLadder levels={levels} labels={labels} />)
+  expect(coded).toMatch(/k-ladder-symbol"[^>]*>600001<.*?k-ladder-sub"[^>]*>示例科技<.*?k-ladder-sub"[^>]*>4 天 3 板</)
+})
+
+it('分量 compact：代码不带交易所后缀，悬停看全的；不画上面那排读数', () => {
+  const levels: LadderLevel[] = [
+    { board: 2, items: [{ code: '600001.XSHG', name: '示例科技', change: 10, status: 'sealed' }] },
+  ]
+  const html = renderToStaticMarkup(
+    <EmphasisProvider value="compact">
+      <LimitLadder levels={levels} labels={labels} />
+    </EmphasisProvider>,
+  )
+  expect(html).toMatch(/k-ladder-sub" data-sub="code" title="600001.XSHG">600001</)
+  expect(html).not.toContain('ladder-summary')
+  expect(html).toContain('role="option"')
+})
+
+it('那一刻没有涨幅（NaN）写横线，不写 NaN%', () => {
+  const levels: LadderLevel[] = [
+    { board: 2, items: [{ code: '600001', name: '示例科技', change: Number.NaN, status: 'sealed' }] },
+  ]
+  const html = renderToStaticMarkup(<LimitLadder levels={levels} labels={labels} />)
+  expect(html).not.toContain('NaN')
+  expect(html).toMatch(/k-ladder-num">—</)
 })

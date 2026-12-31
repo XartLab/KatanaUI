@@ -7,6 +7,19 @@
 
 ## [Unreleased]
 
+### Added
+
+- 新增 TwoWayRank 两边对着排的名次表：左右各一份（流出对流入、跌幅对涨幅），两边共用一个刻度，可点选一行。
+- LimitLadder、RangeScrubber、TurnoverForecast 认 `EmphasisProvider value="compact"`，在看板小格子里画紧凑版：连板天梯名称在前、行高 24px、不画上面的读数；区间时间轴不带框、跟读数排一行；预测成交铺满给的高度。不包就照旧。LimitLadder 的个股可带 note（「6 天 4 板」）。
+- Scrubber 也认 `EmphasisProvider value="compact"`：读数在左、一条细线、一个圆把手，只占一行。
+
+### Fixed
+
+- LimitLadder、DataGrid、TwoWayRank 可点的行按下时底色亮一档、不位移；DataGrid 正开着的行（rowState.isOpened）除了左边强调条也加底色。
+- LimitLadder 放在 560px 以下的窄处时收起开板与行业两列，不再左右滚。
+- TurnoverForecast 的序列没给昨日同时刻时不画「比昨日同时刻」那一段。点多于 60 个时只画选中的圆点，不再连成一条粗线。
+- LimitLadder 的涨幅是 NaN（没给）时写「—」，不再写「NaN%」。
+
 ## [0.9.0] - 2027-01-01
 
 ### Added

@@ -96,3 +96,44 @@
   font: var(--text-num-sm) var(--font-num);
   font-variant-numeric: tabular-nums;
 }
+/* 小格子：没有底和框，读数在左，一根细线加圆把手，跟 .k-rs 的紧凑版一致。左右各留半个把手。 */
+.k-scrubber[data-emphasis='compact'] {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-width: 0;
+  padding-right: 8px;
+}
+.k-scrubber[data-emphasis='compact'] .k-scrubber-value {
+  position: static;
+  flex: none;
+  /* 读数的字数会变（「15:00 最新」和「14:32」），先占住宽，拖动时线不左右跳。 */
+  min-width: 11ch;
+  transform: none;
+}
+.k-scrubber[data-emphasis='compact'] .k-scrubber-track {
+  flex: 1 1 0;
+  height: 24px;
+  overflow: visible;
+  border: 0;
+  background: none;
+}
+.k-scrubber[data-emphasis='compact'] .k-scrubber-track::before {
+  content: '';
+  position: absolute;
+  inset: 11px 0;
+  background: var(--k-separable-bold-borderColor);
+}
+.k-scrubber[data-emphasis='compact'] .k-scrubber-fill {
+  inset: 11px 0;
+  background: var(--k-content-secondary-foreground);
+}
+.k-scrubber[data-emphasis='compact'] .k-scrubber-thumb {
+  width: 16px;
+  height: 16px;
+  box-sizing: border-box;
+  border: 2px solid var(--k-content-primary-foreground);
+  background: var(--k-surface-sunken-background);
+  opacity: 1;
+  transform: translate(-50%, -50%);
+}

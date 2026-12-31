@@ -3,6 +3,7 @@ import { useId, useRef, type KeyboardEvent } from 'react'
 import { ChartState } from '../lib/chart/chart-kit/chart-state.tsx'
 import { chartStatus, type ChartErrorInfo } from '../lib/chart/chart-kit/chart-status.ts'
 import { cn } from '../lib/cn.ts'
+import { useEmphasis } from '../layout/emphasis.tsx'
 import { useEnterMarks, useFlipList, useStatusFlash, useValueFlash } from '../lib/live.ts'
 import { RollingText } from '../katana/rolling-text.tsx'
 import { RowActions, RowContextMenu, type RowAction } from '../quotes/row-actions.tsx'
@@ -38,7 +39,7 @@ export type LadderHistory = {
 export type LadderItem = {
   code: string
   name: string
-  /** 涨跌幅，已经是百分数（10 就是 +10%）。 */
+  /** 涨跌幅，已经是百分数（10 就是 +10%）；没有就传 NaN，画横线。 */
   change: number
   /** 首次封板的时刻，调用方写好（「09:31」）；没封过不给。 */
   firstSeal?: string
@@ -49,6 +50,8 @@ export type LadderItem = {
   industry?: string
   /** 品种徽标的图片地址；不给就画字母圆标。 */
   logo?: string
+  /** 名称后面的短注（「4 天 3 板」「竞价」），次要色；调用方写好。 */
+  note?: string
   status: LadderStatus
 }
 
@@ -143,10 +146,12 @@ function LadderRow({
   entering,
   moved,
   locale,
+  lead,
 }: {
   item: LadderItem
   labels: LimitLadderLabels | DownLadderLabels
   locale?: string
+  lead: 'code' | 'name'
   selected: boolean
   tabbable: boolean
   onSelect?: (item: LadderItem) => void
@@ -187,12 +192,24 @@ function LadderRow({
     >
       <span className="k-ladder-name">
         <SymbolMark symbol={item.code} name={item.name} src={item.logo} size="sm" />
-        <span className="k-ladder-symbol">{item.code}</span>
-        <span className="k-ladder-sub" title={item.name}>
-          {item.name}
+        <span className="k-ladder-symbol" title={lead === 'name' ? `${item.name} ${item.code}` : undefined}>
+          {lead === 'name' ? item.name : item.code}
         </span>
+        <span
+          className="k-ladder-sub"
+          data-sub={lead === 'name' && !item.note ? 'code' : undefined}
+          title={lead === 'name' ? item.code : item.name}
+        >
+          {lead === 'name' ? (item.note ?? item.code.replace(/\.[A-Z]+$/i, '')) : item.name}
+        </span>
+        {lead === 'code' && item.note && <span className="k-ladder-sub">{item.note}</span>}
       </span>
-      <ChangeText className="k-ladder-num" value={item.change} flash />
+      {/* 那一刻没有涨幅（回看历史时刻）传 NaN：写横线，不写「NaN%」。 */}
+      {Number.isFinite(item.change) ? (
+        <ChangeText className="k-ladder-num" value={item.change} flash />
+      ) : (
+        <span className="k-ladder-num">{DASH}</span>
+      )}
       <span className="k-ladder-num">{item.firstSeal ?? DASH}</span>
       <span
         key={`seal-${seal.key}`}
@@ -293,6 +310,8 @@ export function LimitLadder({
   error,
   history,
 }: LimitLadderProps) {
+  // 分量 compact：不画上面那排读数，行高 24px，名称在前（后面跟 note，没有 note 跟不带交易所后缀的代码），给小格子用。
+  const compact = useEmphasis() === 'compact'
   const uid = useId()
   const root = useRef<HTMLDivElement>(null)
   // js/copying-array-methods：toSorted 替代「展开复制再 sort」。
@@ -349,32 +368,40 @@ export function LimitLadder({
   const summary = direction === 'down' ? downReadings(sorted, labels) : upReadings(sorted, labels, history)
 
   return (
-    <div ref={root} className={cn('k-ladder', className)} data-slot="limit-ladder" data-direction={direction ?? 'up'}>
-      <dl className="k-ladder-summary" data-slot="ladder-summary">
-        {summary.map(({ key, name, text, value, samples }) => {
-          const p = samples ? historyPercentile(value, samples) : null
-          const n = samples?.filter(Number.isFinite).length ?? 0
-          return (
-            <div key={key} className="k-ladder-read" data-key={key}>
-              <dt>{name}</dt>
-              <dd>
-                <RollingText text={text} value={value} animate />
-                {p !== null && (
-                  <small
-                    className="k-ladder-pct"
-                    data-slot="ladder-percentile"
-                    data-high={p >= 80 || undefined}
-                    data-low={p <= 20 || undefined}
-                    title={labels.percentileTitle ? labels.percentileTitle(p, n) : `P${p} / ${n}`}
-                  >
-                    {labels.percentile ? labels.percentile(p) : `P${p}`}
-                  </small>
-                )}
-              </dd>
-            </div>
-          )
-        })}
-      </dl>
+    <div
+      ref={root}
+      className={cn('k-ladder', className)}
+      data-slot="limit-ladder"
+      data-direction={direction ?? 'up'}
+      data-emphasis={compact ? 'compact' : undefined}
+    >
+      {!compact && (
+        <dl className="k-ladder-summary" data-slot="ladder-summary">
+          {summary.map(({ key, name, text, value, samples }) => {
+            const p = samples ? historyPercentile(value, samples) : null
+            const n = samples?.filter(Number.isFinite).length ?? 0
+            return (
+              <div key={key} className="k-ladder-read" data-key={key}>
+                <dt>{name}</dt>
+                <dd>
+                  <RollingText text={text} value={value} animate />
+                  {p !== null && (
+                    <small
+                      className="k-ladder-pct"
+                      data-slot="ladder-percentile"
+                      data-high={p >= 80 || undefined}
+                      data-low={p <= 20 || undefined}
+                      title={labels.percentileTitle ? labels.percentileTitle(p, n) : `P${p} / ${n}`}
+                    >
+                      {labels.percentile ? labels.percentile(p) : `P${p}`}
+                    </small>
+                  )}
+                </dd>
+              </div>
+            )
+          })}
+        </dl>
+      )}
       <div className="k-ladder-columns" aria-hidden="true">
         <span>{labels.columns.name}</span>
         <span className="is-num">{labels.columns.change}</span>
@@ -422,6 +449,7 @@ export function LimitLadder({
                       direction !== 'down' && !entering.has(item.code) && tiered.has(`${item.code}@${level.board}`)
                     }
                     locale={locale}
+                    lead={compact ? 'name' : 'code'}
                   />
                 ))}
               </div>

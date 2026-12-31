@@ -13,6 +13,7 @@
   min-width: 0;
   min-height: 0;
   overflow: auto;
+  container-type: inline-size;
   padding: var(--space-3) 0;
   font: var(--text-data) var(--font-sans);
   color: var(--k-content-primary-foreground);
@@ -131,6 +132,13 @@
   background: var(--alpha-white-6_5);
   box-shadow: inset 2px 0 0 var(--k-content-primary-foreground);
 }
+/* 按下：底色比悬停亮一档，不位移、不过渡（行里是价格金额，theme/press.css）；选中的行再亮一档。 */
+.k-ladder-row:active {
+  background: var(--k-selectable-background-active);
+}
+.k-ladder-row.is-selected:active {
+  background: color-mix(in srgb, var(--k-content-primary-foreground) 16%, transparent);
+}
 .k-ladder-row:focus-visible {
   outline: 1px solid var(--k-separable-bold-borderColor);
   outline-offset: -1px;
@@ -219,4 +227,51 @@
 }
 .k-ladder-row.is-selected .k-ladder-status[data-status='down'] {
   color: color-mix(in srgb, var(--pnl-down) 75%, var(--k-content-primary-foreground));
+}
+
+/* 紧凑行：小格子里多看几行，行高 24、层头 24。 */
+.k-ladder[data-emphasis='compact'] {
+  gap: var(--space-2);
+  padding: var(--space-2) 0;
+}
+.k-ladder[data-emphasis='compact'] :is(.k-ladder-row, .k-ladder-head) {
+  height: 24px;
+}
+.k-ladder[data-emphasis='compact'] .k-ladder-list {
+  gap: var(--space-1);
+}
+.k-ladder[data-emphasis='compact'] .k-ladder-read dd {
+  font: 600 16px/20px var(--font-sans);
+}
+/* 窄格：先收开板次数与行业两列（第 5、6 格），再窄连首封也收；名称、涨幅、封单、状态一直在。 */
+@container (max-width: 560px) {
+  .k-ladder-columns,
+  .k-ladder-row {
+    grid-template-columns: minmax(96px, 1fr) 60px 44px 72px 48px;
+    column-gap: 6px;
+  }
+  :is(.k-ladder-columns, .k-ladder-row) > :nth-child(5),
+  :is(.k-ladder-columns, .k-ladder-row) > :nth-child(6) {
+    display: none;
+  }
+}
+@container (max-width: 400px) {
+  .k-ladder-columns,
+  .k-ladder-row {
+    grid-template-columns: minmax(80px, 1fr) 56px 40px 60px 44px;
+    column-gap: 4px;
+  }
+  /* 名称在前时后面的代码先让位（悬停名称看代码），名称写得全。 */
+  .k-ladder-sub[data-sub='code'] {
+    display: none;
+  }
+}
+@container (max-width: 340px) {
+  .k-ladder-columns,
+  .k-ladder-row {
+    grid-template-columns: minmax(72px, 1fr) 56px 64px 44px;
+  }
+  :is(.k-ladder-columns, .k-ladder-row) > :nth-child(3) {
+    display: none;
+  }
 }

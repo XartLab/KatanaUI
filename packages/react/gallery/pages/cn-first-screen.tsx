@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 // A 股对齐 · 模块 2（#434）首屏与竞价件的文档页演示：BreadthDial、LimitUpWaterfall（与 LimitUpTimeline 联动）、TurnoverForecast、AuctionTierFilter，
 // 竞价表「点行看大图」的组合写法。所有数据都是示例（页上写明），不是行情。每件都有一个「最坏情况」示例（break-ui），配组件截图守着。
+import { EmphasisProvider } from '../../src/layout/emphasis.tsx'
 import { useState } from 'react'
 import { DataGrid, type GridColumn, type GridColumnLayout } from '../../src/blocks/index.ts'
 import {
@@ -259,6 +260,18 @@ export function TurnoverForecastDemo() {
         <TurnoverForecast today={1.312e12} yesterdaySameTime={1.4e12} yesterdayTotal={1.4e12} time="15:00" />
         <TurnoverForecast today={null} yesterdaySameTime={5e11} yesterdayTotal={1.2e12} time="11:02" />
         <TurnoverForecast series={[]} />
+        <div style={{ display: 'flex', height: 150 }}>
+          <EmphasisProvider value="compact">
+            <TurnoverForecast
+              yesterdayTotal={1.2e12}
+              series={[
+                { time: '09:35', today: 1.1e11, forecast: null, note: '开盘太早，暂不估算（演示数据）' },
+                { time: '10:30', today: 4.2e11, forecast: 1.31e12, note: '估算（演示数据）' },
+                { time: '14:00', today: 9.9e11, forecast: 1.27e12, note: '估算（演示数据）' },
+              ]}
+            />
+          </EmphasisProvider>
+        </div>
         <TurnoverForecast
           series={[
             { time: '09:35', today: 0, forecast: -1 },
