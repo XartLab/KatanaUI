@@ -64,6 +64,13 @@ button.k-twr-row[aria-pressed='true'] {
   background: var(--k-selectable-background-selected);
   font-weight: 600;
 }
+/* 按下：底色比悬停亮一档，不位移（行里是价格金额，theme/press.css）。 */
+button.k-twr-row:active {
+  background: var(--k-selectable-background-active);
+}
+button.k-twr-row[aria-pressed='true']:active {
+  background: color-mix(in srgb, var(--k-content-primary-foreground) 16%, transparent);
+}
 button.k-twr-row:focus-visible {
   outline: 1px solid var(--k-separable-bold-borderColor);
   outline-offset: -1px;

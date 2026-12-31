@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+import { readFileSync } from 'node:fs'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { expect, test } from 'vite-plus/test'
 import { TwoWayRank, twoWayMax, twoWayShare, type TwoWayRankItem, type TwoWayRankProps } from './two-way-rank.tsx'
@@ -37,6 +38,20 @@ test('板块行是按钮，合并行是文字；选中的有 aria-pressed；条�
   expect(html).toMatch(/<div class="k-twr-row" data-rest="true" title="其他 40 个"/)
   expect(html).toMatch(/title="网络安全" aria-pressed="true"/)
   expect(html).toContain('--fill:0.5')
+  expect(html).not.toContain('k-press')
+})
+
+test('可点的行（名次行、连板行、表格行）按下换底色、不位移', () => {
+  for (const [file, row] of [
+    ['two-way-rank', 'button.k-twr-row:active'],
+    ['limit-ladder', '.k-ladder-row:active'],
+    ['data-grid', '.k-grid-row.is-interactive:active'],
+  ]) {
+    const css = readFileSync(new URL(`../theme/${file}.css`, import.meta.url), 'utf8')
+    const rule = css.slice(css.indexOf(`${row} {`)).split('}')[0]!
+    expect(rule).toContain('background:')
+    expect(rule).not.toMatch(/translate|transform|transition/)
+  }
 })
 
 test('空的一边写话，不给 onSelect 时没有按钮', () => {

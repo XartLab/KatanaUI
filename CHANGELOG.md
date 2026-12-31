@@ -9,6 +9,7 @@
 
 ### Fixed
 
+- LimitLadder、DataGrid、TwoWayRank 可点的行按下时底色亮一档、不位移；DataGrid 正开着的行（rowState.isOpened）除了左边强调条也加底色。
 - LimitLadder 放在 560px 以下的窄处时收起开板与行业两列，不再左右滚。
 - TurnoverForecast 的序列没给昨日同时刻时不画「比昨日同时刻」那一段。点多于 60 个时只画选中的圆点，不再连成一条粗线。
 - 窄表放宽后自动恢复优先级列。内容自适应高度且无滚动上限的表不再为竖向滚动条预留空位。

@@ -132,6 +132,13 @@
   background: var(--alpha-white-6_5);
   box-shadow: inset 2px 0 0 var(--k-content-primary-foreground);
 }
+/* 按下：底色比悬停亮一档，不位移、不过渡（行里是价格金额，theme/press.css）；选中的行再亮一档。 */
+.k-ladder-row:active {
+  background: var(--k-selectable-background-active);
+}
+.k-ladder-row.is-selected:active {
+  background: color-mix(in srgb, var(--k-content-primary-foreground) 16%, transparent);
+}
 .k-ladder-row:focus-visible {
   outline: 1px solid var(--k-separable-bold-borderColor);
   outline-offset: -1px;

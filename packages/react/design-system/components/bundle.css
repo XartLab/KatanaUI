@@ -14671,7 +14671,32 @@ button.k-sysmon-link-body:focus-visible {
   background: var(--dt-tint);
 }
 
-.k-grid-row.is-opened, .k-grid-row.is-opened .k-grid-cell.is-fixed-first {
+.k-grid-row.is-opened {
+  --dt-tint: var(--k-selectable-background-active);
+  background: var(--dt-tint);
+  box-shadow: inset 2px 0 0 var(--k-content-primary-foreground);
+}
+
+.k-grid-row.is-interactive:active {
+  --dt-tint: var(--k-selectable-background-active);
+  background: var(--dt-tint);
+}
+
+.k-grid-row.is-interactive:is(.is-selected, .is-opened):active {
+  --dt-tint: var(--k-content-primary-foreground);
+}
+
+@supports (color: color-mix(in lab, red, red)) {
+  .k-grid-row.is-interactive:is(.is-selected, .is-opened):active {
+    --dt-tint: color-mix(in srgb, var(--k-content-primary-foreground) 16%, transparent);
+  }
+}
+
+.k-grid-row.is-interactive:is(.is-selected, .is-opened):active {
+  background: var(--dt-tint);
+}
+
+.k-grid-row.is-opened .k-grid-cell.is-fixed-first {
   box-shadow: inset 2px 0 0 var(--k-content-primary-foreground);
 }
 
@@ -30555,6 +30580,20 @@ button.k-sm-head:focus-visible {
   box-shadow: inset 2px 0 0 var(--k-content-primary-foreground);
 }
 
+.k-ladder-row:active {
+  background: var(--k-selectable-background-active);
+}
+
+.k-ladder-row.is-selected:active {
+  background: var(--k-content-primary-foreground);
+}
+
+@supports (color: color-mix(in lab, red, red)) {
+  .k-ladder-row.is-selected:active {
+    background: var(--ds-c-224217);
+  }
+}
+
 .k-ladder-row:focus-visible {
   outline: 1px solid var(--k-separable-bold-borderColor);
   outline-offset: -1px;
@@ -30806,6 +30845,20 @@ button.k-twr-row:hover {
 button.k-twr-row[aria-pressed="true"] {
   background: var(--k-selectable-background-selected);
   font-weight: 600;
+}
+
+button.k-twr-row:active {
+  background: var(--k-selectable-background-active);
+}
+
+button.k-twr-row[aria-pressed="true"]:active {
+  background: var(--k-content-primary-foreground);
+}
+
+@supports (color: color-mix(in lab, red, red)) {
+  button.k-twr-row[aria-pressed="true"]:active {
+    background: var(--ds-c-224217);
+  }
 }
 
 button.k-twr-row:focus-visible {
@@ -49005,6 +49058,7 @@ button.k-rb-status:focus-visible {
   --ds-c-7c79iv: color-mix(in oklab, var(--ard-tone) 55%, transparent);
   --ds-c-uumw93: color(from var(--div-pos-200) srgb clamp(0, calc((.44 - (.2126 * r + .7152 * g + .0722 * b)) * 1000), 1) clamp(0, calc((.44 - (.2126 * r + .7152 * g + .0722 * b)) * 1000), 1) clamp(0, calc((.44 - (.2126 * r + .7152 * g + .0722 * b)) * 1000), 1));
   --ds-c-vhsycv: color(from var(--div-neg-200) srgb clamp(0, calc((.44 - (.2126 * r + .7152 * g + .0722 * b)) * 1000), 1) clamp(0, calc((.44 - (.2126 * r + .7152 * g + .0722 * b)) * 1000), 1) clamp(0, calc((.44 - (.2126 * r + .7152 * g + .0722 * b)) * 1000), 1));
+  --ds-c-224217: color-mix(in srgb, var(--k-content-primary-foreground) 16%, transparent);
   --ds-c-fmo1lj: color-mix(in srgb, var(--pnl-up) 12%, transparent);
   --ds-c-1e5hghw: color-mix(in srgb, var(--k-status-warn-foreground) 12%, transparent);
   --ds-c-jwmebu: color-mix(in srgb, var(--pnl-down) 12%, transparent);
