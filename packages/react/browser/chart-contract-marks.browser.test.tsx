@@ -356,7 +356,7 @@ for (const theme of ['graphite', 'console'] as const) {
       expect(own.hasAttribute('data-linked')).toBe(false)
       expect(linked.style.left).toBe(own.style.left)
       expect(frame.querySelectorAll('[data-slot="lcd-tooltip"]')).toHaveLength(1) // 联动的一方不出提示窗
-      await sleep(300) // 当前点滑 240ms 才停，停稳再截
+      await settled() // 当前点要滑一段才停：等过渡真走完再截，不猜等多久够（#566）
       await expect(page.getByTestId('frame')).toMatchScreenshot(`${theme}-chart-contract-use-chart-crosshair`)
       // 反过来：指针在水下回撤上，权益曲线跟着。
       await userEvent.hover(document.body, { position: { x: 0, y: 0 }, force: true })

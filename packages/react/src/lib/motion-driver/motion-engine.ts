@@ -9,15 +9,23 @@ import { connectEngine, type MotionClock } from './clock.ts'
 
 function attach(clock: MotionClock) {
   let untick: (() => void) | undefined
+  let offset = 0
   const takeover = () => {
     if (untick) return
     // motion 的时间基准是它最后一帧的时间戳；时钟比它慢时差值补上，motion 看到的时间不回退。
-    const offset = Math.max(0, frameData.timestamp - clock.now())
+    offset = Math.max(0, frameData.timestamp - clock.now())
     MotionGlobalConfig.useManualTiming = true
     processFrame(clock.now() + offset)
     untick = clock.onTick((t) => processFrame(t + offset))
   }
-  const unmode = clock.onMode((mode) => mode === 'manual' && takeover())
+  // 已经接过时钟、又定格一次：时钟停住的时刻比 motion 最后画的那一帧晚（机器忙时晚几百毫秒），当场走到停住的时刻。
+  // 不对齐的话定格后的第一步会把这段一次补上，刚开始的动画直接跳到半路（#566 grid-loader 截图时红时绿）。
+  const freezeAgain = () => processFrame(clock.now() + offset)
+  const unmode = clock.onMode((mode) => {
+    if (mode !== 'manual') return
+    if (untick) freezeAgain()
+    else takeover()
+  })
   return () => {
     unmode()
     if (!untick) return
