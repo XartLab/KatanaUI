@@ -14677,7 +14677,7 @@ button.k-sysmon-link-body:focus-visible {
   box-shadow: inset 2px 0 0 var(--k-content-primary-foreground);
 }
 
-.k-grid-row.is-interactive:active {
+.k-grid-row.is-interactive.is-opened:hover, .k-grid-row.is-interactive:active {
   --dt-tint: var(--k-selectable-background-active);
   background: var(--dt-tint);
 }

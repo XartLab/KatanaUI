@@ -173,8 +173,10 @@ export function MoveFeed({
   // 新出现的条目：和上一轮的 id 比。首次渲染没有「新」，免得一开页整屏都在闪。合并行看它最近一次是不是新的。
   // 用渲染期 setState（React 认可的派生写法）而不是读 ref，渲染里不碰 ref。
   const [seen, setSeen] = useState(() => ({ ids: new Set(items.map((item) => item.id)), fresh: new Set<string>() }))
-  if (items.length !== seen.ids.size || items.some((item) => !seen.ids.has(item.id))) {
-    setSeen({ ids: new Set(items.map((item) => item.id)), fresh: freshIds(seen.ids, items) })
+  // 比去重后的个数：上游偶尔给两条 id 一样的，拿 items.length 比永远不相等，会一直重渲染到报错。
+  const ids = new Set(items.map((item) => item.id))
+  if (ids.size !== seen.ids.size || items.some((item) => !seen.ids.has(item.id))) {
+    setSeen({ ids, fresh: freshIds(seen.ids, items) })
   }
   const fresh = seen.fresh
 
