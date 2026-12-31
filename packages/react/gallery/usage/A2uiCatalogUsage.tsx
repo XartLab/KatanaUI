@@ -46,7 +46,7 @@ export function A2uiCatalogUsage() {
         </div>
       </div>
       <details>
-        <summary>成交联动 · 蜂群图、分支图、交接回放和洞察卡</summary>
+        <summary>成交联动 · 蜂群图、分支图、交接回放、洞察卡和成交表</summary>
         <Suspense fallback={null}>
           <LinkedA2ui onAction={setReceived} />
         </Suspense>

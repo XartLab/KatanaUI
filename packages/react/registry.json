@@ -12397,6 +12397,7 @@
         "@katana/cn-limit-status",
         "@katana/cn-streak-badge",
         "@katana/context-menu",
+        "@katana/data-link",
         "@katana/emphasis",
         "@katana/grid-summary-row",
         "@katana/live",

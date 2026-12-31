@@ -25,7 +25,15 @@ function surface(component: string, label: string, props: Record<string, unknown
         surfaceId: component,
         catalogId: 'https://xartlab.github.io/KatanaUI/a2ui/katana/v1.json',
         components: [
-          { id: 'root', component, label, ...props, onSelect: { event: { name: 'selectFill', context: {} } } },
+          {
+            id: 'root',
+            component,
+            label,
+            ...props,
+            [component === 'KatanaDataGrid' ? 'onRowClick' : 'onSelect']: {
+              event: { name: 'selectFill', context: {} },
+            },
+          },
         ],
         dataModel,
       },
@@ -110,6 +118,22 @@ const samples = [
         unit: 'ms',
       })),
     },
+  ),
+  surface(
+    'KatanaDataGrid',
+    '路由成交回报',
+    {
+      rows: { '@path': '/rows' },
+      columns: [
+        { id: 'venue', title: '场所', type: 'text' },
+        { id: 'id', title: '成交', type: 'text' },
+        { id: 'amount', title: '成交额', type: 'number', digits: 2 },
+        { id: 'ms', title: '耗时', type: 'number', suffix: ' ms' },
+      ],
+      selectable: true,
+      selectLabels: { rowActions: '成交操作', selectedRows: '已选 {count} 笔成交' },
+    },
+    { rows: fills },
   ),
 ]
 

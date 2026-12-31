@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 import { expect, test } from '@playwright/test'
 
-test('A2UI · 选择一笔成交，同组四个组件按成交身份同步', async ({ page }) => {
+test('A2UI · 选择一笔成交，同组五个组件按成交身份同步', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 860 })
   await page.goto('/?theme=graphite&motion=reduce#/a2ui-catalog')
   await page.getByText(/^成交联动 · 蜂群图/).click()
@@ -17,5 +17,15 @@ test('A2UI · 选择一笔成交，同组四个组件按成交身份同步', asy
   await expect(node).toHaveAttribute('aria-selected', 'false')
   await expect(root.getByRole('option', { name: /SIM-A · F3/ })).toHaveAttribute('aria-selected', 'true')
   await expect(page.getByTestId('a2ui-selection')).toContainText('"fill":"F3"')
+  const grid = root.getByRole('grid', { name: '路由成交回报' })
+  await expect(grid.locator('[aria-current="true"]')).toContainText('F3')
+  await grid.getByRole('row').filter({ hasText: 'F1' }).click()
+  await expect(root.getByRole('option', { name: /SIM-A · F1/ })).toHaveAttribute('aria-selected', 'true')
+  await expect(page.getByTestId('a2ui-selection')).toContainText('"rowId":"F1"')
+  await grid.press('ArrowDown')
+  await expect(root.getByRole('option', { name: /SIM-A · F1/ })).toHaveAttribute('aria-selected', 'true')
+  await grid.press('Enter')
+  await expect(driver).toHaveAttribute('aria-pressed', 'true')
+  await expect(grid.locator('[aria-current="true"]')).toHaveCount(1)
   if (process.env.SHOTS) await root.screenshot({ path: process.env.SHOTS + '/a2ui-linked.png', animations: 'disabled' })
 })

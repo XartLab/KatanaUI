@@ -31,6 +31,7 @@ import {
   type ReactNode,
 } from 'react'
 import { cn } from '../../lib/cn.ts'
+import { useItemLink } from '../../lib/data-link.ts'
 import { useEmphasis } from '../../layout/emphasis.tsx'
 import { useEnterMarks, useFlipList } from '../../lib/live.ts'
 import { ContextMenu, ContextMenuContent, ContextMenuTrigger } from '../../primitives/context-menu.tsx'
@@ -160,7 +161,8 @@ export function DataGrid<Row extends object>({
   viewLabels,
   classNames = {},
 }: DataGridProps<Row>) {
-  const { isOpened, isVoided, revealRow } = rowState ?? {}
+  const linked = useItemLink(rows)
+  const { isOpened, isVoided, revealRow = linked.selected && rowId(linked.selected) } = rowState ?? {}
   const [ownView, setOwnView] = useState<GridView>(defaultView)
   const view: GridView = renderCards ? (viewProp ?? ownView) : 'table'
   const setView = (next: GridView) => {
@@ -537,7 +539,10 @@ export function DataGrid<Row extends object>({
   }
   const resetColumns = () => onResetColumns?.()
 
-  const open = (row: Row) => onOpen?.(row)
+  const open = (row: Row) => {
+    linked.pick(row)
+    onOpen?.(row)
+  }
   const ask = (target: Row[]) => host?.askAgent?.(askText?.(target) ?? null)
   const canAsk = askText !== undefined && host?.askAgent !== undefined
   const dataKeys = selectAllLabel && sectionIds.size ? order.filter((id) => !isSection(id)) : order
@@ -1013,12 +1018,14 @@ export function DataGrid<Row extends object>({
                 )
               const selected = selection.selected.has(row.id)
               const extra = rowProps?.(row.original)
+              const current = linked.selected === row.original
               const { className: extraClass, ...attributes } = extra ?? {}
               const expandable = renderSubRow !== undefined && hasSubRow(row.original)
               const section = isSection(row.id) ? sectionOf(row.original) : null
               const voided = section === null && isVoided?.(row.original) === true
               return (
                 <div
+                  aria-current={current || undefined}
                   {...attributes}
                   key={row.id}
                   id={rowDomId(row.id)}
@@ -1050,7 +1057,7 @@ export function DataGrid<Row extends object>({
                     canMove && 'is-movable',
                     dragging?.has(row.id) && 'is-dragged',
                     live && enterMarks.has(row.id) && 'k-live-enter',
-                    isOpened?.(row.original) && 'is-opened',
+                    (isOpened?.(row.original) ?? current) && 'is-opened',
                     rowClass?.(row.original),
                     extraClass,
                     classNames.row,
