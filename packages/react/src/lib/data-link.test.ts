@@ -118,10 +118,13 @@ describe('数据联动', () => {
 
 it('执行方式与时段、场所取交集，不从订单类型猜测。换策略清理方式，换方式清理订单', () => {
   const rows = [
+    { strategy: 's1', venue: 'A', execution_method: 'one', time: 5 },
+    { strategy: 's1', venue: 'B', execution_method: 'one', time: 5 },
+    { strategy: 's1', venue: 'A', execution_method: 'two', time: 5 },
+    { strategy: 's1', venue: 'A', time: 5, type: 'one' },
+    { strategy: 's2', venue: 'A', execution_method: 'one', time: 5 },
     { venue: 'A', execution_method: 'one', time: 5 },
-    { venue: 'B', execution_method: 'one', time: 5 },
-    { venue: 'A', execution_method: 'two', time: 5 },
-    { venue: 'A', time: 5, type: 'one' },
+    { strategy: 's1', venue: 'A', execution_method: 'one', time: 6 },
   ]
   const scope = { strategy: 's1', venue: 'A', range: { from: 5, to: 6 }, order: 'X', fill: 'Y' }
   const next = nextDataSelection(scope, { executionMethod: 'one' })
