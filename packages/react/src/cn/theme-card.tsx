@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+import type { ReactNode } from 'react'
 import { cn } from '../lib/cn.ts'
 import { useRovingRows } from '../lib/roving-rows.ts'
 import { HoverCard, HoverCardContent, HoverCardTrigger } from '../primitives/hover-card.tsx'
@@ -134,6 +135,8 @@ export type ThemeCardProps = {
    * 点成员行的回调；不给成员行就是普通行。
    */
   onSelectMember?: (member: ThemeMember, theme: ThemeCardData) => void
+  /** Decorative mark before a member's name, for example the company logo. Return null for none. */
+  memberMark?: (member: ThemeMember) => ReactNode
   /**
    * Text pack; the Simplified Chinese default is used when omitted.
    * 文案；不传用简体中文默认。
@@ -182,6 +185,7 @@ export function ThemeCard({
   amountShare,
   onOpen,
   onSelectMember,
+  memberMark,
   labels = cnLabelsZh.themeCard,
   className,
 }: ThemeCardProps) {
@@ -314,7 +318,10 @@ export function ThemeCard({
             const body = (
               <>
                 <span className="k-theme-time">{clockText(member.time)}</span>
-                <span className="k-theme-member-name">{member.name}</span>
+                <span className="k-theme-member-name">
+                  {memberMark?.(member)}
+                  {member.name}
+                </span>
                 {hasSpark && (
                   <Sparkline
                     values={member.spark ?? []}
@@ -413,6 +420,8 @@ export type ThemeCardsProps = {
    * 点成员行的回调。
    */
   onSelectMember?: (member: ThemeMember, theme: ThemeCardData) => void
+  /** Decorative mark before a member's name, for example the company logo. Return null for none. */
+  memberMark?: (member: ThemeMember) => ReactNode
   /**
    * Text pack shared by the cards; the Simplified Chinese default is used when omitted.
    * 每张卡共用的文案；不传用简体中文默认。
@@ -429,6 +438,7 @@ export function ThemeCards({
   onSelect,
   onOpen,
   onSelectMember,
+  memberMark,
   labels = cnLabelsZh.themeCard,
   className,
 }: ThemeCardsProps) {
@@ -446,6 +456,7 @@ export function ThemeCards({
             amountShare={largest > 0 && typeof theme.amount === 'number' ? theme.amount / largest : undefined}
             onOpen={onOpen}
             onSelectMember={onSelectMember}
+            memberMark={memberMark}
             labels={labels}
           />
         </div>
